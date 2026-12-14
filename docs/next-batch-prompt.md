@@ -9,6 +9,12 @@ Commons category, `ref` in src/places.js: https://commons.wikimedia.org/wiki/Cat
 article for plans, sizes and dimensions) before modelling, and compare your frame with them side by side after every
 change. Never ship the photos; build everything in code (or textures you make yourself).
 
+Batch 0, the shared sky (src/engine.js, used by every scene): at night show many more clearly visible stars (a
+real dark-sky night: thousands of stars of different brightness and slight colour, a faint Milky Way band, gentle
+twinkle, fading near the horizon and behind haze), and now and then, not all the time, a shooting star: a thin
+streak with a bright head and fading tail crossing part of the sky in under a second, every 6 to 25 seconds at random,
+only at night. Check it on all three scenes, then commit and push before batch 1.
+
 Batch 1: make the three existing scenes (damavand, persepolis, masuleh) much more detailed and life-like, each held to
 the rule above. Known weak spots: Damavand's near grass is tall hay-like strands with a visible far edge, the river
 hides behind it, far ridges are flat grey, foothills look lumpy, boulders are plain; Persepolis's bull capitals and
