@@ -1,0 +1,20 @@
+// Public entry: everything an app needs to show a scene.
+//   import { show, PLACES } from 'https://<site>/assets/iran-scenes.js';
+//   const view = await show(document.querySelector('#bg'), 'damavand', { theme: 'night' });
+export { mount, webglOK, PALETTES } from './engine.js';
+export { PLACES, byId } from './places.js';
+import { mount, webglOK } from './engine.js';
+
+// One line per built scene. Each loads only when asked for, so pages stay small.
+export const LOADERS = {
+  damavand: () => import('./scenes/damavand.js'),
+  persepolis: () => import('./scenes/persepolis.js'),
+  masuleh: () => import('./scenes/masuleh.js'),
+};
+
+export async function show(el, id, opts) {
+  if (!LOADERS[id]) throw new Error(`no scene "${id}"`);
+  if (!webglOK()) return null;
+  const mod = await LOADERS[id]();
+  return mount(el, mod.default, opts);
+}

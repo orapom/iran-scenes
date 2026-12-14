@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{fa.place}} · {{en.place}}, {{en.province}}</title>
+<meta name="description" content="{{en.place}} ({{en.city}}, {{en.province}}, Iran) in real-time 3D, by day and by night.">
+<link rel="stylesheet" href="../style.css">
+<script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('iran-scenes.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="scene" data-place="{{id}}">
+<div id="stage"></div>
+<script type="module" src="../assets/scene.js"></script>
+</body>
+</html>

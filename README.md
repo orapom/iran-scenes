@@ -1,0 +1,53 @@
+# Iran in 3D · ایران سه‌بعدی
+
+Real-looking, real-time 3D scenes of Iran: one place for each of the 31 provinces, each from one fixed view, by day and by night, with a flock of birds and the moon. Open the map, click a place.
+
+**Site:** https://orapom.github.io/iran-scenes/
+
+| Built | Province | Place |
+|---|---|---|
+| ✓ | Mazandaran | Mount Damavand over the Lar meadow |
+| ✓ | Fars | Persepolis |
+| ✓ | Gilan | Masuleh in the mist |
+| … | 28 more | see `src/places.js` |
+
+Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.
+
+## Use a scene in your app
+
+As a background in an iframe (no buttons, no text):
+
+```html
+<iframe src="https://orapom.github.io/iran-scenes/damavand/?embed=1&theme=night" style="border:0;width:100%;height:100vh"></iframe>
+```
+
+Or as a module in your own page:
+
+```js
+import { show, PLACES } from 'https://orapom.github.io/iran-scenes/assets/iran-scenes.js';
+const view = await show(document.querySelector('#background'), 'persepolis', { theme: 'day' });
+view.setTheme('night');   // eases over a second
+view.destroy();
+```
+
+`show` returns `null` when the browser has no WebGL. Reduced-motion users get one still frame.
+
+## Work on it
+
+```bash
+npm install
+npm run dev          # builds dist/ and serves it on http://localhost:8102
+node tools/build.mjs damavand   # build only one scene page, faster
+```
+
+Add `?debug=1` to a scene page to get `window.__view.frame()` (one frame, ms) in the console.
+
+- `src/engine.js`: renderer, sky, stars, clouds, lights, birds, moon, day/night.
+- `src/scenes/<id>.js` (+ `src/scenes/<id>/`): one place. Contract in `src/scenes/README.md`.
+- `src/places.js`: all 31 places, their names in Persian and English, map pins, reference photos.
+- `src/view.js`: the public entry; `LOADERS` lists the built scenes.
+- `src/pages/`, `site/`: the map and the scene pages.
+
+## License
+
+Public domain ([CC0 1.0](LICENSE)): use, change and share without asking. Province borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain).

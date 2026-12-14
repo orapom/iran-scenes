@@ -1,0 +1,87 @@
+// Flowers in the meadow: thousands of instanced poppies (a curved stem, four cupped petals, a dark heart), with some
+// yellow buttercups and purple cornflowers among them, growing in patches and nodding in the same wind as the grass.
+import { BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, Color, MathUtils } from 'three';
+import { rng } from '../../tex.js';
+import { swayMaterial } from './grass.js';
+
+const DEG = Math.PI / 180;
+
+function poppyGeometry() {
+  const pos = [], nor = [], aT = [], aR = [], idx = [];
+  const H = 0.5; // stem height (m); petals sit at the top
+  const add = (x, y, z, nx, ny, nz, t, part) => { pos.push(x, y, z); const l = Math.hypot(nx, ny, nz) || 1; nor.push(nx / l, ny / l, nz / l); aT.push(t); aR.push(part); return pos.length / 3 - 1; };
+  // stem: two crossed ribbons, a slight curve
+  const S = 5, sw = 0.0045;
+  for (const [ax, az] of [[1, 0], [0, 1]]) {
+    const b = pos.length / 3;
+    for (let i = 0; i <= S; i++) { const t = i / S, y = H * t, cx = 0.03 * Math.sin(t * 2.2); add(cx - ax * sw, y, -az * sw, az, 0.3, ax, t, 0); add(cx + ax * sw, y, az * sw, az, 0.3, ax, t, 0); }
+    for (let i = 0; i < S; i++) { const a = b + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const top = [0.03 * Math.sin(2.2), H];
+  // petals: each a little curved sheet, cupped upward and outward
+  const PL = 0.048, PW = 0.078;
+  for (let p = 0; p < 4; p++) {
+    const ang = p * Math.PI / 2 + (p % 2) * 0.12 + 0.3, ca = Math.cos(ang), sa = Math.sin(ang), b = pos.length / 3;
+    const NU = 3, NV = 3;
+    for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+      const v = j / NV, u = i / NU - 0.5;
+      const rad = 0.006 + PL * v, tilt = (35 + 30 * v) * DEG;            // the cup opens as it goes out
+      const width = PW * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.62) / 0.66, 2))) * u;
+      const out = Math.sin(tilt) * rad, up = Math.cos(tilt) * rad * 0.75 + 0.004 * Math.abs(u) * 4;
+      const x = top[0] + ca * out - sa * width, z = sa * out + ca * width, y = top[1] + up;
+      add(x, y, z, -ca * 0.6, 0.8, -sa * 0.6, 1 + v * 0.02, 1);
+    }
+    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = b + j * (NU + 1) + i, c = a + NU + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+  }
+  // the dark heart: a small pyramid
+  { const b = pos.length / 3, y = top[1] + 0.012, s = 0.008;
+    add(top[0], y + 0.008, 0, 0, 1, 0, 1, 2);
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; add(top[0] + Math.cos(a) * s, y, Math.sin(a) * s, Math.cos(a), 0.5, Math.sin(a), 1, 2); }
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 3, b + 4, b, b + 4, b + 1); }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nor, 3));
+  g.setAttribute('aT', new Float32BufferAttribute(aT, 1)); g.setAttribute('aR', new Float32BufferAttribute(aR, 1)); // aR = part: 0 stem, 1 petal, 2 heart
+  g.setIndex(idx);
+  return g;
+}
+
+export function flowerField(L, { count = 7000, r0 = 2.2, r1 = 70, a0 = -56 * DEG, a1 = 56 * DEG } = {}) {
+  const m = swayMaterial(`
+    vec3 stem = vec3(0.09, 0.17, 0.035) * mix(0.5, 1.0, vT);
+    vec3 c = vR < 0.5 ? stem : (vR < 1.5 ? vColor.rgb : vec3(0.015, 0.012, 0.02));
+    if (vR > 0.5 && vR < 1.5) { float pv = clamp((vT - 1.0) / 0.02, 0.0, 1.0); c *= mix(0.12, 1.0, smoothstep(0.08, 0.4, pv)) * mix(1.0, 1.15, pv); }
+    float lum = dot(c, vec3(0.3, 0.55, 0.15));
+    c = mix(c, vec3(lum) * vec3(0.85, 0.85, 1.0), 0.6 * uNight);
+    diffuseColor.rgb = c;`);
+  const inner = m.onBeforeCompile;
+  m.onBeforeCompile = (sh) => {
+    inner(sh);
+    // petals are thin: let light through them, so they glow
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      if (vR > 0.5 && vR < 1.5) totalEmissiveRadiance += diffuseColor.rgb * mix(0.32, 0.03, uNight);`);
+  };
+  const geo = poppyGeometry();
+  const mesh = new InstancedMesh(geo, m, count), o = new Object3D(), c = new Color(), r = rng(123);
+  const reds = ['#d8261b', '#c81f16', '#e0331f', '#b8170f'].map((h) => new Color(h));
+  const yellow = new Color('#e9c42a'), purple = new Color('#7d4fb4'), white = new Color('#eeeadf');
+  let n = 0, tries = 0;
+  while (n < count && tries < count * 40) {
+    tries++;
+    const rr = r0 + (r1 - r0) * Math.pow(r(), 1.3), az = a0 + (a1 - a0) * r();
+    const x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
+    if (r() > Math.pow(L.flowers(x, z), 2.4)) continue;
+    const info = {}; const y = L.land(x, z, info);
+    if (info.rd < info.rw * 0.5 + 1.0) continue;
+    const kind = r();
+    let s = (0.6 + r() * 0.45) * (1 + rr / 40);
+    if (kind < 0.8) c.copy(reds[Math.floor(r() * reds.length)]);
+    else if (kind < 0.92) { c.copy(yellow); s *= 0.6; }
+    else if (kind < 0.97) { c.copy(purple); s *= 0.75; }
+    else { c.copy(white); s *= 0.65; }
+    o.position.set(x, y - 0.02, z); o.rotation.set((r() - 0.5) * 0.3, r() * Math.PI * 2, (r() - 0.5) * 0.3);
+    const hs = 0.75 + r() * 0.5; o.scale.set(s * 1.15, s * hs, s * 1.15); o.updateMatrix();
+    mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.multiplyScalar(0.85 + r() * 0.25)); n++;
+  }
+  mesh.count = n; mesh.frustumCulled = false;
+  return mesh;
+}

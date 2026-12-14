@@ -1,0 +1,37 @@
+# Iran in 3D: notes for Claude
+
+One real-looking three.js scene per province of Iran (31), each from one fixed angle, by day and by night, with the
+shared flock and moon. The map page links them. Public domain, published on GitHub Pages from `main` by
+`.github/workflows/pages.yml`.
+
+## Rules
+- No names of people or companies anywhere (code, comments, commits, README). Commit as the repo's anonymous identity
+  (`git config user.name` / `user.email` are set in this clone; never change them).
+- Never ship photos or copyrighted textures. Reference photos (Wikimedia Commons category in `places.js` → `ref`) are
+  for looking only.
+- Persian text: names in `src/places.js` and each scene's `label`. Keep both Persian and English names.
+- Detail and realism are the point: the camera never moves far, so spend everything on that one frame. Check the
+  reference photos often while building.
+- Frame budget ~6 ms on an M3 Pro at 2560×1600, measured; see `src/scenes/README.md`.
+
+## Adding a place
+1. Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
+   terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).
+2. Add `<id>: () => import('./scenes/<id>.js')` to `LOADERS` in `src/view.js`; set `built: true` in `src/places.js`.
+3. `node tools/build.mjs <id>` then `node tools/serve.mjs` → http://localhost:8102/<id>/?debug=1. Check day and night
+   (the moon/sun button), desktop 1280×800 and phone 375×812, and the console.
+4. Update the table in README.md, commit, push to `main` (the site updates in ~1 min).
+
+The browser pane's screenshots do not capture WebGL: draw the canvas into an <img> first with
+the `snap()` helper below, then take the screenshot.
+
+### snap() helper
+```js
+window.snap = async () => { const c = document.querySelector('canvas.scene3d'); await new Promise(r => requestAnimationFrame(r));
+  const url = await new Promise(res => requestAnimationFrame(() => { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height;
+    k.getContext('2d').drawImage(c, 0, 0); res(k.toDataURL('image/jpeg', 0.85)); }));
+  let im = document.getElementById('snapimg'); if (!im) { im = document.createElement('img'); im.id = 'snapimg';
+    im.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none'; document.getElementById('stage').append(im); }
+  im.src = url; };
+await snap();   // then take a screenshot
+```
