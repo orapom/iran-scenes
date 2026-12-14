@@ -25,8 +25,10 @@ export default {
 - `update(t, dt, camera)`: every frame (wind, water, flicker).
 - `applyColors(col, night)`: every frame; `night` goes 0 (day) to 1 (night).
 
-The engine draws the sky dome, stars, clouds, the flock and the moon (a faint disc by day, bright at night) centred
-about a quarter of the way down the screen. Keep the summit, dome or tower you want people to notice clear of it.
+The engine draws the sky dome (blue by day, navy with stars by night), clouds, the flock, and the sun by day / the moon
+by night: a real body far away in the sky, by default high on the left (`ndc: [-0.4, 0.66]`, a point on screen in
+-1..1). Return `sky: { ndc: [x, y] }` from `build` to put it elsewhere, e.g. where the sun really stands for that
+view, and aim your own sun/moon light from the same side so shadows agree.
 
 Budget: a frame under ~6 ms on an Apple M3 Pro at 2560×1600 (measure with `?debug=1` and `__view.frame()`); start-up
 work under ~1.5 s; no image files unless they are clearly better than procedural ones (then < 1.5 MB per scene,

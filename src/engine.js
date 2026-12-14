@@ -1,14 +1,13 @@
 // The shared part of every scene: renderer, sky dome (day gradient or night with stars), drifting clouds, lights,
-// a flock of birds that beat their wings and veer away from the pointer, and the moon (pale by day, glowing at
-// night). A scene module adds the place itself; see src/scenes/README.md for its contract.
+// a flock of birds that beat their wings and veer away from the pointer, the sun by day and the moon by night. A scene module adds the place itself; see src/scenes/README.md for its contract.
 //
 //   import { mount } from './engine.js';
 //   const view = mount(element, sceneModule, { theme: 'day' | 'night', labels: true });
 //   view.setTheme('night'); view.destroy();
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, OrthographicCamera, Color, Fog, Vector3, Vector2, Matrix4, Quaternion,
+  WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Vector3, Vector2, Matrix4, Quaternion,
   Mesh, Points, Sprite, SphereGeometry, BufferGeometry, Float32BufferAttribute, ShaderMaterial, MeshStandardMaterial,
-  SpriteMaterial, HemisphereLight, DirectionalLight, AmbientLight, BackSide, NeutralToneMapping, SRGBColorSpace, Raycaster,
+  SpriteMaterial, MeshBasicMaterial, HemisphereLight, DirectionalLight, BackSide, NeutralToneMapping, SRGBColorSpace, Raycaster,
   MathUtils, AdditiveBlending,
 } from 'three';
 import { rng, noise2, fbm, moonTextures, cloudTexture, glowTexture } from './tex.js';
@@ -16,7 +15,7 @@ import { birdMesh } from './bird.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
 export const PALETTES = {
-  day: { sky1: '#f6f1e8', sky2: '#e9eee2', sky3: '#dfe6d5', hill1: '#d3dcc6', hill2: '#c3cfb3', bird: '#2b2a26', moon: '#e4e6e0' },
+  day: { sky1: '#5f93d3', sky2: '#9fc1e6', sky3: '#dbe6ee', hill1: '#d3dcc6', hill2: '#c3cfb3', bird: '#2b2a26', moon: '#e4e6e0' },
   night: { sky1: '#05080f', sky2: '#0b1424', sky3: '#13233a', hill1: '#0a111c', hill2: '#060a12', bird: '#cfd8e6', moon: '#e6e2cf' },
 };
 const KEYS = Object.keys(PALETTES.day);
@@ -64,7 +63,7 @@ export function mount(host, sceneDef, opts = {}) {
         float t = clamp(1.0 - (e + 0.02) / 0.42, 0.0, 1.0);   // 0 at the top of the view, 1 at the horizon
         vec3 c = t < 0.55 ? mix(top, mid, t / 0.55) : mix(mid, bot, (t - 0.55) / 0.45);
         float g = 1.0 - smoothstep(0.0, 0.75, acos(clamp(dot(vDir, glowDir), -1.0, 1.0)));
-        c = mix(c, glow, mix(0.22, 0.05, night) * g * g);
+        c = mix(c, glow, mix(0.3, 0.12, night) * g * g * g); // the sun's (or moon's) light in the sky around it
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -177,33 +176,43 @@ export function mount(host, sceneDef, opts = {}) {
     flock.instanceMatrix.needsUpdate = true; flapAttr.needsUpdate = true;
   }
 
-  // ------------------------------------------------------------------ the moon, drawn in its own pass, high in the middle
-  const sky2 = new Scene();
-  const MB = 2.4; // the moon's pass draws a box this many moon radii from the centre, so the halo fades before the edge
-  const moonCam = new OrthographicCamera(-MB, MB, MB, -MB, 0.1, 20); moonCam.position.set(0, 0, 10);
-  sky2.add(new AmbientLight(0xffffff, 1.7));
-  const lkey = new DirectionalLight(0xffffff, 1.0); lkey.position.set(-1.4, 1.8, 5); sky2.add(lkey);
+  // ------------------------------------------------------------------ the sun by day, the moon by night
+  // Real bodies in the sky: high up and off to one side (the scene may say where, as a point on screen), always the
+  // same distance from the camera so they never shift, behind mountains and clouds, in front of the sky.
+  const skyAt = Object.assign({ ndc: [-0.4, 0.66] }, place.sky);
+  const D = 700, bodyDir = new Vector3(0, 0.3, -1).normalize();
+  const sunCol = new Color(0xfff1d6), glowC = new Color();
+  skyMat.uniforms.glow.value = glowC; skyMat.uniforms.glowDir.value = bodyDir;
   const moonTex = moonTextures();
-  const moonMat = new MeshStandardMaterial({ color: col.moon, map: moonTex.map, normalMap: moonTex.normalMap, roughness: 0.95, metalness: 0, transparent: true });
-  moonMat.normalScale.set(0.45, 0.45);
+  const moonMat = new MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: moonTex.map, roughness: 1, metalness: 0, transparent: true, fog: false, depthWrite: false });
   const rimU = { value: new Color() };
-  moonMat.onBeforeCompile = (sh) => {
+  moonMat.onBeforeCompile = (sh) => { // a soft bright rim, as a full moon has in a clear sky
     sh.uniforms.rimColor = rimU;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rimColor;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fr = pow(1.0 - clamp(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 2.5);\ntotalEmissiveRadiance += rimColor * fr;');
   };
-  const moon = new Mesh(new SphereGeometry(1, 96, 64), moonMat);
-  moon.rotation.set(0.25, -0.6, 0.1);
-  sky2.add(moon);
-  const halo = new Sprite(new SpriteMaterial({ map: glowTexture(), color: col.moon, transparent: true, depthWrite: false, opacity: 0.35 }));
-  halo.position.z = -2; sky2.add(halo);
-  function placeMoon(t) {
-    const rise = MathUtils.clamp((t - 0.3) / 1.4, 0, 1), re = 1 - Math.pow(1 - rise, 3);
-    moon.position.y = (1 - re) * -0.5;
-    moonMat.opacity = re * MathUtils.lerp(0.42, 1, night); // by day a faint moon, by night a bright one moonMat.transparent = moonMat.opacity < 1;
-    moon.rotation.y = -0.6 + t * 0.006;
-    const gl = 0.5 - 0.5 * Math.cos(t / 6 * Math.PI * 2);
-    halo.scale.setScalar(2 * (1.3 + 0.25 * gl)); halo.material.opacity = (0.08 + 0.4 * night) * (0.8 + 0.4 * gl) * re;
+  const moon = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(2.3)), 64, 48), moonMat);
+  moon.rotation.set(0.25, -0.6, 0.1); moon.renderOrder = -9;
+  const glowTex = glowTexture();
+  const moonHalo = new Sprite(new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending }));
+  const sunDisc = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(1.5)), 32, 16), new MeshBasicMaterial({ color: 0xfffbf2, transparent: true, fog: false, toneMapped: false, depthWrite: false }));
+  const sunGlare = new Sprite(new SpriteMaterial({ map: glowTex, color: 0xfff0cf, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, toneMapped: false }));
+  const sunWide = new Sprite(new SpriteMaterial({ map: glowTex, color: 0xffe2b0, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, toneMapped: false }));
+  for (const o of [moonHalo, sunWide, sunGlare, sunDisc, moon]) { o.renderOrder = -9; scene.add(o); }
+  function aimBodies() { // the direction through the chosen point on screen, from the scene's own view
+    camera.position.copy(camBase); camera.lookAt(lookBase); camera.updateMatrixWorld();
+    bodyDir.set(skyAt.ndc[0], skyAt.ndc[1], 0.5).unproject(camera).sub(camera.position).normalize();
+  }
+  function placeBodies(t) {
+    const p = tmp.copy(bodyDir).multiplyScalar(D).add(camera.position);
+    for (const o of [moonHalo, sunWide, sunGlare, sunDisc, moon]) o.position.copy(p);
+    moon.rotation.y = -0.6 + t * 0.004;
+    const gl = 0.5 - 0.5 * Math.cos(t / 6 * Math.PI * 2), day = 1 - night;
+    moonMat.opacity = night; moon.visible = night > 0.01; moonHalo.visible = moon.visible;
+    moonHalo.scale.setScalar(D * 0.2 * (1 + 0.08 * gl)); moonHalo.material.opacity = 0.32 * night;
+    sunDisc.material.opacity = day; sunDisc.visible = sunGlare.visible = sunWide.visible = day > 0.01;
+    sunGlare.scale.setScalar(D * 0.15); sunGlare.material.opacity = 0.9 * day;
+    sunWide.scale.setScalar(D * 0.75); sunWide.material.opacity = 0.2 * day;
   }
 
   function applyColors(dt) {
@@ -217,9 +226,10 @@ export function mount(host, sceneDef, opts = {}) {
     place.applyColors(col, night);
     flock.material.color.copy(col.bird); flock.material.emissive.copy(col.bird).multiplyScalar(0.35 * night);
     for (const c of clouds) c.material.color.copy(col.sky1).lerp(new Color(0xffffff), 0.6 - night * 0.5), c.material.opacity = MathUtils.lerp(0.75, 0.16, night);
-    moonMat.color.copy(col.moon); moonMat.emissive.copy(col.moon).multiplyScalar(MathUtils.lerp(0.04, 0.3, night));
-    rimU.value.copy(col.moon).lerp(new Color(0xffffff), 0.5).multiplyScalar(MathUtils.lerp(0.15, 0.45, night));
-    halo.material.color.copy(col.moon);
+    moonMat.emissive.copy(col.moon).multiplyScalar(0.78);
+    rimU.value.copy(col.moon).lerp(new Color(0xffffff), 0.5).multiplyScalar(0.35);
+    moonHalo.material.color.copy(col.moon).multiplyScalar(0.6);
+    glowC.copy(sunCol).lerp(col.moon, night);
   }
 
   // ------------------------------------------------------------------ size, camera, render
@@ -228,7 +238,7 @@ export function mount(host, sceneDef, opts = {}) {
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.fov = (place.camera.fov || 42) * (W / H < 0.8 ? 1.3 : 1); // narrow screens see a bit more
-    camera.updateProjectionMatrix();
+    camera.updateProjectionMatrix(); aimBodies();
     starMat.uniforms.px.value = renderer.getPixelRatio();
     kick();
   }
@@ -243,15 +253,9 @@ export function mount(host, sceneDef, opts = {}) {
     skyDome.position.copy(camera.position);
     starMat.uniforms.time.value = t; place.update(t, dt, camera);
     for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
-    placeFlock(); placeMoon(STILL ? 4 : (performance.now() - t0) / 1000);
-
-    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear();
+    placeFlock(); placeBodies(t);
+    renderer.setViewport(0, 0, W, H); renderer.clear();
     renderer.render(scene, camera);
-    // the moon: centred, a quarter of the way down, its radius about a tenth of the smaller side
-    const r = MathUtils.clamp(Math.min(W, H) * 0.1, 34, 110), s = r * MB * 2, x = W / 2 - s / 2, y = H * 0.73 - s / 2;
-    renderer.setViewport(x, y, s, s); renderer.setScissor(x, y, s, s); renderer.setScissorTest(true);
-    renderer.clearDepth(); renderer.render(sky2, moonCam);
-    renderer.setScissorTest(false);
   }
 
   function loop(now) {

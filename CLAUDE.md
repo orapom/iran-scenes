@@ -10,7 +10,8 @@ shared flock and moon. The map page links them. Public domain, published on GitH
 - Never ship photos or copyrighted textures. Reference photos (Wikimedia Commons category in `places.js` → `ref`) are
   for looking only.
 - Persian text: names in `src/places.js` and each scene's `label`. Keep both Persian and English names.
-- Detail and realism are the point: the camera never moves far, so spend everything on that one frame. Check the
+- Replicate reality: the real shapes, proportions, layout, colours and textures of the place, as a photo from that
+  spot would show them. Detail and realism are the point: the camera never moves far, so spend everything on that one frame. Check the
   reference photos often while building.
 - Frame budget ~6 ms on an M3 Pro at 2560×1600, measured; see `src/scenes/README.md`.
 
