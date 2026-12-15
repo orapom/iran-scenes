@@ -13,6 +13,7 @@ export const LOADERS = {
   'si-o-se-pol': () => import('./scenes/si-o-se-pol.js'),
   'kandovan': () => import('./scenes/kandovan.js'),
   'lut-kaluts': () => import('./scenes/lut-kaluts.js'),
+  'soltaniyeh': () => import('./scenes/soltaniyeh.js'),
 };
 
 export async function show(el, id, opts) {
