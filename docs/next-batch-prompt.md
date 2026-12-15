@@ -5,20 +5,20 @@
   Debug: `?debug=1` then `__view.sky.shootNow()`; in a hidden browser pane step frames with `__view.frame()`.
 - [x] Batch 1 first pass: damavand, persepolis, masuleh (committed). Masuleh pass 2 committed. Damavand and Persepolis
   pass 2 committed.
-- Built so far (17/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
+- Built so far (18/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
   hormuz-island, golestan-palace, falak-ol-aflak, sabalan, tomb-of-ferdowsi, taq-e-bostan, alamut-castle, takht-e-soleyman,
-  dowlatabad-garden.
+  dowlatabad-garden, akbarieh-garden (made with a second coding agent as a trial).
 - In progress, files local and not committed: gonbad-e-qabus (second pass, nearly done), ganjnameh and uraman-takht (built,
   being corrected), mofakham-mirror-house (half written), namak-lake (photos gathered).
 - Third pass from a much wider photo set: masuleh and persepolis committed. Damavand's is made but not committed: it must first
   bring the sun and moon back into the phone view.
-- Not started: chalus-road, akbarieh-garden, dasht-e-kavir, meyqan-wetland, martian-mountains, siraf, yasuj-waterfalls, kuhrang,
+- Not started: chalus-road, dasht-e-kavir, meyqan-wetland, martian-mountains, siraf, yasuj-waterfalls, kuhrang,
   kabir-kuh.
 - Method that works: at least 40 photos, mostly not from Commons; measure from the best day and night photo; build; log the 10
   biggest differences and fix them worst first; then an outside review against the same photo.
 - Second passes still to do: si-o-se-pol (sun/moon too near the frame edge, no pier passages or weir),
-  lut-kaluts (foreground too empty, kaluts small on phone, walls too regular), alamut-castle (grass and near wall coarse, castle ruins generic),
-  persepolis (carved bulls too soft, sun and moon at the very edge on the phone), masuleh (round tree crowns, no cast shadows).
+  lut-kaluts (foreground too empty, kaluts small on phone, walls too regular), alamut-castle (third pass queued: the complete castle up close, a labelled reconstruction, by the owner's choice),
+  persepolis (carved bulls too soft, sun and moon at the very edge on the phone), masuleh (houses being rebuilt: fourth pass).
 - Engine: sun and moon now near their real apparent size (sun ~1.2°, moon ~2° at fov 44; smaller fovs scale them so a long lens does not
   blow them up).
 
@@ -73,3 +73,15 @@ For each batch:
    https://orapom.github.io/iran-scenes/<id>/ loads after the Pages workflow finishes.
 Then start the next batch. Keep going until every province is built or you run out of usage; commit after each
 batch so nothing is lost.
+
+## Added by the owner on 15 Dec 2026
+- Eight more places (39 in all): saffron-fields and qutb-al-din-haydar (Torbat-e Heydarieh), naqsh-e-rostam, bishapur, hafezieh, narges-plain and dasht-e-barm (the narcissus and the oaks matter
+  most: exact and beautiful), abr-forest.
+- Historic places in two switchable states, `today` and `complete` (a labelled reconstruction): persepolis, takht-e-soleyman,
+  alamut-castle, chogha-zanbil, taq-e-bostan, soltaniyeh, falak-ol-aflak, gonbad-e-qabus, ganjnameh, naqsh-e-rostam, bishapur, siraf.
+  Places that stand complete today have one state.
+- The map: counties (shahrestan) as a second level under each province, and every place's coordinates verified.
+- Every place shows when it was made, its era and how long ago, on the map and on its page (natural places: geological age if known).
+- The sea (60 entries in all): persian-gulf, caspian-sea, raffaello-wreck (the liner sunk off Bushehr), carrier-wreck (imaginary,
+  always labelled so, no ship name or number), and every Iranian island in the Persian Gulf: 17 more besides hormuz-island, then any
+  small ones the map work finds.
