@@ -89,3 +89,4 @@ batch so nothing is lost.
 - Extra review: that agent reviews every live and new scene, read-only. The orchestrator checks its findings against the photos and passes on only the right ones.
 - Scene pages: text and buttons clearly transparent (thin pane, soft letters with a halo), solid on hover, touch and focus.
 - 16 Dec 2026: holy places of Shia Islam, historic and religious places of the Middle East and Greater Iran, and poets' tombs: full list in docs/places-to-build.md. Build until 42 scenes are done (40 and the two wrecks), then STOP and wait for the owner.
+- Owner's decision, 16 Dec 2026: no county borders on the map (no public-domain source); places are grouped by county name only.
