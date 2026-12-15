@@ -56,7 +56,7 @@ export function ageParts(age, lang, now) { return ageTagged(age, lang, now).map(
 export function ageTagged(age, lang, now = new Date().getFullYear()) {
   const tag = (list, kinds) => list.map((t, i) => t && { t, k: kinds[i] }).filter(Boolean);
   if (!age) return [];
-  const fa = lang === 'fa', era = age.era ? (fa ? (/^(دورهٔ|دوران|عصر)/.test(age.era.fa) ? age.era.fa : 'دورهٔ ' + age.era.fa) : age.era.en) : '';
+  const fa = lang === 'fa', era = age.era ? (fa ? (/^(دوره|دوران|عصر|سده)/.test(age.era.fa) ? age.era.fa : 'دورهٔ ' + age.era.fa) : age.era.en) : '';
   if (age.kind === 'imaginary') return tag([fa ? 'خیالی' : 'Imaginary'], ['made']);
   if (age.kind === 'natural') {
     const ge = fa ? age.era?.fa : age.era?.en;

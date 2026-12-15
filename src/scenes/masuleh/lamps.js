@@ -5,7 +5,7 @@
 import { Float32BufferAttribute } from 'three';
 
 const COL = [[1.0, 0.4, 0.1], [1.0, 0.93, 0.8], [0.25, 1.0, 0.45]];   // orange, white, green
-const REACH = 17, CELLS = REACH;
+const REACH = 12, CELLS = REACH;
 
 export function lampSystem() {
   const U = { uLampOn: { value: 0 } };
@@ -23,7 +23,7 @@ export function lampSystem() {
         const dx = l[0] - x, dy = l[1] - y, dz = l[2] - z, d2 = dx * dx + dy * dy + dz * dz;
         if (d2 > R2) continue;
         const inv = 1 / Math.sqrt(d2 + 0.01), f = Math.max(0, (nx * dx + ny * dy + nz * dz) * inv * 0.75 + 0.25), fall = 1 - d2 / R2;
-        const w = (l[3] ?? 1) * f * fall * fall / (1 + d2 * 0.022) * gain, c = COL[l[4] || 0];
+        const w = (l[3] ?? 1) * f * fall * fall / (1 + d2 * 0.06) * gain * 1.5, c = COL[l[4] || 0];
         r += c[0] * w; g += c[1] * w; b += c[2] * w;
       }
       out[v * 3] = r; out[v * 3 + 1] = g; out[v * 3 + 2] = b;

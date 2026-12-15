@@ -40,13 +40,13 @@ export function plasterTextures(W = 256, H = 512) {
     const big = fbm(n1, u * 8, y / H * 16, 4), grain = fbm(n2, u * 64, y / H * 128, 3);
     // fallen plaster: the mud-and-straw wall under it shows, a little sunk
     const patch = fbm(n3, u * 4 + 7, y / H * 8, 4);
-    const fallen = clamp01((patch - 0.8) * 10) * 0.8;
+    const fallen = clamp01((patch - 0.8) * 10) * 0.35;
     // rising damp: darker and greyer up to ~1.3 m, with a ragged tide line
     const tide = 1.0 + (fbm(n1, u * 20, 3.3, 3) - 0.5) * 1.1;
     const damp = clamp01((tide - ym) / 0.5);
     // drip streaks: thin vertical runs, strongest high on the wall (from the eaves) and fading downward
     const streak = Math.pow(clamp01(fbm(n2, u * 40, y / H * 2, 2) * 1.6 - 0.55), 2) * (0.4 + 0.6 * clamp01((ym - 1.5) / 6));
-    let L = 0.92 + (big - 0.5) * 0.12 + (grain - 0.5) * 0.06 - streak * 0.22 - damp * 0.2;
+    let L = 0.92 + (big - 0.5) * 0.07 + (grain - 0.5) * 0.07 - streak * 0.12 - damp * 0.12;
     let R = L, G = L, B = L * 0.97;
     if (fallen > 0) { const m = 0.7 + (grain - 0.5) * 0.25; R = R * (1 - fallen) + m * 0.92 * fallen; G = G * (1 - fallen) + m * 0.86 * fallen; B = B * (1 - fallen) + m * 0.8 * fallen; }
     if (damp > 0) { G -= damp * 0.02; R -= damp * 0.04; } // a faint green-grey of the damp
@@ -93,13 +93,15 @@ export function earthTextures(S = 256) {
   return { map: toTex(g, true), normalMap: toTex(fromPixels(normalPixels(h, S, S, 4, true), S, S), false) };
 }
 
-// The windows. A 4 x 2 atlas of 256 px cells:
+// The windows. A 4 x 4 atlas of 256 px cells:
 //  0 two-leaf sash, 3 x 2 panes      1 lattice (diagonal wooden grid)   2 panelled door         3 shop shutters (planks)
 //  4 balcony railing (alpha)         5 orsi band: panes under a transom 6 closed shutters        7 eave rafters (alpha)
+//  8 arched sash (alpha round head)  9 small window, four panes        10 dark opening (no glass) 11 blue-painted sash
+// 12 washing on a line (alpha)      13 timber boards (cladding)        14 barred window           15 shop window, goods
 // Returns albedo (alpha for 4 and 7), a normal map (the frames stand out) and a glass mask for the lit windows.
-export const CELL = { sash: 0, lattice: 1, door: 2, shop: 3, rail: 4, orsi: 5, shut: 6, rafters: 7 };
+export const CELL = { sash: 0, lattice: 1, door: 2, shop: 3, rail: 4, orsi: 5, shut: 6, rafters: 7, arch: 8, small: 9, dark: 10, blue: 11, laundry: 12, planks: 13, grille: 14, goods: 15 };
 export function windowTextures() {
-  const CW = 256, W = CW * 4, H = CW * 2;
+  const CW = 256, W = CW * 4, H = CW * 4;
   const alb = canvasOf(W, H), glass = canvasOf(W, H), hgt = canvasOf(W, H);
   const A = alb.getContext('2d'), G = glass.getContext('2d'), Hh = hgt.getContext('2d');
   G.fillStyle = '#000'; G.fillRect(0, 0, W, H); Hh.fillStyle = '#000'; Hh.fillRect(0, 0, W, H);
@@ -138,7 +140,7 @@ export function windowTextures() {
   { const [x, y] = cellXY(4); A.clearRect(x, y, CW, CW);
     bar(x, y + 6, CW, 18, 6); bar(x, y + CW - 30, CW, 18, 6);
     for (let k = 0; k < 9; k++) { const bx = x + 6 + k * (CW - 12) / 8 - 5; A.fillStyle = wood(-4); A.fillRect(bx, y + 24, 10, CW - 54); A.fillRect(bx - 3, y + 60, 16, 10); A.fillRect(bx - 3, y + CW - 80, 16, 10); Hh.fillStyle = '#ccc'; Hh.fillRect(bx, y + 24, 10, CW - 54); }
-    for (let k = 0; k < 8; k++) { const bx = x + 6 + (k + 0.5) * (CW - 12) / 8; A.strokeStyle = wood(-8); A.lineWidth = 5; A.beginPath(); A.moveTo(bx - 12, y + 30); A.lineTo(bx + 12, y + CW - 40); A.moveTo(bx + 12, y + 30); A.lineTo(bx - 12, y + CW - 40); A.stroke(); }
+    // (plain balusters: no cross bracing, which read as a frieze from afar)
     A.clearRect(x, y, CW, 4); A.clearRect(x, y + CW - 12, CW, 12); }
   // 5 orsi: three tall leaves of small panes under a transom of little squares (the long window bands)
   { const [x, y] = cellXY(5); frame(x, y, CW, CW, 18, 4); const t = 18, tr = 62;
@@ -151,6 +153,43 @@ export function windowTextures() {
       A.strokeStyle = wood(-2); A.lineWidth = 12; A.beginPath(); A.moveTo(lx + 6, y + 50); A.lineTo(lx + lw - 6, y + 50); A.lineTo(lx + 6, y + CW - 50); A.lineTo(lx + lw - 6, y + CW - 50); A.stroke(); Hh.strokeStyle = '#ccc'; Hh.lineWidth = 12; Hh.beginPath(); Hh.moveTo(lx + 6, y + 50); Hh.lineTo(lx + lw - 6, y + 50); Hh.lineTo(lx + 6, y + CW - 50); Hh.lineTo(lx + lw - 6, y + CW - 50); Hh.stroke(); } }
   // 7 eave rafters: a dense row of square beam ends under a fascia, transparent between them
   { const [x, y] = cellXY(7); A.clearRect(x, y, CW, CW); bar(x, y, CW, 70, -14); for (let k = 0; k < 16; k++) { const bx = x + k * 16 + 2; A.fillStyle = wood(-16); A.fillRect(bx, y + 70, 11, CW - 70); A.fillStyle = 'rgba(0,0,0,.4)'; A.fillRect(bx + 8, y + 70, 3, CW - 70); Hh.fillStyle = '#bbb'; Hh.fillRect(bx, y + 70, 11, CW - 70); } }
+  // 8 arched sash: two leaves of 2 x 4 panes under a round head (outside the arch is transparent)
+  { const [x, y] = cellXY(8); frame(x, y, CW, CW, 20, -4); const t = 20, lw = (CW - 2 * t) / 2;
+    for (let l = 0; l < 2; l++) { const lx = x + t + l * lw; for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) pane(lx + 8 + i * (lw - 16) / 2 + 3, y + t + 8 + j * (CW - 2 * t - 16) / 4 + 3, (lw - 16) / 2 - 6, (CW - 2 * t - 16) / 4 - 6);
+      bar(lx, y + t, 7, CW - 2 * t); bar(lx + lw - 7, y + t, 7, CW - 2 * t); for (let j = 1; j < 4; j++) bar(lx, y + t + 8 + j * (CW - 2 * t - 16) / 4 - 3, lw, 6); }
+    bar(x - 2, y + CW - 12, CW + 4, 12, 10);
+    const corners = (C) => { C.beginPath(); C.rect(x, y, CW, CW / 2); C.moveTo(x + CW, y + CW / 2); C.arc(x + CW / 2, y + CW / 2, CW / 2, 0, Math.PI, true); C.closePath(); };
+    A.save(); A.strokeStyle = wood(-6); A.lineWidth = 22; A.beginPath(); A.arc(x + CW / 2, y + CW / 2, CW / 2 - 11, Math.PI, 0); A.stroke(); A.restore();
+    A.save(); corners(A); A.globalCompositeOperation = 'destination-out'; A.fill('evenodd'); A.restore();
+    for (const C of [G, Hh]) { C.save(); corners(C); C.fillStyle = '#000'; C.fill('evenodd'); C.restore(); } }
+  // 9 small window: a heavy frame and a cross of glazing bars, four panes
+  { const [x, y] = cellXY(9); frame(x, y, CW, CW, 30, -8); const t = 30, pw = (CW - 2 * t) / 2;
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) pane(x + t + i * pw + 6, y + t + j * pw + 6, pw - 12, pw - 12);
+    bar(x + CW / 2 - 7, y + t, 14, CW - 2 * t); bar(x + t, y + CW / 2 - 7, CW - 2 * t, 14); bar(x - 2, y + CW - 14, CW + 4, 14, 8); }
+  // 10 a dark opening: the shadowed room behind an open door or an empty window (no glass, never lit)
+  { const [x, y] = cellXY(10); const gr = A.createLinearGradient(0, y, 0, y + CW); gr.addColorStop(0, '#151412'); gr.addColorStop(0.75, '#22201c'); gr.addColorStop(1, '#3a352d');
+    A.fillStyle = gr; A.fillRect(x, y, CW, CW); for (let k = 0; k < 30; k++) { A.fillStyle = `rgba(${60 + r() * 40},${55 + r() * 30},${45 + r() * 25},.25)`; A.fillRect(x + r() * CW, y + CW * (0.3 + r() * 0.7), 4 + r() * 30, 4 + r() * 40); } }
+  // 11 blue-painted sash: the same two leaves, frames painted a faded blue-green
+  { const [x, y] = cellXY(11); const paint = () => { const l = r() * 14; return `rgb(${62 + l},${110 + l},${118 + l})`; };
+    A.fillStyle = paint(); A.fillRect(x, y, CW, CW); Hh.fillStyle = '#aaa'; Hh.fillRect(x, y, CW, CW); const t = 20, lw = (CW - 2 * t) / 2;
+    for (let l = 0; l < 2; l++) { const lx = x + t + l * lw; for (let j = 0; j < 3; j++) pane(lx + 10, y + t + 8 + j * (CW - 2 * t - 16) / 3 + 4, lw - 20, (CW - 2 * t - 16) / 3 - 8); }
+    A.fillStyle = paint(); A.fillRect(x + CW / 2 - 5, y, 10, CW); }
+  // 12 washing hung on a line: cloths and shirts in many colours (transparent around them)
+  { const [x, y] = cellXY(12); A.clearRect(x, y, CW, CW); A.fillStyle = '#4a4540'; A.fillRect(x, y + 10, CW, 3);
+    const cols = ['#c8352e', '#2f5fa8', '#e9e5dc', '#3c8a4c', '#d88aa8', '#e0b23a', '#6b3f86', '#f2f0ea', '#24324a', '#a6602e'];
+    for (let px = x + 4; px < x + CW - 20;) { const w = 18 + r() * 40, h = 50 + r() * 150; A.fillStyle = cols[Math.floor(r() * cols.length)]; A.fillRect(px, y + 12, w, h);
+      if (r() < 0.4) { A.fillRect(px - 8, y + 12, w + 16, 22); } A.fillStyle = 'rgba(0,0,0,.18)'; A.fillRect(px + w * 0.6, y + 12, w * 0.4, h); px += w + 3 + r() * 14; } }
+  // 13 timber boards: vertical planks of an enclosed wooden storey, weathered grey-brown
+  { const [x, y] = cellXY(13); for (let k = 0; k < 12; k++) { const bx = x + k * CW / 12; A.fillStyle = wood(-14 + (r() - 0.5) * 22); A.fillRect(bx, y, CW / 12 - 2, CW); A.fillStyle = 'rgba(0,0,0,.5)'; A.fillRect(bx + CW / 12 - 2, y, 2, CW); Hh.fillStyle = '#999'; Hh.fillRect(bx, y, CW / 12 - 3, CW); grainLines(bx, y, CW / 12 - 2, CW, true); } }
+  // 14 barred window: dark glass behind iron bars in a wooden frame
+  { const [x, y] = cellXY(14); frame(x, y, CW, CW, 22, -6); pane(x + 22, y + 22, CW - 44, CW - 44);
+    for (let k = 0; k < 6; k++) { const bx = x + 34 + k * (CW - 68) / 5; A.fillStyle = '#2c2b2a'; A.fillRect(bx - 4, y + 22, 8, CW - 44); G.fillStyle = '#000'; G.fillRect(bx - 4, y + 22, 8, CW - 44); }
+    for (const by of [y + 70, y + CW - 70]) { A.fillStyle = '#2c2b2a'; A.fillRect(x + 22, by - 4, CW - 44, 8); } }
+  // 15 shop window: glass in a thin frame, shelves of bright goods behind (lit at night)
+  { const [x, y] = cellXY(15); frame(x, y, CW, CW, 10, -8); A.fillStyle = '#4b463e'; A.fillRect(x + 10, y + 10, CW - 20, CW - 20);
+    const cols = ['#c8352e', '#2f5fa8', '#e9e5dc', '#3c8a4c', '#d88aa8', '#e0b23a', '#b85f2a', '#7a4a8e', '#f0dc9a'];
+    for (let j = 0; j < 4; j++) { const sy = y + 20 + j * 56; A.fillStyle = '#6a5a44'; A.fillRect(x + 10, sy + 46, CW - 20, 6); for (let px = x + 14; px < x + CW - 24;) { const w = 6 + r() * 18, h = 14 + r() * 30; A.fillStyle = cols[Math.floor(r() * cols.length)]; A.fillRect(px, sy + 46 - h, w, h); px += w + 1 + r() * 4; } }
+    G.fillStyle = '#f0f0f0'; G.fillRect(x + 10, y + 10, CW - 20, CW - 20); A.fillStyle = 'rgba(200,210,215,.12)'; A.fillRect(x + 10, y + 10, CW - 20, CW - 20); }
   // the wood's age: a fine grain and grime over everything that is opaque
   { const d = A.getImageData(0, 0, W, H), n = noise2(505, 64);
     for (let yy = 0; yy < H; yy++) for (let xx = 0; xx < W; xx++) { const i = (yy * W + xx) * 4; if (!d.data[i + 3]) continue; const k = 0.85 + fbm(n, xx / 8, yy / 40, 2) * 0.3; d.data[i] *= k; d.data[i + 1] *= k; d.data[i + 2] *= k; }
@@ -158,7 +197,7 @@ export function windowTextures() {
   const hd = Hh.getImageData(0, 0, W, H).data, hf = new Float32Array(W * H); for (let i = 0; i < W * H; i++) hf[i] = hd[i * 4] / 255;
   const map = toTex(alb, true), normalMap = toTex(fromPixels(normalPixels(hf, W, H, 2.2, false), W, H), false), glassMap = toTex(glass, false);
   for (const t of [map, normalMap, glassMap]) t.wrapS = t.wrapT = ClampToEdgeWrapping;
-  return { map, normalMap, glassMap, cell: (i) => [(i % 4) / 4, 1 - Math.floor(i / 4) / 2 - 0.5] }; // uv of a cell's bottom-left corner; a cell is 0.25 x 0.5
+  return { map, normalMap, glassMap, cell: (i) => [(i % 4) / 4, 1 - Math.floor(i / 4) / 4 - 0.25] }; // uv of a cell's bottom-left corner; a cell is 0.25 x 0.25
 }
 
 // Mist: two tileable fbm fields (R coarse, G finer and more wispy).

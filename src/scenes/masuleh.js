@@ -1,8 +1,10 @@
 // Masuleh (ماسوله), Fuman, Gilan: the stepped village on a steep green slope where the flat earthen roofs of one row
-// of houses are the street of the row above. A rounded cluster of some seventeen tiers of tan clay-plastered houses with
-// small dark wooden windows, balconies and thin eaves; the Imamzadeh's green dome and its two minarets among the houses
-// left of the middle; the bazaar in the middle rows; walnuts and alders in the pockets between houses; the Hyrcanian
-// forest on the flanks, and above the village the big slope of grass and patches of wood with the road cut across it.
+// of houses are the street of the row above. Some seventeen tiers of clay-plastered houses, each a box or two turned to
+// follow the contour (masuleh/houses.js), with uneven clusters on the crest and a string of outlying houses running left
+// along their lane; the Imamzadeh's ribbed green dome and its two brick minarets left of the middle, the bazaar's
+// tarpaulins over the middle rows; walnuts and alders in the green pockets between houses; the Hyrcanian forest on the
+// flanks, and above the village the big slope of grass and wood with branching tracks, gullies and the long road cut.
+// The houses throw shadows from one shadow map drawn once (masuleh/shadow.js).
 // By night sodium lamps pool orange on the walls and lanes, the bazaar is white with tube light, the shrine green.
 // Seen from one place only (the slope across the valley, about level with the middle rows, over the tree tops), so
 // all the detail is spent on that one view: what falls outside it is not built.
@@ -17,6 +19,8 @@ import { Geo } from './masuleh/geo.js';
 import { trees3d } from './masuleh/trees3d.js';
 import { people } from './masuleh/people.js';
 import { lampSystem } from './masuleh/lamps.js';
+import { houseKit, wallShader } from './masuleh/houses.js';
+import { staticShadow } from './masuleh/shadow.js';
 
 // ------------------------------------------------------------------ the shape of the place (metres)
 const DZ = 9, DY = 6.0, ROWS = 17, K = 0.0013;         // row spacing back, row rise, how much the rows curve toward us
@@ -25,10 +29,13 @@ const curve = (x) => K * x * x;
 const tilt = (x) => 0.03 * x + 3.0 * Math.sin(x * 0.019 + 0.6);   // the rows climb a little toward the right
 // seen from the slope across the valley, about level with the middle rows (as in the photos taken from there)
 const CAM = { pos: new Vector3(10, 60, 250), look: new Vector3(4, 68.6, -80), fov: 44 };
-const SUN_NDC = [0.8, 0.84];    // the sun (and the moon) in the corner of sky over the lower ridge on the right
+const SUN_NDC = [0.8, 0.84];
+const PHONE = { pos: new Vector3(-6, 0, 0), look: new Vector3(-38, 8, 0) };
+const camOut = { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov };    // the sun (and the moon) in the corner of sky over the lower ridge on the right
 const halfRow = (r) => 50 + 62 * Math.sin(Math.PI * (r + 3) / (ROWS + 4.5));   // the village is a rounded cluster: widest in its middle rows
 const rowX0 = (r) => 10 * Math.sin(r * 0.9) + (r - 8) * 1.5;                    // and its middle wanders, drifting right as it climbs
 const OUR = 0.265;              // the slope of our own side of the valley, where we stand
+const OUTR = (x) => 9.2 - (x + 110) * 0.012;   // the row the outlying houses to the left stand on, along their lane
 const roadA = (x) => 62 + 0.11 * (x + 250) + 9 * Math.sin(x * 0.012);          // the road cut across the slope above the village (metres above the top row, along the slope)
 
 export default {
@@ -65,13 +72,21 @@ export default {
     const woodAt = (x, s) => {
       const a = -s - ROWS * DZ, n = fbm(vn, x * 0.011 + 9, s * 0.015, 4) * 0.75 + fbm(hn, x * 0.05 + 3, s * 0.06, 3) * 0.25;
       const flank = smooth01(95, 190, Math.abs(x - 12) - (a > 0 ? a * 0.45 : 0)) * 0.3;
-      return smooth01(0.5, 0.57, n + flank + smooth01(300, 460, a) * 0.2 + (s > -4 ? 0.3 : 0));
+      const lane = x < -100 ? smooth01(22, 8, Math.abs(-s - OUTR(x) * DZ)) * smooth01(-100, -120, x) * smooth01(-245, -225, x) * 0.45 : 0;   // the outlying houses' clearing
+      return smooth01(0.5, 0.57, n + flank + smooth01(300, 460, a) * 0.2 + (s > -4 ? 0.3 : 0) - lane);
     };
+    // tracks on the slope above the village, as polylines in (x, metres up the slope above the top row): one climbing
+    // from the top of the village to the road, branching, one going on up to the high pasture, a short one to the right
+    const TRACKS = [[[-70, 2], [-20, 30], [40, 56], [70, 80]], [[-20, 30], [-90, 70], [-150, 120]], [[45, 70], [-30, 130], [-110, 190], [-170, 260]], [[10, 4], [70, 24], [130, 50]], [[-150, 120], [-215, 150]]];
+    const trackD = (x, a) => { let best = 1e9; for (const T of TRACKS) for (let i = 0; i < T.length - 1; i++) { const [x0, a0] = T[i], [x1, a1] = T[i + 1], dx = x1 - x0, da = a1 - a0, t = MathUtils.clamp(((x - x0) * dx + (a - a0) * da) / (dx * dx + da * da), 0, 1); best = Math.min(best, Math.hypot(x - x0 - dx * t, a - a0 - da * t)); } return best; };
+    // gullies running down the slope above, and the rock scarps high up
+    const GULLY = [[-120, 7, 9], [-35, 5, 7], [95, 8, 10], [175, 6, 8]];
+    const gullyAt = (x, a) => { if (a < 25) return 0; let g = 0; for (const [gx, dep, w] of GULLY) { const c = gx + 14 * Math.sin(a * 0.017 + gx); g += dep * Math.exp(-Math.pow((x - c) / w, 2)); } return g * smooth01(25, 70, a); };
     const heightAt = (x, z) => {
       const s = z - curve(x), m = villageMask(x, s);
       const ridges = (fbm(hn, x * 0.007 + 3, s * 0.006, 5) - 0.5) * 46 * smooth01(-ROWS * DZ - 20, -ROWS * DZ - 150, s);
       const rough = (fbm(hn, x * 0.05, s * 0.05, 3) - 0.5) * 3.2;
-      const natural = profile(x, s) + tilt(x) + ridges + rough;
+      const natural = profile(x, s) + tilt(x) + ridges + rough - gullyAt(x, -s - ROWS * DZ);
       const built = stepped(s) + tilt(x) + (s > 0 ? profile(x, s) : 0);
       return natural * (1 - m) + built * m;
     };
@@ -79,6 +94,7 @@ export default {
     // the view: everything is tested against a frustum a little wider than the widest screen, and a phone's tall one
     const viewCams = [new PerspectiveCamera(CAM.fov * 1.15, 2.5, 1, 3000), new PerspectiveCamera(CAM.fov * 1.3 * 1.12, 0.45, 1, 3000)];
     for (const c of viewCams) { c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld(); c.updateProjectionMatrix(); }
+    viewCams[1].position.add(PHONE.pos); viewCams[1].lookAt(CAM.look.clone().add(PHONE.look)); viewCams[1].updateMatrixWorld();
     const pv = new Vector3();
     const inView = (x, y, z, m = 0.05) => viewCams.some((c) => { pv.set(x, y, z).project(c); return pv.z < 1 && Math.abs(pv.x) < 1 + m && Math.abs(pv.y) < 1 + m; });
 
@@ -90,6 +106,7 @@ export default {
     const mistTex = mistTexture();
     const mist = mistSystem(mistTex);
     const earth = earthTextures();
+    const shadow = staticShadow(4096);
 
     // terrain grid: fine where the village is, coarse elsewhere
     const xs = [], zs = [];
@@ -109,24 +126,27 @@ export default {
     tg.computeVertexNormals();
     { // colour: earth streets and stone banks in the village; forest floor, clearings and rock outside
       const nrm = tg.attributes.normal, col = new Float32Array(NX * NZ * 3), c = new Color(), c2 = new Color();
-      const street = new Color('#a39a86'), bank = new Color('#857c66'), floor = new Color('#3f4d2c'), grass = new Color('#6f7a4e'), dry = new Color('#8d8562'), rock = new Color('#8a8578'), riverbed = new Color('#8b877c'), cut = new Color('#dcc59a'), garden = new Color('#667445'), under = new Color('#2c3d1c'), roadC = new Color('#d2c8b4');
+      const street = new Color('#a39a86'), bank = new Color('#857c66'), floor = new Color('#3f4d2c'), grass = new Color('#6f7a4e'), dry = new Color('#8d8562'), rock = new Color('#8a8578'), riverbed = new Color('#8b877c'), cut = new Color('#dcc59a'), garden = new Color('#667445'), under = new Color('#2c3d1c'), roadC = new Color('#d2c8b4'), scrub = new Color('#46562a');
       for (let k = 0; k < NX * NZ; k++) {
         const x = tp[k * 3], z = tp[k * 3 + 2], ny = nrm.getY(k), s = z - curve(x), a = -s - ROWS * DZ;
         // grass and scrub, drier in patches, under the trees a dark floor
         c.copy(grass).lerp(dry, smooth01(0.42, 0.62, fbm(hn, x * 0.021 + 2, s * 0.03, 4))).multiplyScalar(0.82 + 0.36 * fbm(vn, x * 0.11, s * 0.11, 3));
         c.lerp(floor, woodAt(x, s) * 0.85);
         if (a > 0 && ny < 0.72) c.lerp(rock, 0.4 * smooth01(0.72, 0.5, ny));
-        if (a > 20) { const d = a - roadA(x); if (d > -8 && d < 34) { c.lerp(cut, smooth01(7 + 12 * fbm(vn, x * 0.05, 7.7, 3), 5, d) * smooth01(3.5, 5.5, d) * 0.8); c.lerp(roadC, smooth01(-7, -5, d) * smooth01(6, 4, d)); } }
+        if (a > 20) { const d = a - roadA(x), cw = 7 + 12 * fbm(vn, x * 0.05, 7.7, 3) + 20 * smooth01(-80, 60, x); if (d > -8 && d < 46) { c.lerp(cut, smooth01(cw, 5, d) * smooth01(3.5, 5.5, d) * 0.85); c.lerp(roadC, smooth01(-7, -5, d) * smooth01(6, 4, d)); } }
+        if (a > -2) { const td = trackD(x, a); if (td < 2.2) c.lerp(roadC, smooth01(2.2, 0.9, td) * 0.8); }
+        if (a > 230 && a < 330) c.lerp(rock, smooth01(0.55, 0.65, fbm(hn, x * 0.03 + 1, a * 0.05, 3)) * smooth01(-150, -80, x) * smooth01(90, 20, x) * 0.9);
+        if (x < -95 && a < -40 && a > -100) { const rd = Math.abs(-s - OUTR(x) * DZ + 2.5); if (rd < 2) c.lerp(roadC, smooth01(2, 1, rd) * 0.7); }
         if (s > 6 && s < 26) c.lerp(riverbed, smooth01(9, 15, s) * smooth01(26, 20, s));
         if (s > 20) c.lerp(under, smooth01(20, 30, s) * 0.9);   // our own side: dark undergrowth beneath the trees
-        c2.copy(street).lerp(bank, smooth01(0.85, 0.55, ny));
+        c2.copy(street).lerp(bank, smooth01(0.85, 0.55, ny)).lerp(scrub, smooth01(0.95, 0.8, ny) * (0.45 + 0.55 * fbm(hn, x * 0.15, s * 0.15, 2)));   // the steep banks between the lanes are tangled green
         if (tm[k] > 0) c2.lerp(garden, 0.85 * smooth01(0.5, 0.62, fbm(vn, x * 0.035 + 4, Math.round(-s / DZ) * 0.45, 2)));   // the pockets between the houses are gardens and trees
         c.lerp(c2, tm[k]);
         col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
       }
       tg.setAttribute('color', new Float32BufferAttribute(col, 3));
     }
-    const terrainMat = mist.patch(lamps.patch(new MeshStandardMaterial({ map: earth.map, normalMap: earth.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 })), { key: 'terrain' });
+    const terrainMat = mist.patch(shadow.patch(lamps.patch(new MeshStandardMaterial({ map: earth.map, normalMap: earth.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 })), 0.3), { key: 'terrain' });
     terrainMat.normalScale.set(1.2, 1.2);
     const terrain = new Mesh(tg, terrainMat); scene.add(terrain);
 
@@ -151,162 +171,21 @@ export default {
 
     // ---------------------------------------------------------------- the village
     const plaster = plasterTextures(), win = windowTextures();
-    const walls = new Geo(), roofs = new Geo(), wins = new Geo({ aLit: 1, aSeed: 1 });
+    const walls = new Geo({ aW: 4 }), roofs = new Geo(), wins = new Geo({ aLit: 1, aSeed: 1 });
     const r = rng(1301);
     const R = (a, b) => a + r() * (b - a), pick = (arr) => arr[Math.floor(r() * arr.length)];
-    // the photos: clay plaster, a muted tan (sunlit about #b39c76, shaded #6a5944), some yellower, some greyer
-    const OCHRE = ['#c9b08c', '#c2a884', '#cdb696', '#baa07e', '#d1ba98', '#c6aa80', '#b49f84', '#ccb28a', '#bfab92', '#d3bfa0', '#b79b78', '#caac7e', '#c8ae88', '#c1aa8c', '#c4a274', '#bcae9a'].map((h) => new Color(h));
-    const WHITE = ['#e6e2d8', '#dcd8cc', '#ebe6da'].map((h) => new Color(h)), GREYP = ['#b8b2a6', '#a9a49a', '#c4bdb0'].map((h) => new Color(h));
-    // roofs: packed earth, pale grey-tan when dry (about #9c8f74 in the photos), some cement grey, some gone green with weeds
-    const roofTintOf = () => { const k = R(0.85, 1.08), m = r(); return m < 0.14 ? [0.62 * k, 0.66 * k, 0.46 * k] : m < 0.4 ? [0.8 * k, 0.79 * k, 0.74 * k] : [0.84 * k, 0.77 * k, 0.63 * k]; };
-    const WOOD = new Color('#4b3a2a'), WOODD = new Color('#33281e'), GREY = new Color('#bdb6a6');
-    const lights = [];   // window glow points at night [x, y, z, seed]
+        const lights = [];   // window glow points at night [x, y, z, seed]
     const trees = [];    // planted later
     const houses = [];
     const folk = [];     // people on the roofs and stairs
     const lampList = []; // street lamps [x, y, z, strength]
     const STONE = new Color('#8f8a80');
     const pad = 3 / 1024; // keep atlas samples off the neighbouring cells
-    const cellUV = (cell, u0, v0, u1, v1) => { const [cu, cv] = win.cell(cell); const W = 0.25 - 2 * pad, H = 0.5 - 2 * pad; return [[cu + pad + u0 * W, cv + pad + v0 * H], [cu + pad + u1 * W, cv + pad + v0 * H], [cu + pad + u1 * W, cv + pad + v1 * H], [cu + pad + u0 * W, cv + pad + v1 * H]]; };
-    const white = [1, 1, 1];
-    const winQuad = (G, cell, x0, x1, y0, y1, z, lit, seed, face = 'f') => {
-      const uv = cellUV(cell, 0, 0, 1, 1), ex = { aLit: lit, aSeed: seed };
-      if (face === 'f') G.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], uv, white, ex);
-      else if (face === 'r') G.quad([z, y0, -x0], [z, y0, -x1], [z, y1, -x1], [z, y1, -x0], [1, 0, 0], uv, white, ex);   // x0..x1 measured back from the front
-      else if (face === 'l') G.quad([z, y0, -x1], [z, y0, -x0], [z, y1, -x0], [z, y1, -x1], [-1, 0, 0], uv, white, ex);
-    };
-
-    // A house is never a clean box: storeys of a few volumes (the top one often juts out on timber joists over the
-    // street, or steps back behind a terrace, or is narrower on one side), the whole a little out of plumb, storey
-    // heights and window rhythm its own. Clay plaster in ochres and tans, now and then grey or whitewashed.
-    function house(xc, r0, w, D, floors, opts = {}) {
-      const s0 = -r0 * DZ + (opts.fwd ?? R(-2.0, 1.5));
-      const z0 = curve(xc) + s0, yb = r0 * DY + tilt(xc) + (opts.dy ?? R(-0.9, 1.0));
-      const slope = 2 * K * xc + (opts.yaw ?? R(-0.2, 0.2) + (r() < 0.12 ? R(-0.25, 0.25) : 0)), Rv = new Vector3(1, 0, slope).normalize(), Fv = new Vector3(-slope, 0, 1).normalize();   // each house turned a little its own way
-      const Uv = new Vector3(0, 1, 0).addScaledVector(Rv, R(-0.022, 0.022)).addScaledVector(Fv, R(-0.012, 0.01)).normalize();   // out of plumb
-      const O = new Vector3(xc, yb, z0);
-      if (!inView(xc, yb + 4, z0, 0.12) && !inView(xc - w / 2, yb + 8, z0, 0.12) && !inView(xc + w / 2, yb, z0, 0.12)) return null;
-      for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
-      const FL = R(2.5, 3.05), H = PLINTH + floors * FL, top = H + SLAB, hw = w / 2, T = floors - 1;
-      const ruvB = (f, x, y, z) => f === 't' || f === 'd' ? [(O.x + x) / 6, (O.z + z) / 6] : [(x + z) / 6, y / 6];
-      const kindP = r(), base = kindP < 0.05 ? pick(WHITE) : kindP < 0.12 ? pick(GREYP) : pick(OCHRE);
-      const tint = (opts.tint || base).clone().multiplyScalar(R(0.86, 1.05)), uo = r() * 6;
-      // the storeys: each [x0, x1, front z, y0, y1]
-      const seg = []; for (let f = 0; f < floors; f++) seg.push({ x0: -hw, x1: hw, zf: 0, y0: f === 0 ? -7 : PLINTH + f * FL, y1: PLINTH + (f + 1) * FL });
-      const mode = floors < 2 ? 'plain' : (() => { const m = r(); return m < 0.34 ? 'jut' : m < 0.5 ? 'back' : m < 0.66 ? 'narrow' : 'plain'; })();
-      const S = seg[T];
-      if (mode === 'jut') { S.zf = R(0.55, 0.95); if (r() < 0.5) { S.x0 -= R(0, 0.4); S.x1 += R(0, 0.4); } }
-      else if (mode === 'back') S.zf = -R(1.3, 2.4);
-      else if (mode === 'narrow') { if (r() < 0.5) S.x0 += R(1.6, w * 0.38); else S.x1 -= R(1.6, w * 0.38); }
-      if (floors >= 3 && r() < 0.3) seg[T - 1].zf = R(0.2, 0.5);   // a middle storey a little proud too
-      const eave = (si) => si === T || seg[si + 1].zf > seg[si].zf + 0.2;
-      const ao = (y, s, si) => y < 0 ? 0.55 : y < 1.1 ? MathUtils.lerp(0.72, 1, y / 1.1) : eave(si) && y > s.y1 - 1.0 ? MathUtils.lerp(1, 0.5, (y - (s.y1 - 1.0)) / 1.0) : 1;
-      const wuv = (f, x, y, z) => [((f === 'f' || f === 'b' ? x : z) + uo) / 6, y / 12];
-      seg.forEach((s, si) => {
-        const cuts = [s.y0, ...[0, 1.1, s.y1 - 1.0].filter((y) => y > s.y0 + 0.05 && y < s.y1 - 0.05), s.y1];
-        const stain = R(0.82, 1.07);
-        // the front in pieces a few metres wide, so the lamps' light (per vertex) can pool on it
-        const nx = Math.max(1, Math.ceil((s.x1 - s.x0) / 3.2));
-        for (let k = 0; k < cuts.length - 1; k++) for (let i = 0; i < nx; i++) walls.box(s.x0 + (s.x1 - s.x0) * i / nx, s.x0 + (s.x1 - s.x0) * (i + 1) / nx, cuts[k], cuts[k + 1], -D, s.zf, 'f' + (i ? '' : 'l') + (i === nx - 1 ? 'r' : ''), wuv, (f, x, y) => { const a = ao(y, s, si) * (f === 'f' ? 1 : 0.94) * stain; return [tint.r * a, tint.g * a, tint.b * a]; });
-        // timber ring beam at the floor line, and joist ends where this storey juts out over the one below
-        if (si > 0) {
-          const y = s.y0;
-          roofs.box(s.x0 - 0.04, s.x1 + 0.04, y - 0.18, y + 0.02, -D, s.zf + 0.05, 'fd', ruvB, () => [WOODD.r, WOODD.g, WOODD.b]);
-          if (s.zf > seg[si - 1].zf + 0.2) for (let x = s.x0 + 0.25; x < s.x1 - 0.1; x += R(0.55, 0.75)) roofs.box(x - 0.07, x + 0.07, y - 0.36, y - 0.18, seg[si - 1].zf, s.zf + 0.08, 'fld', ruvB, () => [WOOD.r, WOOD.g, WOOD.b]);
-          // a terrace where this storey steps back or in: an earthen slab with a wooden rail
-          const p = seg[si - 1];
-          if (s.zf < p.zf - 0.5) { roofs.box(p.x0 - 0.2, p.x1 + 0.2, y, y + 0.22, s.zf, p.zf + 0.3, 'ft', ruvB, (f) => f === 't' ? roofTintOf() : [WOOD.r, WOOD.g, WOOD.b]); winQuad(wins, CELL.rail, p.x0, p.x1, y + 0.22, y + 1.1, p.zf + 0.25, 0, 0); }
-          if (s.x0 > p.x0 + 0.5) roofs.box(p.x0 - 0.2, s.x0, y, y + 0.22, -D, p.zf + 0.3, 'ftl', ruvB, (f) => f === 't' ? roofTintOf() : [WOOD.r, WOOD.g, WOOD.b]);
-          if (s.x1 < p.x1 - 0.5) roofs.box(s.x1, p.x1 + 0.2, y, y + 0.22, -D, p.zf + 0.3, 'ftr', ruvB, (f) => f === 't' ? roofTintOf() : [WOOD.r, WOOD.g, WOOD.b]);
-        }
-      });
-      // the roof: a slab of packed earth (grey when dry) on wooden joists, overhanging; it is the street of the row above
-      const o = R(0.3, 0.6), rt = roofTintOf();
-      roofs.box(S.x0 - o, S.x1 + o, H, top, -D, S.zf + o, 'flrd', ruvB, (f) => f === 'd' ? [WOODD.r * 0.7, WOODD.g * 0.7, WOODD.b * 0.7] : [rt[0] * 0.5, rt[1] * 0.47, rt[2] * 0.43]);
-      { // the top in pieces (lamp light pools on the lane), a little darker and damper toward the back wall
-        const nx = Math.max(1, Math.ceil((S.x1 - S.x0 + 2 * o) / 3.2)), X0 = S.x0 - o, X1 = S.x1 + o, zm = (S.zf + o - D) / 2;
-        for (let i = 0; i < nx; i++) for (const [za, zb] of [[-D, zm], [zm, S.zf + o]]) roofs.box(X0 + (X1 - X0) * i / nx, X0 + (X1 - X0) * (i + 1) / nx, top - 0.01, top, za, zb, 't', ruvB, (f, x, y, z) => { const k = z < -D + 0.5 ? 0.86 : 1; return [rt[0] * k, rt[1] * k, rt[2] * k]; });
-      }
-      winQuad(wins, CELL.rafters, S.x0 - o, S.x1 + o, H - 0.2, H + 0.02, S.zf + o * 0.8, 0, 0);
-      winQuad(wins, CELL.rafters, 0.2 - S.zf, D, H - 0.2, H + 0.02, S.x1 + o * 0.8, 0, 0, 'r');
-      winQuad(wins, CELL.rafters, 0.2 - S.zf, D, H - 0.2, H + 0.02, S.x0 - o * 0.8, 0, 0, 'l');
-      // a low kerb of earth along the roof's front edge on some, so it reads as a lane
-      if (r() < 0.35) roofs.box(S.x0 - o, S.x1 + o, top, top + 0.18, S.zf + o - 0.35, S.zf + o, 'ft', ruvB, () => [rt[0] * 0.85, rt[1] * 0.85, rt[2] * 0.85]);
-      if (r() < 0.75) {
-        const cx = R(S.x0 + 0.8, S.x1 - 0.8), cz = R(-D + 0.8, -D * 0.5), ch = R(0.7, 1.5);
-        walls.box(cx - 0.3, cx + 0.3, top, top + ch, cz - 0.3, cz + 0.3, 'fblr', wuv, () => [tint.r * 0.9, tint.g * 0.9, tint.b * 0.9]);
-        roofs.box(cx - 0.45, cx + 0.45, top + ch, top + ch + 0.12, cz - 0.45, cz + 0.45, 'fblrt', ruvB, () => [WOOD.r, WOOD.g, WOOD.b]);
-        if (r() < 0.5) smokes.push(new Vector3(...walls.w(cx, top + ch + 0.3, cz)));
-      }
-      // windows: a dark timber frame round every opening, the leaves inside; rhythm per house
-      const litP = 0.2;
-      const glow = (x, y, z) => { const p = walls.w(x, y, z); lights.push(p[0], p[1], p[2], r()); };
-      const frame = (x0, x1, y0, y1, z) => {
-        const t = 0.09, d = 0.07, c = () => [WOODD.r, WOODD.g, WOODD.b];
-        roofs.box(x0 - t, x1 + t, y1, y1 + t, z - 0.02, z + d, 'fd', ruvB, c);
-        roofs.box(x0 - t - 0.05, x1 + t + 0.05, y0 - t, y0, z - 0.02, z + d + 0.05, 'ft', ruvB, c);
-        roofs.box(x0 - t, x0, y0, y1, z - 0.02, z + d, 'fr', ruvB, c); roofs.box(x1, x1 + t, y0, y1, z - 0.02, z + d, 'fl', ruvB, c);
-      };
-      const style = opts.style || (() => { const m = r(); return m < 0.06 ? 'band' : m < 0.66 ? 'pairs' : m < 0.78 ? 'mixed' : 'odd'; })();
-      const shift = R(-0.18, 0.18) * w;
-      for (let f = 0; f < floors; f++) {
-        const s = seg[f], sw = s.x1 - s.x0, mx = (s.x0 + s.x1) / 2, zf = s.zf + 0.025, fy = PLINTH + f * FL;
-        if (f === 0 && (opts.shop || r() < 0.35)) {
-          const dx = R(s.x0 + 0.9, s.x1 - 2.0);
-          winQuad(wins, CELL.door, dx, dx + 1.1, fy - 0.35, fy + 1.95, zf, 0, 0); frame(dx, dx + 1.1, fy - 0.35, fy + 1.95, s.zf);
-          let x = s.x0 + 0.5;
-          while (x < s.x1 - 2.2) { if (x + 2.3 > dx - 0.3 && x < dx + 1.4) { x = dx + 1.5; continue; } const ww = Math.min(R(1.8, 2.6), s.x1 - 0.4 - x); if (ww < 1.2) break; const open = opts.shop && r() < 0.5; const lit = open && r() < 0.8 ? 1 : 0; winQuad(wins, open ? CELL.sash : CELL.shop, x, x + ww, fy - 0.25, fy + 1.9, zf, lit, r()); if (lit) glow(x + ww / 2, fy + 0.8, s.zf + 0.5); x += ww + R(0.25, 0.6); }
-          continue;
-        }
-        const st = f === T && floors > 1 && (style === 'mixed' || (mode === 'jut' && r() < 0.4)) ? 'band' : style;
-        const y0 = fy + R(0.7, 0.95), y1 = Math.min(fy + FL - 0.4, y0 + R(1.25, 1.6));
-        if (st === 'band') { // a long band of windows: orsi and sash leaves side by side, framed as one
-          const bw = sw * R(0.6, 0.92), bx = MathUtils.clamp(mx + shift * 0.5, s.x0 + bw / 2 + 0.3, s.x1 - bw / 2 - 0.3);
-          const n = Math.max(2, Math.round(bw / R(0.9, 1.3))), uw = bw / n, cell = r() < 0.5 ? CELL.orsi : r() < 0.55 ? CELL.lattice : CELL.sash;
-          const lit = r() < litP ? 1 : 0, seed = r();
-          frame(bx - bw / 2, bx + bw / 2, y0 - 0.15, y1 + 0.05, s.zf);
-          for (let k = 0; k < n; k++) { const x = bx - bw / 2 + k * uw; winQuad(wins, r() < 0.1 ? CELL.shut : cell, x + 0.03, x + uw - 0.03, y0 - 0.15, y1 + 0.05, zf, lit, seed); if (k) roofs.box(x - 0.04, x + 0.04, y0 - 0.15, y1 + 0.05, s.zf, s.zf + 0.06, 'f', ruvB, () => [WOODD.r, WOODD.g, WOODD.b]); }
-          if (lit) for (let k = 0; k < n; k += 2) glow(bx - bw / 2 + (k + 0.5) * uw, (y0 + y1) / 2, s.zf + 0.6);
-          // a timber balcony in front of the band on many top storeys
-          if (f > 0 && (f === T ? r() < 0.35 : r() < 0.1)) {
-            const hx = bw / 2 + 0.3, bd = R(0.8, 1.1), z = s.zf, ex = (x) => bx + x;
-            roofs.box(ex(-hx), ex(hx), fy - 0.2, fy, z, z + bd, 'flrtd', ruvB, () => [WOOD.r, WOOD.g, WOOD.b]);
-            for (let x = -hx + 0.3; x < hx; x += 0.6) roofs.box(ex(x) - 0.05, ex(x) + 0.05, fy - 0.4, fy - 0.2, z, z + bd, 'fd', ruvB, () => [WOODD.r, WOODD.g, WOODD.b]);
-            winQuad(wins, CELL.rail, ex(-hx), ex(hx), fy, fy + 0.95, z + bd, 0, 0);
-            winQuad(wins, CELL.rail, -bd - z, -z, fy, fy + 0.95, ex(hx), 0, 0, 'r'); winQuad(wins, CELL.rail, -bd - z, -z, fy, fy + 0.95, ex(-hx), 0, 0, 'l');
-            roofs.box(ex(-hx), ex(hx), fy + 0.92, fy + 1.0, z + bd - 0.06, z + bd + 0.02, 'ft', ruvB, () => [WOOD.r, WOOD.g, WOOD.b]);
-            for (const px of [-hx, hx]) roofs.box(ex(px) - 0.07, ex(px) + 0.07, fy, s.y1, z + bd - 0.14, z + bd, 'flr', ruvB, () => [WOOD.r, WOOD.g, WOOD.b]);
-          }
-        } else { // separate windows, at their own spacing
-          const n = st === 'odd' ? 1 + Math.floor(r() * 3) : Math.max(1, Math.round(sw / R(1.8, 2.7))), ww = R(0.62, 0.95);
-          const gap = (sw - n * ww) / (n + 1), j = st === 'odd' ? 0.6 : 0.15;
-          for (let k = 0; k < n; k++) {
-            const x = MathUtils.clamp(s.x0 + gap + k * (ww + gap) + R(-j, j) * gap, s.x0 + 0.3, s.x1 - ww - 0.3), lit = r() < litP * 0.8 ? 1 : 0, cell = r() < 0.15 ? CELL.shut : r() < 0.35 ? CELL.lattice : CELL.sash;
-            const yy1 = st === 'odd' && r() < 0.4 ? y1 - 0.5 : y1;
-            winQuad(wins, cell, x, x + ww, y0, yy1, zf, cell === CELL.shut ? 0 : lit, r()); frame(x, x + ww, y0, yy1, s.zf);
-            if (lit && cell !== CELL.shut) glow(x + ww / 2, (y0 + y1) / 2, s.zf + 0.6);
-          }
-        }
-        if (opts.sides && r() < 0.6) { const zz = R(1.0, D - 2.2); winQuad(wins, CELL.sash, zz, zz + 1.0, y0, y1, s.x1 + 0.025, r() < 0.3 ? 1 : 0, r(), 'r'); }
-        if (opts.sides && r() < 0.6) { const zz = R(1.0, D - 2.2); winQuad(wins, CELL.sash, zz, zz + 1.0, y0, y1, s.x0 - 0.025, r() < 0.3 ? 1 : 0, r(), 'l'); }
-      }
-      // the roof is a street: people on it, and now and then a lamp post at its front edge
-      if (r() < 0.2) { const n = 1 + Math.floor(r() * 3), lx = R(S.x0 + 0.8, S.x1 - 0.8), lz = S.zf - R(0.5, D * 0.5);
-        for (let k = 0; k < n; k++) { const p = walls.w(lx + k * R(0.5, 0.9), top, lz + R(-0.4, 0.4)); folk.push({ x: p[0], y: p[1], z: p[2], walk: r() < 0.5, dx: Rv.x, dz: Rv.z, range: R(1.5, 4) }); } }
-      // lamps: a sodium lamp on a bracket high on a front corner of many houses; white tube lights along the bazaar's shops
-      if (r() < 0.42) { const sd = r() < 0.5 ? -1 : 1, lx = sd < 0 ? S.x0 - 0.15 : S.x1 + 0.15, lz = S.zf + 0.55;
-        roofs.box(lx - 0.04, lx + 0.04, H - 0.5, H - 0.42, S.zf, lz, 'flrtd', ruvB, () => [0.12, 0.12, 0.12]);
-        const p = walls.w(lx, H - 0.6, lz); lampList.push([p[0], p[1], p[2], R(0.7, 1.25), 0]); }
-      if (opts.bazaar) {
-        for (let x = S.x0 + 1.2; x < S.x1 - 0.5; x += R(2.6, 4)) { const p = walls.w(x, PLINTH + 2.35, seg[0].zf + 1.3); lampList.push([p[0], p[1], p[2], R(0.35, 0.6), 1]); }
-        // awnings over the shop fronts: cloth on poles, pale or blue
-        if (r() < 0.75) { const ac = pick([[0.8, 0.79, 0.74], [0.45, 0.55, 0.7], [0.86, 0.84, 0.78], [0.38, 0.47, 0.62], [0.7, 0.66, 0.58]]), z = seg[0].zf, ad = R(1.8, 2.8), ax0 = S.x0 + R(0, 1), ax1 = S.x1 - R(0, 1);
-          roofs.box(ax0, ax1, PLINTH + 2.45, PLINTH + 2.5, z, z + ad, 'ftd', ruvB, (f) => f === 'd' ? [ac[0] * 0.6, ac[1] * 0.6, ac[2] * 0.6] : ac); }
-      }
-      const hrec = { xc, z0, yb, w, D, top: yb + top, Rv, Fv }; houses.push(hrec); return hrec;
-    }
+    const cellUV = (cell, u0, v0, u1, v1) => { const [cu, cv] = win.cell(cell); const W = 0.25 - 2 * pad, H = 0.25 - 2 * pad; return [[cu + pad + u0 * W, cv + pad + v0 * H], [cu + pad + u1 * W, cv + pad + v0 * H], [cu + pad + u1 * W, cv + pad + v1 * H], [cu + pad + u0 * W, cv + pad + v1 * H]]; };
 
     const smokes = [];
+    const kit = houseKit({ walls, roofs, wins, cellUV, CELL, r, R, pick, lights, lampList, folk, smokes, houses, inView, heightAt, cam: CAM.pos, DZ, DY, curve, tilt, K });
+    const house = kit.house;
     // stone stairs climbing between two houses from one roof-street to the next (they lie on the terrain's ramp)
     function stairs(xc, r0, sw) {
       const z0 = curve(xc) - r0 * DZ, yb = r0 * DY + tilt(xc), slope = 2 * K * xc;
@@ -324,17 +203,32 @@ export default {
       if (r() < 0.45) { const i = Math.floor(R(3, n - 3)), p = roofs.w(R(-hw * 0.5, hw * 0.5), (i + 1) * DY / n, z1 - (i + 0.5) * run / n); folk.push({ x: p[0], y: p[1], z: p[2] }); }
       if (r() < 0.45) { const p = roofs.w(hw - 0.15, DY * 0.5 + 2.6, z1 - run * 0.5); lampList.push([p[0], p[1], p[2], 0.9, 0]); }
     }
+    // the bazaar's awnings: cloth and blue tarpaulin on poles over the shopfronts, clustered and overlapping
+    function awnings(h) {
+      roofs.setFrame(new Vector3(h.xc, h.yb, h.z0), h.Rv, new Vector3(0, 1, 0), h.Fv);
+      for (let x = -h.w / 2 + R(0, 0.8); x < h.w / 2 - 1;) {
+        const aw = Math.min(R(2, 4.5), h.w / 2 - x), y0 = R(2.5, 2.9), dp = R(1.8, 3.2), y1 = y0 - R(0.3, 0.7), ac = pick([[0.22, 0.4, 0.72], [0.28, 0.48, 0.78], [0.78, 0.78, 0.75], [0.33, 0.45, 0.66], [0.62, 0.6, 0.55], [0.2, 0.36, 0.62]]);
+        if (r() < 0.85) {
+          kit.quadN(roofs, [x, y0, 0.05], [x + aw, y0, 0.05], [x + aw, y1, dp], [x, y1, dp], [0, 0.97, 0.24], [[0, 0], [1, 0], [1, 1], [0, 1]], ac);
+          kit.quadN(roofs, [x, y0 - 0.02, 0.05], [x + aw, y0 - 0.02, 0.05], [x + aw, y1 - 0.02, dp], [x, y1 - 0.02, dp], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [ac[0] * 0.5, ac[1] * 0.5, ac[2] * 0.5]);
+          for (const px of [x + 0.1, x + aw - 0.1]) roofs.box(px - 0.04, px + 0.04, 0, y1, dp - 0.1, dp - 0.02, 'flr', (f, a, b, c) => [a, b], () => [0.3, 0.28, 0.25]);
+          const p = roofs.w(x + aw / 2, y1 - 0.3, dp * 0.5); if (r() < 0.7) lampList.push([p[0], p[1], p[2], R(0.45, 0.7), 1]);
+        }
+        x += aw + (r() < 0.6 ? -R(0, 0.4) : R(0.2, 1.2));
+      }
+    }
     // the rows, from the bottom (the bazaar by the river) up
     const SHR = { r: 5, x: rowX0(5) - 44 };   // the shrine stands among the houses, left of the middle, a third of the way up
     for (let rr = 0; rr < ROWS; rr++) {
       const hw = halfRow(rr) + 16, x0 = rowX0(rr);
       let x = x0 - hw + R(0, 6);
       while (x < x0 + hw) {
-        const wk = r(), w = wk < 0.13 ? R(4.2, 5.8) : wk < 0.62 ? R(6, 9.5) : R(10, 17), xc = x + w / 2;
+        const wk = r(), w = wk < 0.15 ? R(4.5, 6) : wk < 0.65 ? R(6.5, 10) : R(10, 14), xc = x + w / 2;
         if (rr === SHR.r && Math.abs(xc - SHR.x) < 7 + w / 2) { x += w; continue; }
         const edge = Math.min(xc - (x0 - hw), x0 + hw - xc);
         const m = villageMask(xc, -rr * DZ);
-        if (m < 0.5 || r() < 0.07 + 0.42 * smooth01(0.54, 0.66, fbm(vn, xc * 0.035 + 4, rr * 0.45, 2)) + (edge < 30 ? 0.28 : 0)) { // a gap: a pocket of walnuts and alders, a garden plot, or the stair between houses
+        if (m < 0.5 || r() < 0.04 + 0.4 * smooth01(0.56, 0.68, fbm(vn, xc * 0.035 + 4, rr * 0.45, 2)) + (edge < 30 ? 0.2 : 0)) { // a gap: a pocket of walnuts and alders, a garden plot, or the stair between houses
+          if (m > 0.5 && r() < 0.6) kit.retaining(xc, rr, w * R(0.6, 1.0));
           if (m > 0.2) {
             const kinds = ['walnut', 'walnut', 'poplar', 'alder', 'bush', 'oak'], zz = curve(xc) - rr * DZ;
             trees.push({ x: xc + R(-1.5, 1.5), z: zz - R(1.5, 5), kind: pick(kinds), h: R(8, 14) });
@@ -344,79 +238,118 @@ export default {
           x += w * R(0.6, 1.2); continue;
         }
         const floors = r() < 0.15 ? 1 : r() < 0.72 ? 2 : 3;
-        const gapNext = r() < 0.25, baz = (rr === 6 || rr === 7) && Math.abs(xc - x0 + 12) < 58;   // the bazaar: two rows of shops in the middle of the village
-        house(xc, rr, w, DZ - R(0.4, 2.2), baz ? 2 : floors, { shop: baz || (rr < 1 && r() < 0.5), bazaar: baz, sides: gapNext || r() < 0.3 });
+        // the bazaar: two rows of shops in the middle of the village, spilling onto the rows above and below
+        const gapNext = r() < 0.25, baz = ((rr === 6 || rr === 7) && Math.abs(xc - x0 + 12) < 58) || ((rr === 5 || rr === 8) && Math.abs(xc - x0 + 18) < 30 && r() < 0.6);
+        const hrec = house(xc, rr, w, DZ - R(0.4, 2.2), baz ? 2 : floors, { shop: baz || (rr < 1 && r() < 0.5), yaw: baz ? R(-0.12, 0.12) : undefined, fwd: baz ? R(-0.6, 0.6) : undefined });
+        if (hrec && baz) awnings(hrec);
         const gap = gapNext ? (r() < 0.6 ? R(1.6, 2.6) : R(0.6, 1.3)) : R(0, 0.25);
         if (gap > 1.5 && rr < ROWS - 1) stairs(x + w + gap / 2, rr, gap - 0.1);
         x += w + gap;
       }
     }
 
-    const wallMat = mist.patch(lamps.patch(new MeshStandardMaterial({ map: plaster.map, normalMap: plaster.normalMap, vertexColors: true, roughness: 0.93, metalness: 0 })), { key: 'wall' });
+    // the crest: uneven clusters standing above the top rows, on the natural slope
+    const extra = [];
+    for (const [cx, n, r0] of [[rowX0(16) - 50, 4, ROWS - 0.4], [rowX0(16) - 8, 5, ROWS + 0.1], [rowX0(16) + 30, 3, ROWS - 0.2], [rowX0(16) + 64, 2, ROWS - 0.8]]) {
+      let x = cx - n * 4;
+      for (let k = 0; k < n; k++) { const w = R(5.5, 9), h = house(x + w / 2, r0 + R(-0.3, 1.0) + (k % 2) * 0.6, w, R(6, 8), r() < 0.5 ? 2 : 1, { ground: true }); if (h) extra.push(h); x += w + R(0.3, 3.5); }
+    }
+    // outlying houses running left along their lane, out of the village toward the road
+    for (let x = -116; x > -232;) {
+      const w = R(5.5, 10), xc = x - w / 2;
+      if (r() < 0.8) { const h = house(xc, OUTR(xc) + R(-0.3, 0.3), w, R(6, 8.5), r() < 0.55 ? 2 : r() < 0.6 ? 1 : 3, { ground: true, fwd: R(-1.5, 1) }); if (h) extra.push(h); }
+      if (r() < 0.5) { const zz = curve(xc) - OUTR(xc) * DZ; trees.push({ x: xc + R(-3, 3), z: zz + R(2, 5), kind: pick(['walnut', 'alder', 'poplar']), h: R(7, 13) }); }
+      x -= w + R(0.5, 8);
+    }
+    // the one small pale building standing alone above the village, below the road
+    { const h = house(28, ROWS + 4.4, 6.5, 5.5, 1, { ground: true, tint: [0.78, 0.75, 0.68], yaw: 0.15, ruin: false }); if (h) extra.push(h); }
+    const nearExtra = (x, z, m) => extra.some((h) => Math.abs(h.xc - x) < h.w / 2 + m && z < h.z0 + m && z > h.z0 - h.D - m);
+
+    const wallMat = mist.patch(shadow.patch(lamps.patch(wallShader(new MeshStandardMaterial({ map: plaster.map, normalMap: plaster.normalMap, vertexColors: true, roughness: 0.93, metalness: 0 }), mistTex))), { key: 'wall', steps: 2 });
     wallMat.normalScale.set(0.8, 0.8);
-    const roofMat = mist.patch(lamps.patch(new MeshStandardMaterial({ map: earth.map, normalMap: earth.normalMap, vertexColors: true, roughness: 0.96, metalness: 0 })), { key: 'roof' });
+    const roofMat = mist.patch(shadow.patch(lamps.patch(new MeshStandardMaterial({ map: earth.map, normalMap: earth.normalMap, vertexColors: true, roughness: 0.96, metalness: 0 }))), { key: 'roof', steps: 2 });
     const winU = { uNight: { value: 0 }, uTime: { value: 0 } };
-    const winMat = new MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: win.map, normalMap: win.normalMap, emissiveMap: win.glassMap, emissive: new Color('#ffb060'), alphaTest: 0.5, roughness: 0.55, metalness: 0 });
+    const winMat = new MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: win.map, normalMap: win.normalMap, emissiveMap: win.glassMap, emissive: new Color('#ffe6c4'), alphaTest: 0.5, roughness: 0.55, metalness: 0 });
     winMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, winU);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit, aSeed; varying float vLit; varying vec3 vTone; uniform float uTime;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float fl = aSeed > 0.86 ? 0.72 + 0.28 * sin(uTime * (7.0 + aSeed * 9.0)) * sin(uTime * (2.3 + aSeed * 3.0) + aSeed * 30.0) : 1.0;
           vLit = aLit * fl * (0.6 + 0.55 * fract(aSeed * 17.31));
-          float tn = fract(aSeed * 7.73); vTone = tn > 0.8 ? vec3(0.7, 0.95, 1.35) : tn > 0.55 ? vec3(1.0, 1.05, 0.9) : vec3(1.0);`);
+          float tn = fract(aSeed * 7.73); vTone = tn > 0.5 ? vec3(0.82, 0.97, 1.3) : tn > 0.22 ? vec3(1.0) : vec3(1.0, 0.72, 0.42);`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit; varying vec3 vTone; uniform float uNight;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vLit * uNight * 2.4 * vTone;');
     };
-    mist.patch(winMat, { key: 'win' });
+    mist.patch(shadow.patch(winMat, 0.05), { key: 'win', steps: 2 });
 
-    // ---------------------------------------------------------------- the Imamzadeh (Aun ibn Ali): green dome, two minarets
+    // ---------------------------------------------------------------- the Imamzadeh (Aun ibn Ali)
+    // As the photos show it: a plain pale plastered hall with a green door and a band of tile under its eave, a low drum
+    // with small arched niches, a green-glazed ribbed dome a little swollen above the drum, and behind it two tall plain
+    // cylindrical minarets of brown brick, each crowned with a band of coloured tile, a cornice and a small green cap.
     const shrine = (() => {
-      const xc = SHR.x, SS = 0.62, z0 = curve(xc) - SHR.r * DZ + 1, yb = SHR.r * DY + tilt(xc), shrineO = new Vector3(xc, yb, z0), added = [], sceneS = { add: (...m) => added.push(...m) };
-      const g = new Geo(); g.setFrame(new Vector3(xc, yb, z0), new Vector3(1, 0, 2 * K * xc).normalize(), new Vector3(0, 1, 0), new Vector3(-2 * K * xc, 0, 1).normalize()); wins.setFrame(g.o, g.R, g.U, g.F);
-      const pale = new Color('#d9cfb4'), wuv = (f, x, y, z) => [((f === 'f' ? x : z)) / 6, y / 12];
-      g.box(-6, 6, -6, 6.2, -9, 0, 'flr', wuv, (f, x, y) => { const a = y > 5 ? 0.7 : 1; return [pale.r * a, pale.g * a, pale.b * a]; });
-      g.box(-4.2, 4.2, 6.2, 7.6, -7.5, -1.2, 'flrb', wuv, () => [pale.r, pale.g, pale.b]); // the drum
-      const sm = new Mesh(g.build(), wallMat); sceneS.add(sm);
-      // the dome: a slightly bulbous green-glazed cap on its drum, with a little finial
-      const prof = []; for (let i = 0; i <= 24; i++) { const t = i / 24; prof.push(new Vector2(Math.max(0.04, 4.1 * Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.1 * Math.sin(t * Math.PI))), t * 5.2)); }
-      prof.push(new Vector2(0.18, 5.3), new Vector2(0.12, 6.4), new Vector2(0.02, 6.6));
-      const domeMat = mist.patch(new MeshStandardMaterial({ color: new Color('#8fb79a'), roughness: 0.35, metalness: 0.05 }), { key: 'dome' });
-      const dome = new Mesh(new LatheGeometry(prof, 40), domeMat);
-      const c = new Vector3(xc, yb + 7.6, z0 - 4.3); dome.position.copy(c); sceneS.add(dome);
-      const brick = new Color('#c8b768'), band = new Color('#9c9450'), tileG = new Color('#5f9a7c');
-      const mins = [];
-      const minMat = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), { key: 'min' });
-      const lanternMat = mist.patch(new MeshStandardMaterial({ color: new Color('#cdbd6c'), roughness: 0.7 }), { key: 'lan' });
-      const railMat = mist.patch(new MeshStandardMaterial({ color: new Color('#5a6a50'), roughness: 0.8, side: 2 }), { key: 'rail' });
-      const coreMat = mist.patch(new MeshStandardMaterial({ color: new Color('#2a2a26'), roughness: 0.9 }), { key: 'core' });
-      for (const dx of [-5.4, 5.4]) {
-        const cg = new CylinderGeometry(0.75, 0.85, 15, 16, 12, true), p = cg.attributes.position, col = new Float32Array(p.count * 3);
-        for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 7.5, cc = y < 2.2 ? pale : y > 13.6 ? tileG : (y > 12.9 && y < 13.2) ? band : brick; col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; }
-        cg.setAttribute('color', new Float32BufferAttribute(col, 3));
-        const m = new Mesh(cg, minMat);
-        const p0 = new Vector3(xc, yb, z0).add(new Vector3(1, 0, 2 * K * xc).normalize().multiplyScalar(dx)).add(new Vector3(0, 7.5, 0.6));
-        m.position.copy(p0); sceneS.add(m);
-        // the lantern top, as on the real minarets: a green-tiled band, a corbelled balcony with its rail, an open lantern
-        // of slender posts round a dark core, a cornice and a small green cap with a finial
-        const T0 = p0.clone().add(new Vector3(0, 7.5, 0));
-        const put = (geo, mat, y) => { const m2 = new Mesh(geo, mat); m2.position.copy(T0).add(new Vector3(0, y, 0)); sceneS.add(m2); return m2; };
-        put(new LatheGeometry([new Vector2(0.75, 0), new Vector2(0.8, 0.25), new Vector2(1.05, 0.55), new Vector2(1.12, 0.62), new Vector2(1.12, 0.72), new Vector2(0.7, 0.74)], 20), lanternMat, 0);
-        put(new CylinderGeometry(1.1, 1.1, 0.55, 20, 1, true), railMat, 0.98);
-        put(new CylinderGeometry(0.5, 0.5, 1.7, 12), coreMat, 1.6);
-        for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, pm = put(new CylinderGeometry(0.06, 0.07, 1.7, 6), lanternMat, 1.6); pm.position.x += Math.cos(a) * 0.68; pm.position.z += Math.sin(a) * 0.68; }
-        put(new LatheGeometry([new Vector2(0.7, 0), new Vector2(0.95, 0.12), new Vector2(0.95, 0.26), new Vector2(0.4, 0.3)], 20), lanternMat, 2.45);
-        const cap = put(new LatheGeometry([new Vector2(0.82, 0), new Vector2(0.86, 0.25), new Vector2(0.7, 0.7), new Vector2(0.38, 1.05), new Vector2(0.1, 1.3), new Vector2(0.04, 1.85), new Vector2(0.0, 1.9)], 16), domeMat, 2.72);
-        mins.push(m, cap);
-        
+      const xc = SHR.x, z0 = curve(xc) - SHR.r * DZ + 0.5, yb = SHR.r * DY + tilt(xc) - 0.3;
+      const Rv = new Vector3(1, 0, 2 * K * xc).normalize(), Fv = new Vector3(-2 * K * xc, 0, 1).normalize(), Uv = new Vector3(0, 1, 0), O = new Vector3(xc, yb, z0);
+      for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
+      const pale = new Color('#dcd4c0'), pc = [pale.r, pale.g, pale.b], wuv = (f, x, y, z) => [(f === 'f' ? x : z) / 6, y / 12], ruv = (f, x, y, z) => [x / 6, z / 6];
+      const BH = 4.6, casters = [];
+      walls.box(-4.6, 4.6, -6, BH, -9.5, 0, 'flr', wuv, (f, x, y) => { const a = y > BH - 0.6 ? 0.78 : y < 0.8 ? 0.85 : 1; return [pc[0] * a, pc[1] * a, pc[2] * a]; }, { aW: [1.5, 1.5, 0.93, 1] });
+      roofs.box(-4.8, 4.8, BH - 0.5, BH - 0.15, -9.6, 0.08, 'flr', ruv, () => [0.18, 0.42, 0.42]);           // the band of tile under the eave
+      roofs.box(-4.9, 4.9, BH, BH + 0.2, -9.6, 0.3, 'flrtd', ruv, (f) => f === 't' ? [0.62, 0.6, 0.55] : [0.25, 0.2, 0.15]);
+      roofs.box(-0.85, 0.85, 0, 2.5, -0.12, 0.03, 'f', ruv, () => [0.1, 0.34, 0.22]);                          // the green door
+      roofs.box(-1.15, 1.15, 0, 2.85, -0.1, 0.06, 'flrt', ruv, () => [0.82, 0.8, 0.74]);                       // its pale frame
+      for (const sx of [-3, 3]) { const F = { o: [sx - 0.45, 0, 0.012], ru: [1, 0, 0], n: [0, 0, 1] }; const uv = cellUV(CELL.arch, 0, 0, 1, 1); wins.quad([sx - 0.45, 1.2, 0.012], [sx + 0.45, 1.2, 0.012], [sx + 0.45, 2.9, 0.012], [sx - 0.45, 2.9, 0.012], [0, 0, 1], uv, [1, 1, 1], { aLit: 1, aSeed: 0.3 }); void F; }
+      // the drum: sixteen sides, pale, with a small arched niche on each
+      const DC = [0, BH + 0.2, -4.8], DR = 3.25, DH = 1.7, NS = 16;
+      for (let i = 0; i < NS; i++) {
+        const a0 = i / NS * Math.PI * 2, a1 = (i + 1) / NS * Math.PI * 2, am = (a0 + a1) / 2;
+        const p = (a, y, rr = DR) => [DC[0] + Math.sin(a) * rr, DC[1] + y, DC[2] + Math.cos(a) * rr];
+        walls.quad(p(a0, 0), p(a1, 0), p(a1, DH), p(a0, DH), [Math.sin(am), 0, Math.cos(am)], [[0, 0], [0.2, 0], [0.2, 0.14], [0, 0.14]], [pc[0] * 0.95, pc[1] * 0.93, pc[2] * 0.9], { aW: [1, 2, 0.93, 1] });
+        const uv = cellUV(CELL.dark, 0, 0, 1, 1), w0 = am - 0.07, w1 = am + 0.07;
+        wins.quad(p(w0, 0.35, DR + 0.01), p(w1, 0.35, DR + 0.01), p(w1, 1.35, DR + 0.01), p(w0, 1.35, DR + 0.01), [Math.sin(am), 0, Math.cos(am)], uv, [1, 1, 1], { aLit: 0, aSeed: 0 });
       }
-      // built at the size it was drawn, then brought down to its real, modest size about its foot
-      for (const m of added) { m.position.sub(shrineO).multiplyScalar(SS).add(shrineO); m.scale.setScalar(SS); scene.add(m); }
-      lampList.push([xc, yb + 9.5, z0 + 3, 2.2, 2], [xc - 5, yb + 6, z0 + 2, 1.2, 2], [xc + 5, yb + 6, z0 + 2, 1.2, 2]);
-      return { domeMat, minMat };
+      // the dome: green glaze, sixteen raised ribs, a little bulbous over the drum, and a finial
+      const prof = [];
+      for (let i = 0; i <= 28; i++) { const t = i / 28, rr = 3.35 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 1.9))) * (1 + 0.08 * Math.sin(Math.min(1, t * 1.6) * Math.PI)); prof.push(new Vector2(Math.max(0.05, rr), t * 4.2)); }
+      prof.unshift(new Vector2(3.05, -0.05));
+      prof.push(new Vector2(0.16, 4.25), new Vector2(0.22, 4.5), new Vector2(0.08, 4.7), new Vector2(0.06, 5.5), new Vector2(0.0, 5.6));
+      const dg = new LatheGeometry(prof, 96), dp = dg.attributes.position, dcol = new Float32Array(dp.count * 3), gA = new Color('#33604f'), gB = new Color('#4f806a'), cc = new Color();
+      for (let i = 0; i < dp.count; i++) {
+        const x = dp.getX(i), y = dp.getY(i), z = dp.getZ(i), th = Math.atan2(z, x), rib = Math.pow(Math.abs(Math.cos(th * 8)), 30) * (y < 4.0 ? 1 : 0);
+        dp.setX(i, x * (1 + 0.035 * rib)); dp.setZ(i, z * (1 + 0.035 * rib));
+        cc.copy(gA).lerp(gB, rib * 0.6 + (fbm(vn, th * 3, y * 0.8, 2) - 0.5) * 0.4); if (y > 4.2) cc.setRGB(0.55, 0.47, 0.25);
+        dcol[i * 3] = cc.r; dcol[i * 3 + 1] = cc.g; dcol[i * 3 + 2] = cc.b;
+      }
+      dg.setAttribute('color', new Float32BufferAttribute(dcol, 3)); dg.computeVertexNormals();
+      const domeMat = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.05 }), { key: 'dome' });
+      const dome = new Mesh(dg, domeMat); dome.position.set(...walls.w(DC[0], DC[1] + DH, DC[2])); scene.add(dome); casters.push(dome);
+      // the minarets: brown brick shafts, a crown of coloured tile, a cornice, a small green cap
+      const minMat = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), { key: 'min' });
+      const brick = new Color('#a6835a'), brick2 = new Color('#8f7050'), tiles = [new Color('#2f7f8c'), new Color('#1f4f8a'), new Color('#b8423a'), new Color('#e2d6a8'), new Color('#2f8a6a')];
+      for (const dx of [-4.3, 4.3]) {
+        const MH = 15.2, cg = new CylinderGeometry(0.78, 0.9, MH, 20, 40, false), p = cg.attributes.position, col = new Float32Array(p.count * 3);
+        for (let i = 0; i < p.count; i++) {
+          const y = p.getY(i) + MH / 2, band = y > MH - 1.0 ? tiles[Math.floor((y - (MH - 1.0)) / 0.25) % 4] : (Math.floor(y / 0.35) % 2 ? brick : brick2);
+          cc.copy(band); if (y < MH - 1.0) cc.multiplyScalar(0.92 + 0.12 * fbm(vn, Math.atan2(p.getZ(i), p.getX(i)) * 2, y * 0.5, 2)); col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
+        }
+        cg.setAttribute('color', new Float32BufferAttribute(col, 3));
+        const m = new Mesh(cg, minMat); m.position.set(...walls.w(dx, MH / 2 - 1, -8.2)); scene.add(m); casters.push(m);
+        const T0 = new Vector3(...walls.w(dx, MH - 1, -8.2));
+        const corn = new Mesh(new LatheGeometry([new Vector2(0.78, 0), new Vector2(1.02, 0.18), new Vector2(1.02, 0.36), new Vector2(0.7, 0.4)], 20), new MeshStandardMaterial({ color: new Color('#cfc3a0'), roughness: 0.8 }));
+        corn.position.copy(T0); scene.add(corn);
+        const capG = new LatheGeometry([new Vector2(0.75, 0), new Vector2(0.78, 0.2), new Vector2(0.62, 0.65), new Vector2(0.3, 1.0), new Vector2(0.08, 1.25), new Vector2(0.05, 1.8), new Vector2(0, 1.85)], 20);
+        const ccol = new Float32Array(capG.attributes.position.count * 3); for (let i = 0; i < ccol.length; i += 3) { ccol[i] = gA.r; ccol[i + 1] = gA.g; ccol[i + 2] = gA.b; }
+        capG.setAttribute('color', new Float32BufferAttribute(ccol, 3));
+        const cap = new Mesh(capG, domeMat); cap.position.copy(T0).add(new Vector3(0, 0.4, 0)); scene.add(cap);
+      }
+      lampList.push([...walls.w(0, 7.5, 4), 3.0, 2], [...walls.w(-4.5, 3.5, 2.5), 2.2, 2], [...walls.w(4.5, 3.5, 2.5), 2.2, 2], [...walls.w(-9, 6, 1), 1.6, 2], [...walls.w(9, 7, 0), 1.6, 2], [...walls.w(0, 14, -8), 1.8, 2]);
+      return { domeMat, minMat, casters };
     })();
     const wallMesh = new Mesh(lamps.bake(walls.build(), lampList), wallMat), roofMesh = new Mesh(lamps.bake(roofs.build(), lampList), roofMat), winMesh = new Mesh(wins.build(), winMat);
     lamps.bake(tg, lampList, 0.8);
     scene.add(wallMesh, roofMesh, winMesh);
+    // sunlight (moonlight) with shadows: the village never moves and neither does the light, so the shadow map is drawn
+    // once, fitted round the village: eaves, balconies and neighbours throw their shadows on the walls and lanes
+    shadow.draw(renderer, scene, [wallMesh, roofMesh, ...shrine.casters], KEY, [[-270, -12, -205], [190, 135, 25]]);
 
     // ---------------------------------------------------------------- the stream and its boulders
     const streamNight = { value: 0 };
@@ -466,15 +399,15 @@ export default {
     const autumn = [[0.4, 0.32, 0.08], [0.36, 0.22, 0.07], [0.3, 0.3, 0.09]];
     const tint = (au = 0) => { const g = r() < au ? pick(autumn) : pick(greens), k = R(0.82, 1.15); return [g[0] * k, g[1] * k, g[2] * k]; };
     const nearHouse = (x, z, m = 1.5) => houses.some((h) => Math.abs(h.xc - x) < h.w / 2 + m && z < h.z0 + m && z > h.z0 - h.D - m);
+    const near3 = [];
     const FOREST = ['beech', 'beech', 'beech2', 'hornbeam', 'hornbeam', 'alder', 'oak'];
     // in the village's gaps: walnuts, poplars, alders and bushes
     for (const t of trees) {
       if (nearHouse(t.x, t.z, 0.3)) continue; const y = heightAt(t.x, t.z); if (!inView(t.x, y + 8, t.z, 0.1)) continue;
-      { const g = tint(0); T.push({ kind: t.kind, x: t.x, y: y - 0.4, z: t.z, h: t.h, tall: 1, tint: [g[0] * 0.72, g[1] * 0.78, g[2] * 0.72] }); }
+      { const g = tint(0), k = R(0.8, 1.15); near3.push({ kind: t.kind, x: t.x, y: y - 0.4, z: t.z, h: t.h, wk: R(0.8, 1.25), far: 1, tint: [g[0] * k, g[1] * k * R(0.95, 1.08), g[2] * k] }); }
     }
     // outside the village: a jittered grid, as dense as the ground is wooded there; on our own side of the valley the
     // trees stand right below us and fill the bottom of the view, never taller than the line of sight to the village's foot
-    const near3 = [];
     for (let gz = -600; gz < 246; gz += 5) for (let gx = -460; gx < 460; gx += 5) {
       const x = gx + R(0, 5), z = gz + R(0, 5), s = z - curve(x);
       const vm = villageMask(x, s);
@@ -486,10 +419,11 @@ export default {
         if (!inView(x, y + 3, z, 0.08)) continue;
         const h = Math.min(room, R(8, 17)), dc = Math.hypot(x - CAM.pos.x, z - CAM.pos.z);
         const t = { kind: h < 5 ? 'bush' : pick(FOREST), x, y: y - (h < 5 ? 0.3 : 1.2), z, h, tint: tint(0) };
-        if (dc < 135) { if (r() < (dc < 70 ? 0.85 : 0.42)) near3.push(t); } else T.push(t);
+        if (dc < 135) { if (r() < (dc < 70 ? 0.7 : 0.32)) near3.push(t); } else T.push(t);
         continue;
       }
       const wd = woodAt(x, s), a = -s - ROWS * DZ;
+      if ((a > -2 && trackD(x, a) < 3) || nearExtra(x, z, 2.5)) continue;
       if (r() > wd * 0.92 + 0.035) continue;
       if (a > 20 && a - roadA(x) > -16 && a - roadA(x) < 6 + 11 * fbm(vn, x * 0.05, 7.7, 3)) continue;   // the road and its cut are bare
       if (!inView(x, y + 10, z, 0.06)) continue;
@@ -497,9 +431,12 @@ export default {
       T.push({ kind: pick(FOREST), x, y: y - 1.2, z, h, tint: tint(0) });
     }
     const farT = T;
+    const nKids0 = scene.children.length;
     const woods3 = trees3d(mist.patch);
     const t3 = woods3.plant(scene, near3, KEY);
-    const cn = woods.plant(scene, farT, CAM.pos);
+    const nKids1 = scene.children.length;
+    const cn = woods.plant(scene, farT, CAM.pos, 300, 410);
+    const nKids2 = scene.children.length;
     const treeCount = T.length;
     const folkSys = people(scene, folk, mist.patch);
 
@@ -567,15 +504,17 @@ export default {
     mist.sheet(scene, { x: 0, y: 170, z: -640, w: 2400, h: 90, opacity: 0.5, seed: 0.1 });
     mist.sheet(scene, { x: 60, y: 260, z: -1000, w: 3000, h: 120, opacity: 0.45, seed: 0.6 });
 
-    if (/[?&]debug=1/.test(location.search)) window.__masuleh = { buildMs: Math.round(performance.now() - t0), houses: houses.length, trees: treeCount, trees3d: near3.length, t3, canopyTris: cn.tris, folk: folk.length, lamps: lampList.length, lights: lights.length / 4, tris: () => renderer.info.render.triangles };
+    if (/[?&]debug=1/.test(location.search)) window.__masuleh = { buildMs: Math.round(performance.now() - t0), houses: houses.length, trees: treeCount, trees3d: near3.length, t3, canopyTris: cn.tris, folk: folk.length, lamps: lampList.length, lights: lights.length / 4, tris: () => renderer.info.render.triangles, hide: (w) => { const k = scene.children; const set = { t3: k.slice(nKids0, nKids1), canopy: k.slice(nKids1, nKids2), village: [wallMesh, roofMesh, winMesh], terrain: [terrain] }[w]; for (const o of set) o.visible = false; } };
 
     // ---------------------------------------------------------------- colours, day and night
     const tmpC = new Color(), moonCol = new Color(), nightMist = new Color('#5b6b85');
     return {
-      camera: { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov },
+      camera: camOut,
       sky: { ndc: SUN_NDC },
       flock: { yMin: 70, yMax: 95, zMin: 90, zMax: 150 },
       update(t, dt, camera) {
+        // a phone (portrait) looks a little left and up: the shrine and the bazaar well inside, less foliage below
+        const ph = camera.aspect < 0.8 ? 1 : 0; camOut.pos.copy(CAM.pos).addScaledVector(PHONE.pos, ph); camOut.look.copy(CAM.look).addScaledVector(PHONE.look, ph);
         mist.U.uMistTime.value = t; woods.uniforms.uTime.value = t; woods3.uniforms.uTime.value = t; folkSys.update(t); winU.uTime.value = t; glowMat.uniforms.uTime.value = t; smoke.uniforms.uTime.value = t;
         glowMat.uniforms.uPx.value = smoke.uniforms.uPx.value = renderer.domElement.height / 900;
       },
@@ -592,7 +531,7 @@ export default {
         woods3.leafMat.color.setRGB(0.92, 0.9, 0.85).lerp(tmpC.setRGB(0.7, 1.0, 1.25), night);
         shrine.domeMat.emissive.setRGB(0.05, 0.6, 0.25).multiplyScalar(night * 0.28); shrine.minMat.emissive.setRGB(0.1, 0.5, 0.22).multiplyScalar(night * 0.06);
         smoke.uniforms.uCol.value.copy(mist.U.uMistCol.value); smoke.uniforms.uOp.value = MathUtils.lerp(0.32, 0.14, night);
-        wallMat.color.setRGB(1.36, 1.27, 1.26).lerp(tmpC.setRGB(0.85, 0.98, 1.45), night); roofMat.color.setRGB(1.2, 1.2, 1.26).lerp(tmpC.setRGB(0.8, 0.92, 1.3), night);
+        wallMat.color.setRGB(1.42, 1.25, 1.28).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night); roofMat.color.setRGB(1.2, 1.2, 1.26).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night);
         terrainMat.color.setRGB(1.05, 1.05, 1.15).lerp(tmpC.setRGB(0.75, 0.95, 1.3), night);
         stream.m.color.copy(col.sky2).lerp(tmpC.set(0x4d5853), 0.6); streamNight.value = night;
         far.m.color.setRGB(0.5, 0.62, 0.8).multiplyScalar(MathUtils.lerp(1, 0.3, night));
