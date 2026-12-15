@@ -22,7 +22,7 @@
 - Engine: sun and moon now near their real apparent size (sun ~1.2°, moon ~2° at fov 44; smaller fovs scale them so a long lens does not
   blow them up).
 
-Work in the repo ~/w/iran-scenes (read CLAUDE.md, README.md and src/scenes/README.md first, then study the three
+Work in the repo ~/p/iran-scenes (read CLAUDE.md, README.md and src/scenes/README.md first, then study the three
 built scenes: src/scenes/damavand*, persepolis*, masuleh*).
 
 The one rule above all: replicate reality. Every scene must look as close as possible to the real place, as a
