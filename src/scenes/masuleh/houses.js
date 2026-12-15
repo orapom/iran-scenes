@@ -13,6 +13,11 @@ const hex = (h) => { const c = new Color(h); return [c.r, c.g, c.b]; };
 // clay plaster, from warm yellow ochre to a brown-grey; a few whitewashed or cream fronts
 const OCHRE = ['#cdae76', '#c8a76e', '#d2b47e', '#c09f6a', '#d6b985', '#c4a273', '#b89c76', '#ccae80', '#bfa480', '#d1b483', '#b69872', '#c9a564', '#c6a978', '#bea380', '#c79e62', '#b4a088', '#a99479', '#c3a26c'].map(hex);
 const CREAM = ['#d9ceb4', '#d2c6aa', '#ddd3bc', '#cfc2a2'].map(hex);
+// the photos' walls are greyer and more weathered than fresh ochre: pull each tone part-way to its own grey, and add
+// khaki and brown-grey walls that have lost most of their colour
+const GREY = ['#b7ab86', '#aaa082', '#c3b68e', '#a39a80', '#bcae84', '#b0a68a', '#c6b994', '#aa9f7c'].map(hex);
+for (const c of OCHRE) { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; for (let i = 0; i < 3; i++) c[i] = (c[i] + (l - c[i]) * 0.12) * 1.07; }
+OCHRE.push(...GREY);
 const STONEWALL = hex('#9a9184');
 const WOOD = hex('#5a4330'), WOODD = hex('#3a2c20'), WOODG = hex('#6e6253');
 const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
@@ -188,7 +193,10 @@ export function houseKit(env) {
     if (h.kind === 'win') {
       wq(F, h.cell, h.u0, h.u1, h.y0, h.y1, d, h.cell === CELL.dark || h.cell === CELL.shut ? 0 : h.lit, h.seed);
       if (h.cell === CELL.arch) plasterQuad(F, h.u0, h.u1, h.y0, h.y1, d + 0.03, 0.6);
-      if (r() < 0.55) fbox(roofs, F, h.u0 - 0.1, h.u1 + 0.1, h.y0 - 0.07, h.y0, -0.07, 0.04, WOODD);     // a wooden sill
+      if (r() < 0.55) {
+        fbox(roofs, F, h.u0 - 0.1, h.u1 + 0.1, h.y0 - 0.07, h.y0, -0.07, 0.04, WOODD);     // a wooden sill
+        if (q() < 0.22) { const pc = qp(POTS), lc = qp(LEAF), u = Q(h.u0 + 0.1, h.u1 - 0.1); fbox(roofs, F, u - 0.1, u + 0.1, h.y0, h.y0 + 0.2, -0.2, -0.02, pc, 'ots'); fbox(roofs, F, u - 0.15, u + 0.15, h.y0 + 0.2, h.y0 + 0.42, -0.25, 0, lc, 'ots'); }
+      }
       if (r() < 0.35) fbox(roofs, F, h.u0 - 0.2, h.u1 + 0.2, h.y1, h.y1 + 0.13, -0.02, 0.1, WOODD);     // a wooden lintel
     } else if (h.kind === 'band') {
       const uw = (h.u1 - h.u0) / h.n;
@@ -259,6 +267,46 @@ export function houseKit(env) {
       for (let x = b.x0; x < b.x1 - 0.3; x += R(1.2, 3)) { const t = b.top + R(-0.9, 0.15); walls.box(x, x + R(0.3, 0.9), b.top - 0.8, t, b.z1 - 0.45, b.z1, 'flrt', (f, xx, yy) => [xx / 6, yy / 12], () => mul(STONEWALL, 0.9), { aW: [1, 3, 2.5, 0.9] }); }
     }
   }
+  // what makes a lived-in house not a clean box: a gas pipe or a cable along the front under the eave running on to the
+  // neighbour, a dish, a water tank, tin patches on the earth, flower pots along the edge. All in the roofs' draw.
+  const POTS = [hex('#8a4a2c'), hex('#9a5a36'), hex('#6e6a64'), hex('#3d5a7a')], LEAF = [hex('#3e5a22'), hex('#4f6a28'), hex('#6a3a4a'), hex('#a0402e')];
+  const TANKS = [hex('#2a2c30'), hex('#3a5f86'), hex('#c8c6be'), hex('#8a8c8e')], GAS = hex('#c9a227'), CABLE = hex('#1e1c1a'), TIN = [hex('#8f9294'), hex('#7a7e80'), hex('#9a8a78'), hex('#6f7f8a')];
+  let qs = 7151; const q = () => { qs = (qs + 0x6D2B79F5) | 0; let t = Math.imul(qs ^ (qs >>> 15), 1 | qs); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const Q = (a, b) => a + q() * (b - a), qp = (A) => A[Math.floor(q() * A.length)];
+  function clutter(b, X0, X1, Z0, Z1, top) {
+    // its own random stream, so the clutter does not reshuffle the houses
+    const yE = b.top - Q(0.35, 0.6);
+    if (q() < 0.55) { // along the front: a yellow gas pipe or a black cable, running past the corners to the next house
+      const gas = q() < 0.45, t = gas ? 0.045 : 0.018, e0 = Q(0, 2.5), e1 = Q(0, 2.5), zf = b.z1 + (gas ? 0.08 : 0.04);
+      roofs.box(b.x0 - e0, b.x1 + e1, yE - t, yE + t, zf - t, zf + t, 'fbd', ruvB, () => gas ? GAS : CABLE);
+      if (gas && q() < 0.8) { const x = q() < 0.5 ? b.x0 + 0.15 : b.x1 - 0.15; roofs.box(x - t, x + t, b.y0 + 0.4, yE, zf - t, zf + t, 'flr', ruvB, () => GAS); }
+      if (!gas && q() < 0.5) { const x = Q(b.x0 + 0.3, b.x1 - 0.3); roofs.box(x - t, x + t, b.y0 + Q(0.8, 2.2), yE, zf - t, zf + t, 'flr', ruvB, () => CABLE); }
+    }
+    if (q() < 0.16) { // a satellite dish on a short pole, facing south-ish, out to the front corner
+      const dx = q() < 0.5 ? X0 + 0.5 : X1 - 0.5, dz = Z1 - 0.5, ds = Q(0.28, 0.4), c = q() < 0.8 ? [0.78, 0.78, 0.76] : [0.3, 0.3, 0.32];
+      roofs.box(dx - 0.025, dx + 0.025, top, top + 0.7, dz - 0.025, dz + 0.025, 'flr', ruvB, () => [0.35, 0.35, 0.35]);
+      roofs.box(dx - ds, dx + ds, top + 0.55, top + 0.55 + ds * 1.7, dz + 0.02, dz + 0.07, 'fblrt', ruvB, (f) => f === 'f' ? mul(c, 1.05) : mul(c, 0.7));
+    }
+    if (q() < 0.13) { // a water tank
+      const tx = Q(b.x0 + 0.5, b.x1 - 1.2), tz = Q(b.z0 + 0.3, Math.max(b.z0 + 0.35, b.z1 - 1.2)), c = qp(TANKS), th = Q(0.8, 1.1);
+      roofs.box(tx, tx + 0.85, top, top + th, tz, tz + 0.85, 'fblrt', ruvB, (f) => f === 't' ? mul(c, 1.1) : f === 'f' ? c : mul(c, 0.8));
+    }
+    if (q() < 0.24) { // tin sheets patching the earth roof, weighed down
+      for (let k = 0, n = 1 + Math.floor(q() * 2); k < n; k++) {
+        const w = Q(0.9, 2.2), d = Q(0.8, 1.8), x = Q(X0, Math.max(X0 + 0.1, X1 - w)), z = Q(Z0, Math.max(Z0 + 0.1, Z1 - d)), c = mul(qp(TIN), Q(0.85, 1.1));
+        roofs.box(x, x + w, top, top + 0.03, z, z + d, 'tf', ruvB, () => c);
+      }
+    }
+    if (q() < 0.3) { // flower pots along the front edge of the roof
+      const n = 2 + Math.floor(q() * 5), x0 = Q(X0 + 0.2, X0 + (X1 - X0) * 0.4), zp = Z1 - Q(0.2, 0.35);
+      for (let k = 0; k < n; k++) {
+        const x = x0 + k * Q(0.35, 0.6); if (x > X1 - 0.3) break;
+        const ps = Q(0.12, 0.2), ph = Q(0.2, 0.35), pc = qp(POTS), lc = qp(LEAF);
+        roofs.box(x - ps, x + ps, top, top + ph, zp - ps, zp + ps, 'flrt', ruvB, () => pc);
+        roofs.box(x - ps * 1.4, x + ps * 1.4, top + ph, top + ph + Q(0.18, 0.4), zp - ps * 1.3, zp + ps * 1.3, 'flrt', ruvB, (f) => f === 't' ? mul(lc, 1.2) : lc);
+      }
+    }
+  }
   // the roof: a slab of packed earth on a thin timber eave, its beam ends showing beneath
   function roof(b, opts = {}) {
     const o = opts.o ?? R(0.3, 0.55), y = b.top, th = R(0.12, 0.18), rt = roofTint();
@@ -276,6 +324,7 @@ export function houseKit(env) {
     for (const k of ['r', 'l']) { const F = k === 'r' ? { o: [X1 - 0.06, 0, Z1], ru: [0, 0, -1], n: [1, 0, 0] } : { o: [X0 + 0.06, 0, Z0], ru: [0, 0, 1], n: [-1, 0, 0] }; wq(F, CELL.rafters, 0, Z1 - Z0, y - 0.2, y + 0.02, 0); }
     if (opts.items === false) return;
     const top = y + th;
+    clutter(b, X0, X1, Z0, Z1, top);
     if (r() < 0.45) { // a chimney: a plastered stack with a little roof of its own
       const cx = R(b.x0 + 0.6, b.x1 - 0.6), cz = R(b.z0 + 0.5, b.z0 + 2), ch = R(0.8, 1.6);
       walls.box(cx - 0.3, cx + 0.3, top, top + ch, cz - 0.3, cz + 0.3, 'fblr', (f, xx, yy, zz) => [(xx + zz) / 6, yy / 12], () => mul(H.tint, 0.92), { aW: [ch * 0.5, 3, H.seed, 0.92] });
@@ -309,7 +358,7 @@ export function houseKit(env) {
     const O = new Vector3(xc, yb, z0);
     for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
     const kp = r();
-    H = { tint: mul(opts.tint || (kp < 0.07 ? pick(CREAM) : pick(OCHRE)), R(0.88, 1.06)), seed: r(), lit: r() < 0.55, cream: kp < 0.07, ruin: !opts.shop && opts.ruin !== false && floors < 3 && r() < 0.018 };
+    H = { tint: mul(opts.tint || (kp < 0.11 ? pick(CREAM) : pick(OCHRE)), R(0.9, 1.08)), seed: r(), lit: r() < 0.55, cream: kp < 0.07, ruin: !opts.shop && opts.ruin !== false && floors < 3 && r() < 0.018 };
     const FL = R(2.5, 3.0), hw = w / 2, T = floors - 1;
     const st = (a, b) => { const s = []; for (let f = a; f <= b; f++) s.push([f === 0 ? 0 : PL + f * FL, PL + (f + 1) * FL, f === 0]); return s; };
     const facade = (n, ground0, side) => {

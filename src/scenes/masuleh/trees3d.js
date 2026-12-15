@@ -126,7 +126,7 @@ export function trees3d(patchMist) {
         let x, y, z; do { x = R(-1, 1); y = R(-0.6, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1 || x * x + y * y + z * z < 0.25);
         subs.push({ x: x * 0.72, y: y * 0.72, z: z * 0.72, s: R(0.32, 0.5), hj: R(-1, 1) });
       }
-      for (let k = 0, N = Math.round(S.n * (t.far ? 0.9 : 1.6)); k < N; k++) {
+      for (let k = 0, N = Math.round(S.n * (t.far ? 0.8 : 1.15)); k < N; k++) {
         const sb = subs[k % NC];
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
         x = sb.x + x * sb.s; y = sb.y + y * sb.s * 0.85; z = sb.z + z * sb.s;
@@ -136,7 +136,7 @@ export function trees3d(patchMist) {
         d.set(x, y * 0.8 + 0.25, z).normalize();
         const lit = Math.max(0, d.dot(lightDir)), ao = 0.42 + 0.58 * sh, low = 0.7 + 0.3 * (y * 0.5 + 0.5);
         const k2 = ao * low * (0.78 + 0.4 * lit) * R(0.85, 1.12), hj = sb.hj * 0.09 + R(-0.04, 0.04);
-        const s = h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === 'poplar' ? 1.6 : 1) * (t.far ? 1.3 : 1);
+        const s = h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === "poplar" ? 1.6 : 1) * (t.far ? 1.38 : 1.2);
         q.setFromAxisAngle(up, r() * 6.28);
         leaves.push({ p, s, q: q.clone(), c: [t.tint[0] * k2 * (1 + hj), t.tint[1] * k2, t.tint[2] * k2 * (1 - hj * 1.4)], center: C, wind: [...wind, r()] });
       }

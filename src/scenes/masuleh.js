@@ -17,6 +17,7 @@ import { mistSystem } from './masuleh/mist.js';
 import { canopy } from './masuleh/canopy.js';
 import { Geo } from './masuleh/geo.js';
 import { trees3d } from './masuleh/trees3d.js';
+import { opaqueAlpha } from './masuleh/opaque.js';
 import { people } from './masuleh/people.js';
 import { lampSystem } from './masuleh/lamps.js';
 import { houseKit, wallShader } from './masuleh/houses.js';
@@ -419,7 +420,7 @@ export default {
         if (!inView(x, y + 3, z, 0.08)) continue;
         const h = Math.min(room, R(8, 17)), dc = Math.hypot(x - CAM.pos.x, z - CAM.pos.z);
         const t = { kind: h < 5 ? 'bush' : pick(FOREST), x, y: y - (h < 5 ? 0.3 : 1.2), z, h, tint: tint(0) };
-        if (dc < 135) { if (r() < (dc < 70 ? 0.7 : 0.32)) near3.push(t); } else T.push(t);
+        if (dc < 135) { if (r() < (dc < 70 ? 0.6 : 0.27)) near3.push(t); } else T.push(t);
         continue;
       }
       const wd = woodAt(x, s), a = -s - ROWS * DZ;
@@ -439,6 +440,7 @@ export default {
     const nKids2 = scene.children.length;
     const treeCount = T.length;
     const folkSys = people(scene, folk, mist.patch);
+    scene.add(opaqueAlpha());
 
     // ---------------------------------------------------------------- night lights: window glow, lamps
     const glowTex = glowSprite();
