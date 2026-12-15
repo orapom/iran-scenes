@@ -59,8 +59,9 @@ export function boxMap(g, m = 1, off = [0, 0]) {
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); return g;
 }
 // weathering: push vertices along their normals by 3D-ish noise
+const tcache = {};
 export function erode(g, amp, freq, seed = 3) {
-  const n = tnoise(seed), p = g.attributes.position, nm = g.attributes.normal;
+  const n = tcache[seed] ||= tnoise(seed), p = g.attributes.position, nm = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i) * freq, y = p.getY(i) * freq, z = p.getZ(i) * freq;
     const d = (n(x, y) + n(y + 31.7, z) + n(z + 7.3, x + 3.1) - 1.5) * 0.66 + (n(x * 3.1, z * 3.1 + y) - 0.5) * 0.35;
@@ -179,48 +180,95 @@ export function bulls() {
 // itself is long broken away.
 export function lamassu(B = 1.5, seed = 1) {
   const n = noise3(seed + 20), X = 1.1;
+  // ---------------------------------------------------------------- the body, meshed at 5 cm
   const torso = sd.ellipsoid([0.1, B + 2.85, -0.5], [0.92, 1.22, 2.9]), haunch = sd.ellipsoid([0.1, B + 2.85, -2.4], [0.86, 1.2, 1.0]);
-  const fore = sd.ellipsoid([X, B + 2.85, 2.55], [1.12, 1.25, 1.05]), chest = sd.ellipsoid([X, B + 2.55, 3.3], [0.9, 1.05, 0.62]);
-  const legs = [0.48, 1.72].map((xl) => sd.chain([[[xl, B + 2.05, 3.15], 0.46], [[xl, B + 1.15, 3.32], 0.32], [[xl, B + 0.75, 3.34], 0.28], [[xl, B + 0.3, 3.36], 0.3]]));
-  const knees = [0.48, 1.72].map((xl) => sd.ellipsoid([xl, B + 1.0, 3.36], [0.3, 0.2, 0.3]));
-  const hooves = [0.48, 1.72].map((xl) => sd.ellipsoid([xl, B + 0.16, 3.5], [0.3, 0.17, 0.4]));
-  const hind = sd.chain([[[-0.15, B + 2.3, -2.5], 0.55], [[-0.32, B + 1.25, -2.8], 0.3], [[-0.34, B + 0.55, -2.66], 0.24], [[-0.34, B + 0.2, -2.55], 0.27]]);
-  const sideLeg = sd.chain([[[-0.15, B + 2.0, 1.9], 0.45], [[-0.3, B + 1.1, 2.15], 0.28], [[-0.3, B + 0.5, 2.2], 0.24], [[-0.3, B + 0.2, 2.25], 0.27]]);
+  const fore = sd.ellipsoid([X, B + 2.9, 2.55], [1.08, 1.2, 1.0]), chest = sd.ellipsoid([X, B + 2.65, 3.25], [0.82, 0.95, 0.55]);
+  // the forelegs: a broad forearm, the knee, a lean cannon with its tendon behind, the fetlock, a cloven hoof
+  const legs = [0.5, 1.7].map((xl) => sd.chain([[[xl, B + 2.15, 3.12], 0.45], [[xl, B + 1.32, 3.3], 0.3], [[xl, B + 0.62, 3.36], 0.22], [[xl, B + 0.4, 3.4], 0.24]]));
+  const knees = [0.5, 1.7].map((xl) => sd.ellipsoid([xl, B + 1.3, 3.34], [0.3, 0.22, 0.32]));
+  const tend = [0.5, 1.7].map((xl) => sd.cone([xl, B + 1.2, 3.12], [xl, B + 0.5, 3.18], 0.11, 0.1));
+  const fets = [0.5, 1.7].map((xl) => sd.ellipsoid([xl, B + 0.42, 3.4], [0.27, 0.17, 0.27]));
+  const hooves = [0.5, 1.7].map((xl) => sd.cone([xl, B + 0.3, 3.44], [xl, B + 0.02, 3.52], 0.25, 0.32));
+  const hind = sd.chain([[[-0.15, B + 2.3, -2.5], 0.55], [[-0.32, B + 1.25, -2.8], 0.3], [[-0.34, B + 0.55, -2.66], 0.22], [[-0.34, B + 0.2, -2.55], 0.27]]);
+  const sideLeg = sd.chain([[[-0.15, B + 2.0, 1.9], 0.45], [[-0.3, B + 1.1, 2.15], 0.28], [[-0.3, B + 0.5, 2.2], 0.22], [[-0.3, B + 0.2, 2.25], 0.27]]);
   const neck = sd.cone([X, B + 3.45, 2.95], [X, B + 4.3, 3.3], 0.88, 0.6);
-  const head = sd.ellipsoid([X, B + 4.78, 3.45], [0.46, 0.56, 0.5]);
-  const beard = sd.rbox([X, B + 3.98, 3.8], [0.5, 0.78, 0.26], 0.12), mous = sd.ellipsoid([X, B + 4.6, 3.88], [0.4, 0.14, 0.14]);
-  const hair = sd.ellipsoid([X, B + 4.35, 2.98], [0.78, 0.55, 0.5]);
-  const ears = [X - 0.5, X + 0.5].map((xe) => sd.ellipsoid([xe, B + 4.82, 3.32], [0.1, 0.24, 0.14]));
-  const crown = sd.cylY([X, 0, 3.42], 0.5, B + 5.1, B + 6.0, 0.05), rim = sd.cylY([X, 0, 3.42], 0.6, B + 5.86, B + 6.08, 0.05), base = sd.cylY([X, 0, 3.42], 0.55, B + 5.05, B + 5.2, 0.04);
   const tail = sd.chain([[[-0.45, B + 3.3, -3.25], 0.12], [[-0.55, B + 1.8, -3.4], 0.09], [[-0.55, B + 1.0, -3.36], 0.16]]);
   const curls = (x, y, z, f, a) => a * Math.max(0, Math.cos(y * f) * Math.cos((x + z) * f + (Math.floor(y * f / Math.PI) & 1) * Math.PI));
-  const f = (x, y, z) => {
+  const fb = (x, y, z) => {
     let b = sd.smin(torso(x, y, z), haunch(x, y, z), 0.4);
     b = sd.smin(b, sd.smin(fore(x, y, z), chest(x, y, z), 0.35), 0.45);
-    for (let k = 0; k < 2; k++) b = sd.smin(b, sd.smin(sd.smin(legs[k](x, y, z), knees[k](x, y, z), 0.12), hooves[k](x, y, z), 0.06), 0.16);
+    for (let k = 0; k < 2; k++) {
+      let l = sd.smin(sd.smin(legs[k](x, y, z), knees[k](x, y, z), 0.14), tend[k](x, y, z), 0.08);
+      l = sd.smin(l, fets[k](x, y, z), 0.08);
+      let h = sd.smax(hooves[k](x, y, z), B - y, 0.02);
+      h = sd.smax(h, -(Math.abs(x - [0.5, 1.7][k]) - 0.015 + (3.62 - z) * 0.08), 0.01); // the cleft of the hoof
+      b = sd.smin(b, sd.smin(l, h, 0.05), 0.16);
+    }
     b = sd.smin(b, hind(x, y, z), 0.22); b = sd.smin(b, sideLeg(x, y, z), 0.2);
     b = sd.smin(b, tail(x, y, z), 0.08);
     b = sd.smin(b, neck(x, y, z), 0.3);
-    // the flank and belly in rows of small locks, as carved
-    if (b < 0.08 && x < 0.3 && y < B + 2.6 && y > B + 1.6 && z < 2.0) b -= curls(x, y, z, 26, 0.018);
-    let bd = sd.smin(beard(x, y, z), mous(x, y, z), 0.08);
-    if (bd < 0.1) bd -= curls(x, y, z, 24, 0.045) + 0.02 * Math.max(0, Math.cos(y * 2 * Math.PI / 0.19));
-    let hr = hair(x, y, z); if (hr < 0.1) hr -= curls(x, y, z, 20, 0.04);
-    b = sd.smin(b, sd.smin(bd, hr, 0.08), 0.1);
-    let hd = sd.smin(head(x, y, z), sd.smin(ears[0](x, y, z), ears[1](x, y, z), 0.01), 0.05);
-    if (z > 3.75 && y > B + 4.45) hd = sd.smax(hd, -(n(x * 3, y * 3, z * 3) * 0.22 + 3.86 - z), 0.04); // the broken face
-    b = sd.smin(b, hd, 0.1);
-    // the crown: a drum ringed with three pairs of horns, a flaring band of upright feathers on top
-    let c = sd.smin(sd.smin(crown(x, y, z), rim(x, y, z), 0.04), base(x, y, z), 0.03);
-    if (c < 0.1) {
-      const a = Math.atan2(z - 3.42, x - X);
-      for (const yh of [B + 5.32, B + 5.52, B + 5.72]) c -= 0.05 * Math.max(0, 1 - Math.abs(y - yh - 0.06 * Math.cos(a)) / 0.045); // the horns, curving round to the front
-      if (y > B + 5.86) c -= 0.035 * Math.max(0, Math.cos(a * 22));
-    }
-    b = sd.smin(b, c, 0.04);
-    return b + (n(x * 9, y * 9, z * 9) - 0.5) * 0.02 + (n(x * 1.8 + 3, y * 1.8, z * 1.8) - 0.5) * 0.035;
+    // the belly fringe and the flank in rows of small locks, as carved
+    if (b < 0.08 && y < B + 2.25 && y > B + 1.55 && z < 2.6) b -= curls(x, y, z, 24, 0.03);
+    else if (b < 0.08 && x < 0.3 && y < B + 2.7 && y > B + 2.25 && z < 2.0) b -= curls(x, y, z, 26, 0.016);
+    return b + (n(x * 9, y * 9, z * 9) - 0.5) * 0.016 + (n(x * 1.8 + 3, y * 1.8, z * 1.8) - 0.5) * 0.035;
   };
-  return boxMap(sd.mesh(f, [-1.05, B - 0.05, -3.75, 2.25, B + 6.15, 4.35], 0.06), 2.5);
+  const body = sd.mesh(fb, [-1.05, B - 0.05, -3.75, 2.25, B + 4.2, 4.35], 0.05);
+
+  // ---------------------------------------------------------------- the head, beard and crown, meshed at 2.5 cm
+  const head = sd.ellipsoid([X, B + 4.85, 3.45], [0.46, 0.56, 0.5]);
+  const brows = [-1, 1].map((sx) => sd.cone([X + sx * 0.05, B + 5.02, 3.93], [X + sx * 0.3, B + 4.98, 3.84], 0.05, 0.035));
+  const eyes = [-1, 1].map((sx) => sd.ellipsoid([X + sx * 0.17, B + 4.9, 3.93], [0.095, 0.042, 0.04]));
+  const sockets = [-1, 1].map((sx) => sd.ellipsoid([X + sx * 0.17, B + 4.9, 3.97], [0.13, 0.07, 0.05]));
+  const nose = sd.cone([X, B + 4.98, 3.95], [X, B + 4.74, 4.05], 0.05, 0.08);
+  const mous = [-1, 1].map((sx) => sd.chain([[[X, B + 4.64, 4.0], 0.055], [[X + sx * 0.2, B + 4.62, 3.97], 0.05], [[X + sx * 0.33, B + 4.66, 3.9], 0.04], [[X + sx * 0.37, B + 4.74, 3.86], 0.03]]));
+  const lip = sd.ellipsoid([X, B + 4.55, 3.98], [0.12, 0.04, 0.05]);
+  const BT = B + 4.52, BB = B + 2.7, beard = sd.rbox([X, (BT + BB) / 2, 3.84], [0.42, (BT - BB) / 2, 0.18], 0.07);
+  const hair = sd.ellipsoid([X, B + 4.45, 3.0], [0.8, 0.62, 0.55]);
+  const rolls = [-1, 1].map((sx) => sd.cone([X + sx * 0.72, B + 3.95, 3.25], [X + sx * 0.52, B + 3.92, 3.6], 0.13, 0.12));
+  const ears = [-1, 1].map((sx) => sd.ellipsoid([X + sx * 0.49, B + 4.84, 3.34], [0.08, 0.21, 0.14]));
+  const rings = [-1, 1].map((sx) => sd.ellipsoid([X + sx * 0.5, B + 4.55, 3.36], [0.05, 0.07, 0.07]));
+  const crown = sd.cylY([X, 0, 3.42], 0.5, B + 5.1, B + 5.86, 0.04), rim = sd.cylY([X, 0, 3.42], 0.58, B + 5.84, B + 6.08, 0.04), cbase = sd.cylY([X, 0, 3.42], 0.55, B + 5.05, B + 5.2, 0.03);
+  // a snail curl: a round boss with a spiral groove, in a cell of size c centred at (cu, cv)
+  const snail = (du, dv, c) => { const rr = Math.hypot(du, dv) / (c * 0.48); if (rr > 1) return 0; return (1 - rr * rr) * 0.8 + 0.2 * Math.max(0, Math.sin(Math.atan2(dv, du) + rr * 9)) * (1 - rr); };
+  const fh = (x, y, z) => {
+    let hd = sd.smin(head(x, y, z), neck(x, y, z), 0.25);
+    hd = sd.smax(hd, z - 3.97, 0.06);                               // the face is a broad flat plane
+    hd = sd.smax(hd, -sockets[0](x, y, z), 0.02); hd = sd.smax(hd, -sockets[1](x, y, z), 0.02);
+    for (let k = 0; k < 2; k++) { hd = sd.smin(hd, eyes[k](x, y, z), 0.015); hd = sd.smin(hd, brows[k](x, y, z), 0.03); }
+    // the nose and the fore part of the face are broken away, the break rough
+    let ns = nose(x, y, z); ns = sd.smax(ns, -(4.0 + (n(x * 14, y * 14, z * 14) - 0.5) * 0.05 - z), 0.01); hd = sd.smin(hd, ns, 0.03);
+    // mustache: twisted strands, curled up at the ends
+    for (let k = 0; k < 2; k++) { let m = mous[k](x, y, z); if (m < 0.02) m -= 0.008 * Math.abs(Math.sin((x - X) * 90 + y * 40)); hd = sd.smin(hd, m, 0.02); }
+    hd = sd.smin(hd, lip(x, y, z), 0.02);
+    // ears with earrings
+    for (let k = 0; k < 2; k++) { hd = sd.smin(hd, ears[k](x, y, z), 0.03); hd = sd.smin(hd, rings[k](x, y, z), 0.01); }
+    // the hair: snail curls in rows, behind the ears, ending in a roll of big curls on each shoulder
+    let hr = hair(x, y, z);
+    if (hr < 0.06) { const c = 0.11, oy = Math.floor(y / c), ox = (x + z + (oy & 1) * c * 0.5) / c; hr -= 0.055 * snail((ox - Math.floor(ox) - 0.5) * c, (y / c - oy - 0.5) * c, c); }
+    for (let k = 0; k < 2; k++) { let r = rolls[k](x, y, z); if (r < 0.04) { const t = (z - 3.25) / 0.09; r -= 0.04 * Math.max(0, Math.cos((t - Math.floor(t)) * Math.PI * 2)); } hr = sd.smin(hr, r, 0.03); }
+    hd = sd.smin(hd, hr, 0.06);
+    // the beard: six tiers, snail curls and wavy strands by turns, each tier a little proud of the one below
+    let bd = beard(x, y, z);
+    if (bd < 0.06 && y > BB && y < BT) {
+      const tq = (BT - y) / ((BT - BB) / 7), ti = Math.floor(tq), tf = tq - ti;
+      if (ti % 2 === 0) { const c = 0.105, cx = (x - X) / c + 0.5 * (ti & 2 ? 1 : 0); bd -= 0.06 * snail((cx - Math.floor(cx) - 0.5) * c, (tf - 0.5) * (BT - BB) / 7, c * 1.25) - 0.01; }
+      else bd -= 0.026 * Math.pow(Math.abs(Math.sin((x - X) * 60 + Math.sin(y * 30) * 0.8)), 0.7);
+      bd += 0.02 * Math.max(0, 1 - Math.min(tf, 1 - tf) / 0.08) + ti * 0.004;   // the grooves between the tiers
+    }
+    hd = sd.smin(hd, bd, 0.05);
+    // the crown: a band of rosettes at its foot, three pairs of horns wrapping round to the front, upright feathers on top
+    let c = sd.smin(sd.smin(crown(x, y, z), rim(x, y, z), 0.03), cbase(x, y, z), 0.02);
+    if (c < 0.08) {
+      const a = Math.atan2(z - 3.42, x - X);
+      if (y < B + 5.22) c -= 0.025 * Math.max(0, Math.cos(a * 16)) * Math.max(0, Math.cos((y - B - 5.12) * 30));
+      for (const yh of [B + 5.34, B + 5.52, B + 5.7]) { const t = Math.abs(y - yh - 0.07 * Math.sin(a)) / 0.05; c -= 0.055 * Math.max(0, 1 - t * t); }
+      if (y > B + 5.86) c -= 0.04 * Math.pow(Math.abs(Math.cos(a * 18)), 0.6) * Math.min(1, (y - B - 5.86) / 0.05);
+    }
+    hd = sd.smin(hd, c, 0.03);
+    return hd - 0.008 + (n(x * 11, y * 11, z * 11) - 0.5) * 0.012 + (n(x * 2.2 + 5, y * 2.2, z * 2.2) - 0.5) * 0.02;
+  };
+  const hm = sd.mesh(fh, [X - 0.86, B + 2.6, 2.3, X + 0.86, B + 6.15, 4.3], 0.031);
+  return boxMap(mergeGeometries([body, hm].map((g) => { g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; }), false), 2.5);
 }
 
 // the wing, in relief on the pier's inner face: from the shoulder it sweeps back and up toward the top of the pier, its
@@ -232,34 +280,103 @@ export function lamassuWing(B = 1.5, seed = 1) {
     const yLo = B + 3.55 + 3.4 * Math.pow(t, 1.7), yUp = B + 5.0 + 3.1 * Math.pow(t, 0.75) + 0.4 * Math.sin(Math.PI * t);
     const dz = Math.max(z - 1.75 - 0.25 * (yUp - y) / 2, -3.0 - z), dy = Math.max(yLo - y, y - yUp);
     let d = Math.max(Math.max(dz, dy), Math.abs(x + 0.09) - 0.11);
-    if (d < 0.05) {
-      const q = (y - yLo) / Math.max(0.3, yUp - yLo);
-      if (q > 0.62) d += 0.025 * Math.max(0, Math.cos(z * 30 + Math.floor(q * 14) * 1.6) * Math.cos(q * 14 * Math.PI)); // coverts
-      else { const fq = q * 5 - Math.floor(q * 5); d += 0.045 * Math.pow(1 - fq, 3) + 0.012 * Math.max(0, Math.cos(z * 9 + q * 40)); } // primaries
+    if (d < 0.08) {
+      const q = (y - yLo) / Math.max(0.3, yUp - yLo), along = (1.75 - z) / 4.75;
+      if (q > 0.58) { // coverts: overlapping rounded scales in staggered rows
+        const row = Math.floor(q * 16), fq = q * 16 - row, cz = (z + (row & 1) * 0.09) / 0.18, fz = cz - Math.floor(cz) - 0.5;
+        const rr = Math.hypot(fz * 1.2, (fq - 0.3) * 1.1); d -= 0.05 * Math.max(0, 1 - rr * rr * 2.4) - 0.012;
+      } else {        // primaries: long feathers lying along the wing, each with its rib, their tips scalloped and staggered
+        const band = Math.floor(q * 5), fq = q * 5 - band, tip = 0.15 + band * 0.09 + 0.04 * Math.sin(band * 2.3);
+        const prof = Math.sin(Math.PI * fq), rib = Math.max(0, 1 - Math.abs(fq - 0.5) / 0.06);
+        d -= 0.055 * Math.pow(prof, 0.6) - 0.035 + rib * 0.01;
+        const sub = Math.abs(Math.sin((z * 3.2 + q * 6) * Math.PI)); d += 0.012 * Math.pow(1 - sub, 4); // the vanes split into blades
+        if (along < tip) d += (tip - along) * 0.6 * (1 - Math.pow(prof, 2)); // rounded tips at the shoulder end
+      }
       d += (n(x * 6, y * 6, z * 6) - 0.5) * 0.02;
     }
     return d;
   };
-  return boxMap(sd.mesh(f, [-0.3, B + 3.3, -3.15, 0.08, B + 8.75, 2.2], 0.045), 2.5);
+  return boxMap(sd.mesh(f, [-0.3, B + 3.3, -3.15, 0.08, B + 8.75, 2.2], 0.04), 2.5);
 }
+
+// ------------------------------------------------------------------ dressed blocks
+// merge keeping a per-vertex colour (each block its own tone)
+export function mergeC(list) {
+  return mergeGeometries(list.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k); g.clearGroups(); return g; }), false);
+}
+// one block of the masonry, its arrises worn round, one to three corners broken away, the faces pitted; tone [r,g,b]
+export function stoneBlock(x0, x1, y0, y1, z0, z1, r, tone, chips = 1, wear = 0.02) {
+  const w = x1 - x0, h = y1 - y0, d = z1 - z0, seg = Math.max(3, Math.min(8, Math.round(Math.max(w, h, d) / 0.4)));
+  const rad = Math.min(0.025 + r() * 0.035, w / 3, h / 3, d / 3);
+  const g = rbox(x0, x1, y0, y1, z0, z1, rad, seg), p = g.attributes.position;
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2;
+  for (let k = 0; k < chips; k++) { // a broken corner: the stone spalled back toward the block's heart
+    const qx = r() < 0.5 ? x0 : x1, qy = r() < 0.5 ? y0 : y1, qz = r() < 0.5 ? z0 : z1, rc = 0.1 + Math.pow(r(), 2) * Math.min(0.6, Math.min(w, h, d) * 0.5);
+    for (let i = 0; i < p.count; i++) {
+      const dx = p.getX(i) - qx, dy = p.getY(i) - qy, dz = p.getZ(i) - qz, dd = Math.hypot(dx, dy, dz);
+      if (dd >= rc) continue;
+      const vx = cx - p.getX(i), vy = cy - p.getY(i), vz = cz - p.getZ(i), vl = Math.hypot(vx, vy, vz), f = (rc - dd) * 0.6 / vl;
+      p.setXYZ(i, p.getX(i) + vx * f, p.getY(i) + vy * f, p.getZ(i) + vz * f);
+    }
+  }
+  erode(g, wear, 2.6, 300 + Math.floor(r() * 6));
+  const c = []; for (let i = 0; i < p.count; i++) c.push(tone[0], tone[1], tone[2]);
+  g.setAttribute('color', new Float32BufferAttribute(c, 3));
+  return g;
+}
+const blockTone = (r, base = 1) => {
+  const t = base * (0.92 + r() * 0.14), q = r();
+  return q < 0.2 ? [t * 1.04, t * 1.0, t * 0.94] : q < 0.4 ? [t * 0.95, t * 0.96, t * 0.97] : [t, t, t];
+};
 
 // ------------------------------------------------------------------ the Gate of All Nations: one pier with its bull-man
 // Pier footprint x∈[0,2.2], z∈[-3.4,3]; the inner face (x=0) looks into the passage, the outer end (z=+3) out of the gate.
-// Returns { stone, plinth, body, wing } geometries.
+// Built as the real one is, of huge dressed blocks in courses of uneven height (some a block thick, some two), worn,
+// chipped at the corners, a few sunk back or lost from the face; the bull-man is carved out of its outer end. It
+// stands on a plinth of large worn slabs of the same stone. Returns { stone, plinth, body, wing } (stone and plinth
+// carry vertex colours).
 let lamassuG = null, wingG = null;
 export function gatePier(seed = 1) {
-  const S = [], B = 1.5, top0 = 13.4;
-  S.push(boxMap(box(2.2, top0, 6.4, [1.1, top0 / 2, -0.2]), 8, [seed * 0.37, 0]));
+  const r = rngP(seed * 977 + 13), S = [], B = 1.5, top0 = 13.4, gap = 0.012;
+  const Z0 = -3.4, Z1 = 3.0;
+  let y = B;
+  while (y < top0 - 0.3) {
+    const hc = Math.min(top0 - y, 1.0 + r() * 0.9);
+    // cut the course into blocks along z (2 to 3.5 m long); one block across the 2.2 m thickness, sometimes two
+    let z = Z0; const two = r() < 0.2, xs = two ? [0, 0.9 + r() * 0.4, 2.2] : [0, 2.2];
+    while (z < Z1 - 0.05) {
+      let L = 2.2 + r() * 2.4; if (Z1 - (z + L) < 1.2) L = Z1 - z;
+      for (let k = 0; k < xs.length - 1; k++) {
+        const lost = r() < 0.04, inset = lost ? 0.15 + r() * 0.2 : r() < 0.12 ? 0.015 + r() * 0.03 : 0; // a block sunk back or spalled off the face
+        S.push(stoneBlock(xs[k] + gap + (k === 0 ? inset : 0), xs[k + 1] - gap - (k === xs.length - 2 ? inset * 0.3 : 0), y + 0.002, y + hc - 0.002, z + gap, z + L - gap, r, blockTone(r), Math.floor(r() * 2.2), 0.012));
+      }
+      z += L;
+    }
+    y += hc;
+  }
   // broken top: the upper courses, a block missing here and there, the rest slightly shifted by earthquakes
   const top = seed === 1
     ? [[2.2, 1.05, 2.7, 1.1, 0, -2.0], [2.15, 1.05, 2.1, 1.08, 0, 0.45], [1.3, 1.05, 1.5, 0.7, 0, 2.3], [2.2, 0.95, 2.5, 1.1, 1.0, -2.1], [1.4, 0.95, 1.6, 1.4, 1.0, 0.0], [1.5, 0.8, 1.6, 1.05, 1.9, -2.5]]
     : [[2.2, 1.05, 3.2, 1.1, 0, -1.8], [2.2, 1.05, 1.6, 1.12, 0, 0.7], [2.2, 0.95, 2.2, 1.1, 1.0, -2.3], [1.2, 0.95, 1.5, 0.65, 1.0, -0.3], [2.0, 0.7, 1.4, 1.1, 1.85, -2.6]];
-  for (const [w, h, d, x, y, z] of top) S.push(boxMap(box(w, h - 0.02, d - 0.03, [x + (Math.sin(x * 7 + y) * 0.04), top0 + y + h / 2, z], [0, Math.sin(z * 3 + y) * 0.015, 0]), 8, [seed * 0.37, 0]));
-  // the plinth the bull stands on: dark grey stone, its edges worn
-  const plinth = boxMap(merge([box(3.4, B - 0.25, 8.3, [0.7, (B - 0.25) / 2, 0.25]), box(3.3, 0.25, 8.2, [0.7, B - 0.125, 0.25])]), 4);
+  for (const [w, h, d, x, yy, z] of top) {
+    const dx = Math.sin(x * 7 + yy) * 0.04;
+    S.push(stoneBlock(x - w / 2 + dx, x + w / 2 + dx, top0 + yy + 0.01, top0 + yy + h - 0.02, z - d / 2 + 0.02, z + d / 2 - 0.02, r, blockTone(r), 2 + Math.floor(r() * 2), 0.03));
+  }
+  // the plinth: two courses of big slabs, rounder with wear, a little paler where feet have polished them
+  const P = [];
+  for (const [y0, y1] of [[0, 0.7], [0.7, B]]) {
+    let z = -3.9;
+    while (z < 4.4 - 0.05) {
+      let L = 1.6 + r() * 1.6; if (4.4 - (z + L) < 0.8) L = 4.4 - z;
+      P.push(stoneBlock(-1.0 + gap, 2.4 - gap, y0 + gap, y1 - gap, z + gap, z + L - gap, r, blockTone(r, 1.04), 1 + Math.floor(r() * 3), 0.025));
+      z += L;
+    }
+  }
   if (!lamassuG) { lamassuG = lamassu(B); wingG = lamassuWing(B); }
-  return { stone: merge(S), plinth: clean(plinth), body: lamassuG.clone(), wing: wingG.clone() };
+  return { stone: boxMap(mergeC(S), 6, [seed * 0.37, 0]), plinth: boxMap(mergeC(P), 6, [0.5, 0.2]), body: lamassuG.clone(), wing: wingG.clone() };
 }
+// a small seeded random, so each pier gets its own blocks
+function rngP(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 // a doorway: two jambs and (if whole) a lintel with a cavetto cornice. Opening w wide, h high; jambs t thick, d deep.
 export function doorway({ w = 2.5, h = 5.6, t = 1.1, d = 2.0, lintel = true, broken = 0 } = {}) {

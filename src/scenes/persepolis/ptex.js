@@ -124,52 +124,34 @@ export function masonry(S = 1024, m = 8, seed = 5) {
   return { map, normalMap: texFrom(normalPx(h, S, S, 2.4), S, S), roughnessMap: texFrom(greyPx(S, S, rough), S, S) };
 }
 
-// ------------------------------------------------------------------ the terrace floor: packed earth and grit, worn slabs
-// The real terrace is mostly hard, pale, dusty earth strewn with grit and limestone chips; where the old paving
-// survives the slabs are uneven, rounded by wear, their joints silted up with soil and broken at the corners.
+// ------------------------------------------------------------------ the terrace floor: packed earth and gravel
+// Away from the monuments the terrace is hard, pale, dusty earth: trodden smooth along the paths, darker and finer
+// in the hollows where water stands, strewn with grit, gravel and limestone chips, a few larger stones with a
+// shadow on one side. (The surviving paving is real geometry, laid by the scene.)
 export function groundTex(S = 1024, seed = 11) {
-  const r = rng(seed), n1 = tnoise(seed), n2 = tnoise(seed + 1), n3 = tnoise(seed + 2), n4 = tnoise(seed + 5), n5 = tnoise(seed + 8);
+  const r = rng(seed), n1 = tnoise(seed), n2 = tnoise(seed + 1), n3 = tnoise(seed + 2), n4 = tnoise(seed + 5);
   const h = new Float32Array(S * S), R = new Float32Array(S * S), G = new Float32Array(S * S), B = new Float32Array(S * S), rough = new Float32Array(S * S);
-  // slab cells on a jittered grid (about 1.4 m in a 14 m tile), looked up through a warped domain so joints wander
-  const GC = 10, cells = []; for (let k = 0; k < GC * GC; k++) cells.push([0.2 + r() * 0.6, 0.2 + r() * 0.6, r()]);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u0 = x / S, v0 = y / S, i = y * S + x;
-    const wu = (tfbm(n5, u0, v0, 12, 2) - 0.5) * 0.035 + (n5(u0 * 48 + 7, v0 * 48, 48) - 0.5) * 0.005;
-    const wv = (tfbm(n5, u0, v0 + 0.5, 12, 2) - 0.5) * 0.035 + (n5(u0 * 48, v0 * 48 + 11, 48) - 0.5) * 0.005;
-    const u = u0 + wu, v = v0 + wv;
-    let d1 = 9, d2 = 9, ct = 0;
-    const ci = Math.floor(u * GC), cj = Math.floor(v * GC);
-    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-      const I = ci + di, J = cj + dj, c = cells[(((J % GC) + GC) % GC) * GC + ((I % GC) + GC) % GC];
-      const dx = u - (I + c[0]) / GC, dy = v - (J + c[1]) / GC, d = Math.sqrt(dx * dx + dy * dy);
-      if (d < d1) { d2 = d1; d1 = d; ct = c[2]; } else if (d < d2) d2 = d;
-    }
-    const grain = tfbm(n2, u0, v0, 96, 2), big = tfbm(n3, u0, v0, 4, 3), mid = tfbm(n1, u0, v0, 16, 3);
-    // a slab survives where the mask says so; its edge is worn back unevenly, so joints open and close
-    const pave = sstep(0.55, 0.63, tfbm(n1, u0, v0, 3, 4) + (ct - 0.5) * 0.12);
-    const wear = 0.004 + 0.012 * n4(u0 * 40, v0 * 40, 40) + (ct > 0.85 ? 0.01 : 0);
-    const slab = pave * sstep(wear, wear + 0.004, (d2 - d1) * 0.5);
-    // earth: pale warm dust, darker and browner in hollows
-    let cr = 0.75 + (big - 0.5) * 0.1 + (mid - 0.5) * 0.07 + (grain - 0.5) * 0.08, cg = cr * 0.915, cb = cr * 0.81;
-    const hollow = sstep(0.55, 0.75, mid) * 0.08; cr -= hollow; cg -= hollow * 1.05; cb -= hollow * 1.1;
-    // slabs: grey limestone, each its own tone, darkened by lichen and dirt toward the joints
-    const edge = sstep(0, 0.02, (d2 - d1) * 0.5 - wear);
-    const sl = 0.7 + (ct - 0.5) * 0.08 + (grain - 0.5) * 0.12 + (mid - 0.5) * 0.08 - (1 - edge) * 0.06;
-    const joint = pave * (1 - sstep(wear, wear + 0.006, (d2 - d1) * 0.5)) * 0.07; cr -= joint; cg -= joint; cb -= joint * 0.9;
-    const sm = slab * 0.35; cr = cr * (1 - sm) + sl * sm; cg = cg * (1 - sm) + sl * 0.95 * sm; cb = cb * (1 - sm) + sl * 0.88 * sm;
+    const grain = n2(u0 * 256, v0 * 256, 256) * 0.6 + n2(u0 * 128 + 9, v0 * 128, 128) * 0.4, big = tfbm(n3, u0, v0, 4, 3), mid = tfbm(n1, u0, v0, 16, 3);
+    const gravel = sstep(0.5, 0.7, tfbm(n4, u0, v0, 6, 3));                 // patches of loose gravel
+    let cr = 0.76 + (big - 0.5) * 0.1 + (mid - 0.5) * 0.07 + (grain - 0.5) * 0.06, cg = cr * 0.915, cb = cr * 0.8;
+    const hollow = sstep(0.58, 0.78, mid) * 0.07; cr -= hollow; cg -= hollow * 1.05; cb -= hollow * 1.1;
+    cr -= gravel * 0.03; cg -= gravel * 0.025; cb -= gravel * 0.01;          // gravel greyer than the dust
     R[i] = cr; G[i] = cg; B[i] = cb;
-    h[i] = slab * (0.1 + edge * 0.08) + grain * 0.3 + mid * 0.3;
-    rough[i] = 0.96 - slab * 0.14;
+    h[i] = grain * 0.3 + mid * 0.3 + gravel * grain * 0.3;
+    rough[i] = 0.97 - hollow;
   }
-  // grit and limestone chips, a few larger stones with a shadow on one side
-  for (let k = 0; k < 16000; k++) {
-    const cx = r() * S, cy = r() * S, big = r() < 0.015, rad = big ? 1.8 + r() * 2.5 : 0.5 + Math.pow(r(), 3) * 1.2, tone = 0.7 + r() * 0.3, el = 0.6 + r() * 0.8;
+  // grit, gravel and limestone chips, denser in the gravel patches, a few larger stones
+  for (let k = 0; k < 22000; k++) {
+    const cx = r() * S, cy = r() * S;
+    if (sstep(0.45, 0.7, tfbm(n4, cx / S, cy / S, 6, 3)) < r() * 0.8) continue;
+    const big = r() < 0.02, rad = big ? 1.8 + r() * 2.5 : 0.5 + Math.pow(r(), 3) * 1.5, tone = 0.62 + r() * 0.36, el = 0.6 + r() * 0.8;
     for (let y = Math.floor(cy - rad - 1); y <= cy + rad + 1; y++) for (let x = Math.floor(cx - rad * el - 1); x <= cx + rad * el + 1; x++) {
       const dx = (x - cx) / el, dy = y - cy, d = Math.hypot(dx, dy) / rad, i = ((y + S) % S) * S + (x + S) % S;
-      if (d > 1.35) continue;
-      if (d > 1) continue;
+      if (d > 1) { if (d < 1.5 && dy > 0) { const sh = (1.5 - d) * 0.12; R[i] -= sh; G[i] -= sh; B[i] -= sh * 0.9; } continue; } // a little shadow below
       const f = Math.sqrt(1 - d * d), m = Math.min(1, f * 2);
-      h[i] += f * (big ? 0.35 : 0.12); R[i] = R[i] * (1 - m) + tone * 0.92 * m; G[i] = G[i] * (1 - m) + tone * 0.88 * m; B[i] = B[i] * (1 - m) + tone * 0.8 * m;
+      h[i] += f * (big ? 0.35 : 0.14); R[i] = R[i] * (1 - m) + tone * 0.93 * m; G[i] = G[i] * (1 - m) + tone * 0.89 * m; B[i] = B[i] * (1 - m) + tone * 0.82 * m;
     }
   }
   const map = texFrom(rgbPx(S, S, (i) => [clamp(R[i]), clamp(G[i]), clamp(B[i])]), S, S, { srgb: true });
@@ -423,4 +405,81 @@ export function plantTex(seed = 81) {
   }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; t.minFilter = LinearMipmapLinearFilter;
   return t;
+}
+
+// ------------------------------------------------------------------ dressed stone of the Gate: one tile spans m metres
+// No joints here (the blocks are real geometry): the grey limestone's fine horizontal laminations, honey and rust
+// patches where the crust has flaked off, dark grey weathering crust, rain run-off streaking down, pits and pale chips.
+export function ashlarTex(S = 1024, m = 6, seed = 201) {
+  const r = rng(seed), lime = limestone(256, seed + 3), n1 = tnoise(seed), n2 = tnoise(seed + 1), n3 = tnoise(seed + 2), n4 = tnoise(seed + 3);
+  const h = new Float32Array(S * S), R = new Float32Array(S * S), G = new Float32Array(S * S), B = new Float32Array(S * S), rough = new Float32Array(S * S);
+  const L = lime.S;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S, v = y / S, i = y * S + x, li = ((y * 3) % L) * L + ((x * 3) % L);
+    const warp = (tfbm(n1, u, v, 3, 3) - 0.5) * 0.08;
+    const lam = Math.sin((v + warp) * Math.PI * 2 * 38 + tfbm(n2, u, v, 8, 2) * 6), lamL = sstep(0.82, 0.98, lam) * 0.8 + sstep(0.9, 1.0, -lam) * 0.4; // laminations
+    const honey = sstep(0.6, 0.72, tfbm(n2, u, v, 4, 5)), crust = sstep(0.52, 0.7, tfbm(n3, u, v, 5, 5)) * (1 - honey);
+    const streak = sstep(0.55, 0.8, tfbm(n4, u, v, 20, 4, 0.55, 2)) * sstep(0.3, 0.7, tfbm(n1, u + 0.3, v, 3, 3));
+    const fl = tfbm(n4, u, v, 48, 2);
+    let a = 0.8 + (lime.alb[li] - 0.86) * 0.9 + (fl - 0.5) * 0.08 - lamL * 0.07;
+    let cr = a, cg = a * 0.965, cb = a * 0.93;
+    cr += honey * 0.06; cg += honey * 0.02; cb -= honey * 0.03;                    // honey / rust where the crust has gone
+    cr -= crust * 0.09; cg -= crust * 0.085; cb -= crust * 0.075;                     // dark grey crust
+    cr -= streak * 0.1; cg -= streak * 0.1; cb -= streak * 0.09;
+    R[i] = cr; G[i] = cg; B[i] = cb;
+    h[i] = lime.h[li] * 0.5 - lamL * 0.12 + honey * -0.12 + (fl - 0.5) * 0.1;      // flaked patches sit a little lower
+    rough[i] = 0.82 + crust * 0.08 - honey * 0.06;
+  }
+  const pt = new Float32Array(S * S); pits(h, pt, S, S, r, 2500, 2.5, 0.5, 0.05);
+  const map = texFrom(rgbPx(S, S, (i) => [clamp(R[i] + pt[i]), clamp(G[i] + pt[i]), clamp(B[i] + pt[i] * 0.9)]), S, S, { srgb: true });
+  return { map, normalMap: texFrom(normalPx(h, S, S, 3.5), S, S), roughnessMap: texFrom(greyPx(S, S, rough), S, S) };
+}
+
+// ------------------------------------------------------------------ a royal tomb's facade, cut in the cliff
+// The front of a palace carved in the rock: four engaged columns with double-bull capitals, the door in the middle
+// (a black hole), the beams and a row of dentils above; over it the throne platform held up by two rows of the
+// peoples of the empire, and on it the king on a stepped pedestal before a fire altar, the winged figure in a disc
+// over them. W×H pixels for w×h metres. Returns albedo (with the cavities darkened) and a normal map.
+export function tombTex(W = 512, H = 768, seed = 301) {
+  const r = rng(seed), { c, g } = reliefCanvas(W, H), L = (v) => `rgb(${v},${v},${v})`;
+  const px = W / 14, Y = (m) => H - m * px;                         // metres from the facade's foot
+  g.fillStyle = L(120); g.fillRect(0, 0, W, H);                      // the dressed face of the recess
+  // lower register: the palace front, 1..10.5 m
+  g.fillStyle = L(150); g.fillRect(1.2 * px, Y(10.6), 11.6 * px, 9.6 * px);
+  for (const xm of [2.4, 5.1, 8.9, 11.6]) {                          // engaged columns and their bull capitals
+    g.fillStyle = L(200); g.fillRect((xm - 0.32) * px, Y(8.6), 0.64 * px, 7.6 * px);
+    g.fillStyle = L(215); g.fillRect((xm - 0.7) * px, Y(9.4), 1.4 * px, 0.8 * px); g.fillRect((xm - 0.45) * px, Y(8.6), 0.9 * px, 0.3 * px);
+    g.fillStyle = L(170); g.fillRect((xm - 0.55) * px, Y(1.25), 1.1 * px, 0.25 * px);
+  }
+  g.fillStyle = L(205); g.fillRect(1.2 * px, Y(10.0), 11.6 * px, 0.55 * px); g.fillRect(1.2 * px, Y(10.6), 11.6 * px, 0.4 * px); // beams
+  for (let x = 1.3; x < 12.7; x += 0.32) { g.fillStyle = L(230); g.fillRect(x * px, Y(10.2), 0.18 * px, 0.2 * px); }             // dentils
+  g.fillStyle = L(175); g.fillRect(5.9 * px, Y(5.6), 2.2 * px, 4.6 * px);                                                       // door frame
+  g.fillStyle = L(0); g.fillRect(6.15 * px, Y(4.7), 1.7 * px, 3.7 * px);                                                         // the door, open
+  // upper register: the throne platform and its bearers, 11..15 m
+  g.fillStyle = L(160); g.fillRect(2.2 * px, Y(15.4), 9.6 * px, 4.6 * px);
+  for (const row of [11.5, 13.2]) for (let k = 0; k < 14; k++) {
+    const x = 2.7 + k * 0.66; g.fillStyle = L(205 + r() * 20);
+    g.fillRect((x - 0.13) * px, Y(row + 1.35), 0.26 * px, 1.0 * px); g.beginPath(); g.arc(x * px, Y(row + 1.48), 0.14 * px, 0, 7); g.fill();
+    g.fillRect((x - 0.27) * px, Y(row + 1.3), 0.54 * px, 0.12 * px); // arms raised to the platform
+  }
+  g.fillStyle = L(215); g.fillRect(2.2 * px, Y(14.85), 9.6 * px, 0.3 * px); g.fillRect(2.2 * px, Y(13.15), 9.6 * px, 0.22 * px);
+  for (const xm of [2.5, 11.5]) { g.fillStyle = L(210); g.fillRect((xm - 0.2) * px, Y(15.3), 0.4 * px, 4.0 * px); } // the throne's legs
+  // the king on his pedestal, the altar, the winged disc
+  g.fillStyle = L(220); g.fillRect(3.6 * px, Y(16.6), 1.6 * px, 1.0 * px); g.fillRect(3.85 * px, Y(17.3), 1.1 * px, 0.7 * px);
+  g.fillRect(4.15 * px, Y(19.4), 0.55 * px, 2.1 * px); g.beginPath(); g.arc(4.42 * px, Y(19.65), 0.25 * px, 0, 7); g.fill();
+  g.fillRect(9.0 * px, Y(17.6), 0.9 * px, 2.0 * px); g.fillRect(8.8 * px, Y(17.8), 1.3 * px, 0.3 * px); g.fillRect(8.8 * px, Y(15.9), 1.3 * px, 0.3 * px);
+  g.beginPath(); g.ellipse(7 * px, Y(19.3), 1.7 * px, 0.22 * px, 0, 0, 7); g.fill(); g.beginPath(); g.arc(7 * px, Y(19.3), 0.35 * px, 0, 7); g.fill();
+  g.beginPath(); g.arc(11.3 * px, Y(19.4), 0.4 * px, 0, 7); g.fill();
+  const h = readHeight(c, W, H, 1.6, seed + 1, 0.3);
+  const n = tnoise(seed + 5), n2 = tnoise(seed + 6), alb = new Uint8ClampedArray(W * H * 4);
+  const raw = g.getImageData(0, 0, W, H).data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, u = x / W, v = y / H;
+    const streak = sstep(0.55, 0.8, tfbm(n, u, v, 20, 4, 0.55, 2)), patch = tfbm(n2, u, v, 3, 4);
+    // carved parts catch the light, the sunk field between them is in shade: bake that in, it is what reads from afar
+    let a = 0.5 + (h[i] - 0.45) * 0.75 - streak * 0.14 + (patch - 0.5) * 0.1;
+    if (raw[i * 4] < 10) a = 0.05;                                   // the open door
+    const k = i * 4; alb[k] = clamp(a * 1.04 + patch * 0.04) * 255; alb[k + 1] = clamp(a * 0.92) * 255; alb[k + 2] = clamp(a * 0.8) * 255; alb[k + 3] = 255;
+  }
+  return { map: texFrom(alb, W, H, { srgb: true, wrap: false }), normalMap: texFrom(normalPx(h, W, H, 6, false), W, H, { wrap: false }) };
 }

@@ -2,6 +2,7 @@
 // evenly covered — dense under the camera, larger tufts farther out — all bending to the same rolling gusts.
 import { BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshLambertMaterial, Object3D, Color, DoubleSide, MathUtils } from 'three';
 import { rng } from '../../tex.js';
+import { simplex2, fbm2 } from './noise.js';
 import { U, WIND, addUniforms, hazeFrag } from './shade.js';
 
 const DEG = Math.PI / 180;
@@ -82,8 +83,12 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
       totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.75, 0.2) * smoothstep(0.3, 1.0, vT) * mix(0.1, 0.0, uNight);`);
   };
   const mesh = new InstancedMesh(geo, m, count), o = new Object3D(), c = new Color(), r = rng(91);
-  const greens = ['#46701f', '#3b621c', '#527a26', '#5d7d2e', '#365a20', '#6a7a36', '#4a6e2a', '#7a7a3e'].map((h) => new Color(h));
-  const straw = new Color('#a49a5c');
+  // Lar meadow turf is not one green: fresh green in the damp hollows, yellow-green on the swells, dry straw-coloured
+  // patches where the soil is thin, all in broad soft-edged drifts (two noise fields), plus tuft-to-tuft variety
+  const greens = ['#4f6c2a', '#5a7430', '#46622a', '#62783a', '#557035', '#6b7a3c', '#4b6630'].map((h) => new Color(h));
+  const yelGreen = [new Color('#7f8a3a'), new Color('#8d8c42'), new Color('#76843c')];
+  const straw = [new Color('#a89b62'), new Color('#9a8c58'), new Color('#b3a56e')];
+  const nW = simplex2(717), nD = simplex2(733);
   let n = 0, tries = 0;
   while (n < count && tries < count * 3) {
     tries++;
@@ -100,9 +105,12 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     o.scale.set(s * wide, s * (0.6 + r() * 0.8) * fade * bank * (1 + rr / 90), s * wide); o.updateMatrix();
     mesh.setMatrixAt(n, o.matrix);
     c.copy(greens[Math.floor(r() * greens.length)]).lerp(greens[Math.floor(r() * greens.length)], r());
-    const yel = MathUtils.clamp(L.flowers(x * 0.5 + 40, z * 0.5) - 0.4, 0, 1);   // drier, yellower swathes in places
-    if (r() < 0.05 + yel * 0.25) c.lerp(straw, 0.4 + r() * 0.4);
-    c.multiplyScalar(0.85 + r() * 0.3);
+    const wet = 1 - MathUtils.clamp(gap / 25, 0, 1);                                // greener along the river
+    const yg = MathUtils.clamp(0.5 + fbm2(nW, x * 0.035, z * 0.035, 3) * 1.6 - wet * 0.6, 0, 1);
+    const dry = MathUtils.clamp((fbm2(nD, x * 0.05 + 3, z * 0.05, 3) - 0.08) * 2.6 - wet, 0, 1);
+    if (r() < yg) c.lerp(yelGreen[Math.floor(r() * 3)], 0.35 + r() * 0.5);
+    if (r() < 0.04 + dry * 0.75) c.lerp(straw[Math.floor(r() * 3)], 0.45 + r() * 0.5);
+    c.multiplyScalar(0.82 + r() * 0.32);
     mesh.setColorAt(n, c); n++;
   }
   mesh.count = n; mesh.frustumCulled = false;

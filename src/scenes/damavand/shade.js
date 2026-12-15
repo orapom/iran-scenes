@@ -7,9 +7,9 @@ export const U = {
   uNight: { value: 0 },
   uHaze: { value: new Color() },   // haze colour (the sky at the horizon)
   uHazeK: { value: 0.0011 },       // haze per unit of distance
-  // the sun: a mid-morning sun in early summer, high (~55°) in the east-south-east, i.e. ahead and to the right of our
-  // view toward the east-north-east; the engine draws its disc in the upper right of the frame on the same bearing
-  uSunDir: { value: new Vector3(0.29, 0.82, -0.5).normalize() },
+  // the sun: an early-summer morning sun ahead of us (we look east-north-east), a little left of the cone
+  uSunDir: { value: new Vector3(0.29, 0.82, -0.5).normalize() },  // the light we shade with (set by the scene)
+  uSunSeen: { value: new Vector3(0, 0.3, -1).normalize() },         // where the disc is drawn on screen (set by the scene)
 };
 
 // Wind: slow gusts rolling across the plain from the left plus a quicker flutter. Returns the tip offset (xz) for a

@@ -8,8 +8,8 @@ import {
   Vector3, Vector2, Color, Object3D, Mesh, InstancedMesh, InstancedBufferAttribute, PlaneGeometry, BufferGeometry, Float32BufferAttribute, LatheGeometry, IcosahedronGeometry,
   MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, DirectionalLight, FogExp2, PCFShadowMap, BoxGeometry, DoubleSide, MathUtils, Shape, ExtrudeGeometry, RepeatWrapping,
 } from 'three';
-import { texFrom, limestone, masonry, groundTex, shaftTex, processionTex, stairTex, jambTex, plantTex, tnoise, tfbm } from './persepolis/ptex.js';
-import { COL, DRUMS, columnBase, columnShaft, columnCapital, bulls, gatePier, doorway, merlon, merge, box, boxMap, place, erode, clean, cyl, rbox } from './persepolis/parts.js';
+import { ashlarTex, tombTex, texFrom, limestone, masonry, groundTex, shaftTex, processionTex, stairTex, jambTex, plantTex, tnoise, tfbm } from './persepolis/ptex.js';
+import { COL, DRUMS, columnBase, columnShaft, columnCapital, bulls, gatePier, doorway, merlon, merge, mergeC, box, boxMap, place, erode, clean, cyl, rbox } from './persepolis/parts.js';
 
 
 function build(ctx) {
@@ -58,7 +58,7 @@ function build(ctx) {
   const rep = (t, x, y) => { const c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = RepeatWrapping; c.repeat.set(x, y); return c; };
 
   const lime = T('lime', () => limestone(512, 1)), lime2 = T('lime2', () => limestone(256, 4));
-  const mas = T('mas', () => masonry(1024, 8, 5));
+  const mas = T('mas', () => masonry(512, 8, 5));
   const grd = T('grd', () => groundTex(1024, 11));
   const shaftT = T('shaft', () => shaftTex(DRUMS, 512, 1024, 17));
 
@@ -66,7 +66,7 @@ function build(ctx) {
   const mBase = (mode) => stoneMat({ map: rep(lime.map, 2, 1), normalMap: rep(lime.normalMap, 2, 1), roughnessMap: rep(lime.roughnessMap, 2, 1) }, mode);
   const mShaft = (mode) => { const m = stoneMat({ map: shaftT.map, roughnessMap: shaftT.roughnessMap, normalMap: rep(lime.normalMap, 3, 6) }, mode); m.normalScale.set(0.5, 0.5); return m; };
   const mCap = (mode) => stoneMat({ map: rep(lime.map, 2, 2), normalMap: rep(lime.normalMap, 2, 2), roughnessMap: rep(lime.roughnessMap, 2, 2) }, mode);
-  const mBull = (mode) => { const m = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughnessMap: rep(lime.roughnessMap, 1, 1) }, mode); m.normalScale.set(0.4, 0.4); return m; };
+  const mBull = (mode) => { const m = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughnessMap: rep(lime.roughnessMap, 1, 1) }, mode); m.normalScale.set(0.22, 0.22); return m; };
   const matBase = mBase('A'), matShaft = mShaft('A'), matCap = mCap('A'), matBull = mBull('A');
   const matWall = stoneMat({ map: mas.map, normalMap: mas.normalMap, roughnessMap: mas.roughnessMap });
   const matGround = stoneMat({ map: rep(grd.map, 1, 1), normalMap: rep(grd.normalMap, 1, 1), roughnessMap: rep(grd.roughnessMap, 1, 1), vertexColors: true });
@@ -97,35 +97,61 @@ function build(ctx) {
   // right, weathered back into ledges and short cliffs, cut by gullies whose fans of pale scree spill onto the plain;
   // dark specks of almond scrub and wild pistachio. Seen through the dusty air it pales and blues with distance.
   const hazeU = { hazeCol: { value: new Color() }, hazeK: { value: 0.0022 } };
-  const mtnMat = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, fog: false, normalMap: rep(lime.normalMap, 1, 1) });
-  mtnMat.normalScale.set(1.6, 1.6);
+  const mtnMat = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, fog: false });
   const rockN = T('rockN', () => { // grey tileable fbm for the per-pixel rock pattern
     const S = 256, n = tnoise(97), px = new Uint8ClampedArray(S * S * 4);
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = tfbm(n, x / S, y / S, 8, 5, 0.55) * 255, i = (y * S + x) * 4; px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255; }
     return texFrom(px, S, S);
   });
   hazeU.rockN = { value: rockN };
+  // Per pixel: the rock's own relief (boulders, ledges along the beds, joints, small knobs) as a height turned into
+  // a bumped normal, and its colour: warm tan limestone with pinkish-brown patches, pale veins of calcite, dark
+  // run-off streaks down the cliffs, scrub on the gentler ground.
   mtnMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, hazeU);
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      { vec3 Ng = normalize(vWn);
-        vec3 w = pow(abs(Ng), vec3(4.0)); w /= (w.x + w.y + w.z);
-        #define TRI(s) (texture2D(rockN, vWp.zy / s).r * w.x + texture2D(rockN, vWp.xz / s).r * w.y + texture2D(rockN, vWp.xy / s).r * w.z)
-        float n1 = TRI(70.0), n2 = TRI(11.0), n3 = TRI(2.3), sl = 1.0 - Ng.y;
-        float cliff = smoothstep(0.22, 0.5, sl + (n1 - 0.5) * 0.5);
-        float k = mix(1.05, 0.5, cliff) * (0.72 + 0.56 * n2) * (0.86 + 0.28 * n3);
-        k *= 1.0 - 0.45 * smoothstep(0.66, 0.74, TRI(4.7)) * (1.0 - cliff) * smoothstep(8.0, 30.0, vWp.y); // dark scrub
-        diffuseColor.rgb *= k; }`);
+      vec3 Ng = normalize(vWn), tw = vec3(0.0, smoothstep(0.55, 0.8, Ng.y), 0.0);
+      float dist = length(vWp - cameraPosition);
+      float n1 = TR(vWp, tw, 70.0), n2 = TR(vWp, tw, 13.0), n4 = TR(vWp + 31.0, tw, 4.5), sl = 1.0 - Ng.y;
+      float h0 = rockHn(vWp, n2, n4, dist);
+      float cliff = smoothstep(0.2, 0.46, sl + (n1 - 0.5) * 0.5);
+      float bf = fract((vWp.y + vWp.x * 0.05 + (n2 - 0.5) * 4.0) / 3.6);
+      float vein = smoothstep(0.035, 0.0, abs(n4 - 0.5)) * smoothstep(0.45, 0.6, n1);
+      float streak = smoothstep(0.5, 0.75, texture2D(rockN, vec2(vWp.x / 9.0 + vWp.z / 17.0, vWp.y / 90.0)).r) * cliff;
+      float k = mix(1.04, 0.78, cliff) * (0.84 + 0.32 * n2) * (0.94 + 0.12 * n4);
+      k *= 1.0 - 0.4 * smoothstep(0.7, 0.78, fract(n4 * 7.0 + n2 * 3.0) * n4 + 0.3) * (1.0 - cliff) * smoothstep(8.0, 30.0, vWp.y); // dark scrub
+      k *= 1.0 - 0.32 * streak; k *= 0.82 + 0.18 * smoothstep(0.0, 0.3, bf);
+      diffuseColor.rgb *= k * mix(vec3(1.0), vec3(1.07, 0.93, 0.86), smoothstep(0.45, 0.7, n1));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.58, 0.52), vein * 0.6);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (dist < 900.0) { // the slope of the rock's relief by finite differences in world space (no screen-space blockiness)
+        float e = 0.6 + dist * 0.002, fade = 1.0 - smoothstep(500.0, 900.0, dist);
+        vec3 T1 = normalize(cross(Ng, abs(Ng.z) > 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0))), T2 = cross(T1, Ng);
+        float h1 = rockH(vWp + T1 * e, tw, dist), h2 = rockH(vWp + T2 * e, tw, dist);
+        vec3 Nw = normalize(Ng - (T1 * (h1 - h0) + T2 * (h2 - h0)) / e * 0.85 * fade);
+        normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz); }`);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3 vWp; varying vec3 vWn;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3 vWp; varying vec3 vWn;
+      float TR(vec3 p, vec3 w, float s) { return mix(texture2D(rockN, p.xy / s).r, texture2D(rockN, p.xz / s).r, w.y); }
+      float terr(float v, float n, float sh) { float q = v * n, f = fract(q); return (floor(q) + smoothstep(sh, 1.0, f)) / n; }
+      // relief in metres: tiers of blocky outcrops (14 m), smaller blocks and boulders (4.5 m), the ledges along the beds
+      float rockHn(vec3 p, float a, float b, float dist) {
+        float bed = fract((p.y + p.x * 0.05 + (a - 0.5) * 4.0) / 3.6);
+        return terr(a, 5.0, 0.72) * 5.0 + terr(b, 4.0, 0.6) * 1.5 * (1.0 - smoothstep(250.0, 500.0, dist)) + (smoothstep(0.0, 0.25, bed) - bed * 0.3) * 1.2 * (1.0 - smoothstep(200.0, 420.0, dist));
+      }
+      float rockH(vec3 p, vec3 w, float dist) { return rockHn(p, TR(p, w, 13.0), TR(p + 31.0, w, 4.5), dist); }`)
       .replace('#include <fog_fragment>', `{ float d = length(vWp - cameraPosition);
         float hz = (1.0 - exp(-d * hazeK)) * mix(1.0, 0.55, smoothstep(0.0, 260.0, vWp.y));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, hazeCol, clamp(hz, 0.0, 0.7)); }
         #include <fog_fragment>`);
   };
+  let mtnH = null; // the mountain's height grid, for placing the tombs on it
+  const TOMBS = [{ x: -46, y: 34 }, { x: 26, y: 40 }];
+  const tM = performance.now();
   {
-    const W = 2600, D = 1000, g = new PlaneGeometry(W, D, 400, 180); g.rotateX(-Math.PI / 2);
+    const W = 2600, D = 1000, g = new PlaneGeometry(W, D, 560, 220); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position, nA = tnoise(91), nB = tnoise(92), nC = tnoise(93), nD = tnoise(94);
     const Hs = new Float32Array(p.count), Ld = new Float32Array(p.count);
     const ridged = (u, v, f, o) => { let s = 0, a = 0.5, t = 0; for (let k = 0; k < o; k++) { const q = 1 - Math.abs(2 * nD(u * f, v * f, f) - 1); s += a * q * q * q; t += a; a *= 0.5; f *= 2; } return s / t; };
@@ -141,17 +167,29 @@ function build(ctx) {
       // bedding: the slope weathers into ledges, the layers dipping a little toward +x
       const dip = h + x * 0.05, step = 11, f = dip / step - Math.floor(dip / step);
       const ledge = (f * f * (3 - 2 * f) - 0.5) * step * 0.3 * MathUtils.smoothstep(0.04, 0.2, t) * (0.5 + spur);
-      const crags = ((ridged(u + 0.37, v * 1.6, 140, 3) - 0.2) * 26 + Math.pow(ridged(u * 1.7 + 0.11, v * 2.4, 260, 2), 2) * 16) * MathUtils.smoothstep(0.02, 0.25, t);
-      const lm = MathUtils.smoothstep(0.42, 0.62, hn(x * 0.018, z * 0.03));
+      const crags = ((ridged(u + 0.37, v * 1.6, 140, 3) - 0.2) * 30 + Math.pow(ridged(u * 1.7 + 0.11, v * 2.4, 260, 2), 2) * 22 + Math.pow(ridged(u * 3.1 + 0.5, v * 4.2, 520, 2), 3) * 9) * MathUtils.smoothstep(0.02, 0.22, t);
+      const lm = 0;
       // the beds: risers of bare cliff between gentler treads, broken where the mask fades
-      const kq = (h + x * 0.05) / 9, fl = Math.floor(kq), fr = kq - fl, ss = MathUtils.smoothstep(0.78, 0.97, fr);
-      const hT = (fl + ss) * 9 - x * 0.05, bm = MathUtils.smoothstep(0.25, 0.5, hn(x * 0.011 + 3, z * 0.02)) * MathUtils.smoothstep(0.05, 0.3, t);
+      const kq = (h + x * 0.05) / 12, fl = Math.floor(kq), fr = kq - fl, ss = MathUtils.smoothstep(0.84, 0.97, fr);
+      const hT = (fl + ss) * 12 - x * 0.05, bm = MathUtils.smoothstep(0.15, 0.38, hn(x * 0.011 + 3, z * 0.02)) * MathUtils.smoothstep(0.05, 0.3, t);
       h = Math.max(h * (1 - bm) + hT * bm + crags * (1 - bm * 0.5), 0);
       p.setXYZ(i, x, h, z); Hs[i] = gul; Ld[i] = f;
     }
+    // the tombs: where each is cut, the hill stands as a cliff 16 m high (the rock behind kept, the slope in front
+    // cut down to a ledge), as the real ones are carved in a scarp of the mountain
+    for (const t of TOMBS) {
+      const ci = Math.round((t.x / W + 0.5) * 560); let j = 220; while (j > 0 && p.getY(j * 561 + ci) < t.y) j--;
+      t.z = p.getZ(j * 561 + ci); t.y0 = t.y - 2; t.top = t.y0 + 17.5;
+      for (let i = 0; i < p.count; i++) {
+        const dx = Math.abs(p.getX(i) - t.x); if (dx > 17) continue;
+        const w = 1 - MathUtils.smoothstep(dx, 11, 17), dz = p.getZ(i) - t.z, y = p.getY(i);
+        if (dz <= -4 && dz > -30) p.setY(i, MathUtils.lerp(y, Math.max(y, t.top + 0.5 + hn(p.getX(i) * 0.2, dz * 0.2)), w));
+        else if (dz > 0.5 && dz < 14) p.setY(i, MathUtils.lerp(y, Math.min(y, t.y0 - 1.5 + dz * 0.3), w));
+      }
+    }
     g.computeVertexNormals();
     // cavities (gullies, the foot of each ledge) hold shadow: compare each point with its neighbours
-    const NX = 401, NZ = 181, cav = new Float32Array(p.count);
+    const NX = 561, NZ = 221, cav = new Float32Array(p.count);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
       let s = 0, n = 0;
       for (const [di, dj] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= NX || b >= NZ) continue; s += p.getY(b * NX + a); n++; }
@@ -161,25 +199,44 @@ function build(ctx) {
     for (let i = 0; i < p.count; i++) {
       const y = p.getY(i), x = p.getX(i), z = p.getZ(i), slope = 1 - nr.getY(i);
       const bedTone = hn(Math.floor((y + x * 0.05) / 11) * 3.1, 7.7) - 0.5;
-      let r = 0.58, gg = 0.53, b = 0.46;                                     // grey limestone, buff where freshly broken
-      r += bedTone * 0.09; gg += bedTone * 0.085; b += bedTone * 0.07;
-      const crag = MathUtils.smoothstep(0.18, 0.45, slope);                   // cliff faces: darker weathering crust, streaked
+      let r = 0.61, gg = 0.56, b = 0.5;                                     // warm tan limestone, as the tomb cliffs show it
+      r += bedTone * 0.09; gg += bedTone * 0.08; b += bedTone * 0.065;
+      const pink = MathUtils.smoothstep(0.55, 0.75, sp(x * 0.012 + 5, y * 0.02 + z * 0.01)); r += pink * 0.02; gg -= pink * 0.03; b -= pink * 0.035;
+      const crag = MathUtils.smoothstep(0.18, 0.45, slope);                   // cliff faces: browner weathering crust, streaked
       const streak = sp(x * 0.35, y * 0.02) - 0.5;
-      r -= crag * (0.24 + streak * 0.12); gg -= crag * (0.235 + streak * 0.12); b -= crag * (0.2 + streak * 0.1);
+      r -= crag * (0.14 + streak * 0.1); gg -= crag * (0.15 + streak * 0.1); b -= crag * (0.14 + streak * 0.08);
       const tread = MathUtils.smoothstep(0.3, 0.12, slope) * (Ld[i] > 0.7 ? 1 : 0.6); // ledge treads and benches: pale dust and scree
       r += tread * 0.03; gg += tread * 0.025; b += tread * 0.015;
-      const scrub = MathUtils.smoothstep(0.62, 0.8, sp(x * 0.21 + 13, z * 0.21)) * MathUtils.smoothstep(0.55, 0.2, slope) * MathUtils.smoothstep(6, 30, y) * 0.55;
-      r -= scrub * 0.3; gg -= scrub * 0.28; b -= scrub * 0.26;
+      const scrub = MathUtils.smoothstep(0.62, 0.8, sp(x * 0.21 + 13, z * 0.21)) * MathUtils.smoothstep(0.55, 0.2, slope) * MathUtils.smoothstep(6, 30, y) * 0.5;
+      r -= scrub * 0.32; gg -= scrub * 0.27; b -= scrub * 0.26;
       const gully = MathUtils.smoothstep(0.75, 0.97, Hs[i]); r -= gully * 0.06; gg -= gully * 0.06; b -= gully * 0.05;
       const fan = MathUtils.smoothstep(30, 0, y) * MathUtils.smoothstep(0.4, 0.8, Hs[i] + 0.25 * hn(x * 0.03, z * 0.03)); // scree fans at the foot
       r += fan * 0.09; gg += fan * 0.08; b += fan * 0.06;
-      const plain = MathUtils.smoothstep(6, 0, y); r = r * (1 - plain) + 0.7 * plain; gg = gg * (1 - plain) + 0.62 * plain; b = b * (1 - plain) + 0.5 * plain;
+      const plain = MathUtils.smoothstep(6, 0, y); r = r * (1 - plain) + 0.72 * plain; gg = gg * (1 - plain) + 0.63 * plain; b = b * (1 - plain) + 0.5 * plain;
       const ao = 1 - MathUtils.clamp(cav[i] * 0.06, -0.12, 0.38); r *= ao; gg *= ao; b *= ao * 0.98;
       colA.push(Math.pow(Math.max(r, 0), 2.2), Math.pow(Math.max(gg, 0), 2.2), Math.pow(Math.max(b, 0), 2.2)); // sRGB tones -> linear
       g.attributes.uv.setXY(i, x / 9, (y + x * 0.05) / 9);
     }
     g.setAttribute('color', new Float32BufferAttribute(colA, 3));
     const m = new Mesh(g, mtnMat); m.receiveShadow = true; scene.add(m);
+    times.mtn = Math.round(performance.now() - tM);
+    mtnH = { W, D, NX, NZ, y: (x, z) => { const fx = (x / W + 0.5) * (NX - 1), fz = (z + 200 + D) / D * (NZ - 1), i = Math.round(fx), j = Math.round(fz); return p.getY(MathUtils.clamp(j, 0, NZ - 1) * NX + MathUtils.clamp(i, 0, NX - 1)); } };
+  }
+
+  // ------------------------------------------------------------------ the royal tombs cut in the slope above the terrace
+  // Two of them face the terrace from Kuh-e Rahmat: a sheer face dressed back into the hill, the facade of a palace
+  // carved in it with the throne relief above, the cliff cut away square on both sides.
+  const tombMat = T('tomb', () => { const t = tombTex(512, 768, 301); return new MeshStandardMaterial({ fog: true, map: t.map, normalMap: t.normalMap, roughness: 0.95, metalness: 0, emissive: 0xffb070, emissiveMap: t.map, emissiveIntensity: 0 }); });
+  tombMat.normalScale.set(1.4, 1.4);
+  for (const t of TOMBS) {
+    const { x: tx, z, y0, top } = t, S = [];
+    S.push(box(17, top - y0 + 3, 7, [tx, (top + y0) / 2 - 0.5, z - 2.5]));          // the face dressed back into the cliff
+    S.push(box(14, 3, 3.5, [tx, y0 - 1.5, z + 1.2]));                                 // the rough platform below
+    const cg = merge(S), cc = []; for (let i = 0; i < cg.attributes.position.count; i++) cc.push(0.36, 0.3, 0.24); // the rock's tone, linear
+    cg.setAttribute('color', new Float32BufferAttribute(cc, 3));
+    scene.add(shadowy(new Mesh(cg, mtnMat)));
+    const f = new PlaneGeometry(11, 16.5); f.translate(tx, y0 + 8.25, z + 1.35);
+    const fm = new Mesh(f, tombMat); fm.receiveShadow = true; scene.add(fm);
   }
 
   // dust in the low desert air: a veil over the foot of the mountain, thick at the ground and gone higher up
@@ -324,6 +381,7 @@ function build(ctx) {
 
   // a fallen double-bull capital, set up on a low plinth in the court the way visitors meet it
   const HX = 9, HZ = 11, HR = 0.42;
+  let flagAt = () => false; // is there a paving slab here (set once the paving is laid)
   {
     const ped = boxMap(merge([box(3.6, 0.9, 2.0, [0, 0.45, 0]), box(3.9, 0.2, 2.3, [0, 0.1, 0])]), 2);
     const bull = geoBullFree; bull.translate(0, 0.9, 0);
@@ -333,18 +391,63 @@ function build(ctx) {
 
   // ------------------------------------------------------------------ the Gate of All Nations
   const matWing = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughness: 0.9 });
-  matWing.normalScale.set(0.5, 0.5);
+  matWing.normalScale.set(0.22, 0.22);
   {
-    const right = T('lamassu', () => gatePier(1)), left = gatePier(2);
+    const right = T('lamassu', () => gatePier(1)), left = T('pier2', () => gatePier(2));
     const mirror = (g) => { g.scale(-1, 1, 1); const ix = g.index; for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, a); } g.computeVertexNormals(); return g; };
     // right pier: inner face toward -x at x=+2; left pier mirrored, inner face toward +x at x=-2
     for (const k of ['stone', 'plinth', 'body', 'wing']) { right[k].translate(2.0, 0, 0); mirror(left[k]); left[k].translate(-2.0, 0, 0); }
-    const stoneG = merge([right.stone, left.stone]), plinthG = merge([right.plinth, left.plinth]), bodyG = merge([right.body, left.body]), wingG = merge([right.wing, left.wing]);
+    const stoneG = mergeC([right.stone, left.stone]), plinthG = mergeC([right.plinth, left.plinth]), bodyG = merge([right.body, left.body]), wingG = merge([right.wing, left.wing]);
     for (const g of [stoneG, plinthG, bodyG, wingG]) { g.rotateY(GR); g.translate(GX, 0, GZ); }
-    const matPlinth = stoneMat({ color: 0x8a8580, map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughness: 0.7 });
-    scene.add(shadowy(new Mesh(stoneG, matWall)), shadowy(new Mesh(plinthG, matPlinth)), shadowy(new Mesh(bodyG, matBull)), shadowy(new Mesh(wingG, matWing)));
+    // the gate's stone: grey limestone, darker and cooler than the terrace's, honey where the crust has flaked
+    const ash = T('ashlar', () => ashlarTex(512, 6, 201));
+    const matGate = stoneMat({ map: ash.map, normalMap: ash.normalMap, roughnessMap: ash.roughnessMap, vertexColors: true });
+    scene.add(shadowy(new Mesh(stoneG, matGate)), shadowy(new Mesh(plinthG, matGate)), shadowy(new Mesh(bodyG, matBull)), shadowy(new Mesh(wingG, matWing)));
     // the threshold between the piers
     const th = box(4.0, 0.25, 6, [0, 0.12, 0]); th.rotateY(GR); th.translate(GX, 0, GZ); scene.add(shadowy(new Mesh(boxMap(th, 2), matBase)));
+  }
+
+  // ------------------------------------------------------------------ the surviving paving: worn flagstones near the monuments
+  // Laid in rows of uneven width, each row cut into slabs of uneven length; slabs rounded and dished by wear, some
+  // tilted or sunk, many lost so the packed earth shows between them, fewer the farther from the gate's passage.
+  {
+    const slabs = [], tones = [];
+    const pave = (ox, oz, rot, x0, x1, z0, z1, keep) => {
+      const c = Math.cos(rot), s = Math.sin(rot);
+      let z = z0;
+      while (z < z1) {
+        const wz = 0.8 + R() * 0.7; let x = x0 + (R() - 0.5) * 0.8;
+        while (x < x1) {
+          const lx = 0.9 + R() * 1.5, cx = x + lx / 2, cz = z + wz / 2;
+          if (R() < keep(cx, cz)) {
+            const wx = ox + cx * c + cz * s, wzz = oz - cx * s + cz * c;
+            const sunk = R() < 0.15 ? -0.05 - R() * 0.06 : 0;
+            o.position.set(wx, 0.0 + sunk + R() * 0.03, wzz); o.rotation.set((R() - 0.5) * 0.03, rot + (R() - 0.5) * 0.03, (R() - 0.5) * 0.03);
+            o.scale.set(lx - 0.04 - R() * 0.06, 0.24, wz - 0.04 - R() * 0.06); o.updateMatrix(); slabs.push(o.matrix.clone());
+            const t = 0.7 + R() * 0.16; tones.push([t, t * (0.95 + R() * 0.03), t * (0.88 + R() * 0.05)]);
+          }
+          x += lx;
+        }
+        z += wz;
+      }
+    };
+    // the gate's hall floor and the apron in front of it (gate frame: x across the passage, z out of the gate)
+    const plinthAt = (x, z) => Math.abs(Math.abs(x) - 2.0 - 0.7) < 1.8 && z > -4.2 && z < 4.6;
+    pave(GX, GZ, GR, -9, 9, -16, 9, (x, z) => plinthAt(x, z) ? 0 : Math.abs(x) < 1.9 && z > -5 && z < 5 ? 0.97 : 0.95 - Math.hypot(x / 9, (z + 3) / 12) * 0.5);
+    // round the bull capital on its plinth
+    pave(HX, HZ, HR, -3.6, 3.6, -2.8, 2.8, (x, z) => Math.abs(x) < 2.05 && Math.abs(z) < 1.25 ? 0 : 0.75);
+    // the foot of the Apadana stair
+    pave(0, 0, 0, SX0 - 3, SX1 + 3, FZ + 3.8, FZ + 9, (x, z) => 0.85 - (z - FZ - 3.8) * 0.1);
+    const sg = boxMap(erode(rbox(-0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.06, 7), 0.012, 3.0, 12), 1.4);
+    // wear: the top dished a little toward the middle
+    const sp = sg.attributes.position; for (let i = 0; i < sp.count; i++) if (sp.getY(i) > 0.3) sp.setY(i, sp.getY(i) - 0.035 * (1 - Math.min(1, Math.hypot(sp.getX(i), sp.getZ(i)) * 2)));
+    sg.computeVertexNormals();
+    const matFlag = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughnessMap: rep(lime.roughnessMap, 1, 1) });
+    matFlag.normalScale.set(0.8, 0.8);
+    const fm = new InstancedMesh(sg, matFlag, slabs.length);
+    slabs.forEach((m, i) => { fm.setMatrixAt(i, m); fm.setColorAt(i, tint.setRGB(...tones[i])); });
+    fm.receiveShadow = true; scene.add(fm);
+    flagAt = (x, z) => { for (const m of slabs) { const dx = x - m.elements[12], dz = z - m.elements[14]; if (dx * dx + dz * dz < 0.5) return true; } return false; };
   }
 
   // ------------------------------------------------------------------ doorway frames: the Tachara and the palaces beyond
@@ -419,6 +522,7 @@ function build(ctx) {
         if (clumpN(x * 0.3, z * 0.3) < (shrub ? 0.6 : 0.52) && q >= 0.25) continue;
         if (x > SX0 - 0.5 && x < SX1 + 0.5 && z > FZ && z < FZ + 4.2) continue;
         if (Math.abs(x - HX) < 2.6 && Math.abs(z - HZ) < 2) continue;
+        if (R() < 0.92 && flagAt(x, z)) continue; // grass only in the joints of the paving
         o.position.set(x, 0, z); o.rotation.set((R() - 0.5) * 0.15, R() * Math.PI, (R() - 0.5) * 0.15);
         const s = sMin + Math.pow(R(), 1.5) * (sMax - sMin); o.scale.set(s * (shrub ? 1.4 : 1.7) * (0.8 + R() * 0.4), s, s * (shrub ? 1.4 : 1.7) * (0.8 + R() * 0.4)); o.updateMatrix();
         mesh.setMatrixAt(n, o.matrix); const tn = 0.78 + R() * 0.3; mesh.setColorAt(n, c.setRGB(tn, tn * (0.97 + R() * 0.05), tn * (0.92 + R() * 0.08))); n++;
@@ -463,11 +567,12 @@ function build(ctx) {
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
   const sc = sun.shadow.camera; sc.left = -95; sc.right = 95; sc.top = 95; sc.bottom = -95; sc.near = 1; sc.far = 400;
   sun.target.position.set(10, 0, -45); scene.add(sun, sun.target);
-  // Looking east-north-east across the terrace, a morning sun stands over the mountain just left of centre; the moon
-  // at night in the same quarter. The light comes from the body on screen, so shadows fall toward us.
-  const SUN_NDC = [-0.2, 0.8];
+  // Looking east across the terrace toward the mountain: a high sun over the right shoulder (its disc at the top
+  // right corner of the sky) lights the faces turned toward us, the lamassu, the relief stair and the rock of Kuh-e
+  // Rahmat, as in the classic photographs; shadows fall to the left. The moon at night stands at the same place.
+  const SUN_NDC = [0.9, 0.88], KEY_AZ = -110, KEY_EL = 45; // key light: degrees left (+) or right (-) of the view, above the horizon
   const bodyDir = (nx, ny) => fwd.clone().addScaledVector(rgt, nx * Math.tan(MathUtils.degToRad(21)) * 1.6).addScaledVector(upv, ny * Math.tan(MathUtils.degToRad(21))).normalize();
-  const sunDay = bodyDir(...SUN_NDC).multiplyScalar(150), sunNight = sunDay.clone(), sunNow = new Vector3(), sunLast = new Vector3();
+  const sunDay = bodyDir(...SUN_NDC).multiplyScalar(150), sunNight = sunDay.clone(), sunNow = new Vector3(), sunLast = new Vector3(), tmpV = new Vector3();
 
   // lamps: one in front of each standing column, two at each gate pier, at the stair and the doorways
   for (const [lx, lz] of [[-3.2, 6], [3.2, 6], [-1, 9]]) { const [x, z] = gateLocal(lx, lz); lampsA.world.push(new Vector3(x, 0.4, z)); }
@@ -493,7 +598,12 @@ function build(ctx) {
         lastAspect = a;
         const f = camLook.clone().sub(camPos).normalize(), r = new Vector3().crossVectors(f, new Vector3(0, 1, 0)).normalize(), u = new Vector3().crossVectors(r, f);
         const th = Math.tan(MathUtils.degToRad(42 * (tall ? 1.3 : 1) / 2));
-        sunDay.copy(f).addScaledVector(r, SUN_NDC[0] * th * a).addScaledVector(u, SUN_NDC[1] * th).normalize().multiplyScalar(150); sunNight.copy(sunDay);
+        // by night the light is the moon on screen; by day the sun stands high over the left shoulder of the view,
+        // its disc at the top of the sky there, so the rock of the mountain and the stone faces turned toward us are
+        // lit from the upper left as in the classic midday photographs, and shadows fall to the right and toward us
+        sunNight.copy(f).addScaledVector(r, SUN_NDC[0] * th * a).addScaledVector(u, SUN_NDC[1] * th).normalize().multiplyScalar(150);
+        const fh = new Vector3(f.x, 0, f.z).normalize(), rh = new Vector3(r.x, 0, r.z).normalize(), az = MathUtils.degToRad(KEY_AZ), el = MathUtils.degToRad(KEY_EL);
+        sunDay.copy(fh).multiplyScalar(Math.cos(az) * Math.cos(el)).addScaledVector(rh, -Math.sin(az) * Math.cos(el)).add(new Vector3(0, Math.sin(el), 0)).normalize().multiplyScalar(150);
         sun.target.position.set(tall ? -8 : 10, 0, tall ? -10 : -45); shadowFrames = 3;
       }
       if (window.__persepolis?.cam) { camPos.fromArray(window.__persepolis.cam[0]); camLook.fromArray(window.__persepolis.cam[1]); }
@@ -505,8 +615,8 @@ function build(ctx) {
     applyColors(col, night) {
       // sky fill and bounce from the warm ground; the main key light is replaced by our shadow-casting sun
       lights.hemi.color.copy(col.sky1).lerp(new Color(0xfff4e6), 0.6);
-      lights.hemi.groundColor.set(night > 0.5 ? 0x1a1814 : 0xc29a6c).lerp(col.hill2, 0.15);
-      lights.hemi.intensity = MathUtils.lerp(0.8, 0.2, night);
+      lights.hemi.groundColor.set(night > 0.5 ? 0x1a1814 : 0xd2b088).lerp(col.hill2, 0.12); // bright bounce off the pale ground
+      lights.hemi.intensity = MathUtils.lerp(1.25, 0.2, night);
       lights.back.intensity = MathUtils.lerp(0.35, 0.25, night);
       lights.key.intensity = 0;
       sunNow.lerpVectors(sunDay, sunNight, night);
@@ -516,9 +626,10 @@ function build(ctx) {
       if (sunLast.distanceToSquared(sunNow) > 1e-4 || shadowFrames > 0) { sunLast.copy(sunNow); renderer.shadowMap.needsUpdate = true; shadowFrames--; }
       lampU.lampK.value = night * night * 6.0;
       scene.fog.density = MathUtils.lerp(0.0011, 0.0015, night);
-      mtnMat.color.set(0xffffff); hazeU.hazeCol.value.copy(col.sky3).lerp(new Color(0xc9bba6), 0.4 * (1 - night)); hazeU.hazeK.value = MathUtils.lerp(0.00042, 0.0006, night);
+      mtnMat.color.set(0xffffff); hazeU.hazeCol.value.copy(col.sky3).lerp(new Color(0xc9bba6), 0.4 * (1 - night)); hazeU.hazeK.value = MathUtils.lerp(0.00034, 0.0006, night);
       haze.color.copy(col.sky3); haze.opacity = MathUtils.lerp(0.4, 0.25, night);
       treeMat.color.set(night > 0.5 ? 0x1d2418 : 0x3a4428);
+      tombMat.emissiveIntensity = night * night * 0.28; // the tombs are floodlit at night
       grass.color.setScalar(MathUtils.lerp(1, 0.6, night));
     },
   };

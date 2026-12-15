@@ -2,6 +2,7 @@
 // yellow buttercups and purple cornflowers among them, growing in patches and nodding in the same wind as the grass.
 import { BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, Color, MathUtils } from 'three';
 import { rng } from '../../tex.js';
+import { simplex2, fbm2 } from './noise.js';
 import { swayMaterial } from './grass.js';
 
 const DEG = Math.PI / 180;
@@ -63,20 +64,27 @@ export function flowerField(L, { count = 7500, r0 = 2.2, r1 = 90, a0 = -56 * DEG
   const geo = poppyGeometry();
   const mesh = new InstancedMesh(geo, m, count), o = new Object3D(), c = new Color(), r = rng(123);
   const reds = ['#d8261b', '#c81f16', '#e0331f', '#b8170f'].map((h) => new Color(h));
-  const yellow = new Color('#e9c42a'), purple = new Color('#7d4fb4'), white = new Color('#eeeadf');
+  const yellow = new Color('#e9c42a'), purple = new Color('#8a5aa8'), white = new Color('#eeeadf');
+  // each kind grows in its own drifts (as in the photos: a sweep of poppies here, a yellow wash of buttercups there,
+  // purple thyme and vetch on the drier swells, white chamomile in small colonies), with stragglers between
+  const nP = simplex2(501), nY = simplex2(502), nV = simplex2(503), nWh = simplex2(504);
+  const drift = (n, x, z, f, bias) => MathUtils.clamp((fbm2(n, x * f, z * f, 3) + bias) * 3.0, 0, 1);
   let n = 0, tries = 0;
   while (n < count && tries < count * 40) {
     tries++;
     const rr = r0 + (r1 - r0) * Math.pow(r(), 1.6), az = a0 + (a1 - a0) * r();
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
-    if (r() > Math.pow(L.flowers(x, z), 2.4)) continue;
+    const wP = drift(nP, x, z, 0.022, 0.1) * (0.5 + 0.5 * L.flowers(x, z)), wY = drift(nY, x, z, 0.03, -0.1), wV = drift(nV, x, z, 0.035, -0.14), wW = drift(nWh, x, z, 0.07, -0.2) * 0.7;
+    const top = Math.max(wP, wY, wV, wW);
+    if (r() > Math.min(1, 0.02 + top * top * 1.2)) continue;
     const info = {}; const y = L.land(x, z, info);
     if (info.rd < info.rw * 0.5 + 5.0) continue;
-    const kind = r();
+    // mostly the kind whose drift this is; a few of the others mixed in
+    const pick = r() < 0.85 ? top : [wP, wY, wV, wW][Math.floor(r() * 4)];
     let s = 0.55 + r() * 0.45; const far = 1 + rr / 45; // far flowers grow wider (to stay visible), not taller
-    if (kind < 0.8) c.copy(reds[Math.floor(r() * reds.length)]);
-    else if (kind < 0.92) { c.copy(yellow); s *= 0.6; }
-    else if (kind < 0.97) { c.copy(purple); s *= 0.75; }
+    if (pick === wP) c.copy(reds[Math.floor(r() * reds.length)]);
+    else if (pick === wY) { c.copy(yellow); s *= 0.6; }
+    else if (pick === wV) { c.copy(purple); s *= 0.7; }
     else { c.copy(white); s *= 0.65; }
     o.position.set(x, y - 0.02, z); o.rotation.set((r() - 0.5) * 0.3, r() * Math.PI * 2, (r() - 0.5) * 0.3);
     const hs = 0.75 + r() * 0.5; o.scale.set(s * 1.15 * far, s * hs * Math.sqrt(far), s * 1.15 * far); o.updateMatrix();

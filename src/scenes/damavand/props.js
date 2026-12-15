@@ -1,7 +1,7 @@
 // What else lies on the Lar plain: grey boulders half sunk in the turf, round cushions of thorny milk-vetch (gavan,
 // some in pink flower), and a flock of sheep grazing far off on the left, drifting slowly as they eat.
 import { IcosahedronGeometry, SphereGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, MathUtils, Group } from 'three';
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
 import { addUniforms, hazeFrag } from './shade.js';
@@ -27,33 +27,37 @@ function lumpy(detail, seed, amt, squash = 1) {
   return g;
 }
 
-// a boulder: a noisy lump cut by a few fracture planes (flat broken faces with sharp-ish edges), a flat seat below
+// a volcanic block: a convex lump sliced flat by many fracture planes (broken faces meeting at sharp edges, as andesite
+// and basalt split), a little chipped, with the base buried. Normals are creased, so faces stay flat and edges crisp.
 function boulderGeometry(seed) {
   const r = rng(seed), n = simplex2(seed + 1);
-  const g = mergeVertices(new IcosahedronGeometry(1, 6).deleteAttribute('normal').deleteAttribute('uv'));
+  const g = mergeVertices(new IcosahedronGeometry(1, 4).deleteAttribute('normal').deleteAttribute('uv'));
   const p = g.attributes.position;
-  const sx = 0.85 + r() * 0.5, sy = 0.5 + r() * 0.3, sz = 0.75 + r() * 0.4;
+  const sx = 0.8 + r() * 0.6, sy = 0.75 + r() * 0.4, sz = 0.7 + r() * 0.45;
   const planes = [];
-  for (let k = 0; k < 6 + Math.floor(r() * 4); k++) {
-    const t = r() * Math.PI * 2, e = (r() - 0.25) * 1.3;
-    planes.push([Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e), 0.55 + r() * 0.3]);
+  const np = 11 + Math.floor(r() * 6);
+  for (let k = 0; k < np; k++) {
+    const t = r() * Math.PI * 2, e = Math.asin(r() * 1.6 - 0.6);
+    planes.push([Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e), 0.5 + r() * 0.32]);
   }
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const k = 1 + fbm2(n, x * 1.1 + y * 0.6, z * 1.1 - y * 0.8, 4) * 0.22;
+    const k = 1 + fbm2(n, x * 0.9 + y * 0.6, z * 0.9 - y * 0.8, 2) * 0.12;
     x *= k; y *= k; z *= k;
-    for (const [nx, ny, nz, d] of planes) {
+    for (let pass = 0; pass < 2; pass++) for (const [nx, ny, nz, d] of planes) {
       const s = x * nx + y * ny + z * nz;
-      if (s > d) { const c = (s - d) * 0.94; x -= nx * c; y -= ny * c; z -= nz * c; }
+      if (s > d) { const c = s - d; x -= nx * c; y -= ny * c; z -= nz * c; }
     }
-    // small chips and roughness on every face
-    const ch = fbm2(n, x * 4.3 + 11, z * 4.3 + y * 3.1, 3) * 0.035;
-    x *= 1 + ch; z *= 1 + ch; y *= 1 + ch;
-    if (y < -0.35) y = -0.35 + (y + 0.35) * 0.15;
-    p.setXYZ(i, x * sx, y * sy, z * sz);
+    // shallow chips and the odd step on the broken faces
+    const ch = fbm2(n, x * 3.1 + 11, z * 3.1 + y * 2.3, 2);
+    const kk = 1 + Math.round(ch * 4) / 4 * 0.03 + ch * 0.012;
+    p.setXYZ(i, x * kk * sx, y * kk * sy, z * kk * sz);
   }
-  g.computeVertexNormals();
-  return g;
+  // the cuts shrink the lump: scale back so it spans about ±1 sideways, and set its widest part at ground level
+  g.computeBoundingBox();
+  const bb = g.boundingBox, w = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2;
+  g.translate(0, -(bb.min.y + (bb.max.y - bb.min.y) * 0.3), 0).scale(1 / w, 1 / w, 1 / w);
+  return toCreasedNormals(g.toNonIndexed(), 28 * DEG);
 }
 
 export function rocks(L, tex) {
@@ -72,14 +76,27 @@ export function rocks(L, tex) {
         vec4 t = tX * bw.x + tY * bw.y + tZ * bw.z;
         vec4 f = texture2D(uDetail, vObj.zy * 5.1 + 0.3) * bw.x + texture2D(uDetail, vObj.xz * 5.1 + 0.3) * bw.y + texture2D(uDetail, vObj.xy * 5.1 + 0.3) * bw.z;
         float bh = t.r * 0.6 + f.r * 0.4;
-        diffuseColor.rgb *= 0.62 + 0.7 * t.a + 0.45 * (f.r - 0.5) + 0.3 * (t.r - 0.5);
-        // pale crust where rain runs off, dark streaks down the sides
-        diffuseColor.rgb *= mix(1.0, 0.72 + 0.4 * texture2D(uDetail, vec2(vObj.x * 0.9 + vObj.z * 0.5, vObj.y * 0.15)).g, bw.x + bw.z);
-        // lichen: grey-green crusts on the tops, a few orange spots
-        float li = smoothstep(0.55, 0.8, t.b * 0.6 + f.a * 0.6) * smoothstep(0.2, 0.7, normalize(vON).y + 0.3);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.37, 0.25), li * 0.55);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.28, 0.07), smoothstep(0.82, 0.95, f.b) * 0.7);
-        diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(-0.32, 0.0, vObj.y / max(0.2, length(vObj) * 0.6)));  // damp, dark at the foot`)
+        vec3 on = normalize(vON);
+        // vesicular volcanic rock: fine dark pores and pale grains, broad tonal blotches
+        diffuseColor.rgb *= 0.7 + 0.5 * t.a + 0.35 * (f.r - 0.5) + 0.25 * (t.r - 0.5);
+        diffuseColor.rgb *= 1.0 - 0.45 * smoothstep(0.6, 0.85, f.b);
+        // rain streaks down the sides
+        diffuseColor.rgb *= mix(1.0, 0.78 + 0.35 * texture2D(uDetail, vec2(vObj.x * 0.9 + vObj.z * 0.5, vObj.y * 0.15)).g, bw.x + bw.z);
+        // lichen: crusts of pale grey-green and yellow-green on the tops and the faces turned to the sky, rusty orange
+        // rosettes here and there, all in patches with ragged edges
+        float up = smoothstep(-0.1, 0.6, on.y);
+        float lp = t.a * 0.55 + f.a * 0.35 + texture2D(uDetail, vObj.xz * 11.0 + vObj.y * 3.0).r * 0.35;
+        float li = smoothstep(0.58, 0.68, lp) * up;
+        vec3 lc = mix(vec3(0.66, 0.67, 0.6), vec3(0.6, 0.62, 0.33), smoothstep(0.55, 0.8, t.a));
+        diffuseColor.rgb = mix(diffuseColor.rgb, lc, li * 0.75);
+        float orng = smoothstep(0.8, 0.92, texture2D(uDetail, vObj.zx * 4.3 + 0.7).b) * (0.4 + 0.6 * up);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.33, 0.08), orng * 0.8);
+        float dk = smoothstep(0.62, 0.75, t.g * 0.6 + f.g * 0.5) * up;           // black crustose patches
+        diffuseColor.rgb *= 1.0 - 0.45 * dk * (1.0 - li);
+        // damp, dark and mossy where it meets the turf
+        float foot = 1.0 - smoothstep(-0.05, 0.12, vObj.y / max(0.2, length(vObj)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.58, 0.42), foot * 0.8);
+        bh += li * 0.25;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {
           vec2 dB = vec2(dFdx(bh), dFdy(bh));
@@ -90,10 +107,10 @@ export function rocks(L, tex) {
         }`);
   };
   const group = new Group(), r = rng(808), o = new Object3D(), c = new Color();
-  const geos = [boulderGeometry(11), boulderGeometry(23), boulderGeometry(37), boulderGeometry(41)];
+  const geos = [boulderGeometry(11), boulderGeometry(23), boulderGeometry(37), boulderGeometry(41), boulderGeometry(59)];
   const N = 90, meshes = geos.map((g) => { const im = new InstancedMesh(g, m, N); im.count = 0; group.add(im); return im; });
-  // grey limestone, buff sandstone from the side valleys, and dark lava blocks rolled down from the volcano
-  const cols = ['#a8a39a', '#968f85', '#b3a796', '#8a8076', '#5f5752', '#6e625a', '#bbb2a3'].map((h) => new Color(h));
+  // volcanic blocks rolled down from the cone and carried by the river: andesite greys and red-browns
+  const cols = ['#77706a', '#86786e', '#69625d', '#8f8073', '#9a8f84', '#776359', '#a39a90', '#84726a'].map((h) => new Color(h));
   for (let t = 0; t < 1600; t++) {
     const rr = 4 + Math.pow(r(), 1.5) * 180, az = (-58 + r() * 116) * DEG;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {}, y = L.land(x, z, info);
@@ -101,11 +118,11 @@ export function rocks(L, tex) {
     if (edge < 0.6) continue;
     const onBar = edge < 6;
     if (!onBar && r() < 0.8) continue; // most stones lie along the river
-    const big = r() < (onBar ? 0.05 : 0.18) && rr > 18;
-    const s = (big ? 0.8 + r() * 1.3 : 0.1 + Math.pow(r(), 2.2) * 0.55) * (rr < 12 ? 0.6 : 1);
+    const big = r() < (onBar ? 0.04 : 0.12) && rr > 18;
+    const s = (big ? 0.5 + r() * 0.75 : 0.06 + Math.pow(r(), 2.2) * 0.32) * (rr < 12 ? 0.6 : 1);
     const im = meshes[Math.floor(r() * meshes.length)];
     if (im.count >= N) continue;
-    o.position.set(x, y - s * (0.12 + r() * 0.18), z); o.rotation.set((r() - 0.5) * 0.4, r() * 6.3, (r() - 0.5) * 0.4); o.scale.setScalar(s); o.updateMatrix();
+    o.position.set(x, y - s * (0.08 + r() * 0.25), z); o.rotation.set((r() - 0.5) * 0.5, r() * 6.3, (r() - 0.5) * 0.5); o.scale.setScalar(s); o.updateMatrix(); // partly sunk in the turf
     im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count, c.copy(cols[Math.floor(r() * cols.length)]).multiplyScalar(0.85 + r() * 0.3)); im.count++;
   }
   return group;

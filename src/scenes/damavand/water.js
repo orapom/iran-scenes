@@ -1,11 +1,12 @@
-// The Lar river: a ribbon laid along the river's path a little below the banks. It mirrors the pale sky at the
-// grazing angles we see it at, ripples as it flows, and glitters; at night it holds a faint moonlit sheen.
-import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, Color, UniformsLib, UniformsUtils, DoubleSide } from 'three';
+// The Lar river: a ribbon laid along the river's path a little below the banks. It mirrors what really stands above
+// it (the scene drawn from below the water plane into a texture by the scene: the far bank's turf, the brown hills,
+// the cone and the sky), broken up by soft ripples near us and calm and glassy farther off, over a clear, pebbly bed.
+import { BufferGeometry, Float32BufferAttribute, Mesh, ShaderMaterial, Color, UniformsLib, UniformsUtils, DoubleSide, Matrix4 } from 'three';
 import { U } from './shade.js';
 
 export function riverMesh(L, tex) {
   const { pts, w } = L.river, pos = [], flow = [], idx = [];
-  let along = 0, n = 0;
+  let along = 0, n = 0, lsum = 0, lw = 0;
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i], q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)];
     if (i > 0) along += p.distanceTo(o);
@@ -15,6 +16,7 @@ export function riverMesh(L, tex) {
     pos.push(p.x - nx * half, level, p.y - nz * half, p.x + nx * half, level, p.y + nz * half);
     flow.push(along, -1, along, 1);
     if (n > 0) { const a = (n - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const wk = 1 / (1 + p.length() / 60); lsum += level * wk; lw += wk; // the mirror plane: the level of the nearer reaches
     n++;
   }
   const g = new BufferGeometry();
@@ -22,7 +24,8 @@ export function riverMesh(L, tex) {
   g.setIndex(idx);
   const m = new ShaderMaterial({
     fog: true, side: DoubleSide,
-    uniforms: UniformsUtils.merge([UniformsLib.fog, { uSkyHi: { value: new Color() }, uSkyLo: { value: new Color() }, uGlow: { value: new Color() }, uDetail: { value: tex.detail } }]),
+    uniforms: UniformsUtils.merge([UniformsLib.fog, { uSkyHi: { value: new Color() }, uSkyLo: { value: new Color() }, uGlow: { value: new Color() }, uDetail: { value: tex.detail },
+      uRefl: { value: null }, uReflM: { value: new Matrix4() }, uHasRefl: { value: 0 } }]),
     vertexShader: /* glsl */`
       attribute vec2 aFlow; varying vec2 vFlow; varying vec3 vW;
       #include <fog_pars_vertex>
@@ -30,41 +33,46 @@ export function riverMesh(L, tex) {
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uSkyHi, uSkyLo, uGlow, uSunDir; uniform sampler2D uDetail; uniform float uTime, uNight, uHazeK; uniform vec3 uHaze;
+      uniform vec3 uSkyHi, uSkyLo, uGlow, uSunSeen; uniform sampler2D uDetail, uRefl; uniform mat4 uReflM; uniform float uHasRefl;
+      uniform float uTime, uNight, uHazeK; uniform vec3 uHaze;
       varying vec2 vFlow; varying vec3 vW;
       #include <fog_pars_fragment>
       void main() {
-        // two sets of ripples drifting downstream (world-space, so they don't stretch), plus slow swells
         vec2 wp = vW.xz;
+        float dist = length(vW.xz - cameraPosition.xz);
+        // ripples: broad swells drifting downstream plus a finer chop. Their strength falls off smoothly with distance
+        // (beyond ~60 m a ripple is smaller than a pixel: the water there reads as a calm mirror, not as glitter)
         vec2 fl = vec2(vFlow.x, vFlow.y * 4.0);
-        vec4 a = texture2D(uDetail, fl * vec2(0.045, 0.06) - vec2(uTime * 0.11, 0.0));
-        vec4 b = texture2D(uDetail, wp * 0.21 + vec2(-uTime * 0.05, uTime * 0.03));
-        vec4 d = texture2D(uDetail, wp * 0.09 - vec2(uTime * 0.02, -uTime * 0.035) + 0.5);
-        // ripples flatten out with distance (their detail is below a pixel there and would only sparkle as noise)
-        float far = mix(1.0, 0.3, smoothstep(25.0, 140.0, length(vW.xz - cameraPosition.xz)));
-        vec3 n = normalize(vec3(((a.a - 0.5) * 0.45 + (b.r - 0.5) * 0.35 + (d.a - 0.5) * 0.3) * far, 1.0, ((a.g - 0.5) * 0.35 + (b.a - 0.5) * 0.35 + (d.r - 0.5) * 0.3) * far));
+        vec4 a = texture2D(uDetail, fl * vec2(0.03, 0.04) - vec2(uTime * 0.07, 0.0));
+        vec4 b = texture2D(uDetail, wp * 0.16 + vec2(-uTime * 0.04, uTime * 0.025));
+        float near = 1.0 / (1.0 + dist / 22.0);
+        float k = near * near;
+        vec2 slope = vec2((a.a - 0.5) * 0.5 + (b.r - 0.5) * 0.35 * k, (a.g - 0.5) * 0.4 + (b.a - 0.5) * 0.35 * k) * (0.08 + 0.5 * k);
+        vec3 n = normalize(vec3(slope.x, 1.0, slope.y));
         vec3 v = normalize(vW - cameraPosition);
         vec3 rf = reflect(v, n);
-        float fres = 0.03 + 0.97 * pow(1.0 - max(0.0, -dot(v, n)), 5.0);
+        float fres = 0.02 + 0.98 * pow(1.0 - max(0.0, -dot(v, n)), 5.0);
+        // what the water mirrors: the scene above it, nudged by the ripples
         vec3 sky = mix(uSkyLo, uSkyHi, smoothstep(0.0, 0.35, rf.y)) * 0.9;
-        // just above the water line the far bank is mirrored: green turf, brown hills
-        vec3 bankC = mix(vec3(0.07, 0.10, 0.04), vec3(0.012, 0.016, 0.03), uNight);
-        sky = mix(bankC, sky, smoothstep(0.005, 0.05, rf.y + (b.g - 0.5) * 0.03));
-        // clear snow-melt water: teal over the pale stones of the bed, darker in the middle of the channel
+        vec3 refl = sky;
+        if (uHasRefl > 0.5) {
+          vec4 cp = uReflM * vec4(vW, 1.0);
+          vec2 uv = cp.xy / cp.w * 0.5 + 0.5 + vec2(slope.x * 0.2, -slope.y * 0.8);
+          refl = texture2D(uRefl, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
+          refl = mix(refl, sky, step(1.0, max(abs(cp.x / cp.w), abs(cp.y / cp.w))));   // out of the mirror's view: the sky
+        }
+        // clear snow-melt water: grey-green pebbles showing through near the banks, darker in the middle of the channel
         float mid = 1.0 - abs(vFlow.y);
-        vec3 bedC = mix(vec3(0.20, 0.22, 0.19), vec3(0.05, 0.10, 0.10), smoothstep(0.1, 0.7, mid));
-        vec3 deep = mix(bedC * (0.85 + 0.3 * d.g), vec3(0.008, 0.012, 0.025), uNight);
-        vec3 c = mix(deep, sky, clamp(fres, 0.0, 1.0));
-        // white riffles where the current breaks over stones
-        float rif = smoothstep(0.72, 0.9, texture2D(uDetail, fl * vec2(0.11, 0.05) - vec2(uTime * 0.5, 0.0)).g * (0.6 + 0.6 * a.b));
-        c = mix(c, mix(vec3(0.8, 0.84, 0.86), uGlow * 0.12, uNight), rif * 0.2 * far);
-        // the sun (or moon) glints on the ripples ahead of us
-        // (toward the disc as drawn on screen, upper right, so the glitter lines up with the sun we see)
-        vec3 gd = normalize(vec3(0.37, 0.31, -0.875));
-        float sg = pow(max(0.0, dot(rf, gd)), 300.0) * 7.0 + pow(max(0.0, dot(rf, gd)), 30.0) * 0.45;
-        c += sg * mix(vec3(1.3, 1.22, 1.05), uGlow * 0.5, uNight);
+        vec3 bedC = mix(vec3(0.17, 0.17, 0.13), vec3(0.04, 0.07, 0.065), smoothstep(0.1, 0.7, mid)) * (0.8 + 0.4 * texture2D(uDetail, wp * 0.7).r);
+        vec3 deep = mix(bedC, vec3(0.006, 0.009, 0.018), uNight);
+        vec3 c = mix(deep, refl * 0.92, clamp(fres, 0.0, 1.0));
+        // white riffles where the current breaks over stones (only near enough to see)
+        float rif = smoothstep(0.74, 0.92, texture2D(uDetail, fl * vec2(0.08, 0.04) - vec2(uTime * 0.4, 0.0)).g * (0.6 + 0.6 * a.b));
+        c = mix(c, mix(vec3(0.75, 0.78, 0.8), uGlow * 0.1, uNight), rif * 0.18 * k);
+        // a soft sheen toward the sun or moon on the near ripples
+        c += pow(max(0.0, dot(rf, uSunSeen)), 60.0) * 0.5 * k * mix(vec3(1.2, 1.12, 0.98), uGlow * 0.4, uNight);
         // the edges fade into the wet bank
-        c = mix(c, mix(bedC * 1.3, deep * 1.5, uNight), smoothstep(0.8, 1.0, abs(vFlow.y)) * 0.6);
+        c = mix(c, mix(bedC * 1.2, deep * 1.5, uNight), smoothstep(0.8, 1.0, abs(vFlow.y)) * 0.6);
         float hz = 1.0 - exp(-uHazeK * vFogDepth);
         c = mix(c, uHaze, clamp(hz, 0.0, 0.92));
         gl_FragColor = vec4(c, 1.0);
@@ -72,7 +80,11 @@ export function riverMesh(L, tex) {
         #include <colorspace_fragment>
       }`,
   });
-  Object.assign(m.uniforms, { uSunDir: U.uSunDir, uTime: U.uTime, uNight: U.uNight, uHaze: U.uHaze, uHazeK: U.uHazeK });
+  Object.assign(m.uniforms, { uSunSeen: U.uSunSeen, uTime: U.uTime, uNight: U.uNight, uHaze: U.uHaze, uHazeK: U.uHazeK });
   const mesh = new Mesh(g, m);
-  return { mesh, colors(col) { m.uniforms.uSkyHi.value.copy(col.sky2); m.uniforms.uSkyLo.value.copy(col.sky3).lerp(col.sky2, 0.3); m.uniforms.uGlow.value.copy(col.moon); } };
+  return {
+    mesh, level: lsum / lw,
+    reflect(texture, matrix) { m.uniforms.uRefl.value = texture; m.uniforms.uReflM.value = matrix; m.uniforms.uHasRefl.value = 1; },
+    colors(col) { m.uniforms.uSkyHi.value.copy(col.sky2); m.uniforms.uSkyLo.value.copy(col.sky3).lerp(col.sky2, 0.3); m.uniforms.uGlow.value.copy(col.moon); },
+  };
 }
