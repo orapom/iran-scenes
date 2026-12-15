@@ -2,7 +2,7 @@
 // LOADERS in src/view.js). lat/lon put its pin on the map; `ref` is a Wikimedia Commons category of real photos to
 // model it from (look, never ship). `province` matches the province key in src/map/provinces.json.
 export const PLACES = [
-  { id: 'golestan-palace', province: 'tehran', lat: 35.680, lon: 51.420, fa: { province: 'تهران', city: 'تهران', place: 'کاخ گلستان' }, en: { province: 'Tehran', city: 'Tehran', place: 'Golestan Palace' }, ref: 'Golestan_Palace' },
+  { id: 'golestan-palace', built: true, province: 'tehran', lat: 35.680, lon: 51.420, fa: { province: 'تهران', city: 'تهران', place: 'کاخ گلستان' }, en: { province: 'Tehran', city: 'Tehran', place: 'Golestan Palace' }, ref: 'Golestan_Palace' },
   { id: 'chalus-road', province: 'alborz', lat: 36.10, lon: 51.33, fa: { province: 'البرز', city: 'کرج', place: 'جاده چالوس' }, en: { province: 'Alborz', city: 'Karaj', place: 'Chalus Road' }, ref: 'Chalus_Road' },
   { id: 'damavand', built: true, province: 'mazandaran', lat: 35.955, lon: 52.110, fa: { province: 'مازندران', city: 'آمل', place: 'قله دماوند' }, en: { province: 'Mazandaran', city: 'Amol', place: 'Mount Damavand' }, ref: 'Mount_Damavand' },
   { id: 'masuleh', built: true, province: 'gilan', lat: 37.153, lon: 48.987, fa: { province: 'گیلان', city: 'فومن', place: 'ماسوله' }, en: { province: 'Gilan', city: 'Fuman', place: 'Masuleh' }, ref: 'Masuleh' },

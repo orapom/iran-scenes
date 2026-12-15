@@ -13,6 +13,7 @@ export const LOADERS = {
   'si-o-se-pol': () => import('./scenes/si-o-se-pol.js'),
   'kandovan': () => import('./scenes/kandovan.js'),
   'lut-kaluts': () => import('./scenes/lut-kaluts.js'),
+  'golestan-palace': () => import('./scenes/golestan-palace.js'),
   'hormuz-island': () => import('./scenes/hormuz-island.js'),
   'soltaniyeh': () => import('./scenes/soltaniyeh.js'),
   'chogha-zanbil': () => import('./scenes/chogha-zanbil.js'),
