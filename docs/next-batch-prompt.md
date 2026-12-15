@@ -10,14 +10,15 @@
   dowlatabad-garden.
 - In progress, files local and not committed: gonbad-e-qabus (second pass, nearly done), ganjnameh and uraman-takht (built,
   being corrected), mofakham-mirror-house (half written), namak-lake (photos gathered).
-- Third pass of damavand, persepolis, masuleh from a much wider photo set: made, not committed, waiting for the owner's go.
-  Damavand's must first bring the sun and moon back into the phone view.
+- Third pass from a much wider photo set: masuleh and persepolis committed. Damavand's is made but not committed: it must first
+  bring the sun and moon back into the phone view.
 - Not started: chalus-road, akbarieh-garden, dasht-e-kavir, meyqan-wetland, martian-mountains, siraf, yasuj-waterfalls, kuhrang,
   kabir-kuh.
 - Method that works: at least 40 photos, mostly not from Commons; measure from the best day and night photo; build; log the 10
   biggest differences and fix them worst first; then an outside review against the same photo.
 - Second passes still to do: si-o-se-pol (sun/moon too near the frame edge, no pier passages or weir),
-  lut-kaluts (foreground too empty, kaluts small on phone, walls too regular), alamut-castle (grass and near wall coarse, castle ruins generic).
+  lut-kaluts (foreground too empty, kaluts small on phone, walls too regular), alamut-castle (grass and near wall coarse, castle ruins generic),
+  persepolis (carved bulls too soft, sun and moon at the very edge on the phone), masuleh (round tree crowns, no cast shadows).
 - Engine: sun and moon now near their real apparent size (sun ~1.2°, moon ~2° at fov 44; smaller fovs scale them so a long lens does not
   blow them up).
 

@@ -122,6 +122,7 @@ export function columnCapital() {
   const bell = revolve(Array.from({ length: 14 }, (_, k) => { const t = k / 13; return [1.25 + t * 1.35, 0.66 + 0.55 * Math.pow(t, 1.7), t]; }), 96,
     (th, t, r) => r * (1 + 0.04 * Math.abs(Math.cos(th * 10)) * t));
   const parts = [droop, neck, bell, box(2.5, 0.16, 2.5, [0, 2.68, 0]), box(1.3, 2.8, 1.3, [0, 4.16, 0])];
+  columnCapital.parts = parts.slice(0, 4);
   for (let f = 0; f < 4; f++) {
     const a = f * Math.PI / 2, dx = Math.sin(a), dz = Math.cos(a), px = Math.cos(a), pz = -Math.sin(a);
     for (const s of [-0.34, 0.34]) {
@@ -133,7 +134,19 @@ export function columnCapital() {
     }
   }
   parts.push(box(1.95, 0.26, 1.95, [0, 5.67, 0]));
-  return merge(parts);
+  return weather(merge(parts), 5);
+}
+// what weather and earthquakes left of most capitals: the palm leaves and the bell, a broken stub of the block above
+export function columnCapitalLow() {
+  const full = columnCapital.parts.slice(0, 4).map((g) => g.clone());
+  full.push(box(1.2, 0.9, 1.25, [0.05, 3.1, -0.02], [0.05, 0.3, 0.08]));
+  return weather(merge(full), 6, 0.09);
+}
+// soften a crisp carving: every vertex pushed in or out a little by smooth noise, more at the top
+function weather(g, seed, amp = 0.05) {
+  const n = noise3(seed), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 - (n(x * 2.3 + 3, y * 2.3, z * 2.3) * 0.75 + n(x * 7, y * 7, z * 7) * 0.25) * amp * (1 + y * 0.25); p.setXYZ(i, x * k, y, z * k); }
+  g.computeVertexNormals(); return g;
 }
 
 // the double bull: two kneeling forequarters back to back along x, the saddle between their necks for the beam.
@@ -169,7 +182,7 @@ export function bulls() {
     d = sd.smin(d, b, 0.12);
     return d + (n(x0 * 9, y * 9, z0 * 9) - 0.5) * 0.012 + (n(x0 * 2.5 + 7, y * 2.5, z0 * 2.5) - 0.5) * 0.02;
   };
-  return boxMap(sd.mesh(f, [-3.1, -0.06, -0.86, 3.1, 2.82, 0.86], 0.04), 1.6);
+  return boxMap(sd.mesh(f, [-3.1, -0.06, -0.86, 3.1, 2.82, 0.86], 0.05), 1.6);
 }
 
 // a human-headed winged bull of the Gate, in pier coordinates: the pier is x∈[0,2.2], z∈[-3.4,3]; its inner face (x=0)
@@ -178,13 +191,14 @@ export function bulls() {
 // long squared beard in rows of curls, the human head under a tall crown ringed with horns and topped with a band of
 // feathers), the body runs back along the inner face in high relief, a hind leg and the tail at the back. The face
 // itself is long broken away.
-export function lamassu(B = 1.5, seed = 1) {
-  const n = noise3(seed + 20), X = 1.1;
+const beastCache = {};
+export function lamassu(B = 1.5, kind = 'man') {
+  const seed = 1, n = noise3(seed + 20), X = 1.1;
   // ---------------------------------------------------------------- the body, meshed at 5 cm
-  const torso = sd.ellipsoid([0.1, B + 2.85, -0.5], [0.92, 1.22, 2.9]), haunch = sd.ellipsoid([0.1, B + 2.85, -2.4], [0.86, 1.2, 1.0]);
-  const fore = sd.ellipsoid([X, B + 2.9, 2.55], [1.08, 1.2, 1.0]), chest = sd.ellipsoid([X, B + 2.65, 3.25], [0.82, 0.95, 0.55]);
+  const torso = sd.ellipsoid([-0.02, B + 2.85, -0.5], [0.5, 1.22, 2.9]), haunch = sd.ellipsoid([-0.02, B + 2.85, -2.4], [0.5, 1.2, 1.0]);
+  const fore = sd.ellipsoid([X, B + 3.2, 2.55], [1.08, 1.0, 1.0]), chest = sd.ellipsoid([X, B + 3.1, 3.25], [0.84, 0.82, 0.55]);
   // the forelegs: a broad forearm, the knee, a lean cannon with its tendon behind, the fetlock, a cloven hoof
-  const legs = [0.5, 1.7].map((xl) => sd.chain([[[xl, B + 2.15, 3.12], 0.45], [[xl, B + 1.32, 3.3], 0.3], [[xl, B + 0.62, 3.36], 0.22], [[xl, B + 0.4, 3.4], 0.24]]));
+  const legs = [0.5, 1.7].map((xl) => sd.chain([[[xl, B + 2.5, 3.1], 0.44], [[xl, B + 1.32, 3.3], 0.3], [[xl, B + 0.62, 3.36], 0.22], [[xl, B + 0.4, 3.4], 0.24]]));
   const knees = [0.5, 1.7].map((xl) => sd.ellipsoid([xl, B + 1.3, 3.34], [0.3, 0.22, 0.32]));
   const tend = [0.5, 1.7].map((xl) => sd.cone([xl, B + 1.2, 3.12], [xl, B + 0.5, 3.18], 0.11, 0.1));
   const fets = [0.5, 1.7].map((xl) => sd.ellipsoid([xl, B + 0.42, 3.4], [0.27, 0.17, 0.27]));
@@ -194,9 +208,12 @@ export function lamassu(B = 1.5, seed = 1) {
   const neck = sd.cone([X, B + 3.45, 2.95], [X, B + 4.3, 3.3], 0.88, 0.6);
   const tail = sd.chain([[[-0.45, B + 3.3, -3.25], 0.12], [[-0.55, B + 1.8, -3.4], 0.09], [[-0.55, B + 1.0, -3.36], 0.16]]);
   const curls = (x, y, z, f, a) => a * Math.max(0, Math.cos(y * f) * Math.cos((x + z) * f + (Math.floor(y * f / Math.PI) & 1) * Math.PI));
-  const fb = (x, y, z) => {
+  const panel = sd.rbox([X, B + 3.3, 3.76], [0.45, 0.8, 0.1], 0.05); // the square panel of curls on the chest
+  // the beast is as thick as the pier: its flank, hind leg and tail show in relief on both of the pier's long faces
+  const fb = (x0, y, z) => {
+    const x = z < 2.3 ? X - Math.abs(x0 - X) : x0;
     let b = sd.smin(torso(x, y, z), haunch(x, y, z), 0.4);
-    b = sd.smin(b, sd.smin(fore(x, y, z), chest(x, y, z), 0.35), 0.45);
+    b = sd.smin(b, sd.smin(fore(x0, y, z), chest(x0, y, z), 0.35), 0.45);
     for (let k = 0; k < 2; k++) {
       let l = sd.smin(sd.smin(legs[k](x, y, z), knees[k](x, y, z), 0.14), tend[k](x, y, z), 0.08);
       l = sd.smin(l, fets[k](x, y, z), 0.08);
@@ -210,9 +227,15 @@ export function lamassu(B = 1.5, seed = 1) {
     // the belly fringe and the flank in rows of small locks, as carved
     if (b < 0.08 && y < B + 2.25 && y > B + 1.55 && z < 2.6) b -= curls(x, y, z, 24, 0.03);
     else if (b < 0.08 && x < 0.3 && y < B + 2.7 && y > B + 2.25 && z < 2.0) b -= curls(x, y, z, 26, 0.016);
-    return b + (n(x * 9, y * 9, z * 9) - 0.5) * 0.016 + (n(x * 1.8 + 3, y * 1.8, z * 1.8) - 0.5) * 0.035;
+    // the chest between and above the forelegs in rows of tight curls
+    { let pn = panel(x0, y, z); if (pn < 0.06) { const c = 0.15, oy = Math.floor(y / c), ox = (x0 + (oy & 1) * c * 0.5) / c, du = (ox - Math.floor(ox) - 0.5), dv = (y / c - oy - 0.5), rr = Math.hypot(du, dv) / 0.48; if (rr < 1) pn -= 0.04 * (1 - rr * rr); } b = sd.smin(b, pn, 0.05); }
+    // bands round the knees
+    if (z > 2.9 && Math.abs(y - B - 1.3) < 0.2 && b < 0.05) b -= 0.02 * Math.abs(Math.sin((y - B - 1.1) * 31.4));
+    // weathering: the skin of the stone pitted, and spalled away in patches
+    const sp = n(x0 * 2.6 + 11, y * 2.6, z * 2.6);
+    return b + (n(x0 * 4.5, y * 4.5, z * 4.5) - 0.5) * 0.03 + (n(x0 * 1.8 + 3, y * 1.8, z * 1.8) - 0.5) * 0.03 + Math.max(0, sp - 0.68) * 0.16;
   };
-  const body = sd.mesh(fb, [-1.05, B - 0.05, -3.75, 2.25, B + 4.2, 4.35], 0.05);
+  const body = beastCache.body || (beastCache.body = sd.mesh(fb, [-1.05, B - 0.05, -3.75, 3.25, B + 4.2, 4.35], 0.066));
 
   // ---------------------------------------------------------------- the head, beard and crown, meshed at 2.5 cm
   const head = sd.ellipsoid([X, B + 4.85, 3.45], [0.46, 0.56, 0.5]);
@@ -267,8 +290,16 @@ export function lamassu(B = 1.5, seed = 1) {
     hd = sd.smin(hd, c, 0.03);
     return hd - 0.008 + (n(x * 11, y * 11, z * 11) - 0.5) * 0.012 + (n(x * 2.2 + 5, y * 2.2, z * 2.2) - 0.5) * 0.02;
   };
-  const hm = sd.mesh(fh, [X - 0.86, B + 2.6, 2.3, X + 0.86, B + 6.15, 4.3], 0.031);
-  return boxMap(mergeGeometries([body, hm].map((g) => { g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; }), false), 2.5);
+  // the bulls of the west door: the heads long broken away to a stump with a rough face, the dewlap below still in
+  // its rows of tight curls
+  const stump = sd.ellipsoid([X, B + 4.6, 3.2], [0.58, 0.52, 0.62]);
+  const fbull = (x, y, z) => {
+    let hd = sd.smin(stump(x, y, z), neck(x, y, z), 0.3);
+    hd = sd.smax(hd, z - 3.6 - (n(x * 2.2, y * 2.2, 1.7) - 0.5) * 0.35, 0.1);   // broken off, the break rough
+    return hd - 0.008 + (n(x * 11, y * 11, z * 11) - 0.5) * 0.03 + (n(x * 2.2 + 5, y * 2.2, z * 2.2) - 0.5) * 0.12;
+  };
+  const hm = beastCache[kind] || (beastCache[kind] = kind === 'man' ? sd.mesh(fh, [X - 0.86, B + 2.6, 2.3, X + 0.86, B + 6.15, 4.3], 0.031) : sd.mesh(fbull, [X - 0.9, B + 3.3, 2.3, X + 0.9, B + 5.4, 4.2], 0.045));
+  return boxMap(mergeGeometries([body.clone(), hm.clone()].map((g) => { g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2)); return g; }), false), 2.5);
 }
 
 // the wing, in relief on the pier's inner face: from the shoulder it sweeps back and up toward the top of the pier, its
@@ -296,7 +327,7 @@ export function lamassuWing(B = 1.5, seed = 1) {
     }
     return d;
   };
-  return boxMap(sd.mesh(f, [-0.3, B + 3.3, -3.15, 0.08, B + 8.75, 2.2], 0.04), 2.5);
+  return boxMap(sd.mesh(f, [-0.3, B + 3.3, -3.15, 0.08, B + 8.75, 2.2], 0.05), 2.5);
 }
 
 // ------------------------------------------------------------------ dressed blocks
@@ -335,9 +366,9 @@ const blockTone = (r, base = 1) => {
 // chipped at the corners, a few sunk back or lost from the face; the bull-man is carved out of its outer end. It
 // stands on a plinth of large worn slabs of the same stone. Returns { stone, plinth, body, wing } (stone and plinth
 // carry vertex colours).
-let lamassuG = null, wingG = null;
-export function gatePier(seed = 1) {
-  const r = rngP(seed * 977 + 13), S = [], B = 1.5, top0 = 13.4, gap = 0.012;
+const lamassuG = {}; let wingG = null;
+export function gatePier(seed = 1, kind = 'man') {
+  const r = rngP(seed * 977 + 13), S = [], B = 1.5, top0 = 9.3 + (seed % 2) * 0.9, gap = 0.012;
   const Z0 = -3.4, Z1 = 3.0;
   let y = B;
   while (y < top0 - 0.3) {
@@ -347,8 +378,8 @@ export function gatePier(seed = 1) {
     while (z < Z1 - 0.05) {
       let L = 2.2 + r() * 2.4; if (Z1 - (z + L) < 1.2) L = Z1 - z;
       for (let k = 0; k < xs.length - 1; k++) {
-        const lost = r() < 0.04, inset = lost ? 0.15 + r() * 0.2 : r() < 0.12 ? 0.015 + r() * 0.03 : 0; // a block sunk back or spalled off the face
-        S.push(stoneBlock(xs[k] + gap + (k === 0 ? inset : 0), xs[k + 1] - gap - (k === xs.length - 2 ? inset * 0.3 : 0), y + 0.002, y + hc - 0.002, z + gap, z + L - gap, r, blockTone(r), Math.floor(r() * 2.2), 0.012));
+        const lost = r() < 0.05, inset = lost ? 0.1 + r() * 0.2 : r() < 0.15 ? 0.015 + r() * 0.04 : 0; // a block sunk back or spalled off the face
+        S.push(stoneBlock(xs[k] + gap + (k === 0 ? inset : 0), xs[k + 1] - gap - (k === xs.length - 2 ? inset * 0.3 : 0), y + 0.002, y + hc - 0.002, z + gap, z + L - gap, r, blockTone(r), Math.floor(r() * 2.6), 0.02));
       }
       z += L;
     }
@@ -360,7 +391,7 @@ export function gatePier(seed = 1) {
     : [[2.2, 1.05, 3.2, 1.1, 0, -1.8], [2.2, 1.05, 1.6, 1.12, 0, 0.7], [2.2, 0.95, 2.2, 1.1, 1.0, -2.3], [1.2, 0.95, 1.5, 0.65, 1.0, -0.3], [2.0, 0.7, 1.4, 1.1, 1.85, -2.6]];
   for (const [w, h, d, x, yy, z] of top) {
     const dx = Math.sin(x * 7 + yy) * 0.04;
-    S.push(stoneBlock(x - w / 2 + dx, x + w / 2 + dx, top0 + yy + 0.01, top0 + yy + h - 0.02, z - d / 2 + 0.02, z + d / 2 - 0.02, r, blockTone(r), 2 + Math.floor(r() * 2), 0.03));
+    S.push(stoneBlock(x - w / 2 + dx, x + w / 2 + dx, top0 + yy + 0.01, top0 + yy + h - 0.02, z - d / 2 + 0.02, z + d / 2 - 0.02, r, blockTone(r), 3 + Math.floor(r() * 2), 0.06));
   }
   // the plinth: two courses of big slabs, rounder with wear, a little paler where feet have polished them
   const P = [];
@@ -372,8 +403,13 @@ export function gatePier(seed = 1) {
       z += L;
     }
   }
-  if (!lamassuG) { lamassuG = lamassu(B); wingG = lamassuWing(B); }
-  return { stone: boxMap(mergeC(S), 6, [seed * 0.37, 0]), plinth: boxMap(mergeC(P), 6, [0.5, 0.2]), body: lamassuG.clone(), wing: wingG.clone() };
+  if (!lamassuG[kind]) lamassuG[kind] = lamassu(B, kind);
+  let wing = null;
+  if (kind === 'man') { // the wing on both long faces of the pier
+    if (!wingG) { const a = lamassuWing(B), b = a.clone(), bp = b.attributes.position, ix = b.index; for (let i = 0; i < bp.count; i++) bp.setX(i, 2.2 - bp.getX(i)); for (let i = 0; i < ix.count; i += 3) { const t = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, t); } b.computeVertexNormals(); wingG = merge([a, b]); }
+    wing = wingG.clone();
+  }
+  return { stone: boxMap(mergeC(S), 6, [seed * 0.37, 0]), plinth: boxMap(mergeC(P), 6, [0.5, 0.2]), body: lamassuG[kind].clone(), wing };
 }
 // a small seeded random, so each pier gets its own blocks
 function rngP(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }

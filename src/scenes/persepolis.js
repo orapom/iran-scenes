@@ -1,15 +1,16 @@
-// Persepolis (Takht-e Jamshid), Marvdasht, Fars: the Achaemenid terrace under Kuh-e Rahmat. We stand on the lower
-// terrace: on the left the Gate of All Nations with its bull-man guardians, on the right the raised Apadana with its
-// relief stair (processions in three registers, the lion and bull, stepped merlons) and its tall fluted columns, some
-// still carrying their palm-and-volute capitals and double bulls. Farther off: doorway frames of the palaces and the
-// field of column bases, then the bare rocky mountain. Warm limestone in low desert sun by day; by night moonlit
-// stone with warm floodlights at the column feet, like the real site.
+// Persepolis (Takht-e Jamshid), Marvdasht, Fars: the Achaemenid terrace under Kuh-e Rahmat, laid out on its real plan
+// (world +x is south, -z east). We stand at the terrace's north-west corner, by the top of the great stair, and look
+// south-east: in front the Gate of All Nations (the west door's two bulls carved from their piers, the hall's columns,
+// the east door's winged bull-men beyond), the visitors' boardwalk leading to it; to the right, 62 m south, the
+// Apadana on its platform with the thirteen columns that still stand; east of the court the doorways of the
+// hundred-column hall; behind them all the bare mountain with the royal tombs cut in its slope. Honey-grey limestone
+// in hard desert sun by day; by night dark ground and stone under sodium floodlights, as at the real site.
 import {
-  Vector3, Vector2, Color, Object3D, Mesh, InstancedMesh, InstancedBufferAttribute, PlaneGeometry, BufferGeometry, Float32BufferAttribute, LatheGeometry, IcosahedronGeometry,
-  MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, DirectionalLight, FogExp2, PCFShadowMap, BoxGeometry, DoubleSide, MathUtils, Shape, ExtrudeGeometry, RepeatWrapping,
+  Vector3, Vector2, Color, Object3D, Group, Mesh, InstancedMesh, InstancedBufferAttribute, PlaneGeometry, BufferGeometry, Float32BufferAttribute, LatheGeometry, IcosahedronGeometry,
+  MeshStandardMaterial, MeshBasicMaterial, PointsMaterial, Points, AdditiveBlending, CanvasTexture, DirectionalLight, FogExp2, PCFShadowMap, BoxGeometry, DoubleSide, MathUtils, Shape, ExtrudeGeometry, RepeatWrapping,
 } from 'three';
 import { ashlarTex, tombTex, texFrom, limestone, masonry, groundTex, shaftTex, processionTex, stairTex, jambTex, plantTex, tnoise, tfbm } from './persepolis/ptex.js';
-import { COL, DRUMS, columnBase, columnShaft, columnCapital, bulls, gatePier, doorway, merlon, merge, mergeC, box, boxMap, place, erode, clean, cyl, rbox } from './persepolis/parts.js';
+import { COL, DRUMS, columnBase, columnShaft, columnCapital, columnCapitalLow, bulls, gatePier, doorway, merlon, merge, mergeC, box, boxMap, erode, clean, cyl, rbox } from './persepolis/parts.js';
 
 
 function build(ctx) {
@@ -23,7 +24,7 @@ function build(ctx) {
   // Floodlights at the feet of the ruins: diffuse light from points near the ground, thrown mostly upward. To keep
   // the night cheap each surface only looks at the lamps that can reach it: every column its own lamp (an instance
   // attribute), the court and the gate a list of six, the far palace doorways a list of two.
-  const lampU = { lampK: { value: 0 }, lampCol: { value: new Color(1.0, 0.6, 0.3) }, lampUp: { value: new Vector3(0, 1, 0) } };
+  const lampU = { lampK: { value: 0 }, lampCol: { value: new Color(1.0, 0.5, 0.2) }, lampUp: { value: new Vector3(0, 1, 0) }, patN: { value: null }, stoneTone: { value: new Color(0.86, 0.8, 0.7) } };
   const group = (n) => ({ n, world: [], view: Array.from({ length: n }, () => new Vector3(0, -1e4, 0)) });
   const lampsA = group(6), lampsB = group(2);
   const LAMP_FN = `uniform float lampK; uniform vec3 lampCol; uniform vec3 lampUp;
@@ -33,11 +34,36 @@ function build(ctx) {
       float c = dot(-L, lampUp), up = mix(0.12 + 0.88 * smoothstep(0.0, 0.85, c), smoothstep(0.55, 0.97, c), beam);
       return vec3(max(dot(N, L), 0.0) * up / (1.0 + d2 * k2 + d2 * d2 * k2 * k2 * 0.15));
     }`;
+  // Every stone also takes the site's patina by its place in the world, so a pier, the beast carved from it and the
+  // column beside it weather alike: honey-orange where the crust has flaked, grey crust, dark run-off down the faces.
   const lit = (m, mode = 'A') => {
-    const prev = m.onBeforeCompile, grp = mode === 'B' ? lampsB : lampsA;
+    const prev = m.onBeforeCompile, grp = mode === 'B' ? lampsB : lampsA, patina = mode !== 'pers-grass', gnd = mode === 'ground', key = 'pers-' + mode;
+    if (mode === 'ground') mode = 'A';
     m.onBeforeCompile = (sh, r) => {
       if (prev) prev(sh, r);
       Object.assign(sh.uniforms, lampU);
+      if (patina) {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPw;')
+          .replace('#include <project_vertex>', `#include <project_vertex>
+          { vec4 w4 = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            w4 = instanceMatrix * w4;
+          #endif
+            vPw = (modelMatrix * w4).xyz; }`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPw; uniform sampler2D patN; uniform vec3 stoneTone;')
+          .replace('#include <color_fragment>', gnd ? `#include <color_fragment>
+          { float g1 = texture2D(patN, vPw.xz * 0.011).r, g2 = texture2D(patN, vPw.xz * 0.083 + 0.21).r, g3 = texture2D(patN, vPw.xz * 0.9).r;
+            vec3 c = diffuseColor.rgb * (0.78 + 0.4 * g1) * (0.88 + 0.24 * g2) * (0.86 + 0.28 * g3);
+            diffuseColor.rgb = mix(c, c * vec3(0.9, 0.93, 0.98), smoothstep(0.45, 0.7, g2)); }` : `#include <color_fragment>
+          { float d1 = vPw.x + vPw.z * 0.7, p1 = texture2D(patN, vec2(d1 * 0.031 + vPw.y * 0.047, vPw.z * 0.043 - vPw.y * 0.021)).r;
+            float p2 = texture2D(patN, vec2(d1 * 0.17, vPw.y * 0.21 + vPw.z * 0.09) + 0.37).r;
+            float p3 = texture2D(patN, vec2(d1 * 0.55 + vPw.z * 0.3, vPw.y * 0.035)).r;
+            float honey = smoothstep(0.47, 0.66, p1 * 0.65 + p2 * 0.35), crust = smoothstep(0.55, 0.36, p2 * 0.6 + p1 * 0.4) * (1.0 - honey);
+            vec3 tn = mix(vec3(1.0), vec3(1.07, 0.84, 0.6), honey * 0.8);
+            tn = mix(tn, vec3(0.7, 0.71, 0.74), crust * 0.6);
+            tn *= 1.0 - 0.3 * smoothstep(0.52, 0.8, p3) * (0.4 + 0.6 * p2);
+            diffuseColor.rgb *= tn * stoneTone; }`);
+      }
       let decl = LAMP_FN, body;
       if (mode === 'inst') {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aLamp; varying vec3 vLamp;')
@@ -45,14 +71,14 @@ function build(ctx) {
         decl += '\nvarying vec3 vLamp;'; body = 'acc = lampAt(vLamp, P, normal, 0.0016, 1.0) * 0.75;';
       } else {
         sh.uniforms.lampPos = { value: grp.view };
-        decl += `\nuniform vec3 lampPos[${grp.n}];`; body = `for (int i = 0; i < ${grp.n}; i++) acc += lampAt(lampPos[i], P, normal, ${mode === 'B' ? '0.012' : '0.11'}, 0.0) * ${mode === 'B' ? '1.4' : '1.35'};`;
+        decl += `\nuniform vec3 lampPos[${grp.n}];`; body = `for (int i = 0; i < ${grp.n}; i++) acc += lampAt(lampPos[i], P, normal, ${mode === 'B' ? '0.012' : '0.028'}, 0.0) * ${mode === 'B' ? '1.4' : '1.1'};`;
       }
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (lampK > 0.001) { vec3 P = -vViewPosition, acc = vec3(0.0); ${body}
           reflectedLight.directDiffuse += material.diffuseColor * lampCol * acc * lampK; }`);
     };
-    const key = 'pers-' + mode; m.customProgramCacheKey = () => key;
+    m.customProgramCacheKey = () => key;
     return m;
   };
   const rep = (t, x, y) => { const c = t.clone(); c.needsUpdate = true; c.wrapS = c.wrapT = RepeatWrapping; c.repeat.set(x, y); return c; };
@@ -69,8 +95,8 @@ function build(ctx) {
   const mBull = (mode) => { const m = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughnessMap: rep(lime.roughnessMap, 1, 1) }, mode); m.normalScale.set(0.22, 0.22); return m; };
   const matBase = mBase('A'), matShaft = mShaft('A'), matCap = mCap('A'), matBull = mBull('A');
   const matWall = stoneMat({ map: mas.map, normalMap: mas.normalMap, roughnessMap: mas.roughnessMap });
-  const matGround = stoneMat({ map: rep(grd.map, 1, 1), normalMap: rep(grd.normalMap, 1, 1), roughnessMap: rep(grd.roughnessMap, 1, 1), vertexColors: true });
-  matGround.normalScale.set(0.9, 0.9);
+  const matGround = stoneMat({ map: rep(grd.map, 1, 1), normalMap: rep(grd.normalMap, 1, 1), roughnessMap: rep(grd.roughnessMap, 1, 1), vertexColors: true }, 'ground');
+  matGround.normalScale.set(0.9, 0.9); matGround.color.setRGB(0.95, 1.02, 1.13);
 
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
 
@@ -103,7 +129,7 @@ function build(ctx) {
     for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = tfbm(n, x / S, y / S, 8, 5, 0.55) * 255, i = (y * S + x) * 4; px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255; }
     return texFrom(px, S, S);
   });
-  hazeU.rockN = { value: rockN };
+  hazeU.rockN = { value: rockN }; lampU.patN.value = rockN;
   // Per pixel: the rock's own relief (boulders, ledges along the beds, joints, small knobs) as a height turned into
   // a bumped normal, and its colour: warm tan limestone with pinkish-brown patches, pale veins of calcite, dark
   // run-off streaks down the cliffs, scrub on the gentler ground.
@@ -115,14 +141,15 @@ function build(ctx) {
       float n1 = TR(vWp, tw, 70.0), n2 = TR(vWp, tw, 13.0), n4 = TR(vWp + 31.0, tw, 4.5), sl = 1.0 - Ng.y;
       float h0 = rockHn(vWp, n2, n4, dist);
       float cliff = smoothstep(0.2, 0.46, sl + (n1 - 0.5) * 0.5);
-      float bf = fract((vWp.y + vWp.x * 0.05 + (n2 - 0.5) * 4.0) / 3.6);
+      float bf = fract((vWp.y + vWp.x * 0.05 + (n1 - 0.5) * 16.0 + (n2 - 0.5) * 3.0) / 13.0), rock = smoothstep(0.55, 0.68, bf) * smoothstep(0.4, 0.56, n1 * 0.6 + n2 * 0.4);
       float vein = smoothstep(0.035, 0.0, abs(n4 - 0.5)) * smoothstep(0.45, 0.6, n1);
       float streak = smoothstep(0.5, 0.75, texture2D(rockN, vec2(vWp.x / 9.0 + vWp.z / 17.0, vWp.y / 90.0)).r) * cliff;
       float k = mix(1.04, 0.78, cliff) * (0.84 + 0.32 * n2) * (0.94 + 0.12 * n4);
       k *= 1.0 - 0.4 * smoothstep(0.7, 0.78, fract(n4 * 7.0 + n2 * 3.0) * n4 + 0.3) * (1.0 - cliff) * smoothstep(8.0, 30.0, vWp.y); // dark scrub
-      k *= 1.0 - 0.32 * streak; k *= 0.82 + 0.18 * smoothstep(0.0, 0.3, bf);
+      k *= 1.0 - 0.32 * streak; k *= 1.0 - 0.3 * rock;
       diffuseColor.rgb *= k * mix(vec3(1.0), vec3(1.07, 0.93, 0.86), smoothstep(0.45, 0.7, n1));
-      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.58, 0.52), vein * 0.6);`)
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.58, 0.52), vein * 0.25);
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.84, 0.9), rock);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       if (dist < 900.0) { // the slope of the rock's relief by finite differences in world space (no screen-space blockiness)
         float e = 0.6 + dist * 0.002, fade = 1.0 - smoothstep(500.0, 900.0, dist);
@@ -138,8 +165,8 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
       float terr(float v, float n, float sh) { float q = v * n, f = fract(q); return (floor(q) + smoothstep(sh, 1.0, f)) / n; }
       // relief in metres: tiers of blocky outcrops (14 m), smaller blocks and boulders (4.5 m), the ledges along the beds
       float rockHn(vec3 p, float a, float b, float dist) {
-        float bed = fract((p.y + p.x * 0.05 + (a - 0.5) * 4.0) / 3.6);
-        return terr(a, 5.0, 0.72) * 5.0 + terr(b, 4.0, 0.6) * 1.5 * (1.0 - smoothstep(250.0, 500.0, dist)) + (smoothstep(0.0, 0.25, bed) - bed * 0.3) * 1.2 * (1.0 - smoothstep(200.0, 420.0, dist));
+        float bed = fract((p.y + p.x * 0.05 + (a - 0.5) * 3.0) / 13.0);
+        return terr(a, 5.0, 0.72) * 5.0 + terr(b, 4.0, 0.6) * 1.5 * (1.0 - smoothstep(250.0, 500.0, dist)) + smoothstep(0.55, 0.68, bed) * 2.2 * (1.0 - smoothstep(500.0, 900.0, dist));
       }
       float rockH(vec3 p, vec3 w, float dist) { return rockHn(p, TR(p, w, 13.0), TR(p + 31.0, w, 4.5), dist); }`)
       .replace('#include <fog_fragment>', `{ float d = length(vWp - cameraPosition);
@@ -148,7 +175,7 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
         #include <fog_fragment>`);
   };
   let mtnH = null; // the mountain's height grid, for placing the tombs on it
-  const TOMBS = [{ x: -46, y: 34 }, { x: 26, y: 40 }];
+  const TOMBS = [{ x: 118, y: 38 }, { x: 262, y: 46 }];
   const tM = performance.now();
   {
     const W = 2600, D = 1000, g = new PlaneGeometry(W, D, 560, 220); g.rotateX(-Math.PI / 2);
@@ -163,11 +190,11 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
       const crest = 82 + 60 * tfbm(nA, u, 0.3, 5, 4) - 18 * Math.exp(-Math.pow((x + 60) / 220, 2));
       const gul = 1 - Math.abs(2 * tfbm(nB, u + 0.025 * tfbm(nC, u, v, 8, 3), v * 0.35, 46, 4, 0.55, 4) - 1); // gullies run down the slope
       const spur = ridged(u, v * 0.6, 14, 5);
-      let h = crest * rise * (0.82 + 0.3 * spur) - Math.pow(gul, 5) * 34 * Math.sin(Math.PI * Math.min(1, t * 1.1));
+      let h = crest * rise * (0.82 + 0.3 * spur) - Math.pow(gul, 5) * 15 * Math.sin(Math.PI * Math.min(1, t * 1.1));
       // bedding: the slope weathers into ledges, the layers dipping a little toward +x
       const dip = h + x * 0.05, step = 11, f = dip / step - Math.floor(dip / step);
       const ledge = (f * f * (3 - 2 * f) - 0.5) * step * 0.3 * MathUtils.smoothstep(0.04, 0.2, t) * (0.5 + spur);
-      const crags = ((ridged(u + 0.37, v * 1.6, 140, 3) - 0.2) * 30 + Math.pow(ridged(u * 1.7 + 0.11, v * 2.4, 260, 2), 2) * 22 + Math.pow(ridged(u * 3.1 + 0.5, v * 4.2, 520, 2), 3) * 9) * MathUtils.smoothstep(0.02, 0.22, t);
+      const crags = ((ridged(u + 0.37, v * 1.6, 140, 3) - 0.2) * 30 + Math.pow(ridged(u * 1.7 + 0.11, v * 2.4, 260, 2), 2) * 22 + Math.pow(ridged(u * 3.1 + 0.5, v * 4.2, 520, 2), 3) * 9) * 0.42 * MathUtils.smoothstep(0.02, 0.22, t);
       const lm = 0;
       // the beds: risers of bare cliff between gentler treads, broken where the mask fades
       const kq = (h + x * 0.05) / 12, fl = Math.floor(kq), fr = kq - fl, ss = MathUtils.smoothstep(0.84, 0.97, fr);
@@ -199,7 +226,7 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
     for (let i = 0; i < p.count; i++) {
       const y = p.getY(i), x = p.getX(i), z = p.getZ(i), slope = 1 - nr.getY(i);
       const bedTone = hn(Math.floor((y + x * 0.05) / 11) * 3.1, 7.7) - 0.5;
-      let r = 0.61, gg = 0.56, b = 0.5;                                     // warm tan limestone, as the tomb cliffs show it
+      let r = 0.58, gg = 0.5, b = 0.41;                                     // warm tan limestone, as the tomb cliffs show it
       r += bedTone * 0.09; gg += bedTone * 0.08; b += bedTone * 0.065;
       const pink = MathUtils.smoothstep(0.55, 0.75, sp(x * 0.012 + 5, y * 0.02 + z * 0.01)); r += pink * 0.02; gg -= pink * 0.03; b -= pink * 0.035;
       const crag = MathUtils.smoothstep(0.18, 0.45, slope);                   // cliff faces: browner weathering crust, streaked
@@ -227,7 +254,7 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
   // Two of them face the terrace from Kuh-e Rahmat: a sheer face dressed back into the hill, the facade of a palace
   // carved in it with the throne relief above, the cliff cut away square on both sides.
   const tombMat = T('tomb', () => { const t = tombTex(512, 768, 301); return new MeshStandardMaterial({ fog: true, map: t.map, normalMap: t.normalMap, roughness: 0.95, metalness: 0, emissive: 0xffb070, emissiveMap: t.map, emissiveIntensity: 0 }); });
-  tombMat.normalScale.set(1.4, 1.4);
+  tombMat.normalScale.set(1.4, 1.4); tombMat.color.setRGB(0.74, 0.64, 0.52);
   for (const t of TOMBS) {
     const { x: tx, z, y0, top } = t, S = [];
     S.push(box(17, top - y0 + 3, 7, [tx, (top + y0) / 2 - 0.5, z - 2.5]));          // the face dressed back into the cliff
@@ -252,29 +279,33 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
   })();
 
   // ------------------------------------------------------------------ the Apadana: platform, relief stair, columns
-  const PY = 2.6, FZ = -8, PX0 = -7, PX1 = 110, PZ1 = -125;
+  // Built in its own frame (x: west along the north front, z: north, out of the front) and set down where it really
+  // stands: its north front 62 m south of the Gate's centre, the stair's middle 38 m east of it. World: +x south, -z east.
+  const PY = 2.6, FZ = -8, PX0 = -56, PX1 = 56, PZ1 = -120;
+  const ap = new Group(); ap.rotation.y = -Math.PI / 2; ap.position.set(54, 0, -38); scene.add(ap);
+  const A = (lx, lz) => [-lz + 54, lx - 38]; // Apadana frame -> world (x, z)
   {
     const plat = boxMap(box(PX1 - PX0, PY, FZ - PZ1, [(PX0 + PX1) / 2, PY / 2, (FZ + PZ1) / 2]), 8, [0.3, 0.1]);
-    scene.add(shadowy(new Mesh(plat, matWall)));
+    ap.add(shadowy(new Mesh(plat, matWall)));
     // its paved top
     const top = new PlaneGeometry(PX1 - PX0, FZ - PZ1, 40, 40); top.rotateX(-Math.PI / 2); top.translate((PX0 + PX1) / 2, PY + 0.01, (FZ + PZ1) / 2);
     const uv = top.attributes.uv, tp = top.attributes.position, c = [];
     for (let i = 0; i < uv.count; i++) { uv.setXY(i, tp.getX(i) / 14 + 0.37, tp.getZ(i) / 14); c.push(1, 1, 1); }
     top.setAttribute('color', new Float32BufferAttribute(c, 3));
-    const tm = new Mesh(top, matGround); tm.receiveShadow = true; scene.add(tm);
+    const tm = new Mesh(top, matGround); tm.receiveShadow = true; ap.add(tm);
   }
   // the north facade: three registers of delegations, a band of rosettes, merlons along the edge
-  const proc = T('proc', () => processionTex(4096, 512, 26, 31));
+  const proc = T('proc', () => processionTex(2048, 256, 26, 31));
   const matRelief = stoneMat({ map: rep(lime.map, 26 / 3, 2.6 / 3), normalMap: proc.normalMap, roughnessMap: rep(lime.roughnessMap, 26 / 3, 1) });
   matRelief.normalMap.wrapS = RepeatWrapping; matRelief.normalScale.set(1.3, 1.3);
-  const SX0 = 4, SX1 = 22, SC0 = 9.5, SC1 = 16.5; // stair from SX0 to SX1, the central projection SC0..SC1
+  const SX0 = -20, SX1 = 20, SC0 = -6, SC1 = 6; // stair from SX0 to SX1, the central projection SC0..SC1
   {
     const faces = [];
     const face = (x0, x1, y0, y1, z) => { const g = new PlaneGeometry(x1 - x0, y1 - y0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, z); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) - PX0) / 26, (p.getY(i) - y0) / (y1 - y0)); return g; };
     faces.push(face(PX0, SX0, 0, PY, FZ + 0.02), face(SX1, PX1, 0, PY, FZ + 0.02));
-    const fm = new Mesh(merge(faces), matRelief); fm.receiveShadow = true; scene.add(fm);
+    const fm = new Mesh(merge(faces), matRelief); fm.receiveShadow = true; ap.add(fm);
     // the cornice above the reliefs and the merlons on it
-    scene.add(shadowy(new Mesh(boxMap(merge([box(SX0 - PX0, 0.22, 0.5, [(PX0 + SX0) / 2, PY + 0.11, FZ - 0.15]), box(PX1 - SX1, 0.22, 0.5, [(SX1 + PX1) / 2, PY + 0.11, FZ - 0.15])]), 3), matBase)));
+    ap.add(shadowy(new Mesh(boxMap(merge([box(SX0 - PX0, 0.22, 0.5, [(PX0 + SX0) / 2, PY + 0.11, FZ - 0.15]), box(PX1 - SX1, 0.22, 0.5, [(SX1 + PX1) / 2, PY + 0.11, FZ - 0.15])]), 3), matBase)));
   }
   // the double stair: two flights rising toward the central projection, each behind a sloping parapet carved with
   // guards climbing and the lion and bull
@@ -282,8 +313,8 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
   const matStair = stoneMat({ map: rep(lime.map, 2, 1), normalMap: stairT.normalMap, roughnessMap: rep(lime.roughnessMap, 2, 1) });
   matStair.normalScale.set(1.3, 1.3);
   const merlonG = merlon(0.85, 1.0, 0.42), merlonAt = [];
-  for (let x = PX0 + 0.6; x < SX0 - 0.4; x += 1.05) merlonAt.push([x, PY + 0.22, FZ - 0.15]);
-  for (let x = SX1 + 0.5; x < PX1; x += 1.05) merlonAt.push([x, PY + 0.22, FZ - 0.15]);
+  for (let x = PX0 + 0.6; x < SX0 - 0.4; x += 1.05) if (R() < 0.2) merlonAt.push([x, PY + 0.22, FZ - 0.15]);
+  for (let x = SX1 + 0.5; x < PX1; x += 1.05) if (R() < 0.2) merlonAt.push([x, PY + 0.22, FZ - 0.15]);
   {
     const S = [], P = [];
     const PZ = FZ + 3.6; // parapet front plane
@@ -291,7 +322,7 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
     S.push(boxMap(box(SC1 - SC0, PY + 1.0, 3.8, [(SC0 + SC1) / 2, (PY + 1.0) / 2, FZ + 1.9]), 4));
     for (let x = SC0 + 0.5; x < SC1 - 0.3; x += 1.05) merlonAt.push([x, PY + 1.0, FZ + 3.0]);
     for (const side of [-1, 1]) {
-      const xo = side < 0 ? SX0 : SX1, xi = side < 0 ? SC0 : SC1, L = Math.abs(xi - xo), steps = 22;
+      const xo = side < 0 ? SX0 : SX1, xi = side < 0 ? SC0 : SC1, L = Math.abs(xi - xo), steps = 31;
       // steps, seen above the parapet
       for (let k = 0; k < steps; k++) { const x = xo + (xi - xo) * (k + 0.5) / steps, y = (k + 1) * (PY / steps); S.push(boxMap(box(L / steps + 0.01, y, 3.2, [x, y / 2, FZ + 1.8]), 4)); }
       // the parapet: a sloping slab, its face carved
@@ -305,59 +336,53 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
       const nM = Math.floor(L / 1.0);
       for (let k = 0; k < nM; k++) { const f = (k + 0.5) / nM, x = xo + (xi - xo) * f; merlonAt.push([x, 1.0 + (PY) * Math.floor(f * 6) / 6, PZ - 0.22]); }
     }
-    scene.add(shadowy(new Mesh(merge(S), matWall)));
-    scene.add(shadowy(new Mesh(merge(P.map(clean)), matStair)));
+    ap.add(shadowy(new Mesh(merge(S), matWall)));
+    ap.add(shadowy(new Mesh(merge(P.map(clean)), matStair)));
     // the guards facing each other on the central panel
     const cp = new PlaneGeometry(SC1 - SC0 - 0.4, PY + 0.8); cp.translate((SC0 + SC1) / 2, (PY + 0.8) / 2 + 0.1, FZ + 3.82);
-    const cpu = cp.attributes.uv; for (let i = 0; i < cpu.count; i++) cpu.setXY(i, cpu.getX(i) * 0.27 + 0.4, cpu.getY(i));
-    scene.add(new Mesh(cp, matRelief));
+    const cpu = cp.attributes.uv; for (let i = 0; i < cpu.count; i++) cpu.setXY(i, cpu.getX(i) * 0.44 + 0.3, cpu.getY(i));
+    ap.add(new Mesh(cp, matRelief));
   }
   {
     const mm = new InstancedMesh(merlonG, matBase, merlonAt.length), o = new Object3D();
     merlonAt.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.rotation.set(0, 0, (R() - 0.5) * 0.03); const s = R() < 0.2 ? 0.55 + R() * 0.3 : 1; o.scale.set(1, s, 1); o.updateMatrix(); mm.setMatrixAt(i, o.matrix); });
-    scene.add(shadowy(mm));
+    ap.add(shadowy(mm));
   }
 
   // columns: the Apadana's 6×6 hall and its porticoes on the platform, the Gate's own, and a few elsewhere
-  const cols = []; // { x, y, z, kind: 'full'|'cap'|'shaft'|'stump'|'base', h (shaft fraction), rot }
-  const camP = new Vector3(0, 3.4, 32), camL = new Vector3(3, 9, -40);
+  const cols = []; // { x, y, z, kind: 'full'|'cap'|'shaft'|'stump'|'base'|'none' }
+  // We stand at the north-west corner of the terrace, by the top of the great stair, and look south-east: the Gate's
+  // west door with its two bulls in front of us, the Apadana beyond it on the right, the mountain behind them all.
+  const camP = new Vector3(-10, 2.0, 42), camL = new Vector3(22.7, 8.8, -8.3);
   const fwd = camL.clone().sub(camP).normalize(), rgt = new Vector3().crossVectors(fwd, new Vector3(0, 1, 0)).normalize(), upv = new Vector3().crossVectors(rgt, fwd);
-  const ndc = (x, y, z) => { const d = new Vector3(x, y, z).sub(camP); const zf = d.dot(fwd); return [d.dot(rgt) / zf / (Math.tan(MathUtils.degToRad(21)) * 1.6), d.dot(upv) / zf / Math.tan(MathUtils.degToRad(21))]; };
-  const FIX = { '2,0': 'full', '3,0': 'shaft', '4,0': 'cap', '1,1': 'cap', '3,1': 'full', '2,2': 'shaft', '4,2': 'cap', '3,4': 'full', '5,3': 'shaft', '4,5': 'cap', '2,5': 'shaft', '5,1': 'shaft' };
-  for (let j = 0; j < 6; j++) for (let k = 0; k < 6; k++) {
-    const x = 2.5 + j * 8.7, z = -22 - k * 8.7;
-    const top = ndc(x, PY + 21, z), nearMoon = Math.abs(top[0]) < 0.26 && top[1] > -0.05;
-    let kind = FIX[`${j},${k}`];
-    if (!kind) { const q = R(); kind = q < 0.7 ? 'base' : 'stump'; }
-    if (nearMoon && !['base', 'stump'].includes(kind)) kind = 'stump';
-    cols.push({ x: x + (R() - 0.5) * 0.1, y: PY, z, kind });
-  }
-  // the north portico: two rows of six in front of the hall
-  for (let j = 0; j < 6; j++) for (let k = 0; k < 2; k++) {
-    const x = 2.5 + j * 8.7, z = FZ - 3.2 - k * 0; if (k) continue;
-    const q = R(); const kind = j === 0 ? 'base' : j === 1 ? 'stump' : q < 0.5 ? 'base' : 'stump';
-    cols.push({ x, y: PY, z: z - 0.4, kind });
-  }
-  // gate of all nations (centre, rotation); its hall's four columns behind the piers
-  const GX = -12, GZ = 0, GR = 0.97;
-  const gateLocal = (lx, lz) => [GX + lx * Math.cos(GR) + lz * Math.sin(GR), GZ - lx * Math.sin(GR) + lz * Math.cos(GR)];
-  for (const [lx, lz, kind] of [[-4.8, -9, 'cap'], [4.8, -9, 'shaft'], [-4.8, -18, 'stump'], [4.8, -18, 'base']]) { const [x, z] = gateLocal(lx, lz); cols.push({ x, y: 0, z, kind, gate: true }); }
-  // the hall of a hundred columns, far left: a field of bases and stumps
-  for (let j = 0; j < 6; j++) for (let k = 0; k < 5; k++) { const x = -78 + j * 8, z = -70 - k * 8; const q = R(); cols.push({ x, y: 0, z, kind: q < 0.7 ? 'base' : 'stump', small: true }); }
+  // The Apadana: of its 72 columns thirteen still stand, a few with what is left of their capitals; of the others
+  // the bell bases, a drum or two, or nothing.
+  const ST = { h: { '0,0': 'bell', '3,1': 'shaft', '5,4': 'cap', '2,3': 'shaft' }, n: { '1,0': 'shaft', '4,0': 'cap', '2,1': 'bell' }, w: { '0,1': 'shaft', '0,3': 'shaft', '1,2': 'bell', '1,4': 'shaft' }, e: { '0,0': 'cap', '1,3': 'bell' } };
+  const addA = (lx, lz, kind) => { const [x, z] = A(lx, lz); cols.push({ x, y: PY, z, kind: kind || (R() < 0.7 ? 'base' : R() < 0.5 ? 'stump' : 'none') }); };
+  for (let j = 0; j < 6; j++) for (let k = 0; k < 6; k++) addA((j - 2.5) * 8.65, FZ - 27 - k * 8.65, ST.h[`${j},${k}`]);
+  for (let j = 0; j < 6; j++) for (let k = 0; k < 2; k++) addA((j - 2.5) * 8.65, FZ - 5.5 - k * 8.65, ST.n[`${j},${k}`]);
+  for (let k = 0; k < 2; k++) for (let j = 0; j < 6; j++) { addA(37.5 + k * 8.65, FZ - 27 - j * 8.65, ST.w[`${k},${j}`]); addA(-37.5 - k * 8.65, FZ - 27 - j * 8.65, ST.e[`${k},${j}`]); }
+  // the Gate of All Nations at the origin: its square hall's four columns, three still standing
+  const GX = 0, GZ = 0, GR = 0, GY = 0.7;
+  for (const [x, z, kind] of [[4.1, 4.1, 'bell'], [-4.1, 4.1, 'cap'], [-4.1, -4.1, 'cap'], [4.1, -4.1, 'base']]) cols.push({ x, y: GY, z, kind, gate: true });
+  // the hall of a hundred columns, east of the Apadana court: only bases are left
+  for (let j = 0; j < 10; j++) for (let k = 0; k < 10; k++) if (R() < 0.7) cols.push({ x: 59 + j * 6.9, y: 0, z: -119 - k * 6.9, kind: 'base', small: true });
 
   // instancing
-  const geoBase = columnBase(), geoShaft = columnShaft(), geoCap = columnCapital(), geoBull = T('bulls', bulls);
-  const kinds = { base: [], shaft: [], cap: [], bull: [] }, lampOf = { base: [], shaft: [], cap: [], bull: [] };
+  const geoBase = columnBase(), geoShaft = columnShaft(), geoCap = columnCapital(), geoCap2 = columnCapitalLow(), geoBull = T('bulls', bulls);
+  const kinds = { base: [], shaft: [], cap: [], cap2: [], bull: [] }, lampOf = { base: [], shaft: [], cap: [], cap2: [], bull: [] };
   const o = new Object3D();
   const camDir = (x, z, k) => { const d = new Vector2(camP.x - x, camP.z - z).normalize(); return [x + d.x * k, z + d.y * k]; };
   for (const c of cols) {
-    const rot = R() * Math.PI * 2, s = c.gate ? 0.82 : c.small ? 0.8 : 1;
+    if (c.kind === 'none') continue;
+    const rot = R() * Math.PI * 2, s = c.gate ? 0.82 : c.small ? 0.55 : 1;
     o.rotation.set(0, rot, 0); o.scale.setScalar(s);
     o.position.set(c.x, c.y, c.z); o.updateMatrix(); kinds.base.push(o.matrix.clone());
     let sh = 0;
     if (c.kind === 'stump') sh = DRUMS[Math.floor(R() * 3)] + 0.004;
     else if (c.kind === 'shaft') sh = 0.7 + R() * 0.3;
-    else if (c.kind === 'cap' || c.kind === 'full') sh = 1;
+    else if (c.kind === 'cap' || c.kind === 'full' || c.kind === 'bell') sh = 1;
+    if (c.kind === 'bell') { o.scale.setScalar(s); o.position.set(c.x, c.y + (COL.base + COL.shaft) * s, c.z); o.updateMatrix(); kinds.cap2.push(o.matrix.clone()); }
     if (sh > 0) { o.position.set(c.x, c.y + COL.base * s, c.z); o.scale.set(s, s * sh, s); o.updateMatrix(); kinds.shaft.push(o.matrix.clone()); c.top = c.y + (COL.base + COL.shaft * sh) * s; }
     if (c.kind === 'cap' || c.kind === 'full') {
       o.scale.setScalar(s); o.position.set(c.x, c.top, c.z); o.updateMatrix(); kinds.cap.push(o.matrix.clone());
@@ -366,8 +391,8 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
     }
     c.standing = sh > 0.5;
     // as at the real site only some columns get a floodlight: those still crowned with a capital, and the gate's
-    const [lx, lz] = camDir(c.x, c.z, 3.2), lamp = c.standing && (c.kind === 'full' || c.kind === 'cap' || c.gate) ? [lx, c.y + 0.3, lz] : [0, -1e4, 0];
-    for (const k of ['base', 'shaft', 'cap', 'bull']) while (lampOf[k].length < kinds[k].length) lampOf[k].push(lamp);
+    const [lx, lz] = camDir(c.x, c.z, 3.2), lamp = c.standing && (c.kind !== 'shaft' || c.gate || R() < 0.5) ? [lx, c.y + 0.3, lz] : [0, -1e4, 0];
+    for (const k of ['base', 'shaft', 'cap', 'cap2', 'bull']) while (lampOf[k].length < kinds[k].length) lampOf[k].push(lamp);
   }
   const tint = new Color();
   const inst = (geo, mat, list, lamps, vary = 0.06) => {
@@ -377,10 +402,10 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
     m.instanceMatrix.needsUpdate = true; return shadowy(m);
   };
   const geoBullFree = geoBull.clone();
-  scene.add(inst(geoBase, mBase('inst'), kinds.base, lampOf.base), inst(geoShaft, mShaft('inst'), kinds.shaft, lampOf.shaft), inst(geoCap, mCap('inst'), kinds.cap, lampOf.cap), inst(geoBull, mBull('inst'), kinds.bull, lampOf.bull));
+  scene.add(inst(geoBase, mBase('inst'), kinds.base, lampOf.base), inst(geoShaft, mShaft('inst'), kinds.shaft, lampOf.shaft), inst(geoCap, mCap('inst'), kinds.cap, lampOf.cap), inst(geoCap2, mCap('inst'), kinds.cap2, lampOf.cap2), inst(geoBull, mBull('inst'), kinds.bull, lampOf.bull));
 
   // a fallen double-bull capital, set up on a low plinth in the court the way visitors meet it
-  const HX = 9, HZ = 11, HR = 0.42;
+  const HX = 31, HZ = -9, HR = 0.42;
   let flagAt = () => false; // is there a paving slab here (set once the paving is laid)
   {
     const ped = boxMap(merge([box(3.6, 0.9, 2.0, [0, 0.45, 0]), box(3.9, 0.2, 2.3, [0, 0.1, 0])]), 2);
@@ -390,21 +415,38 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
   }
 
   // ------------------------------------------------------------------ the Gate of All Nations
-  const matWing = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughness: 0.9 });
-  matWing.normalScale.set(0.22, 0.22);
+  // Two doors survive of its three: the west one, toward us, guarded by a pair of bulls, the east one by a pair of
+  // winged bulls with men's heads. Each beast is carved from the pier itself, the forequarters standing free at the
+  // pier's outer end, the flank in relief on both long faces; above their backs the piers go up in courses of huge
+  // blocks to a ragged top some 11 m up. The hall between them (its mud-brick walls long gone) is a low earthen
+  // platform with the four column bases.
   {
-    const right = T('lamassu', () => gatePier(1)), left = T('pier2', () => gatePier(2));
+    const P = { stone: [], plinth: [], body: [], wing: [] };
     const mirror = (g) => { g.scale(-1, 1, 1); const ix = g.index; for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, a); } g.computeVertexNormals(); return g; };
-    // right pier: inner face toward -x at x=+2; left pier mirrored, inner face toward +x at x=-2
-    for (const k of ['stone', 'plinth', 'body', 'wing']) { right[k].translate(2.0, 0, 0); mirror(left[k]); left[k].translate(-2.0, 0, 0); }
-    const stoneG = mergeC([right.stone, left.stone]), plinthG = mergeC([right.plinth, left.plinth]), bodyG = merge([right.body, left.body]), wingG = merge([right.wing, left.wing]);
-    for (const g of [stoneG, plinthG, bodyG, wingG]) { g.rotateY(GR); g.translate(GX, 0, GZ); }
-    // the gate's stone: grey limestone, darker and cooler than the terrace's, honey where the crust has flaked
+    let seed = 0;
+    T('piers', () => {
+      for (const [door, kind] of [[1, 'bull'], [-1, 'man']]) for (const side of [1, -1]) {
+        const g = gatePier(++seed, kind);
+        for (const k of Object.keys(P)) {
+          const q = g[k]; if (!q) continue;
+          q.scale(1.28, 1.28, 1.15); q.translate(1.9, 0, 0); if (side < 0) mirror(q);   // piers 2.8 m thick, 7.4 m long, some 13 m high; the passage 3.8 m wide
+          q.translate(0, 0, 12.4); if (door < 0) q.rotateY(Math.PI);
+          P[k].push(q);
+        }
+      }
+    });
     const ash = T('ashlar', () => ashlarTex(512, 6, 201));
     const matGate = stoneMat({ map: ash.map, normalMap: ash.normalMap, roughnessMap: ash.roughnessMap, vertexColors: true });
-    scene.add(shadowy(new Mesh(stoneG, matGate)), shadowy(new Mesh(plinthG, matGate)), shadowy(new Mesh(bodyG, matBull)), shadowy(new Mesh(wingG, matWing)));
-    // the threshold between the piers
-    const th = box(4.0, 0.25, 6, [0, 0.12, 0]); th.rotateY(GR); th.translate(GX, 0, GZ); scene.add(shadowy(new Mesh(boxMap(th, 2), matBase)));
+    matGate.normalScale.set(0.5, 0.5);
+    const matBeast = stoneMat({ map: rep(ash.map, 1, 1), normalMap: rep(ash.normalMap, 1, 1), roughnessMap: rep(ash.roughnessMap, 1, 1) });
+    matBeast.normalScale.set(0.6, 0.6);
+    // the east door's lintel, still across its piers
+    P.body.push(boxMap(erode(rbox(-5.0, 5.0, 12.9, 14.4, -13.4, -11.5, 0.08, 8), 0.05, 1.4, 7), 3));
+    scene.add(shadowy(new Mesh(mergeC(P.stone), matGate)), shadowy(new Mesh(mergeC(P.plinth), matGate)), shadowy(new Mesh(merge(P.body), matBeast)), shadowy(new Mesh(merge(P.wing), matBeast)));
+    // the hall's floor: a low platform of earth, its edge plastered with mud and straw
+    const pod = boxMap(erode(rbox(-12.6, 12.6, -0.3, GY, -12.6, 7.6, 0.25, 24), 0.06, 0.5, 9), 5);
+    const matPod = stoneMat({ color: 0xcdbb9c, map: rep(grd.map, 1, 1), normalMap: rep(grd.normalMap, 1, 1), roughness: 1 }, 'ground');
+    scene.add(shadowy(new Mesh(pod, matPod)));
   }
 
   // ------------------------------------------------------------------ the surviving paving: worn flagstones near the monuments
@@ -422,9 +464,9 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
           if (R() < keep(cx, cz)) {
             const wx = ox + cx * c + cz * s, wzz = oz - cx * s + cz * c;
             const sunk = R() < 0.15 ? -0.05 - R() * 0.06 : 0;
-            o.position.set(wx, 0.0 + sunk + R() * 0.03, wzz); o.rotation.set((R() - 0.5) * 0.03, rot + (R() - 0.5) * 0.03, (R() - 0.5) * 0.03);
+            o.position.set(wx, -0.085 + sunk * 0.5 + R() * 0.025, wzz); o.rotation.set((R() - 0.5) * 0.03, rot + (R() - 0.5) * 0.03, (R() - 0.5) * 0.03);
             o.scale.set(lx - 0.04 - R() * 0.06, 0.24, wz - 0.04 - R() * 0.06); o.updateMatrix(); slabs.push(o.matrix.clone());
-            const t = 0.7 + R() * 0.16; tones.push([t, t * (0.95 + R() * 0.03), t * (0.88 + R() * 0.05)]);
+            const t = 0.66 + R() * 0.14; tones.push([t, t * (0.95 + R() * 0.03), t * (0.87 + R() * 0.05)]);
           }
           x += lx;
         }
@@ -432,17 +474,17 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
       }
     };
     // the gate's hall floor and the apron in front of it (gate frame: x across the passage, z out of the gate)
-    const plinthAt = (x, z) => Math.abs(Math.abs(x) - 2.0 - 0.7) < 1.8 && z > -4.2 && z < 4.6;
-    pave(GX, GZ, GR, -9, 9, -16, 9, (x, z) => plinthAt(x, z) ? 0 : Math.abs(x) < 1.9 && z > -5 && z < 5 ? 0.97 : 0.95 - Math.hypot(x / 9, (z + 3) / 12) * 0.5);
+    const plinthAt = (x, z) => Math.abs(Math.abs(x) - 2.8) < 2.4 && z < 17.7;
+    pave(GX, GZ, GR, -8, 8, 8.6, 25, (x, z) => plinthAt(x, z) || (Math.abs(x) < 1.75 && z > 17.5) ? 0 : Math.abs(x) < 0.5 && z < 17.5 ? 0.97 : 0.92 - Math.hypot(x / 8, (z - 15) / 10) * 0.55);
     // round the bull capital on its plinth
     pave(HX, HZ, HR, -3.6, 3.6, -2.8, 2.8, (x, z) => Math.abs(x) < 2.05 && Math.abs(z) < 1.25 ? 0 : 0.75);
     // the foot of the Apadana stair
-    pave(0, 0, 0, SX0 - 3, SX1 + 3, FZ + 3.8, FZ + 9, (x, z) => 0.85 - (z - FZ - 3.8) * 0.1);
+    pave(54, -38, -Math.PI / 2, SX0 - 3, SX1 + 3, FZ + 3.8, FZ + 9, (x, z) => 0.85 - (z - FZ - 3.8) * 0.1);
     const sg = boxMap(erode(rbox(-0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.06, 7), 0.012, 3.0, 12), 1.4);
     // wear: the top dished a little toward the middle
     const sp = sg.attributes.position; for (let i = 0; i < sp.count; i++) if (sp.getY(i) > 0.3) sp.setY(i, sp.getY(i) - 0.035 * (1 - Math.min(1, Math.hypot(sp.getX(i), sp.getZ(i)) * 2)));
     sg.computeVertexNormals();
-    const matFlag = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughnessMap: rep(lime.roughnessMap, 1, 1) });
+    const matFlag = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughnessMap: rep(lime.roughnessMap, 1, 1) }, 'ground');
     matFlag.normalScale.set(0.8, 0.8);
     const fm = new InstancedMesh(sg, matFlag, slabs.length);
     slabs.forEach((m, i) => { fm.setMatrixAt(i, m); fm.setColorAt(i, tint.setRGB(...tones[i])); });
@@ -457,29 +499,50 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
   {
     const J = [], C = [];
     const door = (x, z, ry, o) => { const d = doorway(o); for (const g of [d.jambs, d.cornice]) if (g) { g.rotateY(ry); g.translate(x, o.y || 0, z); } J.push(d.jambs); if (d.cornice) C.push(d.cornice); };
-    // the Tachara on its own higher terrace, centre-far
-    const TY = PY + 2.2;
-    scene.add(shadowy(new Mesh(boxMap(box(44, TY, 30, [-12, TY / 2, -150]), 8, [0.5, 0.2]), matWall)));
-    [[-28, -138, 0, { lintel: true }], [-20, -138, 0, { lintel: true }], [-10, -138, 0, { lintel: false, broken: 1 }], [-2, -138, 0, { lintel: true, h: 5.2 }],
-      [-24, -152, 0, { lintel: true }], [-14, -150, Math.PI / 2, { lintel: true }], [-4, -155, 0, { lintel: false }]].forEach(([x, z, ry, oo]) => door(x, z, ry, { ...oo, y: TY }));
-    // the hall of a hundred columns' doorways, far left
-    [[-82, -62, 0, { lintel: false, h: 6 }], [-66, -62, 0, { lintel: true, h: 6 }], [-50, -62, 0, { lintel: false, broken: 2, h: 6 }], [-88, -96, Math.PI / 2, { lintel: true, h: 6 }]].forEach(([x, z, ry, oo]) => door(x, z, ry, oo));
+    // the hall of a hundred columns: two great stone doorways in each of its four sides
+    const HD = { lintel: true, h: 7.2, w: 3.2, t: 1.7, d: 2.6 };
+    [[78, -115, 0, HD], [104, -115, 0, { ...HD, lintel: false, broken: 2 }], [55, -137, Math.PI / 2, HD], [55, -163, Math.PI / 2, { ...HD, lintel: false }], [125, -137, Math.PI / 2, HD], [125, -163, Math.PI / 2, HD],
+      [78, -185, 0, { ...HD, lintel: false, broken: 1 }], [104, -185, 0, HD]].forEach(([x, z, ry, oo]) => door(x, z, ry, oo));
+    // the palaces south of the Apadana on their higher ground: doorway and window frames over its platform's far edge
+    const TY = PY + 1.4;
+    scene.add(shadowy(new Mesh(boxMap(box(34, TY, 46, [194, TY / 2, -72]), 8, [0.5, 0.2]), matWall)));
+    [[181, -58, Math.PI / 2, { lintel: true }], [181, -70, Math.PI / 2, { lintel: true, h: 5.2 }], [181, -84, Math.PI / 2, { lintel: false, broken: 1 }], [190, -64, 0, { lintel: true }], [192, -80, 0, { lintel: true }], [200, -72, Math.PI / 2, { lintel: true }]].forEach(([x, z, ry, oo]) => door(x, z, ry, { ...oo, y: TY }));
     scene.add(shadowy(new Mesh(merge(J), matDoor)));
     if (C.length) scene.add(shadowy(new Mesh(merge(C), matDoor)));
   }
 
+  // ------------------------------------------------------------------ the visitors' boardwalk from the great stair to the Gate
+  const matPeb = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughness: 1 }, 'ground');
+  {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 32; const g = c.getContext('2d'), r2 = rng(71);
+    g.fillStyle = '#a08a6c'; g.fillRect(0, 0, 256, 32);
+    for (let k = 0; k < 260; k++) { g.strokeStyle = `rgba(${r2() < 0.5 ? '60,48,36' : '190,170,140'},${0.08 + r2() * 0.22})`; g.lineWidth = 0.5 + r2() * 1.2; const y = r2() * 32; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(80, y + (r2() - 0.5) * 5, 170, y + (r2() - 0.5) * 5, 256, y + (r2() - 0.5) * 3); g.stroke(); }
+    for (let k = 0; k < 6; k++) { g.fillStyle = 'rgba(50,38,28,0.5)'; g.beginPath(); g.ellipse(r2() * 256, r2() * 32, 3, 1.6, 0, 0, 7); g.fill(); }
+    const wt = new CanvasTexture(c); wt.colorSpace = 'srgb'; wt.anisotropy = 8;
+    const matWood = lit(new MeshStandardMaterial({ map: wt, roughness: 0.9 }), 'pers-grass');
+    const N = 215, pg = new BoxGeometry(3.3, 0.05, 0.185), pl = new InstancedMesh(pg, matWood, N + 2), wc = new Color();
+    for (let i = 0; i < N; i++) { o.position.set((R() - 0.5) * 0.04, 0.115 + R() * 0.008, 17.8 + i * 0.2); o.rotation.set(0, (R() - 0.5) * 0.012, (R() - 0.5) * 0.01); o.scale.set(1, 1, 1); o.updateMatrix(); pl.setMatrixAt(i, o.matrix); const t = 0.75 + R() * 0.4; pl.setColorAt(i, wc.setRGB(t, t * (0.96 + R() * 0.06), t * (0.9 + R() * 0.1))); }
+    for (let k = 0; k < 2; k++) { o.position.set(k ? 1.45 : -1.45, 0.045, 38.9); o.rotation.set(0, Math.PI / 2, 0); o.scale.set(13.1, 1.8, 0.6); o.updateMatrix(); pl.setMatrixAt(N + k, o.matrix); pl.setColorAt(N + k, wc.setRGB(0.5, 0.45, 0.4)); }
+    scene.add(shadowy(pl));
+  }
+
   // ------------------------------------------------------------------ rubble: fallen drums and blocks
   {
-    const drum = merge([columnShaft(1.15), cyl([0, 0.001, 0], [0, 1.149, 0], 0.765, 0.765, 32)]); // closed ends, not a hollow tube
+    const drum = erode(merge([columnShaft(1.15), cyl([0, 0.001, 0], [0, 1.149, 0], 0.765, 0.765, 32)]), 0.035, 1.3, 4); // closed ends, not a hollow tube
     const drums = [], blocks = [];
     const put = (list, x, y, z, rx, ry, rz, sx, sy, sz) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); o.updateMatrix(); list.push(o.matrix.clone()); };
-    for (let k = 0; k < 14; k++) { const x = -4 + R() * 60, z = -12 - R() * 70; put(drums, x, PY + 0.72, z, 0, R() * 6, Math.PI / 2, 0.95, 1, 0.95); }
-    for (let k = 0; k < 8; k++) { const x = -30 + R() * 25, z = 6 - R() * 40; if (Math.hypot(x - GX, z - GZ) < 7) continue; put(drums, x, 0.7, z, 0, R() * 6, Math.PI / 2, 0.9, 1, 0.9); }
-    for (let k = 0; k < 60; k++) { const x = -40 + R() * 40, z = 14 - R() * 70, s = 0.5 + R() * 1.4; put(blocks, x, s * 0.35, z, (R() - 0.5) * 0.2, R() * 6, (R() - 0.5) * 0.2, s * (1 + R()), s * 0.7, s); }
-    for (let k = 0; k < 26; k++) { const x = PX0 + R() * 70, z = FZ + 1.5 + R() * 4, s = 0.4 + R() * 0.8; if (x > SX0 - 1 && x < SX1 + 1) continue; put(blocks, x, s * 0.3, z, (R() - 0.5) * 0.3, R() * 6, (R() - 0.5) * 0.3, s * (1 + R()), s * 0.6, s); }
+    for (let k = 0; k < 10; k++) { const [x, z] = A((R() - 0.5) * 100, FZ - 4 - R() * 100); put(drums, x, PY + 0.5, z, (R() - 0.5) * 0.2, R() * 6, Math.PI / 2 + (R() - 0.5) * 0.15, 0.95, 0.4 + R() * 0.6, 0.95); }
+    for (let k = 0; k < 4; k++) { const x = 16 + R() * 30, z = 10 - R() * 44; put(drums, x, 0.42, z, (R() - 0.5) * 0.2, R() * 6, Math.PI / 2 + (R() - 0.5) * 0.2, 0.9, 0.4 + R() * 0.5, 0.9); }
+    for (let k = 0; k < 60; k++) { const x = -26 + R() * 70, z = 24 - R() * 70, s = 0.5 + R() * 1.4; if (Math.abs(x) < 13.5 && z > -17 && z < 26) continue; if (x > 44) continue; put(blocks, x, s * 0.2, z, (R() - 0.5) * 0.5, R() * 6, (R() - 0.5) * 0.5, s * (1 + R()), s * (0.5 + R() * 0.4), s * (0.7 + R() * 0.5)); }
+    for (let k = 0; k < 40; k++) { const lx = PX0 + R() * 112, s = 0.4 + R() * 0.8, [x, z] = A(lx, FZ + 1.5 + R() * 4); if (lx > SX0 - 1 && lx < SX1 + 1) continue; put(blocks, x, s * 0.3, z, (R() - 0.5) * 0.3, R() * 6, (R() - 0.5) * 0.3, s * (1 + R()), s * 0.6, s); }
     const dm = new InstancedMesh(drum, matShaft, drums.length); drums.forEach((m, i) => dm.setMatrixAt(i, m)); scene.add(shadowy(dm));
-    const bg = boxMap(erode(rbox(-0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.04, 8), 0.05, 4.5, 5), 1.2); // worn edges, chipped faces
+    const bg = boxMap(erode(erode(rbox(-0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.07, 10), 0.14, 1.7, 5), 0.03, 6, 6), 1.2); // worn edges, chipped faces
     const bm = new InstancedMesh(bg, matCap, blocks.length); blocks.forEach((m, i) => bm.setMatrixAt(i, m)); scene.add(shadowy(bm));
+    // small stones and chips lying on the gravel, thickest near us
+    const peb = [], pc = new Color();
+    for (let k = 0; k < 420; k++) { const d = 3 + Math.pow(R(), 1.6) * 60, a = -0.2 + R() * 1.9, x = camP.x + Math.sin(a) * d, z = camP.z - Math.cos(a) * d, s = 0.03 + Math.pow(R(), 5) * 0.16; if (Math.abs(x) < 12.6 && z > -12.6 && z < 8.4) continue; if (Math.abs(x) < 1.7 && z > 17) continue; put(peb, x, s * 0.12, z, (R() - 0.5) * 0.6, R() * 6, (R() - 0.5) * 0.6, s * (1 + R() * 0.7), s * (0.6 + R() * 0.3), s * (0.8 + R() * 0.5)); }
+    const pebG = boxMap(erode(new IcosahedronGeometry(0.5, 1), 0.14, 1.6, 3), 1);
+    const pm = new InstancedMesh(pebG, matPeb, peb.length); peb.forEach((m, i) => { pm.setMatrixAt(i, m); const t = 0.6 + R() * 0.25; pm.setColorAt(i, pc.setRGB(t, t * 0.93, t * 0.82)); }); pm.receiveShadow = true; pm.castShadow = true; scene.add(pm);
   }
 
   // ------------------------------------------------------------------ dry grass, pines and cypresses
@@ -516,11 +579,10 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
       while (n < N && guard++ < N * 40) {
         // along the foot of the platform and the piers, around blocks, and in patches on the open terrace near us
         const q = R(); let x, z;
-        if (q < 0.25) { x = PX0 + R() * 60; z = FZ + 0.2 + Math.pow(R(), 2) * 2.5; }
-        else if (q < 0.4) { x = GX - 9 + R() * 18; z = GZ - 8 + R() * 16; }
-        else { x = -45 + R() * 80; z = 52 - Math.pow(R(), 0.6) * 66; }
-        if (clumpN(x * 0.3, z * 0.3) < (shrub ? 0.6 : 0.52) && q >= 0.25) continue;
-        if (x > SX0 - 0.5 && x < SX1 + 0.5 && z > FZ && z < FZ + 4.2) continue;
+        if (q < 0.25) { const lx = PX0 + R() * 112; if (lx > SX0 - 0.5 && lx < SX1 + 0.5) continue; [x, z] = A(lx, FZ + 0.2 + Math.pow(R(), 2) * 2.5); }
+        else if (q < 0.45) { const a = R() * 6.283, d = 12.8 + Math.pow(R(), 2) * 3; x = Math.max(-13.6, Math.min(13.6, Math.cos(a) * d * 1.3)); z = Math.max(-13.6, Math.min(9.4, Math.sin(a) * d * 1.3)); if (Math.abs(x) < 12.9 && z > -12.9 && z < 8.7) continue; }
+        else { x = -34 + R() * 84; z = 36 - Math.pow(R(), 0.6) * 70; if (Math.abs(x) < 12.6 && z > -12.6 && z < 8.4) continue; }
+        if (clumpN(x * 0.3, z * 0.3) < (shrub ? 0.62 : 0.57) && q >= 0.45) continue;
         if (Math.abs(x - HX) < 2.6 && Math.abs(z - HZ) < 2) continue;
         if (R() < 0.92 && flagAt(x, z)) continue; // grass only in the joints of the paving
         o.position.set(x, 0, z); o.rotation.set((R() - 0.5) * 0.15, R() * Math.PI, (R() - 0.5) * 0.15);
@@ -529,62 +591,44 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
       }
       mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; scene.add(mesh); return mesh;
     };
-    scatter(card(0, 0.5), 6500, 0.16, 0.48, false);
-    scatter(card(0.5, 1.0), 260, 0.3, 0.6, true);
+    scatter(card(0, 0.5), 3200, 0.14, 0.42, false);
+    scatter(card(0.5, 1.0), 170, 0.3, 0.6, true);
     return m;
   })();
-  const treeMat = new MeshStandardMaterial({ color: 0x3f4a2c, roughness: 0.95, flatShading: true });
-  const trunkMat = new MeshStandardMaterial({ color: 0x5a4a3a, roughness: 1 });
-  {
-    // Eldar pines: a trunk and a lumpy, open crown
-    const crown = [], trunk = [];
-    const r2 = rng(33);
-    // many flattened clumps of needles on spreading branches, thinning toward the top
-    for (let k = 0; k < 34; k++) {
-      const ic = new IcosahedronGeometry(1, 1); erode(ic, 0.5, 2.2, 40 + k);
-      const y = 3.6 + Math.pow(r2(), 0.8) * 6.2, spread = 2.9 * (1 - (y - 3.6) / 7.5) + 0.4, a = r2() * 6.28, rr = Math.sqrt(r2()) * spread;
-      const sz = 0.6 + r2() * 0.7;
-      crown.push(place(ic, { p: [Math.cos(a) * rr, y, Math.sin(a) * rr], s: [sz * 1.3, sz * 0.6, sz * 1.3] }));
-      if (rr > 1.2 && k % 2) trunk.push(cyl([0.2, y - 0.8, 0], [Math.cos(a) * rr * 0.8, y - 0.1, Math.sin(a) * rr * 0.8], 0.09, 0.04, 5));
-    }
-    trunk.push(cyl([0, 0, 0], [0.35, 8.8, 0.1], 0.3, 0.1, 8));
-    const crownG = merge(crown), trunkG = merge(trunk);
-    const spots = [[-31, -22, 1.1], [-38, -34, 1.3], [-27, -40, 0.9], [-46, -18, 1.2], [-52, -45, 1.4], [62, -6, 1.2], [74, -16, 1.4], [-22, -60, 1.0]];
-    const cm = new InstancedMesh(crownG, treeMat, spots.length), tm = new InstancedMesh(trunkG, trunkMat, spots.length);
-    spots.forEach(([x, z, s], i) => { o.position.set(x, x > 0 ? PY : 0, z); o.rotation.set(0, i * 2.1, 0); o.scale.set(s, s * (0.9 + (i % 3) * 0.1), s); o.updateMatrix(); cm.setMatrixAt(i, o.matrix); tm.setMatrixAt(i, o.matrix); });
-    scene.add(shadowy(cm), shadowy(tm));
-    // cypresses
-    const prof = []; for (let i = 0; i <= 16; i++) { const t = i / 16; prof.push(new Vector2(Math.max(0.001, Math.sin(Math.pow(t, 0.75) * Math.PI) * 0.75 * (1 - t * 0.35)), t * 9)); }
-    const cg = new LatheGeometry(prof, 10); erode(cg, 0.25, 1.2, 8);
-    const cyp = [[-19, -30], [-17, -36], [58, -30], [66, -40], [-60, -50]];
-    const ym = new InstancedMesh(clean(cg), treeMat, cyp.length);
-    cyp.forEach(([x, z], i) => { o.position.set(x, x > 0 ? PY : 0, z); o.rotation.set(0, i, 0); o.scale.setScalar(0.9 + (i % 3) * 0.15); o.updateMatrix(); ym.setMatrixAt(i, o.matrix); });
-    scene.add(shadowy(ym));
-  }
-
   // ------------------------------------------------------------------ light: the sun (or the moon), shadow-mapped
   const sun = new DirectionalLight(0xffffff, 3); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
   const sc = sun.shadow.camera; sc.left = -95; sc.right = 95; sc.top = 95; sc.bottom = -95; sc.near = 1; sc.far = 400;
-  sun.target.position.set(10, 0, -45); scene.add(sun, sun.target);
+  sun.target.position.set(60, 0, -30); scene.add(sun, sun.target);
   // Looking east across the terrace toward the mountain: a high sun over the right shoulder (its disc at the top
   // right corner of the sky) lights the faces turned toward us, the lamassu, the relief stair and the rock of Kuh-e
   // Rahmat, as in the classic photographs; shadows fall to the left. The moon at night stands at the same place.
-  const SUN_NDC = [0.9, 0.88], KEY_AZ = -110, KEY_EL = 45; // key light: degrees left (+) or right (-) of the view, above the horizon
-  const bodyDir = (nx, ny) => fwd.clone().addScaledVector(rgt, nx * Math.tan(MathUtils.degToRad(21)) * 1.6).addScaledVector(upv, ny * Math.tan(MathUtils.degToRad(21))).normalize();
+  const SUN_NDC = [0.9, 0.88], KEY_AZ = -100, KEY_EL = 40; // key light: degrees left (+) or right (-) of the view, above the horizon
+  const bodyDir = (nx, ny) => fwd.clone().addScaledVector(rgt, nx * Math.tan(MathUtils.degToRad(23)) * 1.6).addScaledVector(upv, ny * Math.tan(MathUtils.degToRad(23))).normalize();
   const sunDay = bodyDir(...SUN_NDC).multiplyScalar(150), sunNight = sunDay.clone(), sunNow = new Vector3(), sunLast = new Vector3(), tmpV = new Vector3();
 
   // lamps: one in front of each standing column, two at each gate pier, at the stair and the doorways
-  for (const [lx, lz] of [[-3.2, 6], [3.2, 6], [-1, 9]]) { const [x, z] = gateLocal(lx, lz); lampsA.world.push(new Vector3(x, 0.4, z)); }
-  lampsA.world.push(new Vector3(HX - 1.2, 0.3, HZ + 2.8), new Vector3(SC0 - 2, 0.4, FZ + 6.5), new Vector3(SC1 + 2, 0.4, FZ + 6.5));
-  lampsB.world.push(new Vector3(-24, PY + 2.6, -133), new Vector3(-6, PY + 2.6, -133));
+  for (const [x, z] of [[-3.6, 22], [3.6, 22], [0, 24.5]]) lampsA.world.push(new Vector3(x, 0.4, z));
+  lampsA.world.push(new Vector3(HX - 2.4, 0.3, HZ + 2.2), ...[SC0 - 5, SC1 + 5].map((lx) => { const [x, z] = A(lx, FZ + 8); return new Vector3(x, 0.4, z); }));
+  lampsB.world.push(new Vector3(78, 0.5, -108), new Vector3(104, 0.5, -108));
 
-  if (/[?&]debug=1/.test(location.search)) window.__persepolis = { scene, sun, lampU, lampsA, lampsB, times: { ...times, total: Math.round(performance.now() - t0) } };
+  // the lamps themselves: small hot points on the ground with a glow in the dusty air
+  const glow = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,240,210,1)'); gr.addColorStop(0.12, 'rgba(255,170,80,0.9)'); gr.addColorStop(0.4, 'rgba(255,110,30,0.22)'); gr.addColorStop(1, 'rgba(255,90,20,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    const pts = [...lampsA.world, ...lampsB.world]; for (const k of ['shaft']) lampOf[k].forEach((l) => { if (l[1] > -100) pts.push(new Vector3(l[0], l[1], l[2])); });
+    const pg = new BufferGeometry(); pg.setAttribute('position', new Float32BufferAttribute(pts.flatMap((p) => [p.x, p.y + 0.15, p.z]), 3));
+    const m = new PointsMaterial({ map: new CanvasTexture(c), size: 2.6, sizeAttenuation: true, transparent: true, depthWrite: false, blending: AdditiveBlending, opacity: 0, fog: false });
+    const P = new Points(pg, m); P.frustumCulled = false; P.renderOrder = 3; scene.add(P); return m;
+  })();
+
+  if (/[?&]debug=1/.test(location.search)) window.__persepolis = { scene, sun, lampU, TOMBS, lampsA, lampsB, times: { ...times, total: Math.round(performance.now() - t0) } };
   const camPos = camP.clone(), camLook = camL.clone();
   let shadowFrames = 8; // the first frames always redraw the shadow map
   let lastAspect = 0;
   return {
-    camera: { pos: camPos, look: camLook, fov: 42 },
+    camera: { pos: camPos, look: camLook, fov: 46 },
     sky: { ndc: SUN_NDC },
     flock: { yMin: 24, yMax: 40, zMin: -95, zMax: -45 },
     update(t, dt, camera) {
@@ -593,18 +637,18 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
       // bull-men, the piers and a column of the gate's hall against the sky. The sun stays at the same place on
       // screen, so the light is worked out again from the camera actually used.
       const a = camera.aspect, tall = a < 0.8;
-      if (tall) { camPos.set(6, 1.8, 20); camLook.set(-12, 7.5, 0); } else { camPos.copy(camP); camLook.copy(camL); }
+      if (tall) { camPos.set(-5.5, 1.8, 38); camLook.set(1.0, 7.8, 12); } else { camPos.copy(camP); camLook.copy(camL); }
       if (a !== lastAspect) {
         lastAspect = a;
         const f = camLook.clone().sub(camPos).normalize(), r = new Vector3().crossVectors(f, new Vector3(0, 1, 0)).normalize(), u = new Vector3().crossVectors(r, f);
-        const th = Math.tan(MathUtils.degToRad(42 * (tall ? 1.3 : 1) / 2));
+        const th = Math.tan(MathUtils.degToRad(46 * (tall ? 1.3 : 1) / 2));
         // by night the light is the moon on screen; by day the sun stands high over the left shoulder of the view,
         // its disc at the top of the sky there, so the rock of the mountain and the stone faces turned toward us are
         // lit from the upper left as in the classic midday photographs, and shadows fall to the right and toward us
         sunNight.copy(f).addScaledVector(r, SUN_NDC[0] * th * a).addScaledVector(u, SUN_NDC[1] * th).normalize().multiplyScalar(150);
         const fh = new Vector3(f.x, 0, f.z).normalize(), rh = new Vector3(r.x, 0, r.z).normalize(), az = MathUtils.degToRad(KEY_AZ), el = MathUtils.degToRad(KEY_EL);
         sunDay.copy(fh).multiplyScalar(Math.cos(az) * Math.cos(el)).addScaledVector(rh, -Math.sin(az) * Math.cos(el)).add(new Vector3(0, Math.sin(el), 0)).normalize().multiplyScalar(150);
-        sun.target.position.set(tall ? -8 : 10, 0, tall ? -10 : -45); shadowFrames = 3;
+        sun.target.position.set(tall ? 10 : 60, 0, tall ? 0 : -30); shadowFrames = 3;
       }
       if (window.__persepolis?.cam) { camPos.fromArray(window.__persepolis.cam[0]); camLook.fromArray(window.__persepolis.cam[1]); }
       camera.updateMatrixWorld();
@@ -615,20 +659,19 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
     applyColors(col, night) {
       // sky fill and bounce from the warm ground; the main key light is replaced by our shadow-casting sun
       lights.hemi.color.copy(col.sky1).lerp(new Color(0xfff4e6), 0.6);
-      lights.hemi.groundColor.set(night > 0.5 ? 0x1a1814 : 0xd2b088).lerp(col.hill2, 0.12); // bright bounce off the pale ground
-      lights.hemi.intensity = MathUtils.lerp(1.25, 0.2, night);
+      lights.hemi.groundColor.set(night > 0.5 ? 0x1a1814 : 0xb8a184).lerp(col.hill2, 0.1); // bright bounce off the pale ground
+      lights.hemi.intensity = MathUtils.lerp(0.9, 0.2, night);
       lights.back.intensity = MathUtils.lerp(0.35, 0.25, night);
       lights.key.intensity = 0;
       sunNow.lerpVectors(sunDay, sunNight, night);
       sun.position.copy(sun.target.position).add(sunNow);
       sun.color.set(0xfff0dc).lerp(new Color(0x9fb6ff).lerp(col.moon, 0.25), night);
-      sun.intensity = MathUtils.lerp(4.4, 0.42, night);
+      sun.intensity = MathUtils.lerp(5.0, 0.42, night);
       if (sunLast.distanceToSquared(sunNow) > 1e-4 || shadowFrames > 0) { sunLast.copy(sunNow); renderer.shadowMap.needsUpdate = true; shadowFrames--; }
-      lampU.lampK.value = night * night * 6.0;
-      scene.fog.density = MathUtils.lerp(0.0011, 0.0015, night);
-      mtnMat.color.set(0xffffff); hazeU.hazeCol.value.copy(col.sky3).lerp(new Color(0xc9bba6), 0.4 * (1 - night)); hazeU.hazeK.value = MathUtils.lerp(0.00034, 0.0006, night);
+      lampU.lampK.value = night * night * 4.6; glow.opacity = night * night; glow.visible = night > 0.02;
+      scene.fog.density = MathUtils.lerp(0.0017, 0.0015, night);
+      mtnMat.color.setRGB(0.9, 0.84, 0.78); hazeU.hazeCol.value.copy(col.sky3).lerp(new Color(0xc9bba6), 0.4 * (1 - night)); hazeU.hazeK.value = MathUtils.lerp(0.00055, 0.0006, night);
       haze.color.copy(col.sky3); haze.opacity = MathUtils.lerp(0.4, 0.25, night);
-      treeMat.color.set(night > 0.5 ? 0x1d2418 : 0x3a4428);
       tombMat.emissiveIntensity = night * night * 0.28; // the tombs are floodlit at night
       grass.color.setScalar(MathUtils.lerp(1, 0.6, night));
     },

@@ -15,12 +15,10 @@ export function mistSystem(mistTex) {
       float n = texture2D(uMist, q).r;
       float w = texture2D(uMist, p.xz * vec2(0.013, 0.021) + vec2(-uMistTime * 0.007, uMistTime * 0.002) + n * 0.15).g;
       float d = n * 0.7 + w * 0.45;
-      // bands, not a blanket: the valley over the stream, a few wisps among the rows, and layers lying in the hollows
+      // bands, not a blanket: layers lying in the hollows
       // between the far ridges (only well behind the crest, so the near forest stays clear)
       float far = smoothstep(-330.0, -520.0, p.z);
-      float b = exp(-pow((p.y + 7.0) / 5.0, 2.0)) * 0.7                 // the valley, over the stream
-              + exp(-pow((p.y - 34.0) / 5.0, 2.0)) * 0.22               // wisps among the rows
-              + exp(-pow((p.y - 150.0) / 22.0, 2.0)) * 0.9 * far        // a layer between the ridges, behind the crest
+      float b = exp(-pow((p.y - 150.0) / 22.0, 2.0)) * 0.9 * far        // a layer between the ridges, behind the crest
               + exp(-pow((p.y - 300.0) / 25.0, 2.0)) * 0.35 * far;       // a thin cloud on the far mountains
       return b * smoothstep(0.48, 0.82, d);
     }`;

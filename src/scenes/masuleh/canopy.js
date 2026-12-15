@@ -48,7 +48,7 @@ function crownGeometry(seed, lumps, detail) {
       const X = p.c[0] + x * p.s[0], Y = p.c[1] + y * p.s[1], Z = p.c[2] + z * p.s[2];
       P.push(X, Y, Z);
       const nl = Math.hypot(x / p.s[0], y / p.s[1], z / p.s[2]) || 1; N.push(x / p.s[0] / nl, y / p.s[1] / nl + 0.15, z / p.s[2] / nl);
-      const rr = Math.hypot(x, y, z) || 1; UV.push((Math.atan2(z, x) / (2 * Math.PI) + 0.5) * 5 + p.c[0], Math.acos(MathClamp(y / rr)) / Math.PI * 2.6 + p.c[1]);
+      UV.push((X + Z * 0.63) * 0.9 + p.c[1], (Y + Z * 0.41) * 0.9 + p.c[0]);   // laid flat across the crown: no pinched poles
       const ao = Math.min(1, 0.42 + 0.5 * (Y * 0.5 + 0.55) + 0.25 * Math.hypot(X, Z));
       C.push(ao, ao, ao);
     }
@@ -66,31 +66,38 @@ function crownGeometry(seed, lumps, detail) {
 export function canopy(patchMist) {
   const { map, bump } = clumpTextures();
   const uniforms = { uTime: { value: 0 } };
-  const mat = new MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.1, vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mat = new MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 0.8, vertexColors: true, roughness: 0.92, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
         float sway = sin(uTime * 0.7 + ip.x * 0.11 + ip.z * 0.07) * 0.7 + sin(uTime * 1.9 + ip.x * 0.5) * 0.3;
-        transformed.x += sway * 0.035 * max(0.0, position.y + 0.6);`);
+        transformed.x += sway * 0.035 * max(0.0, position.y + 0.6);`)
+      // the view never turns, so the leaf texture is laid in the plane that faces the eye from each crown: even grain on every crown,
+      // no stretching round the sides; each crown takes its own piece of the texture
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 cw = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+        vec3 cdir = normalize((modelMatrix * vec4(ip, 1.0)).xyz - cameraPosition), crt = normalize(cross(cdir, vec3(0.0, 1.0, 0.0))), cup = cross(crt, cdir);
+        vec3 crel = cw.xyz - (modelMatrix * vec4(ip, 1.0)).xyz;
+        vMapUv = vec2(dot(crel, crt), dot(crel, cup)) * 0.12 + ip.xz * 0.371; vBumpMapUv = vMapUv;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular *= 0.1; reflectedLight.indirectSpecular *= 0.0;');
   };
   patchMist(mat, { key: 'canopy', steps: 2 });   // many vertices: a coarser march through the mist is enough
   // near crowns get rounder lumps, far ones the cheap shape
   const SHAPES = [
     crownGeometry(11, 3, 1), crownGeometry(23, 3, 1), crownGeometry(37, 2, 1), crownGeometry(41, 2, 1), // near
-    crownGeometry(53, 2, 1), crownGeometry(67, 1, 1),                                                   // far
+    crownGeometry(53, 1, 1), crownGeometry(67, 1, 1),                                                   // far
+    crownGeometry(71, 1, 0),                                                                            // very far
   ];
   // plant([{x, y, z, h, tint, kind}], eye): y is the ground
-  function plant(scene, list, eye, farFrom = 310) {
+  function plant(scene, list, eye, farFrom = 310, veryFar = 480) {
     const d = (t) => Math.hypot(t.x - eye.x, t.z - eye.z);
     list.sort((a, b) => d(a) - d(b));
     const groups = SHAPES.map(() => []);
     const r = rng(4417);
     // the forest is closed: crowns overlap, so a third of them can go and the rest grow to fill the gaps
-    list = list.filter(() => r() < 0.68);
-    for (const t of list) groups[d(t) < farFrom ? Math.floor(r() * 4) : 4 + Math.floor(r() * 2)].push(t);
+    for (const t of list) { const dd = d(t); groups[dd < farFrom ? Math.floor(r() * 4) : dd < veryFar ? 4 + Math.floor(r() * 2) : 6].push(t); }
     const o = new Object3D(), c = new Color();
     let tris = 0;
     groups.forEach((G, gi) => {
@@ -98,11 +105,11 @@ export function canopy(patchMist) {
       const m = new InstancedMesh(SHAPES[gi], mat, G.length);
       G.forEach((t, i) => {
         const slim = t.kind === 'alder' || t.kind === 'hornbeam' ? 0.78 : 1;
-        const rx = t.h * 0.42 * slim * (0.85 + r() * 0.3), ry = t.h * 0.34 * (0.85 + r() * 0.3);
+        const rx = t.h * (t.tall ? 0.34 : 0.44) * slim * (0.85 + r() * 0.3), ry = t.h * (t.tall ? 0.46 : 0.38) * (0.85 + r() * 0.3);
         o.position.set(t.x, t.y + t.h * 0.62, t.z); o.rotation.set((r() - 0.5) * 0.15, r() * 6.28, (r() - 0.5) * 0.15);
         o.scale.set(rx, ry, rx); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
-        const v = 0.8 + r() * 0.45, hj = (r() - 0.5) * 0.3;   // each crown its own shade: some darker and bluer (alder, hornbeam), some lighter (beech)
-        m.setColorAt(i, c.setRGB(t.tint[0] * 1.5 * v * (1 + hj), t.tint[1] * 1.6 * v, t.tint[2] * 1.7 * v * (1 - hj)));
+        const v = 0.86 + r() * 0.3, hj = (r() - 0.5) * 0.1;   // each crown its own shade: some darker and bluer (alder, hornbeam), some lighter (beech)
+        m.setColorAt(i, c.setRGB(t.tint[0] * 2.0 * v * (1 + hj), t.tint[1] * 1.45 * v, t.tint[2] * 1.75 * v * (1 - hj)));
       });
       m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = false; scene.add(m);
       tris += SHAPES[gi].index.count / 3 * G.length;

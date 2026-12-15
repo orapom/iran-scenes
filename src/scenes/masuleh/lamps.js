@@ -1,40 +1,47 @@
-// The street lamps of Masuleh at night: warm sodium-orange lamps on poles along the roof-streets and the stairs.
-// Their light falls on the walls and roofs near them (a pool of orange on the plaster, as in the night photos): the
-// lamps are a uniform list, and every lit material adds each lamp's light by distance and facing.
-import { Vector4 } from 'three';
+// The lamps of Masuleh at night: sodium-orange lamps on the walls and along the roof-streets and stairs, white tube
+// light under the awnings of the bazaar, green floodlight on the shrine. Their light falls on the walls, roofs and
+// lanes near them in pools (as in the night photos). The lamps never move, so the light is worked out once, per
+// vertex, when the village is built (attribute aLamp), and costs nothing per frame.
+import { Float32BufferAttribute } from 'three';
 
-export const MAX_LAMPS = 80;
+const COL = [[1.0, 0.4, 0.1], [1.0, 0.93, 0.8], [0.25, 1.0, 0.45]];   // orange, white, green
+const REACH = 17, CELLS = REACH;
 
 export function lampSystem() {
-  const U = { uLamps: { value: Array.from({ length: MAX_LAMPS }, () => new Vector4(0, -1e4, 0, 0)) }, uLampN: { value: 0 }, uLampOn: { value: 0 } };
-  function set(list) { // [[x, y, z, strength]]
-    list.slice(0, MAX_LAMPS).forEach((l, i) => U.uLamps.value[i].set(l[0], l[1], l[2], l[3] ?? 1));
-    U.uLampN.value = Math.min(MAX_LAMPS, list.length);
+  const U = { uLampOn: { value: 0 } };
+  // bake(geometry, [[x, y, z, strength, kind]], gain): adds aLamp (rgb light) to the geometry
+  function bake(geometry, list, gain = 1) {
+    const grid = new Map(), key = (i, k) => i * 4096 + k;
+    for (const l of list) { const i = Math.floor(l[0] / CELLS), k = Math.floor(l[2] / CELLS); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const q = key(i + a, k + b); if (!grid.has(q)) grid.set(q, []); grid.get(q).push(l); } }
+    const p = geometry.attributes.position, n = geometry.attributes.normal, out = new Float32Array(p.count * 3), R2 = REACH * REACH;
+    for (let v = 0; v < p.count; v++) {
+      const x = p.getX(v), y = p.getY(v), z = p.getZ(v), near = grid.get(key(Math.floor(x / CELLS), Math.floor(z / CELLS)));
+      if (!near) continue;
+      const nx = n.getX(v), ny = n.getY(v), nz = n.getZ(v);
+      let r = 0, g = 0, b = 0;
+      for (const l of near) {
+        const dx = l[0] - x, dy = l[1] - y, dz = l[2] - z, d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 > R2) continue;
+        const inv = 1 / Math.sqrt(d2 + 0.01), f = Math.max(0, (nx * dx + ny * dy + nz * dz) * inv * 0.75 + 0.25), fall = 1 - d2 / R2;
+        const w = (l[3] ?? 1) * f * fall * fall / (1 + d2 * 0.022) * gain, c = COL[l[4] || 0];
+        r += c[0] * w; g += c[1] * w; b += c[2] * w;
+      }
+      out[v * 3] = r; out[v * 3 + 1] = g; out[v * 3 + 2] = b;
+    }
+    geometry.setAttribute('aLamp', new Float32BufferAttribute(out, 3));
+    return geometry;
   }
   function patch(material) {
     const prev = material.onBeforeCompile;
     material.onBeforeCompile = (sh, r) => {
       if (prev) prev(sh, r);
       Object.assign(sh.uniforms, U);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLampW;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvLampW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-          varying vec3 vLampW; uniform vec4 uLamps[${MAX_LAMPS}]; uniform int uLampN; uniform float uLampOn;`)
-        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-          if (uLampOn > 0.01) {
-            vec3 nW = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
-            vec3 acc = vec3(0.0);
-            for (int i = 0; i < ${MAX_LAMPS}; i++) {
-              if (i >= uLampN) break;
-              vec3 d = uLamps[i].xyz - vLampW; float d2 = dot(d, d);
-              if (d2 > 400.0) continue;
-              float f = max(0.0, dot(nW, d * inversesqrt(d2)) * 0.8 + 0.2);
-              acc += uLamps[i].w * f * (1.0 - d2 / 400.0) / (1.0 + d2 * 0.12);
-            }
-            reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.55, 0.22) * acc * 9.0 * uLampOn;
-          }`);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aLamp; varying vec3 vLampC;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLampC = aLamp;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLampC; uniform float uLampOn;')
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse += diffuseColor.rgb * vLampC * (uLampOn * 3.4);');
     };
     return material;
   }
-  return { U, set, patch };
+  return { U, bake, patch, COL };
 }
