@@ -12,6 +12,7 @@ import {
 } from 'three';
 import { rng, noise2, fbm, moonTextures, cloudTexture, glowTexture } from './tex.js';
 import { birdMesh } from './bird.js';
+import { nightSky } from './sky.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
 export const PALETTES = {
@@ -63,7 +64,7 @@ export function mount(host, sceneDef, opts = {}) {
         float t = clamp(1.0 - (e + 0.02) / 0.42, 0.0, 1.0);   // 0 at the top of the view, 1 at the horizon
         vec3 c = t < 0.55 ? mix(top, mid, t / 0.55) : mix(mid, bot, (t - 0.55) / 0.45);
         float g = 1.0 - smoothstep(0.0, 0.75, acos(clamp(dot(vDir, glowDir), -1.0, 1.0)));
-        c = mix(c, glow, mix(0.3, 0.12, night) * g * g * g); // the sun's (or moon's) light in the sky around it
+        c = mix(c, glow * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), night), mix(0.3, 0.05, night) * g * g * g); // the sun's (or moon's) light in the sky around it
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -71,28 +72,11 @@ export function mount(host, sceneDef, opts = {}) {
   const skyDome = new Mesh(new SphereGeometry(900, 48, 24), skyMat); skyDome.renderOrder = -10;
   scene.add(skyDome);
 
-  const starGeo = new BufferGeometry(); {
-    const r = rng(41), p = [], s = [];
-    for (let i = 0; i < 1600; i++) {
-      const az = r() * Math.PI * 2, el = Math.asin(0.03 + r() * 0.97) * 0.95, R = 800;
-      p.push(Math.cos(el) * Math.sin(az) * R, Math.sin(el) * R, -Math.cos(el) * Math.cos(az) * R); s.push(r());
-    }
-    starGeo.setAttribute('position', new Float32BufferAttribute(p, 3)); starGeo.setAttribute('seed', new Float32BufferAttribute(s, 1));
-  }
-  const starMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: AdditiveBlending,
-    uniforms: { time: { value: 0 }, night: { value: 0 }, px: { value: 1 } },
-    vertexShader: `attribute float seed; uniform float time, px; varying float vA;
-      void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
-        float h = normalize(position).y; vA = smoothstep(0.02, 0.25, h) * (0.55 + 0.45 * sin(time * (0.6 + seed * 2.2) + seed * 40.0)) * (0.35 + 0.65 * seed);
-        gl_PointSize = (0.9 + pow(seed, 6.0) * 2.4) * px; }`,
-    fragmentShader: `uniform float night; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d) * vA * night; gl_FragColor = vec4(vec3(0.92, 0.95, 1.0) * a, a); }`,
-  });
-  scene.add(new Points(starGeo, starMat));
+  const sky = nightSky(scene, rng);   // stars, the Milky Way and the odd shooting star (src/sky.js)
 
   const clouds = [];
   { const r = rng(5);
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 4; i++) {   // a few clouds, not a sky full of them
       const m = new SpriteMaterial({ map: cloudTexture(100 + i), transparent: true, depthWrite: false, fog: false, opacity: 0.7 });
       const sp = new Sprite(m), w = 70 + r() * 90;
       sp.scale.set(w, w * 0.36, 1); sp.position.set(-260 + r() * 520, 55 + r() * 70, -330 - r() * 120);
@@ -113,15 +97,17 @@ export function mount(host, sceneDef, opts = {}) {
 
   // ------------------------------------------------------------------ the flock
   let W = host.clientWidth || innerWidth, H = host.clientHeight || innerHeight;
-  const N = STILL ? 30 : Math.round(MathUtils.clamp(W * H / 26000, 34, 80));
+  const N = STILL ? 18 : Math.round(MathUtils.clamp(W * H / 50000, 14, 34));
   const flock = birdMesh(N, col.bird);
   scene.add(flock);
   const rnd = rng(Date.now() & 0xffff);
   const R = (a, b) => a + rnd() * (b - a);
   const birds = Array.from({ length: N }, () => ({
     p: new Vector3(R(-80, 80), R(band.yMin + 1, band.yMax - 2), R(band.zMin + 5, band.zMax - 3)), v: new Vector3(R(2.2, 3.6), R(-0.2, 0.2), R(-0.3, 0.3)),
-    ph: R(0, Math.PI * 2), f: R(3.6, 5.2), glide: 0, s: R(0.75, 1.25),
+    ph: R(0, Math.PI * 2), f: R(3.6, 5.2), glide: 0, s: R(0.75, 1.25), out: !STILL,
   }));
+  // Birds are occasional: the flock crosses the view now and then (every 25-70 s), then the sky is empty again.
+  let pass = R(3, 9);
   const flapAttr = flock.geometry.attributes.aFlap;
   const halfW = (z) => Math.tan(MathUtils.degToRad(camera.fov / 2)) * (camBase.z - z) * camera.aspect;
 
@@ -133,10 +119,18 @@ export function mount(host, sceneDef, opts = {}) {
   const tmp = new Vector3(), coh = new Vector3(), ali = new Vector3(), sep = new Vector3(), toRay = new Vector3();
   function stepFlock(dt) {
     if (ptr.on) ray.setFromCamera(ndc, camera);
+    if (!STILL && (pass -= dt) <= 0) {
+      pass = R(25, 70); const y0 = R(band.yMin + 2, band.yMax - 3), z0 = R(band.zMin + 6, band.zMax - 4);
+      for (const b of birds) if (b.out) {
+        b.p.set(0, y0 + R(-2.5, 2.5), z0 + R(-4, 4)); b.p.x = -halfW(b.p.z) - 6 - R(0, 14);
+        b.v.set(R(2.6, 3.4), R(-0.1, 0.1), R(-0.2, 0.2)); b.out = false;
+      }
+    }
     for (const b of birds) {
+      if (b.out) continue;
       coh.set(0, 0, 0); ali.set(0, 0, 0); sep.set(0, 0, 0); let n = 0;
       for (const o of birds) {
-        if (o === b) continue;
+        if (o === b || o.out) continue;
         tmp.subVectors(o.p, b.p); const d2 = tmp.lengthSq();
         if (d2 < 64) { coh.add(o.p); ali.add(o.v); n++; if (d2 < 3) sep.addScaledVector(tmp, -1 / Math.max(0.2, d2)); }
       }
@@ -154,8 +148,7 @@ export function mount(host, sceneDef, opts = {}) {
       if (sp > max) b.v.multiplyScalar(max / sp); else if (sp < min) b.v.multiplyScalar(min / sp);
       b.p.addScaledVector(b.v, dt);
       const hw = halfW(b.p.z) + 6;
-      if (b.p.x > hw) { b.p.x = -hw; b.p.y = R(band.yMin + 1, band.yMax - 2); }
-      if (b.p.x < -hw - 2) b.p.x = hw;
+      if (b.p.x > hw || b.p.x < -hw - 30) { b.out = true; continue; }   // gone: waits for the next pass
       if (b.glide > 0) b.glide -= dt; else if (rnd() < dt * 0.06) b.glide = R(0.6, 1.6);
       b.f += (R(3.6, 5.2) - b.f) * 0.002;
       b.ph += b.f * Math.PI * 2 * dt * (b.glide > 0 ? 0.15 : 1);
@@ -169,7 +162,7 @@ export function mount(host, sceneDef, opts = {}) {
       const bank = MathUtils.clamp(-b.v.z * 0.12, -0.5, 0.5);
       m4.makeBasis(right, up, fwd); q.setFromRotationMatrix(m4);
       q.multiply(qb.setFromAxisAngle(Zax, bank));
-      m4.compose(b.p, q, sc.setScalar(b.s * 0.9));
+      m4.compose(b.p, q, sc.setScalar(b.out ? 0 : b.s * 0.9));
       flock.setMatrixAt(i, m4);
       flapAttr.array[i] = b.glide > 0 ? 0.08 + Math.sin(b.ph) * 0.04 : 0.12 + Math.sin(b.ph) * 0.62;
     }
@@ -218,7 +211,7 @@ export function mount(host, sceneDef, opts = {}) {
   function applyColors(dt) {
     if (easing > 0) { const k = 1 - Math.exp(-dt * 4); for (const kk of KEYS) col[kk].lerp(target[kk], k); night += (nightTarget - night) * k; easing -= dt; if (easing <= 0) { for (const kk of KEYS) col[kk].copy(target[kk]); night = nightTarget; } }
     scene.fog.color.copy(col.sky3);
-    skyMat.uniforms.night.value = night; starMat.uniforms.night.value = night;
+    skyMat.uniforms.night.value = night;
     hemi.color.copy(col.sky1).lerp(new Color(0xffffff), 0.5); hemi.groundColor.copy(col.hill2);
     hemi.intensity = MathUtils.lerp(1.7, 0.9, night);
     back.color.set(night > 0.5 ? 0xbcd0ff : 0xffe7c4).lerp(col.moon, 0.2); back.intensity = MathUtils.lerp(1.5, 0.7, night);
@@ -239,7 +232,7 @@ export function mount(host, sceneDef, opts = {}) {
     camera.aspect = W / H;
     camera.fov = (place.camera.fov || 42) * (W / H < 0.8 ? 1.3 : 1); // narrow screens see a bit more
     camera.updateProjectionMatrix(); aimBodies();
-    starMat.uniforms.px.value = renderer.getPixelRatio();
+    sky.setPixelRatio(renderer.getPixelRatio());
     kick();
   }
   const ro = new ResizeObserver(resize); ro.observe(host);
@@ -251,7 +244,7 @@ export function mount(host, sceneDef, opts = {}) {
     camera.position.set(camBase.x + ptr.x * 0.9, camBase.y + ptr.y * 0.35 + Math.sin(t * 0.13) * 0.08, camBase.z);
     look.set(lookBase.x + ptr.x * 2.2, lookBase.y + ptr.y * 1.2, lookBase.z); camera.lookAt(look);
     skyDome.position.copy(camera.position);
-    starMat.uniforms.time.value = t; place.update(t, dt, camera);
+    place.update(t, dt, camera); sky.update(t, dt, night, camera);
     for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
     placeFlock(); placeBodies(t);
     renderer.setViewport(0, 0, W, H); renderer.clear();
@@ -281,7 +274,7 @@ export function mount(host, sceneDef, opts = {}) {
   kick();
 
   const api = {
-    canvas: cv, renderer,
+    canvas: cv, renderer, sky,
     setTheme: (th) => setTheme(th, false),
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {

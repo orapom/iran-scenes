@@ -1,3 +1,11 @@
+# Status (keep this current)
+
+- [x] Batch 0, the shared night sky: `src/sky.js` (stars by brightness and colour, Milky Way glow and star cloud, twinkle,
+  horizon haze, shooting stars every 6–25 s at night only). Birds now cross in occasional passes, clouds are fewer.
+  Debug: `?debug=1` then `__view.sky.shootNow()`; in a hidden browser pane step frames with `__view.frame()`.
+- [ ] Batch 1: damavand, persepolis, masuleh more detailed and true to life.
+- [ ] Remaining 28 places, three at a time (none built yet).
+
 Work in the repo ~/w/iran-scenes (read CLAUDE.md, README.md and src/scenes/README.md first, then study the three
 built scenes: src/scenes/damavand*, persepolis*, masuleh*).
 

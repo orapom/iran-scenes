@@ -25,7 +25,8 @@ export default {
 - `update(t, dt, camera)`: every frame (wind, water, flicker).
 - `applyColors(col, night)`: every frame; `night` goes 0 (day) to 1 (night).
 
-The engine draws the sky dome (blue by day, navy with stars by night), clouds, the flock, and the sun by day / the moon
+The engine draws the sky dome (blue by day; by night a dark sky from `src/sky.js` with ~30 000 stars, the Milky Way and
+a shooting star every 6–25 s), a few clouds, a flock that crosses now and then (every 25–70 s), and the sun by day / the moon
 by night: a real body far away in the sky, by default high on the left (`ndc: [-0.4, 0.66]`, a point on screen in
 -1..1). Return `sky: { ndc: [x, y] }` from `build` to put it elsewhere, e.g. where the sun really stands for that
 view, and aim your own sun/moon light from the same side so shadows agree.
