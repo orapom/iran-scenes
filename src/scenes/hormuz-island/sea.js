@@ -108,26 +108,45 @@ export function sea(tex, off) {
           float patchy = smoothstep(0.25, 0.6, texture2D(uDetail, vec2(s * 0.03 + wave * 0.373, D * 0.05 + wave * 0.117)).g);
           patchy *= smoothstep(0.08, 0.6, texture2D(uDetail, vec2(s * 0.11 + wave * 0.21, D * 0.15 + wave * 0.05)).b);
           patchy *= 0.45 + 0.9 * smoothstep(0.3, 0.8, texture2D(uDetail, p * vec2(0.9, 1.6) + wave * 0.29).r);
+          // gaps: stretches of each crest that hardly light at all, metres to tens of metres long, new on every wave
+          float gap = smoothstep(0.4, 0.6, texture2D(uDetail, vec2(s * 0.045 + wave * 0.53, 0.13 + wave * 0.29)).b)
+            * smoothstep(0.3, 0.55, texture2D(uDetail, vec2(s * 0.13 + wave * 0.71, 0.61 + wave * 0.17)).g);
           float zoneG = smoothstep(0.2, 1.2, D) * (1.0 - smoothstep(9.0, 17.0, D)) * (0.35 + 0.65 * brk);
           float fold = smoothstep(0.9, 0.995, sw) * smoothstep(-0.05, 0.25, cw + 0.3);   // the lip as it curls over
           float churn = clamp(lace2 * 0.6 + lace3 * 0.6, 0.0, 1.0);
-          float g1 = fold * 2.0 + exp(-tS / 0.6) * (0.6 + 1.0 * churn) + exp(-tS / 1.4) * smoothstep(0.45, 0.75, churn) * 0.7;
-          float halo = exp(-tS / 1.2) * smoothstep(0.2, 0.6, texture2D(uDetail, vec2(s * 0.03 + wave * 0.373, D * 0.05 + wave * 0.117)).g) * 0.14;
+          // the moment of breaking: the folding lip and the first half second of whitewater flare hardest
+          float g1 = fold * 3.4 + exp(-tS / 0.45) * (1.0 + 1.6 * churn) + exp(-tS / 1.3) * smoothstep(0.45, 0.75, churn) * 0.6;
+          float halo = exp(-tS / 0.9) * smoothstep(0.2, 0.6, texture2D(uDetail, vec2(s * 0.03 + wave * 0.373, D * 0.05 + wave * 0.117)).g) * 0.1;
           // sparks: single flashes left in the water, fading over a few seconds
           vec2 cell = floor(p * 7.0);
           float hc = fract(sin(dot(cell, vec2(127.1, 311.7)) + wave * 17.13) * 43758.5);
-          float spark = step(0.9, hc) * (0.25 + patchy) * exp(-tS / (1.0 + 2.5 * fract(hc * 13.7))) * smoothstep(0.42, 0.08, length(fract(p * 7.0) - 0.5));
+          float spark = step(0.975, hc) * (0.1 + patchy) * exp(-tS / (0.7 + 2.0 * fract(hc * 13.7))) * smoothstep(0.42, 0.08, length(fract(p * 7.0) - 0.5));
           float froth2 = (1.0 - smoothstep(0.0, 2.2, D)) * smoothstep(0.35, 0.7, lace2) * exp(-tS / 1.6);
-          float gl = ((g1 * patchy + halo) * zoneG * (0.45 + 0.8 * hW) + spark * 1.6 * (zoneG + 0.3 * smoothstep(13.0, 6.0, D)) + froth2 * 0.8);
+          float gl = ((g1 * (0.06 + 0.94 * patchy) * (0.45 + 0.9 * lace3) * mix(0.12, 1.0, gap) + halo) * zoneG * (0.45 + 0.8 * hW) + spark * 1.4 * (zoneG + 0.15 * smoothstep(13.0, 6.0, D)) + froth2 * 0.8);
           gl *= 1.0 - smoothstep(120.0, 420.0, dist);
-          bio = mix(vec3(0.05, 0.42, 1.0), vec3(0.2, 0.78, 1.0), clamp(gl * 0.5, 0.0, 1.0)) * gl * 3.0 * uGlow;
+          // electric blue, going blue-cyan only in the hottest folds (p03, p04)
+          bio = mix(vec3(0.03, 0.3, 1.0), vec3(0.16, 0.62, 1.0), clamp(gl * 0.35 - 0.2, 0.0, 1.0)) * gl * 5.0 * uGlow;
         }
         // the sun's (or moon's) glitter
         float sd = max(0.0, dot(r, uSunDir));
-        float g = pow(sd, 900.0) * 30.0 + (pow(sd, 120.0) * 1.6 + pow(sd, 12.0) * 0.08) * (1.0 - 0.75 * red * near);
-        // by night the moon's path: a broad, broken glitter (the moon is dimmer, so the sparkles count for more)
-        g += uNight * (pow(sd, 60.0) * 5.0 + pow(sd, 14.0) * 0.3) * smoothstep(0.45, 0.75, texture2D(uDetail, p * 0.6 + vec2(t * 0.05, -t * 0.03)).r);
-        g *= 1.0 - 0.75 * uGlow * (1.0 - smoothstep(10.0, 40.0, D));     // near the shore the moon's glitter would drown the glow
+        float g = (pow(sd, 900.0) * 30.0 + (pow(sd, 120.0) * 1.6 + pow(sd, 12.0) * 0.08) * (1.0 - 0.75 * red * near)) * (1.0 - uNight);
+        // by night the moon's path: narrow and broken, seen on calmer facets (the long swell, not the chop), dim, and
+        // dying out well before the breaking zone so the sea sparkle there is the brightest thing on the water
+        if (uNight > 0.001) {
+          // far off the chop averages out, so the path is laid out by angle: a narrow band under the moon's azimuth,
+          // reaching as far down as the facets can tilt, glittering where the ripples face the moon
+          vec3 rf = reflect(-v, vec3(0.0, 1.0, 0.0));
+          float dAz = atan(rf.x, -rf.z) - atan(uSunDir.x, -uSunDir.z);
+          dAz = abs(dAz + (a.x + b.x) * 0.012);
+          float dEl = asin(clamp(uSunDir.y, -1.0, 1.0)) - asin(clamp(rf.y, -1.0, 1.0));
+          vec2 gc = floor(p * vec2(0.6, 2.2));                                  // glints: cells of ripple facing the moon, flickering
+          float hg = fract(sin(dot(gc, vec2(127.1, 311.7))) * 43758.5);
+          float glint = smoothstep(0.55, 1.0, sin(t * (1.5 + 3.0 * hg) + hg * 40.0) * 0.5 + 0.5);
+          float brokenM = glint * (0.3 + 0.7 * smoothstep(0.3, 0.7, texture2D(uDetail, p * vec2(0.004, 0.012) + vec2(0.0, t * 0.004)).g));
+          float path = exp(-dAz * dAz / (0.016 * 0.016)) * smoothstep(0.14, 0.0, abs(dEl)) * brokenM * 2.4;
+          g += uNight * path * smoothstep(22.0, 70.0, D);
+        }
+        col *= 1.0 - 0.45 * uGlow * near * (1.0 - smoothstep(10.0, 40.0, D));   // dark water between the glowing waves
         col += uSunCol * g * (1.0 - foam);
         col += bio;
         float hz = 1.0 - exp(-uHazeK * dist);

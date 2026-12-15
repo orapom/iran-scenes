@@ -120,6 +120,24 @@ function build(ctx) {
   const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = (V.yaw + (narrow ? -12 : 0)) * Math.PI / 180, tilt = V.pitch + (narrow ? -5 : 0);
   const camPos = new Vector3(V.x, 0, V.z); camPos.y = K.land(camPos.x, camPos.z) + V.h;
   const camLook = new Vector3(camPos.x + Math.sin(pan) * 100, camPos.y + Math.tan(tilt * Math.PI / 180) * 100, camPos.z - Math.cos(pan) * 100);
+  // by night we walk down off the slope onto the strand, a few metres from the water, and turn toward it, so the
+  // glowing surf fills the lower frame; the camera glides there as the night eases in (the engine still aims the sun
+  // and moon from the day view, so they stay put in the sky and the light agrees with them)
+  const NV = { wide: { x: 1, z: 22, h: 2.0, yaw: -36, pitch: -13 }, narrow: { x: -2.5, z: 20, h: 1.8, yaw: -50, pitch: -17 } };
+  const nPos = new Vector3(), nOff = new Vector3(), nDir = new Vector3(), dPos = new Vector3();
+  let camK = 0;
+  function nightView(camera) {
+    if (camK < 0.001) return;
+    const nv = camera.aspect < 0.8 ? NV.narrow : NV.wide, dn = camera.aspect < 0.8 ? -12 : 0, dt = camera.aspect < 0.8 ? -5 : 0;
+    const k = camK * camK * (3 - 2 * camK);
+    nOff.copy(camera.position).sub(camPos);                                           // the pointer's sway and the slow bob
+    nPos.set(nv.x, 0, nv.z); nPos.y = K.land(nv.x, nv.z) + nv.h;
+    dPos.copy(camPos).lerp(nPos, k).add(nOff);
+    const yaw = MathUtils.lerp(V.yaw + dn, nv.yaw, k) * Math.PI / 180, pit = MathUtils.lerp(V.pitch + dt, nv.pitch, k) * Math.PI / 180;
+    nDir.set(Math.sin(yaw), Math.tan(pit), -Math.cos(yaw));
+    camera.position.copy(dPos); camera.lookAt(dPos.x + nDir.x * 100 + nOff.x * 2.4, dPos.y + nDir.y * 100 + nOff.y * 3.4, dPos.z + nDir.z * 100);
+    camera.updateMatrixWorld();
+  }
 
   // the sun (by night the moon) stands where the engine draws it, over the sea, so the cliffs are lit from the left
   const sun = new DirectionalLight(0xffffff, 3);
@@ -168,12 +186,12 @@ function build(ctx) {
     sky: { ndc: SUN_NDC },
     flock: { yMin: 22, yMax: 48, zMin: -200, zMax: -90 },
     update(t, dt, camera) {
-      U.uTime.value = t; water.update(t); aimSun(camera);
+      U.uTime.value = t; water.update(t); aimSun(camera); nightView(camera);
       if (!glareDone) dimGlare();
       lit.material.uniforms.uTime.value = t; lit.material.uniforms.uPx.value = renderer.getPixelRatio();
     },
     applyColors(col, night) {
-      U.uNight.value = night; U.uGlow.value = Math.min(1, Math.max(0, (night - 0.55) / 0.35)) ** 2; glare.material.opacity = 1 - night;
+      camK = night; U.uNight.value = night; U.uGlow.value = Math.min(1, Math.max(0, (night - 0.55) / 0.35)) ** 2; glare.material.opacity = 1 - night;
       hz.copy(col.sky3).lerp(P.hazeDay, 0.45 * (1 - night)); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.00072, 0.0014, night);
       scene.fog.color.copy(hz);

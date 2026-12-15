@@ -101,8 +101,11 @@ export function landMaterial(tex) {
             float hc = fract(sin(dot(cl2, vec2(127.1, 311.7)) + wave * 7.7) * 43758.5);
             float strand = step(0.93, hc) * smoothstep(0.4, 0.1, length(fract(wp * 22.0) - 0.5)) * gWet * (1.0 - gFilm)
               * smoothstep(sw + 2.0, sw + 0.1, d) * exp(-max(0.0, tS - 3.5) / 1.4) * (0.6 + 0.4 * sin(t * 9.0 + hc * 40.0));
+            float gapL = smoothstep(0.4, 0.6, texture2D(uDetail, vec2(-vW.z * 0.045 + wave * 0.53, 0.13 + wave * 0.29)).b);
+            lineL *= mix(0.1, 1.0, gapL);
             float gl = (lineL * 1.3 + laceL * 0.55 * (0.4 + up)) * pat * 1.9 + strand * 1.3;
-            gBio = mix(vec3(0.05, 0.42, 1.0), vec3(0.22, 0.8, 1.0), clamp(gl * 0.6, 0.0, 1.0)) * gl * 1.8 * uGlow;
+            gl *= 0.5 + 1.0 * exp(-max(0.0, tS - 0.6) / 1.2);                         // brightest as the bore arrives
+            gBio = mix(vec3(0.03, 0.3, 1.0), vec3(0.16, 0.62, 1.0), clamp(gl * 0.45 - 0.2, 0.0, 1.0)) * gl * 2.6 * uGlow;
             // the faint blue light it throws on the wet sand nearby
             gBio += vec3(0.02, 0.09, 0.22) * uGlow * gWet * (0.25 + 0.75 * exp(-tS / 1.5)) * smoothstep(sw + 3.0, sw, d) * 0.6;
           }

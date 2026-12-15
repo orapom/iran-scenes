@@ -30,7 +30,7 @@ export const PLACES = [
   { id: 'ganjnameh', province: 'hamadan', lat: 34.73, lon: 48.42, fa: { province: 'همدان', city: 'همدان', place: 'گنجنامه' }, en: { province: 'Hamadan', city: 'Hamadan', place: 'Ganjnameh' }, ref: 'Ganjnameh' },
   { id: 'soltaniyeh', built: true, province: 'zanjan', lat: 36.434, lon: 48.797, fa: { province: 'زنجان', city: 'سلطانیه', place: 'گنبد سلطانیه' }, en: { province: 'Zanjan', city: 'Soltaniyeh', place: 'Dome of Soltaniyeh' }, ref: 'Soltaniyeh_Dome' },
   { id: 'alamut-castle', province: 'qazvin', lat: 36.444, lon: 50.586, fa: { province: 'قزوین', city: 'الموت', place: 'قلعه الموت' }, en: { province: 'Qazvin', city: 'Alamut', place: 'Alamut Castle' }, ref: 'Alamut_Castle' },
-  { id: 'sabalan', province: 'ardebil', lat: 38.27, lon: 47.82, fa: { province: 'اردبیل', city: 'مشکین‌شهر', place: 'کوه سبلان' }, en: { province: 'Ardabil', city: 'Meshginshahr', place: 'Mount Sabalan' }, ref: 'Mount_Sabalan' },
+  { id: 'sabalan', built: true, province: 'ardebil', lat: 38.27, lon: 47.82, fa: { province: 'اردبیل', city: 'مشکین‌شهر', place: 'کوه سبلان' }, en: { province: 'Ardabil', city: 'Meshginshahr', place: 'Mount Sabalan' }, ref: 'Mount_Sabalan' },
   { id: 'kandovan', built: true, province: 'east-azarbaijan', lat: 37.795, lon: 46.248, fa: { province: 'آذربایجان شرقی', city: 'اسکو', place: 'کندوان' }, en: { province: 'East Azerbaijan', city: 'Osku', place: 'Kandovan' }, ref: 'Kandovan' },
   { id: 'takht-e-soleyman', province: 'west-azarbaijan', lat: 36.604, lon: 47.236, fa: { province: 'آذربایجان غربی', city: 'تکاب', place: 'تخت سلیمان' }, en: { province: 'West Azerbaijan', city: 'Takab', place: 'Takht-e Soleyman' }, ref: 'Takht-e_Soleyman' },
 ];

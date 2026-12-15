@@ -42,12 +42,19 @@ function material(U) {
       .replace('#include <common>', '#include <common>\nvarying float vFoot; varying vec3 vWp; uniform float uNight, uGlow, uTime; uniform sampler2D uDetail;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // stones at the waterline: the sea sparkle flares round them as each wave washes over, then fades
-        if (uGlow > 0.001 && vWp.y < 0.55) {
+        if (uGlow > 0.001 && vWp.y < 0.4) {
           float ph = uTime * 0.88 + vWp.z * 0.045 + texture2D(uDetail, vec2(-vWp.z * 0.004, 0.31)).a * 6.0;
           float wave = floor((ph - 1.5708) / 6.2832), tS = (ph - 1.5708 - wave * 6.2832) / 0.88;
-          float low = smoothstep(0.55, 0.1, vWp.y) * smoothstep(-0.4, 0.15, vFoot) * (1.0 - smoothstep(0.35, 0.8, vFoot));
+          float low = smoothstep(0.34, 0.08, vWp.y) * smoothstep(-0.4, 0.15, vFoot) * (1.0 - smoothstep(0.35, 0.8, vFoot));
           float h = fract(sin(floor(vWp.x * 3.0) * 12.9898 + floor(vWp.z * 3.0) * 78.233 + wave * 3.1) * 43758.5);
-          totalEmissiveRadiance += vec3(0.05, 0.45, 1.0) * uGlow * low * exp(-max(0.0, tS - 1.0) / 1.0) * step(0.45, h) * 0.9;
+          float wash = exp(-max(0.0, tS - 0.8) / 0.9);
+          totalEmissiveRadiance += vec3(0.03, 0.32, 1.0) * uGlow * low * wash * step(0.45, h) * 0.8;
+          // sparks: single cells flashing in the film of water round the stone, lingering a few seconds after the wave
+          vec3 q = vWp * 26.0; vec3 cq = floor(q);
+          float hs = fract(sin(dot(cq, vec3(127.1, 311.7, 74.7)) + wave * 5.3) * 43758.5);
+          float dot1 = smoothstep(0.45, 0.1, length(fract(q) - 0.5));
+          float life = exp(-max(0.0, tS - 0.5) / (0.8 + 2.5 * fract(hs * 17.3)));
+          totalEmissiveRadiance += vec3(0.12, 0.55, 1.0) * uGlow * smoothstep(0.32, 0.1, vWp.y) * step(0.86, hs) * dot1 * life * (0.7 + 0.3 * sin(uTime * 11.0 + hs * 50.0)) * 3.0;
         }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(-0.55, 0.15, vFoot));          // grit piled at the foot, in its shadow
@@ -133,6 +140,14 @@ export function rocks(K, U, V = { x: -1.5, z: 0 }) {
     const x = at(s0, d), z = -s0;
     c.copy(wet).lerp(pal[Math.floor(r() * pal.length)], r() * 0.35).multiplyScalar(0.8 + r() * 0.6);
     return { x, z, size: 0.03 + Math.pow(r(), 2.2) * 0.12, tint: c, sink: 0.45, flat: 0.55 };
+  });
+  // stones at the waterline itself, in the swash: rounded cobbles of dark rock and red ochre the waves wash round
+  scatter(blockGeo(181, 0), 260, () => {
+    const s0 = -30 + Math.pow(r(), 1.6) * 160;
+    const d = -0.4 + Math.pow(r(), 1.2) * 2.2;
+    const x = at(s0, d), z = -s0;
+    c.copy(wet).lerp(pal[Math.floor(r() * pal.length)], r() * 0.5).multiplyScalar(0.8 + r() * 0.6);
+    return { x, z, size: 0.08 + Math.pow(r(), 2.4) * 0.32, tint: c, sink: 0.4, flat: 0.6 };
   });
   return group;
 }
