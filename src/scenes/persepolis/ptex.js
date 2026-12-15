@@ -80,7 +80,7 @@ export function limestone(S = 512, seed = 1) {
     tint[i] = stain;
     rough[i] = 0.8 + (b - 0.5) * 0.25 + crack * 0.15 - stain * 0.05;
   }
-  pits(h, alb, S, S, r, 2200, 2.2, 0.45, 0.06);
+  pits(h, alb, S, S, r, 2200, 2.2, 0.45, 0.025);
   const map = texFrom(rgbPx(S, S, (i) => { const a = clamp(alb[i]), t = tint[i]; return [a * (1 - 0.1 * t), a * (0.965 - 0.08 * t), a * (0.92 - 0.04 * t)]; }), S, S, { srgb: true });
   return { map, normalMap: texFrom(normalPx(h, S, S, 5), S, S), roughnessMap: texFrom(greyPx(S, S, rough), S, S), h, alb, S };
 }
@@ -112,61 +112,68 @@ export function masonry(S = 1024, m = 8, seed = 5) {
   for (let yy = 0; yy < S; yy++) for (let xx = 0; xx < S; xx++) {
     const i = yy * S + xx, u = xx / S, v = yy / S;
     const wob = tfbm(ne, u, v, 16, 3) * 6; // worn, irregular arrises
-    const e = edge[i] - wob * 0.8, j = sstep(-0.5, 7, e);
+    const e = edge[i] - wob * 0.5, j = sstep(-0.5, 3.5, e);
     const li = ((yy * 2) % L) * L + ((xx * 2) % L);
     const big = tfbm(n, u, v, 3, 4);
-    h[i] = j * 0.45 + lime.h[li] * 0.4 + (big - 0.5) * 0.3;
+    h[i] = j * 0.3 + lime.h[li] * 0.45 + (big - 0.5) * 0.3;
     const streak = sstep(0.52, 0.8, tfbm(n, u, v, 24, 4, 0.55, 2)) * sstep(0.2, 0.7, tfbm(ne, u, v, 4, 3)); // rain run-off
-    alb[i] = (lime.alb[li] - 0.86) + 0.8 + (id[i] - 0.5) * 0.24 - (1 - j) * 0.16 + (big - 0.5) * 0.12 - streak * 0.22;
+    alb[i] = (lime.alb[li] - 0.86) + 0.8 + (id[i] - 0.5) * 0.1 - (1 - j) * 0.1 + (big - 0.5) * 0.14 - streak * 0.26;
     rough[i] = 0.84 + (1 - j) * 0.1;
   }
   const map = texFrom(rgbPx(S, S, (i) => { const a = clamp(alb[i]); return [a, a * 0.955, a * 0.9]; }), S, S, { srgb: true });
   return { map, normalMap: texFrom(normalPx(h, S, S, 2.4), S, S), roughnessMap: texFrom(greyPx(S, S, rough), S, S) };
 }
 
-// ------------------------------------------------------------------ the terrace floor: packed earth, gravel, worn flagstones, dry grass
+// ------------------------------------------------------------------ the terrace floor: packed earth and grit, worn slabs
+// The real terrace is mostly hard, pale, dusty earth strewn with grit and limestone chips; where the old paving
+// survives the slabs are uneven, rounded by wear, their joints silted up with soil and broken at the corners.
 export function groundTex(S = 1024, seed = 11) {
-  const r = rng(seed), n1 = tnoise(seed), n2 = tnoise(seed + 1), n3 = tnoise(seed + 2), n4 = tnoise(seed + 5);
+  const r = rng(seed), n1 = tnoise(seed), n2 = tnoise(seed + 1), n3 = tnoise(seed + 2), n4 = tnoise(seed + 5), n5 = tnoise(seed + 8);
   const h = new Float32Array(S * S), R = new Float32Array(S * S), G = new Float32Array(S * S), B = new Float32Array(S * S), rough = new Float32Array(S * S);
-  // flagstone cells (voronoi), only where a mask says paving survives
-  const GC = 5, cells = []; for (let k = 0; k < GC * GC; k++) cells.push([0.15 + r() * 0.7, 0.15 + r() * 0.7, r()]); // jittered grid
+  // slab cells on a jittered grid (about 1.4 m in a 14 m tile), looked up through a warped domain so joints wander
+  const GC = 10, cells = []; for (let k = 0; k < GC * GC; k++) cells.push([0.2 + r() * 0.6, 0.2 + r() * 0.6, r()]);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const u = x / S, v = y / S, i = y * S + x;
+    const u0 = x / S, v0 = y / S, i = y * S + x;
+    const wu = (tfbm(n5, u0, v0, 12, 2) - 0.5) * 0.035 + (n5(u0 * 48 + 7, v0 * 48, 48) - 0.5) * 0.005;
+    const wv = (tfbm(n5, u0, v0 + 0.5, 12, 2) - 0.5) * 0.035 + (n5(u0 * 48, v0 * 48 + 11, 48) - 0.5) * 0.005;
+    const u = u0 + wu, v = v0 + wv;
     let d1 = 9, d2 = 9, ct = 0;
     const ci = Math.floor(u * GC), cj = Math.floor(v * GC);
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-      const I = ci + di, J = cj + dj, c = cells[((J + GC) % GC) * GC + (I + GC) % GC];
+      const I = ci + di, J = cj + dj, c = cells[(((J % GC) + GC) % GC) * GC + ((I % GC) + GC) % GC];
       const dx = u - (I + c[0]) / GC, dy = v - (J + c[1]) / GC, d = Math.sqrt(dx * dx + dy * dy);
       if (d < d1) { d2 = d1; d1 = d; ct = c[2]; } else if (d < d2) d2 = d;
     }
-    const joint = sstep(0.0, 0.006, d2 - d1);
-    const pave = sstep(0.56, 0.66, tfbm(n1, u, v, 3, 4)) * 0.8;
-    const grain = tfbm(n2, u, v, 64, 3), big = tfbm(n3, u, v, 4, 4), grass = sstep(0.58, 0.72, tfbm(n4, u, v, 8, 4));
-    // earth: warm dust
-    let cr = 0.74 + (big - 0.5) * 0.12 + (grain - 0.5) * 0.12, cg = cr * 0.89, cb = cr * 0.76;
-    // stone slabs: paler grey
-    const sl = 0.8 + (ct - 0.5) * 0.12 + (grain - 0.5) * 0.08;
-    const ps = pave * joint;
-    cr = cr * (1 - ps) + sl * ps; cg = cg * (1 - ps) + sl * 0.95 * ps; cb = cb * (1 - ps) + sl * 0.88 * ps;
-    const jd = pave * (1 - joint); cr -= jd * 0.12; cg -= jd * 0.12; cb -= jd * 0.1;
-    // dry grass: straw
-    const gg = grass * (1 - ps) * (0.6 + grain * 0.6);
-    cr = cr * (1 - gg) + 0.72 * gg; cg = cg * (1 - gg) + 0.62 * gg; cb = cb * (1 - gg) + 0.38 * gg;
+    const grain = tfbm(n2, u0, v0, 96, 2), big = tfbm(n3, u0, v0, 4, 3), mid = tfbm(n1, u0, v0, 16, 3);
+    // a slab survives where the mask says so; its edge is worn back unevenly, so joints open and close
+    const pave = sstep(0.55, 0.63, tfbm(n1, u0, v0, 3, 4) + (ct - 0.5) * 0.12);
+    const wear = 0.004 + 0.012 * n4(u0 * 40, v0 * 40, 40) + (ct > 0.85 ? 0.01 : 0);
+    const slab = pave * sstep(wear, wear + 0.004, (d2 - d1) * 0.5);
+    // earth: pale warm dust, darker and browner in hollows
+    let cr = 0.75 + (big - 0.5) * 0.1 + (mid - 0.5) * 0.07 + (grain - 0.5) * 0.08, cg = cr * 0.915, cb = cr * 0.81;
+    const hollow = sstep(0.55, 0.75, mid) * 0.08; cr -= hollow; cg -= hollow * 1.05; cb -= hollow * 1.1;
+    // slabs: grey limestone, each its own tone, darkened by lichen and dirt toward the joints
+    const edge = sstep(0, 0.02, (d2 - d1) * 0.5 - wear);
+    const sl = 0.7 + (ct - 0.5) * 0.08 + (grain - 0.5) * 0.12 + (mid - 0.5) * 0.08 - (1 - edge) * 0.06;
+    const joint = pave * (1 - sstep(wear, wear + 0.006, (d2 - d1) * 0.5)) * 0.07; cr -= joint; cg -= joint; cb -= joint * 0.9;
+    const sm = slab * 0.35; cr = cr * (1 - sm) + sl * sm; cg = cg * (1 - sm) + sl * 0.95 * sm; cb = cb * (1 - sm) + sl * 0.88 * sm;
     R[i] = cr; G[i] = cg; B[i] = cb;
-    h[i] = ps * 0.8 + grain * 0.5 + gg * 0.4 - jd * 0.5;
-    rough[i] = 0.95 - ps * 0.12;
+    h[i] = slab * (0.1 + edge * 0.08) + grain * 0.3 + mid * 0.3;
+    rough[i] = 0.96 - slab * 0.14;
   }
-  // gravel
-  for (let k = 0; k < 9000; k++) {
-    const cx = r() * S, cy = r() * S, rad = 0.6 + Math.pow(r(), 3) * 2.2, tone = 0.72 + r() * 0.3;
-    for (let y = Math.floor(cy - rad); y <= cy + rad; y++) for (let x = Math.floor(cx - rad); x <= cx + rad; x++) {
-      const d = Math.hypot(x - cx, y - cy) / rad; if (d > 1) continue;
-      const i = ((y + S) % S) * S + (x + S) % S, f = Math.sqrt(1 - d * d);
-      h[i] += f * 0.22; const m = f * 0.5; R[i] = R[i] * (1 - m) + tone * 0.9 * m; G[i] = G[i] * (1 - m) + tone * 0.86 * m; B[i] = B[i] * (1 - m) + tone * 0.78 * m;
+  // grit and limestone chips, a few larger stones with a shadow on one side
+  for (let k = 0; k < 16000; k++) {
+    const cx = r() * S, cy = r() * S, big = r() < 0.015, rad = big ? 1.8 + r() * 2.5 : 0.5 + Math.pow(r(), 3) * 1.2, tone = 0.7 + r() * 0.3, el = 0.6 + r() * 0.8;
+    for (let y = Math.floor(cy - rad - 1); y <= cy + rad + 1; y++) for (let x = Math.floor(cx - rad * el - 1); x <= cx + rad * el + 1; x++) {
+      const dx = (x - cx) / el, dy = y - cy, d = Math.hypot(dx, dy) / rad, i = ((y + S) % S) * S + (x + S) % S;
+      if (d > 1.35) continue;
+      if (d > 1) continue;
+      const f = Math.sqrt(1 - d * d), m = Math.min(1, f * 2);
+      h[i] += f * (big ? 0.35 : 0.12); R[i] = R[i] * (1 - m) + tone * 0.92 * m; G[i] = G[i] * (1 - m) + tone * 0.88 * m; B[i] = B[i] * (1 - m) + tone * 0.8 * m;
     }
   }
   const map = texFrom(rgbPx(S, S, (i) => [clamp(R[i]), clamp(G[i]), clamp(B[i])]), S, S, { srgb: true });
-  return { map, normalMap: texFrom(normalPx(h, S, S, 2.5), S, S), roughnessMap: texFrom(greyPx(S, S, rough), S, S) };
+  return { map, normalMap: texFrom(normalPx(h, S, S, 1.6), S, S), roughnessMap: texFrom(greyPx(S, S, rough), S, S) };
 }
 
 // ------------------------------------------------------------------ a column shaft's skin: drums, run-off streaks, chips
@@ -348,23 +355,72 @@ export function featherTex(W = 512, H = 512, seed = 61) {
 }
 
 // ------------------------------------------------------------------ mountain rock: bedded limestone, tileable; v runs up the strata
+// Thick beds that weather back into ledges and steps, thin shaly partings between them, a few joints, a crust of
+// darker weathering on the faces, pale dust on the treads, and a sprinkle of dark shrubs (Astragalus, almond scrub).
 export function rockTex(S = 512, seed = 71) {
-  const n1 = tnoise(seed), n2 = tnoise(seed + 1), n3 = tnoise(seed + 2), n4 = tnoise(seed + 3);
+  const r = rng(seed), n1 = tnoise(seed), n2 = tnoise(seed + 1), n3 = tnoise(seed + 2), n4 = tnoise(seed + 3);
   const h = new Float32Array(S * S), R = new Float32Array(S * S), G = new Float32Array(S * S), B = new Float32Array(S * S);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u = x / S, v = y / S, i = y * S + x;
-    const warp = tfbm(n1, u, v, 4, 4) * 0.05;
-    const bedV = (v + warp) * 9, bed = bedV - Math.floor(bedV);                // 9 beds per tile
-    const ledge = sstep(0.0, 0.1, bed) * (1 - sstep(0.75, 1.0, bed));
-    const joints = 1 - Math.abs(2 * tfbm(n2, u, v, 12, 3, 0.5, 2) - 1);         // vertical joints
-    const jc = sstep(0.96, 0.995, joints) * 0.25;
-    const grain = tfbm(n3, u, v, 48, 3), blot = tfbm(n4, u, v, 6, 4);
-    h[i] = ledge * 0.25 - jc * 0.3 + grain * 0.5 + tfbm(n4, u, v, 16, 4) * 0.8;
-    const bedTone = n1(Math.floor(bedV) * 3.7, 5.5, 256);
-    let a = 0.78 + (bedTone - 0.5) * 0.22 + (grain - 0.5) * 0.12 - jc * 0.15 - (1 - ledge) * 0.08;
-    const dark = sstep(0.5, 0.8, blot) * 0.1;                                  // weathering crust
-    R[i] = a - dark; G[i] = (a - dark) * 0.93; B[i] = (a - dark * 1.1) * 0.84;
+    const warp = (tfbm(n1, u, v, 3, 3) - 0.5) * 0.06;
+    const bedV = (v + warp) * 7, bi = Math.floor(bedV), bed = bedV - bi;     // 7 beds per tile
+    const thick = 0.55 + 0.35 * n1(bi * 3.7, 5.5, 256);                      // the cliff part of each bed; the rest a sloping tread
+    const face = bed < thick ? 1 : 0, tread = face ? 0 : (bed - thick) / (1 - thick);
+    const joints = 1 - Math.abs(2 * tfbm(n2, u, v, 10, 2, 0.5, 2) - 1), jc = sstep(0.95, 0.99, joints) * face;
+    const grain = tfbm(n3, u, v, 32, 2), blot = tfbm(n4, u, v, 5, 3);
+    h[i] = face ? bed / thick * 0.15 + (grain - 0.5) * 0.12 - jc * 0.25 : 0.15 + tread * 0.6 + (grain - 0.5) * 0.06;
+    const bedTone = n1(bi * 3.7 + 11, 1.5, 256);
+    let a = 0.66 + (bedTone - 0.5) * 0.16 + (grain - 0.5) * 0.08 - jc * 0.12;
+    a += face ? -0.05 - 0.07 * sstep(0.45, 0.8, blot) : 0.06;                   // darker crusted faces, paler dusty treads
+    R[i] = a; G[i] = a * 0.93; B[i] = a * 0.85;
+  }
+  // scrub: small dark rounded bushes, mostly on the treads
+  for (let k = 0; k < 0; k++) {
+    const cx = r() * S, cy = r() * S, rad = 1.2 + r() * 2.6, t = 0.25 + r() * 0.12;
+    for (let y = Math.floor(cy - rad); y <= cy + rad; y++) for (let x = Math.floor(cx - rad); x <= cx + rad; x++) {
+      const d = Math.hypot(x - cx, y - cy) / rad; if (d > 1) continue;
+      const i = ((y + S) % S) * S + (x + S) % S, m = (1 - d * d) * 0.85;
+      R[i] = R[i] * (1 - m) + t * 0.95 * m; G[i] = G[i] * (1 - m) + t * 0.95 * m; B[i] = B[i] * (1 - m) + t * 0.75 * m; h[i] += m * 0.25;
+    }
   }
   const map = texFrom(rgbPx(S, S, (i) => [clamp(R[i]), clamp(G[i]), clamp(B[i])]), S, S, { srgb: true });
-  return { map, normalMap: texFrom(normalPx(h, S, S, 4), S, S) };
+  return { map, normalMap: texFrom(normalPx(h, S, S, 3), S, S) };
+}
+
+// ------------------------------------------------------------------ plant cards: a dry grass tuft (left) and a grey
+// wormwood shrub (right), drawn as many fine strokes with alpha. The cards are crossed in 3D by the scene.
+export function plantTex(seed = 81) {
+  const W = 1024, H = 512, r = rng(seed), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.lineCap = 'round';
+  // the grass: fine blades fanning from one root, bleached straw with greyer bases, a few seed stalks with heads
+  const cx = 256, by = H - 6;
+  for (let k = 0; k < 260; k++) { // a low fountain of fine blades, the outer ones arching over toward the ground
+    const a = (r() - 0.5) * 2.6 * (0.3 + r() * 0.7), len = H * (0.3 + Math.pow(r(), 1.2) * 0.5), bend = a * (0.9 + r() * 0.6);
+    const x0 = cx + (r() - 0.5) * 50, tone = 165 + r() * 70, w = 0.9 + r() * 1.6;
+    const gr = g.createLinearGradient(0, by, 0, by - len);
+    gr.addColorStop(0, `rgb(${tone * 0.7 | 0},${tone * 0.66 | 0},${tone * 0.52 | 0})`);
+    gr.addColorStop(0.35, `rgb(${tone * 0.95 | 0},${tone * 0.86 | 0},${tone * 0.62 | 0})`);
+    gr.addColorStop(1, `rgb(${tone | 0},${tone * 0.93 | 0},${tone * 0.74 | 0})`);
+    g.strokeStyle = gr; g.lineWidth = w;
+    const ex = x0 + Math.sin(a) * len, ey = by - Math.cos(a) * len * (1 - Math.abs(bend) * 0.25);
+    g.beginPath(); g.moveTo(x0, by); g.quadraticCurveTo(x0 + Math.sin(a * 0.5) * len * 0.5, by - len * 0.55, ex + bend * len * 0.25, ey + Math.abs(bend) * len * 0.2); g.stroke();
+  }
+  for (let k = 0; k < 5; k++) { // seed stalks: thin, taller, a loose pale head
+    const a = (r() - 0.5) * 0.7, len = H * (0.75 + r() * 0.2), x0 = cx + (r() - 0.5) * 20, ex = x0 + Math.sin(a) * len, ey = by - Math.cos(a) * len;
+    g.strokeStyle = 'rgb(205,190,150)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x0, by); g.quadraticCurveTo(x0 + Math.sin(a) * len * 0.3, by - len * 0.6, ex, ey); g.stroke();
+    for (let q = 0; q < 14; q++) { const t = q / 14, px = ex - Math.sin(a) * t * 60, py = ey + Math.cos(a) * t * 60; g.fillStyle = `rgba(220,205,165,0.9)`; g.beginPath(); g.ellipse(px + (r() - 0.5) * 8, py, 2, 5, a + (r() - 0.5), 0, 6.3); g.fill(); }
+  }
+  // the shrub: a dome of grey-green twigs with dry tips, a dark woody base
+  const sx = 768;
+  for (let k = 0; k < 60; k++) { const a = -Math.PI / 2 + (r() - 0.5) * 2.2, len = H * 0.45 * (0.4 + r() * 0.6); g.strokeStyle = 'rgb(70,58,44)'; g.lineWidth = 2 + r() * 2; g.beginPath(); g.moveTo(sx + (r() - 0.5) * 30, by); g.lineTo(sx + Math.cos(a) * len * 0.7, by + Math.sin(a) * len); g.stroke(); }
+  for (let k = 0; k < 900; k++) {
+    const t = Math.pow(r(), 0.6), ang = -Math.PI / 2 + (r() - 0.5) * 2.6 * (0.6 + t * 0.4), len = H * 0.85 * t;
+    const x0 = sx + (r() - 0.5) * 60, ex = x0 + Math.cos(ang) * len * 0.75, ey = by + Math.sin(ang) * len * (0.75 - 0.15 * Math.abs(Math.cos(ang)));
+    const leaf = r() < 0.75, tone = 120 + r() * 70;
+    g.strokeStyle = leaf ? `rgb(${tone * 0.8 | 0},${tone * 0.86 | 0},${tone * 0.72 | 0})` : `rgb(${tone * 0.9 | 0},${tone * 0.8 | 0},${tone * 0.6 | 0})`;
+    g.lineWidth = leaf ? 2.4 + r() * 2.5 : 1.2;
+    g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + (r() - 0.5) * 14, ey - 6 - r() * 12); g.stroke();
+  }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; t.minFilter = LinearMipmapLinearFilter;
+  return t;
 }

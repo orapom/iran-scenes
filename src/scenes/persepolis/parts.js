@@ -3,11 +3,13 @@
 // All Nations, doorway frames with Egyptian-style cornices, stepped merlons. Organic pieces are roughened with noise
 // so they read as weathered stone rather than clean primitives.
 import {
-  BufferGeometry, Float32BufferAttribute, BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry, ExtrudeGeometry, Shape,
+  BufferGeometry, Float32BufferAttribute, BoxGeometry, SphereGeometry, CylinderGeometry, ConeGeometry,
   Matrix4, Quaternion, Vector3, Euler,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tnoise } from './ptex.js';
+import * as sd from './sdf.js';
+const { noise3 } = sd;
 
 const V = (x, y, z) => new Vector3(x, y, z);
 
@@ -133,77 +135,130 @@ export function columnCapital() {
   return merge(parts);
 }
 
-// the double bull: two kneeling forequarters back to back along x, the saddle between their necks for the beam
+// the double bull: two kneeling forequarters back to back along x, the saddle between their necks for the beam.
+// Sculpted as one smooth field: deep chests with rows of stylised curls, dewlaps, folded forelegs with hooves, heads
+// with brows, ears, eyes and forward-curving horns. Symmetric in x (the two bulls) and in z (left and right).
 export function bulls() {
-  const P = [rbox(-0.85, 0.85, 0, 1.22, -0.62, 0.62, 0.1, 4)];                       // the saddle block between them
-  for (const sx of [-1, 1]) {
-    const X = (a, b) => sx > 0 ? [a, b] : [-b, -a];
-    const rb = (x0, x1, y0, y1, z0, z1, r, seg, rz = 0) => P.push(rbox(...X(x0, x1), y0, y1, z0, z1, r, seg, rz ? [0, 0, -sx * rz] : null));
-    rb(0.55, 1.9, 0.12, 1.5, -0.66, 0.66, 0.42, 6);                                    // forequarters
-    rb(1.3, 2.2, 0.95, 2.05, -0.5, 0.5, 0.34, 6, 0.38);                                // neck, leaning out
-    rb(1.95, 2.8, 1.62, 2.18, -0.31, 0.31, 0.2, 5, 0.22);                              // head
-    rb(2.55, 2.98, 1.46, 1.88, -0.26, 0.26, 0.14, 4, 0.3);                             // muzzle
-    for (const z of [-1, 1]) {
-      P.push(ellip([sx * 2.05, 2.08, z * 0.42], [0.09, 0.06, 0.2], [z * 0.3, 0, 0], 10, 6));                   // ears
-      P.push(cyl([sx * 2.08, 2.12, z * 0.2], [sx * 2.2, 2.45, z * 0.3], 0.075, 0.05, 8));                     // horns, curving forward
-      P.push(cyl([sx * 2.2, 2.45, z * 0.3], [sx * 2.42, 2.58, z * 0.26], 0.05, 0.02, 8));
-      P.push(ellip([sx * 2.35, 1.95, z * 0.29], [0.07, 0.05, 0.04], [0, 0, 0], 8, 6));                         // eyes
-      rb(1.3, 1.66, -0.02, 0.62, z > 0 ? 0.18 : -0.52, z > 0 ? 0.52 : -0.18, 0.12, 3);                        // foreleg folded under
-      rb(1.45, 2.42, -0.02, 0.27, z > 0 ? 0.2 : -0.5, z > 0 ? 0.5 : -0.2, 0.11, 3);
-      rb(2.3, 2.56, -0.02, 0.3, z > 0 ? 0.19 : -0.51, z > 0 ? 0.51 : -0.19, 0.06, 2);                         // hoof
+  const n = noise3(9);
+  const saddle = sd.rbox([0, 0.6, 0], [0.95, 0.6, 0.58], 0.1);
+  const body = sd.ellipsoid([1.25, 0.95, 0], [0.8, 0.85, 0.62]), chest = sd.ellipsoid([1.75, 0.95, 0], [0.5, 0.8, 0.58]);
+  const neck = sd.cone([1.4, 1.35, 0], [2.02, 1.8, 0], 0.62, 0.46), dew = sd.ellipsoid([1.98, 1.12, 0], [0.34, 0.6, 0.3]);
+  const collar = sd.cone([1.72, 1.2, 0], [1.98, 1.96, 0], 0.66, 0.5);
+  const skull = sd.ellipsoid([2.2, 1.9, 0], [0.44, 0.38, 0.38]), face = sd.cone([2.25, 1.86, 0], [2.8, 1.46, 0], 0.33, 0.22);
+  const muzzle = sd.ellipsoid([2.86, 1.4, 0], [0.19, 0.24, 0.26]), brow = sd.ellipsoid([2.38, 1.98, 0.2], [0.14, 0.07, 0.12]);
+  const ear = sd.cone([2.05, 2.0, 0.32], [2.0, 1.95, 0.78], 0.09, 0.05), eye = sd.ellipsoid([2.42, 1.9, 0.3], [0.09, 0.07, 0.06]);
+  const horn = sd.chain([[[2.12, 2.16, 0.22], 0.1], [[2.2, 2.34, 0.42], 0.085], [[2.4, 2.5, 0.52], 0.07], [[2.66, 2.55, 0.46], 0.05], [[2.84, 2.66, 0.34], 0.03]]);
+  const leg = sd.chain([[[1.5, 0.82, 0.36], 0.27], [[1.66, 0.26, 0.4], 0.2], [[2.18, 0.2, 0.38], 0.15]]);
+  const hoof = sd.ellipsoid([2.3, 0.2, 0.38], [0.16, 0.17, 0.16]);
+  const nost = sd.ellipsoid([3.02, 1.38, 0.12], [0.05, 0.05, 0.05]);
+  const f = (x0, y, z0) => {
+    const x = Math.abs(x0), z = Math.abs(z0);
+    let d = saddle(x, y, z0);
+    let b = sd.smin(body(x, y, z0), chest(x, y, z0), 0.2);
+    b = sd.smin(b, neck(x, y, z0), 0.2);
+    // the chest, the dewlap and the collar carry rows of tight round curls; the rest of the beast is smooth
+    let dw = sd.smin(dew(x, y, z0), collar(x, y, z0), 0.1);
+    if (dw < 0.08 && x > 1.75) dw -= 0.026 * Math.max(0, Math.cos(y * 34) * Math.cos(z0 * 34 + (Math.floor(y * 34 / Math.PI) & 1) * Math.PI));
+    b = sd.smin(b, dw, 0.12);
+    let hd = sd.smin(skull(x, y, z0), face(x, y, z0), 0.12); hd = sd.smin(hd, muzzle(x, y, z0), 0.08);
+    hd = sd.smin(hd, brow(x, y, z), 0.04); hd = sd.smin(hd, eye(x, y, z), 0.02); hd = sd.smax(hd, -nost(x, y, z), 0.02);
+    hd = sd.smin(hd, ear(x, y, z), 0.05); hd = sd.smin(hd, horn(x, y, z), 0.04);
+    b = sd.smin(b, hd, 0.12);
+    b = sd.smin(b, sd.smin(leg(x, y, z), hoof(x, y, z), 0.05), 0.1);
+    d = sd.smin(d, b, 0.12);
+    return d + (n(x0 * 9, y * 9, z0 * 9) - 0.5) * 0.012 + (n(x0 * 2.5 + 7, y * 2.5, z0 * 2.5) - 0.5) * 0.02;
+  };
+  return boxMap(sd.mesh(f, [-3.1, -0.06, -0.86, 3.1, 2.82, 0.86], 0.04), 1.6);
+}
+
+// a human-headed winged bull of the Gate, in pier coordinates: the pier is x∈[0,2.2], z∈[-3.4,3]; its inner face (x=0)
+// looks into the passage (x<0), its outer end (z=3) out of the gate. B: the top of the plinth. As at the real gate the
+// beast is carved out of the pier itself: the forequarters stand free at the pier's end (chest, the two forelegs, the
+// long squared beard in rows of curls, the human head under a tall crown ringed with horns and topped with a band of
+// feathers), the body runs back along the inner face in high relief, a hind leg and the tail at the back. The face
+// itself is long broken away.
+export function lamassu(B = 1.5, seed = 1) {
+  const n = noise3(seed + 20), X = 1.1;
+  const torso = sd.ellipsoid([0.1, B + 2.85, -0.5], [0.92, 1.22, 2.9]), haunch = sd.ellipsoid([0.1, B + 2.85, -2.4], [0.86, 1.2, 1.0]);
+  const fore = sd.ellipsoid([X, B + 2.85, 2.55], [1.12, 1.25, 1.05]), chest = sd.ellipsoid([X, B + 2.55, 3.3], [0.9, 1.05, 0.62]);
+  const legs = [0.48, 1.72].map((xl) => sd.chain([[[xl, B + 2.05, 3.15], 0.46], [[xl, B + 1.15, 3.32], 0.32], [[xl, B + 0.75, 3.34], 0.28], [[xl, B + 0.3, 3.36], 0.3]]));
+  const knees = [0.48, 1.72].map((xl) => sd.ellipsoid([xl, B + 1.0, 3.36], [0.3, 0.2, 0.3]));
+  const hooves = [0.48, 1.72].map((xl) => sd.ellipsoid([xl, B + 0.16, 3.5], [0.3, 0.17, 0.4]));
+  const hind = sd.chain([[[-0.15, B + 2.3, -2.5], 0.55], [[-0.32, B + 1.25, -2.8], 0.3], [[-0.34, B + 0.55, -2.66], 0.24], [[-0.34, B + 0.2, -2.55], 0.27]]);
+  const sideLeg = sd.chain([[[-0.15, B + 2.0, 1.9], 0.45], [[-0.3, B + 1.1, 2.15], 0.28], [[-0.3, B + 0.5, 2.2], 0.24], [[-0.3, B + 0.2, 2.25], 0.27]]);
+  const neck = sd.cone([X, B + 3.45, 2.95], [X, B + 4.3, 3.3], 0.88, 0.6);
+  const head = sd.ellipsoid([X, B + 4.78, 3.45], [0.46, 0.56, 0.5]);
+  const beard = sd.rbox([X, B + 3.98, 3.8], [0.5, 0.78, 0.26], 0.12), mous = sd.ellipsoid([X, B + 4.6, 3.88], [0.4, 0.14, 0.14]);
+  const hair = sd.ellipsoid([X, B + 4.35, 2.98], [0.78, 0.55, 0.5]);
+  const ears = [X - 0.5, X + 0.5].map((xe) => sd.ellipsoid([xe, B + 4.82, 3.32], [0.1, 0.24, 0.14]));
+  const crown = sd.cylY([X, 0, 3.42], 0.5, B + 5.1, B + 6.0, 0.05), rim = sd.cylY([X, 0, 3.42], 0.6, B + 5.86, B + 6.08, 0.05), base = sd.cylY([X, 0, 3.42], 0.55, B + 5.05, B + 5.2, 0.04);
+  const tail = sd.chain([[[-0.45, B + 3.3, -3.25], 0.12], [[-0.55, B + 1.8, -3.4], 0.09], [[-0.55, B + 1.0, -3.36], 0.16]]);
+  const curls = (x, y, z, f, a) => a * Math.max(0, Math.cos(y * f) * Math.cos((x + z) * f + (Math.floor(y * f / Math.PI) & 1) * Math.PI));
+  const f = (x, y, z) => {
+    let b = sd.smin(torso(x, y, z), haunch(x, y, z), 0.4);
+    b = sd.smin(b, sd.smin(fore(x, y, z), chest(x, y, z), 0.35), 0.45);
+    for (let k = 0; k < 2; k++) b = sd.smin(b, sd.smin(sd.smin(legs[k](x, y, z), knees[k](x, y, z), 0.12), hooves[k](x, y, z), 0.06), 0.16);
+    b = sd.smin(b, hind(x, y, z), 0.22); b = sd.smin(b, sideLeg(x, y, z), 0.2);
+    b = sd.smin(b, tail(x, y, z), 0.08);
+    b = sd.smin(b, neck(x, y, z), 0.3);
+    // the flank and belly in rows of small locks, as carved
+    if (b < 0.08 && x < 0.3 && y < B + 2.6 && y > B + 1.6 && z < 2.0) b -= curls(x, y, z, 26, 0.018);
+    let bd = sd.smin(beard(x, y, z), mous(x, y, z), 0.08);
+    if (bd < 0.1) bd -= curls(x, y, z, 24, 0.045) + 0.02 * Math.max(0, Math.cos(y * 2 * Math.PI / 0.19));
+    let hr = hair(x, y, z); if (hr < 0.1) hr -= curls(x, y, z, 20, 0.04);
+    b = sd.smin(b, sd.smin(bd, hr, 0.08), 0.1);
+    let hd = sd.smin(head(x, y, z), sd.smin(ears[0](x, y, z), ears[1](x, y, z), 0.01), 0.05);
+    if (z > 3.75 && y > B + 4.45) hd = sd.smax(hd, -(n(x * 3, y * 3, z * 3) * 0.22 + 3.86 - z), 0.04); // the broken face
+    b = sd.smin(b, hd, 0.1);
+    // the crown: a drum ringed with three pairs of horns, a flaring band of upright feathers on top
+    let c = sd.smin(sd.smin(crown(x, y, z), rim(x, y, z), 0.04), base(x, y, z), 0.03);
+    if (c < 0.1) {
+      const a = Math.atan2(z - 3.42, x - X);
+      for (const yh of [B + 5.32, B + 5.52, B + 5.72]) c -= 0.05 * Math.max(0, 1 - Math.abs(y - yh - 0.06 * Math.cos(a)) / 0.045); // the horns, curving round to the front
+      if (y > B + 5.86) c -= 0.035 * Math.max(0, Math.cos(a * 22));
     }
-    // the stylised curls: rows of knobs down the front of the neck and the chest
-    for (let row = 0; row < 7; row++) for (let k = 0; k < 6; k++) {
-      const t = row / 6, y = 0.55 + t * 1.2, x = 1.83 + t * 0.28 + (row > 3 ? 0.06 : 0), z = (k - 2.5) * 0.17 * (1 - t * 0.25);
-      P.push(ellip([sx * x, y, z], [0.045, 0.06, 0.06], [0, 0, 0], 6, 4));
+    b = sd.smin(b, c, 0.04);
+    return b + (n(x * 9, y * 9, z * 9) - 0.5) * 0.02 + (n(x * 1.8 + 3, y * 1.8, z * 1.8) - 0.5) * 0.035;
+  };
+  return boxMap(sd.mesh(f, [-1.05, B - 0.05, -3.75, 2.25, B + 6.15, 4.35], 0.06), 2.5);
+}
+
+// the wing, in relief on the pier's inner face: from the shoulder it sweeps back and up toward the top of the pier, its
+// tip turned up; small scale-like coverts along the top, then long primaries lying along the wing in rows.
+export function lamassuWing(B = 1.5, seed = 1) {
+  const n = noise3(seed + 30);
+  const f = (x, y, z) => {
+    const t = Math.min(1, Math.max(0, (1.75 - z) / 4.75));
+    const yLo = B + 3.55 + 3.4 * Math.pow(t, 1.7), yUp = B + 5.0 + 3.1 * Math.pow(t, 0.75) + 0.4 * Math.sin(Math.PI * t);
+    const dz = Math.max(z - 1.75 - 0.25 * (yUp - y) / 2, -3.0 - z), dy = Math.max(yLo - y, y - yUp);
+    let d = Math.max(Math.max(dz, dy), Math.abs(x + 0.09) - 0.11);
+    if (d < 0.05) {
+      const q = (y - yLo) / Math.max(0.3, yUp - yLo);
+      if (q > 0.62) d += 0.025 * Math.max(0, Math.cos(z * 30 + Math.floor(q * 14) * 1.6) * Math.cos(q * 14 * Math.PI)); // coverts
+      else { const fq = q * 5 - Math.floor(q * 5); d += 0.045 * Math.pow(1 - fq, 3) + 0.012 * Math.max(0, Math.cos(z * 9 + q * 40)); } // primaries
+      d += (n(x * 6, y * 6, z * 6) - 0.5) * 0.02;
     }
-  }
-  return boxMap(erode(merge(P), 0.012, 3.0, 9), 1.6);
+    return d;
+  };
+  return boxMap(sd.mesh(f, [-0.3, B + 3.3, -3.15, 0.08, B + 8.75, 2.2], 0.045), 2.5);
 }
 
 // ------------------------------------------------------------------ the Gate of All Nations: one pier with its bull-man
-// Pier footprint x∈[0,2.2], z∈[-3,3]; the inner face (x=0) looks into the passage, the outer end (z=+3) out of the gate.
-// Returns { stone, wing } geometries (wing: the feathered wing in relief, for its own material).
-export function gatePier(seed = 1, human = true) {
-  const S = [];
-  const pier = box(2.2, 8.4, 6.4, [1.1, 0.6 + 4.2, -0.2]);
-  S.push(boxMap(pier, 8 / 1, [seed * 0.37, 0]));
-  // broken top: a few blocks of uneven height
+// Pier footprint x∈[0,2.2], z∈[-3.4,3]; the inner face (x=0) looks into the passage, the outer end (z=+3) out of the gate.
+// Returns { stone, plinth, body, wing } geometries.
+let lamassuG = null, wingG = null;
+export function gatePier(seed = 1) {
+  const S = [], B = 1.5, top0 = 13.4;
+  S.push(boxMap(box(2.2, top0, 6.4, [1.1, top0 / 2, -0.2]), 8, [seed * 0.37, 0]));
   // broken top: the upper courses, a block missing here and there, the rest slightly shifted by earthquakes
   const top = seed === 1
-    ? [[2.2, 1.05, 2.7, 1.1, 9.0, -2.0], [2.15, 1.05, 2.1, 1.08, 9.0, 0.45], [1.3, 1.05, 1.5, 0.7, 9.0, 2.3], [2.2, 0.95, 2.5, 1.1, 10.0, -2.1], [1.4, 0.95, 1.6, 1.4, 10.0, 0.0], [1.5, 0.8, 1.6, 1.05, 10.9, -2.5]]
-    : [[2.2, 1.05, 3.2, 1.1, 9.0, -1.8], [2.2, 1.05, 1.6, 1.12, 9.0, 0.7], [2.2, 0.95, 2.2, 1.1, 10.0, -2.3], [1.2, 0.95, 1.5, 0.65, 10.0, -0.3], [2.0, 0.7, 1.4, 1.1, 10.85, -2.6]];
-  for (const [w, h, d, x, y, z] of top) S.push(boxMap(box(w, h - 0.02, d - 0.03, [x + (Math.sin(x * 7 + y) * 0.04), y + h / 2, z], [0, Math.sin(z * 3 + y) * 0.015, 0]), 8, [seed * 0.37, 0]));
-  S.push(boxMap(box(2.6, 0.6, 7.6, [1.0, 0.3, 0.1]), 8)); // pedestal
-  // the bull, carved from the pier's own blocks in flat Achaemenid planes: its body in high relief along the inner
-  // face, its forequarters, legs and bearded head standing out of the outer end
-  const body = [];
-  body.push(rbox(-0.55, 0.4, 2.7, 4.6, -3.1, 2.8, 0.4));                     // body
-  body.push(rbox(-0.4, 2.0, 2.7, 4.9, 2.4, 3.95, 0.45));                      // forequarters
-  body.push(rbox(-0.2, 1.9, 4.5, 5.8, 2.5, 3.9, 0.4));                        // chest rising to the head
-  for (const x of [0.3, 1.5]) { body.push(rbox(x - 0.29, x + 0.29, 0.62, 3.0, 3.25, 3.85, 0.12, 3)); body.push(rbox(x - 0.34, x + 0.34, 0.6, 0.92, 3.2, 3.98, 0.08, 2)); }
-  for (const z of [-2.6, -1.6]) body.push(rbox(-0.5, -0.05, 0.62, 2.9, z - 0.28, z + 0.28, 0.12, 3));
-  body.push(cyl([-0.55, 3.6, -3.1], [-0.6, 1.1, -3.35], 0.13, 0.16, 8));      // tail
-  if (human) {
-    body.push(rbox(0.45, 1.45, 4.9, 6.1, 3.5, 4.05, 0.15, 4));                // the squared beard, in rows of curls
-    body.push(rbox(0.5, 1.4, 5.9, 6.85, 2.95, 3.85, 0.3, 5));                 // the head (the face long since broken)
-    body.push(rbox(0.35, 1.55, 5.3, 6.45, 2.5, 3.3, 0.35, 4));                // the hair on the shoulders
-    body.push(cyl([0.95, 6.75, 3.3], [0.95, 8.0, 3.3], 0.6, 0.68, 20));         // the tall crown
-    body.push(cyl([0.95, 7.95, 3.3], [0.95, 8.25, 3.3], 0.76, 0.76, 20));
-    body.push(cyl([0.95, 7.0, 3.3], [0.95, 7.25, 3.3], 0.66, 0.67, 20));       // its band of rosettes
-  } else {
-    body.push(rbox(0.45, 1.45, 5.3, 6.4, 3.4, 4.6, 0.3, 4));
-    for (const z of [-1, 1]) body.push(cyl([0.95 + z * 0.4, 6.3, 3.6], [0.95 + z * 0.9, 7.1, 3.9], 0.12, 0.04, 8));
-  }
-  const bodyG = boxMap(erode(merge(body), 0.05, 2.2, seed + 5), 2.5);
-  // the wing: rises from the shoulder and sweeps back along the inner face
-  const sh = new Shape();
-  sh.moveTo(2.2, 4.0); sh.bezierCurveTo(1.6, 5.4, 0.4, 6.7, -1.2, 7.6); sh.bezierCurveTo(-2.2, 8.15, -2.9, 8.5, -3.2, 8.9);
-  sh.bezierCurveTo(-3.0, 7.6, -2.9, 6.6, -2.6, 5.6); sh.bezierCurveTo(-1.6, 5.1, -0.2, 4.6, 1.0, 3.9); sh.lineTo(2.2, 4.0);
-  const wing = new ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 2, curveSegments: 14 });
-  wing.rotateY(-Math.PI / 2); wing.translate(0.02, 0, 0); // the shape's x now runs along z, extruded toward -x
-  const uv = wing.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 2.2, uv.getY(i) / 2.2);
-  return { stone: merge(S), body: bodyG, wing: clean(wing) };
+    ? [[2.2, 1.05, 2.7, 1.1, 0, -2.0], [2.15, 1.05, 2.1, 1.08, 0, 0.45], [1.3, 1.05, 1.5, 0.7, 0, 2.3], [2.2, 0.95, 2.5, 1.1, 1.0, -2.1], [1.4, 0.95, 1.6, 1.4, 1.0, 0.0], [1.5, 0.8, 1.6, 1.05, 1.9, -2.5]]
+    : [[2.2, 1.05, 3.2, 1.1, 0, -1.8], [2.2, 1.05, 1.6, 1.12, 0, 0.7], [2.2, 0.95, 2.2, 1.1, 1.0, -2.3], [1.2, 0.95, 1.5, 0.65, 1.0, -0.3], [2.0, 0.7, 1.4, 1.1, 1.85, -2.6]];
+  for (const [w, h, d, x, y, z] of top) S.push(boxMap(box(w, h - 0.02, d - 0.03, [x + (Math.sin(x * 7 + y) * 0.04), top0 + y + h / 2, z], [0, Math.sin(z * 3 + y) * 0.015, 0]), 8, [seed * 0.37, 0]));
+  // the plinth the bull stands on: dark grey stone, its edges worn
+  const plinth = boxMap(merge([box(3.4, B - 0.25, 8.3, [0.7, (B - 0.25) / 2, 0.25]), box(3.3, 0.25, 8.2, [0.7, B - 0.125, 0.25])]), 4);
+  if (!lamassuG) { lamassuG = lamassu(B); wingG = lamassuWing(B); }
+  return { stone: merge(S), plinth: clean(plinth), body: lamassuG.clone(), wing: wingG.clone() };
 }
 
 // a doorway: two jambs and (if whole) a lintel with a cavetto cornice. Opening w wide, h high; jambs t thick, d deep.

@@ -8,8 +8,8 @@ import {
   Vector3, Vector2, Color, Object3D, Mesh, InstancedMesh, InstancedBufferAttribute, PlaneGeometry, BufferGeometry, Float32BufferAttribute, LatheGeometry, IcosahedronGeometry,
   MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, DirectionalLight, FogExp2, PCFShadowMap, BoxGeometry, DoubleSide, MathUtils, Shape, ExtrudeGeometry, RepeatWrapping,
 } from 'three';
-import { limestone, masonry, groundTex, shaftTex, processionTex, stairTex, jambTex, featherTex, rockTex, tnoise, tfbm } from './persepolis/ptex.js';
-import { COL, DRUMS, columnBase, columnShaft, columnCapital, bulls, gatePier, doorway, merlon, merge, box, boxMap, place, erode, clean, cyl } from './persepolis/parts.js';
+import { texFrom, limestone, masonry, groundTex, shaftTex, processionTex, stairTex, jambTex, plantTex, tnoise, tfbm } from './persepolis/ptex.js';
+import { COL, DRUMS, columnBase, columnShaft, columnCapital, bulls, gatePier, doorway, merlon, merge, box, boxMap, place, erode, clean, cyl, rbox } from './persepolis/parts.js';
 
 
 function build(ctx) {
@@ -27,10 +27,11 @@ function build(ctx) {
   const group = (n) => ({ n, world: [], view: Array.from({ length: n }, () => new Vector3(0, -1e4, 0)) });
   const lampsA = group(6), lampsB = group(2);
   const LAMP_FN = `uniform float lampK; uniform vec3 lampCol; uniform vec3 lampUp;
-    vec3 lampAt(vec3 lp, vec3 P, vec3 N) {
+    // k2: how fast the light falls off; beam 1: a narrow upward floodlight (the columns), 0: a wide lamp in a pool
+    vec3 lampAt(vec3 lp, vec3 P, vec3 N, float k2, float beam) {
       vec3 L = lp - P; float d2 = dot(L, L); L *= inversesqrt(d2);
-      float up = 0.1 + 0.9 * smoothstep(0.0, 0.85, dot(-L, lampUp));
-      return vec3(max(dot(N, L), 0.0) * up / (1.0 + d2 * 0.06 + d2 * d2 * 0.00012));
+      float c = dot(-L, lampUp), up = mix(0.12 + 0.88 * smoothstep(0.0, 0.85, c), smoothstep(0.55, 0.97, c), beam);
+      return vec3(max(dot(N, L), 0.0) * up / (1.0 + d2 * k2 + d2 * d2 * k2 * k2 * 0.15));
     }`;
   const lit = (m, mode = 'A') => {
     const prev = m.onBeforeCompile, grp = mode === 'B' ? lampsB : lampsA;
@@ -41,10 +42,10 @@ function build(ctx) {
       if (mode === 'inst') {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aLamp; varying vec3 vLamp;')
           .replace('#include <project_vertex>', '#include <project_vertex>\nvLamp = (viewMatrix * vec4(aLamp, 1.0)).xyz;');
-        decl += '\nvarying vec3 vLamp;'; body = 'acc = lampAt(vLamp, P, normal);';
+        decl += '\nvarying vec3 vLamp;'; body = 'acc = lampAt(vLamp, P, normal, 0.0016, 1.0) * 0.75;';
       } else {
         sh.uniforms.lampPos = { value: grp.view };
-        decl += `\nuniform vec3 lampPos[${grp.n}];`; body = `for (int i = 0; i < ${grp.n}; i++) acc += lampAt(lampPos[i], P, normal);`;
+        decl += `\nuniform vec3 lampPos[${grp.n}];`; body = `for (int i = 0; i < ${grp.n}; i++) acc += lampAt(lampPos[i], P, normal, ${mode === 'B' ? '0.012' : '0.11'}, 0.0) * ${mode === 'B' ? '1.4' : '1.35'};`;
       }
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + decl)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -69,7 +70,7 @@ function build(ctx) {
   const matBase = mBase('A'), matShaft = mShaft('A'), matCap = mCap('A'), matBull = mBull('A');
   const matWall = stoneMat({ map: mas.map, normalMap: mas.normalMap, roughnessMap: mas.roughnessMap });
   const matGround = stoneMat({ map: rep(grd.map, 1, 1), normalMap: rep(grd.normalMap, 1, 1), roughnessMap: rep(grd.roughnessMap, 1, 1), vertexColors: true });
-  matGround.normalScale.set(1.2, 1.2);
+  matGround.normalScale.set(0.9, 0.9);
 
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
 
@@ -92,40 +93,90 @@ function build(ctx) {
   }
 
   // ------------------------------------------------------------------ the mountain: Kuh-e Rahmat, bare rock in strata, gullies, scree
-  const rock = T('rock', () => rockTex(512, 71));
-  const mtnMat = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, map: rock.map, normalMap: rock.normalMap });
-  mtnMat.normalScale.set(1.0, 1.0);
+  // The real slope rises straight behind the terrace: bare grey limestone in thick beds dipping gently to the
+  // right, weathered back into ledges and short cliffs, cut by gullies whose fans of pale scree spill onto the plain;
+  // dark specks of almond scrub and wild pistachio. Seen through the dusty air it pales and blues with distance.
+  const hazeU = { hazeCol: { value: new Color() }, hazeK: { value: 0.0022 } };
+  const mtnMat = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, fog: false, normalMap: rep(lime.normalMap, 1, 1) });
+  mtnMat.normalScale.set(1.6, 1.6);
+  const rockN = T('rockN', () => { // grey tileable fbm for the per-pixel rock pattern
+    const S = 256, n = tnoise(97), px = new Uint8ClampedArray(S * S * 4);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const v = tfbm(n, x / S, y / S, 8, 5, 0.55) * 255, i = (y * S + x) * 4; px[i] = px[i + 1] = px[i + 2] = v; px[i + 3] = 255; }
+    return texFrom(px, S, S);
+  });
+  hazeU.rockN = { value: rockN };
+  mtnMat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, hazeU);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      { vec3 Ng = normalize(vWn);
+        vec3 w = pow(abs(Ng), vec3(4.0)); w /= (w.x + w.y + w.z);
+        #define TRI(s) (texture2D(rockN, vWp.zy / s).r * w.x + texture2D(rockN, vWp.xz / s).r * w.y + texture2D(rockN, vWp.xy / s).r * w.z)
+        float n1 = TRI(70.0), n2 = TRI(11.0), n3 = TRI(2.3), sl = 1.0 - Ng.y;
+        float cliff = smoothstep(0.22, 0.5, sl + (n1 - 0.5) * 0.5);
+        float k = mix(1.05, 0.5, cliff) * (0.72 + 0.56 * n2) * (0.86 + 0.28 * n3);
+        k *= 1.0 - 0.45 * smoothstep(0.66, 0.74, TRI(4.7)) * (1.0 - cliff) * smoothstep(8.0, 30.0, vWp.y); // dark scrub
+        diffuseColor.rgb *= k; }`);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3 vWp; varying vec3 vWn;')
+      .replace('#include <fog_fragment>', `{ float d = length(vWp - cameraPosition);
+        float hz = (1.0 - exp(-d * hazeK)) * mix(1.0, 0.55, smoothstep(0.0, 260.0, vWp.y));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, hazeCol, clamp(hz, 0.0, 0.7)); }
+        #include <fog_fragment>`);
+  };
   {
-    const W = 2600, D = 1000, g = new PlaneGeometry(W, D, 300, 150); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position, nA = tnoise(91), nB = tnoise(92), nC = tnoise(93);
-    const Hs = new Float32Array(p.count);
+    const W = 2600, D = 1000, g = new PlaneGeometry(W, D, 400, 180); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, nA = tnoise(91), nB = tnoise(92), nC = tnoise(93), nD = tnoise(94);
+    const Hs = new Float32Array(p.count), Ld = new Float32Array(p.count);
+    const ridged = (u, v, f, o) => { let s = 0, a = 0.5, t = 0; for (let k = 0; k < o; k++) { const q = 1 - Math.abs(2 * nD(u * f, v * f, f) - 1); s += a * q * q * q; t += a; a *= 0.5; f *= 2; } return s / t; };
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i) - 700; // z from -200 to -1200
-      const t = MathUtils.clamp((-z - 300) / 380, 0, 1), rise = t * t * (3 - 2 * t);
-      const crest = 70 + 70 * tfbm(nA, x / W + 0.5, 0.3, 6, 4) - 22 * Math.exp(-Math.pow((x - 30) / 160, 2));
       const u = x / W + 0.5, v = (z + 200) / -D;
-      const gul = 1 - Math.abs(2 * tfbm(nB, u + 0.03 * tfbm(nC, u, v, 8, 3), v, 40, 4, 0.55, 6) - 1); // gullies run down the slope
-      const det = tfbm(nC, u, v, 60, 4);
-      let h = crest * rise + (gul - 0.6) * 42 * rise * (1 - rise * 0.35) + (det - 0.5) * 26 * rise + Math.max(0, t - 0.75) * (tfbm(nA, u, v, 9, 4) - 0.4) * 90;
-      h = Math.max(h, 0) + (t > 0 ? 0 : 0);
-      p.setXYZ(i, x, h, z); Hs[i] = gul;
+      const foot = 250 + 60 * (tfbm(nC, u, 0.7, 5, 3) - 0.5);                 // where the slope leaves the plain
+      const t = MathUtils.clamp((-z - foot) / 420, 0, 1), rise = Math.pow(t, 0.8) * (1.6 - 0.6 * t);
+      const crest = 82 + 60 * tfbm(nA, u, 0.3, 5, 4) - 18 * Math.exp(-Math.pow((x + 60) / 220, 2));
+      const gul = 1 - Math.abs(2 * tfbm(nB, u + 0.025 * tfbm(nC, u, v, 8, 3), v * 0.35, 46, 4, 0.55, 4) - 1); // gullies run down the slope
+      const spur = ridged(u, v * 0.6, 14, 5);
+      let h = crest * rise * (0.82 + 0.3 * spur) - Math.pow(gul, 5) * 34 * Math.sin(Math.PI * Math.min(1, t * 1.1));
+      // bedding: the slope weathers into ledges, the layers dipping a little toward +x
+      const dip = h + x * 0.05, step = 11, f = dip / step - Math.floor(dip / step);
+      const ledge = (f * f * (3 - 2 * f) - 0.5) * step * 0.3 * MathUtils.smoothstep(0.04, 0.2, t) * (0.5 + spur);
+      const crags = ((ridged(u + 0.37, v * 1.6, 140, 3) - 0.2) * 26 + Math.pow(ridged(u * 1.7 + 0.11, v * 2.4, 260, 2), 2) * 16) * MathUtils.smoothstep(0.02, 0.25, t);
+      const lm = MathUtils.smoothstep(0.42, 0.62, hn(x * 0.018, z * 0.03));
+      // the beds: risers of bare cliff between gentler treads, broken where the mask fades
+      const kq = (h + x * 0.05) / 9, fl = Math.floor(kq), fr = kq - fl, ss = MathUtils.smoothstep(0.78, 0.97, fr);
+      const hT = (fl + ss) * 9 - x * 0.05, bm = MathUtils.smoothstep(0.25, 0.5, hn(x * 0.011 + 3, z * 0.02)) * MathUtils.smoothstep(0.05, 0.3, t);
+      h = Math.max(h * (1 - bm) + hT * bm + crags * (1 - bm * 0.5), 0);
+      p.setXYZ(i, x, h, z); Hs[i] = gul; Ld[i] = f;
     }
     g.computeVertexNormals();
-    const nr = g.attributes.normal, colA = [];
+    // cavities (gullies, the foot of each ledge) hold shadow: compare each point with its neighbours
+    const NX = 401, NZ = 181, cav = new Float32Array(p.count);
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      let s = 0, n = 0;
+      for (const [di, dj] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, 2], [-2, 2], [2, -2]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= NX || b >= NZ) continue; s += p.getY(b * NX + a); n++; }
+      cav[j * NX + i] = s / n - p.getY(j * NX + i);
+    }
+    const nr = g.attributes.normal, colA = [], sp = tnoise(95);
     for (let i = 0; i < p.count; i++) {
-      const y = p.getY(i), x = p.getX(i), slope = 1 - nr.getY(i);
-      const dip = y + x * 0.06 + (hn(x * 0.02, p.getZ(i) * 0.02) - 0.5) * 6;
-      const band = 0.5 + 0.5 * Math.sin(dip * 0.55) * Math.sin(dip * 0.13 + 1.3);
-      let r = 0.5, gg = 0.46, b = 0.42;                                     // grey limestone, darker where it is bare cliff
-      const crag = MathUtils.smoothstep(0.25, 0.55, slope) * (0.6 + 0.8 * (hn(x * 0.03, p.getZ(i) * 0.03) - 0.3));
-      r -= crag * 0.12; gg -= crag * 0.11; b -= crag * 0.09;
-      r += (band - 0.5) * 0.16; gg += (band - 0.5) * 0.15; b += (band - 0.5) * 0.13;
-      const scree = MathUtils.smoothstep(0.3, 0.1, slope) * (0.7 + 0.3 * hn(x * 0.05 + 9, p.getZ(i) * 0.05));  // gentler slopes: pale scree and soil
-      r = r * (1 - scree) + 0.68 * scree; gg = gg * (1 - scree) + 0.6 * scree; b = b * (1 - scree) + 0.5 * scree;
-      const gully = MathUtils.smoothstep(0.7, 0.95, Hs[i]); r *= 1 - gully * 0.2; gg *= 1 - gully * 0.2; b *= 1 - gully * 0.17;
-      const foot = MathUtils.smoothstep(12, 0, y); r = r * (1 - foot) + 0.72 * foot; gg = gg * (1 - foot) + 0.64 * foot; b = b * (1 - foot) + 0.5 * foot;
-      colA.push(r, gg, b);
-      g.attributes.uv.setXY(i, x / 110, (y + x * 0.06) / 80);
+      const y = p.getY(i), x = p.getX(i), z = p.getZ(i), slope = 1 - nr.getY(i);
+      const bedTone = hn(Math.floor((y + x * 0.05) / 11) * 3.1, 7.7) - 0.5;
+      let r = 0.58, gg = 0.53, b = 0.46;                                     // grey limestone, buff where freshly broken
+      r += bedTone * 0.09; gg += bedTone * 0.085; b += bedTone * 0.07;
+      const crag = MathUtils.smoothstep(0.18, 0.45, slope);                   // cliff faces: darker weathering crust, streaked
+      const streak = sp(x * 0.35, y * 0.02) - 0.5;
+      r -= crag * (0.24 + streak * 0.12); gg -= crag * (0.235 + streak * 0.12); b -= crag * (0.2 + streak * 0.1);
+      const tread = MathUtils.smoothstep(0.3, 0.12, slope) * (Ld[i] > 0.7 ? 1 : 0.6); // ledge treads and benches: pale dust and scree
+      r += tread * 0.03; gg += tread * 0.025; b += tread * 0.015;
+      const scrub = MathUtils.smoothstep(0.62, 0.8, sp(x * 0.21 + 13, z * 0.21)) * MathUtils.smoothstep(0.55, 0.2, slope) * MathUtils.smoothstep(6, 30, y) * 0.55;
+      r -= scrub * 0.3; gg -= scrub * 0.28; b -= scrub * 0.26;
+      const gully = MathUtils.smoothstep(0.75, 0.97, Hs[i]); r -= gully * 0.06; gg -= gully * 0.06; b -= gully * 0.05;
+      const fan = MathUtils.smoothstep(30, 0, y) * MathUtils.smoothstep(0.4, 0.8, Hs[i] + 0.25 * hn(x * 0.03, z * 0.03)); // scree fans at the foot
+      r += fan * 0.09; gg += fan * 0.08; b += fan * 0.06;
+      const plain = MathUtils.smoothstep(6, 0, y); r = r * (1 - plain) + 0.7 * plain; gg = gg * (1 - plain) + 0.62 * plain; b = b * (1 - plain) + 0.5 * plain;
+      const ao = 1 - MathUtils.clamp(cav[i] * 0.06, -0.12, 0.38); r *= ao; gg *= ao; b *= ao * 0.98;
+      colA.push(Math.pow(Math.max(r, 0), 2.2), Math.pow(Math.max(gg, 0), 2.2), Math.pow(Math.max(b, 0), 2.2)); // sRGB tones -> linear
+      g.attributes.uv.setXY(i, x / 9, (y + x * 0.05) / 9);
     }
     g.setAttribute('color', new Float32BufferAttribute(colA, 3));
     const m = new Mesh(g, mtnMat); m.receiveShadow = true; scene.add(m);
@@ -238,7 +289,7 @@ function build(ctx) {
   for (let j = 0; j < 6; j++) for (let k = 0; k < 5; k++) { const x = -78 + j * 8, z = -70 - k * 8; const q = R(); cols.push({ x, y: 0, z, kind: q < 0.7 ? 'base' : 'stump', small: true }); }
 
   // instancing
-  const geoBase = columnBase(), geoShaft = columnShaft(), geoCap = columnCapital(), geoBull = bulls();
+  const geoBase = columnBase(), geoShaft = columnShaft(), geoCap = columnCapital(), geoBull = T('bulls', bulls);
   const kinds = { base: [], shaft: [], cap: [], bull: [] }, lampOf = { base: [], shaft: [], cap: [], bull: [] };
   const o = new Object3D();
   const camDir = (x, z, k) => { const d = new Vector2(camP.x - x, camP.z - z).normalize(); return [x + d.x * k, z + d.y * k]; };
@@ -257,7 +308,8 @@ function build(ctx) {
       if (c.kind === 'full') { o.position.set(c.x, c.top, c.z); o.rotation.set(0, (R() < 0.5 ? 0 : Math.PI / 2) + 0.35 + R() * 0.3, 0); o.updateMatrix(); kinds.bull.push(o.matrix.clone()); }
     }
     c.standing = sh > 0.5;
-    const [lx, lz] = camDir(c.x, c.z, 2.2), lamp = c.standing ? [lx, c.y + 0.35, lz] : [0, -1e4, 0];
+    // as at the real site only some columns get a floodlight: those still crowned with a capital, and the gate's
+    const [lx, lz] = camDir(c.x, c.z, 3.2), lamp = c.standing && (c.kind === 'full' || c.kind === 'cap' || c.gate) ? [lx, c.y + 0.3, lz] : [0, -1e4, 0];
     for (const k of ['base', 'shaft', 'cap', 'bull']) while (lampOf[k].length < kinds[k].length) lampOf[k].push(lamp);
   }
   const tint = new Color();
@@ -280,17 +332,17 @@ function build(ctx) {
   }
 
   // ------------------------------------------------------------------ the Gate of All Nations
-  const feather = T('feather', () => featherTex(512, 512, 61));
-  const matWing = stoneMat({ map: rep(lime.map, 1, 1), normalMap: feather.normalMap, roughness: 0.9 });
-  matWing.normalScale.set(1.6, 1.6);
+  const matWing = stoneMat({ map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughness: 0.9 });
+  matWing.normalScale.set(0.5, 0.5);
   {
-    const right = gatePier(1, true), left = gatePier(2, true);
+    const right = T('lamassu', () => gatePier(1)), left = gatePier(2);
     const mirror = (g) => { g.scale(-1, 1, 1); const ix = g.index; for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, a); } g.computeVertexNormals(); return g; };
     // right pier: inner face toward -x at x=+2; left pier mirrored, inner face toward +x at x=-2
-    for (const k of ['stone', 'body', 'wing']) { right[k].translate(2.0, 0, 0); mirror(left[k]); left[k].translate(-2.0, 0, 0); }
-    const stoneG = merge([right.stone, left.stone]), bodyG = merge([right.body, left.body]), wingG = merge([right.wing, left.wing]);
-    for (const g of [stoneG, bodyG, wingG]) { g.rotateY(GR); g.translate(GX, 0, GZ); }
-    scene.add(shadowy(new Mesh(stoneG, matWall)), shadowy(new Mesh(bodyG, matCap)), shadowy(new Mesh(wingG, matWing)));
+    for (const k of ['stone', 'plinth', 'body', 'wing']) { right[k].translate(2.0, 0, 0); mirror(left[k]); left[k].translate(-2.0, 0, 0); }
+    const stoneG = merge([right.stone, left.stone]), plinthG = merge([right.plinth, left.plinth]), bodyG = merge([right.body, left.body]), wingG = merge([right.wing, left.wing]);
+    for (const g of [stoneG, plinthG, bodyG, wingG]) { g.rotateY(GR); g.translate(GX, 0, GZ); }
+    const matPlinth = stoneMat({ color: 0x8a8580, map: rep(lime.map, 1, 1), normalMap: rep(lime.normalMap, 1, 1), roughness: 0.7 });
+    scene.add(shadowy(new Mesh(stoneG, matWall)), shadowy(new Mesh(plinthG, matPlinth)), shadowy(new Mesh(bodyG, matBull)), shadowy(new Mesh(wingG, matWing)));
     // the threshold between the piers
     const th = box(4.0, 0.25, 6, [0, 0.12, 0]); th.rotateY(GR); th.translate(GX, 0, GZ); scene.add(shadowy(new Mesh(boxMap(th, 2), matBase)));
   }
@@ -315,59 +367,66 @@ function build(ctx) {
 
   // ------------------------------------------------------------------ rubble: fallen drums and blocks
   {
-    const drum = clean(columnShaft(1.15));
+    const drum = merge([columnShaft(1.15), cyl([0, 0.001, 0], [0, 1.149, 0], 0.765, 0.765, 32)]); // closed ends, not a hollow tube
     const drums = [], blocks = [];
     const put = (list, x, y, z, rx, ry, rz, sx, sy, sz) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); o.updateMatrix(); list.push(o.matrix.clone()); };
     for (let k = 0; k < 14; k++) { const x = -4 + R() * 60, z = -12 - R() * 70; put(drums, x, PY + 0.72, z, 0, R() * 6, Math.PI / 2, 0.95, 1, 0.95); }
-    for (let k = 0; k < 8; k++) { const x = -30 + R() * 25, z = 6 - R() * 40; put(drums, x, 0.7, z, 0, R() * 6, Math.PI / 2, 0.9, 1, 0.9); }
+    for (let k = 0; k < 8; k++) { const x = -30 + R() * 25, z = 6 - R() * 40; if (Math.hypot(x - GX, z - GZ) < 7) continue; put(drums, x, 0.7, z, 0, R() * 6, Math.PI / 2, 0.9, 1, 0.9); }
     for (let k = 0; k < 60; k++) { const x = -40 + R() * 40, z = 14 - R() * 70, s = 0.5 + R() * 1.4; put(blocks, x, s * 0.35, z, (R() - 0.5) * 0.2, R() * 6, (R() - 0.5) * 0.2, s * (1 + R()), s * 0.7, s); }
     for (let k = 0; k < 26; k++) { const x = PX0 + R() * 70, z = FZ + 1.5 + R() * 4, s = 0.4 + R() * 0.8; if (x > SX0 - 1 && x < SX1 + 1) continue; put(blocks, x, s * 0.3, z, (R() - 0.5) * 0.3, R() * 6, (R() - 0.5) * 0.3, s * (1 + R()), s * 0.6, s); }
     const dm = new InstancedMesh(drum, matShaft, drums.length); drums.forEach((m, i) => dm.setMatrixAt(i, m)); scene.add(shadowy(dm));
-    const bg = boxMap(erode(new BoxGeometry(1, 1, 1, 4, 4, 4), 0.06, 2.5, 5), 1.2);
+    const bg = boxMap(erode(rbox(-0.5, 0.5, -0.5, 0.5, -0.5, 0.5, 0.04, 8), 0.05, 4.5, 5), 1.2); // worn edges, chipped faces
     const bm = new InstancedMesh(bg, matCap, blocks.length); blocks.forEach((m, i) => bm.setMatrixAt(i, m)); scene.add(shadowy(bm));
   }
 
   // ------------------------------------------------------------------ dry grass, pines and cypresses
   const grassU = { time: { value: 0 } };
   const grass = (() => {
-    // a tuft: nine blades fanning out from one root, each bending outward
-    const N = 3800, g = new BufferGeometry(), pos = [], uv = [], idx = [], segs = 3, rb = rng(12);
-    for (let k = 0; k < 13; k++) {
-      const a = rb() * Math.PI * 2, lean = 0.2 + rb() * 0.6, hh = 0.35 + rb() * 0.6, w0 = 0.014 + rb() * 0.012, base = pos.length / 3;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      for (let i = 0; i <= segs; i++) {
-        const t = i / segs, w = w0 * (1 - t * 0.85), off = lean * t * t * hh, y = hh * t * (1 - 0.15 * lean * t);
-        pos.push(ca * off - sa * w, y, sa * off + ca * w, ca * off + sa * w, y, sa * off - ca * w); uv.push(0, t, 1, t);
+    // cards: three crossed quads per plant, cut out of a drawn texture (dry grass tufts and grey wormwood shrubs)
+    const card = (u0, u1, n = 3) => {
+      const pos = [], uv = [], nor = [], idx = [];
+      for (let k = 0; k < n; k++) {
+        const a = k * Math.PI / n, ca = Math.cos(a) * 0.5, sa = Math.sin(a) * 0.5, b = pos.length / 3;
+        for (const [t, v] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { pos.push(ca * t, v, sa * t); uv.push(t < 0 ? u0 : u1, v); nor.push(ca * t * 0.6, 1, sa * t * 0.6); }
+        idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
       }
-      for (let i = 0; i < segs; i++) { const q = base + i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); }
-    }
-    g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new MeshStandardMaterial({ color: 0xc4ad80, roughness: 0.9, side: DoubleSide });
+      const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+      g.setAttribute('normal', new Float32BufferAttribute(nor, 3)); g.setIndex(idx); g.normalizeNormals(); return g;
+    };
+    const tex = T('plants', () => plantTex(81));
+    const m = new MeshStandardMaterial({ map: tex, alphaTest: 0.45, roughness: 0.95, side: DoubleSide });
     m.onBeforeCompile = (sh) => {
       sh.uniforms.time = grassU.time;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float time;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
           float gust = sin(time * 0.6 + ip.x * 0.05) * 0.5 + 0.5;
-          float sway = (sin(time * 1.9 + ip.x * 0.7 + ip.z * 0.4) * 0.5 + 0.3 + gust * 0.7) * 0.16;
-          transformed.x += sway * uv.y * uv.y; transformed.y -= abs(sway) * 0.2 * uv.y * uv.y;`);
+          float sway = (sin(time * 1.9 + ip.x * 0.7 + ip.z * 0.4) * 0.5 + 0.3 + gust * 0.7) * 0.09;
+          transformed.x += sway * uv.y * uv.y; transformed.z += sway * 0.4 * uv.y * uv.y * sin(time * 1.3 + ip.z);`);
+      // both faces of a card take the up-facing normal, so a tuft seen from behind is not black
+      sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
     };
     lit(m, 'pers-grass');
-    const mesh = new InstancedMesh(g, m, N), c = new Color(); let n = 0;
-    const clumpN = tnoise(5);
-    while (n < N) {
-      // clumps: along the foot of the platform, around the gate, and in patches on the terrace near us
-      const q = R(); let x, z, y = 0;
-      if (q < 0.3) { x = PX0 + R() * 60; z = FZ + 0.3 + Math.pow(R(), 2) * 3; }
-      else if (q < 0.45) { x = GX - 9 + R() * 18; z = GZ - 8 + R() * 16; }
-      else { x = -40 + R() * 72; z = 50 - Math.pow(R(), 0.6) * 62; }
-      if (clumpN(x * 0.35, z * 0.35) < 0.5 && q >= 0.3) continue;
-      if (x > SX0 - 0.5 && x < SX1 + 0.5 && z > FZ && z < FZ + 4.2) continue;
-      o.position.set(x, y, z); o.rotation.set((R() - 0.5) * 0.6, R() * Math.PI, (R() - 0.5) * 0.6);
-      const s = 0.35 + R() * 0.6; o.scale.set(s * (0.8 + R() * 0.5), s, s * (0.8 + R() * 0.5)); o.updateMatrix();
-      mesh.setMatrixAt(n, o.matrix); const tn = 0.7 + R() * 0.35, gr = R() < 0.25 ? 0.08 : 0; mesh.setColorAt(n, c.setRGB(tn * (1 - gr * 1.5), tn * (0.96 + gr), tn * (0.82 + gr * 0.5))); n++;
-    }
-    mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; scene.add(mesh);
+    const clumpN = tnoise(5), c = new Color();
+    const scatter = (geo, N, sMin, sMax, shrub) => {
+      const mesh = new InstancedMesh(geo, m, N); let n = 0, guard = 0;
+      while (n < N && guard++ < N * 40) {
+        // along the foot of the platform and the piers, around blocks, and in patches on the open terrace near us
+        const q = R(); let x, z;
+        if (q < 0.25) { x = PX0 + R() * 60; z = FZ + 0.2 + Math.pow(R(), 2) * 2.5; }
+        else if (q < 0.4) { x = GX - 9 + R() * 18; z = GZ - 8 + R() * 16; }
+        else { x = -45 + R() * 80; z = 52 - Math.pow(R(), 0.6) * 66; }
+        if (clumpN(x * 0.3, z * 0.3) < (shrub ? 0.6 : 0.52) && q >= 0.25) continue;
+        if (x > SX0 - 0.5 && x < SX1 + 0.5 && z > FZ && z < FZ + 4.2) continue;
+        if (Math.abs(x - HX) < 2.6 && Math.abs(z - HZ) < 2) continue;
+        o.position.set(x, 0, z); o.rotation.set((R() - 0.5) * 0.15, R() * Math.PI, (R() - 0.5) * 0.15);
+        const s = sMin + Math.pow(R(), 1.5) * (sMax - sMin); o.scale.set(s * (shrub ? 1.4 : 1.7) * (0.8 + R() * 0.4), s, s * (shrub ? 1.4 : 1.7) * (0.8 + R() * 0.4)); o.updateMatrix();
+        mesh.setMatrixAt(n, o.matrix); const tn = 0.78 + R() * 0.3; mesh.setColorAt(n, c.setRGB(tn, tn * (0.97 + R() * 0.05), tn * (0.92 + R() * 0.08))); n++;
+      }
+      mesh.count = n; mesh.instanceMatrix.needsUpdate = true; mesh.receiveShadow = true; scene.add(mesh); return mesh;
+    };
+    scatter(card(0, 0.5), 6500, 0.16, 0.48, false);
+    scatter(card(0.5, 1.0), 260, 0.3, 0.6, true);
     return m;
   })();
   const treeMat = new MeshStandardMaterial({ color: 0x3f4a2c, roughness: 0.95, flatShading: true });
@@ -404,7 +463,11 @@ function build(ctx) {
   sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
   const sc = sun.shadow.camera; sc.left = -95; sc.right = 95; sc.top = 95; sc.bottom = -95; sc.near = 1; sc.far = 400;
   sun.target.position.set(10, 0, -45); scene.add(sun, sun.target);
-  const sunDay = new Vector3(-120, 58, -8), sunNight = new Vector3(-70, 120, -40), sunNow = new Vector3(), sunLast = new Vector3();
+  // Looking east-north-east across the terrace, a morning sun stands over the mountain just left of centre; the moon
+  // at night in the same quarter. The light comes from the body on screen, so shadows fall toward us.
+  const SUN_NDC = [-0.2, 0.8];
+  const bodyDir = (nx, ny) => fwd.clone().addScaledVector(rgt, nx * Math.tan(MathUtils.degToRad(21)) * 1.6).addScaledVector(upv, ny * Math.tan(MathUtils.degToRad(21))).normalize();
+  const sunDay = bodyDir(...SUN_NDC).multiplyScalar(150), sunNight = sunDay.clone(), sunNow = new Vector3(), sunLast = new Vector3();
 
   // lamps: one in front of each standing column, two at each gate pier, at the stair and the doorways
   for (const [lx, lz] of [[-3.2, 6], [3.2, 6], [-1, 9]]) { const [x, z] = gateLocal(lx, lz); lampsA.world.push(new Vector3(x, 0.4, z)); }
@@ -414,14 +477,26 @@ function build(ctx) {
   if (/[?&]debug=1/.test(location.search)) window.__persepolis = { scene, sun, lampU, lampsA, lampsB, times: { ...times, total: Math.round(performance.now() - t0) } };
   const camPos = camP.clone(), camLook = camL.clone();
   let shadowFrames = 8; // the first frames always redraw the shadow map
+  let lastAspect = 0;
   return {
     camera: { pos: camPos, look: camLook, fov: 42 },
+    sky: { ndc: SUN_NDC },
     flock: { yMin: 24, yMax: 40, zMin: -95, zMax: -45 },
     update(t, dt, camera) {
       grassU.time.value = t;
-      // narrow screens: step back so the columns on both sides still frame the middle
-      const a = camera.aspect, back = a < 1 ? MathUtils.clamp((1 - a) * 48, 0, 26) : 0;
-      camPos.set(camP.x + 2 * (back / 26), camP.y + back * 0.03, camP.z + back); camLook.set(camL.x + 2 * (back / 26), camL.y + back * 0.42, camL.z);
+      // a tall narrow screen gets the upright view of the Gate itself, as the classic photographs take it: both
+      // bull-men, the piers and a column of the gate's hall against the sky. The sun stays at the same place on
+      // screen, so the light is worked out again from the camera actually used.
+      const a = camera.aspect, tall = a < 0.8;
+      if (tall) { camPos.set(6, 1.8, 20); camLook.set(-12, 7.5, 0); } else { camPos.copy(camP); camLook.copy(camL); }
+      if (a !== lastAspect) {
+        lastAspect = a;
+        const f = camLook.clone().sub(camPos).normalize(), r = new Vector3().crossVectors(f, new Vector3(0, 1, 0)).normalize(), u = new Vector3().crossVectors(r, f);
+        const th = Math.tan(MathUtils.degToRad(42 * (tall ? 1.3 : 1) / 2));
+        sunDay.copy(f).addScaledVector(r, SUN_NDC[0] * th * a).addScaledVector(u, SUN_NDC[1] * th).normalize().multiplyScalar(150); sunNight.copy(sunDay);
+        sun.target.position.set(tall ? -8 : 10, 0, tall ? -10 : -45); shadowFrames = 3;
+      }
+      if (window.__persepolis?.cam) { camPos.fromArray(window.__persepolis.cam[0]); camLook.fromArray(window.__persepolis.cam[1]); }
       camera.updateMatrixWorld();
       const vm = camera.matrixWorldInverse;
       for (const G of [lampsA, lampsB]) G.world.forEach((p, i) => G.view[i].copy(p).applyMatrix4(vm));
@@ -429,22 +504,22 @@ function build(ctx) {
     },
     applyColors(col, night) {
       // sky fill and bounce from the warm ground; the main key light is replaced by our shadow-casting sun
-      lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), 0.35);
-      lights.hemi.groundColor.set(night > 0.5 ? 0x1a1814 : 0xb89c78).lerp(col.hill2, 0.15);
-      lights.hemi.intensity = MathUtils.lerp(0.5, 0.5, night);
+      lights.hemi.color.copy(col.sky1).lerp(new Color(0xfff4e6), 0.6);
+      lights.hemi.groundColor.set(night > 0.5 ? 0x1a1814 : 0xc29a6c).lerp(col.hill2, 0.15);
+      lights.hemi.intensity = MathUtils.lerp(0.8, 0.2, night);
       lights.back.intensity = MathUtils.lerp(0.35, 0.25, night);
       lights.key.intensity = 0;
       sunNow.lerpVectors(sunDay, sunNight, night);
       sun.position.copy(sun.target.position).add(sunNow);
-      sun.color.set(0xffe2b8).lerp(new Color(0x9fb6ff).lerp(col.moon, 0.25), night);
-      sun.intensity = MathUtils.lerp(5.6, 0.55, night);
+      sun.color.set(0xfff0dc).lerp(new Color(0x9fb6ff).lerp(col.moon, 0.25), night);
+      sun.intensity = MathUtils.lerp(4.4, 0.42, night);
       if (sunLast.distanceToSquared(sunNow) > 1e-4 || shadowFrames > 0) { sunLast.copy(sunNow); renderer.shadowMap.needsUpdate = true; shadowFrames--; }
-      lampU.lampK.value = night * night * 3.2;
+      lampU.lampK.value = night * night * 6.0;
       scene.fog.density = MathUtils.lerp(0.0011, 0.0015, night);
-      mtnMat.color.set(0xffffff).lerp(col.sky3, 0.08);
+      mtnMat.color.set(0xffffff); hazeU.hazeCol.value.copy(col.sky3).lerp(new Color(0xc9bba6), 0.4 * (1 - night)); hazeU.hazeK.value = MathUtils.lerp(0.00042, 0.0006, night);
       haze.color.copy(col.sky3); haze.opacity = MathUtils.lerp(0.4, 0.25, night);
       treeMat.color.set(night > 0.5 ? 0x1d2418 : 0x3a4428);
-      grass.color.set(0xc4ad80).multiplyScalar(MathUtils.lerp(1, 0.6, night));
+      grass.color.setScalar(MathUtils.lerp(1, 0.6, night));
     },
   };
 }
