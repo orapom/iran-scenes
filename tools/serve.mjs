@@ -1,8 +1,8 @@
-// A tiny static server for dist/:  node tools/serve.mjs [port]   (default 8102)
+// A tiny static server for dist/:  node tools/serve.mjs [port] [folder]   (default 8102, dist)
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-const root = new URL('../dist/', import.meta.url).pathname, port = Number(process.argv[2] || 8102);
+const root = new URL(`../${process.argv[3] || 'dist'}/`, import.meta.url).pathname, port = Number(process.argv[2] || 8102);
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
 createServer(async (req, res) => {
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
