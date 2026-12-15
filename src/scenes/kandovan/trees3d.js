@@ -4,20 +4,20 @@
 // the whole crown leans slowly, each clump flutters on its own. Two instanced draws for all of them (wood, leaves).
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
+  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter, MathUtils,
 } from 'three';
 import { rng } from '../../tex.js';
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
-  walnut: { rx: 0.42, ry: 0.3, cy: 0.62, n: 46, cs: 0.2, limbs: 5, bark: [0.55, 0.53, 0.49] },
+  walnut: { rx: 0.44, ry: 0.32, cy: 0.62, n: 50, cs: 0.17, limbs: 0, bark: [0.55, 0.53, 0.49] },
   oak: { rx: 0.36, ry: 0.32, cy: 0.62, n: 42, cs: 0.19, limbs: 5, bark: [0.36, 0.33, 0.29] },
   beech: { rx: 0.34, ry: 0.36, cy: 0.6, n: 44, cs: 0.18, limbs: 4, bark: [0.52, 0.52, 0.5] },
   beech2: { rx: 0.32, ry: 0.38, cy: 0.6, n: 42, cs: 0.18, limbs: 4, bark: [0.5, 0.5, 0.48] },
   hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.45, 0.45, 0.43] },
   alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.3, 0.29, 0.28] },
-  poplar: { rx: 0.11, ry: 0.44, cy: 0.54, n: 34, cs: 0.1, limbs: 0, bark: [0.55, 0.55, 0.5] },
-  willow: { rx: 0.48, ry: 0.36, cy: 0.58, n: 48, cs: 0.2, limbs: 5, bark: [0.4, 0.37, 0.32] },
+  poplar: { rx: 0.1, ry: 0.44, cy: 0.54, n: 40, cs: 0.075, limbs: 0, bark: [0.66, 0.66, 0.6] },
+  willow: { rx: 0.48, ry: 0.36, cy: 0.58, n: 52, cs: 0.17, limbs: 0, bark: [0.4, 0.37, 0.32] },
   bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.3, 0.27, 0.22] },
 };
 
@@ -26,9 +26,9 @@ function leafTexture() {
   // twigs first, then leaves: pointed ovals in many tones of near-white (the instance colour gives the green)
   g.strokeStyle = 'rgba(70,60,45,1)'; g.lineWidth = 2;
   for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(S / 2, S / 2); g.lineTo(S / 2 + (r() - 0.5) * S * 0.9, S / 2 + (r() - 0.5) * S * 0.9); g.stroke(); }
-  for (let k = 0; k < 230; k++) {
-    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.7) * S * 0.44, x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
-    const L = 150 + r() * 105, len = 9 + r() * 9, rot = r() * Math.PI * 2;
+  for (let k = 0; k < 300; k++) {
+    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.85) * S * 0.46, x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
+    const L = 140 + r() * 115, len = 6 + r() * 7, rot = r() * Math.PI * 2;
     g.save(); g.translate(x, y); g.rotate(rot);
     g.fillStyle = `rgb(${Math.round(L * 0.92)},${Math.round(L)},${Math.round(L * 0.8)})`;
     g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -len * 0.55, len, 0); g.quadraticCurveTo(0, len * 0.55, -len, 0); g.fill();
@@ -118,26 +118,47 @@ export function trees3d(patchMist = (m) => m) {
           wood.push({ a: new Vector3(t.x, y0, t.z), b: new Vector3(t.x + Math.cos(ang) * rx * out, C.y + ry * R(-0.1, 0.5), t.z + Math.sin(ang) * rx * out), r0: tr * 0.45, r1: tr * 0.12, wind, col: S.bark });
         }
       }
-      // clumps: mostly near the crown's surface (a shell), a few inside; poplar a tall column
-      for (let k = 0, N = Math.round(S.n * 1.7); k < N; k++) {
+      // the crown is a few lobes (big limbs, each with its own mass of leaves) with gaps between them where the sky
+      // and the limbs show; a poplar is one tall column tapering to a point; a willow's lobes hang
+      const lobes = [];
+      if (t.kind === 'poplar') {
+        const nL = 5 + Math.floor(r() * 3);
+        for (let k = 0; k < nL; k++) {
+          const v = k / (nL - 1), yy = t.y + h * (0.22 + 0.74 * v), rr = rx * (0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, 0.15 + v * 0.95))) * (v > 0.85 ? 0.6 : 1);
+          lobes.push({ c: new Vector3(t.x + R(-0.25, 0.25) * rx, yy, t.z + R(-0.25, 0.25) * rx), r: Math.max(0.5, rr), ry: h * 0.12 });
+        }
+      } else {
+        const nL = 3 + Math.floor(r() * 4);
+        for (let k = 0; k < nL; k++) {
+          const a = (k / nL) * 6.28 + R(-0.5, 0.5), out = k === 0 ? 0 : R(0.35, 0.65);
+          const lr = (k === 0 ? R(0.5, 0.65) : R(0.38, 0.55)) * rx;
+          lobes.push({ c: new Vector3(C.x + Math.cos(a) * rx * out, C.y + ry * (k === 0 ? R(0.1, 0.4) : R(-0.4, 0.35)), C.z + Math.sin(a) * rx * out), r: lr, ry: lr * (t.kind === 'willow' ? 1.05 : 0.85) });
+        }
+        if (t.kind !== 'bush') for (const L of lobes) {   // a limb to each lobe
+          const tr = Math.max(0.12, h * 0.026);
+          wood.push({ a: new Vector3(t.x, t.y + h * R(0.3, 0.45), t.z), b: L.c.clone().add(new Vector3(0, -L.ry * 0.2, 0)), r0: tr * 0.5, r1: tr * 0.15, wind, col: S.bark });
+        }
+      }
+      const nPer = Math.round(S.n * (t.kind === 'poplar' ? 2.2 : 2.8) / lobes.length);
+      for (const L of lobes) for (let k = 0; k < nPer; k++) {
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
-        const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.55, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
-        if (y < -0.55) y = -0.55 + (y + 0.55) * 0.3;   // the crown's underside is flatter
-        const p = new Vector3(C.x + x * rx, C.y + y * ry, C.z + z * rx);
-        // shade: deep and low is dark, the lit side bright
-        d.set(x, y * 0.8 + 0.25, z).normalize();
-        const lit = Math.max(0, d.dot(lightDir)), ao = 0.5 + 0.5 * sh, low = 0.72 + 0.28 * (y * 0.5 + 0.5);
-        const k2 = ao * low * (0.8 + 0.35 * lit) * R(0.85, 1.12);
-        const s = h * S.cs * 1.45 * R(0.75, 1.25) * (t.kind === 'poplar' ? 1.6 : 1);
+        const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.45, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
+        if (y < -0.5 && t.kind !== 'willow') y = -0.5 + (y + 0.5) * 0.3;
+        const p = new Vector3(L.c.x + x * L.r, L.c.y + y * L.ry, L.c.z + z * L.r);
+        // shade by where the clump sits in the whole crown: deep and low is dark, the sunlit side bright
+        d.subVectors(p, C).normalize(); d.y = d.y * 0.8 + 0.25; d.normalize();
+        const lit = Math.max(0, d.dot(lightDir)), ao = 0.45 + 0.55 * sh, low = 0.7 + 0.3 * MathUtils.clamp((p.y - t.y) / (h * 0.9), 0, 1);
+        const k2 = ao * low * (0.75 + 0.45 * lit) * R(0.82, 1.14);
+        const s = h * S.cs * (t.kind === 'poplar' ? 2.1 : 1.35) * R(0.7, 1.2);
         q.setFromAxisAngle(up, r() * 6.28);
-        leaves.push({ p, s, q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: C, wind: [...wind, r()] });
+        leaves.push({ p, s, sy: t.kind === 'willow' ? R(1.4, 2.0) : t.kind === 'poplar' ? R(1.2, 1.6) : 1, q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: C, wind: [...wind, r()] });
       }
     }
     // leaves
     const lg = clumpGeometry(), lm = new InstancedMesh(lg, leafMat, leaves.length), o = new Object3D(), col = new Color();
     const cen = new Float32Array(leaves.length * 3), wnd = new Float32Array(leaves.length * 4);
     leaves.forEach((L, i) => {
-      o.position.copy(L.p); o.quaternion.copy(L.q); o.scale.setScalar(L.s); o.updateMatrix(); lm.setMatrixAt(i, o.matrix); lm.setColorAt(i, col.setRGB(...L.c));
+      o.position.copy(L.p); o.quaternion.copy(L.q); o.scale.set(L.s, L.s * L.sy, L.s); o.updateMatrix(); lm.setMatrixAt(i, o.matrix); lm.setColorAt(i, col.setRGB(...L.c));
       cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
     });
     lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));

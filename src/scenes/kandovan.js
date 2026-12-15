@@ -40,7 +40,7 @@ export default {
   label: { province: 'آذربایجان شرقی', city: 'اسکو', place: 'کندوان' },
   build(ctx) {
     const { scene, rng, noise2, fbm, renderer } = ctx;
-    const t0 = performance.now();
+    const t0 = performance.now(), MK = {}; let tl = t0; const mk = (n) => { const t = performance.now(); MK[n] = Math.round(t - tl); tl = t; };
     scene.fog.near = 160; scene.fog.far = 2600;
     ctx.camera.near = 1; ctx.camera.far = 3000; ctx.camera.updateProjectionMatrix();
     const hn = noise2(2101, 256), vn = noise2(2102, 64), cn = noise2(2103, 64);
@@ -66,7 +66,8 @@ export default {
     const tuff = tuffTextures(), walls3 = wallTextures(), win = windowTextures(), ground = groundTextures();
 
     // ---------------------------------------------------------------- the cones
-    const TUFF = ['#c9b89f', '#c2b29c', '#cfbfa6', '#bba996', '#c6b6a0', '#cbbca4', '#bdad99', '#d2c3ab'].map((h) => new Color(h));
+    // grey-tan to brownish, a few greyer, a few warmer (the sunlit photos read about (175,160,138) on the lit flanks)
+    const TUFF = ['#b4a691', '#aa9c88', '#b8aa94', '#a39684', '#ad9e86', '#b2a68f', '#9f9282', '#bcae98', '#a89a8c', '#b09c82'].map((h) => new Color(h));
     const cones = [];
     // the cones stand in clusters: one big blunt cone with smaller ones fused to its flanks, the clusters packed side
     // by side along the band with gaps where the houses climb up between them; a back row whose tops show against the
@@ -75,7 +76,7 @@ export default {
     const addCone = (x, s, H, Rk, col, y0off = 0) => {
       const z = zOf(x, s), y0 = heightAt(x, z) - 2.4 + y0off;
       if (!inView(x, y0 + H * 0.5, z, 0.25)) return null;
-      const c = { x, z, y0, H, R: H * Rk, blunt: R(0.28, 0.7), lean: [R(-0.05, 0.05), R(0.03, 0.12)], rng: rng(Math.floor(r() * 1e9)), col };
+      const c = { x, z, y0, H, R: H * Rk, blunt: R(0.3, 0.75), lean: [R(-0.09, 0.09), R(0.02, 0.15)], rng: rng(Math.floor(r() * 1e9)), col };
       cones.push(c); return c;
     };
     const tuffCol = () => { const c = TUFF[Math.floor(r() * TUFF.length)].clone().multiplyScalar(R(0.94, 1.05)); return [c.r, c.g, c.b]; };
@@ -91,10 +92,19 @@ export default {
     }
     for (let x = -240; x < 240; x += R(9, 16)) { if (r() > band(x) * 0.8) continue; addCone(x, R(108, 124), R(10, 17), R(0.42, 0.55), tuffCol(), -1); }   // the back row
     for (let x = -220; x < 220; x += R(14, 30)) { if (r() > 0.5) continue; addCone(x, R(58, 72), R(6.5, 11), R(0.4, 0.52), tuffCol()); }       // lone ones among the houses
-    const coneSys = makeCones(cones, (x, y) => fbm(vn, x, y, 3));
-    const coneOwner = (i) => cones[Math.floor(i / coneSys.perCone)];
-    bakeShadows(coneSys.geometry, coneSys.inside, KEY, 0.5, coneOwner);
+    // more cones scattered up the slope above the village, alone or in twos and threes, smaller with height
+    for (let k = 0; k < 40; k++) {
+      const x = R(-260, 260), s = R(132, 250), H = R(5, 13) * (1.3 - (s - 132) / 250), col = tuffCol();
+      if (fbm(cn, x * 0.01 + 9, s * 0.01, 2) < 0.45) continue;
+      const n = r() < 0.5 ? 1 : 2 + Math.floor(r() * 2);
+      for (let j = 0; j < n; j++) addCone(x + R(-1, 1) * H * 0.5 * j, s + R(-3, 3) * j, H * (j ? R(0.5, 0.85) : 1), R(0.4, 0.55), col, -0.5);
+    }
+    mk('cones0');
+    const coneSys = makeCones(cones, (x, y) => fbm(vn, x, y, 3), CAM.pos);
+    mk('makeCones');
+    bakeShadows(coneSys.geometry, coneSys.inside, KEY, 0.5, coneSys.owner);
 
+    mk('cones');
     // ---------------------------------------------------------------- night lamps (their light is baked per vertex)
     const lamps = [];   // {x, y, z, I, L (reach), c: [r,g,b], post}
     const SODIUM = [1.0, 0.56, 0.2], WHITE = [0.78, 0.84, 1.0];
@@ -144,8 +154,8 @@ export default {
     const pad = 2 / 512;
     const cellUV = (cell) => { const [cu, cv] = win.cell(cell); const W = 0.25 - 2 * pad, H = 0.5 - 2 * pad; return [[cu + pad, cv + pad], [cu + pad + W, cv + pad], [cu + pad + W, cv + pad + H], [cu + pad, cv + pad + H]]; };
     const winQuad = (cell, x0, x1, y0, y1, z, lit, seed) => wins.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], cellUV(cell), white, { aLit: lit, aSeed: seed });
-    const BRICK = ['#8a7464', '#806c5e', '#8e786a', '#7a675a', '#857060'], STONEC = ['#9a8f80', '#8f8576', '#a39684', '#968b7d'], MUD = ['#a99680', '#a38f75', '#b3a189', '#9c8a74', '#bab2a4', '#c4beb2'];
-    const ROOF = [[0.62, 0.58, 0.53], [0.7, 0.66, 0.6], [0.55, 0.52, 0.48], [0.74, 0.72, 0.68]];
+    const BRICK = ['#86685a', '#7c6052', '#8e7262', '#735a4e', '#8a6c58'], STONEC = ['#a09584', '#958a7b', '#a89a86', '#9a8e7f', '#8c8274'], MUD = ['#ad9a80', '#a38f75', '#b6a385', '#9c8a72', '#b8ab96', '#a8977c'];
+    const ROOF = [[0.58, 0.52, 0.45], [0.64, 0.58, 0.5], [0.52, 0.48, 0.43], [0.68, 0.66, 0.62], [0.5, 0.45, 0.4]];
     const nearCone = (x, z, m) => cones.some((c) => Math.hypot(c.x - x, c.z - z) < c.R * 0.95 + m);
 
     function house(xc, sc, w, D, floors) {
@@ -154,55 +164,89 @@ export default {
       // the back sits on the slope; the front falls away, so the house shows a stone plinth storey in front
       const yBack = heightAt(xc, zc - D / 2), yFront = heightAt(xc, zc + D / 2);
       const O = new Vector3(xc, yBack, zc + D / 2);
-      const H = floors * 3.0, top = H + 0.25, hw = w / 2, drop = Math.max(0.5, yBack - yFront + 0.6);
+      const fh = R(2.7, 3.1), H = floors * fh, top = H + 0.25, hw = w / 2, drop = Math.max(0.5, yBack - yFront + 0.6);
       if (!inView(xc, yBack + H / 2, zc, 0.1) && !inView(xc - hw, yBack + H, zc, 0.1) && !inView(xc + hw, yBack, zc, 0.1)) return null;
-      if (nearCone(xc, zc, hw * 0.7)) return null;
+      // houses lean against the cones' feet, but do not stand inside a cone's middle
+      if (cones.some((c) => Math.hypot(c.x - xc, c.z - zc) < c.R * 0.55 + hw * 0.3)) return null;
       for (const G of [...wallG, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
-      const kind = r() < 0.45 ? WALL.brick : r() < 0.5 ? WALL.stone : WALL.mud;
-      const tint = new Color(pick(kind === WALL.brick ? BRICK : kind === WALL.stone ? STONEC : MUD)).multiplyScalar(R(0.9, 1.07));
-      const uo = r() * 6;
+      // rubble stone laid in mud and mud-plastered walls are the old village; dull fired brick the newer storeys
+      const q = r(), kind = q < 0.4 ? WALL.stone : q < 0.72 ? WALL.mud : WALL.brick;
+      const tintOf = (k) => new Color(pick(k === WALL.brick ? BRICK : k === WALL.stone ? STONEC : MUD)).multiplyScalar(R(0.88, 1.06));
+      const tint = tintOf(kind), uo = r() * 6;
       const wuv = (f, x, y, z) => [((f === 'f' ? x : z) + uo) / 6, y / 4];
-      const ao = (f, y) => (f === 'f' ? 1 : 0.8) * (y < 0.4 ? 0.75 : 1) * (y > H - 0.6 ? 0.82 : 1);
-      wallG[kind].box(-hw, hw, 0, H, -D, 0, 'flr', wuv, (f, x, y) => { const a = ao(f, y); return [tint.r * a, tint.g * a, tint.b * a]; });
+      const ao = (f, y, h0) => (f === 'f' ? 1 : 0.8) * (y < 0.4 ? 0.75 : 1) * (y > h0 - 0.5 ? 0.85 : 1);
+      // a stone ground storey under a brick or mud upper one, on many
+      const split = floors > 1 && kind !== WALL.stone && r() < 0.55 ? fh : 0;
+      if (split) { const st0 = tintOf(WALL.stone); wallG[WALL.stone].box(-hw, hw, 0, split, -D, 0, 'flr', wuv, (f, x, y) => { const a = ao(f, y, split + 9); return [st0.r * a, st0.g * a, st0.b * a]; }); }
+      wallG[kind].box(-hw, hw, split, H, -D, 0, 'flr', wuv, (f, x, y) => { const a = ao(f, y, H); return [tint.r * a, tint.g * a, tint.b * a]; });
       // the plinth below the back's ground line: rubble stone
-      const st = new Color(pick(STONEC)).multiplyScalar(R(0.85, 1));
+      const st = tintOf(WALL.stone).multiplyScalar(0.92);
       wallG[WALL.stone].box(-hw - 0.1, hw + 0.1, -drop, 0.02, -D, 0.1, 'flr', wuv, (f) => { const a = f === 'f' ? 0.9 : 0.72; return [st.r * a, st.g * a, st.b * a]; });
-      // the flat roof: packed earth or concrete on timber, a thin overhang; now and then a blue tarp or a hay pile
-      const rt = pick(ROOF), o = R(0.15, 0.4);
+      // the flat roof: packed earth (brown-grey) or a newer concrete/bitumen slab, a thin uneven overhang
+      const rt = pick(ROOF).map((v) => v * R(0.9, 1.05)), o = R(0.1, 0.35);
       const ruv = (f, x, y, z) => [(O.x + x) / 6, (O.z + z) / 6];
-      roofs.box(-hw - o, hw + o, H, top, -D - 0.1, o, 'flrt', ruv, (f) => f === 't' ? rt : [rt[0] * 0.7, rt[1] * 0.7, rt[2] * 0.7]);
-      if (r() < 0.12) { const tx = R(-hw + 1, hw - 3), tz = -R(1, D - 3); roofs.box(tx, tx + R(1.5, 3), top, top + 0.15, tz - R(1.5, 2.5), tz, 'flrt', ruv, () => [0.16, 0.36, 0.62]); }
-      if (r() < 0.12) { const tx = R(-hw + 1, hw - 2), tz = -R(1.5, D - 2); roofs.box(tx, tx + 1.6, top, top + R(0.8, 1.4), tz - 1.6, tz, 'flrt', ruv, () => [0.62, 0.52, 0.34]); }
-      // windows, floor by floor; a door below
-      const n = Math.max(1, Math.floor(w / R(2.2, 3.0))), cellW = pick([CELL.white, CELL.white, CELL.blue, CELL.wood, CELL.wood]);
+      roofs.box(-hw - o, hw + o, H, top, -D - 0.1, o, 'flrt', ruv, (f) => f === 't' ? rt : [rt[0] * 0.65, rt[1] * 0.65, rt[2] * 0.65]);
+      const wood = [0.3, 0.22, 0.15].map((v) => v * R(0.85, 1.15));
+      // timber joist ends poking out under the roof of the old houses
+      if (kind !== WALL.brick && r() < 0.6) for (let x = -hw + 0.4; x < hw - 0.2; x += R(0.5, 0.8)) roofs.box(x, x + 0.14, H - 0.2, H - 0.04, 0, 0.3, 'flrtd', ruv, () => wood);
+      // a low parapet on some
+      if (r() < 0.3) roofs.box(-hw, hw, top, top + 0.45, -0.25, 0, 'flrt', ruv, () => [tint.r * 0.9, tint.g * 0.9, tint.b * 0.9]);
+      // a room set back on the roof
+      let roofTop = top;
+      if (r() < 0.28 && w > 6) {
+        const rw = R(2.5, Math.min(5, w - 2)), rx = R(-hw, hw - rw), rd = R(2.5, D - 1.5);
+        const t2 = tintOf(r() < 0.5 ? kind : WALL.mud);
+        wallG[r() < 0.5 ? kind : WALL.mud].box(rx, rx + rw, top, top + 2.5, -D + 0.3, -D + 0.3 + rd, 'flr', wuv, (f, x, y) => { const a = (f === 'f' ? 1 : 0.8); return [t2.r * a, t2.g * a, t2.b * a]; });
+        roofs.box(rx - 0.15, rx + rw + 0.15, top + 2.5, top + 2.7, -D + 0.15, -D + 0.45 + rd, 'flrt', ruv, (f) => f === 't' ? rt : [rt[0] * 0.65, rt[1] * 0.65, rt[2] * 0.65]);
+        roofTop = top + 2.7;
+      }
+      // roof clutter: water tanks, a satellite dish, a stove pipe, firewood or hay, a blue tarp, washing on a line
+      const onRoof = () => [R(-hw + 0.6, hw - 0.8), -R(0.8, D - 0.8)];
+      if (r() < 0.35) { const [tx, tz] = onRoof(), tc = pick([[0.85, 0.85, 0.82], [0.25, 0.45, 0.7], [0.75, 0.75, 0.72], [0.5, 0.52, 0.55]]); roofs.box(tx, tx + 0.9, top, top + 1.0, tz - 0.9, tz, 'flrt', ruv, (f) => f === 't' ? tc : tc.map((v) => v * 0.8)); }
+      if (r() < 0.3) { const [tx, tz] = onRoof(); roofs.box(tx, tx + 0.06, top, top + 0.9, tz, tz + 0.06, 'flr', ruv, () => [0.3, 0.3, 0.3]); roofs.box(tx - 0.35, tx + 0.4, top + 0.6, top + 1.3, tz + 0.1, tz + 0.16, 'fb', ruv, () => [0.82, 0.82, 0.8]); }
+      if (r() < 0.4) { const [tx, tz] = onRoof(); roofs.box(tx, tx + 0.12, top, top + R(1, 1.8), tz, tz + 0.12, 'flr', ruv, () => [0.28, 0.27, 0.26]); }
+      if (r() < 0.25) { const [tx, tz] = onRoof(), hy = pick([[0.62, 0.52, 0.34], [0.4, 0.3, 0.2]]); roofs.box(tx - 0.8, tx + R(0.6, 1.6), top, top + R(0.5, 1.2), tz - 1.2, tz, 'flrt', ruv, () => hy.map((v) => v * R(0.85, 1.1))); }
+      if (r() < 0.14) { const [tx, tz] = onRoof(); roofs.box(tx - 1, tx + R(1, 2.5), top, top + 0.12, tz - R(1.5, 2.5), tz, 'flrt', ruv, () => [0.16, 0.36, 0.62]); }
+      if (r() < 0.1) { // washing: a few bright cloths hung along the front edge of the roof
+        const y = top + 0.9; let x = R(-hw + 0.3, 0);
+        for (let k = 0, nn = 2 + Math.floor(r() * 5); k < nn && x < hw - 0.5; k++) { const cw = R(0.35, 0.9), cc = pick([[0.75, 0.15, 0.15], [0.2, 0.35, 0.7], [0.85, 0.85, 0.8], [0.8, 0.6, 0.2], [0.35, 0.55, 0.3], [0.55, 0.2, 0.45]]); roofs.box(x, x + cw, y - R(0.5, 0.9), y, -0.3, -0.25, 'fb', ruv, () => cc); x += cw + R(0.05, 0.3); }
+      }
+      // windows, floor by floor, not quite in rows and of mixed sizes; a door below
+      const n = Math.max(1, Math.floor(w / R(2.4, 3.4))), cellW = kind === WALL.brick ? pick([CELL.white, CELL.white, CELL.blue, CELL.wood]) : pick([CELL.wood, CELL.wood, CELL.blue, CELL.white]);
       for (let f = 0; f < floors; f++) {
-        const y0 = f * 3 + 0.9, ww = R(0.9, 1.25), wh = R(1.2, 1.5);
+        const y0 = f * fh + R(0.8, 1.0);
         for (let k = 0; k < n; k++) {
-          const x = -hw + (k + 0.5) * w / n - ww / 2;
+          const ww = R(0.8, 1.3), wh = R(1.0, 1.5);
+          const x = -hw + (k + 0.5) * w / n - ww / 2 + R(-0.4, 0.4);
           if (f === 0 && k === 0 && r() < 0.7) { winQuad(r() < 0.6 ? CELL.door : CELL.bdoor, x, x + 1.0, 0.02, 2.1, 0.03, 0, 0); continue; }
-          if (r() < 0.1) continue;
-          const lit = r() < 0.38 ? 1 : 0, seed = r();
+          if (r() < 0.18) continue;
+          const lit = r() < 0.3 ? 1 : 0, seed = r();
           winQuad(r() < 0.85 ? cellW : CELL.wood, x, x + ww, y0, y0 + wh, 0.03, lit, seed);
           if (lit) { const p = wins.w(x + ww / 2, y0 + wh / 2, 0.5); lights.push(p[0], p[1], p[2], seed); }
         }
       }
-      // a wooden balcony on the top floor of some
-      if (floors > 1 && r() < 0.28) {
-        const fy = (floors - 1) * 3, bx = Math.min(hw - 0.3, R(1.5, 3)), cx = R(-hw + bx, hw - bx), bd = 1.0;
-        const wood = [0.33, 0.24, 0.17];
-        roofs.box(cx - bx, cx + bx, fy - 0.15, fy + 0.02, 0, bd, 'flrtd', ruv, () => wood);
+      // a wooden balcony on an upper floor of many: plank floor, rail, posts down to the ground or brackets,
+      // sometimes a sloping sheet roof over it
+      if (floors > 1 && r() < 0.45) {
+        const bf = 1 + Math.floor(r() * (floors - 1)), fy = bf * fh, bx = Math.min(hw - 0.3, R(1.5, 3.5)), cx = R(-hw + bx, hw - bx), bd = R(0.9, 1.4);
+        roofs.box(cx - bx, cx + bx, fy - 0.18, fy + 0.02, 0, bd, 'flrtd', ruv, () => wood);
         wins.quad([cx - bx, fy, bd], [cx + bx, fy, bd], [cx + bx, fy + 1.0, bd], [cx - bx, fy + 1.0, bd], [0, 0, 1], cellUV(CELL.rail), white, { aLit: 0, aSeed: 0 });
-        for (const px of [cx - bx, cx + bx]) roofs.box(px - 0.06, px + 0.06, fy - 2.6, fy + 1.0, bd - 0.12, bd, 'flr', ruv, () => wood);
+        const toGround = r() < 0.6;
+        for (let px = cx - bx; px <= cx + bx + 0.01; px += toGround ? bx : 2 * bx) roofs.box(px - 0.07, px + 0.07, toGround ? -drop : fy - 1.2, fy + (r() < 0.4 ? 2.4 : 1.0), bd - 0.14, bd, 'flr', ruv, () => wood);
+        if (r() < 0.4) roofs.box(cx - bx - 0.2, cx + bx + 0.2, fy + 2.35, fy + 2.45, -0.1, bd + 0.3, 'flrtd', ruv, () => pick([[0.55, 0.57, 0.58], [0.45, 0.32, 0.25], [0.2, 0.4, 0.55]]));
       }
-      const rec = { xc, zc, w, D, yTop: yBack + top, yFront, O, Rv, Fv }; houses.push(rec); return rec;
+      // an outside stair of stone to the upper floor on some
+      if (floors > 1 && r() < 0.25) { const sx = r() < 0.5 ? -hw - 1.2 : hw; for (let k = 0; k < 8; k++) wallG[WALL.stone].box(sx, sx + 1.2, -drop, k * fh / 8 + 0.2, -D + k * 0.35 + 1, -D + k * 0.35 + 1.4, 'flrt', wuv, (f) => { const a = f === 't' ? 1 : 0.8; return [st.r * a, st.g * a, st.b * a]; }); }
+      const rec = { xc, zc, w, D, yTop: yBack + roofTop, yFront, O, Rv, Fv }; houses.push(rec); return rec;
     }
 
+    mk('housefn');
     // the rows of houses up the slope; the lowest rows along the road are denser and taller
-    for (let s = 13; s < 92; s += R(5.5, 7.5)) {
+    for (let s = 13; s < 100; s += R(5.5, 7.5)) {
       let x = -235 + R(0, 6);
       while (x < 235) {
         const w = R(5, 10.5), xc = x + w / 2, gap = fbm(vn, xc * 0.03 + 5, s * 0.05, 2);
-        const keep = s < 70 ? 0.97 : 0.95 - (s - 70) / 30;
+        const keep = s < 70 ? 0.97 : 0.95 - (s - 70) / 36;
         if (gap > 0.68 || r() > keep) {
           if (s < 60 && r() < 0.35) trees.push({ x: xc + R(-2, 2), z: zOf(xc, s) - R(0, 3), kind: pick(['walnut', 'willow', 'poplar']), h: R(8, 14) });
           x += w * R(0.6, 1.3); continue;
@@ -232,9 +276,15 @@ export default {
         wins.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
         const door = k === 0 && r() < 0.7;
         const cell = door ? (r() < 0.75 ? CELL.door : CELL.bdoor) : r() < 0.3 ? CELL.cave : pick([CELL.wood, CELL.wood, CELL.white, CELL.blue]);
-        const ww = door ? 1.0 : R(0.8, 1.15), wh = door ? 1.9 : R(1.0, 1.3), lit = cell !== CELL.door && cell !== CELL.bdoor && r() < 0.5 ? 1 : 0, seed = r();
+        const ww = door ? 1.0 : R(0.8, 1.15), wh = door ? 1.9 : R(1.0, 1.3), lit = cell !== CELL.door && cell !== CELL.bdoor && r() < 0.3 ? 1 : 0, seed = r();
         if (!inView(O.x, O.y, O.z, 0.05)) continue;
         winQuad(cell, -ww / 2, ww / 2, door ? -0.6 : 0, door ? 1.3 : wh, 0.25, lit, seed);
+        if (door) { // rough stone steps down from the door, and a timber lintel over it
+          const G = wallG[WALL.stone]; G.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
+          const sc = new Color(pick(STONEC)).multiplyScalar(R(0.85, 1)), nst = 3 + Math.floor(r() * 5), sw = R(1.1, 1.6);
+          for (let j = 0; j < nst; j++) G.box(-sw / 2 + R(-0.1, 0.1), sw / 2 + R(-0.1, 0.1), -0.6 - (j + 1) * 0.3 - 1, -0.6 - j * 0.3, 0.1 + j * 0.38, 0.5 + j * 0.38, 'flrt', (f, x, y, z) => [x / 6, (y + z) / 4], (f) => { const a = f === 't' ? 1 : 0.78; return [sc.r * a, sc.g * a, sc.b * a]; });
+          roofs.setFrame(O, Rv, new Vector3(0, 1, 0), Fv); roofs.box(-0.75, 0.75, 1.3, 1.48, 0.1, 0.4, 'flrtd', (f, x, y) => [x / 3, y / 3], () => [0.3, 0.22, 0.15]);
+        }
         if (lit) lights.push(O.x + Fv.x * 0.6, O.y + wh / 2, O.z + Fv.z * 0.6, seed);
         if (!door && r() < 0.18) { // a small wooden balcony under the window
           for (const G of [roofs]) G.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
@@ -244,18 +294,25 @@ export default {
         }
       }
       // the floodlight at the cone's foot (most of the lower cones have one; their light washes up the rock)
-      if (r() < 0.6) { const th = camAng(c) + R(-0.5, 0.5), p = coneSys.surf(c, th, 0.12, tmpV); lamps.push({ x: p.x + Math.cos(th) * 2.5, y: p.y + 0.5, z: p.z + Math.sin(th) * 2.5, I: R(0.9, 1.5), L: c.H * 0.45, c: r() < 0.08 ? WHITE : SODIUM, flood: true }); }
+      // a floodlight at the foot of some cones only, lighting one face from below: mostly sodium, some white, a few
+      // coloured (green, violet, blue); most of the rock stays dark under the moon
+      if (c.H > 9 && r() < 0.26) {
+        const th = camAng(c) + R(-0.7, 0.7), p = coneSys.surf(c, th, 0.06, tmpV), q = r();
+        const cl = q < 0.5 ? SODIUM : q < 0.8 ? WHITE : pick([[0.35, 1.0, 0.45], [0.75, 0.4, 1.0], [0.35, 0.6, 1.0]]);
+        lamps.push({ x: p.x + Math.cos(th) * 1.8, y: p.y + 0.3, z: p.z + Math.sin(th) * 1.8, I: R(1.8, 2.8), L: c.H * R(0.15, 0.22), c: cl, flood: true });
+      }
     }
 
     // street lamps on poles along the rows and the road
     for (const [x, s] of poles) { const z = zOf(x, s), y = heightAt(x, z); lamps.push({ x, y: y + 6.8, z, I: 1.0, L: 6, c: r() < 0.15 ? WHITE : SODIUM, post: [x, y, z] }); }
     for (let x = -220; x < 220; x += R(16, 24)) { const s = 11.5, z = zOf(x, s), y = heightAt(x, z); lamps.push({ x, y: y + 7.5, z, I: 1.1, L: 7, c: r() < 0.25 ? WHITE : SODIUM, post: [x, y, z] }); }
-    for (const h of houses) if (r() < 0.55) { const p = h.O.clone().addScaledVector(h.Fv, 1.2).addScaledVector(h.Rv, R(-h.w / 2, h.w / 2)); lamps.push({ x: p.x, y: h.O.y + R(1.5, 3.5), z: p.z, I: 1.2, L: 6, c: r() < 0.12 ? WHITE : SODIUM }); }
+    for (const h of houses) if (r() < 0.3) { const p = h.O.clone().addScaledVector(h.Fv, 1.2).addScaledVector(h.Rv, R(-h.w / 2, h.w / 2)); lamps.push({ x: p.x, y: h.O.y + R(1.5, 3.5), z: p.z, I: 0.9, L: 4.5, c: r() < 0.25 ? WHITE : SODIUM }); }
 
+    mk('houses');
     // ---------------------------------------------------------------- the terrain
     const xs = [], zs = [];
-    for (let x = -700; x <= 700;) { xs.push(x); x += Math.abs(x) < 240 ? 1.6 : 8; }
-    for (let z = -900; z <= 200;) { zs.push(z); z += z > -110 && z < 140 ? 1.6 : z > -400 ? 5 : 12; }
+    for (let x = -700; x <= 700;) { xs.push(x); x += Math.abs(x) < 240 ? 1.6 : Math.abs(x) < 400 ? 3 : 8; }
+    for (let z = -900; z <= 200;) { zs.push(z); z += z > -110 && z < 140 ? 1.6 : z > -420 ? 2.6 : 12; }
     const NX = xs.length, NZ = zs.length;
     const tp = new Float32Array(NX * NZ * 3), tuv = new Float32Array(NX * NZ * 2);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
@@ -267,34 +324,66 @@ export default {
     const tg = new BufferGeometry();
     tg.setAttribute('position', new Float32BufferAttribute(tp, 3)); tg.setAttribute('uv', new Float32BufferAttribute(tuv, 2));
     tg.setIndex(new Uint32BufferAttribute(tidx, 1)); tg.computeVertexNormals();
+    mk('tgeom');
+    // footpaths up the hill: zigzags of trodden pale soil (in x/s, as polylines)
+    const paths = [];
+    for (let k = 0; k < 6; k++) {
+      let x = R(-220, 220), sp = R(120, 140); const pts = [[x, sp]], dir = r() < 0.5 ? -1 : 1;
+      for (let j = 0; j < 9; j++) { x += dir * (j % 2 ? 1 : -1) * R(15, 45) + R(-8, 8); sp += R(14, 30); pts.push([x, sp]); }
+      paths.push(pts);
+    }
+    const pathD = (x, sv) => {
+      let best = 99;
+      for (const pts of paths) for (let j = 0; j < pts.length - 1; j++) {
+        const [ax, as] = pts[j], [bx, bs] = pts[j + 1]; if (sv < Math.min(as, bs) - 4 || sv > Math.max(as, bs) + 4) continue;
+        const vx = bx - ax, vs = bs - as, t = MathUtils.clamp(((x - ax) * vx + (sv - as) * vs) / (vx * vx + vs * vs), 0, 1);
+        best = Math.min(best, Math.hypot(x - ax - vx * t, sv - as - vs * t));
+      }
+      return best;
+    };
     { // colour: the green valley floor, the road, dusty lanes between the houses, pale bare ash around and above the
-      // cones, the rounded hill of short grass with bare patches and stones
-      const col = new Float32Array(NX * NZ * 3), c = new Color(), nrm = tg.attributes.normal;
-      const meadow = new Color('#6e7f44'), road = new Color('#6f6b66'), lane = new Color('#a89a80'), ash = new Color('#e2d9c6'), ashD = new Color('#cbbfa8');
-      const grass = new Color('#8a8e66'), dry = new Color('#a39b7c'), rock = new Color('#9b8f7c'), bank = new Color('#8b8a5a');
+      // cones, then the hill: dry khaki steppe of bunch grass and thorn cushions, greener in the hollows, with scars of
+      // pale ash, bare stony ribs and trodden paths. `aShrub` is how thick the dark shrub dots are (drawn in the shader).
+      const col = new Float32Array(NX * NZ * 3), shrub = new Float32Array(NX * NZ), c = new Color(), nrm = tg.attributes.normal;
+      const meadow = new Color('#6e7f44'), road = new Color('#6f6b66'), lane = new Color('#a89a80'), ash = new Color('#ddd3bf'), ashD = new Color('#c4b8a0');
+      const steppe = new Color('#ae9f7a'), steppeD = new Color('#998c6c'), hollow = new Color('#8c8a5e'), dry = new Color('#bdb090'), rock = new Color('#8e8476'), bank = new Color('#8b8a5a');
       for (let k = 0; k < NX * NZ; k++) {
         const x = tp[k * 3], z = tp[k * 3 + 2], s = sOf(x, z), ny = nrm.getY(k);
-        const pn = fbm(vn, x * 0.02 + 3, z * 0.02, 3), pn2 = fbm(hn, x * 0.008, z * 0.008, 3);
+        const pn = fbm(vn, x * 0.02 + 3, z * 0.02, 3), pn2 = fbm(hn, x * 0.008, z * 0.008, 3), pn3 = fbm(vn, x * 0.07, z * 0.07, 2);
+        let sh = 0;
         if (s < 0) c.copy(meadow).lerp(bank, smooth01(-10, -40, s) * 0.7).lerp(dry, smooth01(0.55, 0.7, pn) * 0.4);
         else if (s < 10) c.copy(meadow).lerp(bank, pn * 0.4);
         else if (s < 14) c.copy(road);
-        else if (s < 70) c.copy(lane).lerp(ashD, pn * 0.5).lerp(bank, smooth01(0.6, 0.72, pn) * 0.5);
-        else if (s < 200) c.copy(ashD).lerp(ash, smooth01(80, 150, s) * (0.6 + pn * 0.6)).lerp(grass, smooth01(0.62, 0.75, pn) * 0.45 * smooth01(120, 190, s));
-        else c.copy(grass).lerp(dry, smooth01(0.4, 0.65, pn2)).lerp(ash, smooth01(0.66, 0.74, pn) * 0.5 * smooth01(320, 200, s));
-        if (s > 190 && s < 230) c.lerp(ash, smooth01(190, 200, s) * smooth01(230, 210, s) * 0.5);
-        if (ny < 0.8 && s > 14) c.lerp(rock, smooth01(0.8, 0.6, ny) * 0.5);
-        col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+        else if (s < 70) { c.copy(lane).lerp(ashD, pn * 0.5).lerp(bank, smooth01(0.6, 0.72, pn) * 0.5); sh = 0.15 * smooth01(0.55, 0.7, pn); }
+        else {
+          // the steppe, blended in above the cone band
+          const hill = smooth01(115, 175, s + (pn - 0.5) * 40);
+          c.copy(steppe).lerp(steppeD, smooth01(0.35, 0.65, pn2)).lerp(dry, smooth01(0.55, 0.75, pn3) * 0.5);
+          c.lerp(hollow, smooth01(0.6, 0.72, pn2) * 0.4 * smooth01(0.9, 0.97, ny));            // greener hollows
+          const scar = smooth01(0.64, 0.74, fbm(hn, x * 0.032 + 11, z * 0.011, 3) + (pn3 - 0.5) * 0.2) * smooth01(380, 260, s);   // pale ash scars, streaked down-slope
+          c.lerp(ash, scar * 0.75);
+          const ashBand = new Color().copy(ashD).lerp(ash, smooth01(80, 150, s) * (0.6 + pn * 0.6));
+          c.lerp(ashBand, 1 - hill);
+          sh = hill * (0.25 + 0.6 * smooth01(0.3, 0.7, pn2)) * (1 - scar);
+          const pd = pathD(x, s); if (pd < 2.2) { const f = 1 - pd / 2.2; c.lerp(dry, f * 0.7); sh *= 1 - f; }
+        }
+        if (ny < 0.82 && s > 14) { const f = smooth01(0.82, 0.62, ny) * 0.6; c.lerp(rock, f); sh *= 1 - f; }
+        col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b; shrub[k] = sh;
       }
-      tg.setAttribute('color', new Float32BufferAttribute(col, 3));
+      tg.setAttribute('color', new Float32BufferAttribute(col, 3)); tg.setAttribute('aShrub', new Float32BufferAttribute(shrub, 1));
     }
+    mk('tcol');
     bakeShadows(tg, coneSys.inside, KEY, 0.4);
 
+    mk('tshadow');
     // ---------------------------------------------------------------- the trees: poplars and willows along the stream,
     // walnuts and willows on our side and between the houses
     const T = [];
     const greens = [[0.15, 0.21, 0.09], [0.13, 0.19, 0.08], [0.17, 0.23, 0.1], [0.12, 0.17, 0.08], [0.18, 0.22, 0.11]];
     const poplarG = [[0.2, 0.26, 0.1], [0.18, 0.24, 0.1], [0.22, 0.27, 0.12]];
-    const tint = (k) => { const g = k === 'poplar' ? pick(poplarG) : pick(greens), m = R(0.85, 1.12); return [g[0] * m, g[1] * m, g[2] * m]; };
+    // poplars grey-green with silver undersides, willows pale grey-green, walnuts dark and glossy
+    const willowG = [[0.21, 0.25, 0.15], [0.23, 0.26, 0.16], [0.19, 0.23, 0.14]], poplarG2 = [[0.18, 0.22, 0.12], [0.2, 0.24, 0.13], [0.17, 0.21, 0.12]];
+    const tint = (k) => { const g = k === 'poplar' ? pick(poplarG2) : k === 'willow' ? pick(willowG) : pick(greens), m = R(0.85, 1.12); return [g[0] * m, g[1] * m, g[2] * m]; };
     for (const t of trees) { const y = heightAt(t.x, t.z); if (inView(t.x, y + t.h * 0.6, t.z, 0.1)) T.push({ ...t, y: y - 0.3, tint: tint(t.kind) }); }
     for (let x = -260; x < 260; x += R(3.5, 6.5)) {   // the belt along the stream, both banks
       for (const s of [R(-12, -4), R(-4, 4), R(4, 9.5)]) {
@@ -317,6 +406,7 @@ export default {
     const woods = trees3d();
     const treeInfo = woods.plant(scene, T, KEY);
 
+    mk('trees');
     // ---------------------------------------------------------------- the stream: shallow, quick, reflecting the sky
     const water = (() => {
       const pts = [], uvs = [], idx = []; let n = 0;
@@ -350,18 +440,45 @@ export default {
       l.z += 0.9;
     }
 
+    mk('walls');
     // ---------------------------------------------------------------- materials, meshes and the night bake
     const coneG = coneSys.geometry;
     bakeLamps(coneG); bakeLamps(tg);
     const wallGeos = wallG.map((G) => G.build()), roofGeo = roofs.build();
     for (const g of [...wallGeos, roofGeo]) { bakeShadows(g, coneSys.inside, KEY, 0.4); bakeLamps(g); }
-    const coneMat = nightPatch(new MeshStandardMaterial({ map: tuff.map, normalMap: tuff.normalMap, roughnessMap: tuff.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 1.5);
+    mk('bakes');
+    const coneMat = nightPatch(new MeshStandardMaterial({ map: tuff.map, normalMap: tuff.normalMap, roughnessMap: tuff.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 1.7);
     coneMat.normalScale.set(1.3, 1.3);
     scene.add(new Mesh(coneG, coneMat));
-    const terrainMat = nightPatch(new MeshStandardMaterial({ map: ground.map, normalMap: ground.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 }), 1.3);
+    const terrainMat = new MeshStandardMaterial({ map: ground.map, normalMap: ground.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 });
+    // the steppe's dark dots: cushions of thorn and bunch grass, scattered on a jittered grid, thicker where aShrub is
+    terrainMat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aShrub; varying float vShrub; varying vec3 vWP;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvShrub = aShrub; vWP = (modelMatrix * vec4(position, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying float vShrub; varying vec3 vWP;
+        vec2 kh2(vec2 p) { p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+        float shrubs(vec2 p, float dens) {
+          vec2 c = floor(p), f = fract(p); float m = 0.0;
+          for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+            vec2 o = vec2(float(i), float(j)), h = kh2(c + o);
+            if (h.x > dens) continue;
+            float rad = 0.18 + 0.22 * h.y, d = length(o + 0.2 + 0.6 * h - f);
+            float w = fwidth(d) * 1.2;
+            m = max(m, (1.0 - smoothstep(rad - w, rad + w, d)) * (0.6 + 0.4 * h.y));
+          }
+          return m;
+        }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          if (vShrub > 0.01) {
+            float m = shrubs(vWP.xz / 2.3, vShrub * 0.75) + 0.6 * shrubs(vWP.xz / 0.9 + 17.0, vShrub * 0.5);
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.44, 0.34), clamp(m, 0.0, 1.0));
+          }`);
+    };
+    nightPatch(terrainMat, 1.3);
     scene.add(new Mesh(tg, terrainMat));
-    const wallMats = wallGeos.map((g, k) => { const m = nightPatch(new MeshStandardMaterial({ map: walls3[k].map, normalMap: walls3[k].normalMap, vertexColors: true, roughness: 0.93, metalness: 0 }), 1.5); scene.add(new Mesh(g, m)); return m; });
-    const roofMat = nightPatch(new MeshStandardMaterial({ map: ground.map, vertexColors: true, roughness: 0.95, metalness: 0 }), 1.4);
+    const wallMats = wallGeos.map((g, k) => { const m = nightPatch(new MeshStandardMaterial({ map: walls3[k].map, normalMap: walls3[k].normalMap, vertexColors: true, roughness: 0.93, metalness: 0 }), 1.15); scene.add(new Mesh(g, m)); return m; });
+    const roofMat = nightPatch(new MeshStandardMaterial({ map: ground.map, vertexColors: true, roughness: 0.95, metalness: 0 }), 1.1);
     scene.add(new Mesh(roofGeo, roofMat));
     const winU = { uNight: nightU.uNight, uTime: { value: 0 } };
     const winMat = new MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: win.map, emissiveMap: win.glassMap, emissive: new Color('#ffb466'), alphaTest: 0.5, roughness: 0.6, metalness: 0 });
@@ -376,17 +493,24 @@ export default {
     };
     scene.add(new Mesh(wins.build(), winMat));
 
+    mk('mats');
     // stones on the hill and the ash slope
     const stones = (() => {
       const g = new IcosahedronGeometry(1, 1), p = g.attributes.position, sn = noise2(2301, 32);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.7 + sn(x * 2 + 5, y * 2 + z) * 0.6; p.setXYZ(i, x * k, y * k * 0.55, z * k); }
       g.computeVertexNormals();
-      const m = new MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.95, map: tuff.map });
-      const N = 260, inst = new InstancedMesh(g, m, N), o = new Object3D(); let n = 0;
-      for (let i = 0; i < N * 3 && n < N; i++) {
-        const x = R(-300, 300), s = R(140, 420), z = zOf(x, s), y = heightAt(x, z);
-        if (!inView(x, y, z, 0.05)) continue;
-        o.position.set(x, y, z); o.scale.setScalar(R(0.3, 1.1) * (s < 200 ? 1.4 : 1)); o.rotation.set(0, R(0, 6), 0); o.updateMatrix(); inst.setMatrixAt(n++, o.matrix);
+      const m = new MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.95, map: tuff.map, normalMap: tuff.normalMap });
+      const N = 700, inst = new InstancedMesh(g, m, N), o = new Object3D(), cc = new Color(); let n = 0;
+      const put = (x, s, sc, sink) => {
+        const z = zOf(x, s), y = heightAt(x, z); if (n >= N || !inView(x, y, z, 0.05)) return;
+        o.position.set(x, y - sc * sink, z); o.scale.set(sc * R(0.8, 1.4), sc * R(0.7, 1.5), sc * R(0.8, 1.3)); o.rotation.set(R(-0.3, 0.3), R(0, 6), R(-0.3, 0.3)); o.updateMatrix();
+        inst.setMatrixAt(n, o.matrix); inst.setColorAt(n++, cc.setScalar(R(0.75, 1.1)));
+      };
+      for (let i = 0; i < 900; i++) put(R(-300, 300), R(140, 420), R(0.3, 1.1) * 1.2, 0.2);   // loose stones
+      // outcrops: ribs of grey rock breaking through the steppe, a big block with smaller ones around and down-slope
+      for (let k = 0; k < 34; k++) {
+        const x = R(-320, 320), s = R(150, 420), big = R(1.8, 4.5) * (s < 250 ? 1 : 1.3);
+        for (let j = 0, nn = 4 + Math.floor(r() * 9); j < nn; j++) put(x + R(-1, 1) * big * 2.5, s + R(-1, 1.5) * big * 1.5, big * (j ? R(0.25, 0.7) : 1), 0.35);
       }
       inst.count = n; scene.add(inst); return m;
     })();
@@ -405,6 +529,7 @@ export default {
       scene.add(new Mesh(g, m)); return m;
     })();
 
+    mk('stones');
     // ---------------------------------------------------------------- night lights: lamp points, window glows
     const glowTex = glowSprite();
     const pxU = { value: 1 };
@@ -439,7 +564,7 @@ export default {
     lampG.setAttribute('position', new Float32BufferAttribute(lpp, 3)); lampG.setAttribute('aCol', new Float32BufferAttribute(lpc, 3));
     const lampPts = new Points(lampG, lampMat); lampPts.frustumCulled = false; lampPts.renderOrder = 3; scene.add(lampPts);
 
-    if (/[?&]debug=1/.test(location.search)) window.__kandovan = { buildMs: Math.round(performance.now() - t0), cones: cones.length, houses: houses.length, trees: T.length, treeInfo, lamps: lamps.length, lights: lights.length / 4, tris: () => renderer.info.render.triangles };
+    if (/[?&]debug=1/.test(location.search)) window.__kandovan = { buildMs: Math.round(performance.now() - t0), MK, cones: cones.length, houses: houses.length, trees: T.length, treeInfo, lamps: lamps.length, lights: lights.length / 4, tris: () => renderer.info.render.triangles };
 
     // ---------------------------------------------------------------- colours, day and night
     const tmpC = new Color();
@@ -459,7 +584,7 @@ export default {
         back.intensity = MathUtils.lerp(0.5, 0.35, night);
         nightU.uNight.value = night;
         const d = MathUtils.lerp(1, 0.42, night);
-        coneMat.color.setScalar(d); terrainMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.2, 0.22, 0.28), night); roofMat.color.setScalar(d);
+        coneMat.color.setScalar(MathUtils.lerp(1, 0.3, night)); terrainMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.2, 0.22, 0.28), night); roofMat.color.setScalar(d);
         for (const m of wallMats) m.color.setScalar(d);
         woods.leafMat.color.setScalar(MathUtils.lerp(1, 0.45, night)); woods.woodMat.color.setScalar(MathUtils.lerp(1, 0.45, night));
         stones.color.set(0x9a8f80).multiplyScalar(MathUtils.lerp(1, 0.4, night));

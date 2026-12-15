@@ -52,13 +52,13 @@ export function tuffTextures(S = 512) {
     rough[i] = 0.9 + (grain - 0.5) * 0.1;
   }
   // the cavities: elliptical hollows (taller than wide), dark deep inside, a pale lip, and a stain running down
-  for (let k = 0; k < 12; k++) {
+  for (let k = 0; k < 7; k++) {
     const cx = r() * S, cy = r() * S, s = Math.pow(r(), 2.6);
-    const rx = 4 + s * 26, ry = rx * (1.1 + r() * 0.6), depth = 0.6 + r() * 0.6;
+    const rx = 3 + s * 22, ry = rx * (0.8 + r() * 1.0), depth = 0.5 + r() * 0.6, ph = r() * 9;
     const x0 = Math.floor(cx - rx * 1.4), x1 = Math.ceil(cx + rx * 1.4), y0 = Math.floor(cy - ry * 1.4), y1 = Math.ceil(cy + ry * 1.4 + ry * 3);
     for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
       const x = (xx + S) % S, y = (yy + S) % S, i = y * S + x;
-      const dx = (xx - cx) / rx, dy = (yy - cy) / ry, d = Math.hypot(dx, dy);
+      const dx = (xx - cx) / rx, dy = (yy - cy) / ry, d = Math.hypot(dx, dy) * (1 + 0.35 * Math.sin(Math.atan2(dy, dx) * 3 + ph) * Math.cos(Math.atan2(dy, dx) * 2 - ph));
       if (d < 1) {
         const dd = 1 - d * d; h[i] -= depth * dd * 0.7;
         const shade = 1 - (0.35 + 0.25 * clamp01(-dy + 0.3)) * Math.pow(dd, 0.6);   // the upper inside is in shadow
