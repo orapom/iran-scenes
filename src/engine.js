@@ -170,7 +170,7 @@ export function mount(host, sceneDef, opts = {}) {
   }
 
   // ------------------------------------------------------------------ the sun by day, the moon by night
-  // Real bodies in the sky: high up and off to one side (the scene may say where, as a point on screen), always the
+  // Real bodies in the sky, about as big as they look (sun ~1.2°, moon ~2° across, a little over life size for screens): high up and off to one side (the scene may say where, as a point on screen), always the
   // same distance from the camera so they never shift, behind mountains and clouds, in front of the sky.
   const skyAt = Object.assign({ ndc: [-0.4, 0.66] }, place.sky);
   const D = 700, bodyDir = new Vector3(0, 0.3, -1).normalize();
@@ -184,11 +184,11 @@ export function mount(host, sceneDef, opts = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rimColor;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fr = pow(1.0 - clamp(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 2.5);\ntotalEmissiveRadiance += rimColor * fr;');
   };
-  const moon = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(2.3)), 64, 48), moonMat);
+  const moon = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(1.0)), 64, 48), moonMat);
   moon.rotation.set(0.25, -0.6, 0.1); moon.renderOrder = -9;
   const glowTex = glowTexture();
   const moonHalo = new Sprite(new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending }));
-  const sunDisc = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(1.5)), 32, 16), new MeshBasicMaterial({ color: 0xfffbf2, transparent: true, fog: false, toneMapped: false, depthWrite: false }));
+  const sunDisc = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(0.6)), 32, 16), new MeshBasicMaterial({ color: 0xfffbf2, transparent: true, fog: false, toneMapped: false, depthWrite: false }));
   const sunGlare = new Sprite(new SpriteMaterial({ map: glowTex, color: 0xfff0cf, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, toneMapped: false }));
   const sunWide = new Sprite(new SpriteMaterial({ map: glowTex, color: 0xffe2b0, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, toneMapped: false }));
   for (const o of [moonHalo, sunWide, sunGlare, sunDisc, moon]) { o.renderOrder = -9; scene.add(o); }
@@ -202,10 +202,10 @@ export function mount(host, sceneDef, opts = {}) {
     moon.rotation.y = -0.6 + t * 0.004;
     const gl = 0.5 - 0.5 * Math.cos(t / 6 * Math.PI * 2), day = 1 - night;
     moonMat.opacity = night; moon.visible = night > 0.01; moonHalo.visible = moon.visible;
-    moonHalo.scale.setScalar(D * 0.2 * (1 + 0.08 * gl)); moonHalo.material.opacity = 0.32 * night;
+    moonHalo.scale.setScalar(D * 0.1 * (1 + 0.08 * gl)); moonHalo.material.opacity = 0.32 * night;
     sunDisc.material.opacity = day; sunDisc.visible = sunGlare.visible = sunWide.visible = day > 0.01;
-    sunGlare.scale.setScalar(D * 0.15); sunGlare.material.opacity = 0.9 * day;
-    sunWide.scale.setScalar(D * 0.75); sunWide.material.opacity = 0.2 * day;
+    sunGlare.scale.setScalar(D * 0.07); sunGlare.material.opacity = 0.9 * day;
+    sunWide.scale.setScalar(D * 0.5); sunWide.material.opacity = 0.16 * day;
   }
 
   function applyColors(dt) {
