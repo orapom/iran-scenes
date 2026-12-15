@@ -77,6 +77,6 @@ export const ageNote = (age, lang) => (age?.note ? age.note[lang] : '');
 export function reconstructionText(age, lang) {
   const y = age?.completeYear;
   const when = y == null ? '' : yearText({ from: y, approx: true }, lang);
-  if (lang === 'fa') return 'بازسازی بر پایهٔ شواهد' + (when ? `، ${when}` : '');
-  return 'Reconstruction' + (when ? `, as in ${when}` : '');
+  if (lang === 'fa') return 'بازسازی' + (when ? ` ${when}` : '') + '، جزئیات حدسی است';
+  return 'Reconstruction' + (when ? `, as in ${when}` : '') + '; details are guesses';
 }

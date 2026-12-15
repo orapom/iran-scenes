@@ -8,6 +8,7 @@ import { CanvasTexture, RepeatWrapping, SRGBColorSpace, LinearMipmapLinearFilter
 import { rng, noise2, fbm } from '../../tex.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const smoothstep01 = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
 function canvasOf(W, H) { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
 function fromPixels(px, W, H) { const c = canvasOf(W, H); c.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0); return c; }
 function toTex(canvas, srgb) {
@@ -38,33 +39,28 @@ function greyPixels(v, W, H) {
 }
 
 // The rock: one tile is 14 m x 14 m of face. Near-neutral albedo (the vertex colour carries the hue), so it can show
-// the mottling, the pits and the streaks; a strong normal map for the honeycomb of hollows.
+// the mottling, the thin beds of pebbles and sand, the pits and the fractures.
 export function rockTextures(S = 512) {
   const r = rng(601), n1 = noise2(602, 32), n2 = noise2(603, 128), n3 = noise2(604, 16), n4 = noise2(605, 64);
   const h = new Float32Array(S * S), alb = new Float32Array(S * S * 3), rough = new Float32Array(S * S);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u = x / S, v = y / S, i = y * S + x;
     const big = fbm(n1, u * 8, v * 8, 4), grain = fbm(n2, u * 128, v * 128, 2), mott = fbm(n3, u * 4, v * 4, 3);
-    // the honeycomb: cells of a warped lattice, each a shallow bowl; the walls between them stand proud
-    const wu = u * 22 + (fbm(n4, u * 6, v * 6, 2) - 0.5) * 3, wv = v * 22 + (fbm(n4, u * 6 + 5, v * 6, 2) - 0.5) * 3;
-    let d1 = 9, d2 = 9;
-    const cx = Math.floor(wu), cy = Math.floor(wv);
-    for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
-      const gx = cx + k, gy = cy + j, gxx = ((gx % 22) + 22) % 22, gyy = ((gy % 22) + 22) % 22;
-      const hx = n2(gxx * 5.3 + 0.5, gyy * 5.3 + 0.5), hy = n2(gxx * 5.3 + 40.5, gyy * 5.3 + 17.5);
-      const d = Math.hypot(gx + hx - wu, gy + hy - wv);
-      if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
-    }
-    const wall = clamp01((d2 - d1) * 3.2), pitOn = clamp01((big - 0.45) * 4);   // pits come in patches
-    const pit = (1 - wall) * pitOn;
-    h[i] = big * 0.55 + grain * 0.22 - pit * 0.55;
-    const k = 0.86 + (big - 0.5) * 0.18 + (grain - 0.5) * 0.16 + (mott - 0.5) * 0.22 - pit * 0.22 + wall * pitOn * 0.05;
-    alb[i * 3] = k * 1.02; alb[i * 3 + 1] = k * 0.98; alb[i * 3 + 2] = k * 0.97;
+    // layered conglomerate: thin beds dipping ~38deg down to the right (as the slab's big beds), of uneven thickness;
+    // pebbly beds rougher and a touch darker, sandy beds smoother and paler, the bed partings recessed
+    const bd = (v * Math.cos(0.66) + u * Math.sin(0.66)) * 9 + (fbm(n4, u * 3, v * 3, 3) - 0.5) * 1.6, bi = Math.floor(bd), bf = bd - bi;
+    const bh = Math.sin(bi * 91.7) * 43758.5; const bt = bh - Math.floor(bh);
+    const part = Math.exp(-Math.pow(Math.min(bf, 1 - bf) / 0.035, 2)) * (0.5 + 0.5 * fbm(n1, u * 20, v * 20, 2));
+    const pebbly = bt > 0.45 ? 1 : 0.25;
+    const pit = smoothstep01((fbm(n4, u * 40, v * 40, 2) - 0.62) * 6) * pebbly * clamp01((big - 0.4) * 3);
+    h[i] = big * 0.45 + grain * (0.15 + 0.2 * pebbly) - part * 0.5 - pit * 0.3;
+    const k = 0.86 + (big - 0.5) * 0.2 + (grain - 0.5) * (0.1 + 0.14 * pebbly) + (mott - 0.5) * 0.2 + (bt - 0.5) * 0.12 - part * 0.22 - pit * 0.15;
+    alb[i * 3] = k * (1.0 + 0.04 * (bt - 0.5)); alb[i * 3 + 1] = k * 0.98; alb[i * 3 + 2] = k * (0.96 - 0.04 * (bt - 0.5));
     rough[i] = 0.88 + (grain - 0.5) * 0.12;
   }
   // pebbles set in the conglomerate: small rounded bumps, some paler, some darker
-  for (let k = 0; k < 2600; k++) {
-    const x0 = r() * S, y0 = r() * S, rad = 0.8 + Math.pow(r(), 3) * 4, l = r() < 0.5 ? 1.12 : 0.82;
+  for (let k = 0; k < 4200; k++) {
+    const x0 = r() * S, y0 = r() * S, rad = 0.7 + Math.pow(r(), 3) * 3.4, l = r() < 0.5 ? 1.12 : 0.82;
     for (let yy = -5; yy <= 5; yy++) for (let xx = -5; xx <= 5; xx++) {
       const d = Math.hypot(xx, yy) / rad; if (d > 1) continue;
       const x = (Math.round(x0 + xx) + S) % S, y = (Math.round(y0 + yy) + S) % S, i = y * S + x;
@@ -73,13 +69,13 @@ export function rockTextures(S = 512) {
   }
   // fine cracks, short and wandering
   // most run along the bedding (down to the right) or across it, as the rock splits
-  for (let k = 0; k < 200; k++) {
-    const B = 0.66, along = r() < 0.6;
+  for (let k = 0; k < 260; k++) {
+    const B = 0.66, along = r() < 0.5;
     let x = r() * S, y = r() * S, a = (along ? B : B + Math.PI / 2) + (r() - 0.5) * 0.5 + (r() < 0.5 ? Math.PI : 0); const len = along ? 30 + r() * 120 : 8 + r() * 40;
     for (let s = 0; s < len; s++) {
-      a += (r() - 0.5) * 0.35; x += Math.cos(a); y += Math.sin(a);
+      a += (r() - 0.5) * 0.18; x += Math.cos(a); y += Math.sin(a);
       const i = ((Math.round(y) % S + S) % S) * S + ((Math.round(x) % S + S) % S);
-      h[i] -= 0.25; alb[i * 3] *= 0.7; alb[i * 3 + 1] *= 0.7; alb[i * 3 + 2] *= 0.72;
+      h[i] -= 0.2; alb[i * 3] *= 0.82; alb[i * 3 + 1] *= 0.82; alb[i * 3 + 2] *= 0.84;
     }
   }
   return { map: toTex(fromPixels(rgbPixels(alb, S, S), S, S), true), normalMap: toTex(fromPixels(normalPixels(h, S, S, 7), S, S), false), roughnessMap: toTex(fromPixels(greyPixels(rough, S, S), S, S), false) };

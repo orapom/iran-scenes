@@ -12,7 +12,19 @@ export function makeLand(noise2, fbm) {
   const ridged = (x, z, oct) => { let s = 0, a = 0.5, f = 1, nrm = 0; for (let i = 0; i < oct; i++) { s += a * (1 - Math.abs(hn(x * f, z * f) * 2 - 1)); nrm += a; a *= 0.5; f *= 2.03; } return s / nrm; };
   // the rock's foot along x, so the slope meets it
   const rockFoot = (x) => footY(MathUtils.clamp(x - ROCK.x0, 0, ROCK.L));
-  function heightAt(x, z) {
+  // the green spur where the slab's east end meets the hillside: the castle's one approach climbs it to the gate. A
+  // ridge from the gate (20, -668) down to the south-east, gentle near the top, steeper below, rounded across.
+  function spurH(x, z) {
+    const sx = x - 20, sz = z + 668, t = sx * 0.69 + sz * 0.72, d = -sx * 0.72 + sz * 0.69;
+    if (t < -40 || t > 520) return -1e9;
+    const ridge = t < 0 ? 186 + t * 2.5 : t < 170 ? 186 - 0.24 * t : 145.2 - 0.55 * (t - 170);
+    const ad = Math.abs(d + 8 * Math.sin(t * 0.012));
+    return ridge - 0.62 * ad * ad / (ad + 22) + (fbm(vn, x * 0.02 + 3, z * 0.02, 3) - 0.5) * 7 * Math.min(1, ad / 15 + 0.3);
+  }
+  function heightAt(x, z) { return Math.max(heightAt0(x, z), spurH(x, z)); }
+  // the bare folded hills behind the crag (beyond the slab's back slope), as bare as the west
+  const behind = (x, z) => smooth(-760, -1000, z) * (1 - smooth(300, 700, x));
+  function heightAt0(x, z) {
     // the valley floor and the slope up to the rock
     const up = smooth(-70, -640, z);
     let y = rockFoot(x) * Math.pow(up, 1.15) + 4 * smooth(-60, 60, z) * 0;
@@ -34,6 +46,13 @@ export function makeLand(noise2, fbm) {
     y += (fbm(hn, x * 0.02, z * 0.02, 3) - 0.5) * (3 + 10 * west);
     if (west > 0) y += (ridged(x * 0.02 + 5, z * 0.02, 3) - 0.6) * 9 * west;
     if (west > 0) y -= Math.pow(1 - ridged(x * 0.011 + 2, z * 0.004, 3), 2) * 22 * west;   // gullies
+    // badlands: knife-edged spurs between V-shaped gullies running down the slopes, in two sizes
+    const bad = Math.max(west, behind(x, z));
+    if (bad > 0) {
+      const wx = x + (fbm(gn, x * 0.004, z * 0.004 + 5, 2) - 0.5) * 160, wz = z + (fbm(gn, x * 0.004 + 9, z * 0.004, 2) - 0.5) * 160;
+      y += (Math.pow(ridged(wx * 0.007, wz * 0.0035 + 3, 3), 2.2) - 0.35) * 24 * bad;
+      y += (Math.pow(ridged(wx * 0.026 + 7, wz * 0.012, 2), 2.5) - 0.3) * 5 * bad;
+    }
     return y;
   }
   // what covers the ground: 'orchard' (under the cherries), 'field', 'bare' (badland), 'road', 'steppe'
@@ -72,12 +91,17 @@ export function makeLand(noise2, fbm) {
     }
     c.lerp(TMP.set('#4f6030').lerp(TMP2.set('#64703a'), n2), orch * 0.95);
     // the badlands: pink, ochre and red-brown bands of bare marl, pale where the gullies cut
-    if (west > 0) {
-      const band = Math.sin(y * 0.09 + n3 * 6) * 0.5 + 0.5;
-      TMP.set('#b8937c').lerp(TMP2.set('#9d6b58'), smooth(0.55, 0.8, band)).lerp(TMP2.set('#cdb69b'), smooth(0.4, 0.15, band) * 0.6);
-      TMP.lerp(TMP2.set('#8a8a62'), smooth(0.92, 0.98, ny) * 0.35);   // a little grass on the flats
-      TMP.multiplyScalar(0.78 + 0.32 * ridged(x * 0.011 + 2, z * 0.004, 3));   // gullies dark, spurs pale
-      c.lerp(TMP, west);
+    const bare = Math.max(west, behind(x, z));
+    if (bare > 0) {
+      // the marl beds of the Alamut badlands: red-brown, ochre, grey-green and pale bands, near level, of uneven
+      // thickness, warped a little; dark scrub on the gentler slopes; gullies in shade-dark, spurs pale
+      const yy = y + (fbm(gn, x * 0.003, z * 0.003, 2) - 0.5) * 40;
+      const b1 = Math.sin(yy * 0.11 + n3 * 3) * 0.5 + 0.5, b2 = Math.sin(yy * 0.37 + 1.3) * 0.5 + 0.5, b3 = Math.sin(yy * 0.045 + 2) * 0.5 + 0.5;
+      TMP.set('#a98a72').lerp(TMP2.set('#8f5f4a'), smooth(0.6, 0.85, b1) * 0.75).lerp(TMP2.set('#b9a27c'), smooth(0.55, 0.8, b3) * 0.5)
+        .lerp(TMP2.set('#8d8c72'), smooth(0.75, 0.95, b2) * smooth(0.4, 0.6, b3) * 0.6).lerp(TMP2.set('#cdbda4'), smooth(0.85, 0.97, b2) * 0.4);
+      TMP.lerp(TMP2.set('#6f6c48'), smooth(0.88, 0.97, ny) * smooth(0.45, 0.65, n2) * 0.55);   // scrub and grass on the flats
+      TMP.multiplyScalar(0.8 + 0.3 * ridged(x * 0.011 + 2, z * 0.004, 3));
+      c.lerp(TMP, bare);
     }
     if (east > 0) {   // terraced fields and orchards on the east hills
       const terr = Math.sin(y * 0.6) > 0.2 ? 1 : 0.5;
@@ -96,6 +120,15 @@ export function makeLand(noise2, fbm) {
       c.lerp(TMP.set('#7d6c5c'), smooth(0.35, 0.1, Math.abs(ld - 0.85)) * 0.5);
       c.lerp(TMP.set('#8a8450'), smooth(0.35, 0.1, ld) * 0.4);
     }
+    // the spur: green meadow grass, drier on the convex shoulders, worn earth where it is steep
+    { const sp = spurH(x, z) - heightAt0(x, z);
+      if (sp > -2) {
+        const k = smooth(-2, 6, sp), f1 = fbm(vn, x * 0.045 + 5, z * 0.045, 3), f2 = fbm(gn, x * 0.13, z * 0.13, 2);
+        TMP.set('#64752f').lerp(TMP2.set('#7f8a40'), f1).lerp(TMP2.set('#a39a5c'), smooth(0.55, 0.72, f2) * 0.7);
+        TMP.lerp(TMP2.set('#8a7462'), smooth(0.6, 0.75, fbm(hn, x * 0.06, z * 0.06, 3)) * 0.55);   // bare earth and scree
+        TMP.multiplyScalar(0.86 + 0.24 * f2);
+        c.lerp(TMP, k * 0.95);
+      } }
     // the scree at the rock's foot: fallen blocks and grey-brown rubble
     c.lerp(TMP.set('#857066'), smooth(-560, -620, z) * (1 - smooth(-680, -720, z)) * 0.7);
     // steep ground: bare earth
@@ -108,8 +141,8 @@ export function makeLand(noise2, fbm) {
   function terrainGeometry() {
     const xs = [], zs = [];
     // (nothing behind the phone's camera at z = 120 is ever seen)
-    for (let x = -2600; x <= 2600;) { xs.push(x); const a = Math.abs(x); x += a < 260 ? 4.2 : a < 900 ? 10 : 28; }
-    for (let z = 150; z >= -2600;) { zs.push(z); z -= z > -720 ? 3.5 : z > -1200 ? 10 : 28; }
+    for (let x = -2600; x <= 2600;) { xs.push(x); const a = Math.abs(x); x += a < 260 ? 5.5 : a < 1500 ? (x < 0 ? 11 : 18) : 30; }
+    for (let z = 150; z >= -2600;) { zs.push(z); z -= z > -720 ? 4.6 : z > -1900 ? 11 : 30; }
     const NX = xs.length, NZ = zs.length, P = new Float32Array(NX * NZ * 3), UV = new Float32Array(NX * NZ * 2);
     for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
       const k = j * NX + i, x = xs[i], z = zs[j];
@@ -123,32 +156,39 @@ export function makeLand(noise2, fbm) {
     const nrm = g.attributes.normal, C = new Float32Array(NX * NZ * 3), c = new Color();
     for (let k = 0; k < NX * NZ; k++) { colourAt(P[k * 3], P[k * 3 + 2], P[k * 3 + 1], nrm.getY(k), c); C[k * 3] = c.r; C[k * 3 + 1] = c.g; C[k * 3 + 2] = c.b; }
     g.setAttribute('color', new Float32BufferAttribute(C, 3));
+    const BA = new Float32Array(NX * NZ);
+    for (let k = 0; k < NX * NZ; k++) { const x = P[k * 3], z = P[k * 3 + 2]; BA[k] = Math.max(smooth(-290, -520, x + (fbm(gn, z * 0.004, 3, 2) - 0.5) * 120), behind(x, z)) * (spurH(x, z) > P[k * 3 + 1] - 2 ? 0 : 1); }
+    g.setAttribute('aBare', new Float32BufferAttribute(BA, 1));
     return g;
   }
 
-  // the far ridges of the Alborz: a band of mountains far out, rocky grey-mauve with snow on the tops and in the gullies
+  // the far ridges of the Alborz: a ring of ranges all round, from 2.6 to 9 km out, rocky grey-mauve and brown, ridged
+  // and gullied, snow on the high tops and in the gullies; low behind the crag (the photos show sky over it), higher to
+  // the sides. (A ring, not a band: no straight edge ever shows.)
   function mountainGeometry() {
-    const NX = 360, NZ = 60, P = [], C = [], idx = [];
-    const c = new Color(), rockC = new Color('#7d6f6c'), rock2 = new Color('#8f7c70'), snow = new Color('#eef0f2');
-    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-      const u = i / (NX - 1), v = j / (NZ - 1), x = -9000 + 18000 * u, z = -2600 - 6000 * v;
-      const ridge = Math.pow(ridged(x * 0.00022 + 3, 1.3, 5), 1.6), crest = Math.sin(Math.min(1, v * 1.25) * Math.PI);
-      // low behind the crag (where the photos show only sky over it), high off to the sides
-      const side = 0.22 + 0.78 * smooth(700, 2300, Math.abs(x - 60 * 0));
-      let y = (ridge * 2700 + ridged(x * 0.002, z * 0.002, 3) * 160) * crest * (0.6 + 0.6 * smooth(-2600, -5200, z)) * side + 60;
-      // gullies down the faces
-      y -= (1 - ridged(x * 0.0016 + 7, z * 0.0009, 3)) * 140 * crest;
-      P.push(x, y, z);
-      const gul = ridged(x * 0.004, z * 0.002, 3);
-      c.copy(rockC).lerp(rock2, fbm(gn, x * 0.001, z * 0.001, 2)).multiplyScalar(0.82 + 0.3 * gul);   // ribs lit, gullies dark
-      const sn = smooth(1150, 1500, y + (gul - 0.5) * 500);
+    const NA = 900, NR = 80, P = [], C = [], idx = [], CX = -60, CZ = -500;
+    const c = new Color(), rockC = new Color('#7a6c68'), rock2 = new Color('#8c7563'), snow = new Color('#eef0f2');
+    for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) {
+      const th = i / NA * Math.PI * 2, v = j / (NR - 1), rad = 2600 + 6600 * Math.pow(v, 1.3);
+      const x = CX + Math.cos(th) * rad, z = CZ + Math.sin(th) * rad;
+      const prof = smooth(3200, 6800, rad) * (1 - 0.3 * smooth(8000, 9200, rad));
+      const ridge = Math.pow(ridged(x * 0.00022 + 3, z * 0.00022 + 1.3, 5), 1.6);
+      const side = 0.3 + 0.7 * smooth(600, 2600, Math.abs(x - CX + (z - CZ) * 0.3));
+      let y = (ridge * 2100 + ridged(x * 0.0016, z * 0.0016, 4) * 420 + ridged(x * 0.005 + 2, z * 0.005, 3) * 110) * prof * side;
+      // gullies down the faces and sharp crests
+      y -= (1 - ridged(x * 0.0019 + 7, z * 0.0019, 3)) * 220 * prof;
+      y = Math.max(0, y) + 30;
+      P.push(x, y * 0.7 + 20, z);
+      const gul = ridged(x * 0.004, z * 0.004, 3);
+      c.copy(rockC).lerp(rock2, fbm(gn, x * 0.001, z * 0.001, 2)).multiplyScalar(0.72 + 0.4 * gul);
+      const sn = smooth(1300, 2000, y + (gul - 0.5) * 1100) * smooth(0.3, 0.55, gul + (fbm(gn, x * 0.003, z * 0.003, 3) - 0.5) * 0.6);
       c.lerp(snow, sn * 0.95);
       C.push(c.r, c.g, c.b);
-      if (i < NX - 1 && j < NZ - 1) { const a = j * NX + i, b = a + 1, cc = a + NX, d = cc + 1; idx.push(a, b, cc, b, d, cc); }
+      if (j < NR - 1) { const a = j * NA + i, b = j * NA + (i + 1) % NA, cc = a + NA, d = b + NA; idx.push(a, b, cc, b, d, cc); }
     }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
     g.setAttribute('uv', new Float32BufferAttribute(P.flatMap((v, i) => i % 3 === 1 ? [] : [v / 90]), 2));
     g.setIndex(idx); g.computeVertexNormals(); return g;
   }
-  return { heightAt, orchardAt, openAt, setLanes, roadD, terrainGeometry, mountainGeometry };
+  return { heightAt, spurH, orchardAt, openAt, setLanes, roadD, terrainGeometry, mountainGeometry };
 }

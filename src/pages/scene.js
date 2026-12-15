@@ -13,7 +13,9 @@ const stage = document.getElementById('stage');
 const built = PLACES.filter((x) => x.built && LOADERS[x.id]);
 const i = built.findIndex((x) => x.id === id), prev = built[(i - 1 + built.length) % built.length], next = built[(i + 1) % built.length];
 const eras = await erasOf(id);
-let era = eras ? (eras.includes(q.get('era')) ? q.get('era') : eras[0]) : undefined;
+// the state a page opens in: `opens` in places.js, else the scene's first one
+const first = eras ? (eras.includes(p.opens) ? p.opens : eras[0]) : undefined;
+let era = eras ? (eras.includes(q.get('era')) ? q.get('era') : first) : undefined;
 
 const ERA_NAME = { today: { fa: 'امروز', en: 'Today' }, complete: { fa: 'کامل', en: 'Complete' } };
 const ui = document.createElement('div'); ui.className = 'ui';
@@ -44,7 +46,7 @@ else {
     const sw = ui.querySelector('.era'), btns = [...sw.querySelectorAll('button')], rc = ui.querySelector('.recon');
     paintEra = () => {
       for (const b of btns) { const on = b.dataset.era === era; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }
-      const recon = era !== eras[0];
+      const recon = era === 'complete';
       rc.hidden = !recon;
       if (recon) { rc.firstElementChild.textContent = reconstructionText(p.age, 'fa'); rc.lastElementChild.textContent = reconstructionText(p.age, 'en'); }
       document.body.dataset.era = era;
@@ -80,7 +82,7 @@ function setEra(e) {
   if (!eras || e === era || !eras.includes(e)) return;
   era = e; paintEra();
   const u = new URL(location.href);
-  if (era === eras[0]) u.searchParams.delete('era'); else u.searchParams.set('era', era);
+  if (era === first) u.searchParams.delete('era'); else u.searchParams.set('era', era);
   history.replaceState(history.state, '', u);
   // more than two views at once (fast clicking): drop the oldest ones straight away
   while (live.size > 1) { const o = live.values().next().value; live.delete(o); o.destroy(); }
