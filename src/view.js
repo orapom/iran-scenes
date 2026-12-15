@@ -23,6 +23,7 @@ export const LOADERS = {
   'takht-e-soleyman': () => import('./scenes/takht-e-soleyman.js'),
   'taq-e-bostan': () => import('./scenes/taq-e-bostan.js'),
   'sabalan': () => import('./scenes/sabalan.js'),
+  'dowlatabad-garden': () => import('./scenes/dowlatabad-garden.js'),
 };
 
 export async function show(el, id, opts) {
