@@ -17,6 +17,7 @@ export const LOADERS = {
   'hormuz-island': () => import('./scenes/hormuz-island.js'),
   'soltaniyeh': () => import('./scenes/soltaniyeh.js'),
   'chogha-zanbil': () => import('./scenes/chogha-zanbil.js'),
+  'falak-ol-aflak': () => import('./scenes/falak-ol-aflak.js'),
 };
 
 export async function show(el, id, opts) {

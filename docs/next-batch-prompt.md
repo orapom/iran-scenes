@@ -5,9 +5,9 @@
   Debug: `?debug=1` then `__view.sky.shootNow()`; in a hidden browser pane step frames with `__view.frame()`.
 - [x] Batch 1 first pass: damavand, persepolis, masuleh (committed). Masuleh pass 2 committed. Damavand and Persepolis
   pass 2 committed.
-- Built so far (10/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
-  hormuz-island, golestan-palace.
-- In progress: falak-ol-aflak (being corrected); hormuz-island pass 3 (glowing plankton in the surf at night, better beach);
+- Built so far (11/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
+  hormuz-island, golestan-palace, falak-ol-aflak.
+- In progress: tomb-of-ferdowsi, alamut-castle, takht-e-soleyman, taq-e-bostan, sabalan (first versions); hormuz-island pass 3 (glowing plankton in the surf at night, better beach);
   pass 3 of damavand, persepolis, masuleh from a much wider photo set.
 - Second passes still to do: si-o-se-pol (sun/moon too near the frame edge, no pier passages or weir),
   lut-kaluts (foreground too empty, kaluts small on phone, walls too regular), hormuz-island (front beach a plain orange sheet; try the raised viewpoint

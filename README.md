@@ -16,7 +16,8 @@ Real-looking, real-time 3D scenes of Iran: one place for each of the 31 province
 | ✓ | Khuzestan | Chogha Zanbil ziggurat |
 | ✓ | Hormozgan | Hormuz Island, the red beach |
 | ✓ | Tehran | Golestan Palace |
-| … | 21 more | see `src/places.js` |
+| ✓ | Lorestan | Falak-ol-Aflak Castle |
+| … | 20 more | see `src/places.js` |
 
 Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.
 
