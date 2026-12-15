@@ -7,8 +7,8 @@ shared flock and moon. The map page links them. Public domain, published on GitH
 ## Rules
 - No names of people or companies anywhere (code, comments, commits, README). Commit as the repo's anonymous identity
   (`git config user.name` / `user.email` are set in this clone; never change them).
-- Never ship photos or copyrighted textures. Reference photos (Wikimedia Commons category in `places.js` → `ref`) are
-  for looking only.
+- Never ship photos or copyrighted textures. Reference photos are for looking only: search broadly (image search, Flickr,
+  travel sites, Street View, drone videos, Wikipedia); the Commons category in `places.js` → `ref` is just one source.
 - Persian text: names in `src/places.js` and each scene's `label`. Keep both Persian and English names.
 - Replicate reality: the real shapes, proportions, layout, colours and textures of the place, as a photo from that
   spot would show them. Detail and realism are the point: the camera never moves far, so spend everything on that one frame. Check the

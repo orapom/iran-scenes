@@ -12,10 +12,14 @@ built scenes: src/scenes/damavand*, persepolis*, masuleh*).
 The one rule above all: replicate reality. Every scene must look as close as possible to the real place, as a
 photograph of it from that spot would: the real shapes and proportions, the real layout and placement of every
 building, column, rock, tree and path, the real colours of stone, plaster, soil, water and plants, and the real
-textures (weathering, stains, joints, carvings, bark, foliage). Study many real photos of the place (its Wikimedia
-Commons category, `ref` in src/places.js: https://commons.wikimedia.org/wiki/Category:<ref>; also its Wikipedia
-article for plans, sizes and dimensions) before modelling, and compare your frame with them side by side after every
-change. Never ship the photos; build everything in code (or textures you make yourself).
+textures (weathering, stains, joints, carvings, bark, foliage). Search broadly for real photos of the place before modelling (Commons alone is too thin):
+image search (Google Images,
+Bing Images, Yandex Images) for the place's English and Persian names plus words like "view", "panorama", "night",
+"aerial", "drone"; Flickr, Unsplash, Pexels, 500px, Pinterest and travel sites (TripAdvisor, travel blogs, Iranian
+tourism sites); Google Maps / Street View user photos and 360° panoramas for the exact viewpoint; YouTube drone and walk
+videos for layout and movement; the Wikipedia article (English and Persian) for plans and dimensions; Wikimedia
+Commons (`ref` in src/places.js) is only one source among these. Prefer recent, high-resolution photos taken from the
+classic viewpoint, by day and at night. Compare your frame with them side by side after each change. Never ship the photos; build everything in code (or textures you make yourself).
 
 Batch 0, the shared sky (src/engine.js, used by every scene): at night show many more clearly visible stars (a
 real dark-sky night: thousands of stars of different brightness and slight colour, a faint Milky Way band, gentle
@@ -37,7 +41,7 @@ Pick the next three not built (vary them: one landscape, one monument, one town 
 
 For each batch:
 1. Start three subagents in parallel, one per place. Give each the full brief: the place's entry from src/places.js,
-   its reference photos (study them closely, never ship them), the scene contract in src/scenes/README.md, the rules
+   where to search broadly for reference photos (above) (study them closely, never ship them), the scene contract in src/scenes/README.md, the rules
    in CLAUDE.md, the rule above about reality, and the quality bar below. Each writes only src/scenes/<id>.js and
    src/scenes/<id>/, previews with `node tools/build.mjs <id>` + `node tools/serve.mjs <its own port>` in its own
    browser tab, and reports the frame cost and day and night screenshots next to the reference photos it matched.
