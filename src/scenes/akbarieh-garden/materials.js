@@ -1,5 +1,5 @@
 import {
-  Color, DataTexture, DoubleSide, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
+  CanvasTexture, Color, DataTexture, DoubleSide, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace,
   LinearFilter, LinearMipmapLinearFilter, Vector2,
 } from 'three';
 
@@ -59,8 +59,11 @@ function surface(noise, rng, size, scale, sample) {
   return { map: texture(map, true), normalMap: texture(normal), roughnessMap: texture(rough) };
 }
 
-function bricks(herringbone) {
-  const buff = rgb(0xd1af84), toast = rgb(0xc3a179), grout = rgb(0xdbccb3);
+// Each brick gets its own firing colour, from pale buff through salmon and rust to
+// a few dark over-fired headers, with worn arrises and a recessed lime joint.
+const KILN = [0xd8b58c, 0xcfa77d, 0xc99a72, 0xd9bc96, 0xbf8c66, 0xb47a58, 0xc8a27f, 0x9c6e52, 0xdcc3a2, 0x8a6249].map(rgb);
+function bricks(herringbone, soft = 0) {
+  const grout = rgb(0xd9cdb6);
   return (u, v, { large, fine, grit }) => {
     let x, y, id;
     if (herringbone) {
@@ -85,30 +88,44 @@ function bricks(herringbone) {
       id = hash(Math.floor(stretcher) % 12, row % 32);
     }
     const edge = Math.min(Math.min(x, 1 - x) * 2.7, Math.min(y, 1 - y));
-    const joint = edge < 0.091 + grit * 0.025 + (fine - 0.5) * 0.034;
-    const tone = (joint ? 0.94 + 0.10 * fine : 0.91 + 0.12 * id + 0.07 * fine) *
-      (0.94 + 0.10 * large) + grit * 0.057;
+    const width = (0.1 + grit * 0.03 + (fine - 0.5) * 0.04) * (1 - soft * 0.4);
+    const joint = edge < width;
+    const pick = KILN[Math.floor(id * 9.999)];
+    const second = KILN[Math.floor(fract(id * 7.31) * 9.999)];
+    const mix = fract(id * 13.7) * 0.35;
+    const mean = [204, 168, 130];
+    const face = [0, 1, 2].map(k => (pick[k] * (1 - mix) + second[k] * mix) * (1 - soft) + mean[k] * soft);
+    // Worn, chipped arrises: the face rolls off towards the joint.
+    const arris = clamp((edge - width) / 0.12);
+    const pit = fine > 0.78 && grit > 0.25 ? 0.08 : 0;
+    const tone = joint ? 0.9 + 0.12 * fine + grit * 0.05
+      : (0.86 + 0.2 * fine) * (0.93 + 0.12 * large) * (0.9 + 0.1 * arris) + grit * 0.06 - pit;
     return [
-      joint ? grout : id > 0.17 ? buff : toast,
-      tone, joint ? 0.06 + fine * 0.035 : 0.24 + Math.min(edge, 0.09) + fine * 0.036 + grit * 0.022,
-      joint ? 0.94 : 0.77 + 0.13 * fine,
+      joint ? grout : face,
+      tone,
+      joint ? 0.0 + fine * 0.03 : 0.16 + 0.22 * Math.sqrt(arris) + fine * 0.05 + grit * 0.03 - pit,
+      joint ? 0.97 : 0.8 + 0.12 * fine,
     ];
   };
 }
 
+// River cobbles laid in rows that bow into shallow arcs, of mixed grey, buff and
+// brown stones of different sizes, sunk in a grey lime mortar.
+const PEBBLES = [0x958c80, 0x7d756a, 0xa39885, 0xaea391, 0x8b7a66, 0x77716a, 0xb4a894, 0x9a8670, 0x8a837b, 0xa39b91].map(rgb);
 function cobbles(u, v, { large, fine, grit }) {
-  const x = u * 19 + (large - 0.5) * 0.42;
-  const y = v * 19 + (fine - 0.5) * 0.11;
+  const N = 18;
+  const gx = u * N;
+  const x = gx + (large - 0.5) * 0.3;
+  const y = v * N + 0.55 * Math.cos(gx * Math.PI / 3) + (fine - 0.5) * 0.08;
   let distance = 4, next = 5, tone = 0;
   for (let j = -1; j <= 1; j++) {
     for (let k = -1; k <= 1; k++) {
       const cx = Math.floor(x) + k, cy = Math.floor(y) + j;
-      const idX = (cx + 19) % 19, idY = (cy + 19) % 19;
+      const idX = (cx + N) % N, idY = (cy + N) % N;
       const h = hash(idX, idY);
-      const dx = x - cx - 0.20 - h * 0.61;
-      const dy = y - cy - 0.22 - hash(idY + 35, idX) * 0.57;
-      const cross = (h - 0.5) * 0.33 * dx * dy;
-      const d = dx * dx * (0.78 + h * 0.42) + dy * dy * (1.28 - h * 0.43) + cross;
+      const dx = x - cx - 0.25 - h * 0.5;
+      const dy = y - cy - 0.3 - hash(idY + 35, idX) * 0.4;
+      const d = dx * dx * (0.62 + h * 0.5) + dy * dy * (1.35 - h * 0.35);
       if (d < distance) {
         next = distance;
         distance = d;
@@ -118,17 +135,19 @@ function cobbles(u, v, { large, fine, grit }) {
       }
     }
   }
-  const radius = 0.51 + tone * 0.14;
+  const radius = 0.4 + tone * 0.2;
   const joint = Math.sqrt(next) - Math.sqrt(distance);
-  const boundary = Math.min(radius - Math.sqrt(distance), (joint - 0.041) * 0.88);
-  const edge = clamp(boundary * 6.7);
-  const dome = Math.sqrt(clamp(1 - distance / (radius * radius * 1.22)));
-  const pebble = boundary > -0.012;
+  const boundary = Math.min(radius - Math.sqrt(distance), (joint - 0.07) * 0.9);
+  const edge = clamp(boundary * 5.5);
+  const dome = Math.sqrt(clamp(1 - distance / (radius * radius * 1.3)));
+  const pebble = boundary > 0;
+  const stone = PEBBLES[Math.floor(fract(tone * 17.3) * 9.999)];
+  const speck = fine > 0.7 ? 0.92 : 1;
   return [
-    pebble ? [214 + tone * 12, 199 + tone * 21, 184 + tone * 27] : [170, 155, 137],
-    (0.86 + 0.16 * tone) * (0.92 + 0.16 * large) + grit * 0.073,
-    0.03 + 0.37 * edge ** 0.57 * dome + fine * 0.049 + grit * 0.027,
-    pebble ? 0.76 + 0.16 * tone : 0.99,
+    pebble ? stone : [118, 110, 99],
+    pebble ? (0.82 + 0.28 * dome) * (0.92 + 0.14 * large) * speck + grit * 0.06 : 0.86 + 0.12 * fine + grit * 0.08,
+    pebble ? 0.08 + 0.42 * edge ** 0.6 * dome + fine * 0.03 : 0.02 + fine * 0.05 + grit * 0.03,
+    pebble ? 0.6 + 0.25 * (1 - dome) + 0.1 * tone : 0.98,
   ];
 }
 
@@ -188,23 +207,93 @@ function plain(color, smoothness, stretch = 1) {
   };
 }
 
+// Night floodlights at the foot of the front: a warm wash that fades up the wall,
+// stronger in pools in front of each pier. Driven from applyColors.
+export const nightWash = { value: 0 };
+
+function groundWash(material) {
+  material.onBeforeCompile = shader => {
+    shader.uniforms.akbWash = nightWash;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 groundPosition;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ngroundPosition = (modelMatrix * vec4(position, 1.0)).xyz;');
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 groundPosition;\nuniform float akbWash;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        {
+          vec3 q = groundPosition;
+          float facade = exp(-max(q.z + 22.3 - 1.6 * smoothstep(9.0, 12.0, abs(q.x)), 0.0) * 0.42);
+          float pools = 0.6 + 0.4 * pow(0.5 + 0.5 * cos(q.x * 0.78 + 0.4), 2.0);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.45) * akbWash * 0.55 * facade * pools;
+        }`);
+  };
+  material.customProgramCacheKey = () => 'akbarieh-ground-wash';
+  return material;
+}
+
 function wallWeather(material) {
   material.onBeforeCompile = shader => {
+    shader.uniforms.akbWash = nightWash;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 masonryPosition;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nmasonryPosition = (modelMatrix * vec4(position, 1.0)).xyz;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 masonryPosition;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 masonryPosition;\nuniform float akbWash;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        {
+          vec3 q = masonryPosition;
+          float pools = 0.55 + 0.45 * pow(0.5 + 0.5 * cos(q.x * 0.78 + 0.4), 2.0);
+          float rise = exp(-max(q.y, 0.0) * 0.21) * (0.75 + 0.25 * smoothstep(9.0, 10.4, q.y));
+          float front = smoothstep(-16.5, -19.5, q.z);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.8, 0.55) * akbWash * pools * rise * front;
+        }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 p = masonryPosition;
         float streak = 0.5 + 0.25 * sin(p.x * 3.29 + p.z * 5.2) + 0.25 * cos(p.x * 9.8 - p.z * 6.7 + p.y * 1.4);
         float damp = 1.0 - smoothstep(0.12, 0.58 + 0.44 * streak, p.y);
         float kiln = 0.96 + 0.055 * sin(p.x * 1.47 + p.y * 2.3 + p.z) + 0.035 * cos(p.y * 3.9 - p.x * 0.9);
+        float streaks = 0.5 + 0.5 * sin(p.x * 23.0 + sin(p.x * 3.1 + p.z) * 2.0) * sin(p.x * 7.3 - p.z * 4.1);
+        float wash = smoothstep(9.4 - 2.6 * streaks, 10.1, p.y) * (0.5 + 0.5 * streaks);
+        float drip = smoothstep(0.62, 0.95, streaks) * smoothstep(3.0, 7.5, p.y) * 0.35;
+        vec3 soot = vec3(0.70, 0.64, 0.58);
         diffuseColor.rgb *= kiln * mix(vec3(1.0), vec3(0.47, 0.43, 0.40), damp * 0.87);
+        diffuseColor.rgb *= mix(vec3(1.0), soot, clamp(wash * 0.55 + drip * 0.4, 0.0, 0.6));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), 0.2);
       `);
   };
   material.customProgramCacheKey = () => 'akbarieh-wall-weather';
   return material;
+}
+
+// Moulded plaster frieze: a running band of lobed medallions and leaf scrolls.
+function friezeMaterial() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 64;
+  const d = c.getContext('2d');
+  d.fillStyle = '#d9d2c4'; d.fillRect(0, 0, 512, 64);
+  for (let i = 0; i < 8; i++) {
+    const x = i * 64 + 32;
+    d.fillStyle = '#9d9282';
+    d.beginPath(); d.ellipse(x, 32, 19, 22, 0, 0, Math.PI * 2); d.fill();
+    d.fillStyle = '#eee8dc';
+    d.beginPath(); d.ellipse(x, 32, 14, 17, 0, 0, Math.PI * 2); d.fill();
+    d.fillStyle = '#b3a897';
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; d.beginPath(); d.ellipse(x + Math.cos(a) * 8, 32 + Math.sin(a) * 9, 3.5, 3.5, 0, 0, 7); d.fill(); }
+    d.strokeStyle = '#a69b8a'; d.lineWidth = 3;
+    d.beginPath(); d.moveTo(x + 22, 32); d.bezierCurveTo(x + 28, 12, x + 36, 52, x + 42, 32); d.stroke();
+  }
+  d.fillStyle = '#a89d8c'; d.fillRect(0, 0, 512, 4); d.fillRect(0, 60, 512, 4);
+  const map = new CanvasTexture(c);
+  map.colorSpace = SRGBColorSpace;
+  map.wrapS = RepeatWrapping;
+  map.repeat.set(1 / 2.6, 2);
+  map.offset.set(0, -16.36);
+  const bump = new CanvasTexture(c);
+  bump.wrapS = RepeatWrapping;
+  bump.repeat.copy(map.repeat);
+  bump.offset.copy(map.offset);
+  const m = new MeshStandardMaterial({ name: 'Moulded plaster frieze', map, bumpMap: bump, bumpScale: 2.5, roughness: 0.9, vertexColors: true });
+  return m;
 }
 
 export function materials({ noise2, rng }) {
@@ -221,9 +310,10 @@ export function materials({ noise2, rng }) {
   const solid = (name, color, extra) => new MeshStandardMaterial({
     name, color, vertexColors: true, roughness: 0.85, ...extra,
   });
-  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false), 2.56, 384));
-  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true), 2.85, 384));
-  const cobble = mapped('Rounded river cobbles and recessed joints', cobbles, 1.88, 384, { normalScale: new Vector2(0.85, 0.85) });
+  const relief = { normalScale: new Vector2(1.35, 1.35) };
+  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false), 2.56, 512, relief));
+  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.45), 2.85, 512, relief));
+  const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(1.2, 1.2) }));
   const stone = mapped('Buff limestone coping', plain(0xc6b7a1, 0.81, 0.23), 1.7, 128);
   const liner = mapped('Blue painted plaster at the wet line', plain(0x135ea7, 0.73, 0.16), 1.5, 128);
   const path = mapped('Pale walkway flagstone', plain(0xbdb3a3, 0.78, 0.12), 2, 128);
@@ -251,5 +341,6 @@ export function materials({ noise2, rng }) {
   const glass = [0x37261d, 0x5a2518, 0x243c42, 0x303e2e].map((color, i) => solid('Colored sash glass', color, {
     emissive: new Color([0xffc674, 0xee442b, 0x69b9de, 0x6fa674][i]), emissiveIntensity: 0, roughness: 0.32,
   }));
-  return { brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
+  const frieze = friezeMaterial();
+  return { frieze, brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
 }

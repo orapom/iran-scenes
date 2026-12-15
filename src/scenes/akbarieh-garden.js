@@ -1,8 +1,8 @@
 // Looking south along the pine avenue at the garden-facing Qajar arcade.
-import { Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, PointLight, Vector3 } from 'three';
+import { Color, DirectionalLight, FogExp2, MathUtils, Matrix4, PCFShadowMap, PerspectiveCamera, PointLight, Vector3 } from 'three';
 import { court, ridge } from './akbarieh-garden/court.js';
 import { FRONT, mansion } from './akbarieh-garden/mansion.js';
-import { materials } from './akbarieh-garden/materials.js';
+import { materials, nightWash } from './akbarieh-garden/materials.js';
 import { planting } from './akbarieh-garden/planting.js';
 import { basin } from './akbarieh-garden/water.js';
 
@@ -12,6 +12,7 @@ function build(ctx) {
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0016);
   camera.near = 0.2;
   camera.far = 1350;
+  camera.layers.enable(1);
   const facade = mansion(material);
   const courtyard = court(material, rng);
   const plants = planting(material, rng);
@@ -37,9 +38,7 @@ function build(ctx) {
   // Gallery bulbs, the warm side reveals, and light falling beneath the two
   // globes at the courtyard threshold.
   const lamps = [
-    [-5.8, 7.66, FRONT - 0.55, 0xffe7ca, 30, 9],
-    [0.07, 7.62, FRONT - 0.9, 0xffe3be, 46, 12],
-    [5.88, 7.54, FRONT - 0.74, 0xffecce, 30, 9],
+    [0.07, 7.62, FRONT - 0.9, 0xffe3be, 58, 14],
     [0, 2.99, FRONT - 0.67, 0xffe1b9, 25, 8],
     ...courtyard.lampPositions.slice(0, 2).map(([x, y, z]) => [x, y - 0.11, z, 0xffeacc, 12, 7]),
   ].map(([x, y, z, color, intensity, range]) => {
@@ -49,19 +48,53 @@ function build(ctx) {
     return { lamp, intensity };
   });
 
+  // Keep the sun and moon clear: drop needle tufts lying on the line of sight to
+  // the sky body from the landscape and portrait stops.
+  const view = { pos: new Vector3(0, 3.42, 2.8), look: new Vector3(0, 3.98, FRONT), fov: 59 };
+  const skyNdc = [-0.17, 0.78];
+  const rays = [[1.6, 0, view.fov], [375 / 812, 11.5, view.fov * 1.3]].map(([aspect, back, fov]) => {
+    const probe = new PerspectiveCamera(fov, aspect, 0.2, 1000);
+    probe.position.copy(view.pos);
+    probe.lookAt(view.look);
+    probe.translateZ(back);
+    probe.updateMatrixWorld();
+    const dir = new Vector3(skyNdc[0], skyNdc[1], 0.5).unproject(probe).sub(probe.position).normalize();
+    return [probe.position.clone(), dir];
+  });
+  const at = new Vector3(), m4 = new Matrix4(), zero = new Matrix4().makeScale(0, 0, 0);
+  plants.group.traverse(o => {
+    if (!o.isInstancedMesh) return;
+    for (let i = 0; i < o.count; i++) {
+      o.getMatrixAt(i, m4);
+      at.setFromMatrixPosition(m4);
+      for (const [origin, dir] of rays) {
+        const rel = at.clone().sub(origin);
+        const along = rel.dot(dir);
+        if (along > 0 && rel.addScaledVector(dir, -along).length() < 1.0 + along * 0.06) o.setMatrixAt(i, zero);
+      }
+    }
+    o.instanceMatrix.needsUpdate = true;
+  });
+
   const palette = {
     sun: new Color(0xffead7), moon: new Color(0x7f98c1),
     sky: new Color(0xcbd8ee), ground: new Color(0xa48666),
     nightSky: new Color(0x9eabc3), nightGround: new Color(0x4e4d44),
     nightWash: new Color(0xe6e4da), nightFog: new Color(0x243650),
   };
+  // A clear desert night here keeps a little blue in the sky over the lit court
+  // (ifilm-05). The engine eases its own palette; tint on top of whatever it set.
+  const blueHour = { sky1: new Color(0x0d1834), sky2: new Color(0x1a2b52), sky3: new Color(0x2a3c62) };
+  const base = {}, applied = {};
+  for (const k of Object.keys(blueHour)) { base[k] = new Color(); applied[k] = null; }
   return {
-    camera: { pos: new Vector3(0, 3.42, 4.2), look: new Vector3(0, 3.93, FRONT), fov: 51 },
-    sky: { ndc: [-0.17, 0.78] },
+    camera: view,
+    sky: { ndc: skyNdc },
     flock: { yMin: 24, yMax: 48, zMin: -135, zMax: -70 },
     update(t, dt, frameCamera) {
-      // Keep the basin's side cups in the portrait crop of the same axis.
-      frameCamera.translateZ(3.25 * (1 - MathUtils.smoothstep(frameCamera.aspect, 0.47, 0.68)));
+      // In portrait, step back down the avenue so its trunks and clipped hedges
+      // frame the front on both sides (img-05).
+      frameCamera.translateZ(11.5 * (1 - MathUtils.smoothstep(frameCamera.aspect, 0.47, 0.68)));
       water.update(t);
       plants.update(t);
     },
@@ -97,6 +130,12 @@ function build(ctx) {
       material.wingVault.emissiveIntensity = lampLevel * 0.76;
       courtyard.globeMat.emissiveIntensity = lampLevel * 0.91;
       water.colors(night);
+      nightWash.value = lampLevel * 0.95;
+      for (const k of Object.keys(blueHour)) {
+        if (!applied[k] || !col[k].equals(applied[k])) base[k].copy(col[k]);
+        col[k].copy(base[k]).lerp(blueHour[k], 0.55 * night);
+        applied[k] = (applied[k] || new Color()).copy(col[k]);
+      }
     },
   };
 }

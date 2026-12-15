@@ -6,34 +6,45 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { APPROACH_Y, BEDS, COURT_EDGE, RIM_POTS, WATER_LEVEL } from './court.js';
 import { Masonry, tubeBetween } from './geometry.js';
 
+// Small box and privet leaves in loose sprays, with gaps, a few yellowed leaves and
+// dry twigs showing through.
 function leafTexture(r) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 192;
+  canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  for (let i = 0; i < 480; i++) {
-    const a = i * 2.39996;
-    const distance = Math.sqrt(r()) * 83;
-    const x = 96 + Math.cos(a) * distance;
-    const y = 96 + Math.sin(a) * distance * 0.9;
-    const angle = a + r() * 2.1;
-    const length = 2.4 + r() * 3.5;
-    const tone = Math.round(121 + r() * 111 - distance * 0.18);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
+  ctx.lineCap = 'round';
+  for (let t = 0; t < 7; t++) {
+    const a = r() * Math.PI * 2;
+    ctx.strokeStyle = `rgb(${92 + r() * 30 | 0},${74 + r() * 20 | 0},${55 + r() * 15 | 0})`;
+    ctx.lineWidth = 1 + r() * 1.3;
     ctx.beginPath();
-    ctx.moveTo(-length, 0);
-    ctx.quadraticCurveTo(0, length * 0.86, length, 0);
-    ctx.quadraticCurveTo(0, -length * 0.78, -length, 0);
-    ctx.fillStyle = `rgb(${tone * 0.89 | 0},${tone},${tone * 0.79 | 0})`;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(218,222,192,0.23)';
-    ctx.lineWidth = 0.65;
-    ctx.beginPath();
-    ctx.moveTo(-length * 0.72, 0);
-    ctx.lineTo(length * 0.76, 0);
+    ctx.moveTo(128, 200);
+    ctx.quadraticCurveTo(128 + Math.cos(a) * 40, 140, 128 + Math.cos(a) * 100, 128 + Math.sin(a) * 100);
     ctx.stroke();
-    ctx.restore();
+  }
+  for (let s = 0; s < 70; s++) {
+    const cx = 128 + (r() - 0.5) * 190, cy = 128 + (r() - 0.5) * 180;
+    if (Math.hypot(cx - 128, (cy - 128) * 1.1) > 112) continue;
+    const dir = r() * Math.PI * 2;
+    for (let i = 0; i < 34; i++) {
+      const along = r() * 34;
+      const x = cx + Math.cos(dir) * along + (r() - 0.5) * 14;
+      const y = cy + Math.sin(dir) * along + (r() - 0.5) * 14;
+      const length = 2.2 + r() * 2.6;
+      const dry = r() < 0.05;
+      const tone = 95 + r() * 120;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(dir + (r() - 0.5) * 2.4);
+      ctx.beginPath();
+      ctx.moveTo(-length, 0);
+      ctx.quadraticCurveTo(0, length * 0.7, length, 0);
+      ctx.quadraticCurveTo(0, -length * 0.7, -length, 0);
+      ctx.fillStyle = dry ? `rgb(${tone + 40 | 0},${tone + 20 | 0},${tone * 0.5 | 0})`
+        : `rgb(${tone * 0.82 | 0},${tone | 0},${tone * 0.66 | 0})`;
+      ctx.fill();
+      ctx.restore();
+    }
   }
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
@@ -41,26 +52,35 @@ function leafTexture(r) {
   return map;
 }
 
+// Pine tufts seen at 30-60 m: bottle-brush sprays of needles on thin twigs, with sky
+// between the sprays.
 function distantNeedles(r) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 128;
+  canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
   ctx.lineCap = 'round';
-  for (let i = 0; i < 23; i++) {
-    const phase = i * 2.39996;
-    const spread = Math.sqrt(r()) * 48;
-    const x = 64 + Math.cos(phase) * spread, y = 64 + Math.sin(phase) * spread * 0.83;
-    for (let j = 0; j < 20; j++) {
-      const a = phase + (r() - 0.5) * 3.75;
-      const len = 5 + r() * 17;
-      const tint = 151 + r() * 104 | 0;
-      ctx.strokeStyle = `rgb(${tint * 0.92 | 0},${tint},${tint * 0.94 | 0})`;
-      ctx.lineWidth = 1 + r() * 0.62;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.quadraticCurveTo(x + Math.cos(a) * len * 0.52, y + Math.sin(a) * len * 0.62,
-        x + Math.cos(a + 0.14) * len, y + Math.sin(a + 0.14) * len);
-      ctx.stroke();
+  for (let i = 0; i < 9; i++) {
+    const a0 = (i / 9) * Math.PI * 2 + r() * 0.5;
+    const sx = 128 + Math.cos(a0) * 14, sy = 128 + Math.sin(a0) * 14;
+    const len = 55 + r() * 55;
+    const ex = 128 + Math.cos(a0) * len, ey = 128 + Math.sin(a0) * len * 0.8;
+    ctx.strokeStyle = 'rgb(88,72,58)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
+    const steps = 16;
+    for (let k = 4; k <= steps; k++) {
+      const f = k / steps;
+      const px = sx + (ex - sx) * f, py = sy + (ey - sy) * f;
+      for (let n = 0; n < 7; n++) {
+        const a = a0 + (r() - 0.5) * 2.6;
+        const l = (10 + r() * 16) * (1.1 - f * 0.4);
+        const tint = 120 + r() * 120 | 0;
+        ctx.strokeStyle = `rgb(${tint * 0.86 | 0},${tint},${tint * 0.84 | 0})`;
+        ctx.lineWidth = 0.9 + r() * 0.5;
+        ctx.beginPath(); ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l - 3);
+        ctx.stroke();
+      }
     }
   }
   const map = new CanvasTexture(canvas);
@@ -72,11 +92,11 @@ function distantNeedles(r) {
 // One twig with paired, bent needles. The shoots are instanced at branch tips.
 function needleShoot(r) {
   const vertices = [], indices = [];
-  for (let i = 0; i < 23; i++) {
+  for (let i = 0; i < 30; i++) {
     const phase = i * 2.39996;
-    const spread = (0.45 + r() * 0.55) * (1 - i / 50);
-    const root = new Vector3((r() - 0.5) * 0.033, i * 0.0165 - 0.18, (r() - 0.5) * 0.033);
-    const cross = new Vector3(Math.sin(phase), 0.2, -Math.cos(phase)).multiplyScalar(0.0047);
+    const spread = (0.5 + r() * 0.6) * (1 - i / 70);
+    const root = new Vector3((r() - 0.5) * 0.02, i * 0.0133 - 0.18, (r() - 0.5) * 0.02);
+    const cross = new Vector3(Math.sin(phase), 0.2, -Math.cos(phase)).multiplyScalar(0.0028);
     const direction = new Vector3(Math.cos(phase) * spread, 0.51 + r() * 0.67, Math.sin(phase) * spread);
     const bend = root.clone().addScaledVector(direction, 0.135 + r() * 0.04);
     const tip = bend.clone().addScaledVector(direction, 0.087 + r() * 0.08);
@@ -172,7 +192,7 @@ function placeFoliage(group, geometry, material, points, shadow) {
   group.add(mesh);
 }
 
-function pine(b, m, r, crowns, x, y, z, height, radius, lean, seed, distant = false, foregroundShoots = null) {
+function pine(b, m, r, crowns, x, y, z, height, radius, lean, seed, distant = false, foregroundShoots = null, full = 1) {
   const phase = r() * Math.PI * 2;
   const bole = h => [x + lean * h * h + Math.sin(h * 8 + seed) * h * 0.27, y + height * h,
     z + Math.sin(h * 3.3 + phase) * h * 0.74];
@@ -193,7 +213,7 @@ function pine(b, m, r, crowns, x, y, z, height, radius, lean, seed, distant = fa
     const width = radius * (1 - h) * (low ? 0.25 : 0.27 + r() * 0.33);
     b.add(tubeBetween(new CylinderGeometry(width * 0.52, width, 1, 6), base.toArray(), mid.toArray()), m.bark, true, 0xcac0b2);
     b.add(tubeBetween(new CylinderGeometry(width * 0.12, width * 0.52, 1, 5), mid.toArray(), edge.toArray()), m.bark, true, 0xb7aa9b);
-    const forks = distant && !low ? 5 : 7;
+    const forks = low ? 15 : distant ? Math.round(6 * full) : 7;
     for (let k = 0; k < forks; k++) {
       const root = mid.clone().lerp(edge, (k + r()) / forks);
       const azimuth = phi + (k % 2 ? -1 : 1) * (0.31 + r() * 0.90);
@@ -202,15 +222,16 @@ function pine(b, m, r, crowns, x, y, z, height, radius, lean, seed, distant = fa
       if (!distant || low) {
         b.add(tubeBetween(new CylinderGeometry(0.006, 0.021, 1, 4), root.toArray(), twig.toArray()), m.bark, true, 0xa49887);
       }
-      for (let n = 0; n < (low ? 9 : 3); n++) {
+      for (let n = 0; n < (low ? 17 : Math.round(5 * full)); n++) {
         const tip = root.clone().lerp(twig, 0.26 + r() * 0.76);
         const side = azimuth + (r() - 0.5) * 2.9;
         const scatter = 0.13 + r() * 0.32;
-        const tone = [0x74816b, 0x687661, 0x53604e, 0x87917e, 0x617965][Math.floor(r() * 5)];
-        const size = (0.68 + r() * 0.67) * (low ? 0.85 : 1.42);
+        const tone = low ? [0x74816b, 0x687661, 0x53604e, 0x87917e, 0x617965][Math.floor(r() * 5)]
+          : [0x6c7560, 0x5f6a55, 0x77806a, 0x545e4b, 0x66705c][Math.floor(r() * 5)];
+        const size = (0.68 + r() * 0.67) * (low ? 0.72 : 1.45 * full ** 0.65);
         const foliage = low ? foregroundShoots : crowns;
         foliage.push([tip.x + Math.cos(side) * scatter, tip.y + (r() - 0.5) * 0.25,
-          tip.z + Math.sin(side) * scatter, size, size, side, tone, 0.65 + r() * 1.33]);
+          tip.z + Math.sin(side) * scatter, size * (low ? 1 : 1.25), size * (low ? 1 : 0.78), side, tone, low ? 0.65 + r() * 1.33 : (r() - 0.5) * 0.5]);
       }
     }
   }
@@ -229,9 +250,9 @@ function underplant(points, r, x, y, z, rx, rz, h, tone, n) {
 
 function bloomGeometry() {
   const parts = [];
-  for (let i = 0; i < 9; i++) {
-    const angle = i * Math.PI * 2 / 9;
-    const petal = new PlaneGeometry(0.19, 0.29, 2, 2);
+  for (let i = 0; i < 7; i++) {
+    const angle = i * Math.PI * 2 / 7;
+    const petal = new PlaneGeometry(0.21, 0.29, 1, 2);
     const positions = petal.attributes.position;
     for (let j = 0; j < positions.count; j++) {
       const x = positions.getX(j);
@@ -249,7 +270,7 @@ function bloomGeometry() {
 
 // The low mixed beds carry separate upright shoots and small leaves above the clipped foliage.
 function bedShoots(b, m, r, bed, flowers) {
-  for (let j = 0; j < 78 * bed.rx; j++) {
+  for (let j = 0; j < 34 * bed.rx; j++) {
     const angle = r() * Math.PI * 2;
     const radius = Math.sqrt(r());
     const x = bed.x + Math.cos(angle) * radius * (bed.rx - 0.13);
@@ -276,8 +297,57 @@ function bedShoots(b, m, r, bed, flowers) {
     if (r() < 0.48) {
       const w = 0.10 + r() * 0.18;
       flowers.push([tipX, tip[1], tipZ, w, w, angle,
-        r() < 0.15 ? 0xe9cb77 : bed.flowers, (r() - 0.5) * 1.3]);
+        r() < 0.25 ? [0xe9cb77, 0xe8792f, 0xf2d04a, 0xc8323a][Math.floor(r() * 4)] : bed.flowers, (r() - 0.5) * 1.3]);
     }
+  }
+}
+
+// Loose mixed beds: sprawling mounds of small-leaved bedding with many small
+// flowers, some spilling over the brick edge, upright marigolds and zinnias, and a
+// few tall airy stems.
+const MOUND_FLOWERS = [0xd9467a, 0xb24cc0, 0xf1eef0, 0xd83b3b, 0xe58ab8, 0x8f3fae];
+function bedPlanting(b, m, r, bed, leaves, flowers) {
+  underplant(leaves, r, bed.x, 0.02, bed.z, bed.rx * 0.92, bed.rz * 0.88, 0.2, [0x6f8a4c, 0x5e7a45, 0x7c9455, 0x667c4b], Math.round(bed.rx * 60));
+  const mounds = 10 + Math.round(bed.rx * 5);
+  for (let i = 0; i < mounds; i++) {
+    const a = r() * Math.PI * 2;
+    const v = Math.min(1.08, Math.sqrt(r()) * 1.1);
+    const x = bed.x + Math.cos(a) * bed.rx * v, z = bed.z + Math.sin(a) * bed.rz * v;
+    const rad = 0.2 + r() * 0.38, h = 0.1 + r() * 0.3 * (1.2 - v * 0.5);
+    const greens = r() < 0.5 ? [0x6f8a4c, 0x7c9455, 0x5e7a45] : [0x8a9a5e, 0x74864f, 0x667c4b];
+    underplant(leaves, r, x, v > 0.95 ? -0.02 : 0.02, z, rad, rad * 0.85, h, greens, Math.round(rad * 46));
+    const color = MOUND_FLOWERS[Math.floor(r() * MOUND_FLOWERS.length)];
+    for (let k = 0; k < rad * 34; k++) {
+      const fa = r() * Math.PI * 2, fv = Math.sqrt(r());
+      const w = 0.07 + r() * 0.07;
+      flowers.push([x + Math.cos(fa) * rad * fv, 0.03 + h * (0.55 + 0.6 * Math.sqrt(1 - fv * fv)) + r() * 0.05,
+        z + Math.sin(fa) * rad * 0.85 * fv, w, w, r() * 6.28, r() < 0.12 ? 0xf4f0e8 : color, (r() - 0.5) * 1.4]);
+    }
+  }
+  bedShoots(b, m, r, bed, flowers);
+  for (let i = 0; i < 4 + bed.rx * 3; i++) {
+    const a = r() * Math.PI * 2, v = Math.sqrt(r()) * 0.8;
+    const x = bed.x + Math.cos(a) * bed.rx * v, z = bed.z + Math.sin(a) * bed.rz * v;
+    const hgt = 0.65 + r() * 0.4;
+    const tip = [x + (r() - 0.5) * 0.25, 0.05 + hgt, z + (r() - 0.5) * 0.25];
+    b.add(tubeBetween(new CylinderGeometry(0.0025, 0.005, 1, 4), [x, 0.05, z], tip), m.sprig);
+    const w = 0.14 + r() * 0.08;
+    flowers.push([tip[0], tip[1], tip[2], w, w, r() * 6.28, r() < 0.5 ? 0xf0a6c8 : 0xf6f2f4, (r() - 0.5) * 1.1]);
+  }
+}
+
+function geranium(leaves, flowers, r, x, y, z) {
+  for (let i = 0; i < 16; i++) {
+    const a = r() * Math.PI * 2, v = Math.sqrt(r()) * 0.17;
+    const size = 0.07 + r() * 0.07;
+    leaves.push([x + Math.cos(a) * v, y + 0.04 + r() * 0.16, z + Math.sin(a) * v, size, size, r() * 6.28,
+      [0x5d7f45, 0x6b8b4c, 0x557540][Math.floor(r() * 3)], (r() - 0.5) * 1.2]);
+  }
+  for (let i = 0; i < 3 + r() * 3; i++) {
+    const a = r() * Math.PI * 2, v = r() * 0.13;
+    const w = 0.08 + r() * 0.05;
+    flowers.push([x + Math.cos(a) * v, y + 0.2 + r() * 0.12, z + Math.sin(a) * v, w, w, r() * 6.28,
+      [0xd8262e, 0xe0354a, 0xc81f3a, 0xf06a8a][Math.floor(r() * 4)], (r() - 0.5) * 0.8]);
   }
 }
 
@@ -340,8 +410,8 @@ export function planting(m, rng) {
   for (const [center, depth, height] of [[-22, -41, 16.1], [-15, -48, 19.6], [-9, -48, 12.2], [9, -46, 12.1],
     [13, -44, 18.0], [19, -43, 17.6], [24, -52, 15.3], [-28, -52, 13.8]]) {
     for (let j = 0; j < 3; j++) {
-      pine(b, m, r, belt, center + (r() - 0.5) * 3.6, -0.56, depth - r() * 6.1, height * (0.86 + r() * 0.19),
-        0.19 + r() * 0.19, (r() - 0.5) * 1.7, j, true);
+      pine(b, m, r, belt, center + (r() - 0.5) * 3.6, -0.56, depth - r() * 6.1, height * (1.15 + r() * 0.3),
+        0.19 + r() * 0.19, (r() - 0.5) * 1.7, j, true, null, 1.3);
     }
   }
   const greens = [0x7d885d, 0x8d9765, 0x536849, 0x838c68, 0x637b53];
@@ -379,10 +449,8 @@ export function planting(m, rng) {
       underplant(hedge, r, x * side, APPROACH_Y, -3.34 + 0.15 * Math.sin(x * 0.53), 0.89, 0.8, 0.57 + r() * 0.25, greens, 32);
     }
   }
-  for (const bed of BEDS) {
-    underplant(hedge, r, bed.x, 0.018, bed.z, bed.rx * 0.88, bed.rz * 0.82, 0.24 + bed.rx * 0.032, greens, Math.round(bed.rx * 84));
-    bedShoots(b, m, r, bed, flowers);
-  }
+  const bedLeaves = [];
+  for (const bed of BEDS) bedPlanting(b, m, r, bed, bedLeaves, flowers);
   for (const side of [-1, 1]) {
     for (let i = 0; i < 21; i++) {
       const x = side * (6.95 + 4.7 * (i % 5) + r() * 1.6), z = 0.82 + Math.floor(i / 5) * 5.7 + r() * 2;
@@ -400,12 +468,8 @@ export function planting(m, rng) {
     }
   }
 
-  for (const x of [-1.73, 1.73]) {
-    underplant(hedge, r, x, 0.285, -22.91, 0.23, 0.23, 0.43, greens, 14);
-  }
-  for (const [x, z] of RIM_POTS) {
-    underplant(hedge, r, x, WATER_LEVEL + 0.19, z, 0.11, 0.11, 0.18 + r() * 0.13, greens, 17);
-  }
+  for (const x of [-1.73, 1.73]) geranium(bedLeaves, flowers, r, x, 0.3, -22.91);
+  for (const [x, z] of RIM_POTS) geranium(bedLeaves, flowers, r, x, WATER_LEVEL + 0.2, z);
   litter(b, m, r);
   b.finish();
   const shoot = needleShoot(r);
@@ -416,6 +480,10 @@ export function planting(m, rng) {
   const deciduous = windMaterial(leafTexture(r), clock, 0xe1e7d6, 0.060);
   placeFoliage(group, blades, deciduous, fruit, false);
   placeFoliage(group, blades, deciduous, hedge, true);
+  placeFoliage(group, blades, deciduous, bedLeaves, true);
   placeFoliage(group, bloomGeometry(), new MeshStandardMaterial({ roughness: 0.83, side: DoubleSide }), flowers, false);
+  // Plants never show in the basin's mirror from this view; keep them out of
+  // its second render.
+  group.traverse(o => o.layers.set(1));
   return { group, update(t) { clock.value = t; } };
 }

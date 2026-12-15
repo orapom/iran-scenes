@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Mesh, Shape, SphereGeometry, TorusGeometry,
+  BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Mesh, Shape, SphereGeometry, TorusGeometry,
 } from 'three';
 import { Masonry, tubeBetween } from './geometry.js';
 
@@ -15,9 +15,9 @@ export const BEDS = [
   { x: -6.75, z: -18.11, rx: 2.18, rz: 1.04, flowers: 0xc35058 },
   { x: 6.75, z: -18.02, rx: 2.14, rz: 1.07, flowers: 0xe2b937 },
 ];
+// A few small black pots of geraniums stand on the coping (other-01).
 export const RIM_POTS = [
-  [-3.08, -11.24], [-1.04, -10.73], [1.18, -11.10], [3.08, -11.24],
-  [-2.67, -16.12], [2.51, -16.12],
+  [-2.67, -16.12], [-1.45, -16.12], [1.6, -16.12], [2.51, -16.12], [-3.08, -11.24], [3.08, -11.24],
 ];
 
 // The garden-facing fountain, drawn from the reverse balcony photograph.
@@ -69,18 +69,19 @@ function stoneRing(b, m, outside, inside, y, z, low, tint) {
   }
 }
 
+// Bricks set on edge, radially, round each bed (ifilm-05, itto-13).
 function curb(b, m, r, { x, z, rx, rz }) {
-  const count = Math.ceil(Math.PI * (rx + rz) / 0.092);
+  const count = Math.ceil(Math.PI * (rx + rz) / 0.068);
   for (let i = 0; i < count; i++) {
     const a = Math.PI * 2 * i / count;
-    const width = 0.05 + r() * 0.038;
-    const y = 0.025 + r() * 0.021;
-    const stone = new CylinderGeometry(1, 1, 1, 5, 1, false, 0.67)
-      .scale(0.114 + r() * 0.051, 0.068, width).rotateY(-a + (r() - 0.5) * 0.15)
-      .translate(x + rx * Math.cos(a), y - 0.028, z + rz * Math.sin(a));
-    b.add(stone, m.stone, true, [0xc0beb9, 0xd4c6b8, 0xad9c8c, 0xe2d7c7][Math.floor(r() * 4)]);
+    const px = x + (rx + 0.08) * Math.cos(a), pz = z + (rz + 0.08) * Math.sin(a);
+    const nx = Math.cos(a) / (rx + 0.08), nz = Math.sin(a) / (rz + 0.08);
+    const turn = Math.atan2(nz, nx);
+    const brick = new BoxGeometry(0.22, 0.1 + r() * 0.012, 0.055).rotateY(-turn + (r() - 0.5) * 0.06)
+      .translate(px, 0.035 + r() * 0.01, pz);
+    b.add(brick, m.brick, true, [0xb98d6c, 0xc9a07c, 0x9f7256, 0xd1ae8a, 0x8d6650][Math.floor(r() * 5)]);
   }
-  b.add(new CylinderGeometry(1, 1, 0.095, 48).scale(rx - 0.026, 1, rz - 0.023).translate(x, -0.022, z), m.soil);
+  b.add(new CylinderGeometry(1, 1, 0.095, 48).scale(rx, 1, rz).translate(x, -0.022, z), m.soil);
 }
 
 function globe(b, materials, x, y, z, height) {
@@ -113,7 +114,7 @@ export function court(m, rng) {
   a.name = 'Cobbled forecourt and basin';
   const b = new Masonry(a);
   b.box(m.soil, 0, -0.62, 72, 96, 0.39, 213);
-  b.box(m.cobble, 0, -0.17, -20.1, 66, 0.34, 31.1, 0xfff7ed);
+  b.box(m.cobble, 0, -0.17, -20.1, 66, 0.34, 31.1, 0xf2ece4);
   const pathCenter = (COURT_EDGE + 184) * 0.5;
   const pathLength = 184 - COURT_EDGE;
   b.box(m.cobble, 0, APPROACH_Y - 0.09, pathCenter, 4.1, 0.18, pathLength);
@@ -158,18 +159,19 @@ export function court(m, rng) {
   stoneRing(b, m.path, outer, collar, WATER_LEVEL + 0.073, BASIN_Z, WATER_LEVEL + 0.013, 0xfff5dd);
   const liner = basinOutline(0.164).getPoints(10).map(p => [p.x, -p.y]);
   stoneRing(b, m.liner, inner, liner, WATER_LEVEL + 0.035, BASIN_Z, 0.113, 0xededee);
+  // A dark, limy tide mark just above the water on the inner face of the rim.
+  const tide = basinOutline(0.152).getPoints(10).map(p => [p.x, -p.y]);
+  stoneRing(b, m.stone, inner, tide, WATER_LEVEL + 0.058, BASIN_Z, WATER_LEVEL + 0.03, 0x7f776a);
 
   b.add(new CylinderGeometry(0.055, 0.086, 0.115, 9)
     .translate(0, WATER_LEVEL + 0.018, BASIN_Z), m.rail);
-  for (const x of [-1.73, 1.73]) {
-    b.add(new CylinderGeometry(0.225, 0.156, 0.29, 11).translate(x, 0.145, -22.91), m.clay);
-    b.add(new CylinderGeometry(0.235, 0.235, 0.048, 11).translate(x, 0.289, -22.91), m.stone);
-  }
-  for (const [x, z] of RIM_POTS) {
-    const y = WATER_LEVEL + 0.065;
-    b.add(new CylinderGeometry(0.094, 0.067, 0.164, 9).translate(x, y + 0.082, z), m.rail, true, 0x4d4a41);
-    b.add(new CylinderGeometry(0.102, 0.102, 0.025, 9).translate(x, y + 0.161, z), m.soil);
-  }
+  const pot = (x, y, z) => {
+    b.add(new CylinderGeometry(0.115, 0.08, 0.2, 12).translate(x, y + 0.1, z), m.dark, true, 0x9a9a9a);
+    b.add(new CylinderGeometry(0.125, 0.125, 0.03, 12).translate(x, y + 0.2, z), m.dark, true, 0xb0b0b0);
+    b.add(new CylinderGeometry(0.105, 0.105, 0.02, 12).translate(x, y + 0.195, z), m.soil);
+  };
+  for (const x of [-1.73, 1.73]) pot(x, 0.1, -22.91);
+  for (const [x, z] of RIM_POTS) pot(x, WATER_LEVEL + 0.065, z);
 
   const globeMat = m.solid('Frosted path lamp glass', 0xc5c8c0, { emissive: 0xffe8bf, emissiveIntensity: 0 });
   const lampPositions = [];

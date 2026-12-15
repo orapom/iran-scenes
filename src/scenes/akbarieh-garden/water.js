@@ -43,17 +43,17 @@ const shader = {
       float fresnel = 0.025 + 0.975 * pow(1.0 - incidence, 4.4);
       vec4 uv = vMirror;
       float distortion = mix(1.0, 0.59, uNight);
-      uv.xy += ripple * vec2(0.00195, 0.00285) * uv.w * distortion;
+      uv.xy += ripple * vec2(0.0011, 0.0016) * uv.w * distortion;
       vec3 reflected = texture2DProj(tDiffuse, uv).rgb;
       vec2 refracted = p + vec2(-view.x, view.z) * 0.16 + ripple * 0.044;
       float depth = texture2D(tDepth, refracted / vec2(12.6, 8.0) + 0.5).r;
       float wear = 0.93 + 0.06 * cos(refracted.x * 1.87 + sin(refracted.y * 1.7)) +
         0.06 * sin(refracted.y * 2.48 + cos(refracted.x * 2.1));
       float caustic = pow(clamp(0.53 + 0.20 * a + 0.23 * b + 0.20 * c + 0.18 * ring, 0.0, 1.0), 6.0);
-      vec3 paint = uBasin * wear * mix(vec3(0.61, 0.94, 1.06), vec3(0.47, 0.64, 0.78), depth);
+      vec3 paint = uBasin * wear * mix(vec3(0.7, 0.95, 1.05), vec3(0.42, 0.55, 0.72), depth);
       paint *= 0.78 + incidence * 0.55 + caustic * mix(0.32, 0.02, uNight);
-      float reflection = clamp(mix(0.13, 0.67, uNight) + fresnel * mix(0.76, 0.89, uNight), 0.0, 0.96);
-      vec3 shade = mix(paint, reflected * mix(vec3(0.69, 0.83, 0.94), vec3(0.91, 0.88, 0.83), uNight),
+      float reflection = clamp(mix(0.30, 0.86, uNight) + fresnel * mix(0.7, 0.9, uNight), 0.0, 0.97);
+      vec3 shade = mix(paint, reflected * mix(vec3(0.62, 0.78, 0.95), vec3(0.95, 0.92, 0.86), uNight),
         uMirrorReady * reflection);
       gl_FragColor = vec4(shade, 1.0);
       #include <tonemapping_fragment>
@@ -81,6 +81,17 @@ function liningDepth() {
     ctx.lineWidth = i * 0.10;
     ctx.stroke();
   }
+  // The large circle set into the basin floor (gardesh-03).
+  ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+  ctx.lineWidth = 0.09;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 2.35, 2.05, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)';
+  ctx.lineWidth = 0.05;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 2.15, 1.87, 0, 0, Math.PI * 2);
+  ctx.stroke();
   return new CanvasTexture(canvas);
 }
 
@@ -98,7 +109,7 @@ export function basin() {
   let lastAspect = 0;
   const u = mesh.material.uniforms;
   u.tDepth.value = liningDepth();
-  const day = new Color(0x238dcc), night = new Color(0x091415);
+  const day = new Color(0x1557b0), night = new Color(0x04080a);
   mesh.onBeforeRender = function (renderer, world, camera) {
     if (u.uTime.value < 0.14) return;
     if (lastAspect === camera.aspect && Math.abs(lastNight - u.uNight.value) < 0.045 &&
@@ -107,6 +118,7 @@ export function basin() {
     lastTime = u.uTime.value;
     lastNight = u.uNight.value;
     lastAspect = camera.aspect;
+    this.getReflectionCamera(camera).layers.set(0);
     reflect.call(this, renderer, world, camera);
     u.uMirrorReady.value = 1;
   };

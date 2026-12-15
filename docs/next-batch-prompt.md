@@ -85,3 +85,6 @@ batch so nothing is lost.
 - The sea (60 entries in all): persian-gulf, caspian-sea, raffaello-wreck (the liner sunk off Bushehr), carrier-wreck (imaginary,
   always labelled so, no ship name or number), and every Iranian island in the Persian Gulf: 17 more besides hormuz-island, then any
   small ones the map work finds.
+- Workers: claude-work only. The second coding agent was tried once (akbarieh-garden); the owner decided it does not build.
+- Extra review: that agent reviews every live and new scene, read-only. The orchestrator checks its findings against the photos and passes on only the right ones.
+- Scene pages: text and buttons slightly transparent (about 70-75%), full on hover and focus.
