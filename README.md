@@ -21,7 +21,8 @@ Real-looking, real-time 3D scenes of Iran: one place for each of the 31 province
 | ✓ | Razavi Khorasan | Tomb of Ferdowsi |
 | ✓ | Kermanshah | Taq-e Bostan |
 | ✓ | Qazvin | Alamut Castle |
-| … | 16 more | see `src/places.js` |
+| ✓ | West Azerbaijan | Takht-e Soleyman |
+| … | 15 more | see `src/places.js` |
 
 Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.
 

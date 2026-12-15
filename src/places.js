@@ -32,6 +32,6 @@ export const PLACES = [
   { id: 'alamut-castle', built: true, province: 'qazvin', lat: 36.444, lon: 50.586, fa: { province: 'قزوین', city: 'الموت', place: 'قلعه الموت' }, en: { province: 'Qazvin', city: 'Alamut', place: 'Alamut Castle' }, ref: 'Alamut_Castle' },
   { id: 'sabalan', built: true, province: 'ardebil', lat: 38.27, lon: 47.82, fa: { province: 'اردبیل', city: 'مشکین‌شهر', place: 'کوه سبلان' }, en: { province: 'Ardabil', city: 'Meshginshahr', place: 'Mount Sabalan' }, ref: 'Mount_Sabalan' },
   { id: 'kandovan', built: true, province: 'east-azarbaijan', lat: 37.795, lon: 46.248, fa: { province: 'آذربایجان شرقی', city: 'اسکو', place: 'کندوان' }, en: { province: 'East Azerbaijan', city: 'Osku', place: 'Kandovan' }, ref: 'Kandovan' },
-  { id: 'takht-e-soleyman', province: 'west-azarbaijan', lat: 36.604, lon: 47.236, fa: { province: 'آذربایجان غربی', city: 'تکاب', place: 'تخت سلیمان' }, en: { province: 'West Azerbaijan', city: 'Takab', place: 'Takht-e Soleyman' }, ref: 'Takht-e_Soleyman' },
+  { id: 'takht-e-soleyman', built: true, province: 'west-azarbaijan', lat: 36.604, lon: 47.236, fa: { province: 'آذربایجان غربی', city: 'تکاب', place: 'تخت سلیمان' }, en: { province: 'West Azerbaijan', city: 'Takab', place: 'Takht-e Soleyman' }, ref: 'Takht-e_Soleyman' },
 ];
 export const byId = (id) => PLACES.find((p) => p.id === id);

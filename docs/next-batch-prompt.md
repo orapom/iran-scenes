@@ -5,9 +5,9 @@
   Debug: `?debug=1` then `__view.sky.shootNow()`; in a hidden browser pane step frames with `__view.frame()`.
 - [x] Batch 1 first pass: damavand, persepolis, masuleh (committed). Masuleh pass 2 committed. Damavand and Persepolis
   pass 2 committed.
-- Built so far (15/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
-  hormuz-island, golestan-palace, falak-ol-aflak, sabalan, tomb-of-ferdowsi, taq-e-bostan, alamut-castle.
-- In progress: takht-e-soleyman (sent back with review points), mofakham-mirror-house, uraman-takht, ganjnameh, gonbad-e-qabus, dowlatabad-garden (first versions); hormuz-island pass 3 done (view down the beach, glowing plankton in the surf at night);
+- Built so far (16/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
+  hormuz-island, golestan-palace, falak-ol-aflak, sabalan, tomb-of-ferdowsi, taq-e-bostan, alamut-castle, takht-e-soleyman.
+- In progress: gonbad-e-qabus (sent back with review points), namak-lake, mofakham-mirror-house, uraman-takht, ganjnameh, dowlatabad-garden (first versions); hormuz-island pass 3 done (view down the beach, glowing plankton in the surf at night);
   pass 3 of damavand, persepolis, masuleh from a much wider photo set.
 - Second passes still to do: si-o-se-pol (sun/moon too near the frame edge, no pier passages or weir),
   lut-kaluts (foreground too empty, kaluts small on phone, walls too regular), alamut-castle (grass and near wall coarse, castle ruins generic).

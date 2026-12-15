@@ -20,6 +20,7 @@ export const LOADERS = {
   'falak-ol-aflak': () => import('./scenes/falak-ol-aflak.js'),
   'tomb-of-ferdowsi': () => import('./scenes/tomb-of-ferdowsi.js'),
   'alamut-castle': () => import('./scenes/alamut-castle.js'),
+  'takht-e-soleyman': () => import('./scenes/takht-e-soleyman.js'),
   'taq-e-bostan': () => import('./scenes/taq-e-bostan.js'),
   'sabalan': () => import('./scenes/sabalan.js'),
 };
