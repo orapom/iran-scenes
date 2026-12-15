@@ -9,7 +9,8 @@ Real-looking, real-time 3D scenes of Iran: one place for each of the 31 province
 | ✓ | Mazandaran | Mount Damavand over the Lar meadow |
 | ✓ | Fars | Persepolis |
 | ✓ | Gilan | Masuleh in the mist |
-| … | 28 more | see `src/places.js` |
+| ✓ | Isfahan | Si-o-se-pol over the Zayandeh River |
+| … | 27 more | see `src/places.js` |
 
 Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.
 

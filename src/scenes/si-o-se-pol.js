@@ -1,0 +1,122 @@
+// Si-o-se-pol (the Allahverdi Khan bridge, 1602), Isfahan: the classic view from the river at the foot of the upstream
+// (west) face, the bridge receding to the left at a steep angle: the three wide end spans and their round stone tower close on the right,
+// then the long line of 33 arches and the double row of upper niches running off toward the south bank, all of it
+// standing on its reflection in the calm Zayandeh. Late-afternoon sun from the west, on the left, rakes the honey brick, so every
+// niche holds a deep shadow; plane trees line the far bank, the city and Kuh-e Soffeh lie beyond in the dusty air.
+// By night the vaults and niches glow orange from their floodlights and the river doubles them.
+// Modules live in ./si-o-se-pol/.
+import { Vector3, Color, Group, Mesh, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap, PerspectiveCamera, Matrix3, PlaneGeometry, MeshStandardMaterial } from 'three';
+import { brickTextures, stoneTextures, noiseTexture } from './si-o-se-pol/tex.js';
+import { bridgeGeometry, masonryMaterial, grilleWindows, W, TOP } from './si-o-se-pol/bridge.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { water } from './si-o-se-pol/water.js';
+import { trees3d } from './si-o-se-pol/trees.js';
+import { banks, treeList, city, lamps, mountains } from './si-o-se-pol/city.js';
+import { people } from './si-o-se-pol/people.js';
+
+const CAM = { pos: new Vector3(0, 1.7, 0), look: new Vector3(-3, 3.2, -40), fov: 44 };
+const SUN_NDC = [-0.86, 0.84];
+
+function build(ctx) {
+  const t0 = performance.now();
+  const { scene, renderer, lights } = ctx;
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0016);
+  ctx.camera.far = 2600;
+
+  // the sun's direction: through its point on screen from our view (the engine draws the disc there)
+  const sunDir = (() => {
+    const c = new PerspectiveCamera(CAM.fov, 1.6, 0.1, 100); c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld();
+    return new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(c).sub(c.position).normalize();
+  })();
+  // the light itself comes from the same side but further round to the left (the disc sits at the frame's edge)
+  const lightDir = new Vector3(-0.807, 0.407, -0.429).normalize();
+  const U = { uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.52, 0.2) }, uBridgeRot: { value: new Matrix3() }, sunDir };
+
+  const tex = { brick: brickTextures(1024), stone: stoneTextures(512), noise: noiseTexture(256) };
+
+  // the bridge's frame in the world: north end just off the right of the view, running away to the left
+  const G = new Group();
+  G.rotation.y = -63 * Math.PI / 180;
+  G.position.set(24.3, 0, -26.7);
+  scene.add(G); G.updateMatrixWorld();
+  U.uBridgeRot.value.setFromMatrix4(G.matrixWorld);
+
+  const B = bridgeGeometry();
+  const gw = grilleWindows(B.grilles, U);
+  B.brick = mergeGeometries([B.brick, gw.reveal]); G.add(gw.glass);
+  const towerX = [-3.5, B.L.piers[2].c];
+  const brick = new Mesh(B.brick, masonryMaterial(tex, U));
+  const tower = new Mesh(B.tower, masonryMaterial(tex, U, { tower: true, towerX }));
+  for (const m of [brick, tower]) { m.castShadow = m.receiveShadow = true; G.add(m); }
+
+  // the riverside around it
+  const bk = banks(tex, B.L.end, U); bk.mesh.receiveShadow = true; G.add(bk.mesh);
+  G.add(city(bk.SB, bk.NB, U));
+  const lp = lamps(bk.SB, bk.NB); G.add(lp.pts, lp.poles);
+  const T3 = trees3d();
+  const treeGroup = new Group(); G.add(treeGroup);
+  const localSun = lightDir.clone().applyMatrix3(new Matrix3().setFromMatrix4(G.matrixWorld).transpose());
+  T3.plant(treeGroup, treeList(bk.NB, bk.SB), localSun);
+  const folk = people(G, B.L, U);
+
+  // Kuh-e Soffeh and the hills, far to the south (behind the far end of the bridge) and round to the west
+  const mtn = mountains(CAM.pos, -62, 32, 2200, U); scene.add(mtn.mesh);
+
+  // the river: a real mirror
+  const stars = [];
+  scene.traverse((o) => { if (o.isPoints && o.geometry.attributes.position.count > 5000) stars.push(o); });
+  const river = water(renderer, tex.noise, U, () => stars); scene.add(river.mesh);
+
+  // sunlight with shadows (static, drawn once): fitted around the bridge
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  const sun = new DirectionalLight(0xffffff, 3);
+  const mid = new Vector3(-150, 6, -W / 2).applyMatrix4(G.matrixWorld);
+  sun.position.copy(mid).addScaledVector(lightDir, 400); sun.target.position.copy(mid);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+  const sc = sun.shadow.camera; sc.left = -170; sc.right = 170; sc.top = 40; sc.bottom = -40; sc.near = 200; sc.far = 620;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
+  scene.add(sun, sun.target);
+  // tighten the box to the bridge in the light's view
+  {
+    sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sc.updateMatrixWorld();
+    const lookM = sc.matrixWorldInverse, P = new Vector3(), lo = new Vector3(1e9, 1e9, 1e9), hi = new Vector3(-1e9, -1e9, -1e9);
+    for (const x of [0, B.L.end]) for (const y of [-1, TOP + 2]) for (const z of [2.8, -W - 1.2]) {
+      P.set(x, y, z).applyMatrix4(G.matrixWorld).applyMatrix4(lookM); lo.min(P); hi.max(P);
+    }
+    sc.left = lo.x - 2; sc.right = hi.x + 2; sc.bottom = lo.y - 2; sc.top = hi.y + 2; sc.near = -hi.z - 20; sc.far = -lo.z + 20; sc.updateProjectionMatrix();
+  }
+
+  if (/[?&]debug=1/.test(location.search)) window.__sosp = { buildMs: Math.round(performance.now() - t0), G, B, sun, tris: () => renderer.info.render.triangles };
+
+  const C = {
+    sunDay: new Color('#ffd9a8'), moon: new Color('#8ea6d6'), skyDay: new Color('#c9d7e6'), gDay: new Color('#8a7556'), skyNight: new Color('#26385a'), gNight: new Color('#0b0d12'),
+    haze: new Color(), hazeNight: new Color('#1a2234'), rock: new Color('#9a8f80'), sunCol: new Color(), tmp: new Color(),
+  };
+  return {
+    camera: CAM,
+    sky: { ndc: SUN_NDC },
+    flock: { yMin: 18, yMax: 40, zMin: -150, zMax: -70 },
+    update(t, dt, camera) {
+      river.update(t); T3.uniforms.uTime.value = t; folk.update(t);
+      // narrow (phone) screens: turn toward the near spans and the tower so the bridge fills the frame
+      const pan = MathUtils.clamp((1.05 - camera.aspect) / 0.6, 0, 1) * 13 * Math.PI / 180;
+      if (pan > 0) camera.rotateY(-pan);
+    },
+    applyColors(col, night) {
+      U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.35, 1.0);
+      C.haze.copy(col.sky3).lerp(new Color('#e7d9bf'), 0.25 * (1 - night)).lerp(C.hazeNight, night);
+      scene.fog.color.copy(C.haze); scene.fog.density = MathUtils.lerp(0.0021, 0.0014, night);
+      C.sunCol.copy(C.sunDay).lerp(C.moon, night);
+      river.colors(col, night, C.haze, MathUtils.lerp(0.0021, 0.0014, night), C.sunCol);
+      lp.set(U.uLamp.value);
+      mtn.mat.color.copy(C.rock).lerp(C.haze, 0.62).lerp(new Color('#0c1220'), night * 0.85);
+      const { hemi, back, key } = lights;
+      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.6, 0.55, night);
+      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
+      hemi.intensity = MathUtils.lerp(1.25, 0.35, night);
+      back.intensity = 0; key.intensity = 0;
+    },
+  };
+}
+
+export default { id: 'si-o-se-pol', label: { province: 'اصفهان', city: 'اصفهان', place: 'سی‌وسه‌پل' }, build };
