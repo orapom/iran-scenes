@@ -27,7 +27,7 @@ export function sea(tex, off) {
     uTime: { value: 0 }, uNight: { value: 0 },
     uSkyHi: { value: new Color() }, uSkyLo: { value: new Color() }, uHaze: { value: new Color() }, uHazeK: { value: 0.001 },
     uSunDir: { value: new Vector3(0, 1, 0) }, uSunCol: { value: new Color() },
-    uDeep: { value: new Color() }, uShelf: { value: new Color() }, uSurf: { value: new Color() }, uLamp: { value: 0 },
+    uDeep: { value: new Color() }, uShelf: { value: new Color() }, uSurf: { value: new Color() }, uLamp: { value: 0 }, uGlow: { value: 0 },
   };
   const mat = new ShaderMaterial({
     uniforms,
@@ -35,7 +35,7 @@ export function sea(tex, off) {
       varying vec3 vW;
       void main() { vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D uOff, uDetail, uDetailN; uniform vec4 uBox; uniform float uMaxD, uTime, uNight, uHazeK;
+      uniform sampler2D uOff, uDetail, uDetailN; uniform vec4 uBox; uniform float uMaxD, uTime, uNight, uHazeK, uGlow;
       uniform vec3 uSkyHi, uSkyLo, uHaze, uSunDir, uSunCol, uDeep, uShelf, uSurf;
       varying vec3 vW;
       void main() {
@@ -96,14 +96,42 @@ export function sea(tex, off) {
         // foam on red water is pinkish where it thins
         vec3 fc = mix(vec3(0.9, 0.78, 0.76), vec3(0.95, 0.94, 0.92), smoothstep(0.4, 0.9, foam));
         col = mix(col, mix(fc, vec3(0.06, 0.075, 0.1), uNight), foam * mix(0.92, 0.75, uNight));   // by night the foam is grey under the moon
+        // by night, sea sparkle (Noctiluca): the cells flash blue only where the water is sheared - along each crest as
+        // it folds over, in the whitewater behind it and the froth of the backwash. A breaking wave flares, its light
+        // decays over about a second into scattered sparks; the next wave lights other patches; calm water stays dark.
+        vec3 bio = vec3(0.0);
+        if (uGlow > 0.001) {
+          float pc = ph - 1.5708, wave = floor(pc / 6.2832), tS = (pc - wave * 6.2832) / 0.88;   // s since the last crest passed
+          float seg = floor(s * 0.05 + wave * 0.5);
+          float hW = fract(sin(wave * 12.9898 + seg * 78.233) * 43758.5);
+          // uneven: lit in patches a few metres to tens of metres long, different on every wave, broken up finely
+          float patchy = smoothstep(0.25, 0.6, texture2D(uDetail, vec2(s * 0.03 + wave * 0.373, D * 0.05 + wave * 0.117)).g);
+          patchy *= smoothstep(0.08, 0.6, texture2D(uDetail, vec2(s * 0.11 + wave * 0.21, D * 0.15 + wave * 0.05)).b);
+          patchy *= 0.45 + 0.9 * smoothstep(0.3, 0.8, texture2D(uDetail, p * vec2(0.9, 1.6) + wave * 0.29).r);
+          float zoneG = smoothstep(0.2, 1.2, D) * (1.0 - smoothstep(9.0, 17.0, D)) * (0.35 + 0.65 * brk);
+          float fold = smoothstep(0.9, 0.995, sw) * smoothstep(-0.05, 0.25, cw + 0.3);   // the lip as it curls over
+          float churn = clamp(lace2 * 0.6 + lace3 * 0.6, 0.0, 1.0);
+          float g1 = fold * 2.0 + exp(-tS / 0.6) * (0.6 + 1.0 * churn) + exp(-tS / 1.4) * smoothstep(0.45, 0.75, churn) * 0.7;
+          float halo = exp(-tS / 1.2) * smoothstep(0.2, 0.6, texture2D(uDetail, vec2(s * 0.03 + wave * 0.373, D * 0.05 + wave * 0.117)).g) * 0.14;
+          // sparks: single flashes left in the water, fading over a few seconds
+          vec2 cell = floor(p * 7.0);
+          float hc = fract(sin(dot(cell, vec2(127.1, 311.7)) + wave * 17.13) * 43758.5);
+          float spark = step(0.9, hc) * (0.25 + patchy) * exp(-tS / (1.0 + 2.5 * fract(hc * 13.7))) * smoothstep(0.42, 0.08, length(fract(p * 7.0) - 0.5));
+          float froth2 = (1.0 - smoothstep(0.0, 2.2, D)) * smoothstep(0.35, 0.7, lace2) * exp(-tS / 1.6);
+          float gl = ((g1 * patchy + halo) * zoneG * (0.45 + 0.8 * hW) + spark * 1.6 * (zoneG + 0.3 * smoothstep(13.0, 6.0, D)) + froth2 * 0.8);
+          gl *= 1.0 - smoothstep(120.0, 420.0, dist);
+          bio = mix(vec3(0.05, 0.42, 1.0), vec3(0.2, 0.78, 1.0), clamp(gl * 0.5, 0.0, 1.0)) * gl * 3.0 * uGlow;
+        }
         // the sun's (or moon's) glitter
         float sd = max(0.0, dot(r, uSunDir));
         float g = pow(sd, 900.0) * 30.0 + (pow(sd, 120.0) * 1.6 + pow(sd, 12.0) * 0.08) * (1.0 - 0.75 * red * near);
         // by night the moon's path: a broad, broken glitter (the moon is dimmer, so the sparkles count for more)
         g += uNight * (pow(sd, 60.0) * 5.0 + pow(sd, 14.0) * 0.3) * smoothstep(0.45, 0.75, texture2D(uDetail, p * 0.6 + vec2(t * 0.05, -t * 0.03)).r);
+        g *= 1.0 - 0.75 * uGlow * (1.0 - smoothstep(10.0, 40.0, D));     // near the shore the moon's glitter would drown the glow
         col += uSunCol * g * (1.0 - foam);
+        col += bio;
         float hz = 1.0 - exp(-uHazeK * dist);
-        col = mix(col, uHaze, clamp(hz, 0.0, 0.94));
+        col = mix(col, uHaze, clamp(hz, 0.0, 0.94) * (1.0 - 0.5 * clamp(length(bio), 0.0, 1.0)));
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -117,7 +145,7 @@ export function sea(tex, off) {
     mesh, uniforms,
     update(t) { uniforms.uTime.value = t; },
     colors(night, skyHi, skyLo, haze, hazeK, sunDir, sunCol) {
-      uniforms.uNight.value = night; uniforms.uSkyHi.value.copy(skyHi); uniforms.uSkyLo.value.copy(skyLo);
+      uniforms.uNight.value = night; uniforms.uGlow.value = Math.min(1, Math.max(0, (night - 0.55) / 0.35)) ** 2; uniforms.uSkyHi.value.copy(skyHi); uniforms.uSkyLo.value.copy(skyLo);
       uniforms.uHaze.value.copy(haze); uniforms.uHazeK.value = hazeK; uniforms.uSunDir.value.copy(sunDir); uniforms.uSunCol.value.copy(sunCol);
       uniforms.uDeep.value.copy(C.deepD).lerp(C.deepN, night); uniforms.uShelf.value.copy(C.shelfD).lerp(C.shelfN, night); uniforms.uSurf.value.copy(C.surfD).lerp(C.surfN, night);
     },

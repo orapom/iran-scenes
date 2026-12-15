@@ -9,14 +9,14 @@ import { smooth, simplex2 } from './noise.js';
 
 const DEG = Math.PI / 180;
 const C = {
-  sand: new Color('#a8402a'), sandPale: new Color('#bc5a3c'), sandDark: new Color('#6c2a20'), sandBrown: new Color('#8e4634'),
+  sand: new Color('#b85a40'), sandPale: new Color('#d29274'), sandDark: new Color('#6c2a20'), sandBrown: new Color('#8e4634'),
   buff: new Color('#b8926a'), grey: new Color('#8a837e'), greyGreen: new Color('#857f6c'), ochre: new Color('#c27238'),
   red: new Color('#8c2a24'), crimson: new Color('#9c2228'), rust: new Color('#9c3a2e'), maroon: new Color('#561c20'),
   violet: new Color('#5a434b'), brown: new Color('#5e4636'), salt: new Color('#ddd8ce'), head: new Color('#473934'),
 };
 
 export const U = {
-  uTime: { value: 0 }, uNight: { value: 0 },
+  uTime: { value: 0 }, uNight: { value: 0 }, uGlow: { value: 0 }, uBW: { value: 16 },
   uHaze: { value: new Color() }, uHazeK: { value: 0.0011 }, uSunDir: { value: new Vector3(0, 1, 0) }, uSunCol: { value: new Color() },
 };
 
@@ -33,9 +33,9 @@ export function landMaterial(tex) {
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D uDetail; uniform sampler2D uDetailN;
-        uniform vec3 uHaze; uniform float uHazeK; uniform float uNight; uniform float uTime; uniform vec3 uSunDir; uniform vec3 uSunCol;
+        uniform vec3 uHaze; uniform float uHazeK; uniform float uNight; uniform float uTime; uniform float uGlow; uniform float uBW; uniform vec3 uSunDir; uniform vec3 uSunCol;
         varying vec4 vGeo; varying vec3 vW; varying vec3 vN; varying float vDist;
-        float gWet; float gFilm; float gCliff; vec3 gBump; float gNear; float gGlint; float gPrint; vec2 gPrintG;
+        vec3 gBio; float gWet; float gFilm; float gCliff; vec3 gBump; float gNear; float gGlint; float gPrint; vec2 gPrintG;
         // where the swash reaches (inland distance, m) at this spot along the shore and this moment: the waves come
         // every ~7 s, run up a few metres and slide back; each part of the shore is a little out of step
         float swash(float s, float t) {
@@ -52,7 +52,7 @@ export function landMaterial(tex) {
         gNear = 1.0 - smoothstep(6.0, 45.0, vDist);
         float mid = 1.0 - smoothstep(60.0, 500.0, vDist);
         vec3 c = diffuseColor.rgb;
-        gBump = vec3(0.0); gWet = 0.0; gFilm = 0.0; gGlint = 0.0; gPrint = 0.0; gPrintG = vec2(0.0);
+        gBump = vec3(0.0); gBio = vec3(0.0); gWet = 0.0; gFilm = 0.0; gGlint = 0.0; gPrint = 0.0; gPrintG = vec2(0.0);
         vec4 dA = texture2D(uDetail, wp * 0.15);
         vec4 dB = texture2D(uDetail, wp * 0.02 + 0.37);
         float wall = smoothstep(0.85, 0.45, wn.y);
@@ -78,15 +78,34 @@ export function landMaterial(tex) {
           gFilm = smoothstep(sw + 0.05, sw - 0.25, d + (dA.r - 0.5) * 0.4);
           b = mix(b, b * vec3(0.55, 0.36, 0.33), gWet);
           // the shingle line: dark grey grit and iron sand sorted along the top of the swash
-          float sh = smoothstep(0.6, 1.4, d) * (1.0 - smoothstep(2.6, 4.2, d + (dB.r - 0.5) * 1.5));
+          float sh = smoothstep(0.6, 1.4, d) * (1.0 - smoothstep(4.0, 6.0, d + (dB.r - 0.5) * 2.0));
           b = mix(b, vec3(0.13, 0.11, 0.105) * (0.7 + 0.6 * dC.r), sh * 0.85 * (0.6 + 0.4 * dA.a));
           gGlint += sh * 0.6;
           vec3 film = mix(vec3(0.42, 0.17, 0.11), vec3(0.32, 0.34, 0.36), smoothstep(0.0, -1.0, d) * 0.4);
-          b = mix(b, film, gFilm * (0.45 + 0.35 * smoothstep(sw, 0.0, d)));
+          b = mix(b, film * mix(1.0, 0.4, uNight), gFilm * (0.45 + 0.35 * smoothstep(sw, 0.0, d)));
           // the foam at the swash's leading edge, and its lace as it sinks in
           float edge = smoothstep(0.35, 0.0, abs(d - sw + 0.12)) * gFilm;
           float lace = smoothstep(0.55, 0.75, texture2D(uDetail, wp * vec2(0.7, 0.25) + vec2(0.0, t * 0.02)).r) * smoothstep(sw - 1.5, sw, d) * gFilm;
-          b = mix(b, vec3(0.86, 0.76, 0.72), clamp(edge * 0.7 + lace * 0.18, 0.0, 1.0));
+          b = mix(b, vec3(0.86, 0.76, 0.72), clamp(edge * 0.7 + lace * 0.18, 0.0, 1.0) * (1.0 - 0.8 * uGlow));
+          // by night the sea sparkle: the leading edge of each swash a broken blue line as it runs up, a glow in the
+          // film behind it, then sparks stranded in the wet sand as the water drains back, fading out
+          if (uGlow > 0.001) {
+            float ph = t * 0.88 - vW.z * -0.045 + texture2D(uDetail, vec2(-vW.z * 0.004, 0.31)).a * 6.0;
+            float wave = floor((ph - 1.5708) / 6.2832), tS = (ph - 1.5708 - wave * 6.2832) / 0.88;
+            float up = smoothstep(-0.1, 0.5, cos(ph));                                  // running up the beach
+            float pat = smoothstep(0.35, 0.75, texture2D(uDetail, vec2(-vW.z * 0.06 + wave * 0.31, wave * 0.17)).g)
+              * (0.25 + smoothstep(0.35, 0.75, texture2D(uDetail, wp * vec2(1.2, 2.5) + wave * 0.41).r));
+            float lineL = smoothstep(0.22, 0.0, abs(d - sw + 0.08)) * gFilm * (0.4 + 1.2 * up);
+            float laceL = smoothstep(0.5, 0.72, texture2D(uDetail, wp * vec2(0.9, 0.35) + wave * 0.13).r) * gFilm * smoothstep(sw - 2.5, sw, d);
+            vec2 cl2 = floor(wp * 22.0);
+            float hc = fract(sin(dot(cl2, vec2(127.1, 311.7)) + wave * 7.7) * 43758.5);
+            float strand = step(0.93, hc) * smoothstep(0.4, 0.1, length(fract(wp * 22.0) - 0.5)) * gWet * (1.0 - gFilm)
+              * smoothstep(sw + 2.0, sw + 0.1, d) * exp(-max(0.0, tS - 3.5) / 1.4) * (0.6 + 0.4 * sin(t * 9.0 + hc * 40.0));
+            float gl = (lineL * 1.3 + laceL * 0.55 * (0.4 + up)) * pat * 1.9 + strand * 1.3;
+            gBio = mix(vec3(0.05, 0.42, 1.0), vec3(0.22, 0.8, 1.0), clamp(gl * 0.6, 0.0, 1.0)) * gl * 1.8 * uGlow;
+            // the faint blue light it throws on the wet sand nearby
+            gBio += vec3(0.02, 0.09, 0.22) * uGlow * gWet * (0.25 + 0.75 * exp(-tS / 1.5)) * smoothstep(sw + 3.0, sw, d) * 0.6;
+          }
           // footprints: two trails of walkers along the strand, each print a shallow scoop with a little rim
           gPrint = 0.0;
           if (vDist < 40.0) {
@@ -114,7 +133,7 @@ export function landMaterial(tex) {
         }
         // --- the cliffs and rubble: triplanar (the faces' own planes, so nothing swirls), broken-rock mottling, joints,
         // salt bloom in streaks, dark gully floors; the colour of the beds comes per vertex
-        if (cl + ta > 0.01) {
+        if (cl + ta > 0.01 || (vDist < 110.0 && d > uBW - 1.0)) {
           vec3 tw = pow(abs(wn), vec3(4.0)); tw /= tw.x + tw.y + tw.z;
           #define TRI(sc, off) (texture2D(uDetail, vW.zy * sc + off) * tw.x + texture2D(uDetail, vW.xz * sc + off) * tw.y + texture2D(uDetail, vW.xy * sc + off) * tw.z)
           vec4 tA = TRI(0.11, 0.0), tB = TRI(0.45, 0.3), tC = TRI(1.6, 0.7);
@@ -135,17 +154,34 @@ export function landMaterial(tex) {
           rb = mix(rb, vec3(0.7, 0.66, 0.6), smoothstep(0.85, 0.95, tB.b) * 0.6);
           c = mix(c, rc, cl);
           c = mix(c, rb, ta * (1.0 - cl));
+          // close to us, on the slope we stand on: crimson gelak soil, crusted white with salt in cracked patches and
+          // streaks, pink where the crust is thin, littered with grit (the foreground of the photos from the slope)
+          float nf = (1.0 - smoothstep(20.0, 110.0, vDist)) * (1.0 - smoothstep(0.55, 0.95, cl * step(0.6, 1.0 - wn.y)));
+          if (nf > 0.01) {
+            vec4 e1 = TRI(0.35, 0.17), e2 = TRI(1.3, 0.41), e3 = TRI(4.5, 0.63);
+            vec3 soil = mix(c, mix(vec3(0.56, 0.12, 0.09), vec3(0.40, 0.08, 0.07), smoothstep(0.3, 0.7, e1.r)), 0.65);
+            soil *= 0.82 + 0.3 * e2.g + 0.12 * (e3.r - 0.5);
+            float cr = e1.a * 0.55 + e2.b * 0.3 + e3.g * 0.15;
+            float crust = smoothstep(0.44, 0.54, cr) * (0.55 + 0.45 * smoothstep(0.35, 0.55, e3.r));
+            float pink = smoothstep(0.36, 0.46, cr) * (1.0 - crust);
+            vec3 cc = mix(soil, soil * 0.6 + vec3(0.4, 0.3, 0.3), pink * 0.5);
+            cc = mix(cc, vec3(0.84, 0.81, 0.78) * (0.85 + 0.15 * e3.b), crust * 0.9);
+            float grit = smoothstep(0.7, 0.85, e3.a) * (1.0 - crust);
+            cc = mix(cc, mix(vec3(0.2, 0.08, 0.07), vec3(0.62, 0.5, 0.46), step(0.5, e2.r)), grit * 0.7);
+            c = mix(c, cc, nf * clamp(ta + cl + smoothstep(uBW - 1.0, uBW + 2.0, d), 0.0, 1.0));
+            gNear = max(gNear, nf * 0.7);
+          }
           vec3 sn = texture2D(uDetailN, vW.zy * 0.3).xyz * tw.x + texture2D(uDetailN, vW.xz * 0.3).xyz * tw.y + texture2D(uDetailN, vW.xy * 0.3).xyz * tw.z;
           vec3 sn2 = texture2D(uDetailN, vW.zy * 1.3 + 0.5).xyz * tw.x + texture2D(uDetailN, vW.xz * 1.3 + 0.5).xyz * tw.y + texture2D(uDetailN, vW.xy * 1.3 + 0.5).xyz * tw.z;
           sn = sn * 2.0 - 1.0; sn2 = sn2 * 2.0 - 1.0;
-          gBump = vec3(sn.x * 0.8 + sn2.x * 0.5 * mid, sn.y * 0.8 + sn2.y * 0.5 * mid, 0.0) * max(cl, ta * 0.6);
+          gBump = vec3(sn.x * 0.8 + sn2.x * (0.5 * mid + 0.6 * gNear), sn.y * 0.8 + sn2.y * (0.5 * mid + 0.6 * gNear), 0.0) * max(cl, ta * 0.8);
         }
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
         c = mix(c, vec3(lum) * vec3(0.98, 0.97, 1.0), 0.8 * uNight);
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(roughnessFactor, 0.86, gWet);
-        roughnessFactor = mix(roughnessFactor, 0.55, gFilm);`)
+        roughnessFactor = mix(roughnessFactor, mix(0.55, 0.75, uGlow), gFilm);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {
           vec3 Nw = normalize(vN);
@@ -185,7 +221,8 @@ export function landMaterial(tex) {
           float fr = 0.04 + 0.96 * pow(1.0 - max(0.0, dot(vv, vec3(0.0, 1.0, 0.0))), 5.0);
           vec3 rv = reflect(-vv, vec3(0.0, 1.0, 0.0));
           float ms = pow(max(0.0, dot(normalize(rv * vec3(1.0, 1.0, 1.0)), normalize(uSunDir * vec3(1.0, 0.25, 1.0)))), 6.0);
-          reflectedLight.indirectSpecular += (uHaze * fr * 0.08 + uSunCol * ms * mix(0.0, 0.5, uNight)) * wf;
+          reflectedLight.indirectSpecular += (uHaze * fr * 0.08 + uSunCol * ms * mix(0.0, 0.5, uNight) * (1.0 - 0.6 * uGlow)) * wf;
+          totalEmissiveRadiance += gBio * (1.0 - smoothstep(150.0, 450.0, vDist));
         }`)
       .replace('#include <fog_fragment>', `
         #ifdef USE_FOG
@@ -203,7 +240,7 @@ function upright(g) {
   if (s < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } g.computeVertexNormals(); }
 }
 
-export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 = 1.0, R_END = 1250 } = {}) {
+export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 = 1.0, R_END = 1250, cx = 0, cz = 0 } = {}) {
   const radii = [];
   for (let r = R0; r < 50; r *= 1.016) radii.push(r);
   for (let r = 50; r < 400; r += 1.2 + (r - 50) * 0.006) radii.push(r);
@@ -217,7 +254,7 @@ export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 =
   for (let j = 0; j <= nR; j++) {
     const r = radii[j];
     for (let i = 0; i <= nA; i++, k++) {
-      const az = A0 + (A1 - A0) * i / nA, x = Math.sin(az) * r, z = -Math.cos(az) * r;
+      const az = A0 + (A1 - A0) * i / nA, x = cx + Math.sin(az) * r, z = cz - Math.cos(az) * r;
       const y = K.land(x, z, o);
       pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
       geo[k * 4] = o.d; geo[k * 4 + 1] = o.cliff; geo[k * 4 + 2] = o.talus; geo[k * 4 + 3] = o.top;

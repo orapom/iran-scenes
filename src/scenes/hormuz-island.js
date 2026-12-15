@@ -105,16 +105,21 @@ function build(ctx) {
   ctx.camera.near = 0.5; ctx.camera.far = 25000; ctx.camera.updateProjectionMatrix();
   const tex = T('tex', () => detailTextures());
   const K = T('coast', () => makeCoast());
-  const land = T('land', () => landMesh(K, landMaterial(tex)));
+  U.uDetail = { value: tex.detail };
+  // the viewpoint: (debug) ?cv=x,z,height,yaw,pitch overrides it
+  const cv = (dbg && new URLSearchParams(location.search).get('cv') || '').split(',').map(Number);
+  const V = cv.length === 5 ? { x: cv[0], z: cv[1], h: cv[2], yaw: cv[3], pitch: cv[4] } : { x: 11, z: 26, h: 1.7, yaw: -21, pitch: -11 };
+  U.uBW.value = K.beachW(-V.z);
+  const land = T('land', () => landMesh(K, landMaterial(tex), { cx: V.x, cz: V.z, A0: (V.yaw - 85) * Math.PI / 180, A1: (V.yaw + 70) * Math.PI / 180, nA: 640 }));
   const water = T('sea', () => sea(tex, offshoreTexture(K)));
-  const stones = T('rocks', () => rocks(K, U));
+  const stones = T('rocks', () => rocks(K, U, V));
   const lit = lamps();
   scene.add(land, water.mesh, ...stones, lit);
 
-  // narrow (phone) screens turn a little right, toward the slope, so the cliffs, the red strand and the surf all stay in the frame
-  const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = narrow ? -5 * Math.PI / 180 : 0;
-  const camPos = new Vector3(-1.5, 0, 0); camPos.y = K.land(camPos.x, 0) + 1.65;
-  const camLook = new Vector3(camPos.x + Math.sin(pan) * 100, camPos.y + Math.tan(1.0 * Math.PI / 180) * 100, -Math.cos(pan) * 100);
+  // narrow (phone) screens turn a little left and down, toward the surf, so the waterline (and its glow by night), the strand and the slope all stay in the frame
+  const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = (V.yaw + (narrow ? -12 : 0)) * Math.PI / 180, tilt = V.pitch + (narrow ? -5 : 0);
+  const camPos = new Vector3(V.x, 0, V.z); camPos.y = K.land(camPos.x, camPos.z) + V.h;
+  const camLook = new Vector3(camPos.x + Math.sin(pan) * 100, camPos.y + Math.tan(tilt * Math.PI / 180) * 100, camPos.z - Math.cos(pan) * 100);
 
   // the sun (by night the moon) stands where the engine draws it, over the sea, so the cliffs are lit from the left
   const sun = new DirectionalLight(0xffffff, 3);
@@ -168,7 +173,7 @@ function build(ctx) {
       lit.material.uniforms.uTime.value = t; lit.material.uniforms.uPx.value = renderer.getPixelRatio();
     },
     applyColors(col, night) {
-      U.uNight.value = night; glare.material.opacity = 1 - night;
+      U.uNight.value = night; U.uGlow.value = Math.min(1, Math.max(0, (night - 0.55) / 0.35)) ** 2; glare.material.opacity = 1 - night;
       hz.copy(col.sky3).lerp(P.hazeDay, 0.45 * (1 - night)); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.00072, 0.0014, night);
       scene.fog.color.copy(hz);

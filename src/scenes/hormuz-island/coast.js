@@ -29,8 +29,8 @@ export function makeCoast() {
   const n1 = simplex2(11), n2 = simplex2(23), n3 = simplex2(37), n4 = simplex2(41);
   // d: inland distance from the water's edge, square to the shore (approximately)
   const dist = (x, z) => { const s = -z; return (x - lookup(shoreX, s)) * lookup(shoreK, s); };
-  // the beach is ~21 m wide where we stand, narrowing ahead to a strip under the headland
-  const beachW = (s) => 4.5 + 16.5 * Math.exp(-Math.max(0, s) / 210) + 2.2 * n1(s * 0.012, 3.1) - 2.5 * smooth(560, 720, s);
+  // the beach is ~16 m wide below us, narrowing ahead to a strip under the headland
+  const beachW = (s) => 4.5 + 11.5 * Math.exp(-Math.max(0, s) / 210) + 2.2 * n1(s * 0.012, 3.1) - 2.5 * smooth(560, 720, s);
   // the slope's height: 26-34 m where we stand (a rubble apron, then broken rock in ledges), the headland rising to ~62 m
   const cliffH = (s) => 23 + 4 * n2(s * 0.006, 1.7) + 3 * n2(s * 0.03, 5.2) + 12 * smooth(150, 450, s) + 26 * smooth(480, 690, s) * (1 - smooth(800, 840, s)) - 10 * smooth(-60, -220, s);
   // the pinnacle on the headland's crest (a tower of dark rock, as in the photos from the beach)

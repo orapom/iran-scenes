@@ -7,11 +7,10 @@
   pass 2 committed.
 - Built so far (11/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
   hormuz-island, golestan-palace, falak-ol-aflak.
-- In progress: tomb-of-ferdowsi, alamut-castle, takht-e-soleyman, taq-e-bostan, sabalan (first versions); hormuz-island pass 3 (glowing plankton in the surf at night, better beach);
+- In progress: tomb-of-ferdowsi, alamut-castle, takht-e-soleyman, taq-e-bostan, sabalan (first versions); hormuz-island pass 3 done (view down the beach, glowing plankton in the surf at night), small glow polish under way;
   pass 3 of damavand, persepolis, masuleh from a much wider photo set.
 - Second passes still to do: si-o-se-pol (sun/moon too near the frame edge, no pier passages or weir),
-  lut-kaluts (foreground too empty, kaluts small on phone, walls too regular), hormuz-island (front beach a plain orange sheet; try the raised viewpoint
-  on the slope looking down the beach).
+  lut-kaluts (foreground too empty, kaluts small on phone, walls too regular).
 - Later polish: in narrow-lens scenes (soltaniyeh, chogha-zanbil) the sun disc and its glare look too big.
 - Engine: sun and moon now near their real apparent size (sun ~1.2°, moon ~2°).
 

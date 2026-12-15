@@ -34,12 +34,21 @@ function blockGeo(seed, detail = 1) {
 function material(U) {
   const m = new MeshStandardMaterial({ roughness: 0.88, metalness: 0 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uNight = U.uNight;
+    sh.uniforms.uNight = U.uNight; sh.uniforms.uGlow = U.uGlow; sh.uniforms.uTime = U.uTime; sh.uniforms.uDetail = U.uDetail;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying float vFoot;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoot = position.y;');
+      .replace('#include <common>', '#include <common>\nvarying float vFoot; varying vec3 vWp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFoot = position.y; vWp = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vFoot; uniform float uNight;')
+      .replace('#include <common>', '#include <common>\nvarying float vFoot; varying vec3 vWp; uniform float uNight, uGlow, uTime; uniform sampler2D uDetail;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        // stones at the waterline: the sea sparkle flares round them as each wave washes over, then fades
+        if (uGlow > 0.001 && vWp.y < 0.55) {
+          float ph = uTime * 0.88 + vWp.z * 0.045 + texture2D(uDetail, vec2(-vWp.z * 0.004, 0.31)).a * 6.0;
+          float wave = floor((ph - 1.5708) / 6.2832), tS = (ph - 1.5708 - wave * 6.2832) / 0.88;
+          float low = smoothstep(0.55, 0.1, vWp.y) * smoothstep(-0.4, 0.15, vFoot) * (1.0 - smoothstep(0.35, 0.8, vFoot));
+          float h = fract(sin(floor(vWp.x * 3.0) * 12.9898 + floor(vWp.z * 3.0) * 78.233 + wave * 3.1) * 43758.5);
+          totalEmissiveRadiance += vec3(0.05, 0.45, 1.0) * uGlow * low * exp(-max(0.0, tS - 1.0) / 1.0) * step(0.45, h) * 0.9;
+        }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(-0.55, 0.15, vFoot));          // grit piled at the foot, in its shadow
         diffuseColor.rgb *= 0.92 + 0.16 * fract(sin(dot(floor(vFoot * 9.0), 12.9898)) * 43758.5);   // beds in the block
@@ -49,7 +58,7 @@ function material(U) {
   return m;
 }
 
-export function rocks(K, U) {
+export function rocks(K, U, V = { x: -1.5, z: 0 }) {
   const mat = material(U);
   const group = [];
   const o = new Object3D(), c = new Color(), o2 = {}, wet = new Color('#231b19');
@@ -66,7 +75,8 @@ export function rocks(K, U) {
     for (let tries = 0; tries < N * 30 && k < N; tries++) {
       const p = pick(); if (!p) continue;
       const { x, z, size, tint, sink = 0.35, flat = 0.7 } = p;
-      if (Math.hypot(x + 1.5, z) < 3.5) continue;                                     // keep our feet clear
+      const near = Math.hypot(x - V.x, z - V.z);
+      if (near < 2.5 || (near < 14 && size > 0.25 + near * 0.04)) continue;           // keep our feet clear; no boulder fills the view                                     // keep our feet clear
       const y = K.land(x, z, o2);
       o.position.set(x, y - size * flat * sink, z);
       o.rotation.set((r() - 0.5) * 0.5, r() * 6.28, (r() - 0.5) * 0.5);
@@ -86,7 +96,8 @@ export function rocks(K, U) {
       const x = at(s0, d), z = -s0; K.land(x, z, o2);
       if (slope(x, z) > 1.1) return null;                                             // nothing rests on the steep risers
       const up = Math.max(0, d - bw - 4) / 18, size = roll < 0.12 ? 0.15 + Math.pow(r(), 3) * 0.5 : (0.2 + Math.pow(r(), 2.8) * 1.5) * (1 - 0.5 * up);
-      c.copy(pal[Math.floor(r() * pal.length)]).multiplyScalar(0.8 + r() * 0.35);
+      let pi = Math.floor(r() * pal.length); if ((pi === 4 || pi === 9) && r() < 0.7) pi = 2;   // few pale salt blocks
+      c.copy(pal[pi]).multiplyScalar(0.8 + r() * 0.35);
       return { x, z, size, tint: c, flat: 0.55 + r() * 0.35 };
     });
   }
@@ -98,10 +109,27 @@ export function rocks(K, U) {
     c.copy(pal[Math.floor(r() * pal.length)]).multiplyScalar(0.75 + r() * 0.4);
     return { x, z, size: 0.04 + Math.pow(r(), 2.5) * 0.28, tint: c, sink: 0.3 };
   });
+  // round us on the slope: fallen blocks and rubble of every colour, small at our feet, a few half a metre or more
+  for (const seed of [151, 163]) {
+    scatter(blockGeo(seed, 1), 160, () => {
+      const a = (V.yaw || 0) * Math.PI / 180 + (r() - 0.5) * 2.4, R = 3 + Math.pow(r(), 1.3) * 45;
+      const x = V.x + Math.sin(a) * R, z = V.z - Math.cos(a) * R;
+      K.land(x, z, o2); if (o2.d < K.beachW(-z) - 2 || slope(x, z) > 1.0) return null;
+      c.copy(pal[Math.floor(r() * 9) % 9 === 4 ? 0 : Math.floor(r() * 9)]).multiplyScalar(0.75 + r() * 0.35);   // mostly red rock near us
+      return { x, z, size: 0.08 + Math.pow(r(), 2.6) * 0.9 * Math.min(1, R / 12), tint: c, flat: 0.5 + r() * 0.4 };
+    });
+  }
+  scatter(blockGeo(173, 0), 1800, () => {
+    const a = (V.yaw || 0) * Math.PI / 180 + (r() - 0.5) * 2.6, R = 2 + Math.pow(r(), 1.6) * 30;
+    const x = V.x + Math.sin(a) * R, z = V.z - Math.cos(a) * R;
+    K.land(x, z, o2); if (o2.d < K.beachW(-z) - 3) return null;
+    c.copy(pal[Math.floor(r() * pal.length)]).multiplyScalar(0.7 + r() * 0.45);
+    return { x, z, size: 0.03 + Math.pow(r(), 2.5) * 0.14, tint: c, sink: 0.3 };
+  });
   // the shingle band: dark grey and black pebbles, wet and sorted along the waterline
   scatter(blockGeo(127, 0), 5000, () => {
     const s0 = -30 + Math.pow(r(), 2.0) * 220;
-    const d = 0.6 + Math.pow(r(), 0.8) * 3.0 + 0.6 * Math.sin(s0 * 0.07);
+    const d = 0.6 + Math.pow(r(), 0.8) * 4.6 + 0.6 * Math.sin(s0 * 0.07);
     const x = at(s0, d), z = -s0;
     c.copy(wet).lerp(pal[Math.floor(r() * pal.length)], r() * 0.35).multiplyScalar(0.8 + r() * 0.6);
     return { x, z, size: 0.03 + Math.pow(r(), 2.2) * 0.12, tint: c, sink: 0.45, flat: 0.55 };
