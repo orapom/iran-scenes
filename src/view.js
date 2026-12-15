@@ -14,6 +14,7 @@ export const LOADERS = {
   'kandovan': () => import('./scenes/kandovan.js'),
   'lut-kaluts': () => import('./scenes/lut-kaluts.js'),
   'soltaniyeh': () => import('./scenes/soltaniyeh.js'),
+  'chogha-zanbil': () => import('./scenes/chogha-zanbil.js'),
 };
 
 export async function show(el, id, opts) {
