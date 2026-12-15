@@ -1,0 +1,78 @@
+// The Kaluts (کلوت‌ها) of the Lut desert near Shahdad, Kerman: wind-carved yardangs. We stand low on the sand floor
+// of a corridor between two rows of them, looking down-wind: on the left a big castle-headed kalut in its own shadow,
+// on the right a taller one lit by the low sun, both fluted and layered in tan, ochre and pinkish beds on ramps of
+// fallen silt; a lone stack in the corridor, and more rows of them running to a flat horizon under the hazy
+// mountains. By night the moon lights the same faces from the same side, under the Lut's dark, starry sky.
+// Modules live in ./lut-kaluts/.
+import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap, PerspectiveCamera } from 'three';
+import { makeLand } from './lut-kaluts/kaluts.js';
+import { landMaterial, landMesh, U } from './lut-kaluts/land.js';
+import { detailTextures, crackTexture } from './lut-kaluts/textures.js';
+import { shrubs } from './lut-kaluts/shrubs.js';
+
+const SUN_NDC = [-0.8, 0.76];
+
+function build(ctx) {
+  const { scene, lights, renderer } = ctx;
+  const dbg = /[?&]debug=1/.test(location.search);
+  const t0 = performance.now(), times = {};
+  const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0009);
+
+  const tex = T('tex', () => ({ ...detailTextures(), crack: crackTexture() }));
+  const L = T('layout', () => makeLand());
+  const land = T('land', () => landMesh(L, landMaterial(tex)));
+  scene.add(land, T('shrubs', () => shrubs(L)));
+
+  // narrow (phone) screens turn right toward the tall lit kalut, so a kalut fills the frame rather than empty floor
+  const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = narrow ? 17 * Math.PI / 180 : 0;
+  const camPos = new Vector3(0, 1.7, 0), camLook = new Vector3(Math.sin(pan) * 100, 1.7 + Math.tan(4.2 * Math.PI / 180) * 100, -Math.cos(pan) * 100);
+
+  // the sun (and by night the moon) stands where the engine draws it, so the shadows agree with it; it is low, as in
+  // the photos everybody takes here, so the kaluts throw long shadows across the floor
+  const sun = new DirectionalLight(0xffffff, 3);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2;
+  const sc = sun.shadow.camera; sc.left = -470; sc.right = 470; sc.top = 470; sc.bottom = -470; sc.near = 1; sc.far = 1600;
+  sun.target.position.set(0, 0, -340);
+  scene.add(sun, sun.target);
+  const probe = new PerspectiveCamera();
+  let aimed = '';
+  function aimSun(camera) {
+    const k = camera.aspect.toFixed(3) + camera.fov;
+    if (k === aimed) return; aimed = k;
+    probe.fov = camera.fov; probe.aspect = camera.aspect; probe.near = 0.1; probe.far = 2000; probe.updateProjectionMatrix();
+    probe.position.copy(camPos); probe.lookAt(camLook); probe.updateMatrixWorld();
+    const dir = new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(probe).sub(probe.position).normalize();
+    sun.position.copy(sun.target.position).addScaledVector(dir, 700);
+    sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  const P = {
+    sunDay: new Color('#ffe9cf'), moon: new Color('#a4b8e6'),
+    skyDay: new Color('#c3d6ee'), gDay: new Color('#b98f6a'), skyNight: new Color('#36507e'), gNight: new Color('#100d0c'),
+  };
+  const hz = new Color();
+  if (dbg) { window.__lut = { scene, L, land, sun, times }; console.log('lut-kaluts start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times)); }
+
+  return {
+    camera: { pos: camPos, look: camLook, fov: 42 },
+    sky: { ndc: SUN_NDC },
+    flock: { yMin: 24, yMax: 44, zMin: -160, zMax: -90 },
+    update(t, dt, camera) { U.uTime.value = t; aimSun(camera); },
+    applyColors(col, night) {
+      U.uNight.value = night;
+      hz.copy(col.sky3).lerp(col.sky2, 0.25).lerp(new Color('#d9cbb8'), 0.25 * (1 - night)); U.uHaze.value.copy(hz);
+      U.uHazeK.value = MathUtils.lerp(0.00085, 0.0014, night);
+      const { hemi, back, key } = lights;
+      sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(3.6, 1.25, night);
+      hemi.color.copy(P.skyDay).lerp(P.skyNight, night); hemi.groundColor.copy(P.gDay).lerp(P.gNight, night);
+      hemi.intensity = MathUtils.lerp(1.15, 0.75, night);
+      back.intensity = MathUtils.lerp(0.25, 0.12, night); key.intensity = 0;
+    },
+  };
+}
+
+export default { id: 'lut-kaluts', label: { province: 'کرمان', city: 'شهداد', place: 'کلوت‌های لوت' }, build };

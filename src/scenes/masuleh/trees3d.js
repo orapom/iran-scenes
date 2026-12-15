@@ -10,14 +10,14 @@ import { rng } from '../../tex.js';
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
-  walnut: { rx: 0.42, ry: 0.3, cy: 0.62, n: 46, cs: 0.2, limbs: 5, bark: [0.55, 0.53, 0.49] },
-  oak: { rx: 0.36, ry: 0.32, cy: 0.62, n: 42, cs: 0.19, limbs: 5, bark: [0.36, 0.33, 0.29] },
-  beech: { rx: 0.34, ry: 0.36, cy: 0.6, n: 44, cs: 0.18, limbs: 4, bark: [0.52, 0.52, 0.5] },
-  beech2: { rx: 0.32, ry: 0.38, cy: 0.6, n: 42, cs: 0.18, limbs: 4, bark: [0.5, 0.5, 0.48] },
-  hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.45, 0.45, 0.43] },
-  alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.3, 0.29, 0.28] },
-  poplar: { rx: 0.11, ry: 0.44, cy: 0.54, n: 34, cs: 0.1, limbs: 0, bark: [0.55, 0.55, 0.5] },
-  bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.3, 0.27, 0.22] },
+  walnut: { rx: 0.42, ry: 0.3, cy: 0.62, n: 46, cs: 0.2, limbs: 5, bark: [0.34, 0.33, 0.30] },
+  oak: { rx: 0.36, ry: 0.32, cy: 0.62, n: 42, cs: 0.19, limbs: 5, bark: [0.22, 0.20, 0.18] },
+  beech: { rx: 0.34, ry: 0.36, cy: 0.6, n: 44, cs: 0.18, limbs: 4, bark: [0.32, 0.32, 0.31] },
+  beech2: { rx: 0.32, ry: 0.38, cy: 0.6, n: 42, cs: 0.18, limbs: 4, bark: [0.31, 0.31, 0.30] },
+  hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.28, 0.28, 0.27] },
+  alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.19, 0.18, 0.17] },
+  poplar: { rx: 0.11, ry: 0.44, cy: 0.54, n: 34, cs: 0.1, limbs: 0, bark: [0.34, 0.34, 0.31] },
+  bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.19, 0.17, 0.14] },
 };
 
 function leafTexture() {
@@ -27,9 +27,9 @@ function leafTexture() {
   for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(S / 2, S / 2); g.lineTo(S / 2 + (r() - 0.5) * S * 0.9, S / 2 + (r() - 0.5) * S * 0.9); g.stroke(); }
   for (let k = 0; k < 230; k++) {
     const a = r() * Math.PI * 2, d = Math.pow(r(), 0.7) * S * 0.44, x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
-    const L = 150 + r() * 105, len = 9 + r() * 9, rot = r() * Math.PI * 2;
+    const L = 105 + r() * 140, len = 8 + r() * 10, rot = r() * Math.PI * 2, hue = r();
     g.save(); g.translate(x, y); g.rotate(rot);
-    g.fillStyle = `rgb(${Math.round(L * 0.92)},${Math.round(L)},${Math.round(L * 0.8)})`;
+    g.fillStyle = hue < 0.2 ? `rgb(${Math.round(L)},${Math.round(L)},${Math.round(L * 0.66)})` : hue < 0.35 ? `rgb(${Math.round(L * 0.8)},${Math.round(L * 0.92)},${Math.round(L * 0.86)})` : `rgb(${Math.round(L * 0.9)},${Math.round(L)},${Math.round(L * 0.78)})`;
     g.beginPath(); g.moveTo(-len, 0); g.quadraticCurveTo(0, -len * 0.55, len, 0); g.quadraticCurveTo(0, len * 0.55, -len, 0); g.fill();
     g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-len, 0); g.lineTo(len, 0); g.stroke();
     g.restore();
@@ -81,7 +81,9 @@ export function trees3d(patchMist) {
         mvPosition.xyz += vec3(sin(uTime * 3.7 + aWind.w * 40.0), sin(uTime * 4.3 + aWind.w * 23.0) * 0.6, cos(uTime * 3.1 + aWind.w * 31.0)) * 0.05 * hk * gust;
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
+      // leaves scatter light, they do not shine: no sheen at grazing angles (it frosted the crowns)
+      .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular *= 0.15; reflectedLight.indirectSpecular *= 0.0;');
   };
   patchMist(leafMat, { key: 'leaf3d' });
   const woodMat = new MeshStandardMaterial({ map: barkTexture(), roughness: 0.95, metalness: 0 });
@@ -117,19 +119,26 @@ export function trees3d(patchMist) {
           wood.push({ a: new Vector3(t.x, y0, t.z), b: new Vector3(t.x + Math.cos(ang) * rx * out, C.y + ry * R(-0.1, 0.5), t.z + Math.sin(ang) * rx * out), r0: tr * 0.45, r1: tr * 0.12, wind, col: S.bark });
         }
       }
-      // clumps: mostly near the crown's surface (a shell), a few inside; poplar a tall column
-      for (let k = 0, N = Math.round(S.n * 1.7); k < N; k++) {
+      // clumps gathered in a few sub-crowns (the limbs' ends), so the crown is lumpy with gaps of shade between them,
+      // not one even ball; each sub-crown leans its own way in colour (sunlit yellower, shaded bluer)
+      const NC = t.kind === 'poplar' ? 4 : t.kind === 'bush' ? 3 : 5 + Math.floor(r() * 4), subs = [];
+      for (let c = 0; c < NC; c++) {
+        let x, y, z; do { x = R(-1, 1); y = R(-0.6, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1 || x * x + y * y + z * z < 0.25);
+        subs.push({ x: x * 0.72, y: y * 0.72, z: z * 0.72, s: R(0.32, 0.5), hj: R(-1, 1) });
+      }
+      for (let k = 0, N = Math.round(S.n * 1.6); k < N; k++) {
+        const sb = subs[k % NC];
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
-        const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.55, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
+        x = sb.x + x * sb.s; y = sb.y + y * sb.s * 0.85; z = sb.z + z * sb.s;
+        const sh = Math.min(1, Math.hypot(x, y, z));
         if (y < -0.55) y = -0.55 + (y + 0.55) * 0.3;   // the crown's underside is flatter
         const p = new Vector3(C.x + x * rx, C.y + y * ry, C.z + z * rx);
-        // shade: deep and low is dark, the lit side bright
         d.set(x, y * 0.8 + 0.25, z).normalize();
-        const lit = Math.max(0, d.dot(lightDir)), ao = 0.5 + 0.5 * sh, low = 0.72 + 0.28 * (y * 0.5 + 0.5);
-        const k2 = ao * low * (0.8 + 0.35 * lit) * R(0.85, 1.12);
-        const s = h * S.cs * 1.45 * R(0.75, 1.25) * (t.kind === 'poplar' ? 1.6 : 1);
+        const lit = Math.max(0, d.dot(lightDir)), ao = 0.42 + 0.58 * sh, low = 0.7 + 0.3 * (y * 0.5 + 0.5);
+        const k2 = ao * low * (0.78 + 0.4 * lit) * R(0.85, 1.12), hj = sb.hj * 0.09 + R(-0.04, 0.04);
+        const s = h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === 'poplar' ? 1.6 : 1);
         q.setFromAxisAngle(up, r() * 6.28);
-        leaves.push({ p, s, q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: C, wind: [...wind, r()] });
+        leaves.push({ p, s, q: q.clone(), c: [t.tint[0] * k2 * (1 + hj), t.tint[1] * k2, t.tint[2] * k2 * (1 - hj * 1.4)], center: C, wind: [...wind, r()] });
       }
     }
     // leaves

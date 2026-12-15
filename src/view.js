@@ -11,6 +11,7 @@ export const LOADERS = {
   persepolis: () => import('./scenes/persepolis.js'),
   masuleh: () => import('./scenes/masuleh.js'),
   'si-o-se-pol': () => import('./scenes/si-o-se-pol.js'),
+  'lut-kaluts': () => import('./scenes/lut-kaluts.js'),
 };
 
 export async function show(el, id, opts) {

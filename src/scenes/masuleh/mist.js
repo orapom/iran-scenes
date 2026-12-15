@@ -50,12 +50,12 @@ export function mistSystem(mistTex) {
           #endif
           // march 5 points from 40 m out to the surface: how much mist lies on the way
           float acc = 0.0;
-          for (int i = 0; i < 5; i++) {
-            float f = (float(i) + 0.5) / 5.0;
+          for (int i = 0; i < MISTN; i++) {
+            float f = (float(i) + 0.5) / float(MISTN);
             float s = mix(min(40.0, dist), dist, f);
             acc += mistAt(cameraPosition + toP * (s / dist));
           }
-          vMist = clamp(1.0 - exp(-acc / 5.0 * max(0.0, dist - 40.0) * 0.02 * uMistAmt), 0.0, 0.92) * MISTK;`);
+          vMist = clamp(1.0 - exp(-acc / float(MISTN) * max(0.0, dist - 40.0) * 0.02 * uMistAmt), 0.0, 0.92) * MISTK;`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
           varying float vMist, vFogF; uniform vec3 uMistCol;`)
         .replace('#include <fog_fragment>', `
@@ -65,7 +65,7 @@ export function mistSystem(mistTex) {
           #endif`);
     };
     material.customProgramCacheKey = () => 'mist' + (opts.key || '');
-    material.defines = Object.assign(material.defines || {}, { FOGK: (opts.fogK ?? 1).toFixed(3), MISTK: (opts.mistK ?? 1).toFixed(3) });
+    material.defines = Object.assign(material.defines || {}, { FOGK: (opts.fogK ?? 1).toFixed(3), MISTK: (opts.mistK ?? 1).toFixed(3), MISTN: String(opts.steps ?? 5) });
     return material;
   }
 
