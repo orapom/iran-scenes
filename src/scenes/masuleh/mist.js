@@ -15,11 +15,13 @@ export function mistSystem(mistTex) {
       float n = texture2D(uMist, q).r;
       float w = texture2D(uMist, p.xz * vec2(0.013, 0.021) + vec2(-uMistTime * 0.007, uMistTime * 0.002) + n * 0.15).g;
       float d = n * 0.7 + w * 0.45;
-      float b = exp(-pow((p.y - 100.0) / 13.0, 2.0)) * 1.0      // a bank lying on the forest just above the village
-              + exp(-pow((p.y - 158.0) / 16.0, 2.0)) * 0.45     // and another along the crest
-              + exp(-pow((p.y - 40.0) / 7.0, 2.0)) * 0.35       // wisps among the rows
-              + exp(-pow((p.y + 4.0) / 9.0, 2.0)) * 0.9         // the valley, over the stream
-              + exp(-pow((p.y - 260.0) / 45.0, 2.0)) * 0.8;     // cloud on the far mountains
+      // bands, not a blanket: the valley over the stream, a few wisps among the rows, and layers lying in the hollows
+      // between the far ridges (only well behind the crest, so the near forest stays clear)
+      float far = smoothstep(-330.0, -520.0, p.z);
+      float b = exp(-pow((p.y + 7.0) / 5.0, 2.0)) * 0.7                 // the valley, over the stream
+              + exp(-pow((p.y - 34.0) / 5.0, 2.0)) * 0.22               // wisps among the rows
+              + exp(-pow((p.y - 150.0) / 22.0, 2.0)) * 0.9 * far        // a layer between the ridges, behind the crest
+              + exp(-pow((p.y - 300.0) / 25.0, 2.0)) * 0.35 * far;       // a thin cloud on the far mountains
       return b * smoothstep(0.48, 0.82, d);
     }`;
   function patch(material, opts = {}) {
@@ -53,7 +55,7 @@ export function mistSystem(mistTex) {
             float s = mix(min(40.0, dist), dist, f);
             acc += mistAt(cameraPosition + toP * (s / dist));
           }
-          vMist = clamp(1.0 - exp(-acc / 5.0 * max(0.0, dist - 40.0) * 0.02 * uMistAmt), 0.0, 0.92);`);
+          vMist = clamp(1.0 - exp(-acc / 5.0 * max(0.0, dist - 40.0) * 0.02 * uMistAmt), 0.0, 0.92) * MISTK;`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
           varying float vMist, vFogF; uniform vec3 uMistCol;`)
         .replace('#include <fog_fragment>', `
@@ -63,7 +65,7 @@ export function mistSystem(mistTex) {
           #endif`);
     };
     material.customProgramCacheKey = () => 'mist' + (opts.key || '');
-    material.defines = Object.assign(material.defines || {}, { FOGK: (opts.fogK ?? 1).toFixed(3) });
+    material.defines = Object.assign(material.defines || {}, { FOGK: (opts.fogK ?? 1).toFixed(3), MISTK: (opts.mistK ?? 1).toFixed(3) });
     return material;
   }
 

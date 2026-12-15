@@ -1,7 +1,7 @@
 // What else lies on the Lar plain: grey boulders half sunk in the turf, round cushions of thorny milk-vetch (gavan,
 // some in pink flower), and a flock of sheep grazing far off on the left, drifting slowly as they eat.
-import { IcosahedronGeometry, SphereGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, MathUtils } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { IcosahedronGeometry, SphereGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, MathUtils, Group } from 'three';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
 import { addUniforms, hazeFrag } from './shade.js';
@@ -27,36 +27,88 @@ function lumpy(detail, seed, amt, squash = 1) {
   return g;
 }
 
+// a boulder: a noisy lump cut by a few fracture planes (flat broken faces with sharp-ish edges), a flat seat below
+function boulderGeometry(seed) {
+  const r = rng(seed), n = simplex2(seed + 1);
+  const g = mergeVertices(new IcosahedronGeometry(1, 6).deleteAttribute('normal').deleteAttribute('uv'));
+  const p = g.attributes.position;
+  const sx = 0.85 + r() * 0.5, sy = 0.5 + r() * 0.3, sz = 0.75 + r() * 0.4;
+  const planes = [];
+  for (let k = 0; k < 6 + Math.floor(r() * 4); k++) {
+    const t = r() * Math.PI * 2, e = (r() - 0.25) * 1.3;
+    planes.push([Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e), 0.55 + r() * 0.3]);
+  }
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const k = 1 + fbm2(n, x * 1.1 + y * 0.6, z * 1.1 - y * 0.8, 4) * 0.22;
+    x *= k; y *= k; z *= k;
+    for (const [nx, ny, nz, d] of planes) {
+      const s = x * nx + y * ny + z * nz;
+      if (s > d) { const c = (s - d) * 0.94; x -= nx * c; y -= ny * c; z -= nz * c; }
+    }
+    // small chips and roughness on every face
+    const ch = fbm2(n, x * 4.3 + 11, z * 4.3 + y * 3.1, 3) * 0.035;
+    x *= 1 + ch; z *= 1 + ch; y *= 1 + ch;
+    if (y < -0.35) y = -0.35 + (y + 0.35) * 0.15;
+    p.setXYZ(i, x * sx, y * sy, z * sz);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
 export function rocks(L, tex) {
-  const g = lumpy(3, 5, 0.38, 0.7);
-  const m = hazed(new MeshStandardMaterial({ roughness: 0.92, metalness: 0 }));
+  const m = hazed(new MeshStandardMaterial({ roughness: 0.9, metalness: 0 }));
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
     inner(sh);
     sh.uniforms.uDetail = { value: tex.detail };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail; varying vec3 vObj;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vON;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vON = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uDetail; varying vec3 vObj; varying vec3 vON;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec4 ta = texture2D(uDetail, vObj.xz * 0.9 + vObj.y * 0.3), tb = texture2D(uDetail, vObj.xy * 2.1 + 0.4);
-        diffuseColor.rgb *= 0.62 + 0.55 * ta.r * tb.a + 0.2 * tb.r;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.44, 0.30), smoothstep(0.6, 0.85, ta.b + tb.g * 0.4) * 0.5); // lichen
-        diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(-0.55, 0.2, vObj.y));                                              // damp, dark at the foot`);
+        // triplanar: the same weathered surface on every side, no stretching
+        vec3 bw = pow(abs(normalize(vON)), vec3(4.0)); bw /= bw.x + bw.y + bw.z;
+        vec4 tX = texture2D(uDetail, vObj.zy * 1.3), tY = texture2D(uDetail, vObj.xz * 1.3), tZ = texture2D(uDetail, vObj.xy * 1.3);
+        vec4 t = tX * bw.x + tY * bw.y + tZ * bw.z;
+        vec4 f = texture2D(uDetail, vObj.zy * 5.1 + 0.3) * bw.x + texture2D(uDetail, vObj.xz * 5.1 + 0.3) * bw.y + texture2D(uDetail, vObj.xy * 5.1 + 0.3) * bw.z;
+        float bh = t.r * 0.6 + f.r * 0.4;
+        diffuseColor.rgb *= 0.62 + 0.7 * t.a + 0.45 * (f.r - 0.5) + 0.3 * (t.r - 0.5);
+        // pale crust where rain runs off, dark streaks down the sides
+        diffuseColor.rgb *= mix(1.0, 0.72 + 0.4 * texture2D(uDetail, vec2(vObj.x * 0.9 + vObj.z * 0.5, vObj.y * 0.15)).g, bw.x + bw.z);
+        // lichen: grey-green crusts on the tops, a few orange spots
+        float li = smoothstep(0.55, 0.8, t.b * 0.6 + f.a * 0.6) * smoothstep(0.2, 0.7, normalize(vON).y + 0.3);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.37, 0.25), li * 0.55);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.55, 0.28, 0.07), smoothstep(0.82, 0.95, f.b) * 0.7);
+        diffuseColor.rgb *= mix(0.45, 1.0, smoothstep(-0.32, 0.0, vObj.y / max(0.2, length(vObj) * 0.6)));  // damp, dark at the foot`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {
+          vec2 dB = vec2(dFdx(bh), dFdy(bh));
+          vec3 sX = dFdx(-vViewPosition), sY = dFdy(-vViewPosition);
+          vec3 R1 = cross(sY, normal), R2 = cross(normal, sX);
+          float det = dot(sX, R1);
+          normal = normalize(abs(det) * normal - sign(det) * (dB.x * R1 + dB.y * R2) * 0.03);
+        }`);
   };
-  const N = 260, mesh = new InstancedMesh(g, m, N), o = new Object3D(), c = new Color(), r = rng(808);
-  const greys = ['#7a756d', '#6b655d', '#8a8378', '#5c5750', '#7d7466'].map((h) => new Color(h));
-  let n = 0;
-  for (let t = 0; t < N * 4 && n < N; t++) {
-    const rr = 5 + Math.pow(r(), 1.6) * 170, az = (-58 + r() * 116) * DEG;
+  const group = new Group(), r = rng(808), o = new Object3D(), c = new Color();
+  const geos = [boulderGeometry(11), boulderGeometry(23), boulderGeometry(37), boulderGeometry(41)];
+  const N = 90, meshes = geos.map((g) => { const im = new InstancedMesh(g, m, N); im.count = 0; group.add(im); return im; });
+  // grey limestone, buff sandstone from the side valleys, and dark lava blocks rolled down from the volcano
+  const cols = ['#a8a39a', '#968f85', '#b3a796', '#8a8076', '#5f5752', '#6e625a', '#bbb2a3'].map((h) => new Color(h));
+  for (let t = 0; t < 1600; t++) {
+    const rr = 4 + Math.pow(r(), 1.5) * 180, az = (-58 + r() * 116) * DEG;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {}, y = L.land(x, z, info);
-    const nearRiver = info.rd < info.rw * 0.5 + 7;
-    if (!nearRiver && r() < 0.55) continue; // more stones along the river
-    if (info.rd < info.rw * 0.5) continue;
-    const big = r() < 0.08 && rr > 25, s = (big ? 0.9 + r() * 1.1 : 0.12 + Math.pow(r(), 2) * 0.5) * (rr < 14 ? 0.6 : 1);
-    o.position.set(x, y - s * 0.3, z); o.rotation.set(r() * 0.5, r() * 6.3, r() * 0.5); o.scale.set(s * (0.8 + r() * 0.6), s, s * (0.8 + r() * 0.6)); o.updateMatrix();
-    mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.copy(greys[Math.floor(r() * greys.length)]).multiplyScalar(0.8 + r() * 0.35)); n++;
+    const edge = info.rd - info.rw * 0.5;
+    if (edge < 0.6) continue;
+    const onBar = edge < 6;
+    if (!onBar && r() < 0.8) continue; // most stones lie along the river
+    const big = r() < (onBar ? 0.05 : 0.18) && rr > 18;
+    const s = (big ? 0.8 + r() * 1.3 : 0.1 + Math.pow(r(), 2.2) * 0.55) * (rr < 12 ? 0.6 : 1);
+    const im = meshes[Math.floor(r() * meshes.length)];
+    if (im.count >= N) continue;
+    o.position.set(x, y - s * (0.12 + r() * 0.18), z); o.rotation.set((r() - 0.5) * 0.4, r() * 6.3, (r() - 0.5) * 0.4); o.scale.setScalar(s); o.updateMatrix();
+    im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count, c.copy(cols[Math.floor(r() * cols.length)]).multiplyScalar(0.85 + r() * 0.3)); im.count++;
   }
-  mesh.count = n;
-  return mesh;
+  return group;
 }
 
 export function cushions(L) {

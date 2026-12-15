@@ -46,3 +46,14 @@ export function billow(n, x, y, oct = 5, lac = 2.05, gain = 0.48) {
   for (let i = 0; i < oct; i++) { s += a * Math.abs(n(x * f + i * 7.7, y * f - i * 3.3)); norm += a; a *= gain; f *= lac; }
   return Math.min(1, (s / norm) * 1.7);
 }
+
+// soft ridges, 0..1: like ridged, but the crests are rounded (old, grassed-over hills rather than fresh rock blades)
+export function softRidged(n, x, y, oct = 4, lac = 2.07, gain = 0.38, round = 0.06) {
+  let s = 0, a = 1, f = 1, norm = 0;
+  for (let i = 0; i < oct; i++) {
+    const q = n(x * f + i * 31.7, y * f + i * 12.9);
+    const v = 1 - Math.sqrt(q * q + round);
+    s += v * a; norm += a; a *= gain; f *= lac;
+  }
+  return Math.max(0, s / norm / (1 - Math.sqrt(round)));
+}

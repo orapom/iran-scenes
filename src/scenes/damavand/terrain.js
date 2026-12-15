@@ -5,24 +5,28 @@
 // Both meshes are polar grids: the land around the camera (so detail is spread evenly over the screen) and the cone
 // around its summit (so gullies run straight down from the crater).
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, MeshStandardMaterial, Color, Vector2, MathUtils } from 'three';
-import { simplex2, fbm2, ridged, billow, smooth } from './noise.js';
+import { simplex2, fbm2, ridged, billow, softRidged, smooth } from './noise.js';
 import { U, addUniforms, hazeFrag } from './shade.js';
+import { erode } from './erosion.js';
 
 const DEG = Math.PI / 180;
-export const KNOLL = 2.4;
+export const KNOLL = 3.6;
 export const PEAK = { az: 11 * DEG, dist: 720, h: 160, R: 540 };
 PEAK.x = Math.sin(PEAK.az) * PEAK.dist; PEAK.z = -Math.cos(PEAK.az) * PEAK.dist;
 
 const lin = (hex) => new Color(hex); // three converts sRGB hex to linear
 const C = {
-  meadow: lin('#47661f'), meadowLush: lin('#3a5c1a'), meadowYel: lin('#76802e'), dry: lin('#8d8350'),
-  soil: lin('#5a4a35'), ochre: lin('#8c7b55'), brown: lin('#6a5340'), rock: lin('#5f5852'), darkRock: lin('#3a3431'),
-  red: lin('#7a5141'), scree: lin('#5f5650'), footGreen: lin('#55683a'), wet: lin('#3e3a2c'), gravel: lin('#8b8478'),
+  meadow: lin('#4c7420'), meadowLush: lin('#3b6418'), meadowYel: lin('#7d8a32'), dry: lin('#958a58'),
+  soil: lin('#5a4a35'), ochre: lin('#a08d68'), tan: lin('#b09f80'), brown: lin('#7a6550'), rock: lin('#77695c'), darkRock: lin('#463b35'),
+  red: lin('#7a4f3c'), scree: lin('#705d49'), volc: lin('#5a4838'), footGreen: lin('#6f8a3c'), wet: lin('#3e3a2c'), gravel: lin('#b4ad9f'),
+  alb: lin('#b0927a'), albDark: lin('#6a5246'),
 };
 
 // ------------------------------------------------------------------ the river: a smooth path across the plain
 function riverPath() {
-  const P = [[-430, -640], [-290, -380], [-180, -215], [-108, -126], [-58, -96], [-16, -84], [22, -88], [60, -101], [104, -122], [180, -160], [300, -225], [520, -330]];
+  // the Lar comes out of the hills on the left, swings toward us in a wide bend across the meadow ~45-90 m ahead,
+  // then winds away to the right (the photos from the plain show it in the middle distance, with pale gravel bars)
+  const P = [[-560, -470], [-340, -300], [-210, -190], [-128, -112], [-78, -66], [-40, -50], [-6, -56], [20, -72], [34, -92], [58, -110], [96, -116], [140, -134], [215, -176], [360, -238], [620, -330]];
   const pts = [];
   const cr = (p0, p1, p2, p3, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
   for (let i = 0; i < P.length - 1; i++) {
@@ -32,9 +36,9 @@ function riverPath() {
   }
   pts.push(new Vector2(...P[P.length - 1]));
   // width: wider far away (the river collects water) and a little wobble
-  const w = pts.map((p, i) => 6.5 + 2.5 * Math.sin(i * 0.05) + Math.min(7, Math.hypot(p.x, p.y) / 60));
+  const w = pts.map((p, i) => 8 + 2.5 * Math.sin(i * 0.045) + 1.5 * Math.sin(i * 0.13) + Math.min(9, Math.hypot(p.x, p.y) / 50));
   // distance raster (cells of 1 m around the camera, 2 m farther): only near the river matters
-  const X0 = -460, Z0 = -640, CS = 1.25, NX = Math.ceil(1000 / CS), NZ = Math.ceil(660 / CS);
+  const X0 = -580, Z0 = -520, CS = 1.25, NX = Math.ceil(1220 / CS), NZ = Math.ceil(530 / CS);
   const dist = new Float32Array(NX * NZ).fill(9999), wid = new Float32Array(NX * NZ).fill(5);
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1], pad = 16;
@@ -74,40 +78,46 @@ function riverPath() {
 export function makeLand() {
   const nA = simplex2(11), nB = simplex2(23), nC = simplex2(37), nD = simplex2(41), nE = simplex2(53), nF = simplex2(67);
   const river = riverPath();
+  let ero = () => 0;
 
   // returns the height, and fills `o` with what the colour needs
-  function land(x, z, o) {
+  function land(x, z, o, raw) {
     const r = Math.hypot(x, z), az = Math.atan2(x, -z);
     // the plain: gentle swells, flat right under the camera
-    let h = 0.45 * fbm2(nA, x * 0.045, z * 0.045, 3) * smooth(2, 14, r) + 1.6 * fbm2(nB, x * 0.011, z * 0.011, 3) * smooth(5, 60, r) + r * 0.006;
-    h += KNOLL * (1 - smooth(3, 75, r)); // we stand on a low rise, looking down over the plain
-    // foothills: eroded ridges, rising from ~110 m out, higher where a broad noise says so
-    const wx = fbm2(nC, x * 0.002, z * 0.002, 2) * 120, wz = fbm2(nD, x * 0.002 + 7, z * 0.002, 2) * 120;
-    const fr = ridged(nE, (x + wx) * 0.0032, (z + wz) * 0.0032, 5, 2.0, 0.45);
-    const famp = smooth(110, 400, r) * (16 + 22 * (0.5 + 0.5 * fbm2(nF, x * 0.0016, z * 0.0016, 2))) * (1 - 0.45 * smooth(700, 900, r));
-    const ero = Math.pow(1 - Math.abs(nB(x * 0.016 + wz * 0.004, z * 0.016)), 5);
-    const mid = ridged(nB, (x - wz * 0.3) * 0.007, (z + wx * 0.3) * 0.007, 4);
-    const bl = billow(nE, (x + wx) * 0.0042, (z + wz) * 0.0042, 5);
-    let foot = (bl * 0.75 + fr * 0.35) * famp + (mid - 0.35) * famp * 0.1 - ero * 1.2 * smooth(120, 260, r);
+    let h = 0.35 * fbm2(nA, x * 0.045, z * 0.045, 3) * smooth(2, 14, r) + 1.3 * fbm2(nB, x * 0.011, z * 0.011, 3) * smooth(5, 60, r) + r * 0.005;
+    h += KNOLL * Math.exp(-r / 14) * (1 - 0.15 * smooth(0, 3, r)); // we stand on a low rise, looking down over the plain
+    // foothills: rounded, grassed-over ridges (soft-crested noise, warped so spurs run down to the plain), lower and
+    // smoother than fresh rock, as the photos from the plain show them; droplet erosion adds the fine gullies
+    const wx = fbm2(nC, x * 0.002, z * 0.002, 2) * 160, wz = fbm2(nD, x * 0.002 + 7, z * 0.002, 2) * 160;
+    const fr = softRidged(nE, (x + wx) * 0.0028, (z + wz) * 0.0028, 4, 2.07, 0.36, 0.05);
+    const famp = smooth(120, 380, r) * (18 + 26 * (0.5 + 0.5 * fbm2(nF, x * 0.0016, z * 0.0016, 2))) * (1 - 0.35 * smooth(700, 900, r)) * (1 - 0.55 * smooth(420, 640, r) * Math.exp(-Math.pow((az - PEAK.az) / (22 * DEG), 2)));
+    const mid = softRidged(nB, (x - wz * 0.3) * 0.009, (z + wx * 0.3) * 0.009, 3, 2.1, 0.4, 0.03);
+    const bl = billow(nE, (x + wx) * 0.003, (z + wz) * 0.003, 3);
+    let foot = (Math.pow(fr, 1.6) * 1.0 + bl * 0.12) * famp + (mid - 0.45) * famp * 0.08;
     // Alborz: high ridges far away, lower right behind Damavand so the cone stands alone
     const behind = Math.exp(-Math.pow((az - PEAK.az) / (16 * DEG), 2));
-    const ar = ridged(nC, (x + wz) * 0.0022 + 3.1, (z + wx) * 0.0022, 5);
+    const ar = ridged(nC, (x + wz) * 0.0019 + 3.1, (z + wx) * 0.0019, 5, 2.05, 0.42);
     const aamp = smooth(560, 860, r) * (95 + 55 * fbm2(nA, az * 3.0, 0.5, 2)) * (1 - 0.72 * behind);
     const alb = ar * aamp;
-    // a rocky shoulder framing the left edge
-    let left = Math.exp(-Math.pow((az + 41 * DEG) / (10 * DEG), 2)) * smooth(60, 120, r) * (1 - smooth(190, 300, r)) * (20 + 12 * ridged(nB, x * 0.02, z * 0.02, 5));
+    // a rocky, layered shoulder framing the left edge (the tan ridges that close the Lar valley)
+    let left = Math.exp(-Math.pow((az + 43 * DEG) / (11 * DEG), 2)) * smooth(70, 140, r) * (1 - smooth(230, 340, r)) * (22 + 16 * ridged(nB, x * 0.012, z * 0.012, 5));
     // the river runs on a flat valley floor: hills fall away near it
-    const rd = river.dist(x, z), rw = river.width(x, z), vf = smooth(rw * 0.5 + 8, rw * 0.5 + 110, rd);
+    const rd = river.dist(x, z), rw = river.width(x, z), vf = smooth(rw * 0.5 + 14, rw * 0.5 + 130, rd);
     foot *= vf; left *= vf;
     h += foot + alb * (0.3 + 0.7 * vf) + left;
+    const ed = raw ? 0 : MathUtils.clamp(ero(x, z) * 0.5, -7, 5) * smooth(95, 170, r);
+    h += ed;
     const bed = 1 - smooth(rw * 0.5, rw * 0.5 + 3.5, rd);
-    h -= 0.3 * bed + 0.45 * (1 - smooth(rw * 0.5, rw * 0.5 + 30, rd)); // the bed, in a very shallow valley
+    h -= 0.35 * bed + 0.5 * (1 - smooth(rw * 0.5, rw * 0.5 + 30, rd)); // the bed, in a very shallow valley
     if (o) {
-      o.r = r; o.az = az; o.foot = foot; o.fr = fr; o.alb = alb; o.ar = ar; o.left = left; o.rd = rd; o.rw = rw; o.bed = bed;
+      o.ed = ed; o.r = r; o.az = az; o.foot = foot; o.fr = fr; o.alb = alb; o.ar = ar; o.left = left; o.rd = rd; o.rw = rw; o.bed = bed;
       o.pat = fbm2(nD, x * 0.03, z * 0.03, 3); o.pat2 = fbm2(nF, x * 0.006, z * 0.006, 3);
     }
     return h;
   }
+  const t0 = performance.now();
+  ero = erode((x, z) => land(x, z, null, true), { x0: -1060, z0: -1170, cell: 6, nx: 354, nz: 190, drops: 30000 });
+  if (/[?&]debug=1/.test(location.search)) console.log('damavand erosion', (performance.now() - t0).toFixed(0), 'ms');
   // where flowers grow: broad patches (also used for the red specks far away) and clumps inside them
   const flowers = (x, z) => MathUtils.clamp((fbm2(nF, x * 0.006, z * 0.006, 3) + 0.15) * 2.2, 0, 1) * MathUtils.clamp(0.5 + fbm2(nA, x * 0.09, z * 0.09, 3) * 1.6, 0, 1);
   return { land, river, flowers };
@@ -121,13 +131,13 @@ export function landMaterial(tex) {
     addUniforms(sh); Object.assign(sh.uniforms, uni);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute float aSnow; attribute float aPoppy; varying float vSnow; varying float vPoppy; varying vec3 vW; varying float vDist;`)
+        attribute float aSnow; attribute float aPoppy; attribute float aRock; varying float vSnow; varying float vPoppy; varying float vRock; varying vec3 vW; varying vec3 vN; varying float vDist;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vSnow = aSnow; vPoppy = aPoppy; vW = position; vDist = length(position.xz - cameraPosition.xz);`);
+        vSnow = aSnow; vPoppy = aPoppy; vRock = aRock; vW = position; vN = normal; vDist = length(position.xz - cameraPosition.xz);`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader)
       .replace('#include <common>', `#include <common>
         uniform sampler2D uDetail; uniform sampler2D uDetailN; uniform vec3 uSnow; uniform vec3 uPoppy;
-        varying float vSnow; varying float vPoppy; varying vec3 vW; varying float vDist;`)
+        varying float vSnow; varying float vPoppy; varying float vRock; varying vec3 vW; varying vec3 vN; varying float vDist;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 wp = vW.xz;
         vec4 dA = texture2D(uDetail, wp * 0.19);             // ~5 m
@@ -142,6 +152,25 @@ export function landMaterial(tex) {
         c = mix(c, c * vec3(1.35, 1.25, 0.55), plain * smoothstep(0.6, 0.85, dB.g) * 0.6);      // drier, yellower swathes
         c = mix(c, vec3(0.75, 0.62, 0.08), plain * smoothstep(0.78, 0.95, texture2D(uDetail, wp * 0.43 + 0.7).b) * 0.7); // yellow flowers
         c = mix(c, c * (0.55 + 0.9 * dC.r) * vec3(1.0, 1.02, 0.9), nearK * 0.8);
+        // bare rock: tilted sedimentary layers, streaks running down cliff faces (side projections), blocky light and dark
+        {
+          float rk = vRock * (1.0 - nearK);
+          if (rk > 0.004) {                                   // most of the frame has no bare rock: skip the fetches
+          vec3 wn = normalize(vN);
+          float lay = vW.y * 0.06 + vW.x * 0.004 - vW.z * 0.0025 + (dB.a - 0.5) * 0.8;
+          float b1 = texture2D(uDetail, vec2(lay, 0.17)).a, b2 = texture2D(uDetail, vec2(lay * 3.1, 0.61)).r;
+          float strata = 0.72 + 0.4 * b1 + 0.22 * (b2 - 0.5);
+          vec4 sx = texture2D(uDetail, vec2(vW.z * 0.05, vW.y * 0.012)), sz = texture2D(uDetail, vec2(vW.x * 0.05, vW.y * 0.012));
+          vec4 sxf = texture2D(uDetail, vec2(vW.z * 0.21, vW.y * 0.05) + 0.3), szf = texture2D(uDetail, vec2(vW.x * 0.21, vW.y * 0.05) + 0.3);
+          float ax = abs(wn.x) / (abs(wn.x) + abs(wn.z) + 1e-4);
+          float streak = mix(sz.g, sx.g, ax) * 0.6 + mix(szf.r, sxf.r, ax) * 0.4;
+          float cliff = smoothstep(0.85, 0.55, wn.y);
+          vec3 rc = c * strata * mix(1.0, 0.62 + 0.75 * streak, cliff);
+          rc *= mix(1.0, 0.8 + 0.4 * dA.a, 1.0 - cliff);                         // blocky boulders and talus on gentler rock
+          rc = mix(rc, rc * vec3(1.12, 1.0, 0.86), smoothstep(0.55, 0.8, b2) * 0.5); // iron-stained bands
+          c = mix(c, rc, rk);
+          }
+        }
         // snow: the vertex says how much, the noise makes the edge ragged and streaky
         float sn = smoothstep(0.47, 0.53, vSnow + (dS.g - 0.5) * 0.4 + (dA.r - 0.5) * 0.1 + (dB.r - 0.5) * 0.12);
         c = mix(c, uSnow * (0.93 + 0.1 * dA.a), sn);
@@ -152,7 +181,7 @@ export function landMaterial(tex) {
         float shrub = smoothstep(0.35, 0.8, texture2D(uDetail, wp * 0.026 + 0.21).b) * smoothstep(35.0, 70.0, vDist) * (1.0 - sn);
         c *= 1.0 - 0.5 * shrub;
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
-        c = mix(c, vec3(lum), 0.18 * smoothstep(60.0, 450.0, vDist));                 // colours fade a little with distance
+        c = mix(c, vec3(lum), 0.1 * smoothstep(60.0, 450.0, vDist));                 // colours fade a little with distance
         c = mix(c, vec3(lum) * vec3(0.8, 0.9, 1.15), 0.45 * uNight);
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -175,8 +204,8 @@ export function landMaterial(tex) {
 // A polar grid: shape(i, j, k, out) places vertex k (out.x/y/z); after the normals are known, paint(k, ny, out) gives
 // its colour (out.c), snow (out.snow) and flower amount (out.poppy) — so colour can follow the real slope.
 function gridGeometry(nA, nR, shape, paint) {
-  const V = (nA + 1) * (nR + 1), pos = new Float32Array(V * 3), col = new Float32Array(V * 3), snow = new Float32Array(V), pop = new Float32Array(V);
-  const o = { x: 0, y: 0, z: 0, c: new Color(), snow: 0, poppy: 0 };
+  const V = (nA + 1) * (nR + 1), pos = new Float32Array(V * 3), col = new Float32Array(V * 3), snow = new Float32Array(V), pop = new Float32Array(V), rock = new Float32Array(V);
+  const o = { x: 0, y: 0, z: 0, c: new Color(), snow: 0, poppy: 0, rock: 0 };
   let k = 0;
   for (let j = 0; j <= nR; j++) for (let i = 0; i <= nA; i++, k++) { shape(i, j, k, o); pos[k * 3] = o.x; pos[k * 3 + 1] = o.y; pos[k * 3 + 2] = o.z; }
   const idx = new Uint32Array(nA * nR * 6); let n = 0;
@@ -189,9 +218,9 @@ function gridGeometry(nA, nR, shape, paint) {
   g.setIndex(new Uint32BufferAttribute(idx, 1));
   upright(g);
   const nor = g.attributes.normal.array;
-  for (k = 0; k < V; k++) { paint(k, nor[k * 3 + 1], o); col[k * 3] = o.c.r; col[k * 3 + 1] = o.c.g; col[k * 3 + 2] = o.c.b; snow[k] = o.snow; pop[k] = o.poppy; }
+  for (k = 0; k < V; k++) { paint(k, nor[k * 3 + 1], o); col[k * 3] = o.c.r; col[k * 3 + 1] = o.c.g; col[k * 3 + 2] = o.c.b; snow[k] = o.snow; pop[k] = o.poppy; rock[k] = o.rock; }
   g.setAttribute('color', new Float32BufferAttribute(col, 3));
-  g.setAttribute('aSnow', new Float32BufferAttribute(snow, 1)); g.setAttribute('aPoppy', new Float32BufferAttribute(pop, 1));
+  g.setAttribute('aSnow', new Float32BufferAttribute(snow, 1)); g.setAttribute('aPoppy', new Float32BufferAttribute(pop, 1)); g.setAttribute('aRock', new Float32BufferAttribute(rock, 1));
   return g;
 }
 
@@ -205,11 +234,11 @@ function upright(g) {
 
 // ------------------------------------------------------------------ the land around the camera
 export function landMesh(L, mat) {
-  const A0 = -62 * DEG, A1 = 62 * DEG, nA = 880, nG = 250, nL = 150, nR = nG + nL, R0 = 1.5, RG = 220, R1 = 1150;
-  const ring = (j) => j <= nG ? R0 * Math.pow(RG / R0, j / nG) : RG + (R1 - RG) * Math.pow((j - nG) / nL, 1.25);
+  const A0 = -62 * DEG, A1 = 62 * DEG, nA = 880, nG = 250, nL = 170, nR = nG + nL, R0 = 1.5, RG = 220, R1 = 1150;
+  const ring = (j) => j <= nG ? R0 * Math.pow(RG / R0, j / nG) : RG + (R1 - RG) * Math.pow((j - nG) / nL, 1.2);
   const o = {};
   const tmp = new Color(), tmp2 = new Color();
-  const V = (nA + 1) * (nR + 1), keep = ['r', 'foot', 'fr', 'alb', 'ar', 'left', 'rd', 'rw', 'bed', 'pat', 'pat2'];
+  const V = (nA + 1) * (nR + 1), keep = ['r', 'foot', 'fr', 'alb', 'ar', 'left', 'rd', 'rw', 'bed', 'pat', 'pat2', 'ed'];
   const info = Object.fromEntries(keep.map((k) => [k, new Float32Array(V)])), Y = new Float32Array(V);
   const g = gridGeometry(nA, nR, (i, j, k, out) => {
     const az = A0 + (A1 - A0) * i / nA, r = ring(j);
@@ -219,24 +248,35 @@ export function landMesh(L, mat) {
     for (const key of keep) info[key][k] = o[key];
   }, (k, ny, out) => {
     for (const key of keep) o[key] = info[key][k];
-    const y = Y[k], steep = smooth(0.97, 0.8, ny); // 0 on flat ground, 1 on slopes of ~35°
-    // colour: meadow near, the foothills green in the hollows and ochre/brown on the slopes, Alborz rock beyond
+    const y = Y[k], steep = smooth(0.95, 0.75, ny); // 0 on flat ground, 1 on slopes of ~45°
     const c = out.c;
-    c.copy(C.meadow).lerp(C.meadowLush, MathUtils.clamp(0.5 + o.pat * 1.2, 0, 1)).lerp(C.meadowYel, MathUtils.clamp(o.pat2 * 1.5, 0, 0.6));
-    const fk = MathUtils.clamp(o.foot / 14, 0, 1);
-    tmp.copy(C.footGreen).lerp(C.meadowLush, 0.3 * (1 - steep)).lerp(C.ochre, smooth(0.3, 0.75, o.fr) * 0.7 + steep * 0.3).lerp(C.brown, steep * 0.75);
-    if (steep > 0.6) tmp.lerp(C.rock, (steep - 0.6) * 1.2 * smooth(0.4, 0.9, o.fr));
-    c.lerp(tmp, smooth(0.0, 0.5, fk));
-    tmp2.copy(C.brown).lerp(C.rock, smooth(0.3, 0.8, o.ar) * 0.7 + steep * 0.3).lerp(C.darkRock, smooth(0.7, 1.0, o.ar) * 0.4 + steep * 0.25);
-    c.lerp(tmp2, MathUtils.clamp(o.alb / 30, 0, 1));
-    if (o.left > 1) c.lerp(tmp.copy(C.rock).lerp(C.brown, 0.4).lerp(C.darkRock, steep * 0.5), MathUtils.clamp(o.left / 12, 0, 0.9));
-    // river banks: wet earth then grey gravel
-    c.lerp(C.gravel, (1 - smooth(o.rw * 0.5, o.rw * 0.5 + 1.8, o.rd)) * 0.75);
-    c.lerp(C.wet, o.bed * 0.35);
+    // the meadow
+    c.copy(C.meadow).lerp(C.meadowLush, MathUtils.clamp(0.5 + o.pat * 1.2, 0, 1)).lerp(C.meadowYel, MathUtils.clamp(o.pat2 * 1.5, 0, 0.55));
+    // foothills: green turf in the hollows and on gentle slopes, tan and ochre bare rock on the crests and steep faces,
+    // pale scree fans where the gullies drop their load, darker where they cut
+    const fk = MathUtils.clamp(o.foot / 10, 0, 1), crest = smooth(0.35, 0.8, o.fr);
+    const bare = MathUtils.clamp(steep * 1.4 + crest * 0.8 + smooth(8, 30, o.foot) * 0.5 - 0.3, 0, 1);
+    tmp.copy(C.footGreen).lerp(C.meadowLush, 0.35 * (1 - steep)).lerp(C.dry, 0.25 * crest);
+    tmp2.copy(C.tan).lerp(C.ochre, MathUtils.clamp(0.5 + o.pat2 * 1.4, 0, 1)).lerp(C.brown, smooth(0.6, 1, steep) * 0.45);
+    tmp.lerp(tmp2, bare);
+    if (o.ed > 0.15) tmp.lerp(C.tan, MathUtils.clamp(o.ed / 2.5, 0, 0.55));                    // fans of scree
+    if (o.ed < -0.2) tmp.lerp(C.darkRock, MathUtils.clamp(-o.ed / 6, 0, 0.35) * (0.4 + bare)); // fresh-cut gullies
+    c.lerp(tmp, smooth(0.0, 0.45, fk));
+    let rock = smooth(0.0, 0.45, fk) * bare;
+    // the far Alborz: brown-grey rock with darker ribs, green only low in the valleys
+    const ak = MathUtils.clamp(o.alb / 25, 0, 1);
+    tmp2.copy(C.alb).lerp(C.tan, MathUtils.clamp(0.4 + o.pat2, 0, 0.5) * (1 - steep)).lerp(C.albDark, smooth(0.7, 1.0, o.ar) * 0.45 + steep * 0.35);
+    tmp2.lerp(C.footGreen, (1 - smooth(5, 40, o.alb)) * (1 - steep) * 0.6);
+    c.lerp(tmp2, ak);
+    rock = Math.max(rock, ak * (0.5 + 0.5 * steep));
+    if (o.left > 1) { c.lerp(tmp.copy(C.tan).lerp(C.ochre, 0.3).lerp(C.brown, steep * 0.6), MathUtils.clamp(o.left / 10, 0, 0.92) * (0.35 + 0.65 * steep)); rock = Math.max(rock, MathUtils.clamp(o.left / 10, 0, 1) * steep); }
+    // river banks: a wide margin of pale gravel, wet earth in the bed
+    c.lerp(C.gravel, (1 - smooth(o.rw * 0.5, o.rw * 0.5 + 3.5 + 2.5 * (0.5 + o.pat), o.rd)) * 0.85);
+    c.lerp(C.wet, o.bed * 0.3);
     // snow on the high Alborz crests (not on the steepest faces)
-    out.snow = 0.5 + (y - 100) / 28 + (o.ar - 0.6) * 0.9 - steep * 0.5;
-    // flower patches on the plain
+    out.snow = 0.5 + (y - 105) / 26 + (o.ar - 0.6) * 0.9 - steep * 0.55;
     out.poppy = o.r < 300 ? MathUtils.clamp((o.pat2 + 0.15) * 2.2, 0, 1) * (1 - fk) * (1 - o.bed) : 0;
+    out.rock = rock;
   });
   return new Mesh(g, mat);
 }
@@ -261,35 +301,39 @@ export function damavandMesh(mat) {
     const top = HS * prof;
     let h = top;
     const cr = rho / 7.5; if (cr < 1.4) h -= 2.6 * Math.exp(-cr * cr * 2.2) - 0.25 * Math.exp(-Math.pow((cr - 1) / 0.3, 2));
-    // a shoulder on the left flank (Damavand is not a perfect cone)
-    h += 11 * Math.exp(-Math.pow((rel + 0.62) / 0.28, 2)) * Math.exp(-Math.pow((u - 0.47) / 0.14, 2));
+    // seen from the Lar side the south ridge runs down long on the right, with a bump part way; a smaller one on the left
+    h += 13 * Math.exp(-Math.pow((rel - 0.68) / 0.3, 2)) * Math.exp(-Math.pow((u - 0.5) / 0.17, 2)) + 6 * Math.exp(-Math.pow((rel + 0.7) / 0.22, 2)) * Math.exp(-Math.pow((u - 0.6) / 0.12, 2));
     // radial gullies and spurs: noise stretched along the fall line, finer up high
-    const wq = fbm2(n5, th * 3, rho * 0.004, 2) * 0.5;
-    const q1 = n2(th * 14 + wq, rho * 0.0045);
-    const q2 = n3(th * 34 + wq * 0.6, rho * 0.012);
-    const q3 = n4(th * 80, rho * 0.03);
-    const q4 = n1(th * 22 + 5.3, rho * 0.004 + 2.1);
+    const wq = fbm2(n5, th * 3, rho * 0.0025, 2) * 0.5;
+    const q1 = n2(th * 17 + wq, rho * 0.0016);
+    const q2 = n3(th * 38 + wq * 0.6, rho * 0.0032);
+    const q3 = n4(th * 80 + wq * 0.3, rho * 0.007);
+    const q4 = n1(th * 22 + 5.3, rho * 0.0018 + 2.1);
     const q5 = n5(th * 120 + wq * 2, rho * 0.0025);                                                                    // fine grooves
     const g1 = Math.pow(1 - Math.abs(q1), 7), g2 = Math.pow(1 - Math.abs(q2), 7), g3 = Math.pow(1 - Math.abs(q3), 5); // thin gullies
     const sp = Math.pow(1 - Math.abs(q4), 3);                                                                          // rock ribs
-    const amp = 6 * smooth(0.0, 0.12, u) * (1 - 0.6 * smooth(0.3, 0.7, u)) * (1 - smooth(0.75, 1.05, u)) * (0.6 + 0.4 * Math.min(1, rho / 120));
+    const amp = 6 * (0.25 + 0.75 * smooth(0.12, 0.32, u)) * (1 - 0.8 * smooth(0.3, 0.75, u)) * (1 - smooth(0.75, 1.05, u)) * (0.6 + 0.4 * Math.min(1, rho / 120));
     h += (-g1 * 1.0 - g2 * 0.55 - g3 * 0.25 + sp * 0.55 + q5 * 0.12) * amp;
     out.x = x; out.y = h; out.z = z;
     // snow: a cap down to about half way, long white fingers further down the gullies, the spurs swept bare
-    const line = HS * (0.5 + 0.08 * fbm2(n4, th * 3, 1.3, 2));
-    const fingers = (g1 * 1.7 + g2 * 1.0 + g3 * 0.35) * smooth(0.04, 0.14, u) * (1 - smooth(0.52, 0.72, u));
-    let sv = (h - line) / 22 + fingers - sp * 0.55 * smooth(0.05, 0.2, u) + 0.22 * fbm2(n3, th * 22, rho * 0.02, 2);
-    if (u < 0.1) sv += (0.1 - u) * 8;
-    P.u[k] = u; P.sp[k] = sp; P.fing[k] = q5; P.sv[k] = sv; P.g1[k] = g1; P.red[k] = MathUtils.clamp(fbm2(n1, th * 8, rho * 0.006, 3) * 1.4, 0, 0.25);
+    // early summer: a broken cap over the top third, rock ribs showing through it, long white tongues down the gullies
+    const line = HS * (0.56 + 0.07 * fbm2(n4, th * 3, 1.3, 2));
+    const fingers = (g1 * 1.9 + g2 * 1.1 + g3 * 0.4) * smooth(0.03, 0.12, u) * (1 - smooth(0.45, 0.66, u));
+    let sv = (h - line) / 15 + fingers - sp * 0.95 * smooth(0.05, 0.22, u) + 0.26 * fbm2(n3, th * 26, rho * 0.02, 2);
+    if (u < 0.24) sv += Math.pow((0.24 - u) / 0.24, 1.5) * 1.6; // the cap is whole near the top
+    P.u[k] = u; P.sp[k] = sp; P.fing[k] = q5; P.sv[k] = sv; P.g1[k] = g1; P.red[k] = MathUtils.clamp(fbm2(n1, th * 8, rho * 0.006, 3) * 1.2, 0, 0.25);
   }, (k, ny, out) => {
     const u = P.u[k], sp = P.sp[k], steep = smooth(0.85, 0.55, ny);
     // colour: grey-brown scree, dark rock on the spurs and cliffs, a few rusty volcanic patches, olive at the foot
     const c = out.c;
-    c.copy(C.scree).lerp(C.darkRock, Math.min(1, smooth(0.35, 0.85, sp) * 0.7 + P.g1[k] * 0.2 + steep * 0.5)).lerp(C.red, P.red[k]);
-    c.multiplyScalar(0.82 + 0.3 * (0.5 + 0.5 * P.fing[k]));   // long streaks of lighter and darker scree
-    c.lerp(tmp.copy(C.footGreen).lerp(C.brown, 0.4), smooth(0.5, 0.85, u));
+    // volcanic rock: dark red-brown andesite scree, near-black lava ribs, rusty and purplish patches; lower down the
+    // older flanks turn grey-brown, then the green of the alpine pastures at the foot
+    c.copy(C.scree).lerp(C.volc, 0.5 + 0.5 * P.fing[k]).lerp(C.darkRock, Math.min(1, smooth(0.35, 0.85, sp) * 0.75 + P.g1[k] * 0.15 + steep * 0.4)).lerp(C.red, P.red[k] * 1.4);
+    c.multiplyScalar(0.8 + 0.34 * (0.5 + 0.5 * P.fing[k]));   // long streaks of lighter and darker scree
+    c.lerp(tmp.copy(C.brown).lerp(C.rock, 0.4), smooth(0.45, 0.7, u) * 0.6);
+    c.lerp(tmp.copy(C.footGreen).lerp(C.brown, 0.35), smooth(0.62, 0.9, u));
     out.snow = 0.5 + (P.sv[k] - steep * 0.4) * 0.5;
-    out.poppy = 0;
+    out.poppy = 0; out.rock = 0.5 * smooth(0.1, 0.5, u) * (1 - smooth(0.6, 0.9, u)) * steep;
   });
   return new Mesh(g, mat);
 }

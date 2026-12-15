@@ -45,7 +45,7 @@ function poppyGeometry() {
   return g;
 }
 
-export function flowerField(L, { count = 7000, r0 = 2.2, r1 = 70, a0 = -56 * DEG, a1 = 56 * DEG } = {}) {
+export function flowerField(L, { count = 7500, r0 = 2.2, r1 = 90, a0 = -56 * DEG, a1 = 56 * DEG } = {}) {
   const m = swayMaterial(`
     vec3 stem = vec3(0.09, 0.17, 0.035) * mix(0.5, 1.0, vT);
     vec3 c = vR < 0.5 ? stem : (vR < 1.5 ? vColor.rgb : vec3(0.015, 0.012, 0.02));
@@ -67,19 +67,19 @@ export function flowerField(L, { count = 7000, r0 = 2.2, r1 = 70, a0 = -56 * DEG
   let n = 0, tries = 0;
   while (n < count && tries < count * 40) {
     tries++;
-    const rr = r0 + (r1 - r0) * Math.pow(r(), 1.3), az = a0 + (a1 - a0) * r();
+    const rr = r0 + (r1 - r0) * Math.pow(r(), 1.6), az = a0 + (a1 - a0) * r();
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
     if (r() > Math.pow(L.flowers(x, z), 2.4)) continue;
     const info = {}; const y = L.land(x, z, info);
-    if (info.rd < info.rw * 0.5 + 1.0) continue;
+    if (info.rd < info.rw * 0.5 + 5.0) continue;
     const kind = r();
-    let s = (0.6 + r() * 0.45) * (1 + rr / 40);
+    let s = 0.55 + r() * 0.45; const far = 1 + rr / 45; // far flowers grow wider (to stay visible), not taller
     if (kind < 0.8) c.copy(reds[Math.floor(r() * reds.length)]);
     else if (kind < 0.92) { c.copy(yellow); s *= 0.6; }
     else if (kind < 0.97) { c.copy(purple); s *= 0.75; }
     else { c.copy(white); s *= 0.65; }
     o.position.set(x, y - 0.02, z); o.rotation.set((r() - 0.5) * 0.3, r() * Math.PI * 2, (r() - 0.5) * 0.3);
-    const hs = 0.75 + r() * 0.5; o.scale.set(s * 1.15, s * hs, s * 1.15); o.updateMatrix();
+    const hs = 0.75 + r() * 0.5; o.scale.set(s * 1.15 * far, s * hs * Math.sqrt(far), s * 1.15 * far); o.updateMatrix();
     mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.multiplyScalar(0.85 + r() * 0.25)); n++;
   }
   mesh.count = n; mesh.frustumCulled = false;

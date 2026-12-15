@@ -12,13 +12,17 @@ import { plasterTextures, earthTextures, windowTextures, mistTexture, glowSprite
 import { mistSystem } from './masuleh/mist.js';
 import { forest } from './masuleh/trees.js';
 import { Geo } from './masuleh/geo.js';
+import { trees3d } from './masuleh/trees3d.js';
+import { people } from './masuleh/people.js';
+import { lampSystem } from './masuleh/lamps.js';
 
 // ------------------------------------------------------------------ the shape of the place (metres)
 const DZ = 10, DY = 6.4, ROWS = 12, K = 0.0017;        // row spacing back, row rise, how much the rows curve toward us
 const FLOOR = 2.8, PLINTH = 0.5, SLAB = 0.3;
 const curve = (x) => K * x * x;
 const tilt = (x) => 0.045 * x + 3.5 * Math.sin(x * 0.019 + 0.6);   // the rows climb a little toward the right
-const CAM = { pos: new Vector3(0, 36, 190), look: new Vector3(0, 69, -60), fov: 40 };
+const CAM = { pos: new Vector3(0, 56, 195), look: new Vector3(0, 54, -60), fov: 44 };
+const SUN_NDC = [-0.62, 0.74];   // the sun (and the moon) high on the left, a little behind the village: the afternoon light
 const halfRow = (r) => 150 - 6.5 * r;                    // each row's half width (the village narrows as it climbs)
 const rowX0 = (r) => 6 * Math.sin(r * 1.3);              // and its middle wanders
 
@@ -40,7 +44,7 @@ export default {
       const r = MathUtils.clamp(t, 0, ROWS - 1), hw = halfRow(r) + (fbm(vn, r * 0.4, 3.3, 3) - 0.5) * 30;
       return smooth01(hw + 8, hw - 6, Math.abs(x - rowX0(r))) * smooth01(-0.6, -0.1, t) * smooth01(ROWS + 0.2, ROWS - 0.3, t);
     };
-    const stepped = (s) => { const t = -s / DZ; if (t <= 0) return 0; const r = Math.floor(t), f = t - r; return (r + smooth01(0.2, 0.62, f)) * DY; };
+    const stepped = (s) => { const t = -s / DZ; if (t <= 0) return 0; const r = Math.floor(t), f = t - r; return (r + MathUtils.clamp((f - 0.1) / 0.65, 0, 1)) * DY; };   // a straight ramp: the stairs between houses lie on it
     const profile = (x, s) => {
       // the mean slope with its valley, the forest above and the ridge
       if (s > 0) { const v = -10.5 * smooth01(0, 13, s); return s > 22 ? v + (s - 22) * 0.12 : v; }
@@ -64,6 +68,10 @@ export default {
     const pv = new Vector3();
     const inView = (x, y, z, m = 0.05) => viewCams.some((c) => { pv.set(x, y, z).project(c); return pv.z < 1 && Math.abs(pv.x) < 1 + m && Math.abs(pv.y) < 1 + m; });
 
+    // where the sun (by night the moon) stands, as a direction from the view: the key light comes from there
+    const sunCam = new PerspectiveCamera(CAM.fov, 1.6, 1, 3000); sunCam.position.copy(CAM.pos); sunCam.lookAt(CAM.look); sunCam.updateMatrixWorld(); sunCam.updateProjectionMatrix();
+    const SUN = new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(sunCam).sub(CAM.pos).normalize();
+    const lamps = lampSystem();
     const mistTex = mistTexture();
     const mist = mistSystem(mistTex);
     const earth = earthTextures();
@@ -91,7 +99,8 @@ export default {
         const x = tp[k * 3], y = tp[k * 3 + 1], z = tp[k * 3 + 2], ny = nrm.getY(k), s = z - curve(x);
         const clearing = smooth01(0.56, 0.66, fbm(vn, x * 0.012 + 9, s * 0.02, 4)) * smooth01(-100, -170, s);
         c.copy(floor).lerp(meadow, clearing);
-        if (ny < 0.62) c.lerp(rock, 0.55 * smooth01(0.62, 0.35, ny));
+        if (ny < 0.62) c.lerp(rock, 0.55 * smooth01(0.62, 0.35, ny) * (s > -2 && s < 12 ? 0.25 : 1));   // the bank under the village is green, not rock
+        if (s > -2 && s < 11) c.lerp(meadow, 0.45 * smooth01(-2, 2, s) * smooth01(11, 8, s));
         if (s > 6 && s < 26) c.lerp(riverbed, smooth01(9, 15, s) * smooth01(26, 20, s));
         if (s > 22) c.lerp(meadow, smooth01(22, 32, s) * 0.85);   // our own side: a grassy bank
         c2.copy(street).lerp(bank, smooth01(0.85, 0.55, ny));
@@ -107,16 +116,19 @@ export default {
     // the far mountains: big, rocky above the forest line, mostly hidden in haze and cloud
     const far = (() => {
       const g = new PlaneGeometry(2600, 700, 260, 70); g.rotateX(-Math.PI / 2);
-      const p = g.attributes.position, col = new Float32Array(p.count * 3), forestC = new Color('#4a5e4a'), rockC = new Color('#a3a29a'), c = new Color();
+      const p = g.attributes.position, col = new Float32Array(p.count * 3), forestC = new Color('#3d5240'), rockC = new Color('#77766e'), c = new Color();
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i), z = p.getZ(i) - 1250, t = (z + 1600) / 700;           // 0 back … 1 front
-        const peaks = Math.pow(fbm(hn, x * 0.0022 + 11, 4.2, 5), 1.5) * 900 + fbm(hn, x * 0.02, z * 0.02, 3) * 50;
-        const y = peaks * Math.sin(Math.min(1, t * 1.25) * Math.PI) * (0.65 + 0.35 * (1 - t)) - 60;
+        const peaks = Math.pow(fbm(hn, x * 0.0016 + 11, 4.2, 3), 1.3) * 1100 + fbm(hn, x * 0.02, z * 0.02, 3) * 50;
+        // the sun and the moon stand in front of these peaks on screen (the sky draws them 700 m out), so the range dips
+        // where they are and they stay clear in the sky above it
+        const ang = Math.atan2(x - CAM.pos.x, -(z - CAM.pos.z)) - Math.atan2(SUN.x, -SUN.z), dip = 1 - 0.6 * smooth01(0.2, 0.08, Math.abs(ang));
+        const y = peaks * dip * Math.sin(Math.min(1, t * 1.25) * Math.PI) * (0.65 + 0.35 * (1 - t)) - 60;
         p.setXYZ(i, x, y, z);
-        c.copy(forestC).lerp(rockC, smooth01(270, 360, y + fbm(hn, x * 0.03, z * 0.03, 3) * 60)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+        c.copy(forestC).lerp(rockC, smooth01(560, 760, y + fbm(hn, x * 0.03, z * 0.03, 3) * 60)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
       }
       g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-      const m = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 1, map: earth.map }), { key: 'far', fogK: 0.6 });
+      const m = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 1, map: earth.map }), { key: 'far', fogK: 0.16, mistK: 0.12 });
       const mesh = new Mesh(g, m); scene.add(mesh); return { m };
     })();
 
@@ -130,6 +142,9 @@ export default {
     const lights = [];   // window glow points at night [x, y, z, seed]
     const trees = [];    // planted later
     const houses = [];
+    const folk = [];     // people on the roofs and stairs
+    const lampList = []; // street lamps [x, y, z, strength]
+    const STONE = new Color('#8f8a80');
     const pad = 3 / 1024; // keep atlas samples off the neighbouring cells
     const cellUV = (cell, u0, v0, u1, v1) => { const [cu, cv] = win.cell(cell); const W = 0.25 - 2 * pad, H = 0.5 - 2 * pad; return [[cu + pad + u0 * W, cv + pad + v0 * H], [cu + pad + u1 * W, cv + pad + v0 * H], [cu + pad + u1 * W, cv + pad + v1 * H], [cu + pad + u0 * W, cv + pad + v1 * H]]; };
     const white = [1, 1, 1];
@@ -148,21 +163,24 @@ export default {
       if (!inView(xc, yb + 4, z0, 0.12) && !inView(xc - w / 2, yb + 8, z0, 0.12) && !inView(xc + w / 2, yb, z0, 0.12)) return null;
       for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
       const H = PLINTH + floors * FLOOR, top = H + SLAB, hw = w / 2;
+      const ruvB = (f, x, y, z) => f === 't' || f === 'd' ? [(O.x + x) / 6, (O.z + z) / 6] : [(x + z) / 6, y / 6];
       const tint = (opts.tint || pick(OCHRE)).clone().lerp(GREY, 0.12).multiplyScalar(R(0.88, 1.06)), uo = r() * 6;
       // walls with baked light: damp dark foot, a soft shadow under the eaves
       const ao = (y) => y < 0 ? 0.55 : y < 1.1 ? MathUtils.lerp(0.72, 1, y / 1.1) : y > H - 1.0 ? MathUtils.lerp(1, 0.5, (y - (H - 1.0)) / 1.0) : 1;
       const wc = (f, x, y) => { const a = ao(y) * (f === 'f' ? 1 : 0.78); return [tint.r * a, tint.g * a, tint.b * a]; };
       const wuv = (f, x, y, z) => [((f === 'f' || f === 'b' ? x : z) + uo) / 6, y / 12];
       for (const [ya, yb2] of [[-7, 0], [0, 1.1], [1.1, H - 1.0], [H - 1.0, H]]) walls.box(-hw, hw, ya, yb2, -D, 0, 'flr', wuv, (f, x, y) => wc(f, x, y));
+      // timber ring beams at the floor lines, as the houses are built (clay walls tied by wood at every storey)
+      if (r() < 0.7) for (let f = 1; f < floors; f++) { const y = PLINTH + f * FLOOR - 0.05; roofs.box(-hw - 0.04, hw + 0.04, y - 0.16, y + 0.02, -D, 0.05, 'fd', ruvB, () => [WOODD.r, WOODD.g, WOODD.b]); }
       // the roof: a slab of packed earth on wooden joists, overhanging front and sides; rafter ends under the front edge
       const o = R(0.7, 0.95), rt = R(0.68, 0.85), roofTint = r() < 0.1 ? [0.55, 0.58, 0.6] : [rt, rt * 0.93, rt * 0.84];
-      const ruv = (f, x, y, z) => f === 't' || f === 'd' ? [(O.x + x) / 6, (O.z + z) / 6] : [(x + z) / 6, y / 6];
+      const ruv = ruvB;
       roofs.box(-hw - o, hw + o, H, top, -D, o, 'flrtd', ruv, (f) => f === 't' ? roofTint : f === 'd' ? [WOODD.r * 0.7, WOODD.g * 0.7, WOODD.b * 0.7] : [WOOD.r, WOOD.g, WOOD.b]);
       winQuad(wins, CELL.rafters, -hw - o, hw + o, H - 0.32, H + 0.02, o * 0.8, 0, 0);
       winQuad(wins, CELL.rafters, 0.2, D, H - 0.32, H + 0.02, hw + o * 0.8, 0, 0, 'r');
       winQuad(wins, CELL.rafters, 0.2, D, H - 0.32, H + 0.02, -hw - o * 0.8, 0, 0, 'l');
       // chimney or vent on the roof
-      if (r() < 0.5) {
+      if (r() < 0.75) {
         const cx = R(-hw + 0.8, hw - 0.8), cz = R(-D + 0.8, -D * 0.5), ch = R(0.7, 1.4);
         walls.box(cx - 0.3, cx + 0.3, top, top + ch, cz - 0.3, cz + 0.3, 'fblr', wuv, () => [tint.r * 0.9, tint.g * 0.9, tint.b * 0.9]);
         roofs.box(cx - 0.45, cx + 0.45, top + ch, top + ch + 0.12, cz - 0.45, cz + 0.45, 'fblrt', ruv, () => [WOOD.r, WOOD.g, WOOD.b]);
@@ -190,7 +208,7 @@ export default {
           for (let k = 0; k < n; k++) { const x = -bw / 2 + k * uw; winQuad(wins, r() < 0.12 ? CELL.shut : cell, x + 0.03, x + uw - 0.03, y0 - 0.15, y1 + 0.05, zf, lit, seed); }
           if (lit) for (let k = 0; k < n; k += 2) glow(-bw / 2 + (k + 0.5) * uw, (y0 + y1) / 2, 0.6);
           // a wooden balcony on the top floor of some houses
-          if (f === floors - 1 && f > 0 && r() < 0.4) {
+          if (f > 0 && (f === floors - 1 ? r() < 0.55 : r() < 0.15)) {
             const bx = bw / 2 + 0.3, bd = 0.95;
             roofs.box(-bx, bx, fy - 0.18, fy, 0, bd, 'flrtd', ruv, () => [WOOD.r, WOOD.g, WOOD.b]);
             winQuad(wins, CELL.rail, -bx, bx, fy, fy + 0.95, bd, 0, 0);
@@ -209,10 +227,34 @@ export default {
         if (opts.sides && r() < 0.6) { const zz = R(1.0, D - 2.2); winQuad(wins, CELL.sash, zz, zz + 1.0, y0, y1, hw + 0.025, r() < 0.3 ? 1 : 0, r(), 'r'); }
         if (opts.sides && r() < 0.6) { const zz = R(1.0, D - 2.2); winQuad(wins, CELL.sash, zz, zz + 1.0, y0, y1, -hw - 0.025, r() < 0.3 ? 1 : 0, r(), 'l'); }
       }
+      // the roof is a street: a few people on it, and now and then a lamp post at its front edge
+      if (r() < 0.16) { const n = 1 + Math.floor(r() * 3), lx = R(-hw + 0.8, hw - 0.8), lz = -R(0.8, D * 0.55);
+        for (let k = 0; k < n; k++) { const p = walls.w(lx + k * R(0.5, 0.9), top, lz + R(-0.4, 0.4)); folk.push({ x: p[0], y: p[1], z: p[2], walk: r() < 0.5, dx: Rv.x, dz: Rv.z, range: R(1.5, 4) }); } }
+      if (r() < 0.13) { const lx = r() < 0.5 ? -hw + 0.4 : hw - 0.4, lz = -0.6;
+        roofs.box(lx - 0.06, lx + 0.06, top, top + 3.0, lz - 0.06, lz + 0.06, 'flrb', ruvB, () => [0.12, 0.12, 0.12]);
+        roofs.box(lx - 0.06, lx + 0.06, top + 2.9, top + 3.0, lz, lz + 0.7, 'flrtd', ruvB, () => [0.12, 0.12, 0.12]);
+        const p = walls.w(lx, top + 2.8, lz + 0.65); lampList.push([p[0], p[1], p[2], 1]); }
       const hrec = { xc, z0, yb, w, D, top: yb + top, Rv, Fv }; houses.push(hrec); return hrec;
     }
 
     const smokes = [];
+    // stone stairs climbing between two houses from one roof-street to the next (they lie on the terrain's ramp)
+    function stairs(xc, r0, sw) {
+      const z0 = curve(xc) - r0 * DZ, yb = r0 * DY + tilt(xc), slope = 2 * K * xc;
+      const O = new Vector3(xc, yb, z0), Rv = new Vector3(1, 0, slope).normalize(), Fv = new Vector3(-slope, 0, 1).normalize();
+      if (!inView(xc, yb + 3, z0, 0.1)) return;
+      roofs.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
+      const n = 22, run = DZ * 0.65, z1 = -DZ * 0.1, hw = sw / 2, tint = R(0.85, 1.05);
+      const suv = (f, x, y, z) => f === 't' ? [(O.x + x) / 2, (O.z + z) / 2] : [(x + z) / 2, y / 2];
+      for (let i = 0; i < n; i++) {
+        const yt = (i + 1) * DY / n, zf = z1 - i * run / n, zb = zf - run / n, k = tint * (0.85 + r() * 0.2);
+        roofs.box(-hw, hw, yt - 0.9, yt, zb - 0.02, zf, 'ft', suv, (f) => f === 't' ? [STONE.r * k, STONE.g * k, STONE.b * k] : [STONE.r * k * 0.7, STONE.g * k * 0.7, STONE.b * k * 0.7]);
+      }
+      // the landing at the foot, and people going up or down
+      roofs.box(-hw, hw, -0.05, 0.02, z1, 0.6, 't', suv, () => [STONE.r * tint, STONE.g * tint, STONE.b * tint]);
+      if (r() < 0.45) { const i = Math.floor(R(3, n - 3)), p = roofs.w(R(-hw * 0.5, hw * 0.5), (i + 1) * DY / n, z1 - (i + 0.5) * run / n); folk.push({ x: p[0], y: p[1], z: p[2] }); }
+      if (r() < 0.45) { const p = roofs.w(hw - 0.15, DY * 0.5 + 2.6, z1 - run * 0.5); lampList.push([p[0], p[1], p[2], 0.9]); }
+    }
     // the rows, from the bottom (the bazaar by the river) up
     for (let rr = 0; rr < ROWS; rr++) {
       const hw = halfRow(rr), x0 = rowX0(rr);
@@ -221,7 +263,7 @@ export default {
         const w = R(5.2, 9.5), xc = x + w / 2;
         const edge = Math.min(xc - (x0 - hw), x0 + hw - xc);
         const m = villageMask(xc, -rr * DZ);
-        if (m < 0.5 || r() < 0.06 + (edge < 18 ? 0.25 : 0)) { // a gap: a walnut or alder, or the stair between houses
+        if (m < 0.5 || r() < 0.06 + 0.12 * smooth01(0.45, 0.7, fbm(vn, xc * 0.03 + 4, rr * 0.5, 2)) + (edge < 18 ? 0.25 : 0)) { // a gap: a walnut or alder, or the stair between houses
           if (m > 0.2) {
             const kinds = ['walnut', 'walnut', 'poplar', 'alder', 'bush', 'oak'], zz = curve(xc) - rr * DZ;
             trees.push({ x: xc + R(-1.5, 1.5), z: zz - R(1.5, 5), kind: pick(kinds), h: R(11, 18) });
@@ -232,13 +274,15 @@ export default {
         const floors = rr < 2 ? (r() < 0.6 ? 2 : 3) : r() < 0.1 ? 1 : r() < 0.68 ? 2 : 3;
         const gapNext = r() < 0.25;
         house(xc, rr, w, DZ - R(0.6, 2.4), floors, { shop: rr < 2 && r() < 0.8, sides: gapNext || r() < 0.3 });
-        x += w + (gapNext ? R(0.6, 2.5) : R(0, 0.25));
+        const gap = gapNext ? (r() < 0.6 ? R(1.6, 2.6) : R(0.6, 1.3)) : R(0, 0.25);
+        if (gap > 1.5 && rr < ROWS - 1) stairs(x + w + gap / 2, rr, gap - 0.1);
+        x += w + gap;
       }
     }
 
-    const wallMat = mist.patch(new MeshStandardMaterial({ map: plaster.map, normalMap: plaster.normalMap, vertexColors: true, roughness: 0.93, metalness: 0 }), { key: 'wall' });
+    const wallMat = mist.patch(lamps.patch(new MeshStandardMaterial({ map: plaster.map, normalMap: plaster.normalMap, vertexColors: true, roughness: 0.93, metalness: 0 })), { key: 'wall' });
     wallMat.normalScale.set(0.8, 0.8);
-    const roofMat = mist.patch(new MeshStandardMaterial({ map: earth.map, normalMap: earth.normalMap, vertexColors: true, roughness: 0.96, metalness: 0 }), { key: 'roof' });
+    const roofMat = mist.patch(lamps.patch(new MeshStandardMaterial({ map: earth.map, normalMap: earth.normalMap, vertexColors: true, roughness: 0.96, metalness: 0 })), { key: 'roof' });
     const winU = { uNight: { value: 0 }, uTime: { value: 0 } };
     const winMat = new MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: win.map, normalMap: win.normalMap, emissiveMap: win.glassMap, emissive: new Color('#ffb060'), alphaTest: 0.5, roughness: 0.55, metalness: 0 });
     winMat.onBeforeCompile = (sh) => {
@@ -265,28 +309,30 @@ export default {
       // the dome: a slightly bulbous green-glazed cap on its drum, with a little finial
       const prof = []; for (let i = 0; i <= 24; i++) { const t = i / 24; prof.push(new Vector2(Math.max(0.04, 4.1 * Math.sqrt(Math.max(0, 1 - t * t)) * (1 + 0.1 * Math.sin(t * Math.PI))), t * 5.2)); }
       prof.push(new Vector2(0.18, 5.3), new Vector2(0.12, 6.4), new Vector2(0.02, 6.6));
-      const domeMat = mist.patch(new MeshStandardMaterial({ color: new Color('#5d9a7f'), roughness: 0.35, metalness: 0.05 }), { key: 'dome' });
+      const domeMat = mist.patch(new MeshStandardMaterial({ color: new Color('#8fb79a'), roughness: 0.35, metalness: 0.05 }), { key: 'dome' });
       const dome = new Mesh(new LatheGeometry(prof, 40), domeMat);
       const c = new Vector3(xc, yb + 7.6, z0 - 4.3); dome.position.copy(c); scene.add(dome);
-      const brick = new Color('#9a6a46'), band = new Color('#4f8f7a');
+      const brick = new Color('#c8b768'), band = new Color('#b3a85a');
       const mins = [];
+      const minMat = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), { key: 'min' });
       for (const dx of [-5.4, 5.4]) {
         const cg = new CylinderGeometry(0.75, 0.85, 15, 16, 12, true), p = cg.attributes.position, col = new Float32Array(p.count * 3);
-        for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 7.5, cc = (Math.floor(y / 1.1) % 3 === 0 && y > 3) ? band : brick; col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; }
+        for (let i = 0; i < p.count; i++) { const y = p.getY(i) + 7.5, cc = y < 2.2 ? pale : (y > 13.4 && y < 13.8) ? band : brick; col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b; }
         cg.setAttribute('color', new Float32BufferAttribute(col, 3));
-        const m = new Mesh(cg, mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }), { key: 'min' }));
+        const m = new Mesh(cg, minMat);
         const p0 = new Vector3(xc, yb, z0).add(new Vector3(1, 0, 2 * K * xc).normalize().multiplyScalar(dx)).add(new Vector3(0, 7.5, 0.6));
         m.position.copy(p0); scene.add(m);
         const cap = new Mesh(new LatheGeometry([new Vector2(1.05, 0), new Vector2(1.1, 0.3), new Vector2(0.8, 0.9), new Vector2(0.35, 1.6), new Vector2(0.04, 2.3)], 16), domeMat);
         cap.position.copy(p0).add(new Vector3(0, 7.5, 0)); scene.add(cap); mins.push(m);
         lights.push(p0.x, p0.y + 7.0, p0.z + 1.0, 0.5);
       }
-      return { domeMat };
+      return { domeMat, minMat };
     })();
     const wallMesh = new Mesh(walls.build(), wallMat), roofMesh = new Mesh(roofs.build(), roofMat), winMesh = new Mesh(wins.build(), winMat);
     scene.add(wallMesh, roofMesh, winMesh);
 
     // ---------------------------------------------------------------- the stream and its boulders
+    const streamNight = { value: 0 };
     const stream = (() => {
       const pts = [], idx = [], uvs = [];
       let n = 0;
@@ -297,7 +343,22 @@ export default {
         if (n) { const a = (n - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } n++;
       }
       const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pts, 3)); g.setAttribute('uv', new Float32BufferAttribute(uvs, 2)); g.setIndex(idx); g.computeVertexNormals();
-      const m = mist.patch(new MeshStandardMaterial({ color: 0x8a9a9c, roughness: 0.18, metalness: 0.2, normalMap: earth.normalMap }), { key: 'water' });
+      // a mountain stream: fast, shallow and broken over stones, so streaks of white water run down it, more along the banks
+      const wm = new MeshStandardMaterial({ color: 0x8a9a9c, roughness: 0.18, metalness: 0.2, normalMap: earth.normalMap });
+      wm.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSUv;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvSUv = uv;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSUv; uniform sampler2D uMist; uniform float uMistTime;')
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            float fa = texture2D(uMist, vec2(vSUv.x * 0.9 + uMistTime * 0.35, vSUv.y * 0.45 + 0.3)).r;
+            float fb = texture2D(uMist, vec2(vSUv.x * 2.1 + uMistTime * 0.6, vSUv.y * 0.9 + 0.7)).g;
+            float edge = pow(abs(vSUv.y - 0.5) * 2.0, 3.0);
+            float foam = smoothstep(0.5, 0.78, fa * 0.6 + fb * 0.45 + edge * 0.35);
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.88, 0.86) * (0.35 + 0.65 * (1.0 - uNightW)), foam * 0.85);`)
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.8, foam);')
+          .replace('#include <common>', '#include <common>\nuniform float uNightW;');
+        sh.uniforms.uNightW = streamNight;
+      };
+      const m = mist.patch(wm, { key: 'water' });
       m.normalScale.set(0.4, 0.4);
       scene.add(new Mesh(g, m));
       // boulders along the banks
@@ -331,15 +392,25 @@ export default {
       if (vm > 0.35 || (vm > 0.05 && r() < vm * 2.5)) continue;
       if (s > 9 && s < 24 && r() > 0.3) continue;              // the stream bed is open
       if (s > 28) { const y = heightAt(x, z); if (r() < 0.14 && Math.abs(x) > 20 && inView(x, y + 3, z, 0.05)) T.push({ kind: 'bush', x, y: y - 0.3, z, h: R(3, 6), tint: tint() }); continue; } // our own side: only bushes
-      if (s > -4 && Math.abs(x) < 70 + s * 2.2 && r() < 0.85) continue; // keep the lowest rows and the shrine in sight
+      if (s > -4 && Math.abs(x) < 70 + s * 2.2 && r() < 0.85) { // keep the lowest rows and the shrine in sight: only low bushes on the bank
+        if (s > 1 && s < 10 && r() < 0.5) { const y = heightAt(x, z); if (inView(x, y + 2, z, 0.05)) T.push({ kind: 'bush', x, y: y - 0.3, z, h: R(2.5, 4.5), tint: tint() }); }
+        continue;
+      }
       const y = heightAt(x, z);
       const clearing = fbm(vn, x * 0.012 + 9, s * 0.02, 4);
       if (clearing > 0.6 && s < -100 && r() < 0.9) continue;
       if (!inView(x, y + 10, z, 0.06)) continue;
       T.push({ kind: pick(FOREST), x, y: y - 1.5, z, h: s > -4 ? R(12, 20) : R(19, 30), tint: tint() });
     }
-    woods.plant(scene, T, CAM.pos);
+    // the near trees in 3D, the far forest as pictures
+    const NEAR = 250, near3 = [], farT = [];
+    for (const t of T) (Math.hypot(t.x - CAM.pos.x, t.z - CAM.pos.z) < NEAR ? near3 : farT).push(t);
+    const woods3 = trees3d(mist.patch);
+    const t3 = woods3.plant(scene, near3, SUN);
+    woods.plant(scene, farT, CAM.pos);
     const treeCount = T.length;
+    const folkSys = people(scene, folk, mist.patch);
+    lamps.set(lampList);
 
     // ---------------------------------------------------------------- night lights: window glow, lamps
     const glowTex = glowSprite();
@@ -358,7 +429,25 @@ export default {
     for (let i = 0; i < lights.length; i += 4) { lp.push(lights[i], lights[i + 1], lights[i + 2]); ls.push(lights[i + 3]); }
     lg.setAttribute('position', new Float32BufferAttribute(lp, 3)); lg.setAttribute('aSeed', new Float32BufferAttribute(ls, 1));
     const glows = new Points(lg, glowMat); glows.renderOrder = 3; glows.frustumCulled = false; scene.add(glows);
-
+    // the street lamps: a hot sodium-orange point with a soft halo around it, sized in metres so they read at any
+    // distance (as in the night photos: bright orange points strung along the roof-streets and stairs)
+    const lampMat = new ShaderMaterial({
+      transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false,
+      uniforms: { uNight: glowMat.uniforms.uNight, uTime: glowMat.uniforms.uTime, uPx: glowMat.uniforms.uPx },
+      vertexShader: `attribute float aSeed; uniform float uPx; varying float vA;
+        void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv;
+          vA = 0.75 + 0.25 * fract(aSeed * 31.7);
+          gl_PointSize = max(7.0 * uPx, uPx * 900.0 / -mv.z * 9.0); }`,
+      fragmentShader: `uniform float uNight; varying float vA;
+        void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard;
+          float core = exp(-d * d * 90.0), halo = exp(-d * 5.5) * (1.0 - d);
+          vec3 c = vec3(1.0, 0.86, 0.62) * core * 1.6 + vec3(1.0, 0.5, 0.16) * halo * 0.55;
+          gl_FragColor = vec4(c * vA * uNight, 1.0); }`,
+    });
+    const lampG = new BufferGeometry(), lpp = [], lps = [];
+    for (const l of lampList) { lpp.push(l[0], l[1], l[2]); lps.push(r()); }
+    lampG.setAttribute('position', new Float32BufferAttribute(lpp, 3)); lampG.setAttribute('aSeed', new Float32BufferAttribute(lps, 1));
+    const lampPts = new Points(lampG, lampMat); lampPts.renderOrder = 3; lampPts.frustumCulled = false; scene.add(lampPts);
 
     // ---------------------------------------------------------------- chimney smoke: slow wisps that rise, swell and thin out
     const smoke = (() => {
@@ -384,35 +473,38 @@ export default {
     })();
 
     // ---------------------------------------------------------------- mist sheets far out (against the sky)
-    mist.sheet(scene, { x: 0, y: 215, z: -640, w: 2400, h: 170, opacity: 0.85, seed: 0.1 });
-    mist.sheet(scene, { x: 60, y: 300, z: -900, w: 3000, h: 220, opacity: 0.7, seed: 0.6 });
+    mist.sheet(scene, { x: 0, y: 170, z: -640, w: 2400, h: 90, opacity: 0.5, seed: 0.1 });
+    mist.sheet(scene, { x: 60, y: 260, z: -1000, w: 3000, h: 120, opacity: 0.45, seed: 0.6 });
 
-    if (/[?&]debug=1/.test(location.search)) window.__masuleh = { buildMs: Math.round(performance.now() - t0), houses: houses.length, trees: treeCount, lights: lights.length / 4, tris: () => renderer.info.render.triangles };
+    if (/[?&]debug=1/.test(location.search)) window.__masuleh = { buildMs: Math.round(performance.now() - t0), houses: houses.length, trees: treeCount, trees3d: near3.length, t3, folk: folk.length, lamps: lampList.length, lights: lights.length / 4, tris: () => renderer.info.render.triangles };
 
     // ---------------------------------------------------------------- colours, day and night
     const tmpC = new Color(), moonCol = new Color(), nightMist = new Color('#5b6b85');
     return {
       camera: { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov },
+      sky: { ndc: SUN_NDC },
       flock: { yMin: 60, yMax: 80, zMin: 80, zMax: 130 },
       update(t, dt, camera) {
-        mist.U.uMistTime.value = t; woods.uniforms.uTime.value = t; winU.uTime.value = t; glowMat.uniforms.uTime.value = t; smoke.uniforms.uTime.value = t;
+        mist.U.uMistTime.value = t; woods.uniforms.uTime.value = t; woods3.uniforms.uTime.value = t; folkSys.update(t); winU.uTime.value = t; glowMat.uniforms.uTime.value = t; smoke.uniforms.uTime.value = t;
         glowMat.uniforms.uPx.value = smoke.uniforms.uPx.value = renderer.domElement.height / 900;
       },
       applyColors(col, night) {
         const { hemi, back, key } = ctx.lights;
         // overcast mountain light by day; moonlight by night
-        hemi.intensity = MathUtils.lerp(1.3, 0.55, night);
-        key.position.set(-70, 90, 80); key.intensity = MathUtils.lerp(1.15, 0.14, night); key.color.set(0xfff4e2).lerp(tmpC.set(0x9fb4d8), night);
+        hemi.intensity = MathUtils.lerp(1.65, 0.55, night);
+        key.position.copy(SUN).multiplyScalar(300); key.intensity = MathUtils.lerp(1.15, 0.14, night); key.color.set(0xfff4e2).lerp(tmpC.set(0x9fb4d8), night);
         back.intensity = MathUtils.lerp(1.0, 0.55, night);
         moonCol.copy(col.moon).lerp(tmpC.set(0xffffff), 0.5);
         mist.U.uMistCol.value.copy(col.sky3).lerp(tmpC.set(0xffffff), 0.45 * (1 - night)).lerp(nightMist, night * 0.55);
         woods.mat.color.setScalar(MathUtils.lerp(1, 0.8, night));
-        winU.uNight.value = night; glowMat.uniforms.uNight.value = night;
+        winU.uNight.value = night; glowMat.uniforms.uNight.value = night; lamps.U.uLampOn.value = night;
+        woods3.leafMat.color.setScalar(MathUtils.lerp(1, 0.8, night));
+        shrine.domeMat.emissive.setRGB(0.05, 0.6, 0.25).multiplyScalar(night * 0.28); shrine.minMat.emissive.setRGB(0.1, 0.5, 0.22).multiplyScalar(night * 0.06);
         smoke.uniforms.uCol.value.copy(mist.U.uMistCol.value); smoke.uniforms.uOp.value = MathUtils.lerp(0.32, 0.14, night);
-        wallMat.color.setScalar(MathUtils.lerp(1.0, 0.75, night)); roofMat.color.setScalar(MathUtils.lerp(1, 0.75, night));
+        wallMat.color.setScalar(MathUtils.lerp(1.0, 0.5, night)); roofMat.color.setScalar(MathUtils.lerp(1, 0.55, night));
         terrainMat.color.setScalar(MathUtils.lerp(1, 0.8, night));
-        stream.m.color.copy(col.sky2).lerp(tmpC.set(0x26302f), 0.55);
-        far.m.color.setScalar(1);
+        stream.m.color.copy(col.sky2).lerp(tmpC.set(0x4d5853), 0.6); streamNight.value = night;
+        far.m.color.setRGB(0.62, 0.72, 0.86).multiplyScalar(MathUtils.lerp(1, 0.6, night));
       },
     };
   },
