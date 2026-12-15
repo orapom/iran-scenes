@@ -27,9 +27,18 @@ export const LOADERS = {
   'akbarieh-garden': () => import('./scenes/akbarieh-garden.js'),
 };
 
+// opts: { theme: 'day' | 'night', era: 'today' | 'complete' }. The view it returns tells the scene's states:
+// `view.eras` (null when the scene has only one) and `view.era` (the one shown). To change state, show it again.
 export async function show(el, id, opts) {
   if (!LOADERS[id]) throw new Error(`no scene "${id}"`);
   if (!webglOK()) return null;
   const mod = await LOADERS[id]();
   return mount(el, mod.default, opts);
+}
+
+// The states a scene offers, without showing it: ['today', 'complete'] or null.
+export async function erasOf(id) {
+  if (!LOADERS[id]) return null;
+  const e = (await LOADERS[id]()).default.eras;
+  return Array.isArray(e) && e.length > 1 ? e.slice() : null;
 }

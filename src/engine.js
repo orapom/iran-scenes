@@ -2,8 +2,10 @@
 // a flock of birds that beat their wings and veer away from the pointer, the sun by day and the moon by night. A scene module adds the place itself; see src/scenes/README.md for its contract.
 //
 //   import { mount } from './engine.js';
-//   const view = mount(element, sceneModule, { theme: 'day' | 'night', labels: true });
+//   const view = mount(element, sceneModule, { theme: 'day' | 'night', era: 'today' | 'complete' });
 //   view.setTheme('night'); view.destroy();
+// A scene that has two states exports `eras: ['today', 'complete']`; mount builds only the one asked for (ctx.era,
+// its first era by default) and the view reports `eras` and `era`. Switching state means mounting again.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Vector3, Vector2, Matrix4, Quaternion,
   Mesh, Points, Sprite, SphereGeometry, BufferGeometry, Float32BufferAttribute, ShaderMaterial, MeshStandardMaterial,
@@ -91,7 +93,9 @@ export function mount(host, sceneDef, opts = {}) {
   setTheme(opts.theme || 'day', true);
 
   // ------------------------------------------------------------------ the place
-  const place = sceneDef.build({ scene, camera, col, rng, noise2, fbm, STILL, renderer, lights: { hemi, back, key } });
+  const eras = Array.isArray(sceneDef.eras) && sceneDef.eras.length ? sceneDef.eras.slice() : null;
+  const era = eras ? (eras.includes(opts.era) ? opts.era : eras[0]) : undefined;
+  const place = sceneDef.build({ scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
   const camBase = place.camera.pos, lookBase = place.camera.look; camera.fov = place.camera.fov || 42;
   const band = Object.assign({ yMin: 15, yMax: 32, zMin: -80, zMax: -25 }, place.flock);
 
@@ -277,12 +281,13 @@ export function mount(host, sceneDef, opts = {}) {
   kick();
 
   const api = {
-    canvas: cv, renderer, sky,
+    canvas: cv, renderer, sky, eras, era,
     setTheme: (th) => setTheme(th, false),
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {
       dead = true; if (raf) cancelAnimationFrame(raf); ro.disconnect();
       removeEventListener('pointermove', onMove); document.removeEventListener('mouseleave', onLeave); document.removeEventListener('visibilitychange', onVis);
+      // losing the context frees all its GPU memory at once; dispose first so three.js logs no "Context Lost"
       renderer.dispose(); renderer.forceContextLoss(); cv.remove();
     },
   };

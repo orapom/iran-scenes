@@ -10,6 +10,36 @@ export default {
 };
 ```
 
+## Two states: today and complete
+
+A historic place may have two states: `today` (as it stands now) and `complete` (the place whole, in its prime; a
+careful reconstruction). Such a scene exports `eras` next to `id` and `label`:
+
+```js
+export default {
+  id: 'persepolis', eras: ['today', 'complete'], label: { ... },
+  build(ctx) { const era = ctx.era || 'today'; ... },   // build only that state
+};
+```
+
+- `ctx.era` is the state to build: one of `eras`, the first one (`'today'`) when none is asked for. Build only that
+  state; keep the camera, sky and landscape the same in both, and share terrain and materials (put each state's
+  buildings in its own file).
+- The page shows a switch «امروز / Today» · «کامل / Complete» beside the theme button only for scenes with `eras`.
+  Switching remounts the scene with the other state (a new WebGL context, cross-faded; the old one is destroyed), keeps
+  the theme, and sets `?era=complete` in the address without reloading. Test a state directly with
+  `/<id>/?era=complete&debug=1`; `window.__setEra('today')` switches from the console with `?debug=1`.
+- When `complete` is shown the page says it is a reconstruction («بازسازی بر پایهٔ شواهد» / "Reconstruction") and,
+  if the place's `age` in `src/places.js` has `completeYear` (an astronomical year: 480 BC = -479), which date it shows.
+  The site worker adds `completeYear` once the scene's log has the line `COMPLETE YEAR: <year>, <era fa>, <era en>`.
+  No text in the scene itself says which state it is.
+- Each state has its own budget: start-up under ~1.5 s and a frame under the budget below.
+- Scenes without `eras` get `ctx.era === undefined` and work exactly as before; `view.eras` is then `null`.
+- Apps: `show(el, id, { era: 'complete' })`; `view.eras`, `view.era`; `erasOf(id)` (from `src/view.js`) tells the
+  states without showing the scene.
+
+## The context
+
 `ctx` gives you:
 
 - `scene`, `camera` (PerspectiveCamera), `renderer`: three.js objects. You may replace `scene.fog` and change `camera.near/far`.
@@ -17,6 +47,7 @@ export default {
 - `lights: { hemi, back, key }`: the shared lights; you may re-aim them and set their intensity in `applyColors`.
 - `rng(seed)`, `noise2(seed, period)`, `fbm(...)`: seeded noise from `src/tex.js`.
 - `STILL`: true for reduced motion (one frame is drawn).
+- `era`: the state to build, for a scene that exports `eras` (see above); otherwise undefined.
 
 `build` returns:
 

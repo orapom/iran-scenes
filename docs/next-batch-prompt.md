@@ -7,7 +7,7 @@
   pass 2 committed.
 - Built so far (18/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
   hormuz-island, golestan-palace, falak-ol-aflak, sabalan, tomb-of-ferdowsi, taq-e-bostan, alamut-castle, takht-e-soleyman,
-  dowlatabad-garden, akbarieh-garden (made with a second coding agent as a trial).
+  dowlatabad-garden, akbarieh-garden (a few flowers float above the beds; second passes may fix it).
 - In progress, files local and not committed: gonbad-e-qabus (second pass, nearly done), ganjnameh and uraman-takht (built,
   being corrected), mofakham-mirror-house (half written), namak-lake (photos gathered).
 - Third pass from a much wider photo set: masuleh and persepolis committed. Damavand's is made but not committed: it must first
@@ -85,6 +85,7 @@ batch so nothing is lost.
 - The sea (60 entries in all): persian-gulf, caspian-sea, raffaello-wreck (the liner sunk off Bushehr), carrier-wreck (imaginary,
   always labelled so, no ship name or number), and every Iranian island in the Persian Gulf: 17 more besides hormuz-island, then any
   small ones the map work finds.
-- Workers: claude-work only. The second coding agent was tried once (akbarieh-garden); the owner decided it does not build.
+- Workers: one account only, as the owner set it up. The second coding agent was tried once (akbarieh-garden); the owner decided it does not build.
 - Extra review: that agent reviews every live and new scene, read-only. The orchestrator checks its findings against the photos and passes on only the right ones.
-- Scene pages: text and buttons slightly transparent (about 70-75%), full on hover and focus.
+- Scene pages: text and buttons clearly transparent (thin pane, soft letters with a halo), solid on hover, touch and focus.
+- 16 Dec 2026: holy places of Shia Islam, historic and religious places of the Middle East and Greater Iran, and poets' tombs: full list in docs/places-to-build.md. Build until 42 scenes are done (40 and the two wrecks), then STOP and wait for the owner.

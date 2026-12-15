@@ -603,7 +603,7 @@ uniform vec3 hazeCol; uniform float hazeK; uniform sampler2D rockN; varying vec3
   // Looking east across the terrace toward the mountain: a high sun over the right shoulder (its disc at the top
   // right corner of the sky) lights the faces turned toward us, the lamassu, the relief stair and the rock of Kuh-e
   // Rahmat, as in the classic photographs; shadows fall to the left. The moon at night stands at the same place.
-  const SUN_NDC = [0.9, 0.88], KEY_AZ = -100, KEY_EL = 40; // key light: degrees left (+) or right (-) of the view, above the horizon
+  const SUN_NDC = [0.76, 0.88], KEY_AZ = -100, KEY_EL = 40; // key light: degrees left (+) or right (-) of the view, above the horizon
   const bodyDir = (nx, ny) => fwd.clone().addScaledVector(rgt, nx * Math.tan(MathUtils.degToRad(23)) * 1.6).addScaledVector(upv, ny * Math.tan(MathUtils.degToRad(23))).normalize();
   const sunDay = bodyDir(...SUN_NDC).multiplyScalar(150), sunNight = sunDay.clone(), sunNow = new Vector3(), sunLast = new Vector3(), tmpV = new Vector3();
 

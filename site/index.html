@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Iran in 3D · ایران سه‌بعدی</title>
-<meta name="description" content="One real-looking 3D scene for each province of Iran, by day and by night.">
+<meta name="description" content="Real-looking 3D scenes of places all over Iran, by day and by night.">
 <link rel="stylesheet" href="./style.css">
 <script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('iran-scenes.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="mapp">
-<header><div><h1>Iran in 3D<span lang="fa">ایران سه‌بعدی</span></h1><p>One place for each province, by day and by night. <span id="count"></span> built.</p></div><div class="grow"></div><button class="btn" id="themebtn" type="button" aria-label="Day or night"></button></header>
-<div class="mapwrap"><svg id="map" role="img" aria-label="Map of Iran's provinces"></svg><div id="tip" hidden></div></div>
+<header><div><h1>Iran in 3D<span lang="fa">ایران سه‌بعدی</span></h1><p>Places of Iran and its seas, by day and by night. <span id="count"></span> built.</p></div><div class="grow"></div><button class="btn" id="themebtn" type="button" aria-label="Day or night"></button></header>
+<div class="mapwrap"><svg id="map" role="group" aria-label="Map of Iran's provinces: choose a province to see its counties"></svg><div id="tip" hidden></div><aside id="panel" hidden></aside></div>
 <section id="list"></section>
-<footer>three.js, every texture drawn in code. Public domain (CC0): use them anywhere, change them, add places. Province borders: Natural Earth.</footer>
+<footer>three.js, every texture drawn in code. Public domain (CC0): use them anywhere, change them, add places. Province borders, coasts and seas: Natural Earth (public domain).</footer>
 <script type="module" src="./assets/map.js"></script>
 </body>
 </html>

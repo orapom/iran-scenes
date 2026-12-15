@@ -45,7 +45,8 @@ view.setTheme('night');   // eases over a second
 view.destroy();
 ```
 
-`show` returns `null` when the browser has no WebGL. Reduced-motion users get one still frame.
+Places with two states (`today` and a reconstruction, `complete`) take `{ era: 'complete' }` (or `?era=complete` on
+the page); `view.eras` lists them. `show` returns `null` when the browser has no WebGL. Reduced-motion users get one still frame.
 
 ## Work on it
 
@@ -59,10 +60,14 @@ Add `?debug=1` to a scene page to get `window.__view.frame()` (one frame, ms) in
 
 - `src/engine.js`: renderer, sky, stars, clouds, lights, birds, moon, day/night.
 - `src/scenes/<id>.js` (+ `src/scenes/<id>/`): one place. Contract in `src/scenes/README.md`.
-- `src/places.js`: all 31 places, their names in Persian and English, map pins, reference photos.
+- `src/places.js`: every place: names in Persian and English, province and county, map pin, age, reference photos.
+- `src/map/`: the projection, province and sea shapes, county shapes (`counties.json`, loaded when a province is
+  opened), the islands of the Persian Gulf. Made by `tools/make-map.mjs` and `tools/make-counties.mjs`;
+  `tools/check-places.mjs` checks every pin against its province and county.
 - `src/view.js`: the public entry; `LOADERS` lists the built scenes.
 - `src/pages/`, `site/`: the map and the scene pages.
 
 ## License
 
-Public domain ([CC0 1.0](LICENSE)): use, change and share without asking. Province borders come from [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+Public domain ([CC0 1.0](LICENSE)): use, change and share without asking. Province borders, coasts and seas come from
+[Natural Earth](https://www.naturalearthdata.com/) (public domain).
