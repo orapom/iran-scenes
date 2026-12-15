@@ -5,14 +5,14 @@
   Debug: `?debug=1` then `__view.sky.shootNow()`; in a hidden browser pane step frames with `__view.frame()`.
 - [x] Batch 1 first pass: damavand, persepolis, masuleh (committed). Masuleh pass 2 committed. Damavand and Persepolis
   pass 2 committed.
-- Built so far (12/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
-  hormuz-island, golestan-palace, falak-ol-aflak, sabalan.
-- In progress: tomb-of-ferdowsi, alamut-castle, takht-e-soleyman, taq-e-bostan, gonbad-e-qabus, dowlatabad-garden (first versions); hormuz-island pass 3 done (view down the beach, glowing plankton in the surf at night);
+- Built so far (13/31): damavand, persepolis, masuleh, si-o-se-pol, lut-kaluts, kandovan (pass 2 done), soltaniyeh, chogha-zanbil,
+  hormuz-island, golestan-palace, falak-ol-aflak, sabalan, tomb-of-ferdowsi.
+- In progress: alamut-castle and takht-e-soleyman (sent back with review points), taq-e-bostan, ganjnameh, gonbad-e-qabus, dowlatabad-garden (first versions); hormuz-island pass 3 done (view down the beach, glowing plankton in the surf at night);
   pass 3 of damavand, persepolis, masuleh from a much wider photo set.
 - Second passes still to do: si-o-se-pol (sun/moon too near the frame edge, no pier passages or weir),
   lut-kaluts (foreground too empty, kaluts small on phone, walls too regular).
-- Later polish: in narrow-lens scenes (soltaniyeh, chogha-zanbil) the sun disc and its glare look too big.
-- Engine: sun and moon now near their real apparent size (sun ~1.2°, moon ~2°).
+- Engine: sun and moon now near their real apparent size (sun ~1.2°, moon ~2° at fov 44; smaller fovs scale them so a long lens does not
+  blow them up).
 
 Work in the repo ~/w/iran-scenes (read CLAUDE.md, README.md and src/scenes/README.md first, then study the three
 built scenes: src/scenes/damavand*, persepolis*, masuleh*).

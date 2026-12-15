@@ -56,14 +56,14 @@ export function mount(host, sceneDef, opts = {}) {
   scene.fog = new Fog(new Color(), 30, 330);
   const skyMat = new ShaderMaterial({
     side: BackSide, depthWrite: false, fog: false, toneMapped: false,
-    uniforms: { top: { value: col.sky1 }, mid: { value: col.sky2 }, bot: { value: col.sky3 }, glow: { value: col.moon }, glowDir: { value: new Vector3(0, 0.3, -1).normalize() }, night: { value: 0 } },
+    uniforms: { top: { value: col.sky1 }, mid: { value: col.sky2 }, bot: { value: col.sky3 }, glow: { value: col.moon }, glowDir: { value: new Vector3(0, 0.3, -1).normalize() }, night: { value: 0 }, lens: { value: 1 } },
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: `uniform vec3 top, mid, bot, glow, glowDir; uniform float night; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top, mid, bot, glow, glowDir; uniform float night, lens; varying vec3 vDir;
       void main(){
         float e = asin(clamp(vDir.y, -1.0, 1.0));
         float t = clamp(1.0 - (e + 0.02) / 0.42, 0.0, 1.0);   // 0 at the top of the view, 1 at the horizon
         vec3 c = t < 0.55 ? mix(top, mid, t / 0.55) : mix(mid, bot, (t - 0.55) / 0.45);
-        float g = 1.0 - smoothstep(0.0, 0.75, acos(clamp(dot(vDir, glowDir), -1.0, 1.0)));
+        float g = 1.0 - smoothstep(0.0, 0.75 * lens, acos(clamp(dot(vDir, glowDir), -1.0, 1.0)));
         c = mix(c, glow * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), night), mix(0.3, 0.05, night) * g * g * g); // the sun's (or moon's) light in the sky around it
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
@@ -197,15 +197,18 @@ export function mount(host, sceneDef, opts = {}) {
     bodyDir.set(skyAt.ndc[0], skyAt.ndc[1], 0.5).unproject(camera).sub(camera.position).normalize();
   }
   function placeBodies(t) {
+    // a long lens (small fov) would magnify the sun, the moon and their glow: keep them the same size on screen as at fov 44
+    const lens = MathUtils.clamp(Math.tan(MathUtils.degToRad(camera.fov / 2)) / Math.tan(MathUtils.degToRad(22)), 0.35, 1);
+    skyMat.uniforms.lens.value = lens; sunDisc.scale.setScalar(lens); moon.scale.setScalar(lens);
     const p = tmp.copy(bodyDir).multiplyScalar(D).add(camera.position);
     for (const o of [moonHalo, sunWide, sunGlare, sunDisc, moon]) o.position.copy(p);
     moon.rotation.y = -0.6 + t * 0.004;
     const gl = 0.5 - 0.5 * Math.cos(t / 6 * Math.PI * 2), day = 1 - night;
     moonMat.opacity = night; moon.visible = night > 0.01; moonHalo.visible = moon.visible;
-    moonHalo.scale.setScalar(D * 0.1 * (1 + 0.08 * gl)); moonHalo.material.opacity = 0.32 * night;
+    moonHalo.scale.setScalar(D * 0.1 * lens * (1 + 0.08 * gl)); moonHalo.material.opacity = 0.32 * night;
     sunDisc.material.opacity = day; sunDisc.visible = sunGlare.visible = sunWide.visible = day > 0.01;
-    sunGlare.scale.setScalar(D * 0.07); sunGlare.material.opacity = 0.9 * day;
-    sunWide.scale.setScalar(D * 0.5); sunWide.material.opacity = 0.16 * day;
+    sunGlare.scale.setScalar(D * 0.05 * lens); sunGlare.material.opacity = 0.9 * day;
+    sunWide.scale.setScalar(D * 0.4 * lens); sunWide.material.opacity = 0.08 * day;
   }
 
   function applyColors(dt) {

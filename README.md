@@ -18,7 +18,8 @@ Real-looking, real-time 3D scenes of Iran: one place for each of the 31 province
 | ✓ | Tehran | Golestan Palace |
 | ✓ | Lorestan | Falak-ol-Aflak Castle |
 | ✓ | Ardabil | Mount Sabalan |
-| … | 19 more | see `src/places.js` |
+| ✓ | Razavi Khorasan | Tomb of Ferdowsi |
+| … | 18 more | see `src/places.js` |
 
 Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.
 
