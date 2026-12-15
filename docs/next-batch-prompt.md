@@ -3,8 +3,12 @@
 - [x] Batch 0, the shared night sky: `src/sky.js` (stars by brightness and colour, Milky Way glow and star cloud, twinkle,
   horizon haze, shooting stars every 6–25 s at night only). Birds now cross in occasional passes, clouds are fewer.
   Debug: `?debug=1` then `__view.sky.shootNow()`; in a hidden browser pane step frames with `__view.frame()`.
-- [ ] Batch 1: damavand, persepolis, masuleh more detailed and true to life.
-- [ ] Remaining 28 places, three at a time (none built yet).
+- [ ] Batch 1: damavand, persepolis, masuleh more detailed and true to life. damavand and masuleh first pass done
+  (committed); persepolis in progress. Known leftovers: Masuleh houses still fairly regular boxes, far forest billboards,
+  mosque without lantern tops; Damavand summit grid convergence, river glitter speckled mid-distance.
+- [ ] Batch 2 (in progress): si-o-se-pol, kandovan, lut-kaluts (loaders and placeholders in src/view.js; not yet
+  `built: true`, so no pages are made for them).
+- [ ] Then the other 25 places, three at a time.
 
 Work in the repo ~/w/iran-scenes (read CLAUDE.md, README.md and src/scenes/README.md first, then study the three
 built scenes: src/scenes/damavand*, persepolis*, masuleh*).
