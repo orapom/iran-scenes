@@ -14,7 +14,8 @@ Real-looking, real-time 3D scenes of Iran: one place for each of the 31 province
 | ✓ | East Azerbaijan | Kandovan, the cliff village |
 | ✓ | Zanjan | Dome of Soltaniyeh |
 | ✓ | Khuzestan | Chogha Zanbil ziggurat |
-| … | 23 more | see `src/places.js` |
+| ✓ | Hormozgan | Hormuz Island, the red beach |
+| … | 22 more | see `src/places.js` |
 
 Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.
 

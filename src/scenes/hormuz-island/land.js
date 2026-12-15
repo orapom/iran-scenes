@@ -1,0 +1,284 @@
+// The land mesh (a polar grid around the camera, so detail is spread evenly over the screen) and its material.
+// The beach: red ochre sand (the island's "gelak"), darker and glossy where the swash has wet it, with drifts of
+// black, glittering iron sand along the tide line and a scatter of grit; the swash itself runs up and back, red with
+// the soil it carries. The cliffs: pale buff and grey-green marl streaked white with salt, with beds of red ochre,
+// maroon and violet-brown, fluted by rain into ribs and gullies, on aprons of fallen rubble; the hills behind in the
+// island's rainbow of reds, ochres and greys. Colour and relief are worked out per pixel from the world position.
+import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, MeshStandardMaterial, Color, Vector3 } from 'three';
+import { smooth, simplex2 } from './noise.js';
+
+const DEG = Math.PI / 180;
+const C = {
+  sand: new Color('#a8402a'), sandPale: new Color('#bc5a3c'), sandDark: new Color('#6c2a20'), sandBrown: new Color('#8e4634'),
+  buff: new Color('#b8926a'), grey: new Color('#8a837e'), greyGreen: new Color('#857f6c'), ochre: new Color('#c27238'),
+  red: new Color('#8c2a24'), crimson: new Color('#9c2228'), rust: new Color('#9c3a2e'), maroon: new Color('#561c20'),
+  violet: new Color('#5a434b'), brown: new Color('#5e4636'), salt: new Color('#ddd8ce'), head: new Color('#473934'),
+};
+
+export const U = {
+  uTime: { value: 0 }, uNight: { value: 0 },
+  uHaze: { value: new Color() }, uHazeK: { value: 0.0011 }, uSunDir: { value: new Vector3(0, 1, 0) }, uSunCol: { value: new Color() },
+};
+
+export function landMaterial(tex) {
+  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+  const uni = { uDetail: { value: tex.detail }, uDetailN: { value: tex.normal } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U, uni);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute vec4 aGeo; varying vec4 vGeo; varying vec3 vW; varying vec3 vN; varying float vDist;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vGeo = aGeo; vW = position; vN = normal; vDist = length(position - cameraPosition);`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        uniform sampler2D uDetail; uniform sampler2D uDetailN;
+        uniform vec3 uHaze; uniform float uHazeK; uniform float uNight; uniform float uTime; uniform vec3 uSunDir; uniform vec3 uSunCol;
+        varying vec4 vGeo; varying vec3 vW; varying vec3 vN; varying float vDist;
+        float gWet; float gFilm; float gCliff; vec3 gBump; float gNear; float gGlint; float gPrint; vec2 gPrintG;
+        // where the swash reaches (inland distance, m) at this spot along the shore and this moment: the waves come
+        // every ~7 s, run up a few metres and slide back; each part of the shore is a little out of step
+        float swash(float s, float t) {
+          float ph = t * 0.88 - s * 0.045 + texture2D(uDetail, vec2(s * 0.004, 0.31)).a * 6.0;
+          float w = 0.5 + 0.5 * sin(ph);
+          float big = 0.6 + 0.6 * texture2D(uDetail, vec2(s * 0.002 + floor(ph / 6.2832) * 0.137, 0.71)).a;
+          return 0.3 + 3.2 * big * w * w;
+        }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 wn = normalize(vN);
+        vec2 wp = vW.xz;
+        float d = vGeo.x, cl = vGeo.y, ta = vGeo.z;
+        gCliff = cl;
+        gNear = 1.0 - smoothstep(6.0, 45.0, vDist);
+        float mid = 1.0 - smoothstep(60.0, 500.0, vDist);
+        vec3 c = diffuseColor.rgb;
+        gBump = vec3(0.0); gWet = 0.0; gFilm = 0.0; gGlint = 0.0; gPrint = 0.0; gPrintG = vec2(0.0);
+        vec4 dA = texture2D(uDetail, wp * 0.15);
+        vec4 dB = texture2D(uDetail, wp * 0.02 + 0.37);
+        float wall = smoothstep(0.85, 0.45, wn.y);
+        // --- the beach: mottled red sand, grit and pebbles, black iron sand on the tide lines, the wet band and the swash
+        float beach = (1.0 - cl) * (1.0 - ta) * step(-1.0, d);
+        if (beach > 0.01) {
+          vec4 dC = texture2D(uDetail, wp * 1.1 + 0.11);
+          vec4 dD = texture2D(uDetail, wp * 4.0 + 0.53);
+          vec3 b = c * (0.86 + 0.26 * dB.a + 0.12 * (dA.r - 0.5) * mid);
+          b *= mix(1.0, 0.9 + 0.2 * dC.r, gNear);
+          // grit and small stones: some pale (salt, gypsum), some dark (iron), some grey
+          float sp = smoothstep(0.55, 0.85, dC.b) * gNear;
+          b = mix(b, mix(vec3(0.62, 0.55, 0.5), vec3(0.17, 0.13, 0.12), step(0.5, dD.g)), sp * 0.7);
+          // black iron sand: drawn out in streaks along the shore, mostly on the upper beach and tide lines
+          float ln = texture2D(uDetail, vec2(d * 0.09 + dA.a * 0.25, vW.z * 0.004)).g;
+          float blk = smoothstep(0.55, 0.8, ln) * smoothstep(1.0, 2.5, d) * (0.5 + 0.5 * dB.r);
+          blk = max(blk, smoothstep(0.62, 0.8, dB.a) * 0.6 * smoothstep(6.0, 9.0, d));
+          b = mix(b, vec3(0.16, 0.12, 0.115), blk * 0.75);
+          gGlint = blk + sp * 0.4;
+          // wet sand: the band the waves reach, darker and glossy; the swash film over it, red with the island's soil
+          float t = uTime, sw = swash(vW.z * -1.0, t), reach = 0.3 + 4.0 * (0.6 + 0.6 * texture2D(uDetail, vec2(-vW.z * 0.002, 0.71)).a);
+          gWet = smoothstep(reach + 1.2, reach - 0.6, d + (dA.r - 0.5) * 0.8);
+          gFilm = smoothstep(sw + 0.05, sw - 0.25, d + (dA.r - 0.5) * 0.4);
+          b = mix(b, b * vec3(0.55, 0.36, 0.33), gWet);
+          // the shingle line: dark grey grit and iron sand sorted along the top of the swash
+          float sh = smoothstep(0.6, 1.4, d) * (1.0 - smoothstep(2.6, 4.2, d + (dB.r - 0.5) * 1.5));
+          b = mix(b, vec3(0.13, 0.11, 0.105) * (0.7 + 0.6 * dC.r), sh * 0.85 * (0.6 + 0.4 * dA.a));
+          gGlint += sh * 0.6;
+          vec3 film = mix(vec3(0.42, 0.17, 0.11), vec3(0.32, 0.34, 0.36), smoothstep(0.0, -1.0, d) * 0.4);
+          b = mix(b, film, gFilm * (0.45 + 0.35 * smoothstep(sw, 0.0, d)));
+          // the foam at the swash's leading edge, and its lace as it sinks in
+          float edge = smoothstep(0.35, 0.0, abs(d - sw + 0.12)) * gFilm;
+          float lace = smoothstep(0.55, 0.75, texture2D(uDetail, wp * vec2(0.7, 0.25) + vec2(0.0, t * 0.02)).r) * smoothstep(sw - 1.5, sw, d) * gFilm;
+          b = mix(b, vec3(0.86, 0.76, 0.72), clamp(edge * 0.7 + lace * 0.18, 0.0, 1.0));
+          // footprints: two trails of walkers along the strand, each print a shallow scoop with a little rim
+          gPrint = 0.0;
+          if (vDist < 40.0) {
+            for (int k = 0; k < 2; k++) {
+              float fk = float(k), sl = -vW.z, stride = 0.72 + 0.08 * fk;
+              float i = floor(sl / stride), side = mod(i, 2.0) * 2.0 - 1.0;
+              float sc = (i + 0.5) * stride;
+              float dc = 6.0 + fk * 4.5 + 1.6 * sin(sc * 0.045 + fk * 2.0) + 0.7 * sin(sc * 0.13 + fk) + side * 0.14;
+              vec2 q = vec2((d - dc) / 0.12, (sl - sc + side * 0.04) / 0.16);
+              float r = length(q);
+              float pr = (1.0 - smoothstep(0.75, 1.0, r)) * step(0.35, fract(sin(i * 12.9898 + fk * 7.1) * 43758.5));
+              float rim = smoothstep(0.85, 1.05, r) * (1.0 - smoothstep(1.05, 1.4, r));
+              gPrint += pr - rim * 0.4;
+              gPrintG += q * (pr * 0.9 - rim * 0.5) * 0.5;
+            }
+            gPrint *= 1.0 - gWet;
+            b *= 1.0 - 0.12 * max(gPrint, 0.0) + 0.06 * max(-gPrint, 0.0);
+          }
+          // shells and bits of coral: tiny white flecks here and there
+          vec2 shc = floor(wp * 3.0); float shh = fract(sin(dot(shc, vec2(41.3, 289.1))) * 43758.5);
+          vec2 shq = fract(wp * 3.0) - 0.5 - (vec2(fract(shh * 13.1), fract(shh * 7.7)) - 0.5) * 0.6;
+          float shell = step(0.965, shh) * (1.0 - smoothstep(0.03, 0.06, length(shq * vec2(1.0, 1.6)))) * gNear * (1.0 - gFilm);
+          b = mix(b, vec3(0.86, 0.82, 0.76), shell);
+          c = mix(c, b, beach);
+        }
+        // --- the cliffs and rubble: triplanar (the faces' own planes, so nothing swirls), broken-rock mottling, joints,
+        // salt bloom in streaks, dark gully floors; the colour of the beds comes per vertex
+        if (cl + ta > 0.01) {
+          vec3 tw = pow(abs(wn), vec3(4.0)); tw /= tw.x + tw.y + tw.z;
+          #define TRI(sc, off) (texture2D(uDetail, vW.zy * sc + off) * tw.x + texture2D(uDetail, vW.xz * sc + off) * tw.y + texture2D(uDetail, vW.xy * sc + off) * tw.z)
+          vec4 tA = TRI(0.11, 0.0), tB = TRI(0.45, 0.3), tC = TRI(1.6, 0.7);
+          vec3 rc = c;
+          // broken rock: blotches of fresher and more weathered stone, fine grain, dark joints and cracks
+          rc *= 0.78 + 0.34 * tA.a + 0.16 * (tB.r - 0.5) * mid + 0.14 * (tC.r - 0.5) * gNear;
+          float joint = smoothstep(0.08, 0.0, abs(tB.g - 0.5)) * wall * mid;
+          rc *= 1.0 - 0.45 * joint;
+          // desert varnish: darker on the steepest faces, paler dust on the ledges
+          rc *= mix(1.0, 0.82, smoothstep(0.4, 0.1, wn.y) * 0.8);
+          rc = mix(rc, rc * 1.12 + vec3(0.03, 0.02, 0.01), smoothstep(0.75, 0.95, wn.y) * cl * 0.6);
+          // salt: white bloom streaked down the face (stretched downslope) and crusting cracks
+          float st = texture2D(uDetail, vec2((vW.x + vW.z) * 0.07, vW.y * 0.012)).g;
+          float salt = smoothstep(0.7, 0.88, st * 0.7 + tA.r * 0.3) * wall * 0.6 + smoothstep(0.82, 0.95, tB.b) * 0.5;
+          rc = mix(rc, vec3(0.84, 0.82, 0.78), clamp(salt, 0.0, 1.0) * cl * (1.0 - 0.6 * smoothstep(400.0, 800.0, -vW.z)));
+          // rubble: blocky gravel and pebbles of every colour on the aprons
+          vec3 rb = c * (0.8 + 0.4 * tB.r) * mix(1.0, 0.65, smoothstep(0.6, 0.85, tC.b));
+          rb = mix(rb, vec3(0.7, 0.66, 0.6), smoothstep(0.85, 0.95, tB.b) * 0.6);
+          c = mix(c, rc, cl);
+          c = mix(c, rb, ta * (1.0 - cl));
+          vec3 sn = texture2D(uDetailN, vW.zy * 0.3).xyz * tw.x + texture2D(uDetailN, vW.xz * 0.3).xyz * tw.y + texture2D(uDetailN, vW.xy * 0.3).xyz * tw.z;
+          vec3 sn2 = texture2D(uDetailN, vW.zy * 1.3 + 0.5).xyz * tw.x + texture2D(uDetailN, vW.xz * 1.3 + 0.5).xyz * tw.y + texture2D(uDetailN, vW.xy * 1.3 + 0.5).xyz * tw.z;
+          sn = sn * 2.0 - 1.0; sn2 = sn2 * 2.0 - 1.0;
+          gBump = vec3(sn.x * 0.8 + sn2.x * 0.5 * mid, sn.y * 0.8 + sn2.y * 0.5 * mid, 0.0) * max(cl, ta * 0.6);
+        }
+        float lum = dot(c, vec3(0.3, 0.55, 0.15));
+        c = mix(c, vec3(lum) * vec3(0.98, 0.97, 1.0), 0.8 * uNight);
+        diffuseColor.rgb = c;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, 0.86, gWet);
+        roughnessFactor = mix(roughnessFactor, 0.55, gFilm);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        {
+          vec3 Nw = normalize(vN);
+          vec3 Tw = normalize(cross(vec3(0.0, 1.0, 0.0), Nw) + vec3(1e-4, 0.0, 0.0));
+          vec3 Tv = normalize((viewMatrix * vec4(Tw, 0.0)).xyz), Bv = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+          // broken rock: the faces of the mesh itself, unsmoothed, so the slope reads as angular blocks and ledges
+          vec3 fN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+          normal = normalize(mix(normal, fN, gCliff * 0.45 * (1.0 - smoothstep(200.0, 700.0, vDist))));
+          normal = normalize(normal + (gBump.x * Tv + gBump.y * Bv) * 0.6);
+          // the sand: grain, footprints and little runnels; flattened under the swash
+          vec3 Xv = normalize((viewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz), Zv = normalize((viewMatrix * vec4(0.0, 0.0, -1.0, 0.0)).xyz);
+          vec3 dn = texture2D(uDetailN, vW.xz * 0.15).xyz * 2.0 - 1.0;
+          vec3 dn2 = texture2D(uDetailN, vW.xz * 1.1 + 0.11).xyz * 2.0 - 1.0;
+          vec3 dn3 = texture2D(uDetailN, vW.xz * 0.6 + 0.21).xyz * 2.0 - 1.0;
+          float flat_ = smoothstep(0.55, 0.9, Nw.y);
+          vec2 g = dn.xy * 0.18 + dn2.xy * 0.22 * gNear + dn3.xy * 0.35 * (1.0 - gCliff) * (1.0 - flat_ * 0.4);
+          // wind ripples on the dry upper beach, a hand's breadth apart, crests running along the shore
+          float rp = sin(vGeo.x * 9.0 + dn.x * 3.0 + vW.z * 0.4) * smoothstep(5.0, 9.0, vGeo.x) * (1.0 - gCliff);
+          g.x += rp * 0.12 * gNear;
+          g += gPrintG * 0.6;
+          g *= 1.0 - 0.85 * gFilm;
+          normal = normalize(normal + (g.x * Xv + g.y * Zv) * flat_ * (1.0 - smoothstep(150.0, 600.0, vDist)));
+        }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        // glints: iron sand and mica catch the sun (or the moon) in sparks that come and go as the eye moves
+        {
+          vec3 vv = normalize(cameraPosition - vW);
+          vec2 cell = floor(vW.xz * 60.0);
+          float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+          vec3 fn = normalize(vec3(fract(h * 7.13) - 0.5, 1.2, fract(h * 3.71) - 0.5));
+          vec3 hv = normalize(uSunDir + vv);
+          float sp = pow(max(0.0, dot(fn, hv)), 600.0) * step(0.82, h) * gGlint * (1.0 - smoothstep(4.0, 30.0, vDist));
+          sp *= smoothstep(0.32, 0.12, length(fract(vW.xz * 60.0) - 0.5));          // round grains, not square cells
+          reflectedLight.directSpecular += uSunCol * sp * 3.0 * (1.0 - gFilm);
+          // the wet sand and the film of the swash mirror the sky, and by night carry a sheen of moonlight
+          float wf = max(gWet * 0.6, gFilm);
+          float fr = 0.04 + 0.96 * pow(1.0 - max(0.0, dot(vv, vec3(0.0, 1.0, 0.0))), 5.0);
+          vec3 rv = reflect(-vv, vec3(0.0, 1.0, 0.0));
+          float ms = pow(max(0.0, dot(normalize(rv * vec3(1.0, 1.0, 1.0)), normalize(uSunDir * vec3(1.0, 0.25, 1.0)))), 6.0);
+          reflectedLight.indirectSpecular += (uHaze * fr * 0.08 + uSunCol * ms * mix(0.0, 0.5, uNight)) * wf;
+        }`)
+      .replace('#include <fog_fragment>', `
+        #ifdef USE_FOG
+          float hz = 1.0 - exp(-uHazeK * vFogDepth);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, clamp(hz, 0.0, 0.92));
+        #endif`);
+  };
+  m.customProgramCacheKey = () => 'hormuz-land';
+  return m;
+}
+
+function upright(g) {
+  g.computeVertexNormals();
+  const n = g.attributes.normal; let s = 0; for (let i = 0; i < n.count; i += 97) s += n.getY(i);
+  if (s < 0) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } g.computeVertexNormals(); }
+}
+
+export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 = 1.0, R_END = 1250 } = {}) {
+  const radii = [];
+  for (let r = R0; r < 50; r *= 1.016) radii.push(r);
+  for (let r = 50; r < 400; r += 1.2 + (r - 50) * 0.006) radii.push(r);
+  for (let r = 400; r < R_END; r *= 1.0065) radii.push(r);
+  radii.push(R_END);
+  const nR = radii.length - 1;
+  const V = (nA + 1) * (nR + 1), pos = new Float32Array(V * 3), geo = new Float32Array(V * 4);
+  const info = { top: new Float32Array(V), H: new Float32Array(V), yb: new Float32Array(V), far: new Float32Array(V) };
+  const o = {};
+  let k = 0;
+  for (let j = 0; j <= nR; j++) {
+    const r = radii[j];
+    for (let i = 0; i <= nA; i++, k++) {
+      const az = A0 + (A1 - A0) * i / nA, x = Math.sin(az) * r, z = -Math.cos(az) * r;
+      const y = K.land(x, z, o);
+      pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
+      geo[k * 4] = o.d; geo[k * 4 + 1] = o.cliff; geo[k * 4 + 2] = o.talus; geo[k * 4 + 3] = o.top;
+      info.top[k] = o.top; info.H[k] = o.H; info.yb[k] = o.yb; info.far[k] = o.far;
+    }
+  }
+  const idx = new Uint32Array(nA * nR * 6); let n = 0;
+  for (let j = 0; j < nR; j++) for (let i = 0; i < nA; i++) {
+    const a = j * (nA + 1) + i, b = a + 1, c = a + nA + 1, d = c + 1;
+    idx[n++] = a; idx[n++] = c; idx[n++] = b; idx[n++] = b; idx[n++] = c; idx[n++] = d;
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setIndex(new Uint32BufferAttribute(idx, 1));
+  upright(g);
+  // colours: the geology, worked out per vertex at the scale of beds and zones (tens of metres)
+  const n1 = simplex2(301), n2 = simplex2(302), n3 = simplex2(303);
+  const nor = g.attributes.normal.array, col = new Float32Array(V * 3), c = new Color(), t = new Color();
+  for (k = 0; k < V; k++) {
+    const x = pos[k * 3], y = pos[k * 3 + 1], z = pos[k * 3 + 2], s = -z;
+    const d = geo[k * 4], cl = geo[k * 4 + 1], ta = geo[k * 4 + 2], top = info.top[k];
+    const steep = smooth(0.92, 0.55, nor[k * 3 + 1]);
+    // the beach: red, browner where the sand is coarser, paler where it has dried out high up
+    const v1 = n1(x * 0.03, z * 0.03) * 0.5 + 0.5, v2 = n2(x * 0.008, z * 0.008) * 0.5 + 0.5;
+    c.copy(C.sand).lerp(C.sandPale, smooth(5, 12, d) * 0.5 * v1).lerp(C.sandBrown, 0.3 * v2).lerp(C.sandDark, smooth(2, -1, d) * 0.6);
+    // the rock, in beds ~2-4 m thick that dip gently ahead: mostly red ochre, crimson and maroon; zones where the beds
+    // turn buff, yellow ochre or grey-violet; salt crusting the ledges and streaked down the gullies
+    const rel = y - info.yb[k], h = rel / Math.max(10, info.H[k]);
+    const lay = y * 0.33 + s * 0.03 + x * 0.012 + n2(s * 0.004, y * 0.02) * 0.9;
+    const bed = n1(lay * 0.85, s * 0.0025 + 3.3), bed2 = n3(lay * 2.1, s * 0.004 + 9.1);
+    const zone = n2(s * 0.0045 + 2.0, y * 0.004 + x * 0.002), zone2 = n3(s * 0.006 + 11.0, y * 0.01);
+    t.copy(C.red).lerp(C.crimson, smooth(-0.1, 0.5, bed) * 0.8).lerp(C.maroon, smooth(-0.15, -0.6, bed) * 0.85).lerp(C.rust, smooth(0.3, 0.7, bed2) * 0.6);
+    // a buff/yellow zone and a grey/violet zone, each still banded
+    const zb = smooth(0.38, 0.6, zone), zg = smooth(0.3, 0.55, zone2) * (1 - zb);
+    if (zb > 0) t.lerp(bed2 > 0.1 ? C.ochre : bed2 > -0.3 ? C.buff : C.red, zb * 0.7);
+    if (zg > 0) t.lerp(bed2 > 0.2 ? C.grey : bed2 > -0.2 ? C.violet : C.maroon, zg * 0.8);
+    // thin pale and dark beds
+    t.lerp(C.buff, smooth(0.62, 0.75, bed2) * 0.5).lerp(C.maroon, smooth(-0.62, -0.75, bed2) * 0.5);
+    t.lerp(C.red, smooth(0.22, 0.0, h) * 0.5 * cl);                                  // red gelak washed down at the foot
+    // salt: white patches on the faces and crusts along some ledges
+    const sp = n1(x * 0.05 + 3, y * 0.07 + s * 0.01) * 0.7 + n3(x * 0.2, y * 0.25 + s * 0.05) * 0.3;
+    t.lerp(C.salt, smooth(0.45, 0.62, sp) * 0.8 * cl);
+    // the headland ahead: darker grey-brown rock, its red mostly at the foot
+    const far = info.far[k];
+    if (far > 0) t.lerp(C.head, far * 0.85 * smooth(0.1, 0.4, h)).lerp(C.grey, far * 0.15 * smooth(0.5, 0.8, zone));
+    // the hills behind the cliff top: the island's rainbow, in broad patches
+    if (top > 0) {
+      const hz = n3(x * 0.004, z * 0.004);
+      const hc = hz > 0.25 ? C.red : hz > -0.05 ? C.ochre : hz > -0.3 ? C.grey : C.violet;
+      t.lerp(hc, top * 0.5);
+      t.lerp(C.salt, top * smooth(0.55, 0.8, n1(x * 0.02, z * 0.02)) * 0.5);
+    }
+    // the rubble: rock colours, a little darker, mixed with the red sand
+    const rock = Math.max(cl, top);
+    c.lerp(t, Math.min(1, rock + ta * 0.7) * (d > -0.5 ? 1 : 0));
+    if (ta > 0 && cl < 0.5) c.lerp(C.sand, ta * 0.25 * (1 - steep));
+    col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new Float32BufferAttribute(col, 3));
+  g.setAttribute('aGeo', new Float32BufferAttribute(geo, 4));
+  const mesh = new Mesh(g, mat);
+  mesh.castShadow = mesh.receiveShadow = true;
+  return mesh;
+}
