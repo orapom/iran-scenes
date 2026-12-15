@@ -19,6 +19,7 @@ export const LOADERS = {
   'chogha-zanbil': () => import('./scenes/chogha-zanbil.js'),
   'falak-ol-aflak': () => import('./scenes/falak-ol-aflak.js'),
   'tomb-of-ferdowsi': () => import('./scenes/tomb-of-ferdowsi.js'),
+  'alamut-castle': () => import('./scenes/alamut-castle.js'),
   'taq-e-bostan': () => import('./scenes/taq-e-bostan.js'),
   'sabalan': () => import('./scenes/sabalan.js'),
 };
