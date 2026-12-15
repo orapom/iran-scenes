@@ -11,6 +11,7 @@ export const LOADERS = {
   persepolis: () => import('./scenes/persepolis.js'),
   masuleh: () => import('./scenes/masuleh.js'),
   'si-o-se-pol': () => import('./scenes/si-o-se-pol.js'),
+  'kandovan': () => import('./scenes/kandovan.js'),
   'lut-kaluts': () => import('./scenes/lut-kaluts.js'),
 };
 
