@@ -8,12 +8,13 @@
 // The grids arrive in steps (a coarse relief first, then Iran's fine one, then the region's) and each is faded in.
 // World units are km: x east, z south (−y of the projection), y up = metres / 1000 × the height factor.
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, Matrix4, Frustum, Box3, Sphere,
+  WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, Vector4, Matrix4, Frustum, Box3, Sphere,
   Mesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferAttribute, RawShaderMaterial, GLSL3,
   DataTexture, CanvasTexture, RedFormat, RGBAFormat, HalfFloatType, UnsignedByteType, LinearFilter, LinearMipmapLinearFilter, NearestFilter, ClampToEdgeWrapping, RepeatWrapping,
   WebGLRenderTarget, OrthographicCamera, PlaneGeometry, Points, BufferGeometry, Float32BufferAttribute, AdditiveBlending,
   DataUtils, NoColorSpace, SRGBColorSpace,
 } from 'three';
+import { fwd } from './albers.js';
 
 const NODATA = -30000;
 const N = 32;                                   // quads along a patch side
@@ -153,12 +154,12 @@ const PALETTE = {
   'mosaic': [[0.55, 0.52, 0.40], [0.38, 0.45, 0.26]],
   'urban': [[0.56, 0.53, 0.49], [0.46, 0.44, 0.41]],
   'ice': [[0.93, 0.95, 0.98], [0.82, 0.86, 0.92]],
-  'lake': [[0.30, 0.45, 0.50], [0.30, 0.45, 0.50]],
+  'lake': [[0.60, 0.56, 0.49], [0.52, 0.49, 0.43]],               // a lake cell where its water thins out: wet mud and salt of the shore
   'playa': [[0.75, 0.71, 0.63], [0.64, 0.58, 0.49]],              // dry lake beds: white-brown
   'kavir': [[0.83, 0.81, 0.76], [0.60, 0.51, 0.41]],              // the Kavir's swirling salt bands
   'salt-dome': [[0.86, 0.80, 0.77], [0.55, 0.45, 0.42]],          // the salt domes of the south: pale, darker rims
   'sand-pale': [[0.80, 0.68, 0.50], [0.68, 0.56, 0.40]],
-  'sand-orange': [[0.84, 0.62, 0.41], [0.75, 0.54, 0.35]],        // the Empty Quarter, the Nafud
+  'sand-orange': [[0.81, 0.67, 0.47], [0.73, 0.59, 0.40]],        // the Empty Quarter, the Nafud: pale golden ochre (redder in a few seas of dunes, below)
   'limestone': [[0.66, 0.60, 0.51], [0.54, 0.49, 0.42]],          // grey-white carbonate folds of the Zagros
   'marl-red': [[0.66, 0.52, 0.41], [0.72, 0.60, 0.47]],           // red and ochre marls (Azerbaijan, Semnan)
   'marl-grey': [[0.58, 0.55, 0.49], [0.47, 0.45, 0.40]],          // Makran's grey badlands
@@ -177,13 +178,49 @@ const PALETTE = {
 // the lakes one by one (index: cover.json → lakes, 0 = any other lake or reservoir); sRGB, from photos and reports
 const LAKE_COLOURS = {
   '': [0.17, 0.33, 0.37],
-  'urmia-north': [0.40, 0.62, 0.55], 'urmia-south': [0.64, 0.38, 0.33], 'namak': [0.86, 0.76, 0.74], 'maharlou': [0.86, 0.56, 0.60],
+  'urmia-north': [0.40, 0.62, 0.55], 'urmia-south': [0.68, 0.44, 0.40], 'namak': [0.86, 0.76, 0.74], 'maharlou': [0.86, 0.56, 0.60],
   'bakhtegan': [0.70, 0.56, 0.50], 'gavkhuni': [0.56, 0.60, 0.50], 'hamun': [0.34, 0.42, 0.32], 'van': [0.07, 0.20, 0.40],
   'sevan': [0.10, 0.29, 0.38], 'deadsea-north': [0.20, 0.40, 0.50], 'deadsea-south': [0.55, 0.75, 0.72], 'aral': [0.33, 0.55, 0.50],
   'karabogaz': [0.56, 0.72, 0.62], 'tuz': [0.86, 0.81, 0.79], 'hammar': [0.30, 0.36, 0.28], 'jazmurian': [0.50, 0.46, 0.38],
-  'parishan': [0.30, 0.40, 0.32], 'sarygamysh': [0.15, 0.32, 0.36],
+  'parishan': [0.30, 0.40, 0.32], 'sarygamysh': [0.15, 0.32, 0.36], 'hawizeh': [0.30, 0.36, 0.28],
 };
+// salt lakes: a pale rim of salt where the water is shallow
+const SALT_LAKES = ['urmia-north', 'urmia-south', 'namak', 'maharlou', 'bakhtegan', 'gavkhuni', 'deadsea-south', 'karabogaz', 'tuz', 'jazmurian', 'aral'];
 const lin = (c) => c.map((v) => v ** 2.2);
+
+// classes whose borders are real and sharp (a lake's shore, a lava field's edge); every other border is blended
+const CRISP = ['lake', 'volcanic-young', 'reed', 'wetland', 'mangrove'];
+// The cover's base colour per cell, blurred where nature blends (sand into steppe, fields into desert, forest edges) and
+// kept sharp at the crisp classes: a cell takes its neighbours' colours only where neither is crisp (or both are the same).
+// Separable Gaussian, sigma in cells. Cells marked empty take the colour from 'fallback' (x, y in km → sRGB) instead.
+function softBase(cls, g, classes, sigma, empty, fallback) {
+  const { nx, ny } = g, n = nx * ny, base = classes.map((c) => { const p = PALETTE[c] || PALETTE.rock; return p[0].map((v, i) => v * 0.7 + p[1][i] * 0.3); });
+  const crisp = new Uint8Array(classes.length); CRISP.forEach((c) => { const i = classes.indexOf(c); if (i >= 0) crisp[i] = 1; });
+  const R = Math.ceil(sigma * 2.5), K = Array.from({ length: 2 * R + 1 }, (_, i) => Math.exp(-((i - R) ** 2) / (2 * sigma * sigma)));
+  const a = new Float32Array(n * 3);
+  for (let k = 0; k < n; k++) {
+    let c = base[cls[k]] || base[0];
+    if (empty && empty[k]) { const i = k % nx, j = (k - i) / nx; c = fallback(g.x0 + i * g.step, g.y0 + j * g.step); }
+    a[3 * k] = c[0]; a[3 * k + 1] = c[1]; a[3 * k + 2] = c[2];
+  }
+  const b = new Float32Array(n * 3);
+  const pass = (src, dst, dx, dy) => {
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, c0 = cls[k], x0 = crisp[c0];
+      let r = 0, gg = 0, bb = 0, ws = 0;
+      for (let t = -R; t <= R; t++) {
+        const ii = i + t * dx, jj = j + t * dy; if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
+        const q = jj * nx + ii, c1 = cls[q]; if (c1 !== c0 && (x0 || crisp[c1])) continue;
+        const w = K[t + R]; r += src[3 * q] * w; gg += src[3 * q + 1] * w; bb += src[3 * q + 2] * w; ws += w;
+      }
+      dst[3 * k] = r / ws; dst[3 * k + 1] = gg / ws; dst[3 * k + 2] = bb / ws;
+    }
+  };
+  pass(a, b, 1, 0); pass(b, a, 0, 1);
+  const out = new Uint8Array(n * 4);
+  for (let k = 0; k < n; k++) { out[4 * k] = Math.round(a[3 * k] * 255); out[4 * k + 1] = Math.round(a[3 * k + 1] * 255); out[4 * k + 2] = Math.round(a[3 * k + 2] * 255); out[4 * k + 3] = 255; }
+  return { rgba: out, rgb: a };
+}
 
 // ------------------------------------------------------------------ shaders
 const HEIGHT_GLSL = /* glsl */`
@@ -197,6 +234,7 @@ float wIran(vec2 p) { vec2 u = uvOf(p, gIW, nIW); if (u.x < 0.0 || u.y < 0.0 || 
 // height in metres at p (km), reading each grid at the level of detail whose texels are about 'km' wide
 float hAt(vec2 p, float km, out float w) {
   w = wIran(p);
+  if (w >= 0.999) return textureLod(tI, uvOf(p, gI, nI), max(0.0, log2(km / gI.z))).r;   // well inside Iran: its grid alone
   float r = textureLod(tR, uvOf(p, gR, nR), max(0.0, log2(km / gR.z))).r;
   if (rMix < 1.0) r = mix(textureLod(tR0, uvOf(p, gR0, nR0), max(0.0, log2(km / gR0.z))).r, r, rMix);
   if (w <= 0.0) return r;
@@ -206,6 +244,7 @@ float hAt(vec2 p, float km, out float w) {
 float hAt(vec2 p, float km) { float w; return hAt(p, km, w); }
 // the same where Iran's weight here is already known
 float hAtW(vec2 p, float km, float w) {
+  if (w >= 0.999) return textureLod(tI, uvOf(p, gI, nI), max(0.0, log2(km / gI.z))).r;
   float r = textureLod(tR, uvOf(p, gR, nR), max(0.0, log2(km / gR.z))).r;
   if (rMix < 1.0) r = mix(textureLod(tR0, uvOf(p, gR0, nR0), max(0.0, log2(km / gR0.z))).r, r, rMix);
   if (w <= 0.0) return r;
@@ -246,7 +285,9 @@ out vec2 vP; out float vH;
 // what is drawn: the ground, or the water's surface where the outlines say water (never from "below 0")
 float shownH(vec2 p, float km) {
   float h = hAt(p, km);
-  if (maskV(p).r < 0.5) return h * edgeK(p);
+  // (deep sea floor near the map's edge is sea, though the outlines stop a little short of the edge)
+  bool edgeSea = h < -150.0 && min(min(p.x - rect.x, rect.z - p.x), min(p.y - rect.y, rect.w - p.y)) < 300.0;
+  if (maskV(p).r < 0.5 && !edgeSea) return h * edgeK(p);
   float L = waterLevel(p);
   return L < -100.0 ? L : max(h, L);
 }
@@ -266,7 +307,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * vec4(p.x, hs * 0.001 * exag, -p.y, 1.0);
 }`;
 
-const FRAG = (CL) => /* glsl */`
+const FRAG = (CL, LK) => /* glsl */`
 precision highp float;
 precision highp int;
 uniform vec3 cam, sunDir, sunCol, skyCol, fogCol, bgCol;
@@ -276,6 +317,13 @@ uniform sampler2D cR, cI, sR;            // cover: region, Iran (class, vegetati
 uniform vec4 gcR, gcI;                   // cover grids: x0, y0, step
 uniform vec2 ncR, ncI;
 uniform vec3 PAL[32], PAL2[32], LAKE[24];
+uniform sampler2D sbR, sbI;              // the classes' base colour, blended where nature blends (sRGB)
+uniform vec3 redSand[2];                 // seas of dune sand that are really redder: x, y, radius (km)
+uniform vec4 causeway, namakE;           // Urmia's causeway (its two ends, km); the Namak's salt pan (middle, half-axes, km)
+uniform float LSALT[24];                 // salt lakes (pale rim)
+#define L_URMIA_N ${LK['urmia-north'] ?? -1}
+#define L_URMIA_S ${LK['urmia-south'] ?? -1}
+#define L_NAMAK ${LK['namak'] ?? -1}
 ${HEIGHT_GLSL}
 ${WATER_GLSL}
 ${Object.entries(CL).map(([k, v]) => `#define C_${k.toUpperCase().replace(/-/g, '_')} ${v}`).join('\n')}
@@ -283,8 +331,25 @@ in vec2 vP; in float vH;
 out vec4 color;
 vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+// the slope (m per km) of a cubic B-spline over the grid: smooth across the cells (bilinear heights give the slope a
+// crease at every grid line, which shows as faint regular stripes close up). 8 bilinear reads.
+vec2 bsH(sampler2D t, vec2 p, vec4 g, vec2 n) {
+  vec2 c = (p - g.xy) / g.z, i = floor(c), f = c - i, f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f2 + 3.0 * f3) / 6.0, w2 = (1.0 + 3.0 * f + 3.0 * f2 - 3.0 * f3) / 6.0, w3 = f3 / 6.0;
+  vec2 d0 = -(1.0 - f) * (1.0 - f) * 0.5, d1 = (3.0 * f2 - 4.0 * f) * 0.5, d2 = (-3.0 * f2 + 2.0 * f + 1.0) * 0.5, d3 = f2 * 0.5;
+  vec2 s0 = w0 + w1, s1 = w2 + w3, o0 = (i - 1.0 + w1 / s0 + 0.5) / n, o1 = (i + 1.0 + w3 / s1 + 0.5) / n;
+  vec2 e0 = d0 + d1, e1 = d2 + d3, q0 = (i - 1.0 + d1 / min(e0, vec2(-1e-6)) + 0.5) / n, q1 = (i + 1.0 + d3 / max(e1, vec2(1e-6)) + 0.5) / n;
+  q0 = mix(q0, o0, step(-1e-5, e0)); q1 = mix(q1, o1, step(e1, vec2(1e-5)));
+  #define T(u, v) textureLod(t, vec2(u, v), 0.0).r
+  float gx = s0.y * (e0.x * T(q0.x, o0.y) + e1.x * T(q1.x, o0.y)) + s1.y * (e0.x * T(q0.x, o1.y) + e1.x * T(q1.x, o1.y));
+  float gy = e0.y * (s0.x * T(o0.x, q0.y) + s1.x * T(o1.x, q0.y)) + e1.y * (s0.x * T(o0.x, q1.y) + s1.x * T(o1.x, q1.y));
+  #undef T
+  return vec2(gx, gy) / g.z;
+}
 uniform sampler2D tN;                    // 256 x 256 random values, repeating: value noise by the texture unit's filtering
-float vn(vec2 p) { return texture(tN, (p + 0.5) / 256.0).r; }
+// (the random values are blurred over ~2 texels and read at twice the rate: bilinear reads of raw random values crease
+// along their lattice, which shows as regular stripes on the slopes when seen at a slant)
+float vn(vec2 p) { return texture(tN, (p * 2.0 + 0.5) / 256.0).r; }
 // detail of a frequency (per km), faded out where a pixel would hold several of its waves (px: km per pixel)
 float oct(vec2 p, float fr, float px) { return (vn(p * fr) - 0.5) * (1.0 - smoothstep(0.22, 0.55, px * fr)); }
 float fadeF(float fr, float px) { return 1.0 - smoothstep(0.22, 0.55, px * fr); }
@@ -295,6 +360,15 @@ vec4 coverCell(sampler2D t, vec2 p, vec4 g, vec2 n) {
   ivec2 ij = clamp(ivec2(floor((p + j * g.z * 1.2 - g.xy) / g.z + 0.5)), ivec2(0), ivec2(n) - 1);
   return texelFetch(t, ij, 0);
 }
+// polygon cracks (as in a dry salt crust): the distance to the nearest edge between cells of a jittered grid
+float cracks(vec2 q) {
+  vec2 i = floor(q), f = fract(q); float d1 = 8.0, d2 = 8.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 o = vec2(x, y), r = o + vec2(hash12(i + o), hash12(i + o + 17.3)) * 0.8 + 0.1 - f; float d = dot(r, r);
+    if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) d2 = d;
+  }
+  return sqrt(d2) - sqrt(d1);
+}
 int lakeId(sampler2D t, vec2 p, vec4 g, vec2 n) {
   ivec2 b = ivec2(floor((p - g.xy) / g.z));
   int id = 0;
@@ -303,8 +377,16 @@ int lakeId(sampler2D t, vec2 p, vec4 g, vec2 n) {
     vec4 c = texelFetch(t, ij, 0);
     if (int(c.r * 255.0 + 0.5) == C_LAKE) id = max(id, int(c.b * 255.0 + 0.5));
   }
+  // on the shore, where the water's spread reaches past the lake's own cells: the lake a little farther round
+  for (int k = 0; k < 8 && id == 0; k++) {
+    ivec2 o = ivec2(k == 0 ? -1 : k == 1 ? 2 : k < 4 ? 0 : k < 6 ? 1 : k == 6 ? -1 : 2, k == 0 || k == 1 ? 0 : k == 2 ? -1 : k == 3 ? 2 : k == 4 ? -1 : k == 5 ? 2 : 1);
+    vec4 c = texelFetch(t, clamp(b + o, ivec2(0), ivec2(n) - 1), 0);
+    if (int(c.r * 255.0 + 0.5) == C_LAKE) id = int(c.b * 255.0 + 0.5);
+  }
   return id;
 }
+float wetAt(vec2 q, float w) { float a = texture(cR, uvOf(q, gcR, ncR)).a; if (w > 0.0) a = mix(a, texture(cI, uvOf(q, gcI, ncI)).a, w); return clamp(a / 0.94, 0.0, 1.0); }
+bool bedCls(int c) { return c == C_KAVIR || c == C_PLAYA || c == C_LAKE; }
 void main() {
   vec2 p = vP;
   if (p.x < rect.x || p.y < rect.y || p.x > rect.z || p.y > rect.w) discard;
@@ -312,24 +394,44 @@ void main() {
   float px = max(length(dFdx(p)), length(dFdy(p)));
   // where only the region's 2 km grid has data, read it no finer than its own spacing (no facets)
   float w = wIran(p);
-  float e = max(px, mix(gR.z * 0.8, gI.z * 0.5, w));
+  // the slope over a full grid step each side: the gradient then runs on smoothly across the grid's cells (a half step
+  // shows the cells as faint regular stripes on the slopes)
+  float e = max(px, mix(gR.z, gI.z, w));
   float h0 = hAt(p, e, w);
-  float hx = hAtW(p + vec2(e, 0.0), e, w), hx2 = hAtW(p - vec2(e, 0.0), e, w);
-  float hy = hAtW(p + vec2(0.0, e), e, w), hy2 = hAtW(p - vec2(0.0, e), e, w);
   float ek = edgeK(p);
   float ex = 0.001 * exag * ek;
-  vec3 n = normalize(vec3(-(hx - hx2) * ex / (2.0 * e), 1.0, (hy - hy2) * ex / (2.0 * e)));
+  // close up, the smooth slope of the B-spline; farther, a central difference at the pixel's size (blended in between)
+  float kS = 1.0 - smoothstep(1.0, 1.4, e / mix(gR.z, gI.z, w));
+  vec2 gr = vec2(0.0);   // slope, m per km
+  if (kS < 1.0) {
+    float hx = hAtW(p + vec2(e, 0.0), e, w), hx2 = hAtW(p - vec2(e, 0.0), e, w);
+    float hy = hAtW(p + vec2(0.0, e), e, w), hy2 = hAtW(p - vec2(0.0, e), e, w);
+    gr = vec2(hx - hx2, hy - hy2) / (2.0 * e);
+  }
+  // close up, the smooth slope of the B-spline (blended in over one to two grid steps a pixel)
+  if (kS > 0.0) {
+    vec2 b = w >= 0.999 ? bsH(tI, p, gI, nI) : bsH(tR, p, gR, nR);
+    if (w > 0.0 && w < 0.999) b = mix(b, bsH(tI, p, gI, nI), w);
+    gr = mix(gr, b, kS);
+  }
+  vec3 n = normalize(vec3(-gr.x * ex, 1.0, gr.y * ex));
   // the true slope (height factor 1), for the colour of steep ground
-  vec2 g1 = vec2(hx - hx2, hy - hy2) * 0.001 / (2.0 * e);
+  vec2 g1 = gr * 0.001;
   float slope = length(g1);
   // light worked out per grid texel: sun (soft shadow) and sky
-  vec2 lr = textureLod(lR, uvOf(p, gR, nR), 0.0).rg;
-  vec2 L = w > 0.0 ? mix(lr, textureLod(lI, uvOf(p, gI, nI), 0.0).rg, w) : lr;
+  vec2 L = w >= 0.999 ? textureLod(lI, uvOf(p, gI, nI), 0.0).rg : textureLod(lR, uvOf(p, gR, nR), 0.0).rg;
+  if (w > 0.0 && w < 0.999) L = mix(L, textureLod(lI, uvOf(p, gI, nI), 0.0).rg, w);
   // the masks: sea, rivers, borders
   vec2 ui = (p - bI.xy) / (bI.zw - bI.xy), ur = (p - bR.xy) / (bR.zw - bR.xy);
-  vec4 m = mix(texture(mR, ur), texture(mI, clamp(ui, 0.0, 1.0)), maskMix(ui));
+  // (one mask or the other where only one counts; their derivatives taken outside the branch, or the mip level breaks
+  // along the line where neighbouring pixels choose differently)
+  float mk = maskMix(ui);
+  vec2 uix = dFdx(ui), uiy = dFdy(ui), urx = dFdx(ur), ury = dFdy(ur);
+  vec4 m = mk >= 1.0 ? textureGrad(mI, ui, uix, uiy) : mk <= 0.0 ? textureGrad(mR, ur, urx, ury) : mix(textureGrad(mR, ur, urx, ury), textureGrad(mI, clamp(ui, 0.0, 1.0), uix, uiy), mk);
   float lvl = waterLevel(p);
   float water = smoothstep(0.35, 0.65, m.r);
+  // the outlines end at the map's edge: deep sea floor there is still sea (no pale seam along the edge)
+  if (h0 < -150.0 && lvl > -1.0) water = max(water, 1.0 - smoothstep(260.0, 320.0, min(min(p.x - rect.x, rect.z - p.x), min(p.y - rect.y, rect.w - p.y))));
   float depth = max(0.0, lvl - h0);
   float d = distance(cam, vec3(p.x, vH * 0.001 * exag, -p.y));
   vec3 c;
@@ -366,29 +468,39 @@ void main() {
   vec4 cell = fine ? coverCell(cI, p, gcI, ncI) : coverCell(cR, p, gcR, ncR);
   if (fine && cell.r == 0.0 && cell.g == 0.0 && cell.a == 0.0 && cell.b == 0.0) cell = coverCell(cR, p, gcR, ncR);
   int cls = int(cell.r * 255.0 + 0.5);
-  vec4 cv = texture(cR, uvOf(p, gcR, ncR));
-  if (w > 0.0) cv = mix(cv, texture(cI, uvOf(p, gcI, ncI)), w);
+  vec4 cv = w >= 0.999 && fine ? texture(cI, uvOf(p, gcI, ncI)) : texture(cR, uvOf(p, gcR, ncR));
+  if (w > 0.0 && w < 0.999) cv = mix(cv, texture(cI, uvOf(p, gcI, ncI)), w);
   float veg = clamp(cv.g / 0.94, 0.0, 1.0), snowY = clamp(cv.b / 0.94, 0.0, 1.0), wet = clamp(cv.a / 0.94, 0.0, 1.0);
   vec3 A = PAL[cls], B = PAL2[cls];
+  // the ground's textures are laid along the slopes, not straight down from above: on a steep face seen at a slant a
+  // texture mapped from above stretches into streaks down the slope. The local relief (height over the mean ~8 km round)
+  // shifts the texture's coordinate along the fall line, by as much as the face rises in the picture.
+  vec2 gw = gr * 0.001 * exag, pt = p;
+  float gl = length(gw), pxT = px;
+  if (gl > 0.05 && px < 0.35) {
+    float rise = (h0 - hAtW(p, 8.0, w)) * 0.001 * exag;
+    pt = p + gw / gl * rise * smoothstep(0.05, 0.4, gl) * (1.0 - smoothstep(0.2, 0.35, px));
+  }
+  pxT = max(px, max(length(dFdx(pt)), length(dFdy(pt))));
   // the texture of each kind of ground (faded out where the screen cannot hold it)
-  float t = 0.5 + oct(p, 0.35, px) * 0.9 + oct(p, 1.4, px) * 0.6 + oct(p, 5.0, px) * 0.45;
+  float t = 0.5 + oct(pt, 0.35, pxT) * 0.9 + oct(pt, 1.4, pxT) * 0.6 + oct(pt, 5.0, pxT) * 0.45;
   vec3 col = mix(A, B, clamp(t, 0.0, 1.0) * 0.6);
   float bump = 0.0;
   if (cls == C_FOREST_BROAD || cls == C_FOREST_NEEDLE || cls == C_MANGROVE || cls == C_REED) {
     // canopy: rough, crowns and gaps
-    float k = oct(p, 7.0, px) + oct(p, 16.0, px) * 0.8 + oct(p, 2.2, px) * 0.6;
+    float k = oct(pt, 7.0, pxT) + oct(pt, 16.0, pxT) * 0.8 + oct(pt, 2.2, pxT) * 0.6;
     col = mix(A, B, clamp(0.5 + k * 1.3, 0.0, 1.0));
     col *= mix(1.25, 1.0, smoothstep(0.35, 0.75, veg));
     bump = 0.35;
   } else if (cls == C_WOODLAND || cls == C_PALM) {
     // open woods: crowns in spots on pale ground
-    float s = smoothstep(0.52, 0.72, vn(p * 9.0)) * fadeF(9.0, px) + (1.0 - fadeF(9.0, px)) * 0.35;
+    float s = smoothstep(0.52, 0.72, vn(pt * 9.0)) * fadeF(9.0, pxT) + (1.0 - fadeF(9.0, pxT)) * 0.35;
     s = mix(s, s * 1.4, smoothstep(0.3, 0.6, veg));
     col = mix(A, B, clamp(s, 0.0, 1.0));
   } else if (cls == C_CROP || cls == C_MOSAIC) {
     // fields: a patchwork, some green, some fallow
-    vec2 q = p * 1.7 + vec2(vn(p * 0.3), vn(p * 0.3 + 9.0)) * 1.5;
-    float r = hash12(floor(q)), f = fadeF(1.7, px);
+    vec2 q = pt * 1.7 + vec2(vn(pt * 0.3), vn(pt * 0.3 + 9.0)) * 1.5;
+    float r = hash12(floor(q)), f = fadeF(1.7, pxT);
     float green = smoothstep(0.15, 0.6, veg);
     float on = mix(green, step(1.0 - green, r), f);
     col = mix(A, B, mix(green, on, 0.6)) * (1.0 + (r - 0.5) * 0.12 * f);
@@ -397,30 +509,58 @@ void main() {
     bool lut = cls == C_LUT;
     vec2 dir = lut ? vec2(0.94, 0.34) : vec2(0.6, 0.8);
     float fr = lut ? 4.5 : 3.6;
-    float s = sin(dot(p, dir) * fr + vn(p * 0.5) * 7.0 + vn(p * 2.0) * 1.5);
-    float f = (1.0 - smoothstep(0.12, 0.3, px * fr / 6.28)) * (lut ? 0.45 : 1.0);
+    float s = sin(dot(pt, dir) * fr + vn(pt * 0.5) * 7.0 + vn(pt * 2.0) * 1.5);
+    float f = (1.0 - smoothstep(0.12, 0.3, pxT * fr / 6.28)) * (lut ? 0.45 : 1.0);
     col = mix(mix(A, B, 0.3), mix(A, B, smoothstep(-0.2, 1.0, -s)), f);
     bump = 0.5 * f;
   } else if (cls == C_KAVIR) {
     // the Kavir: swirling bands of salt and mud, seen from far off
-    vec2 q = p * 0.055; q += 1.8 * vec2(vn(q * 1.3), vn(q * 1.3 + 5.2)); q += 0.6 * vec2(vn(q * 4.0 + 2.0), vn(q * 4.0 + 7.0));
+    vec2 q = pt * 0.055; q += 1.8 * vec2(vn(q * 1.3), vn(q * 1.3 + 5.2)); q += 0.6 * vec2(vn(q * 4.0 + 2.0), vn(q * 4.0 + 7.0));
     float s = sin(q.x * 7.0 + q.y * 3.0 + vn(q * 2.0) * 6.0);
     col = mix(A, B, smoothstep(-0.1, 0.8, s) * 0.85);
   } else if (cls == C_PLAYA || cls == C_SALT_DOME) {
-    float s = vn(p * 0.4) * 0.6 + vn(p * 2.5) * 0.4;
+    float s = vn(pt * 0.4) * 0.6 + vn(pt * 2.5) * 0.4;
     col = mix(A, B, smoothstep(0.45, 0.9, s));
   } else if (cls == C_LIMESTONE || cls == C_MARL_RED || cls == C_MARL_GREY || cls == C_PLATEAU || cls == C_BASEMENT) {
     // layered rock: bands that follow the heights, so the folds show their strata on the slopes
-    float band = sin(h0 * 0.021 + vn(p * 0.35) * 3.5 + vn(p * 3.0) * 0.8);
-    float sv = smoothstep(0.04, 0.2, slope) * fadeF(0.8, px / max(0.05, slope * 2.0));
-    col = mix(col, mix(A, B, 0.5 + 0.5 * band), sv * 0.55);
+    // (faint and irregular: strong regular bands read as stripes over the slopes)
+    float band = sin(h0 * 0.017 + vn(pt * 0.35) * 7.0 + vn(pt * 1.3) * 2.5);
+    float sv = smoothstep(0.04, 0.2, slope) * fadeF(0.8, pxT / max(0.05, slope * 2.0));
+    col = mix(col, mix(A, B, 0.5 + 0.5 * band), sv * 0.18);
     bump = 0.25;
   } else if (cls == C_VOLCANIC_YOUNG || cls == C_VOLCANIC_OLD || cls == C_OPHIOLITE || cls == C_INTRUSIVE || cls == C_ROCK) {
     bump = 0.3;
   }
+  // the Namak: a white salt crust with fine polygon cracks, faint greyish damp patches, mud at its rim
+  float bedN = 0.0;
+  if (bedCls(cls)) bedN = 1.0 - smoothstep(0.85, 1.0, length((p - namakE.xy) / namakE.zw));
+  if (bedN > 0.0) {
+    float cs = fine ? gcI.z : gcR.z, out4 = 0.0;
+    for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472 + 0.3; vec2 o = vec2(cos(a), sin(a)) * cs * 2.2; vec4 c2 = fine ? coverCell(cI, p + o, gcI, ncI) : coverCell(cR, p + o, gcR, ncR); out4 += bedCls(int(c2.r * 255.0 + 0.5)) ? 0.0 : 1.0; }
+    float rim = smoothstep(0.0, 0.6, out4 / 6.0 + (vn(p * 1.7) - 0.5) * 0.3);
+    float damp = smoothstep(0.25, 0.8, wet) * (0.6 + 0.8 * (vn(p * 0.5 + 7.0) - 0.5));
+    float pt2 = vn(p * 0.3) * 0.6 + vn(p * 1.4) * 0.4;
+    vec3 crust = mix(srgb(vec3(0.91, 0.89, 0.85)), srgb(vec3(0.73, 0.72, 0.69)), clamp(smoothstep(0.58, 0.82, pt2) * 0.5 + damp * 0.5, 0.0, 1.0));
+    float k1 = 1.0 - smoothstep(0.0, 0.05 + px * 0.9, cracks(p * 0.8)), k2 = 1.0 - smoothstep(0.0, 0.05 + px * 3.2, cracks(p * 3.2 + 5.0));
+    crust *= 1.0 - 0.14 * k1 * fadeF(0.8, px) - 0.09 * k2 * fadeF(3.2, px);
+    crust = mix(crust, mix(srgb(vec3(0.60, 0.53, 0.44)), srgb(vec3(0.50, 0.44, 0.37)), vn(p * 2.2)), rim);
+    col = mix(col, crust, bedN);
+  }
+  // borders between classes: the base colour blended over a few km where nature blends (the texture stays its class's)
+  if (bedN < 0.5 && cls != C_LAKE && cls != C_VOLCANIC_YOUNG && cls != C_REED && cls != C_WETLAND && cls != C_MANGROVE) {
+    vec3 sb = w >= 0.999 ? texture(sbI, uvOf(p, gcI, ncI)).rgb : texture(sbR, uvOf(p, gcR, ncR)).rgb;
+    if (w > 0.0 && w < 0.999) sb = mix(sb, texture(sbI, uvOf(p, gcI, ncI)).rgb, w);
+    col = max(col + srgb(sb) - mix(A, B, 0.3), vec3(0.0));
+  }
+  // the seas of dune sand that are really redder (the Nafud, the south-west of the Empty Quarter)
+  if (cls == C_SAND_ORANGE || cls == C_SAND_PALE) {
+    float rd = 0.0;
+    for (int i = 0; i < 2; i++) rd = max(rd, 1.0 - smoothstep(0.3, 1.0, distance(p, redSand[i].xy) / redSand[i].z));
+    col = mix(col, col * vec3(1.05, 0.88, 0.76), rd * 0.8);
+  }
   // green where the data says it grows (NDVI), on any ground that is not forest or field already
   if (cls != C_FOREST_BROAD && cls != C_FOREST_NEEDLE && cls != C_MANGROVE && cls != C_CROP && cls != C_MOSAIC && cls != C_REED && cls != C_PALM) {
-    float g = smoothstep(0.14, 0.5, veg) * (0.75 + 0.5 * (vn(p * 2.3) - 0.5) * fadeF(2.3, px));
+    float g = smoothstep(0.14, 0.5, veg) * (0.75 + 0.5 * (vn(pt * 2.3) - 0.5) * fadeF(2.3, pxT));
     vec3 gc = mix(srgb(vec3(0.50, 0.52, 0.30)), srgb(vec3(0.24, 0.36, 0.16)), smoothstep(0.35, 0.7, veg));
     col = mix(col, gc, clamp(g, 0.0, 1.0) * 0.85);
   }
@@ -429,9 +569,12 @@ void main() {
   float lum = dot(col, vec3(0.3, 0.55, 0.15));
   col = mix(col, mix(vec3(lum), srgb(vec3(0.58, 0.54, 0.49)), 0.5), steep * 0.45);
   col = mix(col, vec3(lum) * vec3(1.02, 1.0, 0.98), smoothstep(2600.0, 4300.0, h0) * 0.35);
-  // snow: where it lies most of the year (MODIS), less on cliffs, a little more up high
-  float sn = smoothstep(0.7, 0.9, snowY + max(0.0, h0 - 4000.0) / 4000.0) * smoothstep(2900.0, 3900.0, h0) * (1.0 - 0.65 * smoothstep(0.7, 1.4, slope));
-  sn *= 0.8 + 0.4 * (vn(p * 3.0) - 0.5) * fadeF(3.0, px) * 2.0;
+  // snow: above a snow line that is lower where MODIS sees snow most of the year, on slopes facing north and in shade;
+  // it thins on cliffs. Its edge follows the heights (a line along the slope), never in loose puffs.
+  float nf = clamp(-n.z / max(0.05, length(n.xz)), -1.0, 1.0) * smoothstep(0.05, 0.25, slope);
+  float sline = 4500.0 - 800.0 * smoothstep(0.45, 0.95, snowY) - 320.0 * nf - 220.0 * (1.0 - L.r) + (vn(p * 1.1) - 0.5) * 160.0 * fadeF(1.1, px);
+  float sn = smoothstep(sline - 90.0, sline + 160.0, h0) * smoothstep(0.3, 0.6, snowY + max(0.0, h0 - 4600.0) / 1200.0);
+  sn *= 1.0 - 0.75 * smoothstep(0.8, 1.5, slope);
   if (cls == C_ICE) sn = max(sn, 0.9);
   col = mix(col, srgb(vec3(0.93, 0.95, 0.98)), clamp(sn, 0.0, 1.0));
   // fine relief close up: a light bump from the texture on rough ground
@@ -447,14 +590,37 @@ void main() {
   lit += night * sunCol * pow(nd, 3.0) * 0.6 * sh;
   vec3 land = col * lit;
 
-  // inland water (its present extent, from the cover); each lake its own colour
-  float lw = smoothstep(0.4, 0.65, wet) * (1.0 - smoothstep(0.02, 0.3, m.r));
-  if (cls == C_PLAYA || cls == C_KAVIR) lw *= smoothstep(0.6, 0.85, wet);
+  // inland water (its present extent, from the cover): the shore irregular (the water's share read at a jittered point,
+  // no cell edges), each lake its own colour, paler at the rim (salt on the salt lakes), darker in the middle
+  float csz = fine ? gcI.z : gcR.z;
+  vec2 wp = p + ((vec2(vn(p / csz * 0.9), vn(p / csz * 0.9 + 17.0)) - 0.5) * 1.4 + (vec2(vn(p / csz * 3.1 + 3.0), vn(p / csz * 3.1 + 41.0)) - 0.5) * 0.5) * csz;
+  float wj = wet > 0.0 ? wetAt(wp, w) : 0.0;
+  float lw = smoothstep(0.38, 0.62, wj + (vn(p * 5.0) - 0.5) * 0.16 * fadeF(5.0, px)) * (1.0 - smoothstep(0.02, 0.3, m.r));
+  if (cls == C_PLAYA || cls == C_KAVIR) lw *= smoothstep(0.6, 0.85, wj);
+  lw *= 1.0 - bedN;
   if (lw > 0.0) {
     int id = fine ? lakeId(cI, p, gcI, ncI) : lakeId(cR, p, gcR, ncR);
     if (fine && id == 0) id = lakeId(cR, p, gcR, ncR);
-    vec3 lc = LAKE[id] * (1.0 + (vn(p * 0.6) - 0.5) * 0.12);
-    // a white rim of salt round the salt lakes
+    // how far in from the shore: the water's share round about (at ~3.5 and ~8 km)
+    float dw = 0.0;
+    for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; vec2 o = vec2(cos(a), sin(a)); dw += wetAt(p + o * 3.5, w) + wetAt(p + vec2(o.y, -o.x) * 8.0, w); }
+    float mid = smoothstep(0.55, 0.97, dw / 12.0);
+    vec3 lc = LAKE[id];
+    if (id == L_URMIA_N || id == L_URMIA_S) {
+      // Urmia: turquoise-green north of the causeway; south of it red from algae and salt bacteria, in patches, with
+      // ochre and greener water between; the two mix over a few km beside the causeway
+      vec2 a = causeway.xy, ab = causeway.zw - causeway.xy; float t = dot(p - a, ab) / dot(ab, ab);
+      float side = dot(p - a, normalize(vec2(ab.y, -ab.x)));   // km, south > 0
+      float pt = vn(p * 0.11) * 0.55 + vn(p * 0.42 + 3.0) * 0.3 + vn(p * 1.6) * 0.15 * fadeF(1.6, px);
+      vec3 south = mix(srgb(vec3(0.47, 0.57, 0.49)), srgb(vec3(0.62, 0.54, 0.44)), smoothstep(0.32, 0.5, pt));
+      south = mix(south, LAKE[L_URMIA_S], smoothstep(0.44, 0.7, pt) * mix(0.5, 0.9, mid));
+      lc = mix(LAKE[L_URMIA_N], south, smoothstep(-0.5, 6.0, side + (vn(p * 0.7) - 0.5) * 3.0));
+      // the causeway: a thin pale line across the water
+      float cw = (1.0 - smoothstep(0.06, 0.06 + px * 1.2, abs(side))) * step(0.0, t) * step(t, 1.0) * (1.0 - smoothstep(0.25, 0.6, px));
+      lc = mix(lc, srgb(vec3(0.62, 0.59, 0.54)), cw);
+    }
+    lc *= (1.0 + (vn(p * 0.6) - 0.5) * 0.12) * mix(1.07, 0.84, mid);
+    lc = mix(lc, srgb(vec3(0.84, 0.82, 0.77)), LSALT[id] * (1.0 - mid) * 0.28);
     vec3 lake = lc * (skyCol * 0.95 + sunCol * 0.32);
     land = mix(land, lake * mix(1.0, 0.35, night), lw);
   }
@@ -484,7 +650,8 @@ void main() {
     c = mix(land, wl, water);
   }
   // the coast: at night a faint pale line, so land and sea part clearly
-  float coast = 1.0 - abs(m.r - 0.5) * 2.0;
+  // (only where the water is shallow: the sea's outline also ends at the data's edge, out in deep water)
+  float coast = (1.0 - abs(m.r - 0.5) * 2.0) * (1.0 - smoothstep(60.0, 220.0, -h0));
   c += night * vec3(0.05, 0.065, 0.09) * smoothstep(0.2, 0.9, coast);
   // borders: a fine dark line (pale at night)
   c = mix(c, mix(srgb(vec3(0.25, 0.2, 0.17)), vec3(0.6), night) * (0.4 + 0.6 * lit), m.b * 0.32);
@@ -536,7 +703,8 @@ void main() {
 // ------------------------------------------------------------------ the renderer
 /** D: { V (vectors.json), C (cover.json), region: { h, g } (the first, coarse relief) } */
 export function createTerrain(host, D, opts = {}) {
-  const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
+  // multisampling only on screens of normal density: at twice the density edges are already fine, and it costs ~1 ms
+  const renderer = new WebGLRenderer({ antialias: (devicePixelRatio || 1) < 1.5, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = SRGBColorSpace;
   const cv = renderer.domElement; cv.className = 'terrain3d';
@@ -569,7 +737,19 @@ export function createTerrain(host, D, opts = {}) {
   const stand = new Uint8Array([CL.alluvium, 0, 0, 0]);
   let cR = byteTexture(stand, 1, 1, RGBAFormat, NearestFilter), cI = byteTexture(new Uint8Array(4), 1, 1, RGBAFormat), sR = byteTexture(new Uint8Array([96]), 1, 1, RedFormat);
   // value noise for the ground's textures: a small repeating texture of random values (seeded: the same every visit)
-  const nz = new Uint8Array(256 * 256); { let r = 1234567; for (let i = 0; i < nz.length; i++) { r = (r * 1103515245 + 12345) >>> 0; nz[i] = r >>> 24; } }
+  const nz = new Uint8Array(256 * 256);
+  {
+    const a = new Float32Array(256 * 256), b = new Float32Array(256 * 256), K = [1, 4, 6, 4, 1];
+    let r = 1234567; for (let i = 0; i < a.length; i++) { r = (r * 1103515245 + 12345) >>> 0; a[i] = (r >>> 24) / 255; }
+    // blurred (wrapping) so its bilinear reads have no creases, then stretched back to the full range
+    for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { let v = 0; for (let t = -2; t <= 2; t++) v += a[j * 256 + ((i + t) & 255)] * K[t + 2]; b[j * 256 + i] = v / 16; }
+    for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) { let v = 0; for (let t = -2; t <= 2; t++) v += b[((j + t) & 255) * 256 + i] * K[t + 2]; a[j * 256 + i] = v / 16; }
+    let m = 0, q = 0; for (const v of a) { m += v; q += v * v; } m /= a.length; const sd = Math.sqrt(q / a.length - m * m);
+    for (let i = 0; i < a.length; i++) nz[i] = Math.max(0, Math.min(255, Math.round(128 + ((a[i] - m) / sd) * 0.29 * 255)));
+  }
+  // the blended base colours (a stand-in until the cover arrives: the stand-in class's own colour)
+  const sb0 = softBase(new Uint8Array([CL.alluvium]), { nx: 1, ny: 1 }, C.classes, 1).rgba;
+  let sbR = byteTexture(sb0, 1, 1, RGBAFormat), sbI = byteTexture(sb0.slice(), 1, 1, RGBAFormat), softR = null;
   const noiseTex = byteTexture(nz, 256, 256, RedFormat); noiseTex.wrapS = noiseTex.wrapT = RepeatWrapping; noiseTex.needsUpdate = true;
   const palA = new Float32Array(96), palB = new Float32Array(96), lakes = new Float32Array(72);
   C.classes.forEach((c, i) => { const p = PALETTE[c] || PALETTE.rock; palA.set(lin(p[0]), i * 3); palB.set(lin(p[1]), i * 3); });
@@ -590,10 +770,15 @@ export function createTerrain(host, D, opts = {}) {
     cR: { value: cR }, cI: { value: cI }, sR: { value: sR },
     gcR: { value: [rect[0], rect[1], 1e6, 0] }, gcI: { value: [iRect[0], iRect[1], 1e6, 0] }, ncR: { value: [1, 1] }, ncI: { value: [1, 1] },
     PAL: { value: palA }, PAL2: { value: palB }, LAKE: { value: lakes }, tN: { value: noiseTex },
+    sbR: { value: sbR }, sbI: { value: sbI },
+    causeway: { value: new Vector4(...fwd(45.30, 37.745), ...fwd(45.50, 37.80)) },
+    namakE: { value: new Vector4(...fwd(51.85, 34.7), 50, 38) },
+    LSALT: { value: ['', ...C.lakes].map((l) => (SALT_LAKES.includes(l) ? 1 : 0)).concat(Array(24).fill(0)).slice(0, 24) },
+    redSand: { value: [[41.5, 28.3, 260], [46.8, 19.2, 420]].map(([lo, la, r]) => { const [x, y] = fwd(lo, la); return new Vector3(x, y, r); }) },
     sunDir: { value: new Vector3() }, sunCol: { value: new Color() }, skyCol: { value: new Color() }, fogCol: { value: new Color() }, bgCol: { value: new Color() },
     night: { value: 0 }, fogK: { value: 0.000015 }, look: { value: opts.look === 'relief' ? 1 : 0 },
   };
-  const mat = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VERT, fragmentShader: FRAG(CL), uniforms: U });
+  const mat = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: VERT, fragmentShader: FRAG(CL, Object.fromEntries(C.lakes.map((l, i) => [l, i + 1]))), uniforms: U });
 
   // the patch: (N+1)² vertices over 0..1
   const geo = new InstancedBufferGeometry();
@@ -716,6 +901,18 @@ export function createTerrain(host, D, opts = {}) {
     const n = g.nx * g.ny, rgba = new Uint8Array(n * 4);
     for (let k = 0; k < n; k++) { rgba[4 * k] = planes[0][k]; rgba[4 * k + 1] = planes[1][k]; rgba[4 * k + 2] = planes[2][k]; rgba[4 * k + 3] = planes[3][k]; }
     const t = byteTexture(rgba, g.nx, g.ny, RGBAFormat);
+    // the base colours, blended over ~2-4 km where nature blends (the region's 4 km cells a little, Iran's 1 km ones more)
+    const t0 = performance.now();
+    if (name === 'region') {
+      const sb = softBase(planes[0], g, C.classes, 0.9);
+      softR = { g, rgb: sb.rgb }; sbR.dispose(); sbR = byteTexture(sb.rgba, g.nx, g.ny, RGBAFormat); U.sbR.value = sbR;
+    } else {
+      const empty = new Uint8Array(n); for (let k = 0; k < n; k++) empty[k] = !planes[0][k] && !planes[1][k] && !planes[2][k] && !planes[3][k] ? 1 : 0;
+      const at = (x, y) => { if (!softR) return PALETTE.alluvium[0]; const G = softR.g, i = Math.max(0, Math.min(G.nx - 1, Math.round((x - G.x0) / G.step))), j = Math.max(0, Math.min(G.ny - 1, Math.round((y - G.y0) / G.step))), k = 3 * (j * G.nx + i); return [softR.rgb[k], softR.rgb[k + 1], softR.rgb[k + 2]]; };
+      const sb = softBase(planes[0], g, C.classes, 1.6, empty, at);
+      sbI.dispose(); sbI = byteTexture(sb.rgba, g.nx, g.ny, RGBAFormat); U.sbI.value = sbI;
+    }
+    if (opts.debug) console.log('blended colours', name, (performance.now() - t0).toFixed(0), 'ms');
     if (name === 'region') {
       cR.dispose(); cR = t; U.cR.value = t; U.gcR.value = [g.x0, g.y0, g.step, 0]; U.ncR.value = [g.nx, g.ny];
       if (planes[4]) { sR.dispose(); sR = byteTexture(planes[4], g.nx, g.ny, RedFormat); U.sR.value = sR; }
@@ -780,6 +977,6 @@ export function createTerrain(host, D, opts = {}) {
   return {
     renderer, scene, camera, canvas: cv, render, resize, setTheme, setExag, setLights, setLook, setRegion, setIran, setCover, setRivers, setMix, bakeLight, heightAt, rect, iRect,
     get exag() { return U.exag.value; }, get nodes() { return count; }, get look() { return U.look.value > 0.5 ? 'relief' : 'natural'; }, get lightPts() { return lightPts; },
-    destroy() { renderer.dispose(); geo.dispose(); mat.dispose(); for (const t of [tR, tR0, common.tI.value, common.tIW.value, mR, mI, cR, cI, sR]) t.dispose(); LRr.dispose(); LRi.dispose(); cv.remove(); },
+    destroy() { renderer.dispose(); geo.dispose(); mat.dispose(); for (const t of [tR, tR0, common.tI.value, common.tIW.value, mR, mI, cR, cI, sR, sbR, sbI]) t.dispose(); LRr.dispose(); LRi.dispose(); cv.remove(); },
   };
 }

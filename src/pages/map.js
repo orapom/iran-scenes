@@ -5,7 +5,8 @@
 // rest say they are coming. The list under the map has the same places, with filters by kind.
 import data from '../map/provinces.json';
 import ISL from '../map/islands.json';
-import { project } from '../map/project.js';
+import { project, unproject } from '../map/project.js';
+import { AREAS, areaIn, pathRings, inRings } from '../map/areas.js';
 import { PLACES, COUNTRIES, countryOf, where } from '../places.js';
 import { ageLine } from './age.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
@@ -52,6 +53,7 @@ const gR = el('g', { class: 'region' }, svg);           // the countries around:
 const gW = el('g', { class: 'water' }, svg), gP = el('g', { class: 'provs' }, svg), gI = el('g', { class: 'isles' }, svg);
 const gS = el('g', { class: 'slabels' }, svg), gCL = el('g', { class: 'clabels' }, svg);
 const gD = el('g', { class: 'idots' }, svg), gL = el('g', { class: 'labels' }, svg), gN = el('g', { class: 'pins' }, svg);
+const gST = el('g', { class: 'slabels top' }, svg);   // a sea's name that has to cover pins goes over them
 for (const k in data.water) el('path', { d: data.water[k], class: 'sea' }, gW);
 if (data.islets) el('path', { d: data.islets, class: 'islet' }, gI);
 const SEAS = [
@@ -60,10 +62,13 @@ const SEAS = [
   { fa: 'دریای عمان', en: 'Sea of Oman', lon: 58.9, lat: 24.95, big: 0, far: [61.6, 22.6], far3: [60.6, 23.3] },   // far3: in the 3D map, out in open water
   { fa: 'دریای سرخ', en: 'Red Sea', lon: 39.9, lat: 18.0, big: 1, only: 'far' },
 ];
+const KM = (project(50, 30)[1] - project(50, 31)[1]) / 111.2;   // flat-map units per km (north-south)
 const seaEls = SEAS.map((s) => {
   const [x, y] = project(s.lon, s.lat), t = el('text', { x, y, class: 'sea-name' + (s.big ? '' : ' small') + (s.only ? ' far' : ''), 'text-anchor': 'middle' }, gS);
   el('tspan', { x, class: 'fa' }, t).textContent = s.fa; el('tspan', { x, dy: '1.25em', class: 'en' }, t).textContent = s.en;
-  return { s, x, y, t, at: s.far ? project(...s.far) : [x, y], ph: s.phone ? project(...s.phone) : [x, y] };
+  // its own water (areas.js): the name is tried only at points inside it
+  const A = areaIn(AREAS[s.en], project, KM);
+  return { s, x, y, t, at: s.far ? project(...s.far) : [x, y], ph: s.phone ? project(...s.phone) : [x, y], A, pts: A.pts(5) };
 });
 
 const provEls = {};
@@ -328,6 +333,10 @@ function layout() {
   const u = sizes(), [vx, vy, vw, vh] = state.vb, lvl = state.level, far = lvl === 'region' || lvl === 'country';
   const phone = innerWidth < 600, fs = (phone ? 12 : 14.5) * u, boxes = [], dots = [];
   const inView = (x, y) => x > vx && x < vx + vw && y > vy && y < vy + vh;
+  // how far a box must move to lie wholly inside the map, with a small margin
+  const inward = (b) => { const m = 6 * u; return [b[0] < vx + m ? vx + m - b[0] : b[2] > vx + vw - m ? vx + vw - m - b[2] : 0, b[1] < vy + m ? vy + m - b[1] : b[3] > vy + vh - m ? vy + vh - m - b[3] : 0]; };
+  // a leader line must not cross a name already placed
+  const lineHit = (x1, y1, x2, y2) => { for (let i = 1; i < 10; i++) { const x = x1 + ((x2 - x1) * i) / 10, y = y1 + ((y2 - y1) * i) / 10; if (boxes.some((o) => x > o[0] && x < o[2] && y > o[1] && y < o[3])) return true; } return false; };
   const hit = (b) => b[0] < vx || b[2] > vx + vw || b[1] < vy || b[3] > vy + vh || boxes.some((o) => overlaps(b, o)) || dots.some((o) => overlaps(b, o));
   // the buttons over the map (the 2D/3D switch, the zoom button) are obstacles: no name goes under them
   { const S = svg.getBoundingClientRect();
@@ -339,36 +348,84 @@ function layout() {
     pinEls[p.id].classList.toggle('off', !on);
     if (vis && on) { const [x, y] = XY[p.id]; dots.push([x - 7 * u, y - 7 * u, x + 7 * u, y + 7 * u]); }
   }
-  // sea names are obstacles (on a phone the place names would crowd the Caspian's)
+  // sea names first, each over its own water: at the point inside its area nearest its usual spot whose box is free, the
+  // name's width over that water too; if none, smaller; then over unbuilt pins; the Persian Gulf always shows
+  const builtDots = PLACES.filter((p) => p.built && shown(p) && (far || !away(p))).map((p) => { const [x, y] = XY[p.id]; return [x - 7 * u, y - 7 * u, x + 7 * u, y + 7 * u]; });
+  const inBox = (b) => b[0] > vx + 4 * u && b[2] < vx + vw - 4 * u && b[1] > vy + 4 * u && b[3] < vy + vh - 4 * u;
   for (const e of seaEls) {
-    const { s, t } = e;
-    if (s.only && !far) continue;
-    const [x, y] = far ? e.at : phone && lvl === 'iran' ? e.ph : [e.x, e.y];
-    t.setAttribute('x', x); t.setAttribute('y', y); t.querySelectorAll('tspan').forEach((n) => n.setAttribute('x', x));
-    t.style.display = '';
-    const bb = t.getBBox(), b = [bb.x, bb.y, bb.x + bb.width, bb.y + bb.height];
-    // zoomed out on a phone, a sea name that would sit on pins or on another sea's name waits until zoomed in
-    const hide = far && phone && (dots.some((o) => overlaps(b, o)) || boxes.some((o) => overlaps(b, o)));
-    t.style.display = hide ? 'none' : '';
-    if (!hide && inView(x, y)) boxes.push(b);
+    const { s, t, A } = e;
+    e.shown = null;
+    if (s.only && !far) { t.style.display = ''; continue; }
+    const [x0, y0] = far ? e.at : phone && lvl === 'iran' ? e.ph : [e.x, e.y];
+    const cs = [[x0, y0, 0], ...e.pts.filter(([x, y]) => inView(x, y)).map(([x, y]) => [x, y, Math.hypot(x - x0, y - y0)])].filter(([x, y]) => A.has(x, y));
+    cs.sort((a, b) => a[2] - b[2]);
+    const pick = []; for (const c of cs) { if (pick.length > 200) break; if (!pick.some((p) => Math.abs(p[0] - c[0]) < 6 * u && Math.abs(p[1] - c[1]) < 6 * u)) pick.push(c); }
+    const must = s.en === 'Persian Gulf' && (lvl === 'iran' || lvl === 'region');
+    // stages: [smaller, pins it must keep clear of, how far in from each end the name must be over its water (0: only
+    // its middle), may cover pins]
+    const unbuilt = dots.filter((d) => !builtDots.some((o) => o[0] === d[0] && o[1] === d[1]));
+    const stages = [[false, dots, 0.12, false], [true, dots, 0.12, false], [true, dots, 0.3, false], [true, builtDots, 0.12, true], [true, builtDots, 0.3, true], ...(must ? [[true, [], 0, true]] : [])];
+    let put = null;
+    t.style.display = ''; gS.append(t);
+    const at = (x, y) => { t.setAttribute('x', x); t.setAttribute('y', y); t.querySelectorAll('tspan').forEach((n) => n.setAttribute('x', x)); };
+    for (const [tight, ds, ends, cover] of stages) {
+      t.classList.toggle('tight', tight);
+      at(x0, y0); const bb = t.getBBox(), ox = bb.x - x0, oy = bb.y - y0;
+      let best = null;
+      for (const [x, y, d] of pick) {
+        const b = [x + ox, y + oy, x + ox + bb.width, y + oy + bb.height], my = (b[1] + b[3]) / 2;
+        if (!inBox(b) || boxes.some((o) => overlaps(b, o)) || ds.some((o) => overlaps(b, o))) continue;
+        if (!A.has((b[0] + b[2]) / 2, my)) continue;
+        if (ends && (!A.has(b[0] + bb.width * ends, my) || !A.has(b[2] - bb.width * ends, my))) continue;
+        if (!cover) { best = [x, y, b]; break; }
+        // covering pins: the spot that covers the fewest (built ones count most), then the nearest
+        const cost = builtDots.filter((o) => overlaps(b, o)).length * 100 + unbuilt.filter((o) => overlaps(b, o)).length + d / (1000 * u);
+        if (!best || cost < best[3]) best = [x, y, b, cost];
+      }
+      if (best) { put = best[2]; at(best[0], best[1]); if (cover && dots.some((o) => overlaps(put, o))) gST.append(t); break; }
+    }
+    if (!put) { t.classList.remove('tight'); t.style.display = 'none'; continue; }
+    boxes.push(put); e.shown = [(put[0] + put[2]) / 2, (put[1] + put[3]) / 2];
   }
-  // country names, where the country is big enough on screen for them (Palestine always)
+  // country names, where the country is big enough on screen for them (Palestine always, beside it with a leader line):
+  // at its label point, or the nearest free point inside the country with the whole name in the map
   if (far && R) {
     for (const c of R.countries) {
       if (c.id === 'IRN' && lvl === 'country') continue;
-      const ps = c.iso === 'PS', k = fs * (ps ? 0.74 : 0.86), w = Math.max(c.fa.length * k * 0.5, c.en.length * k * 0.47), h = k * 2.1;   // the English is capitals, letter-spaced
+      const ps = c.iso === 'PS', k = fs * (ps ? 0.74 : 0.86);
+      // measured as drawn (the English is capitals, letter-spaced)
+      const g = el('g', { class: 'cname' + (ps ? ' ps' : '') }, gCL); g.dataset.iso = c.iso;
+      const t = el('text', { x: 0, y: 0, 'text-anchor': 'middle' }, g); t.style.fontSize = k + 'px';
+      el('tspan', { x: 0, class: 'fa' }, t).textContent = c.fa;
+      el('tspan', { x: 0, dy: '1.1em', class: 'en' }, t).textContent = c.en;
+      const tb = t.getBBox(), w = tb.width || Math.max(c.fa.length * k * 0.5, c.en.length * k * 0.47), h = tb.height || k * 2.6, oy = tb.height ? tb.y : -k;
       const big = Math.sqrt(c.a) * 1.1 > w + 8 * u;
-      if (!big && !ps) continue;
-      let [cx, cy] = c.l;
-      if (ps) { cx -= w / 2 + 16 * u; cy -= 8 * u; }   // beside the small country, out over the sea, with a leader line
-      const b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
-      if (!inView(cx, cy) || boxes.some((o) => overlaps(b, o)) || dots.some((o) => overlaps(b, o))) continue;
+      if (!big && !ps) { g.remove(); continue; }
+      // the box of the name whose middle is (cx, cy); the text then goes at (cx, cy + dy)
+      const dy = -oy - h / 2;
+      c.rings ||= pathRings(c.d);
+      let spot = null;
+      if (ps) {
+        const cx = c.l[0] - w / 2 - 16 * u, cy = c.l[1] - 8 * u, b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+        if (inView(...c.l) && inBox(b) && !boxes.some((o) => overlaps(b, o)) && !dots.some((o) => overlaps(b, o))) spot = [cx, cy, b];
+      } else {
+        if (!c.pts) { c.pts = []; let [x0, y0, x1, y1] = [1e9, 1e9, -1e9, -1e9]; for (const r of c.rings) for (const [x, y] of r) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+          const st = Math.max(3, Math.min(x1 - x0, y1 - y0) / 30); for (let y = y0 + st / 2; y < y1; y += st) for (let x = x0 + st / 2; x < x1; x += st) if (inRings(c.rings, x, y)) c.pts.push([x, y]); }
+        const cs = [c.l, ...c.pts].filter(([x, y]) => inView(x, y)).map(([x, y]) => [x, y, Math.hypot(x - c.l[0], y - c.l[1])]).sort((a, b) => a[2] - b[2]);
+        let n = 0;
+        for (const [cx, cy] of cs) {
+          if (n++ > 120) break;
+          const b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
+          if (!inRings(c.rings, cx, cy) || !inBox(b) || boxes.some((o) => overlaps(b, o)) || dots.some((o) => overlaps(b, o))) continue;
+          spot = [cx, cy, b]; break;
+        }
+      }
+      if (!spot) { g.remove(); continue; }
+      const [cx, cy, b] = spot;
       boxes.push(b);
-      const g = el('g', { class: 'cname' + (ps ? ' ps' : '') }, gCL);
-      if (ps) el('line', { x1: b[2], y1: cy, x2: c.l[0], y2: c.l[1], class: 'lead' }, g);
-      const t = el('text', { x: cx, y: cy - h * 0.08, 'text-anchor': 'middle' }, g); t.style.fontSize = k + 'px';
-      el('tspan', { x: cx, class: 'fa' }, t).textContent = c.fa;
-      el('tspan', { x: cx, dy: '1.1em', class: 'en' }, t).textContent = c.en;
+      if (ps) g.insertBefore(el('line', { x1: b[2], y1: cy, x2: c.l[0], y2: c.l[1], class: 'lead' }, g), t);
+      t.setAttribute('x', cx); t.setAttribute('y', cy + dy); t.querySelectorAll('tspan').forEach((n) => n.setAttribute('x', cx));
+      g.dataset.at = (ps ? c.l : [cx, cy]).map((v) => v.toFixed(2)).join(',');
     }
   }
   // which places get a name: Iran's built ones (fewer on a phone); in a province, all in view; zoomed out, the ones abroad
@@ -382,25 +439,33 @@ function layout() {
   const radii = phone ? [11, 24] : far ? [11, 24, 40] : [11, 24, 40, 60];
   const dirs = [[0, -1], [1, 0], [-1, 0], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]];
   for (const p of vis) {
-    const [x, y] = XY[p.id], name = p.fa.place, w = name.length * fs * 0.52 + 4 * u, h = fs * 1.15;
+    const [x, y] = XY[p.id], name = p.fa.place;
+    // the name is measured as drawn (italic and bracketed names run wider than a guess), so its leader line ends at its edge
+    const g = el('g', { class: 'lab' + (p.built ? ' built' : '') + (p.imaginary ? ' imaginary' : '') }, gL); g.dataset.id = p.id;
+    const t = el('text', { x: 0, y: 0, 'text-anchor': 'middle', class: 'name' }, g); t.textContent = name;
+    t.style.fontSize = fs + 'px';
+    // (the box is the letters' own height: Vazirmatn's letters reach 0.82 em above the line and 0.34 em below)
+    const w = (t.getBBox().width || name.length * fs * 0.52) + 6 * u, h = fs * 1.16, top = fs * (0.36 - 0.82);
     let put = null;
     for (const r of radii) {
       for (const [dx, dy] of dirs) {
         const cx = x + dx * (r * u + (dx ? w / 2 : 0)), cy = y + dy * (r * u + (dy ? h / 2 : 0));
-        const b = [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2];
-        if (!hit(b)) { put = { cx, cy, b, r }; break; }
+        const b = [cx - w / 2, cy + top, cx + w / 2, cy + top + h];
+        if (hit(b)) continue;
+        const ex = Math.max(b[0], Math.min(x, b[2])), ey = Math.max(b[1], Math.min(y, b[3]));
+        if (r > 11 && lineHit(x, y, ex, ey)) continue;
+        put = { cx, cy, b, r, ex, ey }; break;
       }
       if (put) break;
     }
-    if (!put) continue;
+    if (!put) { g.remove(); continue; }
     boxes.push(put.b);
-    const g = el('g', { class: 'lab' + (p.built ? ' built' : '') + (p.imaginary ? ' imaginary' : '') }, gL); g.dataset.id = p.id;
-    if (put.r > 11) { // a leader line from the pin to the edge of its name
-      const ex = Math.max(put.b[0], Math.min(x, put.b[2])), ey = Math.max(put.b[1], Math.min(y, put.b[3]));
-      el('line', { x1: x, y1: y, x2: ex, y2: ey, class: 'lead' }, g);
+    if (put.r > 11) { // a leader line from the pin to the edge of its name, stopping just short of it
+      const L = Math.hypot(put.ex - x, put.ey - y) || 1, k = Math.max(0, L - 2.5 * u) / L;
+      g.insertBefore(el('line', { x1: x, y1: y, x2: x + (put.ex - x) * k, y2: y + (put.ey - y) * k, class: 'lead' }, g), t);
+      for (let i = 1; i < 6; i++) { const lx = x + ((put.ex - x) * i) / 6, ly = y + ((put.ey - y) * i) / 6; boxes.push([lx - u, ly - u, lx + u, ly + u]); }
     }
-    const t = el('text', { x: put.cx, y: put.cy + fs * 0.36, 'text-anchor': 'middle', class: 'name' }, g); t.textContent = name;
-    t.style.fontSize = fs + 'px';
+    t.setAttribute('x', put.cx); t.setAttribute('y', put.cy + fs * 0.36);
     wire(g, p); g.removeAttribute('tabindex');   // the pin itself is the keyboard stop
   }
   // island names in a province, where there is room
@@ -568,3 +633,11 @@ function fail3d() {
 addEventListener('resize', sizeBox3);
 paintSw();
 { let saved = null; try { saved = localStorage.getItem(MK); } catch {} const q = new URLSearchParams(location.search).get('map'); if ((q || saved) === '3d') setMode('3d', !q); }
+// for the checks: the flat map's names on show, with the point each stands for (lon, lat)
+if (new URLSearchParams(location.search).has('shot')) window.__m2 = {
+  go: (h) => (h === 'iran' ? goHome() : h === 'region' ? goRegion() : h.startsWith('c/') ? openCountry(h.slice(2)) : openProv(h)),
+  names: () => [
+    ...seaEls.filter((e) => e.shown && e.t.style.display !== 'none').map((e) => ({ kind: 'sea', key: e.s.en, at: unproject(...e.shown) })),
+    ...[...gCL.querySelectorAll('.cname')].map((g) => ({ kind: 'country', key: g.dataset.iso, at: unproject(...g.dataset.at.split(',').map(Number)) })),
+  ],
+};

@@ -8,14 +8,17 @@
 import { Vector3 } from 'three';
 import { MapControls } from 'three/examples/jsm/controls/MapControls.js';
 import { createTerrain, loadGrid, loadCover, fetchCached } from '../map/terrain3d.js';
-import { fwd } from '../map/albers.js';
+import { fwd, inv } from '../map/albers.js';
 import { unproject } from '../map/project.js';
+import { AREAS, areaIn, pathRings, inRings } from '../map/areas.js';
 
 const FA = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]).replace('.', '٫');
 const REDUCED = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const EXAG0 = 10;   // the opening height factor: the closest to the look of a printed relief map
 const EXAG_NEAR = 3; // close up (60 km) the factor eases down to this, so peaks keep their true shape better
 const LOOK_KEY = 'map3d-look';
+// zoomed out, names only for the built places and these few (of the world-famous ones); the rest appear on zooming in
+const TOP = ['naqsh-e-jahan-square', 'imam-reza-shrine', 'pasargadae', 'hafezieh', 'bisotun-inscription'];
 
 // natural features named when zoomed in (Persian and English); d: shown when the camera is closer than d km
 const FEATURES = [
@@ -47,25 +50,6 @@ const FEATURES = [
   { k: 'river', fa: 'آمودریا', en: 'Amu Darya', at: [63.6, 39.1], d: 1800 }, { k: 'river', fa: 'سیردریا', en: 'Syr Darya', at: [65.5, 44.85], d: 1800 },
   { k: 'river', fa: 'سند', en: 'Indus', at: [67.86, 26.42], d: 1800 }, { k: 'river', fa: 'نیل', en: 'Nile', at: [31.18, 27.18], d: 2200 },
 ];
-
-// SVG path (the flat map's units) → rings
-function pathRings(d) {
-  const rings = []; let cur = null, x = 0, y = 0, cmd = 'M';
-  const tok = d.match(/[MmLlHhVvZz]|-?\d*\.?\d+(?:e-?\d+)?/g) || [];
-  for (let i = 0; i < tok.length;) {
-    const t = tok[i];
-    if (/[A-Za-z]/.test(t)) { cmd = t; i++; if (cmd === 'Z' || cmd === 'z') { if (cur) rings.push(cur); cur = null; } continue; }
-    const a = +tok[i], b = +tok[i + 1];
-    if (cmd === 'M' || cmd === 'm') { if (cur) rings.push(cur); x = cmd === 'M' ? a : x + a; y = cmd === 'M' ? b : y + b; cur = [[x, y]]; i += 2; cmd = cmd === 'M' ? 'L' : 'l'; }
-    else if (cmd === 'L' || cmd === 'l') { x = cmd === 'L' ? a : x + a; y = cmd === 'L' ? b : y + b; cur?.push([x, y]); i += 2; }
-    else if (cmd === 'H' || cmd === 'h') { x = cmd === 'H' ? a : x + a; cur?.push([x, y]); i++; }
-    else if (cmd === 'V' || cmd === 'v') { y = cmd === 'V' ? a : y + a; cur?.push([x, y]); i++; }
-    else i++;
-  }
-  if (cur) rings.push(cur);
-  return rings;
-}
-const inRings = (rings, x, y) => { let c = false; for (const r of rings) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < ((r[j][0] - r[i][0]) * (y - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
 
 export async function open3d(box, ctx) {
   const { PLACES, SEAS } = ctx;
@@ -174,10 +158,13 @@ export async function open3d(box, ctx) {
     for (let y = Math.ceil(by0 / LAT) * LAT; y <= by1; y += LAT) for (let x = Math.ceil(bx0 / LAT) * LAT; x <= bx1; x += LAT) if (x > rx0 + 260 && x < rx1 - 260 && y > ry0 + 260 && y < ry1 - 260 && inRings(rings, x, y)) pts.push([x, y]);
     const [lo, la] = unproject(...c.l), [x, y] = fwd(lo, la);
     if (!pts.length) pts.push([x, y]);
-    return { x, y, x0: x, y0: y, pts, el: label(c.fa, c.en, 'cty' + (c.iso === 'PS' ? ' ps' : '')), iso: c.iso, has: hasPlaces.has(c.iso) };
+    return { x, y, x0: x, y0: y, pts, rings, el: label(c.fa, c.en, 'cty' + (c.iso === 'PS' ? ' ps' : '')), iso: c.iso, has: hasPlaces.has(c.iso) };
   });
-  const snames = SEAS.map((s) => { const [x, y] = fwd(...(s.far3 || [s.lon, s.lat])); return { x, y, sea: true, el: label(s.fa, s.en, 'sea') }; });
-  const fnames = FEATURES.map((f) => { const [x, y] = fwd(...f.at); return { x, y, f, el: label(f.fa, f.en, 'feat ' + f.k) }; });
+  // seas and features: each has its own area (areas.js); the name is tried only at points inside it, nearest its own spot first
+  const withArea = (n, key, step) => { const A = areaIn(AREAS[key], fwd); n.A = A; n.cand = A.pts(step); n.x0 = n.x; n.y0 = n.y; return n; };
+  const snames = SEAS.map((s) => { const [x, y] = fwd(...(s.far3 || [s.lon, s.lat])); return withArea({ x, y, sea: true, key: s.en, must: s.en === 'Persian Gulf', el: label(s.fa, s.en, 'sea') }, s.en, 15); });
+  const fnames = FEATURES.map((f) => { const [x, y] = fwd(...f.at); return withArea({ x, y, f, key: f.en, el: label(f.fa, f.en, 'feat ' + f.k) }, f.en, f.k === 'river' ? 6 : 8); });
+  for (const n of cnames) n.key = n.iso;
 
   const v3 = new Vector3();
   function toScreen(x, y, h, out) {
@@ -206,6 +193,25 @@ export async function open3d(box, ctx) {
   // at rest: choose which names show, where, so none overlap one another, a pin, a button or the picture's edge
   const overlaps = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
   const sv = { ok: false, sx: 0, sy: 0 };
+  // is this screen spot over water? (a ray to sea level; the ground there lies below it)
+  const ndc = new Vector3(), dir = new Vector3();
+  function overWater(sx, sy) {
+    ndc.set((sx / W) * 2 - 1, 1 - (sy / H) * 2, 0.5).unproject(camera); dir.copy(ndc).sub(camera.position);
+    if (dir.y >= 0) return false;
+    const t = -camera.position.y / dir.y, x = camera.position.x + dir.x * t, z = camera.position.z + dir.z * t;
+    return T.heightAt(x, -z) < -5;
+  }
+  // the map point under a screen spot, on the level hy (world units); and whether a name there stands in its own area
+  function groundAt(sx, sy, hy = 0) {
+    ndc.set((sx / W) * 2 - 1, 1 - (sy / H) * 2, 0.5).unproject(camera); dir.copy(ndc).sub(camera.position);
+    if (dir.y >= 0) return null;
+    const t = (hy - camera.position.y) / dir.y;
+    return [camera.position.x + dir.x * t, -(camera.position.z + dir.z * t)];
+  }
+  function ownAt(n, sx, sy, hy) {
+    const g = groundAt(sx, sy, hy); if (!g) return false;
+    return n.rings ? inRings(n.rings, g[0], g[1]) : n.A.has(g[0], g[1]);
+  }
   function layout() {
     const boxes = [], phone = W < 600, B = box.getBoundingClientRect();
     for (const e of [ui, box.parentElement.querySelector('.modesw'), sharp?.isConnected ? sharp : null]) { if (!e) continue; const r = e.getBoundingClientRect(); boxes.push([r.left - B.left - 4, r.top - B.top - 4, r.right - B.left + 4, r.bottom - B.top + 4]); }
@@ -221,14 +227,53 @@ export async function open3d(box, ctx) {
       const w = n.el.offsetWidth || 90, h = n.el.offsetHeight || 30;
       for (const [dx, dy] of shifts(w, h)) {
         const b = [n.sx + dx - w / 2, n.sy + dy - h / 2, n.sx + dx + w / 2, n.sy + dy + h / 2];
-        if (free(b)) { boxes.push(b); n.shown = true; n.dx = dx; n.dy = dy; return true; }
+        if (free(b) && ownAt(n, n.sx + dx, n.sy + dy, 0)) { boxes.push(b); n.shown = true; n.dx = dx; n.dy = dy; return true; }
       }
       return false;
     };
-    for (const n of snames) {
-      n.shown = false; toScreen(n.x, n.y, 0, n); if (!n.ok || !inside(n.x, n.y)) continue;
-      n.el.hidden = false; tryAt(n, (w, h) => [[0, 0], [0, -h * 0.8], [0, h * 0.8]]);
-    }
+    // a sea or a feature: at the point inside its area nearest its own spot (on screen) whose box is free; a sea's name
+    // lies over its own water along its width too. If none: smaller; then over unbuilt pins; the Persian Gulf always shows.
+    const builtDots = pins.filter((q) => q.vis && q.p.built).map((q) => [q.sx - 8, q.sy - 28, q.sx + 8, q.sy + 1]);
+    const ex = ex0();
+    const putArea = (n, hOf, wide) => {
+      n.shown = false; n.el.classList.remove('tight', 'over');
+      toScreen(n.x0, n.y0, hOf(n.x0, n.y0), sv); const ax = sv.sx, ay = sv.sy;
+      const cs = [];
+      for (const [x, y] of n.cand) { if (!inside(x, y)) continue; const hy = hOf(x, y); toScreen(x, y, hy, sv); if (sv.ok) cs.push([x, y, hy, sv.sx, sv.sy, Math.hypot(sv.sx - ax, sv.sy - ay)]); }
+      if (!cs.length) return false;
+      cs.sort((a, b) => a[5] - b[5]);
+      // thin the list where the points crowd on screen
+      const pick = []; for (const c of cs) { if (pick.length > 160) break; if (!pick.some((p) => Math.abs(p[3] - c[3]) < 6 && Math.abs(p[4] - c[4]) < 6)) pick.push(c); }
+      n.el.hidden = false;
+      // stages: [smaller, pins it must keep clear of, how far out from its middle the name must still be over its area (a
+      // share of its width; 0: only its middle), may cover pins]
+      const unbuilt = dots.filter((d) => !builtDots.some((o) => o[0] === d[0] && o[1] === d[1]));
+      const E = wide ? 0.38 : 0, E2 = wide ? 0.2 : 0;
+      const stages = [[false, dots, E, false], [true, dots, E, false], [true, dots, E2, false], [true, builtDots, E, true], [true, builtDots, E2, true], ...(n.must ? [[true, [], 0, true]] : [])];
+      for (const [tight, ds, ends, cover] of stages) {
+        n.el.classList.toggle('tight', tight);
+        const w = n.el.offsetWidth || 90, h = n.el.offsetHeight || 30;
+        let best = null;
+        for (const [x, y, hy, sx, sy, d] of pick) {
+          const b = [sx - w / 2, sy - h / 2, sx + w / 2, sy + h / 2];
+          if (!(b[0] > M && b[1] > M && b[2] < W - M && b[3] < H - M) || boxes.some((o) => overlaps(pad(b), o)) || ds.some((o) => overlaps(b, o))) continue;
+          if (ends && (!ownAt(n, sx - w * ends, sy, hy * ex) || !ownAt(n, sx + w * ends, sy, hy * ex))) continue;
+          if (!cover) { best = [x, y, b]; break; }
+          // covering pins: the spot that covers the fewest (built ones count most), then the nearest
+          const cost = builtDots.filter((o) => overlaps(b, o)).length * 100 + unbuilt.filter((o) => overlaps(b, o)).length + d / 1000;
+          if (!best || cost < best[3]) best = [x, y, b, cost];
+        }
+        if (best) {
+          const [x, y, b] = best;
+          boxes.push(b); n.shown = true; n.x = x; n.y = y; n.dx = 0; n.dy = 0;
+          n.el.classList.toggle('over', cover && dots.some((o) => overlaps(b, o)));
+          return true;
+        }
+      }
+      n.el.classList.remove('tight');
+      return false;
+    };
+    for (const n of snames) putArea(n, () => 0, true);
     // countries: at the middle of their land in view; those with places first, Palestine always tried
     const order = [...cnames].sort((a, b) => (b.iso === 'PS') - (a.iso === 'PS') || b.has - a.has);
     for (const n of order) {
@@ -247,19 +292,18 @@ export async function open3d(box, ctx) {
       for (const [x, y] of n.pts) { toScreen(x, y, 0, sv); if (sv.ok) land.push([sv.sx - n.sx, sv.sy - n.sy, Math.hypot(sv.sx - cx, sv.sy - cy)]); }
       land.sort((a, b) => a[2] - b[2]);
       const lim = n.iso === 'PS' ? 12 : 240, stp = Math.max(1, Math.floor(land.length / lim)); for (let i = 0; i < land.length && cand.length < lim + 3; i += stp) cand.push([land[i][0], land[i][1]]);
-      if (n.iso === 'PS') cand.push([-w * 0.6, 0], [-w * 0.6, 16]);
       tryAt(n, () => cand);
     }
+    const hGround = (x, y) => Math.max(0, T.heightAt(x, y));
     for (const n of fnames) {
-      n.shown = false; if (dist > n.f.d) continue;
-      toScreen(n.x, n.y, Math.max(0, T.heightAt(n.x, n.y)), n); if (!n.ok || !inside(n.x, n.y)) continue;
-      n.el.hidden = false; tryAt(n, (w, h) => n.f.k === 'river' ? [[0, -h * 0.7], [0, h * 0.7]] : [[0, 0], [0, -h * 0.8], [0, h * 0.8]]);
+      n.shown = false; n.el.classList.remove('tight'); if (dist > n.f.d) continue;
+      putArea(n, hGround, false);
     }
     boxes.push(...dots);
     // built first, then by importance (`imp`: 1 world-famous … 3)
     const rank = (p) => (p.built ? 0 : p.imp || 2);
     let vis = pins.filter((q) => q.vis).sort((a, b) => rank(a.p) - rank(b.p) || a.sy - b.sy);
-    if (dist > 1500) vis = vis.filter((q) => rank(q.p) <= 1);
+    if (dist > 1500) vis = vis.filter((q) => q.p.built || TOP.includes(q.p.id));
     else if (dist > 800) vis = vis.filter((q) => rank(q.p) <= 2);
     if (phone) vis = vis.slice(0, dist > 2000 ? 8 : 12);
     const keepIds = new Set(vis.map((q) => q.p.id));
@@ -399,6 +443,18 @@ export async function open3d(box, ctx) {
     look(lon, lat, d, tilt = 40, head = 0) { const [x, y] = fwd(lon, lat); flyTo({ t: new Vector3(x, 0, -y), d, tilt, head }, 0); },
     view(v) { const s = place(VIEWS[v]); controls.target.copy(s.t); camera.position.copy(s.p); controls.update(); dirty = true; wake(); },
     setExag(x) { rng.value = x; userEx = x; setEx(x, true); },
+    // for the checks: the names on show, each with the map point under its middle (lon, lat)
+    names() {
+      const o = [];
+      for (const n of [...cnames, ...snames, ...fnames]) {
+        if (!n.shown || n.el.hidden) continue;
+        const r = n.el.getBoundingClientRect(), B = box.getBoundingClientRect();
+        const g = groundAt(r.left + r.width / 2 - B.left, r.top + r.height / 2 - B.top, n.f ? Math.max(0, T.heightAt(n.x, n.y)) * ex0() : 0);
+        o.push({ kind: n.f ? n.f.k : n.sea ? 'sea' : 'country', key: n.key, at: g && inv(...g), tight: n.el.classList.contains('tight') });
+      }
+      return o;
+    },
+    get dist() { return camera.position.distanceTo(controls.target); },
     setLook(l) { T.setLook(l); paintLook(); dirty = true; wake(); },
     destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); controls.dispose(); T.destroy(); box.innerHTML = ''; },
   };

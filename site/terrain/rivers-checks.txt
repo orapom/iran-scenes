@@ -1,4 +1,5 @@
-iran: 3047 rivers draining over 150 km², 6891 pieces, 89973 km
-region: 3030 rivers draining over 1500 km², 6093 pieces, 273479 km
-Natural Earth rivers kept where no traced river runs: 7604 of 16020 points
-rivers.json: 1151 KB, 13385 pieces; 3 s
+iran: 2998 rivers draining over 150 km², 6836 pieces, 90095 km
+region: 3008 rivers draining over 1500 km², 6095 pieces, 279707 km
+Natural Earth rivers kept where no traced river runs: 7480 of 16020 points
+Helmand: 5 traced pieces drawn as flowing; its delta to Hamun-e Puzak drawn by hand
+rivers.json: 1155 KB, 13324 pieces; 6 s

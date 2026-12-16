@@ -9,7 +9,8 @@
 // year (in arid ground: low NDVI round it, from the cover).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { inflateRawSync } from 'node:zlib';
-import { inv } from '../src/map/albers.js';
+import { inv, fwd } from '../src/map/albers.js';
+import { AREAS, areaIn } from '../src/map/areas.js';
 
 const OUT = new URL('../site/terrain/', import.meta.url).pathname;
 const V = JSON.parse(readFileSync(OUT + 'vectors.json', 'utf8')), CV = JSON.parse(readFileSync(OUT + 'cover.json', 'utf8'));
@@ -140,6 +141,14 @@ for (const r of V.rivers) {
   flush();
 }
 say(`Natural Earth rivers kept where no traced river runs: ${kept} of ${all} points`);
+// the Helmand: it carries water most years down to the Hamun (the low green round it is the irrigated Sistan, not a dry
+// bed), so its traced course is drawn as a flowing river; the delta is too flat to trace, so its last reach, from where
+// the trace ends at the basin floor through Zaranj to Hamun-e Puzak, is drawn by hand
+const HEL = areaIn(AREAS.Helmand, fwd);
+let hel = 0;
+for (const r of [...I.out, ...R.out]) if (r.a > 100000 && r.d && unpack(r.p).every(([x, y]) => HEL.dist(x, y) < 45)) { r.d = 0; hel++; }
+ne.push({ a: 170000, d: 0, p: pack([[62.04, 30.79], [61.97, 30.9], [61.89, 31.0], [61.8, 31.1], [61.7, 31.22], [61.6, 31.32], [61.52, 31.4]].map(([lo, la]) => fwd(lo, la))) });
+say(`Helmand: ${hel} traced pieces drawn as flowing; its delta to Hamun-e Puzak drawn by hand`);
 const rivers = [...I.out, ...R.out, ...ne];
 const js = JSON.stringify(rivers);
 writeFileSync(OUT + 'rivers.json', js);

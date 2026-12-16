@@ -142,3 +142,7 @@ wings, rounder jets and less even rows, lane crossbars, foam rings round floatin
 
 Status 16 Dec, 16:25: the 3D map has natural colours (land cover, rocks, snow, lakes, rivers, sea colour from public-domain data). Follow-up running:
 softer borders between land types, stripes on close mountains, calmer opening view, names on the phone's flat map.
+
+Status 16 Dec, 17:30: the map's finishing round is published (soft borders, natural lakes, every name checked to stand on its own place). No job running.
+Left for later: in the far region view the Caspian and Sea of Oman names give way to pins; the lower Helmand is drawn by hand with straight pieces.
+Next scene: imam-reza-shrine, from 23 Dec (one scene a week; the map any time).

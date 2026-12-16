@@ -98,11 +98,12 @@ const GEOCLASS = (u, lon, lat, iran) => {
 export const LAKES = [
   // [name, lon0, lat0, lon1, lat1]  (boxes; the first that holds a water cell names it)
   ['urmia-north', 45.0, 37.75, 46.0, 38.35], ['urmia-south', 45.0, 37.0, 46.0, 37.75], ['namak', 51.6, 34.55, 52.3, 35.0],
-  ['maharlou', 52.65, 29.35, 52.95, 29.6], ['bakhtegan', 53.4, 29.2, 54.4, 29.75], ['gavkhuni', 52.7, 32.0, 53.2, 32.35],
+  ['maharlou', 52.65, 29.35, 52.95, 29.6], ['bakhtegan', 53.4, 29.2, 54.4, 30.25], ['gavkhuni', 52.7, 32.0, 53.2, 32.35],
   ['hamun', 60.6, 30.4, 61.9, 31.6], ['van', 42.2, 38.2, 43.7, 39.1], ['sevan', 44.9, 40.0, 45.7, 40.7],
   ['deadsea-north', 35.35, 31.45, 35.65, 31.85], ['deadsea-south', 35.3, 30.9, 35.6, 31.45], ['aral', 58.0, 43.5, 62.0, 47.0],
   ['karabogaz', 52.4, 40.6, 54.2, 42.3], ['tuz', 32.9, 38.4, 33.8, 39.2], ['hammar', 46.0, 30.3, 47.8, 31.3],
   ['jazmurian', 58.4, 27.1, 59.4, 27.7], ['parishan', 51.7, 29.45, 51.85, 29.55], ['sarygamysh', 56.8, 41.5, 57.9, 42.3],
+  ['hawizeh', 47.3, 31.0, 48.05, 32.0],   // the Hawizeh marsh (Hoor al-Azim): reeds and open water, as the Hammar
 ];
 const lakeOf = (lon, lat) => { for (let i = 0; i < LAKES.length; i++) { const [, a, b, c, d] = LAKES[i]; if (lon >= a && lon <= c && lat >= b && lat <= d) return i + 1; } return 0; };
 
@@ -173,6 +174,8 @@ function make(name) {
     let c;
     if (lc === 17 || wfrac >= 0.5) { c = C.lake; snow[k] = lakeOf(lon, lat); }
     else if (neLake[k]) c = r === C.kavir ? C.kavir : C.playa;   // a lake's outline, dry this year: its bed
+    // the Hamun's bed: the basin floor below 476 m, on both sides of the border (the geologic map stops at it)
+    else if (lon > 60.9 && lon < 62.0 && lat > 30.4 && lat < 31.9 && h <= 476) c = C.playa;
     else if (lc === 15) c = C.ice;
     else if (lc === 13) c = C.urban;
     else if (lc >= 1 && lc <= 5) c = lat < 28.5 && lon > 48 && h < 8 ? C.mangrove : lc === 1 || lc === 3 ? C['forest-needle'] : C['forest-broad'];
@@ -222,6 +225,31 @@ function make(name) {
   { const near = new Uint8Array(n); const R = Math.max(1, Math.round(3 / G.step));
     for (let j = 0; j < G.ny; j++) for (let i = 0; i < G.nx; i++) if (sea[j * G.nx + i]) for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < G.nx && jj < G.ny) near[jj * G.nx + ii] = 1; }
     for (let k = 0; k < n; k++) if (near[k] && !sea[k] && !(cls[k] === C.lake && snow[k] > 0)) { wet[k] = 0; if (cls[k] === C.lake) cls[k] = C.playa; } }
+  // inland water MODIS sees that is no named lake: a patch touching a named lake is that lake's; a small loose patch
+  // (a flooded field, a wet pan for a season) is dry ground like the cells round it; bigger ones stay reservoirs
+  { const comp = new Int32Array(n).fill(-1), MIN = fine ? 9 : 2; let id = 0;
+    for (let k0 = 0; k0 < n; k0++) {
+      if (cls[k0] !== C.lake || snow[k0] || comp[k0] >= 0) continue;
+      const list = [k0]; comp[k0] = id; let named = 0;
+      for (let q = 0; q < list.length; q++) {
+        const k = list[q], i = k % G.nx;
+        for (const [d, ok] of [[-1, i > 0], [1, i < G.nx - 1], [-G.nx, k >= G.nx], [G.nx, k < n - G.nx], [-G.nx - 1, i > 0 && k >= G.nx], [-G.nx + 1, i < G.nx - 1 && k >= G.nx], [G.nx - 1, i > 0 && k < n - G.nx], [G.nx + 1, i < G.nx - 1 && k < n - G.nx]]) {
+          if (!ok) continue; const m = k + d;
+          if (cls[m] !== C.lake) continue;
+          if (snow[m]) { named = snow[m]; continue; }
+          if (comp[m] < 0) { comp[m] = id; list.push(m); }
+        }
+      }
+      id++;
+      if (named) { for (const k of list) snow[k] = named; continue; }
+      if (list.length >= MIN) continue;
+      for (const k of list) {
+        const i = k % G.nx, cnt = {}; let best = C.alluvium, bn = 0;
+        for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const ii = i + a, m = k + b * G.nx + a; if (ii < 0 || ii >= G.nx || m < 0 || m >= n || cls[m] === C.lake || cls[m] === C.sea) continue; cnt[cls[m]] = (cnt[cls[m]] || 0) + 1; if (cnt[cls[m]] > bn) { bn = cnt[cls[m]]; best = cls[m]; } }
+        cls[k] = best; wet[k] = 0; snow[k] = 0;
+      }
+    }
+  }
   // outside Iran's margin the fine grid is not drawn: store nothing there (compresses away)
   if (fine) for (let j = 0; j < G.ny; j++) for (let i = 0; i < G.nx; i++) {
     const k = j * G.nx + i, x = G.x0 + i * G.step, y = G.y0 + j * G.step;
