@@ -159,9 +159,16 @@ body.mode3d :is(#map,.zoomout,#panel){display:none!important}
 .t3-name b{font:600 14px Vazirmatn,Tahoma,system-ui,sans-serif}.t3-name small{font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 .t3-name.cty{color:color-mix(in srgb,var(--ink) 62%,transparent)}
 .t3-name.sea{color:#3d7383;font-style:italic}.t3-name.sea b{font-style:normal;font-size:15px}[data-theme=night] .t3-name.sea{color:#7f9cc4}
+.t3-sharp{position:absolute;left:12px;top:58px;display:flex;align-items:center;gap:8px;padding:5px 10px;border-radius:999px;font-size:11.5px;color:var(--mute);background:color-mix(in srgb,var(--bg) 78%,transparent);pointer-events:none}
+.t3-sharp i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--pin);border-right-color:transparent;animation:t3spin 1s linear infinite}.t3-sharp b{font-weight:500;font-variant-numeric:tabular-nums}
+@keyframes t3spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.t3-sharp i{animation:none}}
+.t3-name.feat{color:color-mix(in srgb,var(--ink) 55%,transparent)}.t3-name.feat b{font-weight:500;font-size:12.5px}.t3-name.feat small{font-size:9px}
+.t3-name.range,.t3-name.desert{color:#6d5a44;letter-spacing:.02em}.t3-name.range small,.t3-name.desert small{letter-spacing:.18em}
+.t3-name.lake,.t3-name.river{color:#2f6a78;font-style:italic}.t3-name.lake b,.t3-name.river b{font-style:normal}
+[data-theme=night] .t3-name.range,[data-theme=night] .t3-name.desert{color:#b9a88f}[data-theme=night] .t3-name.lake,[data-theme=night] .t3-name.river{color:#86aac9}
 .t3-ui{position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;max-width:calc(100% - 24px)}
 .t3-ui .btn{height:34px;font-size:13px}
 .t3-ex{gap:8px;cursor:default}.t3-ex .lab{white-space:nowrap}.t3-ex b{font-variant-numeric:tabular-nums;font-weight:650}
 .t3-ex input{width:110px;accent-color:var(--pin);cursor:pointer}
 .m3fail{position:absolute;left:26px;right:26px;bottom:10px;z-index:4;margin:0;padding:8px 12px;border-radius:10px;background:var(--glass);backdrop-filter:blur(10px);font-size:13px}
-@media (max-width:600px){.modesw{left:14px;top:8px;height:32px}.modesw button{padding:0 9px;font-size:12px}.t3-ui{right:8px;bottom:8px;gap:6px}.t3-ui .btn{height:32px;font-size:12px;padding:0 10px}.t3-ex input{width:76px}.t3-ex{flex-wrap:nowrap}.t3-lab{font-size:12.5px}.t3-name b{font-size:12.5px}.m3fail{left:14px;right:14px}}
+@media (max-width:600px){.modesw{left:14px;top:8px;height:32px}.modesw button{padding:0 9px;font-size:12px}.t3-ui{right:8px;bottom:8px;gap:6px}.t3-ui .btn{height:32px;font-size:12px;padding:0 10px}.t3-ex input{width:76px}.t3-pin:not(.built) .stem{display:none}.t3-pin:not(.built) .dot{top:-12px}.t3-pin:not(.built)::before{top:-20px;height:22px}.t3-sharp{left:8px;top:46px}.t3-ex{flex-wrap:nowrap}.t3-lab{font-size:12.5px}.t3-name b{font-size:12.5px}.m3fail{left:14px;right:14px}}

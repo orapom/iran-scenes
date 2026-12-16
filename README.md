@@ -80,3 +80,10 @@ The 3D map's heights and sea depths come from NOAA's
 the region; NOAA NCEI, doi:10.25921/fd45-gt74, CC0 1.0), and its coasts, lakes, rivers and borders from Natural Earth;
 `tools/make-terrain.mjs` downloads and converts them into `site/terrain/` (its checks against published heights and
 distances are in `site/terrain/checks.txt`).
+Its natural colours are drawn in code from data, not from any picture: MODIS land cover, vegetation (NDVI), snow cover
+and sea chlorophyll (NASA, through its GIBS service; NASA data have no restrictions on use), read back from NASA's
+published colour tables into classes and numbers, and the USGS World Energy Project geologic maps of Iran (geo2cg,
+doi:10.5066/P93ZEPFY) and of the Arabian Peninsula (geo2bg, doi:10.5066/P9GI9NS4), public domain;
+`tools/make-cover.mjs` makes `site/terrain/cover-*.bin` from them, and `tools/make-rivers.mjs` traces the rivers from the
+heights (flow accumulation), keeping Natural Earth's where the plains are too flat to trace. Lakes are drawn at the extent
+MODIS saw in 2024; many of the region's lakes (Urmia, Hamun, Bakhtegan, the Aral) change a great deal from year to year.

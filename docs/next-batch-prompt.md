@@ -139,3 +139,6 @@ Status 16 Dec, 15:45: carrier-wreck pass 5 (a third of the deck under water, bow
 
 Status 16 Dec, 16:10: carrier-wreck is finished (pass 6: bulb under water, more than a third of the deck flooded). Leftovers for a later round: bridge
 wings, rounder jets and less even rows, lane crossbars, foam rings round floating things, night cost 9.6 ms. Next scene: imam-reza-shrine, from 23 Dec.
+
+Status 16 Dec, 16:25: the 3D map has natural colours (land cover, rocks, snow, lakes, rivers, sea colour from public-domain data). Follow-up running:
+softer borders between land types, stripes on close mountains, calmer opening view, names on the phone's flat map.

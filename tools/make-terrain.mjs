@@ -264,4 +264,4 @@ function checks(grids) {
     say(`  ${(a + ' - ' + b).padEnd(20)} ${t.toFixed(0).padStart(5)} · ${m.toFixed(0).padStart(5)} · ${(m - t >= 0 ? '+' : '') + (m - t).toFixed(1)} (${(100 * (m - t) / t).toFixed(2)} %)`);
   }
 }
-export { vincenty, heightAt };
+export { vincenty, heightAt, encode as encodeHeights };
