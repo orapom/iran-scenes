@@ -1,6 +1,14 @@
 // Shader pieces shared by the Dasht-e Barm materials: one set of uniforms (time, night, haze, the sun or moon), the
 // wind that rolls over the plain and stirs the oak crowns, aerial perspective, and small GLSL noise helpers.
-import { Color, Vector3 } from 'three';
+import { Color, Vector3, DataTexture, RGBAFormat, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter } from 'three';
+
+// value noise from a texture: one fetch per octave instead of four hashes (random bytes, tiling, mipmapped)
+function noiseTex() {
+  const N = 256, d = new Uint8Array(N * N * 4); let x = 1234567;
+  for (let i = 0; i < d.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = (x >>> 0) & 255; }
+  const t = new DataTexture(d, N, N, RGBAFormat); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.needsUpdate = true; return t;
+}
 
 export const U = {
   uTime: { value: 0 },
@@ -11,6 +19,7 @@ export const U = {
   uSunCol: { value: new Color(1, 0.95, 0.86) },                  // its colour x strength (light through leaves and petals)
   uShadeTex: { value: null },       // baked soft shadows of every oak on the plain (see land.js)
   uShadeBox: { value: new Vector3(0, 0, 1) },   // x0, z0, size of that map in metres
+  uNoiseTex: { value: noiseTex() },
 };
 
 // Wind: broad gusts rolling across the plain from the left and a quicker flutter on top. Returns the sideways push
@@ -38,9 +47,10 @@ export function addUniforms(sh) { Object.assign(sh.uniforms, U); }
 
 // small GLSL helpers (hash, value noise, fbm) for the fragment shaders
 export const GLSL_NOISE = /* glsl */`
+uniform sampler2D uNoiseTex;
 float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float vnoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+  return texture2D(uNoiseTex, (i + f + 0.5) / 256.0).r; }
 float fbmN(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * vnoise(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }`;
 
 // the baked oak shadows on the plain: 1 in light, darker under the crowns

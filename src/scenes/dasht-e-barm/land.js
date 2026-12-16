@@ -23,7 +23,10 @@ export function makeLand() {
       const t = MathUtils.clamp(((x - ax) * abx + (z - az) * abz) / (abx * abx + abz * abz), 0, 1);
       best = Math.min(best, Math.hypot(x - ax - abx * t, z - az - abz * t));
     }
-    return best;
+    // a worn farm track is never one width: it pinches and widens, and grass grows over it in patches
+    const half = 1 + 0.32 * nE(x * 0.07 + 3, z * 0.07) + 0.14 * nF(x * 0.3, z * 0.3 + 5);
+    const patch = smooth(0.5, 0.85, nA(x * 0.28 + 5, z * 0.28 - 2) * 0.7 + nB(x * 0.9, z * 0.9 + 3) * 0.3);
+    return best / Math.max(0.45, half) + patch * 1.1;
   }
   function height(x, z) {
     const r = Math.hypot(x, z), a = Math.atan2(x, -z) / DEG;
@@ -58,12 +61,12 @@ export function makeLand() {
 }
 
 // ------------------------------------------------------------------ a polar grid round the camera
-function polarGrid(r0, r1, NR, a0, a1, NA, fn) {
+function polarGrid(r0, r1, NR, a0, a1, NA, fn, oz = 0) {
   const pos = new Float32Array((NR + 1) * (NA + 1) * 3), idx = [];
   for (let i = 0; i <= NR; i++) {
     const t = i / NR, r = r0 * Math.pow(r1 / r0, t);
     for (let j = 0; j <= NA; j++) {
-      const a = a0 + (a1 - a0) * j / NA, x = Math.sin(a) * r, z = -Math.cos(a) * r, k = (i * (NA + 1) + j) * 3;
+      const a = a0 + (a1 - a0) * j / NA, x = Math.sin(a) * r, z = oz - Math.cos(a) * r, k = (i * (NA + 1) + j) * 3;
       pos[k] = x; pos[k + 1] = fn(x, z); pos[k + 2] = z;
     }
   }
@@ -98,8 +101,8 @@ export function bakeShadows(trees, sunDir, box) {
 }
 
 // ------------------------------------------------------------------ the ground
-export function groundMesh(L) {
-  const g = polarGrid(0.25, 700, 280, -78 * DEG, 78 * DEG, 260, L.height);
+export function groundMesh(L, oz = 0) {
+  const g = polarGrid(0.25, 700 + oz, 280, -78 * DEG, 78 * DEG, 260, L.height, oz);
   const p = g.attributes.position, n = p.count, at = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { const x = p.getX(i), z = p.getZ(i); at[i * 3] = L.trackDist(x, z); at[i * 3 + 1] = L.poppy(x, z); at[i * 3 + 2] = L.mustard(x, z); }
   g.setAttribute('aLand', new Float32BufferAttribute(at, 3));
@@ -121,7 +124,8 @@ export function groundMesh(L) {
         vec3 nrm = normalize(cross(dFdx(vW), dFdy(vW))); float slope = 1.0 - abs(nrm.y);
         float n1 = vBroad * 0.6 + 0.4 * vnoise(q * 0.11), n2 = vnoise(q * 0.9), n3 = vnoise(q * 4.0), nb = vnoise(q * 0.025 + 3.0) * 0.7 + n1 * 0.3;
         // the spring meadow: deep green where it is damp, yellow-green on the swells, a few drier tawny patches
-        vec3 grass = mix(vec3(0.20, 0.30, 0.075), vec3(0.34, 0.42, 0.12), n1);
+        vec3 grass = mix(vec3(0.25, 0.37, 0.08), vec3(0.42, 0.52, 0.13), n1);
+        grass = mix(grass, grass * vec3(1.12, 1.15, 0.9), smoothstep(40.0, 200.0, r));   // the open plain beyond: fresh, bright
         grass = mix(grass, vec3(0.42, 0.45, 0.16), smoothstep(0.55, 0.8, nb) * 0.6);
         grass = mix(grass, vec3(0.50, 0.46, 0.26), smoothstep(0.7, 0.88, vnoise(q * 0.05 + 9.0)) * 0.45);
         grass *= 0.82 + 0.3 * n2 * (0.6 + 0.4 * n3);

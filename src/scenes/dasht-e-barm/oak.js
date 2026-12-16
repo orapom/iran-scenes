@@ -15,6 +15,8 @@ import { rng } from '../../tex.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { simplex2 } from './noise.js';
 import { U, WIND, addUniforms, hazeFrag, GLSL_NOISE } from './shade.js';
+import { growCrown, crownCore } from './crown.js';
+import { sprayTexture, sprayGeometry, SPRAY_VARIANTS, SPRAY_M } from './spray.js';
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 const UP = V(0, 1, 0);
@@ -113,7 +115,7 @@ export function growOak(o) {
 }
 
 // ------------------------------------------------------------------ wood: tubes along every limb
-export function woodGeometry(T, o, sides = (r) => (r > 0.18 ? 20 : r > 0.08 ? 14 : r > 0.035 ? 9 : r > 0.015 ? 6 : 4)) {
+export function woodGeometry(T, o, sides = (r) => (r > 0.18 ? 20 : r > 0.08 ? 12 : r > 0.035 ? 8 : r > 0.015 ? 5 : 3)) {
   const nz = simplex2(o.seed + 31);
   const pos = [], nor = [], bark = [], sway = [], idx = [];
   const tmp = V(), N = V(), B = V();
@@ -143,7 +145,7 @@ export function woodGeometry(T, o, sides = (r) => (r > 0.18 ? 20 : r > 0.08 ? 14
           // the trunk: flares into its roots (lobed buttresses), and bulges and twists where it is old
           const hgt = Math.max(0, p.y + 0.15);
           // (noise read on a circle, so it closes round the trunk without a seam)
-          const flare = Math.exp(-hgt / 0.32) * (0.55 + 0.35 * Math.max(0, Math.sin(a * 4 + o.seed)) + 0.2 * nz(ca * 0.9 + 3, sa * 0.9));
+          const flare = Math.exp(-hgt / 0.28) * (0.4 + 0.3 * Math.max(0, Math.sin(a * 4 + o.seed)) + 0.2 * nz(ca * 0.9 + 3, sa * 0.9));
           rr *= 1 + flare + 0.13 * nz(ca * 0.8 + vlen * 0.3, sa * 0.8 + vlen * 0.9) + 0.06 * nz(ca * 2.5 + 7, sa * 2.5 + vlen * 3);
         } else if (rad > 0.06) rr *= 1 + 0.1 * nz(ca * 0.7 + depth * 7, sa * 0.7 + vlen * 1.4 + depth * 3.3);
         tmp.copy(N).multiplyScalar(ca).addScaledVector(B, sa);
@@ -274,17 +276,18 @@ vec3 treeSway(vec3 w, vec3 s) {
   return vec3(d.x, -dot(d, d) * 0.4, d.y);
 }`;
 
-function woodMaterial() {
+function woodMaterial(litY = 99) {
   const m = new MeshLambertMaterial();
+  m.customProgramCacheKey = () => 'barm-wood';
   m.onBeforeCompile = (sh) => {
-    addUniforms(sh);
+    addUniforms(sh); sh.uniforms.uLitY = { value: litY };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec4 aBark; attribute vec3 aSway; varying vec4 vBark; varying vec3 vWp;\n${SWAY}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 wsw = (modelMatrix * vec4(transformed, 1.0)).xyz;
         transformed += treeSway(wsw, aSway); vBark = aBark; vWp = wsw;`);
     sh.fragmentShader = hazeFrag(sh.fragmentShader)
-      .replace('#include <common>', `#include <common>\nvarying vec4 vBark; varying vec3 vWp;\n${GLSL_NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vBark; varying vec3 vWp; uniform float uLitY;\n${GLSL_NOISE}`)
       .replace('#include <color_fragment>', `
         // Persian oak bark: grey-brown, split by deep, wavy, roughly vertical furrows into long plates that are cut
         // again across into blocks; old trunks paler grey with lichen on the plates; young limbs smoother and darker
@@ -292,33 +295,39 @@ function woodMaterial() {
         float deep = smoothstep(0.02, 0.16, rad);
         float warp = vnoise(b * vec2(2.2, 0.6)) * 2.2 + vnoise(b * vec2(9.0, 2.0)) * 0.5;
         float ridge = vnoise(vec2(b.x * 8.0 + warp, b.y * 1.1));
-        float block = vnoise(vec2(b.x * 8.0 + warp, b.y * 3.2) + 11.0);
-        float plate = smoothstep(0.42, 0.58, ridge) * mix(1.0, smoothstep(0.22, 0.45, block), 0.8);
+        float block = vnoise(vec2(b.x * 8.0 + warp, b.y * 5.5) + 11.0);
+        float plate = smoothstep(0.36, 0.56, ridge) * mix(1.0, smoothstep(0.18, 0.42, block), 0.85);
         float hB = mix(0.55 + 0.2 * vnoise(b * 30.0), plate, deep);
-        vec3 furrow = vec3(0.022, 0.02, 0.018);
-        vec3 plateC = mix(vec3(0.06, 0.058, 0.055), vec3(0.11, 0.106, 0.10), vnoise(b * vec2(4.0, 1.2) + 3.0));
-        plateC = mix(plateC, vec3(0.09, 0.075, 0.06), smoothstep(0.55, 0.8, vnoise(b * 1.3 + 5.0)) * 0.6);     // warm, freshly split patches
+        vec3 furrow = vec3(0.055, 0.048, 0.04);
+        vec3 plateC = mix(vec3(0.15, 0.14, 0.12), vec3(0.24, 0.225, 0.20), vnoise(b * vec2(4.0, 1.2) + 3.0));
+        plateC = mix(plateC, vec3(0.24, 0.20, 0.155), smoothstep(0.55, 0.8, vnoise(b * 1.3 + 5.0)) * 0.6);     // warm, freshly split patches
         vec3 c = mix(furrow, plateC, hB);
         float lich = smoothstep(0.58, 0.8, fbmN(b * 2.2 + 17.0)) * plate * deep;
-        c = mix(c, vec3(0.17, 0.175, 0.15), lich * 0.6);                                                    // pale grey-green lichen
-        c = mix(c, vec3(0.06, 0.055, 0.047), (1.0 - deep) * 0.75);                                           // twigs: darker, smooth
+        c = mix(c, vec3(0.33, 0.34, 0.29), lich * 0.35);                                                    // pale grey-green lichen
+        c = mix(c, vec3(0.13, 0.115, 0.095), (1.0 - deep) * 0.75);                                           // twigs: darker, smooth
         c *= (0.85 + 0.3 * vnoise(b * vec2(0.7, 0.25) + 9.0)) * (0.8 + 0.4 * vnoise(b * vec2(40.0, 14.0)));
-        c *= mix(1.0, 0.55, smoothstep(0.6, -0.2, vWp.y)) ;                                                // earth-dark at the foot
+        c *= mix(1.0, 0.6, smoothstep(0.4, -0.2, vWp.y));                                                // earth-dark at the foot
         diffuseColor.rgb = c;
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
         diffuseColor.rgb = mix(c, vec3(lum) * vec3(0.8, 0.88, 1.1), 0.4 * uNight);`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directDiffuse *= mix(1.0, 0.12, smoothstep(uLitY - 0.6, uLitY + 0.4, vWp.y));`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        { vec3 nW = inverseTransformDirection(normal, viewMatrix);
+          vec3 amb = mix(vec3(0.42, 0.46, 0.28), vec3(0.55, 0.62, 0.72), nW.y * 0.5 + 0.5);
+          totalEmissiveRadiance += diffuseColor.rgb * amb * 0.55 * (1.0 - uNight) * mix(1.0, 0.4, smoothstep(uLitY - 0.3, uLitY + 0.9, vWp.y)); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the furrows in relief (view space bump from the bark height)
           vec3 pv = -vViewPosition, dpx = dFdx(pv), dpy = dFdy(pv);
           vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
           vec3 grad = sign(det) * (dFdx(hB) * r1 + dFdy(hB) * r2);
-          normal = normalize(abs(det) * normal - grad * 0.09 * (0.3 + deep));
+          normal = normalize(abs(det) * normal - grad * 0.14 * (0.3 + deep));
         }`);
   };
   return m;
 }
 
-function leafMaterials(tex) {
+function leafMaterials(tex, spray = false) {
   const vert = (sh) => {
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec2 aLeaf; attribute vec3 aSway; attribute vec4 aCrown; varying vec2 vLeaf; varying float vOcc; varying vec3 vCrownN;\n${SWAY}`)
@@ -351,20 +360,25 @@ function leafMaterials(tex) {
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
       .replace('#include <map_fragment>', `
         vec4 tx = texture2D(map, vMapUv);
-        float twig = step(0.92, vMapUv.x);
+        float twig = ${spray ? '1.0 - step(0.5, tx.g)' : 'step(0.92, vMapUv.x)'};
         // upper side glossy dark green, underside grey-green and felted (the leaf turns its back to us often)
         vec3 col = diffuseColor.rgb * mix(0.62, 1.12, tx.r);
         if (!gl_FrontFacing) col = mix(col, vec3(dot(col, vec3(0.3, 0.6, 0.1))) * vec3(1.05, 1.12, 0.95) * 1.25, 0.55);
         col = mix(col, vec3(0.20, 0.17, 0.13), twig);
+        col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 0.9, 1.05), 0.55 * uNight);
         diffuseColor = vec4(col, tx.a);`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= vOcc;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { // light through the leaves when the sun (or the moon) stands behind them
+        { // light through the leaves when the sun (or the moon) stands behind them: strongest on the side of each
+          // clump turned to the sun, yellow-green; the shaded side takes the grey-green of the sky
           vec3 vd = normalize(cameraPosition - vWorldPos);
-          float back = pow(max(0.0, dot(-vd, uSunDir)), 3.0);
-          totalEmissiveRadiance += diffuseColor.rgb * uSunCol * (0.10 + 0.6 * back) * smoothstep(0.45, 0.95, vOcc) * (1.0 - twig) * mix(1.0, 0.4, uNight);
-          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.62, 0.72) * 0.22 * vOcc * (1.0 - uNight);   // skylight and the bright meadow's bounce
+          float back = pow(max(0.0, dot(-vd, uSunDir)), 2.0);
+          float sunSide = smoothstep(-0.15, 0.75, dot(vCrownN, uSunDir));
+          float outer = smoothstep(0.45, 0.95, vOcc) * (1.0 - twig);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.1, 1.2, 0.55) * uSunCol * (0.05 + 0.5 * back) * (0.25 + 0.75 * sunSide) * outer * mix(1.0, 0.3, uNight);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.48, 0.6, 0.6) * (0.14 + 0.12 * max(0.0, vCrownN.y)) * vOcc * (1.0 - uNight);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.5, 0.6, 0.85) * 0.1 * sunSide * outer * uNight;   // the moonlit rim
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = gl_FrontFacing ? 0.5 : 0.9;`);
@@ -372,9 +386,33 @@ function leafMaterials(tex) {
       .replace('gl_Position = projectionMatrix * mvPosition;', 'gl_Position = projectionMatrix * mvPosition; vWorldPos = wq.xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;');
   };
+  m.customProgramCacheKey = () => 'barm-leaf' + spray;
   const depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, map: tex, alphaTest: 0.5, side: DoubleSide });
   depth.onBeforeCompile = (sh) => { addUniforms(sh); vert(sh); };
   return { m, depth };
+}
+
+// the deep foliage behind the outer leaves: dark, shaded leaf masses, speckled (leaves and the gaps between them),
+// darker underneath, swaying with the crown
+function coreMaterial() {
+  const m = new MeshLambertMaterial();
+  m.onBeforeCompile = (sh) => {
+    addUniforms(sh);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>\nattribute vec3 aSway; attribute float aUp; varying vec3 vCw; varying float vUp;\n${SWAY}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 wsw = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        transformed += treeSway(wsw, aSway); vCw = wsw; vUp = aUp;`);
+    sh.fragmentShader = hazeFrag(sh.fragmentShader)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vCw; varying float vUp;\n${GLSL_NOISE}`)
+      .replace('#include <color_fragment>', `
+        float sp = vnoise(vCw.xy * 9.0 + vCw.z * 3.0) * 0.5 + vnoise(vCw.zy * 23.0 + vCw.x * 5.0) * 0.5;
+        vec3 c = vec3(0.10, 0.135, 0.07) * (0.6 + 0.7 * sp) * mix(0.55, 1.0, smoothstep(-0.7, 0.4, vUp));
+        diffuseColor.rgb = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 0.9, 1.1), 0.4 * uNight);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.65, 0.6) * 0.3 * (1.0 - uNight);`);
+  };
+  return m;
 }
 
 // ------------------------------------------------------------------ a stand of oaks
@@ -382,7 +420,9 @@ function leafMaterials(tex) {
 //          minWood, tint }]
 export function oakStand(specs) {
   const tex = leafTexture();
-  const wmat = woodMaterial(), { m: lmat, depth: ldepth } = leafMaterials(tex);
+  const wmat = woodMaterial(), { m: lmat, depth: ldepth } = leafMaterials(tex), coreMat = coreMaterial();
+  const stex = sprayTexture(), { m: smat, depth: sdepth } = leafMaterials(stex, true);
+  const sprays = [], restCores = [];
   const wdepth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   wdepth.onBeforeCompile = (sh) => {
     addUniforms(sh);
@@ -394,15 +434,95 @@ export function oakStand(specs) {
   const q = new Quaternion(), m4 = new Matrix4(), sc = V(), o3 = new Object3D();
   for (const s of specs) {
     const o = Object.assign({ stems: 1, trunkH: 1.8, r0: 0.3, lean: 10, gnarl: 0.6, depth: 6, twig: 0.006, forks0: 3, sprigs: 2, leafScale: 1, minWood: 0.004, phase: s.seed * 0.37 }, s);
-    const T = growOak(o);
+    const T = o.crown ? growCrown(o) : growOak(o);
     // the direction away from the camera (at the origin), in the tree's own frame
     o.away = V(o.x, 0, o.z).normalize().applyAxisAngle(UP, -(o.rot || 0));
     const g = o.lod ? woodGeometry(T, o, (r) => (r > 0.12 ? 10 : r > 0.05 ? 7 : r > 0.02 ? 5 : 3)) : woodGeometry(T, o);
-    const wm = new Mesh(g, wmat); wm.customDepthMaterial = wdepth;
-    wm.position.set(o.x, o.y, o.z); wm.rotation.y = o.rot || 0; wm.castShadow = !!o.shadow; wm.receiveShadow = true;
+    const wm = new Mesh(g, o.crown ? woodMaterial(o.y + T.base) : wmat); wm.customDepthMaterial = wdepth;
+    wm.position.set(o.x, o.y, o.z); wm.rotation.y = o.rot || 0; wm.castShadow = !!o.shadow; wm.receiveShadow = !o.crown;
     wm.updateMatrixWorld(); woods.push(wm); if (o.shadow) out.meshes.push(wm);
     const r = rng(o.seed + 99);
     const crownC = V(0, T.cy, 0).applyMatrix4(wm.matrixWorld);
+    if (o.crown) {
+      // the dark inner foliage, and the leaves clump by clump: each clump lit as a small dome of its own
+      const cg = crownCore(T, o.coreShrink ?? 0.5, o.coreCap ?? 0.8, o.lod ? (o.lod > 1 ? 2 : 3) : 4);
+      const cp = cg.attributes.position, sw = new Float32Array(cp.count * 3);
+      for (let i = 0; i < cp.count; i++) sw.set([MathUtils.clamp(cp.getY(i) / T.h, 0, 1.2), o.phase, T.h], i * 3);
+      cg.setAttribute('aSway', new Float32BufferAttribute(sw, 3));
+      const core = new Mesh(cg, coreMat); core.customDepthMaterial = wdepth;
+      core.position.copy(wm.position); core.rotation.copy(wm.rotation); core.castShadow = !!o.shadow; core.receiveShadow = false;
+      core.renderOrder = -3;
+      if (o.shadow) out.meshes.push(core); else { core.updateMatrixWorld(); const g2 = cg.clone(); g2.applyMatrix4(core.matrixWorld); restCores.push(g2); }
+      const cC = V(T.off.x, T.cy, T.off.z);
+      // the sprigs: a dense outer skin on every clump (that is what you see of an oak's crown: leaf masses packed edge
+      // to edge), and one sprig at each shoot tip inside, where the clumps meet and the light gets in
+      const spots = [];
+      for (const c of T.clumps) {
+        const outT = V().subVectors(c.p, cC).normalize();
+        const n = Math.round((o.fill ?? 40) * c.r * c.r * (c.inner ? 0.6 : 1));
+        for (let i = 0, g = 0; i < n && g < n * 6; g++) {
+          const d = V(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); const l = d.length(); if (l > 1 || l < 0.2) continue; d.multiplyScalar(1 / l);
+          if (d.dot(outT) < -0.15 && r() < 0.85) continue;            // the side turned into the crown is hidden
+          const p = c.p.clone().addScaledVector(d, c.r * (0.55 + 0.3 * r()));
+          if (p.y < T.base) continue;
+          let hid = false;
+          for (const c2 of T.clumps) if (c2 !== c && c2.p.distanceToSquared(p) < (c2.r * 0.72) ** 2) { hid = true; break; }
+          if (hid) continue;
+          i++; spots.push({ p, d: d.clone().lerp(outT, 0.3).normalize(), c, q: Math.min(1, T.envQ(p)), skin: true });
+        }
+      }
+      for (const tp of T.tips) if (o.sprigs > 0 && tp.end && r() < 0.6) spots.push({ p: tp.p, d: tp.d, c: tp.clump, q: tp.q, skin: false });
+      for (const sp of spots) {
+        const c = sp.c;
+        if (sp.skin) {
+          // a spray standing out of the clump: its shoot points outward (and a little up), turned any way about it
+          const p = sp.p;
+          const outC = V().subVectors(p, c.p).normalize(), outT = V().subVectors(p, cC).normalize();
+          const d = outC.clone().multiplyScalar(0.75).addScaledVector(outT, 0.3).add(V(r() - 0.5, r() * 0.4, r() - 0.5).multiplyScalar(0.8)).normalize();
+          q.setFromUnitVectors(UP, d).multiply(new Quaternion().setFromAxisAngle(UP, r() * 6.28));
+          const wp = p.clone().applyMatrix4(wm.matrixWorld), wq = q.clone().premultiply(wm.quaternion);
+          const ls = (o.sprayScale ?? 1) * (0.75 + r() * 0.45);
+          m4.compose(wp, wq, sc.set(ls, ls, ls));
+          const tipP = p.clone().addScaledVector(d, SPRAY_M * ls * 0.6);
+          const inC = MathUtils.clamp(tipP.distanceTo(c.p) / c.r, 0, 1.3), face = outC.dot(outT);
+          const depthC = MathUtils.smoothstep(Math.min(1, T.envQ(tipP)), 0.5, 0.98);
+          const under = MathUtils.clamp((p.y - T.base) / (T.cy - T.base + 0.8), 0, 1);
+          const occ = MathUtils.clamp((0.45 + 0.55 * depthC) * (0.72 + 0.28 * Math.min(1, inC)) * (0.85 + 0.15 * face) * (0.6 + 0.4 * under) * c.shade, 0.2, 1.1);
+          const fresh = r() < 0.3 ? r() : 0;
+          const col = new Color().setRGB(0.25, 0.32, 0.17).lerp(new Color(0.42, 0.48, 0.22), fresh * 0.7).multiplyScalar(0.88 + r() * 0.24);
+          const cw = c.p.clone().lerp(cC, 0.3).applyMatrix4(wm.matrixWorld);
+          // sprays on the far side of the crown, behind its dark core, are never seen from our fixed view: drop them
+          // (the near oaks keep them for their shadow only)
+          const toCam = wp.clone().multiplyScalar(-1).setY(1.6 - wp.y).normalize(), outW = outT.clone().applyQuaternion(wm.quaternion);
+          const back = outW.dot(toCam) < -0.22;
+          if (back && !o.shadow) continue;
+          sprays.push({ m: m4.clone(), crown: cw, occ, col, sway: [MathUtils.clamp(p.y / T.h, 0, 1.2), o.phase, T.h], shadow: !!o.shadow, back, v: Math.floor(r() * SPRAY_VARIANTS) });
+          continue;
+        }
+        {
+          const p = sp.p.clone().add(V(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.12 * o.leafScale));
+          // out of the clump (toward the light outside it), along the shoot, and a little up
+          const outC = V().subVectors(p, c.p).normalize(), outT = V().subVectors(p, cC).normalize();
+          const d = sp.d.clone().multiplyScalar(0.55).addScaledVector(outC, 0.45).addScaledVector(outT, 0.2).add(V(r() - 0.5, r() * 0.5, r() - 0.5).multiplyScalar(0.7)).normalize();
+          q.setFromUnitVectors(UP, d).multiply(new Quaternion().setFromAxisAngle(UP, r() * 6.28));
+          const wp = p.clone().applyMatrix4(wm.matrixWorld), wq = q.clone().premultiply(wm.quaternion);
+          const ls = o.leafScale * (0.8 + r() * 0.4);
+          m4.compose(wp, wq, sc.set(ls, ls, ls));
+          // light: deep in the crown or on a clump's inner side darker; the underside darkest; each clump its own tone
+          const inC = MathUtils.clamp(p.distanceTo(c.p) / c.r, 0, 1.1), face = outC.dot(outT);
+          const depthC = MathUtils.smoothstep(sp.q, 0.5, 0.98);
+          const under = MathUtils.clamp((p.y - T.base) / (T.cy - T.base + 0.8), 0, 1);
+          const occ = MathUtils.clamp((0.42 + 0.58 * depthC) * (0.7 + 0.3 * inC) * (0.85 + 0.15 * face) * (0.6 + 0.4 * under) * c.shade, 0.2, 1.1);
+          const fresh = r() < 0.35 ? r() : 0;
+          const col = new Color().setRGB(0.25, 0.32, 0.17).lerp(new Color(0.42, 0.48, 0.22), fresh * 0.8).multiplyScalar(0.88 + r() * 0.24);
+          // the clump's middle, pushed toward the crown's middle: leaves are lit by the clump's dome and the crown's
+          const cw = c.p.clone().lerp(cC, 0.3).applyMatrix4(wm.matrixWorld);
+          sprigData.push({ m: m4.clone(), crown: cw, occ, col, sway: [MathUtils.clamp(p.y / T.h, 0, 1.2), o.phase, T.h], shadow: !!o.shadow, lod: o.lod ?? 0 });
+        }
+      }
+      out.trees.push({ x: o.x, z: o.z, y: o.y, h: o.h, w: o.w, cy: T.cy, ry: T.ry, tips: T.tips.length, limbs: T.limbs.length, nodes: T.nodes, clumps: T.clumps.length, verts: g.attributes.position.count });
+      continue;
+    }
     for (const tp of T.tips) {
       // a few sprigs round each twig tip, pointing out along the shoot and toward the light outside the crown
       for (let k = 0; k < o.sprigs; k++) {
@@ -429,6 +549,7 @@ export function oakStand(specs) {
   // the wood of every tree that casts no live shadow goes into one mesh (one draw)
   { const rest = woods.filter((w) => !w.castShadow).map((w) => { const g = w.geometry.clone(); g.applyMatrix4(w.matrixWorld); return g; });
     if (rest.length) { const wm = new Mesh(mergeGeometries(rest), wmat); wm.receiveShadow = true; wm.frustumCulled = false; out.meshes.push(wm); } }
+  if (restCores.length) { const cm = new Mesh(mergeGeometries(restCores), coreMat); cm.frustumCulled = false; cm.renderOrder = -3; out.meshes.push(cm); }
   // instanced sprig meshes by detail (near: eight leaves and a shoot; middle: six; far: five, no shoot) and by
   // whether they cast into the shadow map
   const LOD = [[12, 0.22, 0.092, true], [8, 0.22, 0.1, false], [6, 0.2, 0.1, false]];
@@ -442,10 +563,20 @@ export function oakStand(specs) {
       cr.set([s.crown.x, s.crown.y, s.crown.z, s.occ], i * 4); sw.set(s.sway, i * 3);
     });
     geo.setAttribute('aCrown', new InstancedBufferAttribute(cr, 4)); geo.setAttribute('aSway', new InstancedBufferAttribute(sw, 3));
-    im.customDepthMaterial = ldepth; im.castShadow = sh; im.receiveShadow = true; im.frustumCulled = false;
+    im.customDepthMaterial = ldepth; im.castShadow = sh; im.receiveShadow = sh; im.frustumCulled = false;
     im.renderOrder = -2;   // leaves first: the wood they hide is then skipped by the depth test
     out.meshes.push(im);
     out['sprigs' + lod + (sh ? 's' : '')] = n;
+  }
+  out.shadowOnly = [];
+  for (let v = 0; v < SPRAY_VARIANTS; v++) for (const [sh, bk] of [[true, false], [false, false], [true, true]]) {
+    const list = sprays.filter((s) => s.v === v && s.shadow === sh && !!s.back === bk); if (!list.length) continue;
+    const geo = sprayGeometry(v), n = list.length, cr = new Float32Array(n * 4), sw = new Float32Array(n * 3);
+    const im = new InstancedMesh(geo, smat, n);
+    list.forEach((s, i) => { im.setMatrixAt(i, s.m); im.setColorAt(i, s.col); cr.set([s.crown.x, s.crown.y, s.crown.z, s.occ], i * 4); sw.set(s.sway, i * 3); });
+    geo.setAttribute('aCrown', new InstancedBufferAttribute(cr, 4)); geo.setAttribute('aSway', new InstancedBufferAttribute(sw, 3));
+    im.customDepthMaterial = sdepth; im.castShadow = sh; im.receiveShadow = sh; im.frustumCulled = false; im.renderOrder = -2;
+    out.meshes.push(im); out['sprays' + v + (sh ? 's' : '') + (bk ? 'b' : '')] = n; if (bk) out.shadowOnly.push(im);
   }
   return out;
 }

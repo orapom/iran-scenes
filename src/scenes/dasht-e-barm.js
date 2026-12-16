@@ -20,9 +20,9 @@ const CAM = { eye: 1.6, fov: 46, pitch: 1.5 };
 // the oaks we model in full, by position (m; x right, z ahead negative) and form, from the photographs: short thick
 // leaning trunks, low forks, crowns broader than tall
 const NEAR = [
-  { x: 3.0, z: -14.6, h: 8.8, w: 10.5, stems: 1, trunkH: 1.75, r0: 0.44, lean: 7, gnarl: 0.8, depth: 7, sprigs: 1, leafScale: 1.25, seed: 131, forks0: 3 },
-  { x: -11.5, z: -26, h: 7.2, w: 9.0, stems: 3, trunkH: 1.35, r0: 0.34, lean: 9, gnarl: 0.75, depth: 6, sprigs: 1, leafScale: 1.25, seed: 202, forks0: 2 },
-  { x: -1.0, z: -45, h: 7.9, w: 9.8, stems: 2, trunkH: 1.9, r0: 0.36, lean: 8, gnarl: 0.65, depth: 6, sprigs: 1, leafScale: 1.25, seed: 303, forks0: 3 },
+  { crown: true, x: 3.2, z: -17.0, h: 7.7, w: 10.4, base: 1.9, attract: 22, stems: 1, trunkH: 1.55, r0: 0.4, lean: 4, gnarl: 0.8, limbs: 3, clumps: 170, clumpR: [0.7, 1.2], sprigs: 1, fill: 55, leafScale: 1.0, seed: 131 },
+  { crown: true, x: -11.5, z: -26, h: 7.6, w: 9.6, base: 1.7, stems: 2, trunkH: 1.3, r0: 0.34, lean: 6, gnarl: 0.75, limbs: 3, clumps: 120, clumpR: [0.65, 1.1], sprigs: 1, fill: 50, leafScale: 1.1, seed: 202 },
+  { crown: true, x: -1.0, z: -45, h: 8.0, w: 10.0, base: 2.0, stems: 1, trunkH: 1.8, r0: 0.36, lean: 8, gnarl: 0.65, limbs: 4, clumps: 120, clumpR: [0.7, 1.15], sprigs: 1, fill: 45, leafScale: 1.2, seed: 303 },
 ];
 
 function build(ctx) {
@@ -33,8 +33,12 @@ function build(ctx) {
 
   const L = makeLand();
   const y0 = L.height(0, 0);
-  const camPos = new Vector3(0, y0 + CAM.eye, 0);
-  const look = new Vector3(0, camPos.y + Math.tan(CAM.pitch * DEG) * 40, -40);
+  // a phone held upright sees a narrow slice: step back 8 m and turn a little right, so the whole crown of the big oak
+  // fits beside the sun (the meadow and ground are laid out round wherever the camera stands)
+  const portrait = (innerWidth || 1) / (innerHeight || 1) < 0.8;
+  const camZ = portrait ? 8 : 0;
+  const camPos = new Vector3(0, L.height(0, camZ) + CAM.eye, camZ);
+  const look = new Vector3(portrait ? Math.tan(7 * DEG) * 40 : 0, camPos.y + Math.tan(CAM.pitch * DEG) * 40, camZ - 40);
   const la = LIGHT.az * DEG, le = LIGHT.el * DEG;
   U.uSunDir.value.set(Math.sin(la) * Math.cos(le), Math.sin(le), -Math.cos(la) * Math.cos(le));
 
@@ -44,14 +48,14 @@ function build(ctx) {
   const MID = [[-34, -58], [22, -52], [48, -70], [-58, -84], [8, -92], [-22, -104], [36, -112], [70, -98], [-80, -66], [-46, -126], [16, -138], [92, -136]];
   MID.forEach(([x, z], i) => {
     const h = 6 + r() * 3;
-    specs.push({ x, z, y: L.height(x, z), h, w: h * (1.1 + r() * 0.35), stems: r() < 0.35 ? 2 : 1, trunkH: 1.4 + r() * 0.8, r0: 0.26 + r() * 0.12, lean: 6 + r() * 14,
-      gnarl: 0.55 + r() * 0.3, depth: 5, sprigs: 2, leafScale: 2.3, lod: 1, seed: 400 + i, rot: r() * 6.28, shadow: false, minWood: 0.02 });
+    specs.push({ crown: true, x, z, y: L.height(x, z), h, w: h * (1.15 + r() * 0.35), base: 1.6 + r() * 0.7, stems: r() < 0.3 ? 2 : 1, trunkH: 1.3 + r() * 0.6, r0: 0.26 + r() * 0.12, lean: 4 + r() * 10,
+      gnarl: 0.55 + r() * 0.3, limbs: 2 + Math.floor(r() * 3), clumps: 40 + Math.floor(r() * 16), clumpR: [0.8, 1.35], attract: 8, fill: 18, sprayScale: 1.85, coreShrink: 0.62, coreCap: 0.84, sprigs: 0, lod: 1, seed: 400 + i, rot: r() * 6.28, shadow: false, minWood: 0.03, step: 0.3 });
   });
   for (let i = 0; i < 58; i++) {
     // thin on the open plain, closer together where the foothills begin
     const az = (-64 + r() * 128) * DEG, d = i < 26 ? 150 + r() * 130 : 270 + r() * 90, x = Math.sin(az) * d, z = -Math.cos(az) * d, h = 5.5 + r() * 3.5;
-    specs.push({ x, z, y: L.height(x, z), h, w: h * (1.1 + r() * 0.35), stems: r() < 0.3 ? 2 : 1, trunkH: 1.4 + r() * 0.8, r0: 0.25 + r() * 0.1, lean: 5 + r() * 12,
-      gnarl: 0.5, depth: 4, sprigs: 2, leafScale: 4.0, lod: 2, seed: 600 + i, rot: r() * 6.28, shadow: false, minWood: 0.05, twig: 0.03 });
+    specs.push({ crown: true, x, z, y: L.height(x, z), h, w: h * (1.15 + r() * 0.35), base: 1.5 + r() * 0.6, stems: r() < 0.3 ? 2 : 1, trunkH: 1.3 + r() * 0.6, r0: 0.25 + r() * 0.1, lean: 4 + r() * 10,
+      gnarl: 0.5, limbs: 3, clumps: 16 + Math.floor(r() * 8), clumpR: [1.1, 1.7], attract: 5, fill: 3.6, sprayScale: 3.6, coreShrink: 0.7, coreCap: 0.86, sprigs: 0, lod: 2, seed: 600 + i, rot: r() * 6.28, shadow: false, minWood: 0.09, step: 0.45 });
   }
   const oaks = oakStand(specs);
   scene.add(...oaks.meshes);
@@ -66,8 +70,8 @@ function build(ctx) {
   }
   bakeShadows(baked, U.uSunDir.value, { x0: -400, z0: -720, size: 800 });
 
-  scene.add(groundMesh(L));
-  scene.add(meadow(L));
+  scene.add(groundMesh(L, camZ));
+  const mead = meadow(L, { oz: camZ }); scene.add(mead);
 
   const sun = new DirectionalLight(0xffffff, 3);
   sun.castShadow = true;
@@ -77,7 +81,7 @@ function build(ctx) {
   sun.target.position.copy(centre); sun.position.copy(U.uSunDir.value).multiplyScalar(180).add(centre);
   scene.add(sun, sun.target);
 
-  if (/[?&]debug=1/.test(location.search)) { window.__barm = { scene, L, oaks, far, specs, U, sun }; console.log('oaks', JSON.stringify({ near: oaks.trees.slice(0, 3), sprigs: Object.fromEntries(Object.entries(oaks).filter(([k]) => k.startsWith('sprigs'))), far: far.map((f) => f.count) })); }
+  if (/[?&]debug=1/.test(location.search)) { window.__barm = { scene, L, oaks, far, specs, U, sun, camPos, look }; console.log('oaks', JSON.stringify({ near: oaks.trees.slice(0, 3), sprigs: Object.fromEntries(Object.entries(oaks).filter(([k]) => k.startsWith('sprigs'))), far: far.map((f) => f.count) })); }
 
   const C = { sun: new Color('#fff0d8'), moon: new Color('#a9bde8'), skyDay: new Color('#c9d9ec'), gDay: new Color('#5d6338'), skyNight: new Color('#5a74a8'), gNight: new Color('#0c110c') };
   const hz = new Color();
@@ -94,12 +98,16 @@ function build(ctx) {
     flock: { yMin: 14, yMax: 34, zMin: -140, zMax: -70 },
     update(t) {
       U.uTime.value = t;
-      // the shadow map (three near oaks, leaf by leaf) is redrawn every fourth frame: the crowns move slowly
-      if (frameNo++ % 4 === 0) renderer.shadowMap.needsUpdate = true;
+      // the shadow map (three near oaks, leaf by leaf)
+      if (frameNo < 3) renderer.shadowMap.needsUpdate = true;
+      else if (frameNo === 3) for (const m of oaks.shadowOnly) m.visible = false;   // back-of-crown sprays: only for the shadow
+      frameNo++;   // drawn once: the crowns sway too little to see it in their shadows
       if (!glareDone) dimGlare();
     },
     applyColors(col, night) {
       U.uNight.value = night;
+      // under the moon the outer grass is lost in the dark: draw the nearer two thirds of it
+      for (const [m, n] of mead.userData.far || []) m.count = Math.round(n * (1 - 0.4 * night));
       hz.copy(col.sky3).lerp(col.sky2, 0.2); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.0006, 0.0009, night);
       const { hemi, back, key } = lights;
