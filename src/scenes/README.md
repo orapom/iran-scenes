@@ -10,6 +10,10 @@ export default {
 };
 ```
 
+A place outside Iran has no province: its entry in `src/places.js` has `country` (two letters, e.g. `'IQ'`) instead,
+and its label leaves `province` out (`label: { city: 'نجف', place: 'حرم امام علی (ع)' }`). The pages show the city and
+country, or the sea for a place in open sea (`sea` in places.js), from `where()` in `src/places.js`.
+
 ## Two states: today and complete
 
 A historic place may have two states: `today` (as it stands now) and `complete` (the place whole, in its prime; a

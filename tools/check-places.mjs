@@ -1,13 +1,15 @@
-// Checks every place in src/places.js against the borders: the point lies in its province (Natural Earth) and in its
-// county (OCHA 2019), or, for a place on an island or at sea, on that island's outline or in the water. Also checks the
-// map projection with known cities. Prints a table.
-//   node tools/check-places.mjs <ne_10m_admin_1.geojson> <irn_admin2.geojson> <ne_10m_ocean.geojson> [old-places.json]
-// (sources: see tools/make-map.mjs and tools/make-counties.mjs; old-places.json: [{id, lat, lon}] to show what moved)
+// Checks every place in src/places.js against the borders: a place in Iran lies in its province (Natural Earth), and, when
+// a county border file is given, in its county; a place on an island or at sea, on that island's outline or in the water;
+// a place abroad, in its country (Natural Earth admin-0). Also checks the map projection with known cities. Prints a table.
+//   node tools/check-places.mjs <ne_10m_admin_1.geojson> <ne_10m_ocean.geojson> [ne_10m_admin_0_countries.geojson] [counties.geojson] [old-places.json]
+// (sources: see tools/make-map.mjs and tools/make-region.mjs; pass - to skip a file. The county file is only read here,
+// never shipped: any county border geojson with adm2_name / adm2_name1 properties. old-places.json: [{id, lat, lon}] to show
+// what moved)
 import { readFileSync } from 'node:fs';
 import { PLACES } from '../src/places.js';
 import { project } from '../src/map/project.js';
 
-const [neP, ochaP, oceanP, oldP] = process.argv.slice(2);
+const [neP, oceanP, adm0P, ochaP, oldP] = process.argv.slice(2).map((a) => (a === '-' ? '' : a));
 const J = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const polysOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
 const inRing = (r, x, y) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
@@ -24,7 +26,8 @@ function edgeKm(g, x, y) {
 }
 const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 const prov = Object.fromEntries(J(neP).features.filter((f) => f.properties.adm0_a3 === 'IRN').map((f) => [slug(f.properties.name), f.geometry]));
-const counties = J(ochaP).features;
+const counties = ochaP ? J(ochaP).features : [];
+const countries = adm0P ? J(adm0P).features : [];
 const ocean = J(oceanP).features[0].geometry;
 const old = oldP ? Object.fromEntries(J(oldP).map((o) => [o.id, o])) : {};
 const ISL = J(new URL('../src/map/islands.json', import.meta.url)).islands;
@@ -33,13 +36,21 @@ const norm = (s) => (s || '').toLowerCase().replace(/[^a-z]/g, '');
 const rows = []; let bad = 0;
 for (const p of PLACES) {
   const o = old[p.id], moved = o ? km(o.lat, o.lon, p.lat, p.lon) : 0;
+  if (!p.province) { // abroad, or in open sea: its country, or the water
+    const sea = inGeom(ocean, p.lon, p.lat), c = countries.find((f) => inGeom(f.geometry, p.lon, p.lat))?.properties;
+    const got = c ? (c.ISO_A2_EH !== '-99' ? c.ISO_A2_EH : c.ISO_A2) : '';
+    const ok = p.sea ? (sea ? 'sea (ok)' : 'NO (not at sea)') : !countries.length ? 'not checked' : got === (p.country || 'IR') ? `yes (${got})` : `NO (${got || 'none'})`;
+    if (ok.startsWith('NO')) bad++;
+    rows.push([p.id, o ? `${o.lat.toFixed(4)},${o.lon.toFixed(4)}` : '', `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`, moved.toFixed(1) + ' km', ok, 'n/a']);
+    continue;
+  }
   const inProv = inGeom(prov[p.province], p.lon, p.lat);
   const cHere = counties.find((f) => inGeom(f.geometry, p.lon, p.lat));
   const sea = inGeom(ocean, p.lon, p.lat);
   const want = p.county ? [p.county.en, p.county.y2019?.en].filter(Boolean) : [];
   const wantFa = p.county ? [p.county.fa, p.county.y2019?.fa].filter(Boolean).map((s) => s.replace(/[\s\u200c]/g, '')) : [];
   let provOk = inProv ? 'yes' : sea ? 'sea' : 'NO';
-  let countyOk = !p.county ? (p.imaginary ? 'n/a' : 'missing') : cHere ? (want.some((w) => norm(w) === norm(cHere.properties.adm2_name)) || wantFa.includes((cHere.properties.adm2_name1 || '').replace(/^شهرستان\s*/, '').replace(/[\s\u200c]/g, '')) ? 'yes' : `NO (${cHere.properties.adm2_name})`) : sea ? 'sea' : 'NO (none)';
+  let countyOk = !counties.length ? 'not checked' : !p.county ? (p.imaginary ? 'n/a' : 'missing') : cHere ? (want.some((w) => norm(w) === norm(cHere.properties.adm2_name)) || wantFa.includes((cHere.properties.adm2_name1 || '').replace(/^شهرستان\s*/, '').replace(/[\s\u200c]/g, '')) ? 'yes' : `NO (${cHere.properties.adm2_name})`) : sea ? 'sea' : 'NO (none)';
   // a point at sea that should be on an island: say how far the nearest land of its county is
   if (!cHere && p.county && !p.atSea) {
     const f = counties.find((c) => want.some((w) => norm(w) === norm(c.properties.adm2_name)));

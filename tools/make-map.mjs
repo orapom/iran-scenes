@@ -5,27 +5,17 @@
 //   curl -sSLo /tmp/ocean.geojson $B/ne_10m_ocean.geojson
 //   curl -sSLo /tmp/minor.geojson $B/ne_10m_minor_islands.geojson
 //   node tools/make-map.mjs /tmp/adm1.geojson /tmp/ocean.geojson /tmp/minor.geojson
-// The projection lives in src/map/project.js, so pins use the same one. Counties: tools/make-counties.mjs.
+// The projection lives in src/map/project.js, so pins use the same one. The countries around: tools/make-region.mjs.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { project, VIEW } from '../src/map/project.js';
+import { simplify as simplifyDP } from './simplify.mjs';
 
 const [admPath, oceanPath, minorPath] = process.argv.slice(2);
 const src = JSON.parse(readFileSync(admPath, 'utf8'));
 const slug = (s) => s.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '');
 const TOL = 0.6; // simplification tolerance in SVG units
 
-export function simplify(pts, tol = TOL) { // Douglas–Peucker
-  if (pts.length < 4) return pts;
-  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
-  const st = [[0, pts.length - 1]];
-  while (st.length) {
-    const [a, b] = st.pop(); let md = 0, mi = -1;
-    const [ax, ay] = pts[a], [bx, by] = pts[b], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1;
-    for (let i = a + 1; i < b; i++) { const d = Math.abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L; if (d > md) { md = d; mi = i; } }
-    if (md > tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
-  }
-  return pts.filter((_, i) => keep[i]);
-}
+const simplify = (pts, tol = TOL) => simplifyDP(pts, tol);
 const path = (pts) => 'M' + pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join('L') + 'Z';
 const polysOf = (g) => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates);
 

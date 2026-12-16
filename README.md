@@ -1,6 +1,6 @@
 # Iran in 3D · ایران سه‌بعدی
 
-Real-looking, real-time 3D scenes of Iran: one place for each of the 31 provinces, each from one fixed view, by day and by night, with a flock of birds and the moon. Open the map, click a place.
+Real-looking, real-time 3D scenes of Iran: at least one place for each of the 31 provinces, its seas and islands, and places in the lands around it, each from one fixed view, by day and by night, with a flock of birds and the moon. Open the map, click a place.
 
 **Site:** https://orapom.github.io/iran-scenes/
 
@@ -63,8 +63,9 @@ Add `?debug=1` to a scene page to get `window.__view.frame()` (one frame, ms) in
 - `src/engine.js`: renderer, sky, stars, clouds, lights, birds, moon, day/night.
 - `src/scenes/<id>.js` (+ `src/scenes/<id>/`): one place. Contract in `src/scenes/README.md`.
 - `src/places.js`: every place: names in Persian and English, province and county, map pin, age, reference photos.
-- `src/map/`: the projection, province and sea shapes, the islands of the Persian Gulf. Made by `tools/make-map.mjs`;
-  `tools/check-places.mjs` checks every pin against its province and county.
+- `src/map/`: the projection, province and sea shapes, the islands of the Persian Gulf (`tools/make-map.mjs`), and
+  the countries around Iran, loaded when one zooms out (`tools/make-region.mjs`);
+  `tools/check-places.mjs` checks every pin against its province or country.
 - `src/view.js`: the public entry; `LOADERS` lists the built scenes.
 - `src/pages/`, `site/`: the map and the scene pages.
 

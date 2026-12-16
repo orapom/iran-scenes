@@ -5,7 +5,7 @@
 //   OUT=dist-damavand node tools/build.mjs damavand   into another folder (so several builds can run side by side)
 import { build } from 'esbuild';
 import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
-import { PLACES } from '../src/places.js';
+import { PLACES, where, countryOf } from '../src/places.js';
 
 const only = process.argv[2];
 const D = process.env.OUT || 'dist';
@@ -23,7 +23,11 @@ writeFileSync(`${D}/.nojekyll`, '');
 const tpl = readFileSync('site/scene.html', 'utf8');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });
-  writeFileSync(`${D}/${p.id}/index.html`, tpl.replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => String(b ? p[a][b] : p[a])));
+  // {{where.en}}: city and province (or country, or sea); {{loc.en}}: the same, ending in the country
+  const v = { ...p, where: { fa: where(p, 'fa', { county: false }), en: where(p, 'en', { county: false }) } };
+  v.loc = { en: v.where.en + (countryOf(p) === 'IR' && p.province ? ', Iran' : '') };
+  const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  writeFileSync(`${D}/${p.id}/index.html`, tpl.replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => esc(b ? v[a]?.[b] : v[a])));
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
 console.log(`${D}: map + ${built.length} scene pages, ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);

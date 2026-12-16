@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Iran in 3D · ایران سه‌بعدی</title>
-<meta name="description" content="Real-looking 3D scenes of places all over Iran, by day and by night.">
+<meta name="description" content="Real-looking 3D scenes of places in Iran, its seas and the lands around it, by day and by night.">
 <link rel="stylesheet" href="./style.css">
 <script>try{var t=new URLSearchParams(location.search).get('theme')||localStorage.getItem('iran-scenes.theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day');document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body class="mapp">
-<header><div><h1>Iran in 3D<span lang="fa">ایران سه‌بعدی</span></h1><p>Places of Iran and its seas, by day and by night. <span id="count"></span> built.</p></div><div class="grow"></div><button class="btn" id="themebtn" type="button" aria-label="Day or night"></button></header>
-<div class="mapwrap"><svg id="map" role="group" aria-label="Map of Iran's provinces: choose a province to see its places"></svg><div id="tip" hidden></div><aside id="panel" hidden></aside></div>
+<header><div><h1>Iran in 3D<span lang="fa">ایران سه‌بعدی</span></h1><p>Places in Iran, its seas and the lands around it, by day and by night. <span id="count"></span> built.</p></div><div class="grow"></div><button class="btn" id="themebtn" type="button" aria-label="Day or night"></button></header>
+<div class="mapwrap"><svg id="map" role="group" aria-label="Map of Iran's provinces and the countries around: choose a province or a country to see its places"></svg><div id="tip" hidden></div><aside id="panel" hidden></aside></div>
+<nav id="filters" aria-label="Show only · فقط"></nav>
 <section id="list"></section>
-<footer>three.js, every texture drawn in code. Public domain (CC0): use them anywhere, change them, add places. Province borders, coasts and seas: Natural Earth (public domain).</footer>
+<footer>three.js, every texture drawn in code. Public domain (CC0): use them anywhere, change them, add places. Province and country borders, coasts and seas: Natural Earth (public domain); borders as the data draws them, dashed where it marks them disputed.</footer>
 <script type="module" src="./assets/map.js"></script>
 </body>
 </html>

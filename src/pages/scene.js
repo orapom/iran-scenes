@@ -2,6 +2,7 @@
 // ?embed=1 shows only the scene (for iframes); ?theme=day|night picks the time; ?era=today|complete picks the state of a
 // scene that has two (then a switch beside the theme button changes it, cross-fading, without reloading).
 import { show, PLACES, byId, LOADERS, erasOf } from '../view.js';
+import { where } from '../places.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
 import { ageTagged, reconstructionText } from './age.js';
 
@@ -25,13 +26,13 @@ else {
   // the age in one quiet line per language; a phone leaves out the era to keep it short
   const line = (lang) => { const a = ageTagged(p.age, lang); return a.length ? `<small class="age" lang="${lang}"${lang === 'fa' ? ' dir="rtl"' : ''}>${a.map((x, i) => `<span class="a-${x.k}">${i ? ' · ' : ''}${x.t}</span>`).join('')}</small>` : ''; };
   ui.innerHTML = `
-    <a class="btn back" href="../" title="Map of Iran / نقشه ایران">← <span>Map</span></a>
+    <a class="btn back" href="../" title="Map / نقشه">← <span>Map</span></a>
     <div class="tr">
       ${eras ? `<div class="era" role="radiogroup" aria-label="State of the place / وضعیت">${eras.map((e) => `<button type="button" role="radio" data-era="${e}"><b lang="fa">${ERA_NAME[e]?.fa || e}</b><span>${ERA_NAME[e]?.en || e}</span></button>`).join('')}</div>` : ''}
       <button class="btn theme" type="button" aria-label="Day or night"></button>
       ${eras ? '<p class="recon" hidden><span lang="fa" dir="rtl"></span><span class="en"></span></p>' : ''}
     </div>
-    <div class="label" tabindex="0"><b lang="fa" dir="rtl">${p.fa.place}</b><span lang="fa" dir="rtl">${p.fa.city}، استان ${p.fa.province}</span><i>${p.en.place} · ${p.en.city}, ${p.en.province}</i>${line('fa')}${line('en')}${p.age?.note ? `<small class="age anote" lang="fa" dir="rtl">${p.age.note.fa}</small><small class="age anote" lang="en">${p.age.note.en}</small>` : ''}</div>
+    <div class="label" tabindex="0"><b lang="fa" dir="rtl">${p.fa.place}</b><span lang="fa" dir="rtl">${where(p, 'fa', { county: false })}</span><i>${p.en.place} · ${where(p, 'en', { county: false })}</i>${line('fa')}${line('en')}${p.age?.note ? `<small class="age anote" lang="fa" dir="rtl">${p.age.note.fa}</small><small class="age anote" lang="en">${p.age.note.en}</small>` : ''}</div>
     ${built.length > 1 ? `<nav class="pn"><a class="btn" href="../${prev.id}/" title="${prev.en.place}">‹</a><a class="btn" href="../${next.id}/" title="${next.en.place}">›</a></nav>` : ''}`;
   document.body.append(ui);
   const tb = ui.querySelector('.theme');

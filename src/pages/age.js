@@ -1,6 +1,7 @@
 // How old a place is, in words, from its `age` in src/places.js. Used by the map and by each scene page.
 //   age: { from, to?, approx?, ma?, kind: 'built' | 'natural' | 'living' | 'imaginary', era: { fa, en }, note?: { fa, en },
-//          end?: { year, fa, en } (e.g. the year a ship sank), completeYear? }
+//          end?: { year, fa, en } (e.g. the year a ship sank), first?: { year, approx? } (the first building on the spot,
+//          when the standing one is later), completeYear? }  kind 'used': a cemetery, in use since `from`.
 // Years are astronomical (515 BC = -514, no year 0); `ma` is millions of years ago (a number, or [older, younger]) for
 // rocks and volcanoes. "How long ago" is worked out from the current year, as loosely as the date itself is known.
 const FA = '۰۱۲۳۴۵۶۷۸۹';
@@ -65,10 +66,12 @@ export function ageTagged(age, lang, now = new Date().getFullYear()) {
     return tag([fa ? 'پدیدهٔ طبیعی' : 'Natural', ge], ['made', 'era']);
   }
   if (age.from == null) return tag([era], ['era']);
-  const lead = age.kind === 'living' ? (fa ? 'سکونت از ' : 'Lived in since ') : (fa ? 'ساخت: ' : 'Built ');
+  const lead = age.kind === 'living' ? (fa ? 'سکونت از ' : 'Lived in since ') : age.kind === 'used' ? (fa ? 'در کاربرد از ' : 'In use since ') : (fa ? 'ساخت: ' : 'Built ');
+  // the first building on the spot, when the one standing is later: "First built 786"
+  const first = age.first ? (fa ? 'نخستین بنا: ' : 'First built ') + yearText({ from: age.first.year, approx: age.first.approx }, lang) : '';
   // an end, such as the year a ship sank: "Sank 1983"
   const end = age.end ? (fa ? `${age.end.fa}: ${yearText({ from: age.end.year }, lang)}` : `${age.end.en} ${yearText({ from: age.end.year }, lang)}`) : '';
-  return tag([lead + yearText(age, lang), end, era, agoText(age, lang, now)], ['made', 'end', 'era', 'ago']);
+  return tag([lead + yearText(age, lang), first, end, era, agoText(age, lang, now)], ['made', 'first', 'end', 'era', 'ago']);
 }
 export const ageLine = (age, lang, now) => ageParts(age, lang, now).join(' · ');
 export const ageNote = (age, lang) => (age?.note ? age.note[lang] : '');

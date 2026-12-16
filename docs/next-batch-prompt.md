@@ -82,7 +82,8 @@ batch so nothing is lost.
   Places that stand complete today have one state.
 - The map: counties (shahrestan) as a second level under each province, and every place's coordinates verified.
 - Every place shows when it was made, its era and how long ago, on the map and on its page (natural places: geological age if known).
-- The sea (60 entries in all): persian-gulf, caspian-sea, raffaello-wreck (the liner sunk off Bushehr), carrier-wreck (imaginary,
+- The sea (60 entries in all): persian-gulf, caspian-sea, raffaello-wreck (the liner sunk off Bushehr), carrier-wreck (imaginary, in the Sea of Oman
+  about 500 km from the Strait of Hormuz, publish it together with or after site-region because the map must zoom out to it,
   always labelled so, no ship name or number), and every Iranian island in the Persian Gulf: 17 more besides hormuz-island, then any
   small ones the map work finds.
 - Workers: one account only, as the owner set it up. The second coding agent was tried once (akbarieh-garden); the owner decided it does not build.
@@ -98,3 +99,24 @@ houses in a separate tier), falak-ol-aflak (tower shapes, paved approach), taq-e
 si-o-se-pol, golestan-palace, dowlatabad-garden, takht-e-soleyman, soltaniyeh, tomb-of-ferdowsi, persepolis,
 akbarieh-garden, sabalan. Findings not yet checked against photos: damavand, alamut-castle, chogha-zanbil, hormuz-island,
 lut-kaluts. Masuleh needs a new review (the old one predates its last two passes). Details: LATER.md in each worker folder.
+
+Status 16 Dec, 08:00: 20 scenes live (new: narges-plain, dasht-e-barm, both after a second pass). raffaello-wreck pass 1 was not published (the liner
+could not be recognised); pass 2 is first in the queue, then carrier-wreck, site-region and the holy places.
+
+## 3D relief map (asked for 16 Dec 2026)
+A 2D / 3D switch on the map page: real terrain of Iran and the other countries with scenes, from public-domain elevation data,
+equal-area, with a height factor that can be set to true scale. Runs after site-region. Not started.
+
+## Scope for now (owner, 16 Dec 2026)
+Only three more scenes (raffaello-wreck, carrier-wreck, imam-reza-shrine) and the map (region map, then the 3D relief map). Then STOP and wait
+for the owner. The other 19 of the 42, and the corrections to older scenes, wait too.
+
+## Outside reviews and refining (owner, 16 Dec 2026)
+Every scene gets at least one outside review, saved as soon as it is written, and then a refine round. After the three scenes and the map,
+the 20 live scenes are refined in this order: narges-plain, dasht-e-barm, kandovan, falak-ol-aflak, taq-e-bostan, si-o-se-pol, golestan-palace, dowlatabad-garden, takht-e-soleyman, soltaniyeh, tomb-of-ferdowsi, persepolis, akbarieh-garden, sabalan, alamut-castle, damavand, lut-kaluts, chogha-zanbil, hormuz-island, masuleh.
+New scenes stay paused until the owner says continue.
+
+## THE RULE FROM NOW ON (owner, 16 Dec 2026; replaces the limits and batch plans above)
+One scene a week, done fully: build, outside review, refine, until it is good. The map may be worked on any time. Refining a live scene
+counts as that week's scene. This week (from 16 Dec): raffaello-wreck and, as a one-time exception by the owner, carrier-wreck (publish with or after the
+region map); from 23 Dec: imam-reza-shrine, then the live scenes in the refine order, then the other new scenes.
