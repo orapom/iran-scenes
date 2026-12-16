@@ -25,6 +25,7 @@ Real-looking, real-time 3D scenes of Iran: one place for each of the 31 province
 | ✓ | Yazd | Dowlatabad Garden |
 | ✓ | South Khorasan | Akbarieh Garden |
 | ✓ | Fars | The narcissus plain near Kazerun |
+| ✓ | Fars | Dasht-e Barm, the oak plain |
 | … | 13 more | see `src/places.js` |
 
 Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.
