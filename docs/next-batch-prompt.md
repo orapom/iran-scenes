@@ -122,3 +122,6 @@ counts as that week's scene. This week (from 16 Dec): raffaello-wreck and, as a 
 region map); from 23 Dec: imam-reza-shrine, then the live scenes in the refine order, then the other new scenes.
 
 Status 16 Dec, 14:00: the region map and raffaello-wreck (pass 3) are published: 21 scenes live. Running: carrier-wreck and site-terrain (3D map).
+
+Status 16 Dec, 14:30: carrier-wreck (pass 2, after its outside review) is published: 22 scenes live. Next scene: imam-reza-shrine, from 23 Dec.
+Running: site-terrain (3D map); then site-iranica (the list of the wider Iranian world, list and map only).
