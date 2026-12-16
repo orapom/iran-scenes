@@ -16,11 +16,12 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const L = 337, DECK = 31.5, DECK_UNDER = 29.6, HANGAR_DECK = 21.5, WL = 12;
-// the hole: on the port side, forward of the port lift, at and just above where the water now stands
-export const HOLE = { x: 95, y: 18.0, rx: 7.5, ry: 5.2 };
+// the hole: on the port side forward of the angled deck's step, torn out at the hangar's level (the blast came from the
+// hangar), a few metres above where the sea now stands
+export const HOLE = { x: 226, y: 20.5, rx: 8.0, ry: 5.0 };
 export const PORT_LIFT = { x0: 112, x1: 138 };
 export const STBD_LIFTS = [{ x0: 88, x1: 114 }, { x0: 145, x1: 171 }];
-export const ISLAND = { x0: 61, x1: 87, z0: 19.5, z1: 29.5 };
+export const ISLAND = { x0: 64, x1: 84, z0: 20.5, z1: 30.5 };   // 20 m long, 10 m wide
 // the torn hole's ragged edge: radius (in units of rx, ry) as a function of the angle round its centre, shared by the
 // steel shader (which cuts the plating away inside it) and the bent-out petals of plate round it (hole.js)
 export const RIM = [[2, 0.06, 0.4], [3, 0.08, 1.9], [4, 0.05, 0.7], [5, 0.05, 2.8], [7, 0.035, 1.1], [9, 0.03, 4.0], [13, 0.02, 0.3]];
@@ -30,7 +31,7 @@ const RIM_GLSL = `float rimR(float a) { return 0.92 ${RIM.map(([k, A, p]) => `+ 
 // bays low in her side (port side only is seen). y0..y1 in metres above the keel; d: depth of the recess
 export const BAYS = [
   { side: -1, x0: 29, x1: 38, y0: 15.6, y1: 20.6, d: 4.5 }, { side: -1, x0: 47, x1: 57, y0: 15.6, y1: 20.6, d: 4.5 },
-  { side: -1, x0: 210, x1: 218, y0: 15.6, y1: 20.6, d: 4 }, { side: -1, x0: 242, x1: 250, y0: 15.6, y1: 20.6, d: 4 },
+  { side: -1, x0: 252, x1: 259, y0: 17.6, y1: 21.6, d: 4 }, { side: -1, x0: 272, x1: 278, y0: 18.6, y1: 22.0, d: 3.5 },
 ];
 
 // ------------------------------------------------------------------ the shape
@@ -54,14 +55,17 @@ export function hb(x, y) {
 }
 
 // the flight deck seen from above, port side first (z < 0), from the stern round by the bow to the starboard quarter
+// The bow is BLUNT, as every photo from above shows: a broad square-cut front edge some 33 m wide carrying the two bow
+// catapults, the port edge running straight aft from it to the angled deck's step, the starboard edge widening gently.
 export const OUTLINE = [
-  [1, -28], [30, -31.5], [100, -37.5], [150, -42], [186, -46.5], [195, -46], [201, -38], [206, -30], [214, -24.5],
-  [260, -22.5], [300, -20], [322, -16.5], [333, -12], [337, -6], [337, 9], [334, 13.5], [318, 18.5], [292, 24],
+  [1, -28], [30, -31.5], [100, -37.5], [150, -42], [186, -46.5], [195, -46], [199, -40], [203, -31], [210, -24.5],
+  [260, -22], [305, -20], [330, -18.5], [336, -17.5], [337, -16.5], [337, 15], [335, 16.5], [318, 19.5], [292, 24],
   [262, 28.5], [225, 31.5], [176, 31.5], [20, 31.5], [4, 29.5], [1, 25],
 ];
 // the flight deck slab itself: cut back at the stern (the round-down is its own curved piece, overhanging the transom)
 // and notched where the port lift has been lowered to the hangar deck
-export const DECK_SHAPE = [[6, -28.6], ...OUTLINE.slice(1, 3), [112, -38.58], [112, -24.2], [138, -24.2], [138, -40.92], ...OUTLINE.slice(3, 22), [6, 30.1]];
+// (the port lift stands raised, level with the deck: it is part of the outline, its seams painted in deck.js)
+export const DECK_SHAPE = [[6, -28.6], ...OUTLINE.slice(1, 22), [6, 30.1]];
 export function outlineZ(x, side) {   // the deck edge at x, on one side (-1 port, +1 starboard)
   if (x < 1) x = 1;
   const pts = side < 0 ? OUTLINE.slice(0, 15) : OUTLINE.slice(14).reverse();
@@ -160,7 +164,7 @@ function recess(x0, x1, y0, y1, zOut, zIn) {
 }
 
 function bulbGeometry() {
-  const g = new SphereGeometry(1, 40, 20); g.scale(10.5, 3.9, 3.3); g.translate(318.5, 5.2, 0);
+  const g = new SphereGeometry(1, 40, 20); g.scale(8.0, 3.6, 3.1); g.translate(315.5, 5.0, 0);
   return g;
 }
 
@@ -218,7 +222,7 @@ function roundDownGeometry() {
 
 // the port lift, lowered to the hangar deck: a 26 x 16 m platform hanging on the hull's side, its guide rails and
 // the girders under it; drawn with its top at the flight deck's height and moved down as one
-const LIFT_DROP = HANGAR_DECK + 0.1 - DECK;
+const LIFT_DROP = 0;
 function liftGeometry() {
   const x0 = PORT_LIFT.x0 + 0.4, x1 = PORT_LIFT.x1 - 0.4, zi = -24.4;
   const sh = new Shape(); [[x0, zi], [x1, zi], [x1, outlineZ(x1, -1) + 0.2], [x0, outlineZ(x0, -1) + 0.2]].forEach(([x, z], i) => (i ? sh.lineTo(x, -z) : sh.moveTo(x, -z)));
@@ -231,8 +235,8 @@ function liftGeometry() {
 function liftGear() {
   const parts = [], b = (sx, sy, sz, x, y, z, rx = 0) => { const g = new BoxGeometry(sx, sy, sz); g.rotateX(rx); g.translate(x, y, z); parts.push(g); };
   // girders under the platform, across and along
-  for (let x = PORT_LIFT.x0 + 2; x < PORT_LIFT.x1 - 1; x += 5.5) b(0.5, 1.1, 14.5, x, HANGAR_DECK - 1.5, -31.8);
-  b(PORT_LIFT.x1 - PORT_LIFT.x0 - 1, 1.1, 0.5, (PORT_LIFT.x0 + PORT_LIFT.x1) / 2, HANGAR_DECK - 1.5, -38.2);
+  for (let x = PORT_LIFT.x0 + 2; x < PORT_LIFT.x1 - 1; x += 5.5) b(0.5, 1.1, 14.5, x, DECK_UNDER - 1.0, -31.8);
+  b(PORT_LIFT.x1 - PORT_LIFT.x0 - 1, 1.1, 0.5, (PORT_LIFT.x0 + PORT_LIFT.x1) / 2, DECK_UNDER - 1.0, -38.2);
   // the guide rails and their trunks up the hull to the flight deck, either side of the door
   for (const x of [PORT_LIFT.x0 - 0.6, PORT_LIFT.x1 + 0.6]) { b(1.2, DECK - HANGAR_DECK + 3, 1.6, x, (DECK + HANGAR_DECK) / 2 - 1.5, -24.6); b(0.5, 2.2, 3.2, x, DECK - 3.5, -26.4); }
   // the door's head: the deep beam over the opening, with its shadowed underside
@@ -335,7 +339,7 @@ const STEEL_GLSL = /* glsl */`
     vec2 plate = floor(vec2(q.x / 8.0, q.y / 2.6));
     float pv = fract(sin(dot(plate, vec2(12.9898, 78.233))) * 43758.5453);
     float big = hn(q * 0.004 + 0.1), mid = hn(q * 0.03), fine = texture2D(uNoise, q * 0.4).g;
-    vec3 c = vec3(0.47, 0.5, 0.53) * (0.9 + 0.12 * pv + 0.16 * (big - 0.5) + 0.08 * (fine - 0.5));
+    vec3 c = vec3(0.36, 0.38, 0.405) * (0.9 + 0.12 * pv + 0.16 * (big - 0.5) + 0.08 * (fine - 0.5));
     float patchy = smoothstep(0.6, 0.66, hn(floor(q / vec2(6.0, 3.0)) * 0.11 + 0.37));
     c = mix(c, c * vec3(0.84, 0.87, 0.9), patchy * 0.8);
     // welds between the plates
@@ -487,21 +491,22 @@ export function buildHull(U, deckTex, underwater) {
         uniform sampler2D uNoise;
         #endif`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+        diffuseColor.rgb *= 0.62;   // the non-skid is dark: darker than the haze-grey hull in every photo from above
         if (vSide > 0.5) diffuseColor.rgb = vec3(0.16, 0.165, 0.17) * (0.8 + 0.4 * texture2D(uNoise, vDL.xy * vec2(0.05, 0.6)).r);
         float s = 0.0;
         for (int i = 0; i < 4; i++) { vec4 S = uSoot[i]; if (S.w <= 0.0) continue; vec3 d = vDL - S.xyz; s = max(s, exp(-dot(d.xz, d.xz) / (S.w * S.w * 2.2))); }
         s *= 0.7 + 0.5 * texture2D(uNoise, vDL.xz * 0.05).g;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.02), clamp(s, 0.0, 1.0));
-        // wet: the low (port) side and the forward deck, washed by the sea and the sprinklers
-        float wet = clamp(smoothstep(uWet.x, uWet.y, vDL.x) + smoothstep(uWet.z, uWet.w, -vDL.z) * 0.7, 0.0, 1.0) * smoothstep(0.3, 0.6, texture2D(uNoise, vDL.xz * 0.02).b + 0.2);
+        // wet: the after deck the sea is washing over, and the low port side next to it
+        float wet = clamp(smoothstep(uWet.y, uWet.x, vDL.x) + smoothstep(uWet.z, uWet.w, -vDL.z) * 0.7 * smoothstep(uWet.y + 80.0, uWet.x, vDL.x), 0.0, 1.0) * smoothstep(0.1, 0.8, texture2D(uNoise, vDL.xz * 0.013).b + 0.2);
         diffuseColor.rgb *= 1.0 - 0.45 * wet;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.12, wet * 0.9);`);
+        roughnessFactor = mix(roughnessFactor, 0.32, wet * 0.8);`);
   };
   const deckUW = underwater(deckMat, U, { tag: 'deck' });
   const deck = new Mesh(deckGeometry(), deckUW); group.add(deck);
   group.add(new Mesh(roundDownGeometry(), deckUW));
-  const lift = new Mesh(liftGeometry(), deckUW); lift.position.y = LIFT_DROP; group.add(lift);
+  // (the port lift is raised: its platform is part of the deck slab; the open door into the hangar shows under it)
 
   // the hangar inside: dark, lit by the fire burning in it behind the port lift's door and by the hole's fire
   const hangarMat = underwater(new MeshStandardMaterial({ color: 0x18191a, roughness: 0.9, side: BackSide }), U, { tag: 'hang' });

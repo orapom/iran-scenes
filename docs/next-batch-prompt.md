@@ -127,3 +127,5 @@ Status 16 Dec, 14:30: carrier-wreck (pass 2, after its outside review) is publis
 Running: site-terrain (3D map); then site-iranica (the list of the wider Iranian world, list and map only).
 
 Status 16 Dec, 14:45: the 3D relief map is published (2D / 3D switch on the map page). Next map jobs: site-iranica (running), then site-terrain-polish.
+
+Status 16 Dec, 15:25: carrier-wreck pass 4 (seen from above the bow, sinking by the stern) is published; pass 5 polishes it.

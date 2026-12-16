@@ -7,7 +7,7 @@
 // of time on a 16-event cycle, so a still frame (reduced motion) is one moment of it and the loop has no seam.
 import {
   Group, Mesh, InstancedMesh, MeshStandardMaterial, Matrix4, Vector3, Quaternion, Euler, Points, BufferGeometry,
-  Float32BufferAttribute, ShaderMaterial, AdditiveBlending, NormalBlending, Color, MathUtils,
+  Float32BufferAttribute, ShaderMaterial, AdditiveBlending, NormalBlending, Color, MathUtils, PlaneGeometry,
 } from 'three';
 import { fighter, radarPlane, helicopter, tractor, crates, canister, raft } from './aircraft.js';
 import { DECK, outlineZ, L, HANGAR_DECK } from './hull.js';
@@ -22,29 +22,62 @@ const PARKED = [
   ['e', 56, 12, 175], ['h', 64, -6, 95], ['h', 96, 6, 160],
   ['t', 88, 13, 40], ['t', 140, 2, -70], ['c', 70, 4, 10], ['c', 196, 12, 30], ['k', 98, 16, 0],
   ['f', 14, -18, 160], ['f', 28, -22, 165],
+  // the starboard row forward of the lifts, tails out over the edge, running on towards the bow (the high side: still dry)
+  ['f', 246, 22.5, -130], ['f', 258, 21, -130], ['f', 270, 19.5, -128], ['f', 282, 17.5, -126], ['f', 294, 15, -124],
+  // aft, in the corner behind the island and on the stern
+  ['f', 24, 23, -140], ['f', 37, 23.5, -140], ['h', 12, 6, 180], ['f', 40, -12, 170],
+  // the street between the island and the landing area
+  ['f', 100, 11, -100], ['f', 112, 10.5, -100], ['e', 128, 11, -95], ['h', 46, 14, -90],
   // on the sunk forward deck: under the water now, still held by their chains
   ['f', 262, 10, 180], ['f', 280, 1, 170], ['f', 298, 12, 190], ['f', 250, -14, 30], ['e', 236, -4, 200], ['t', 270, -10, 60],
+  ['f', 304, -10, 200], ['f', 318, -4, 195], ['f', 228, -16, 40], ['f', 288, -14, 30], ['h', 312, 6, 170],
+  // the port bow row along the edge, tails out over the catwalk, as the photos from above show every edge packed
+  ['f', 232, -17.5, 120], ['f', 244, -17, 122], ['f', 256, -16.5, 124], ['f', 268, -16, 124], ['f', 280, -15.5, 126], ['f', 292, -15, 126],
+  ['f', 306, 13, -128], ['f', 318, 10, -130], ['h', 228, 24, -100], ['f', 160, 27, -135], ['f', 147, 27.5, -135],
+  // a pack in the middle of the deck (as owner-2 shows them): folded wings over each other, noses in, close together
+  ['f', 186, 2, -150], ['f', 192, 8, -148], ['f', 198, 14, -150], ['f', 204, 3, -152], ['f', 210, 9, -150], ['f', 216, 15, -148],
+  ['f', 222, 4, -150], ['f', 196, -4, 30], ['f', 208, -3, 28], ['e', 182, 15, -95],
+  // burnt out in the fires: black hulks, a tail fin down
+  ['b', 122, 2, -70], ['b', 134, 11, 40], ['b', 160, 22, -135], ['b', 171, 15, 120], ['b', 112, 12, 160],
+  // slid down into a heap against the low port edge aft, jumbled: [type, x, z, yaw, roll, pitch, lift]
+  ['f', 118, -35.5, -60, 0.35, 0.1, 0.6], ['f', 106, -34.5, 20, -0.25, 0.05, 0.5], ['f', 112, -31, 75, 0.5, -0.1, 1.4], ['t', 98, -34, 15, 0.3, 0, 0.3],
+  ['f', 92, -31.5, 140, -0.4, 0.15, 0.9], ['h', 126, -33, -30, 0.6, 0.1, 1.0], ['c', 101, -29, 30, 0.6, 0.3, 0.4],
 ];
 // the cycle: things that break loose. spawn [x, z] in ship coordinates, inside a fire, and a type
 // big things (aircraft, a tractor) alternate with small ones (canisters, crates), so something is always on its way
 // down while a big one goes only every 8 to 20 s
-const SPAWNS = [[32, 9], [40, 3], [45, 11], [35, 14], [152, 20], [160, 16], [46, 5], [156, 23], [60, -2], [150, 8], [28, -6], [140, 12]];
+const SPAWNS = [[132, 9], [140, 3], [124, 12], [136, 14], [170, 20], [176, 16], [146, 6], [168, 24], [186, 10], [160, 8], [196, 4], [150, 14]];
 const TYPES = ['f', 'k', 'h', 'c', 'f', 'k', 't', 'c', 'f', 'k', 'e', 'c'];
 const N_EV = 24, K = 12;
 
 export function buildCargo(ctx, S) {
   const { U, body, world, underwater, STILL } = S;
   const group = new Group();
-  const mat = underwater(new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 }), U, { tag: 'cargo' });
-  const geos = { f: fighter(true), e: radarPlane(), h: helicopter(), t: tractor(), c: crates(), k: canister(), r: raft() };
+  const mat = underwater(new MeshStandardMaterial({ vertexColors: true, color: 0xc4c4c4, roughness: 0.6, metalness: 0.15 }), U, { tag: 'cargo' });
+  const geos = { f: fighter(true), e: radarPlane(), h: helicopter(), t: tractor(), c: crates(), k: canister(), r: raft(), b: fighter(true) };
+  // burnt hulks: the same airframe, charred black and rust-brown, lying lower on burst tyres
+  const burnt = new MeshStandardMaterial({ vertexColors: true, color: 0x2a2420, roughness: 0.95, metalness: 0.1 });
 
   // ------------------------------------------------------------ parked (in ship coordinates)
   const m4 = new Matrix4(), q = new Quaternion(), e = new Euler(), v = new Vector3(), one = new Vector3(1, 1, 1);
   for (const type of Object.keys(geos)) {
     const list = PARKED.filter((p) => p[0] === type);
     if (!list.length) continue;
-    const im = new InstancedMesh(geos[type], mat, list.length);
-    list.forEach((p, i) => im.setMatrixAt(i, m4.compose(v.set(p[1], DECK, p[2]), q.setFromEuler(e.set(0, MathUtils.degToRad(p[3]), 0)), one)));
+    const im = new InstancedMesh(geos[type], type === 'b' ? burnt : mat, list.length);
+    list.forEach((p, i) => im.setMatrixAt(i, m4.compose(v.set(p[1], DECK + (p[6] || 0) - (type === 'b' ? 0.5 : 0), p[2]), q.setFromEuler(e.set(p[4] || 0, MathUtils.degToRad(p[3]), (p[5] || 0) + (type === 'b' ? -0.06 : 0), 'YXZ')), one)));
+    body.add(im);
+  }
+  // their shadows: soft dark ovals on the deck under each, pushed a little away from the sun (no shadow maps here)
+  {
+    const sh = PARKED.filter((p) => !p[4]);
+    const sz = { f: [15, 9.5], b: [15, 9.5], e: [16, 14], h: [13, 4.5], t: [4.2, 2.6], c: [3.5, 3], k: [1.5, 1], r: [3, 3] };
+    const g = new PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2);
+    const sm = new ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      uniforms: { uNight: U.uNight },
+      vertexShader: /* glsl */`varying vec2 vQ; void main() { vQ = position.xz * 2.0; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+      fragmentShader: /* glsl */`uniform float uNight; varying vec2 vQ; void main() { float r = dot(vQ, vQ); float a = exp(-r * 2.6) * 0.75 * (1.0 - 0.6 * uNight); gl_FragColor = vec4(0.0, 0.0, 0.0, a); }` });
+    const im = new InstancedMesh(g, sm, sh.length); im.renderOrder = 2;
+    sh.forEach((p, i) => { const [a, b] = sz[p[0]]; im.setMatrixAt(i, m4.compose(v.set(p[1] - 1.0, DECK + 0.04, p[2] + 1.6), q.setFromEuler(e.set(0, MathUtils.degToRad(p[3]), 0)), new Vector3(a, 1, b))); });
     body.add(im);
   }
 
@@ -62,8 +95,8 @@ export function buildCargo(ctx, S) {
 
   // ------------------------------------------------------------ caught half over the port edge, rocking
   const hanging = [
-    { g: geos.f, x: 52, tilt: -1.05, back: 2.6, rock: 0.03, ph: 0, yaw: 0.25 },
-    { g: geos.t, x: 104, tilt: -0.6, back: 0.6, rock: 0.04, ph: 1.7, yaw: -0.4 },
+    { g: geos.f, x: 172, tilt: -1.05, back: 2.6, rock: 0.03, ph: 0, yaw: 0.25 },
+    { g: geos.t, x: 152, tilt: -0.6, back: 0.6, rock: 0.04, ph: 1.7, yaw: -0.4 },
   ].map((h) => { const m = new Mesh(h.g, mat); body.add(m); return Object.assign(h, { m, z: outlineZ(h.x, -1) + 0.4 }); });
 
   // ------------------------------------------------------------ floating in the sea (world)
@@ -95,7 +128,9 @@ export function buildCargo(ctx, S) {
   const evT = []; { let acc = 0; for (const g2 of gaps) { evT.push(acc); acc += g2; } }
   const objs = TYPES.map((type) => { const m = new Mesh(geos[type], mat); m.visible = false; m.matrixAutoUpdate = false; group.add(m); return { m, type }; });
   // per event: where it starts, which way it slides (the deck's fall line, bent by buckled plates), how fast
-  const fallLine = new Vector3(Math.sin(0.113) * 0 + 0.51, 0, -0.86).normalize();
+  // the deck's fall line: straight down the world, seen in the ship's frame and laid flat on the deck (aft and to port)
+  S.pose.updateMatrixWorld(true);
+  const fallLine = new Vector3(0, -1, 0).transformDirection(new Matrix4().copy(S.body.matrixWorld).invert()); fallLine.y = 0; fallLine.normalize();
   const evs = [];
   for (let k = 0; k < N_EV; k++) {
     const j = k % K, sp = SPAWNS[j];

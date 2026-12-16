@@ -16,18 +16,18 @@ export function buildPours(ctx, S) {
   const list = [];
   const out = toWorld(0, 0, -1).sub(toWorld(0, 0, 0)).normalize();   // the ship's port side, in the world
   const fwd = toWorld(1, 0, 0).sub(toWorld(0, 0, 0)).normalize();
-  for (const x of [44, 57, 79, 88, 113, 151, 158]) {   // off the deck edge, where the scuppers and the gallery spill
+  for (const x of [84, 101, 118, 141, 158, 176, 190, 238, 262]) {   // off the deck edge, where the scuppers and the gallery spill
     const p = toWorld(x + (r() - 0.5) * 6, DECK_UNDER - 0.6, outlineZ(x, -1) + 0.3);
     if (p.y > 0.6) list.push({ p, v: out.clone().multiplyScalar(0.8 + r() * 3.0), w: 1.2 + r() * r() * 7, seed: r(), k: 0 });
   }
   for (let i = 0; i < 6; i++) {   // over the edge where the deck goes under: short, broad and white
-    const x = 172 + i * 5 + r() * 3, p = toWorld(x, DECK_UNDER, outlineZ(x, -1) - 1.0);
+    const x = 46 + i * 6 + r() * 3, p = toWorld(x, DECK_UNDER, outlineZ(x, -1) - 1.0);
     p.y = Math.max(p.y, 0.4) + 0.6;
     list.push({ p, v: out.clone().multiplyScalar(-2.5).addScaledVector(fwd, 0.5), w: 6 + r() * 4, seed: r(), k: 1 });
   }
-  for (let i = 0; i < 3; i++) {   // into the hole, over its lower rim
-    const p = toWorld(HOLE.x - 4 + i * 4, 0, -hb(HOLE.x, 12) - 1.5); p.y = 0.6;
-    list.push({ p, v: out.clone().multiplyScalar(-2.2), w: 3.5, seed: r(), k: 1 });
+  for (let i = 0; i < 3; i++) {   // out of the hole's lower rim: the fire-fighting water and what the hangar has shipped
+    const p = toWorld(HOLE.x - 4 + i * 4, HOLE.y - HOLE.ry * 0.8, -hb(HOLE.x, HOLE.y) - 0.6);
+    list.push({ p, v: out.clone().multiplyScalar(1.2), w: 1.8, seed: r(), k: 0 });
   }
   const N = list.length, a0 = new Float32Array(N * 4), a1 = new Float32Array(N * 4);
   list.forEach((s, i) => { a0.set([s.p.x, s.p.y, s.p.z, s.w], i * 4); a1.set([s.v.x, s.v.z, s.seed, s.k], i * 4); });
@@ -78,7 +78,7 @@ export function buildPours(ctx, S) {
   // ------------------------------------------------------------ air escaping from the drowned bow
   const NB = 2400, src = [], tmp = new Vector3();
   for (let i = 0; i < 400 && src.length < 56; i++) {   // vents on the sunk hull and deck, from the hole to the bow
-    const x = 90 + r() * 240, onDeck = r() < 0.45;
+    const x = 2 + r() * 110, onDeck = r() < 0.45;
     const p = onDeck ? toWorld(x, DECK, (r() - 0.6) * 60) : toWorld(x, 6 + r() * 22, -hb(x, 14) * (0.9 + r() * 0.1));
     if (p.y < -2) src.push(p);
   }
@@ -152,8 +152,8 @@ export function buildPours(ctx, S) {
         vec3 p = position + uOut * t * (0.6 + aS.z * 2.0) + vec3(sin(aS.y * 40.0), 0.0, cos(aS.y * 31.0)) * t * 0.8;
         p.y = max(0.0, v * t - 4.905 * t * t) + 0.1;
         vec4 mv = viewMatrix * modelMatrix * vec4(p, 1.0);
-        gl_PointSize = uPx * (0.6 + aS.z * 1.2 + t * 0.9) * 1800.0 / max(1.0, -mv.z);
-        vA = step(t, life) * (1.0 - t / life) * (0.3 + 0.4 * aS.x);
+        gl_PointSize = uPx * (0.6 + aS.z * 1.2 + t * 0.9) * 1300.0 / max(1.0, -mv.z);
+        vA = step(t, life) * (1.0 - t / life) * (0.05 + 0.1 * aS.x);
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`

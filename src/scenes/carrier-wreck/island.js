@@ -1,8 +1,8 @@
-// The island: small and set far aft on the starboard side, as on the newest class: a block of four levels with walls
-// leaning inwards, the navigation bridge's band of tilted windows and primary flight control looking aft over the
-// angled deck, the level of flat-faced radar arrays (one square face to each quarter, no rotating aerials), the
-// enclosed tapering mast with its platforms, yard and white radomes, and the tall pole. About 26 m long, 10 m wide,
-// ~27 m to the top deck and ~53 m to the pole's tip above the flight deck. No hull number, name or emblem on it.
+// The island: small and set far aft on the starboard side, as on the newest class and as close photos show it: ONE
+// compact block with walls sloping in, the big square flat radar faces set flush high in its walls (one to each
+// quarter, in pale frames), the bridge level with windows all round, a smaller upper level carrying white radomes at
+// its corners, and one thick enclosed mast with three platforms, a yard, dishes and whip aerials, the big dome and a
+// pole on top. 20 m long, 10 m wide, ~25 m to the upper level and ~45 m to the dome, ~49 m to the pole's tip. No hull number, name or emblem on it.
 // By night some of its amber floodlights still burn; others flicker and fail.
 import {
   BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group, BoxGeometry, CylinderGeometry,
@@ -34,77 +34,75 @@ export function buildIsland(U, underwater) {
   const { x0, x1, z0, z1 } = ISLAND, Y = DECK;
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
   const steel = [], dark = [], glass = [], white = [], radar = [];
-  // the block, in three steps
-  steel.push(frustum(x0, x1, z0, z1, Y, Y + 14.5, 0.9, 0.7));
-  steel.push(frustum(x0 + 1.2, x1 - 0.6, z0 + 0.9, z1 - 0.6, Y + 14.5, Y + 20.5, 0.7, 0.5));
-  steel.push(frustum(x0 + 2.5, x1 - 2.5, z0 + 1.2, z1 - 1.0, Y + 20.5, Y + 27, 0.8, 0.6));
-  // balconies and catwalks round each level
-  for (const [y, ix] of [[Y + 14.4, 0.4], [Y + 20.4, 1.0], [Y + 26.9, 2.2]]) {
-    steel.push(box(cx, y, z0 + ix * 0.6 - 0.2, x1 - x0 - ix * 1.2 + 1.2, 0.35, 1.6));
-    steel.push(box(cx, y, z1 - ix * 0.5 + 0.3, x1 - x0 - ix * 1.2 + 1.2, 0.35, 1.6));
-    steel.push(box(x1 - ix + 0.4, y, cz, 1.6, 0.35, z1 - z0 - 0.5));
-    dark.push(box(cx, y + 0.6, z0 + ix * 0.6 - 0.9, x1 - x0 - ix * 1.2 + 1.2, 1.0, 0.06));   // railings, seen as a dark line
-  }
-  // the lower block's own catwalk decks on its inboard and aft faces (the stacked ledges every photo shows), each with
-  // a shaded underside and a railing; vertical ladders and cable trunks between them
-  for (const y of [Y + 4.0, Y + 7.4, Y + 10.8]) {
-    const k = (y - Y) / 14.5 * 0.9;
-    steel.push(box(cx - 1.5, y, z0 + k - 0.55, x1 - x0 - 5, 0.3, 1.2));
-    dark.push(box(cx - 1.5, y - 0.25, z0 + k - 0.3, x1 - x0 - 5, 0.22, 0.9));
-    dark.push(box(cx - 1.5, y + 0.55, z0 + k - 1.1, x1 - x0 - 5, 0.07, 0.05));
-    steel.push(box(x0 + k - 0.55, y, cz, 1.2, 0.3, z1 - z0 - 2));
-  }
-  for (const xx of [x0 + 5.5, x0 + 13.2, x1 - 4.2]) { dark.push(box(xx, Y + 7.5, z0 + 0.25, 0.5, 13, 0.25)); }
-  steel.push(box(x0 + 9.5, Y + 9, z0 + 0.15, 2.2, 6, 0.5));   // a boxed trunk up the face
-  // the bridge: tilted windows round the fore end and sides; primary flight control's windows aft and to port
-  // the glazing in separate tilted panes with mullions between them, not one band
-  const winBand = (xa, xb, z, y0, y1, out) => {
-    const n = Math.max(2, Math.round((xb - xa) / 1.55)), w = (xb - xa) / n, parts = [];
-    for (let k = 0; k < n; k++) { const g = new BoxGeometry(w - 0.28, y1 - y0, 0.3); g.rotateX(out * 0.22); g.translate(xa + w * (k + 0.5), (y0 + y1) / 2, z + out * 0.05); parts.push(g); }
+  // ONE compact block with walls sloping in (the stealthy shape every photo of the newest class shows), 17 m high
+  steel.push(frustum(x0, x1, z0, z1, Y, Y + 17, 1.1, 0.9));
+  // the bridge level: a little wider than the block's top, windows all round in tilted panes
+  const bx0 = x0 + 0.6, bx1 = x1 - 0.6, bz0 = z0 + 0.4, bz1 = z1 - 0.4;
+  steel.push(frustum(bx0, bx1, bz0, bz1, Y + 17, Y + 17.6, -0.2, -0.2));
+  steel.push(frustum(bx0 - 0.2, bx1 + 0.2, bz0 - 0.2, bz1 + 0.2, Y + 20.4, Y + 21.0, 0.3, 0.3));
+  const winBand = (xa, xb, z, y0, y1, out, alongZ = false) => {
+    const n = Math.max(2, Math.round((xb - xa) / 1.5)), w = (xb - xa) / n, parts = [];
+    for (let k = 0; k < n; k++) {
+      const g = new BoxGeometry(w - 0.25, y1 - y0, 0.25); g.rotateX(out * 0.25);
+      if (alongZ) { g.rotateY(Math.PI / 2); g.translate(z, (y0 + y1) / 2, xa + w * (k + 0.5)); } else g.translate(xa + w * (k + 0.5), (y0 + y1) / 2, z);
+      parts.push(g);
+    }
     return mergeGeometries(parts);
   };
-  glass.push(winBand(x0 + 3, x1 - 2, z0 + 1.35, Y + 17.4, Y + 19.6, -1));
-  glass.push(winBand(x0 + 6, x1 - 4, z1 - 0.9, Y + 17.4, Y + 19.6, 1));
-  for (let k = 0; k < 5; k++) { const g = new BoxGeometry(0.3, 2.2, 1.25); g.rotateZ(-0.22); g.translate(x1 - 1.05, Y + 18.5, z0 + 1.8 + k * 1.55); glass.push(g); }
-  for (let k = 0; k < 4; k++) { const g = new BoxGeometry(0.3, 2.0, 1.25); g.rotateZ(0.22); g.translate(x0 + 1.5, Y + 18.4, z0 + 2.4 + k * 1.55); glass.push(g); }
-  // projecting galleries under the bridge windows, on brackets, with rails
-  for (const [zz, s2] of [[z0 + 0.1, -1], [z1 - 0.1, 1]]) {
-    steel.push(box(cx, Y + 16.9, zz + s2 * 0.9, x1 - x0 - 2, 0.25, 1.8));
-    dark.push(box(cx, Y + 17.9, zz + s2 * 1.75, x1 - x0 - 2, 0.06, 0.06)); dark.push(box(cx, Y + 17.4, zz + s2 * 1.75, x1 - x0 - 2, 0.05, 0.05));
-    for (let x = x0 + 2; x < x1 - 1; x += 3) { const b = new BoxGeometry(0.2, 1.4, 1.3); b.rotateX(s2 * 0.75); b.translate(x, Y + 16.2, zz + s2 * 0.5); steel.push(b); }
+  glass.push(winBand(bx0 + 0.3, bx1 - 0.3, bz0 + 0.1, Y + 17.7, Y + 20.3, -1));
+  glass.push(winBand(bx0 + 0.3, bx1 - 0.3, bz1 - 0.1, Y + 17.7, Y + 20.3, 1));
+  glass.push(winBand(bz0 + 0.3, bz1 - 0.3, bx1 - 0.1, Y + 17.7, Y + 20.3, 1, true));
+  glass.push(winBand(bz0 + 0.3, bz1 - 0.3, bx0 + 0.1, Y + 17.7, Y + 20.3, 1, true));
+  steel.push(frustum(bx0 + 0.3, bx1 - 0.3, bz0 + 0.3, bz1 - 0.3, Y + 17.6, Y + 20.4, 0.0, 0.0));   // the bridge's inner wall behind the panes
+  // the upper level over the bridge: a smaller block carrying the radomes at its corners
+  steel.push(frustum(x0 + 3.0, x1 - 3.0, z0 + 1.8, z1 - 1.6, Y + 21, Y + 25, 0.5, 0.4));
+  // catwalks round the block at two levels and round the bridge, each a ledge with a dark rail
+  for (const [y, k] of [[Y + 8.5, 0.55], [Y + 13, 0.84], [Y + 17.1, 1.0]]) {
+    const ix = 1.1 * k, iz = 0.9 * k;
+    steel.push(box(cx, y, z0 + iz - 0.6, x1 - x0 - 2 * ix + 0.6, 0.25, 1.3)); dark.push(box(cx, y + 0.55, z0 + iz - 1.2, x1 - x0 - 2 * ix + 0.6, 0.06, 0.06));
+    steel.push(box(x1 - ix + 0.6, y, cz, 1.3, 0.25, z1 - z0 - 2 * iz)); dark.push(box(x1 - ix + 1.2, y + 0.55, cz, 0.06, 0.06, z1 - z0 - 2 * iz));
+    steel.push(box(x0 + ix - 0.6, y, cz, 1.3, 0.25, z1 - z0 - 2 * iz)); dark.push(box(x0 + ix - 1.2, y + 0.55, cz, 0.06, 0.06, z1 - z0 - 2 * iz));
+    dark.push(box(cx, y - 0.2, z0 + iz - 0.45, x1 - x0 - 2 * ix + 0.4, 0.15, 0.9));   // the ledge's shaded underside
   }
-  glass.push(winBand(x0 + 1.5, x0 + 10, z0 + 0.95, Y + 11.2, Y + 13.4, -1));   // pri-fly, low and aft on the deck side
-  // the flat radar faces: one to each quarter, square, set in the top level's walls and leaning back
-  const face = (x, z, ry) => {
-    const g = new CylinderGeometry(2.9, 2.9, 0.35, 6); g.rotateX(Math.PI / 2); g.rotateZ(Math.PI / 6); g.rotateX(-0.2); g.rotateY(ry); g.translate(x, Y + 23.8, z); radar.push(g);
-    const h = new CylinderGeometry(3.25, 3.25, 0.5, 6); h.rotateX(Math.PI / 2); h.rotateZ(Math.PI / 6); h.rotateX(-0.2); h.rotateY(ry); h.translate(x, Y + 23.8, z); h.translate(-Math.sin(ry) * 0.3, 0, -Math.cos(ry) * 0.3); steel.push(h);
+  // the flat radar faces: big square panels set flush in the block's sloping walls, one to each quarter (fore and aft
+  // faces and both sides), each in a pale frame, as the photos show them high on the block
+  const face = (x, z, ry, s) => {
+    const g = new BoxGeometry(s, s, 0.25); g.rotateX(-0.08); g.rotateY(ry); g.translate(x, Y + 12.2, z); radar.push(g);
+    const f = new BoxGeometry(s + 0.6, s + 0.6, 0.18); f.rotateX(-0.08); f.rotateY(ry); f.translate(x - Math.sin(ry) * 0.06, Y + 12.2, z - Math.cos(ry) * 0.06); white.push(f);
   };
-  face(x1 - 3.9, z0 + 1.6, Math.PI * 0.25 + Math.PI); face(x1 - 3.9, z1 - 1.3, -Math.PI * 0.25 + Math.PI * 0);
-  face(x0 + 3.9, z0 + 1.6, -Math.PI * 0.25 + Math.PI); face(x0 + 3.9, z1 - 1.3, Math.PI * 0.25);
-  // the mast: an enclosed tapering tower, its platforms, the yard, the pole
-  const mx = cx + 1.0, mz = cz + 0.3;
-  steel.push(frustum(mx - 3.0, mx + 3.0, mz - 2.6, mz + 2.6, Y + 27, Y + 38, 0.9, 0.8));
-  steel.push(frustum(mx - 2.1, mx + 2.1, mz - 1.8, mz + 1.8, Y + 38, Y + 45.5, 0.7, 0.6));
-  steel.push(box(mx, Y + 38.1, mz, 10.5, 0.45, 9.0)); steel.push(box(mx, Y + 45.6, mz, 7.5, 0.4, 6.5)); steel.push(box(mx, Y + 33.0, mz, 8.0, 0.35, 7.0));
-  for (const yy of [38.1, 45.6, 33.0]) dark.push(box(mx, Y + yy + 0.6, mz, yy === 45.6 ? 7.5 : yy === 38.1 ? 10.5 : 8.0, 0.05, 0.05));
-  steel.push(box(mx + 0.5, Y + 43.2, mz, 1.2, 0.5, 15.0));   // the yard, athwartships
-  for (const s of [-1, 1]) { steel.push(box(mx + 0.5, Y + 42.4, mz + s * 6.6, 0.25, 1.6, 0.25)); }
-  { const p = new CylinderGeometry(0.22, 0.42, 7.5, 8); p.translate(mx, Y + 49.3, mz); steel.push(p); }
-  { const p = new CylinderGeometry(0.1, 0.18, 4.0, 6); p.translate(mx, Y + 54.6, mz); dark.push(p); }
-  // radomes and domes
-  const dome = (x, y, z, r) => { const g = new SphereGeometry(r, 20, 12); g.translate(x, y, z); white.push(g); const s = new CylinderGeometry(r * 0.5, r * 0.6, 1.2, 10); s.translate(x, y - r * 0.8, z); steel.push(s); };
-  dome(x0 + 4.0, Y + 28.6, z0 + 2.6, 1.35); dome(x1 - 4.5, Y + 28.6, z1 - 2.2, 1.35); dome(mx + 2.4, Y + 39.8, mz - 2.2, 1.1);
-  dome(mx - 2.6, Y + 39.8, mz + 2.4, 1.1); dome(x0 + 2.2, Y + 22.0, z1 - 1.0, 0.9); dome(mx, Y + 46.6, mz, 0.8);
-  // the top of the mast: a big radome over the platform, aerials hung from the yard
-  dome(mx, Y + 47.6, mz, 1.6);
-  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = new CylinderGeometry(0.05, 0.05, 2.2 + k * 0.6, 4); a.translate(mx + 0.5, Y + 42.4 - k * 0.3, mz + s * (2.5 + k * 1.6)); dark.push(a); }
-  // window rows round the lower levels: small, dark, few (the newest islands have few)
-  for (let lv = 0; lv < 3; lv++) for (let k = 0; k < 6; k++) { const w = new BoxGeometry(1.1, 0.8, 0.2); w.translate(x0 + 4 + k * 3.4, Y + 4.5 + lv * 3.3, z0 + 0.62 + (lv * 3.3 + 4) * 0.7 / 14.5); glass.push(w); }
-  // small gear: aerials, lamps, the boxes of the gallery
-  for (let i = 0; i < 9; i++) { const a = new CylinderGeometry(0.06, 0.08, 3 + (i % 3), 5); a.translate(x0 + 2 + i * 2.6, Y + 27 + 1.6 + (i % 3) * 0.5, z0 + 1.5 + (i % 2) * 6); dark.push(a); }
-  steel.push(box(x0 - 0.4, Y + 2.0, cz, 1.2, 4.0, 6.5));
+  face(x1 - 0.55, cz, Math.PI / 2, 5.0); face(x0 + 0.55, cz, -Math.PI / 2, 5.0);
+  face(cx + 2.5, z0 + 0.42, Math.PI, 4.6); face(cx + 2.5, z1 - 0.42, 0, 4.6);
+  // small square windows low down, few and dark; doors at deck level
+  for (let k = 0; k < 5; k++) glass.push(box(x0 + 3 + k * 3.4, Y + 5.2, z0 + 0.62, 1.0, 0.8, 0.15));
+  for (let k = 0; k < 3; k++) dark.push(box(x0 + 4 + k * 6, Y + 1.2, z0 + 0.05, 1.2, 2.2, 0.1));
+  // the mast: one thick enclosed tower rising from the upper level, tapering, with three platforms; above it a slimmer
+  // pole carrying the big dome, the yards and the whip aerials
+  const mx = cx + 1.2, mz = cz + 0.4;
+  steel.push(frustum(mx - 2.4, mx + 2.4, mz - 2.2, mz + 2.2, Y + 25, Y + 36, 0.8, 0.75));
+  steel.push(frustum(mx - 1.4, mx + 1.4, mz - 1.3, mz + 1.3, Y + 36, Y + 41, 0.45, 0.4));
+  for (const [yy, w, d] of [[Y + 29, 7.5, 6.5], [Y + 33.5, 6.4, 5.6], [Y + 37.8, 5.0, 4.4]]) {
+    steel.push(box(mx, yy, mz, w, 0.35, d)); dark.push(box(mx, yy + 0.55, mz - d / 2, w, 0.05, 0.05)); dark.push(box(mx + w / 2, yy + 0.55, mz, 0.05, 0.05, d));
+  }
+  steel.push(box(mx + 0.4, Y + 35.4, mz, 0.9, 0.45, 13.5));   // the yard, athwartships
+  steel.push(box(mx + 0.4, Y + 39.6, mz, 0.6, 0.35, 8.5));
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = new CylinderGeometry(0.04, 0.04, 2.2 + k * 0.5, 4); a.translate(mx + 0.4, Y + 34.4 - k * 0.2, mz + s * (2.2 + k * 1.9)); dark.push(a); }
+  { const p = new CylinderGeometry(0.2, 0.35, 4.5, 8); p.translate(mx, Y + 43.2, mz); steel.push(p); }
+  { const p = new CylinderGeometry(0.06, 0.12, 3.5, 6); p.translate(mx, Y + 47.0, mz); dark.push(p); }
+  // radomes and dishes
+  const dome = (x, y, z, r) => { const g = new SphereGeometry(r, 20, 12); g.translate(x, y, z); white.push(g); const st = new CylinderGeometry(r * 0.5, r * 0.6, 1.0, 10); st.translate(x, y - r * 0.85, z); steel.push(st); };
+  dome(mx, Y + 42.6, mz, 1.6);                                       // the big dome over the mast
+  dome(x0 + 3.6, Y + 26.4, z0 + 2.7, 1.3); dome(x1 - 3.6, Y + 26.4, z0 + 2.7, 1.3);
+  dome(x0 + 3.6, Y + 26.4, z1 - 2.4, 1.3); dome(x1 - 3.4, Y + 26.4, z1 - 2.4, 1.15);
+  dome(mx + 2.6, Y + 30.2, mz - 2.4, 0.8); dome(mx - 2.6, Y + 34.7, mz + 2.2, 0.7);
+  for (const [x, y, z, r, ry] of [[x1 - 1.2, Y + 22.5, z0 + 2.2, 0.9, 0.4], [x0 + 1.4, Y + 22.5, z1 - 2.0, 0.8, 2.6], [mx - 2.8, Y + 30.1, mz - 2.0, 0.6, -0.8]]) {
+    const d = new CylinderGeometry(r, r * 0.3, 0.35, 16); d.rotateZ(Math.PI / 2); d.rotateY(ry); d.translate(x, y, z); white.push(d);   // dishes
+  }
+  // small gear on the upper level: aerials, a funnel-like uptake grille, lamps
+  for (let i = 0; i < 7; i++) { const a = new CylinderGeometry(0.05, 0.07, 2.5 + (i % 3), 5); a.translate(x0 + 4 + i * 2.1, Y + 26.6 + (i % 3) * 0.4, z0 + 2 + (i % 2) * 6); dark.push(a); }
+  dark.push(box(x0 + 5.5, Y + 25.3, cz + 1.5, 3.0, 0.6, 3.0));
+  steel.push(box(x0 - 0.5, Y + 1.8, cz, 1.2, 3.6, 6));   // a store on the deck at the block's after end
 
-  const steelM = underwater(steelMaterial(U, { tint: [0.86, 0.87, 0.89] }), U, { tag: 'isl' });
+  const steelM = underwater(steelMaterial(U, { tint: [0.8, 0.81, 0.83] }), U, { tag: 'isl' });
   const darkM = underwater(new MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.6, metalness: 0.3 }), U, { tag: 'isd' });
   const glassM = underwater(new MeshStandardMaterial({ color: 0x0b1216, roughness: 0.08, metalness: 0.6, emissive: 0x000000 }), U, { tag: 'isg' });
   const whiteM = underwater(new MeshStandardMaterial({ color: 0xd6d5cf, roughness: 0.55 }), U, { tag: 'isw' });
@@ -115,8 +113,8 @@ export function buildIsland(U, underwater) {
 
   // the floodlights: amber lamps on the island's faces and the mast; by night some burn, some flicker, some fail
   const lamps = [];
-  const lampAt = [[x0 + 0.2, Y + 13, z0 + 3], [x0 + 0.2, Y + 13, z0 + 7], [x0 + 6, Y + 14.6, z0 - 0.2], [x0 + 14, Y + 14.6, z0 - 0.2],
-    [x1 - 5, Y + 14.6, z0 - 0.2], [x1 + 0.2, Y + 20, cz], [x0 + 3, Y + 4.2, z0 - 0.3], [x0 + 16, Y + 7.6, z0 - 0.3], [x0 + 9, Y + 16.6, z0 - 0.8]];
+  const lampAt = [[x0 + 0.6, Y + 13.4, z0 + 3], [x0 + 0.6, Y + 13.4, z0 + 7], [x0 + 6, Y + 9, z0 + 0.1], [x0 + 14, Y + 9, z0 + 0.1],
+    [x1 - 5, Y + 13.5, z0 + 0.4], [x1 + 0.2, Y + 21, cz], [x0 + 3, Y + 4.2, z0 + 0.1], [x0 + 16, Y + 5.6, z0 + 0.1], [x0 + 9, Y + 17.3, z0 - 0.3]];
   const glow = glowTexture();
   for (const [i, p] of lampAt.entries()) {
     const s = new Sprite(new SpriteMaterial({ map: glow, color: 0xffb35a, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false }));
@@ -124,7 +122,7 @@ export function buildIsland(U, underwater) {
     lamps.push(s); group.add(s);
   }
   const red = new Sprite(new SpriteMaterial({ map: glow, color: 0xff3020, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false }));
-  red.position.set(mx, Y + 56.8, mz); red.scale.setScalar(3.5); group.add(red);
+  red.position.set(mx, Y + 48.8, mz); red.scale.setScalar(3.5); group.add(red);
   let night = 0;
   return {
     group,

@@ -14,7 +14,7 @@ export function onAxis(s, off) {      // a point s metres up the angled deck, of
   return [AXIS.x + s * c + off * sn, AXIS.z - s * sn + off * c];
 }
 export const CATS = [
-  { a: [332, 5.5], b: [236, 4.0] }, { a: [330, -6.5], b: [232, -6.0] },   // the bow catapults
+  { a: [334, 8.0], b: [244, 6.0] }, { a: [334, -8.0], b: [240, -6.5] },   // the bow catapults, ending at the square front edge
   { a: onAxis(196, 3.5), b: onAxis(108, 3.5) }, { a: onAxis(190, -9.0), b: onAxis(100, -9.0) },   // the waist catapults
 ];
 export const WIRES = [56, 68, 80];
@@ -54,12 +54,18 @@ export function deckTexture(W = 4096, H = 1024) {
   };
   const ax = (s, off) => onAxis(s, off);
   // landing area: centre line dashed, edges solid; the starboard edge is the foul line, red and white
-  line([ax(2, 0), ax(205, 0)], 0.45, '#d8d8d2', [6, 6]);
-  line([ax(0, -12.5), ax(200, -12.5)], 0.6, '#dcdcd6');
-  line([ax(0, 12.5), ax(185, 12.5)], 0.7, '#dcdcd6');
-  line([ax(0, 12.5), ax(185, 12.5)], 0.7, '#c0362c', [3, 3]);
-  line([ax(0, 0.9), ax(150, 0.9)], 0.15, '#c8b24a', [2, 10]);
-  line([ax(0, -0.9), ax(150, -0.9)], 0.15, '#c8b24a', [2, 10]);
+  // (as photos from above show them: the landing area's edges read as two long bright lines from far off)
+  // (thin and worn, as photos from above show them: the landing area's edges as two long pale lines, a broken centre line)
+  line([ax(2, 0), ax(205, 0)], 0.35, 'rgba(214,211,200,0.75)', [4, 9]);
+  line([ax(0, -12.5), ax(200, -12.5)], 0.45, 'rgba(218,216,206,0.8)');
+  line([ax(0, 12.5), ax(185, 12.5)], 0.45, 'rgba(218,216,206,0.8)');
+  for (let s2 = 10; s2 < 185; s2 += 14) line([ax(s2, 12.5), ax(s2 + 1.2, 12.5)], 0.5, 'rgba(178,60,48,0.7)');   // the foul line's few red marks
+  line([ax(0, 1.4), ax(170, 1.4)], 0.18, 'rgba(200,175,70,0.6)', [3, 6]);
+  line([ax(0, -1.4), ax(170, -1.4)], 0.18, 'rgba(200,175,70,0.6)', [3, 6]);
+  // the drop line down the stern and the bow's long yellow lines between the catapults
+  line([[1.5, -7], [1.5, -7]], 0.1, '#ffffff');
+  line([[334, -0.5], [210, 1.5]], 0.3, 'rgba(205,178,72,0.8)');
+  line([[334, 13], [250, 14], [215, 19]], 0.22, 'rgba(205,178,72,0.7)', [5, 3]);
   // the arresting wires across the landing area, with the sheaves' yellow marks at their ends
   for (const s of [...[56, 68, 80]]) {
     line([ax(s, -15), ax(s, 15)], 0.12, '#1a1a1a');
@@ -67,11 +73,12 @@ export function deckTexture(W = 4096, H = 1024) {
   }
   // the catapult tracks: a dark slot between thin white lines, a shuttle at the after end, the blast deflector behind
   for (const c of CATS) {
-    line([c.a, c.b], 0.9, 'rgba(25,25,27,0.6)');
-    line([c.a, c.b], 0.12, '#151515');
-    const nx = c.b[1] - c.a[1], nz = -(c.b[0] - c.a[0]), nl = Math.hypot(nx, nz), ox = nx / nl * 0.9, oz = nz / nl * 0.9;
-    line([[c.a[0] + ox, c.a[1] + oz], [c.b[0] + ox, c.b[1] + oz]], 0.1, '#bdbdb5', [8, 4]);
-    line([[c.a[0] - ox, c.a[1] - oz], [c.b[0] - ox, c.b[1] - oz]], 0.1, '#bdbdb5', [8, 4]);
+    line([c.a, c.b], 2.6, 'rgba(70,72,75,0.55)');
+    line([c.a, c.b], 0.14, '#121212');
+    const nx = c.b[1] - c.a[1], nz = -(c.b[0] - c.a[0]), nl = Math.hypot(nx, nz), ox = nx / nl * 1.2, oz = nz / nl * 1.2;
+    line([[c.a[0] + ox, c.a[1] + oz], [c.b[0] + ox, c.b[1] + oz]], 0.28, 'rgba(205,205,198,0.85)');
+    line([[c.a[0] - ox, c.a[1] - oz], [c.b[0] - ox, c.b[1] - oz]], 0.28, 'rgba(205,205,198,0.85)');
+    for (let u = 0.04; u < 1; u += 0.035) { const x = c.a[0] + (c.b[0] - c.a[0]) * u, z = c.a[1] + (c.b[1] - c.a[1]) * u; line([[x + ox, z + oz], [x - ox, z - oz]], 0.12, 'rgba(160,160,155,0.5)'); }   // the slot's covers
     // the blast deflector panel lying flat behind the start of the track
     const dx = c.b[0] - c.a[0], dz = c.b[1] - c.a[1], dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl;
     const bx = c.b[0] + ux * 7, bz = c.b[1] + uz * 7;
@@ -99,6 +106,19 @@ export function deckTexture(W = 4096, H = 1024) {
   // the stern round-down: black and white checks
   for (let z = -27; z < 25; z += 2) { g.fillStyle = (Math.round(z / 2) % 2) ? '#cfcfc8' : '#202020'; g.fillRect(X(1.2), Z(z + 2), 1.4 * M, 2 * (H / 78)); }
 
+  // tyre marks: dark arcs where aircraft are turned and towed, thickest round the bow catapults and the parking rows;
+  // then grime over everything, so the paint reads worn, not new
+  g.save(); metres();
+  for (let i = 0; i < 260; i++) {
+    const near = r(), x = near < 0.4 ? 230 + r() * 100 : 60 + r() * 260, z = near < 0.4 ? (r() - 0.5) * 30 : -20 + r() * 50;
+    const rad = 6 + r() * 25, a0 = r() * Math.PI * 2, da = (0.2 + r() * 0.6) * (r() < 0.5 ? 1 : -1);
+    g.strokeStyle = `rgba(14,14,15,${0.12 + r() * 0.2})`; g.lineWidth = 0.3 + r() * 0.25;
+    for (const o of [0, 0.9 + r() * 2]) { g.beginPath(); g.arc(x, z, rad + o, a0, a0 + da, da < 0); g.stroke(); }
+  }
+  g.restore();
+  for (let i = 0; i < 900; i++) blob(r() * L, -46 + r() * 78, 0.6 + r() * 2.5, `rgba(30,30,32,${0.1 + r() * 0.2})`);
+  for (let i = 0; i < 120; i++) blob(r() * L, -46 + r() * 78, 2 + r() * 6, `rgba(95,97,100,${0.06 + r() * 0.08})`);
+
   // what the fires and the fight against them have left: scorched and blistered paint round the burning spots and
   // along the burnt aircraft rows, fans of soot blown downwind (to port and aft), the white film of fire-fighting foam
   // in drifts and runs towards the low side, scattered debris (panels, hoses, chocks and chains), black rubber skid marks
@@ -110,22 +130,22 @@ export function deckTexture(W = 4096, H = 1024) {
     }
     for (let i = 0; i < 14; i++) {   // soot fans streaming downwind, to port and aft
       const sx = x + (r() - 0.5) * rad, sz = z + (r() - 0.5) * rad, len = rad * (1.2 + r() * 1.8);
-      g.save(); metres(); g.translate(sx, sz); g.rotate(Math.PI + 0.55 + (r() - 0.5) * 0.4);
+      g.save(); metres(); g.translate(sx, sz); g.rotate(Math.PI - 0.75 + (r() - 0.5) * 0.4);   // downwind: aft and to starboard
       const gd = g.createLinearGradient(0, 0, len, 0); gd.addColorStop(0, `rgba(10,9,8,${0.35 * k})`); gd.addColorStop(1, 'rgba(10,9,8,0)');
       g.fillStyle = gd; g.beginPath(); g.moveTo(0, -1); g.lineTo(len, -len * 0.18); g.lineTo(len, len * 0.18); g.lineTo(0, 1); g.fill(); g.restore();
     }
     blob(x, z, rad * 0.35, `rgba(70,40,22,${0.3 * k})`);   // blistered paint, rust-brown at the hottest
   };
-  scorch(38, 7, 17, 1); scorch(156, 19, 13, 1); scorch(122, -30, 10, 0.8); scorch(205, 15, 9, 0.6); scorch(70, -12, 7, 0.5);
+  scorch(128, 6, 15, 1); scorch(166, 18, 12, 1); scorch(222, -20, 9, 0.8); scorch(100, 14, 9, 0.6); scorch(150, -24, 7, 0.5); scorch(268, 12, 5, 0.4);
   // foam: patchy white film, thicker in drifts, runs down the slope towards the port edge
   for (let i = 0; i < 70; i++) {
-    const x = 20 + r() * 220, z = -38 + r() * 40, rad = 1 + r() * 4;
-    blob(x, z, rad, `rgba(228,230,226,${0.25 + r() * 0.45})`);
-    if (r() < 0.6) { g.save(); metres(); g.translate(x, z); g.rotate(-Math.PI / 2 + (r() - 0.5) * 0.5); g.fillStyle = `rgba(225,228,224,${0.15 + r() * 0.2})`; g.fillRect(0, -0.3, 3 + r() * 9, 0.6 + r() * 0.8); g.restore(); }
+    const x = 60 + r() * 200, z = -38 + r() * 50, rad = 1 + r() * 4;
+    blob(x, z, rad, `rgba(210,212,208,${0.12 + r() * 0.25})`);
+    if (r() < 0.6) { g.save(); metres(); g.translate(x, z); g.rotate(Math.PI + 0.67 + (r() - 0.5) * 0.5); g.fillStyle = `rgba(225,228,224,${0.15 + r() * 0.2})`; g.fillRect(0, -0.3, 3 + r() * 9, 0.6 + r() * 0.8); g.restore(); }
   }
   // skid marks where things slid to port
   g.save(); metres();
-  for (let i = 0; i < 40; i++) { const x = 20 + r() * 200, z = -10 + r() * 30, len = 6 + r() * 25; g.strokeStyle = `rgba(12,12,12,${0.25 + r() * 0.3})`; g.lineWidth = 0.25 + r() * 0.4; g.beginPath(); g.moveTo(x, z); g.lineTo(x + len * 0.5, z - len * 0.86 + (r() - 0.5) * 3); g.stroke(); }
+  for (let i = 0; i < 40; i++) { const x = 110 + r() * 120, z = -20 + r() * 40, len = 6 + r() * 25; g.strokeStyle = `rgba(12,12,12,${0.25 + r() * 0.3})`; g.lineWidth = 0.25 + r() * 0.4; g.beginPath(); g.moveTo(x, z); g.lineTo(x - len * 0.78, z - len * 0.62 + (r() - 0.5) * 3); g.stroke(); }   // downhill: aft and to port
   // debris: torn panels, chocks, chains, hoses
   for (let i = 0; i < 320; i++) {
     const x = 10 + r() * 250, z = -40 + r() * 68, w = 0.3 + r() * r() * 2.5, h = 0.2 + r() * 0.9;

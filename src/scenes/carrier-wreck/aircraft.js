@@ -10,8 +10,9 @@
 import { BufferGeometry, Float32BufferAttribute, BoxGeometry, CylinderGeometry, SphereGeometry, Matrix4, Euler, Vector3, Color, Quaternion } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const GREY = new Color(0.52, 0.55, 0.58), GREY2 = new Color(0.44, 0.47, 0.5), DARK = new Color(0.05, 0.06, 0.07),
-  BLACK = new Color(0.03, 0.03, 0.03), WHITE = new Color(0.78, 0.78, 0.75), YEL = new Color(0.62, 0.48, 0.1), RUST = new Color(0.3, 0.22, 0.15);
+const GREY = new Color(0.24, 0.255, 0.275), GREY2 = new Color(0.18, 0.19, 0.205),   // light gull grey, linear: mid-grey on the dark deck, not white
+  GREYD = new Color(0.17, 0.18, 0.195), DARK = new Color(0.05, 0.06, 0.07),
+  BLACK = new Color(0.03, 0.03, 0.03), WHITE = new Color(0.55, 0.55, 0.53), YEL = new Color(0.62, 0.48, 0.1), RUST = new Color(0.3, 0.22, 0.15);
 
 function paint(g, c) {
   g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv');
@@ -55,7 +56,10 @@ export function fighter(folded = true) {
   const Y = 1.75;   // fuselage centre above the deck
   parts.push(paint(loft([[9.15, 0.02, 0.02, Y + 0.05], [8.4, 0.3, 0.3, Y + 0.05], [7.0, 0.55, 0.55, Y + 0.08], [5.2, 0.7, 0.68, Y + 0.12],
     [3.0, 0.95, 0.75, Y + 0.05], [0.5, 1.35, 0.8, Y], [-3.0, 1.45, 0.78, Y], [-6.0, 1.3, 0.62, Y + 0.05], [-8.2, 1.1, 0.5, Y + 0.05], [-9.1, 1.0, 0.42, Y + 0.05]]), GREY));
-  parts.push(paint(loft([[6.6, 0.02, 0.02, Y + 0.55], [5.6, 0.42, 0.42, Y + 0.6], [4.0, 0.48, 0.5, Y + 0.6], [2.6, 0.36, 0.35, Y + 0.55], [1.8, 0.05, 0.05, Y + 0.5]], 10), DARK));   // canopy
+  parts.push(paint(loft([[6.6, 0.02, 0.02, Y + 0.55], [5.6, 0.42, 0.42, Y + 0.62], [4.0, 0.5, 0.55, Y + 0.65], [2.6, 0.38, 0.38, Y + 0.58], [1.8, 0.05, 0.05, Y + 0.5]], 12), new Color(0.05, 0.07, 0.08)));   // canopy, a tinted bubble
+  parts.push(paint(at(box(0.08, 0.12, 0.9), 2.4, Y + 0.85, 0), GREYD));   // the canopy frame
+  for (const x of [-1.5, -4.5, -7.0]) parts.push(paint(at(box(0.06, 0.03, 2.4 - Math.abs(x) * 0.08), x, Y + 0.8 - Math.abs(x) * 0.02, 0), GREYD));   // panel seams across the spine
+  parts.push(paint(at(box(1.6, 0.04, 0.55), 6.2, Y + 0.6, 0, 0, 0, -0.18), new Color(0.12, 0.12, 0.12)));   // the dark radome tip band
   // the leading-edge extensions along the nose, the intakes under them
   for (const s of [1, -1]) {
     parts.push(paint(at(slab([[6.0, 0.6 * s], [0.2, 0.9 * s], [0.4, 2.2 * s], [0.9, 2.3 * s]], 0.2, 0.06), 0, Y + 0.1, 0), GREY));
@@ -85,7 +89,7 @@ export function fighter(folded = true) {
 
 // ------------------------------------------------------------------ the radar plane, wings folded back
 export function radarPlane() {
-  const parts = [], W = new Color(0.66, 0.68, 0.7), Y = 1.6;
+  const parts = [], W = new Color(0.36, 0.38, 0.4), Y = 1.6;
   parts.push(paint(loft([[8.7, 0.05, 0.05, Y + 0.3], [7.8, 0.75, 0.7, Y + 0.3], [5.5, 1.05, 1.1, Y + 0.45], [2, 1.1, 1.25, Y + 0.5], [-3, 1.0, 1.15, Y + 0.55],
     [-6.5, 0.7, 0.8, Y + 0.85], [-8.6, 0.35, 0.4, Y + 1.2]]), W));
   parts.push(paint(at(box(1.6, 0.45, 1.6), 6.8, Y + 0.95, 0), DARK));   // flight deck windows
