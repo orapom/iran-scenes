@@ -127,5 +127,10 @@ Status 16 Dec, 14:30: carrier-wreck (pass 2, after its outside review) is publis
 Running: site-terrain (3D map); then site-iranica (the list of the wider Iranian world, list and map only).
 
 Status 16 Dec, 14:45: the 3D relief map is published (2D / 3D switch on the map page). Next map jobs: site-iranica (running), then site-terrain-polish.
+Owner's wishes 16 Dec, 14:50: carrier-wreck pass 3 with a high view so the deck makes the ship recognisable (counts as the same exception); 3D map in natural colours:
+forests, rock types, deserts, each lake and sea in its own colour, rivers (site-terrain-polish).
 
 Status 16 Dec, 15:25: carrier-wreck pass 4 (seen from above the bow, sinking by the stern) is published; pass 5 polishes it.
+
+Status 16 Dec, 15:40: the list of Greater Iran and Persian culture is published: 101 new places (none built), 127 in the filter. Sources per place are in
+the worker kit (site-iranica/iranica.md). Running: site-terrain-polish (natural colours in 3D), carrier-wreck pass 5 (sink her further).

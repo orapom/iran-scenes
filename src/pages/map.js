@@ -15,8 +15,8 @@ const NS = 'http://www.w3.org/2000/svg';
 const svg = document.getElementById('map'), wrap = svg.parentElement;
 const BASE = [-20, -20, data.view.w + 40, data.view.h + 40];
 let HOME = BASE.slice();
-// the region view: Egypt and Turkey to Afghanistan and Uzbekistan (lon/lat), in map units
-const RV = (() => { const [x0, y0] = project(24.5, 45.8), [x1, y1] = project(75.5, 12); return [x0, y0, x1 - x0, y1 - y0]; })();
+// the region view: Egypt and Turkey to India and Kazakhstan (lon/lat), in map units: every place abroad is inside it
+const RV = (() => { const [x0, y0] = project(22, 46), [x1, y1] = project(80, 12); return [x0, y0, x1 - x0, y1 - y0]; })();
 // The map is as tall as it can be without going below the window; every view is fitted to the box it has.
 function sizeBox() {
   const W = svg.clientWidth || 800, top = svg.getBoundingClientRect().top + scrollY;
@@ -38,7 +38,10 @@ const touch = matchMedia('(hover: none)').matches;
 const KINDS = [
   { k: 'nature', fa: 'طبیعت', en: 'Nature' }, { k: 'historic', fa: 'تاریخی', en: 'Historic' }, { k: 'holy', fa: 'مقدس', en: 'Holy' },
   { k: 'poets', fa: 'شاعران', en: 'Poets' }, { k: 'sea', fa: 'جزیره و دریا', en: 'Islands and sea' },
+  { k: 'iranica', fa: 'ایران بزرگ و فرهنگ ایرانی', en: 'Greater Iran and Persian culture' },
 ];
+// how important a place is, for which names show first when zoomed out: built, then `imp` (1 world-famous … 3)
+const rank = (p) => (p.built ? 0 : p.imp || 2);
 const state = { level: 'iran', prov: null, country: null, vb: HOME.slice(), kind: null };
 const shown = (p) => !state.kind || p.kinds?.includes(state.kind);
 const plural = (n) => `${n || 'no'} place${n === 1 ? '' : 's'}`;
@@ -140,6 +143,8 @@ function ageHTML(p, cls = '') {
   return `<small class="age${cls}" lang="fa" dir="rtl">${esc(ageLine(p.age, 'fa'))}</small><small class="age en${cls}">${esc(ageLine(p.age, 'en'))}</small>`;
 }
 const noteHTML = (p) => (p.age?.note ? `<small class="note" lang="fa" dir="rtl">${esc(p.age.note.fa)}</small><small class="note en">${esc(p.age.note.en)}</small>` : '');
+// the place's tie to Iran and Persian culture (the `iranica` kind)
+const tieHTML = (p) => (p.iran ? `<small class="note tie" lang="fa" dir="rtl">${esc(p.iran.fa)}</small><small class="note tie en">${esc(p.iran.en)}</small>` : '');
 const listHTML = (ps) => (ps.length ? `<ul>${ps.map((p) => `<li${p.built ? ' class="built"' : ''}><span lang="fa">${esc(p.fa.place)}</span> · ${esc(p.en.place)}</li>`).join('')}</ul>` : '');
 let pinnedId = null;   // the place whose tip a tap has opened
 function show(html, x, y, pinned) {
@@ -156,7 +161,7 @@ function placeTip(p, e, pinned, at) {
   tip.dataset.id = p.id;
   const [x, y] = e?.clientX ? [e.clientX, e.clientY] : at || anchor(pinEls[p.id]);
   const act = p.built ? (pinned ? `<a class="go" href="./${p.id}/">Open the scene · <span lang="fa">دیدن صحنه</span> →</a>` : '<em>Open the scene →</em>') : '<em>Coming soon · <span lang="fa">به‌زودی</span></em>';
-  show(`<b lang="fa">${esc(p.fa.place)}</b><span lang="fa">${esc(where(p, 'fa'))}</span><i>${esc(p.en.place)} · ${esc(where(p, 'en'))}</i>${ageHTML(p)}${noteHTML(p)}${act}`, x, y, pinned);
+  show(`<b lang="fa">${esc(p.fa.place)}</b><span lang="fa">${esc(where(p, 'fa'))}</span><i>${esc(p.en.place)} · ${esc(where(p, 'en'))}</i>${ageHTML(p)}${tieHTML(p)}${noteHTML(p)}${act}`, x, y, pinned);
 }
 function provTip(k, e) {
   if (state.prov === k) return;
@@ -224,7 +229,15 @@ const boxOf = () => {
     const x = ctyByIso(state.country);
     // the country, but never so small that its places crowd; with its places always inside
     let [x0, y0, x1, y1] = (() => { const b = x.path.getBBox(); return [b.x, b.y, b.x + b.width, b.y + b.height]; })();
-    for (const p of byCountry[state.country]) { const [px, py] = XY[p.id]; x0 = Math.min(x0, px); y0 = Math.min(y0, py); x1 = Math.max(x1, px); y1 = Math.max(y1, py); }
+    let [p0, q0, p1, q1] = [1e9, 1e9, -1e9, -1e9];
+    for (const p of byCountry[state.country]) { const [px, py] = XY[p.id]; p0 = Math.min(p0, px); q0 = Math.min(q0, py); p1 = Math.max(p1, px); q1 = Math.max(q1, py); }
+    // a big country (India, China, Russia, Kazakhstan) whose places lie in one corner: their part of it, at least 260 units
+    // (about 600 km) across; otherwise the whole country
+    if ((x1 - x0) * (y1 - y0) > 9 * Math.max(260 * 260, (p1 - p0 + 160) * (q1 - q0 + 160))) {
+      const cx = (p0 + p1) / 2, cy = (q0 + q1) / 2, hw = Math.max(130, (p1 - p0) / 2 + 80), hh = Math.max(130, (q1 - q0) / 2 + 80);
+      [x0, y0, x1, y1] = [cx - hw, cy - hh, cx + hw, cy + hh];
+    }
+    x0 = Math.min(x0, p0); y0 = Math.min(y0, q0); x1 = Math.max(x1, p1); y1 = Math.max(y1, q1);
     return fit([x0, y0, x1 - x0, y1 - y0], 30);
   }
   if (state.level === 'region') return fit(RV, 8);
@@ -316,6 +329,10 @@ function layout() {
   const phone = innerWidth < 600, fs = (phone ? 12 : 14.5) * u, boxes = [], dots = [];
   const inView = (x, y) => x > vx && x < vx + vw && y > vy && y < vy + vh;
   const hit = (b) => b[0] < vx || b[2] > vx + vw || b[1] < vy || b[3] > vy + vh || boxes.some((o) => overlaps(b, o)) || dots.some((o) => overlaps(b, o));
+  // the buttons over the map (the 2D/3D switch, the zoom button) are obstacles: no name goes under them
+  { const S = svg.getBoundingClientRect();
+    for (const e of [wrap.querySelector('.modesw'), zb]) { if (!e || e.hidden) continue; const r = e.getBoundingClientRect(); if (!r.width) continue;
+      boxes.push([vx + (r.left - S.left - 4) * u, vy + (r.top - S.top - 4) * u, vx + (r.right - S.left + 4) * u, vy + (r.bottom - S.top + 4) * u]); } }
   // the pins on show, and the filter
   for (const p of PLACES) {
     const on = shown(p), vis = far || !away(p);
@@ -339,7 +356,7 @@ function layout() {
   if (far && R) {
     for (const c of R.countries) {
       if (c.id === 'IRN' && lvl === 'country') continue;
-      const ps = c.iso === 'PS', k = fs * (ps ? 0.74 : 0.86), w = Math.max(c.fa.length * k * 0.5, c.en.length * k * 0.36), h = k * 2.1;
+      const ps = c.iso === 'PS', k = fs * (ps ? 0.74 : 0.86), w = Math.max(c.fa.length * k * 0.5, c.en.length * k * 0.47), h = k * 2.1;   // the English is capitals, letter-spaced
       const big = Math.sqrt(c.a) * 1.1 > w + 8 * u;
       if (!big && !ps) continue;
       let [cx, cy] = c.l;
@@ -357,7 +374,9 @@ function layout() {
   // which places get a name: Iran's built ones (fewer on a phone); in a province, all in view; zoomed out, the ones abroad
   let vis = PLACES.filter((p) => shown(p) && inView(...XY[p.id]) && (
     lvl === 'iran' ? p.built && !away(p) : lvl === 'prov' ? !away(p) : lvl === 'region' ? away(p) : !p.province));
-  vis.sort((a, b) => (b.built ? 1 : 0) - (a.built ? 1 : 0) || ((b.province === state.prov) - (a.province === state.prov)) || XY[a.id][1] - XY[b.id][1]);
+  vis.sort((a, b) => rank(a) - rank(b) || ((b.province === state.prov) - (a.province === state.prov)) || XY[a.id][1] - XY[b.id][1]);
+  // zoomed out to the region, names by importance: only the world-famous (and built) ones, fewer on a phone
+  if (lvl === 'region') vis = vis.filter((p) => rank(p) <= 1);
   if (phone) vis = vis.slice(0, lvl === 'iran' ? 10 : lvl === 'region' ? 7 : 12);
   // leader lines stay short where it is crowded: zoomed out, and on a phone
   const radii = phone ? [11, 24] : far ? [11, 24, 40] : [11, 24, 40, 60];
@@ -404,7 +423,7 @@ function item(p, inPanel) {
   const name = p.built ? `<a class="open" href="./${p.id}/">${esc(p.fa.place)}</a>` : esc(p.fa.place);
   const city = p.province ? p.fa.city : p.sea ? '' : `${p.fa.city}، ${COUNTRIES[countryOf(p)].fa}`;
   return `<div class="item${p.built ? ' built' : ''}${p.imaginary ? ' imaginary' : ''}" data-id="${p.id}" data-kinds="${(p.kinds || []).join(' ')}">
-    <b lang="fa" dir="rtl">${name}</b>${inPanel || !city ? '' : `<span lang="fa" dir="rtl">${esc(city)}</span>`}<i>${esc(p.en.place)}</i>${ageHTML(p)}${!inPanel ? noteHTML(p) : ''}${p.built ? '' : '<em>soon</em>'}
+    <b lang="fa" dir="rtl">${name}</b>${inPanel || !city ? '' : `<span lang="fa" dir="rtl">${esc(city)}</span>`}<i>${esc(p.en.place)}</i>${ageHTML(p)}${!inPanel ? tieHTML(p) + noteHTML(p) : ''}${p.built ? '' : '<em>soon</em>'}
     ${inPanel ? '' : `<button type="button" class="loc" title="Show on the map · روی نقشه" aria-label="Show ${esc(p.en.place)} on the map"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/></svg></button>`}
   </div>`;
 }

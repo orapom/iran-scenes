@@ -2,7 +2,7 @@
 // lakes, rivers and borders from Natural Earth (public domain), all in one equal-area projection (src/map/albers.js).
 //   node tools/make-terrain.mjs          downloads what is missing (tools/terrain-fetch.mjs), converts, writes, checks
 // Out:
-//   site/terrain/region.bin   the region (Egypt and Turkey to Afghanistan, Yemen to the Caspian) on a 2 km grid
+//   site/terrain/region.bin   the region (Egypt and Turkey to Afghanistan and India's Deccan, Yemen to the Caspian) on a 2 km grid
 //   site/terrain/iran.bin     Iran, a margin round it and Musandam on a 0.5 km grid, from the 15" tiles (the rest of its
 //                             rectangle is NODATA: the region grid shows there)
 //   site/terrain/vectors.json ocean, lakes (with their surface level), rivers, borders, Iran's outline, in km
@@ -17,7 +17,7 @@ import { fwd, inv, scale, ALBERS } from '../src/map/albers.js';
 const OUT = new URL('../site/terrain/', import.meta.url).pathname;
 // grids (km, in the projection): nodes at x0 + i·step. q: metres per stored unit.
 export const GRIDS = {
-  region: { x0: -2440, y0: -1940, x1: 2440, y1: 2060, step: +(process.env.RSTEP || 2), q: +(process.env.RQ || 2) },
+  region: { x0: -2440, y0: -1940, x1: 2840, y1: 2060, step: +(process.env.RSTEP || 2), q: +(process.env.RQ || 3) },
   iran: { x0: -1000, y0: -590, x1: 1040, y1: 1230, step: +(process.env.ISTEP || 0.5), q: +(process.env.IQ || 3) },
 };
 const IRAN_MARGIN = +(process.env.IMARGIN || 25);   // km of fine data kept round Iran's border

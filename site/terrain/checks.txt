@@ -1,10 +1,10 @@
-ETOPO 2022 surface (cache /var/folders/ny/hj1yhkt95pzgbdwnxvn669k80000gn/T/iran-terrain): 60" 3901x2521 cells, 15" 5785x3985 cells
+ETOPO 2022 surface (cache /var/folders/ny/hj1yhkt95pzgbdwnxvn669k80000gn/T/iran-terrain): 60" 4141x2521 cells, 15" 5785x3985 cells
 Projection: Albers equal-area conic, WGS 84 ellipsoid, centre 53.5 E 30 N, standard parallels 18 N and 41 N, km.
   scale along parallels k (meridians 1/k): 11N 1.0280, 15N 1.0106, 18N 1.0000, 25N 0.9838, 30N 0.9800, 35N 0.9837, 41N 1.0000, 45N 1.0200, 47.5N 1.0372
   worst shape distortion: 4.19 deg at 47.5 N (the Caspian's north end), 3.16 deg at 11 N; within Iran (25-39.8 N) at most 1.87 deg; areas exact
-region: 2441x2001 nodes every 2 km, 2 m steps, 2.78 MB (37983 long steps)
+region: 2641x2001 nodes every 2 km, 3 m steps, 2.69 MB (9188 long steps)
 iran: 4081x3641 nodes every 0.5 km, 3 m steps, 3.73 MB (360 long steps)
-vectors.json: 326 KB (242 ocean rings, 93 lakes, 222 rivers, 1894 border lines)
+vectors.json: 346 KB (247 ocean rings, 113 lakes, 244 rivers, 1998 border lines)
 
 Heights (m): published · ETOPO 2022 cell (15" in Iran, 60" outside) · on the page's grid · grid minus published
   Damavand                        5609 ·  5496 ·  5484 · -125 (-2.2 %)  [Wikipedia (Iranian survey)]
@@ -14,7 +14,7 @@ Heights (m): published · ETOPO 2022 cell (15" in Iran, 60" outside) · on the p
   Taftan                          3941 ·  3846 ·  3828 · -113 (-2.9 %)  [Wikipedia]
   Zard-Kuh (Kolonchin)            4221 ·  4094 ·  4083 · -138 (-3.3 %)  [Wikipedia]
   Jabal an-Nabi Shu'ayb (Yemen)   3666 ·  3449 ·  3360 · -306 (-8.3 %)  [Wikipedia]
-  Noshaq (Afghanistan)            7492 ·  7002 ·  6662 · -830 (-11.1 %)  [Wikipedia]
+  Noshaq (Afghanistan)            7492 ·  7002 ·  6663 · -829 (-11.1 %)  [Wikipedia]
   Lut, lowest ground              56-110 ·   131 at 30.41 N 58.49 E · 131  [sources differ: 56 m (Iranian tourism), 108-110 m (Wikipedia)]
   Tehran (centre)                 1190 ·  1166 · 1166  [Wikipedia (900-1,830 across the city)]
   Isfahan                         1574 ·  1577 · 1577  [Wikipedia]

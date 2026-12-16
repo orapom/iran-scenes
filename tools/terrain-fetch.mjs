@@ -14,7 +14,7 @@ const GTIF = 'https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data';
 const NE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson';
 mkdirSync(CACHE, { recursive: true });
 // what is fetched (lon/lat): Iran at 15", the region at 60" (a margin beyond what is drawn)
-export const IRAN_BOX = [41.7, 24.3, 65.8, 40.9], REGION_BOX = [21, 8, 86, 50];
+export const IRAN_BOX = [41.7, 24.3, 65.8, 40.9], REGION_BOX = [21, 8, 90, 50];
 
 async function get(url, range, tries = 6) {
   for (let i = 1; ; i++) {

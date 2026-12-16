@@ -43,7 +43,7 @@ export async function open3d(box, ctx) {
   // views: a target, a distance, a tilt from straight down and a heading (0: north up)
   const VIEWS = {
     iran: { t: P(53.2, 32.3), w: 2150, h: 1900, tilt: 16, head: 0 },
-    region: { t: P(51.8, 29.4), w: 4800, h: 3900, tilt: 14, head: 0 },
+    region: { t: P(54.3, 29.4), w: 5500, h: 4000, tilt: 14, head: 0 },   // Egypt to India, Yemen to Kazakhstan
   };
   // the distance at which a span w x h km fills the view
   const fitD = (v) => {
@@ -155,9 +155,12 @@ export async function open3d(box, ctx) {
       if (free(b) && !dots.some((o) => overlaps(b, o))) { boxes.push(b); n.shown = true; }
     }
     boxes.push(...dots);
-    let vis = pins.filter((q) => q.vis).sort((a, b) => (b.p.built ? 1 : 0) - (a.p.built ? 1 : 0) || a.sy - b.sy);
-    // zoomed out, names only for the built places; closer in, every place in view
-    if (dist > 1500) vis = vis.filter((q) => q.p.built || dist < 2000);
+    // built first, then by importance (`imp`: 1 world-famous … 3)
+    const rank = (p) => (p.built ? 0 : p.imp || 2);
+    let vis = pins.filter((q) => q.vis).sort((a, b) => rank(a.p) - rank(b.p) || a.sy - b.sy);
+    // zoomed out, names only for the built places and the world-famous ones; closer in, more, then every place in view
+    if (dist > 1500) vis = vis.filter((q) => rank(q.p) <= 1);
+    else if (dist > 800) vis = vis.filter((q) => rank(q.p) <= 2);
     if (phone) vis = vis.slice(0, dist > 2000 ? 8 : 12);
     const keepIds = new Set(vis.map((q) => q.p.id));
     for (const q of pins) if (!keepIds.has(q.p.id)) q.off = null;
