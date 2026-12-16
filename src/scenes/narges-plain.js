@@ -17,17 +17,21 @@ const SUN_NDC = [-0.5, 0.74];
 const LIGHT = { az: -34, el: 22 };      // the light we shade with: from the sun's side, ahead and to the left
 const CAM = { pos: new Vector3(0, 0.62, 0), fov: 44, pitch: -4.6 };
 
-// the konar trees, by azimuth (degrees, + to the right) and distance (m), from the field photographs
-const TREES = [
-  { az: -60, d: 31, h: 5.2 }, { az: -47, d: 37, h: 5.6 }, { az: -47, d: 12.5, h: 5.8, spread: 1.1 }, { az: -29, d: 40, h: 5.4 },
-  { az: -21, d: 46, h: 3.0, kind: 'bush' }, { az: -15, d: 52, h: 3.4, kind: 'bush' }, { az: -9, d: 37, h: 5.0 }, { az: -1, d: 34, h: 6.9, spread: 1.1 },
-  { az: 6, d: 45, h: 5.2 }, { az: 12, d: 38, h: 6.3, spread: 0.7 }, { az: 18, d: 43, h: 4.6 }, { az: 24, d: 51, h: 5.1 }, { az: 30, d: 34, h: 6.6 },
-  { az: 41, d: 39, h: 5.6 }, { az: 53, d: 31, h: 5.0 }, { az: 3, d: 29, h: 2.4, kind: 'bush' }, { az: -33, d: 27, h: 2.2, kind: 'bush' },
-];
-// behind them, more konar in a loose woodland (the photographs show the band several trees deep)
+// the konar trees, by azimuth (degrees, + to the right) and distance (m), from the field photographs (p-004, k084):
+// shrubby rounded trees 3-7 m tall standing close together like a loose hedge across the far side of the field,
+// different sizes side by side, a few gaps where the low stony rise behind shows through; one tree near on the left.
+const TREES = [{ az: -47, d: 12.5, h: 6.2, spread: 1.05, bare: false }];
 { let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < 22; k++) { const az = -64 + k * 6 + (rnd() - 0.5) * 4; if (az > -26 && az < -12) continue; TREES.push({ az, d: 52 + rnd() * 22, h: 4.2 + rnd() * 2.4 }); } }
-for (const t of TREES) { if (t.kind !== 'bush') t.h *= 1.25; t.x = Math.sin(t.az * DEG) * t.d; t.z = -Math.cos(t.az * DEG) * t.d; }
+  // front row: one tree every ~4-7 degrees, nearer and farther, gaps at the stony rise (left of centre and right)
+  for (let az = -64; az < 64; az += 3.5 + rnd() * 3.5) {
+    if ((az > -24 && az < -15) || (az > 33 && az < 39)) continue;
+    const tall = rnd();
+    TREES.push(tall < 0.22 ? { az, d: 27 + rnd() * 14, h: 1.8 + rnd() * 1.4, kind: 'bush' } : { az, d: 28 + rnd() * 14, h: 3.2 + tall * tall * 4.0, spread: 0.85 + rnd() * 0.35 });
+  }
+  // behind them, more konar in a loose woodland, the band several trees deep
+  for (let k = 0; k < 17; k++) { const az = -64 + k * 7.8 + (rnd() - 0.5) * 5; if (az > -27 && az < -12) continue; TREES.push({ az, d: 48 + rnd() * 24, h: 3.8 + rnd() * 2.8 }); }
+}
+for (const t of TREES) { t.x = Math.sin(t.az * DEG) * t.d; t.z = -Math.cos(t.az * DEG) * t.d; }
 
 function build(ctx) {
   const { scene, lights, renderer } = ctx;
@@ -39,11 +43,12 @@ function build(ctx) {
 
   const L = makeLand();
   scene.add(groundMesh(L));
-  scene.add(ridgeMesh(L, { r0: 560, r1: 760, seed: 301, crest: [3.6, 5.8, 1.2], base: -14, tone: '#ffffff', hazeMul: 4 }));
-  scene.add(ridgeMesh(L, { r0: 820, r1: 990, seed: 401, crest: [5.2, 7.2, 0.8], base: -20, tone: '#e4e6ea', hazeMul: 6.5 }));
+  scene.add(ridgeMesh(L, { r0: 560, r1: 760, seed: 301, crest: [2.6, 4.6, 1.0], base: -14, tone: '#ffffff', hazeMul: 4 }));
+  scene.add(ridgeMesh(L, { r0: 820, r1: 990, seed: 401, crest: [3.8, 5.6, 0.8], base: -20, tone: '#e4e6ea', hazeMul: 6.5 }));
   const field = narcissusField(L);
   scene.add(field);
-  scene.add(...konarTrees(L, TREES), scrubBand(L), rangeBushes(L), groundMist(L));
+  const mist = groundMist(L);
+  scene.add(...konarTrees(L, TREES), scrubBand(L), rangeBushes(L), mist);
   if (/[?&]debug=1/.test(location.search)) { window.__narg = { scene, L, field }; console.log('narcissus', JSON.stringify(field.userData.stats)); }
 
   const sun = new DirectionalLight(0xffffff, 3); sun.position.copy(U.uSunDir.value).multiplyScalar(100); scene.add(sun);
@@ -67,14 +72,14 @@ function build(ctx) {
       if (cm) cm.uniforms.uPix.value = renderer.domElement.height / (2 * Math.tan(camera.fov * DEG / 2));
     },
     applyColors(col, night) {
-      U.uNight.value = night;
+      U.uNight.value = night; mist.visible = night > 0.01;
       hz.copy(col.sky3).lerp(col.sky2, 0.25); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.00016, 0.00022, night);
       const { hemi, back, key } = lights;
-      sun.color.copy(C.sun).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.2, 1.7, night);
+      sun.color.copy(C.sun).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.2, 2.5, night);
       U.uSunCol.value.copy(sun.color).multiplyScalar(MathUtils.lerp(1.0, 0.45, night));
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.15, 0.95, night);
+      hemi.intensity = MathUtils.lerp(1.15, 0.55, night);
       back.intensity = MathUtils.lerp(0.35, 0.15, night); key.intensity = 0;
     },
   };

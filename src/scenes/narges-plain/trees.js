@@ -5,48 +5,87 @@
 // foliage is many small clumps, each three crossed cards of drawn leaves and twigs, lit as part of its crown.
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, Mesh, Object3D, Color, Vector3, Matrix4, Quaternion, LinearMipmapLinearFilter,
+  InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, Mesh, Object3D, Color, Vector3, Matrix4, Quaternion, LinearMipmapLinearFilter, MathUtils,
 } from 'three';
 import { rng } from '../../tex.js';
 import { U, WIND, addUniforms, hazeFrag, GLSL_NOISE } from './shade.js';
 
 const DEG = Math.PI / 180;
 
-// leaves on twigs: small ovate leaves, glossy dark grey-green above, paler beneath, on zig-zag twigs with thorns
-function foliageTexture(seed, kind) {
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(seed);
-  const twig = (x, y, a, len, w) => {
-    g.lineWidth = w; g.beginPath(); g.moveTo(x, y);
-    for (let k = 0; k < 4; k++) { a += (k % 2 ? 0.35 : -0.35) + (r() - 0.5) * 0.3; x += Math.cos(a) * len / 4; y += Math.sin(a) * len / 4; g.lineTo(x, y);
-      if (kind !== 'leaf') { g.moveTo(x, y); g.lineTo(x + Math.cos(a + 1.2) * 4, y + Math.sin(a + 1.2) * 4); g.moveTo(x, y); } }
-    g.stroke(); return [x, y];
+// Konar crowns in winter, drawn from the field photographs (p-004, k084): a fine net of thin grey-brown zig-zag
+// twigs with small sparse ovate leaves along them, sky showing all through. 'leaf' for the crowns, 'bare' for the
+// nearly leafless ones, 'scrub' for the soft mauve-pink mass of dry shrubs under them. S is the card's resolution.
+function foliageTexture(seed, kind, S = 256) {
+  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(seed), k1 = S / 256;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const leaf = (x, y, a, len) => {
+    const top = r() < 0.55, L = top ? 95 + r() * 50 : 130 + r() * 40;
+    g.save(); g.translate(x, y); g.rotate(a);
+    g.fillStyle = top ? `rgb(${L * 0.9 | 0},${L * 0.94 | 0},${L * 0.8 | 0})` : `rgb(${L * 0.93 | 0},${L * 0.93 | 0},${L * 0.88 | 0})`;
+    g.beginPath(); g.ellipse(len * 0.55, 0, len * 0.55, len * 0.3, 0, 0, Math.PI * 2); g.fill();
+    if (S >= 512) { g.strokeStyle = 'rgba(40,46,30,.4)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(len, 0); g.stroke(); }
+    g.restore();
   };
-  if (kind === 'leaf') {
-    g.strokeStyle = 'rgba(64,52,44,1)';
-    const tips = [];
-    for (let k = 0; k < 9; k++) tips.push(twig(S / 2 + (r() - 0.5) * 40, S / 2 + (r() - 0.5) * 40, r() * Math.PI * 2, 70 + r() * 60, 2.2));
-    g.lineWidth = 1.2; for (const [tx, ty] of tips) for (let j = 0; j < 3; j++) twig(tx, ty, r() * Math.PI * 2, 25 + r() * 25, 1.2);
-    for (let k = 0; k < 170; k++) {
-      const a = r() * Math.PI * 2, d = Math.pow(r(), 0.65) * S * 0.43, x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
-      const len = 5 + r() * 5, rot = r() * Math.PI * 2, top = r() < 0.6;
-      const L = top ? 80 + r() * 60 : 115 + r() * 45;
-      g.save(); g.translate(x, y); g.rotate(rot);
-      g.fillStyle = top ? `rgb(${Math.round(L * 0.82)},${Math.round(L * 0.92)},${Math.round(L * 0.7)})` : `rgb(${Math.round(L * 0.86)},${Math.round(L * 0.9)},${Math.round(L * 0.8)})`;
-      g.beginPath(); g.ellipse(0, 0, len, len * 0.62, 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(30,40,20,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-len, 0); g.lineTo(len, 0); g.stroke();
-      g.restore();
+  const leafP = kind === 'leaf' ? 0.38 : 0.14;
+  const twig = (x, y, a, len, w, depth) => {
+    const n = 3 + (r() * 2 | 0);
+    for (let k = 0; k < n; k++) {
+      a += (k % 2 ? 0.32 : -0.32) + (r() - 0.5) * 0.35;
+      const nx = x + Math.cos(a) * len / n, ny = y + Math.sin(a) * len / n, l = 70 + r() * 35;
+      g.strokeStyle = `rgb(${l | 0},${l * 0.9 | 0},${l * 0.84 | 0})`; g.lineWidth = Math.max(0.7 * k1, w * (1 - k / n * 0.4));
+      g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+      // a pair of thorns at the node, and leaves (alternate)
+      g.lineWidth = 0.7 * k1; g.beginPath(); g.moveTo(nx, ny); g.lineTo(nx + Math.cos(a + 1.1) * 3.5 * k1, ny + Math.sin(a + 1.1) * 3.5 * k1); g.stroke();
+      for (let j = 0; j < 3; j++) if (r() < leafP) leaf(nx + Math.cos(a) * j * 3 * k1, ny + Math.sin(a) * j * 3 * k1, a + (j % 2 ? 1 : -1) * (0.6 + r() * 0.7), (6 + r() * 6) * k1);
+      if (depth > 0 && r() < 0.75) twig(nx, ny, a + (r() < 0.5 ? 1 : -1) * (0.5 + r() * 0.6), len * (0.45 + r() * 0.2), w * 0.65, depth - 1);
+      x = nx; y = ny;
     }
-  } else { // the reddish leafless scrub: dense thin twigs
-    g.strokeStyle = 'rgba(150,95,80,1)';
-    for (let k = 0; k < 60; k++) { { const l = 150 + r() * 70; g.strokeStyle = `rgba(${l},${l},${l},1)`; } twig(S / 2 + (r() - 0.5) * 120, S * 0.95, -Math.PI / 2 + (r() - 0.5) * 1.6, 90 + r() * 120, 1 + r() * 1.5); }
-    for (let k = 0; k < 120; k++) { const x = r() * S, y = r() * S * 0.8 + S * 0.1, l = 110 + r() * 60; g.fillStyle = `rgba(${l},${l},${l},.8)`; g.fillRect(x, y, 2 + r() * 3, 2 + r() * 3); }
+  };
+  if (kind === 'scrub') {
+    // three to five shrubs side by side, each a dome of dense dry twigs rising from its foot, of different heights,
+    // with a haze of tiny dry leaves and fruit over the twigs; gaps between them and a ragged, soft top
+    const nb = 3 + (r() * 3 | 0);
+    for (let b = 0; b < nb; b++) {
+      const cx = S * (0.22 + 0.56 * (b + r() * 0.8) / nb), w = S * (0.1 + r() * 0.1), h = S * (0.35 + r() * 0.55);
+      for (let k = 0; k < 140; k++) {
+        const a = -Math.PI / 2 + (r() - 0.5) * 2.2, l = 120 + r() * 80;
+        let x = cx + (r() - 0.5) * w * 0.3, y = S;
+        g.strokeStyle = `rgba(${l | 0},${l | 0},${l | 0},1)`; g.lineWidth = (0.6 + r() * 0.9) * k1; g.beginPath(); g.moveTo(x, y);
+        const reach = 0.55 + r() * 0.45; let aa = a;
+        for (let j = 0; j < 30; j++) {
+          aa += (r() - 0.5) * 0.5; x += Math.cos(aa) * 5 * k1; y += Math.sin(aa) * 5 * k1 * 1.2; g.lineTo(x, y);
+          const dx = (x - cx) / w, dy = (S - y) / h; if (dx * dx + dy * dy > reach || x < 3 || x > S - 3 || y < 3) break;
+        }
+        g.stroke();
+      }
+      for (let k = 0; k < 260; k++) {
+        const t = r() * Math.PI, rr = Math.sqrt(r()) * 0.95, x = cx + Math.cos(t) * w * rr, y = S - Math.sin(t) * h * rr, l = 130 + r() * 90;
+        g.fillStyle = `rgba(${l | 0},${l | 0},${l | 0},1)`; g.fillRect(x, y, (1 + r() * 2) * k1, (1 + r() * 2) * k1);
+      }
+    }
+  } else {
+    // the end of a branch: a few main twigs fanning up and out from the card's foot, each forking twice or three times
+    const nt = kind === 'leaf' ? 4 : 5;
+    for (let k = 0; k < nt; k++) twig(S * (0.4 + r() * 0.2), S * (0.92 + r() * 0.06), -Math.PI / 2 + (k / (nt - 1) - 0.5) * 2.0 + (r() - 0.5) * 0.3, S * (0.4 + r() * 0.15), 2.6 * k1, 3);
   }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;
 }
 
-function clumpGeometry() {
+// for the scrub: three cards fanned only a little, turned to face the camera, so no card is seen edge-on
+function frontGeometry() {
   const p = [], uv = [], n = [], idx = [];
-  [[0, 0], [Math.PI / 3, 0.4], [-Math.PI / 3, -0.4]].forEach(([a, tilt], k) => {
+  [[0.18, 0.1], [-0.22, -0.12]].forEach(([a, dx], k) => {
+    const ca = Math.cos(a), sa = Math.sin(a), b = k * 4;
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const x = u - 0.5 + dx; p.push(x * ca, v - 0.5, x * sa + k * 0.08); uv.push(u, v); n.push(-sa, 0, ca); }
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
+  });
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
+  g.setAttribute('normal', new Float32BufferAttribute(n, 3)); g.setIndex(idx); return g;
+}
+
+function clumpGeometry(flat = false) {
+  const p = [], uv = [], n = [], idx = [];
+  [[0, 0], [Math.PI / 3, flat ? 0 : 0.4], [-Math.PI / 3, flat ? 0 : -0.4]].forEach(([a, tilt], k) => {
     const ca = Math.cos(a), sa = Math.sin(a), b = k * 4;
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const x = u - 0.5, y = v - 0.5; p.push(x * ca, y * Math.cos(tilt), x * sa + y * Math.sin(tilt)); uv.push(u, v); n.push(-sa, 0, ca); }
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
@@ -56,7 +95,7 @@ function clumpGeometry() {
 }
 
 function foliageMaterial(map) {
-  const m = new MeshLambertMaterial({ map, side: DoubleSide, alphaTest: 0.45, alphaToCoverage: true });
+  const m = new MeshLambertMaterial({ map, side: DoubleSide, alphaTest: 0.4, alphaToCoverage: true });
   m.onBeforeCompile = (sh) => {
     addUniforms(sh);
     sh.vertexShader = sh.vertexShader
@@ -74,10 +113,12 @@ function foliageMaterial(map) {
       .replace('#include <color_fragment>', `#include <color_fragment>
         diffuseColor.rgb *= vShade * 1.15;
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.7, 0.8, 1.0), 0.55 * uNight);`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), 0.35);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.7, 0.8, 1.0), 0.75 * uNight);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float back = pow(clamp(dot(normalize(vW - cameraPosition), uSunDir), 0.0, 1.0), 4.0);
-        totalEmissiveRadiance += diffuseColor.rgb * uSunCol * vec3(0.8, 1.0, 0.5) * (0.2 + back * 0.4) * (1.0 - uNight);`);
+        totalEmissiveRadiance += diffuseColor.rgb * uSunCol * vec3(0.95, 1.0, 0.88) * (0.55 + back * 0.4) * (1.0 - uNight);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(0.05, 0.06, 0.09) * uNight;`);
   };
   return m;
 }
@@ -101,38 +142,47 @@ function barkMaterial() {
 }
 
 // ------------------------------------------------------------------ one tree's wood and the places for its leaf clumps
+// Konar as it grows round Jereh: a rounded to ragged shrubby tree 3-7 m tall, two to five stems parting at or near the
+// ground and leaning out, each forking again and again toward an irregular, roughly round crown that starts low.
+// Branches grow toward points on that crown's shell, so the outline is round but broken; the clumps of twigs sit on
+// the outer part of every branch.
 function growTree(r, base, H, spread, kind, wood, clumps) {
-  const segs = [];
-  const branch = (p0, dir, len, rad, depth) => {
-    const pts = [p0.clone()], d = dir.clone(), n = depth < 2 ? 6 : depth < 4 ? 4 : 3;
-    for (let k = 0; k < n; k++) {
-      d.x += (r() - 0.5) * 0.45; d.z += (r() - 0.5) * 0.45; d.y += (r() - 0.4) * 0.25 - depth * 0.04; d.normalize();
-      pts.push(pts[pts.length - 1].clone().addScaledVector(d, len / n));
+  const segs = [], bush = kind === 'bush';
+  const W = H * (bush ? 0.62 : 0.5) * spread * (0.85 + r() * 0.3);       // crown half-width
+  const cy = H * (bush ? 0.5 : 0.55) * (0.92 + r() * 0.12), ry = H - cy;   // crown centre height, half-height
+  const cen = base.clone().add(new Vector3(0, cy, 0));
+  // the crown's shell is not an ellipsoid: lumps and dents, a flatter side
+  const lump = [r() * 6, r() * 6, 0.16 + r() * 0.14];
+  const shell = (a, el, k = 1) => {
+    const f = (1 + lump[2] * Math.sin(a * 3 + lump[0]) * Math.cos(el * 2 + lump[1])) * k;
+    return cen.clone().add(new Vector3(Math.sin(a) * Math.cos(el) * W * f, Math.sin(el) * ry * f, -Math.cos(a) * Math.cos(el) * W * f));
+  };
+  const maxD = bush ? 3 : 4;
+  const grow = (p0, target, rad, depth, a, el) => {
+    const n = depth < 2 ? 5 : 3, pts = [p0.clone()], d = new Vector3();
+    for (let k = 1; k <= n; k++) {
+      const last = pts[pts.length - 1]; d.copy(target).sub(last); const rem = d.length(); d.normalize();
+      d.x += (r() - 0.5) * 0.55; d.y += (r() - 0.45) * 0.35; d.z += (r() - 0.5) * 0.55; d.normalize();
+      pts.push(last.clone().addScaledVector(d, rem / (n - k + 1)));
     }
-    segs.push({ pts, r0: rad, r1: rad * 0.6 });
+    segs.push({ pts, r0: rad, r1: rad * 0.62 });
     const end = pts[pts.length - 1];
-    if (depth >= 2) for (let k = 0; k < (depth >= 3 ? 3 : 2); k++) { const p = pts[1 + Math.floor(r() * (pts.length - 1))]; clumps.push(p.clone().add(new Vector3((r() - 0.5) * 0.8, (r() - 0.2) * 0.5, (r() - 0.5) * 0.8))); }
-    if (depth >= 4 || rad < 0.006) {
-      // twigs at the tips carry the leaves: clumps along the last part of the branch
-      const nc = kind === 'bush' ? 4 : 5;
-      for (let k = 0; k < nc; k++) { const t = 0.4 + 0.6 * k / nc; const p = pts[Math.round(t * (pts.length - 1))]; clumps.push(p.clone().add(new Vector3((r() - 0.5) * 0.7, (r() - 0.3) * 0.5, (r() - 0.5) * 0.7))); }
-      return;
-    }
-    const kids = depth === 0 ? 2 + Math.floor(r() * 3) : depth >= 3 ? 2 : 2 + Math.floor(r() * 2);
+    if (depth >= 2) for (let k = Math.ceil(n / 2); k <= n; k++) if (r() < 0.42) clumps.push(pts[k].clone().add(new Vector3((r() - 0.5) * 0.5, (r() - 0.3) * 0.4, (r() - 0.5) * 0.5)));
+    if (depth >= maxD) { for (let k = 0; k < 2; k++) clumps.push(end.clone().add(new Vector3((r() - 0.5) * 0.6, r() * 0.35, (r() - 0.5) * 0.6))); return; }
+    const kids = depth === 0 ? 2 + (r() * 2 | 0) : 2 + (r() < 0.4 ? 1 : 0);
     for (let k = 0; k < kids; k++) {
-      const a = r() * Math.PI * 2, tilt = (28 + r() * 30) * DEG + depth * 6 * DEG;
-      const nd = d.clone().multiplyScalar(Math.cos(tilt)).add(new Vector3(Math.cos(a), 0, Math.sin(a)).multiplyScalar(Math.sin(tilt) * spread)).normalize();
-      const at = pts[Math.max(1, pts.length - 1 - Math.floor(r() * 2))];
-      branch(at, nd, len * (0.6 + r() * 0.18), rad * (0.56 + r() * 0.1), depth + 1);
+      const a2 = a + (r() - 0.5) * (1.9 / (depth + 1)) + (k - (kids - 1) / 2) * 0.5, el2 = MathUtils.clamp(el + (r() - 0.4) * 0.9, -0.55, 1.4);
+      const from = pts[Math.min(n, Math.floor(n * (0.45 + r() * 0.55)) + (depth === 0 ? 1 : 0))];
+      grow(from, shell(a2, el2, depth + 1 >= maxD ? 0.95 + r() * 0.12 : 0.6 + r() * 0.3), rad * (0.55 + r() * 0.12), depth + 1, a2, el2);
     }
   };
-  // several stems from near the base (konar is often multi-stemmed), leaning out
-  const stems = kind === 'bush' ? 3 + Math.floor(r() * 3) : 1 + Math.floor(r() * 3);
+  // the stems: from the foot, leaning out, parting low (some at the ground itself)
+  const stems = bush ? 3 + (r() * 3 | 0) : 2 + (r() * 4 | 0), a0 = r() * Math.PI * 2;
   for (let s = 0; s < stems; s++) {
-    const a = r() * Math.PI * 2, lean = (kind === 'bush' ? 35 : 8 + r() * 18) * DEG;
-    const dir = new Vector3(Math.cos(a) * Math.sin(lean), Math.cos(lean), Math.sin(a) * Math.sin(lean));
-    const rad = (kind === 'bush' ? 0.04 : 0.11 + r() * 0.07) / Math.sqrt(stems);
-    branch(base.clone().add(new Vector3((r() - 0.5) * 0.2, 0, (r() - 0.5) * 0.2)), dir, H * (kind === 'bush' ? 0.45 : 0.38 + r() * 0.12), rad, kind === 'bush' ? 1 : 0);
+    const a = a0 + s / stems * Math.PI * 2 + (r() - 0.5) * 0.9;
+    const tgt = base.clone().add(new Vector3(Math.sin(a) * W * (0.2 + r() * 0.25), H * (bush ? 0.15 : 0.18 + r() * 0.2), -Math.cos(a) * W * (0.2 + r() * 0.25)));
+    const rad = (bush ? 0.045 : 0.09 + r() * 0.05) / Math.sqrt(stems) * Math.sqrt(H / 5);
+    grow(base.clone().add(new Vector3((r() - 0.5) * 0.25, 0, (r() - 0.5) * 0.25)), tgt, rad, 0, a, -0.2 + r() * 0.5);
   }
   // tubes
   for (const sg of segs) {
@@ -143,42 +193,48 @@ function growTree(r, base, H, spread, kind, wood, clumps) {
       a1.set(0, 1, 0).cross(t); if (a1.lengthSq() < 1e-4) a1.set(1, 0, 0); a1.normalize(); a2.crossVectors(t, a1).normalize();
       const rad = sg.r0 + (sg.r1 - sg.r0) * j / (pts.length - 1);
       for (let i = 0; i <= NS; i++) {
-        const ph = i / NS * Math.PI * 2, cx = Math.cos(ph), cy = Math.sin(ph), bump = 1 + 0.12 * Math.sin(ph * 3 + j);
-        wood.p.push(p.x + (a1.x * cx + a2.x * cy) * rad * bump, p.y + (a1.y * cx + a2.y * cy) * rad * bump, p.z + (a1.z * cx + a2.z * cy) * rad * bump);
-        wood.n.push(a1.x * cx + a2.x * cy, a1.y * cx + a2.y * cy, a1.z * cx + a2.z * cy);
+        const ph = i / NS * Math.PI * 2, cx = Math.cos(ph), cy2 = Math.sin(ph), bump = 1 + 0.12 * Math.sin(ph * 3 + j);
+        wood.p.push(p.x + (a1.x * cx + a2.x * cy2) * rad * bump, p.y + (a1.y * cx + a2.y * cy2) * rad * bump, p.z + (a1.z * cx + a2.z * cy2) * rad * bump);
+        wood.n.push(a1.x * cx + a2.x * cy2, a1.y * cx + a2.y * cy2, a1.z * cx + a2.z * cy2);
         wood.uv.push(i / NS * Math.max(1, rad * 30), p.y + j * 0.01);
       }
     });
     for (let j = 0; j < pts.length - 1; j++) for (let i = 0; i < NS; i++) { const a = b + j * (NS + 1) + i, c = a + NS + 1; wood.idx.push(a, c, a + 1, a + 1, c, c + 1); }
   }
+  return cen;
 }
 
-// trees: [{x, z, h, spread, kind}] — positions chosen from the photos: a loose band 28-60 m out, one near on the left
-export function konarTrees(L, trees, { bushTone = '#6b5a44' } = {}) {
+// trees: [{x, z, h, spread, kind, bare}] — positions chosen from the photos: a loose band 28-60 m out, one near on the left
+export function konarTrees(L, trees) {
   const r = rng(777), wood = { p: [], n: [], uv: [], idx: [] };
-  const leafClumps = [], scrubClumps = [];
+  const leafClumps = [], bareClumps = [], nearClumps = [];
   for (const t of trees) {
     const clumps = [], base = new Vector3(t.x, L.height(t.x, t.z) - 0.05, t.z);
-    growTree(r, base, t.h, t.spread ?? 1, t.kind ?? 'tree', wood, clumps);
-    // the crown's middle, for lighting the clumps as one mass
-    const cen = clumps.reduce((a, b) => a.add(b), new Vector3()).multiplyScalar(1 / Math.max(1, clumps.length));
-    for (const c of clumps) leafClumps.push({ p: c, cen, size: (t.kind === 'bush' ? 0.42 : 0.5) * (0.75 + r() * 0.5), root: base, h: t.h });
+    const cen = growTree(r, base, t.h, t.spread ?? 1, t.kind ?? 'tree', wood, clumps);
+    const near = Math.hypot(t.x, t.z) < 20, bare = t.bare ?? r() < 0.18;
+    const sz = (near ? 0.55 : t.kind === 'bush' ? 0.42 : 0.5) * Math.sqrt(t.h / 5.5);
+    for (const c of clumps) {
+      if (bare && r() < 0.55) continue;
+      (near ? nearClumps : bare ? bareClumps : leafClumps).push({ p: c, cen, size: sz * (0.75 + r() * 0.5), root: base, h: t.h });
+    }
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(wood.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(wood.n, 3));
   g.setAttribute('aBark', new Float32BufferAttribute(wood.uv, 2)); g.setIndex(new Uint32BufferAttribute(wood.idx, 1));
   const woodMesh = new Mesh(g, barkMaterial()); woodMesh.frustumCulled = false;
-
-  const foliage = clumpsMesh(leafClumps, foliageMaterial(foliageTexture(31, 'leaf')), r, ['#737a62', '#6a705a', '#7b7f68', '#646a55', '#80836c']);
-  woodMesh.userData.clumps = leafClumps.length; return [woodMesh, foliage];
+  // winter konar: grey-olive, some mauve-grey where the leaves are few
+  const out = [woodMesh, clumpsMesh(leafClumps, foliageMaterial(foliageTexture(31, 'leaf')), r, ['#acb2a6', '#a2a898', '#b4b6ac', '#aca4a2', '#b8b0a8'])];
+  if (bareClumps.length) out.push(clumpsMesh(bareClumps, foliageMaterial(foliageTexture(37, 'bare')), r, ['#8e8080', '#85797a', '#958a86']));
+  if (nearClumps.length) out.push(clumpsMesh(nearClumps, foliageMaterial(foliageTexture(41, 'leaf', 512)), r, ['#8e9a8e', '#86917f', '#97a094']));
+  woodMesh.userData.clumps = leafClumps.length + bareClumps.length + nearClumps.length; return out;
 }
 
-function clumpsMesh(list, mat, r, tones) {
-  const mesh = new InstancedMesh(clumpGeometry(), mat, list.length), o = new Object3D(), c = new Color();
+function clumpsMesh(list, mat, r, tones, flat = false) {
+  const mesh = new InstancedMesh(flat ? frontGeometry() : clumpGeometry(), mat, list.length), o = new Object3D(), c = new Color();
   const cn = new Float32Array(list.length * 3), sw = new Float32Array(list.length * 4);
   const cols = tones.map((h) => new Color(h));
   list.forEach((e, i) => {
-    o.position.copy(e.p); o.rotation.set((r() - 0.5) * 0.6, r() * Math.PI * 2, (r() - 0.5) * 0.6); o.scale.setScalar(e.size); o.updateMatrix();
+    o.position.copy(e.p); if (flat) { o.rotation.set(0, Math.atan2(-e.p.x, -e.p.z) + (r() - 0.5) * 0.5, 0); o.scale.set(e.size * 1.6, e.size, e.size * 1.6); } else { o.rotation.set((r() - 0.5) * 0.6, r() * Math.PI * 2, (r() - 0.5) * 0.6); o.scale.setScalar(e.size); } o.updateMatrix();
     mesh.setMatrixAt(i, o.matrix);
     const n = e.p.clone().sub(e.cen); n.y += 0.4 * n.length(); n.normalize(); cn.set([n.x, n.y, n.z], i * 3);
     sw.set([e.root.x, e.root.y, e.root.z, Math.max(0.2, e.p.y - e.root.y)], i * 4);
@@ -192,15 +248,15 @@ function clumpsMesh(list, mat, r, tones) {
 // the reddish-brown scrub in a band behind the trees, and small konar bushes over the stony rise
 export function scrubBand(L, { r0 = 44, r1 = 95 } = {}) {
   const r = rng(991), list = [];
-  for (let k = 0; k < 5000; k++) {
-    const az = (-62 + 124 * r()) * DEG, rr = r0 + (r1 - r0) * Math.pow(r(), 0.8);
+  for (let k = 0; k < 1500; k++) {
+    const az = (-62 + 124 * r()) * DEG, rr = r0 + (r1 - r0) * Math.pow(r(), 1.3);
     const edge = L.edge(Math.sin(az) * rr, -Math.cos(az) * rr);
-    if (rr < edge - 2 || rr > edge + 34) continue;
+    if (rr < edge - 2 || rr > edge + 18) continue;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, y = L.height(x, z);
-    const s = 1.3 + r() * 1.0;
-    list.push({ p: new Vector3(x, y + s * 0.45, z), cen: new Vector3(x, y, z), size: s * 1.45, root: new Vector3(x, y, z), h: s });
+    const s = 2.2 + r() * 1.6;
+    list.push({ p: new Vector3(x, y + s * 0.38, z), cen: new Vector3(x, y, z), size: s, root: new Vector3(x, y, z), h: s });
   }
-  return clumpsMesh(list, foliageMaterial(foliageTexture(57, 'scrub')), r, ['#6b5560', '#634f58', '#735c64', '#5d4a52', '#6e5a5e']);
+  return clumpsMesh(list, foliageMaterial(foliageTexture(57, 'scrub')), r, ['#b48e90', '#a8868b', '#bc9a9c', '#a38186', '#b49490'], true);
 }
 
 export function rangeBushes(L, { r0 = 95, r1 = 520, n = 700 } = {}) {

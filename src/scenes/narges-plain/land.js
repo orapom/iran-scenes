@@ -27,7 +27,7 @@ function soilTexture(S = 512) {
     const c1 = Math.abs(crack(x / S * 24, y / S * 24) - 0.5), c2 = Math.abs(crack2(x / S * 48, y / S * 48) - 0.5);
     const cr = Math.min(1, Math.min(c1 / 0.035, 1) * (0.6 + 0.4 * Math.min(c2 / 0.04, 1)));
     const i = y * S + x, b = bits[i];
-    const h = f * 0.55 + cr * 0.25 + (b > 0.9 ? 0.12 : b > 0.4 ? 0.04 : 0);
+    const h = f * 0.75 + cr * 0.08 + (b > 0.9 ? 0.12 : b > 0.4 ? 0.04 : 0);
     data[i * 4] = f * 255; data[i * 4 + 1] = cr * 255; data[i * 4 + 2] = b * 255; data[i * 4 + 3] = Math.min(1, h) * 255;
   }
   const t = new DataTexture(data, S, S); t.wrapS = t.wrapT = RepeatWrapping; t.generateMipmaps = true;
@@ -58,12 +58,12 @@ export function makeLand() {
   function height(x, z) {
     const r = Math.hypot(x, z);
     // the terrace: almost flat, low swells a few decimetres high, small hummocks where clumps of bulbs sit
-    let h = 0.22 * fbm2(nC, x * 0.045, z * 0.045, 3) + 0.05 * nD(x * 0.6, z * 0.6) + 0.018 * nE(x * 2.3, z * 2.3);
+    let h = 0.22 * fbm2(nC, x * 0.045, z * 0.045, 3) + 0.02 * nD(x * 0.6, z * 0.6) + 0.012 * nE(x * 2.3, z * 2.3);
     h += 0.004 * r; // the field rises very slightly toward the trees
     // the stony rangeland behind: rises from ~80 m, higher on the right, a low saddle left of centre
     const a = Math.atan2(x, -z) / DEG;
     const side = 0.35 + 0.65 * smooth(-30, 35, a) + 0.25 * fbm2(nA, a * 0.03, 1.7, 2);
-    h += smooth(75, 330, r) * (5 + 3.5 * fbm2(nB, x * 0.006, z * 0.006, 3)) * side;
+    h += smooth(62, 300, r) * (10 + 4 * fbm2(nB, x * 0.006, z * 0.006, 3)) * side;
     h += smooth(90, 300, r) * 2.2 * fbm2(nE, x * 0.03, z * 0.03, 3);
     // and falls away again into the valley floor before the ridges
     h -= smooth(380, 520, r) * 10;
@@ -75,8 +75,7 @@ export function makeLand() {
     let d = 1 - smooth(e - 10, e + 2, r);
     const patch = fbm2(nD, x * 0.09 + 4, z * 0.09, 3);                      // thinner patches, grassy openings
     d *= MathUtils.clamp(0.95 + patch * 1.1, 0.12, 1);
-    const pd = pathDist(x, z);
-    d *= smooth(0.22, 0.75, pd);                                             // the path itself is bare
+    // (the old trodden path is closed: the photographs from this side show the field unbroken)
     return MathUtils.clamp(d, 0, 1);
   }
   return { height, field, edge, pathDist, PATH };
@@ -123,18 +122,17 @@ export function groundMesh(L) {
         // silty alluvial soil, pale and dry on top
         vec3 soil = mix(vec3(0.30, 0.245, 0.18), vec3(0.45, 0.38, 0.29), n1);
         soil *= 0.82 + 0.3 * t1.r;
-        soil *= mix(0.72, 1.0, t1.g);                                                   // crust cracks
+        soil *= mix(0.86, 1.0, t1.g);                                                   // crust cracks
         float near = 1.0 - smoothstep(6.0, 16.0, r);
         soil = mix(soil, vec3(0.46, 0.42, 0.36) * (0.8 + 0.3 * t1.r), step(0.75, t1.b) * near * 0.6);   // limestone pebbles
         soil = mix(soil, vec3(0.42, 0.32, 0.18) * (0.8 + 0.4 * t1.r), step(0.35, t1.b) * step(t1.b, 0.65) * 0.5);  // dry leaves, straw
         // the path: trodden smooth and paler
-        float path = 1.0 - smoothstep(0.25, 0.7, vPath);
-        soil = mix(soil, vec3(0.50, 0.44, 0.35) * (0.92 + 0.12 * t1.r), path * 0.8);
-        // short winter grass and seedlings between the clumps
-        float grass = smoothstep(0.5, 0.85, t2.a + 0.3 * (t1.r - 0.5)) * (1.0 - path) * 0.5;
-        vec3 c = mix(soil, mix(vec3(0.17, 0.24, 0.08), vec3(0.30, 0.36, 0.13), t1.r), grass * 0.85);
+        // short fresh winter grass and seedlings over most of the ground, the soil showing in small patches
+        float gn = vnoise(q * 1.7) * 0.5 + vnoise(q * 6.0) * 0.3 + t1.r * 0.2;
+        float grass = smoothstep(0.35, 0.6, gn + 0.25 * (t2.a - 0.5)) * mix(0.95, 0.6, smoothstep(20.0, 50.0, r));
+        vec3 c = mix(soil, mix(vec3(0.14, 0.24, 0.06), vec3(0.26, 0.36, 0.10), t1.r) * (0.8 + 0.4 * vnoise(q * 23.0)), grass);
         // under the narcissus the ground lies in the leaves' shade, littered with old leaves
-        c = mix(c, c * vec3(0.42, 0.45, 0.38), smoothstep(0.1, 0.9, vField));
+        c = mix(c, c * vec3(0.62, 0.66, 0.58), smoothstep(0.1, 0.9, vField));
         // far away, where single plants can no longer be told apart, it takes the colour of the canopy
         float fade = smoothstep(9.0, 30.0, r) * vField;
         c = mix(c, vec3(0.13, 0.20, 0.15) * (0.8 + 0.4 * t2.r), fade * 0.9);
@@ -154,7 +152,7 @@ export function groundMesh(L) {
           vec3 pv = -vViewPosition, dpx = dFdx(pv), dpy = dFdy(pv);
           vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
           vec3 grad = sign(det) * (dFdx(hb) * r1 + dFdy(hb) * r2);
-          normal = normalize(abs(det) * normal - grad * 0.012 * k);
+          normal = normalize(abs(det) * normal - grad * 0.03 * k);
         }`);
   };
   const mesh = new Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 2; // after the plants that hide most of it
@@ -176,7 +174,7 @@ export function ridgeMesh(L, { r0, r1, seed, crest, base, tone, hazeMul = 7 }) {
     const gul = ridged(nC, a * 14, t * 2.5, 3) - 0.5;
     return base + top * prof * (1 + 0.1 * gul * Math.sin(t * Math.PI));
   };
-  const g = polarGrid(r0, r1, 90, -72 * DEG, 72 * DEG, 420, h);
+  const g = polarGrid(r0, r1, 60, -72 * DEG, 72 * DEG, 300, h);
   const m = new MeshStandardMaterial({ roughness: 1, metalness: 0 });
   const toneC = new Color(tone);
   m.onBeforeCompile = (sh) => {
@@ -201,7 +199,7 @@ export function ridgeMesh(L, { r0, r1, seed, crest, base, tone, hazeMul = 7 }) {
         c = mix(c, vec3(0.42, 0.44, 0.28), smoothstep(0.55, 0.15, slope) * 0.35 * smoothstep(0.6, 0.3, fbmN(vW.xz * 0.03)));
         c *= uTone;
         diffuseColor.rgb = c;
-        diffuseColor.rgb = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.7, 0.8, 1.05), 0.5 * uNight);`);
+        diffuseColor.rgb = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.7, 0.8, 1.05), 0.5 * uNight) * (1.0 + 0.8 * uNight);`);
   };
   const mesh = new Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 3 + (r0 > 800 ? 1 : 0); // last: mostly hidden behind trees
   return mesh;

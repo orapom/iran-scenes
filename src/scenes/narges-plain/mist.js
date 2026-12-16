@@ -30,11 +30,11 @@ export function groundMist(L) {
         vec2 uv = vec2(vUv.x + uTime * 0.004 * (0.5 + vSeed), vUv.y);
         float a = texture2D(map, uv).a * texture2D(map, uv * vec2(0.6, 1.0) + 0.37).a * 4.0;
         a *= smoothstep(0.0, 0.25, vUv.x) * smoothstep(1.0, 0.75, vUv.x) * smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.0, 0.5, vUv.y);
-        gl_FragColor = vec4(uCol, clamp(a, 0.0, 1.0) * (0.12 + 0.3 * fract(vSeed * 7.3)) * uNight);
+        gl_FragColor = vec4(uCol, clamp(a, 0.0, 1.0) * (0.16 + 0.34 * fract(vSeed * 7.3)) * uNight);
         #include <colorspace_fragment>
       }`,
   });
-  for (let k = 0; k < 16; k++) {
+  for (let k = 0; k < 10; k++) {
     const az = (-45 + 90 * r()) * Math.PI / 180, d = 7 + Math.pow(r(), 1.3) * 50, w = 8 + d * 0.35 + r() * 10;
     const geo = new PlaneGeometry(w, 0.7 + d * 0.012);
     geo.setAttribute('aSeed', new Float32BufferAttribute(new Float32Array(4).fill(r()), 1));

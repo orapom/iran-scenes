@@ -36,24 +36,25 @@ export class Builder {
 }
 
 // tepal outline: half-width (fraction of the full half-width) along the blade, v 0 (claw) .. 1 (tip)
+// (k004, k074: the tepals are broad and rounded, overlapping at their bases, with a tiny point at the tip)
 function tepalShape(v) {
-  if (v < 0.5) return 0.32 + 0.68 * Math.sin((v / 0.5) * Math.PI / 2);
-  const t = (v - 0.5) / 0.5; return Math.sqrt(Math.max(0, 1 - t * t * t * 1.0)) * (1 - 0.15 * t * t);
+  if (v < 0.45) return 0.55 + 0.45 * Math.sin((v / 0.45) * Math.PI / 2);
+  const t = (v - 0.45) / 0.55; return Math.pow(Math.max(0, 1 - Math.pow(t, 2.4)), 0.55);
 }
 
 // lod 0: full detail (for the clumps nearest the camera); 1: fewer rows; fade 0..1: how far the flower has gone over
 export function flowerGeometry(seed, lod = 0, fade = 0) {
   const r = rng(seed), B = new Builder();
-  const NV = lod ? 3 : 5, NU = lod ? 2 : 4;
+  const NV = lod ? 2 : 6, NU = lod ? 2 : 5;
   const cm = 0.01;
   const shrink = 1 - 0.22 * fade;
   for (let k = 0; k < 6; k++) {
     const outer = k % 2 === 0;
     const th = k * Math.PI / 3 + (r() - 0.5) * 0.12 + 0.3;
-    const L = (outer ? 1.5 : 1.38) * cm * (0.94 + r() * 0.12) * shrink, W = (outer ? 1.05 : 0.9) * cm * (0.92 + r() * 0.14) * (1 - 0.3 * fade);
-    const r0 = 0.2 * cm, z0 = outer ? 0 : 0.05 * cm;
-    const twist = (r() - 0.5) * 0.55 + (outer ? 0.12 : -0.1);             // the blade's twist, radians over its length
-    const curl = (0.1 + r() * 0.14) * (1 + fade);                          // edges curled forward
+    const L = (outer ? 1.32 : 1.24) * cm * (0.94 + r() * 0.12) * shrink, W = (outer ? 1.38 : 1.22) * cm * (0.92 + r() * 0.14) * (1 - 0.3 * fade);
+    const r0 = 0.24 * cm, z0 = outer ? 0 : 0.06 * cm;
+    const twist = (r() - 0.5) * 0.4 + (outer ? 0.1 : -0.08);             // the blade's twist, radians over its length
+    const curl = (0.08 + r() * 0.12) * (1 + fade);                          // edges curled forward
     const reflex = (0.05 + r() * 0.1) + fade * 0.9;                        // tip bent back (much more when fading)
     const crumple = fade * 0.25;
     const ct = Math.cos(th), st = Math.sin(th);
@@ -71,14 +72,16 @@ export function flowerGeometry(seed, lod = 0, fade = 0) {
     }, 0);
   }
   // the cup (corona): a shallow bowl, flaring a little, its rim crinkled
-  const NS = lod ? 8 : 14, NR = lod ? 1 : 3;
-  const rc0 = 0.27 * cm, rc1 = 0.52 * cm * (0.92 + r() * 0.16), dep = 0.5 * cm * (0.9 + r() * 0.2) * (1 - 0.3 * fade);
-  const wob = [r() * 6, r() * 6, r() * 6];
+  const NS = lod ? 9 : 18, NR = lod ? 1 : 3;
+  // (k074: the cup is about 0.4 of the flower across, shallow, its rim wavy and uneven)
+  const rc0 = 0.3 * cm, rc1 = 0.62 * cm * (0.92 + r() * 0.16), dep = 0.42 * cm * (0.9 + r() * 0.2) * (1 - 0.3 * fade);
+  const wob = [r() * 6, r() * 6, r() * 6, r() * 6];
   const cupAt = (i, j, inner) => {
     const ph = i / NS * Math.PI * 2, t = j / NR;
-    const rim = 1 + (t > 0.7 ? (0.06 * Math.sin(ph * 12 + wob[0]) + 0.04 * Math.sin(ph * 7 + wob[1])) * (t - 0.7) / 0.3 : 0);
-    const rad = (rc0 + (rc1 - rc0) * Math.pow(t, 0.8) + 0.02 * cm * Math.sin(ph * 3 + wob[2])) * rim * (inner ? 0.93 : 1);
-    const z = 0.05 * cm + dep * t + (t > 0.85 ? 0.03 * cm * Math.sin(ph * 12 + wob[0]) : 0);
+    const lobes = 0.07 * Math.sin(ph * 6 + wob[3]) + 0.05 * Math.sin(ph * 13 + wob[0]) + 0.03 * Math.sin(ph * 23 + wob[1]);
+    const rim = 1 + (t > 0.6 ? lobes * (t - 0.6) / 0.4 : 0);
+    const rad = (rc0 + (rc1 - rc0) * Math.pow(t, 0.75) + 0.025 * cm * Math.sin(ph * 3 + wob[2])) * rim * (inner ? 0.93 : 1);
+    const z = 0.05 * cm + dep * t + (t > 0.75 ? 0.07 * cm * (Math.sin(ph * 6 + wob[3] + 1.3) * 0.6 + Math.sin(ph * 13 + wob[0]) * 0.4) * (t - 0.75) / 0.25 : 0);
     return [Math.cos(ph) * rad, Math.sin(ph) * rad, z, i / NS, t];
   };
   B.grid(NS, NR, (i, j) => cupAt(i, j, false), 1);
@@ -126,12 +129,12 @@ export function starGeometry(seed) {
   const r = rng(seed), B = new Builder(), cm = 0.01;
   const c = B.v(0, 0, 0, 0, 0, 0), ring = [];
   for (let k = 0; k < 12; k++) {
-    const th = k * Math.PI / 6 + 0.3, tip = k % 2 === 0, rr = (tip ? 1.62 : 0.72) * cm * (0.93 + r() * 0.14);
+    const th = k * Math.PI / 6 + 0.3, tip = k % 2 === 0, rr = (tip ? 1.5 : 1.12) * cm * (0.93 + r() * 0.14);
     ring.push(B.v(Math.cos(th) * rr, Math.sin(th) * rr, tip ? -0.06 * cm : 0.02 * cm, 0, tip ? 0 : 1, tip ? 1 : 0.5));
   }
   for (let k = 0; k < 12; k++) B.idx.push(c, ring[k], ring[(k + 1) % 12]);
-  const cc = B.v(0, 0, 0.3 * cm, 2, 0.5, 0), cr = [];
-  for (let k = 0; k < 6; k++) { const th = k * Math.PI / 3; cr.push(B.v(Math.cos(th) * 0.56 * cm, Math.sin(th) * 0.56 * cm, 0.33 * cm, 1, k / 6, 1)); }
+  const cc = B.v(0, 0, 0.16 * cm, 2, 0.5, 0), cr = [];
+  for (let k = 0; k < 6; k++) { const th = k * Math.PI / 3; cr.push(B.v(Math.cos(th) * 0.42 * cm, Math.sin(th) * 0.42 * cm, 0.14 * cm, 1, k / 6, 1)); }
   for (let k = 0; k < 6; k++) B.idx.push(cc, cr[k], cr[(k + 1) % 6]);
   // the back, so the star is not see-through from behind: a cone to the tube
   const back = B.v(0, 0, -1.1 * cm, 3, 0.5, 1);

@@ -44,8 +44,9 @@ const TRANS = /* glsl */`
   float back = pow(clamp(dot(Vd, uSunDir), 0.0, 1.0), 2.5);
   float behind = clamp(-dot(normal, (viewMatrix * vec4(uSunDir, 0.0)).xyz) * 0.7 + 0.45, 0.0, 1.0);`;
 
-function headMaterial() {
-  const m = new MeshStandardMaterial({ side: DoubleSide, roughness: 0.5, metalness: 0 });
+// full PBR for the nearest flowers; the many smaller ones a step farther are lit the cheaper way (same colours)
+function headMaterial(cheap = false) {
+  const m = cheap ? new MeshLambertMaterial({ side: DoubleSide }) : new MeshStandardMaterial({ side: DoubleSide, roughness: 0.5, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     addUniforms(sh);
     sh.defines = { ...(sh.defines || {}), IS_HEAD: '' };
@@ -74,12 +75,13 @@ function headMaterial() {
           // dew: a few drops on the nearest flowers, each a tiny bright bead
           vec2 dc = vec2(u * 4.0, v * 6.0) + sd * 13.0; vec2 cid = floor(dc);
           float dh = h21(cid + 3.1); float dd = length(fract(dc) - 0.5 - (vec2(h21(cid), h21(cid + 7.0)) - 0.5) * 0.5);
-          float drop = step(0.95, dh) * smoothstep(0.22, 0.12, dd) * (1.0 - smoothstep(0.8, 1.8, dist));
+          float drop = step(0.985, dh) * smoothstep(0.22, 0.12, dd) * (1.0 - smoothstep(0.8, 1.8, dist));
           c = mix(c, c * 0.8, drop * 0.5);
           totalDrop = drop * smoothstep(0.17, 0.0, dd);
         } else if (vPart < 1.5) {     // the cup, outside
           vec3 gold = vec3(0.93, 0.58, 0.02), orange = vec3(0.92, 0.40, 0.01);
           c = mix(gold, orange, tint);
+          c = mix(c, vec3(0.92, 0.80, 0.45), smoothstep(7.0, 16.0, dist) * 0.45);
           c = mix(c, c * vec3(1.0, 0.8, 0.6), smoothstep(0.75, 1.0, vUV.y) * 0.6);   // the rim a shade deeper
           c = mix(c * vec3(0.95, 1.05, 0.9), c, smoothstep(0.0, 0.4, vUV.y));
           c *= 0.92 + 0.1 * sin(vUV.x * 6.2832 * 18.0);                               // fine pleats
@@ -87,6 +89,7 @@ function headMaterial() {
           trans = 0.8; rough = 0.55;
         } else if (vPart < 2.5) {     // the cup's inside and floor: deeper, in its own shade
           c = mix(vec3(0.82, 0.46, 0.015), vec3(0.92, 0.55, 0.02), vUV.y) * mix(1.0, 0.85, tint);
+          c = mix(c, vec3(0.92, 0.80, 0.45), smoothstep(7.0, 16.0, dist) * 0.45);
           c = mix(c, vec3(0.35, 0.18, 0.04), smoothstep(0.3, 1.0, age));
           trans = 1.1;
         } else if (vPart < 3.5) {     // the tube: greenish white
@@ -103,17 +106,18 @@ function headMaterial() {
           c *= 1.0 - 0.12 * pow(abs(sin(vUV.x * 3.1416 * 6.0)), 8.0) * step(0.4, v);   // the folded tepals' seams
           trans = 0.6;
         }
+        // by moonlight: petals keep a slightly warm white (the eye still reads them white), cups a faint gold
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
-        c = mix(c, vec3(lum) * vec3(0.82, 0.9, 1.05), 0.55 * uNight);
+        c = mix(c, vec3(lum) * vec3(1.06, 1.0, 0.9), (vPart < 0.5 || vPart > 5.5 ? 0.3 : 0.25) * uNight);
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = rough;')
       .replace('void main() {', 'void main() {\n  float totalDrop = 0.0;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         ${TRANS}
-        totalEmissiveRadiance += diffuseColor.rgb * uSunCol * trans * (0.24 + 0.8 * back * behind) * (1.0 - 0.75 * uNight);
+        totalEmissiveRadiance += diffuseColor.rgb * uSunCol * trans * (mix(0.24, 0.05, uNight) + mix(0.8, 1.6, uNight) * back * behind);
         totalEmissiveRadiance += uSunCol * totalDrop * 2.5 * (0.3 + back);
-        // white petals stay the brightest thing in the field under the moon
-        if (vPart < 0.5 || vPart > 5.5) totalEmissiveRadiance += diffuseColor.rgb * vec3(0.10, 0.12, 0.17) * uNight;`);
+        // a little sky light on the petals' faces that look up, so the far side is dark but not black
+        if (vPart < 0.5) totalEmissiveRadiance += diffuseColor.rgb * vec3(0.025, 0.03, 0.045) * uNight * (0.5 + 0.5 * normal.y);`);
   };
   return m;
 }
@@ -131,18 +135,21 @@ function vegMaterial() {
       .replace('#include <color_fragment>', `
         float sd = vSeed, dist = length(vW - cameraPosition);
         vec3 c; float trans = 0.3, rough = 0.6;
-        float ao = mix(0.32, 1.0, smoothstep(0.0, 0.26, vH));                    // deep in the clump it is dark
+        float ao = vPart > 3.5 ? mix(0.55, 1.0, smoothstep(0.0, 0.1, vH)) : mix(0.32, 1.0, smoothstep(0.0, 0.26, vH));                    // deep in the clump it is dark
         if (vPart < 0.5) {            // strap leaf: glaucous blue-green, waxy
           float u = vUV.x, v = vUV.y;
-          vec3 g1 = vec3(0.21, 0.29, 0.23), g2 = vec3(0.24, 0.31, 0.21), g3 = vec3(0.19, 0.27, 0.25);
+          vec3 g1 = vec3(0.32, 0.45, 0.35), g2 = vec3(0.35, 0.47, 0.31), g3 = vec3(0.30, 0.44, 0.38);
           c = sd < 0.33 ? mix(g1, g3, sd * 3.0) : mix(g1, g2, (sd - 0.33) * 1.5);
-          c *= 0.85 + 0.25 * vnoise(vec2(sd * 50.0, v * 3.0));
+          c *= 0.88 + 0.2 * vnoise(vec2(sd * 50.0, v * 3.0));
           float f = fwidth(u * 5.0);
           c *= 1.0 - 0.1 * pow(abs(sin(u * 5.0 * 3.1416)), 4.0) * (1.0 - smoothstep(0.3, 1.0, f));   // fine ribs
-          c = mix(c, c * vec3(1.25, 1.22, 1.05), (1.0 - smoothstep(0.0, 0.3, abs(u))) * 0.4);       // the keel, paler
-          // older leaves: the tip yellowing, then dry and brown
-          float tip = smoothstep(0.62, 0.66, sd) * smoothstep(1.0 - (sd - 0.62) * 0.9, 1.0, v);
-          c = mix(c, mix(vec3(0.42, 0.37, 0.14), vec3(0.32, 0.22, 0.11), step(0.85, sd)), tip);
+          // the channelled face lies darker; the rolled margins catch the sky as a light edge (waxy bloom)
+          c *= mix(0.82, 1.0, smoothstep(0.35, 0.8, abs(u)));
+          c = mix(c, vec3(0.50, 0.58, 0.55), smoothstep(0.72, 0.97, abs(u)) * 0.55 * (1.0 - smoothstep(0.4, 1.0, f)));
+          c = mix(c, c * vec3(1.15, 1.15, 1.05), (1.0 - smoothstep(0.0, 0.2, abs(u))) * 0.3);         // the keel
+          // a few older leaves: the tip yellowing, then dry and brown
+          float tip = smoothstep(0.945, 0.95, sd) * smoothstep(0.75, 0.95, v);
+          c = mix(c, mix(vec3(0.42, 0.37, 0.14), vec3(0.32, 0.22, 0.11), step(0.985, sd)), tip);
           trans = 0.45; rough = 0.5 - 0.1 * step(0.5, fract(sd * 7.0));
         } else if (vPart < 1.5) {     // the scape: two-edged, ribbed, a little lighter
           c = vec3(0.13, 0.24, 0.11) * (0.9 + 0.2 * pow(abs(sin(vUV.x * 3.1416 * 6.0)), 2.0));
@@ -152,8 +159,15 @@ function vegMaterial() {
           c = vec3(0.64, 0.58, 0.42) * (0.85 + 0.2 * vnoise(vec2(vUV.x * 6.0, vUV.y * 30.0)));
           c = mix(c, vec3(0.38, 0.28, 0.15), smoothstep(0.55, 0.9, vnoise(vec2(vUV.x * 3.0 + sd * 9.0, vUV.y * 4.0))) * 0.6);
           trans = 1.0; rough = 0.7;
-        } else {                      // pedicels
+        } else if (vPart < 3.5) {     // pedicels
           c = vec3(0.22, 0.34, 0.13); trans = 0.4;
+        } else if (vPart < 4.5) {     // fresh winter grass between the clumps: bright green, paler and drier at some tips
+          c = mix(vec3(0.20, 0.36, 0.07), vec3(0.34, 0.46, 0.11), sd) * (0.75 + 0.4 * vUV.y);
+          c = mix(c, vec3(0.45, 0.42, 0.22), smoothstep(0.8, 1.0, vUV.y) * step(0.7, fract(sd * 13.0)) * 0.7);
+          trans = 0.6; rough = 0.6;
+        } else {                      // low weeds: rosettes of small darker leaves
+          c = mix(vec3(0.12, 0.22, 0.07), vec3(0.20, 0.30, 0.10), sd);
+          trans = 0.4;
         }
         c *= ao;
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
@@ -230,10 +244,29 @@ function addSpathe(B, top, az, len, root, seed) {
 function tuftGeometry(seed, nLeaves, NV, NA) {
   const r = rng(seed), B = new Builder();
   for (let k = 0; k < nLeaves; k++) {
-    const az = r() * Math.PI * 2, bx = (r() - 0.5) * 0.12, bz = (r() - 0.5) * 0.12, len = 0.26 + r() * 0.2, outer = r();
+    const az = r() * Math.PI * 2, bx = (r() - 0.5) * 0.12, bz = (r() - 0.5) * 0.12, len = 0.2 + r() * 0.15, outer = r(), arch = r() < 0.14;
     const sd = r();
-    addLeaf(B, new Vector3(bx, 0, bz), az, 0.05 + outer * 0.42, len, 0.013 + r() * 0.006, (r() - 0.5) * 3, 0.25 + outer * 1.0, [0, 0, 0, 0.4], sd, NV, NA);
+    addLeaf(B, new Vector3(bx, 0, bz), az, 0.03 + outer * 0.24, len, 0.010 + r() * 0.004, (r() - 0.5) * 3, arch ? 0.7 + r() * 0.6 : 0.03 + outer * 0.2, [0, 0, 0, 0.4], sd, NV, NA);
   }
+  const g = B.geometry(); g.deleteAttribute('aRoot');
+  return g;
+}
+
+// a patch of the short grass and weeds that fill the gaps between the clumps: ~0.4 m across, 4-14 cm tall
+function grassGeometry(seed) {
+  const r = rng(seed), B = new Builder(), from = [];
+  const nb = 26 + Math.floor(r() * 12);
+  for (let k = 0; k < nb; k++) {
+    const bx = (r() - 0.5) * 0.4, bz = (r() - 0.5) * 0.4;
+    from.push(B.p.length / 3);
+    addLeaf(B, new Vector3(bx, -0.005, bz), r() * Math.PI * 2, 0.1 + r() * 0.45, 0.05 + r() * r() * 0.13, 0.003 + r() * 0.003, (r() - 0.5) * 2, 0.08 + r() * 0.35, [0, 0, 0, 0.12], r(), 3, 1);
+  }
+  const nGrass = B.p.length / 3;
+  for (let k = 0; k < 3 + Math.floor(r() * 4); k++) {   // a weed rosette or two
+    const bx = (r() - 0.5) * 0.3, bz = (r() - 0.5) * 0.3, n = 4 + Math.floor(r() * 4), a0 = r() * 6;
+    for (let j = 0; j < n; j++) addLeaf(B, new Vector3(bx, -0.003, bz), a0 + j / n * 6.283, 1.05 + r() * 0.3, 0.03 + r() * 0.03, 0.012 + r() * 0.008, 0, 0.2, [0, 0, 0, 0.12], r(), 2, 1);
+  }
+  for (let i = 0; i < B.part.length; i++) B.part[i] = i < nGrass ? 4 : 5;
   const g = B.geometry(); g.deleteAttribute('aRoot');
   return g;
 }
@@ -283,17 +316,17 @@ function cardMaterial() {
           float d = length(p - c), r = 0.13 + 0.05 * h11(vSeed + fi);
           float aa = 0.5 / max(vPix, 1.0);
           a = max(a, 1.0 - smoothstep(r - aa, r + aa, d));
-          gold = max(gold, 1.0 - smoothstep(r * 0.26 - aa, r * 0.26 + aa, d));
+          gold = max(gold, 1.0 - smoothstep(r * 0.24 - aa, r * 0.24 + aa, d));
         }
         // too small to show the gold apart: blend it in
         float tiny = smoothstep(9.0, 3.0, vPix);
-        vec3 white = vec3(0.86, 0.85, 0.79), cup = vec3(0.85, 0.50, 0.08);
-        vec3 col = mix(white, cup, gold * (1.0 - tiny * 0.6));
-        col = mix(col, mix(white, cup, 0.06), tiny * 0.7);
+        vec3 white = vec3(0.86, 0.85, 0.79), cup = vec3(0.86, 0.60, 0.18);
+        vec3 col = mix(white, cup, gold * (1.0 - tiny * 0.7));
+        col = mix(col, mix(white, cup, 0.04), tiny * 0.7);
         col = mix(col, vec3(0.72, 0.62, 0.40), vAge * 0.6);
         col *= uSunCol * 0.55 + vec3(0.42, 0.45, 0.5) * mix(1.0, 0.22, uNight);
         float lum = dot(col, vec3(0.3, 0.55, 0.15));
-        col = mix(col, vec3(lum) * vec3(0.55, 0.62, 0.8), uNight * 0.85);
+        col = mix(col, vec3(lum) * vec3(0.6, 0.65, 0.78), uNight * 0.85);
         float hz = 1.0 - exp(-uHazeK * vDist);
         col = mix(col, uHaze, clamp(hz, 0.0, 0.97));
         gl_FragColor = vec4(col, a);
@@ -304,7 +337,7 @@ function cardMaterial() {
 }
 
 // ------------------------------------------------------------------ the field
-export function narcissusField(L, { a0 = -50 * DEG, a1 = 50 * DEG, near = 2.7, mid = 8, star = 16, far = 76, density = 15 } = {}) {
+export function narcissusField(L, { a0 = -50 * DEG, a1 = 50 * DEG, near = 2.7, mid = 7.5, star = 13.5, far = 76, density = 15 } = {}) {
   const r = rng(4242);
   const group = new Group();
   const vegB = new Builder();
@@ -339,20 +372,22 @@ export function narcissusField(L, { a0 = -50 * DEG, a1 = 50 * DEG, near = 2.7, m
     if (lodD >= near) {
       // middle and far: a leaf tuft for the clump
       const s = (0.85 + r() * 0.3) * (1 + Math.min(nb, 6) * 0.07);
-      const mat = new Matrix4().compose(new Vector3(x, y - 0.01, z), q.setFromAxisAngle(UP, r() * Math.PI * 2), sv.set(s * (1 + nb * 0.12), s * (0.85 + r() * 0.3), s * (1 + nb * 0.12)));
-      (lodD < star ? tuftsMid : tuftsFar).push({ m: mat, root: [x, y, z, 0.32 * s], v: Math.floor(r() * 64) });
+      const mat = new Matrix4().compose(new Vector3(x, y - 0.01, z), q.setFromAxisAngle(UP, r() * Math.PI * 2), sv.set(s * (1 + nb * 0.12), 0.85 + r() * 0.3, s * (1 + nb * 0.12)));
+      // far out, one tuft in two is enough over the canopy-coloured ground (the kept ones a little wider)
+      if (lodD < star) tuftsMid.push({ m: mat, root: [x, y, z, 0.32 * s], v: Math.floor(r() * 64) });
+      else if (r() < 0.55) { mat.scale(sv.set(1.25, 1, 1.25)); tuftsFar.push({ m: mat, root: [x, y, z, 0.32 * s], v: Math.floor(r() * 64) }); }
     }
     for (let b = 0; b < nb; b++) {
       const bx = x + (r() - 0.5) * 0.14 * Math.sqrt(nb), bz = z + (r() - 0.5) * 0.14 * Math.sqrt(nb), by = L.height(bx, bz);
       const flowering = r() < 0.86, H = 0.3 + r() * 0.16, sd = r();
       const root = [bx, by, bz, H];
       if (lodD < near) {
-        const nl = 5 + Math.floor(r() * 4), az0 = r() * Math.PI * 2;
+        const nl = 7 + Math.floor(r() * 4), az0 = r() * Math.PI * 2;
         for (let k = 0; k < nl; k++) {
-          // leaves fan out from the neck in two loose ranks, the outer ones lower and more arched
-          const az2 = az0 + (k % 2) * Math.PI + (r() - 0.5) * 1.6, outer = r(), len = 0.26 + r() * 0.22;
-          addLeaf(vegB, new Vector3(bx + (r() - 0.5) * 0.02, by - 0.01, bz + (r() - 0.5) * 0.02), az2, 0.05 + outer * 0.42, len, 0.012 + r() * 0.006,
-            (r() - 0.5) * 3.4, 0.25 + outer * 1.0, root, r(), 12, 2);
+          // leaves rise together from the neck in two loose ranks, nearly upright; a few outer ones arch over
+          const az2 = az0 + (k % 2) * Math.PI + (r() - 0.5) * 1.6, outer = r(), arch = r() < 0.14, len = 0.2 + r() * 0.17;
+          addLeaf(vegB, new Vector3(bx + (r() - 0.5) * 0.02, by - 0.01, bz + (r() - 0.5) * 0.02), az2, 0.03 + outer * 0.22, len, 0.008 + r() * 0.004,
+            (r() - 0.5) * 3.0, arch ? 0.7 + r() * 0.6 : 0.03 + outer * 0.2, root, r(), 9, 2);
         }
       }
       if (!flowering) continue;
@@ -396,9 +431,11 @@ export function narcissusField(L, { a0 = -50 * DEG, a1 = 50 * DEG, near = 2.7, m
         const rec = { m: headMatrix(hp, face, roll, s), root, a: [fade, r(), r(), 0] };
         if (lodD < near) {
           addTube(vegB, [p0, p1, p2], 0.0009, 0.0009, 3, root, sd, 3);
-          if (isBud) heads.bud0[Math.floor(r() * 2)].push(rec);
+          // the very nearest at full detail; the rest of these clumps with fewer rows (the pedicels stay real)
+          const full = Math.hypot(hp.x, hp.z) < 1.65;
+          if (isBud) (full ? heads.bud0[Math.floor(r() * 2)] : heads.bud1[0]).push(rec);
           else if (fade > 0) heads.fade0[Math.floor(r() * 2)].push(rec);
-          else heads.f0[Math.floor(r() * 4)].push(rec);
+          else (full ? heads.f0[Math.floor(r() * 4)] : heads.f1[Math.floor(r() * 3)]).push(rec);
         } else if (hd < mid) {
           if (isBud) heads.bud1[0].push(rec); else heads.f1[Math.floor(r() * 3)].push(rec);
         } else if (!isBud) heads.star[Math.floor(r() * 2)].push(rec);
@@ -406,7 +443,17 @@ export function narcissusField(L, { a0 = -50 * DEG, a1 = 50 * DEG, near = 2.7, m
     }
   }
 
-  const hm = headMaterial(), vm = vegMaterial();
+  // grass and weeds over the near ground, thickest where the narcissus thins
+  const grass = [[], [], [], []];
+  for (let k = 0; k < 1000; k++) {
+    const rr = Math.sqrt(0.3 + r() * (6 * 6 - 0.3)), az = a0 + (a1 - a0) * r();
+    const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, f = L.field(x, z);
+    if (r() < f * (rr < 4 ? 0.15 : 0.55)) continue;
+    const y = L.height(x, z), s = (0.8 + r() * 0.6) * (1 + rr * 0.04);
+    const mat = new Matrix4().compose(new Vector3(x, y, z), q.setFromAxisAngle(UP, r() * Math.PI * 2), sv.set(s, 0.7 + r() * 0.6, s));
+    grass[k % 4].push({ m: mat, root: [x, y, z, 0.12] });
+  }
+  const hm = headMaterial(), hmc = headMaterial(true), vm = vegMaterial();
   // the near plants, each one of a kind
   const veg = new Mesh(vegB.geometry(), vm); veg.frustumCulled = false; veg.renderOrder = -5; group.add(veg);
 
@@ -422,16 +469,17 @@ export function narcissusField(L, { a0 = -50 * DEG, a1 = 50 * DEG, near = 2.7, m
   heads.f0.forEach((l, k) => inst(flowerGeometry(100 + k, 0), l, hm, true, -6));
   heads.fade0.forEach((l, k) => inst(flowerGeometry(200 + k, 0, 0.8), l, hm, true, -6));
   heads.bud0.forEach((l, k) => inst(budGeometry(300 + k, 0), l, hm, true, -6));
-  heads.f1.forEach((l, k) => inst(flowerGeometry(400 + k, 1), l, hm, true, -4));
-  heads.bud1.forEach((l, k) => inst(budGeometry(500 + k, 1), l, hm, true));
-  heads.star.forEach((l, k) => inst(starGeometry(600 + k), l, hm, true, -2));
+  heads.f1.forEach((l, k) => inst(flowerGeometry(400 + k, 1), l, hmc, true, -4));
+  heads.bud1.forEach((l, k) => inst(budGeometry(500 + k, 1), l, hmc, true));
+  heads.star.forEach((l, k) => inst(starGeometry(600 + k), l, hmc, true, -2));
   inst(scapeGeometry(), scapesMid, vm, false, -4);
+  grass.forEach((l, k) => inst(grassGeometry(900 + k), l, vm, false, -3));
   // tufts: 8 middle variants and 6 cheaper far ones; each instance is rotated and sized on its own
   const tm = [], tf = [];
   for (let k = 0; k < 8; k++) tm.push([]); for (let k = 0; k < 6; k++) tf.push([]);
   tuftsMid.forEach((t) => tm[t.v % 8].push(t)); tuftsFar.forEach((t) => tf[t.v % 6].push(t));
-  tm.forEach((l, k) => inst(tuftGeometry(700 + k, 10 + (k % 4) * 3, 6, 2), l, vm, false, -3));
-  tf.forEach((l, k) => inst(tuftGeometry(800 + k, 7 + (k % 3) * 2, 3, 1), l, vm, false, -2));
+  tm.forEach((l, k) => inst(tuftGeometry(700 + k, 12 + (k % 4) * 3, 5, 1), l, vm, false, -3));
+  tf.forEach((l, k) => inst(tuftGeometry(800 + k, 7 + (k % 3) * 2, 2, 1), l, vm, false, -2));
   // the far cards
   if (cards.length) {
     const g = new PlaneGeometry(1, 1), n = cards.length;
