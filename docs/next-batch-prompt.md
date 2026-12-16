@@ -91,3 +91,10 @@ batch so nothing is lost.
 - 16 Dec 2026: holy places of Shia Islam, historic and religious places of the Middle East and Greater Iran, and poets' tombs: full list in docs/places-to-build.md. Build until 42 scenes are done (40 and the two wrecks), then STOP and wait for the owner.
 - Owner's decision, 16 Dec 2026: no county borders on the map (no public-domain source); places are grouped by county name only.
 - Owner's rule, 16 Dec 2026: at most 5 scenes per 5-hour usage window (correction rounds count).
+
+## Corrections waiting (reviewed 16 Dec 2026)
+All 18 live scenes were reviewed against photos. Do these after the batch of 42, worst first: kandovan (rock cones too thin,
+houses in a separate tier), falak-ol-aflak (tower shapes, paved approach), taq-e-bostan (grottoes and reliefs too flat),
+si-o-se-pol, golestan-palace, dowlatabad-garden, takht-e-soleyman, soltaniyeh, tomb-of-ferdowsi, persepolis,
+akbarieh-garden, sabalan. Findings not yet checked against photos: damavand, alamut-castle, chogha-zanbil, hormuz-island,
+lut-kaluts. Masuleh needs a new review (the old one predates its last two passes). Details: LATER.md in each worker folder.
