@@ -3,12 +3,13 @@
 // the ship or her aircraft; no people, no attacker, no weapons being fired.
 //
 // Seen as most photos of these ships are taken: from a helicopter off her port bow quarter, looking down on the whole
-// deck. She is going down by the stern: the blunt bow lifted ~30 m clear with its forefoot in the sea, the after deck
-// and the island's foot awash in white water, a 5 degree list towards us; aircraft packed along the deck edges, some
+// deck. She is going down by the stern: the blunt bow lifted ~36 m clear with its bulb and red bottom out of the sea,
+// the after third of the flight deck under water (the sea runs up it in white sheets; beyond, the deck shows
+// blue-green for a few metres, then fades), the island's foot in the water, a 9 degree list towards us; aircraft packed along the deck edges, some
 // burnt, some slid into a heap at the low port edge, others breaking loose, sliding, going over and into the sea; fires
 // on the deck, in a hole torn at the hangar's level and on oil drifting aft along her side; black smoke leaning away
 // downwind; a lenj far off for scale.
-import { Vector3, Fog, Color, MathUtils, Group, Matrix4, PerspectiveCamera, PointLight, Vector4, BufferGeometry, Float32BufferAttribute, ShaderMaterial, Points, AdditiveBlending } from 'three';
+import { Vector3, Fog, Color, MathUtils, Group, Matrix4, PerspectiveCamera, PointLight, DirectionalLight, Vector4, BufferGeometry, Float32BufferAttribute, ShaderMaterial, Points, AdditiveBlending } from 'three';
 import { noiseTexture } from './carrier-wreck/noise.js';
 import { waterUniforms, seaSurface, backdrop, underwater, foamMap } from './carrier-wreck/water.js';
 import { buildHull, hb, L, DECK, DECK_UNDER, OUTLINE, HOLE, outlineZ } from './carrier-wreck/hull.js';
@@ -20,30 +21,26 @@ import { buildFire } from './carrier-wreck/fire.js';
 import { buildLenj } from './carrier-wreck/lenj.js';
 import { buildPours } from './carrier-wreck/pours.js';
 
-const Q = new URLSearchParams(location.search);
-const qv = (k, d) => (Q.get(k) ? new Vector3(...Q.get(k).split(',').map(Number)) : d);
 // the ship's pose: midships keel at (x, -sink, z); yaw sets her heading in the world. She is going down by the STERN:
-// trimmed bow-up so the sea crosses her deck's centre line `cross` metres from the transom (after deck awash, the bow
-// lifted ~30 m clear, its forefoot just in the sea), and listing ~5 degrees to port, towards the camera
-export const POSE = { x: -30, z: +(Q.get('pz') || -300), yaw: MathUtils.degToRad(+(Q.get('yaw') || 152)), trim: MathUtils.degToRad(+(Q.get('trim') || 4.4)), list: MathUtils.degToRad(+(Q.get('list') || -5)), cross: +(Q.get('cross') || 34), mid: 168 };
+// trimmed 9 degrees bow-up so the sea crosses her deck's centre line `cross` metres from the transom (a third of the
+// flight deck under, the stern 16 m deep, the bow deck 36 m clear), and listing 9 degrees to port, towards the camera
+export const POSE = { x: -30, z: -300, yaw: MathUtils.degToRad(152), trim: MathUtils.degToRad(9), list: MathUtils.degToRad(-9), cross: 105, mid: 168 };
 // the view, given in the ship's level frame (x from her transom towards the bow, y up from the sea, z to starboard):
-// as owner-1 and most photos of these ships, from a helicopter ~330 m off her port bow quarter, ~95 m up, on a long lens, the bow nearest
+// as most photos of these ships, from a helicopter ~380 m off her port bow quarter, ~80 m up, on a long lens, the bow nearest
 // and the deck running away to the island and the sunk stern; the horizon about a fifth of the way down the frame.
 // On a phone the camera stands further round towards her bow so that her length runs up the tall frame.
 const VIEW = {
-  desk: { pos: qv('cp', new Vector3(440, 95, -180)), look: qv('cl', new Vector3(168, 30, 5)), fov: +(Q.get('fov') || 34) },
-  phone: { pos: qv('pp', new Vector3(470, 110, -70)), look: qv('pl', new Vector3(180, 22, 8)), fov: +(Q.get('fov') || 34) },
+  desk: { pos: new Vector3(450, 80, -170), look: new Vector3(180, 20, 18), fov: 31 },
+  phone: { pos: new Vector3(455, 95, -55), look: new Vector3(195, 10, 5), fov: 36 },
 };
 const cY = Math.cos(POSE.yaw), sY = Math.sin(POSE.yaw);
 const lvl = (v) => new Vector3(POSE.x + cY * (v.x - POSE.mid) + sY * v.z, v.y, POSE.z - sY * (v.x - POSE.mid) + cY * v.z);
 const lvlDir = (x, z) => new Vector3(cY * x + sY * z, 0, -sY * x + cY * z).normalize();
-const SKY_D = [-0.68, 0.8], SKY_P = [-0.5, 0.88];
+const SKY_D = [-0.68, 0.8], SKY_P = [-0.12, 0.86];
 // the smoke's drift: aft and to starboard, straight away from the camera, so it never stands between us and the deck
 const WIND = lvlDir(-0.72, 0.69);
 
 const TOFF = (() => { try { return +new URLSearchParams(location.search).get('t0') || 0; } catch { return 0; } })();   // development: start the clock later
-const DBG = (() => { try { const q = new URLSearchParams(location.search); if (!q.get('cam')) return null;
-  const v = (k) => new Vector3(...q.get(k).split(',').map(Number)); return { pos: v('cam'), at: v('at'), fov: +q.get('fov') || 0 }; } catch { return null; } })();
 
 export default {
   id: 'carrier-wreck',
@@ -59,7 +56,7 @@ export default {
     const noise = noiseTexture();
     const U = waterUniforms(noise);
     U.uSoot = { value: Array.from({ length: 4 }, () => new Vector4(0, 0, 0, 0)) };
-    U.uHot = { value: 1 }; U.uWet = { value: new Vector4(70, 125, 30, 44) };
+    U.uHot = { value: 1 }; U.uWet = { value: new Vector4(110, 165, 26, 40) };
 
     // ------------------------------------------------------------ the ship, posed
     const world = new Group(); world.matrixAutoUpdate = false; scene.add(world);   // moved as one on a phone
@@ -133,12 +130,12 @@ export default {
     };
     const churn = (x, z) => {
       toShip(tmpV.set(x, 0, z), tmpS);
-      return MathUtils.clamp((110 - tmpS.x) / 90, 0, 1) * 0.85 + (tmpS.z < 0 ? 0.2 : 0);
+      return MathUtils.clamp((110 - tmpS.x - tmpS.z) / 70 + 0.35, 0, 1) * 0.85 + (tmpS.z < 0 ? 0.2 : 0);
     };
     const holeW = toWorld(HOLE.x, 12, outlineZ(HOLE.x, -1) * 0.5);
     // burning oil: separate patches off her port side, from the hole downwind, each ragged (ship x, metres out from her
     // side at the waterline, radius)
-    const patches = [[214, 5, 6], [190, 16, 9], [160, 9, 5.5], [128, 26, 8], [98, 13, 6.5], [70, 34, 5], [46, 18, 7.5], [176, 42, 3.5], [112, 50, 3]]
+    const patches = [[214, 5, 6], [196, 16, 9], [172, 11, 5.5], [150, 40, 7], [118, 62, 6], [190, 44, 3.5], [96, 78, 4.5], [140, 70, 3]]
       .map(([x, off, rr]) => { const w = toWorld(x, 14, -hb(x, 14) - off); return { x: w.x, z: w.z, r: rr * 1.5 }; });
     const slick = (x, z) => {
       // oil from the hole, spreading along her port side and drifting downwind
@@ -149,8 +146,8 @@ export default {
       let fire = 0;
       for (const P of patches) {   // ragged sheets, drawn out downwind, their edges torn by noise at two scales
         const dx2 = x - P.x, dz2 = z - P.z, al = dx2 * WIND.x + dz2 * WIND.z, ac = -dx2 * WIND.z + dz2 * WIND.x;
-        const a = Math.atan2(ac, al), rr = P.r * (1 + 0.3 * Math.sin(a * 3 + P.x) + 0.18 * Math.sin(a * 7 + P.z) + 0.1 * Math.sin(a * 13 + P.x * 0.3))
-          * (1 + 0.25 * Math.sin(x * 0.7 + z * 0.4) * Math.sin(z * 0.9 - x * 0.3));
+        const a = Math.atan2(ac, al), rr = P.r * (1 + 0.14 * Math.sin(a * 2 + P.x) + 0.08 * Math.sin(a * 3 + P.z) + 0.04 * Math.sin(a * 5 + P.x * 0.3))
+          * (1 + 0.12 * Math.sin(x * 0.21 + z * 0.13) * Math.sin(z * 0.27 - x * 0.09));
         fire = Math.max(fire, 1 - Math.hypot(al / (al > 0 ? 2.1 : 1.0), ac / 0.85) / (rr * 1.1));
       }
       return { oil: Math.min(1, Math.max(oil * 1.2, fire > 0 ? 0.8 : 0)), fire: Math.min(1, Math.max(0, fire) * 1.6) };
@@ -158,8 +155,12 @@ export default {
     // a fighter half sunk off her side, with white water round it
     const sunkJet = toWorld(250, 14, -hb(250, 14) - 30); sunkJet.y = 0;
     const extra = (x, z) => { const d = Math.hypot(x - sunkJet.x, z - sunkJet.z); return d < 18 ? Math.exp(-((d - 4) ** 2) / 20) * 0.5 : 0; };
-    const rect = { x: POSE.x - 330, z: POSE.z - 200, w: 660, h: 330 };
-    U.uFoam.value = foamMap(rect, { atSurface, churn, extra }, slick);
+    // the map covers the whole ship and a wide margin of sea round her, whatever her pose
+    const rect = (() => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+      for (const [x, z] of OUTLINE) { const p = toWorld(x, DECK, z); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+      const m = 110, w = x1 - x0 + 2 * m, h = z1 - z0 + 2 * m, S = Math.max(w, h * 2);
+      return { x: (x0 + x1) / 2 - S / 2, z: (z0 + z1) / 2 - S / 4, w: S, h: S / 2 }; })();
+    U.uFoam.value = foamMap(rect, { atSurface, churn, extra }, slick, 640);
     U.uFoamRect.value.set(rect.x, rect.z, rect.w, rect.h);
 
     // ------------------------------------------------------------ the sea
@@ -177,6 +178,9 @@ export default {
     // fire light on the steel: a few flickering lamps at the biggest fires
     const fireLights = fire.lights.map((f) => { const l = new PointLight(0xff7a2a, 0, 110, 2.0); l.position.copy(f.pos); world.add(l); return l; });
     // the burning oil along her port side lights that side from below: one lamp low over the slick, off the hull
+    // the open sky and the bright sea behind the camera light the side of her that faces us (the sun stands beyond her):
+    // a broad fill from over the camera's shoulder, cool moonlight by night, so hull and deck keep their form
+    const fill = new DirectionalLight(0xffffff, 0); scene.add(fill); scene.add(fill.target);
     const sideLight = new PointLight(0xff6a20, 0, 55, 2.0); toWorld(185, 6, -outlineZ(185, 1) - 14, sideLight.position); world.add(sideLight);
 
     // ------------------------------------------------------------ layout: the ship stays put; only the camera changes
@@ -200,6 +204,9 @@ export default {
       // the key light from the sun's side, but higher than the low disc itself, so the deck is not lit only at a graze
       const kd = sunDir.clone(); kd.y = Math.max(kd.y, 0.45); kd.normalize();
       lights.key.position.copy(kd).multiplyScalar(500);
+      // the fill: from behind and above the camera, a little to the side away from the sun
+      const cd = camPos.clone().sub(camLook).setY(0).normalize();
+      fill.position.copy(camLook).addScaledVector(cd, 400).add(new Vector3(-sunDir.x * 120, 320, -sunDir.z * 120)); fill.target.position.copy(camLook);
     }
 
     const sunDay = new Color(1.0, 0.93, 0.82), sunNight = new Color(0.42, 0.5, 0.68);
@@ -211,7 +218,6 @@ export default {
       flock: { yMin: 60, yMax: 95, zMin: -200, zMax: -80 },
       update(t, dt, cam) {
         aim(cam);
-        if (DBG) { cam.position.copy(DBG.pos); cam.lookAt(DBG.at); if (DBG.fov) { cam.fov = DBG.fov; cam.updateProjectionMatrix(); } }
         const T = (STILL ? 4.2 : t) + TOFF;
         U.uTime.value = T; U.uCamX.value = cam.position.x;
         lampPx.value = renderer.getPixelRatio() * (renderer.domElement.height / renderer.getPixelRatio() / 800);
@@ -238,6 +244,7 @@ export default {
         lights.hemi.intensity = MathUtils.lerp(1.5, 0.34, night);
         if (night > 0) lights.hemi.color.lerp(tmp.setRGB(0.45, 0.55, 0.8), night * 0.6);   // cool moonlit sky fill
         lights.key.color.copy(sunDay).lerp(sunNight, night); lights.key.intensity = MathUtils.lerp(2.6, 1.5, night);
+        fill.color.setRGB(1.0, 0.97, 0.92).lerp(tmp.setRGB(0.55, 0.66, 0.9), night); fill.intensity = MathUtils.lerp(1.9, 0.55, night);
         lights.back.color.copy(col.sky3); lights.back.intensity = MathUtils.lerp(0.5, 0.08, night);
         lights.back.position.set(-60, 40, 300);
         cargo.applyColors(col, night); fire.applyColors(col, night); lenj.applyColors(col, night); island.applyColors(col, night);

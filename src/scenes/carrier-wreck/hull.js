@@ -491,7 +491,7 @@ export function buildHull(U, deckTex, underwater) {
         uniform sampler2D uNoise;
         #endif`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        diffuseColor.rgb *= 0.62;   // the non-skid is dark: darker than the haze-grey hull in every photo from above
+        diffuseColor.rgb *= 0.74;   // the non-skid is dark: darker than the haze-grey hull in every photo from above
         if (vSide > 0.5) diffuseColor.rgb = vec3(0.16, 0.165, 0.17) * (0.8 + 0.4 * texture2D(uNoise, vDL.xy * vec2(0.05, 0.6)).r);
         float s = 0.0;
         for (int i = 0; i < 4; i++) { vec4 S = uSoot[i]; if (S.w <= 0.0) continue; vec3 d = vDL - S.xyz; s = max(s, exp(-dot(d.xz, d.xz) / (S.w * S.w * 2.2))); }

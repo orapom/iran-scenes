@@ -121,7 +121,7 @@ export function buildFire(ctx, S) {
   // ------------------------------------------------------------ smoke
   const puffs = [];
   for (const [fi, F] of FIRES.entries()) for (let i = 0; i < F.smoke; i++) {
-    const life = 18 + r() * 12;
+    const life = 24 + r() * 14;
     puffs.push({ fi, F, life, off: (i / F.smoke) * life + r() * 1.5, seed: r(), a: r() - 0.5, b: r() - 0.5, rot: r() * 6.28, spin: (r() - 0.5) * 0.04, sw: 0.6 + r() * 0.8 });
   }
   // and short-lived billows low in each column, so it is dense and unbroken where it leaves the fire
@@ -236,7 +236,7 @@ export function buildFire(ctx, S) {
       for (let i = 0; i < NP; i++) {
         const s = puffs[i], F = s.F, age = ((t + s.off) % s.life + s.life) % s.life, u = age / s.life;
         // a hot column rising fast then slowing, bent over by the wind as it climbs
-        const rise = F.rise * (48 * (1 - Math.exp(-age / 7)) + 1.4 * age);
+        const rise = F.rise * (48 * (1 - Math.exp(-age / 7)) + 2.8 * age);
         const drift = 14 * age * (0.3 + 0.7 * Math.min(1, age / 4));
         const spread = 3 + age * 1.1 * s.sw;
         const swirl = Math.sin(age * 0.35 + s.seed * 20) * spread * 0.35;
@@ -249,7 +249,7 @@ export function buildFire(ctx, S) {
         P.y += rise + s.b * spread * 0.4 + Math.sin(age * 0.5 + s.seed * 9) * spread * 0.15;
         wpos[i].copy(P);
         wsize[i] = F.puff * (0.7 + 0.5 * s.sw) + age * (1.3 + 1.1 * s.sw);
-        walpha[i] = s.base ? Math.min(1, age / 0.8) * (1 - MathUtils.smoothstep(u, 0.5, 1.0)) * 0.9 : Math.min(1, age / 1.2) * (1 - MathUtils.smoothstep(u, 0.45, 1.0)) * (0.85 - 0.4 * u);
+        walpha[i] = s.base ? Math.min(1, age / 0.8) * (1 - MathUtils.smoothstep(u, 0.5, 1.0)) * 0.9 : Math.min(1, age / 1.2) * (1 - MathUtils.smoothstep(u, 0.3, 1.0)) * (0.85 - 0.55 * u);
         wh[i] = rise + drift * 0.3;
         depth[i] = P.distanceToSquared(camL);
       }

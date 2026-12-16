@@ -34,14 +34,15 @@ const PARKED = [
   // the port bow row along the edge, tails out over the catwalk, as the photos from above show every edge packed
   ['f', 232, -17.5, 120], ['f', 244, -17, 122], ['f', 256, -16.5, 124], ['f', 268, -16, 124], ['f', 280, -15.5, 126], ['f', 292, -15, 126],
   ['f', 306, 13, -128], ['f', 318, 10, -130], ['h', 228, 24, -100], ['f', 160, 27, -135], ['f', 147, 27.5, -135],
-  // a pack in the middle of the deck (as owner-2 shows them): folded wings over each other, noses in, close together
+  // a pack in the middle of the deck (as photos from above show them): folded wings over each other, noses in, close together
   ['f', 186, 2, -150], ['f', 192, 8, -148], ['f', 198, 14, -150], ['f', 204, 3, -152], ['f', 210, 9, -150], ['f', 216, 15, -148],
   ['f', 222, 4, -150], ['f', 196, -4, 30], ['f', 208, -3, 28], ['e', 182, 15, -95],
   // burnt out in the fires: black hulks, a tail fin down
   ['b', 122, 2, -70], ['b', 134, 11, 40], ['b', 160, 22, -135], ['b', 171, 15, 120], ['b', 112, 12, 160],
   // slid down into a heap against the low port edge aft, jumbled: [type, x, z, yaw, roll, pitch, lift]
-  ['f', 118, -35.5, -60, 0.35, 0.1, 0.6], ['f', 106, -34.5, 20, -0.25, 0.05, 0.5], ['f', 112, -31, 75, 0.5, -0.1, 1.4], ['t', 98, -34, 15, 0.3, 0, 0.3],
-  ['f', 92, -31.5, 140, -0.4, 0.15, 0.9], ['h', 126, -33, -30, 0.6, 0.1, 1.0], ['c', 101, -29, 30, 0.6, 0.3, 0.4],
+  // (it lies where the sea now crosses the port edge: the lowest of them already awash)
+  ['f', 155, -35.5, -60, 0.35, 0.1, 0.6], ['f', 143, -34.5, 20, -0.25, 0.05, 0.5], ['f', 149, -31, 75, 0.5, -0.1, 1.4], ['t', 136, -34, 15, 0.3, 0, 0.3],
+  ['f', 131, -30.5, 140, -0.4, 0.15, 0.9], ['h', 163, -33, -30, 0.6, 0.1, 1.0], ['c', 139, -28, 30, 0.6, 0.3, 0.4], ['k', 160, -29, 0.4, 1.2, 0.3, 0.3], ['k', 134, -27, 1.4, 0.2, 1.5, 0.2],
 ];
 // the cycle: things that break loose. spawn [x, z] in ship coordinates, inside a fire, and a type
 // big things (aircraft, a tractor) alternate with small ones (canisters, crates), so something is always on its way
@@ -95,8 +96,8 @@ export function buildCargo(ctx, S) {
 
   // ------------------------------------------------------------ caught half over the port edge, rocking
   const hanging = [
-    { g: geos.f, x: 172, tilt: -1.05, back: 2.6, rock: 0.03, ph: 0, yaw: 0.25 },
-    { g: geos.t, x: 152, tilt: -0.6, back: 0.6, rock: 0.04, ph: 1.7, yaw: -0.4 },
+    { g: geos.f, x: 182, tilt: -1.05, back: 2.6, rock: 0.03, ph: 0, yaw: 0.25 },
+    { g: geos.t, x: 172, tilt: -0.6, back: 0.6, rock: 0.04, ph: 1.7, yaw: -0.4 },
   ].map((h) => { const m = new Mesh(h.g, mat); body.add(m); return Object.assign(h, { m, z: outlineZ(h.x, -1) + 0.4 }); });
 
   // ------------------------------------------------------------ floating in the sea (world)

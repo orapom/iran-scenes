@@ -117,6 +117,16 @@ export function underwater(mat, U, opts = {}) {
         ${SCATTER_GLSL}`)
       .replace('#include <tonemapping_fragment>', `{
         float dep = max(0.0, -vUw.y);
+        // the wash: where a surface meets the sea, the waves break over it in white sheets and streaming foam,
+        // broken and moving, a band a metre or so either side of the waterline
+        {
+          float wy = vUw.y - 0.35 * sin(dot(vUw.xz, vec2(0.11, 0.07)) + uTime * 1.3) - 0.2 * sin(dot(vUw.xz, vec2(-0.05, 0.13)) - uTime * 0.9);
+          float band = wy > -0.1 ? 1.0 - smoothstep(0.0, 0.55, wy + 0.1) : 1.0 - smoothstep(0.0, 1.6, -0.1 - wy);
+          float br = texture2D(uNoise, vUw.xz * 0.06 + vec2(uTime * 0.012, -uTime * 0.008)).b * 0.75 + texture2D(uNoise, vUw.xz * 0.21 - uTime * 0.02).g * 0.45;
+          float wash = band * smoothstep(0.42, 0.62, br + band * 0.25);
+          vec3 nW0 = normalize(vUwN);
+          gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.86, 0.9, 0.93) * mix(1.25, 0.2, uNight) * (0.75 + 0.25 * max(0.0, nW0.y)), wash * 0.9);
+        }
         if (dep > 0.0) {
           vec3 nW = normalize(vUwN) * (gl_FrontFacing ? 1.0 : -1.0);
           float facing = clamp(dot(nW, -uRefr), 0.0, 1.0);
@@ -145,11 +155,13 @@ export function backdrop(U) {
   const mat = new ShaderMaterial({
     uniforms: U, side: BackSide, depthWrite: false, fog: false,
     vertexShader: /* glsl */`varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p; }`,
-    fragmentShader: /* glsl */`uniform vec3 uRefr, uWater, uSkyBot; uniform float uNight; varying vec3 vD;
-      ${SCATTER_GLSL}
+    fragmentShader: /* glsl */`uniform vec3 uRefr, uWater, uSkyTop, uSkyMid, uSkyBot, uSun; uniform float uNight; varying vec3 vD;
+      vec3 skyAt(vec3 r) { float e = asin(clamp(r.y, -1.0, 1.0)); float t = clamp(1.0 - (e + 0.02) / 0.42, 0.0, 1.0);
+        return t < 0.55 ? mix(uSkyTop, uSkyMid, t / 0.55) : mix(uSkyMid, uSkyBot, (t - 0.55) / 0.45); }
       void main(){ vec3 d = normalize(vD); if (d.y > 0.002) discard;
-        gl_FragColor = vec4(uSkyBot * mix(0.86, 0.8, uNight) * vec3(0.92, 0.96, 1.0) * 0.88 + waterScatter(d) * 0.12, 1.0);
-        #include <tonemapping_fragment>
+        vec3 h = normalize(vec3(d.x, 0.004, d.z));
+        float g = 1.0 - smoothstep(0.0, 0.75, acos(clamp(dot(h, uSun), -1.0, 1.0)));
+        gl_FragColor = vec4(mix(skyAt(h), vec3(0.894, 0.902, 0.878) * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), uNight), mix(0.3, 0.05, uNight) * g * g * g), 1.0);
         #include <colorspace_fragment>
       }`,
   });
@@ -198,7 +210,7 @@ export function foamMap(rect, hull, slick, S = 512) {
     if (hull.extra) foam = Math.max(foam, hull.extra(x, z));
     // the sunk deck: shallow water sheeting over it, white where it is only a metre or two deep
     let shallow = 0;
-    if (du >= 0) { shallow = Math.exp(-du / 9); foam = Math.max(foam, Math.exp(-du / 2.2) * 0.95); }
+    if (du >= 0) { shallow = Math.exp(-du / 5.5); foam = Math.max(foam, Math.exp(-du / 1.6) * 0.95); }
     const sl = slick(x, z);
     px[k * 4] = Math.min(255, foam * 255); px[k * 4 + 1] = Math.min(255, shallow * 255);
     px[k * 4 + 2] = Math.min(255, sl.oil * 255); px[k * 4 + 3] = Math.min(255, sl.fire * 255);
@@ -252,8 +264,14 @@ export function seaSurface(U) {
         float t = clamp(1.0 - (e + 0.02) / 0.42, 0.0, 1.0);
         return t < 0.55 ? mix(uSkyTop, uSkyMid, t / 0.55) : mix(uSkyMid, uSkyBot, (t - 0.55) / 0.45);
       }
+      vec3 horizonSky(vec3 d) {
+        vec3 h = normalize(vec3(d.x, 0.0, d.z));
+        vec3 c = skyAt(vec3(h.x, 0.004, h.z));
+        float g = 1.0 - smoothstep(0.0, 0.75, acos(clamp(dot(normalize(vec3(h.x, 0.004, h.z)), uSun), -1.0, 1.0)));
+        return mix(c, vec3(0.894, 0.902, 0.878) * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), uNight), mix(0.3, 0.05, uNight) * g * g * g);
+      }
       void main() {
-        float see = 0.0;
+        float see = 0.0, churn = 0.0;
         vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 v = toC / dist;
         float near = 1.0 - smoothstep(10.0, 160.0, dist);
         vec3 w = seaWave(vW.xz, uTime, vFade);
@@ -286,11 +304,12 @@ export function seaSurface(U) {
           float through = pow(clamp(dot(-v, uSun) * 0.5 + 0.5, 0.0, 1.0), 3.0) * thin;
           vec3 body = deepC * (0.22 + 0.06 * thin) + uWater * vec3(0.5, 0.8, 1.0) * through * 0.15 * (1.0 - uNight);
           // pale shallows where the deck lies just under
-          body = mix(body, vec3(0.03, 0.16, 0.24) * (1.0 - 0.9 * uNight), fm.g * 0.8);
-          col = mix(body, sky * 0.42, clamp(fres * 0.4, 0.0, 1.0));
+          float shw = smoothstep(0.05, 0.5, fm.g);   // fades to nothing well before the deck's far edge: no outline shows
+          body = mix(body, vec3(0.03, 0.2, 0.21) * (1.0 - 0.9 * uNight), smoothstep(0.02, 0.6, fm.g) * 0.9);
+          col = mix(body, sky * mix(0.42, 0.9, uNight), clamp(fres * mix(0.4, 0.75, uNight), 0.0, 1.0));
           // seen from above the clear ocean lets the eye in: the sunk deck and hull show through, blue, where they lie
           // close under the surface; elsewhere the deep water swallows the light
-          see = clamp(fm.g * 1.0, 0.0, 0.6) * (1.0 - clamp(fres * 1.6, 0.0, 1.0));
+          see = clamp(shw * 0.85, 0.0, 0.75) * (1.0 - clamp(fres * 1.6, 0.0, 1.0));
           // oil: a dark, smooth film with a faint rainbow at a glancing angle
           if (fm.b > 0.0) {
             float film = texture2D(uNoise, p * 0.012 + vec2(uTime * 0.002, 0.0)).a;
@@ -307,8 +326,13 @@ export function seaSurface(U) {
           if (pathL > 0.002) {
             float gn1 = texture2D(uNoise, p * 0.09 + t2 * vec2(0.03, -0.05)).g, gn2 = texture2D(uNoise, p * vec2(0.31, 0.23) - t2 * 0.07).b;
             float spark = smoothstep(0.72, 0.9, gn1 * 0.55 + gn2 * 0.55 + dot(got, -need) * 0.6);
-            float glit = pathL * (0.06 + 4.0 * spark) * (0.4 + 0.6 * smoothstep(0.0, 0.25, -need.y * 0.0 + 1.0));
-            col += uSunCol * glit * mix(0.55, 0.45, uNight) * (1.0 - fm.b * 0.6) * (0.35 + 0.65 * smoothstep(5000.0, 400.0, dist));
+            // far off, where single facets are smaller than a pixel, they merge: thin broken streaks lying across the view
+            vec2 sv = normalize(v.xz + 1e-4); vec2 ps = vec2(dot(p, sv), dot(p, vec2(-sv.y, sv.x)));
+            float fs = smoothstep(0.62, 0.86, texture2D(uNoise, ps * vec2(0.06 / (1.0 + dist * 0.004), 0.004 / (1.0 + dist * 0.0006)) + t2 * vec2(0.01, 0.003)).r * 0.7
+                        + texture2D(uNoise, ps * vec2(0.17 / (1.0 + dist * 0.004), 0.011 / (1.0 + dist * 0.0006)) - t2 * vec2(0.02, 0.0)).g * 0.5);
+            float farW = smoothstep(500.0, 2500.0, dist);
+            float glit = pathL * (4.0 * spark * (1.0 - farW) + 2.6 * fs * farW * (0.5 + 0.5 * smoothstep(2500.0, 12000.0, dist)));
+            col += uSunCol * glit * mix(0.55, 0.6, uNight) * (1.0 - fm.b * 0.6);
           }
           // whitecaps: small breaking crests of the wind sea, white patches a few metres long with streaks of foam drawn
           // out downwind behind them; thinning with distance, faint by moonlight
@@ -320,11 +344,11 @@ export function seaSurface(U) {
             float strk = 1.0 - abs(texture2D(uNoise, pw * vec2(0.006, 0.09)).b * 2.0 - 1.0);
             float streak = smoothstep(0.965, 0.995, strk) * smoothstep(0.6, 0.8, texture2D(uNoise, pw * vec2(0.01, 0.02)).a) * 0.25;
             float wcap = clamp(caps + streak, 0.0, 1.0) * (1.0 - smoothstep(300.0, 2600.0, dist)) * (1.0 - fm.b);
-            col = mix(col, vec3(0.86, 0.9, 0.93) * (0.55 + 0.45 * uSunCol.r / 1.8) * mix(1.0, 0.06, uNight), wcap * 0.75);
+            col = mix(col, vec3(0.86, 0.9, 0.93) * (0.55 + 0.45 * uSunCol.r / 1.8) * mix(1.0, 0.16, uNight), wcap * 0.75);
           }
           // white water: churn round the hull, swirling; the splashes' rings
           bool nearW = fuv.x > -0.15 && fuv.x < 1.15 && fuv.y > -0.3 && fuv.y < 1.3;
-          float churn = 0.0, sw2 = 0.0;
+          float sw2 = 0.0;
           if (nearW) {
             float sw = texture2D(uNoise, p * 0.02 + vec2(sin(uTime * 0.05), uTime * 0.03) * 0.5).b;   // the smooth channel: the fine ones alias to grain from this far
             sw2 = texture2D(uNoise, p * vec2(0.026, 0.022) + vec2(0.37, 0.61) - vec2(uTime * 0.02, sin(uTime * 0.07) * 0.2)).b;
@@ -342,8 +366,15 @@ export function seaSurface(U) {
             float ring = exp(-pow((rr - R * (1.0 + 0.18 * sin(ang * 3.0 + im.w) + 0.1 * sin(ang * 7.0))) / (im.w * 0.5 + az * 0.25 + 0.1), 2.0)) * (0.55 + 0.45 * sin(ang * 5.0 + az)) + exp(-rr / (im.w * 0.6 + 0.1)) * exp(-az * 0.35) * 1.5;
             churn = max(churn, live * ring * exp(-max(im.z, 0.0) * 0.09) * smoothstep(0.25, 0.6, sw2 + 0.3));
           }
+          // the sea running up the sunk deck: where it is only a metre or two deep the swell breaks over it in white
+          // sheets, torn into tongues that stream down the slope and drain back
+          if (fm.g > 0.28) {
+            float sh = smoothstep(0.28, 0.72, fm.g);
+            float tg = texture2D(uNoise, p * vec2(0.045, 0.03) + vec2(uTime * 0.02, -uTime * 0.015)).b * 0.7 + texture2D(uNoise, p * 0.13 - uTime * vec2(0.03, 0.05)).g * 0.45;
+            churn = max(churn, sh * smoothstep(0.55 - 0.35 * sh, 0.85 - 0.3 * sh, tg + 0.12 * sin(uTime * 0.8 + p.x * 0.05)));
+          }
           vec3 white = mix(vec3(0.9, 0.93, 0.95), skyAt(vec3(0.0, 0.5, -1.0)), 0.15) * (0.55 + 0.45 * max(0.0, dot(n, normalize(uSun + vec3(0.0, 0.6, 0.0)))));
-          white *= mix(1.0, 0.07, uNight);
+          white *= mix(1.0, 0.17, uNight);
           col = mix(col, white, clamp(churn, 0.0, 1.0));
           // the fires: their glow on the near water and their broken columns of glitter on the waves
           if (nearW) for (int i = 0; i < ${NF}; i++) {
@@ -359,17 +390,18 @@ export function seaSurface(U) {
           if (fm.a > 0.0) {
             vec2 wd2 = vec2(0.82, -0.57);
             vec2 pf = vec2(dot(p, wd2), dot(p, vec2(-wd2.y, wd2.x)));
-            float c1 = texture2D(uNoise, pf * vec2(0.09, 0.22) + vec2(-uTime * 0.16, 0.0)).b;
-            float c2 = texture2D(uNoise, pf * vec2(0.25, 0.5) + vec2(-uTime * 0.45, uTime * 0.05)).r;
-            float c3 = texture2D(uNoise, pf * vec2(0.6, 0.9) + vec2(-uTime * 0.9, 0.0)).g;
-            float body = smoothstep(0.15, 0.55, fm.a + (c1 - 0.5) * 0.5);
-            float cells = smoothstep(0.45, 0.8, c1 * 0.5 + c2 * 0.45 + c3 * 0.25 + fm.a * 0.3 - 0.15);
-            col = mix(col, vec3(0.025, 0.02, 0.018), smoothstep(0.0, 0.25, fm.a + (c2 - 0.5) * 0.3) * 0.85);   // the soot-black film and margin
+            float c1 = texture2D(uNoise, pf * vec2(0.07, 0.09) + vec2(-uTime * 0.05, 0.0)).b;
+            float c2 = texture2D(uNoise, pf * vec2(0.22, 0.28) + vec2(-uTime * 0.25, uTime * 0.04)).r;
+            float c3 = texture2D(uNoise, pf * vec2(0.55, 0.7) + vec2(-uTime * 0.6, 0.0)).g;
+            float body = smoothstep(0.25, 0.85, fm.a + (c1 - 0.5) * 0.6);
+            float cells = smoothstep(0.5, 0.85, c1 * 0.45 + c2 * 0.45 + c3 * 0.3 + fm.a * 0.25 - 0.15);
+            col = mix(col, vec3(0.025, 0.02, 0.018), smoothstep(0.0, 0.35, fm.a + (c2 - 0.5) * 0.15) * 0.85);   // the soot-black film and margin
             vec3 fc = mix(vec3(0.6, 0.1, 0.01), mix(uFireCol, vec3(1.0, 0.75, 0.4), cells * cells), cells);
-            col += fc * body * (0.25 + 1.6 * cells) * (0.85 + 0.15 * sin(uTime * 7.0 + c2 * 9.0)) * 1.1;
+            col += fc * body * (0.08 + 1.3 * cells) * (0.85 + 0.15 * sin(uTime * 7.0 + c2 * 9.0)) * 1.1;
           }
-          float haze = (1.0 - exp(-dist * 0.00008)) * 0.6 + 0.4 * smoothstep(-0.035, 0.0, -v.y);
-          col = mix(col, uSkyBot * mix(0.86, 0.8, uNight) * vec3(0.92, 0.96, 1.0), clamp(haze, 0.0, 1.0) * 0.88);
+          // aerial haze: the far sea pales, and at the horizon it is the sky's own colour, so there is no line or bar
+          float haze = (1.0 - exp(-dist * 0.00006)) * 0.45;
+          col = mix(col, uSkyBot * mix(0.8, 0.75, uNight) * vec3(0.9, 0.95, 1.0), clamp(haze, 0.0, 1.0));
           see *= 1.0 - max(churn, clamp(fm.a * 2.0, 0.0, 1.0));
         } else {
           float cv = dot(-n, v);
@@ -379,6 +411,7 @@ export function seaSurface(U) {
         }
         gl_FragColor = vec4(col, 1.0 - see);
         #include <tonemapping_fragment>
+        { float hz = 1.0 - smoothstep(0.0, 0.02, v.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, horizonSky(-v), hz * hz * (3.0 - 2.0 * hz)); }
         #include <colorspace_fragment>
       }`,
   });

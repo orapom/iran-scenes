@@ -134,3 +134,5 @@ Status 16 Dec, 15:25: carrier-wreck pass 4 (seen from above the bow, sinking by 
 
 Status 16 Dec, 15:40: the list of Greater Iran and Persian culture is published: 101 new places (none built), 127 in the filter. Sources per place are in
 the worker kit (site-iranica/iranica.md). Running: site-terrain-polish (natural colours in 3D), carrier-wreck pass 5 (sink her further).
+
+Status 16 Dec, 15:45: carrier-wreck pass 5 (a third of the deck under water, bow high) is published; pass 6 is the last polish.
