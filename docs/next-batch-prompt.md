@@ -120,3 +120,5 @@ New scenes stay paused until the owner says continue.
 One scene a week, done fully: build, outside review, refine, until it is good. The map may be worked on any time. Refining a live scene
 counts as that week's scene. This week (from 16 Dec): raffaello-wreck and, as a one-time exception by the owner, carrier-wreck (publish with or after the
 region map); from 23 Dec: imam-reza-shrine, then the live scenes in the refine order, then the other new scenes.
+
+Status 16 Dec, 14:00: the region map and raffaello-wreck (pass 3) are published: 21 scenes live. Running: carrier-wreck and site-terrain (3D map).

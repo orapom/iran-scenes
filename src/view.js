@@ -27,6 +27,7 @@ export const LOADERS = {
   'narges-plain': () => import('./scenes/narges-plain.js'),
   'dasht-e-barm': () => import('./scenes/dasht-e-barm.js'),
   'akbarieh-garden': () => import('./scenes/akbarieh-garden.js'),
+  'raffaello-wreck': () => import('./scenes/raffaello-wreck.js'),
 };
 
 // opts: { theme: 'day' | 'night', era: 'today' | 'complete' }. The view it returns tells the scene's states:
