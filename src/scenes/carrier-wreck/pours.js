@@ -47,7 +47,7 @@ export function buildPours(ctx, S) {
         float tt = s * T;
         vec3 side = normalize(vec3(-v.y, 0.0, v.x) + vec3(1e-4, 0.0, 0.0));
         vec3 p = p0 + vec3(v.x, 0.0, v.y) * tt + vec3(0.0, -4.905 * tt * tt, 0.0);
-        p += side * position.x * aA.w * (1.0 + s * 0.6);
+        p += side * position.x * aA.w * (0.7 + s * 1.5);   // the sheet fans out and breaks up as it falls
         vUv = vec2(uv.x, s); vSeed = aB.z; vK = aB.w; vS = s;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
@@ -55,13 +55,18 @@ export function buildPours(ctx, S) {
       uniform sampler2D uNoise; uniform float uTime, uNight; uniform vec3 uSunCol, uSkyBot, uFireCol;
       varying vec2 vUv; varying float vSeed, vK, vS;
       void main() {
-        float streak = texture2D(uNoise, vec2(vUv.x * 1.6 + vSeed * 7.0, vUv.y * 0.6 - uTime * 0.9)).r;
-        float streak2 = texture2D(uNoise, vec2(vUv.x * 4.0 + vSeed * 3.0, vUv.y * 1.5 - uTime * 1.6)).g;
-        float a = smoothstep(0.45, 0.85, streak * 0.7 + streak2 * 0.5 + vS * 0.1) * (1.0 - vS * 0.35);
-        float mist = smoothstep(0.7, 1.0, vS) * smoothstep(0.3, 0.7, streak) * 0.5;
-        a = max(a, mist);
-        a *= smoothstep(0.0, 0.25, vUv.x) * smoothstep(0.0, 0.25, 1.0 - vUv.x) * smoothstep(0.0, 0.08, vS);
-        a *= mix(0.75, 0.9, vK) * (1.0 - smoothstep(0.85, 1.0, vS) * 0.5);
+        // ropes near the lip that break into clumps and drops lower down, ragged at both edges, then mist at the sea
+        float t = uTime * (1.2 + vSeed * 0.5);
+        float rope = texture2D(uNoise, vec2(vUv.x * 2.2 + vSeed * 7.0, vUv.y * 0.35 - t * 0.5)).r;
+        float clump = texture2D(uNoise, vec2(vUv.x * 3.5 + vSeed * 3.0, vUv.y * (1.2 + vS * 2.5) - t * 1.4)).g;
+        float fine = texture2D(uNoise, vec2(vUv.x * 9.0 + vSeed, vUv.y * 4.0 - t * 2.6)).b;
+        float breakUp = mix(0.36, 0.6, smoothstep(0.1, 0.8, vS));
+        float a = smoothstep(breakUp, breakUp + 0.18, rope * 0.55 + clump * 0.45 * (0.6 + vS) + (fine - 0.5) * 0.35 * vS);
+        float edge = abs(vUv.x - 0.5) * 2.0 + (clump - 0.5) * 0.7 + (fine - 0.5) * 0.3;
+        a *= 1.0 - smoothstep(0.55, 0.95, edge);
+        float mist = smoothstep(0.6, 1.0, vS) * smoothstep(0.35, 0.75, clump * 0.6 + fine * 0.5) * (1.0 - smoothstep(0.6, 1.0, abs(vUv.x - 0.5) * 2.0)) * 0.55;
+        a = max(a * (1.0 - vS * 0.45), mist);
+        a *= smoothstep(0.0, 0.06, vS) * mix(0.7, 0.9, vK) * (0.65 + 0.5 * fract(vSeed * 13.0));
         vec3 c = mix(vec3(0.82, 0.86, 0.88) * (0.45 + 0.4 * uSunCol), uFireCol * 0.35 + uSkyBot * 0.3, uNight);
         gl_FragColor = vec4(c, a);
         #include <tonemapping_fragment>
@@ -71,9 +76,9 @@ export function buildPours(ctx, S) {
   const pours = new Mesh(g, mat); pours.frustumCulled = false; pours.renderOrder = 9;
 
   // ------------------------------------------------------------ air escaping from the drowned bow
-  const NB = 1600, src = [], tmp = new Vector3();
-  for (let i = 0; i < 40; i++) {   // vents on the sunk hull and deck
-    const x = 200 + r() * 130, onDeck = r() < 0.5;
+  const NB = 2400, src = [], tmp = new Vector3();
+  for (let i = 0; i < 400 && src.length < 56; i++) {   // vents on the sunk hull and deck, from the hole to the bow
+    const x = 90 + r() * 240, onDeck = r() < 0.45;
     const p = onDeck ? toWorld(x, DECK, (r() - 0.6) * 60) : toWorld(x, 6 + r() * 22, -hb(x, 14) * (0.9 + r() * 0.1));
     if (p.y < -2) src.push(p);
   }
@@ -105,7 +110,7 @@ export function buildPours(ctx, S) {
       uniform vec3 uWater, uSunCol, uSig; uniform float uNight; varying float vA; varying float vD;
       void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = dot(q, q); if (r2 > 1.0) discard;
         float ring = smoothstep(0.35, 0.95, r2) + (1.0 - smoothstep(0.0, 0.12, dot(q + vec2(0.3, 0.35), q + vec2(0.3, 0.35))));
-        vec3 c = (uWater * 5.0 + uSunCol * 0.3) * ring * vA * exp(-uSig * vD * 0.6) * mix(1.0, 0.25, uNight);
+        vec3 c = (uWater * 6.0 + uSunCol * 0.45 + 0.05) * ring * vA * exp(-uSig * vD * 0.45) * mix(1.0, 0.3, uNight);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -113,8 +118,57 @@ export function buildPours(ctx, S) {
   });
   const air = new Points(bg, bmat); air.frustumCulled = false; air.renderOrder = 7;
 
+  // ------------------------------------------------------------ surf: where the swell breaks on her side and washes over
+  // the sinking deck edge, spray thrown up and falling back, in bursts, never the same twice
+  const surf = [], tv = new Vector3();
+  for (let x = 4; x < 330; x += 1.5) {
+    // the port side's waterline: the height on the plating where the sea stands
+    let lo = 0, hi = DECK_UNDER;
+    if (toWorld(x, lo, -hb(x, lo), tv).y < 0 && toWorld(x, hi, -hb(x, hi), tv).y > 0) {
+      for (let it = 0; it < 18; it++) { const m = (lo + hi) / 2; if (toWorld(x, m, -hb(x, m), tv).y < 0) lo = m; else hi = m; }
+      const p = toWorld(x, lo, -hb(x, lo) - 0.6); p.y = 0; surf.push([p, 1]);
+    }
+    // the deck edge where it goes under
+    const e = toWorld(x, DECK, outlineZ(x, -1));
+    if (Math.abs(e.y) < 3) { e.y = 0; surf.push([e, 1.5], [e.clone(), 1.7], [e.clone(), 1.3]); }
+  }
+  const NS = 1800, sp = new Float32Array(NS * 3), ss = new Float32Array(NS * 4);
+  for (let i = 0; i < NS; i++) {
+    const [p, k] = surf[Math.floor(r() * surf.length)];
+    sp.set([p.x + (r() - 0.5) * 1.5, 0, p.z + (r() - 0.5) * 1.5], i * 3);
+    ss.set([r(), r(), r(), k], i * 4);
+  }
+  const sg = new BufferGeometry(); sg.setAttribute('position', new Float32BufferAttribute(sp, 3)); sg.setAttribute('aS', new Float32BufferAttribute(ss, 4));
+  const smat = new ShaderMaterial({
+    uniforms: { uTime: U.uTime, uPx: bmat.uniforms.uPx, uSunCol: U.uSunCol, uNight: U.uNight, uFireCol: U.uFireCol, uOut: { value: out } },
+    transparent: true, depthWrite: false,
+    vertexShader: /* glsl */`
+      attribute vec4 aS; uniform float uTime, uPx; uniform vec3 uOut; varying float vA;
+      void main() {
+        // bursts: each particle belongs to a wave that hits every few seconds, at its own phase along her side
+        float per = 1.4 + aS.x * 1.8, ph = aS.y * per + position.x * 0.05;
+        float t = mod(uTime + ph, per);
+        float v = (2.0 + aS.z * 4.0) * min(aS.w, 1.4), life = 2.0 * v / 9.81 + 0.2;
+        vec3 p = position + uOut * t * (0.6 + aS.z * 2.0) + vec3(sin(aS.y * 40.0), 0.0, cos(aS.y * 31.0)) * t * 0.8;
+        p.y = max(0.0, v * t - 4.905 * t * t) + 0.1;
+        vec4 mv = viewMatrix * modelMatrix * vec4(p, 1.0);
+        gl_PointSize = uPx * (0.6 + aS.z * 1.2 + t * 0.9) * 1800.0 / max(1.0, -mv.z);
+        vA = step(t, life) * (1.0 - t / life) * (0.3 + 0.4 * aS.x);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */`
+      uniform vec3 uSunCol, uFireCol; uniform float uNight; varying float vA;
+      void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = dot(q, q); if (r2 > 1.0 || vA <= 0.0) discard;
+        vec3 c = mix(vec3(0.9, 0.93, 0.95) * (0.55 + 0.45 * uSunCol), uFireCol * 0.45 + vec3(0.03, 0.04, 0.06), uNight);
+        gl_FragColor = vec4(c, vA * (1.0 - r2) * (1.0 - r2));
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const surfPts = new Points(sg, smat); surfPts.frustumCulled = false; surfPts.renderOrder = 8;
+
   return {
-    objects: [pours, air],
+    objects: [pours, air, surfPts],
     update() { bmat.uniforms.uPx.value = ctx.renderer.getPixelRatio() * (ctx.renderer.domElement.height / ctx.renderer.getPixelRatio() / 800); },
   };
 }

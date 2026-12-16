@@ -12,16 +12,17 @@ import { waterUniforms, seaSurface, meniscus, shafts, particles, backdrop, under
 import { buildHull, hb, L, DECK, DECK_UNDER, OUTLINE, HOLE, outlineZ } from './carrier-wreck/hull.js';
 import { deckTexture } from './carrier-wreck/deck.js';
 import { buildIsland } from './carrier-wreck/island.js';
+import { buildHole } from './carrier-wreck/hole.js';
 import { buildCargo } from './carrier-wreck/cargo.js';
 import { buildFire } from './carrier-wreck/fire.js';
 import { buildLenj } from './carrier-wreck/lenj.js';
 import { buildPours } from './carrier-wreck/pours.js';
 
-const CAM = new Vector3(0, 0.75, 0);
+const CAM = new Vector3(0, 0.5, 0);
 const PITCH = MathUtils.degToRad(9);                 // looking a little up: the waterline sits about a quarter up the frame
 // the ship's pose: midships keel at (x, -sink, z); yaw puts her bow to the left and away, stern near on the right
-export const POSE = { x: -30, z: -330, yaw: MathUtils.degToRad(160), trim: MathUtils.degToRad(-8), list: MathUtils.degToRad(-11), cross: 255, mid: 168 };
-const PHONE = { to: new Vector3(6, 0, -265), turn: 0 };   // a pure shift, so the sea's foam map stays aligned
+export const POSE = { x: -30, z: +(new URLSearchParams(location.search).get('pz') || -300), yaw: MathUtils.degToRad(+(new URLSearchParams(location.search).get('yaw') || 152)), trim: MathUtils.degToRad(-8), list: MathUtils.degToRad(-11), cross: 255, mid: 168 };
+const PHONE = { to: new Vector3(-24, 0, -335), turn: 0 };   // a pure shift, so the sea's foam map stays aligned
 const SKY = [-0.62, 0.74];
 const WIND = new Vector3(0.82, 0, -0.57);              // the smoke's drift: to the right and away
 
@@ -31,7 +32,7 @@ const DBG = (() => { try { const q = new URLSearchParams(location.search); if (!
 
 export default {
   id: 'carrier-wreck',
-  label: { province: 'هرمزگان', city: 'دریای عمان', place: 'ناو هواپیمابر در حال غرق شدن (خیالی)' },
+  label: { province: '', city: 'دریای عمان', place: 'ناو هواپیمابر در حال غرق شدن (خیالی)' },
   build(ctx) {
     const { scene, camera, lights, STILL, renderer } = ctx;
     scene.fog = new Fog(new Color(), 2000, 6000);
@@ -57,6 +58,7 @@ export default {
     const deck = deckTexture();
     const hull = buildHull(U, deck, underwater); body.add(hull.group);
     const island = buildIsland(U, underwater); body.add(island.group);
+    body.add(buildHole(U, underwater).group);
 
     // helpers between ship and world coordinates (with the world group at its desktop place)
     const toWorld = (x, y, z, out = new Vector3()) => out.set(x, y, z).applyMatrix4(body.matrixWorld);
@@ -87,17 +89,28 @@ export default {
       return MathUtils.clamp((tmpS.x - 190) / 110, 0, 1) * 0.8 + Math.exp(-((tmpS.x - HOLE.x) ** 2) / 600) * 0.6 + (tmpS.z < 0 ? 0.15 : 0);
     };
     const holeW = toWorld(HOLE.x, 12, outlineZ(HOLE.x, -1) * 0.5);
+    // burning oil: separate patches off her port side, from the hole downwind, each ragged (ship x, metres out from her
+    // side at the waterline, radius)
+    const patches = [[84, 6, 6], [62, 24, 9], [38, 9, 5], [14, 30, 6.5], [112, 30, 3.5], [74, 52, 4], [46, 58, 3]]
+      .map(([x, off, rr]) => { const w = toWorld(x, 14, -hb(x, 14) - off); return { x: w.x, z: w.z, r: rr }; });
     const slick = (x, z) => {
       // oil from the hole, spreading along her port side and drifting downwind
       const dx = x - holeW.x, dz = z - holeW.z;
       const along = dx * WIND.x + dz * WIND.z, across = -dx * WIND.z + dz * WIND.x;
       const n = Math.sin(x * 0.031 + z * 0.017) * 0.5 + Math.sin(x * 0.011 - z * 0.043) * 0.5;
       const oil = Math.max(0, 1 - Math.hypot(Math.max(0, along) / 330 + Math.max(0, -along) / 70, (across - 30) / (70 + along * 0.35))) * (0.75 + 0.35 * n);
-      const fire = Math.max(0, oil - 0.5) * 2.4 * Math.max(0, 1 - Math.hypot(along - 25, across - 34) / 95) * (0.6 + 0.6 * n);
-      return { oil: Math.min(1, oil * 1.2), fire: Math.min(1, fire) };
+      let fire = 0;
+      for (const P of patches) {
+        const a = Math.atan2(z - P.z, x - P.x), rr = P.r * (1 + 0.25 * Math.sin(a * 3 + P.x) + 0.15 * Math.sin(a * 7 + P.z));
+        fire = Math.max(fire, 1 - Math.hypot((x - P.x) / 1.3, (z - P.z) / 0.8) / (rr * 1.15));
+      }
+      return { oil: Math.min(1, Math.max(oil * 1.2, fire > 0 ? 0.8 : 0)), fire: Math.min(1, Math.max(0, fire) * 1.6) };
     };
+    // a fighter half sunk off her side, with white water round it
+    const sunkJet = toWorld(214, 14, -hb(214, 14) - 26); sunkJet.y = 0;
+    const extra = (x, z) => { const d = Math.hypot(x - sunkJet.x, z - sunkJet.z); return d < 14 ? Math.exp(-((d - 4) ** 2) / 12) * 0.9 + (d < 4 ? 0.5 : 0) : 0; };
     const rect = { x: POSE.x - 330, z: POSE.z - 200, w: 660, h: 330 };
-    U.uFoam.value = foamMap(rect, { atSurface, churn }, slick);
+    U.uFoam.value = foamMap(rect, { atSurface, churn, extra }, slick);
     U.uFoamRect.value.set(rect.x, rect.z, rect.w, rect.h);
 
     // ------------------------------------------------------------ the sea
@@ -105,18 +118,20 @@ export default {
     scene.add(sea, lip, rays, motes, deep);
 
     // ------------------------------------------------------------ what she carries, the fires, the far boat
-    const ctxShip = { U, body, pose, world, toWorld, toShip, atSurface, WIND, STILL, underwater, island, hull, renderer, slick, holeW };
+    const ctxShip = { U, body, pose, world, toWorld, toShip, atSurface, WIND, STILL, underwater, island, hull, renderer, slick, holeW, patches, sunkJet };
     const cargo = buildCargo(ctx, ctxShip); world.add(cargo.group);
     const fire = buildFire(ctx, ctxShip); world.add(fire.group);
     const lenj = buildLenj(ctx, U, underwater); scene.add(lenj.group);
     const pours = buildPours(ctx, ctxShip); world.add(...pours.objects);
 
     // fire light on the steel: a few flickering lamps at the biggest fires
-    const fireLights = fire.lights.map((f) => { const l = new PointLight(0xff8a3a, 0, 420, 1.6); l.position.copy(f.pos); world.add(l); return l; });
+    const fireLights = fire.lights.map((f) => { const l = new PointLight(0xff7a2a, 0, 110, 2.0); l.position.copy(f.pos); world.add(l); return l; });
+    // the burning oil along her port side lights that side from below: one lamp low over the slick, off the hull
+    const sideLight = new PointLight(0xff6a20, 0, 70, 2.0); toWorld(60, 2, -outlineZ(60, 1) - 14, sideLight.position); world.add(sideLight);
 
     // ------------------------------------------------------------ layout: desktop, or the phone's narrow frame
     const phoneM = new Matrix4();
-    { const st = toWorld(70, 30, 0);   // the stern's quarter, island and fire: brought into the middle of a phone's view
+    { const st = toWorld(84, 30, 0);   // the stern's quarter, island and fire: brought into the middle of a phone's view
       phoneM.makeTranslation(PHONE.to.x, 0, PHONE.to.z).multiply(new Matrix4().makeRotationY(PHONE.turn))
         .multiply(new Matrix4().makeTranslation(-st.x, 0, -st.z)); }
     let phone = null;
@@ -141,7 +156,7 @@ export default {
       const Ld = sunDir.clone().negate(), eta = 1 / 1.333, ci = -Ld.y, k = 1 - eta * eta * (1 - ci * ci);
       U.uRefr.value.copy(Ld).multiplyScalar(eta).add(new Vector3(0, 1, 0).multiplyScalar(eta * ci - Math.sqrt(k))).normalize();
       lights.key.position.copy(sunDir).multiplyScalar(500);
-      U.uGlass.value = cam.aspect < 0.8 ? -16.0 : -20.0;
+      U.uGlass.value = cam.aspect < 0.8 ? -16.0 : -18.0;
       layout(cam.aspect < 0.8);
     }
 
@@ -154,7 +169,7 @@ export default {
       flock: { yMin: 30, yMax: 60, zMin: -260, zMax: -120 },
       update(t, dt, cam) {
         aim(cam);
-        if (cam.aspect < 0.8) cam.rotateX(-MathUtils.degToRad(1.5));
+        if (cam.aspect < 0.8) cam.rotateX(MathUtils.degToRad(3));
         if (DBG) { cam.position.copy(DBG.pos); cam.lookAt(DBG.at); if (DBG.fov) { cam.fov = DBG.fov; cam.updateProjectionMatrix(); } }
         const T = (STILL ? 4.2 : t) + TOFF;
         U.uTime.value = T; U.uCamX.value = cam.position.x;
@@ -166,7 +181,8 @@ export default {
         pose.rotation.z = POSE.trim + Math.sin(T * w * 12 + 2) * 0.0025;
         pose.updateMatrixWorld(true);
         cargo.update(T, dt, cam); const fl = fire.update(T, dt, cam, nightNow); lenj.update(T); pours.update(T);
-        fireLights.forEach((l, i) => { l.intensity = fl[i] * MathUtils.lerp(70, 900, nightNow); });
+        fireLights.forEach((l, i) => { l.intensity = fl[i] * MathUtils.lerp(300, 1700, nightNow) * (0.8 + 0.4 * Math.sin(T * (5.3 + i) + i * 2.1) * Math.sin(T * 2.9 + i)); });
+        sideLight.intensity = fl[2] * MathUtils.lerp(80, 450, nightNow);
         island.update(T, nightNow);
       },
       applyColors(col, night) {
@@ -178,8 +194,8 @@ export default {
         scene.fog.color.copy(col.sky3);
         lights.hemi.color.copy(col.sky1).lerp(tmp.set(0xffffff), 0.45);
         lights.hemi.groundColor.copy(U.uWater.value).multiplyScalar(0.8);
-        lights.hemi.intensity = MathUtils.lerp(1.5, 0.35, night);
-        lights.key.color.copy(sunDay).lerp(sunNight, night); lights.key.intensity = MathUtils.lerp(2.6, 0.35, night);
+        lights.hemi.intensity = MathUtils.lerp(1.5, 0.12, night);
+        lights.key.color.copy(sunDay).lerp(sunNight, night); lights.key.intensity = MathUtils.lerp(2.6, 0.55, night);
         lights.back.color.copy(col.sky3); lights.back.intensity = MathUtils.lerp(0.5, 0.08, night);
         lights.back.position.set(-60, 40, 300);
         cargo.applyColors(col, night); fire.applyColors(col, night); lenj.applyColors(col, night); island.applyColors(col, night);

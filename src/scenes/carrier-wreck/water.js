@@ -58,8 +58,8 @@ export function waterUniforms(noise) {
     uRefr: { value: new Vector3(0, -1, 0) },                   // the sun's light under water, travelling down
     uSunCol: { value: new Color(1, 1, 1) },                    // light that enters the sea, linear
     uWater: { value: new Color() },                            // the light the water itself scatters back
-    uSig: { value: new Vector3(0.05, 0.0032, 0.0019) },         // extinction along a line of sight, per metre (open ocean, made a little clearer than life so the hull shows)
-    uKd: { value: new Vector3(0.22, 0.035, 0.018) },               // how fast daylight dims with depth, per metre
+    uSig: { value: new Vector3(0.0065, 0.0027, 0.0018) },         // extinction along a line of sight, per metre (open ocean, made a little clearer than life so the hull shows)
+    uKd: { value: new Vector3(0.085, 0.028, 0.015) },               // how fast daylight dims with depth, per metre
     uCausK: { value: 1 },
     uSkyTop: { value: new Color() }, uSkyMid: { value: new Color() }, uSkyBot: { value: new Color() },
     uGlass: { value: -16.0 }, uCamX: { value: 0 },
@@ -122,7 +122,10 @@ export function underwater(mat, U, opts = {}) {
           float facing = clamp(dot(nW, -uRefr), 0.0, 1.0);
           float ca = caustic(vUw, dep) * facing * exp(-dep * 0.05) * uCausK * smoothstep(0.0, 0.6, dep);
           vec3 att = exp(-uKd * dep);
-          vec3 lit = gl_FragColor.rgb * att + diffuseColor.rgb * uSunCol * ca * att * 1.6;
+          // the light that comes down through the sea from everywhere above: it lights what faces up, and a little
+          // what faces sideways (the sunk hull's side), so plating and paint still read in the blue
+          vec3 amb = diffuseColor.rgb * uSunCol * att * (0.16 + 0.3 * (nW.y * 0.5 + 0.5)) * (1.0 - 0.6 * uNight);
+          vec3 lit = gl_FragColor.rgb * att + diffuseColor.rgb * uSunCol * ca * att * 1.6 + amb;
           float camH = max(0.05, cameraPosition.y - vUw.y);
           float path = length(vUw - cameraPosition) * clamp(dep / camH, 0.0, 1.0);
           vec3 T = exp(-uSig * path);
@@ -191,6 +194,7 @@ export function foamMap(rect, hull, slick, S = 512) {
     const du = deckUnder[k];
     const sunkNear = hull.churn(x, z);   // 0..1, strongest round the sunk bow and the flooding side
     let foam = solid[k] ? 0 : Math.exp(-d / (7 + 22 * sunkNear)) * (0.7 + 0.3 * sunkNear);
+    if (hull.extra) foam = Math.max(foam, hull.extra(x, z));
     // the sunk deck: shallow water sheeting over it, white where it is only a metre or two deep
     let shallow = 0;
     if (du >= 0) { shallow = Math.exp(-du / 7); foam = Math.max(foam, Math.exp(-du / 2.2) * 0.9); }
@@ -232,7 +236,7 @@ export function seaSurface(U) {
         float d = length(p.xz - cameraPosition.xz);
         float fade = 1.0 - smoothstep(60.0, 420.0, d);
         vec3 w = seaWave(p.xz, uTime, fade);
-        p.y = w.x * (1.0 - smoothstep(900.0, 2400.0, d));
+        p.y = w.x * (1.0 - smoothstep(900.0, 2400.0, d)) * mix(0.45, 1.0, smoothstep(12.0, 70.0, d));   // calmer over the lens, so the split stays near the horizon
         vW = p; vFade = fade;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
@@ -331,34 +335,45 @@ export function seaSurface(U) {
 
 // ------------------------------------------------------------------ the meniscus on the glass
 export function meniscus(U) {
-  const N = 480, pos = [], uv = [];
-  for (let i = 0; i <= N; i++) { const x = -12 + 24 * i / N; for (const v of [0, 1]) { pos.push(x, 0, 0); uv.push(i / N, v); } }
+  // a strip on the glass, wide enough for any window shape (x in units of the glass distance), finely divided so it
+  // follows the short waves
+  const N = 1400, pos = [], uv = [];
+  for (let i = 0; i <= N; i++) { const x = -3.2 + 6.4 * i / N; for (const v of [0, 1]) { pos.push(x, 0, 0); uv.push(i / N, v); } }
   const idx = [];
   for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   const mat = new ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, depthTest: false, side: DoubleSide,
     vertexShader: /* glsl */`
-      uniform float uTime, uGlass, uCamX; varying vec2 vUv;
+      uniform float uTime, uGlass, uCamX; varying vec2 vUv; varying vec3 vP;
       ${WAVES_GLSL}
       void main() {
-        vec3 p = position; p.x += uCamX; p.z = uGlass;
-        float h = seaWave(p.xz, uTime, 1.0).x;
-        float band = 0.045 * (-uGlass / 3.6);
-        p.y = h + mix(0.008, -band, uv.y);
-        vUv = uv;
+        vec3 p = position; p.x = p.x * -uGlass + uCamX; p.z = uGlass;
+        float h = seaWave(p.xz, uTime, 1.0).x * mix(0.45, 1.0, smoothstep(12.0, 70.0, length(p.xz - cameraPosition.xz)));
+        // a thin band, about 0.35% of the picture's height whatever the glass distance: above the line the curved
+        // meniscus, below it the bright underside of the surface where the light bends in
+        float band = 0.006 * -uGlass;
+        p.y = h + mix(band * 0.35, -band, uv.y);
+        vUv = uv; vP = p;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uWater, uSkyBot; uniform float uNight; varying vec2 vUv;
+      uniform vec3 uWater, uSkyBot, uSunCol; uniform float uNight, uTime; uniform sampler2D uNoise; varying vec2 vUv; varying vec3 vP;
       void main() {
-        float v = vUv.y;
-        float lip = 1.0 - smoothstep(0.0, 0.12, v);
-        float band = smoothstep(0.05, 0.2, v) * (1.0 - smoothstep(0.3, 1.0, v));
-        vec3 silver = mix(uSkyBot, uWater * 2.2, 0.45);
-        vec3 col = mix(silver, vec3(0.01, 0.02, 0.04), lip);
-        float a = lip * 0.75 + band * mix(0.5, 0.2, uNight);
-        gl_FragColor = vec4(col, a);
+        float v = vUv.y;                                   // 0 top (above the water) .. 1 bottom
+        float edge = 0.26;                                 // where the water line itself runs
+        float line = exp(-pow((v - edge) / 0.05, 2.0));    // the bright thread of the meniscus
+        float under = smoothstep(edge, edge + 0.08, v) * (1.0 - smoothstep(edge + 0.1, 1.0, v));   // the silvery underside, fading down
+        float dark = smoothstep(0.0, edge, v) * (1.0 - smoothstep(edge - 0.06, edge, v));         // a dark lip just above it
+        // glints and small foam where the ripples catch the light: broken along the line, drifting
+        float n = texture2D(uNoise, vec2(vP.x * 0.35 + uTime * 0.05, uTime * 0.02)).r;
+        float n2 = texture2D(uNoise, vec2(vP.x * 1.7 - uTime * 0.11, 0.37)).g;
+        float glint = smoothstep(0.55, 0.8, n) * smoothstep(0.45, 0.75, n2);
+        vec3 silver = mix(uSkyBot, uWater * 2.0, 0.5);
+        vec3 col = silver * (0.8 + 0.6 * line) + uSunCol * glint * line * 0.9;
+        col = mix(col, uWater * 0.25, dark);
+        float a = line * (0.65 + 0.35 * glint) + under * mix(0.32, 0.16, uNight) + dark * 0.35;
+        gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -368,15 +383,15 @@ export function meniscus(U) {
 }
 
 // ------------------------------------------------------------------ shafts of light
-export function shafts(U, count = 56) {
+export function shafts(U, count = 26) {
   const r = rng(77);
-  const base = new PlaneGeometry(1, 1, 1, 12); base.translate(0, -0.5, 0);
+  const base = new PlaneGeometry(1, 1, 4, 12); base.translate(0, -0.5, 0);
   const g = new InstancedBufferGeometry(); g.index = base.index; g.attributes.position = base.attributes.position; g.attributes.uv = base.attributes.uv;
   const a0 = new Float32Array(count * 4), a1 = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
-    const z = -20 - Math.pow(r(), 1.2) * 380, x = (r() - 0.5) * (20 + Math.abs(z) * 1.5);
-    a0.set([x, z, (0.5 + Math.pow(r(), 2) * 3.5) * (1 + Math.abs(z) / 70), 40 + r() * 80], i * 4);
-    a1.set([r() * 100, 0.4 + r() * 0.6, r(), 0], i * 4);
+    const z = -24 - Math.pow(r(), 0.8) * 300, x = (r() - 0.5) * (30 + Math.abs(z) * 1.5);
+    a0.set([x, z, 4 + r() * 10 + Math.abs(z) * 0.035, 34 + r() * 40], i * 4);   // x, z at the surface, width (broad), length
+    a1.set([r() * 100, 0.4 + r() * 0.6, r(), 0], i * 4);                 // seed, strength, sway
   }
   g.setAttribute('aA', new InstancedBufferAttribute(a0, 4)); g.setAttribute('aB', new InstancedBufferAttribute(a1, 4));
   g.instanceCount = count;
@@ -387,28 +402,31 @@ export function shafts(U, count = 56) {
       varying vec2 vUv; varying vec3 vW; varying float vS, vSeed;
       void main() {
         vec3 R = normalize(uRefr);
-        vec3 side = normalize(cross(R, vec3(0.0, 0.0, 1.0)));
-        if (abs(R.z) > 0.9) side = vec3(1.0, 0.0, 0.0);
-        side = normalize(vec3(side.x, 0.0, side.z) + vec3(0.001, 0.0, 0.0));
-        float sway = sin(uTime * (0.25 + aB.z * 0.2) + aB.x) * 1.2;
+        // turned to face the camera about its own axis, so a beam is never seen edge-on
+        vec3 mid0 = vec3(aA.x, -aA.w * 0.4, aA.y);
+        vec3 side = normalize(cross(R, mid0 - cameraPosition));
+        float sway = sin(uTime * (0.35 + aB.z * 0.3) + aB.x) * 0.6;
         vec3 top = vec3(aA.x + sway, 0.0, aA.y);
         vec3 p = top + side * position.x * aA.z + R * (-position.y) * aA.w;
         vUv = uv; vW = p; vS = aB.y; vSeed = aB.x;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D uNoise; uniform float uTime, uNight; uniform vec3 uSunCol, uWater;
+      uniform sampler2D uNoise; uniform float uTime, uNight; uniform vec3 uSunCol, uSig, uWater;
       varying vec2 vUv; varying vec3 vW; varying float vS, vSeed;
       void main() {
         float across = 1.0 - abs(vUv.x * 2.0 - 1.0);
-        float along = 1.0 - vUv.y;
-        float fl = texture2D(uNoise, vec2(vSeed * 0.13 + vUv.x * 0.2, uTime * 0.04 + vSeed)).a;
-        float brk = texture2D(uNoise, vec2(vSeed * 0.31 + vUv.x * 0.15, vUv.y * 0.9 - uTime * 0.015)).r;
-        float s = across * across * smoothstep(0.25, 0.7, brk) * pow(along, 1.4) * smoothstep(0.0, 0.3, along) * vS * (0.35 + 1.1 * fl);
+        float along = 1.0 - vUv.y;                                        // 1 at the surface, 0 at the far end
+        float fl = texture2D(uNoise, vec2(vSeed * 0.13 + vUv.x * 0.2, uTime * 0.05 + vSeed)).a;   // flickers as waves pass
+        float brk = texture2D(uNoise, vec2(vSeed * 0.31 + vUv.x * 0.15, vUv.y * 0.9 - uTime * 0.02)).r;   // broken up along its length
+        // soft across (a bell), fading in below the surface and out again with depth, never a hard end
+        float bell = exp(-pow((vUv.x * 2.0 - 1.0) * 1.9, 2.0));
+        float ends = smoothstep(0.0, 0.18, along) * smoothstep(1.0, 0.75, along) * pow(along, 0.7);
+        float s = bell * ends * mix(0.75, 1.0, brk) * vS * (0.55 + 0.6 * fl);
         float dist = length(vW - cameraPosition);
         float dep = max(0.0, -vW.y);
-        s *= exp(-dist * 0.005) * smoothstep(1.0, 8.0, dist) * smoothstep(0.0, 1.0, dep);
-        vec3 c = mix(uSunCol, uWater * 3.0, 0.5) * s * mix(0.22, 0.08, uNight);
+        s *= exp(-dist * 0.0055) * smoothstep(12.0, 40.0, dist) * smoothstep(0.0, 3.0, dep);
+        vec3 c = mix(uSunCol, uWater * 3.0, 0.45) * s * mix(0.2, 0.34, uNight);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

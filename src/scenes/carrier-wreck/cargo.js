@@ -10,7 +10,7 @@ import {
   Float32BufferAttribute, ShaderMaterial, AdditiveBlending, NormalBlending, Color, MathUtils,
 } from 'three';
 import { fighter, radarPlane, helicopter, tractor, crates, canister, raft } from './aircraft.js';
-import { DECK, outlineZ, L } from './hull.js';
+import { DECK, outlineZ, L, HANGAR_DECK } from './hull.js';
 import { waveH, NI } from './water.js';
 import { rng } from '../../tex.js';
 
@@ -26,9 +26,11 @@ const PARKED = [
   ['f', 262, 10, 180], ['f', 280, 1, 170], ['f', 298, 12, 190], ['f', 250, -14, 30], ['e', 236, -4, 200], ['t', 270, -10, 60],
 ];
 // the cycle: things that break loose. spawn [x, z] in ship coordinates, inside a fire, and a type
-const SPAWNS = [[32, 9], [40, 3], [45, 11], [35, 14], [152, 20], [160, 16], [46, 5], [156, 23]];
-const TYPES = ['f', 't', 'c', 'f', 'h', 'k', 'f', 'c'];
-const N_EV = 16, K = 8;
+// big things (aircraft, a tractor) alternate with small ones (canisters, crates), so something is always on its way
+// down while a big one goes only every 8 to 20 s
+const SPAWNS = [[32, 9], [40, 3], [45, 11], [35, 14], [152, 20], [160, 16], [46, 5], [156, 23], [60, -2], [150, 8], [28, -6], [140, 12]];
+const TYPES = ['f', 'k', 'h', 'c', 'f', 'k', 't', 'c', 'f', 'k', 'e', 'c'];
+const N_EV = 24, K = 12;
 
 export function buildCargo(ctx, S) {
   const { U, body, world, underwater, STILL } = S;
@@ -46,10 +48,22 @@ export function buildCargo(ctx, S) {
     body.add(im);
   }
 
+  // knocked over: a tractor on its side, a fighter tipped onto a wingtip with a burst tyre, a helicopter on its side,
+  // crates spilled, scattered gear
+  for (const [type, x, z, yaw, roll, pitch, dy] of [['t', 150, -4, 0.4, 1.45, 0, 1.0], ['f', 60, 2, 1.2, 0.32, 0.05, 0.4], ['h', 182, 8, 2.6, 1.3, 0.1, 1.2],
+    ['c', 92, -10, 0.7, 0.4, 0.3, 0.2], ['c', 168, -14, 2.1, 1.57, 0, 0.7], ['k', 120, -20, 0.2, 0, 1.57, 0.4], ['k', 125, -22, 1.1, 0, 1.57, 0.4], ['t', 74, 18, 2.3, 0, 0.12, 0]]) {
+    const m = new Mesh(geos[type], mat); m.position.set(x, DECK + dy, z); m.rotation.set(roll, yaw, pitch, 'YXZ'); body.add(m);
+  }
+
+  // in the hangar, seen through the port lift's door against the fire: fighters with their wings folded, a tractor
+  { const inH = [['f', 116, -12, 60], ['f', 131, -9, 75], ['f', 146, -13, 95], ['t', 123, -17, 20], ['f', 104, -6, 70]];
+    for (const type of ['f', 't']) { const list = inH.filter((p) => p[0] === type); const im = new InstancedMesh(geos[type], mat, list.length);
+      list.forEach((p, i) => im.setMatrixAt(i, m4.compose(v.set(p[1], HANGAR_DECK, p[2]), q.setFromEuler(e.set(0, MathUtils.degToRad(p[3]), 0)), one))); body.add(im); } }
+
   // ------------------------------------------------------------ caught half over the port edge, rocking
   const hanging = [
-    { g: geos.f, x: 40, tilt: -0.72, back: 1.6, rock: 0.025, ph: 0 },
-    { g: geos.t, x: 97, tilt: -0.55, back: 0.2, rock: 0.04, ph: 1.7 },
+    { g: geos.f, x: 52, tilt: -1.05, back: 2.6, rock: 0.03, ph: 0, yaw: 0.25 },
+    { g: geos.t, x: 104, tilt: -0.6, back: 0.6, rock: 0.04, ph: 1.7, yaw: -0.4 },
   ].map((h) => { const m = new Mesh(h.g, mat); body.add(m); return Object.assign(h, { m, z: outlineZ(h.x, -1) + 0.4 }); });
 
   // ------------------------------------------------------------ floating in the sea (world)
@@ -64,9 +78,19 @@ export function buildCargo(ctx, S) {
     return { m, p, rot, up: type === 'hU', draft: type === 'hU' ? 1.4 : type === 'r' ? 0.18 : type === 'c' ? 0.9 : 0.35, ph: x * 0.1 };
   });
 
+  // ------------------------------------------------------------ a fighter that went over earlier: half sunk, nose down,
+  // tail and folded wings still out of the water, rocking in the white water round it
+  const sunk = new Mesh(geos.f, mat); sunk.matrixAutoUpdate = false; group.add(sunk);
+  const sunkP = S.sunkJet;
+  // ------------------------------------------------------------ one that sank a while ago, passing close under us on
+  // its way down: drifting across the underwater view and turning slowly, trailing bubbles (out of sight at both ends of
+  // its loop, so it never appears from nowhere)
+  const deepJet = new Mesh(geos.f, mat); deepJet.matrixAutoUpdate = false; ctx.scene.add(deepJet);
+  const DEEP = 150;   // seconds for one pass
+
   // ------------------------------------------------------------ the cycle of things breaking loose
   const r = rng(2024);
-  const gaps = []; for (let i = 0; i < N_EV; i++) gaps.push(8 + r() * 12);
+  const gaps = []; for (let i = 0; i < N_EV; i++) gaps.push(4.5 + r() * 4.5);
   const P = gaps.reduce((a, b) => a + b, 0);
   const evT = []; { let acc = 0; for (const g2 of gaps) { evT.push(acc); acc += g2; } }
   const objs = TYPES.map((type) => { const m = new Mesh(geos[type], mat); m.visible = false; m.matrixAutoUpdate = false; group.add(m); return { m, type }; });
@@ -79,7 +103,11 @@ export function buildCargo(ctx, S) {
     const bend = (r() - 0.5) * 0.35, dx = fallLine.x * Math.cos(bend) - fallLine.z * Math.sin(bend), dz = fallLine.x * Math.sin(bend) + fallLine.z * Math.cos(bend);
     let s = 0; while (s < 140 && sz + dz * s > outlineZ(sx + dx * s, -1) + 0.6) s += 0.25;
     const a = 0.5 + r() * 0.35;
-    evs.push({ j, sx, sz, dx, dz, Ls: s, a, Ts: Math.sqrt(2 * s / a), Tw: 2.2, h0: r() * Math.PI * 2, spin: (r() - 0.5) * 0.12, om: 1.2 + r() * 1.2, roll: (r() - 0.5) * 0.8, seed: r() });
+    // aircraft slide crabwise, broadside to us (as a listing deck drags them), each a little askew; small things any way
+    const big = 'fhte'.includes(TYPES[j]);
+    const h0 = big ? (r() < 0.5 ? 0 : Math.PI) + (r() - 0.5) * 0.7 : r() * Math.PI * 2;
+    evs.push({ j, sx, sz, dx, dz, Ls: s, a, Ts: Math.sqrt(2 * s / a), Tw: 2.2, h0, spin: (r() - 0.5) * (big ? 0.05 : 0.15), om: big ? 0.5 + r() * 0.5 : 1.2 + r() * 1.5,
+      roll: (r() - 0.5) * 0.8, seed: r(), Tt: big ? 2.2 + r() * 1.2 : 0.6, tipA: big ? 0.95 : 0.6 });
   }
 
   // the state of event k at time tau after it begins: world position, quaternion, phase
@@ -96,17 +124,26 @@ export function buildCargo(ctx, S) {
       if (outP.y < 0.2) return 'awash';   // slid into the sea where the deck is under
       return st > 0 ? 'slide' : 'wait';
     }
-    // off the edge: the world velocity and the axis it tips about
+    // at the edge: it tips over the deck edge, pivoting slowly about it (wheels catching on the lip), then lets go
     toWorld(sx + dx * Ls, DECK, sz + dz * Ls, edgeP);
-    const vEdge = a * Ts;
-    toWorld(sx + dx * (Ls + 1), DECK, sz + dz * (Ls + 1), edgeV).sub(edgeP).multiplyScalar(vEdge);
     axis.set(dz, 0, -dx).applyQuaternion(qShip).normalize().negate();   // up x slide direction, in the world
-    const tf = tau - Tw - Ts;
-    const vy = edgeV.y, y0 = edgeP.y + 0.6;
+    const tt = tau - Tw - Ts;
+    if (tt < ev.Tt) {
+      const u = tt / ev.Tt, th = ev.tipA * u * u;
+      const outW = edgeV.set(dx, 0, dz).applyQuaternion(qShip).normalize();
+      outQ.setFromAxisAngle(axis, th).multiply(qDeck);
+      outP.copy(edgeP).addScaledVector(outW, 1.2 * u);
+      return 'tip';
+    }
+    const vEdge = 0.8;
+    toWorld(sx + dx * (Ls + 1), DECK, sz + dz * (Ls + 1), edgeV).sub(edgeP).multiplyScalar(vEdge);
+    edgeP.addScaledVector(edgeV.clone().normalize(), 1.2);
+    const tf = tt - ev.Tt;
+    const vy = edgeV.y, y0 = edgeP.y + 0.1;
     const Tf = y0 > 0.3 ? (vy + Math.sqrt(vy * vy + 2 * G * y0)) / G : 0;   // time to the water (none if the edge is awash)
     if (tf < Tf) {
       outP.copy(edgeP).addScaledVector(edgeV, tf); outP.y = y0 + vy * tf - 0.5 * G * tf * tf;
-      outQ.setFromAxisAngle(axis, ev.om * tf).multiply(qDeck);
+      outQ.setFromAxisAngle(axis, ev.tipA + ev.om * tf).multiply(qDeck);
       return 'fall';
     }
     const tw = tf - Tf;
@@ -118,7 +155,7 @@ export function buildCargo(ctx, S) {
     const sinkT = Math.max(0, tw - float);
     const sink = sinkT < 3 ? 0.33 * sinkT * sinkT : 3 + 2.0 * (sinkT - 3);
     outP.y = Math.min(-0.5, edgeP.y) + plunge - sink + (sinkT === 0 ? waveH(outP.x, outP.z, tau) * 0.8 : 0);
-    const ang = ev.om * Tf + ev.om * 0.5 * (1 - Math.exp(-tw * 2)) + Math.min(1.1, sinkT * 0.06);
+    const ang = ev.tipA + ev.om * Tf + ev.om * 0.5 * (1 - Math.exp(-tw * 2)) + Math.min(1.1, sinkT * 0.06);
     outQ.setFromAxisAngle(axis, ang).multiply(qDeck);
     tmpQ2.setFromAxisAngle(edgeV.clone().normalize(), ev.roll * Math.min(1, tw * 0.2)); outQ.premultiply(tmpQ2);
     return sinkT > 0 ? 'sink' : 'float';
@@ -142,7 +179,7 @@ export function buildCargo(ctx, S) {
       let sc = 0;
       for (let j = 0; j < K; j++) {
         const { k, tau } = eventFor(j, 4.2 + o), ph = stateAt(evs[k], tau, P0, Q0);
-        if (ph === 'fall') sc += 4; else if (ph === 'slide') sc += 1.5; else if (ph === 'float') sc += 1.2; else if (ph === 'sink' && P0.y > -45) sc += 0.7;
+        if (ph === 'fall') sc += 4; else if (ph === 'tip') sc += 2.5; else if (ph === 'slide') sc += 1.5; else if (ph === 'float') sc += 1.2; else if (ph === 'sink' && P0.y > -45) sc += 0.7;
         if (ph === 'fall' && P0.y < 6) sc += 1;
       }
       if (sc > bestScore) { bestScore = sc; T0 = o; }
@@ -217,6 +254,13 @@ export function buildCargo(ctx, S) {
     return p;
   })();
   ctx.scene.add(bub);
+  const NDB = 60;
+  const deepBub = (() => {
+    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(new Float32Array(NDB * 3), 3));
+    const a = new Float32Array(NDB); for (let i = 0; i < NDB; i++) a[i] = i + 0.3 + 0.6 * ((i * 7) % 10) / 10; g.setAttribute('aA', new Float32BufferAttribute(a, 1));
+    const p = new Points(g, bub.material); p.frustumCulled = false; p.renderOrder = 7; return p;
+  })();
+  ctx.scene.add(deepBub);
 
   // ------------------------------------------------------------ per frame
   const P1 = new Vector3(), Q1 = new Quaternion(), P2 = new Vector3(), Q2 = new Quaternion();
@@ -244,10 +288,10 @@ export function buildCargo(ctx, S) {
         if (ph === 'float' || ph === 'sink' || ph === 'awash') {
           // the instant it reached the water, by bisection between the start of its slide and now
           let lo = ev.Tw, hi = tau;
-          for (let it = 0; it < 16; it++) { const mid = (lo + hi) / 2, p2 = stateAt(ev, mid, P2, Q2); if (p2 === 'slide' || p2 === 'fall' || p2 === 'wait') lo = mid; else hi = mid; }
+          for (let it = 0; it < 16; it++) { const mid = (lo + hi) / 2, p2 = stateAt(ev, mid, P2, Q2); if (p2 === 'slide' || p2 === 'fall' || p2 === 'wait' || p2 === 'tip') lo = mid; else hi = mid; }
           stateAt(ev, hi, P2, Q2);
           const age = tau - hi;
-          if (age < 30) impacts.push({ x: P2.x, z: P2.z, age, size: o.type === 'f' || o.type === 'h' ? 4.5 : 2.6 });
+          if (age < 30) impacts.push({ x: P2.x, z: P2.z, age, size: 'fhe'.includes(o.type) ? 4.5 : o.type === 't' ? 3.2 : 1.8 });
         }
         // bubbles, streaming up from the path it took
         for (let b = 0; b < NB; b++) {
@@ -270,10 +314,33 @@ export function buildCargo(ctx, S) {
       impacts.sort((a, b) => a.age - b.age);
       for (let i = 0; i < NI; i++) { const im = impacts[i]; if (im) U.uImp.value[i].set(im.x, im.z, im.age, im.size); else U.uImp.value[i].set(0, 0, -1, 0); }
       for (let i = 0; i < NS; i++) { const im = impacts[i]; const sp = spray.material.uniforms; if (im) { sp.uSplash.value[i].set(im.x, im.z, im.age); sp.uSize.value[i] = im.size / 4.5; } else sp.uSplash.value[i].set(0, 0, -1); }
+      // the half-sunk fighter
+      {
+        P2.copy(sunkP).applyMatrix4(world.matrixWorld);
+        const y = waveH(P2.x, P2.z, t);
+        Q1.setFromEuler(e.set(0.25 + Math.sin(t * 0.6) * 0.04, 2.2, -1.05 + Math.sin(t * 0.45 + 1) * 0.05, 'YXZ'));
+        P1.set(P2.x, y - 4.2, P2.z);
+        m4.compose(P1, Q1, one); sunk.matrix.multiplyMatrices(inv, m4); sunk.matrixWorldNeedsUpdate = true;
+      }
+      // the one sinking past under us: across the view from right to left, 50 to 110 m off, going down
+      {
+        const u = ((T / DEEP) % 1 + 1) % 1;
+        const zz = -95 - 30 * Math.sin(u * Math.PI);
+        P1.set(150 - 300 * u + cam.position.x, -7 - 26 * u, zz);
+        Q1.setFromEuler(e.set(0.35 + u * 1.4, 0.9 + u * 0.8, -0.5 - u * 0.9));
+        deepJet.matrix.compose(P1, Q1, one); deepJet.matrixWorldNeedsUpdate = true;
+        const bp2 = deepBub.geometry.attributes.position.array;
+        for (let b = 0; b < NDB; b++) {
+          const age = (T * 0.9 + b * 0.37) % 9, k2 = b % 5;
+          bp2[b * 3] = P1.x + 2.5 * (k2 - 2) + Math.sin(T * 2 + b) * 0.3 + age * 1.1;
+          bp2[b * 3 + 1] = Math.min(-0.4, P1.y + 1 + age * 1.4); bp2[b * 3 + 2] = P1.z + Math.cos(b * 3.1) * 1.5;
+        }
+        deepBub.geometry.attributes.position.needsUpdate = true;
+      }
       // the ones caught on the edge rock as the ship rolls
       for (const h of hanging) {
         const a = h.tilt + Math.sin(t * 0.7 + h.ph) * h.rock + Math.sin(t * 1.9 + h.ph) * h.rock * 0.3;
-        h.m.matrix.compose(v.set(h.x, DECK, h.z), q.setFromEuler(e.set(a, 0, 0)), one).multiply(m4.makeRotationY(Math.PI / 2)).multiply(new Matrix4().makeTranslation(h.back, 0, 0));
+        h.m.matrix.compose(v.set(h.x, DECK, h.z), q.setFromEuler(e.set(a, 0, 0)), one).multiply(m4.makeTranslation(0, 0, -h.back)).multiply(new Matrix4().makeRotationY(h.yaw));
         h.m.matrixAutoUpdate = false; h.m.matrixWorldNeedsUpdate = true;
       }
       // the floaters ride the swell

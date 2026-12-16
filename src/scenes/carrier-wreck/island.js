@@ -45,22 +45,48 @@ export function buildIsland(U, underwater) {
     steel.push(box(x1 - ix + 0.4, y, cz, 1.6, 0.35, z1 - z0 - 0.5));
     dark.push(box(cx, y + 0.6, z0 + ix * 0.6 - 0.9, x1 - x0 - ix * 1.2 + 1.2, 1.0, 0.06));   // railings, seen as a dark line
   }
+  // the lower block's own catwalk decks on its inboard and aft faces (the stacked ledges every photo shows), each with
+  // a shaded underside and a railing; vertical ladders and cable trunks between them
+  for (const y of [Y + 4.0, Y + 7.4, Y + 10.8]) {
+    const k = (y - Y) / 14.5 * 0.9;
+    steel.push(box(cx - 1.5, y, z0 + k - 0.55, x1 - x0 - 5, 0.3, 1.2));
+    dark.push(box(cx - 1.5, y - 0.25, z0 + k - 0.3, x1 - x0 - 5, 0.22, 0.9));
+    dark.push(box(cx - 1.5, y + 0.55, z0 + k - 1.1, x1 - x0 - 5, 0.07, 0.05));
+    steel.push(box(x0 + k - 0.55, y, cz, 1.2, 0.3, z1 - z0 - 2));
+  }
+  for (const xx of [x0 + 5.5, x0 + 13.2, x1 - 4.2]) { dark.push(box(xx, Y + 7.5, z0 + 0.25, 0.5, 13, 0.25)); }
+  steel.push(box(x0 + 9.5, Y + 9, z0 + 0.15, 2.2, 6, 0.5));   // a boxed trunk up the face
   // the bridge: tilted windows round the fore end and sides; primary flight control's windows aft and to port
-  const winBand = (xa, xb, z, y0, y1, out) => { const g = new BoxGeometry(xb - xa, y1 - y0, 0.3); g.translate((xa + xb) / 2, (y0 + y1) / 2, z + out * 0.05); return g; };
+  // the glazing in separate tilted panes with mullions between them, not one band
+  const winBand = (xa, xb, z, y0, y1, out) => {
+    const n = Math.max(2, Math.round((xb - xa) / 1.55)), w = (xb - xa) / n, parts = [];
+    for (let k = 0; k < n; k++) { const g = new BoxGeometry(w - 0.28, y1 - y0, 0.3); g.rotateX(out * 0.22); g.translate(xa + w * (k + 0.5), (y0 + y1) / 2, z + out * 0.05); parts.push(g); }
+    return mergeGeometries(parts);
+  };
   glass.push(winBand(x0 + 3, x1 - 2, z0 + 1.35, Y + 17.4, Y + 19.6, -1));
   glass.push(winBand(x0 + 6, x1 - 4, z1 - 0.9, Y + 17.4, Y + 19.6, 1));
-  { const g = new BoxGeometry(0.3, 2.2, z1 - z0 - 2.4); g.translate(x1 - 1.05, Y + 18.5, cz); glass.push(g); }
-  { const g = new BoxGeometry(0.3, 2.0, z1 - z0 - 3.2); g.translate(x0 + 1.5, Y + 18.4, cz); glass.push(g); }
+  for (let k = 0; k < 5; k++) { const g = new BoxGeometry(0.3, 2.2, 1.25); g.rotateZ(-0.22); g.translate(x1 - 1.05, Y + 18.5, z0 + 1.8 + k * 1.55); glass.push(g); }
+  for (let k = 0; k < 4; k++) { const g = new BoxGeometry(0.3, 2.0, 1.25); g.rotateZ(0.22); g.translate(x0 + 1.5, Y + 18.4, z0 + 2.4 + k * 1.55); glass.push(g); }
+  // projecting galleries under the bridge windows, on brackets, with rails
+  for (const [zz, s2] of [[z0 + 0.1, -1], [z1 - 0.1, 1]]) {
+    steel.push(box(cx, Y + 16.9, zz + s2 * 0.9, x1 - x0 - 2, 0.25, 1.8));
+    dark.push(box(cx, Y + 17.9, zz + s2 * 1.75, x1 - x0 - 2, 0.06, 0.06)); dark.push(box(cx, Y + 17.4, zz + s2 * 1.75, x1 - x0 - 2, 0.05, 0.05));
+    for (let x = x0 + 2; x < x1 - 1; x += 3) { const b = new BoxGeometry(0.2, 1.4, 1.3); b.rotateX(s2 * 0.75); b.translate(x, Y + 16.2, zz + s2 * 0.5); steel.push(b); }
+  }
   glass.push(winBand(x0 + 1.5, x0 + 10, z0 + 0.95, Y + 11.2, Y + 13.4, -1));   // pri-fly, low and aft on the deck side
   // the flat radar faces: one to each quarter, square, set in the top level's walls and leaning back
-  const face = (x, z, ry) => { const g = new BoxGeometry(4.3, 4.3, 0.35); g.rotateX(-0.16); g.rotateY(ry); g.translate(x, Y + 23.6, z); radar.push(g); };
+  const face = (x, z, ry) => {
+    const g = new CylinderGeometry(2.9, 2.9, 0.35, 6); g.rotateX(Math.PI / 2); g.rotateZ(Math.PI / 6); g.rotateX(-0.2); g.rotateY(ry); g.translate(x, Y + 23.8, z); radar.push(g);
+    const h = new CylinderGeometry(3.25, 3.25, 0.5, 6); h.rotateX(Math.PI / 2); h.rotateZ(Math.PI / 6); h.rotateX(-0.2); h.rotateY(ry); h.translate(x, Y + 23.8, z); h.translate(-Math.sin(ry) * 0.3, 0, -Math.cos(ry) * 0.3); steel.push(h);
+  };
   face(x1 - 3.9, z0 + 1.6, Math.PI * 0.25 + Math.PI); face(x1 - 3.9, z1 - 1.3, -Math.PI * 0.25 + Math.PI * 0);
   face(x0 + 3.9, z0 + 1.6, -Math.PI * 0.25 + Math.PI); face(x0 + 3.9, z1 - 1.3, Math.PI * 0.25);
   // the mast: an enclosed tapering tower, its platforms, the yard, the pole
   const mx = cx + 1.0, mz = cz + 0.3;
   steel.push(frustum(mx - 3.0, mx + 3.0, mz - 2.6, mz + 2.6, Y + 27, Y + 38, 0.9, 0.8));
   steel.push(frustum(mx - 2.1, mx + 2.1, mz - 1.8, mz + 1.8, Y + 38, Y + 45.5, 0.7, 0.6));
-  steel.push(box(mx, Y + 38.1, mz, 8.5, 0.4, 7.0)); steel.push(box(mx, Y + 45.6, mz, 6.0, 0.35, 5.2));
+  steel.push(box(mx, Y + 38.1, mz, 10.5, 0.45, 9.0)); steel.push(box(mx, Y + 45.6, mz, 7.5, 0.4, 6.5)); steel.push(box(mx, Y + 33.0, mz, 8.0, 0.35, 7.0));
+  for (const yy of [38.1, 45.6, 33.0]) dark.push(box(mx, Y + yy + 0.6, mz, yy === 45.6 ? 7.5 : yy === 38.1 ? 10.5 : 8.0, 0.05, 0.05));
   steel.push(box(mx + 0.5, Y + 43.2, mz, 1.2, 0.5, 15.0));   // the yard, athwartships
   for (const s of [-1, 1]) { steel.push(box(mx + 0.5, Y + 42.4, mz + s * 6.6, 0.25, 1.6, 0.25)); }
   { const p = new CylinderGeometry(0.22, 0.42, 7.5, 8); p.translate(mx, Y + 49.3, mz); steel.push(p); }
@@ -78,7 +104,7 @@ export function buildIsland(U, underwater) {
   for (let i = 0; i < 9; i++) { const a = new CylinderGeometry(0.06, 0.08, 3 + (i % 3), 5); a.translate(x0 + 2 + i * 2.6, Y + 27 + 1.6 + (i % 3) * 0.5, z0 + 1.5 + (i % 2) * 6); dark.push(a); }
   steel.push(box(x0 - 0.4, Y + 2.0, cz, 1.2, 4.0, 6.5));
 
-  const steelM = underwater(steelMaterial(U, {}), U, { tag: 'isl' });
+  const steelM = underwater(steelMaterial(U, { tint: [0.86, 0.87, 0.89] }), U, { tag: 'isl' });
   const darkM = underwater(new MeshStandardMaterial({ color: 0x2c2e31, roughness: 0.6, metalness: 0.3 }), U, { tag: 'isd' });
   const glassM = underwater(new MeshStandardMaterial({ color: 0x0b1216, roughness: 0.08, metalness: 0.6, emissive: 0x000000 }), U, { tag: 'isg' });
   const whiteM = underwater(new MeshStandardMaterial({ color: 0xd6d5cf, roughness: 0.55 }), U, { tag: 'isw' });
@@ -90,7 +116,7 @@ export function buildIsland(U, underwater) {
   // the floodlights: amber lamps on the island's faces and the mast; by night some burn, some flicker, some fail
   const lamps = [];
   const lampAt = [[x0 + 0.2, Y + 13, z0 + 3], [x0 + 0.2, Y + 13, z0 + 7], [x0 + 6, Y + 14.6, z0 - 0.2], [x0 + 14, Y + 14.6, z0 - 0.2],
-    [x1 - 5, Y + 14.6, z0 - 0.2], [x1 + 0.2, Y + 20, cz], [mx - 1, Y + 38.6, mz - 3.3], [mx + 2, Y + 38.6, mz - 3.3], [x0 + 9, Y + 20.6, z0 + 0.8]];
+    [x1 - 5, Y + 14.6, z0 - 0.2], [x1 + 0.2, Y + 20, cz], [x0 + 3, Y + 4.2, z0 - 0.3], [x0 + 16, Y + 7.6, z0 - 0.3], [x0 + 9, Y + 16.6, z0 - 0.8]];
   const glow = glowTexture();
   for (const [i, p] of lampAt.entries()) {
     const s = new Sprite(new SpriteMaterial({ map: glow, color: 0xffb35a, transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false }));
@@ -110,7 +136,7 @@ export function buildIsland(U, underwater) {
         s.material.opacity = on * night * 0.95; s.visible = night > 0.02 && on > 0;
       }
       red.material.opacity = night * (Math.sin(t * 2.2) > 0 ? 0.9 : 0.15); red.visible = night > 0.02;
-      glassM.emissive.setRGB(0.25, 0.14, 0.05).multiplyScalar(night * (0.6 + 0.4 * Math.sin(t * 9.1) * Math.sin(t * 3.7)));
+      glassM.emissive.setRGB(0.12, 0.065, 0.025).multiplyScalar(night * (0.6 + 0.4 * Math.sin(t * 9.1) * Math.sin(t * 3.7)));
     },
     applyColors() {},
   };
