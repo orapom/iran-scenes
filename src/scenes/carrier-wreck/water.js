@@ -125,6 +125,7 @@ export function underwater(mat, U, opts = {}) {
           float br = texture2D(uNoise, vUw.xz * 0.06 + vec2(uTime * 0.012, -uTime * 0.008)).b * 0.75 + texture2D(uNoise, vUw.xz * 0.21 - uTime * 0.02).g * 0.45;
           float wash = band * smoothstep(0.42, 0.62, br + band * 0.25);
           vec3 nW0 = normalize(vUwN);
+          wash *= 1.0 - 0.75 * smoothstep(0.85, 0.98, abs(nW0.y));   // on a nearly flat deck the band would be twenty metres wide: there the sea's own breaking water does it
           gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.86, 0.9, 0.93) * mix(1.25, 0.2, uNight) * (0.75 + 0.25 * max(0.0, nW0.y)), wash * 0.9);
         }
         if (dep > 0.0) {
@@ -161,7 +162,7 @@ export function backdrop(U) {
       void main(){ vec3 d = normalize(vD); if (d.y > 0.002) discard;
         vec3 h = normalize(vec3(d.x, 0.004, d.z));
         float g = 1.0 - smoothstep(0.0, 0.75, acos(clamp(dot(h, uSun), -1.0, 1.0)));
-        gl_FragColor = vec4(mix(skyAt(h), vec3(0.894, 0.902, 0.878) * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), uNight), mix(0.3, 0.05, uNight) * g * g * g), 1.0);
+        gl_FragColor = vec4(mix(skyAt(h), vec3(0.894, 0.902, 0.878) * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), uNight), mix(0.3, 0.0, uNight) * g * g * g), 1.0);   // (no moon glow: the sky dome has none, and a strip of it showed at the horizon)
         #include <colorspace_fragment>
       }`,
   });
@@ -210,7 +211,7 @@ export function foamMap(rect, hull, slick, S = 512) {
     if (hull.extra) foam = Math.max(foam, hull.extra(x, z));
     // the sunk deck: shallow water sheeting over it, white where it is only a metre or two deep
     let shallow = 0;
-    if (du >= 0) { shallow = Math.exp(-du / 5.5); foam = Math.max(foam, Math.exp(-du / 1.6) * 0.95); }
+    if (du >= 0) { shallow = Math.exp(-du / 3.6); foam = Math.max(foam, Math.exp(-du / 1.6) * 0.95); }
     const sl = slick(x, z);
     px[k * 4] = Math.min(255, foam * 255); px[k * 4 + 1] = Math.min(255, shallow * 255);
     px[k * 4 + 2] = Math.min(255, sl.oil * 255); px[k * 4 + 3] = Math.min(255, sl.fire * 255);
@@ -268,7 +269,7 @@ export function seaSurface(U) {
         vec3 h = normalize(vec3(d.x, 0.0, d.z));
         vec3 c = skyAt(vec3(h.x, 0.004, h.z));
         float g = 1.0 - smoothstep(0.0, 0.75, acos(clamp(dot(normalize(vec3(h.x, 0.004, h.z)), uSun), -1.0, 1.0)));
-        return mix(c, vec3(0.894, 0.902, 0.878) * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), uNight), mix(0.3, 0.05, uNight) * g * g * g);
+        return mix(c, vec3(0.894, 0.902, 0.878) * mix(vec3(1.0), vec3(0.55, 0.66, 0.9), uNight), mix(0.3, 0.0, uNight) * g * g * g);
       }
       void main() {
         float see = 0.0, churn = 0.0;
@@ -300,16 +301,16 @@ export function seaSurface(U) {
           vec3 sky = mix(uWater * vec3(0.2, 0.3, 0.45), skyAt(vec3(r.x, abs(r.y), r.z)), smoothstep(-0.16, 0.22, r.y));
           // the body of deep ocean water: a dark ink blue, a little lighter through the crests leaning to the light
           vec3 deepC = uWater * vec3(0.24, 0.42, 0.95);
-          float thin = clamp(w.x * 1.4 + 0.45, 0.0, 1.0);
+          float thin = mix(0.45, clamp(w.x * 1.4 + 0.45, 0.0, 1.0), 1.0 - smoothstep(350.0, 1400.0, dist));   // far off the swell's crests must not stripe the sea
           float through = pow(clamp(dot(-v, uSun) * 0.5 + 0.5, 0.0, 1.0), 3.0) * thin;
           vec3 body = deepC * (0.22 + 0.06 * thin) + uWater * vec3(0.5, 0.8, 1.0) * through * 0.15 * (1.0 - uNight);
           // pale shallows where the deck lies just under
-          float shw = smoothstep(0.05, 0.5, fm.g);   // fades to nothing well before the deck's far edge: no outline shows
-          body = mix(body, vec3(0.03, 0.2, 0.21) * (1.0 - 0.9 * uNight), smoothstep(0.02, 0.6, fm.g) * 0.9);
+          float shw = smoothstep(0.07, 0.6, fm.g);   // fades to nothing by ~9 m deep, well before the deck's far edge: no outline shows
+          body = mix(body, vec3(0.03, 0.2, 0.21) * (1.0 - 0.9 * uNight), smoothstep(0.07, 0.7, fm.g) * 0.6);
           col = mix(body, sky * mix(0.42, 0.9, uNight), clamp(fres * mix(0.4, 0.75, uNight), 0.0, 1.0));
           // seen from above the clear ocean lets the eye in: the sunk deck and hull show through, blue, where they lie
           // close under the surface; elsewhere the deep water swallows the light
-          see = clamp(shw * 0.85, 0.0, 0.75) * (1.0 - clamp(fres * 1.6, 0.0, 1.0));
+          see = clamp(shw * 0.95, 0.0, 0.85) * (1.0 - clamp(fres * 1.6, 0.0, 1.0));
           // oil: a dark, smooth film with a faint rainbow at a glancing angle
           if (fm.b > 0.0) {
             float film = texture2D(uNoise, p * 0.012 + vec2(uTime * 0.002, 0.0)).a;
@@ -371,7 +372,9 @@ export function seaSurface(U) {
           if (fm.g > 0.28) {
             float sh = smoothstep(0.28, 0.72, fm.g);
             float tg = texture2D(uNoise, p * vec2(0.045, 0.03) + vec2(uTime * 0.02, -uTime * 0.015)).b * 0.7 + texture2D(uNoise, p * 0.13 - uTime * vec2(0.03, 0.05)).g * 0.45;
-            churn = max(churn, sh * smoothstep(0.55 - 0.35 * sh, 0.85 - 0.3 * sh, tg + 0.12 * sin(uTime * 0.8 + p.x * 0.05)));
+            // (broken: white tongues and lace with the green water and the deck's marks showing between them)
+            float lace = 1.0 - abs(texture2D(uNoise, p * vec2(0.09, 0.07) + vec2(-uTime * 0.03, uTime * 0.02)).r * 2.0 - 1.0);
+            churn = max(churn, sh * max(smoothstep(0.62 - 0.22 * sh, 0.8 - 0.15 * sh, tg + 0.12 * sin(uTime * 0.8 + p.x * 0.05)), smoothstep(0.82, 0.95, lace) * 0.8));
           }
           vec3 white = mix(vec3(0.9, 0.93, 0.95), skyAt(vec3(0.0, 0.5, -1.0)), 0.15) * (0.55 + 0.45 * max(0.0, dot(n, normalize(uSun + vec3(0.0, 0.6, 0.0)))));
           white *= mix(1.0, 0.17, uNight);
@@ -381,7 +384,7 @@ export function seaSurface(U) {
             vec4 F = uFire[i];
             vec3 L = F.xyz - vW; float dl = max(1.0, length(L)); L /= dl;
             float rl = max(0.0, dot(r, L));
-            float spec = pow(rl, 2500.0) * 14.0 + pow(rl, 260.0) * 0.35;
+            float spec = pow(rl, 700.0) * 3.0 * smoothstep(0.35, 0.75, sw2 + 0.25 * churn) + pow(rl, 160.0) * 0.4;   // a broad broken smear of light on the waves, not a dotted line
             float glow2 = 1.0 / (1.0 + dl * dl * 0.0012);
             col += uFireCol * max(0.0, F.w) * (spec * (0.05 + fres) * 1.4 + glow2 * 0.022 * (0.25 + churn * 2.0)) * (1.0 - fm.b * 0.3) * mix(0.15, 1.0, uNight);
           }
@@ -400,8 +403,9 @@ export function seaSurface(U) {
             col += fc * body * (0.08 + 1.3 * cells) * (0.85 + 0.15 * sin(uTime * 7.0 + c2 * 9.0)) * 1.1;
           }
           // aerial haze: the far sea pales, and at the horizon it is the sky's own colour, so there is no line or bar
-          float haze = (1.0 - exp(-dist * 0.00006)) * 0.45;
-          col = mix(col, uSkyBot * mix(0.8, 0.75, uNight) * vec3(0.9, 0.95, 1.0), clamp(haze, 0.0, 1.0));
+          // (by night the far sea is lit only by the sky, so it pales to the sky's colour over a much longer stretch)
+          float haze = (1.0 - exp(-dist * mix(0.00007, 0.00011, uNight))) * mix(0.55, 0.95, uNight);
+          col = mix(col, skyAt(vec3(0.0, 0.004, 1.0)) * mix(0.85, 0.82, uNight) * vec3(0.92, 0.96, 1.0), clamp(haze, 0.0, 1.0));
           see *= 1.0 - max(churn, clamp(fm.a * 2.0, 0.0, 1.0));
         } else {
           float cv = dot(-n, v);
@@ -411,7 +415,7 @@ export function seaSurface(U) {
         }
         gl_FragColor = vec4(col, 1.0 - see);
         #include <tonemapping_fragment>
-        { float hz = 1.0 - smoothstep(0.0, 0.02, v.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, horizonSky(-v), hz * hz * (3.0 - 2.0 * hz)); }
+        { float hz = 1.0 - smoothstep(0.0, mix(0.02, 0.035, uNight), v.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, horizonSky(-v), hz * hz * (3.0 - 2.0 * hz)); }
         #include <colorspace_fragment>
       }`,
   });

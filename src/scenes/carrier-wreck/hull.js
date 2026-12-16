@@ -11,14 +11,14 @@
 import {
   BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group, Shape, ExtrudeGeometry, BoxGeometry,
   CylinderGeometry, SphereGeometry, InstancedMesh, Matrix4, Vector3, Quaternion, Euler, Color, DoubleSide, BackSide,
-  MeshBasicMaterial, Vector2, LatheGeometry,
+  MeshBasicMaterial, Vector2, LatheGeometry, DataTexture, RGBAFormat, RepeatWrapping, LinearFilter,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const L = 337, DECK = 31.5, DECK_UNDER = 29.6, HANGAR_DECK = 21.5, WL = 12;
 // the hole: on the port side forward of the angled deck's step, torn out at the hangar's level (the blast came from the
 // hangar), a few metres above where the sea now stands
-export const HOLE = { x: 226, y: 20.5, rx: 8.0, ry: 5.0 };
+export const HOLE = { x: 262, y: 24.3, rx: 7.5, ry: 4.4 };   // its lower lip just above the sea: the bigger waves slap into it
 export const PORT_LIFT = { x0: 112, x1: 138 };
 export const STBD_LIFTS = [{ x0: 88, x1: 114 }, { x0: 145, x1: 171 }];
 export const ISLAND = { x0: 64, x1: 84, z0: 20.5, z1: 30.5 };   // 20 m long, 10 m wide
@@ -31,7 +31,7 @@ const RIM_GLSL = `float rimR(float a) { return 0.92 ${RIM.map(([k, A, p]) => `+ 
 // bays low in her side (port side only is seen). y0..y1 in metres above the keel; d: depth of the recess
 export const BAYS = [
   { side: -1, x0: 29, x1: 38, y0: 15.6, y1: 20.6, d: 4.5 }, { side: -1, x0: 47, x1: 57, y0: 15.6, y1: 20.6, d: 4.5 },
-  { side: -1, x0: 252, x1: 259, y0: 17.6, y1: 21.6, d: 4 }, { side: -1, x0: 272, x1: 278, y0: 18.6, y1: 22.0, d: 3.5 },
+  { side: -1, x0: 228, x1: 235, y0: 17.6, y1: 21.6, d: 4 }, { side: -1, x0: 284, x1: 290, y0: 18.6, y1: 22.0, d: 3.5 },
 ];
 
 // ------------------------------------------------------------------ the shape
@@ -163,8 +163,21 @@ function recess(x0, x1, y0, y1, zOut, zIn) {
   return o;
 }
 
-function bulbGeometry() {
-  const g = new SphereGeometry(1, 40, 20); g.scale(8.0, 3.6, 3.1); g.translate(315.5, 5.0, 0);
+// the bulb: part of the stem, not stuck on. Its nose is a blunt round dome low on the forefoot; aft of its widest
+// section it runs out long and fine and fairs into the forefoot and the keel (the after half sinks into the hull's
+// entrance), its top below the old waterline. With her trim the whole bulb lies under the sea (checked: its top
+// stays more than 1.5 m below the mean level and below the lowest trough).
+export const BULB = { x: 316.0, y: 4.3, rx: 7.5, ry: 3.3, rz: 3.0 };
+export function bulbGeometry() {
+  const g = new SphereGeometry(1, 48, 24), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (x < 0) {   // the run aft: longer, flattening down into the keel, narrowing into the entrance
+      const u = -x; x *= 2.6; y = y * (1 - 0.35 * u) - 0.3 * u; z *= 1 - 0.3 * u;
+    } else y -= 0.08 * x * x;   // the nose droops a little, as the forefoot sweeps down into it
+    p.setXYZ(i, BULB.x + x * BULB.rx, BULB.y + y * BULB.ry, z * BULB.rz);
+  }
+  g.computeVertexNormals();
   return g;
 }
 
@@ -261,7 +274,16 @@ function fantailGeometry() {
 // sponsons: the boxes that carry the overhangs and the gun and missile mounts (shown unmanned and still)
 function sponsons() {
   const parts = [];
-  const box = (x0, x1, z0, z1, y0, y1) => { const g = new BoxGeometry(x1 - x0, y1 - y0, z1 - z0); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); parts.push(g); };
+  // each a platform in plan with well rounded outboard corners (as the photos show them), plated down its sides
+  const box = (x0, x1, z0, z1, y0, y1) => {
+    const r = Math.min(3.2, (x1 - x0) / 3, (z1 - z0) / 2.2), sh = new Shape();
+    const pts = []; const arc = (cx, cz, a0) => { for (let k = 0; k <= 4; k++) { const a = a0 + k / 4 * Math.PI / 2; pts.push([cx + Math.cos(a) * r, cz + Math.sin(a) * r]); } };
+    arc(x1 - r, z1 - r, 0); arc(x0 + r, z1 - r, Math.PI / 2); arc(x0 + r, z0 + r, Math.PI); arc(x1 - r, z0 + r, Math.PI * 1.5);
+    pts.forEach(([x, z], i) => (i ? sh.lineTo(x, -z) : sh.moveTo(x, -z)));
+    const g = new ExtrudeGeometry(sh, { depth: y1 - y0, bevelEnabled: false, curveSegments: 1 }), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i), y0 + p.getZ(i), -p.getY(i));
+    g.deleteAttribute('uv'); g.computeVertexNormals(); parts.push(g.toNonIndexed());
+  };
   // port: under the angled deck's overhang, aft and forward
   box(8, 34, -30, -21, 21, DECK_UNDER - 2.2);
   box(150, 192, -44, -22, 23.5, DECK_UNDER - 2.2);
@@ -278,7 +300,71 @@ function sponsons() {
     const g = new BoxGeometry(x1 - x0 - 1, 0.35, Math.hypot(w, h)); g.rotateX(sd * Math.atan2(h, w)); g.translate((x0 + x1) / 2, yt - h / 2, (ze + zh) / 2); parts.push(g);
   }
   for (let x = 102; x < 186; x += 12) { if (x > PORT_LIFT.x0 - 2 && x < PORT_LIFT.x1 + 2) continue; const zs = outlineZ(x, -1); const g = new BoxGeometry(0.6, 2.6, Math.abs(zs) - 22); g.rotateX(0.3); g.translate(x, 26.6, (zs - 22) / 2 + 0.3); parts.push(g); }
-  return mergeGeometries(parts);
+  return mergeGeometries(parts.map((g) => { const n = g.index ? g.toNonIndexed() : g; if (n.attributes.uv) n.deleteAttribute('uv'); return n; }));
+}
+
+// the catwalks round the flight deck's edge, as every photo from above shows them: a narrow grated walkway hung some
+// 1.7 m below the deck edge and outboard of it, a railing along its outer side on posts every 1.5 m, brackets under it
+// back to the side, and the safety nets: a dark mesh sloping out and a little up from the deck edge over the walkway.
+// Not at the lifts, the island, the square-cut bow and the stern's round-down.
+const CATWALK_SKIP = (x, side) => x < 10 || x > 328 || (side < 0 && x > PORT_LIFT.x0 - 1 && x < PORT_LIFT.x1 + 1)
+  || (side > 0 && (STBD_LIFTS.some((l) => x > l.x0 - 1 && x < l.x1 + 1) || (x > ISLAND.x0 - 2 && x < ISLAND.x1 + 2)));
+function catwalks() {
+  const walk = [], net = [], posts = [];
+  const quad = (arr, a, b, c, d) => arr.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let i = 0; i < OUTLINE.length; i++) {
+    const [x0, z0] = OUTLINE[i], [x1, z1] = OUTLINE[(i + 1) % OUTLINE.length];
+    const L = Math.hypot(x1 - x0, z1 - z0); if (L < 2) continue;
+    const nx = (z1 - z0) / L, nz = -(x1 - x0) / L;   // outward
+    const side = (z0 + z1) / 2 < 0 ? -1 : 1;
+    const n = Math.ceil(L / 3);
+    for (let k = 0; k < n; k++) {
+      const u0 = k / n, u1 = (k + 1) / n, xa = x0 + (x1 - x0) * u0, za = z0 + (z1 - z0) * u0, xb = x0 + (x1 - x0) * u1, zb = z0 + (z1 - z0) * u1;
+      if (CATWALK_SKIP((xa + xb) / 2, side)) continue;
+      const yW = DECK - 1.7, w = 1.6;
+      const P = (x, z, o, y) => [x + nx * o, y, z + nz * o];
+      quad(walk, P(xa, za, 0, yW), P(xa, za, w, yW), P(xb, zb, w, yW), P(xb, zb, 0, yW));            // the grating
+      quad(walk, P(xa, za, w, yW - 0.25), P(xa, za, w, yW), P(xb, zb, w, yW), P(xb, zb, w, yW - 0.25)); // its outer lip
+      quad(net, P(xa, za, 0, DECK - 0.15), P(xa, za, w + 0.5, DECK + 0.2), P(xb, zb, w + 0.5, DECK + 0.2), P(xb, zb, 0, DECK - 0.15));
+      // the railing's top rail just under the net's edge, and posts
+      quad(walk, P(xa, za, w, yW + 1.05), P(xa, za, w, yW + 1.12), P(xb, zb, w, yW + 1.12), P(xb, zb, w, yW + 1.05));
+      for (let t = 0; t < 2; t++) { const xx = xa + (xb - xa) * t * 0.5, zz = za + (zb - za) * t * 0.5; posts.push([xx + nx * w, yW, zz + nz * w, nx, nz]); }
+    }
+  }
+  const wg = new BufferGeometry(); wg.setAttribute('position', new Float32BufferAttribute(walk, 3));
+  const parts = [wg];
+  for (const [x, y, z, nx, nz] of posts) {
+    const g = new BoxGeometry(0.09, 1.1, 0.09); g.translate(x, y + 0.55, z); parts.push(g.toNonIndexed());
+    const b = new BoxGeometry(0.12, 0.12, 1.9); b.rotateY(Math.atan2(nx, nz)); b.rotateX(0); b.translate(x - nx * 0.8, y - 0.45, z - nz * 0.8); parts.push(b.toNonIndexed());   // a bracket back to the side
+  }
+  const g = mergeGeometries(parts.map((q) => { if (q.attributes.uv) q.deleteAttribute('uv'); if (q.attributes.normal) q.deleteAttribute('normal'); return q; }));
+  g.computeVertexNormals();
+  const ng = new BufferGeometry(); ng.setAttribute('position', new Float32BufferAttribute(net, 3));
+  const uv = []; for (let i = 0; i < net.length / 3; i++) { const x = net[i * 3], z = net[i * 3 + 2], y = net[i * 3 + 1]; uv.push((x + z * 0.3) / 0.35, (y - DECK + 0.15) / 0.35 * 1.2 + (Math.abs(z) % 1)); }
+  ng.setAttribute('uv', new Float32BufferAttribute(uv, 2)); ng.computeVertexNormals();
+  return { walk: g, net: ng };
+}
+// the net's mesh: a small tile of knotted cord, most of it open
+function netTexture() {
+  const N = 32, d = new Uint8Array(N * N * 4);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a = Math.min(i % 16, 16 - (i % 16)), b = Math.min(j % 16, 16 - (j % 16)), on = Math.min(a, b) < 1.6 ? 255 : 0;
+    d.set([40, 42, 44, on], (j * N + i) * 4);
+  }
+  const t = new DataTexture(d, N, N, RGBAFormat); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearFilter; t.needsUpdate = true;
+  return t;
+}
+// the port anchor, housed in its hawse high in the bow's flare: a stockless anchor, its shank up the pipe, the crown
+// and the two broad flukes lying against the plating in a recess, the pipe's lip standing out round the shank
+function anchorGeometry() {
+  const x = 311, y = 24.5, z = -hb(x, y), parts = [];
+  const lip = new CylinderGeometry(1.25, 1.35, 0.9, 16, 1, true); lip.rotateX(Math.PI / 2); lip.translate(x, y, z - 0.2); parts.push(lip.toNonIndexed());
+  const shank = new BoxGeometry(0.55, 4.2, 0.55); shank.translate(x, y - 2.0, z - 0.45); parts.push(shank.toNonIndexed());
+  const crown = new BoxGeometry(3.4, 0.9, 0.9); crown.translate(x, y - 4.3, z - 0.6); parts.push(crown.toNonIndexed());
+  for (const s of [-1, 1]) { const f = new BoxGeometry(1.2, 2.4, 0.5); f.rotateZ(s * 0.32); f.translate(x + s * 1.3, y - 3.2, z - 0.75); parts.push(f.toNonIndexed()); }
+  const g = mergeGeometries(parts.map((q) => { if (q.attributes.uv) q.deleteAttribute('uv'); return q; }));
+  // lean it with the flare: the side slopes out going up
+  return g;
 }
 
 // four propellers (five skewed blades, ~6.6 m across), the outer pair further forward, each on a long shaft held by a
@@ -409,7 +495,7 @@ const STEEL_GLSL = /* glsl */`
       float burnt = 1.0 - smoothstep(0.1, 1.9, length(hu) - 1.0 + (hn(p.xy * 0.09) - 0.5) * 0.9);
       c = mix(c, vec3(0.035, 0.03, 0.026), burnt);
       c = mix(c, vec3(0.3, 0.16, 0.09), (1.0 - smoothstep(0.0, 0.7, rim)) * smoothstep(0.5, 0.8, hn(p.xy * 0.7)) * 0.6);   // blistered, rusting
-      hot = (1.0 - smoothstep(0.0, 0.07, rim)) * smoothstep(0.35, 0.65, hn(vec2(ang * 0.7, 0.4))) * (0.5 + 0.5 * hn(vec2(ang * 3.0, uTime * 0.3)));
+      hot = (1.0 - smoothstep(0.0, 0.07, rim)) * smoothstep(-0.14, -0.03, rim) * smoothstep(0.35, 0.65, hn(vec2(ang * 0.7, 0.4))) * (0.5 + 0.5 * hn(vec2(ang * 3.0, uTime * 0.3)));
       rough = mix(rough, 0.95, burnt);
     }
     return c;
@@ -456,6 +542,11 @@ export function buildHull(U, deckTex, underwater) {
   const spon = new Mesh(sponsons(), underwater(steelMaterial(U, { tint: [0.72, 0.73, 0.75] }), U, { tag: 'spon' })); group.add(spon);
   const under = new Mesh(undersideGeometry(), underwater(steelMaterial(U, { tint: [0.55, 0.56, 0.58] }), U, { tag: 'und' })); group.add(under);
   group.add(new Mesh(liftGear(), underwater(steelMaterial(U, { tint: [0.6, 0.61, 0.63] }), U, { tag: 'lgear' })));
+  { const cw = catwalks();
+    group.add(new Mesh(cw.walk, underwater(steelMaterial(U, { tint: [0.62, 0.63, 0.65], side: DoubleSide }), U, { tag: 'walk' })));
+    const nm = new MeshStandardMaterial({ map: netTexture(), alphaTest: 0.4, side: DoubleSide, roughness: 0.9, color: 0x9a9ea2 });
+    const nmesh = new Mesh(cw.net, underwater(nm, U, { tag: 'net' })); group.add(nmesh);
+    group.add(new Mesh(anchorGeometry(), underwater(steelMaterial(U, { tint: [0.55, 0.5, 0.48] }), U, { tag: 'anch' }))); }
 
   // the recesses behind the bays and the fantail: dark painted steel, lit only by what comes in at the mouth
   const recessMat = underwater(new MeshStandardMaterial({ color: 0x2a2c2f, roughness: 0.85, metalness: 0.2, side: DoubleSide }), U, { tag: 'rec' });

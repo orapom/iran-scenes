@@ -1,4 +1,4 @@
-// The torn hole in her port side, at the waterline forward of the port lift: not a painted disc but an opening with
+// The torn hole in her port side, its lower lip just above the waterline, well forward: not a painted disc but an opening with
 // depth. Round its ragged edge the plates are torn into petals and bent outwards (the blast came from inside), curling
 // back along the side; through it the ship's insides show: the broken edges of three decks and the hangar deck,
 // drooping or bulged by the blast, the side's vertical frames and the stringers between them, some snapped and bent out,
@@ -49,7 +49,8 @@ export function buildHole(U, underwater) {
 
   // ------------------------------------------------------------ the decks, broken off at the hole
   const inner = [];
-  const blast = (x, z) => Math.exp(-((x - hx) ** 2) / 50 - ((z + 21) ** 2) / 26);
+  const zH = -hb(hx, hy);   // the plating at the hole
+  const blast = (x, z) => Math.exp(-((x - hx) ** 2) / 50 - ((z - zH) ** 2) / 26);
   for (const [y, bend] of [[hy - 4.6, -1.6], [hy - 1.4, -1.1], [hy + 1.8, 1.3], [HANGAR_DECK, 1.0]]) {
     const pg = new PlaneGeometry(rx * 2 + 4, 13, 20, 13).toNonIndexed(); pg.rotateX(-Math.PI / 2); pg.translate(hx, y, -13.4);
     const p = pg.attributes.position;
@@ -64,7 +65,7 @@ export function buildHole(U, underwater) {
     const keep = [];
     for (let t = 0; t < p.count; t += 3) {
       let cx = 0, cz = 0; for (let k = 0; k < 3; k++) { cx += p.getX(t + k) / 3; cz += p.getZ(t + k) / 3; }
-      const rr = Math.hypot((cx - hx) / 1.25, cz + 21.5) + Math.sin(cx * 1.7 + y) * 0.8 + Math.sin(cx * 4.1) * 0.5;
+      const rr = Math.hypot((cx - hx) / 1.25, cz - zH - 0.5) + Math.sin(cx * 1.7 + y) * 0.8 + Math.sin(cx * 4.1) * 0.5;
       if (rr < 4.2 + (y > hy ? 0.8 : 1.6)) continue;
       for (let k = 0; k < 3; k++) keep.push(p.getX(t + k), p.getY(t + k), p.getZ(t + k));
     }
@@ -100,15 +101,15 @@ export function buildHole(U, underwater) {
 
   // ------------------------------------------------------------ the petals: torn plating bent outwards
   const pos = [];
-  const N = 17;
+  const N = 11;
   for (let i = 0; i < N; i++) {
-    if (r() < 0.18) continue;                            // some were blown away
+    if (r() < 0.3) continue;                            // some were blown away
     const a = (i + (r() - 0.5) * 0.5) / N * Math.PI * 2, da = Math.PI / N * (0.75 + r() * 0.25);
     const rim = (t) => [hx + rx * Math.cos(t) * rimR(t), hy + ry * Math.sin(t) * rimR(t)];
     const [ax, ay] = rim(a - da), [bx, by] = rim(a + da), [cx, cy] = rim(a);
     const rad = new Vector3(rx * Math.cos(a), ry * Math.sin(a), 0).normalize();
     const out = new Vector3(0, 0, -1);
-    const len = 1.0 + r() * 2.0 * (0.6 + 0.4 * Math.abs(Math.cos(a))), phi0 = 0.25 + r() * 0.5, curl = 0.6 + r() * 1.2, S = 6;
+    const len = 0.7 + r() * 1.4 * (0.6 + 0.4 * Math.abs(Math.cos(a))), phi0 = 0.08 + r() * 0.3, curl = 0.3 + r() * 0.7, S = 6;   // mostly bent straight out (the blast came from inside), so they stand towards us rather than fan out flat
     const tw = (r() - 0.5) * 0.6;
     // the centre line, from the rim outwards: first straight out of the hull, then curling back along it
     const c = [new Vector3(cx, cy, zs(cx, cy) - 0.02)];
@@ -134,6 +135,6 @@ export function buildHole(U, underwater) {
     pos.push(...edgeA[S].toArray(), ...tip.toArray(), ...edgeB[S].toArray());
   }
   const pg = new BufferGeometry(); pg.setAttribute('position', new Float32BufferAttribute(pos, 3)); pg.computeVertexNormals();
-  group.add(new Mesh(pg, underwater(steelMaterial(U, { side: DoubleSide, tint: [0.17, 0.16, 0.15] }), U, { tag: 'petal' })));
+  group.add(new Mesh(pg, underwater(steelMaterial(U, { side: DoubleSide, tint: [0.12, 0.11, 0.1] }), U, { tag: 'petal' })));
   return { group };
 }

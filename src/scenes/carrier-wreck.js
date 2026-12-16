@@ -3,11 +3,11 @@
 // the ship or her aircraft; no people, no attacker, no weapons being fired.
 //
 // Seen as most photos of these ships are taken: from a helicopter off her port bow quarter, looking down on the whole
-// deck. She is going down by the stern: the blunt bow lifted ~36 m clear with its bulb and red bottom out of the sea,
+// deck. She is going down by the stern: the blunt bow lifted ~24 m clear, its stem cutting the sea over the drowned bulb,
 // the after third of the flight deck under water (the sea runs up it in white sheets; beyond, the deck shows
 // blue-green for a few metres, then fades), the island's foot in the water, a 9 degree list towards us; aircraft packed along the deck edges, some
 // burnt, some slid into a heap at the low port edge, others breaking loose, sliding, going over and into the sea; fires
-// on the deck, in a hole torn at the hangar's level and on oil drifting aft along her side; black smoke leaning away
+// on the deck, in a hole torn just above the waterline and on a slick of oil drifting aft along her side; black smoke leaning away
 // downwind; a lenj far off for scale.
 import { Vector3, Fog, Color, MathUtils, Group, Matrix4, PerspectiveCamera, PointLight, DirectionalLight, Vector4, BufferGeometry, Float32BufferAttribute, ShaderMaterial, Points, AdditiveBlending } from 'three';
 import { noiseTexture } from './carrier-wreck/noise.js';
@@ -22,25 +22,27 @@ import { buildLenj } from './carrier-wreck/lenj.js';
 import { buildPours } from './carrier-wreck/pours.js';
 
 // the ship's pose: midships keel at (x, -sink, z); yaw sets her heading in the world. She is going down by the STERN:
-// trimmed 9 degrees bow-up so the sea crosses her deck's centre line `cross` metres from the transom (a third of the
-// flight deck under, the stern 16 m deep, the bow deck 36 m clear), and listing 9 degrees to port, towards the camera
-export const POSE = { x: -30, z: -300, yaw: MathUtils.degToRad(152), trim: MathUtils.degToRad(9), list: MathUtils.degToRad(-9), cross: 105, mid: 168 };
+// trimmed 6.4 degrees bow-up so the sea crosses her deck's centre line `cross` metres from the transom (over a third of
+// the flight deck under, the stern 14.5 m deep, the bow deck 24 m clear with the bulb wholly under the sea: its top
+// 2.2 m below the mean level and ~1 m below the lowest trough), and listing 9 degrees to port, towards the camera
+export const POSE = { x: -30, z: -300, yaw: MathUtils.degToRad(152), trim: MathUtils.degToRad(6.4), list: MathUtils.degToRad(-9), cross: 128, mid: 168 };
 // the view, given in the ship's level frame (x from her transom towards the bow, y up from the sea, z to starboard):
-// as most photos of these ships, from a helicopter ~380 m off her port bow quarter, ~80 m up, on a long lens, the bow nearest
-// and the deck running away to the island and the sunk stern; the horizon about a fifth of the way down the frame.
-// On a phone the camera stands further round towards her bow so that her length runs up the tall frame.
+// as most photos of these ships, from a helicopter ~310 m off her port bow quarter, 100 m up, on a long lens, the bow
+// nearest and the deck running away to the island and the flooded stern; the horizon about an eighth of the way down.
+// On a phone the camera stands higher and further round towards her bow so that the whole ship fits the tall frame.
 const VIEW = {
-  desk: { pos: new Vector3(450, 80, -170), look: new Vector3(180, 20, 18), fov: 31 },
-  phone: { pos: new Vector3(455, 95, -55), look: new Vector3(195, 10, 5), fov: 36 },
+  desk: { pos: new Vector3(455, 100, -185), look: new Vector3(222, 32, 4), fov: 32 },
+  phone: { pos: new Vector3(550, 150, -110), look: new Vector3(180, 28, 0), fov: 37 },
 };
 const cY = Math.cos(POSE.yaw), sY = Math.sin(POSE.yaw);
 const lvl = (v) => new Vector3(POSE.x + cY * (v.x - POSE.mid) + sY * v.z, v.y, POSE.z - sY * (v.x - POSE.mid) + cY * v.z);
 const lvlDir = (x, z) => new Vector3(cY * x + sY * z, 0, -sY * x + cY * z).normalize();
-const SKY_D = [-0.68, 0.8], SKY_P = [-0.12, 0.86];
-// the smoke's drift: aft and to starboard, straight away from the camera, so it never stands between us and the deck
-const WIND = lvlDir(-0.72, 0.69);
-
-const TOFF = (() => { try { return +new URLSearchParams(location.search).get('t0') || 0; } catch { return 0; } })();   // development: start the clock later
+const SKY_D = [-0.68, 0.86], SKY_P = [-0.12, 0.86];
+// the smoke's drift: to starboard and a little aft, away from the camera, so its column rises clear of the tower and
+// the flooded after deck instead of leaning across them
+const WIND = lvlDir(-0.6, 0.8);
+// the oil's drift on the sea: aft along her low port side and slowly outwards (current and the ship's own wash)
+const DRIFT = lvlDir(-0.95, -0.3);
 
 export default {
   id: 'carrier-wreck',
@@ -56,7 +58,7 @@ export default {
     const noise = noiseTexture();
     const U = waterUniforms(noise);
     U.uSoot = { value: Array.from({ length: 4 }, () => new Vector4(0, 0, 0, 0)) };
-    U.uHot = { value: 1 }; U.uWet = { value: new Vector4(110, 165, 26, 40) };
+    U.uHot = { value: 1 }; U.uWet = { value: new Vector4(POSE.cross + 5, POSE.cross + 60, 26, 40) };
 
     // ------------------------------------------------------------ the ship, posed
     const world = new Group(); world.matrixAutoUpdate = false; scene.add(world);   // moved as one on a phone
@@ -133,24 +135,49 @@ export default {
       return MathUtils.clamp((110 - tmpS.x - tmpS.z) / 70 + 0.35, 0, 1) * 0.85 + (tmpS.z < 0 ? 0.2 : 0);
     };
     const holeW = toWorld(HOLE.x, 12, outlineZ(HOLE.x, -1) * 0.5);
-    // burning oil: separate patches off her port side, from the hole downwind, each ragged (ship x, metres out from her
-    // side at the waterline, radius)
-    const patches = [[214, 5, 6], [196, 16, 9], [172, 11, 5.5], [150, 40, 7], [118, 62, 6], [190, 44, 3.5], [96, 78, 4.5], [140, 70, 3]]
-      .map(([x, off, rr]) => { const w = toWorld(x, 14, -hb(x, 14) - off); return { x: w.x, z: w.z, r: rr * 1.5 }; });
+    // burning oil: one slick, fed from the hole and drawn out aft along her low port side by the drift, widening and
+    // swinging out from her as it goes; the fire on it is broken into tongues and islands with dark gaps between
+    // (where the oil is thin or the waves have parted it), thinning out towards its far end
+    const spine = [];
+    for (let x = HOLE.x - 4; x >= 120; x -= 4) {
+      const u = (HOLE.x - 4 - x) / (HOLE.x - 124);
+      const off = 3 + u * 26 + u * u * 34 + Math.sin(x * 0.07) * 3 + Math.sin(x * 0.023 + 1) * 5;
+      const w = toWorld(x, 14, -hb(x, 14) - off);
+      spine.push({ x: w.x, z: w.z, w: 5 + u * 9, u });
+    }
+    const gapN = (x, z) => 0.5 + 0.5 * (Math.sin(x * 0.083 + z * 0.047) * 0.42 + Math.sin(x * 0.031 - z * 0.071 + 2) * 0.33 + Math.sin(x * 0.19 + z * 0.23 + 4) * 0.15 + Math.sin(x * 0.41 - z * 0.37) * 0.1);
+    const slickFire = (x, z) => {
+      let f = 0;
+      for (let i = 0; i < spine.length - 1; i++) {
+        const A = spine[i], B = spine[i + 1], bx = B.x - A.x, bz = B.z - A.z, L2 = bx * bx + bz * bz;
+        const t = MathUtils.clamp(((x - A.x) * bx + (z - A.z) * bz) / L2, 0, 1);
+        const d = Math.hypot(x - A.x - bx * t, z - A.z - bz * t), w = A.w + (B.w - A.w) * t, u = A.u + (B.u - A.u) * t;
+        if (d > w * 1.6) continue;
+        // ragged edge, and a fire that dies away towards the far end
+        const edge = 1 - d / (w * (0.85 + 0.35 * gapN(z * 1.7, x * 1.3)));
+        f = Math.max(f, edge * (1 - 0.55 * u) * (1 - MathUtils.smoothstep(u, 0.55, 0.8)));
+      }
+      return f;
+    };
+    // seed points for the flames: on the slick where it burns
+    const patches = [];
+    { const rp = ctx.rng(4141);
+      for (let i = 0; i < 400 && patches.length < 26; i++) {
+        const A = spine[Math.floor(rp() * (spine.length - 1))], a = rp() * Math.PI * 2, rr = Math.sqrt(rp()) * A.w;
+        const x = A.x + Math.cos(a) * rr, z = A.z + Math.sin(a) * rr, f = slickFire(x, z) * MathUtils.smoothstep(gapN(x, z), 0.42, 0.6);
+        if (f > 0.25) patches.push({ x, z, r: 3 + 3 * f });
+      } }
+    // the brightest, nearest the hole, first: it carries the slick's light
+    patches.sort((a, b) => Math.hypot(a.x - holeW.x, a.z - holeW.z) - Math.hypot(b.x - holeW.x, b.z - holeW.z));
     const slick = (x, z) => {
-      // oil from the hole, spreading along her port side and drifting downwind
+      // oil from the hole, spreading along her port side and drifting aft
       const dx = x - holeW.x, dz = z - holeW.z;
-      const along = dx * WIND.x + dz * WIND.z, across = -dx * WIND.z + dz * WIND.x;
+      const along = dx * DRIFT.x + dz * DRIFT.z, across = -dx * DRIFT.z + dz * DRIFT.x;
       const n = Math.sin(x * 0.031 + z * 0.017) * 0.5 + Math.sin(x * 0.011 - z * 0.043) * 0.5;
       const oil = Math.max(0, 1 - Math.hypot(Math.max(0, along) / 330 + Math.max(0, -along) / 70, (across - 30) / (70 + along * 0.35))) * (0.75 + 0.35 * n);
-      let fire = 0;
-      for (const P of patches) {   // ragged sheets, drawn out downwind, their edges torn by noise at two scales
-        const dx2 = x - P.x, dz2 = z - P.z, al = dx2 * WIND.x + dz2 * WIND.z, ac = -dx2 * WIND.z + dz2 * WIND.x;
-        const a = Math.atan2(ac, al), rr = P.r * (1 + 0.14 * Math.sin(a * 2 + P.x) + 0.08 * Math.sin(a * 3 + P.z) + 0.04 * Math.sin(a * 5 + P.x * 0.3))
-          * (1 + 0.12 * Math.sin(x * 0.21 + z * 0.13) * Math.sin(z * 0.27 - x * 0.09));
-        fire = Math.max(fire, 1 - Math.hypot(al / (al > 0 ? 2.1 : 1.0), ac / 0.85) / (rr * 1.1));
-      }
-      return { oil: Math.min(1, Math.max(oil * 1.2, fire > 0 ? 0.8 : 0)), fire: Math.min(1, Math.max(0, fire) * 1.6) };
+      const sf = slickFire(x, z);
+      const fire = sf > 0 ? sf * MathUtils.smoothstep(gapN(x, z), 0.4, 0.62) : 0;
+      return { oil: Math.min(1, Math.max(oil * 1.2, sf > 0 ? 0.85 * Math.min(1, sf * 3) : 0)), fire: Math.min(1, Math.max(0, fire) * 1.8) };
     };
     // a fighter half sunk off her side, with white water round it
     const sunkJet = toWorld(250, 14, -hb(250, 14) - 30); sunkJet.y = 0;
@@ -209,6 +236,10 @@ export default {
       fill.position.copy(camLook).addScaledVector(cd, 400).add(new Vector3(-sunDir.x * 120, 320, -sunDir.z * 120)); fill.target.position.copy(camLook);
     }
 
+    // the engine's few drifting clouds stand some 300-450 m off at 55-125 m up: here that is right over the wreck, and from
+    // this height they lie flat along the horizon as a pale bar with hard edges. The sky over the open sea is clear.
+    let cloudsHidden = false;
+    const hideClouds = () => { for (const o of scene.children) if (o.isSprite && o.position.y >= 50 && o.position.y <= 130 && o.position.z <= -320) o.visible = false; cloudsHidden = true; };
     const sunDay = new Color(1.0, 0.93, 0.82), sunNight = new Color(0.42, 0.5, 0.68);
     const waterDay = new Color('#0d4e7e'), waterNight = new Color('#03101b');
     const tmp = new Color(); let nightNow = 0;
@@ -218,14 +249,15 @@ export default {
       flock: { yMin: 60, yMax: 95, zMin: -200, zMax: -80 },
       update(t, dt, cam) {
         aim(cam);
-        const T = (STILL ? 4.2 : t) + TOFF;
+        if (!cloudsHidden) hideClouds();
+        const T = STILL ? 4.2 : t;
         U.uTime.value = T; U.uCamX.value = cam.position.x;
         lampPx.value = renderer.getPixelRatio() * (renderer.domElement.height / renderer.getPixelRatio() / 800);
         // the ship settles and rolls very slowly in the swell: periods that divide 240 s, so it loops without a jump
         const w = Math.PI * 2 / 240;
-        pose.position.y = baseY + Math.sin(T * w * 20) * 0.18 + Math.sin(T * w * 3 + 1) * 0.25;
+        pose.position.y = baseY + Math.sin(T * w * 20) * 0.12 + Math.sin(T * w * 3 + 1) * 0.12;
         pose.rotation.x = POSE.list + Math.sin(T * w * 16 + 0.5) * 0.004 + Math.sin(T * w * 2) * 0.006;
-        pose.rotation.z = POSE.trim + Math.sin(T * w * 12 + 2) * 0.0025;
+        pose.rotation.z = POSE.trim + Math.sin(T * w * 12 + 2) * 0.001;
         pose.updateMatrixWorld(true);
         cargo.update(T, dt, cam); const fl = fire.update(T, dt, cam, nightNow); lenj.update(T); pours.update(T);
         fireLights.forEach((l, i) => { l.intensity = fl[i] * MathUtils.lerp(300, 1700, nightNow) * (0.8 + 0.4 * Math.sin(T * (5.3 + i) + i * 2.1) * Math.sin(T * 2.9 + i)); });

@@ -80,8 +80,8 @@ export function buildIsland(U, underwater) {
   const mx = cx + 1.2, mz = cz + 0.4;
   steel.push(frustum(mx - 2.4, mx + 2.4, mz - 2.2, mz + 2.2, Y + 25, Y + 36, 0.8, 0.75));
   steel.push(frustum(mx - 1.4, mx + 1.4, mz - 1.3, mz + 1.3, Y + 36, Y + 41, 0.45, 0.4));
-  for (const [yy, w, d] of [[Y + 29, 7.5, 6.5], [Y + 33.5, 6.4, 5.6], [Y + 37.8, 5.0, 4.4]]) {
-    steel.push(box(mx, yy, mz, w, 0.35, d)); dark.push(box(mx, yy + 0.55, mz - d / 2, w, 0.05, 0.05)); dark.push(box(mx + w / 2, yy + 0.55, mz, 0.05, 0.05, d));
+  for (const [yy, w, d] of [[Y + 29, 9.6, 8.4], [Y + 33.5, 8.2, 7.2], [Y + 37.8, 5.0, 4.4]]) {   // two broad platforms low on the mast, a small one above
+    steel.push(box(mx, yy, mz, w, 0.35, d)); dark.push(box(mx, yy - 0.35, mz, w - 0.4, 0.3, d - 0.4)); dark.push(box(mx, yy + 0.55, mz - d / 2, w, 0.05, 0.05)); dark.push(box(mx + w / 2, yy + 0.55, mz, 0.05, 0.05, d));
   }
   steel.push(box(mx + 0.4, Y + 35.4, mz, 0.9, 0.45, 13.5));   // the yard, athwartships
   steel.push(box(mx + 0.4, Y + 39.6, mz, 0.6, 0.35, 8.5));

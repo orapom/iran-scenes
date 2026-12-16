@@ -28,7 +28,7 @@ const PARKED = [
   ['f', 24, 23, -140], ['f', 37, 23.5, -140], ['h', 12, 6, 180], ['f', 40, -12, 170],
   // the street between the island and the landing area
   ['f', 100, 11, -100], ['f', 112, 10.5, -100], ['e', 128, 11, -95], ['h', 46, 14, -90],
-  // on the sunk forward deck: under the water now, still held by their chains
+  // forward on the high deck, still held by their chains
   ['f', 262, 10, 180], ['f', 280, 1, 170], ['f', 298, 12, 190], ['f', 250, -14, 30], ['e', 236, -4, 200], ['t', 270, -10, 60],
   ['f', 304, -10, 200], ['f', 318, -4, 195], ['f', 228, -16, 40], ['f', 288, -14, 30], ['h', 312, 6, 170],
   // the port bow row along the edge, tails out over the catwalk, as the photos from above show every edge packed
@@ -44,10 +44,13 @@ const PARKED = [
   ['f', 155, -35.5, -60, 0.35, 0.1, 0.6], ['f', 143, -34.5, 20, -0.25, 0.05, 0.5], ['f', 149, -31, 75, 0.5, -0.1, 1.4], ['t', 136, -34, 15, 0.3, 0, 0.3],
   ['f', 131, -30.5, 140, -0.4, 0.15, 0.9], ['h', 163, -33, -30, 0.6, 0.1, 1.0], ['c', 139, -28, 30, 0.6, 0.3, 0.4], ['k', 160, -29, 0.4, 1.2, 0.3, 0.3], ['k', 134, -27, 1.4, 0.2, 1.5, 0.2],
 ];
+// (the heap was laid out against the port edge at x 131-163; the sea now crosses that edge further forward, at x ~190,
+// so it lies 34 m further forward, where the deck meets the water)
+for (const p of PARKED) if (p.length === 7) { const nx = p[1] + 34; p[2] += (outlineZ(nx, -1) - outlineZ(p[1], -1)) * 0.6; p[1] = nx; }
 // the cycle: things that break loose. spawn [x, z] in ship coordinates, inside a fire, and a type
 // big things (aircraft, a tractor) alternate with small ones (canisters, crates), so something is always on its way
 // down while a big one goes only every 8 to 20 s
-const SPAWNS = [[132, 9], [140, 3], [124, 12], [136, 14], [170, 20], [176, 16], [146, 6], [168, 24], [186, 10], [160, 8], [196, 4], [150, 14]];
+const SPAWNS = [[172, 9], [180, 3], [166, 12], [176, 14], [206, 20], [210, 16], [186, 6], [200, 22], [220, 10], [196, 8], [228, 4], [190, 14]];
 const TYPES = ['f', 'k', 'h', 'c', 'f', 'k', 't', 'c', 'f', 'k', 'e', 'c'];
 const N_EV = 24, K = 12;
 
@@ -96,8 +99,8 @@ export function buildCargo(ctx, S) {
 
   // ------------------------------------------------------------ caught half over the port edge, rocking
   const hanging = [
-    { g: geos.f, x: 182, tilt: -1.05, back: 2.6, rock: 0.03, ph: 0, yaw: 0.25 },
-    { g: geos.t, x: 172, tilt: -0.6, back: 0.6, rock: 0.04, ph: 1.7, yaw: -0.4 },
+    { g: geos.f, x: 222, tilt: -1.05, back: 2.6, rock: 0.03, ph: 0, yaw: 0.25 },
+    { g: geos.t, x: 212, tilt: -0.6, back: 0.6, rock: 0.04, ph: 1.7, yaw: -0.4 },
   ].map((h) => { const m = new Mesh(h.g, mat); body.add(m); return Object.assign(h, { m, z: outlineZ(h.x, -1) + 0.4 }); });
 
   // ------------------------------------------------------------ floating in the sea (world)

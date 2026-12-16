@@ -136,3 +136,6 @@ Status 16 Dec, 15:40: the list of Greater Iran and Persian culture is published:
 the worker kit (site-iranica/iranica.md). Running: site-terrain-polish (natural colours in 3D), carrier-wreck pass 5 (sink her further).
 
 Status 16 Dec, 15:45: carrier-wreck pass 5 (a third of the deck under water, bow high) is published; pass 6 is the last polish.
+
+Status 16 Dec, 16:10: carrier-wreck is finished (pass 6: bulb under water, more than a third of the deck flooded). Leftovers for a later round: bridge
+wings, rounder jets and less even rows, lane crossbars, foam rings round floating things, night cost 9.6 ms. Next scene: imam-reza-shrine, from 23 Dec.

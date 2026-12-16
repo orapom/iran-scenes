@@ -22,15 +22,15 @@ export function buildFire(ctx, S) {
   const { U, toWorld, WIND, STILL } = S;
   const group = new Group();
   const holeZ = -hb(HOLE.x, HOLE.y) - 0.5;
-  const D1 = [128, 6], D2 = [166, 18];   // the two deck fires (ship x, z)
+  const D1 = [172, 4], D2 = [204, 14];   // the two deck fires (ship x, z)
   const slickC = new Vector3(S.patches[0].x, 0.2, S.patches[0].z);
   // the fires, in the world group's coordinates. spread: how wide; flame: tallest flame; smoke: billows; heat: light
   const FIRES = [
-    { name: 'deck', p: toWorld(D1[0], DECK, D1[1]), spread: [20, 14], flames: 30, flame: 17, smoke: 34, puff: 10, rise: 0.4, heat: 1.0 },
-    { name: 'hole', p: toWorld(HOLE.x, HOLE.y + 1, holeZ), spread: [12, 6], flames: 15, flame: 16, smoke: 30, puff: 9, rise: 0.32, heat: 0.8, tint: 0.2, thin: 0.6, out: toWorld(HOLE.x, HOLE.y, holeZ - 10).sub(toWorld(HOLE.x, HOLE.y, holeZ)).normalize() },
-    { name: 'hangar', p: toWorld(240, DECK, -8), spread: [10, 8], flames: 12, flame: 9, smoke: 20, puff: 7, rise: 0.4, heat: 0.55, thin: 0.6 },
-    { name: 'slick', p: slickC, spread: [120, 26], flames: 80, flame: 4.2, smoke: 40, puff: 9, rise: 0.35, heat: 0.7, water: true, thin: 0.95 },
-    { name: 'fwd', p: toWorld(D2[0], DECK, D2[1]), spread: [16, 11], flames: 22, flame: 14, smoke: 26, puff: 9, rise: 0.38, heat: 0.8 },
+    { name: 'deck', p: toWorld(D1[0], DECK, D1[1]), spread: [20, 14], flames: 30, flame: 17, smoke: 26, puff: 10, rise: 0.4, heat: 1.0 },
+    { name: 'hole', p: toWorld(HOLE.x, HOLE.y + 1, holeZ), spread: [12, 6], flames: 15, flame: 16, smoke: 22, puff: 9, rise: 0.32, heat: 0.8, tint: 0.2, thin: 0.6, out: toWorld(HOLE.x, HOLE.y, holeZ - 10).sub(toWorld(HOLE.x, HOLE.y, holeZ)).normalize() },
+    { name: 'hangar', p: toWorld(240, DECK, -8), spread: [10, 8], flames: 12, flame: 9, smoke: 12, puff: 7, rise: 0.4, heat: 0.55, thin: 0.6 },
+    { name: 'slick', p: slickC, spread: [120, 26], flames: 80, flame: 4.2, smoke: 18, puff: 9, rise: 0.35, heat: 0.7, water: true, thin: 0.95 },
+    { name: 'fwd', p: toWorld(D2[0], DECK, D2[1]), spread: [16, 11], flames: 22, flame: 14, smoke: 20, puff: 9, rise: 0.38, heat: 0.8 },
   ];
   // soot on the steel round each fire (ship coordinates)
   U.uSoot.value[0].set(D1[0], DECK, D1[1], 15); U.uSoot.value[1].set(HOLE.x, HOLE.y + 2, holeZ, 11);
@@ -48,7 +48,7 @@ export function buildFire(ctx, S) {
     const a = r() - 0.5, b = r() - 0.5, core = Math.exp(-(a * a + b * b) * 6);
     const p = F.p.clone();
     let pr = 1;
-    if (F.water) {   // burning oil in separate patches drifting off her side: flames packed in each, tallest in its middle
+    if (F.water) {   // burning oil: flames packed along the slick where it burns, tallest in the thick of it
       const P = pickPatch(r());
       const ang = r() * Math.PI * 2, rad = Math.sqrt(r()) * P.r;
       p.set(P.x + Math.cos(ang) * rad * 0.9, -0.2, P.z + Math.sin(ang) * rad * 0.6);
@@ -155,6 +155,7 @@ export function buildFire(ctx, S) {
         mv.xy += position.xy * aA.w;
         vQ = position.xy * 2.0; vRot = o; vT = aC; vA = aB.x; vSeed = aB.y; vH = aB.w; vAge = fract(aB.y * 7.0);
         gl_Position = projectionMatrix * mv;
+        if (aB.x < 0.012) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);   // faded out: no pixels at all (overdraw)
       }`,
     fragmentShader: /* glsl */`
       uniform sampler2D uNoise; uniform float uTime, uNight, uGlow; uniform vec3 uSunV, uSunCol, uSky, uSkyLow, uFireCol;
@@ -180,7 +181,7 @@ export function buildFire(ctx, S) {
         c *= 1.0 - clamp(glow, 0.0, 1.0) * 0.6 * uNight;
         c += gc * glow * mix(0.14, 1.1, uNight) * (0.5 + 0.7 * n2 * n1);
         c += vec3(0.05, 0.06, 0.08) * clamp(N.y * 0.7 + 0.3, 0.0, 1.0) * uNight * (0.6 + 0.4 * n1);   // moonlight on the tops of the billows
-        float a = dens * vA * (0.75 + 0.25 * n3);
+        float a = min(1.0, dens * vA * (0.75 + 0.25 * n3) * 1.15);
         gl_FragColor = vec4(c, a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -241,7 +242,7 @@ export function buildFire(ctx, S) {
         const spread = 3 + age * 1.1 * s.sw;
         const swirl = Math.sin(age * 0.35 + s.seed * 20) * spread * 0.35;
         P.copy(F.p);
-        if (F.water) { const Pp = patches[i % patches.length]; P.set(Pp.x + s.a * Pp.r, 0.5, Pp.z + s.b * Pp.r * 0.6); }
+        if (F.water) { const Pp = patches[(i * 7) % Math.min(7, patches.length)]; P.set(Pp.x + s.a * Pp.r * 2.2, 0.5, Pp.z + s.b * Pp.r * 1.4); }   // the slick's smoke rises from its thickest part, near the hole, as one broad column
         if (F.out) P.addScaledVector(F.out, Math.min(8, age * 3));
         const keep = F.water ? 0.0 : Math.exp(-age / 6);
         P.x += WIND.x * drift + s.a * F.spread[0] * 0.6 * keep + (-WIND.z) * (s.b * spread + swirl);
