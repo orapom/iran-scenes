@@ -1,10 +1,10 @@
-// Builds the site into dist/: the map (index.html), one page per built place (<id>/index.html), and the scripts in
-// dist/assets/ (map.js, scene.js, and iran-scenes.js for apps), sharing chunks so three.js loads once.
+// Builds the site into dist/: the map (index.html, with its 3D terrain in terrain/), one page per built place
+// (<id>/index.html), and the scripts in dist/assets/ (map.js, scene.js, and iran-scenes.js for apps), sharing chunks so three.js loads once.
 //   node tools/build.mjs            all built places
 //   node tools/build.mjs damavand   only that one (faster while working on a scene)
 //   OUT=dist-damavand node tools/build.mjs damavand   into another folder (so several builds can run side by side)
 import { build } from 'esbuild';
-import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync } from 'node:fs';
+import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, existsSync } from 'node:fs';
 import { PLACES, where, countryOf } from '../src/places.js';
 
 const only = process.argv[2];
@@ -20,6 +20,8 @@ const out = await build({
 });
 copyFileSync('site/index.html', `${D}/index.html`); copyFileSync('site/style.css', `${D}/style.css`);
 writeFileSync(`${D}/.nojekyll`, '');
+// the 3D map's terrain (made by tools/make-terrain.mjs), fetched only when someone opens 3D
+if (existsSync('site/terrain')) cpSync('site/terrain', `${D}/terrain`, { recursive: true, filter: (f) => !f.endsWith('.txt') });
 const tpl = readFileSync('site/scene.html', 'utf8');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });

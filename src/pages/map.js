@@ -54,7 +54,7 @@ if (data.islets) el('path', { d: data.islets, class: 'islet' }, gI);
 const SEAS = [
   { fa: 'خلیج فارس', en: 'Persian Gulf', lon: 51.25, lat: 27.05, big: 1 },
   { fa: 'دریای کاسپین', en: 'Caspian Sea', lon: 51.2, lat: 37.75, big: 1, far: [50.8, 42.5], phone: [51.3, 38.85] },   // far: zoomed out; phone: on a narrow map, clear of the coast's pins
-  { fa: 'دریای عمان', en: 'Sea of Oman', lon: 58.9, lat: 24.95, big: 0, far: [61.6, 22.6] },
+  { fa: 'دریای عمان', en: 'Sea of Oman', lon: 58.9, lat: 24.95, big: 0, far: [61.6, 22.6], far3: [60.6, 23.3] },   // far3: in the 3D map, out in open water
   { fa: 'دریای سرخ', en: 'Red Sea', lon: 39.9, lat: 18.0, big: 1, only: 'far' },
 ];
 const seaEls = SEAS.map((s) => {
@@ -151,10 +151,10 @@ function show(html, x, y, pinned) {
   tip.style.left = left + 'px'; tip.style.top = Math.max(4, top) + 'px';
 }
 function anchor(node) { const r = node.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
-function placeTip(p, e, pinned) {
+function placeTip(p, e, pinned, at) {
   unhot(); hot(p.id, true);
   tip.dataset.id = p.id;
-  const [x, y] = e?.clientX ? [e.clientX, e.clientY] : anchor(pinEls[p.id]);
+  const [x, y] = e?.clientX ? [e.clientX, e.clientY] : at || anchor(pinEls[p.id]);
   const act = p.built ? (pinned ? `<a class="go" href="./${p.id}/">Open the scene · <span lang="fa">دیدن صحنه</span> →</a>` : '<em>Open the scene →</em>') : '<em>Coming soon · <span lang="fa">به‌زودی</span></em>';
   show(`<b lang="fa">${esc(p.fa.place)}</b><span lang="fa">${esc(where(p, 'fa'))}</span><i>${esc(p.en.place)} · ${esc(where(p, 'en'))}</i>${ageHTML(p)}${noteHTML(p)}${act}`, x, y, pinned);
 }
@@ -175,7 +175,7 @@ function countryTip(c, e, pinned) {
 }
 function hideTip() { tip.hidden = true; tip.dataset.id = ''; pinnedId = null; tip.classList.remove('pinned'); unhot(); }
 svg.addEventListener('click', (e) => { if (e.target === svg || e.target.closest('.water') || e.target.classList.contains('sea-bg')) hideTip(); });
-document.addEventListener('pointerdown', (e) => { if (tip.classList.contains('pinned') && !tip.contains(e.target) && !e.target.closest('.pin, .cty')) hideTip(); });
+document.addEventListener('pointerdown', (e) => { if (tip.classList.contains('pinned') && !tip.contains(e.target) && !e.target.closest('.pin, .cty, .t3-pin')) hideTip(); });
 
 // ------------------------------------------------------------------ zoom: the region, Iran, a province, a country
 let anim = 0;
@@ -250,7 +250,7 @@ function goHome(push = true) {
   return zoomTo(HOME.slice());
 }
 function up() { if (state.level === 'prov') goHome(); else if (state.level === 'country') goRegion(); else if (state.level === 'region') goHome(); }
-addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!tip.hidden && tip.classList.contains('pinned')) hideTip(); else up(); } });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!tip.hidden && tip.classList.contains('pinned')) hideTip(); else if (mode !== '3d') up(); } });
 function setHash() {
   const h = state.level === 'prov' ? `#${state.prov}` : state.level === 'country' ? `#c/${state.country}` : state.level === 'region' ? '#region' : '';
   history.replaceState(null, '', location.pathname + location.search + h);
@@ -434,6 +434,7 @@ list.querySelectorAll('.plink').forEach((b) => b.addEventListener('click', () =>
 async function locate(p) {
   toMap();
   if (state.kind && !shown(p)) setKind(null);
+  if (mode === '3d' && m3) { const at = await m3.locate(p); placeTip(p, null, true, at); return; }
   if (p.province) await (state.level === 'prov' && state.prov === p.province ? Promise.resolve() : openProv(p.province));
   else if (p.sea) await goRegion(); else await openCountry(countryOf(p));
   placeTip(p, null, true);
@@ -455,7 +456,7 @@ const filters = document.getElementById('filters');
 filters.innerHTML = `<button type="button" data-kind="" aria-pressed="true"><span lang="fa">همه</span> · All</button>` +
   KINDS.map((k) => `<button type="button" data-kind="${k.k}" aria-pressed="false"><span lang="fa">${k.fa}</span> · ${k.en} <small>${PLACES.filter((p) => p.kinds?.includes(k.k)).length}</small></button>`).join('');
 filters.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setKind(b.dataset.kind || null)));
-function setKind(k) { state.kind = k; applyFilter(); layout(); }
+function setKind(k) { state.kind = k; applyFilter(); layout(); m3?.setKind(shown); }
 function applyFilter() {
   filters.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.kind || null) === state.kind)));
   for (const root of [list, panel]) {
@@ -470,7 +471,7 @@ document.getElementById('count').textContent = `${real.filter((p) => p.built).le
 
 const tb = document.getElementById('themebtn');
 const paint = () => { tb.innerHTML = theme === 'night' ? SUN : MOON; tb.title = theme === 'night' ? 'Day' : 'Night'; };
-paint(); tb.onclick = () => { theme = theme === 'night' ? 'day' : 'night'; applyTheme(theme); paint(); };
+paint(); tb.onclick = () => { theme = theme === 'night' ? 'day' : 'night'; applyTheme(theme); paint(); m3?.setTheme(theme); };
 
 // start where the address says (#fars, #region, #c/IQ), else Iran
 let lastWH = '';
@@ -491,3 +492,60 @@ function fromHash() {
 }
 addEventListener('hashchange', fromHash);
 fromHash();
+
+// ------------------------------------------------------------------ 2D or 3D
+// The flat map is the opening view; 3D is an extra one, remembered once chosen. It loads (three.js, the terrain) only
+// when opened, and if WebGL fails the flat map stays.
+const MK = 'iran-scenes.mapmode';
+let mode = '2d', m3 = null, m3box = null, m3gen = 0;
+const sw = document.createElement('div');
+sw.className = 'modesw'; sw.setAttribute('role', 'radiogroup'); sw.setAttribute('aria-label', 'Flat or 3D map · نقشهٔ تخت یا سه‌بعدی');
+sw.innerHTML = '<button type="button" role="radio" data-m="2d"><b lang="fa">دوبعدی</b><span>2D</span></button><button type="button" role="radio" data-m="3d"><b lang="fa">سه‌بعدی</b><span>3D</span></button>';
+wrap.append(sw);
+sw.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.m)));
+sw.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setMode(mode === '2d' ? '3d' : '2d'); sw.querySelector(`[data-m="${mode}"]`).focus(); } });
+const paintSw = () => sw.querySelectorAll('button').forEach((b) => { const on = b.dataset.m === mode; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+const gl2 = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
+function sizeBox3() { if (m3box) m3box.style.height = Math.max(340, Math.min(innerHeight - Math.min(wrap.getBoundingClientRect().top + scrollY, 110) - 12, wrap.clientWidth * 1.25)) + 'px'; }
+async function setMode(m, remember = true) {
+  if (m === mode) return;
+  if (m === '3d' && !gl2()) { fail3d(); return; }
+  mode = m; paintSw(); hideTip();
+  if (remember) try { localStorage.setItem(MK, m); } catch {}
+  document.body.classList.toggle('mode3d', m === '3d');
+  if (m === '2d') { const g = ++m3gen; m3?.destroy(); m3 = null; m3box?.remove(); m3box = null; onSize(); layout(); return g; }
+  const g = ++m3gen;
+  m3box = document.createElement('div'); m3box.className = 'map3d'; wrap.insertBefore(m3box, tip); sizeBox3();
+  try {
+    const { open3d } = await import('./map3d.js');
+    if (g !== m3gen) return;
+    const view = await open3d(m3box, {
+      PLACES, SEAS, theme, loadRegion, preserve: new URLSearchParams(location.search).has('shot'),
+      view: state.level === 'region' || state.level === 'country' ? 'region' : 'iran',
+      dead: () => g !== m3gen,
+      pick: (p, e, at) => {
+        const tch = touch || e.pointerType === 'touch';
+        if (tch && pinnedId !== p.id) { placeTip(p, null, true, rel(at)); return; }
+        if (p.built) location.href = `./${p.id}/`; else placeTip(p, null, true, rel(at));
+      },
+      hover: (p, e, at) => placeTip(p, e, false, at), unhover: () => { if (!tip.classList.contains('pinned')) hideTip(); },
+      unpin: () => hideTip(),
+    });
+    if (g !== m3gen) { view?.destroy(); return; }
+    m3 = view; m3.setKind(shown);
+    if (new URLSearchParams(location.search).has('shot')) window.__m3 = m3;   // for the checks
+  } catch (err) {
+    console.warn('3D map failed:', err);
+    if (g === m3gen) { setMode('2d', false); fail3d(); }
+  }
+}
+// the pin's spot on screen, from coordinates inside the 3D box
+const rel = ([x, y]) => { const b = m3box.getBoundingClientRect(); return [b.left + x, b.top + y]; };
+function fail3d() {
+  const n = document.createElement('p'); n.className = 'm3fail'; n.setAttribute('role', 'status');
+  n.innerHTML = '<span lang="fa">نقشهٔ سه‌بعدی روی این دستگاه باز نشد.</span> The 3D map could not start on this device: here is the flat map.';
+  wrap.append(n); setTimeout(() => n.remove(), 6000);
+}
+addEventListener('resize', sizeBox3);
+paintSw();
+{ let saved = null; try { saved = localStorage.getItem(MK); } catch {} const q = new URLSearchParams(location.search).get('map'); if ((q || saved) === '3d') setMode('3d', !q); }

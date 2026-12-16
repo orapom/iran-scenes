@@ -75,3 +75,8 @@ Add `?debug=1` to a scene page to get `window.__view.frame()` (one frame, ms) in
 
 Public domain ([CC0 1.0](LICENSE)): use, change and share without asking. Province borders, coasts and seas come from
 [Natural Earth](https://www.naturalearthdata.com/) (public domain).
+The 3D map's heights and sea depths come from NOAA's
+[ETOPO 2022](https://www.ncei.noaa.gov/products/etopo-global-relief-model) (15 arc-second over Iran, 60 arc-second for
+the region; NOAA NCEI, doi:10.25921/fd45-gt74, CC0 1.0), and its coasts, lakes, rivers and borders from Natural Earth;
+`tools/make-terrain.mjs` downloads and converts them into `site/terrain/` (its checks against published heights and
+distances are in `site/terrain/checks.txt`).
