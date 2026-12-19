@@ -19,6 +19,7 @@ Real-looking, real-time 3D scenes of Iran: at least one place for each of the 31
 | ✓ | Lorestan | Falak-ol-Aflak Castle |
 | ✓ | Ardabil | Mount Sabalan |
 | ✓ | Razavi Khorasan | Tomb of Ferdowsi |
+| ✓ | Razavi Khorasan | Imam Reza Shrine, the Enghelab courtyard |
 | ✓ | Kermanshah | Taq-e Bostan |
 | ✓ | Qazvin | Alamut Castle |
 | ✓ | West Azerbaijan | Takht-e Soleyman |

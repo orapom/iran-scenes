@@ -29,6 +29,7 @@ export const LOADERS = {
   'akbarieh-garden': () => import('./scenes/akbarieh-garden.js'),
   'raffaello-wreck': () => import('./scenes/raffaello-wreck.js'),
   'carrier-wreck': () => import('./scenes/carrier-wreck.js'),
+  'imam-reza-shrine': () => import('./scenes/imam-reza-shrine.js'),
 };
 
 // opts: { theme: 'day' | 'night', era: 'today' | 'complete' }. The view it returns tells the scene's states:
