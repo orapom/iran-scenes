@@ -114,6 +114,50 @@ function neRock(x, z, h) {
   return y;
 }
 
+// ------------------------------------------------------------------ crag detail for the two faces seen from the city
+// The faces the camera sees (ray-marched: the NE dome x 750-1250, z -950..-420 at 0.9-1.3 km; the SE face
+// x 1050-1850, z -50..800 at 1.0-1.7 km) get their own 5 m grids in landscape.js with this detail laid on the
+// height (y) and slope of the 10 m surface:
+// - the NE rock (b097, b010): vertical ribs and buttresses split by dark clefts on the steep faces, a few broken
+//   ledges, blocky crags (~50 m) and rough rock;
+// - the SE rock (b023, f178, b031): thin beds inside each big bed, each a small ledge with a steep scarp, and gullies
+//   cut down the dip slopes.
+export const CRAG = { ne: [680, 1380, -1040, -340], se: [980, 1980, -180, 920], step: 5 };
+const r1 = (t) => { const n = 1 - Math.abs(vnoise(t, 0.5) * 2 - 1); return n * n; };
+export function cragDetail(x, z, y, slope, box) {
+  const e = Math.min(x - box[0], box[1] - x, z - box[2], box[3] - z), fade = Math.min(1, Math.max(0, (e - 26) / 50));
+  if (fade <= 0) return 0;
+  const m = mountainMask(demAt(x, z)); if (m <= 0.02) return 0;
+  const steep = Math.min(1, Math.max(0, (slope - 0.3) / 0.45)), wn = neSide(x, z);
+  let d = 0;
+  if (wn > 0.02) {
+    // ribs across the face as seen from the city (the face runs along s), wandering; clefts sharp, ribs rounded
+    const s = x * 0.555 + z * 0.832, warp = (fbm(x * 0.006, z * 0.006, 2) - 0.5) * 3.2 + y * 0.004;
+    const rib = r1(s / 34 + warp) * 0.65 + r1(s / 13 + warp * 1.7 + 4.1) * 0.35;
+    d += (rib - 0.45) * 19 * steep * wn;
+    // broken ledges: short steep risers between treads, the bands dip a little to the N (b097)
+    const q = (y + z * 0.12) / 16 + fbm(x * 0.012 + 5, z * 0.012, 2) * 2.2, fq = q - Math.floor(q);
+    const st = Math.floor(q) + Math.min(1, Math.max(0, (fq - 0.78) / 0.14));
+    d += (st - q) * 5.5 * wn * (0.3 + 0.7 * steep) * (fbm(x * 0.009 + 2, z * 0.009, 2) > 0.45 ? 1 : 0.35);
+    // blocky crags and rough rock
+    d += ((1 - Math.abs(vnoise(x * 0.024 + 3, z * 0.024) * 2 - 1)) - 0.5) * 7 * wn + (fbm(x * 0.09, z * 0.09, 3) - 0.5) * 2.4 * wn;
+  }
+  if (wn < 0.98) {
+    // thin beds: four to each big bed, a 1-1.5 m ledge each with a steep scarp, pinching out along the strike
+    const f = bedCoord(x, y, z) * 4, fr = f - Math.floor(f);
+    const prof = fr < 0.84 ? fr / 0.84 : (1 - fr) / 0.16;
+    const along = Math.max(0, fbm(x * 0.011 + Math.floor(f) * 1.7, z * 0.011, 2) * 2.2 - 0.6);
+    let ds = (prof - 0.5) * 2.6 * along;
+    // gullies down the dip slopes (b031, f178): narrow, a few metres deep, wandering
+    const lat = x * 0.156 + z * 0.988, gw = (fbm(x * 0.005 + 9, z * 0.005, 2) - 0.5) * 2.5 + y * 0.003;
+    const g = 1 - Math.abs(vnoise(lat / 38 + gw, 2.5) * 2 - 1);
+    ds -= Math.pow(g, 6) * 7 * (0.4 + 0.6 * fbm(x * 0.004, z * 0.004 + 3, 2));
+    ds += (fbm(x * 0.11 + 1, z * 0.11, 2) - 0.5) * 1.2;
+    d += ds * (1 - wn);
+  }
+  return d * fade * Math.min(1, m * 2);
+}
+
 // ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit
 export function groundY(x, z) {
   let h = demAt(x, z);
