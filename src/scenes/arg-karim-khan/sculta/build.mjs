@@ -108,64 +108,8 @@ for(const x of [-45.2,45.2]) for(const y of [-60.8,60.8]){
 }
 
 
-// Inward-looking rooms around the 72.8 x 93.6 m court. Projected sills,
-// paired turned columns and glazed orosi sit inside true vaulted recesses.
-part('bay','sand',box(4.8,1.55,8.65,0,.775)+' | cut('+profile(arch(3.63,.62,5.16,2.12),-.18,.83)+')');
-part('orosi','glass',profile(arch(3.595,.629,5.16,2.09),-.03,.035));
-part('blind','limestone',profile(arch(3.77,.45,4.51,2.48),-.03,.035));
-part('column','wood',lathe([[0,.55],[.49,.55],[.49,.84],[.42,.89],[.41,1.04],[.35,1.08],[.27,1.22],
-  [.245,1.35],[.22,7.77],[.275,7.87],[.28,8.04],[.45,8.28],[.48,8.37],[0,8.37]],12));
-part('portico','sand',box(15.2,5.75,10.07,0,2.875)+' | cut('+box(12.8,5.55,8,0,2.365,4.53)+')');
-part('entryVault','brick',cut(box(5.6,12.6,8.64,0,6.3),profile(arch(3.76,-.1,3.21,2.18),.735,12.8),box(2.53,2,3.44,0,.34,1.63),profile(arch(3.86,.55,5.3,2.13),-.3,.58)));
-function rangeWall(d,length,depth,a,entry=false){
-  const theta=a*Math.PI/180;
-  const at=(x,y)=>[x*Math.cos(theta)-(d+y)*Math.sin(theta),x*Math.sin(theta)+(d+y)*Math.cos(theta)];
-  const b=(surface,x,y,z,w,t,h)=>block(surface,...at(x,y),z,w,t,h,a);
-  const margin=entry?2.8:7.6, n=Math.round((length-margin)/4.8), p=(length-margin)/n;
-  for(const s of [-1,1]){
-    for(let j=0;j<n;j++){
-      const x=s*(margin+(j+.5)*p);
-      put('bay',...at(x,0),0,a,[p/4.8,1,1]);
-      if(!entry) put('orosi',...at(x,.816),0,a,[p/4.8,1,1]);
-      if(entry) continue;
-      b('wood',x,.694,.62,.083,.19,6.58);
-      for(const y of [.61,4.77]) b('wood',x,.695,y,p*.75,.18,.11);
-    }
-    b('brick',s*(length+margin)/2,(depth+1.55)/2,0,length-margin,depth-1.55,8.65);
-    b('ashlar',s*(length+margin)/2,-.32,.01,length-margin,.85,.56);
-    b('trim',s*(length+margin)/2,-.18,8.35,length-margin,.53,.24);
-    b('roof',s*(length+margin)/2,depth/2,8.65,length-margin,depth,.2);
-    b('sand',s*(length+margin)/2,.18,8.8,length-margin,.35,.46);
-  }
-  if(entry) {
-    put('entryVault',...at(0,0),0,a);
-    b('roof',0,depth/2,8.64,5.6,depth,.2);
-  } else {
-    put('portico',...at(0,0),0,a);
-    b('brick',0,(5.75+depth)/2,0,15.2,depth-5.75,10.07);
-    b('roof',0,depth/2-.18,10.07,15.44,depth+.36,.25);
-    b('wood',0,-.065,8.31,12.8,.75,.48);
-    b('trim',0,-.15,9.64,15.23,.5,.22);
-    for(const x of [-3.94,3.94]) put('orosi',...at(x,5.105),.14,a);
-    put('blind',...at(0,5.096),.14,a);
-    for(const s of [-1,1]){
-      put('column',...at(s*2.8,.48),0,a);
-      b('wood',s*2.8,.48,8.09,1.21,1.24,.27);
-      b('ashlar',s*2.8,.48,.56,1.1,1.1,.49);
-    }
-    b('ashlar',0,-.35,0,15.2,1,.535);
-    b('ashlar',0,-1.05,0,10,.4,.355);
-    b('ashlar',0,-1.45,0,10,.4,.174);
-  }
-}
-rangeWall(46.8,36.4,12.6,0);
-rangeWall(46.8,36.4,12.6,180,true);
-rangeWall(36.4,46.8,7.4,90);
-rangeWall(36.4,46.8,7.4,-90);
-for(const x of [-40.1,40.1]) for(const y of [-53.1,53.1]) block('brick',x,y,0,7.4,12.6,8.64);
-part('bath','roof',lathe([[0,0],[1,0],[1,.18],[.9,.47],[.7,.67],[.47,.85],[.21,.94],[.14,.95],[.14,1.06],[0,1.06]],24),28);
-for(const [x,r] of [[-6.6,3.48],[-11.2,1.02],[-14.2,1.53],[-18.6,2.15],[-22,1.1],[-26.6,2.36],[-31.6,1.72]])
-  put('bath',x,-54.8,8.83,0,[r,r,r*.59]);
+import { interiors } from './interiors.mjs';
+interiors({part,put,block,box,cut,profile,lathe,range,arch,turn});
 
 // Axial channel, broad western basin, and the two lateral pools.
 for(const [x,y,w,d] of [[0,-1.5,2.72,79],[0,40.9,10.8,5.8],[-33,0,3.1,9],[33,0,3.1,9]]){

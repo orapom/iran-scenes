@@ -9,7 +9,7 @@
 | Courtyard | Three columned iwans, an east–west water axis and two basins, citrus plots, and the bathhouse toward the southeast. |
 | Appearance | Buff and ochre brick above pale ashlar, raised brick ornament on the towers, the southeast tower's lean, a pale stone entrance frame, and the rectangular seven-colour tile panel above it. |
 
-The model uses the published dimensions for the main enclosure and photographic proportions for undocumented details such as the lean, gate trim, ornamental profiles, windows, planting and roof elements. The bathhouse is represented by its roof and cupolas. The circular towers include their exterior and open upper ramparts. The tile scene and masonry textures were drawn using the photos as references, with colours estimated under daylight.
+The model uses the published dimensions for the main enclosure and photographic proportions for undocumented details such as the lean, gate trim, ornamental profiles, windows, planting and roof elements. The bathhouse includes its roof and cupolas and the interconnected ground-level rooms below. The circular towers include their exterior and open upper ramparts. The tile scene and masonry textures were drawn using the photos as references, with colours estimated under daylight.
 
 - [Encyclopaedia Iranica, architectural description and dimensions](https://www.iranicaonline.org/articles/arg-e-karim-khan/)
 - [International Journal of Civil Engineering, structural measurements and plan](https://doi.org/10.1007/s40999-016-0086-2)
@@ -17,6 +17,10 @@ The model uses the published dimensions for the main enclosure and photographic 
 - [Drone photograph, courtyard and roofs](https://soraya.news/fa/news-details/120429/)
 - [Tilted aerial view, plaza and exterior walls](https://shiraztahlil.ir/17720/)
 - [Wikimedia Commons, exterior and courtyard image set](https://commons.wikimedia.org/wiki/Category:Karim_Khan_Citadel)
+- [Architectural plan of the citadel and hammam, marked 1:500](https://commons.wikimedia.org/wiki/File:پلان_حمام_کریم_خان.jpg)
+- [Conservation study, Figure 4 ground plan and wall-painting samples](https://journal.richt.ir/kcr/files/site1/user_files_2cf6e2/zoromoto-A-10-149-2-081f61b.pdf#page=5)
+- [Hammam interior photographs](https://commons.wikimedia.org/wiki/Category:Karim_Khan_Hammam)
+- [Painted plaster and vaulting in a west room](https://commons.wikimedia.org/wiki/File:Karim-Khaan_Citadel_-_ceiling_and_wall_of_one_of_the_west_rooms.jpg)
 - [Courtyard, pool and windcatcher](https://commons.wikimedia.org/wiki/File:Courtyard_of_Karim_Khan_Citadel_Shiraz.jpg)
 - [Entrance close-up](https://commons.wikimedia.org/wiki/File:Arg_of_Karim_Khan,_Shiraz_02.jpg)
 - [Seven-colour panel close-up](https://commons.wikimedia.org/wiki/File:Arg_of_Karim_Khan,_Shiraz_03.jpg)
@@ -24,6 +28,10 @@ The model uses the published dimensions for the main enclosure and photographic 
 ## Scene and geometry
 
 The Iran Scenes route is `/arg-karim-khan/`. Use `?view=aerial`, `?view=gate` or `?view=garden` to select a reference viewpoint. The scene also uses the project's day and night modes and walking and flying controls.
+
+Use `?view=bath&explore=1` for the octagonal changing room, `?view=warm&explore=1` for the four-column warm room, or `?view=rooms&explore=1` for a west residential suite. From the courtyard the bath entrance is at the southeast end of the east wing. Climb the iwan steps to enter each residential wing through a side door, or use the open doors facing the courtyard. The modeled routes are continuous at walking height.
+
+The two published plans fix the main room adjacencies and the southeast placement of the bath. The warm room has a shallow reservoir recess interpreted from photographs. Stair elevations, some door positions, the alignment of the entrance through the vestibule, and the restored ornament outside the photographed surviving areas are estimates. The palace reconstruction covers the ground-floor suites in the west, north and south wings.
 
 The original Sculta geometry is `sculta/citadel.sculta`. The build script writes the Sculta source and the packed browser geometry from the same dimensions.
 

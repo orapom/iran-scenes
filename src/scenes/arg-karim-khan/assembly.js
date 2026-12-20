@@ -19,7 +19,7 @@ export function assembly(root,M) {
   for(const [name,{mesh,surface,instances}] of Object.entries(parts)){
     const {xyz,normals,index}=stream[mesh];
     const {pos,nor,uv,idx}=batches[surface]??={pos:[],nor:[],uv:[],idx:[]};
-    const radial=['base','crown','drum'].includes(name), repeat=name==='base'?9:6;
+    const radial=['base','crown','drum','capVault'].includes(name), repeat=name==='base'?9:6;
     for(const placement of instances){
       const [px,py,pz,,,,,sx,sy,sz]=placement, first=pos.length/3;
       rot.fromArray(placement,3).normalize();
@@ -30,7 +30,19 @@ export function assembly(root,M) {
         normal.set(normals[j]/sx,normals[j+1]/sy,normals[j+2]/sz).normalize().applyQuaternion(rot);
         nor.push(normal.x,normal.y,normal.z);
         if(surface==='mural') uv.push(x/3.28+.5,y/4.03);
-        else if(surface==='glass') uv.push(x/3.596+.5,(y-.629)/6.621);
+        else if(surface==='glass'||surface==='sash') uv.push(x/sx/3.596+.5,(y/sy-.59)/6.66);
+        else if(surface==='cartouche'||surface==='bouquet') uv.push(x/sx/3+.5,y/sy/3);
+        else if(surface==='rug') uv.push(x/sx+.5,z/sz+.5);
+        else if(surface==='arabesque') uv.push(x/sx*.5+.5,z/sz*.5+.5);
+        else if(surface==='fluted') uv.push(.5+Math.atan2(x,z)/(Math.PI*2),y/2.02);
+        else if(name==='border'){
+          const u=x/sx,v=y/sy,t=Math.atan2(u/2.1,v/1.72);
+          // These vertices are on either the inner or outer arc.
+          const k=(1.45-Math.sqrt(Math.max(.002,1.45*1.45-1.8*v/1.72)))/.9;
+          uv.push(1.27*t,Math.abs(u)>2.1*(1-.95*k*k-.05*k)+.05?1:0);
+        }
+        else if(surface==='garland') uv.push(x/2,y/sy);
+        else if(surface==='gilt') uv.push((Math.abs(normal.x)>.65?a.z+pz:a.x+px)/1.42,(Math.abs(normal.y)>.65?a.z+pz:a.y+py)/1.42);
         else if(Math.abs(normal.y)>.76) uv.push((a.x+px)/4,(a.z+pz)/4);
         else if(radial) uv.push(repeat*(.5+Math.atan2(x,z)/(2*Math.PI)),y/(name==='drum'?13.13:4));
         else uv.push((Math.abs(normal.x)>.65?a.z+pz:a.x+px)/4,(a.y+py)/4);
@@ -61,7 +73,7 @@ export function assembly(root,M) {
     geo.setIndex(idx);
     const m=new Mesh(geo,M[finish]); m.name=finish;
     m.castShadow=m.receiveShadow=true; root.add(m);
-    if(!['water','turf','roof'].includes(finish)) solids.push(m);
+    if(!['water','turf','roof','floor','rug','pool'].includes(finish)) solids.push(m);
   }
   return solids;
 }

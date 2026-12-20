@@ -1,5 +1,6 @@
 import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace, RepeatWrapping } from 'three';
 import { rng, noise2 } from '../../tex.js';
+import { ornaments } from './ornament.js';
 import { mural } from './mural.js';
 
 function canvas(w,h) {
@@ -125,12 +126,81 @@ function lattice() {
   return texture(g);
 }
 
+function limewash() {
+  const g=canvas(512,512),data=g.createImageData(512,512),r=rng(454),n=noise2(454,32);
+  for(let y=0;y<512;y++) for(let x=0;x<512;x++){
+    const p=4*(512*y+x);
+    const light=.7+n(x/64,y/64)*.22+n(x/16,y/16)*.12+n(x/4,y/4)*.06+.12*r();
+    data.data[p]=255*light; data.data[p+1]=240*light; data.data[p+2]=212*light;
+    data.data[p+3]=255;
+  }
+  g.putImageData(data,0,0);
+  return g;
+}
+
+function bathCeiling(){
+  const g=limewash();
+  g.translate(256,256);
+  for(let j=0;j<32;j++){
+    g.rotate(Math.PI/16);
+    for(const d of [43,149,221]){
+      g.fillStyle=j%2?'#77594b':'#494040';
+      g.beginPath(); g.moveTo(d-6,0); g.lineTo(d,3); g.lineTo(d+7,0); g.lineTo(d,-3); g.fill();
+    }
+    if(j%2) continue;
+    g.strokeStyle='#50473c'; g.lineWidth=2.5;
+    for(const s of [-1,1]){
+      g.save(); g.scale(1,s);
+      g.beginPath(); g.moveTo(51,0);
+      g.bezierCurveTo(81,0,90,36,114,14);
+      g.bezierCurveTo(125,4,146,1,147,0);
+      g.bezierCurveTo(132,2,117,1,109,11);
+      g.bezierCurveTo(97,24,85,7,87,6);
+      g.bezierCurveTo(90,-1,108,5,99,11); g.stroke();
+      g.beginPath(); g.moveTo(149,0); g.lineTo(184,37); g.lineTo(217,0); g.stroke();
+      g.beginPath(); g.moveTo(162,0); g.lineTo(184,23); g.lineTo(205,0); g.stroke();
+      g.restore();
+    }
+  }
+  return texture(g);
+}
+
+function fluting(){
+  const g=canvas(256,512);
+  for(let j=-30;j<20;j++) for(let x=0;x<16;x++){
+    g.strokeStyle='hsl(33,24%,'+(55+14*Math.sin(.393*x))+'%)';
+    g.lineWidth=1.9; g.beginPath(); g.moveTo(j*16+x,0); g.lineTo(j*16+x+304,512); g.stroke();
+  }
+  return texture(g);
+}
+
+function planks(){
+  const g=canvas(512,512), r=rng(128);
+  for(let j=0;j<16;j++){
+    g.fillStyle='hsl(27,55%,'+(35+10*r())+'%)';
+    g.fillRect(0,j*32,512,32);
+    for(let k=0;k<124;k++){
+      g.fillStyle=r()<.5?'#23100529':'#ffe1b124';
+      g.fillRect(512*r(),j*32+32*r(),110*r(),.9);
+    }
+    g.fillStyle='#452314'; g.fillRect(0,j*32,512,1);
+  }
+  return texture(g);
+}
+
 // Static surface weathering and the night floods are evaluated per fragment, so
 // long unbroken wall faces need no extra vertices or per-lamp draw passes.
 export function surfaces(night) {
   const mat=o=>new MeshStandardMaterial({roughness:1,...o});
   const paving=masonry('paving'), brick=masonry('brick');
+  const art=ornaments(), lime=texture(limewash());
   const M={
+    floor:mat({...paving,color:0xe5d2b4}), lime:mat({map:lime,color:0xf2e6d0}), chalk:mat({map:lime}),
+    bouquet:mat({map:art.bouquet}), cartouche:mat({map:art.cartouche,color:0xe7e1d7}), garland:mat({map:art.garland}), rug:mat({map:art.rug}),
+    sash:mat({map:art.sash,emissive:0xffffff,emissiveMap:art.sash}),
+    gilt:mat({map:art.gilt}), cedar:mat({map:planks()}), arabesque:mat({map:bathCeiling()}),
+    sky:mat({emissive:0xfff4da}), fluted:mat({map:fluting()}),
+    stone:mat({map:lime,color:0x928e85,roughness:.56}), pool:mat({map:landscape(true),color:0x43544a,roughness:.24}),
     brick:mat(brick), tower:mat(masonry('tower')), ashlar:mat(masonry('ashlar')), paving:mat(paving),
     roof:mat({...paving,color:0xdbc39f}), trim:mat({...brick,color:0xe5d1b7}),
     sand:mat({...paving,color:0xf9dbb7}), limestone:mat({...paving,color:0xffefd1}),
@@ -141,7 +211,7 @@ export function surfaces(night) {
   };
   for (const [k,m] of Object.entries(M)){
     m.name=k;
-    if(k==='glass'||k==='water'||k==='foliage'||k==='turf') continue;
+    if(k==='sash'||k==='sky'||k==='glass'||k==='water'||k==='foliage'||k==='turf') continue;
     m.onBeforeCompile=s=>{
       s.uniforms.argNight=night;
       s.vertexShader='varying vec3 vSite;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSite=position;');
@@ -183,6 +253,43 @@ export function surfaces(night) {
         float inner=step(max(q.x,q.y),-4.)*smoothstep(.05,1.5,h);
         vec3 sodium=vec3(1.,.527,.235);
         reflectedLight.directDiffuse+=argNight*diffuseColor.rgb*sodium*(1.75*glow+.16*inner);
+        // Soft light from the wells and reflected courtyard light. Restrict
+        // these terms to the interiors to keep the elevation lighting intact.
+        vec3 site=vSite;
+        bool bath=site.x< -7.62 && site.x> -36.4 && site.z>47.86 && site.z<59.4 && site.y<6.;
+        if(bath){
+          vec2 p=site.xz+(site.x< -24.?vec2(30.7,-53.2):vec2(14.3,-53.025));
+          float well=exp(-dot(p,p)*.113);
+          float shade=.42+.38*well+.29*smoothstep(-.9,2.9,site.y);
+          // Shadow near the marble curb, the changing benches, the
+          // column feet and the washing basins.
+          float floorWeight=1.-smoothstep(-.88,-.07,site.y);
+          float shadow=0.;
+          if(site.x< -24.){
+            float r=max(max(abs(p.x),abs(p.y)),dot(abs(p),vec2(.707)));
+            shadow=.65*exp(-abs(r-1.3)*4.)+.54*smoothstep(2.42,3.56,r);
+          }else{
+            vec2 col=abs(p)-vec2(2.65,1.875);
+            vec2 pool=abs(abs(p)-vec2(4.18,0.))-vec2(1.,1.38);
+            shadow=.8*exp(-dot(col,col)*4.)+.48*exp(-2.9*abs(max(pool.x,pool.y)));
+          }
+          diffuseColor.rgb*=mix(vec3(.89,.939,1.06),vec3(.93,.96,1.03),well)*(1.-floorWeight*shadow);
+          reflectedLight.indirectDiffuse*=shade*(1.-floorWeight*shadow)*vec3(.81,.9,1.05);
+          float beam=.058+.32*well+.09*smoothstep(1.,3.,site.y);
+          beam+=exp(-dot(p+vec2(.68,.56),p+vec2(.68,.56))*2.)*.46;
+          float reservoir=smoothstep(57.39,58.04,site.z)*(1.-smoothstep(5.85,6.24,abs(p.x)));
+          reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.61,.27)*reservoir*2.57;
+          reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(1.,.94,.93),sodium,argNight)*beam;
+        }
+        float deep=max(abs(site.x)-36.4,-site.z-46.8);
+        if(deep>1.07 && max(q.x,q.y)<-3. && site.z<46.8 && site.y<8.43){
+          float a=abs(site.x)>36.4?site.z:site.x;
+          float strip=pow(max(0.,cos((a-10.)*1.284)),4.);
+          float rugEdge=smoothstep(.57,1.04,site.y);
+          float spill=(.7+.7*strip)*exp(-.31*(deep-1.));
+          reflectedLight.indirectDiffuse*=.48+spill*.41+.06*rugEdge;
+          reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.78,.56)*(.096+spill*.61);
+        }
       `);
     };
   }
