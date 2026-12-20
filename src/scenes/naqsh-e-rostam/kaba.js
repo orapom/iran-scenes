@@ -91,7 +91,7 @@ function face(kind, era, seed) {
       const u = -HS + (i + 0.5) / PPM;
       let bi = 0; while (bi < joints.length - 1 && u > joints[bi + 1]) bi++;
       const key = ci * 64 + bi; let t = blockTone.get(key); if (t === undefined) { const q = rng(key * 7 + seed)(); t = q; blockTone.set(key, t); }
-      let R = 0.78 + (t - 0.5) * 0.14, G = 0.74 + (t - 0.5) * 0.12, B = 0.67 + (t - 0.5) * 0.08;
+      let R = 0.8 + (t - 0.5) * 0.14, G = 0.72 + (t - 0.5) * 0.12, B = 0.61 + (t - 0.5) * 0.08;
       if (t > 0.78) { R -= 0.06; G -= 0.05; B -= 0.02; }         // a greyer block
       if (t < 0.2) { G -= 0.03; B -= 0.06; }                      // a warmer one
       const n = fbm(n2, u * 3, v * 3, 3) - 0.5; R += n * 0.08; G += n * 0.08; B += n * 0.07;
@@ -99,16 +99,16 @@ function face(kind, era, seed) {
       if (v < H - 0.62 && (nearJ < 0.012 || cj < 0.012)) { R *= 0.6; G *= 0.58; B *= 0.56; }
       if (today) {
         const st = Math.max(0, fbm(n1, u * 2.2, v * 0.08, 3) - 0.46) * 2.6 * (0.4 + 0.6 * (v / H));
-        R -= st * 0.12; G -= st * 0.17; B -= st * 0.22;                     // rust-orange streaks from the top
+        R -= st * 0.04; G -= st * 0.15; B -= st * 0.26;                     // rust-orange streaks from the top
         const dk = Math.max(0, fbm(n2, u * 0.7 + 3, v * 0.5, 3) - 0.55) * 1.4; R -= dk * 0.2; G -= dk * 0.2; B -= dk * 0.18;
         if (v < 1.8) { R -= 0.08; G -= 0.09; B -= 0.08; }
       }
       const z = zf(u, v);
       for (const [wu, wv, ww, wh] of winF) {
         const du = Math.abs(u - wu), dv = Math.abs(v - wv);
-        if (du < ww / 2 + 0.1 && dv < wh / 2 + 0.1) { const inner = du < ww / 2 && dv < wh / 2; const q = inner ? 0.5 + n * 0.12 - (du > ww / 2 - 0.02 || dv > wh / 2 - 0.02 ? 0.12 : 0) : 0.42 + n * 0.1; R = q; G = q * 0.97; B = q * 0.94; }
+        if (du < ww / 2 + 0.1 && dv < wh / 2 + 0.1) { const inner = du < ww / 2 && dv < wh / 2; const q = inner ? 0.13 + n * 0.06 - (du > ww / 2 - 0.02 || dv > wh / 2 - 0.02 ? 0.04 : 0) : 0.2 + n * 0.06; R = q; G = q * 0.97; B = q * 0.95; }   // the black limestone of the frames and backs
       }
-      if (z < -0.02 && z > -0.06) { R *= 0.55; G *= 0.53; B *= 0.5; }
+      if (z < -0.02 && z > -0.06) { R *= 0.74; G *= 0.71; B *= 0.68; }
       if (z < -1) { R = G = B = 0.05; }
       const k = (j * W + i) * 4; d[k] = Math.max(0, Math.min(1, R)) * 255; d[k + 1] = Math.max(0, Math.min(1, G)) * 255; d[k + 2] = Math.max(0, Math.min(1, B)) * 255; d[k + 3] = 255;
     }
@@ -152,12 +152,13 @@ export function kaba(era, groundY, dressed, patch) {
   // the base: three steps of big blocks
   for (let i = 0; i < 3; i++) { const w = S + 0.3 + (3 - i) * 0.55, b = new Mesh(new BoxGeometry(w, 0.7, w), stone); b.position.y = i * 0.707 + 0.35; b.castShadow = b.receiveShadow = true; grp.add(b); }
   // the stair up the north face to the door: thirty steps of 26 cm; today only its lowest blocks remain
-  const stairs = today ? 6 : 30;
+  const stairs = today ? 19 : 30;   // today the lower two-thirds stand, the top steps broken away
   for (let i = 0; i < stairs; i++) {
     const rise = 0.26 * 0.86;   // thirty steps reach the sill
-    const b = new Mesh(new BoxGeometry(2.08, rise, 0.27 + (today ? 0.05 : 0)), stone);
+    const brk = today && i >= stairs - 4 ? 0.45 + rng(i + 31)() * 0.4 : 1;
+    const b = new Mesh(new BoxGeometry(2.08 * brk, rise, 0.27 + (today ? 0.05 : 0)), stone);
     b.position.set(0, K.base + rise * (i + 0.5), -HS - 0.27 * (30 - i) + 0.15);
-    if (today) { b.rotation.y = (rng(i + 5)() - 0.5) * 0.06; b.position.x += (rng(i + 9)() - 0.5) * 0.15; }
+    if (today) { b.rotation.y = (rng(i + 5)() - 0.5) * 0.06; b.position.x += (rng(i + 9)() - 0.5) * 0.15 + (1 - brk) * (i % 2 ? 0.7 : -0.7); }
     b.castShadow = true; grp.add(b);
   }
   if (!today) { // the stair's side walls
@@ -183,5 +184,7 @@ export function pit(groundY, patch) {
   const postM = patch(new MeshStandardMaterial({ color: 0x5b5a57, roughness: 0.6, metalness: 0.4 }), 'post');
   const posts = []; for (const [x, z, len, a] of walls) for (let t = -len / 2; t <= len / 2 + 0.01; t += 2.6) posts.push([x + Math.cos(a) * t, z - Math.sin(a) * t]);
   for (const [px, pz] of posts) { const p = new Mesh(new CylinderGeometry(0.025, 0.025, 0.9, 5), postM); p.position.set(px * 1.04, D + 0.9, pz * 1.04); grp.add(p); }
+  // the railing's top and middle rails along each side
+  for (const [x, z, len, a] of walls) for (const h of [D + 1.32, D + 0.9]) { const rl = new Mesh(new BoxGeometry(len * 1.04, 0.04, 0.04), postM); rl.position.set(x * 1.04, h, z * 1.04); rl.rotation.y = a; grp.add(rl); }
   return grp;
 }

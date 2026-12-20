@@ -32,17 +32,17 @@ export function grass(groundY, natural, U, patch) {
   const keep = (x, z) => {
     if (z < faceZ(x) + 1.5) return false;
     const plaza = x > -112 && x < 140 && z < 122 && z > faceZ(x) + 4;
-    if (z > 108 && Math.abs(x - 6) < 75) return r() < 0.08 && fbm(n, x * 0.04, z * 0.04, 3) > 0.5;   // the open mound before the camera
+    if (z > 104 && Math.abs(x - 6) < 75) return r() < 0.08 && fbm(n, x * 0.04, z * 0.04, 3) > 0.5;   // the open mound before the camera
     if (plaza) return r() < 0.012 && fbm(n, x * 0.05, z * 0.05, 2) > 0.6;   // a very few in the gravel
     return fbm(n, x * 0.04, z * 0.04, 3) > 0.38;
   };
-  for (let k = 0; k < 26000 && list.length < 9000; k++) {
+  for (let k = 0; k < 26000 && list.length < 7000; k++) {
     const x = R(-260, 260), z = R(-10, 160);
     if (!keep(x, z)) continue;
     list.push([x, groundY(x, z), z, R(0.2, 0.55)]);
   }
   // near the camera: denser, taller, on the mound
-  for (let k = 0; k < 2600; k++) { const x = R(-40, 50), z = R(124, 150); if (fbm(n, x * 0.08, z * 0.08, 3) < 0.6 || Math.abs(x - (2 + (146 - z) * 0.18)) < 3) continue; list.push([x, groundY(x, z), z, R(0.12, 0.38)]); }
+  for (let k = 0; k < 10000; k++) { const x = R(-80, 120), z = R(100, 170); if (fbm(n, x * 0.08, z * 0.08, 3) < 0.5 || Math.abs(x - (14 + (z - 100) * 0.12)) < 3) continue; list.push([x, groundY(x, z), z, R(0.15, 0.5)]); }
   // tufts on the west talus and among the rocks at the cliff's foot
   for (let k = 0; k < 1500; k++) { const x = R(CORNER_W - 50, CORNER_W + 8), z = R(faceZ(x) + 2, 70); list.push([x, groundY(x, z), z, R(0.3, 0.8)]); }
   const card = new PlaneGeometry(1, 1, 1, 2); card.translate(0, 0.5, 0);
@@ -58,11 +58,43 @@ export function grass(groundY, natural, U, patch) {
         float sway = sin(uTime * 1.7 + ip.x * 0.31 + ip.z * 0.23) * 0.5 + sin(uTime * 2.9 + ip.x * 0.7) * 0.25;
         transformed.x += sway * 0.12 * position.y * position.y; transformed.z += sway * 0.05 * position.y;`);
   };
-  patch(mat, 'grass');
+  // the tufts stand out on the slope, beyond the floods: no night-light pass on them
   const im = new InstancedMesh(geo, mat, list.length), o = new Object3D(), c = new Color();
-  list.forEach(([x, y, z, s], i) => { o.position.set(x, y - 0.02, z); o.rotation.set(0, r() * 6.28, 0); o.scale.set(s * R(0.8, 1.4), s, s * R(0.8, 1.4)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(0.75, 1.05); im.setColorAt(i, c.setRGB(t, t * R(0.92, 1), t * R(0.85, 0.95))); });
+  list.forEach(([x, y, z, s], i) => { o.position.set(x, y - 0.02, z); o.rotation.set(0, r() * 6.28, 0); o.scale.set(s * R(0.8, 1.4), s, s * R(0.8, 1.4)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(0.75, 1.05); if (r() < 0.4) im.setColorAt(i, c.setRGB(t * 0.62, t * 0.88, t * 0.42)); else im.setColorAt(i, c.setRGB(t, t * R(0.92, 1), t * R(0.85, 0.95))); });
   im.receiveShadow = true;
   return { mesh: im, uniforms: WU };
+}
+
+// ------------------------------------------------------------------ low shrubs: grey-green thorny cushions on the slope
+function shrubTexture() {
+  const W = 128, H = 96, c = canvas(W, H), g = c.getContext('2d'), r = rng(9201);
+  g.clearRect(0, 0, W, H);
+  for (let k = 0; k < 160; k++) {   // twigs fanning out from the root into a low dome
+    const a = Math.PI * (0.1 + r() * 0.8), len = (0.55 + r() * 0.45) * (34 + Math.sin(a) * 26);   // stays inside the card
+    const x1 = W / 2 - Math.cos(a) * len, y1 = H - Math.sin(a) * len * 0.95;
+    g.strokeStyle = `rgb(${95 + r() * 30},${85 + r() * 25},${70 + r() * 20})`; g.lineWidth = 0.8 + r() * 1.2;
+    g.beginPath(); g.moveTo(W / 2 + (r() - 0.5) * 8, H); g.quadraticCurveTo(W / 2 - Math.cos(a) * len * 0.4, H - Math.sin(a) * len * 0.7, x1, y1); g.stroke();
+    for (let q = 0; q < 5; q++) { const t = 0.5 + r() * 0.5; g.fillStyle = r() < 0.7 ? `rgb(${120 + r() * 25},${128 + r() * 22},${92 + r() * 18})` : `rgb(${160 + r() * 20},${150 + r() * 20},${110 + r() * 15})`;
+      g.beginPath(); g.ellipse(W / 2 + (x1 - W / 2) * t + (r() - 0.5) * 6, H + (y1 - H) * t + (r() - 0.5) * 5, 2 + r() * 2.5, 1.5 + r() * 2, r() * 3, 0, 7); g.fill(); }
+  }
+  return tex(c, true, false);
+}
+export function shrubs(groundY, patch) {
+  const r = rng(9202), R = (a, b) => a + r() * (b - a), n = noise2(9203, 64), list = [];
+  for (let k = 0; k < 9000 && list.length < 520; k++) {
+    const x = R(-200, 220), z = R(60, 175);
+    if (z < 104 && x > -112 && x < 140) continue;              // not on the gravel plaza
+    if (Math.abs(x - (14 + (z - 100) * 0.12)) < 4) continue;   // not on the entrance walk
+    if (fbm(n, x * 0.05, z * 0.05, 3) < 0.52 || r() < 0.5) continue;
+    list.push([x, groundY(x, z), z, R(0.4, 1.0)]);
+  }
+  const card = new PlaneGeometry(1.4, 1, 1, 1); card.translate(0, 0.5, 0);
+  const geo = mergeGeometries([0, 1, 2, 3].map((i) => card.clone().rotateY(i * Math.PI / 4)));
+  const mat = new MeshStandardMaterial({ map: shrubTexture(), alphaTest: 0.4, side: DoubleSide, roughness: 1, metalness: 0 });
+  const im = new InstancedMesh(geo, mat, list.length), o = new Object3D(), c = new Color();
+  list.forEach(([x, y, z, s], i) => { o.position.set(x, y - 0.05, z); o.rotation.set(0, r() * 6.28, 0); o.scale.set(s, s * R(0.5, 0.75), s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const t = R(0.8, 1.05); im.setColorAt(i, c.setRGB(t, t, t * R(0.9, 1))); });
+  im.receiveShadow = true; im.castShadow = true;
+  return im;
 }
 
 // ------------------------------------------------------------------ fallen blocks and rubble at the cliff's foot
@@ -76,7 +108,7 @@ export function rubble(groundY, patch) {
   for (let k = 0; k < 90; k++) { const x = R(CORNER_W - 55, CORNER_W + 5), z = R(5, 60), s = Math.pow(r(), 2) * 2.4 + 0.3; list.push([x, groundY(x, z) - s * 0.35, z, s]); }
   // stones strewn over the open gravel before the camera, thicker in patches, from grit to fist size
   const ns = noise2(9203, 64);
-  for (let k = 0; k < 5000 && list.length < 2000; k++) { const x = R(-60, 70), z = R(70, 146); if (fbm(ns, x * 0.06, z * 0.06, 3) < 0.48 + r() * 0.12) continue; const s = Math.pow(r(), 3) * 0.22 + 0.03; list.push([x, groundY(x, z) - s * 0.35, z, s]); }
+  for (let k = 0; k < 9000 && list.length < 3200; k++) { const x = R(-60, 90), z = R(70, 180); if (fbm(ns, x * 0.06, z * 0.06, 3) < 0.48 + r() * 0.12) continue; const s = Math.pow(r(), 3) * 0.22 + 0.03; list.push([x, groundY(x, z) - s * 0.35, z, s]); }
   const g = new IcosahedronGeometry(1, 0), p = g.attributes.position, n2 = noise2(9202, 16);
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.75 + n2(x * 2 + 4, z * 2 + y * 3) * 0.5; p.setXYZ(i, x * k, y * k * 0.8, z * k); }
   g.computeVertexNormals();
@@ -97,7 +129,7 @@ export function farTrees(groundY, ridge, natural, patch) {
   const g = new IcosahedronGeometry(1, 1); g.translate(0, 0.9, 0);
   const m = patch(new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), 'ftree');
   const im = new InstancedMesh(g, m, list.length), o = new Object3D(), c = new Color();
-  list.forEach(([x, y, z, s, kind], i) => { o.position.set(x, y, z); o.rotation.set(0, r() * 6, 0); o.scale.set(s * (kind ? 1 : 0.55), s * (kind ? 0.6 : 1), s * (kind ? 1 : 0.55)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (kind) im.setColorAt(i, c.setRGB(0.12, 0.13, 0.07)); else im.setColorAt(i, c.setRGB(0.07 + r() * 0.03, 0.1 + r() * 0.04, 0.045)); });
+  list.forEach(([x, y, z, s, kind], i) => { o.position.set(x, y, z); o.rotation.set(0, r() * 6, 0); o.scale.set(s * (kind ? R(0.9, 1.5) : 0.55), s * (kind === 2 ? R(0.35, 0.55) : kind ? 0.6 : 1), s * (kind ? R(0.9, 1.5) : 0.55)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (kind === 2) { const t = R(0.7, 1.1); im.setColorAt(i, c.setRGB(0.2 * t, 0.2 * t, 0.12 * t)); } else if (kind) im.setColorAt(i, c.setRGB(0.12, 0.13, 0.07)); else im.setColorAt(i, c.setRGB(0.07 + r() * 0.03, 0.1 + r() * 0.04, 0.045)); });
   return im;
 }
 
@@ -145,7 +177,7 @@ export function people(era, groundY, patch) {
 }
 
 // ------------------------------------------------------------------ today's fittings
-export function fittings(groundY, patch) {
+export function fittings(groundY, patch, LD) {
   const grp = new Group(), parts = [], metal = [];
   // the glass sign boards: tilted panes on low steel frames before each relief and tomb
   const signs = PANELS.filter((p) => p.id !== 'blank').map((p) => [p.x + 2, faceZ(p.x) + 9]).concat([[-44, 14], [0, 16], [-46, 63], [-30, 64]]);
@@ -153,6 +185,16 @@ export function fittings(groundY, patch) {
     const y = groundY(x, z);
     const pane = new BoxGeometry(1.6, 0.03, 1.0); pane.rotateX(-0.5); pane.translate(x, y + 0.75, z); parts.push(colorize(pane, lin(0x6f9a8e)));
     for (const dx of [-0.65, 0.65]) metal.push(colorize(new BoxGeometry(0.05, 0.75, 0.05).translate(x + dx, y + 0.37, z), lin(0x3d3e40)));
+  }
+  // the low wire fence along the terrace's edge: steel posts every 2.5 m, two strands
+  if (LD) {
+    let prev = null;
+    for (let x = -62; x <= 112; x += 2.5) {
+      const z = LD.terraceEdge(x) - 2, y = groundY(x, z);
+      metal.push(colorize(new BoxGeometry(0.045, 0.8, 0.045).translate(x, y + 0.4, z), lin(0x4a4a48)));
+      if (prev) for (const h of [0.4, 0.75]) { const dx = x - prev[0], dy = y - prev[1], dz = z - prev[2], L = Math.hypot(dx, dz); const w = new BoxGeometry(L, 0.012, 0.012); w.rotateZ(Math.atan2(dy, L)); w.rotateY(-Math.atan2(dz, dx)); w.translate((x + prev[0]) / 2, (y + prev[1]) / 2 + h, (z + prev[2]) / 2); metal.push(colorize(w, lin(0x6a6a68))); }
+      prev = [x, y, z];
+    }
   }
   // white shade awnings on four poles (one near the east end, one before the plaza's middle)
   for (const [x, z] of [[104, 26], [-12, 70]]) {

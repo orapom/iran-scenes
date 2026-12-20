@@ -65,16 +65,16 @@ export function land(era = 'today') {
   // beside Darius II; the long diagonal fracture runs up to the right from the foot left of the Shapur relief and is
   // the left edge of the great smooth slab that carries Darius I's tomb and rises to the high dome.
   const MASS = [
-    [-170, 0, -92, 0, -3.0, 19, 1.6, 3.5],
-    [-92, 0, -70, 0.06, 0.2, 34, 1.3, 3.5],
-    [-70, 0.06, -55, -0.03, 1.2, 42, 1.4, 3.0],
-    [-55, -0.03, -34.5, 0.03, -0.6, 47, 2.0, 2.5],
-    [-34.5, 0.03, -24.5, -0.02, 3.4, 53, 2.4, 7.5],     // the tall pillar standing free right of Darius II
-    [-24.5, -0.02, -12.5, 0.02, 0.3, 51, 1.4, 2.0],
-    [-12.5, 0.02, 4.5, 0.45, 0.0, 53, 2.6, 0.6],        // Artaxerxes I's face; right edge = the diagonal fracture
-    [4.5, 0.45, 66, -0.12, 2.6, 58, 3.2, 1.6],          // the great slab: Darius I, the dome above the fracture
-    [66, -0.12, 93, 0.0, 0.4, 38, 3.5, 2.0],           // the lower shoulder over the blank panel
-    [93, 0.0, 240, 0, 0.2, 35, 2.5, 0],
+    [-170, 0, -92, 0, -3.0, 22, 1.0, 1.5],
+    [-92, 0, -70, 0.06, 0.3, 45, 0.8, 1.0],
+    [-70, 0.06, -55, -0.03, 0.8, 50, 0.8, 0.7],
+    [-55, -0.03, -34.5, 0.03, -0.2, 53, 0.8, 1.0],      // Darius II's face
+    [-34.5, 0.03, -24.5, -0.02, 2.6, 55, 1.5, 6.5],     // the tall pillar standing free right of Darius II; the cleft
+    [-24.5, -0.02, -12.5, 0.02, 0.3, 54, 0.8, 0.8],
+    [-12.5, 0.02, 4.5, 0.45, 0.0, 55, 0.8, 0.5],        // Artaxerxes I's face; right edge = the diagonal fracture
+    [4.5, 0.45, 66, -0.12, 2.2, 58, 2.2, 1.4],          // the great slab: Darius I, the high dome above the fracture
+    [66, -0.12, 93, 0.0, 0.4, 49, 1.2, 5.0],            // the lower shoulder over the blank panel
+    [93, 0.0, 240, 0, 0.2, 38, 1.0, 0],                 // the face turning back to Xerxes, then the darker eroded spur
   ];
   // the tombs and panels in the cliff's frame: their recess planes and clamps
   const T = TOMBS.map((t) => ({ ...t, c: Math.cos(t.rot), tn: Math.tan(t.rot) }));
@@ -82,56 +82,72 @@ export function land(era = 'today') {
   // the short pillar standing out before Artaxerxes I's lower register on the left: [x0, x1, out, top]
   const STUB = [-19.5, -12.5, 2.7, 22];
   const massAt = (x, y) => { for (let i = 0; i < MASS.length; i++) { const M = MASS[i]; if (x < M[2] + M[3] * y || i === MASS.length - 1) return i; } return MASS.length - 1; };
-  // each mass ends in its own rounded dome: the skyline dips into a notch at every joint
+  const hsh = (a, b, s) => { const t = Math.sin(a * 12.9898 + b * 78.233 + s * 37.719) * 43758.5453; return t - Math.floor(t) - 0.5; };
+  // the skyline: one long broken crest, not domes. Blocks 4-8 m wide stepping up and down a few metres, a notch at
+  // the deep joints, jagged at the metre scale; past Xerxes the face drops to the lower eroded spur
   const ridge = (x) => {
-    const i = massAt(x, 40), M = MASS[i], e = Math.min(x - (M[0] + M[1] * 40), M[2] + M[3] * 40 - x), w = M[2] - M[0];
-    const dome = Math.sqrt(sm(0, Math.min(w * 0.3, 3 + M[6] * 1.5), e));
-    return M[5] - (1 - dome) * Math.min(5, 1.2 + M[7] * 0.5) + (fbm(nC, x * 0.06, 3.7, 4) - 0.5) * 6 + (fbm(nD, x * 0.25, 1.7, 2) - 0.5) * (i < 3 ? 7 : 2.2);
+    const i = massAt(x, 40), M = MASS[i], e = Math.min(x - (M[0] + M[1] * 40), M[2] + M[3] * 40 - x);
+    // the masses' heights blend into each other over 10-20 m (the dome over Darius I swells up out of the crest)
+    let wsum = 0, hsum = 0;
+    for (const Q of MASS) { const cx = (Q[0] + Q[1] * 40 + Q[2] + Q[3] * 40) / 2, hw = Math.max(6, (Q[2] - Q[0]) / 2); const w = Math.exp(-Math.pow(Math.max(0, Math.abs(x - cx) - hw * 0.7) / 5, 2)); wsum += w; hsum += w * Q[5]; }
+    const base = hsum / Math.max(1e-4, wsum);
+    const notch = (1 - sm(0, 2.5 + M[6] * 1.5, e)) * Math.min(9, M[7] > 3 ? 2 + M[7] : M[7] * 0.6);
+    const u = x / 5.8 + fbm(nC, x * 0.02, 1.3, 2) * 2.5, k = Math.floor(u), f = u - k;
+    const blk = (hsh(k, 1, 5) + (hsh(k + 1, 1, 5) - hsh(k, 1, 5)) * sm(0.7, 1.0, f)) * 4.5;
+    let H = base - notch + blk + (fbm(nC, x * 0.045, 3.7, 4) - 0.5) * 8 + (fbm(nD, x * 0.45, 1.7, 2) - 0.5) * 2.2;
+    H -= sm(135, 180, x) * 13 + sm(-90, -97, x) * 14 + sm(-100, -140, x) * 4;
+    return H;
   };
   // piecewise-planar facets: a random height per lattice point, interpolated on triangles, so the skin breaks into
   // flat planes with sharp creases like fractured limestone (not the smooth melt of value noise)
-  const hsh = (a, b, s) => { const t = Math.sin(a * 12.9898 + b * 78.233 + s * 37.719) * 43758.5453; return t - Math.floor(t) - 0.5; };
   const facet = (x, y, cw, ch, s) => {
     const u = x / cw, v = y / ch, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
     const a = hsh(i, j, s), b = hsh(i + 1, j, s), c = hsh(i, j + 1, s), d = hsh(i + 1, j + 1, s);
     return fu > fv ? a + (b - a) * fu + (d - b) * fv : a + (d - c) * fu + (c - a) * fv;
   };
+  // the bedding: near-horizontal planes 2.5-7 m apart across the whole face, the rock stepping a little in or out at
+  // each with a sharp lip, in segments 15-30 m long
+  const bed = (x, y) => {
+    const q = (y + x * 0.025 + (fbm(nB, x * 0.02, 0.7, 2) - 0.5) * 4) / 4.6, k = Math.floor(q), f = q - k;
+    const seg = (kk) => Math.floor((x + hsh(kk, 2, 8) * 40) / (16 + (hsh(kk, 3, 8) + 0.5) * 14));
+    const a = hsh(seg(k), k, 6), b = hsh(seg(k - 1), k - 1, 6);
+    return { z: b + (a - b) * sm(0, 0.07, f), f, k };
+  };
   const natural = (x, y) => {
     const H0 = ridge(x), yy = Math.min(y, H0 + 2);
-    const mi = massAt(x, yy), M = MASS[mi];
+    // the joints wander a few metres as they climb, not ruled lines
+    const xw = x + (fbm(nC, x * 0.012 + 4.1, yy * 0.035, 3) - 0.5) * 6;
+    const mi = massAt(xw, yy), M = MASS[mi];
     const xl = M[0] + M[1] * yy, xr = M[2] + M[3] * yy;
-    const dl = x - xl, dr = xr - x, e = Math.min(dl, dr);
-    const H = H0;
-    let z = faceZ(x) - 0.04 * yy;
-    // the slab: its own standing-out, rounding over at its edges into the joint
+    const dl = xw - xl, dr = xr - xw, e = Math.min(dl, dr);
+    const H = H0, spur = sm(128, 170, x);
+    // the wall leans back a little as it rises: one continuous face
+    let z = faceZ(x) - 0.065 * yy;
+    // the slab: its own standing-out, its edges turned only over the last metre or two into the joint
     const ew = M[6] * (0.7 + 0.6 * (fbm(nB, x * 0.05, yy * 0.07, 2)));
     const edge = sm(0, ew, e);
-    // the joint depth: the deeper of this slab's right joint or the left neighbour's
     const jd = dr < dl ? M[7] : (mi > 0 ? MASS[mi - 1][7] : 2);
-    const tx = MathUtils.clamp(dl / Math.max(1, xr - xl), 0, 1), convex = 0.5 + 0.5 * Math.pow(Math.sin(Math.PI * tx), 0.6);
-    z += M[4] * edge * convex * (1 + (hsh(mi, 8, 3)) * (yy - 22) / 40) - (1 - edge) * jd;
-    // a gentle swell across the slab and with height (the faces are broad, not fluted columns)
-    z += (fbm(nA, x * 0.03, yy * 0.012, 3) - 0.5) * 2.4 + Math.sin(yy * 0.07 + fbm(nC, x * 0.02, 2.2, 2) * 3) * 0.6;
-    // fractured skin: planes of 2-4 m and 0.8-1.4 m, sharper and taller than wide (vertical jointing)
-    const rough = mi < 3 ? 1.7 : 1;   // the west end is craggier, broken into blocks
-    z += facet(x, yy, 2.6, 4.2, mi) * 1.25 * rough + facet(x + 0.7, yy + 0.3, 0.95, 1.5, mi + 9) * 0.38 + facet(x, yy, 0.42, 0.55, mi + 21) * 0.1;
-    // horizontal breaks every 5-12 m: the slab steps back a little above each
-    { const q = (yy + hsh(mi, 3, 1) * 20) / (6 + (hsh(mi, 4, 2) + 0.5) * 6), k = Math.floor(q), f = q - k; z += (hsh(mi, k, 5) * 1.2) * sm(0, 0.12, f) + hsh(mi, k - 1, 5) * 1.2 * (1 - sm(0, 0.12, f)); }
-    // vertical rain flutes, shallow
-    z -= Math.pow(1 - Math.abs(2 * fbm(nD, x * 0.32, yy * 0.01, 2) - 1), 5) * 0.35;
-    z += (fbm(nE, x * 0.6, yy * 0.6, 2) - 0.5) * 0.3;
-    // undercut at the foot
-    z -= sm(2.5, 0, yy) * 0.4;
+    const tx = MathUtils.clamp(dl / Math.max(1, xr - xl), 0, 1), convex = 0.8 + 0.2 * Math.pow(Math.sin(Math.PI * tx), 0.5);
+    z += M[4] * edge * convex - (1 - edge) * jd;
+    // broad swells, low: the face is a wall, not a row of columns
+    z += (fbm(nA, x * 0.022, yy * 0.018, 3) - 0.5) * 3.2;
+    // fractured skin: planes of 3-5 m, 1-1.6 m and 0.5 m, sharper in the eroded spur
+    const rough = (mi < 3 ? 1.4 : 1) * (1 + spur * 0.9);
+    z += facet(x, yy, 3.4, 4.6, mi) * 1.1 * rough + facet(x + 0.7, yy + 0.3, 1.25, 1.6, mi + 9) * 0.45 * rough + facet(x, yy, 0.5, 0.55, mi + 21) * 0.13;
+    const B = bed(x, yy); z += B.z * 0.75;
+    // a shallow vertical runnel here and there
+    z -= Math.pow(1 - Math.abs(2 * fbm(nD, x * 0.22, yy * 0.01, 2) - 1), 8) * 0.25;
+    z += (fbm(nE, x * 0.6, yy * 0.6, 2) - 0.5) * 0.25;
+    z -= sm(2.5, 0, yy) * 0.4;   // undercut at the foot
     let cl = (1 - sm(0, Math.max(0.6, ew * 0.6), e)) * Math.min(1, jd / 3);
-    // the short pillar before Artaxerxes I
     if (x > STUB[0] - 1 && x < STUB[1] + 1 && yy < STUB[3] + 3) {
       const se = Math.min(x - STUB[0], STUB[1] - x), sz = faceZ(x) + STUB[2] * sm(-0.6, 0.8, se) - sm(STUB[3] - 2, STUB[3] + 2.5, yy + facet(x, 0, 1.5, 1, 7) * 2) * 6 + facet(x, yy, 1.1, 1.6, 31) * 0.3;
       if (sz > z) z = sz; else cl = Math.max(cl, sm(1.5, 0, z - sz) * 0.5);
     }
-    // the rounded top: the face rolls back over its last metres
-    const rl = mi < 3 ? 3.5 : 7 + (hsh(mi, 2, 4) + 0.5) * 6, top = Math.max(0, yy - (H - rl)); z -= top * top * 2.2 / rl;
+    // the crest: the face breaks back over its last 2-5 m
+    const rl = 2.2 + (hsh(Math.floor(x / 6), 2, 4) + 0.5) * 3, top = Math.max(0, yy - (H - rl)); z -= top * top * 1.4 / rl;
     if (y > H) z -= (y - H) * 2.2;
-    return { z, H, cl, col: (fbm(nA, x * 0.03, yy * 0.012, 3) - 0.5) + hsh(mi, 0, 9) * 0.6 };
+    return { z, H, cl, bed: B, spur, col: (fbm(nA, x * 0.03, yy * 0.012, 3) - 0.5) + hsh(mi, 0, 9) * 0.6 };
   };
 
   // the cliff's surface z at (x, y): the natural rock, clamped flat round the tombs and panels, cut back inside them
@@ -163,24 +179,37 @@ export function land(era = 'today') {
 
   // ------------------------------------------------------------------ cliff mesh
   const xs = axis(CORNER_W - 80, CORNER_E + 120, -70, 140, 0.42, 1.4), ys = axis(-4.5, 80, -4.5, 60, 0.42, 1.0);
+  // colours from web_48098749143 / cm_pan5 / fl_24727080492: honey-ochre to orange-brown, greyer and paler where
+  // fresh, dark grey-black desert varnish running down in streaks from the crest, darker in the joints and the spur
   const C = {
-    buff: hex(0xdccfb8), light: hex(0xebe2d0), grey: hex(0xc4bdb1), pink: hex(0xdcc4a8), dark: hex(0x9d8e7b),
-    varnish: hex(0x6e6152), dressed: hex(0xe2d6bf), foot: hex(0xc9b9a0), topG: hex(0xcdc6b9),
+    honey: hex(0xd2ad88), light: hex(0xdfc6a6), orange: hex(0xc99a72), grey: hex(0xaca295), scar: hex(0xe8d8c0),
+    varnish: hex(0x5d544c), black: hex(0x3c3632), cleft: hex(0x6a5644), dressed: hex(0xe0bf98), foot: hex(0xc59f7c), spur: hex(0x86695a), warm: hex(0xbf8a60),
   };
-  const nS = noise2(8106, 128);
+  const nS = noise2(8106, 128), nT = noise2(8107, 128);
   const cliffV = (x, y) => {
-    const s = surf(x, y);
-    let c = mix3(C.buff, C.light, sm(0.45, 0.7, fbm(nB, x * 0.03, y * 0.025, 3)));
-    c = mix3(c, C.grey, sm(0.48, 0.68, fbm(nC, x * 0.02 + 9, y * 0.02, 3)) * 0.75);
-    c = mix3(c, C.pink, sm(0.5, 0.7, fbm(nD, x * 0.05 + 3, y * 0.04, 3)) * 0.55);
-    // dark rain streaks: long vertical stains below ledges and along the flutes
-    const streak = sm(0.58, 0.8, fbm(nS, x * 0.4, y * 0.008, 3)) * (0.5 + 0.5 * sm(45, 15, y));
-    c = mix3(c, C.dark, Math.min(0.75, streak * 0.85));
-    c = mix3(c, C.varnish, Math.min(0.8, s.N.cl * 0.85));
-    c = mix3(c, C.topG, sm(s.N.H - 12, s.N.H, y) * 0.6);
-    c = mix3(c, C.foot, sm(4, 0, y) * 0.5);
-    c = mix3(c, C.dressed, s.dressed * 0.6);
-    const lum = 0.93 + (fbm(nE, x * 0.2, y * 0.2, 2) - 0.5) * 0.18 + s.N.col * 0.1;
+    const s = surf(x, y), N = s.N;
+    let c = mix3(C.honey, C.light, sm(0.42, 0.72, fbm(nB, x * 0.025, y * 0.03, 3)));
+    c = mix3(c, C.orange, sm(0.5, 0.72, fbm(nD, x * 0.04 + 3, y * 0.035, 3)) * 0.55);
+    c = mix3(c, C.grey, sm(0.46, 0.68, fbm(nC, x * 0.018 + 9, y * 0.022, 3)) * 0.7);
+    // the bedding shows as faint horizontal bands
+    c = mix3(c, (N.bed.k & 1) ? C.light : C.orange, 0.12 * (0.5 + N.bed.z));
+    // desert varnish: long dark streaks from the crest down, many reaching half way, a few to the foot
+    const sx = fbm(nS, x * 0.21 + fbm(nT, x * 0.05, y * 0.02, 2) * 2, y * 0.005, 3), len = fbm(nT, x * 0.06, 0.5, 2);
+    const reach = N.H - (8 + len * 70), sx2 = fbm(nT, x * 0.55 + sx * 3, y * 0.012 + 4.1, 3), len2 = fbm(nS, x * 0.17 + 9, 1.7, 2);
+    const reach2 = N.H - (4 + len2 * 46);
+    // broad sheets and many narrow runs, darkest near the crest, fading out where the water spread
+    const streak = Math.max(sm(0.54, 0.7, sx) * sm(reach, reach + 10, y), sm(0.58, 0.7, sx2) * sm(reach2, reach2 + 8, y) * 0.85);
+    c = mix3(c, C.varnish, Math.min(0.82, streak * 0.95));
+    c = mix3(c, C.black, Math.max(sm(0.68, 0.82, sx) * sm(reach + 6, N.H - 4, y), sm(0.66, 0.76, sx2) * sm(reach2 + 8, N.H - 2, y) * 0.8) * 0.65);
+    // the lower half warmer orange-brown, where the run-off has stained and the dust settles
+    c = mix3(c, C.warm, sm(30, 8, y) * 0.45 * (1 - streak * 0.6));
+    // fresh pale scars where slabs fell
+    c = mix3(c, C.scar, sm(0.66, 0.78, fbm(nE, x * 0.07 + 5, y * 0.09, 3)) * 0.55 * (1 - streak));
+    c = mix3(c, C.cleft, Math.min(0.85, N.cl * 0.9));
+    c = mix3(c, C.spur, N.spur * 0.85);
+    c = mix3(c, C.foot, sm(3, 0, y) * 0.4);
+    c = mix3(c, C.dressed, s.dressed * 0.55);
+    const lum = 0.95 + (fbm(nE, x * 0.2, y * 0.2, 2) - 0.5) * 0.2 + N.col * 0.08;
     return [x, s.y, s.z, c[0] * lum, c[1] * lum, c[2] * lum];
   };
   const cliff = gridGeo(xs, ys, cliffV);
@@ -188,10 +217,14 @@ export function land(era = 'today') {
   // ------------------------------------------------------------------ ground
   const K = KABA, kc = Math.cos(K.rot), ks = Math.sin(K.rot);
   const pitD = (x, z) => { const dx = x - K.x, dz = z - K.z, u = dx * kc - dz * ks, w = dx * ks + dz * kc; return Math.max(Math.abs(u) - K.pit.w / 2, Math.abs(w) - K.pit.d / 2); };
+  // the entrance terrace by the ticket office, where the camera stands: its edge wanders
+  const terraceEdge = (x) => 140 + (fbm(nC, x * 0.03, 2.2, 3) - 0.5) * 34;
+  const terrace = (x, z) => { const ez = terraceEdge(x); return sm(ez - 14, ez + 26, z) * sm(-80, -20, x) * sm(130, 70, x); };
   const groundY = (x, z) => {
     const fz = faceZ(x);
-    let y = sm(55, 150, z) * 2.6 + (fbm(nB, x * 0.02, z * 0.02, 3) - 0.5) * 0.7 * sm(20, 60, z);
+    let y = sm(70, 200, z) * 5.2 + (fbm(nB, x * 0.02, z * 0.02, 3) - 0.5) * 0.9 * sm(20, 60, z) + (fbm(nA, x * 0.09, z * 0.09, 2) - 0.5) * 0.35 * sm(90, 120, z);
     y += sm(fz + 6, fz, z) * 0.45;                                  // a little scree at the foot
+    y += terrace(x, z) * 4.5;  // the entrance terrace by the ticket office
     y += sm(CORNER_W + 5, CORNER_W - 50, x) * sm(70, 5, z) * 16;    // the grassy talus at the west end
     y += sm(CORNER_E + 10, CORNER_E + 70, x) * sm(60, 0, z) * 5;    // and round the east corner
     y += sm(-170, -260, x) * 3 + sm(220, 300, x) * 4;               // the plain's edges rise a little
@@ -199,38 +232,47 @@ export function land(era = 'today') {
     else y -= sm(115, 60, z) * K.pit.depth * sm(-200, -150, x) * sm(230, 180, x);   // the Achaemenid ground: down at the tower's foot
     return y;
   };
-  return { cliff, surf, natural, ridge, groundY, pitD, C, era };
+  return { cliff, surf, natural, ridge, groundY, pitD, C, era, terrace, terraceEdge };
 }
 
 // the ground mesh for an era: the plaza near, the plain far
 export function groundGeo(LD) {
   const era = LD.era;
   const nA = noise2(8201, 128), nB = noise2(8202, 64);
-  const xs = axis(-700, 800, -150, 190, 1.6, 8), zs = axis(-40, 900, -5, 165, 1.5, 9);
-  const G = { mud: hex(0xc4ad8d), mudD: hex(0xb19a79), growth: hex(0x9c8d6a), path: hex(0xdcd0bb), grav: hex(0xdcd4c5), gravD: hex(0xc7bca9), dust: hex(0xe6dfd1), dry: hex(0xd3c9b2), dryD: hex(0xc0b498), soil: hex(0xb3a283), field: hex(0x8c8a5c), green: hex(0x6f7a46), pit: hex(0xa8957a) };
+  const xs = axis(-700, 800, -150, 190, 1.5, 8), zs = axis(-40, 900, -5, 200, 1.4, 9);
+  const G = { mud: hex(0xb08a63), mudD: hex(0xa27d58), growth: hex(0x9a8560), spring: hex(0x78883f), springD: hex(0x5f7034), path: hex(0xd8c9ad), grav: hex(0xc6ae8c), gravD: hex(0xb29672), dust: hex(0xd2bf9f), dry: hex(0xd3c9b2), soil: hex(0xa88d6c), field: hex(0x8c8a5c), green: hex(0x6f7a46), pit: hex(0xb79c7c), pz: hex(0xcbbea4), pzL: hex(0xd8ccb4), pzD: hex(0xb3a185) };   // the plaza: pale grey-beige packed gravel (sheet_pan)
+  const nC = noise2(8203, 64);
   const g = gridGeo(xs, zs, (x, z) => {
     const y = LD.groundY(x, z);
-    const n = fbm(nA, x * 0.05, z * 0.05, 3), m = fbm(nB, x * 0.012, z * 0.012, 3);
-    // the plaza: gravel, paler on the beaten paths, edged with dry grass where the ground rises
-    let c = mix3(G.grav, G.dust, sm(0.45, 0.65, n));
-    c = mix3(c, G.gravD, sm(0.45, 0.75, fbm(nB, x * 0.45, z * 0.45, 2)) * 0.35);       // patches a few metres across
-    // the beaten paths: from the mound to the tower's pit, and along the foot of the cliff
-    const path = Math.max(sm(3.5, 0.8, Math.abs(x - (-46 + (z - 60) * 0.55)) - (fbm(nA, z * 0.1, 3, 2) - 0.5) * 3) * sm(55, 65, z) * sm(150, 135, z), sm(9, 4, Math.abs(z - faceZ(x) - 11)) * sm(-100, -80, x) * sm(110, 90, x));
-    c = mix3(c, G.dust, path * 0.6);
-    c = mix3(c, G.gravD, sm(0.55, 0.7, m) * 0.5);
-    // the mound toward the camera: brown dust and trodden earth, darker patches of low dry growth, a pale footpath
-    // worn down to the plaza (cm_pan2, cm_pan3); the edge of the gravel wanders
-    const edgeZ = 104 + (fbm(nA, x * 0.03, 7.7, 3) - 0.5) * 16;
-    const plaza = sm(-118, -100, x) * sm(150, 128, x) * sm(edgeZ + 8, edgeZ - 6, z);
-    let mc = mix3(G.mud, G.mudD, sm(0.42, 0.62, n));
-    mc = mix3(mc, G.growth, sm(0.56, 0.7, fbm(nB, x * 0.18, z * 0.18, 3)) * 0.8);
-    mc = mix3(mc, G.dust, sm(0.6, 0.75, fbm(nA, x * 0.09 + 5, z * 0.09, 2)) * 0.5);
-    const foot = sm(2.6, 0.9, Math.abs(x - (2 + (146 - z) * 0.18) + (fbm(nB, z * 0.08, 1.1, 2) - 0.5) * 3)) * sm(95, 112, z);
-    mc = mix3(mc, G.path, foot * 0.85);
+    const n = fbm(nA, x * 0.05, z * 0.05, 3), m = fbm(nB, x * 0.012, z * 0.012, 3), fz = faceZ(x);
+    // the plaza: pale compacted gravel, greyer and paler in patches, darker where the dust is thin
+    let c = mix3(G.pz, G.pzL, sm(0.4, 0.7, n));
+    c = mix3(c, G.pzD, sm(0.45, 0.75, fbm(nB, x * 0.45, z * 0.45, 2)) * 0.4);
+    // the gravel walks: along the foot of the cliff, out to the Ka'ba's pit, and from the entrance down the slope
+    const walkFoot = sm(3.2, 1.6, Math.abs(z - fz - 13 - (fbm(nC, x * 0.03, 1, 2) - 0.5) * 2)) * sm(-105, -95, x) * sm(130, 118, x);
+    const walkKaba = sm(2.4, 1.2, Math.abs(x - (-34 + (z - 50) * 0.5))) * sm(55, 62, z) * sm(150, 140, z);
+    const walkIn = sm(2.4, 1.2, Math.abs(x - (14 + (z - 100) * 0.12) + (fbm(nB, z * 0.05, 1.1, 2) - 0.5) * 4)) * sm(96, 104, z);
+    const walks = Math.max(walkFoot, walkKaba, walkIn);
+    c = mix3(c, G.pzD, sm(0.55, 0.7, m) * 0.35);
+    // spring: a green strip at the cliff's foot where the run-off soaks in, and green patches in the gravel
+    const foot = sm(9, 4, z - fz) * sm(1, 3, z - fz);
+    c = mix3(c, mix3(G.spring, G.springD, sm(0.4, 0.7, n)), foot * sm(0.3, 0.55, fbm(nC, x * 0.12, z * 0.3, 2)) * 0.85);
+    c = mix3(c, G.spring, sm(0.64, 0.76, fbm(nC, x * 0.08 + 3, z * 0.08, 3)) * 0.3 * sm(100, 90, z));
+    // the slope toward the camera: dry orange-brown earth, darker patches of low growth, green in the hollows
+    const edgeZ = 98 + (fbm(nA, x * 0.03, 7.7, 3) - 0.5) * 14;
+    const plaza = sm(-118, -100, x) * sm(150, 128, x) * sm(edgeZ + 14, edgeZ - 10, z);
+    // soft, fine-grained mottling (no broad blots): earth, a little paler dust, low growth in streaks down the slope
+    let mc = mix3(G.mud, G.mudD, sm(0.3, 0.75, fbm(nB, x * 0.35, z * 0.35, 3)) * 0.6);
+    mc = mix3(mc, G.grav, sm(0.35, 0.8, n) * 0.45);
+    mc = mix3(mc, G.growth, sm(0.45, 0.75, fbm(nB, x * 0.4 + 2, z * 0.12, 3)) * 0.35);
+    mc = mix3(mc, G.spring, sm(0.62, 0.8, fbm(nC, x * 0.25 + 7, z * 0.25, 3)) * 0.2);
     c = mix3(mc, c, plaza);
-    c = mix3(c, G.soil, sm(150, 260, z) * 0.4);
+    c = mix3(c, G.path, walks * 0.85);
+    // the terrace top: compacted grey-beige gravel, worn paler down its middle
+    { const t = sm(0.3, 0.95, LD.terrace(x, z)) * (0.75 + 0.25 * fbm(nB, x * 0.2, z * 0.2, 2)); c = mix3(c, mix3(G.pzD, G.pz, sm(0.35, 0.65, fbm(nC, x * 0.3, z * 0.3, 3))), t * 0.9); }
+    c = mix3(c, G.soil, sm(170, 280, z) * 0.35);
     // the far plain: fields, fallow and a few green strips
-    const far = sm(180, 320, Math.hypot(x, z - 100));
+    const far = sm(200, 340, Math.hypot(x, z - 100));
     c = mix3(c, mix3(G.field, G.soil, sm(0.4, 0.6, fbm(nB, x * 0.004, z * 0.009, 2))), far * 0.8);
     c = mix3(c, G.green, far * sm(0.62, 0.7, fbm(nA, x * 0.003 + 4, z * 0.01, 2)) * 0.7);
     if (era === 'today' && LD.pitD(x, z) < 0.5) c = G.pit;

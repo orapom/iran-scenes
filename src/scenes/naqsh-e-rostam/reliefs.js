@@ -124,7 +124,7 @@ const DRAW = {
 
 export function reliefs(dressed, patch) {
   const t0 = performance.now(), grp = new Group(), PPM = 40;
-  const C = { stone: hex(0xdfd2bb), warm: hex(0xd8c4a4), grey: hex(0xc2bbaf), streak: hex(0x84705a), foot: hex(0x9d8a70) };
+  const C = { stone: hex(0xe0c4a0), warm: hex(0xd9b48b), grey: hex(0xc4b29b), streak: hex(0x7a6350), foot: hex(0x9d8268) };
   for (const P of PANELS) {
     const NH = P.niche ? P.niche[2] : 0, HT = P.h + NH, K = kit(P.w, HT, PPM, 5000 + P.x | 0); K.h = P.h;
     K.fill(0); DRAW[P.id](K);
@@ -159,7 +159,7 @@ export function reliefs(dressed, patch) {
     g.setIndex(new Uint32BufferAttribute(idx, 1)); g.computeVertexNormals();
     const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, normalMap: nmap });
     mat.map = dressed.map.clone(); mat.map.channel = 1; mat.map.needsUpdate = true;
-    mat.color.setScalar(1.25);
+    mat.color.setRGB(1.14, 1.0, 0.84);
     const m = new Mesh(g, patch(mat, 'relief'));
     m.position.set(P.x, P.y, faceZ(P.x) + 0.6 - P.d); m.castShadow = m.receiveShadow = true;
     grp.add(m);

@@ -36,4 +36,4 @@ export const PANELS = [
   { id: 'blank', x: 88, w: 8.6, h: 5.0, y: 0.6, d: 1.1 },          // the large framed panel left blank
 ];
 
-export const CAM = { x: 6, y: 4.3, z: 146, lookX: -8, lookY: 22, lookZ: 0, fov: 46 };
+export const CAM = { x: 18, y: 11.5, z: 182, lookX: 12, lookY: 25, lookZ: 0, fov: 46 };

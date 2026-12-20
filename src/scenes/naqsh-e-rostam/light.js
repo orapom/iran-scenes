@@ -87,6 +87,13 @@ export function patchNight(mat, U, extra = {}) {
           wpN = instanceMatrix * wpN;
         #endif
         vWPos = (modelMatrix * wpN).xyz;`);
+    if (extra.baked) { // the light baked per vertex into 'nightL' (static meshes; see bakeNight in the scene file)
+      sh.uniforms.uNight = U.uNight;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 nightL; varying vec3 vNL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNL = nightL;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight; varying vec3 vNL;')
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse += diffuseColor.rgb * vNL * uNight * ' + (extra.gain ?? 1).toFixed(2) + ';');
+      return;
+    }
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + DECL(U.uLN.value))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (uNight > 0.01) {
@@ -94,7 +101,7 @@ export function patchNight(mat, U, extra = {}) {
           reflectedLight.directDiffuse += diffuseColor.rgb * nightLight(vWPos, nW) * uNight * ${(extra.gain ?? 1).toFixed(2)}${extra.foot ? ' * mix(0.3, 1.0, smoothstep(0.5, 7.0, vWPos.y))' : ''};
         }`);
   };
-  const key = 'night' + (extra.key || mat.uuid);
+  const key = 'night' + (extra.baked ? 'B' : '') + (extra.key || mat.uuid); if (extra.baked) mat.userData.bakeNight = true;
   mat.customProgramCacheKey = () => key;
   return mat;
 }

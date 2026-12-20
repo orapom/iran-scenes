@@ -88,9 +88,9 @@ export function gravelDetail(S = 1024) {
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u = x / S, v = y / S, i = y * S + x;
     const big = fbm(n1, u * 32, v * 32, 4), fine = n2(u * 128, v * 128);
-    h[i] = big * 0.3 + fine * 0.15; a[i] = 1 + (big - 0.5) * 0.14 + (fine - 0.5) * 0.08; w[i] = 0;
+    h[i] = big * 0.08 + fine * 0.12;   // low relief: the packed ground is flat, only the stones stand up a[i] = 1 + (big - 0.5) * 0.14 + (fine - 0.5) * 0.08; w[i] = 0;
   }
-  for (let k = 0; k < 26000; k++) {   // pebbles, from grit to thumb size, a few darker or warmer
+  for (let k = 0; k < 26000 * (S / 1024) * (S / 1024); k++) {   // pebbles, from grit to thumb size, a few darker or warmer
     const x = r() * S, y = r() * S, rad = 0.6 + Math.pow(r(), 3) * 4.5, tone = r() < 0.15 ? 0.7 : r() < 0.3 ? 1.12 : 0.95 + r() * 0.1, warm = r() < 0.2;
     const x0 = Math.floor(x - rad - 1), x1 = Math.ceil(x + rad + 1), y0 = Math.floor(y - rad - 1), y1 = Math.ceil(y + rad + 1);
     for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {

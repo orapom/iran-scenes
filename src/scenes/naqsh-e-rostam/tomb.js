@@ -231,9 +231,9 @@ export function tombs(era, dressed, U, patch) {
   const index = new Uint32BufferAttribute(new Uint32Array(idx), 1);
   const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, map: dressed.map, normalMap: nmap });
   mat.map = dressed.map.clone(); mat.map.channel = 1; mat.map.needsUpdate = true;
-  mat.color.setScalar(1.3);   // the dressed facades read as pale as the sunlit rock round them (cm_pan4)
+  mat.color.setRGB(1.16, 1.0, 0.84);   // the dressed facades read as pale as the sunlit rock round them (cm_pan4)
   patch(mat, 'tomb');
-  const C = { stone: hex(0xe2d7c2), warm: hex(0xdccbad), grey: hex(0xc6bfb3), streak: hex(0x7f6c58), black: hex(0x0d0b0a), blue: hex(0x5a7f9c), red: hex(0xa0563f), green: hex(0x7c8c63), bronze: hex(0x5a4a34), dust: hex(0xd3c5aa), rock: hex(0xd9cbb2), rockG: hex(0xc4bcae) };
+  const C = { stone: hex(0xe2c7a4), warm: hex(0xdbb68e), grey: hex(0xc6b39c), streak: hex(0x6e5a48), black: hex(0x0d0b0a), blue: hex(0x5a7f9c), red: hex(0xa0563f), green: hex(0x7c8c63), bronze: hex(0x5a4a34), dust: hex(0xd6bb98), rock: hex(0xc9ab8c), rockG: hex(0xb3a493) };
   const group = new Group();
   for (const T of TOMBS) {
     const r = rng(T.id.length * 977 + Math.round(T.x)), nS = noise2(Math.round(T.x * 7 + 900), 64), nG = noise2(Math.round(T.x * 7 + 901), 64);
@@ -252,8 +252,10 @@ export function tombs(era, dressed, U, patch) {
         c = mix3(c, C.streak, sm(1.5, 0, v) * 0.35);
       }
       // occlusion in the hollows
-      const ao = Math.min(1, Math.max(0.3, 1 + cv * 2.2));
+      const ao = Math.min(1, Math.max(0.22, 1 + cv * 3.0));
       let lum = ao;
+      // the portico: the back wall behind the four columns lies in deep shade under the entablature (cm_pan4, web_48098749143)
+      if (v > B1 && v < B1 + 6.3 && Math.abs(u) < ANT && zz < ZB + 0.14) lum *= 0.14 + 0.12 * sm(B1 + 5.5, B1 + 0.5, v);   // darkest under the beam, a little light bounced up from the sill
       if (v > B1 && v < B2 && zz < ZB - 0.02 && Math.abs(u) < 1) { // the opening (today) / the door (complete)
         if (era === 'today' && zz < -1.6) { c = C.black; lum = 1; }
         else if (era === 'complete' && v - B1 < DOOR.open) c = C.bronze;
@@ -279,7 +281,7 @@ export function tombs(era, dressed, U, patch) {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setAttribute('uv1', new Float32BufferAttribute(uv1, 2));
     g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setIndex(index); g.computeVertexNormals();
-    const m = new Mesh(g, mat); m.position.set(T.x, T.y, T.z); m.rotation.y = T.rot; m.castShadow = m.receiveShadow = true;
+    const m = new Mesh(g, mat); m.position.set(T.x, T.y, T.z); m.rotation.y = T.rot; m.scale.set(1.05, 1.05, 1);   // within the survey's tolerance; the photos read the crosses at 0.45 of the cliff m.castShadow = m.receiveShadow = true;
     group.add(m);
   }
     return { group, ms: Math.round(performance.now() - t0) };
