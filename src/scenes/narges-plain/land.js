@@ -27,7 +27,7 @@ function soilTexture(S = 512) {
     const c1 = Math.abs(crack(x / S * 24, y / S * 24) - 0.5), c2 = Math.abs(crack2(x / S * 48, y / S * 48) - 0.5);
     const cr = Math.min(1, Math.min(c1 / 0.035, 1) * (0.6 + 0.4 * Math.min(c2 / 0.04, 1)));
     const i = y * S + x, b = bits[i];
-    const h = f * 0.75 + cr * 0.08 + (b > 0.9 ? 0.12 : b > 0.4 ? 0.04 : 0);
+    const h = f * 0.75 + cr * 0.03 + (b > 0.9 ? 0.12 : b > 0.4 ? 0.04 : 0);
     data[i * 4] = f * 255; data[i * 4 + 1] = cr * 255; data[i * 4 + 2] = b * 255; data[i * 4 + 3] = Math.min(1, h) * 255;
   }
   const t = new DataTexture(data, S, S); t.wrapS = t.wrapT = RepeatWrapping; t.generateMipmaps = true;
@@ -63,22 +63,34 @@ export function makeLand() {
     // the stony rangeland behind: rises from ~80 m, higher on the right, a low saddle left of centre
     const a = Math.atan2(x, -z) / DEG;
     const side = 0.35 + 0.65 * smooth(-30, 35, a) + 0.25 * fbm2(nA, a * 0.03, 1.7, 2);
-    h += smooth(62, 300, r) * (10 + 4 * fbm2(nB, x * 0.006, z * 0.006, 3)) * side;
+    h += smooth(58, 210, r) * (11 + 4 * fbm2(nB, x * 0.006, z * 0.006, 3)) * side;   // (p-002: the low warm stony rise)
     h += smooth(90, 300, r) * 2.2 * fbm2(nE, x * 0.03, z * 0.03, 3);
     // and falls away again into the valley floor before the ridges
     h -= smooth(380, 520, r) * 10;
     return h;
   }
-  // 0..1: how thickly the narcissus grows here
-  function field(x, z) {
+  // 0..1: how thickly the narcissus plants (leaves) grow here
+  function cover(x, z) {
     const r = Math.hypot(x, z), e = edge(x, z);
-    let d = 1 - smooth(e - 10, e + 2, r);
+    // the edge thins out raggedly, deeper in some places than others (p-004: no level line where the field ends)
+    let d = 1 - smooth(e - 12 - 10 * Math.max(0, nB(x * 0.05, z * 0.05)), e + 2, r);
     const patch = fbm2(nD, x * 0.09 + 4, z * 0.09, 3);                      // thinner patches, grassy openings
     d *= MathUtils.clamp(0.95 + patch * 1.1, 0.12, 1);
-    // (the old trodden path is closed: the photographs from this side show the field unbroken)
     return MathUtils.clamp(d, 0, 1);
   }
-  return { height, field, edge, pathDist, PATH };
+  // 0..1: how many of those plants flower: across the far field broad dark leafy pockets where few do (p-004)
+  function bloom(x, z) {
+    const r = Math.hypot(x, z);
+    const pocket = fbm2(nE, x * 0.06 + 9, z * 0.11 - 3, 3);
+    let b = MathUtils.lerp(1, MathUtils.clamp(0.6 + pocket * 2.4, 0.1, 1), smooth(12, 28, r));
+    // far off, depth stacks on the screen, so pockets that vary with depth average out into a level white line:
+    // there the leafy stretches run along the azimuth (wide gaps in the far band, as in p-004)
+    const az = fbm2(nC, Math.atan2(x, -z) * 13 + 2, 0.4 + r * 0.006, 3);
+    b *= MathUtils.lerp(1, MathUtils.clamp(0.3 + az * 3.0, 0.0, 1), smooth(15, 30, r));
+    return b;
+  }
+  const field = (x, z) => cover(x, z) * bloom(x, z);
+  return { height, field, cover, bloom, edge, pathDist, PATH };
 }
 
 // ------------------------------------------------------------------ the ground mesh (a polar grid round the camera)
@@ -102,7 +114,7 @@ export function groundMesh(L) {
   const g = polarGrid(0.2, 560, 300, -70 * DEG, 70 * DEG, 260, L.height);
   // per vertex: how thick the field is (for the shade under the leaves) and how far the path is
   const p = g.attributes.position, n = p.count, fa = new Float32Array(n), pa = new Float32Array(n);
-  for (let i = 0; i < n; i++) { const x = p.getX(i), z = p.getZ(i); fa[i] = L.field(x, z); pa[i] = L.pathDist(x, z); }
+  for (let i = 0; i < n; i++) { const x = p.getX(i), z = p.getZ(i); fa[i] = L.cover(x, z); pa[i] = L.pathDist(x, z); }
   g.setAttribute('aField', new Float32BufferAttribute(fa, 1)); g.setAttribute('aPath', new Float32BufferAttribute(pa, 1));
   const m = new MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
   const gtex = soilTexture();
@@ -122,7 +134,7 @@ export function groundMesh(L) {
         // silty alluvial soil, pale and dry on top
         vec3 soil = mix(vec3(0.30, 0.245, 0.18), vec3(0.45, 0.38, 0.29), n1);
         soil *= 0.82 + 0.3 * t1.r;
-        soil *= mix(0.86, 1.0, t1.g);                                                   // crust cracks
+        soil *= mix(0.95, 1.0, t1.g);                                                   // crust cracks (faint: LATER)
         float near = 1.0 - smoothstep(6.0, 16.0, r);
         soil = mix(soil, vec3(0.46, 0.42, 0.36) * (0.8 + 0.3 * t1.r), step(0.75, t1.b) * near * 0.6);   // limestone pebbles
         soil = mix(soil, vec3(0.42, 0.32, 0.18) * (0.8 + 0.4 * t1.r), step(0.35, t1.b) * step(t1.b, 0.65) * 0.5);  // dry leaves, straw
@@ -141,6 +153,7 @@ export function groundMesh(L) {
         vec3 rl = mix(vec3(0.50, 0.45, 0.35), vec3(0.66, 0.60, 0.49), t2.r);
         rl = mix(rl, vec3(0.34, 0.36, 0.19), smoothstep(0.5, 0.8, t2.a) * 0.55);
         rl *= 0.85 + 0.25 * t1.r;
+        rl = mix(rl, vec3(0.74, 0.68, 0.57), step(0.75, t1.b) * 0.5);                    // loose limestone stones
         c = mix(c, rl, range * (1.0 - vField));
         diffuseColor.rgb = c;
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
@@ -152,7 +165,7 @@ export function groundMesh(L) {
           vec3 pv = -vViewPosition, dpx = dFdx(pv), dpy = dFdy(pv);
           vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx); float det = dot(dpx, r1);
           vec3 grad = sign(det) * (dFdx(hb) * r1 + dFdy(hb) * r2);
-          normal = normalize(abs(det) * normal - grad * 0.03 * k);
+          normal = normalize(abs(det) * normal - grad * 0.018 * k);
         }`);
   };
   const mesh = new Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = 2; // after the plants that hide most of it

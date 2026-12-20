@@ -146,3 +146,5 @@ softer borders between land types, stripes on close mountains, calmer opening vi
 Status 16 Dec, 17:30: the map's finishing round is published (soft borders, natural lakes, every name checked to stand on its own place). No job running.
 Left for later: in the far region view the Caspian and Sea of Oman names give way to pins; the lower Helmand is drawn by hand with straight pieces.
 Next scene: imam-reza-shrine, from 23 Dec (one scene a week; the map any time).
+- 19 Dec 13:40: Imam Reza Shrine published (built, Codex review, one refine). Leftovers in the kit's imam-reza-shrine/LATER.md. Ferdowsi in its statue round. Pishkuh (city view from the park slope) added to places, not built.
+- 20 Dec 08:30: Narges plain refined after Codex (white folded tepals, konar in loose groups), published; run on the main account with the owner's yes (5 % of its week).

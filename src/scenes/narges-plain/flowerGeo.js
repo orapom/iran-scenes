@@ -45,7 +45,7 @@ function tepalShape(v) {
 // lod 0: full detail (for the clumps nearest the camera); 1: fewer rows; fade 0..1: how far the flower has gone over
 export function flowerGeometry(seed, lod = 0, fade = 0) {
   const r = rng(seed), B = new Builder();
-  const NV = lod ? 2 : 6, NU = lod ? 2 : 5;
+  const NV = lod ? 2 : 6, NU = lod ? 2 : 6;
   const cm = 0.01;
   const shrink = 1 - 0.22 * fade;
   for (let k = 0; k < 6; k++) {
@@ -57,6 +57,10 @@ export function flowerGeometry(seed, lod = 0, fade = 0) {
     const curl = (0.08 + r() * 0.12) * (1 + fade);                          // edges curled forward
     const reflex = (0.05 + r() * 0.1) + fade * 0.9;                        // tip bent back (much more when fading)
     const crumple = fade * 0.25;
+    // (k026, k004: each tepal is folded a little along its midrib and its blade waves, so the two halves catch the
+    // light differently; outer and inner tepals sit at slightly different angles)
+    const fold = (0.06 + r() * 0.08) * (outer ? 1 : 1.3), wave = (r() - 0.5) * 0.12, wph = r() * 6;
+    const cup = outer ? 0.0 : 0.05;                                         // inner ones cup forward a little more
     const ct = Math.cos(th), st = Math.sin(th);
     B.grid(NU, NV, (i, j) => {
       const u = i / NU * 2 - 1, v = j / NV;
@@ -65,6 +69,7 @@ export function flowerGeometry(seed, lod = 0, fade = 0) {
       // forward (z) at the claw where the tepals rise from the tube, then flat, the tip reflexed back
       let z = z0 + 0.12 * cm * Math.pow(1 - v, 2) - reflex * cm * v * v + curl * cm * u * u * tepalShape(v);
       z += crumple * cm * Math.sin(v * 9 + u * 3 + k) * v;
+      z += fold * cm * Math.abs(u) * tepalShape(v) * Math.min(1, v * 3) + cup * cm * v + wave * cm * Math.sin(u * 2.2 + wph) * v * v;
       // twist about the blade's own axis
       const a = twist * v, lat = hw * Math.cos(a) - (z - z0) * 0.0 + 0, dz = hw * Math.sin(a);
       const x = rho * ct - lat * st, y = rho * st + lat * ct;

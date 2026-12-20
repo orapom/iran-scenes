@@ -17,19 +17,27 @@ const SUN_NDC = [-0.5, 0.74];
 const LIGHT = { az: -34, el: 22 };      // the light we shade with: from the sun's side, ahead and to the left
 const CAM = { pos: new Vector3(0, 0.62, 0), fov: 44, pitch: -4.6 };
 
-// the konar trees, by azimuth (degrees, + to the right) and distance (m), from the field photographs (p-004, k084):
-// shrubby rounded trees 3-7 m tall standing close together like a loose hedge across the far side of the field,
-// different sizes side by side, a few gaps where the low stony rise behind shows through; one tree near on the left.
-const TREES = [{ az: -47, d: 12.5, h: 6.2, spread: 1.05, bare: false }];
+// the konar trees, by azimuth (degrees, + to the right) and distance (m), from the field photographs (p-004, k084,
+// p-002): shrubby rounded trees 2-7.5 m tall of very different sizes, standing in loose groups at different depths
+// (some well into the meadow, most 25-45 m out, more behind), with gaps where the low stony rise shows through, and
+// a few single low konar bushes out in the flowers; one tree near on the left.
+const TREES = [{ az: -47, d: 12.5, h: 6.2, spread: 0.85, bare: false }];
 { let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  // front row: one tree every ~4-7 degrees, nearer and farther, gaps at the stony rise (left of centre and right)
-  for (let az = -64; az < 64; az += 3.5 + rnd() * 3.5) {
-    if ((az > -24 && az < -15) || (az > 33 && az < 39)) continue;
-    const tall = rnd();
-    TREES.push(tall < 0.22 ? { az, d: 27 + rnd() * 14, h: 1.8 + rnd() * 1.4, kind: 'bush' } : { az, d: 28 + rnd() * 14, h: 3.2 + tall * tall * 4.0, spread: 0.85 + rnd() * 0.35 });
+  const size = () => { const k = rnd(); return k < 0.32 ? { h: 1.6 + rnd() * 1.6, kind: 'bush' } : k < 0.8 ? { h: 3.0 + rnd() * 2.2 } : { h: 5.2 + rnd() * 2.3 }; };
+  // groups: a group every 7-16 degrees, 1-4 trees in it, its depth wandering between 24 and 50 m
+  for (let az = -66; az < 66;) {
+    const n = 1 + Math.floor(rnd() * 4.6), d0 = 25 + rnd() * 22;
+    for (let k = 0; k < n; k++) {
+      const t = size(); TREES.push({ az: az + k * (2 + rnd() * 2.5), d: d0 + (rnd() - 0.5) * 9, spread: 0.75 + rnd() * 0.55, ...t });
+    }
+    az += n * 3.2 + 1.5 + rnd() * 6;
+    if (az > -26 && az < -14) az = -13 + rnd() * 2;   // the gap where the stony rise shows, left of centre
+    if (az > 30 && az < 38) az = 38;
   }
-  // behind them, more konar in a loose woodland, the band several trees deep
-  for (let k = 0; k < 17; k++) { const az = -64 + k * 7.8 + (rnd() - 0.5) * 5; if (az > -27 && az < -12) continue; TREES.push({ az, d: 48 + rnd() * 24, h: 3.8 + rnd() * 2.8 }); }
+  // single low konar bushes out in the meadow (k084, p-002)
+  for (const [az, d] of [[-30, 19], [9, 23], [24, 17.5], [44, 21]]) TREES.push({ az: az + (rnd() - 0.5) * 3, d: d + rnd() * 3, h: 1.3 + rnd() * 1.1, kind: 'bush' });
+  // behind them, more konar in a loose woodland at all depths
+  for (let k = 0; k < 15; k++) { const az = -64 + k * 9 + (rnd() - 0.5) * 7; if (az > -27 && az < -12) continue; TREES.push({ az, d: 52 + rnd() * 34, h: 2.5 + rnd() * 4.5, kind: rnd() < 0.3 ? 'bush' : 'tree' }); }
 }
 for (const t of TREES) { t.x = Math.sin(t.az * DEG) * t.d; t.z = -Math.cos(t.az * DEG) * t.d; }
 

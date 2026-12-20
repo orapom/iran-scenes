@@ -111,13 +111,13 @@ function foliageMaterial(map) {
     sh.fragmentShader = hazeFrag(sh.fragmentShader)
       .replace('#include <common>', '#include <common>\nvarying float vShade; varying vec3 vW;')
       .replace('#include <color_fragment>', `#include <color_fragment>
-        diffuseColor.rgb *= vShade * 1.15;
+        diffuseColor.rgb *= vShade * 1.3;
         float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), 0.35);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), 0.45);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.7, 0.8, 1.0), 0.75 * uNight);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float back = pow(clamp(dot(normalize(vW - cameraPosition), uSunDir), 0.0, 1.0), 4.0);
-        totalEmissiveRadiance += diffuseColor.rgb * uSunCol * vec3(0.95, 1.0, 0.88) * (0.55 + back * 0.4) * (1.0 - uNight);
+        totalEmissiveRadiance += diffuseColor.rgb * uSunCol * vec3(0.95, 1.0, 0.88) * (1.0 + back * 0.4) * (1.0 - uNight);
         totalEmissiveRadiance += diffuseColor.rgb * vec3(0.05, 0.06, 0.09) * uNight;`);
   };
   return m;
@@ -148,14 +148,16 @@ function barkMaterial() {
 // the outer part of every branch.
 function growTree(r, base, H, spread, kind, wood, clumps) {
   const segs = [], bush = kind === 'bush';
-  const W = H * (bush ? 0.62 : 0.5) * spread * (0.85 + r() * 0.3);       // crown half-width
+  const W = H * (bush ? 0.62 : 0.36 + r() * 0.26) * spread * (0.85 + r() * 0.3);       // crown half-width
   const cy = H * (bush ? 0.5 : 0.55) * (0.92 + r() * 0.12), ry = H - cy;   // crown centre height, half-height
   const cen = base.clone().add(new Vector3(0, cy, 0));
   // the crown's shell is not an ellipsoid: lumps and dents, a flatter side
-  const lump = [r() * 6, r() * 6, 0.16 + r() * 0.14];
+  const lump = [r() * 6, r() * 6, 0.2 + r() * 0.18, r() * 6, 0.1 + r() * 0.12, r() < 0.5 ? 2 : 3];
   const shell = (a, el, k = 1) => {
-    const f = (1 + lump[2] * Math.sin(a * 3 + lump[0]) * Math.cos(el * 2 + lump[1])) * k;
-    return cen.clone().add(new Vector3(Math.sin(a) * Math.cos(el) * W * f, Math.sin(el) * ry * f, -Math.cos(a) * Math.cos(el) * W * f));
+    // big lobes, smaller bumps, and a side that leans out further (ragged, not round: LATER, p-004)
+    const f = (1 + lump[2] * Math.sin(a * lump[5] + lump[0]) * Math.cos(el * 2 + lump[1]) + lump[4] * Math.sin(a * 7 + el * 5 + lump[3]));
+    const f2 = Math.min(1.3, Math.max(0.65, f)) * k;
+    return cen.clone().add(new Vector3(Math.sin(a) * Math.cos(el) * W * f2, Math.sin(el) * ry * f2, -Math.cos(a) * Math.cos(el) * W * f2));
   };
   const maxD = bush ? 3 : 4;
   const grow = (p0, target, rad, depth, a, el) => {
@@ -163,7 +165,9 @@ function growTree(r, base, H, spread, kind, wood, clumps) {
     for (let k = 1; k <= n; k++) {
       const last = pts[pts.length - 1]; d.copy(target).sub(last); const rem = d.length(); d.normalize();
       d.x += (r() - 0.5) * 0.55; d.y += (r() - 0.45) * 0.35; d.z += (r() - 0.5) * 0.55; d.normalize();
-      pts.push(last.clone().addScaledVector(d, rem / (n - k + 1)));
+      const np = last.clone().addScaledVector(d, rem / (n - k + 1));
+      np.y = Math.min(np.y, base.y + H * 1.04);                    // nothing pokes out above the crown
+      pts.push(np);
     }
     segs.push({ pts, r0: rad, r1: rad * 0.62 });
     const end = pts[pts.length - 1];
@@ -252,11 +256,14 @@ export function scrubBand(L, { r0 = 44, r1 = 95 } = {}) {
     const az = (-62 + 124 * r()) * DEG, rr = r0 + (r1 - r0) * Math.pow(r(), 1.3);
     const edge = L.edge(Math.sin(az) * rr, -Math.cos(az) * rr);
     if (rr < edge - 2 || rr > edge + 18) continue;
+    // in patches, not a strip (p-004 right, p-002): dense here, thin or missing there
+    const pa = Math.sin(az / DEG * 0.21 + 1.3) * 0.5 + Math.sin(az / DEG * 0.53 + 4.1) * 0.35 + Math.sin(az / DEG * 1.31) * 0.2;
+    if (r() > 0.18 + 0.82 * MathUtils.smoothstep(pa, -0.35, 0.35)) continue;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, y = L.height(x, z);
-    const s = 2.2 + r() * 1.6;
+    const s = (1.3 + r() * 2.0) * (0.75 + 0.45 * MathUtils.smoothstep(pa, -0.5, 0.6));
     list.push({ p: new Vector3(x, y + s * 0.38, z), cen: new Vector3(x, y, z), size: s, root: new Vector3(x, y, z), h: s });
   }
-  return clumpsMesh(list, foliageMaterial(foliageTexture(57, 'scrub')), r, ['#b48e90', '#a8868b', '#bc9a9c', '#a38186', '#b49490'], true);
+  return clumpsMesh(list, foliageMaterial(foliageTexture(57, 'scrub')), r, ['#a07c74', '#94746e', '#a8887c', '#8e706c', '#9c8074', '#887a6e'], true);
 }
 
 export function rangeBushes(L, { r0 = 95, r1 = 520, n = 700 } = {}) {
