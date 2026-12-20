@@ -27,8 +27,17 @@
 // Measured from cm-04 (guards, frontal, 1350 px a metre at the figures): figure 0.92 m sole to hat top, step 0.31-0.44
 // m between figures, shield 0.30 m wide; the cut walls show 5-11 mm wide in its slanting light; depth from the
 // raking cm-03: the faces stand 7-10 cm proud, the hands and shields over the body a few cm more.
-import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, ClampToEdgeWrapping, BufferGeometry, Float32BufferAttribute } from 'three';
+import { DataTexture, DataUtils, RGFormat, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, ClampToEdgeWrapping, BufferGeometry, Float32BufferAttribute } from 'three';
 import { rnd } from './apadana-plan.js';
+import { personSolids, beastSolids, SCULPTED_BEASTS, figKey } from './apadana-figures.js';
+import { sculptHeight } from './apadana-sculpt.js';
+
+// pass 4: the people and the larger beasts are sculpted (apadana-figures.js, apadana-sculpt.js), not drawn: drawRow
+// records each as a placement (FIGS: kind, the figure's params, its foot in the atlas, its direction and scale), the
+// workers turn each kind into a height map, and finish() stamps them into the atlas; the near window shows the same
+// figures as meshes. Until the height maps arrive (a second or two after start) the rows show only the drawn parts.
+export const FIGS = [];
+let RECORD = false;
 
 export const ATLAS_M = 8, ATLAS_MX = 16, PPM = 256, ATLAS_PX = ATLAS_M * PPM, ATLAS_PXX = ATLAS_MX * PPM, DEPTH = 0.12;
 // the atlas regions in metres: [u0, v0 (from the atlas top), w, h]
@@ -90,7 +99,7 @@ function person(o, pass) {
     else if (hat === 'cap') { curve([[-0.06, 0.73], [-0.065, 0.86], [0.0, 0.895], [0.058, 0.87], [0.062, 0.83], [0.02, 0.84]], H - 0.01); }
     else if (hat === 'fillet') { ell(-0.04, 0.73, 0.045, 0.09, H - 0.02); }
     else if (hat === 'phryg') curve([[-0.06, 0.74], [-0.06, 0.86], [0.0, 0.905], [0.07, 0.9], [0.09, 0.87], [0.05, 0.85], [0.058, 0.83]], H - 0.01);
-    else if (hat === 'tassel') { poly([[-0.045, 0.83], [0.058, 0.83], [0.05, 0.94], [-0.035, 0.94]], H); line([[-0.035, 0.93], [-0.1, 0.86], [-0.11, 0.72]], H - 0.02, 0.014); }
+    else if (hat === 'tassel') { poly([[-0.052, 0.826], [0.062, 0.826], [0.046, 0.925], [-0.028, 0.972], [-0.104, 0.936], [-0.122, 0.9], [-0.072, 0.878]], H); }
     else if (hat === 'turban') curve([[-0.055, 0.82], [-0.065, 0.88], [-0.02, 0.93], [0.045, 0.92], [0.065, 0.87], [0.06, 0.82]], H);
     else if (hat === 'pointed') poly([[-0.05, 0.82], [0.06, 0.82], [0.01, 0.97], [-0.015, 0.97]], H - 0.01);
     else if (hat === 'hood') curve([[-0.065, 0.7], [-0.065, 0.87], [0.0, 0.9], [0.06, 0.87], [0.065, 0.78], [0.04, 0.72], [0.035, 0.68]], H - 0.02);
@@ -154,6 +163,7 @@ function cypress(x, y, h) {
 }
 // a beast walking toward +x: 'horse', 'bull', 'zebu' (humped), 'ram', 'camel', 'dromedary', 'donkey', 'okapi', 'lioness'
 function beast(x, y, s, kind, pass) {
+  if (RECORD && SCULPTED_BEASTS.has(kind)) { if (pass === 0) { const v0 = Math.floor(y - 0.5); FIGS.push({ kind: 'b', k: kind, x, foot: y, dir: 1, s, v0, v1: v0 + 1 }); } return; }
   fig(x, y, 1, s, () => {
     const B = 0.6, big = { ram: 0.72, donkey: 0.8, lioness: 0.78 }[kind] || 1;
     const bh = (kind === 'camel' || kind === 'dromedary' ? 0.5 : kind === 'okapi' ? 0.46 : 0.36) * big, bw = (kind === 'horse' || kind === 'camel' || kind === 'dromedary' ? 0.25 : 0.23) * big;
@@ -270,11 +280,12 @@ const BW = { horse: 0.66, bull: 0.66, zebu: 0.64, camel: 0.76, dromedary: 0.76, 
 // ------------------------------------------------------------------ the rows
 function drawRow(y0, kind, r, pass) {
   const foot = y0 + 0.965;
-  const P0 = (x, o, dir = 1) => fig(x, foot, dir, 1, () => person(o, pass));
-  if (kind === 'guards') for (let x = 0.15, i = 0; x < 15.85; x += 0.44, i++) P0(x, { hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', hold: 'spear', shield: i % 2 === 0, kandys: i % 2 === 1 });
+  const P0 = (x, o, dir = 1) => { if (RECORD) { if (pass === 0) FIGS.push({ kind: 'p', o, x, foot, dir, s: 1, v0: y0, v1: y0 + 1 }); return; } fig(x, foot, dir, 1, () => person(o, pass)); };
+  // the guards (cm-04): Persians with the quiver and the bow over the shoulder, Medes with the gorytos at the hip
+  if (kind === 'guards') for (let x = 0.15, i = 0; x < 15.85; x += 0.44, i++) P0(x, { hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', hold: 'spear', kandys: i % 2 === 1, v: (i >> 1) % 2 });
   else if (kind === 'dign') for (let x = 0.15, i = 0; x < 15.85; x += 0.4, i++) {
     if (i % 11 === 10) { if (pass === 0) cypress(x + 0.06, foot, 0.92); continue; }
-    P0(x, { hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', kandys: i % 2 === 1, hold: i % 3 === 0 ? 'flower' : 'none', back: i % 4 === 1 }, i % 7 === 3 ? -1 : 1);   // now and then one turns back to talk
+    P0(x, { hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', kandys: i % 2 === 1, hold: i % 3 === 0 ? 'flower' : 'none', back: i % 4 === 1, v: (i >> 1) % 2 }, i % 7 === 3 ? -1 : 1);   // now and then one turns back to talk
   }
   else if (kind === 'royal') {
     // the king's horses led by grooms, then his chariots, each a groom at the horses' heads
@@ -339,11 +350,16 @@ export function reliefAtlas() {
   ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, Hh);
   const r = rnd(7.3);
+  // ?apasculpt=0 (tests): the figures drawn as in pass 3, nothing sculpted
+  RECORD = !(typeof location !== 'undefined' && /[?&]apasculpt=0/.test(location.search)); FIGS.length = 0;
   const rows = [[0, 'guards'], [1, 'dign'], [2, 'royal'], [3, 'delegA'], [4, 'delegB'], [5, 'delegC']];
   for (const [y0, k] of rows) drawRow(y0, k, r, 0);
   // the central panel: guards turned toward a blank middle slab at 1.75x, the winged ring between sphinxes over them
   const cFoot = 6 + 1.94;
-  const cg = (i, pass) => { fig(0.55 + i * 0.72, cFoot, 1, 1.75, () => person({ hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', hold: 'spear', shield: i % 2 === 0, kandys: i % 2 === 1 }, pass)); fig(7.45 - i * 0.72, cFoot, -1, 1.75, () => person({ hat: i % 2 ? 'fluted' : 'cap', dress: i % 2 ? 'robe' : 'tunic', hold: 'spear', shield: i % 2 === 1, kandys: i % 2 === 0 }, pass)); };
+  const cg = (i, pass) => {
+    const oa = { hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', hold: 'spear', kandys: i % 2 === 1, v: i >> 1 }, ob = { hat: i % 2 ? 'fluted' : 'cap', dress: i % 2 ? 'robe' : 'tunic', hold: 'spear', kandys: i % 2 === 0, v: 1 - (i >> 1) };
+    if (RECORD) { if (pass === 0) FIGS.push({ kind: 'p', o: oa, x: 0.55 + i * 0.72, foot: cFoot, dir: 1, s: 1.75, v0: 6, v1: 8 }, { kind: 'p', o: ob, x: 7.45 - i * 0.72, foot: cFoot, dir: -1, s: 1.75, v0: 6, v1: 8 }); return; }
+    fig(0.55 + i * 0.72, cFoot, 1, 1.75, () => person(oa, pass)); fig(7.45 - i * 0.72, cFoot, -1, 1.75, () => person(ob, pass)); };
   for (let i = 0; i < 4; i++) cg(i, 0);
   sphinx(2.75, 6.3, 0.32, 0); ctx.save(); ctx.translate(5.25 * P, 0); ctx.scale(-1, 1); ctx.translate(-5.25 * P, 0); sphinx(5.25, 6.3, 0.32, 0); ctx.restore();
   wingedRing(4.0, 6.17, 0.9);
@@ -376,48 +392,118 @@ export function reliefAtlas() {
   ctx.fillStyle = g(0.05); ctx.fillRect(3.45 * P, 6.55 * P, 1.1 * P, 1.4 * P);
   // the weathering: pits
   for (let i = 0; i < 7000; i++) { const x = r() * W, y = r() * Hh, rr = 0.5 + r() * r() * 2.0; ctx.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.25})`; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
-  // the losses: chips and flakes off the figures' edges and faces (photos: pale fresh breaks, the carving's face gone
-  // to a rough lower level), and the long hairline cracks running through the slabs
-  const img = ctx.getImageData(0, 0, W, Hh), px = img.data, data = new Uint8Array(N), brk = new Uint8Array(N);
-  for (let i = 0; i < N; i++) data[i] = px[i * 4];
-  const flake = (cx, cy, rad, floor) => {
-    const n = 9, rs = Array.from({ length: n }, () => 0.45 + r() * 0.7);
-    const x0 = Math.max(0, cx - rad * 1.2 | 0), x1 = Math.min(W - 1, cx + rad * 1.2 | 0), y0 = Math.max(0, cy - rad * 1.2 | 0), y1 = Math.min(Hh - 1, cy + rad * 1.2 | 0);
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const dx = x - cx, dy = y - cy, an = (Math.atan2(dy, dx) / (Math.PI * 2) + 1) * n, i0 = Math.floor(an) % n, ft = an - Math.floor(an);
-      const lim = rad * (rs[i0] * (1 - ft) + rs[(i0 + 1) % n] * ft);
-      if (dx * dx + dy * dy < lim * lim) { const i = y * W + x; const fl = floor + (data[i] - floor) * 0.15 * ((x * 7 + y * 13) % 5) / 5; if (data[i] > fl) { data[i] = fl; brk[i] = 255; } }
+  // everything drawn: the base heights (R). finish() makes the atlas from them: the sculpted figures stamped in (when
+  // their height maps are in), then the losses: chips and flakes off the figures' edges and faces (photos: pale fresh
+  // breaks, the carving's face gone to a rough lower level), a face lost here and there, and the long hairline cracks
+  const img = ctx.getImageData(0, 0, W, Hh), px = img.data, base = new Uint8Array(N), data = new Uint8Array(N), brk = new Uint8Array(N), fid = new Uint16Array(N), fine = new Uint16Array(N);
+  // the texture: R the height, G a fresh break, as half floats (the sculpted bodies' smooth slopes need more than 8 bits:
+  // 8-bit heights read as contour terraces in raking light), its mipmaps made here (no float render target needed)
+  const ENC = new Uint16Array(65536), DEC = new Float32Array(65536);
+  for (let i = 0; i < 65536; i++) { ENC[i] = DataUtils.toHalfFloat(i / 65535); DEC[i] = DataUtils.fromHalfFloat(i); }
+  const mips = []; for (let w = W, h = Hh; ; w = Math.max(1, w >> 1), h = Math.max(1, h >> 1)) { mips.push({ data: new Uint16Array(w * h * 2), width: w, height: h }); if (w === 1 && h === 1) break; }
+  const tex = new DataTexture(mips[0].data, W, Hh, RGFormat, HalfFloatType);
+  tex.mipmaps = mips; tex.generateMipmaps = false;
+  tex.wrapS = RepeatWrapping; tex.wrapT = ClampToEdgeWrapping; tex.minFilter = LinearMipmapLinearFilter; tex.magFilter = LinearFilter; tex.anisotropy = 8;
+  // finish() and its upload are generators: at start-up run through at once, when the height maps land run a slice a
+  // frame (no long stall on the main thread)
+  function* upload() {
+    const L0 = mips[0].data;
+    for (let y = 0; y < Hh; y++) { if (y % 256 === 255) yield; const row = (Hh - 1 - y) * W; for (let x = 0; x < W; x++) {
+      const q = y * W + x, f = fine[q], d = data[q] * 257;
+      L0[(row + x) * 2] = ENC[f && !brk[q] && Math.abs(f - d) <= 300 ? f : d]; L0[(row + x) * 2 + 1] = ENC[brk[q] * 257]; } }
+    for (let k = 1; k < mips.length; k++) {
+      yield;
+      const A = mips[k - 1], B = mips[k], sw = A.width, sh = A.height, a = A.data, b = B.data;
+      for (let y = 0; y < B.height; y++) { if (y % 192 === 191) yield; for (let x = 0; x < B.width; x++) {
+        const x0 = Math.min(sw - 1, x * 2), x1 = Math.min(sw - 1, x * 2 + 1), y0 = Math.min(sh - 1, y * 2), y1 = Math.min(sh - 1, y * 2 + 1);
+        for (let c = 0; c < 2; c++) { const v = (DEC[a[(y0 * sw + x0) * 2 + c]] + DEC[a[(y0 * sw + x1) * 2 + c]] + DEC[a[(y1 * sw + x0) * 2 + c]] + DEC[a[(y1 * sw + x1) * 2 + c]]) * 0.25; b[(y * B.width + x) * 2 + c] = ENC[Math.min(65535, Math.round(v * 65535))]; }
+      } }
     }
-  };
-  for (let i = 0; i < 1400; i++) {
-    let x = 0, y = 0, tries = 0;
-    do { x = r() * W | 0; y = r() * Hh | 0; tries++; } while (data[y * W + x] < 90 && tries < 30);   // mostly on the figures
-    const rad = (0.006 + r() * r() * 0.05) * P, h = data[y * W + x];
-    flake(x, y, rad, h * (0.35 + r() * 0.4));
+    tex.needsUpdate = true;
   }
-  for (let i = 0; i < 70; i++) {   // cracks: a jagged line wandering down (and along) through a register
-    let x = r() * W, y = Math.floor(r() * 6) * P + r() * 0.3 * P, ang = Math.PI / 2 + (r() - 0.5) * 0.8;
-    const L = (0.3 + r() * 1.0) * P;
-    for (let t = 0; t < L; t += 1) {
-      ang += (r() - 0.5) * 0.25; x += Math.cos(ang); y += Math.sin(ang);
-      const xi = x | 0, yi = y | 0; if (xi < 1 || yi < 1 || xi >= W - 1 || yi >= Hh - 1) break;
-      for (const o of [0, 1]) { const j = yi * W + xi + o; data[j] = Math.max(0, data[j] - 30); brk[j] = Math.max(brk[j], 90); }
-      if (r() < 0.015) flake(xi, yi, (0.01 + r() * 0.03) * P, data[yi * W + xi] * 0.4);   // a chip where the crack meets an edge
+  for (let i = 0; i < N; i++) base[i] = px[i * 4];
+  function* finish(maps) {
+    const r = rnd(9.1);
+    data.set(base); brk.fill(0); fid.fill(0); fine.fill(0);
+    for (let fi = 0; fi < FIGS.length; fi++) {
+      const f = FIGS[fi];
+      f.flakes = []; if (fi % 40 === 39) yield;
+      const m = maps && maps.get(f.key); if (!m) continue;
+      const sP = f.s * P, xb = f.x * P + f.dir * m.o[0] * sP, yb = f.foot * P - m.o[1] * sP, ya = f.v0 * P, yz = f.v1 * P, k = 255 / DEPTH;
+      for (let j = 0; j < m.ny; j++) {
+        const Y = Math.floor(yb - (j + 0.5)); if (Y < ya || Y >= yz) continue;
+        for (let i = 0; i < m.nx; i++) {
+          const hv = m.h[j * m.nx + i]; if (hv <= 0.0004) continue;
+          const X = ((Math.floor(xb + f.dir * (i + 0.5)) % W) + W) % W, q = Y * W + X, val = Math.min(255, hv * k);
+          if (val > data[q]) data[q] = Math.round(val);
+          if (val * 257 > fine[q]) fine[q] = Math.round(val * 257);
+          if (val >= base[q] - 1) fid[q] = fi + 1;
+        }
+      }
     }
+    yield;
+    const flake = (cx, cy, rad, floor) => {
+      const n = 9, rs = Array.from({ length: n }, () => 0.45 + r() * 0.7);
+      const x0 = Math.max(0, cx - rad * 1.2 | 0), x1 = Math.min(W - 1, cx + rad * 1.2 | 0), y0 = Math.max(0, cy - rad * 1.2 | 0), y1 = Math.min(Hh - 1, cy + rad * 1.2 | 0);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const dx = x - cx, dy = y - cy, an = (Math.atan2(dy, dx) / (Math.PI * 2) + 1) * n, i0 = Math.floor(an) % n, ft = an - Math.floor(an);
+        const lim = rad * (rs[i0] * (1 - ft) + rs[(i0 + 1) % n] * ft);
+        if (dx * dx + dy * dy < lim * lim) { const i = y * W + x; if (data[i] > floor) { data[i] = floor; brk[i] = 255; } }
+      }
+      // the same break on the sculpted figure under it (its mesh near the camera), in the figure's frame
+      const id = fid[(cy | 0) * W + (cx | 0)];
+      if (id) { const f = FIGS[id - 1]; f.flakes.push({ t: 'flk', c: [(cx / P - f.x) / (f.dir * f.s), (f.foot - cy / P) / f.s], R: rad / P / f.s, rs, fl: floor / 255 * DEPTH, dir: f.dir }); }
+    };
+    // a face lost (photos: here and there a face or a hand broken away)
+    if (maps) FIGS.forEach((f) => { if (f.kind === 'p' && r() < 0.09) flake(f.x * P + f.dir * 0.042 * f.s * P | 0, (f.foot - 0.8 * f.s) * P | 0, (0.032 + r() * 0.02) * f.s * P, 255 * (0.25 + r() * 0.2)); });
+    for (let i = 0; i < 800; i++) {
+      let x = 0, y = 0, tries = 0;
+      do { x = r() * W | 0; y = r() * Hh | 0; tries++; } while (data[y * W + x] < 90 && tries < 30);   // mostly on the figures
+      const rad = (0.005 + r() * r() * r() * 0.05) * P, h = data[y * W + x];
+      flake(x, y, rad, h * (0.35 + r() * 0.4));
+    }
+    for (let i = 0; i < 70; i++) {   // cracks: a jagged line wandering down (and along) through a register
+      let x = r() * W, y = Math.floor(r() * 6) * P + r() * 0.3 * P, ang = Math.PI / 2 + (r() - 0.5) * 0.8;
+      const L = (0.3 + r() * 1.0) * P;
+      for (let t = 0; t < L; t += 1) {
+        ang += (r() - 0.5) * 0.25; x += Math.cos(ang); y += Math.sin(ang);
+        const xi = x | 0, yi = y | 0; if (xi < 1 || yi < 1 || xi >= W - 1 || yi >= Hh - 1) break;
+        for (const o of [0, 1]) { const j = yi * W + xi + o; data[j] = Math.max(0, data[j] - 30); brk[j] = Math.max(brk[j], 90); }
+        if (r() < 0.015) flake(xi, yi, (0.01 + r() * 0.03) * P, data[yi * W + xi] * 0.4);   // a chip where the crack meets an edge
+      }
+    }
+    yield;
+    yield* upload();
   }
-  for (let i = 0; i < N; i++) { px[i * 4] = data[i]; px[i * 4 + 1] = brk[i]; px[i * 4 + 2] = 0; px[i * 4 + 3] = 255; }
-  ctx.putImageData(img, 0, 0);
-  const tex = new CanvasTexture(cv);
-  tex.wrapS = RepeatWrapping; tex.wrapT = ClampToEdgeWrapping; tex.minFilter = LinearMipmapLinearFilter; tex.magFilter = LinearFilter; tex.anisotropy = 8; tex.generateMipmaps = true;
-  const tap = (u, v) => {   // bilinear, u wraps across the atlas
+  for (const _ of finish(null)) ;   // eslint-disable-line no-unused-vars
+  const tapA = (arr, u, v) => {   // bilinear, u wraps across the atlas
     const x = ((u * PPM) % W + W) % W, y = Math.min(Hh - 1.001, Math.max(0, v * PPM));
     const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, x1 = (xi + 1) % W;
-    const a = data[yi * W + xi], b = data[yi * W + x1], c = data[(yi + 1) * W + xi], d = data[(yi + 1) * W + x1];
+    const a = arr(yi * W + xi), b = arr(yi * W + x1), c = arr((yi + 1) * W + xi), d = arr((yi + 1) * W + x1);
     return (a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy) / 255;
   };
-  const sample = (u, v, blur = 0) => blur ? (tap(u, v) * 2 + tap(u - blur, v) + tap(u + blur, v) + tap(u, v - blur) + tap(u, v + blur)) / 6 : tap(u, v);
-  ctx = null;
-  ATLAS = { tex, data, sample, canvas: cv };
+  const full = (i) => data[i];
+  const sample = (u, v, blur = 0) => blur ? (tapA(full, u, v) * 2 + tapA(full, u - blur, v) + tapA(full, u + blur, v) + tapA(full, u, v - blur) + tapA(full, u, v + blur)) / 6 : tapA(full, u, v);
+  // the same with the figures in `present` (figure index + 1) taken out: the ground under the sculpted meshes
+  const sampleG = (u, v, blur, present) => {
+    const ar = (i) => { const id = fid[i]; return id && present.has(id) ? base[i] : data[i]; };
+    return blur ? (tapA(ar, u, v) * 2 + tapA(ar, u - blur, v) + tapA(ar, u + blur, v) + tapA(ar, u, v - blur) + tapA(ar, u, v + blur)) / 6 : tapA(ar, u, v);
+  };
+  ctx = null; RECORD = false;
+  // the height maps of every kind of figure, in the workers; then the atlas made again with them stamped in
+  const maps = new Map(), t0 = performance.now();
+  for (const f of FIGS) { f.key = figKey(f); if (!maps.has(f.key)) maps.set(f.key, f); }
+  const jobs = [...maps.entries()].map(([key, f]) => sculptHeight(f.kind === 'p' ? personSolids(f.o) : beastSolids(f.k), 1 / (PPM * f.s)).then((m) => maps.set(key, m)));
+  const ready = Promise.all(jobs).then(async () => { for (const _ of finish(maps)) await new Promise((r) => setTimeout(r, 0)); ATLAS.stamped = true; ATLAS.stampMs = performance.now() - t0; ATLAS.kinds = maps.size; return ATLAS; });
+  // 1 where a figure in `present` lies within ~1.6 cm (the fine mesh's vertices there drop the atlas' drawn cut, which the
+  // sculpted mesh replaces; its halo would stick out past the mesh's outline as a pixel comb)
+  const nearG = (u, v, present) => {
+    const x0 = Math.floor(((u * PPM) % W + W) % W), y0 = Math.floor(v * PPM);
+    for (let dy = -4; dy <= 4; dy += 2) { const y = y0 + dy; if (y < 0 || y >= Hh) continue;
+      for (let dx = -4; dx <= 4; dx += 2) { const id = fid[y * W + ((x0 + dx) % W + W) % W]; if (id && present.has(id)) return 1; } }
+    return 0;
+  };
+  ATLAS = { tex, data, sample, sampleG, nearG, canvas: cv, ready, stamped: false, figs: FIGS, fid };
   return ATLAS;
 }
 
@@ -432,23 +518,23 @@ export function reliefAtlas() {
 // crisp cuts do not alias into a saw on a 5 cm grid; the shader draws the cut at every pixel).
 export class ReliefBuilder {
   constructor(atlas) { this.A = atlas; this.p = []; this.n = []; this.uv = []; this.t = []; this.k = []; this.sc = []; }
-  panel({ O, T, N, len, bottom, top, reg, uOff = 0, scale = 1, flip = false, step = 0.04, depth = DEPTH, worn = 0, a0 = 0, a1 = null, blur = 0 }) {
+  panel({ O, T, N, len, bottom, top, reg, uOff = 0, scale = 1, flip = false, step = 0.04, depth = DEPTH, worn = 0, a0 = 0, a1 = null, blur = 0, samp = null, hide = null, ny: nyF = 0 }) {
     const A1 = a1 ?? len, span = A1 - a0;
     if (span <= 1e-4) return;
     const cx = step ? Math.max(1, Math.ceil(span / step)) : 1;
     const ny = (a) => step ? Math.max(1, Math.ceil((top(a) - bottom(a)) / step)) : 1;
-    const NY = step ? Math.max(...Array.from({ length: 9 }, (_, i) => ny(a0 + span * i / 8))) : 1;
+    const NY = nyF || (step ? Math.max(...Array.from({ length: 9 }, (_, i) => ny(a0 + span * i / 8))) : 1);
     const [ru0, rv0, rw, rh] = reg;
     const vert = (a, f) => {   // a along, f 0..1 up
       const yb = bottom(a), yt = top(a), y = yb + (yt - yb) * f, hgt = y - yb;
       const ua = flip ? (len - a) : a;
       const au = ru0 + ((uOff + ua * scale) % rw + rw) % rw, av = rv0 + rh - Math.min(rh, hgt * scale);   // atlas metres from the top
       const inside = hgt * scale <= rh + 1e-6;
-      let h = step && inside ? this.A.sample(au, av, blur) : 0;
+      let h = step && inside ? (samp ? samp(au, av, blur) : this.A.sample(au, av, blur)) : 0;
       h *= depth * (1 - worn * 0.5);
       const x = O[0] + T[0] * a + N[0] * h, z = O[2] + T[2] * a + N[2] * h;
       this.p.push(x, y, z); this.n.push(N[0], 0, N[2]); this.uv.push(au / ATLAS_MX, 1 - (inside ? av : rv0) / ATLAS_M);
-      const td = flip ? -1 : 1; this.t.push(T[0] * td, 0, T[2] * td); this.k.push(0); this.sc.push(scale);
+      const td = flip ? -1 : 1; this.t.push(T[0] * td, 0, T[2] * td); this.k.push(hide && inside ? -hide(au, av) : 0); this.sc.push(scale);
     };
     const base = this.p.length / 3, W = cx + 1;
     for (let j = 0; j <= NY; j++) for (let i = 0; i <= cx; i++) vert(a0 + span * i / cx, j / NY);

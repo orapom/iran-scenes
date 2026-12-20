@@ -51,13 +51,16 @@ export function apaMaterial(mode = 'carved', opts = {}) {
     aStreak: { value: opts.streak ?? 0 }, aAtlas: { value: opts.atlas || null }, aTexel: { value: opts.texel ?? [1 / 2048, 1 / 2048] },
     // the near window (relief): where the fine carved mesh stands in, this coarser mesh is cut away (world: centre,
     // the face's along and normal axes, the half length; 0 = none)
-    hC: { value: new Vector3() }, hT: { value: new Vector3(1, 0, 0) }, hN: { value: new Vector3(0, 0, 1) }, hL: { value: 0 } };
+    hC: { value: new Vector3() }, hT: { value: new Vector3(1, 0, 0) }, hN: { value: new Vector3(0, 0, 1) }, hL: { value: 0 }, uFade: { value: 1 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn; attribute float aK; varying float vK;
       #ifdef RELIEF
         attribute vec2 aUv; attribute vec3 aT; attribute float aSc; varying vec2 vUv; varying vec3 vT; varying float vSc;
+      #endif
+      #ifdef SCULPT
+        attribute float aH; attribute float aBrk; varying float vH; varying float vBrk; varying vec3 vFn;
       #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 w4 = vec4(transformed, 1.0); mat3 R = mat3(modelMatrix);
@@ -68,6 +71,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       vK = aK;
       #ifdef RELIEF
         vUv = aUv; vT = normalize(mat3(modelMatrix) * aT); vSc = aSc;
+      #endif
+      #ifdef SCULPT
+        vH = aH; vBrk = aBrk; vFn = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0));
       #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       ${COMMON}
@@ -77,10 +83,16 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #endif
       #ifdef HOLE
         uniform vec3 hC; uniform vec3 hT; uniform vec3 hN; uniform float hL;
+      #endif
+      #ifdef SCULPT
+        varying float vH; varying float vBrk; varying vec3 vFn; uniform float uFade;
       #endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       #ifdef HOLE
         if (hL > 0.0) { vec3 hd = vWp - hC; if (abs(dot(hd, hT)) < hL && abs(dot(hd, hN)) < 0.3) discard; }
+      #endif
+      #ifdef SCULPT
+        if (uFade < 0.999 && h2(floor(gl_FragCoord.xy) + 0.37) > uFade) discard;   // fading in over the carving
       #endif
       float ssh = 1.0;
       vec3 Ng = normalize(vWn);
@@ -89,6 +101,10 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       vec3 T0 = abs(Ng.y) > 0.75 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-Ng.z, 0.0, Ng.x));
       vec3 B0 = abs(Ng.y) > 0.75 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
       vec2 gp = vec2(dot(vWp, T0), dot(vWp, B0));
+      #ifdef SCULPT
+        // a sculpted figure: the stone's grain in the slab's plane, not bent round each fold (else it swirls like wood)
+        { vec3 F = normalize(vFn); T0 = normalize(vec3(-F.z, 0.0, F.x)); B0 = vec3(0.0, 1.0, 0.0); gp = vec2(dot(vWp, T0), dot(vWp, B0)); }
+      #endif
       #ifdef CYL
         // turned work (the columns): a plane that does not follow each flute's facet, else the noise jumps from
         // flute to flute and the shaft reads as bark
@@ -117,17 +133,30 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       float relH = 0.0; vec2 relG = vec2(0.0);
       #ifdef RELIEF
         // the relief: height and its slope from the atlas (four taps), the polish on the raised faces
-        vec2 e = aTexel * 1.5;
+        vec2 e = aTexel * 1.25;
         float hc = texture2D(aAtlas, vUv).r, hx = texture2D(aAtlas, vUv + vec2(e.x, 0.0)).r, hy = texture2D(aAtlas, vUv + vec2(0.0, e.y)).r;
         float hx0 = texture2D(aAtlas, vUv - vec2(e.x, 0.0)).r, hy0 = texture2D(aAtlas, vUv - vec2(0.0, e.y)).r;
         relH = hc; relG = vec2(hx - hx0, hy - hy0) / (2.0 * e);
+        #ifdef SCULPT
+          // a sculpted figure: its own height and normal; the atlas only for its place on the stone
+          // the fine carving (strokes finer than the mesh) from the atlas' slope, on the faces that look out of the slab
+          hc = vH; relH = vH; relG *= smoothstep(0.75, 0.95, dot(normalize(vWn), normalize(vFn)));
+        #else
+          // the ground beside a sculpted figure (aK < 0): the mesh is the carving there, so no drawn cut or polish
+          { float hideA = clamp(-vK, 0.0, 1.0); relG *= 1.0 - hideA; hc *= 1.0 - hideA; }
+        #endif
         float wear = clamp(aWorn + smoothstep(0.45, 0.85, n1.r * 0.7 + n2.b * 0.3) * 0.6, 0.0, 1.0);
         // a fresh break (atlas G): pale, chalky, honey at its heart; no polish, no crust
         float loss = texture2D(aAtlas, vUv).g;
-        float polish = smoothstep(0.25, 0.6, hc) * (1.0 - wear) * (0.65 + 0.35 * n3.a) * (1.0 - loss);
+        #ifdef SCULPT
+          loss = clamp(vBrk, 0.0, 1.0);
+        #endif
+        // the polish by slab: some panels kept their dark sheen (cm-relief: the faces and caps near black), others dulled
+        float pSlab = 0.4 + 0.6 * h1(floor(dot(vWp, normalize(vT)) / 2.2 + 0.37 * h1(floor(vWp.y / 1.06) + aSeed)) * 3.1 + floor(vWp.y / 1.06) * 7.0 + aSeed);
+        float polish = smoothstep(0.25, 0.6, hc) * (1.0 - wear) * (0.65 + 0.35 * n3.a) * (1.0 - loss) * pSlab;
         // the figures' polished faces dark grey to near black, the ground paler, the edges of the carving catching dust
         vec3 dark = vec3(0.13, 0.13, 0.135) * (0.85 + 0.3 * n2.r);
-        c = mix(c * vec3(1.06, 1.05, 1.04), dark, polish * 0.3);
+        c = mix(c * vec3(1.06, 1.05, 1.04), dark, polish * 0.72);
         float cav = smoothstep(0.02, 0.2, length(relG * aTexel) * 40.0) * (1.0 - smoothstep(0.3, 0.6, hc));
         c = mix(c, vec3(0.52, 0.49, 0.44), cav * 0.25);
         c = mix(c, mix(vec3(0.66, 0.62, 0.55), vec3(0.64, 0.53, 0.38), smoothstep(0.4, 0.75, n3.g)) * (0.92 + 0.16 * n5.r), loss * 0.85);
@@ -135,10 +164,10 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         // clouds across it), and the fine joints between the slabs
         { float along = dot(vWp, normalize(vT)), sl = along / 2.2 + 0.37 * h1(floor(vWp.y / 1.06) + aSeed);
           float pid = floor(sl) + floor(vWp.y / 1.06) * 17.0, hp = h1(pid * 1.7 + aSeed * 3.0);
-          vec3 stain = hp < 0.3 ? vec3(1.12, 1.03, 0.9) : (hp < 0.55 ? vec3(0.86, 0.855, 0.85) : (hp < 0.7 ? vec3(1.05, 1.02, 0.97) : vec3(1.0)));
+          vec3 stain = hp < 0.3 ? vec3(1.24, 1.02, 0.76) : (hp < 0.55 ? vec3(0.86, 0.855, 0.85) : (hp < 0.7 ? vec3(1.05, 1.02, 0.97) : vec3(1.0)));
           c *= mix(vec3(1.0), stain, smoothstep(0.3, 0.75, n1.r * 0.5 + n2.g * 0.3 + n3.b * 0.2 + 0.1));
           float jd = min(fract(sl), 1.0 - fract(sl)) * 2.2; c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.008 + fw, jd)); }
-        rough = mix(rough, 0.42, polish);
+        rough = mix(rough, 0.34, polish);
       #endif
       // soil splash low down
       c = mix(c, c * vec3(0.9, 0.8, 0.68), smoothstep(0.9, 0.0, vWp.y - ${(opts.footY ?? 0).toFixed(2)}) * 0.5);
@@ -158,7 +187,11 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         vec3 Nw = normalize(Ng - T0 * g.x - B0 * g.y);
         #ifdef RELIEF
           // the atlas slope is per unit of uv: one uv unit is ATLAS_M metres along and ATLAS_M up
-          vec3 Tw = normalize(vT - Ng * dot(vT, Ng)), Bw = normalize(vec3(0.0, 1.0, 0.0) - Ng * Ng.y);
+          vec3 Fn = Ng;
+          #ifdef SCULPT
+            Fn = normalize(vFn);
+          #endif
+          vec3 Tw = normalize(vT - Fn * dot(vT, Fn)), Bw = normalize(vec3(0.0, 1.0, 0.0) - Fn * Fn.y);
           vec2 rg = relG * vSc * ${(opts.depth ?? 0.05).toFixed(3)} / vec2(${(opts.atlasMx ?? 8).toFixed(2)}, ${(opts.atlasM ?? 8).toFixed(2)});
           rg *= 1.0 - 0.6 * smoothstep(0.01, 0.06, fw);   // far off the carving's fine slope fades (its mips already soften it)
           Nw = normalize(Nw - Tw * rg.x - Bw * rg.y);
@@ -167,7 +200,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
           #if NUM_DIR_LIGHTS > 0
           if (fw < 0.03) {
             vec3 Lw = normalize((vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz);
-            float lt = dot(Lw, Tw), lb = dot(Lw, Bw), ln = dot(Lw, Ng), lh = length(vec2(lt, lb));
+            float lt = dot(Lw, Tw), lb = dot(Lw, Bw), ln = dot(Lw, Fn), lh = length(vec2(lt, lb));
             if (ln > 0.0 && lh > 1e-3) {
               const float DEP = ${(opts.depth ?? 0.05).toFixed(3)};
               float k = ln / lh, h0 = relH * DEP, tmax = min(0.3, max(0.0, DEP * 0.97 - h0) / k);
@@ -176,7 +209,12 @@ export function apaMaterial(mode = 'carved', opts = {}) {
               for (int i = 1; i <= 12; i++) {
                 float t = tmax * (float(i) - 0.5) / 12.0;
                 float hs = textureLod(aAtlas, vUv + d2 * t, lod).r * DEP;
-                occ = max(occ, smoothstep(0.0015, 0.006, hs - h0 - k * t));
+                #ifdef SCULPT
+                  // a mesh: its own height differs from the atlas' by a few mm at the cuts; only a clear rise shadows it
+                  if (i > 1) occ = max(occ, smoothstep(0.006, 0.014, hs - h0 - k * t));
+                #else
+                  occ = max(occ, smoothstep(0.0015, 0.006, hs - h0 - k * t));
+                #endif
               }
               ssh = 1.0 - occ * (1.0 - smoothstep(0.012, 0.03, fw));
             }
@@ -195,7 +233,8 @@ export function apaMaterial(mode = 'carved', opts = {}) {
   m.defines = mode === 'relief' ? { RELIEF: 1 } : {};
   if (opts.cyl) m.defines.CYL = 1;
   if (opts.hole) m.defines.HOLE = 1;
-  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '');
+  if (opts.sculpt) { m.defines.SCULPT = 1; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
+  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '');
   m.userData.u = u;
   return m;
 }

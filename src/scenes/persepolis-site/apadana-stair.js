@@ -13,13 +13,15 @@
 // faces, tops and ends with their four-stepped merlons (each with a recess on both faces; many lost, some broken),
 // the carved faces (apadana-relief.js) on the facades and on the parapets' faces over the flights: near, carved
 // geometry; far, flat faces taking the same carving in the shader.
-import { Group, Mesh, LOD, InstancedMesh, CylinderGeometry, BoxGeometry, Object3D, Vector3, Quaternion, BufferGeometry } from 'three';
+import { Group, Mesh, LOD, InstancedMesh, CylinderGeometry, BoxGeometry, Object3D, Vector3, Quaternion, BufferGeometry, Matrix4, Float32BufferAttribute } from 'three';
 import { terraceGroup, topH } from './frame.js';
 import { GB } from './geo.js';
 import { stoneMaterial, litMaterial, lampU } from './stone.js';
 import { APA, at, floorY, rnd } from './apadana-plan.js';
 import { apaMaterial } from './apadana-stone.js';
 import { reliefAtlas, ReliefBuilder, REG, ATLAS_M, ATLAS_MX, ATLAS_PX, ATLAS_PXX, DEPTH } from './apadana-relief.js';
+import { personSolids, beastSolids } from './apadana-figures.js';
+import { sculptMesh } from './apadana-sculpt.js';
 
 const HF = APA.front / 2, HC = APA.centre / 2, RUN = APA.run, T = APA.tread;
 const XI0 = 0, XI1 = APA.flightW, XP1 = APA.band, XO0 = APA.band, XO1 = APA.band + APA.flightW, XF = 2 * APA.band;   // 0, 6.3, 7, 7, 13.3, 14
@@ -54,7 +56,7 @@ export function apadanaStair(side) {
   const mCarved = apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0 });
   const atlas = reliefAtlas();
   const rOpts = { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH };
-  const mRelief = apaMaterial('relief', { ...rOpts, hole: true }), mFine = apaMaterial('relief', rOpts);
+  const mRelief = apaMaterial('relief', { ...rOpts, hole: true }), mFine = apaMaterial('relief', rOpts), mSculpt = apaMaterial('relief', { ...rOpts, sculpt: true });
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
 
   // ------------------------------------------------------------------ the flights and landings
@@ -157,7 +159,7 @@ export function apadanaStair(side) {
     const flip = o.flip ?? dir !== -s;
     const spec = { O: [X + nx * 0.004, 0, zl], T: Tv, N, len, bottom: (a) => bot(azAt(a)), top: (a) => top(azAt(a)), reg, uOff: o.uOff ?? 0, scale: o.scale ?? 1, flip, worn: worn };
     near.panel({ ...spec, step: o.step ?? 0.05, blur: 0.012 }); far.panel({ ...spec, step: 0 });
-    specs.push({ X, nx, zl, dir, spec });
+    specs.push({ X, nx, zl, dir, spec, step: o.step ?? 0.05 });
   };
   // the registers (pass 3, cm-01's board): the delegations' wing bottom to top delegC, delegB, delegA (the numbering
   // runs from the top register down, column by column from the middle), each row laid from the middle end so the
@@ -187,22 +189,121 @@ export function apadanaStair(side) {
     const N = [1, 0, 0], Tv = [0, 0, -1], len = 6.3;
     const spec = { O: [XF + 0.004, 0, len / 2], T: Tv, N, len, bottom: () => y0 + 0.08, top: () => y0 + 2.08, reg: REG.centre, uOff: 0.85, scale: 1, flip: false, worn };
     near.panel({ ...spec, step: 0.04, blur: 0.012 }); far.panel({ ...spec, step: 0 });
-    specs.push({ X: XF, nx: 1, zl: len / 2, dir: -1, spec });
+    specs.push({ X: XF, nx: 1, zl: len / 2, dir: -1, spec, step: 0.04 });
   }
   const lod = new LOD(); lod.name = `apadana-${side}-reliefs`;
   const mn = new Mesh(near.build(), mRelief), mf = new Mesh(far.build(), mRelief);
-  mn.receiveShadow = mf.receiveShadow = true;
+  mn.receiveShadow = mf.receiveShadow = true; mn.name = `apadana-${side}-reliefs-mid`;
   lod.addLevel(mn, 0); lod.addLevel(mf, 70);
   // the LOD's distance is taken from its position: put it at the stair's middle (the meshes keep their own frame)
   lod.position.set(10, yt, 0); mn.position.set(-10, -yt, 0); mf.position.set(-10, -yt, 0);
   local.add(lod);
-  // the near window
+  // the mid level made again once the sculpted figures are stamped into the atlas (a second or two after start)
+  atlas.ready.then(() => setTimeout(async () => {   // the two stairs a moment apart, one panel per task, so no frame stalls
+    const b = new ReliefBuilder(atlas);
+    for (const sp of specs) { b.panel({ ...sp.spec, step: sp.step, blur: 0.012 }); await new Promise((r) => setTimeout(r, 0)); }
+    mn.geometry.dispose(); mn.geometry = b.build(); win = null;
+  }, east ? 30 : 300));
+  // the near window: within 5 m of a carved face, a 5 m stretch of every panel on that face carved at 1.2 cm from the
+  // atlas, and in it (pass 4) every figure whose whole width lies inside as its sculpted mesh (apadana-sculpt.js,
+  // built in the workers when first wanted, kept for reuse), faded in by a dither; once a figure's mesh is in, the
+  // window's carving is made again with that figure taken out (its ground only), so the mesh stands in its place
   const fine = new Mesh(new BufferGeometry(), mFine); fine.name = `apadana-${side}-reliefs-near`; fine.visible = false; fine.receiveShadow = true; fine.frustumCulled = false;
   local.add(fine);
-  const HW = 2.5, cam = new Vector3(), hu = mRelief.userData.u;
-  let win = null;
-  const clearWin = () => { if (win) { fine.visible = false; hu.hL.value = 0; win = null; } };
+  const figs = new Group(); figs.name = `apadana-${side}-reliefs-figures`; local.add(figs);
+  const HW = 2.5, PRE = 4.2, SR = 2.2, cam = new Vector3(), hu = mRelief.userData.u, su = mSculpt.userData.u;
+  let win = null, dirty = false, lastBuild = 0;
+  const GEO = new Map();         // figure index -> { geo, pending, used }
+  const SHOWN = new Map();       // placement key -> mesh
+  const present = new Set();     // figure ids (index + 1) whose meshes are fully in
+  const wantPre = new Set();
+  const FIGS = atlas.figs, solidsOf = (f) => f.sol || (f.sol = f.kind === 'p' ? personSolids(f.o) : beastSolids(f.k));
+  const geoOf = (fi) => {
+    let e = GEO.get(fi);
+    if (!e) {
+      const f = FIGS[fi]; e = { geo: null, pending: true, used: performance.now() }; GEO.set(fi, e);
+      sculptMesh(solidsOf(f), f.flakes || [], f.s > 1 ? 0.0042 : 0.007, () => !wantPre.has(fi)).then((g) => {
+        e.pending = false;
+        if (!g) { GEO.delete(fi); return; }
+        // the atlas place of every vertex (for the shader's stone, staining and the carving's shadows), its height
+        const p = g.attributes.position.array, n = p.length / 3, uv = new Float32Array(n * 2), hh = new Float32Array(n), tt = new Float32Array(n * 3), sc = new Float32Array(n).fill(1), kk = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const au = (((f.x + f.dir * f.s * p[i * 3]) % ATLAS_MX) + ATLAS_MX) % ATLAS_MX, av = f.foot - f.s * p[i * 3 + 1];
+          uv[i * 2] = au / ATLAS_MX; uv[i * 2 + 1] = 1 - av / ATLAS_M; hh[i] = p[i * 3 + 2] / DEPTH; tt[i * 3] = f.dir;
+        }
+        g.setAttribute('aUv', new Float32BufferAttribute(uv, 2)); g.setAttribute('aH', new Float32BufferAttribute(hh, 1));
+        g.setAttribute('aT', new Float32BufferAttribute(tt, 3)); g.setAttribute('aSc', new Float32BufferAttribute(sc, 1)); g.setAttribute('aK', new Float32BufferAttribute(kk, 1));
+        e.geo = g; site.userData.sculpted = (site.userData.sculpted || 0) + 1;
+        if (win) win.need = true;
+      });
+    }
+    e.used = performance.now();
+    return e;
+  };
+  // the placements of the figures on one panel over its stretch a0..a1: [{ fi, key, m (Matrix4, figure -> stair frame) }]
+  const up = (a, sp) => sp.spec.bottom(a);
+  const placements = (sp, si, a0, a1, margin) => {
+    const S = sp.spec, [ru0, rv0, rw, rh] = S.reg, out = [];
+    for (let fi = 0; fi < FIGS.length; fi++) {
+      const f = FIGS[fi]; if (f.v0 < rv0 - 1e-6 || f.v1 > rv0 + rh + 1e-6) continue;
+      const bx = f.kind === 'p' ? [-0.2, 0.36] : [-0.36, 0.62];
+      const uA = f.x + f.dir * f.s * bx[0] - ru0, uB = f.x + f.dir * f.s * bx[1] - ru0, u0 = Math.min(uA, uB), u1 = Math.max(uA, uB);
+      if (u0 < 0 || u1 > rw) continue;
+      for (let k = -3; k <= 3; k++) {
+        const ua0 = (u0 - S.uOff + k * rw) / S.scale, ua1 = (u1 - S.uOff + k * rw) / S.scale;
+        const A0 = S.flip ? S.len - ua1 : ua0, A1 = S.flip ? S.len - ua0 : ua1;
+        if (A0 < Math.max(0, a0) + margin || A1 > Math.min(S.len, a1) - margin) continue;
+        const uaO = (f.x - ru0 - S.uOff + k * rw) / S.scale, aO = S.flip ? S.len - uaO : uaO;
+        const ax = f.dir * f.s / S.scale * (S.flip ? -1 : 1), sl = (up(Math.min(S.len, aO + 0.05), sp) - up(Math.max(0, aO - 0.05), sp)) / 0.1;
+        const hgt = (rv0 + rh - f.foot) / S.scale, zs = 1 - S.worn * 0.5, Tt = S.T, Nn = S.N;
+        const ox = S.O[0] + Tt[0] * aO, oz = S.O[2] + Tt[2] * aO, oy = up(aO, sp) + hgt;
+        const m = new Matrix4().set(
+          Tt[0] * ax, 0, Nn[0] * zs, ox,
+          sl * ax, f.s / S.scale, 0, oy,
+          Tt[2] * ax, 0, Nn[2] * zs, oz,
+          0, 0, 0, 1);
+        out.push({ fi, key: `${fi}:${si}:${k}`, m });
+      }
+    }
+    return out;
+  };
+  const DBG = { clears: 0, upd: 0 }; site.userData.dbg2 = DBG;   // counters for the test scripts (window.__apa[side].userData.dbg2)
+  let job = null;   // the fine mesh being built in slices: { it (generator), move (the window's new place or null) }
+  const clearWin = () => { DBG.clears++; job = null; if (win) { fine.visible = false; hu.hL.value = 0; win = null; } for (const m of SHOWN.values()) figs.remove(m); SHOWN.clear(); present.clear(); figs.visible = false; };
+  // the window's fine carving at 1.2 cm, in 0.3 m strips (a generator: yields between strips, so the build runs in slices
+  // of a few ms over frames instead of one 30-60 ms stall); each panel's rows fixed for the whole window (no T-joints)
+  function* fineGen(best, zc) {
+    const pr = new Set(present), fb = new ReliefBuilder(atlas);
+    const samp = pr.size ? (u, v, b) => atlas.sampleG(u, v, b, pr) : null, hide = pr.size ? (u, v) => atlas.nearG(u, v, pr) : null;
+    for (const sp of specs) {
+      if (sp.X !== best.X || sp.nx !== best.nx) continue;
+      const ta = (zc - HW - sp.zl) / sp.dir, tb = (zc + HW - sp.zl) / sp.dir;
+      const a0 = Math.max(0, Math.min(ta, tb)), a1 = Math.min(sp.spec.len, Math.max(ta, tb));
+      if (a1 <= a0) continue;
+      const S = sp.spec, ny = Math.max(1, ...Array.from({ length: 9 }, (_, i) => { const a = a0 + (a1 - a0) * i / 8; return Math.ceil((S.top(a) - S.bottom(a)) / 0.012); }));
+      const n = Math.max(1, Math.ceil((a1 - a0) / 0.3));
+      for (let k = 0; k < n; k++) { fb.panel({ ...S, step: 0.012, a0: a0 + (a1 - a0) * k / n, a1: a0 + (a1 - a0) * (k + 1) / n, blur: 0.009, samp, hide, ny }); yield; }
+    }
+    return fb;
+  }
+  const startFine = (best, zc, move) => { job = { it: fineGen(best, zc), move, t: 0 }; };
+  const stepFine = () => {
+    if (!job) return;
+    const t0 = performance.now();
+    for (;;) {
+      const r = job.it.next();
+      if (r.done) {
+        fine.geometry.dispose(); fine.geometry = r.value.build(); fine.visible = true;
+        if (job.move) { const { c, t, n } = job.move; hu.hC.value.copy(c); hu.hT.value.copy(t); hu.hN.value.copy(n); hu.hL.value = HW - 0.005; }
+        job.t += performance.now() - t0; DBG.bf = Math.max(DBG.bf || 0, job.t); DBG.nbf = (DBG.nbf || 0) + 1;
+        job = null; lastBuild = performance.now(); break;
+      }
+      if (performance.now() - t0 > 4) { job.t += performance.now() - t0; DBG.slice = Math.max(DBG.slice || 0, performance.now() - t0); break; }
+    }
+  };
+  const sculptOn = () => atlas.stamped;
   const updateWin = (camera) => {
+    DBG.upd++; DBG.kids = figs.children.length; DBG.fades = figs.children.map((m) => +m.userData.fade.toFixed(2)).slice(0, 4).join(',');
     local.updateWorldMatrix(true, false);
     cam.setFromMatrixPosition(camera.matrixWorld); local.worldToLocal(cam);
     let best = null, bd = 5;
@@ -214,20 +315,49 @@ export function apadanaStair(side) {
       if (d < bd) { bd = d; best = sp; }
     }
     if (!best) { clearWin(); return; }
-    const zc = Math.round(cam.z / 0.5) * 0.5;
-    if (win && win.X === best.X && win.nx === best.nx && Math.abs(win.zc - zc) < 1.01) return;
-    const fb = new ReliefBuilder(atlas);
-    for (const sp of specs) {
-      if (sp.X !== best.X || sp.nx !== best.nx) continue;
-      const ta = (zc - HW - sp.zl) / sp.dir, tb = (zc + HW - sp.zl) / sp.dir;
-      const a0 = Math.max(0, Math.min(ta, tb)), a1 = Math.min(sp.spec.len, Math.max(ta, tb));
-      if (a1 > a0) fb.panel({ ...sp.spec, step: 0.012, a0, a1, blur: 0.009 });
+    const zc = Math.round(cam.z / 0.5) * 0.5, now = performance.now();
+    const moved = !win || win.X !== best.X || win.nx !== best.nx || Math.abs(win.zc - zc) >= 1.01;
+    const cell = `${Math.round(cam.x * 2)},${Math.round(cam.y * 2)},${Math.round(cam.z * 2)}`;
+    if (moved || win.need || win.cell !== cell) {
+      if (moved) win = { X: best.X, nx: best.nx, zc }; win.need = false; win.cell = cell;
+      const wz = win.zc;
+      // which figures: inside the window (shown) and a little beyond (meshes made ahead)
+      const want = new Map(); wantPre.clear();
+      if (sculptOn()) specs.forEach((sp, si) => {
+        if (sp.X !== best.X || sp.nx !== best.nx) return;
+        const rng = (h) => { const ta = (wz - h - sp.zl) / sp.dir, tb = (wz + h - sp.zl) / sp.dir; return [Math.min(ta, tb), Math.max(ta, tb)]; };
+        const [p0, p1] = rng(PRE); for (const q of placements(sp, si, p0, p1, 0)) wantPre.add(q.fi);
+        // shown: the figures within SR of the camera (the rest of the window keeps its carving)
+        const [a0, a1] = rng(HW); for (const q of placements(sp, si, a0, a1, 0.02)) { const e = q.m.elements, f = FIGS[q.fi]; if (Math.hypot(e[12] - cam.x, e[13] + 0.45 * f.s - cam.y, e[14] - cam.z) < SR) want.set(q.key, q); }
+      });
+      for (const fi of wantPre) geoOf(fi);
+      site.userData.dbg = { want: want.size, pre: wantPre.size, geo: GEO.size, on: sculptOn(), ready: [...GEO.values()].filter((e) => e.geo).length, shown: SHOWN.size };
+      for (const [key, m] of SHOWN) if (!want.has(key)) { figs.remove(m); SHOWN.delete(key); }
+      const ids = new Set();
+      for (const [key, q] of want) {
+        const e = GEO.get(q.fi);
+        if (!SHOWN.has(key) && e && e.geo) {
+          const m = new Mesh(e.geo, mSculpt); m.matrixAutoUpdate = false; m.matrix.copy(q.m); m.receiveShadow = true; m.renderOrder = -1;   // drawn before the carving behind it, so the depth test spares its shading
+          m.userData.fi = q.fi; m.userData.t0 = now; m.userData.fade = 0;
+          m.onBeforeRender = () => { su.uFade.value = m.userData.fade; mSculpt.uniformsNeedUpdate = true; };
+          figs.add(m); SHOWN.set(key, m);
+        }
+      }
+      for (const m of SHOWN.values()) if (m.userData.fade >= 1) ids.add(m.userData.fi + 1);
+      for (const id of [...present]) if (!ids.has(id)) { present.delete(id); dirty = true; }
+      figs.visible = true;
+      if (moved) {
+        const c = new Vector3(best.X, yt, wz), t = new Vector3(0, 0, 1), n = new Vector3(best.nx, 0, 0);
+        local.localToWorld(c); t.transformDirection(local.matrixWorld); n.transformDirection(local.matrixWorld);
+        startFine(best, wz, { c, t, n }); dirty = false;
+      }
     }
-    fine.geometry.dispose(); fine.geometry = fb.build(); fine.visible = true;
-    win = { X: best.X, nx: best.nx, zc };
-    const c = new Vector3(best.X, yt, zc), t = new Vector3(0, 0, 1), n = new Vector3(best.nx, 0, 0);
-    local.localToWorld(c); t.transformDirection(local.matrixWorld); n.transformDirection(local.matrixWorld);
-    hu.hC.value.copy(c); hu.hT.value.copy(t); hu.hN.value.copy(n); hu.hL.value = HW - 0.005;
+    // the fade: 0.5 s from the dither to whole; then the window's carving under it is taken out
+    for (const m of SHOWN.values()) if (m.userData.fade < 1) { m.userData.fade = Math.min(1, (now - m.userData.t0) / 500); if (m.userData.fade >= 1) { present.add(m.userData.fi + 1); dirty = true; } }
+    if (dirty && win && !job && now - lastBuild > 250) { startFine(best, win.zc, null); dirty = false; }
+    stepFine();
+    // the meshes no longer near: freed, keeping the most recent
+    if (GEO.size > 180) { const old = [...GEO.entries()].filter(([fi, e]) => e.geo && !wantPre.has(fi)).sort((a, b) => a[1].used - b[1].used); for (const [fi, e] of old.slice(0, GEO.size - 140)) { e.geo.dispose(); GEO.delete(fi); } }
   };
   mn.onBeforeRender = (renderer, scene, camera) => updateWin(camera);
   mf.onBeforeRender = () => clearWin();
@@ -236,7 +366,9 @@ export function apadanaStair(side) {
   // the shelter a sibling of the stone, not a child, so explore mode can walk the steps under it (ground = the stone)
   if (east) { const roof = new Group(); roof.position.copy(local.position); roof.rotation.copy(local.rotation); roof.add(shelter(yt)); site.add(roof); }
 
-  site.userData = { y0, yt, R, local, reliefs: lod, reliefsNear: fine };
+  site.userData = { y0, yt, R, local, reliefs: lod, reliefsNear: fine, reliefFigures: figs, atlas };
+  site.userData.present = present;
+  if (typeof location !== 'undefined' && /[?&]debug=1/.test(location.search)) (window.__apa || (window.__apa = {}))[side] = site;   // for the test scripts
   return site;
 }
 
