@@ -4,18 +4,27 @@
 // winged emblem, the stepped attic. Walks of pale slabs, flower beds and globe lamps either side, then ash, elm, tall
 // Eldar pines and cypresses. A clear Khorasan day, the sun high on the left raking the facade; by night the tomb is
 // floodlit gold from below and lies doubled in the dark water between the white lamps. Modules in ./tomb-of-ferdowsi/.
-import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap } from 'three';
+import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Mesh, PlaneGeometry, MeshStandardMaterial } from 'three';
 import { marbleTextures, noiseTexture } from './tomb-of-ferdowsi/tex.js';
 import { tomb } from './tomb-of-ferdowsi/tomb.js';
 import { garden, plants, POOL, POSTS } from './tomb-of-ferdowsi/garden.js';
 import { pool } from './tomb-of-ferdowsi/water.js';
 import { trees3d } from './tomb-of-ferdowsi/trees.js';
+import { statue } from './tomb-of-ferdowsi/statue.js';
+import { pond, pondPlants, PD } from './tomb-of-ferdowsi/pond.js';
 
-// at the pool's near end, eye height over the kerb, on the axis; looking a little up (the horizon sits below the
-// middle of the frame, as in the photos)
-const CAM = { pos: new Vector3(0, 1.65, 75.8), look: new Vector3(0, 5.9, 0), fov: 44 };
-// high over the trees on the left of the tomb
-const SUN_NDC = [-0.6, 0.74];
+// the statue with the tomb behind it (r050, r082 and many visitors' photos): standing on the paving at the south
+// coping of the statue's lily pond, ~11 m from the seated poet, who is seen three-quarter from the front (face, hands
+// and book toward the camera), the tomb rising beyond the pond on the left, its pool face and east side both whole.
+// The phone needs a wider lens and a step back to keep both in its narrow frame.
+const VIEW = {
+  wide: { pos: new Vector3(43, 1.6, 41), look: new Vector3(34, 3.2, 12.4), fov: 54 },
+  tall: { pos: new Vector3(50.6, 1.6, 47), look: new Vector3(37, 3.6, 26), fov: 69 },
+};
+const CAM = { pos: new Vector3(), look: new Vector3(), fov: 54 };
+export const STATUE = { x: 46.2, z: 30 };
+// high on the left over the trees beside the tomb, the side the key light comes from
+const SUN_NDC = [-0.12, 0.76];
 
 function build(ctx) {
   const t0 = performance.now();
@@ -26,24 +35,35 @@ function build(ctx) {
   // the light: from the left, high, a little in front of the facade so it rakes the columns from the sun's side
   const lightDir = new Vector3(-0.72, 0.62, 0.3).normalize();
   const noise = noiseTexture(256);
-  const U = { uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.64, 0.33) }, noise };
+  const U = { uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.74, 0.5) }, noise };
   const marble = marbleTextures(1024);
 
   const TB = tomb(U, marble); scene.add(TB.group);
+  const ST = statue(U, { x: STATUE.x, z: STATUE.z, wy: PD.water, yaw: -Math.PI / 2 + 0.25 }); scene.add(ST.group);
+  let statueDone = ctx.STILL ? ST.step(1e9) : false;   // a still picture renders once: carve it now
+  const PN = pond(U, marble); for (const k of Object.keys(PN.parts)) scene.add(PN.parts[k]);
+  let aspect0 = 0;
+  const setView = (a, camera) => { const v = a < 0.8 ? VIEW.tall : VIEW.wide; CAM.pos.copy(v.pos); CAM.look.copy(v.look); CAM.fov = v.fov;
+    if (camera && a !== aspect0) { aspect0 = a; camera.fov = v.fov * (a < 0.8 ? 1.3 : 1); camera.updateProjectionMatrix(); } };
+  setView((ctx.renderer.domElement.parentElement?.clientWidth || innerWidth) / (ctx.renderer.domElement.parentElement?.clientHeight || innerHeight));
   const G = garden(U, marble);
   for (const k of Object.keys(G.parts)) scene.add(G.parts[k]);
   const T3 = trees3d();
-  T3.plant(scene, plants(), lightDir);
+  T3.plant(scene, plants().filter((p) => !(p.x > PD.pave[0] - 1 && p.x < PD.pave[1] + 0.5 && p.z > PD.pave[2] - 3 && p.z < PD.pave[3] + 1)).concat(pondPlants()), lightDir);
 
   const skip = [];
   scene.traverse((o) => { if (o.isPoints && o.geometry.attributes.position.count > 5000) skip.push(o); });
-  skip.push(G.parts.glow, G.parts.postGlow, G.parts.floodGlow);
+  skip.push(G.parts.glow, G.parts.postGlow, G.parts.floodGlow, PN.parts.glow);
   const posts = POSTS();
   const water = pool(renderer, noise, lightDir, {
     w: POOL.hw * 2, l: POOL.zNear - POOL.zFar, cx: 0, cz: (POOL.zNear + POOL.zFar) / 2, y: POOL.water, step: POOL.rowStep,
     first: posts[0][1] - (POOL.zNear + POOL.zFar) / 2, colStep: POOL.colStep, cols: 2,
   }, (sc) => { if (!skip.sprites) skip.sprites = sc.children.filter((o) => o.isSprite); return skip.concat(skip.sprites); });
   scene.add(water.mesh);
+  // the pond's own mirror: dark olive water over a dark floor
+  const pondW = pool(renderer, noise, lightDir, { w: PD.x1 - PD.x0, l: PD.z1 - PD.z0, cx: (PD.x0 + PD.x1) / 2, cz: (PD.z0 + PD.z1) / 2, y: PD.water, step: 1000, first: 500, colStep: 1, cols: 0, floor: '#5d6446', deep: '#2b3326', res: 0.32 },
+    (sc) => skip.concat(skip.sprites || []));
+  scene.add(pondW.mesh);
 
   // sunlight with shadows, drawn once, fitted round the tomb and the garden
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -55,7 +75,7 @@ function build(ctx) {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
 
-  if (/[?&]debug=1/.test(location.search)) window.__ferdowsi = { buildMs: Math.round(performance.now() - t0), sun, TB, G, tris: () => renderer.info.render.triangles };
+  if (/[?&]debug=1/.test(location.search)) window.__ferdowsi = { buildMs: Math.round(performance.now() - t0), sun, TB, G, ST, CAM, VIEW, tris: () => renderer.info.render.triangles };
 
   const C = {
     sunDay: new Color('#fff2de'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9d0ea'), gDay: new Color('#9a927e'), skyNight: new Color('#1d2a44'), gNight: new Color('#0b0c10'),
@@ -66,7 +86,10 @@ function build(ctx) {
     sky: { ndc: SUN_NDC },
     flock: { yMin: 24, yMax: 46, zMin: -60, zMax: 10 },
     update(t, dt, camera) {
-      water.update(t); T3.uniforms.uTime.value = t;
+      setView(camera.aspect, camera);
+      const o = window.__ferdCam; if (o) { CAM.pos.set(...o.pos); CAM.look.set(...o.look); if (o.fov) { camera.fov = o.fov; camera.updateProjectionMatrix(); } }
+      if (!statueDone && (statueDone = ST.step(t < 0.5 ? 12 : 7))) renderer.shadowMap.needsUpdate = true;
+      water.update(t); pondW.update(t); PN.update(t); T3.uniforms.uTime.value = t; G.update(t);
     },
     applyColors(col, night) {
       U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.35, 1.0);
@@ -74,8 +97,8 @@ function build(ctx) {
       const fk = MathUtils.lerp(0.0028, 0.0022, night);
       scene.fog.color.copy(C.haze); scene.fog.density = fk;
       C.sunCol.copy(C.sunDay).lerp(C.moon, night);
-      water.colors(night, C.haze, fk, C.sunCol);
-      G.setNight(U.uLamp.value);
+      water.colors(night, C.haze, fk, C.sunCol); pondW.colors(night, C.haze, fk, C.sunCol);
+      G.setNight(U.uLamp.value); PN.setNight(U.uLamp.value);
       const { hemi, back, key } = lights;
       sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.0, 0.4, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);

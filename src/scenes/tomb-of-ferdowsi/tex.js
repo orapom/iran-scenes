@@ -41,14 +41,17 @@ export function normalCanvas(cd, strength = 2.5) {
 
 // the tone of one marble block: mostly ivory/cream, some white, some warm (pink-orange, buff), a few grey
 export function blockTone(r) {
+  // measured on r048 and r074 (sunlit, classic face): the courses mix ivory and cream with clearly warm slabs, salmon pink
+  // and peach-ochre, a few near-white and a few cool grey veined ones; the warm ones often run several in a course
   const k = r();
   let c;
-  if (k < 0.15) c = [0.92, 0.9, 0.85];         // white
-  else if (k < 0.27) c = [0.89, 0.81, 0.72];   // warm pink-buff
-  else if (k < 0.36) c = [0.87, 0.82, 0.73];   // buff
-  else if (k < 0.43) c = [0.83, 0.82, 0.78];   // cool grey
-  else c = [0.89, 0.86, 0.79];                 // ivory
-  const v = 0.97 + r() * 0.05;
+  if (k < 0.14) c = [0.95, 0.93, 0.88];        // near white
+  else if (k < 0.42) c = [0.93, 0.88, 0.79];   // cream
+  else if (k < 0.6) c = [0.93, 0.8, 0.7];      // salmon pink
+  else if (k < 0.74) c = [0.92, 0.8, 0.63];    // peach-ochre
+  else if (k < 0.86) c = [0.89, 0.85, 0.75];   // buff
+  else c = [0.84, 0.83, 0.8];                  // grey veined
+  const v = 0.96 + r() * 0.06;
   return [c[0] * v, c[1] * v, c[2] * v];
 }
 
@@ -75,9 +78,10 @@ export function marbleTextures(S = 1024) {
       const fine = fbm(nB, u * 128, v * 128, 3), broad = fbm(nA, u * 16, v * 16, 4);
       // veins: thin wavy lines along a direction of their own per block
       const vv = fbm(nV, u * 32 + t[3], v * 32 * 0.4 + t[3] * 2, 4);
-      const vein = Math.pow(1 - Math.min(1, Math.abs(vv - 0.5) * 22), 3) * (t[4] > 0.4 ? 1 : 0.3);
+      const vein = Math.pow(1 - Math.min(1, Math.abs(vv - 0.5) * 16), 2.5) * (t[4] > 0.3 ? 1 : 0.4);
       let R = t[0], G = t[1], B = t[2];
-      const L = 0.93 + fine * 0.1 - vein * 0.12 - Math.max(0, broad - 0.62) * 0.25;
+      const vv2 = fbm(nV, u * 64 + t[3] * 3, v * 20 + t[3], 3), vein2 = Math.pow(1 - Math.min(1, Math.abs(vv2 - 0.5) * 30), 3) * 0.5;
+      const L = 0.93 + fine * 0.1 - (vein + vein2) * 0.2 - Math.max(0, broad - 0.6) * 0.3;
       R *= L; G *= L; B *= L;
       // cloudy warm stain inside some blocks
       const cl = fbm(nD, u * 8 + t[3], v * 8, 3);

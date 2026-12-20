@@ -98,14 +98,14 @@ function paintFace() {
   const field = [0.9, 0.86, 0.78];
   sunk(-PANEL.x, PANEL.x, PANEL.y0, PANEL.y1, 0.24, field);
   {
-    const x0 = -PANEL.x + 0.34, x1 = PANEL.x - 0.34, y0 = PANEL.y0 + 0.3, y1 = PANEL.y1 - 0.3, rows = 16, cw = (x1 - x0) / 2, rh = (y1 - y0) / rows;
+    const x0 = -PANEL.x + 0.34, x1 = PANEL.x - 0.34, y0 = PANEL.y0 + 0.3, y1 = PANEL.y1 - 0.3, rows = 13, cw = (x1 - x0) / 2, rh = (y1 - y0) / rows;
     for (let j = 0; j < rows; j++) for (let i = 0; i < 2; i++) {
       const cx0 = x0 + i * cw + 0.06, cx1 = x0 + (i + 1) * cw - 0.06, cy0 = y1 - (j + 1) * rh + 0.04, cy1 = y1 - j * rh - 0.04;
       // cartouche: a thin raised outline with rounded ends
-      a.strokeStyle = 'rgba(120,105,85,.55)'; a.lineWidth = 1.4; d.strokeStyle = hgt(0.62); d.lineWidth = 2;
+      a.strokeStyle = 'rgba(120,105,85,.35)'; a.lineWidth = 1.2; d.strokeStyle = hgt(0.7); d.lineWidth = 2;
       for (const g of [a, d]) { g.beginPath(); g.roundRect(X(cx0), Yp(cy1), (cx1 - cx0) * P, (cy1 - cy0) * P, (cy1 - cy0) * P * 0.45); g.stroke(); }
       // the words: a baseline with tall strokes, bowls, loops and dots, incised (dark, low)
-      a.strokeStyle = 'rgba(85,72,58,.85)'; d.strokeStyle = hgt(0.25); a.lineWidth = d.lineWidth = 1.6;
+      a.strokeStyle = 'rgba(70,58,46,.92)'; d.strokeStyle = hgt(0.2); a.lineWidth = d.lineWidth = 2.6;
       const by = cy0 + (cy1 - cy0) * 0.38;
       let x = cx1 - 0.08;
       while (x > cx0 + 0.1) {
@@ -113,7 +113,7 @@ function paintFace() {
         for (const g of [a, d]) {
           g.beginPath(); g.moveTo(X(x), Yp(by));
           g.bezierCurveTo(X(x - wl * 0.3), Yp(by - R(0, 0.05)), X(x - wl * 0.7), Yp(by + R(-0.03, 0.04)), X(x - wl), Yp(by));
-          if (r() < 0.55) { const tx = x - R(0, wl); g.moveTo(X(tx), Yp(by)); g.lineTo(X(tx + R(-0.01, 0.02)), Yp(by + R(0.09, 0.15))); }
+          if (r() < 0.6) { const tx = x - R(0, wl); g.moveTo(X(tx), Yp(by)); g.lineTo(X(tx + R(-0.01, 0.03)), Yp(by + R(0.11, 0.2))); }
           if (r() < 0.35) { const tx = x - R(0, wl); g.moveTo(X(tx), Yp(by)); g.quadraticCurveTo(X(tx - 0.05), Yp(by - 0.09), X(tx - 0.1), Yp(by - 0.02)); }
           g.stroke();
         }
@@ -181,16 +181,21 @@ function paintPlinth() {
   a.fillStyle = 'rgba(232,224,208,.6)'; a.fillRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
   a.strokeStyle = 'rgba(110,96,80,.6)'; a.lineWidth = 2; a.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
   d.strokeStyle = hgt(0.95); d.lineWidth = 4; d.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
+  // two continuous lines of carved script across the band (r331), between bands of a running scroll border
+  for (const yb of [by0 + 0.06, by1 - 0.06]) for (let x = -7.5; x < 7.5; x += 0.16) for (const [g, col, lw] of [[a, 'rgba(110,96,80,.45)', 1.2], [d, hgt(0.85), 2]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(X(x + 0.08), Yp(yb), 0.045 * P, 0, 6.28); g.stroke(); }
   for (let row = 0; row < 2; row++) {
-    const cy0 = by0 + 0.08 + row * 0.44, cy1 = cy0 + 0.38;
-    for (let x = 7.45; x > -7.45; x -= 1.5) {
-      for (const g of [a, d]) { g.strokeStyle = g === a ? 'rgba(120,105,85,.5)' : hgt(0.62); g.lineWidth = 1.5; g.beginPath(); g.roundRect(X(x - 1.42), Yp(cy1), 1.38 * P, (cy1 - cy0) * P, 0.15 * P); g.stroke(); }
-      let xx = x - 0.1; const base = cy0 + 0.14;
-      while (xx > x - 1.32) {
-        const wl = R(0.08, 0.24);
-        for (const [g, col] of [[a, 'rgba(85,72,58,.85)'], [d, hgt(0.25)]]) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(X(xx), Yp(base)); g.quadraticCurveTo(X(xx - wl / 2), Yp(base - 0.05), X(xx - wl), Yp(base)); if (r() < 0.5) { const tx = xx - R(0, wl); g.moveTo(X(tx), Yp(base)); g.lineTo(X(tx), Yp(base + 0.16)); } g.stroke(); }
-        xx -= wl + R(0.03, 0.06);
+    const base = by0 + 0.2 + (1 - row) * 0.38;
+    let xx = 7.4;
+    while (xx > -7.4) {
+      const wl = R(0.06, 0.26);
+      for (const [g, col, lw] of [[a, 'rgba(70,58,46,.9)', 2.4], [d, hgt(0.2), 2.4]]) {
+        g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(X(xx), Yp(base)); g.bezierCurveTo(X(xx - wl * 0.3), Yp(base - R(0, 0.05)), X(xx - wl * 0.7), Yp(base + R(-0.03, 0.04)), X(xx - wl), Yp(base));
+        if (r() < 0.55) { const tx = xx - R(0, wl); g.moveTo(X(tx), Yp(base)); g.lineTo(X(tx + R(-0.01, 0.03)), Yp(base + R(0.1, 0.19))); }
+        if (r() < 0.3) { const tx = xx - R(0, wl); g.moveTo(X(tx), Yp(base)); g.quadraticCurveTo(X(tx - 0.05), Yp(base - 0.1), X(tx - 0.12), Yp(base - 0.03)); }
+        g.stroke();
       }
+      if (r() < 0.4) { a.fillStyle = 'rgba(70,58,46,.9)'; a.fillRect(X(xx - R(0, wl)), Yp(base + (r() < 0.5 ? 0.07 : -0.06)), 3, 3); }
+      xx -= wl + (r() < 0.12 ? R(0.12, 0.25) : R(0.02, 0.06));
     }
   }
   for (let k = 0; k < 160; k++) { const x = R(-8.2, 8.2), y = R(0.3, 2.3), l = R(0.2, 1.2); const g = a.createLinearGradient(0, Yp(y), 0, Yp(y - l)); g.addColorStop(0, `rgba(90,80,66,${R(0.05, 0.12)})`); g.addColorStop(1, 'rgba(90,80,66,0)'); a.fillStyle = g; a.fillRect(X(x), Yp(y), R(1, 4), l * P); }
@@ -230,12 +235,12 @@ export function tombPatch(m, U, key, k = 1) {
           float fan = 0.0;
           if (vWq.y > ${Y.cube0.toFixed(2)}) { float d1 = tq - ${COLX[0]}, d2 = tq - ${COLX[1]}; fan = exp(-d1 * d1 * 1.2) + exp(-d2 * d2 * 1.2); fan *= exp(-h / 5.0); }
           if (vWq.y < ${Y.ter.toFixed(2)}) { float a1 = abs(vWq.x) - 11.0, a2 = abs(vWq.x) - 17.0; fan = (exp(-a1 * a1 * 0.12) + exp(-a2 * a2 * 0.12)) * exp(-h / 2.5); }
-          float flood = 0.22 + 0.85 * exp(-h / 3.5) + 0.9 * fan;
+          float flood = 0.62 + 0.4 * exp(-h / 5.0) + 0.22 * fan;   // an even wash up to the roof, a little brighter low and at the columns
           float up = vNq.y > 0.6 ? 0.35 : 1.0;   // ledges' tops catch less of the uplight
           float down = vNq.y < -0.6 ? 1.3 : 1.0;  // soffits of the cornice glow
           // the lamps stand in front and below: faces turned to them (and the relief of the normal map) catch more
           vec3 Lv = normalize(mat3(viewMatrix) * vec3(0.0, -0.3, 1.0));
-          float lam = 0.38 + 0.8 * max(dot(normal, Lv), 0.0);
+          float lam = 0.5 + 0.6 * max(dot(normal, Lv), 0.0);
           totalEmissiveRadiance += diffuseColor.rgb * uLampCol * uLamp * ${(0.9 * k).toFixed(3)} * flood * up * down * lam;
         }`);
   };
@@ -256,7 +261,7 @@ function columnGeometry() {
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), rr = Math.hypot(x, z);
       const fl = y > 1.6 ? Math.min(1, (y - 1.6) / 0.15) : 0;
-      const k = 1 - fl * 0.06 * Math.pow(Math.abs(Math.cos(a * 12)), 0.6);
+      const k = 1 - fl * 0.11 * Math.pow(Math.abs(Math.cos(a * 12)), 0.6);
       p.setX(i, x / rr * rr * k); p.setZ(i, z / rr * rr * k);
     }
     g.computeVertexNormals(); parts.push(g.toNonIndexed());
@@ -272,18 +277,18 @@ function columnGeometry() {
   // the bulls: a shared saddle block, and either side a kneeling forepart with its head turned out, horns and forelegs
   parts.push(box(-0.36, 0.36, 6.22, 6.82, -0.3, 0.3));
   for (const s of [-1, 1]) {
-    const body = new SphereGeometry(0.3, 14, 10); body.scale(1.35, 1.0, 0.95); body.translate(s * 0.55, 6.55, 0); parts.push(body.toNonIndexed());
-    const neck = new CylinderGeometry(0.15, 0.22, 0.32, 10); neck.rotateZ(s * -0.9); neck.translate(s * 0.88, 6.6, 0); parts.push(neck.toNonIndexed());
-    const head = new SphereGeometry(0.16, 12, 10); head.scale(1.25, 0.9, 0.85); head.translate(s * 1.05, 6.55, 0); parts.push(head.toNonIndexed());
-    const snout = new CylinderGeometry(0.08, 0.11, 0.16, 8); snout.rotateZ(s * Math.PI / 2); snout.translate(s * 1.22, 6.5, 0); parts.push(snout.toNonIndexed());
+    const body = new SphereGeometry(0.24, 14, 10); body.scale(1.1, 1.0, 1.0); body.translate(s * 0.3, 6.5, 0.04); parts.push(body.toNonIndexed());
+    const neck = new CylinderGeometry(0.12, 0.17, 0.2, 10); neck.rotateZ(s * -0.9); neck.translate(s * 0.48, 6.56, 0.06); parts.push(neck.toNonIndexed());
+    const head = new SphereGeometry(0.13, 12, 10); head.scale(1.1, 0.95, 0.9); head.translate(s * 0.56, 6.52, 0.1); parts.push(head.toNonIndexed());
+    const snout = new CylinderGeometry(0.06, 0.085, 0.12, 8); snout.rotateX(Math.PI / 2); snout.translate(s * 0.58, 6.46, 0.22); parts.push(snout.toNonIndexed());
     for (const zz of [-1, 1]) {
-      const horn = new CylinderGeometry(0.015, 0.04, 0.24, 6); horn.rotateZ(s * -0.5); horn.rotateX(zz * 0.6); horn.translate(s * 1.02, 6.73, zz * 0.1); parts.push(horn.toNonIndexed());
-      const ear = new SphereGeometry(0.05, 6, 5); ear.scale(1, 0.6, 1.6); ear.translate(s * 0.98, 6.62, zz * 0.15); parts.push(ear.toNonIndexed());
-      const leg = new CylinderGeometry(0.06, 0.07, 0.36, 8); leg.rotateZ(s * 1.3); leg.translate(s * 0.75, 6.3, zz * 0.13); parts.push(leg.toNonIndexed());
-      const hoof = new BoxGeometry(0.1, 0.08, 0.1); hoof.translate(s * 0.95, 6.27, zz * 0.13); parts.push(hoof.toNonIndexed());
+      const horn = new CylinderGeometry(0.015, 0.04, 0.24, 6); horn.rotateZ(s * -0.5); horn.rotateX(zz * 0.6); horn.translate(s * 0.56, 6.68, 0.1 + zz * 0.09); parts.push(horn.toNonIndexed());
+      const ear = new SphereGeometry(0.05, 6, 5); ear.scale(1, 0.6, 1.6); ear.translate(s * 0.53, 6.6, 0.1 + zz * 0.13); parts.push(ear.toNonIndexed());
+      const leg = new CylinderGeometry(0.06, 0.07, 0.36, 8); leg.rotateX(0.3); leg.translate(s * (0.36 + zz * 0.08), 6.24, 0.2); parts.push(leg.toNonIndexed());
+      const hoof = new BoxGeometry(0.1, 0.08, 0.1); hoof.translate(s * (0.36 + zz * 0.08), 6.08, 0.25); parts.push(hoof.toNonIndexed());
     }
   }
-  parts.push(box(-0.62, 0.62, 6.82, 7.0, -0.36, 0.36));   // the abacus slab the pier rests on
+  parts.push(box(-0.5, 0.5, 6.8, 7.0, -0.34, 0.36));   // the abacus slab the pilaster rests on
   const g = mergeGeometries(parts.map((p) => { const q = p.index ? p.toNonIndexed() : p; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }));
   return g;
 }
@@ -356,11 +361,11 @@ export function tomb(U, marble) {
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); S.push(g);
   }
   // plinth top slab and the cornice band of the plinth
-  S.push(...ring(T.plinW, [[0.18, Y.plin - 0.22, Y.plin], [0.06, Y.plin, Y.cube0]]));
+  S.push(...ring(T.plinW, [[0.3, Y.plin - 0.26, Y.plin], [0.1, Y.plin, Y.cube0]]));
   // the cube's base course, the dentils' backing, frieze, cornice, the attic steps
   const c0 = Y.cube0;
   S.push(...ring(T.cubeW, [[0.06, c0, c0 + 0.35]]));
-  S.push(...ring(T.cubeW, [[0.08, c0 + 8.8, c0 + 9.3], [0.2, c0 + 9.3, c0 + 9.45], [0.3, c0 + 9.45, c0 + 9.78], [0.22, c0 + 9.78, c0 + T.cubeH]]));
+  S.push(...ring(T.cubeW, [[0.1, c0 + 8.8, c0 + 9.3], [0.26, c0 + 9.3, c0 + 9.45], [0.44, c0 + 9.45, c0 + 9.78], [0.34, c0 + 9.78, c0 + T.cubeH]]));
   S.push(...ring(T.att1W, [[0, Y.cube1, Y.att1 - 0.22], [0.12, Y.att1 - 0.22, Y.att1]]));
   S.push(...ring(T.att2W, [[0, Y.att1, Y.att2 - 0.16], [0.1, Y.att2 - 0.16, Y.att2]]));
   // dentils along all four sides
@@ -413,6 +418,35 @@ export function tomb(U, marble) {
     const g = mergeGeometries(parts); planarUV(g, 1 / MARBLE_M, 0.2, 0.1);
     const colMat = stoneMat.clone(); tombPatch(colMat, U, 'cols', 1.25);
     const m = new Mesh(g, colMat); m.castShadow = m.receiveShadow = true; group.add(m);
+  }
+
+  // ------------------------------------------------------------------ the pilasters over the capitals, each with a raised
+  // frame round a sunk square panel (r096), running up to the dentils
+  {
+    const P = [], y0 = c0 + 0.1 + 7.0, y1 = c0 + 8.52, fr = 0.07;
+    const pil = (x, z, rot) => {
+      const g = [box(-0.48, 0.48, y0, y1, -0.02, 0.16), box(-0.4, 0.4, y0 + 0.12, y0 + 0.12 + fr, 0.16, 0.2), box(-0.4, 0.4, y1 - 0.12 - fr, y1 - 0.12, 0.16, 0.2),
+        box(-0.4, -0.4 + fr, y0 + 0.12, y1 - 0.12, 0.16, 0.2), box(0.4 - fr, 0.4, y0 + 0.12, y1 - 0.12, 0.16, 0.2)];
+      for (const q of g) { q.rotateY(rot); q.translate(x, 0, z); P.push(q); }
+    };
+    const zF = CH;
+    for (const sgn of [-1, 1]) { pil(sgn * COL_IN, zF, 0); pil(sgn * COL_IN, -zF, Math.PI); pil(zF, sgn * COL_IN, Math.PI / 2); pil(-zF, sgn * COL_IN, -Math.PI / 2); }
+    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { pil(sx * (COL_CORNER - 0.1), sz * CH, sz > 0 ? 0 : Math.PI); pil(sx * CH, sz * (COL_CORNER - 0.1), sx > 0 ? Math.PI / 2 : -Math.PI / 2); }
+    const g = mergeGeometries(P.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return planarUV(q); }));
+    const m = new Mesh(g, stoneMat); m.castShadow = m.receiveShadow = true; group.add(m);
+  }
+  // ------------------------------------------------------------------ the cross-shaped openings in the lower attic block:
+  // two staggered rows on every side (r091, r047, r314); dark slots with a sunlit reveal
+  {
+    const X = [], hw = T.att1W / 2, rows = [[Y.att1 - 0.62, 9, 0], [Y.att1 - 1.12, 8, 0.5]];
+    for (const [y, n, off] of rows) for (let i = 0; i < n; i++) {
+      const u = (i - (n - 1) / 2) * 0.86;
+      for (const [rot, ox, oz] of [[0, 0, hw], [Math.PI, 0, -hw], [Math.PI / 2, hw, 0], [-Math.PI / 2, -hw, 0]]) {
+        for (const q of [box(-0.05, 0.05, y - 0.15, y + 0.15, -0.12, 0.006), box(-0.15, 0.15, y - 0.05, y + 0.05, -0.12, 0.006)]) { q.translate(u, 0, 0); q.rotateY(rot); q.translate(ox, 0, oz); X.push(q); }
+      }
+    }
+    const g = mergeGeometries(X.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return q; }));
+    const m = new Mesh(g, new MeshStandardMaterial({ color: 0x3c3630, roughness: 1, metalness: 0 })); group.add(m);
   }
 
   return { group, stoneMat, faceMat };

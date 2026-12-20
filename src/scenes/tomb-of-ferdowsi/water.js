@@ -43,15 +43,16 @@ const shader = {
       float cosv = max(0.02, dot(n, v));
       float fres = 0.03 + 0.97 * pow(1.0 - cosv, 4.0);
       // the floor seen through ~0.5 m of clear water: pale where shallow and lit, darker toward the walls (they shade it)
-      float edge = smoothstep(uHalf.x - 0.9, uHalf.x, abs(p.x - uMid.x));
+      float edge = max(smoothstep(uHalf.x - 2.5, uHalf.x, abs(p.x - uMid.x)), smoothstep(uHalf.y - 2.0, uHalf.y, abs(p.y - uMid.z)));
       float caus = pow(texture2D(tNoise, p * 0.9 + slope * 2.0 + vec2(uTime * 0.02, 0.0)).g, 4.0) * 0.45;
-      vec3 floorC = uFloor * (0.75 + 0.35 * a.r) * (1.0 - 0.45 * edge) * (1.0 + caus * (1.0 - uNight));
+      vec3 floorC = uFloor * (0.75 + 0.3 * a.r) * (1.0 - 0.55 * edge) * (1.0 + caus * (1.0 - uNight));
       vec3 body = mix(floorC, uDeep, smoothstep(0.25, 0.9, 1.0 - cosv));
       // close by, the ruffled surface shows the pale floor more than the sky (as in the photos)
       float near = smoothstep(4.0, 16.0, dist);
       float lum = dot(refl, vec3(0.3, 0.59, 0.11));
       refl *= mix(min(1.0, 0.42 / max(lum, 1e-3)), 1.0, near);   // bright clouds overhead don't burn out the near water
-      vec3 col = mix(body, refl, clamp(0.08 + fres * mix(0.6, 0.95, near), 0.0, 1.0));
+      vec3 col = mix(body, refl, clamp(0.16 + fres * mix(0.65, 0.95, near), 0.0, 1.0));
+      col *= 1.0 - 0.18 * edge;
       vec3 r = reflect(-v, n);
       float sg = min(pow(max(0.0, dot(r, uSunDir)), 900.0) * 0.8, 0.3);
       col += sg * uSunCol * (1.0 - uNight * 0.95);
@@ -64,9 +65,9 @@ const shader = {
 };
 
 // w x l pool, its middle at (cx, y, cz); fountain posts every `step` metres starting `first` metres from the middle
-export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first, colStep = 3, cols = 3 }, skip = () => []) {
+export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first, colStep = 3, cols = 3, floor = '#9fb49a', deep = '#3f5a4a', res: resK = 0.36 }, skip = () => []) {
   const size = renderer.getDrawingBufferSize(new Vector2());
-  const res = 0.36;
+  const res = resK;
   const mesh = new Reflector(new PlaneGeometry(w, l), { shader, textureWidth: Math.max(256, Math.round(size.x * res)), textureHeight: Math.max(256, Math.round(size.y * res)), clipBias: 0.003, multisample: 2 });
   mesh.rotation.x = -Math.PI / 2; mesh.position.set(cx, y, cz);
   const reflect = mesh.onBeforeRender;
@@ -79,7 +80,7 @@ export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first,
   u.tNoise.value = noiseTex; u.uSunDir.value = sunDir;
   u.uPosts.value.set(step, first); u.uCols.value.set(colStep, cols); u.uHalf.value.set(w / 2, l / 2); u.uMid.value.set(cx, y, cz);
   const rt = mesh.getRenderTarget();
-  const C = { floorDay: new Color('#a3b673'), floorNight: new Color('#0a120e'), deepDay: new Color('#4f6a3c'), deepNight: new Color('#030605') };
+  const C = { floorDay: new Color(floor), floorNight: new Color('#0a1012'), deepDay: new Color(deep), deepNight: new Color('#030507') };
   return {
     mesh,
     update(t) {

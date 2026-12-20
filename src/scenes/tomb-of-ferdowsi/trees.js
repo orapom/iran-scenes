@@ -195,7 +195,7 @@ export function trees3d(patchMist = () => {}) {
         d.set(x, y * 0.8 + 0.25, z).normalize();
         const rad = Math.hypot(x, y, z);
         const lit = Math.max(0, d.dot(lightDir)), ao = 0.35 + 0.65 * Math.min(1, rad), low = 0.6 + 0.4 * (y * 0.5 + 0.5);
-        const k2 = (t.kind === 'eldar' || t.kind === 'cypress' ? 1 : 0.86) * ao * low * (0.6 + 0.42 * lit) * R(0.78, 1.15) * tv;
+        const k2 = (t.kind === 'eldar' || t.kind === 'cypress' ? 0.92 : 0.76) * ao * low * (0.6 + 0.42 * lit) * R(0.78, 1.15) * tv;
         const s = h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === 'poplar' || t.kind === 'cypress' ? 1.6 : 1) * (nl > 1 ? 0.85 : 1);
         q.setFromAxisAngle(up, r() * 6.28);
         const fl = t.flowers && r() < 0.4, pink = t.flowers === 'pink';
