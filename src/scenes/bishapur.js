@@ -45,7 +45,9 @@ function build(ctx) {
   const ashlar = stoneMat(stone, '#d6c6a4', { scale: 0.5, roughness: 0.9 });
   const plaster = stoneMat(stone, '#e4ddcd', { scale: 0.3, roughness: 0.95, amp: 0.5 });
   scene.add(columns(colStone, colBase)); mark('columns');
-  scene.add(city(rubble, rnd)); mark('city');
+  // the city's rubble stones: pale limestone, each stone's tone from its instance colour
+  const rubbleStone = stoneMat(stone, '#e4d8c1', { scale: 1.5, roughness: 0.93, amp: 0.75 });
+  scene.add(city(rubbleStone, ctx.rng(2663))); mark('city');
   scene.add(temple(ashlar)); scene.add(palace(rubble, plaster)); mark('monuments');
 
   // village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
