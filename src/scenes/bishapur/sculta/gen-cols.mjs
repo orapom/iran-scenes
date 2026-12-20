@@ -82,43 +82,51 @@ const capN = `capN = union([${[bell, ...leaves([lowRow, highRow]), ...volutes(),
   | decimate(ratio=0.22)
   | smooth(40)`;
 
-// the broken capital (b010, b041, b023): a rough rounded knob ~0.75 m high, a little wider than the shaft's top,
-// swelling to one side and rising to a blunt peak; its leaves are gone, flat fracture faces on two sides catch the
-// light, the rest pitted and lumpy. Built as a revolved mushroom profile plus off-centre lobes, then broken.
+// the broken capital (b041, b070, b010; rewritten in columns pass 5: the round knob read as an egg): what stands is
+// the lower bell with the worn stubs of its lower leaf row, barely wider than the shaft's top (~0.68 m across), and
+// over it a broken block ~0.74 m across that overhangs the shaft a little on one side; its top is one slanting flat
+// fracture (high on the overhanging side), one side is sheared off flat, one top edge broken away at ~45 degrees,
+// the rims chipped and the whole pitted. About 0.6 m high. Facets kept sharp (light smoothing only).
 function lump() {
   s = 99;
-  const prof = [[0, -0.02], [0.3, -0.02], [0.31, 0.06], [0.345, 0.14], [0.385, 0.24], [0.405, 0.34], [0.395, 0.43], [0.36, 0.5], [0.29, 0.56], [0.17, 0.6], [0, 0.62]];
-  const parts = [`revolve(${P(prof)}, segs=36)`,
-    'sphere(0.2, segs=18, rings=12, at=(0.2, 0.05, 0.38))', 'sphere(0.17, segs=16, rings=10, at=(-0.14, -0.15, 0.4))',
-    'sphere(0.15, segs=16, rings=10, at=(0.04, 0.2, 0.44))', 'sphere(0.13, segs=14, rings=10, at=(0.1, 0.02, 0.55))'];
+  const prof = [[0, -0.02], [0.3, -0.02], [0.305, 0.06], [0.318, 0.16], [0.335, 0.26], [0.352, 0.34], [0.362, 0.42], [0.365, 0.5], [0, 0.5]];
+  const parts = [`revolve(${P(prof)}, segs=40)`];
+  // the stubs of the lower leaves: worn swellings round the bell
+  for (let i = 0; i < 8; i++) { const a = (i * 45 + 10) * D, z = 0.14 + rnd() * 0.06, r = 0.07 + rnd() * 0.03; parts.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(Math.cos(a) * 0.29)}, ${f(Math.sin(a) * 0.29)}, ${f(z)}))`); }
+  // the upper block (the abacus zone with the volutes gone), offset to overhang on +x
+  parts.push('box(0.64, 0.6, 0.3, at=(0.035, 0.01, 0.47), rot=(0, 0, 17))');
+  parts.push('sphere(0.12, segs=14, rings=10, at=(0.24, 0.1, 0.44))', 'sphere(0.1, segs=12, rings=8, at=(0.19, -0.17, 0.42))');
   const cuts = [];
-  // two big flat fractures (the broken faces of b041) and a slanting break over the top
-  cuts.push('box(1, 1, 1) | rot(12, -8, 30) | move(-0.9, -0.38, 0.5)');
-  cuts.push('box(1, 1, 1) | rot(-10, 14, 200) | move(0.22, 0.94, 0.52)');
-  cuts.push('box(1.4, 1.4, 1) | rot(12, -8, 0) | move(-0.2, 0.0, 1.16)');
-  for (let i = 0; i < 9; i++) { const a = rnd() * 2 * Math.PI, r = 0.05 + rnd() * 0.08, z = 0.2 + rnd() * 0.38; cuts.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(Math.cos(a) * (0.43 + r * 0.4))}, ${f(Math.sin(a) * (0.43 + r * 0.4))}, ${f(z)}))`); }
-  cuts.push(...pits(60, 0.05, 0.64, 0.02, 0.055, (z) => (z > 0.5 ? 0.32 : 0.4)));
+  cuts.push('box(1.6, 1.6, 1) | rot(-5, 21, 0) | move(0, 0, 1.08)');            // the slanting top fracture, high on +x
+  cuts.push('box(1, 1.6, 1.6) | rot(0, -6, 8) | move(-0.82, 0, 0.5)');           // the side sheared off flat (-x)
+  cuts.push('box(1, 1.6, 1) | rot(0, 45, 75) | move(0.05, -0.64, 0.92)');         // a top edge broken away
+  cuts.push('box(0.5, 0.5, 0.5) | rot(30, 40, 10) | move(0.42, 0.38, 0.62)');    // a corner gone
+  for (let i = 0; i < 12; i++) { const a = rnd() * 2 * Math.PI, r = 0.04 + rnd() * 0.07, z = 0.32 + rnd() * 0.26; cuts.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(0.04 + Math.cos(a) * (0.4 + r * 0.3))}, ${f(Math.sin(a) * (0.38 + r * 0.3))}, ${f(z)}))`); }
+  cuts.push(...pits(90, 0.03, 0.6, 0.015, 0.05, (z) => (z > 0.33 ? 0.39 : 0.33)));
   return `capS = union([${parts.join(',\n  ')}])
   | cut([${cuts.join(',\n  ')}])
-  | intersect(cyl(0.47, 3, segs=13, at=(0.03, 0, 0.5)))
-  | remesh(voxel_size=0.022)
-  | decimate(ratio=0.45)
-  | smooth(30)`;
+  | remesh(voxel_size=0.016)
+  | decimate(ratio=0.35)
+  | smooth(8)`;
 }
 const capS = lump();
 
 // attic base: plinth, torus, scotia, torus, up to the shaft's 0.35 m foot radius
-const prof = [[0, 0.135], [0.47, 0.135], [0.5, 0.15], [0.515, 0.18], [0.515, 0.21], [0.5, 0.24], [0.47, 0.255], [0.44, 0.262], [0.415, 0.28],
-  [0.405, 0.3], [0.415, 0.315], [0.43, 0.33], [0.435, 0.35], [0.425, 0.375], [0.4, 0.39], [0.37, 0.405], [0.36, 0.43], [0.355, 0.47], [0, 0.47]];
+// (pass 5: b041 shows the moulded base on a separate square slab ~1.3 m across and ~0.28 m high, the mouldings above
+// it only ~0.24 m: the plinth is now that slab, the torus bulkier)
+const prof = [[0, 0.27], [0.45, 0.27], [0.49, 0.285], [0.505, 0.31], [0.505, 0.335], [0.49, 0.36], [0.46, 0.372], [0.43, 0.378], [0.405, 0.39],
+  [0.398, 0.405], [0.408, 0.418], [0.425, 0.43], [0.43, 0.445], [0.42, 0.462], [0.395, 0.474], [0.37, 0.482], [0.36, 0.495], [0.355, 0.51], [0, 0.51]];
 function base(name, seed, nChip, corners) {
   s = seed;
   const ch = [];
-  for (let i = 0; i < nChip; i++) { const a = rnd() * 2 * Math.PI, z = 0.17 + rnd() * 0.2, r = 0.035 + Math.pow(rnd(), 2) * 0.07, R = (z < 0.27 ? 0.52 : 0.44) + r * 0.3; ch.push(`sphere(${f(r)}, segs=10, rings=6, at=(${f(Math.cos(a) * R)}, ${f(Math.sin(a) * R)}, ${f(z)}))`); }
-  for (const [cx, cy, r] of corners) ch.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(cx * 0.53)}, ${f(cy * 0.53)}, 0.14))`);
-  for (let i = 0; i < 14; i++) { const e = Math.floor(rnd() * 4), t = rnd() * 2 - 1, r = 0.02 + rnd() * 0.035; const x = e < 2 ? t * 0.52 : (e === 2 ? 0.53 : -0.53), y = e < 2 ? (e === 0 ? 0.53 : -0.53) : t * 0.52; ch.push(`sphere(${f(r)}, segs=8, rings=6, at=(${f(x)}, ${f(y)}, ${f(rnd() < 0.6 ? 0.135 : 0.0)}))`); }
-  return `${name} = union([box(1.06, 1.06, 0.15, at=(0, 0, 0.065)), revolve(${P(prof)}, segs=48)])
+  for (let i = 0; i < nChip; i++) { const a = rnd() * 2 * Math.PI, z = 0.29 + rnd() * 0.17, r = 0.03 + Math.pow(rnd(), 2) * 0.06, R = (z < 0.37 ? 0.5 : 0.43) + r * 0.3; ch.push(`sphere(${f(r)}, segs=10, rings=6, at=(${f(Math.cos(a) * R)}, ${f(Math.sin(a) * R)}, ${f(z)}))`); }
+  for (const [cx, cy, r] of corners) ch.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(cx * 0.65)}, ${f(cy * 0.65)}, 0.27))`);
+  for (let i = 0; i < 14; i++) { const e = Math.floor(rnd() * 4), t = rnd() * 2 - 1, r = 0.02 + rnd() * 0.035; const x = e < 2 ? t * 0.64 : (e === 2 ? 0.65 : -0.65), y = e < 2 ? (e === 0 ? 0.65 : -0.65) : t * 0.64; ch.push(`sphere(${f(r + 0.01)}, segs=8, rings=6, at=(${f(x)}, ${f(y)}, ${f(rnd() < 0.6 ? 0.27 : 0.0)}))`); }
+  return `${name} = union([box(1.3, 1.3, 0.29, at=(0, 0, 0.135)), revolve(${P(prof)}, segs=48)])
   | cut([${ch.join(',\n  ')}])
-  | smooth(35)`;
+  | remesh(voxel_size=0.02)
+  | decimate(ratio=0.2)
+  | smooth(12)`;
 }
 
 const out = `# GENERATED by gen-cols.mjs: edit that, not this. Bishapur's votive columns: the N column's worn Corinthian

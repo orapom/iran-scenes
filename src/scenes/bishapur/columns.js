@@ -1,7 +1,7 @@
 // The two votive columns (Apasay's monument, AD 266) on the W side of the city's N-S street, measured on the photos
 // against the shafts' 0.70 m foot (b106, b041, b023, b070): one platform of slabs 0.27 m high (~7.0 x 3.3 m) under
 // both; on it, per column, a lower step of blocks (2.6 m square, 0.5 m) and an upper step (1.95 m, 0.47 m), then the
-// attic base on its plinth (0.47 m), a shaft of six drums 6.2 m long (0.70 m across at the foot, 0.60 m at the
+// attic base on its square plinth slab (1.3 m, 0.28 m; 0.51 m with the mouldings), a shaft of six drums 6.2 m long (0.70 m across at the foot, 0.60 m at the
 // astragal) and the capital (0.74 m): about 8.6 m in all. Centres 3.2 m apart on a SW-NE line. The N column keeps a
 // worn Corinthian capital; the S column's capital is a broken lump overhanging to one side. The carved and broken
 // stone (capitals, bases) is modelled in sculta (./sculta/); the blocks and the drums are built here with their
@@ -13,7 +13,7 @@ import { loadSculta, scultaGeometry } from './sculta/load.js';
 await loadSculta();
 
 export const PAIR = { axis: Math.PI / 4, half: 1.6 };   // SW-NE, half the distance between the centres
-export const H = { plat: 0.27, step1: 0.5, step2: 0.47, base: 0.47, shaft: 6.2, cap: 0.74 };
+export const H = { plat: 0.27, step1: 0.5, step2: 0.47, base: 0.51, shaft: 6.2, cap: 0.74 };
 
 // small deterministic 3D value noise (for the stone's damage; same position -> same offset, so shared edges stay shut)
 function hash(x, y, z) { let h = (x * 374761393 + y * 668265263 + z * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
@@ -44,7 +44,7 @@ function block(w, h, d, seed, o = {}) {
     p.setXYZ(i, nx, ny, nz);
     const low = Math.min(1, (y + hy) / 0.25), top = Math.max(0, dy), cav = Math.min(1, ero / 0.02);
     const edge = ((Math.abs(x) > hx - R) + (Math.abs(y) > hy - R) + (Math.abs(z) > hz - R)) >= 2 ? 1 : 0;   // on an edge: the joint's shadow
-    let k = tone * (0.8 + 0.24 * low) * (1 - 0.38 * cav) * (1 - 0.22 * edge);   // the foot of each block darker (splash, damp), the hollows and joints dark
+    let k = tone * (0.8 + 0.24 * low) * (1 - 0.38 * cav) * (1 - 0.12 * edge);   // the foot of each block darker (splash, damp), the hollows and joints dark
     const grey = (0.45 + top * 0.35) * Math.max(0, fbm3(x * 3 + off, y * 3, z * 3, 3) - 0.3) * 2.2, lich = Math.max(0, vnoise(x * 9 - off, y * 9, z * 9) - 0.7) * 3.3;
     const pore = Math.pow(vnoise(x * 30 + off, y * 30, z * 30), 7) * 1.8;   // dark pores
     k *= (1 - lich * 0.55) * (1 - 0.3 * grey) * (1 - Math.min(0.5, pore));
@@ -79,7 +79,7 @@ function course(list, w, d, h, y0, cx, cz, seed, o = {}) {
 
 // a shaft of drums: radius from 0.35 at the foot (a short flare, the apophyge) to 0.30 under the astragal; each drum
 // shifted a little sideways; the stone pitted, with eroded pockets, vertical runnels and chipped drum edges
-function shaft(drums, seed, kink, open) {
+function shaft(drums, seed, kink, open, hc) {
   const r = rng(seed), geos = []; let y0 = 0, shx = 0, shz = 0;
   const Rat = (y) => { const t = y / H.shaft; return 0.35 - 0.05 * t + 0.006 * Math.sin(Math.PI * t) + 0.03 * Math.exp(-y / 0.05); };
   drums.forEach((L, di) => {
@@ -108,7 +108,10 @@ function shaft(drums, seed, kink, open) {
       const eLo = di > 0 && open.includes(di - 1) ? y : 9, eHi = open.includes(di) ? L - y : 9, e = Math.min(eLo, eHi), chipZone = Math.max(0, 1 - e / 0.07);
       const chip = chipZone * chipZone * Math.max(0, fbm3(ux * 4 + off, Y * 3, uz * 4, 2) - 0.42) * 0.12;
       const scar = Math.pow(Math.max(0, vnoise(ux * 5 + off * 0.3, Y * 0.5, uz * 5) - 0.68), 1.2) * 0.12;
-      const d = Math.min(0.07, pocket * 0.8 + pit * 0.8 + runnel + chip + scar);
+      // a deep weathered hole (b070: a dark cavity high on the N shaft) and thin cracks (b041, b127)
+      const hole = hc ? Math.max(0, 1 - Math.hypot(Math.atan2(uz, ux) - hc[0], (Y - hc[1]) * 3.2) / 0.32) : 0;
+      const crk = Math.max(0, 1 - Math.abs(vnoise(ux * 3 + off, Y * 0.7 + ux * 0.8, uz * 3) - 0.5) / 0.018) * (vnoise(ux * 2 - off, Y * 0.3, uz * 2) > 0.5 ? 1 : 0);
+      const d = Math.min(0.09, pocket * 0.8 + pit * 0.8 + runnel + chip + scar + 0.08 * hole * hole + 0.006 * crk);
       const nr = Math.max(0.05, R - d);
       p.setXYZ(i, ux * nr + sx, y + y0, uz * nr + sz);
       // colour: cream-buff, darker and browner low down, grey crust and paler fresh breaks in patches, rust stains
@@ -117,10 +120,12 @@ function shaft(drums, seed, kink, open) {
       const low = Math.max(0, 1 - Y / 1.2);
       const pale = Math.max(0, fbm3(ux * 1.6 + off, Y * 0.45, uz * 1.6 - off, 3) - 0.52) * 3;   // fresh pale breaks in big patches
       const streak = Math.max(0, vnoise(ux * 7 - off, Y * 0.12, uz * 7) - 0.62) * 2.6;           // dark vertical streaks (rain runs)
-      let k = (1.12 + 0.12 * pale) * (1 - 0.3 * streak) - 0.42 * Math.min(1, d / 0.035) - 0.14 * low - (e < 0.008 ? 0.14 : 0);
+      let k = (1.12 + 0.12 * pale) * (1 - 0.3 * streak) * (1 - 0.45 * crk) - 0.42 * Math.min(1, d / 0.035) - 0.2 * low - (e < 0.008 ? 0.14 : 0);
       const pore = Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9;   // dark pores and holes
       k *= 1 - Math.min(0.4, pore);
-      const R0 = k * (1 - crust * 0.2 + stain * 0.08), G0 = k * (1 - crust * 0.13 - stain * 0.04), B0 = k * (1 + crust * 0.04 + pale * 0.05 - stain * 0.2 - low * 0.08 - 0.02);
+      // big zones: ochre-orange (iron-stained, the sunlit faces of b041, b070) and cool grey (lichen crust) along the shaft
+      const ochre = Math.max(0, fbm3(ux * 1.1 + off, Y * 0.32, uz * 1.1 + off, 3) - 0.45) * 2.4, greyZ = Math.max(0, fbm3(ux * 1.3 - off, Y * 0.4 + 7, uz * 1.3, 3) - 0.55) * 2.6;
+      const R0 = k * (1 - crust * 0.2 + stain * 0.08 + ochre * 0.08 - greyZ * 0.16), G0 = k * (1 - crust * 0.13 - stain * 0.04 - ochre * 0.03 - greyZ * 0.1), B0 = k * (1 + crust * 0.04 + pale * 0.05 - stain * 0.2 - low * 0.08 - 0.02 - ochre * 0.2 - greyZ * 0.01);
       col[i * 3] = R0; col[i * 3 + 1] = G0; col[i * 3 + 2] = B0;
     }
     g.setAttribute('color', new BufferAttribute(col, 3));
@@ -166,10 +171,10 @@ export function columns(mat, matBlocks) {
     const cu = k * PAIR.half;
     // the lower step; on the S column one block of the outer row is pushed out and tipped (b070)
     course(blocks, 2.6, 2.6, H.step1, H.plat, cu, 0, k > 0 ? 51 : 52, {
-      rowD: 0.65, chip: 0.04, lenLo: 0.45, lenHi: 0.6, tone: 0.88,
+      rowD: 0.65, chip: 0.024, lenLo: 0.45, lenHi: 0.6, tone: 0.88,
       skip: k < 0 ? (j, c, rows) => (j === rows - 1 && c === 1 ? [0.02, 0.0, 0.14, 0.06, 0.05, -0.04] : null) : null,
     });
-    course(blocks, 1.95, 1.95, H.step2, H.plat + H.step1, cu, 0, k > 0 ? 61 : 62, { rowD: 0.65, chip: 0.04, lenLo: 0.5, lenHi: 0.55, tone: 0.92 });
+    course(blocks, 1.95, 1.95, H.step2, H.plat + H.step1, cu, 0, k > 0 ? 61 : 62, { rowD: 0.65, chip: 0.024, lenLo: 0.55, lenHi: 0.4, tone: 0.92 });
   }
   // two loose cubes between the upper steps, on the platform (b041, b106)
   blocks.push(placed(block(0.46, 0.44, 0.48, 77, { chip: 0.08 }), -0.06, H.plat + 0.22, 0.25, 0.1));
@@ -181,7 +186,7 @@ export function columns(mat, matBlocks) {
   for (const k of [-1, 1]) {   // -1: SW, 1: NE
     const C1 = new Group(); C1.position.set(k * PAIR.half * C, y1, -k * PAIR.half * S); C1.rotation.y = PAIR.axis + (k > 0 ? 0.08 : -0.1);
     const base = new Mesh(scultaGeometry(k > 0 ? 'baseN' : 'baseS', { aoMin: 0.3, tint: [0.86, 0.84, 0.8] }), mat);
-    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, k > 0 ? [1, 2] : [1, 3, 4]), mat);
+    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, k > 0 ? [1, 2] : [1, 3, 4], k > 0 ? [2.4, 4.6] : null), mat);
     sh.position.y = H.base;
     const cap = new Mesh(scultaGeometry(k > 0 ? 'capN' : 'capS', { aoMin: 0.1, aoPow: 1.7, tint: [0.8, 0.78, 0.74] }), mat);
     cap.position.set(sh.geometry.userData.top[0], H.base + H.shaft - 0.01, sh.geometry.userData.top[1]); cap.rotation.y = k > 0 ? 0.12 : 2.2;
