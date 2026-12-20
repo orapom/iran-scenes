@@ -10,8 +10,8 @@
 //  - today: every base in its place (some lost to the plinth or the foundation), the thirteen standing columns and a
 //    short shaft as they stand (apadana-plan.js STANDING), the broken tops fresh and honey-coloured, a few drums and
 //    capital pieces lying where they fell or gathered beside the paths.
-// Near and far detail: each standing column a LOD (fluted, 160 segments near; plain 24 beyond 140 m); the bases
-// instanced by kind.
+// Near and far detail: each standing column a LOD (fluted, 160 segments, the capital carved at 288 x 2.5 cm within
+// 45 m, at 112 x 5 cm to 140 m; plain 24 beyond); the bases instanced by kind.
 import { Mesh, Group, LOD, InstancedMesh, BufferGeometry, Float32BufferAttribute, BoxGeometry, CylinderGeometry, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { terraceGroup } from './frame.js';
@@ -111,22 +111,36 @@ function carvedTurn(y0, top, segs, dy, R) {
 }
 
 // the radius of the composite capital (hall, north portico) at c metres over the shaft's head, angle a; rs the
-// shaft's head radius. From photographs of the standing capitals (cm-08, cm-12, cm-15, lv capital4): the drooping
-// bell hardly wider than the shaft (1.1-1.2x at its hanging tips), the rising palm bell narrow at its foot flaring to
-// ~1.25x, the tall block with the vertical double volutes on each face about the shaft's width, the bulls' block over it.
+// shaft's head radius. From photographs of the standing capitals (cm-08, cm-12, cm-14, cm-15, lv capital4): the
+// drooping bell hardly wider than the shaft (1.1-1.2x at its hanging tips), its leaves pointed at the foot with a
+// midrib; the rising palm crown narrow at its foot flaring to ~1.25x, two rows of pointed leaves, the tips free and
+// curled out; the tall block with the vertical double volutes on each face about the shaft's width; the bulls' block
+// over it (a stump). Pass 3: the wear is no longer a soft noise: a fine grain only, and the losses are flat broken
+// planes (spalls, in carvedTurn) as the stone breaks.
+const lf = (a, n) => { const f = (a / (Math.PI * 2)) * n; return f - Math.floor(f); };   // the phase across a leaf 0..1
 function compositeR(O, rs, seed) {
   const D = O.droop, Rr = O.risen, V = O.vol, sq = (a, hw, n) => hw / Math.pow(Math.abs(Math.cos(a)) ** n + Math.abs(Math.sin(a)) ** n, 1 / n);
   return (c, a) => {
     let r, k = 0;
     if (c < 0.1) r = rs + 0.05 * Math.sin((c / 0.1) * Math.PI);                    // the astragal
-    else if (c < D) {                                                               // drooping leaves: tips out at the foot
-      const t = (c - 0.1) / (D - 0.1), under = t < 0.14 ? Math.sin((t / 0.14) * Math.PI / 2) : 1;
-      const lobe = Math.abs(Math.cos(8 * a)), rq = (((a * 16 / Math.PI) % 1 + 1) % 1) - 0.5, rib = Math.exp(-60 * rq * rq);
-      r = rs * (0.96 + 0.22 * under * (1 - t) ** 0.8 - 0.06 * t) + 0.055 * (lobe - 0.6) * (1 - t * 0.6) + 0.012 * rib;
-    } else if (c < D + Rr) {                                                        // rising palm leaves: flare to the crown
-      const t = (c - D) / Rr, lobe = Math.abs(Math.cos(10 * a)), tip = sst(0.75, 0.97, t);
-      r = rs * (0.84 + 0.36 * t ** 2.4) + 0.05 * (lobe - 0.55) * (0.4 + 0.6 * t) + 0.09 * tip * (lobe - 0.3);
-      if (t > 0.97) r = rs * 0.95;
+    else if (c < D) {                                                               // drooping leaves: pointed tips hanging at the foot
+      const t = (c - 0.1) / (D - 0.1), q = lf(a, 16), w = 2 * q - 1, tipLow = 0.42 * Math.abs(w);   // the leaf's lower edge, pointed in its middle
+      const core = rs * (0.97 - 0.06 * t);
+      if (t < tipLow) r = core;
+      else {
+        const body = Math.sqrt(Math.max(0, 1 - w * w)), rib = Math.exp(-(((q - 0.5) / 0.05) ** 2));
+        const out = 0.2 * (1 - t) ** 0.7 * sst(tipLow, tipLow + 0.04, t);           // the tip stands out from the bell
+        r = core + rs * out * (0.55 + 0.45 * body) + 0.03 * body + 0.012 * rib;
+      }
+    } else if (c < D + Rr) {                                                        // rising palm leaves: two rows, pointed tips
+      const t = (c - D) / Rr, core = rs * (0.84 + 0.06 * t);
+      const row = (ph, top, out) => {
+        const q = lf(a + ph, 20), w = 2 * q - 1, tip = top - 0.26 * Math.abs(w) ** 1.2;   // the leaf's upper edge, pointed
+        if (t > tip) return 0;
+        const body = Math.sqrt(Math.max(0, 1 - w * w)), rib = Math.exp(-(((q - 0.5) / 0.045) ** 2));
+        return rs * (0.84 + out * t ** 2.2) + 0.045 * body + 0.012 * rib + 0.035 * sst(tip - 0.12, tip, t);   // the tips curl out a little
+      };
+      r = Math.max(core, row(0, 1.0, 0.16), row(Math.PI / 20, 0.86, 0.12) - 0.01);   // cm-14: the crown hardly wider than the shaft
     } else if (c < D + Rr + V) {                                                    // the double-volute block
       const y = c - D - Rr, hw = rs * 0.82, f = Math.round(a / (Math.PI / 2)), da = a - f * (Math.PI / 2);
       r = sq(a, hw, 5);
@@ -136,40 +150,55 @@ function compositeR(O, rs, seed) {
         const dx = x - xc, dyy = y - yc, rho = Math.hypot(dx, dyy);
         if (rho < 0.38) {
           const th = Math.atan2(dyy, dx * Math.sign(xc)), spiral = ((rho / 0.085 - th / (Math.PI * 2)) % 1 + 1) % 1;
-          r += 0.19 * Math.sqrt(1 - (rho / 0.38) ** 2) - 0.045 * Math.exp(-((spiral - 0.5) ** 2) * 30) * sst(0.38, 0.22, rho);
+          r += 0.19 * Math.sqrt(1 - (rho / 0.38) ** 2) - 0.05 * sst(0.3, 0.7, Math.abs(spiral - 0.5) < 0.2 ? 1 - Math.abs(spiral - 0.5) / 0.2 : 0) * sst(0.38, 0.22, rho);
         }
       }
-      if (y > 0.45 && y < V - 0.45) for (const xc of [-0.3, 0.3]) r += 0.08 * sst(0.12, 0.06, Math.abs(x - xc));
+      if (y > 0.45 && y < V - 0.45) for (const xc of [-0.3, 0.3]) r += 0.08 * sst(0.12, 0.09, Math.abs(x - xc));
       r += 0.05 * Math.sin(y * 5.3) * sst(0.6, 1.0, y) * sst(V - 0.6, V - 1.0, y);   // the block's middle, banded
       if (y < 0.05 || y > V - 0.05) r -= 0.04;
-    } else {                                                                        // the bulls' block, broken
-      const y = c - D - Rr - V;
-      r = sq(a, rs * 0.86, 3.5) * (1 + 0.12 * Math.abs(Math.cos(a))) - 0.08 * sst(0.0, 0.08, y) + 0.06 * sst(0.1, 0.4, y);
+    } else {                                                                        // the bulls' block, broken: long along one axis,
+      const y = c - D - Rr - V, ca = Math.abs(Math.cos(a));                         // the forelegs folded under at both ends
+      r = sq(a, rs * 0.76, 3.5) * (1 + 0.3 * ca ** 3 * sst(0.0, 0.3, y)) - 0.06 * sst(0.0, 0.08, y) + 0.07 * ca ** 6 * sst(0.25, 0.1, y);
       k = 0.3;
     }
-    // wear: the whole surface rough, lost in bites (fresh where deep)
-    const n = fbm(Math.cos(a) * 1.6 + seed, c * 1.7, Math.sin(a) * 1.6), b = fbm(Math.cos(a) * 0.7 + seed * 3, c * 0.8 + 9, Math.sin(a) * 0.7);
-    const bite = Math.max(0, b - 0.12) * 0.55;
-    r += n * 0.06 - bite;
-    return [r, Math.max(k, sst(0.08, 0.22, bite) * 0.7)];
+    // the grain: small, the surface stays crisp
+    r += fbm(Math.cos(a) * 4 + seed, c * 4, Math.sin(a) * 4) * 0.012;
+    return [r, k];
   };
 }
-// the east and west porticoes' beasts' block today: a broken stump on the shaft's head
+// the east and west porticoes' beasts' block today: the stump of the double bulls on the shaft's head, long along one
+// axis, the folded forelegs at both ends
 function impostR(rs, seed) {
   return (c, a) => {
-    const sq = rs * 1.0 / Math.pow(Math.abs(Math.cos(a)) ** 3 + Math.abs(Math.sin(a)) ** 3, 1 / 3);
-    let r = c < 0.12 ? rs + 0.04 : sq * (1 + 0.3 * Math.abs(Math.cos(a)) * sst(0.1, 0.5, c));
-    const n = fbm(Math.cos(a) * 1.8 + seed, c * 2, Math.sin(a) * 1.8), b = Math.max(0, fbm(Math.cos(a) * 0.8 + seed * 2, c + 4, Math.sin(a) * 0.8) - 0.1) * 0.6;
-    r += n * 0.07 - b;
-    return [r, Math.max(c > 0.12 ? 0.35 : 0, sst(0.04, 0.14, b))];
+    const ca = Math.abs(Math.cos(a)), sq = rs * 1.0 / Math.pow(Math.abs(Math.cos(a)) ** 3 + Math.abs(Math.sin(a)) ** 3, 1 / 3);
+    let r = c < 0.12 ? rs + 0.04 : sq * (1 + 0.65 * ca ** 3 * sst(0.1, 0.45, c)) + 0.08 * ca ** 6 * sst(0.5, 0.25, c);
+    r += fbm(Math.cos(a) * 4 + seed, c * 4, Math.sin(a) * 4) * 0.015;
+    return [r, c > 0.12 ? 0.35 : 0];
   };
 }
-// a ragged break at height h: a few teeth, a lean
-const ragged = (h, seed, amp = 0.45) => (a) => h - amp * (0.5 + 0.5 * Math.sin(a + seed)) * 0.6 - amp * 0.4 * Math.abs(fbm(Math.cos(a) * 1.5 + seed, seed, Math.sin(a) * 1.5) * 1.6);
+// the break at the top: two or three flat planes through the stone, each sloping off to one side (the top as a set of
+// sharp facets meeting in ridges, as the photographed tops break), a little grain on them
+const facetTop = (h, seed, rs) => {
+  const r = rnd(seed * 3.7 + 1), pl = Array.from({ length: 2 + Math.floor(r() * 2) }, () => ({ ph: r() * Math.PI * 2, tn: 0.5 + r() * 1.3, h: h - r() * 0.45 }));
+  return (a) => Math.min(...pl.map((p) => p.h - rs * p.tn * (1 + Math.cos(a - p.ph)) * 0.5)) + 0.015 * Math.sin(a * 7 + seed);
+};
+// spalls: flakes broken off the sides in flat planes (a V of two planes meeting in a sharp re-entrant edge), honey
+// where fresh; R(y, a) -> [r, k] wrapped
+const spalled = (R, list) => (y, a) => {
+  let [r, k] = R(y, a);
+  for (const sp of list) {
+    const cs = Math.cos(a - sp.ph);
+    if (cs < 0.12) continue;
+    const rc = (sp.p0 + Math.abs(y - sp.ym) * sp.s) / cs;
+    if (r > rc) { r = rc; k = Math.max(k, 0.85); }
+  }
+  return [r, k];
+};
 
 // a standing column: base + drums + what survives above (to st.h, ragged); returns { body (non-indexed), cap (indexed
 // or null), top } in the column's frame
-function columnGeo(kind, st, seed, near) {
+function columnGeo(kind, st, seed, lv) {
+  const near = lv !== 'far';
   const O = ORDER[kind], r = rnd(seed), segs = near ? 160 : 24, flutes = near ? 48 : 0;
   const gs = [baseGeo(kind === 'hall' ? 'hall' : 'bell', 'full', kind === 'east', near)];
   const y0 = O.base, full = O.shaft, r0 = 0.8, r1 = kind === 'hall' || kind === 'north' ? 0.74 : 0.7;
@@ -186,9 +215,16 @@ function columnGeo(kind, st, seed, near) {
   });
   let cap = null, top = y0 + stand;
   if (!brokeShaft) {
-    const yS = y0 + full, R = kind === 'hall' || kind === 'north' ? compositeR(O, r1, seed) : impostR(r1, seed);
-    const tp = ragged(h, seed, kind === 'hall' || kind === 'north' ? 0.8 : 0.5);
-    cap = carvedTurn(yS, tp, near ? 112 : 28, near ? 0.045 : 0.22, (yy, a) => R(yy - yS, a));
+    const comp = kind === 'hall' || kind === 'north', yS = y0 + full, R = comp ? compositeR(O, r1, seed) : impostR(r1, seed);
+    const tp = facetTop(h, seed, comp ? 0.9 : 1.1);
+    // the spalls: on the composite's crown and volute block and on the beasts' stumps, by the column's own seed
+    const rs = rnd(seed * 1.9 + 0.3), sp = [];
+    const nS = comp ? 14 + Math.floor(rs() * 6) : 3 + Math.floor(rs() * 2);   // cm-14: the stack lumpy with many breaks
+    for (let i = 0; i < nS; i++) sp.push({ ph: rs() * Math.PI * 2, ym: comp ? yS + O.droop * 0.6 + rs() * (h - yS - O.droop * 0.6) : yS + 0.2 + rs() * (h - yS - 0.2), s: 0.8 + rs() * 2.2, p0: r1 * (0.66 + rs() * 0.28) });
+    const RR = spalled((yy, a) => R(yy - yS, a), sp);
+    // levels: 'carved' (near, 288 round, 2.5 cm rows: the leaves' points and the breaks' edges), 'mid', 'far'
+    const [sg, dy] = lv === 'carved' ? [288, 0.025] : lv === 'mid' ? [112, 0.05] : [28, 0.22];
+    cap = carvedTurn(yS, tp, sg, dy, RR);
     top = h;
   }
   return { body: merge(gs), cap, top };
@@ -227,9 +263,9 @@ export function apadanaColumns() {
   // the standing columns, each a LOD
   standing.forEach((c, i) => {
     const lod = new LOD(); lod.position.set(c.tx, c.y, c.tz); lod.rotation.y = r() * Math.PI * 2; lod.name = `apadana-column-${c.id}`;
-    const level = (near) => { const q = columnGeo(c.kind, c.st, 11 + i * 3.1, near), g = new Group(); g.add(shadowy(new Mesh(q.body, mat))); if (q.cap) g.add(shadowy(new Mesh(q.cap, mat))); g.userData.top = q.top; return g; };
-    const nearG = level(true);
-    lod.addLevel(nearG, 0); lod.addLevel(level(false), 140);
+    const level = (lv) => { const q = columnGeo(c.kind, c.st, 11 + i * 3.1, lv), g = new Group(); g.add(shadowy(new Mesh(q.body, mat))); if (q.cap) g.add(shadowy(new Mesh(q.cap, mat))); g.userData.top = q.top; return g; };
+    const nearG = level('carved');
+    lod.addLevel(nearG, 0); lod.addLevel(level('mid'), 45); lod.addLevel(level('far'), 140);
     lod.userData = { id: c.id, top: c.y + nearG.userData.top };
     site.add(lod);
   });

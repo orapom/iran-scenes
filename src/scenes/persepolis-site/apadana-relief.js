@@ -9,24 +9,32 @@
 // ends the lion leaping onto the bull's back; the central panel of guards turned toward the middle under the winged
 // ring; the inscription panels in rows of wedge signs (illegible, no real text).
 //
-// The atlas (pass 2): ATLAS_MX x ATLAS_M metres (16 x 8) at PPM px a metre (256), rows of 1 m:
-//   0 guards: Persians and Medes alternating, spear upright, the Persians with the big oval shield (cm-04)
+// The atlas (pass 3): ATLAS_MX x ATLAS_M metres (16 x 8) at PPM px a metre (256, 3.9 mm), rows of 1 m:
+//   0 guards: Persians and Medes alternating, spear upright, the Persians with the big oval shield (cm-04, cm-03)
 //   1 nobles: Persians and Medes alternating, walking, turning back, a hand on the shoulder in front, flowers
-//   2-3 the delegations: twelve, each different (dress, headgear, gifts), each led by an usher holding its leader's
-//      hand, parted by cypresses (cm-01, cm-relief, lv-02, lv-06, the museum board): Medes, Elamites, Armenians,
-//      Babylonians, Lydians with a chariot, Scythians, Bactrians with a camel, Indians, Arabs with a dromedary,
-//      Kushites with an okapi and a tusk, Ionians with cloth and bowls, Sagartians with a horse
-//   4-5 (left 8 m) the central panel (guards facing the middle, the winged ring; 8 m x 2 m)
-//   6-7 (left 6 m) the end triangle at half scale; (6-8 m) the rosette band and plain dressed ground
-// Height: 0 the ground of the relief, 1 the highest point (DEPTH metres proud). Figures 0.92 m tall in a 1 m row.
+//   2 the king's horses and chariots with their grooms (the board in cm-01: the north wing's top register)
+//   3-5 the twenty-three delegations in their order (cm-01's board: "to the left of the central panel", each led by
+//      a Persian or Median usher, parted by cypresses), numbered by columns from the middle: row 3 the top register
+//      (1, 4, 7 .. 22), row 4 the middle (2, 5 .. 23), row 5 the bottom (3, 6 .. 21); each row's first delegation at
+//      its +x end (the figures face +x, toward the middle)
+//   6-7 (u 0-8) the central panel: four Persian and four Median guards facing a blank middle slab, the winged ring
+//      between two seated sphinxes over them; (u 8-14) the end triangle at half scale with the inscription panel;
+//      (u 14-16) the rosette band and plain dressed ground
+// Height (R): 0 the relief's ground, 1 DEPTH metres proud. Pass 3: the masses are drawn as flat levels and NOT
+// blurred: each figure rises from the ground in a near-vertical cut (one texel, 4 mm), its face rounded over the
+// first 10 cm from the outline (a distance field: the cut stands at 58% of the face's height, the body rounds up from it), the overlapping parts stepped sharp, the details cut crisp; then
+// the losses: chips and flakes broken off along the edges and the cracks (G = 1 where the break is fresh).
+// Measured from cm-04 (guards, frontal, 1350 px a metre at the figures): figure 0.92 m sole to hat top, step 0.31-0.44
+// m between figures, shield 0.30 m wide; the cut walls show 5-11 mm wide in its slanting light; depth from the
+// raking cm-03: the faces stand 7-10 cm proud, the hands and shields over the body a few cm more.
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping, ClampToEdgeWrapping, BufferGeometry, Float32BufferAttribute } from 'three';
 import { rnd } from './apadana-plan.js';
 
-export const ATLAS_M = 8, ATLAS_MX = 16, PPM = 256, ATLAS_PX = ATLAS_M * PPM, ATLAS_PXX = ATLAS_MX * PPM, DEPTH = 0.075;
+export const ATLAS_M = 8, ATLAS_MX = 16, PPM = 256, ATLAS_PX = ATLAS_M * PPM, ATLAS_PXX = ATLAS_MX * PPM, DEPTH = 0.12;
 // the atlas regions in metres: [u0, v0 (from the atlas top), w, h]
 export const REG = {
-  guards: [0, 0, 16, 1], dign: [0, 1, 16, 1], vessels: [0, 2, 16, 1], animals: [0, 3, 16, 1],
-  centre: [0, 4, 8, 2], tri: [0, 6, 6, 1.3], rosette: [6, 6, 2, 0.25], plain: [6, 6.5, 2, 1],
+  guards: [0, 0, 16, 1], dign: [0, 1, 16, 1], royal: [0, 2, 16, 1], delegA: [0, 3, 16, 1], delegB: [0, 4, 16, 1], delegC: [0, 5, 16, 1],
+  centre: [0, 6, 8, 2], tri: [8, 6, 6, 1.3], rosette: [14, 6, 2, 0.25], plain: [14, 6.5, 2, 1],
 };
 
 // ------------------------------------------------------------------ drawing helpers (metres, y up, origin at the foot)
@@ -55,6 +63,8 @@ function person(o, pass) {
     // legs and dress
     if (dress === 'robe') {
       curve([[-0.07, 0.5], [-0.095, 0.3], [-0.13, 0.08], [-0.125, 0.03], [0.16, 0.03], [0.15, 0.1], [0.09, 0.32], [0.07, 0.5]], M);
+      // the robe's gathered front: a cascade of stepped folds hanging from the belt, a little proud of the skirt
+      poly([[0.045, 0.49], [0.11, 0.44], [0.085, 0.42], [0.13, 0.36], [0.1, 0.34], [0.145, 0.27], [0.115, 0.25], [0.155, 0.17], [0.125, 0.15], [0.16, 0.06], [0.06, 0.06], [0.035, 0.3]], M + 0.03);
       poly([[-0.065, 0.66], [-0.17, 0.4], [-0.145, 0.33], [-0.02, 0.5]], M + 0.03);                 // the sleeve hanging behind
     } else if (dress === 'tunic' || dress === 'short') {
       curve([[-0.07, 0.6], [-0.095, 0.42], [-0.105, 0.31], [0.105, 0.31], [0.1, 0.44], [0.075, 0.6]], M);
@@ -108,8 +118,8 @@ function person(o, pass) {
     const dk = 0.42, lt = 0.78;
     if (dress === 'robe') {
       for (let i = 0; i < 7; i++) { const t = i / 6; line([[0.02 + t * 0.02, 0.5], [-0.11 + t * 0.25, 0.05]], dk, 0.006); }      // the pleats fanning forward
-      for (let i = 0; i < 6; i++) line([[0.1 - i * 0.006, 0.42 - i * 0.06], [0.14 - i * 0.005, 0.38 - i * 0.06]], dk, 0.006);        // the zigzag of the front edge
-      for (let i = 0; i < 5; i++) line([[-0.07 - i * 0.018, 0.62 - i * 0.04], [-0.04 - i * 0.02, 0.44 - i * 0.02]], dk, 0.006);     // the sleeve's falling folds
+      for (let i = 0; i < 5; i++) line([[0.06 + i * 0.006, 0.44 - i * 0.07], [0.1 + i * 0.01, 0.42 - i * 0.075]], dk, 0.004);         // the cascade's fold edges
+      for (let i = 0; i < 4; i++) line([[-0.07 - i * 0.02, 0.62 - i * 0.045], [-0.04 - i * 0.022, 0.48 - i * 0.03]], dk, 0.004);    // the sleeve's falling folds
       line([[-0.08, 0.5], [0.08, 0.5]], dk, 0.009);
     } else if (dress === 'tunic' || dress === 'short') {
       line([[-0.09, 0.52], [0.09, 0.52]], dk, 0.012); line([[-0.1, 0.32], [0.1, 0.32]], lt, 0.008);
@@ -124,10 +134,13 @@ function person(o, pass) {
     if (hat === 'cap' || hat === 'hood') line([[-0.06, 0.84], [0.05, 0.85]], dk, 0.005);
     if (hat === 'turban') for (let i = 0; i < 3; i++) line([[-0.06, 0.84 + i * 0.03], [0.06, 0.85 + i * 0.03]], dk, 0.005);
     if (hat === 'fillet' || hat === 'bare') line([[-0.05, 0.83], [0.06, 0.835]], lt, 0.01);
-    if (hat === 'curly') for (let i = 0; i < 16; i++) { const a = i * 2.4; ell(0.01 + Math.cos(a) * 0.04, 0.83 + Math.sin(a) * 0.035, 0.008, 0.008, lt); }
-    if (hat !== 'curly' && dress !== 'dhoti') for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) ell(0.0 + j * 0.022, 0.705 + i * 0.018, 0.007, 0.007, lt);   // the beard's rows of curls
-    if (hat !== 'curly') for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) ell(-0.06 + j * 0.025, 0.745 + i * 0.02, 0.008, 0.008, lt);
-    ell(0.047, 0.81, 0.012, 0.006, dk); line([[0.025, 0.823], [0.062, 0.826]], dk, 0.005);                                         // the eye, the brow
+    if (hat === 'curly') for (let i = 0; i < 16; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 16); ell(0.01 + Math.cos(a) * 0.045 * q, 0.83 + Math.sin(a) * 0.04 * q, 0.007, 0.007, lt); }
+    const curl = (x, y, rr) => { ctx.beginPath(); ctx.arc(x, y, rr, 0.6, 6.0); ctx.strokeStyle = g(dk); ctx.lineWidth = 0.0035; ctx.stroke(); ell(x, y, rr * 0.35, rr * 0.35, lt - 0.06); };
+    if (hat !== 'curly' && dress !== 'dhoti') for (let i = 0; i < 4; i++) for (let j = 0; j < 4 - (i === 0 ? 1 : 0); j++) curl(-0.004 + j * 0.017 + (i % 2) * 0.008, 0.7 + i * 0.019, 0.0075);   // the beard's rows of curls
+    if (hat !== 'curly') for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) curl(-0.075 + j * 0.019 + (i % 2) * 0.009, 0.74 + i * 0.019, 0.008);
+    ell(0.046, 0.81, 0.014, 0.0065, dk); ell(0.049, 0.81, 0.005, 0.005, lt - 0.1); line([[0.024, 0.824], [0.064, 0.827]], dk, 0.004);   // the eye, the brow
+    ctx.beginPath(); ctx.ellipse(-0.012, 0.79, 0.011, 0.017, 0, 0, Math.PI * 2); ctx.strokeStyle = g(dk); ctx.lineWidth = 0.004; ctx.stroke();       // the ear
+    line([[0.06, 0.783], [0.045, 0.777]], dk, 0.003);                                                                               // the mouth
     if (hold === 'spear') { poly([[0.12, 1.0], [0.15, 1.0], [0.135, 1.07]], 0.7); line([[0.135, 0.06], [0.135, 0.98]], lt, 0.006); }
     if (shield) { line([[0.07, 0.42], [0.24, 0.42]], dk, 0.006); ell(0.155, 0.53, 0.03, 0.04, dk); }
     if (hold === 'amphora' || hold === 'jar') { line([[0.115, 0.62], [0.1, 0.57]], H + 0.04, 0.012); line([[0.185, 0.62], [0.2, 0.57]], H + 0.04, 0.012); }
@@ -223,24 +236,36 @@ function wingedRing(x, y, s) {
     poly([[-0.07, -0.1], [0.07, -0.1], [0.12, -0.3], [-0.12, -0.3]], 0.6);
   });
 }
-function soften(px) { ctx.filter = `blur(${px}px)`; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none'; }
 
 // ------------------------------------------------------------------ the delegations: who, what they wear, what they bring
-// each: [hat, dress, kandys, [members' holds and led beasts / chariot, in order]]
+// the twenty-three of the east stairway in their order (cm-01's board; the numbering by columns from the middle,
+// three registers a column): [hat, dress, kandys, [members' holds, led beasts (B:) or a chariot (C:), front to back]]
 const DELEG = [
-  ['cap', 'tunic', true, ['jar', 'cloth', 'bowl', 'B:horse', 'none']],                 // Medes
-  ['fillet', 'long', false, ['bow', 'cub', 'B:lioness', 'none']],                      // Elamites
-  ['phryg', 'tunic', false, ['amphora', 'B:horse', 'none']],                           // Armenians
-  ['tassel', 'long', false, ['bowl', 'cloth', 'B:zebu', 'none']],                      // Babylonians
-  ['turban', 'long', false, ['amphora', 'jar', 'C:chariot', 'none']],                  // Lydians
-  ['pointed', 'tunic', false, ['cloth', 'bowl', 'B:horse']],                           // Scythians
-  ['bare', 'tunic', false, ['bowl', 'B:camel', 'none']],                               // Bactrians
-  ['bare', 'dhoti', false, ['yoke', 'none', 'B:donkey', 'none']],                      // Indians
-  ['fillet', 'long', false, ['cloth', 'B:dromedary']],                                 // Arabs
-  ['curly', 'long', false, ['tusk', 'none', 'B:okapi']],                               // Kushites
-  ['hood', 'long', false, ['bowl', 'cloth', 'cloth', 'bowl']],                         // Ionians
-  ['hood', 'tunic', true, ['cloth', 'B:horse', 'none']],                               // Sagartians
+  ['cap', 'tunic', true, ['jar', 'cloth', 'bowl', 'none']],                 // 1 Medes: vessels, a coat, a sword
+  ['fillet', 'long', false, ['bow', 'cub', 'B:lioness', 'cub']],            // 2 Elamites: bows, the lioness and her cubs
+  ['phryg', 'tunic', false, ['B:horse', 'amphora']],                        // 3 Armenians: a horse, an amphora
+  ['hood', 'tunic', false, ['bowl', 'B:camel']],                            // 4 Areians: bowls, a camel
+  ['tassel', 'long', false, ['bowl', 'cloth', 'B:zebu']],                   // 5 Babylonians: bowls, cloth, a humped bull
+  ['turban', 'long', false, ['amphora', 'jar', 'C:chariot']],               // 6 Lydians: vessels, armlets, a chariot
+  ['hood', 'tunic', true, ['bowl', 'cloth', 'B:camel']],                    // 7 Arachosians: vessels, a skin, a camel
+  ['tassel', 'long', false, ['jar', 'cloth', 'B:ram', 'B:ram']],            // 8 Syrians: vessels, cloth, rams
+  ['phryg', 'tunic', true, ['cloth', 'B:horse']],                           // 9 Cappadocians: coats, a horse
+  ['bare', 'long', false, ['cloth', 'B:bull']],                             // 10 Egyptians (mostly lost): cloth, a bull
+  ['pointed', 'tunic', false, ['bowl', 'cloth', 'B:horse']],                // 11 Scythians with pointed caps: a horse, coats
+  ['hood', 'long', false, ['cloth', 'bowl', 'cloth', 'bowl']],              // 12 Ionians: cloth, bowls, skeins of wool
+  ['bare', 'tunic', false, ['bowl', 'B:camel']],                            // 13 Bactrians: bowls, a camel
+  ['fillet', 'long', false, ['spear', 'B:zebu']],                           // 14 Gandarans: a spear, a shield, a humped bull
+  ['hood', 'tunic', true, ['bowl', 'B:camel', 'none']],                     // 15 Parthians: bowls, a camel
+  ['hood', 'tunic', true, ['cloth', 'B:horse']],                            // 16 Sagartians: coats, a horse
+  ['pointed', 'tunic', false, ['bowl', 'B:horse']],                         // 17 Saka: a horse, bracelets
+  ['bare', 'dhoti', false, ['yoke', 'none', 'B:donkey']],                   // 18 Indians: baskets on a yoke, a donkey
+  ['phryg', 'tunic', false, ['spear', 'spear', 'B:horse']],                 // 19 Skudrians: spears, shields, a horse
+  ['fillet', 'long', false, ['cloth', 'B:dromedary']],                      // 20 Arabs: cloth, a dromedary
+  ['bare', 'tunic', false, ['spear', 'B:bull']],                            // 21 Drangians: a spear, a shield, a bull
+  ['curly', 'long', false, ['spear', 'B:ram', 'C:chariot']],                // 22 Libyans: a spear, a goat, a chariot
+  ['curly', 'long', false, ['tusk', 'jar', 'B:okapi']],                     // 23 Kushites: a tusk, a vessel, an okapi
 ];
+const BW = { horse: 0.66, bull: 0.66, zebu: 0.64, camel: 0.76, dromedary: 0.76, okapi: 0.62, donkey: 0.54, ram: 0.46, lioness: 0.5 };
 
 // ------------------------------------------------------------------ the rows
 function drawRow(y0, kind, r, pass) {
@@ -251,64 +276,146 @@ function drawRow(y0, kind, r, pass) {
     if (i % 11 === 10) { if (pass === 0) cypress(x + 0.06, foot, 0.92); continue; }
     P0(x, { hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', kandys: i % 2 === 1, hold: i % 3 === 0 ? 'flower' : 'none', back: i % 4 === 1 }, i % 7 === 3 ? -1 : 1);   // now and then one turns back to talk
   }
-  else {
-    // the delegations: six a row, each led by an usher (Persian and Mede by turns) who holds its leader's hand
-    const list = kind === 'vessels' ? DELEG.slice(0, 6) : DELEG.slice(6);
-    let x = 0.12;
-    list.forEach(([hat, dress, kandys, items], gi) => {
-      if (pass === 0) cypress(x + 0.05, foot, 0.94); x += 0.24;
-      P0(x, { hat: gi % 2 ? 'cap' : 'fluted', dress: gi % 2 ? 'tunic' : 'robe', kandys: gi % 2 === 1, lead: true, hold: 'none' }); x += 0.33;
-      for (const it of items) {
-        if (it.startsWith('B:')) { beast(x + 0.2, foot, 1, it.slice(2), pass); x += it === 'B:lioness' ? 0.5 : 0.62; continue; }
-        if (it.startsWith('C:')) { chariot(x + 0.1, foot, pass); beast(x + 0.85, foot, 0.95, 'horse', pass); x += 1.15; continue; }
-        P0(x, { hat, dress, kandys, hold: it, back: it === 'none' }); x += 0.33;
-      }
-      x += 0.06;
-    });
+  else if (kind === 'royal') {
+    // the king's horses led by grooms, then his chariots, each a groom at the horses' heads
+    let x = 15.6, i = 0;
+    while (x > 0.6) {
+      if (i % 4 === 3 && x > 1.6) { beast(x - 0.25, foot, 1, 'horse', pass); chariot(x - 0.95, foot, pass); P0(x - 0.05, { hat: 'fillet', dress: 'long', hold: 'none', lead: true }); x -= 1.45; }
+      else { P0(x, { hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', kandys: i % 2 === 1, lead: true }); beast(x - 0.45, foot, 1, 'horse', pass); x -= 1.0; }
+      i++;
+    }
+  } else {
+    // a register of delegations, the first at the +x end: cypress, the usher (who leads by the hand), the members
+    const k = { delegA: 0, delegB: 1, delegC: 2 }[kind], list = DELEG.filter((_, i) => i % 3 === k);
+    const items = [];
+    for (const [hat, dress, kandys, its] of list) {
+      items.push({ t: 'cy', w: 0.2 }, { t: 'p', w: 0.33, o: { hat: items.length % 2 ? 'cap' : 'fluted', dress: 'robe', lead: true, hold: 'none' } });
+      its.forEach((it, j) => {
+        if (it.startsWith('B:')) items.push({ t: 'b', k: it.slice(2), w: BW[it.slice(2)] });
+        else if (it.startsWith('C:')) items.push({ t: 'c', w: 1.2 });
+        else items.push({ t: 'p', w: 0.33, o: { hat, dress, kandys, hold: it, back: it === 'none' || (j === 0 && false), shield: it === 'spear' && hat !== 'curly' } });
+      });
+      items.push({ t: 'gap', w: 0.05 });
+    }
+    const tot = items.reduce((q, it) => q + it.w, 0), f = Math.min(1, 15.75 / tot);
+    let x = 15.92;
+    for (const it of items) {
+      const w = it.w * f;
+      if (it.t === 'cy') { if (pass === 0) cypress(x - w * 0.5, foot, 0.94); }
+      else if (it.t === 'p') P0(x - 0.21 * Math.min(1, f + 0.15), it.o);
+      else if (it.t === 'b') beast(x - w + 0.22 * (it.w / 0.66), foot, 1, it.k, pass);
+      else if (it.t === 'c') { beast(x - 0.42, foot, 0.95, 'horse', pass); chariot(x - w + 0.2, foot, pass); }
+      x -= w;
+    }
   }
 }
+// a seated sphinx facing +x (the central panel's crown): a lion's body on its haunches, a wing curving up, a man's
+// head with the crown, the near foreleg raised
+function sphinx(x, y, s, pass) {
+  fig(x, y, 1, s, () => {
+    if (pass === 0) {
+      curve([[-0.45, 0.05], [-0.5, 0.3], [-0.3, 0.42], [0.1, 0.45], [0.25, 0.4], [0.28, 0.05]], 0.58);
+      poly([[0.12, 0.4], [0.2, 0.02], [0.28, 0.02], [0.27, 0.42]], 0.62);
+      poly([[0.2, 0.42], [0.42, 0.5], [0.44, 0.46], [0.26, 0.36]], 0.64);
+      curve([[-0.25, 0.4], [-0.35, 0.7], [-0.2, 0.9], [0.05, 0.98], [0.1, 0.8], [0.05, 0.45]], 0.66);
+      ell(0.22, 0.66, 0.08, 0.1, 0.66); poly([[0.15, 0.74], [0.3, 0.74], [0.31, 0.86], [0.14, 0.86]], 0.68);
+      line([[-0.48, 0.1], [-0.6, 0.3], [-0.55, 0.45]], 0.58, 0.025);
+    } else {
+      for (let i = 0; i < 6; i++) line([[-0.25 + i * 0.05, 0.5 + i * 0.05], [-0.15 + i * 0.05, 0.9 - i * 0.02]], 0.48, 0.008);
+      for (let i = 0; i < 5; i++) line([[0.16 + i * 0.033, 0.75], [0.16 + i * 0.033, 0.85]], 0.5, 0.006);
+      ell(0.27, 0.68, 0.012, 0.007, 0.45);
+    }
+  });
+}
+function soften(px) { if (px > 0) { ctx.filter = `blur(${px}px)`; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none'; } }
 
 let ATLAS = null;
-// the atlas: { tex, data (Uint8 heights, ATLAS_PXX x ATLAS_PX), sample(u, v) -> 0..1 (u, v in atlas metres from its top-left) }
+// the atlas: { tex (R height, G fresh break), data (Uint8 heights, ATLAS_PXX x ATLAS_PX), sample(u, v [, blur]) -> 0..1
+// (u, v in atlas metres from its top-left; blur: a box of that many metres, for the coarser meshes) }
 export function reliefAtlas() {
   if (ATLAS) return ATLAS;
-  const cv = document.createElement('canvas'); cv.width = ATLAS_PXX; cv.height = ATLAS_PX;
+  const W = ATLAS_PXX, Hh = ATLAS_PX, N = W * Hh;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
   ctx = cv.getContext('2d', { willReadFrequently: true });
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, ATLAS_PXX, ATLAS_PX);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, Hh);
   const r = rnd(7.3);
-  const rows = [[0, 'guards'], [1, 'dign'], [2, 'vessels'], [3, 'animals']];
+  const rows = [[0, 'guards'], [1, 'dign'], [2, 'royal'], [3, 'delegA'], [4, 'delegB'], [5, 'delegC']];
   for (const [y0, k] of rows) drawRow(y0, k, r, 0);
-  // the central panel: guards turned toward the middle at 1.75x, the winged ring over them
-  const cFoot = 4 + 1.94;
-  const cg = (i, pass) => { fig(0.9 + i * 0.75, cFoot, 1, 1.75, () => person({ hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', hold: 'spear', shield: i % 2 === 0, r }, pass)); fig(7.1 - i * 0.75, cFoot, -1, 1.75, () => person({ hat: i % 2 ? 'fluted' : 'cap', dress: i % 2 ? 'robe' : 'tunic', hold: 'spear', shield: i % 2 === 1, r }, pass)); };
+  // the central panel: guards turned toward a blank middle slab at 1.75x, the winged ring between sphinxes over them
+  const cFoot = 6 + 1.94;
+  const cg = (i, pass) => { fig(0.55 + i * 0.72, cFoot, 1, 1.75, () => person({ hat: i % 2 ? 'cap' : 'fluted', dress: i % 2 ? 'tunic' : 'robe', hold: 'spear', shield: i % 2 === 0, kandys: i % 2 === 1 }, pass)); fig(7.45 - i * 0.72, cFoot, -1, 1.75, () => person({ hat: i % 2 ? 'fluted' : 'cap', dress: i % 2 ? 'robe' : 'tunic', hold: 'spear', shield: i % 2 === 1, kandys: i % 2 === 0 }, pass)); };
   for (let i = 0; i < 4; i++) cg(i, 0);
-  wingedRing(4.0, 4.22, 1.3);
+  sphinx(2.75, 6.3, 0.32, 0); ctx.save(); ctx.translate(5.25 * P, 0); ctx.scale(-1, 1); ctx.translate(-5.25 * P, 0); sphinx(5.25, 6.3, 0.32, 0); ctx.restore();
+  wingedRing(4.0, 6.17, 0.9);
   const tY = 6 + 1.3;
-  for (let x = 1.35; x < 2.9; x += 0.17) cypress(x, tY - 0.02, (1.3 - x * 1.3 / 6 - 0.12) * 1.0);
-  lionBull(3.35, tY - 0.03, 0.62);
-  rosettes(6, 6 + 0.125, 2, 0.25);
-  // the masses rounded, less than before: the carving's edges stand crisp (photos: cut steep, the faces rounded)
-  soften(2.2);
+  for (let x = 9.35; x < 10.9; x += 0.17) cypress(x, tY - 0.02, (1.3 - (x - 8) * 1.3 / 6 - 0.12) * 1.0);
+  lionBull(11.35, tY - 0.03, 0.62);
+  rosettes(14, 6 + 0.125, 2, 0.25);
+  // the masses as flat levels -> a cut at the outline and a rounding over its first 4 cm (chamfer distance to the ground)
+  {
+    const img = ctx.getImageData(0, 0, W, Hh), d = img.data, dist = new Float32Array(N), BIG = 1e4;
+    for (let i = 0; i < N; i++) dist[i] = d[i * 4] < 8 ? 0 : BIG;
+    const a = 1, b = 1.414;
+    for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) { const i = y * W + x; let v = dist[i]; if (!v) continue;
+      if (x > 0) v = Math.min(v, dist[i - 1] + a); if (y > 0) { v = Math.min(v, dist[i - W] + a); if (x > 0) v = Math.min(v, dist[i - W - 1] + b); if (x < W - 1) v = Math.min(v, dist[i - W + 1] + b); } dist[i] = v; }
+    for (let y = Hh - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; let v = dist[i]; if (!v) continue;
+      if (x < W - 1) v = Math.min(v, dist[i + 1] + a); if (y < Hh - 1) { v = Math.min(v, dist[i + W] + a); if (x < W - 1) v = Math.min(v, dist[i + W + 1] + b); if (x > 0) v = Math.min(v, dist[i + W - 1] + b); } dist[i] = v; }
+    for (let i = 0; i < N; i++) { const t = Math.min(1, dist[i] / 26), e = t * (2 - t); const v = d[i * 4] * (0.58 + 0.42 * e); d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v; }
+    ctx.putImageData(img, 0, 0);
+  }
+  soften(0.6);   // only the anti-aliasing: the cut stays one texel wide
   for (const [y0, k] of rows) drawRow(y0, k, r, 1);
   for (let i = 0; i < 4; i++) cg(i, 1);
-  lionBullDetail(3.35, tY - 0.03, 0.62, r);
-  inscription(0.08, 6.05, 1.05, 1.15, r);
-  rosettes(6, 6 + 0.125, 2, 0.25);
+  sphinx(2.75, 6.3, 0.32, 1); ctx.save(); ctx.translate(5.25 * P, 0); ctx.scale(-1, 1); ctx.translate(-5.25 * P, 0); sphinx(5.25, 6.3, 0.32, 1); ctx.restore();
+  lionBullDetail(11.35, tY - 0.03, 0.62, r);
+  inscription(8.08, 6.05, 1.05, 1.15, r);
+  rosettes(14, 6 + 0.125, 2, 0.25);
   ctx.fillStyle = g(0.4);
-  for (let k = 0; k < 4; k++) { ctx.fillRect(0, (k + 0.965) * P, ATLAS_PXX, 0.035 * P); ctx.fillRect(0, k * P, ATLAS_PXX, 0.015 * P); }
-  soften(0.9);
-  // the weathering: pits and lost flakes, more toward the rows' feet
-  for (let i = 0; i < 9000; i++) { const x = r() * ATLAS_PXX, y = r() * ATLAS_PX, rr = 0.5 + r() * r() * 2.4; ctx.fillStyle = `rgba(0,0,0,${0.15 + r() * 0.3})`; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
-  const img = ctx.getImageData(0, 0, ATLAS_PXX, ATLAS_PX).data, data = new Uint8Array(ATLAS_PXX * ATLAS_PX);
-  for (let i = 0; i < data.length; i++) data[i] = img[i * 4];
+  for (let k = 0; k < 6; k++) { ctx.fillRect(0, (k + 0.965) * P, W, 0.035 * P); ctx.fillRect(0, k * P, W, 0.015 * P); }
+  // the central panel's blank middle slab (today: its scene gone, a plain dressed face) and the panel's frame
+  ctx.fillStyle = g(0.05); ctx.fillRect(3.45 * P, 6.55 * P, 1.1 * P, 1.4 * P);
+  // the weathering: pits
+  for (let i = 0; i < 7000; i++) { const x = r() * W, y = r() * Hh, rr = 0.5 + r() * r() * 2.0; ctx.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.25})`; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
+  // the losses: chips and flakes off the figures' edges and faces (photos: pale fresh breaks, the carving's face gone
+  // to a rough lower level), and the long hairline cracks running through the slabs
+  const img = ctx.getImageData(0, 0, W, Hh), px = img.data, data = new Uint8Array(N), brk = new Uint8Array(N);
+  for (let i = 0; i < N; i++) data[i] = px[i * 4];
+  const flake = (cx, cy, rad, floor) => {
+    const n = 9, rs = Array.from({ length: n }, () => 0.45 + r() * 0.7);
+    const x0 = Math.max(0, cx - rad * 1.2 | 0), x1 = Math.min(W - 1, cx + rad * 1.2 | 0), y0 = Math.max(0, cy - rad * 1.2 | 0), y1 = Math.min(Hh - 1, cy + rad * 1.2 | 0);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dx = x - cx, dy = y - cy, an = (Math.atan2(dy, dx) / (Math.PI * 2) + 1) * n, i0 = Math.floor(an) % n, ft = an - Math.floor(an);
+      const lim = rad * (rs[i0] * (1 - ft) + rs[(i0 + 1) % n] * ft);
+      if (dx * dx + dy * dy < lim * lim) { const i = y * W + x; const fl = floor + (data[i] - floor) * 0.15 * ((x * 7 + y * 13) % 5) / 5; if (data[i] > fl) { data[i] = fl; brk[i] = 255; } }
+    }
+  };
+  for (let i = 0; i < 1400; i++) {
+    let x = 0, y = 0, tries = 0;
+    do { x = r() * W | 0; y = r() * Hh | 0; tries++; } while (data[y * W + x] < 90 && tries < 30);   // mostly on the figures
+    const rad = (0.006 + r() * r() * 0.05) * P, h = data[y * W + x];
+    flake(x, y, rad, h * (0.35 + r() * 0.4));
+  }
+  for (let i = 0; i < 70; i++) {   // cracks: a jagged line wandering down (and along) through a register
+    let x = r() * W, y = Math.floor(r() * 6) * P + r() * 0.3 * P, ang = Math.PI / 2 + (r() - 0.5) * 0.8;
+    const L = (0.3 + r() * 1.0) * P;
+    for (let t = 0; t < L; t += 1) {
+      ang += (r() - 0.5) * 0.25; x += Math.cos(ang); y += Math.sin(ang);
+      const xi = x | 0, yi = y | 0; if (xi < 1 || yi < 1 || xi >= W - 1 || yi >= Hh - 1) break;
+      for (const o of [0, 1]) { const j = yi * W + xi + o; data[j] = Math.max(0, data[j] - 30); brk[j] = Math.max(brk[j], 90); }
+      if (r() < 0.015) flake(xi, yi, (0.01 + r() * 0.03) * P, data[yi * W + xi] * 0.4);   // a chip where the crack meets an edge
+    }
+  }
+  for (let i = 0; i < N; i++) { px[i * 4] = data[i]; px[i * 4 + 1] = brk[i]; px[i * 4 + 2] = 0; px[i * 4 + 3] = 255; }
+  ctx.putImageData(img, 0, 0);
   const tex = new CanvasTexture(cv);
   tex.wrapS = RepeatWrapping; tex.wrapT = ClampToEdgeWrapping; tex.minFilter = LinearMipmapLinearFilter; tex.magFilter = LinearFilter; tex.anisotropy = 8; tex.generateMipmaps = true;
-  const sample = (u, v) => {   // bilinear, u wraps across the atlas
-    const x = ((u * PPM) % ATLAS_PXX + ATLAS_PXX) % ATLAS_PXX, y = Math.min(ATLAS_PX - 1.001, Math.max(0, v * PPM));
-    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, x1 = (xi + 1) % ATLAS_PXX;
-    const a = data[yi * ATLAS_PXX + xi], b = data[yi * ATLAS_PXX + x1], c = data[(yi + 1) * ATLAS_PXX + xi], d = data[(yi + 1) * ATLAS_PXX + x1];
+  const tap = (u, v) => {   // bilinear, u wraps across the atlas
+    const x = ((u * PPM) % W + W) % W, y = Math.min(Hh - 1.001, Math.max(0, v * PPM));
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, x1 = (xi + 1) % W;
+    const a = data[yi * W + xi], b = data[yi * W + x1], c = data[(yi + 1) * W + xi], d = data[(yi + 1) * W + x1];
     return (a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy) / 255;
   };
+  const sample = (u, v, blur = 0) => blur ? (tap(u, v) * 2 + tap(u - blur, v) + tap(u + blur, v) + tap(u, v - blur) + tap(u, v + blur)) / 6 : tap(u, v);
   ctx = null;
   ATLAS = { tex, data, sample, canvas: cv };
   return ATLAS;
@@ -320,40 +427,42 @@ export function reliefAtlas() {
 // bottom(a) to top(a) metres up (a = 0..len). The atlas region reg = [u0, v0, w, h] is laid on it from uOff (metres
 // into the region, wrapping across the atlas' width) with `scale` atlas metres per metre; the atlas row's foot sits
 // at the panel's bottom line (shear: each column follows bottom(a), so figures stay upright on a sloping band).
-// flip: mirror along (figures face the other way). step: the grid (m); 0 = flat (far level).
+// flip: mirror along (figures face the other way). step: the grid (m); 0 = flat (far level). a0..a1: build only that
+// stretch along (the near window). blur: the heights averaged over that many atlas metres (the coarse meshes, so the
+// crisp cuts do not alias into a saw on a 5 cm grid; the shader draws the cut at every pixel).
 export class ReliefBuilder {
-  constructor(atlas) { this.A = atlas; this.p = []; this.n = []; this.uv = []; this.t = []; this.k = []; }
-  panel({ O, T, N, len, bottom, top, reg, uOff = 0, scale = 1, flip = false, step = 0.04, depth = DEPTH, worn = 0 }) {
-    const nx = Math.max(1, Math.ceil(len / (step || 1e9))), cols = step ? Math.ceil(len / step) : 1;
+  constructor(atlas) { this.A = atlas; this.p = []; this.n = []; this.uv = []; this.t = []; this.k = []; this.sc = []; }
+  panel({ O, T, N, len, bottom, top, reg, uOff = 0, scale = 1, flip = false, step = 0.04, depth = DEPTH, worn = 0, a0 = 0, a1 = null, blur = 0 }) {
+    const A1 = a1 ?? len, span = A1 - a0;
+    if (span <= 1e-4) return;
+    const cx = step ? Math.max(1, Math.ceil(span / step)) : 1;
     const ny = (a) => step ? Math.max(1, Math.ceil((top(a) - bottom(a)) / step)) : 1;
-    const NY = step ? Math.max(...Array.from({ length: 9 }, (_, i) => ny(len * i / 8))) : 1;
+    const NY = step ? Math.max(...Array.from({ length: 9 }, (_, i) => ny(a0 + span * i / 8))) : 1;
     const [ru0, rv0, rw, rh] = reg;
     const vert = (a, f) => {   // a along, f 0..1 up
       const yb = bottom(a), yt = top(a), y = yb + (yt - yb) * f, hgt = y - yb;
       const ua = flip ? (len - a) : a;
       const au = ru0 + ((uOff + ua * scale) % rw + rw) % rw, av = rv0 + rh - Math.min(rh, hgt * scale);   // atlas metres from the top
       const inside = hgt * scale <= rh + 1e-6;
-      let h = step && inside ? this.A.sample(au, av) : 0;
+      let h = step && inside ? this.A.sample(au, av, blur) : 0;
       h *= depth * (1 - worn * 0.5);
       const x = O[0] + T[0] * a + N[0] * h, z = O[2] + T[2] * a + N[2] * h;
       this.p.push(x, y, z); this.n.push(N[0], 0, N[2]); this.uv.push(au / ATLAS_MX, 1 - (inside ? av : rv0) / ATLAS_M);
-      const td = flip ? -1 : 1; this.t.push(T[0] * td, 0, T[2] * td); this.k.push(0);
+      const td = flip ? -1 : 1; this.t.push(T[0] * td, 0, T[2] * td); this.k.push(0); this.sc.push(scale);
     };
-    const cx = step ? nx : 1;
     const base = this.p.length / 3, W = cx + 1;
-    for (let j = 0; j <= NY; j++) for (let i = 0; i <= cx; i++) vert(len * i / cx, j / NY);
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= cx; i++) vert(a0 + span * i / cx, j / NY);
     const idx = this.idx || (this.idx = []);
     for (let j = 0; j < NY; j++) for (let i = 0; i < cx; i++) {
       const a = base + j * W + i, b = a + 1, c = a + W, d = c + 1;
       // wind so the face looks along N
       idx.push(a, b, d, a, d, c);
     }
-    void cols;
   }
   build() {
     const g2 = new BufferGeometry();
     g2.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g2.setAttribute('normal', new Float32BufferAttribute(this.n, 3));
-    g2.setAttribute('aUv', new Float32BufferAttribute(this.uv, 2)); g2.setAttribute('aT', new Float32BufferAttribute(this.t, 3)); g2.setAttribute('aK', new Float32BufferAttribute(this.k, 1));
+    g2.setAttribute('aUv', new Float32BufferAttribute(this.uv, 2)); g2.setAttribute('aT', new Float32BufferAttribute(this.t, 3)); g2.setAttribute('aK', new Float32BufferAttribute(this.k, 1)); g2.setAttribute('aSc', new Float32BufferAttribute(this.sc, 1));
     g2.setIndex(this.idx || []); g2.computeBoundingSphere();
     return g2;
   }

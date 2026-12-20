@@ -13,7 +13,7 @@
 // faces, tops and ends with their four-stepped merlons (each with a recess on both faces; many lost, some broken),
 // the carved faces (apadana-relief.js) on the facades and on the parapets' faces over the flights: near, carved
 // geometry; far, flat faces taking the same carving in the shader.
-import { Group, Mesh, LOD, InstancedMesh, CylinderGeometry, BoxGeometry, Object3D, Vector3, Quaternion } from 'three';
+import { Group, Mesh, LOD, InstancedMesh, CylinderGeometry, BoxGeometry, Object3D, Vector3, Quaternion, BufferGeometry } from 'three';
 import { terraceGroup, topH } from './frame.js';
 import { GB } from './geo.js';
 import { stoneMaterial, litMaterial, lampU } from './stone.js';
@@ -53,7 +53,8 @@ export function apadanaStair(side) {
   const mWall = stoneMaterial('wall', { seed: east ? 2.2 : 2.9, footY: y0, courseH: 0.85, repair: east ? 0.03 : 0.08 });
   const mCarved = apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0 });
   const atlas = reliefAtlas();
-  const mRelief = apaMaterial('relief', { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH });
+  const rOpts = { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH };
+  const mRelief = apaMaterial('relief', { ...rOpts, hole: true }), mFine = apaMaterial('relief', rOpts);
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
 
   // ------------------------------------------------------------------ the flights and landings
@@ -141,7 +142,10 @@ export function apadanaStair(side) {
   }
 
   // ------------------------------------------------------------------ the carved faces
-  const near = new ReliefBuilder(atlas), far = new ReliefBuilder(atlas);
+  // three levels (pass 3): far (beyond 70 m) flat faces, the carving drawn by the shader alone; mid, a 5 cm grid
+  // displaced by the blurred heights; near (within 5 m of a face) a window 5 m long of 1.2 cm grid carved from the
+  // crisp heights (an 8 mm box over them: the cut steep, no saw on the 1.2 cm grid), built when the camera comes close and moved with it, the mid mesh cut away under it
+  const near = new ReliefBuilder(atlas), far = new ReliefBuilder(atlas), specs = [];
   // a panel on a face at x = X looking along nx (±1), from z = za to zb on side s (|z|), bottom/top as functions of |z|
   const panel = (X, nx, s, za, zb, bot, top, reg, o = {}) => {
     const N = [nx, 0, 0], Tv = [0, 0, -nx];   // T = Y x N
@@ -152,18 +156,20 @@ export function apadanaStair(side) {
     // flip: the figures (drawn facing +T) face the middle and up the flights (|z| falling) unless told otherwise
     const flip = o.flip ?? dir !== -s;
     const spec = { O: [X + nx * 0.004, 0, zl], T: Tv, N, len, bottom: (a) => bot(azAt(a)), top: (a) => top(azAt(a)), reg, uOff: o.uOff ?? 0, scale: o.scale ?? 1, flip, worn: worn };
-    near.panel({ ...spec, step: o.step ?? 0.05 }); far.panel({ ...spec, step: 0 });
+    near.panel({ ...spec, step: o.step ?? 0.05, blur: 0.012 }); far.panel({ ...spec, step: 0 });
+    specs.push({ X, nx, zl, dir, spec });
   };
-  const rowsWing = (s) => (east ? (s > 0 ? ['vessels', 'animals', 'vessels'] : ['dign', 'guards', 'dign']) : (s > 0 ? ['dign', 'guards', 'dign'] : ['vessels', 'animals', 'vessels']));
-  // pass 2: three registers of 1.0 m (the figures 0.92 m, as the photographs measure them against the steps and
-  // visitors) parted by rosette bands, the top one under the parapet's crown; over the inner flight the sloping
-  // parapet's face with the guards climbing, and the end triangle
-  const RH = 1.0, BH = 0.1;
+  // the registers (pass 3, cm-01's board): the delegations' wing bottom to top delegC, delegB, delegA (the numbering
+  // runs from the top register down, column by column from the middle), each row laid from the middle end so the
+  // order holds (uOff puts the row's +x end at the panel's middle end); the other wing: two of nobles, the king's
+  // horses and chariots on top
+  const RH = 1.0, BH = 0.1, WL = AL - HC;
+  const deleg = (s) => (east ? s > 0 : s < 0);
   for (const s of [1, -1]) {
-    const rows = rowsWing(s);
+    const rows = deleg(s) ? ['delegC', 'delegB', 'delegA'] : ['dign', 'dign', 'royal'];
     for (let k = 0; k < 3; k++) {
       const yb = y0 + 0.05 + k * (RH + BH);
-      panel(XP1, 1, s, HC, AL, () => yb, () => yb + RH, REG[rows[k]], { uOff: r() * 16 });
+      panel(XP1, 1, s, HC, AL, () => yb, () => yb + RH, REG[rows[k]], { uOff: deleg(s) || rows[k] === 'royal' ? ATLAS_MX - 0.06 - WL : r() * 16 });
       panel(XP1, 1, s, HC, AL, () => yb + RH, () => yb + RH + BH, REG.rosette, { scale: 0.25 / BH, flip: false });
     }
     panel(XP1, 1, s, AL, HF, lineI, (a) => lineI(a) + PH, REG.guards, { uOff: r() * 16, step: 0.06 });
@@ -180,7 +186,8 @@ export function apadanaStair(side) {
   {
     const N = [1, 0, 0], Tv = [0, 0, -1], len = 6.3;
     const spec = { O: [XF + 0.004, 0, len / 2], T: Tv, N, len, bottom: () => y0 + 0.08, top: () => y0 + 2.08, reg: REG.centre, uOff: 0.85, scale: 1, flip: false, worn };
-    near.panel({ ...spec, step: 0.04 }); far.panel({ ...spec, step: 0 });
+    near.panel({ ...spec, step: 0.04, blur: 0.012 }); far.panel({ ...spec, step: 0 });
+    specs.push({ X: XF, nx: 1, zl: len / 2, dir: -1, spec });
   }
   const lod = new LOD(); lod.name = `apadana-${side}-reliefs`;
   const mn = new Mesh(near.build(), mRelief), mf = new Mesh(far.build(), mRelief);
@@ -189,12 +196,47 @@ export function apadanaStair(side) {
   // the LOD's distance is taken from its position: put it at the stair's middle (the meshes keep their own frame)
   lod.position.set(10, yt, 0); mn.position.set(-10, -yt, 0); mf.position.set(-10, -yt, 0);
   local.add(lod);
+  // the near window
+  const fine = new Mesh(new BufferGeometry(), mFine); fine.name = `apadana-${side}-reliefs-near`; fine.visible = false; fine.receiveShadow = true; fine.frustumCulled = false;
+  local.add(fine);
+  const HW = 2.5, cam = new Vector3(), hu = mRelief.userData.u;
+  let win = null;
+  const clearWin = () => { if (win) { fine.visible = false; hu.hL.value = 0; win = null; } };
+  const updateWin = (camera) => {
+    local.updateWorldMatrix(true, false);
+    cam.setFromMatrixPosition(camera.matrixWorld); local.worldToLocal(cam);
+    let best = null, bd = 5;
+    for (const sp of specs) {
+      if ((cam.x - sp.X) * sp.nx < -0.05) continue;
+      const a = Math.min(sp.spec.len, Math.max(0, (cam.z - sp.zl) / sp.dir));
+      const yb = sp.spec.bottom(a), ytop = sp.spec.top(a), dy = Math.max(0, yb - cam.y, cam.y - ytop);
+      const z = sp.zl + sp.dir * a, d = Math.hypot(cam.x - sp.X, dy, cam.z - z);
+      if (d < bd) { bd = d; best = sp; }
+    }
+    if (!best) { clearWin(); return; }
+    const zc = Math.round(cam.z / 0.5) * 0.5;
+    if (win && win.X === best.X && win.nx === best.nx && Math.abs(win.zc - zc) < 1.01) return;
+    const fb = new ReliefBuilder(atlas);
+    for (const sp of specs) {
+      if (sp.X !== best.X || sp.nx !== best.nx) continue;
+      const ta = (zc - HW - sp.zl) / sp.dir, tb = (zc + HW - sp.zl) / sp.dir;
+      const a0 = Math.max(0, Math.min(ta, tb)), a1 = Math.min(sp.spec.len, Math.max(ta, tb));
+      if (a1 > a0) fb.panel({ ...sp.spec, step: 0.012, a0, a1, blur: 0.009 });
+    }
+    fine.geometry.dispose(); fine.geometry = fb.build(); fine.visible = true;
+    win = { X: best.X, nx: best.nx, zc };
+    const c = new Vector3(best.X, yt, zc), t = new Vector3(0, 0, 1), n = new Vector3(best.nx, 0, 0);
+    local.localToWorld(c); t.transformDirection(local.matrixWorld); n.transformDirection(local.matrixWorld);
+    hu.hC.value.copy(c); hu.hT.value.copy(t); hu.hN.value.copy(n); hu.hL.value = HW - 0.005;
+  };
+  mn.onBeforeRender = (renderer, scene, camera) => updateWin(camera);
+  mf.onBeforeRender = () => clearWin();
 
   // ------------------------------------------------------------------ the shelter roof over the east stairway (today)
   // the shelter a sibling of the stone, not a child, so explore mode can walk the steps under it (ground = the stone)
   if (east) { const roof = new Group(); roof.position.copy(local.position); roof.rotation.copy(local.rotation); roof.add(shelter(yt)); site.add(roof); }
 
-  site.userData = { y0, yt, R, local, reliefs: lod };
+  site.userData = { y0, yt, R, local, reliefs: lod, reliefsNear: fine };
   return site;
 }
 
