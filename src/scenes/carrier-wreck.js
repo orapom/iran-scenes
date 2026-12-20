@@ -190,7 +190,8 @@ export default {
       let e = d < 18 ? Math.exp(-((d - 4) ** 2) / 20) * 0.5 : 0;
       const dx = x - islC.x, dz = z - islC.z, al = dx * islA.x + dz * islA.z, ac = -dx * islA.z + dz * islA.x;
       const di = Math.hypot(Math.max(0, Math.abs(al) - 10.5), Math.max(0, Math.abs(ac) - 5.5));
-      if (di > 0) e = Math.max(e, Math.exp(-di / 8) * 0.95);
+      // (a thin broken collar, not a band: the island's join to the drowned deck must show through the shallows)
+      if (di > 0) e = Math.max(e, Math.exp(-di / 2.2) * 0.6 * (0.55 + 0.45 * Math.sin(al * 0.9 + ac * 1.7) * Math.sin(al * 0.37 - 1.3)));
       return e;
     };
     // the map covers the whole ship and a wide margin of sea round her, whatever her pose
@@ -213,8 +214,8 @@ export default {
     const lenj = buildLenj(ctx, U, underwater); scene.add(lenj.group);
     const pours = buildPours(ctx, ctxShip); world.add(...pours.objects);
 
-    // fire light on the steel: a few flickering lamps at the biggest fires
-    const fireLights = fire.lights.map((f) => { const l = new PointLight(0xff7a2a, 0, 110, 2.0); l.position.copy(f.pos); world.add(l); return l; });
+    // fire light on the steel: a few flickering lamps at the biggest fires, each with a wide warm spill (150 m)
+    const fireLights = fire.lights.map((f) => { const l = new PointLight(0xff7a2a, 0, 150, 2.0); l.position.copy(f.pos); world.add(l); return l; });
     // the burning oil along her port side lights that side from below: one lamp low over the slick, off the hull
     // the open sky and the bright sea behind the camera light the side of her that faces us (the sun stands beyond her):
     // a broad fill from over the camera's shoulder, cool moonlight by night, so hull and deck keep their form
@@ -313,7 +314,7 @@ export default {
         lights.hemi.intensity = MathUtils.lerp(1.5, 0.34, night);
         if (night > 0) lights.hemi.color.lerp(tmp.setRGB(0.45, 0.55, 0.8), night * 0.6);   // cool moonlit sky fill
         lights.key.color.copy(sunDay).lerp(sunNight, night); lights.key.intensity = MathUtils.lerp(2.6, 1.5, night);
-        fill.color.setRGB(1.0, 0.97, 0.92).lerp(tmp.setRGB(0.55, 0.66, 0.9), night); fill.intensity = MathUtils.lerp(1.9, 0.55, night);
+        fill.color.setRGB(1.0, 0.97, 0.92).lerp(tmp.setRGB(0.55, 0.66, 0.9), night); fill.intensity = MathUtils.lerp(1.9, 0.85, night);   // moonlight strong enough to keep the bow's hull edge apart from the black sea
         lights.back.color.copy(col.sky3); lights.back.intensity = MathUtils.lerp(0.5, 0.08, night);
         lights.back.position.set(-60, 40, 300);
         cargo.applyColors(col, night); fire.applyColors(col, night); lenj.applyColors(col, night); island.applyColors(col, night);

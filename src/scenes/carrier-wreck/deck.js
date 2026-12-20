@@ -24,10 +24,10 @@ export function deckTexture(W = 4096, H = 1024) {
   const g = cv.getContext('2d');
   const X = (x) => x / L * W, Z = (z) => (1 - (z + 46.5) / 78) * H, M = W / L;   // metres -> px
   const r = rng(4242);
-  g.fillStyle = '#57595c'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#5f6265'; g.fillRect(0, 0, W, H);
   // panels of non-skid, each laid at a different time: a patchwork of greys (as photos from above show)
   for (let x = 0; x < L; x += 6 + r() * 4) for (let z = -47; z < 32; z += 3 + r() * 3) {
-    const v = 78 + Math.round((r() - 0.5) * 16), w = (6 + r() * 6) * M, h = (3 + r() * 4) * M;
+    const v = 86 + Math.round((r() - 0.5) * 18), w = (6 + r() * 6) * M, h = (3 + r() * 4) * M;
     g.fillStyle = `rgba(${v},${v + 2},${v + 5},${0.25 + r() * 0.3})`; g.fillRect(X(x), Z(z), w, h);
   }
   // fine grain of the non-skid
@@ -46,6 +46,14 @@ export function deckTexture(W = 4096, H = 1024) {
     const s = 20 + Math.pow(r(), 0.7) * 150, off = (r() - 0.5) * 9;
     g.fillStyle = `rgba(12,12,13,${0.04 + r() * 0.07})`; g.fillRect(s, off, 4 + r() * 18, 0.3 + r() * 0.8);
   }
+  // the long rubber streaks of a thousand landings: tyre tracks laid down where the wheels touch, running on for tens of
+  // metres, darkest just past the wires and fading towards the bow
+  for (let i = 0; i < 140; i++) {
+    const s = 30 + Math.pow(r(), 1.4) * 60, len = 30 + r() * 110, off = (r() < 0.5 ? -1 : 1) * (1.6 + r() * 2.8) + (r() - 0.5) * 1.2;
+    const gd = g.createLinearGradient(s, 0, s + len, 0); const a = 0.05 + r() * 0.12;
+    gd.addColorStop(0, 'rgba(10,10,11,0)'); gd.addColorStop(0.1, `rgba(10,10,11,${a})`); gd.addColorStop(1, 'rgba(10,10,11,0)');
+    g.fillStyle = gd; g.fillRect(s, off, len, 0.25 + r() * 0.45);
+  }
   g.restore();
   // lines -----------------------------------------------------------
   const line = (pts, w, col, dash) => {
@@ -56,9 +64,11 @@ export function deckTexture(W = 4096, H = 1024) {
   // landing area: centre line dashed, edges solid; the starboard edge is the foul line, red and white
   // (as photos from above show them: the landing area's edges read as two long bright lines from far off)
   // (thin and worn, as photos from above show them: the landing area's edges as two long pale lines, a broken centre line)
-  line([ax(2, 0), ax(205, 0)], 0.35, 'rgba(214,211,200,0.75)', [4, 9]);
-  line([ax(0, -12.5), ax(200, -12.5)], 0.45, 'rgba(218,216,206,0.8)');
-  line([ax(0, 12.5), ax(185, 12.5)], 0.45, 'rgba(218,216,206,0.8)');
+  line([ax(2, 0), ax(205, 0)], 0.45, 'rgba(214,211,200,0.8)', [6, 8]);
+  line([ax(0, -12.5), ax(200, -12.5)], 0.6, 'rgba(218,216,206,0.88)');
+  line([ax(0, 12.5), ax(185, 12.5)], 0.6, 'rgba(218,216,206,0.88)');
+  // the landing area's broad white bars across its edges, every 30 m (the 'ladder' that reads from far off)
+  for (let s2 = 20; s2 < 190; s2 += 30) for (const o of [-12.5, 12.5]) line([ax(s2, o - Math.sign(o) * 0.1), ax(s2 + 6, o - Math.sign(o) * 0.1)], 1.4, 'rgba(215,213,204,0.6)');
   for (let s2 = 10; s2 < 185; s2 += 14) line([ax(s2, 12.5), ax(s2 + 1.2, 12.5)], 0.5, 'rgba(178,60,48,0.7)');   // the foul line's few red marks
   line([ax(0, 1.4), ax(170, 1.4)], 0.18, 'rgba(200,175,70,0.6)', [3, 6]);
   line([ax(0, -1.4), ax(170, -1.4)], 0.18, 'rgba(200,175,70,0.6)', [3, 6]);
@@ -73,8 +83,8 @@ export function deckTexture(W = 4096, H = 1024) {
   }
   // the catapult tracks: a dark slot between thin white lines, a shuttle at the after end, the blast deflector behind
   for (const c of CATS) {
-    line([c.a, c.b], 2.6, 'rgba(70,72,75,0.55)');
-    line([c.a, c.b], 0.14, '#121212');
+    line([c.a, c.b], 3.0, 'rgba(48,50,52,0.6)');
+    line([c.a, c.b], 0.22, '#0c0c0c');
     const nx = c.b[1] - c.a[1], nz = -(c.b[0] - c.a[0]), nl = Math.hypot(nx, nz), ox = nx / nl * 1.2, oz = nz / nl * 1.2;
     line([[c.a[0] + ox, c.a[1] + oz], [c.b[0] + ox, c.b[1] + oz]], 0.28, 'rgba(205,205,198,0.85)');
     line([[c.a[0] - ox, c.a[1] - oz], [c.b[0] - ox, c.b[1] - oz]], 0.28, 'rgba(205,205,198,0.85)');

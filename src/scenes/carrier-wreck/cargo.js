@@ -29,8 +29,8 @@ const PARKED = [
   // the street between the island and the landing area
   ['f', 100, 11, -100], ['f', 112, 10.5, -100], ['e', 128, 11, -95], ['h', 46, 14, -90],
   // forward on the high deck, still held by their chains
-  ['f', 262, 10, 180], ['f', 280, 1, 170], ['f', 298, 12, 190], ['f', 250, -14, 30], ['e', 236, -4, 200], ['t', 270, -10, 60],
-  ['f', 304, -10, 200], ['f', 318, -4, 195], ['f', 228, -16, 40], ['f', 288, -14, 30], ['h', 312, 6, 170],
+  // (the two bow catapult lanes stay clear, as on every deck photographed from above: parking only along the edges)
+  ['f', 250, -14, 30], ['e', 236, -4, 200], ['t', 270, -11, 60], ['f', 228, -16, 40], ['f', 330, 12.5, -122], ['t', 322, -15, 120], ['c', 326, -10, 15],
   // the port bow row along the edge, tails out over the catwalk, as the photos from above show every edge packed
   ['f', 232, -17.5, 120], ['f', 242, -17.1, 122], ['f', 252, -16.7, 124], ['f', 262, -16.3, 124], ['f', 272, -15.9, 126], ['f', 282, -15.5, 126], ['f', 292, -15, 126],
   ['f', 306, 13, -128], ['f', 318, 10, -130], ['h', 228, 24, -100], ['f', 160, 27, -135], ['f', 147, 27.5, -135],
@@ -68,6 +68,9 @@ export function buildCargo(ctx, S) {
     const list = PARKED.filter((p) => p[0] === type);
     if (!list.length) continue;
     const im = new InstancedMesh(geos[type], type === 'b' ? burnt : mat, list.length);
+    // no two airframes the same shade: weathering, repainted panels, a cleaner one fresh from overhaul
+    const rv = rng(77 + type.charCodeAt(0)); const tint = new Color();
+    list.forEach((p, i) => { const k = 0.84 + rv() * 0.3; im.setColorAt(i, tint.setRGB(k, k * (0.99 + rv() * 0.02), k * (0.98 + rv() * 0.04))); });
     list.forEach((p, i) => im.setMatrixAt(i, m4.compose(v.set(p[1], DECK + (p[6] || 0) - (type === 'b' ? 0.1 : 0), p[2]), q.setFromEuler(e.set(p[4] || 0, MathUtils.degToRad(p[3]), (p[5] || 0) + (type === 'b' ? -0.06 : 0), 'YXZ')), one)));
     body.add(im);
   }

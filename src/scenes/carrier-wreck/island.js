@@ -59,16 +59,35 @@ export function buildIsland(U, underwater) {
   };
   // ONE compact block, as close photos of the newest class show it: near-vertical walls from the deck up to the bridge
   // levels, the full 20 x 10 m footprint, with doors and a few small ports low down
-  steel.push(frustum(x0, x1, z0, z1, Y, Y + 13.6, 0.35, 0.3));
+  // the block rises in three steps, each set back a little, with a railed walkway round each step (the silhouette breaks
+  // that close photos show from every side): deck to +5.2, to +9.4, to +13.6
+  steel.push(frustum(x0, x1, z0, z1, Y, Y + 5.2, 0.12, 0.1));
+  steel.push(frustum(x0 + 0.5, x1 - 0.2, z0 + 0.3, z1 - 0.1, Y + 5.2, Y + 9.4, 0.12, 0.1));
+  steel.push(frustum(x0 + 0.9, x1 - 0.4, z0 + 0.5, z1 - 0.2, Y + 9.4, Y + 13.6, 0.12, 0.1));
   for (let k = 0; k < 3; k++) dark.push(box(x0 + 4 + k * 6, Y + 1.2, z0 - 0.02, 1.2, 2.2, 0.1));
-  for (let k = 0; k < 6; k++) glass.push(box(x0 + 2.5 + k * 3.1, Y + 6.3 + (k % 2) * 3.4, z0 + 0.1, 0.9, 0.7, 0.12));
-  for (let k = 0; k < 3; k++) glass.push(box(x1 - 0.1, Y + 7.5, z0 + 2.5 + k * 2.6, 0.12, 0.7, 0.9));
+  // small square ports, set in (a dark recess with a pale sill under it)
+  for (let k = 0; k < 6; k++) { const xx = x0 + 2.5 + k * 3.1, yy = Y + 6.3 + (k % 2) * 3.4, zz = z0 + 0.35 + (yy > Y + 9.4 ? 0.2 : 0);
+    glass.push(box(xx, yy, zz, 0.9, 0.7, 0.12)); white.push(box(xx, yy - 0.42, zz - 0.08, 1.1, 0.08, 0.2)); }
+  for (let k = 0; k < 3; k++) glass.push(box(x1 - 0.3, Y + 7.5, z0 + 2.5 + k * 2.6, 0.12, 0.7, 0.9));
+  // the flat radar arrays on the block's upper step, one on each face (the big pale square panels of close photos),
+  // standing just proud of the wall in a frame
+  const arr = (x, z, ry, s) => { const g = new BoxGeometry(s, s, 0.25); g.rotateX(-0.05); g.rotateY(ry); g.translate(x, Y + 11.2, z); radar.push(g);
+    const f = new BoxGeometry(s + 0.45, s + 0.45, 0.16); f.rotateX(-0.05); f.rotateY(ry); f.translate(x - Math.sin(ry) * 0.08, Y + 11.2, z - Math.cos(ry) * 0.08); white.push(f); };
+  arr(x1 - 0.35, cz + 0.2, Math.PI / 2, 3.6); arr(cx + 2, z0 + 0.5, Math.PI, 3.6); arr(x0 + 0.8, cz, -Math.PI / 2, 3.2);
   // the bridge levels above it, standing a little proud of the block forward and inboard: two tiers, each with its band
   // of tilted windows all round and a gallery with rails round it (the flag bridge, then the navigation bridge)
   const bx0 = x0 + 0.2, bx1 = x1 + 0.8, bz0 = z0 - 0.6, bz1 = z1 - 0.1;
   steel.push(frustum(bx0, bx1, bz0, bz1, Y + 13.6, Y + 17.0, 0.0, 0.0));
   bandAll(bx0, bx1, bz0, bz1, Y + 14.6, Y + 16.3, 1.4);
   ledge(bx0, bx1, bz0, bz1, Y + 13.6, 0.9);
+  // the walkways round the lower steps
+  ledge(x0 + 0.5, x1 - 0.2, z0 + 0.3, z1 - 0.1, Y + 5.2, 0.85);
+  ledge(x0 + 0.9, x1 - 0.4, z0 + 0.5, z1 - 0.2, Y + 9.4, 0.85);
+  // window hoods: a dark visor over each bridge band, so the glass reads set in, not painted on
+  for (const [a0, a1, b0, b1, yy] of [[bx0, bx1, bz0, bz1, Y + 16.45], [x0 + 0.6, x1 + 1.2, z0 - 0.9, z1 - 0.3, Y + 20.05]]) {
+    steel.push(box((a0 + a1) / 2, yy, b0 - 0.25, a1 - a0 + 0.4, 0.12, 0.6)); steel.push(box(a1 + 0.25, yy, (b0 + b1) / 2, 0.6, 0.12, b1 - b0 + 0.4));
+    steel.push(box(a0 - 0.25, yy, (b0 + b1) / 2, 0.6, 0.12, b1 - b0 + 0.4));
+  }
   const nx0 = x0 + 0.6, nx1 = x1 + 1.2, nz0 = z0 - 0.9, nz1 = z1 - 0.3;
   steel.push(frustum(nx0, nx1, nz0, nz1, Y + 17.0, Y + 20.6, 0.0, 0.0));
   bandAll(nx0, nx1, nz0, nz1, Y + 17.7, Y + 19.9, 1.3);
@@ -92,6 +111,13 @@ export function buildIsland(U, underwater) {
   dark.push(box(mx, Y + 34.0, mz - 2.8, 6.4, 0.05, 0.05)); dark.push(box(mx, Y + 34.0, mz + 2.8, 6.4, 0.05, 0.05));
   dark.push(box(mx + 3.2, Y + 34.0, mz, 0.05, 0.05, 5.6)); dark.push(box(mx - 3.2, Y + 34.0, mz, 0.05, 0.05, 5.6));
   steel.push(box(mx + 0.3, Y + 37.4, mz, 0.8, 0.4, 11.5));   // the yard
+  // the broad upper platform under the dome, railed, with its small domes and boxes at the corners (the mast's widest
+  // break in close photos), and a smaller one low on the mast
+  steel.push(box(mx, Y + 38.6, mz, 7.6, 0.3, 6.6)); dark.push(box(mx, Y + 38.3, mz, 7.2, 0.35, 6.2));
+  for (const [lx, lz, sx, sz] of [[0, -3.3, 7.6, 0.05], [0, 3.3, 7.6, 0.05], [3.8, 0, 0.05, 6.6], [-3.8, 0, 0.05, 6.6]]) { dark.push(box(mx + lx, Y + 39.6, mz + lz, sx, 0.06, sz)); dark.push(box(mx + lx, Y + 39.1, mz + lz, sx, 0.05, sz)); }
+  for (const [ox, oz, rr] of [[3.0, -2.6, 0.75], [-3.0, 2.6, 0.75], [3.0, 2.5, 0.55], [-2.9, -2.5, 0.6]]) { const d = new SphereGeometry(rr, 14, 9); d.translate(mx + ox, Y + 39.2 + rr * 0.8, mz + oz); white.push(d); }
+  steel.push(box(mx, Y + 29.0, mz, 5.0, 0.25, 4.6));
+  for (const [ox, oz] of [[2.3, 2.0], [-2.3, -2.0]]) { const d = new SphereGeometry(0.6, 12, 8); d.translate(mx + ox, Y + 29.6, mz + oz); white.push(d); }
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = new CylinderGeometry(0.04, 0.04, 2.2 + k * 0.5, 4); a.translate(mx + 0.3, Y + 36.3 - k * 0.2, mz + s * (1.8 + k * 1.6)); dark.push(a); }
   // flat panels on the mast's faces (the smaller arrays) and two dishes on the platform
   for (const [ry, ox, oz] of [[Math.PI / 2, 1.55, 0], [-Math.PI / 2, -1.55, 0], [0, 0, 1.45], [Math.PI, 0, -1.45]]) { const g = new BoxGeometry(2.0, 2.4, 0.15); g.rotateY(ry); g.translate(mx + ox, Y + 30.2, mz + oz); radar.push(g); }

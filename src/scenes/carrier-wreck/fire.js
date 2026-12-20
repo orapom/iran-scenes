@@ -219,7 +219,7 @@ export function buildFire(ctx, S) {
         vec2 uv = vRot * 0.55 + vec2(vSeed * 13.7, vSeed * 5.3) + vec2(0.0, uTime * 0.006);
         float n1 = texture2D(uNoise, uv * 0.45).r, n2 = texture2D(uNoise, uv * 1.1 + n1 * 0.3).g, n3 = texture2D(uNoise, uv * 2.6).b;
         float edge = r + (n1 - 0.5) * 0.75 + (n2 - 0.5) * 0.35 + (n3 - 0.5) * 0.12;
-        float dens = 1.0 - smoothstep(0.15, 0.95, edge);
+        float dens = (1.0 - smoothstep(0.05, 1.0, edge)) * (1.0 - smoothstep(0.5, 1.0, r));   // soft all the way out: no round puff edge
         if (dens <= 0.002) discard;
         // a billow's surface: a sphere, roughened by the noise; lit by the sun from above and by sky
         vec3 N = normalize(vec3(vQ * 0.85 + vec2(n2 - 0.5, n1 - 0.5) * 0.9, sqrt(max(0.05, 1.0 - r * r))));
@@ -227,7 +227,7 @@ export function buildFire(ctx, S) {
         float age = clamp(vH / 300.0, 0.0, 1.0);
         // thick soot-black in the core near the fire; the thin edges and the old smoke far downwind grey-brown
         float thinE = (1.0 - dens) * 0.8 + age * 0.75;
-        vec3 alb = mix(mix(vec3(0.05, 0.045, 0.04), vec3(0.42, 0.38, 0.33), clamp(thinE * 1.15 + (n1 - 0.5) * 0.3, 0.0, 1.0)), vec3(0.55, 0.55, 0.56), vT);
+        vec3 alb = mix(mix(vec3(0.075, 0.068, 0.06), vec3(0.5, 0.46, 0.4), clamp(thinE * 1.15 + (n1 - 0.5) * 0.3, 0.0, 1.0)), vec3(0.55, 0.55, 0.56), vT);
         vec3 c = alb * (uSunCol * pow(sun, 1.6) * 1.35 + uSky * (0.4 + 0.5 * N.y) + uSkyLow * 0.12);
         // the fire's glow on the underside of the column
         float glow = exp(-vH / mix(14.0, 11.0, uNight)) * (0.3 + 0.7 * clamp(-N.y + 0.35, 0.0, 1.0)) * uGlow;
@@ -322,8 +322,9 @@ export function buildFire(ctx, S) {
       // embers
       const ep = eg.attributes.position.array;
       for (let i = 0; i < NE; i++) {
-        const F = FIRES[eSeed[i * 4]], sd = eSeed[i * 4 + 1], s2 = eSeed[i * 4 + 2], life = 3 + s2 * 5;
-        const age = ((t + sd * 40) % life), up = (9 + s2 * 10) * age - 0.4 * age * age;
+        const F = FIRES[eSeed[i * 4]], sd = eSeed[i * 4 + 1], s2 = eSeed[i * 4 + 2], life = 2 + s2 * 3.5;
+        // (they stay close to the flames and the root of the plume: a few tens of metres, not far above it)
+        const age = ((t + sd * 40) % life), up = (5 + s2 * 7) * age - 0.7 * age * age;
         const sw = Math.sin(age * 2.5 + sd * 30) * 2.5 * age;
         ep[i * 3] = F.p.x + (sd - 0.5) * F.spread[0] * 0.8 + WIND.x * 5 * age + (-WIND.z) * sw;
         ep[i * 3 + 1] = F.p.y + 2 + up;

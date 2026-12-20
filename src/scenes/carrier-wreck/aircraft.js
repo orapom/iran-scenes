@@ -10,7 +10,7 @@
 import { BufferGeometry, Float32BufferAttribute, BoxGeometry, CylinderGeometry, SphereGeometry, Matrix4, Euler, Vector3, Color, Quaternion } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const GREY = new Color(0.24, 0.255, 0.275), GREY2 = new Color(0.18, 0.19, 0.205),   // light gull grey, linear: mid-grey on the dark deck, not white
+const GREY = new Color(0.3, 0.315, 0.335), GREY2 = new Color(0.2, 0.21, 0.225),   // light gull grey, linear: mid-grey on the dark deck, not white
   GREYD = new Color(0.17, 0.18, 0.195), DARK = new Color(0.05, 0.06, 0.07),
   BLACK = new Color(0.03, 0.03, 0.03), WHITE = new Color(0.55, 0.55, 0.53), YEL = new Color(0.62, 0.48, 0.1), RUST = new Color(0.3, 0.22, 0.15);
 
@@ -58,7 +58,7 @@ function glassPaint(g) {
   g = paint(g, DARK); const n = g.attributes.normal, c = g.attributes.color;
   for (let i = 0; i < n.count; i++) {
     const up = Math.max(0, n.getY(i)), k = Math.pow(up, 2.5), rim = Math.max(0, 1 - Math.abs(n.getY(i) - 0.55) * 4);
-    c.setXYZ(i, 0.035 + 0.3 * k + 0.25 * rim, 0.05 + 0.36 * k + 0.27 * rim, 0.065 + 0.42 * k + 0.3 * rim);
+    c.setXYZ(i, 0.07 + 0.32 * k + 0.25 * rim, 0.085 + 0.38 * k + 0.27 * rim, 0.1 + 0.44 * k + 0.3 * rim);
   }
   return g;
 }
@@ -90,10 +90,10 @@ export function fighter(folded = true, broken = false) {
   const Y = 1.75;   // fuselage centre above the deck
   parts.push(paint(loft([[9.15, 0.02, 0.02, Y + 0.05], [8.4, 0.3, 0.3, Y + 0.05], [7.0, 0.55, 0.55, Y + 0.08], [5.2, 0.7, 0.68, Y + 0.12],
     [3.0, 0.95, 0.75, Y + 0.05], [0.5, 1.35, 0.8, Y], [-3.0, 1.45, 0.78, Y], [-6.0, 1.3, 0.62, Y + 0.05], [-8.2, 1.1, 0.5, Y + 0.05], [-9.1, 1.0, 0.42, Y + 0.05]]), GREY));
-  parts.push(glassPaint(loft([[6.6, 0.02, 0.02, Y + 0.55], [5.6, 0.42, 0.42, Y + 0.62], [4.0, 0.5, 0.55, Y + 0.65], [2.6, 0.38, 0.38, Y + 0.58], [1.8, 0.05, 0.05, Y + 0.5]], 16)));   // canopy, a tinted bubble mirroring the sky
+  parts.push(glassPaint(loft([[6.3, 0.02, 0.02, Y + 0.6], [5.5, 0.36, 0.36, Y + 0.66], [4.3, 0.44, 0.48, Y + 0.68], [3.2, 0.34, 0.34, Y + 0.62], [2.6, 0.05, 0.05, Y + 0.56]], 16)));   // canopy, a tinted bubble mirroring the sky
   parts.push(paint(at(box(0.08, 0.12, 0.9), 2.4, Y + 0.85, 0), GREYD));   // the canopy frame
   for (const x of [-1.5, -4.5, -7.0]) parts.push(paint(at(box(0.06, 0.03, 2.4 - Math.abs(x) * 0.08), x, Y + 0.8 - Math.abs(x) * 0.02, 0), GREYD));   // panel seams across the spine
-  parts.push(paint(at(box(1.6, 0.04, 0.55), 6.2, Y + 0.6, 0, 0, 0, -0.18), new Color(0.12, 0.12, 0.12)));   // the dark radome tip band
+  parts.push(paint(at(box(1.2, 0.04, 0.45), 7.6, Y + 0.38, 0, 0, 0, -0.25), GREY2));   // the radome's seam, a shade darker (the radome itself is painted the same grey)
   // the leading-edge extensions along the nose, the intakes under them
   for (const s of [1, -1]) {
     parts.push(paint(at(slab([[6.0, 0.6 * s], [0.2, 0.9 * s], [0.4, 2.2 * s], [0.9, 2.3 * s]], 0.2, 0.06), 0, Y + 0.1, 0), GREY));

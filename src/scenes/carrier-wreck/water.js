@@ -360,8 +360,11 @@ export function seaSurface(U) {
         if (dist < 3000.0) {
           vec4 cn = texture2D(uNoise, pw * vec2(0.03, 0.065) + t2 * vec2(-0.012, 0.0));
           float cap = cn.r * 0.7 + r2.g * 0.45 + w.x * 0.4;
-          float caps = smoothstep(1.02, 1.1, cap * (0.85 + 0.25 * gust)) * smoothstep(0.45, 0.75, texture2D(uNoise, pw * 0.0045).r);
-          float streak = smoothstep(0.93, 0.99, 1.0 - abs(cn.b * 2.0 - 1.0)) * smoothstep(0.55, 0.8, r1.a) * 0.35;
+          // (crests break in wave groups: a mid-scale mask gathers them into clusters with quiet water between, so the near sea
+          // is not an even speckle)
+          float grp = texture2D(uNoise, mat2(0.6, 0.8, -0.8, 0.6) * pw * vec2(0.006, 0.011) + t2 * vec2(-0.004, 0.001)).g;
+          float caps = smoothstep(1.04, 1.13, cap * (0.85 + 0.25 * gust)) * smoothstep(0.45, 0.75, texture2D(uNoise, pw * 0.0045).r) * smoothstep(0.48, 0.72, grp) * 1.3;
+          float streak = smoothstep(0.93, 0.99, 1.0 - abs(cn.b * 2.0 - 1.0)) * smoothstep(0.55, 0.8, r1.a) * 0.35 * smoothstep(0.42, 0.7, grp);
           float wcap = clamp(caps + streak, 0.0, 1.0) * (1.0 - smoothstep(400.0, 3000.0, dist)) * (1.0 - fm.b);
           col = mix(col, vec3(0.86, 0.9, 0.93) * (0.55 + 0.45 * uSunCol.r / 1.8) * mix(1.0, 0.14, uNight), wcap * 0.8);
         }
@@ -376,7 +379,7 @@ export function seaSurface(U) {
             vec4 qn = texture2D(uNoise, q2);
             float rid = 1.0 - abs(qn.b * 2.0 - 1.0), rid2 = 1.0 - abs(qn.r * 2.0 - 1.0);
             float strings = smoothstep(0.8, 0.95, max(rid, rid2 * 0.9));
-            churn = fm.r * max(strings * (0.6 + 0.6 * fm.r), smoothstep(0.5, 0.9, fm.r) * smoothstep(0.3, 0.6, sn.b * 0.6 + sn.g * 0.5)) + fm.r * fm.r * fm.r * 0.6 + smoothstep(0.6, 0.95, fm.r) * 0.25;
+            churn = fm.r * max(strings * (0.6 + 0.6 * fm.r), smoothstep(0.5, 0.9, fm.r) * smoothstep(0.3, 0.6, sn.b * 0.6 + sn.g * 0.5)) + (fm.r * fm.r * fm.r * 0.6 + smoothstep(0.6, 0.95, fm.r) * 0.25) * smoothstep(0.25, 0.6, sn.g * 0.7 + qn.r * 0.5);   // broken into patches of churn along the hull, not one white line
           }
           for (int i = 0; i < ${NI}; i++) {
             vec4 im = uImp[i];
@@ -384,8 +387,9 @@ export function seaSurface(U) {
             float rr = length(vW.xz - im.xy); float R = im.w * (0.6 + sqrt(im.z) * 1.4);
             if (rr > R * 1.6 + im.w * 2.0) continue;
             float ang = atan(vW.z - im.y, vW.x - im.x);
-            float ring = exp(-pow((rr - R * (1.0 + 0.18 * sin(ang * 3.0 + im.w) + 0.1 * sin(ang * 7.0))) / (im.w * 0.5 + im.z * 0.25 + 0.1), 2.0)) * (0.55 + 0.45 * sin(ang * 5.0 + im.z)) + exp(-rr / (im.w * 0.6 + 0.1)) * exp(-im.z * 0.35) * 1.5;
-            churn = max(churn, ring * exp(-im.z * 0.09) * smoothstep(0.25, 0.6, sw2 + 0.3));
+            // a thin, broken ring of foam that spreads and breaks into strings as it ages (no soft grey disc)
+            float ring = exp(-pow((rr - R * (1.0 + 0.18 * sin(ang * 3.0 + im.w) + 0.1 * sin(ang * 7.0))) / (im.w * 0.28 + im.z * 0.06 + 0.1), 2.0)) * (0.55 + 0.45 * sin(ang * 5.0 + im.z)) + exp(-rr / (im.w * 0.6 + 0.1)) * exp(-im.z * 0.35) * 1.5;
+            churn = max(churn, ring * exp(-im.z * 0.13) * smoothstep(0.45, 0.75, sw2 + 0.12 + 0.3 * exp(-im.z * 0.3)));
           }
           if (fm.g > 0.28) {   // the sea running up the sunk deck in white sheets, torn into tongues and lace
             float sh = smoothstep(0.28, 0.72, fm.g);
