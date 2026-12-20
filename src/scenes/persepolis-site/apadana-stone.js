@@ -1,0 +1,166 @@
+// The Apadana's stone (part 3): one shader for the carved and dressed limestone of the columns, the stairways'
+// reliefs, parapets and merlons, and its own floodlights at night.
+//  - 'carved': dressed grey limestone (columns, bases, capitals, merlons, the stair's plain faces): each piece its
+//    own tone, the grey-black crust in clouds and down the run-off lines, honey where it has flaked, pits and grain,
+//    the broken faces (vertex attribute aK > 0) fresh and honey-coloured.
+//  - 'relief': the carved facades. A height atlas (apadana-relief.js) drawn once at start-up gives the relief: the
+//    mesh is displaced by it near (geometry), and the shader takes its normal from the atlas at every pixel, so the
+//    figures' edges, folds, curls and rosettes read at any distance. As the photos show, the raised, polished faces
+//    of the figures are darker and a little glossy, the matt ground paler grey, the carving worn and the polish lost
+//    where the weather reached it (the north stairway, the parapets' tops, the lower courses splashed with soil).
+// Night: lamps in the ground at the columns' feet and before the stairs (APA_LAMPS), up to 16, looped only at night;
+// the stair under its shelter lit evenly from the roof.
+import { MeshStandardMaterial, Color, Vector4 } from 'three';
+import { noiseTex, lampU } from './stone.js';
+
+export const NLAMP = 16;
+// [x, y, z, power] world; [dx, dy, dz, cone] world (cone: cos of the half-angle where the beam fades out)
+export const apaLampU = {
+  aLampP: { value: Array.from({ length: NLAMP }, () => new Vector4(0, -999, 0, 0)) },
+  aLampD: { value: Array.from({ length: NLAMP }, () => new Vector4(0, 1, 0, 0.5)) },
+  aLampCol: { value: new Color(1.0, 0.62, 0.32) },
+};
+
+const COMMON = /* glsl */`
+  uniform sampler2D nTex; uniform float aSeed; uniform float lampK;
+  uniform vec4 aLampP[${NLAMP}]; uniform vec4 aLampD[${NLAMP}]; uniform vec3 aLampCol;
+  varying vec3 vWp; varying vec3 vWn;
+  float h1(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+  float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+  float gFw;
+  vec4 NZ(vec2 p, float s) { return textureLod(nTex, p, log2(max(gFw * s * 256.0, 1e-3))); }
+  vec3 apaLamps(vec3 P, vec3 Nw) {
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < ${NLAMP}; i++) {
+      vec4 L = aLampP[i]; if (L.w <= 0.0) continue;
+      vec3 d = L.xyz - P; float r2 = max(dot(d, d), 0.5); vec3 l = d * inversesqrt(r2);
+      float cs = dot(-l, normalize(aLampD[i].xyz));
+      float cone = smoothstep(aLampD[i].w, aLampD[i].w + 0.22, cs);
+      // floodlights' narrow-beam throw: a softer fall-off than a bare bulb's (1/r), so a beam from 9 m out reaches the
+      // shaft's head as in the night photographs
+      acc += L.w * cone * max(dot(Nw, l), 0.0) * inversesqrt(r2);
+    }
+    return acc;
+  }
+`;
+
+// mode: 'carved' | 'relief'. opts: { seed, atlas (relief: the height texture), worn (0..1 more weathered), tone }
+export function apaMaterial(mode = 'carved', opts = {}) {
+  const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0 });
+  const u = { nTex: { value: noiseTex() }, aSeed: { value: opts.seed ?? 1 }, aWorn: { value: opts.worn ?? 0 }, aTone: { value: new Color(opts.tone ?? 0xffffff) },
+    aStreak: { value: opts.streak ?? 0 }, aAtlas: { value: opts.atlas || null }, aTexel: { value: opts.texel ?? [1 / 2048, 1 / 2048] } };
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+      varying vec3 vWp; varying vec3 vWn; attribute float aK; varying float vK;
+      #ifdef RELIEF
+        attribute vec2 aUv; attribute vec3 aT; varying vec2 vUv; varying vec3 vT;
+      #endif`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+      { vec4 w4 = vec4(transformed, 1.0); mat3 R = mat3(modelMatrix);
+      #ifdef USE_INSTANCING
+        w4 = instanceMatrix * w4; R = R * mat3(instanceMatrix);
+      #endif
+        vWp = (modelMatrix * w4).xyz; vWn = normalize(R * objectNormal); }
+      vK = aK;
+      #ifdef RELIEF
+        vUv = aUv; vT = normalize(mat3(modelMatrix) * aT);
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      ${COMMON}
+      uniform float aWorn; uniform float aStreak; uniform vec3 aTone; uniform sampler2D aAtlas; uniform vec2 aTexel; varying float vK;
+      #ifdef RELIEF
+        varying vec2 vUv; varying vec3 vT;
+      #endif`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 Ng = normalize(vWn);
+      float fw = max(length(fwidth(vWp)), 1e-4);
+      // a plane for the noise: the face's own axes
+      vec3 T0 = abs(Ng.y) > 0.75 ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-Ng.z, 0.0, Ng.x));
+      vec3 B0 = abs(Ng.y) > 0.75 ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+      vec2 gp = vec2(dot(vWp, T0), dot(vWp, B0));
+      #ifdef CYL
+        // turned work (the columns): a plane that does not follow each flute's facet, else the noise jumps from
+        // flute to flute and the shaft reads as bark
+        if (abs(Ng.y) <= 0.75) gp = vec2(dot(vWp.xz, vec2(0.7071, 0.7071)), vWp.y);
+      #endif
+      gFw = fw;
+      float bid = h2(floor(vWp.xz * 0.37 + vWp.y * 0.11) + aSeed);
+      vec2 bo = vec2(bid * 7.31, fract(bid * 13.7) * 5.17);
+      const mat2 RA = mat2(0.866, 0.5, -0.5, 0.866), RB = mat2(0.6, -0.8, 0.8, 0.6);
+      vec4 n1 = NZ(RA * gp * 0.021 + aSeed * 0.13, 0.021), n2 = NZ(RB * gp * 0.12 + 0.31 + bo * 0.05, 0.12), n3 = NZ(RA * gp * 0.55 + 0.77 + bo, 0.55);
+      vec4 n4 = NZ(gp * vec2(0.16, 0.03) + 0.5, 0.16), n5 = NZ(RB * gp * 2.1 + bo * 0.3, 2.1);
+      float tone = 0.92 + 0.12 * fract(bid * 37.1) + (n2.r - 0.5) * 0.16 + (n3.g - 0.5) * 0.12 + (n5.r - 0.5) * 0.1 * (1.0 - smoothstep(0.004, 0.02, fw));
+      float hue = clamp(fract(bid * 71.3) * 0.7 + (n1.g - 0.5) * 0.9, 0.0, 1.0);
+      vec3 c = mix(vec3(0.37, 0.36, 0.345), vec3(0.42, 0.37, 0.29), hue) * tone;
+      float run = smoothstep(0.42, 0.9, n4.r) * (0.4 + 0.6 * n2.b);
+      float crust = smoothstep(0.4, 0.78, n1.b * 0.55 + n2.a * 0.3 + run * 0.35 + aWorn * 0.15);
+      c = mix(c, vec3(0.21, 0.205, 0.2) * (0.85 + 0.3 * n3.b), crust * 0.5);
+      // dark run-off streaks down the shafts (long, thin, in the flutes' direction), stronger toward the top
+      float stk = smoothstep(0.45, 0.8, n4.g * 0.75 + n2.r * 0.35) * aStreak;
+      c = mix(c, vec3(0.2, 0.18, 0.16) * (0.8 + 0.4 * n3.b), stk * 0.5);
+      float flake = smoothstep(0.66, 0.8, n2.g * 0.7 + n3.r * 0.3) * (1.0 - crust * 0.5);
+      c = mix(c, vec3(0.57, 0.48, 0.35) * (0.9 + 0.2 * n5.g), flake * 0.5);
+      // a broken face (aK): fresh, honey-orange, rough
+      c = mix(c, vec3(0.6, 0.47, 0.32) * (0.85 + 0.3 * n3.r), clamp(vK, 0.0, 1.0) * 0.8);
+      float rough = 0.9 - 0.05 * flake;
+      float relH = 0.0; vec2 relG = vec2(0.0);
+      #ifdef RELIEF
+        // the relief: height and its slope from the atlas (four taps), the polish on the raised faces
+        vec2 e = aTexel * 1.5;
+        float hc = texture2D(aAtlas, vUv).r, hx = texture2D(aAtlas, vUv + vec2(e.x, 0.0)).r, hy = texture2D(aAtlas, vUv + vec2(0.0, e.y)).r;
+        float hx0 = texture2D(aAtlas, vUv - vec2(e.x, 0.0)).r, hy0 = texture2D(aAtlas, vUv - vec2(0.0, e.y)).r;
+        relH = hc; relG = vec2(hx - hx0, hy - hy0) / (2.0 * e);
+        float wear = clamp(aWorn + smoothstep(0.45, 0.85, n1.r * 0.7 + n2.b * 0.3) * 0.6, 0.0, 1.0);
+        float polish = smoothstep(0.25, 0.6, hc) * (1.0 - wear) * (0.65 + 0.35 * n3.a);
+        // the figures' polished faces dark grey to near black, the ground paler, the edges of the carving catching dust
+        vec3 dark = vec3(0.13, 0.13, 0.135) * (0.85 + 0.3 * n2.r);
+        c = mix(c * vec3(1.06, 1.05, 1.04), dark, polish * 0.3);
+        float cav = smoothstep(0.02, 0.2, length(relG * aTexel) * 40.0) * (1.0 - smoothstep(0.3, 0.6, hc));
+        c = mix(c, vec3(0.52, 0.49, 0.44), cav * 0.25);
+        // staining by panel (photos: each slab of the facade its own colour, honey-washed, grey or crusted dark, in
+        // clouds across it), and the fine joints between the slabs
+        { float along = dot(vWp, normalize(vT)), sl = along / 2.2 + 0.37 * h1(floor(vWp.y / 1.06) + aSeed);
+          float pid = floor(sl) + floor(vWp.y / 1.06) * 17.0, hp = h1(pid * 1.7 + aSeed * 3.0);
+          vec3 stain = hp < 0.3 ? vec3(1.12, 1.03, 0.9) : (hp < 0.55 ? vec3(0.86, 0.855, 0.85) : (hp < 0.7 ? vec3(1.05, 1.02, 0.97) : vec3(1.0)));
+          c *= mix(vec3(1.0), stain, smoothstep(0.3, 0.75, n1.r * 0.5 + n2.g * 0.3 + n3.b * 0.2 + 0.1));
+          float jd = min(fract(sl), 1.0 - fract(sl)) * 2.2; c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.008 + fw, jd)); }
+        rough = mix(rough, 0.42, polish);
+      #endif
+      // soil splash low down
+      c = mix(c, c * vec3(0.9, 0.8, 0.68), smoothstep(0.9, 0.0, vWp.y - ${(opts.footY ?? 0).toFixed(2)}) * 0.5);
+      // small pits
+      vec2 pc = floor(gp * 9.0 + bo); float pd = length(fract(gp * 9.0 + bo) - 0.5);
+      c *= 1.0 - 0.4 * step(0.86, h2(pc)) * smoothstep(0.16, 0.03, pd) * (1.0 - smoothstep(0.003, 0.01, fw));
+      diffuseColor.rgb *= c * aTone * 1.85;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        vec2 g = vec2(0.0);
+        float e2 = 0.12;
+        float q0 = n3.r + n2.g * 0.6;
+        float qu = NZ(RA * (gp + vec2(e2, 0.0)) * 0.55 + 0.77 + bo, 0.55).r + NZ(RB * (gp + vec2(e2, 0.0)) * 0.12 + 0.31 + bo * 0.05, 0.12).g * 0.6;
+        float qv = NZ(RA * (gp + vec2(0.0, e2)) * 0.55 + 0.77 + bo, 0.55).r + NZ(RB * (gp + vec2(0.0, e2)) * 0.12 + 0.31 + bo * 0.05, 0.12).g * 0.6;
+        g += vec2(qu - q0, qv - q0) / e2 * (0.06 + 0.1 * clamp(vK, 0.0, 1.0)) * (1.0 - smoothstep(0.03, 0.12, fw));
+        vec3 Nw = normalize(Ng - T0 * g.x - B0 * g.y);
+        #ifdef RELIEF
+          // the atlas slope is per unit of uv: one uv unit is ATLAS_M metres along and ATLAS_M up
+          vec3 Tw = normalize(vT - Ng * dot(vT, Ng)), Bw = normalize(vec3(0.0, 1.0, 0.0) - Ng * Ng.y);
+          vec2 rg = relG * ${(opts.depth ?? 0.05).toFixed(3)} / vec2(${(opts.atlasMx ?? 8).toFixed(2)}, ${(opts.atlasM ?? 8).toFixed(2)});
+          rg *= 1.0 - 0.6 * smoothstep(0.01, 0.06, fw);   // far off the carving's fine slope fades (its mips already soften it)
+          Nw = normalize(Nw - Tw * rg.x - Bw * rg.y);
+        #endif
+        normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
+      }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        if (lampK > 0.001) {
+          vec3 Nw2 = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
+          reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaLamps(vWp, Nw2) * lampK;
+        }`);
+  };
+  m.defines = mode === 'relief' ? { RELIEF: 1 } : {};
+  if (opts.cyl) m.defines.CYL = 1;
+  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '');
+  m.userData.u = u;
+  return m;
+}

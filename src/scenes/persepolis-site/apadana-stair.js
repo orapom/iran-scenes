@@ -1,0 +1,246 @@
+// The Apadana's two stairways (part 3, step 2): the east one with today's shelter roof over it, and the north one.
+// Built in a stair frame (x out from the platform's face, z along the front, y the site's y), then turned and placed
+// in the terrace frame (east: as is at u = +edge; north: turned 90° so x points north, at v = -edge).
+//
+// Plan (PLAN.md "Part 3"; A: four flights of 31 steps each, front 81.7 m in three equal parts; C: tread 0.40 m,
+// flights 6.3 m wide, parapets 0.7 m):
+//   the inner band (x 0-7) against the towers' faces: the two inner flights climb from the ends of the front toward
+//   the middle over 12 m to the long landing before the portico; its outer parapet (x 6.3-7) is the wings' facade;
+//   the outer band (x 7-14) in the middle third: the two outer flights climb from the ends of the middle third toward
+//   the middle to the central projection of the landing (3.2 m wide); the outer parapet's face (x 14) is the
+//   central facade.
+// Every face that could be seen is built: treads and risers with worn nosings, the landings' slabs, the parapets'
+// faces, tops and ends with their four-stepped merlons (each with a recess on both faces; many lost, some broken),
+// the carved faces (apadana-relief.js) on the facades and on the parapets' faces over the flights: near, carved
+// geometry; far, flat faces taking the same carving in the shader.
+import { Group, Mesh, LOD, InstancedMesh, CylinderGeometry, BoxGeometry, Object3D, Vector3, Quaternion } from 'three';
+import { terraceGroup, topH } from './frame.js';
+import { GB } from './geo.js';
+import { stoneMaterial, litMaterial, lampU } from './stone.js';
+import { APA, at, floorY, rnd } from './apadana-plan.js';
+import { apaMaterial } from './apadana-stone.js';
+import { reliefAtlas, ReliefBuilder, REG, ATLAS_M, ATLAS_MX, ATLAS_PX, ATLAS_PXX, DEPTH } from './apadana-relief.js';
+
+const HF = APA.front / 2, HC = APA.centre / 2, RUN = APA.run, T = APA.tread;
+const XI0 = 0, XI1 = APA.flightW, XP1 = APA.band, XO0 = APA.band, XO1 = APA.band + APA.flightW, XF = 2 * APA.band;   // 0, 6.3, 7, 7, 13.3, 14
+const AL = HF - RUN;            // where the inner flights reach the landing (28.85)
+const AP = HC - RUN;            // where the outer flights reach the projection (1.58)
+
+// side: 'east' | 'north'
+export function apadanaStair(side) {
+  const site = terraceGroup(`apadana-${side}-stair`);
+  const east = side === 'east';
+  const local = new Group(); local.name = `apadana-${side}-stair-local`;
+  // place: the stair frame's origin on the platform's face, on the stair's axis
+  if (east) { const [tx, tz] = at(APA.edge, 0); local.position.set(tx, 0, tz); }
+  else { const [tx, tz] = at(0, -APA.edge); local.position.set(tx, 0, tz); local.rotation.y = Math.PI / 2; }
+  site.add(local);
+  // levels: the courtyard at the front's foot, the floor at the top
+  const y0 = east ? topH(APA.cx + APA.edge + 14, APA.cz) : topH(APA.cx, APA.cz - APA.edge - 14);
+  const yt = east ? floorY(APA.edge) : floorY(0);
+  const R = (yt - y0) / APA.steps;
+  const worn = east ? 0.08 : 0.75;   // the north stairway: weathered for centuries, the east one buried until the 1930s
+  const r = rnd(east ? 5.1 : 6.3);
+
+  // the step tops along z (|z|): inner flight (from the end of the front) and outer flight (from the middle third's end)
+  const nosI = (az) => az >= HF ? y0 : az <= AL ? yt : y0 + R * Math.min(APA.steps, 1 + Math.floor((HF - az) / T));
+  const nosO = (az) => az >= HC ? y0 : az <= AP ? yt : y0 + R * Math.min(APA.steps, 1 + Math.floor((HC - az) / T));
+  // the smooth line under a parapet (its bed follows the nosings)
+  const lineI = (az) => az >= HF ? y0 : az <= AL ? yt : y0 + (yt - y0) * (HF - az) / RUN;
+  const lineO = (az) => az >= HC ? y0 : az <= AP ? yt : y0 + (yt - y0) * (HC - az) / RUN;
+
+  const mStep = stoneMaterial('step', { seed: east ? 5.3 : 6.1 }), mTop = stoneMaterial('top', { seed: east ? 3.3 : 3.9 });
+  const mWall = stoneMaterial('wall', { seed: east ? 2.2 : 2.9, footY: y0, courseH: 0.85, repair: east ? 0.03 : 0.08 });
+  const mCarved = apaMaterial('carved', { seed: east ? 1.3 : 1.9, worn, footY: y0 });
+  const atlas = reliefAtlas();
+  const mRelief = apaMaterial('relief', { seed: east ? 1.3 : 1.9, worn, footY: y0, atlas: atlas.tex, texel: [1 / ATLAS_PXX, 1 / ATLAS_PX], atlasM: ATLAS_M, atlasMx: ATLAS_MX, depth: DEPTH });
+  const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
+
+  // ------------------------------------------------------------------ the flights and landings
+  const gs = new GB([['aStep', 2]]), gl = new GB(), gw = new GB();
+  const bottom = y0 - 0.4;
+  // one flight: across x0..x1, from |z| = zFoot down to zTop, mirrored by s; risers face toward the foot
+  const flight = (x0, x1, zFoot, s) => {
+    for (let k = 1; k <= APA.steps - 1; k++) {
+      const za = zFoot - k * T, zb = zFoot - (k - 1) * T, y = y0 + k * R, yPrev = y0 + (k - 1) * R, nose = 0.035;
+      const Z = (az) => s * az;
+      const st = (a) => ({ aStep: [k + (s > 0 ? 0 : 100), a] });
+      // tread (from the nosing back), rounded nosing, riser
+      const q = (p0, p1, p2, p3, e0, e1, e2, e3) => { if (s > 0) gs.quad(p0, p1, p2, p3, null, e0, e1, e2, e3); else gs.quad(p0, p3, p2, p1, null, e0, e3, e2, e1); };
+      q([x0, y, Z(za)], [x0, y, Z(zb - nose)], [x1, y, Z(zb - nose)], [x1, y, Z(za)], st(0), st(0), st(x1 - x0), st(x1 - x0));
+      q([x0, y, Z(zb - nose)], [x0, y - nose, Z(zb)], [x1, y - nose, Z(zb)], [x1, y, Z(zb - nose)], st(0), st(0), st(x1 - x0), st(x1 - x0));
+      q([x0, y - nose, Z(zb)], [x0, yPrev, Z(zb)], [x1, yPrev, Z(zb)], [x1, y - nose, Z(zb)], st(0), st(0), st(x1 - x0), st(x1 - x0));
+    }
+    // the last riser, from the 30th tread up to the landing's edge
+    { const zb = zFoot - (APA.steps - 1) * T, yP = y0 + (APA.steps - 1) * R, Z = (az) => s * az, st = { aStep: [APA.steps + (s > 0 ? 0 : 100), 0] }, st1 = { aStep: [APA.steps + (s > 0 ? 0 : 100), x1 - x0] };
+      if (s > 0) gs.quad([x0, yt, Z(zb)], [x0, yP, Z(zb)], [x1, yP, Z(zb)], [x1, yt, Z(zb)], null, st, st, st1, st1);
+      else gs.quad([x0, yt, Z(zb)], [x1, yt, Z(zb)], [x1, yP, Z(zb)], [x0, yP, Z(zb)], null, st, st1, st1, st); }
+  };
+  for (const s of [1, -1]) {
+    flight(XI0, XI1, HF, s);
+    flight(XO0, XO1, HC, s);
+    // the solid under each flight's foot step (its riser to the ground)
+    const q = (p0, p1, p2, p3) => { if (s > 0) gw.quad(p0, p3, p2, p1); else gw.quad(p0, p1, p2, p3); };
+    q([XI0, bottom, s * HF], [XI0, y0, s * HF], [XI1, y0, s * HF], [XI1, bottom, s * HF]);
+    q([XO0, bottom, s * HC], [XO0, y0, s * HC], [XO1, y0, s * HC], [XO1, bottom, s * HC]);
+  }
+  // the long landing (inner band) and the central projection, in slabs (stone 'top')
+  gl.quad([XI0, yt, -AL], [XI0, yt, AL], [XI1, yt, AL], [XI1, yt, -AL]);
+  gl.quad([XI1, yt, -AP], [XI1, yt, AP], [XO1, yt, AP], [XO1, yt, -AP]);
+  local.add(shadowy(new Mesh(gs.build(), mStep)), shadowy(new Mesh(gl.build(), mTop)), shadowy(new Mesh(gw.build(), mWall)));
+
+  // ------------------------------------------------------------------ the parapets: masonry bodies (faces, tops, ends)
+  // a parapet between x0 and x1 along z from za to zb (both > 0 on the s side), its top at line(az) + h, its foot at
+  // the ground (the facades) or at the flight; faces: which to build
+  const gp = new GB();
+  const par = (x0, x1, za, zb, topF, s, faces = 'oite') => {
+    const n = Math.max(1, Math.ceil((zb - za) / 1.0));
+    for (let i = 0; i < n; i++) {
+      const a0 = za + (zb - za) * i / n, a1 = za + (zb - za) * (i + 1) / n, t0 = topF(a0), t1 = topF(a1);
+      const Z0 = s * a0, Z1 = s * a1;
+      const q = (p0, p1, p2, p3) => { if (s > 0) gp.quad(p0, p3, p2, p1); else gp.quad(p0, p1, p2, p3); };
+      if (faces.includes('o')) q([x1, bottom, Z1], [x1, t1, Z1], [x1, t0, Z0], [x1, bottom, Z0]);          // outer (+x)
+      if (faces.includes('i')) q([x0, bottom, Z0], [x0, t0, Z0], [x0, t1, Z1], [x0, bottom, Z1]);          // inner (-x)
+      if (faces.includes('t')) q([x0, t0, Z0], [x1, t0, Z0], [x1, t1, Z1], [x0, t1, Z1]);                  // top
+    }
+    if (faces.includes('e')) { const Z = s * zb, t = topF(zb); const q = (p0, p1, p2, p3) => { if (s > 0) gp.quad(p0, p3, p2, p1); else gp.quad(p0, p1, p2, p3); }; q([x0, bottom, Z], [x0, t, Z], [x1, t, Z], [x1, bottom, Z]); }
+  };
+  const PH = 1.0;   // the parapets' height over the nosings
+  for (const s of [1, -1]) {
+    par(XI1, XP1, HC, HF, (a) => lineI(a) + PH, s);          // the wings' parapet = the wings' facade
+    par(XI1, XP1, AP, HC, () => yt + PH, s, 'oit');           // on the landing's edge beside the outer flights
+    par(XO1, XF, 0, HC, (a) => lineO(a) + PH, s);             // the outer parapet = the central facade
+    // the end of the wing's parapet toward the middle third (seen over the outer flight's foot)
+  }
+  local.add(shadowy(new Mesh(gp.build(), mWall)));
+
+  // ------------------------------------------------------------------ the merlons on every parapet
+  {
+    const gm = new GB([['aK', 1]]);
+    const M = (x, y, z, keep) => {
+      if (!keep.ok) return;
+      const w = 0.74, h = 0.92, d = 0.6, hs = [0.46, 0.18, 0.18, 0.18];
+      for (let k = 0, yy = y; k < keep.tiers; k++) {
+        const ww = w * (1 - k * 0.2) / 2, y1 = yy + h * hs[k];
+        if (k === 0) {   // the body: two posts and a lintel full thickness, a thinner core between: the recess on both faces
+          const pw = ww * 0.3, rh = (y1 - yy) * 0.72;
+          gm.box(x - d / 2, x + d / 2, yy, y1, z - ww, z - ww + pw); gm.box(x - d / 2, x + d / 2, yy, y1, z + ww - pw, z + ww);
+          gm.box(x - d / 2, x + d / 2, yy + rh, y1, z - ww + pw, z + ww - pw); gm.box(x - d * 0.3, x + d * 0.3, yy, yy + rh, z - ww + pw, z + ww - pw);
+        } else gm.box(x - d / 2, x + d / 2, yy, y1, z - ww, z + ww, 'ny');
+        yy = y1;
+      }
+    };
+    const lostP = east ? 0.12 : 0.9;   // the north: nearly all lost (cm-08, cm-12: its parapet's top runs flat)
+    const keepOf = () => { const q = r(); return { ok: q > lostP, tiers: q > lostP + (1 - lostP) * 0.25 ? 4 : 1 + Math.floor(r() * 3) }; };
+    const row = (xc, za, zb, line, s) => { for (let a = za + 0.45; a < zb - 0.3; a += 0.84) M(xc, line(a) + PH - 0.02, s * a, keepOf()); };
+    for (const s of [1, -1]) {
+      row((XI1 + XP1) / 2, AP, HF, (a) => (a < HC ? yt : lineI(a)), s);
+      row((XO1 + XF) / 2, 0, HC, lineO, s);
+    }
+    local.add(shadowy(new Mesh(gm.build(), mCarved)));
+  }
+
+  // ------------------------------------------------------------------ the carved faces
+  const near = new ReliefBuilder(atlas), far = new ReliefBuilder(atlas);
+  // a panel on a face at x = X looking along nx (±1), from z = za to zb on side s (|z|), bottom/top as functions of |z|
+  const panel = (X, nx, s, za, zb, bot, top, reg, o = {}) => {
+    const N = [nx, 0, 0], Tv = [0, 0, -nx];   // T = Y x N
+    // the panel's left end as seen from the front: the end toward -T
+    const zl = -nx > 0 ? Math.min(s * za, s * zb) : Math.max(s * za, s * zb);
+    const len = zb - za, dir = Tv[2];         // walking along T moves z by dir per metre
+    const azAt = (a) => Math.abs(zl + dir * a);
+    // flip: the figures (drawn facing +T) face the middle and up the flights (|z| falling) unless told otherwise
+    const flip = o.flip ?? dir !== -s;
+    const spec = { O: [X + nx * 0.004, 0, zl], T: Tv, N, len, bottom: (a) => bot(azAt(a)), top: (a) => top(azAt(a)), reg, uOff: o.uOff ?? 0, scale: o.scale ?? 1, flip, worn: worn };
+    near.panel({ ...spec, step: o.step ?? 0.05 }); far.panel({ ...spec, step: 0 });
+  };
+  const rowsWing = (s) => (east ? (s > 0 ? ['vessels', 'animals', 'vessels'] : ['dign', 'guards', 'dign']) : (s > 0 ? ['dign', 'guards', 'dign'] : ['vessels', 'animals', 'vessels']));
+  // pass 2: three registers of 1.0 m (the figures 0.92 m, as the photographs measure them against the steps and
+  // visitors) parted by rosette bands, the top one under the parapet's crown; over the inner flight the sloping
+  // parapet's face with the guards climbing, and the end triangle
+  const RH = 1.0, BH = 0.1;
+  for (const s of [1, -1]) {
+    const rows = rowsWing(s);
+    for (let k = 0; k < 3; k++) {
+      const yb = y0 + 0.05 + k * (RH + BH);
+      panel(XP1, 1, s, HC, AL, () => yb, () => yb + RH, REG[rows[k]], { uOff: r() * 16 });
+      panel(XP1, 1, s, HC, AL, () => yb + RH, () => yb + RH + BH, REG.rosette, { scale: 0.25 / BH, flip: false });
+    }
+    panel(XP1, 1, s, AL, HF, lineI, (a) => lineI(a) + PH, REG.guards, { uOff: r() * 16, step: 0.06 });
+    panel(XP1, 1, s, AL, HF - 0.05, () => y0 + 0.04, (a) => lineI(a) - 0.04, REG.tri, { scale: 0.5, step: 0.06 });
+    // the central facade (x = 14): the panel of guards in the middle, the end triangles, the parapet's face
+    panel(XF, 1, s, AP, HC, lineO, (a) => lineO(a) + PH, REG.guards, { uOff: r() * 16, step: 0.06 });
+    panel(XF, 1, s, 3.15, HC - 0.05, () => y0 + 0.04, (a) => lineO(a) - 0.04, REG.tri, { scale: 0.5, uOff: 1.14, step: 0.06 });
+    // the parapets' inner faces over the flights and the landing: guards climbing
+    panel(XI1, -1, s, AP, HF, (a) => (a < AL ? yt : lineI(a)), (a) => (a < AL ? yt : lineI(a)) + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
+    panel(XO1, -1, s, 0.002, HC, lineO, (a) => lineO(a) + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
+    panel(XP1, 1, s, AP, HC, () => yt, () => yt + PH, REG.guards, { uOff: r() * 16, step: 0.07 });
+  }
+  // the central panel spans the axis: built once
+  {
+    const N = [1, 0, 0], Tv = [0, 0, -1], len = 6.3;
+    const spec = { O: [XF + 0.004, 0, len / 2], T: Tv, N, len, bottom: () => y0 + 0.08, top: () => y0 + 2.08, reg: REG.centre, uOff: 0.85, scale: 1, flip: false, worn };
+    near.panel({ ...spec, step: 0.04 }); far.panel({ ...spec, step: 0 });
+  }
+  const lod = new LOD(); lod.name = `apadana-${side}-reliefs`;
+  const mn = new Mesh(near.build(), mRelief), mf = new Mesh(far.build(), mRelief);
+  mn.receiveShadow = mf.receiveShadow = true;
+  lod.addLevel(mn, 0); lod.addLevel(mf, 70);
+  // the LOD's distance is taken from its position: put it at the stair's middle (the meshes keep their own frame)
+  lod.position.set(10, yt, 0); mn.position.set(-10, -yt, 0); mf.position.set(-10, -yt, 0);
+  local.add(lod);
+
+  // ------------------------------------------------------------------ the shelter roof over the east stairway (today)
+  // the shelter a sibling of the stone, not a child, so explore mode can walk the steps under it (ground = the stone)
+  if (east) { const roof = new Group(); roof.position.copy(local.position); roof.rotation.copy(local.rotation); roof.add(shelter(yt)); site.add(roof); }
+
+  site.userData = { y0, yt, R, local, reliefs: lod };
+  return site;
+}
+
+// a steel space frame on round posts, ≈ 88 x 16.7 m (satellite), its underside ~6.6 m over the landing (photos);
+// light grey tubes in a 2.4 m square grid, the bottom grid offset by half, diagonals between; a pale corrugated sheet
+// on top; posts along both long sides
+function shelter(yt) {
+  const g = new Group(); g.name = 'apadana-shelter';
+  const steel = litMaterial({ color: 0xd8dadc, roughness: 0.5, metalness: 0.08 });
+  const sheet = litMaterial({ color: 0xdcdcd8, roughness: 0.7, metalness: 0.05, emissive: 0x000000 });
+  const x0 = -1.6, x1 = 15.1, z0 = -44, z1 = 44, M = 2.4, yb = yt + 6.6, ytp = yb + 1.5;
+  const nx = Math.round((x1 - x0) / M), nz = Math.round((z1 - z0) / M);
+  const mx = (x1 - x0) / nx, mz = (z1 - z0) / nz;
+  const members = [];
+  const add = (a, b, r = 0.045) => members.push([a, b, r]);
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) {
+    const p = [x0 + i * mx, ytp, z0 + j * mz];
+    if (i < nx) add(p, [p[0] + mx, ytp, p[2]]);
+    if (j < nz) add(p, [p[0], ytp, p[2] + mz]);
+    if (i < nx && j < nz) {
+      const c = [p[0] + mx / 2, yb, p[2] + mz / 2];
+      add(p, c, 0.035); add([p[0] + mx, ytp, p[2]], c, 0.035); add([p[0], ytp, p[2] + mz], c, 0.035); add([p[0] + mx, ytp, p[2] + mz], c, 0.035);
+      if (i < nx - 1) add(c, [c[0] + mx, yb, c[2]]);
+      if (j < nz - 1) add(c, [c[0], yb, c[2] + mz]);
+    }
+  }
+  // posts: along both sides every ~11 m, from the ground (or the landing) to the bottom grid, with a head of struts
+  for (let z = z0 + mz / 2; z < z1; z += mz * 5) {
+    for (const [x, yf] of [[x0 + mx / 2, yt], [x1 - mx / 2, 0]]) {
+      add([x, yf - 0.3, z], [x, yb, z], 0.16);
+      for (const [dx, dz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) add([x, yb - 1.4, z], [x + dx * mx / 2, yb, z + dz * mz / 2], 0.06);
+    }
+  }
+  const geo = new CylinderGeometry(1, 1, 1, 6, 1, true);
+  const im = new InstancedMesh(geo, steel, members.length);
+  const o = new Object3D(), up = new Vector3(0, 1, 0), d = new Vector3(), q = new Quaternion();
+  members.forEach(([a, b, rr], i) => {
+    d.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = d.length(); d.normalize();
+    q.setFromUnitVectors(up, d); o.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); o.quaternion.copy(q); o.scale.set(rr, L, rr); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
+  });
+  im.castShadow = true; im.receiveShadow = true; g.add(im);
+  // the sheet: a shallow box over the top grid, a little overhang
+  const sb = new Mesh(new BoxGeometry(x1 - x0 + 0.6, 0.12, z1 - z0 + 0.6), sheet);
+  // its underside, white in photos, lit by the sunlit courtyard below: a little bounce by day, none at night
+  sb.onBeforeRender = () => { sheet.emissive.setRGB(0.33, 0.32, 0.30).multiplyScalar(1 - lampU.lampK.value); };
+  sb.position.set((x0 + x1) / 2, ytp + 0.12, (z0 + z1) / 2); sb.castShadow = true; sb.receiveShadow = true; g.add(sb);
+  g.userData.members = members.length;
+  return g;
+}

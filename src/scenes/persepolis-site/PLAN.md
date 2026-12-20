@@ -109,3 +109,45 @@ E 385 (the east edge against the mountain is still a massing line, 10 % short of
 - Outer parapet of the lower flights where its merlons are restored: body ~0.3 m over the nosings at each block's lower
   end (cm-dblstair: the steps show between the merlons); unrestored reaches 0.5-0.9 m. Inner (upper-flight) parapet
   mostly broken to 0.2-0.5 m.
+
+## Part 3: the Apadana
+
+Sources: the excavation report's Apadana chapter (text, the table of column heights, the stairway table), satellite
+imagery turned 21° with a metre grid (0.51 m/px; the column shadows give the standing columns one by one), photographs
+from every side (open image collections, site photo libraries, travel photo sets). Grades as above.
+
+**Apadana frame**: u east, v south (terrace axes), origin at the centre of the hall. Centre in the terrace frame
+**tx 47.4, tz 123.0** (B: the hall's column shadows and both porticoes' rows fitted to the 8.65 m grid, ±1.5 m).
+
+| Item | Value | Source |
+|---|---|---|
+| Hall | **60.50 m** square inside; 6 × 6 columns | A |
+| Hall walls | mud brick, **5.32 m** thick (gone today: low kerbed footprints) | A |
+| Column interval | **8.65 m** between axes, hall and porticoes on one grid; hall columns at u, v = ±4.325, ±12.975, ±21.625 | A |
+| Porticoes | north, east, west, each **2 rows × 6** columns on the hall's lines; rows at ±44.1 and ±52.75 from the centre | A (plan, interval), B (row places: satellite ±1 m) |
+| South side | a row of storerooms between the two southern towers; the southern courtyard about level with the floor | A |
+| Corner towers | four, ≈ 20 m square (from the hall's outer wall ±35.57 to the platform edge), stairs to the roof; today low mounds of mud-brick debris | A (plan), B (size) |
+| Platform | rock core and fill, **2.60 m** above the courtyards north and east; the west forecourt and the south at floor level | A |
+| Platform edge | **±55.5 m** from the centre (≈ 111 m square without the stairs) | B (satellite: the east shelter's west edge, the portico rows + 2.75 m) |
+| Levels | floor **y +2.6** (report: west forecourt > 14 m above the plain, the terrace edge there 14-15 m over datum); north and east courtyards **y 0** (the gate's floor level) | A |
+| Column heights | hall 19.26, north portico 19.105, east 19.27, west 19.22 m (with the base, ≈ 0.1 m of it under the old floor) | A (table) |
+| Hall column | base 1.555 (a square two-stepped plinth and a discoid torus), shaft 9.865, drooping leaves 1.165, rising leaves 1.445, volute block ≈ 3.13, double-bull impost ≈ 2.10 | A |
+| North portico column | bell base 1.49, shaft 9.665, then the same composite capital (drooping 1.225, rising 1.505, volutes 3.12, bulls 2.10) | A |
+| East / west portico columns | bell base 1.515 / 1.49, plain shaft **15.655 / 15.63**, impost ≈ 2.1: horned lion-griffins (east), double bulls (west) | A |
+| Shafts | 48 flutes (one eastern column 52); foot ≈ 1.6 m across, tapering a little | A (flutes), C (diameter, photos against people) |
+| Bell bases | round plinth, bell carved in leaves (east portico richer), torus | A |
+| Standing today | **13** (the same as in 1840; 20 in 1619) | A |
+| Which (grid: hall H(row from N, col from W); porticoes outer/inner row, row from N) | north portico: outer row, col 3 (the only one); hall: H(1,1), H(3,2), H(4,4); west portico: outer rows 1, 5, 6, inner row 3; east portico: outer rows 1, 3, 4, inner rows 2, 3; plus a short shaft (≈ 4 m) at west inner row 6 | A (count, the table's footnotes: hall col in row 4, both east cols in row 3, west col in row 3, north the only one), B (positions: one satellite shadow each) |
+| Stairways | north and east, identical: **four flights of 31 steps** (rise 2.60 / 31 = 0.084 m); the two inner flights against the tower foundations' faces lead up to a long landing in front of the portico, the two outer flights converge to a central projection of it | A |
+| Stair front | east: 27.24 + 27.155 + 27.31 = **81.705 m**; north: 27.22 + 27.20 + 27.25 = 81.67 m (wing, centre, wing) | A |
+| Flights | run 30 treads × **0.40** = 12.0 m; width **6.3 m**, parapets 0.7 m; inner band and outer band 7.0 m deep each | C (tread from photos and the step count; width from the 16.7 m shelter on the satellite) |
+| Parapets | crowned by four-stepped merlons with a rectangular recess on each face | A |
+| Reliefs | the facades and parapets all carved: 23 tribute delegations, guards, dignitaries, horses and chariots in three registers framed by bands of twelve-petalled rosettes; the lion-bull combat in the triangles at the ends; three panels meant for inscriptions (the centre one blank; Old Persian on the south wing, Elamite and Babylonian on the north wing of the east stair); low relief, ≈ 3-6 cm, the polished figures darker than the matt ground | A (text), C (depth, colour: photos) |
+| Central panel | the original audience scene was taken out in antiquity; in its place a panel of guards facing the centre | A (report, museum) |
+| North stairway | the same plan, its reliefs badly weathered and mutilated, fragments put back | A |
+| East stair shelter | a modern steel space-frame roof ≈ 88 m × 16.7 m over the whole stair, on steel posts | B (satellite), C (photos: underside ≈ 7 m over the landing) |
+| Doorways | north portico to hall: two, stone jambs, stone sills; east and west: one each, 5.25 / 5.37 m; south: two | A |
+| Today's surface | gravel over the platform; the walls' lines marked by low kerbed beds; fallen drums, capital and impost pieces lying about and gathered in rows; paths, timber boardwalk, rope rails, signs | C (photos) |
+
+Terrace top (frame.js `topH`): from part 3 the courtyards north and east of the Apadana are at y 0 (they were a
+ramp to 2.6), the west forecourt, the platform's footprint and the south at 2.6.

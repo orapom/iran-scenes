@@ -42,10 +42,13 @@ export const OUTLINE = [
 ];
 
 // the height of the terrace top (terrace frame): level at the stairway, unlevelled earth and rock in the NW, the
-// 14-15 m above datum west of the Apadana (y ≈ +2.5), a little higher toward the mountain
+// 14-15 m above datum west of the Apadana (y ≈ +2.5), a little higher toward the mountain.
+// Part 3 (PLAN.md, "Part 3"): the courtyards north and east of the Apadana stay at the gate's level (y 0); the
+// Apadana's platform (its north face at tz 67.5, its east face at tx 102.9), the west forecourt beside it and the
+// south are 2.6 m higher. The steps between happen 1.5-3.5 m inside the platform's walls, under its own top (apadana-platform.js).
 export function topH(tx, tz) {
   const nw = MathUtils.smoothstep(-tz, 45, 100) * MathUtils.smoothstep(tx, 4, 40);
-  const apa = MathUtils.smoothstep(tz, 40, 70);
+  const apa = Math.max(MathUtils.smoothstep(tz, 69.0, 71.0) * (1 - MathUtils.smoothstep(tx, 99.5, 101.5)), MathUtils.smoothstep(tz, 178.5, 188.5));
   return nw * 2.2 + apa * 2.6 + MathUtils.smoothstep(tx, 60, 280) * 1.2;
 }
 

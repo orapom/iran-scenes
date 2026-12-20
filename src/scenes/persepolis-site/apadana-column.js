@@ -1,0 +1,267 @@
+// The Apadana's columns (part 3, step 3), terrace frame, handed back in the site frame.
+//
+// From the report's table and photographs (PLAN.md "Part 3"):
+//  - the hall's bases: a square two-stepped plinth and a discoid torus (1.555 m); the porticoes' bases: a round
+//    plinth, a bell carved in leaves (richer on the east) and a torus (1.49-1.515 m);
+//  - the shafts: 48 flutes with sharp arrises, ~1.6 m across at the foot, a slight taper, built of drums 1-2.3 m high
+//    whose joints show; the hall's and the north portico's 9.67-9.87 m under the composite capital (a ring, the
+//    calyx of drooping leaves, the bell of rising leaves, the tall block with paired volutes), the east and west
+//    porticoes' 15.6 m straight up to the beasts;
+//  - today: every base in its place (some lost to the plinth or the foundation), the thirteen standing columns and a
+//    short shaft as they stand (apadana-plan.js STANDING), the broken tops fresh and honey-coloured, a few drums and
+//    capital pieces lying where they fell or gathered beside the paths.
+// Near and far detail: each standing column a LOD (fluted, 160 segments near; plain 24 beyond 140 m); the bases
+// instanced by kind.
+import { Mesh, Group, LOD, InstancedMesh, BufferGeometry, Float32BufferAttribute, BoxGeometry, CylinderGeometry, Object3D } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { terraceGroup } from './frame.js';
+import { APA, ORDER, STANDING, at, floorY, courtY, columnPlaces, rnd } from './apadana-plan.js';
+import { blockGeo } from './apadana-earth.js';
+import { apaMaterial } from './apadana-stone.js';
+
+// ------------------------------------------------------------------ geometry
+// a turned solid from rings [y, r]; n flutes (concave) or tongues (convex) of depth(k); k: broken-face flag per ring;
+// jag(a): a drop of the top ring by angle (a broken top)
+function lathe(rings, { segs = 96, n = 0, depth = () => 0, shape = 'flute', k = () => 0, jag = null, cap = false } = {}) {
+  const pos = [], ak = [], idx = [];
+  const R = (i, a) => {
+    const [, r] = rings[i], d = depth(i);
+    if (!n || !d) return r;
+    const f = (a / (Math.PI * 2)) * n, t = f - Math.floor(f);
+    if (shape === 'flute') return r - d * Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2));
+    return r + d * (Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)) - 0.6);
+  };
+  for (let i = 0; i < rings.length; i++) for (let s = 0; s <= segs; s++) {
+    const a = (s / segs) * Math.PI * 2, r = R(i, a);
+    const y = rings[i][0] - (jag && i === rings.length - 1 ? jag(a) : 0);
+    pos.push(Math.cos(a) * r, y, Math.sin(a) * r); ak.push(k(i));
+  }
+  const W = segs + 1;
+  for (let i = 0; i < rings.length - 1; i++) for (let s = 0; s < segs; s++) { const a = i * W + s, b = a + 1, c = a + W, d = c + 1; idx.push(a, c, b, b, c, d); }
+  if (cap) {   // a broken top: a rough cap over the last ring, honey-coloured
+    const c0 = pos.length / 3, top = rings[rings.length - 1][0], base = (rings.length - 1) * W;
+    pos.push(0, top - (jag ? jag(-1) : 0), 0); ak.push(1);
+    for (let s = 0; s < segs; s++) {
+      // a copy of the rim marked broken so the cap shades as a break
+      const i0 = base + s, i1 = base + s + 1;
+      const v0 = pos.length / 3; pos.push(pos[i0 * 3], pos[i0 * 3 + 1], pos[i0 * 3 + 2], pos[i1 * 3], pos[i1 * 3 + 1], pos[i1 * 3 + 2]); ak.push(1, 1);
+      idx.push(c0, v0 + 1, v0);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('aK', new Float32BufferAttribute(ak, 1));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g.toNonIndexed();
+}
+const prof = (pts, steps = 4) => { const out = []; for (let i = 0; i < pts.length - 1; i++) { const [ya, ra] = pts[i], [yb, rb] = pts[i + 1]; for (let s = 0; s < steps; s++) { const t = s / steps, e = t * t * (3 - 2 * t); out.push([ya + (yb - ya) * t, ra + (rb - ra) * (pts[i][2] === 'c' ? e : t)]); } } out.push(pts[pts.length - 1].slice(0, 2)); return out; };
+const box = (w, h, d, x, y, z, broken = 0) => { const g = new BoxGeometry(w, h, d).toNonIndexed(); g.deleteAttribute('uv'); g.translate(x, y, z); g.setAttribute('aK', new Float32BufferAttribute(new Array(g.attributes.position.count).fill(broken), 1)); return g; };
+const merge = (gs) => mergeGeometries(gs.map((g) => { if (g.index) g = g.toNonIndexed(); if (g.attributes.uv) g.deleteAttribute('uv'); return g; }));
+
+// a base: 'hall' (square two-stepped plinth, torus), 'bell' (round plinth, bell of leaves, torus); state: 'full',
+// 'plinth' (the torus lost), 'stump' (only the lowest part); rich: the east portico's finer bell
+function baseGeo(kind, state = 'full', rich = false, near = true) {
+  const gs = [], segs = near ? 72 : 20;
+  if (kind === 'hall') {
+    gs.push(box(2.46, 0.5, 2.46, 0, 0.25, 0), box(2.12, 0.46, 2.12, 0, 0.73, 0));
+    if (state === 'full') { gs.push(lathe(prof([[0.96, 0.9], [1.0, 0.98, 'c'], [1.22, 1.02, 'c'], [1.42, 0.96, 'c'], [1.48, 0.86], [1.555, 0.84]], 4), { segs })); }
+  } else {
+    gs.push(lathe([[0, 1.2], [0.14, 1.2], [0.14, 1.16]], { segs }));
+    if (state !== 'stump') {
+      gs.push(lathe(prof([[0.14, 1.16], [0.3, 1.13, 'c'], [0.7, 1.04, 'c'], [1.04, 0.9], [1.1, 0.86]], 4), { segs, n: near ? (rich ? 40 : 28) : 0, depth: (k) => (k > 0 && k < 15 ? (rich ? 0.05 : 0.04) : 0), shape: 'tongue' }));
+      if (state === 'full') gs.push(lathe(prof([[1.1, 0.84], [1.15, 0.9, 'c'], [1.3, 0.93, 'c'], [1.44, 0.88, 'c'], [1.5, 0.82]], 3), { segs }));
+    }
+  }
+  return merge(gs);
+}
+
+// ------------------------------------------------------------------ the carved tops, worn as they are today
+// a small value noise (3D, smooth) for the wear
+const hsh = (x, y, z) => { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); };
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  const L = (a, b, t) => a + (b - a) * t, c = (i, j, k) => hsh(xi + i, yi + j, zi + k);
+  return L(L(L(c(0, 0, 0), c(1, 0, 0), u), L(c(0, 1, 0), c(1, 1, 0), u), v), L(L(c(0, 0, 1), c(1, 0, 1), u), L(c(0, 1, 1), c(1, 1, 1), u), v), w) * 2 - 1;
+}
+const fbm = (x, y, z) => vnoise(x, y, z) * 0.55 + vnoise(x * 2.1, y * 2.1, z * 2.1) * 0.3 + vnoise(x * 4.7, y * 4.7, z * 4.7) * 0.15;
+const sst = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+
+// a turned body whose radius is any function of (height, angle), from y0 up to a ragged top: rows every dy, segs
+// round; R(y, a) -> [radius, broken 0..1]. top(a): the ragged top's height (a break, honey); indexed, smooth normals.
+function carvedTurn(y0, top, segs, dy, R) {
+  let yMax = 0; for (let s = 0; s < segs; s++) yMax = Math.max(yMax, top((s / segs) * Math.PI * 2));
+  const rows = Math.max(2, Math.ceil((yMax - y0) / dy)), W = segs + 1, pos = [], ak = [], idx = [];
+  for (let i = 0; i <= rows; i++) for (let s = 0; s <= segs; s++) {
+    const a = (s / segs) * Math.PI * 2, yt = top(a), y = Math.min(y0 + (i / rows) * (yMax - y0), yt);
+    const [r, k] = R(y, a); const brk = sst(yt - 0.12, yt, y + 1e-4) * (i === rows ? 1 : 0.6);
+    // at the break the body thins a little, torn
+    const rr = r * (1 - 0.06 * brk);
+    pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr); ak.push(Math.max(k, brk));
+  }
+  for (let i = 0; i < rows; i++) for (let s = 0; s < segs; s++) { const a = i * W + s, b = a + 1, c = a + W, d = c + 1; idx.push(a, c, b, b, c, d); }
+  // the break: a rough fan over the top ring, its middle a little lower (or a peak left standing)
+  const c0 = pos.length / 3, base = rows * W;
+  let ym = 0; for (let s = 0; s < segs; s++) ym += pos[(base + s) * 3 + 1]; ym /= segs;
+  pos.push(0, ym - 0.08, 0); ak.push(1);
+  for (let s = 0; s < segs; s++) idx.push(c0, base + s + 1, base + s);
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('aK', new Float32BufferAttribute(ak, 1));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+// the radius of the composite capital (hall, north portico) at c metres over the shaft's head, angle a; rs the
+// shaft's head radius. From photographs of the standing capitals (cm-08, cm-12, cm-15, lv capital4): the drooping
+// bell hardly wider than the shaft (1.1-1.2x at its hanging tips), the rising palm bell narrow at its foot flaring to
+// ~1.25x, the tall block with the vertical double volutes on each face about the shaft's width, the bulls' block over it.
+function compositeR(O, rs, seed) {
+  const D = O.droop, Rr = O.risen, V = O.vol, sq = (a, hw, n) => hw / Math.pow(Math.abs(Math.cos(a)) ** n + Math.abs(Math.sin(a)) ** n, 1 / n);
+  return (c, a) => {
+    let r, k = 0;
+    if (c < 0.1) r = rs + 0.05 * Math.sin((c / 0.1) * Math.PI);                    // the astragal
+    else if (c < D) {                                                               // drooping leaves: tips out at the foot
+      const t = (c - 0.1) / (D - 0.1), under = t < 0.14 ? Math.sin((t / 0.14) * Math.PI / 2) : 1;
+      const lobe = Math.abs(Math.cos(8 * a)), rq = (((a * 16 / Math.PI) % 1 + 1) % 1) - 0.5, rib = Math.exp(-60 * rq * rq);
+      r = rs * (0.96 + 0.22 * under * (1 - t) ** 0.8 - 0.06 * t) + 0.055 * (lobe - 0.6) * (1 - t * 0.6) + 0.012 * rib;
+    } else if (c < D + Rr) {                                                        // rising palm leaves: flare to the crown
+      const t = (c - D) / Rr, lobe = Math.abs(Math.cos(10 * a)), tip = sst(0.75, 0.97, t);
+      r = rs * (0.84 + 0.36 * t ** 2.4) + 0.05 * (lobe - 0.55) * (0.4 + 0.6 * t) + 0.09 * tip * (lobe - 0.3);
+      if (t > 0.97) r = rs * 0.95;
+    } else if (c < D + Rr + V) {                                                    // the double-volute block
+      const y = c - D - Rr, hw = rs * 0.82, f = Math.round(a / (Math.PI / 2)), da = a - f * (Math.PI / 2);
+      r = sq(a, hw, 5);
+      const x = r * Math.sin(da);                                                    // along the face
+      // the volutes: a pair at the foot and at the head of each face, joined by upright bands
+      for (const yc of [0.45, V - 0.45]) for (const xc of [-0.3, 0.3]) {
+        const dx = x - xc, dyy = y - yc, rho = Math.hypot(dx, dyy);
+        if (rho < 0.38) {
+          const th = Math.atan2(dyy, dx * Math.sign(xc)), spiral = ((rho / 0.085 - th / (Math.PI * 2)) % 1 + 1) % 1;
+          r += 0.19 * Math.sqrt(1 - (rho / 0.38) ** 2) - 0.045 * Math.exp(-((spiral - 0.5) ** 2) * 30) * sst(0.38, 0.22, rho);
+        }
+      }
+      if (y > 0.45 && y < V - 0.45) for (const xc of [-0.3, 0.3]) r += 0.08 * sst(0.12, 0.06, Math.abs(x - xc));
+      r += 0.05 * Math.sin(y * 5.3) * sst(0.6, 1.0, y) * sst(V - 0.6, V - 1.0, y);   // the block's middle, banded
+      if (y < 0.05 || y > V - 0.05) r -= 0.04;
+    } else {                                                                        // the bulls' block, broken
+      const y = c - D - Rr - V;
+      r = sq(a, rs * 0.86, 3.5) * (1 + 0.12 * Math.abs(Math.cos(a))) - 0.08 * sst(0.0, 0.08, y) + 0.06 * sst(0.1, 0.4, y);
+      k = 0.3;
+    }
+    // wear: the whole surface rough, lost in bites (fresh where deep)
+    const n = fbm(Math.cos(a) * 1.6 + seed, c * 1.7, Math.sin(a) * 1.6), b = fbm(Math.cos(a) * 0.7 + seed * 3, c * 0.8 + 9, Math.sin(a) * 0.7);
+    const bite = Math.max(0, b - 0.12) * 0.55;
+    r += n * 0.06 - bite;
+    return [r, Math.max(k, sst(0.08, 0.22, bite) * 0.7)];
+  };
+}
+// the east and west porticoes' beasts' block today: a broken stump on the shaft's head
+function impostR(rs, seed) {
+  return (c, a) => {
+    const sq = rs * 1.0 / Math.pow(Math.abs(Math.cos(a)) ** 3 + Math.abs(Math.sin(a)) ** 3, 1 / 3);
+    let r = c < 0.12 ? rs + 0.04 : sq * (1 + 0.3 * Math.abs(Math.cos(a)) * sst(0.1, 0.5, c));
+    const n = fbm(Math.cos(a) * 1.8 + seed, c * 2, Math.sin(a) * 1.8), b = Math.max(0, fbm(Math.cos(a) * 0.8 + seed * 2, c + 4, Math.sin(a) * 0.8) - 0.1) * 0.6;
+    r += n * 0.07 - b;
+    return [r, Math.max(c > 0.12 ? 0.35 : 0, sst(0.04, 0.14, b))];
+  };
+}
+// a ragged break at height h: a few teeth, a lean
+const ragged = (h, seed, amp = 0.45) => (a) => h - amp * (0.5 + 0.5 * Math.sin(a + seed)) * 0.6 - amp * 0.4 * Math.abs(fbm(Math.cos(a) * 1.5 + seed, seed, Math.sin(a) * 1.5) * 1.6);
+
+// a standing column: base + drums + what survives above (to st.h, ragged); returns { body (non-indexed), cap (indexed
+// or null), top } in the column's frame
+function columnGeo(kind, st, seed, near) {
+  const O = ORDER[kind], r = rnd(seed), segs = near ? 160 : 24, flutes = near ? 48 : 0;
+  const gs = [baseGeo(kind === 'hall' ? 'hall' : 'bell', 'full', kind === 'east', near)];
+  const y0 = O.base, full = O.shaft, r0 = 0.8, r1 = kind === 'hall' || kind === 'north' ? 0.74 : 0.7;
+  const h = st.h, stand = Math.min(full, h - y0), brokeShaft = h - y0 < full - 0.05;
+  // drums
+  let y = 0; const drums = [];
+  while (y < stand - 0.05) { const hh = Math.min(stand - y, 1.0 + r() * 1.3); drums.push([y, hh]); y += hh; }
+  drums.forEach(([yy, hh], i) => {
+    const t0 = yy / full, t1 = (yy + hh) / full, ra = r0 + (r1 - r0) * t0, rb = r0 + (r1 - r0) * t1, off = (r() - 0.5) * 0.012;
+    const last = i === drums.length - 1;
+    const rings = []; for (let k = 0; k <= 3; k++) { const t = k / 3; rings.push([y0 + yy + hh * t, ra + (rb - ra) * t + off]); }
+    const jagF = last && brokeShaft ? ((a) => (a < 0 ? 0.25 : 0.1 + 0.35 * Math.abs(Math.sin(a * 1.3 + seed) * Math.cos(a * 2.7 + seed * 0.3)))) : null;
+    gs.push(lathe(rings, { segs, n: flutes, depth: () => 0.05, jag: jagF, cap: !!jagF }));
+  });
+  let cap = null, top = y0 + stand;
+  if (!brokeShaft) {
+    const yS = y0 + full, R = kind === 'hall' || kind === 'north' ? compositeR(O, r1, seed) : impostR(r1, seed);
+    const tp = ragged(h, seed, kind === 'hall' || kind === 'north' ? 0.8 : 0.5);
+    cap = carvedTurn(yS, tp, near ? 112 : 28, near ? 0.045 : 0.22, (yy, a) => R(yy - yS, a));
+    top = h;
+  }
+  return { body: merge(gs), cap, top };
+}
+
+// a fallen fluted drum (on its side), for the instanced debris
+function drumGeo() { const rings = [[0, 0.78], [1.2, 0.76]]; const g = lathe(rings, { segs: 48, n: 48, depth: () => 0.05 }); const m = merge([g, lathe([[1.2, 0.76], [1.2, 0.0]], { segs: 48 }), lathe([[0, 0.0], [0, 0.78]], { segs: 48 })]); m.translate(0, -0.6, 0); return m; }
+export function apadanaColumns() {
+  const site = terraceGroup('apadana-columns');
+  const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xd6cfc4, streak: 1, cyl: true });   // greyish brown with dark run-off streaks, honey where broken (cm-08, cm-15)
+  const places = columnPlaces(), r = rnd(9.9);
+  const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
+  const standing = [];
+  // the bases of the columns that are gone: their state (C, photographs: most hall plinths with or without the torus;
+  // the porticoes' bells mostly whole, some broken to the plinth)
+  const kinds = { 'hall-full': [], 'hall-plinth': [], 'bell-full': [], 'bell-rich': [], 'bell-plinth': [], 'bell-stump': [] };
+  for (const pl of places) {
+    const st = STANDING[pl.id];
+    const [tx, tz] = at(pl.u, pl.v), y = floorY(pl.u) - 0.1;
+    if (st) { standing.push({ ...pl, st, tx, tz, y }); continue; }
+    const q = r();
+    let k;
+    if (pl.kind === 'hall') k = q < 0.55 ? 'hall-full' : 'hall-plinth';
+    else if (q < 0.12) continue;   // gone to its foundation
+    else k = q < 0.7 ? (pl.kind === 'east' ? 'bell-rich' : 'bell-full') : q < 0.88 ? 'bell-plinth' : 'bell-stump';
+    kinds[k].push([tx, y, tz, r() * Math.PI * 2]);
+  }
+  const geos = { 'hall-full': baseGeo('hall', 'full'), 'hall-plinth': baseGeo('hall', 'plinth'), 'bell-full': baseGeo('bell', 'full'), 'bell-rich': baseGeo('bell', 'full', true), 'bell-plinth': baseGeo('bell', 'plinth'), 'bell-stump': baseGeo('bell', 'stump') };
+  const o = new Object3D();
+  for (const [k, list] of Object.entries(kinds)) {
+    if (!list.length) continue;
+    const im = new InstancedMesh(geos[k], mat, list.length);
+    list.forEach(([x, y, z, a], i) => { o.position.set(x, y, z); o.rotation.set(0, k.startsWith('hall') ? (r() - 0.5) * 0.03 : a, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+    im.name = `apadana-bases-${k}`; site.add(shadowy(im));
+  }
+  // the standing columns, each a LOD
+  standing.forEach((c, i) => {
+    const lod = new LOD(); lod.position.set(c.tx, c.y, c.tz); lod.rotation.y = r() * Math.PI * 2; lod.name = `apadana-column-${c.id}`;
+    const level = (near) => { const q = columnGeo(c.kind, c.st, 11 + i * 3.1, near), g = new Group(); g.add(shadowy(new Mesh(q.body, mat))); if (q.cap) g.add(shadowy(new Mesh(q.cap, mat))); g.userData.top = q.top; return g; };
+    const nearG = level(true);
+    lod.addLevel(nearG, 0); lod.addLevel(level(false), 140);
+    lod.userData = { id: c.id, top: c.y + nearG.userData.top };
+    site.add(lod);
+  });
+  // the fallen pieces (pass 2): big rough blocks of capitals, imposts and lintels lying in the grass (1-3 m, many
+  // half sunk), drums on their sides, gathered more along the north edge, the porticoes and beside the bases
+  {
+    const d = drumGeo(), blocks = [blockGeo(1.1), blockGeo(2.3), blockGeo(3.7), blockGeo(5.2)];
+    const dl = [], bl = [[], [], [], []];
+    const spot = () => {
+      const q = r();
+      if (q < 0.35) { const pl = places[Math.floor(r() * places.length)], ang = r() * Math.PI * 2, dist = 1.8 + r() * 3.5; return [pl.u + Math.cos(ang) * dist, pl.v + Math.sin(ang) * dist]; }
+      if (q < 0.5) return [-48 + r() * 96, -APA.edge + 1.8 + r() * 6];        // along the north edge
+      if (q < 0.6) return [-45 + r() * 90, -APA.edge - 2 * APA.band - 3 - r() * 5, 1];   // below, along the north stair's facade (cm-13)
+      if (q < 0.8) return [(r() < 0.5 ? -1 : 1) * (39 + r() * 14), -40 + r() * 80];   // the east and west porticoes
+      return [-30 + r() * 60, -30 + r() * 60];
+    };
+    for (let i = 0; i < 40; i++) {   // the row of fallen blocks along the north facade's foot (cm-13: dozens, 0.6-1.5 m)
+      const u = -44 + r() * 88, v = -APA.edge - 2 * APA.band - 2.6 - r() * 3.5, [tx, tz] = at(u, v), s = 0.35 + r() * 0.55;
+      bl[i % 4].push([tx, courtY(u, v), tz, r() * Math.PI * 2, s]);
+    }
+    for (let i = 0; i < 110; i++) {
+      const [u, v, low] = spot(), [tx, tz] = at(u, v), y = low ? courtY(u, v) : floorY(u);
+      if (r() < 0.18) dl.push([tx, y, tz, r() * Math.PI * 2, 0.6 + r() * 0.8]);
+      else { const s = 0.45 + r() * r() * 1.3; bl[i % 4].push([tx, y, tz, r() * Math.PI * 2, s]); }
+    }
+    const md = new InstancedMesh(d, mat, dl.length);
+    dl.forEach(([x, y, z, a, len], i) => { o.position.set(x, y + 0.62, z); o.rotation.set(0, a, Math.PI / 2, 'YXZ'); o.scale.set(1, len, 1); o.updateMatrix(); md.setMatrixAt(i, o.matrix); });
+    md.name = 'apadana-drums'; site.add(shadowy(md));
+    o.rotation.order = 'XYZ';
+    bl.forEach((list, j) => { const mc = new InstancedMesh(blocks[j], mat, list.length); list.forEach(([x, y, z, a, s], i) => { const sy = s * (0.5 + r() * 0.3); o.position.set(x, y + sy * 0.55, z); o.rotation.set((r() - 0.5) * 0.25, a, (r() - 0.5) * 0.25, 'XYZ'); o.scale.set(s * (1.1 + r() * 0.6), sy, s * (0.8 + r() * 0.4)); o.updateMatrix(); mc.setMatrixAt(i, o.matrix); }); mc.name = 'apadana-blocks'; site.add(shadowy(mc)); });
+    o.scale.set(1, 1, 1); o.rotation.order = 'XYZ';
+  }
+  site.userData = { standing: standing.map((c) => c.id), mat };
+  return site;
+}

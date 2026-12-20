@@ -26,14 +26,17 @@ const SUN = (() => { const b = MathUtils.degToRad(220), e = MathUtils.degToRad(3
 // the moon: high in the south-east over the mountain
 const MOON = (() => { const b = MathUtils.degToRad(150), e = MathUtils.degToRad(48); return new Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)).normalize(); })();
 
-// the default view (terrace frame), lv-1's standpoint, solved from that photo and the satellite plan: on the pale
-// gravel 23 m beyond the paved plaza's west edge (62 m out from the front), 10 m north of the stair's axis, just
-// north of the paved entrance walk, eye height; turned 14° right of square-on and tilted 12° up, a 55° horizontal
-// lens (the photo's compact camera): the wall sits low and wide across the frame under a big sky, the stair's
-// south flight rising to the right, its north flight to the left, the bottom landing left of the centre
+// the default view (terrace frame), lv-1's standpoint, solved from that photo with all its features at once (the
+// gate's jambs and column tops, the niche's north corner, the north flight's top, the south flight's parapet line;
+// lens free; 7.7 px rms on the 600 px photo): on the gravel ~92 m out from the front and 41 m south of the stair's
+// axis, eye height, looking 16.7° north of the axis toward the gate and tilted 7° up, the photo's 39° horizontal lens
+// (vertical 25.1° at 16:10): the wall low and wide under a big sky, the gate on the skyline over the stair with its
+// columns standing clear between the jambs, the north flight running off to the left, the south flight's parapet
+// rising to the right to its landing, the bastion at the right edge
 const CAM = { pos: [-100.2, ST.yPlain + 1.6, 40.6], look: [-100.2 + 95.07, ST.yPlain + 1.6 + 12.19, 40.6 - 28.52], fov: 25.1 };
-// a phone (portrait): the narrow frame cannot hold both flights from the plaza, so it stands north of the axis and
-// looks along the south flight, its stepped parapet rising across the frame from the bottom landing and its merlons
+// a phone (portrait, its own 54.6° vertical lens): the same subject seen down the same line toward the gate, 40 m
+// nearer (on the gravel west of the paved plaza, 32 m south of the axis) so it fills the narrow frame: the gate on the
+// skyline over the stair, the south flight's stepped parapet and merlons rising to the right below it
 const PHONE = { pos: [-62, ST.yPlain + 1.6, 32], look: [38.9, 9, 0] };
 
 function build(ctx) {
@@ -59,7 +62,7 @@ function build(ctx) {
   // the engine's few clouds float 55-125 m up, here in front of a 300 m mountain, where they showed as white patches
   // on its face: lift them over its crest into the sky
   scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
-  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people']) if (P[id]) scene.add(P[id]);
+  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana'))]) if (P[id]) scene.add(P[id]);
   const crowd = P.people?.userData;
 
   // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
@@ -178,10 +181,10 @@ function build(ctx) {
     // it; the grid is laid in the terrace frame. The ground is read from the land, the front and the stair; the gate,
     // the furniture and the trees count as solids as they stand when exploring starts; the lamp masts are posts.
     explore: {
-      bounds: [[-118, -108], [80, -108], [80, 108], [-118, 108]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
+      bounds: [[-118, -108], [128, -108], [128, 186], [-118, 186]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
       turn: TURN, eye: 1.6, step: 0.5, head: 2.0,
-      ground: [land, front, stair],
-      solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines],
+      ground: [land, front, stair, P['apadana-platform'], ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
+      solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter')].filter(Boolean),
       posts: MASTS.map(([x, z]) => { const p = toSite(x, 0, z); return [p.x, p.z, 0.25]; }),
       fly: { maxY: ST.yPlain + 75, up: 18 },
       debug: q.get('debug') === '1',
