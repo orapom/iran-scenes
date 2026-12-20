@@ -33,41 +33,49 @@ export const IWAN = { H, OW, SPRING, apex: SPRING + RISE, ZB };
 const arch = (xa, xb, yb, seg = 16, sp = SPRING, rise = RISE) => persianArch(xa, xb, yb, sp, rise, seg);
 
 function paintPishtaq() {
+  // laid out from c2 (31 px/m at the pishtaq), from the outer edge inward on the sides and the top: a plain band of
+  // small grey-blue geometric tile 0.8 m wide (proud), a white fillet, the broad border of dense navy arabesque
+  // (0.7 m; its top run carries Ya-Sin in yellow Kufic), a fillet, a second grey-blue band (0.8 m), and the inner field
+  // (10.9 m wide) framed by a pale moulding; in the field the single inscription panel (17.26-18.7 m: Maryam in two
+  // tiers of pale thuluth on dark lapis) and under it the arabesque spandrels down to the arch, with pale-blue
+  // medallion corners; the arch's gilded jamb band takes the field's whole width; a marble dado at the foot
   const p = painter(2048, 2816, 2 * IW, H, -IW, 919);
-  const { fill, stroke, arabesque, strap, fillet, frieze, inscribe, frame } = p;
-  // the field: a deep blue-violet ground with fine arabesque, darker than the arcades (the photos show it so)
-  arabesque(rectPts(-IW, IW, 0, H), { dens: 0.6, border: false, bg: '#252c66', S: 0.8 });
-  // the wide pale borders: an outer band of small grey-white geometric tile, then a fine blue one, then a second pale band
-  frame(rectPts(-IW, IW, 1.2, H), 0.55, { s: 0.16, noBottom: true });
-  frame(rectPts(-IW + 0.75, IW - 0.75, 1.2, H - 0.75), 0.22, { s: 0.11, bg: '#7f9cc0', c1: PAL.navy, c2: PAL.white, noBottom: true });
-  if (FONTS.ok) inscribe(-IW + 0.6, IW - 0.6, H - 0.55, H - 0.04, [YASIN], { font: FONTS.kufi, bg: '#1d2458', ink: '#d9b553', size: 0.72, maxStretch: 1.25 });
-  // the inscription panel across the top (c2): two lines of pale thuluth on dark lapis, Surah Maryam (texts.js); the
-  // outer border's top run carries Ya-Sin in yellow Kufic
+  const { fill, stroke, arabesque, strap, fillet, inscribe } = p;
+  const greyBand = { s: 0.12, bg: '#6b7690', c1: '#4f5b7a', c2: '#8a95aa', c3: '#b8c0cc' };
+  strap(rectPts(-IW, IW, 0, H), greyBand);
+  // the broad arabesque border band (a U round the top)
+  const B0 = 0.87, B1 = 1.55;
+  const border = [[-IW + B0, 1.2], [-IW + B0, H - B0], [IW - B0, H - B0], [IW - B0, 1.2], [IW - B1, 1.2], [IW - B1, H - B1], [-IW + B1, H - B1], [-IW + B1, 1.2]];
+  arabesque(border, { bg: '#232b5e', style: 0, S: 0.62, border: false });
+  if (FONTS.ok) inscribe(-IW + B1, IW - B1, H - B1 + 0.02, H - B0 - 0.02, [YASIN], { font: FONTS.kufi, bg: '#222a60', ink: '#d6b45a', size: 0.7, maxStretch: 1.3, border: false });
+  for (const pts of [border]) { stroke(pts, PAL.white, 0.05, 0.7); }
+  // the second grey-blue band and the inner field's moulding
+  const F = 5.45, FT = H - 2.35;
+  strap(rectPts(-IW + 1.62, IW - 1.62, 1.2, H - 1.62), { ...greyBand, bg: '#66728e', s: 0.1 });
+  // the inner field: spandrels of dense arabesque (navy ground, white stems, turquoise and pale-blue leaves)
+  arabesque(rectPts(-F, F, SPRING - 0.5, FT), { bg: '#252e66', style: 0, S: 0.55, border: false });
+  for (const s of [-1, 1]) {
+    // a pale-blue quarter medallion in each upper corner of the spandrels, under the panel (c2)
+    const cx = s * F, cy = 17.18;
+    p.clip(rectPts(-F, F, SPRING, 17.18), () => {
+      p.a.fillStyle = '#9fb7d2'; p.a.beginPath(); p.a.arc(p.X(cx), p.Y(cy), 1.25 * p.M, 0, 6.28); p.a.fill();
+      p.a.fillStyle = '#3f8fa6'; p.a.beginPath(); p.a.arc(p.X(cx), p.Y(cy), 1.05 * p.M, 0, 6.28); p.a.fill();
+      for (let k = 0; k < 14; k++) { const t = k / 14 * 6.28; p.leaf(p.X(cx + Math.cos(t) * 0.45), p.Y(cy + Math.sin(t) * 0.45), 0.42 * p.M, -t, k % 2 ? PAL.white : '#d9c27a'); }
+      p.a.fillStyle = '#26306a'; p.a.beginPath(); p.a.arc(p.X(cx), p.Y(cy), 0.3 * p.M, 0, 6.28); p.a.fill();
+    });
+    stroke([[cx - s * 1.25, cy], [cx, cy - 1.25]], PAL.white, 0.0, null, true);
+  }
+  // a narrow strap strip over the panel
+  strap(rectPts(-F, F, 18.78, FT), { s: 0.09, bg: PAL.navy, c1: PAL.white, c2: '#7f9cc0', c3: PAL.turq });
   if (FONTS.ok) {
-    inscribe(-IW + 1.1, IW - 1.1, 17.0, 18.4, [MARYAM.slice(0, 4).join(' '), MARYAM[4]], { font: FONTS.naskh, bg: '#1c1f4e', ink: '#e4dcc0', shadow: 'rgba(5,6,20,0.6)', size: 0.6, drop: -0.04 });
-  } else frieze(-IW + 1.1, IW - 1.1, 17.0, 18.4, { bg: '#2a2457', ink: '#aeb0b8' });
-  frame(rectPts(-IW + 0.97, IW - 0.97, 16.85, 18.55), 0.15, { s: 0.08 });
-  arabesque(rectPts(-IW + 1.1, IW - 1.1, 18.6, H - 1.1), { bg: '#252c66', style: 0, S: 0.95 });
-  // the spandrels: dense arabesque with ochre stems
-  arabesque(rectPts(-IW + 0.97, IW - 0.97, SPRING - 0.3, 16.8), { bg: '#252c66', style: 1, S: 1.35 });
-  for (const s of [-1, 1]) {
-    const cx = s * 6.0, cy = 15.9;
-    p.a.fillStyle = PAL.pale; p.a.beginPath(); p.a.arc(p.X(cx), p.Y(cy), 0.5 * p.M, 0, 6.28); p.a.fill();
-    for (let k = 0; k < 3; k++) p.rosette(p.X(cx), p.Y(cy), (0.42 - k * 0.12) * p.M, [PAL.turq, PAL.white, PAL.yellow][k], PAL.navy);
-  }
-  // the piers: tall framed panels with a pointed head, a small niche low down, and the marble dado
-  for (const s of [-1, 1]) {
-    const xa = s < 0 ? -IW + 0.97 : OW + 0.3, xb = s < 0 ? -OW - 0.3 : IW - 0.97;
-    arabesque(archPts(xa + 0.08, xb - 0.08, 4.3, 10.3, 10, 0.15), { bg: '#2a3270', style: 0, S: 0.4 });
-    stroke(archPts(xa + 0.08, xb - 0.08, 4.3, 10.3, 10, 0.15), PAL.pale, 0.1, 0.7);
-    fill(archPts(xa + 0.2, xb - 0.2, 1.5, 3.4, 10, 0.15), '#e9e4d6', 0, 0.35, 0.55);
-    p.muqarnas(archPts(xa + 0.2, xb - 0.2, 2.8, 3.4, 10, 0.15), { rows: 3, base: 2.8 });
-    p.lattice(archPts(xa + 0.4, xb - 0.4, 1.6, 2.7, 8, 0.15), { hole: '#1a2030', glow: 0.7, s: 0.12 });
-    fillet(archPts(xa + 0.2, xb - 0.2, 1.5, 3.4, 10, 0.15), 0.05);
-    fill(rectPts(s < 0 ? -IW : OW, s < 0 ? -OW : IW, 0, 1.2), '#dedbd3', 0, 0.3, 0.62);
-    for (let x = s < 0 ? -IW + 0.3 : OW + 0.3; x < (s < 0 ? -OW - 0.2 : IW - 0.2); x += 0.9) stroke(rectPts(x, x + 0.7, 0.2, 1.0), '#b9b5ab', 0.025, 0.5);
-  }
-  // the gilded jamb band round the opening (the photo shows it a good 30 cm wide), a white fillet outside it
+    inscribe(-F + 0.05, F - 0.05, 17.26, 18.7, [MARYAM.slice(0, 4).join(' '), MARYAM[4]], { font: FONTS.naskh, bg: '#1d2352', ink: '#e8dfc2', shadow: 'rgba(5,6,20,0.6)', size: 0.62, drop: -0.04, border: false });
+  } else fill(rectPts(-F, F, 17.26, 18.7), '#1d2352', 0, 0.28, 0.6);
+  for (const y of [17.22, 18.74]) fill(rectPts(-F, F, y - 0.04, y + 0.04), '#dfe2e6', 0, 0.35, 0.75);
+  stroke(rectPts(-F - 0.05, F + 0.05, 1.2, FT + 0.05), '#dfe2e6', 0.1, 0.75);
+  // the dado: grey-white marble slabs across the foot
+  fill(rectPts(-IW, IW, 0, 1.2), '#d6d3cb', 0, 0.3, 0.62);
+  for (let x = -IW + 0.05; x < IW; x += 0.78) stroke(rectPts(x, x + 0.76, 0.05, 1.15), '#b5b1a7', 0.02, 0.5);
+  // the gilded jamb band round the opening (c2: ~30 cm), a white fillet outside it
   fill(arch(-OW - 0.3, OW + 0.3, 1.2, 24, SPRING, RISE + 0.3), '#d8b24a', 0.0, 0.25, 0.7);
   fillet(arch(-OW - 0.34, OW + 0.34, 1.2, 24, SPRING, RISE + 0.34), 0.06);
   p.weather(-IW, IW, H - 0.1, 2);
@@ -229,7 +237,7 @@ export function iwan(U, env, goldTex) {
   // ---- the gold inside: walls, jambs and the vault
   const { p: HP, W } = paintHall();
   const hmap = tex(HP.ca, true), hdata = tex(HP.cd, false), hn = tex(normalCanvas(HP.cd, 3.0), false);
-  const hallOpts = { key: 'gold-hall', data: hdata, rough: 0.3, flood: 1.7, floodY: new Vector3(0, 12, 0.2), env: 1.1, ao: [0.5, 7.0, 0.4], sides: 0.42 };  // the side walls mirror each other's gold, not the sky
+  const hallOpts = { key: 'gold-hall', data: hdata, rough: 0.17, flood: 1.6, floodY: new Vector3(0, 12, 0.2), env: 1.2, ao: [0.5, 7.0, 0.45], sides: 0.5, facets: 0.06, white: 0.4, upMin: 0.7 };  // the side walls mirror each other's gold, not the sky
   const hmat = goldMaterial(U, { map: hmap, normalMap: hn }, env, hallOpts);
   const u0 = (x) => (x + OW) / W, us = (z) => (2 * OW + 0.3 + (ZP - z)) / W, v = (y) => y / SPRING;
   const walls = [
@@ -242,7 +250,7 @@ export function iwan(U, env, goldTex) {
   // and the cells' lips; by night it is lit from below (the chandelier and the floodlights), so its top falls dark
   const vg = SCULTA ? scultaGeometry('vault', ZP, 'box', { m: 3.4, aoMin: 0.06, aoPow: 2.0, k: 0.75 }) : vault();
   const vmat = SCULTA
-    ? goldMaterial(U, netTexture(), env, { key: 'gold-vault-s', color: 0xcf8d40, rough: 0.22, flood: 1.5, floodY: new Vector3(SPRING - 2.5, 4.5, 0.0), upMin: 0.1, hDark: [SPRING - 0.5, SPRING + 3.5, 0.45], rep: 1, env: 1.0, ao: [0.5, 6.5, 0.25] })
+    ? goldMaterial(U, netTexture(), env, { key: 'gold-vault-s', color: 0xcf8d40, rough: 0.16, flood: 1.6, floodY: new Vector3(SPRING - 2.5, 4.5, 0.0), upMin: 0.45, facets: 0.08, white: 0.6, hDark: [SPRING - 0.5, SPRING + 3.5, 0.45], rep: 1, env: 1.0, ao: [0.5, 6.5, 0.25] })
     : goldMaterial(U, netTexture(), env, { key: 'gold-vault', rough: 0.16, flood: 1.8, floodY: new Vector3(8, 10, 0.0), rep: 1, env: 1.2, ao: [0.5, 6.5, 0.2] });
   vmat.vertexColors = true; vmat.side = SCULTA ? 0 : 2;
   const vm = new Mesh(vg, vmat); vm.receiveShadow = vm.castShadow = SCULTA; G.add(vm);
@@ -250,18 +258,18 @@ export function iwan(U, env, goldTex) {
     // the back wall above the band (c2): a pale, matt gilded field rising in the middle into the pointed tympanum,
     // the lattice window pierced through it (the painted lattice shows behind)
     const tm = new Mesh(scultaGeometry('tymp', ZP, 'box', { m: 5.5, aoMin: 0.25, aoPow: 1.5 }),
-      goldMaterial(U, wornGoldTextures(512), env, { key: 'gold-tymp', color: 0xdcb46c, rough: 0.42, flood: 1.5, floodY: new Vector3(6, 7, 0.3), env: 0.9, upMin: 0.3, ao: [0.5, 7.0, 0.45] }));
+      goldMaterial(U, wornGoldTextures(512), env, { key: 'gold-tymp', color: 0xdcb46c, rough: 0.22, flood: 1.6, floodY: new Vector3(6, 7, 0.3), env: 1.0, upMin: 0.6, facets: 0.06, white: 0.4, ao: [0.5, 7.0, 0.45] }));
     tm.material.vertexColors = true; tm.receiveShadow = true; G.add(tm);
     // the muqarnas clusters hanging in the back corners: lighter gilding catching the light on every facet, the
     // cells and the gaps between the tiers dark (baked occlusion)
-    const hm = new Mesh(scultaGeometry('hood', ZP, 'box', { m: 1.2, aoMin: 0.08, aoPow: 1.8 }),
-      goldMaterial(U, goldTex, env, { key: 'gold-hood', color: 0xe2bd78, rough: 0.3, flood: 1.7, floodY: new Vector3(9, 5, 0.3), env: 1.1, ao: [0.5, 7.0, 0.4] }));
+    const hm = new Mesh(scultaGeometry('hood', ZP, 'box', { m: 3.6, aoMin: 0.08, aoPow: 1.8 }),
+      goldMaterial(U, goldTex, env, { key: 'gold-hood', color: 0xe2bd78, rough: 0.18, facets: 0.06, white: 0.4, flood: 2.0, floodY: new Vector3(9, 5, 0.3), env: 1.1, ao: [0.5, 7.0, 0.4] }));
     hm.material.vertexColors = true; hm.castShadow = hm.receiveShadow = true; G.add(hm);
   }
   // the stalactite clusters: stepped tiers of small gilded cells hanging where the vault meets the back and side
   // walls (the photo shows them as bright pendant clusters either side above the upper niches)
   if (SCULTA) {   // the gilded ribs of the vault (karbandi), running back to the hood
-    const rm = goldMaterial(U, null, env, { key: 'gold-ribs', color: 0xb88446, rough: 0.2, flood: 1.5, floodY: new Vector3(SPRING - 2.5, 4.5, 0.0), upMin: 0.15, hDark: [SPRING, SPRING + 4, 0.45], env: 1.15, ao: [0.5, 6.5, 0.3] });
+    const rm = goldMaterial(U, null, env, { key: 'gold-ribs', color: 0xb88446, rough: 0.2, flood: 2.2, floodY: new Vector3(SPRING - 2.5, 4.5, 0.0), upMin: 0.45, white: 0.35, hDark: [SPRING, SPRING + 4, 0.45], env: 1.15, ao: [0.5, 6.5, 0.3] });
     rm.vertexColors = true;
     const rbm = new Mesh(scultaGeometry('ribs', ZP, 'box', { aoMin: 0.1, aoPow: 2.2, k: 0.85 }), rm); rbm.castShadow = rbm.receiveShadow = true; G.add(rbm);
   } else {

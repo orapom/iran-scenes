@@ -94,19 +94,22 @@ export function buildFire(ctx, S) {
         float y = vUv.y, t = uTime * vSp;
         vec2 q = vec2(vUv.x * 0.7 + vSeed, y * 0.9 - t * 0.55);
         float n1 = texture2D(uNoise, q * 0.5).r, n2 = texture2D(uNoise, q * 1.3 + vec2(n1 * 0.4, -t * 0.4)).g, n3 = texture2D(uNoise, q * 3.1 - vec2(0.0, t * 0.9)).b;
-        float x = vUv.x - 0.5 + (n1 - 0.5) * 0.45 * y + (n2 - 0.5) * 0.16;
-        float w = 0.46 * pow(1.0 - y, 0.75) + 0.04;
+        // the sheet carries a bed of fire low down and two or three tongues above it that split, sway and tear off
+        float x = vUv.x - 0.5 + (n1 - 0.5) * 0.5 * y + (n2 - 0.5) * 0.18;
+        float split = sin((x * 7.0 + n1 * 3.0 + vSeed) ) * 0.5 + 0.5;
+        float w = 0.47 * pow(1.0 - y, 0.7) + 0.03;
         float d = abs(x) / w;
-        float body = 1.0 - smoothstep(0.2, 1.0, d + (n3 - 0.5) * 0.5 * (0.3 + y));
-        float lick = smoothstep(0.0, 0.55, (n2 * 0.7 + n3 * 0.5) - y * 0.95);   // tongues breaking off near the top
-        float heat = body * (pow(1.0 - y, 1.2) * 1.05 + lick * 0.5) * (0.65 + 0.7 * n1) * vHeat * uFlick;
-        heat *= smoothstep(0.0, 0.05, y) * smoothstep(0.0, 0.12, vUv.x) * smoothstep(0.0, 0.12, 1.0 - vUv.x) * (1.0 - smoothstep(0.75, 1.0, y));
+        float tongues = mix(1.0, smoothstep(0.15, 0.75, split), smoothstep(0.15, 0.55, y));
+        float body = (1.0 - smoothstep(0.1, 1.0, d + (n3 - 0.5) * 0.55 * (0.3 + y))) * tongues;
+        float lick = smoothstep(0.0, 0.55, (n2 * 0.7 + n3 * 0.5) - y * 0.95);
+        float heat = body * (pow(1.0 - y, 1.3) * 1.15 + lick * 0.45) * (0.6 + 0.75 * n1) * vHeat * uFlick;
+        heat *= smoothstep(0.0, 0.06, y) * smoothstep(0.0, 0.18, vUv.x) * smoothstep(0.0, 0.18, 1.0 - vUv.x) * (1.0 - smoothstep(0.7, 1.0, y));
         // black-body colours: dull red, orange, yellow, a near-white core
         vec3 c = mix(vec3(0.35, 0.03, 0.0), vec3(1.0, 0.28, 0.03), smoothstep(0.08, 0.35, heat));
         c = mix(c, vec3(1.0, 0.62, 0.18), smoothstep(0.35, 0.65, heat));
         c = mix(c, vec3(1.0, 0.9, 0.62), smoothstep(0.65, 1.0, heat));
         c *= 1.6 + 2.2 * smoothstep(0.5, 1.0, heat);
-        float a = smoothstep(0.02, 0.55, heat) * 0.9;
+        float a = smoothstep(0.0, 0.6, heat) * 0.88;
         // the tips turn to soot
         float soot = smoothstep(0.35, 0.85, y) * (1.0 - smoothstep(0.2, 0.5, heat));
         c = mix(c, vec3(0.04, 0.03, 0.025), soot * 0.8);
@@ -118,10 +121,61 @@ export function buildFire(ctx, S) {
   });
   const flames = new Mesh(fg, flameMat); flames.frustumCulled = false; flames.renderOrder = 12; group.add(flames);
 
+  // ------------------------------------------------------------ the glow round each fire and the burning bed under it
+  // A fire is not only its flames: the hot air and the smoke right over it glow, and on deck the wreckage and fuel under
+  // the flames lie as a bed of embers, charred black with cells of orange and yellow heat that crawl and flicker.
+  const glowList = FIRES.filter((F) => !F.water).map((F) => ({ p: F.p.clone().add(new Vector3(0, F.flame * 0.45, 0)), s: F.flame * 1.5 + F.spread[0] * 0.35, h: F.heat }));
+  for (const P of S.patches.slice(0, 4)) glowList.push({ p: new Vector3(P.x, 3, P.z), s: 15, h: 0.45 });
+  const gA = new Float32Array(glowList.length * 4); glowList.forEach((g, i) => gA.set([g.p.x, g.p.y, g.p.z, g.s * (0.8 + 0.4 * g.h)], i * 4));
+  const gq = new PlaneGeometry(1, 1), gg = new InstancedBufferGeometry(); gg.index = gq.index; gg.attributes.position = gq.attributes.position; gg.attributes.uv = gq.attributes.uv;
+  gg.setAttribute('aA', new InstancedBufferAttribute(gA, 4)); gg.instanceCount = glowList.length;
+  const glowMat = new ShaderMaterial({
+    uniforms: { uTime: U.uTime, uNight: U.uNight, uFlick: flameU.uFlick }, transparent: true, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: /* glsl */`attribute vec4 aA; varying vec2 vUv; varying float vI;
+      void main() { vec4 mv = viewMatrix * modelMatrix * vec4(aA.xyz, 1.0); mv.xy += position.xy * aA.w; vUv = uv; vI = float(gl_InstanceID);
+        gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: /* glsl */`uniform float uTime, uNight, uFlick; varying vec2 vUv; varying float vI;
+      void main() { vec2 q = vUv * 2.0 - 1.0; q.y *= 1.25; float r2 = dot(q, q); if (r2 > 1.0) discard;
+        float f = 0.8 + 0.2 * sin(uTime * (6.0 + vI) + vI * 3.0) * sin(uTime * 2.7 + vI);
+        vec3 c = vec3(1.0, 0.42, 0.1) * exp(-r2 * 3.5) * (1.0 - r2) * f * uFlick * mix(0.08, 0.22, uNight);
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const glows = new Mesh(gg, glowMat); glows.frustumCulled = false; glows.renderOrder = 11; group.add(glows);
+  {
+    const beds = FIRES.filter((F) => F.name === 'deck' || F.name === 'fwd');
+    const parts = beds.map((F) => {
+      const g = new PlaneGeometry(F.spread[0] * 1.25, F.spread[1] * 1.3, 1, 1); g.rotateX(-Math.PI / 2);
+      const m = new Matrix4().makeBasis(shipX, shipX.clone().cross(shipZ).negate(), shipZ); g.applyMatrix4(m); g.translate(F.p.x, F.p.y + 0.12, F.p.z);
+      return g;
+    });
+    const bg = parts.length > 1 ? (() => { const pos = [], uv = [], idx = []; let o = 0; for (const g of parts) { pos.push(...g.attributes.position.array); uv.push(...g.attributes.uv.array); idx.push(...Array.from(g.index.array, (k) => k + o)); o += g.attributes.position.count; } const r = new BufferGeometry(); r.setAttribute('position', new Float32BufferAttribute(pos, 3)); r.setAttribute('uv', new Float32BufferAttribute(uv, 2)); r.setIndex(idx); return r; })() : parts[0];
+    const bedMat = new ShaderMaterial({
+      uniforms: { uTime: U.uTime, uNoise: U.uNoise, uNight: U.uNight, uFlick: flameU.uFlick }, transparent: true, depthWrite: false,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      vertexShader: /* glsl */`varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: /* glsl */`uniform sampler2D uNoise; uniform float uTime, uNight, uFlick; varying vec2 vUv; varying vec3 vW;
+        void main() {
+          vec2 q = vUv * 2.0 - 1.0; float r = length(q * vec2(1.0, 1.1));
+          float n0 = texture2D(uNoise, vW.xz * 0.035).r, n1 = texture2D(uNoise, vW.xz * 0.11 + vec2(uTime * 0.03, -uTime * 0.02)).g, n2 = texture2D(uNoise, vW.xz * 0.31 - uTime * 0.06).b;
+          float edge = 1.0 - smoothstep(0.45, 1.0, r + (n0 - 0.5) * 0.6);
+          if (edge <= 0.0) discard;
+          float cells = smoothstep(0.5, 0.82, n1 * 0.6 + n2 * 0.5 + (1.0 - r) * 0.25 - 0.08);
+          vec3 c = mix(vec3(0.02, 0.016, 0.014), mix(vec3(0.7, 0.12, 0.01), vec3(1.0, 0.62, 0.2), cells * cells), cells) * (1.0 + 2.0 * cells * uFlick);
+          gl_FragColor = vec4(c, edge * mix(0.9, 1.0, cells));
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+    });
+    const bed = new Mesh(bg, bedMat); bed.frustumCulled = false; bed.renderOrder = 8; group.add(bed);
+  }
+
   // ------------------------------------------------------------ smoke
   const puffs = [];
   for (const [fi, F] of FIRES.entries()) for (let i = 0; i < F.smoke; i++) {
-    const life = 24 + r() * 14;
+    const life = 30 + r() * 16;
     puffs.push({ fi, F, life, off: (i / F.smoke) * life + r() * 1.5, seed: r(), a: r() - 0.5, b: r() - 0.5, rot: r() * 6.28, spin: (r() - 0.5) * 0.04, sw: 0.6 + r() * 0.8 });
   }
   // and short-lived billows low in each column, so it is dense and unbroken where it leaves the fire
@@ -165,14 +219,16 @@ export function buildFire(ctx, S) {
         vec2 uv = vRot * 0.55 + vec2(vSeed * 13.7, vSeed * 5.3) + vec2(0.0, uTime * 0.006);
         float n1 = texture2D(uNoise, uv * 0.45).r, n2 = texture2D(uNoise, uv * 1.1 + n1 * 0.3).g, n3 = texture2D(uNoise, uv * 2.6).b;
         float edge = r + (n1 - 0.5) * 0.75 + (n2 - 0.5) * 0.35 + (n3 - 0.5) * 0.12;
-        float dens = 1.0 - smoothstep(0.25, 0.92, edge);
+        float dens = 1.0 - smoothstep(0.15, 0.95, edge);
         if (dens <= 0.002) discard;
         // a billow's surface: a sphere, roughened by the noise; lit by the sun from above and by sky
         vec3 N = normalize(vec3(vQ * 0.85 + vec2(n2 - 0.5, n1 - 0.5) * 0.9, sqrt(max(0.05, 1.0 - r * r))));
         float sun = clamp(dot(N, uSunV) * 0.6 + 0.4, 0.0, 1.0);
-        float age = clamp(vH / 380.0, 0.0, 1.0);
-        vec3 alb = mix(mix(vec3(0.035, 0.032, 0.03), vec3(0.2, 0.19, 0.18), age), vec3(0.55, 0.55, 0.56), vT);   // thick black near the fire, greying as it thins
-        vec3 c = alb * (uSunCol * sun * 1.1 + uSky * (0.55 + 0.45 * N.y) + uSkyLow * 0.15);
+        float age = clamp(vH / 300.0, 0.0, 1.0);
+        // thick soot-black in the core near the fire; the thin edges and the old smoke far downwind grey-brown
+        float thinE = (1.0 - dens) * 0.8 + age * 0.75;
+        vec3 alb = mix(mix(vec3(0.05, 0.045, 0.04), vec3(0.42, 0.38, 0.33), clamp(thinE * 1.15 + (n1 - 0.5) * 0.3, 0.0, 1.0)), vec3(0.55, 0.55, 0.56), vT);
+        vec3 c = alb * (uSunCol * pow(sun, 1.6) * 1.35 + uSky * (0.4 + 0.5 * N.y) + uSkyLow * 0.12);
         // the fire's glow on the underside of the column
         float glow = exp(-vH / mix(14.0, 11.0, uNight)) * (0.3 + 0.7 * clamp(-N.y + 0.35, 0.0, 1.0)) * uGlow;
         glow += exp(-vH / 80.0) * 0.22 * clamp(0.3 - N.y, 0.0, 1.0) * uNight;   // a faint far reach on the undersides
@@ -237,7 +293,7 @@ export function buildFire(ctx, S) {
       for (let i = 0; i < NP; i++) {
         const s = puffs[i], F = s.F, age = ((t + s.off) % s.life + s.life) % s.life, u = age / s.life;
         // a hot column rising fast then slowing, bent over by the wind as it climbs
-        const rise = F.rise * (48 * (1 - Math.exp(-age / 7)) + 2.8 * age);
+        const rise = F.rise * (55 * (1 - Math.exp(-age / 7)) + 4.2 * age);
         const drift = 14 * age * (0.3 + 0.7 * Math.min(1, age / 4));
         const spread = 3 + age * 1.1 * s.sw;
         const swirl = Math.sin(age * 0.35 + s.seed * 20) * spread * 0.35;
@@ -250,7 +306,7 @@ export function buildFire(ctx, S) {
         P.y += rise + s.b * spread * 0.4 + Math.sin(age * 0.5 + s.seed * 9) * spread * 0.15;
         wpos[i].copy(P);
         wsize[i] = F.puff * (0.7 + 0.5 * s.sw) + age * (1.3 + 1.1 * s.sw);
-        walpha[i] = s.base ? Math.min(1, age / 0.8) * (1 - MathUtils.smoothstep(u, 0.5, 1.0)) * 0.9 : Math.min(1, age / 1.2) * (1 - MathUtils.smoothstep(u, 0.3, 1.0)) * (0.85 - 0.55 * u);
+        walpha[i] = s.base ? Math.min(1, age / 0.8) * (1 - MathUtils.smoothstep(u, 0.5, 1.0)) * 0.9 : Math.min(1, age / 1.2) * (1 - MathUtils.smoothstep(u, 0.25, 1.0)) * (0.85 - 0.6 * u);
         wh[i] = rise + drift * 0.3;
         depth[i] = P.distanceToSquared(camL);
       }

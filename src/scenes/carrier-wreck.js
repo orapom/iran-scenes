@@ -12,7 +12,7 @@
 import { Vector3, Fog, Color, MathUtils, Group, Matrix4, PerspectiveCamera, PointLight, DirectionalLight, Vector4, BufferGeometry, Float32BufferAttribute, ShaderMaterial, Points, AdditiveBlending } from 'three';
 import { noiseTexture } from './carrier-wreck/noise.js';
 import { waterUniforms, seaSurface, backdrop, underwater, foamMap } from './carrier-wreck/water.js';
-import { buildHull, hb, L, DECK, DECK_UNDER, OUTLINE, HOLE, outlineZ } from './carrier-wreck/hull.js';
+import { buildHull, hb, L, DECK, DECK_UNDER, OUTLINE, HOLE, ISLAND, outlineZ } from './carrier-wreck/hull.js';
 import { deckTexture } from './carrier-wreck/deck.js';
 import { buildIsland } from './carrier-wreck/island.js';
 import { buildHole } from './carrier-wreck/hole.js';
@@ -32,7 +32,7 @@ export const POSE = { x: -30, z: -300, yaw: MathUtils.degToRad(152), trim: MathU
 // On a phone the camera stands higher and further round towards her bow so that the whole ship fits the tall frame.
 const VIEW = {
   desk: { pos: new Vector3(455, 100, -185), look: new Vector3(222, 32, 4), fov: 32 },
-  phone: { pos: new Vector3(550, 150, -110), look: new Vector3(180, 28, 0), fov: 37 },
+  phone: { pos: new Vector3(550, 150, -110), look: new Vector3(172, 14, 17), fov: 37 },
 };
 const cY = Math.cos(POSE.yaw), sY = Math.sin(POSE.yaw);
 const lvl = (v) => new Vector3(POSE.x + cY * (v.x - POSE.mid) + sY * v.z, v.y, POSE.z - sY * (v.x - POSE.mid) + cY * v.z);
@@ -127,6 +127,8 @@ export default {
       let solid = false;
       if (ly < DECK_UNDER && ly > -1 && lx > 3 && lx < 334) solid = Math.abs(lz) < hb(lx, Math.max(0, ly));
       if (ly >= DECK_UNDER - 2.4 && ly <= DECK && inOutline(lx, lz)) solid = true;
+      // the island standing in the sea: white water round its foot too
+      if (ly > DECK - 0.5 && ly < DECK + 30 && lx > ISLAND.x0 - 0.5 && lx < ISLAND.x1 + 1.2 && lz > ISLAND.z0 - 1 && lz < ISLAND.z1) solid = true;
       const deckDepth = (ly > DECK && inOutline(lx, lz)) ? (ly - DECK) : -1;
       return { hull: solid, deck: deckDepth };
     };
@@ -181,7 +183,16 @@ export default {
     };
     // a fighter half sunk off her side, with white water round it
     const sunkJet = toWorld(250, 14, -hb(250, 14) - 30); sunkJet.y = 0;
-    const extra = (x, z) => { const d = Math.hypot(x - sunkJet.x, z - sunkJet.z); return d < 18 ? Math.exp(-((d - 4) ** 2) / 20) * 0.5 : 0; };
+    // and a collar of broken water round the island's foot, where the swell breaks against it
+    const islC = toWorld((ISLAND.x0 + ISLAND.x1) / 2 + 0.5, DECK, (ISLAND.z0 + ISLAND.z1) / 2 - 0.5), islA = toWorld(ISLAND.x1, DECK, 25).sub(toWorld(ISLAND.x0, DECK, 25)).setY(0).normalize();
+    const extra = (x, z) => {
+      const d = Math.hypot(x - sunkJet.x, z - sunkJet.z);
+      let e = d < 18 ? Math.exp(-((d - 4) ** 2) / 20) * 0.5 : 0;
+      const dx = x - islC.x, dz = z - islC.z, al = dx * islA.x + dz * islA.z, ac = -dx * islA.z + dz * islA.x;
+      const di = Math.hypot(Math.max(0, Math.abs(al) - 10.5), Math.max(0, Math.abs(ac) - 5.5));
+      if (di > 0) e = Math.max(e, Math.exp(-di / 8) * 0.95);
+      return e;
+    };
     // the map covers the whole ship and a wide margin of sea round her, whatever her pose
     const rect = (() => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
       for (const [x, z] of OUTLINE) { const p = toWorld(x, DECK, z); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
@@ -209,6 +220,8 @@ export default {
     // a broad fill from over the camera's shoulder, cool moonlight by night, so hull and deck keep their form
     const fill = new DirectionalLight(0xffffff, 0); scene.add(fill); scene.add(fill.target);
     const sideLight = new PointLight(0xff6a20, 0, 55, 2.0); toWorld(185, 6, -outlineZ(185, 1) - 14, sideLight.position); world.add(sideLight);
+    for (const l of [...fireLights, sideLight]) l.visible = false;
+    const tmpL = new Vector3();
 
     // ------------------------------------------------------------ layout: the ship stays put; only the camera changes
     world.updateMatrixWorld(true); cargo.layout(world.matrix); fire.layout(world.matrix);
@@ -240,6 +253,24 @@ export default {
     // this height they lie flat along the horizon as a pale bar with hard edges. The sky over the open sea is clear.
     let cloudsHidden = false;
     const hideClouds = () => { for (const o of scene.children) if (o.isSprite && o.position.y >= 50 && o.position.y <= 130 && o.position.z <= -320) o.visible = false; cloudsHidden = true; };
+    // the sky over the open sea on a clear dry-season day is a deeper blue than the engine's hazy inland gradient, and the
+    // sun's own glow round it smaller: this scene keeps its own colours for the dome (and for the sea's reflections)
+    const skyDome = scene.children.find((o) => o.material && o.material.uniforms && o.material.uniforms.glowDir);
+    const SK = { top: new Color(), mid: new Color(), bot: new Color(), glow: new Color() };
+    const SKD = { top: new Color('#2f68b4'), mid: new Color('#6f9dd0'), bot: new Color('#b9cde0') };
+    if (skyDome) { const u = skyDome.material.uniforms; u.top.value = SK.top; u.mid.value = SK.mid; u.bot.value = SK.bot; u.glow.value = SK.glow; }
+    // the sun: a real disc about half a degree across, its glare tight round it (the engine draws them; this scene scales them)
+    let sunFound = false;
+    const shrink = (o, k) => { o.onBeforeRender = () => { o.matrixWorld.scale(new Vector3(k, k, k)); }; };
+    const findSun = () => {
+      sunFound = true;
+      for (const o of scene.children) {
+        const m = o.material; if (!m || !m.color) continue;
+        if (o.isMesh && m.isMeshBasicMaterial && o.geometry.parameters && Math.abs(o.geometry.parameters.radius - 700 * Math.tan(MathUtils.degToRad(0.6))) < 0.05) shrink(o, 0.55);
+        else if (o.isSprite && m.blending === AdditiveBlending && m.color.getHex() === 0xfff0cf) shrink(o, 0.5);
+        else if (o.isSprite && m.blending === AdditiveBlending && m.color.getHex() === 0xffe2b0) shrink(o, 0.45);
+      }
+    };
     const sunDay = new Color(1.0, 0.93, 0.82), sunNight = new Color(0.42, 0.5, 0.68);
     const waterDay = new Color('#0d4e7e'), waterNight = new Color('#03101b');
     const tmp = new Color(); let nightNow = 0;
@@ -250,6 +281,7 @@ export default {
       update(t, dt, cam) {
         aim(cam);
         if (!cloudsHidden) hideClouds();
+        if (!sunFound) findSun();
         const T = STILL ? 4.2 : t;
         U.uTime.value = T; U.uCamX.value = cam.position.x;
         lampPx.value = renderer.getPixelRatio() * (renderer.domElement.height / renderer.getPixelRatio() / 800);
@@ -262,15 +294,20 @@ export default {
         cargo.update(T, dt, cam); const fl = fire.update(T, dt, cam, nightNow); lenj.update(T); pours.update(T);
         fireLights.forEach((l, i) => { l.intensity = fl[i] * MathUtils.lerp(300, 1700, nightNow) * (0.8 + 0.4 * Math.sin(T * (5.3 + i) + i * 2.1) * Math.sin(T * 2.9 + i)); });
         sideLight.intensity = fl[3] * MathUtils.lerp(80, 450, nightNow);
+        // (the lights themselves stay hidden: the materials light themselves from these, see water.js uFL)
+        [...fireLights, sideLight].forEach((l, i) => { l.getWorldPosition(tmpL); U.uFL.value[i].set(tmpL.x, tmpL.y, tmpL.z, l.intensity); U.uFLC.value[i].set(l.color.r, l.color.g, l.color.b, l.distance); });
         island.update(T, nightNow);
       },
       applyColors(col, night) {
         nightNow = night;
         U.uNight.value = night;
-        U.uSkyTop.value.copy(col.sky1); U.uSkyMid.value.copy(col.sky2); U.uSkyBot.value.copy(col.sky3);
+        const dayK = 1 - night;
+        SK.top.copy(col.sky1).lerp(SKD.top, dayK); SK.mid.copy(col.sky2).lerp(SKD.mid, dayK); SK.bot.copy(col.sky3).lerp(SKD.bot, dayK);
+        SK.glow.copy(col.moon).lerp(tmp.set('#f3eee0'), dayK);
+        U.uSkyTop.value.copy(SK.top); U.uSkyMid.value.copy(SK.mid); U.uSkyBot.value.copy(SK.bot);
         U.uSunCol.value.copy(sunDay).lerp(sunNight, night).multiplyScalar(MathUtils.lerp(1.8, 0.45, night));
         U.uWater.value.copy(waterDay).lerp(waterNight, Math.pow(night, 0.6));
-        scene.fog.color.copy(col.sky3);
+        scene.fog.color.copy(SK.bot);
         lights.hemi.color.copy(col.sky1).lerp(tmp.set(0xffffff), 0.45);
         lights.hemi.groundColor.copy(U.uWater.value).multiplyScalar(0.8);
         lights.hemi.intensity = MathUtils.lerp(1.5, 0.34, night);

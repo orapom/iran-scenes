@@ -27,7 +27,9 @@ const BODY = 7.2;              // top of the lower storey (string course)
 const FLOOR = 7.75;            // floor of the galleries and the deck
 const APEX = 12.35;            // apex of the upper arches
 const PANEL_D = 0.25, ARCH_D = 0.95, CELL_D = 3.55, BACK_D = 4.3; // depths behind the face (z = -...)
-const DIV_TOP = 9.9;           // dividers between the cells: their doors stay below this
+const DIV_TOP = 9.9;
+const BACK_APEX = 12.0;        // apex of the arches at the back of the cells, onto the open deck
+          // dividers between the cells: their doors stay below this
 const RING = 0.8;              // the lower arches' outer recess is this much wider
 
 // two-centred pointed arch: centres c = 0.22 w in from the sides, apex 0.686 w above the springing
@@ -136,9 +138,9 @@ export function bridgeGeometry() {
       const cone = new ConeGeometry(1.0, 1.1, 18, 1, true, -Math.PI / 2, Math.PI); cone.translate(p.c, 4.15, 0);
       stone.push(mirror(cone));
     } else if (!p.tower) {
-      const s = new Shape(), x0 = p.xa - 0.25, x1 = p.xb + 0.25, z0 = -0.3, z1 = 0.95, r = 0.5;
+      const s = new Shape(), x0 = p.xa - 0.25, x1 = p.xb + 0.25, z0 = -0.3, z1 = 1.25, r = 1.25;
       s.moveTo(x0, -z0); s.lineTo(x1, -z0); s.lineTo(x1, -z1 + r); s.quadraticCurveTo(x1, -z1, x1 - r, -z1); s.lineTo(x0 + r, -z1); s.quadraticCurveTo(x0, -z1, x0, -z1 + r); s.closePath();
-      const g = new ExtrudeGeometry(s, { depth: 2.9, bevelEnabled: false, curveSegments: 6 }); g.rotateX(-Math.PI / 2); g.translate(0, -1.3, 0);
+      const g = new ExtrudeGeometry(s, { depth: 2.9, bevelEnabled: false, curveSegments: 10 }); g.rotateX(-Math.PI / 2); g.translate(0, -1.3, 0);
       stone.push(g);
       stone.push(box(p.xa - 0.2, p.xb + 0.2, -1.3, 1.6, -W - 0.9, -W));
       grilles.push({ x: p.c, y: 3.0, w: 0.95, h: 1.75 });
@@ -171,7 +173,7 @@ export function bridgeGeometry() {
     g.rotateY(Math.PI / 2); g.translate(xa, 0, 0); both.push(g);  // shape u -> -z, extrusion -> +x
   }
   // the back wall with its arch onto the open deck
-  both.push(wall(end, 0, BODY, TOP, open.map((b) => { const w = Math.min(1.9, (b.w + 0.3) * 0.56); return archPts(b.c - w / 2, b.c + w / 2, FLOOR, FLOOR + 3.05 - 0.686 * w, 8); }), -CELL_D, BACK_D - CELL_D));
+  both.push(wall(end, 0, BODY, TOP, open.map((b) => { const w = Math.min(2.75, (b.w + 0.3) * 0.82); return archPts(b.c - w / 2, b.c + w / 2, FLOOR, BACK_APEX - 0.686 * w, 10); }), -CELL_D, BACK_D - CELL_D));
   // the roof over the gallery, a little coping on the face
   both.push(box(end, 0, TOP, TOP + 0.16, 0.1, -BACK_D));
 
@@ -220,21 +222,38 @@ const GLSL_COMMON = /* glsl */`
     tRad = vec3(sx * cos(a), sin(a), 0.0); tAlong = vec3(-sx * sin(a), cos(a), 0.0);
     return vec2(R - r, a * r);
   }
+  // the share of a pixel footprint f (centred on x) that falls on joints of width w repeating every P: the joints stay
+  // as soft lines while they are wider than a pixel and fade to their average tone when they are not (no shimmer)
+  float jointCover(float x, float P, float w, float f) {
+    float a = x - 0.5 * f, b = x + 0.5 * f;
+    float Fa = floor(a / P) * w + min(mod(a, P), w), Fb = floor(b / P) * w + min(mod(b, P), w);
+    return clamp((Fb - Fa) / f, 0.0, 1.0);
+  }
   // brick in running bond: u along the bricks, v across the courses (metres). Safavid bricks ~24 x 5.5 cm, 1.2 cm joints.
+  // Each brick's tone comes from tTone (one texel a brick): exact up close, mipmapped far off, so the wall stays brick.
   vec3 brick(vec2 uv, float fw, out vec2 g, out float rough) {
-    if (uCheap > 0.5 || fw > 0.035) { g = vec2(0.0); rough = 0.92; return vec3(0.78, 0.69, 0.57); }   // far, or the mirror's copy: no detail
     const float CH = 0.067, BL = 0.24, MJ = 0.012;
+    const vec2 TS = vec2(512.0, 256.0);
     float row = floor(uv.y / CH);
     float x = uv.x + mod(row, 2.0) * 0.5 * BL;
-    float col = floor(x / BL); vec2 id = vec2(col, row);
-    vec2 f = vec2(x - col * BL, uv.y - row * CH);
+    vec2 cell = vec2(x / BL, uv.y / CH);
+    vec2 gx = vec2(mDx.x / BL, mDx.y / CH) / TS, gy = vec2(mDy.x / BL, mDy.y / CH) / TS;
+    vec3 tone = textureGrad(tTone, cell / TS, gx, gy).rgb;
+    float fx = length(vec2(mDx.x, mDy.x)) + 1e-5, fy = length(vec2(mDx.y, mDy.y)) + 1e-5;
+    // far: filtered joints, recessed so a little darker than the lime itself
+    float jy = jointCover(uv.y + MJ * 0.5, CH, MJ, fy), jx = jointCover(x + MJ * 0.5, BL, MJ, fx);
+    float jn = 1.0 - (1.0 - jy) * (1.0 - mix(jx, MJ / BL, smoothstep(0.5 * CH, CH, fy)));
+    vec3 farC = mix(tone, vec3(0.62, 0.59, 0.53), jn);
+    float nearK = 1.0 - smoothstep(0.004, 0.009, fw);
+    if (uCheap > 0.5 || nearK <= 0.0) { g = vec2(0.0); rough = 0.93; return farC; }
+    vec2 id = floor(cell);
+    vec2 f = vec2(x - id.x * BL, uv.y - row * CH);
     float h1 = h21(id), h2 = h21(id + 7.7), h3 = h21(id + 19.1);
     float rag = (texture2D(tNoise, uv * 1.9).a - 0.5) * 0.007 + (h2 - 0.5) * 0.002;
     float dx = min(f.x, BL - f.x) - MJ * 0.5 + rag, dy = min(f.y, CH - f.y) - MJ * 0.5 + rag * 0.6;
     float d = min(dx, dy);
     float m = smoothstep(-0.5 * fw, 0.003 + 0.5 * fw, d);
-    vec3 c = h1 < 0.15 ? vec3(0.84, 0.80, 0.71) : h1 < 0.25 ? vec3(0.76, 0.64, 0.53) : h1 < 0.31 ? vec3(0.62, 0.54, 0.45) : h1 < 0.36 ? vec3(0.74, 0.71, 0.65) : vec3(0.78, 0.70, 0.60);
-    c *= 0.9 + 0.2 * h3;
+    vec3 c = textureLod(tTone, (id + 0.5) / TS, 0.0).rgb;
     float gr = texture2D(tNoise, uv * 7.3 + h1 * 13.0).a, gr2 = texture2D(tNoise, uv * 23.0 + h3 * 7.0).a;
     c *= (0.9 + 0.2 * gr) * (0.94 + 0.12 * gr2);
     c *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, 0.004, d - 0.002)) * m;                // chipped, darker arrises
@@ -244,8 +263,7 @@ const GLSL_COMMON = /* glsl */`
     vec2 dir = dx < dy ? vec2(f.x < BL * 0.5 ? 1.0 : -1.0, 0.0) : vec2(0.0, f.y < CH * 0.5 ? 1.0 : -1.0);
     g = dir * bev * m * 0.8 + (vec2(gr2, gr) - 0.5) * 0.35;
     rough = mix(0.98, 0.84 + 0.1 * gr, m);
-    float fade = smoothstep(0.008, 0.035, fw);
-    a = mix(a, vec3(0.78, 0.69, 0.57) * (0.97 + 0.06 * h1), fade); g *= 1.0 - fade;
+    a = mix(farC, a, nearK); g *= nearK; rough = mix(0.93, rough, nearK);
     return a;
   }
   // limestone ashlar: courses ~40 cm, blocks 55-115 cm, fine joints, tooled and pitted faces
@@ -284,13 +302,13 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
   const spanItems = L ? L.spans.map((s) => ({ c: (s.xa + s.xb) / 2, w: s.xb - s.xa, spring: s.spring })) : null;
   const bayItems = bays ? bays.map((b) => ({ c: b.c, w: b.w, spring: b.spring })) : null;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, U, { tNoise: { value: tex.noise } });
+    Object.assign(sh.uniforms, U, { tNoise: { value: tex.noise }, tTone: { value: tex.tone } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp; varying vec3 vLn;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position; vLn = objectNormal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D tNoise; uniform mat3 uBridgeRot; uniform float uLamp, uNight, uCheap; uniform vec3 uLampCol;
+      uniform sampler2D tNoise, tTone; uniform mat3 uBridgeRot; uniform float uLamp, uNight, uCheap; uniform vec3 uLampCol;
       varying vec3 vLp; varying vec3 vLn;
-      vec3 mT, mB; vec2 mG; float mRough; float mAO; float mGlow; float mBounce;
+      vec3 mT, mB; vec2 mG, mDx, mDy; float mRough; float mAO; float mGlow; float mBounce;
       ${GLSL_COMMON}
       ${tower ? '' : glslNearest('spanAt', spanItems) + glslNearest('bayAt', bayItems)}`)
       .replace('#include <map_fragment>', `
@@ -311,10 +329,17 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
           c *= 1.0 - 0.22 * smoothstep(0.5, 0.8, st) * smoothstep(${(TOP - 6).toFixed(1)}, ${TOP.toFixed(1)}, p.y);
           c *= 0.85 + 0.15 * smoothstep(0.0, 2.5, p.y);
           c = mix(c, c * vec3(0.55, 0.57, 0.5), 1.0 - smoothstep(0.0, 0.6 + 0.4 * st, p.y));
-          // the narrow slit window
+          // pale, even limestone (r03, r07): soften the block-to-block contrast
+          c = mix(vec3(0.82, 0.81, 0.76), c, 0.5);
+          // the small window, a pointed-headed opening a little above the gallery floor
           float da = abs(atan(sin(ang - sa), cos(ang - sa))) * 1.78;
-          float slit = (1.0 - smoothstep(0.05, 0.05 + fw * 1.5, da)) * smoothstep(8.85, 8.87, p.y) * (1.0 - smoothstep(9.95, 9.97, p.y)) * step(an.y, 0.9);
-          c = mix(c, vec3(0.06, 0.055, 0.05), slit);
+          float hw = 0.26 * (p.y < 9.95 ? 1.0 : sqrt(max(0.0, 1.0 - pow((p.y - 9.95) / 0.5, 1.4))));
+          float slit = (1.0 - smoothstep(hw, hw + fw * 1.5, da)) * smoothstep(8.95, 8.97, p.y) * step(p.y, 10.45) * step(an.y, 0.9);
+          // its stone surround, a shade lighter
+          float sur = (1.0 - smoothstep(hw + 0.12, hw + 0.12 + fw * 1.5, da)) * smoothstep(8.8, 8.82, p.y) * step(p.y, 10.6) * (1.0 - slit);
+          c = mix(c, c * 1.08, sur);
+          c = mix(c, vec3(0.07, 0.06, 0.05), slit);
+          mG *= 1.0 - slit;
           mGlow = 0.12 * (1.0 - 0.6 * smoothstep(0.0, 12.0, p.y)) + slit * 1.5;
           isStone = true;` : `
           float zl = p.z > -${(W / 2).toFixed(3)} ? p.z : -${W.toFixed(3)} - p.z;  // depth behind the nearer face
@@ -334,7 +359,11 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
             float apex = s.z + 0.686 * (s.y - s.x);
             mAO = mix(1.0, mix(0.6, 0.34, smoothstep(0.5, 6.0, dIn)) * (0.75 + 0.25 * smoothstep(1.5, 4.0, p.y)), inside);
             mBounce = inside * (1.0 - smoothstep(1.0, 9.0, dIn)) * (0.5 + 0.5 * max(0.0, -n.y));   // sunlit water lights the soffit from below
-            mGlow = inside * (0.04 + 1.45 * pow(smoothstep(s.z - 1.2, apex, p.y), 1.5)) * (1.0 - 0.5 * smoothstep(1.0, 6.5, dIn));
+            // each vault has its own lamps (r10, r12: some brighter, some warmer, a few weak), the light pools near the
+            // face where the lamps stand and falls off toward the middle of the bridge, brightest high on the soffit
+            float lampK = 0.7 + 0.45 * h21(vec2(floor(s.x), 3.1));
+            float side = smoothstep(0.25, 0.5, abs(p.x - 0.5 * (s.x + s.y)) / (s.y - s.x));
+            mGlow = inside * lampK * (0.03 + 1.5 * pow(smoothstep(s.z - 0.8, apex, p.y), 1.6) * (0.85 + 0.3 * side)) * (1.0 - 0.8 * smoothstep(0.6, 7.5, dIn));
             mGlow += (zFace && zl < -0.1 ? 1.0 : 0.0) * 0.22 * smoothstep(s.z, apex, p.y);                // the recessed arch ring catches spill
           } else if (p.y < 1.6) {
             mAO = mix(1.0, 0.5, step(zl, -0.3) * step(an.z, 0.5));
@@ -353,12 +382,13 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
               if (!zFace && p.y > cs.z - 0.02 && a.x > -0.05 && an.y < 0.98) { uv = vec2(p.z, a.y); mT = vec3(0.0, 0.0, 1.0); mB = tA; }
               float dep = smoothstep(0.0, ${(CELL_D - ARCH_D).toFixed(2)}, -zl - ${ARCH_D.toFixed(2)});
               mAO = (0.82 - 0.22 * dep) * (0.85 + 0.15 * smoothstep(${FLOOR.toFixed(2)}, ${(FLOOR + 1.5).toFixed(2)}, p.y));
-              mGlow = 0.3 + 1.15 * pow(smoothstep(${(FLOOR + 0.6).toFixed(2)}, cap, p.y), 1.3);
+              mGlow = (0.75 + 0.4 * h21(vec2(floor(b.x), 5.3))) * (0.22 + 1.2 * pow(smoothstep(${(FLOOR + 0.6).toFixed(2)}, cap, p.y), 1.4)) * (1.0 - 0.35 * dep);
             } else {                                         // the back wall and the deck side
               mAO = 0.85; mGlow = zl > -${(BACK_D + 0.02).toFixed(2)} ? 0.4 : 0.12;
             }
           } else if (p.y >= ${(TOP - 0.01).toFixed(2)}) { mGlow = 0.02; }
           else if (zl >= -0.02 && p.y > 1.6) { mGlow = 0.05 * (1.0 - 0.6 * smoothstep(0.0, 11.0, p.y)); }
+          mDx = dFdx(uv); mDy = dFdy(uv);
           if (isStone) c = ashlar(uv, fw, mG, mRough); else c = brick(uv, fw, mG, mRough);
           // weathering on the faces: broad mottling, newer patches, streaks under the ledges, lime and wet at the water
           float big = texture2D(tNoise, p.xy * 0.017 + p.z * 0.011).r, mid = texture2D(tNoise, p.xy * 0.07 + p.z * 0.05).g;
@@ -386,7 +416,7 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mAO; reflectedLight.indirectSpecular *= mAO;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uLampCol * mGlow * uLamp + vec3(0.2, 0.19, 0.13) * mBounce * (1.0 - uNight));');
   };
-  m.customProgramCacheKey = () => (tower ? 'sosp-tower2' : 'sosp-brick2');
+  m.customProgramCacheKey = () => (tower ? 'sosp-tower2' : 'sosp-brick4');
   return m;
 }
 

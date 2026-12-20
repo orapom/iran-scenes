@@ -34,11 +34,11 @@ const shader = {
       vec2 slope = ((a.ba - 0.5) * 0.3 + (b.gb - 0.5) * 0.45 * calm + (c.ga - 0.5) * 0.45 * calm + (e.ba - 0.5) * 0.3 * calm) * far;
       vec3 n = normalize(vec3(slope.x * 0.22, 1.0, slope.y * 0.22));
       // the mirror image, pushed sideways by the ripples (more for nearby water, as a lens would)
-      vec4 uv = vUv; vec2 off = slope * vec2(0.008, 0.013) * uv.w * mix(1.0, 0.4, smoothstep(5.0, 120.0, dist));
+      vec4 uv = vUv; vec2 off = slope * vec2(0.0055, 0.009) * uv.w * mix(1.0, 0.4, smoothstep(5.0, 120.0, dist));
       uv.xy += off;
       // a soft, broken image: two taps a little apart
       vec3 refl = 0.5 * (texture2DProj(tDiffuse, uv).rgb + texture2DProj(tDiffuse, uv + vec4(off.yx * vec2(0.6, -0.4) + vec2(0.0, 0.004 * uv.w), 0.0, 0.0)).rgb);
-      refl *= vec3(0.9, 0.95, 1.0);                              // a faint blue cast from clean water
+      refl *= vec3(0.84, 0.9, 0.96);                             // a reflection is a little darker than the thing, with a faint blue cast
       float cosv = max(0.02, dot(n, v));
       float fres = 0.04 + 0.96 * pow(1.0 - cosv, 5.0);
       // the clean river: a blue-green body, lighter and a little bluer close by where the sky shows in it,

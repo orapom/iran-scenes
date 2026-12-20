@@ -68,7 +68,7 @@ function paintDrum(circ, h, kind, o = {}) {
     // courtyard, then unreadable gold strokes round the rest. `metal` marks what is gilded (white) and what is tile.
     const m = document.createElement('canvas'); m.width = p.ca.width; m.height = p.ca.height; const mg = m.getContext('2d');
     mg.fillStyle = '#000'; mg.fillRect(0, 0, m.width, m.height);
-    fill(rectPts(0, circ, 0, h), o.ground || '#394459', 0, 0.35, 0.5);
+    fill(rectPts(0, circ, 0, h), o.ground || '#4f5b6c', 0.14, 0.35, 0.5);
     p.mottle({ xa: 0, xb: circ, ya: 0, yb: h }, 1.2);
     const front = o.front ?? circ / 2, tw = o.textW ?? 0;
     const gold = '#ebc47c';
@@ -94,16 +94,21 @@ function paintDrum(circ, h, kind, o = {}) {
   mg.fillStyle = '#fff'; mg.fillRect(0, 0, m.width, m.height);
   fill(rectPts(0, circ, 0, h), '#ebc47c', 0, 0.3, 0.6);
   seams(0.27, 0.2);
-  const n = 4, w = circ / n, gold = '#ebc47c';
-  for (let k = 0; k < n; k++) for (const wrap of [0, -circ]) {
-    const cx = (((o.front ?? 0) + k * w) % circ) + wrap, cy = h * 0.6, hw = w * 0.3, hh = h * 0.085;
-    const cart = (g, e) => { g.beginPath(); g.moveTo(p.X(cx - hw - e), p.Y(cy)); g.lineTo(p.X(cx - hw + hh * 0.9), p.Y(cy + hh + e)); g.lineTo(p.X(cx - hw * 0.22), p.Y(cy + hh + e)); g.lineTo(p.X(cx), p.Y(cy + hh * 1.75 + e)); g.lineTo(p.X(cx + hw * 0.22), p.Y(cy + hh + e)); g.lineTo(p.X(cx + hw - hh * 0.9), p.Y(cy + hh + e)); g.lineTo(p.X(cx + hw + e), p.Y(cy)); g.lineTo(p.X(cx + hw - hh * 0.9), p.Y(cy - hh - e)); g.lineTo(p.X(cx - hw + hh * 0.9), p.Y(cy - hh - e)); g.closePath(); };
-    cart(p.a, 0.14); p.a.fillStyle = gold; p.a.fill();
-    cart(p.a, 0); p.a.fillStyle = '#4a5872'; p.a.fill();
-    cart(mg, 0); mg.fillStyle = '#000'; mg.fill();
-    // (their text, the 1084 AH repair record, is not published: the field stays plain lapis inside a gilded inner frame)
-    for (const g of [p.a, mg]) { g.save(); g.translate(p.X(cx), p.Y(cy)); g.scale(0.86, 0.7); g.translate(-p.X(cx), -p.Y(cy)); cart(g, 0); g.restore(); g.strokeStyle = g === mg ? '#fff' : gold; g.lineWidth = 0.05 * p.M; g.stroke(); }
-    p.a.save(); cart(p.a, 0); p.a.strokeStyle = '#d9b25a'; p.a.lineWidth = 0.08 * p.M; p.a.stroke(); p.a.restore();
+  // four big gilded cartouches just under the girdle (c2: ~0.6 D wide, ~3 m tall with the gabled crown): a raised
+  // gilded border (bright lip, a dark shadow line under it), a recessed field of slightly darker, browner gold, a thin
+  // inner fillet. Their text (the repair record) is not published, so the field carries no writing.
+  const n = 4, w = circ / n;
+  for (let k = 0; k < n; k++) for (const wrap of [0, -circ, circ]) {
+    const cx = (((o.front ?? 0) + k * w) % circ) + wrap, cy = h - 1.75, hw = w * 0.4, hh = 0.95;
+    const cart = (g, e) => { g.beginPath(); g.moveTo(p.X(cx - hw - e), p.Y(cy)); g.lineTo(p.X(cx - hw + hh * 0.9), p.Y(cy + hh + e)); g.lineTo(p.X(cx - hw * 0.2), p.Y(cy + hh + e)); g.quadraticCurveTo(p.X(cx - hw * 0.08), p.Y(cy + hh * 1.2 + e), p.X(cx), p.Y(cy + hh * 1.75 + e)); g.quadraticCurveTo(p.X(cx + hw * 0.08), p.Y(cy + hh * 1.2 + e), p.X(cx + hw * 0.2), p.Y(cy + hh + e)); g.lineTo(p.X(cx + hw - hh * 0.9), p.Y(cy + hh + e)); g.lineTo(p.X(cx + hw + e), p.Y(cy)); g.lineTo(p.X(cx + hw - hh * 0.9), p.Y(cy - hh - e)); g.lineTo(p.X(cx - hw + hh * 0.9), p.Y(cy - hh - e)); g.closePath(); };
+    // the shadow the raised border casts (light from above): a soft dark rim just under/outside it
+    p.a.save(); p.a.translate(0, 0.06 * p.PY); cart(p.a, 0.2); p.a.fillStyle = 'rgba(70,45,15,0.55)'; p.a.fill(); p.a.restore();
+    cart(p.a, 0.2); p.a.fillStyle = '#f3d48c'; p.a.fill();
+    cart(p.a, 0.02); p.a.fillStyle = '#b8873f'; p.a.fill();
+    cart(p.a, -0.04); p.a.fillStyle = '#d2a456'; p.a.fill();
+    p.a.save(); cart(p.a, -0.04); p.a.clip(); p.mottle({ xa: cx - hw, xb: cx + hw, ya: cy - hh, yb: cy + hh * 1.8 }, 2.5); p.a.restore();
+    for (const g of [p.a]) { g.save(); g.translate(p.X(cx), p.Y(cy)); g.scale(0.9, 0.74); g.translate(-p.X(cx), -p.Y(cy)); cart(g, 0); g.restore(); g.strokeStyle = '#f0cf86'; g.lineWidth = 0.06 * p.M; g.stroke(); }
+    p.a.save(); cart(p.a, 0.2); p.a.strokeStyle = 'rgba(255,240,200,0.9)'; p.a.lineWidth = 0.05 * p.M; p.a.stroke(); p.a.restore();
   }
   for (const y of [0.25, h - 0.5]) fill(rectPts(0, circ, y, y + 0.12), '#f4d488', 0, 0.3, 0.7);
   p.metal = m;
@@ -111,82 +116,98 @@ function paintDrum(circ, h, kind, o = {}) {
 }
 
 // a tiled band with gilded writing: gold where the metal sheet is white, glazed lapis elsewhere
-function bandMaterial(U, bp, env, key, floodY) {
-  const m = goldMaterial(U, { map: tex(bp.ca, true), normalMap: null }, env, { key, data: tex(bp.cd, false), rough: 0.24, flood: 1.1, floodY, color: 0xffffff });
+function bandMaterial(U, bp, env, key, floodY, flood = 1.1) {
+  const m = goldMaterial(U, { map: tex(bp.ca, true), normalMap: null }, env, { key, data: tex(bp.cd, false), rough: 0.24, flood, floodY, color: 0xffffff, upMin: 0.8 });
   m.normalMap = null; m.metalnessMap = tex(bp.metal, false);
   return m;
 }
 
 export function domes(U, env, goldTex) {
   const G = new Group();
-  const plates = goldMaterial(U, goldTex, env, { key: 'gold-dome', rough: 0.17, flood: 1.15, floodY: new Vector3(22, 14, 0.85), env: 1.35, upMin: 0.3 });
+  const plates = goldMaterial(U, goldTex, env, { key: 'gold-dome', color: 0xe4c286, rough: 0.17, white: 0.6, flood: 1.45, floodY: new Vector3(22, 14, 0.85), env: 1.35, upMin: 0.3 });
   plates.normalScale.set(0.35, 0.35);   // the plates sit almost flush: broad calm highlights from the courtyard (c2)
 
   // ---------------------------------------------------------------- the gold dome
   {
     const { x, z, r } = DOME;
-    const drumH = 23.0 - 12.0;
+    // Proportions from c2 (the dome over the drum, in drum diameters D = 16.6 m): the bulb 0.41 D tall as seen from below (10 m, the low view foreshortens it), its sides near
+    // upright for its lower third and swelling ~2% past the drum, then a broad shoulder and a short point; under it a
+    // gilded ledge, the inscription girdle (0.19 D) on the top of the drum, and the tall gilded drum with four big
+    // gilded cartouches just under the girdle. The bulb's point stands at 35 m.
+    const YB = 25.0, YG = 21.8;               // the bulb's foot; the girdle's foot (= the drum's painted top)
+    const drumH = YG - 12.0;
     const camAng = Math.atan2(-2.8 - x, 57 - z);
     const dp = paintDrum(2 * Math.PI * r, drumH, 'drum', { front: (1 - camAng / (2 * Math.PI)) * 2 * Math.PI * r });
     const dmat = bandMaterial(U, dp, env, 'gold-drum', new Vector3(12, 14, 0.7));
-    dmat.roughness = 0.16;
+    dmat.roughness = 0.13;
     const drum = new CylinderGeometry(r, r, drumH, 96, 1, true); drum.translate(0, 12 + drumH / 2, 0);
     { const uv = drum.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
     const dm = new Mesh(drum, dmat); dm.position.set(x, 0, z); dm.castShadow = true; G.add(dm);
-    // the dome: onion-shaped, widest a little above its foot, a soft point at the top
-    const prof = [[r, 23.0], [r + 0.42, 23.9], [r + 0.62, 25.2], [r + 0.58, 26.7], [r + 0.2, 28.4], [r - 0.6, 30.1], [r - 1.85, 31.8], [r - 3.5, 33.3], [r - 5.3, 34.5], [r - 6.8, 35.2], [r - 7.7, 35.6], [0.25, 35.85], [0, 35.9]];
+    // the bulb, measured off c2 (radius, height above its foot)
+    const prof = [[r + 0.05, YB], [r + 0.18, YB + 0.50], [r + 0.2, YB + 1.80], [r + 0.08, YB + 3.02], [r - 0.2, YB + 3.96], [r - 0.8, YB + 5.32],
+      [r - 1.7, YB + 6.69], [r - 2.6, YB + 7.48], [r - 3.3, YB + 8.06], [r - 4.6, YB + 8.78], [r - 5.6, YB + 9.28], [r - 7.2, YB + 9.71], [r - 7.9, YB + 9.90], [0.22, YB + 9.97], [0, YB + 10.00]];
     const dome = new Mesh(lathe(prof, 128), plates); dome.position.set(x, 0, z); dome.castShadow = true; G.add(dome);
-    // the inscription band round its foot
-    const circB = 2 * Math.PI * (r + 0.6);
-    // the band's seam is turned to the back (rotation below), so the side facing the courtyard is mid-sheet
+    // the inscription girdle on the drum's top, a plain upright band
+    const circB = 2 * Math.PI * (r + 0.04);
     const uFront = (((camAng - Math.PI) / (2 * Math.PI)) % 1 + 1) % 1;
-    const bp = paintDrum(circB, 2.4, 'band', { text: DOME_OPENING, front: uFront * circB, textW: 15 });
-    const bmat = bandMaterial(U, bp, env, 'gold-band', new Vector3(14, 22, 0.7));
-    const bandProf = [[r + 0.02, 23.1], [r + 0.45, 24.0], [r + 0.65, 25.2], [r + 0.64, 25.5]];
-    const bg = new LatheGeometry(bandProf.map(([a, b]) => new Vector2(a + 0.03, b)), 128);
-    // (the lathe's u already runs so the writing reads right to left from outside)
+    const bp = paintDrum(circB, YB - YG, 'band', { text: DOME_OPENING, front: uFront * circB, textW: 16 });
+    const bmat = bandMaterial(U, bp, env, 'gold-band', new Vector3(14, 22, 0.7), 2.2);
+    const bg = new CylinderGeometry(r + 0.04, r + 0.04, YB - YG, 128, 1, true); bg.translate(0, (YB + YG) / 2, 0);
     const band = new Mesh(bg, bmat); band.position.set(x, 0, z); band.rotation.y = Math.PI; G.add(band);
-    // a ring moulding at the dome's foot and the finial
+    // the gilded ledges: a rounded lip at the bulb's foot, a thin fillet under the girdle; and the finial
     const fin = [];
-    const tor = new CylinderGeometry(r + 0.15, r + 0.15, 0.3, 96, 1, true); tor.translate(0, 23.0, 0); fin.push(tor.toNonIndexed());
-    const fl = lathe([[0.5, 35.75], [0.55, 36.0], [0.3, 36.3], [0.18, 36.5], [0.42, 36.85], [0.42, 37.1], [0.15, 37.45], [0.3, 37.7], [0.3, 37.95], [0.08, 38.2], [0.05, 38.7], [0, 38.9]], 24);
+    fin.push(lathe([[r + 0.04, YB - 0.12], [r + 0.3, YB - 0.05], [r + 0.34, YB + 0.08], [r + 0.12, YB + 0.18]], 128).toNonIndexed());
+    fin.push(lathe([[r + 0.04, YG - 0.1], [r + 0.16, YG - 0.04], [r + 0.16, YG + 0.04], [r + 0.04, YG + 0.1]], 128).toNonIndexed());
+    const F0 = YB + 9.85 - 35.75;
+    const fl = lathe([[0.5, 35.75], [0.55, 36.0], [0.3, 36.3], [0.18, 36.5], [0.42, 36.85], [0.42, 37.1], [0.15, 37.45], [0.3, 37.7], [0.3, 37.95], [0.08, 38.2], [0.05, 38.7], [0, 38.9]].map(([a, b]) => [a, b + F0]), 24);
     fin.push(fl.toNonIndexed());
-    const fm = new Mesh(mergeGeometries(fin), goldMaterial(U, null, env, { key: 'gold-fin', rough: 0.18, flood: 1.0, floodY: new Vector3(20, 18, 0.5) })); fm.position.set(x, 0, z); G.add(fm);
+    const fm = new Mesh(mergeGeometries(fin), goldMaterial(U, null, env, { key: 'gold-fin', rough: 0.14, flood: 1.3, floodY: new Vector3(20, 18, 0.5) })); fm.position.set(x, 0, z); G.add(fm);
+    G.userData.finTop = new Vector3(x, 38.9 + F0, z);
     // the flagpole and its flag (dark, plain), stirring a little in the wind
     const pole = new Mesh(new CylinderGeometry(0.06, 0.08, 6.5, 6), new MeshStandardMaterial({ color: 0x6d6a62, roughness: 0.5, metalness: 0.6 }));
-    pole.position.set(x + 0.15, 38.6 + 3.2, z); G.add(pole);
+    pole.position.set(x + 0.15, 38.6 + F0 + 3.2, z); G.add(pole);
     const flagG = new PlaneGeometry(2.6, 1.6, 14, 6); flagG.translate(1.3, 0, 0);
     const flag = new Mesh(flagG, new MeshStandardMaterial({ color: 0x18181a, roughness: 0.9, side: DoubleSide }));
-    flag.position.set(x + 0.2, 44.0, z); flag.rotation.y = -0.5; G.add(flag);
+    flag.position.set(x + 0.2, 44.0 + F0, z); flag.rotation.y = -0.5; G.add(flag);
     G.userData.flag = flag; G.userData.flagBase = Float32Array.from(flagG.attributes.position.array);
     // the drum's base: a plain mass on the roofs
     const base = new Mesh(box(x - r - 1, x + r + 1, 10.5, 12.0, z - r - 1, z + r + 1), new MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.85 })); G.add(base);
-    // the small white dome at the drum's foot with the lantern on it (c2, c5, itto night): a low plastered dome, and on
-    // it a small octagonal kiosk of white posts with round-headed lattice windows over dark glass, under a thin
-    // overhanging roof slab with a low cap; lit warm from inside by night
-    const wm = new MeshStandardMaterial({ color: 0xd8d4ca, roughness: 0.7, emissive: new Color(0x1a1d22) });
-    const wp = []; for (let i = 0; i <= 14; i++) { const t = i / 14 * Math.PI / 2; wp.push([Math.cos(t) * 4.4 + 0.001, 12.0 + Math.pow(Math.sin(t), 0.7) * 4.0]); }
-    const wd = new Mesh(lathe(wp, 64), wm); wd.position.set(x + 0.8, 0, z + 12.2); wd.receiveShadow = true; G.add(wd);
+    // the low pale-grey cupola in front of the drum with the white octagonal lantern on it (c2 x 330-450, c5, c14):
+    // measured against the drum in c2: cupola ~9 m across showing a low cap over the parapet, the lantern ~5 m across
+    // and ~2.2 m tall, eight white piers with arched glazed windows (a mullion and a transom in each), a thin
+    // projecting cornice slab and a low cap; it stands on the line from the camera to the drum's middle
+    const LX = x + 3.6, LZ = z + 12.5;
+    const wm = new MeshStandardMaterial({ color: 0xe2ded4, roughness: 0.62, emissive: new Color(0x1a1d22) });
+    const cupM = new MeshStandardMaterial({ color: 0xbfc3c4, roughness: 0.45, metalness: 0.0, envMap: env.day, envMapIntensity: 0.55 });
+    const wp = []; for (let i = 0; i <= 16; i++) { const t = i / 16 * Math.PI / 2; wp.push([Math.cos(t) * 4.6 + 0.001, 14.6 + Math.pow(Math.sin(t), 0.8) * 2.9]); }
+    const wd = new Mesh(lathe(wp, 64), cupM); wd.position.set(LX, 0, LZ); wd.receiveShadow = true; G.add(wd);
+    G.userData.cupola = cupM;
     const att = new Group();
-    const KR = 1.75, K0 = 15.7, K1 = 17.8;
+    const KR = 2.45, K0 = 17.15, K1 = 19.15;
     const kParts = [];
-    for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8 * Math.PI * 2; const c = new CylinderGeometry(0.13, 0.13, K1 - K0, 6); c.translate(Math.sin(t) * KR, (K0 + K1) / 2, Math.cos(t) * KR); kParts.push(c.toNonIndexed()); }
-    const sill = new CylinderGeometry(KR + 0.1, KR + 0.2, 0.3, 8); sill.rotateY(Math.PI / 8); sill.translate(0, K0 - 0.15, 0); kParts.push(sill.toNonIndexed());
-    const slab = new CylinderGeometry(KR + 0.75, KR + 0.6, 0.22, 8); slab.rotateY(Math.PI / 8); slab.translate(0, K1 + 0.11, 0); kParts.push(slab.toNonIndexed());
-    const cap = new CylinderGeometry(0.5, KR * 0.85, 0.45, 8); cap.rotateY(Math.PI / 8); cap.translate(0, K1 + 0.44, 0); kParts.push(cap.toNonIndexed());
-    att.add(new Mesh(mergeGeometries(kParts), wm));
-    const lp2 = painter(256, 320, 1.3, 1.95, 0, 88);
-    lp2.fill(rectPts(0, 1.3, 0, 1.95), '#1d2330', 1, 0.2, 0.3);
-    lp2.fill(rectPts(0, 1.3, 1.45, 1.95), '#e9e6df', 0, 0.6, 0.6);
-    lp2.fill(archPts(0.04, 1.26, 0.04, 1.3, 10, 0.0), '#1d2330', 1, 0.2, 0.3);
-    lp2.stroke([[0.65, 0.04], [0.65, 1.9]], '#efece4', 0.05, 0.6, true); lp2.stroke([[0.04, 0.75], [1.26, 0.75]], '#efece4', 0.05, 0.6, true);
-    lp2.stroke(archPts(0.04, 1.26, 0.04, 1.3, 10, 0.0), '#efece4', 0.05, 0.6);
+    for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8 * Math.PI * 2; const c = new CylinderGeometry(0.2, 0.22, K1 - K0, 6); c.translate(Math.sin(t) * KR, (K0 + K1) / 2, Math.cos(t) * KR); kParts.push(c.toNonIndexed()); }
+    const sill = new CylinderGeometry(KR + 0.12, KR + 0.22, 0.32, 8); sill.rotateY(Math.PI / 8); sill.translate(0, K0 - 0.16, 0); kParts.push(sill.toNonIndexed());
+    const frieze = new CylinderGeometry(KR + 0.14, KR + 0.14, 0.32, 8); frieze.rotateY(Math.PI / 8); frieze.translate(0, K1 + 0.16, 0); kParts.push(frieze.toNonIndexed());
+    const slab = new CylinderGeometry(KR + 0.62, KR + 0.5, 0.2, 8); slab.rotateY(Math.PI / 8); slab.translate(0, K1 + 0.42, 0); kParts.push(slab.toNonIndexed());
+    const cap = new CylinderGeometry(0.45, KR * 0.9, 0.5, 8); cap.rotateY(Math.PI / 8); cap.translate(0, K1 + 0.77, 0); kParts.push(cap.toNonIndexed());
+    const knob = new SphereGeometry(0.22, 8, 6); knob.translate(0, K1 + 1.1, 0); kParts.push(knob.toNonIndexed());
+    const lm = new Mesh(mergeGeometries(kParts), wm); lm.castShadow = true; att.add(lm);
+    const PW = 2 * KR * Math.tan(Math.PI / 8) * 0.86, PH = K1 - K0;
+    const lp2 = painter(256, 320, PW, PH, 0, 88);
+    lp2.fill(rectPts(0, PW, 0, PH), '#e8e5de', 0, 0.6, 0.6);
+    lp2.fill(archPts(0.12, PW - 0.12, 0.12, PH * 0.62, 10, 0.08), '#232a36', 1, 0.12, 0.3);
+    for (const xx of [PW * 0.5]) lp2.stroke([[xx, 0.12], [xx, PH - 0.2]], '#efece4', 0.07, 0.6, true);
+    lp2.stroke([[0.12, PH * 0.5], [PW - 0.12, PH * 0.5]], '#efece4', 0.06, 0.6, true);
+    lp2.stroke(archPts(0.12, PW - 0.12, 0.12, PH * 0.62, 10, 0.08), '#f2efe8', 0.08, 0.6);
     const lt = tex(lp2.ca, true);
-    const wmat = new MeshStandardMaterial({ map: lt, roughness: 0.3, emissive: new Color(0xffd9a0), emissiveIntensity: 0, envMap: env.day, envMapIntensity: 0.5 });
-    const ws = []; for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2; const g = new PlaneGeometry(1.3, K1 - K0); g.rotateY(t); g.translate(Math.sin(t) * KR * 0.92, (K0 + K1) / 2, Math.cos(t) * KR * 0.92); ws.push(g); }
+    { const g = lp2.cd.getContext('2d'), im = g.getImageData(0, 0, lp2.cd.width, lp2.cd.height), d = im.data; for (let i = 0; i < d.length; i += 4) d[i + 1] = d[i + 2] = d[i]; g.putImageData(im, 0, 0); }
+    const wmat = new MeshStandardMaterial({ map: lt, roughness: 0.25, emissive: new Color(0xffd9a0), emissiveMap: tex(lp2.cd, false), emissiveIntensity: 0, envMap: env.day, envMapIntensity: 0.7 });
+    const ws = []; for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2; const g = new PlaneGeometry(PW, PH); g.rotateY(t); g.translate(Math.sin(t) * KR * 0.93, (K0 + K1) / 2, Math.cos(t) * KR * 0.93); ws.push(g); }
     att.add(new Mesh(mergeGeometries(ws), wmat));
-    // (seen from this low spot only its top shows over the arcade, as a white cut-out: left out, REVIEW 5)
-    void att;
+    att.position.set(LX, 0, LZ); G.add(att);
+    // the lamp on the finial: a bright star by night (c5)
+    const fs = new Sprite(new SpriteMaterial({ map: U.glowTex, color: 0xffe6b0, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false }));
+    fs.position.copy(G.userData.finTop).y -= 1.4; fs.scale.set(2.4, 2.4, 1); G.add(fs); G.userData.finStar = fs;
     G.userData.atticWin = wmat; G.userData.lanternBox = wm;
   }
 
@@ -197,16 +218,16 @@ export function domes(U, env, goldTex) {
   // cap; and a finial of stacked balls. Lamp strings run from the finial down to the rim and from the rim down the shaft.
   {
     const { x, z } = MINARET;
-    const r0 = 1.95, yb = 29.0, rc = 3.1, yB = yb + 2.6, yG = yB + 1.0, yR = yG + 1.7, yS = yR + 0.7, ru = 1.23, yC = yS + 4.9;
+    const r0 = 1.95, yb = 28.8, rc = 3.35, yB = yb + 2.4, yG = yB + 1.0, yR = yG + 1.7, yS = yR + 0.7, ru = 1.3, yC = yS + 5.2;
     const shaft = lathe([[r0 + 0.05, 14.0], [r0, 27.2], [r0, 28.6], [r0, yb]], 48);
     // the corbel: tiers of stalactite cells, each tier a ring of concave facets standing out from the one below
     const cor = [];
-    const tiers = 5, th = (yB - yb) / tiers;
+    const tiers = 4, th = (yB - yb) / tiers;
     for (let k = 0; k < tiers; k++) {
-      const y0 = yb + k * th, rA = r0 + (rc - r0) * k / tiers, rB = r0 + (rc - r0) * (k + 1) / tiers, n = 16 + k * 4;
+      const y0 = yb + k * th, rA = r0 + (rc - r0) * Math.pow(k / tiers, 1.3), rB = r0 + (rc - r0) * Math.pow((k + 1) / tiers, 1.3), n = 12 + k * 4;
       const ring = new CylinderGeometry(rB, rA, th, n * 2, 1, true); ring.translate(0, y0 + th / 2, 0);
       const p = ring.attributes.position;
-      for (let i = 0; i < p.count; i++) { const ax = Math.atan2(p.getZ(i), p.getX(i)); const q = 1 - 0.1 * Math.abs(Math.sin(ax * n / 2)); p.setX(i, p.getX(i) * q); p.setZ(i, p.getZ(i) * q); }
+      for (let i = 0; i < p.count; i++) { const ax = Math.atan2(p.getZ(i), p.getX(i)); const q = 1 - 0.22 * Math.pow(Math.abs(Math.sin(ax * n / 2)), 0.5); p.setX(i, p.getX(i) * q); p.setZ(i, p.getZ(i) * q); }
       ring.computeVertexNormals(); cor.push(ring.toNonIndexed());
       const lid = new CylinderGeometry(rB, rB, 0.04, n); lid.translate(0, y0 + th, 0); cor.push(lid.toNonIndexed());
     }
@@ -217,19 +238,25 @@ export function domes(U, env, goldTex) {
     const roof = new CylinderGeometry(ru + 0.1, rc + 0.25, 0.35, 12, 1, false); roof.translate(0, yS + 0.17, 0); parts.push(roof.toNonIndexed());
     for (let k = 0; k < 12; k++) { const t = (k + 0.5) / 12 * Math.PI * 2; const c = new CylinderGeometry(0.07, 0.07, yR - yG, 6); c.translate(Math.cos(t) * (rc - 0.08), (yG + yR) / 2, Math.sin(t) * (rc - 0.08)); parts.push(c.toNonIndexed()); }
     const rail = new CylinderGeometry(rc, rc, 0.08, 12, 1, true); rail.translate(0, yG + 0.02, 0); parts.push(rail.toNonIndexed());
-    parts.push(lathe([[ru, yS], [ru, yC], [ru + 0.08, yC + 0.05], [ru + 0.05, yC + 0.15], [ru - 0.05, yC + 0.4], [ru * 0.8, yC + 0.75], [ru * 0.5, yC + 1.02], [ru * 0.2, yC + 1.15], [0, yC + 1.18]], 48).toNonIndexed());
+    parts.push(lathe([[ru, yS], [ru * 0.96, yS + 2.5], [ru * 0.9, yC], [ru * 0.95, yC + 0.08], [ru * 0.9, yC + 0.2], [ru * 0.8, yC + 0.5], [ru * 0.6, yC + 0.85], [ru * 0.34, yC + 1.08], [ru * 0.12, yC + 1.18], [0, yC + 1.2]], 48).toNonIndexed());
     const fy = yC + 1.1;
-    parts.push(lathe([[0.12, fy], [0.2, fy + 0.15], [0.2, fy + 0.35], [0.08, fy + 0.5], [0.24, fy + 0.68], [0.24, fy + 0.9], [0.07, fy + 1.05], [0.2, fy + 1.22], [0.2, fy + 1.4], [0.06, fy + 1.55], [0.16, fy + 1.7], [0.16, fy + 1.85], [0.05, fy + 2.0], [0.12, fy + 2.12], [0.12, fy + 2.25], [0.04, fy + 2.35], [0.03, fy + 3.0], [0, fy + 3.1]], 20).toNonIndexed());
+    { const fp = [[0.1, fy]]; let yy = fy; for (const [rb, hb] of [[0.34, 0.62], [0.3, 0.56], [0.26, 0.5], [0.22, 0.44], [0.18, 0.38]]) { for (let i = 1; i <= 6; i++) { const t = i / 6 * Math.PI; fp.push([0.07 + Math.sin(t) * rb, yy + (1 - Math.cos(t)) / 2 * hb]); } yy += hb; fp.push([0.06, yy + 0.08]); yy += 0.08; } fp.push([0.035, yy + 0.7], [0, yy + 0.8]); parts.push(lathe(fp, 20).toNonIndexed()); }
     const gm = new Mesh(mergeGeometries([shaft.toNonIndexed(), ...cor, ...parts]), goldMaterial(U, goldTex, env, { key: 'gold-min', rough: 0.14, flood: 1.4, floodY: new Vector3(14, 30, 0.6), env: 1.3, upMin: 0.25 }));
     gm.position.set(x, 0, z); gm.castShadow = true; G.add(gm);
     const ring2 = new CylinderGeometry(r0 + 0.03, r0 + 0.03, 1.4, 48, 1, true); ring2.translate(0, yb - 0.75, 0);
-    const bandP = paintDrum(2 * Math.PI * (r0 + 0.03), 1.4, 'band', { ground: '#3a4660' });
+    const bandP = paintDrum(2 * Math.PI * (r0 + 0.03), 1.4, 'band', { ground: '#58637a' });
     const bm = bandMaterial(U, bandP, env, 'gold-minband', new Vector3(22, 24, 0.5));
     const ib = new Mesh(ring2, bm); ib.position.set(x, 0, z); G.add(ib);
     // the dark balustrade (a solid band of dark glass and black stone) and, inside the posts, the gallery's back wall:
     // a pale lit room by night
     const bal = new CylinderGeometry(rc + 0.02, rc + 0.02, yG - yB, 12, 1, true); bal.translate(0, (yB + yG) / 2, 0);
-    const balM = new MeshStandardMaterial({ color: 0x1c1f26, roughness: 0.2, metalness: 0.3, envMap: env.day, envMapIntensity: 0.9 });
+    // c2: the gallery's parapet is a gilded lattice (a fret of gold bars over the dark of the gallery), in panels
+    // between small posts, not a dark band
+    const lc = document.createElement('canvas'); lc.width = 1024; lc.height = 64; const lg2 = lc.getContext('2d');
+    lg2.fillStyle = '#fff'; lg2.fillRect(0, 0, 1024, 64);
+    for (let i = 0; i < 24; i++) { const x0 = i * 1024 / 24; lg2.fillStyle = '#3a2a12'; for (let j = 0; j < 4; j++) for (let k = 0; k < 3; k++) { lg2.beginPath(); const cx = x0 + 6 + j * 8.4 + 4, cy = 12 + k * 18 + 6; lg2.moveTo(cx, cy - 6); lg2.lineTo(cx + 3.5, cy); lg2.lineTo(cx, cy + 6); lg2.lineTo(cx - 3.5, cy); lg2.fill(); } }
+    const ltx = new CanvasTexture(lc); ltx.colorSpace = SRGBColorSpace; ltx.wrapS = RepeatWrapping; ltx.anisotropy = 8;
+    const balM = goldMaterial(U, { map: ltx, normalMap: null }, env, { key: 'gold-bal', rough: 0.2, flood: 1.4, floodY: new Vector3(30, 6, 0.4), env: 1.2 });
     const balMesh = new Mesh(bal, balM); balMesh.position.set(x, 0, z); G.add(balMesh);
     const inner = new CylinderGeometry(rc - 0.7, rc - 0.7, yR - yG, 12, 1, true); inner.translate(0, (yG + yR) / 2, 0);
     const inM = new MeshStandardMaterial({ color: 0x4a4436, roughness: 0.6, emissive: new Color(0xfff2d0), emissiveIntensity: 0 });
@@ -252,16 +279,18 @@ export function domes(U, env, goldTex) {
     G.userData.bulbs = bulbM; G.userData.lines = lineM;
     // the lamp at the very top: a bright star by night
     const star = new Sprite(new SpriteMaterial({ map: U.glowTex, color: 0xfff0c8, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false }));
-    star.position.set(x, fy + 3.1, z); star.scale.set(2.6, 2.6, 1); G.add(star); G.userData.star = star;
+    star.position.set(x, fy + 3.6, z); star.scale.set(2.6, 2.6, 1); G.add(star); G.userData.star = star;
   }
 
   // ---------------------------------------------------------------- the other domes
   {
-    // far left: the low brownish dome, glazed, with a small lantern box on top
-    const bro = new MeshStandardMaterial({ color: 0x9c8e80, roughness: 0.6, metalness: 0.0, envMap: env.day, envMapIntensity: 0.4 });
-    const bp = []; for (let i = 0; i <= 16; i++) { const t = i / 16 * Math.PI / 2; bp.push([Math.cos(t) * 8.2 + 0.001, 13.6 + Math.sin(t) * 8.5]); }
-    const bd = new Mesh(lathe([[8.2, 11.6], ...bp], 96), bro); bd.position.set(-52, 0, -62); bd.castShadow = true; G.add(bd);
-    const lan = new Mesh(box(-0.9, 0.9, 21.8, 23.0, -0.9, 0.9), new MeshStandardMaterial({ color: 0xc9c4ba, roughness: 0.8 })); lan.position.set(-52, 0, -62); G.add(lan);
+    // far left (itto day, Codex): a broad, muted pinkish-grey dome just behind the west arcade, as wide as the gold one but
+    // low, its cap showing over the parapet, with a small lantern box on its top
+    const bro = new MeshStandardMaterial({ color: 0xbaa89e, roughness: 0.6, metalness: 0.0, emissive: new Color(0x000000) });
+    const bp = []; for (let i = 0; i <= 20; i++) { const t = i / 20 * Math.PI / 2; bp.push([Math.cos(t) * 8.6 + 0.001, 14.0 + Math.pow(Math.sin(t), 0.85) * 7.4]); }
+    const bd = new Mesh(lathe([[8.6, 11.6], ...bp], 96), bro); bd.position.set(-47, 0, -27); bd.castShadow = true; G.add(bd);
+    const lan = new Mesh(box(-0.8, 0.8, 21.3, 22.3, -0.8, 0.8), new MeshStandardMaterial({ color: 0xd8d3ca, roughness: 0.8 })); lan.position.set(-47, 0, -27); G.add(lan);
+    G.userData.farDome = bro;
     // the small white dome in front of the gold drum
 
     // the turquoise dome far behind (the great mosque's), mostly hidden by the gold one
@@ -274,7 +303,17 @@ export function domes(U, env, goldTex) {
   // floodlight posts, and far off to the south-west a slim minaret of the other courtyards with a lit gallery.
   const white = new MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.85, emissive: new Color(0x4a5058), emissiveIntensity: 1 });
   const rb = [box(22, 33, 12.0, 13.0, -12, -5), box(36, 52, 12.0, 12.9, -20, -8), box(11, 19, 12.0, 12.6, -10, -4.5), box(26, 44, 12.0, 14.6, -46, -30)];
-  void rb;   // (the roof rooms read as grey boxes over the parapet: left out)
+  void rb;
+  // the roofline is not a straight strip (itto, c2): low plastered roof rooms and stair heads set well back, only
+  // their tops showing over the parapet, pale by day with dark window bands, a few lit by night
+  const rooms = [[20, 31, 16.2, -17, -13], [34, 47, 15.6, -19, -15], [49, 58, 16.8, -24, -19], [-44, -36, 15.4, -16, -13], [-31, -27, 16.0, -18, -15]];
+  const rg = rooms.map(([xa, xb, top, za, zb]) => box(xa, xb, 11.5, top, za, zb));
+  const roomM = new MeshStandardMaterial({ color: 0xd7d0c2, roughness: 0.85, emissive: new Color(0x000000) });
+  const rmesh = new Mesh(mergeGeometries(rg), roomM); rmesh.receiveShadow = true; G.add(rmesh);
+  const winG = rooms.map(([xa, xb, top, za, zb]) => { const g = new PlaneGeometry(xb - xa - 0.8, 0.45); g.translate((xa + xb) / 2, top - 0.85, zb + 0.01); return g; });
+  const winM = new MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.3, emissive: new Color(0xffe2b8), emissiveIntensity: 0 });
+  G.add(new Mesh(mergeGeometries(winG), winM));
+  G.userData.rooms = roomM; G.userData.roomWin = winM;
   const rails = [];
   for (const [xa, xb, y, zz] of [[22, 33, 13.0, -5], [36, 52, 12.9, -8]]) {
     rails.push(box(xa, xb, y + 0.95, y + 1.0, zz - 0.02, zz + 0.02));
@@ -291,7 +330,11 @@ export function domes(U, env, goldTex) {
   // the floodlights along the arcade's parapet (c5: a row of bright white lamps on the roof edge, aimed at the dome and
   // the iwan); by day the fittings are too small to see from here, by night they are bright points
   const sprites = [];
-  const lampsAt = [[-40, -1.2, 12.6], [-31, -1.2, 12.6], [-17.5, -1.2, 12.6], [-12.4, -1.2, 12.6], [15, -1.2, 12.6], [27, -1.2, 12.6], [41, -1.2, 12.6]];
+  // c5: one about every two bays along both parapets, and two at the foot of the drum either side of the lantern
+  const lampsAt = [];
+  for (let x = -47; x < -9; x += 9.1) lampsAt.push([x, -1.2, 12.6]);
+  for (let x = 12.5; x < 50; x += 9.1) lampsAt.push([x, -1.2, 12.6]);
+  lampsAt.push([DOME.x - 2.6, DOME.z + 11.5, 17.6], [DOME.x + 9.2, DOME.z + 12.8, 17.4]);
   for (const [px, pz, top] of lampsAt) {
     const s = new Sprite(new SpriteMaterial({ map: U.glowTex, color: 0xf4f6ff, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false }));
     s.position.set(px, top, pz); s.scale.set(1.1, 1.1, 1); G.add(s); sprites.push(s);
@@ -308,9 +351,9 @@ export function domes(U, env, goldTex) {
     setNight(k) {
       white.emissiveIntensity = 1 - k;
       G.userData.bulbs.opacity = k; G.userData.lines.opacity = 0.35 * (1 - k) + 0.15 * k;
-      G.userData.balcony.emissiveIntensity = 1.6 * k; G.userData.star.material.opacity = k; G.userData.atticWin.emissiveIntensity = 0.35 * k; G.userData.lanternBox.emissiveIntensity = 1 + 1.6 * k; G.userData.lanternBox.emissive.setRGB(0.06 + 0.45 * k, 0.07 + 0.35 * k, 0.08 + 0.2 * k);
+      G.userData.balcony.emissiveIntensity = 1.6 * k; G.userData.star.material.opacity = k; G.userData.atticWin.emissiveIntensity = 1.6 * k; G.userData.cupola.emissive.setRGB(0.1, 0.09, 0.08).multiplyScalar(k); G.userData.finStar.material.opacity = k; G.userData.lanternBox.emissiveIntensity = 1 + 1.6 * k; G.userData.lanternBox.emissive.setRGB(0.06 + 0.45 * k, 0.07 + 0.35 * k, 0.08 + 0.2 * k);
       for (const s of G.userData.poleGlow) s.material.opacity = 0.9 * k;
-      G.userData.farMin.emissiveIntensity = 0.35 * k;
+      G.userData.farMin.emissiveIntensity = 0.35 * k; G.userData.rooms.emissive.setRGB(0.09, 0.08, 0.075).multiplyScalar(k); G.userData.roomWin.emissiveIntensity = 0.8 * k; G.userData.farDome.emissive.setRGB(0.07, 0.055, 0.05).multiplyScalar(k);
     },
   };
 }

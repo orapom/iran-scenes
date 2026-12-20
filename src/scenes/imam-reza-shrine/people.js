@@ -98,11 +98,11 @@ export function people(scene, camZ, carpets = []) {
   const add = (x, z, pose) => {
     if (z > camZ - 20) return;
     if (Math.hypot(x - SAQQA.x, z - SAQQA.z) < SAQQA.R + 1.4) return;
-    const kind = r() < 0.12 ? 'child' : r() < 0.6 ? 'woman' : 'man';
+    const kind = r() < 0.07 ? 'child' : r() < 0.7 ? 'woman' : 'man';   // c2: ~60% black chador, ~15% white, ~25% men
     list.push({ x, z, pose, kind, w: R(0.9, 1.12), h: R(0.93, 1.07), ry: pose === 'walk' ? (r() < 0.5 ? R(-0.6, 0.6) : R(2.5, 3.8)) + (r() < 0.3 ? 1.57 : 0) : R(0, 6.28), s: kind === 'child' ? R(0.55, 0.7) : R(0.94, 1.06) });
   };
   const group = (x, z, n, rad, pose) => { for (let i = 0; i < n; i++) { const t = R(0, 6.28), d = R(0.3, rad); add(x + Math.cos(t) * d, z + Math.sin(t) * d, typeof pose === 'function' ? pose() : pose); } };
-  const mixed = () => (r() < 0.55 ? 'walk' : 'stand');
+  const mixed = () => (r() < 0.62 ? 'walk' : 'stand');
   // the crowd before the iwan, thinning out toward the courtyard
   for (let i = 0; i < 46; i++) add(R(-7, 7), 1.6 + Math.pow(r(), 1.6) * 10, mixed());
   // small groups and walkers along the arcade, at different depths
@@ -126,9 +126,11 @@ export function people(scene, camZ, carpets = []) {
 
   // the meshes: one InstancedMesh per part, colours per instance
   const parts = [];
-  const mk = (geo, items, colours, rough = 0.85, sheen = 0) => {
+  const mk = (geo, items, colours, rough = 0.85, sheen = 0, print = false) => {
     if (!items.length) return;
-    const m = new InstancedMesh(geo, sheen > 0 ? new MeshPhysicalMaterial({ color: 0xffffff, roughness: rough, sheen: 1, sheenColor: new Color(0x8a909c), sheenRoughness: 0.45 }) : new MeshStandardMaterial({ color: 0xffffff, roughness: rough }), items.length);
+    const mat = sheen > 0 ? new MeshPhysicalMaterial({ color: 0xffffff, roughness: rough, sheen: 1, sheenColor: new Color(0x8a909c), sheenRoughness: 0.45 }) : new MeshStandardMaterial({ color: 0xffffff, roughness: rough });
+    if (print) mat.userData.print = true;
+    const m = new InstancedMesh(geo, mat, items.length);
     const d = new Object3D(), c = new Color();
     items.forEach((p, i) => {
       d.position.set(p.x, 0, p.z); d.rotation.set(0, p.ry, 0); d.scale.set(p.s * p.w, p.s * p.h, p.s * p.w); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
@@ -140,13 +142,19 @@ export function people(scene, camZ, carpets = []) {
   const M = list.filter((p) => !W.includes(p));
   // black chadors of crepe with a soft sheen (grey where the sky catches the folds), and the white or pale flowered
   // prayer chadors that visitors borrow at the gates (c2, itto day show many of them)
-  const chadorCol = () => (r() < 0.16 ? ['#e9e7e2', '#dedbd4', '#e6e2da', '#cfd3dc', '#e3dccf', '#d6d9df'][Math.floor(r() * 6)] : ['#2a2a30', '#2f2f35', '#26262b', '#34333a', '#2c2b31'][Math.floor(r() * 5)]);
-  mk(S.chadorWalk, W.filter((p) => p.pose === 'walk'), chadorCol, 0.62, 1);
-  mk(S.chadorStand, W.filter((p) => p.pose === 'stand'), chadorCol, 0.62, 1);
+  // c2: about one chador in five is the white prayer chador printed with small dark flowers
+  for (const p of W) p.white = r() < 0.2;
+  const blackCol = () => ['#2a2a30', '#2f2f35', '#26262b', '#34333a', '#2c2b31'][Math.floor(r() * 5)];
+  const whiteCol = () => ['#ecebe6', '#e4e2dc', '#e9e5dd', '#dfe2e8', '#e8e3d8'][Math.floor(r() * 5)];
+  mk(S.chadorWalk, W.filter((p) => p.pose === 'walk' && !p.white), blackCol, 0.62, 1);
+  mk(S.chadorStand, W.filter((p) => p.pose === 'stand' && !p.white), blackCol, 0.62, 1);
+  mk(S.chadorWalk, W.filter((p) => p.pose === 'walk' && p.white), whiteCol, 0.8, 0, true);
+  mk(S.chadorStand, W.filter((p) => p.pose === 'stand' && p.white), whiteCol, 0.8, 0, true);
   const darkCol = () => (r() < 0.05 ? '#d8d4cc' : r() < 0.15 ? ['#4a4540', '#3b3f4a', '#5a4b3f'][Math.floor(r() * 3)] : '#26262b');
   mk(S.chadorSit, W.filter((p) => p.pose === 'sit'), darkCol, 0.66, 1);
   mk(S.prostrate, list.filter((p) => p.pose === 'pray'), darkCol, 0.66, 1);
-  const shirts = ['#e9e7e2', '#dfe3ea', '#9fb0c6', '#2a2b30', '#6d6f75', '#efe9dc', '#3b4a64', '#efefef', '#c9c2b0', '#4d5a46', '#8c2b2b', '#2f3550', '#5a4a3a', '#b8b2a4'];
+  // c2 (winter): mostly dark coats and jackets, grey, brown, navy, a few light shirts and a red coat
+  const shirts = ['#2a2b30', '#3b3f4a', '#4a4540', '#5a4b3f', '#2f3550', '#6d6f75', '#8c8478', '#25272c', '#3d4250', '#7a6a58', '#dfe3ea', '#c9c2b0', '#8c2b2b', '#4d5a46'];
   const trousers = ['#24252a', '#2f3440', '#3a3a3c', '#4a4740', '#1d1f24'];
   const Mw = M.filter((p) => p.pose === 'walk'), Ms = M.filter((p) => p.pose === 'stand'), Mt = M.filter((p) => p.pose === 'sit');
   mk(S.manLegs, Mw, trousers); mk(S.manLegsStand, Ms, trousers); mk(S.manLegsSit, Mt, trousers);
@@ -168,14 +176,23 @@ export function people(scene, camZ, carpets = []) {
   // warm rim where the floodlit iwan and gold behind them catch the edges, as c5 shows them
   const uLamp = { value: 0 };
   for (const m of mats) {
+    const print = !!m.userData.print;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uLamp = uLamp;
+      if (print) {
+        // the white prayer chador's print: small dark flowers scattered over the cloth, in the figure's own space
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;')
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            { vec2 q = vec2(atan(vLp.x, vLp.z) * 9.0, vLp.y * 24.0); vec2 c = fract(q + vec2(0.5 * floor(q.y), 0.0)) - 0.5;
+              float dotm = 1.0 - smoothstep(0.12, 0.2, length(c)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.4, 0.48), dotm * 0.45); }`);
+      }
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           { float rim = pow(1.0 - abs(dot(normalize(normal), vec3(0.0, 0.0, 1.0))), 2.0);
             totalEmissiveRadiance += uLamp * (diffuseColor.rgb * vec3(0.55, 0.47, 0.38) + vec3(0.05, 0.035, 0.018) * rim + vec3(0.012, 0.01, 0.008)); }`);
     };
-    m.customProgramCacheKey = () => 'irs-person' + (m.isMeshPhysicalMaterial ? 'p' : '');
+    m.customProgramCacheKey = () => 'irs-person' + (m.isMeshPhysicalMaterial ? 'p' : '') + (print ? 'w' : '');
   }
   return { parts, setNight(k) { uLamp.value = k; } };
 }

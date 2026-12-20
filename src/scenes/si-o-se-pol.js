@@ -6,7 +6,7 @@
 // By night the vaults and niches glow orange from their floodlights and the river doubles them.
 // Modules live in ./si-o-se-pol/.
 import { Vector3, Color, Group, Mesh, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap, PerspectiveCamera, Matrix3, PlaneGeometry, MeshStandardMaterial } from 'three';
-import { stoneTextures, noiseTexture } from './si-o-se-pol/tex.js';
+import { stoneTextures, noiseTexture, brickToneTexture } from './si-o-se-pol/tex.js';
 import { bridgeGeometry, masonryMaterial, grilleWindows, W, TOP } from './si-o-se-pol/bridge.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { water } from './si-o-se-pol/water.js';
@@ -19,8 +19,11 @@ import { cloudLayer } from './si-o-se-pol/clouds.js';
 // crossing, so the near spans, the far landing and the sun or moon all fit. The engine reads these as it needs them.
 const VIEWS = {
   wide: { pos: new Vector3(0, 1.7, 0), look: new Vector3(-3, 3.2, -40), sun: [-0.78, 0.8] },
-  tall: { pos: new Vector3(-11.3, 2.0, 0.4), look: new Vector3(-2.9, 5.5, -80), sun: [-0.5, 0.78] },
+  tall: { pos: bridgeToWorld(2.5, 1.9, 15.5), look: bridgeToWorld(-50, 6.2, 0), sun: [-0.5, 0.78] },
 };
+// a point given in the bridge's frame (see bridge.js) in world coordinates: the bridge group is turned -63 deg and
+// moved to (24.3, 0, -26.7) in build()
+function bridgeToWorld(x, y, z) { const c = Math.cos(-63 * Math.PI / 180), s = Math.sin(-63 * Math.PI / 180); return new Vector3(24.3 + x * c + z * s, y, -26.7 - x * s + z * c); }
 let viewCam = null;   // the engine's camera: its aspect picks the view
 const pick = () => (viewCam && viewCam.aspect < 0.8 ? VIEWS.tall : VIEWS.wide);
 const live = (key) => { const v = new Vector3(); for (const a of ['x', 'y', 'z']) Object.defineProperty(v, a, { get: () => pick()[key][a], set() {} }); return v; };
@@ -39,11 +42,17 @@ function build(ctx) {
     const c = new PerspectiveCamera(CAM.fov, 1.6, 0.1, 100); c.position.copy(VIEWS.wide.pos); c.lookAt(VIEWS.wide.look); c.updateMatrixWorld();
     return new Vector3(VIEWS.wide.sun[0], VIEWS.wide.sun[1], 0.5).unproject(c).sub(c.position).normalize();
   })();
+  // on a phone the sun stands where that same direction falls in the phone's own view, kept inside the frame
+  {
+    const c = new PerspectiveCamera(CAM.fov * 1.3, 0.46, 0.1, 100); c.position.copy(VIEWS.tall.pos); c.lookAt(VIEWS.tall.look); c.updateMatrixWorld();
+    const q = c.position.clone().addScaledVector(sunDir, 50).project(c);
+    VIEWS.tall.sun = [MathUtils.clamp(q.x, -0.7, 0.7), MathUtils.clamp(q.y, 0.45, 0.85)];
+  }
   // the light itself comes from the same side but further round to the left (the disc sits at the frame's edge)
   const lightDir = new Vector3(-0.807, 0.407, -0.429).normalize();
   const U = { uCheap: { value: 0 }, uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.52, 0.2) }, uBridgeRot: { value: new Matrix3() }, sunDir };
 
-  const tex = { stone: stoneTextures(512), noise: noiseTexture(256) };
+  const tex = { stone: stoneTextures(512), noise: noiseTexture(256), tone: brickToneTexture() };
 
   // the bridge's frame in the world: north end just off the right of the view, running away to the left
   const G = new Group();

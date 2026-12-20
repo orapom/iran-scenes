@@ -522,6 +522,22 @@ export function steelMaterial(U, opts = {}) {
           if (length(hq) < rimR(atan(hq.y, hq.x))) discard; }` : ''}
         diffuseColor.rgb *= sc ${opts.tint ? `* vec3(${opts.tint.map((v) => v.toFixed(3)).join(',')})` : ''};`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = sRough;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        // the plating is not flat: each plate dished in a little between its frames (the "hungry horse" look every old
+        // hull shows in low light), and dents here and there; as a bump on the shading normal
+        {
+          vec3 nS = normalize(vSN);
+          vec2 q = abs(nS.z) > 0.6 ? vSL.xy : (abs(nS.y) > 0.6 ? vSL.xz : vSL.zy);
+          vec2 f = fract(vec2(q.x / 2.6, q.y / 2.6)) * 2.0 - 1.0;   // between frames ~2.6 m apart
+          float dish = (1.0 - f.x * f.x) * (1.0 - f.y * f.y);
+          float dn = texture2D(uNoise, q * 0.045).g;
+          float h = -dish * (0.025 + 0.03 * dn) - smoothstep(0.72, 0.92, texture2D(uNoise, q * 0.021 + 0.3).r) * 0.1 * dish;
+          vec2 dH = vec2(dFdx(h), dFdy(h));
+          vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
+          vec3 R1 = cross(sy, normal), R2 = cross(normal, sx);
+          float det = dot(sx, R1);
+          normal = normalize(abs(det) * normal - sign(det) * (dH.x * R1 + dH.y * R2) * 1.0);
+        }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += vec3(1.0, 0.36, 0.08) * sHot * uHot * 3.0;`);
   };

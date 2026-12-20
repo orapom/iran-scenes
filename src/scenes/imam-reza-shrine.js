@@ -41,12 +41,12 @@ function build(ctx) {
   const U = {
     uLamp: { value: 0 }, uNight: { value: 0 }, noise: noiseTexture(256), glowTex: glowTexture(),
     uNicheCol: { value: new Color(1.0, 0.84, 0.64) }, uGoldGlow: { value: new Color(1.0, 0.86, 0.62) }, uWashCol: { value: new Color(0.9, 0.75, 0.55) },
-    uGoldFlood: { value: new Color(1.3, 0.98, 0.46) }, uReflK: { value: new Vector2(0.3, 0.62) },
+    uGoldFlood: { value: new Color(1.3, 0.98, 0.46) }, uReflK: { value: new Vector2(0.4, 0.8) },
   };
   const SKY = shrineSky(sunDir, new Vector3(0, 0, -1), U.noise); for (const m of SKY.meshes) scene.add(m);
   const T = [], mark = (k) => T.push([k, Math.round(performance.now() - t0)]);
   const env = environments(renderer, sunDir); mark('env');
-  const goldTex = goldTextures(512);
+  const goldTex = goldTextures(1536);
   const marble = marbleTextures(1024); mark('tex');
 
   const A = arcade(U, env); scene.add(A.group); mark('arcade');
@@ -87,9 +87,7 @@ function build(ctx) {
     // the shared flock is sent under the paving, out of sight: the shrine's own pigeons (pigeons.js) fly here instead
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },
     update(t, dt, camera) {
-      // a phone: a step nearer the iwan (52 m out) and a little west, tilted up, with a wide lens, as the portrait
-      // photo c5 is taken: the gold dome, the iwan and the minaret fill the narrow frame (the sun keeps its direction)
-      // the sky's own sun glow must sit where the engine puts the sun: it aims the sun through SUN_NDC from the base
+            // the sky's own sun glow must sit where the engine puts the sun: it aims the sun through SUN_NDC from the base
       // view with its own lens (1.3x wider on narrow screens), so do the same whenever the shape of the screen changes
       if (camera.aspect !== lastAspect) {
         lastAspect = camera.aspect;
@@ -97,8 +95,10 @@ function build(ctx) {
         SKY.setSun(new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(c).sub(c.position).normalize());
       }
       if (camera.aspect < 1) {
-        camera.position.x -= 3.5; camera.position.z += 2; camera.rotateY(0.06); camera.rotateX(0.0);
-        if (camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); }
+        // (REVIEW 6 / Codex 8): further back and a little west with a wider lens, aimed between the dome and the
+        // Saqqakhaneh, so the dome, the iwan with its minaret and the pavilion all stand in the narrow frame as in c5
+        camera.position.x -= 5.4; camera.position.z += 15; camera.rotateY(-0.13); camera.rotateX(0.05);
+        if (camera.fov !== 86) { camera.fov = 86; camera.updateProjectionMatrix(); }
       }
       // the engine's sun glare is wide for this sky (REVIEW 5: a small bright disc): dim its two glare sprites once
       if (!sunTamed) { sunTamed = true; for (const o of scene.children) if (o.isSprite && o.renderOrder === -9 && o.material.blending === 2 && o.material.toneMapped === false) { const c = o.material.color; if (c.getHex() === 0xfff0cf) c.multiplyScalar(0.35); else if (c.getHex() === 0xffe2b0) c.multiplyScalar(0.3); } }

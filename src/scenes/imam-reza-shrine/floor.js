@@ -50,7 +50,7 @@ export function floor(renderer, U, marble, { x0, x1, z0, z1 }, skip = () => []) 
           // the paving is polished but only mirrors where it is freshly washed: wet patches, not the whole floor
           float wetN = texture2D(tNoise, vWq.xz * 0.012 + 0.3).g * 0.7 + nz.b * 0.3;
           float wet = smoothstep(0.55, 0.66, wetN);
-          float k = mix(uRK.x, uRK.y, uNight) * mix(0.15, 1.0, wet) * mix(1.0, 0.35, smoothstep(0.2, 0.6, gRough));
+          float k = mix(uRK.x, uRK.y, uNight) * mix(0.15 + 0.45 * uNight, 1.0, wet) * mix(1.0, 0.35, smoothstep(0.2, 0.6, gRough));
           float amt = clamp(k * (0.25 + fres), 0.0, 0.95);
           // darken the lit marble where it mirrors (energy goes to the reflection)
           diffuseColor.rgb *= (1.0 - amt * 0.6) * (1.0 - 0.12 * wet);
@@ -86,7 +86,8 @@ export function floor(renderer, U, marble, { x0, x1, z0, z1 }, skip = () => []) 
 // prayer rugs, each rug a pointed niche in a cream and dark-blue border, side by side along the runner.
 export function carpetRows() {
   const L = [];
-  for (const [x0, x1, z0, rows] of [[-19, -4.5, 9, 10], [-3.5, 4.5, 12, 9], [-30, -21, 13, 8], [-12, 2, 36, 1]]) {
+  // (REVIEW 6: c2 shows the open marble; only a few runners are laid, toward the front left)
+  for (const [x0, x1, z0, rows] of [[-26, -12, 17, 3], [-36, -27, 12, 2]]) {
     for (let k = 0; k < rows; k++) L.push({ x: (x0 + x1) / 2, z: z0 + k * 2.6, w: x1 - x0, l: 1.9 });
   }
   return L;

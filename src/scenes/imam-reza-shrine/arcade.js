@@ -12,7 +12,7 @@
 // so the bays beyond the sheet line up with their holes.
 import {
   Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, Mesh, Group, MeshStandardMaterial,
-  CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, RepeatWrapping, Vector2, Vector3, Color, InstancedMesh, Object3D, IcosahedronGeometry, DoubleSide, PlaneGeometry,
+  CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, RepeatWrapping, Vector2, Vector3, Color, InstancedMesh, Object3D, IcosahedronGeometry, DoubleSide, PlaneGeometry, CylinderGeometry,
 } from 'three';
 import { goldMaterial } from './gold.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -108,9 +108,12 @@ function paintSheet() {
         for (let y = 0.3; y < 2.1; y += 0.42) for (const sd of [-1, 1]) stroke(rectPts(b.c + sd * 0.12, b.c + sd * 0.7, y, y + 0.32), '#4a3020', 0.02, 0.55);
       } else {
         fill(archPts(b.c - 1.0, b.c + 1.0, 0.45, LOW_SP - 0.4, 10, 0.2), '#15191f', 0.9, 0.3, 0.3);
-        lattice(archPts(b.c - 0.9, b.c + 0.9, 0.5, LOW_SP - 0.45, 10, 0.2), { hole: '#141820', glow: 0.9, s: 0.2, bar: '#8f9ab4' });
+        // (c2 left: some lower bays hold gilded grilles, the others dark steel ones)
+        const gilt = (b.i % 3) === 1;
+        if (gilt) fill(archPts(b.c - 1.0, b.c + 1.0, 0.45, LOW_SP - 0.4, 10, 0.2), '#3a2e18', 0.9, 0.3, 0.3);
+        lattice(archPts(b.c - 0.9, b.c + 0.9, 0.5, LOW_SP - 0.45, 10, 0.2), { hole: gilt ? '#2a2112' : '#141820', glow: 0.9, s: gilt ? 0.16 : 0.2, bar: gilt ? '#d6ae58' : '#8f9ab4' });
       }
-      frame(rectPts(xa, xb, 0.55, Y.up), 0.26);
+      frame(rectPts(xa, xb, 0.55, Y.up), 0.22, { s: 0.1, bg: '#6e7a96', c1: '#2c3a6c', c2: '#d9d2bf', c3: '#4b8fa6' });
     } else {
       // the wide bay: a big two-storey arch with a deep blue stalactite hood; under the dome (left) the bay of the
       // steel-lattice window, its lower part gilded with three small arches; on the right a deep passage
@@ -216,24 +219,32 @@ export function arcade(U, env) {
   // potted plants on the upper sills: small round shrubs, three or four to a niche
   const pots = [], leaves = [];
   const dummy = new Object3D();
-  for (const b of bays()) if (b.kind === 'bay') for (let k = 0; k < 4; k++) {
-    const x = b.c - 1.05 + k * 0.7 + (k % 2 ? 0.08 : -0.05), z = -WALL - UP_D + 0.45;
+  for (const b of bays()) if (b.kind === 'bay') for (let k = 0; k < 3; k++) {
+    const x = b.c - 0.85 + k * 0.85 + (k % 2 ? 0.06 : -0.04), z = -WALL - UP_D + 0.45;
     pots.push([x, Y.band + 0.3, z]);
   }
-  const shrubG = new IcosahedronGeometry(0.28, 1);
-  const shrubM = new MeshStandardMaterial({ color: 0x4f7a3a, roughness: 0.85, flatShading: true });
+  // individual planters (c7, c10): a round glazed pot each, and in it a leafy plant of several small clumps, darker and
+  // more varied than a single lump; not every pot the same plant
+  const shrubG = new IcosahedronGeometry(0.13, 1);
+  const shrubM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
   // by night the niche lamps behind light the plants (no black blobs on the sills)
-  shrubM.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.9, 0.95, 0.85);'); };
+  shrubM.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.7, 0.75, 0.6);'); };
   shrubM.customProgramCacheKey = () => 'irs-shrub';
-  const shrubs = new InstancedMesh(shrubG, shrubM, pots.length * 2);
+  const NC = 6, shrubs = new InstancedMesh(shrubG, shrubM, pots.length * NC);
+  const greens = [0x3e5f30, 0x4a6b36, 0x34522a, 0x587a3c, 0x2f4a2a, 0x6a7f3a].map((h) => new Color(h));
   let n = 0;
-  for (const [x, y, z] of pots) for (let j = 0; j < 2; j++) {
-    dummy.position.set(x + (j ? 0.15 : -0.1), y + 0.28 + j * 0.12, z + (j ? -0.1 : 0.05)); dummy.scale.set(1 + j * 0.2, 0.8 + 0.3 * ((n * 7) % 3) / 3, 1); dummy.rotation.set(n, n * 0.7, 0); dummy.updateMatrix();
-    shrubs.setMatrixAt(n++, dummy.matrix);
-  }
+  pots.forEach(([x, y, z], pi) => {
+    const tall = (pi * 5) % 4 === 0, g0 = greens[(pi * 7) % greens.length];
+    for (let j = 0; j < NC; j++) {
+      const a2 = j / NC * 6.28 + pi, rr = j === 0 ? 0 : 0.1 + 0.03 * ((j * 3 + pi) % 3);
+      dummy.position.set(x + Math.cos(a2) * rr, y + 0.36 + (j === 0 ? (tall ? 0.32 : 0.16) : 0.06 + 0.05 * ((j + pi) % 3)), z + Math.sin(a2) * rr);
+      const sc = tall ? 1.1 : 0.9; dummy.scale.set(sc, sc * (tall && j === 0 ? 1.8 : 1.0), sc); dummy.rotation.set(j + pi, j * 0.7, 0); dummy.updateMatrix();
+      shrubs.setMatrixAt(n, dummy.matrix); shrubs.setColorAt(n, g0.clone().multiplyScalar(0.8 + 0.4 * ((j * 13 + pi) % 5) / 5)); n++;
+    }
+  });
   shrubs.castShadow = true; G.add(shrubs);
-  const potM = new MeshStandardMaterial({ color: 0x8a5a3c, roughness: 0.8 });
-  const potGs = pots.map(([x, y, z]) => box(x - 0.17, x + 0.17, y, y + 0.32, z - 0.17, z + 0.17));
+  const potM = new MeshStandardMaterial({ color: 0xb06a44, roughness: 0.45 });
+  const potGs = pots.map(([x, y, z], pi) => { const g = new CylinderGeometry(0.15, 0.11, 0.3, 10); g.translate(x, y + 0.15, z); if (pi % 3 === 0) potM.color.set(0xb06a44); return g.toNonIndexed(); });
   G.add(new Mesh(mergeGeometries(potGs), potM));
 
   // the fittings of the two wide bays' lower openings. Left, under the dome: the steel-lattice window of the tomb
@@ -286,30 +297,40 @@ export function facadeMaterial(map, normalMap, dataT, U, key = 'arc') {
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { tData: { value: dataT }, uLamp: U.uLamp, uNight: U.uNight, tNoise: { value: U.noise }, uNicheCol: U.uNicheCol, uWashCol: U.uWashCol });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWq = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tData, tNoise; uniform float uLamp, uNight; uniform vec3 uNicheCol, uWashCol; varying vec3 vWq; float gAO; vec4 gD; vec3 gTile;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tData, tNoise; uniform float uLamp, uNight; uniform vec3 uNicheCol, uWashCol; varying vec3 vWq; float gAO; vec4 gD; vec3 gTile; float gMir;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         gD = ${dataT ? 'texture2D(tData, vMapUv)' : 'vec4(0.0, 0.35, 0.5, 1.0)'};
         vec4 nz = texture2D(tNoise, vWq.xy * 0.04 + vWq.z * 0.02);
         diffuseColor.rgb *= (0.9 + 0.18 * nz.r) * ${key === 'reveal' ? '0.55' : key === 'pishtaq' ? '0.62' : '0.8'};
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))), 0.42 + 0.1 * smoothstep(0.45, 0.8, nz.g));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))), 0.5 + 0.1 * smoothstep(0.45, 0.8, nz.g));
+        // c2: from the courtyard the faience mixes to a muted blue-grey; the white cells and rosettes are glazed off-white
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.2, 0.27, 0.32) * 0.8, 0.16);
+        // silvery mirror-work in the niche hoods (c7, c10): the pale cells deep in a niche are faced with mirror glass
+        gMir = smoothstep(0.35, 0.8, -vWq.z) * smoothstep(0.32, 0.5, dot(diffuseColor.rgb, vec3(0.33)));
         float dep = clamp(-vWq.z / 1.4, 0.0, 1.0);
         gAO = 1.0 - 0.68 * dep;
         // each glazed tile (20 cm) sits a hair askew and was fired a touch different: a random tilt and polish per tile
         vec3 tc = floor(vWq / 0.2 + 0.001);
         gTile = fract(sin(vec3(dot(tc, vec3(12.99, 78.23, 37.71)), dot(tc, vec3(39.35, 11.13, 83.17)), dot(tc, vec3(73.1, 27.9, 51.3)))) * 43758.55);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { vec3 pw = (gTile - 0.5) * 0.09; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }`)
+        { vec3 pw = (gTile - 0.5) * 0.09; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }
+        gMir *= 1.0 - smoothstep(0.2, 0.45, length(fwidth(vWq)) / 0.06);
+        if (gMir > 0.01) { vec3 fc = floor(vWq / 0.06); vec3 fh = fract(sin(vec3(dot(fc, vec3(12.99, 78.23, 37.71)), dot(fc, vec3(39.35, 11.13, 83.17)), dot(fc, vec3(73.1, 27.9, 51.3)))) * 43758.55); vec3 pv = mat3(viewMatrix) * ((fh - 0.5) * 0.7 * gMir); normal = normalize(normal + pv - dot(pv, normal) * normal); }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(roughnessFactor * (0.45 + 0.35 * gTile.z), 0.06, 1.0);`)
+        roughnessFactor = mix(clamp(roughnessFactor * (0.45 + 0.35 * gTile.z), 0.06, 1.0), 0.06, gMir);`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= gAO; reflectedLight.indirectSpecular *= gAO;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
           float inNiche = smoothstep(0.25, 0.6, -vWq.z);
           float glow = gD.r * inNiche;
+          // c5: some bays are lit pink-red inside, some white, most warm
+          ${key === 'arc' ? `float axb = abs(vWq.x), bayI = (axb < 12.3 ? 0.0 : axb < 19.5 ? 1.0 : 2.0 + floor((axb - 19.5) / 4.5)) + (vWq.x < 0.0 ? 40.0 : 0.0);
+          float bayH = fract(sin(bayI * 12.9898 + 3.1) * 43758.55);
+          vec3 nc = bayH < 0.22 ? vec3(1.15, 0.38, 0.5) : bayH < 0.4 ? vec3(0.95, 0.97, 1.05) : uNicheCol;` : 'vec3 nc = uNicheCol;'}
           // the niche lamps: brightest at the back, under the hood
-          totalEmissiveRadiance += uLamp * glow * uNicheCol * (0.55 + 0.25 * nz.b) * mix(vec3(1.0), diffuseColor.rgb * 1.6, 0.55);
+          totalEmissiveRadiance += uLamp * glow * nc * (0.55 + 0.25 * nz.b) * mix(vec3(1.0), diffuseColor.rgb * 1.6, 0.55);
           // a soft glow spilling onto the reveals and the face around each niche
-          totalEmissiveRadiance += uLamp * diffuseColor.rgb * uNicheCol * 0.22 * inNiche * (1.0 - gD.r);
+          totalEmissiveRadiance += uLamp * diffuseColor.rgb * nc * 0.22 * inNiche * (1.0 - gD.r);
           // the general wash: lamps on the paving and the gold's glow, strongest low down
           float wash = 0.1 + 0.3 * exp(-max(vWq.y, 0.0) / 3.0) + 0.12 * smoothstep(9.5, 12.0, vWq.y);
           totalEmissiveRadiance += uLamp * diffuseColor.rgb * uWashCol * wash;

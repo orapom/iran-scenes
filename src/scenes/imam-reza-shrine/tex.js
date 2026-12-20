@@ -41,7 +41,7 @@ export const MARBLE_M = 9.6;
 export function marbleTextures(S = 1024) {
   const r = rng(907), nA = noise2(71, 16), nB = noise2(72, 64), nC = noise2(73, 128), nW = noise2(74, 32);
   const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const COLS = 8, ROWS = 14, cw = 1 / COLS, rh = 1 / ROWS;   // a hex lattice that tiles the sheet: columns 1.2 m, rows 0.69 m
+  const COLS = 6, ROWS = 10, cw = 1 / COLS, rh = 1 / ROWS;   // a hex lattice that tiles the sheet: columns 1.6 m, rows 0.96 m
   const tint = Array.from({ length: COLS * ROWS * 2 }, () => ({ v: 0.88 + r() * 0.12, w: r() * 0.05 - 0.025, ang: r() * Math.PI, o: r() * 50 }));
   const bandW = 0.26 / MARBLE_M;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
@@ -68,10 +68,10 @@ export function marbleTextures(S = 1024) {
     const cloud = fbm(nA, u * 12 + t.o, v * 12, 3), fine = nC(u * 128, v * 128);
     let L, R, G, B;
     if (band) { L = 0.6 + (cloud - 0.5) * 0.1 + (fine - 0.5) * 0.05 + vein * 0.08; R = L * 0.98; G = L; B = L * 1.03; }
-    else { L = 0.88 * t.v + (cloud - 0.5) * 0.1 - vein * 0.14 + (fine - 0.5) * 0.04; R = L * (1 + t.w); G = L * (0.99 + t.w * 0.5); B = L * (0.975 - t.w * 0.2); }
+    else { L = 0.88 * t.v + (cloud - 0.5) * 0.1 - vein * 0.14 + (fine - 0.5) * 0.04; R = L * (0.975 + t.w); G = L * (0.99 + t.w * 0.5); B = L * (1.0 - t.w * 0.2); }
     const jd = band ? Math.min(Math.abs(bu - bandW / 2), Math.abs(bv - bandW / 2)) * MARBLE_M * 100 : edge * 100;   // cm
     const jm = Math.min(1, Math.max(0, (jd - 0.4) / 0.9));
-    const jc = band ? 0.45 : 0.55;
+    const jc = band ? 0.36 : 0.42;
     R = R * jm + jc * (1 - jm); G = G * jm + jc * 0.98 * (1 - jm); B = B * jm + jc * 0.96 * (1 - jm);
     const wear = fbm(nB, u * 6, v * 6, 2), dirt = Math.max(0, wear - 0.58) * 0.45;
     R *= 1 - dirt; G *= 1 - dirt * 1.05; B *= 1 - dirt * 1.12;
@@ -86,23 +86,23 @@ export function marbleTextures(S = 1024) {
 // Gold cladding: gilded copper plates (GOLD_M metres a texture) laid in courses like bricks, each plate a slightly
 // different gold and polish, a little dark in the seams where dust lodges. RGB is a tint multiplied into the metal's
 // gold; A is roughness.
-export const GOLD_M = 1.6;
+export const GOLD_M = 4.8;
 export function goldTextures(S = 512) {
-  const r = rng(1201), nA = noise2(81, 32), nB = noise2(82, 128);
+  const r = rng(1201), nA = noise2(81, 32), nB = noise2(82, 256);
   const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const rows = 8, cols = 6, ch = S / rows, cw = S / cols;
-  const pl = Array.from({ length: rows * (cols + 1) }, () => [0.86 + r() * 0.14, 0.16 + r() * 0.12, r(), r()]);
+  const rows = 24, cols = 18, ch = S / rows, cw = S / cols;
+  const pl = Array.from({ length: rows * (cols + 1) }, () => [0.8 + Math.pow(r(), 0.6) * 0.2, 0.16 + r() * 0.12, r(), r()]);
   for (let y = 0; y < S; y++) {
     const j = Math.floor(y / ch), fy = y - j * ch, off = (j % 2) * 0.5;
     for (let x = 0; x < S; x++) {
       const gx = x / cw + off, i = Math.floor(gx), fx = (gx - i) * cw, p = pl[j * (cols + 1) + (i % cols)];
       const jd = Math.min(fy, ch - fy, fx, cw - fx), m = Math.min(1, Math.max(0, (jd - 0.8) / 2.2));
       const u = x / S, v = y / S, broad = fbm(nA, u * 8, v * 8, 3), fine = fbm(nB, u * 64, v * 64, 2);
-      const tone = p[0] * (0.95 + broad * 0.07) * (0.72 + 0.28 * m);
+      const tone = p[0] * (0.98 + broad * 0.025) * (0.76 + 0.24 * m);
       const k = (y * S + x) * 4;
       // each gilded tile its own tint (photos: some warmer and redder, some paler and greener)
       px[k] = Math.min(255, tone * 255); px[k + 1] = Math.min(255, tone * (0.95 + 0.06 * p[3]) * 255); px[k + 2] = Math.min(255, tone * (0.86 + 0.12 * p[3]) * 255);
-      px[k + 3] = Math.min(255, (p[1] + (1 - m) * 0.15 + (fine - 0.5) * 0.06 + Math.max(0, broad - 0.6) * 0.25) * 255);
+      px[k + 3] = Math.min(255, (p[1] + (1 - m) * 0.15 + (fine - 0.5) * 0.06 + Math.max(0, broad - 0.6) * 0.06) * 255);
       // each plate a little domed (hammered), the seams sunk
       const cx = (fx / cw - 0.5), cy = (fy / ch - 0.5);
       h[y * S + x] = m * (0.8 - (cx * cx + cy * cy) * 0.6) + (fine - 0.5) * 0.04 + (p[2] - 0.5) * 0.05;

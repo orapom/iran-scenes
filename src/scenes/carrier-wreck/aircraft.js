@@ -24,18 +24,52 @@ function paint(g, c) {
 const at = (g, x, y, z, rx = 0, ry = 0, rz = 0) => g.applyMatrix4(new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz, 'XYZ')), new Vector3(1, 1, 1)));
 const box = (sx, sy, sz) => new BoxGeometry(sx, sy, sz);
 
-// a body lofted through elliptical sections [x, halfWidth, halfHeight, yCentre]
-function loft(secs, seg = 14) {
-  const pos = [];
-  const ring = (s) => { const out = []; for (let k = 0; k < seg; k++) { const a = k / seg * Math.PI * 2; out.push([s[0], s[3] + Math.sin(a) * s[2], Math.cos(a) * s[1]]); } return out; };
+// a body lofted through elliptical sections [x, halfWidth, halfHeight, yCentre], with smooth normals (the true normals
+// of each elliptical ring, tilted by the body's taper), so fuselages read round, not faceted
+function loft(secs, seg = 18) {
+  const pos = [], nor = [];
+  const ring = (s, i) => {
+    const a0 = secs[Math.max(0, i - 1)], a1 = secs[Math.min(secs.length - 1, i + 1)];
+    const dx = a1[0] - a0[0] || 1, slopeW = (a1[1] - a0[1]) / dx, slopeH = (a1[2] - a0[2]) / dx;
+    const out = [];
+    for (let k = 0; k < seg; k++) {
+      const a = k / seg * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+      const ny = sn / Math.max(0.02, s[2]), nz = c / Math.max(0.02, s[1]), l = Math.hypot(ny, nz);
+      const nx = -(slopeW * c * c + slopeH * sn * sn);
+      const n = new Vector3(nx, ny / l, nz / l).normalize();
+      out.push({ p: [s[0], s[3] + sn * s[2], c * s[1]], n: [n.x, n.y, n.z] });
+    }
+    return out;
+  };
   const rings = secs.map(ring);
+  const put = (v) => { pos.push(...v.p); nor.push(...v.n); };
   for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < seg; k++) {
     const a = rings[i][k], b = rings[i][(k + 1) % seg], c = rings[i + 1][k], d = rings[i + 1][(k + 1) % seg];
-    pos.push(...a, ...c, ...b, ...b, ...c, ...d);
+    put(a); put(c); put(b); put(b); put(c); put(d);
   }
-  const cap = (r, s, flip) => { for (let k = 0; k < seg; k++) { const a = r[k], b = r[(k + 1) % seg], c = [s[0], s[3], 0]; flip ? pos.push(...a, ...b, ...c) : pos.push(...a, ...c, ...b); } };
+  const cap = (r, s, flip) => { const nn = [flip ? -1 : 1, 0, 0].map((x, j) => j === 0 ? -x : 0); for (let k = 0; k < seg; k++) { const a = r[k], b = r[(k + 1) % seg], c = { p: [s[0], s[3], 0] };
+    for (const v of flip ? [a, b, c] : [a, c, b]) { pos.push(...v.p); nor.push(...nn); } } };
   cap(rings[0], secs[0], false); cap(rings[rings.length - 1], secs[secs.length - 1], true);
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nor, 3));
+  return g;
+}
+// a canopy: dark tinted glass that mirrors the sky on its upper curve (a pale band) and the dark sea low down
+function glassPaint(g) {
+  g = paint(g, DARK); const n = g.attributes.normal, c = g.attributes.color;
+  for (let i = 0; i < n.count; i++) {
+    const up = Math.max(0, n.getY(i)), k = Math.pow(up, 2.5), rim = Math.max(0, 1 - Math.abs(n.getY(i) - 0.55) * 4);
+    c.setXYZ(i, 0.035 + 0.3 * k + 0.25 * rim, 0.05 + 0.36 * k + 0.27 * rim, 0.065 + 0.42 * k + 0.3 * rim);
+  }
+  return g;
+}
+// a charred hulk: every colour burnt towards soot-black, ash-grey and rust, patchily
+function char(g, seed) {
+  const c = g.attributes.color, p = g.attributes.position;
+  for (let i = 0; i < c.count; i++) {
+    const n = Math.sin(p.getX(i) * 1.7 + seed) * Math.sin(p.getZ(i) * 2.3 + seed * 2) * 0.5 + 0.5, h = Math.sin(p.getX(i) * 0.4 + p.getZ(i) * 0.9 + seed * 3) * 0.5 + 0.5;
+    const r = n > 0.62 ? [0.16, 0.09, 0.05] : h > 0.7 ? [0.2, 0.2, 0.19] : [0.035, 0.032, 0.03];
+    c.setXYZ(i, r[0] * (0.8 + 0.4 * h), r[1] * (0.8 + 0.4 * h), r[2] * (0.8 + 0.4 * h));
+  }
   return g;
 }
 // a flat surface (wing, fin, tailplane): planform quad [rootLE, rootTE, tipTE, tipLE] in (x, z), thickness at root and tip
@@ -51,12 +85,12 @@ function slab(p, tr, tt) {
 const wheel = (r, w) => { const g = new CylinderGeometry(r, r, w, 10); g.rotateX(Math.PI / 2); return g; };
 
 // ------------------------------------------------------------------ the strike fighter, wings folded
-export function fighter(folded = true) {
+export function fighter(folded = true, broken = false) {
   const parts = [];
   const Y = 1.75;   // fuselage centre above the deck
   parts.push(paint(loft([[9.15, 0.02, 0.02, Y + 0.05], [8.4, 0.3, 0.3, Y + 0.05], [7.0, 0.55, 0.55, Y + 0.08], [5.2, 0.7, 0.68, Y + 0.12],
     [3.0, 0.95, 0.75, Y + 0.05], [0.5, 1.35, 0.8, Y], [-3.0, 1.45, 0.78, Y], [-6.0, 1.3, 0.62, Y + 0.05], [-8.2, 1.1, 0.5, Y + 0.05], [-9.1, 1.0, 0.42, Y + 0.05]]), GREY));
-  parts.push(paint(loft([[6.6, 0.02, 0.02, Y + 0.55], [5.6, 0.42, 0.42, Y + 0.62], [4.0, 0.5, 0.55, Y + 0.65], [2.6, 0.38, 0.38, Y + 0.58], [1.8, 0.05, 0.05, Y + 0.5]], 12), new Color(0.05, 0.07, 0.08)));   // canopy, a tinted bubble
+  parts.push(glassPaint(loft([[6.6, 0.02, 0.02, Y + 0.55], [5.6, 0.42, 0.42, Y + 0.62], [4.0, 0.5, 0.55, Y + 0.65], [2.6, 0.38, 0.38, Y + 0.58], [1.8, 0.05, 0.05, Y + 0.5]], 16)));   // canopy, a tinted bubble mirroring the sky
   parts.push(paint(at(box(0.08, 0.12, 0.9), 2.4, Y + 0.85, 0), GREYD));   // the canopy frame
   for (const x of [-1.5, -4.5, -7.0]) parts.push(paint(at(box(0.06, 0.03, 2.4 - Math.abs(x) * 0.08), x, Y + 0.8 - Math.abs(x) * 0.02, 0), GREYD));   // panel seams across the spine
   parts.push(paint(at(box(1.6, 0.04, 0.55), 6.2, Y + 0.6, 0, 0, 0, -0.18), new Color(0.12, 0.12, 0.12)));   // the dark radome tip band
@@ -84,8 +118,20 @@ export function fighter(folded = true) {
   // landing gear
   parts.push(paint(at(box(0.18, 1.3, 0.18), 6.3, 0.75, 0), DARK)); parts.push(paint(at(wheel(0.33, 0.25), 6.3, 0.33, 0), BLACK));
   for (const s of [1, -1]) { parts.push(paint(at(box(0.25, 1.2, 0.25), -1.8, 0.75, s * 1.6), DARK)); parts.push(paint(at(wheel(0.48, 0.32), -1.8, 0.48, s * 1.75), BLACK)); }
+  if (broken) {
+    // burnt out: the canopy gone, one outer wing and a fin fallen off, the back broken so the tail sags to the deck,
+    // the nose gear collapsed; all of it charred
+    const keep = parts.filter((g, i) => !BROKEN_DROP.has(i));
+    const tailDown = new Matrix4().makeTranslation(-3.5, Y, 0).multiply(new Matrix4().makeRotationZ(0.13)).multiply(new Matrix4().makeTranslation(3.5, -Y, 0));
+    for (const g of keep) { const p = g.attributes.position; let cx = 0; for (let i = 0; i < p.count; i++) cx += p.getX(i); if (cx / p.count < -3.5) g.applyMatrix4(tailDown); }
+    const all = mergeGeometries(keep); all.rotateZ(-0.06); all.translate(0, -0.3, 0);
+    return char(all, 3.1);
+  }
   return mergeGeometries(parts);
 }
+// the fighter's parts (in the order pushed) that a burnt hulk has lost: the canopy and its frame, the port outer wing,
+// one fin, the nose gear
+const BROKEN_DROP = new Set([1, 2, 19, 21, 23, 24]);
 
 // ------------------------------------------------------------------ the radar plane, wings folded back
 export function radarPlane() {

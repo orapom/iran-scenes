@@ -17,13 +17,13 @@ import { rng } from '../../tex.js';
 const G = 9.81;
 // parked, chained: [type, x, z, heading in degrees (0 = towards the bow)]
 const PARKED = [
-  ['f', 104, 24.5, -135], ['f', 117, 24.5, -135], ['f', 130, 24.5, -135], ['f', 178, 24, -135], ['f', 191, 23.5, -135],
+  ['f', 104, 24.5, -135], ['f', 114.5, 24.5, -135], ['f', 125, 24.5, -135], ['f', 135.5, 24.5, -135], ['f', 178, 24, -135], ['f', 191, 23.5, -135],
   ['f', 204, 23, -135], ['f', 217, 22, -132], ['f', 232, 20, -128],
   ['e', 56, 12, 175], ['h', 64, -6, 95], ['h', 96, 6, 160],
   ['t', 88, 13, 40], ['t', 140, 2, -70], ['c', 70, 4, 10], ['c', 196, 12, 30], ['k', 98, 16, 0],
   ['f', 14, -18, 160], ['f', 28, -22, 165],
   // the starboard row forward of the lifts, tails out over the edge, running on towards the bow (the high side: still dry)
-  ['f', 246, 22.5, -130], ['f', 258, 21, -130], ['f', 270, 19.5, -128], ['f', 282, 17.5, -126], ['f', 294, 15, -124],
+  ['f', 244, 22.8, -130], ['f', 254, 21.5, -130], ['f', 264, 20.2, -128], ['f', 274, 18.8, -127], ['f', 284, 17.2, -126], ['f', 294, 15.2, -124],
   // aft, in the corner behind the island and on the stern
   ['f', 24, 23, -140], ['f', 37, 23.5, -140], ['h', 12, 6, 180], ['f', 40, -12, 170],
   // the street between the island and the landing area
@@ -32,7 +32,7 @@ const PARKED = [
   ['f', 262, 10, 180], ['f', 280, 1, 170], ['f', 298, 12, 190], ['f', 250, -14, 30], ['e', 236, -4, 200], ['t', 270, -10, 60],
   ['f', 304, -10, 200], ['f', 318, -4, 195], ['f', 228, -16, 40], ['f', 288, -14, 30], ['h', 312, 6, 170],
   // the port bow row along the edge, tails out over the catwalk, as the photos from above show every edge packed
-  ['f', 232, -17.5, 120], ['f', 244, -17, 122], ['f', 256, -16.5, 124], ['f', 268, -16, 124], ['f', 280, -15.5, 126], ['f', 292, -15, 126],
+  ['f', 232, -17.5, 120], ['f', 242, -17.1, 122], ['f', 252, -16.7, 124], ['f', 262, -16.3, 124], ['f', 272, -15.9, 126], ['f', 282, -15.5, 126], ['f', 292, -15, 126],
   ['f', 306, 13, -128], ['f', 318, 10, -130], ['h', 228, 24, -100], ['f', 160, 27, -135], ['f', 147, 27.5, -135],
   // a pack in the middle of the deck (as photos from above show them): folded wings over each other, noses in, close together
   ['f', 186, 2, -150], ['f', 192, 8, -148], ['f', 198, 14, -150], ['f', 204, 3, -152], ['f', 210, 9, -150], ['f', 216, 15, -148],
@@ -58,9 +58,9 @@ export function buildCargo(ctx, S) {
   const { U, body, world, underwater, STILL } = S;
   const group = new Group();
   const mat = underwater(new MeshStandardMaterial({ vertexColors: true, color: 0xc4c4c4, roughness: 0.6, metalness: 0.15 }), U, { tag: 'cargo' });
-  const geos = { f: fighter(true), e: radarPlane(), h: helicopter(), t: tractor(), c: crates(), k: canister(), r: raft(), b: fighter(true) };
+  const geos = { f: fighter(true), e: radarPlane(), h: helicopter(), t: tractor(), c: crates(), k: canister(), r: raft(), b: fighter(true, true) };
   // burnt hulks: the same airframe, charred black and rust-brown, lying lower on burst tyres
-  const burnt = new MeshStandardMaterial({ vertexColors: true, color: 0x2a2420, roughness: 0.95, metalness: 0.1 });
+  const burnt = underwater(new MeshStandardMaterial({ vertexColors: true, color: 0xffffff, roughness: 0.95, metalness: 0.05 }), U, { tag: 'burnt' });
 
   // ------------------------------------------------------------ parked (in ship coordinates)
   const m4 = new Matrix4(), q = new Quaternion(), e = new Euler(), v = new Vector3(), one = new Vector3(1, 1, 1);
@@ -68,7 +68,7 @@ export function buildCargo(ctx, S) {
     const list = PARKED.filter((p) => p[0] === type);
     if (!list.length) continue;
     const im = new InstancedMesh(geos[type], type === 'b' ? burnt : mat, list.length);
-    list.forEach((p, i) => im.setMatrixAt(i, m4.compose(v.set(p[1], DECK + (p[6] || 0) - (type === 'b' ? 0.5 : 0), p[2]), q.setFromEuler(e.set(p[4] || 0, MathUtils.degToRad(p[3]), (p[5] || 0) + (type === 'b' ? -0.06 : 0), 'YXZ')), one)));
+    list.forEach((p, i) => im.setMatrixAt(i, m4.compose(v.set(p[1], DECK + (p[6] || 0) - (type === 'b' ? 0.1 : 0), p[2]), q.setFromEuler(e.set(p[4] || 0, MathUtils.degToRad(p[3]), (p[5] || 0) + (type === 'b' ? -0.06 : 0), 'YXZ')), one)));
     body.add(im);
   }
   // their shadows: soft dark ovals on the deck under each, pushed a little away from the sun (no shadow maps here)

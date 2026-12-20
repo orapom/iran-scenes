@@ -2,7 +2,7 @@
 // bond, thick pale lime mortar, burnt and pale bricks, chipped arrises, soot and rain streaks), the grey-cream
 // limestone of the piers and round towers (ashlar courses, tooling, pitting, water stains), and a tiling noise sheet
 // for broad weathering. Albedo in RGB with roughness in A; normals from the relief. Nothing is loaded from files.
-import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace, SRGBColorSpace } from 'three';
+import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, NearestFilter, RGBAFormat, UnsignedByteType, NoColorSpace, SRGBColorSpace } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
 
 function dataTex(px, S, T = S, srgb = false) {
@@ -119,4 +119,30 @@ export function noiseTexture(S = 256) {
     px[k + 2] = fbm(n[2], u * 32, v * 32, 3) * 255; px[k + 3] = fbm(n[3], u * 64, v * 64, 2) * 255;
   }
   return dataTex(px, S);
+}
+
+// One texel per brick (x: bricks along the course, y: courses), 512 x 256 = 123 m x 17 m of wall before it repeats.
+// Sampled with nearest texels up close (every brick its own tone) and through mipmaps far off, so the wall keeps its
+// mottled brick look at any distance instead of fading to one flat colour. Values are display colours (the shader
+// linearises them). Tones from close-ups of the bridge: buff and honey bricks, some pinker, pale lime-washed and grey
+// ones, a few burnt dark ones, and patches of newer, more even brick where the face was repaired.
+export function brickToneTexture() {
+  const SX = 512, SY = 256, r = rng(517), px = new Uint8Array(SX * SY * 4), nP = noise2(71, 16), nQ = noise2(72, 64);
+  const pal = [[0.79, 0.69, 0.57, 40], [0.81, 0.66, 0.56, 14], [0.86, 0.81, 0.71, 12], [0.71, 0.67, 0.61, 11], [0.60, 0.50, 0.42, 6], [0.83, 0.73, 0.56, 12], [0.74, 0.62, 0.52, 5]];
+  const tot = pal.reduce((s, p) => s + p[3], 0);
+  for (let y = 0; y < SY; y++) for (let x = 0; x < SX; x++) {
+    let q = r() * tot, p = pal[0]; for (const c of pal) { if ((q -= c[3]) < 0) { p = c; break; } }
+    const v = 0.9 + 0.2 * r();
+    // repaired patches: newer brick, more even and a little redder
+    const patch = fbm(nP, x / SX * 16, y / SY * 8, 3) > 0.64, mott = 0.94 + 0.12 * fbm(nQ, x / SX * 64, y / SY * 32, 2);
+    const c = patch ? [0.80 * (0.97 + 0.06 * r()), 0.66 * (0.97 + 0.06 * r()), 0.55 * (0.97 + 0.06 * r())] : [p[0] * v, p[1] * v, p[2] * v];
+    const k = (y * SX + x) * 4;
+    const base = [0.79, 0.69, 0.57];
+    for (let j = 0; j < 3; j++) px[k + j] = Math.min(255, (base[j] + (c[j] - base[j]) * 0.7) * mott * 255);
+    px[k + 3] = 255;
+  }
+  const t = new DataTexture(px, SX, SY, RGBAFormat, UnsignedByteType);
+  t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.magFilter = NearestFilter;
+  t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = NoColorSpace; t.needsUpdate = true;
+  return t;
 }

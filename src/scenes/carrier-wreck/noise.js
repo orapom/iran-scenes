@@ -16,6 +16,6 @@ export function noiseTexture(S = 256) {
   }
   const t = new DataTexture(px, S, S, RGBAFormat, UnsignedByteType);
   t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = NoColorSpace; t.needsUpdate = true;
+  t.generateMipmaps = true; t.anisotropy = 2; t.colorSpace = NoColorSpace; t.needsUpdate = true;
   return t;
 }

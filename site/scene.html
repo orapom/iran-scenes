@@ -9,6 +9,113 @@
 </head>
 <body class="scene" data-place="{{id}}">
 <div id="stage"></div>
-<script type="module" src="../assets/scene.js"></script>
+<div id="ld" class="ld" role="progressbar" aria-label="Loading / در حال بارگذاری" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="ld-in">
+    <b lang="fa" dir="rtl">{{fa.place}}</b>
+    <i>{{en.place}}</i>
+    <div class="ld-bar"><span></span></div>
+    <p class="ld-st"><span class="en">Downloading</span><span class="pc">0%</span><span class="fa" lang="fa" dir="rtl">در حال دریافت</span></p>
+  </div>
+</div>
+<script>
+// The loading overlay's first stage, before any module runs: the page's scripts (three.js included) and this place's
+// scene, streamed here with real byte progress; then the page's module starts, and finds them in the browser's cache.
+// src/pages/loading.js takes over for the build and the first frame. Each stage weighs what it really takes: bytes per
+// millisecond as they arrive, and this place's build and first-frame times from earlier visits (localStorage).
+(function () {
+  var el = document.getElementById('ld'), bar = el.querySelector('.ld-bar span'), pc = el.querySelector('.pc');
+  var id = document.body.dataset.place, K = 'iran-scenes.load', now = function () { return performance.now(); };
+  var H = {}; try { H = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  var h = H[id] || {}, avg = H._avg || {};
+  // est: each stage's expected time (ms); got: how much of it is done, in the same ms
+  var L = window.__ld = { t0: now(), K: K, H: H, id: id, p: 0, stage: 'dl', est: { dl: h.dl || 1500, build: h.build || avg.build || 1500, first: h.first || avg.first || 400 }, got: { dl: 0, build: 0, first: 0 }, bytes: 0 };
+  var STAGES = { dl: ['Downloading', 'در حال دریافت'], build: ['Building the scene', 'در حال ساخت صحنه'], first: ['Preparing light and shaders', 'آماده‌سازی نور و سایه'], done: ['Ready', 'آماده'] };
+  L.frac = function () { var e = L.est, g = L.got; return (g.dl + g.build + g.first) / (e.dl + e.build + e.first); };
+  // move the bar to fraction p over ms (a CSS transition runs on the compositor, so it keeps moving while a build blocks
+  // the page); L.at() is where the bar is now, from the same curve on the real clock, so the number always matches it
+  var EASE = [0.25, 0.55, 0.45, 1], A = null;
+  function bez(k) { var a = 0, b = 1, s = k, c = EASE, x;
+    for (var i = 0; i < 24; i++) { s = (a + b) / 2; x = 3 * c[0] * s * (1 - s) * (1 - s) + 3 * c[2] * s * s * (1 - s) + s * s * s; if (x < k) a = s; else b = s; }
+    return 3 * c[1] * s * (1 - s) * (1 - s) + 3 * c[3] * s * s * (1 - s) + s * s * s; }
+  L.at = function () { if (!A) return 0; var k = Math.min(1, (now() - A.t) / A.d); return A.f + (A.p - A.f) * (A.e ? bez(k) : k); };
+  L.to = function (p, ms) {
+    p = Math.min(1, Math.max(L.p, p)); L.p = p; ms = Math.round(ms || 150);
+    A = { f: L.at(), p: p, t: now(), d: Math.max(1, ms), e: ms > 400 };
+    bar.style.transition = 'transform ' + ms + 'ms ' + (A.e ? 'cubic-bezier(' + EASE.join(',') + ')' : 'linear');
+    bar.style.transform = 'scaleX(' + p + ')';
+  };
+  L.setStage = function (s) { L.stage = s; el.dataset.stage = s; el.querySelector('.en').textContent = STAGES[s][0]; el.querySelector('.fa').textContent = STAGES[s][1]; };
+  (function tick() {
+    if (!el.isConnected) return;
+    var v = L.stage === 'done' && L.at() > 0.999 ? 100 : Math.min(99, Math.floor(L.at() * 100 + 1e-6));
+    if (pc.textContent !== v + '%') { pc.textContent = v + '%'; el.setAttribute('aria-valuenow', v); }
+    requestAnimationFrame(tick);
+  })();
+  L.fail = function (err) {
+    if (L.stage === 'done' || L.failed) return; L.failed = true; el.dataset.stage = 'fail';
+    L.p = 0; L.to(L.at(), 1); L.to = function () {};   // the bar stops where it is
+    el.querySelector('.ld-st').innerHTML = '<span class="en">Could not load the scene · <a href="">Retry</a></span><span class="fa" lang="fa" dir="rtl">صحنه بار نشد · <a href="">دوباره</a></span>';
+    var a = el.querySelectorAll('a'); for (var i = 0; i < a.length; i++) a[i].onclick = function (e) { e.preventDefault(); location.reload(); };
+    if (err) console.error(err);
+  };
+  L.setStage('dl');
+
+  var entry = new URL('../assets/scene.js', location.href).href;
+  var files = {}, R = H._r || 3.8, left = 0, started = false;   // R: decoded bytes per compressed byte, learnt
+  var re = /(?:\bfrom|\bimport)\s*"(\.\/[^"]+\.js)"/g;
+  var lre = new RegExp('(?:"' + id + '"|\\b' + id + ')\\s*:\\s*\\(\\)\\s*=>\\s*import\\("(\\./[^"]+\\.js)"\\)');
+  function paint() {
+    if (L.stage !== 'dl') return;
+    var tot = 0, got = 0;
+    for (var u in files) { var f = files[u]; tot += f.exp; got += f.done ? f.exp : Math.min(f.got, f.exp * 0.98); }
+    tot = Math.max(tot, h.bytes || 0);   // the files not found yet: as many bytes as last time
+    var fr = tot ? got / tot : 0, dt = now() - L.t0;
+    if (fr > 0.03) { L.est.dl = dt / fr; L.got.dl = dt; }
+    L.to(L.frac(), 200);
+  }
+  var pending = 0;
+  function get(u, isScene) {
+    if (files[u]) return; var f = files[u] = { got: 0, exp: 0, done: false }; left++;
+    fetch(u, { credentials: 'same-origin' }).then(function (r) {
+      if (!r.ok) throw new Error(r.status + ' ' + u);
+      var n = +r.headers.get('content-length') || 0, enc = r.headers.get('content-encoding');
+      f.exp = n ? (enc && enc !== 'identity' ? n * R : n) : 200000; f.enc = enc && n ? n : 0;
+      if (!r.body || !r.body.getReader) return r.text();
+      var rd = r.body.getReader(), parts = [], dec = new TextDecoder();
+      return (function pump() {
+        return rd.read().then(function (x) {
+          if (x.done) { parts.push(dec.decode()); return parts.join(''); }
+          f.got += x.value.length; parts.push(dec.decode(x.value, { stream: true }));
+          if (!pending) pending = requestAnimationFrame(function () { pending = 0; paint(); });
+          return pump();
+        });
+      })();
+    }).then(function (txt) {
+      f.got = f.exp = txt.length; f.done = true; L.bytes += txt.length;
+      if (f.enc) H._r = Math.round(txt.length / f.enc * 100) / 100;
+      var m, base = u; re.lastIndex = 0;
+      while ((m = re.exec(txt))) get(new URL(m[1], base).href);
+      if (!isScene && (m = lre.exec(txt))) get(new URL(m[1], base).href, true);
+    }).catch(function (e) { console.warn('loading: prefetch', e); }).then(function () { if (!--left) begin(); });
+  }
+  // the page's own module; by now its files are in the cache (if the prefetch failed, it simply fetches them itself)
+  function begin() {
+    if (started) return; started = true;
+    var t = now(); L.est.dl = L.got.dl = t - L.t0; L.tDl = t;
+    L.setStage('build');
+    var e = L.est; L.to((e.dl + 0.92 * e.build) / (e.dl + e.build + e.first), e.build);
+    // one painted frame first, so the bar's transition is on the compositor before the scene's build blocks the page
+    getComputedStyle(bar).transform;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      var s = document.createElement('script'); s.type = 'module'; s.src = entry;
+      s.onerror = function () { L.fail(new Error('could not load ' + entry)); };
+      document.body.appendChild(s);
+    }); });
+  }
+  addEventListener('error', function (e) { if (!e.filename || /\/assets\//.test(e.filename)) L.fail(e.error || e.message); });
+  try { get(entry); setTimeout(function () { if (!started) begin(); }, 60000); } catch (e) { begin(); }
+})();
+</script>
+<noscript><style>.ld{display:none}</style></noscript>
 </body>
 </html>

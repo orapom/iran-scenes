@@ -85,9 +85,23 @@ export function goldMaterial(U, tex, env, o = {}) {
     Object.assign(sh.uniforms, { uLamp: U.uLamp, uGoldFlood: U.uGoldFlood, uFloodY: { value: o.floodY ?? new Vector3(0, 30, 1) }, uRep: { value: o.rep ?? 1 }, tGData: { value: o.data || null }, uGlowCol: o.glowCol ? { value: o.glowCol } : U.uGoldGlow });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vNw;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWq = (modelMatrix * vec4(transformed, 1.0)).xyz; vNw = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp, uRep; uniform vec3 uGoldFlood, uFloodY, uGlowCol; uniform sampler2D tGData; varying vec3 vWq; varying vec3 vNw;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp, uRep; uniform vec3 uGoldFlood, uFloodY, uGlowCol; uniform sampler2D tGData; varying vec3 vWq; varying vec3 vNw; vec3 gFac = vec3(0.5); float gFacK = 0.0;')
       .replace('#include <map_fragment>', m.map ? `vec4 gT = texture2D(map, vMapUv * uRep); diffuseColor.rgb *= gT.rgb;` : 'vec4 gT = vec4(1.0, 1.0, 1.0, 0.25);')
-      .replace('#include <normal_fragment_maps>', m.normalMap ? `{ vec3 mapN = texture2D(normalMap, vNormalMapUv * uRep).xyz * 2.0 - 1.0; mapN.xy *= normalScale; normal = normalize(tbn * mapN); }` : '')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        ${o.facets ? `{
+          // mirror mosaic (aine-kari): small diamond facets of mirror glass set in the gilding, each at its own tilt
+          // and a little different in brightness, so the surface breaks into thousands of glints (c2, c5)
+          vec3 aw = abs(normalize(vNw));
+          vec2 fp = (aw.x > aw.y && aw.x > aw.z) ? vWq.zy : (aw.y > aw.z ? vWq.xz : vWq.xy);
+          vec2 fc = fp / ${o.facets.toFixed(3)}; vec2 fid = floor(vec2(fc.x + fc.y, fc.x - fc.y));
+          gFac = fract(sin(vec3(dot(fid, vec2(12.99, 78.23)), dot(fid, vec2(39.35, 11.13)), dot(fid, vec2(73.1, 27.9)))) * 43758.55);
+          // fade the facets out where one is smaller than ~3 px on screen (no speckle at DPR 1)
+          gFacK = 1.0 - smoothstep(0.18, 0.4, length(fwidth(vWq)) / ${o.facets.toFixed(3)});
+          gFac = mix(vec3(0.5), gFac, gFacK);
+          diffuseColor.rgb *= 0.86 + 0.28 * gFac.z;
+        }` : ''}`)
+      .replace('#include <normal_fragment_maps>', (m.normalMap ? `{ vec3 mapN = texture2D(normalMap, vNormalMapUv * uRep).xyz * 2.0 - 1.0; mapN.xy *= normalScale; normal = normalize(tbn * mapN); }` : '')
+        + (o.facets ? `{ vec3 pw = (gFac - 0.5) * ${(o.facetTilt ?? 0.32).toFixed(2)}; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }` : ''))
       .replace('#include <roughnessmap_fragment>', o.data ? `vec4 gDd = texture2D(tGData, vMapUv); float roughnessFactor = roughness * (0.6 + 1.2 * gDd.g);` : `float roughnessFactor = roughness * (0.55 + 1.6 * gT.a);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         ${o.sides ? '{ float sw = smoothstep(0.6, 0.9, abs(normalize(vNw).x)); reflectedLight.indirectSpecular *= mix(1.0, ' + o.sides.toFixed(2) + ', sw); }' : ''}
@@ -100,7 +114,7 @@ export function goldMaterial(U, tex, env, o = {}) {
           float h = clamp((vWq.y - uFloodY.x) / uFloodY.y, 0.0, 1.0);
           float face = 0.45 + 0.55 * clamp(dot(normalize(vNw), normalize(vec3(-0.15, 0.25, 1.0))), 0.0, 1.0);
           float up = mix(1.0, ${(o.upMin ?? 0.55).toFixed(2)}, h);
-          totalEmissiveRadiance += uLamp * ${(floodK * 0.7).toFixed(3)} * uGoldFlood * diffuseColor.rgb * mix(1.0, face, uFloodY.z) * up * (0.75 + 0.5 * gT.r);
+          totalEmissiveRadiance += uLamp * ${(floodK * 0.7).toFixed(3)} * mix(uGoldFlood * diffuseColor.rgb, vec3(1.2, 0.84, 0.16) * (0.6 + 0.55 * gFac.z), ${(o.white ?? 0).toFixed(2)}) * mix(1.0, face, uFloodY.z) * up * (0.55 + 0.7 * pow(gT.r, 3.0));
           ${o.data ? 'totalEmissiveRadiance += uLamp * gDd.r * uGlowCol * 1.4;' : ''}
         }`);
   };
