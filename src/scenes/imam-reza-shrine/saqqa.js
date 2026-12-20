@@ -42,9 +42,13 @@ export function saqqakhaneh(U, env, goldTex) {
   const corner = (k, r = R) => [Math.cos(a0 + k * Math.PI / 4) * r, Math.sin(a0 + k * Math.PI / 4) * r];
   const gold = goldMaterial(U, goldTex, env, { key: 'gold-sq', rough: 0.14, flood: 1.6, floodY: new Vector3(0.5, 8, 0.4), env: 1.2 });
   // the dome: darker and more mirror-like at night than the lit faces (c5)
-  const goldDome = goldMaterial(U, goldTex, env, { key: 'gold-sqd', color: 0xf0b452, rough: 0.2, flood: 0.55, floodY: new Vector3(6, 3, 0.4), env: 0.95, upMin: 0.4 });
+  // (round 7) c2/c1: its gores read as smooth polished sheets (no plate chequer); the ribs carry the structure
+  const goldDome = goldMaterial(U, null, env, { key: 'gold-sqd', color: 0xf0b452, rough: 0.2, flood: 0.55, floodY: new Vector3(6, 3, 0.4), env: 0.95, upMin: 0.4 });
   const goldSm = goldMaterial(U, null, env, { key: 'gold-sq2', rough: 0.16, flood: 1.6, floodY: new Vector3(0.5, 8, 0.4) });
-  const PL = 0.75, TOP = 5.0;   // the plinth's height; the piers' top
+  // (round 7, c2 x1130-1920, c1, c8 at ~60 px/m): the tile panel round each arch 4.0 m tall, then a gilded relief
+  // zone 0.9 m, the zigzag frieze 1.0 m and the flared eaves; the arches 2.0 m wide (of a 3 m face), springing 1.9 m
+  // over the plinth, apex 3.2 m; the corners gilded, with blue tile colonnettes at the arch jambs
+  const PL = 0.75, TOP = PL + 4.0, UP = 0.5;   // the plinth's height; the tile panels' top; the gilded zone over them
 
   // the raised plinth: a grey-white stone base with a moulded top and a step all round
   const marble = new MeshStandardMaterial({ color: 0xd6d3cb, roughness: 0.35, emissive: new Color(0xb08a5a), emissiveIntensity: 0 });
@@ -57,13 +61,13 @@ export function saqqakhaneh(U, env, goldTex) {
   for (let k = 0; k < N; k++) {
     const [x, z] = corner(k, R - 0.05), ang = a0 + k * Math.PI / 4;
     // c2: slim colonnettes faced in blue tile at the corners with gilded bases and capitals, gold above the arches
-    for (const [w, y0, y1] of [[0.5, PL, PL + 0.3], [0.5, PL + 2.6, TOP - 0.3], [0.62, TOP - 0.3, TOP]]) {
+    for (const [w, y0, y1] of [[0.5, PL, PL + 0.3], [0.46, PL + 2.0, TOP - 0.05], [0.56, PL + 1.88, PL + 2.0]]) {
       const g = new BoxGeometry(w, y1 - y0, w); g.rotateY(-ang + Math.PI / 4); g.translate(x, (y0 + y1) / 2, z); piers.push(g.toNonIndexed());
     }
-    { const c = new CylinderGeometry(0.15, 0.15, 2.3, 10); c.translate(x, PL + 0.3 + 1.15, z); cols.push(c.toNonIndexed()); const k2 = new CylinderGeometry(0.24, 0.17, 0.12, 10); k2.translate(x, PL + 2.54, z); piers.push(k2.toNonIndexed()); }
+    { const c = new CylinderGeometry(0.15, 0.15, 1.58, 10); c.translate(x, PL + 0.3 + 0.79, z); cols.push(c.toNonIndexed()); }
   }
   // the tiled face panels and a gilded moulding round each opening
-  const face = Math.hypot(corner(1)[0] - corner(0)[0], corner(1)[1] - corner(0)[1]), lp = face - 0.5, ph = TOP - PL, archW = lp - 0.9, spring = 2.45;
+  const face = Math.hypot(corner(1)[0] - corner(0)[0], corner(1)[1] - corner(0)[1]), lp = face - 0.5, ph = TOP - PL, archW = lp - 0.45, spring = 1.9;
   const P = facePanel(lp, ph, archW, spring, null), PT = facePanel(lp, ph, archW, spring, PLAQUE);
   // both faces side by side in one texture: u 0-0.5 the plain plaque, 0.5-1 the one with its sign
   const both = (a, b) => { const c = document.createElement('canvas'); c.width = a.width * 2; c.height = a.height; const g = c.getContext('2d'); g.drawImage(a, 0, 0); g.drawImage(b, a.width, 0); return c; };
@@ -92,7 +96,9 @@ export function saqqakhaneh(U, env, goldTex) {
   const cm = new Mesh(mergeGeometries(cols), colM); cm.castShadow = true; G.add(cm);
   // the dark tiled inside (c2: deep blue through every arch), lit warm by its lamps at night
   const inner = new CylinderGeometry(R - 0.42, R - 0.42, TOP - PL, N, 1, true, a0 - Math.PI / 2); inner.translate(0, PL + (TOP - PL) / 2, 0);
-  const innerM = new MeshStandardMaterial({ color: 0x1d2650, roughness: 0.4, side: 1, emissive: new Color(0x6a5030), emissiveIntensity: 0 });
+  const inT = new CanvasTexture(P.ca); inT.colorSpace = SRGBColorSpace; inT.wrapS = RepeatWrapping; inT.repeat.set(8, 1); inT.anisotropy = 4;
+  // c2/c1: through the arches the far side's tiled faces and arches show, in shade
+  const innerM = new MeshStandardMaterial({ map: inT, color: 0x8a9ab8, roughness: 0.4, side: 1, emissive: new Color(0x6a5030), emissiveIntensity: 0 });
   G.add(new Mesh(inner, innerM));
   const gm = new Mesh(mergeGeometries([...piers, ...mould]), gold); gm.castShadow = gm.receiveShadow = true; G.add(gm);
 
@@ -102,7 +108,7 @@ export function saqqakhaneh(U, env, goldTex) {
   const taps = [];
   for (let k = 0; k < 16; k++) { const t = k / 16 * Math.PI * 2; const c = new CylinderGeometry(0.03, 0.03, 0.22, 5); c.rotateZ(Math.PI / 2); c.rotateY(-t); c.translate(Math.cos(t) * 1.65, PL + 0.9, Math.sin(t) * 1.65); taps.push(c.toNonIndexed()); }
   G.add(new Mesh(mergeGeometries(taps), goldSm));
-  const ceil = new CylinderGeometry(R - 0.2, R - 0.2, 0.05, N, 1, false, a0 - Math.PI / 2); ceil.translate(0, TOP + 0.3, 0);
+  const ceil = new CylinderGeometry(R - 0.2, R - 0.2, 0.05, N, 1, false, a0 - Math.PI / 2); ceil.translate(0, TOP + UP + 0.3, 0);
   const ceilM = new MeshStandardMaterial({ color: 0x6b5a32, roughness: 0.5, metalness: 0.6, emissive: new Color(0xffc070), emissiveIntensity: 0 });
   G.add(new Mesh(ceil, ceilM));
 
@@ -115,21 +121,29 @@ export function saqqakhaneh(U, env, goldTex) {
   zz(0.18, 0.52, '#6e5a3a', 0.075); zz(0.18, 0.52, '#fff4d8', 0.03); zz(0.13, 0.47, '#8a7550', 0.02); zz(0.23, 0.57, '#8a7550', 0.02);
   for (const y of [0.06, 0.64]) { fp.fill(rectPts(0, circ, y - 0.025, y + 0.025), '#7a6644', 0, 0.2, 0.5); for (let x = 0.04; x < circ; x += 0.07) { fp.a.fillStyle = '#fff1d0'; fp.a.beginPath(); fp.a.arc(fp.X(x), fp.Y(y), 0.018 * fp.M, 0, 7); fp.a.fill(); } }
   const ft = new CanvasTexture(fp.ca); ft.colorSpace = SRGBColorSpace; ft.wrapS = RepeatWrapping; ft.anisotropy = 8; ft.minFilter = LinearMipmapLinearFilter;
-  const frieze = new CylinderGeometry(R + 0.1, R + 0.1, 1.0, N, 1, true, a0 - Math.PI / 2); frieze.translate(0, TOP + 0.4 + 0.5, 0);
+  const frieze = new CylinderGeometry(R + 0.1, R + 0.1, 1.0, N, 1, true, a0 - Math.PI / 2); frieze.translate(0, TOP + 0.4 + UP + 0.5, 0);
   const frM = goldMaterial(U, { map: ft, normalMap: null }, env, { key: 'gold-sqfr', rough: 0.2, flood: 1.6, floodY: new Vector3(0.5, 8, 0.4) });
   G.add(new Mesh(frieze, frM));
+  // (round 7) the gilded zone between the tile panels and the frieze (c2, c1): embossed gold, a row of framed
+  // oblong panels with a raised lozenge in each
+  { const zp = painter(2048, 128, circ, UP + 0.4, 0, 72); zp.fill(rectPts(0, circ, 0, UP + 0.4), '#e6c890', 0, 0.25, 0.4);
+    const pw = circ / 16; for (let i = 0; i < 16; i++) { const x0 = i * pw; zp.stroke(rectPts(x0 + 0.08, x0 + pw - 0.08, 0.14, UP + 0.26), '#7a6440', 0.035, 0.5); zp.stroke(rectPts(x0 + 0.11, x0 + pw - 0.11, 0.17, UP + 0.23), '#fff3d6', 0.02, 0.5);
+      const cx = x0 + pw / 2, cy = (UP + 0.4) / 2; zp.fill([[cx - 0.4, cy], [cx, cy + 0.25], [cx + 0.4, cy], [cx, cy - 0.25]], '#c9a868', 0, 0.25, 0.5); zp.stroke([[cx - 0.4, cy], [cx, cy + 0.25], [cx + 0.4, cy], [cx, cy - 0.25], [cx - 0.4, cy]], '#fff0cc', 0.025, 0.5); }
+    const zt = new CanvasTexture(zp.ca); zt.colorSpace = SRGBColorSpace; zt.wrapS = RepeatWrapping; zt.anisotropy = 8;
+    const zg = new CylinderGeometry(R + 0.06, R + 0.06, UP + 0.4, N, 1, true, a0 - Math.PI / 2); zg.translate(0, TOP + (UP + 0.4) / 2, 0);
+    G.add(new Mesh(zg, goldMaterial(U, { map: zt, normalMap: null }, env, { key: 'gold-sqz', rough: 0.18, flood: 1.6, floodY: new Vector3(0.5, 8, 0.4) }))); }
   const ent = [];
   const ring = (r0, r1, y0, y1) => { const g = new CylinderGeometry(r1, r0, y1 - y0, N, 1, false, a0 - Math.PI / 2); g.translate(0, (y0 + y1) / 2, 0); ent.push(g.toNonIndexed()); };
-  ring(R + 0.05, R + 0.15, TOP, TOP + 0.4); ring(R + 0.15, R + 0.2, TOP + 0.38, TOP + 0.42);
+  ring(R + 0.05, R + 0.15, TOP + UP, TOP + 0.4 + UP); ring(R + 0.15, R + 0.2, TOP + 0.38 + UP, TOP + 0.42 + UP);
   // c2: the eaves flare out wide over the frieze in a concave sweep (a hood of gilded sheet) with a thin lip
-  ring(R + 0.12, R + 0.3, TOP + 1.4, TOP + 1.55); ring(R + 0.3, R + 0.62, TOP + 1.55, TOP + 1.75); ring(R + 0.62, R + 1.05, TOP + 1.75, TOP + 1.88); ring(R + 1.05, R + 1.08, TOP + 1.88, TOP + 1.96);
-  ring(R + 1.08, R + 0.2, TOP + 1.96, TOP + 2.08);
+  ring(R + 0.12, R + 0.3, TOP + UP + 1.4, TOP + UP + 1.55); ring(R + 0.3, R + 0.62, TOP + UP + 1.55, TOP + UP + 1.75); ring(R + 0.62, R + 1.05, TOP + UP + 1.75, TOP + UP + 1.88); ring(R + 1.05, R + 1.08, TOP + UP + 1.88, TOP + UP + 1.96);
+  ring(R + 1.08, R + 0.2, TOP + UP + 1.96, TOP + UP + 2.08);
   // a short upright skirt at the dome's foot
-  ring(R - 0.25, R - 0.25, TOP + 2.0, TOP + 2.25);
+  ring(R - 0.25, R - 0.25, TOP + UP + 2.0, TOP + UP + 2.25);
   G.add(new Mesh(mergeGeometries(ent), gold));
 
   // the dome: eight ribbed segments, a little bulbous and pointed, and the finial
-  const yd = TOP + 2.25, rd = R - 0.25;
+  const yd = TOP + UP + 2.25, rd = R - 0.25;
   // c2: a broad bulb about 0.38 as high as it is wide, its foot nearly upright, a full shoulder, then a long
   // slightly hollow sweep to a small point; eight shallow ribs
   const key = [[rd, 0], [rd + 0.04, 0.28], [rd - 0.12, 0.75], [rd - 0.5, 1.3], [rd - 1.05, 1.88], [rd - 1.75, 2.4], [rd - 2.45, 2.81], [rd - 3.05, 3.1], [0.2, 3.32], [0.06, 3.4], [0, 3.42]];
@@ -137,16 +151,23 @@ export function saqqakhaneh(U, env, goldTex) {
   const prof = curve.getPoints(48).map((v) => [Math.max(0, v.x), yd + v.y]);
   const dg = new LatheGeometry(prof.map(([r, y]) => new Vector2(r, y)), 128);
   // eight flat-ish facets meeting at sharp ribs (c2), each a touch hollow
-  { const p = dg.attributes.position; for (let i = 0; i < p.count; i++) { const ax = Math.atan2(p.getZ(i), p.getX(i)) - a0 + Math.PI / 8, f = ((ax % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4) - Math.PI / 8; const q = Math.cos(Math.PI / 8) / Math.cos(f) * (1 - 0.035 * Math.cos(f * 4)) / 0.965; p.setX(i, p.getX(i) * q); p.setZ(i, p.getZ(i) * q); }
-    const uv = dg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * Math.PI * rd / GOLD_M, uv.getY(i) * 3.4 / GOLD_M); dg.computeVertexNormals(); }
+  { const p = dg.attributes.position; for (let i = 0; i < p.count; i++) { const ax = Math.atan2(p.getZ(i), p.getX(i)) - a0, f = ((ax % (Math.PI / 4)) + Math.PI / 4) % (Math.PI / 4) - Math.PI / 8; const q = Math.cos(Math.PI / 8) / Math.cos(f) * (1 + 0.045 * Math.cos(f * 4)) / 1.045; p.setX(i, p.getX(i) * q); p.setZ(i, p.getZ(i) * q); }
+    const uv = dg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 4 * Math.PI * rd / GOLD_M, uv.getY(i) * 6.8 / GOLD_M); dg.computeVertexNormals(); }
   const dm = new Mesh(dg, goldDome); dm.castShadow = true; G.add(dm);
+  // the eight ribs standing proud along the gores' joins (c2: sharp bright lines)
+  { const rb = []; for (let k = 0; k < N; k++) { const ang = a0 + k * Math.PI / 4;
+      const q = prof.filter((_, i) => i % 3 === 0).map(([r, y]) => new Vector3(Math.cos(ang) * r * 0.957, y + 0.01, Math.sin(ang) * r * 0.957));
+      rb.push(new TubeGeometry(new CatmullRomCurve3(q), 40, 0.05, 5, false).toNonIndexed()); }
+    G.add(new Mesh(mergeGeometries(rb), goldSm)); }
   const fy = yd + 3.34;
-  const fin = new LatheGeometry([[0.22, fy], [0.25, fy + 0.2], [0.06, fy + 0.35], [0.2, fy + 0.55], [0.2, fy + 0.7], [0.05, fy + 0.85], [0.15, fy + 1.0], [0.15, fy + 1.1], [0.04, fy + 1.22], [0.1, fy + 1.32], [0.03, fy + 1.45], [0.02, fy + 1.8], [0, fy + 1.9]].map(([r, y]) => new Vector2(r, y)), 16);
+  // c2: the finial is a tall stack of balls on thin necks, ~0.8 of the dome's height
+  const fpp = [[0.22, fy], [0.25, fy + 0.15]]; { let yy = fy + 0.25; for (const [rb, hb] of [[0.24, 0.42], [0.21, 0.38], [0.19, 0.34], [0.16, 0.3], [0.13, 0.27], [0.1, 0.24]]) { fpp.push([0.05, yy]); for (let i = 1; i <= 5; i++) { const t = i / 6 * Math.PI; fpp.push([0.05 + Math.sin(t) * rb, yy + (1 - Math.cos(t)) / 2 * hb]); } yy += hb; } fpp.push([0.03, yy + 0.05], [0.02, yy + 0.4], [0, yy + 0.48]); }
+  const fin = new LatheGeometry(fpp.map(([r, y]) => new Vector2(r, y)), 16);
   G.add(new Mesh(fin, goldSm));
 
   // lamps inside (by night) and strings of small lamps looped from the cornice
   const lampM = new MeshBasicMaterial({ color: 0xfff0d0, toneMapped: false, transparent: true, opacity: 0 });
-  const lamps = []; for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2 + 0.2; const s = new SphereGeometry(0.1, 8, 6); s.translate(Math.cos(t) * 2.6, TOP + 0.1, Math.sin(t) * 2.6); lamps.push(s.toNonIndexed()); }
+  const lamps = []; for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2 + 0.2; const s = new SphereGeometry(0.1, 8, 6); s.translate(Math.cos(t) * 2.6, TOP + UP + 0.1, Math.sin(t) * 2.6); lamps.push(s.toNonIndexed()); }
   G.add(new Mesh(mergeGeometries(lamps), lampM));
   // the red lanterns strung in loops from the eaves' corners (c2): small red glass lamps with white caps, lit by night
   const redM = new MeshStandardMaterial({ color: 0xd2321f, roughness: 0.25, emissive: new Color(0xff4a20), emissiveIntensity: 0 });
@@ -157,7 +178,7 @@ export function saqqakhaneh(U, env, goldTex) {
     for (let loop = 0; loop < 2; loop++) {
       const n = 6, prev = [];
       for (let q = 0; q <= n; q++) {
-        const t = (loop + q / n) / 2, y = TOP + 1.9 - Math.sin(Math.PI * q / n) * 0.75 - 0.1;
+        const t = (loop + q / n) / 2, y = TOP + UP + 1.9 - Math.sin(Math.PI * q / n) * 0.75 - 0.1;
         const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (prev.length) wire.push(...prev, x, y, z); prev.length = 0; prev.push(x, y, z);
         if (q === 0 || q === n) continue;
         const g = new CylinderGeometry(0.075, 0.06, 0.16, 6); g.translate(x, y - 0.12, z); reds.push(g.toNonIndexed());

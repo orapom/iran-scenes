@@ -69,7 +69,7 @@ function build(ctx) {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
   scene.add(sun, sun.target);
 
-  if (/[?&]debug=1/.test(location.search)) window.__irs = { T, buildMs: Math.round(performance.now() - t0), sun, U, env, tris: () => renderer.info.render.triangles, calls: () => renderer.info.render.calls };
+  if (/[?&]debug=1/.test(location.search)) window.__irs = { scene, T, buildMs: Math.round(performance.now() - t0), sun, U, env, tris: () => renderer.info.render.triangles, calls: () => renderer.info.render.calls };
 
   const golds = [];
   scene.traverse((o) => { if (o.material && o.material.envMap === env.day && o.material.metalness === 1) golds.push(o.material); });

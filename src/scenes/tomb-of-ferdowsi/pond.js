@@ -74,13 +74,14 @@ export function pond(U, marble) {
     for (let k = 0; k < 90; k++) { lg.fillStyle = `rgba(${110 + q() * 40 | 0},${50 + q() * 30 | 0},30,${0.2 + q() * 0.3})`; lg.beginPath(); lg.arc(q() * 256, q() * 256, 1 + q() * 3, 0, 6.28); lg.fill(); }
     lg.strokeStyle = 'rgba(190,170,90,.7)'; lg.lineWidth = 4; lg.beginPath(); lg.arc(128, 128, 125, 0, 6.28); lg.stroke();
     const lt = new CanvasTexture(lc); lt.colorSpace = SRGBColorSpace; lt.anisotropy = 8;
-    const clusters = [[42.2, 62.5, 2.6, 80], [44.5, 67.5, 2.2, 60], [41.0, 70.2, 1.6, 34], [47.0, 60.0, 1.4, 24], [43.0, 58.4, 1.2, 20], [46.2, 70.8, 1.5, 28]];
+    // r094, r050: tight colonies of small overlapping leaves (0.15-0.3 m), open water between them
+    const clusters = [[42.2, 62.5, 2.0, 190], [44.5, 67.5, 1.7, 150], [41.0, 70.2, 1.2, 80], [47.0, 60.0, 1.1, 60], [43.0, 58.4, 0.9, 45], [46.2, 70.8, 1.1, 65]];
     const L = [];
     for (const [cx, cz, rad, n] of clusters) for (let k = 0; k < n; k++) {
       const a = R(0, 6.28), d = rad * Math.sqrt(r()), x = cx + Math.cos(a) * d * 1.2, z = cz + Math.sin(a) * d * 0.8;
       if (x < P0.x0 + 0.3 || x > P0.x1 - 0.3 || z < P0.z0 + 0.3 || z > P0.z1 - 0.3) continue;
       if (Math.hypot(x - 49.2, z - 65) < 1.7) continue;   // clear round the statue
-      L.push([x, z, R(0.1, 0.24) * (r() < 0.2 ? 0.6 : 1), R(0, 6.28)]);
+      L.push([x, z, R(0.075, 0.15) * (r() < 0.2 ? 0.65 : 1), R(0, 6.28)]);
     }
     const lm = new InstancedMesh(leafG, new MeshStandardMaterial({ map: lt, roughness: 0.38, metalness: 0, side: DoubleSide }), L.length);
     const col = new Color();
@@ -111,7 +112,8 @@ export function pond(U, marble) {
     const gr = jg.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,.85)');
     jg.fillStyle = gr; jg.fillRect(0, 0, 16, 64);
     const jt = new CanvasTexture(jc); jt.colorSpace = SRGBColorSpace;
-    const jet = new Mesh(new CylinderGeometry(0.05, 0.022, 0.55, 10, 1, true).translate(0, 0.275, 0), new MeshBasicMaterial({ map: jt, transparent: true, depthWrite: false, opacity: 0.6, color: 0xe8eef0 }));
+    // r094, r033: a short bubbling jet, wider and broken at its top, not a tall taper
+    const jet = new Mesh(new CylinderGeometry(0.075, 0.03, 0.28, 10, 1, true).translate(0, 0.14, 0), new MeshBasicMaterial({ map: jt, transparent: true, depthWrite: false, opacity: 0.6, color: 0xe8eef0 }));
     jet.position.set(JET[0], P0.water + 0.12, JET[1]); parts.jet = jet;
   }
 
@@ -180,6 +182,10 @@ export function pondPlants() {
   const r = rng(77), R = (a, b) => a + r() * (b - a), L = [];
   for (let z = 45; z < 89; z += R(4.5, 6.5)) L.push({ kind: r() < 0.6 ? 'ash' : 'elm', x: R(57, 59.5), y: 0, z, h: R(13, 17), tint: r() < 0.5 ? [0.17, 0.27, 0.1] : [0.16, 0.25, 0.1], wk: R(0.85, 1.0) });
   for (let z = 41; z < 93; z += R(7, 10)) L.push({ kind: r() < 0.5 ? 'eldar' : 'ash', x: R(63, 68), y: 0, z, h: R(14, 19), tint: [0.1, 0.17, 0.09] });
+  // the same rows run on north past the pond's tomb end and a third stands behind, so the crowns overlap in layers
+  // behind the statue with no lawn horizon showing between them (r050, r092; CODEX 4)
+  for (let z = 20; z < 47; z += R(4.5, 6.5)) L.push({ kind: r() < 0.6 ? 'ash' : 'elm', x: R(56.5, 60), y: 0, z, h: R(13, 17), tint: r() < 0.5 ? [0.17, 0.27, 0.1] : [0.15, 0.24, 0.09], wk: R(0.85, 1.0) });
+  for (let z = 12; z < 95; z += R(5.5, 8)) L.push({ kind: r() < 0.55 ? 'ash' : r() < 0.5 ? 'elm' : 'eldar', x: R(70, 76), y: 0, z, h: R(15, 20), tint: [0.13, 0.21, 0.09] });
   // across the paving toward the terrace, two small clipped trees in pits (r050)
   L.push({ kind: 'ball', x: 31.5, y: 0, z: 26, h: 3.2, tint: [0.18, 0.31, 0.12] }, { kind: 'ball', x: 33.5, y: 0, z: 79.5, h: 3.0, tint: [0.18, 0.31, 0.12] });
   for (const p of L) { p.x += OX; p.z += OZ; }

@@ -18,11 +18,17 @@ import { pond, pondPlants, PD } from './tomb-of-ferdowsi/pond.js';
 // knot, the face, the pen hand and the book), the tomb rising beyond the pond on the left, its pool face and east side.
 // The phone, narrower, keeps him whole on the right and the tomb's near corner on the left.
 const VIEW = {
-  wide: { pos: new Vector3(44.6, 1.6, 37.6), look: new Vector3(36.87, 2.9, 13.82), fov: 58 },
-  tall: { pos: new Vector3(50.3, 1.6, 41.28), look: new Vector3(37.19, 3.0, 19.99), fov: 57 },
+  // round 7: 2 m further west along the pond's south coping, as r050 (IRNA) was taken: he is seen at ~35 deg from his
+  // front (chest, both hands, the book and the face three-quarter), the tomb whole at the far left
+  wide: { pos: new Vector3(42.5, 1.6, 39.5), look: new Vector3(38.0, 3.2, 20.0), fov: 60 },
+  // the phone, too narrow for both at once from there, stands 2 m further east on the same coping: the statue three-quarter
+  // on the right, the tomb's pool face and east side on the left edge
+  tall: { pos: new Vector3(48.5, 1.6, 42), look: new Vector3(39.1, 4.6, 24.3), fov: 66 },
 };
 const CAM = { pos: new Vector3(), look: new Vector3(), fov: 54 };
 export const STATUE = { x: 46.2, z: 30 };
+// he faces west-south-west across his pond toward the main walk: r050, taken from the pond's south-west corner with the
+// tomb at the far left, shows his chest and knees at ~45 deg to the lens, not near profile (was turned 20 deg further west)
 // high on the left over the trees beside the tomb, the side the key light comes from
 const SUN_NDC = [-0.12, 0.76];
 
@@ -39,7 +45,7 @@ function build(ctx) {
   const marble = marbleTextures(1024);
 
   const TB = tomb(U, marble); scene.add(TB.group);
-  const ST = statue(U, { x: STATUE.x, z: STATUE.z, wy: PD.water, yaw: -Math.PI / 2 + 0.25, still: !!ctx.STILL }); scene.add(ST.group);
+  const ST = statue(U, { x: STATUE.x, z: STATUE.z, wy: PD.water, yaw: -Math.PI / 2 + 0.6, still: !!ctx.STILL }); scene.add(ST.group);
   let statueDone = ctx.STILL ? ST.step(1e9) : false;   // a still picture renders once: carve it now
   const PN = pond(U, marble); for (const k of Object.keys(PN.parts)) scene.add(PN.parts[k]);
   let aspect0 = 0;
@@ -58,11 +64,12 @@ function build(ctx) {
   const water = pool(renderer, noise, lightDir, {
     w: POOL.hw * 2, l: POOL.zNear - POOL.zFar, cx: 0, cz: (POOL.zNear + POOL.zFar) / 2, y: POOL.water, step: POOL.rowStep,
     first: posts[0][1] - (POOL.zNear + POOL.zFar) / 2, colStep: POOL.colStep, cols: 2,
-  }, (sc) => { if (!skip.sprites) skip.sprites = sc.children.filter((o) => o.isSprite); return skip.concat(skip.sprites); });
+  }, (sc) => { if (!skip.sprites) skip.sprites = sc.children.filter((o) => o.isSprite); return ST.mirror.fine ? skip.concat(skip.sprites, [ST.mirror.fine]) : skip.concat(skip.sprites); },
+  () => (ST.mirror.coarse ? [ST.mirror.coarse] : []));
   scene.add(water.mesh);
   // the pond's own mirror: dark olive water over a dark floor
   const pondW = pool(renderer, noise, lightDir, { w: PD.x1 - PD.x0, l: PD.z1 - PD.z0, cx: (PD.x0 + PD.x1) / 2, cz: (PD.z0 + PD.z1) / 2, y: PD.water, step: 1000, first: 500, colStep: 1, cols: 0, floor: '#5d6446', deep: '#2b3326', res: 0.32 },
-    (sc) => skip.concat(skip.sprites || []));
+    (sc) => (ST.mirror.fine ? skip.concat(skip.sprites || [], [ST.mirror.fine]) : skip.concat(skip.sprites || [])), () => (ST.mirror.coarse ? [ST.mirror.coarse] : []));
   scene.add(pondW.mesh);
 
   // sunlight with shadows, drawn once, fitted round the tomb and the garden
@@ -88,7 +95,7 @@ function build(ctx) {
     update(t, dt, camera) {
       setView(camera.aspect, camera);
       const o = window.__ferdCam; if (o) { CAM.pos.set(...o.pos); CAM.look.set(...o.look); if (o.fov) { camera.fov = o.fov; camera.updateProjectionMatrix(); } }
-      if (!statueDone && (statueDone = ST.step(t < 0.5 ? 12 : 7))) renderer.shadowMap.needsUpdate = true;
+      if (!statueDone) { const n0 = ST.group.children.length; statueDone = ST.step(t < 0.5 ? 12 : 7); if (statueDone || ST.group.children.length !== n0) renderer.shadowMap.needsUpdate = true; }
       water.update(t); pondW.update(t); PN.update(t); T3.uniforms.uTime.value = t; G.update(t);
     },
     applyColors(col, night) {

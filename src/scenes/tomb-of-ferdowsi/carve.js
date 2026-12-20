@@ -119,8 +119,8 @@ function vnoise(x, y, z) {
 // ops: [{ p, op: 'u' | 's', k }], applied in order. Returns an indexed BufferGeometry with position, normal and a
 // grey 'color' carrying the cavity shading.
 // the same, as a generator that yields now and then so the work can be spread over several frames
-function* meshSteps(ops, { min, max, cell = 0.01, block = 8, ao = [0.015, 0.035, 0.07], aoK = 1.0, pad = 0.01 }) {
-  const nx = Math.ceil((max[0] - min[0]) / cell) + 1, ny = Math.ceil((max[1] - min[1]) / cell) + 1, nz = Math.ceil((max[2] - min[2]) / cell) + 1;
+function* meshSteps(ops, { min, max, cell = 0.01, block = 8, ao = [0.015, 0.035, 0.07], aoK = 1.0, pad = 0.01, layers = 0 }) {
+  const nx = Math.ceil((max[0] - min[0]) / cell) + 1, ny = layers || Math.ceil((max[1] - min[1]) / cell) + 1, nz = Math.ceil((max[2] - min[2]) / cell) + 1;
   const grid = new Float32Array(nx * ny * nz).fill(1);
   const at = (i, j, k) => i + nx * (j + ny * k);
   // expanded bounds per op
@@ -264,9 +264,9 @@ function figureOps() {
 
   // ------------------------------------------------------------------ the seat: a rough-cut block behind and under him
   const rough = (p, amp, f) => displace(p, amp, (x, y, z) => vnoise(x * f, y * f, z * f) * 0.7 + vnoise(x * f * 2.7, y * f * 2.7, z * f * 2.7) * 0.3);
-  U(rough(rbox([0.0, 0.25, -0.17], [0.26, 0.25, 0.19], 0.03), 0.02, 8));
+  U(rough(rbox([0.0, 0.25, -0.17], [0.22, 0.25, 0.18], 0.03), 0.02, 8));
   U(rough(rbox([0.0, 0.08, -0.13], [0.29, 0.08, 0.23], 0.03), 0.022, 7), 0.02);   // its broader foot, a rough step
-  U(rough(rbox([-0.31, 0.15, 0.06], [0.07, 0.15, 0.14], 0.04), 0.02, 11), 0.04);   // a broken lump out by the right leg
+  U(rough(rbox([-0.27, 0.12, -0.02], [0.06, 0.12, 0.12], 0.04), 0.02, 11), 0.04);   // a broken lump out by the right leg
 
   // ------------------------------------------------------------------ legs under the robe
   // thighs, close to horizontal, the knees apart
@@ -320,30 +320,34 @@ function figureOps() {
 
   // ------------------------------------------------------------------ torso: the coat over the robe, a little forward
   const lean = (p) => frame(p, [0, 0.5, -0.08], { pitch: 0.08 });
-  U(lean(ellipsoid([0, 0.16, 0.0], [0.205, 0.17, 0.155])), 0.06);    // the belly and hips
-  U(lean(ellipsoid([0, 0.38, 0.0], [0.21, 0.17, 0.15])), 0.07);    // the chest
-  U(lean(cone([-0.16, 0.455, -0.015], [0.16, 0.455, -0.015], 0.066)), 0.08);   // across the shoulders, broad
+  U(lean(ellipsoid([0, 0.16, 0.0], [0.185, 0.17, 0.14])), 0.06);    // the belly and hips
+  U(lean(ellipsoid([0, 0.39, -0.005], [0.172, 0.17, 0.128])), 0.07);    // the chest, narrow (c1: shoulders 0.29 of the seated height)
+  U(lean(chain([[-0.15, 0.455, -0.02], [-0.07, 0.5, -0.02], [0.07, 0.5, -0.02], [0.15, 0.455, -0.02]], [0.055, 0.06, 0.06, 0.055])), 0.08);   // across the shoulders, sloping
   // the back of the coat falling over the seat
-  U(lean(ellipsoid([0, 0.2, -0.06], [0.21, 0.2, 0.13])), 0.06);
+  U(lean(ellipsoid([0, 0.2, -0.06], [0.19, 0.2, 0.12])), 0.06);
   // the coat open in front: the robe beneath is set back between the lapels
-  S(lean(rbox([0, 0.33, 0.165], [0.085, 0.2, 0.03], 0.02)), 0.015);
+  S(lean(rbox([0, 0.33, 0.145], [0.075, 0.2, 0.03], 0.02)), 0.015);
   // the frog toggles on the robe: a cord loop and a knot each
-  for (const [y, w] of [[0.5, 0.05], [0.42, 0.045], [0.355, 0.042]]) {
-    U(lean(cone([-w, y, 0.135], [w, y, 0.135], 0.008)), 0.004);
-    U(lean(sphere([0.0, y, 0.142], 0.013)), 0.004);
+  for (const [y, w] of [[0.5, 0.045], [0.42, 0.04], [0.355, 0.038]]) {
+    U(lean(cone([-w, y, 0.118], [w, y, 0.118], 0.008)), 0.004);
+    U(lean(sphere([0.0, y, 0.125], 0.013)), 0.004);
   }
   // the sash, wound round the waist in a few thick turns, and its end hanging in front
   const ering = (a, b, y0, z0, r) => ({ f: (x, y, z) => hyp(((x / a) ** 2 + ((z - z0) / b) ** 2) ** 0.5 * 0.5 * (a + b) - 0.5 * (a + b), y - y0) - r, bb: [-a - r, y0 - r, z0 - b - r, a + r, y0 + r, z0 + b + r] });
-  U(lean(displace(ering(0.198, 0.148, 0.245, -0.005, 0.042), 0.005, (x, y, z) => Math.sin(y * 260 + x * 12))), 0.02);
+  U(lean(displace(ering(0.178, 0.134, 0.245, -0.005, 0.042), 0.005, (x, y, z) => Math.sin(y * 260 + x * 12))), 0.02);
   // (its end is tucked in: the hanging flap read as a board between the knees)
   // the shawl: a roll round the back of the neck and two long bands down the lapels over the coat
-  U(frame(torus(0.088, 0.022), [0, 1.05, -0.05], { pitch: -0.35 }), 0.02);
+  U(frame(torus(0.082, 0.026), [0, 1.07, -0.05], { pitch: -0.35 }), 0.02);
+  U(cone([0, 1.04, -0.045], [0, 1.085, -0.04], 0.066, 0.064), 0.01);   // the robe's band collar (c4, c7)
   // (each band a flat fold of cloth, a little wavy, lying on the lapel; his left one reaches down to the book)
   const wav = (ph) => (x, y, z) => Math.sin(y * 30 + x * 60 + ph) * 0.65 + vnoise(x * 40, y * 40, z * 40) * 0.35;
-  U(displace(ribbon([[-0.06, 1.07, 0.0], [-0.1, 1.0, 0.07], [-0.135, 0.88, 0.1], [-0.15, 0.74, 0.115], [-0.155, 0.62, 0.12], [-0.155, 0.52, 0.13]], [0.035, 0.05, 0.06, 0.066, 0.07, 0.07], 0.013,
-    [[0.3, 0.3, 1], [0.15, 0.1, 1], [0.1, 0.05, 1], [0.05, 0, 1], [0.05, -0.1, 1]], 0.008), 0.006, wav(0)), 0.02);
-  U(displace(ribbon([[0.06, 1.07, 0.0], [0.1, 1.0, 0.07], [0.14, 0.88, 0.1], [0.165, 0.76, 0.11], [0.18, 0.66, 0.13]], [0.035, 0.05, 0.058, 0.062, 0.064], 0.013,
-    [[-0.3, 0.3, 1], [-0.15, 0.1, 1], [-0.1, 0.05, 1], [-0.05, 0, 1]], 0.008), 0.006, wav(2)), 0.02);
+  // (c1, s191, c3: two flat bands a hand wide hanging straight down either side of the toggles, standing proud of the
+  // coat; his right one reaches the lap beside the pen hand with a knotted end, his left one runs under the book)
+  U(displace(ribbon([[-0.055, 1.07, 0.0], [-0.085, 1.0, 0.085], [-0.098, 0.88, 0.128], [-0.104, 0.74, 0.146], [-0.108, 0.62, 0.152], [-0.11, 0.53, 0.16]], [0.03, 0.04, 0.042, 0.044, 0.045, 0.046], 0.016,
+    [[0.3, 0.3, 1], [0.1, 0.1, 1], [0.05, 0.05, 1], [0, 0, 1], [0, -0.1, 1]], 0.008), 0.005, wav(0)), 0.014);
+  U(chain([[-0.11, 0.545, 0.165], [-0.112, 0.51, 0.17]], [0.022, 0.018]), 0.01);   // its knotted end
+  U(displace(ribbon([[0.055, 1.07, 0.0], [0.085, 1.0, 0.085], [0.1, 0.88, 0.128], [0.108, 0.76, 0.146], [0.115, 0.66, 0.155]], [0.03, 0.04, 0.042, 0.044, 0.045], 0.016,
+    [[-0.3, 0.3, 1], [-0.1, 0.1, 1], [-0.05, 0.05, 1], [0, 0, 1]], 0.008), 0.005, wav(2)), 0.014);
   // the coat's lapel edges beside the robe
 
   // ------------------------------------------------------------------ arms in wide sleeves, cuffs turned back
@@ -357,9 +361,9 @@ function figureOps() {
     return { f: (x, y, z) => smin(tube.f(x, y, z), rim.f(x, y, z), 0.008), bb: [Math.min(tube.bb[0], rim.bb[0]), Math.min(tube.bb[1], rim.bb[1]), Math.min(tube.bb[2], rim.bb[2]), Math.max(tube.bb[3], rim.bb[3]), Math.max(tube.bb[4], rim.bb[4]), Math.max(tube.bb[5], rim.bb[5])] };
   };
   // his right: the upper arm hanging, the forearm forward and in, the hand at the waist with the pen
-  U(sleeve([[-0.17, 0.96, -0.07], [-0.215, 0.87, -0.06], [-0.23, 0.77, -0.035]], [0.068, 0.076, 0.08], 0.3), 0.05);
-  U(sleeve([[-0.23, 0.77, -0.035], [-0.205, 0.735, 0.06], [-0.178, 0.718, 0.14]], [0.08, 0.078, 0.074], 1.3), 0.04);
-  U(cuff([-0.19, 0.722, 0.115], [-0.172, 0.716, 0.165], 0.068), 0.02);              // the turned-back cuff
+  U(sleeve([[-0.15, 0.96, -0.07], [-0.195, 0.87, -0.06], [-0.212, 0.77, -0.035]], [0.056, 0.064, 0.07], 0.3), 0.05);
+  U(sleeve([[-0.212, 0.77, -0.035], [-0.2, 0.735, 0.06], [-0.178, 0.718, 0.14]], [0.07, 0.068, 0.064], 1.3), 0.04);
+  U(cuff([-0.19, 0.722, 0.115], [-0.172, 0.716, 0.165], 0.062), 0.02);              // the turned-back cuff
   tag = 'rhand';
   {
     const H = (p) => frame(p, [-0.155, 0.712, 0.19], { yaw: 0.55, pitch: 0.15 });
@@ -374,9 +378,9 @@ function figureOps() {
   }
   tag = 'body';
   // his left: the forearm down along the thigh, the hand spread on the book's outer edge
-  U(sleeve([[0.17, 0.96, -0.07], [0.22, 0.86, -0.06], [0.245, 0.75, -0.035]], [0.068, 0.076, 0.08], 2.1), 0.05);
-  U(sleeve([[0.245, 0.75, -0.035], [0.264, 0.68, 0.06], [0.272, 0.63, 0.13]], [0.08, 0.078, 0.074], 0.7), 0.04);
-  U(cuff([0.272, 0.645, 0.105], [0.272, 0.625, 0.155], 0.068), 0.02);
+  U(sleeve([[0.15, 0.96, -0.07], [0.2, 0.86, -0.06], [0.232, 0.75, -0.035]], [0.056, 0.064, 0.07], 2.1), 0.05);
+  U(sleeve([[0.232, 0.75, -0.035], [0.258, 0.68, 0.06], [0.272, 0.63, 0.13]], [0.07, 0.068, 0.064], 0.7), 0.04);
+  U(cuff([0.272, 0.645, 0.105], [0.272, 0.625, 0.155], 0.062), 0.02);
   tag = 'book';
   {
     const H = (p) => frame(p, [0.272, 0.6, 0.18], { yaw: -0.25, pitch: 0.55 });
@@ -391,7 +395,7 @@ function figureOps() {
 
   // ------------------------------------------------------------------ the open book on the left thigh, tipped to the viewer
   {
-    const B = (p) => frame(p, [0.17, 0.556, 0.24], { yaw: -0.15, pitch: 0.24, roll: 0.16 });   // lying on the thigh, tipped out over the knee
+    const BS = 1.3, B = (p) => frame({ f: (x, y, z) => p.f(x / BS, y / BS, z / BS) * BS, bb: p.bb.map((v) => v * BS) }, [0.17, 0.556, 0.24], { yaw: -0.15, pitch: 0.24, roll: 0.16 });   // 1.3x: c1, c5 show a large volume   // lying on the thigh, tipped out over the knee
     // the two leaves: each a thick block of pages curving up from the spine and flattening out
     const leaf = (s) => ({
       f: (x, y, z) => {
@@ -419,33 +423,33 @@ function figureOps() {
   const Hd = (p) => frame(p, HP, HR);
   U(cone([0, 1.03, -0.05], [0, 1.12, -0.03], 0.062, 0.058), 0.03);                         // the neck
   // the skull and the face's mass: a broad forehead, flat in front, full cheeks and a strong jaw under the beard
-  U(Hd(ellipsoid([0, 0.14, -0.012], [0.07, 0.1, 0.092])), 0.0);
+  U(Hd(ellipsoid([0, 0.14, -0.008], [0.068, 0.1, 0.084])), 0.0);
   U(Hd(ellipsoid([0, 0.1, 0.025], [0.064, 0.075, 0.07])), 0.03);
   U(Hd(ellipsoid([0, 0.152, 0.035], [0.062, 0.04, 0.05])), 0.03);                           // the forehead, broad
   for (const s of [-1, 1]) {
     U(Hd(ellipsoid([s * 0.043, 0.103, 0.058], [0.022, 0.017, 0.022])), 0.016);              // the cheekbone
-    U(Hd(ellipsoid([s * 0.039, 0.082, 0.06], [0.027, 0.028, 0.029])), 0.02);                   // the cheek, heavy
+    U(Hd(ellipsoid([s * 0.036, 0.084, 0.055], [0.022, 0.026, 0.027])), 0.02);                   // the cheek, lean under the bone
     U(Hd(ellipsoid([s * 0.07, 0.112, -0.004], [0.011, 0.028, 0.018])), 0.006);              // the ear, under the turban
     // the brow ridge and the heavy brow over it, drawn down toward the nose (the frown of c1)
     U(Hd(chain([[s * 0.007, 0.134, 0.091], [s * 0.026, 0.142, 0.091], [s * 0.048, 0.143, 0.08], [s * 0.06, 0.136, 0.064]], [0.008, 0.009, 0.0085, 0.006])), 0.012);
     U(Hd(chain([[s * 0.01, 0.137, 0.097], [s * 0.028, 0.146, 0.096], [s * 0.05, 0.145, 0.084]], [0.0045, 0.0055, 0.004])), 0.005);
     // the eye: a deep socket under the brow, the eyeball with an incised pupil, a hooded upper lid, a heavy lower lid
     // and the bag under it
-    S(Hd(ellipsoid([s * 0.031, 0.123, 0.09], [0.02, 0.012, 0.014])), 0.012);
-    U(Hd(sphere([s * 0.031, 0.121, 0.068], 0.0128)), 0.003);
+    S(Hd(ellipsoid([s * 0.031, 0.122, 0.09], [0.021, 0.0135, 0.016])), 0.012);
+    U(Hd(sphere([s * 0.031, 0.1185, 0.0685], 0.0142)), 0.003);
     S(Hd(sphere([s * 0.031, 0.1185, 0.0815], 0.0034)), 0.0015);                               // the pupil, drilled, looking down
-    U(Hd(chain([[s * 0.017, 0.1215, 0.08], [s * 0.026, 0.1265, 0.0825], [s * 0.037, 0.1272, 0.0815], [s * 0.047, 0.1225, 0.074]], [0.0036, 0.0055, 0.0055, 0.0034])), 0.005);
-    U(Hd(chain([[s * 0.019, 0.113, 0.08], [s * 0.031, 0.1095, 0.0815], [s * 0.045, 0.1135, 0.074]], [0.0032, 0.0042, 0.0032])), 0.004);
+    U(Hd(chain([[s * 0.017, 0.1222, 0.081], [s * 0.026, 0.1282, 0.0835], [s * 0.037, 0.129, 0.0825], [s * 0.047, 0.1238, 0.0745]], [0.0034, 0.005, 0.005, 0.0032])), 0.004);   // heavy, half over the eye (c4: looking down)
+    U(Hd(chain([[s * 0.019, 0.1115, 0.0805], [s * 0.031, 0.1075, 0.082], [s * 0.045, 0.112, 0.0745]], [0.0026, 0.0034, 0.0026])), 0.004);
     U(Hd(ellipsoid([s * 0.033, 0.103, 0.075], [0.017, 0.0075, 0.007])), 0.006);              // the bag
-    U(Hd(cone([s * 0.0155, 0.0855, 0.097], [s * 0.018, 0.086, 0.089], 0.0105)), 0.005);        // the nostril wing
-    S(Hd(ellipsoid([s * 0.0095, 0.0795, 0.1], [0.005, 0.003, 0.005])), 0.002);          // the nostril
+    U(Hd(cone([s * 0.013, 0.0835, 0.097], [s * 0.016, 0.084, 0.09], 0.0082)), 0.005);        // the nostril wing
+    S(Hd(ellipsoid([s * 0.008, 0.0775, 0.1], [0.004, 0.0025, 0.004])), 0.002);          // the nostril
     S(Hd(chain([[s * 0.023, 0.094, 0.096], [s * 0.033, 0.077, 0.092], [s * 0.039, 0.062, 0.086]], [0.0018, 0.002, 0.0015])), 0.005);   // nose to cheek
       }
-  U(Hd(ellipsoid([0, 0.133, 0.093], [0.009, 0.006, 0.006])), 0.008);                         // knitted at the root of the nose
+  U(Hd(ellipsoid([0, 0.134, 0.092], [0.007, 0.0045, 0.0045])), 0.006);                         // knitted at the root of the nose
   S(Hd(cone([0, 0.134, 0.1], [0, 0.144, 0.099], 0.003)), 0.003);                          // the frown's crease
   // the nose: straight, a broad bridge and a fleshy tip
-  U(Hd(cone([0, 0.131, 0.093], [0, 0.094, 0.109], 0.0085, 0.0115)), 0.01);
-  U(Hd(sphere([0, 0.09, 0.104], 0.0145)), 0.006);
+  U(Hd(cone([0, 0.131, 0.093], [0, 0.09, 0.11], 0.0068, 0.0092)), 0.008);   // long, straight and narrow (c4, c7)
+  U(Hd(sphere([0, 0.0865, 0.1045], 0.0118)), 0.006);
   // the moustache, thick, drooping over the corners of the mouth into the beard, in strands
   const strands = (x, y, z) => Math.sin(Math.atan2(y - 0.075, Math.abs(x)) * 9 + vnoise(x * 40, y * 40, z * 40) * 0.8);
   for (const s of [-1, 1]) U(Hd(displace(chain([[s * 0.003, 0.073, 0.106], [s * 0.016, 0.068, 0.106], [s * 0.026, 0.055, 0.102], [s * 0.031, 0.038, 0.097]], [0.0095, 0.0105, 0.0098, 0.0075]), 0.0005, strands)), 0.009);
@@ -461,12 +465,13 @@ function figureOps() {
     };
     const beard = {
       f: (x, y, z) => {
-        let d = ellipsoid([0, 0.028, 0.052], [0.08, 0.058, 0.056]).f(x, y, z);
-        d = smin(d, ellipsoid([0, -0.002, 0.06], [0.068, 0.032, 0.038]).f(x, y, z), 0.03);
-        for (const s of [-1, 1]) d = smin(d, ellipsoid([s * 0.056, 0.08, 0.02], [0.02, 0.05, 0.045]).f(x, y, z), 0.03);
-        return smax(d, -0.028 - y, 0.012);   // squared off at the end
+        // short and close (c7 profile, c4): from the mouth only ~0.06 down to a blunt point just under the chin
+        let d = ellipsoid([0, 0.04, 0.052], [0.068, 0.052, 0.052]).f(x, y, z);
+        d = smin(d, ellipsoid([0, 0.004, 0.064], [0.045, 0.03, 0.034]).f(x, y, z), 0.03);
+        for (const s of [-1, 1]) d = smin(d, ellipsoid([s * 0.046, 0.068, 0.038], [0.016, 0.034, 0.03]).f(x, y, z), 0.03);
+        return smax(d, -0.022 - y, 0.01);
       },
-      bb: [-0.1, -0.06, -0.025, 0.1, 0.11, 0.12],
+      bb: [-0.1, -0.04, -0.025, 0.1, 0.11, 0.12],
     };
     U(Hd(displace(beard, 0.0052, locks)), 0.012);
   }
@@ -475,8 +480,11 @@ function figureOps() {
   // the front of its right side
   {
     const TP = [0.002, 0.0, -0.016], TR = { roll: -0.13, pitch: -0.05 };
-    const PR = [[0.12, 0.09], [0.15, 0.106], [0.175, 0.11], [0.2, 0.113], [0.225, 0.108], [0.25, 0.094], [0.268, 0.072], [0.282, 0.045], [0.29, 0.018], [0.294, 0.0]];
-    const rAt = (y) => { if (y <= PR[0][0]) return PR[0][1]; for (let i = 1; i < PR.length; i++) if (y <= PR[i][0]) { const [y0, r0] = PR[i - 1], [y1, r1] = PR[i]; const t = (y - y0) / (y1 - y0); return r0 + (r1 - r0) * (t * t * (3 - 2 * t)); } return 0; };
+    const PR = [[0.12, 0.095], [0.15, 0.104], [0.2, 0.109], [0.24, 0.107], [0.262, 0.099], [0.278, 0.082], [0.288, 0.055], [0.293, 0.025], [0.295, 0.0]];   // c4: straight sides, a rounded flat top
+    // c4, c7: the turban only ~1.2x the face's width, close round the head and tall, the face and nose standing well out in
+    // front of it (it was 1.65x): the radius table x0.8
+    const rAt = (y) => 0.8 * rAt0(0.12 + (y - 0.12) / 0.88);   // r8 cmp-f vs c9, c3: the crown 12% lower, rounder
+    const rAt0 = (y) => { if (y <= PR[0][0]) return PR[0][1]; for (let i = 1; i < PR.length; i++) if (y <= PR[i][0]) { const [y0, r0] = PR[i - 1], [y1, r1] = PR[i]; const t = (y - y0) / (y1 - y0); return r0 + (r1 - r0) * (t * t * (3 - 2 * t)); } return 0; };
     // the lower edge round the head: 0.165 over the middle of the brow, 0.15 at the temples, 0.14 behind
     const edgeY = (x, z) => { const a = Math.atan2(x, z + 0.02), c = Math.max(0, Math.cos(a)); return 0.128 + 0.034 * c * c; };
     const band = 0.042;
@@ -485,27 +493,27 @@ function figureOps() {
         const ez = z * 0.96;                          // a little deeper than wide
         const r = Math.hypot(x, ez);
         let d = (r - rAt(y)) * 0.85;
-        d = smax(d, y - 0.294, 0.02);
+        d = smax(d, y - 0.274, 0.02);
         d = smax(d, edgeY(x, z) - y, 0.014);
         // the wraps: rolls across planes tilted down to his left; a crease between each, deepest at the front
         const u = (y + 0.38 * x + 0.06 * z) / band + vnoise(x * 18, y * 9, z * 18) * 0.45, f = u - Math.floor(u);
         const roll = Math.sin(Math.PI * f) * (0.75 + 0.5 * vnoise(Math.floor(u) * 3.1, x * 12, z * 12));
         const front = 0.6 + 0.4 * Math.max(0, z / (r + 1e-6));
         const cloth = vnoise(x * 70, y * 40 + u * 3, z * 70) * 0.4 + Math.sin((x * 0.6 - z) * 90 + u * 2) * 0.15;
-        d -= (roll * 0.0075 - 0.0035) * front * Math.min(1, (0.31 - y) * 30) + cloth * 0.0008;
+        d -= (roll * 0.0075 - 0.0035) * front * Math.min(1, (0.29 - y) * 30) + cloth * 0.0008;
         return d;
       },
-      bb: [-0.13, 0.12, -0.13, 0.13, 0.305, 0.13],
+      bb: [-0.105, 0.12, -0.105, 0.105, 0.285, 0.105],
     };
     const T = (p) => Hd(frame(p, TP, TR));
     U(T(core), 0.012);
     // the folded lower edge over the brow: a roll a little proud of the forehead
     // (its lower edge is the core's own, rounded)
     // the knot: cloth gathered at the front of the right side of the crown, twisted and fanned out upward in four lobes
-    const KB = [-0.036, 0.268, 0.045];
-    U(T(chain([[-0.026, 0.245, 0.05], [-0.034, 0.27, 0.054], [-0.04, 0.29, 0.05]], [0.026, 0.022, 0.017])), 0.014);
+    const KB = [-0.03, 0.248, 0.036];
+    U(T(chain([[-0.022, 0.226, 0.04], [-0.028, 0.252, 0.045], [-0.034, 0.274, 0.042]], [0.028, 0.025, 0.02])), 0.014);
     for (const [ang, h, dz] of [[-0.6, 0.05, -0.006], [-0.2, 0.066, 0.006], [0.2, 0.062, 0.0], [0.6, 0.046, -0.01]]) {
-      const lobe = displace(ellipsoid([0, h * 0.55, 0], [0.012, h * 0.55, 0.026]), 0.0015, (x, y, z) => Math.sin(z * 420));
+      const lobe = displace(ellipsoid([0, h * 0.6, 0], [0.019, h * 0.62, 0.034]), 0.0018, (x, y, z) => Math.sin(z * 380));   // c1, c7: a big fanned tuft
       U(T(frame(lobe, [KB[0] + Math.sin(ang) * 0.006, KB[1] + 0.012, KB[2] + dz], { roll: ang - 0.15, yaw: 0.25 })), 0.006);
     }
   }
@@ -516,9 +524,9 @@ function figureOps() {
   // and the left hand on 4 mm (all at life size)
   const JOBS = {
     body: { min: [-0.48, -0.005, -0.42], max: [0.52, 1.2, 0.72], cell: 0.008, block: 6, ao: [0.012, 0.03, 0.06], aoK: 1.1 },
-    head: { min: [-0.17, 0.98, -0.2], max: [0.17, 1.52, 0.2], cell: 0.0028, block: 6, ao: [0.005, 0.013, 0.03], aoK: 0.85, pad: 0.02 },
+    head: { min: [-0.17, 0.98, -0.2], max: [0.17, 1.52, 0.2], cell: 0.0025, block: 6, ao: [0.005, 0.013, 0.03], aoK: 0.85, pad: 0.02 },
     rhand: { min: [-0.2, 0.66, 0.13], max: [-0.03, 0.77, 0.3], cell: 0.003, block: 6, ao: [0.005, 0.012, 0.028], aoK: 1.0 },
-    book: { min: [-0.05, 0.5, 0.1], max: [0.36, 0.72, 0.44], cell: 0.004, block: 6, ao: [0.005, 0.013, 0.032], aoK: 1.0 },
+    book: { min: [-0.1, 0.48, 0.06], max: [0.42, 0.74, 0.48], cell: 0.0046, block: 6, ao: [0.005, 0.013, 0.032], aoK: 1.0 },
   };
   let OPS = null;
   const widen = (p) => {
@@ -526,9 +534,21 @@ function figureOps() {
     const b = p.bb, m = Math.max(sx(b[1]), sx(b[4]));
     return { f: (x, y, z) => p.f(x / sx(y), y, z), bb: [b[0] * (b[0] < 0 ? m : 1), b[1], b[2], b[3] * (b[3] > 0 ? m : 1), b[4], b[5]] };
   };
-  function* part(name) {
-    OPS = OPS || figureOps().map((o) => (o.tag === 'head' ? o : { ...o, p: widen(o.p) }));
-    return yield* meshSteps(OPS.filter((o) => o.tag === name), JOBS[name]);
+  // a part can be carved in horizontal slices ('head:1/3'), each in its own worker: slice k takes the grid's layers
+  // m_k .. m_(k+1)+1, one layer more than its share, so the surface-nets quads of neighbouring slices meet without a gap
+  // or a doubled face
+  function* part(id) {
+    OPS = OPS || figureOps();
+    // a '~' after the name: a quick coarse version (cells x2.2), shown while the fine one is carved
+    const coarse = id.includes('~'), [name, sl] = id.replace('~', '').split(':'), J0 = JOBS[name];
+    const J = coarse ? { ...J0, cell: J0.cell * 2.2, ao: J0.ao.map((v) => v * 1.6) } : J0;
+    let job = J;
+    if (sl) {
+      const [k, n] = sl.split('/').map(Number), NY = Math.ceil((J.max[1] - J.min[1]) / J.cell) + 1;
+      const m0 = Math.round(k * (NY - 1) / n), m1 = k === n - 1 ? NY - 1 : Math.round((k + 1) * (NY - 1) / n) + 1;
+      job = { ...J, min: [J.min[0], J.min[1] + m0 * J.cell, J.min[2]], max: [J.max[0], J.min[1] + m1 * J.cell, J.max[2]], layers: m1 - m0 + 1 };
+    }
+    return yield* meshSteps(OPS.filter((o) => o.tag === name), job);
   }
   function run(name) { const g = part(name); let r; while (!(r = g.next()).done); return r.value; }
   return { JOBS, part, run };
@@ -536,17 +556,21 @@ function figureOps() {
 
 // carve every part, in Web Workers when the page has them (each part in its own, at the same time), otherwise a slice at
 // a time on the page; calls back with the parts' arrays, in JOBS order
-export function carve(sync = false) {
-  const names = ['body', 'head', 'rhand', 'book'];
+export function carve(sync = false, coarse = false) {
+  // a worker's job is one part or several joined by '+'; the coarse carving runs in only two workers, since the page
+  // starts no more than a few while its own build holds the main thread
+  const jobs = coarse ? ['body~+rhand~+book~', 'head~']
+    : ['body:0/3', 'body:1/3', 'body:2/3', 'head:0/6', 'head:1/6', 'head:2/6', 'head:3/6', 'head:4/6', 'head:5/6', 'rhand', 'book'];
+  const names = jobs.flatMap((j) => j.split('+'));
   if (!sync && typeof Worker !== 'undefined' && typeof Blob !== 'undefined') {
     try {
-      const src = `const K = (${kernel.toString()})();\nonmessage = (e) => { const r = K.run(e.data); postMessage(r, [r.pos.buffer, r.nor.buffer, r.col.buffer, r.idx.buffer]); close(); };`;
+      const src = `const K = (${kernel.toString()})();\nonmessage = (e) => { const rs = e.data.split('+').map((n) => K.run(n)); postMessage(rs, rs.flatMap((r) => [r.pos.buffer, r.nor.buffer, r.col.buffer, r.idx.buffer])); close(); };`;
       const url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
-      const out = new Array(names.length); let left = names.length, failed = false;
-      const state = { done: false, parts: out, step: () => state.done };
-      names.forEach((n, i) => {
+      const out = new Array(jobs.length); let left = jobs.length, failed = false;
+      const state = { done: false, parts: [], step: () => state.done };
+      jobs.forEach((n, i) => {
         const w = new Worker(url);
-        w.onmessage = (e) => { out[i] = e.data; if (--left === 0) { state.done = true; URL.revokeObjectURL(url); } };
+        w.onmessage = (e) => { out[i] = e.data; if (--left === 0) { state.parts = out.flat(); state.done = true; URL.revokeObjectURL(url); } };
         w.onerror = () => { failed = true; };
       w.postMessage(n);
       });

@@ -117,12 +117,12 @@ export function goldTextures(S = 512) {
 export function wornGoldTextures(S = 512) {
   const r = rng(1777), nA = noise2(91, 16), nB = noise2(92, 64);
   const px = new Uint8Array(S * S * 4), n = 24, c = S / n;
-  const tone = Array.from({ length: n * n }, () => 0.92 + r() * 0.08);
+  const tone = Array.from({ length: n * n }, () => 0.95 + r() * 0.05);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const u = x / S, v = y / S, i = Math.floor(x / c), j = Math.floor(y / c);
     const fx = x - i * c, fy = y - j * c, jd = Math.min(fx, c - fx, fy, c - fy), seam = Math.min(1, Math.max(0, (jd - 0.6) / 1.6));
     const broad = fbm(nA, u * 4, v * 4, 4), fine = fbm(nB, u * 32, v * 32, 2);
-    const t = tone[j * n + i] * (0.55 + 0.6 * broad) * (0.93 + 0.1 * fine) * (0.84 + 0.16 * seam);
+    const t = tone[j * n + i] * (0.72 + 0.36 * broad) * (0.95 + 0.07 * fine) * (0.93 + 0.07 * seam);
     const k = (y * S + x) * 4, brown = Math.max(0, 0.55 - broad) * 0.5;
     px[k] = Math.min(255, t * 255); px[k + 1] = Math.min(255, t * (0.93 - brown * 0.3) * 255); px[k + 2] = Math.min(255, t * (0.82 - brown * 0.5) * 255);
     px[k + 3] = Math.min(255, (0.3 + (1 - broad) * 0.35 + (1 - seam) * 0.2) * 255);

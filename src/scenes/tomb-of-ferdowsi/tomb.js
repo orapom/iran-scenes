@@ -23,13 +23,17 @@ import { normalCanvas, blockTone, MARBLE_M } from './tex.js';
 import { PANELS } from './texts.js';
 import { FONT } from './font.js';
 
+// Re-measured round 7 on r048 and d3 (frontal, long lens) against the cube's width over its cornice: cube height 0.77-0.80
+// of it (was 0.72), middle-to-corner column bay 0.55-0.57 of the middle bay (was 0.67), lower attic 0.71-0.72 wide, upper
+// attic 0.42-0.44 wide and 0.098 high (was 0.076), plinth 1.27, widest tier 1.42: the cube 12.7 -> 11.8 m, the tiers
+// below it narrowed with it, the upper attic 1.55 -> 1.85 m (its foot is hidden behind the lower attic's coping)
 export const T = {
   terW: 38, terH: 2.6, terF: 15, terB: -15,
-  ledgeW: 20, ledgeH: 0.55, ledgeF: 10.6,
-  lowW: 18.3, lowH: 1.8,
-  skirtH: 1.05, plinW: 16.4, plinH: 2.35, slab: 0.25,
-  cubeW: 12.7, cubeH: 10,
-  att1W: 9, att1H: 2.3, att2W: 5.5, att2H: 1.55,
+  ledgeW: 18.7, ledgeH: 0.55, ledgeF: 10.6,
+  lowW: 17.1, lowH: 1.8,
+  skirtH: 1.05, plinW: 15.3, plinH: 2.35, slab: 0.25,
+  cubeW: 11.8, cubeH: 10,
+  att1W: 9, att1H: 2.3, att2W: 5.5, att2H: 1.85,
   stairW: 15, steps: 13, rise: 0.2, tread: 0.34,
 };
 // heights
@@ -40,7 +44,7 @@ export const STAIR_Z = T.terF + T.steps * T.tread;   // the foot of the flight
 
 const CH = T.cubeW / 2;
 const COL_IN = 2.65, COL_CORNER = CH - 0.15, COL_H = 7.0, COL_R = 0.36;
-const PANEL = { x: 1.85, y0: 0.55, y1: 6.2 }, EMBLEM = { y0: 6.45, y1: 8.0 };
+const PANEL = { x: 1.85, y0: 0.3, y1: 5.95 }, EMBLEM = { y0: 7.0, y1: 8.48 };   // d3 at 4x: the frame from the columns' bases; the winged figure level with the square panels
 const DENT0 = 8.5;
 
 const box = (xa, xb, ya, yb, za, zb) => { const g = new BoxGeometry(xb - xa, yb - ya, zb - za); g.translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2); return g.toNonIndexed(); };
@@ -64,7 +68,7 @@ function paintFace(front = true) {
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const ca = mk(), cd = mk(), a = ca.getContext('2d'), d = cd.getContext('2d');
   const X = (x) => (x + CH) * P, Yp = (y) => (T.cubeH - y) * P;
-  a.fillStyle = '#bdb5a6'; a.fillRect(0, 0, W, H); d.fillStyle = 'rgb(0,0,90)'; d.fillRect(0, 0, W, H);
+  a.fillStyle = '#b8b5ad'; a.fillRect(0, 0, W, H); d.fillStyle = 'rgb(0,0,90)'; d.fillRect(0, 0, W, H);
   const rgb = (c, k = 1) => `rgb(${Math.round(Math.min(1, c[0] * k) * 255)},${Math.round(Math.min(1, c[1] * k) * 255)},${Math.round(Math.min(1, c[2] * k) * 255)})`;
   const hgt = (h) => `rgb(0,0,${Math.round(h * 255)})`;
   // ashlar courses: a 35 cm base course, then 40 cm courses up to the dentils, then the frieze course
@@ -79,11 +83,11 @@ function paintFace(front = true) {
       d.fillStyle = hgt(0.8); d.fillRect(X(x) + 1, Yp(y1) + 1, w * P - 2, (y1 - y0) * P - 2);
       // veins and cloudy stains inside the block
       for (let k = 0; k < 3; k++) {
-        a.strokeStyle = `rgba(${r() < 0.6 ? '150,130,110' : '240,235,225'},${R(0.08, 0.2)})`; a.lineWidth = R(0.6, 1.6);
+        a.strokeStyle = `rgba(${r() < 0.6 ? '128,128,124' : '244,242,236'},${R(0.08, 0.22)})`; a.lineWidth = R(0.6, 1.6);
         a.beginPath(); let vx = X(x + R(0, w)), vy = Yp(y1 - R(0, y1 - y0)); a.moveTo(vx, vy);
         for (let s = 0; s < 6; s++) { vx += R(-8, 14); vy += R(-5, 5); a.lineTo(vx, vy); } a.stroke();
       }
-      for (let k = 0; k < 6; k++) { a.fillStyle = `rgba(${r() < 0.5 ? '170,140,110' : '250,246,236'},${R(0.04, 0.1)})`; a.beginPath(); a.ellipse(X(x + R(0, w)), Yp(R(y0, y1)), R(4, 30), R(2, 10), 0, 0, 6.28); a.fill(); }
+      for (let k = 0; k < 6; k++) { a.fillStyle = `rgba(${r() < 0.5 ? '160,150,138' : '250,248,242'},${R(0.04, 0.1)})`; a.beginPath(); a.ellipse(X(x + R(0, w)), Yp(R(y0, y1)), R(4, 30), R(2, 10), 0, 0, 6.28); a.fill(); }
       x += w;
     }
   }
@@ -111,36 +115,73 @@ function paintFace(front = true) {
     a.strokeStyle = 'rgba(120,104,86,.55)'; a.lineWidth = 1.4; for (const [ox, oy] of [[0.17, 0], [-0.17, 0], [0, 0.17], [0, -0.17]]) { a.beginPath(); a.arc(X(cx + ox), Yp(cy + oy), 0.2 * P, 0, 6.28); a.stroke(); }
     for (const [g, col] of [[a, 'rgba(38,32,28,.95)'], [d, hgt(0.05)]]) { g.fillStyle = col; for (const [ox, oy] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) { g.beginPath(); g.ellipse(X(cx + ox), Yp(cy + oy), (ox ? 0.09 : 0.055) * P, (oy ? 0.09 : 0.055) * P, 0, 0, 6.28); g.fill(); } g.beginPath(); g.arc(X(cx), Yp(cy), 0.05 * P, 0, 6.28); g.fill(); }
   } else {
-    const cx = 0, cy = (EMBLEM.y0 + EMBLEM.y1) / 2 + 0.05, span = 1.75;
-    sunk(-2.0, 2.0, EMBLEM.y0 - 0.12, EMBLEM.y1 + 0.12, 0.08, [0.88, 0.84, 0.76]);
-    const lit = 'rgba(250,246,238,.9)', dark = 'rgba(110,95,78,.6)';
-    for (const s of [-1, 1]) {
-      for (let row = 0; row < 3; row++) {
-        const len = span * (1 - row * 0.12), y = cy + 0.12 - row * 0.12;
-        for (let f = 0; f < 11; f++) {
-          const t = f / 10, x0 = cx + s * (0.35 + t * (len - 0.35)), x1 = x0 + s * 0.04;
-          const top = y + 0.12 * (1 - Math.pow(t, 2)) + (row === 0 ? 0.08 * t : 0), bot = top - 0.16 - row * 0.02;
-          for (const [g, col] of [[a, lit], [d, hgt(0.98 - row * 0.05)]]) { g.fillStyle = col; g.beginPath(); g.moveTo(X(x0), Yp(top)); g.lineTo(X(x1 + s * (len / 11) * 0.8), Yp(top - 0.03)); g.lineTo(X(x1 + s * (len / 11) * 0.6), Yp(bot)); g.lineTo(X(x0), Yp(bot + 0.02)); g.closePath(); g.fill(); }
-          a.strokeStyle = dark; a.lineWidth = 1; a.beginPath(); a.moveTo(X(x0), Yp(top)); a.lineTo(X(x0), Yp(bot + 0.02)); a.stroke();
-        }
+    // the winged figure (front.jpg at 3x, shots/r8/farav.jpg; big_s141, faces.jpg): cut in low relief straight on a smooth
+    // slab spanning the bay between the middle pilasters, no frame round it. Drawn from the photo's outline, in its
+    // pixels (k m each, the ring's centre at 432,200): long straight wings of three tiers of fine feathers whose tips turn
+    // down, a ring, the bearded figure in profile facing left with a crenellated crown, one hand forward holding a small
+    // ring, a fanned tail of three tiers under the ring, and two streamers curling out into scrolls
+    const k = 0.004535, cx = 0, cy = 7.72, R0 = 432, C0 = 200;
+    const px = (x) => X(cx + (x - R0) * k), py = (y) => Yp(cy + (C0 - y) * k);
+    // the smooth slab behind it: one block from pilaster to pilaster, no joints
+    const sl = [0.925, 0.915, 0.885];
+    a.fillStyle = rgb(sl); a.fillRect(X(-2.17) + 1, Yp(EMBLEM.y1) + 1, 4.34 * P - 2, (EMBLEM.y1 - EMBLEM.y0) * P - 2);
+    d.fillStyle = hgt(0.8); d.fillRect(X(-2.17) + 1, Yp(EMBLEM.y1) + 1, 4.34 * P - 2, (EMBLEM.y1 - EMBLEM.y0) * P - 2);
+    for (let q = 0; q < 4; q++) { a.strokeStyle = `rgba(130,130,126,${R(0.08, 0.16)})`; a.lineWidth = R(0.6, 1.4); a.beginPath(); let vx = X(R(-2.1, 2.1)), vy = Yp(R(EMBLEM.y0, EMBLEM.y1)); a.moveTo(vx, vy); for (let t = 0; t < 8; t++) { vx += R(-6, 16); vy += R(-6, 6); a.lineTo(vx, vy); } a.stroke(); }
+    const poly = (g, pts, mirror = false) => { g.beginPath(); pts.forEach(([x, y], i) => { const xx = mirror ? 2 * R0 - x : x; if (i) g.lineTo(px(xx), py(y)); else g.moveTo(px(xx), py(y)); }); g.closePath(); };
+    const relief = 'rgb(240,238,232)', line = 'rgba(105,100,92,.55)', H1 = hgt(0.96), Hl = hgt(0.86);
+    const both = (draw) => { for (const [g, fill] of [[a, relief], [d, H1]]) { g.save(); g.fillStyle = fill; draw(g); g.restore(); } };
+    const lines = (draw, w = 1) => { for (const [g, st, lw] of [[a, line, w], [d, Hl, w * 1.5]]) { g.save(); g.strokeStyle = st; g.lineWidth = lw; draw(g); g.restore(); } };
+    // wings
+    const WING = [[470, 152], [826, 150], [836, 160], [831, 178], [813, 195], [790, 203], [700, 212], [600, 225], [520, 238], [478, 244]];
+    for (const m of [false, true]) {
+      const mx = (x) => (m ? 2 * R0 - x : x);
+      both((g) => { poly(g, WING, m); g.fill(); });
+      lines((g) => {
+        poly(g, WING, m); g.clip();
+        // the tiers: two boundaries rising toward the tip
+        for (const [x0, y0, xc, yc, x1, y1] of [[478, 174, 640, 178, 770, 152], [480, 206, 680, 206, 815, 170]]) { g.beginPath(); g.moveTo(px(mx(x0)), py(y0)); g.quadraticCurveTo(px(mx(xc)), py(yc), px(mx(x1)), py(y1)); g.stroke(); }
+        // the feathers: fine strokes across each tier, leaning out
+        for (let x = 480; x < 836; x += 6.5) { g.beginPath(); g.moveTo(px(mx(x)), py(150)); g.lineTo(px(mx(x + 10)), py(250)); g.stroke(); }
+        poly(g, WING, m); g.stroke();
+      }, 0.9);
+    }
+    // the tail under the ring
+    const TAIL = [[400, 238], [466, 238], [492, 330], [374, 330]];
+    both((g) => { poly(g, TAIL); g.fill(); });
+    lines((g) => { poly(g, TAIL); g.clip(); for (const y of [268, 299]) { g.beginPath(); g.moveTo(px(370), py(y)); g.lineTo(px(496), py(y)); g.stroke(); } for (let x = 376; x < 492; x += 6) { g.beginPath(); g.moveTo(px(433 + (x - 433) * 0.55), py(238)); g.lineTo(px(x), py(330)); g.stroke(); } poly(g, TAIL); g.stroke(); });
+    // the streamers, each a band ending in a scroll
+    for (const m of [false, true]) {
+      const mx = (x) => (m ? 2 * R0 - x : x);
+      for (const [g, st, lw] of [[a, relief, 9 * k * P], [d, H1, 9 * k * P]]) {
+        g.save(); g.strokeStyle = st; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(px(mx(404)), py(232));
+        g.bezierCurveTo(px(mx(375)), py(250), px(mx(345)), py(270), px(mx(330)), py(298)); g.bezierCurveTo(px(mx(322)), py(318), px(mx(300)), py(318), px(mx(306)), py(302));
+        g.bezierCurveTo(px(mx(310)), py(292), px(mx(322)), py(296), px(mx(318)), py(304)); g.stroke(); g.restore();
       }
-      // streamers curling down
-      for (const [g, col, lw] of [[a, lit, 4], [d, hgt(0.95), 4]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(X(cx + s * 0.2), Yp(cy - 0.12)); g.bezierCurveTo(X(cx + s * 0.55), Yp(cy - 0.3), X(cx + s * 0.75), Yp(cy - 0.45), X(cx + s * 0.55), Yp(cy - 0.6)); g.stroke(); }
+      lines((g) => { g.beginPath(); g.moveTo(px(mx(404)), py(232)); g.bezierCurveTo(px(mx(375)), py(250), px(mx(345)), py(270), px(mx(330)), py(298)); g.stroke(); }, 0.7);
     }
-    // tail: fanned feathers below the ring
-    for (let f = -4; f <= 4; f++) for (const [g, col] of [[a, lit], [d, hgt(0.93)]]) { g.fillStyle = col; g.beginPath(); g.moveTo(X(cx + f * 0.025), Yp(cy - 0.1)); g.lineTo(X(cx + f * 0.07 - 0.03), Yp(cy - 0.55)); g.lineTo(X(cx + f * 0.07 + 0.03), Yp(cy - 0.55)); g.closePath(); g.fill(); }
-    // ring and figure
-    for (const [g, col, h] of [[a, lit, 1], [d, hgt(1), 1]]) {
-      g.strokeStyle = col; g.lineWidth = 0.07 * P; g.beginPath(); g.arc(X(cx), Yp(cy), 0.2 * P, 0, 6.28); g.stroke();
-      g.fillStyle = col; g.beginPath(); g.ellipse(X(cx), Yp(cy + 0.36), 0.11 * P, 0.24 * P, 0, 0, 6.28); g.fill();
-      g.beginPath(); g.arc(X(cx), Yp(cy + 0.66), 0.08 * P, 0, 6.28); g.fill();
-      g.fillRect(X(cx - 0.05), Yp(cy + 0.82), 0.1 * P, 0.1 * P);
-    }
-    a.strokeStyle = dark; a.lineWidth = 1.2; a.beginPath(); a.arc(X(cx), Yp(cy), 0.24 * P, 0.2, 2.9); a.stroke();
+    // the ring
+    for (const [g, st] of [[a, relief], [d, hgt(0.99)]]) { g.save(); g.strokeStyle = st; g.lineWidth = 10 * k * P; g.beginPath(); g.arc(px(432), py(198), 42 * k * P, 0, 6.283); g.stroke(); g.restore(); }
+    lines((g) => { for (const rr of [37, 47]) { g.beginPath(); g.arc(px(432), py(198), rr * k * P, 0, 6.283); g.stroke(); } });
+    // the figure: crown, head in profile to the left, long beard, robed body rising out of the ring
+    const FIG = [[411, 62], [410, 43], [416, 50], [421, 40], [426, 49], [431, 39], [436, 49], [441, 40], [446, 49], [452, 43], [452, 62], [459, 78], [458, 98],
+      [466, 112], [471, 140], [469, 172], [462, 196], [446, 214], [420, 214], [404, 196], [400, 168], [404, 140], [403, 128], [400, 104], [404, 92], [400, 86], [397, 79], [406, 70]];
+    both((g) => { poly(g, FIG); g.fill(); });
+    lines((g) => {
+      poly(g, FIG); g.stroke();
+      g.beginPath(); g.moveTo(px(411), py(62)); g.lineTo(px(452), py(62)); g.stroke();                       // the crown's band
+      g.beginPath(); g.arc(px(415), py(73), 2.2 * k * P, 0, 6.283); g.stroke();                              // the eye
+      for (let y = 96; y < 128; y += 5) { g.beginPath(); g.moveTo(px(404), py(y)); g.lineTo(px(422), py(y + 3)); g.stroke(); }   // the beard's rows of curls
+      for (let y = 66; y < 98; y += 6) { g.beginPath(); g.moveTo(px(446), py(y)); g.lineTo(px(457), py(y + 4)); g.stroke(); }    // the hair's curls at the nape
+      for (let x = 410; x < 466; x += 8) { g.beginPath(); g.moveTo(px(x + 4), py(140)); g.lineTo(px(x), py(210)); g.stroke(); }  // the robe's folds
+    }, 0.8);
+    // the arm reaching forward and the small ring in the hand
+    for (const [g, st] of [[a, relief], [d, H1]]) { g.save(); g.strokeStyle = st; g.lineCap = 'round'; g.lineWidth = 11 * k * P; g.beginPath(); g.moveTo(px(418), py(136)); g.quadraticCurveTo(px(395), py(150), px(378), py(149)); g.stroke();
+      g.lineWidth = 5 * k * P; g.beginPath(); g.arc(px(366), py(150), 11 * k * P, 0, 6.283); g.stroke(); g.restore(); }
+    lines((g) => { g.beginPath(); g.moveTo(px(418), py(142)); g.quadraticCurveTo(px(395), py(156), px(378), py(155)); g.stroke(); }, 0.7);
   }
-  // a square sunk panel over every capital, and a smaller one either side of the emblem in the corner bays
-  for (const xc of [-COL_CORNER + 0.15, -COL_IN, COL_IN, COL_CORNER - 0.15]) sunk(xc - 0.48, xc + 0.48, 7.2, 8.25, 0.1, [0.9, 0.86, 0.79]);
-  for (const s of [-1, 1]) sunk(s * 4.35 - 0.9, s * 4.35 + 0.9, 6.85, 8.25, 0.12, [0.9, 0.86, 0.79]);
+  // a square sunk panel over every capital
+  for (const xc of [-COL_IN, COL_IN]) sunk(xc - 0.48, xc + 0.48, 7.2, 8.25, 0.1, [0.9, 0.86, 0.79]);
+  // (no panels in the corner bays: plain ashlar there in every photo, faces.jpg, big_s141, front.jpg)
   // the frieze course above the dentils: a faint guilloche band
   for (let x = -CH; x < CH; x += 0.32) { a.strokeStyle = 'rgba(120,105,88,.35)'; a.lineWidth = 1.2; a.beginPath(); a.arc(X(x + 0.16), Yp(9.05), 0.11 * P, 0, 6.28); a.stroke(); d.strokeStyle = hgt(0.9); d.lineWidth = 2; d.beginPath(); d.arc(X(x + 0.16), Yp(9.05), 0.11 * P, 0, 6.28); d.stroke(); }
   // weathering painted in: darker grime just above the base course and under the panel sill, rain streaks
@@ -219,7 +260,7 @@ function paintPlinth(front = true) {
   const ca = mk(), cd = mk(), a = ca.getContext('2d'), d = cd.getContext('2d');
   const X = (x) => (x + T.plinW / 2) * P, Yp = (y) => (Hm - y) * P, hgt = (h) => `rgb(0,0,${Math.round(h * 255)})`;
   const rgb = (c, k = 1) => `rgb(${Math.round(Math.min(1, c[0] * k) * 255)},${Math.round(Math.min(1, c[1] * k) * 255)},${Math.round(Math.min(1, c[2] * k) * 255)})`;
-  a.fillStyle = '#bdb5a6'; a.fillRect(0, 0, W, H); d.fillStyle = 'rgb(0,0,90)'; d.fillRect(0, 0, W, H);
+  a.fillStyle = '#b8b5ad'; a.fillRect(0, 0, W, H); d.fillStyle = 'rgb(0,0,90)'; d.fillRect(0, 0, W, H);
   for (const [y0, y1] of [[0, 0.45], [0.45, 0.95], [0.95, 2.35]]) {
     let x = -T.plinW / 2 - R(0, 1);
     while (x < T.plinW / 2) { const w = y0 > 0.9 ? R(1.6, 2.6) : R(0.7, 1.7), c = blockTone(r); a.fillStyle = rgb(c); a.fillRect(X(x) + 1, Yp(y1) + 1, w * P - 2, (y1 - y0) * P - 2); d.fillStyle = hgt(0.8); d.fillRect(X(x) + 1, Yp(y1) + 1, w * P - 2, (y1 - y0) * P - 2); x += w; }
@@ -227,10 +268,10 @@ function paintPlinth(front = true) {
   // the band: a framed strip 1.0 m high between two rows of small carved rosettes
   const by0 = 1.12, by1 = 2.12;
   if (front) {
-    a.fillStyle = 'rgba(232,224,208,.6)'; a.fillRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
-    a.strokeStyle = 'rgba(110,96,80,.6)'; a.lineWidth = 2; a.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
-    d.strokeStyle = hgt(0.95); d.lineWidth = 4; d.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
-    for (const yb of [by0 + 0.06, by1 - 0.06]) for (let x = -7.5; x < 7.5; x += 0.16) for (const [g, col, lw] of [[a, 'rgba(110,96,80,.45)', 1.2], [d, hgt(0.85), 2]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(X(x + 0.08), Yp(yb), 0.045 * P, 0, 6.28); g.stroke(); }
+    a.fillStyle = 'rgba(232,224,208,.6)'; a.fillRect(X(-T.plinW / 2 + 0.6), Yp(by1), (T.plinW - 1.2) * P, (by1 - by0) * P);
+    a.strokeStyle = 'rgba(110,96,80,.6)'; a.lineWidth = 2; a.strokeRect(X(-T.plinW / 2 + 0.6), Yp(by1), (T.plinW - 1.2) * P, (by1 - by0) * P);
+    d.strokeStyle = hgt(0.95); d.lineWidth = 4; d.strokeRect(X(-T.plinW / 2 + 0.6), Yp(by1), (T.plinW - 1.2) * P, (by1 - by0) * P);
+    for (const yb of [by0 + 0.06, by1 - 0.06]) for (let x = -T.plinW / 2 + 0.7; x < T.plinW / 2 - 0.7; x += 0.16) for (const [g, col, lw] of [[a, 'rgba(110,96,80,.45)', 1.2], [d, hgt(0.85), 2]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(X(x + 0.08), Yp(yb), 0.045 * P, 0, 6.28); g.stroke(); }
   }
   for (let k = 0; k < 160; k++) { const x = R(-8.2, 8.2), y = R(0.3, 2.3), l = R(0.2, 1.2); const g = a.createLinearGradient(0, Yp(y), 0, Yp(y - l)); g.addColorStop(0, `rgba(90,80,66,${R(0.05, 0.12)})`); g.addColorStop(1, 'rgba(90,80,66,0)'); a.fillStyle = g; a.fillRect(X(x), Yp(y), R(1, 4), l * P); }
   const map = new CanvasTexture(ca); map.colorSpace = SRGBColorSpace; map.anisotropy = 8; map.minFilter = LinearMipmapLinearFilter;
@@ -284,13 +325,14 @@ export function tombPatch(m, U, key, k = 1) {
 // ---------------------------------------------------------------------------------------------- the column
 // a Persepolitan column 7 m high: square plinth, torus, plain lower shaft, fluted upper shaft, bell, volute block, and
 // the double bull capital (two bull foreparts back to back along the wall)
-function columnGeometry() {
-  const parts = [];
+function columnGeometry(extra = 0) {
+  // extra: a longer shaft (the corner columns run up to the entablature, d3 at 4x); everything above the shaft rises with it
+  const parts = [], up = (g) => { g.translate(0, extra, 0); return g; };
   parts.push(box(-0.5, 0.5, 0, 0.25, -0.5, 0.5));
   parts.push(new LatheGeometry([[0, 0.25], [0.5, 0.25], [0.52, 0.32], [0.5, 0.42], [0.42, 0.5], [0.4, 0.56], [0.37, 0.6], [0, 0.6]].map(([x, y]) => new Vector2(x, y)), 20).toNonIndexed());
   // shaft with 24 flutes above 1.6 m
   {
-    const g = new CylinderGeometry(COL_R * 0.94, COL_R, 4.3, 48, 12, true); g.translate(0, 0.6 + 2.15, 0);
+    const g = new CylinderGeometry(COL_R * 0.94, COL_R, 4.3 + extra, 48, 12 + Math.round(extra * 3), true); g.translate(0, 0.6 + (4.3 + extra) / 2, 0);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), rr = Math.hypot(x, z);
@@ -301,28 +343,28 @@ function columnGeometry() {
     g.computeVertexNormals(); parts.push(g.toNonIndexed());
   }
   // bell (an upturned palm crown), collar and the volute block
-  parts.push(new LatheGeometry([[0.36, 4.9], [0.4, 4.95], [0.36, 5.0], [0.38, 5.1], [0.47, 5.25], [0.53, 5.38], [0.5, 5.45], [0.4, 5.48], [0, 5.48]].map(([x, y]) => new Vector2(x, y)), 24).toNonIndexed());
-  parts.push(box(-0.33, 0.33, 5.48, 6.22, -0.3, 0.3));
+  parts.push(...[new LatheGeometry([[0.36, 4.9], [0.4, 4.95], [0.36, 5.0], [0.38, 5.1], [0.47, 5.25], [0.53, 5.38], [0.5, 5.45], [0.4, 5.48], [0, 5.48]].map(([x, y]) => new Vector2(x, y)), 24).toNonIndexed()].map(up));
+  parts.push(...[box(-0.33, 0.33, 5.48, 6.22, -0.3, 0.3)].map(up));
   for (const s of [-1, 1]) {   // the paired vertical volutes
-    const v = new CylinderGeometry(0.11, 0.11, 0.62, 10); v.translate(s * 0.3, 5.85, 0.22); parts.push(v.toNonIndexed());
-    const v2 = new CylinderGeometry(0.11, 0.11, 0.62, 10); v2.translate(s * 0.3, 5.85, -0.22); parts.push(v2.toNonIndexed());
-    for (const yy of [5.55, 6.15]) { const sc = new SphereGeometry(0.13, 10, 8); sc.scale(1, 0.7, 1.9); sc.translate(s * 0.3, yy, 0); parts.push(sc.toNonIndexed()); }
+    const v = new CylinderGeometry(0.11, 0.11, 0.62, 10); v.translate(s * 0.3, 5.85, 0.22); parts.push(...[v.toNonIndexed()].map(up));
+    const v2 = new CylinderGeometry(0.11, 0.11, 0.62, 10); v2.translate(s * 0.3, 5.85, -0.22); parts.push(...[v2.toNonIndexed()].map(up));
+    for (const yy of [5.55, 6.15]) { const sc = new SphereGeometry(0.13, 10, 8); sc.scale(1, 0.7, 1.9); sc.translate(s * 0.3, yy, 0); parts.push(...[sc.toNonIndexed()].map(up)); }
   }
   // the bulls: a shared saddle block, and either side a kneeling forepart with its head turned out, horns and forelegs
-  parts.push(box(-0.36, 0.36, 6.22, 6.82, -0.3, 0.3));
+  parts.push(...[box(-0.36, 0.36, 6.22, 6.82, -0.3, 0.3)].map(up));
   for (const s of [-1, 1]) {
-    const body = new SphereGeometry(0.24, 14, 10); body.scale(1.1, 1.0, 1.0); body.translate(s * 0.3, 6.5, 0.04); parts.push(body.toNonIndexed());
-    const neck = new CylinderGeometry(0.12, 0.17, 0.2, 10); neck.rotateZ(s * -0.9); neck.translate(s * 0.48, 6.56, 0.06); parts.push(neck.toNonIndexed());
-    const head = new SphereGeometry(0.13, 12, 10); head.scale(1.1, 0.95, 0.9); head.translate(s * 0.56, 6.52, 0.1); parts.push(head.toNonIndexed());
-    const snout = new CylinderGeometry(0.06, 0.085, 0.12, 8); snout.rotateX(Math.PI / 2); snout.translate(s * 0.58, 6.46, 0.22); parts.push(snout.toNonIndexed());
+    const body = new SphereGeometry(0.24, 14, 10); body.scale(1.1, 1.0, 1.0); body.translate(s * 0.3, 6.5, 0.04); parts.push(...[body.toNonIndexed()].map(up));
+    const neck = new CylinderGeometry(0.12, 0.17, 0.2, 10); neck.rotateZ(s * -0.9); neck.translate(s * 0.48, 6.56, 0.06); parts.push(...[neck.toNonIndexed()].map(up));
+    const head = new SphereGeometry(0.13, 12, 10); head.scale(1.1, 0.95, 0.9); head.translate(s * 0.56, 6.52, 0.1); parts.push(...[head.toNonIndexed()].map(up));
+    const snout = new CylinderGeometry(0.06, 0.085, 0.12, 8); snout.rotateX(Math.PI / 2); snout.translate(s * 0.58, 6.46, 0.22); parts.push(...[snout.toNonIndexed()].map(up));
     for (const zz of [-1, 1]) {
-      const horn = new CylinderGeometry(0.015, 0.04, 0.24, 6); horn.rotateZ(s * -0.5); horn.rotateX(zz * 0.6); horn.translate(s * 0.56, 6.68, 0.1 + zz * 0.09); parts.push(horn.toNonIndexed());
-      const ear = new SphereGeometry(0.05, 6, 5); ear.scale(1, 0.6, 1.6); ear.translate(s * 0.53, 6.6, 0.1 + zz * 0.13); parts.push(ear.toNonIndexed());
-      const leg = new CylinderGeometry(0.06, 0.07, 0.36, 8); leg.rotateX(0.3); leg.translate(s * (0.36 + zz * 0.08), 6.24, 0.2); parts.push(leg.toNonIndexed());
-      const hoof = new BoxGeometry(0.1, 0.08, 0.1); hoof.translate(s * (0.36 + zz * 0.08), 6.08, 0.25); parts.push(hoof.toNonIndexed());
+      const horn = new CylinderGeometry(0.015, 0.04, 0.24, 6); horn.rotateZ(s * -0.5); horn.rotateX(zz * 0.6); horn.translate(s * 0.56, 6.68, 0.1 + zz * 0.09); parts.push(...[horn.toNonIndexed()].map(up));
+      const ear = new SphereGeometry(0.05, 6, 5); ear.scale(1, 0.6, 1.6); ear.translate(s * 0.53, 6.6, 0.1 + zz * 0.13); parts.push(...[ear.toNonIndexed()].map(up));
+      const leg = new CylinderGeometry(0.06, 0.07, 0.36, 8); leg.rotateX(0.3); leg.translate(s * (0.36 + zz * 0.08), 6.24, 0.2); parts.push(...[leg.toNonIndexed()].map(up));
+      const hoof = new BoxGeometry(0.1, 0.08, 0.1); hoof.translate(s * (0.36 + zz * 0.08), 6.08, 0.25); parts.push(...[hoof.toNonIndexed()].map(up));
     }
   }
-  parts.push(box(-0.5, 0.5, 6.8, 7.0, -0.34, 0.36));   // the abacus slab the pilaster rests on
+  parts.push(...[box(-0.5, 0.5, 6.8, 7.0, -0.34, 0.36)].map(up));   // the abacus slab the pilaster rests on
   const g = mergeGeometries(parts.map((p) => { const q = p.index ? p.toNonIndexed() : p; for (const k of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(k)) q.deleteAttribute(k); return q; }));
   return g;
 }
@@ -459,14 +501,14 @@ export function tomb(U, marble) {
 
   // ------------------------------------------------------------------ the twelve columns
   {
-    const cg = columnGeometry(), list = [];
+    const cg = columnGeometry(), cgC = columnGeometry(1.4), list = [];
     const zF = CH + 0.12;
     for (const sgn of [-1, 1]) {
       list.push([sgn * COL_IN, zF, 0], [sgn * COL_IN, -zF, Math.PI]);   // front and back faces
       list.push([zF, sgn * COL_IN, Math.PI / 2], [-zF, sgn * COL_IN, -Math.PI / 2]);   // the sides
     }
-    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) list.push([sx * COL_CORNER, sz * COL_CORNER, Math.atan2(sx, sz) + Math.PI / 4 * 0]);
-    const parts = list.map(([x, z, rot]) => { const g = cg.clone(); g.rotateY(rot); g.translate(x, c0 + 0.35 - 0.25, z); return g; });
+    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) list.push([sx * COL_CORNER, sz * COL_CORNER, Math.atan2(sx, sz) + Math.PI / 4 * 0, true]);
+    const parts = list.map(([x, z, rot, corner]) => { const g = (corner ? cgC : cg).clone(); g.rotateY(rot); g.translate(x, c0 + 0.35 - 0.25, z); return g; });
     const g = mergeGeometries(parts); planarUV(g, 1 / MARBLE_M, 0.2, 0.1);
     const colMat = stoneMat.clone(); tombPatch(colMat, U, 'cols', 1.25);
     const m = new Mesh(g, colMat); m.castShadow = m.receiveShadow = true; group.add(m);
@@ -483,22 +525,27 @@ export function tomb(U, marble) {
     };
     const zF = CH;
     for (const sgn of [-1, 1]) { pil(sgn * COL_IN, zF, 0); pil(sgn * COL_IN, -zF, Math.PI); pil(zF, sgn * COL_IN, Math.PI / 2); pil(-zF, sgn * COL_IN, -Math.PI / 2); }
-    for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { pil(sx * (COL_CORNER - 0.1), sz * CH, sz > 0 ? 0 : Math.PI); pil(sx * CH, sz * (COL_CORNER - 0.1), sx > 0 ? Math.PI / 2 : -Math.PI / 2); }
+    // (none over the corner columns: their capitals run up to the entablature, d3)
     const g = mergeGeometries(P.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return planarUV(q); }));
     const m = new Mesh(g, stoneMat); m.castShadow = m.receiveShadow = true; group.add(m);
   }
-  // ------------------------------------------------------------------ the cross-shaped openings in the lower attic block:
-  // two staggered rows on every side (r091, r047, r314); dark slots with a sunlit reveal
+  // ------------------------------------------------------------------ the pierced crosses in the lower attic block (r048 at
+  // 5x, shots/r8/attic.jpg; r091, r314): on every side seven columns 0.88 m apart over the middle 5.3 m, the 1st, 3rd, 5th and
+  // 7th with a cross high and a cross low, the others one between them; each cross four small square holes set as an X
   {
-    const X = [], hw = T.att1W / 2, rows = [[Y.att1 - 0.62, 9, 0], [Y.att1 - 1.12, 8, 0.5]];
-    for (const [y, n, off] of rows) for (let i = 0; i < n; i++) {
-      const u = (i - (n - 1) / 2) * 0.86;
+    const X = [], hw = T.att1W / 2, yT = Y.att1 - 0.69, yM = Y.att1 - 1.0, yB = Y.att1 - 1.3;
+    const spots = [];
+    for (let i = 0; i < 7; i++) { const u = (i - 3) * 0.88; if (i % 2 === 0) spots.push([u, yT], [u, yB]); else spots.push([u, yM]); }
+    for (const [u, y] of spots) for (const [dx, dy, e] of [[-1, 1, 0.036], [1, 1, 0.036], [-1, -1, 0.036], [1, -1, 0.036], [0, 0, 0.026]]) {
+      const hx = u + dx * 0.085, hy = y + dy * 0.085;
       for (const [rot, ox, oz] of [[0, 0, hw], [Math.PI, 0, -hw], [Math.PI / 2, hw, 0], [-Math.PI / 2, -hw, 0]]) {
-        for (const q of [box(-0.05, 0.05, y - 0.15, y + 0.15, -0.12, 0.006), box(-0.15, 0.15, y - 0.05, y + 0.05, -0.12, 0.006)]) { q.translate(u, 0, 0); q.rotateY(rot); q.translate(ox, 0, oz); X.push(q); }
+        const q = box(hx - e, hx + e, hy - e, hy + e, -0.12, 0.006); q.rotateY(rot); q.translate(ox, 0, oz); X.push(q);
       }
     }
+    // and the low rectangular vents along the foot of the terrace's front wings, toward their outer ends (r033)
+    for (const sg of [-1, 1]) for (let i = 0; i < 6; i++) { const x = sg * (11.2 + i * 1.15); const q = box(x - 0.24, x + 0.24, 0.42, 0.74, T.terF - 0.12, T.terF + 0.006); X.push(q); }
     const g = mergeGeometries(X.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return q; }));
-    const m = new Mesh(g, new MeshStandardMaterial({ color: 0x3c3630, roughness: 1, metalness: 0 })); group.add(m);
+    const m = new Mesh(g, new MeshStandardMaterial({ color: 0x2e2a26, roughness: 1, metalness: 0 })); group.add(m);
   }
 
   return { group, stoneMat, faceMat };

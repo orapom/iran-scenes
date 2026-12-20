@@ -83,7 +83,7 @@ function paintSheet() {
       arabesque(rectPts(xa + 0.26, xb - 0.26, Y.band + 0.05, Y.up - 0.05), { bg: bgA, style: [0, 3, 1, 3, 0][v], S: [1.0, 1.25, 1.15, 1.1, 0.9][v], v });
       arabesque(up, { border: false, bg: ['#26336a', '#2a3872', '#233064'][v % 3], style: (v + 1) % 2, S: 0.42, glow: 0.12 });
       const spU = archApex(UPW, UP_SP, UP_SH);
-      muqarnas(archPts(b.c - UPW / 2, b.c + UPW / 2, UP_SP - 0.55, UP_SP, 12, UP_SH), { rows: Math.round((spU - UP_SP + 0.55) / 0.36), base: UP_SP - 0.55, glow: 0.5, cell: ['#e4e3de', '#dcdedf', '#e6e2d8'][v % 3], line: '#3f5590', shade: '70,90,140' });
+      muqarnas(archPts(b.c - UPW / 2, b.c + UPW / 2, UP_SP - 0.55, UP_SP, 12, UP_SH), { rows: Math.round((spU - UP_SP + 0.55) / 0.36), base: UP_SP - 0.55, glow: 0.5, cell: ['#eeece6', '#e8e9e8', '#efebe2'][v % 3], line: '#7586b2', shade: '120,132,160' });
       stroke(up, '#7f8fb4', 0.3, 0.68); stroke(up, '#3a4c86', 0.1); stroke(up, PAL.white, 0.04, 0.7);
       const wTop = UP_SP - 0.75, win = archPts(b.c - 0.62, b.c + 0.62, Y.band + 0.55, wTop - 0.62, 10, 0.2);
       fill(archPts(b.c - 0.74, b.c + 0.74, Y.band + 0.5, wTop - 0.6, 10, 0.2), '#3a2c22', 0.05, 0.5, 0.7);
@@ -98,7 +98,7 @@ function paintSheet() {
       arabesque(rectPts(xa + 0.26, xb - 0.26, 0.55, Y.low - 0.05), { bg: bgB, style: [1, 4, 3, 0, 4][v], S: [1.05, 0.8, 1.1, 1.0, 0.9][v], v: v + 1 });
       arabesque(lo, { border: false, bg: '#26336a', style: v % 2, S: 0.4, glow: 0.12 });
       const spL = archApex(LOW, LOW_SP, LOW_SH);
-      muqarnas(archPts(b.c - LOW / 2, b.c + LOW / 2, LOW_SP - 0.35, LOW_SP, 12, LOW_SH), { rows: Math.round((spL - LOW_SP + 0.35) / 0.34), base: LOW_SP - 0.35, glow: 0.55, cell: ['#e4e3de', '#dcdedf', '#e6e2d8'][(v + 1) % 3], line: '#3f5590', shade: '70,90,140' });
+      muqarnas(archPts(b.c - LOW / 2, b.c + LOW / 2, LOW_SP - 0.35, LOW_SP, 12, LOW_SH), { rows: Math.round((spL - LOW_SP + 0.35) / 0.34), base: LOW_SP - 0.35, glow: 0.55, cell: ['#eeece6', '#e8e9e8', '#efebe2'][(v + 1) % 3], line: '#7586b2', shade: '120,132,160' });
       stroke(lo, '#7f8fb4', 0.28, 0.68); stroke(lo, '#3a4c86', 0.09); stroke(lo, PAL.white, 0.04, 0.7);
       if ((b.i + (b.s > 0 ? 1 : 0)) % 2 === 0) {
         const dp = archPts(b.c - 0.85, b.c + 0.85, 0, 2.05, 10, 0.2);
@@ -122,8 +122,18 @@ function paintSheet() {
       stroke(up, PAL.pale, 0.36, 0.68); stroke(up, '#5d7fae', 0.12); fillet(up, 0.06);
       fill(up, '#24346c', 0.2, 0.35, 0.5);
       const spA = archApex(SPW, SP_SP, SP_SH);
-      muqarnas(archPts(b.c - SPW / 2, b.c + SPW / 2, SP_SP - 2.2, SP_SP, 14, SP_SH), { rows: 8, base: SP_SP - 2.2, cell: '#3a4f96', line: '#c8d4ec', shade: '10,15,40', glow: 0.45 });
-      lattice(archPts(b.c - 0.85, b.c + 0.85, Y.band + 0.8, SP_SP - 2.4, 10, 0.22), { hole: '#0e1220', glow: 1.0, s: 0.15, bar: b.kind === 'window' ? '#c9a95a' : '#d8d2c2' });
+      // (round 7, c2 x230-455): the big niche's back is arabesque tile (no stalactite honeycomb), with a tall pointed
+      // window in the middle, dark glass behind white tracery (a mullion, two pointed lights and a roundel over them)
+      arabesque(archPts(b.c - SPW / 2 + 0.1, b.c + SPW / 2 - 0.1, Y.band + 0.4, SP_SP, 14, SP_SH), { border: false, bg: '#23306a', style: 0, S: 0.7, v: 4, glow: 0.2 });
+      const wl = b.c - 1.15, wr = b.c + 1.15, wb = Y.band + 0.55, ws = SP_SP - 0.9;
+      fill(archPts(wl - 0.14, wr + 0.14, wb - 0.1, ws, 12, 0.2), '#d9d6cc', 0.1, 0.4, 0.7);
+      fill(archPts(wl, wr, wb, ws, 12, 0.2), '#141a26', 0.95, 0.12, 0.35);
+      stroke([[b.c, wb], [b.c, ws + 0.2]], '#e6e3da', 0.07, 0.7, true);
+      for (const [l, r] of [[wl + 0.1, b.c - 0.06], [b.c + 0.06, wr - 0.1]]) stroke(archPts(l, r, wb, ws - 0.2, 8, 0.2), '#e6e3da', 0.05, 0.7);
+      p.a.strokeStyle = '#e6e3da'; p.a.lineWidth = 0.05 * p.M; p.a.beginPath(); p.a.arc(p.X(b.c), p.Y(ws + 0.55), 0.38 * p.M, 0, 6.29); p.a.stroke();
+      for (let y = wb + 0.5; y < ws - 0.3; y += 0.5) stroke([[wl, y], [wr, y]], '#cfcac0', 0.025, 0.7, true);
+      // the spandrels over the arch: two small yellow-and-white stars (c2)
+      for (const sd of [-1, 1]) { const cx = b.c + sd * (SPW / 2 + 0.2), cy = Y.up - 0.55; fill([[cx - 0.3, cy], [cx, cy + 0.3], [cx + 0.3, cy], [cx, cy - 0.3]], '#c9a24e', 0.1, 0.4, 0.7); fill([[cx - 0.15, cy], [cx, cy + 0.15], [cx + 0.15, cy], [cx, cy - 0.15]], '#e8e4d8', 0.1, 0.4, 0.7); }
       // the frieze under it
       frieze(b.c - 2.45, b.c + 2.45, 4.3, Y.low, { bg: '#1b2a66' });
       for (const sd of [-1, 1]) {

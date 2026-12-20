@@ -65,16 +65,18 @@ const shader = {
 };
 
 // w x l pool, its middle at (cx, y, cz); fountain posts every `step` metres starting `first` metres from the middle
-export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first, colStep = 3, cols = 3, floor = '#9fb49a', deep = '#3f5a4a', res: resK = 0.36 }, skip = () => []) {
+export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first, colStep = 3, cols = 3, floor = '#9fb49a', deep = '#3f5a4a', res: resK = 0.36 }, skip = () => [], mirrorOnly = () => []) {
   const size = renderer.getDrawingBufferSize(new Vector2());
   const res = resK;
   const mesh = new Reflector(new PlaneGeometry(w, l), { shader, textureWidth: Math.max(256, Math.round(size.x * res)), textureHeight: Math.max(256, Math.round(size.y * res)), clipBias: 0.003, multisample: 2 });
   mesh.rotation.x = -Math.PI / 2; mesh.position.set(cx, y, cz);
   const reflect = mesh.onBeforeRender;
   mesh.onBeforeRender = function (r, scene, camera) {
-    const hidden = skip(scene).filter((o) => o.visible); for (const o of hidden) o.visible = false;
+    // skip: hidden in the mirror; mirrorOnly: stand-ins drawn only in it (a lighter copy of something the mirror blurs)
+    const hidden = skip(scene).filter((o) => o.visible), shown = mirrorOnly().filter((o) => !o.visible);
+    for (const o of hidden) o.visible = false; for (const o of shown) o.visible = true;
     reflect.call(this, r, scene, camera);
-    for (const o of hidden) o.visible = true;
+    for (const o of hidden) o.visible = true; for (const o of shown) o.visible = false;
   };
   const u = mesh.material.uniforms;
   u.tNoise.value = noiseTex; u.uSunDir.value = sunDir;

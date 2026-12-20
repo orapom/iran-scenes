@@ -9,7 +9,7 @@
 import {
   Shape, Path, ShapeGeometry, BufferGeometry, Float32BufferAttribute, Mesh, Group, MeshStandardMaterial, MeshBasicMaterial,
   CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Vector3, TubeGeometry, CatmullRomCurve3, SphereGeometry, Color,
-  AdditiveBlending, Sprite, SpriteMaterial, CylinderGeometry, RepeatWrapping,
+  AdditiveBlending, Sprite, SpriteMaterial, CylinderGeometry, RepeatWrapping, PlaneGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { painter, archPts, archApex, rectPts, normalCanvas, PAL, persianArch } from './paint.js';
@@ -212,6 +212,54 @@ function netTexture() {
   return { map: t1, normalMap: t2 };
 }
 
+// (round 7) what goes on and in the modelled back wall (c2): the dark-blue tile band across it at 7.2-8.0 m (its
+// text is not published: plain, between gilded rules), the navy tile panel framing the central door's head, the door's
+// gilded lattice (a diagonal grille over the upper part, upright bars below) set 0.5 m back, the low side doors' dark
+// leaves and the small window at the back of the tympanum's niche (lit by night)
+function backWall(G, U, env) {
+  const mk = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
+  const navyT = mk(1024, 80, (g, w, h) => {
+    g.fillStyle = '#1e2752'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '60,80,140' : '10,14,40'},${0.15 + Math.random() * 0.2})`; g.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 2 + Math.random() * 4); }
+    g.fillStyle = '#c9a85a'; g.fillRect(0, 4, w, 4); g.fillRect(0, h - 8, w, 4);
+    g.fillStyle = '#e8e2cf'; g.fillRect(0, 10, w, 2); g.fillRect(0, h - 12, w, 2);
+  });
+  const tileM = new MeshStandardMaterial({ map: navyT, roughness: 0.3, envMap: env.day, envMapIntensity: 0.5, emissive: new Color(0x0d1226), emissiveIntensity: 0 });
+  const band = box(-OW, OW, 7.2, 8.0, ZB + 0.07 - 0.01, ZB + 0.13); const bm = new Mesh(band, tileM); bm.receiveShadow = true; G.add(bm);
+  { const uv = band.attributes.uv; const p = band.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + OW) / (2 * OW), (p.getY(i) - 7.2) / 0.8); }
+  // the navy spandrel panel round the door's head
+  const doorPts = persianArch(-1.85, 1.85, 0, 5.2, 1.3, 16);
+  const ap = persianArch(-1.85, 1.85, 5.2, 5.2, 1.3, 16).slice(1, -1);
+  const head = shapeOf([[-2.1, 5.2], ...ap, [2.1, 5.2], [2.1, 6.95], [-2.1, 6.95]].reverse());
+  const hg = new ShapeGeometry(head); hg.translate(0, 0, ZB + 0.075);
+  { const uv = hg.attributes.uv; const p = hg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + 2.1) / 4.2 * 0.4, 0.5); }
+  G.add(new Mesh(hg, tileM));
+  // the door's lattice
+  const latT = mk(256, 384, (g, w, h) => {
+    g.fillStyle = '#1a140c'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#9c7a3c'; g.lineWidth = 2;
+    const split = h * 0.55;
+    g.beginPath(); for (let i = -h; i < w + h; i += 11) { g.moveTo(i, 0); g.lineTo(i + split, split); g.moveTo(i + split, 0); g.lineTo(i, split); } g.stroke();
+    g.fillStyle = '#b08a44'; for (let y = 6; y < split; y += 11) for (let x = (Math.round(y / 11) % 2) * 5.5; x < w; x += 11) g.fillRect(x - 1.5, y - 1.5, 3, 3);
+    g.lineWidth = 3; g.strokeStyle = '#a8843f'; g.beginPath(); for (let x = 5; x < w; x += 10) { g.moveTo(x, split); g.lineTo(x, h - 10); } g.stroke();
+    g.fillStyle = '#b8924a'; g.fillRect(0, split - 4, w, 8); g.fillRect(0, h - 12, w, 12); g.fillRect(0, h * 0.78, w, 5);
+  });
+  const latM = new MeshStandardMaterial({ map: latT, metalness: 0.7, roughness: 0.35, envMap: env.day, envMapIntensity: 1.0, emissive: new Color(0xffc878), emissiveMap: latT, emissiveIntensity: 0 });
+  const lg = new ShapeGeometry(shapeOf(doorPts)); lg.translate(0, 0, ZB - 0.5);
+  { const uv = lg.attributes.uv; const p = lg.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + 1.85) / 3.7, p.getY(i) / 6.5); }
+  G.add(new Mesh(lg, latM));
+  const darkM = new MeshStandardMaterial({ color: 0x17120c, roughness: 0.7, emissive: new Color(0x8a5a26), emissiveIntensity: 0 });
+  const sd = []; for (const s of [-1, 1]) { const g = new PlaneGeometry(1.5, 2.35); g.translate(s * 3.825, 1.18, ZB - 0.45); sd.push(g); }
+  const win = new ShapeGeometry(shapeOf(persianArch(-0.5, 0.5, 8.25, 9.05, 0.45, 10))); win.translate(0, 0, ZB - 1.08); sd.push(win);
+  G.add(new Mesh(mergeGeometries(sd.map((g) => (g.index ? g.toNonIndexed() : g))), darkM));
+  // c5 (night): every niche and the window niche glow from lamps inside them, brightest in their heads
+  const nicheGlow = new SpriteMaterial({ map: U.glowTex, color: 0xffd890, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, toneMapped: false });
+  for (const [x, y, z, k] of [[-3.83, 6.35, ZB - 0.3, 1.0], [3.83, 6.35, ZB - 0.3, 1.0], [-3.83, 3.85, ZB - 0.25, 0.9], [3.83, 3.85, ZB - 0.25, 0.9], [0, 9.9, ZB - 0.6, 1.6]]) {
+    const sp = new Sprite(nicheGlow); sp.position.set(x, y, z); sp.scale.set(k, k, 1); G.add(sp);
+  }
+  G.userData.backWall = { tileM, latM, darkM, nicheGlow };
+}
+
 export function iwan(U, env, goldTex) {
   const G = new Group();
   const apex = SPRING + RISE;
@@ -231,8 +279,9 @@ export function iwan(U, env, goldTex) {
   const fmat = facadeMaterial(map, nrm, dataT, U, 'pishtaq');
   const fm = new Mesh(fg, fmat); fm.castShadow = fm.receiveShadow = true; G.add(fm);
   // a cresting of small white-and-blue merlons along the top
-  const cr = []; for (let x = -IW + 0.15; x < IW - 0.1; x += 0.42) cr.push(box(x, x + 0.26, H, H + 0.32, ZP - 0.35, ZP - 0.05));
-  const crm = new Mesh(mergeGeometries(cr), new MeshStandardMaterial({ color: 0xd9dde6, roughness: 0.4 })); G.add(crm);
+  // (round 7, c2, c7): a thin cresting of small pale merlons (stepped, white glaze with blue joints) on a white coping
+  const cr = [box(-IW, IW, H, H + 0.08, ZP - 0.4, ZP + 0.02)]; for (let x = -IW + 0.1; x < IW - 0.1; x += 0.3) { cr.push(box(x, x + 0.18, H + 0.08, H + 0.24, ZP - 0.3, ZP - 0.06)); cr.push(box(x + 0.05, x + 0.13, H + 0.24, H + 0.3, ZP - 0.26, ZP - 0.1)); }
+  const crm = new Mesh(mergeGeometries(cr), new MeshStandardMaterial({ color: 0xe4e6ea, roughness: 0.35 })); G.add(crm);
 
   // ---- the gold inside: walls, jambs and the vault
   const { p: HP, W } = paintHall();
@@ -241,7 +290,8 @@ export function iwan(U, env, goldTex) {
   const hmat = goldMaterial(U, { map: hmap, normalMap: hn }, env, hallOpts);
   const u0 = (x) => (x + OW) / W, us = (z) => (2 * OW + 0.3 + (ZP - z)) / W, v = (y) => y / SPRING;
   const walls = [
-    quad([-OW, 0, ZB], [OW, 0, ZB], [OW, SPRING, ZB], [-OW, SPRING, ZB], [u0(-OW), 0], [u0(OW), 0], [u0(OW), 1], [u0(-OW), 1]),
+    // (round 7) with the modelled back wall (sculta 'lower' and 'tymp') the painted back wall would show inside its recesses
+    ...(SCULTA ? [] : [quad([-OW, 0, ZB], [OW, 0, ZB], [OW, SPRING, ZB], [-OW, SPRING, ZB], [u0(-OW), 0], [u0(OW), 0], [u0(OW), 1], [u0(-OW), 1])]),
     quad([-OW, 0, ZP], [-OW, 0, ZB], [-OW, SPRING, ZB], [-OW, SPRING, ZP], [us(ZP), 0], [us(ZB), 0], [us(ZB), 1], [us(ZP), 1]),
     quad([OW, 0, ZB], [OW, 0, ZP], [OW, SPRING, ZP], [OW, SPRING, ZB], [us(ZB), 0], [us(ZP), 0], [us(ZP), 1], [us(ZB), 1]),
   ];
@@ -258,8 +308,13 @@ export function iwan(U, env, goldTex) {
     // the back wall above the band (c2): a pale, matt gilded field rising in the middle into the pointed tympanum,
     // the lattice window pierced through it (the painted lattice shows behind)
     const tm = new Mesh(scultaGeometry('tymp', ZP, 'box', { m: 5.5, aoMin: 0.25, aoPow: 1.5 }),
-      goldMaterial(U, wornGoldTextures(512), env, { key: 'gold-tymp', color: 0xdcb46c, rough: 0.22, flood: 1.6, floodY: new Vector3(6, 7, 0.3), env: 1.0, upMin: 0.6, facets: 0.06, white: 0.4, ao: [0.5, 7.0, 0.45] }));
+      goldMaterial(U, wornGoldTextures(512), env, { key: 'gold-tymp', color: 0xdcb46c, rough: 0.22, aoE: 0.85, flood: 1.6, floodY: new Vector3(6, 7, 0.3), env: 1.0, upMin: 0.6, facets: 0.06, white: 0.4, ao: [0.5, 7.0, 0.45] }));
     tm.material.vertexColors = true; tm.receiveShadow = true; G.add(tm);
+    // (round 7) the back wall under the band, modelled with its recesses (sculta 'lower', laid out from c2): the tall
+    // central door, the low side doors, two tiers of shallow pointed niches; same worn gilding as the tympanum
+    const lw = new Mesh(scultaGeometry('lower', ZP, 'box', { m: 5.5, aoMin: 0.08, aoPow: 2.0 }), tm.material);
+    lw.receiveShadow = true; G.add(lw);
+    backWall(G, U, env);
     // the muqarnas clusters hanging in the back corners: lighter gilding catching the light on every facet, the
     // cells and the gaps between the tiers dark (baked occlusion)
     const hm = new Mesh(scultaGeometry('hood', ZP, 'box', { m: 3.6, aoMin: 0.08, aoPow: 1.8 }),
@@ -324,6 +379,6 @@ export function iwan(U, env, goldTex) {
 
   return {
     group: G, glowSprites: [glow],
-    setNight(k) { lampMat.opacity = k; glowMat.opacity = 0.55 * k; },
+    setNight(k) { lampMat.opacity = k; glowMat.opacity = 0.55 * k; const bw = G.userData.backWall; if (bw) { bw.latM.emissiveIntensity = 0.35 * k; bw.darkM.emissiveIntensity = 0.5 * k; bw.tileM.emissiveIntensity = k; bw.nicheGlow.opacity = 0.4 * k; bw.tileM.emissive.setHex(0x3a2c14); } },
   };
 }

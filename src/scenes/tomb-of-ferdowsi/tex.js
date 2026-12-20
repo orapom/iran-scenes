@@ -41,17 +41,17 @@ export function normalCanvas(cd, strength = 2.5) {
 
 // the tone of one marble block: mostly ivory/cream, some white, some warm (pink-orange, buff), a few grey
 export function blockTone(r) {
-  // measured on r048 and r074 (sunlit, classic face): the courses mix ivory and cream with clearly warm slabs, salmon pink
-  // and peach-ochre, a few near-white and a few cool grey veined ones; the warm ones often run several in a course
+  // measured in shade and in flat daylight (faces.jpg, big_s224, big_s141, front.jpg), not in the low gold sun of r048:
+  // one pale grey-white marble with grey veins; blocks differ only a little, some a shade warmer (ivory, a faint buff or
+  // blush), some a shade cooler and greyer; no coloured courses
   const k = r();
   let c;
-  if (k < 0.14) c = [0.95, 0.93, 0.88];        // near white
-  else if (k < 0.42) c = [0.93, 0.88, 0.79];   // cream
-  else if (k < 0.6) c = [0.93, 0.8, 0.7];      // salmon pink
-  else if (k < 0.74) c = [0.92, 0.8, 0.63];    // peach-ochre
-  else if (k < 0.86) c = [0.89, 0.85, 0.75];   // buff
-  else c = [0.84, 0.83, 0.8];                  // grey veined
-  const v = 0.96 + r() * 0.06;
+  if (k < 0.34) c = [0.93, 0.92, 0.89];        // grey-white
+  else if (k < 0.62) c = [0.93, 0.91, 0.86];   // ivory
+  else if (k < 0.78) c = [0.9, 0.9, 0.88];     // cool pale grey
+  else if (k < 0.9) c = [0.93, 0.89, 0.83];    // faint buff
+  else c = [0.93, 0.89, 0.86];                 // faint blush
+  const v = 0.97 + r() * 0.04;
   return [c[0] * v, c[1] * v, c[2] * v];
 }
 

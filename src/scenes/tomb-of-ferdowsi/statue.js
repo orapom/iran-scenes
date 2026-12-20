@@ -8,6 +8,9 @@ import { rng } from '../../tex.js';
 import { carve } from './carve.js';
 
 export const K = 1.6;   // scale over life size
+// the coarse carving's workers start as soon as this module loads, before the scene's own (main-thread) build, which
+// would otherwise hold up the workers' start for a second
+let EARLY = typeof window !== 'undefined' && !/[?&]still/.test(location.search) ? carve(false, true) : null;
 
 // a rough block: a box subdivided and pushed in and out by noise, edges knocked off, the bottom left flat
 function rough(x0, x1, y0, y1, z0, z1, amp, seed, seg = 6) {
@@ -101,13 +104,10 @@ export function statue(U, { x, z, wy, yaw, still = false }) {
   const sm = new Mesh(slab, marble); sm.castShadow = sm.receiveShadow = true;
   sm.position.set(x, y0 + 0.1 * K, z); sm.rotation.y = yaw; group.add(sm);
 
-  // the figure is carved in workers while the page fades in (or a slice at a time on the page, or at once for a still)
-  const job = carve(!!still);
-  let fm = null;
-  const step = (ms = 6) => {
-    if (fm) return true;
-    if (!job.step(ms)) return false;
-    const parts = job.parts, g = new BufferGeometry();
+  // the figure is carved in workers while the page fades in: first a quick coarse carving (there within the first few
+  // frames), then the fine one replaces it (or at once, fine, for a still)
+  const build = (parts) => {
+    const g = new BufferGeometry();
     for (const k of ['pos', 'nor', 'col']) {
       const out = new Float32Array(parts.reduce((s, q) => s + q[k].length, 0)); let o = 0;
       for (const q of parts) { out.set(q[k], o); o += q[k].length; }
@@ -116,9 +116,20 @@ export function statue(U, { x, z, wy, yaw, still = false }) {
     const I = new Uint32Array(parts.reduce((s, q) => s + q.idx.length, 0)); let o = 0, n = 0;
     for (const q of parts) { for (let i = 0; i < q.idx.length; i++) I[o++] = q.idx[i] + n; n += q.pos.length / 3; }
     g.setIndex(new BufferAttribute(I, 1)); g.scale(K, K, K);
-    fm = new Mesh(g, marble); fm.castShadow = fm.receiveShadow = true;
-    fm.position.set(x, y0 + 0.1 * K, z); fm.rotation.y = yaw; group.add(fm);
+    const m = new Mesh(g, marble); m.castShadow = m.receiveShadow = true;
+    m.position.set(x, y0 + 0.1 * K, z); m.rotation.y = yaw; return m;
+  };
+  let quick = still ? null : (EARLY || carve(false, true)), fine = null, qm = null, fm = null; EARLY = null;
+  const step = (ms = 6) => {
+    if (fm) return true;
+    if (quick && !qm && quick.step(ms)) { qm = build(quick.parts); group.add(qm); quick = null; }
+    if (!fine && (still || qm)) fine = carve(!!still);
+    if (!fine || !fine.step(ms)) return false;
+    fm = build(fine.parts); group.add(fm);
+    // the coarse carving stays as the figure's stand-in in the pond's soft mirror (the fine one is ~6x the triangles)
+    if (qm) { qm.visible = false; qm.castShadow = false; mirror.fine = fm; mirror.coarse = qm; }
     return true;
   };
-  return { group, lampPos, height: y0 + 0.1 * K + 1.44 * K, step };
+  const mirror = { fine: null, coarse: null };
+  return { group, mirror, lampPos, height: y0 + 0.1 * K + 1.44 * K, step };
 }

@@ -71,7 +71,8 @@ export function environments(renderer, sunDir) {
 }
 
 // The gold. Options beyond colour/roughness: upMin (how far the night flood fades up a surface, default 0.55) and
-// hDark [y0, y1, k] (light falls to k between heights y0 and y1, for a vault darkening upward).
+// hDark [y0, y1, k] (light falls to k between heights y0 and y1, for a vault darkening upward); aoE (0-1: how much the
+// baked vertex occlusion also dims the night flood, so recesses stay readable by night).
 // `tex` is the plate texture (tint in RGB, roughness in A) repeating every `metres`; UVs come from the
 // geometry (scaled by `rep`). U carries uLamp (0 by day, 1 by night) and the flood colour.
 export function goldMaterial(U, tex, env, o = {}) {
@@ -116,6 +117,7 @@ export function goldMaterial(U, tex, env, o = {}) {
           float up = mix(1.0, ${(o.upMin ?? 0.55).toFixed(2)}, h);
           totalEmissiveRadiance += uLamp * ${(floodK * 0.7).toFixed(3)} * mix(uGoldFlood * diffuseColor.rgb, vec3(1.2, 0.84, 0.16) * (0.6 + 0.55 * gFac.z), ${(o.white ?? 0).toFixed(2)}) * mix(1.0, face, uFloodY.z) * up * (0.55 + 0.7 * pow(gT.r, 3.0));
           ${o.data ? 'totalEmissiveRadiance += uLamp * gDd.r * uGlowCol * 1.4;' : ''}
+          ${o.aoE ? `totalEmissiveRadiance *= mix(1.0, vColor.r, ${o.aoE.toFixed(2)});` : ''}
         }`);
   };
   m.customProgramCacheKey = () => 'irs-' + key;
