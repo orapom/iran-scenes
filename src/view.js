@@ -10,6 +10,7 @@ import { withExplore } from './explore.js';
 export const LOADERS = {
   damavand: () => import('./scenes/damavand.js'),
   persepolis: () => import('./scenes/persepolis.js'),
+  'persepolis-site': () => import('./scenes/persepolis-site.js'),
   masuleh: () => import('./scenes/masuleh.js'),
   'si-o-se-pol': () => import('./scenes/si-o-se-pol.js'),
   'kandovan': () => import('./scenes/kandovan.js'),

@@ -8,6 +8,7 @@ Real-looking, real-time 3D scenes of Iran: at least one place for each of the 31
 |---|---|---|
 | ✓ | Mazandaran | Mount Damavand over the Lar meadow |
 | ✓ | Fars | Persepolis |
+| ✓ | Fars | Persepolis, the whole site, to walk through (west front, Great Stairway, Gate of All Nations so far) |
 | ✓ | Gilan | Masuleh in the mist |
 | ✓ | Isfahan | Si-o-se-pol over the Zayandeh River |
 | ✓ | Kerman | The Kaluts of the Lut desert |
