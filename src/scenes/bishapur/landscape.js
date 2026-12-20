@@ -41,10 +41,10 @@ function pathDist(x, z) {
 
 // ------------------------------------------------------------------ colours (linear) measured off the photos
 const C = {
-  dust: new Color(0.285, 0.245, 0.185), straw: new Color(0.40, 0.34, 0.22), green: new Color(0.16, 0.175, 0.09), path: new Color(0.52, 0.45, 0.34),
+  dust: new Color(0.28, 0.245, 0.215), straw: new Color(0.38, 0.33, 0.25), green: new Color(0.16, 0.175, 0.09), path: new Color(0.52, 0.45, 0.34),
   orch: new Color(0.055, 0.085, 0.035), farm: new Color(0.16, 0.175, 0.075), fallow: new Color(0.33, 0.27, 0.18), village: new Color(0.36, 0.32, 0.26),
-  sage: new Color(0.15, 0.16, 0.10), stony: new Color(0.36, 0.33, 0.28),
-  bed: new Color(0.27, 0.235, 0.18), foot: new Color(0.12, 0.118, 0.08), scree: new Color(0.33, 0.31, 0.27),
+  sage: new Color(0.17, 0.17, 0.12), stony: new Color(0.38, 0.35, 0.31),
+  bed: new Color(0.27, 0.235, 0.18), foot: new Color(0.155, 0.14, 0.10), scree: new Color(0.36, 0.33, 0.28),
 };
 const tmp = new Color();
 // the ground's colour at (x, z) (the rock's colour is drawn in the shader), the rock weight and an occlusion
@@ -161,7 +161,7 @@ function terrainMaterial(groundTex, noise) {
             vec2 gi = floor(gc); float gh = hash2(gi + 17.0);
             vec2 go = vec2(hash1(gh * 11.3), hash1(gh * 37.9)) * 0.6 + 0.2;
             float gdn = gn.r * 0.7 + texture2D(uNoise, vW.xz * 0.011 + vec2(0.7, 0.1)).g * 0.6;
-            float pSh = 0.03 + 0.30 * smoothstep(0.45, 0.85, gdn), pSt = 0.10 + 0.18 * smoothstep(0.55, 0.2, gdn);
+            float pSh = 0.03 + 0.30 * smoothstep(0.45, 0.85, gdn) + 0.3 * smoothstep(0.03, 0.25, rock) * (1.0 - smoothstep(0.5, 0.9, rock)), pSt = 0.10 + 0.18 * smoothstep(0.55, 0.2, gdn);
             float rS = 0.16 + 0.2 * hash1(gh * 5.1), rT = 0.07 + 0.07 * hash1(gh * 7.7), dd = length(fract(gc) - go);
             float far = smoothstep(0.15, 0.5, gpx);
             float sh = gh < pSh ? 1.0 - smoothstep(rS - gpx, rS + gpx, dd) : 0.0;
@@ -184,9 +184,14 @@ function terrainMaterial(groundTex, noise) {
           float w0 = 0.70 + 0.18 * hb, pinch = smoothstep(0.2, 0.5, texture2D(uNoise, vW.xz * 0.0032 + vec2(ib * 0.137, ib * 0.071)).g);
           float scarp = (smoothstep(w0 + rag, w0 + 0.12 + rag, fb) * (1.0 - smoothstep(0.988, 1.0, fb)) + (1.0 - smoothstep(0.0, 0.06 + 0.05 * hb, fb)) * 0.7)
             * (0.45 + 0.55 * step(0.25, hb)) * (0.3 + 0.7 * pinch);
+          // the scarps are broken into blocks with gaps between (f178): a blocky noise along the strike
+          float blk = texture2D(uNoise, vec2(dot(vW.xz, vec2(0.988, -0.156)) * 0.045, ib * 0.173)).g;
+          scarp *= mix(1.0, 0.35 + 0.9 * step(0.42, blk), 1.0 - aa);
           float b2 = b * 9.0 + hb * 5.0 + (nM.r - 0.5) * 1.5, f2 = fract(b2), h2 = hash1(floor(b2) * 0.731 + 1.7);
-          float thin = smoothstep(0.78, 0.93, f2) * smoothstep(0.25, 0.6, h2) * (0.6 + 0.8 * h2);
-          rc = mix(${v3([0.66, 0.53, 0.36])}, ${v3([0.60, 0.52, 0.41])}, clamp(hb * 0.55 + (nB.a - 0.5) * 1.4 + (vW.y - 250.0) * 0.0012, 0.0, 1.0));
+          // thin beds: no continuous lines (they read as map contours); short broken ledges only where a blocky
+          // noise lets them through
+          float thin = smoothstep(0.80, 0.93, f2) * smoothstep(0.35, 0.7, h2);
+          rc = mix(${v3([0.80, 0.63, 0.42])}, ${v3([0.74, 0.61, 0.46])}, clamp(hb * 0.55 + (nB.a - 0.5) * 1.4 + (vW.y - 250.0) * 0.0012, 0.0, 1.0));
           float wNE = 1.0 - smoothstep(-90.0, 60.0, dot(vW.xz, vec2(0.309, 0.951)));
           float steep = smoothstep(0.35, 0.75, 1.0 - nW0.y);
           vec4 tx = steep > 0.5 ? texture2D(uNoise, vec2(vW.x - vW.z, vW.y) * 0.021) : texture2D(uNoise, vW.xz * 0.021);
@@ -195,13 +200,17 @@ function terrainMaterial(groundTex, noise) {
           vec4 gs = texture2D(uNoise, vec2(lat * 0.028, vW.y * 0.0035 + nM.g * 0.08));
           float gully = smoothstep(0.58, 0.8, gs.r) * (1.0 - aa * 0.6);
           rc *= mix(1.0 - scarp * (0.72 + 0.16 * hb), 0.78, aa);
-          rc *= mix(1.0 - thin * 0.55, 0.9, aa2);
+          rc *= mix(1.0 - thin * 0.35 * step(0.55, fract(tx.b * 5.0 + floor(b2) * 0.37)), 0.95, aa2);
+          // rubbly dip slopes (f178): small block shadows over the pale rock, averaged out with distance
+          vec2 rbc = vW.xz / 3.2; float rpx = fwidth(rbc.x) + 0.0001;
+          float rb = texture2D(uNoise, rbc * 0.25).r;
+          rc *= mix(1.0 - smoothstep(0.58, 0.66, rb) * 0.35, 0.94, smoothstep(0.2, 0.7, rpx));
           rc *= 1.0 - gully * 0.3;
           rc *= 0.74 + 0.5 * tx.g * (0.75 + 0.5 * tx.b);
           // the NE mountain and the gorge cliffs (b010, b097): grey-brown crags, mottled with darker varnished
           // faces and paler broken rock, no bedding to speak of
           float mot = clamp(nM.b * 0.9 + tx.r * 0.5 + nB.g * 0.4 - 0.55, 0.0, 1.0);
-          vec3 neC = mix(${v3([0.28, 0.245, 0.21])}, ${v3([0.54, 0.48, 0.41])}, mot) * (0.8 + 0.4 * tx.g);
+          vec3 neC = mix(${v3([0.47, 0.39, 0.31])}, ${v3([0.82, 0.70, 0.55])}, mot) * (0.8 + 0.4 * tx.g);
           neC *= 1.0 - gully * 0.25;
           // big rock faces (b010): broad pale facets and dark recesses ~150-300 m across with crisp edges, cliff
           // bands as dark broken lines following the contours, seepage streaks down the faces
@@ -213,6 +222,16 @@ function terrainMaterial(groundTex, noise) {
           neC *= 1.0 - band * 0.3 * (1.0 - aa * 0.5);
           float sk = texture2D(uNoise, vec2((vW.x + vW.z) * 0.012, vW.y * 0.004)).b;
           neC *= 1.0 - smoothstep(0.6, 0.8, sk) * 0.25;
+          // treads pale, the risers of the cliff bands in their own shadow (b097: crisp dark lines under each ledge)
+          float riser = smoothstep(0.5, 0.85, 1.0 - nW0.y);
+          neC *= mix(1.12, 0.62, riser);
+          // on the steep walls the height grid cannot make ledges: draw them (thin dark lines under each ledge, a
+          // pale lip above, broken along the face, dipping a little N; b097)
+          float lq = (vW.y + vW.z * 0.16) / 12.0 + (nF.a - 0.5) * 2.2 + (nM.r - 0.5) * 0.25, flq = fract(lq), ilq = floor(lq);
+          float lon = step(0.42, fract(tx.a * 3.0 + ilq * 0.37)) * step(0.3, hash1(ilq * 7.13));
+          float lpx = clamp(fwidth(lq) * 3.0, 0.0, 1.0);
+          float lline = smoothstep(0.55 + 0.15 * hash1(ilq * 3.3), 0.85, flq) * (1.0 - smoothstep(0.94, 0.975, flq)), llip = smoothstep(0.97, 1.0, flq) + (1.0 - smoothstep(0.0, 0.04, flq));
+          neC *= mix(1.0 - lline * lon * 0.6 * smoothstep(0.2, 0.6, 1.0 - nW0.y) + llip * lon * 0.12, 0.93, lpx);
           rc = mix(rc, neC, wNE * 0.88);
           // vertical fissures and dark seepage streaks on the steep cliffs
           if (steep > 0.0) {
@@ -224,7 +243,7 @@ function terrainMaterial(groundTex, noise) {
           // sparse dark shrubs (wild almond, Christ's thorn) in clusters, mostly along the scarps and in the gullies
           vec2 ci = floor(cc); float hs = hash2(ci);
           vec2 off = vec2(hash1(hs * 13.1), hash1(hs * 71.7)) * 0.5 + 0.25;
-          float dens = (0.015 + 0.32 * smoothstep(0.45, 0.8, nB.r * 0.6 + nM.a * 0.6)) * (0.35 + scarp * 1.2 + gully * 0.8 + wNE * 0.5) * (1.0 - steep) * smoothstep(0.2, 0.6, rock);
+          float dens = (0.015 + 0.32 * smoothstep(0.45, 0.8, nB.r * 0.6 + nM.a * 0.6)) * (0.35 + scarp * 1.2 + gully * 0.8) * (1.0 - wNE * 0.8) * (1.0 - steep) * smoothstep(0.2, 0.6, rock);
           float rad = 0.10 + 0.11 * hash1(hs * 5.3);
           float dot1 = hs < dens ? 1.0 - smoothstep(rad - pxs, rad + pxs, length(fract(cc) - off)) : 0.0;
           float shrub = mix(dot1, dens * 3.1416 * rad * rad * 1.2, smoothstep(0.12, 0.4, pxs));
@@ -245,7 +264,7 @@ function terrainMaterial(groundTex, noise) {
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-8';
+  mat.customProgramCacheKey = () => 'bsp-terrain-9';
   return mat;
 }
 
@@ -481,8 +500,8 @@ export function trees(rnd, leaf) {
     const r = 1.4 + rnd() * 2.0, big = rnd() < 0.35; add(x, z, big ? r * 1.25 + 1.6 + rnd() * 2.0 : r * 0.95 + 0.4 + rnd() * 1.2, r, rnd() < 0.75 ? 0 : 1);   // low dense clumps, a third of them trees with a trunk (b010)
   }
   // the foot of both mountains round the gorge mouth: a band of dark scrub (b010: wild almond, Christ's thorn)
-  for (let i = 0, n = 0; i < 24000 && n < 1300; i++) {
-    const x = 560 + rnd() * 1300, z = -700 + rnd() * 1200, m = mountainMask(demAt(x, z));
+  for (let i = 0, n = 0; i < 32000 && n < 1700; i++) {
+    const x = 560 + rnd() * 1300, z = -700 + rnd() * 1600, m = mountainMask(demAt(x, z));
     if (m < 0.005 || m > 0.45 || rnd() > 0.3 + m || fbm(x * 0.012, z * 0.012, 2) < 0.4) continue;
     const r = 0.8 + Math.pow(rnd(), 2) * 2.4; add(x, z, r * 0.9 + 0.3 + rnd(), r, 5); n++;
   }
@@ -521,9 +540,9 @@ export function trees(rnd, leaf) {
     { blobs: 6, sx: 1.0, sy: 0.4, flat: 0.6, stems: 2, col: new Color(0.11, 0.14, 0.055) },    // almond: lighter, more open
     { blobs: 6, sx: 0.8, sy: 1.0, flat: 1.0, stems: 1, col: new Color(0.08, 0.12, 0.04) },    // river trees: tall
     { blobs: 3, sx: 0.7, sy: 0.4, flat: 0.8, stems: 1, col: new Color(0.07, 0.10, 0.035) },     // orchards
-    { blobs: 5, sx: 0.9, sy: 0.3, flat: 0.55, stems: 1, col: new Color(0.17, 0.165, 0.10) },     // low shrubs on the field
+    { blobs: 5, sx: 0.9, sy: 0.3, flat: 0.55, stems: 1, col: new Color(0.19, 0.19, 0.12) },     // low shrubs on the field
     { blobs: 4, sx: 0.9, sy: 0.45, flat: 0.75, stems: 2, col: new Color(0.085, 0.105, 0.05) },    // scrub at the mountains' foot (far)
-    { blobs: 3, sx: 0.8, sy: 0.3, flat: 0.6, stems: 1, col: new Color(0.10, 0.11, 0.06) },      // far field shrubs
+    { blobs: 3, sx: 0.8, sy: 0.3, flat: 0.6, stems: 1, col: new Color(0.15, 0.16, 0.095) },      // far field shrubs
   ];
   const lm = leafMat(leaf), tm = new MeshStandardMaterial({ color: 0x3b3128, roughness: 1 });
   const out = [], o = new Object3D(), cl = new Color();
@@ -534,7 +553,9 @@ export function trees(rnd, leaf) {
     items.forEach((t, i) => {
       const yaw = rnd() * 6.3, trunkH = t.h - t.r * (ki === 2 ? 1.6 : 0.9);
       o.position.set(t.x, t.y - 0.1, t.z); o.rotation.set(0, yaw, 0); o.scale.set(1 + t.r * 0.25, ki >= 4 ? 0.05 : Math.max(0.6, trunkH), 1 + t.r * 0.25); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix);
-      o.position.set(t.x, ki === 4 || ki === 6 ? t.y + t.r * 0.12 : t.y + t.h - t.r * (ki === 2 ? 1.0 : 0.65), t.z); o.scale.set(t.r, t.r, t.r * (0.85 + rnd() * 0.3)); o.updateMatrix(); crowns.setMatrixAt(i, o.matrix);
+      // field and foot trees: broad, flat, irregular crowns low on short trunks (b010: konar), not balls on sticks
+      const wide = ki === 0 || ki === 1 || ki === 5 ? 1.3 + rnd() * 0.3 : 1, flat = ki === 0 || ki === 1 || ki === 5 ? 0.7 : 1;
+      o.position.set(t.x, ki === 4 || ki === 6 ? t.y + t.r * 0.12 : t.y + t.h - t.r * (ki === 2 ? 1.0 : 0.65 * flat), t.z); o.scale.set(t.r * wide, t.r * flat, t.r * wide * (0.75 + rnd() * 0.4)); o.updateMatrix(); crowns.setMatrixAt(i, o.matrix);
       cl.copy(K.col).multiplyScalar(0.8 + rnd() * 0.4); crowns.setColorAt(i, cl);
     });
     crowns.castShadow = trunks.castShadow = ki < 2 || ki === 4;

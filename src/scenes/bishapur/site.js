@@ -123,7 +123,6 @@ function neRock(x, z, h) {
 // - the SE rock (b023, f178, b031): thin beds inside each big bed, each a small ledge with a steep scarp, and gullies
 //   cut down the dip slopes.
 export const CRAG = { ne: [680, 1380, -1040, -340], se: [980, 1980, -180, 920], step: 5 };
-const r1 = (t) => { const n = 1 - Math.abs(vnoise(t, 0.5) * 2 - 1); return n * n; };
 export function cragDetail(x, z, y, slope, box) {
   const e = Math.min(x - box[0], box[1] - x, z - box[2], box[3] - z), fade = Math.min(1, Math.max(0, (e - 26) / 50));
   if (fade <= 0) return 0;
@@ -131,16 +130,20 @@ export function cragDetail(x, z, y, slope, box) {
   const steep = Math.min(1, Math.max(0, (slope - 0.3) / 0.45)), wn = neSide(x, z);
   let d = 0;
   if (wn > 0.02) {
-    // ribs across the face as seen from the city (the face runs along s), wandering; clefts sharp, ribs rounded
-    const s = x * 0.555 + z * 0.832, warp = (fbm(x * 0.006, z * 0.006, 2) - 0.5) * 3.2 + y * 0.004;
-    const rib = r1(s / 34 + warp) * 0.65 + r1(s / 13 + warp * 1.7 + 4.1) * 0.35;
-    d += (rib - 0.45) * 19 * steep * wn;
-    // broken ledges: short steep risers between treads, the bands dip a little to the N (b097)
-    const q = (y + z * 0.12) / 16 + fbm(x * 0.012 + 5, z * 0.012, 2) * 2.2, fq = q - Math.floor(q);
-    const st = Math.floor(q) + Math.min(1, Math.max(0, (fq - 0.78) / 0.14));
-    d += (st - q) * 5.5 * wn * (0.3 + 0.7 * steep) * (fbm(x * 0.009 + 2, z * 0.009, 2) > 0.45 ? 1 : 0.35);
-    // blocky crags and rough rock
-    d += ((1 - Math.abs(vnoise(x * 0.024 + 3, z * 0.024) * 2 - 1)) - 0.5) * 7 * wn + (fbm(x * 0.09, z * 0.09, 3) - 0.5) * 2.4 * wn;
+    // the rock is bedded (b097, b010): thick beds dipping a little N, each ending in a sharp cliff-band riser with a
+    // tread above it; the beds vary in thickness and each band fades out somewhere along the face
+    const q = (y + z * 0.16 + (fbm(x * 0.007 + 5, z * 0.007, 2) - 0.5) * 22) / 14, iq = Math.floor(q), fq = q - iq;
+    const hq = Math.abs(Math.sin(iq * 12.9898) * 43758.5) % 1, rw = 0.18 + 0.14 * hq;
+    const st = iq + Math.min(1, Math.max(0, (fq - (1 - rw)) / rw));
+    const bandOn = Math.min(1, Math.max(0, (fbm(x * 0.008 + iq * 1.3, z * 0.008, 2) - 0.36) * 4));
+    d += (st - q) * 14 * 0.8 * wn * (0.35 + 0.65 * steep) * bandOn;
+    // a few deep clefts down the steep faces (not an even field of ribs), wandering, V-shaped
+    const s = x * 0.555 + z * 0.832, warp = (fbm(x * 0.006, z * 0.006, 2) - 0.5) * 2.4 + y * 0.003;
+    const cl = 1 - Math.abs(vnoise(s / 60 + warp, 3.7) * 2 - 1), cl2 = 1 - Math.abs(vnoise(s / 23 + warp * 1.6 + 4.1, 8.3) * 2 - 1);
+    d -= (Math.pow(cl, 10) * 16 + Math.pow(cl2, 14) * 7 * (fbm(x * 0.01, z * 0.01 + 6, 2) > 0.5 ? 1 : 0.2)) * steep * wn;
+    // blocks: broad faces stepping in and out (quantised noise, ~45 m), and rough rock
+    const bq = vnoise(x * 0.022 + 3, z * 0.022 - 1) * 4, bk = Math.floor(bq) + Math.min(1, Math.max(0, (bq - Math.floor(bq) - 0.75) / 0.25));
+    d += (bk - 1.6) * 3.2 * wn + (fbm(x * 0.09, z * 0.09, 3) - 0.5) * 2.4 * wn;
   }
   if (wn < 0.98) {
     // thin beds: four to each big bed, a 1-1.5 m ledge each with a steep scarp, pinching out along the strike
