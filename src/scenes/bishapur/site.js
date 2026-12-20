@@ -76,13 +76,17 @@ export function bedCoord(x, y, z) {
   const sd = x * BEDS.gorge[0] + z * BEDS.gorge[1], w = Math.min(1, Math.max(0, (sd + 80) / 160));
   const a = BEDS.ne, b = BEDS.se;
   const nx = a[0] + (b[0] - a[0]) * w, ny = a[1] + (b[1] - a[1]) * w, nz = a[2] + (b[2] - a[2]) * w, l = Math.hypot(nx, ny, nz);
-  return (x * nx + y * ny + z * nz) / l / BEDS.period + (fbm(x * 0.004, z * 0.004, 2) - 0.5) * 1.6;
+  const f = (x * nx + y * ny + z * nz) / l / BEDS.period + (fbm(x * 0.004, z * 0.004, 2) - 0.5) * 1.6;
+  // the beds are not evenly thick: thin and thick beds bunch and spread (f178, f001); a monotone warp keeps order
+  return f + Math.sin(f * 1.13 + 0.7) * 0.24 + Math.sin(f * 2.71 + 2.1) * 0.08;
 }
 function rockRelief(x, z, h) {
   const m = mountainMask(h); if (m <= 0) return 0;
   const f = bedCoord(x, h, z), fr = f - Math.floor(f), big = Math.abs(Math.sin(Math.floor(f) * 12.9898) * 43758.5) % 1;
   const prof = fr < 0.8 ? fr / 0.8 : (1 - fr) / 0.2;
-  return m * ((prof - 0.5) * (1.5 + big * 3.5) - (ridged(x * 0.006 + 7, z * 0.006) - 0.3) * 14 + (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 5);
+  // each ledge swells and pinches out along its strike (b031, f178)
+  const along = Math.max(0, fbm(x * 0.0045 + Math.floor(f) * 3.1, z * 0.0045, 2) * 2 - 0.55);
+  return m * ((prof - 0.5) * (1.0 + big * 4.5) * along - (ridged(x * 0.006 + 7, z * 0.006) - 0.3) * 14 + (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 5);
 }
 
 // The NE mountain is one massive rock (b010, b097): seen from the city its gorge end is a rounded cliff and its top
@@ -95,11 +99,18 @@ function neRock(x, z, h) {
   const foot = 18, Hm = 300, t = Math.max(0, (h - foot) / Hm);
   const conv = foot + Hm * Math.pow(Math.min(t, 1), 0.72) + Math.max(0, t - 1) * Hm;
   let y = h + (conv - h) * wn;
-  const q = fbm(x * 0.006 + 3, z * 0.006 - 5, 3) * 9 + y * 0.03, fq = q - Math.floor(q);
-  const s = Math.min(1, Math.max(0, (fq - 0.8) / 0.17)), st = Math.floor(q) + s * s * (3 - 2 * s);
-  y += (st - q) * 17 * wn;
-  // blocks and buttresses: ridged noise lifts the spurs and cuts the clefts between them
-  y += (ridged(x * 0.0055 + 2, z * 0.0055 + 9) - 0.35) * 24 * wn + (ridged(x * 0.017, z * 0.017 + 4) - 0.35) * 4 * wn;
+  // a few cliff bands: broad treads, short steep risers (b010: big planar faces, not a field of knolls)
+  const q = fbm(x * 0.004 + 3, z * 0.004 - 5, 3) * 10 + y * 0.02, fq = q - Math.floor(q);
+  const s = Math.min(1, Math.max(0, (fq - 0.84) / 0.13)), st = Math.floor(q) + s * s * (3 - 2 * s);
+  y += (st - q) * 13 * wn * fbm(x * 0.003 + 8, z * 0.003, 2) * 1.6;
+  // big blocks and buttresses (~400 m) with a little 100 m breakup
+  y += (ridged(x * 0.0024 + 2, z * 0.0024 + 9) - 0.35) * 30 * wn + (ridged(x * 0.0095, z * 0.0095 + 4) - 0.35) * 5 * wn;
+  // the gorge end (b010): the rock stands ~3 degrees higher than the 30 m data has it (the radar fills the steep
+  // cliff), a near-flat dome ending in a steep wall on the gorge side at bearing ~70 from the classic view
+  const u = x * 0.910 - z * 0.415 - 1290, tt = x * 0.415 + z * 0.910;   // along the view, across it (+ = gorge side)
+  const wall = Math.min(1, Math.max(0, (135 - tt) / 45)), back = Math.min(1, Math.max(0, (tt + 420) / 260));
+  const rad = Math.min(1, Math.max(0, (650 - Math.abs(u)) / 300));
+  y += 46 * wall * wall * (3 - 2 * wall) * back * rad * Math.min(1, wn * 1.6);
   return y;
 }
 
