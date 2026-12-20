@@ -18,17 +18,17 @@ function unvarint(s, n) {
   return out;
 }
 
-// o.aoMin: the darkest the AO goes, o.aoPow: its curve
+// o.aoMin: the darkest the AO goes, o.aoPow: its curve, o.tint: an rgb factor (the capitals' grey crust)
 export function scultaGeometry(name, o = {}) {
   const P = PARTS[name], n = P.n, nt = P.tris * 3;
   const dq = unvarint(P.p, n * 3), da = unvarint(P.a, n), di = unvarint(P.i, nt);
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = new Uint32Array(nt);
-  const [lo0, lo1, lo2] = P.lo, [s0, s1, s2] = P.sz, aoMin = o.aoMin ?? 0.3, aoPow = o.aoPow ?? 1.2;
+  const [lo0, lo1, lo2] = P.lo, [s0, s1, s2] = P.sz, aoMin = o.aoMin ?? 0.3, aoPow = o.aoPow ?? 1.2, tint = o.tint ?? [1, 1, 1];
   let qx = 0, qy = 0, qz = 0, a = 0;
   for (let i = 0; i < n; i++) {
     qx += dq[i * 3]; qy += dq[i * 3 + 1]; qz += dq[i * 3 + 2]; a += da[i];
     pos[i * 3] = lo0 + qx / 32767 * s0; pos[i * 3 + 1] = lo1 + qy / 32767 * s1; pos[i * 3 + 2] = lo2 + qz / 32767 * s2;
-    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = aoMin + (1 - aoMin) * Math.pow(a / 255, aoPow);
+    const ao = aoMin + (1 - aoMin) * Math.pow(a / 255, aoPow); col[i * 3] = ao * tint[0]; col[i * 3 + 1] = ao * tint[1]; col[i * 3 + 2] = ao * tint[2];
   }
   let hw = 0;
   for (let t = 0; t < nt; t++) { const v = hw - di[t]; idx[t] = v; if (v === hw) hw++; }
