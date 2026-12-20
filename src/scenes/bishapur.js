@@ -1,0 +1,102 @@
+// Bishapur (بیشاپور), Kazerun, Fars: the classic view from a ruin mound 15 m west of the two votive columns
+// (Apasay's monument, AD 266), looking ENE across the city's ruin field to the palace complex (the sunken Temple
+// of Anahita, Shapur's cruciform hall, the north rampart) and through Tang-e Chogan, the gorge between the rounded
+// NE mountain and the folded SE mountain. A morning sun stands over the SE mountain, so the columns are lit from
+// the right; by night only the moon and a few village lights. Era 'today' only for now. Modules in ./bishapur/;
+// the plan, measurements and references are in the work folder (PLAN.md, NOTES.md, refs/INDEX.md).
+import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Mesh, MeshStandardMaterial, InstancedMesh, SphereGeometry, Object3D } from 'three';
+import { CAM as C0, groundY } from './bishapur/site.js';
+import { stoneDetail, groundDetail, noiseTex, leafTex } from './bishapur/tex.js';
+import { stoneMat } from './bishapur/mats.js';
+import { land, river, trees, cover, WIND } from './bishapur/landscape.js';
+import { columns } from './bishapur/columns.js';
+import { city } from './bishapur/city.js';
+import { temple } from './bishapur/temple.js';
+import { palace } from './bishapur/palace.js';
+
+// the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
+const SUN_NDC = [0.62, 0.70];
+const SUN_DIR = new Vector3(0.933, 0.301, 0.198).normalize();
+
+function build(ctx) {
+  const t0 = performance.now();
+  const { scene, renderer, lights, rng } = ctx;
+  const rnd = rng(2661);
+  const aspect = 1.6, vfov = 2 * Math.atan(Math.tan(MathUtils.degToRad(C0.hfov / 2)) / aspect) * 180 / Math.PI;
+  const CAM = { pos: new Vector3(C0.x, C0.y, C0.z), look: new Vector3(C0.lookX, C0.lookY, C0.lookZ), fov: vfov };
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00017);
+  ctx.camera.near = 0.3; ctx.camera.far = 16000; ctx.camera.updateProjectionMatrix();
+  const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
+
+  const stone = stoneDetail(512), groundT = groundDetail(1024), noise = noiseTex(512), leaf = leafTex(256); mark('tex');
+  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); scene.add(river()); mark('land');
+  for (const m of trees(rnd, leaf)) scene.add(m); mark('trees');
+  for (const m of cover(rnd, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }))) scene.add(m); mark('cover');
+
+  // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
+  // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
+  const colStone = stoneMat(stone, '#d9cdb4', { scale: 0.9, roughness: 0.88 });
+  const colBase = stoneMat(stone, '#c9bc9f', { scale: 0.7, roughness: 0.92 });
+  const rubble = stoneMat(stone, '#b3a78f', { scale: 0.6, roughness: 0.96, amp: 1.2 });
+  const ashlar = stoneMat(stone, '#d6c6a4', { scale: 0.5, roughness: 0.9 });
+  const plaster = stoneMat(stone, '#e4ddcd', { scale: 0.3, roughness: 0.95, amp: 0.5 });
+  scene.add(columns(colStone, colBase)); mark('columns');
+  scene.add(city(rubble, rnd)); mark('city');
+  scene.add(temple(ashlar)); scene.add(palace(rubble, plaster)); mark('monuments');
+
+  // village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
+  const lampG = new SphereGeometry(0.5, 6, 4), lampM = new MeshStandardMaterial({ color: 0x000000, emissive: new Color(1.0, 0.72, 0.42), emissiveIntensity: 0, fog: true });
+  const lampsAt = [];
+  for (let i = 0; i < 70; i++) { const t = rnd(); lampsAt.push([660 + t * 260 + rnd() * 60, 150 + t * 900 + rnd() * 40]); }   // along the road SSE
+  for (let i = 0; i < 30; i++) lampsAt.push([560 + rnd() * 140, -460 + rnd() * 120]);   // N of the river
+  for (let i = 0; i < 10; i++) lampsAt.push([370 + rnd() * 60, -350 + rnd() * 40]);     // museum, ticket office
+  const lamps = new InstancedMesh(lampG, lampM, lampsAt.length), o = new Object3D();
+  lampsAt.forEach(([x, z], i) => { o.position.set(x, groundY(x, z) + 3 + rnd() * 3, z); o.updateMatrix(); lamps.setMatrixAt(i, o.matrix); });
+  scene.add(lamps);
+
+  // sunlight with shadows, drawn once, fitted round the columns and the near ruins
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  const sun = new DirectionalLight(0xffffff, 3);
+  const mid = new Vector3(25, 0, -5);
+  sun.position.copy(mid).addScaledVector(SUN_DIR, 300); sun.target.position.copy(mid);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+  const sc = sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 150; sc.far = 480;
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+  scene.add(sun, sun.target);
+  mark('rest');
+
+  if (/[?&]debug=1/.test(location.search)) window.__bsp = { scene, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
+
+  const K = {
+    sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
+    haze: new Color(), hazeDay: new Color('#d3d9de'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
+  };
+  const phoneLook = new Vector3();
+  return {
+    camera: CAM,
+    sky: { ndc: SUN_NDC },
+    flock: { yMin: 40, yMax: 90, zMin: -120, zMax: -20 },
+    update(t, dt, camera) {
+      WIND.value = t;
+      // a phone: the tall frame turns 11° right onto the columns and the prow of the SE mountain
+      if (camera.aspect < 1) {
+        const h = MathUtils.degToRad(92);
+        phoneLook.set(camera.position.x + Math.sin(h) * 100, camera.position.y + 3.5, camera.position.z - Math.cos(h) * 100);
+        camera.lookAt(phoneLook);
+      }
+    },
+    applyColors(col, night) {
+      K.haze.copy(col.sky3).lerp(K.hazeDay, 0.4 * (1 - night)).lerp(K.hazeNight, night);
+      scene.fog.color.copy(K.haze); scene.fog.density = MathUtils.lerp(0.00017, 0.00014, night);
+      K.sunCol.copy(K.sunDay).lerp(K.moon, night);
+      const { hemi, back, key } = lights;
+      sun.color.copy(K.sunCol); sun.intensity = MathUtils.lerp(3.4, 0.7, night);
+      hemi.color.copy(K.skyDay).lerp(K.skyNight, night); hemi.groundColor.copy(K.gDay).lerp(K.gNight, night);
+      hemi.intensity = MathUtils.lerp(1.25, 0.8, night);
+      back.intensity = 0; key.intensity = 0;
+      lampM.emissiveIntensity = night * 2.2;
+    },
+  };
+}
+
+export default { id: 'bishapur', eras: ['today'], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build };

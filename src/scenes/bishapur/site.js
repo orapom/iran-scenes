@@ -1,0 +1,109 @@
+// The site in the scene frame: x east, y up, z south, metres; the origin is the ground at the middle of the two
+// votive columns (29.778252 N, 51.570787 E, 807 m above sea level). Positions from OpenStreetMap and the satellite
+// picture, the land from the elevation data (dem.js); measurements in PLAN.md (work folder).
+import { DEM } from './dem.js';
+
+// the classic view (fitted on the skyline of the best photo): 15 m west of the columns on a ruin mound, eye 4 m up,
+// looking ENE through Tang-e Chogan, horizontal fov 63 degrees
+const HEAD = 81 * Math.PI / 180, PITCH = 2.5 * Math.PI / 180;
+export const CAM = {
+  x: -14.9, y: 4.0, z: -1.8,
+  lookX: -14.9 + Math.sin(HEAD) * 100, lookY: 4.0 + Math.tan(PITCH) * 100, lookZ: -1.8 - Math.cos(HEAD) * 100,
+  hfov: 63,
+};
+
+// the street grid of the city (and the palace) is turned ~35 degrees: streets at bearings ~55 and ~145
+export const GRID = 35 * Math.PI / 180;
+
+// monuments (centres, and the ground there)
+export const ANAHITA = { x: 476, z: -196, y: 5.1, floor: -0.9 };
+export const HALL = { x: 519, z: -176, y: 5.5 };
+export const IWAN = { x: 549, z: -196, y: 7.5 };
+export const VALERIAN = { x: 620, z: -193, y: 9.8 };
+export const MUSEUM = { x: 394, z: -336, y: 3.8 };
+
+// ------------------------------------------------------------------ the land
+const raw = (() => {
+  const s = atob(DEM.b64), b = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+  return new Int16Array(b.buffer);
+})();
+export function demAt(x, z) {
+  const fx = Math.min(DEM.nx - 1.001, Math.max(0, (x - DEM.x0) / DEM.dx)), fz = Math.min(DEM.nz - 1.001, Math.max(0, (z - DEM.z0) / DEM.dz));
+  const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, n = DEM.nx;
+  // bilinear (smoothstep weights would flatten the slope at every node and terrace the mountains)
+  const su = u, sv = v;
+  const a = raw[j * n + i], b = raw[j * n + i + 1], c = raw[(j + 1) * n + i], d = raw[(j + 1) * n + i + 1];
+  return ((a * (1 - su) + b * su) * (1 - sv) + (c * (1 - su) + d * su) * sv) / 10;
+}
+
+// a small seeded value noise for the ground's own bumps
+function hash(x, z) { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, z) {
+  const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  return (hash(i, j) * (1 - su) + hash(i + 1, j) * su) * (1 - sv) + (hash(i, j + 1) * (1 - su) + hash(i + 1, j + 1) * su) * sv;
+}
+export function fbm(x, z, oct = 4) { let s = 0, a = 0.5, f = 1; for (let k = 0; k < oct; k++) { s += vnoise(x * f, z * f) * a; f *= 2.03; a *= 0.5; } return s; }
+
+// the river bed: a polyline along the city's NW and N side and into the gorge (from the satellite picture)
+export const RIVER = [
+  [-1500, -60], [-1100, -170], [-800, -260], [-500, -330], [-200, -390], [100, -420], [330, -380], [500, -356],
+  [640, -345], [760, -330], [880, -300], [1000, -290], [1200, -320], [1500, -380], [1900, -470],
+];
+function riverDist(x, z) {
+  let best = 1e9;
+  for (let k = 0; k < RIVER.length - 1; k++) {
+    const [ax, az] = RIVER[k], [bx, bz] = RIVER[k + 1], dx = bx - ax, dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+  }
+  return best;
+}
+
+// The two mountains are limestone in tilted beds (the nose of a Zagros fold cut through by Tang-e Chogan): on the
+// SE mountain they dip ~32 degrees to the S, so on its W face the bed edges run down to the right as parallel
+// ledges (b023, b031, f178, b085); on the NE mountain they dip ~30 degrees to the N. BEDS gives each mountain's
+// bed normal, the side of the gorge line, the ledge spacing; the rock shader in landscape.js uses the same numbers.
+const D2R = Math.PI / 180;
+function bedNormal(azim, dip) { return [Math.sin(dip * D2R) * Math.sin(azim * D2R), Math.cos(dip * D2R), -Math.sin(dip * D2R) * Math.cos(azim * D2R)]; }
+export const BEDS = { se: bedNormal(185, 32), ne: bedNormal(345, 30), gorge: [0.309, 0.951], period: 34 };
+// 0 on the plain, 1 on the mountains (from the raw data height, so the city's own smoothing does not change it)
+export function mountainMask(h) { const t = Math.min(1, Math.max(0, (h - 16) / 55)); return t * t * (3 - 2 * t); }
+function ridged(x, z) { let s = 0, a = 0.5, f = 1; for (let k = 0; k < 4; k++) { const n = 1 - Math.abs(vnoise(x * f, z * f) * 2 - 1); s += n * n * a; f *= 2.1; a *= 0.5; } return s; }
+// the ledges and gullies laid on the 60 m data: a hogback profile across the beds (gentle dip slope, steep scarp)
+// and ridged noise for the gullies cut down the slopes
+export function bedCoord(x, y, z) {
+  const sd = x * BEDS.gorge[0] + z * BEDS.gorge[1], w = Math.min(1, Math.max(0, (sd + 80) / 160));
+  const a = BEDS.ne, b = BEDS.se;
+  const nx = a[0] + (b[0] - a[0]) * w, ny = a[1] + (b[1] - a[1]) * w, nz = a[2] + (b[2] - a[2]) * w, l = Math.hypot(nx, ny, nz);
+  return (x * nx + y * ny + z * nz) / l / BEDS.period + (fbm(x * 0.004, z * 0.004, 2) - 0.5) * 1.6;
+}
+function rockRelief(x, z, h) {
+  const m = mountainMask(h); if (m <= 0) return 0;
+  const f = bedCoord(x, h, z), fr = f - Math.floor(f), big = Math.abs(Math.sin(Math.floor(f) * 12.9898) * 43758.5) % 1;
+  const prof = fr < 0.8 ? fr / 0.8 : (1 - fr) / 0.2;
+  return m * ((prof - 0.5) * (1.5 + big * 3.5) - (ridged(x * 0.006 + 7, z * 0.006) - 0.3) * 14 + (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 5);
+}
+
+// ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit
+export function groundY(x, z) {
+  let h = demAt(x, z);
+  h += rockRelief(x, z, h);
+  const d0 = Math.hypot(x, z);
+  // within the city the SRTM's tree and village noise is smoothed out; the field stays near the columns' level
+  // rising gently NE to the palace (~5 m there)
+  const city = Math.max(0, 1 - Math.max(0, Math.hypot((x - 250) / 900, (z + 60) / 650) - 0.75) * 4);
+  const field = 0.0105 * x - 0.006 * z;   // ~5 m higher at the palace, as in the data
+  h = h * (1 - city) + field * city;
+  // ruin mounds and hollows: low swells of fallen walls, sharper near the columns
+  h += (fbm(x * 0.045, z * 0.045, 4) - 0.5) * 2.2 * city + (fbm(x * 0.21, z * 0.21, 2) - 0.5) * 0.5 * city;
+  // the open street round the columns is level and trodden
+  const st = Math.max(0, 1 - d0 / 14); h = h * (1 - st * st) + 0 * st * st;
+  // the river bed: ~4 m below the field, 30-60 m wide with sloping banks
+  const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k); }
+  // the temple's pit (27 x 23 m, turned with the grid): the floor 6 m below the ground there
+  const c = Math.cos(GRID), s = Math.sin(GRID), lx = (x - ANAHITA.x) * c - (z - ANAHITA.z) * s, lz = (x - ANAHITA.x) * s + (z - ANAHITA.z) * c;
+  const px = Math.abs(lx) - 13.5, pz = Math.abs(lz) - 11.5;
+  if (px < 3 && pz < 3) { const k = Math.min(1, Math.max(0, -Math.max(px, pz) / 3)); h = h * (1 - k) + ANAHITA.floor * k; }
+  return h;
+}
