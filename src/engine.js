@@ -120,6 +120,58 @@ export function mount(host, sceneDef, opts = {}) {
   const onLeave = () => { ptr.on = false; ptr.tx = ptr.ty = 0; };
   addEventListener('pointermove', onMove); document.addEventListener('mouseleave', onLeave);
 
+  // ------------------------------------------------------------------ zoom
+  // A real zoom: the camera stays where the scene put it and renders a smaller part of its own frame at the canvas's
+  // full resolution (camera.setViewOffset), so nothing blurs as the browser's own pinch zoom did. 1x to 6x; pinch,
+  // trackpad pinch, mouse wheel and + / - / 0; drag pans while zoomed; double-click or double-tap resets. Everything else
+  // (sun, moon, birds, scene probes) keeps seeing the scene's base view: the offset is on only while the frame is drawn.
+  const ZMAX = 6, zm = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };   // x, y: top-left of the shown part, in CSS px of the base frame
+  const clampZ = () => { zm.tz = MathUtils.clamp(zm.tz, 1, ZMAX); const w = W / zm.tz, h = H / zm.tz; zm.tx = MathUtils.clamp(zm.tx, 0, W - w); zm.ty = MathUtils.clamp(zm.ty, 0, H - h); };
+  function zoomAt(f, sx, sy) {   // multiply the zoom by f, keeping the base-frame point under screen point (sx, sy) in place
+    const px = zm.tx + sx / zm.tz, py = zm.ty + sy / zm.tz;
+    zm.tz *= f; clampZ(); zm.tx = px - sx / zm.tz; zm.ty = py - sy / zm.tz; clampZ(); kick();
+  }
+  const rel = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const onWheel = (e) => {
+    e.preventDefault();
+    const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    zoomAt(Math.exp(-MathUtils.clamp(d, -120, 120) * (e.ctrlKey ? 0.01 : 0.0025)), ...rel(e));
+  };
+  const pts = new Map(); let pinch = null, lastTap = 0;
+  const onDown = (e) => {
+    pts.set(e.pointerId, rel(e));
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 }; }
+    if (e.pointerType !== 'mouse' && pts.size === 1) { const now = performance.now(); if (now - lastTap < 300) reset(); lastTap = now; }
+  };
+  const onDrag = (e) => {
+    if (!pts.has(e.pointerId)) return;
+    const prev = pts.get(e.pointerId), cur = rel(e); pts.set(e.pointerId, cur);
+    if (pts.size >= 2 && pinch) {
+      const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+      zoomAt(d / pinch.d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch.d = d;
+      zm.tx -= (cur[0] - prev[0]) / 2 / zm.tz; zm.ty -= (cur[1] - prev[1]) / 2 / zm.tz; clampZ();
+    } else if (pts.size === 1 && zm.tz > 1.001 && (e.pointerType !== 'mouse' || e.buttons & 1)) {
+      zm.tx -= (cur[0] - prev[0]) / zm.tz; zm.ty -= (cur[1] - prev[1]) / zm.tz; clampZ(); kick();
+    }
+  };
+  const onUp = (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  function reset() { zm.tz = 1; zm.tx = zm.ty = 0; kick(); }
+  const onKey = (e) => {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === '+' || e.key === '=') zoomAt(1.25, W / 2, H / 2); else if (e.key === '-') zoomAt(0.8, W / 2, H / 2); else if (e.key === '0') reset();
+  };
+  const noGesture = (e) => e.preventDefault();   // Safari's own pinch
+  cv.style.touchAction = 'none';
+  cv.addEventListener('wheel', onWheel, { passive: false });
+  cv.addEventListener('pointerdown', onDown); addEventListener('pointermove', onDrag); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
+  cv.addEventListener('dblclick', reset); addEventListener('keydown', onKey);
+  for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, noGesture, { passive: false });
+  function easeZoom(dt) {
+    const k = STILL ? 1 : 1 - Math.exp(-dt * 16);
+    zm.z += (zm.tz - zm.z) * k; zm.x += (zm.tx - zm.x) * k; zm.y += (zm.ty - zm.y) * k;
+    if (Math.abs(zm.tz - zm.z) < 1e-4) { zm.z = zm.tz; zm.x = zm.tx; zm.y = zm.ty; }
+  }
+
   const tmp = new Vector3(), coh = new Vector3(), ali = new Vector3(), sep = new Vector3(), toRay = new Vector3();
   function stepFlock(dt) {
     if (ptr.on) ray.setFromCamera(ndc, camera);
@@ -238,7 +290,7 @@ export function mount(host, sceneDef, opts = {}) {
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
     camera.fov = (place.camera.fov || 42) * (W / H < 0.8 ? 1.3 : 1); // narrow screens see a bit more
-    camera.updateProjectionMatrix(); aimBodies();
+    camera.updateProjectionMatrix(); aimBodies(); clampZ();
     sky.setPixelRatio(renderer.getPixelRatio());
     kick();
   }
@@ -248,14 +300,18 @@ export function mount(host, sceneDef, opts = {}) {
   function render(t, dt) {
     applyColors(dt);
     ptr.x += (ptr.tx - ptr.x) * Math.min(1, dt * 2.5); ptr.y += (ptr.ty - ptr.y) * Math.min(1, dt * 2.5);
-    camera.position.set(camBase.x + ptr.x * 0.9, camBase.y + ptr.y * 0.35 + Math.sin(t * 0.13) * 0.08, camBase.z);
-    look.set(lookBase.x + ptr.x * 2.2, lookBase.y + ptr.y * 1.2, lookBase.z); camera.lookAt(look);
+    const pz = 1 / zm.z;
+    camera.position.set(camBase.x + ptr.x * 0.9 * pz, camBase.y + ptr.y * 0.35 * pz + Math.sin(t * 0.13) * 0.08, camBase.z);
+    look.set(lookBase.x + ptr.x * 2.2 * pz, lookBase.y + ptr.y * 1.2 * pz, lookBase.z); camera.lookAt(look);
     skyDome.position.copy(camera.position);
     place.update(t, dt, camera); sky.update(t, dt, night, camera);
     for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
     placeFlock(); placeBodies(t);
     renderer.setViewport(0, 0, W, H); renderer.clear();
+    easeZoom(dt); const zoomed = zm.z > 1.0005;
+    if (zoomed) camera.setViewOffset(W, H, zm.x, zm.y, W / zm.z, H / zm.z);
     renderer.render(scene, camera);
+    if (zoomed) camera.clearViewOffset();
   }
 
   function loop(now) {
@@ -275,6 +331,10 @@ export function mount(host, sceneDef, opts = {}) {
   const onVis = () => { if (!document.hidden) kick(); };
   document.addEventListener('visibilitychange', onVis);
 
+  // sharper textures at a slant, which zooming in shows: every texture the scene made gets the GPU's best anisotropy (up to 8)
+  const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'aoMap', 'emissiveMap', 'metalnessMap']) { const tx = m[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
+
   ready = true;
   resize();
   requestAnimationFrame(() => { cv.style.opacity = '1'; });
@@ -283,10 +343,13 @@ export function mount(host, sceneDef, opts = {}) {
   const api = {
     canvas: cv, renderer, sky, eras, era,
     setTheme: (th) => setTheme(th, false),
+    setZoom(z, sx = W / 2, sy = H / 2) { zm.tz = 1; zm.tx = zm.ty = 0; zoomAt(z, sx, sy); zm.z = zm.tz; zm.x = zm.tx; zm.y = zm.ty; },
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {
       dead = true; if (raf) cancelAnimationFrame(raf); ro.disconnect();
       removeEventListener('pointermove', onMove); document.removeEventListener('mouseleave', onLeave); document.removeEventListener('visibilitychange', onVis);
+      removeEventListener('pointermove', onDrag); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); removeEventListener('keydown', onKey);
+      for (const g of ['gesturestart', 'gesturechange']) document.removeEventListener(g, noGesture);
       // losing the context frees all its GPU memory at once; dispose first so three.js logs no "Context Lost"
       renderer.dispose(); renderer.forceContextLoss(); cv.remove();
     },

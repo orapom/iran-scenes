@@ -152,3 +152,4 @@ Next scene: imam-reza-shrine, from 23 Dec (one scene a week; the map any time).
 - 20 Dec 12:00: Tomb of Ferdowsi published with the seated statue in its lily pond, camera from the statue's pond toward the tomb (r082/r050). Leftovers: phone frame (statue small), face soft up close. Main account.
 - 20 Dec 12:15: Dasht-e Barm refined after Codex + orchestrator review (readable moonlit night, red poppies, varied plain), published. Main account.
 - 20 Dec 12:35: Kandovan refined (lumpy tuff cones with holes, a fuller village, coloured night floodlights as in photos), published. Main account at ~72-73 %: main-account work stopped (STOP-MAIN). Next after the work account's reset: falak-ol-aflak, alamut-castle, persepolis-eras, then pishkuh.
+- 20 Dec: real in-scene zoom (engine.js: setViewOffset, 1-6x, pinch/wheel/keys, drag pans, double-click resets; best anisotropy on all textures). Next: sharper textures scene by scene in each fix round.
