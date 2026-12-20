@@ -41,9 +41,9 @@ function stoneGeo(seed, det) {
   cuts.push([0.1 * (h(40) - 0.5), 0.1 * (h(41) - 0.5), 1, 0.34 + h(42) * 0.08]);
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z)), k = 0.8 + 0.15 * h(30);
+    const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z)), k = 0.93 + 0.07 * h(30);
     x += (x * 0.5 / m - x) * k; y += (y * 0.5 / m - y) * k; z += (z * 0.5 / m - z) * k;
-    const n = 0.88 + fbm(x * 2.2 + seed * 7.3, y * 2.2 + z * 1.9 + seed, 2) * 0.24;
+    const n = 0.92 + fbm(x * 2.2 + seed * 7.3, y * 2.2 + z * 1.9 + seed, 2) * 0.16;
     x *= n; y *= n; z *= n;
     for (const [cx, cy, cz, d] of cuts) {
       const l = Math.hypot(cx, cy, cz), t = (x * cx + y * cy + z * cz) / l - d;
@@ -114,9 +114,9 @@ class Builder {
     P.set(x, gy + y, z); S.set(sx, sy, sz); M.compose(P, q, S);
     const d = Math.hypot(x - this.camX, z - this.camZ), lod = d < 26 ? 0 : 6, v = Math.floor(r() * 6);
     // the stone's colour: cream-grey, some ochre-stained, some grey-crusted, the lowest courses dirtier
-    const k = r(), dirt = y < 0.45 ? 0.82 + y * 0.4 : 1;
-    let R = 1, G = 0.965, B = 0.91;
-    if (k < 0.14) { G = 0.9; B = 0.74; } else if (k < 0.38) { R = 0.84; G = 0.85; B = 0.85; } else if (k < 0.46) { R = 1.08; G = 1.07; B = 1.04; }
+    const k = r(), dirt = y < 0.45 ? 0.88 + y * 0.27 : 1;
+    let R = 1, G = 0.97, B = 0.92;
+    if (k < 0.12) { G = 0.92; B = 0.78; } else if (k < 0.55) { R = 0.95; G = 0.95; B = 0.93; } else if (k < 0.64) { R = 1.07; G = 1.07; B = 1.05; }
     const t = tone * dirt;
     this.stones[lod + v].push([M.elements.slice(), [R * t, G * t, B * t]]);
   }
@@ -151,7 +151,7 @@ class Builder {
       else uv.setXY(i, lz / RUBBLE_TILE + seed, yy / RUBBLE_TILE);
       const x = ax + dx * lx + W.nx * lz, z = az + dz * lx + W.nz * lz;
       p.setXYZ(i, x, W.gy(lx) + yy, z);
-      const hs = Math.sin(x * 12.9898 + z * 78.233 + yy * 3.7) * 43758.5, c = tone * (yy < 0.3 ? 0.78 : 1) * (0.92 + (hs - Math.floor(hs)) * 0.14);
+      const hs = Math.sin(x * 12.9898 + z * 78.233 + yy * 3.7) * 43758.5, c = tone * (yy < 0.3 ? 0.88 : 1) * (0.92 + (hs - Math.floor(hs)) * 0.14);
       col[i * 3] = c; col[i * 3 + 1] = c * 0.98; col[i * 3 + 2] = c * 0.95;
     }
     g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.computeVertexNormals();
@@ -167,7 +167,7 @@ class Builder {
         const ch = (c < 2 ? 0.22 : 0.15) + r() * 0.13;
         let u = r() * 0.3 - 0.15;
         while (u < len) {
-          const big = r() < 0.07, L = big ? 0.5 + r() * 0.25 : (c < 2 ? 0.28 : 0.18) + Math.pow(r(), 1.6) * 0.42, uc = u + L / 2; u += L + 0.02 + r() * 0.05;
+          const big = r() < 0.08, L = big ? 0.5 + r() * 0.3 : (c < 2 ? 0.28 : 0.2) + Math.pow(r(), 1.4) * 0.4, uc = u + L / 2; u += L + 0.008 + r() * 0.02;
           if (uc < 0.05 || uc > len - 0.05) continue;
           // the courses wander a little up and down along the wall
           const yc = y + ch / 2 + (fbm(uc * 0.6 + seed, c * 1.3, 2) - 0.5) * 0.1 + (r() - 0.5) * 0.035;
@@ -180,11 +180,11 @@ class Builder {
           if (fbm(uc * 0.55 + seed * 5 + side * 17, yc * 0.9 + seed, 2) + (yc > top - 0.5 ? 0.06 : 0) > 0.64) continue;
           // the faces bulge and lean where the core has settled (b041, b049): a slow swell along and up the wall
           const bulge = (fbm(uc * 0.35 + seed * 2 + side * 9, yc * 0.45, 2) - 0.5) * 0.22 + (yc / Math.max(1, h)) * lean * side;
-          const d = 0.2 + r() * 0.14, out = r() * 0.035 + bulge, sh = 0.7 + r() * 0.25;
-          this.stone(W, uc, yc + (big ? ch * 0.3 : 0), side * (t / 2 - d / 2 + out), L * (0.8 + r() * 0.16), ch * (big ? 1.5 : sh), d,
-            (r() - 0.5) * (edge ? 0.4 : 0.16), (r() - 0.5) * 0.2 + (side < 0 ? Math.PI : 0), (r() - 0.5) * (edge ? 0.4 : 0.22), tone * (0.74 + r() * 0.36));
+          const d = 0.2 + r() * 0.14, out = r() * 0.025 + bulge, sh = 0.86 + r() * 0.16;
+          this.stone(W, uc, yc + (big ? ch * 0.3 : 0), side * (t / 2 - d / 2 + out), L * (0.93 + r() * 0.1), ch * (big ? 1.5 : sh), d,
+            (r() - 0.5) * (edge ? 0.4 : 0.16), (r() - 0.5) * 0.12 + (side < 0 ? Math.PI : 0), (r() - 0.5) * (edge ? 0.4 : 0.14), tone * (0.86 + r() * 0.2));
         }
-        y += ch + 0.012; c++;
+        y += ch + 0.006; c++;
       }
     }
     // ---- the broken ends: stones across the wall's thickness
@@ -357,7 +357,7 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
 export function city(stoneMat, rnd) {
   const G = new Group(), B = new Builder(rnd);
   const t0 = performance.now(), rt = rubbleTex(512), tTex = performance.now() - t0;
-  const coreMat = new MeshStandardMaterial({ color: new Color('#ddd3c0'), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
+  const coreMat = new MeshStandardMaterial({ color: new Color('#e9e2d3'), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
 
   // ---- the blocks round the columns (satellite, b041, b070)
   // E block: 7 rooms, their W end wall across the view ~10 m behind the columns; the vault in room 3
@@ -419,7 +419,7 @@ export function city(stoneMat, rnd) {
   const cm = new Mesh(cores, coreMat); cm.castShadow = cm.receiveShadow = true; G.add(cm);
   const geos = [0, 1, 2, 3, 4, 5].map((k) => stoneGeo(k + 1, 1)).concat([0, 1, 2, 3, 4, 5].map((k) => stoneGeo(k + 1, 0)));
   // past 26 m a stone is a few pixels: a plain matt stone (no triplanar detail) costs far less
-  const farStone = new MeshStandardMaterial({ color: new Color('#d6cab2'), roughness: 0.93 });
+  const farStone = new MeshStandardMaterial({ color: new Color('#e0d8c8'), roughness: 0.93 });
   const col = new Color();
   B.stones.forEach((list, k) => {
     if (!list.length) return;

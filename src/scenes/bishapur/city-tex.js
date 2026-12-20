@@ -32,7 +32,7 @@ function draw(S) {
   // the mortar: grey-buff, rough, a little lighter where gypsum crust sits
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = y * S + x, m = fbm(n1, x / S * 32, y / S * 32, 2), f = n2(x / S * 128, y / S * 128);
-    a[i] = 0.6 + (m - 0.5) * 0.22 + (f - 0.5) * 0.12; h[i] = m * 0.06 + f * 0.03;
+    a[i] = 0.72 + (m - 0.5) * 0.2 + (f - 0.5) * 0.12; h[i] = m * 0.06 + f * 0.03;
   }
   const px = 1 / RUBBLE_TILE * S;   // pixels per metre (~213)
   // courses: 0.16-0.3 m high, each stone 0.18-0.55 m long, a superellipse with a ragged rim, domed
@@ -46,7 +46,7 @@ function draw(S) {
     while (x0 < S + xStart) {
       const len = Math.round((0.18 + Math.pow(r(), 1.4) * 0.37) * px), cx = x0 + len / 2, cy = y0 + hh / 2 + (r() - 0.5) * 0.03 * px;
       const rx = len / 2 - 0.012 * px - r() * 0.02 * px, ry = hh / 2 - 0.012 * px - r() * 0.025 * px;
-      const sq = r(), tone = 0.8 + r() * 0.26, warm = r(), tilt = (r() - 0.5) * 0.25, seed = r() * 50;
+      const sq = 0.45 + r() * 0.55, tone = 0.84 + r() * 0.2, warm = r(), tilt = (r() - 0.5) * 0.25, seed = r() * 50;
       // a ragged rim: a few harmonics round the stone
       const hA = [r() * 0.09, r() * 0.07, r() * 0.05, r() * 0.04], hP = [r() * 6.3, r() * 6.3, r() * 6.3, r() * 6.3];
       for (let j = Math.floor(cy - ry - 3); j <= cy + ry + 3; j++) for (let i = Math.floor(cx - rx - 3); i <= cx + rx + 3; i++) {
@@ -70,7 +70,7 @@ function draw(S) {
     const i = y * S + x; let v = a[i], R, G, B;
     if (id[i] < 0) {
       let near = 0; for (const [dx, dy] of [[3, 0], [-3, 0], [0, 3], [0, -3]]) if (id[((y + dy + S) % S) * S + ((x + dx + S) % S)] >= 0) near++;
-      v *= 1 - near * 0.07; R = v; G = v * 0.96; B = v * 0.9;
+      v *= 1 - near * 0.045; R = v; G = v * 0.96; B = v * 0.9;
     } else {
       const kind = id[i] & 3; R = v; G = v * 0.965; B = v * 0.92;
       if (kind === 1) { G *= 0.93; B *= 0.8; }          // ochre-stained stones
