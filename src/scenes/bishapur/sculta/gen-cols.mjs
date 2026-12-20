@@ -37,7 +37,7 @@ function leaf(z0, H, W, ang) {
     return `(${f(z)}, ${P(pts)})`;
   });
   const zt = z0 + 0.86 * H, rt = bellR(zt) + 0.62 * 0.11 * (H / 0.32) + 0.04;   // the leaf's curled tip: a bulging lobe
-  return `union([loft([${out.join(', ')}]), sphere(${f(W * 0.2)}, segs=12, rings=8, at=(${f(rt)}, 0, ${f(zt)})), sphere(${f(W * 0.15)}, segs=10, rings=6, at=(${f(rt - 0.02)}, ${f(W * 0.24)}, ${f(zt - 0.04)})), sphere(${f(W * 0.15)}, segs=10, rings=6, at=(${f(rt - 0.02)}, ${f(-W * 0.24)}, ${f(zt - 0.04)}))]) | rot(0, 0, ${f(ang)})`;
+  return `union([loft([${out.join(', ')}]), sphere(${f(W * 0.27)}, segs=12, rings=8, at=(${f(rt - 0.01)}, 0, ${f(zt)})), sphere(${f(W * 0.2)}, segs=10, rings=6, at=(${f(rt - 0.03)}, ${f(W * 0.26)}, ${f(zt - 0.05)})), sphere(${f(W * 0.2)}, segs=10, rings=6, at=(${f(rt - 0.03)}, ${f(-W * 0.26)}, ${f(zt - 0.05)}))]) | rot(0, 0, ${f(ang)})`;
 }
 const leaves = (rows) => rows.flatMap(([z0, H, W, a0]) => Array.from({ length: 8 }, (_, i) => leaf(z0, H, W, a0 + i * 45)));
 const lowRow = [0.0, 0.3, 0.25, 0], highRow = [0.14, 0.42, 0.25, 22.5];
@@ -58,7 +58,7 @@ function volutes(scale = 1) {
 }
 // the abacus: concave sides, clipped corners, a flower on each side
 const abacus = [
-  `box(0.86, 0.86, 0.1, at=(0, 0, 0.69)) | cut([${[0, 90, 180, 270].map((d) => `cyl(0.86, 0.2, segs=64, at=(${f(Math.cos(d * D) * 1.25)}, ${f(Math.sin(d * D) * 1.25)}, 0.69))`).join(', ')}]) | intersect(box(1.17, 1.17, 0.2, at=(0, 0, 0.69), rot=(0, 0, 45)))`,
+  `box(0.86, 0.86, 0.135, at=(0, 0, 0.675)) | cut([${[0, 90, 180, 270].map((d) => `cyl(0.86, 0.25, segs=64, at=(${f(Math.cos(d * D) * 1.25)}, ${f(Math.sin(d * D) * 1.25)}, 0.675))`).join(', ')}]) | intersect(box(1.17, 1.17, 0.25, at=(0, 0, 0.675), rot=(0, 0, 45)))`,
   ...[0, 90, 180, 270].map((d) => `sphere(0.045, segs=12, rings=8, at=(${f(Math.cos(d * D) * 0.37)}, ${f(Math.sin(d * D) * 0.37)}, 0.7))`),
 ];
 
@@ -75,7 +75,7 @@ const env = (z) => (z > 0.62 ? 0.53 : bellR(z) + 0.06 + 0.06 * Math.min(1, z / 0
 const cornerChips = (list) => list.map(([d, r, dz]) => `sphere(${f(r)}, segs=12, rings=8, at=(${f(Math.cos(d * D) * 0.63)}, ${f(Math.sin(d * D) * 0.63)}, ${f(0.72 + dz)}))`);
 
 const capN = `capN = union([${[bell, ...leaves([lowRow, highRow]), ...volutes(), ...abacus].join(',\n  ')}])
-  | cut([${[...pits(70, 0.05, 0.74, 0.02, 0.06, env), ...cornerChips([[45, 0.16, 0.04], [135, 0.1, 0.06], [-45, 0.2, 0.0], [225, 0.12, 0.05]]),
+  | cut([${[...pits(70, 0.05, 0.74, 0.02, 0.06, env), ...cornerChips([[45, 0.2, 0.03], [135, 0.15, 0.05], [-45, 0.24, 0.0], [225, 0.17, 0.04], [100, 0.09, 0.09], [-10, 0.1, 0.1]]),
     ...Array.from({ length: 6 }, (_, i) => { const a = (i * 67 + 20) * D; return `sphere(${f(0.06 + rnd() * 0.05)}, segs=10, rings=6, at=(${f(Math.cos(a) * 0.48)}, ${f(Math.sin(a) * 0.48)}, ${f(0.5 + rnd() * 0.1)}))`; })].join(',\n  ')}])
   | remesh(voxel_size=0.016)
   | decimate(ratio=0.22)
@@ -98,7 +98,8 @@ function lump() {
   cuts.push(...pits(50, 0.05, 0.8, 0.025, 0.07, (z) => (z > 0.45 ? 0.5 : bellR(z) + 0.06)));
   return `capS = union([${parts.join(',\n  ')}])
   | cut([${cuts.join(',\n  ')}])
-  | intersect(cyl(0.375, 3, segs=11, at=(0.03, 0, 0.5)))
+  | intersect(cyl(0.4, 3, segs=11, at=(0.03, 0, 0.5)))
+  | intersect(sphere(0.62, segs=24, rings=16, at=(0.03, 0, 0.3)))
   | cut(pipe(1.2, 0.3, 0.4) | move(0.02, 0.02, 0.78))
   | remesh(voxel_size=0.03)
   | decimate(ratio=0.6)

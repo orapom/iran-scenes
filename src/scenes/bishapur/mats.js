@@ -5,7 +5,17 @@ import { MeshStandardMaterial, Color } from 'three';
 export function stoneMat(detail, colour, opts = {}) {
   const scale = opts.scale ?? 0.45, rough = opts.roughness ?? 0.92, amp = opts.amp ?? 1.0;
   const m = new MeshStandardMaterial({ color: new Color(colour), roughness: rough, metalness: 0, map: detail.map, normalMap: detail.normalMap, vertexColors: !!opts.vertexColors });
+  // opts.bounce: a warm light thrown back onto the stone by the sunlit dusty ground round it (a uniform, set per
+  // day/night by the scene); weighted to faces that look sideways and down, where the ground sees them
+  const bounce = opts.bounce ? { value: new Color(0, 0, 0) } : null;
+  m.userData.bounce = bounce;
   m.onBeforeCompile = (sh) => {
+    if (bounce) {
+      sh.uniforms.uBounce = bounce;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uBounce;')
+        .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * (0.55 + 0.45 * clamp(-vTN.y * 0.5 + 0.5 - 0.25 * abs(vTN.y), 0.0, 1.0));`);
+    }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTP; varying vec3 vTN;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec4 tpW = vec4(position, 1.0);
@@ -26,6 +36,6 @@ export function stoneMat(detail, colour, opts = {}) {
         vec3 tgt = normalize(cross(abs(nWd.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), nWd)), btg = cross(nWd, tgt);
         normal = normalize((viewMatrix * vec4(normalize(nWd + (tgt * nA.x + btg * nA.y) * 0.55), 0.0)).xyz);`);
   };
-  m.customProgramCacheKey = () => 'bsp-stone-' + scale + '-' + amp + (opts.vertexColors ? 'v' : '');
+  m.customProgramCacheKey = () => 'bsp-stone-' + scale + '-' + amp + (opts.vertexColors ? 'v' : '') + (bounce ? 'b' : '');
   return m;
 }

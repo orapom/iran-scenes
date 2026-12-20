@@ -39,8 +39,8 @@ function build(ctx) {
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
-  const colStone = stoneMat(stone, '#ecdcbf', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true });
-  const colBase = stoneMat(stone, '#ddd3bf', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true });
+  const colStone = stoneMat(stone, '#ecdcbf', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true, bounce: true });
+  const colBase = stoneMat(stone, '#ddd3bf', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true, bounce: true });
   const rubble = stoneMat(stone, '#b3a78f', { scale: 0.6, roughness: 0.96, amp: 1.2 });
   const ashlar = stoneMat(stone, '#d6c6a4', { scale: 0.5, roughness: 0.9 });
   const plaster = stoneMat(stone, '#e4ddcd', { scale: 0.3, roughness: 0.95, amp: 0.5 });
@@ -74,6 +74,7 @@ function build(ctx) {
   const K = {
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
     haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
+    bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.035, 0.045, 0.07),
   };
   const phoneLook = new Vector3();
   return {
@@ -99,6 +100,8 @@ function build(ctx) {
       hemi.intensity = MathUtils.lerp(1.25, 0.8, night);
       back.intensity = 0; key.intensity = 0;
       lampM.emissiveIntensity = night * 2.2;
+      // the columns' shade side is lit by the bright ground round them (b010, b041: warm buff even out of the sun)
+      for (const m of [colStone, colBase]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
     },
   };
 }

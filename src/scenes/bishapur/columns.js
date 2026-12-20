@@ -39,12 +39,12 @@ function block(w, h, d, seed, o = {}) {
     const R = chip * (0.25 + 4.2 * Math.pow(fbm3(x * 2.6 + off, y * 2.6, z * 2.6 + off, 2), 5));   // mostly sharp arrises, broken away in places   // the edge's rounding radius here
     const qx = Math.max(-hx + R, Math.min(hx - R, x)), qy = Math.max(-hy + R, Math.min(hy - R, y)), qz = Math.max(-hz + R, Math.min(hz - R, z));
     let dx = x - qx, dy = y - qy, dz = z - qz; const L = Math.hypot(dx, dy, dz) || 1; dx /= L; dy /= L; dz /= L;
-    const ero = 0.012 * Math.pow(fbm3(x * 4 + off, y * 4 - off, z * 4, 3), 2) + 0.05 * Math.max(0, fbm3(x * 2.2 - off, y * 2.2, z * 2.2 + off, 3) - 0.56) + 0.006 * vnoise(x * 25, y * 25, z * 25);
+    const ero = 0.012 * Math.pow(fbm3(x * 4 + off, y * 4 - off, z * 4, 3), 2) + 0.09 * Math.max(0, fbm3(x * 2.2 - off, y * 2.2, z * 2.2 + off, 3) - 0.54) + 0.035 * Math.pow(Math.max(0, vnoise(x * 6 + off, y * 6, z * 6 - off) - 0.6) * 2.5, 2) + 0.006 * vnoise(x * 25, y * 25, z * 25);
     const nx = qx + dx * (Math.min(L, R) - ero), ny = qy + dy * (Math.min(L, R) - ero), nz = qz + dz * (Math.min(L, R) - ero);
     p.setXYZ(i, nx, ny, nz);
     const low = Math.min(1, (y + hy) / 0.25), top = Math.max(0, dy), cav = Math.min(1, ero / 0.02);
     const edge = ((Math.abs(x) > hx - R) + (Math.abs(y) > hy - R) + (Math.abs(z) > hz - R)) >= 2 ? 1 : 0;   // on an edge: the joint's shadow
-    let k = tone * (0.9 + 0.16 * low) * (1 - 0.3 * cav) * (1 - 0.3 * edge);
+    let k = tone * (0.8 + 0.24 * low) * (1 - 0.38 * cav) * (1 - 0.22 * edge);   // the foot of each block darker (splash, damp), the hollows and joints dark
     const grey = (0.45 + top * 0.35) * Math.max(0, fbm3(x * 3 + off, y * 3, z * 3, 3) - 0.3) * 2.2, lich = Math.max(0, vnoise(x * 9 - off, y * 9, z * 9) - 0.7) * 3.3;
     k *= (1 - lich * 0.5) * (1 - 0.18 * grey);
     col[i * 3] = k * (1 + warm) * (1 - grey * 0.2); col[i * 3 + 1] = k * (1 - grey * 0.1); col[i * 3 + 2] = k * (1 - warm * 0.6 + grey * 0.03);
@@ -58,7 +58,7 @@ const placed = (g, x, y, z, ry = 0, rx = 0, rz = 0) => { g.rotateX(rx); g.rotate
 // a course of blocks filling a w x d rectangle (rows along x), its top at y0 + h; rows of ~rowD deep, blocks of
 // random length; `skip(row, col)` leaves a block out (for the S column's displaced block)
 function course(list, w, d, h, y0, cx, cz, seed, o = {}) {
-  const r = rng(seed), rows = Math.max(1, Math.round(d / (o.rowD ?? 0.66))), rd = d / rows, gap = 0.022;
+  const r = rng(seed), rows = Math.max(1, Math.round(d / (o.rowD ?? 0.66))), rd = d / rows, gap = 0.03;
   for (let j = 0; j < rows; j++) {
     let x = -w / 2; const z = -d / 2 + rd * (j + 0.5);
     let c = 0;
@@ -85,9 +85,13 @@ function shaft(drums, seed, kink, open) {
       if (top && y > L - 0.13 && y < L - 0.05) rr += 0.035 * Math.sin(Math.PI * (y - (L - 0.13)) / 0.08);   // the astragal
       pts.push(new Vector2(rr, y));
     }
-    pts.unshift(new Vector2(0.001, 0)); pts.push(new Vector2(0.001, L));
+    // ends: shut joints get no cap (an open tube, so no shading ring shows where none is seen in the photos); open
+    // joints a chamfered cap, which reads as the dark broken line of a joint
+    if (di > 0 && open.includes(di - 1)) { pts[0] = new Vector2(pts[0].x - 0.015, 0.012); pts.unshift(new Vector2(0.001, 0), new Vector2(pts[0].x - 0.01, 0)); }
+    if (open.includes(di)) { pts[pts.length - 1] = new Vector2(pts[pts.length - 1].x - 0.015, L - 0.012); pts.push(new Vector2(pts[pts.length - 1].x - 0.01, L), new Vector2(0.001, L)); }
     const g = new LatheGeometry(pts, 56), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
-    const off = seed * 11.3 + di * 5.1, sx = di === kink ? 0.035 : (r() - 0.5) * 0.025, sz = (r() - 0.5) * 0.025;
+    // drums sit true on the shut joints (only a few mm out); the kink drum and the drums over open joints shift more
+    const loose = di === kink || open.includes(di - 1), off = seed * 11.3 + di * 5.1, sx = di === kink ? 0.03 : (r() - 0.5) * (loose ? 0.02 : 0.006), sz = (r() - 0.5) * (loose ? 0.02 : 0.006);
     for (let i = 0; i < n; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), R = Math.hypot(x, z); if (R < 0.01) { col.set([0.7, 0.68, 0.64], i * 3); continue; }
       const Y = y0 + y, ux = x / R, uz = z / R;
@@ -130,7 +134,7 @@ function drift(len, seed) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.25 * (vnoise(x * 3 + seed, y * 3, z * 3) - 0.5);
     p.setXYZ(i, x * len * 0.5 * k, Math.max(-0.05, y) * 0.16 * k, z * 0.45 * k);
-    const t = 0.55 + 0.1 * vnoise(x * 8 + seed, z * 8, 1); c.set([t * 0.86, t * 0.74, t * 0.58], i * 3);
+    const t = 0.55 + 0.1 * vnoise(x * 8 + seed, z * 8, 1); c.set([t * 0.66, t * 0.6, t * 0.5], i * 3);   // greyer, near the ground's dust (the bounce light warms it)
   }
   g.setAttribute('color', new BufferAttribute(c, 3));
   const m = mergeVertices(g); m.computeVertexNormals();   // indexed, like the blocks it is merged with
@@ -164,7 +168,7 @@ export function columns(mat, matBlocks) {
     const base = new Mesh(scultaGeometry(k > 0 ? 'baseN' : 'baseS', { aoMin: 0.3, tint: [0.86, 0.84, 0.8] }), mat);
     const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, k > 0 ? [1, 2] : [1, 3, 4]), mat);
     sh.position.y = H.base;
-    const cap = new Mesh(scultaGeometry(k > 0 ? 'capN' : 'capS', { aoMin: 0.2, tint: [0.8, 0.78, 0.74] }), mat);
+    const cap = new Mesh(scultaGeometry(k > 0 ? 'capN' : 'capS', { aoMin: 0.1, aoPow: 1.7, tint: [0.8, 0.78, 0.74] }), mat);
     cap.position.y = H.base + H.shaft - 0.01; cap.rotation.y = k > 0 ? 0.12 : 2.2;
     C1.add(base, sh, cap); G.add(C1);
   }
