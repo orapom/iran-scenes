@@ -17,7 +17,10 @@ import { trees3d } from './kandovan/trees3d.js';
 // ------------------------------------------------------------------ the shape of the place (metres)
 // z runs toward the camera; the stream is at z ≈ 60; the village slope rises away from us (s = distance up-slope).
 const CAM = { pos: new Vector3(0, 46, 178), look: new Vector3(4, 44, -40), fov: 40 };
-const SUN_NDC = [0.56, 0.88];   // the sun (by night the moon) high on the right, over the hill
+const SUN_NDC = [0.56, 0.88];
+// a phone (portrait) looks a little right and down: a whole cone group in the middle, less sky and bare slope
+const PHONE = { pos: new Vector3(4, 7, -12), look: new Vector3(16, -4, 0) };
+const camOut = { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov };   // the sun (by night the moon) high on the right, over the hill
 const wob = (x) => 7 * Math.sin(x * 0.017 + 1.0) + 3.5 * Math.sin(x * 0.043 + 0.3);   // the contours wander
 const dwob = (x) => 7 * 0.017 * Math.cos(x * 0.017 + 1.0) + 3.5 * 0.043 * Math.cos(x * 0.043 + 0.3);
 const sOf = (x, z) => 60 - z + wob(x);
@@ -45,16 +48,34 @@ export default {
     ctx.camera.near = 1; ctx.camera.far = 3000; ctx.camera.updateProjectionMatrix();
     const hn = noise2(2101, 256), vn = noise2(2102, 64), cn = noise2(2103, 64);
     const r = rng(2201), R = (a, b) => a + r() * (b - a), pick = (a) => a[Math.floor(r() * a.length)];
+    // gullies cut down the hill above the cones, wandering, each with pale ash in its bed and rock on its flanks;
+    // between them broad spurs. gully(x, s) is how deep (0..1) a point lies in one.
+    const gullies = [];
+    for (let x = -330; x < 330; x += R(55, 120)) gullies.push({ x, w: R(4, 10), d: R(2, 5.5), ph: r() * 6, a: R(6, 16), s0: R(108, 135) });
+    const gullyX = gullies.map((g) => g.x);
+    const gully = (x, s) => {
+      let m = 0;
+      for (const g of gullies) {
+        if (s < g.s0) continue;
+        const dx = x - (g.x + g.a * Math.sin(s * 0.021 + g.ph) + 4 * Math.sin(s * 0.07 + g.ph * 2));
+        const w = g.w * (0.6 + 0.4 * smooth01(g.s0, g.s0 + 150, s)); if (Math.abs(dx) > w * 2.2) continue;
+        m = Math.max(m, Math.exp(-(dx * dx) / (w * w)) * smooth01(g.s0, g.s0 + 30, s) * g.d / 8);
+      }
+      return m;
+    };
     const heightAt = (x, z) => {
       const s = sOf(x, z);
       const rough = (fbm(hn, x * 0.04, z * 0.04, 3) - 0.5) * (s > 0 ? 1.6 : 0.8);
       const ridges = (fbm(hn, x * 0.006 + 7, z * 0.006, 4) - 0.5) * 34 * smooth01(200, 330, s);
-      return profile(s) + tilt(x) * smooth01(-30, 5, s) + rough + ridges;
+      // rock bands: a harder layer standing out as a low step across the slope
+      const bands = s > 140 ? Math.max(0, Math.sin(s * 0.06 + fbm(hn, x * 0.01, 3.3, 2) * 4) - 0.75) * 6 : 0;
+      return profile(s) + tilt(x) * smooth01(-30, 5, s) + rough + ridges + bands - gully(x, s) * 8;
     };
 
     // the view, a little wider than the widest screen and a phone's tall one
     const viewCams = [new PerspectiveCamera(CAM.fov * 1.12, 2.6, 1, 3000), new PerspectiveCamera(CAM.fov * 1.3 * 1.1, 0.45, 1, 3000)];
     for (const c of viewCams) { c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld(); c.updateProjectionMatrix(); }
+    viewCams[1].position.add(PHONE.pos); viewCams[1].lookAt(CAM.look.clone().add(PHONE.look)); viewCams[1].updateMatrixWorld();
     const pv = new Vector3();
     const inView = (x, y, z, m = 0.05) => viewCams.some((c) => { pv.set(x, y, z).project(c); return pv.z < 1 && Math.abs(pv.x) < 1 + m && Math.abs(pv.y) < 1 + m; });
     // the sun's direction as the sky draws it; the key light comes from the same side (right, high), from our side
@@ -67,47 +88,52 @@ export default {
 
     // ---------------------------------------------------------------- the cones
     // grey-tan to brownish, a few greyer, a few warmer (the sunlit photos read about (175,160,138) on the lit flanks)
-    const TUFF = ['#b4a691', '#aa9c88', '#b8aa94', '#a39684', '#ad9e86', '#b2a68f', '#9f9282', '#bcae98', '#a89a8c', '#b09c82'].map((h) => new Color(h));
+    // pale grey-pink to tan, a few greyer, a few warmer ochre (the sunlit photos read about (190,172,152) on the lit flanks)
+    const TUFF = ['#bca896', '#b3a08e', '#c0ae9b', '#aa9a8a', '#b8a28c', '#bfab96', '#a8998b', '#c4b2a0', '#b1a294', '#b9a189'].map((h) => new Color(h));
     const cones = [];
-    // the cones stand in clusters: one big blunt cone with smaller ones fused to its flanks, the clusters packed side
-    // by side along the band with gaps where the houses climb up between them; a back row whose tops show against the
-    // ash, and a few small lone cones down among the houses
+    // the cones stand fused in masses: a rounded rock mound, and on it a main thumb with smaller thumbs and bullets
+    // packed round it, some in pairs with a split crown; the masses side by side along the band, with clefts and
+    // gaps where the houses and lanes climb up between them; a back row whose tops show against the ash, a few small
+    // lone ones down among the houses, and groups up the slope by the gullies
     const band = (x) => smooth01(0.36, 0.56, fbm(cn, x * 0.012 + 3, 1.7, 3)) * (x < -120 ? 0.5 : 1) + (x > -70 && x < 150 ? 0.45 : 0);
-    const addCone = (x, s, H, Rk, col, y0off = 0) => {
+    const addCone = (x, s, H, Rk, col, y0off = 0, mass = false) => {
       const z = zOf(x, s), y0 = heightAt(x, z) - 2.4 + y0off;
       if (!inView(x, y0 + H * 0.5, z, 0.25)) return null;
-      const c = { x, z, y0, H, R: H * Rk, blunt: R(0.3, 0.75), lean: [R(-0.09, 0.09), R(0.02, 0.15)], rng: rng(Math.floor(r() * 1e9)), col };
+      const c = { x, z, y0, H, R: H * Rk, mass, lean: [R(-0.07, 0.07), R(0.0, 0.1)], rng: rng(Math.floor(r() * 1e9)), col };
       cones.push(c); return c;
     };
     const tuffCol = () => { const c = TUFF[Math.floor(r() * TUFF.length)].clone().multiplyScalar(R(0.94, 1.05)); return [c.r, c.g, c.b]; };
-    for (let x = -240; x < 240; x += R(12, 19)) {
-      const dens = band(x); if (r() > dens + 0.15) continue;
-      const s0 = R(82, 100), Hm = (R(16, 22) + dens * R(5, 11)), col = tuffCol();
-      const main = addCone(x + R(-3, 3), s0, Hm, R(0.46, 0.56), col); if (!main) continue;
-      const n = 2 + Math.floor(r() * 4);
+    const cluster = (x, s0, Hm, col, small = 1) => {
+      // the mound the cluster stands on, wide and low, fusing the feet
+      addCone(x + R(-2, 2), s0 + R(-2, 3), Hm * R(0.32, 0.48), R(0.8, 1.05), col, 0, true);
+      const main = addCone(x + R(-2, 2), s0, Hm, R(0.3, 0.4), col); if (!main) return;
+      if (r() < 0.35) addCone(x + Hm * R(0.14, 0.24) * (r() < 0.5 ? -1 : 1), s0 + R(-2, 2), Hm * R(0.82, 1.0), R(0.28, 0.38), col);   // a split crown
+      const n = (2 + Math.floor(r() * 5)) * small;
       for (let k = 0; k < n; k++) {
-        const side = r() < 0.5 ? -1 : 1, dx = side * Hm * R(0.18, 0.4), ds = R(-8, 5);
-        addCone(x + dx, s0 + ds, Hm * R(0.5, 0.85) * (ds < -4 ? 0.8 : 1), R(0.44, 0.56), r() < 0.7 ? col : tuffCol());
+        const side = r() < 0.5 ? -1 : 1, dx = side * Hm * R(0.18, 0.55), ds = R(-9, 6);
+        addCone(x + dx, s0 + ds, Hm * R(0.4, 0.82) * (ds < -4 ? 0.8 : 1), R(0.3, 0.44), r() < 0.75 ? col : tuffCol());
       }
+    };
+    for (let x = -240; x < 240; x += R(10, 16)) {
+      const dens = band(x); if (r() > dens + 0.2) continue;
+      cluster(x + R(-3, 3), R(82, 100), R(15, 21) + dens * R(5, 11), tuffCol());
     }
-    for (let x = -240; x < 240; x += R(9, 16)) { if (r() > band(x) * 0.8) continue; addCone(x, R(108, 124), R(10, 17), R(0.42, 0.55), tuffCol(), -1); }   // the back row
-    for (let x = -220; x < 220; x += R(14, 30)) { if (r() > 0.5) continue; addCone(x, R(58, 72), R(6.5, 11), R(0.4, 0.52), tuffCol()); }       // lone ones among the houses
-    // more cones scattered up the slope above the village, alone or in twos and threes, smaller with height
-    for (let k = 0; k < 40; k++) {
-      const x = R(-260, 260), s = R(132, 250), H = R(5, 13) * (1.3 - (s - 132) / 250), col = tuffCol();
-      if (fbm(cn, x * 0.01 + 9, s * 0.01, 2) < 0.45) continue;
-      const n = r() < 0.5 ? 1 : 2 + Math.floor(r() * 2);
-      for (let j = 0; j < n; j++) addCone(x + R(-1, 1) * H * 0.5 * j, s + R(-3, 3) * j, H * (j ? R(0.5, 0.85) : 1), R(0.4, 0.55), col, -0.5);
+    for (let x = -240; x < 240; x += R(8, 14)) { if (r() > band(x) * 0.85) continue; addCone(x, R(106, 122), R(10, 17), R(0.32, 0.46), tuffCol(), -1); }   // the back row
+    for (let x = -220; x < 220; x += R(14, 30)) { if (r() > 0.45) continue; addCone(x, R(58, 72), R(6.5, 11), R(0.34, 0.46), tuffCol()); }       // lone ones among the houses
+    // groups up the slope above the village, along the gullies (the pale ash runs down beside them)
+    for (let k = 0; k < 14; k++) {
+      const x = gullyX[Math.floor(r() * gullyX.length)] + R(-14, 14), s = R(130, 215), H = R(6, 12) * (1.25 - (s - 130) / 260);
+      cluster(x, s, H, tuffCol(), 0.6);
     }
     mk('cones0');
     const coneSys = makeCones(cones, (x, y) => fbm(vn, x, y, 3), CAM.pos);
     mk('makeCones');
-    bakeShadows(coneSys.geometry, coneSys.inside, KEY, 0.5, coneSys.owner);
+    bakeShadows(coneSys.geometry, coneSys.inside, KEY, 0.5, coneSys.owner, CAM.pos);
 
     mk('cones');
     // ---------------------------------------------------------------- night lamps (their light is baked per vertex)
     const lamps = [];   // {x, y, z, I, L (reach), c: [r,g,b], post}
-    const SODIUM = [1.0, 0.56, 0.2], WHITE = [0.78, 0.84, 1.0];
+    const SODIUM = [1.0, 0.56, 0.2], WHITE = [0.78, 0.84, 1.0], MAGX = R(-60, -20);
     function bakeLamps(g) {
       const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);
       const CELLS = 24, grid = new Map();
@@ -122,9 +148,10 @@ export default {
         let ar = 0, ag = 0, ab = 0;
         for (const l of cell) {
           const dx = l.x - x, dy = l.y - y, dz = l.z - z, d2 = dx * dx + dy * dy + dz * dz;
-          if (d2 > l.L * l.L * 16) continue;
-          const d = Math.sqrt(d2) + 1e-3, f = Math.max(0, (n.getX(i) * dx + n.getY(i) * dy + n.getZ(i) * dz) / d) * 0.85 + 0.15;
-          const a = l.I * f / (1 + d2 / (l.L * l.L)) * (1 - d2 / (l.L * l.L * 16));
+          if (d2 > l.L * l.L * 9) continue;
+          // a pool of light that falls off fast: the lit spot, not a wash over the whole slope
+          const d = Math.sqrt(d2) + 1e-3, f = Math.max(0, (n.getX(i) * dx + n.getY(i) * dy + n.getZ(i) * dz) / d) * 0.9 + 0.1, q = 1 + d2 / (l.L * l.L);
+          const a = l.I * f / (q * q) * (1 - d2 / (l.L * l.L * 9));
           ar += a * l.c[0]; ag += a * l.c[1]; ab += a * l.c[2];
         }
         out[i * 3] = ar; out[i * 3 + 1] = ag; out[i * 3 + 2] = ab;
@@ -152,15 +179,15 @@ export default {
     const poles = [];
     const white = [1, 1, 1];
     const pad = 2 / 512;
-    const cellUV = (cell) => { const [cu, cv] = win.cell(cell); const W = 0.25 - 2 * pad, H = 0.5 - 2 * pad; return [[cu + pad, cv + pad], [cu + pad + W, cv + pad], [cu + pad + W, cv + pad + H], [cu + pad, cv + pad + H]]; };
+    const cellUV = (cell) => { const [cu, cv] = win.cell(cell); const W = 0.25 - 2 * pad, H = 1 / 3 - 2 * pad; return [[cu + pad, cv + pad], [cu + pad + W, cv + pad], [cu + pad + W, cv + pad + H], [cu + pad, cv + pad + H]]; };
     const winQuad = (cell, x0, x1, y0, y1, z, lit, seed) => wins.quad([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], cellUV(cell), white, { aLit: lit, aSeed: seed });
-    const BRICK = ['#86685a', '#7c6052', '#8e7262', '#735a4e', '#8a6c58'], STONEC = ['#a09584', '#958a7b', '#a89a86', '#9a8e7f', '#8c8274'], MUD = ['#ad9a80', '#a38f75', '#b6a385', '#9c8a72', '#b8ab96', '#a8977c'];
-    const ROOF = [[0.58, 0.52, 0.45], [0.64, 0.58, 0.5], [0.52, 0.48, 0.43], [0.68, 0.66, 0.62], [0.5, 0.45, 0.4]];
+    const BRICK = ['#80695d', '#776154', '#887164', '#6f5c51', '#836c5c'], STONEC = ['#a09584', '#958a7b', '#a89a86', '#9a8e7f', '#8c8274'], MUD = ['#a49684', '#9b8b77', '#ad9e89', '#958775', '#b0a493', '#a0927f'];
+    const ROOF = [[0.52, 0.47, 0.41], [0.57, 0.52, 0.45], [0.47, 0.43, 0.39], [0.62, 0.6, 0.56], [0.45, 0.41, 0.37]];
     const nearCone = (x, z, m) => cones.some((c) => Math.hypot(c.x - x, c.z - z) < c.R * 0.95 + m);
 
-    function house(xc, sc, w, D, floors) {
+    function house(xc, sc, w, D, floors, yaw = 0) {
       const zc = zOf(xc, sc), sl = dwob(xc);
-      const Rv = new Vector3(1, 0, sl).normalize(), Fv = new Vector3(-sl, 0, 1).normalize(), Uv = new Vector3(0, 1, 0);
+      const Rv = new Vector3(1, 0, sl).normalize().applyAxisAngle(new Vector3(0, 1, 0), yaw), Fv = new Vector3(-sl, 0, 1).normalize().applyAxisAngle(new Vector3(0, 1, 0), yaw), Uv = new Vector3(0, 1, 0);
       // the back sits on the slope; the front falls away, so the house shows a stone plinth storey in front
       const yBack = heightAt(xc, zc - D / 2), yFront = heightAt(xc, zc + D / 2);
       const O = new Vector3(xc, yBack, zc + D / 2);
@@ -241,72 +268,110 @@ export default {
     }
 
     mk('housefn');
-    // the rows of houses up the slope; the lowest rows along the road are denser and taller
-    for (let s = 13; s < 100; s += R(5.5, 7.5)) {
+    // stepped lanes climb straight up the slope between the houses and on between the cones, wandering a little
+    const lanes = [];
+    for (let x = -230 + R(0, 20); x < 230; x += R(26, 46)) lanes.push({ x, ph: r() * 6, a: R(2, 6) });
+    const laneX = (L, s) => L.x + L.a * Math.sin(s * 0.07 + L.ph);
+    const onLane = (x, s, m) => lanes.some((L) => Math.abs(x - laneX(L, s)) < m);
+    // the houses climb the slope in loose, broken rows: not a grid but each set a little up or down and turned to
+    // the ground, with gaps of garden, terrace and lane; the lowest rows along the road are denser and taller, the
+    // highest are wedged between the cones' feet
+    for (let s = 13; s < 112; s += R(5.5, 8)) {
       let x = -235 + R(0, 6);
       while (x < 235) {
-        const w = R(5, 10.5), xc = x + w / 2, gap = fbm(vn, xc * 0.03 + 5, s * 0.05, 2);
-        const keep = s < 70 ? 0.97 : 0.95 - (s - 70) / 36;
-        if (gap > 0.68 || r() > keep) {
-          if (s < 60 && r() < 0.35) trees.push({ x: xc + R(-2, 2), z: zOf(xc, s) - R(0, 3), kind: pick(['walnut', 'willow', 'poplar']), h: R(8, 14) });
-          x += w * R(0.6, 1.3); continue;
+        const w = R(4, 10.5) * (s > 85 ? 0.8 : 1), xc = x + w / 2, gap = fbm(vn, xc * 0.03 + 5, s * 0.05, 2);
+        const keep = s < 70 ? 0.86 : 0.82 - (s - 70) / 60;
+        if (onLane(xc, s, w / 2 + 1.0)) { x += R(2, 3.5); continue; }
+        if (gap > 0.64 || r() > keep) {
+          if (s < 60 && r() < 0.35) trees.push({ x: xc + R(-2, 2), z: zOf(xc, s) - R(0, 3), kind: pick(['walnut', 'willow', 'elm', 'apricot']), h: R(6, 13) });
+          x += w * R(0.6, 1.4); continue;
         }
-        const floors = s < 25 ? (r() < 0.5 ? 2 : 3) : r() < 0.35 ? 1 : r() < 0.85 ? 2 : 3;
-        house(xc, s + R(-1, 1), w, R(6, 9), floors);
-        if (r() < 0.12) poles.push([x + w + 0.4, s - 3.5]);
-        x += w + (r() < 0.2 ? R(1.5, 3) : R(0, 0.4));
+        const floors = s < 25 ? (r() < 0.5 ? 2 : 3) : s > 85 ? (r() < 0.6 ? 1 : 2) : r() < 0.35 ? 1 : r() < 0.85 ? 2 : 3;
+        house(xc, s + R(-2.5, 2.5), w, R(5, 9.5), floors, R(-0.13, 0.13));
+        if (r() < 0.1) poles.push([x + w + 0.4, s - 3.5]);
+        x += w + (r() < 0.25 ? R(1.5, 4) : R(0, 0.5));
       }
+    }
+    // the lanes' steps of rough stone (or packed earth), with a street lamp now and then
+    for (const L of lanes) {
+      const G = wallG[WALL.stone], sc = new Color(pick(STONEC)).multiplyScalar(0.95), wdt = R(1.4, 2.2);
+      let flight = 0;
+      for (let sv = 14; sv < 112; sv += 0.85) {
+        // short flights of steps where it is steep, packed earth between (drawn into the ground's colour)
+        if (flight <= 0) { flight = r() < 0.45 ? Math.floor(R(3, 9)) : -Math.floor(R(4, 12)); }
+        if (flight < 0) { flight++; continue; } flight--;
+        const x = laneX(L, sv), z = zOf(x, sv); if (nearCone(x, z, -1)) continue;
+        const y0 = heightAt(x, z), y1 = heightAt(x, zOf(x, sv + 0.85)); if (!inView(x, y0, z, 0.05)) continue;
+        const sl = dwob(x); G.setFrame(new Vector3(x, y0, z), new Vector3(1, 0, sl).normalize(), new Vector3(0, 1, 0), new Vector3(-sl, 0, 1).normalize());
+        const k = R(0.8, 0.98);
+        G.box(-wdt / 2, wdt / 2, -0.6, Math.max(0.12, y1 - y0) + 0.05, -0.85, 0, 'ft', (f, xx, yy, zz) => [xx / 6, (yy + zz) / 4], (f) => { const a = (f === 't' ? 1.05 : 0.75) * k; return [sc.r * a, sc.g * a, sc.b * a]; });
+      }
+      for (let sv = R(20, 35); sv < 110; sv += R(14, 22)) poles.push([laneX(L, sv) + 1.3, sv]);
     }
 
     // doors, windows and dark mouths dug into the cones, on the side that faces us; a few wooden balconies and
     // stairs of rubble stone at their feet
     const tmpV = new Vector3(), tmpV2 = new Vector3();
     const camAng = (c) => Math.atan2(CAM.pos.z - c.z, CAM.pos.x - c.x);
+    const frameAt = (c, th, t) => {
+      const p = coneSys.surf(c, th, t, tmpV).clone(), p2 = coneSys.surf(c, th + 0.05, t, tmpV2.set(0, 0, 0));
+      const tang = new Vector3().subVectors(p2, p).normalize(); const Fv = new Vector3(tang.z, 0, -tang.x);
+      if (Fv.x * Math.cos(th) + Fv.z * Math.sin(th) < 0) Fv.negate();
+      return { O: p, Fv, Rv: new Vector3(Fv.z, 0, -Fv.x) };
+    };
     for (const c of cones) {
-      if (c.H < 9) continue;
-      const nOpen = Math.floor(c.H / 3.5 + R(0, 3));
-      for (let k = 0; k < nOpen; k++) {
-        const th = camAng(c) + R(-1.0, 1.0), t = k === 0 ? R(0.12, 0.17) : R(0.18, 0.62);
-        const p = coneSys.surf(c, th, t, tmpV), p2 = coneSys.surf(c, th + 0.05, t, tmpV2.set(0, 0, 0));
-        const tang = new Vector3().subVectors(p2, p).normalize(); const nrm = new Vector3(tang.z, 0, -tang.x);
-        if (nrm.x * Math.cos(th) + nrm.z * Math.sin(th) < 0) nrm.negate();
-        const Fv = nrm, Rv = new Vector3(Fv.z, 0, -Fv.x);
-        // sink the opening's frame a little into the curved rock so its corners don't float
-        const O = p.clone().addScaledVector(Fv, -0.08);
+      // the hollows scooped into the rock: a dark hole sunk in each dent of the geometry
+      for (const q of c.holes) {
+        const { O, Fv, Rv } = frameAt(c, q.th, q.t); if (!inView(O.x, O.y, O.z, 0.05)) continue;
         wins.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
-        const door = k === 0 && r() < 0.7;
-        const cell = door ? (r() < 0.75 ? CELL.door : CELL.bdoor) : r() < 0.3 ? CELL.cave : pick([CELL.wood, CELL.wood, CELL.white, CELL.blue]);
-        const ww = door ? 1.0 : R(0.8, 1.15), wh = door ? 1.9 : R(1.0, 1.3), lit = cell !== CELL.door && cell !== CELL.bdoor && r() < 0.3 ? 1 : 0, seed = r();
+        const sz = q.st * c.H * R(1.3, 1.7), lit = r() < 0.12 ? 1 : 0, seed = r();
+        const hw2 = sz * R(0.4, 0.7), hh2 = sz * R(0.45, 0.8); winQuad(CELL.hole, -hw2, hw2, -hh2, hh2, 0.06, lit, seed);
+        if (lit) lights.push(O.x + Fv.x * 0.6, O.y, O.z + Fv.z * 0.6, seed);
+      }
+      if (c.mass ? c.H < 6 : c.H < 8) continue;
+      // doors and windows dug into the side that faces us, each in its own rough niche; a few wooden balconies,
+      // and stairs of rubble stone up to the doors
+      const nOpen = Math.floor((c.mass ? c.H / 5 : c.H / 4) + R(0, 2.5));
+      for (let k = 0; k < nOpen; k++) {
+        const th = camAng(c) + R(-1.0, 1.0), t = k === 0 ? R(0.1, 0.16) : R(0.18, c.mass ? 0.5 : 0.66);
+        const { O, Fv, Rv } = frameAt(c, th, t);
+        O.addScaledVector(Fv, -0.1);
+        wins.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
+        const door = k === 0 && r() < 0.75;
+        const cell = door ? CELL.ndoor : pick([CELL.nwin, CELL.nwin, CELL.nwin, CELL.nblue, CELL.hole]);
+        const ww = door ? 1.6 : R(1.2, 1.7), wh = door ? 2.8 : R(1.6, 2.1), lit = !door && r() < 0.28 ? 1 : 0, seed = r();
         if (!inView(O.x, O.y, O.z, 0.05)) continue;
-        winQuad(cell, -ww / 2, ww / 2, door ? -0.6 : 0, door ? 1.3 : wh, 0.25, lit, seed);
-        if (door) { // rough stone steps down from the door, and a timber lintel over it
+        winQuad(cell, -ww / 2, ww / 2, door ? -0.7 : 0, door ? 2.1 : wh, 0.16, lit, seed);
+        if (door) { // rough stone steps down from the door
           const G = wallG[WALL.stone]; G.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
-          const sc = new Color(pick(STONEC)).multiplyScalar(R(0.85, 1)), nst = 3 + Math.floor(r() * 5), sw = R(1.1, 1.6);
-          for (let j = 0; j < nst; j++) G.box(-sw / 2 + R(-0.1, 0.1), sw / 2 + R(-0.1, 0.1), -0.6 - (j + 1) * 0.3 - 1, -0.6 - j * 0.3, 0.1 + j * 0.38, 0.5 + j * 0.38, 'flrt', (f, x, y, z) => [x / 6, (y + z) / 4], (f) => { const a = f === 't' ? 1 : 0.78; return [sc.r * a, sc.g * a, sc.b * a]; });
-          roofs.setFrame(O, Rv, new Vector3(0, 1, 0), Fv); roofs.box(-0.75, 0.75, 1.3, 1.48, 0.1, 0.4, 'flrtd', (f, x, y) => [x / 3, y / 3], () => [0.3, 0.22, 0.15]);
+          const sc = new Color(pick(STONEC)).multiplyScalar(R(0.85, 1)), nst = 2 + Math.floor(r() * 5), sw = R(1.1, 1.6);
+          for (let j = 0; j < nst; j++) G.box(-sw / 2 + R(-0.1, 0.1), sw / 2 + R(-0.1, 0.1), -0.7 - (j + 1) * 0.3 - 1, -0.7 - j * 0.3, 0.1 + j * 0.38, 0.5 + j * 0.38, 'flrt', (f, x, y, z) => [x / 6, (y + z) / 4], (f) => { const a = f === 't' ? 1 : 0.78; return [sc.r * a, sc.g * a, sc.b * a]; });
+          if (r() < 0.4) { roofs.setFrame(O, Rv, new Vector3(0, 1, 0), Fv); roofs.box(-0.8, 0.8, 1.75, 1.92, 0.05, 0.3, 'flrtd', (f, x, y) => [x / 3, y / 3], () => [0.3, 0.22, 0.15]); }
         }
         if (lit) lights.push(O.x + Fv.x * 0.6, O.y + wh / 2, O.z + Fv.z * 0.6, seed);
-        if (!door && r() < 0.18) { // a small wooden balcony under the window
-          for (const G of [roofs]) G.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
+        if (!door && cell !== CELL.hole && r() < 0.14) { // a small wooden balcony under the window
+          roofs.setFrame(O, Rv, new Vector3(0, 1, 0), Fv);
           const ruv = (f, x, y, z) => [x / 3, y / 3];
-          roofs.box(-ww, ww, -0.2, -0.05, 0, 1.0, 'flrtd', ruv, () => [0.32, 0.24, 0.17]);
-          wins.quad([-ww, -0.05, 1.0], [ww, -0.05, 1.0], [ww, 0.85, 1.0], [-ww, 0.85, 1.0], [0, 0, 1], cellUV(CELL.rail), white, { aLit: 0, aSeed: 0 });
+          roofs.box(-ww * 0.7, ww * 0.7, 0.15, 0.3, 0, 1.0, 'flrtd', ruv, () => [0.32, 0.24, 0.17]);
+          wins.quad([-ww * 0.7, 0.3, 1.0], [ww * 0.7, 0.3, 1.0], [ww * 0.7, 1.15, 1.0], [-ww * 0.7, 1.15, 1.0], [0, 0, 1], cellUV(CELL.rail), white, { aLit: 0, aSeed: 0 });
         }
       }
       // the floodlight at the cone's foot (most of the lower cones have one; their light washes up the rock)
       // a floodlight at the foot of some cones only, lighting one face from below: mostly sodium, some white, a few
       // coloured (green, violet, blue); most of the rock stays dark under the moon
-      if (c.H > 9 && r() < 0.26) {
-        const th = camAng(c) + R(-0.7, 0.7), p = coneSys.surf(c, th, 0.06, tmpV), q = r();
-        const cl = q < 0.5 ? SODIUM : q < 0.8 ? WHITE : pick([[0.35, 1.0, 0.45], [0.75, 0.4, 1.0], [0.35, 0.6, 1.0]]);
-        lamps.push({ x: p.x + Math.cos(th) * 1.8, y: p.y + 0.3, z: p.z + Math.sin(th) * 1.8, I: R(1.8, 2.8), L: c.H * R(0.15, 0.22), c: cl, flood: true });
+      // a floodlight on a few cones only, on one face from below: warm or white, and one group in magenta
+      const magenta = Math.abs(c.x - MAGX) < 9 && c.H > 9;
+      if (!c.mass && c.H > 10 && (magenta || r() < 0.1)) {
+        const th = camAng(c) + R(-0.6, 0.6), p = coneSys.surf(c, th, 0.06, tmpV), q = r();
+        const cl = magenta ? [1.0, 0.25, 0.85] : q < 0.55 ? [1.0, 0.7, 0.38] : WHITE;
+        lamps.push({ x: p.x + Math.cos(th) * 1.6, y: p.y + 0.3, z: p.z + Math.sin(th) * 1.6, I: magenta ? 2.6 : R(1.4, 2.2), L: c.H * R(0.12, 0.18), c: cl, flood: true });
       }
     }
 
     // street lamps on poles along the rows and the road
-    for (const [x, s] of poles) { const z = zOf(x, s), y = heightAt(x, z); lamps.push({ x, y: y + 6.8, z, I: 1.0, L: 6, c: r() < 0.15 ? WHITE : SODIUM, post: [x, y, z] }); }
-    for (let x = -220; x < 220; x += R(16, 24)) { const s = 11.5, z = zOf(x, s), y = heightAt(x, z); lamps.push({ x, y: y + 7.5, z, I: 1.1, L: 7, c: r() < 0.25 ? WHITE : SODIUM, post: [x, y, z] }); }
-    for (const h of houses) if (r() < 0.3) { const p = h.O.clone().addScaledVector(h.Fv, 1.2).addScaledVector(h.Rv, R(-h.w / 2, h.w / 2)); lamps.push({ x: p.x, y: h.O.y + R(1.5, 3.5), z: p.z, I: 0.9, L: 4.5, c: r() < 0.25 ? WHITE : SODIUM }); }
+    for (const [x, s] of poles) { const z = zOf(x, s), y = heightAt(x, z); lamps.push({ x, y: y + 6.8, z, I: 1.7, L: 8, c: r() < 0.2 ? WHITE : SODIUM, post: [x, y, z] }); }
+    for (let x = -220; x < 220; x += R(16, 24)) { const s = 11.5, z = zOf(x, s), y = heightAt(x, z); lamps.push({ x, y: y + 7.5, z, I: 1.6, L: 8, c: r() < 0.25 ? WHITE : SODIUM, post: [x, y, z] }); }
+    for (const h of houses) if (r() < 0.2) { const p = h.O.clone().addScaledVector(h.Fv, 1.2).addScaledVector(h.Rv, R(-h.w / 2, h.w / 2)); lamps.push({ x: p.x, y: h.O.y + R(1.5, 3.5), z: p.z, I: 1.4, L: 5.5, c: r() < 0.25 ? WHITE : SODIUM }); }
 
     mk('houses');
     // ---------------------------------------------------------------- the terrain
@@ -354,17 +419,27 @@ export default {
         if (s < 0) c.copy(meadow).lerp(bank, smooth01(-10, -40, s) * 0.7).lerp(dry, smooth01(0.55, 0.7, pn) * 0.4);
         else if (s < 10) c.copy(meadow).lerp(bank, pn * 0.4);
         else if (s < 14) c.copy(road);
-        else if (s < 70) { c.copy(lane).lerp(ashD, pn * 0.5).lerp(bank, smooth01(0.6, 0.72, pn) * 0.5); sh = 0.15 * smooth01(0.55, 0.7, pn); }
+        else if (s < 112) {
+          // between the houses: trodden dust, patches of grass and little gardens, the lanes paler
+          c.copy(lane).lerp(ashD, pn * 0.5).lerp(bank, smooth01(0.5, 0.66, pn) * 0.65).lerp(meadow, smooth01(0.6, 0.75, pn3) * 0.45 * smooth01(95, 60, s));
+          sh = 0.2 * smooth01(0.5, 0.7, pn);
+          if (s > 70) { const f = smooth01(70, 100, s); c.lerp(ashD, f * 0.6); }
+          if (onLane(x, s, 1.4)) { c.lerp(dry, 0.55); sh = 0; }
+        }
         else {
           // the steppe, blended in above the cone band
           const hill = smooth01(115, 175, s + (pn - 0.5) * 40);
           c.copy(steppe).lerp(steppeD, smooth01(0.35, 0.65, pn2)).lerp(dry, smooth01(0.55, 0.75, pn3) * 0.5);
           c.lerp(hollow, smooth01(0.6, 0.72, pn2) * 0.4 * smooth01(0.9, 0.97, ny));            // greener hollows
           const scar = smooth01(0.64, 0.74, fbm(hn, x * 0.032 + 11, z * 0.011, 3) + (pn3 - 0.5) * 0.2) * smooth01(380, 260, s);   // pale ash scars, streaked down-slope
-          c.lerp(ash, scar * 0.75);
+          c.lerp(ash, scar * 0.5);
+          // the gullies: pale ash washed into the bed, darker stony flanks; the rock bands: grey rock breaking out
+          const gu = gully(x, s) * smooth01(0.3, 0.55, fbm(vn, x * 0.01 + 21, s * 0.025, 2)); c.lerp(ash, smooth01(0.25, 0.6, gu) * 0.7).lerp(rock, smooth01(0.08, 0.25, gu) * (1 - smooth01(0.3, 0.55, gu)) * 0.35);
+          const rb = s > 140 ? Math.max(0, Math.sin(s * 0.06 + fbm(hn, x * 0.01, 3.3, 2) * 4) - 0.75) * 4 * smooth01(0.4, 0.6, pn2) : 0;
+          c.lerp(rock, Math.min(0.75, rb * 1.4));
           const ashBand = new Color().copy(ashD).lerp(ash, smooth01(80, 150, s) * (0.6 + pn * 0.6));
           c.lerp(ashBand, 1 - hill);
-          sh = hill * (0.25 + 0.6 * smooth01(0.3, 0.7, pn2)) * (1 - scar);
+          sh = hill * (0.25 + 0.6 * smooth01(0.3, 0.7, pn2)) * (1 - scar) * (1 - Math.min(1, rb * 2)) * (1 - smooth01(0.25, 0.6, gu));
           const pd = pathD(x, s); if (pd < 2.2) { const f = 1 - pd / 2.2; c.lerp(dry, f * 0.7); sh *= 1 - f; }
         }
         if (ny < 0.82 && s > 14) { const f = smooth01(0.82, 0.62, ny) * 0.6; c.lerp(rock, f); sh *= 1 - f; }
@@ -379,29 +454,36 @@ export default {
     // ---------------------------------------------------------------- the trees: poplars and willows along the stream,
     // walnuts and willows on our side and between the houses
     const T = [];
-    const greens = [[0.15, 0.21, 0.09], [0.13, 0.19, 0.08], [0.17, 0.23, 0.1], [0.12, 0.17, 0.08], [0.18, 0.22, 0.11]];
-    const poplarG = [[0.2, 0.26, 0.1], [0.18, 0.24, 0.1], [0.22, 0.27, 0.12]];
-    // poplars grey-green with silver undersides, willows pale grey-green, walnuts dark and glossy
-    const willowG = [[0.21, 0.25, 0.15], [0.23, 0.26, 0.16], [0.19, 0.23, 0.14]], poplarG2 = [[0.18, 0.22, 0.12], [0.2, 0.24, 0.13], [0.17, 0.21, 0.12]];
-    const tint = (k) => { const g = k === 'poplar' ? pick(poplarG2) : k === 'willow' ? pick(willowG) : pick(greens), m = R(0.85, 1.12); return [g[0] * m, g[1] * m, g[2] * m]; };
-    for (const t of trees) { const y = heightAt(t.x, t.z); if (inView(t.x, y + t.h * 0.6, t.z, 0.1)) T.push({ ...t, y: y - 0.3, tint: tint(t.kind) }); }
-    for (let x = -260; x < 260; x += R(3.5, 6.5)) {   // the belt along the stream, both banks
+    // poplars bright yellow-green, willows pale grey-green, elms and walnuts dark, fruit trees mid green
+    const TINT = {
+      poplar: [[0.2, 0.25, 0.1], [0.22, 0.26, 0.11], [0.18, 0.23, 0.1], [0.24, 0.27, 0.12]],
+      willow: [[0.21, 0.25, 0.15], [0.23, 0.26, 0.16], [0.19, 0.23, 0.14]],
+      elm: [[0.12, 0.18, 0.08], [0.14, 0.2, 0.09], [0.11, 0.16, 0.07]],
+      walnut: [[0.14, 0.2, 0.09], [0.16, 0.21, 0.1]],
+      apricot: [[0.17, 0.22, 0.1], [0.19, 0.24, 0.11]],
+    };
+    const tint = (k) => { const g = pick(TINT[k] || TINT.elm), m = R(0.82, 1.15); return [g[0] * m, g[1] * m, g[2] * m]; };
+    const kindOf = (q) => q < 0.32 ? 'poplar' : q < 0.55 ? 'willow' : q < 0.75 ? 'elm' : q < 0.88 ? 'walnut' : 'apricot';
+    const heightOf = (k) => k === 'poplar' ? R(13, 22) : k === 'elm' ? R(9, 15) : k === 'willow' ? R(7, 12) : k === 'walnut' ? R(8, 13) : R(4.5, 7);
+    const widthOf = (k) => k === 'poplar' ? R(0.75, 1.6) : R(0.75, 1.3);
+    for (const t of trees) { const y = heightAt(t.x, t.z); if (inView(t.x, y + t.h * 0.6, t.z, 0.1)) T.push({ ...t, y: y - 0.3, tint: tint(t.kind), wk: widthOf(t.kind) }); }
+    // the belt along the stream, both banks: in groves with gaps where the valley floor and the channel show
+    for (let x = -260; x < 260; x += R(3.5, 7)) {
+      const grove = fbm(vn, x * 0.025 + 40, 2.5, 2);
       for (const s of [R(-12, -4), R(-4, 4), R(4, 9.5)]) {
-        if (r() < 0.4) continue;
-        const z = zOf(x, s), y = heightAt(x, z), kind = r() < 0.55 ? 'poplar' : r() < 0.7 ? 'willow' : 'walnut';
-        const h = kind === 'poplar' ? R(14, 22) : R(7, 12);
+        if (r() < 0.25 + smooth01(0.45, 0.62, grove) * 0.6) continue;
+        const z = zOf(x, s), y = heightAt(x, z), kind = kindOf(r()), h = heightOf(kind);
         if (!inView(x, y + h * 0.7, z, 0.1)) continue;
-        T.push({ kind, x, y: y - 0.3, z, h, tint: tint(kind) });
+        T.push({ kind, x, y: y - 0.3, z, h, tint: tint(kind), wk: widthOf(kind) });
       }
     }
     for (let z = 75; z < 165; z += R(5, 9)) for (let x = -200; x < 200; x += R(6, 14)) {   // our side: orchards and gardens
       const y = heightAt(x, z), side = Math.abs(x) / 200;
-      if (r() < 0.55 - side * 0.3) continue;
-      const near = z > 120, kind = r() < 0.35 ? 'poplar' : r() < 0.5 ? 'walnut' : 'willow';
-      const h = (kind === 'poplar' ? R(12, 18) : R(6, 10)) * (near ? 0.7 : 1);
+      if (r() < 0.6 - side * 0.3) continue;
+      const near = z > 120, kind = kindOf(r() * 0.85 + 0.15 * r()), h = heightOf(kind) * (near ? 0.75 : 1);
       if (near && Math.abs(x) < 40) continue;   // keep the middle of the view clear
       if (!inView(x, y + h * 0.7, z, 0.05)) continue;
-      T.push({ kind, x, y: y - 0.3, z, h, tint: tint(kind) });
+      T.push({ kind, x, y: y - 0.3, z, h, tint: tint(kind), wk: widthOf(kind) });
     }
     const woods = trees3d();
     const treeInfo = woods.plant(scene, T, KEY);
@@ -448,7 +530,7 @@ export default {
     for (const g of [...wallGeos, roofGeo]) { bakeShadows(g, coneSys.inside, KEY, 0.4); bakeLamps(g); }
     mk('bakes');
     const coneMat = nightPatch(new MeshStandardMaterial({ map: tuff.map, normalMap: tuff.normalMap, roughnessMap: tuff.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 1.7);
-    coneMat.normalScale.set(1.3, 1.3);
+    coneMat.normalScale.set(1.8, 1.8);
     scene.add(new Mesh(coneG, coneMat));
     const terrainMat = new MeshStandardMaterial({ map: ground.map, normalMap: ground.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 });
     // the steppe's dark dots: cushions of thorn and bunch grass, scattered on a jittered grid, thicker where aShrub is
@@ -477,19 +559,39 @@ export default {
     };
     nightPatch(terrainMat, 1.3);
     scene.add(new Mesh(tg, terrainMat));
-    const wallMats = wallGeos.map((g, k) => { const m = nightPatch(new MeshStandardMaterial({ map: walls3[k].map, normalMap: walls3[k].normalMap, vertexColors: true, roughness: 0.93, metalness: 0 }), 1.15); scene.add(new Mesh(g, m)); return m; });
+    // weathering over the walls in world space: blotches of damp and sun-bleach, mud plaster worn off in patches
+    // (the rubble shows darker), rain streaks down from the roof line, a darker damp foot
+    const weather = (m, k) => {
+      m.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWW = (modelMatrix * vec4(position, 1.0)).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+          varying vec3 vWW;
+          float wh3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+          float wn3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(mix(wh3(i), wh3(i + vec3(1,0,0)), f.x), mix(wh3(i + vec3(0,1,0)), wh3(i + vec3(1,1,0)), f.x), f.y),
+                       mix(mix(wh3(i + vec3(0,0,1)), wh3(i + vec3(1,0,1)), f.x), mix(wh3(i + vec3(0,1,1)), wh3(i + vec3(1,1,1)), f.x), f.y), f.z); }`)
+          .replace('#include <color_fragment>', `#include <color_fragment>
+            float n1 = wn3(vWW * 0.45), n2 = wn3(vWW * 1.7 + 13.0), n3 = wn3(vec3(vWW.x * 3.0, vWW.y * 0.25, vWW.z * 3.0) + 5.0);
+            diffuseColor.rgb *= 0.86 + 0.24 * n1 + 0.08 * (n2 - 0.5);
+            diffuseColor.rgb *= 1.0 - 0.16 * smoothstep(0.55, 0.85, n3);                                   // rain streaks
+            ${k === 2 ? 'float loss = smoothstep(0.62, 0.68, n1 * 0.6 + n2 * 0.5); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.6, 0.58), loss);' : ''}
+            ${k === 0 ? 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.9, 0.93, 1.0), smoothstep(0.6, 0.8, n2) * 0.6);' : ''}`);
+      };
+      return m;
+    };
+    const wallMats = wallGeos.map((g, k) => { const m = nightPatch(weather(new MeshStandardMaterial({ map: walls3[k].map, normalMap: walls3[k].normalMap, vertexColors: true, roughness: 0.93, metalness: 0 }), k), 1.15); scene.add(new Mesh(g, m)); return m; });
     const roofMat = nightPatch(new MeshStandardMaterial({ map: ground.map, vertexColors: true, roughness: 0.95, metalness: 0 }), 1.1);
     scene.add(new Mesh(roofGeo, roofMat));
     const winU = { uNight: nightU.uNight, uTime: { value: 0 } };
     const winMat = new MeshStandardMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2, map: win.map, emissiveMap: win.glassMap, emissive: new Color('#ffb466'), alphaTest: 0.5, roughness: 0.6, metalness: 0 });
     winMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, winU);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit, aSeed; varying float vLit; uniform float uTime;')
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit, aSeed; varying float vLit, vCool; uniform float uTime;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float fl = aSeed > 0.9 ? 0.75 + 0.25 * sin(uTime * (6.0 + aSeed * 9.0)) * sin(uTime * (2.1 + aSeed * 3.0) + aSeed * 30.0) : 1.0;
-          vLit = aLit * fl * (0.55 + 0.6 * fract(aSeed * 17.31));`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit; uniform float uNight;')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vLit * uNight * 2.6;');
+          vLit = aLit * fl * (0.55 + 0.6 * fract(aSeed * 17.31)); vCool = step(0.72, fract(aSeed * 7.13));`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit, vCool; uniform float uNight;')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vLit * uNight * 2.6; totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(dot(totalEmissiveRadiance, vec3(0.36))) * vec3(0.8, 0.95, 1.25), vCool);');
     };
     scene.add(new Mesh(wins.build(), winMat));
 
@@ -569,22 +671,23 @@ export default {
     // ---------------------------------------------------------------- colours, day and night
     const tmpC = new Color();
     return {
-      camera: { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov },
+      camera: camOut,
       sky: { ndc: SUN_NDC },
       flock: { yMin: 55, yMax: 80, zMin: 40, zMax: 110 },
-      update(t) {
+      update(t, dt, camera) {
+        const ph = camera.aspect < 0.8 ? 1 : 0; camOut.pos.copy(CAM.pos).addScaledVector(PHONE.pos, ph); camOut.look.copy(CAM.look).addScaledVector(PHONE.look, ph);
         woods.uniforms.uTime.value = t; winU.uTime.value = t;
         pxU.value = renderer.domElement.height / 900;
       },
       applyColors(col, night) {
         const { hemi, back, key } = ctx.lights;
         // dry, clear highland light by day; moonlight by night
-        hemi.intensity = MathUtils.lerp(0.95, 0.5, night);
+        hemi.intensity = MathUtils.lerp(0.95, 0.5, night); hemi.groundColor.lerp(tmpC.set(0x262a33), night);
         key.position.copy(KEY).multiplyScalar(300); key.intensity = MathUtils.lerp(2.7, 0.16, night); key.color.set(0xfff0dc).lerp(tmpC.set(0x9fb4d8), night);
         back.intensity = MathUtils.lerp(0.5, 0.35, night);
         nightU.uNight.value = night;
-        const d = MathUtils.lerp(1, 0.42, night);
-        coneMat.color.setScalar(MathUtils.lerp(1, 0.3, night)); terrainMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.2, 0.22, 0.28), night); roofMat.color.setScalar(d);
+        const d = MathUtils.lerp(1, 0.32, night);
+        coneMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.46, 0.5, 0.62), night); terrainMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.2, 0.22, 0.28), night); roofMat.color.setScalar(d);
         for (const m of wallMats) m.color.setScalar(d);
         woods.leafMat.color.setScalar(MathUtils.lerp(1, 0.45, night)); woods.woodMat.color.setScalar(MathUtils.lerp(1, 0.45, night));
         stones.color.set(0x9a8f80).multiplyScalar(MathUtils.lerp(1, 0.4, night));

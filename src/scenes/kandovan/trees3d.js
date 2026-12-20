@@ -17,6 +17,8 @@ const SHAPE = {
   hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.45, 0.45, 0.43] },
   alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.3, 0.29, 0.28] },
   poplar: { rx: 0.1, ry: 0.44, cy: 0.54, n: 40, cs: 0.075, limbs: 0, bark: [0.66, 0.66, 0.6] },
+  elm: { rx: 0.42, ry: 0.4, cy: 0.62, n: 50, cs: 0.17, limbs: 0, bark: [0.36, 0.33, 0.29] },
+  apricot: { rx: 0.52, ry: 0.36, cy: 0.56, n: 30, cs: 0.2, limbs: 0, bark: [0.34, 0.27, 0.22] },
   willow: { rx: 0.48, ry: 0.36, cy: 0.58, n: 52, cs: 0.17, limbs: 0, bark: [0.4, 0.37, 0.32] },
   bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.3, 0.27, 0.22] },
 };

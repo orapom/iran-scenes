@@ -151,3 +151,4 @@ Next scene: imam-reza-shrine, from 23 Dec (one scene a week; the map any time).
 - 20 Dec 11:30: Imam Reza Shrine pass 4 published (low majestic camera, real inscriptions, bigger tile motifs, pigeons); leftovers: muqarnas boxes, visitors, night sky glow. Main account.
 - 20 Dec 12:00: Tomb of Ferdowsi published with the seated statue in its lily pond, camera from the statue's pond toward the tomb (r082/r050). Leftovers: phone frame (statue small), face soft up close. Main account.
 - 20 Dec 12:15: Dasht-e Barm refined after Codex + orchestrator review (readable moonlit night, red poppies, varied plain), published. Main account.
+- 20 Dec 12:35: Kandovan refined (lumpy tuff cones with holes, a fuller village, coloured night floodlights as in photos), published. Main account at ~72-73 %: main-account work stopped (STOP-MAIN). Next after the work account's reset: falak-ol-aflak, alamut-castle, persepolis-eras, then pishkuh.

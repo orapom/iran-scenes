@@ -46,7 +46,7 @@ export function tuffTextures(S = 512) {
     const big = fbm(n1, u * 8, v * 8, 4), grain = fbm(n2, u * 128, v * 128, 2), layer = fbm(n3, u * 2, v * 16, 3);
     const pore = n4(u * 64 * 3.1, v * 64 * 3.1);   // small pores: dark specks where the noise dips
     const p = pore < 0.12 ? (0.12 - pore) * 2.5 : 0;
-    h[i] = big * 0.6 + grain * 0.25 - p * 0.5 + (layer - 0.5) * 0.15;
+    h[i] = big * 0.6 + grain * 0.25 - p * 0.5 + (layer - 0.5) * 0.3 + Math.abs(Math.sin(v * 40 + big * 6)) * 0.08;
     const k = 0.95 + (big - 0.5) * 0.2 + (grain - 0.5) * 0.12 + (layer - 0.5) * 0.08 - p * 0.45;
     alb[i * 3] = k * 1.0; alb[i * 3 + 1] = k * 0.97; alb[i * 3 + 2] = k * 0.92;
     rough[i] = 0.9 + (grain - 0.5) * 0.1;
@@ -128,9 +128,9 @@ export function wallTextures(W = 384, H = 768) {
 }
 
 // Windows and doors: a 4 x 2 atlas of 128 x 256 px cells. The alpha of `glassMap` marks the glass that glows at night.
-export const CELL = { white: 0, blue: 1, wood: 2, door: 3, bdoor: 4, cave: 5, rail: 6, shop: 7 };
+export const CELL = { white: 0, blue: 1, wood: 2, door: 3, bdoor: 4, cave: 5, rail: 6, shop: 7, nwin: 8, ndoor: 9, hole: 10, nblue: 11 };
 export function windowTextures() {
-  const CW = 128, CH = 256, W = CW * 4, H = CH * 2;
+  const CW = 128, CH = 256, W = CW * 4, H = CH * 3;
   const c = canvasOf(W, H), g = c.getContext('2d'), gc = canvasOf(W, H), gg = gc.getContext('2d'), r = rng(701);
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H); gg.fillStyle = '#000'; gg.fillRect(0, 0, W, H);
   const origin = (k) => [(k % 4) * CW, Math.floor(k / 4) * CH];
@@ -186,8 +186,70 @@ export function windowTextures() {
     for (let i = 0; i < 18; i++) { g.fillStyle = i % 2 ? '#a3a7aa' : '#80858a'; g.fillRect(x, y + i * 5, CW, 5); }
     glassPane(x + 6, y + 100, CW - 12, CH - 104);
   }
+  // openings dug into the tuff: an irregular niche (transparent outside, so the outline is not a square), its reveal
+  // in deep shadow at the top and left where the overhang hides the sun, and the frame set far back in it
+  const blob = (x, y, w, h, arch, seed) => {   // an irregular rounded outline path
+    const rr = rng(seed); g.beginPath();
+    for (let i = 0; i <= 28; i++) {
+      const a = i / 28 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const k = 1 + (rr() - 0.5) * 0.12, top = sa < 0 ? arch : 1;
+      const px = x + w / 2 + ca * w / 2 * k * (sa > 0 ? 1.04 : 1), py = y + h * 0.55 + sa * h * (sa < 0 ? 0.55 : 0.45) * k * top;
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath();
+  };
+  const niche = (k, inner, seed, arch = 1) => {
+    const [x, y] = origin(k);
+    g.clearRect(x, y, CW, CH);
+    g.save(); blob(x + 6, y + 6, CW - 12, CH - 12, arch, seed); g.clip();
+    const gr = g.createLinearGradient(x, y, x + CW * 0.4, y + CH * 0.35);
+    gr.addColorStop(0, '#2a221c'); gr.addColorStop(1, '#5a4c40'); g.fillStyle = gr; g.fillRect(x, y, CW, CH);   // the reveal
+    g.fillStyle = 'rgba(20,15,12,.55)'; g.fillRect(x, y, CW, CH * 0.18);   // the overhang's shadow
+    inner(x + 24, y + 40, CW - 44, CH - 64);
+    g.restore();
+  };
+  niche(CELL.nwin, (x, y, w, h) => {
+    const fy = y + h * 0.18, fh = h * 0.55;
+    g.fillStyle = '#4a3423'; g.fillRect(x, fy, w, fh);
+    glassPane(x + 7, fy + 7, w - 14, fh - 14);
+    g.fillStyle = '#4a3423'; g.fillRect(x + w / 2 - 3, fy, 6, fh); g.fillRect(x, fy + fh * 0.45, w, 6);
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, fy, w, 10);
+  }, 11);
+  niche(CELL.nblue, (x, y, w, h) => {
+    const fy = y + h * 0.18, fh = h * 0.55;
+    g.fillStyle = '#3a6f9c'; g.fillRect(x, fy, w, fh);
+    glassPane(x + 7, fy + 7, w - 14, fh - 14);
+    g.fillStyle = '#3a6f9c'; g.fillRect(x + w / 2 - 3, fy, 6, fh); g.fillRect(x, fy + fh * 0.45, w, 6);
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x, fy, w, 10);
+  }, 23, 0.9);
+  niche(CELL.ndoor, (x, y, w, h) => {
+    g.fillStyle = '#3d2c1f'; g.fillRect(x - 4, y + 10, w + 8, h + 30);
+    for (let i = 0; i < 5; i++) { const l = 95 + r() * 45; g.fillStyle = `rgb(${l * 0.88 | 0},${l * 0.7 | 0},${l * 0.5 | 0})`; g.fillRect(x + 1 + i * (w / 5), y + 16, w / 5 - 2, h + 30); }
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y + h * 0.35, w, 4); g.fillRect(x, y + h * 0.75, w, 4);
+    g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(x - 4, y + 10, w + 8, 14);
+  }, 37, 1.15);
+  { // a hollow: a rounded dark hole, black deep inside, its lower lip catching light
+    const [x, y] = origin(CELL.hole);
+    g.clearRect(x, y, CW, CH);
+    // a lumpy outline (wider at the floor, scooped up at one side), the far wall lit faintly, the floor catching light
+    const rr = rng(53); g.save(); g.beginPath();
+    for (let i = 0; i <= 36; i++) {
+      const a = i / 36 * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), k = 1 + (rr() - 0.5) * 0.28 + 0.12 * Math.sin(a * 3 + 1);
+      const px = x + CW / 2 + ca * (CW / 2 - 6) * k * (sa > 0 ? 1.06 : 0.9), py = y + CH * 0.52 + sa * (CH * 0.36) * k * (sa > 0 ? 0.8 : 1);
+      i ? g.lineTo(px, py) : g.moveTo(px, py);
+    }
+    g.closePath(); g.clip();
+    const gr = g.createRadialGradient(x + CW * 0.42, y + CH * 0.4, 4, x + CW / 2, y + CH / 2, CW * 0.7);
+    gr.addColorStop(0, '#120e0b'); gr.addColorStop(0.5, '#241c16'); gr.addColorStop(0.8, '#43372d'); gr.addColorStop(1, '#6a5b4e');
+    g.fillStyle = gr; g.fillRect(x, y, CW, CH);
+    const fl = g.createLinearGradient(x, y + CH * 0.62, x, y + CH * 0.9); fl.addColorStop(0, 'rgba(110,92,76,0)'); fl.addColorStop(1, 'rgba(120,100,82,.75)');
+    g.fillStyle = fl; g.fillRect(x, y + CH * 0.6, CW, CH * 0.35);
+    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, y, CW, CH * 0.3);
+    g.restore();
+    gg.fillStyle = 'rgb(140,95,50)'; gg.fillRect(x + 34, y + 90, CW - 68, CH - 150);
+  }
   const map = toTex(c, true, ClampToEdgeWrapping), glassMap = toTex(gc, true, ClampToEdgeWrapping);
-  const cell = (k) => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 2];   // uv origin (bottom-left) of a cell
+  const cell = (k) => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 3];   // uv origin (bottom-left) of a cell
   return { map, glassMap, cell };
 }
 
