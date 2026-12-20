@@ -11,18 +11,15 @@
 // The default view stands on the plain north-west of the stairway in the early afternoon of a winter day, looking
 // south-east along the front to the stair; by night the front is washed by warm floodlights from the plaza.
 // ?fly=1 gives a free camera (walk at eye height, fly, orbit): see persepolis-site/fly.js.
-import { Vector3, Color, FogExp2, PCFShadowMap, MathUtils, Mesh, SphereGeometry, MeshBasicMaterial, MeshStandardMaterial, CylinderGeometry, Group } from 'three';
+// The parts are listed in persepolis-site/parts.js and built from there; ?part=gate shows one alone in an orbit
+// viewer, ?parts=1 lists them all (src/parts.js, and "Parts" in src/scenes/README.md).
+import { Vector3, Color, FogExp2, PCFShadowMap, MathUtils } from 'three';
 import { ST, toSite, TURN, OUTLINE } from './persepolis-site/frame.js';
 import { stoneMaterial, lampU, bakeWash } from './persepolis-site/stone.js';
-import { terrace } from './persepolis-site/terrace.js';
-import { greatStairway } from './persepolis-site/stair.js';
-import { ground, groundMaterial } from './persepolis-site/ground.js';
+import { groundMaterial } from './persepolis-site/ground.js';
 import { flyControl } from './persepolis-site/fly.js';
-import { trees } from './persepolis-site/trees.js';
-import { furniture } from './persepolis-site/furniture.js';
-import { town } from './persepolis-site/town.js';
-import { people } from './persepolis-site/people.js';
-import { gate } from './persepolis-site/gate.js';
+import { PARTS, WHOLE } from './persepolis-site/parts.js';
+import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
 // the sun: a winter afternoon, bearing 220°, 32° up (from the site, as a direction toward it)
 const SUN = (() => { const b = MathUtils.degToRad(220), e = MathUtils.degToRad(32); return new Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)).normalize(); })();
@@ -46,20 +43,24 @@ function build(ctx) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00014);
   camera.near = 0.2; camera.far = 20000;
-  const q = new URLSearchParams(location.search), FLY = q.get('fly') === '1';
+  const q = new URLSearchParams(location.search), FLY = q.get('fly') === '1', DEBUG = q.get('debug') === '1';
+  // the part viewer (?part=...): only those parts (and their needs) on a plain ground, orbiting them
+  const PQ = partsQuery(q), sel = PQ.ids ? resolveParts(PARTS, PQ.ids, PQ.solo) : null, VIEW = !!(sel && sel.main.length);
+  if (sel && sel.unknown.length) console.warn('persepolis-site: no such part', sel.unknown.join(', '), '(the parts:', PARTS.map((p) => p.meta.id).join(', ') + ')');
+  if (DEBUG) { const bad = checkParts(PARTS); if (bad.length) console.warn('persepolis-site parts:', bad); }
 
   const M = T('mats', () => ({ wall: stoneMaterial('wall', { repair: 0.03, seed: 1.7 }), top: stoneMaterial('top', { seed: 3.1 }), step: stoneMaterial('step', { seed: 5.3 }) }));
   const groundMat = groundMaterial('soil');
-  const stair = T('stair', () => greatStairway(M));
-  const front = T('terrace', () => terrace(M, groundMat));
-  const land = T('ground', () => ground());
-  const pines = T('trees', () => trees(SUN));
+  const env = { M, groundMat, SUN, lamps: null };
+  const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
+  const B = buildParts(PARTS, env, want.filter((id) => id !== 'lamps'));
+  Object.assign(times, B.times);
+  const P = B.out, land = P.ground, front = P.front, stair = P.stair, pines = P.trees;
   // the engine's few clouds float 55-125 m up, here in front of a 300 m mountain, where they showed as white patches
   // on its face: lift them over its crest into the sky
   scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
-  scene.add(land, front, stair, pines, T('furniture', () => furniture(M)), T('town', () => town()));
-  scene.add(T('gate', () => gate(M)));   // part 2: the Gate of All Nations
-  const crowdDay = T('people', () => people(false)), crowdNight = people(true); crowdNight.visible = false; scene.add(crowdDay, crowdNight);
+  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people']) if (P[id]) scene.add(P[id]);
+  const crowd = P.people?.userData;
 
   // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
   const key = lights.key;
@@ -106,12 +107,37 @@ function build(ctx) {
     [-24, -58], [-44, -52], [-60, -44], [-36, 50], [-22, 58]];
   for (const [x, z] of MASTS) LAMP_DEF.push([[x, ST.yPlain + 8, z], [0.15, -1, 0], 150, -0.2]);
   const tb0 = performance.now(); bakeWash(LAMP_DEF, faceX); times.wash = Math.round(performance.now() - tb0);
-  // the fixtures themselves: small housings in the ground, lamp heads on the masts
-  { const g = new Group(), m = new MeshBasicMaterial({ color: 0xffc27a, fog: true }), s = new SphereGeometry(0.12, 10, 6), poleMat = new MeshStandardMaterial({ color: 0x45474a, roughness: 0.5, metalness: 0.5 });
-    const pole = new CylinderGeometry(0.06, 0.1, 8, 6);
-    LAMP_DEF.forEach(([p], i) => { const mast = i >= LAMP_DEF.length - MASTS.length, h = new Mesh(s, m); h.position.copy(toSite(...p)); if (mast) h.scale.setScalar(2.4); g.add(h);
-      if (mast) { const st = new Mesh(pole, poleMat); st.position.copy(toSite(p[0], ST.yPlain + 4, p[2])); st.castShadow = true; g.add(st); } });
-    scene.add(g); lampU.fixtures = m; }
+  // the fixtures themselves (the part 'lamps'): small housings in the ground, lamp heads on the masts
+  env.lamps = { defs: LAMP_DEF, masts: MASTS };
+  if (want.includes('lamps')) { const L = buildParts(PARTS, env, ['lamps']); Object.assign(times, L.times); P.lamps = L.out.lamps; scene.add(P.lamps); }
+
+  // what the night does to the parts themselves, in both the scene and the viewer
+  const nightParts = (n) => {
+    lampU.lampK.value = MathUtils.smoothstep(n, 0.5, 1.0) * 0.95;
+    if (lampU.fixtures) lampU.fixtures.color.set(0x3a3a3a).lerp(new Color(0xffd29a), MathUtils.smoothstep(n, 0.5, 1));
+    renderer.toneMappingExposure = MathUtils.lerp(1.0, 1.15, n);
+    if (crowd) { const nb = n > 0.5; crowd.day.visible = !nb; crowd.night.visible = nb; }
+  };
+
+  // ------------------------------------------------------------------ the part viewer
+  if (VIEW) {
+    const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta);
+    const shownMetas = sel.want.map((id) => PARTS.find((p) => p.meta.id === id).meta);
+    // the neutral ground under the lowest part shown (none when the real ground is among them)
+    const groundY = sel.want.includes('ground') ? -1e5 : Math.min(...shownMetas.map((m) => m.place.centre[1] - m.place.size[1] / 2));
+    const st = stage(ctx, { metas, groundY, view: [-2.1, 0.38], night: (col, n) => nightParts(n) });
+    if (groundY < -1e4) st.ground.visible = false;
+    const panel = partsPanel(PARTS, { shown: sel.main, solo: PQ.solo, canvas: renderer.domElement });
+    const ms = Math.round(performance.now() - t0);
+    if (DEBUG) { window.__parts = { times, ms, built: P, want: sel.want, main: sel.main, stage: st, scene, renderer, place: placeOf(metas) }; console.log('persepolis-site parts', sel.want.join(','), ms, 'ms', times); }
+    return {
+      camera: st.camera, flock: { yMin: 25, yMax: 60, zMin: -260, zMax: -80 },
+      update(t, dt, cam) { if (pines?.userData.uniforms) pines.userData.uniforms.uTime.value = t; st.update(t, dt, cam); },
+      applyColors: st.applyColors,
+      dispose() { st.dispose(); panel.remove(); },
+    };
+  }
+  if (PQ.list || sel) partsPanel(PARTS, { total: WHOLE.ms, canvas: renderer.domElement });
 
   // ------------------------------------------------------------------ the camera
   const cpos = toSite(...CAM.pos), clook = toSite(...CAM.look);
@@ -136,16 +162,13 @@ function build(ctx) {
     lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), 0.45); lights.hemi.groundColor.set(0x9a8a72).lerp(new Color(0x141820), n);
     lights.hemi.intensity = MathUtils.lerp(1.05, 0.15, n);
     lights.back.intensity = MathUtils.lerp(0.35, 0.12, n);
-    lampU.lampK.value = MathUtils.smoothstep(n, 0.5, 1.0) * 0.95;
-    lampU.fixtures.color.set(0x3a3a3a).lerp(new Color(0xffd29a), MathUtils.smoothstep(n, 0.5, 1));
-    renderer.toneMappingExposure = MathUtils.lerp(1.0, 1.15, n);
+    nightParts(n);
     const nb = n > 0.5 ? 1 : 0;
-    crowdDay.visible = !nb; crowdNight.visible = !!nb;
     if (nb !== lastNight) { lastNight = nb; aimKey(nb ? MOON : SUN); }
   }
 
   const ms = Math.round(performance.now() - t0);
-  if (q.get('debug') === '1') { window.__pss = { times, ms, scene, stair, front, land, renderer }; console.log('persepolis-site build', ms, 'ms', times); }
+  if (DEBUG) { window.__pss = { times, ms, scene, stair, front, land, renderer, parts: P }; console.log('persepolis-site build', ms, 'ms', times); }
   return {
     camera: { pos: cpos, look: clook, fov: +(q.get('fov') || CAM.fov) },
     sky: { ndc: sunNdc },

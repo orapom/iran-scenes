@@ -110,3 +110,40 @@ return { camera, flock, update, applyColors,
   `setFly(b)`, `active`, `fly`, `onchange`. `show(el, id, { fixed: true })` leaves explore mode out.
 - Keep the frame budget for the views a visitor can reach, not only the set one: measure a few with `?debug=1`
   (`__explore.place(x, z)`, `__explore.look(yaw, pitch)`, `__view.frame()`).
+
+## Parts (a scene built from a registry; each part viewable alone)
+
+A scene made of many parts (Persepolis as a whole site is the example) lists them in a registry and builds from it.
+`src/parts.js` has the helpers; `src/scenes/persepolis-site/parts.js` is the example registry.
+
+```js
+// src/scenes/<id>/parts.js: an array, in the order the parts are built (and added)
+export const PARTS = [{
+  meta: {
+    id: 'gate', fa: 'دروازهٔ ملل', en: 'The Gate of All Nations',
+    about: { fa: '…', en: '…' },                      // one line each: what it covers
+    place: { centre: [62.5, 8.2, -22.5], size: [133, 16.6, 103] },   // its box in the scene's frame, metres
+    frame: { centre: [36.3, 8.2, -13.9], size: [44, 16.6, 44] },     // optional: the box the viewer opens on
+    needs: ['front'],                                  // what it cannot stand without (here the terrace top)
+    sources: ['src/scenes/persepolis-site/PLAN.md#…', '…'],          // where its facts and references are listed
+    cost: { ms: 0.7, how: '…', date: '2026-12-20' },  // frame time it adds, as last measured
+  },
+  build: (env) => gate(env.M),                         // wraps the existing module; returns an Object3D
+}];
+```
+
+- Part modules keep their own exports; the registry only wraps them. The scene makes what they share (materials,
+  baked lights) once, passes it as `env`, and builds with `buildParts(PARTS, env, ids)`.
+- `place` is the part's bounding box as built (measure it, do not guess); its bottom is where it stands, which is
+  where the viewer lays its neutral ground. `cost`: the part alone in the viewer, shown minus hidden.
+- `?part=gate` (or `?part=gate,stair`) builds only those parts and their `needs` (transitively) on a plain grey
+  ground under an even sky light, and orbits their centre, framed to fit: drag to turn round it, wheel or pinch to go
+  nearer, right-drag, Shift-drag or two fingers to move the centre, double-click to frame it again. Day and night
+  still switch (the scene passes its own night look, e.g. floodlights). `&solo=1` leaves the needs out. A bar names
+  the parts shown, with links to the list, to them with or without their needs, and to the whole scene. There is no
+  explore mode in the viewer.
+- `?parts=1` shows the whole scene with a panel listing every part: names, a line on what it covers, its cost, what
+  it needs, and a link that opens it alone. An unknown `?part` shows the same list (and a console warning).
+- Without these, the scene is exactly as it was: it builds every part, in the same order, into the same scene.
+- `checkParts(PARTS)` (run with `?debug=1`) warns about missing fields, repeated ids and unknown needs;
+  `window.__parts` (debug) has the viewer's parts, build times and orbit (`stage.orbit.get()` / `.set(yaw, pitch, d)`).
