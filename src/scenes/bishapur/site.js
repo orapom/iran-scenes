@@ -85,10 +85,29 @@ function rockRelief(x, z, h) {
   return m * ((prof - 0.5) * (1.5 + big * 3.5) - (ridged(x * 0.006 + 7, z * 0.006) - 0.3) * 14 + (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 5);
 }
 
+// The NE mountain is one massive rock (b010, b097): seen from the city its gorge end is a rounded cliff and its top
+// nearly flat, the faces broken into crag bands with steep risers. The 60 m data is too soft, so its slopes are
+// steepened low down (a convex profile) and terraced on a noise field (the risers wander like real cliff bands).
+// 1 on the NE side of the gorge line, 0 on the SE side
+export function neSide(x, z) { const sd = x * BEDS.gorge[0] + z * BEDS.gorge[1]; const t = Math.min(1, Math.max(0, (sd + 90) / 150)); return 1 - t * t * (3 - 2 * t); }
+function neRock(x, z, h) {
+  const wn = neSide(x, z) * mountainMask(h); if (wn <= 0) return h;
+  const foot = 18, Hm = 300, t = Math.max(0, (h - foot) / Hm);
+  const conv = foot + Hm * Math.pow(Math.min(t, 1), 0.72) + Math.max(0, t - 1) * Hm;
+  let y = h + (conv - h) * wn;
+  const q = fbm(x * 0.006 + 3, z * 0.006 - 5, 3) * 9 + y * 0.03, fq = q - Math.floor(q);
+  const s = Math.min(1, Math.max(0, (fq - 0.8) / 0.17)), st = Math.floor(q) + s * s * (3 - 2 * s);
+  y += (st - q) * 17 * wn;
+  // blocks and buttresses: ridged noise lifts the spurs and cuts the clefts between them
+  y += (ridged(x * 0.0055 + 2, z * 0.0055 + 9) - 0.35) * 24 * wn + (ridged(x * 0.017, z * 0.017 + 4) - 0.35) * 4 * wn;
+  return y;
+}
+
 // ground height: the elevation data, the city's flat ruin field with mounds, the river's cut, the temple's pit
 export function groundY(x, z) {
   let h = demAt(x, z);
-  h += rockRelief(x, z, h);
+  h = neRock(x, z, h);
+  h += rockRelief(x, z, h) * (1 - 0.65 * neSide(x, z));
   const d0 = Math.hypot(x, z);
   // within the city the SRTM's tree and village noise is smoothed out; the field stays near the columns' level
   // rising gently NE to the palace (~5 m there)

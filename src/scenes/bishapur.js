@@ -30,8 +30,12 @@ function build(ctx) {
 
   const stone = stoneDetail(512), groundT = groundDetail(1024), noise = noiseTex(512), leaf = leafTex(256); mark('tex');
   const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); scene.add(river()); mark('land');
-  for (const m of trees(rnd, leaf)) scene.add(m); mark('trees');
-  for (const m of cover(rnd, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }))) scene.add(m); mark('cover');
+  // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
+  // the ruins placed after it (city.js) stay where they are
+  const rndL = rng(2662);
+  for (const m of trees(rndL, leaf)) scene.add(m); mark('trees');
+  for (const m of cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }))) scene.add(m); mark('cover');
+  for (let i = 0; i < 201772; i++) rnd();
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
@@ -69,7 +73,7 @@ function build(ctx) {
 
   const K = {
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
-    haze: new Color(), hazeDay: new Color('#d3d9de'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
+    haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
   };
   const phoneLook = new Vector3();
   return {
