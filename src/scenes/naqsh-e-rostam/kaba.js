@@ -1,4 +1,4 @@
-// Ka'ba-ye Zartosht: the square stone tower, 7.30 m a side and 12 m high on a three-stepped base, of pale limestone
+// Ka'ba-ye Zartosht: the square stone tower, 7.30 m a side and 12.5 m high on a 1.62 m three-stepped base, of pale limestone
 // blocks in 20-22 uneven courses laid without mortar; corner piers; rows of small sunk slots over the faces; the blind
 // windows in three rows (two small under the cornice, two framed squares, two taller below) framed in dark grey
 // stone; the dentil cornice and the low pyramid roof; on the north face the door and the stair of thirty steps.
@@ -12,21 +12,21 @@ import { rng, noise2, fbm } from '../../tex.js';
 
 const S = KABA.side, HS = S / 2, H = KABA.h, PPM = 40;
 const WIN = [   // blind windows: [u, v centre, w, h]
-  [-1.25, 11.05, 0.42, 0.38], [1.25, 11.05, 0.42, 0.38],
-  [-1.25, 8.45, 0.72, 0.82], [1.25, 8.45, 0.72, 0.82],
-  [-1.25, 5.15, 0.66, 1.08], [1.25, 5.15, 0.66, 1.08],
+  [-1.25, 11.45, 0.42, 0.4], [1.25, 11.45, 0.42, 0.4],
+  [-1.25, 8.8, 0.74, 0.86], [1.25, 8.8, 0.74, 0.86],
+  [-1.25, 5.4, 0.68, 1.12], [1.25, 5.4, 0.68, 1.12],
 ];
-const DOORW = 0.87, DOORH = 1.75, DOORV = 5.2;   // the door on the north face (sill height above the walls' foot)
+const DOORW = 0.87, DOORH = 1.75, DOORV = 4.38;   // the door on the north face: its sill 6.0 m over the stair's foot (4.38 m over the base)
 
 // the sunk slots: 15 x 40 cm, staggered, between the piers above the lowest metres, kept clear of the windows
 function slots(seed) {
   const r = rng(seed), out = [];
-  for (let row = 0; row < 15; row++) {
+  for (let row = 0; row < 16; row++) {
     const v = 2.4 + row * 0.62, off = (row % 2) * 0.5;
     for (let u = -2.4 + off; u < 2.5; u += 1.0) {
       const uu = u + (r() - 0.5) * 0.12, vv = v + (r() - 0.5) * 0.1;
       if (WIN.some(([wu, wv, ww, wh]) => Math.abs(uu - wu) < ww / 2 + 0.35 && Math.abs(vv - wv) < wh / 2 + 0.45)) continue;
-      if (vv > 10.6) continue;
+      if (vv > 11.0) continue;
       out.push([uu, vv]);
     }
   }
@@ -150,19 +150,26 @@ export function kaba(era, groundY, dressed, patch) {
   const roof = new Mesh(new CylinderGeometry(0.01, (S + 0.5) * Math.SQRT1_2, 0.25, 4, 1), stone); roof.rotation.y = Math.PI / 4; roof.position.y = H + 0.125; tower.add(roof);
   const lid = new Mesh(new BoxGeometry(S + 0.5, 0.06, S + 0.5), stone); lid.position.y = H; tower.add(lid);
   // the base: three steps of big blocks
-  for (let i = 0; i < 3; i++) { const w = S + 0.3 + (3 - i) * 0.55, b = new Mesh(new BoxGeometry(w, 0.7, w), stone); b.position.y = i * 0.707 + 0.35; b.castShadow = b.receiveShadow = true; grp.add(b); }
-  // the stair up the north face to the door: thirty steps of 26 cm; today only its lowest blocks remain
-  const stairs = today ? 19 : 30;   // today the lower two-thirds stand, the top steps broken away
-  for (let i = 0; i < stairs; i++) {
-    const rise = 0.26 * 0.86;   // thirty steps reach the sill
-    const brk = today && i >= stairs - 4 ? 0.45 + rng(i + 31)() * 0.4 : 1;
-    const b = new Mesh(new BoxGeometry(2.08 * brk, rise, 0.27 + (today ? 0.05 : 0)), stone);
-    b.position.set(0, K.base + rise * (i + 0.5), -HS - 0.27 * (30 - i) + 0.15);
-    if (today) { b.rotation.y = (rng(i + 5)() - 0.5) * 0.06; b.position.x += (rng(i + 9)() - 0.5) * 0.15 + (1 - brk) * (i % 2 ? 0.7 : -0.7); }
-    b.castShadow = true; grp.add(b);
+  const sh = K.base / 3;
+  for (let i = 0; i < 3; i++) { const w = S + 0.3 + (3 - i) * 0.55, b = new Mesh(new BoxGeometry(w, sh, w), stone); b.position.y = i * sh + sh / 2; b.castShadow = b.receiveShadow = true; grp.add(b); }
+  // the stair up the north face to the door: thirty steps of 20 cm rise and 27 cm tread from the foot of the base to
+  // the sill, each a solid block down to the ground; today the top four are gone and the ones below them broken
+  const N = 30, rise = (K.base + DOORV) / N, run = 0.27, keep = today ? 26 : N;
+  for (let i = 0; i < keep; i++) {
+    const brk = today && i >= keep - 3 ? 0.5 + rng(i + 31)() * 0.35 : 1, top = rise * (i + 1);
+    const b = new Mesh(new BoxGeometry(2.08 * brk, top, run + 0.02), stone);
+    b.position.set(0, top / 2, -HS - 0.45 - run * (N - 1 - i) - run / 2);
+    if (today) { b.rotation.y = (rng(i + 5)() - 0.5) * 0.03; b.position.x += (rng(i + 9)() - 0.5) * 0.08 + (1 - brk) * (i % 2 ? 0.6 : -0.6); }
+    b.castShadow = b.receiveShadow = true; grp.add(b);
   }
-  if (!today) { // the stair's side walls
-    for (const sx of [-1.12, 1.12]) { const w = new Mesh(new BoxGeometry(0.16, DOORV + 0.2, 8.1), stone); w.position.set(sx, K.base + (DOORV + 0.2) / 2 - 0.1, -HS - 4.05); w.scale.y = 1; grp.add(w); }
+  // the landing against the wall under the door
+  { const l = new Mesh(new BoxGeometry(2.08, K.base + DOORV, 0.45), stone); l.position.set(0, (K.base + DOORV) / 2, -HS - 0.225); if (!today) grp.add(l); else { l.scale.y = 0.72; l.position.y *= 0.72; grp.add(l); } }
+  if (!today) { // the stair's side walls, sloping with the steps
+    const len = N * run + 0.45, hh = K.base + DOORV;
+    for (const sx of [-1.12, 1.12]) {
+      const w = new Mesh(new BoxGeometry(0.18, 0.5, Math.hypot(len, hh)), stone);
+      w.position.set(sx, hh / 2 + 0.2, -HS - len / 2); w.rotation.x = -Math.atan2(hh, len); grp.add(w);
+    }
   }
   return grp;
 }

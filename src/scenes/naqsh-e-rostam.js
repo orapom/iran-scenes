@@ -16,7 +16,7 @@ import { reliefs } from './naqsh-e-rostam/reliefs.js';
 import { kaba, pit } from './naqsh-e-rostam/kaba.js';
 import { makeLights, lightUniforms, patchNight } from './naqsh-e-rostam/light.js';
 import { grass, shrubs, rubble, farTrees, people, fittings, precinct } from './naqsh-e-rostam/life.js';
-import { CAM as C0 } from './naqsh-e-rostam/site.js';
+import { CAM as C0, KABA, TOMBS } from './naqsh-e-rostam/site.js';
 
 // complete: the same spot, the eye 0.8 m higher, so the precinct wall in front does not cut the tower
 const camFor = (today) => ({ pos: new Vector3(C0.x, C0.y + (today ? 0 : 0.8), C0.z), look: new Vector3(C0.lookX, C0.lookY, C0.lookZ), fov: C0.fov });
@@ -104,7 +104,7 @@ function build(ctx) {
   const gg = groundGeo(LD);
   { const p = gg.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / 5; uv[i * 2 + 1] = p.getZ(i) / 5; } gg.setAttribute('uv', new Float32BufferAttribute(uv, 2)); }
   const groundM = new MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, map: gravel.map, normalMap: gravel.normalMap });
-  groundM.normalScale.set(0.22, 0.22);
+  groundM.normalScale.set(0.12, 0.12);
   // the gravel at two scales, so its 5 m tile does not repeat across the plaza
   groundM.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `
@@ -143,7 +143,7 @@ function build(ctx) {
   scene.add(sun, sun.target);
   mark('rest');
 
-  if (/[?&]debug=1/.test(location.search)) window.__nr = { scene, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, LD, U, tris: () => renderer.info.render.triangles };
+  if (/[?&]debug=1/.test(location.search)) window.__nr = { scene, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, LD, U, T0: TOMBS[0], K: { ...KABA, ground: LD.groundY(KABA.x, KABA.z + KABA.pit.d / 2 + 2) }, tris: () => renderer.info.render.triangles };
 
   const K = {
     sunDay: new Color('#fff0d8'), moon: new Color('#8ea6d6'), skyDay: new Color('#b8cde4'), gDay: new Color('#c9bea8'), skyNight: new Color('#1f2c48'), gNight: new Color('#0c0b0a'),
@@ -155,6 +155,7 @@ function build(ctx) {
     flock: { yMin: 50, yMax: 85, zMin: 10, zMax: 80 },
     update(t, dt, camera) {
       GR.uniforms.uTime.value = t; if (PR) PR.update(t);
+      if (window.__nr) window.__nr.camera = camera;
       // a phone: the tall frame closes on Artaxerxes I and Darius I with the reliefs below them (Shapur I's triumph,
       // the jousts), stepping 20 m in and 28 m to the right, the heading kept so the sun stays in frame
       if (camera.aspect < 1) { camera.position.x += 28; camera.position.z -= 20; camera.lookAt(camera.position.x - 12, 25, 0); }

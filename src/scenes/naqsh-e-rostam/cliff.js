@@ -240,36 +240,36 @@ export function groundGeo(LD) {
   const era = LD.era;
   const nA = noise2(8201, 128), nB = noise2(8202, 64);
   const xs = axis(-700, 800, -150, 190, 1.5, 8), zs = axis(-40, 900, -5, 200, 1.4, 9);
-  const G = { mud: hex(0xb08a63), mudD: hex(0xa27d58), growth: hex(0x9a8560), spring: hex(0x78883f), springD: hex(0x5f7034), path: hex(0xd8c9ad), grav: hex(0xc6ae8c), gravD: hex(0xb29672), dust: hex(0xd2bf9f), dry: hex(0xd3c9b2), soil: hex(0xa88d6c), field: hex(0x8c8a5c), green: hex(0x6f7a46), pit: hex(0xb79c7c), pz: hex(0xcbbea4), pzL: hex(0xd8ccb4), pzD: hex(0xb3a185) };   // the plaza: pale grey-beige packed gravel (sheet_pan)
+  const G = { mud: hex(0xb08a63), mudD: hex(0xa27d58), growth: hex(0x9a8560), spring: hex(0x78883f), springD: hex(0x5f7034), path: hex(0xd8c9ad), grav: hex(0xc6ae8c), gravD: hex(0xb29672), dust: hex(0xd2bf9f), dry: hex(0xd3c9b2), soil: hex(0xa88d6c), field: hex(0x8c8a5c), green: hex(0x6f7a46), pit: hex(0xb79c7c), pz: hex(0xc6b293), pzL: hex(0xd8ccb4), pzD: hex(0xb39d7e), earthL: hex(0xc29e74) };   // dry orange-brown earth, the plaza a paler trodden beige, pale gravel walks
   const nC = noise2(8203, 64);
   const g = gridGeo(xs, zs, (x, z) => {
     const y = LD.groundY(x, z);
     const n = fbm(nA, x * 0.05, z * 0.05, 3), m = fbm(nB, x * 0.012, z * 0.012, 3), fz = faceZ(x);
-    // the plaza: pale compacted gravel, greyer and paler in patches, darker where the dust is thin
-    let c = mix3(G.pz, G.pzL, sm(0.4, 0.7, n));
-    c = mix3(c, G.pzD, sm(0.45, 0.75, fbm(nB, x * 0.45, z * 0.45, 2)) * 0.4);
-    // the gravel walks: along the foot of the cliff, out to the Ka'ba's pit, and from the entrance down the slope
-    const walkFoot = sm(3.2, 1.6, Math.abs(z - fz - 13 - (fbm(nC, x * 0.03, 1, 2) - 0.5) * 2)) * sm(-105, -95, x) * sm(130, 118, x);
-    const walkKaba = sm(2.4, 1.2, Math.abs(x - (-34 + (z - 50) * 0.5))) * sm(55, 62, z) * sm(150, 140, z);
-    const walkIn = sm(2.4, 1.2, Math.abs(x - (14 + (z - 100) * 0.12) + (fbm(nB, z * 0.05, 1.1, 2) - 0.5) * 4)) * sm(96, 104, z);
-    const walks = Math.max(walkFoot, walkKaba, walkIn);
-    c = mix3(c, G.pzD, sm(0.55, 0.7, m) * 0.35);
-    // spring: a green strip at the cliff's foot where the run-off soaks in, and green patches in the gravel
+    // one dry orange-brown earth over the whole ground (no hard plaza/slope seam): fine mottling, paler dusty
+    // compacted patches, a little darker where low growth holds, flecks of pale gravel
+    let c = mix3(G.mud, G.mudD, sm(0.3, 0.75, fbm(nB, x * 0.35, z * 0.35, 3)) * 0.55);
+    c = mix3(c, G.earthL, sm(0.42, 0.72, n) * 0.4);
+    c = mix3(c, G.growth, sm(0.5, 0.78, fbm(nB, x * 0.4 + 2, z * 0.12, 3)) * 0.25);
+    c = mix3(c, G.grav, sm(0.6, 0.8, fbm(nC, x * 0.9, z * 0.9, 2)) * 0.35);
+    c = mix3(c, G.pzD, sm(0.35, 0.7, fbm(nA, x * 0.04 + 9, z * 0.05, 3)) * 0.35);   // broad duller, greyer stretches
+    { const k = 0.9 + (fbm(nC, x * 0.08 + 4, z * 0.08, 3) - 0.5) * 0.22; c = [c[0] * k, c[1] * k, c[2] * k]; }
+    // the plaza at the cliff's foot is trodden harder: a little paler and greyer, its edge wandering softly
+    const edgeZ = 98 + (fbm(nA, x * 0.03, 7.7, 3) - 0.5) * 14;
+    const plaza = sm(-118, -100, x) * sm(150, 128, x) * sm(edgeZ + 25, edgeZ - 15, z);
+    c = mix3(c, mix3(G.pz, G.pzD, sm(0.45, 0.75, fbm(nB, x * 0.45, z * 0.45, 2))), plaza * 0.55);
+    // spring: a green strip at the cliff's foot where the run-off soaks in, green in the hollows of the slope
     const foot = sm(9, 4, z - fz) * sm(1, 3, z - fz);
     c = mix3(c, mix3(G.spring, G.springD, sm(0.4, 0.7, n)), foot * sm(0.3, 0.55, fbm(nC, x * 0.12, z * 0.3, 2)) * 0.85);
-    c = mix3(c, G.spring, sm(0.64, 0.76, fbm(nC, x * 0.08 + 3, z * 0.08, 3)) * 0.3 * sm(100, 90, z));
-    // the slope toward the camera: dry orange-brown earth, darker patches of low growth, green in the hollows
-    const edgeZ = 98 + (fbm(nA, x * 0.03, 7.7, 3) - 0.5) * 14;
-    const plaza = sm(-118, -100, x) * sm(150, 128, x) * sm(edgeZ + 14, edgeZ - 10, z);
-    // soft, fine-grained mottling (no broad blots): earth, a little paler dust, low growth in streaks down the slope
-    let mc = mix3(G.mud, G.mudD, sm(0.3, 0.75, fbm(nB, x * 0.35, z * 0.35, 3)) * 0.6);
-    mc = mix3(mc, G.grav, sm(0.35, 0.8, n) * 0.45);
-    mc = mix3(mc, G.growth, sm(0.45, 0.75, fbm(nB, x * 0.4 + 2, z * 0.12, 3)) * 0.35);
-    mc = mix3(mc, G.spring, sm(0.62, 0.8, fbm(nC, x * 0.25 + 7, z * 0.25, 3)) * 0.2);
-    c = mix3(mc, c, plaza);
-    c = mix3(c, G.path, walks * 0.85);
-    // the terrace top: compacted grey-beige gravel, worn paler down its middle
-    { const t = sm(0.3, 0.95, LD.terrace(x, z)) * (0.75 + 0.25 * fbm(nB, x * 0.2, z * 0.2, 2)); c = mix3(c, mix3(G.pzD, G.pz, sm(0.35, 0.65, fbm(nC, x * 0.3, z * 0.3, 3))), t * 0.9); }
+    c = mix3(c, G.spring, sm(0.66, 0.8, fbm(nC, x * 0.08 + 3, z * 0.08, 3)) * 0.3);
+    // the pale gravel walks: along the foot of the cliff, out to the Ka'ba's pit, from the entrance down the slope,
+    // and across the terrace by the ticket office; edges frayed
+    const fray = (fbm(nA, x * 0.6, z * 0.6, 2) - 0.5) * 0.9;
+    const walkFoot = sm(3.2, 1.6, Math.abs(z - fz - 13 - (fbm(nC, x * 0.03, 1, 2) - 0.5) * 2) + fray) * sm(-105, -95, x) * sm(130, 118, x);
+    const walkKaba = sm(2.4, 1.2, Math.abs(x - (-34 + (z - 50) * 0.5)) + fray) * sm(55, 62, z) * sm(150, 140, z);
+    const walkIn = sm(2.6, 1.3, Math.abs(x - (14 + (z - 100) * 0.12) + (fbm(nB, z * 0.05, 1.1, 2) - 0.5) * 4) + fray) * sm(96, 104, z) * sm(166, 156, z);
+    const walkT = sm(2.8, 1.4, Math.abs(z - LD.terraceEdge(x) - 12 + (fbm(nB, x * 0.04, 3.3, 2) - 0.5) * 5) + fray) * sm(-70, -40, x) * sm(120, 90, x);
+    const walks = Math.max(walkFoot, walkKaba, walkIn, walkT);
+    c = mix3(c, mix3(G.path, G.grav, sm(0.4, 0.7, n) * 0.5), walks * 0.9);
     c = mix3(c, G.soil, sm(170, 280, z) * 0.35);
     // the far plain: fields, fallow and a few green strips
     const far = sm(200, 340, Math.hypot(x, z - 100));

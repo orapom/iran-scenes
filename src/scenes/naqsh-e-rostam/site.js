@@ -22,8 +22,10 @@ export function faceZ(x) {
   return 0.6 * Math.sin(x * 0.05) - 0.0004 * (x - 10) * (x - 10) + 1.2;
 }
 
-// Ka'ba-ye Zartosht: 46 m out from the face opposite Darius II, its faces turned ~15 deg off the cliff's line
-export const KABA = { x: -46, z: 47, rot: -0.26, side: 7.3, h: 12.0, base: 2.12, pit: { w: 26, d: 23, depth: 3.2 } };
+// Ka'ba-ye Zartosht: 46 m out from the face opposite Darius II
+// 12.5 m of tower on a 1.62 m three-stepped base (14.12 m in all); the pit floor 3 m under today's ground. Seen from the
+// east-south-east one face fills most of its outline, the other narrow (wide photo r7c3 in sheet_web)
+export const KABA = { x: -46, z: 47, rot: 0.18, side: 7.3, h: 12.5, base: 1.62, pit: { w: 26, d: 23, depth: 3.0 } };
 
 // Sasanian panels cut at the cliff's foot (x centre, width, height, bottom y, recess depth), as the photos place them
 export const PANELS = [
