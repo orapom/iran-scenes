@@ -15,8 +15,16 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { painter, archPts, archApex, rectPts, normalCanvas, PAL, persianArch } from './paint.js';
 import { facadeMaterial, box, IW } from './arcade.js';
 import { goldMaterial } from './gold.js';
+import { wornGoldTextures } from './tex.js';
 import { FONTS } from './fonts.js';
 import { MARYAM, YASIN } from './texts.js';
+
+// ?sculta=0 shows the older hand-built iwan (flat face, stepped-box stalactites); by default the frame's mouldings, the
+// vault and its muqarnas hood come from sculta (sculta/hood.sculta, a solid model: real cells cut into the masonry)
+const SCULTA = typeof location === 'undefined' || !/[?&]sculta=0/.test(location.search);
+// the sculta mesh (and its loader) is a separate chunk, fetched only when it is shown
+const SC = SCULTA ? await import('./sculta/load.js').then(async (m) => { await m.loadSculta(); return m; }) : null;
+const scultaGeometry = (...a) => SC.scultaGeometry(...a);
 
 export const ZP = 1.0;                 // the pishtaq's face
 // measured on the day photo (41 px/m at the iwan): opening 10.1 m, springing 11.3 m, apex 15.6 m, frame 15.6 x 21.4 m
@@ -101,7 +109,8 @@ function paintHall() {
   stroke([[0, 6.6], [bw, 6.6]], '#f0e6c8', 0.06, 0.7, true); stroke([[0, 7.5], [bw, 7.5]], '#f0e6c8', 0.06, 0.7, true);
   fill(archPts(m - 2.2, m + 2.2, 7.7, 9.7, 12, 0.2), '#f0e8d0', 0, 0.28, 0.7);
   p.muqarnas(archPts(m - 2.0, m + 2.0, 9.6, 9.7, 12, 0.2), { rows: 4, base: 9.6 - 0.6, cell: '#d9cfb2', line: '#6e6450', shade: '40,30,10', dots: false });
-  lat(archPts(m - 0.9, m + 0.9, 7.9, 9.5, 10, 0.18), 1.0);
+  // (the sculta iwan models this window higher, in its tympanum, with its mullions in relief; c2 shows it dark behind them)
+  if (SCULTA) fill(archPts(m - 1.0, m + 1.0, 8.6, 10.2, 10, 0.18), '#1c160e', 0, 0.3, 0.2); else lat(archPts(m - 0.9, m + 0.9, 7.9, 9.5, 10, 0.18), 1.0);
   for (const s of [-1, 1]) niche(s < 0 ? 0.35 : bw - 2.6, s < 0 ? 2.6 : bw - 0.35, 7.8, 9.9, 0.18);
   // side wall: x from bw+0.3 (front of the hall, at the face) to bw+0.3+8
   const sx = bw + 0.3;
@@ -207,7 +216,9 @@ export function iwan(U, env, goldTex) {
   const face = new ShapeGeometry(fs); face.translate(0, 0, ZP);
   // the block behind: sides and top (seen from the courtyard only at the top edge)
   const blk = [box(-IW, -OW - 0.001, 0, H, -0.4, ZP - 0.001), box(OW + 0.001, IW, 0, H, -0.4, ZP - 0.001), box(-IW, IW, apex + 0.3, H, -0.4, ZP - 0.001)];
-  const fg = mergeGeometries([face.toNonIndexed(), ...blk]);
+  let front = face.toNonIndexed();
+  if (SCULTA) { front = scultaGeometry('frame', ZP, 'plane', { x0: -IW, w: 2 * IW, h: H }).toNonIndexed(); front.deleteAttribute('color'); }
+  const fg = mergeGeometries([front, ...blk]);
   { const p = fg.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + IW) / (2 * IW); uv[i * 2 + 1] = p.getY(i) / H; } fg.setAttribute('uv', new Float32BufferAttribute(uv, 2)); }
   const fmat = facadeMaterial(map, nrm, dataT, U, 'pishtaq');
   const fm = new Mesh(fg, fmat); fm.castShadow = fm.receiveShadow = true; G.add(fm);
@@ -218,7 +229,8 @@ export function iwan(U, env, goldTex) {
   // ---- the gold inside: walls, jambs and the vault
   const { p: HP, W } = paintHall();
   const hmap = tex(HP.ca, true), hdata = tex(HP.cd, false), hn = tex(normalCanvas(HP.cd, 3.0), false);
-  const hmat = goldMaterial(U, { map: hmap, normalMap: hn }, env, { key: 'gold-hall', data: hdata, rough: 0.3, flood: 1.7, floodY: new Vector3(0, 12, 0.2), env: 1.1, ao: [0.5, 7.0, 0.4], sides: 0.42 });  // the side walls mirror each other's gold, not the sky
+  const hallOpts = { key: 'gold-hall', data: hdata, rough: 0.3, flood: 1.7, floodY: new Vector3(0, 12, 0.2), env: 1.1, ao: [0.5, 7.0, 0.4], sides: 0.42 };  // the side walls mirror each other's gold, not the sky
+  const hmat = goldMaterial(U, { map: hmap, normalMap: hn }, env, hallOpts);
   const u0 = (x) => (x + OW) / W, us = (z) => (2 * OW + 0.3 + (ZP - z)) / W, v = (y) => y / SPRING;
   const walls = [
     quad([-OW, 0, ZB], [OW, 0, ZB], [OW, SPRING, ZB], [-OW, SPRING, ZB], [u0(-OW), 0], [u0(OW), 0], [u0(OW), 1], [u0(-OW), 1]),
@@ -226,13 +238,33 @@ export function iwan(U, env, goldTex) {
     quad([OW, 0, ZB], [OW, 0, ZP], [OW, SPRING, ZP], [OW, SPRING, ZB], [us(ZB), 0], [us(ZP), 0], [us(ZP), 1], [us(ZB), 1]),
   ];
   const hall = new Mesh(mergeGeometries(walls), hmat); hall.receiveShadow = true; G.add(hall);
-  const vg = vault();
-  const vmat = goldMaterial(U, netTexture(), env, { key: 'gold-vault', rough: 0.16, flood: 1.8, floodY: new Vector3(8, 10, 0.0), rep: 1, env: 1.2, ao: [0.5, 6.5, 0.2] });
-  vmat.vertexColors = true; vmat.side = 2;
-  const vm = new Mesh(vg, vmat); vm.receiveShadow = true; G.add(vm);
+  // (sculta) c2: the vault's gilding is a deep brown-gold that darkens up into the vault, bright only on the ribs' edges
+  // and the cells' lips; by night it is lit from below (the chandelier and the floodlights), so its top falls dark
+  const vg = SCULTA ? scultaGeometry('vault', ZP, 'box', { m: 3.4, aoMin: 0.06, aoPow: 2.0, k: 0.75 }) : vault();
+  const vmat = SCULTA
+    ? goldMaterial(U, netTexture(), env, { key: 'gold-vault-s', color: 0xcf8d40, rough: 0.22, flood: 1.5, floodY: new Vector3(SPRING - 2.5, 4.5, 0.0), upMin: 0.1, hDark: [SPRING - 0.5, SPRING + 3.5, 0.45], rep: 1, env: 1.0, ao: [0.5, 6.5, 0.25] })
+    : goldMaterial(U, netTexture(), env, { key: 'gold-vault', rough: 0.16, flood: 1.8, floodY: new Vector3(8, 10, 0.0), rep: 1, env: 1.2, ao: [0.5, 6.5, 0.2] });
+  vmat.vertexColors = true; vmat.side = SCULTA ? 0 : 2;
+  const vm = new Mesh(vg, vmat); vm.receiveShadow = vm.castShadow = SCULTA; G.add(vm);
+  if (SCULTA) {
+    // the back wall above the band (c2): a pale, matt gilded field rising in the middle into the pointed tympanum,
+    // the lattice window pierced through it (the painted lattice shows behind)
+    const tm = new Mesh(scultaGeometry('tymp', ZP, 'box', { m: 5.5, aoMin: 0.25, aoPow: 1.5 }),
+      goldMaterial(U, wornGoldTextures(512), env, { key: 'gold-tymp', color: 0xdcb46c, rough: 0.42, flood: 1.5, floodY: new Vector3(6, 7, 0.3), env: 0.9, upMin: 0.3, ao: [0.5, 7.0, 0.45] }));
+    tm.material.vertexColors = true; tm.receiveShadow = true; G.add(tm);
+    // the muqarnas clusters hanging in the back corners: lighter gilding catching the light on every facet, the
+    // cells and the gaps between the tiers dark (baked occlusion)
+    const hm = new Mesh(scultaGeometry('hood', ZP, 'box', { m: 1.2, aoMin: 0.08, aoPow: 1.8 }),
+      goldMaterial(U, goldTex, env, { key: 'gold-hood', color: 0xe2bd78, rough: 0.3, flood: 1.7, floodY: new Vector3(9, 5, 0.3), env: 1.1, ao: [0.5, 7.0, 0.4] }));
+    hm.material.vertexColors = true; hm.castShadow = hm.receiveShadow = true; G.add(hm);
+  }
   // the stalactite clusters: stepped tiers of small gilded cells hanging where the vault meets the back and side
   // walls (the photo shows them as bright pendant clusters either side above the upper niches)
-  {
+  if (SCULTA) {   // the gilded ribs of the vault (karbandi), running back to the hood
+    const rm = goldMaterial(U, null, env, { key: 'gold-ribs', color: 0xb88446, rough: 0.2, flood: 1.5, floodY: new Vector3(SPRING - 2.5, 4.5, 0.0), upMin: 0.15, hDark: [SPRING, SPRING + 4, 0.45], env: 1.15, ao: [0.5, 6.5, 0.3] });
+    rm.vertexColors = true;
+    const rbm = new Mesh(scultaGeometry('ribs', ZP, 'box', { aoMin: 0.1, aoPow: 2.2, k: 0.85 }), rm); rbm.castShadow = rbm.receiveShadow = true; G.add(rbm);
+  } else {
     const cells = [], cols = [];
     const cell = (x, y, z, w, h, d, ao) => { const g = box(x - w / 2, x + w / 2, y - h, y, z - d / 2, z + d / 2); const n = g.attributes.position.count; g.setAttribute('color', new Float32BufferAttribute(new Array(n * 3).fill(ao), 3)); g.deleteAttribute('uv'); cells.push(g); };
     for (const s of [-1, 1]) for (const zc of [ZB + 0.6, ZB + 3.2, ZP - 2.2]) {
@@ -260,8 +292,9 @@ export function iwan(U, env, goldTex) {
   const step = new Mesh(box(-OW, OW, 0, 0.25, ZB, ZP + 0.4), new MeshStandardMaterial({ color: 0xd8d5ce, roughness: 0.3 })); step.receiveShadow = true; G.add(step);
 
   // ---- the gilded rope moulding round the opening
-  const ring = []; const op = arch(-OW - 0.12, OW + 0.12, 1.2, 30, SPRING, RISE + 0.12);
-  for (const [x, y] of op) ring.push(new Vector3(x, y, ZP + 0.1));
+  // (with the sculta frame the rope sits in the reveal's corner, where the jamb band meets the face)
+  const rg = SCULTA ? 0.28 : 0.12, ring = []; const op = arch(-OW - rg, OW + rg, 1.2, 30, SPRING, RISE + rg);
+  for (const [x, y] of op) ring.push(new Vector3(x, y, SCULTA ? ZP - 0.05 : ZP + 0.1));
   const rope = new TubeGeometry(new CatmullRomCurve3(ring, false, 'catmullrom', 0.1), 220, 0.17, 8, false);
   { // twist it: bulge the radius in a spiral
     const p = rope.attributes.position, n = rope.attributes.normal, uvA = rope.attributes.uv;

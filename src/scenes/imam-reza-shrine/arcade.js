@@ -80,7 +80,7 @@ function paintSheet() {
       // white fillets; inside it a white stalactite hood over the top third, and under the hood the back wall of
       // dark tile holding a tall pointed window (dark wood frame and glass) above the sill with its pots
       const up = archPts(b.c - UPW / 2, b.c + UPW / 2, Y.band + 0.3, UP_SP, 12, UP_SH);
-      arabesque(rectPts(xa + 0.26, xb - 0.26, Y.band + 0.05, Y.up - 0.05), { bg: bgA, style: v % 2, S: v % 2 ? 1.15 : 1.0, v });
+      arabesque(rectPts(xa + 0.26, xb - 0.26, Y.band + 0.05, Y.up - 0.05), { bg: bgA, style: [0, 3, 1, 3, 0][v], S: [1.0, 1.25, 1.15, 1.1, 0.9][v], v });
       arabesque(up, { border: false, bg: ['#26336a', '#2a3872', '#233064'][v % 3], style: (v + 1) % 2, S: 0.42, glow: 0.12 });
       const spU = archApex(UPW, UP_SP, UP_SH);
       muqarnas(archPts(b.c - UPW / 2, b.c + UPW / 2, UP_SP - 0.55, UP_SP, 12, UP_SH), { rows: Math.round((spU - UP_SP + 0.55) / 0.36), base: UP_SP - 0.55, glow: 0.5, cell: ['#e4e3de', '#dcdedf', '#e6e2d8'][v % 3], line: '#3f5590', shade: '70,90,140' });
@@ -95,7 +95,7 @@ function paintSheet() {
       fill(rectPts(b.c - UPW / 2, b.c + UPW / 2, Y.band + 0.3, Y.band + 0.5), '#cfcbc0', 0, 0.4, 0.6);
       // lower floor: a white stalactite hood over a dark doorway (a wooden door or a dark lattice screen)
       const lo = archPts(b.c - LOW / 2, b.c + LOW / 2, 0, LOW_SP, 12, LOW_SH);
-      arabesque(rectPts(xa + 0.26, xb - 0.26, 0.55, Y.low - 0.05), { bg: bgB, style: (v + 1) % 2, S: 1.05, v: v + 1 });
+      arabesque(rectPts(xa + 0.26, xb - 0.26, 0.55, Y.low - 0.05), { bg: bgB, style: [1, 4, 3, 0, 4][v], S: [1.05, 0.8, 1.1, 1.0, 0.9][v], v: v + 1 });
       arabesque(lo, { border: false, bg: '#26336a', style: v % 2, S: 0.4, glow: 0.12 });
       const spL = archApex(LOW, LOW_SP, LOW_SH);
       muqarnas(archPts(b.c - LOW / 2, b.c + LOW / 2, LOW_SP - 0.35, LOW_SP, 12, LOW_SH), { rows: Math.round((spL - LOW_SP + 0.35) / 0.34), base: LOW_SP - 0.35, glow: 0.55, cell: ['#e4e3de', '#dcdedf', '#e6e2d8'][(v + 1) % 3], line: '#3f5590', shade: '70,90,140' });
@@ -313,9 +313,16 @@ export function facadeMaterial(map, normalMap, dataT, U, key = 'arc') {
           // the general wash: lamps on the paving and the gold's glow, strongest low down
           float wash = 0.1 + 0.3 * exp(-max(vWq.y, 0.0) / 3.0) + 0.12 * smoothstep(9.5, 12.0, vWq.y);
           totalEmissiveRadiance += uLamp * diffuseColor.rgb * uWashCol * wash;
-          // the white floodlights on the roofs opposite light the whole tiled front evenly: by night the photos show
-          // the walls silver-grey and blue, every pattern readable, not a dark mass
-          totalEmissiveRadiance += uLamp * (diffuseColor.rgb * vec3(0.95, 1.0, 1.1) * 0.75 + vec3(0.012, 0.014, 0.02)) * (1.0 - 0.5 * smoothstep(0.2, 1.0, -vWq.z));
+          // floodlights (c5, itto night): lamps set low in front of each pier throw a pool of white light up the tiles,
+          // bright at the foot, fading upward and between the bays; the roof floodlights opposite add a weaker wash on
+          // the upper storey, so every pattern stays readable but the wall is never evenly lit
+          ${key === 'pishtaq' || key === 'reveal' ? `
+          float pool = 0.55 + 0.45 * exp(-pow(vWq.x / 6.5, 2.0));
+          float rise = 0.2 + 1.25 * exp(-max(vWq.y, 0.0) / 6.0);` : `
+          float bx = fract((abs(vWq.x) - 0.45) / 4.5);
+          float pool = 0.18 + 0.82 * pow(1.0 - abs(bx - 0.5) * 2.0, 2.2) * (0.85 + 0.3 * fract(sin(floor((abs(vWq.x) - 0.45) / 4.5) * 17.3) * 91.7));
+          float rise = 0.14 + 1.5 * exp(-max(vWq.y, 0.0) / 3.0) + 0.16 * smoothstep(7.0, 11.8, vWq.y);`}
+          totalEmissiveRadiance += uLamp * (diffuseColor.rgb * vec3(0.95, 1.0, 1.1) * 0.8 + vec3(0.01, 0.012, 0.018)) * pool * rise * (1.0 - 0.5 * smoothstep(0.2, 1.0, -vWq.z));
         }`);
   };
   m.customProgramCacheKey = () => 'irs-facade-' + key;

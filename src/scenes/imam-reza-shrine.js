@@ -40,7 +40,7 @@ function build(ctx) {
 
   const U = {
     uLamp: { value: 0 }, uNight: { value: 0 }, noise: noiseTexture(256), glowTex: glowTexture(),
-    uNicheCol: { value: new Color(0.86, 0.9, 1.0) }, uGoldGlow: { value: new Color(1.0, 0.86, 0.62) }, uWashCol: { value: new Color(0.9, 0.75, 0.55) },
+    uNicheCol: { value: new Color(1.0, 0.84, 0.64) }, uGoldGlow: { value: new Color(1.0, 0.86, 0.62) }, uWashCol: { value: new Color(0.9, 0.75, 0.55) },
     uGoldFlood: { value: new Color(1.3, 0.98, 0.46) }, uReflK: { value: new Vector2(0.3, 0.62) },
   };
   const SKY = shrineSky(sunDir, new Vector3(0, 0, -1), U.noise); for (const m of SKY.meshes) scene.add(m);
@@ -80,7 +80,7 @@ function build(ctx) {
     sunDay: new Color('#fff3e2'), moon: new Color('#8ea6d6'), skyDay: new Color('#c3cfdf'), gDay: new Color('#c9c2b2'), skyNight: new Color('#1a2440'), gNight: new Color('#2a2016'),
     haze: new Color(), hazeDay: new Color('#d3dde8'), hazeNight: new Color('#121a2a'), sunCol: new Color(),
   };
-  let envNight = -1, lastAspect = 0;
+  let envNight = -1, lastAspect = 0, sunTamed = false;
   return {
     camera: CAM,
     sky: { ndc: SUN_NDC },
@@ -100,6 +100,8 @@ function build(ctx) {
         camera.position.x -= 3.5; camera.position.z += 2; camera.rotateY(0.06); camera.rotateX(0.0);
         if (camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); }
       }
+      // the engine's sun glare is wide for this sky (REVIEW 5: a small bright disc): dim its two glare sprites once
+      if (!sunTamed) { sunTamed = true; for (const o of scene.children) if (o.isSprite && o.renderOrder === -9 && o.material.blending === 2 && o.material.toneMapped === false) { const c = o.material.color; if (c.getHex() === 0xfff0cf) c.multiplyScalar(0.35); else if (c.getHex() === 0xffe2b0) c.multiplyScalar(0.3); } }
       F.update(); D.update(t); SKY.update(t, camera, U.uNight.value, renderer.getPixelRatio()); PG.update(t);
     },
     applyColors(col, night) {

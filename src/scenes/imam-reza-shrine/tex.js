@@ -91,7 +91,7 @@ export function goldTextures(S = 512) {
   const r = rng(1201), nA = noise2(81, 32), nB = noise2(82, 128);
   const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
   const rows = 8, cols = 6, ch = S / rows, cw = S / cols;
-  const pl = Array.from({ length: rows * (cols + 1) }, () => [0.95 + r() * 0.05, 0.18 + r() * 0.08, r()]);
+  const pl = Array.from({ length: rows * (cols + 1) }, () => [0.86 + r() * 0.14, 0.16 + r() * 0.12, r(), r()]);
   for (let y = 0; y < S; y++) {
     const j = Math.floor(y / ch), fy = y - j * ch, off = (j % 2) * 0.5;
     for (let x = 0; x < S; x++) {
@@ -100,7 +100,8 @@ export function goldTextures(S = 512) {
       const u = x / S, v = y / S, broad = fbm(nA, u * 8, v * 8, 3), fine = fbm(nB, u * 64, v * 64, 2);
       const tone = p[0] * (0.95 + broad * 0.07) * (0.72 + 0.28 * m);
       const k = (y * S + x) * 4;
-      px[k] = Math.min(255, tone * 255); px[k + 1] = Math.min(255, tone * 0.985 * 255); px[k + 2] = Math.min(255, tone * 0.95 * 255);
+      // each gilded tile its own tint (photos: some warmer and redder, some paler and greener)
+      px[k] = Math.min(255, tone * 255); px[k + 1] = Math.min(255, tone * (0.95 + 0.06 * p[3]) * 255); px[k + 2] = Math.min(255, tone * (0.86 + 0.12 * p[3]) * 255);
       px[k + 3] = Math.min(255, (p[1] + (1 - m) * 0.15 + (fine - 0.5) * 0.06 + Math.max(0, broad - 0.6) * 0.25) * 255);
       // each plate a little domed (hammered), the seams sunk
       const cx = (fx / cw - 0.5), cy = (fy / ch - 0.5);
@@ -108,4 +109,23 @@ export function goldTextures(S = 512) {
     }
   }
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 0.7), S) };
+}
+
+// worn gilding on a flat field (c2's iwan back wall): gilded tiles about 0.46 m with darker seams, the gold worn and
+// mottled in broad soft patches (rubbed bright here, browned there), tile to tile a slightly different tone; tint in
+// RGB, roughness in A, repeating every `metres` of the box uvs
+export function wornGoldTextures(S = 512) {
+  const r = rng(1777), nA = noise2(91, 16), nB = noise2(92, 64);
+  const px = new Uint8Array(S * S * 4), n = 24, c = S / n;
+  const tone = Array.from({ length: n * n }, () => 0.92 + r() * 0.08);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S, v = y / S, i = Math.floor(x / c), j = Math.floor(y / c);
+    const fx = x - i * c, fy = y - j * c, jd = Math.min(fx, c - fx, fy, c - fy), seam = Math.min(1, Math.max(0, (jd - 0.6) / 1.6));
+    const broad = fbm(nA, u * 4, v * 4, 4), fine = fbm(nB, u * 32, v * 32, 2);
+    const t = tone[j * n + i] * (0.55 + 0.6 * broad) * (0.93 + 0.1 * fine) * (0.84 + 0.16 * seam);
+    const k = (y * S + x) * 4, brown = Math.max(0, 0.55 - broad) * 0.5;
+    px[k] = Math.min(255, t * 255); px[k + 1] = Math.min(255, t * (0.93 - brown * 0.3) * 255); px[k + 2] = Math.min(255, t * (0.82 - brown * 0.5) * 255);
+    px[k + 3] = Math.min(255, (0.3 + (1 - broad) * 0.35 + (1 - seam) * 0.2) * 255);
+  }
+  return { map: dataTex(px, S, S, true), normalMap: null };
 }

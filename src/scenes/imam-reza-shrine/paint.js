@@ -87,6 +87,14 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
     const stem = [];
     let x = 0.04, y = 0.0, an = Q(0.3, 0.7);
     for (let s = 0; s < 26; s++) { an += 0.06 + (s > 16 ? 0.28 : 0); x += Math.cos(an) * 0.011; y += Math.sin(an) * 0.011; stem.push([x, y, an]); }
+    if (style === 4) {
+      // khatam girih (c14's lower panels): a band of white strapwork weaving eight-pointed stars, the stars turquoise
+      // with an ochre heart, the cross-shaped spaces between them lapis, the small kites black
+      const star = (X2, Y2, rad, fillC) => { g.beginPath(); for (let i = 0; i < 16; i++) { const t = i / 16 * 6.28 + 0.196, rr = i % 2 ? rad * 0.72 : rad; g.lineTo(X2 + Math.cos(t) * rr, Y2 + Math.sin(t) * rr); } g.closePath(); g.fillStyle = fillC; g.fill(); g.strokeStyle = PAL.white; g.lineWidth = Math.max(1, 0.03 * k); g.stroke(); };
+      for (const [ex, ey] of [[0, 0], [px, 0], [0, px], [px, px], [cx, cy]]) { star(ex, ey, 0.2 * k, PAL.turq); g.fillStyle = PAL.ochre; g.beginPath(); g.arc(ex, ey, 0.06 * k, 0, 6.28); g.fill(); g.fillStyle = PAL.white; g.beginPath(); g.arc(ex, ey, 0.025 * k, 0, 6.28); g.fill(); }
+      for (const [ex, ey] of [[0, cy], [px, cy], [cx, 0], [cx, px]]) { g.save(); g.translate(ex, ey); g.rotate(0.785); g.fillStyle = '#11131c'; g.fillRect(-0.06 * k, -0.06 * k, 0.12 * k, 0.12 * k); g.strokeStyle = PAL.white; g.lineWidth = Math.max(1, 0.025 * k); g.strokeRect(-0.06 * k, -0.06 * k, 0.12 * k, 0.12 * k); g.restore(); }
+      return c;
+    }
     if (style === 2) {
       // a geometric field: eight-pointed white stars with turquoise centres, joined by pale crosses (girih-like)
       const st = (X2, Y2, rad) => { g.fillStyle = PAL.white; g.beginPath(); for (let i = 0; i < 16; i++) { const t = i / 16 * 6.28 + 0.2, rr = i % 2 ? rad * 0.62 : rad; g.lineTo(X2 + Math.cos(t) * rr, Y2 + Math.sin(t) * rr); } g.closePath(); g.fill(); g.fillStyle = PAL.turq; g.beginPath(); g.arc(X2, Y2, rad * 0.38, 0, 6.28); g.fill(); g.fillStyle = PAL.yellow; g.beginPath(); g.arc(X2, Y2, rad * 0.14, 0, 6.28); g.fill(); };
@@ -105,6 +113,13 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
     }
     // the central rosette and a half-rosette at each edge midpoint (they join up across neighbouring units)
     const ros = (X2, Y2, rad, col, cc) => { g.fillStyle = col; for (let i = 0; i < 8; i++) { const t = i / 8 * 6.28; g.beginPath(); g.ellipse(X2 + Math.cos(t) * rad * 0.55, Y2 + Math.sin(t) * rad * 0.55, rad * 0.45, rad * 0.24, t, 0, 6.28); g.fill(); } g.fillStyle = cc; g.beginPath(); g.arc(X2, Y2, rad * 0.32, 0, 6.28); g.fill(); };
+    if (style === 3) {
+      // a shamseh medallion at the heart of each unit (c2's spandrels): a twelve-lobed sun, turquoise inside a yellow
+      // rim with a white lobed border, a white star and red-and-yellow rosette in the middle
+      const lob = (rad, col) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 96; i++) { const t = i / 96 * 6.28, rr = rad * (1 + 0.1 * Math.cos(t * 12)); g.lineTo(cx + Math.cos(t) * rr, cy + Math.sin(t) * rr); } g.fill(); };
+      lob(0.2 * k, PAL.white); lob(0.18 * k, PAL.yellow); lob(0.155 * k, PAL.turq); lob(0.1 * k, '#1d2a5e');
+      for (let i = 0; i < 8; i++) { const t = i / 8 * 6.28; lf(cx + Math.cos(t) * 0.035 * k, cy + Math.sin(t) * 0.035 * k, 0.065 * k, t, i % 2 ? PAL.white : PAL.yellow); }
+    }
     ros(cx, cy, 0.075 * k, PAL.white, PAL.yellow); ros(cx, cy, 0.035 * k, '#c9473a', PAL.white);
     for (const [ex, ey] of [[0, cy], [px, cy], [cx, 0], [cx, px]]) ros(ex, ey, 0.05 * k, PAL.turq, PAL.white);
     for (const [ex, ey] of [[0, 0], [px, 0], [0, px], [px, px]]) { ros(ex, ey, 0.06 * k, PAL.yellow, PAL.navy); }

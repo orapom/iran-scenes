@@ -70,7 +70,9 @@ export function environments(renderer, sunDir) {
   return env;
 }
 
-// The gold. `tex` is the plate texture (tint in RGB, roughness in A) repeating every `metres`; UVs come from the
+// The gold. Options beyond colour/roughness: upMin (how far the night flood fades up a surface, default 0.55) and
+// hDark [y0, y1, k] (light falls to k between heights y0 and y1, for a vault darkening upward).
+// `tex` is the plate texture (tint in RGB, roughness in A) repeating every `metres`; UVs come from the
 // geometry (scaled by `rep`). U carries uLamp (0 by day, 1 by night) and the flood colour.
 export function goldMaterial(U, tex, env, o = {}) {
   const m = new MeshStandardMaterial({
@@ -89,6 +91,7 @@ export function goldMaterial(U, tex, env, o = {}) {
       .replace('#include <roughnessmap_fragment>', o.data ? `vec4 gDd = texture2D(tGData, vMapUv); float roughnessFactor = roughness * (0.6 + 1.2 * gDd.g);` : `float roughnessFactor = roughness * (0.55 + 1.6 * gT.a);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         ${o.sides ? '{ float sw = smoothstep(0.6, 0.9, abs(normalize(vNw).x)); reflectedLight.indirectSpecular *= mix(1.0, ' + o.sides.toFixed(2) + ', sw); }' : ''}
+        ${o.hDark ? `{ float hd = mix(1.0, ${o.hDark[2].toFixed(2)}, smoothstep(${o.hDark[0].toFixed(2)}, ${o.hDark[1].toFixed(2)}, vWq.y)); reflectedLight.indirectSpecular *= hd; reflectedLight.indirectDiffuse *= hd; reflectedLight.directSpecular *= hd; reflectedLight.directDiffuse *= hd; }` : ''}
         ${o.ao ? `{ float dd = clamp((${o.ao[0].toFixed(2)} - vWq.z) / ${o.ao[1].toFixed(2)}, 0.0, 1.0); float ao = mix(0.8, ${(o.ao[2] ?? 0.4).toFixed(2)}, dd); reflectedLight.indirectSpecular *= ao; reflectedLight.indirectDiffuse *= ao; reflectedLight.directSpecular *= ao; }` : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
@@ -96,7 +99,7 @@ export function goldMaterial(U, tex, env, o = {}) {
           // turned toward the lamps; uFloodY = (base height, fade height, facing weight)
           float h = clamp((vWq.y - uFloodY.x) / uFloodY.y, 0.0, 1.0);
           float face = 0.45 + 0.55 * clamp(dot(normalize(vNw), normalize(vec3(-0.15, 0.25, 1.0))), 0.0, 1.0);
-          float up = mix(1.0, 0.55, h);
+          float up = mix(1.0, ${(o.upMin ?? 0.55).toFixed(2)}, h);
           totalEmissiveRadiance += uLamp * ${(floodK * 0.7).toFixed(3)} * uGoldFlood * diffuseColor.rgb * mix(1.0, face, uFloodY.z) * up * (0.75 + 0.5 * gT.r);
           ${o.data ? 'totalEmissiveRadiance += uLamp * gDd.r * uGlowCol * 1.4;' : ''}
         }`);

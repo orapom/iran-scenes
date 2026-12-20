@@ -17,7 +17,7 @@ export function shrineSky(sunDir, glowDir, noiseTex) {
     uniforms: {
       tN: { value: noiseTex }, uNight: { value: 0 }, uSun: { value: sunDir.clone() }, uGlow: { value: glowDir.clone() }, uT: { value: 0 },
       uZen: { value: new Color('#5288d0') }, uHor: { value: new Color('#b2cdec') },
-      uNZen: { value: new Color('#020309') }, uNHor: { value: new Color('#0b1020') }, uCity: { value: new Color('#6a4a2c') },
+      uNZen: { value: new Color('#03061a') }, uNHor: { value: new Color('#0f1d3c') }, uCity: { value: new Color('#b0681e') },
     },
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p; }',
     fragmentShader: `uniform sampler2D tN; uniform float uNight, uT; uniform vec3 uSun, uGlow, uZen, uHor, uNZen, uNHor, uCity; varying vec3 vD;
@@ -32,7 +32,7 @@ export function shrineSky(sunDir, glowDir, noiseTex) {
         vec3 day = mix(uZen, uHor, t);
         day = mix(day, vec3(0.86, 0.9, 0.95), pow(1.0 - y, 14.0) * 0.55);
         float s = max(dot(d, uSun), 0.0);
-        day += vec3(1.0, 0.96, 0.88) * (pow(s, 900.0) * 0.5 + pow(s, 120.0) * 0.1 + pow(s, 24.0) * 0.03);
+        day += vec3(1.0, 0.96, 0.88) * (pow(s, 20000.0) * 0.35 + pow(s, 1500.0) * 0.08 + pow(s, 60.0) * 0.025);
         // clouds on a plane high overhead: stretched cirrus wisps, and low flat-based cumulus near the horizon
         vec2 q = d.xz / max(d.y, 0.06);
         float ci = fbm(vec2(q.x * 0.9 + q.y * 0.35, q.y * 3.2) * 0.7 + vec2(uT * 0.004, 0.0));
@@ -42,9 +42,12 @@ export function shrineSky(sunDir, glowDir, noiseTex) {
         vec3 cloudCol = mix(vec3(0.97, 0.98, 1.0), vec3(0.8, 0.84, 0.92), smoothstep(0.55, 0.8, ci * 2.0 + cu * 0.3));
         day = mix(day, cloudCol, max(ci, cu * 0.85));
         // night: black overhead, dark blue lower, the shrine's floodlight glow on the haze above the roofs
-        vec3 nt = mix(uNZen, uNHor, pow(1.0 - y, 5.0));
+        // deep navy overhead (not black: the city's light), lighter blue lower down, the warm orange glow of the city
+        // and the floodlit shrine on the haze rising some 25 degrees over the roofs, strongest over the shrine
+        vec3 nt = mix(uNZen, uNHor, pow(1.0 - y, 2.6));
         float g = max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(uGlow.x, 0.0, uGlow.z))), 0.0);
-        nt += uCity * pow(1.0 - y, 14.0) * (0.3 + 0.7 * pow(g, 4.0));
+        nt += uCity * (pow(1.0 - y, 7.0) * 0.55 + pow(1.0 - y, 22.0) * 0.5) * (0.45 + 0.55 * pow(g, 3.0));
+        nt += vec3(0.16, 0.11, 0.06) * pow(g, 24.0) * pow(1.0 - y, 3.0) * 0.6;
         nt *= 0.9 + 0.2 * n(q * 0.8);   // faint uneven haze
         vec3 c = mix(day, nt, uNight);
         gl_FragColor = vec4(c, 1.0);
