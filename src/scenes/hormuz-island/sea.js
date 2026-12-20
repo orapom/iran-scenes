@@ -76,7 +76,7 @@ export function sea(tex, off) {
         float plume = texture2D(uDetail, p * vec2(0.03, 0.012) + vec2(t * 0.002, 0.0)).a;
         float plume2 = texture2D(uDetail, p * 0.07 + vec2(0.3, t * 0.003)).r;
         float W = 10.0 + 30.0 * smoothstep(0.35, 0.8, tongue);
-        float red = 1.0 - smoothstep(W * 0.35, W, D + (plume - 0.5) * 16.0 + (plume2 - 0.5) * 6.0);
+        float red = 1.0 - smoothstep(W * 0.35, W, D + (plume - 0.5) * 16.0 + (plume2 - 0.5) * 3.0);
         vec3 body = mix(uShelf, uSurf, red);
         body = mix(body, uDeep, smoothstep(25.0, 120.0, D));
         // the swell's faces: darker and clearer on the steep face ahead of each crest, lighter in the troughs
@@ -84,7 +84,7 @@ export function sea(tex, off) {
         float face = smoothstep(0.1, 0.85, sw) * (1.0 - smoothstep(0.85, 0.99, sw)) * zone;
         body *= 1.0 - 0.22 * face;
         body *= 0.92 + 0.1 * sw * smoothstep(1.0, 10.0, D) * near + 0.1 * (texture2D(uDetail, p * 0.01).a - 0.5);
-        vec3 col = mix(body, sky, clamp(fres * mix(0.45, mix(0.22, 0.62, uNight), red * near), 0.0, 1.0));
+        vec3 col = mix(body, sky, clamp(fres * mix(0.45, mix(0.1, 0.62, uNight), red * near), 0.0, 1.0));
         // breakers: each crest curls over the shelf in a white line, broken into spray; behind it a bore of whitewater
         // that tears into streaks and lace, and the froth of the backwash at the edge
         float lace = texture2D(uDetail, p * vec2(0.22, 0.06) + vec2(0.0, t * 0.01)).r;
@@ -133,7 +133,10 @@ export function sea(tex, off) {
         }
         // the sun's (or moon's) glitter
         float sd = max(0.0, dot(r, uSunDir));
-        float g = (pow(sd, 900.0) * 30.0 + (pow(sd, 200.0) * 0.6 + pow(sd, 30.0) * 0.03) * (1.0 - 0.75 * red * near)) * (1.0 - uNight);
+        // by day the sun stands high behind us (see the scene): only scattered glints of ripples tilted far enough to catch
+        // the low disc, each one a point, with plain blue water between them (n08), and none in the red surf band
+        float gc0 = fract(sin(dot(floor(p * vec2(0.35, 1.1)), vec2(127.1, 311.7))) * 43758.5);
+        float g = pow(sd, 1400.0) * 7.0 * step(0.86, gc0) * (1.0 - red * near) * (1.0 - uNight);
         // by night the moon's path: narrow and broken, seen on calmer facets (the long swell, not the chop), dim, and
         // dying out well before the breaking zone so the sea sparkle there is the brightest thing on the water
         if (uNight > 0.001) {
@@ -162,7 +165,7 @@ export function sea(tex, off) {
   });
   const mesh = new Mesh(new PlaneGeometry(24000, 24000, 1, 1), mat);
   mesh.rotation.x = -Math.PI / 2; mesh.position.set(0, 0, -6000); mesh.receiveShadow = false;
-  const C = { deepD: new Color('#1d5a8a'), shelfD: new Color('#2f8a9c'), surfD: new Color('#963238'),
+  const C = { deepD: new Color('#174a80'), shelfD: new Color('#256a90'), surfD: new Color('#b0503c'),
     deepN: new Color('#03080f'), shelfN: new Color('#040a0f'), surfN: new Color('#0a0709') };
   return {
     mesh, uniforms,

@@ -17,7 +17,7 @@ function stoneGeo(seed, detail, { cuts = 5, flatTop = true, worn = 0.12, crack =
   const planes = [];
   for (let i = 0; i < cuts; i++) {
     const a = r() * 6.28, b = (r() - 0.5) * 1.6, nx = Math.cos(a) * Math.cos(b), ny = Math.sin(b), nz = Math.sin(a) * Math.cos(b);
-    planes.push([nx, ny, nz, 0.36 + r() * 0.3]);
+    planes.push([nx, ny, nz, 0.3 + r() * 0.24]);
   }
   if (flatTop) planes.push([(r() - 0.5) * 0.5, 1, (r() - 0.5) * 0.5, 0.32 + r() * 0.18].map((v, i, a) => i < 3 ? v / Math.hypot(a[0], a[1], a[2]) : v), [0, -1, 0, 0.4]);
   const cav = new Float32Array(p.count);
@@ -25,7 +25,7 @@ function stoneGeo(seed, detail, { cuts = 5, flatTop = true, worn = 0.12, crack =
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     for (const [nx, ny, nz, d] of planes) {                                       // soft cut: the edge stays a little rounded
       const e = x * nx + y * ny + z * nz - d;
-      if (e > 0) { const k = e - 0.04 * (1 - Math.exp(-e / 0.04)); x -= nx * k; y -= ny * k; z -= nz * k; }
+      if (e > 0) { const k = e - 0.014 * (1 - Math.exp(-e / 0.014)); x -= nx * k; y -= ny * k; z -= nz * k; }
     }
     // wear: broad lumps, finer pitting, and a few sharp cracks along joints
     const w = fbm2(n, x * 1.6 + z * 0.3, y * 1.6 + z * 1.1, 4) * worn;
@@ -68,6 +68,10 @@ function material(U, tex) {
           c *= 0.82 + 0.34 * t1.a + 0.1 * (t2.r - 0.5);
           c = mix(c, c * vec3(0.8, 0.76, 0.88), smoothstep(0.55, 0.8, t2.a) * 0.5);     // purple-grey patches
           c = mix(c, c * vec3(1.2, 1.0, 0.75), smoothstep(0.62, 0.85, t1.r) * 0.3);      // ochre stain
+          // pitted: small cavities with dark iron grit lodged in them, pale flecks of salt (n18)
+          vec4 t3 = texture2D(uDetail, uv * 2.6 + 0.53);
+          c = mix(c, vec3(0.13, 0.09, 0.09), smoothstep(0.64, 0.74, t3.b) * 0.65);
+          c = mix(c, vec3(0.8, 0.74, 0.7), smoothstep(0.74, 0.8, t3.g) * 0.35);
           c *= 0.9 + 0.2 * fract(sin(floor(vOp.y * 6.0 + t1.r * 1.5) * 12.9898) * 43758.5);  // beds
           // salt and dust in the cracks and hollows, a little on the tops
           gSalt = clamp(smoothstep(0.3, 0.75, vCav + (t2.r - 0.5) * 0.5) * 0.8 + smoothstep(0.9, 0.99, an.y) * smoothstep(0.68, 0.8, t1.a) * 0.35, 0.0, 1.0);
@@ -137,7 +141,7 @@ export function rocks(K, U, V, tex) {
     for (let tries = 0; tries < N * 30 && k < N; tries++) {
       const p = place(); if (!p) continue;
       const near = Math.hypot(p.x - V.x, p.z - V.z);
-      if (near < 2.2 || (near < 12 && p.size > 0.2 + near * 0.06)) continue;          // keep our feet clear; no block fills the view
+      if ((near < 2.2 && p.size > 0.09) || near < 1.0 || (near < 12 && p.size > 0.2 + near * 0.06)) continue;          // keep our feet clear; no block fills the view
       const fl = p.flat ?? 0.55;
       seat(mesh, k, p.x, p.z, p.size * (0.85 + r() * 0.5), p.size * fl, p.size * (0.85 + r() * 0.5), p.sink ?? 0.35, p.tilt ?? 0.6, p.tint);
       k++;
@@ -149,9 +153,10 @@ export function rocks(K, U, V, tex) {
   const slope = (x, z) => Math.hypot(...grad(x, z));
 
   // blocks: fewer, bigger, half buried on the slope and its aprons, a few rolled onto the upper beach
-  const blockGeos = [stoneGeo(71, 3, { cuts: 7, worn: 0.07 }), stoneGeo(83, 3, { cuts: 6, worn: 0.08 }), stoneGeo(97, 3, { cuts: 5, worn: 0.1 })];
+  // fractured: many hard cuts (joints and beds) leave flat faces meeting at sharp, slightly chipped edges (n10)
+  const blockGeos = [stoneGeo(71, 3, { cuts: 10, worn: 0.035, crack: 0.08 }), stoneGeo(83, 3, { cuts: 9, worn: 0.04, crack: 0.07 }), stoneGeo(97, 3, { cuts: 11, worn: 0.03, crack: 0.09 })];
   for (const geo of blockGeos) {
-    scatter(geo, 46, () => {
+    scatter(geo, 64, () => {
       const s0 = -30 + Math.pow(r(), 1.4) * 420, bw = K.beachW(s0), roll = r();
       const d = roll < 0.12 ? bw - 4 + r() * 5 : bw + Math.pow(r(), 1.2) * 28;
       const x = at(s0, d), z = -s0;
@@ -162,20 +167,20 @@ export function rocks(K, U, V, tex) {
     });
   }
   // ribs of bedrock breaking through the slope: long, low, dipping slabs, mostly maroon and purple-grey
-  const ribGeo = stoneGeo(131, 3, { cuts: 4, worn: 0.1, crack: 0.07 });
+  const ribGeo = stoneGeo(131, 3, { cuts: 8, worn: 0.05, crack: 0.09 });
   {
-    const mesh = new InstancedMesh(ribGeo, mat, 14); let k = 0;
-    for (let tries = 0; tries < 400 && k < 14; tries++) {
-      const s0 = -20 + r() * 260, bw = K.beachW(s0), d = bw + 4 + r() * 30, x = at(s0, d), z = -s0;
-      if (Math.hypot(x - V.x, z - V.z) < 14 || slope(x, z) > 0.9) continue;
-      const L = 3 + r() * 5;
+    const mesh = new InstancedMesh(ribGeo, mat, 40); let k = 0;
+    for (let tries = 0; tries < 1200 && k < 40; tries++) {
+      const s0 = -20 + r() * 300, bw = K.beachW(s0), d = bw + 3 + r() * 34, x = at(s0, d), z = -s0;
+      if (Math.hypot(x - V.x, z - V.z) < 14 || slope(x, z) > 1.1) continue;
+      const L = 3 + r() * 7;
       c.copy(r() < 0.5 ? pick(MAROON) : r() < 0.6 ? pick(PURPLE) : pick(RED)).multiplyScalar(0.8 + r() * 0.3);
-      seat(mesh, k++, x, z, L, 0.5 + r() * 0.7, L * (0.3 + r() * 0.2), 0.55, 0.9, c);
+      seat(mesh, k++, x, z, L, 0.7 + r() * 1.3, L * (0.35 + r() * 0.25), 0.5, 0.85, c);
     }
     mesh.count = k; mesh.castShadow = mesh.receiveShadow = true; group.push(mesh);
   }
   // round us on the slope: stones small at our feet, a few half a metre or more further off
-  const midGeos = [stoneGeo(151, 2, { cuts: 6, worn: 0.06 }), stoneGeo(163, 2, { cuts: 7, worn: 0.05 })];
+  const midGeos = [stoneGeo(151, 2, { cuts: 9, worn: 0.04 }), stoneGeo(163, 2, { cuts: 10, worn: 0.03 })];
   for (const geo of midGeos) {
     scatter(geo, 220, () => {
       const a = V.yaw * Math.PI / 180 + (r() - 0.5) * 2.2, R = 3 + Math.pow(r(), 1.2) * 50;
@@ -202,6 +207,14 @@ export function rocks(K, U, V, tex) {
     c.copy(rockCol()).multiplyScalar(0.7 + r() * 0.4);
     return { x, z, size: 0.04 + Math.pow(r(), 2.2) * 0.3 * Math.min(1, 0.4 + R / 20), tint: c, sink: 0.35, flat: 0.6 };
   }, { shadow: false });
+  // grit at our feet: a dense litter of chips, clods and pebbles a few cm across (x62 foreground, n10)
+  scatter(chipGeo, 2600, () => {
+    const a = V.yaw * Math.PI / 180 + (r() - 0.5) * 2.2, R = 1.1 + Math.pow(r(), 1.3) * 16;
+    const x = V.x + Math.sin(a) * R, z = V.z - Math.cos(a) * R;
+    K.land(x, z, o2); if (o2.d < K.beachW(-z) - 1) return null;
+    c.copy(r() < 0.75 ? pick(RED) : rockCol()).multiplyScalar(0.6 + r() * 0.5);
+    return { x, z, size: 0.04 + Math.pow(r(), 2.2) * 0.16, tint: c, sink: 0.15, flat: 0.65, tilt: 0.9 };
+  }, { shadow: false });
   // basalt cobbles: clusters spilled out at the slope foot onto the beach (x62, the dark patch below the slope)
   const cobGeo = stoneGeo(141, 1, { cuts: 3, flatTop: false, worn: 0.08, crack: 0 });
   {
@@ -216,9 +229,9 @@ export function rocks(K, U, V, tex) {
   }
   // the cobble band along the waterline: dark, wet, rounded, sorted by the waves
   const cobSmall = stoneGeo(142, 0, { cuts: 3, flatTop: false, worn: 0.1, crack: 0 });
-  scatter(cobSmall, 3600, () => {
+  scatter(cobSmall, 4600, () => {
     const s0 = -30 + Math.pow(r(), 1.8) * 260;
-    const d = 0.4 + Math.pow(r(), 0.9) * (3.6 + 1.2 * Math.sin(s0 * 0.05)) + 0.6 * Math.sin(s0 * 0.07);
+    const d = 0.4 + Math.pow(r(), 0.9) * (5.6 + 1.6 * Math.sin(s0 * 0.05)) + 0.6 * Math.sin(s0 * 0.07);
     const x = at(s0, d), z = -s0;
     c.copy(pick(BASALT)).lerp(pick(RED), r() * 0.25).multiplyScalar(0.7 + r() * 0.5);
     return { x, z, size: 0.04 + Math.pow(r(), 2.2) * 0.16, tint: c, sink: 0.45, flat: 0.6, tilt: 0.9 };
@@ -231,6 +244,21 @@ export function rocks(K, U, V, tex) {
     c.copy(pick(BASALT)).lerp(pick(RED), r() * 0.4).multiplyScalar(0.8 + r() * 0.5);
     return { x, z, size: 0.08 + Math.pow(r(), 2.4) * 0.3, tint: c, sink: 0.4, flat: 0.6 };
   });
+  // shelves of dark rock at the headland's foot, running out into the surf and pinching the beach into pockets
+  // (x62: the dark flats under the ochre hill; n20: a platform and boulders standing in the shallows)
+  {
+    const N = 60, mesh = new InstancedMesh(ribGeo, mat, N); let k = 0;
+    const DARK = ['#4a3c36', '#3e3430', '#5a4438', '#54403a'].map(hex);
+    for (const [s0, n, reach] of [[520, 10, 22], [585, 14, 30], [650, 12, 26], [700, 12, 34], [745, 10, 24]]) {
+      for (let i = 0; i < n && k < N; i++) {
+        const t = r(), d = 6 - t * reach + (r() - 0.5) * 3, ss = s0 + (r() - 0.5) * (8 + 10 * t);
+        const x = at(ss, d), z = -ss, L = (2.5 + r() * 5) * (1 - 0.5 * t);
+        c.copy(pick(DARK)).lerp(pick(MAROON), r() * 0.4).multiplyScalar(0.8 + r() * 0.3);
+        seat(mesh, k++, x, z, L, 0.6 + r() * 1.1, L * (0.4 + r() * 0.3), 0.45, 0.3, c);
+      }
+    }
+    mesh.count = k; mesh.castShadow = mesh.receiveShadow = true; group.push(mesh);
+  }
   // the lone pinnacle on the headland's seaward ridge (x62, x42): a column of dark rock ~26 m tall, a third as wide,
   // fluted and jointed, swelling a little under a rounded cap
   {

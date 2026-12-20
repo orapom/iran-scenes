@@ -32,7 +32,7 @@ export function makeCoast() {
   // the beach is ~16 m wide below us, narrowing ahead to a strip under the headland
   const beachW = (s) => 5 + 15 * Math.exp(-Math.max(0, s) / 240) + 2.2 * n1(s * 0.012, 3.1) - 2.5 * smooth(560, 720, s);
   // the slope's height: 26-34 m where we stand (a rubble apron, then broken rock in ledges), the headland rising to ~62 m
-  const cliffH = (s) => 16 + 4 * n2(s * 0.006, 1.7) + 3 * n2(s * 0.03, 5.2) + 5 * smooth(150, 450, s) + 52 * smooth(470, 680, s) * (1 - smooth(800, 840, s)) - 10 * smooth(-60, -220, s);
+  const cliffH = (s) => 11 + 3 * n2(s * 0.006, 1.7) + 3 * n2(s * 0.03, 5.2) + 5 * smooth(150, 450, s) + 80 * smooth(350, 600, s) * (1 - smooth(800, 840, s)) - 10 * smooth(-60, -220, s);
   // the pinnacle on the headland's crest (a tower of dark rock, as in the photos from the beach)
   const SPIRE = { s: 742, d: 36, r: 10, h: 7 };                     // a knoll for the pinnacle (rocks.js) to stand on
 
@@ -90,7 +90,7 @@ export function makeCoast() {
     y = d < 0 ? Math.min(y, yl) : yl;
     // the headland's sea front: where the beach pinches out, the cliff drops straight into the water
     o.d = d; o.s = s; o.cliff = Math.max(smooth(0.02, 0.2, u) * (d > 0 ? 1 : 0.4), smooth(0.5, 3, spire)); o.talus = tal > 0.2 ? smooth(0.2, 1.5, tal) * (1 - o.cliff) : 0;
-    o.gully = gully; o.fan = fan; o.H = H; o.top = smooth(0.95, 1.05, u) * smooth(0, 1, back); o.yb = yb; o.u = u; o.far = smooth(420, 620, s);
+    o.gully = gully; o.fan = fan; o.H = H; o.top = smooth(0.95, 1.05, u) * smooth(0, 1, back); o.yb = yb; o.u = u; o.far = smooth(330, 540, s);
     return y;
   }
   return { land, dist, beachW, cliffH, SPIRE };

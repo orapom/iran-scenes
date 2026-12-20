@@ -109,7 +109,7 @@ function build(ctx) {
   U.uDetail = { value: tex.detail };
   // the viewpoint: (debug) ?cv=x,z,height,yaw,pitch overrides it
   const cv = (dbg && new URLSearchParams(location.search).get('cv') || '').split(',').map(Number);
-  const V = cv.length === 5 ? { x: cv[0], z: cv[1], h: cv[2], yaw: cv[3], pitch: cv[4] } : { x: 26, z: 30, h: 2.5, yaw: -19, pitch: -14 };
+  const V = cv.length === 5 ? { x: cv[0], z: cv[1], h: cv[2], yaw: cv[3], pitch: cv[4] } : { x: 26, z: 30, h: 2.5, yaw: -16, pitch: -12 };
   U.uBW.value = K.beachW(-V.z);
   const land = T('land', () => landMesh(K, landMaterial(tex), { cx: V.x, cz: V.z, A0: (V.yaw - 85) * Math.PI / 180, A1: (V.yaw + 70) * Math.PI / 180, nA: 540 }));
   const water = T('sea', () => sea(tex, offshoreTexture(K)));
@@ -125,7 +125,7 @@ function build(ctx) {
   // by night we walk down off the slope onto the strand, a few metres from the water, and turn toward it, so the
   // glowing surf fills the lower frame; the camera glides there as the night eases in (the engine still aims the sun
   // and moon from the day view, so they stay put in the sky and the light agrees with them)
-  const NV = { wide: { x: 1, z: 22, h: 2.0, yaw: -36, pitch: -13 }, narrow: { x: -2.5, z: 20, h: 1.8, yaw: -35, pitch: -17 } };
+  const NV = { wide: { x: 1, z: 22, h: 2.0, yaw: -36, pitch: -13 }, narrow: { x: -2.5, z: 20, h: 1.8, yaw: -14, pitch: -15 } };
   const nPos = new Vector3(), nOff = new Vector3(), nDir = new Vector3(), dPos = new Vector3();
   let camK = 0;
   function nightView(camera) {
@@ -156,17 +156,31 @@ function build(ctx) {
     probe.fov = camera.fov; probe.aspect = camera.aspect; probe.near = 0.1; probe.far = 2000; probe.updateProjectionMatrix();
     probe.position.copy(camPos); probe.lookAt(camLook); probe.updateMatrixWorld();
     sunDir.set(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(probe).sub(probe.position).normalize();
-    sun.position.copy(sun.target.position).addScaledVector(sunDir, 700);
+    // by day the light comes from a high sun behind us and to the left (x62: deep blue sea, no broad glitter, the
+    // slope lit from the sea side); the disc the engine draws keeps to the same side of the sky, up in the frame.
+    // By night the light swings to the moon itself, so its path on the water and the shadows agree.
+    const az = Math.atan2(sunDir.x, -sunDir.z) - 1.85, el = 42 * Math.PI / 180;
+    dayDir.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+    lastK = -1; aimLight(nightK);
+  }
+  const dayDir = new Vector3(0, 1, 0), litDir = new Vector3();
+  let lastK = -1, nightK = 0;
+  function aimLight(night) {
+    nightK = night;
+    const k = MathUtils.smoothstep(night, 0.3, 0.7);
+    if (Math.abs(k - lastK) < 0.02 && !(k === 0 || k === 1) || k === lastK) return; lastK = k;
+    litDir.copy(dayDir).lerp(sunDir, k).normalize();
+    sun.position.copy(sun.target.position).addScaledVector(litDir, 700);
     sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
-    U.uSunDir.value.copy(sunDir);
+    U.uSunDir.value.copy(litDir);
     renderer.shadowMap.needsUpdate = true;
   }
 
   const P = {
-    sunDay: new Color('#fff0d8'), moon: new Color('#b6c0d8'),
+    sunDay: new Color("#ffeedd"), moon: new Color('#b6c0d8'),
     skyDay: new Color('#bcd3ea'), gDay: new Color('#9c4c46'), skyNight: new Color('#34425c'), gNight: new Color('#141110'),
     hazeDay: new Color('#cfdbe4'), sky1D: new Color('#3d7bc6'), sky2D: new Color('#7aaad8'), sky3D: new Color('#c4d6e2'),
-    sky1N: new Color('#05080f'), sky2N: new Color('#0b1424'), sky3N: new Color('#13233a'), skyLoDay: new Color('#d6e3ee'), skyHiDay: new Color('#7fa8d6'),
+    sky1N: new Color('#05080f'), sky2N: new Color('#0b1424'), sky3N: new Color('#13233a'), skyLoDay: new Color("#a9c3dc"), skyHiDay: new Color('#7fa8d6'),
   };
   // the engine's sun glare burns a white plate a fifth of the sky wide: tone its glow sprites down and hang a tighter
   // glare on the disc instead (the hot haze still gives a soft bloom)
@@ -201,12 +215,13 @@ function build(ctx) {
       U.uHazeK.value = MathUtils.lerp(0.00072, 0.0014, night);
       scene.fog.color.copy(hz);
       const { hemi, back, key } = lights;
-      sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(3.4, 1.9, night);
+      sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(2.7, 1.9, night);
       sunCol.copy(sun.color).multiplyScalar(MathUtils.lerp(1.0, 0.6, night)); U.uSunCol.value.copy(sunCol);
       hemi.color.copy(P.skyDay).lerp(P.skyNight, night); hemi.groundColor.copy(P.gDay).lerp(P.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.2, 0.5, night);
+      hemi.intensity = MathUtils.lerp(0.95, 0.5, night);
       back.intensity = MathUtils.lerp(0.25, 0.1, night); key.intensity = 0;
       lo.copy(P.skyLoDay).lerp(col.sky3, 0.5).lerp(col.sky3, night); hi.copy(P.skyHiDay).lerp(col.sky1, 0.4).lerp(col.sky1, night);
+      aimLight(night);
       water.colors(night, hi, lo, hz, U.uHazeK.value, sunDir, sunCol);
       lit.material.uniforms.uNight.value = MathUtils.smoothstep(night, 0.4, 0.9);
     },
