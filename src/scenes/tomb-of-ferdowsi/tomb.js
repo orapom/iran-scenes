@@ -8,16 +8,20 @@
 //            square sunk panel over each capital, the tall sunk inscription panel between the middle columns with the
 //            winged emblem above it, a row of dentils, a plain frieze and a projecting cornice
 //   attic    two stepped blocks: 9 m x 1.8 m, then 5.5 m x 1.25 m
-// The inscriptions are an abstract carved texture (rows of cartouches with calligraphic strokes), not real text.
+// The four inscription panels carry their real verses (./texts.js), each written in nastaliq in two columns of carved
+// cartouches; the winged emblem is on the pool face only, a pierced quatrefoil on the other three; the band on the
+// plinth's pool face is a framed band left plain (its real text is a prose record that names people).
 //
 // Frame: x across (right +), y up, z toward the camera; the cube's middle is at x = z = 0.
 import {
   BoxGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, BufferGeometry, Float32BufferAttribute,
-  Mesh, Group, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, Vector2, LinearMipmapLinearFilter,
+  Mesh, Group, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, Vector2, LinearMipmapLinearFilter, PlaneGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { normalCanvas, blockTone, MARBLE_M } from './tex.js';
+import { PANELS } from './texts.js';
+import { FONT } from './font.js';
 
 export const T = {
   terW: 38, terH: 2.6, terF: 15, terB: -15,
@@ -54,8 +58,8 @@ function planarUV(g, s = 1 / MARBLE_M, ox = 0, oy = 0) {
 }
 
 // ---------------------------------------------------------------------------------------------- painted sheets
-// the cube's face, 12.7 x 10 m (the same on all four sides)
-function paintFace() {
+// the cube's face, 12.7 x 10 m: the pool face with the winged emblem, the other three with a pierced quatrefoil
+function paintFace(front = true) {
   const W = 1536, H = Math.round(W * T.cubeH / T.cubeW), P = W / T.cubeW, r = rng(1020), R = (a, b) => a + r() * (b - a);
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const ca = mk(), cd = mk(), a = ca.getContext('2d'), d = cd.getContext('2d');
@@ -94,37 +98,19 @@ function paintFace() {
     a.fillStyle = 'rgba(60,50,40,.18)'; a.fillRect(X(xa + fw), Yp(yb - fw), (xb - xa - 2 * fw) * P, 0.07 * P);
     a.fillRect(X(xa + fw), Yp(yb - fw), 0.05 * P, (yb - ya - 2 * fw) * P);
   };
-  // the inscription panel: one smooth slab, two columns of sixteen cartouches
+  // the inscription panel: its moulded frame and sunk field
   const field = [0.9, 0.86, 0.78];
   sunk(-PANEL.x, PANEL.x, PANEL.y0, PANEL.y1, 0.24, field);
-  {
-    const x0 = -PANEL.x + 0.34, x1 = PANEL.x - 0.34, y0 = PANEL.y0 + 0.3, y1 = PANEL.y1 - 0.3, rows = 13, cw = (x1 - x0) / 2, rh = (y1 - y0) / rows;
-    for (let j = 0; j < rows; j++) for (let i = 0; i < 2; i++) {
-      const cx0 = x0 + i * cw + 0.06, cx1 = x0 + (i + 1) * cw - 0.06, cy0 = y1 - (j + 1) * rh + 0.04, cy1 = y1 - j * rh - 0.04;
-      // cartouche: a thin raised outline with rounded ends
-      a.strokeStyle = 'rgba(120,105,85,.35)'; a.lineWidth = 1.2; d.strokeStyle = hgt(0.7); d.lineWidth = 2;
-      for (const g of [a, d]) { g.beginPath(); g.roundRect(X(cx0), Yp(cy1), (cx1 - cx0) * P, (cy1 - cy0) * P, (cy1 - cy0) * P * 0.45); g.stroke(); }
-      // the words: a baseline with tall strokes, bowls, loops and dots, incised (dark, low)
-      a.strokeStyle = 'rgba(70,58,46,.92)'; d.strokeStyle = hgt(0.2); a.lineWidth = d.lineWidth = 2.6;
-      const by = cy0 + (cy1 - cy0) * 0.38;
-      let x = cx1 - 0.08;
-      while (x > cx0 + 0.1) {
-        const wl = R(0.08, 0.26);
-        for (const g of [a, d]) {
-          g.beginPath(); g.moveTo(X(x), Yp(by));
-          g.bezierCurveTo(X(x - wl * 0.3), Yp(by - R(0, 0.05)), X(x - wl * 0.7), Yp(by + R(-0.03, 0.04)), X(x - wl), Yp(by));
-          if (r() < 0.6) { const tx = x - R(0, wl); g.moveTo(X(tx), Yp(by)); g.lineTo(X(tx + R(-0.01, 0.03)), Yp(by + R(0.11, 0.2))); }
-          if (r() < 0.35) { const tx = x - R(0, wl); g.moveTo(X(tx), Yp(by)); g.quadraticCurveTo(X(tx - 0.05), Yp(by - 0.09), X(tx - 0.1), Yp(by - 0.02)); }
-          g.stroke();
-        }
-        if (r() < 0.5) { a.fillStyle = 'rgba(85,72,58,.85)'; a.fillRect(X(x - R(0, wl)), Yp(by + (r() < 0.5 ? 0.06 : -0.05)), 2.2, 2.2); }
-        x -= wl + R(0.03, 0.07);
-      }
-    }
-  }
+  // (the cartouches and verses are a sheet of their own laid in the field: paintPanel)
   // the winged emblem over the panel: spread wings of three rows of feathers, a ring in the middle, the figure rising
   // from it, a fanned tail and two streamers; raised relief
-  {
+  if (!front) {
+    // the sides: a small quatrefoil of pierced stone centred over the panel (s219, s225), dark openings in a raised rosette
+    const cx = 0, cy = 7.55;
+    for (const [g, col] of [[a, 'rgba(236,230,218,.95)'], [d, hgt(0.92)]]) { g.fillStyle = col; for (const [ox, oy] of [[0.17, 0], [-0.17, 0], [0, 0.17], [0, -0.17]]) { g.beginPath(); g.arc(X(cx + ox), Yp(cy + oy), 0.2 * P, 0, 6.28); g.fill(); } }
+    a.strokeStyle = 'rgba(120,104,86,.55)'; a.lineWidth = 1.4; for (const [ox, oy] of [[0.17, 0], [-0.17, 0], [0, 0.17], [0, -0.17]]) { a.beginPath(); a.arc(X(cx + ox), Yp(cy + oy), 0.2 * P, 0, 6.28); a.stroke(); }
+    for (const [g, col] of [[a, 'rgba(38,32,28,.95)'], [d, hgt(0.05)]]) { g.fillStyle = col; for (const [ox, oy] of [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]]) { g.beginPath(); g.ellipse(X(cx + ox), Yp(cy + oy), (ox ? 0.09 : 0.055) * P, (oy ? 0.09 : 0.055) * P, 0, 0, 6.28); g.fill(); } g.beginPath(); g.arc(X(cx), Yp(cy), 0.05 * P, 0, 6.28); g.fill(); }
+  } else {
     const cx = 0, cy = (EMBLEM.y0 + EMBLEM.y1) / 2 + 0.05, span = 1.75;
     sunk(-2.0, 2.0, EMBLEM.y0 - 0.12, EMBLEM.y1 + 0.12, 0.08, [0.88, 0.84, 0.76]);
     const lit = 'rgba(250,246,238,.9)', dark = 'rgba(110,95,78,.6)';
@@ -164,8 +150,70 @@ function paintFace() {
   return { map, normalMap };
 }
 
-// the plinth's face: 16.4 x 2.35 m; plain ashlar with a band of verse in long cartouches along its upper half
-function paintPlinth() {
+// the field of an inscription panel, 3.22 x 5.17 m inside its frame (front.jpg, s219, s223, s225, cm1): marble slabs
+// in two columns, twelve rows of cartouches with lobed ends, a verse's first half on the right, its second on the
+// left, the letters cut into the stone in nastaliq and darkened in the cut, as on the real panels
+export const FIELD = { w: 3.22, h: 5.17 };
+function paintPanel(lines, seed) {
+  const P = 300, W = Math.round(FIELD.w * P), H = Math.round(FIELD.h * P), r = rng(seed), R = (a, b) => a + r() * (b - a);
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const ca = mk(), cd = mk(), a = ca.getContext('2d'), d = cd.getContext('2d');
+  const hgt = (h) => `rgb(0,0,${Math.round(h * 255)})`;
+  a.fillStyle = '#e2dbcd'; a.fillRect(0, 0, W, H); d.fillStyle = hgt(0.7); d.fillRect(0, 0, W, H);
+  // the slabs: two columns, joints every two to three rows, each slab its own tone, soft grey veins
+  const mx = 0.1 * P, my = 0.12 * P, cw = (W - 2 * mx) / 2, rh = (H - 2 * my) / 12;
+  for (let col = 0; col < 2; col++) {
+    let j = 0;
+    while (j < 12) {
+      const n = Math.min(12 - j, r() < 0.5 ? 2 : 3), x0 = mx + col * cw, y0 = my + j * rh;
+      const t = R(-0.04, 0.03), base = [226 + t * 255, 219 + t * 255, 205 + t * 240];
+      a.fillStyle = `rgb(${base.map((v) => Math.round(Math.min(255, v))).join(',')})`; a.fillRect(x0, y0, cw, n * rh);
+      for (let k = 0; k < 4; k++) {
+        a.strokeStyle = `rgba(${r() < 0.7 ? '150,140,128' : '205,170,140'},${R(0.08, 0.22)})`; a.lineWidth = R(0.6, 2);
+        a.beginPath(); let vx = x0 + R(0, cw), vy = y0 + R(0, n * rh); a.moveTo(vx, vy);
+        for (let s = 0; s < 8; s++) { vx += R(-18, 22); vy += R(-10, 14); a.lineTo(vx, vy); } a.stroke();
+      }
+      for (const [g, col] of [[a, 'rgba(120,108,94,.5)'], [d, hgt(0.45)]]) { g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x0 + 1, y0 + 1, cw - 2, n * rh - 2); }
+      j += n;
+    }
+  }
+  // a cartouche: a long field with lobed, pointed ends, its edge a fine raised line
+  const cart = (g, x0, x1, y0, y1) => {
+    const hh = (y1 - y0) / 2, cy = (y0 + y1) / 2, e = hh * 1.1;
+    g.beginPath(); g.moveTo(x0 + e, y0);
+    g.lineTo(x1 - e, y0); g.quadraticCurveTo(x1 - e * 0.35, y0, x1 - e * 0.25, cy - hh * 0.45); g.quadraticCurveTo(x1, cy - hh * 0.2, x1, cy);
+    g.quadraticCurveTo(x1, cy + hh * 0.2, x1 - e * 0.25, cy + hh * 0.45); g.quadraticCurveTo(x1 - e * 0.35, y1, x1 - e, y1);
+    g.lineTo(x0 + e, y1); g.quadraticCurveTo(x0 + e * 0.35, y1, x0 + e * 0.25, cy + hh * 0.45); g.quadraticCurveTo(x0, cy + hh * 0.2, x0, cy);
+    g.quadraticCurveTo(x0, cy - hh * 0.2, x0 + e * 0.25, cy - hh * 0.45); g.quadraticCurveTo(x0 + e * 0.35, y0, x0 + e, y0); g.closePath();
+  };
+  const font = FONT.ok ? FONT.nastaliq : 'serif';
+  for (let j = 0; j < 12; j++) for (let col = 0; col < 2; col++) {
+    const x0 = mx + col * cw + 0.05 * P, x1 = mx + (col + 1) * cw - 0.05 * P, y0 = my + j * rh + 0.045 * P, y1 = my + (j + 1) * rh - 0.045 * P;
+    a.fillStyle = 'rgba(240,235,224,.35)'; cart(a, x0, x1, y0, y1); a.fill();
+    a.strokeStyle = 'rgba(128,114,98,.55)'; a.lineWidth = 2; cart(a, x0, x1, y0, y1); a.stroke();
+    d.strokeStyle = hgt(0.82); d.lineWidth = 3; cart(d, x0, x1, y0, y1); d.stroke();
+    if (!FONT.ok) continue;
+    // the half-line: right column first; written to fill the cartouche's middle, sat a little low as on the panels
+    const text = lines[j][col === 1 ? 0 : 1];
+    const fs = Math.round(rh * 0.5);
+    for (const g of [a, d]) { g.font = `${fs}px ${font}`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; }
+    const m = a.measureText(text), tw = m.width, avail = (x1 - x0) * 0.8, sx = Math.min(1.15, avail / tw);
+    const asc = m.actualBoundingBoxAscent || fs * 0.6, desc = m.actualBoundingBoxDescent || fs * 0.3;
+    const cx = (x0 + x1) / 2, by = (y0 + y1) / 2 + (asc - desc) / 2 + rh * 0.02;
+    for (const [g, col2, dy] of [[a, 'rgba(250,246,238,.55)', 1.4], [a, 'rgba(46,38,32,.93)', 0], [d, hgt(0.12), 0]]) {
+      g.save(); g.translate(cx, by + dy); g.scale(sx, 1); g.fillStyle = col2; g.fillText(text, 0, 0); g.restore();
+    }
+  }
+  // weathering: a faint grey wash in streaks from the top, and dust in the lower lips of the cartouches
+  for (let k = 0; k < 40; k++) { const x = R(0, W), l = R(0.3, 2.2) * P, g = a.createLinearGradient(0, 0, 0, l); g.addColorStop(0, `rgba(110,100,88,${R(0.04, 0.1)})`); g.addColorStop(1, 'rgba(110,100,88,0)'); a.fillStyle = g; a.fillRect(x, 0, R(2, 8), l); }
+  const map = new CanvasTexture(ca); map.colorSpace = SRGBColorSpace; map.anisotropy = 8; map.minFilter = LinearMipmapLinearFilter;
+  const normalMap = new CanvasTexture(normalCanvas(cd, 2.2)); normalMap.anisotropy = 8;
+  return { map, normalMap };
+}
+
+// the plinth's face: 16.4 x 2.35 m; plain ashlar; on the pool face a framed band along its upper half between borders
+// of small rosettes (cm20), its field left plain
+function paintPlinth(front = true) {
   const W = 2048, Hm = T.plinH, H = Math.round(W * Hm / T.plinW), P = W / T.plinW, r = rng(1021), R = (a, b) => a + r() * (b - a);
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const ca = mk(), cd = mk(), a = ca.getContext('2d'), d = cd.getContext('2d');
@@ -176,27 +224,13 @@ function paintPlinth() {
     let x = -T.plinW / 2 - R(0, 1);
     while (x < T.plinW / 2) { const w = y0 > 0.9 ? R(1.6, 2.6) : R(0.7, 1.7), c = blockTone(r); a.fillStyle = rgb(c); a.fillRect(X(x) + 1, Yp(y1) + 1, w * P - 2, (y1 - y0) * P - 2); d.fillStyle = hgt(0.8); d.fillRect(X(x) + 1, Yp(y1) + 1, w * P - 2, (y1 - y0) * P - 2); x += w; }
   }
-  // the verse band: a framed strip 1.0 m high with a row of long cartouches
+  // the band: a framed strip 1.0 m high between two rows of small carved rosettes
   const by0 = 1.12, by1 = 2.12;
-  a.fillStyle = 'rgba(232,224,208,.6)'; a.fillRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
-  a.strokeStyle = 'rgba(110,96,80,.6)'; a.lineWidth = 2; a.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
-  d.strokeStyle = hgt(0.95); d.lineWidth = 4; d.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
-  // two continuous lines of carved script across the band (r331), between bands of a running scroll border
-  for (const yb of [by0 + 0.06, by1 - 0.06]) for (let x = -7.5; x < 7.5; x += 0.16) for (const [g, col, lw] of [[a, 'rgba(110,96,80,.45)', 1.2], [d, hgt(0.85), 2]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(X(x + 0.08), Yp(yb), 0.045 * P, 0, 6.28); g.stroke(); }
-  for (let row = 0; row < 2; row++) {
-    const base = by0 + 0.2 + (1 - row) * 0.38;
-    let xx = 7.4;
-    while (xx > -7.4) {
-      const wl = R(0.06, 0.26);
-      for (const [g, col, lw] of [[a, 'rgba(70,58,46,.9)', 2.4], [d, hgt(0.2), 2.4]]) {
-        g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(X(xx), Yp(base)); g.bezierCurveTo(X(xx - wl * 0.3), Yp(base - R(0, 0.05)), X(xx - wl * 0.7), Yp(base + R(-0.03, 0.04)), X(xx - wl), Yp(base));
-        if (r() < 0.55) { const tx = xx - R(0, wl); g.moveTo(X(tx), Yp(base)); g.lineTo(X(tx + R(-0.01, 0.03)), Yp(base + R(0.1, 0.19))); }
-        if (r() < 0.3) { const tx = xx - R(0, wl); g.moveTo(X(tx), Yp(base)); g.quadraticCurveTo(X(tx - 0.05), Yp(base - 0.1), X(tx - 0.12), Yp(base - 0.03)); }
-        g.stroke();
-      }
-      if (r() < 0.4) { a.fillStyle = 'rgba(70,58,46,.9)'; a.fillRect(X(xx - R(0, wl)), Yp(base + (r() < 0.5 ? 0.07 : -0.06)), 3, 3); }
-      xx -= wl + (r() < 0.12 ? R(0.12, 0.25) : R(0.02, 0.06));
-    }
+  if (front) {
+    a.fillStyle = 'rgba(232,224,208,.6)'; a.fillRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
+    a.strokeStyle = 'rgba(110,96,80,.6)'; a.lineWidth = 2; a.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
+    d.strokeStyle = hgt(0.95); d.lineWidth = 4; d.strokeRect(X(-7.6), Yp(by1), 15.2 * P, (by1 - by0) * P);
+    for (const yb of [by0 + 0.06, by1 - 0.06]) for (let x = -7.5; x < 7.5; x += 0.16) for (const [g, col, lw] of [[a, 'rgba(110,96,80,.45)', 1.2], [d, hgt(0.85), 2]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(X(x + 0.08), Yp(yb), 0.045 * P, 0, 6.28); g.stroke(); }
   }
   for (let k = 0; k < 160; k++) { const x = R(-8.2, 8.2), y = R(0.3, 2.3), l = R(0.2, 1.2); const g = a.createLinearGradient(0, Yp(y), 0, Yp(y - l)); g.addColorStop(0, `rgba(90,80,66,${R(0.05, 0.12)})`); g.addColorStop(1, 'rgba(90,80,66,0)'); a.fillStyle = g; a.fillRect(X(x), Yp(y), R(1, 4), l * P); }
   const map = new CanvasTexture(ca); map.colorSpace = SRGBColorSpace; map.anisotropy = 8; map.minFilter = LinearMipmapLinearFilter;
@@ -302,11 +336,11 @@ export function tomb(U, marble) {
   const group = new Group();
   const stoneMat = new MeshStandardMaterial({ map: marble.map, normalMap: marble.normalMap, roughness: 0.62, metalness: 0, normalScale: new Vector2(0.8, 0.8) });
   tombPatch(stoneMat, U, 'stone');
-  const face = paintFace(), plin = paintPlinth();
-  const faceMat = new MeshStandardMaterial({ map: face.map, normalMap: face.normalMap, roughness: 0.6, metalness: 0, normalScale: new Vector2(1, 1) });
-  tombPatch(faceMat, U, 'face');
-  const plinMat = new MeshStandardMaterial({ map: plin.map, normalMap: plin.normalMap, roughness: 0.62, metalness: 0 });
-  tombPatch(plinMat, U, 'plin');
+  // the pool face and the other three: the emblem and the plinth's band on the pool face only
+  const mat = (t, key, rough = 0.6) => { const m = new MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: rough, metalness: 0, normalScale: new Vector2(1, 1) }); tombPatch(m, U, key); return m; };
+  const faceMat = mat(paintFace(true), 'face'), faceSide = mat(paintFace(false), 'face-s');
+  const plinMat = mat(paintPlinth(true), 'plin', 0.62), plinSide = mat(paintPlinth(false), 'plin-s', 0.62);
+  const byFace = (front, side) => [side, side, side, side, front, side];   // box groups: +x, -x, +y, -y, +z (the pool), -z
 
   // ------------------------------------------------------------------ terrace, stairs, ledge, tiers
   const S = [];
@@ -391,7 +425,25 @@ export function tomb(U, marble) {
       uv[i * 2] = (t + CH) / T.cubeW; uv[i * 2 + 1] = (p.getY(i) - c0) / T.cubeH;
     }
     g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    const m = new Mesh(g, faceMat); m.castShadow = m.receiveShadow = true; group.add(m);
+    const m = new Mesh(g, byFace(faceMat, faceSide)); m.castShadow = m.receiveShadow = true; group.add(m);
+  }
+  // the four verse panels, each laid in its sunk field a few millimetres proud of it: south (the pool face, +z), east
+  // (+x), north, west
+  {
+    const F = [['south', 0, 2001], ['east', Math.PI / 2, 2002], ['north', Math.PI, 2003], ['west', -Math.PI / 2, 2004]];
+    const off = CH + 0.004;   // just proud of the face's painted field (the frame's depth is in its normal map)
+    // painted one by one just after the first frames (each ~50 ms of canvas work, kept out of the start-up), the pool
+    // face first, then the east face the camera also sees, then the far two
+    const paint = (m, k, seed) => { const t = paintPanel(PANELS[k], seed); m.map = t.map; m.normalMap = t.normalMap; m.visible = true; m.needsUpdate = true; };
+    let wait = 0;
+    for (const [k, rot, seed] of F) {
+      const m = new MeshStandardMaterial({ roughness: 0.55, metalness: 0, normalScale: new Vector2(1.2, 1.2), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      m.visible = false; setTimeout(() => paint(m, k, seed), 60 + 90 * wait++);
+      tombPatch(m, U, 'panel');
+      const g = new PlaneGeometry(FIELD.w, FIELD.h); g.rotateY(rot);
+      const mesh = new Mesh(g, m); mesh.receiveShadow = true;
+      mesh.position.set(Math.sin(rot) * off, c0 + (PANEL.y0 + PANEL.y1) / 2, Math.cos(rot) * off); group.add(mesh);
+    }
   }
   {
     const g = box(-T.plinW / 2, T.plinW / 2, Y.skirt, Y.plin - 0.22, -T.plinW / 2, T.plinW / 2);
@@ -402,7 +454,7 @@ export function tomb(U, marble) {
       uv[i * 2] = (t + T.plinW / 2) / T.plinW; uv[i * 2 + 1] = (p.getY(i) - Y.skirt) / T.plinH;
     }
     g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    const m = new Mesh(g, plinMat); m.castShadow = m.receiveShadow = true; group.add(m);
+    const m = new Mesh(g, byFace(plinMat, plinSide)); m.castShadow = m.receiveShadow = true; group.add(m);
   }
 
   // ------------------------------------------------------------------ the twelve columns

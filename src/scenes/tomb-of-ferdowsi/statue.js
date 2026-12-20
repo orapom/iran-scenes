@@ -1,11 +1,11 @@
 // The white marble statue of the poet in its lily pond beside the main walk: the seated figure carved as one surface
-// (./figure.js, meshed from a signed-distance field), on its rough-pitched marble slab, on a low plinth of dark speckled
+// (./carve.js, meshed from a signed-distance field), on its rough-pitched marble slab, on a low plinth of dark speckled
 // granite standing in the water, the pond's coping just behind it. About 1.6 x life: 2.3 m from the slab to the
 // turban's top. By night a small floodlight in the water in front lights it from below and to one side.
-import { Vector3, BoxGeometry, Mesh, Group, MeshStandardMaterial, Float32BufferAttribute } from 'three';
+import { Vector3, BoxGeometry, Mesh, Group, MeshStandardMaterial, Float32BufferAttribute, BufferGeometry, BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
-import { sculptSteps } from './figure.js';
+import { carve } from './carve.js';
 
 export const K = 1.6;   // scale over life size
 
@@ -62,15 +62,17 @@ function patch(m, U, key, lampPos, base, granite = false) {
         {
           vec3 Ls = uSL - vWs; float dl = length(Ls); Ls /= dl;
           float lam = max(dot(vNs, Ls), 0.0);
-          float fall = 1.0 / (1.0 + 0.03 * dl * dl);
-          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.92, 0.8) * uLamp * (2.6 * pow(lam, 1.1) * fall + 0.05);
+          float fall = 1.0 / (1.0 + 0.02 * dl * dl);
+          // the main lamp, and the spill of the pond's other floods that leaves no face of the white stone quite dark (c6)
+          float wrap = max(dot(vNs, normalize(vec3(0.0, 0.35, 0.0) + Ls)) * 0.5 + 0.5, 0.0);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.92, 0.8) * uLamp * (3.6 * pow(lam, 1.1) * fall + 0.16 * wrap + 0.06);
         }`);
   };
   m.customProgramCacheKey = () => 'tf-statue-' + key;
 }
 
 // at (x, z) in the pond whose water is at wy, turned by yaw (0 faces +z)
-export function statue(U, { x, z, wy, yaw }) {
+export function statue(U, { x, z, wy, yaw, still = false }) {
   const group = new Group();
   const top = 0.36;   // the granite's top above the water
   const c = Math.cos(yaw), s = Math.sin(yaw);
@@ -99,22 +101,24 @@ export function statue(U, { x, z, wy, yaw }) {
   const sm = new Mesh(slab, marble); sm.castShadow = sm.receiveShadow = true;
   sm.position.set(x, y0 + 0.1 * K, z); sm.rotation.y = yaw; group.add(sm);
 
-  // the figure is carved a slice at a time over the first frames (while the page fades in), so start-up stays short
-  const job = sculptSteps();
+  // the figure is carved in workers while the page fades in (or a slice at a time on the page, or at once for a still)
+  const job = carve(!!still);
   let fm = null;
   const step = (ms = 6) => {
     if (fm) return true;
-    const t0 = performance.now();
-    for (;;) {
-      const r = job.next();
-      if (r.done) {
-        const fg = r.value; fg.scale(K, K, K);
-        fm = new Mesh(fg, marble); fm.castShadow = fm.receiveShadow = true;
-        fm.position.set(x, y0 + 0.1 * K, z); fm.rotation.y = yaw; group.add(fm);
-        return true;
-      }
-      if (performance.now() - t0 > ms) return false;
+    if (!job.step(ms)) return false;
+    const parts = job.parts, g = new BufferGeometry();
+    for (const k of ['pos', 'nor', 'col']) {
+      const out = new Float32Array(parts.reduce((s, q) => s + q[k].length, 0)); let o = 0;
+      for (const q of parts) { out.set(q[k], o); o += q[k].length; }
+      g.setAttribute(k === 'pos' ? 'position' : k === 'nor' ? 'normal' : 'color', new BufferAttribute(out, 3));
     }
+    const I = new Uint32Array(parts.reduce((s, q) => s + q.idx.length, 0)); let o = 0, n = 0;
+    for (const q of parts) { for (let i = 0; i < q.idx.length; i++) I[o++] = q.idx[i] + n; n += q.pos.length / 3; }
+    g.setIndex(new BufferAttribute(I, 1)); g.scale(K, K, K);
+    fm = new Mesh(g, marble); fm.castShadow = fm.receiveShadow = true;
+    fm.position.set(x, y0 + 0.1 * K, z); fm.rotation.y = yaw; group.add(fm);
+    return true;
   };
   return { group, lampPos, height: y0 + 0.1 * K + 1.44 * K, step };
 }

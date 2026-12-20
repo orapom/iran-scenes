@@ -5,6 +5,7 @@ import { show, PLACES, byId, LOADERS, erasOf } from '../view.js';
 import { where } from '../places.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
 import { ageTagged, reconstructionText } from './age.js';
+import { exploreButtons } from './explore-ui.js';
 
 const id = document.body.dataset.place, p = byId(id);
 const q = new URLSearchParams(location.search);
@@ -92,4 +93,6 @@ function setEra(e) {
 
 const v0 = await mountEra(era, true);
 if (!v0) stage.innerHTML = '<p class="nogl">This scene needs WebGL, which this browser does not offer.</p>';
+// explore mode: a button beside the day/night switch for a scene that opts in; ?explore=1 opens in it
+if (v0 && !embed) exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');
 if (debug) window.__setEra = setEra;

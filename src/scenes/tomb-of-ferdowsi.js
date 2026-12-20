@@ -14,12 +14,12 @@ import { statue } from './tomb-of-ferdowsi/statue.js';
 import { pond, pondPlants, PD } from './tomb-of-ferdowsi/pond.js';
 
 // the statue with the tomb behind it (r050, r082 and many visitors' photos): standing on the paving at the south
-// coping of the statue's lily pond, ~11 m from the seated poet, who is seen three-quarter from the front (face, hands
-// and book toward the camera), the tomb rising beyond the pond on the left, its pool face and east side both whole.
-// The phone needs a wider lens and a step back to keep both in its narrow frame.
+// coping of the statue's lily pond, ~7.8 m from the seated poet (whole, with his plinth, about a fifth to a quarter of the frame), who is seen from his left front (the turban's
+// knot, the face, the pen hand and the book), the tomb rising beyond the pond on the left, its pool face and east side.
+// The phone, narrower, keeps him whole on the right and the tomb's near corner on the left.
 const VIEW = {
-  wide: { pos: new Vector3(43, 1.6, 41), look: new Vector3(34, 3.2, 12.4), fov: 54 },
-  tall: { pos: new Vector3(50.6, 1.6, 47), look: new Vector3(37, 3.6, 26), fov: 69 },
+  wide: { pos: new Vector3(44.6, 1.6, 37.6), look: new Vector3(36.87, 2.9, 13.82), fov: 58 },
+  tall: { pos: new Vector3(50.3, 1.6, 41.28), look: new Vector3(37.19, 3.0, 19.99), fov: 57 },
 };
 const CAM = { pos: new Vector3(), look: new Vector3(), fov: 54 };
 export const STATUE = { x: 46.2, z: 30 };
@@ -39,7 +39,7 @@ function build(ctx) {
   const marble = marbleTextures(1024);
 
   const TB = tomb(U, marble); scene.add(TB.group);
-  const ST = statue(U, { x: STATUE.x, z: STATUE.z, wy: PD.water, yaw: -Math.PI / 2 + 0.25 }); scene.add(ST.group);
+  const ST = statue(U, { x: STATUE.x, z: STATUE.z, wy: PD.water, yaw: -Math.PI / 2 + 0.25, still: !!ctx.STILL }); scene.add(ST.group);
   let statueDone = ctx.STILL ? ST.step(1e9) : false;   // a still picture renders once: carve it now
   const PN = pond(U, marble); for (const k of Object.keys(PN.parts)) scene.add(PN.parts[k]);
   let aspect0 = 0;

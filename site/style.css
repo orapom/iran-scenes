@@ -175,3 +175,11 @@ body.mode3d :is(#map,.zoomout,#panel){display:none!important}
 .m3fail{position:absolute;left:26px;right:26px;bottom:10px;z-index:4;margin:0;padding:8px 12px;border-radius:10px;background:var(--glass);backdrop-filter:blur(10px);font-size:13px}
 /* on a phone the switch and the zoom button sit in a strip above the map, not over it */
 @media (max-width:600px){.mapwrap{padding-top:40px}.modesw{left:8px;top:2px;height:32px}.modesw button{padding:0 9px;font-size:12px}.t3-ui{right:8px;bottom:8px;gap:6px}.t3-ui .btn{height:32px;font-size:12px;padding:0 10px}.t3-ex input{width:76px}.t3-pin:not(.built) .stem{display:none}.t3-pin:not(.built) .dot{top:-12px}.t3-pin:not(.built)::before{top:-20px;height:22px}.t3-sharp{left:8px;top:8px}.t3-ex{flex-wrap:nowrap}.t3-lab{font-size:12.5px}.t3-name b{font-size:12.5px}.m3fail{left:14px;right:14px}}
+/* explore mode (src/explore.js, src/pages/explore-ui.js): the button beside the day/night switch; while exploring the
+   label and the previous/next arrows step aside for the view and the thumb stick */
+.ui .xp-go,.ui .xp-flybtn{gap:6px;padding:0 13px 0 11px}.ui :is(.xp-go,.xp-flybtn) span{font-size:13.5px;font-weight:600;line-height:1}
+.ui .xp-go[aria-pressed=true]{--pane:70%;--txt:1}
+.ui :is(.xp-go,.xp-flybtn)[hidden]{display:none}
+body.exploring .ui :is(.label,.pn){opacity:0;pointer-events:none;transition:opacity .4s}
+.ui :is(.label,.pn){transition:opacity .4s}
+@media (max-width:600px){.ui .xp-go,.ui .xp-flybtn{padding:0 10px 0 9px}.ui :is(.xp-go,.xp-flybtn) span{font-size:12.5px}}
