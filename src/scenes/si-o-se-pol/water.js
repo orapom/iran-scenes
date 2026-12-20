@@ -1,7 +1,7 @@
 // The Zayandeh river: a real planar mirror (the scene drawn again from below the water into a half-size target)
 // read through slow ripples, so the arches stand on their own reflections as in every photo of the bridge. Over it:
-// the murky olive-green of the river where it sees little sky, Fresnel, the sun's glitter, a little drift of foam,
-// and the same haze as the land. By night the lit vaults glow in it as long wavering streaks.
+// the clean blue of the river (sky-blue at the surface, a deeper blue-green body), Fresnel, the sun's glitter, a little
+// clear water at the pier feet, and the same haze as the land. By night the lit vaults glow in it as long wavering streaks.
 import { Color, PlaneGeometry, Vector2 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 
@@ -38,27 +38,22 @@ const shader = {
       uv.xy += off;
       // a soft, broken image: two taps a little apart
       vec3 refl = 0.5 * (texture2DProj(tDiffuse, uv).rgb + texture2DProj(tDiffuse, uv + vec4(off.yx * vec2(0.6, -0.4) + vec2(0.0, 0.004 * uv.w), 0.0, 0.0)).rgb);
-      refl *= vec3(0.86, 0.9, 0.74);                             // seen through olive water
+      refl *= vec3(0.9, 0.95, 1.0);                              // a faint blue cast from clean water
       float cosv = max(0.02, dot(n, v));
       float fres = 0.04 + 0.96 * pow(1.0 - cosv, 5.0);
-      // the murky river (olive brown-green), deeper and darker away from the bank; by night nearly black
-      vec3 body = uBody * (0.85 + 0.3 * a.r);
-      // silt and the stone footings showing through in the shallows along the bridge
-      float shallow = (1.0 - smoothstep(0.5, 9.0, abs(lb.z - 1.0))) * step(lb.x, 2.0) * step(-300.0, lb.x);
-      body = mix(body, uBody * vec3(1.25, 1.12, 0.85) * (0.8 + 0.4 * b.r), shallow * (1.0 - uNight));
-      vec3 col = mix(body, refl, clamp(0.3 + fres * 0.55 - 0.15 * shallow, 0.0, 1.0));
+      // the clean river: a blue-green body, lighter and a little bluer close by where the sky shows in it,
+      // deeper with distance; by night nearly black
+      float near = 1.0 - smoothstep(6.0, 90.0, dist);
+      vec3 body = uBody * (0.9 + 0.2 * a.r) * mix(vec3(1.0), vec3(1.12, 1.18, 1.22), near);
+      body = mix(body, uSkyLo * vec3(0.55, 0.68, 0.82), 0.35 * near * (1.0 - uNight));
+      // only right at the pier feet the water is clear enough to see the stone a little way down
+      float shallow = (1.0 - smoothstep(0.3, 2.5, abs(lb.z - 0.4))) * step(lb.x, 2.0) * step(-300.0, lb.x);
+      body = mix(body, uBody * vec3(1.35, 1.5, 1.45) * (0.85 + 0.3 * b.r), shallow * 0.6 * (1.0 - uNight));
+      vec3 col = mix(body, refl, clamp(0.22 + fres * 0.7 - 0.1 * shallow, 0.0, 1.0));
       // sun glitter on the ripple faces
       vec3 r = reflect(-v, n);
       float sg = pow(max(0.0, dot(r, uSunDir)), 420.0) * 9.0 + pow(max(0.0, dot(r, uSunDir)), 40.0) * 0.25;
       col += sg * uSunCol * (1.0 - uNight * 0.75) * far;
-      // the faint drift of foam and dust lines on the surface
-      float fl = smoothstep(0.72, 0.8, texture2D(tNoise, p * vec2(0.012, 0.05) + vec2(uTime * 0.004, 0.0)).g) * 0.06 * (1.0 - uNight);
-      col = mix(col, vec3(0.75, 0.72, 0.62), fl);
-      // floating bits: leaves, foam flecks, a little litter, mostly near the bridge where the current slows
-      vec2 dq = p * 1.7 + vec2(uTime * 0.02, 0.0); vec2 di = floor(dq);
-      float dh = fract(sin(dot(di, vec2(12.9898, 78.233))) * 43758.5453);
-      float deb = step(0.985 - 0.02 * shallow, dh) * (1.0 - smoothstep(0.04, 0.08, length(fract(dq) - 0.5 - (dh - 0.5) * 0.4))) * (1.0 - smoothstep(20.0, 60.0, dist));
-      col = mix(col, mix(vec3(0.5, 0.48, 0.4), vec3(0.3, 0.25, 0.15), step(0.993, dh)), deb * 0.8 * (1.0 - uNight * 0.9));
       float hz = 1.0 - exp(-pow(uHazeK * dist, 2.0));
       col = mix(col, uHaze, clamp(hz, 0.0, 0.85));
       gl_FragColor = vec4(col, 1.0);
@@ -83,7 +78,7 @@ export function water(renderer, noiseTex, U, skip = () => [], toBridge = null) {
   };
   const u = mesh.material.uniforms;
   u.tNoise.value = noiseTex; u.uSunDir.value = U.sunDir; u.uToBridge.value = toBridge;
-  const rt = mesh.getRenderTarget(), body = { day: new Color('#5f5d3c'), night: new Color('#05070a') };
+  const rt = mesh.getRenderTarget(), body = { day: new Color('#2f6a86'), night: new Color('#03070d') };
   return {
     mesh,
     update(t) {
@@ -93,7 +88,7 @@ export function water(renderer, noiseTex, U, skip = () => [], toBridge = null) {
       if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
     },
     colors(col, night, haze, hazeK, sunCol) {
-      u.uNight.value = night; u.uHaze.value.copy(haze); u.uHazeK.value = hazeK; u.uSunCol.value.copy(sunCol);
+      u.uSkyLo.value.copy(col.sky3); u.uNight.value = night; u.uHaze.value.copy(haze); u.uHazeK.value = hazeK; u.uSunCol.value.copy(sunCol);
       u.uBody.value.copy(body.day).lerp(body.night, night);
     },
   };
