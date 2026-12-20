@@ -155,3 +155,4 @@ Next scene: imam-reza-shrine, from 23 Dec (one scene a week; the map any time).
 - 20 Dec: real in-scene zoom (engine.js: setViewOffset, 1-6x, pinch/wheel/keys, drag pans, double-click resets; best anisotropy on all textures). Next: sharper textures scene by scene in each fix round.
 - 20 Dec: imam-reza-shrine pass 5 published: only verified texts (Maryam, Ya-Sin, dome opening), invented strokes removed; varied faience; rebuilt chadors; city glow at night. Left: iwan lower niches flat, dome at night evenly orange.
 - 20 Dec: tomb-of-ferdowsi round 6 published: sculpted statue (face, turban, beard, book, pen), 48 real Shahnameh couplets in nastaliq on the four faces. Left: statue seen near profile.
+- 20 Dec: si-o-se-pol heavy round and hormuz-island heavy round 1 published (main account).

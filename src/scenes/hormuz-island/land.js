@@ -9,10 +9,10 @@ import { smooth, simplex2 } from './noise.js';
 
 const DEG = Math.PI / 180;
 const C = {
-  sand: new Color('#b85a40'), sandPale: new Color('#d29274'), sandDark: new Color('#6c2a20'), sandBrown: new Color('#8e4634'),
+  sand: new Color('#dc9e86'), sandPale: new Color('#e8bea6'), sandDark: new Color('#6c2a20'), sandBrown: new Color('#a4604a'),
   buff: new Color('#b8926a'), grey: new Color('#8a837e'), greyGreen: new Color('#857f6c'), ochre: new Color('#c27238'),
   red: new Color('#8c2a24'), crimson: new Color('#9c2228'), rust: new Color('#9c3a2e'), maroon: new Color('#561c20'),
-  violet: new Color('#5a434b'), brown: new Color('#5e4636'), salt: new Color('#ddd8ce'), head: new Color('#473934'),
+  violet: new Color('#5a434b'), brown: new Color('#5e4636'), salt: new Color('#ddd8ce'), head: new Color('#4e3c34'), yellow: new Color('#c4a45e'),
 };
 
 export const U = {
@@ -27,15 +27,15 @@ export function landMaterial(tex) {
     Object.assign(sh.uniforms, U, uni);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
-        attribute vec4 aGeo; varying vec4 vGeo; varying vec3 vW; varying vec3 vN; varying float vDist;`)
+        attribute vec4 aGeo; attribute vec2 aGeo2; varying vec4 vGeo; varying vec2 vGeo2; varying vec3 vW; varying vec3 vN; varying float vDist;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vGeo = aGeo; vW = position; vN = normal; vDist = length(position - cameraPosition);`);
+        vGeo = aGeo; vGeo2 = aGeo2; vW = position; vN = normal; vDist = length(position - cameraPosition);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform sampler2D uDetail; uniform sampler2D uDetailN;
         uniform vec3 uHaze; uniform float uHazeK; uniform float uNight; uniform float uTime; uniform float uGlow; uniform float uBW; uniform vec3 uSunDir; uniform vec3 uSunCol;
-        varying vec4 vGeo; varying vec3 vW; varying vec3 vN; varying float vDist;
-        vec3 gBio; float gWet; float gFilm; float gCliff; vec3 gBump; float gNear; float gGlint; float gPrint; vec2 gPrintG;
+        varying vec4 vGeo; varying vec2 vGeo2; varying vec3 vW; varying vec3 vN; varying float vDist;
+        float gPath; vec3 gBio; float gWet; float gFilm; float gCliff; vec3 gBump; float gNear; float gGlint; float gPrint; vec2 gPrintG;
         // where the swash reaches (inland distance, m) at this spot along the shore and this moment: the waves come
         // every ~7 s, run up a few metres and slide back; each part of the shore is a little out of step
         float swash(float s, float t) {
@@ -52,7 +52,7 @@ export function landMaterial(tex) {
         gNear = 1.0 - smoothstep(6.0, 45.0, vDist);
         float mid = 1.0 - smoothstep(60.0, 500.0, vDist);
         vec3 c = diffuseColor.rgb;
-        gBump = vec3(0.0); gBio = vec3(0.0); gWet = 0.0; gFilm = 0.0; gGlint = 0.0; gPrint = 0.0; gPrintG = vec2(0.0);
+        gBump = vec3(0.0); gPath = 0.0; gBio = vec3(0.0); gWet = 0.0; gFilm = 0.0; gGlint = 0.0; gPrint = 0.0; gPrintG = vec2(0.0);
         vec4 dA = texture2D(uDetail, wp * 0.15);
         vec4 dB = texture2D(uDetail, wp * 0.02 + 0.37);
         float wall = smoothstep(0.85, 0.45, wn.y);
@@ -61,16 +61,16 @@ export function landMaterial(tex) {
         if (beach > 0.01) {
           vec4 dC = texture2D(uDetail, wp * 1.1 + 0.11);
           vec4 dD = texture2D(uDetail, wp * 4.0 + 0.53);
-          vec3 b = c * (0.86 + 0.26 * dB.a + 0.12 * (dA.r - 0.5) * mid);
-          b *= mix(1.0, 0.9 + 0.2 * dC.r, gNear);
+          vec3 b = c * (0.9 + 0.16 * dB.a + 0.06 * (dA.r - 0.5) * mid);
+          b *= mix(1.0, 0.94 + 0.12 * dC.r, gNear);
           // grit and small stones: some pale (salt, gypsum), some dark (iron), some grey
           float sp = smoothstep(0.55, 0.85, dC.b) * gNear;
-          b = mix(b, mix(vec3(0.62, 0.55, 0.5), vec3(0.17, 0.13, 0.12), step(0.5, dD.g)), sp * 0.7);
+          b = mix(b, mix(vec3(0.62, 0.55, 0.5), vec3(0.17, 0.13, 0.12), step(0.5, dD.g)), sp * 0.4);
           // black iron sand: drawn out in streaks along the shore, mostly on the upper beach and tide lines
           float ln = texture2D(uDetail, vec2(d * 0.09 + dA.a * 0.25, vW.z * 0.004)).g;
           float blk = smoothstep(0.55, 0.8, ln) * smoothstep(1.0, 2.5, d) * (0.5 + 0.5 * dB.r);
           blk = max(blk, smoothstep(0.62, 0.8, dB.a) * 0.6 * smoothstep(6.0, 9.0, d));
-          b = mix(b, vec3(0.16, 0.12, 0.115), blk * 0.75);
+          b = mix(b, vec3(0.3, 0.2, 0.18), blk * 0.3 * (1.0 - smoothstep(2.0, 4.0, d)));
           gGlint = blk + sp * 0.4;
           // wet sand: the band the waves reach, darker and glossy; the swash film over it, red with the island's soil
           float t = uTime, sw = swash(vW.z * -1.0, t), reach = 0.3 + 4.0 * (0.6 + 0.6 * texture2D(uDetail, vec2(-vW.z * 0.002, 0.71)).a);
@@ -137,50 +137,52 @@ export function landMaterial(tex) {
         // --- the cliffs and rubble: triplanar (the faces' own planes, so nothing swirls), broken-rock mottling, joints,
         // salt bloom in streaks, dark gully floors; the colour of the beds comes per vertex
         if (cl + ta > 0.01 || (vDist < 110.0 && d > uBW - 1.0)) {
-          vec3 tw = pow(abs(wn), vec3(4.0)); tw /= tw.x + tw.y + tw.z;
-          #define TRI(sc, off) (texture2D(uDetail, vW.zy * sc + off) * tw.x + texture2D(uDetail, vW.xz * sc + off) * tw.y + texture2D(uDetail, vW.xy * sc + off) * tw.z)
-          vec4 tA = TRI(0.11, 0.0), tB = TRI(0.45, 0.3), tC = TRI(1.6, 0.7);
+          // biplanar: the ground plane and the face along the shore (cheaper than three planes; the slope faces the sea)
+          float wy = smoothstep(0.45, 0.8, wn.y);
+          vec2 sideUV = abs(wn.x) > abs(wn.z) ? vW.zy : vW.xy;
+          #define BI(sc, off) mix(texture2D(uDetail, sideUV * sc + off), texture2D(uDetail, vW.xz * sc + off), wy)
+          vec4 tA = BI(0.11, 0.0), tB = BI(0.42, 0.3), tC = BI(1.5, 0.7);
           vec3 rc = c;
-          // broken rock: blotches of fresher and more weathered stone, fine grain, dark joints and cracks
-          rc *= 0.78 + 0.34 * tA.a + 0.16 * (tB.r - 0.5) * mid + 0.14 * (tC.r - 0.5) * gNear;
-          float joint = smoothstep(0.08, 0.0, abs(tB.g - 0.5)) * wall * mid;
-          rc *= 1.0 - 0.45 * joint;
-          // desert varnish: darker on the steepest faces, paler dust on the ledges
-          rc *= mix(1.0, 0.82, smoothstep(0.4, 0.1, wn.y) * 0.8);
-          rc = mix(rc, rc * 1.12 + vec3(0.03, 0.02, 0.01), smoothstep(0.75, 0.95, wn.y) * cl * 0.6);
-          // salt: white bloom streaked down the face (stretched downslope) and crusting cracks
-          float st = texture2D(uDetail, vec2((vW.x + vW.z) * 0.07, vW.y * 0.012)).g;
-          float salt = smoothstep(0.7, 0.88, st * 0.7 + tA.r * 0.3) * wall * 0.6 + smoothstep(0.82, 0.95, tB.b) * 0.5;
-          rc = mix(rc, vec3(0.84, 0.82, 0.78), clamp(salt, 0.0, 1.0) * cl * (1.0 - 0.6 * smoothstep(400.0, 800.0, -vW.z)));
-          // rubble: blocky gravel and pebbles of every colour on the aprons
-          vec3 rb = c * (0.8 + 0.4 * tB.r) * mix(1.0, 0.65, smoothstep(0.6, 0.85, tC.b));
-          rb = mix(rb, vec3(0.7, 0.66, 0.6), smoothstep(0.85, 0.95, tB.b) * 0.6);
+          // weathered rock and soil: blotches, fine grain, a few dark joints on the steep faces
+          rc *= 0.84 + 0.26 * tA.a + 0.08 * (tB.r - 0.5) * mid + 0.06 * (tC.r - 0.5) * gNear;
+          float joint = smoothstep(0.06, 0.0, abs(tB.g - 0.5)) * wall * mid;
+          rc *= 1.0 - 0.15 * joint;
+          rc *= mix(1.0, 0.86, smoothstep(0.4, 0.1, wn.y) * 0.8);
+          rc = mix(rc, rc * 1.1 + vec3(0.03, 0.02, 0.01), smoothstep(0.75, 0.95, wn.y) * cl * 0.5);
+          // gully floors: darker, wetter-looking red with a pale runnel of salt washed down the middle
+          float gu = vGeo2.x;
+          rc = mix(rc, rc * vec3(0.8, 0.72, 0.72), smoothstep(0.3, 1.5, gu) * 0.6);
+          rc = mix(rc, vec3(0.82, 0.78, 0.74), smoothstep(1.4, 2.4, gu) * smoothstep(0.45, 0.7, tB.a) * 0.6);
+          // salt and gypsum: broad white crusts with ragged edges, lying in hollows and on the soft beds (not speckles)
+          float big = texture2D(uDetail, vW.xz * 0.009 + vec2(0.31, 0.77)).a;
+          float cf = big * 0.62 + tA.a * 0.28 + tB.a * 0.1 + gu * 0.04;
+          float crust = smoothstep(0.6, 0.66, cf) * (0.75 + 0.25 * tC.r);
+          float pinkH = smoothstep(0.53, 0.6, cf) * (1.0 - crust);
+          vec3 rb = c * (0.88 + 0.2 * tB.r);                                    // scree: rock colours, grainy
+          
           c = mix(c, rc, cl);
           c = mix(c, rb, ta * (1.0 - cl));
-          // close to us, on the slope we stand on: crimson gelak soil, crusted white with salt in cracked patches and
-          // streaks, pink where the crust is thin, littered with grit (the foreground of the photos from the slope)
+          c = mix(c, c * 0.8 + vec3(0.26, 0.13, 0.1), pinkH * 0.45 * (cl + ta));
+          c = mix(c, vec3(0.84, 0.81, 0.77) * (0.9 + 0.1 * tC.r), crust * 0.85 * clamp(cl + ta, 0.0, 1.0) * (1.0 - 0.5 * smoothstep(300.0, 800.0, vDist)));
+          // close to us: crimson gelak soil, grainy, with dark and pale grit (only where it can be seen as grit)
           float nf = (1.0 - smoothstep(20.0, 110.0, vDist)) * (1.0 - smoothstep(0.55, 0.95, cl * step(0.6, 1.0 - wn.y)));
           if (nf > 0.01) {
-            vec4 e1 = TRI(0.35, 0.17), e2 = TRI(1.3, 0.41), e3 = TRI(4.5, 0.63);
-            vec3 soil = mix(c, mix(vec3(0.56, 0.12, 0.09), vec3(0.40, 0.08, 0.07), smoothstep(0.3, 0.7, e1.r)), 0.65);
-            soil *= 0.82 + 0.3 * e2.g + 0.12 * (e3.r - 0.5);
-            float cr = e1.a * 0.55 + e2.b * 0.3 + e3.g * 0.15;
-            float crust = smoothstep(0.44, 0.54, cr) * (0.55 + 0.45 * smoothstep(0.35, 0.55, e3.r));
-            float pink = smoothstep(0.36, 0.46, cr) * (1.0 - crust);
-            vec3 cc = mix(soil, soil * 0.6 + vec3(0.4, 0.3, 0.3), pink * 0.5);
-            cc = mix(cc, vec3(0.84, 0.81, 0.78) * (0.85 + 0.15 * e3.b), crust * 0.9);
-            float grit = smoothstep(0.7, 0.85, e3.a) * (1.0 - crust);
-            cc = mix(cc, mix(vec3(0.2, 0.08, 0.07), vec3(0.62, 0.5, 0.46), step(0.5, e2.r)), grit * 0.7);
-            c = mix(c, cc, nf * clamp(ta + cl + smoothstep(uBW - 1.0, uBW + 2.0, d), 0.0, 1.0));
+            vec3 soil = mix(c, mix(vec3(0.54, 0.12, 0.1), vec3(0.4, 0.13, 0.13), smoothstep(0.35, 0.65, tA.r)), 0.5 * (1.0 - crust));
+            soil *= 0.93 + 0.1 * tC.r;
+            c = mix(c, soil, nf * clamp(ta + cl + smoothstep(uBW - 1.0, uBW + 2.0, d), 0.0, 1.0));
             gNear = max(gNear, nf * 0.7);
           }
-          vec3 sn = texture2D(uDetailN, vW.zy * 0.3).xyz * tw.x + texture2D(uDetailN, vW.xz * 0.3).xyz * tw.y + texture2D(uDetailN, vW.xy * 0.3).xyz * tw.z;
-          vec3 sn2 = texture2D(uDetailN, vW.zy * 1.3 + 0.5).xyz * tw.x + texture2D(uDetailN, vW.xz * 1.3 + 0.5).xyz * tw.y + texture2D(uDetailN, vW.xy * 1.3 + 0.5).xyz * tw.z;
-          sn = sn * 2.0 - 1.0; sn2 = sn2 * 2.0 - 1.0;
-          gBump = vec3(sn.x * 0.8 + sn2.x * (0.5 * mid + 0.6 * gNear), sn.y * 0.8 + sn2.y * (0.5 * mid + 0.6 * gNear), 0.0) * max(cl, ta * 0.8);
+          // the path up the slope: trodden, paler and smoother, no crust
+          float pc = 22.0 + (-vW.z - 20.0) * 0.55;
+          float path = (1.0 - smoothstep(0.35, 0.75, abs(d - pc) + (tB.r - 0.5) * 0.4)) * smoothstep(10.0, 22.0, -vW.z) * (1.0 - smoothstep(95.0, 110.0, -vW.z));
+          c = mix(c, vec3(0.62, 0.34, 0.27) * (0.92 + 0.12 * tC.r), path * 0.85);
+          gPath = path;
+          // fine relief: grain and little runnels only (the lumps are in the mesh)
+          vec3 sn2 = mix(texture2D(uDetailN, sideUV * 1.3 + 0.5).xyz, texture2D(uDetailN, vW.xz * 1.3 + 0.5).xyz, wy) * 2.0 - 1.0;
+          gBump = vec3(sn2.xy * (0.25 * mid + 0.3 * gNear), 0.0) * max(cl, ta * 0.8) * (1.0 - 0.6 * crust) * (1.0 - path);
         }
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
-        c = mix(c, vec3(lum) * vec3(0.98, 0.97, 1.0), 0.8 * uNight);
+        c = mix(c, vec3(lum) * vec3(0.98, 0.97, 1.0), 0.65 * uNight);
         diffuseColor.rgb = c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(roughnessFactor, 0.86, gWet);
@@ -192,21 +194,21 @@ export function landMaterial(tex) {
           vec3 Tv = normalize((viewMatrix * vec4(Tw, 0.0)).xyz), Bv = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
           // broken rock: the faces of the mesh itself, unsmoothed, so the slope reads as angular blocks and ledges
           vec3 fN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
-          normal = normalize(mix(normal, fN, gCliff * 0.45 * (1.0 - smoothstep(200.0, 700.0, vDist))));
-          normal = normalize(normal + (gBump.x * Tv + gBump.y * Bv) * 0.6);
+          normal = normalize(mix(normal, fN, gCliff * 0.3 * smoothstep(90.0, 200.0, vDist) * (1.0 - smoothstep(300.0, 800.0, vDist))));
+          normal = normalize(normal + (gBump.x * Tv + gBump.y * Bv) * 0.3);
           // the sand: grain, footprints and little runnels; flattened under the swash
           vec3 Xv = normalize((viewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz), Zv = normalize((viewMatrix * vec4(0.0, 0.0, -1.0, 0.0)).xyz);
           vec3 dn = texture2D(uDetailN, vW.xz * 0.15).xyz * 2.0 - 1.0;
           vec3 dn2 = texture2D(uDetailN, vW.xz * 1.1 + 0.11).xyz * 2.0 - 1.0;
           vec3 dn3 = texture2D(uDetailN, vW.xz * 0.6 + 0.21).xyz * 2.0 - 1.0;
           float flat_ = smoothstep(0.55, 0.9, Nw.y);
-          vec2 g = dn.xy * 0.18 + dn2.xy * 0.22 * gNear + dn3.xy * 0.35 * (1.0 - gCliff) * (1.0 - flat_ * 0.4);
+          vec2 g = dn2.xy * 0.1 * gNear + dn3.xy * 0.03 * (1.0 - gCliff);
           // wind ripples on the dry upper beach, a hand's breadth apart, crests running along the shore
-          float rp = sin(vGeo.x * 9.0 + dn.x * 3.0 + vW.z * 0.4) * smoothstep(5.0, 9.0, vGeo.x) * (1.0 - gCliff);
+          float rp = sin(vGeo.x * 9.0 + dn.x * 3.0 + vW.z * 0.4) * smoothstep(5.0, 9.0, vGeo.x) * (1.0 - gCliff) * 0.15;
           g.x += rp * 0.12 * gNear;
           g += gPrintG * 0.6;
           g *= 1.0 - 0.85 * gFilm;
-          normal = normalize(normal + (g.x * Xv + g.y * Zv) * flat_ * (1.0 - smoothstep(150.0, 600.0, vDist)));
+          normal = normalize(normal + (g.x * Xv + g.y * Zv) * flat_ * (1.0 - smoothstep(150.0, 600.0, vDist)) * (1.0 - 0.75 * max(gCliff, vGeo.z)));
         }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         // glints: iron sand and mica catch the sun (or the moon) in sparks that come and go as the eye moves
@@ -250,8 +252,8 @@ export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 =
   for (let r = 400; r < R_END; r *= 1.0065) radii.push(r);
   radii.push(R_END);
   const nR = radii.length - 1;
-  const V = (nA + 1) * (nR + 1), pos = new Float32Array(V * 3), geo = new Float32Array(V * 4);
-  const info = { top: new Float32Array(V), H: new Float32Array(V), yb: new Float32Array(V), far: new Float32Array(V) };
+  const V = (nA + 1) * (nR + 1), pos = new Float32Array(V * 3), geo = new Float32Array(V * 4), geo2 = new Float32Array(V * 2);
+  const info = { s: new Float32Array(V), dd: new Float32Array(V), top: new Float32Array(V), H: new Float32Array(V), yb: new Float32Array(V), far: new Float32Array(V) };
   const o = {};
   let k = 0;
   for (let j = 0; j <= nR; j++) {
@@ -260,6 +262,7 @@ export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 =
       const az = A0 + (A1 - A0) * i / nA, x = cx + Math.sin(az) * r, z = cz - Math.cos(az) * r;
       const y = K.land(x, z, o);
       pos[k * 3] = x; pos[k * 3 + 1] = y; pos[k * 3 + 2] = z;
+      geo2[k * 2] = o.gully || 0; geo2[k * 2 + 1] = o.fan || 0; info.s[k] = o.s; info.dd[k] = o.d;
       geo[k * 4] = o.d; geo[k * 4 + 1] = o.cliff; geo[k * 4 + 2] = o.talus; geo[k * 4 + 3] = o.top;
       info.top[k] = o.top; info.H[k] = o.H; info.yb[k] = o.yb; info.far[k] = o.far;
     }
@@ -285,7 +288,7 @@ export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 =
     c.copy(C.sand).lerp(C.sandPale, smooth(5, 12, d) * 0.5 * v1).lerp(C.sandBrown, 0.3 * v2).lerp(C.sandDark, smooth(2, -1, d) * 0.6);
     // the rock, in beds ~2-4 m thick that dip gently ahead: mostly red ochre, crimson and maroon; zones where the beds
     // turn buff, yellow ochre or grey-violet; salt crusting the ledges and streaked down the gullies
-    const rel = y - info.yb[k], h = rel / Math.max(10, info.H[k]);
+    const rel = y - info.yb[k], h = rel / Math.max(10, info.H[k]), far0 = info.far[k];
     const lay = y * 0.33 + s * 0.03 + x * 0.012 + n2(s * 0.004, y * 0.02) * 0.9;
     const bed = n1(lay * 0.85, s * 0.0025 + 3.3), bed2 = n3(lay * 2.1, s * 0.004 + 9.1);
     const zone = n2(s * 0.0045 + 2.0, y * 0.004 + x * 0.002), zone2 = n3(s * 0.006 + 11.0, y * 0.01);
@@ -294,15 +297,27 @@ export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 =
     const zb = smooth(0.38, 0.6, zone), zg = smooth(0.3, 0.55, zone2) * (1 - zb);
     if (zb > 0) t.lerp(bed2 > 0.1 ? C.ochre : bed2 > -0.3 ? C.buff : C.red, zb * 0.7);
     if (zg > 0) t.lerp(bed2 > 0.2 ? C.grey : bed2 > -0.2 ? C.violet : C.maroon, zg * 0.8);
-    // thin pale and dark beds
+    // thin beds: pale buff, white gypsum, yellow ochre, purple-grey and dark maroon, so the face reads as bands
     t.lerp(C.buff, smooth(0.62, 0.75, bed2) * 0.5).lerp(C.maroon, smooth(-0.62, -0.75, bed2) * 0.5);
+    const bed3 = n2(lay * 3.3 + 5.0, s * 0.006);
+    t.lerp(C.salt, smooth(0.62, 0.74, bed3) * 0.55).lerp(C.violet, smooth(-0.55, -0.7, bed3) * 0.6).lerp(C.ochre, smooth(0.3, 0.42, bed3) * (1 - smooth(0.5, 0.6, bed3)) * 0.45);
     t.lerp(C.red, smooth(0.22, 0.0, h) * 0.5 * cl);                                  // red gelak washed down at the foot
-    // salt: white patches on the faces and crusts along some ledges
+    // the soft lower slope is a mantle of washed-down soil: the beds show only where the face steepens
+    t.lerp(v1 > 0.62 ? C.violet : v1 > 0.45 ? C.crimson : C.red, (1 - steep) * smooth(0.5, 0.2, h) * 0.8 * (1 - far0));
+    // salt: a few white patches on the faces (the broad crusts come in the shader)
     const sp = n1(x * 0.05 + 3, y * 0.07 + s * 0.01) * 0.7 + n3(x * 0.2, y * 0.25 + s * 0.05) * 0.3;
-    t.lerp(C.salt, smooth(0.45, 0.62, sp) * 0.8 * cl);
-    // the headland ahead: darker grey-brown rock, its red mostly at the foot
+    t.lerp(C.salt, smooth(0.5, 0.65, sp) * 0.5 * cl);
+    // the headland ahead (x62): a big rounded hill of yellow ochre above a band of red cliffs, and its seaward ridge
+    // of dark grey-brown rock carrying the lone pinnacle
     const far = info.far[k];
-    if (far > 0) t.lerp(C.head, far * 0.85 * smooth(0.1, 0.4, h)).lerp(C.grey, far * 0.15 * smooth(0.5, 0.8, zone));
+    if (far > 0) {
+      const ridge = smooth(70, 30, info.dd[k]) * smooth(640, 700, s);                    // the seaward ridge and the pinnacle
+      const och = (1 - ridge) * smooth(0.18, 0.4, h);
+      t.lerp(C.yellow, far * och * 0.9);
+      t.lerp(C.ochre, far * och * 0.35 * (0.5 + 0.5 * bed2));
+      t.lerp(C.red, far * smooth(0.25, 0.1, h) * 0.6);
+      t.lerp(C.head, far * ridge * 0.85);
+    }
     // the hills behind the cliff top: the island's rainbow, in broad patches
     if (top > 0) {
       const hz = n3(x * 0.004, z * 0.004);
@@ -318,6 +333,7 @@ export function landMesh(K, mat, { A0 = -64 * DEG, A1 = 56 * DEG, nA = 540, R0 =
   }
   g.setAttribute('color', new Float32BufferAttribute(col, 3));
   g.setAttribute('aGeo', new Float32BufferAttribute(geo, 4));
+  g.setAttribute('aGeo2', new Float32BufferAttribute(geo2, 2));
   const mesh = new Mesh(g, mat);
   mesh.castShadow = mesh.receiveShadow = true;
   return mesh;

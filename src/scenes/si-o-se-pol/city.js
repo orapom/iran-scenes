@@ -42,24 +42,25 @@ export function banks(tex, endX, U) {
 // the rows of trees on both banks: a list for trees3d.plant()
 export function treeList(NB, SB) {
   const r = rng(77), list = [], R = (a, b) => a + r() * (b - a);
+  // trees of every age: old giants, young ones, gaps where one has gone, now and then a pair close together
   const row = (x, z0, z1, step, hk, kinds) => {
-    for (let z = z0; z < z1; z += step * R(0.8, 1.2)) {
-      if (r() < 0.06) continue;
-      const kind = kinds[Math.floor(r() * kinds.length)], h = R(hk[0], hk[1]);
-      const g = R(0.75, 1.0);
-      list.push({ kind, x: x + R(-1.2, 1.2), y: 1.9, z, h, tint: kind === 'pine' ? [0.1 * g, 0.14 * g, 0.08 * g] : [0.19 * g, 0.25 * g, 0.1 * g] });
+    for (let z = z0; z < z1; z += step * R(0.55, 1.5)) {
+      if (r() < 0.12) continue;
+      const kind = kinds[Math.floor(r() * kinds.length)], age = Math.pow(r(), 0.7), h = hk[0] * 0.6 + (hk[1] * 1.2 - hk[0] * 0.6) * age;
+      const g = R(0.7, 1.05), y = R(0.85, 1.1);
+      list.push({ kind, x: x + R(-2.5, 2.5), y: 1.9, z, h, tint: kind === 'pine' ? [0.1 * g, 0.14 * g, 0.08 * g] : [0.2 * g * y, 0.25 * g, 0.1 * g * (2 - y)] });
     }
   };
+  const shrubs = (x, z0, z1) => { for (let z = z0; z < z1; z += R(3, 9)) list.push({ kind: 'bush', x: x + R(-1.5, 1.5), y: 1.9, z, h: R(1.6, 3.2), tint: [0.16, 0.21, 0.09] }); };
+  shrubs(SB - 3, -300, 250);
+  for (let k = 0; k < 14; k++) list.push({ kind: 'poplar', x: SB - R(20, 60), y: 1.9, z: R(-300, 200), h: R(16, 24), tint: [0.18, 0.24, 0.1] });
   // south bank (seen past the far end of the bridge): promenade rows of chenar, then more trees in the park
   row(SB - 5, -420, 380, 9, [15, 22], ['chenar', 'chenar', 'chenar', 'elm']);
   row(SB - 13, -420, 380, 10, [14, 21], ['chenar', 'chenar', 'elm']);
   row(SB - 26, -420, 380, 13, [10, 18], ['chenar', 'elm', 'pine']);
-  row(SB - 45, -300, 300, 17, [9, 16], ['elm', 'pine', 'chenar']);
   // north bank, downstream of the bridge (seen through the arches) and upstream behind us
   row(NB + 5, -520, -15, 9, [15, 22], ['chenar', 'chenar', 'elm']);
   row(NB + 14, -520, -15, 11, [13, 20], ['chenar', 'elm']);
-  row(NB + 30, -500, -20, 15, [10, 17], ['elm', 'pine', 'chenar']);
-  row(NB + 5, 25, 300, 9, [15, 22], ['chenar']);
   return list;
 }
 
@@ -72,6 +73,8 @@ export function city(SB, NB, U) {
     add(x, z, 12 + r() * 30, 12 + r() * 30, tall ? 18 + r() * 14 : 6 + r() * 12);
   }
   for (let k = 0; k < 70; k++) { const x = NB + 55 + r() * 500, z = -700 + r() * 600; add(x, z, 12 + r() * 30, 12 + r() * 30, 7 + r() * 18); }
+  // the riverside landing beyond the south end: kiosks, a teahouse and low buildings showing between the trees
+  for (let k = 0; k < 26; k++) { const x = SB - 22 - r() * 50, z = -320 + r() * 480; add(x, z, 6 + r() * 14, 6 + r() * 12, 3.5 + r() * 9); }
   const g = new BoxGeometry(1, 1, 1); g.translate(0, 0.5, 0);
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
   m.onBeforeCompile = (sh) => {

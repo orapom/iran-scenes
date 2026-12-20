@@ -13,6 +13,7 @@ import { landMaterial, landMesh, U } from './hormuz-island/land.js';
 import { detailTextures } from './hormuz-island/textures.js';
 import { sea, offshoreTexture } from './hormuz-island/sea.js';
 import { rocks } from './hormuz-island/rocks.js';
+import { people } from './hormuz-island/people.js';
 
 const SUN_NDC = [-0.62, 0.72];
 
@@ -108,27 +109,28 @@ function build(ctx) {
   U.uDetail = { value: tex.detail };
   // the viewpoint: (debug) ?cv=x,z,height,yaw,pitch overrides it
   const cv = (dbg && new URLSearchParams(location.search).get('cv') || '').split(',').map(Number);
-  const V = cv.length === 5 ? { x: cv[0], z: cv[1], h: cv[2], yaw: cv[3], pitch: cv[4] } : { x: 11, z: 26, h: 1.7, yaw: -21, pitch: -11 };
+  const V = cv.length === 5 ? { x: cv[0], z: cv[1], h: cv[2], yaw: cv[3], pitch: cv[4] } : { x: 26, z: 30, h: 2.5, yaw: -19, pitch: -14 };
   U.uBW.value = K.beachW(-V.z);
-  const land = T('land', () => landMesh(K, landMaterial(tex), { cx: V.x, cz: V.z, A0: (V.yaw - 85) * Math.PI / 180, A1: (V.yaw + 70) * Math.PI / 180, nA: 640 }));
+  const land = T('land', () => landMesh(K, landMaterial(tex), { cx: V.x, cz: V.z, A0: (V.yaw - 85) * Math.PI / 180, A1: (V.yaw + 70) * Math.PI / 180, nA: 540 }));
   const water = T('sea', () => sea(tex, offshoreTexture(K)));
-  const stones = T('rocks', () => rocks(K, U, V));
+  const stones = T('rocks', () => rocks(K, U, V, tex));
   const lit = lamps();
-  scene.add(land, water.mesh, ...stones, lit);
+  const folk = people(K, U);
+  scene.add(land, water.mesh, ...stones, lit, folk.mesh);
 
   // narrow (phone) screens turn a little left and down, toward the surf, so the waterline (and its glow by night), the strand and the slope all stay in the frame
-  const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = (V.yaw + (narrow ? -12 : 0)) * Math.PI / 180, tilt = V.pitch + (narrow ? -5 : 0);
+  const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = (V.yaw + (narrow ? 3 : 0)) * Math.PI / 180, tilt = V.pitch + (narrow ? -2 : 0);
   const camPos = new Vector3(V.x, 0, V.z); camPos.y = K.land(camPos.x, camPos.z) + V.h;
   const camLook = new Vector3(camPos.x + Math.sin(pan) * 100, camPos.y + Math.tan(tilt * Math.PI / 180) * 100, camPos.z - Math.cos(pan) * 100);
   // by night we walk down off the slope onto the strand, a few metres from the water, and turn toward it, so the
   // glowing surf fills the lower frame; the camera glides there as the night eases in (the engine still aims the sun
   // and moon from the day view, so they stay put in the sky and the light agrees with them)
-  const NV = { wide: { x: 1, z: 22, h: 2.0, yaw: -36, pitch: -13 }, narrow: { x: -2.5, z: 20, h: 1.8, yaw: -50, pitch: -17 } };
+  const NV = { wide: { x: 1, z: 22, h: 2.0, yaw: -36, pitch: -13 }, narrow: { x: -2.5, z: 20, h: 1.8, yaw: -35, pitch: -17 } };
   const nPos = new Vector3(), nOff = new Vector3(), nDir = new Vector3(), dPos = new Vector3();
   let camK = 0;
   function nightView(camera) {
     if (camK < 0.001) return;
-    const nv = camera.aspect < 0.8 ? NV.narrow : NV.wide, dn = camera.aspect < 0.8 ? -12 : 0, dt = camera.aspect < 0.8 ? -5 : 0;
+    const nv = camera.aspect < 0.8 ? NV.narrow : NV.wide, dn = camera.aspect < 0.8 ? 3 : 0, dt = camera.aspect < 0.8 ? -2 : 0;
     const k = camK * camK * (3 - 2 * camK);
     nOff.copy(camera.position).sub(camPos);                                           // the pointer's sway and the slow bob
     nPos.set(nv.x, 0, nv.z); nPos.y = K.land(nv.x, nv.z) + nv.h;
@@ -163,7 +165,8 @@ function build(ctx) {
   const P = {
     sunDay: new Color('#fff0d8'), moon: new Color('#b6c0d8'),
     skyDay: new Color('#bcd3ea'), gDay: new Color('#9c4c46'), skyNight: new Color('#34425c'), gNight: new Color('#141110'),
-    hazeDay: new Color('#d8dfe4'), skyLoDay: new Color('#d6e3ee'), skyHiDay: new Color('#7fa8d6'),
+    hazeDay: new Color('#cfdbe4'), sky1D: new Color('#3d7bc6'), sky2D: new Color('#7aaad8'), sky3D: new Color('#c4d6e2'),
+    sky1N: new Color('#05080f'), sky2N: new Color('#0b1424'), sky3N: new Color('#13233a'), skyLoDay: new Color('#d6e3ee'), skyHiDay: new Color('#7fa8d6'),
   };
   // the engine's sun glare burns a white plate a fifth of the sky wide: tone its glow sprites down and hang a tighter
   // glare on the disc instead (the hot haze still gives a soft bloom)
@@ -175,7 +178,7 @@ function build(ctx) {
     for (const o of scene.children) {
       const mt = o.material;
       if (o.isSprite && o !== glare && mt.blending === AdditiveBlending && mt.toneMapped === false) mt.color.multiplyScalar(mt.color.g > 0.82 ? 0.03 : 0.3);
-      else if (o.isMesh && mt.isMeshBasicMaterial && mt.toneMapped === false && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.radius < 40) { glare.scale.setScalar(o.geometry.parameters.radius * 9); o.add(glare); }
+      else if (o.isMesh && mt.isMeshBasicMaterial && mt.toneMapped === false && o.geometry.type === 'SphereGeometry' && o.geometry.parameters.radius < 40) { o.geometry.scale(0.5, 0.5, 0.5); glare.scale.setScalar(o.geometry.parameters.radius * 3.6); o.add(glare); }
     }
   }
   const hz = new Color(), lo = new Color(), hi = new Color(), sunCol = new Color();
@@ -186,11 +189,13 @@ function build(ctx) {
     sky: { ndc: SUN_NDC },
     flock: { yMin: 22, yMax: 48, zMin: -200, zMax: -90 },
     update(t, dt, camera) {
-      U.uTime.value = t; water.update(t); aimSun(camera); nightView(camera);
+      U.uTime.value = t; water.update(t); folk.update(t, camK); aimSun(camera); nightView(camera);
       if (!glareDone) dimGlare();
       lit.material.uniforms.uTime.value = t; lit.material.uniforms.uPx.value = renderer.getPixelRatio();
     },
     applyColors(col, night) {
+      // a clear, deeper blue sky than the engine's default, paling only in the haze near the horizon (x62)
+      col.sky1.copy(P.sky1D).lerp(P.sky1N, night); col.sky2.copy(P.sky2D).lerp(P.sky2N, night); col.sky3.copy(P.sky3D).lerp(P.sky3N, night);
       camK = night; U.uNight.value = night; U.uGlow.value = Math.min(1, Math.max(0, (night - 0.55) / 0.35)) ** 2; glare.material.opacity = 1 - night;
       hz.copy(col.sky3).lerp(P.hazeDay, 0.45 * (1 - night)); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.00072, 0.0014, night);

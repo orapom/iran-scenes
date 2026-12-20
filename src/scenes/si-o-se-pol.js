@@ -6,33 +6,44 @@
 // By night the vaults and niches glow orange from their floodlights and the river doubles them.
 // Modules live in ./si-o-se-pol/.
 import { Vector3, Color, Group, Mesh, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap, PerspectiveCamera, Matrix3, PlaneGeometry, MeshStandardMaterial } from 'three';
-import { brickTextures, stoneTextures, noiseTexture } from './si-o-se-pol/tex.js';
+import { stoneTextures, noiseTexture } from './si-o-se-pol/tex.js';
 import { bridgeGeometry, masonryMaterial, grilleWindows, W, TOP } from './si-o-se-pol/bridge.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { water } from './si-o-se-pol/water.js';
 import { trees3d } from './si-o-se-pol/trees.js';
 import { banks, treeList, city, lamps, mountains } from './si-o-se-pol/city.js';
 import { people } from './si-o-se-pol/people.js';
+import { cloudLayer } from './si-o-se-pol/clouds.js';
 
-const CAM = { pos: new Vector3(0, 1.7, 0), look: new Vector3(-3, 3.2, -40), fov: 44 };
-const SUN_NDC = [-0.86, 0.84];
+// two views: the desktop one, and for a tall phone screen one a little further back and turned toward the middle of the
+// crossing, so the near spans, the far landing and the sun or moon all fit. The engine reads these as it needs them.
+const VIEWS = {
+  wide: { pos: new Vector3(0, 1.7, 0), look: new Vector3(-3, 3.2, -40), sun: [-0.78, 0.8] },
+  tall: { pos: new Vector3(-11.3, 2.0, 0.4), look: new Vector3(-2.9, 5.5, -80), sun: [-0.5, 0.78] },
+};
+let viewCam = null;   // the engine's camera: its aspect picks the view
+const pick = () => (viewCam && viewCam.aspect < 0.8 ? VIEWS.tall : VIEWS.wide);
+const live = (key) => { const v = new Vector3(); for (const a of ['x', 'y', 'z']) Object.defineProperty(v, a, { get: () => pick()[key][a], set() {} }); return v; };
+const CAM = { pos: live('pos'), look: live('look'), fov: 44 };
+const SUN_NDC = []; for (const i of [0, 1]) Object.defineProperty(SUN_NDC, i, { get: () => pick().sun[i] });
 
 function build(ctx) {
   const t0 = performance.now();
   const { scene, renderer, lights } = ctx;
+  viewCam = ctx.camera;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0016);
   ctx.camera.far = 2600;
 
   // the sun's direction: through its point on screen from our view (the engine draws the disc there)
   const sunDir = (() => {
-    const c = new PerspectiveCamera(CAM.fov, 1.6, 0.1, 100); c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld();
-    return new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(c).sub(c.position).normalize();
+    const c = new PerspectiveCamera(CAM.fov, 1.6, 0.1, 100); c.position.copy(VIEWS.wide.pos); c.lookAt(VIEWS.wide.look); c.updateMatrixWorld();
+    return new Vector3(VIEWS.wide.sun[0], VIEWS.wide.sun[1], 0.5).unproject(c).sub(c.position).normalize();
   })();
   // the light itself comes from the same side but further round to the left (the disc sits at the frame's edge)
   const lightDir = new Vector3(-0.807, 0.407, -0.429).normalize();
-  const U = { uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.52, 0.2) }, uBridgeRot: { value: new Matrix3() }, sunDir };
+  const U = { uCheap: { value: 0 }, uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.52, 0.2) }, uBridgeRot: { value: new Matrix3() }, sunDir };
 
-  const tex = { brick: brickTextures(1024), stone: stoneTextures(512), noise: noiseTexture(256) };
+  const tex = { stone: stoneTextures(512), noise: noiseTexture(256) };
 
   // the bridge's frame in the world: north end just off the right of the view, running away to the left
   const G = new Group();
@@ -45,8 +56,10 @@ function build(ctx) {
   const gw = grilleWindows(B.grilles, U);
   B.brick = mergeGeometries([B.brick, gw.reveal]); G.add(gw.glass);
   const towerX = [-3.5, B.L.piers[2].c];
-  const brick = new Mesh(B.brick, masonryMaterial(tex, U));
-  const tower = new Mesh(B.tower, masonryMaterial(tex, U, { tower: true, towerX }));
+  // the slit in each tower faces a little to the left of us, as in the photos
+  const camL = G.worldToLocal(VIEWS.wide.pos.clone()), slitAng = towerX.map((x) => Math.atan2(camL.z - 0.95, camL.x - x) - 0.35);
+  const brick = new Mesh(B.brick, masonryMaterial(tex, U, { L: B.L, bays: B.bays }));
+  const tower = new Mesh(B.tower, masonryMaterial(tex, U, { tower: true, towerX, slitAng }));
   for (const m of [brick, tower]) { m.castShadow = m.receiveShadow = true; G.add(m); }
 
   // the riverside around it
@@ -65,7 +78,11 @@ function build(ctx) {
   // the river: a real mirror
   const stars = [];
   scene.traverse((o) => { if (o.isPoints && o.geometry.attributes.position.count > 5000) stars.push(o); });
-  const river = water(renderer, tex.noise, U, () => stars); scene.add(river.mesh);
+  const river = water(renderer, tex.noise, U, () => stars, G.matrixWorld.clone().invert()); scene.add(river.mesh);
+
+  // a broken cloud layer, as in most photos of the bridge
+  const sky = cloudLayer(tex.noise, sunDir); scene.add(sky.mesh);
+  let sunShrunk = false;
 
   // sunlight with shadows (static, drawn once): fitted around the bridge
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -97,10 +114,12 @@ function build(ctx) {
     sky: { ndc: SUN_NDC },
     flock: { yMin: 18, yMax: 40, zMin: -150, zMax: -70 },
     update(t, dt, camera) {
-      river.update(t); T3.uniforms.uTime.value = t; folk.update(t);
-      // narrow (phone) screens: turn toward the near spans and the tower so the bridge fills the frame
-      const pan = MathUtils.clamp((1.05 - camera.aspect) / 0.6, 0, 1) * 13 * Math.PI / 180;
-      if (pan > 0) camera.rotateY(-pan);
+      river.update(t); T3.uniforms.uTime.value = t; folk.update(t); sky.update(t, camera);
+      if (!sunShrunk) { // the engine's sun disc reads too large against this soft sky: draw it at about the sun's real size
+        sunShrunk = true;
+        scene.traverse((o) => { const r = o.isMesh && o.geometry.parameters && o.geometry.parameters.radius; if (r && Math.abs(r - 700 * Math.tan(0.6 * Math.PI / 180)) < 0.01) o.geometry.scale(0.62, 0.62, 0.62);
+          if (o.isSprite && o.material.color.getHex() === 0xfff0cf) o.material.color.setHex(0x8a7a60); }); // and its glare softer
+      }
     },
     applyColors(col, night) {
       U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.35, 1.0);
@@ -108,7 +127,7 @@ function build(ctx) {
       scene.fog.color.copy(C.haze); scene.fog.density = MathUtils.lerp(0.0021, 0.0014, night);
       C.sunCol.copy(C.sunDay).lerp(C.moon, night);
       river.colors(col, night, C.haze, MathUtils.lerp(0.0021, 0.0014, night), C.sunCol);
-      lp.set(U.uLamp.value);
+      lp.set(U.uLamp.value); sky.colors(night, C.haze);
       mtn.mat.color.copy(C.rock).lerp(C.haze, 0.62).lerp(new Color('#0c1220'), night * 0.85);
       const { hemi, back, key } = lights;
       sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.6, 0.55, night);
