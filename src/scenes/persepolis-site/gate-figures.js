@@ -26,19 +26,28 @@ const rb = (x0, x1, y0, y1, z0, z1, o = {}) => box([(x0 + x1) / 2, (y0 + y1) / 2
 function body(o = {}) {
   const P = [], L = o.long ?? 0, W = o.wide ?? 0.92;
   // the barrel and the forepart: square in section, the corners rounded off, the back level
-  P.push(rb(-5.0 - L, -1.0, 1.9, 3.38, -W, W, { rr: 0.62, k: 0.3 }));
-  P.push(rb(-1.75, 0.02, 1.82, 3.5, -0.86, 0.86, { rr: 0.42, k: 0.25 }));                    // chest, upright in front
-  P.push(ell([-1.5, 2.85, 0], [0.75, 0.68, 0.97], { k: 0.3, rough: 0.012, rf: 3.2 }));                    // shoulders
-  P.push(ell([-4.3 - L, 2.75, 0], [0.8, 0.72, 0.97], { k: 0.3, rough: 0.012, rf: 3.2 }));             // haunches
+  // (pass 3: the forms under the breakage are rounded, the photos from the NW and SW: a barrel round in section,
+  // the chest a swelling curve forward and down, the shoulder and haunch muscles standing out over the legs)
+  P.push(rb(-4.9 - L, -1.1, 2.0, 3.3, -W + 0.12, W - 0.12, { rr: 0.6, k: 0.45 }));
+  P.push(ell([-3.0 - L / 2, 2.66, 0], [2.05 + L / 2, 0.8, W + 0.02], { k: 0.35, rough: 0.012, rf: 3.2 }));         // the barrel, round
+  P.push(rb(-1.7, -0.2, 1.9, 3.45, -0.8, 0.8, { rr: 0.55, k: 0.35 }));                       // the chest's core
+  P.push(ell([-0.62, 2.62, 0], [0.66, 0.92, 0.88], { k: 0.4, rough: 0.012, rf: 3.2 }));      // the chest swelling forward
+  P.push(ell([-0.3, 2.05, 0], [0.32, 0.36, 0.42], { k: 0.25 }));                              // the dewlap's fold low on the chest
+  for (const s of [-1, 1]) {
+    P.push(ell([-1.35, 2.75, s * 0.52], [0.72, 0.66, 0.5], { k: 0.3, rough: 0.012, rf: 3.2 }));        // shoulder muscle
+    P.push(ell([-1.0, 2.15, s * 0.5], [0.42, 0.5, 0.38], { k: 0.25 }));                                // the forearm's top, the elbow
+    P.push(ell([-4.35 - L, 2.72, s * 0.52], [0.82, 0.74, 0.5], { k: 0.3, rough: 0.012, rf: 3.2 }));    // haunch
+    P.push(ell([-4.55 - L, 2.05, s * 0.45], [0.45, 0.6, 0.36], { k: 0.25 }));                          // thigh
+  }
   // the fringe of curls along the belly, from the forelegs to the flank, cut against the body (not hanging below)
   P.push(rb(-4.1 - L, -0.9, 1.84, 2.1, -0.86, 0.86, { rr: 0.1, k: 0.1, reg: 1 }));
   // forelegs: stiff square posts, the knee ring, the cannon, the fetlock ring, the hoof
   for (const s of [-1, 1]) {
     const z = s * 0.42, fx = o.fore ?? 0;
     P.push(cap([-0.42 + fx, 2.15, z], [-0.38 + fx, 1.3, z], 0.33, 0.25, { k: 0.12, rough: 0.012, rf: 3.2 }));   // forearm, tapering to the knee
-    P.push(rb(-0.65 + fx, -0.12 + fx, 1.1, 1.3, z - 0.25, z + 0.25, { rr: 0.1, k: 0.12 }));   // knee
-    P.push(rb(-0.6 + fx, -0.16 + fx, 0.42, 1.12, z - 0.21, z + 0.21, { rr: 0.1, k: 0.05 }));  // cannon
-    P.push(rb(-0.62 + fx, -0.14 + fx, 0.28, 0.44, z - 0.22, z + 0.22, { rr: 0.1, k: 0.12 })); // fetlock
+    P.push(ell([-0.39 + fx, 1.2, z], [0.28, 0.17, 0.26], { k: 0.12 }));                       // knee
+    P.push(cap([-0.38 + fx, 1.12, z], [-0.38 + fx, 0.45, z], 0.2, 0.18, { k: 0.08 }));          // cannon
+    P.push(ell([-0.36 + fx, 0.37, z], [0.25, 0.12, 0.23], { k: 0.1 }));                        // fetlock
     P.push(rb(-0.62 + fx, -0.02 + fx, 0.0, 0.3, z - 0.22, z + 0.22, { rr: 0.06, k: 0.04, reg: 8 }));   // hoof
   }
   // the web of stone left between the forelegs, set back
@@ -46,9 +55,9 @@ function body(o = {}) {
   // hind legs in a stride: the near (passage) one set back, the far one forward
   for (const [z, hx] of [[0.42, -4.6 - L], [-0.42, -4.05 - L]]) {
     P.push(cap([hx + 0.25, 2.7, z], [hx - 0.05, 1.45, z], 0.42, 0.26, { k: 0.15, rough: 0.012, rf: 3.2 }));   // thigh, gaskin
-    P.push(rb(hx - 0.3, hx + 0.12, 1.15, 1.5, z - 0.21, z + 0.21, { rr: 0.1, k: 0.05 }));               // hock
-    P.push(rb(hx - 0.2, hx + 0.18, 0.42, 1.25, z - 0.19, z + 0.19, { rr: 0.09, k: 0.05 }));            // cannon
-    P.push(rb(hx - 0.22, hx + 0.24, 0.28, 0.44, z - 0.22, z + 0.22, { rr: 0.08, k: 0.04 }));
+    P.push(ell([hx - 0.08, 1.33, z], [0.24, 0.2, 0.21], { k: 0.1 }));                                  // hock
+    P.push(cap([hx, 1.25, z], [hx, 0.45, z], 0.18, 0.16, { k: 0.06 }));                                // cannon
+    P.push(ell([hx + 0.01, 0.37, z], [0.24, 0.12, 0.22], { k: 0.08 }));
     P.push(rb(hx - 0.2, hx + 0.36, 0.0, 0.3, z - 0.21, z + 0.21, { rr: 0.06, k: 0.04, reg: 8 }));
   }
   // the tail down the rump to a tassel of curls
@@ -62,14 +71,16 @@ function body(o = {}) {
 // the foot of the neck, the curl apron down the chest. The broken top and the lost blocks are cut in damage().
 export function bullPrims() {
   const P = body();
-  P.push(rb(-1.6, 0.05, 3.0, 5.3, -0.86, 0.86, { rr: 0.25, k: 0.3 }));            // neck, as wide as the chest
-  P.push(rb(-0.95, 0.3, 3.8, 5.45, -0.8, 0.8, { rr: 0.2, k: 0.2 }));              // head (the face is cut off)
+  P.push(rb(-1.6, 0.0, 3.0, 5.2, -0.82, 0.82, { rr: 0.5, k: 0.35 }));             // neck, as wide as the chest, rounded
+  P.push(ell([-0.75, 3.55, 0], [0.85, 0.7, 0.86], { k: 0.35 }));                   // the neck's swell over the chest
+  P.push(rb(-0.95, 0.3, 3.8, 5.45, -0.78, 0.78, { rr: 0.4, k: 0.25 }));           // head (the face is cut off)
+  P.push(ell([-0.45, 4.9, 0], [0.7, 0.62, 0.8], { k: 0.3 }));                      // the poll and brow, domed
   P.push(rb(-0.05, 0.1, 1.95, 3.2, -0.36, 0.36, { rr: 0.04, k: 0.04, reg: 1 }));   // the apron of curls
   P.push(rb(-1.65, 0.06, 3.4, 3.54, -0.89, 0.89, { rr: 0.05, k: 0.03, reg: 6 }));  // collar of rosettes
   // the band of curls round the back of the head and down the mane, both faces
   for (const s of [-1, 1]) for (let i = 0; i < 7; i++) {
-    const a0 = Math.PI * (0.62 + i * 0.09), a1 = Math.PI * (0.62 + (i + 1) * 0.09), c = [-0.35, 4.25], r = 0.82;
-    P.push(cap([c[0] + Math.cos(a0) * r, c[1] + Math.sin(a0) * r, s * 0.7], [c[0] + Math.cos(a1) * r, c[1] + Math.sin(a1) * r, s * 0.7], 0.11, 0.11, { k: 0.04, reg: 1 }));
+    const a0 = Math.PI * (0.62 + i * 0.09), a1 = Math.PI * (0.62 + (i + 1) * 0.09), c = [-0.35, 4.25], r = 0.78;
+    P.push(cap([c[0] + Math.cos(a0) * r, c[1] + Math.sin(a0) * r, s * 0.66], [c[0] + Math.cos(a1) * r, c[1] + Math.sin(a1) * r, s * 0.66], 0.1, 0.1, { k: 0.05, reg: 1 }));
   }
   return P;
 }
@@ -146,12 +157,16 @@ export function damage(kind, which) {
   const D = [];
   if (kind === 'bull') {
     // breaks as rough cuts: a box with a ragged face (cut = box in the figure frame, rough amplitude)
-    const cutB = (x0, x1, y0, y1, z0, z1, rough = 0.06, rf = 3.5) => D.push({ ...rb(x0, x1, y0, y1, z0, z1, { rr: 0.05, k: 0.04, rough, rf }), op: 's', reg: 9 });
-    // the face and the muzzle sheared off nearly flush with the chest, upright and ragged
-    cutB(0.08, 1.2, 3.55, 5.6, -1.0, 1.0, 0.09, 2.6);
+    // (rounded and ragged: a break in stone follows no straight line except along a joint)
+    const cutB = (x0, x1, y0, y1, z0, z1, rough = 0.06, rf = 3.5) => D.push({ ...rb(x0, x1, y0, y1, z0, z1, { rr: Math.min(0.25, (x1 - x0) * 0.3, (y1 - y0) * 0.3, (z1 - z0) * 0.3), k: 0.08, rough: Math.max(rough, 0.09), rf: Math.min(rf, 2.6) }), op: 's', reg: 9 });
+    // the face and the muzzle sheared off: the break leans back as it rises (photos from the NW and the SW: flush with
+    // the chest at the foot of the neck, ~0.6 m back at the poll), rough and set back, the head's mass ending in it,
+    // nothing left overhanging it
+    { const a = (19 + which * 4) * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), p0 = [0.08, 3.65], dep = 0.8;
+      D.push({ t: 'box', c: [p0[0] + ca * dep, p0[1] + sa * dep, 0], h: [dep, 2.4, 1.2], m: rotZ(a), rr: 0.05, k: 0.1, rough: 0.09, rf: 2.4, op: 's', reg: 9 }); }
     // the top: a big rough broken mass, the horns, ears and poll gone, lower at the front
-    cutB(-0.6, 1.0, 5.0, 6.2, -1.0, 1.0, 0.2, 1.8); cutB(-1.9, -0.5, 5.25 - which * 0.15, 6.2, -1.0, 1.0, 0.18, 2.0);
-    cutB(-0.3, 0.9, 4.1 + which * 0.2, 4.7, -0.2 - which * 0.6, 0.6 - which * 0.4, 0.12, 2.6);   // a deep gouge in the brow
+    D.push({ ...ell([0.2, 6.0, 0], [0.95, 0.95, 1.3], { rough: 0.2, rf: 1.8 }), k: 0.15, op: 's', reg: 9 });
+    D.push({ ...ell([-1.3, 6.25 - which * 0.15, 0], [0.85, 0.95, 1.3], { rough: 0.18, rf: 2.0 }), k: 0.15, op: 's', reg: 9 });
     cutB(-1.0, 0.3, 4.3, 5.6, 0.45, 1.1, 0.08, 3); cutB(-1.0, 0.3, 4.45, 5.6, -1.1, -0.5, 0.08, 3);
     // blocks lost along the course joints (local 1.13, 2.25, 3.38, 4.48): corners and edges of whole courses
     if (which === 0) {

@@ -31,10 +31,10 @@ const MOON = (() => { const b = MathUtils.degToRad(150), e = MathUtils.degToRad(
 // north of the paved entrance walk, eye height; turned 14° right of square-on and tilted 12° up, a 55° horizontal
 // lens (the photo's compact camera): the wall sits low and wide across the frame under a big sky, the stair's
 // south flight rising to the right, its north flight to the left, the bottom landing left of the centre
-const CAM = { pos: [-70, ST.yPlain + 1.6, -10], look: [-70 + 94.7, ST.yPlain + 1.6 + 20.8, -10 + 24.3], fov: 36.4 };
+const CAM = { pos: [-100.2, ST.yPlain + 1.6, 40.6], look: [-100.2 + 95.07, ST.yPlain + 1.6 + 12.19, 40.6 - 28.52], fov: 25.1 };
 // a phone (portrait): the narrow frame cannot hold both flights from the plaza, so it stands north of the axis and
 // looks along the south flight, its stepped parapet rising across the frame from the bottom landing and its merlons
-const PHONE = { pos: [-31, ST.yPlain + 1.6, -7], look: [0, -7.4, 13] };
+const PHONE = { pos: [-62, ST.yPlain + 1.6, 32], look: [38.9, 9, 0] };
 
 function build(ctx) {
   const t0 = performance.now(), times = {};

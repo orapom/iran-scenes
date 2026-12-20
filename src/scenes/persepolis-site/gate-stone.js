@@ -29,13 +29,19 @@ export const GATE_LAMP_GLSL = `
       acc += max(dot(l, Nw), 0.0) * beam * L.w / d2;
     }
     return vec3(acc);
-  }`;
+  }
+  // the gate's floodlights are whiter than the plaza's sodium wash (night photos: grey-pink legs, honey tops, not one
+  // orange): the site's lamp colour taken 25% toward a 3000 K white (more would part it from the wall seen from the plaza, lv-night-10250), at the same luminance
+  vec3 gateLampCol() { vec3 c = mix(lampCol, vec3(1.0, 0.72, 0.45), 0.25); return c * dot(lampCol, vec3(0.2126, 0.7152, 0.0722)) / dot(c, vec3(0.2126, 0.7152, 0.0722)); }`;
 
 const COMMON = `
   uniform sampler2D nTex; uniform float gSeed; uniform float courseY[12];
   varying vec3 vWp; varying vec3 vOp; varying vec3 vOn; varying vec3 vM0; varying vec3 vM1; varying vec3 vM2;
   #ifdef HAS_F
     varying vec4 vF; varying float vB;
+  #endif
+  #ifdef HAS_K
+    varying float vK;
   #endif
   #ifdef HAS_REG
     varying float vReg;
@@ -105,6 +111,9 @@ export function gateMaterial(mode, opts = {}) {
       #ifdef HAS_F
         attribute vec4 aF; attribute float aB; varying vec4 vF; varying float vB;
       #endif
+      #ifdef HAS_K
+        attribute float aK; varying float vK;
+      #endif
       #ifdef HAS_REG
         attribute float aReg; varying float vReg;
       #endif`)
@@ -117,6 +126,9 @@ export function gateMaterial(mode, opts = {}) {
       vOp = transformed; vOn = objectNormal;
       #ifdef HAS_F
         vF = aF; vB = aB;
+      #endif
+      #ifdef HAS_K
+        vK = aK;
       #endif
       #ifdef HAS_REG
         vReg = aReg;
@@ -132,21 +144,42 @@ export function gateMaterial(mode, opts = {}) {
         gp = vec2(vWp.x * 0.7 + vWp.z * 0.7, vWp.y);   // the figures: the jamb's own grain, continuous over the curves
       #endif
       gp += vec2(gSeed * 3.7, gSeed * 1.3);
-      vec4 n1 = NZ(gp * 0.021), n2 = NZ(gp * 0.09 + 0.31), n3 = NZ(gp * 0.37 + 0.77), n4 = NZ(gp * vec2(0.11, 0.022) + 0.5), n5 = NZ(gp * 1.7 + 0.13);
-      float bid = 0.5;
+      vec4 n1 = NZ(gp * 0.021), n2 = NZ(gp * 0.09 + 0.31), n3 = NZ(gp * 0.37 + 0.77), n4 = NZ(gp * vec2(0.11, 0.022) + 0.5), n5 = nearK > 0.0 ? NZ(gp * 1.7 + 0.13) : vec4(0.5);   // fine grain only close up
+      float bid = 0.5, brk = 0.0;
       #ifdef HAS_F
-        bid = h1(vB * 1.37 + gSeed);
+        brk = step(vB, -0.5);                                  // a face opened by a break (gate-ruin.js)
+        bid = h1((vB < -0.5 ? -vB - 1.0 : vB) * 1.37 + gSeed);
+      #endif
+      float wearK = 0.0;
+      #ifdef HAS_K
+        // how far the weather has eaten into the block here (gate-ruin.js): deep bites are fresh breaks
+        wearK = smoothstep(0.03, 0.1, vK);
+        brk = max(brk, smoothstep(0.08, 0.22, vK + (NZ(vWp.xy * 1.3 + vWp.zz * 0.7).r - 0.5) * 0.08));
       #endif
       // grey limestone, honey where the crust has flaked off in sheets, a rust-orange stain in broad washes and
       // streaks down the faces, dark grey crust where the rain does not wash it
       float tone = 0.92 + 0.12 * (bid - 0.5) + (n2.r - 0.5) * 0.18 + (n3.g - 0.5) * 0.1;
       vec3 c = vec3(0.60, 0.585, 0.56) * tone;
       float flake = smoothstep(0.42, 0.58, n1.r * 0.6 + n2.g * 0.4 + (bid - 0.5) * 0.15);
-      c = mix(c, vec3(0.78, 0.6, 0.42) * (0.92 + 0.16 * n3.b), flake * 0.8);
+      c = mix(c, vec3(0.78, 0.6, 0.42) * (0.92 + 0.16 * n3.b), flake * 0.6);
       float rust = smoothstep(0.5, 0.8, n4.r * 0.6 + n1.b * 0.5) * (0.6 + 0.4 * n2.a);
       c = mix(c, vec3(0.78, 0.5, 0.27), rust * 0.55);
       float crust = smoothstep(0.55, 0.85, n1.a * 0.6 + n3.r * 0.4) * (1.0 - flake * 0.6);
       c = mix(c, vec3(0.36, 0.35, 0.34), crust * 0.5);
+      float hi = smoothstep(2.0, 9.0, vWp.y);
+      #if defined(MODE_BLOCK) || defined(MODE_CARVE)
+        // whole sheets of the grey skin gone from some blocks, honey-orange beneath (the photos: the upper jambs
+        // and their arrises mostly honey, the lower faces and the sheltered parts grey)
+        float sheet = smoothstep(0.5, 0.62, bid * 0.55 + n2.g * 0.45 + hi * 0.12) * (0.55 + 0.45 * n1.g);
+        c = mix(c, vec3(0.76, 0.6, 0.43) * (0.92 + 0.16 * n3.b), sheet * 0.45);
+        // the breaks: fresh-looking honey and orange, rougher, a little darker in their hollows
+        c = mix(c, vec3(0.76, 0.6, 0.43) * (0.9 + 0.16 * n3.b), wearK * 0.45);   // worn arrises: the skin gone
+        c = mix(c, vec3(0.80, 0.56, 0.33) * (0.82 + 0.3 * n3.r) * (0.9 + 0.15 * n2.b), brk * 0.85);
+        // dark streaks of run-off from the broken tops down the faces, long and narrow, fading downward
+        { float sx = NZ(vec2(gp.x * 0.9, 0.37)).r, sl = NZ(vec2(gp.x * 0.23 + 0.5, 0.71)).g;
+          float run = smoothstep(0.58, 0.8, sx) * smoothstep(9.5 - sl * 7.0, 11.0, vWp.y + n2.r * 1.5);
+          c *= 1.0 - 0.32 * run * (1.0 - abs(On.y)) * (1.0 - brk * 0.5); }
+      #endif
       // streaks: run-off down the faces
       float streak = smoothstep(0.62, 0.9, NZ(vec2(gp.x * 0.35, vWp.y * 0.018) + 0.2).b);
       c *= 1.0 - 0.18 * streak * (1.0 - abs(On.y));
@@ -165,10 +198,19 @@ export function gateMaterial(mode, opts = {}) {
           float e = 1.0 - smoothstep(0.0, chip + fw, jd);
           c = mix(c, c * vec3(1.06, 1.02, 0.96), e * 0.35);
           float lineK = (1.0 - smoothstep(0.004, 0.004 + fw * 1.2, jd));
-          c *= 1.0 - 0.55 * lineK - 0.12 * (1.0 - smoothstep(0.0, 0.03 + fw, jd));
+          // the beds (horizontal joints) read; the upright joints are tight and faint (photos from the NW and SW)
+          float jw = 0.5 + 0.5 * step(ev, eu);
+          c *= 1.0 - (0.4 * lineK + 0.09 * (1.0 - smoothstep(0.0, 0.03 + fw, jd))) * jw;
           // the arris rounded: tilt the normal toward the nearer edge
           vec2 dir = eu < ev ? vec2(vF.x < vF.z - vF.x ? -1.0 : 1.0, 0.0) : vec2(0.0, vF.y < vF.w - vF.y ? -1.0 : 1.0);
-          float s = (1.0 - smoothstep(0.0, chip * 1.8 + 0.01, jd)); bumpN.xy += dir * s * 0.6; }
+          float s = (1.0 - smoothstep(0.0, chip * 1.8 + 0.01, jd)); bumpN.xy += dir * s * 0.6 * (1.0 - 0.7 * wearK);
+          // the joints eroded: a wider dark band along the block's edges, wider up high where the weather is worse
+          float er = 0.025 + 0.06 * smoothstep(0.45, 0.8, n2.b * 0.6 + n5.a * 0.4) * (0.5 + hi);
+          c *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, er + fw, jd)) * (1.0 - brk);
+          // a break's surface: conchoidal, rough
+          if (brk > 0.5) { vec4 b1 = NZ(gp * 1.9 + 0.43), b2 = NZ(gp * 6.3 + 0.19);
+            bumpN.xy += (b1.rg - 0.5) * 1.6 + (b2.ba - 0.5) * 0.9 * nearK;
+            c *= 1.0 - 0.18 * smoothstep(0.55, 0.8, b1.b); } }
       #endif
       #if defined(MODE_CARVE) || defined(MODE_COLUMN)
         // the courses' joints run through the figures and the drums
@@ -183,12 +225,15 @@ export function gateMaterial(mode, opts = {}) {
           c *= 1.0 - 0.5 * (1.0 - smoothstep(0.003, 0.003 + fw * 1.2, dy)) - 0.1 * (1.0 - smoothstep(0.0, chip + fw, dy)); }
       #endif
       // cracks: thin dark lines where two noise fields meet, mostly upright
-      { float cr = abs(NZ(vec2(gp.x * 0.5, gp.y * 0.12) + 0.61).g - 0.5); float crk = (1.0 - smoothstep(0.0, 0.006 + fw * 0.6, cr)) * smoothstep(0.55, 0.7, n2.b);
+      if (fw < 0.06) { float cr = abs(NZ(vec2(gp.x * 0.5, gp.y * 0.12) + 0.61).g - 0.5); float crk = (1.0 - smoothstep(0.0, 0.006 + fw * 0.6, cr)) * smoothstep(0.55, 0.7, n2.b);
         c *= 1.0 - 0.45 * crk * (1.0 - smoothstep(0.01, 0.06, fw)); }
       #ifdef HAS_REG
         // the carving: the pattern of the region, blended over the three planes of the figure's frame
         { float reg = floor(vReg + 0.5);
-          if (reg > 0.5 && reg < 7.5) {
+          // the relief fades out with distance (the shading stays); beyond ~3.5 cm a pixel it is not drawn at all
+          float vis = 1.0 - smoothstep(0.01, 0.035, fw);
+          if (reg > 0.5 && reg < 7.5 && vis < 0.001) { c *= 0.92; rough = 0.9; }
+          else if (reg > 0.5 && reg < 7.5) {
             vec3 w = pow(an, vec3(4.0)); w /= (w.x + w.y + w.z);
             float e = 0.008, hC = 0.0; vec3 g = vec3(0.0);
             // the x-plane (zy), the z-plane (xy), the y-plane (xz)
@@ -199,7 +244,6 @@ export function gateMaterial(mode, opts = {}) {
             if (w.y > 0.02) { vec2 p = vOp.xz; float h0 = pattern(reg, p, vOp), hu = pattern(reg, p + vec2(e, 0.0), vOp + vec3(e, 0.0, 0.0)), hv = pattern(reg, p + vec2(0.0, e), vOp + vec3(0.0, 0.0, e));
               hC += h0 * w.y; g += vec3(hu - h0, 0.0, hv - h0) / e * w.y; }
             float depth = reg < 2.5 && reg > 1.5 ? 0.012 : 0.018;       // relief depth (m)
-            float vis = 1.0 - smoothstep(0.01, 0.05, fw);              // fades out with distance (the shading stays)
             bumpN -= g * depth * vis * 1.0;
             c *= mix(0.62, 1.04, hC) * vis + (1.0 - vis) * 0.92;      // deep between the curls, light on their tops
             rough = 0.9;
@@ -215,10 +259,11 @@ export function gateMaterial(mode, opts = {}) {
           // the rough, pitted skin: big mottling and a pocked normal close up
           float mott = smoothstep(0.35, 0.75, n2.a * 0.6 + n3.r * 0.4);
           c *= 0.9 + 0.18 * mott;
-          vec4 q1 = NZ(gp * 2.3 + vOp.zz * 0.7 + 0.21), q2 = NZ(gp * 7.1 + 0.47);
           float nk = 1.0 - smoothstep(0.006, 0.04, fw);
-          bumpN += ((q1.rgb - 0.5) * 0.55 + (q2.gba - 0.5) * 0.35 * nk) * (0.4 + 0.6 * nk);
-          c *= 1.0 - 0.07 * smoothstep(0.62, 0.8, q2.r) * nk; }
+          if (fw < 0.03) { vec4 q1 = NZ(gp * 2.3 + vOp.zz * 0.7 + 0.21), q2 = NZ(gp * 7.1 + 0.47);   // a pocked skin: not from afar
+            float fk = 1.0 - smoothstep(0.02, 0.03, fw);
+            bumpN += ((q1.rgb - 0.5) * 0.55 + (q2.gba - 0.5) * 0.35 * nk) * (0.4 + 0.6 * nk) * fk;
+            c *= 1.0 - 0.07 * smoothstep(0.62, 0.8, q2.r) * nk; } }
       #endif
       #ifdef MODE_INSCR
         // rows of signs: three panels side by side (u in metres along, v down from the top), ruled lines between
@@ -259,10 +304,11 @@ export function gateMaterial(mode, opts = {}) {
         normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
       }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        if (lampK > 0.001) { vec3 Nw = normalize((vec4(normal, 0.0) * viewMatrix).xyz); reflectedLight.directDiffuse += material.diffuseColor * lampCol * gateLamps(vWp, Nw) * lampK; }`);
+        if (lampK > 0.001) { vec3 Nw = normalize((vec4(normal, 0.0) * viewMatrix).xyz); reflectedLight.directDiffuse += material.diffuseColor * gateLampCol() * gateLamps(vWp, Nw) * lampK; }`);
   };
   m.defines = { ['MODE_' + mode.toUpperCase()]: 1 };
   if (mode === 'block' || mode === 'column' || mode === 'inscr') m.defines.HAS_F = 1;
+  if (mode === 'block') m.defines.HAS_K = 1;
   if (mode === 'carve') m.defines.HAS_REG = 1;
   m.customProgramCacheKey = () => 'gate-' + mode;
   m.userData.u = u;

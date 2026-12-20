@@ -85,8 +85,8 @@ function workerMain() {
     // places (blocks' arrises lost), cut only into the skin so the courses stay one stone
     if (job.joints) for (let i = 0; i < job.joints.length; i++) {
       const yj = job.joints[i], dy = Math.abs(y - yj); if (dy > 0.2) continue;
-      const w = 0.008 + 0.09 * Math.max(0, vnoise(x * 1.6 + i * 7, yj, z * 1.6) * 2.2 - 0.25) + 0.03 * Math.max(0, vnoise(x * 6, y * 2, z * 6));
-      d = Math.max(d, Math.min(w - dy, d + 0.12));
+      const w = 0.006 + 0.045 * Math.max(0, vnoise(x * 1.6 + i * 7, yj, z * 1.6) * 2.2 - 0.35) + 0.015 * Math.max(0, vnoise(x * 6, y * 2, z * 6));
+      d = Math.max(d, Math.min(w - dy, d + 0.06));
     }
     if (job.vj) for (let i = 0; i < job.vj.length; i++) {
       const [ya, yb, xj] = job.vj[i]; if (y < ya - 0.05 || y > yb + 0.05) continue;

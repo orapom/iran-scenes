@@ -27,6 +27,7 @@ import { lampU } from './stone.js';
 import { gateGroundMaterial, glassMaterial } from './gate-ground.js';
 import { columnParts } from './gate-column.js';
 import { sculpt } from './gate-sculpt.js';
+import { ruinJamb } from './gate-ruin.js';
 import { bullPrims, manBullPrims, doubleBullPrims, damage, mirrorZ } from './gate-figures.js';
 
 // ------------------------------------------------------------------ the plan (terrace frame; PLAN.md part 2)
@@ -50,14 +51,15 @@ const VJ = [[0, 1.13, -2.3], [1.13, 2.25, -2.6], [2.25, 3.38, -1.3], [2.25, 3.38
 
 // ------------------------------------------------------------------ geometry with the block shader's attributes
 class BB {
-  constructor() { this.p = []; this.n = []; this.f = []; this.b = []; }
+  constructor() { this.p = []; this.n = []; this.f = []; this.b = []; this.k = []; }
   // a quad with its normal; u, v on the face along T (horizontal) and B (up, or -z on a top face)
-  quad(c, N, bid) {
+  quad(c, N, bid, ref = c) {
     const T = Math.abs(N[1]) > 0.9 ? [1, 0, 0] : norm3(cross([0, 1, 0], N)), B = cross(N, T);
-    const us = c.map((p) => dot(p, T)), vs = c.map((p) => dot(p, B)), u0 = Math.min(...us), v0 = Math.min(...vs), W = Math.max(...us) - u0, H = Math.max(...vs) - v0;
+    const us = c.map((p) => dot(p, T)), vs = c.map((p) => dot(p, B)), ru = ref.map((p) => dot(p, T)), rv = ref.map((p) => dot(p, B));
+    const u0 = Math.min(...ru), v0 = Math.min(...rv), W = Math.max(...ru) - u0, H = Math.max(...rv) - v0;
     // wind counter-clockwise about N
     const e1 = sub(c[1], c[0]), e2 = sub(c[2], c[0]), order = dot(cross(e1, e2), N) >= 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
-    for (const i of order) { this.p.push(...c[i]); this.n.push(...N); this.f.push(us[i] - u0, vs[i] - v0, W, H); this.b.push(bid); }
+    for (const i of order) { this.p.push(...c[i]); this.n.push(...N); this.f.push(us[i] - u0, vs[i] - v0, W, H); this.b.push(bid); this.k.push(0); }
   }
   box(x0, x1, y0, y1, z0, z1, bid = 0, skip = '') {
     const P = (x, y, z) => [x, y, z];
@@ -68,10 +70,21 @@ class BB {
     if (!skip.includes('pz')) this.quad([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], [0, 0, 1], bid);
     if (!skip.includes('nz')) this.quad([P(x0, y0, z0), P(x0, y1, z0), P(x1, y1, z0), P(x1, y0, z0)], [0, 0, -1], bid);
   }
+  // one face of a cell of a carved block (gate-ruin.js); (u, v) taken on the block's whole face F = {x, y, z}
+  cellFace(f, x0, x1, y0, y1, z0, z1, F, bid) {
+    const P = (x, y, z) => [x, y, z], [X0, X1] = F.x, [Y0, Y1] = F.y, [Z0, Z1] = F.z;
+    if (f === 'px') this.quad([P(x1, y0, z0), P(x1, y1, z0), P(x1, y1, z1), P(x1, y0, z1)], [1, 0, 0], bid, [P(x1, Y0, Z0), P(x1, Y1, Z1)]);
+    else if (f === 'nx') this.quad([P(x0, y0, z0), P(x0, y0, z1), P(x0, y1, z1), P(x0, y1, z0)], [-1, 0, 0], bid, [P(x0, Y0, Z0), P(x0, Y1, Z1)]);
+    else if (f === 'py') this.quad([P(x0, y1, z0), P(x0, y1, z1), P(x1, y1, z1), P(x1, y1, z0)], [0, 1, 0], bid, [P(X0, y1, Z0), P(X1, y1, Z1)]);
+    else if (f === 'ny') this.quad([P(x0, y0, z0), P(x1, y0, z0), P(x1, y0, z1), P(x0, y0, z1)], [0, -1, 0], bid, [P(X0, y0, Z0), P(X1, y0, Z1)]);
+    else if (f === 'pz') this.quad([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], [0, 0, 1], bid, [P(X0, Y0, z1), P(X1, Y1, z1)]);
+    else this.quad([P(x0, y0, z0), P(x0, y1, z0), P(x1, y1, z0), P(x1, y0, z0)], [0, 0, -1], bid, [P(X0, Y0, z0), P(X1, Y1, z0)]);
+  }
   build() {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(this.n, 3));
     g.setAttribute('aF', new Float32BufferAttribute(this.f, 4)); g.setAttribute('aB', new Float32BufferAttribute(this.b, 1));
+    g.setAttribute('aK', new Float32BufferAttribute(this.k, 1));
     g.computeBoundingSphere(); return g;
   }
 }
@@ -91,38 +104,31 @@ export function gate(M) {
 
   // ---------------------------------------------------------------- the jambs: ashlar courses, the tops as broken today
   const blocks = new BB(); let bid = 1;
-  // one jamb: x0..x1 deep, z0..z1 wide; tops: the height each part reaches (broken), along x in steps
-  const jamb = (x0, x1, z0, z1, top) => {
-    for (let i = 0; i < COURSES.length - 1; i++) {
-      const y0 = COURSES[i], y1 = COURSES[i + 1];
-      // the course in 1-3 blocks along its depth
-      const n = R() < 0.3 ? 2 : R() < 0.7 ? 3 : 4, cuts = [x0];
-      for (let k = 1; k < n; k++) cuts.push(x0 + (x1 - x0) * (k / n + (R() - 0.5) * 0.18));
-      cuts.push(x1);
-      for (let k = 0; k < n; k++) {
-        const a = cuts[k], b = cuts[k + 1], ym = top((a + b) / 2, (z0 + z1) / 2);
-        if (y0 >= ym - 0.05) continue;                    // this block is gone
-        const yt = Math.min(y1, ym), ins = () => R() * 0.012;
-        // a block broken at the top: its top face uneven (two steps)
-        if (yt < y1 - 0.05 && b - a > 1.2) {
-          const m = a + (b - a) * (0.35 + R() * 0.3), yt2 = Math.max(y0 + 0.15, yt - 0.2 - R() * 0.5);
-          blocks.box(a + ins(), m, y0, yt, z0 + ins(), z1 - ins(), bid); blocks.box(m, b - ins(), y0, yt2, z0 + ins(), z1 - ins(), bid);
-        } else blocks.box(a + ins(), b - ins(), y0, yt, z0 + ins(), z1 - ins(), bid);
-        // the top course today: a broken, uneven crown of smaller pieces
-        if (yt >= ym - 0.05 && yt < y1 + 0.01 && ym < 11.7) {
-          const k = 1 + Math.floor(R() * 2);
-          for (let j = 0; j < k; j++) { const w = 0.4 + R() * 0.7, xa = a + R() * Math.max(0.01, b - a - w), dz = (z1 - z0) * (0.3 + R() * 0.6), za = R() < 0.5 ? z0 : z1 - dz;
-            blocks.box(xa, xa + w, yt, yt + 0.25 + R() * 0.55, za, za + dz, bid + 500 + j); }
-        }
-        bid++;
-      }
-    }
+  // west jambs broken at ~9-11 m, the passage half standing higher than the outer half, the tops stepped in many
+  // pieces (photos from the SW, NW, S and the plaza); east jambs whole up to the lintel, their arrises worn
+  // where the colossi and the inscriptions are carved, the faces stay whole (no pockets, nothing laid proud)
+  const keepW = (x, y, f) => (f === 'passage' ? x < G.xWi - 0.3 && y < 9.4 : x < G.xWo + 0.5 && y < 7.3);
+  const keepE = (x, y, f) => (f === 'passage' ? x > G.xEi + 0.3 && y < 9.4 : x > G.xEo - 0.5 && y < 8.4);
+  const step = (x, pts) => { for (const [xa, v] of pts) if (x < xa) return v; return pts[pts.length - 1][1]; };
+  const TOPS = {
+    // [x limit, height] steps from the outer (west) end inward; inner = the passage half
+    W1: { inner: [[22.7, 9.95], [24.9, 10.55], [99, 9.75]], outer: [[22.9, 8.3], [24.3, 9.35], [99, 7.2]] },
+    W0: { inner: [[22.6, 11.7], [24.6, 11.05], [99, 10.1]], outer: [[22.8, 10.5], [24.0, 9.3], [99, 9.55]] },
+    E1: { inner: [[53.6, 11.2], [99, 11.77]], outer: [[52.6, 9.7], [53.6, 10.2], [99, 11.77]] },
+    E0: { inner: [[53.6, 11.6], [99, 11.77]], outer: [[52.4, 10.9], [53.6, 11.3], [99, 11.77]] },
   };
-  // west jambs broken at ~10.3 (S) and ~10.9 (N), the tops stepped; east jambs whole up to the lintel
+  // each doorway's jambs twice: weathered in fine detail for near, the same blocks coarser for far off (> 60 m)
+  const jambs = { W: [new BB(), new BB()], E: [new BB(), new BB()] };
   for (const s of [1, -1]) {
-    const z0 = s > 0 ? G.jIn : -G.jOut, z1 = s > 0 ? G.jOut : -G.jIn;
-    jamb(G.xWo, G.xWi, z0, z1, (x) => (s > 0 ? 10.3 : 10.9) - (x > 24.5 ? 0.9 + (s > 0 ? 0.4 : 0) : 0) - (x < 22.6 ? 0.45 : 0));
-    jamb(G.xEi, G.xEo, z0, z1, (x) => (x > 53.6 ? 11.77 : s > 0 ? 11.2 : 11.6));
+    const zP = s * G.jIn, zO = s * G.jOut, k = s > 0 ? 1 : 0;
+    const w = { x0: G.xWo, x1: G.xWi, zP, zO, courses: COURSES, keep: keepW, bid0: bid, ruin: 1, seed: 301 + k,
+      top: (x, inner) => step(x, TOPS['W' + k][inner ? 'inner' : 'outer']) };
+    ruinJamb(jambs.W[1], { ...w, fine: false }); bid = ruinJamb(jambs.W[0], w);
+    // the east jambs run outward along +x: their steps are given from the inner (west) end; the lintel covers their
+    // tops at 11.77 m
+    const e = { x0: G.xEi, x1: G.xEo, zP, zO, courses: COURSES, keep: keepE, bid0: bid, ruin: 0.55, seed: 401 + k, lid: G.lintel,
+      top: (x, inner) => step(x, TOPS['E' + k][inner ? 'inner' : 'outer']) };
+    ruinJamb(jambs.E[1], { ...e, fine: false }); bid = ruinJamb(jambs.E[0], e);
     // the plinths under the colossi: standing out 1.6 m before the jamb, the bulls' hooves on them
     const zc = s * G.figZ, pw = G.plinthW / 2;
     blocks.box(G.xWfig - 0.2, G.xWo + 4.2, 0, G.plinth, zc - pw, zc + pw, bid++);
@@ -176,6 +182,16 @@ export function gate(M) {
   blocks.box(48.6, 49.6, 0, 0.92, -11.0, -10.0, bid++);
   const jg = blocks.build();
   site.add(shadowy(new Mesh(jg, mBlock)));
+  // the jambs' near and far meshes; the shadow map (drawn on demand) is redrawn when a doorway changes level
+  for (const [key, xc] of [['W', (G.xWo + G.xWi) / 2], ['E', (G.xEi + G.xEo) / 2]]) {
+    const lod = new LOD(); lod.position.set(xc, 5, 0); site.add(lod);
+    let last = -1;
+    jambs[key].forEach((b, i) => {
+      const m = shadowy(new Mesh(b.build(), mBlock)); m.position.set(-xc, -5, 0);
+      m.onBeforeRender = (renderer) => { const c = lod.getCurrentLevel(); if (c !== last) { if (last >= 0) renderer.shadowMap.needsUpdate = true; last = c; } };
+      lod.addLevel(m, i ? 60 : 0);
+    });
+  }
 
   // the inscription panels on the passage faces above the colossi: three columns of signs (Elamite outermost, Old
   // Persian in the middle, Babylonian innermost), from 6.35 to 9.1 m, ~0.4-4.5 m in from the outer face
@@ -208,18 +224,43 @@ export function gate(M) {
 
   // ---------------------------------------------------------------- the ground, the footings, the avenue
   { // gravel over the forecourt, the room and round the gate; the avenue east
-    const g = new PlaneGeometry(64, 62, 16, 16); g.rotateX(-Math.PI / 2); g.translate(7.6 + 32, 0.012, 0);
-    const a = new PlaneGeometry(62, 9.4, 12, 2); a.rotateX(-Math.PI / 2); a.translate(G.xEo + 31 + 8, 0.012, 0);
+    const g = new PlaneGeometry(64, 62, 64, 64); g.rotateX(-Math.PI / 2); g.translate(7.6 + 32, 0.012, 0);
+    const a = new PlaneGeometry(62, 9.4, 48, 8); a.rotateX(-Math.PI / 2); a.translate(G.xEo + 31 + 8, 0.012, 0);
+    // not a flat plain: low swells and hollows of the spread gravel and the earth under it, banked up against the
+    // footings and the jambs, flat along the boardwalk
+    for (const q of [g, a]) { const P = q.attributes.position;
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i);
+        let y = 0.035 * Math.sin(x * 0.61 + Math.sin(z * 0.37) * 2) * Math.sin(z * 0.53 + 1.3) + 0.02 * Math.sin(x * 2.1 + z * 1.7) * Math.sin(z * 2.6 - x * 0.9);
+        const wallD = Math.min(Math.abs(Math.abs(z) - G.zo), Math.abs(Math.abs(z) - G.half), Math.abs(x - G.xWo), Math.abs(x - G.xEo), Math.abs(x - G.xWi), Math.abs(x - G.xEi));
+        y += 0.09 * Math.max(0, 1 - wallD / 1.2);
+        y *= Math.min(1, Math.max(0, (Math.abs(z) - 1.6) / 1.2));
+        P.setY(i, 0.03 + y); }
+      q.computeVertexNormals(); }
     const m = new Mesh(mergeGeometries([g, a]), mGravel); m.receiveShadow = true; site.add(m); }
   { // the footings of the lost walls: restored low, 1.0-1.2 m, niched on the outside
     const mb = new BB();
-    const seg = (x0, x1, z0, z1, h) => mb.box(x0, x1, 0, h, z0, z1, 0);
+    // a stretch of footing eroded by the rain: in short lengths of uneven height, the top rounded back in two
+    // steps from both faces, here and there a dip worn into it (photos from the S and SW: low, soft, uneven tops)
+    const seg = (x0, x1, z0, z1, h, dir) => {
+      const alongX = dir === 'x', L = alongX ? x1 - x0 : z1 - z0, T = alongX ? z1 - z0 : x1 - x0;
+      for (let d = 0; d < L - 0.01;) {
+        const l = Math.min(L - d, 0.7 + R() * 0.9), w = (alongX ? x0 : z0) + d + l / 2;
+        const hh = Math.max(0.4, h + 0.08 * Math.sin(w * 1.3 + h * 40) + 0.04 * Math.sin(w * 3.7) - (R() < 0.06 ? 0.08 + R() * 0.14 : 0));
+        const e1 = 0.08 + R() * 0.05, e2 = 0.1 + R() * 0.05, i1 = Math.min(T * 0.2, 0.05 + R() * 0.03), i2 = Math.min(T * 0.4, i1 + 0.1 + R() * 0.04);
+        const put = (a, b, y0, y1, ia, ib) => (alongX ? mb.box(x0 + a, x0 + b, y0, y1, z0 + ia, z1 - ib, 0) : mb.box(x0 + ia, x1 - ib, y0, y1, z0 + a, z0 + b, 0));
+        const sa = R() * 0.2, sb = R() * 0.2;
+        put(d, d + l, 0, hh - e1 - e2, 0, 0);
+        put(d + 0.02, d + l - 0.02, hh - e1 - e2 - 0.01, hh - e2, i1 * (0.6 + sa), i1 * (0.6 + sb));
+        put(d + 0.06, d + l - 0.06, hh - e2 - 0.01, hh, i2 * (0.6 + sa), i2 * (0.6 + sb));
+        d += l;
+      }
+    };
     // a wall along x (z0..z1 thick) with niches on the side 'out' (+1: +z, -1: -z)
     const wallX = (x0, x1, z0, z1, out) => {
       for (let x = x0; x < x1 - 0.01;) {
         const l = Math.min(x1 - x, 1.6 + (R() - 0.5) * 0.2), niche = Math.round((x - x0) / 1.6) % 2 === 1 && x > x0 + 1 && x + l < x1 - 1;
         const h = 1.02 + R() * 0.2;
-        if (niche) seg(x, x + l, out > 0 ? z0 : z0 + 0.45, out > 0 ? z1 - 0.45 : z1, h); else seg(x, x + l, z0, z1, h);
+        if (niche) seg(x, x + l, out > 0 ? z0 : z0 + 0.45, out > 0 ? z1 - 0.45 : z1, h, 'x'); else seg(x, x + l, z0, z1, h, 'x');
         x += l;
       }
     };
@@ -227,7 +268,7 @@ export function gate(M) {
       for (let z = z0; z < z1 - 0.01;) {
         const l = Math.min(z1 - z, 1.6 + (R() - 0.5) * 0.2), niche = Math.round((z - z0) / 1.6) % 2 === 1 && z > z0 + 1 && z + l < z1 - 1;
         const h = 1.02 + R() * 0.2;
-        if (niche) seg(out > 0 ? x0 : x0 + 0.45, out > 0 ? x1 - 0.45 : x1, z, z + l, h); else seg(x0, x1, z, z + l, h);
+        if (niche) seg(out > 0 ? x0 : x0 + 0.45, out > 0 ? x1 - 0.45 : x1, z, z + l, h, 'z'); else seg(x0, x1, z, z + l, h, 'z');
         z += l;
       }
     };
@@ -300,8 +341,8 @@ export function gate(M) {
   const bB = [-5.25, -0.05, -1.3, 1.35, 5.62, 1.3], mB = [-5.45, -0.05, -1.3, 1.35, 6.75, 1.3];
   // west: the figures look west (+x of the figure = -tx); the south one's passage side (+z) faces the axis as it is,
   // the north one is mirrored
-  addFig([...bullPrims(), ...damage('bull', 0)], [G.xWfig, G.plinth, G.figZ], Math.PI, clipFor(false), bB, 0.022);
-  addFig(mirrorZ([...bullPrims(), ...damage('bull', 1)]), [G.xWfig, G.plinth, -G.figZ], Math.PI, clipFor(true), bB, 0.022);
+  addFig([...bullPrims(), ...damage('bull', 0)], [G.xWfig, G.plinth, G.figZ], Math.PI, clipFor(false), bB, 0.016);
+  addFig(mirrorZ([...bullPrims(), ...damage('bull', 1)]), [G.xWfig, G.plinth, -G.figZ], Math.PI, clipFor(true), bB, 0.016);
   // east: the figures look east; the north one as it is, the south one mirrored
   addFig([...manBullPrims(), ...damage('man', 0)], [G.xEfig, G.plinth, -G.figZ], 0, clipFor(false), mB, 0.016);
   addFig(mirrorZ([...manBullPrims(), ...damage('man', 1)]), [G.xEfig, G.plinth, G.figZ], 0, clipFor(true), mB, 0.016);

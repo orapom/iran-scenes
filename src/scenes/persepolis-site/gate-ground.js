@@ -29,7 +29,7 @@ export function gateGroundMaterial(mode, params = {}) {
       ${mode === 'gravel' ? `
         // pale grey-buff gravel over packed earth, trodden darker along the ways, stones of two sizes close up
         { vec4 a = NZ(p * 0.03), b = NZ(p * 0.13 + 0.3), d = NZ(p * 0.6 + 0.7);
-          c = vec3(0.68, 0.64, 0.57) * (0.9 + 0.2 * a.r) ;
+          c = vec3(0.67, 0.655, 0.62) * (0.9 + 0.2 * a.r) ;   // pass 3: greyer, as in the photos from the S and E
           c = mix(c, vec3(0.58, 0.52, 0.44), smoothstep(0.45, 0.75, a.g * 0.6 + b.r * 0.4) * 0.6);     // earth showing
           c *= 0.92 + 0.16 * b.b;
           // mid-distance grain: speckle of the gravel, fading into its average tone far off
@@ -38,7 +38,17 @@ export function gateGroundMaterial(mode, params = {}) {
           float r = length(f), st = smoothstep(0.42, 0.25, r), sh = h2(cell + 7.7);
           vec3 sc = mix(vec3(0.8, 0.78, 0.74), mix(vec3(0.55, 0.53, 0.5), vec3(0.72, 0.62, 0.5), step(0.6, sh)), step(0.45, sh));
           c = mix(c, sc, st * nearK * 0.7); c *= 1.0 - 0.25 * (1.0 - st) * nearK * smoothstep(0.3, 0.5, r);
-          bump = f * st * 1.5 * nearK; }` : ''}
+          bump = f * st * 1.5 * nearK;
+          // patches of coarser stone and of bare packed earth, scuffed tracks, the gravel thinning in drifts
+          { vec4 e = NZ(p * 0.07 + 0.55), k = NZ(p * 0.21 + 0.13);
+            float coarse = smoothstep(0.55, 0.75, e.r * 0.7 + k.g * 0.3);
+            vec2 q2 = p * 4.5, c2 = floor(q2), f2 = fract(q2) - 0.5 - (vec2(h2(c2 + 1.9), h2(c2 + 4.4)) - 0.5) * 0.6;
+            float s2 = smoothstep(0.38, 0.22, length(f2)) * step(0.55, h2(c2 + 9.1)) * coarse;
+            c = mix(c, vec3(0.74, 0.71, 0.66) * (0.85 + 0.3 * h2(c2)), s2 * 0.8); c *= 1.0 - 0.3 * coarse * (1.0 - smoothstep(0.2, 0.45, length(f2))) * step(0.55, h2(c2 + 9.1)) * (1.0 - s2);
+            bump += f2 * s2 * 1.2;
+            float bare = smoothstep(0.6, 0.8, e.b * 0.6 + k.r * 0.4);
+            c = mix(c, vec3(0.62, 0.56, 0.48) * (0.92 + 0.12 * k.b), bare * 0.4);
+            c *= 0.9 + 0.12 * smoothstep(0.3, 0.7, NZ(p * vec2(0.02, 0.09) + 0.8).g); } }` : ''}
       ${mode === 'mud' ? `
         // straw-tempered mud plaster: tan, a little pink, eroded softer at the top edge, hairline cracks, straw flecks
         { vec2 q = abs(vWn.y) > 0.6 ? vWp.xz : vec2(dot(vWp.xz, normalize(vec2(-vWn.z, vWn.x))), vWp.y);
