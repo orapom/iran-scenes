@@ -1,0 +1,173 @@
+// Persepolis as a whole site, true to scale, built part by part (see persepolis-site/PLAN.md for the frame, every
+// measurement and its source, and the parts still to come).
+//
+//   SITE FRAME: metres, +x true east, +y up, -z true north; origin on the top landing of the Great Stairway, on its
+//   axis, at the top of its west face. The terrace's axes are turned 21° anticlockwise from the cardinal points;
+//   each part is laid out in that terrace frame and handed back as a Group in the site frame (persepolis-site/frame.js).
+//
+// Built so far, part 1: the terrace's west front from its NW tip to the bastion west of the Apadana (fitted
+// limestone masonry in its courses, the clamp sockets along its top, the rest of the outline as massing), the Great
+// Stairway in its niche with every step, landing and parapet, the plaza and the plain below, Kuh-e Rahmat behind.
+// The default view stands on the plain north-west of the stairway in the early afternoon of a winter day, looking
+// south-east along the front to the stair; by night the front is washed by warm floodlights from the plaza.
+// ?fly=1 gives a free camera (walk at eye height, fly, orbit): see persepolis-site/fly.js.
+import { Vector3, Color, FogExp2, PCFShadowMap, MathUtils, Mesh, SphereGeometry, MeshBasicMaterial, MeshStandardMaterial, CylinderGeometry, Group } from 'three';
+import { ST, toSite, TURN, OUTLINE } from './persepolis-site/frame.js';
+import { stoneMaterial, lampU, bakeWash } from './persepolis-site/stone.js';
+import { terrace } from './persepolis-site/terrace.js';
+import { greatStairway } from './persepolis-site/stair.js';
+import { ground, groundMaterial } from './persepolis-site/ground.js';
+import { flyControl } from './persepolis-site/fly.js';
+import { trees } from './persepolis-site/trees.js';
+import { furniture } from './persepolis-site/furniture.js';
+import { town } from './persepolis-site/town.js';
+import { people } from './persepolis-site/people.js';
+import { gate } from './persepolis-site/gate.js';
+
+// the sun: a winter afternoon, bearing 220°, 32° up (from the site, as a direction toward it)
+const SUN = (() => { const b = MathUtils.degToRad(220), e = MathUtils.degToRad(32); return new Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)).normalize(); })();
+// the moon: high in the south-east over the mountain
+const MOON = (() => { const b = MathUtils.degToRad(150), e = MathUtils.degToRad(48); return new Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)).normalize(); })();
+
+// the default view (terrace frame), lv-1's standpoint, solved from that photo and the satellite plan: on the pale
+// gravel 23 m beyond the paved plaza's west edge (62 m out from the front), 10 m north of the stair's axis, just
+// north of the paved entrance walk, eye height; turned 14° right of square-on and tilted 12° up, a 55° horizontal
+// lens (the photo's compact camera): the wall sits low and wide across the frame under a big sky, the stair's
+// south flight rising to the right, its north flight to the left, the bottom landing left of the centre
+const CAM = { pos: [-70, ST.yPlain + 1.6, -10], look: [-70 + 94.7, ST.yPlain + 1.6 + 20.8, -10 + 24.3], fov: 36.4 };
+// a phone (portrait): the narrow frame cannot hold both flights from the plaza, so it stands north of the axis and
+// looks along the south flight, its stepped parapet rising across the frame from the bottom landing and its merlons
+const PHONE = { pos: [-31, ST.yPlain + 1.6, -7], look: [0, -7.4, 13] };
+
+function build(ctx) {
+  const t0 = performance.now(), times = {};
+  const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
+  const { scene, renderer, camera, lights } = ctx;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00014);
+  camera.near = 0.2; camera.far = 20000;
+  const q = new URLSearchParams(location.search), FLY = q.get('fly') === '1';
+
+  const M = T('mats', () => ({ wall: stoneMaterial('wall', { repair: 0.03, seed: 1.7 }), top: stoneMaterial('top', { seed: 3.1 }), step: stoneMaterial('step', { seed: 5.3 }) }));
+  const groundMat = groundMaterial('soil');
+  const stair = T('stair', () => greatStairway(M));
+  const front = T('terrace', () => terrace(M, groundMat));
+  const land = T('ground', () => ground());
+  const pines = T('trees', () => trees(SUN));
+  // the engine's few clouds float 55-125 m up, here in front of a 300 m mountain, where they showed as white patches
+  // on its face: lift them over its crest into the sky
+  scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
+  scene.add(land, front, stair, pines, T('furniture', () => furniture(M)), T('town', () => town()));
+  scene.add(T('gate', () => gate(M)));   // part 2: the Gate of All Nations
+  const crowdDay = T('people', () => people(false)), crowdNight = people(true); crowdNight.visible = false; scene.add(crowdDay, crowdNight);
+
+  // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
+  const key = lights.key;
+  key.castShadow = true; key.shadow.mapSize.set(4096, 4096);
+  const sc = key.shadow.camera; sc.left = -150; sc.right = 150; sc.top = 150; sc.bottom = -150; sc.near = 10; sc.far = 900; sc.updateProjectionMatrix();
+  key.shadow.bias = -0.0006; key.shadow.normalBias = 0.12;
+  const shadowCentre = toSite(-10, -6, -30);
+  key.target.position.copy(shadowCentre); scene.add(key.target);
+  const aimKey = (dir) => { key.position.copy(shadowCentre).addScaledVector(dir, 420); key.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; };
+  aimKey(SUN);
+  let lastNight = -1;
+
+  // ------------------------------------------------------------------ the floodlights at night (terrace frame)
+  // as lv-night-10250 shows the front: floodlights in the ground close to the wall foot, wide beams thrown up the
+  // stone, close enough that their pools run into one another (a little darker between, never black), the stair lit
+  // a little more (the bottom landing, both lower flights along their parapets, the landings); sodium lamps on masts
+  // round the plaza and out on the gravel light the ground warm. Unequal powers, uneven spacing. Baked once into the
+  // wash textures (stone.js, bakeWash): no per-fragment lamp loop.
+  const faceX = (tz) => { // the outer face of the front at tz: the first outline edge met from the west
+    let best = 60;
+    for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i++) {
+      const [xa, za] = OUTLINE[j], [xb, zb] = OUTLINE[i];
+      if ((za > tz) !== (zb > tz)) { const x = xa + (xb - xa) * (tz - za) / (zb - za); if (x < best) best = x; }
+    }
+    return best;
+  };
+  const LR = (() => { let s = 91; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
+  const LAMP_DEF = [];
+  // along the plain wall north and south of the stair: every 7-10 m, 2-3 m out, aimed up and a little in
+  for (let z = -104; z < 150; z += 7 + LR() * 3) {
+    if (Math.abs(z) < 38) continue;
+    const fx = faceX(z); LAMP_DEF.push([[fx - 2.0 - LR() * 1.2, ST.yPlain + 0.3, z], [0.26, 1, (LR() - 0.5) * 0.25], 12 + LR() * 14, 0.3]);
+  }
+  // the stair: the bottom landing, the lower flights from the plaza under their parapets, the landings, the top
+  LAMP_DEF.push([[-9.6, ST.yPlain + 0.3, -3.5], [0.3, 1, 0], 20, 0.25], [[-9.6, ST.yPlain + 0.3, 3.5], [0.3, 1, 0], 18, 0.25]);
+  for (const s of [-1, 1]) {
+    for (const z of [9.5, 16, 23, 30, 35.5]) LAMP_DEF.push([[-10 - LR() * 0.8, ST.yPlain + 0.3, s * (z + LR())], [0.3, 1, s * 0.15], 18 + LR() * 8, 0.25]);
+    LAMP_DEF.push([[-2, ST.yMid + 0.3, s * 33.5], [0.4, 1, -s * 0.3], 9, 0.3], [[2.5, 0.3, s * 8], [0.5, 1, 0], 7, 0.3]);
+  }
+  // sodium lamps on masts: round the plaza and out on the gravel, aimed down, wide
+  // (pass 5: lv-night-10250's gravel before the wall is lit nearly as bright as the stone: more masts on the
+  // forecourt and the band north of it, and stronger)
+  const MASTS = [[-30, -26], [-30, 26], [-16, -40], [-16, 38], [-49, 20], [-49, -22], [-64, 15.5], [-80, -26], [-77, -18], [-76, 3], [-92, -32], [-104, 18],
+    [-24, -58], [-44, -52], [-60, -44], [-36, 50], [-22, 58]];
+  for (const [x, z] of MASTS) LAMP_DEF.push([[x, ST.yPlain + 8, z], [0.15, -1, 0], 150, -0.2]);
+  const tb0 = performance.now(); bakeWash(LAMP_DEF, faceX); times.wash = Math.round(performance.now() - tb0);
+  // the fixtures themselves: small housings in the ground, lamp heads on the masts
+  { const g = new Group(), m = new MeshBasicMaterial({ color: 0xffc27a, fog: true }), s = new SphereGeometry(0.12, 10, 6), poleMat = new MeshStandardMaterial({ color: 0x45474a, roughness: 0.5, metalness: 0.5 });
+    const pole = new CylinderGeometry(0.06, 0.1, 8, 6);
+    LAMP_DEF.forEach(([p], i) => { const mast = i >= LAMP_DEF.length - MASTS.length, h = new Mesh(s, m); h.position.copy(toSite(...p)); if (mast) h.scale.setScalar(2.4); g.add(h);
+      if (mast) { const st = new Mesh(pole, poleMat); st.position.copy(toSite(p[0], ST.yPlain + 4, p[2])); st.castShadow = true; g.add(st); } });
+    scene.add(g); lampU.fixtures = m; }
+
+  // ------------------------------------------------------------------ the camera
+  const cpos = toSite(...CAM.pos), clook = toSite(...CAM.look);
+  // where the sun stands on screen from the default view (off to the right of it, behind the shoulder)
+  const ndcOf = (dir) => { camera.position.copy(cpos); camera.lookAt(clook); camera.aspect = 1.6; camera.fov = CAM.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const p = cpos.clone().addScaledVector(dir, 500).project(camera); return [MathUtils.clamp(p.x, -3, 3), MathUtils.clamp(p.y, -3, 3)]; };
+  const sunNdc = ndcOf(SUN);
+  const fly = FLY ? flyControl(renderer.domElement, [land, front, stair], { pos: cpos, look: clook }) : null;
+  const skyDome = scene.children.find((o) => o.isMesh && o.renderOrder === -10);
+
+  const vm = new Vector3();
+  function update(t, dt, cam) {
+    if (pines.userData.uniforms) pines.userData.uniforms.uTime.value = t;
+    if (fly) { fly.update(dt, cam); if (skyDome) skyDome.position.copy(cam.position); }
+    else if (cam.aspect < 0.8) { if (cam.fov !== 54.6) { cam.fov = 54.6; cam.updateProjectionMatrix(); } toSite(...PHONE.pos, cam.position); cam.lookAt(toSite(...PHONE.look, vm)); if (skyDome) skyDome.position.copy(cam.position); }
+  }
+
+  const warm = new Color(0xfff0dc), moonC = new Color(0x9fb4d8);
+  function applyColors(col, night) {
+    const n = night;
+    key.color.copy(warm).lerp(moonC, n); key.intensity = MathUtils.lerp(3.1, 0.16, n);
+    lights.hemi.color.copy(col.sky1).lerp(new Color(0xffffff), 0.45); lights.hemi.groundColor.set(0x9a8a72).lerp(new Color(0x141820), n);
+    lights.hemi.intensity = MathUtils.lerp(1.05, 0.15, n);
+    lights.back.intensity = MathUtils.lerp(0.35, 0.12, n);
+    lampU.lampK.value = MathUtils.smoothstep(n, 0.5, 1.0) * 0.95;
+    lampU.fixtures.color.set(0x3a3a3a).lerp(new Color(0xffd29a), MathUtils.smoothstep(n, 0.5, 1));
+    renderer.toneMappingExposure = MathUtils.lerp(1.0, 1.15, n);
+    const nb = n > 0.5 ? 1 : 0;
+    crowdDay.visible = !nb; crowdNight.visible = !!nb;
+    if (nb !== lastNight) { lastNight = nb; aimKey(nb ? MOON : SUN); }
+  }
+
+  const ms = Math.round(performance.now() - t0);
+  if (q.get('debug') === '1') { window.__pss = { times, ms, scene, stair, front, land, renderer }; console.log('persepolis-site build', ms, 'ms', times); }
+  return {
+    camera: { pos: cpos, look: clook, fov: +(q.get('fov') || CAM.fov) },
+    sky: { ndc: sunNdc },
+    flock: { yMin: 25, yMax: 60, zMin: -260, zMax: -80 },
+    update, applyColors,
+    // explore mode (src/explore.js): walk from the plain and the plaza up the Great Stairway to the gate, or fly over
+    // it; the grid is laid in the terrace frame. The ground is read from the land, the front and the stair; the gate,
+    // the furniture and the trees count as solids as they stand when exploring starts; the lamp masts are posts.
+    explore: {
+      bounds: [[-118, -108], [80, -108], [80, 108], [-118, 108]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
+      turn: TURN, eye: 1.6, step: 0.5, head: 2.0,
+      ground: [land, front, stair],
+      solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines],
+      posts: MASTS.map(([x, z]) => { const p = toSite(x, 0, z); return [p.x, p.z, 0.25]; }),
+      fly: { maxY: ST.yPlain + 75, up: 18 },
+      debug: q.get('debug') === '1',
+    },
+  };
+}
+
+export default {
+  id: 'persepolis-site',
+  label: { province: 'فارس', city: 'مرودشت', place: 'تخت جمشید، همهٔ محوطه' },
+  build,
+};

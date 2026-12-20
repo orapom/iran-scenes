@@ -1,0 +1,331 @@
+// The site's materials, all procedural and laid out in world space, so a block never repeats and every face that
+// can be walked round is textured where it stands:
+//  - 'wall': the terrace foundation and the stair's walls. Courses 0.6-1.6 m high of staggered rectangular blocks of
+//    irregular length; the bed joints step up and down from block to block and the head joints lean a little, as the
+//    real fitted masonry does (no mortar, hairline joints, edges rounded and chipped by weathering). Grey limestone
+//    with honey patches where the crust has flaked, a grey-black crust and dark run-off below the top, soil splash at
+//    the foot; here and there a modern replacement block, paler, sharper, with grey mortar in its joints.
+//  - 'top': horizontal stone (landings, the wall tops, parapet tops): big flat slabs, worn smooth.
+//  - 'step': the treads and risers, joints across each step at its own places, the walking line worn and polished.
+// A shared tileable noise texture (four independent fbm channels) gives grain, pits and stains at several scales.
+// Night: every stone surface takes the floodlights (lamps from below, thrown up the walls) by the same code.
+import { MeshStandardMaterial, Color, Vector3, DataTexture, RGBAFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter, RedFormat, HalfFloatType, ClampToEdgeWrapping, DataUtils } from 'three';
+import { rng } from '../../tex.js';
+import { ST as SR } from './frame.js';
+
+// ------------------------------------------------------------------ tileable noise, four channels
+function tnoise(seed) {
+  const r = rng(seed), v = new Float32Array(65536);
+  for (let i = 0; i < 65536; i++) v[i] = r();
+  return (x, y, p) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const x0 = ((xi % p) + p) % p, x1 = (x0 + 1) % p, y0 = ((yi % p) + p) % p, y1 = (y0 + 1) % p;
+    const u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
+    const a = v[(y0 & 255) * 256 + (x0 & 255)], b = v[(y0 & 255) * 256 + (x1 & 255)], c = v[(y1 & 255) * 256 + (x0 & 255)], d = v[(y1 & 255) * 256 + (x1 & 255)];
+    return a + (b - a) * u + (c - a) * w + (a - b - c + d) * u * w;
+  };
+}
+let NOISE = null;
+export function noiseTex() {
+  if (NOISE) return NOISE;
+  const S = 256, px = new Uint8Array(S * S * 4), ns = [tnoise(11), tnoise(12), tnoise(13), tnoise(14)];
+  for (let c = 0; c < 4; c++) {
+    const n = ns[c], f0 = [4, 8, 16, 6][c], oct = 5;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      let s = 0, a = 0.5, t = 0, f = f0;
+      for (let o = 0; o < oct && f <= 64; o++) { s += a * n(x / S * f, y / S * f, f); t += a; a *= 0.5; f *= 2; }   // no octave finer than 4 texels: no square texels when magnified
+      px[(y * S + x) * 4 + c] = Math.max(0, Math.min(255, ((s / t - 0.5) * 1.9 + 0.5) * 255));
+    }
+  }
+  const t = new DataTexture(px, S, S, RGBAFormat, UnsignedByteType);
+  t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8;
+  t.needsUpdate = true; NOISE = t; return t;
+}
+
+// ------------------------------------------------------------------ floodlights at night, shared by every stone
+// The night photo of the front (lv-night-10250) shows the wall and the stair washed fairly evenly in warm sodium
+// orange, a little darker between the lamps but never black, and the gravel in front lit warm too. That wash is
+// smooth, so it is baked once (bakeWash) into three small half-float textures in the terrace frame instead of
+// looping the lamps in every fragment: F(tz, y) the light on a face looking west at the front's outer face, U(tz, y)
+// on an up-facing surface just behind it (treads, landings, parapet tops), G(tx, tz) on the ground in front. Each
+// fragment reads them by its terrace position and blends by its normal: two or three texture reads at night.
+export const WASH = { z0: -140, z1: 200, y0: -13, y1: 4, x0: -130, x1: 0 };
+const nullTex = new DataTexture(new Uint8Array(4), 1, 1); nullTex.needsUpdate = true;
+export const lampU = {
+  lampK: { value: 0 }, lampCol: { value: new Color(1.0, 0.37, 0.09) },
+  washF: { value: nullTex }, washU: { value: nullTex }, washG: { value: nullTex },
+};
+// lamps: [[tx, y, tz] terrace frame, [aim] terrace frame, power, cone (cos of the half-angle where it fades out)]
+// faceX(tz): the outer face of the front at tz (terrace frame)
+export function bakeWash(lamps, faceX) {
+  const L = lamps.map(([p, d, pw, cone]) => { const l = Math.hypot(...d); return { p, d: d.map((v) => v / l), pw, cone: cone ?? 0.35 }; });
+  const sum = (x, y, z, nx, ny, nz) => {
+    let acc = 0;
+    for (const l of L) {
+      let lx = l.p[0] - x, ly = l.p[1] - y, lz = l.p[2] - z; const d2 = lx * lx + ly * ly + lz * lz + 0.25, il = 1 / Math.sqrt(d2); lx *= il; ly *= il; lz *= il;
+      const c = -(lx * l.d[0] + ly * l.d[1] + lz * l.d[2]), t = Math.min(1, Math.max(0, (c - l.cone) / (0.97 - l.cone))), beam = 0.06 + 0.94 * t * t * (3 - 2 * t);
+      acc += Math.max(0, lx * nx + ly * ny + lz * nz) * beam * l.pw / (1 + d2 * 0.012);
+    }
+    return acc;
+  };
+  const NZ = 680, NY = 48, NX = 260, W = WASH;
+  const F = new Uint16Array(NZ * NY), U = new Uint16Array(NZ * NY), G = new Uint16Array(NX * NZ);
+  for (let j = 0; j < NY; j++) for (let i = 0; i < NZ; i++) {
+    const z = W.z0 + (i + 0.5) / NZ * (W.z1 - W.z0), y = W.y0 + (j + 0.5) / NY * (W.y1 - W.y0), fx = faceX(z);
+    F[j * NZ + i] = DataUtils.toHalfFloat(sum(fx - 0.05, y, z, -1, 0, 0) * 0.02);
+    U[j * NZ + i] = DataUtils.toHalfFloat(sum(fx + 3, y, z, 0, 1, 0) * 0.02);
+  }
+  for (let i = 0; i < NZ; i++) for (let k = 0; k < NX; k++) {
+    const z = W.z0 + (i + 0.5) / NZ * (W.z1 - W.z0), x = W.x0 + (k + 0.5) / NX * (W.x1 - W.x0);
+    G[i * NX + k] = DataUtils.toHalfFloat(sum(x, SR.yPlain, z, 0, 1, 0) * 0.02);
+  }
+  const mk = (a, w, h) => { const t = new DataTexture(a, w, h, RedFormat, HalfFloatType); t.magFilter = t.minFilter = LinearFilter; t.wrapS = t.wrapT = ClampToEdgeWrapping; t.needsUpdate = true; return t; };
+  lampU.washF.value = mk(F, NZ, NY); lampU.washU.value = mk(U, NZ, NY); lampU.washG.value = mk(G, NX, NZ);
+}
+const CT = Math.cos(21 * Math.PI / 180).toFixed(6), STn = Math.sin(21 * Math.PI / 180).toFixed(6);
+export const LAMP_GLSL = `uniform float lampK; uniform vec3 lampCol; uniform sampler2D washF; uniform sampler2D washU; uniform sampler2D washG;
+  // the baked floodlight wash at a world point with a view-space normal (see bakeWash)
+  vec3 washAt(vec3 Pw, vec3 Nv) {
+    vec3 Nw = normalize((vec4(Nv, 0.0) * viewMatrix).xyz);
+    vec2 tp = vec2(Pw.x * ${CT} - Pw.z * ${STn}, Pw.x * ${STn} + Pw.z * ${CT});
+    vec3 Nt = vec3(Nw.x * ${CT} - Nw.z * ${STn}, Nw.y, Nw.x * ${STn} + Nw.z * ${CT});
+    vec2 uvF = vec2((tp.y - ${WASH.z0.toFixed(1)}) / ${(WASH.z1 - WASH.z0).toFixed(1)}, (Pw.y - ${WASH.y0.toFixed(1)}) / ${(WASH.y1 - WASH.y0).toFixed(1)});
+    float f = texture2D(washF, uvF).r, u = texture2D(washU, uvF).r;
+    float g = texture2D(washG, vec2((tp.x - ${WASH.x0.toFixed(1)}) / ${(WASH.x1 - WASH.x0).toFixed(1)}, uvF.x)).r;
+    float side = max(-Nt.x, 0.0) + abs(Nt.z) * 0.7 + max(Nt.x, 0.0) * 0.3;
+    float up = max(Nt.y, 0.0), atWall = smoothstep(-16.0, -11.0, tp.x) * smoothstep(${(SR.yPlain + 0.15).toFixed(2)}, ${(SR.yPlain + 0.6).toFixed(2)}, Pw.y + 0.5 * step(-11.0, tp.x));
+    float upT = mix(g, u, atWall);
+    // high on the terrace and out over the plain the wash fades
+    float fade = 1.0 - smoothstep(2.0, 6.0, Pw.y) ;
+    return vec3(mix(f * side, upT, up * up) * fade);
+  }`;
+
+// ------------------------------------------------------------------ the masonry and stone shader
+const COMMON = `
+  uniform sampler2D nTex; uniform vec3 stoneTone; uniform float wallSeed;
+  varying vec3 vWp; varying vec3 vWn;
+  #ifdef STEP_ATTR
+    varying vec2 vStep;
+  #endif
+  float h1(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
+  float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }   // a hash that stays good far from the origin
+  // noise lookups with an explicit mip level from the face's own footprint (gFw, metres per pixel, taken before the
+  // masonry loop): implicit derivatives are not reliable after it, which showed as square patches of speckle
+  float gFw;
+  vec4 NZ(vec2 p, float s) { return textureLod(nTex, p, log2(max(gFw * s * 256.0, 1e-3))); }
+
+  // The fitted masonry as a power diagram: block centres in rough courses (course pitch RH, each course its own
+  // block pitch), each centre with a weight, so the blocks come out as straight-sided polygons of very different
+  // sizes: long low blocks, near-square ones, a few big ones reaching into the courses above or below, the beds only
+  // roughly level and the heads leaning (as the photos of the terrace front show). The metric is stretched upward
+  // (RS) so the beds stay near level. Returns (distance to the nearest joint in metres, direction toward that joint
+  // in (u, v)), the block's own random number in bid and its course in kk.
+  const float RS = 5.0;
+  vec3 masonry(float u, float v, float RH, out float bid, out float kk) {
+    vec2 q = vec2(u, v * RS);
+    float k0 = floor(v / RH), bestP = 1e9;
+    vec2 ca = vec2(0.0);
+    vec2 cs[12]; float ws[12];
+    for (int dk = 0; dk < 3; dk++) {
+      float k = k0 + float(dk - 1);
+      float L = RH * (1.1 + 1.9 * h1(k * 1.7 + wallSeed)), off = h1(k * 0.61 + 5.7 + wallSeed) * 13.0;
+      float j0 = floor(u / L - off);
+      for (int dj = 0; dj < 4; dj++) {
+        float j = j0 + float(dj - 1);
+        float ra = h2(vec2(j, k) + wallSeed), rb = h2(vec2(k + 0.37, j) - wallSeed), rc = h2(vec2(j * 0.37 + 2.1, k * 1.91) + wallSeed);
+        vec2 c = vec2((j + off + 0.5 + (ra - 0.5) * 0.4) * L, (k + 0.5 + (rb - 0.5) * 0.025) * RH * RS);
+        float w = (rc * 0.5 - 0.15) * RH * RH * RS * 0.4;   // a narrow spread of weights: near-rectangular blocks, no slivers
+        int i = dk * 4 + dj; cs[i] = c; ws[i] = w;
+        float P = dot(q - c, q - c) - w;
+        if (P < bestP) { bestP = P; ca = c; bid = h2(vec2(j * 1.31 + 0.7, k * 0.77 + wallSeed)); kk = k; }
+      }
+    }
+    float dmin = 1e9; vec2 dir = vec2(0.0, 1.0);
+    for (int i = 0; i < 12; i++) {
+      vec2 g = cs[i] - ca; if (dot(g, g) < 1e-6) continue;
+      float D = 0.5 * ((dot(q - cs[i], q - cs[i]) - ws[i]) - bestP);
+      vec2 gr = vec2(g.x, g.y * RS); float gl = length(gr), d = D / gl;
+      if (d < dmin) { dmin = d; dir = gr / gl; }
+    }
+    return vec3(max(dmin, 0.0), dir);
+  }
+  // the stair's nosing lines (terrace frame, |tz|), for the shade low in the niche
+  float yLowG(float az) { return az <= ${SR.zBot.toFixed(3)} ? ${SR.yBottom.toFixed(4)} : az >= ${SR.zLand.toFixed(3)} ? ${SR.yMid.toFixed(4)} : ${SR.yBottom.toFixed(4)} + ${SR.rise.toFixed(5)} * min(63.0, 1.0 + (az - ${SR.zBot.toFixed(3)}) / ${SR.tread.toFixed(3)}); }
+  float yUpG(float az) { return az >= ${SR.zLand.toFixed(3)} ? ${SR.yMid.toFixed(4)} : az <= ${SR.zTop.toFixed(3)} ? 0.0 : ${SR.yMid.toFixed(4)} + ${SR.rise.toFixed(5)} * min(48.0, 1.0 + (${SR.zLand.toFixed(3)} - az) / ${SR.tread.toFixed(3)}); }
+  // flat slabs on a top surface (terrace axes): rows of slabs 0.9-1.6 m wide, lengths 1.2-2.6 m
+  vec3 slabs(vec2 p, out float bid) {
+    float W = 1.25, r = floor(p.y / W), y0 = r * W, y1 = y0 + W;
+    float L = 1.2 + 1.4 * h1(r * 2.1 + wallSeed), x = p.x / L + h1(r) * 9.0, j = floor(x);
+    float c0 = j + (h2(vec2(j, r)) - 0.5) * 0.5; if (x < c0) { j -= 1.0; c0 = j + (h2(vec2(j, r)) - 0.5) * 0.5; }
+    float c1 = j + 1.0 + (h2(vec2(j + 1.0, r)) - 0.5) * 0.5; if (x >= c1) { j += 1.0; c0 = c1; c1 = j + 1.0 + (h2(vec2(j + 1.0, r)) - 0.5) * 0.5; }
+    bid = h2(vec2(j * 0.93, r * 1.71 + wallSeed));
+    float du = min(x - c0, c1 - x) * L, dv = min(p.y - y0, y1 - p.y);
+    return du < dv ? vec3(du, x - c0 < c1 - x ? -1.0 : 1.0, 0.0) : vec3(dv, 0.0, p.y - y0 < y1 - p.y ? -1.0 : 1.0);
+  }
+`;
+
+// mode: 'wall' | 'top' | 'step'. opts: { tone, seed, repair (0..1 rate of modern blocks) }
+export function stoneMaterial(mode = 'wall', opts = {}) {
+  const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
+  const u = { nTex: { value: noiseTex() }, stoneTone: { value: new Color(opts.tone ?? 0xffffff) }, wallSeed: { value: opts.seed ?? 0 } };
+  const repair = (opts.repair ?? 0.025).toFixed(3);
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u, lampU);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+      varying vec3 vWp; varying vec3 vWn;
+      #ifdef STEP_ATTR
+        attribute vec2 aStep; varying vec2 vStep;
+      #endif`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+      vWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);
+      #ifdef STEP_ATTR
+        vStep = aStep;
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + LAMP_GLSL)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 Ng = normalize(vWn);
+      // the face's own axes: T along it (horizontal), B up it (or along the terrace's south on a top face)
+      bool isFlat = abs(Ng.y) > 0.7;
+      const float CT = ${Math.cos(21 * Math.PI / 180).toFixed(6)}, ST = ${Math.sin(21 * Math.PI / 180).toFixed(6)};
+      vec2 tp = vec2(vWp.x * CT - vWp.z * ST, vWp.x * ST + vWp.z * CT);   // terrace frame (tx, tz)
+      vec3 T = isFlat ? vec3(CT, 0.0, -ST) : normalize(vec3(-Ng.z, 0.0, Ng.x));
+      vec3 B = isFlat ? vec3(ST, 0.0, CT) : vec3(0.0, 1.0, 0.0);
+      // every wall plane its own pattern: the plane's depth along its normal shifts the layout, so two parallel faces
+      // one behind the other (a parapet before the wall behind it) never share their joints
+      float depth = floor(dot(vWp, Ng) * 2.0 + 0.5) * 0.5;   // rounded, so a slightly bent vertex normal cannot jitter it
+      float fu = dot(vWp, T) + (isFlat ? 0.0 : fract(depth * 0.0731) * 97.0), fv = isFlat ? tp.y : vWp.y + fract(depth * 0.173) * 3.7;
+      float fw = max(length(fwidth(vWp)), 1e-4);                            // metres per pixel here
+      gFw = max(length(dFdx(vec2(fu, fv))), length(dFdy(vec2(fu, fv))));
+      float bid = 0.5, kk = 0.0; vec3 ms;
+      #if defined(MODE_STEP)
+        // a step: stones across the flight, each joint at its own place; vStep = (step number, metres across)
+        { float sn = vStep.x, a = vStep.y, L = 0.9 + 1.3 * h1(sn * 1.3 + wallSeed), x = a / L + h1(sn) * 5.0, j = floor(x);
+          float c0 = j + (h2(vec2(j, sn)) - 0.5) * 0.4, c1 = j + 1.0 + (h2(vec2(j + 1.0, sn)) - 0.5) * 0.4;
+          if (x < c0) { j -= 1.0; c1 = c0; c0 = j + (h2(vec2(j, sn)) - 0.5) * 0.4; } else if (x >= c1) { j += 1.0; c0 = c1; c1 = j + 1.0 + (h2(vec2(j + 1.0, sn)) - 0.5) * 0.4; }
+          ms = vec3(min(x - c0, c1 - x) * L, 0.0, 0.0); bid = h2(vec2(j, sn * 0.37 + wallSeed)); kk = sn; }
+      #else
+        if (isFlat) ms = slabs(tp, bid); else ms = masonry(fu, fv, courseH, bid, kk);
+      #endif
+      float azR = abs(tp.y);
+      bool parBand = !isFlat && tp.x < -6.6 && azR > 6.0 && azR < 36.8 && vWp.y > yLowG(azR) - 0.35;
+      bool topBand = !isFlat && vWp.y > -2.3 && abs(tp.y) < 75.0;
+      float jd = ms.x;
+      ${mode === 'wall' ? `
+      // the outer parapet of each lower flight is its own course of 1.9 m blocks set on the stair's slope: a bed joint
+      // along the flight, upright joints at the block ends (as stair.js lays them), so it reads as a band of its own
+      if (parBand) {
+        float bl = yLowG(azR) - 0.3, zk = (azR - ${SR.zBot.toFixed(3)}) / 1.9, fk = fract(zk);
+        float dv = abs(vWp.y - bl), du = min(fk, 1.0 - fk) * 1.9;
+        jd = min(dv, du); ms = vec3(jd, du < dv ? vec2(fk < 0.5 ? -1.0 : 1.0, 0.0) : vec2(0.0, vWp.y < bl ? 1.0 : -1.0));
+        if (vWp.y > bl) bid = h2(vec2(floor(zk), sign(tp.y) + 7.0));
+      }` : ''}
+      // restorations only where the photos show them: the top courses of the front by the stairway and the stair's
+      // outer parapets (whole new blocks there); nowhere else
+      bool rep = ${mode === 'wall' ? `(parBand && (azR < 6.3 + 6.0 * 1.9 || bid < 0.2)) || (topBand && bid < 0.18)` : 'false'};
+      // the stone at three scales by position on the face, a per-block offset so no two blocks share their grain
+      vec2 gp = vec2(fu, fv), bo = vec2(bid * 7.31, fract(bid * 13.7) * 5.17);
+      const mat2 RA = mat2(0.866, 0.5, -0.5, 0.866), RB = mat2(0.6, -0.8, 0.8, 0.6);   // the noise turned off the face's axes
+      vec4 n1 = mix(NZ(RA * gp * 0.017 + wallSeed * 0.13, 0.017), NZ(RB * gp * 0.023 + 0.4, 0.023), 0.5) * 1.6 - 0.3, n2 = NZ(RB * gp * 0.11 + 0.31 + bo * 0.05, 0.11), n3 = NZ(RA * gp * 0.53 + 0.77 + bo, 0.53), n4 = mix(NZ(gp * vec2(0.13, 0.026) + 0.5, 0.13), NZ(gp * vec2(0.13, 0.026) + vec2(0.5 + 0.5 / 256.0, 0.5 + 1.3 / 256.0), 0.13), 0.5);   // run-off streaks: long and narrow, two taps so they stay soft
+      vec4 n5 = NZ(RB * gp * 1.9 + bo * 0.3, 1.9), n6 = NZ(RA * gp * 0.45 + bo * 0.2, 0.45);
+      // honey-grey limestone: each block its own tone and its own lean toward grey or honey
+      float tone = 0.9 + 0.16 * fract(bid * 37.1) + (n2.r - 0.5) * 0.16 + (n3.g - 0.5) * 0.12 + (n5.r - 0.5) * 0.12 * (1.0 - smoothstep(0.004, 0.02, fw));
+      float hue = clamp(fract(bid * 71.3) * 0.8 + (n1.g - 0.5) * 0.9, 0.0, 1.0);
+      vec3 c = mix(vec3(0.36, 0.35, 0.335), vec3(0.41, 0.36, 0.285), hue) * tone;
+      // the weathered patina: dark grey crust in broad clouds, heavier toward the top of each block and down the
+      // run-off lines; where it has flaked the fresher honey stone shows
+      float run = smoothstep(0.42, 0.9, n4.r) * (0.4 + 0.6 * n2.b);
+      float crust = smoothstep(0.42, 0.78, n1.b * 0.55 + n2.a * 0.3 + run * 0.35 + (fract(bid * 5.3) - 0.5) * 0.2);
+      c = mix(c, vec3(0.22, 0.215, 0.205) * (0.85 + 0.3 * n3.b), crust * 0.46);
+      float flake = smoothstep(0.66, 0.8, n2.g * 0.7 + n3.r * 0.3) * (1.0 - crust * 0.5);
+      c = mix(c, vec3(0.56, 0.47, 0.34) * (0.9 + 0.2 * n5.g), flake * 0.55);
+      ${mode === 'wall' ? `
+      // seep stains below the joints and dark run-off from the top; lichen in small colonies (black-grey, a little
+      // orange); soil splash and damp at the foot
+      c *= 1.0 - 0.28 * run * smoothstep(0.2, 0.9, n1.a);
+      float lz = smoothstep(0.62, 0.8, n1.r * 0.6 + n2.b * 0.4);
+      float lich = lz * smoothstep(0.66, 0.74, n6.b) * (1.0 - smoothstep(0.006, 0.03, fw));
+      c = mix(c, vec3(0.1, 0.1, 0.095), lich * 0.6);
+      c = mix(c, vec3(0.5, 0.33, 0.14), lz * smoothstep(0.76, 0.82, n6.a) * 0.4 * (1.0 - smoothstep(0.006, 0.03, fw)));
+      // in the stair's niche: the walls behind the flights shaded low down (the trench between parapet and wall), the
+      // outer parapet of restored, paler blocks
+      if (!isFlat && abs(tp.y) < 36.8) {
+        float ntx = Ng.x * CT - Ng.z * ST, az = abs(tp.y);
+        if (ntx < -0.9 && tp.x > -0.3 && tp.x < 0.4) c *= mix(0.6, 1.0, smoothstep(0.0, 3.2, vWp.y - yLowG(az) + 0.3));
+        if (ntx < -0.9 && tp.x > 7.2 && tp.x < 8.0) c *= mix(0.62, 1.0, smoothstep(0.0, 3.2, vWp.y - yUpG(az) + 0.3));
+        if (ntx > 0.9 && tp.x < 1.1) c *= mix(0.66, 1.0, smoothstep(0.0, 2.4, vWp.y - yUpG(az) + 0.3));
+        // the recessed faces of the niche (the inner wall behind the lower flights, the back wall): they see less sky
+        // and take the sun at a slant through the opening; darker and greyer than the outer face, as every plaza
+        // photo shows, so the parapet's line stands against them
+        if (ntx < -0.9 && tp.x > -0.3) c *= vec3(0.74, 0.73, 0.75) * mix(0.9, 1.0, smoothstep(-8.0, -1.0, vWp.y));
+      }
+      float foot = smoothstep(1.4, 0.0, vWp.y - footY);
+      c = mix(c, c * vec3(0.86, 0.78, 0.68), foot * 0.6);` : ''}
+      ${mode === 'step' ? `
+      // the walking line of each flight: dark and dusty from the feet, the stone polished; the ends keep the crust
+      float walk = smoothstep(0.5, 2.4, vStep.y) * smoothstep(0.5, 2.4, flightW - vStep.y);
+      c = mix(c, vec3(0.3, 0.28, 0.25) * (0.9 + 0.2 * n3.r), walk * 0.42);
+      c = mix(c, vec3(0.52, 0.47, 0.4), (1.0 - walk) * smoothstep(0.55, 0.8, n2.r) * 0.35);   // pale dust at the ends` : ''}
+      ${mode === 'top' ? `c = mix(c, vec3(0.5, 0.46, 0.4) * (0.9 + 0.2 * bid), 0.3);` : ''}
+      if (rep) c = mix(c, vec3(0.47, 0.44, 0.39) * (0.9 + 0.16 * n3.r + (n2.g - 0.5) * 0.14 + (n5.g - 0.5) * 0.1) * (1.0 - 0.22 * run), 0.4);   // a restored block: cut new, paler and cleaner, the same stone's grain and a little run-off
+      // joints: fitted hair-thin with no mortar; what shows is the broken arris, chipped back unevenly, the fresh
+      // break a little paler, and a fine shadow line only close up
+      float chip = (rep ? 0.008 : 0.015 + 0.07 * smoothstep(0.35, 0.85, n3.b * 0.6 + n5.r * 0.4)) ${mode === 'step' ? '* 0.6' : ''};
+      float edge = 1.0 - smoothstep(0.0, chip + fw * 0.7, jd);
+      c = mix(c, c * vec3(1.05, 1.03, 0.99), edge * 0.2);
+      float line = (1.0 - smoothstep(0.002, 0.002 + fw, jd)) * (1.0 - smoothstep(0.002, 0.008, fw));
+      c *= 1.0 - 0.5 * line - 0.1 * (1.0 - smoothstep(0.0, 0.02 + fw, jd)) * (1.0 - smoothstep(0.015, 0.06, fw));
+      // small pits and dark speckle, laid off per block
+      vec2 pc = floor(gp * 9.0 + bo); float pr0 = h2(pc), pd = length(fract(gp * 9.0 + bo) - 0.5 - (vec2(h2(pc + 1.3), h2(pc + 2.7)) - 0.5) * 0.6);
+      float pit = step(0.84, pr0) * smoothstep(0.08 + 0.14 * h2(pc + 5.1), 0.02, pd) * (1.0 - smoothstep(0.003, 0.01, fw));
+      c *= 1.0 - 0.45 * pit;
+      diffuseColor.rgb *= c * stoneTone * 1.85;
+      float rough = 0.93 - 0.05 * flake ${mode === 'step' ? '- 0.25 * walk' : ''};`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { // relief: each block's face pillowed toward its broken arrises, its grain, its pits
+        float pr = chip * 1.5 + 0.006;
+        float x = clamp(jd / pr, 0.0, 1.0), slope = (1.0 - x) * (1.0 - x) * 2.2;          // steepest at the joint
+        vec2 g = -ms.yz * slope * 0.55 * (1.0 - smoothstep(0.03, 0.15, fw));
+        float e = 0.15;
+        float q0 = n3.r + n2.g * 0.6;
+        float qu = NZ(RA * (gp + vec2(e, 0.0)) * 0.53 + 0.77 + bo, 0.53).r + NZ(RB * (gp + vec2(e, 0.0)) * 0.11 + 0.31 + bo * 0.05, 0.11).g * 0.6;
+        float qv = NZ(RA * (gp + vec2(0.0, e)) * 0.53 + 0.77 + bo, 0.53).r + NZ(RB * (gp + vec2(0.0, e)) * 0.11 + 0.31 + bo * 0.05, 0.11).g * 0.6;
+        g += vec2(qu - q0, qv - q0) / e * 0.08 * (1.0 - smoothstep(0.03, 0.12, fw));
+        float r0 = n5.r, ru = NZ(RB * (gp + vec2(0.03, 0.0)) * 1.9 + bo * 0.3, 1.9).r, rv = NZ(RB * (gp + vec2(0.0, 0.03)) * 1.9 + bo * 0.3, 1.9).r;
+        g += vec2(ru - r0, rv - r0) / 0.03 * 0.03 * (1.0 - smoothstep(0.003, 0.012, fw));
+        vec3 Nw = normalize(Ng - T * g.x - B * g.y);
+        normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
+      }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float footY; uniform float flightW; uniform float courseH;`);
+    sh.uniforms.footY = { value: opts.footY ?? -11.8 }; sh.uniforms.flightW = { value: 6.9 }; sh.uniforms.courseH = { value: opts.courseH ?? 1.2 };
+  };
+  m.defines = { ['MODE_' + mode.toUpperCase()]: 1 };
+  if (mode === 'step') m.defines.STEP_ATTR = 1;
+  m.customProgramCacheKey = () => 'pss-' + mode + repair;
+  m.userData.u = u;
+  return m;
+}
+
+// plain lit material for timber, steel and so on that also takes the floodlights
+export function litMaterial(params, onFrag) {
+  const m = new MeshStandardMaterial(params);
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, lampU, { nTex: { value: noiseTex() } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+      { vec4 w4 = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        w4 = instanceMatrix * w4;
+      #endif
+        vWp = (modelMatrix * w4).xyz; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform sampler2D nTex;\n' + LAMP_GLSL)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK;`);
+    if (onFrag) sh.fragmentShader = onFrag(sh.fragmentShader);
+  };
+  m.customProgramCacheKey = () => 'pss-lit-' + (onFrag ? onFrag.name || onFrag.toString().length : 0);
+  return m;
+}

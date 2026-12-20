@@ -4,11 +4,13 @@
 export { mount, webglOK, PALETTES } from './engine.js';
 export { PLACES, byId } from './places.js';
 import { mount, webglOK } from './engine.js';
+import { withExplore } from './explore.js';
 
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {
   damavand: () => import('./scenes/damavand.js'),
   persepolis: () => import('./scenes/persepolis.js'),
+  'persepolis-site': () => import('./scenes/persepolis-site.js'),
   masuleh: () => import('./scenes/masuleh.js'),
   'si-o-se-pol': () => import('./scenes/si-o-se-pol.js'),
   'kandovan': () => import('./scenes/kandovan.js'),
@@ -38,6 +40,8 @@ export async function show(el, id, opts) {
   if (!LOADERS[id]) throw new Error(`no scene "${id}"`);
   if (!webglOK()) return null;
   const mod = await LOADERS[id]();
+  // explore mode (src/explore.js): `view.explore` is its controller for a scene that opts in, else null; { fixed: true } leaves it out
+  if (!opts?.fixed) { const hook = {}, v = mount(el, withExplore(mod.default, hook), opts); v.explore = hook.ctl || null; if (v.explore) { const d = v.destroy; v.explore.zoomReset = () => v.setZoom(1); v.explore.frame = () => v.frame(); v.destroy = () => { v.explore.dispose(); d(); }; } return v; }
   return mount(el, mod.default, opts);
 }
 

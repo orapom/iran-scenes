@@ -1,0 +1,460 @@
+// Explore mode: walk (or fly) freely through a scene that opts in, from the view it opens in and back again.
+// A scene opts in by returning `explore` from build() (see src/scenes/README.md, "Explore"). view.js's show() wraps
+// every scene with withExplore(); the view it returns then has `view.explore` (null for scenes that do not opt in):
+//   view.explore.enter() / .exit() / .toggle()     go in (from the current view) / fly back to the scene's set view
+//   view.explore.setFly(true|false)                 an overview: a higher eye, free, below a ceiling
+//   view.explore.active, .fly, .onchange = (ctl) => {}
+// Walking keeps the eye `eye` metres above what is underfoot, climbs steps, and is stopped by walls, columns, edges
+// and the bounds. All of that is read once (on the first enter) into two grids over the bounds:
+//   - a height field of the `ground` objects: one top-down orthographic render of their world height into a
+//     texture (no per-triangle raycasts), so steps, landings, wall tops and edges are exact to a cell;
+//   - the `solids`: every triangle that crosses the body's band (from `step` to `head` above the ground under it)
+//     blocks its cells, a low flat one (a boardwalk, a plinth step) raises the ground there, and one wholly above the
+//     head (a lintel, a capital) is ignored, so doorways stay open. Solids are read from the scene graph as it is when
+//     exploring starts, and read again if they change (parts that build later count as they appear).
+// A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
+// otherwise it slides along the wall. No head bob; gentle damping on walking and looking.
+import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSide, NearestFilter, Color, Box3 } from 'three';
+
+// view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
+export function withExplore(def, hook) {
+  return { ...def, build(ctx) {
+    const r = def.build(ctx);
+    if (!r || !r.explore) return r;
+    const ctl = explorer(ctx, r.explore);
+    const up = r.update;
+    r.update = (t, dt, cam) => { if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
+    hook.ctl = ctl;
+    return r;
+  } };
+}
+
+const LAYER = 31, TAU = Math.PI * 2;
+const FA = {
+  desk: ['برای نگاه کردن بکشید', 'با W A S D یا کلیدهای پیکان راه بروید، با Shift تندتر', 'با چرخ موس یا + و − جلو و عقب بروید', 'کلید F پرواز، کلید Esc بازگشت'],
+  touch: ['با دستهٔ پایین چپ راه بروید', 'برای نگاه کردن جای دیگر را بکشید', 'با دو انگشت جلو و عقب بروید'],
+};
+
+export function explorer(ctx, cfg) {
+  const { scene, camera, renderer } = ctx;
+  const host = renderer.domElement.parentElement;
+  const EYE = cfg.eye ?? 1.6, STEP = cfg.step ?? 0.5, HEAD = cfg.head ?? 2.0, R = cfg.radius ?? 0.35;
+  const TURN = cfg.turn ?? 0, C = Math.cos(TURN), S = Math.sin(TURN);
+  const FLY_MAX = cfg.fly?.maxY ?? Infinity, FLY_UP = cfg.fly?.up ?? 18;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const skyDome = scene.children.find((o) => o.isMesh && o.renderOrder === -10);
+
+  // ------------------------------------------------------------------ the grids
+  // grid frame: the world turned by TURN about y (gx = x C - z S, gz = x S + z C); cell (i, j) covers
+  // gx0 + i*cell .. + cell, gz0 + j*cell .. + cell
+  let G = null;
+  const solidList = () => (typeof cfg.solids === 'function' ? cfg.solids() : cfg.solids || []).filter(Boolean);
+  const signature = () => { let n = 0; for (const o of solidList()) o.traverse((m) => { if (m.isMesh && m.geometry?.attributes.position) n += m.geometry.attributes.position.count * (m.count || 1) + 1; }); return n; };
+
+  function buildGrid() {
+    const t0 = performance.now();
+    scene.updateMatrixWorld(true);
+    const B = cfg.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
+    let cell = cfg.cell ?? 0.125;
+    const gx0 = Math.min(...B.map((p) => p[0])) - 1, gx1 = Math.max(...B.map((p) => p[0])) + 1;
+    const gz0 = Math.min(...B.map((p) => p[1])) - 1, gz1 = Math.max(...B.map((p) => p[1])) + 1;
+    const maxTex = Math.min(4096, renderer.capabilities.maxTextureSize);
+    cell = Math.max(cell, (gx1 - gx0) / maxTex, (gz1 - gz0) / maxTex);
+    const nx = Math.ceil((gx1 - gx0) / cell), nz = Math.ceil((gz1 - gz0) / cell), N = nx * nz;
+
+    // the height field: the ground objects seen from straight above, their world height packed in 24 bits
+    const box = new Box3(); for (const o of cfg.ground) box.expandByObject(o);
+    const y0 = box.min.y - 2, y1 = box.max.y + 2;
+    const w = nx * cell, h = nz * cell, cgx = gx0 + w / 2, cgz = gz0 + h / 2;
+    const cam = new OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.5, y1 - y0 + 1);
+    cam.position.set(cgx * C + cgz * S, y1 + 0.5, -cgx * S + cgz * C);
+    cam.up.set(-S, 0, -C); cam.lookAt(cam.position.x, y0, cam.position.z); cam.layers.set(LAYER); cam.updateMatrixWorld();
+    const mat = new ShaderMaterial({
+      side: DoubleSide, uniforms: { y0: { value: y0 }, y1: { value: y1 } },
+      vertexShader: `varying float vY; void main(){ vec4 p = vec4(position, 1.0);
+        #ifdef USE_INSTANCING
+        p = instanceMatrix * p;
+        #endif
+        vec4 w = modelMatrix * p; vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `uniform float y0, y1; varying float vY; void main(){
+        float v = floor(clamp((vY - y0) / (y1 - y0), 0.0, 1.0) * 16777215.0);
+        float r = floor(v / 65536.0); float g = floor((v - r * 65536.0) / 256.0); float b = v - r * 65536.0 - g * 256.0;
+        gl_FragColor = vec4(r / 255.0, g / 255.0, b / 255.0, 1.0); }`,
+    });
+    const rt = new WebGLRenderTarget(nx, nz, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
+    const marked = []; for (const o of cfg.ground) o.traverse((m) => { if (m.isMesh || m.isInstancedMesh) { m.layers.enable(LAYER); marked.push(m); } });
+    const prevRT = renderer.getRenderTarget(), prevOv = scene.overrideMaterial, prevCC = renderer.getClearColor(new Color()), prevCA = renderer.getClearAlpha();
+    const prevSh = renderer.shadowMap.needsUpdate, prevAuto = renderer.shadowMap.autoUpdate;
+    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
+    scene.overrideMaterial = mat; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
+    renderer.render(scene, cam);
+    const px = new Uint8Array(N * 4); renderer.readRenderTargetPixels(rt, 0, 0, nx, nz, px);
+    scene.overrideMaterial = prevOv; renderer.setRenderTarget(prevRT); renderer.setClearColor(prevCC, prevCA);
+    renderer.shadowMap.autoUpdate = prevAuto; renderer.shadowMap.needsUpdate = prevSh;
+    for (const m of marked) m.layers.disable(LAYER);
+    rt.dispose(); mat.dispose();
+    // screen right is +gx, screen up is -gz: image row 0 (the bottom) is the largest gz
+    const H = new Float32Array(N).fill(NaN), K = 16777215;
+    for (let jr = 0; jr < nz; jr++) { const j = nz - 1 - jr; for (let i = 0; i < nx; i++) {
+      const s = (jr * nx + i) * 4; if (px[s + 3] < 128) continue;
+      H[j * nx + i] = y0 + ((px[s] * 65536 + px[s + 1] * 256 + px[s + 2]) / K) * (y1 - y0);
+    } }
+    const blk = new Uint8Array(N);   // 1 a solid, 2 outside the bounds
+    // outside the bounds polygon (grid frame), row by row
+    for (let j = 0; j < nz; j++) {
+      const z = gz0 + (j + 0.5) * cell, xs = [];
+      for (let a = 0, b = B.length - 1; a < B.length; b = a++) { const [xa, za] = B[b], [xb, zb] = B[a]; if ((za > z) !== (zb > z)) xs.push(xa + (xb - xa) * (z - za) / (zb - za)); }
+      xs.sort((p, q) => p - q);
+      for (let i = 0; i < nx; i++) { const x = gx0 + (i + 0.5) * cell; let inn = false; for (const v of xs) if (x > v) inn = !inn; if (!inn) blk[j * nx + i] = 2; }
+    }
+    G = { nx, nz, cell, gx0, gz0, H, blk, sig: -1 };
+    readSolids();
+    G.ms = Math.round(performance.now() - t0);
+    if (cfg.debug) console.log('explore grid', nx, 'x', nz, 'cell', cell.toFixed(3), G.ms, 'ms');
+  }
+
+  // the solids: every triangle against the band above the ground under it
+  function readSolids() {
+    const { nx, nz, cell, gx0, gz0 } = G;
+    if (!G.H0) G.H0 = G.H.slice(); else G.H.set(G.H0);
+    for (let k = 0; k < G.blk.length; k++) if (G.blk[k] === 1) G.blk[k] = 0;
+    const H0 = G.H0, H = G.H, blk = G.blk, inv = 1 / cell;
+    const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
+    const line = (ax, az, bx, bz) => { const n = Math.ceil(Math.hypot(bx - ax, bz - az) * 2) + 1; for (let s = 0; s <= n; s++) { const t = s / n; mark(Math.floor(ax + (bx - ax) * t), Math.floor(az + (bz - az) * t)); } };
+    const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4();
+    let tris = 0;
+    for (const root of solidList()) root.traverse((o) => {
+      if (!o.isMesh || !o.geometry?.attributes.position || o.userData.noCollide) return;
+      let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) { vis = false; break; }
+      if (!vis) return;
+      const pos = o.geometry.attributes.position, idx = o.geometry.index, nv = pos.count;
+      const inst = o.isInstancedMesh ? o.count : 1;
+      for (let k = 0; k < inst; k++) {
+        mw.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, mi); mw.multiply(mi); }
+        const P = new Float32Array(nv * 3);   // grid i, y, grid j (fractional cells)
+        for (let a = 0; a < nv; a++) { v.fromBufferAttribute(pos, a).applyMatrix4(mw); P[a * 3] = (v.x * C - v.z * S - gx0) * inv; P[a * 3 + 1] = v.y; P[a * 3 + 2] = (v.x * S + v.z * C - gz0) * inv; }
+        const nt = idx ? idx.count / 3 : nv / 3;
+        for (let t = 0; t < nt; t++) {
+          const a = (idx ? idx.getX(t * 3) : t * 3) * 3, b = (idx ? idx.getX(t * 3 + 1) : t * 3 + 1) * 3, c = (idx ? idx.getX(t * 3 + 2) : t * 3 + 2) * 3;
+          const ax = P[a], ay = P[a + 1], az = P[a + 2], bx = P[b], by = P[b + 1], bz = P[b + 2], cx = P[c], cy = P[c + 1], cz = P[c + 2];
+          const i0 = Math.floor(Math.min(ax, bx, cx)), i1 = Math.floor(Math.max(ax, bx, cx)), j0 = Math.floor(Math.min(az, bz, cz)), j1 = Math.floor(Math.max(az, bz, cz));
+          if (i1 < 0 || j1 < 0 || i0 >= nx || j0 >= nz) continue;
+          tris++;
+          const ci = MathUtils.clamp(Math.floor((ax + bx + cx) / 3), 0, nx - 1), cj = MathUtils.clamp(Math.floor((az + bz + cz) / 3), 0, nz - 1);
+          const lo = Math.min(ay, by, cy), hi = Math.max(ay, by, cy);
+          let f = H0[cj * nx + ci]; if (Number.isNaN(f)) f = lo;
+          if (lo > f + HEAD) continue;                              // wholly over the head: a lintel, a capital
+          const area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+          if (hi < f + STEP) {                                      // low: a flat one raises the ground
+            if (Math.abs(area) < 1e-6) continue;
+            const ny = Math.abs(area) * cell * cell / (Math.hypot(...cross(ax, ay, az, bx, by, bz, cx, cy, cz, cell)) || 1);
+            if (ny < 0.6) continue;
+            for (let j = Math.max(0, j0); j <= Math.min(nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(nx - 1, i1); i++) {
+              const px = i + 0.5, pz = j + 0.5;
+              const w1 = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / area, w2 = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / area, w3 = 1 - w1 - w2;
+              if (w1 < -0.05 || w2 < -0.05 || w3 < -0.05) continue;
+              const y = w1 * ay + w2 * by + w3 * cy, q = j * nx + i;
+              if (!(H[q] >= y)) H[q] = y;
+            }
+            continue;
+          }
+          // crosses the band: block its footprint (its edges, and inside it when it lies flat enough to have one)
+          line(ax, az, bx, bz); line(bx, bz, cx, cz); line(cx, cz, ax, az);
+          if (Math.abs(area) > 2) for (let j = Math.max(0, j0); j <= Math.min(nz - 1, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(nx - 1, i1); i++) {
+            const px = i + 0.5, pz = j + 0.5;
+            const w1 = ((bx - px) * (cz - pz) - (cx - px) * (bz - pz)) / area, w2 = ((cx - px) * (az - pz) - (ax - px) * (cz - pz)) / area;
+            if (w1 >= 0 && w2 >= 0 && w1 + w2 <= 1) mark(i, j);
+          }
+        }
+      }
+    });
+    for (const [x, z, r] of cfg.posts || []) {   // posts and poles: a disc each
+      const gi = (x * C - z * S - gx0) * inv, gj = (x * S + z * C - gz0) * inv, rr = r * inv;
+      for (let j = Math.floor(gj - rr); j <= Math.ceil(gj + rr); j++) for (let i = Math.floor(gi - rr); i <= Math.ceil(gi + rr); i++) if (Math.hypot(i + 0.5 - gi, j + 0.5 - gj) <= rr + 0.5) mark(i, j);
+    }
+    G.sig = signature(); G.tris = tris;
+  }
+  function cross(ax, ay, az, bx, by, bz, cx, cy, cz, cell) {   // the triangle's normal in metres (x, y, z)
+    const ux = (bx - ax) * cell, uy = by - ay, uz = (bz - az) * cell, vx = (cx - ax) * cell, vy = cy - ay, vz = (cz - az) * cell;
+    return [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+  }
+
+  // ------------------------------------------------------------------ lookups (world x, z)
+  const cellOf = (x, z) => { const i = Math.floor((x * C - z * S - G.gx0) / G.cell), j = Math.floor((x * S + z * C - G.gz0) / G.cell); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? -1 : j * G.nx + i; };
+  const hAt = (x, z) => { const q = cellOf(x, z); return q < 0 ? NaN : G.H[q]; };
+  const RING = Array.from({ length: 8 }, (_, k) => [Math.cos(k / 8 * TAU), Math.sin(k / 8 * TAU)]);
+  // can the body stand at (x, z), coming from ground height `from`? (also: inside the bounds and not in a solid)
+  function free(x, z, from) {
+    for (let k = -1; k < 8; k++) {
+      const sx = k < 0 ? x : x + RING[k][0] * R, sz = k < 0 ? z : z + RING[k][1] * R, q = cellOf(sx, sz);
+      if (q < 0 || G.blk[q]) return false;
+      const hh = G.H[q]; if (Number.isNaN(hh) || Math.abs(hh - from) > STEP + (k < 0 ? 0 : R * 0.6)) return false;
+    }
+    return true;
+  }
+  // the ground for the eye: the cell under the centre, softened by the cells round it that are within a step
+  function floorAt(x, z) {
+    const h0 = hAt(x, z); if (Number.isNaN(h0)) return h0;
+    let s = h0, n = 1;
+    for (let k = 0; k < 8; k += 2) { const hh = hAt(x + RING[k][0] * 0.3, z + RING[k][1] * 0.3); if (Math.abs(hh - h0) < STEP) { s += hh; n++; } }
+    return s / n;
+  }
+  function nearestFree(x, z) {   // spiral out (0.25 m steps, up to 40 m) to the nearest place to stand
+    for (let r = 0; r <= 40; r += 0.25) {
+      const n = Math.max(1, Math.round(r * TAU / 0.3));
+      for (let k = 0; k < n; k++) { const a = k / n * TAU, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, h = hAt(px, pz); if (!Number.isNaN(h) && free(px, pz, h)) return [px, pz]; }
+    }
+    return null;
+  }
+
+  // ------------------------------------------------------------------ the state
+  const pos = new Vector3(), vel = new Vector3(), q = new Quaternion(), eul = new Euler(0, 0, 0, 'YXZ');
+  let state = 'off', fly = false, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, floor = 0, push = 0, lift = 0, landing = false;
+  let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0;
+  const keys = new Set();
+  const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
+
+  const api = {
+    get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return state; },
+    onchange: null,
+    enter, exit, toggle() { if (state === 'on') exit(); else if (state === 'off' || state === 'leaving') enter(); },
+    setFly(b) {
+      if (state !== 'on' || fly === !!b) return; fly = !!b;
+      if (fly) { lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
+      else {
+        const h = hAt(pos.x, pos.z);
+        if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; } }
+        floor = floorAt(pos.x, pos.z); landing = true; lift = 0;
+      }
+      changed();
+    },
+    // for scripts and tests: where the eye is, and a direct look
+    info: () => ({ state, fly, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris } }),
+    look(y, p) { tYaw = yaw = y; tPitch = pitch = p; },
+    place(x, z) { if (!G) return false; const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
+    heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
+    dispose,
+  };
+  const changed = () => { pad.classList.toggle('xp-fly', fly); if (api.onchange) api.onchange(api); };
+
+  function enter() {
+    if (state === 'on') return;
+    if (!G) buildGrid(); else if (signature() !== G.sig) readSolids();
+    if (state === 'off') {
+      pos.copy(camera.position);
+      const d = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+      yaw = tYaw = Math.atan2(-d.x, -d.z); pitch = tPitch = MathUtils.clamp(Math.asin(MathUtils.clamp(d.y, -1, 1)), -1.2, 1.2);
+      baseFov = fovNow = camera.fov;
+    }
+    // (from 'leaving': carry on from where the flight back has got to)
+    leave = null; fly = false; lift = 0; push = 0; vel.set(0, 0, 0);
+    let h = hAt(pos.x, pos.z);
+    if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
+    floor = Number.isNaN(h) ? pos.y - EYE : floorAt(pos.x, pos.z); landing = Math.abs(pos.y - floor - EYE) > 1;
+    state = 'on'; enterT = 0; stillLoop();
+    if (api.zoomReset) api.zoomReset();
+    pad.hidden = false; showHint();
+    addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true); addEventListener('blur', onBlur);
+    changed();
+  }
+  function exit() {
+    if (state !== 'on') return;
+    state = 'leaving'; keys.clear(); stick.on = false; looks.clear(); pinch = null;
+    pad.hidden = true; hint.classList.remove('xp-show');
+    removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('blur', onBlur);
+    leave = { t: 0, p: pos.clone(), q: new Quaternion().setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fov: fovNow, d: 0 };
+    changed();
+  }
+
+  // ------------------------------------------------------------------ input: an overlay over the canvas
+  addStyle();
+  const pad = document.createElement('div'); pad.className = 'xp-pad'; pad.hidden = true;
+  pad.style.cssText = 'position:absolute;inset:0;z-index:1;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab';
+  pad.innerHTML = `<div class="xp-stick" aria-hidden="true"><i></i></div><div class="xp-hint" lang="fa" dir="rtl" role="status"></div>`;
+  host.append(pad);
+  const stickEl = pad.querySelector('.xp-stick'), knob = stickEl.firstElementChild, hint = pad.querySelector('.xp-hint');
+  const stick = { on: false, id: -1, x: 0, y: 0, dx: 0, dy: 0 }, looks = new Map(); let pinch = null, hintTimer = 0;
+  const SR = 52;   // the stick's reach, px
+  function showHint() {
+    hint.innerHTML = (coarse ? FA.touch : FA.desk).map((s) => `<span>${s}</span>`).join('');
+    hint.classList.add('xp-show'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('xp-show'), coarse ? 6000 : 7000);
+  }
+  const placeStick = (x, y) => { stickEl.style.left = `${x}px`; stickEl.style.top = `${y}px`; };
+  const restStick = () => { const b = pad.getBoundingClientRect(); placeStick(Math.min(96, b.width * 0.22), b.height - Math.min(120, b.height * 0.16)); knob.style.transform = ''; stickEl.classList.remove('xp-on'); };
+  const rel = (e) => { const b = pad.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  const sens = () => 0.0032 * fovNow / 56;
+  pad.addEventListener('pointerdown', (e) => {
+    if (state !== 'on') return;
+    e.preventDefault(); pad.setPointerCapture?.(e.pointerId);
+    const [x, y] = rel(e), b = pad.getBoundingClientRect();
+    if (e.pointerType !== 'mouse' && !stick.on && x < b.width * 0.5 && y > b.height * 0.45) {
+      stick.on = true; stick.id = e.pointerId; stick.dx = stick.dy = 0;
+      stick.x = MathUtils.clamp(x, SR + 8, b.width - SR - 8); stick.y = MathUtils.clamp(y, SR + 8, b.height - SR - 8);
+      placeStick(stick.x, stick.y); stickEl.classList.add('xp-on'); hideHintSoon(); return;
+    }
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    looks.set(e.pointerId, [x, y]); pad.style.cursor = 'grabbing'; hideHintSoon();
+    if (looks.size === 2) { const [p, r] = [...looks.values()]; pinch = Math.hypot(p[0] - r[0], p[1] - r[1]); }
+  });
+  pad.addEventListener('pointermove', (e) => {
+    if (state !== 'on') return;
+    const [x, y] = rel(e);
+    if (stick.on && e.pointerId === stick.id) {
+      let dx = x - stick.x, dy = y - stick.y; const l = Math.hypot(dx, dy); if (l > SR) { dx *= SR / l; dy *= SR / l; }
+      stick.dx = dx / SR; stick.dy = dy / SR; knob.style.transform = `translate(${dx}px,${dy}px)`; return;
+    }
+    if (!looks.has(e.pointerId)) return;
+    const [px, py] = looks.get(e.pointerId); looks.set(e.pointerId, [x, y]);
+    if (looks.size >= 2 && pinch !== null) {
+      const [p, r] = [...looks.values()], d = Math.hypot(p[0] - r[0], p[1] - r[1]);
+      push += (d - pinch) * 0.025; pinch = d; return;
+    }
+    tYaw += (x - px) * sens(); tPitch = MathUtils.clamp(tPitch + (y - py) * sens(), -1.35, 1.35);
+  });
+  const up = (e) => {
+    if (stick.on && e.pointerId === stick.id) { stick.on = false; stick.dx = stick.dy = 0; restStick(); }
+    looks.delete(e.pointerId); if (looks.size < 2) pinch = null; if (!looks.size) pad.style.cursor = 'grab';
+  };
+  pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up); pad.addEventListener('lostpointercapture', up);
+  pad.addEventListener('wheel', (e) => { e.preventDefault(); if (state !== 'on') return; const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; push -= MathUtils.clamp(d, -120, 120) / 100 * (e.ctrlKey ? 0.5 : 1.4); }, { passive: false });
+  pad.addEventListener('contextmenu', (e) => e.preventDefault());
+  pad.addEventListener('dblclick', (e) => e.preventDefault());
+  const hideHintSoon = () => { clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('xp-show'), 2500); };
+  const MINE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'KeyC', 'Space', 'KeyF', 'Escape', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'Digit0', 'PageUp', 'PageDown']);
+  function onKey(e) {
+    if (state !== 'on' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (!MINE.has(e.code) && !['+', '-', '='].includes(e.key)) return;
+    // the page's own keys (arrows go to the next place, + and - zoom) wait while exploring
+    e.stopImmediatePropagation();
+    if (e.code === 'Space' && e.target?.closest?.('button, a')) return;   // let a focused button take its Space
+    e.preventDefault();
+    if (e.type === 'keyup') { keys.delete(e.code); return; }
+    if (!e.repeat) {
+      if (e.code === 'Escape') { exit(); return; }
+      if (e.code === 'KeyF') { api.setFly(!fly); return; }
+      if (e.key === '+' || e.key === '=' || e.code === 'NumpadAdd') push += 2;
+      if (e.key === '-' || e.code === 'NumpadSubtract') push -= 2;
+    }
+    keys.add(e.code); hideHintSoon();
+  }
+  const onBlur = () => keys.clear();
+
+  // ------------------------------------------------------------------ moving
+  const fwd = new Vector3(), side = new Vector3(), mv = new Vector3(), dirs = [0, 0.6, -0.6, 1.2, -1.2];
+  function tryMove(dx, dz) {   // walk by (dx, dz), in short steps, sliding along whatever stops it
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.1)); let moved = 0;
+    for (let s = 0; s < n; s++) {
+      const sx = dx / n, sz = dz / n, from = hAt(pos.x, pos.z);
+      let ok = false;
+      for (const a of dirs) {   // straight on, then turned along the wall, a little shorter each time
+        const c = Math.cos(a), sn = Math.sin(a), k = a === 0 ? 1 : Math.cos(a) * 0.9;
+        const ex = (sx * c - sz * sn) * k, ez = (sx * sn + sz * c) * k;
+        if (free(pos.x + ex, pos.z + ez, from)) { pos.x += ex; pos.z += ez; moved += Math.hypot(ex, ez); ok = true; break; }
+      }
+      if (!ok) { vel.multiplyScalar(0.5); break; }
+    }
+    return moved;
+  }
+
+  function update(t, dt, cam) {
+    if (state === 'off') return;
+    if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
+    if (state === 'leaving') return flyBack(dt, cam);
+    enterT += dt;
+    if ((checkT += dt) > 2) { checkT = 0; if (signature() !== G.sig) readSolids(); }
+    // looking: eased toward where the pointer put it
+    const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
+    // where the input wants to go
+    const run = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    let f = 0, s = 0, u = 0;
+    if (keys.has('KeyW') || keys.has('ArrowUp')) f += 1; if (keys.has('KeyS') || keys.has('ArrowDown')) f -= 1;
+    if (keys.has('KeyD') || keys.has('ArrowRight')) s += 1; if (keys.has('KeyA') || keys.has('ArrowLeft')) s -= 1;
+    if (keys.has('KeyE') || keys.has('Space') || keys.has('PageUp')) u += 1; if (keys.has('KeyQ') || keys.has('KeyC') || keys.has('PageDown')) u -= 1;
+    if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
+    const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
+    const speed = (fly ? 11 : 2.1) * (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
+    fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(-fwd.z, 0, fwd.x);
+    if (fly) { const cp = Math.cos(pitch); mv.set(fwd.x * cp * f, Math.sin(pitch) * f + u, fwd.z * cp * f).addScaledVector(side, s); }
+    else mv.copy(fwd).multiplyScalar(f).addScaledVector(side, s);
+    mv.multiplyScalar(speed);
+    vel.lerp(mv, 1 - Math.exp(-dt * (mv.lengthSq() ? 7 : 9)));
+    // the wheel, + / - and the pinch: a push forward or back, used up smoothly
+    const pk = 1 - Math.exp(-dt * 6), pd = push * pk; push -= pd;
+    const pdir = fly ? new Vector3(0, 0, -1).applyQuaternion(cam.quaternion) : fwd;
+    if (fly) {
+      const lk = lift * (1 - Math.exp(-dt * 2.2)); lift -= lk;
+      pos.addScaledVector(vel, dt).addScaledVector(pdir, pd); pos.y += lk;
+      // inside the bounds, above the ground (and its walls), under the ceiling
+      const q0 = cellOf(pos.x, pos.z);
+      if (q0 < 0 || G.blk[q0] === 2) { pos.x -= vel.x * dt + pdir.x * pd; pos.z -= vel.z * dt + pdir.z * pd; vel.x = vel.z = 0; }
+      let g = -Infinity; for (let k = -1; k < 8; k++) { const hh = hAt(pos.x + (k < 0 ? 0 : RING[k][0] * 0.8), pos.z + (k < 0 ? 0 : RING[k][1] * 0.8)); if (hh > g) g = hh; }
+      if (g > -Infinity) { if (pos.y < g + 1.2) pos.y += (g + 1.2 - pos.y) * Math.min(1, dt * 10); floor = g; }
+      if (pos.y > FLY_MAX) { pos.y = FLY_MAX; if (vel.y > 0) vel.y = 0; }
+    } else {
+      tryMove(vel.x * dt + fwd.x * pd, vel.z * dt + fwd.z * pd);
+      const fl = floorAt(pos.x, pos.z); if (!Number.isNaN(fl)) floor = fl;
+      const want = floor + EYE, k = landing ? 3 : 9;
+      pos.y += (want - pos.y) * (1 - Math.exp(-dt * k));
+      if (landing && Math.abs(want - pos.y) < 0.05) landing = false;
+    }
+    // the lens: eased from the scene's to the wider walking one
+    fovNow += (targetFov() - fovNow) * (1 - Math.exp(-dt * 3));
+    pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow);
+  }
+  function flyBack(dt, cam) {
+    // the scene's own view this frame (the engine and the scene have just set it): fly there in an arc
+    const L = leave;
+    if (!L.d) { L.d = L.p.distanceTo(cam.position); L.dur = ctx.STILL ? 0.5 : 1.3 + Math.min(1.4, L.d / 120); L.arc = ctx.STILL ? 0 : Math.min(28, L.d * 0.22); }
+    L.t += dt / L.dur;
+    if (L.t >= 1) { state = 'off'; setFov = -1; cam.fov = baseFov; cam.updateProjectionMatrix(); changed(); return; }
+    const e = L.t < 0.5 ? 4 * L.t ** 3 : 1 - (-2 * L.t + 2) ** 3 / 2;
+    const p = new Vector3().lerpVectors(L.p, cam.position, e); p.y += Math.sin(Math.PI * e) * L.arc;
+    const qq = L.q.clone().slerp(cam.quaternion, e);
+    pos.copy(p); fovNow = MathUtils.lerp(L.fov, baseFov, e);
+    eul.setFromQuaternion(qq, 'YXZ'); pitch = tPitch = eul.x; yaw = tYaw = eul.y;
+    pose(cam, p, qq, fovNow);
+  }
+  function pose(cam, p, qq, fov) {
+    cam.position.copy(p); cam.quaternion.copy(qq);
+    if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    setFov = cam.fov; cam.updateMatrixWorld();
+    if (skyDome) skyDome.position.copy(p);
+  }
+  // with reduced motion the engine draws only when something changes: while exploring, draw every frame ourselves
+  function stillLoop() {
+    if (!ctx.STILL || !api.frame || stillLoop.on) return; stillLoop.on = true;
+    const step = () => { if (state === 'off') { stillLoop.on = false; return; } api.frame(); requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function dispose() { exit(); state = 'off'; pad.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', onResize); }
+
+  const onResize = () => { if (state === 'on' && !stick.on) restStick(); };
+  addEventListener('resize', onResize);
+  requestAnimationFrame(restStick);
+  api.update = update;
+  if (cfg.debug) window.__explore = api;
+  return api;
+}
+
+// the overlay's own look (the scene may be shown in any page, so it brings its style with it)
+function addStyle() {
+  if (document.getElementById('xp-style')) return;
+  const st = document.createElement('style'); st.id = 'xp-style';
+  st.textContent = `
+.xp-stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.10) 0,rgba(255,255,255,.18) 62%,rgba(255,255,255,.04) 64%);
+  border:1.5px solid rgba(255,255,255,.55);box-shadow:0 0 0 1px rgba(0,0,0,.18),0 2px 14px rgba(0,0,0,.18);opacity:.55;transition:opacity .2s}
+.xp-stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;
+  background:rgba(255,255,255,.78);box-shadow:0 1px 6px rgba(0,0,0,.3);transition:transform .12s ease-out}
+.xp-stick.xp-on{opacity:.9}.xp-stick.xp-on i{transition:none}
+@media (pointer:fine){.xp-stick:not(.xp-on){display:none}}
+.xp-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;
+  max-width:min(92vw,560px);padding:14px 20px;border-radius:16px;background:rgba(12,16,22,.52);color:#f3f1ea;
+  font:500 15px/1.6 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;pointer-events:none;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .9s ease}
+.xp-hint.xp-show{opacity:1;transition:opacity .35s ease}
+@media (max-width:600px){.xp-hint{font-size:14px;padding:12px 16px;top:42%}}
+@media (prefers-reduced-motion:reduce){.xp-hint,.xp-stick i{transition:none}}`;
+  document.head.append(st);
+}
