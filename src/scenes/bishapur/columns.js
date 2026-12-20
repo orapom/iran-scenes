@@ -6,7 +6,7 @@
 // worn Corinthian capital; the S column's capital is a broken lump overhanging to one side. The carved and broken
 // stone (capitals, bases) is modelled in sculta (./sculta/); the blocks and the drums are built here with their
 // chipped edges, pits, eroded pockets and slightly shifted drums (the kink in b041, b106).
-import { Group, Mesh, BoxGeometry, LatheGeometry, Vector2, IcosahedronGeometry, BufferAttribute } from 'three';
+import { Group, Mesh, BoxGeometry, LatheGeometry, Vector2, BufferAttribute, BufferGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadSculta, scultaGeometry } from './sculta/load.js';
 
@@ -32,7 +32,7 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 16807) % 2
 function block(w, h, d, seed, o = {}) {
   const sx = Math.max(2, Math.round(w / 0.12)), sy = Math.max(2, Math.round(h / 0.12)), sz = Math.max(2, Math.round(d / 0.12));
   const g = new BoxGeometry(w, h, d, sx, sy, sz), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
-  const r = rng(seed * 7 + 3), tone = (o.tone ?? 1) * (0.8 + r() * 0.26), warm = r() * 0.08, hx = w / 2, hy = h / 2, hz = d / 2, off = seed * 3.7;
+  const r = rng(seed * 7 + 3), tone = (o.tone ?? 1) * (0.68 + r() * 0.36), warm = r() * 0.08, hx = w / 2, hy = h / 2, hz = d / 2, off = seed * 3.7;
   const chip = o.chip ?? 0.035;
   for (let i = 0; i < n; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -46,8 +46,9 @@ function block(w, h, d, seed, o = {}) {
     const edge = ((Math.abs(x) > hx - R) + (Math.abs(y) > hy - R) + (Math.abs(z) > hz - R)) >= 2 ? 1 : 0;   // on an edge: the joint's shadow
     let k = tone * (0.8 + 0.24 * low) * (1 - 0.38 * cav) * (1 - 0.22 * edge);   // the foot of each block darker (splash, damp), the hollows and joints dark
     const grey = (0.45 + top * 0.35) * Math.max(0, fbm3(x * 3 + off, y * 3, z * 3, 3) - 0.3) * 2.2, lich = Math.max(0, vnoise(x * 9 - off, y * 9, z * 9) - 0.7) * 3.3;
-    k *= (1 - lich * 0.5) * (1 - 0.18 * grey);
-    col[i * 3] = k * (1 + warm) * (1 - grey * 0.2); col[i * 3 + 1] = k * (1 - grey * 0.1); col[i * 3 + 2] = k * (1 - warm * 0.6 + grey * 0.03);
+    const pore = Math.pow(vnoise(x * 30 + off, y * 30, z * 30), 7) * 1.8;   // dark pores
+    k *= (1 - lich * 0.55) * (1 - 0.3 * grey) * (1 - Math.min(0.5, pore));
+    col[i * 3] = k * (1 + warm) * (1 - grey * 0.24); col[i * 3 + 1] = k * (1 - grey * 0.15); col[i * 3 + 2] = k * (1 - warm * 0.6 - grey * 0.02);
   }
   g.setAttribute('color', new BufferAttribute(col, 3));
   g.computeVertexNormals();
@@ -67,7 +68,10 @@ function course(list, w, d, h, y0, cx, cz, seed, o = {}) {
       const sk = o.skip && o.skip(j, c, rows);
       const bx = cx + x + L / 2, bz = cz + z;
       if (sk) list.push(placed(block(L - gap, h - 0.006, rd - gap, Math.floor(r() * 1e6), o), bx + sk[0], y0 + h / 2 + sk[1], bz + sk[2], sk[3], sk[4], sk[5]));
-      else list.push(placed(block(L - gap, h - 0.006, rd - gap, Math.floor(r() * 1e6), o), bx, y0 + h / 2, bz, (r() - 0.5) * 0.012));
+      else {   // set a little out of true: sunk or lifted by a cm or two, tilted, turned (b070, b041)
+        const sink = (r() - 0.6) * (o.sink ?? 0.03);
+        list.push(placed(block(L - gap, h - 0.006 + (r() - 0.5) * 0.02, rd - gap, Math.floor(r() * 1e6), o), bx + (r() - 0.5) * 0.015, y0 + h / 2 + sink, bz + (r() - 0.5) * 0.015, (r() - 0.5) * 0.02, (r() - 0.5) * 0.014, (r() - 0.5) * 0.014));
+      }
       x += L; c++;
     }
   }
@@ -76,7 +80,7 @@ function course(list, w, d, h, y0, cx, cz, seed, o = {}) {
 // a shaft of drums: radius from 0.35 at the foot (a short flare, the apophyge) to 0.30 under the astragal; each drum
 // shifted a little sideways; the stone pitted, with eroded pockets, vertical runnels and chipped drum edges
 function shaft(drums, seed, kink, open) {
-  const r = rng(seed), geos = []; let y0 = 0;
+  const r = rng(seed), geos = []; let y0 = 0, shx = 0, shz = 0;
   const Rat = (y) => { const t = y / H.shaft; return 0.35 - 0.05 * t + 0.006 * Math.sin(Math.PI * t) + 0.03 * Math.exp(-y / 0.05); };
   drums.forEach((L, di) => {
     const pts = [], top = di === drums.length - 1, ny = Math.max(6, Math.round(L / 0.025));
@@ -90,8 +94,10 @@ function shaft(drums, seed, kink, open) {
     if (di > 0 && open.includes(di - 1)) { pts[0] = new Vector2(pts[0].x - 0.015, 0.012); pts.unshift(new Vector2(0.001, 0), new Vector2(pts[0].x - 0.01, 0)); }
     if (open.includes(di)) { pts[pts.length - 1] = new Vector2(pts[pts.length - 1].x - 0.015, L - 0.012); pts.push(new Vector2(pts[pts.length - 1].x - 0.01, L), new Vector2(0.001, L)); }
     const g = new LatheGeometry(pts, 56), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
-    // drums sit true on the shut joints (only a few mm out); the kink drum and the drums over open joints shift more
-    const loose = di === kink || open.includes(di - 1), off = seed * 11.3 + di * 5.1, sx = di === kink ? 0.03 : (r() - 0.5) * (loose ? 0.02 : 0.006), sz = (r() - 0.5) * (loose ? 0.02 : 0.006);
+    // the drums sit true on the shut joints (one continuous surface, the same noise across the joint, so no band shows
+    // there); a drum over an open joint shifts by a cm or two, the kink drum by 3 cm, and the drums above follow it
+    if (di > 0 && open.includes(di - 1)) { shx += di === kink ? 0.03 : (r() - 0.5) * 0.02; shz += (r() - 0.5) * 0.02; }
+    const off = seed * 11.3, sx = shx, sz = shz;
     for (let i = 0; i < n; i++) {
       const x = p.getX(i), y = p.getY(i), z = p.getZ(i), R = Math.hypot(x, z); if (R < 0.01) { col.set([0.7, 0.68, 0.64], i * 3); continue; }
       const Y = y0 + y, ux = x / R, uz = z / R;
@@ -112,33 +118,42 @@ function shaft(drums, seed, kink, open) {
       const pale = Math.max(0, fbm3(ux * 1.6 + off, Y * 0.45, uz * 1.6 - off, 3) - 0.52) * 3;   // fresh pale breaks in big patches
       const streak = Math.max(0, vnoise(ux * 7 - off, Y * 0.12, uz * 7) - 0.62) * 2.6;           // dark vertical streaks (rain runs)
       let k = (1.12 + 0.12 * pale) * (1 - 0.3 * streak) - 0.42 * Math.min(1, d / 0.035) - 0.14 * low - (e < 0.008 ? 0.14 : 0);
+      const pore = Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9;   // dark pores and holes
+      k *= 1 - Math.min(0.4, pore);
       const R0 = k * (1 - crust * 0.2 + stain * 0.08), G0 = k * (1 - crust * 0.13 - stain * 0.04), B0 = k * (1 + crust * 0.04 + pale * 0.05 - stain * 0.2 - low * 0.08 - 0.02);
       col[i * 3] = R0; col[i * 3 + 1] = G0; col[i * 3 + 2] = B0;
     }
     g.setAttribute('color', new BufferAttribute(col, 3));
-    g.computeVertexNormals();
+    g.deleteAttribute('normal'); g.deleteAttribute('uv');
     geos.push(g); y0 += L;
   });
-  return mergeGeometries(geos);
+  // weld the shut joints (same positions and colours on both rims) so the normals run smoothly across them
+  const m = mergeVertices(mergeGeometries(geos), 1e-4); m.computeVertexNormals();
+  m.userData.top = [shx, shz];
+  return m;
 }
 
 // a broken piece of stone lying about: a flattened, faceted lump
 function chunk(s, seed) {
   const r = rng(seed);
-  return block(s * (1.6 + r() * 1.2), s * (0.7 + r() * 0.6), s * (1.2 + r() * 0.8), seed, { chip: s * 0.25, tone: 0.95 });
+  return block(s * (1.6 + r() * 1.2), s * (0.7 + r() * 0.6), s * (1.2 + r() * 0.8), seed, { chip: s * 0.3, tone: 0.78 });
 }
 
-// dust and earth drifted against the platform's edge: a low, flattened lump, earth-coloured
-function drift(len, seed) {
-  const g = new IcosahedronGeometry(1, 3), p = g.attributes.position, c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + 0.25 * (vnoise(x * 3 + seed, y * 3, z * 3) - 0.5);
-    p.setXYZ(i, x * len * 0.5 * k, Math.max(-0.05, y) * 0.16 * k, z * 0.45 * k);
-    const t = 0.55 + 0.1 * vnoise(x * 8 + seed, z * 8, 1); c.set([t * 0.66, t * 0.6, t * 0.5], i * 3);   // greyer, near the ground's dust (the bounce light warms it)
+// a tuft of dry grass in a joint or at the platform's foot: thin blades leaning out, both faces (the stone material
+// is one-sided), straw to olive (b041, b070: grass in the joints and round the slab)
+function tuft(x, y, z, size, seed) {
+  const r = rng(seed), pos = [], col = [], n = 7 + Math.floor(r() * 7);
+  for (let i = 0; i < n; i++) {
+    const a = r() * 6.283, lean = 0.25 + r() * 0.6, h = size * (0.5 + r() * 0.7), w = 0.012 + r() * 0.01;
+    const bx = x + Math.cos(a) * r() * size * 0.25, bz = z + Math.sin(a) * r() * size * 0.25;
+    const tx = bx + Math.cos(a) * h * lean, tz = bz + Math.sin(a) * h * lean, ty = y + h * (1 - lean * 0.35);
+    const px = -Math.sin(a) * w, pz = Math.cos(a) * w;
+    const g = r(), dry = r() < 0.6, c0 = dry ? [0.55 + g * 0.2, 0.5 + g * 0.15, 0.3] : [0.33 + g * 0.1, 0.42 + g * 0.12, 0.18];
+    const tri = [[bx - px, y - 0.02, bz - pz], [bx + px, y - 0.02, bz + pz], [tx, ty, tz]];
+    for (const t of [tri, [tri[0], tri[2], tri[1]]]) for (let k = 0; k < 3; k++) { pos.push(...t[k]); const f = k === 2 ? 1.15 : 0.55; col.push(c0[0] * f, c0[1] * f, c0[2] * f); }
   }
-  g.setAttribute('color', new BufferAttribute(c, 3));
-  const m = mergeVertices(g); m.computeVertexNormals();   // indexed, like the blocks it is merged with
-  return m;
+  const geo = new BufferGeometry(); geo.setAttribute('position', new Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals(); return geo;
 }
 
 export function columns(mat, matBlocks) {
@@ -146,15 +161,15 @@ export function columns(mat, matBlocks) {
   // local frame: u along the pair (+u to the NE), v across; world x = u*C + v*S, z = -u*S + v*C (rotation.y = axis)
   const blocks = [];
   // the platform: slabs ~1 m long in rows of ~0.8 m, 7.0 x 3.3 m, its top 0.27 m up (sunk a little in the ground)
-  course(blocks, 7.0, 3.3, H.plat + 0.1, -0.1, 0, 0, 41, { rowD: 0.82, lenLo: 0.75, lenHi: 0.5, chip: 0.035, tone: 0.95 });
+  course(blocks, 7.0, 3.3, H.plat + 0.1, -0.1, 0, 0, 41, { rowD: 0.82, lenLo: 0.6, lenHi: 0.7, chip: 0.04, tone: 0.8, sink: 0.05 });
   for (const k of [-1, 1]) {
     const cu = k * PAIR.half;
     // the lower step; on the S column one block of the outer row is pushed out and tipped (b070)
     course(blocks, 2.6, 2.6, H.step1, H.plat, cu, 0, k > 0 ? 51 : 52, {
-      rowD: 0.65, chip: 0.04,
+      rowD: 0.65, chip: 0.04, lenLo: 0.45, lenHi: 0.6, tone: 0.88,
       skip: k < 0 ? (j, c, rows) => (j === rows - 1 && c === 1 ? [0.02, 0.0, 0.14, 0.06, 0.05, -0.04] : null) : null,
     });
-    course(blocks, 1.95, 1.95, H.step2, H.plat + H.step1, cu, 0, k > 0 ? 61 : 62, { rowD: 0.65, chip: 0.04 });
+    course(blocks, 1.95, 1.95, H.step2, H.plat + H.step1, cu, 0, k > 0 ? 61 : 62, { rowD: 0.65, chip: 0.04, lenLo: 0.5, lenHi: 0.55, tone: 0.92 });
   }
   // two loose cubes between the upper steps, on the platform (b041, b106)
   blocks.push(placed(block(0.46, 0.44, 0.48, 77, { chip: 0.08 }), -0.06, H.plat + 0.22, 0.25, 0.1));
@@ -169,7 +184,7 @@ export function columns(mat, matBlocks) {
     const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, k > 0 ? [1, 2] : [1, 3, 4]), mat);
     sh.position.y = H.base;
     const cap = new Mesh(scultaGeometry(k > 0 ? 'capN' : 'capS', { aoMin: 0.1, aoPow: 1.7, tint: [0.8, 0.78, 0.74] }), mat);
-    cap.position.y = H.base + H.shaft - 0.01; cap.rotation.y = k > 0 ? 0.12 : 2.2;
+    cap.position.set(sh.geometry.userData.top[0], H.base + H.shaft - 0.01, sh.geometry.userData.top[1]); cap.rotation.y = k > 0 ? 0.12 : 2.2;
     C1.add(base, sh, cap); G.add(C1);
   }
 
@@ -177,10 +192,14 @@ export function columns(mat, matBlocks) {
   const r = rng(808), ch = [];
   const spots = [[4.3, 0.6], [3.9, -2.1], [-4.4, 1.5], [-3.8, -1.9], [0.5, 2.6], [-1.2, -2.7], [2.2, 2.8], [5.1, -0.8]];
   for (const [u, v] of spots) { const s = 0.16 + r() * 0.2; ch.push(placed(chunk(s, Math.floor(r() * 1000)), u, s * 0.25, v, r() * 6, (r() - 0.5) * 0.4, (r() - 0.5) * 0.4)); }
-  // drifts of dust and earth along the platform's foot, grassed over in places
-  for (const [u, v, L, a] of [[-2.4, 1.75, 2.2, 0], [1.3, 1.78, 1.6, 0.05], [3.6, -1.2, 1.4, 1.57], [-3.62, -0.4, 1.8, 1.6], [0.2, -1.76, 1.9, 0.03], [-2.6, -1.72, 1.2, -0.04]]) ch.push(placed(drift(L, u * 7), u, 0.0, v, a));
+  // (the earth drifts of passes 2-3 read as flat brown discs; the platform's sunk edge and the tufts below do the contact)
   const cm = new Mesh(mergeGeometries(ch), matBlocks); cm.rotation.y = PAIR.axis; G.add(cm);
+  // grass tufts along the platform's foot, at the foot of the lower steps and in a few joints
+  const tf = [], rt = rng(919);
+  for (let i = 0; i < 46; i++) { const side = Math.floor(rt() * 4), t = rt() * 2 - 1; const u = side < 2 ? t * 3.55 : (side === 2 ? 3.55 : -3.55) + (rt() - 0.5) * 0.1, v = side < 2 ? (side ? 1.7 : -1.7) + (rt() - 0.5) * 0.1 : t * 1.7; tf.push(tuft(u, 0.0, v, 0.14 + rt() * 0.2, i * 13 + 1)); }
+  for (let i = 0; i < 18; i++) { const k = rt() < 0.5 ? -1 : 1, side = Math.floor(rt() * 4), t = rt() * 2 - 1, e = 1.32; const u = k * PAIR.half + (side < 2 ? t * e : (side === 2 ? e : -e)), v = side < 2 ? (side ? e : -e) : t * e; tf.push(tuft(u, H.plat - 0.01, v, 0.1 + rt() * 0.12, i * 31 + 5)); }
+  const tm = new Mesh(mergeGeometries(tf), matBlocks); tm.rotation.y = PAIR.axis; tm.receiveShadow = true; G.add(tm);
 
-  G.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  G.traverse((o) => { if (o.isMesh && o !== G.children[G.children.length - 1]) { o.castShadow = true; o.receiveShadow = true; } });
   return G;
 }

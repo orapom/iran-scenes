@@ -75,35 +75,35 @@ const env = (z) => (z > 0.62 ? 0.53 : bellR(z) + 0.06 + 0.06 * Math.min(1, z / 0
 const cornerChips = (list) => list.map(([d, r, dz]) => `sphere(${f(r)}, segs=12, rings=8, at=(${f(Math.cos(d * D) * 0.63)}, ${f(Math.sin(d * D) * 0.63)}, ${f(0.72 + dz)}))`);
 
 const capN = `capN = union([${[bell, ...leaves([lowRow, highRow]), ...volutes(), ...abacus].join(',\n  ')}])
-  | cut([${[...pits(70, 0.05, 0.74, 0.02, 0.06, env), ...cornerChips([[45, 0.2, 0.03], [135, 0.15, 0.05], [-45, 0.24, 0.0], [225, 0.17, 0.04], [100, 0.09, 0.09], [-10, 0.1, 0.1]]),
+  | cut([${[...pits(70, 0.05, 0.74, 0.02, 0.06, env), ...cornerChips([[45, 0.2, 0.03], [135, 0.15, 0.05], [-45, 0.24, 0.0], [225, 0.17, 0.04], [100, 0.09, 0.09], [-10, 0.1, 0.1], [160, 0.13, 0.08], [290, 0.12, 0.07], [20, 0.11, 0.06]]),
+    ...Array.from({ length: 7 }, (_, i) => { const a = (i * 51 + 12) * D, R = 0.36 + rnd() * 0.1; return `sphere(${f(0.05 + rnd() * 0.04)}, segs=10, rings=6, at=(${f(Math.cos(a) * R)}, ${f(Math.sin(a) * R)}, ${f(0.755 + rnd() * 0.02)}))`; }),
     ...Array.from({ length: 6 }, (_, i) => { const a = (i * 67 + 20) * D; return `sphere(${f(0.06 + rnd() * 0.05)}, segs=10, rings=6, at=(${f(Math.cos(a) * 0.48)}, ${f(Math.sin(a) * 0.48)}, ${f(0.5 + rnd() * 0.1)}))`; })].join(',\n  ')}])
   | remesh(voxel_size=0.016)
   | decimate(ratio=0.22)
   | smooth(40)`;
 
-// the broken capital: the same core, its leaves mostly gone, the abacus kept on one side only and overhanging
+// the broken capital (b010, b041, b023): a rough rounded knob ~0.75 m high, a little wider than the shaft's top,
+// swelling to one side and rising to a blunt peak; its leaves are gone, flat fracture faces on two sides catch the
+// light, the rest pitted and lumpy. Built as a revolved mushroom profile plus off-centre lobes, then broken.
 function lump() {
   s = 99;
-  const parts = [bell, ...leaves([lowRow])];
-  // the broken mass: the abacus' remnant and the upper leaves fused into rough lobes, overhanging to the S-W side
-  // broken blocks of the capital's upper part, fused and overhanging to one side
-  const lobes = [[0.08, 0.0, 0.62, 0.78, 0.72, 0.3], [0.24, -0.18, 0.66, 0.5, 0.46, 0.34], [-0.12, 0.1, 0.7, 0.5, 0.5, 0.26], [0.1, 0.02, 0.8, 0.46, 0.42, 0.2]];
-  for (const [x, y, z, a, b, c] of lobes) parts.push(`box(${f(a)}, ${f(b)}, ${f(c)}) | rot(${f(rnd() * 16 - 8)}, ${f(rnd() * 16 - 8)}, ${f(rnd() * 90)}) | move(${f(x)}, ${f(y)}, ${f(z)})`);
+  const prof = [[0, -0.02], [0.3, -0.02], [0.31, 0.06], [0.345, 0.14], [0.385, 0.24], [0.405, 0.34], [0.395, 0.43], [0.36, 0.5], [0.29, 0.56], [0.17, 0.6], [0, 0.62]];
+  const parts = [`revolve(${P(prof)}, segs=36)`,
+    'sphere(0.2, segs=18, rings=12, at=(0.2, 0.05, 0.38))', 'sphere(0.17, segs=16, rings=10, at=(-0.14, -0.15, 0.4))',
+    'sphere(0.15, segs=16, rings=10, at=(0.04, 0.2, 0.44))', 'sphere(0.13, segs=14, rings=10, at=(0.1, 0.02, 0.55))'];
   const cuts = [];
-  // planar fractures: big boxes cutting the lumps at random tilts round the edge and over the top
-  for (let i = 0; i < 9; i++) { const a = rnd() * 2 * Math.PI, d = 0.42 + rnd() * 0.14; cuts.push(`box(1, 1, 1) | rot(${f(rnd() * 50 - 25)}, ${f(rnd() * 50 - 25)}, ${f(a / D)}) | move(${f(Math.cos(a) * (d + 0.5) + 0.06)}, ${f(Math.sin(a) * (d + 0.5))}, ${f(0.55 + rnd() * 0.35)})`); }
-  for (let i = 0; i < 3; i++) cuts.push(`box(1.4, 1.4, 1) | rot(${f(rnd() * 30 - 15)}, ${f(rnd() * 30 - 15)}, 0) | move(${f(rnd() * 0.4 - 0.2)}, ${f(rnd() * 0.4 - 0.2)}, ${f(1.32 + rnd() * 0.1)})`);
-  for (let i = 0; i < 6; i++) { const a = rnd() * 2 * Math.PI, r = 0.1 + rnd() * 0.12; cuts.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(Math.cos(a) * 0.62 + 0.08)}, ${f(Math.sin(a) * 0.55)}, ${f(0.55 + rnd() * 0.3)}))`); }
-  for (let i = 0; i < 7; i++) { const a = rnd() * 2 * Math.PI, R = rnd() * 0.35, r = 0.12 + rnd() * 0.12; cuts.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(Math.cos(a) * R + 0.08)}, ${f(Math.sin(a) * R)}, ${f(0.86 + r * 0.5 + rnd() * 0.04)}))`); }
-  cuts.push(...pits(50, 0.05, 0.8, 0.025, 0.07, (z) => (z > 0.45 ? 0.5 : bellR(z) + 0.06)));
+  // two big flat fractures (the broken faces of b041) and a slanting break over the top
+  cuts.push('box(1, 1, 1) | rot(12, -8, 30) | move(-0.9, -0.38, 0.5)');
+  cuts.push('box(1, 1, 1) | rot(-10, 14, 200) | move(0.22, 0.94, 0.52)');
+  cuts.push('box(1.4, 1.4, 1) | rot(12, -8, 0) | move(-0.2, 0.0, 1.16)');
+  for (let i = 0; i < 9; i++) { const a = rnd() * 2 * Math.PI, r = 0.05 + rnd() * 0.08, z = 0.2 + rnd() * 0.38; cuts.push(`sphere(${f(r)}, segs=12, rings=8, at=(${f(Math.cos(a) * (0.43 + r * 0.4))}, ${f(Math.sin(a) * (0.43 + r * 0.4))}, ${f(z)}))`); }
+  cuts.push(...pits(60, 0.05, 0.64, 0.02, 0.055, (z) => (z > 0.5 ? 0.32 : 0.4)));
   return `capS = union([${parts.join(',\n  ')}])
   | cut([${cuts.join(',\n  ')}])
-  | intersect(cyl(0.4, 3, segs=11, at=(0.03, 0, 0.5)))
-  | intersect(sphere(0.62, segs=24, rings=16, at=(0.03, 0, 0.3)))
-  | cut(pipe(1.2, 0.3, 0.4) | move(0.02, 0.02, 0.78))
-  | remesh(voxel_size=0.03)
-  | decimate(ratio=0.6)
-  | smooth(35)`;
+  | intersect(cyl(0.47, 3, segs=13, at=(0.03, 0, 0.5)))
+  | remesh(voxel_size=0.022)
+  | decimate(ratio=0.45)
+  | smooth(30)`;
 }
 const capS = lump();
 
