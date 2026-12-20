@@ -56,7 +56,7 @@ function paintSheet() {
   const p = painter(8192, 1024, SW, SH, SX0, 4417);
   const { fill, stroke, arabesque, strap, fillet, frieze, muqarnas, lattice, frame, R, r, pick, a } = p;
   // the whole front first: fine navy arabesque, so nothing is ever bare
-  arabesque(rectPts(SX0, SX0 + SW, 0, SH), { dens: 0.5, border: false, S: 0.45 });
+  arabesque(rectPts(SX0, SX0 + SW, 0, SH), { dens: 0.5, border: false, S: 0.9 });
   // a niche's back wall and hood as the photos show them: a pale stalactite hood over the upper part, below it a field of
   // small tile lighter than the front (grey-blue ground, white stars) round a dark arched window
   const nicheBack = (pts, spring, hoodH, v, glow) => {
@@ -76,40 +76,46 @@ function paintSheet() {
     for (let i = 0; i < 8; i++) { a.fillStyle = `rgba(90,85,75,${R(0.04, 0.1)})`; a.fillRect(p.X(R(xa, xb)), p.Y(R(0.05, 0.3)), R(0.2, 0.8) * p.P, R(0.05, 0.25) * p.PY); }
     stroke([[xa, 0.55], [xb, 0.55]], '#a9a59c', 0.03, 0.5, true);
     if (b.kind === 'bay') {
-      // upper floor: the spandrel panel (ochre or white scroll on navy), the niche framed by a pale band and white fillets
+      // as c2 and c14 show each bay: a lapis spandrel panel; the niche framed by a grey-lavender geometric band and
+      // white fillets; inside it a white stalactite hood over the top third, and under the hood the back wall of
+      // dark tile holding a tall pointed window (dark wood frame and glass) above the sill with its pots
       const up = archPts(b.c - UPW / 2, b.c + UPW / 2, Y.band + 0.3, UP_SP, 12, UP_SH);
-      arabesque(rectPts(xa + 0.26, xb - 0.26, Y.band + 0.05, Y.up - 0.05), { bg: bgA, style: v % 2, S: v % 2 ? 0.55 : 0.48, v });
-      stroke(up, PAL.pale, 0.34, 0.68);
-      stroke(up, '#5d7fae', 0.12); fillet(up, 0.05);
-      nicheBack(up, UP_SP, 1.75, v, 0.15);
-      // the window: a pointed opening, dark glass in a white lattice frame, and the sill with its pots
-      const win = archPts(b.c - 0.5, b.c + 0.5, Y.band + 0.7, UP_SP - 1.85, 10, 0.22);
-      fill(archPts(b.c - 0.66, b.c + 0.66, Y.band + 0.6, UP_SP - 1.8, 10, 0.22), '#e4e0d4', 0.1, 0.3, 0.6);
-      fill(win, '#151a22', 0.9, 0.15, 0.35);
-      lattice(archPts(b.c - 0.5, b.c + 0.5, UP_SP - 2.6, UP_SP - 1.85, 10, 0.22), { hole: '#141a26', glow: 1.0, s: 0.12, bar: '#d8d2c2' });
-      stroke([[b.c, Y.band + 0.7], [b.c, UP_SP - 2.6]], '#cfc8b6', 0.04, 0.6, true);
-      // lower floor
+      arabesque(rectPts(xa + 0.26, xb - 0.26, Y.band + 0.05, Y.up - 0.05), { bg: bgA, style: v % 2, S: v % 2 ? 1.15 : 1.0, v });
+      arabesque(up, { border: false, bg: ['#26336a', '#2a3872', '#233064'][v % 3], style: (v + 1) % 2, S: 0.42, glow: 0.12 });
+      const spU = archApex(UPW, UP_SP, UP_SH);
+      muqarnas(archPts(b.c - UPW / 2, b.c + UPW / 2, UP_SP - 0.55, UP_SP, 12, UP_SH), { rows: Math.round((spU - UP_SP + 0.55) / 0.36), base: UP_SP - 0.55, glow: 0.5, cell: ['#e4e3de', '#dcdedf', '#e6e2d8'][v % 3], line: '#3f5590', shade: '70,90,140' });
+      stroke(up, '#7f8fb4', 0.3, 0.68); stroke(up, '#3a4c86', 0.1); stroke(up, PAL.white, 0.04, 0.7);
+      const wTop = UP_SP - 0.75, win = archPts(b.c - 0.62, b.c + 0.62, Y.band + 0.55, wTop - 0.62, 10, 0.2);
+      fill(archPts(b.c - 0.74, b.c + 0.74, Y.band + 0.5, wTop - 0.6, 10, 0.2), '#3a2c22', 0.05, 0.5, 0.7);
+      fill(win, '#161b24', 0.95, 0.12, 0.35);
+      // the glazing bars and a faint sky in the glass
+      stroke([[b.c, Y.band + 0.55], [b.c, wTop]], '#3a2c22', 0.06, 0.65, true);
+      for (let y = Y.band + 1.1; y < wTop - 0.4; y += 0.55) stroke([[b.c - 0.62, y], [b.c + 0.62, y]], '#3a2c22', 0.04, 0.65, true);
+      p.a.save(); p.path(p.a, win); p.a.clip(); const gg = p.a.createLinearGradient(0, p.Y(wTop), 0, p.Y(Y.band + 0.5)); gg.addColorStop(0, 'rgba(120,140,170,0.25)'); gg.addColorStop(1, 'rgba(20,25,35,0)'); p.a.fillStyle = gg; p.a.fill(); p.a.restore();
+      fill(rectPts(b.c - UPW / 2, b.c + UPW / 2, Y.band + 0.3, Y.band + 0.5), '#cfcbc0', 0, 0.4, 0.6);
+      // lower floor: a white stalactite hood over a dark doorway (a wooden door or a dark lattice screen)
       const lo = archPts(b.c - LOW / 2, b.c + LOW / 2, 0, LOW_SP, 12, LOW_SH);
-      arabesque(rectPts(xa + 0.26, xb - 0.26, 0.55, Y.low - 0.05), { bg: bgB, style: (v + 1) % 2, S: 0.5, v: v + 1 });
-      stroke(lo, PAL.pale, 0.3, 0.68); stroke(lo, '#5d7fae', 0.1); fillet(lo, 0.05);
-      nicheBack(lo, LOW_SP, 0.9, v + 1, 0.2);
+      arabesque(rectPts(xa + 0.26, xb - 0.26, 0.55, Y.low - 0.05), { bg: bgB, style: (v + 1) % 2, S: 1.05, v: v + 1 });
+      arabesque(lo, { border: false, bg: '#26336a', style: v % 2, S: 0.4, glow: 0.12 });
+      const spL = archApex(LOW, LOW_SP, LOW_SH);
+      muqarnas(archPts(b.c - LOW / 2, b.c + LOW / 2, LOW_SP - 0.35, LOW_SP, 12, LOW_SH), { rows: Math.round((spL - LOW_SP + 0.35) / 0.34), base: LOW_SP - 0.35, glow: 0.55, cell: ['#e4e3de', '#dcdedf', '#e6e2d8'][(v + 1) % 3], line: '#3f5590', shade: '70,90,140' });
+      stroke(lo, '#7f8fb4', 0.28, 0.68); stroke(lo, '#3a4c86', 0.09); stroke(lo, PAL.white, 0.04, 0.7);
       if ((b.i + (b.s > 0 ? 1 : 0)) % 2 === 0) {
-        // a wooden door in a pointed frame
-        const dp = archPts(b.c - 0.7, b.c + 0.7, 0, 1.95, 10, 0.2);
-        fill(archPts(b.c - 0.88, b.c + 0.88, 0, 2.0, 10, 0.2), '#e0dccf', 0.25, 0.3, 0.6);
-        fill(dp, '#3a2618', 0.05, 0.6, 0.45);
-        stroke([[b.c, 0], [b.c, 2.6]], '#20140c', 0.03, 0.4, true);
-        for (let y = 0.3; y < 2.0; y += 0.42) for (const sd of [-1, 1]) stroke(rectPts(b.c + sd * 0.12, b.c + sd * 0.6, y, y + 0.32), '#5a3a22', 0.02, 0.55);
+        const dp = archPts(b.c - 0.85, b.c + 0.85, 0, 2.05, 10, 0.2);
+        fill(archPts(b.c - 1.0, b.c + 1.0, 0, 2.1, 10, 0.2), '#c9c3b2', 0.2, 0.35, 0.6);
+        fill(dp, '#2a1c14', 0.05, 0.6, 0.45);
+        stroke([[b.c, 0], [b.c, 2.7]], '#160e09', 0.03, 0.4, true);
+        for (let y = 0.3; y < 2.1; y += 0.42) for (const sd of [-1, 1]) stroke(rectPts(b.c + sd * 0.12, b.c + sd * 0.7, y, y + 0.32), '#4a3020', 0.02, 0.55);
       } else {
-        // a pale lattice screen over a dark room, lamplit at night
-        lattice(archPts(b.c - 0.95, b.c + 0.95, 0.5, LOW_SP - 0.2, 10, 0.2), { hole: '#202532', glow: 0.9, s: 0.18, bar: '#e2dccb' });
+        fill(archPts(b.c - 1.0, b.c + 1.0, 0.45, LOW_SP - 0.4, 10, 0.2), '#15191f', 0.9, 0.3, 0.3);
+        lattice(archPts(b.c - 0.9, b.c + 0.9, 0.5, LOW_SP - 0.45, 10, 0.2), { hole: '#141820', glow: 0.9, s: 0.2, bar: '#8f9ab4' });
       }
       frame(rectPts(xa, xb, 0.55, Y.up), 0.26);
     } else {
       // the wide bay: a big two-storey arch with a deep blue stalactite hood; under the dome (left) the bay of the
       // steel-lattice window, its lower part gilded with three small arches; on the right a deep passage
       const up = archPts(b.c - SPW / 2, b.c + SPW / 2, Y.band + 0.3, SP_SP, 14, SP_SH);
-      arabesque(rectPts(xa + 0.26, xb - 0.26, Y.band + 0.05, Y.up - 0.05), { bg: '#1c2a64', style: 1, S: 0.6, v: 9 });
+      arabesque(rectPts(xa + 0.26, xb - 0.26, Y.band + 0.05, Y.up - 0.05), { bg: '#1c2a64', style: 1, S: 1.3, v: 9 });
       stroke(up, PAL.pale, 0.36, 0.68); stroke(up, '#5d7fae', 0.12); fillet(up, 0.06);
       fill(up, '#24346c', 0.2, 0.35, 0.5);
       const spA = archApex(SPW, SP_SP, SP_SH);
@@ -127,10 +133,11 @@ function paintSheet() {
   }
   // the band between the floors: a run of small geometric tile, with a white fillet each side
   for (const [xa, xb] of [[SX0, -IW], [IW, SX0 + SW]]) {
-    strap(rectPts(xa, xb, Y.low, Y.band), { s: 0.14, bg: PAL.navy, c1: PAL.white, c2: PAL.yellow, c3: PAL.turq });
+    strap(rectPts(xa, xb, Y.low, Y.band), { s: 0.16, bg: '#26326a', c1: '#a9b4cc', c2: '#b99a52', c3: '#4b8fa6' });
     fillet([[xa, Y.low], [xb, Y.low]], 0.05); fillet([[xa, Y.band], [xb, Y.band]], 0.05);
-    // the parapet: a frieze band under a white coping
-    frieze(xa, xb, Y.up + 0.08, Y.top - 0.18, { bg: PAL.cobalt[1] });
+    // the parapet: in the photos a band of small geometric tile (no writing) under a pale coping
+    strap(rectPts(xa, xb, Y.up + 0.08, Y.top - 0.18), { s: 0.2, bg: '#2a3770', c1: '#8e9cbc', c2: '#5d7fae', c3: '#d6d9df' });
+    fillet([[xa, Y.up + 0.08], [xb, Y.up + 0.08]], 0.04);
     fill(rectPts(xa, xb, Y.top - 0.18, SH), '#e8e6df', 0, 0.55, 0.7);
     p.weather(xa, xb, Y.top - 0.2, 2.5);
   }
@@ -167,7 +174,7 @@ function revealUV(g) { // around the reveal: u along x+y (the strap repeats), v 
 // the reveals' tile: white and light-blue star-and-cross strapwork on navy (repeats every 1.2 m)
 function revealTexture() {
   const p = painter(256, 256, 1.2, 1.2, 0, 77);
-  p.strap(rectPts(0, 1.2, 0, 1.2), { s: 0.15, bg: '#2f4274', c1: '#8aa6c8', c2: PAL.turq, c3: PAL.white });
+  p.strap(rectPts(0, 1.2, 0, 1.2), { s: 0.15, bg: '#2a376a', c1: '#6f84ac', c2: '#41728e', c3: '#b9c2d4' });
   const t = new CanvasTexture(p.ca); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t;
 }
 
@@ -215,6 +222,9 @@ export function arcade(U, env) {
   }
   const shrubG = new IcosahedronGeometry(0.28, 1);
   const shrubM = new MeshStandardMaterial({ color: 0x4f7a3a, roughness: 0.85, flatShading: true });
+  // by night the niche lamps behind light the plants (no black blobs on the sills)
+  shrubM.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.9, 0.95, 0.85);'); };
+  shrubM.customProgramCacheKey = () => 'irs-shrub';
   const shrubs = new InstancedMesh(shrubG, shrubM, pots.length * 2);
   let n = 0;
   for (const [x, y, z] of pots) for (let j = 0; j < 2; j++) {
@@ -280,8 +290,8 @@ export function facadeMaterial(map, normalMap, dataT, U, key = 'arc') {
       .replace('#include <map_fragment>', `#include <map_fragment>
         gD = ${dataT ? 'texture2D(tData, vMapUv)' : 'vec4(0.0, 0.35, 0.5, 1.0)'};
         vec4 nz = texture2D(tNoise, vWq.xy * 0.04 + vWq.z * 0.02);
-        diffuseColor.rgb *= 0.9 + 0.18 * nz.r;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))), 0.1 * smoothstep(0.45, 0.8, nz.g));
+        diffuseColor.rgb *= (0.9 + 0.18 * nz.r) * ${key === 'reveal' ? '0.55' : key === 'pishtaq' ? '0.62' : '0.8'};
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))), 0.42 + 0.1 * smoothstep(0.45, 0.8, nz.g));
         float dep = clamp(-vWq.z / 1.4, 0.0, 1.0);
         gAO = 1.0 - 0.68 * dep;
         // each glazed tile (20 cm) sits a hair askew and was fired a touch different: a random tilt and polish per tile
@@ -303,6 +313,9 @@ export function facadeMaterial(map, normalMap, dataT, U, key = 'arc') {
           // the general wash: lamps on the paving and the gold's glow, strongest low down
           float wash = 0.1 + 0.3 * exp(-max(vWq.y, 0.0) / 3.0) + 0.12 * smoothstep(9.5, 12.0, vWq.y);
           totalEmissiveRadiance += uLamp * diffuseColor.rgb * uWashCol * wash;
+          // the white floodlights on the roofs opposite light the whole tiled front evenly: by night the photos show
+          // the walls silver-grey and blue, every pattern readable, not a dark mass
+          totalEmissiveRadiance += uLamp * (diffuseColor.rgb * vec3(0.95, 1.0, 1.1) * 0.75 + vec3(0.012, 0.014, 0.02)) * (1.0 - 0.5 * smoothstep(0.2, 1.0, -vWq.z));
         }`);
   };
   m.customProgramCacheKey = () => 'irs-facade-' + key;

@@ -1,7 +1,7 @@
-// The gold iwan (the Naderi iwan) on the south side of the courtyard: a tiled frame (pishtaq) 15.6 m wide and 21.4 m
+// The gold iwan on the south side of the courtyard: a tiled frame (pishtaq) 15.6 m wide and 21.4 m
 // high standing a metre proud of the arcade, its pointed opening 10.1 m wide rising to 16 m, framed by a gilded rope
 // moulding. Round the opening: geometric borders, cobalt arabesque spandrels, an inscription frieze across the top
-// (a calligraphic-looking band, not real text), tall arabesque panels on the piers and a white marble dado. Inside,
+// (Surah Maryam, with Ya-Sin in Kufic along the top; see texts.js), tall arabesque panels on the piers and a white marble dado. Inside,
 // all gold: a deep hall whose vault breaks into a stalactite half-dome of stepped gilded cells, and a back wall in two
 // tiers of niches with a tall gilded-lattice door in the middle and a lattice window over it. By night the whole
 // hollow blazes with the lamps hung in it.
@@ -9,12 +9,14 @@
 import {
   Shape, Path, ShapeGeometry, BufferGeometry, Float32BufferAttribute, Mesh, Group, MeshStandardMaterial, MeshBasicMaterial,
   CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Vector3, TubeGeometry, CatmullRomCurve3, SphereGeometry, Color,
-  AdditiveBlending, Sprite, SpriteMaterial, CylinderGeometry,
+  AdditiveBlending, Sprite, SpriteMaterial, CylinderGeometry, RepeatWrapping,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { painter, archPts, archApex, rectPts, normalCanvas, PAL, persianArch } from './paint.js';
 import { facadeMaterial, box, IW } from './arcade.js';
 import { goldMaterial } from './gold.js';
+import { FONTS } from './fonts.js';
+import { MARYAM, YASIN } from './texts.js';
 
 export const ZP = 1.0;                 // the pishtaq's face
 // measured on the day photo (41 px/m at the iwan): opening 10.1 m, springing 11.3 m, apex 15.6 m, frame 15.6 x 21.4 m
@@ -24,18 +26,22 @@ const arch = (xa, xb, yb, seg = 16, sp = SPRING, rise = RISE) => persianArch(xa,
 
 function paintPishtaq() {
   const p = painter(2048, 2816, 2 * IW, H, -IW, 919);
-  const { fill, stroke, arabesque, strap, fillet, frieze, frame } = p;
+  const { fill, stroke, arabesque, strap, fillet, frieze, inscribe, frame } = p;
   // the field: a deep blue-violet ground with fine arabesque, darker than the arcades (the photos show it so)
-  arabesque(rectPts(-IW, IW, 0, H), { dens: 0.6, border: false, bg: '#252c66', S: 0.42 });
+  arabesque(rectPts(-IW, IW, 0, H), { dens: 0.6, border: false, bg: '#252c66', S: 0.8 });
   // the wide pale borders: an outer band of small grey-white geometric tile, then a fine blue one, then a second pale band
   frame(rectPts(-IW, IW, 1.2, H), 0.55, { s: 0.16, noBottom: true });
   frame(rectPts(-IW + 0.75, IW - 0.75, 1.2, H - 0.75), 0.22, { s: 0.11, bg: '#7f9cc0', c1: PAL.navy, c2: PAL.white, noBottom: true });
-  // the inscription panel across the top: dark ground, pale writing-like strokes too small to read (not text)
-  frieze(-IW + 1.1, IW - 1.1, 17.0, 18.4, { bg: '#2a2457', ink: '#aeb0b8' });
+  if (FONTS.ok) inscribe(-IW + 0.6, IW - 0.6, H - 0.55, H - 0.04, [YASIN], { font: FONTS.kufi, bg: '#1d2458', ink: '#d9b553', size: 0.72, maxStretch: 1.25 });
+  // the inscription panel across the top (c2): two lines of pale thuluth on dark lapis, Surah Maryam (texts.js); the
+  // outer border's top run carries Ya-Sin in yellow Kufic
+  if (FONTS.ok) {
+    inscribe(-IW + 1.1, IW - 1.1, 17.0, 18.4, [MARYAM.slice(0, 4).join(' '), MARYAM[4]], { font: FONTS.naskh, bg: '#1c1f4e', ink: '#e4dcc0', shadow: 'rgba(5,6,20,0.6)', size: 0.6, drop: -0.04 });
+  } else frieze(-IW + 1.1, IW - 1.1, 17.0, 18.4, { bg: '#2a2457', ink: '#aeb0b8' });
   frame(rectPts(-IW + 0.97, IW - 0.97, 16.85, 18.55), 0.15, { s: 0.08 });
-  arabesque(rectPts(-IW + 1.1, IW - 1.1, 18.6, H - 1.1), { bg: '#252c66', style: 0, S: 0.4 });
+  arabesque(rectPts(-IW + 1.1, IW - 1.1, 18.6, H - 1.1), { bg: '#252c66', style: 0, S: 0.95 });
   // the spandrels: dense arabesque with ochre stems
-  arabesque(rectPts(-IW + 0.97, IW - 0.97, SPRING - 0.3, 16.8), { bg: '#252c66', style: 1, S: 0.55 });
+  arabesque(rectPts(-IW + 0.97, IW - 0.97, SPRING - 0.3, 16.8), { bg: '#252c66', style: 1, S: 1.35 });
   for (const s of [-1, 1]) {
     const cx = s * 6.0, cy = 15.9;
     p.a.fillStyle = PAL.pale; p.a.beginPath(); p.a.arc(p.X(cx), p.Y(cy), 0.5 * p.M, 0, 6.28); p.a.fill();
@@ -66,7 +72,7 @@ function paintHall() {
   const W = 2 * OW + DEPTH + 0.3;
   const p = painter(2048, 1024, W, SPRING, 0, 1313);
   const { fill, stroke, r, R } = p;
-  const gold = '#e8e2d2', recess = '#4e463a', line = '#7a6e56', dark = '#1e1a12';
+  const gold = '#e8e2d2', recess = '#8a7a58', line = '#7a6e56', dark = '#2a2418';
   fill(rectPts(0, W, 0, SPRING), gold, 0, 0.3, 0.6);
   const niche = (xa, xb, ya, sp, sharp = 0.15, deep = recess) => {
     const pts = archPts(xa, xb, ya, sp, 10, sharp);
@@ -82,14 +88,16 @@ function paintHall() {
   // great pale-gold pointed panel holding a lattice window under a stalactite hood, with niches either side
   const bw = 2 * OW, m = bw / 2;
   fill(archPts(m - 1.75, m + 1.75, 0, 4.3, 12, 0.18), '#e8e0c8', 0, 0.3, 0.75);
-  fill(archPts(m - 1.9, m + 1.9, 4.25, 4.35, 12, 0.18), '#3a4c8a', 0, 0.3, 0.6);
+  fill(archPts(m - 1.9, m + 1.9, 4.25, 4.35, 12, 0.18), '#b8a274', 0, 0.3, 0.6);
   lat(archPts(m - 1.5, m + 1.5, 0, 4.2, 12, 0.18), 0.9);
   for (const s of [-1, 1]) for (const [ya, sp] of [[0.4, 2.5], [3.3, 5.3]]) {
     const xa = s < 0 ? 0.35 : bw - 2.95, xb = xa + 2.6;
     niche(xa, xb, ya, sp, 0.18);
   }
-  fill(rectPts(0, bw, 6.6, 7.5), '#2f3f86', 0, 0.3, 0.55);
-  for (let x = 0.2; x < bw; x += R(0.18, 0.3)) stroke([[x, 6.75], [x + 0.03, 7.3]], '#e8dcb8', 0.05, 0.62, true);
+  // the band across the back wall (c2): embossed gold work between two thin blue fillets
+  fill(rectPts(0, bw, 6.6, 7.5), '#d9cba6', 0, 0.3, 0.55);
+  for (let x = 0.1; x < bw; x += 0.3) { stroke([[x, 6.7], [x + 0.15, 7.4], [x + 0.3, 6.7]], '#8a7650', 0.03, 0.75, true); p.a.fillStyle = '#efe6cc'; p.a.beginPath(); p.a.arc(p.X(x + 0.15), p.Y(7.05), 0.05 * p.M, 0, 6.28); p.a.fill(); }
+  for (const y of [6.62, 7.48]) fill(rectPts(0, bw, y - 0.04, y + 0.04), '#3f528e', 0, 0.3, 0.5);
   stroke([[0, 6.6], [bw, 6.6]], '#f0e6c8', 0.06, 0.7, true); stroke([[0, 7.5], [bw, 7.5]], '#f0e6c8', 0.06, 0.7, true);
   fill(archPts(m - 2.2, m + 2.2, 7.7, 9.7, 12, 0.2), '#f0e8d0', 0, 0.28, 0.7);
   p.muqarnas(archPts(m - 2.0, m + 2.0, 9.6, 9.7, 12, 0.2), { rows: 4, base: 9.6 - 0.6, cell: '#d9cfb2', line: '#6e6450', shade: '40,30,10', dots: false });
@@ -98,10 +106,10 @@ function paintHall() {
   // side wall: x from bw+0.3 (front of the hall, at the face) to bw+0.3+8
   const sx = bw + 0.3;
   for (let k = 0; k < 3; k++) for (const [ya, sp] of [[0.5, 3.6], [4.7, 7.6], [8.6, 10.2]]) niche(sx + 0.35 + k * 2.6, sx + 2.55 + k * 2.6, ya, sp - 0.3);
-  fill(rectPts(sx, W, 4.1, 4.5), '#2f3f86', 0, 0.3, 0.55);
-  fill(rectPts(sx, W, 8.1, 8.4), '#2f3f86', 0, 0.3, 0.55);
+  fill(rectPts(sx, W, 4.1, 4.5), '#cdbd96', 0, 0.3, 0.55);
+  fill(rectPts(sx, W, 8.1, 8.4), '#cdbd96', 0, 0.3, 0.55);
   // the gilded wall is built of small framed panels (each a few dozen cm): a grid of fine dark lines and a highlight
-  p.a.strokeStyle = 'rgba(70,55,30,0.45)'; p.d.strokeStyle = p.data(0, 0.4, 0.5); p.a.lineWidth = p.d.lineWidth = 0.025 * p.M;
+  p.a.strokeStyle = 'rgba(70,55,30,0.16)'; p.d.strokeStyle = p.data(0, 0.4, 0.5); p.a.lineWidth = p.d.lineWidth = 0.025 * p.M;
   p.a.beginPath(); p.d.beginPath();
   for (let x = 0; x < W; x += 0.35) { p.a.moveTo(p.X(x), p.Y(0)); p.a.lineTo(p.X(x), p.Y(SPRING)); p.d.moveTo(p.X(x), p.Y(0)); p.d.lineTo(p.X(x), p.Y(SPRING)); }
   for (let y = 0; y < SPRING; y += 0.35) { p.a.moveTo(p.X(0), p.Y(y)); p.a.lineTo(p.X(W), p.Y(y)); p.d.moveTo(p.X(0), p.Y(y)); p.d.lineTo(p.X(W), p.Y(y)); }
@@ -148,7 +156,7 @@ function vault() {
         zz -= sink; yy += (R0.back ? 0.18 : 0) * q * R0.fy;
         ao = 0.35 + 0.65 * (1 - q * (R0.back ? 0.85 : 0.4));
       }
-      if (R0.riser) ao = 0.3;
+      if (R0.riser) ao = 0.55;
       pos.push(x, yy, zz); col.push(ao, ao, ao); uv.push(s * 4, j / rows.length * 3);
     }
   }
@@ -160,6 +168,31 @@ function vault() {
   g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   g.setIndex(idx); g = g.toNonIndexed(); g.computeVertexNormals();
   return g;
+}
+
+// the vault's gilded net (c2, c5): the barrel and half-dome are faced with a net of small lozenge facets (karbandi),
+// each slightly hollowed so it catches the light at its own angle, outlined by fine raised ribs; RGB tint, A roughness
+// and a normal map from the facets' relief
+function netTexture() {
+  const S = 512, px = new Uint8ClampedArray(S * S * 4), h = new Float32Array(S * S), n = 4;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const u = x / S * n, v = y / S * n * 2;
+    const a = u + v * 0.5, b = u - v * 0.5;   // diamond coordinates
+    const fa = a - Math.floor(a), fb = b - Math.floor(b);
+    const e = Math.min(fa, 1 - fa, fb, 1 - fb);   // distance to the rib
+    const cell = (Math.floor(a) * 7 + Math.floor(b) * 13) & 3;
+    const rib = e < 0.04 ? 1 : 0;
+    const k = (y * S + x) * 4, tone = rib ? 1.0 : 0.8 + 0.06 * cell + 0.25 * Math.min(1, e * 4);
+    px[k] = tone * 255; px[k + 1] = tone * 0.97 * 255; px[k + 2] = tone * 0.9 * 255; px[k + 3] = (rib ? 0.12 : 0.2 + 0.05 * cell) * 255;
+    h[y * S + x] = rib ? 1 : 0.85 - Math.min(0.5, e) * 1.2;
+  }
+  const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').putImageData(new ImageData(px, S, S), 0, 0);
+  const d = document.createElement('canvas'); d.width = d.height = S; const dd = new ImageData(S, S);
+  for (let i = 0; i < S * S; i++) { dd.data[i * 4 + 2] = h[i] * 255; dd.data[i * 4 + 3] = 255; }
+  d.getContext('2d').putImageData(dd, 0, 0);
+  const t1 = new CanvasTexture(c); t1.colorSpace = SRGBColorSpace; t1.wrapS = t1.wrapT = RepeatWrapping; t1.anisotropy = 8;
+  const t2 = new CanvasTexture(normalCanvas(d, 6, 1)); t2.wrapS = t2.wrapT = RepeatWrapping; t2.anisotropy = 8;
+  return { map: t1, normalMap: t2 };
 }
 
 export function iwan(U, env, goldTex) {
@@ -185,7 +218,7 @@ export function iwan(U, env, goldTex) {
   // ---- the gold inside: walls, jambs and the vault
   const { p: HP, W } = paintHall();
   const hmap = tex(HP.ca, true), hdata = tex(HP.cd, false), hn = tex(normalCanvas(HP.cd, 3.0), false);
-  const hmat = goldMaterial(U, { map: hmap, normalMap: hn }, env, { key: 'gold-hall', data: hdata, rough: 0.3, flood: 1.7, floodY: new Vector3(0, 12, 0.2), env: 1.1, ao: [1.0, 8.0, 0.62] });
+  const hmat = goldMaterial(U, { map: hmap, normalMap: hn }, env, { key: 'gold-hall', data: hdata, rough: 0.3, flood: 1.7, floodY: new Vector3(0, 12, 0.2), env: 1.1, ao: [0.5, 7.0, 0.4], sides: 0.42 });  // the side walls mirror each other's gold, not the sky
   const u0 = (x) => (x + OW) / W, us = (z) => (2 * OW + 0.3 + (ZP - z)) / W, v = (y) => y / SPRING;
   const walls = [
     quad([-OW, 0, ZB], [OW, 0, ZB], [OW, SPRING, ZB], [-OW, SPRING, ZB], [u0(-OW), 0], [u0(OW), 0], [u0(OW), 1], [u0(-OW), 1]),
@@ -194,7 +227,7 @@ export function iwan(U, env, goldTex) {
   ];
   const hall = new Mesh(mergeGeometries(walls), hmat); hall.receiveShadow = true; G.add(hall);
   const vg = vault();
-  const vmat = goldMaterial(U, goldTex, env, { key: 'gold-vault', rough: 0.16, flood: 1.8, floodY: new Vector3(8, 10, 0.0), rep: 1, env: 1.2, ao: [1.0, 8.0, 0.4] });
+  const vmat = goldMaterial(U, netTexture(), env, { key: 'gold-vault', rough: 0.16, flood: 1.8, floodY: new Vector3(8, 10, 0.0), rep: 1, env: 1.2, ao: [0.5, 6.5, 0.2] });
   vmat.vertexColors = true; vmat.side = 2;
   const vm = new Mesh(vg, vmat); vm.receiveShadow = true; G.add(vm);
   // the stalactite clusters: stepped tiers of small gilded cells hanging where the vault meets the back and side
@@ -219,7 +252,7 @@ export function iwan(U, env, goldTex) {
     }
     void cols;
     const cg = mergeGeometries(cells); cg.computeVertexNormals();
-    const cm = goldMaterial(U, null, env, { key: 'gold-cells', rough: 0.18, flood: 1.9, floodY: new Vector3(8, 10, 0.0), env: 1.2, ao: [1.0, 8.0, 0.45] });
+    const cm = goldMaterial(U, null, env, { key: 'gold-cells', rough: 0.18, flood: 1.9, floodY: new Vector3(8, 10, 0.0), env: 1.2, ao: [0.5, 6.5, 0.22] });
     cm.vertexColors = true;
     G.add(new Mesh(cg, cm));
   }

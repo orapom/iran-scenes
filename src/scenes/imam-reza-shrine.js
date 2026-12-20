@@ -1,7 +1,7 @@
 // The shrine of Imam Reza, Mashhad: the classic view across the Enghelab (Atiq) courtyard from its north side,
-// looking south to the gold iwan of Nader with the gold minaret rising behind it, the gold dome over the tomb to the
+// looking south to the gold iwan with the gold minaret rising behind it, the gold dome over the tomb to the
 // left, the two-storey tiled arcades either side and the golden Saqqakhaneh on the right, in front of the bay with the
-// steel-lattice window. Measured from photos taken from this spot (camera 57 m from the iwan, eye height 1.7 m).
+// steel-lattice window. Measured from photos taken from this spot (camera 47 m from the iwan, eye height 1.5 m, looking up, so the iwan and minaret tower).
 // By day: a clear Mashhad sky, the sun high in the south-east over the dome (the courtyard's north-facing front is in
 // soft shade, the gold catches the sky). By night: the gold floodlit and glowing, the niches lit from inside, lamp
 // strings on the minaret and the polished marble shining like water. Visitors are small and far off; no person is
@@ -16,8 +16,13 @@ import { domes } from './imam-reza-shrine/domes.js';
 import { saqqakhaneh } from './imam-reza-shrine/saqqa.js';
 import { floor, carpets, carpetRows } from './imam-reza-shrine/floor.js';
 import { people } from './imam-reza-shrine/people.js';
+import { shrineSky } from './imam-reza-shrine/sky.js';
+import { pigeons } from './imam-reza-shrine/pigeons.js';
+import { IWAN } from './imam-reza-shrine/iwan.js';
+import { SAQQA } from './imam-reza-shrine/saqqa.js';
+import { IW } from './imam-reza-shrine/arcade.js';
 
-const CAM = { pos: new Vector3(-2.8, 1.7, 57), look: new Vector3(-2.8, 1.7 + Math.tan(MathUtils.degToRad(15.4)) * 57, 0), fov: 46 };
+const CAM = { pos: new Vector3(-1.4, 1.5, 47), look: new Vector3(-1.4, 1.5 + Math.tan(MathUtils.degToRad(19.5)) * 47, 0), fov: 50 };
 // the sun (and by night the moon) high on the left, over the roofs beside the gold dome: in open sky on a 16:10
 // desktop and on a portrait phone
 const SUN_NDC = [-0.62, 0.8];
@@ -36,8 +41,9 @@ function build(ctx) {
   const U = {
     uLamp: { value: 0 }, uNight: { value: 0 }, noise: noiseTexture(256), glowTex: glowTexture(),
     uNicheCol: { value: new Color(0.86, 0.9, 1.0) }, uGoldGlow: { value: new Color(1.0, 0.86, 0.62) }, uWashCol: { value: new Color(0.9, 0.75, 0.55) },
-    uGoldFlood: { value: new Color(1.0, 0.8, 0.42) }, uReflK: { value: new Vector2(0.3, 0.62) },
+    uGoldFlood: { value: new Color(1.3, 0.98, 0.46) }, uReflK: { value: new Vector2(0.3, 0.62) },
   };
+  const SKY = shrineSky(sunDir, new Vector3(0, 0, -1), U.noise); for (const m of SKY.meshes) scene.add(m);
   const T = [], mark = (k) => T.push([k, Math.round(performance.now() - t0)]);
   const env = environments(renderer, sunDir); mark('env');
   const goldTex = goldTextures(512);
@@ -49,6 +55,7 @@ function build(ctx) {
   const S = saqqakhaneh(U, env, goldTex); scene.add(S.group); mark('domes+saqqa');
   const rugs = carpetRows(), rugMesh = carpets(rugs); scene.add(rugMesh);
   const PP = people(scene, CAM.pos.z, rugs);
+  const PG = pigeons(scene, { HALF, IW, H: IWAN.H, SAQ: SAQQA });
   const F = floor(renderer, U, marble, { x0: -HALF, x1: HALF, z0: -1, z1: 72 }, (sc) => sc.children.filter((o) => o.isSprite && o.renderOrder === -9));
   scene.add(F.mesh);
 
@@ -70,24 +77,30 @@ function build(ctx) {
   scene.traverse((o) => { if (o.material && o.material.customProgramCacheKey && /irs-facade/.test(o.material.customProgramCacheKey())) tiles.push(o.material); });
   for (const m of tiles) { m.envMap = env.day; }
   const C = {
-    sunDay: new Color('#fff3e2'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9d0ee'), gDay: new Color('#c9c2b2'), skyNight: new Color('#1a2440'), gNight: new Color('#2a2016'),
+    sunDay: new Color('#fff3e2'), moon: new Color('#8ea6d6'), skyDay: new Color('#c3cfdf'), gDay: new Color('#c9c2b2'), skyNight: new Color('#1a2440'), gNight: new Color('#2a2016'),
     haze: new Color(), hazeDay: new Color('#d3dde8'), hazeNight: new Color('#121a2a'), sunCol: new Color(),
   };
-  let envNight = -1;
+  let envNight = -1, lastAspect = 0;
   return {
     camera: CAM,
     sky: { ndc: SUN_NDC },
-    flock: { yMin: 28, yMax: 48, zMin: -70, zMax: -20 },
+    // the shared flock is sent under the paving, out of sight: the shrine's own pigeons (pigeons.js) fly here instead
+    flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },
     update(t, dt, camera) {
-      // a phone: step back toward the north arcade and a little west, turned a touch left, so the gold dome, the
-      // iwan and the minaret all fit the narrow frame (the sun keeps its direction; only the view moves)
-      // (to the north arcade's foot, 64 m out) and widen the lens a little, so the dome, the iwan, the minaret and the
-      // Saqqakhaneh's roof and first arches all fit (c5 is taken from about here)
+      // a phone: a step nearer the iwan (52 m out) and a little west, tilted up, with a wide lens, as the portrait
+      // photo c5 is taken: the gold dome, the iwan and the minaret fill the narrow frame (the sun keeps its direction)
+      // the sky's own sun glow must sit where the engine puts the sun: it aims the sun through SUN_NDC from the base
+      // view with its own lens (1.3x wider on narrow screens), so do the same whenever the shape of the screen changes
+      if (camera.aspect !== lastAspect) {
+        lastAspect = camera.aspect;
+        const c = new PerspectiveCamera(CAM.fov * (camera.aspect < 0.8 ? 1.3 : 1), camera.aspect, 0.1, 100); c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld();
+        SKY.setSun(new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(c).sub(c.position).normalize());
+      }
       if (camera.aspect < 1) {
-        camera.position.x -= 3.8; camera.position.z += 7; camera.rotateY(-0.045); camera.rotateX(0.07);
+        camera.position.x -= 3.5; camera.position.z += 2; camera.rotateY(0.06); camera.rotateX(0.0);
         if (camera.fov !== 72) { camera.fov = 72; camera.updateProjectionMatrix(); }
       }
-      F.update(); D.update(t);
+      F.update(); D.update(t); SKY.update(t, camera, U.uNight.value, renderer.getPixelRatio()); PG.update(t);
     },
     applyColors(col, night) {
       const lamp = MathUtils.smoothstep(night, 0.3, 1.0);
@@ -98,12 +111,12 @@ function build(ctx) {
       const isN = night > 0.5 ? 1 : 0;
       if (isN !== envNight) { envNight = isN; for (const m of golds) m.envMap = isN ? env.night : env.day; for (const m of tiles) m.envMap = isN ? env.night : env.day; }
       for (const m of golds) m.envMapIntensity = MathUtils.lerp(1.15, 0.9, night);
-      I.setNight(lamp); D.setNight(lamp); S.setNight(lamp); PP.setNight(lamp);
+      I.setNight(lamp); PG.setNight(lamp); D.setNight(lamp); S.setNight(lamp); PP.setNight(lamp);
       rugMesh.material.emissive.setRGB(0.32, 0.26, 0.2).multiplyScalar(lamp);
       const { hemi, back, key } = lights;
       sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(3.6, 0.35, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.15, 0.35, night);
+      hemi.intensity = MathUtils.lerp(1.0, 0.35, night);
       back.intensity = 0; key.intensity = 0;
     },
   };

@@ -15,7 +15,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { goldMaterial } from './gold.js';
 import { GOLD_M } from './tex.js';
 import { box } from './arcade.js';
-import { painter, rectPts, PAL } from './paint.js';
+import { painter, rectPts, archPts, PAL } from './paint.js';
+import { FONTS } from './fonts.js';
+import { DOME_OPENING } from './texts.js';
 
 export const DOME = { x: -24.5, z: -33, r: 8.3, top: 34.15 };
 export const MINARET = { x: -2.95, z: -6.5, top: 44.9 };
@@ -32,54 +34,106 @@ function lathe(pts, seg = 96, metresU = GOLD_M, metresV = GOLD_M) {
 const tex = (c, srgb) => { const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.wrapS = RepeatWrapping; return t; };
 
 // the drum's and the inscription band's paint (a tint for the gold: white = gold, dark blue = tile), round the drum
-function paintDrum(circ, h, kind) {
+function paintDrum(circ, h, kind, o = {}) {
   const p = painter(4096, kind === 'band' ? 256 : 512, circ, h, 0, kind === 'band' ? 33 : 34);
   const { fill, stroke, R } = p;
   // gilded plates: fine seams a shade darker (the tint multiplies the gold)
   const seams = (pw, ph) => { p.a.strokeStyle = 'rgba(120,100,70,0.35)'; p.a.lineWidth = Math.max(1, 0.015 * p.M); p.a.beginPath(); for (let y = 0; y < h; y += ph) { p.a.moveTo(0, p.Y(y)); p.a.lineTo(p.X(circ), p.Y(y)); } for (let y = 0, j = 0; y < h; y += ph, j++) for (let x = (j % 2) * pw / 2; x < circ; x += pw) { p.a.moveTo(p.X(x), p.Y(y)); p.a.lineTo(p.X(x), p.Y(y + ph)); } p.a.stroke(); };
   // writing-like strokes in tile blue on the gold, too small and loose to read (not text)
+  // writing-like gold strokes where the text is not known: groups of uprights of different heights leaning a
+  // little, long swept baselines under them, bowls and small marks above; it reads as a band of thuluth from the
+  // courtyard but is not letters and cannot be read
   const script = (x0, x1, y0, y1, col) => {
-    const hh = y1 - y0; p.a.strokeStyle = col; p.a.fillStyle = col; p.a.lineCap = 'round';
-    for (let x = x0 + 0.05; x < x1; x += hh * R(0.08, 0.16)) {
-      p.a.lineWidth = Math.max(1, hh * R(0.03, 0.05) * p.M); p.a.beginPath(); p.a.moveTo(p.X(x), p.Y(y0 + hh * 0.2)); p.a.lineTo(p.X(x + hh * 0.03), p.Y(y0 + hh * R(0.55, 0.88))); p.a.stroke();
-      if (p.r() < 0.35) { p.a.beginPath(); p.a.moveTo(p.X(x - hh * 0.1), p.Y(y0 + hh * 0.22)); p.a.quadraticCurveTo(p.X(x + hh * 0.2), p.Y(y0 + hh * 0.05), p.X(x + hh * R(0.35, 0.6)), p.Y(y0 + hh * 0.3)); p.a.stroke(); }
+    const hh = y1 - y0, g = p.a; g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (let x = x0 + hh * 0.2; x < x1 - hh * 0.3;) {
+      const gw = hh * R(0.9, 2.2);
+      // the swept base of a word group, thick in the middle
+      g.lineWidth = Math.max(1, hh * R(0.05, 0.075) * p.M);
+      g.beginPath(); g.moveTo(p.X(x), p.Y(y0 + hh * R(0.3, 0.42))); g.bezierCurveTo(p.X(x + gw * 0.3), p.Y(y0 + hh * R(0.08, 0.2)), p.X(x + gw * 0.7), p.Y(y0 + hh * R(0.15, 0.3)), p.X(x + gw), p.Y(y0 + hh * R(0.2, 0.45))); g.stroke();
+      // uprights rising from it
+      for (let u = x + hh * R(0.05, 0.2); u < x + gw; u += hh * R(0.18, 0.42)) {
+        g.lineWidth = Math.max(1, hh * R(0.035, 0.055) * p.M); const top = y0 + hh * R(0.55, 0.95), lean = hh * R(-0.02, 0.07);
+        g.beginPath(); g.moveTo(p.X(u), p.Y(y0 + hh * 0.3)); g.lineTo(p.X(u + lean), p.Y(top)); g.stroke();
+        if (p.r() < 0.25) { g.beginPath(); g.moveTo(p.X(u + lean), p.Y(top)); g.lineTo(p.X(u + lean - hh * 0.08), p.Y(top - hh * 0.06)); g.stroke(); }
+      }
+      // a bowl or two, and small marks floating over the group
+      if (p.r() < 0.6) { g.lineWidth = Math.max(1, hh * 0.05 * p.M); g.beginPath(); g.arc(p.X(x + gw * R(0.2, 0.8)), p.Y(y0 + hh * 0.32), hh * R(0.1, 0.16) * p.M, 0.1, 3.0); g.stroke(); }
+      for (let k = 0; k < 2 + Math.floor(p.r() * 3); k++) { const mx = x + gw * p.r(), my = y0 + hh * R(0.6, 0.85); g.lineWidth = Math.max(1, hh * 0.035 * p.M); g.beginPath(); g.moveTo(p.X(mx), p.Y(my)); g.lineTo(p.X(mx + hh * 0.1), p.Y(my + hh * 0.05)); g.stroke(); }
+      x += gw + hh * R(0.05, 0.2);
     }
   };
   if (kind === 'band') {
-    // the band at the dome's foot (c14): framed panels of blue writing-like strokes on the gold, a fillet above and below
-    fill(rectPts(0, circ, 0, h), '#ffffff', 0, 0.3, 0.5);
-    seams(0.27, 0.2);
-    const n = Math.max(4, Math.round(circ / 6));
-    for (let k = 0; k < n; k++) { const xa = k * circ / n + 0.15, xb = (k + 1) * circ / n - 0.15; fill(rectPts(xa, xb, h * 0.14, h * 0.86), '#c9c8c0', 0, 0.35, 0.45); script(xa, xb, h * 0.16, h * 0.84, '#38508c'); stroke(rectPts(xa, xb, h * 0.14, h * 0.86), '#8a8270', 0.03, 0.6); }
-    for (const y of [0.03, h - 0.1]) fill(rectPts(0, circ, y, y + 0.07), '#f4ecd8', 0, 0.25, 0.7);
+    // the girdle band at the dome's foot (c2, itto day): a faded lapis ground between gilded fillets, the writing in
+    // gold. Real text where it is known (texts.js: the basmala and the opening words) on the side facing the
+    // courtyard, then unreadable gold strokes round the rest. `metal` marks what is gilded (white) and what is tile.
+    const m = document.createElement('canvas'); m.width = p.ca.width; m.height = p.ca.height; const mg = m.getContext('2d');
+    mg.fillStyle = '#000'; mg.fillRect(0, 0, m.width, m.height);
+    fill(rectPts(0, circ, 0, h), o.ground || '#394459', 0, 0.35, 0.5);
+    p.mottle({ xa: 0, xb: circ, ya: 0, yb: h }, 1.2);
+    const front = o.front ?? circ / 2, tw = o.textW ?? 0;
+    const gold = '#ebc47c';
+    if (FONTS.ok && o.text) {
+      const lines = [o.text];
+      p.inscribe(front - tw / 2, front + tw / 2, h * 0.12, h * 0.88, lines, { font: FONTS.naskh, ink: gold, size: 0.78, border: false, maxStretch: 1.6 });
+      mg.save(); const ps = { a: mg }; void ps;
+      mg.font = `${(h * 0.76 / 1) * 0.78 * p.PY}px ${FONTS.naskh}`; mg.direction = 'rtl'; mg.textAlign = 'center'; mg.textBaseline = 'middle';
+      const want = (tw - 0.2) * p.P, tm = mg.measureText(o.text).width, sx = Math.min(1.6, want / tm);
+      mg.translate(p.X(front), p.Y(h * 0.5 - h * 0.76 * 0.08)); mg.scale(sx, want / tm < 0.7 ? (want / tm) / 0.7 : 1); mg.fillStyle = '#fff'; mg.fillText(o.text, 0, 0); mg.restore();
+    }
+    // the rest of the band: writing-like gold strokes (not text), on both canvases
+    const pa = p.a; const keep = [front - tw / 2 - 0.3, front + tw / 2 + 0.3];
+    for (const g of [pa, mg]) {
+      const sv = p.r; void sv;
+      g.save(); g.beginPath(); g.rect(0, 0, p.X(keep[0]), m.height); g.rect(p.X(keep[1]), 0, m.width - p.X(keep[1]), m.height); g.clip();
+      const old = p.a; p.a = g; script(0, circ, h * 0.16, h * 0.84, g === mg ? '#fff' : gold); p.a = old;
+      g.restore();
+    }
+    for (const y of [0.0, h - 0.14]) { fill(rectPts(0, circ, y, y + 0.14), gold, 0, 0.2, 0.7); mg.fillStyle = '#fff'; mg.fillRect(0, p.Y(y + 0.14), m.width, 0.14 * p.PY); }
+    p.metal = m;
     return p;
   }
-  // the drum: plain gilded plates with shaped cartouches (an ogee-ended lobed panel, blue writing on pale) at intervals
-  fill(rectPts(0, circ, 0, h), '#ffffff', 0, 0.3, 0.6);
+  // the drum: gilded plates, and four shaped cartouches (the four medallions of the 1084 AH repair record, c2, itto
+  // day): a long panel with pointed ends and a gabled crown, faded lapis with gold writing (unreadable strokes: the
+  // text is not published), one facing the courtyard above the little lantern
+  const m = document.createElement('canvas'); m.width = p.ca.width; m.height = p.ca.height; const mg = m.getContext('2d');
+  mg.fillStyle = '#fff'; mg.fillRect(0, 0, m.width, m.height);
+  fill(rectPts(0, circ, 0, h), '#ebc47c', 0, 0.3, 0.6);
   seams(0.27, 0.2);
-  const n = 6, w = circ / n;
-  for (let k = 0; k < n; k++) {
-    const cx = (k + 0.5) * w, cy = h * 0.58, hw = w * 0.27, hh = h * 0.07;
-    const cart = (ox, oy) => { p.a.beginPath(); p.a.moveTo(p.X(cx - hw - ox), p.Y(cy)); p.a.bezierCurveTo(p.X(cx - hw * 0.8), p.Y(cy + hh + oy), p.X(cx - hw * 0.6), p.Y(cy + hh * 0.6 + oy), p.X(cx - hw * 0.4), p.Y(cy + hh + oy)); p.a.lineTo(p.X(cx + hw * 0.4), p.Y(cy + hh + oy)); p.a.bezierCurveTo(p.X(cx + hw * 0.6), p.Y(cy + hh * 0.6 + oy), p.X(cx + hw * 0.8), p.Y(cy + hh + oy), p.X(cx + hw + ox), p.Y(cy)); p.a.bezierCurveTo(p.X(cx + hw * 0.8), p.Y(cy - hh - oy), p.X(cx + hw * 0.6), p.Y(cy - hh * 0.6 - oy), p.X(cx + hw * 0.4), p.Y(cy - hh - oy)); p.a.lineTo(p.X(cx - hw * 0.4), p.Y(cy - hh - oy)); p.a.bezierCurveTo(p.X(cx - hw * 0.6), p.Y(cy - hh * 0.6 - oy), p.X(cx - hw * 0.8), p.Y(cy - hh - oy), p.X(cx - hw - ox), p.Y(cy)); p.a.closePath(); };
-    cart(0.25, 0.18); p.a.fillStyle = '#b9ad90'; p.a.fill();
-    cart(0, 0); p.a.fillStyle = '#c6c6c0'; p.a.fill();
-    p.a.save(); cart(0, 0); p.a.clip(); script(cx - hw, cx + hw, cy - hh, cy + hh, '#38508c'); p.a.restore();
+  const n = 4, w = circ / n, gold = '#ebc47c';
+  for (let k = 0; k < n; k++) for (const wrap of [0, -circ]) {
+    const cx = (((o.front ?? 0) + k * w) % circ) + wrap, cy = h * 0.6, hw = w * 0.3, hh = h * 0.085;
+    const cart = (g, e) => { g.beginPath(); g.moveTo(p.X(cx - hw - e), p.Y(cy)); g.lineTo(p.X(cx - hw + hh * 0.9), p.Y(cy + hh + e)); g.lineTo(p.X(cx - hw * 0.22), p.Y(cy + hh + e)); g.lineTo(p.X(cx), p.Y(cy + hh * 1.75 + e)); g.lineTo(p.X(cx + hw * 0.22), p.Y(cy + hh + e)); g.lineTo(p.X(cx + hw - hh * 0.9), p.Y(cy + hh + e)); g.lineTo(p.X(cx + hw + e), p.Y(cy)); g.lineTo(p.X(cx + hw - hh * 0.9), p.Y(cy - hh - e)); g.lineTo(p.X(cx - hw + hh * 0.9), p.Y(cy - hh - e)); g.closePath(); };
+    cart(p.a, 0.14); p.a.fillStyle = gold; p.a.fill();
+    cart(p.a, 0); p.a.fillStyle = '#3d485c'; p.a.fill();
+    cart(mg, 0); mg.fillStyle = '#000'; mg.fill();
+    for (const g of [p.a, mg]) { g.save(); cart(g, 0); g.clip(); const old = p.a; p.a = g; script(cx - hw + hh, cx + hw - hh, cy - hh * 0.85, cy + hh * 1.2, g === mg ? '#fff' : gold); p.a = old; g.restore(); }
+    p.a.save(); cart(p.a, 0); p.a.strokeStyle = '#d9b25a'; p.a.lineWidth = 0.08 * p.M; p.a.stroke(); p.a.restore();
   }
-  for (const y of [0.25, h - 0.5]) fill(rectPts(0, circ, y, y + 0.12), '#e9dfc4', 0, 0.3, 0.7);
+  for (const y of [0.25, h - 0.5]) fill(rectPts(0, circ, y, y + 0.12), '#f4d488', 0, 0.3, 0.7);
+  p.metal = m;
   return p;
+}
+
+// a tiled band with gilded writing: gold where the metal sheet is white, glazed lapis elsewhere
+function bandMaterial(U, bp, env, key, floodY) {
+  const m = goldMaterial(U, { map: tex(bp.ca, true), normalMap: null }, env, { key, data: tex(bp.cd, false), rough: 0.24, flood: 1.1, floodY, color: 0xffffff });
+  m.normalMap = null; m.metalnessMap = tex(bp.metal, false);
+  return m;
 }
 
 export function domes(U, env, goldTex) {
   const G = new Group();
-  const plates = goldMaterial(U, goldTex, env, { key: 'gold-dome', rough: 0.13, flood: 1.0, floodY: new Vector3(14, 22, 0.7), env: 1.35 });
+  const plates = goldMaterial(U, goldTex, env, { key: 'gold-dome', rough: 0.17, flood: 1.0, floodY: new Vector3(14, 22, 0.7), env: 1.35 });
+  plates.normalScale.set(0.35, 0.35);   // the plates sit almost flush: broad calm highlights from the courtyard (c2)
 
   // ---------------------------------------------------------------- the gold dome
   {
     const { x, z, r } = DOME;
     const drumH = 23.0 - 12.0;
-    const dp = paintDrum(2 * Math.PI * r, drumH, 'drum');
-    const dmat = goldMaterial(U, { map: tex(dp.ca, true), normalMap: tex(dp.cd, false) }, env, { key: 'gold-drum', data: tex(dp.cd, false), rough: 0.18, flood: 1.1, floodY: new Vector3(12, 14, 0.7) });
-    dmat.normalMap = null;
+    const camAng = Math.atan2(-2.8 - x, 57 - z);
+    const dp = paintDrum(2 * Math.PI * r, drumH, 'drum', { front: (1 - camAng / (2 * Math.PI)) * 2 * Math.PI * r });
+    const dmat = bandMaterial(U, dp, env, 'gold-drum', new Vector3(12, 14, 0.7));
+    dmat.roughness = 0.16;
     const drum = new CylinderGeometry(r, r, drumH, 96, 1, true); drum.translate(0, 12 + drumH / 2, 0);
     { const uv = drum.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
     const dm = new Mesh(drum, dmat); dm.position.set(x, 0, z); dm.castShadow = true; G.add(dm);
@@ -87,13 +141,15 @@ export function domes(U, env, goldTex) {
     const prof = [[r, 23.0], [r + 0.42, 23.9], [r + 0.62, 25.2], [r + 0.58, 26.7], [r + 0.2, 28.4], [r - 0.6, 30.1], [r - 1.85, 31.8], [r - 3.5, 33.3], [r - 5.3, 34.5], [r - 6.8, 35.2], [r - 7.7, 35.6], [0.25, 35.85], [0, 35.9]];
     const dome = new Mesh(lathe(prof, 128), plates); dome.position.set(x, 0, z); dome.castShadow = true; G.add(dome);
     // the inscription band round its foot
-    const bp = paintDrum(2 * Math.PI * (r + 0.6), 2.4, 'band');
-    const bmat = goldMaterial(U, { map: tex(bp.ca, true), normalMap: null }, env, { key: 'gold-band', data: tex(bp.cd, false), rough: 0.24, flood: 1.1, floodY: new Vector3(14, 22, 0.7) });
-    bmat.normalMap = null;
+    const circB = 2 * Math.PI * (r + 0.6);
+    // the band's seam is turned to the back (rotation below), so the side facing the courtyard is mid-sheet
+    const uFront = (((camAng - Math.PI) / (2 * Math.PI)) % 1 + 1) % 1;
+    const bp = paintDrum(circB, 2.4, 'band', { text: DOME_OPENING, front: uFront * circB, textW: 15 });
+    const bmat = bandMaterial(U, bp, env, 'gold-band', new Vector3(14, 22, 0.7));
     const bandProf = [[r + 0.02, 23.1], [r + 0.45, 24.0], [r + 0.65, 25.2], [r + 0.64, 25.5]];
     const bg = new LatheGeometry(bandProf.map(([a, b]) => new Vector2(a + 0.03, b)), 128);
-    { const uv = bg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, 1 - uv.getX(i), uv.getY(i)); }
-    const band = new Mesh(bg, bmat); band.position.set(x, 0, z); G.add(band);
+    // (the lathe's u already runs so the writing reads right to left from outside)
+    const band = new Mesh(bg, bmat); band.position.set(x, 0, z); band.rotation.y = Math.PI; G.add(band);
     // a ring moulding at the dome's foot and the finial
     const fin = [];
     const tor = new CylinderGeometry(r + 0.15, r + 0.15, 0.3, 96, 1, true); tor.translate(0, 23.0, 0); fin.push(tor.toNonIndexed());
@@ -109,21 +165,31 @@ export function domes(U, env, goldTex) {
     G.userData.flag = flag; G.userData.flagBase = Float32Array.from(flagG.attributes.position.array);
     // the drum's base: a plain mass on the roofs
     const base = new Mesh(box(x - r - 1, x + r + 1, 10.5, 12.0, z - r - 1, z + r + 1), new MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.85 })); G.add(base);
-    // the small white dome at the drum's foot with the glazed lantern on it (c14, itto night): a white box with three
-    // windows of white geometric lattice over dark glass, lit warm from inside by night
-    const wm = new MeshStandardMaterial({ color: 0xf2efe8, roughness: 0.6, emissive: new Color(0x3a3f46) });
-    const wp = []; for (let i = 0; i <= 12; i++) { const t = i / 12 * Math.PI / 2; wp.push([Math.cos(t) * 4.2 + 0.001, 12.1 + Math.sin(t) * 2.6]); }
-    const wd = new Mesh(lathe(wp, 64), wm); wd.position.set(x + 0.8, 0, z + 14); G.add(wd);
+    // the small white dome at the drum's foot with the lantern on it (c2, c5, itto night): a low plastered dome, and on
+    // it a small octagonal kiosk of white posts with round-headed lattice windows over dark glass, under a thin
+    // overhanging roof slab with a low cap; lit warm from inside by night
+    const wm = new MeshStandardMaterial({ color: 0xd8d4ca, roughness: 0.7, emissive: new Color(0x1a1d22) });
+    const wp = []; for (let i = 0; i <= 14; i++) { const t = i / 14 * Math.PI / 2; wp.push([Math.cos(t) * 4.4 + 0.001, 12.0 + Math.pow(Math.sin(t), 0.7) * 4.0]); }
+    const wd = new Mesh(lathe(wp, 64), wm); wd.position.set(x + 0.8, 0, z + 12.2); wd.receiveShadow = true; G.add(wd);
     const att = new Group();
-    att.add(new Mesh(mergeGeometries([box(-2.4, 2.4, 13.6, 16.6, -1.4, 1.4), box(-2.6, 2.6, 16.6, 16.85, -1.6, 1.6)]), wm));
-    const lp2 = painter(256, 128, 1.0, 1.4, 0, 88);
-    lp2.fill(rectPts(0, 1, 0, 1.4), '#1d2330', 1, 0.2, 0.3);
-    lp2.lattice(rectPts(0.04, 0.96, 0.04, 1.36), { hole: '#1d2330', glow: 1, s: 0.22, bar: '#f2efe6' });
-    const lt = tex(lp2.ca, true), le = tex(lp2.cd, false);
-    const wmat = new MeshStandardMaterial({ map: lt, roughness: 0.3, emissive: new Color(0xffd9a0), emissiveMap: le, emissiveIntensity: 0 });
-    const ws = []; for (let k = -1; k <= 1; k++) { const g = new PlaneGeometry(1.0, 1.4); g.translate(k * 1.45, 15.1, 1.42); ws.push(g); }
+    const KR = 1.75, K0 = 15.7, K1 = 17.8;
+    const kParts = [];
+    for (let k = 0; k < 8; k++) { const t = (k + 0.5) / 8 * Math.PI * 2; const c = new CylinderGeometry(0.13, 0.13, K1 - K0, 6); c.translate(Math.sin(t) * KR, (K0 + K1) / 2, Math.cos(t) * KR); kParts.push(c.toNonIndexed()); }
+    const sill = new CylinderGeometry(KR + 0.1, KR + 0.2, 0.3, 8); sill.rotateY(Math.PI / 8); sill.translate(0, K0 - 0.15, 0); kParts.push(sill.toNonIndexed());
+    const slab = new CylinderGeometry(KR + 0.75, KR + 0.6, 0.22, 8); slab.rotateY(Math.PI / 8); slab.translate(0, K1 + 0.11, 0); kParts.push(slab.toNonIndexed());
+    const cap = new CylinderGeometry(0.5, KR * 0.85, 0.45, 8); cap.rotateY(Math.PI / 8); cap.translate(0, K1 + 0.44, 0); kParts.push(cap.toNonIndexed());
+    att.add(new Mesh(mergeGeometries(kParts), wm));
+    const lp2 = painter(256, 320, 1.3, 1.95, 0, 88);
+    lp2.fill(rectPts(0, 1.3, 0, 1.95), '#1d2330', 1, 0.2, 0.3);
+    lp2.fill(rectPts(0, 1.3, 1.45, 1.95), '#e9e6df', 0, 0.6, 0.6);
+    lp2.fill(archPts(0.04, 1.26, 0.04, 1.3, 10, 0.0), '#1d2330', 1, 0.2, 0.3);
+    lp2.stroke([[0.65, 0.04], [0.65, 1.9]], '#efece4', 0.05, 0.6, true); lp2.stroke([[0.04, 0.75], [1.26, 0.75]], '#efece4', 0.05, 0.6, true);
+    lp2.stroke(archPts(0.04, 1.26, 0.04, 1.3, 10, 0.0), '#efece4', 0.05, 0.6);
+    const lt = tex(lp2.ca, true);
+    const wmat = new MeshStandardMaterial({ map: lt, roughness: 0.3, emissive: new Color(0xffd9a0), emissiveIntensity: 0, envMap: env.day, envMapIntensity: 0.5 });
+    const ws = []; for (let k = 0; k < 8; k++) { const t = k / 8 * Math.PI * 2; const g = new PlaneGeometry(1.3, K1 - K0); g.rotateY(t); g.translate(Math.sin(t) * KR * 0.92, (K0 + K1) / 2, Math.cos(t) * KR * 0.92); ws.push(g); }
     att.add(new Mesh(mergeGeometries(ws), wmat));
-    att.position.set(x + 0.8, 0, z + 14); G.add(att);
+    att.position.set(x + 0.8, 0, z + 12.2); G.add(att);
     G.userData.atticWin = wmat; G.userData.lanternBox = wm;
   }
 
@@ -134,7 +200,7 @@ export function domes(U, env, goldTex) {
   // cap; and a finial of stacked balls. Lamp strings run from the finial down to the rim and from the rim down the shaft.
   {
     const { x, z } = MINARET;
-    const r0 = 1.95, yb = 29.0, rc = 3.1, yB = yb + 2.6, yG = yB + 1.5, yR = yG + 1.5, yS = yR + 0.7, ru = 1.23, yC = yS + 4.9;
+    const r0 = 1.95, yb = 29.0, rc = 3.1, yB = yb + 2.6, yG = yB + 1.0, yR = yG + 1.7, yS = yR + 0.7, ru = 1.23, yC = yS + 4.9;
     const shaft = lathe([[r0 + 0.05, 14.0], [r0, 27.2], [r0, 28.6], [r0, yb]], 48);
     // the corbel: tiers of stalactite cells, each tier a ring of concave facets standing out from the one below
     const cor = [];
@@ -160,9 +226,8 @@ export function domes(U, env, goldTex) {
     const gm = new Mesh(mergeGeometries([shaft.toNonIndexed(), ...cor, ...parts]), goldMaterial(U, goldTex, env, { key: 'gold-min', rough: 0.14, flood: 1.3, floodY: new Vector3(22, 24, 0.5), env: 1.3 }));
     gm.position.set(x, 0, z); gm.castShadow = true; G.add(gm);
     const ring2 = new CylinderGeometry(r0 + 0.03, r0 + 0.03, 1.4, 48, 1, true); ring2.translate(0, yb - 0.75, 0);
-    const bandP = paintDrum(2 * Math.PI * (r0 + 0.03), 1.4, 'band');
-    const bm = goldMaterial(U, { map: tex(bandP.ca, true), normalMap: null }, env, { key: 'gold-minband', data: tex(bandP.cd, false), rough: 0.25, flood: 1.2, floodY: new Vector3(22, 24, 0.5) });
-    bm.normalMap = null;
+    const bandP = paintDrum(2 * Math.PI * (r0 + 0.03), 1.4, 'band', { ground: '#3a4660' });
+    const bm = bandMaterial(U, bandP, env, 'gold-minband', new Vector3(22, 24, 0.5));
     const ib = new Mesh(ring2, bm); ib.position.set(x, 0, z); G.add(ib);
     // the dark balustrade (a solid band of dark glass and black stone) and, inside the posts, the gallery's back wall:
     // a pale lit room by night
@@ -196,10 +261,10 @@ export function domes(U, env, goldTex) {
   // ---------------------------------------------------------------- the other domes
   {
     // far left: the low brownish dome, glazed, with a small lantern box on top
-    const bro = new MeshStandardMaterial({ color: 0x9a7656, roughness: 0.3, metalness: 0.1, envMap: env.day, envMapIntensity: 0.9 });
+    const bro = new MeshStandardMaterial({ color: 0x9c8e80, roughness: 0.6, metalness: 0.0, envMap: env.day, envMapIntensity: 0.4 });
     const bp = []; for (let i = 0; i <= 16; i++) { const t = i / 16 * Math.PI / 2; bp.push([Math.cos(t) * 8.2 + 0.001, 13.6 + Math.sin(t) * 8.5]); }
-    const bd = new Mesh(lathe([[8.2, 11.6], ...bp], 96), bro); bd.position.set(-48.8, 0, -28); bd.castShadow = true; G.add(bd);
-    const lan = new Mesh(box(-0.9, 0.9, 21.8, 23.0, -0.9, 0.9), new MeshStandardMaterial({ color: 0xc9c4ba, roughness: 0.8 })); lan.position.set(-48.8, 0, -28); G.add(lan);
+    const bd = new Mesh(lathe([[8.2, 11.6], ...bp], 96), bro); bd.position.set(-52, 0, -62); bd.castShadow = true; G.add(bd);
+    const lan = new Mesh(box(-0.9, 0.9, 21.8, 23.0, -0.9, 0.9), new MeshStandardMaterial({ color: 0xc9c4ba, roughness: 0.8 })); lan.position.set(-52, 0, -62); G.add(lan);
     // the small white dome in front of the gold drum
 
     // the turquoise dome far behind (the great mosque's), mostly hidden by the gold one
@@ -211,18 +276,19 @@ export function domes(U, env, goldTex) {
   // (itto day and night photos): low cream-white roof rooms set back behind the parapet with thin railings, a couple of
   // floodlight posts, and far off to the south-west a slim minaret of the other courtyards with a lit gallery.
   const white = new MeshStandardMaterial({ color: 0xe6e0d2, roughness: 0.85, emissive: new Color(0x4a5058), emissiveIntensity: 1 });
-  const rb = [box(22, 33, 12.0, 13.9, -12, -5), box(36, 52, 12.0, 13.6, -20, -8), box(11, 19, 12.0, 13.2, -10, -4.5), box(26, 44, 12.0, 15.5, -46, -30)];
+  const rb = [box(22, 33, 12.0, 13.0, -12, -5), box(36, 52, 12.0, 12.9, -20, -8), box(11, 19, 12.0, 12.6, -10, -4.5), box(26, 44, 12.0, 14.6, -46, -30)];
   const rbm = new Mesh(mergeGeometries(rb), white); rbm.castShadow = rbm.receiveShadow = true; G.add(rbm);
   const rails = [];
-  for (const [xa, xb, y, zz] of [[22, 33, 13.9, -5], [36, 52, 13.6, -8]]) {
+  for (const [xa, xb, y, zz] of [[22, 33, 13.0, -5], [36, 52, 12.9, -8]]) {
     rails.push(box(xa, xb, y + 0.95, y + 1.0, zz - 0.02, zz + 0.02));
     for (let xx = xa; xx <= xb; xx += 1.6) rails.push(box(xx - 0.015, xx + 0.015, y, y + 1.0, zz - 0.015, zz + 0.015));
   }
-  G.add(new Mesh(mergeGeometries(rails), new MeshStandardMaterial({ color: 0x9a9890, roughness: 0.5, metalness: 0.4 })));
+  // (the thin roof railings read as scaffolding at this distance and are left out)
+  void rails;
   // the far minaret: a pale shaft, a gallery, a short gold cap
   const fm2 = [];
   fm2.push(lathe([[1.3, 10], [1.2, 40], [1.7, 41.5], [1.75, 44.5], [1.0, 45.0], [0.9, 48.5], [1.0, 49.2], [0.7, 50.2], [0.25, 50.8], [0, 51.0]], 16).toNonIndexed());
-  const farMin = new Mesh(mergeGeometries(fm2), new MeshStandardMaterial({ color: 0xd9d4c8, roughness: 0.6, emissive: new Color(0xffe2b0), emissiveIntensity: 0 }));
+  const farMin = new Mesh(mergeGeometries(fm2), new MeshStandardMaterial({ color: 0x8796ad, roughness: 0.45, emissive: new Color(0xffe2b0), emissiveIntensity: 0 }));
   farMin.position.set(78, 0, -120); G.add(farMin);
   // floodlight posts: dark posts on the roof with a head of lamps; by night they are bright points
   const poles = [], heads = [];
@@ -246,7 +312,7 @@ export function domes(U, env, goldTex) {
     setNight(k) {
       white.emissiveIntensity = 1 - k;
       G.userData.bulbs.opacity = k; G.userData.lines.opacity = 0.35 * (1 - k) + 0.15 * k;
-      G.userData.balcony.emissiveIntensity = 1.6 * k; G.userData.star.material.opacity = k; G.userData.atticWin.emissiveIntensity = 2.2 * k; G.userData.lanternBox.emissiveIntensity = 1 + 1.6 * k; G.userData.lanternBox.emissive.setRGB(0.23 + 0.3 * k, 0.25 + 0.2 * k, 0.27 + 0.05 * k);
+      G.userData.balcony.emissiveIntensity = 1.6 * k; G.userData.star.material.opacity = k; G.userData.atticWin.emissiveIntensity = 0.35 * k; G.userData.lanternBox.emissiveIntensity = 1 + 1.6 * k; G.userData.lanternBox.emissive.setRGB(0.06 + 0.45 * k, 0.07 + 0.35 * k, 0.08 + 0.2 * k);
       for (const s of G.userData.poleGlow) s.material.opacity = 0.9 * k;
       G.userData.farMin.emissiveIntensity = 0.35 * k;
     },

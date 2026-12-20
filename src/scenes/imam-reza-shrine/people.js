@@ -19,20 +19,40 @@ const ball = (r, x, y, z, sy = 1) => new SphereGeometry(r, 8, 6).scale(1, sy, 1)
 const strip = (g) => { g.deleteAttribute('uv'); return g; };
 const merge = (l) => mergeGeometries(l.map(strip));
 
+// vertical folds in a chador: the cloth falls in soft pleats from the shoulders, deeper toward the hem, with a
+// gathered front where the hand holds it closed
+function pleat(g, top = 1.35, n = 9, depth = 0.07) {
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), rr = Math.hypot(x, z); if (rr < 1e-4 || y > top) continue;
+    const t = Math.atan2(x, z), k = Math.min(1, (top - y) / top) ** 0.7;
+    const f = 1 + depth * k * (Math.sin(t * n + y * 1.7) * 0.7 + Math.sin(t * (n + 4) - y * 3.1) * 0.3) - 0.06 * k * Math.exp(-((t * t) / 0.08));
+    p.setX(i, x * f); p.setZ(i, z * f);
+  }
+  g.computeVertexNormals(); return g;
+}
 // the shapes, each standing at the origin facing +z, 1 unit = 1 m for a 1.65 m adult
 function shapes() {
   // a chador walking: draped from the crown to the ground, the hem swinging back, held closed at the chin
-  const chadorWalk = lathe([[0, 0], [0.3, 0.0], [0.3, 0.06], [0.26, 0.45], [0.22, 0.9], [0.21, 1.2], [0.19, 1.36], [0.12, 1.44], [0.125, 1.52], [0.11, 1.61], [0.06, 1.67], [0, 1.69]], 12);
+  const chadorWalk = lathe([[0, 0], [0.3, 0.0], [0.3, 0.06], [0.26, 0.45], [0.22, 0.9], [0.21, 1.2], [0.19, 1.36], [0.12, 1.44], [0.125, 1.52], [0.11, 1.61], [0.06, 1.67], [0, 1.69]], 28);
   { const p = chadorWalk.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); const k = Math.max(0, 0.9 - y) / 0.9; p.setZ(i, p.getZ(i) * (1 - 0.25 * k) - k * 0.1); p.setX(i, p.getX(i) * (1 + 0.12 * k)); } chadorWalk.computeVertexNormals(); }
+  pleat(chadorWalk);
   // a chador standing still, the cloth falling straight, a little wider at the shoulders where the arms hold it
-  const chadorStand = lathe([[0, 0], [0.27, 0], [0.27, 0.06], [0.24, 0.5], [0.23, 0.95], [0.23, 1.22], [0.19, 1.36], [0.12, 1.44], [0.125, 1.52], [0.11, 1.61], [0.06, 1.67], [0, 1.69]], 12);
+  const chadorStand = lathe([[0, 0], [0.27, 0], [0.27, 0.06], [0.24, 0.5], [0.23, 0.95], [0.23, 1.22], [0.19, 1.36], [0.12, 1.44], [0.125, 1.52], [0.11, 1.61], [0.06, 1.67], [0, 1.69]], 28);
   { const p = chadorStand.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * 0.8); chadorStand.computeVertexNormals(); }
+  pleat(chadorStand, 1.3, 11, 0.06);
   // a chador sitting or kneeling: a low mound with the head and shoulders above
-  const chadorSit = lathe([[0, 0], [0.33, 0], [0.31, 0.1], [0.26, 0.34], [0.2, 0.58], [0.18, 0.74], [0.11, 0.8], [0.12, 0.88], [0.1, 0.97], [0.05, 1.02], [0, 1.03]], 12);
+  const chadorSit = lathe([[0, 0], [0.33, 0], [0.31, 0.1], [0.26, 0.34], [0.2, 0.58], [0.18, 0.74], [0.11, 0.8], [0.12, 0.88], [0.1, 0.97], [0.05, 1.02], [0, 1.03]], 24);
   { const p = chadorSit.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * 0.85 + (p.getY(i) < 0.3 ? 0.08 : 0)); chadorSit.computeVertexNormals(); }
-  // bowed in prayer: a long low shape
-  const prostrate = new SphereGeometry(0.3, 14, 10).scale(1.1, 0.68, 1.5).translate(0, 0.24, 0).toNonIndexed();
-  { const p = prostrate.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i); if (p.getY(i) < 0.02) p.setY(i, 0.02); p.setY(i, p.getY(i) * (1 + 0.25 * Math.max(0, -z))); } prostrate.computeVertexNormals(); }
+  pleat(chadorSit, 0.78, 8, 0.08);
+  // bowed in prayer (sujud): knees and hips high at the back, the back sloping down to the head on the floor in front
+  const prostrate = merge([
+    ball(0.26, 0, 0.36, -0.22, 1.0).scale(1.05, 1.0, 1.15),
+    new SphereGeometry(0.24, 10, 8).scale(1.0, 0.75, 1.6).rotateX(0.5).translate(0, 0.27, 0.12).toNonIndexed(),
+    ball(0.11, 0, 0.12, 0.5, 0.9),
+    lathe([[0, 0], [0.34, 0], [0.3, 0.08], [0, 0.1]], 10).scale(1.0, 1.0, 1.9).translate(0, 0, 0.02),
+  ]);
+  prostrate.computeVertexNormals();
   // a man walking: legs apart in stride, torso, arms swinging, head (hair, no face)
   const manLegs = merge([limb(0.075, 0.062, 0.88, -0.085, 0.88, 0.3), limb(0.075, 0.062, 0.88, 0.085, 0.88, -0.3)]);
   const manLegsStand = merge([cyl(0.075, 0.065, 0.86, -0.085, 0, 0), cyl(0.075, 0.065, 0.86, 0.085, 0, 0)]);
@@ -77,16 +97,16 @@ export function people(scene, camZ, carpets = []) {
   // on the carpets: sitting, kneeling, a few bowed in prayer
   for (const c of carpets) {
     const n = Math.round(c.w * c.l / 9);
-    for (let i = 0; i < n; i++) { const x = c.x + R(-c.w / 2 + 0.4, c.w / 2 - 0.4), z = c.z + R(-c.l / 2 + 0.4, c.l / 2 - 0.4); add(x, z, r() < 0.18 ? 'pray' : 'sit'); }
+    for (let i = 0; i < n; i++) { const x = c.x + R(-c.w / 2 + 0.4, c.w / 2 - 0.4), z = c.z + R(-c.l / 2 + 0.4, c.l / 2 - 0.4); add(x, z, r() < 0.04 ? 'pray' : 'sit'); }
   }
   for (const p of list) if (p.pose === 'walk' || p.pose === 'stand') { if (onCarpet(p.x, p.z) && r() < 0.5) p.pose = 'sit'; }
   for (const p of list) if (p.pose === 'pray' || p.pose === 'sit') p.ry = Math.PI + R(-0.25, 0.25);   // facing the shrine
 
   // the meshes: one InstancedMesh per part, colours per instance
   const parts = [];
-  const mk = (geo, items, colours, rough = 0.85) => {
+  const mk = (geo, items, colours, rough = 0.85, sheen = 0) => {
     if (!items.length) return;
-    const m = new InstancedMesh(geo, new MeshStandardMaterial({ color: 0xffffff, roughness: rough }), items.length);
+    const m = new InstancedMesh(geo, new MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: sheen }), items.length);
     const d = new Object3D(), c = new Color();
     items.forEach((p, i) => {
       d.position.set(p.x, 0, p.z); d.rotation.set(0, p.ry, 0); d.scale.setScalar(p.s); d.updateMatrix(); m.setMatrixAt(i, d.matrix);
@@ -96,12 +116,15 @@ export function people(scene, camZ, carpets = []) {
   };
   const W = list.filter((p) => p.kind === 'woman' || (p.kind === 'child' && r() < 0.5));
   const M = list.filter((p) => !W.includes(p));
-  const chadorCol = () => (r() < 0.06 ? ['#c9c6c0', '#b9bcc4', '#c8bdb4', '#a9b0bc'][Math.floor(r() * 4)] : ['#121214', '#16161a', '#101012', '#1b1b20', '#19181c'][Math.floor(r() * 5)]);
-  mk(S.chadorWalk, W.filter((p) => p.pose === 'walk'), chadorCol);
-  mk(S.chadorStand, W.filter((p) => p.pose === 'stand'), chadorCol);
-  mk(S.chadorSit, W.filter((p) => p.pose === 'sit'), chadorCol);
-  mk(S.prostrate, list.filter((p) => p.pose === 'pray'), chadorCol);
-  const shirts = ['#e9e7e2', '#dfe3ea', '#9fb0c6', '#2a2b30', '#6d6f75', '#efe9dc', '#3b4a64', '#efefef', '#c9c2b0', '#4d5a46'];
+  // black chadors of crepe with a soft sheen (grey where the sky catches the folds), and the white or pale flowered
+  // prayer chadors that visitors borrow at the gates (c2, itto day show many of them)
+  const chadorCol = () => (r() < 0.16 ? ['#e9e7e2', '#dedbd4', '#e6e2da', '#cfd3dc', '#e3dccf', '#d6d9df'][Math.floor(r() * 6)] : ['#25252a', '#2a2a2f', '#222226', '#2e2d33', '#28272c'][Math.floor(r() * 5)]);
+  mk(S.chadorWalk, W.filter((p) => p.pose === 'walk'), chadorCol, 0.48, 0.12);
+  mk(S.chadorStand, W.filter((p) => p.pose === 'stand'), chadorCol, 0.48, 0.12);
+  const darkCol = () => (r() < 0.05 ? '#d8d4cc' : r() < 0.15 ? ['#4a4540', '#3b3f4a', '#5a4b3f'][Math.floor(r() * 3)] : '#26262b');
+  mk(S.chadorSit, W.filter((p) => p.pose === 'sit'), darkCol, 0.6, 0.05);
+  mk(S.prostrate, list.filter((p) => p.pose === 'pray'), darkCol, 0.6, 0.05);
+  const shirts = ['#e9e7e2', '#dfe3ea', '#9fb0c6', '#2a2b30', '#6d6f75', '#efe9dc', '#3b4a64', '#efefef', '#c9c2b0', '#4d5a46', '#8c2b2b', '#2f3550', '#5a4a3a', '#b8b2a4'];
   const trousers = ['#24252a', '#2f3440', '#3a3a3c', '#4a4740', '#1d1f24'];
   const Mw = M.filter((p) => p.pose === 'walk'), Ms = M.filter((p) => p.pose === 'stand'), Mt = M.filter((p) => p.pose === 'sit');
   mk(S.manLegs, Mw, trousers); mk(S.manLegsStand, Ms, trousers); mk(S.manLegsSit, Mt, trousers);
@@ -119,5 +142,18 @@ export function people(scene, camZ, carpets = []) {
   void BufferGeometry;
   // by night the lamps on the paving and the gold give the figures a little warm fill, so they are not cut-outs
   const mats = parts.filter((m) => m.material.isMeshStandardMaterial).map((m) => m.material);
-  return { parts, setNight(k) { for (const m of mats) { m.emissive.setRGB(0.018, 0.016, 0.014).multiplyScalar(k); } } };
+  // by night: each figure lit by the paving's glow in its own colours (white chadors pale, black ones dark), with a
+  // warm rim where the floodlit iwan and gold behind them catch the edges, as c5 shows them
+  const uLamp = { value: 0 };
+  for (const m of mats) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uLamp = uLamp;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          { float rim = pow(1.0 - abs(dot(normalize(normal), vec3(0.0, 0.0, 1.0))), 2.0);
+            totalEmissiveRadiance += uLamp * (diffuseColor.rgb * vec3(0.55, 0.47, 0.38) + vec3(0.05, 0.035, 0.018) * rim + vec3(0.012, 0.01, 0.008)); }`);
+    };
+    m.customProgramCacheKey = () => 'irs-person';
+  }
+  return { parts, setNight(k) { uLamp.value = k; } };
 }

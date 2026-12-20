@@ -21,25 +21,31 @@ export function environments(renderer, sunDir) {
           vec3 d = normalize(vD); float y = d.y;
           vec3 c;
           if (uNight < 0.5) {
-            // a bright Mashhad sky: deep blue high up, milky toward the horizon, brighter on the sun's side, a few
-            // soft clouds; gold only looks like gold when it mirrors this
-            vec3 top = vec3(0.30, 0.50, 1.0), hor = vec3(1.25, 1.3, 1.38);
-            c = mix(hor, top, pow(clamp(y, 0.0, 1.0), 0.45));
+            // a bright Mashhad sky: deep blue overhead, milky toward the horizon, brighter on the sun's side, and a few
+            // big soft clouds (smooth, so the gold shows broad calm highlights as in the photos, not blotches)
+            vec3 top = vec3(0.22, 0.42, 1.0), hor = vec3(1.3, 1.34, 1.4);
+            c = mix(hor, top, pow(clamp(y, 0.0, 1.0), 0.5));
             float sa = max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(uSun.x, 0.0, uSun.z))), 0.0);
-            c *= 0.8 + 0.45 * sa;
-            float cl = sin(d.x * 9.0 + sin(d.z * 7.0) * 2.0) * sin(d.z * 11.0 + d.y * 5.0);
-            c = mix(c, vec3(1.45, 1.45, 1.5), smoothstep(0.35, 0.9, cl) * smoothstep(0.08, 0.3, y) * 0.5);
-            // what stands round the courtyard: the tile walls (dark blue with pale frames and lit niches) up to ~12 deg,
-            // a pale parapet line, and above them on some sides roofs, domes and the other gold
-            float wall = smoothstep(-0.005, 0.01, y) * (1.0 - smoothstep(0.17, 0.2, y));
+            c *= 0.85 + 0.35 * sa;
             float az = atan(d.z, d.x);
-            vec3 wc = mix(vec3(0.16, 0.22, 0.42), vec3(0.55, 0.6, 0.68), 0.35 + 0.35 * sin(az * 60.0) * sin(y * 120.0));
-            c = mix(c, wc, wall);
-            c = mix(c, vec3(1.1, 1.08, 1.0), smoothstep(0.195, 0.2, y) * (1.0 - smoothstep(0.205, 0.215, y)));
-            float roofs = step(0.2, y) * (1.0 - smoothstep(0.22, 0.27 + 0.06 * sin(az * 5.0), y)) * step(0.0, sin(az * 3.0 + 1.0));
-            c = mix(c, vec3(0.85, 0.82, 0.76), roofs * 0.7);
-            // the courtyard: pale sunlit marble, people dark on it
-            if (y < 0.0) c = mix(vec3(0.95, 0.92, 0.86), vec3(0.5, 0.48, 0.45), clamp(-y * 1.5, 0.0, 1.0));
+            float cl = 0.5 + 0.5 * sin(az * 3.0 + 1.3) * sin(y * 7.0 + az * 2.0);
+            c = mix(c, vec3(1.5, 1.5, 1.52), smoothstep(0.6, 0.95, cl) * smoothstep(0.1, 0.35, y) * (1.0 - smoothstep(0.6, 0.9, y)) * 0.55);
+            // the roofs round the shrine and the city beyond: pale plaster and brick, a dark line of tile walls and
+            // the arcades' pale frames just under the horizon, the far mountains as a soft grey rim
+            // the courtyard round each gilded surface: its tiled arcades rise some 12 m on every side, so from the
+            // iwan or the dome everything up to ~12 degrees above the horizon is dark navy tile with pale frames and
+            // lit niches, the gold of the other buildings here and there; under it the pale marble. This dark rim is
+            // what gives real gilding its deep brown-gold shadows and sharp bright edges.
+            float wallTop = 0.2 + 0.03 * sin(az * 5.0) + 0.06 * smoothstep(0.7, 0.9, sin(az * 2.0 + 0.6));
+            float wall = 1.0 - smoothstep(wallTop - 0.015, wallTop + 0.015, y);
+            vec3 tile = mix(vec3(0.06, 0.08, 0.16), vec3(0.3, 0.34, 0.44), smoothstep(0.6, 0.95, sin(az * 46.0)) * 0.7);
+            tile = mix(tile, vec3(0.75, 0.55, 0.25), smoothstep(0.92, 0.99, sin(az * 3.0 + 2.0)) * 0.8);   // other gold
+            tile *= 0.8 + 0.4 * smoothstep(0.0, 0.18, y);
+            c = mix(c, tile, wall);
+            if (y < -0.05) {
+              float t = clamp((-y - 0.05) * 4.0, 0.0, 1.0);
+              c = mix(c, vec3(0.62, 0.62, 0.62), smoothstep(0.0, 0.6, t));   // the pale marble courtyard below
+            }
             float s = max(dot(d, uSun), 0.0);
             c += vec3(1.0, 0.95, 0.85) * (pow(s, 600.0) * 60.0 + pow(s, 16.0) * 1.2 + pow(s, 3.0) * 0.25);
           } else {
@@ -68,7 +74,7 @@ export function environments(renderer, sunDir) {
 // geometry (scaled by `rep`). U carries uLamp (0 by day, 1 by night) and the flood colour.
 export function goldMaterial(U, tex, env, o = {}) {
   const m = new MeshStandardMaterial({
-    color: new Color(o.color ?? 0xf0bd62), metalness: 1, roughness: o.rough ?? 0.26,
+    color: new Color(o.color ?? 0xe9b864), metalness: 1, roughness: o.rough ?? 0.26,
     map: tex ? tex.map : null, normalMap: tex ? tex.normalMap : null, envMap: env.day, envMapIntensity: o.env ?? 1.15,
   });
   if (o.rep && tex) m.userData.rep = o.rep;
@@ -82,6 +88,7 @@ export function goldMaterial(U, tex, env, o = {}) {
       .replace('#include <normal_fragment_maps>', m.normalMap ? `{ vec3 mapN = texture2D(normalMap, vNormalMapUv * uRep).xyz * 2.0 - 1.0; mapN.xy *= normalScale; normal = normalize(tbn * mapN); }` : '')
       .replace('#include <roughnessmap_fragment>', o.data ? `vec4 gDd = texture2D(tGData, vMapUv); float roughnessFactor = roughness * (0.6 + 1.2 * gDd.g);` : `float roughnessFactor = roughness * (0.55 + 1.6 * gT.a);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        ${o.sides ? '{ float sw = smoothstep(0.6, 0.9, abs(normalize(vNw).x)); reflectedLight.indirectSpecular *= mix(1.0, ' + o.sides.toFixed(2) + ', sw); }' : ''}
         ${o.ao ? `{ float dd = clamp((${o.ao[0].toFixed(2)} - vWq.z) / ${o.ao[1].toFixed(2)}, 0.0, 1.0); float ao = mix(0.8, ${(o.ao[2] ?? 0.4).toFixed(2)}, dd); reflectedLight.indirectSpecular *= ao; reflectedLight.indirectDiffuse *= ao; reflectedLight.directSpecular *= ao; }` : ''}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {

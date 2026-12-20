@@ -55,6 +55,11 @@ export function floor(renderer, U, marble, { x0, x1, z0, z1 }, skip = () => []) 
           // darken the lit marble where it mirrors (energy goes to the reflection)
           diffuseColor.rgb *= (1.0 - amt * 0.6) * (1.0 - 0.12 * wet);
           totalEmissiveRadiance += rc * amt;
+          // by night the floodlights on the roofs and the gold's glow light the paving warm and pale, brightest
+          // before the iwan and round the Saqqakhaneh, fading toward the camera (c5)
+          float pool = 0.35 + 0.9 * exp(-max(vWq.z, 0.0) / 16.0) + 0.6 * exp(-length(vWq.xz - vec2(10.9, 19.0)) / 7.0);
+          pool *= 0.85 + 0.3 * texture2D(tNoise, vWq.xz * 0.05).r;
+          totalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.55, 0.45, 0.33) * pool * (1.0 - amt * 0.5);
         }`);
   };
   mat.customProgramCacheKey = () => 'irs-floor';

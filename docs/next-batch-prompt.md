@@ -148,3 +148,4 @@ Left for later: in the far region view the Caspian and Sea of Oman names give wa
 Next scene: imam-reza-shrine, from 23 Dec (one scene a week; the map any time).
 - 19 Dec 13:40: Imam Reza Shrine published (built, Codex review, one refine). Leftovers in the kit's imam-reza-shrine/LATER.md. Ferdowsi in its statue round. Pishkuh (city view from the park slope) added to places, not built.
 - 20 Dec 08:30: Narges plain refined after Codex (white folded tepals, konar in loose groups), published; run on the main account with the owner's yes (5 % of its week).
+- 20 Dec 11:30: Imam Reza Shrine pass 4 published (low majestic camera, real inscriptions, bigger tile motifs, pigeons); leftovers: muqarnas boxes, visitors, night sky glow. Main account.

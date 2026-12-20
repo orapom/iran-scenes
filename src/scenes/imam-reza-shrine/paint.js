@@ -22,8 +22,8 @@ export const rectPts = (xa, xb, ya, yb) => [[xa, ya], [xb, ya], [xb, yb], [xa, y
 // measured from the close photos (c7, c14, itto): a deep navy-to-ultramarine ground, never a bright cobalt; turquoise,
 // ochre, white and a pale sky blue in the patterns; pale grey-blue strapwork round every panel
 export const PAL = {
-  cobalt: ['#26336c', '#222f66', '#2c3a76', '#1f2b60', '#283872'], navy: '#172150', turq: '#3a9fb0', sky: '#94b9d6', pale: '#c4d3df',
-  white: '#e9e5d8', cream: '#ddd3bb', yellow: '#cfa646', ochre: '#b98634', green: '#3f8a5a', black: '#1b1b22', lilac: '#5b5fa8',
+  cobalt: ['#26336c', '#222f66', '#2c3a76', '#1f2b60', '#283872'], navy: '#172150', turq: '#418fa3', sky: '#8eaacb', pale: '#9eabc6',
+  white: '#dcd9cf', cream: '#d6ccb4', yellow: '#c19d4c', ochre: '#a87d36', green: '#3f8a5a', black: '#1b1b22', lilac: '#5b5fa8',
   stone: '#cfd0cb',
 };
 
@@ -80,7 +80,8 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
     const px = Math.max(16, Math.round(S * M)), c = document.createElement('canvas'); c.width = c.height = px;
     const g = c.getContext('2d'), q = rng(seed), Q = (lo, hi) => lo + q() * (hi - lo);
     g.fillStyle = bg; g.fillRect(0, 0, px, px);
-    const k = px / S, cx = px / 2, cy = px / 2;
+    // big panels repeat the same unit scaled up (a larger motif, same density), not a sparser one
+    const k = px / Math.min(S, 0.6), cx = px / 2, cy = px / 2;
     const lf = (x, y, len, ang, col) => { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(len * 0.5, -len * 0.4, len, 0); g.quadraticCurveTo(len * 0.5, len * 0.4, 0, 0); g.fill(); g.restore(); };
     // four-fold symmetric scrolls: each quarter draws a stem from the centre curling out to a corner, mirrored
     const stem = [];
@@ -172,6 +173,30 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
     fillet(pts, 0.04);
   }
 
+  // A real inscription (texts.js) in a loaded font: `lines` is a list of strings, one per line of the band, set right
+  // to left and stretched or squeezed to fill the width as calligraphers stretch their letters (within limits; a
+  // line that would need more is set smaller and centred). The letters are glazed a little proud of the ground.
+  function inscribe(xa, xb, ya, yb, lines, o = {}) {
+    const pts = rectPts(xa, xb, ya, yb), h = yb - ya, w = xb - xa, n = lines.length, lh = h / n;
+    if (o.bg) fill(pts, o.bg, 0, 0.28, 0.6);
+    clip(pts, () => {
+      if (o.bg) mottle(bbox(pts), 0.6);
+      for (let i = 0; i < n; i++) {
+        const fsPx = lh * (o.size ?? 0.62) * PY, cy = Y(yb - lh * (i + 0.5) - lh * (o.drop ?? 0.08));
+        for (const [g, col] of [[a, o.ink || PAL.white], [d, data(o.glow || 0, 0.22, 0.78)]]) {
+          g.save(); g.font = `${fsPx}px ${o.font}`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
+          const tw = g.measureText(lines[i]).width, want = (w - (o.pad ?? 0.1) * 2) * P;
+          const lo = o.minStretch ?? 0.7, hi = o.maxStretch ?? 1.5, s0 = want / tw, sx = Math.min(hi, s0), sy = s0 < lo ? s0 / lo : 1;
+          g.translate(X((xa + xb) / 2), cy); g.scale(sx, sy);
+          if (g === a && o.shadow) { g.fillStyle = o.shadow; g.fillText(lines[i], 0.04 * M / sx, 0.04 * M); }
+          g.fillStyle = col; g.fillText(lines[i], 0, 0);
+          g.restore();
+        }
+      }
+    });
+    if (o.border !== false) fillet(pts, 0.04);
+  }
+
   // The stalactite hood of a niche: rows of pale cells, each shaded from its top (it faces down) and outlined in blue,
   // getting smaller toward the apex; a darker cell in each row gives the depth of the real thing.
   function muqarnas(pts, o = {}) {
@@ -224,11 +249,11 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1, y0 = 0) {
     // paint the band only (outer minus inner, via evenodd)
     const band = (g) => { g.beginPath(); for (const q of [outer, inner]) { g.moveTo(X(q[0][0]), Y(q[0][1])); for (let i = 1; i < q.length; i++) g.lineTo(X(q[i][0]), Y(q[i][1])); g.closePath(); } };
     band(a); a.clip('evenodd'); band(d); d.clip('evenodd');
-    strap(outer, { s: o.s || 0.13, bg: o.bg || PAL.pale, c1: o.c1 || PAL.navy, c2: o.c2 || '#5d7fae', c3: o.c3 || PAL.white });
+    strap(outer, { s: o.s || 0.13, bg: o.bg || '#6d7996', c1: o.c1 || PAL.navy, c2: o.c2 || '#4f6c9c', c3: o.c3 || '#cdd3de' });
     a.restore(); d.restore();
     stroke(outer, PAL.white, 0.035, 0.75); stroke(inner, PAL.white, 0.035, 0.75);
   }
-  return { ca, cd, a, d, P, PY, M, X, Y, r, R, pick, fill, clip, stroke, path, data, bbox, joints, mottle, leaf, rosette, palmette, arabesque, strap, fillet, frieze, muqarnas, lattice, weather, frame };
+  return { ca, cd, a, d, P, PY, M, X, Y, r, R, pick, fill, clip, stroke, path, data, bbox, joints, mottle, leaf, rosette, palmette, arabesque, strap, fillet, frieze, inscribe, muqarnas, lattice, weather, frame };
 }
 
 // A normal map (as a canvas) from the B channel of a data canvas.

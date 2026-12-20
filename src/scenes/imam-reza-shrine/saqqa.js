@@ -14,21 +14,23 @@ import { goldMaterial } from './gold.js';
 import { GOLD_M } from './tex.js';
 import { painter, rectPts, archPts, PAL } from './paint.js';
 import { facadeMaterial } from './arcade.js';
+import { FONTS } from './fonts.js';
+import { PLAQUE } from './texts.js';
 
 export const SAQQA = { x: 10.9, z: 19, R: 3.9 };
 
 // one face's tile panel between two gilded piers: blue tile spandrels with ochre-and-white arabesque round a pointed
-// opening, a pale border, and a green plaque above the arch with pale strokes too small to read (as in c7)
+// opening, a pale border, and a green plaque above the arch with its white sign (c2)
 function facePanel(lp, h, archW, spring) {
   const p = painter(512, Math.round(512 * h / lp), lp, h, -lp / 2, 515);
   p.arabesque(rectPts(-lp / 2, lp / 2, 0, h), { border: false, bg: '#23306a', style: 1, S: 0.42 });
   const op = archPts(-archW / 2, archW / 2, 0, spring, 12, 0.16);
-  p.stroke(op, PAL.pale, 0.16, 0.7); p.fillet(op, 0.04);
+  p.stroke(op, PAL.pale, 0.16, 0.7); p.stroke(op, PAL.white, 0.04, 0.7);
   p.frame(rectPts(-lp / 2, lp / 2, 0, h), 0.12, { s: 0.07, noBottom: true });
   const py = h - 0.75;
   p.fill(rectPts(-0.5, 0.5, py, py + 0.38), '#1f6a46', 0.2, 0.3, 0.7);
-  p.a.strokeStyle = '#e6e0c8'; p.a.lineWidth = 0.025 * p.M;
-  for (let x = -0.42; x < 0.42; x += p.R(0.05, 0.1)) { p.a.beginPath(); p.a.moveTo(p.X(x), p.Y(py + 0.08)); p.a.lineTo(p.X(x + 0.02), p.Y(py + p.R(0.2, 0.3))); p.a.stroke(); }
+  // the plaque's sign, white on green (c2: «خواهران»)
+  if (FONTS.ok) p.inscribe(-0.48, 0.48, py + 0.02, py + 0.36, [PLAQUE], { font: FONTS.naskh, ink: '#f2ecd6', size: 0.75, border: false, maxStretch: 1.1 });
   p.stroke(rectPts(-0.5, 0.5, py, py + 0.38), '#d9b55a', 0.035, 0.8);
   return p;
 }
@@ -42,7 +44,7 @@ export function saqqakhaneh(U, env, goldTex) {
   const PL = 0.75, TOP = 5.0;   // the plinth's height; the piers' top
 
   // the raised plinth: a grey-white stone base with a moulded top and a step all round
-  const marble = new MeshStandardMaterial({ color: 0xd6d3cb, roughness: 0.35 });
+  const marble = new MeshStandardMaterial({ color: 0xd6d3cb, roughness: 0.35, emissive: new Color(0xb08a5a), emissiveIntensity: 0 });
   const plat = [new CylinderGeometry(R + 1.0, R + 1.05, 0.2, N, 1, false, a0 - Math.PI / 2), new CylinderGeometry(R + 0.55, R + 0.6, PL - 0.2, N, 1, false, a0 - Math.PI / 2), new CylinderGeometry(R + 0.62, R + 0.62, 0.08, N, 1, false, a0 - Math.PI / 2)];
   plat[0].translate(0, 0.1, 0); plat[1].translate(0, 0.2 + (PL - 0.2) / 2, 0); plat[2].translate(0, PL - 0.04, 0);
   const pm = new Mesh(mergeGeometries(plat.map((g) => g.toNonIndexed())), marble); pm.receiveShadow = pm.castShadow = true; G.add(pm);
@@ -134,6 +136,6 @@ export function saqqakhaneh(U, env, goldTex) {
   G.position.set(SAQQA.x, 0, SAQQA.z); G.scale.setScalar(0.9);   // width 0.88 of the iwan frame, as in the day photo
   return {
     group: G, sprites: [glow],
-    setNight(k) { lampM.opacity = k; glow.material.opacity = 0.3 * k; ceilM.emissiveIntensity = 0.9 * k; frM.emissiveIntensity = 0.25 * k; },
+    setNight(k) { marble.emissiveIntensity = 0.45 * k; lampM.opacity = k; glow.material.opacity = 0.3 * k; ceilM.emissiveIntensity = 0.9 * k; frM.emissiveIntensity = 0.25 * k; },
   };
 }

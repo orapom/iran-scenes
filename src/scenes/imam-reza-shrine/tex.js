@@ -33,42 +33,51 @@ export function noiseTexture(S = 256) {
   return dataTex(px, S);
 }
 
-// The courtyard paving: the texture spans MARBLE_M metres. Big slabs of pale grey-white marble (each cut from a
-// different block: a little warmer, greyer or whiter, the veins running its own way), hairline joints, and every
-// fourth row and column a band of darker grey stone, as the paving lines of the courtyard show in the photos.
+// The courtyard paving (c5, c8): pale grey-white marble laid as long hexagonal slabs (about 1.2 x 0.7 m), each cut from
+// a different block (a little warmer, greyer or whiter, its veins running its own way), with grey joints, and every
+// 9.6 m a straight strip of darker grey stone each way, the lines that run across the courtyard in the photos.
+// The texture spans MARBLE_M metres and repeats.
 export const MARBLE_M = 9.6;
 export function marbleTextures(S = 1024) {
   const r = rng(907), nA = noise2(71, 16), nB = noise2(72, 64), nC = noise2(73, 128), nW = noise2(74, 32);
   const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
-  const cells = 16, cs = S / cells;   // 0.6 m slabs (c8: small units)
-  const tint = Array.from({ length: cells * cells }, () => ({ v: 0.9 + r() * 0.1, w: r() * 0.04 - 0.02, ang: r() * Math.PI, o: r() * 50, k: r() }));
+  const COLS = 8, ROWS = 14, cw = 1 / COLS, rh = 1 / ROWS;   // a hex lattice that tiles the sheet: columns 1.2 m, rows 0.69 m
+  const tint = Array.from({ length: COLS * ROWS * 2 }, () => ({ v: 0.88 + r() * 0.12, w: r() * 0.05 - 0.025, ang: r() * Math.PI, o: r() * 50 }));
+  const bandW = 0.26 / MARBLE_M;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const u = x / S, v = y / S, i = Math.floor(x / cs), j = Math.floor(y / cs), t = tint[j * cells + i];
-    const fx = x - i * cs, fy = y - j * cs, jd = Math.min(fx, cs - fx, fy, cs - fy);
-    const band = (i % 8 === 0) || (j % 8 === 0);   // the darker grey strips (a slab wide) that frame each 4.8 m panel
-    // veins: thin bright and grey lines from warped noise, running across the slab at its own angle
-    const ca = Math.cos(t.ang), sa = Math.sin(t.ang), q = (u * ca + v * sa) * 18 + t.o;
+    const u = x / S, v = y / S;
+    // nearest and second-nearest lattice centre (odd columns shifted half a row): the joint is where they tie
+    let d1 = 9, d2 = 9, id = 0;
+    const ci = Math.floor(u / cw);
+    for (let di = -1; di <= 1; di++) {
+      const c = ci + di, cx = (c + 0.5) * cw, off = ((c % 2) + 2) % 2 ? 0.5 : 0;
+      const rj = Math.floor(v / rh - off);
+      for (let dj = -1; dj <= 2; dj++) {
+        const cy = (rj + dj + 0.5 + off) * rh;
+        const dx = (u - cx) / cw * 0.87, dy = (v - cy) / rh;   // a hex a little longer than it is deep
+        const dd = dx * dx + dy * dy;
+        if (dd < d1) { d2 = d1; d1 = dd; id = (((c % COLS) + COLS) % COLS) * ROWS + (((rj + dj) % ROWS) + ROWS) % ROWS; } else if (dd < d2) d2 = dd;
+      }
+    }
+    const t = tint[id % tint.length];
+    const edge = (Math.sqrt(d2) - Math.sqrt(d1)) * rh * MARBLE_M;   // metres to the joint, roughly
+    const bu = Math.min(u, 1 - u), bv = Math.min(v, 1 - v), band = bu < bandW / 2 || bv < bandW / 2;
+    const ca = Math.cos(t.ang), sa = Math.sin(t.ang), q = (u * ca + v * sa) * 26 + t.o;
     const warp = fbm(nW, u * 10 + t.o, v * 10, 3) * 6;
-    const vein = Math.pow(1 - Math.abs(Math.sin((q + warp) * 1.3)), 18);
+    const vein = Math.pow(1 - Math.abs(Math.sin((q + warp) * 1.3)), 16);
     const cloud = fbm(nA, u * 12 + t.o, v * 12, 3), fine = nC(u * 128, v * 128);
     let L, R, G, B;
-    if (band) {
-      L = 0.68 + (cloud - 0.5) * 0.1 + (fine - 0.5) * 0.05 + vein * 0.1;
-      R = L * 0.98; G = L * 1.0; B = L * 1.03;
-    } else {
-      L = 0.86 * t.v + (cloud - 0.5) * 0.12 - vein * 0.16 + (fine - 0.5) * 0.04;
-      R = L * (1 + t.w); G = L * (0.99 + t.w * 0.5); B = L * (0.97 - t.w * 0.2);
-    }
-    // the joint: a thin grey line of grout, a hair lower than the slabs
-    const jm = Math.min(1, Math.max(0, (jd - 0.6) / 1.2));
-    R = R * jm + 0.4 * (1 - jm); G = G * jm + 0.39 * (1 - jm); B = B * jm + 0.37 * (1 - jm);
-    // grime and polish worn by feet: broad soft patches
-    const wear = fbm(nB, u * 6, v * 6, 2);
-    const dirt = Math.max(0, wear - 0.58) * 0.5;
+    if (band) { L = 0.6 + (cloud - 0.5) * 0.1 + (fine - 0.5) * 0.05 + vein * 0.08; R = L * 0.98; G = L; B = L * 1.03; }
+    else { L = 0.88 * t.v + (cloud - 0.5) * 0.1 - vein * 0.14 + (fine - 0.5) * 0.04; R = L * (1 + t.w); G = L * (0.99 + t.w * 0.5); B = L * (0.975 - t.w * 0.2); }
+    const jd = band ? Math.min(Math.abs(bu - bandW / 2), Math.abs(bv - bandW / 2)) * MARBLE_M * 100 : edge * 100;   // cm
+    const jm = Math.min(1, Math.max(0, (jd - 0.4) / 0.9));
+    const jc = band ? 0.45 : 0.55;
+    R = R * jm + jc * (1 - jm); G = G * jm + jc * 0.98 * (1 - jm); B = B * jm + jc * 0.96 * (1 - jm);
+    const wear = fbm(nB, u * 6, v * 6, 2), dirt = Math.max(0, wear - 0.58) * 0.45;
     R *= 1 - dirt; G *= 1 - dirt * 1.05; B *= 1 - dirt * 1.12;
     const k = (y * S + x) * 4;
     px[k] = Math.min(255, R * 255); px[k + 1] = Math.min(255, G * 255); px[k + 2] = Math.min(255, B * 255);
-    px[k + 3] = Math.min(255, (0.12 + (1 - jm) * 0.15 + wear * 0.2 + (band ? 0.04 : 0)) * 255);   // polished: low roughness
+    px[k + 3] = Math.min(255, (0.1 + (1 - jm) * 0.2 + wear * 0.18 + (band ? 0.05 : 0)) * 255);
     h[y * S + x] = jm * 0.9 + (fine - 0.5) * 0.02;
   }
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 1.2), S) };
