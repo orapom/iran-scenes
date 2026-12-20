@@ -3,12 +3,13 @@
 // picture, the land from the elevation data (dem.js); measurements in PLAN.md (work folder).
 import { DEM } from './dem.js';
 
-// the classic view (fitted on the skyline of the best photo): 15 m west of the columns on a ruin mound, eye 4 m up,
-// looking ENE through Tang-e Chogan, horizontal fov 63 degrees
+// the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
+// eye 4 m up, looking ENE through Tang-e Chogan, horizontal fov 63 degrees. (The skyline fit alone allowed 15 m; with
+// the columns measured at ~8.6 m, b010 shows them at 0.45 of the frame's height from ~20 m.)
 const HEAD = 81 * Math.PI / 180, PITCH = 2.5 * Math.PI / 180;
 export const CAM = {
-  x: -14.9, y: 4.0, z: -1.8,
-  lookX: -14.9 + Math.sin(HEAD) * 100, lookY: 4.0 + Math.tan(PITCH) * 100, lookZ: -1.8 - Math.cos(HEAD) * 100,
+  x: -19.85, y: 4.0, z: -2.44,
+  lookX: -19.85 + Math.sin(HEAD) * 100, lookY: 4.0 + Math.tan(PITCH) * 100, lookZ: -2.44 - Math.cos(HEAD) * 100,
   hfov: 63,
 };
 

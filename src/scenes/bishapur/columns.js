@@ -1,66 +1,169 @@
-// The two votive columns (Apasay's monument, AD 266) on the W side of the city's N-S street. Each stands on its own
-// stepped base (two steps and a moulded pedestal), the two bases on one low slab; the pair runs SW-NE, centres
-// ~2.6 m apart. Shafts of stacked drums, 0.70 m across at the foot and 0.60 m at the top; shaft + capital ≈ 5.3 m,
-// the whole ≈ 7 m (measured on b023 and b010 against the 0.70 m diameter). The NE column keeps a worn
-// Corinthian-like capital; the SW one ends in a broken rough lump.
-import { Group, Mesh, BoxGeometry, LatheGeometry, Vector2, IcosahedronGeometry, CylinderGeometry } from 'three';
+// The two votive columns (Apasay's monument, AD 266) on the W side of the city's N-S street, measured on the photos
+// against the shafts' 0.70 m foot (b106, b041, b023, b070): one platform of slabs 0.27 m high (~7.0 x 3.3 m) under
+// both; on it, per column, a lower step of blocks (2.6 m square, 0.5 m) and an upper step (1.95 m, 0.47 m), then the
+// attic base on its plinth (0.47 m), a shaft of six drums 6.2 m long (0.70 m across at the foot, 0.60 m at the
+// astragal) and the capital (0.74 m): about 8.6 m in all. Centres 3.2 m apart on a SW-NE line. The N column keeps a
+// worn Corinthian capital; the S column's capital is a broken lump overhanging to one side. The carved and broken
+// stone (capitals, bases) is modelled in sculta (./sculta/); the blocks and the drums are built here with their
+// chipped edges, pits, eroded pockets and slightly shifted drums (the kink in b041, b106).
+import { Group, Mesh, BoxGeometry, LatheGeometry, Vector2, IcosahedronGeometry, BufferAttribute } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadSculta, scultaGeometry } from './sculta/load.js';
 
-export const PAIR = { axis: Math.PI / 4, half: 1.3 };   // SW-NE, half the distance between the centres
+await loadSculta();
 
-function shaftGeo() {
-  const pts = [], H = 4.7, drums = [0, 0.95, 1.85, 2.8, 3.7, 4.7];
-  pts.push(new Vector2(0, 0), new Vector2(0.43, 0), new Vector2(0.43, 0.06), new Vector2(0.40, 0.12), new Vector2(0.36, 0.2));   // the torus at the foot
-  for (let i = 1; i <= 60; i++) {
-    const y = 0.2 + (H - 0.2) * i / 60, t = y / H;
-    let r = 0.35 - 0.05 * t + 0.012 * Math.sin(Math.PI * t);   // a slight swelling (entasis)
-    for (const d of drums) if (Math.abs(y - d) < 0.035) r -= 0.012;   // the drum joints
-    pts.push(new Vector2(r, y));
+export const PAIR = { axis: Math.PI / 4, half: 1.6 };   // SW-NE, half the distance between the centres
+export const H = { plat: 0.27, step1: 0.5, step2: 0.47, base: 0.47, shaft: 6.2, cap: 0.74 };
+
+// small deterministic 3D value noise (for the stone's damage; same position -> same offset, so shared edges stay shut)
+function hash(x, y, z) { let h = (x * 374761393 + y * 668265263 + z * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; }
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  const L = (a, b, t) => a + (b - a) * t;
+  const c = (i, j, k) => hash(xi + i, yi + j, zi + k);
+  return L(L(L(c(0, 0, 0), c(1, 0, 0), u), L(c(0, 1, 0), c(1, 1, 0), u), v), L(L(c(0, 0, 1), c(1, 0, 1), u), L(c(0, 1, 1), c(1, 1, 1), u), v), w);
+}
+const fbm3 = (x, y, z, o = 3) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * vnoise(x * f, y * f, z * f); a *= 0.5; f *= 2.03; } return s / (1 - Math.pow(0.5, o)); };
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+
+// a dressed block, weathered: corners and edges rounded away by a varying amount (chips), faces eroded by a few cm;
+// vertex colour: the block's own tone, darker low down and in the hollows, a grey crust on the top
+function block(w, h, d, seed, o = {}) {
+  const sx = Math.max(2, Math.round(w / 0.12)), sy = Math.max(2, Math.round(h / 0.12)), sz = Math.max(2, Math.round(d / 0.12));
+  const g = new BoxGeometry(w, h, d, sx, sy, sz), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
+  const r = rng(seed * 7 + 3), tone = (o.tone ?? 1) * (0.8 + r() * 0.26), warm = r() * 0.08, hx = w / 2, hy = h / 2, hz = d / 2, off = seed * 3.7;
+  const chip = o.chip ?? 0.035;
+  for (let i = 0; i < n; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const R = chip * (0.35 + 3.2 * Math.pow(fbm3(x * 2.6 + off, y * 2.6, z * 2.6 + off, 2), 4));   // the edge's rounding radius here
+    const qx = Math.max(-hx + R, Math.min(hx - R, x)), qy = Math.max(-hy + R, Math.min(hy - R, y)), qz = Math.max(-hz + R, Math.min(hz - R, z));
+    let dx = x - qx, dy = y - qy, dz = z - qz; const L = Math.hypot(dx, dy, dz) || 1; dx /= L; dy /= L; dz /= L;
+    const ero = 0.012 * Math.pow(fbm3(x * 4 + off, y * 4 - off, z * 4, 3), 2) + 0.05 * Math.max(0, fbm3(x * 2.2 - off, y * 2.2, z * 2.2 + off, 3) - 0.56) + 0.006 * vnoise(x * 25, y * 25, z * 25);
+    const nx = qx + dx * (Math.min(L, R) - ero), ny = qy + dy * (Math.min(L, R) - ero), nz = qz + dz * (Math.min(L, R) - ero);
+    p.setXYZ(i, nx, ny, nz);
+    const low = Math.min(1, (y + hy) / 0.25), top = Math.max(0, dy), cav = Math.min(1, ero / 0.02);
+    const edge = ((Math.abs(x) > hx - R) + (Math.abs(y) > hy - R) + (Math.abs(z) > hz - R)) >= 2 ? 1 : 0;   // on an edge: the joint's shadow
+    let k = tone * (0.86 + 0.18 * low) * (1 - 0.3 * cav) * (1 - 0.28 * edge * edge);
+    const grey = (0.25 + top * 0.35) * Math.max(0, fbm3(x * 3 + off, y * 3, z * 3, 3) - 0.35) * 2.2, lich = Math.max(0, vnoise(x * 6 - off, y * 6, z * 6) - 0.72) * 2.5;
+    k *= 1 - lich * 0.35;
+    col[i * 3] = k * (1 + warm) * (1 - grey * 0.16); col[i * 3 + 1] = k * (1 - grey * 0.08); col[i * 3 + 2] = k * (1 - warm * 0.6 + grey * 0.05);
   }
-  pts.push(new Vector2(0.33, H), new Vector2(0.33, H + 0.08), new Vector2(0, H + 0.08));   // the astragal
-  return new LatheGeometry(pts, 28);
+  g.setAttribute('color', new BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  return g;
 }
-function capitalGeo() {
-  const pts = [new Vector2(0, 0), new Vector2(0.31, 0), new Vector2(0.33, 0.12), new Vector2(0.38, 0.3), new Vector2(0.45, 0.45), new Vector2(0.5, 0.52), new Vector2(0, 0.52)];
-  return new LatheGeometry(pts, 20);
-}
-function lumpGeo(seed) {
-  const g = new IcosahedronGeometry(0.42, 2), p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = 0.75 + 0.35 * Math.abs(Math.sin(x * 9.1 + seed) * Math.cos(z * 7.3 + y * 5.1));
-    p.setXYZ(i, x * n * 1.1, y * n * 0.85, z * n * 1.1);
-  }
-  g.computeVertexNormals(); return g;
-}
+const placed = (g, x, y, z, ry = 0, rx = 0, rz = 0) => { g.rotateX(rx); g.rotateZ(rz); g.rotateY(ry); g.translate(x, y, z); return g; };
 
-export function columns(mat, matDark) {
-  const G = new Group();
-  const c = Math.cos(PAIR.axis), s = Math.sin(PAIR.axis);
-  // the slab under both bases (along the pair's axis)
-  const slab = new Mesh(new BoxGeometry(2.6 + 2.9, 0.2, 2.9), matDark);
-  slab.position.set(0, 0.1, 0); slab.rotation.y = PAIR.axis; G.add(slab);
-  const tops = [];
-  for (const k of [-1, 1]) {   // -1: SW, 1: NE
-    const x = k * PAIR.half * c, z = -k * PAIR.half * s, B = new Group(); B.position.set(x, 0.2, z); B.rotation.y = PAIR.axis + 0.04 * k;
-    const st1 = new Mesh(new BoxGeometry(2.4, 0.45, 2.4), mat); st1.position.y = 0.225;
-    const st2 = new Mesh(new BoxGeometry(1.9, 0.45, 1.9), mat); st2.position.y = 0.675;
-    const ped = new Mesh(new BoxGeometry(1.3, 0.42, 1.3), mat); ped.position.y = 1.11;
-    const cap = new Mesh(new BoxGeometry(1.42, 0.08, 1.42), mat); cap.position.y = 1.36;   // the pedestal's moulded top
-    const sh = new Mesh(shaftGeo(), mat); sh.position.y = 1.4;
-    B.add(st1, st2, ped, cap, sh);
-    if (k === 1) {
-      const cp = new Mesh(capitalGeo(), mat); cp.position.y = 1.4 + 4.78;
-      const ab = new Mesh(new BoxGeometry(0.95, 0.14, 0.95), mat); ab.position.y = 1.4 + 4.78 + 0.59; ab.rotation.y = 0.2;
-      B.add(cp, ab);
-    } else {
-      const lp = new Mesh(lumpGeo(3), mat); lp.position.y = 1.4 + 4.78 + 0.28; B.add(lp);
+// a course of blocks filling a w x d rectangle (rows along x), its top at y0 + h; rows of ~rowD deep, blocks of
+// random length; `skip(row, col)` leaves a block out (for the S column's displaced block)
+function course(list, w, d, h, y0, cx, cz, seed, o = {}) {
+  const r = rng(seed), rows = Math.max(1, Math.round(d / (o.rowD ?? 0.66))), rd = d / rows, gap = 0.022;
+  for (let j = 0; j < rows; j++) {
+    let x = -w / 2; const z = -d / 2 + rd * (j + 0.5);
+    let c = 0;
+    while (x < w / 2 - 0.05) {
+      let L = (o.lenLo ?? 0.6) + r() * (o.lenHi ?? 0.35); if (w / 2 - (x + L) < 0.35) L = w / 2 - x;
+      const sk = o.skip && o.skip(j, c, rows);
+      const bx = cx + x + L / 2, bz = cz + z;
+      if (sk) list.push(placed(block(L - gap, h - 0.006, rd - gap, Math.floor(r() * 1e6), o), bx + sk[0], y0 + h / 2 + sk[1], bz + sk[2], sk[3], sk[4], sk[5]));
+      else list.push(placed(block(L - gap, h - 0.006, rd - gap, Math.floor(r() * 1e6), o), bx, y0 + h / 2, bz, (r() - 0.5) * 0.012));
+      x += L; c++;
     }
-    tops.push(B);
-    G.add(B);
   }
-  // blocks fallen or set aside round the monument
-  const blk = [[3.6, 0.3, 2.2, 0.9, 0.5, 0.6, 0.3], [-3.2, 0.25, -2.4, 0.7, 0.45, 0.5, 1.1], [4.4, 0.2, -1.2, 0.6, 0.4, 0.4, 0.7]];
-  for (const [x, y, z, w, h, d, r] of blk) { const m = new Mesh(new BoxGeometry(w, h, d), matDark); m.position.set(x, y, z); m.rotation.set(0.05, r, 0.08); G.add(m); }
-  const drum = new Mesh(new CylinderGeometry(0.33, 0.34, 0.8, 18), matDark); drum.position.set(-2.6, 0.33, 3.0); drum.rotation.set(Math.PI / 2, 0, 0.6); G.add(drum);
+}
+
+// a shaft of drums: radius from 0.35 at the foot (a short flare, the apophyge) to 0.30 under the astragal; each drum
+// shifted a little sideways; the stone pitted, with eroded pockets, vertical runnels and chipped drum edges
+function shaft(drums, seed, kink) {
+  const r = rng(seed), geos = []; let y0 = 0;
+  const Rat = (y) => { const t = y / H.shaft; return 0.35 - 0.05 * t + 0.006 * Math.sin(Math.PI * t) + 0.03 * Math.exp(-y / 0.05); };
+  drums.forEach((L, di) => {
+    const pts = [], top = di === drums.length - 1, ny = Math.max(6, Math.round(L / 0.025));
+    for (let i = 0; i <= ny; i++) {
+      const y = L * i / ny; let rr = Rat(y0 + y);
+      if (top && y > L - 0.13 && y < L - 0.05) rr += 0.035 * Math.sin(Math.PI * (y - (L - 0.13)) / 0.08);   // the astragal
+      pts.push(new Vector2(rr, y));
+    }
+    pts.unshift(new Vector2(0.001, 0)); pts.push(new Vector2(0.001, L));
+    const g = new LatheGeometry(pts, 56), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
+    const off = seed * 11.3 + di * 5.1, sx = di === kink ? 0.035 : (r() - 0.5) * 0.025, sz = (r() - 0.5) * 0.025;
+    for (let i = 0; i < n; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), R = Math.hypot(x, z); if (R < 0.01) { col.set([0.7, 0.68, 0.64], i * 3); continue; }
+      const Y = y0 + y, ux = x / R, uz = z / R;
+      // erosion: broad pockets, finer pits, vertical runnels (stretched noise), chips round the drum's ends
+      const pocket = Math.max(0, fbm3(ux * 1.8 + off, Y * 1.6, uz * 1.8, 3) - 0.44) * 0.16;
+      const pit = Math.pow(vnoise(ux * 22 + off, Y * 22, uz * 22), 4) * 0.028 + Math.pow(vnoise(ux * 9 - off, Y * 7, uz * 9), 6) * 0.03;
+      const runnel = Math.pow(Math.max(0, vnoise(ux * 9 + off, Y * 0.9, uz * 9) - 0.55), 1.5) * 0.06;
+      const e = Math.min(y, L - y), chipZone = Math.max(0, 1 - e / 0.07);
+      const chip = chipZone * chipZone * Math.max(0, fbm3(ux * 4 + off, Y * 3, uz * 4, 2) - 0.45) * 0.1;
+      const d = Math.min(0.07, pocket + pit + runnel + chip);
+      const nr = Math.max(0.05, R - d);
+      p.setXYZ(i, ux * nr + sx, y + y0, uz * nr + sz);
+      // colour: cream-buff, darker and browner low down, grey crust and paler fresh breaks in patches, rust stains
+      const crust = Math.max(0, fbm3(ux * 2.5 - off, Y * 0.8, uz * 2.5, 3) - 0.5) * 2;
+      const stain = Math.max(0, vnoise(ux * 3 + off, Y * 0.35, uz * 3) - 0.6) * 2.5;
+      const low = Math.max(0, 1 - Y / 1.2);
+      let k = 1.1 - 0.45 * Math.min(1, d / 0.035) - 0.12 * low - (e < 0.008 ? 0.12 : 0);
+      const R0 = k * (1 - crust * 0.12 + stain * 0.08), G0 = k * (1 - crust * 0.07 - stain * 0.04), B0 = k * (1 + crust * 0.06 - stain * 0.2 - low * 0.08 - 0.04);
+      col[i * 3] = R0; col[i * 3 + 1] = G0; col[i * 3 + 2] = B0;
+    }
+    g.setAttribute('color', new BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    geos.push(g); y0 += L;
+  });
+  return mergeGeometries(geos);
+}
+
+// a broken piece of stone lying about: a flattened, faceted lump
+function chunk(s, seed) {
+  const g = new IcosahedronGeometry(s, 2), p = g.attributes.position, r = rng(seed);
+  const ax = 0.8 + r() * 0.5, ay = 0.45 + r() * 0.3, az = 0.7 + r() * 0.5;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.7 + 0.45 * vnoise(x / s * 1.5 + seed, y / s * 1.5, z / s * 1.5) + 0.12 * vnoise(x / s * 5, y / s * 5, z / s * 5); p.setXYZ(i, x * ax * k, y * ay * k, z * az * k); }
+  g.deleteAttribute('uv'); g.deleteAttribute('normal');
+  const c = new Float32Array(p.count * 3).fill(0.78 + r() * 0.15); g.setAttribute('color', new BufferAttribute(c, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+export function columns(mat, matBlocks) {
+  const G = new Group(), C = Math.cos(PAIR.axis), S = Math.sin(PAIR.axis);
+  // local frame: u along the pair (+u to the NE), v across; world x = u*C + v*S, z = -u*S + v*C (rotation.y = axis)
+  const blocks = [];
+  // the platform: slabs ~1 m long in rows of ~0.8 m, 7.0 x 3.3 m, its top 0.27 m up (sunk a little in the ground)
+  course(blocks, 7.0, 3.3, H.plat + 0.06, -0.06, 0, 0, 41, { rowD: 0.82, lenLo: 0.75, lenHi: 0.5, chip: 0.03, tone: 0.92 });
+  for (const k of [-1, 1]) {
+    const cu = k * PAIR.half;
+    // the lower step; on the S column one block of the outer row is pushed out and tipped (b070)
+    course(blocks, 2.6, 2.6, H.step1, H.plat, cu, 0, k > 0 ? 51 : 52, {
+      rowD: 0.65, chip: 0.04,
+      skip: k < 0 ? (j, c, rows) => (j === rows - 1 && c === 1 ? [0.02, 0.0, 0.14, 0.06, 0.05, -0.04] : null) : null,
+    });
+    course(blocks, 1.95, 1.95, H.step2, H.plat + H.step1, cu, 0, k > 0 ? 61 : 62, { rowD: 0.65, chip: 0.04 });
+  }
+  // two loose cubes between the upper steps, on the platform (b041, b106)
+  blocks.push(placed(block(0.46, 0.44, 0.48, 77, { chip: 0.08 }), -0.06, H.plat + 0.22, 0.25, 0.1));
+  blocks.push(placed(block(0.44, 0.42, 0.46, 78, { chip: 0.08 }), 0.06, H.plat + 0.21, -0.27, -0.06));
+  const bg = mergeGeometries(blocks);
+  const B = new Mesh(bg, matBlocks); B.rotation.y = PAIR.axis; G.add(B);
+
+  const y1 = H.plat + H.step1 + H.step2;
+  for (const k of [-1, 1]) {   // -1: SW, 1: NE
+    const C1 = new Group(); C1.position.set(k * PAIR.half * C, y1, -k * PAIR.half * S); C1.rotation.y = PAIR.axis + (k > 0 ? 0.08 : -0.1);
+    const base = new Mesh(scultaGeometry(k > 0 ? 'baseN' : 'baseS', { aoMin: 0.35 }), mat);
+    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2), mat);
+    sh.position.y = H.base;
+    const cap = new Mesh(scultaGeometry(k > 0 ? 'capN' : 'capS', { aoMin: 0.25 }), mat);
+    cap.position.y = H.base + H.shaft - 0.01; cap.rotation.y = k > 0 ? 0.12 : 2.2;
+    C1.add(base, sh, cap); G.add(C1);
+  }
+
+  // broken pieces round the monument (b041, b010): fragments of blocks and drums in the dust
+  const r = rng(808), ch = [];
+  const spots = [[4.3, 0.6], [3.9, -2.1], [-4.4, 1.5], [-3.8, -1.9], [0.5, 2.6], [-1.2, -2.7], [2.2, 2.8], [5.1, -0.8]];
+  for (const [u, v] of spots) { const s = 0.18 + r() * 0.22; ch.push(placed(chunk(s, Math.floor(r() * 1000)), u, s * 0.3, v, r() * 6)); }
+  const cm = new Mesh(mergeGeometries(ch), matBlocks); cm.rotation.y = PAIR.axis; G.add(cm);
+
   G.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return G;
 }

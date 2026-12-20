@@ -39,8 +39,8 @@ function build(ctx) {
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
-  const colStone = stoneMat(stone, '#d9cdb4', { scale: 0.9, roughness: 0.88 });
-  const colBase = stoneMat(stone, '#c9bc9f', { scale: 0.7, roughness: 0.92 });
+  const colStone = stoneMat(stone, '#ead9b8', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true });
+  const colBase = stoneMat(stone, '#dccbaa', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true });
   const rubble = stoneMat(stone, '#b3a78f', { scale: 0.6, roughness: 0.96, amp: 1.2 });
   const ashlar = stoneMat(stone, '#d6c6a4', { scale: 0.5, roughness: 0.9 });
   const plaster = stoneMat(stone, '#e4ddcd', { scale: 0.3, roughness: 0.95, amp: 0.5 });
