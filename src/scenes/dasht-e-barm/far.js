@@ -40,21 +40,22 @@ export function farOaks(L, { count = 400 } = {}) {
         vec3 c = vColor.rgb * mix(0.55, 1.15, smoothstep(0.25, 0.75, leaf)) * mix(0.7, 1.05, smoothstep(0.25, 0.8, vOP.y));
         c = mix(c, vec3(0.13, 0.11, 0.09), vTrunk);
         diffuseColor.rgb = c;
+        totalEmissiveRadiance += c * vec3(0.45, 0.55, 0.5) * 0.35 * (1.0 - uNight) * (1.0 - vTrunk);   // sky light on the crowns: never black lumps
         diffuseColor.rgb = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 0.88, 1.1), 0.45 * uNight);`);
   };
   const geos = [crownGeometry(11), crownGeometry(12), crownGeometry(13), crownGeometry(14)];
   const r = rng(4242), o = new Object3D(), c = new Color(), nD = simplex2(4243);
   const meshes = geos.map((g) => new InstancedMesh(g, m, count)); const ns = geos.map(() => 0);
-  const base = new Color('#4d5e3a');
+  const base = new Color('#5d7040');
   let tries = 0, total = 0;
   while (total < count * 4 && tries < count * 40) {
     tries++;
-    const az = (-74 + 148 * r()) * Math.PI / 180, rr = 350 + r() * 320;
+    const az = (-74 + 148 * r()) * Math.PI / 180, rr = 230 + r() * 440;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, y = L.height(x, z);
     // density: sparse on the open plain, thick on the foothills and lower ridge, thinning to nothing at the crest
     const crestY = Math.tan(L.crestDeg(az * 180 / Math.PI) * Math.PI / 180) * L.RC;
     const up = MathUtils.clamp(y / crestY, 0, 1);
-    let dens = MathUtils.lerp(0.04, 0.42, MathUtils.smoothstep(rr, L.RF - 30, L.RR)) * (1 - Math.pow(up, 1.4));
+    let dens = MathUtils.lerp(0.035, 0.42, MathUtils.smoothstep(rr, L.RF - 30, L.RR)) * (1 - Math.pow(up, 1.4));
     dens *= MathUtils.clamp(0.6 + nD(x * 0.012, z * 0.012) * 0.9, 0.05, 1.2);
     if (r() > dens) continue;
     const k = Math.floor(r() * 4); if (ns[k] >= count) continue;

@@ -150,3 +150,4 @@ Next scene: imam-reza-shrine, from 23 Dec (one scene a week; the map any time).
 - 20 Dec 08:30: Narges plain refined after Codex (white folded tepals, konar in loose groups), published; run on the main account with the owner's yes (5 % of its week).
 - 20 Dec 11:30: Imam Reza Shrine pass 4 published (low majestic camera, real inscriptions, bigger tile motifs, pigeons); leftovers: muqarnas boxes, visitors, night sky glow. Main account.
 - 20 Dec 12:00: Tomb of Ferdowsi published with the seated statue in its lily pond, camera from the statue's pond toward the tomb (r082/r050). Leftovers: phone frame (statue small), face soft up close. Main account.
+- 20 Dec 12:15: Dasht-e Barm refined after Codex + orchestrator review (readable moonlit night, red poppies, varied plain), published. Main account.

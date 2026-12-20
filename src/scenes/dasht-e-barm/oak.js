@@ -293,19 +293,20 @@ function woodMaterial(litY = 99) {
         // again across into blocks; old trunks paler grey with lichen on the plates; young limbs smoother and darker
         vec2 b = vBark.xy; float rad = vBark.z;
         float deep = smoothstep(0.02, 0.16, rad);
-        float warp = vnoise(b * vec2(2.2, 0.6)) * 2.2 + vnoise(b * vec2(9.0, 2.0)) * 0.5;
-        float ridge = vnoise(vec2(b.x * 8.0 + warp, b.y * 1.1));
-        float block = vnoise(vec2(b.x * 8.0 + warp, b.y * 5.5) + 11.0);
-        float plate = smoothstep(0.36, 0.56, ridge) * mix(1.0, smoothstep(0.18, 0.42, block), 0.85);
+        float warp = vnoise(b * vec2(2.2, 0.9)) * 2.6 + vnoise(b * vec2(9.0, 3.0)) * 0.8;
+        float ridge = vnoise(vec2(b.x * 10.0 + warp, b.y * 1.9)) * 0.75 + vnoise(vec2(b.x * 23.0 + warp * 2.0, b.y * 4.0)) * 0.25;
+        float block = vnoise(vec2(b.x * 9.0 + warp, b.y * 9.5) + 11.0);
+        float crack = smoothstep(0.08, 0.0, abs(vnoise(b * vec2(16.0, 5.0) + 23.0) - 0.5));   // a net of fine fissures across the plates
+        float plate = smoothstep(0.34, 0.6, ridge) * mix(1.0, smoothstep(0.15, 0.45, block), 0.45) * (1.0 - 0.45 * crack);
         float hB = mix(0.55 + 0.2 * vnoise(b * 30.0), plate, deep);
         vec3 furrow = vec3(0.055, 0.048, 0.04);
-        vec3 plateC = mix(vec3(0.15, 0.14, 0.12), vec3(0.24, 0.225, 0.20), vnoise(b * vec2(4.0, 1.2) + 3.0));
-        plateC = mix(plateC, vec3(0.24, 0.20, 0.155), smoothstep(0.55, 0.8, vnoise(b * 1.3 + 5.0)) * 0.6);     // warm, freshly split patches
+        vec3 plateC = mix(vec3(0.14, 0.13, 0.11), vec3(0.21, 0.195, 0.17), vnoise(b * vec2(6.0, 3.0) + 3.0));
+        plateC = mix(plateC, vec3(0.26, 0.20, 0.14), smoothstep(0.78, 0.9, vnoise(b * vec2(3.0, 1.6) + 5.0)) * 0.5);   // exposed wood only at small scars (a/038)
         vec3 c = mix(furrow, plateC, hB);
         float lich = smoothstep(0.58, 0.8, fbmN(b * 2.2 + 17.0)) * plate * deep;
-        c = mix(c, vec3(0.33, 0.34, 0.29), lich * 0.35);                                                    // pale grey-green lichen
+        c = mix(c, vec3(0.30, 0.31, 0.27), lich * 0.22 * smoothstep(0.5, 0.7, vnoise(b * 7.0)));                                                    // pale grey-green lichen
         c = mix(c, vec3(0.13, 0.115, 0.095), (1.0 - deep) * 0.75);                                           // twigs: darker, smooth
-        c *= (0.85 + 0.3 * vnoise(b * vec2(0.7, 0.25) + 9.0)) * (0.8 + 0.4 * vnoise(b * vec2(40.0, 14.0)));
+        c *= (0.93 + 0.14 * vnoise(b * vec2(1.5, 1.5) + 9.0)) * (0.8 + 0.4 * vnoise(b * vec2(40.0, 14.0)));
         c *= mix(1.0, 0.6, smoothstep(0.4, -0.2, vWp.y));                                                // earth-dark at the foot
         diffuseColor.rgb = c;
         float lum = dot(c, vec3(0.3, 0.55, 0.15));
@@ -315,7 +316,11 @@ function woodMaterial(litY = 99) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         { vec3 nW = inverseTransformDirection(normal, viewMatrix);
           vec3 amb = mix(vec3(0.42, 0.46, 0.28), vec3(0.55, 0.62, 0.72), nW.y * 0.5 + 0.5);
-          totalEmissiveRadiance += diffuseColor.rgb * amb * 0.55 * (1.0 - uNight) * mix(1.0, 0.4, smoothstep(uLitY - 0.3, uLitY + 0.9, vWp.y)); }`)
+          totalEmissiveRadiance += diffuseColor.rgb * amb * 0.38 * (1.0 - uNight) * mix(1.0, 0.4, smoothstep(uLitY - 0.3, uLitY + 0.9, vWp.y));
+          // by night a thin moonlit edge along the limbs on the moon's side, so the fork reads against the dark (b/055)
+          vec3 vdW = normalize(cameraPosition - vWp);
+          float rim = pow(1.0 - abs(dot(nW, vdW)), 2.0) * smoothstep(-0.2, 0.6, dot(nW, uSunDir));
+          totalEmissiveRadiance += vec3(0.55, 0.62, 0.8) * rim * 0.22 * uNight; }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // the furrows in relief (view space bump from the bark height)
           vec3 pv = -vViewPosition, dpx = dFdx(pv), dpy = dFdy(pv);
@@ -378,7 +383,7 @@ function leafMaterials(tex, spray = false) {
           float outer = smoothstep(0.45, 0.95, vOcc) * (1.0 - twig);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(1.1, 1.2, 0.55) * uSunCol * (0.05 + 0.5 * back) * (0.25 + 0.75 * sunSide) * outer * mix(1.0, 0.3, uNight);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(0.48, 0.6, 0.6) * (0.14 + 0.12 * max(0.0, vCrownN.y)) * vOcc * (1.0 - uNight);
-          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.5, 0.6, 0.85) * 0.1 * sunSide * outer * uNight;   // the moonlit rim
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(0.5, 0.6, 0.85) * (0.12 + 0.3 * back) * sunSide * outer * uNight;   // the moonlit rim, brightest where the moon stands behind
         }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = gl_FrontFacing ? 0.5 : 0.9;`);
@@ -406,8 +411,8 @@ function coreMaterial() {
     sh.fragmentShader = hazeFrag(sh.fragmentShader)
       .replace('#include <common>', `#include <common>\nvarying vec3 vCw; varying float vUp;\n${GLSL_NOISE}`)
       .replace('#include <color_fragment>', `
-        float sp = vnoise(vCw.xy * 9.0 + vCw.z * 3.0) * 0.5 + vnoise(vCw.zy * 23.0 + vCw.x * 5.0) * 0.5;
-        vec3 c = vec3(0.10, 0.135, 0.07) * (0.6 + 0.7 * sp) * mix(0.55, 1.0, smoothstep(-0.7, 0.4, vUp));
+        float sp = vnoise(vCw.xy * 13.0 + vCw.z * 4.0) * 0.3 + vnoise(vCw.xz * 17.0 + vCw.y * 3.0) * 0.3 + vnoise(vCw.zy * 31.0 + vCw.x * 7.0) * 0.4;   // a speckle of leaves and holes, never a smooth hull
+        vec3 c = vec3(0.075, 0.105, 0.05) * mix(0.3, 1.35, smoothstep(0.3, 0.72, sp)) * mix(0.55, 1.0, smoothstep(-0.7, 0.4, vUp));
         diffuseColor.rgb = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(0.8, 0.9, 1.1), 0.4 * uNight);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.65, 0.6) * 0.3 * (1.0 - uNight);`);
@@ -481,13 +486,13 @@ export function oakStand(specs) {
           const d = outC.clone().multiplyScalar(0.75).addScaledVector(outT, 0.3).add(V(r() - 0.5, r() * 0.4, r() - 0.5).multiplyScalar(0.8)).normalize();
           q.setFromUnitVectors(UP, d).multiply(new Quaternion().setFromAxisAngle(UP, r() * 6.28));
           const wp = p.clone().applyMatrix4(wm.matrixWorld), wq = q.clone().premultiply(wm.quaternion);
-          const ls = (o.sprayScale ?? 1) * (0.75 + r() * 0.45);
+          const ls = (o.sprayScale ?? 1) * (0.6 + r() * 0.65);
           m4.compose(wp, wq, sc.set(ls, ls, ls));
           const tipP = p.clone().addScaledVector(d, SPRAY_M * ls * 0.6);
           const inC = MathUtils.clamp(tipP.distanceTo(c.p) / c.r, 0, 1.3), face = outC.dot(outT);
           const depthC = MathUtils.smoothstep(Math.min(1, T.envQ(tipP)), 0.5, 0.98);
           const under = MathUtils.clamp((p.y - T.base) / (T.cy - T.base + 0.8), 0, 1);
-          const occ = MathUtils.clamp((0.45 + 0.55 * depthC) * (0.72 + 0.28 * Math.min(1, inC)) * (0.85 + 0.15 * face) * (0.6 + 0.4 * under) * c.shade, 0.2, 1.1);
+          const occ = MathUtils.clamp((0.3 + 0.7 * depthC) * (0.62 + 0.38 * Math.min(1, inC)) * (0.85 + 0.15 * face) * (0.6 + 0.4 * under) * c.shade, 0.2, 1.1);
           const fresh = r() < 0.3 ? r() : 0;
           const col = new Color().setRGB(0.25, 0.32, 0.17).lerp(new Color(0.42, 0.48, 0.22), fresh * 0.7).multiplyScalar(0.88 + r() * 0.24);
           const cw = c.p.clone().lerp(cC, 0.3).applyMatrix4(wm.matrixWorld);

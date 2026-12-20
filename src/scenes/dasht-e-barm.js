@@ -20,9 +20,9 @@ const CAM = { eye: 1.6, fov: 46, pitch: 1.5 };
 // the oaks we model in full, by position (m; x right, z ahead negative) and form, from the photographs: short thick
 // leaning trunks, low forks, crowns broader than tall
 const NEAR = [
-  { crown: true, x: 3.2, z: -17.0, h: 7.7, w: 10.4, base: 1.9, attract: 22, stems: 1, trunkH: 1.55, r0: 0.4, lean: 4, gnarl: 0.8, limbs: 3, clumps: 170, clumpR: [0.7, 1.2], sprigs: 1, fill: 55, leafScale: 1.0, seed: 131 },
-  { crown: true, x: -11.5, z: -26, h: 7.6, w: 9.6, base: 1.7, stems: 2, trunkH: 1.3, r0: 0.34, lean: 6, gnarl: 0.75, limbs: 3, clumps: 120, clumpR: [0.65, 1.1], sprigs: 1, fill: 50, leafScale: 1.1, seed: 202 },
-  { crown: true, x: -1.0, z: -45, h: 8.0, w: 10.0, base: 2.0, stems: 1, trunkH: 1.8, r0: 0.36, lean: 8, gnarl: 0.65, limbs: 4, clumps: 120, clumpR: [0.7, 1.15], sprigs: 1, fill: 45, leafScale: 1.2, seed: 303 },
+  { crown: true, x: 3.2, z: -17.0, h: 7.7, w: 10.4, base: 2.0, attract: 22, stems: 1, trunkH: 2.05, r0: 0.4, lean: 9, shift: 0.1, elMin: 38, elMax: 66, gnarl: 0.8, limbs: 3, clumps: 170, clumpR: [0.7, 1.2], sprigs: 1, fill: 58, coreShrink: 0.44, leafScale: 1.0, seed: 131 },
+  { crown: true, x: -13.0, z: -26, h: 7.6, w: 9.6, base: 1.8, stems: 3, trunkH: 1.9, r0: 0.25, lean: 7, shift: 0.08, limbLen: 0.8, gnarl: 0.75, limbs: 3, clumps: 120, clumpR: [0.65, 1.1], sprigs: 1, fill: 52, coreShrink: 0.44, leafScale: 1.1, seed: 202 },
+  { crown: true, x: 2.5, z: -48, h: 8.0, w: 10.0, base: 2.2, stems: 1, trunkH: 2.5, r0: 0.34, lean: 17, shift: 0.22, oneSided: true, gnarl: 0.65, limbs: 4, clumps: 120, clumpR: [0.7, 1.15], sprigs: 1, fill: 45, leafScale: 1.2, seed: 303 },
 ];
 
 function build(ctx) {
@@ -48,13 +48,15 @@ function build(ctx) {
   const MID = [[-34, -58], [22, -52], [48, -70], [-58, -84], [8, -92], [-22, -104], [36, -112], [70, -98], [-80, -66], [-46, -126], [16, -138], [92, -136]];
   MID.forEach(([x, z], i) => {
     const h = 6 + r() * 3;
-    specs.push({ crown: true, x, z, y: L.height(x, z), h, w: h * (1.15 + r() * 0.35), base: 1.6 + r() * 0.7, stems: r() < 0.3 ? 2 : 1, trunkH: 1.3 + r() * 0.6, r0: 0.26 + r() * 0.12, lean: 4 + r() * 10,
+    const form = r(), st = form < 0.55 ? 1 : form < 0.8 ? 2 : 3;   // singles, forks and clusters of slender stems (a/049)
+    specs.push({ crown: true, x, z, y: L.height(x, z), h, w: h * (1.1 + r() * 0.45), base: 1.6 + r() * 0.9, stems: st, trunkH: 1.2 + r() * 1.4, r0: (0.3 + r() * 0.1) / Math.sqrt(st), lean: 3 + r() * 18,
+      shift: r() * 0.25, oneSided: r() < 0.35, limbLen: 0.75 + r() * 0.5,
       gnarl: 0.55 + r() * 0.3, limbs: 2 + Math.floor(r() * 3), clumps: 40 + Math.floor(r() * 16), clumpR: [0.8, 1.35], attract: 8, fill: 18, sprayScale: 1.85, coreShrink: 0.62, coreCap: 0.84, sprigs: 0, lod: 1, seed: 400 + i, rot: r() * 6.28, shadow: false, minWood: 0.03, step: 0.3 });
   });
   for (let i = 0; i < 58; i++) {
     // thin on the open plain, closer together where the foothills begin
     const az = (-64 + r() * 128) * DEG, d = i < 26 ? 150 + r() * 130 : 270 + r() * 90, x = Math.sin(az) * d, z = -Math.cos(az) * d, h = 5.5 + r() * 3.5;
-    specs.push({ crown: true, x, z, y: L.height(x, z), h, w: h * (1.15 + r() * 0.35), base: 1.5 + r() * 0.6, stems: r() < 0.3 ? 2 : 1, trunkH: 1.3 + r() * 0.6, r0: 0.25 + r() * 0.1, lean: 4 + r() * 10,
+    specs.push({ crown: true, x, z, y: L.height(x, z), h, w: h * (1.15 + r() * 0.35), base: 1.5 + r() * 0.8, stems: r() < 0.35 ? 2 : 1, trunkH: 1.2 + r() * 1.2, r0: 0.25 + r() * 0.1, lean: 3 + r() * 16, shift: r() * 0.25, oneSided: r() < 0.3,
       gnarl: 0.5, limbs: 3, clumps: 16 + Math.floor(r() * 8), clumpR: [1.1, 1.7], attract: 5, fill: 3.6, sprayScale: 3.6, coreShrink: 0.7, coreCap: 0.86, sprigs: 0, lod: 2, seed: 600 + i, rot: r() * 6.28, shadow: false, minWood: 0.09, step: 0.45 });
   }
   const oaks = oakStand(specs);
@@ -83,7 +85,7 @@ function build(ctx) {
 
   if (/[?&]debug=1/.test(location.search)) { window.__barm = { scene, L, oaks, far, specs, U, sun, camPos, look }; console.log('oaks', JSON.stringify({ near: oaks.trees.slice(0, 3), sprigs: Object.fromEntries(Object.entries(oaks).filter(([k]) => k.startsWith('sprigs'))), far: far.map((f) => f.count) })); }
 
-  const C = { sun: new Color('#fff0d8'), moon: new Color('#a9bde8'), skyDay: new Color('#c9d9ec'), gDay: new Color('#5d6338'), skyNight: new Color('#5a74a8'), gNight: new Color('#0c110c') };
+  const C = { sun: new Color('#fff0d8'), moon: new Color('#b4c6ec'), skyDay: new Color('#c9d9ec'), gDay: new Color('#5d6338'), skyNight: new Color('#5a74a8'), gNight: new Color('#0c110c') };
   const hz = new Color();
   // the engine's sun glare is wide and flat; tone its sprites down a little (only their tint)
   let glareDone = false;
@@ -111,10 +113,10 @@ function build(ctx) {
       hz.copy(col.sky3).lerp(col.sky2, 0.2); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.0006, 0.0009, night);
       const { hemi, back, key } = lights;
-      sun.color.copy(C.sun).lerp(C.moon, night); sun.intensity = MathUtils.lerp(6.0, 3.0, night);
-      U.uSunCol.value.copy(sun.color).multiplyScalar(MathUtils.lerp(1.6, 0.5, night));
+      sun.color.copy(C.sun).lerp(C.moon, night); sun.intensity = MathUtils.lerp(6.0, 5.2, night);
+      U.uSunCol.value.copy(sun.color).multiplyScalar(MathUtils.lerp(1.6, 0.8, night));
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(0.42, 0.75, night);
+      hemi.intensity = MathUtils.lerp(0.42, 1.15, night);
       back.intensity = 0; key.intensity = 0;
       back.visible = key.visible = false;   // our sun (or moon) and the sky light do it all: two lights fewer in every shader
     },

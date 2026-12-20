@@ -22,7 +22,9 @@ export function growCrown(o) {
   const ryT = top - cy, ryB = cy - base, rx = o.w * 0.5;
   // the crown's outline: a little lopsided (some sides reach further), the underside flat (grazed and shaded)
   const reach = (az) => 1 + 0.1 * nz(Math.cos(az) * 0.9 + 3, Math.sin(az) * 0.9) + 0.05 * nz(Math.cos(az) * 2.3, Math.sin(az) * 2.3 + 7);
-  const offX = R(-0.06, 0.06) * rx, offZ = R(-0.06, 0.06) * rx;   // the crown sits a little off the root, away from the lean
+  // the trunk leans one way and the crown rides out over that side (a/049: leaning singles, crowns carried to one side)
+  const leanAz = R(0, Math.PI * 2), shift = o.shift ?? 0.05;
+  const offX = (Math.cos(leanAz) * shift + R(-0.04, 0.04)) * rx, offZ = (Math.sin(leanAz) * shift + R(-0.04, 0.04)) * rx;
   function envQ(p) {
     const dx = p.x - offX, dz = p.z - offZ, dy = p.y - cy, az = Math.atan2(dz, dx);
     const rr = Math.hypot(dx, dz) / (rx * reach(az));
@@ -76,7 +78,6 @@ export function growCrown(o) {
   const nodes = [];   // { p, parent, dir, grow (may branch), depth }
   const addNode = (p, parent, grow = true) => { nodes.push({ p: p.clone(), parent, grow, kids: 0, ax: 0, ay: 0, az: 0, n: 0 }); return nodes.length - 1; };
   const stems = o.stems ?? 1;
-  const leanAz = R(0, Math.PI * 2);
   const stemTops = [];
   for (let s = 0; s < stems; s++) {
     const a = leanAz + s * 2.2 + R(-0.3, 0.3), lean = MathUtils.degToRad((o.lean ?? 8) * R(0.7, 1.15) + (s ? R(8, 16) : 0));
@@ -97,10 +98,12 @@ export function growCrown(o) {
     const nl = si === 0 ? nL : Math.max(2, nL - 1);
     const roll = R(0, Math.PI * 2);
     for (let k = 0; k < nl; k++) {
-      const az = roll + k * (Math.PI * 2 / nl) + R(-0.4, 0.4), el = MathUtils.degToRad(R(48, 72));
+      // spread round the tree, or (one-sided trees) fanned out over the side the trunk leans to; each limb its own angle
+      const az = o.oneSided ? leanAz + (k - (nl - 1) / 2) * R(0.7, 1.1) + R(-0.3, 0.3) : roll + k * (Math.PI * 2 / nl) + R(-0.6, 0.6);
+      const el = MathUtils.degToRad(R(o.elMin ?? 40, o.elMax ?? 74));
       const dir = V(Math.sin(el) * Math.cos(az), Math.cos(el), Math.sin(el) * Math.sin(az));
       let prev = st.i; const p = nodes[st.i].p.clone();
-      const len = R(1.1, 1.8) * rx / 5.5, n = Math.ceil(len / 0.2);
+      const len = R(0.8, 2.0) * rx / 5.5 * (o.limbLen ?? 1), n = Math.ceil(len / 0.2);
       const wob = V(R(-1, 1), 0, R(-1, 1)).normalize();
       for (let i = 1; i <= n; i++) {
         wob.add(V(R(-1, 1), R(-0.5, 0.5), R(-1, 1)).multiplyScalar(0.5)).normalize();

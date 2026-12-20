@@ -104,11 +104,13 @@ export function meadow(L, { r1 = 60, a0 = -62 * DEG, a1 = 62 * DEG, oz = 0 } = {
         const rr = ly.r0 + (ly.r1 - ly.r0) * Math.pow(Math.min(1, (n + r()) / per), ly.r0 < 1 ? 1.3 : 1.6), az = a0 + (a1 - a0) * r();
         const x = Math.sin(az) * rr, z = oz - Math.cos(az) * rr, td = L.trackDist(x, z);
         if (td < 1.0 && r() < 0.85) continue;
+        const bk = L.bare(x, z); if (r() < bk * 1.1) continue;
+        const shortK = 1 - 0.6 * L.short(x, z) - 0.35 * bk;
         const y = L.height(x, z);
         const fade = 1 - 0.7 * Math.pow(MathUtils.smoothstep(rr, r1 * 0.5, r1), 1.2);
         const wide = 1 + rr / ly.wide, s = 0.75 + r() * 0.5, trk = td < 1.6 ? 0.5 : 1;
         o.position.set(x, y - 0.02, z); o.rotation.set((r() - 0.5) * 0.25, Math.atan2(-x, oz - z), (r() - 0.5) * 0.25);
-        o.scale.set(s * wide, s * (0.6 + r() * 0.7) * fade * trk * (1 + rr / 80), s * wide); o.updateMatrix();
+        o.scale.set(s * wide, s * (0.6 + r() * 0.7) * fade * trk * shortK * (1 + rr / 80), s * wide); o.updateMatrix();
         mesh.setMatrixAt(n, o.matrix);
         c.copy(greens[Math.floor(r() * greens.length)]).lerp(greens[Math.floor(r() * greens.length)], r());
         if (r() < 0.3 + 0.4 * Math.max(0, nW(x * 0.04, z * 0.04))) c.lerp(yg[Math.floor(r() * 3)], 0.3 + r() * 0.5);
@@ -128,43 +130,55 @@ export function meadow(L, { r1 = 60, a0 = -62 * DEG, a1 = 62 * DEG, oz = 0 } = {
 
 // the poppy: a slim hairy stem, a little crooked, four broad crinkled petals cupped round a dark heart; mustard: a
 // branched stalk with a loose head of small yellow flowers; chamomile: a low clump of white daisies
-function poppyGeometry(tilt = 0, seed = 1) {
+function poppyGeometry(tilt = 0, seed = 1, open = 1, bud = false) {
   const pos = [], nor = [], aT = [], aR = [], idx = [];
   const add = (x, y, z, nx, ny, nz, t, part) => { pos.push(x, y, z); const l = Math.hypot(nx, ny, nz) || 1; nor.push(nx / l, ny / l, nz / l); aT.push(t); aR.push(part); return pos.length / 3 - 1; };
-  const H = 0.42, S = 5, sw = 0.0035;
-  // the stem: straight, then curving toward +z near the top when the head is turned (to face the camera)
-  const stemAt = (t) => [0.03 * Math.sin(t * 2.4) * (1 - tilt), H * t - 0.04 * tilt * t * t, 0.09 * tilt * t * t];
+  const r = rng(seed);
+  const H = bud ? 0.36 : 0.42, S = 6, sw = 0.0035, bow = (r() - 0.5) * 0.12, bowZ = (r() - 0.5) * 0.08;
+  // the stem: a long slack curve (never straight); a bud's stem hooks over at the top so the bud hangs (a/052)
+  const stemAt = (t) => bud
+    ? [bow * Math.sin(t * 2.2) + 0.05 * Math.max(0, t - 0.75) / 0.25, H * t - 0.07 * Math.pow(Math.max(0, t - 0.8) / 0.2, 2), bowZ * t * t]
+    : [bow * Math.sin(t * 2.4) * (1 - tilt), H * t - 0.04 * tilt * t * t, bowZ * t * t + 0.09 * tilt * t * t];
   for (const [ax, az] of [[1, 0], [0, 1]]) {
     const b = pos.length / 3;
     for (let i = 0; i <= S; i++) { const t = i / S, [cx, y, cz] = stemAt(t); add(cx - ax * sw, y, cz - az * sw, az, 0.3, ax, t, 0); add(cx + ax * sw, y, cz + az * sw, az, 0.3, ax, t, 0); }
     for (let i = 0; i < S; i++) { const a = b + i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   }
   const top = stemAt(1);
-  // the head's frame: its axis tipped from +y toward +z by tilt*70 degrees
-  const ta = tilt * 70 * DEG, ct = Math.cos(ta), st = Math.sin(ta);
-  const head = (x, y, z) => [top[0] + x, top[1] + y * ct - z * st, top[2] + y * st + z * ct];
-  const r = rng(seed);
-  const PL = 0.038, PW = 0.066;
-  for (let p = 0; p < 4; p++) {
-    const ang = p * Math.PI / 2 + (p % 2) * 0.15 + 0.3 + (r() - 0.5) * 0.3, ca = Math.cos(ang), sa = Math.sin(ang), b = pos.length / 3;
-    const NU = 3, NV = 3, open = 0.85 + r() * 0.3;
-    for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
-      const v = j / NV, u = i / NU - 0.5;
-      const rad = 0.004 + PL * v, tilt2 = (24 + 36 * v) * open * DEG;
-      // a round petal (broad, rounded tip), crumpled like tissue
-      const width = PW * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.58) / 0.62, 2))) * u * (p % 2 ? 0.92 : 1);
-      const crumple = 0.0035 * Math.sin(u * 13 + p * 2.1 + v * 7) * v + 0.002 * Math.sin(v * 11 + p);
-      const out = Math.sin(tilt2) * rad, up = Math.cos(tilt2) * rad * 0.8 + 0.006 * Math.abs(u) * 2 * v + crumple;
-      const [x, y, z] = head(ca * out - sa * width, up, sa * out + ca * width);
-      const [nx, ny, nz] = head(-ca * 0.6, 0.8, -sa * 0.6).map((q, k) => q - top[k]);
-      add(x, y, z, nx, ny, nz, 1 + v * 0.02, 1);
+  if (bud) {
+    // a hairy, egg-shaped green bud hanging from the hook
+    const bl = 0.022, bw = 0.008, b0 = pos.length / 3, NS = 5;
+    for (let j = 0; j <= 3; j++) for (let k = 0; k <= NS; k++) {
+      const v = j / 3, a = k / NS * Math.PI * 2, w = bw * Math.sin(Math.PI * (0.1 + 0.85 * v)) + 0.001;
+      add(top[0] + Math.cos(a) * w, top[1] - bl * v, top[2] + Math.sin(a) * w, Math.cos(a), 0.2, Math.sin(a), 0.6 + 0.4 * v, 0);
     }
-    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = b + j * (NU + 1) + i, c = a + NU + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+    for (let j = 0; j < 3; j++) for (let k = 0; k < NS; k++) { const a = b0 + j * (NS + 1) + k, c = a + NS + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+  } else {
+    // the head's frame: its axis tipped from +y toward +z by tilt*70 degrees
+    const ta = tilt * 70 * DEG, ct = Math.cos(ta), st = Math.sin(ta);
+    const head = (x, y, z) => [top[0] + x, top[1] + y * ct - z * st, top[2] + y * st + z * ct];
+    const PL = 0.038, PW = 0.066;
+    for (let p = 0; p < 4; p++) {
+      // four unequal petals, overlapping, each crumpled like tissue with a wavy rim; a half-open cup stands them up
+      const ang = p * Math.PI / 2 + (p % 2) * 0.15 + 0.3 + (r() - 0.5) * 0.45, ca = Math.cos(ang), sa = Math.sin(ang), b = pos.length / 3;
+      const NU = 4, NV = 3, op = open * (0.8 + r() * 0.4), pw = PW * (0.8 + r() * 0.35) * (p % 2 ? 0.9 : 1), pl = PL * (0.85 + r() * 0.3), ph = r() * 6.3;
+      for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
+        const v = j / NV, u = i / NU - 0.5;
+        const rad = 0.004 + pl * v, tilt2 = (14 + 46 * v * v) * op * DEG;
+        const width = pw * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.58) / 0.62, 2))) * u;
+        const crumple = 0.006 * Math.sin(u * 15 + ph + v * 8) * v + 0.004 * Math.sin(v * 12 + ph * 2) * v + 0.004 * Math.sin(u * 7 + ph) * v * v;
+        const out = Math.sin(tilt2) * rad, up = Math.cos(tilt2) * rad * 0.8 + 0.008 * Math.abs(u) * 2 * v * (1.4 - op) + crumple;
+        const [x, y, z] = head(ca * out - sa * width, up, sa * out + ca * width);
+        const [nx, ny, nz] = head(-ca * 0.6, 0.8, -sa * 0.6).map((q, k) => q - top[k]);
+        add(x, y, z, nx + Math.sin(u * 15 + ph) * 0.3, ny, nz + Math.cos(v * 12 + ph) * 0.3, 1 + v * 0.02, 1);
+      }
+      for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const a = b + j * (NU + 1) + i, c = a + NU + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+    }
+    { const b = pos.length / 3, s = 0.007;
+      const c0 = head(0, 0.017, 0); add(c0[0], c0[1], c0[2], 0, 1, 0, 1, 2);
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = head(Math.cos(a) * s, 0.01, Math.sin(a) * s); add(q[0], q[1], q[2], Math.cos(a), 0.5, Math.sin(a), 1, 2); }
+      idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 3, b + 4, b, b + 4, b + 1); }
   }
-  { const b = pos.length / 3, s = 0.007;
-    const c0 = head(0, 0.017, 0); add(c0[0], c0[1], c0[2], 0, 1, 0, 1, 2);
-    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, q = head(Math.cos(a) * s, 0.01, Math.sin(a) * s); add(q[0], q[1], q[2], Math.cos(a), 0.5, Math.sin(a), 1, 2); }
-    idx.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 3, b + 4, b, b + 4, b + 1); }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nor, 3));
   g.setAttribute('aT', new Float32BufferAttribute(aT, 1)); g.setAttribute('aR', new Float32BufferAttribute(aR, 1));
@@ -204,15 +218,19 @@ function flowers(L, oz) {
     if (vR > 0.5 && vR < 1.5) { float pv = clamp((vT - 1.0) / 0.02, 0.0, 1.0); c *= mix(0.25, 1.0, smoothstep(0.08, 0.45, pv)); }
     float lum = dot(c, vec3(0.3, 0.55, 0.15));
     float pet = step(0.5, vR) * step(vR, 1.5) * step(vColor.g * 2.0, vColor.r);   // poppy petals
-    c = mix(c, vec3(lum) * mix(vec3(0.8, 0.85, 1.0), vec3(0.42, 0.42, 0.44), pet), mix(0.65, 0.97, pet) * uNight) * (1.0 - 0.2 * uNight);
+    c = mix(c, mix(vec3(lum) * vec3(0.8, 0.85, 1.0), c * vec3(0.42, 0.22, 0.26) + vec3(0.025, 0.025, 0.04), pet), mix(0.65, 1.0, pet) * uNight) * (1.0 - 0.1 * uNight);   // under the moon red goes dark wine-red, not black
     diffuseColor.rgb = c;`,
   `if (vR > 0.5 && vR < 1.5) totalEmissiveRadiance += diffuseColor.rgb * mix(0.3, 0.0, uNight) * oakShade(vXZ);`);
   const g = new Group(), o = new Object3D(), c = new Color(), r = rng(123);
+  const PC = ['#d42a1c', '#c4201a', '#de3a22', '#b8180f'];
   const kinds = [
-    { geo: poppyGeometry(0, 3), count: 4400, w: (x, z) => L.poppy(x, z), cols: ['#d42a1c', '#c4201a', '#de3a22', '#b8180f'], s: [0.6, 0.92], r1: 60, drift: true },
-    { geo: poppyGeometry(0.75, 5), count: 2300, w: (x, z) => L.poppy(x, z), cols: ['#d42a1c', '#c4201a', '#de3a22', '#b8180f'], s: [0.6, 0.9], r1: 45, drift: true, face: true },
+    { geo: poppyGeometry(0, 3), count: 2200, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.6, 0.92], r1: 60, drift: true },
+    { geo: poppyGeometry(0.15, 8, 1.15), count: 1100, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.6, 0.92], r1: 50, drift: true },
+    { geo: poppyGeometry(0.75, 5), count: 1700, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.6, 0.9], r1: 45, drift: true, face: true },
+    { geo: poppyGeometry(0.1, 9, 0.38), count: 800, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.6, 0.85], r1: 30, drift: true },   // half-open cups
+    { geo: poppyGeometry(0, 11, 1, true), count: 700, w: (x, z) => L.poppy(x, z), cols: PC, s: [0.7, 1.0], r1: 16, drift: true },   // nodding buds
     { geo: headsGeometry(5, 'mustard'), count: 1700, w: (x, z) => L.mustard(x, z), cols: ['#e8cc2a', '#f0d63a', '#d9bd22'], s: [0.8, 1.2], r1: 55 },
-    { geo: headsGeometry(6, 'daisy'), count: 1900, w: (x, z) => 0.25 + 0.5 * L.mustard(z, x), cols: ['#f2efe6', '#ebe8dc'], s: [0.8, 1.1], r1: 35 },
+    { geo: headsGeometry(6, 'daisy'), count: 1900, w: (x, z) => Math.min(1, L.mustard(z + 40, x) * 1.4), cols: ['#f2efe6', '#ebe8dc'], s: [0.8, 1.1], r1: 35 },
   ];
   for (const k of kinds) {
     const mesh = new InstancedMesh(k.geo, m, k.count); let n = 0, tries = 0;
@@ -223,6 +241,7 @@ function flowers(L, oz) {
       const x = Math.sin(az) * rr, z = oz - Math.cos(az) * rr, w = k.w(x, z);
       if (k.drift ? r() > 0.008 + 1.05 * MathUtils.smoothstep(w, 0.3, 0.8) : r() > 0.03 + w * w * 1.1) continue;
       if (L.trackDist(x, z) < 1.1) continue;
+      if (r() < L.bare(x, z) * 1.3) continue;
       const far = 1 + rr / 75, s = k.s[0] + r() * (k.s[1] - k.s[0]);
       o.position.set(x, L.height(x, z) - 0.02, z); o.rotation.set((r() - 0.5) * 0.3, k.face ? Math.atan2(-x, oz - z) + (r() - 0.5) * 1.4 : r() * 6.28, (r() - 0.5) * 0.3);
       o.scale.set(s * far, s * (0.8 + r() * 0.45) * Math.sqrt(far), s * far); o.updateMatrix();

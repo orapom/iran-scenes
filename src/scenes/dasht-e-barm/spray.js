@@ -7,7 +7,7 @@ import { CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, BufferGeometry
 import { rng } from '../../tex.js';
 
 export const SPRAY_M = 0.55;    // panel size, m
-const NV = 4;                   // variants across the atlas
+const NV = 6;                   // variants across the atlas
 
 function leafPath(g, L, W, teeth, r) {
   // an oblong leaf along +y from (0,0) to (0,L), widest a little above the middle, teeth along both sides
@@ -59,9 +59,10 @@ export function sprayTexture() {
     // leaves: a rosette at each shoot's end, a few along it
     const leaves = [];
     for (const s of shoots) {
-      const n = 5 + Math.floor(r() * 4);
-      for (let i = 0; i < n; i++) leaves.push({ x: s.x1 + (r() - 0.5) * 6, y: s.y1 + (r() - 0.5) * 6, a: s.end + (i / n - 0.5) * 3.6 + (r() - 0.5) * 0.4 });
-      for (let i = 0; i < 3; i++) { const t = 0.3 + r() * 0.55; leaves.push({ x: s.x0 + (s.x1 - s.x0) * t, y: s.y0 + (s.y1 - s.y0) * t, a: s.a + (r() < 0.5 ? 1 : -1) * (0.6 + r() * 0.7) }); }
+      // a loose rosette: fewer leaves, splayed apart, so sky and shade show between them
+      const n = 4 + Math.floor(r() * 4);
+      for (let i = 0; i < n; i++) leaves.push({ x: s.x1 + (r() - 0.5) * 14, y: s.y1 + (r() - 0.5) * 14, a: s.end + (i / n - 0.5) * 4.2 + (r() - 0.5) * 0.7 });
+      for (let i = 0; i < 2; i++) { const t = 0.3 + r() * 0.55; leaves.push({ x: s.x0 + (s.x1 - s.x0) * t, y: s.y0 + (s.y1 - s.y0) * t, a: s.a + (r() < 0.5 ? 1 : -1) * (0.6 + r() * 0.7) }); }
     }
     // far ones first: draw in random order so leaves overlap every way
     leaves.sort(() => r() - 0.5);
