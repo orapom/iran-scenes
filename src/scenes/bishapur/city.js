@@ -93,7 +93,9 @@ function profile(len, h, seed, rough, ends) {
     let y = h * (1 - rough * Math.max(0, (n - 0.36) * 2.3));
     const eu = Math.min(ends[0] ? 99 : u, ends[1] ? 99 : len - u);
     y *= 0.45 + 0.55 * Math.min(1, eu / 1.4);
-    y = Math.floor(y / 0.23) * 0.23 + 0.12 + (n2 - 0.5) * 0.14;
+    // ragged: single stones and short runs standing up or gone (b041, b049)
+    const n3 = fbm(u * 3.1 + seed * 1.9, 4.2, 2);
+    y = Math.floor(y / 0.23) * 0.23 + 0.12 + (n2 - 0.5) * 0.3 + (n3 - 0.5) * 0.32;
     return Math.max(0.12, y);
   };
 }
@@ -134,7 +136,7 @@ class Builder {
     W.gy = (u) => { const k = Math.round(u * 4); let v = gc.get(k); if (v === undefined) { v = groundY(ax + dx * k / 4, az + dz * k / 4); gc.set(k, v); } return v; };
     const seed = r() * 40, prof = profile(len, h, seed, o.rough ?? 0.45, o.ends ?? [true, true]);
     const stones = o.stones ?? Math.hypot((ax + bx) / 2 - this.camX, (az + bz) / 2 - this.camZ) < 55;
-    const inset = stones ? 0.07 : 0, tc = t - inset * 2, tone = 0.86 + r() * 0.16;
+    const inset = stones ? 0.035 : 0, tc = t - inset * 2, tone = 0.86 + r() * 0.16;
     // ---- the core: mortar and small stones (the rubble texture), its top a little under the stones' broken top
     const segs = Math.max(2, Math.ceil(len / (stones ? 0.3 : 1.1))), g = new BoxGeometry(len, 1, tc, segs, 1, 1);
     const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv, col = new Float32Array(p.count * 3);
@@ -158,6 +160,7 @@ class Builder {
     if (o.talus) this.talus(W, len, prof, t, seed, tw, tk, stones);
     if (!stones) return;
     // ---- face stones, course by course, on both faces
+    const lean = (r() - 0.5) * 0.16;
     for (const side of [-1, 1]) {
       let y = -0.12, c = 0;
       while (y < h + 0.3) {
@@ -172,9 +175,14 @@ class Builder {
           if (yc > top) continue;                              // above the broken top
           const edge = yc + ch / 2 > top - 0.02;               // the topmost stone: often gone, set askew
           if (r() < (edge ? 0.25 : 0.045)) continue;           // a stone fallen out: the core shows, a dark hole
-          const d = 0.2 + r() * 0.14, out = 0.0 + r() * 0.07, sh = 0.6 + r() * 0.3;
+          // whole patches of facing fallen away, the core of mortar and small stones bare (b041, b023), more low
+          // down where the wall has been undercut and up near the broken top
+          if (fbm(uc * 0.55 + seed * 5 + side * 17, yc * 0.9 + seed, 2) + (yc > top - 0.5 ? 0.06 : 0) > 0.64) continue;
+          // the faces bulge and lean where the core has settled (b041, b049): a slow swell along and up the wall
+          const bulge = (fbm(uc * 0.35 + seed * 2 + side * 9, yc * 0.45, 2) - 0.5) * 0.22 + (yc / Math.max(1, h)) * lean * side;
+          const d = 0.2 + r() * 0.14, out = r() * 0.035 + bulge, sh = 0.7 + r() * 0.25;
           this.stone(W, uc, yc + (big ? ch * 0.3 : 0), side * (t / 2 - d / 2 + out), L * (0.8 + r() * 0.16), ch * (big ? 1.5 : sh), d,
-            (r() - 0.5) * (edge ? 0.4 : 0.16), (r() - 0.5) * 0.2 + (side < 0 ? Math.PI : 0), (r() - 0.5) * (edge ? 0.4 : 0.22), tone * (0.58 + r() * 0.5));
+            (r() - 0.5) * (edge ? 0.4 : 0.16), (r() - 0.5) * 0.2 + (side < 0 ? Math.PI : 0), (r() - 0.5) * (edge ? 0.4 : 0.22), tone * (0.74 + r() * 0.36));
         }
         y += ch + 0.012; c++;
       }
@@ -244,8 +252,8 @@ class Builder {
 }
 
 // ------------------------------------------------------------------ the vaulted room (b041, b023)
-// A barrel vault ~2 m span springing 1.2 m over today's floor, its shell 0.55 m of rubble, 6.5 m long, a W end wall
-// with a low door 0.8 m wide under a round head; stones of the shell's outer face in rings, grass on its back.
+// A barrel vault ~2 m span springing 1.2 m over the dug floor, its shell 0.55 m of rubble, 6.5 m long, a W end wall
+// with a door 0.76 m wide under a round head, its sill 0.55 m up (b041, b023); stones of the shell's outer face in rings, grass on its back.
 function vault(B, ox, oz, yawDeg, len, coreMat) {
   const r = B.rnd, a = 1.0, th = 0.55, hs = 1.2, out = [];
   const yaw = yawDeg * D2R, dx = Math.sin(yaw), dz = -Math.cos(yaw);   // along (bearing yawDeg)
@@ -259,8 +267,8 @@ function vault(B, ox, oz, yawDeg, len, coreMat) {
   // the W end wall with its door
   const fw = new Shape();
   fw.moveTo(-a - th, -0.7); fw.lineTo(-a - th, hs); fw.absarc(0, hs, a + th, Math.PI, 0, true); fw.lineTo(a + th, -0.7); fw.closePath();
-  const door = new Path(), dw = 0.4, dh = 0.85;
-  door.moveTo(-dw, -0.2); door.lineTo(-dw, dh); door.absarc(0, dh, dw, Math.PI, 0, true); door.lineTo(dw, -0.2); door.closePath();
+  const door = new Path(), dw = 0.38, dh = 1.22, sill = 0.55;
+  door.moveTo(-dw, sill); door.lineTo(-dw, dh); door.absarc(0, dh, dw, Math.PI, 0, true); door.lineTo(dw, sill); door.closePath();
   fw.holes.push(door);
   const face = new ExtrudeGeometry(fw, { depth: 0.55, bevelEnabled: false, curveSegments: 18 }); face.translate(0, 0, -0.55);
   // the dark inside, seen through the door
@@ -304,7 +312,7 @@ function vault(B, ox, oz, yawDeg, len, coreMat) {
     while (w < a + th) {
       const L = 0.2 + r() * 0.3, wc = w + L / 2; w += L + 0.02;
       const yc = y + ch / 2, rr = Math.hypot(wc, Math.max(0, yc - hs));
-      if (rr > a + th - 0.08 || (Math.abs(wc) < dw + 0.28 && (yc < dh || Math.hypot(wc, yc - dh) < dw + 0.28))) continue;
+      if (rr > a + th - 0.08 || (Math.abs(wc) < dw + 0.28 && ((yc < dh && yc > sill - 0.12) || Math.hypot(wc, yc - dh) < dw + 0.28))) continue;
       if (r() < 0.06) continue;
       B.stone(W, -0.56 + r() * 0.04, yc, wc, 0.2, ch * 0.92, L * 0.92, (r() - 0.5) * 0.12, 0, (r() - 0.5) * 0.12, 0.75 + r() * 0.3, gy);
     }
@@ -328,7 +336,7 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
   for (let k = 0; k <= n; k++) {
     if (skip.includes('L' + k)) continue;
     const v = k * pitch, l0 = r() < 0.3 ? r() * 1.5 : 0, l1 = len - (r() < 0.3 ? r() * 2 : 0);
-    B.wall(...at(l0, v), ...at(l1, v), h * (0.7 + r() * 0.55), 0.9, { rough: 0.6, ends: [l0 > 0, l1 < len], talus: true, talusW: 0.35 + r() * 0.5 });
+    B.wall(...at(l0, v), ...at(l1, v), h * (0.7 + r() * 0.55), 0.9 + r() * 0.5, { rough: 0.6, ends: [l0 > 0, l1 < len], talus: true, talusW: 0.35 + r() * 0.5 });
   }
   // the end walls across them (the W one with a gap where a door was, and broken)
   for (const [u, nm] of [[0, 'A'], [len, 'B']]) {
@@ -339,7 +347,7 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
     let s = 0;
     while (s < segs.length) {
       let e2 = s; while (e2 + 1 < segs.length && segs[e2 + 1] === segs[e2] + 1) e2++;
-      B.wall(...at(u, segs[s] * pitch), ...at(u, (segs[e2] + 1) * pitch), h * (0.75 + r() * 0.45), 0.95, { rough: 0.6, ends: [false, false], talus: true, talusW: 0.35 + r() * 0.5 });
+      B.wall(...at(u, segs[s] * pitch), ...at(u, (segs[e2] + 1) * pitch), h * (0.75 + r() * 0.45), 1.0 + r() * 0.4, { rough: 0.6, ends: [false, false], talus: true, talusW: 0.35 + r() * 0.5 });
       s = e2 + 1;
     }
   }
@@ -349,7 +357,7 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
 export function city(stoneMat, rnd) {
   const G = new Group(), B = new Builder(rnd);
   const t0 = performance.now(), rt = rubbleTex(512), tTex = performance.now() - t0;
-  const coreMat = new MeshStandardMaterial({ color: new Color('#cbbfa8'), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
+  const coreMat = new MeshStandardMaterial({ color: new Color('#ddd3c0'), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
 
   // ---- the blocks round the columns (satellite, b041, b070)
   // E block: 7 rooms, their W end wall across the view ~10 m behind the columns; the vault in room 3

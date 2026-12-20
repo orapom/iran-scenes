@@ -2,6 +2,7 @@
 // votive columns (29.778252 N, 51.570787 E, 807 m above sea level). Positions from OpenStreetMap and the satellite
 // picture, the land from the elevation data (dem.js); measurements in PLAN.md (work folder).
 import { DEM } from './dem.js';
+import { digDist, digRise } from './dig.js';
 
 // the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
 // eye 4 m up, looking ENE through Tang-e Chogan, horizontal fov 63 degrees. (The skyline fit alone allowed 15 m; with
@@ -174,9 +175,13 @@ export function groundY(x, z) {
   const field = 0.0105 * x - 0.006 * z;   // ~5 m higher at the palace, as in the data
   h = h * (1 - city) + field * city;
   // ruin mounds and hollows: low swells of fallen walls, sharper near the columns
-  h += (fbm(x * 0.045, z * 0.045, 4) - 0.5) * 2.2 * city + (fbm(x * 0.21, z * 0.21, 2) - 0.5) * 0.5 * city;
+  // (on the excavated floors round the columns the mounds are dug away: only a little unevenness is left)
+  const dd = digDist(x, z), dug = dd >= 2.7 ? 0 : dd <= 0 ? 1 : 1 - dd / 2.7;
+  h += ((fbm(x * 0.045, z * 0.045, 4) - 0.5) * 2.2 + (fbm(x * 0.21, z * 0.21, 2) - 0.5) * 0.5) * city * (1 - 0.75 * dug);
   // the open street round the columns is level and trodden
   const st = Math.max(0, 1 - d0 / 14); h = h * (1 - st * st) + 0 * st * st;
+  // the unexcavated field stands ~1.4 m over the dug floors (dig.js)
+  h += digRise(x, z, dd);
   // the river bed: ~4 m below the field, 30-60 m wide with sloping banks
   const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k); }
   // the temple's pit (27 x 23 m, turned with the grid): the floor 6 m below the ground there

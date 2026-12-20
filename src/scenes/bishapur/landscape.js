@@ -14,6 +14,7 @@ import {
   Object3D, Color, Uint32BufferAttribute, DoubleSide, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { inStreet } from './dig.js';
 import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail } from './site.js';
 import { DEM } from './dem.js';
 
@@ -411,7 +412,7 @@ export function cover(rnd, stoneMaterial) {
   });
   out.push(fm);
   // ---- loose stones: rubble fallen from the walls, pale limestone, half sunk; in drifts
-  const stones = scatter(rnd, 6000, 3.0, 220, (x, z) => fbm(x * 0.07 + 2, z * 0.07, 3) > 0.33 && pathDist(x, z) > 0.8);
+  const stones = scatter(rnd, 6000, 3.0, 220, (x, z) => fbm(x * 0.07 + 2, z * 0.07, 3) > 0.33 && pathDist(x, z) > 0.8 && !inStreet(x, z));   // the street round the columns is swept (city part, dig.js)
   // the near ones (within 30 m) get the triplanar limestone, the rest a plain matt stone (they are a few pixels)
   const sg = [rockGeo(rnd, 1), rockGeo(rnd, 1), rockGeo(rnd, 0), rockGeo(rnd, 0)];
   const nearS = stones.filter((p) => p[2] < 30), farS = stones.filter((p) => p[2] >= 30), half2 = Math.ceil(nearS.length / 2), half3 = Math.ceil(farS.length / 2);
