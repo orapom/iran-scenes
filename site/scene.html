@@ -60,7 +60,8 @@
   };
   L.setStage('dl');
 
-  var entry = new URL('../assets/scene.js', location.href).href;
+  // a fresh copy each visit: the browser may hold an older scene.js (cached 10 min) that knows nothing of this overlay
+  var entry = new URL('../assets/scene.js?v=' + Date.now().toString(36), location.href).href;
   var files = {}, R = H._r || 3.8, left = 0, started = false;   // R: decoded bytes per compressed byte, learnt
   var re = /(?:\bfrom|\bimport)\s*"(\.\/[^"]+\.js)"/g;
   var lre = new RegExp('(?:"' + id + '"|\\b' + id + ')\\s*:\\s*\\(\\)\\s*=>\\s*import\\("(\\./[^"]+\\.js)"\\)');
@@ -109,6 +110,9 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       var s = document.createElement('script'); s.type = 'module'; s.src = entry;
       s.onerror = function () { L.fail(new Error('could not load ' + entry)); };
+      // safety: the module has run, the scene is on screen, but no one said so (an older page script): close anyway
+      s.onload = function () { setTimeout(function () { if (L.stage !== 'build' && L.stage !== 'first' || L.failed || !document.querySelector('canvas')) return;
+        L.setStage('done'); L.to(1, 160); el.classList.add('out'); setTimeout(function () { el.remove(); }, 340); }, 8000); };
       document.body.appendChild(s);
     }); });
   }
