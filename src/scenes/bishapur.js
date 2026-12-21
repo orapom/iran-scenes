@@ -43,7 +43,7 @@ function build(ctx) {
   const colBase = stoneMat(stone, '#ddd3bf', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true, bounce: true });
   const rubble = stoneMat(stone, '#b3a78f', { scale: 0.6, roughness: 0.96, amp: 1.2 });
   // (the temple's blocks carry their own tones in vertex colours)
-  const ashlar = stoneMat(stone, '#f4efe6', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
+  const ashlar = stoneMat(stone, '#f2f0eb', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
   const plaster = stoneMat(stone, '#e4ddcd', { scale: 0.3, roughness: 0.95, amp: 0.5 });
   scene.add(columns(colStone, colBase)); mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
