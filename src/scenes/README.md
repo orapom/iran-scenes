@@ -103,6 +103,15 @@ return { camera, flock, update, applyColors,
   raises the ground there (a boardwalk, a plinth step), one wholly above the head is ignored (lintels, capitals), so
   doorways stay open. Pass a function to read them as they are when exploring starts; they are read again if their
   geometry changes. Set `mesh.userData.noCollide = true` to leave a mesh out. People are not solids.
+- **Floors** (`levels`, 22 Dec 2026): `ground` and `solids` are the first floor (id `levelId`, default `'g'`); give each
+  further floor as `levels: [{ id, ground: [...], solids: () => [...], posts, bounds, cell }]` (`ground` may be a
+  function; `bounds` and `cell` default to the scene's: give a small floor its own bounds). Use the site map's
+  `floors[].id` as the ids. Every floor has its own grid, made when it is first needed. A stair goes into the `ground`
+  of BOTH floors it joins, and the upper floor's slab has a hole over it: the walk then carries over by itself, up and
+  down. Leave walls that stand on one floor only out of the other's solids. `startLevel` puts visitors on one floor on
+  entering (default: the one under the set view's camera). Flying down lands on the floor below the eye;
+  `view.explore.level` is the floor underfoot, `goto(pos, yaw, pitch, 'roof')` goes to a floor by id (else the one
+  nearest below pos's height; no height: the first).
 - **Bounds**: cells outside the polygon count as blocked; flying stays inside them, above the ground, under `fly.maxY`.
 - The grid is built on the first enter (Persepolis: 1600 × 1744 cells, 0.15–0.4 s); nothing is added to start-up.
 - Controls (from `src/explore.js`): drag to look; W A S D or the arrows to walk, Shift faster; wheel, + and − forward

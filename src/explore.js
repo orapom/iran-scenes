@@ -5,7 +5,9 @@
 //   view.explore.setFly(true|false)                 an overview: a higher eye, free, below a ceiling
 //   view.explore.active, .fly, .onchange = (ctl) => {}
 //   view.explore.goto([x, y, z], yaw, pitch)      go there (entering first if need be): a short flight to the nearest
-//                                                   place to stand at (x, z); y well above the ground there means fly
+//                                                   place to stand at (x, z); y well above the ground there means fly;
+//                                                   an optional 4th argument, a floor's id or { fly, level }
+//   view.explore.level                              the id of the floor underfoot (cfg.levels; 'g' without them)
 //   view.explore.camera                             the camera (where the eye is and where it looks, any time)
 // Walking keeps the eye `eye` metres above what is underfoot, climbs steps, and is stopped by walls, columns, edges
 // and the bounds. All of that is read once (on the first enter) into two grids over the bounds:
@@ -15,6 +17,9 @@
 //     blocks its cells, a low flat one (a boardwalk, a plinth step) raises the ground there, and one wholly above the
 //     head (a lintel, a capital) is ignored, so doorways stay open. Solids are read from the scene graph as it is when
 //     exploring starts, and read again if they change (parts that build later count as they appear).
+// Several floors (`levels`): each floor has these two grids of its own, made when it is first needed. A stair is given
+// in the ground of both floors it joins; where the floor underfoot ends and another goes on within a step, the walk
+// carries over to it.
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking.
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSide, NearestFilter, Color, Box3 } from 'three';
@@ -50,15 +55,20 @@ export function explorer(ctx, cfg) {
   // ------------------------------------------------------------------ the grids
   // grid frame: the world turned by TURN about y (gx = x C - z S, gz = x S + z C); cell (i, j) covers
   // gx0 + i*cell .. + cell, gz0 + j*cell .. + cell
-  let G = null;
-  const solidList = () => (typeof cfg.solids === 'function' ? cfg.solids() : cfg.solids || []).filter(Boolean);
+  // G is the grid of the floor underfoot (cur); a scene without `levels` has just the one
+  const LV = [{ id: cfg.levelId ?? 'g', ground: cfg.ground, solids: cfg.solids, posts: cfg.posts, bounds: cfg.bounds, cell: cfg.cell, G: null },
+    ...(cfg.levels || []).map((l) => ({ bounds: cfg.bounds, cell: cfg.cell, ...l, G: null }))];
+  const MANY = LV.length > 1;
+  let G = null, cur = LV[0];
+  const groundOf = (L) => (typeof L.ground === 'function' ? L.ground() : L.ground || []).filter(Boolean);
+  const solidList = () => (typeof cur.solids === 'function' ? cur.solids() : cur.solids || []).filter(Boolean);
   const signature = () => { let n = 0; for (const o of solidList()) o.traverse((m) => { if (m.isMesh && m.geometry?.attributes.position) n += m.geometry.attributes.position.count * (m.count || 1) + 1; }); return n; };
 
   function buildGrid() {
     const t0 = performance.now();
     scene.updateMatrixWorld(true);
-    const B = cfg.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
-    let cell = cfg.cell ?? 0.125;
+    const B = cur.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
+    let cell = cur.cell ?? 0.125; const ground = groundOf(cur);
     const gx0 = Math.min(...B.map((p) => p[0])) - 1, gx1 = Math.max(...B.map((p) => p[0])) + 1;
     const gz0 = Math.min(...B.map((p) => p[1])) - 1, gz1 = Math.max(...B.map((p) => p[1])) + 1;
     const maxTex = Math.min(4096, renderer.capabilities.maxTextureSize);
@@ -66,7 +76,7 @@ export function explorer(ctx, cfg) {
     const nx = Math.ceil((gx1 - gx0) / cell), nz = Math.ceil((gz1 - gz0) / cell), N = nx * nz;
 
     // the height field: the ground objects seen from straight above, their world height packed in 24 bits
-    const box = new Box3(); for (const o of cfg.ground) box.expandByObject(o);
+    const box = new Box3(); for (const o of ground) box.expandByObject(o);
     const y0 = box.min.y - 2, y1 = box.max.y + 2;
     const w = nx * cell, h = nz * cell, cgx = gx0 + w / 2, cgz = gz0 + h / 2;
     const cam = new OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.5, y1 - y0 + 1);
@@ -85,7 +95,7 @@ export function explorer(ctx, cfg) {
         gl_FragColor = vec4(r / 255.0, g / 255.0, b / 255.0, 1.0); }`,
     });
     const rt = new WebGLRenderTarget(nx, nz, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
-    const marked = []; for (const o of cfg.ground) o.traverse((m) => { if (m.isMesh || m.isInstancedMesh) { m.layers.enable(LAYER); marked.push(m); } });
+    const marked = []; for (const o of ground) o.traverse((m) => { if (m.isMesh || m.isInstancedMesh) { m.layers.enable(LAYER); marked.push(m); } });
     const prevRT = renderer.getRenderTarget(), prevOv = scene.overrideMaterial, prevCC = renderer.getClearColor(new Color()), prevCA = renderer.getClearAlpha();
     const prevSh = renderer.shadowMap.needsUpdate, prevAuto = renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
@@ -110,10 +120,10 @@ export function explorer(ctx, cfg) {
       xs.sort((p, q) => p - q);
       for (let i = 0; i < nx; i++) { const x = gx0 + (i + 0.5) * cell; let inn = false; for (const v of xs) if (x > v) inn = !inn; if (!inn) blk[j * nx + i] = 2; }
     }
-    G = { nx, nz, cell, gx0, gz0, H, blk, sig: -1 };
+    G = cur.G = { nx, nz, cell, gx0, gz0, H, blk, sig: -1 };
     readSolids();
     G.ms = Math.round(performance.now() - t0);
-    if (cfg.debug) console.log('explore grid', nx, 'x', nz, 'cell', cell.toFixed(3), G.ms, 'ms');
+    if (cfg.debug) console.log('explore grid', cur.id, nx, 'x', nz, 'cell', cell.toFixed(3), G.ms, 'ms');
   }
 
   // the solids: every triangle against the band above the ground under it
@@ -171,11 +181,11 @@ export function explorer(ctx, cfg) {
         }
       }
     });
-    for (const [x, z, r] of cfg.posts || []) {   // posts and poles: a disc each
+    for (const [x, z, r] of cur.posts || []) {   // posts and poles: a disc each
       const gi = (x * C - z * S - gx0) * inv, gj = (x * S + z * C - gz0) * inv, rr = r * inv;
       for (let j = Math.floor(gj - rr); j <= Math.ceil(gj + rr); j++) for (let i = Math.floor(gi - rr); i <= Math.ceil(gi + rr); i++) if (Math.hypot(i + 0.5 - gi, j + 0.5 - gj) <= rr + 0.5) mark(i, j);
     }
-    G.sig = signature(); G.tris = tris;
+    G.sig = signature(); G.tris = tris; G.checked = performance.now();
   }
   function cross(ax, ay, az, bx, by, bz, cx, cy, cz, cell) {   // the triangle's normal in metres (x, y, z)
     const ux = (bx - ax) * cell, uy = by - ay, uz = (bz - az) * cell, vx = (cx - ax) * cell, vy = cy - ay, vz = (cz - az) * cell;
@@ -202,6 +212,28 @@ export function explorer(ctx, cfg) {
     for (let k = 0; k < 8; k += 2) { const hh = hAt(x + RING[k][0] * 0.3, z + RING[k][1] * 0.3); if (Math.abs(hh - h0) < STEP) { s += hh; n++; } }
     return s / n;
   }
+  // ------------------------------------------------------------------ floors
+  function use(L) {   // make L the floor the lookups read (its grid made, or its solids read again, if need be)
+    cur = L; G = L.G;
+    if (!G) buildGrid();
+    else if (performance.now() - G.checked > 2000) { G.checked = performance.now(); if (signature() !== G.sig) readSolids(); }
+  }
+  const on = (L, fn) => { const c = cur; use(L); const r = fn(); cur = c; G = c.G; return r; };   // ask another floor, stay on this one
+  // could floor L have ground near (x, z) between heights y0 and y1? (so no grid is made before it is needed)
+  function near(L, x, z, y0, y1) {
+    if (!L.box) { scene.updateMatrixWorld(true); L.box = new Box3(); for (const o of groundOf(L)) L.box.expandByObject(o); }
+    const b = L.box; return x > b.min.x - 1 && x < b.max.x + 1 && z > b.min.z - 1 && z < b.max.z + 1 && y1 > b.min.y && y0 < b.max.y;
+  }
+  // the floor to stand on at (x, z) for feet at height y: the highest ground not above them, else the lowest there is
+  function levelBelow(x, z, y) {
+    let best = null, bh = -Infinity, low = null, lh = Infinity;
+    for (const L of LV) {
+      if (L !== LV[0] && !near(L, x, z, -Infinity, y + 1)) continue;
+      const h = on(L, () => hAt(x, z)); if (Number.isNaN(h)) continue;
+      if (h <= y + 0.6 && h > bh) { bh = h; best = L; } if (h < lh) { lh = h; low = L; }
+    }
+    return best || low || LV[0];
+  }
   function nearestFree(x, z) {   // spiral out (0.25 m steps, up to 40 m) to the nearest place to stand
     for (let r = 0; r <= 40; r += 0.25) {
       const n = Math.max(1, Math.round(r * TAU / 0.3));
@@ -218,13 +250,14 @@ export function explorer(ctx, cfg) {
   const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
 
   const api = {
-    get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return state; }, get camera() { return camera; },
+    get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return state; }, get camera() { return camera; }, get level() { return cur.id; },
     onchange: null,
     enter, exit, toggle() { if (state === 'on') exit(); else if (state === 'off' || state === 'leaving') enter(); },
     setFly(b) {
       if (state !== 'on' || fly === !!b) return; fly = !!b;
       if (fly) { lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
       else {
+        if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8));
         const h = hAt(pos.x, pos.z);
         if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; } }
         floor = floorAt(pos.x, pos.z); landing = true; lift = 0;
@@ -232,10 +265,10 @@ export function explorer(ctx, cfg) {
       changed();
     },
     // for scripts and tests: where the eye is, and a direct look
-    info: () => ({ state, fly, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris } }),
+    info: () => ({ state, fly, level: cur.id, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris } }),
     look(y, p) { tYaw = yaw = y; tPitch = pitch = p; },
     goto,
-    place(x, z) { if (!G) return false; const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
+    place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
     heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
     dispose,
   };
@@ -243,6 +276,7 @@ export function explorer(ctx, cfg) {
 
   function enter() {
     if (state === 'on') return;
+    if (state === 'off') { cur = LV[0]; G = cur.G; }
     if (!G) buildGrid(); else if (signature() !== G.sig) readSolids();
     if (state === 'off') {
       pos.copy(camera.position);
@@ -252,6 +286,7 @@ export function explorer(ctx, cfg) {
     }
     // (from 'leaving': carry on from where the flight back has got to)
     leave = null; fly = false; lift = 0; push = 0; vel.set(0, 0, 0);
+    if (MANY) use(LV.find((l) => l.id === cfg.startLevel) || levelBelow(pos.x, pos.z, pos.y - 0.8));
     let h = hAt(pos.x, pos.z);
     if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
     floor = Number.isNaN(h) ? pos.y - EYE : floorAt(pos.x, pos.z); landing = Math.abs(pos.y - floor - EYE) > 1;
@@ -262,10 +297,14 @@ export function explorer(ctx, cfg) {
     changed();
   }
   // a jump (the site map's click): fly in an arc to (x, z), turning to (y, p); y high above the ground there: fly mode
+  // (on the floor `level` when given, else the one nearest below p's height; with no height, the first floor)
   function goto(p, y = yaw, pt = 0, o = {}) {
+    if (typeof o === 'string') o = { level: o }; o = o || {};
     if (state !== 'on') enter();
     if (state !== 'on' || !G) return false;
-    let [x, yy, z] = p, h = hAt(x, z);
+    let [x, yy, z] = p;
+    if (MANY) use(LV.find((l) => l.id === o.level) || (yy == null ? LV[0] : levelBelow(x, z, yy)));
+    let h = hAt(x, z);
     const wantFly = o.fly ?? (yy != null && !Number.isNaN(h) && yy - h > EYE + 2.5);
     if (!wantFly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
     if (Number.isNaN(h)) h = yy ?? pos.y;
@@ -384,6 +423,12 @@ export function explorer(ctx, cfg) {
         const c = Math.cos(a), sn = Math.sin(a), k = a === 0 ? 1 : Math.cos(a) * 0.9;
         const ex = (sx * c - sz * sn) * k, ez = (sx * sn + sz * c) * k;
         if (free(pos.x + ex, pos.z + ez, from)) { pos.x += ex; pos.z += ez; moved += Math.hypot(ex, ez); ok = true; break; }
+        // this floor ends here: another one going on within a step (the top or the foot of a stair)?
+        if (MANY && a === 0) {
+          const nx = pos.x + ex, nz = pos.z + ez;
+          const L = LV.find((l) => l !== cur && near(l, nx, nz, from - STEP, from + STEP) && on(l, () => free(nx, nz, from)));
+          if (L) { use(L); pos.x = nx; pos.z = nz; moved += Math.hypot(ex, ez); ok = true; changed(); break; }
+        }
       }
       if (!ok) { vel.multiplyScalar(0.5); break; }
     }
@@ -422,8 +467,9 @@ export function explorer(ctx, cfg) {
       // inside the bounds, above the ground (and its walls), under the ceiling
       const q0 = cellOf(pos.x, pos.z);
       if (q0 < 0 || G.blk[q0] === 2) { pos.x -= vel.x * dt + pdir.x * pd; pos.z -= vel.z * dt + pdir.z * pd; vel.x = vel.z = 0; }
+      if (MANY) { const L = levelBelow(pos.x, pos.z, pos.y - 0.8); if (L !== cur) { use(L); changed(); } }
       let g = -Infinity; for (let k = -1; k < 8; k++) { const hh = hAt(pos.x + (k < 0 ? 0 : RING[k][0] * 0.8), pos.z + (k < 0 ? 0 : RING[k][1] * 0.8)); if (hh > g) g = hh; }
-      if (g > -Infinity) { if (pos.y < g + 1.2) pos.y += (g + 1.2 - pos.y) * Math.min(1, dt * 10); floor = g; }
+      if (g > -Infinity && !(MANY && g > pos.y + 0.2)) { if (pos.y < g + 1.2) pos.y += (g + 1.2 - pos.y) * Math.min(1, dt * 10); floor = g; }
       if (pos.y > FLY_MAX) { pos.y = FLY_MAX; if (vel.y > 0) vel.y = 0; }
     } else {
       tryMove(vel.x * dt + fwd.x * pd, vel.z * dt + fwd.z * pd);
