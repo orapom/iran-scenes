@@ -19,6 +19,9 @@ import { angularRock } from './falak-ol-aflak/rocks.js';
 // ------------------------------------------------------------------ the shape of the place (metres)
 // x to the right along the entrance front, z toward the camera (the town), y up; the park is at y = 0.
 const CAM = { pos: new Vector3(22, 5, 108), look: new Vector3(13, 29, 0), fov: 38 };
+// a tall phone screen: a little further back and lower, aimed between the great tower and the gate, wider, so the
+// great tower and the gate block stand together in the frame (the engine multiplies fov by 1.3 when portrait)
+const CAM_TALL = { pos: new Vector3(16, 5, 108), look: new Vector3(15, 45, 0), fov: 46 };
 const SUN_NDC = [-0.72, 0.84];   // the sun (by night the moon) high on the left, over the slim tower
 const G0 = 32;                   // the hill top (the castle's courtyards) above the park
 const smooth01 = (a, b, x) => { const t = MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -31,6 +34,12 @@ const plateauD = (x, z) => {
 const RW = { a: [-95, 64], b: [52, 21] };
 const rwLen = Math.hypot(RW.b[0] - RW.a[0], RW.b[1] - RW.a[1]), rwR = [(RW.b[0] - RW.a[0]) / rwLen, (RW.b[1] - RW.a[1]) / rwLen];
 const rwAt = (x, z) => { const dx = x - RW.a[0], dz = z - RW.a[1]; return [dx * rwR[0] + dz * rwR[1], -(dx * -rwR[1] + dz * rwR[0])]; };   // [along, uphill distance]
+
+// the paved landing before the gate (itto-falakolaflak-shapurkhast-citadel) and the road that leaves it to the right,
+// wraps the right bastion and comes down to the top of the long ramp wall
+const LY = G0 + 0.2;
+const LAND = { x0: 9, x1: 38, z0: -3, z1: 7.5 };
+const landD = (x, z) => { const qx = Math.max(LAND.x0 - x, x - LAND.x1, 0), qz = Math.max(LAND.z0 - z, z - LAND.z1, 0); return Math.hypot(qx, qz) + Math.min(Math.max(LAND.x0 - x, x - LAND.x1, LAND.z0 - z, z - LAND.z1), 0); };
 
 export default {
   id: 'falak-ol-aflak',
@@ -54,8 +63,25 @@ export default {
     };
     // the retaining wall's top and the terrace (the ramp) behind it
     const rwTop = (along) => { const t = MathUtils.clamp(along / rwLen, 0, 1), x = RW.a[0] + rwR[0] * along, z = RW.a[1] + rwR[1] * along; return hillAt(x, z) + 2.8 + t * 0.6; };
+    // the road from the landing: down to the right round the bastion's foot, then back to the ramp's high end
+    const PATH = [[37, 4, LY - 0.1], [47, 9.5, LY - 3.2], [55.5, 14.5, LY - 7.5], [53.5, 18.6, rwTop(rwLen) - 0.3]];
+    const pathAt = (x, z) => {   // [distance to the road's centre line, its height there, the segment's direction]
+      let best = [1e9, 0, [1, 0]];
+      for (let i = 0; i < PATH.length - 1; i++) {
+        const [ax, az, ay] = PATH[i], [bx, bz, by] = PATH[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+        const t = MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / L2, 0, 1), d = Math.hypot(x - ax - dx * t, z - az - dz * t);
+        if (d < best[0]) best = [d, ay + (by - ay) * t, [dx / Math.sqrt(L2), dz / Math.sqrt(L2)]];
+      }
+      return best;
+    };
     const heightAt = (x, z) => {
       let y = hillAt(x, z);
+      { // the landing, held up by its retaining wall; below the wall a bank
+        const dl = landD(x, z);
+        if (dl < 0.01) y = LY; else if (dl < 12 && z > LAND.z0) y = Math.max(y, LY - 1.5 - Math.pow(dl, 1.15) * 0.75);
+        const [pd, py] = pathAt(x, z);
+        if (pd < 2.4) y = py; else if (pd < 12) y = Math.max(y, py - 0.7 - Math.pow(pd - 2.4, 1.15) * 0.75);
+      }
       const [al, up] = rwAt(x, z);
       if (al > -4 && al < rwLen + 4 && up > 0.3 && up < 16) {
         const top = rwTop(MathUtils.clamp(al, 0, rwLen)) - 0.35 + Math.max(0, up - 6) * 0.25;
@@ -67,8 +93,8 @@ export default {
     };
 
     // the view, a little wider than the widest screen and a phone's tall one
-    const viewCams = [new PerspectiveCamera(CAM.fov * 1.12, 2.6, 1, 3000), new PerspectiveCamera(CAM.fov * 1.3 * 1.1, 0.45, 1, 3000)];
-    for (const c of viewCams) { c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld(); c.updateProjectionMatrix(); }
+    const viewCams = [new PerspectiveCamera(CAM.fov * 1.12, 2.6, 1, 3000), new PerspectiveCamera(CAM_TALL.fov * 1.3 * 1.1, 0.45, 1, 3000)];
+    viewCams.forEach((c, i) => { const v = i ? CAM_TALL : CAM; c.position.copy(v.pos); c.lookAt(v.look); c.updateMatrixWorld(); c.updateProjectionMatrix(); });
     const pv = new Vector3();
     const inView = (x, y, z, m = 0.05) => viewCams.some((c) => { pv.set(x, y, z).project(c); return pv.z < 1 && Math.abs(pv.x) < 1 + m && Math.abs(pv.y) < 1 + m; });
     // the key light from the left and our side: the faces toward the town lit, the right flanks of the drums in shade
@@ -81,31 +107,33 @@ export default {
     const gAt = (x, z) => hillAt(x, z);
     const plan = {
       towers: [
-        { x: -63, z: -27, r0: 4.7, r1: 3.95, h: 18, brackets: [1.6], stone: 7, ground: gAt(-63, -27), floodTh: [1.1, 2.0],
+        { x: -63, z: -27, r0: 4.7, r1: 3.6, h: 18, brackets: [1.6], stone: 7, ground: gAt(-63, -27), floodTh: [1.1, 2.0],
           openings: [{ th: 1.3, y: 12.5, w: 0.5, h: 1.5, cell: 0 }] },
-        { x: -27, z: -7, r0: 5.7, r1: 4.75, h: 25, brackets: [1.2, 2.3], stone: 9, ground: gAt(-27, -7), floodTh: [0.9, 1.6, 2.3],
+        { x: -27, z: -7, r0: 5.7, r1: 4.25, h: 25, brackets: [1.2, 2.3], stone: 9, ground: gAt(-27, -7), floodTh: [0.9, 1.6, 2.3],
           openings: [{ th: 1.25, y: 15, w: 0.55, h: 1.6, cell: 0 }, { th: 1.8, y: 9, w: 0.5, h: 1.4, cell: 0 }, { th: 1.0, y: 20.5, w: 0.5, h: 1.3, cell: 0 }] },
-        { x: 0, z: 6, r0: 10.8, r1: 6.7, h: 25, stone: 12, ground: gAt(0, 6), floodTh: [0.8, 1.25, 1.7, 2.2], floodI: 1.7, floodL: 16, brackets: [1.05, 2.25],
-          tiers: [{ h0: 0, h1: 10.2, r0: 10.8, r1: 10.05 }, { h0: 10.2, h1: 25 - 2.4, r0: 8.1, r1: 6.7 }],
+        // the great corner tower: a skirt with a recessed course a third of the way up, the upper drum strongly tapered
+        // but kept straight on its right flank where it meets the curtain (itto-ghaleye, itto-night-view)
+        { x: 0, z: 6, r0: 10.8, r1: 6.4, h: 25, stone: 3.6, ground: gAt(0, 6), floodTh: [0.8, 1.25, 1.7, 2.2], floodI: 1.7, floodL: 16, brackets: [1.05, 2.25],
+          tiers: [{ h0: 0, h1: 10.2, r0: 10.8, r1: 10.15 }, { h0: 10.2, h1: 25 - 2.4, r0: 8.1, r1: 6.4, ret: true }],
+          ret: { th: -0.5, w: 0.75 }, ledge: { h: 3.6, hh: 0.55, depth: 0.3 },
           openings: [{ th: 1.75, y: 19, w: 0.55, h: 1.5, cell: 0 }] },
-        { x: 42, z: -3, r0: 8.5, r1: 7.3, h: 21.5, brackets: [1.3], stone: 7.5, ground: gAt(42, -3), floodTh: [1.0, 1.5, 2.0, 2.5],
-          openings: [{ th: 1.38, y: 15.5, w: 1.0, h: 1.9, cell: 4 }, { th: 0.75, y: 9, w: 0.55, h: 1.4, cell: 0 }, { th: 2.0, y: 7, w: 0.5, h: 1.3, cell: 0 }] },
-        { x: 66, z: -19, r0: 6.2, r1: 5.2, h: 19.5, stone: 6, ground: gAt(66, -19), floodTh: [0.4, 1.1], brackets: [0.6],
-          openings: [{ th: 0.5, y: 12, w: 0.5, h: 1.4, cell: 0 }] },
+        // the right corner tower, broad and lower, the gate block set against its left flank
+        { x: 42, z: -3, r0: 8.5, r1: 6.7, h: 17.5, brackets: [1.3], stone: 5, ground: gAt(42, -3), floodTh: [1.0, 1.5, 2.0, 2.5],
+          openings: [{ th: 1.45, y: 11.2, w: 1.15, h: 2.1, cell: 5 }, { th: 0.7, y: 7.5, w: 0.95, h: 1.9, cell: 5 }, { th: 2.15, y: 6.5, w: 0.5, h: 1.3, cell: 0 }] },
+        { x: 66, z: -19, r0: 6.2, r1: 4.9, h: 16, stone: 5, ground: gAt(66, -19), floodTh: [0.4, 1.1], brackets: [0.6],
+          openings: [{ th: 0.5, y: 10, w: 0.5, h: 1.4, cell: 0 }] },
       ],
       walls: [
         { a: [-63, -27], b: [-27, -7], h: 17, stone: 6, ground: gAt(-45, -15), uo: 1.3,
           openings: [{ s: 9, y: 11, w: 0.6, h: 1.3, cell: 4 }, { s: 15, y: 11.2, w: 0.6, h: 1.3, cell: 4 }, { s: 22, y: 11, w: 0.6, h: 1.3, cell: 4 }, { s: 30, y: 11.1, w: 0.6, h: 1.3, cell: 4 }] },
         { a: [-27, -7], b: [0, -1.5], h: 22, stone: 7, ground: gAt(-13, -3), uo: 2.1 },
-        { a: [0, -1.5], b: [22, -1.5], h: 17.5, stone: 5, ground: gAt(12, -1), uo: 0.7, openings: [{ s: 14, y: 7, w: 0.5, h: 1.3, cell: 0 }] },
-        { a: [21, 2.5], b: [32.5, 2.5], h: 20.5, stone: 3.2, thick: 7, endA: true, endB: true, ground: gAt(27, 2), uo: 3.3, floodStep: 5.5, floodI: 1.5,
-          openings: [
-            { s: 3.7, y: 13.6, w: 1.25, h: 3.2, cell: 1 }, { s: 7.7, y: 13.6, w: 1.25, h: 3.2, cell: 1 },
-            { s: 5.75, y: 2.3, w: 2.6, h: 4.6, cell: 2 }, { s: 5.75, y: 6.2, w: 1.5, h: 2.2, cell: 3 },
-          ] },
-        { a: [32.5, -2], b: [42, -3], h: 17.5, stone: 4, ground: gAt(37, -2), uo: 1.9 },
-        { a: [42, -3], b: [66, -18], h: 17, stone: 5, ground: gAt(54, -10), uo: 0.4 },
-        { a: [66, -19], b: [63, -54], h: 16, stone: 5, ground: gAt(65, -36), uo: 1.1, floodStep: 11 },
+        // the curtain from the great tower to the gate, with the low blind arch near the gate
+        { a: [0, -1.5], b: [29, -1.5], h: 15.2, stone: 3, ground: LY, uo: 0.7,
+          openings: [{ s: 13, y: 8, w: 0.5, h: 1.3, cell: 0 }, { s: 21.5, y: 2.6, w: 3.6, h: 4.6, cell: 7 }] },
+        // the gate block: narrow, barely proud of the curtain, butting into the right tower
+        { a: [28.3, -0.7], b: [35.2, -0.7], h: 16.6, stone: 1.2, thick: 4, endA: true, ground: LY, uo: 3.3, floodStep: 3.4, floodI: 1.2, gate: true },
+        { a: [42, -3], b: [66, -18], h: 15.5, stone: 5, ground: gAt(54, -10), uo: 0.4 },
+        { a: [66, -19], b: [63, -54], h: 15, stone: 5, ground: gAt(65, -36), uo: 1.1, floodStep: 11 },
       ],
     };
     const castle = buildCastle({ heightAt, noise: (a, b) => fbm(vn, a, b, 2), plan, rnd: r });
@@ -136,6 +164,37 @@ export default {
         return { p: [x - fx * 0.4, top + 0.25 * v, z - fz * 0.4], n: [-fx, 0, -fz], uv: [al / 3, v * 0.1], c: [1.0, 0.97, 0.92] };
       });
       void F;
+      // low walls of the same blocks: the landing's retaining wall with its parapet, and the parapet of the road
+      // down round the bastion. S: samples along the wall {x, z, top, nx, nz} (n: the outer face's direction)
+      const lowWall = (S) => {
+        let acc = 0; const al = S.map((q, i) => (acc += i ? Math.hypot(q.x - S[i - 1].x, q.z - S[i - 1].z) : 0));
+        const n = S.length - 1;
+        masonry.grid(n, 3, (u, v) => {
+          const q = S[Math.round(u * n)], bot = heightAt(q.x + q.nx * 1.2, q.z + q.nz * 1.2) - 0.8, y = bot + (q.top - bot) * v;
+          return { p: [q.x + q.nx * 0.3, y, q.z + q.nz * 0.3], n: [q.nx, 0, q.nz], uv: [al[Math.round(u * n)] / 4, y / 4], c: [0.72 + 0.28 * v, 0.72 + 0.28 * v, 0.72 + 0.28 * v] };
+        });
+        masonry.grid(n, 1, (u, v) => {
+          const q = S[Math.round(u * n)], o = 0.35 - v * 0.8;
+          return { p: [q.x + q.nx * o, q.top + 0.12, q.z + q.nz * o], n: [0, 1, 0], uv: [al[Math.round(u * n)] / 3, v], c: [1.1, 1.06, 1.0] };
+        });
+        masonry.grid(n, 1, (u, v) => {
+          const q = S[Math.round(u * n)];
+          return { p: [q.x + q.nx * 0.35, q.top - 0.05 + 0.17 * v, q.z + q.nz * 0.35], n: [q.nx, 0, q.nz], uv: [al[Math.round(u * n)] / 3, v * 0.1], c: [1.05, 1.0, 0.95] };
+        });
+      };
+      { const S = []; for (let x = 10.5; x <= 37.01; x += 0.75) S.push({ x, z: LAND.z1, top: LY + 0.85, nx: 0, nz: 1 }); lowWall(S); }
+      { const S = [];
+        for (let i = 0; i < PATH.length - 1; i++) {
+          const [ax, az, ay] = PATH[i], [bx, bz, by] = PATH[i + 1], L = Math.hypot(bx - ax, bz - az), nS = Math.ceil(L / 0.75);
+          for (let k = i ? 1 : 0; k <= nS; k++) {
+            const t = k / nS, cx = ax + (bx - ax) * t, cz = az + (bz - az) * t;
+            let nx = -(bz - az) / L, nz = (bx - ax) / L; if (nx * (cx - 42) + nz * (cz + 3) < 0) { nx = -nx; nz = -nz; }
+            S.push({ x: cx + nx * 2.3, z: cz + nz * 2.3, top: ay + (by - ay) * t + 0.8, nx, nz });
+          }
+        }
+        lowWall(S);
+        for (const k of [5, 15, 25]) if (S[k]) lamps.push({ x: S[k].x, y: S[k].top + 2.6, z: S[k].z, post: [S[k].x, S[k].top - 0.6, S[k].z], I: 4, L: 6.5 });
+      }
       for (let al = 6; al < rwLen; al += 15) {
         const x = RW.a[0] + rwR[0] * al + fx * 1.0, z = RW.a[1] + rwR[1] * al + fz * 1.0;
         lamps.push({ x, y: rwTop(al) + 3.4, z, post: [x, rwTop(al) - 0.2, z], I: 4, L: 6.5 });
@@ -168,6 +227,7 @@ export default {
     const zoneAt = (x, z) => {
       const d = plateauD(x, z), [al, up] = rwAt(x, z);
       if (d < 0) return 'court';
+      if (landD(x, z) < 0.3 || pathAt(x, z)[0] < 2.4) return 'ramp';
       if (up > 0.3 && up < 5.5 && al > 0 && al < rwLen) return 'ramp';
       if (up >= 5.5) return 'top';
       if (z < parkZ - 3) return 'ivy';
@@ -218,7 +278,7 @@ export default {
     // bedrock under the towers' feet, where the drums sit on the rock
     for (const [x, z, s] of [[-27, -1, 4], [-8, 14, 4.5], [9, 14, 4], [42, 5, 3.5], [-60, -20, 3], [-44, -9, 3]]) {
       const y = hillAt(x, z);
-      angularRock(rocks, { ...rockArgs, x, y: y - 0.6, z, sx: s * 1.6, sy: s * 0.8, sz: s, seed: 60 + x, cuts: 5, bed: 0.35, tint: [0.8, 0.77, 0.7], yaw: R(-0.5, 0.5) });
+      angularRock(rocks, { ...rockArgs, x, y: y - 1.2, z, sx: s * 1.5, sy: s * 0.5, sz: s * 0.9, seed: 60 + x, cuts: 7, bed: 0.6, tint: [0.72, 0.71, 0.68], yaw: R(-0.5, 0.5) });
     }
 
     mark('rocks');
@@ -230,17 +290,36 @@ export default {
     const FLW = [[1.15, 0.22, 0.16], [1.2, 0.5, 0.12], [1.2, 0.95, 0.2], [0.8, 0.45, 1.05], [1.1, 0.3, 0.45], [1.15, 0.6, 0.2]];
     const JUN = [[0.78, 0.8, 0.76], [0.7, 0.74, 0.7], [0.86, 0.86, 0.78]];
     const vis = (x, y, z, m = 0.08) => inView(x, y, z, m) || inView(x, y + 2, z, m);
-    { // under the walls: shrubs, flower beds, junipers and grass tufts in drifts
-      for (let x = -95; x < 80; x += 1.35) for (let z = -6; z < 45; z += 1.35) {
-        const px = x + R(-0.6, 0.6), pz = z + R(-0.6, 0.6); if (zoneAt(px, pz) !== 'top') continue;
+    { // under the walls (itto-ghaleye, pb-111040043, idn-2): the planted slope is in connected masses, not a scatter —
+      // carpets of ivy, spreading junipers in dark overlapping mounds, rounded shrubs, a few beds of red barberry and
+      // purple-leaved shrubs, dry grass and bare soil between, and a few conifers and small trees
+      const RED = [[3.0, 0.28, 1.3], [2.6, 0.24, 1.0], [3.2, 0.4, 1.1]], PUR = [[2.2, 0.32, 3.3], [1.8, 0.3, 2.4]];
+      for (let x = -95; x < 80; x += 1.1) for (let z = -6; z < 45; z += 1.1) {
+        const px = x + R(-0.5, 0.5), pz = z + R(-0.5, 0.5); if (zoneAt(px, pz) !== 'top') continue;
         const py = heightAt(px, pz); if (!vis(px, py, pz)) continue;
-        const drift = fbm(vn, px * 0.08, pz * 0.08, 3), bed = fbm(cn, px * 0.05 + 7, pz * 0.05, 3), d = plateauD(px, pz), q = r();
-        if (insideCastle(px, py + 0.5, pz) || d < 0.8) continue;
-        const cover = 0.3 + 0.4 * smooth01(0.3, 0.6, drift);          // most of the slope is planted, thinner in drifts
-        if (q < cover * 0.62) veg.shrub(px, py, pz, R(0.8, 2.1), bed > 0.58 && r() < 0.7 ? pick(FLW) : mulc(pick(SHR), R(0.85, 1.1)), bed > 0.58 && r() < 0.7, KEY);
-        else if (q < cover) veg.juniper(px, py, pz, normalAt(px, pz), R(0.9, 2.0), R(0.4, 0.8), pick(JUN));
-        else if (q < cover + 0.3) veg.grass(px, py, pz, R(0.35, 0.8), r() < 0.55, [1, 1, 1]);
-        if (bed > 0.6 && r() < 0.35) { const fx = px + R(-0.6, 0.6), fz = pz + R(-0.6, 0.6); veg.shrub(fx, heightAt(fx, fz), fz, R(0.4, 0.8), pick(FLW).map((c) => c * 0.85), true, KEY); }
+        const d = plateauD(px, pz); if (insideCastle(px, py + 0.5, pz) || d < 0.8 || landD(px, pz) < 1.2) continue;
+        const M = fbm(vn, px * 0.045, pz * 0.045, 3), J = fbm(cn, px * 0.06 + 11, pz * 0.06, 3), P = fbm(cn, px * 0.03 + 7, pz * 0.03 + 2, 3);
+        const n = normalAt(px, pz), q = r();
+        const view = new Vector3(CAM.pos.x - px, CAM.pos.y - py, CAM.pos.z - pz).normalize();
+        if (P > 0.69 && q < 0.75) {   // a bed of coloured shrubs, close set
+          veg.shrub(px, py, pz, R(0.9, 1.6), P > 0.735 ? pick(PUR) : pick(RED), false, KEY);
+        } else if (J > 0.56) {          // spreading junipers, overlapping into one mass
+          if (q < 0.55) veg.juniper(px, py, pz, n, R(1.4, 2.4), R(0.5, 0.9), pick(JUN).map((c) => c * 0.85));
+          else veg.ivyMat(px, py, pz, n, R(1.0, 1.4), [0.6, 0.64, 0.5], view);
+        } else if (M > 0.47) {          // the ivy carpet, now and then a shrub through it
+          veg.ivyMat(px, py, pz, n, R(1.1, 1.5), [0.72, 0.76, 0.56].map((c) => c * (0.8 + M * 0.4)), view);
+          if (r() < 0.5) veg.ivyMat(px + R(-0.4, 0.4), py + 0.12, pz + R(-0.4, 0.4), n, R(0.8, 1.1), [0.85, 0.88, 0.62], view);
+          if (q < 0.06) veg.shrub(px, py, pz, R(1.0, 1.8), mulc(pick(SHR), R(0.85, 1.05)), false, KEY);
+        } else if (M > 0.4) {           // the edge of the masses: rounded shrubs
+          if (q < 0.45) veg.shrub(px, py, pz, R(0.8, 1.6), mulc(pick(SHR), R(0.85, 1.1)), r() < 0.1, KEY);
+          else if (q < 0.7) veg.grass(px, py, pz, R(0.4, 0.8), r() < 0.6, [1, 1, 1]);
+        } else if (q < 0.4) veg.grass(px, py, pz, R(0.35, 0.75), r() < 0.7, [1, 1, 1]);   // dry grass on soil and rock
+      }
+      // a few conifers and small round-headed trees on the slope and along the landing (itto-falak-ol-aflak-citadel-2019)
+      for (const [kind, x, z, h] of [['cypress', -40, 6, 7], ['cypress', -46, 9, 6], ['pine', -70, 14, 8], ['cypress', 14, 10.5, 5], ['broad', 20, 10, 4.5], ['broad', 27, 10.5, 4.2],
+        ['cypress', 33, 10, 5.5], ['broad', -15, 16, 5], ['cypress', 56, 21, 6], ['pine', -55, 22, 9], ['broad', 62, 28, 6]]) {
+        const y = heightAt(x, z); if (!inView(x, y + h * 0.5, z, 0.2)) continue;
+        if (kind === 'pine') veg.pine(x, y, z, h, [0.95, 1, 0.95], KEY); else if (kind === 'cypress') veg.cypress(x, y, z, h, [0.85, 0.9, 0.85], KEY); else veg.broadleaf(x, y, z, h, [1.05, 1.15, 0.8], KEY);
       }
       // a hedge of small shrubs along the ramp's edge, above the retaining wall
       for (let al = 3; al < rwLen; al += R(1.4, 2.6)) {
@@ -255,9 +334,9 @@ export default {
         const py = heightAt(px, pz); if (!vis(px, py, pz, 0.06)) continue;
         const n = normalAt(px, pz), pn = fbm(vn, px * 0.05 + 3, pz * 0.05, 3), j = fbm(cn, px * 0.07 + 1, pz * 0.07 + 5, 3);
         const view = new Vector3(CAM.pos.x - px, CAM.pos.y - py, CAM.pos.z - pz).normalize();
-        veg.ivyMat(px, py, pz, n, R(1.1, 1.6), [0.66, 0.68, 0.62].map((c) => c * (0.75 + pn * 0.5)), view);
-        if (r() < 0.5) veg.ivyMat(px + R(-0.4, 0.4), py + 0.15, pz + R(-0.4, 0.4), n, R(0.8, 1.2), [0.85, 0.86, 0.76], view);
-        if (j > 0.5 && r() < 0.13 * (pz > 70 ? 0.4 : 1)) veg.juniper(px, py, pz, n, R(0.9, 1.6), R(0.5, 0.9), pick(JUN).map((c) => c * 0.85));
+        veg.ivyMat(px, py, pz, n, R(1.1, 1.6), [0.72, 0.76, 0.56].map((c) => c * (0.7 + pn * 0.6)), view);
+        if (r() < 0.5) veg.ivyMat(px + R(-0.4, 0.4), py + 0.15, pz + R(-0.4, 0.4), n, R(0.8, 1.2), [0.88, 0.9, 0.64].map((c) => c * (0.8 + pn * 0.4)), view);
+        if (j > 0.56 && r() < 0.16 * (pz > 70 ? 0.4 : 1)) veg.juniper(px, py, pz, n, R(1.4, 2.6), R(0.6, 1.1), pick(JUN).map((c) => c * 0.8));
         else if (px > 35 && r() < 0.25) veg.grass(px, py, pz, R(0.6, 1.2), r() < 0.2, [0.95, 1.05, 0.9]);
         else if (r() < 0.012) veg.shrub(px, py, pz, R(1.2, 2.4), mulc(pick(SHR), 0.9), false, KEY);
       }
@@ -312,14 +391,30 @@ export default {
     const GOLD = [1.0, 0.45, 0.13], SODIUM = [1.0, 0.6, 0.28], HOT = [1.0, 0.78, 0.35];
     // the floods: shorter reach so the light fades up the walls (the crowns darker), each lamp a little different in
     // strength and warmth
-    const floods = castle.floods.map((f) => ({ ...f, I: f.I * R(1.6, 2.6), L: f.L * R(0.5, 0.65), c: r() < 0.5 ? GOLD : [1.0, 0.42 + r() * 0.12, 0.1 + r() * 0.06] }));
+    const floods = castle.floods.map((f) => ({ ...f, I: f.I * R(1.0, 2.0), L: f.L * R(0.36, 0.48), beam: R(3.5, 5.5), c: r() < 0.5 ? GOLD : [1.0, 0.42 + r() * 0.12, 0.1 + r() * 0.06] }));
     // the hot spots: lamps set right against the foot of the drums and on the big tower's step, as in the night photos
+    // the uplights (a35-2): a ring of small lamps set in the ground round the foot of each drum on the town side, and
+    // another along the big tower's step, each throwing a short narrow shaft up the wall
     const hots = [];
-    for (const t of plan.towers) for (const th of t.floodTh || []) {
-      const rr = (t.tiers ? t.tiers[0].r0 : t.r0) + 0.9, x = t.x + Math.cos(th) * rr, z = t.z + Math.sin(th) * rr;
-      if (r() < 0.6) hots.push({ x, y: heightAt(x, z) + 0.5, z, I: 4.5, L: 3.4, c: HOT });
+    for (const t of plan.towers) {
+      const r0 = (t.tiers ? t.tiers[0].r0 : t.r0) + 0.8, n = Math.round(r0 * 2.75 / 2.3);
+      for (let i = 0; i < n; i++) {
+        const th = 0.2 + (i + 0.5) / n * 2.75 + R(-0.06, 0.06), x = t.x + Math.cos(th) * r0, z = t.z + Math.sin(th) * r0;
+        if (r() < 0.12) continue;   // a few out
+        hots.push({ x, y: heightAt(x, z) + 0.25, z, I: R(4, 6.5), L: 2.4, beam: 2.6, c: HOT, s: 2.2 });
+      }
     }
-    { const t = plan.towers[2], ti = t.tiers[1]; for (const th of [0.95, 1.45, 1.95, 2.4]) { const rr = ti.r0 + 0.8; hots.push({ x: t.x + Math.cos(th) * rr, y: t.ground + ti.h0 + 0.6, z: t.z + Math.sin(th) * rr, I: 5, L: 3.6, c: HOT }); } }
+    { const t = plan.towers[2], ti = t.tiers[1], rr = ti.r0 + 0.7;
+      for (let i = 0; i < 11; i++) { const th = 0.25 + (i + 0.5) / 11 * 2.7; hots.push({ x: t.x + Math.cos(th) * rr, y: t.ground + ti.h0 + 0.5, z: t.z + Math.sin(th) * rr, I: 3.4, L: 2.6, beam: 2.4, c: HOT, s: 2.2 }); } }
+    // the road's bollards: small cool-white lamps along both edges of the road down round the bastion and along the
+    // ramp's terrace, lighting the paving and the parapet
+    const COOL = [0.82, 0.9, 1.0], bollards = [];
+    for (let i = 0; i < PATH.length - 1; i++) {
+      const [ax, az, ay] = PATH[i], [bx, bz, by] = PATH[i + 1], L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L, nz = (bx - ax) / L;
+      for (let t = 0; t < L; t += 3.6) for (const sd of [-1.9, 1.9]) { const x = ax + (bx - ax) * t / L + nx * sd, z = az + (bz - az) * t / L + nz * sd; bollards.push({ x, y: heightAt(x, z) + 0.55, z, I: 2.2, L: 1.8, c: COOL, s: 1.6 }); }
+    }
+    for (let al = 2; al < rwLen; al += 4.2) { const x = RW.a[0] + rwR[0] * al + rwR[1] * 1.0, z = RW.a[1] + rwR[1] * al - rwR[0] * 1.0; bollards.push({ x, y: heightAt(x, z) + 0.55, z, I: 2.2, L: 1.8, c: COOL, s: 1.6 }); }
+    for (let x = LAND.x0 + 2; x < LAND.x1; x += 4) bollards.push({ x, y: LY + 0.5, z: LAND.z1 - 0.6, I: 2.2, L: 1.8, c: COOL, s: 1.6 });
     function bakeLamps(g, list, faceK = 0.65) {
       const p = g.attributes.position, n = g.attributes.normal, out = new Float32Array(p.count * 3);
       const CELLS = 24, grid = new Map();
@@ -333,9 +428,12 @@ export default {
         const x = p.getX(i), y = p.getY(i), z = p.getZ(i), cell = grid.get(Math.floor(x / CELLS) * 10007 + Math.floor(z / CELLS)); if (!cell) continue;
         let ar = 0, ag = 0, ab = 0;
         for (const l of cell) {
-          const dx = l.x - x, dy = l.y - y, dz = l.z - z, d2 = dx * dx + dy * dy + dz * dz;
+          const dx = l.x - x, dy = l.y - y, dz = l.z - z, d2r = dx * dx + dy * dy + dz * dz;
+          // a floodlight's beam is narrow sideways and long upward: weigh the distance so: pools and shafts of light
+          // with dark between, not an even wash
+          const d2 = l.beam ? (dx * dx + dz * dz) * l.beam + Math.max(0, -dy) * Math.max(0, -dy) / l.beam + Math.max(0, dy) * Math.max(0, dy) * 4 : d2r;
           if (d2 > l.L * l.L * 16) continue;
-          const d = Math.sqrt(d2) + 1e-3, nd = (n.getX(i) * dx + n.getY(i) * dy + n.getZ(i) * dz) / d;
+          const d = Math.sqrt(d2r) + 1e-3, nd = (n.getX(i) * dx + n.getY(i) * dy + n.getZ(i) * dz) / d;
           if (nd < -0.1) continue;
           const f = Math.max(0, nd) * faceK + (1 - faceK);
           const a = l.I * f / (1 + d2 / (l.L * l.L)) * (1 - d2 / (l.L * l.L * 16));
@@ -401,8 +499,8 @@ export default {
     for (const g of [brickG, stoneG, masonG]) { bakeShadows(g, 0.45); bakeLamps(g, castleLights); }
     bakeShadows(tg, 0.4); bakeShadows(rockG, 0.4);
     mark('bakeCastle');
-    const lampList = lamps.map((l) => ({ x: l.x, y: l.y, z: l.z, I: l.I, L: l.L, c: SODIUM }));
-    const groundLights = [...floods.map((f) => ({ ...f, I: f.I * 0.6, L: f.L * 0.5 })), ...hots.map((f) => ({ ...f, I: f.I * 0.6 })), ...lampList];
+    const lampList = [...lamps.map((l) => ({ x: l.x, y: l.y, z: l.z, I: l.I * 2.6, L: 4.2, c: SODIUM })), ...bollards];
+    const groundLights = [...floods.map((f) => ({ ...f, beam: 0, I: f.I * 0.25, L: f.L * 0.4 })), ...hots.map((f) => ({ ...f, beam: 0, I: f.I * 0.6 })), ...lampList];
     bakeLamps(tg, groundLights, 0.8);
     bakeLamps(rockG, [...floods.map((f) => ({ ...f, I: f.I * 0.08, L: f.L * 0.4 })), ...lampList], 0.8);
     bakeLamps(vegG.cards, groundLights, 0.5); bakeLamps(vegG.wood, groundLights, 0.6);
@@ -410,9 +508,9 @@ export default {
     { const a = masonG.attributes.aLamp.array, tmp = masonG.clone(); bakeLamps(tmp, lampList, 0.8); const b = tmp.attributes.aLamp.array; for (let i = 0; i < a.length; i++) a[i] += b[i]; }
 
     mark('bakeRest');
-    const brickMat = nightPatch(new MeshStandardMaterial({ map: brickT.map, normalMap: brickT.normalMap, roughnessMap: brickT.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 1.5, true);
-    brickMat.normalScale.set(1.2, 1.2);
-    const stoneMat = nightPatch(new MeshStandardMaterial({ map: stoneT.map, normalMap: stoneT.normalMap, roughnessMap: stoneT.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 1.5, true); stoneMat.roughnessMap = null; stoneMat.roughness = 0.97;
+    const brickMat = nightPatch(new MeshStandardMaterial({ map: brickT.map, normalMap: brickT.normalMap, roughnessMap: brickT.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 3.5, true);
+    brickMat.normalScale.set(0.55, 0.55);
+    const stoneMat = nightPatch(new MeshStandardMaterial({ map: stoneT.map, normalMap: stoneT.normalMap, roughnessMap: stoneT.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 3.5, true); stoneMat.roughnessMap = null; stoneMat.roughness = 0.97;
     stoneMat.normalScale.set(0.8, 0.8);
     const masonMat = nightPatch(new MeshStandardMaterial({ map: blockT.map, normalMap: blockT.normalMap, roughnessMap: blockT.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 1.6);
     masonMat.normalScale.set(1.3, 1.3);
@@ -490,7 +588,7 @@ export default {
     });
     const lampG = new BufferGeometry(), lpp = [], lpc = [], lps = [];
     for (const l of lamps) { lpp.push(l.x, l.y, l.z); lpc.push(...SODIUM); lps.push(5); }
-    for (const f of hots) { lpp.push(f.x, f.y, f.z); lpc.push(...HOT); lps.push(3.5); }
+    for (const f of [...hots, ...bollards]) { lpp.push(f.x, f.y, f.z); lpc.push(...f.c); lps.push(f.s); }
     for (let i = 0; i < townLights.length; i += 3) { lpp.push(townLights[i], townLights[i + 1], townLights[i + 2]); lpc.push(...pick([[1, 0.85, 0.6], [1, 0.95, 0.85], [0.85, 0.9, 1], [1, 0.7, 0.4]])); lps.push(1.2); }
     lampG.setAttribute('position', new Float32BufferAttribute(lpp, 3)); lampG.setAttribute('aCol', new Float32BufferAttribute(lpc, 3)); lampG.setAttribute('aSize', new Float32BufferAttribute(lps, 1));
     const lampPts = new Points(lampG, lampMat); lampPts.frustumCulled = false; lampPts.renderOrder = 3; scene.add(lampPts);
@@ -499,11 +597,17 @@ export default {
 
     // ---------------------------------------------------------------- colours, day and night
     const tmpC = new Color();
+    const viewCam = { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov };
     return {
-      camera: { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov },
+      camera: viewCam,
       sky: { ndc: SUN_NDC },
       flock: { yMin: 70, yMax: 100, zMin: -10, zMax: 50 },
-      update(t) {
+      update(t, dt, camera) {
+        const v = camera.aspect < 0.8 ? CAM_TALL : CAM;
+        if (viewCam.fov !== v.fov) {
+          viewCam.pos.copy(v.pos); viewCam.look.copy(v.look); viewCam.fov = v.fov;
+          camera.fov = v.fov * (camera.aspect < 0.8 ? 1.3 : 1); camera.updateProjectionMatrix();
+        }
         vegU.uTime.value = t;
         pxU.value = renderer.domElement.height / 900;
       },
@@ -513,11 +617,11 @@ export default {
         key.position.copy(KEY).multiplyScalar(300); key.intensity = MathUtils.lerp(3.1, 0.35, night); key.color.set(0xfff0dc).lerp(tmpC.set(0x9fb4d8), night);
         back.intensity = MathUtils.lerp(0.4, 0.25, night);
         nightU.uNight.value = night;
-        const d = MathUtils.lerp(1, 0.3, night);
-        brickMat.color.setScalar(d); stoneMat.color.setScalar(d); masonMat.color.setScalar(MathUtils.lerp(1, 0.45, night)); rockMat.color.setScalar(MathUtils.lerp(1, 0.22, night));
-        terrainMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.22, 0.24, 0.32), night);
+        const d = MathUtils.lerp(1, 0.13, night);
+        brickMat.color.setRGB(1.55, 1.62, 2.15).multiplyScalar(d).lerp(tmpC.setScalar(d), night); stoneMat.color.setRGB(1.5, 1.52, 1.62).multiplyScalar(d).lerp(tmpC.setScalar(d), night); masonMat.color.setScalar(MathUtils.lerp(1, 0.45, night)); rockMat.color.setScalar(MathUtils.lerp(1, 0.22, night));
+        terrainMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.2, 0.22, 0.3), night);
         openMat.color.setScalar(MathUtils.lerp(1, 0.5, night)); darkMat.color.setScalar(MathUtils.lerp(1, 0.3, night));
-        vegMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.2, 0.22, 0.3), night); woodMat.color.setScalar(MathUtils.lerp(1, 0.35, night));
+        vegMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.16, 0.18, 0.26), night); woodMat.color.setScalar(MathUtils.lerp(1, 0.35, night));
         far.color.setRGB(0.74, 0.76, 0.82).multiplyScalar(MathUtils.lerp(1, 0.2, night)); far.emissiveIntensity = MathUtils.lerp(0.22, 0.02, night);
         townMat.color.setScalar(MathUtils.lerp(1, 0.12, night));
       },

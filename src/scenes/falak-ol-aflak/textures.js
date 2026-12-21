@@ -57,29 +57,35 @@ export function brickTextures(S = 512) {
   const nC = Math.round(S / course), cH = S / nC;
   // per brick: colour and depth, by row and by a running offset
   const bw = 0.24 * px;                            // brick face length (24 cm)
+  // restoration patches: square-edged areas of newer, paler and crisper brick (cells of ~0.9 x 0.6 m, merged in runs)
+  const patchAt = (x, y) => { const cx = Math.floor(x / (0.9 * px)), cy = Math.floor(y / (0.6 * px)); const q = Math.sin(cx * 41.3 + cy * 17.9 + Math.floor(cx / 3) * 5.1) * 9173.1; return (q - Math.floor(q)) < 0.1; };
   for (let y = 0; y < S; y++) {
-    const row = Math.floor(y / cH), fy = (y - row * cH) / cH, off = (row % 2) * bw * 0.5 + (row * 7.31 % 1) * 3;
-    const band = row % bandEvery === 0;
     for (let x = 0; x < S; x++) {
       const i = y * S + x, u = x / S, v = y / S;
+      // the courses are hand-laid: they wander up and down along the wall and vary in height
+      const wave = (fbm(n1, u * 1.5 + 5, v * 3, 3) - 0.5) * cH * 1.1 + (fbm(n3, u * 4, v * 2 + 3, 2) - 0.5) * cH * 0.3;
+      const yy = y + wave, row = Math.floor(yy / cH), fy = (yy - row * cH) / cH, off = (row % 2) * bw * 0.5 + (((row * 7.31) % 1 + 1) % 1) * 3;
+      const band = ((row % bandEvery) + bandEvery) % bandEvery === 0;
       const bx = (x + off) / bw, bi = Math.floor(bx), fx = bx - bi;
       const seed = Math.sin((bi * 127.1 + row * 311.7)) * 43758.5453, br = seed - Math.floor(seed);
-      const joint = fy < 0.22 || fx < 0.07;        // thick mortar under and beside each brick
       const big = fbm(n1, u * 4, v * 4, 4), grain = fbm(n2, u * 128, v * 128, 2), patch = fbm(n4, u * 2 + 9, v * 2, 3), mot = fbm(n3, u * 16, v * 16, 3);
-      // the honey-buff colour, mottled; restorations (patches) a paler, pinker brick
-      const restored = smoothstep(0.56, 0.6, patch);
-      let R0 = 0.64, G0 = 0.505, B0 = 0.355;
-      // dark bands of browner, harder-fired brick, two or three courses deep, as the drums show from afar
-      const dband = (row % 19 < 3) ? 0.8 + 0.06 * ((row * 13) % 5) / 5 : (row % 37 > 33 ? 0.88 : 1);
-      R0 += (br - 0.5) * 0.09 + (big - 0.5) * 0.1; G0 += (br - 0.5) * 0.08 + (big - 0.5) * 0.09; B0 += (br - 0.5) * 0.06 + (big - 0.5) * 0.07;
-      R0 = R0 * (1 - restored) + (0.72 + (br - 0.5) * 0.05) * restored; G0 = G0 * (1 - restored) + (0.56 + (br - 0.5) * 0.05) * restored; B0 = B0 * (1 - restored) + (0.41 + (br - 0.5) * 0.04) * restored;
-      R0 *= dband; G0 *= dband * 0.98; B0 *= dband * 0.95;
+      const restored = patchAt(x, y) ? 1 : smoothstep(0.6, 0.64, patch) * 0.6;
+      // eroded joints: the mortar washed out more in some areas, so the bricks read rounded and the joints dark
+      const wash = smoothstep(0.45, 0.7, fbm(n3, u * 5 + 2, v * 5, 3)) * (1 - restored);
+      const joint = fy < 0.2 + wash * 0.1 || fx < 0.06 + wash * 0.04;
+      // the buff mud-brick colour, mottled; restorations paler and pinker
+      let R0 = 0.67, G0 = 0.545, B0 = 0.405;
+      // a few broad bands of browner brick where courses of another firing were laid: irregular, not a stripe pattern
+      const bn = fbm(n4, row * 0.021 + 3.3, u * 0.6, 3), dband = 1 - 0.14 * smoothstep(0.6, 0.7, bn) - 0.06 * smoothstep(0.45, 0.55, fbm(n1, row * 0.05, u * 1.5 + 7, 2));
+      R0 += (br - 0.5) * 0.08 + (big - 0.5) * 0.09; G0 += (br - 0.5) * 0.07 + (big - 0.5) * 0.08; B0 += (br - 0.5) * 0.055 + (big - 0.5) * 0.065;
+      R0 = R0 * (1 - restored) + (0.73 + (br - 0.5) * 0.05) * restored; G0 = G0 * (1 - restored) + (0.585 + (br - 0.5) * 0.05) * restored; B0 = B0 * (1 - restored) + (0.45 + (br - 0.5) * 0.04) * restored;
+      R0 *= dband; G0 *= dband * 0.985; B0 *= dband * 0.96;
       let k = 0.93 + (grain - 0.5) * 0.18 + (mot - 0.5) * 0.12;
-      let hh = 0.6 + (grain - 0.5) * 0.15 + (br - 0.5) * 0.1;
-      if (joint) {   // mortar: paler, greyer, recessed; the old joints weathered deeper
-        const m = 0.8 + (grain - 0.5) * 0.2; R0 = 0.68 * m; G0 = 0.6 * m; B0 = 0.49 * m; hh = 0.25 + (1 - restored) * -0.05; k = 1;
+      let hh = 0.6 + (grain - 0.5) * 0.15 + (br - 0.5) * 0.1 - wash * 0.08 * (1 - Math.min(fx, 1 - fx) * 2);
+      if (joint) {   // mortar: paler and greyer when full, dark where washed out
+        const m = 0.84 + (grain - 0.5) * 0.2, d = 1 - wash * 0.35; R0 = 0.68 * m * d; G0 = 0.585 * m * d; B0 = 0.46 * m * d; hh = 0.25 - wash * 0.2; k = 1;
       }
-      if (band && fy < 0.55) { R0 *= 0.68; G0 *= 0.64; B0 *= 0.6; hh = 0.05; }  // the deep levelling joint: a dark line
+      if (band && fy < 0.45 && !restored) { R0 *= 0.8; G0 *= 0.77; B0 *= 0.74; hh = 0.1; }  // the deeper levelling joint
       alb[i * 3] = R0 * k; alb[i * 3 + 1] = G0 * k; alb[i * 3 + 2] = B0 * k; h[i] = hh;
       rough[i] = joint ? 0.98 : 0.86 + (grain - 0.5) * 0.1;
     }
@@ -99,6 +105,7 @@ export function brickTextures(S = 512) {
       const x = (Math.round(x0 + dx) + S) % S, y = (Math.round(y0 + s) + S) % S, i = y * S + x;
       const f = (1 - Math.abs(dx) / (w + 0.5)) * (1 - s / len);
       for (let c = 0; c < 3; c++) alb[i * 3 + c] *= 1 - dark * f;
+      if (dark > 0.09) h[i] -= 0.25 * f;   // the deeper streaks are runnels the rain has cut
     }
   }
   return out(alb, h, rough, S, S, 5);
@@ -115,26 +122,28 @@ export function stoneTextures(S = 512) {
     const m = 0.8 + (g - 0.5) * 0.2 + (b - 0.5) * 0.1;
     alb[i * 3] = 0.7 * m; alb[i * 3 + 1] = 0.62 * m; alb[i * 3 + 2] = 0.5 * m; h[i] = 0.1 + g * 0.08; rough[i] = 0.97;
   }
-  const levelEvery = 1.1 * px;
+  const levelEvery = 2.0 * px;
   const stone = (cx, cy, rx, ry, col) => {
     const x0 = Math.floor(cx - rx - 1), x1 = Math.ceil(cx + rx + 1), y0 = Math.floor(cy - ry - 1), y1 = Math.ceil(cy + ry + 1);
     const wob = r() * 6.28, wa = 0.12 + r() * 0.12;
     for (let yy = y0; yy <= y1; yy++) for (let xx = x0; xx <= x1; xx++) {
-      const dx = (xx - cx) / rx, dy = (yy - cy) / ry, a = Math.atan2(dy, dx), d = Math.hypot(dx, dy) * (1 + wa * Math.sin(a * 3 + wob));
+      const dx = (xx - cx) / rx, dy = (yy - cy) / ry, a = Math.atan2(dy, dx), d = Math.max(Math.abs(dx) * 0.75 + Math.abs(dy) * 0.45, Math.hypot(dx, dy) * 0.9) * (1 + wa * Math.sin(a * 3 + wob) + 0.08 * Math.sin(a * 7 + wob * 2));
       if (d > 1) continue;
       const x = (xx + S) % S, y = (yy + S) % S, i = y * S + x, g = fbm(n2, x / S * 128, y / S * 128, 2);
-      const dome = Math.sqrt(1 - d * d), lit = 0.92 + 0.1 * clamp01(-dy * 0.6 - dx * 0.2 + 0.4) * dome;   // a touch of top light
+      const dome = Math.sqrt(1 - d * d), lit = 0.96 + 0.04 * clamp01(-dy * 0.6 - dx * 0.2 + 0.4) * dome;   // a touch of top light
       const k = lit * (0.9 + (g - 0.5) * 0.25);
       alb[i * 3] = col[0] * k; alb[i * 3 + 1] = col[1] * k; alb[i * 3 + 2] = col[2] * k;
-      h[i] = 0.3 + dome * 0.7; rough[i] = 0.85;
+      h[i] = 0.3 + Math.min(1, dome * 2.2) * 0.45; rough[i] = 0.88;
     }
   };
-  const SC = [[0.6, 0.5, 0.4], [0.64, 0.53, 0.41], [0.56, 0.48, 0.41], [0.62, 0.5, 0.38], [0.58, 0.5, 0.44], [0.52, 0.46, 0.41], [0.68, 0.58, 0.47]];
+  const SC = [[0.64, 0.54, 0.41], [0.67, 0.57, 0.44], [0.62, 0.54, 0.43], [0.66, 0.55, 0.41], [0.6, 0.53, 0.43], [0.58, 0.52, 0.43], [0.7, 0.6, 0.47]];
   for (let band = 0; band < Math.ceil(S / levelEvery); band++) {
     const yb = band * levelEvery;
     // the brick levelling course (3 courses of brick)
-    for (let y = Math.floor(yb); y < Math.min(S, yb + 0.13 * px); y++) for (let x = 0; x < S; x++) {
-      const i = y * S + x, row = Math.floor((y - yb) / (0.067 * px)), f = ((y - yb) % (0.067 * px)) / (0.067 * px);
+    for (let y0 = Math.floor(yb); y0 < Math.min(S, yb + 0.13 * px); y0++) for (let x = 0; x < S; x++) {
+      if (fbm(n1, x / S * 5 + band, 3.7, 2) < 0.42) continue;   // the course breaks off where the rubble was rebuilt
+      const y = (y0 + Math.round((fbm(n1, x / S * 3, band * 1.7, 2) - 0.5) * 14) + S) % S;
+      const i = y * S + x, row = Math.floor((y0 - yb) / (0.067 * px)), f = ((y0 - yb) % (0.067 * px)) / (0.067 * px);
       const bi = Math.floor((x + row * 15) / (0.24 * px)), j = f < 0.25 || ((x + row * 15) % (0.24 * px)) < 2;
       const s = Math.sin(bi * 91.7 + row * 13.1) * 9137.1, br = s - Math.floor(s);
       if (j) { alb[i * 3] = 0.72; alb[i * 3 + 1] = 0.64; alb[i * 3 + 2] = 0.52; h[i] = 0.15; }
@@ -146,7 +155,7 @@ export function stoneTextures(S = 512) {
       for (let x = r() * 20; x < S + 20;) {
         const rx = (0.12 + r() * 0.22) * px, ry = Math.min(rowH * 0.5, rx * (0.5 + r() * 0.4));
         stone(x + rx, y + rowH * 0.5 + (r() - 0.5) * 6, rx, ry, SC[Math.floor(r() * SC.length)].map((c) => c * (0.92 + r() * 0.16)));
-        x += rx * 2 + 2 + r() * 6;
+        x += rx * 2 + 4 + r() * 9;
       }
       y += rowH + 2;
     }
@@ -231,13 +240,16 @@ export function openingTextures() {
     g.fillStyle = '#1c1209'; g.fillRect(x + CW / 2 - 1, y + 80, 2, CH - 80);
     for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 5; xx++) { g.fillStyle = '#16100a'; g.beginPath(); g.arc(x + 26 + xx * 19, y + 110 + yy * 18, 2, 0, 6.28); g.fill(); }
   }
-  { // the plaque: a pale stone tablet with a framed relief, under a small brick hood
+  { // the carved pediment over the door: a pointed gable of cut brick, a pale carved tympanum with a rosette and scrolls
     const [x, y] = origin(CELL.plaque);
-    g.fillStyle = '#9a7650'; g.fillRect(x + 8, y + 40, CW - 16, 150);
-    g.fillStyle = '#d9cdb6'; g.fillRect(x + 18, y + 54, CW - 36, 120);
-    g.strokeStyle = '#8f846f'; g.lineWidth = 3; g.strokeRect(x + 26, y + 62, CW - 52, 104);
-    g.fillStyle = '#a99c84'; g.beginPath(); g.arc(x + CW / 2, y + 112, 26, 0, 6.28); g.fill();
-    g.fillStyle = '#c4b89f'; g.beginPath(); g.arc(x + CW / 2, y + 112, 17, 0, 6.28); g.fill();
+    g.fillStyle = '#a27c55'; g.beginPath(); g.moveTo(x + 2, y + 200); g.lineTo(x + 2, y + 120); g.lineTo(x + CW / 2, y + 56); g.lineTo(x + CW - 2, y + 120); g.lineTo(x + CW - 2, y + 200); g.closePath(); g.fill();
+    g.fillStyle = '#c8b392'; g.beginPath(); g.moveTo(x + 14, y + 192); g.lineTo(x + 14, y + 126); g.lineTo(x + CW / 2, y + 74); g.lineTo(x + CW - 14, y + 126); g.lineTo(x + CW - 14, y + 192); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(80,58,38,.8)'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#9c8a6c'; g.beginPath(); g.arc(x + CW / 2, y + 140, 20, 0, 6.28); g.fill();
+    g.fillStyle = '#d6c6a8'; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; g.beginPath(); g.ellipse(x + CW / 2 + Math.cos(a) * 11, y + 140 + Math.sin(a) * 11, 6, 3, a, 0, 6.28); g.fill(); }
+    g.strokeStyle = 'rgba(90,70,48,.7)'; g.lineWidth = 3;
+    for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(x + CW / 2 + sd * 24, y + 160); g.bezierCurveTo(x + CW / 2 + sd * 40, y + 180, x + CW / 2 + sd * 46, y + 140, x + CW / 2 + sd * 34, y + 128); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 2, y + 196, CW - 4, 6);
   }
   { // a small square window, dark, in a brick frame
     const [x, y] = origin(CELL.square);
@@ -245,19 +257,33 @@ export function openingTextures() {
     dark(x + 26, y + 72, CW - 52, 116);
     g.fillStyle = 'rgba(70,45,25,.9)'; g.fillRect(x + CW / 2 - 2, y + 72, 4, 116);
   }
-  { // an arched niche window
+  { // an arched window of a tower: a deep brick reveal under a segmental arch, a timber lattice over the dark
     const [x, y] = origin(CELL.arch);
-    g.fillStyle = '#86664a'; archPath(x + 14, y + 20, CW - 28, CH - 40); g.fill();
-    g.fillStyle = '#120e0b'; archPath(x + 26, y + 34, CW - 52, CH - 64); g.fill();
+    g.fillStyle = '#7d5f42'; archPath(x + 10, y + 20, CW - 20, CH - 30); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.35)'; archPath(x + 10, y + 20, CW - 20, 40); g.fill();
+    g.fillStyle = '#100c09'; archPath(x + 24, y + 36, CW - 48, CH - 56); g.fill();
+    g.save(); archPath(x + 24, y + 36, CW - 48, CH - 56); g.clip(); g.strokeStyle = '#4e3520'; g.lineWidth = 3;
+    for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(x + 24 + k * (CW - 48) / 4, y + 30); g.lineTo(x + 24 + k * (CW - 48) / 4, y + CH); g.stroke(); }
+    for (let k = 1; k < 9; k++) { g.beginPath(); g.moveTo(x, y + 60 + k * 20); g.lineTo(x + CW, y + 60 + k * 20); g.stroke(); }
+    g.restore();
+    g.fillStyle = '#b89a76'; g.fillRect(x + 6, y + CH - 14, CW - 12, 8);
   }
-  { // a floodlight on a bracket: dark grey box
+  { // the two pointed brick hoods over the gate windows: pointed arches of cut brick with their spandrels, side by side
     const [x, y] = origin(CELL.flood);
-    g.fillStyle = '#2b2b2b'; g.fillRect(x + 20, y + 80, CW - 40, 90); g.fillStyle = '#555'; g.fillRect(x + 28, y + 90, CW - 56, 70);
+    g.fillStyle = '#a07b55'; g.fillRect(x, y + 60, CW, 136);
+    for (const cx of [x + CW * 0.27, x + CW * 0.73]) {
+      const hw = CW * 0.2;
+      g.fillStyle = '#7a5a3c'; g.beginPath(); g.moveTo(cx - hw, y + 196); g.lineTo(cx - hw, y + 140); g.quadraticCurveTo(cx - hw, y + 92, cx, y + 70); g.quadraticCurveTo(cx + hw, y + 92, cx + hw, y + 140); g.lineTo(cx + hw, y + 196); g.closePath(); g.fill();
+      g.fillStyle = '#5c4129'; g.beginPath(); g.moveTo(cx - hw + 7, y + 196); g.lineTo(cx - hw + 7, y + 142); g.quadraticCurveTo(cx - hw + 7, y + 102, cx, y + 84); g.quadraticCurveTo(cx + hw - 7, y + 102, cx + hw - 7, y + 142); g.lineTo(cx + hw - 7, y + 196); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(210,180,140,.35)'; g.lineWidth = 1.5; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(cx - hw + 3, y + 150 + k * 9); g.lineTo(cx + hw - 3, y + 150 + k * 9); g.stroke(); }
+    }
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x, y + 60, CW, 5);
   }
-  { // a park lantern: black glass box with a cap
+  { // a low blind arch in the curtain, its brick infill dark and eroded at the edges
     const [x, y] = origin(CELL.lantern);
-    g.fillStyle = '#151515'; g.fillRect(x + 40, y + 40, 48, 12); g.fillRect(x + 34, y + 52, 60, 6);
-    g.fillStyle = '#e9dcb8'; g.fillRect(x + 42, y + 60, 44, 70); g.fillStyle = '#151515'; g.fillRect(x + 62, y + 60, 4, 70); g.fillRect(x + 38, y + 130, 52, 8);
+    g.fillStyle = 'rgba(70,50,32,.85)'; archPath(x + 4, y + 30, CW - 8, CH - 34); g.fill();
+    g.fillStyle = 'rgba(38,27,18,.92)'; archPath(x + 14, y + 44, CW - 28, CH - 50); g.fill();
+    for (let k = 0; k < 120; k++) { g.fillStyle = `rgba(${60 + r() * 50 | 0},${42 + r() * 30 | 0},${26 + r() * 20 | 0},${0.3 + r() * 0.4})`; g.fillRect(x + 14 + r() * (CW - 28), y + 90 + r() * (CH - 100), 6 + r() * 10, 3); }
   }
   const map = toTex(c, true, ClampToEdgeWrapping);
   const cell = (k) => [(k % 4) / 4, 1 - (Math.floor(k / 4) + 1) / 2];
