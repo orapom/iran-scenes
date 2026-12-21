@@ -2,10 +2,12 @@
 // (Apasay's monument, AD 266), looking ENE across the city's ruin field to the palace complex (the sunken Temple
 // of Anahita, Shapur's cruciform hall, the north rampart) and through Tang-e Chogan, the gorge between the rounded
 // NE mountain and the folded SE mountain. A morning sun stands over the SE mountain, so the columns are lit from
-// the right; by night only the moon and a few village lights. Era 'today' only for now. Modules in ./bishapur/;
+// the right; by night only the moon and a few village lights. Two states: 'today' (the ruin) and 'complete' (as built under Shapur I,
+// ~270 AD); so far the temple builds both, the other parts stand as today in both until their own complete pass.
+// Explore mode: walk and fly over the whole site at true scale, down into the temple's court and its corridor. Modules in ./bishapur/;
 // the plan, measurements and references are in the work folder (PLAN.md, NOTES.md, refs/INDEX.md).
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Mesh, MeshStandardMaterial, InstancedMesh, SphereGeometry, Object3D } from 'three';
-import { CAM as C0, groundY, TPATCH } from './bishapur/site.js';
+import { CAM as C0, groundY, TPATCH, GRID } from './bishapur/site.js';
 import { stoneDetail, groundDetail, noiseTex, leafTex } from './bishapur/tex.js';
 import { stoneMat } from './bishapur/mats.js';
 import { land, river, trees, cover, fineGround, WIND } from './bishapur/landscape.js';
@@ -29,7 +31,7 @@ function build(ctx) {
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
   const stone = stoneDetail(512), groundT = groundDetail(1024), noise = noiseTex(512), leaf = leafTex(256); mark('tex');
-  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); scene.add(fineGround(TPATCH, 0.8, L.mat)); scene.add(river()); mark('land');
+  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); const FG = fineGround(TPATCH, 0.8, L.mat); scene.add(FG); scene.add(river()); mark('land');
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
@@ -45,11 +47,16 @@ function build(ctx) {
   // (the temple's blocks carry their own tones in vertex colours)
   const ashlar = stoneMat(stone, '#f2f0eb', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
   const plaster = stoneMat(stone, '#e4ddcd', { scale: 0.3, roughness: 0.95, amp: 0.5 });
-  scene.add(columns(colStone, colBase)); mark('columns');
+  const COL = columns(colStone, colBase); scene.add(COL); mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#ebe5d8', { scale: 1.5, roughness: 0.93, amp: 0.55 });
-  scene.add(city(rubbleStone, ctx.rng(2663))); mark('city');
-  scene.add(temple(ashlar)); scene.add(palace(rubble, plaster)); mark('monuments');
+  const CITY = city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
+  const era = ctx.era === 'complete' ? 'complete' : 'today';
+  const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
+  // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
+  // after the scene's update)
+  const prevBR = scene.onBeforeRender;
+  scene.onBeforeRender = (r, s, cam, rt) => { if (!rt) TIN.visible = cam.position.distanceTo(TPOS) < 90; prevBR.call(scene, r, s, cam, rt); }; const P = palace(rubble, plaster); scene.add(P); mark('monuments');
 
   // village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
   const lampG = new SphereGeometry(0.5, 6, 4), lampM = new MeshStandardMaterial({ color: 0x000000, emissive: new Color(1.0, 0.72, 0.42), emissiveIntensity: 0, fog: true });
@@ -83,6 +90,18 @@ function build(ctx) {
   return {
     camera: CAM,
     sky: { ndc: SUN_NDC },
+    // explore mode (src/explore.js): the site from the columns to the palace and the museum by the river, the grid
+    // laid on the palace grid (so its cells line up with the temple's doors and corridor); the ground the land, the temple's fine patch and its floors, corridor and
+    // stair; the ruins, the columns and the temple's walls solids (the corridor's vault is over the head, so it stays
+    // open; the wall tops over it cannot be walked on, only flown over)
+    explore: {
+      bounds: [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -280], [470, -420], [330, -420], [140, -230]],
+      turn: GRID, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2,   // (the grid's cell is ~0.2 m over the whole site: a slimmer body so the 1.14 m doors and the 1.1 m corridor pass)
+      ground: [...L.meshes, FG, T.getObjectByName('temple-ground')].filter(Boolean),
+      solids: () => { TIN.visible = true; return [COL, CITY, P, T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
+      fly: { maxY: 90, up: 18 },
+      debug: /[?&]debug=1/.test(location.search),
+    },
     flock: { yMin: 40, yMax: 90, zMin: -120, zMax: -20 },
     update(t, dt, camera) {
       WIND.value = t;
@@ -109,4 +128,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'bishapur', eras: ['today'], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build };
+export default { id: 'bishapur', eras: ['today', 'complete'], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build };

@@ -191,15 +191,17 @@ export function groundY(x, z) {
   // the temple's pit (turned with the grid; rebuilt in the temple's pass 1): under the court and the walls (outer
   // square 20.4 m) the ground sinks below the paving; round the walls a walk ~3.4 m over the court floor (the walls
   // stand ~3.6-4 m over it: f244's visitor, b009), then the pit's sides rise to the field (b066, b024: the court's rim
-  // near the field's level); the stair trench along the SE wall (f038). The temple's fine ground patch draws this.
+  // near the field's level); the stair corridor's trench off the SE wall (f266, f038). The temple's fine ground patch draws this.
   const c = Math.cos(GRID), s = Math.sin(GRID), lx = (x - ANAHITA.x) * c - (z - ANAHITA.z) * s, lz = (x - ANAHITA.x) * s + (z - ANAHITA.z) * c;
   const m = Math.max(Math.abs(lx), Math.abs(lz));
   if (m < TPIT.edge + TPIT.rise) {
     const TF = ANAHITA.floor, ter = TF + TPIT.walk + (fbm(x * 0.4, z * 0.4, 2) - 0.5) * 0.12;
     let p;
-    if (m < 9.5) p = TF - 0.5;
+    if (m < 9.95) p = TF - 0.5;   // under the court, the corridor and the outer skin (its face runs down to the floor)
     else { const k = Math.min(1, Math.max(0, (m - TPIT.edge) / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k); }
-    if (lz > 9.5 && lz < 12.1 && lx > 1.0 && lx < 8.6) p = TF - 0.3;
+    // the stair corridor's open trench at right angles to the SE wall (temple/plan.js STAIR: x 2.6, 1.15 m wide; cut
+    // from the outer face to the top step at ~14.4 m; over the vault the stone cover in temple/stair.js stands in for it)
+    if (lz > 9.9 && lz < 14.6 && lx > 1.35 && lx < 3.85) p = TF - 0.3;
     h = p;
   }
   return h;
