@@ -1,0 +1,14 @@
+<!-- Codex review, from the work folder (dowlatabad-garden/CODEX.md), file date 2026-12-16 -->
+
+**SCORE: realism 5/10, accuracy 6/10.**
+
+1. The central window reads as a flat-topped rainbow fan, especially on the night phone frame. The exterior close-up shows a pointed arch, heavy timber divisions, and fine star lattice. The lit view shows rosettes. Rebuild the arch and timberwork, then reduce the glass brightness. **High.** [w22.jpg](places/dowlatabad-garden/refs/w22.jpg), [w02.jpg](places/dowlatabad-garden/refs/w02.jpg)
+2. The pavilion looks narrow beneath the tower. Its outer bays are squeezed behind foliage on desktop and barely read on phone. The frontal photo shows broad angled wings, deep vaulted bays, pale trim, and fine railings. Widen the visible wings and model the vaults and railings. **High.** [c37.jpg](places/dowlatabad-garden/refs/c37.jpg)
+3. The windcatcher slots read as smooth black strips by day and pale solid panels at night. The close-up shows deep brick channels, horizontal crosspieces, lobed openings, and a stepped cornice. Model those profiles and retain shadow inside the channels under night lighting. **High.** [w04.jpg](places/dowlatabad-garden/refs/w04.jpg)
+4. The near trees have smooth, banded trunks and repeated umbrella crowns. The garden photos show rough pine bark, irregular needle masses, and clipped hedges lining the approach. Vary trunk lean, branching, and crown shape. Run continuous hedges along the approach, opening the planting near the pavilion. **High.** [c07.jpg](places/dowlatabad-garden/refs/c07.jpg), [c36.jpg](places/dowlatabad-garden/refs/c36.jpg)
+5. At night, the side openings flatten into amber patches and the garden edges disappear. The night photos show shadowed recesses, lit trunks, and distinct lamp reflections along both sides of the pool. Break up the façade wash and direct the path lights onto nearby foliage and water. **High.** [w47.jpg](places/dowlatabad-garden/refs/w47.jpg), [w07.jpg](places/dowlatabad-garden/refs/w07.jpg)
+6. The foreground jets merge into a bright dotted line over dark mirror water. The fountain close-up shows rounded stone heads, a broad splash, and a visible golden pool bed. Model the heads, vary jet heights, and reveal the bed in sunlit shallows. **High.** [c29.jpg](places/dowlatabad-garden/refs/c29.jpg)
+
+**FACTS:** The shallow stone basin directly below the central window is missing. Restore it across the paved gap at the head of the main pool. [c34.jpg](places/dowlatabad-garden/refs/c34.jpg)
+
+**KEEP:** The centered pool–pavilion–windcatcher axis, the pavilion reflection in the phone framing, and full clearance around the sun and moon.

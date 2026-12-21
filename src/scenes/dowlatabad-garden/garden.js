@@ -66,8 +66,17 @@ export function garden(U, stoneTex) {
   cope.push(box(-hw - 0.02, -hw + 0.01, POOL.water - 0.5, POOL.top, z1, z0), box(hw - 0.01, hw + 0.02, POOL.water - 0.5, POOL.top, z1, z0));
   cope.push(box(-hw, hw, POOL.water - 0.5, POOL.top, z1 - 0.01, z1 + 0.01));
   // the fountain heads: a small round stone basin-post just above the water, a bronze nozzle
+  // (c34, w47): a pale rounded stone head, egg-shaped, standing a hand above the water
   for (const z of FOUNTAINS) {
-    cope.push(new CylinderGeometry(0.07, 0.1, 0.3, 10).translate(0, POOL.water - 0.08, z).toNonIndexed());
+    cope.push(new CylinderGeometry(0.12, 0.15, 0.3, 12, 1).translate(0, POOL.water - 0.02, z).toNonIndexed());
+    const hd = new SphereGeometry(0.12, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); hd.scale(1, 1.5, 1); cope.push(hd.translate(0, POOL.water + 0.13, z).toNonIndexed());
+  }
+  // the shallow stone basin before the orsi, across the paved gap at the head of the pool (c34): a low kerb of
+  // pale stone round a sheet of water a hand deep, its own jet in the middle
+  {
+    const bx = 3.6, bz0 = ZF + 2.4, bz1 = ZF + 4.6, k = 0.22, h = 0.28;
+    cope.push(box(-bx, bx, -0.02, h, bz0, bz0 + k), box(-bx, bx, -0.02, h, bz1 - k, bz1), box(-bx, -bx + k, -0.02, h, bz0, bz1), box(bx - k, bx, -0.02, h, bz0, bz1));
+    cope.push(box(-bx + k, bx - k, -0.02, 0.06, bz0 + k, bz1 - k));
   }
   cope.push(...kerbs);
   const copeMat = new MeshStandardMaterial({ color: 0xe3d8c4, roughness: 0.75, metalness: 0, map: stoneTex.map, normalMap: stoneTex.normalMap });
@@ -77,22 +86,22 @@ export function garden(U, stoneTex) {
   const copeMesh = new Mesh(cg, copeMat); copeMesh.castShadow = copeMesh.receiveShadow = true; parts.cope = copeMesh;
 
   // the jets: a thin column of water and its falling crown (a bell of drops), translucent, flickering
-  const jetG = new CylinderGeometry(0.008, 0.022, 1.15, 6, 1, true).translate(0, 0.575, 0).toNonIndexed();
+  const jetG = new CylinderGeometry(0.012, 0.03, 0.5, 6, 1, true).translate(0, 0.25, 0).toNonIndexed();
   const jetMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, side: DoubleSide });
   const jets = new InstancedMesh(jetG, jetMat, FOUNTAINS.length);
-  FOUNTAINS.forEach((z, i) => { o.position.set(0, POOL.water + 0.12, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); jets.setMatrixAt(i, o.matrix); });
+  FOUNTAINS.forEach((z, i) => { o.position.set(0, POOL.water + 0.28, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); jets.setMatrixAt(i, o.matrix); });
   parts.jets = jets;
   // the drops: each jet throws a spray that falls back in a loose crown (points on parabolas, moved every frame)
   const ND = 70, dropPos = new Float32Array(FOUNTAINS.length * ND * 3), dr = rng(31), drops = [];
-  for (let f = 0; f < FOUNTAINS.length; f++) for (let k = 0; k < ND; k++) drops.push({ z: FOUNTAINS[f], a: dr() * 6.28, v: 0.25 + dr() * 0.35, up: 4.3 + dr() * 0.6, ph: dr() });
+  for (let f = 0; f < FOUNTAINS.length; f++) for (let k = 0; k < ND; k++) drops.push({ z: FOUNTAINS[f], a: dr() * 6.28, v: 0.35 + dr() * 0.6, up: 2.6 + dr() * 1.0, ph: dr() });
   const dropG = new BufferGeometry(); dropG.setAttribute('position', new Float32BufferAttribute(dropPos, 3));
   const dc = document.createElement('canvas'); dc.width = dc.height = 32; const dg = dc.getContext('2d'), dgr = dg.createRadialGradient(16, 16, 0, 16, 16, 16);
   dgr.addColorStop(0, 'rgba(255,255,255,1)'); dgr.addColorStop(0.4, 'rgba(255,255,255,.5)'); dgr.addColorStop(1, 'rgba(255,255,255,0)'); dg.fillStyle = dgr; dg.fillRect(0, 0, 32, 32);
   const dropT = new CanvasTexture(dc);
-  const dropMat = new PointsMaterial({ map: dropT, size: 0.09, sizeAttenuation: true, transparent: true, depthWrite: false, color: 0xf4f8f8, opacity: 0.85 });
+  const dropMat = new PointsMaterial({ map: dropT, size: 0.07, sizeAttenuation: true, transparent: true, depthWrite: false, color: 0xf4f8f8, opacity: 0.85 });
   const dropPts = new Points(dropG, dropMat); dropPts.frustumCulled = false; parts.drops = dropPts;
   // foam rings where the drops fall
-  const ringG = new TorusGeometry(0.3, 0.03, 4, 20); ringG.rotateX(Math.PI / 2);
+  const ringG = new TorusGeometry(0.45, 0.05, 4, 20); ringG.rotateX(Math.PI / 2);
   const ringMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false });
   const rings = new InstancedMesh(ringG, ringMat, FOUNTAINS.length);
   FOUNTAINS.forEach((z, i) => { o.position.set(0, POOL.water + 0.01, z); o.updateMatrix(); rings.setMatrixAt(i, o.matrix); });
@@ -176,7 +185,7 @@ export function garden(U, stoneTex) {
       // each drop: thrown up at speed `up`, drifting out at `v`, on a 0.95 s cycle
       const P = dropG.attributes.position.array;
       for (let i = 0; i < drops.length; i++) {
-        const d = drops[i], T = ((t * 1.05 + d.ph) % 1) * 0.95, y = POOL.water + 0.1 + d.up * T - 4.9 * T * T, r = d.v * T;
+        const d = drops[i], T = ((t * 1.4 + d.ph) % 1) * 0.75, y = POOL.water + 0.3 + d.up * T - 4.9 * T * T, r = d.v * T;
         P[i * 3] = Math.cos(d.a) * r; P[i * 3 + 1] = Math.max(POOL.water, y); P[i * 3 + 2] = d.z + Math.sin(d.a) * r;
       }
       dropG.attributes.position.needsUpdate = true;
@@ -203,16 +212,15 @@ export function plants() {
   for (const s of [-1, 1]) for (let k = 0; k < 16; k++) L.push({ kind: 'bush', x: s * R(10, 26), y: -0.1, z: R(-46, 8), h: R(1.6, 3.4), tint: [0.12 + R(0, 0.03), 0.18 + R(0, 0.03), 0.08], wk: R(0.8, 1.2), flowers: r() < 0.08 ? 'red' : false });
   // the beds near the camera: shrubs, pomegranates and vines thick enough to hide the soil
   for (const s of [-1, 1]) for (let k = 0; k < 20; k++) L.push({ kind: 'bush', x: s * R(9.2, 22), y: -0.1, z: R(-24, 10), h: R(1.2, 2.6), tint: [0.11 + R(0, 0.03), 0.17 + R(0, 0.03), 0.075], wk: R(0.9, 1.3), flowers: r() < 0.06 ? 'red' : false });
-  // the two great pines that frame the pavilion
-  L.push({ kind: 'eldar', x: -12.2, y: 0, z: -27, h: 25, tint: pine(), lean: [0.02, 0.0], side: 0, branches: 8, pad: 1.35, girth: 1.3 });
-  L.push({ kind: 'eldar', x: 14.2, y: 0, z: -31, h: 22, tint: pine(), lean: [-0.05, 0.02], side: 0, branches: 7, pad: 1.25, girth: 1.25 });
-  // pines in loose rows along the walks, near and far, with tall bare trunks
+  // the two great pines that frame the view (x01, c37): the left one near, its crown over the top-left of the frame;
+  // the right one taller, its bare trunk leaning in and its flat crown over the right walk
+  L.push({ kind: 'eldar', x: -12.0, y: 0, z: -6, h: 24, tint: pine(), lean: [0.03, 0.0], side: 0, branches: 8, pad: 1.35, girth: 1.3 });
+  L.push({ kind: 'eldar', x: 13.0, y: 0, z: -14, h: 25, tint: pine(), lean: [-0.07, 0.02], side: -1, branches: 7, pad: 1.3, girth: 1.25 });
+  // no colonnade of pines along the walks (owner's review 22 Dec, x01): a few more pines stand back in the beds, well
+  // out from the walks, so the chamfered faces and the sky round the tower stay open
   for (const s of [-1, 1]) {
-    for (let z = -2 + R(0, 3); z > -40; z -= R(9, 13)) {
-      if (Math.abs(z + 27) < 4.5 || Math.abs(z + 31) < 4.5) continue;
-      L.push({ kind: 'eldar', x: s * R(11.5, 15), y: 0, z, h: R(19, 25), tint: pine(), lean: [s * R(-0.06, 0.08), R(-0.04, 0.04)], side: -s * (r() < 0.5 ? 1 : 0), branches: 6, pad: R(1.0, 1.25) });
-    }
-    for (let k = 0; k < 6; k++) L.push({ kind: 'eldar', x: s * R(16, 34), y: 0, z: R(-60, 6), h: R(18, 25), tint: pine(), lean: [R(-0.06, 0.06), R(-0.05, 0.05)], branches: 6, pad: R(1, 1.2) });
+    for (const [x, z, h] of [[19, -24, 21], [24, 2, 22], [21, -60, 23]]) L.push({ kind: 'eldar', x: s * (x + R(-1, 1)), y: 0, z: z + R(-2, 2), h: h + R(-1.5, 1.5), tint: pine(), lean: [s * R(-0.04, 0.06), R(-0.03, 0.03)], side: -s * (r() < 0.5 ? 1 : 0), branches: 6, pad: R(1.0, 1.2) });
+    for (let k = 0; k < 3; k++) L.push({ kind: 'eldar', x: s * R(26, 36), y: 0, z: R(-60, 6), h: R(18, 25), tint: pine(), lean: [R(-0.06, 0.06), R(-0.05, 0.05)], branches: 6, pad: R(1, 1.2) });
     // behind the pavilion: tall pines over the wings
     for (let k = 0; k < 4; k++) L.push({ kind: 'eldar', x: s * R(14, 36), y: 0, z: R(-80, -52), h: R(20, 26), tint: pine(), lean: [R(-0.05, 0.05), R(-0.05, 0.05)], branches: 6, pad: R(1, 1.25) });
     // broad trees in the far back (mulberry, plane, elm)
@@ -220,8 +228,9 @@ export function plants() {
   }
   // a band of shrubs and young cypresses before the far side walls
   for (const s of [-1, 1]) for (let k = 0; k < 12; k++) L.push({ kind: 'cypress', x: s * R(26, 62), y: -0.1, z: R(-70, 5), h: R(7, 13), tint: [0.12, 0.18, 0.1], wk: R(0.9, 1.3) });
-  // the cypresses either side of the pavilion: spires of different heights, some in pairs
-  for (const [x, z, h] of [[-10.6, -41.5, 13], [-12.4, -44, 10.5], [-14.8, -41, 15], [-17.5, -45.5, 12], [10.8, -42, 12.5], [12.6, -40, 9.5], [15.6, -43.5, 14.5], [18.8, -41.5, 11], [-21, -38, 12], [21.5, -37, 13]]) {
+  // the cypresses: none before the chamfered faces (c37); dark spires beyond the side wings and along the right
+  // walk's outer bed (x01 right), some in pairs
+  for (const [x, z, h] of [[-21.5, -47, 13], [-23.5, -44, 10.5], [-19.5, -41, 15], [-25, -50, 12], [20.5, -45, 12.5], [22.6, -42, 9.5], [18.6, -38.5, 14.5], [24.8, -48.5, 11], [-21, -33, 12], [17.6, -29, 13], [18.4, -20, 11.5], [-18.5, -18, 12]]) {
     L.push({ kind: 'cypress', x, y: 0, z, h, tint: [0.11, 0.17, 0.1], wk: R(0.85, 1.15) });
   }
   return L;

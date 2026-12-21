@@ -10,12 +10,14 @@
 //
 // Frame: x east (right), y up, z toward the camera; the front face at z = ZF.
 import {
-  Shape, Path, ExtrudeGeometry, ShapeGeometry, BoxGeometry, CylinderGeometry, LatheGeometry, PlaneGeometry, BufferGeometry, Float32BufferAttribute,
+  Shape, Path, ExtrudeGeometry, ShapeGeometry, BoxGeometry, CylinderGeometry, CircleGeometry, MeshBasicMaterial, LatheGeometry, PlaneGeometry, BufferGeometry, Float32BufferAttribute,
   Mesh, Group, MeshStandardMaterial, InstancedMesh, Object3D, Color, Vector2, DoubleSide, CanvasTexture, SRGBColorSpace,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
-import { kahgelTextures, KAH_M, latticeTexture, orsiTextures } from './tex.js';
+import { kahgelTextures, KAH_M, latticeTexture } from './tex.js';
+import { build as buildOrsi, persianArch, ORSI } from './orsi.js';
+import { build as buildInterior } from './interior.js';
 
 export const ZF = -46;                 // the front face
 export const HB = 10.6;                // parapet top
@@ -128,7 +130,7 @@ export function pavilion(U, noise) {
   const G = new Group();
   const kah = kahgelTextures(512, 401);
   const mat = kahgelMaterial(kah, U, noise);
-  const parts = [], glassParts = [], rails = [];
+  const parts = [], glassParts = [], rails = [], trim = [];
   const D = 0.55;   // wall slab depth
 
   // the octagon's faces: [centre x, centre z, normal x, normal z, length, layout]
@@ -139,8 +141,9 @@ export function pavilion(U, noise) {
     { cx: 0, cz: ZF, nx: 0, nz: 1, L: FW, lay: (o) => {
       // three bays measured from the photos: side panels at -7.8..-3.9 (arch centre -5.95), centre -3.3..3.3
       sideBay(-5.95, o); sideBay(5.95, o);
-      const cw = 5.9, cp = archPts(-cw / 2, cw / 2, 0.35, 7.0, 14, 0.17);
-      o.holes.push(cp); o.recess.push({ pts: cp, d: 0.62, kind: 'orsi' }); o.orsi = { w: cw, spring: 7.0, pts: cp };
+      // the orsi's arch (c37): 6.1 m wide, springing at 6.6 m, apex 8.9 m, a blunt pointed (four-centred) head
+      const cp = persianArch(-ORSI.w / 2, ORSI.w / 2, ORSI.base, ORSI.spring, ORSI.apex - ORSI.spring);
+      o.holes.push(cp); o.recess.push({ pts: cp, d: 0.62, kind: 'orsi' }); o.orsi = true;
       o.ribs.push(...frameRect(-3.3, 3.3, 0.35, SB.top));
       // the spandrel roundels' borders: a thin second frame inside the centre panel's top
       o.ribs.push(box(-3.17, 3.17, 8.95, 9.04, 0, 0.025));
@@ -154,7 +157,6 @@ export function pavilion(U, noise) {
     ...[-1, 1].map((s) => ({ cx: s * (FW / 2 + CH * s2 / 2), cz: ZF - CH * s2 * 1.5 - SIDE, nx: s * s2, nz: -s2, L: CH, lay: () => {} })),
     { cx: 0, cz: ZF - CH * s2 * 2 - SIDE, nx: 0, nz: -1, L: FW, lay: () => {} },
   ];
-  let orsiXf = null;
   for (const f of faces) {
     const o = buildFace(f.L, HB, f.lay), xf = f;
     const outer = rect(-f.L / 2 - 0.02, f.L / 2 + 0.02, -0.3, HB - 0.4);
@@ -172,20 +174,25 @@ export function pavilion(U, noise) {
         parts.push(finish(box(c - 0.55, c + 0.55, 0.35, 2.6, -r.d - 0.02, -r.d + 0.01), xf, () => 0.06, 0.6));
       }
     }
-    if (o.ribs.length) parts.push(finish(mergeGeometries(o.ribs), xf, () => 1.12));
+    if (o.ribs.length) trim.push(finish(mergeGeometries(o.ribs), xf, () => 1));
     for (const r of o.rails) rails.push({ ...r, xf });
     // cornice: a band proud of the wall under the parapet, and a thin moulding; the parapet's coping
     parts.push(finish(mergeGeometries([box(-f.L / 2 - 0.05, f.L / 2 + 0.05, HB - 0.55, HB - 0.1, -0.2, 0.07), box(-f.L / 2 - 0.08, f.L / 2 + 0.08, HB - 0.1, HB, -0.4, 0.1), box(-f.L / 2, f.L / 2, HB - 0.62, HB - 0.55, -0.2, 0.03)]), xf, (u, y) => (y < HB - 0.5 ? 0.9 : 1.05)));
-    if (o.orsi) orsiXf = { xf, ...o.orsi };
   }
   // corner piers to close the joints between faces
   const corners = [[-FW / 2, ZF], [FW / 2, ZF], [-(FW / 2 + CH * s2), ZF - CH * s2], [FW / 2 + CH * s2, ZF - CH * s2], [-(FW / 2 + CH * s2), ZF - CH * s2 - SIDE], [FW / 2 + CH * s2, ZF - CH * s2 - SIDE], [-FW / 2, ZF - 2 * CH * s2 - SIDE], [FW / 2, ZF - 2 * CH * s2 - SIDE]];
   for (const [x, z] of corners) parts.push(finish(new CylinderGeometry(0.33, 0.33, HB - 0.1, 8).translate(0, (HB - 0.1) / 2 - 0.3, 0).toNonIndexed(), { cx: x, cz: z - 0.25, nx: 0, nz: 1 }, () => 1));
   // the roof slab (unseen) and the stone plinth all round
-  { const g = new CylinderGeometry(1, 1, 0.5, 8, 1); g.rotateY(Math.PI / 8); g.scale(FW / 2 + CH * s2 + 0.2, 1, (2 * CH * s2 + SIDE) / 2 / Math.cos(Math.PI / 8) + 0.2); parts.push(finish(g.translate(0, HB - 0.5, ZF - CH * s2 - SIDE / 2).toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 0.9)); }
+  // (open below: from inside the hall the windcatcher's shaft is seen rising through it)
+  { const sx = FW / 2 + CH * s2 + 0.2, sz = (2 * CH * s2 + SIDE) / 2 / Math.cos(Math.PI / 8) + 0.2, cz = ZF - CH * s2 - SIDE / 2;
+    const g = new CylinderGeometry(1, 1, 0.5, 8, 1, true); g.rotateY(Math.PI / 8); g.scale(sx, 1, sz); parts.push(finish(g.translate(0, HB - 0.5, cz).toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 0.9));
+    const c = new CircleGeometry(1, 8, Math.PI / 8); c.rotateX(-Math.PI / 2); c.scale(sx, 1, sz); parts.push(finish(c.translate(0, HB - 0.25, cz).toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 0.9)); }
 
   const geo = mergeGeometries(parts);
   const body = new Mesh(geo, mat); body.castShadow = body.receiveShadow = true; G.add(body);
+  // the bay frames: thin borders of pale lime plaster, near white against the buff kahgel (c34, c37)
+  const trimMat = kahgelMaterial(kah, U, noise, 'dg-trim'); trimMat.color.setRGB(1.32, 1.3, 1.24);
+  const tm = new Mesh(mergeGeometries(trim), trimMat); tm.castShadow = tm.receiveShadow = true; G.add(tm);
 
   // ---- the plinth (stone), the platform and step before the orsi
   const stoneMat = new MeshStandardMaterial({ color: 0xb7a58a, roughness: 0.8, metalness: 0, map: kah.map, normalMap: kah.normalMap });
@@ -196,7 +203,7 @@ export function pavilion(U, noise) {
     pl.push(finish(g, f, () => 1));
   }
   pl.push(finish(mergeGeometries([box(-3.4, 3.4, 0, 0.35, 0, 1.3), box(-3.0, 3.0, 0, 0.18, 1.3, 1.85)]), faces[0], () => 1));
-  const plinth = new Mesh(mergeGeometries(pl), stoneMat); plinth.receiveShadow = plinth.castShadow = true; G.add(plinth);
+  const plinth = new Mesh(mergeGeometries(pl), stoneMat); plinth.receiveShadow = plinth.castShadow = true; G.add(plinth); G.userData.plinth = plinth;
 
   // ---- balustrades: lattice panels with a top rail of plaster
   const lt = latticeTexture();
@@ -213,18 +220,22 @@ export function pavilion(U, noise) {
   const lat = new Mesh(latGeo, latMat); lat.castShadow = true; lat.receiveShadow = true; G.add(lat);
   const rail = new Mesh(mergeGeometries(rg), mat); rail.castShadow = true; G.add(rail);
 
-  // ---- the orsi
+  // ---- the orsi (orsi.js): lattice and coloured glass in a timber frame, set in the middle arch of the front
   {
-    const { xf, w, spring, pts } = orsiXf, H = archApex(w, spring, 0.17);
-    const tx = orsiTextures(w, H, spring, (a, b, c, d) => archPts(a, b, c, d, 14, 0.17));
-    const sg = new ShapeGeometry(shapeOf(pts.map(([u, y]) => [u, y]))).toNonIndexed();
-    const p = sg.attributes.position, uv = new Float32Array(p.count * 2);
-    for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + w / 2) / w; uv[i * 2 + 1] = p.getY(i) / H; }
-    sg.setAttribute('uv', new Float32BufferAttribute(uv, 2)); sg.translate(0, 0, -0.6);
-    const g2 = finish(sg, xf, () => 1); { const u2 = g2.attributes.uv; for (let i = 0; i < u2.count; i++) u2.setXY(i, uv[i * 2], uv[i * 2 + 1]); }
-    const om = new MeshStandardMaterial({ map: tx.map, emissiveMap: tx.glow, emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.35, metalness: 0.0 });
-    const orsi = new Mesh(g2, om); orsi.receiveShadow = true; G.add(orsi);
-    G.userData.orsiMat = om;
+    const O = buildOrsi({ U, litPatch }); O.group.position.set(0, 0, ZF); G.add(O.group);
+    G.userData.orsiMat = O.glassMat;
+    // explore: the middle lower sash is the door (w22 shows it open); the glass and timber let the walker through
+    // there, and two hidden panels stand in for the side sashes and the lights above the door
+    O.group.traverse((m) => { if (m.isMesh) m.userData.noCollide = true; });
+    const bl = new MeshBasicMaterial({ colorWrite: false, depthWrite: false }), m1 = ORSI.w / 6 + 0.07;
+    for (const [a, b, y0, y1] of [[-ORSI.w / 2, -m1, ORSI.base, ORSI.apex], [m1, ORSI.w / 2, ORSI.base, ORSI.apex], [-m1, m1, ORSI.transom - 0.1, ORSI.apex]]) {
+      const g = new BoxGeometry(b - a, y1 - y0, 0.1); g.translate((a + b) / 2, (y0 + y1) / 2, ZF - 0.6); G.add(new Mesh(g, bl));
+    }
+  }
+  // ---- inside: the talar behind the orsi and the octagonal hall under the windcatcher (interior.js)
+  {
+    const I = buildInterior({ U, litPatch }); I.group.position.set(0, 0, ZF); G.add(I.group);
+    G.userData.interior = I;
   }
 
   // ---- the low wings behind, left and right: an arcade of pointed arches, 6.5 m high
@@ -255,7 +266,7 @@ export function pavilion(U, noise) {
   // ---- the windcatcher
   const T = tower(U, mat, kah);
   G.add(T.group);
-  return { group: G, mat, orsiMat: G.userData.orsiMat, poleMat: T.poleMat };
+  return { group: G, mat, orsiMat: G.userData.orsiMat, poleMat: T.poleMat, plinth: G.userData.plinth, interior: G.userData.interior };
 }
 
 // ------------------------------------------------------------------------------------------- the windcatcher
@@ -279,6 +290,8 @@ function tower(U, mat, kah) {
     parts.push(finish(slab(rect(-side / 2 - 0.02, side / 2 + 0.02, RING, VT), slots, 0.35), xf, (u, y, w) => (w < -0.01 ? 0.55 : 1)));
     // the slot's sill: a little sloping ledge
     for (const c of [-0.47, 0.47]) parts.push(finish(box(c - sw / 2, c + sw / 2, RING + 0.45, RING + 0.55, -0.35, 0.06), xf, () => 0.95));
+    // the crosspieces: timber-and-brick bars across each slot every ~1.2 m, set back in the channel (w04, c34)
+    for (const c of [-0.47, 0.47]) for (let y = RING + 1.7; y < VT - 2.2; y += 1.2) parts.push(finish(box(c - sw / 2, c + sw / 2, y, y + 0.09, -0.3, -0.18), xf, () => 0.55));
     // the crown: a band of three small pointed niches and the cornice
     const nich = [-0.62, 0, 0.62].map((c) => archPts(c - 0.2, c + 0.2, VT + 0.22, VT + 0.82, 6, 0.25));
     parts.push(finish(slab(rect(-side / 2 - 0.02, side / 2 + 0.02, VT, TOP - 0.45), nich, 0.3), xf, () => 1));
@@ -292,10 +305,10 @@ function tower(U, mat, kah) {
   {
     const core = new CylinderGeometry(RA - 0.55, RA - 0.55, VT - RING, 8, 1, true); core.rotateY(Math.PI / 8); core.translate(TX, (RING + VT) / 2, TZ);
     const n = core.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), n.getY(i), -n.getZ(i));
-    inner.push(finish(core.toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 0.22, 1.0));
+    inner.push(finish(core.toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 0.16, 0.3));
     for (let k = 0; k < 4; k++) {
       const b = new BoxGeometry(2 * RA - 0.5, VT - RING, 0.12); b.rotateY(k * Math.PI / 4); b.translate(TX, (RING + VT) / 2, TZ);
-      inner.push(finish(b.toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 0.3, 0.7));
+      inner.push(finish(b.toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 0.24, 0.2));
     }
     const cap = new CylinderGeometry(RA + 0.1, RA + 0.1, 0.3, 8); cap.rotateY(Math.PI / 8); cap.translate(TX, TOP - 0.15, TZ); inner.push(finish(cap.toNonIndexed(), { cx: 0, cz: 0, nx: 0, nz: 1 }, () => 1));
   }
@@ -363,7 +376,7 @@ function latDomeMat(U) {
 // stains and darker repairs at the scale of metres, rain runs under every ledge, a damp, dusty band at the foot;
 // by night the floodlights: warm fans thrown up from the ground at each pier, the porches and recesses lit warm from
 // inside, the tower washed blue-violet (pink at its foot) as in the night photos.
-function kahgelMaterial(kah, U, noise) {
+function kahgelMaterial(kah, U, noise, key = 'dg-kahgel') {
   const m = new MeshStandardMaterial({ map: kah.map, normalMap: kah.normalMap, normalScale: new Vector2(0.8, 0.8), roughness: 0.92, metalness: 0, vertexColors: true });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uLamp: U.uLamp, uLampCol: U.uLampCol, uNight: U.uNight, tNoise: { value: noise }, uTower: { value: new Vector2(TOWER.x, TOWER.z) } });
@@ -402,13 +415,15 @@ function kahgelMaterial(kah, U, noise) {
           warm += vec3(1.0, 0.62, 0.3) * vGlow * 1.3;
           // the windcatcher: pink-violet low, blue-violet up the vent stage, brightest on the side toward the garden
           float hy = clamp((vWq.y - 10.6) / 23.0, 0.0, 1.0);
-          vec3 tc = mix(vec3(0.72, 0.52, 1.1), vec3(0.42, 0.55, 1.3), smoothstep(0.1, 0.55, hy));
+          vec3 tc = mix(vec3(0.78, 0.55, 1.0), vec3(0.3, 0.45, 1.35), smoothstep(0.15, 0.5, hy));
           float face = 0.55 + 0.45 * max(0.0, vNw.z);
           vec3 tw = tc * (0.55 + 0.5 * smoothstep(0.45, 0.85, hy)) * face * gAO + vec3(0.55, 0.7, 1.6) * vGlow * 1.6;
-          totalEmissiveRadiance += diffuseColor.rgb * mix(warm, tw, isTower) * uLamp * 1.05;
+          // the floodlit kahgel reads pale cream-gold, not orange (w47): the lit colour is the albedo drawn toward its grey
+          vec3 alb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))) * vec3(1.08, 1.0, 0.86), 0.45 * (1.0 - isTower));
+          totalEmissiveRadiance += alb * mix(warm, tw, isTower) * uLamp * 1.05;
         }`);
   };
-  m.customProgramCacheKey = () => 'dg-kahgel';
+  m.customProgramCacheKey = () => key;
   return m;
 }
 
