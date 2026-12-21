@@ -70,8 +70,8 @@ Shared things (people, birds, fish, sky, clouds) come from `src/lib/`; improve t
 - Older scenes are brought to this rule during their next pass; don't move code another session is working on.
 
 ### Every scene walkable, the whole place, better each pass (owner's rule, 22 Dec 2026)
-- Every scene is walkable (explore mode, `src/explore.js`: return `explore` from build()): you can leave the set view,
-  walk and climb through the place at true scale, and fly back. The opening view stays the classic photo viewpoint.
+- Every scene is walkable, flyable and explorable (explore mode, `src/explore.js`: return `explore` from build()): you
+  can leave the set view, walk and climb through the place at true scale, fly over it freely, go inside, and fly back. The opening view stays the classic photo viewpoint.
 - New places are built the way persepolis-site is: the WHOLE place, not one facade: every building, courtyard, room,
   stair, path and garden at its true plan, size, shape and material, from measured plans, excavation/survey drawings,
   aerial views and close photos (all in SOURCES.md/NOTES.md).
