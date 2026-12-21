@@ -46,6 +46,10 @@ and opening a pull request.
 - **Gardens, villages and cities**: the real layout from a plan or aerial view (in SOURCES.md); real plant species;
   night lighting from night photos.
 Shared things (people, birds, fish, sky, clouds) come from `src/lib/`; improve the library rather than copying it into a scene.
+Every session and contributor may improve any shared library at any time (owner, 22 Dec 2026), and should whenever a
+scene needs more: pull origin/main first; keep its API backward compatible (add options, don't break callers); check
+every scene that uses it, day and night, before publishing; note the change in the library's README (a dated line);
+publish it as its own commit so other sessions can pull it; never leave a scene depending on an unpublished library.
 
 ### One thing per file, each with metadata (owner's rule, 22 Dec 2026)
 - Every distinct thing gets its own file: each building or major part (iwan, dome, minaret, fountain, gate, tower),
