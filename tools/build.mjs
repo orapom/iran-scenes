@@ -33,3 +33,6 @@ for (const p of built) {
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
 console.log(`${D}: map + ${built.length} scene pages, ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);
+
+// Removed places keep their old address: a small page that sends visitors on to the place that replaced them.
+for (const [from, to] of Object.entries({ persepolis: 'persepolis-site' })) { mkdirSync(`${D}/${from}`, { recursive: true }); writeFileSync(`${D}/${from}/index.html`, `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../${to}/"><link rel="canonical" href="../${to}/"><a href="../${to}/">→</a>`); }

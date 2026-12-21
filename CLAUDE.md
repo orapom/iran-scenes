@@ -69,6 +69,18 @@ Shared things (people, birds, fish, sky, clouds) come from `src/lib/`; improve t
   wireframe, its size beside a 1.8 m figure, its triangle count. A place's README lists its parts.
 - Older scenes are brought to this rule during their next pass; don't move code another session is working on.
 
+### Every scene walkable, the whole place, better each pass (owner's rule, 22 Dec 2026)
+- Every scene is walkable (explore mode, `src/explore.js`: return `explore` from build()): you can leave the set view,
+  walk and climb through the place at true scale, and fly back. The opening view stays the classic photo viewpoint.
+- New places are built the way persepolis-site is: the WHOLE place, not one facade: every building, courtyard, room,
+  stair, path and garden at its true plan, size, shape and material, from measured plans, excavation/survey drawings,
+  aerial views and close photos (all in SOURCES.md/NOTES.md). Inside too, where visitors can go.
+- Detail everywhere you can walk to: real carvings, inscriptions, tiles, joints, wear, plants, people, at the distance
+  you can stand from them (LOD: full detail near, lighter far, within the frame budget; parts load as you approach).
+- Each pass makes the place more accurate, more detailed and more complete than the last, and its CHANGELOG says
+  what was added and what is still missing. Existing scenes become walkable and grow to the whole place pass by pass.
+- The old one-view Persepolis scene (`persepolis`) is removed; /persepolis/ now opens persepolis-site.
+
 ## Adding a place
 1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).

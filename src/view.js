@@ -13,7 +13,6 @@ export const LOADERS = {
   'bishapur': () => import('./scenes/bishapur.js'),
   'naqsh-e-rostam': () => import('./scenes/naqsh-e-rostam.js'),
   damavand: () => import('./scenes/damavand.js'),
-  persepolis: () => import('./scenes/persepolis.js'),
   'persepolis-site': () => import('./scenes/persepolis-site.js'),
   masuleh: () => import('./scenes/masuleh.js'),
   'si-o-se-pol': () => import('./scenes/si-o-se-pol.js'),
