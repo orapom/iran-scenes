@@ -88,6 +88,9 @@ publish it as its own commit so other sessions can pull it; never leave a scene 
   what was added and what is still missing. Existing scenes become walkable and grow to the whole place pass by pass.
 - The old one-view Persepolis scene (`persepolis`) is removed; /persepolis/ now opens persepolis-site.
 
+### Codex review every pass (owner, 22 Dec 2026)
+Every pass of every scene starts with a Codex review of the latest version, model gpt-6.3-astra (`tools/work/codex-review.sh <id>`), checked against the photos. If Codex is unavailable, skip it and note "Codex: unavailable" in the CHANGELOG; the next pass must try again.
+
 ## Adding a place
 1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).
