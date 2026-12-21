@@ -15,7 +15,7 @@ No company or personal names here (project rule): commercial sites are described
 | Iranian tourism, travel-booking and hotel sites (Persian) | recent states, interiors, night lighting, crowds; many places foreign sites lack | search in Persian: «نمای شب»، «داخل»، «هوایی» |
 | Iranian news agencies' photo reports (Persian) | restoration states, events, ceremonies, interiors rarely shown elsewhere | dated: good for "today" |
 | Travel blogs and photographer portfolios | full walk-throughs of a site, in order | useful for what lies behind the classic view |
-| Map user photos, street-level imagery, 360° panoramas | the exact viewpoint, ground level, distances | Street View, Mapillary-type sources |
+| Map user photos, street-level imagery, 360° panoramas | the exact viewpoint, ground level, distances | street-level imagery services |
 | Video sites (drone and walk-through videos) | layout, depth, what is behind walls | describe frames in NOTES.md; never save frames into the repo |
 
 ## Plans, measurements, history
