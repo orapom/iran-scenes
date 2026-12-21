@@ -21,7 +21,13 @@ function clumpTextures(S = 256) {
       g.fillStyle = gr; g.beginPath(); g.arc(x + ox, y + oy, R, 0, Math.PI * 2); g.fill();
     }
   };
-  for (let k = 0; k < 260; k++) blob(r() * S, r() * S, 9 + r() * 16, 150 + r() * 105 | 0);
+  // leaf clusters, not pebbles: each a ragged spray of small clumps of its own brightness, with dark holes between
+  for (let k = 0; k < 120; k++) {
+    const cx = r() * S, cy = r() * S, L = 120 + r() * 120 | 0, n = 4 + (r() * 6 | 0), spread = 7 + r() * 12;
+    for (let j = 0; j < n; j++) { const a = r() * 6.28, d = r() * spread; blob(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.8, 3 + r() * 7, L + (r() * 40 - 20) | 0); }
+  }
+  // dark holes in the canopy where one sees into the shade
+  for (let k = 0; k < 70; k++) { g.fillStyle = `rgba(22,24,20,${0.5 + r() * 0.4})`; g.beginPath(); g.ellipse(r() * S, r() * S, 1.5 + r() * 4, 1 + r() * 3, r() * 3, 0, 6.28); g.fill(); }
   // fine leaf grain on top
   for (let k = 0; k < 5000; k++) { const L = 120 + r() * 135 | 0; g.fillStyle = `rgba(${L},${L},${L},0.35)`; g.fillRect(r() * S, r() * S, 1 + r() * 2, 1 + r() * 2); }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4;
@@ -66,7 +72,7 @@ function crownGeometry(seed, lumps, detail) {
 export function canopy(patchMist) {
   const { map, bump } = clumpTextures();
   const uniforms = { uTime: { value: 0 } };
-  const mat = new MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 0.8, vertexColors: true, roughness: 0.92, metalness: 0 });
+  const mat = new MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 0.55, vertexColors: true, roughness: 0.92, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;')
@@ -105,11 +111,12 @@ export function canopy(patchMist) {
       const m = new InstancedMesh(SHAPES[gi], mat, G.length);
       G.forEach((t, i) => {
         const slim = t.kind === 'alder' || t.kind === 'hornbeam' ? 0.78 : 1;
-        const rx = t.h * (t.tall ? 0.34 : 0.44) * slim * (0.85 + r() * 0.3), ry = t.h * (t.tall ? 0.46 : 0.38) * (0.85 + r() * 0.3);
-        o.position.set(t.x, t.y + t.h * 0.62, t.z); o.rotation.set((r() - 0.5) * 0.15, r() * 6.28, (r() - 0.5) * 0.15);
+        // crowns of very different sizes: a few big old trees standing over the rest, many smaller ones under them
+        const big = r() < 0.12 ? 1.45 : 0.68 + r() * 0.55, rx = t.h * (t.tall ? 0.34 : 0.44) * slim * big * (0.85 + r() * 0.3), ry = t.h * (t.tall ? 0.46 : 0.38) * big * (0.75 + r() * 0.45);
+        o.position.set(t.x, t.y + t.h * 0.62 * Math.min(big, 1.2), t.z); o.rotation.set((r() - 0.5) * 0.3, r() * 6.28, (r() - 0.5) * 0.15);
         o.scale.set(rx, ry, rx); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
         const v = 0.86 + r() * 0.3, hj = (r() - 0.5) * 0.1;   // each crown its own shade: some darker and bluer (alder, hornbeam), some lighter (beech)
-        m.setColorAt(i, c.setRGB(t.tint[0] * 2.0 * v * (1 + hj), t.tint[1] * 1.45 * v, t.tint[2] * 1.75 * v * (1 - hj)));
+        m.setColorAt(i, c.setRGB(t.tint[0] * 1.7 * v * (1 + hj), t.tint[1] * 1.45 * v, t.tint[2] * 1.75 * v * (1 - hj)));   // less yellow: the photos' forest is a deep green
       });
       m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; m.frustumCulled = false; scene.add(m);
       tris += SHAPES[gi].index.count / 3 * G.length;

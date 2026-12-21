@@ -31,6 +31,17 @@ export class Geo {
     };
     for (const f of faces) { const [a, b, c, d, n] = F[f]; this.quad(a, b, c, d, n, [a, b, c, d].map((q) => uvf(f, ...q)), [a, b, c, d].map((q) => colf(f, ...q)), ex); }
   }
+  // drop every quad whose middle passes test(x, y, z) (world): to clear a space that other parts were built into
+  cull(test) {
+    const P = this.p, nq = this.vc / 4, keep = [];
+    for (let q = 0; q < nq; q++) { let x = 0, y = 0, z = 0; for (let k = 0; k < 4; k++) { const i = (q * 4 + k) * 3; x += P[i]; y += P[i + 1]; z += P[i + 2]; } if (!test(x / 4, y / 4, z / 4)) keep.push(q); }
+    if (keep.length === nq) return 0;
+    const pick = (a, n) => { const o = []; for (const q of keep) for (let j = q * 4 * n; j < (q + 1) * 4 * n; j++) o.push(a[j]); return o; };
+    this.p = pick(this.p, 3); this.n = pick(this.n, 3); this.uv = pick(this.uv, 2); this.c = pick(this.c, 3);
+    for (const k in this.extra) this.extra[k].a = pick(this.extra[k].a, this.extra[k].size);
+    this.idx = []; keep.forEach((_, i) => { const b = i * 4; this.idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }); this.vc = keep.length * 4;
+    return nq - keep.length;
+  }
   build() {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(this.n, 3));

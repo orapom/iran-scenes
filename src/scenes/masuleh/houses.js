@@ -67,6 +67,9 @@ export function wallShader(material, noiseTex) {
   return material;
 }
 
+// the main stairways that climb the village (x, metres): lamps string along them
+const ROUTES = [-60, -18, 22, 58, 95];
+
 export function houseKit(env) {
   const { walls, roofs, wins, cellUV, CELL, r, R, pick, lights, lampList, folk, smokes, houses, inView, heightAt, cam, DZ, DY, curve, tilt, K } = env;
   const PL = 0.5;
@@ -405,8 +408,10 @@ export function houseKit(env) {
       H.lit = H.lit && r() < 0.7;
       volume({ x0: rx, x1: rx + rw, z0: -D + 0.3, z1: -D + 0.3 + rd, y0: y0 - 0.2, top: y0 + R(2.2, 2.6) }, [[y0, y0 + 2.4, true]], { f: [pick(['door', 'small', 'dooropen'])], l: [pick(['blank', 'small'])], r: [pick(['blank', 'small'])] });
     }
-    // a sodium lamp on a bracket high on a front corner of many houses
-    if (r() < 0.38) {
+    // a sodium lamp on a bracket high on a front corner: most along the few main stairways that climb the village and
+    // the lanes by the bazaar, few elsewhere, so the lights string along routes with dark gaps between (flickr040)
+    const rows = r0, route = Math.max(...ROUTES.map((x0) => Math.exp(-Math.pow((xc - x0 - 6 * Math.sin(rows * 0.7 + x0)) / 9, 2))));
+    if (r() < 0.06 + 0.6 * route + (rows > 4.5 && rows < 8.5 ? 0.15 : 0)) {
       const sd = r() < 0.5 ? -1 : 1, lx = sd * (hw + 0.15), lz = 0.55, ly = Math.min(topY, PL + 2 * FL) - 0.5;
       roofs.setFrame(O, Rv, Uv, Fv); roofs.box(lx - 0.04, lx + 0.04, ly, ly + 0.08, 0, lz, 'flrtd', ruvB, () => [0.12, 0.12, 0.12]);
       const p = roofs.w(lx, ly - 0.1, lz); lampList.push([p[0], p[1], p[2], R(0.7, 1.2), 0]);

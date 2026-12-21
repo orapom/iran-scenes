@@ -30,11 +30,15 @@ const curve = (x) => K * x * x;
 const tilt = (x) => 0.03 * x + 3.0 * Math.sin(x * 0.019 + 0.6);   // the rows climb a little toward the right
 // seen from the slope across the valley, about level with the middle rows (as in the photos taken from there)
 const CAM = { pos: new Vector3(10, 60, 250), look: new Vector3(4, 68.6, -80), fov: 44 };
-const SUN_NDC = [0.8, 0.84];
-const PHONE = { pos: new Vector3(-6, 0, 0), look: new Vector3(-38, 8, 0) };
+const SUN_NDC = [0.6, 0.81];   // where the real sky shows the winter noon sun with the view's heading (20°)
+const PHONE = { pos: new Vector3(-6, 3, 0), look: new Vector3(-36, 30, 0) };   // phone: the shrine and its terraces in the middle, a thinner band of foliage below
 const camOut = { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov };    // the sun (and the moon) in the corner of sky over the lower ridge on the right
 const halfRow = (r) => 50 + 62 * Math.sin(Math.PI * (r + 3) / (ROWS + 4.5));   // the village is a rounded cluster: widest in its middle rows
 const rowX0 = (r) => 10 * Math.sin(r * 0.9) + (r - 8) * 1.5;                    // and its middle wanders, drifting right as it climbs
+const SHR = { r: 5, x: rowX0(5) - 44 };   // the shrine stands among the houses, left of the middle, a third of the way up
+// its frame, and the ground inside it: the terrain is let down to its floor so that one can walk in
+const SHF = (() => { const xc = SHR.x, z0 = curve(xc) - SHR.r * DZ + 0.5, yb = SHR.r * DY + tilt(xc) - 0.3, l = Math.hypot(1, 2 * K * xc); return { xc, z0, yb, rx: 1 / l, rz: 2 * K * xc / l }; })();
+const inShrine = (x, z) => { const dx = x - SHF.xc, dz = z - SHF.z0, lx = dx * SHF.rx + dz * SHF.rz, lz = -dx * SHF.rz + dz * SHF.rx; return Math.abs(lx) < 6.2 && lz > -11 && lz < 1.6; };
 const OUR = 0.265;              // the slope of our own side of the valley, where we stand
 const OUTR = (x) => 9.2 - (x + 110) * 0.012;   // the row the outlying houses to the left stand on, along their lane
 const roadA = (x) => 62 + 0.11 * (x + 250) + 9 * Math.sin(x * 0.012);          // the road cut across the slope above the village (metres above the top row, along the slope)
@@ -89,7 +93,8 @@ export default {
       const rough = (fbm(hn, x * 0.05, s * 0.05, 3) - 0.5) * 3.2;
       const natural = profile(x, s) + tilt(x) + ridges + rough - gullyAt(x, -s - ROWS * DZ);
       const built = stepped(s) + tilt(x) + (s > 0 ? profile(x, s) : 0);
-      return natural * (1 - m) + built * m;
+      const h = natural * (1 - m) + built * m;
+      return inShrine(x, z) ? Math.min(h, SHF.yb - 0.1) : h;
     };
 
     // the view: everything is tested against a frustum a little wider than the widest screen, and a phone's tall one
@@ -127,7 +132,7 @@ export default {
     tg.computeVertexNormals();
     { // colour: earth streets and stone banks in the village; forest floor, clearings and rock outside
       const nrm = tg.attributes.normal, col = new Float32Array(NX * NZ * 3), c = new Color(), c2 = new Color();
-      const street = new Color('#a39a86'), bank = new Color('#857c66'), floor = new Color('#3f4d2c'), grass = new Color('#6f7a4e'), dry = new Color('#8d8562'), rock = new Color('#8a8578'), riverbed = new Color('#8b877c'), cut = new Color('#dcc59a'), garden = new Color('#667445'), under = new Color('#2c3d1c'), roadC = new Color('#d2c8b4'), scrub = new Color('#46562a');
+      const street = new Color('#a39a86'), bank = new Color('#857c66'), floor = new Color('#3f4d2c'), grass = new Color('#6f7a4e'), dry = new Color('#8d8562'), rock = new Color('#8a8578'), riverbed = new Color('#8b877c'), cut = new Color('#dcc59a'), garden = new Color('#4c5a31'), under = new Color('#2c3d1c'), roadC = new Color('#d2c8b4'), scrub = new Color('#46562a'), trackC = roadC.clone().lerp(dry, 0.35);
       for (let k = 0; k < NX * NZ; k++) {
         const x = tp[k * 3], z = tp[k * 3 + 2], ny = nrm.getY(k), s = z - curve(x), a = -s - ROWS * DZ;
         // grass and scrub, drier in patches, under the trees a dark floor
@@ -135,7 +140,7 @@ export default {
         c.lerp(floor, woodAt(x, s) * 0.85);
         if (a > 0 && ny < 0.72) c.lerp(rock, 0.4 * smooth01(0.72, 0.5, ny));
         if (a > 20) { const d = a - roadA(x), cw = 7 + 12 * fbm(vn, x * 0.05, 7.7, 3) + 20 * smooth01(-80, 60, x); if (d > -8 && d < 46) { c.lerp(cut, smooth01(cw, 5, d) * smooth01(3.5, 5.5, d) * 0.85); c.lerp(roadC, smooth01(-7, -5, d) * smooth01(6, 4, d)); } }
-        if (a > -2) { const td = trackD(x, a); if (td < 2.2) c.lerp(roadC, smooth01(2.2, 0.9, td) * 0.8); }
+        if (a > -2) { const td = trackD(x, a); if (td < 1.6) c.lerp(trackC, smooth01(1.6, 0.5, td) * 0.6); }   // thin worn paths, not broad pale roads (page192, flickr063)
         if (a > 230 && a < 330) c.lerp(rock, smooth01(0.55, 0.65, fbm(hn, x * 0.03 + 1, a * 0.05, 3)) * smooth01(-150, -80, x) * smooth01(90, 20, x) * 0.9);
         if (x < -95 && a < -40 && a > -100) { const rd = Math.abs(-s - OUTR(x) * DZ + 2.5); if (rd < 2) c.lerp(roadC, smooth01(2, 1, rd) * 0.7); }
         if (s > 6 && s < 26) c.lerp(riverbed, smooth01(9, 15, s) * smooth01(26, 20, s));
@@ -161,12 +166,24 @@ export default {
         // the sun and the moon stand in front of these peaks on screen (the sky draws them 700 m out), so the range dips
         // where they are and they stay clear in the sky above it
         const ang = Math.atan2(x - CAM.pos.x, -(z - CAM.pos.z)) - Math.atan2(SUN.x, -SUN.z), dip = 1 - 0.6 * smooth01(0.22, 0.05, Math.abs(ang));
-        const y = peaks * dip * Math.sin(Math.min(1, t * 1.25) * Math.PI) * (0.65 + 0.35 * (1 - t)) - 60;
+        // ridged rock: sharp crests and gullies running down the face, so it reads as a rocky range, not a smooth cone
+        const rid = 1 - Math.abs(2 * fbm(hn, x * 0.006 + 31, z * 0.009 + 7, 4) - 1), gul = fbm(vn, x * 0.03 + 5, z * 0.012, 3);
+        const y = (peaks + rid * rid * 110 - gul * 40) * dip * Math.sin(Math.min(1, t * 1.25) * Math.PI) * (0.65 + 0.35 * (1 - t)) - 60;
         p.setXYZ(i, x, y, z);
-        c.copy(forestC).lerp(rockC, smooth01(560, 760, y + fbm(hn, x * 0.03, z * 0.03, 3) * 60)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
       }
-      g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-      const m = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 1, map: earth.map }), { key: 'far', fogK: 0.5, mistK: 0.12 });
+      g.computeVertexNormals();
+      // colour by height and slope: forest low down, grass and scree, grey rock on the steep faces, and in winter snow
+      // lying in the gullies and on the gentler ledges of the high crest (page192: a snow-streaked rocky ridge)
+      const nrm = g.attributes.normal, snowC = new Color('#e4e8ec'), screeC = new Color('#8f8676'), grassC = new Color('#6b6a4c');
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ny = nrm.getY(i), n1 = fbm(hn, x * 0.03, z * 0.03, 3), n2 = fbm(vn, x * 0.08 + 3, z * 0.05, 2);
+        c.copy(forestC).lerp(grassC, smooth01(430, 560, y + n1 * 80)).lerp(rockC, smooth01(560, 700, y + n1 * 90));
+        c.lerp(screeC, smooth01(0.8, 0.6, ny) * smooth01(450, 600, y) * 0.6).multiplyScalar(0.8 + 0.4 * n2);
+        c.lerp(snowC, smooth01(760, 900, y + n2 * 160) * smooth01(0.55, 0.75, ny + (n1 - 0.5) * 0.5) * 0.9);
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+      }
+      g.setAttribute('color', new Float32BufferAttribute(col, 3));
+      const m = mist.patch(new MeshStandardMaterial({ vertexColors: true, roughness: 1, map: earth.map }), { key: 'far', fogK: 0.32, mistK: 0.07 });
       const mesh = new Mesh(g, m); scene.add(mesh); return { m };
     })();
 
@@ -202,24 +219,23 @@ export default {
       // the landing at the foot, and people going up or down
       roofs.box(-hw, hw, -0.05, 0.02, z1, 0.6, 't', suv, () => [STONE.r * tint, STONE.g * tint, STONE.b * tint]);
       if (r() < 0.45) { const i = Math.floor(R(3, n - 3)), p = roofs.w(R(-hw * 0.5, hw * 0.5), (i + 1) * DY / n, z1 - (i + 0.5) * run / n); folk.push({ x: p[0], y: p[1], z: p[2] }); }
-      if (r() < 0.45) { const p = roofs.w(hw - 0.15, DY * 0.5 + 2.6, z1 - run * 0.5); lampList.push([p[0], p[1], p[2], 0.9, 0]); }
+      if (r() < 0.75) { const p = roofs.w(hw - 0.15, DY * 0.5 + 2.6, z1 - run * 0.5); lampList.push([p[0], p[1], p[2], 0.9, 0]); }
     }
     // the bazaar's awnings: cloth and blue tarpaulin on poles over the shopfronts, clustered and overlapping
     function awnings(h) {
       roofs.setFrame(new Vector3(h.xc, h.yb, h.z0), h.Rv, new Vector3(0, 1, 0), h.Fv);
       for (let x = -h.w / 2 + R(0, 0.8); x < h.w / 2 - 1;) {
         const aw = Math.min(R(2, 4.5), h.w / 2 - x), y0 = R(2.5, 2.9), dp = R(1.8, 3.2), y1 = y0 - R(0.3, 0.7), ac = pick([[0.22, 0.4, 0.72], [0.28, 0.48, 0.78], [0.78, 0.78, 0.75], [0.33, 0.45, 0.66], [0.62, 0.6, 0.55], [0.2, 0.36, 0.62]]);
-        if (r() < 0.85) {
+        if (r() < 0.95) {
           kit.quadN(roofs, [x, y0, 0.05], [x + aw, y0, 0.05], [x + aw, y1, dp], [x, y1, dp], [0, 0.97, 0.24], [[0, 0], [1, 0], [1, 1], [0, 1]], ac);
           kit.quadN(roofs, [x, y0 - 0.02, 0.05], [x + aw, y0 - 0.02, 0.05], [x + aw, y1 - 0.02, dp], [x, y1 - 0.02, dp], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [ac[0] * 0.5, ac[1] * 0.5, ac[2] * 0.5]);
           for (const px of [x + 0.1, x + aw - 0.1]) roofs.box(px - 0.04, px + 0.04, 0, y1, dp - 0.1, dp - 0.02, 'flr', (f, a, b, c) => [a, b], () => [0.3, 0.28, 0.25]);
           const p = roofs.w(x + aw / 2, y1 - 0.3, dp * 0.5); if (r() < 0.7) lampList.push([p[0], p[1], p[2], R(0.45, 0.7), 1]);
         }
-        x += aw + (r() < 0.6 ? -R(0, 0.4) : R(0.2, 1.2));
+        x += aw + (r() < 0.8 ? -R(0, 0.5) : R(0.1, 0.6));   // one broad overlapping run of canvas over the shopfronts (page188)
       }
     }
     // the rows, from the bottom (the bazaar by the river) up
-    const SHR = { r: 5, x: rowX0(5) - 44 };   // the shrine stands among the houses, left of the middle, a third of the way up
     for (let rr = 0; rr < ROWS; rr++) {
       const hw = halfRow(rr) + 16, x0 = rowX0(rr);
       let x = x0 - hw + R(0, 6);
@@ -228,8 +244,8 @@ export default {
         if (rr === SHR.r && Math.abs(xc - SHR.x) < 7 + w / 2) { x += w; continue; }
         const edge = Math.min(xc - (x0 - hw), x0 + hw - xc);
         const m = villageMask(xc, -rr * DZ);
-        if (m < 0.5 || r() < 0.04 + 0.4 * smooth01(0.56, 0.68, fbm(vn, xc * 0.035 + 4, rr * 0.45, 2)) + (edge < 30 ? 0.2 : 0)) { // a gap: a pocket of walnuts and alders, a garden plot, or the stair between houses
-          if (m > 0.5 && r() < 0.6) kit.retaining(xc, rr, w * R(0.6, 1.0));
+        if (m < 0.5 || r() < 0.03 + 0.28 * smooth01(0.58, 0.7, fbm(vn, xc * 0.035 + 4, rr * 0.45, 2)) + (edge < 30 ? 0.2 : 0)) { // a gap: a pocket of walnuts and alders, a garden plot, or the stair between houses
+          if (m > 0.5 && r() < 0.6 && !(Math.abs(rr - SHR.r - 0.5) < 1 && Math.abs(xc - SHR.x) < 6 + w / 2)) kit.retaining(xc, rr, w * R(0.6, 1.0));   // never one through the shrine
           if (m > 0.2) {
             const kinds = ['walnut', 'walnut', 'poplar', 'alder', 'bush', 'oak'], zz = curve(xc) - rr * DZ;
             trees.push({ x: xc + R(-1.5, 1.5), z: zz - R(1.5, 5), kind: pick(kinds), h: R(8, 14) });
@@ -241,7 +257,8 @@ export default {
         const floors = r() < 0.15 ? 1 : r() < 0.72 ? 2 : 3;
         // the bazaar: two rows of shops in the middle of the village, spilling onto the rows above and below
         const gapNext = r() < 0.25, baz = ((rr === 6 || rr === 7) && Math.abs(xc - x0 + 12) < 58) || ((rr === 5 || rr === 8) && Math.abs(xc - x0 + 18) < 30 && r() < 0.6);
-        const hrec = house(xc, rr, w, DZ - R(0.4, 2.2), baz ? 2 : floors, { shop: baz || (rr < 1 && r() < 0.5), yaw: baz ? R(-0.12, 0.12) : undefined, fwd: baz ? R(-0.6, 0.6) : undefined });
+        const hrec = house(xc, rr, w, DZ - R(0.4, 2.2), baz ? 2 : floors, { shop: baz || (rr < 1 && r() < 0.5), yaw: baz || (Math.abs(rr - SHR.r - 0.5) < 1 && Math.abs(xc - SHR.x) < 18 + w / 2) ? R(-0.1, 0.1) : undefined,   // the shrine's neighbours stand square, so no corner swings into it
+           fwd: baz ? R(-0.6, 0.6) : rr === SHR.r + 1 && Math.abs(xc - SHR.x) < 6.5 + w / 2 ? -3.2 : undefined });   // the houses behind the shrine stand clear of its back wall and minarets
         if (hrec && baz) awnings(hrec);
         const gap = gapNext ? (r() < 0.6 ? R(1.6, 2.6) : R(0.6, 1.3)) : R(0, 0.25);
         if (gap > 1.5 && rr < ROWS - 1) stairs(x + w + gap / 2, rr, gap - 0.1);
@@ -277,27 +294,77 @@ export default {
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           float fl = aSeed > 0.86 ? 0.72 + 0.28 * sin(uTime * (7.0 + aSeed * 9.0)) * sin(uTime * (2.3 + aSeed * 3.0) + aSeed * 30.0) : 1.0;
           vLit = aLit * fl * (0.6 + 0.55 * fract(aSeed * 17.31));
-          float tn = fract(aSeed * 7.73); vTone = tn > 0.5 ? vec3(0.82, 0.97, 1.3) : tn > 0.22 ? vec3(1.0) : vec3(1.0, 0.72, 0.42);`);
+          float tn = fract(aSeed * 7.73); vTone = tn > 0.35 ? vec3(0.8, 0.96, 1.32) : tn > 0.15 ? vec3(1.0) : vec3(1.0, 0.72, 0.42);   // most windows cool white (flickr040)`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLit; varying vec3 vTone; uniform float uNight;')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= vLit * uNight * 2.4 * vTone;');
     };
     mist.patch(shadow.patch(winMat, 0.05), { key: 'win', steps: 2 });
 
-    // ---------------------------------------------------------------- the Imamzadeh (Aun ibn Ali)
+    // ---------------------------------------------------------------- the Imamzadeh (the village shrine)
     // As the photos show it: a plain pale plastered hall with a green door and a band of tile under its eave, a low drum
     // with small arched niches, a green-glazed ribbed dome a little swollen above the drum, and behind it two tall plain
     // cylindrical minarets of brown brick, each crowned with a band of coloured tile, a cornice and a small green cap.
+    // clear the shrine's hall of anything the rows built into it (a neighbour's foot, a chimney), so its inside is clean
+    { const inHall = (x, y, z) => { const dx = x - SHF.xc, dz = z - SHF.z0, lx = dx * SHF.rx + dz * SHF.rz, lz = -dx * SHF.rz + dz * SHF.rx; return Math.abs(lx) < 4.55 && lz > -9.45 && lz < -0.05 && y > SHF.yb - 0.5 && y < SHF.yb + 4.6; };
+      for (const G of [walls, roofs, wins]) G.cull(inHall); }
     const shrine = (() => {
       const xc = SHR.x, z0 = curve(xc) - SHR.r * DZ + 0.5, yb = SHR.r * DY + tilt(xc) - 0.3;
       const Rv = new Vector3(1, 0, 2 * K * xc).normalize(), Fv = new Vector3(-2 * K * xc, 0, 1).normalize(), Uv = new Vector3(0, 1, 0), O = new Vector3(xc, yb, z0);
       for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
       const pale = new Color('#dcd4c0'), pc = [pale.r, pale.g, pale.b], wuv = (f, x, y, z) => [(f === 'f' ? x : z) / 6, y / 12], ruv = (f, x, y, z) => [x / 6, z / 6];
-      const BH = 4.6, casters = [];
-      walls.box(-4.6, 4.6, -6, BH, -9.5, 0, 'flr', wuv, (f, x, y) => { const a = y > BH - 0.6 ? 0.78 : y < 0.8 ? 0.85 : 1; return [pc[0] * a, pc[1] * a, pc[2] * a]; }, { aW: [1.5, 1.5, 0.93, 1] });
-      roofs.box(-4.8, 4.8, BH - 0.5, BH - 0.15, -9.6, 0.08, 'flr', ruv, () => [0.18, 0.42, 0.42]);           // the band of tile under the eave
-      roofs.box(-4.9, 4.9, BH, BH + 0.2, -9.6, 0.3, 'flrtd', ruv, (f) => f === 't' ? [0.62, 0.6, 0.55] : [0.25, 0.2, 0.15]);
-      roofs.box(-0.85, 0.85, 0, 2.5, -0.12, 0.03, 'f', ruv, () => [0.1, 0.34, 0.22]);                          // the green door
-      roofs.box(-1.15, 1.15, 0, 2.85, -0.1, 0.06, 'flrt', ruv, () => [0.82, 0.8, 0.74]);                       // its pale frame
+      const BH = 4.6, casters = [], shrineCaps = [];
+      const wcol = (f, x, y) => { const a = y > BH - 0.6 ? 0.78 : y < 0.8 ? 0.85 : 1; return [pc[0] * a, pc[1] * a, pc[2] * a]; }, wex = { aW: [1.5, 1.5, 0.93, 1] };
+      // the outer walls; the front is cut round the open doorway (DW wide, DH2 high), so one can walk in
+      const DW = 0.85, DH2 = 2.5, WT = 0.3;
+      walls.box(-4.6, 4.6, -6, BH, -9.5, 0, 'lrb', wuv, wcol, wex);
+      walls.box(-4.6, -DW, -6, BH, -WT, 0, 'f', wuv, wcol, wex); walls.box(DW, 4.6, -6, BH, -WT, 0, 'f', wuv, wcol, wex);
+      walls.box(-DW, DW, DH2, BH, -WT, 0, 'f', wuv, wcol, wex); walls.box(-DW, DW, -6, -0.02, -WT, 0, 'f', wuv, wcol, wex);
+      // what is overhead (the eave, the tile band, the lintel, the ceiling) is kept out of the walking ground
+      const sRoof = new Geo();
+      sRoof.setFrame(O, Rv, Uv, Fv);
+      sRoof.box(-4.8, 4.8, BH - 0.5, BH - 0.15, -9.6, 0.08, 'flr', ruv, () => [0.18, 0.42, 0.42]);           // the band of tile under the eave
+      sRoof.box(-4.9, 4.9, BH, BH + 0.2, -9.6, 0.3, 'flrtd', ruv, (f) => f === 't' ? [0.62, 0.6, 0.55] : [0.25, 0.2, 0.15]);
+      roofs.box(-1.15, -DW, 0, DH2 + 0.35, -0.1, 0.06, 'flrt', ruv, () => [0.82, 0.8, 0.74]);                // the pale door frame
+      roofs.box(DW, 1.15, 0, DH2 + 0.35, -0.1, 0.06, 'flrt', ruv, () => [0.82, 0.8, 0.74]);
+      sRoof.box(-1.15, 1.15, DH2, DH2 + 0.35, -0.1, 0.06, 'fdt', ruv, () => [0.82, 0.8, 0.74]);
+      // the green door leaf stands open against the inside of the front wall
+      kit.quadN(sRoof, [DW, 0, -WT - 0.04], [DW, 0, -WT - 0.04 - 1.65], [DW, DH2 - 0.05, -WT - 0.04 - 1.65], [DW, DH2 - 0.05, -WT - 0.04], [-1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.1, 0.34, 0.22]);
+      kit.quadN(sRoof, [DW + 0.05, 0, -WT - 0.04], [DW + 0.05, 0, -WT - 0.04 - 1.65], [DW + 0.05, DH2 - 0.05, -WT - 0.04 - 1.65], [DW + 0.05, DH2 - 0.05, -WT - 0.04], [1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.08, 0.27, 0.18]);
+      // ---- inside (begun; no interior photos found yet, so it is kept plain: no tile patterns or texts are invented):
+      // whitewashed walls over a dado of plain turquoise tile, a carpeted floor, a painted timber ceiling on beams, and
+      // in the middle the tomb under its grille cage (zarih), lit by one hanging lamp
+      const IX = 4.6 - WT, IZ0 = -9.5 + WT, IZ1 = -WT, IH = BH - 0.15, sFloor = new Geo();
+      sFloor.setFrame(O, Rv, Uv, Fv);
+      const white = [0.86, 0.84, 0.79], iex = { aW: [1.5, 1.5, 0.1, 0.92] }, iuv = [[0, 0], [1.4, 0], [1.4, 0.4], [0, 0.4]];
+      const ibuv = (f, x, y, z) => [(f === 'f' || f === 'b' ? x : z) / 6, y / 12], icol = () => white;
+      walls.box(-IX, IX, 0, IH, IZ0 - 0.01, IZ0, 'f', ibuv, icol, iex);                 // back
+      walls.box(-IX - 0.01, -IX, 0, IH, IZ0, IZ1, 'r', ibuv, icol, iex);                // left
+      walls.box(IX, IX + 0.01, 0, IH, IZ0, IZ1, 'l', ibuv, icol, iex);                  // right
+      for (const [a, b, y0, y1] of [[-IX, -DW, 0, IH], [DW, IX, 0, IH], [-DW, DW, DH2, IH]]) walls.box(a, b, y0, y1, IZ1, IZ1 + 0.01, 'b', ibuv, icol, iex);   // front, round the door
+      for (const sx of [-DW, DW]) kit.quadN(walls, [sx, 0, 0], [sx, 0, IZ1], [sx, DH2, IZ1], [sx, DH2, 0], [-Math.sign(sx), 0, 0], iuv, white, iex);   // the doorway's reveals
+      kit.quadN(sRoof, [-DW, DH2, 0], [DW, DH2, 0], [DW, DH2, IZ1], [-DW, DH2, IZ1], [0, -1, 0], iuv, white);
+      const tile = [0.2, 0.46, 0.5], dado = 1.1, e = 0.02;
+      kit.quadN(sRoof, [-IX + e, 0, IZ0 + e], [IX - e, 0, IZ0 + e], [IX - e, dado, IZ0 + e], [-IX + e, dado, IZ0 + e], [0, 0, 1], iuv, tile);
+      kit.quadN(sRoof, [-IX + e, 0, IZ1 - e], [-IX + e, 0, IZ0 + e], [-IX + e, dado, IZ0 + e], [-IX + e, dado, IZ1 - e], [1, 0, 0], iuv, tile);
+      kit.quadN(sRoof, [IX - e, 0, IZ0 + e], [IX - e, 0, IZ1 - e], [IX - e, dado, IZ1 - e], [IX - e, dado, IZ0 + e], [-1, 0, 0], iuv, tile);
+      for (const [a, b] of [[-IX + e, -DW], [DW, IX - e]]) kit.quadN(sRoof, [a, 0, IZ1 - e], [b, 0, IZ1 - e], [b, dado, IZ1 - e], [a, dado, IZ1 - e], [0, 0, -1], iuv, tile);
+      kit.quadN(sRoof, [-IX, IH, IZ1], [IX, IH, IZ1], [IX, IH, IZ0], [-IX, IH, IZ0], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [0.42, 0.3, 0.2]);   // the ceiling
+      for (let bz = IZ0 + 0.8; bz < IZ1 - 0.4; bz += 1.1) sRoof.box(-IX, IX, IH - 0.18, IH, bz - 0.09, bz + 0.09, 'fbd', ruv, () => [0.3, 0.2, 0.13]);   // its beams
+      // the floor: carpets laid side by side, each its own red
+      sFloor.box(-IX, IX, -0.08, 0.0, IZ0, IZ1 + WT, 't', ruv, () => [0.36, 0.3, 0.24]);
+      for (let k = 0; k < 4; k++) { const cz = IZ0 + 0.3 + k * 2.15, rc = [[0.42, 0.1, 0.09], [0.36, 0.12, 0.12], [0.46, 0.16, 0.1], [0.3, 0.1, 0.12]][k]; sFloor.box(-IX + 0.3, IX - 0.3, 0.0, 0.015, cz, cz + 1.95, 't', ruv, () => rc); }
+      // the zarih: a plinth, a grille cage, a green cornice; and a lamp over it
+      const ZC = -5.4, ZW = 1.25, ZD = 0.8, ZH = 2.05;
+      sFloor.box(-ZW - 0.1, ZW + 0.1, 0, 0.25, ZC - ZD - 0.1, ZC + ZD + 0.1, 'flrbt', ruv, () => [0.55, 0.53, 0.5]);
+      const guv = cellUV(CELL.grille, 0, 0, 1, 1);
+      for (const [a, b, n] of [[[-ZW, ZC + ZD], [ZW, ZC + ZD], [0, 0, 1]], [[ZW, ZC - ZD], [-ZW, ZC - ZD], [0, 0, -1]], [[ZW, ZC + ZD], [ZW, ZC - ZD], [1, 0, 0]], [[-ZW, ZC - ZD], [-ZW, ZC + ZD], [-1, 0, 0]]]) {
+        kit.quadN(wins, [a[0], 0.25, a[1]], [b[0], 0.25, b[1]], [b[0], ZH, b[1]], [a[0], ZH, a[1]], n, guv, [1, 1, 1], { aLit: 0, aSeed: 0 });
+      }
+      sRoof.box(-ZW - 0.08, ZW + 0.08, ZH, ZH + 0.25, ZC - ZD - 0.08, ZC + ZD + 0.08, 'flrbt', ruv, () => [0.12, 0.36, 0.26]);
+      sRoof.box(-ZW + 0.3, ZW - 0.3, 0.25, 1.0, ZC - ZD + 0.3, ZC + ZD - 0.3, 'flrbt', ruv, () => [0.14, 0.3, 0.22]);   // the green cloth over the tomb inside
+      sRoof.box(-0.03, 0.03, IH - 1.3, IH - 0.18, ZC - 0.03, ZC + 0.03, 'flrb', ruv, () => [0.2, 0.18, 0.15]);
+      lampList.push([...walls.w(0, IH - 1.4, ZC), 0.5, 1]);
+      const zarihPost = [...walls.w(0, 0, ZC)];
       for (const sx of [-3, 3]) { const F = { o: [sx - 0.45, 0, 0.012], ru: [1, 0, 0], n: [0, 0, 1] }; const uv = cellUV(CELL.arch, 0, 0, 1, 1); wins.quad([sx - 0.45, 1.2, 0.012], [sx + 0.45, 1.2, 0.012], [sx + 0.45, 2.9, 0.012], [sx - 0.45, 2.9, 0.012], [0, 0, 1], uv, [1, 1, 1], { aLit: 1, aSeed: 0.3 }); void F; }
       // the drum: sixteen sides, pale, with a small arched niche on each
       const DC = [0, BH + 0.2, -4.8], DR = 3.25, DH = 1.7, NS = 16;
@@ -313,7 +380,7 @@ export default {
       for (let i = 0; i <= 28; i++) { const t = i / 28, rr = 3.35 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 1.9))) * (1 + 0.08 * Math.sin(Math.min(1, t * 1.6) * Math.PI)); prof.push(new Vector2(Math.max(0.05, rr), t * 4.2)); }
       prof.unshift(new Vector2(3.05, -0.05));
       prof.push(new Vector2(0.16, 4.25), new Vector2(0.22, 4.5), new Vector2(0.08, 4.7), new Vector2(0.06, 5.5), new Vector2(0.0, 5.6));
-      const dg = new LatheGeometry(prof, 96), dp = dg.attributes.position, dcol = new Float32Array(dp.count * 3), gA = new Color('#33604f'), gB = new Color('#4f806a'), cc = new Color();
+      const tmpW = new Color(), dg = new LatheGeometry(prof, 96), dp = dg.attributes.position, dcol = new Float32Array(dp.count * 3), gA = new Color('#33604f'), gB = new Color('#4f806a'), cc = new Color();
       for (let i = 0; i < dp.count; i++) {
         const x = dp.getX(i), y = dp.getY(i), z = dp.getZ(i), th = Math.atan2(z, x), rib = Math.pow(Math.abs(Math.cos(th * 8)), 30) * (y < 4.0 ? 1 : 0);
         dp.setX(i, x * (1 + 0.035 * rib)); dp.setZ(i, z * (1 + 0.035 * rib));
@@ -333,24 +400,28 @@ export default {
           cc.copy(band); if (y < MH - 1.0) cc.multiplyScalar(0.92 + 0.12 * fbm(vn, Math.atan2(p.getZ(i), p.getX(i)) * 2, y * 0.5, 2)); col[i * 3] = cc.r; col[i * 3 + 1] = cc.g; col[i * 3 + 2] = cc.b;
         }
         cg.setAttribute('color', new Float32BufferAttribute(col, 3));
-        const m = new Mesh(cg, minMat); m.position.set(...walls.w(dx, MH / 2 - 1, -8.2)); scene.add(m); casters.push(m);
-        const T0 = new Vector3(...walls.w(dx, MH - 1, -8.2));
+        const m = new Mesh(cg, minMat); m.position.set(...walls.w(dx, MH / 2 - 1, -10.4)); scene.add(m); casters.push(m);
+        const T0 = new Vector3(...walls.w(dx, MH - 1, -10.4));
         const corn = new Mesh(new LatheGeometry([new Vector2(0.78, 0), new Vector2(1.02, 0.18), new Vector2(1.02, 0.36), new Vector2(0.7, 0.4)], 20), new MeshStandardMaterial({ color: new Color('#cfc3a0'), roughness: 0.8 }));
         corn.position.copy(T0); scene.add(corn);
-        const capG = new LatheGeometry([new Vector2(0.75, 0), new Vector2(0.78, 0.2), new Vector2(0.62, 0.65), new Vector2(0.3, 1.0), new Vector2(0.08, 1.25), new Vector2(0.05, 1.8), new Vector2(0, 1.85)], 20);
-        const ccol = new Float32Array(capG.attributes.position.count * 3); for (let i = 0; i < ccol.length; i += 3) { ccol[i] = gA.r; ccol[i + 1] = gA.g; ccol[i + 2] = gA.b; }
+        // the crown is a low lantern, not a spire (flickr068, r15): a short drum of coloured glazing under a rim, and a
+        // flat little green cap with a short finial
+        const capG = new LatheGeometry([new Vector2(0.001, 0), new Vector2(0.66, 0), new Vector2(0.66, 0.85), new Vector2(0.86, 0.9), new Vector2(0.86, 1.0), new Vector2(0.62, 1.2), new Vector2(0.3, 1.36), new Vector2(0.07, 1.42), new Vector2(0.05, 1.75), new Vector2(0, 1.78)], 24);
+        const cp = capG.attributes.position, ccol = new Float32Array(cp.count * 3), glass = [new Color('#3a8fa8'), new Color('#c9b46a'), new Color('#2e6a9c'), new Color('#b8483e')];
+        for (let i = 0; i < cp.count; i++) { const y = cp.getY(i), a = Math.atan2(cp.getZ(i), cp.getX(i)); cc.copy(y < 0.86 ? glass[Math.floor((a + Math.PI) / (Math.PI * 2) * 8) % 4] : y < 1.01 ? tmpW.set('#d8cfb4') : gA); ccol[i * 3] = cc.r; ccol[i * 3 + 1] = cc.g; ccol[i * 3 + 2] = cc.b; }
         capG.setAttribute('color', new Float32BufferAttribute(ccol, 3));
-        const cap = new Mesh(capG, domeMat); cap.position.copy(T0).add(new Vector3(0, 0.4, 0)); scene.add(cap);
+        const cap = new Mesh(capG, domeMat); cap.position.copy(T0).add(new Vector3(0, 0.38, 0)); scene.add(cap); shrineCaps.push(cap);
       }
       lampList.push([...walls.w(0, 7.5, 4), 3.0, 2], [...walls.w(-4.5, 3.5, 2.5), 2.2, 2], [...walls.w(4.5, 3.5, 2.5), 2.2, 2], [...walls.w(-9, 6, 1), 1.6, 2], [...walls.w(9, 7, 0), 1.6, 2], [...walls.w(0, 14, -8), 1.8, 2]);
-      return { domeMat, minMat, casters };
+      return { domeMat, minMat, casters, sRoof, sFloor, zarihPost: [zarihPost[0], zarihPost[2], 1.45] };
     })();
     const wallMesh = new Mesh(lamps.bake(walls.build(), lampList), wallMat), roofMesh = new Mesh(lamps.bake(roofs.build(), lampList), roofMat), winMesh = new Mesh(wins.build(), winMat);
     lamps.bake(tg, lampList, 0.8);
-    scene.add(wallMesh, roofMesh, winMesh);
+    const sRoofMesh = new Mesh(lamps.bake(shrine.sRoof.build(), lampList), roofMat), sFloorMesh = new Mesh(lamps.bake(shrine.sFloor.build(), lampList), roofMat);
+    scene.add(wallMesh, roofMesh, winMesh, sRoofMesh, sFloorMesh);
     // sunlight (moonlight) with shadows: the village never moves and neither does the light, so the shadow map is drawn
     // once, fitted round the village: eaves, balconies and neighbours throw their shadows on the walls and lanes
-    shadow.draw(renderer, scene, [wallMesh, roofMesh, ...shrine.casters], KEY, [[-270, -12, -205], [190, 135, 25]]);
+    shadow.draw(renderer, scene, [wallMesh, roofMesh, sRoofMesh, ...shrine.casters], KEY, [[-270, -12, -205], [190, 135, 25]]);
 
     // ---------------------------------------------------------------- the stream and its boulders
     const streamNight = { value: 0 };
@@ -506,16 +577,29 @@ export default {
     mist.sheet(scene, { x: 0, y: 170, z: -640, w: 2400, h: 90, opacity: 0.5, seed: 0.1 });
     mist.sheet(scene, { x: 60, y: 260, z: -1000, w: 3000, h: 120, opacity: 0.45, seed: 0.6 });
 
-    if (/[?&]debug=1/.test(location.search)) window.__masuleh = { buildMs: Math.round(performance.now() - t0), houses: houses.length, trees: treeCount, trees3d: near3.length, t3, canopyTris: cn.tris, folk: folk.length, lamps: lampList.length, lights: lights.length / 4, tris: () => renderer.info.render.triangles, hide: (w) => { const k = scene.children; const set = { t3: k.slice(nKids0, nKids1), canopy: k.slice(nKids1, nKids2), village: [wallMesh, roofMesh, winMesh], terrain: [terrain] }[w]; for (const o of set) o.visible = false; } };
+    if (/[?&]debug=1/.test(location.search)) window.__masuleh = { shrine: SHF, buildMs: Math.round(performance.now() - t0), houses: houses.length, trees: treeCount, trees3d: near3.length, t3, canopyTris: cn.tris, folk: folk.length, lamps: lampList.length, lights: lights.length / 4, tris: () => renderer.info.render.triangles, hide: (w) => { const k = scene.children; const set = { t3: k.slice(nKids0, nKids1), canopy: k.slice(nKids1, nKids2), village: [wallMesh, roofMesh, winMesh], terrain: [terrain] }[w]; for (const o of set) o.visible = false; } };
 
     // ---------------------------------------------------------------- colours, day and night
     const tmpC = new Color(), moonCol = new Color(), nightMist = new Color('#5b6b85');
     return {
       camera: camOut,
-      sky: { ndc: SUN_NDC },
+      // the houses face south across the valley, so the view looks a little east of north (about 20°): the noon sun of
+      // winter stands behind us and the real sky turns it into the corner of sky over the lower ridge on the right
+      sky: { ndc: SUN_NDC, heading: 20 },
       flock: { yMin: 70, yMax: 95, zMin: 90, zMax: 150 },
+      // walk and fly: from our slope across the valley, over the stream, up the lanes and roof-streets of the village and
+      // into the shrine. Only what can be seen from the set view is built so far (see the place's README: what is missing)
+      explore: {
+        bounds: [[-235, -175], [195, -175], [195, 245], [-235, 245]],
+        ground: [terrain, roofMesh, shrine.sFloor && sFloorMesh],
+        solids: () => [wallMesh, ...shrine.casters],
+        posts: [shrine.zarihPost],
+        cell: 0.15, fly: { maxY: 330, up: 30 }, debug: /[?&]debug=1/.test(location.search),
+      },
       update(t, dt, camera) {
         // a phone (portrait) looks a little left and up: the shrine and the bazaar well inside, less foliage below
+        // walking: the near plane comes in, so walls and doorways a step away are not cut off
+        const nearV = camera.position.distanceToSquared(camOut.pos) > 400 ? 0.12 : 2; if (camera.near !== nearV) { camera.near = nearV; camera.updateProjectionMatrix(); }
         const ph = camera.aspect < 0.8 ? 1 : 0; camOut.pos.copy(CAM.pos).addScaledVector(PHONE.pos, ph); camOut.look.copy(CAM.look).addScaledVector(PHONE.look, ph);
         mist.U.uMistTime.value = t; woods.uniforms.uTime.value = t; woods3.uniforms.uTime.value = t; folkSys.update(t); winU.uTime.value = t; glowMat.uniforms.uTime.value = t; smoke.uniforms.uTime.value = t;
         glowMat.uniforms.uPx.value = smoke.uniforms.uPx.value = renderer.domElement.height / 900;
@@ -536,7 +620,7 @@ export default {
         wallMat.color.setRGB(1.42, 1.25, 1.28).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night); roofMat.color.setRGB(1.2, 1.2, 1.26).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night);
         terrainMat.color.setRGB(1.05, 1.05, 1.15).lerp(tmpC.setRGB(0.75, 0.95, 1.3), night);
         stream.m.color.copy(col.sky2).lerp(tmpC.set(0x4d5853), 0.6); streamNight.value = night;
-        far.m.color.setRGB(0.5, 0.62, 0.8).multiplyScalar(MathUtils.lerp(1, 0.3, night));
+        far.m.color.setRGB(0.62, 0.68, 0.8).multiplyScalar(MathUtils.lerp(1, 0.09, night));   // by night the range is a dark shape under the moon
       },
     };
   },
