@@ -13,7 +13,7 @@
 // faces, tops and ends with their four-stepped merlons (each with a recess on both faces; many lost, some broken),
 // the carved faces (apadana-relief.js) on the facades and on the parapets' faces over the flights: near, carved
 // geometry; far, flat faces taking the same carving in the shader.
-import { Group, Mesh, LOD, InstancedMesh, CylinderGeometry, BoxGeometry, Object3D, Vector3, Quaternion, BufferGeometry, Matrix4, Float32BufferAttribute } from 'three';
+import { Group, Mesh, LOD, InstancedMesh, CylinderGeometry, BoxGeometry, Object3D, Vector2, Vector3, Quaternion, BufferGeometry, Matrix4, Float32BufferAttribute, DataTexture, RedFormat, UnsignedByteType, LinearFilter } from 'three';
 import { terraceGroup, topH } from './frame.js';
 import { GB } from './geo.js';
 import { stoneMaterial, litMaterial, lampU } from './stone.js';
@@ -21,7 +21,59 @@ import { APA, at, floorY, rnd } from './apadana-plan.js';
 import { apaMaterial } from './apadana-stone.js';
 import { reliefAtlas, ReliefBuilder, REG, ATLAS_M, ATLAS_MX, ATLAS_PX, ATLAS_PXX, DEPTH } from './apadana-relief.js';
 import { personSolids, beastSolids } from './apadana-figures.js';
-import { sculptMesh } from './apadana-sculpt.js';
+import { sculptMesh, sculptDetail } from './apadana-sculpt.js';
+
+// pass 5: the sculpted figures' fine carving (curls' spirals, lids, flutes, pleats, finger bands; finer than the
+// mesh) as a detail map per kind of figure, made in the workers with its mesh, one slot each in one R8 texture
+// shared by both stairways (60 slots of 384 x 672: people at 1.5 mm a texel, beasts at 2.6 mm); made when a figure
+// of that kind first comes near, kept
+const DW = 3840, DH = 4032, SW = 384, SH = 672, SLOT = new Map(), UPL = [];
+let DET = null;
+const detTex = () => {
+  if (!DET) { DET = new DataTexture(new Uint8Array(DW * DH).fill(128), DW, DH, RedFormat, UnsignedByteType); DET.minFilter = DET.magFilter = LinearFilter; DET.generateMipmaps = false; DET.needsUpdate = true; }
+  return DET;
+};
+const detailOf = (f, sol) => {
+  let e = SLOT.get(f.key);
+  if (!e) {
+    const i = SLOT.size; if (i >= 60) return Promise.resolve(null);
+    const st = f.kind === 'p' ? 0.0015 : 0.0026, x = (i % 10) * SW, y = Math.floor(i / 10) * SH;
+    e = { x, y, st }; SLOT.set(f.key, e);
+    e.p = sculptDetail(sol, st, SW, SH).then((r) => { UPL.push({ x, y, d: r.d }); e.ms = r.ms; return e; });
+  }
+  return e.p;
+};
+// pass 5c: the heads' own detail map (the head part of a figure's mesh, HEAD_BOX at 0.65 mm a texel: the curls'
+// spirals, the lids' creases, the nostril, the lips, the strands under the band), 60 slots of 340 x 508 in one R8
+// texture (under 4096 a side for phones)
+const HDW = 3400, HDH = 3048, HSW = 340, HSH = 508, HST = 0.00065, HSLOT = new Map(), HUPL = [];
+let HDET = null;
+const hdetTex = () => {
+  if (!HDET) { HDET = new DataTexture(new Uint8Array(HDW * HDH).fill(128), HDW, HDH, RedFormat, UnsignedByteType); HDET.minFilter = HDET.magFilter = LinearFilter; HDET.generateMipmaps = false; HDET.needsUpdate = true; }
+  return HDET;
+};
+const headDetailOf = (f, sol) => {
+  if (!sol.head) return Promise.resolve(null);
+  let e = HSLOT.get(f.key);
+  if (!e) {
+    const i = HSLOT.size; if (i >= 60) return Promise.resolve(null);
+    const x = (i % 10) * HSW, y = Math.floor(i / 10) * HSH;
+    e = { x, y, st: HST, box: sol.head }; HSLOT.set(f.key, e);
+    e.p = sculptDetail(sol, HST, HSW, HSH, sol.head).then((r) => { HUPL.push({ x, y, d: r.d }); e.ms = r.ms; return e; });
+  }
+  return e.p;
+};
+const flushDet = (renderer) => {
+  if (!renderer) return;
+  if (UPL.length) {
+    const T = detTex(); renderer.initTexture(T);
+    while (UPL.length) { const q = UPL.shift(), src = new DataTexture(q.d, SW, SH, RedFormat, UnsignedByteType); src.needsUpdate = true; renderer.copyTextureToTexture(src, T, null, new Vector2(q.x, q.y)); src.dispose(); }
+  }
+  if (HUPL.length) {
+    const T = hdetTex(); renderer.initTexture(T);
+    while (HUPL.length) { const q = HUPL.shift(), src = new DataTexture(q.d, HSW, HSH, RedFormat, UnsignedByteType); src.needsUpdate = true; renderer.copyTextureToTexture(src, T, null, new Vector2(q.x, q.y)); src.dispose(); }
+  }
+};
 
 const HF = APA.front / 2, HC = APA.centre / 2, RUN = APA.run, T = APA.tread;
 const XI0 = 0, XI1 = APA.flightW, XP1 = APA.band, XO0 = APA.band, XO1 = APA.band + APA.flightW, XF = 2 * APA.band;   // 0, 6.3, 7, 7, 13.3, 14
@@ -222,9 +274,23 @@ export function apadanaStair(side) {
     let e = GEO.get(fi);
     if (!e) {
       const f = FIGS[fi]; e = { geo: null, pending: true, used: performance.now() }; GEO.set(fi, e);
-      sculptMesh(solidsOf(f), f.flakes || [], f.s > 1 ? 0.0042 : 0.007, () => !wantPre.has(fi)).then((g) => {
+      su.aDet.value = detTex(); su.aDetH.value = hdetTex();
+      Promise.all([sculptMesh(solidsOf(f), f.flakes || [], f.s > 1 ? 0.003 : 0.004, () => !wantPre.has(fi)), detailOf(f, solidsOf(f))]).then(([g, det]) => {
         e.pending = false;
         if (!g) { GEO.delete(fi); return; }
+        { // the detail map's place of every vertex: (u, v, metres a texel), 0 without one
+          const p = g.attributes.position.array, n = p.length / 3, du = new Float32Array(n * 3), [bx0, by0] = solidsOf(f).box;
+          const hv0 = g.userData.hv0 ?? n;
+          if (det) for (let i = 0; i < hv0; i++) { du[i * 3] = (det.x + (p[i * 3] - bx0) / det.st) / DW; du[i * 3 + 1] = (det.y + (p[i * 3 + 1] - by0) / det.st) / DH; du[i * 3 + 2] = det.st; }
+          g.setAttribute('aDu', new Float32BufferAttribute(du, 3));
+          // the head part: its own map (aDu.z < 0 tells the shader), when it lands (made after the meshes)
+          if (hv0 < n) headDetailOf(f, solidsOf(f)).then((hdet) => {
+            if (!hdet || e.geo !== g) return;
+            const [hx0, hy0] = hdet.box, A = g.attributes.aDu, du = A.array;   // (the attribute holds its own copy)
+            for (let i = hv0; i < n; i++) { du[i * 3] = (hdet.x + (p[i * 3] - hx0) / hdet.st) / HDW; du[i * 3 + 1] = (hdet.y + (p[i * 3 + 1] - hy0) / hdet.st) / HDH; du[i * 3 + 2] = -hdet.st; }
+            A.needsUpdate = true;
+          });
+        }
         // the atlas place of every vertex (for the shader's stone, staining and the carving's shadows), its height
         const p = g.attributes.position.array, n = p.length / 3, uv = new Float32Array(n * 2), hh = new Float32Array(n), tt = new Float32Array(n * 3), sc = new Float32Array(n).fill(1), kk = new Float32Array(n);
         for (let i = 0; i < n; i++) {
@@ -302,7 +368,8 @@ export function apadanaStair(side) {
     }
   };
   const sculptOn = () => atlas.stamped;
-  const updateWin = (camera) => {
+  const updateWin = (camera, renderer) => {
+    flushDet(renderer);
     DBG.upd++; DBG.kids = figs.children.length; DBG.fades = figs.children.map((m) => +m.userData.fade.toFixed(2)).slice(0, 4).join(',');
     local.updateWorldMatrix(true, false);
     cam.setFromMatrixPosition(camera.matrixWorld); local.worldToLocal(cam);
@@ -359,7 +426,7 @@ export function apadanaStair(side) {
     // the meshes no longer near: freed, keeping the most recent
     if (GEO.size > 180) { const old = [...GEO.entries()].filter(([fi, e]) => e.geo && !wantPre.has(fi)).sort((a, b) => a[1].used - b[1].used); for (const [fi, e] of old.slice(0, GEO.size - 140)) { e.geo.dispose(); GEO.delete(fi); } }
   };
-  mn.onBeforeRender = (renderer, scene, camera) => updateWin(camera);
+  mn.onBeforeRender = (renderer, scene, camera) => updateWin(camera, renderer);
   mf.onBeforeRender = () => clearWin();
 
   // ------------------------------------------------------------------ the shelter roof over the east stairway (today)

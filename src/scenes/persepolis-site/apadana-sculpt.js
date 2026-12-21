@@ -9,9 +9,24 @@
 // workers, meshes before height maps (a mesh is wanted now, when the camera comes close).
 import { BufferGeometry, BufferAttribute } from 'three';
 import { edgeTable, triTable } from 'three/addons/objects/MarchingCubes.js';
+import { headLib } from './apadana-head.js';
 
-function workerMain() {
+function workerMain(headLib) {
   let ET = null, TT = null;
+  // pass 5c: the profile head (apadana-head.js) as a solid 'hf': its shapes sampled into a grid per kind of head and
+  // resolution, kept (a few heads a worker)
+  const HL = headLib(), GR = new Map();
+  const headGrid = (P, res, fine, full = 0) => {
+    const key = JSON.stringify(P.v) + '|' + res.toFixed(2) + (fine ? 'f' : '') + '|' + full.toFixed(5);
+    let g = GR.get(key);
+    if (!g) { if (GR.size > 24) GR.delete(GR.keys().next().value); g = HL.grid(P.v, res, fine, full ? [full / P.s, full / (P.zs * 0.001)] : null); GR.set(key, g); }
+    return g;
+  };
+  const bil = (g, A, x, y) => {
+    const fx = Math.min(g.nx - 1.001, Math.max(0, (x - g.x0) / g.res)), fy = Math.min(g.ny - 1.001, Math.max(0, (y - g.y0) / g.res));
+    const i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * g.nx + i;
+    return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + g.nx] * (1 - u) + A[k + g.nx + 1] * u) * v;
+  };
   const smin = (a, b, k) => { if (k <= 0) return Math.min(a, b); const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
   function prep(P) {
     if (P.t === 'cap') { const [ax, ay] = P.a, [bx, by] = P.b; P.bx = bx - ax; P.by = by - ay; P.l2 = Math.max(1e-12, P.bx * P.bx + P.by * P.by); P.bc = [(ax + bx) / 2, (ay + by) / 2]; P.br = Math.sqrt(P.l2) / 2 + Math.max(P.ra, P.rb); }
@@ -20,6 +35,7 @@ function workerMain() {
     else if (P.t === 'flk') { P.bc = [P.c[0], P.c[1]]; P.br = P.R * 1.3; }
     else if (P.t === 'seg') { P.bc = [(P.a[0] + P.b[0]) / 2, (P.a[1] + P.b[1]) / 2]; P.br = Math.hypot(P.b[0] - P.a[0], P.b[1] - P.a[1]) / 2 + P.w; P.ex = P.b[0] - P.a[0]; P.ey = P.b[1] - P.a[1]; P.l2 = Math.max(1e-12, P.ex * P.ex + P.ey * P.ey); }
     else if (P.t === 'ring') { P.bc = P.c; P.br = P.R + P.w; }
+    else if (P.t === 'hf') { const [a, b, c, d] = HL.box; P.bx0 = P.ox + a * P.s; P.bx1 = P.ox + c * P.s; P.by0 = P.oy - d * P.s; P.by1 = P.oy - b * P.s; P.bc = [(P.bx0 + P.bx1) / 2, (P.by0 + P.by1) / 2]; P.br = Math.hypot(P.bx1 - P.bx0, P.by1 - P.by0) / 2; P.zk = P.zs * 0.001; P.sk = P.zk / P.s; }
     P.br += (P.k || 0) + 0.004;
     return P;
   }
@@ -50,6 +66,20 @@ function workerMain() {
         }
         return lift(P, s * Math.sqrt(dd), z);
       }
+      case 'hf': {   // the head: height over the grid; the distance estimate divided by the local slope's bound
+        const ox = Math.max(P.bx0 - x, x - P.bx1, 0), oy = Math.max(P.by0 - y, y - P.by1, 0);
+        if (ox > 0 || oy > 0) return Math.hypot(ox, oy, Math.max(0, z)) + 0.0005 + P.full;
+        const g = P.g, ax = (x - P.ox) / P.s, ay = (P.oy - y) / P.s, h = bil(g, g.form, ax, ay) * P.zk;
+        if (h <= 0.00005) return Math.hypot(bil(g, g.out, ax, ay) * P.s, Math.max(0, z - bil(g, g.hn, ax, ay) * P.zk)) + P.full;
+        // near the surface the local slope (so the mesh's fullness shifts a wall sideways, not the flat top beside it up)
+        // (the height field's own gradient at the point; the bound over ~3 mm farther off, for the mesher's skipping)
+        const dz = z - h; let sb;
+        if (Math.abs(dz) < 0.004) { const e = g.res * 0.5; sb = Math.hypot(bil(g, g.form, ax + e, ay) - bil(g, g.form, ax - e, ay), bil(g, g.form, ax, ay + e) - bil(g, g.form, ax, ay - e)) / (2 * e); }
+        else sb = bil(g, g.slope, ax, ay);
+        const dv = dz / Math.sqrt(1 + (sb * P.sk) ** 2);
+        // inside: no deeper than the way out sideways through the nearest wall (else the walls step with the cells)
+        return (dz < 0 ? Math.max(dv, -bil(g, g.inn, ax, ay) * P.s) : dv) + P.full;
+      }
       case 'flk': {   // the broken-off patch: inside the jagged outline and above the floor
         const dx = x - P.c[0], dy = y - P.c[1], n = P.rs.length;
         const an = (Math.atan2(-dy, P.dir * dx) / (Math.PI * 2) + 1) * n, i0 = Math.floor(an) % n, ft = an - Math.floor(an);
@@ -75,13 +105,17 @@ function workerMain() {
     if (out) out[0] = brk;
     return d;
   }
-  function lists(job) {
+  // hres: the head grid's spacing in the head's mm for this job
+  // full: the mesh's fullness (m), built into the head's grid (made that much fuller) and given back in its distance,
+  // so the mesher's uniform offset leaves the head as it is (an offset through the estimate would bend its edges)
+  function lists(job, hres = 1, full = 0) {
     const U = job.L.map(prep), S = (job.F || []).map(prep), K = (job.S || []).map(prep);
+    for (const P of U) if (P.t === 'hf') { P.full = full; P.g = headGrid(P, Math.max(0.5, Math.min(2.5, hres / P.s * 0.001)), false, full); }
     return { U, S, K };
   }
   // the height map: from z = top down along each ray (sphere tracing, then a bisection for the exact surface)
   function height(job) {
-    const { U, S, K } = lists(job), [x0, y0] = job.o, st = job.st, nx = job.nx, ny = job.ny, out = new Float32Array(nx * ny), T = 8;
+    const { U, S, K } = lists(job, job.st * 1000 * 0.5), [x0, y0] = job.o, st = job.st, nx = job.nx, ny = job.ny, out = new Float32Array(nx * ny), T = 8;
     for (let ty = 0; ty < ny; ty += T) for (let tx = 0; tx < nx; tx += T) {
       const cx = x0 + (tx + T / 2) * st, cy = y0 + (ty + T / 2) * st, rr = T * st * 0.75 + 0.01;
       const u = U.filter((P) => near2(P, cx, cy, rr)); if (!u.length) continue;
@@ -90,8 +124,8 @@ function workerMain() {
         const x = x0 + (i + 0.5) * st, y = y0 + (j + 0.5) * st;
         // straight down in steps of 2.5 mm (the field's slope in z is not 1 everywhere), then halve to the surface
         if (field(u, s, k, x, y, 0.0005, null) > 0) { out[j * nx + i] = 0; continue; }
-        let z = 0.15, prev = z;
-        while (z > 0.0005 && field(u, s, k, x, y, z, null) > 0) { prev = z; z -= 0.0025; }
+        let z = 0.034, prev = z;
+        while (z > 0.0005 && field(u, s, k, x, y, z, null) > 0) { prev = z; z -= 0.001; }
         let a = Math.max(0.0005, z), b = prev;
         for (let n = 0; n < 7; n++) { const m = (a + b) / 2; if (field(u, s, k, x, y, m, null) < 0) a = m; else b = m; }
         out[j * nx + i] = a;
@@ -101,8 +135,8 @@ function workerMain() {
   }
   function mesh(job) {
     // strokes finer than the cells would alias into dashes: those come from the atlas in the shader instead
-    const { U: Uall, S: Sall, K: K0 } = lists(job), Kall = K0.filter((P) => P.w >= job.cell * 0.75);
-    const [X0, Y0, X1, Y1] = job.box, Z0 = -0.004, Z1 = 0.135, h = job.cell, B = 4;
+    const { U: Uall, S: Sall, K: K0 } = lists(job, job.cell * 1000 / 3, 0.0012 + (job.fuller || 0)), Kall = K0.filter((P) => P.w >= job.cut);
+    const [X0, Y0, X1, Y1] = job.box, Z0 = -0.002, Z1 = 0.032, h = job.cell, B = 4;
     const nx = Math.ceil((X1 - X0) / h / B) * B, ny = Math.ceil((Y1 - Y0) / h / B) * B, nz = Math.ceil((Z1 - Z0) / h / B) * B;
     const px = nx + 1, py = ny + 1, pz = nz + 1, F = new Float32Array(px * py * pz), done = new Uint8Array(px * py * pz);
     const bx = nx / B, by = ny / B, bz = nz / B, bs = h * B, bhd = bs * 0.866;
@@ -110,17 +144,28 @@ function workerMain() {
     const CO = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
     const EG = [[0, 1], [1, 2], [3, 2], [0, 3], [4, 5], [5, 6], [7, 6], [4, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
     const cv = new Float32Array(8), ci = new Int32Array(8), ev = new Int32Array(12);
-    // the slab: below z = 0.0015 every point is outside (the figure stands on the ground; that face is never seen)
-    // the mesh 3 mm fuller than the height map, so it covers the atlas' cut at its outline (no pale rim beside it)
-    const F2 = (U, S, K, x, y, z, o) => Math.max(field(U, S, K, x, y, z, o) - 0.003, 0.0015 - z);
+    // the slab: below z = 0.0008 every point is outside (the figure stands on the ground; that face is never seen)
+    // the mesh 1.2 mm fuller than the height map, so it covers the atlas' cut at its outline (no pale rim beside it)
+    // pass 5c: the head part is meshed apart at a finer cell (job.part 'head'), the head's mesh 0.4 mm fuller;
+    // the seam follows the head's own outline (where its cut wall is anyway), not a box: hd(x, y) the signed distance to
+    // it (m, < 0 on the head); the body's mesh sinks away from 1 mm inside (10 mm a mm), the head's keeps triangles to 3 mm outside
+    const full = 0.0012 + (job.fuller || 0), HP = Uall.find((P) => P.t === 'hf');
+    const hd = (x, y) => { if (!HP) return 1; const g = HP.g, ax = (x - HP.ox) / HP.s, ay = (HP.oy - y) / HP.s;
+      if (ax < g.x0 || ay < g.y0 || ax > g.x0 + (g.nx - 1) * g.res || ay > g.y0 + (g.ny - 1) * g.res) return 1;
+      const o = bil(g, g.out, ax, ay); return (o > 0.01 ? o : -bil(g, g.inn, ax, ay)) * HP.s; };
+    const HM = HP ? job.part : null, MARG = 0.003;
+    // (and within the head mesh's margin it stands 1.2 mm leaner, so its coarser walls never show through the head's)
+    const F2 = HM === 'body' ? (U, S, K, x, y, z, o) => { const h0 = hd(x, y), hi = -h0 - 0.001; return Math.max(field(U, S, K, x, y, z, o) - full + (hi > 0 ? hi * 10 : 0) + 0.0012 * Math.min(1, Math.max(0, (MARG - h0) / 0.002)), 0.0008 - z); }
+      : (U, S, K, x, y, z, o) => Math.max(field(U, S, K, x, y, z, o) - full, 0.0008 - z);
     for (let J = 0; J < by; J++) for (let I = 0; I < bx; I++) {
       const cx = X0 + (I + 0.5) * bs, cy = Y0 + (J + 0.5) * bs, rr = bs * 0.75 + 0.012;
       const U = Uall.filter((P) => near2(P, cx, cy, rr));
       if (!U.length) continue;
+      if (HM === 'head' && hd(cx, cy) > MARG + bs * 0.75) continue;
       const S = Sall.filter((P) => near2(P, cx, cy, rr)), K = Kall.filter((P) => near2(P, cx, cy, rr));
       for (let K3 = 0; K3 < bz; K3++) {
         const cz = Z0 + (K3 + 0.5) * bs, dc = F2(U, S, K, cx, cy, cz, null);
-        if (Math.abs(dc) > bhd * 1.6 + 0.014) {
+        if (Math.abs(dc) > bhd * 1.6 + 0.006) {
           const sv = dc > 0 ? 1 : -1;
           for (let k = 0; k <= B; k++) for (let j = 0; j <= B; j++) for (let i = 0; i <= B; i++) { const q = (I * B + i) + px * ((J * B + j) + py * (K3 * B + k)); if (!done[q]) F[q] = sv; }
           continue;
@@ -148,7 +193,7 @@ function workerMain() {
               const gz = F2(U, S, K, x, y, z + e2, null) - F2(U, S, K, x, y, z - e2, null);
               const gl = Math.hypot(gx, gy, gz) || 1;
               field(U, S, K, x, y, z, tmp);
-              v = pos.length / 3; pos.push(x, y, z); nor.push(gx / gl, gy / gl, gz / gl); brk.push(tmp[0]); low.push(z < 0.0025 ? 1 : 0);
+              v = pos.length / 3; pos.push(x, y, z); nor.push(gx / gl, gy / gl, gz / gl); brk.push(tmp[0]); low.push(z < 0.0013 ? 1 : 0);
               vid.set(key, v);
             }
             ev[e] = v;
@@ -157,6 +202,7 @@ function workerMain() {
             const a = ev[TT[t]], b = ev[TT[t + 1]], c = ev[TT[t + 2]];
             if (a === b || b === c || a === c) continue;
             if (low[a] && low[b] && low[c]) continue;   // the face on the slab
+            if (HM === 'head' && hd((pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[c * 3 + 1]) / 3) > MARG) continue;
             const ux = pos[b * 3] - pos[a * 3], uy = pos[b * 3 + 1] - pos[a * 3 + 1], uz = pos[b * 3 + 2] - pos[a * 3 + 2];
             const wx = pos[c * 3] - pos[a * 3], wy = pos[c * 3 + 1] - pos[a * 3 + 1], wz = pos[c * 3 + 2] - pos[a * 3 + 2];
             const nx2 = uy * wz - uz * wy, ny2 = uz * wx - ux * wz, nz2 = ux * wy - uy * wx;
@@ -167,11 +213,37 @@ function workerMain() {
     }
     return { pos: new Float32Array(pos), nor: new Float32Array(nor), brk: new Float32Array(brk), idx: new Uint32Array(idx) };
   }
+  // the detail map (pass 5): the strokes finer than the mesh's cut (curls' spirals, lids, flutes, pleats, finger
+  // bands) summed as a height offset over the figure's box at st, bytes 128 +- 127 for +-3 mm
+  function detail(job) {
+    const K = (job.S || []).filter((P) => P.w < job.cut).map(prep), [x0, y0] = job.o, st = job.st, nx = job.nx, ny = job.ny, out = new Uint8Array(job.pw * job.ph).fill(128), T = 16;
+    // pass 5c: the head's fine grooves (its map only), sampled at a quarter texel and averaged (no aliasing)
+    const HF = (job.L || []).filter((P) => P.t === 'hf').map((P) => { prep(P); P.gf = headGrid(P, Math.max(0.25, st / P.s * 0.001 / 2), true); return P; });
+    const hfine = (x, y) => { let d = 0; for (const P of HF) { if (x < P.bx0 || x > P.bx1 || y < P.by0 || y > P.by1) continue; const g = P.gf; let a = 0;
+      for (const [qx, qy] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) a += bil(g, g.fine, (x + qx * st - P.ox) / P.s, (P.oy - y - qy * st) / P.s);
+      d += a * 0.25 * P.zk; } return d; };
+    for (let ty = 0; ty < ny; ty += T) for (let tx = 0; tx < nx; tx += T) {
+      const cx = x0 + (tx + T / 2) * st, cy = y0 + (ty + T / 2) * st, rr = T * st * 0.75;
+      const k = K.filter((P) => near2(P, cx, cy, rr)), hk = HF.length && HF.some((P) => near2(P, cx, cy, rr)); if (!k.length && !hk) continue;
+      for (let j = ty; j < Math.min(ny, ty + T); j++) for (let i = tx; i < Math.min(nx, tx + T); i++) {
+        const x = x0 + (i + 0.5) * st, y = y0 + (j + 0.5) * st; let d = hk ? hfine(x, y) : 0;
+        for (let n = 0; n < k.length; n++) {
+          const P = k[n]; let q;
+          if (P.t === 'seg') { const wx = x - P.a[0], wy = y - P.a[1], h = Math.min(1, Math.max(0, (wx * P.ex + wy * P.ey) / P.l2)); q = Math.hypot(wx - P.ex * h, wy - P.ey * h) / P.w; }
+          else q = Math.abs(Math.hypot(x - P.c[0], y - P.c[1]) - P.R) / P.w;
+          if (q < 1) { const b = 1 - q * q; d += P.h * b * b; }
+        }
+        out[j * job.pw + i] = Math.max(0, Math.min(255, Math.round(128 + d / 0.003 * 127)));
+      }
+    }
+    return out;
+  }
   self.onmessage = (e) => {
     const m = e.data;
     if (m.tables) { ET = m.tables.edge; TT = m.tables.tri; return; }
     const t0 = Date.now();
     if (m.job.kind === 'height') { const h = height(m.job); self.postMessage({ id: m.id, h, ms: Date.now() - t0 }, [h.buffer]); }
+    else if (m.job.kind === 'detail') { const d = detail(m.job); self.postMessage({ id: m.id, d, ms: Date.now() - t0 }, [d.buffer]); }
     else { const r = mesh(m.job); self.postMessage({ id: m.id, ...r, ms: Date.now() - t0 }, [r.pos.buffer, r.nor.buffer, r.brk.buffer, r.idx.buffer]); }
   };
 }
@@ -180,7 +252,7 @@ let POOL = null, ID = 0;
 const WAIT = new Map(), QUEUE = [], IDLE = [];
 function pool() {
   if (POOL) return POOL;
-  const src = `(${workerMain.toString()})()`, url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  const src = `(${workerMain.toString()})(${headLib.toString()})`, url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
   const n = Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2));
   POOL = [];
   for (let i = 0; i < n; i++) {
@@ -209,11 +281,31 @@ export function sculptHeight(sol, st) {
   const [x0, y0, x1, y1] = sol.box, nx = Math.ceil((x1 - x0) / st), ny = Math.ceil((y1 - y0) / st);
   return run({ kind: 'height', L: sol.L, S: sol.S, F: [], o: [x0, y0], st, nx, ny }, 0).then((d) => ({ h: d.h, nx, ny, o: [x0, y0], st, ms: d.ms }));
 }
+// strokes this wide and wider are cut in the mesh, finer ones go to the detail map
+export const CUT = 0.003;
+// solids -> the detail map over the figure's box at st metres a texel, into a pw x ph slot: { d (Uint8), pw, ph }
+// (the heads' map, box given, after the meshes: a mesh shows without it and takes it when it lands)
+export function sculptDetail(sol, st, pw, ph, box = null) {
+  const [x0, y0, x1, y1] = box || sol.box, nx = Math.min(pw, Math.ceil((x1 - x0) / st)), ny = Math.min(ph, Math.ceil((y1 - y0) / st));
+  return run({ kind: 'detail', S: sol.S, L: box ? sol.L.filter((P) => P.t === 'hf') : [], o: [x0, y0], st, nx, ny, pw, ph, cut: box ? Math.min(CUT, HCUT) : CUT }, box ? 0.5 : 2).then((d) => ({ d: d.d, ms: d.ms }));
+}
 // solids + flakes -> BufferGeometry (position, normal, aBrk) in the figure frame; cancelled(): drop it if no longer wanted
+// pass 5c: a figure with a head part (sol.head, its box) is meshed in two jobs: the body at `cell` with the head
+// sinking away, the head at HCELL; one geometry, the head's vertices last (userData.hv0 the first of them)
+export const HCELL = 0.0024, HCUT = 0.002;
 export function sculptMesh(sol, flakes, cell, cancelled) {
-  return run({ kind: 'mesh', L: sol.L, S: sol.S, F: flakes, box: sol.box, cell }, 1, cancelled).then((d) => {
-    if (!d) return null;
+  const H = sol.head;
+  const body = run({ kind: 'mesh', L: sol.L, S: sol.S, F: flakes, box: sol.box, cell, cut: CUT, part: H ? 'body' : null }, 1, cancelled);
+  const head = H ? run({ kind: 'mesh', L: sol.L, S: sol.S, F: flakes, box: H, cell: Math.min(cell, HCELL), cut: Math.min(CUT, HCUT), fuller: 0.0004, part: 'head' }, 1, cancelled) : Promise.resolve(null);
+  return Promise.all([body, head]).then(([d, e]) => {
+    if (!d || (H && !e)) return null;
     const g = new BufferGeometry();
+    if (e) {
+      const n0 = d.pos.length / 3, cat = (A, B, C) => { const o = new C(A.length + B.length); o.set(A); o.set(B, A.length); return o; };
+      const idx = new Uint32Array(d.idx.length + e.idx.length); idx.set(d.idx); for (let i = 0; i < e.idx.length; i++) idx[d.idx.length + i] = e.idx[i] + n0;
+      d = { pos: cat(d.pos, e.pos, Float32Array), nor: cat(d.nor, e.nor, Float32Array), brk: cat(d.brk, e.brk, Float32Array), idx, ms: d.ms + e.ms };
+      g.userData.hv0 = n0;
+    }
     g.setAttribute('position', new BufferAttribute(d.pos, 3)); g.setAttribute('normal', new BufferAttribute(d.nor, 3));
     g.setAttribute('aBrk', new BufferAttribute(d.brk, 1)); g.setIndex(new BufferAttribute(d.idx, 1));
     g.computeBoundingSphere(); g.userData.ms = d.ms;

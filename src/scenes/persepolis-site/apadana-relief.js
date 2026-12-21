@@ -39,7 +39,7 @@ import { sculptHeight } from './apadana-sculpt.js';
 export const FIGS = [];
 let RECORD = false;
 
-export const ATLAS_M = 8, ATLAS_MX = 16, PPM = 256, ATLAS_PX = ATLAS_M * PPM, ATLAS_PXX = ATLAS_MX * PPM, DEPTH = 0.12;
+export const ATLAS_M = 8, ATLAS_MX = 16, PPM = 256, ATLAS_PX = ATLAS_M * PPM, ATLAS_PXX = ATLAS_MX * PPM, DEPTH = 0.03;   // pass 5: the scans' 2-2.4 cm relief (pass 4: 0.12)
 // the atlas regions in metres: [u0, v0 (from the atlas top), w, h]
 export const REG = {
   guards: [0, 0, 16, 1], dign: [0, 1, 16, 1], royal: [0, 2, 16, 1], delegA: [0, 3, 16, 1], delegB: [0, 4, 16, 1], delegC: [0, 5, 16, 1],
@@ -455,12 +455,17 @@ export function reliefAtlas() {
       if (id) { const f = FIGS[id - 1]; f.flakes.push({ t: 'flk', c: [(cx / P - f.x) / (f.dir * f.s), (f.foot - cy / P) / f.s], R: rad / P / f.s, rs, fl: floor / 255 * DEPTH, dir: f.dir }); }
     };
     // a face lost (photos: here and there a face or a hand broken away)
+    // pass 5c: a nose broken off here and there (photos: the tip gone to a pale break, the face kept)
+    if (maps) FIGS.forEach((f, i) => { if (f.kind === 'p' && ((i * 2654435761) >>> 0) % 100 < 9) flake(f.x * P + f.dir * 0.085 * f.s * P | 0, (f.foot - 0.757 * f.s) * P | 0, 0.011 * f.s * P, 255 * 0.5); });
     if (maps) FIGS.forEach((f) => { if (f.kind === 'p' && r() < 0.09) flake(f.x * P + f.dir * 0.042 * f.s * P | 0, (f.foot - 0.8 * f.s) * P | 0, (0.032 + r() * 0.02) * f.s * P, 255 * (0.25 + r() * 0.2)); });
-    for (let i = 0; i < 800; i++) {
+    // pass 5: chips along the carving's edges and the slab joints (the scans and photos), none in the middle of a body
+    const edgeAt = (x, y) => { const h = data[y * W + x]; if (h < 90) return false; for (const [dx, dy] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh && data[yy * W + xx] < h * 0.5) return true; } return false; };
+    for (let i = 0; i < 520; i++) {
       let x = 0, y = 0, tries = 0;
-      do { x = r() * W | 0; y = r() * Hh | 0; tries++; } while (data[y * W + x] < 90 && tries < 30);   // mostly on the figures
-      const rad = (0.005 + r() * r() * r() * 0.05) * P, h = data[y * W + x];
-      flake(x, y, rad, h * (0.35 + r() * 0.4));
+      do { x = r() * W | 0; y = r() * Hh | 0; tries++; } while (!edgeAt(x, y) && tries < 60);
+      if (tries >= 60) continue;
+      const rad = (0.004 + r() * r() * 0.022) * P, h = data[y * W + x];
+      flake(x, y, rad, h * (0.3 + r() * 0.4));
     }
     for (let i = 0; i < 70; i++) {   // cracks: a jagged line wandering down (and along) through a register
       let x = r() * W, y = Math.floor(r() * 6) * P + r() * 0.3 * P, ang = Math.PI / 2 + (r() - 0.5) * 0.8;
@@ -469,7 +474,7 @@ export function reliefAtlas() {
         ang += (r() - 0.5) * 0.25; x += Math.cos(ang); y += Math.sin(ang);
         const xi = x | 0, yi = y | 0; if (xi < 1 || yi < 1 || xi >= W - 1 || yi >= Hh - 1) break;
         for (const o of [0, 1]) { const j = yi * W + xi + o; data[j] = Math.max(0, data[j] - 30); brk[j] = Math.max(brk[j], 90); }
-        if (r() < 0.015) flake(xi, yi, (0.01 + r() * 0.03) * P, data[yi * W + xi] * 0.4);   // a chip where the crack meets an edge
+        if (r() < 0.04 && edgeAt(xi, yi)) flake(xi, yi, (0.008 + r() * 0.02) * P, data[yi * W + xi] * 0.4);   // a chip where the crack meets an edge (pass 5b: only there; on a body they read as round holes)
       }
     }
     yield;
