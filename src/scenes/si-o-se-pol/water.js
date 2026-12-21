@@ -4,6 +4,7 @@
 // clear water at the pier feet, and the same haze as the land. By night the lit vaults glow in it as long wavering streaks.
 import { Color, PlaneGeometry, Vector2 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { APRON_OUT, LENGTH } from './bridge.js';
 
 const shader = {
   name: 'ZayandehWater',
@@ -46,9 +47,17 @@ const shader = {
       float near = 1.0 - smoothstep(6.0, 90.0, dist);
       vec3 body = uBody * (0.9 + 0.2 * a.r) * mix(vec3(1.0), vec3(1.12, 1.18, 1.22), near);
       body = mix(body, uSkyLo * vec3(0.55, 0.68, 0.82), 0.35 * near * (1.0 - uNight));
-      // only right at the pier feet the water is clear enough to see the stone a little way down
-      float shallow = (1.0 - smoothstep(0.3, 2.5, abs(lb.z - 0.4))) * step(lb.x, 2.0) * step(-300.0, lb.x);
-      body = mix(body, uBody * vec3(1.35, 1.5, 1.45) * (0.85 + 0.3 * b.r), shallow * 0.6 * (1.0 - uNight));
+      // The submerged paving reads through the blue surface nearest the bridge; the reflected sky veils it at distance.
+      const float apron = ${APRON_OUT.toFixed(2)};
+      float shallow = (1.0 - smoothstep(apron - 0.18, apron + 0.42, lb.z)) * step(0.0, lb.z)
+                    * step(lb.x, 0.0) * step(-${LENGTH.toFixed(1)}, lb.x);
+      vec2 paving = lb.xz / vec2(0.78, 0.57);
+      paving.x += 0.5 * mod(floor(paving.y), 2.0);
+      paving += 0.045 * (texture2D(tNoise, lb.xz * 3.5).rg - 0.5);
+      vec2 joints = abs(fract(paving) - 0.5);
+      float blocks = 1.0 - smoothstep(0.42, 0.49, max(joints.x, joints.y));
+      float stone = mix(0.93, 1.1, mix(0.5, blocks, 1.0 - smoothstep(0.06, 0.45, length(fwidth(paving)))));
+      body = mix(body, uBody * vec3(1.53, 1.61, 1.49) * (0.92 + 0.16 * b.r) * stone, shallow * 0.68 * (1.0 - uNight));
       vec3 col = mix(body, refl, clamp(0.22 + fres * 0.7 - 0.1 * shallow, 0.0, 1.0));
       // sun glitter on the ripple faces
       vec3 r = reflect(-v, n);

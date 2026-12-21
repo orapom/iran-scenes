@@ -1,43 +1,37 @@
-// The bridge itself, in its own frame: x runs along the bridge from the north end (x = 0) to the south end
-// (x ≈ -298), y is up from the water, z = 0 is the upstream face we look at and z = -13.75 the downstream face.
-//
-// Real layout (from photos and the plan): 33 pointed arches on the lower storey, the three at the north end wider,
-// each arch set in a larger pointed recess (a two-order arch); the regular piers stand on rounded stone feet and carry
-// a pointed brick cutwater with a sloping top on the upstream side, the downstream ones are rounded. A brick string
-// course, then the upper storey: on each face a deep open arcade, two bays over every span. Each bay is a broad
-// pointed arch in a recessed rectangular panel (pishtaq), behind it a vaulted cell about 2.6 m deep whose side walls
-// have small arched doors into the next cells, and at its back a smaller arch onto the open central deck, so the sky
-// shows through. Next to the tower two narrow bays and a blind one. A coping on top. Two round stone towers stand
-// against the face, one at the north end and one over the pier after the three wide spans. Grey limestone to ~1.6 m,
-// buff brick above.
-//
-// One material for everything: bricks and stones are laid by the shader in bridge coordinates (no UVs to stretch,
-// no texture to tile: every brick has its own tone, so it stays brick when zoomed in), courses run level over the
-// faces and follow the curve round the arches and vaults; it darkens the deep vaults and, by night, lights them
-// warm from inside like the real floodlights.
+// Bridge-local coordinates: x runs from the near landing toward the far landing; y = 0 is the visualized
+// waterline, and z = 0 is the upstream face. See docs/si-o-se-pol.md for the elevation and plan references.
+// The lower passages, two recessed arcades, side cells and open central deck share a procedural masonry material.
 import {
   Shape, ExtrudeGeometry, BoxGeometry, CylinderGeometry, ConeGeometry, Mesh, MeshStandardMaterial, Matrix4, Vector3,
   BufferGeometry, Float32BufferAttribute, CanvasTexture, SRGBColorSpace, ShapeGeometry,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export const W = 13.75;        // deck width
-export const TOP = 13.3;       // top of the upper storey above the water
-const BODY = 7.2;              // top of the lower storey (string course)
-const FLOOR = 7.75;            // floor of the galleries and the deck
-const APEX = 12.35;            // apex of the upper arches
-const PANEL_D = 0.25, ARCH_D = 0.95, CELL_D = 3.55, BACK_D = 4.3; // depths behind the face (z = -...)
-const DIV_TOP = 9.9;
-const BACK_APEX = 12.0;        // apex of the arches at the back of the cells, onto the open deck
-          // dividers between the cells: their doors stay below this
-const RING = 0.8;              // the lower arches' outer recess is this much wider
+export const W = 13.75;
+export const LENGTH = 297.8;
+// Halabian et al., fig. 1c, gives levels above the stone passage floor. The visualized river covers 0.45 m of it.
+export const PASSAGE_FLOOR = -0.45;
+export const PIER_LEDGE = 0.96;
+export const FLOOR = PASSAGE_FLOOR + 5.0;
+export const TOP = PASSAGE_FLOOR + 8.7;
+export const APRON_OUT = 5.9;
+const COPING = 0.16;
+const BODY = FLOOR - 0.30;
+const APEX = FLOOR + 3.12;
+const DIV_TOP = FLOOR + 2.16;
+const BACK_APEX = FLOOR + 2.98;
+const PANEL_D = 0.18, ARCH_D = 0.66, CELL_D = 3.55, BACK_D = 4.3;
+const RING = 0.9;
 
-// two-centred pointed arch: centres c = 0.22 w in from the sides, apex 0.686 w above the springing
+// The survey elevation shows a rise of about 2.45 m for a 5.7 m lower opening. Use a lower two-centred profile
+// for the facades and reveals. arcUV uses the same curve for the courses of bricks around the openings.
+const ARCH_Y = 0.64;
+const ARCH_RISE = Math.sqrt(0.72 ** 2 - 0.22 ** 2) * ARCH_Y;
 function archPts(xa, xb, yb, spring, seg = 14) {
   const w = xb - xa, m = (xa + xb) / 2, c = 0.22 * w, r = w / 2 + c, ta = Math.acos(-c / r), pts = [[xa, yb], [xa, spring]];
-  for (let i = 1; i <= seg; i++) { const t = Math.PI + (ta - Math.PI) * i / seg; pts.push([m + c + r * Math.cos(t), spring + r * Math.sin(t)]); }
+  for (let i = 1; i <= seg; i++) { const t = Math.PI + (ta - Math.PI) * i / seg; pts.push([m + c + r * Math.cos(t), spring + ARCH_Y * r * Math.sin(t)]); }
   const tb = Math.acos(c / r);
-  for (let i = 1; i <= seg; i++) { const t = tb - tb * i / seg; pts.push([m - c + r * Math.cos(t), spring + r * Math.sin(t)]); }
+  for (let i = 1; i <= seg; i++) { const t = tb - tb * i / seg; pts.push([m - c + r * Math.cos(t), spring + ARCH_Y * r * Math.sin(t)]); }
   pts.push([xb, yb]);
   return pts;
 }
@@ -80,35 +74,44 @@ function mirror(g) {
   return g;
 }
 
-// the plan: spans (openings) and piers from the north end southward
+// Fig. 4 (the comparative morphology study) locates the two compressed entrance spans. The rest use a typical bay
+// dimension from the engineering survey. The total includes the solid masonry beyond the end openings.
 export function layout() {
   const spans = [], piers = [];
-  let x = -7.0;                             // north abutment
+  let x = -5.35;
   for (let i = 0; i < 33; i++) {
-    const w = i < 3 ? 6.4 : 5.2, spring = i < 3 ? 1.9 : 2.3;
-    spans.push({ xa: x - w, xb: x, spring, wide: i < 3 });
+    const compressed = i === 2 || i === 31;
+    const w = compressed ? 3.7 : 5.55;
+    const apex = PASSAGE_FLOOR + (compressed ? 3.45 : 3.9);
+    spans.push({ xa: x - w, xb: x, spring: apex - ARCH_RISE * w });
     x -= w;
-    if (i < 32) { const p = i < 2 ? 4.0 : i === 2 ? 4.4 : 3.3; piers.push({ xa: x - p, xb: x, c: x - p / 2, wide: i < 3, tower: i === 2 }); x -= p; }
+    if (i < 32) {
+      const p = i < 2 ? 3.7 : 3.4;
+      piers.push({ xa: x - p, xb: x, c: x - p / 2, landing: i < 2, tower: i === 2 || i === 31 });
+      x -= p;
+    }
   }
-  const end = x - 7.5;                      // south abutment
-  return { spans, piers, end };
+  const end = -LENGTH;
+  const towers = [-1.65, piers[2].c, piers[31].c, end + 1.65];
+  return { spans, piers, end, towers };
 }
 
-// the upper bays: two over every span; right of the tower two narrow open bays and then a blind one
+// Two gallery bays over each water opening and a third over each pier. The entrance drums occupy
+// the pier bays at the gateway thresholds. Intermediate bays follow the varying span pitches.
 export function bayList(L) {
-  const last = L.piers[L.piers.length - 1].c, centres = [-3.5, ...L.piers.map((p) => p.c), last - 8.5], bays = [];
-  for (let i = 0; i < centres.length - 1; i++) {
-    const a = centres[i], b = centres[i + 1], pitch = a - b;
-    let slots = [pitch / 2, pitch / 2], kinds = ['open', 'open'];
-    if (i === 2) { slots = [pitch - 6.0, 3.0, 3.0]; kinds = ['blind', 'open', 'open']; } // from the north: blind, then two narrow next to the tower
-    let x = a;
-    slots.forEach((s, k) => {
-      const c = x - s / 2, w = Math.min(3.25, s - 1.15);
-      bays.push({ c, slot: s, w, spring: APEX - 0.686 * w, blind: kinds[k] === 'blind' });
-      x -= s;
-    });
+  const piers = [L.towers[0], ...L.piers.map(p => p.c), L.towers.at(-1)];
+  const bays = [];
+  for (let i = 0; i < piers.length - 1; i++) {
+    const a = piers[i], b = piers[i + 1];
+    bays.push({ c: a, blind: L.piers[i - 1]?.tower || i === 0 });
+    bays.push({ c: a + (b - a) / 3, blind: false }, { c: a + 2 * (b - a) / 3, blind: false });
   }
-  return bays;
+  bays.push({ c: piers.at(-1), blind: true });
+  return bays.map(({ c, blind }, i) => {
+    const pitch = Math.min((bays[i - 1]?.c ?? -0.2) - c, c - (bays[i + 1]?.c ?? L.end + 0.2));
+    const w = pitch - 0.51;
+    return { c, w, panel: pitch - 0.24, spring: APEX - ARCH_RISE * w, blind };
+  });
 }
 
 export function bridgeGeometry() {
@@ -122,43 +125,53 @@ export function bridgeGeometry() {
   // stepped ones downstream; on the wide north piers a big rounded stone block and a barred window
   const grilles = [];
   for (const p of piers) {
-    if (!p.wide) {
-      stone.push(halfCyl(p.c, 0, 1.42, -1.3, 0.35), halfCyl(p.c, 0, 1.22, 0.35, 1.6));
-      const c = p.c, y0 = 1.6, y1 = 3.45, ap = new Vector3(c, 4.75, 0.0);
+    if (p.tower) continue;
+    if (!p.landing) {
+      stone.push(halfCyl(p.c, 0, 1.42, -1.3, 0.28), halfCyl(p.c, 0, 1.22, 0.28, PIER_LEDGE));
+      const c = p.c, y0 = PIER_LEDGE, y1 = 1.70, ap = new Vector3(c, 2.68, 0.0);
       const l = new Vector3(c - 0.98, 0, 0), rr = new Vector3(c + 0.98, 0, 0), f = new Vector3(c, 0, 1.02);
       const at = (v, y) => v.clone().setY(y);
       up.push(tris([
         [at(l, y0), at(f, y0), at(f, y1)], [at(l, y0), at(f, y1), at(l, y1)],
         [at(f, y0), at(rr, y0), at(rr, y1)], [at(f, y0), at(rr, y1), at(f, y1)],
         [at(l, y1), at(f, y1), ap], [at(f, y1), at(rr, y1), ap],
-      ], new Vector3(c, 2.5, -0.5)));
+      ], new Vector3(c, 1.4, -0.5)));
       // downstream (seen through the vaults): rounded feet and a rounded brick cutwater with a conical cap
-      stone.push(halfCyl(p.c, -W, 1.4, -1.3, 1.6, -1));
-      stone.push(mirror(halfCyl(p.c, 0, 1.0, 1.6, 3.6)));
-      const cone = new ConeGeometry(1.0, 1.1, 18, 1, true, -Math.PI / 2, Math.PI); cone.translate(p.c, 4.15, 0);
+      stone.push(halfCyl(p.c, -W, 1.4, -1.3, PIER_LEDGE, -1));
+      stone.push(mirror(halfCyl(p.c, 0, 1.0, PIER_LEDGE, 2.08)));
+      const cone = new ConeGeometry(1.0, 0.72, 18, 1, true, -Math.PI / 2, Math.PI); cone.translate(p.c, 2.44, 0);
       stone.push(mirror(cone));
-    } else if (!p.tower) {
+    } else {
       const s = new Shape(), x0 = p.xa - 0.25, x1 = p.xb + 0.25, z0 = -0.3, z1 = 1.25, r = 1.25;
       s.moveTo(x0, -z0); s.lineTo(x1, -z0); s.lineTo(x1, -z1 + r); s.quadraticCurveTo(x1, -z1, x1 - r, -z1); s.lineTo(x0 + r, -z1); s.quadraticCurveTo(x0, -z1, x0, -z1 + r); s.closePath();
-      const g = new ExtrudeGeometry(s, { depth: 2.9, bevelEnabled: false, curveSegments: 10 }); g.rotateX(-Math.PI / 2); g.translate(0, -1.3, 0);
+      const g = new ExtrudeGeometry(s, { depth: PIER_LEDGE + 1.3, bevelEnabled: false, curveSegments: 10 }); g.rotateX(-Math.PI / 2); g.translate(0, -1.3, 0);
       stone.push(g);
-      stone.push(box(p.xa - 0.2, p.xb + 0.2, -1.3, 1.6, -W - 0.9, -W));
-      grilles.push({ x: p.c, y: 3.0, w: 0.95, h: 1.75 });
+      stone.push(box(p.xa - 0.2, p.xb + 0.2, -1.3, PIER_LEDGE, -W - 0.9, -W));
+      grilles.push({ x: p.c, y: PIER_LEDGE + 0.15, w: 0.79, h: 1.32 });
     }
   }
   // string course, slightly proud, and the plain band of the gallery floor
   up.push(box(end, 0, BODY - 0.22, BODY + 0.1, 0.16, 0));
-  both.push(box(end, 0, BODY, FLOOR, -ARCH_D, -W / 2));
+  both.push(box(end, 0, BODY, FLOOR, -PANEL_D, -W / 2));
+
+  // The stone apron is under the selected upstream waterline, with stepped landings exposed at both ends.
+  stone.push(box(end, 0, -0.9, PASSAGE_FLOOR, APRON_OUT, -W - 7.8));
+  for (let i = 0; i < 3; i++) {
+    const run = 1.54, y = 0.18 + i * 0.24;
+    const x = (i + 1) * run;
+    stone.push(box(-4.9 + x, -4.9 + x + run, -0.8, y, 6.0, -W - 7.8));
+    stone.push(box(end + 4.9 - x - run, end + 4.9 - x, -0.8, y, 6.0, -W - 7.8));
+  }
 
   // ---- upper storey (built for the upstream side, mirrored for the downstream one)
   const open = bays.filter((b) => !b.blind);
   // the face: recessed panels round each arch, then the arch wall
-  both.push(wall(end, 0, BODY, TOP, bays.map((b) => rect(b.c - b.slot / 2 + 0.28, b.c + b.slot / 2 - 0.28, FLOOR, APEX + 0.45)), 0, PANEL_D));
+  both.push(wall(end, 0, BODY, TOP, bays.map((b) => rect(b.c - b.panel / 2, b.c + b.panel / 2, FLOOR, APEX + 0.16)), 0, PANEL_D));
   both.push(wall(end, 0, BODY, TOP, bays.map((b) => archPts(b.c - b.w / 2, b.c + b.w / 2, FLOOR, b.spring, 12)), -PANEL_D, ARCH_D - PANEL_D));
   // the blind bay is walled up a little way in
   for (const b of bays.filter((q) => q.blind)) both.push(box(b.c - b.w / 2 - 0.1, b.c + b.w / 2 + 0.1, FLOOR, APEX + 0.1, -ARCH_D, -ARCH_D - 0.25));
   // the cells: their vaults (one notched slab) and the walls between them with small doors
-  const cells = bays.map((b) => { const cw = b.w + 0.3, ap = APEX + 0.3; return { xa: b.c - cw / 2, xb: b.c + cw / 2, spring: ap - 0.686 * cw }; }).sort((a, b) => a.xa - b.xa);
+  const cells = bays.map((b) => { const cw = b.w + 0.18, ap = APEX + 0.12; return { xa: b.c - cw / 2, xb: b.c + cw / 2, spring: ap - ARCH_RISE * cw }; }).sort((a, b) => a.xa - b.xa);
   const vault = [[end, DIV_TOP]];
   for (const c of cells) vault.push(...archPts(c.xa, c.xb, DIV_TOP, c.spring, 10));
   vault.push([0, DIV_TOP], [0, TOP], [end, TOP]);
@@ -168,25 +181,37 @@ export function bridgeGeometry() {
   divs.push([cells[cells.length - 1].xb, 0]);
   for (const [xa, xb] of divs) {
     if (xb - xa > 3 || xa === end || xb === 0) { both.push(box(xa, xb, FLOOR, DIV_TOP, -ARCH_D, -CELL_D)); continue; }
-    const mid = (ARCH_D + CELL_D) / 2, dw = 0.8, outline = [[ARCH_D, FLOOR], ...archPts(mid - dw / 2, mid + dw / 2, FLOOR, 9.62 - 0.686 * dw, 6), [CELL_D, FLOOR], [CELL_D, DIV_TOP], [ARCH_D, DIV_TOP]];
+    const mid = (ARCH_D + CELL_D) / 2, dw = 0.8, outline = [[ARCH_D, FLOOR], ...archPts(mid - dw / 2, mid + dw / 2, FLOOR, FLOOR + 1.94 - ARCH_RISE * dw, 6), [CELL_D, FLOOR], [CELL_D, DIV_TOP], [ARCH_D, DIV_TOP]];
     const g = new ExtrudeGeometry(shapeOf(outline), { depth: xb - xa, bevelEnabled: false, curveSegments: 1 });
     g.rotateY(Math.PI / 2); g.translate(xa, 0, 0); both.push(g);  // shape u -> -z, extrusion -> +x
   }
-  // the back wall with its arch onto the open deck
-  both.push(wall(end, 0, BODY, TOP, open.map((b) => { const w = Math.min(2.75, (b.w + 0.3) * 0.82); return archPts(b.c - w / 2, b.c + w / 2, FLOOR, BACK_APEX - 0.686 * w, 10); }), -CELL_D, BACK_D - CELL_D));
-  // the roof over the gallery, a little coping on the face
-  both.push(box(end, 0, TOP, TOP + 0.16, 0.1, -BACK_D));
+  // Nearer the deck, a tall recessed arch surrounds the narrower access opening seen in the survey.
+  const deckRecess = open.map(b => {
+    const w = b.w * 0.91;
+    return archPts(b.c - w / 2, b.c + w / 2, FLOOR, BACK_APEX - ARCH_RISE * w, 10);
+  });
+  const deckDoors = open.map(b => {
+    const w = Math.min(1.22, b.w * 0.66);
+    return archPts(b.c - w / 2, b.c + w / 2, FLOOR, FLOOR + 2.08 - ARCH_RISE * w, 10);
+  });
+  both.push(wall(end, 0, BODY, TOP - COPING, deckDoors, -CELL_D, 0.48));
+  both.push(wall(end, 0, BODY, TOP - COPING, deckRecess, -CELL_D - 0.48, BACK_D - CELL_D - 0.48));
+  both.push(box(end, 0, TOP - COPING, TOP, 0.1, -BACK_D - 0.07));
 
-  // the ends close it off toward the banks
-  stone.push(box(0, 16, -1.5, TOP, 0, -W), box(end - 16, end, -1.5, TOP, 0, -W));
+  // The raised landing wings carry the deck toward the banks.
+  stone.push(box(0, 20, -1.5, FLOOR, 0, -W), box(end - 13, end, -1.5, FLOOR, 0, -W));
 
-  // ---- round stone towers: at the north end and over the pier after the three wide spans
+  // Paired limestone drums at both entrance gateways. A small coping and a belt above the water mark the masonry.
   const towers = [];
-  for (const x of [-3.5, piers[2].c]) {
-    const g = new CylinderGeometry(1.75, 1.8, TOP + 1.9, 48, 1, false); g.translate(x, (TOP + 1.9) / 2 - 1.5, 0.95);
-    const cap = new CylinderGeometry(1.84, 1.84, 0.2, 48); cap.translate(x, TOP + 0.3, 0.95);
-    const foot = new CylinderGeometry(1.95, 2.0, 1.4, 48); foot.translate(x, -0.6, 0.95);
-    towers.push(g, cap, foot);
+  for (const x of L.towers) {
+    const top = TOP + 0.18;
+    const drum = new CylinderGeometry(1.35, 1.40, top + 1.15, 40);
+    drum.translate(x, (top - 1.15) / 2, 0.51);
+    const cap = new CylinderGeometry(1.43, 1.43, 0.17, 40);
+    cap.translate(x, top + 0.085, 0.51);
+    const foot = new CylinderGeometry(1.53, 1.57, 0.36, 40);
+    foot.translate(x, 0.18, 0.51);
+    towers.push(drum, cap, foot, mirror(drum), mirror(cap), mirror(foot));
   }
 
   const all = [...up, ...stone, ...both, ...both.map(mirror)].map(ni);
@@ -195,22 +220,35 @@ export function bridgeGeometry() {
 }
 
 // ---------------------------------------------------------------------------------------------------- the material
-// GLSL: nearest item along x (the spans or the bays), a head of irregular ones and a regular tail found analytically
+// GLSL: longest evenly spaced run in the middle of the bridge, with individually fitted ends.
 function glslNearest(name, items) {
-  const n = items.length, step = items[n - 2].c - items[n - 1].c;
-  let t = n - 1;
-  while (t > 0 && Math.abs(items[t - 1].c - items[t].c - step) < 1e-4 && Math.abs(items[t - 1].w - items[t].w) < 1e-4 && Math.abs(items[t - 1].spring - items[t].spring) < 1e-4) t--;
-  const v = (it) => `vec3(${(it.c - it.w / 2).toFixed(3)}, ${(it.c + it.w / 2).toFixed(3)}, ${it.spring.toFixed(3)})`;
-  const T0 = items[t].c, N = n - t, w = items[t].w, sp = items[t].spring;
-  let s = `vec3 ${name}(float x) {
-    if (x < ${(T0 - step / 2).toFixed(3)}) { float k = clamp(floor((${T0.toFixed(3)} - x) / ${step.toFixed(4)} + 0.5), 0.0, ${(N - 1).toFixed(1)}); float c = ${T0.toFixed(3)} - k * ${step.toFixed(4)};
-      return vec3(c - ${(w / 2).toFixed(3)}, c + ${(w / 2).toFixed(3)}, ${sp.toFixed(3)}); }
-    vec3 r = ${v(items[0])}; float bd = abs(x - (${items[0].c.toFixed(3)})), d;\n`;
-  for (let i = 1; i <= t; i++) s += `    d = abs(x - (${items[i].c.toFixed(3)})); if (d < bd) { bd = d; r = ${v(items[i])}; }\n`;
-  return s + '    return r;\n  }\n';
+  let start = 0, end = 0;
+  for (let i = 0; i < items.length - 1;) {
+    let j = i + 1;
+    const step = items[i].c - items[j].c;
+    while (j < items.length && Math.abs(items[j - 1].c - items[j].c - step) < 1e-4
+        && Math.abs(items[i].w - items[j].w) < 1e-4 && Math.abs(items[i].spring - items[j].spring) < 1e-4) j++;
+    if (j - 1 - i > end - start) { start = i; end = j - 1; }
+    i = Math.max(i + 1, j - 1);
+  }
+  const v = it => `vec3(${(it.c - it.w / 2).toFixed(4)}, ${(it.c + it.w / 2).toFixed(4)}, ${it.spring.toFixed(4)})`;
+  const first = items[start], last = items[end];
+  const step = end > start ? (first.c - last.c) / (end - start) : 1;
+  let source = `vec3 ${name}(float x) {
+    if (x <= ${first.c.toFixed(4)} && x >= ${last.c.toFixed(4)}) {
+      float c = ${first.c.toFixed(4)} - floor((${first.c.toFixed(4)} - x) / ${step.toFixed(5)} + 0.5) * ${step.toFixed(5)};
+      return vec3(c - ${(first.w / 2).toFixed(4)}, c + ${(first.w / 2).toFixed(4)}, ${first.spring.toFixed(4)});
+    }
+    vec3 r = ${v(first)}; float bd = abs(x - (${first.c.toFixed(4)})), d;
+  `;
+  for (const it of [...items.slice(0, start), ...items.slice(end)]) {
+    source += `d = abs(x - (${it.c.toFixed(4)})); if (d < bd) { bd = d; r = ${v(it)}; }\n`;
+  }
+  return source + 'return r; }';
 }
 
 const GLSL_COMMON = /* glsl */`
+  const float ARCH_RISE = ${ARCH_RISE.toFixed(5)};
   float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   // a two-centred arch (xa, xb, spring): the distance outside its curve and the length along it from the springing
   // (below the springing: the height), with the directions of both on the wall
@@ -218,8 +256,8 @@ const GLSL_COMMON = /* glsl */`
     float w = s.y - s.x, m = 0.5 * (s.x + s.y), c = 0.22 * w, r = 0.5 * w + c;
     float sx = q.x < m ? -1.0 : 1.0;
     if (q.y <= s.z) { tRad = vec3(sx, 0.0, 0.0); tAlong = vec3(0.0, 1.0, 0.0); return vec2(abs(q.x - m) - 0.5 * w, q.y - s.z); }
-    vec2 d = q - vec2(m - sx * c, s.z); float R = length(d), a = atan(d.y, abs(d.x));
-    tRad = vec3(sx * cos(a), sin(a), 0.0); tAlong = vec3(-sx * sin(a), cos(a), 0.0);
+    vec2 d = (q - vec2(m - sx * c, s.z)) / vec2(1.0, ${ARCH_Y}); float R = length(d), a = atan(d.y, abs(d.x));
+    tRad = normalize(vec3(sx * cos(a), sin(a) / ${ARCH_Y}, 0.0)); tAlong = vec3(-sx * tRad.y, sx * tRad.x, 0.0);
     return vec2(R - r, a * r);
   }
   // the share of a pixel footprint f (centred on x) that falls on joints of width w repeating every P: the joints stay
@@ -297,10 +335,11 @@ const GLSL_COMMON = /* glsl */`
 `;
 
 // The masonry material: MeshStandardMaterial with colour, normal and roughness made in the shader from bridge coordinates.
-export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4], slitAng = [0, 0], L = null, bays = null } = {}) {
+export function masonryMaterial(tex, U, { tower = false, towerX = [], L = null, bays = null } = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0 });
   const spanItems = L ? L.spans.map((s) => ({ c: (s.xa + s.xb) / 2, w: s.xb - s.xa, spring: s.spring })) : null;
   const bayItems = bays ? bays.map((b) => ({ c: b.c, w: b.w, spring: b.spring })) : null;
+  const towerCentres = towerX.map(c => ({ c, w: 2.7, spring: 0 }));
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, { tNoise: { value: tex.noise }, tTone: { value: tex.tone } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp; varying vec3 vLn;')
@@ -310,7 +349,7 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
       varying vec3 vLp; varying vec3 vLn;
       vec3 mT, mB; vec2 mG, mDx, mDy; float mRough; float mAO; float mGlow; float mBounce;
       ${GLSL_COMMON}
-      ${tower ? '' : glslNearest('spanAt', spanItems) + glslNearest('bayAt', bayItems)}`)
+      ${tower ? glslNearest('towerAt', towerCentres) : glslNearest('spanAt', spanItems) + glslNearest('bayAt', bayItems)}`)
       .replace('#include <map_fragment>', `
       {
         vec3 n = normalize(vLn), an = abs(n), p = vLp;
@@ -318,45 +357,44 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
         vec2 uv; vec3 c; bool isStone;
         mAO = 1.0; mGlow = 0.0; mBounce = 0.0;
         ${tower ? `
-          float cx = abs(p.x - (${towerX[0].toFixed(2)})) < 6.0 ? ${towerX[0].toFixed(2)} : ${towerX[1].toFixed(2)};
-          float sa = abs(p.x - (${towerX[0].toFixed(2)})) < 6.0 ? ${slitAng[0].toFixed(3)} : ${slitAng[1].toFixed(3)};
-          vec2 d = vec2(p.x - cx, p.z - 0.95); float ang = atan(d.y, d.x);
-          uv = vec2(ang * 1.78, p.y); mT = vec3(-sin(ang), 0.0, cos(ang)); mB = vec3(0.0, 1.0, 0.0);
+          vec3 tower = towerAt(p.x);
+          float cx = (tower.x + tower.y) * 0.5;
+          float zz = p.z > -${(W / 2).toFixed(3)} ? p.z : -${W} - p.z;
+          float face = p.z > -${(W / 2).toFixed(3)} ? 1.0 : -1.0;
+          vec2 d = vec2(p.x - cx, zz - 0.51); float ang = atan(d.y, d.x);
+          uv = vec2(ang * 1.38, p.y); mT = vec3(-sin(ang), 0.0, face * cos(ang)); mB = vec3(0.0, 1.0, 0.0);
           if (an.y > 0.9) { uv = p.xz; mT = vec3(1.0, 0.0, 0.0); mB = vec3(0.0, 0.0, 1.0); }
           c = ashlar(uv, fw, mG, mRough);
-          // rain and lime streaks down the drum, darker and greener toward the water
-          float st = texture2D(tNoise, vec2(ang * 0.9, p.y * 0.025)).b;
-          c *= 1.0 - 0.22 * smoothstep(0.5, 0.8, st) * smoothstep(${(TOP - 6).toFixed(1)}, ${TOP.toFixed(1)}, p.y);
-          c *= 0.85 + 0.15 * smoothstep(0.0, 2.5, p.y);
-          c = mix(c, c * vec3(0.55, 0.57, 0.5), 1.0 - smoothstep(0.0, 0.6 + 0.4 * st, p.y));
-          // pale, even limestone (r03, r07): soften the block-to-block contrast
-          c = mix(vec3(0.82, 0.81, 0.76), c, 0.5);
-          // the small window, a pointed-headed opening a little above the gallery floor
-          float da = abs(atan(sin(ang - sa), cos(ang - sa))) * 1.78;
-          float hw = 0.26 * (p.y < 9.95 ? 1.0 : sqrt(max(0.0, 1.0 - pow((p.y - 9.95) / 0.5, 1.4))));
-          float slit = (1.0 - smoothstep(hw, hw + fw * 1.5, da)) * smoothstep(8.95, 8.97, p.y) * step(p.y, 10.45) * step(an.y, 0.9);
-          // its stone surround, a shade lighter
-          float sur = (1.0 - smoothstep(hw + 0.12, hw + 0.12 + fw * 1.5, da)) * smoothstep(8.8, 8.82, p.y) * step(p.y, 10.6) * (1.0 - slit);
-          c = mix(c, c * 1.08, sur);
-          c = mix(c, vec3(0.07, 0.06, 0.05), slit);
+          float st = texture2D(tNoise, vec2(ang * 0.9 + cx * 0.077, p.y * 0.025)).b;
+          c = mix(vec3(0.83, 0.82, 0.78), c, 0.62);
+          c *= 0.85 + 0.15 * smoothstep(0.0, 0.8, p.y);
+          c *= 1.0 - 0.27 * smoothstep(0.53, 0.78, st);
+          // The broad arched limestone surround frames a narrower, dark opening high on the drum.
+          float da = abs(atan(sin(ang - 1.24), cos(ang - 1.24))) * 1.38;
+          float y = p.y - ${FLOOR.toFixed(3)};
+          float hw = mix(0.36, 0.0, smoothstep(1.55, 1.91, y));
+          float slit = (1.0 - smoothstep(hw, hw + fw, da)) * smoothstep(0.76, 0.79, y) * step(y, 1.91) * step(an.y, 0.9);
+          float sur = (1.0 - smoothstep(hw + 0.17, hw + 0.17 + fw, da)) * smoothstep(0.62, 0.65, y) * step(y, 2.03) * (1.0 - slit);
+          c = mix(c, c * 1.13, sur);
+          c = mix(c, vec3(0.09, 0.085, 0.075), slit * 0.94);
           mG *= 1.0 - slit;
-          mGlow = 0.12 * (1.0 - 0.6 * smoothstep(0.0, 12.0, p.y)) + slit * 1.5;
+          mGlow = 0.055 + slit * 0.46;
           isStone = true;` : `
           float zl = p.z > -${(W / 2).toFixed(3)} ? p.z : -${W.toFixed(3)} - p.z;  // depth behind the nearer face
           vec3 tR, tA;
           if (an.z >= an.x && an.z >= an.y) { uv = p.xy; mT = vec3(1.0, 0.0, 0.0); mB = vec3(0.0, 1.0, 0.0); }
           else if (an.x >= an.y) { uv = p.zy; mT = vec3(0.0, 0.0, 1.0); mB = vec3(0.0, 1.0, 0.0); }
           else { uv = p.xz; mT = vec3(1.0, 0.0, 0.0); mB = vec3(0.0, 0.0, 1.0); }
-          isStone = p.y < 1.6;
+          isStone = p.y < ${PIER_LEDGE.toFixed(2)};
           bool zFace = an.z >= an.x && an.z >= an.y;
-          if (p.y < ${BODY.toFixed(2)} - 0.02 && p.y > 1.55) {
+          if (p.y < ${BODY.toFixed(2)} - 0.02 && p.y >= ${PIER_LEDGE.toFixed(2)}) {
             vec3 s = spanAt(p.x); vec2 a = arcUV(p.xy, s, tR, tA);
             if (!zFace && zl < -0.01 && a.x < 0.05 && a.x > -0.6 && an.y < 0.98) { uv = vec2(p.z, a.y); mT = vec3(0.0, 0.0, 1.0); mB = tA; }  // soffit: courses follow the vault
             else if (zFace && zl > -0.3 && p.y > s.z && a.x > -0.02 && a.x < ${(RING * 0.6 + 0.45).toFixed(2)}) { uv = vec2(a.x, a.y); mT = tR; mB = tA; } // voussoirs round the arch
             // inside the vaults: little sky reaches it; by night the floodlights fill the soffit and leave the feet dark
             float inside = step(zl, -0.27) * (zFace ? 0.0 : 1.0);
             float dIn = -zl;
-            float apex = s.z + 0.686 * (s.y - s.x);
+            float apex = s.z + ARCH_RISE * (s.y - s.x);
             mAO = mix(1.0, mix(0.6, 0.34, smoothstep(0.5, 6.0, dIn)) * (0.75 + 0.25 * smoothstep(1.5, 4.0, p.y)), inside);
             mBounce = inside * (1.0 - smoothstep(1.0, 9.0, dIn)) * (0.5 + 0.5 * max(0.0, -n.y));   // sunlit water lights the soffit from below
             // each vault has its own lamps (r10, r12: some brighter, some warmer, a few weak), the light pools near the
@@ -365,7 +403,7 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
             float side = smoothstep(0.25, 0.5, abs(p.x - 0.5 * (s.x + s.y)) / (s.y - s.x));
             mGlow = inside * lampK * (0.03 + 1.5 * pow(smoothstep(s.z - 0.8, apex, p.y), 1.6) * (0.85 + 0.3 * side)) * (1.0 - 0.8 * smoothstep(0.6, 7.5, dIn));
             mGlow += (zFace && zl < -0.1 ? 1.0 : 0.0) * 0.22 * smoothstep(s.z, apex, p.y);                // the recessed arch ring catches spill
-          } else if (p.y < 1.6) {
+          } else if (p.y < ${PIER_LEDGE.toFixed(2)}) {
             mAO = mix(1.0, 0.5, step(zl, -0.3) * step(an.z, 0.5));
           }
           if (p.y > ${(FLOOR - 0.02).toFixed(2)} && p.y < ${(TOP - 0.01).toFixed(2)} && zl < -0.02) {
@@ -376,18 +414,21 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
               else if (!zFace && an.y < 0.98) { uv = vec2(p.z, a.y); mT = vec3(0.0, 0.0, 1.0); mB = tA; }
               mAO = 0.88; mGlow = (zFace ? 0.04 : 0.45) * smoothstep(${FLOOR.toFixed(2)}, ${APEX.toFixed(2)}, p.y);
             } else if (zl > -${CELL_D.toFixed(2)} - 0.01) {   // inside a cell: the vault follows the cell's wider arch
-              float cw = b.y - b.x + 0.3, cap = b.z + 0.686 * (b.y - b.x) + 0.3;
-              vec3 cs = vec3(0.5 * (b.x + b.y) - 0.5 * cw, 0.5 * (b.x + b.y) + 0.5 * cw, cap - 0.686 * cw);
+              float cw = b.y - b.x + 0.18, cap = b.z + ARCH_RISE * (b.y - b.x) + 0.12;
+              vec3 cs = vec3(0.5 * (b.x + b.y) - 0.5 * cw, 0.5 * (b.x + b.y) + 0.5 * cw, cap - ARCH_RISE * cw);
               vec2 a = arcUV(p.xy, cs, tR, tA);
               if (!zFace && p.y > cs.z - 0.02 && a.x > -0.05 && an.y < 0.98) { uv = vec2(p.z, a.y); mT = vec3(0.0, 0.0, 1.0); mB = tA; }
               float dep = smoothstep(0.0, ${(CELL_D - ARCH_D).toFixed(2)}, -zl - ${ARCH_D.toFixed(2)});
               mAO = (0.82 - 0.22 * dep) * (0.85 + 0.15 * smoothstep(${FLOOR.toFixed(2)}, ${(FLOOR + 1.5).toFixed(2)}, p.y));
-              mGlow = (0.75 + 0.4 * h21(vec2(floor(b.x), 5.3))) * (0.22 + 1.2 * pow(smoothstep(${(FLOOR + 0.6).toFixed(2)}, cap, p.y), 1.4)) * (1.0 - 0.35 * dep);
+              float uplight = exp(-1.8 * max(0.0, p.y - ${FLOOR.toFixed(2)}));
+              mGlow = (0.75 + 0.4 * h21(vec2(floor(b.x), 5.3))) * (0.63 + 1.50 * uplight) * (1.0 - 0.35 * dep);
             } else {                                         // the back wall and the deck side
-              mAO = 0.85; mGlow = zl > -${(BACK_D + 0.02).toFixed(2)} ? 0.4 : 0.12;
+              mAO = 0.85;
+              float uplight = exp(-1.6 * max(0.0, p.y - ${FLOOR.toFixed(2)}));
+              mGlow = 0.43 + 1.6 * uplight;
             }
           } else if (p.y >= ${(TOP - 0.01).toFixed(2)}) { mGlow = 0.02; }
-          else if (zl >= -0.02 && p.y > 1.6) { mGlow = 0.05 * (1.0 - 0.6 * smoothstep(0.0, 11.0, p.y)); }
+          else if (zl >= -0.02 && p.y > ${PIER_LEDGE.toFixed(2)}) { mGlow = 0.05 * (1.0 - 0.6 * smoothstep(0.0, 11.0, p.y)); }
           mDx = dFdx(uv); mDy = dFdy(uv);
           if (isStone) c = ashlar(uv, fw, mG, mRough); else c = brick(uv, fw, mG, mRough);
           // weathering on the faces: broad mottling, newer patches, streaks under the ledges, lime and wet at the water
@@ -399,7 +440,7 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
           if (!isStone) c = mix(c, c * (h21(pid + 3.7) > 0.5 ? vec3(1.04, 0.99, 0.94) : vec3(0.9, 0.88, 0.86)), pch * 0.5);
           float streak = texture2D(tNoise, vec2(p.x * 0.045 + p.z * 0.045, p.y * 0.004)).g * 0.6 + texture2D(tNoise, vec2(p.x * 0.11, p.y * 0.01)).r * 0.4;
           float under = smoothstep(${(TOP - 4.0).toFixed(1)}, ${TOP.toFixed(1)}, p.y) + step(p.y, ${(BODY - 0.22).toFixed(2)}) * smoothstep(${(BODY - 3.2).toFixed(1)}, ${(BODY - 0.22).toFixed(2)}, p.y)
-                      + step(p.y, 1.6) * step(0.9, p.y) * 0.6;
+                      + step(p.y, ${PIER_LEDGE.toFixed(2)}) * step(0.52, p.y) * 0.6;
           c *= 1.0 - 0.3 * smoothstep(0.5, 0.82, streak) * clamp(under, 0.0, 1.0) * (zl > -0.3 ? 1.0 : 0.4);
           float lime = smoothstep(0.35, 0.8, p.y) * (1.0 - smoothstep(0.9, 1.5 + 0.5 * mid, p.y)) * smoothstep(0.35, 0.6, big);
           c = mix(c, vec3(0.86, 0.85, 0.8), 0.35 * lime);
@@ -416,7 +457,7 @@ export function masonryMaterial(tex, U, { tower = false, towerX = [-3.5, -36.4],
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= mAO; reflectedLight.indirectSpecular *= mAO;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (uLampCol * mGlow * uLamp + vec3(0.2, 0.19, 0.13) * mBounce * (1.0 - uNight));');
   };
-  m.customProgramCacheKey = () => (tower ? 'sosp-tower2' : 'sosp-brick4');
+  m.customProgramCacheKey = () => (tower ? 'sosp-tower-survey' : 'sosp-brick-survey');
   return m;
 }
 
@@ -431,7 +472,7 @@ export function grilleWindows(list, U) {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4;
   const geos = [], frames = [];
   for (const w of list) {
-    const x0 = w.x - w.w / 2, x1 = w.x + w.w / 2, spring = w.y + w.h - 0.686 * w.w;
+    const x0 = w.x - w.w / 2, x1 = w.x + w.w / 2, spring = w.y + w.h - ARCH_RISE * w.w;
     const p = new ShapeGeometry(shapeOf(archPts(x0, x1, w.y, spring, 10)));
     const pos = p.attributes.position, uv = p.attributes.uv;
     for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - x0) / w.w, (pos.getY(i) - w.y) / w.h);

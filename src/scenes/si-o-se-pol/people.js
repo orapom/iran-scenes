@@ -3,23 +3,25 @@
 // shift their weight now and then; lit by the same sun, and by the niche lamps at night.
 import { CapsuleGeometry, SphereGeometry, CylinderGeometry, InstancedMesh, MeshStandardMaterial, Object3D, Color } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { FLOOR, PIER_LEDGE } from './bridge.js';
 import { rng } from '../../tex.js';
 
-export function people(group, L, U) {
+export function people(group, { L, bays }, U) {
   const r = rng(4242), spots = [];
-  const centres = [-3.5, ...L.piers.map((p) => p.c), L.end + 3.5];
-  for (let i = 0; i < centres.length - 1; i++) {
-    const a = centres[i], pitch = a - centres[i + 1];
-    for (let k = 0; k < 2; k++) {
-      if (r() > (i < 4 ? 0.85 : i < 12 ? 0.55 : 0.35)) continue;
-      if (i === 2 && k === 0) continue;                     // the blind bay
-      const m = a - pitch * (k + 0.5) / 2, n = 1 + (r() < 0.45 ? 1 : 0) + (i < 4 && r() < 0.4 ? 1 : 0);
-      for (let j = 0; j < n; j++) spots.push({ x: m + (j - (n - 1) / 2) * 0.55 + (r() - 0.5) * 0.4, y: 7.75, z: -0.6 - r() * 1.6, sit: r() < 0.25 });
+  for (const bay of bays) {
+    if (bay.blind || r() > (bay.c > -40 ? 0.55 : 0.26)) continue;
+    const n = bay.w > 1.8 && r() < 0.45 ? 2 : 1;
+    for (let j = 0; j < n; j++) {
+      const offset = (j - (n - 1) / 2) * 0.62 + (r() - 0.5) * 0.26;
+      spots.push({ x: bay.c + offset, y: FLOOR, z: -0.8 - r() * 1.3, sit: r() < 0.25 });
     }
   }
-  for (let k = 0; k < 7; k++) { const p = L.piers[3 + Math.floor(r() * 12)]; spots.push({ x: p.c + (r() - 0.5) * 1.4, y: 1.6, z: 0.35 + r() * 0.5, sit: r() < 0.5 }); }
-  // on the big stone blocks of the wide north piers, as in the photos: people leaning out over the water
-  for (const p of [L.piers[0], L.piers[1]]) { const n = 1 + Math.floor(r() * 3); for (let j = 0; j < n; j++) spots.push({ x: p.c + (j - (n - 1) / 2) * 0.6, y: 1.6, z: 0.35 + r() * 0.35, sit: r() < 0.3 }); }
+  for (const p of L.piers.slice(0, 2)) {
+    const n = 1 + Math.floor(r() * 3);
+    for (let j = 0; j < n; j++) {
+      spots.push({ x: p.c + (j - (n - 1) / 2) * 0.6, y: PIER_LEDGE, z: 0.35 + r() * 0.35, sit: r() < 0.3 });
+    }
+  }
 
   // a person ~1.68 m: two legs, a tapered coat or chador over the torso, arms at the sides, shoulders, a head
   const legs = [-0.08, 0.08].map((x) => { const l = new CylinderGeometry(0.065, 0.055, 0.82, 6); l.translate(x, 0.41, 0); return l; });

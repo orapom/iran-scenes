@@ -1,6 +1,6 @@
 // Si-o-se-pol (the Allahverdi Khan bridge, 1602), Isfahan: the classic view from the river at the foot of the upstream
-// (west) face, the bridge receding to the left at a steep angle: the three wide end spans and their round stone tower close on the right,
-// then the long line of 33 arches and the double row of upper niches running off toward the south bank, all of it
+// (west) face, the bridge receding to the left at a steep angle: the entrance spans and their round stone tower close on the right,
+// then the long line of 33 arches and the closely spaced upper niches running off toward the south bank, all of it
 // standing on its reflection in the calm Zayandeh. Late-afternoon sun from the west, on the left, rakes the honey brick, so every
 // niche holds a deep shadow; plane trees line the far bank, the city and Kuh-e Soffeh lie beyond in the dusty air.
 // By night the vaults and niches glow orange from their floodlights and the river doubles them.
@@ -54,7 +54,7 @@ function build(ctx) {
 
   const tex = { stone: stoneTextures(512), noise: noiseTexture(256), tone: brickToneTexture() };
 
-  // the bridge's frame in the world: north end just off the right of the view, running away to the left
+  // the bridge's frame in the world: near entrance just off the right of the view, running away to the left
   const G = new Group();
   G.rotation.y = -63 * Math.PI / 180;
   G.position.set(24.3, 0, -26.7);
@@ -64,11 +64,8 @@ function build(ctx) {
   const B = bridgeGeometry();
   const gw = grilleWindows(B.grilles, U);
   B.brick = mergeGeometries([B.brick, gw.reveal]); G.add(gw.glass);
-  const towerX = [-3.5, B.L.piers[2].c];
-  // the slit in each tower faces a little to the left of us, as in the photos
-  const camL = G.worldToLocal(VIEWS.wide.pos.clone()), slitAng = towerX.map((x) => Math.atan2(camL.z - 0.95, camL.x - x) - 0.35);
   const brick = new Mesh(B.brick, masonryMaterial(tex, U, { L: B.L, bays: B.bays }));
-  const tower = new Mesh(B.tower, masonryMaterial(tex, U, { tower: true, towerX, slitAng }));
+  const tower = new Mesh(B.tower, masonryMaterial(tex, U, { tower: true, towerX: B.L.towers }));
   for (const m of [brick, tower]) { m.castShadow = m.receiveShadow = true; G.add(m); }
 
   // the riverside around it
@@ -79,7 +76,7 @@ function build(ctx) {
   const treeGroup = new Group(); G.add(treeGroup);
   const localSun = lightDir.clone().applyMatrix3(new Matrix3().setFromMatrix4(G.matrixWorld).transpose());
   T3.plant(treeGroup, treeList(bk.NB, bk.SB), localSun);
-  const folk = people(G, B.L, U);
+  const folk = people(G, B, U);
 
   // Kuh-e Soffeh and the hills, far to the south (behind the far end of the bridge) and round to the west
   const mtn = mountains(CAM.pos, -62, 32, 2200, U); scene.add(mtn.mesh);
@@ -96,7 +93,7 @@ function build(ctx) {
   // sunlight with shadows (static, drawn once): fitted around the bridge
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3);
-  const mid = new Vector3(-150, 6, -W / 2).applyMatrix4(G.matrixWorld);
+  const mid = new Vector3(-150, TOP / 2, -W / 2).applyMatrix4(G.matrixWorld);
   sun.position.copy(mid).addScaledVector(lightDir, 400); sun.target.position.copy(mid);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
   const sc = sun.shadow.camera; sc.left = -170; sc.right = 170; sc.top = 40; sc.bottom = -40; sc.near = 200; sc.far = 620;
