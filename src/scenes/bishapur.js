@@ -5,10 +5,10 @@
 // the right; by night only the moon and a few village lights. Era 'today' only for now. Modules in ./bishapur/;
 // the plan, measurements and references are in the work folder (PLAN.md, NOTES.md, refs/INDEX.md).
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Mesh, MeshStandardMaterial, InstancedMesh, SphereGeometry, Object3D } from 'three';
-import { CAM as C0, groundY } from './bishapur/site.js';
+import { CAM as C0, groundY, TPATCH } from './bishapur/site.js';
 import { stoneDetail, groundDetail, noiseTex, leafTex } from './bishapur/tex.js';
 import { stoneMat } from './bishapur/mats.js';
-import { land, river, trees, cover, WIND } from './bishapur/landscape.js';
+import { land, river, trees, cover, fineGround, WIND } from './bishapur/landscape.js';
 import { columns } from './bishapur/columns.js';
 import { city } from './bishapur/city.js';
 import { temple } from './bishapur/temple.js';
@@ -29,7 +29,7 @@ function build(ctx) {
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
   const stone = stoneDetail(512), groundT = groundDetail(1024), noise = noiseTex(512), leaf = leafTex(256); mark('tex');
-  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); scene.add(river()); mark('land');
+  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); scene.add(fineGround(TPATCH, 0.8, L.mat)); scene.add(river()); mark('land');
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
@@ -42,7 +42,8 @@ function build(ctx) {
   const colStone = stoneMat(stone, '#ecdcbf', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true, bounce: true });
   const colBase = stoneMat(stone, '#ddd3bf', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true, bounce: true });
   const rubble = stoneMat(stone, '#b3a78f', { scale: 0.6, roughness: 0.96, amp: 1.2 });
-  const ashlar = stoneMat(stone, '#d6c6a4', { scale: 0.5, roughness: 0.9 });
+  // (the temple's blocks carry their own tones in vertex colours)
+  const ashlar = stoneMat(stone, '#f4efe6', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
   const plaster = stoneMat(stone, '#e4ddcd', { scale: 0.3, roughness: 0.95, amp: 0.5 });
   scene.add(columns(colStone, colBase)); mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
@@ -103,7 +104,7 @@ function build(ctx) {
       back.intensity = 0; key.intensity = 0;
       lampM.emissiveIntensity = night * 2.2;
       // the columns' shade side is lit by the bright ground round them (b010, b041: warm buff even out of the sun)
-      for (const m of [colStone, colBase]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
+      for (const m of [colStone, colBase, ashlar]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
     },
   };
 }

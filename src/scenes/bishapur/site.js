@@ -19,6 +19,10 @@ export const GRID = 35 * Math.PI / 180;
 
 // monuments (centres, and the ground there)
 export const ANAHITA = { x: 476, z: -196, y: 5.1, floor: -0.9 };
+// the pit round the temple (its own frame, half sizes): the walk's level over the court floor, where its sides start, how far they rise
+export const TPIT = { walk: 3.4, edge: 22, rise: 6 };
+// the temple's fine ground patch (world, on the 10 m nodes of the landscape's middle ring)
+export const TPATCH = [430, 520, -240, -150];
 export const HALL = { x: 519, z: -176, y: 5.5 };
 export const IWAN = { x: 549, z: -196, y: 7.5 };
 export const VALERIAN = { x: 620, z: -193, y: 9.8 };
@@ -184,9 +188,19 @@ export function groundY(x, z) {
   h += digRise(x, z, dd);
   // the river bed: ~4 m below the field, 30-60 m wide with sloping banks
   const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k); }
-  // the temple's pit (27 x 23 m, turned with the grid): the floor 6 m below the ground there
+  // the temple's pit (turned with the grid; rebuilt in the temple's pass 1): under the court and the walls (outer
+  // square 20.4 m) the ground sinks below the paving; round the walls a walk ~3.4 m over the court floor (the walls
+  // stand ~3.6-4 m over it: f244's visitor, b009), then the pit's sides rise to the field (b066, b024: the court's rim
+  // near the field's level); the stair trench along the SE wall (f038). The temple's fine ground patch draws this.
   const c = Math.cos(GRID), s = Math.sin(GRID), lx = (x - ANAHITA.x) * c - (z - ANAHITA.z) * s, lz = (x - ANAHITA.x) * s + (z - ANAHITA.z) * c;
-  const px = Math.abs(lx) - 13.5, pz = Math.abs(lz) - 11.5;
-  if (px < 3 && pz < 3) { const k = Math.min(1, Math.max(0, -Math.max(px, pz) / 3)); h = h * (1 - k) + ANAHITA.floor * k; }
+  const m = Math.max(Math.abs(lx), Math.abs(lz));
+  if (m < TPIT.edge + TPIT.rise) {
+    const TF = ANAHITA.floor, ter = TF + TPIT.walk + (fbm(x * 0.4, z * 0.4, 2) - 0.5) * 0.12;
+    let p;
+    if (m < 9.5) p = TF - 0.5;
+    else { const k = Math.min(1, Math.max(0, (m - TPIT.edge) / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k); }
+    if (lz > 9.5 && lz < 12.1 && lx > 1.0 && lx < 8.6) p = TF - 0.3;
+    h = p;
+  }
   return h;
 }

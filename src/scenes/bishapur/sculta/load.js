@@ -6,8 +6,10 @@
 import { BufferGeometry, BufferAttribute } from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-let PARTS = null;
-export async function loadSculta() { if (!PARTS) PARTS = (await import('./mesh.js')).PARTS; return PARTS; }
+let PARTS = null, TPARTS = null;
+export async function loadSculta() { if (!PARTS) PARTS = { ...(await import('./mesh.js')).PARTS, ...(TPARTS || {}) }; return PARTS; }
+// the temple's parts (temple-mesh.js, from temple.sculta) join the same table
+export async function loadTempleSculta() { if (!TPARTS) { TPARTS = (await import('./temple-mesh.js')).PARTS; if (PARTS) Object.assign(PARTS, TPARTS); } return TPARTS; }
 
 function unvarint(s, n) {
   const b = atob(s), out = new Int32Array(n); let k = 0, v = 0, sh = 1;
@@ -20,7 +22,7 @@ function unvarint(s, n) {
 
 // o.aoMin: the darkest the AO goes, o.aoPow: its curve, o.tint: an rgb factor (the capitals' grey crust)
 export function scultaGeometry(name, o = {}) {
-  const P = PARTS[name], n = P.n, nt = P.tris * 3;
+  const P = (PARTS && PARTS[name]) || TPARTS[name], n = P.n, nt = P.tris * 3;
   const dq = unvarint(P.p, n * 3), da = unvarint(P.a, n), di = unvarint(P.i, nt);
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), idx = new Uint32Array(nt);
   const [lo0, lo1, lo2] = P.lo, [s0, s1, s2] = P.sz, aoMin = o.aoMin ?? 0.3, aoPow = o.aoPow ?? 1.2, tint = o.tint ?? [1, 1, 1];

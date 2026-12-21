@@ -15,7 +15,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inStreet } from './dig.js';
-import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail } from './site.js';
+import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH } from './site.js';
 import { DEM } from './dem.js';
 
 export const WIND = { value: 0 };   // seconds; the scene's update() sets it
@@ -278,13 +278,32 @@ export function land(groundTex, noise) {
   const crags = [CRAG.ne, CRAG.se].map((B) => new Mesh(grid(B[0], B[1], B[2], B[3], CRAG.step, 0, groundY, (x, z, y, sl) => cragDetail(x, z, y, sl, B)), mat));
   const inCrag = (x, z) => inside(x, z, ...CRAG.ne, 22) || inside(x, z, ...CRAG.se, 22);
   // each coarser ring sinks well under the finer one where they overlap, so it never pokes through on slopes
-  const mid = new Mesh(grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? demAt(x, z) - 40 : groundY(x, z)), mat);
+  // (under the temple's fine patch, temple.js, the nodes inside sink; its edge nodes stay where the patch meets them)
+  const inPatch = (x, z) => x > TPATCH[0] + 1 && x < TPATCH[1] - 1 && z > TPATCH[2] + 1 && z < TPATCH[3] - 1;
+  const mid = new Mesh(grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? demAt(x, z) - 40 : inPatch(x, z) ? groundY(x, z) - 6 : groundY(x, z)), mat);
   const far = new Mesh(grid(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
     // (hidden under the mid ring: the raw data well below is enough there)
     (x, z) => inside(x, z, MR[0], MR[1], MR[2], MR[3], 45) ? demAt(x, z) - 40 : groundY(x, z)), mat);
   for (const m of [near, mid, far, ...crags]) m.receiveShadow = true;
   mid.castShadow = true;
   return { meshes: [near, ...crags, mid, far], mat };
+}
+
+// a fine patch of ground (the temple's pit, its walk and stair trench) on the middle ring's 10 m nodes: inside it the
+// ring sinks; towards the patch's edge its height blends into the ring's own (bilinear on the 10 m nodes, 0.3 m
+// lower like the ring) so the seam closes
+export function fineGround(B, step, mat) {
+  const ring = (x, z) => {
+    const i0 = Math.floor((x - B[0]) / 10), j0 = Math.floor((z - B[2]) / 10), u = (x - B[0]) / 10 - i0, v = (z - B[2]) / 10 - j0;
+    const X = B[0] + i0 * 10, Z = B[2] + j0 * 10, h = (a, b) => groundY(X + a * 10, Z + b * 10) - 0.3;
+    return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v;
+  };
+  const m = new Mesh(grid(B[0], B[1], B[2], B[3], step, 0, (x, z) => {
+    const d = Math.min(x - B[0], B[1] - x, z - B[2], B[3] - z), w = Math.min(1, Math.max(0, (d - 0.5) / 7));
+    return ring(x, z) * (1 - w) + groundY(x, z) * w;
+  }), mat);
+  m.receiveShadow = true;
+  return m;
 }
 
 // ------------------------------------------------------------------ the river: a ribbon of water along the bed
