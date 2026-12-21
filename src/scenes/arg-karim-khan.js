@@ -3,9 +3,11 @@ import { Vector3, Group, Color, PCFShadowMap, Mesh, PlaneGeometry, Shape, Path, 
 import { assembly } from './arg-karim-khan/assembly.js';
 import { surfaces } from './arg-karim-khan/surfaces.js';
 import { garden } from './arg-karim-khan/garden.js';
+import { cutout } from './arg-karim-khan/footing-layout.js';
 
 const views={
   street:[[-57,3.15,88],[-31.2,7.35,57.4],49.5],
+  footing:[[-57.2,2.55,72.6],[-46.6,1.8,61.9],49.5],
   gate:[[-2.1,2.08,80],[0,5.45,62.3],44],
   garden:[[0,1.52,44.7],[0,3.24,4],48],
   rooms:[[15.9,2.17,-54.28],[12,3.84,-47.76],66],
@@ -24,9 +26,12 @@ export default {
     const root=new Group(); root.name='Arg-e Karim Khan'; scene.add(root);
     const night={value:0}, M=surfaces(night);
     const solids=assembly(root,M);
-    // Leave the sunken bath clear all the way down to its own floor.
+    // Keep the plaza clear above the sunken bath and the exposed tower footing.
     const square=new Shape().moveTo(-100,-116).lineTo(-100,116).lineTo(100,116).lineTo(100,-116).closePath();
     square.holes.push(new Path().moveTo(-36.4,-59.4).lineTo(-7.6,-59.4).lineTo(-7.6,-46.8).lineTo(-36.4,-46.8).closePath());
+    const trench=new Path().moveTo(cutout[0][0],-cutout[0][1]);
+    for(const [x,z] of cutout.slice(1)) trench.lineTo(x,-z);
+    square.holes.push(trench.closePath());
     const g=new ShapeGeometry(square).rotateX(-Math.PI/2);
     const uv=g.attributes.uv;
     for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/4,uv.getY(i)/4);
@@ -54,7 +59,7 @@ export default {
       sky:{ndc:[-.84,.74]},
       flock:{yMin:26,yMax:38,zMin:7,zMax:35},
       explore:{
-        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor')],solids:()=>solids,posts,
+        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('bathfloor'),root.getObjectByName('footbed')].filter(Boolean),solids:()=>solids,posts,
         fly:{maxY:175,up:38},cell:.11, debug:params.has('debug')
       },
       update(t,dt,cam){

@@ -3,7 +3,7 @@
 export function hammam({part,lathe,box,lintel},east) {
   const {b,p,sub}=east;
   const F=-.9;
-  b('floor',22,6.3,F-.28,29.2,12.6,.28);
+  b('bathfloor',22,6.3,F-.28,29.2,12.6,.28);
   b('roof',21.35,6.3,8.65,30.1,12.6,.2);
   b('brick',21.35,6.3,7.82,30.1,12.6,.83);
   part('cupola','roof',lathe([[0,0],[1,0],[1,.18],[.9,.47],[.7,.67],[.47,.85],[.21,.94],[.14,.95],[.14,1.06],[0,1.06]],24),28);
@@ -18,7 +18,7 @@ export function hammam({part,lathe,box,lintel},east) {
   }
   for(const s of [-1,1]) b('wood',35.1+s*.79,.025,0,.12,.21,2.43);
   b('wood',35.1,.025,2.32,1.6,.21,.13);
-  for(let i=0;i<5;i++) b('floor',35.1,.21+i*.417,F,1.68,.42,.9-i*.18);
+  for(let i=0;i<5;i++) b('bathfloor',35.1,.21+i*.417,F,1.68,.42,.9-i*.18);
   b('lime',35.1,1.11,2.4,1.8,2.22,.22);
   function wall(f,w,h=4.54,depth=.18){
     f.b('stone',0,0,F,w,depth+.025,1.03);

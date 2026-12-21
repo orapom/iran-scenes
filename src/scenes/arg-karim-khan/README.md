@@ -6,7 +6,7 @@
 | Walls | 12 m high. The structural study reports 3.0 m thick at the base and 2.8 m at the top. |
 | Towers | About 12 m in diameter. Published heights differ between 14 m and 15 m. The model uses the 15 m envelope. |
 | Geographic footprint | The mapped roof outline is slightly skewed and the local east axis is at about 142° true azimuth. The scene uses the fort's nominal axes. |
-| Courtyard | Three columned iwans, an east–west water axis and two basins, citrus plots, and the bathhouse toward the southeast. |
+| Courtyard | Three columned iwans, a 3.90 m axial water channel, a broad basin at its west end, paired side pools and citrus plots. The southeast wing contains the bathhouse. |
 | Appearance | Buff and ochre brick above pale ashlar, raised brick ornament on the towers, the southeast tower's lean, a pale stone entrance frame, and the rectangular seven-colour tile panel above it. |
 
 The model uses the published dimensions for the main enclosure and photographic proportions for undocumented details such as the lean, gate trim, ornamental profiles, windows, planting and roof elements. The bathhouse includes its roof and cupolas and the interconnected ground-level rooms below. The circular towers include their exterior and open upper ramparts. The tile scene and masonry textures were drawn using the photos as references, with colours estimated under daylight.
@@ -14,6 +14,8 @@ The model uses the published dimensions for the main enclosure and photographic 
 - [Encyclopaedia Iranica, architectural description and dimensions](https://www.iranicaonline.org/articles/arg-e-karim-khan/)
 - [International Journal of Civil Engineering, structural measurements and plan](https://doi.org/10.1007/s40999-016-0086-2)
 - [OpenStreetMap, mapped outline](https://www.openstreetmap.org/relation/1082541)
+- [Survey of the courtyard landscape, modern field measurements and plan](https://nbsh.basu.ac.ir/article_3527.html)
+- [Street-level photograph of the settled tower and lower masonry](https://blog.quintinlake.com/2010/08/08/arg-of-karim-khan-photographs-of-iranian-architecture-part-1/)
 - [Drone photograph, courtyard and roofs](https://soraya.news/fa/news-details/120429/)
 - [Tilted aerial view, plaza and exterior walls](https://shiraztahlil.ir/17720/)
 - [Wikimedia Commons, exterior and courtyard image set](https://commons.wikimedia.org/wiki/Category:Karim_Khan_Citadel)
@@ -27,11 +29,17 @@ The model uses the published dimensions for the main enclosure and photographic 
 
 ## Scene and geometry
 
-The Iran Scenes route is `/arg-karim-khan/`. Use `?view=aerial`, `?view=gate` or `?view=garden` to select a reference viewpoint. The scene also uses the project's day and night modes and walking and flying controls.
+The Iran Scenes route is `/arg-karim-khan/`. Use `?view=aerial`, `?view=gate`, `?view=garden` or `?view=footing` to select a reference viewpoint. The scene also uses the project's day and night modes and walking and flying controls.
 
 Use `?view=bath&explore=1` for the octagonal changing room, `?view=warm&explore=1` for the four-column warm room, or `?view=rooms&explore=1` for a west residential suite. From the courtyard the bath entrance is at the southeast end of the east wing. Climb the iwan steps to enter each residential wing through a side door, or use the open doors facing the courtyard. The modeled routes are continuous at walking height.
 
 The two published plans fix the main room adjacencies and the southeast placement of the bath. The warm room has a shallow reservoir recess interpreted from photographs. Stair elevations, some door positions, the alignment of the entrance through the vestibule, and the restored ornament outside the photographed surviving areas are estimates. The palace reconstruction covers the ground-floor suites in the west, north and south wings.
+
+## Restoration-era details
+
+The channel uses the surveyed 3.90 m width and 1.40 m side walks. The stepped forecourts between the orchard beds and façades follow the modern plan and overhead photographs. Pot count and fountain flow are visual estimates. A separate water feature in the southwest service court, roof covers, and the exposed northeast lightwell follow the photographic footprint. The colors of the roofs and water vary across the references.
+
+The leaning southeast tower has a curved opening in the plaza to show the exposed foundation, rubble retaining masonry, and stone steps. The plan profile is traced proportionally from the overhead image. The depth, the steps and the weathered brick patches are estimates from photographs. Streets and crossing marks are simplified. In the hammam, large stone flags and procedural painted dome bands follow the surviving surfaces in the interior photographs. The pigment tones and lost infill remain interpretive.
 
 The original Sculta geometry is `sculta/citadel.sculta`. The build script writes the Sculta source and the packed browser geometry from the same dimensions.
 

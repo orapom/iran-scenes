@@ -3,6 +3,7 @@ import {
   Float32BufferAttribute, SRGBColorSpace, BoxGeometry, Matrix4, CylinderGeometry, Vector3
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { planters, plots, bedCenter, bedWidth, basinPosts } from './courtyard-layout.js';
 import { rng } from '../../tex.js';
 
 // A spray of glossy citrus leaves with a more sunlit upper surface. The cutouts
@@ -50,67 +51,120 @@ export function garden(root,M) {
     const R=h*(spire?.115:citrus?.44:.32), Y=h*(spire?.42:citrus?.335:.296);
     const base=h-Y, radius=.025*h;
     posts.push([x,z,radius]);
-    rod([x,0,z],[x+.03*h,base,z],radius);
+    const lean=(r()-.5)*.09*h;
+    rod([x,0,z],[x+lean,base,z],radius);
     for(let j=0;j<4;j++){
       const a=j*1.57+r()*.3;
-      rod([x,h*.31,z],[x+Math.sin(a)*R*.69,base,z+Math.cos(a)*R*.69],radius*.57);
+      rod([x+lean*h*.31/base,h*.31,z],[x+Math.sin(a)*R*.69,base,z+Math.cos(a)*R*.69],radius*.57);
     }
+    // Rotate each spray independently of the planting grid.
+    const twist=r()*Math.PI;
     for(let j=0;j<6;j++){
-      leaves(x,base,z,R,Y,3.14159*j/6,.18*(r()-.5),col);
+      leaves(x,base,z,R,Y,twist+Math.PI*j/6,.18*(r()-.5),col);
     }
     for(let j=0;j<25;j++){
-      const a=j*2.39996, t=2*r()-1, k=Math.sqrt(1-t*t)*(spire?.62-.28*t:.71);
+      const a=twist+j*2.39996, t=2*r()-1, k=Math.sqrt(1-t*t)*(spire?.62-.28*t:.71);
       leaves(x+Math.cos(a)*R*k,base+t*Y*.78,z+Math.sin(a)*R*k,
         R*(.34+r()*.25)*(spire?1-.36*t:1),Y*(.3+r()*.21),a+Math.PI/2+.6*(r()-.5),spire?.33:t*1.1+.1,
         col.clone().multiplyScalar(.72+r()*.48+t*.21));
     }
     if(!spire) leaves(x,base+Y*.76,z,R*.63,R*.64,0,1.51,col);
   }
-  for(const s of [-1,1]){
-    for(let i=0;i<7;i++) for(let j=-9;j<=9;j++){
-      if(i===6&&j===0) continue;
-      tree(s*(5.02+i*3.75+r()*.7),j*3.95+r()*.44,4.03+r()*1.62);
+  function bed(x,z,w,d) {
+    box(border,x,.072,z,w,.146,d);
+    box(soil,x,.142,z,w-.46,.072,d-.46);
+  }
+  function flowers(x,z,w,d,color,count=100){
+    const c=new Color(color);
+    for(let k=0;k<count;k++){
+      const a=k*2.4,b=Math.sqrt(k/count);
+      const px=x+b*w*Math.cos(a),pz=z+b*d*Math.sin(a);
+      const py=.38+.2*(1-b)+r()*.12;
+      leaves(px,.33,pz,.29,.24,a,.22+r(),new Color(0x6d882c));
+      leaves(px,py,pz,.14,.12,a,.2+r(),c.clone().multiplyScalar(.7+r()*.66));
     }
-    // The entrance square is open, with paired beds and low formal planting
-    // on either side of the route from the gate.
-    for(const z of [76.6,96.8]){
-      box(border,s*25,.072,z,34,.146,5.9); box(soil,s*25,.142,z,33.45,.072,5.4);
+  }
+  function hedge(x,z,w,d,top=.77){
+    const n=Math.ceil(Math.max(w,d)/.32),c=new Color(0x5f8529);
+    for(let j=0;j<n;j++){
+      const t=(j+.5)/n-.5, u=x+t*w,v=z+t*d;
+      const y=top*.58+r()*.083;
+      for(let k=0;k<3;k++)
+        leaves(u,y,v,.48,y-.08,1.047*k,.24,c.clone().multiplyScalar(.78+r()*.55));
+      leaves(u,y*1.75,v,.44,.42,0,1.54,c.clone().multiplyScalar(.98+r()*.39));
+    }
+  }
+  // The two central parterres repeat the pointed pool outline, rotated
+  // across the main water axis. Citrus surrounds the inset on four sides.
+  basinPosts(posts);
+  for(const s of [-1,1]){
+    const x=s*bedCenter;
+    for(const {east,west,rows} of plots){
+      const depth=west-east;
+      for(let i=0;i<7;i++) for(let j=0;j<rows;j++){
+        if(rows===3&&j===1&&i>0&&i<6) continue;
+        const px=s*(bedCenter+bedWidth*((i+.5)/7-.5)+.64*(r()-.5));
+        const pz=-east-depth*(j+.5)/rows+.53*(r()-.5);
+        tree(px,pz,3.84+r()*1.94);
+      }
+      hedge(s*(bedCenter-bedWidth/2+.54),-(west+east)/2,0,depth-1.2,.46);
+    }
+    for(const t of [-1,1]){
+      hedge(x,t*2.32,8.56,0,.53);
+      for(const u of [-1,1]) hedge(x+u*5.64,t*1.16,u*2.72,-t*2.32,.53);
+      flowers(x+t*3.3,0,1.42,1.58,0xf2e9c3,83);
+    }
+    flowers(x,0,2.18,1.62,s>0?0xc9cd89:0xc4ba5b,145);
+
+    // The planted islands in the forecourt flank a clear entry approach.
+    bed(s*15.6,73.74,10.6,7.55);
+    flowers(s*15.6,73.74,3.45,2.37,0x9d473b,165);
+    for(const t of [-1,1]) tree(s*(15.6+4.36*t),73.74,2.83,'cypress');
+    for(const z of [84.3,98.62]){
+      const depth=z<90?7.5:13.3;
+      bed(s*26,z,39.2,depth);
+      for(const t of [-1,1]) hedge(s*26,z+t*(depth/2-.66),37.6,0,.51);
       for(let j=0;j<5;j++){
-        const x=s*[11.6,18.5,24,28.9,37.4][j];
-        if(j%2===0){
-          const c=new Color(j===2?0xffdb37:0xe33b34);
-          for(let k=0;k<138;k++){
-            const a=k*2.4,b=Math.sqrt(k/138)*1.94;
-            const px=x+b*Math.cos(a),pz=z+b*Math.sin(a),py=.41+r()*.18;
-            leaves(px,.31,pz,.39,.29,a,.22+r(),new Color(0x6d882c));
-            leaves(px,py,pz,.14,.12,a,.2+r(),c.clone().multiplyScalar(.7+r()*.66));
-          }
-        } else tree(x,z,3.1+r()*.3,'cypress');
+        const x=s*[11.3,19.6,25.9,32.3,40.6][j];
+        if(j===0||j===4) flowers(x,z,3.2,2.26,0xcc4538,192);
+        else {
+          const tint=j===2?0xf9eed9:0xffce24;
+          for(let u=-3;u<=3;u++) for(let v=-3;v<=3;v++)
+            flowers(x+u*.57,z+v*.5,.32,.32,tint,3);
+          if(j===2) flowers(x,z,1.08,1.08,0x9d2733,52);
+        }
+        if(z>90) for(const t of [-1,1]) tree(x,z+t*4.32,2.76,'cypress');
       }
     }
-    for(let j=-2;j<=2;j++){
-      const z=j*21;
-      box(border,s*56.8,.073,z,4.5,.15,19.4); box(soil,s*56.8,.14,z,4,.078,19);
-      for(let k=-1;k<=1;k++) tree(s*56.8,z+k*6,3.2+r()*1.75,'plane');
-    }
-    for(let j=-6;j<=6;j++) tree(s*(70+r()*3),j*11,5+r()*6,j%3===0?'cypress':'plane');
   }
-  for(let j=-6;j<=6;j++) tree(j*9,-74+r()*2,5.4+r()*4,'plane');
-
-  // Flowering pots set beside the channel, below the orchard canopy.
-  for(let j=-12;j<=12;j++) for(const side of [-1,1]){
-    const x=side*1.86,z=j*3.03;
+  // A single high canopy projects above the northeast service yard.
+  tree(30.1,52.89,11.72,'plane');
+  for(let j=-2;j<=2;j++){
+    const z=j*20.5;
+    bed(-54.48,z,5.56,19.24);
+    for(let k=-2;k<=2;k++) tree(-54.6,z+k*3.78,2.34+r()*.93,'plane');
+    bed(-68.15,z,5.22,19.26);
+    for(let k=-2;k<=2;k++) tree(-68.15,z+k*3.77,4.92+r()*4,k%2?'cypress':'plane');
+  }
+  for(let j=-5;j<=5;j++){
+    bed(51.21,j*9.3,3.54,8.34);
+    hedge(51.21,j*9.3,0,6.9,.56);
+  }
+  for(let j=-7;j<=7;j++) tree(56.5,j*7.26,4.42+r()*3,'plane');
+  for(let j=-5;j<=5;j++){
+    bed(j*7.41,-69,6.86,3.95);
+    tree(j*7.41,-69.3,4.2+r()*3,'plane');
+  }
+  // Flowering pots beside the long channel and the scalloped side pools.
+  planters((x,y,i,base)=>{
+    posts.push([x,-y,.244]);
     for(let k=0;k<26;k++){
-      const a=k*2.4,d=.213*Math.sqrt(k/26),px=x+d*Math.cos(a),pz=z+d*Math.sin(a);
+      const a=k*2.4,d=.213*Math.sqrt(k/26),px=x+d*Math.cos(a),pz=-y+d*Math.sin(a);
       const h=.53+.19*r()-.37*d;
-      leaves(px,(h+.25)/2,pz,.097,(h-.2)/2,a,.32,new Color(0x699436));
-      leaves(px,h,pz,.052,.054,a,.32+r(),new Color([0xfffbea,0xffadc9,0xf85e94][(j+12+k)%3]));
+      leaves(px,base+(h+.25)/2,pz,.097,(h-.2)/2,a,.32,new Color(0x699436));
+      leaves(px,base+h,pz,.052,.054,a,.32+r(),new Color([0xfffbea,0xffadc9,0xf85e94][(i+k)%3]));
     }
-  }
-  for(const s of [-1,1]){
-    box(border,s*71.5,.072,0,6.6,.146,140); box(soil,s*71.5,.142,0,6,.072,139.5);
-  }
-  box(border,0,.072,-73,121,.146,6.1); box(soil,0,.142,-73,120.5,.072,5.6);
+  });
   const geo=new BufferGeometry();
   geo.setAttribute('position',new Float32BufferAttribute(xyz,3));
   geo.setAttribute('uv',new Float32BufferAttribute(uv,2));

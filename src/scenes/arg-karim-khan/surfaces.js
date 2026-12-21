@@ -50,12 +50,15 @@ function pocket(x,y) {
 
 function masonry(kind) {
   const tower=kind==='tower', stone=kind==='ashlar', ground=kind==='paving';
+  const rubble=kind==='rubble', flagstone=kind==='flagstone';
   const w=tower?768:512,h=tower?1740:512;
-  const cols=tower?60:stone?9:ground?8:18,rows=tower?174:stone?16:ground?10:54;
+  const cols=tower?60:stone?9:ground?8:rubble?22:flagstone?5:18;
+  const rows=tower?174:stone?16:ground?10:rubble?33:flagstone?6:54;
   const r=rng(319+rows), n=noise2(rows,32);
   const a=canvas(w,h), b=canvas(w,h), im=a.createImageData(w,h), nm=b.createImageData(w,h);
   const rgb=im.data, norm=nm.data, height=new Float32Array(w*h);
-  const base=tower?[189,149,107]:stone?[203,182,155]:ground?[211,196,177]:[191,151,102];
+  const base=tower?[189,149,107]:stone?[203,182,155]:ground?[211,196,177]:
+    rubble?[150,125,103]:flagstone?[191,185,173]:[191,151,102];
   const grid=[];
   for(let j=0;j<rows;j++){
     const col=[], course=(r()-.5)*(ground?.025:.084);
@@ -69,15 +72,18 @@ function masonry(kind) {
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){
     const ix=y*w+x, p=ix*4, u=x/w,v=1-(y+.5)/h;
     const grain=(r()-.5), wave=n(u*32,v*32), damp=n(u*5,v*8);
-    const row=v*rows+.036*(wave-.5)+.044*grain, j=Math.max(0,Math.min(rows-1,Math.floor(row)));
-    const col=u*cols+((j%2&&!tower)?.5:0)+.026*grain+.031*wave;
+    const breakLine=rubble?.26*(n(u*38,v*52)-.5):flagstone?.11*(wave-.5):0;
+    const row=v*rows+.036*(wave-.5)+.044*grain+breakLine, j=Math.max(0,Math.min(rows-1,Math.floor(row)));
+    const col=u*cols+((j%2&&!tower)?.5:0)+.026*grain+.031*wave+(rubble?.18*(n(u*48,v*37)-.5):0);
     const i=(Math.floor(col)+cols)%cols,[shade,red,voided,edge]=grid[j][i],dy=row-j;
     const fy=Math.min(dy,1-dy),dx=col-Math.floor(col),fx=tower?
       (voided||grid[j][(i+1)%cols][2]||grid[j][(i+cols-1)%cols][2]?Math.min(dx,1-dx):(i%2===j%2?dx:1-dx)):Math.min(dx,1-dx);
-    const joint=Math.min(fy*(stone?21:ground?50:7.3),fx*(tower?10:ground?55:27));
-    const rim=Math.min(1,Math.max(0,joint));
+    const joint=Math.min(fy*(stone?21:ground?50:flagstone?67:7.3),fx*(tower?10:ground?55:flagstone?67:27));
+    const rounding=rubble?.28*Math.max(0,1-7*Math.hypot(fx,fy)):0;
+    const rim=Math.min(1,Math.max(0,joint-rounding));
     const k=1+shade+.14*grain+.13*(wave-.5)+.18*(damp-.5);
-    let l=k*(.67+.33*rim);
+    const grout=flagstone?.86:.67;
+    let l=k*(grout+(1-grout)*rim);
     if(edge) l*=.86;
     if(voided) l=k*(.30+.15*(1-dy)+(dy<.19?.3:0));
     const dark=(tower&&j<34? .89:1);
@@ -85,7 +91,7 @@ function masonry(kind) {
     rgb[p+1]=base[1]*l*dark+(1-rim)*4;
     rgb[p+2]=base[2]*l*dark+(1-rim)*13-red*7;
     rgb[p+3]=255;
-    height[ix]=voided?-1.65+.14*rim:.28*rim+shade*.4+.08*grain+.05*wave;
+    height[ix]=voided?-1.65+.14*rim:(flagstone?.10:.28)*rim+shade*.4+.08*grain+.05*wave;
   }
   for(let y=0;y<h;y++) for(let x=0;x<w;x++){
     const i=y*w+x,p=i*4;
@@ -139,28 +145,43 @@ function limewash() {
 }
 
 function bathCeiling(){
-  const g=limewash();
+  const g=limewash(), r=rng(594);
   g.translate(256,256);
+  const indigo='#46494acb', ochre='#7859499e';
+  function border(radius, points, color, width){
+    g.beginPath();
+    for(let k=0;k<points;k++){
+      const a=k*2*Math.PI/points;
+      const d=radius+(k%2===0?0:-radius*.12);
+      g.lineTo(d*Math.cos(a),d*Math.sin(a));
+    }
+    g.closePath(); g.lineWidth=width; g.strokeStyle=color; g.stroke();
+  }
+  for (const [radius,color] of [[44,indigo],[51,ochre],[66,indigo],[116,indigo],[127,ochre],[153,indigo],[164,indigo],[213,ochre],[228,indigo]]) {
+    border(radius,32,color,1.4);
+  }
   for(let j=0;j<32;j++){
     g.rotate(Math.PI/16);
-    for(const d of [43,149,221]){
-      g.fillStyle=j%2?'#77594b':'#494040';
-      g.beginPath(); g.moveTo(d-6,0); g.lineTo(d,3); g.lineTo(d+7,0); g.lineTo(d,-3); g.fill();
+    for(const [d,size,c] of [[57,2.9,indigo],[136,4,ochre],[219,4.1,indigo]]){
+      g.fillStyle=c;
+      g.beginPath(); g.moveTo(d-size,0); g.lineTo(d,size*.87); g.lineTo(d+size,0); g.lineTo(d,-size*.87); g.fill();
     }
-    if(j%2) continue;
-    g.strokeStyle='#50473c'; g.lineWidth=2.5;
-    for(const s of [-1,1]){
-      g.save(); g.scale(1,s);
-      g.beginPath(); g.moveTo(51,0);
-      g.bezierCurveTo(81,0,90,36,114,14);
-      g.bezierCurveTo(125,4,146,1,147,0);
-      g.bezierCurveTo(132,2,117,1,109,11);
-      g.bezierCurveTo(97,24,85,7,87,6);
-      g.bezierCurveTo(90,-1,108,5,99,11); g.stroke();
-      g.beginPath(); g.moveTo(149,0); g.lineTo(184,37); g.lineTo(217,0); g.stroke();
-      g.beginPath(); g.moveTo(162,0); g.lineTo(184,23); g.lineTo(205,0); g.stroke();
-      g.restore();
+    if(j%2!==0) continue;
+    g.lineWidth=1.7; g.strokeStyle=indigo;
+    g.beginPath(); g.moveTo(64,0); g.bezierCurveTo(82,-19,110,-13,115,0); g.bezierCurveTo(110,13,82,19,64,0); g.stroke();
+    for(const sign of [-1,1]){
+      g.save(); g.scale(1,sign);
+      g.beginPath(); g.moveTo(72,0); g.bezierCurveTo(83,17,101,6,101,3);
+      g.moveTo(160,0); g.bezierCurveTo(177,24,190,11,204,0);
+      g.moveTo(177,5); g.bezierCurveTo(186,24,193,22,199,14);
+      g.stroke(); g.restore();
     }
+  }
+  // Lightly abrade the ornament, exposing warm plaster through the painted lines.
+  for(let i=0;i<1550;i++){
+    const shade=176+Math.floor(37*r());
+    g.fillStyle=`rgba(${shade},${shade-9},${shade-25},${.09+.11*r()})`;
+    g.fillRect(512*r()-256,512*r()-256,.4+4*r(),.4+1.8*r());
   }
   return texture(g);
 }
@@ -195,7 +216,7 @@ export function surfaces(night) {
   const paving=masonry('paving'), brick=masonry('brick');
   const art=ornaments(), lime=texture(limewash());
   const M={
-    floor:mat({...paving,color:0xe5d2b4}), lime:mat({map:lime,color:0xf2e6d0}), chalk:mat({map:lime}),
+    floor:mat({...paving,color:0xe5d2b4}), bathfloor:mat(masonry('flagstone')), lime:mat({map:lime,color:0xf2e6d0}), chalk:mat({map:lime}),
     bouquet:mat({map:art.bouquet}), cartouche:mat({map:art.cartouche,color:0xe7e1d7}), garland:mat({map:art.garland}), rug:mat({map:art.rug}),
     sash:mat({map:art.sash,emissive:0xffffff,emissiveMap:art.sash}),
     gilt:mat({map:art.gilt}), cedar:mat({map:planks()}), arabesque:mat({map:bathCeiling()}),
@@ -203,6 +224,9 @@ export function surfaces(night) {
     stone:mat({map:lime,color:0x928e85,roughness:.56}), pool:mat({map:landscape(true),color:0x43544a,roughness:.24}),
     brick:mat(brick), tower:mat(masonry('tower')), ashlar:mat(masonry('ashlar')), paving:mat(paving),
     roof:mat({...paving,color:0xdbc39f}), trim:mat({...brick,color:0xe5d1b7}),
+    footstone:mat(masonry('rubble')), footbed:mat({...paving,color:0xc5b69d}),
+    sheet:mat({color:0xb4cad5,roughness:.58,metalness:.13}),
+    asphalt:mat({color:0x6d7075,roughness:.92}),
     sand:mat({...paving,color:0xf9dbb7}), limestone:mat({...paving,color:0xffefd1}),
     glass:mat({map:lattice(),roughness:.43}), wood:mat({color:0x563527}), iron:mat({color:0x2b2826}),
     mural:mat({map:mural(),roughness:.53}), water:mat({map:landscape(true),color:0x5c9977,roughness:.33}),
@@ -211,7 +235,8 @@ export function surfaces(night) {
   };
   for (const [k,m] of Object.entries(M)){
     m.name=k;
-    if(k==='sash'||k==='sky'||k==='glass'||k==='water'||k==='foliage'||k==='turf') continue;
+    if(['sash','sky','glass','water','foliage','turf','sheet','asphalt'].includes(k)) continue;
+    m.customProgramCacheKey=()=>k==='brick'||k==='tower'?k:'site finish';
     m.onBeforeCompile=s=>{
       s.uniforms.argNight=night;
       s.vertexShader='varying vec3 vSite;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSite=position;');
@@ -240,6 +265,24 @@ export function surfaces(night) {
         surf=mix(1.+.14*(valueNoise(vSite.xz*.25)-.5),surf,smoothstep(.03,.28,h));
         float tunnel=step(abs(vSite.x),2.2)*step(47.,vSite.z)*step(vSite.z,60.5)*step(h,6.);
         diffuseColor.rgb*=surf*mix(.54,1.,floorAO)*(1.-.58*tunnel);
+        ${k==='brick'?`
+          // Pale local repairs and washes visible on the south curtain wall.
+          float south=(1.-smoothstep(.01,.39,abs(vSite.x+46.8)))*(1.-smoothstep(48.,58.,abs(vSite.z)));
+          float jointFade=smoothstep(2.49,3.24,h)*(1.-smoothstep(8.82,10.18,h));
+          float section=vSite.z+.46*(valueNoise(f*vec2(.88,.44))-.5);
+          float fill=smoothstep(-35.9,-35.5,section)*(1.-smoothstep(-30.7,-30.32,section));
+          fill=max(fill,smoothstep(-2.1,-1.64,section)*(1.-smoothstep(3.45,4.58,section)));
+          fill=max(fill,smoothstep(23.7,24.19,section)*(1.-smoothstep(30.8,31.69,section)));
+          float pale=south*jointFade*fill*(.34+.49*valueNoise(f*vec2(.17,.21)));
+          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.24,1.44),pale);
+        `:k==='tower'?`
+          float se=step(vSite.x,-39.)*step(54.,vSite.z);
+          float rising=smoothstep(2.05,2.88,h)*(1.-smoothstep(3.24,4.41,h));
+          float wet=se*rising*(.35+.65*valueNoise(f*vec2(.49,.34)));
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.65,.68,.71),wet*.62);
+          float restored=se*smoothstep(1.77,2.09,h)*(1.-smoothstep(2.17,2.41,h));
+          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.10,1.14,1.08),restored*.62);
+        `:''}
       `).replace('#include <lights_fragment_end>',`
         #include <lights_fragment_end>
         float v=q.x>q.y?vSite.z:vSite.x;
