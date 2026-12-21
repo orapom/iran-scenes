@@ -74,7 +74,7 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.25, 1.12, 0.6), smoothstep(0.75, 1.0, vT) * vR * 0.5); // sun-dried tips
     diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(40.0, 90.0, vDist);       // far tufts merge into the turf colour
     float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.75, 0.9, 1.2), 0.5 * uNight);`);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.88, 0.95, 1.06), 0.28 * uNight);`);
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
     inner(sh);
@@ -94,7 +94,7 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     tries++;
     const rr = r0 + (r1 - r0) * Math.pow(r(), 1.45), az = a0 + (a1 - a0) * r();
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
-    const info = {}; const y = L.land(x, z, info);
+    const info = {}; const y = L.land(x, z, info, false, true);
     const gap = info.rd - info.rw * 0.5 - 4.5;
     if (gap < 0) continue;                                       // not in the river nor on its gravel bars
     const bank = 0.4 + 0.6 * Math.min(1, gap / 8);               // close-cropped by the water

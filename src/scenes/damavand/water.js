@@ -47,11 +47,12 @@ export function riverMesh(L, tex) {
         vec4 b = texture2D(uDetail, wp * 0.16 + vec2(-uTime * 0.04, uTime * 0.025));
         float near = 1.0 / (1.0 + dist / 22.0);
         float k = near * near;
-        vec2 slope = vec2((a.a - 0.5) * 0.5 + (b.r - 0.5) * 0.35 * k, (a.g - 0.5) * 0.4 + (b.a - 0.5) * 0.35 * k) * (0.08 + 0.5 * k);
+        vec2 slope = vec2((a.a - 0.5) * 0.5 + (b.r - 0.5) * 0.35 * k, (a.g - 0.5) * 0.4 + (b.a - 0.5) * 0.35 * k) * (0.035 + 0.4 * k);
         vec3 n = normalize(vec3(slope.x, 1.0, slope.y));
         vec3 v = normalize(vW - cameraPosition);
         vec3 rf = reflect(v, n);
         float fres = 0.02 + 0.98 * pow(1.0 - max(0.0, -dot(v, n)), 5.0);
+        fres = max(fres, 0.55 * smoothstep(12.0, 70.0, dist));   // seen so flat, far water is nearly all mirror
         // what the water mirrors: the scene above it, nudged by the ripples
         vec3 sky = mix(uSkyLo, uSkyHi, smoothstep(0.0, 0.35, rf.y)) * 0.9;
         vec3 refl = sky;
@@ -60,12 +61,14 @@ export function riverMesh(L, tex) {
           vec2 uv = cp.xy / cp.w * 0.5 + 0.5 + vec2(slope.x * 0.2, -slope.y * 0.8);
           refl = texture2D(uRefl, clamp(uv, vec2(0.001), vec2(0.999))).rgb;
           refl = mix(refl, sky, step(1.0, max(abs(cp.x / cp.w), abs(cp.y / cp.w))));   // out of the mirror's view: the sky
+          refl = mix(refl, sky * vec3(0.8, 0.92, 1.08), 0.5 * (1.0 - 0.6 * uNight));           // every ripple also catches the blue overhead
         }
         // clear snow-melt water: grey-green pebbles showing through near the banks, darker in the middle of the channel
         float mid = 1.0 - abs(vFlow.y);
         vec3 bedC = mix(vec3(0.17, 0.17, 0.13), vec3(0.04, 0.07, 0.065), smoothstep(0.1, 0.7, mid)) * (0.8 + 0.4 * texture2D(uDetail, wp * 0.7).r);
         vec3 deep = mix(bedC, vec3(0.006, 0.009, 0.018), uNight);
         vec3 c = mix(deep, refl * 0.92, clamp(fres, 0.0, 1.0));
+        c += vec3(0.035, 0.05, 0.075) * uNight * fres;              // the night sky's own glow lies on the water
         // white riffles where the current breaks over stones (only near enough to see)
         float rif = smoothstep(0.74, 0.92, texture2D(uDetail, fl * vec2(0.08, 0.04) - vec2(uTime * 0.4, 0.0)).g * (0.6 + 0.6 * a.b));
         c = mix(c, mix(vec3(0.75, 0.78, 0.8), uGlow * 0.1, uNight), rif * 0.18 * k);

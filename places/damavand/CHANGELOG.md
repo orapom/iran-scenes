@@ -1,0 +1,54 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: place folder
+- **Changed:** `places/damavand/` made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** URLs for the 198 reference images are not recorded; everything under "Left" below.
+
+## 2026-12-16: outside review and refine brief
+- **Changed:** no code. An outside review scored the working-tree pass 3 at realism 5/10, accuracy 5/10, with seven
+  findings (summit and snow too even; foothill faces and the left spire; phone framing loses the sun or moon and the
+  cone's right shoulder; river too clean; flowers flat and repetitive; night too blue-black on the phone; sheep in a
+  line). A refine round was briefed (`briefs/2026-12-16-task.md`): fix the phone sun and moon first, then confirm or
+  reject each review point against the photos. No log of that round exists.
+- **Reviewed by:** Codex (`reviews/2026-12-16-codex-codex.md`); orchestrator note "not checked against the photos yet"
+  (`briefs/2026-12-16-later.md`)
+- **Left:** the whole refine round.
+
+## 2026-12-15: pass 3, work in progress, not committed yet
+- **Changed:** 189 new reference photos (`refs/refs3/`, none from Commons); proportions and colours measured from the
+  day and night match photos; the 10 biggest differences listed and worked: cone rebuilt (per-pixel snowfields, lava
+  ribs, purple-grey rock over pink-tan aprons, ~30° under the summit, small crater); small sun top left with light
+  raking from the left; baked shadows; 30,000 buttercup clumps in drifts; hummocks; brown rounded boulders and pink
+  thorn cushions; bluer, calmer river; mostly grassed foothills with limestone cliff bands; brighter night. Seven files
+  in `src/scenes/damavand*` modified. Log: `briefs/2026-12-15-progress-before-refine.md`.
+- **Reviewed by:** Codex, afterwards (`reviews/2026-12-16-codex-codex.md`)
+- **Left:** sun and moon outside the phone frame (blocks committing); foothills still rounder than the real ridge;
+  river one channel without cut banks; coarse left Alborz peak; faint Milky Way; frame 8.4 / 9.0 ms day / night.
+
+## 2026-12-15: pass 2 (`07b61c1`)
+- **Changed:** small bright sun at ndc [−0.3, 0.88] clear of the engine's clouds, light on the same bearing; engine
+  glare dimmed and the scene's own glare sprite; planar mirror for the river; summit gullies fade out upward and the
+  pole seam hidden; fractured andesite boulders with lichen; mixed meadow drifts and flowers by kind; tilted coloured
+  Alborz strata with snow in gullies; fixed a pass-1 bug that dropped the rocks' scale. Log:
+  `briefs/2026-12-15-progress-pass2.md`, brief `briefs/2026-12-15-task-pass2.md`. This is the live version.
+- **Reviewed by:** none
+- **Left:** the cone surface and the sun glare (taken up in pass 3).
+
+## 2026-12-15: pass 1 (`110f6dc`)
+- **Changed:** rounded soft-ridged foothills with droplet-erosion gullies; cone gullies along the fall line, snow cap
+  with tongues, browner rock; warmer far Alborz; upright olive grass; river ripples fading with distance; sharper
+  boulders; sun at ndc [0.7, 0.8] with the key light from the same direction; a 6.5° portrait pan towards the cone.
+  Eight Commons photos in `refs/`. Committed with Masuleh. Log: `briefs/2026-12-15-progress-pass1.md`, brief
+  `briefs/2026-12-15-task-pass1.md`.
+- **Reviewed by:** none
+- **Left:** faint radial convergence at the summit; speckled river glitter; far Alborz strata; frame ~1–1.5 ms above
+  the committed version.
+
+## 2026-12-14: first version (`4cb3f46`)
+- **Changed:** the scene made, one of the three founding scenes (with Persepolis and Masuleh), by day and night.
+- **Reviewed by:** none
+- **Left:** tall hay-like near grass with a visible far edge, the river hidden behind it, flat grey far ridges, lumpy
+  foothills, plain boulders (as listed in the pass-1 brief).

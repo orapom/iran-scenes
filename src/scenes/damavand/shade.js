@@ -7,7 +7,7 @@ export const U = {
   uNight: { value: 0 },
   uHaze: { value: new Color() },   // haze colour (the sky at the horizon)
   uHazeK: { value: 0.0011 },       // haze per unit of distance
-  // the sun: an early-summer morning sun ahead of us (we look east-north-east), a little left of the cone
+  // the sun: high on the left of the view (we look east-north-east), raking across the cone and the hills
   uSunDir: { value: new Vector3(0.29, 0.82, -0.5).normalize() },  // the light we shade with (set by the scene)
   uSunSeen: { value: new Vector3(0, 0.3, -1).normalize() },         // where the disc is drawn on screen (set by the scene)
 };

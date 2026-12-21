@@ -35,10 +35,10 @@ function boulderGeometry(seed) {
   const p = g.attributes.position;
   const sx = 0.8 + r() * 0.6, sy = 0.75 + r() * 0.4, sz = 0.7 + r() * 0.45;
   const planes = [];
-  const np = 11 + Math.floor(r() * 6);
+  const np = 7 + Math.floor(r() * 5);
   for (let k = 0; k < np; k++) {
     const t = r() * Math.PI * 2, e = Math.asin(r() * 1.6 - 0.6);
-    planes.push([Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e), 0.5 + r() * 0.32]);
+    planes.push([Math.cos(t) * Math.cos(e), Math.sin(e), Math.sin(t) * Math.cos(e), 0.6 + r() * 0.3]);
   }
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -57,7 +57,7 @@ function boulderGeometry(seed) {
   g.computeBoundingBox();
   const bb = g.boundingBox, w = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) / 2;
   g.translate(0, -(bb.min.y + (bb.max.y - bb.min.y) * 0.3), 0).scale(1 / w, 1 / w, 1 / w);
-  return toCreasedNormals(g.toNonIndexed(), 28 * DEG);
+  return toCreasedNormals(g.toNonIndexed(), 44 * DEG); // weathered: only the sharpest breaks keep an edge
 }
 
 export function rocks(L, tex) {
@@ -86,7 +86,7 @@ export function rocks(L, tex) {
         // rosettes here and there, all in patches with ragged edges
         float up = smoothstep(-0.1, 0.6, on.y);
         float lp = t.a * 0.55 + f.a * 0.35 + texture2D(uDetail, vObj.xz * 11.0 + vObj.y * 3.0).r * 0.35;
-        float li = smoothstep(0.58, 0.68, lp) * up;
+        float li = smoothstep(0.64, 0.72, lp) * up;
         vec3 lc = mix(vec3(0.66, 0.67, 0.6), vec3(0.6, 0.62, 0.33), smoothstep(0.55, 0.8, t.a));
         diffuseColor.rgb = mix(diffuseColor.rgb, lc, li * 0.75);
         float orng = smoothstep(0.8, 0.92, texture2D(uDetail, vObj.zx * 4.3 + 0.7).b) * (0.4 + 0.6 * up);
@@ -108,18 +108,21 @@ export function rocks(L, tex) {
   };
   const group = new Group(), r = rng(808), o = new Object3D(), c = new Color();
   const geos = [boulderGeometry(11), boulderGeometry(23), boulderGeometry(37), boulderGeometry(41), boulderGeometry(59)];
-  const N = 90, meshes = geos.map((g) => { const im = new InstancedMesh(g, m, N); im.count = 0; group.add(im); return im; });
+  const nCl = simplex2(64), N = 150, meshes = geos.map((g) => { const im = new InstancedMesh(g, m, N); im.count = 0; group.add(im); return im; });
   // volcanic blocks rolled down from the cone and carried by the river: andesite greys and red-browns
-  const cols = ['#77706a', '#86786e', '#69625d', '#8f8073', '#9a8f84', '#776359', '#a39a90', '#84726a'].map((h) => new Color(h));
-  for (let t = 0; t < 1600; t++) {
+  const cols = ['#8a6e58', '#96785f', '#7a6050', '#a08468', '#8d7462', '#6e5646', '#a88f78', '#84685a'].map((h) => new Color(h));
+  for (let t = 0; t < 5200; t++) {
     const rr = 4 + Math.pow(r(), 1.5) * 180, az = (-58 + r() * 116) * DEG;
-    const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {}, y = L.land(x, z, info);
-    const edge = info.rd - info.rw * 0.5;
+    const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {};
+    const edge = L.river.dist(x, z) - L.river.width(x, z) * 0.5;
     if (edge < 0.6) continue;
-    const onBar = edge < 6;
-    if (!onBar && r() < 0.8) continue; // most stones lie along the river
-    const big = r() < (onBar ? 0.04 : 0.12) && rr > 18;
-    const s = (big ? 0.5 + r() * 0.75 : 0.06 + Math.pow(r(), 2.2) * 0.32) * (rr < 12 ? 0.6 : 1);
+    const onBar = edge < 6, cl = fbm2(nCl, x * 0.045, z * 0.045, 2); // stones lie in fields: many together, then none
+    // (the plain in the photos is open turf: the blocks lie in a few fields and along the river, not sprinkled
+    // everywhere; fewer still in the middle distance, fl_fl1_16 and tr_gigaplaces_335612)
+    if (r() > (onBar ? 0.12 : cl > 0.22 ? 0.7 : 0.006) * (rr > 60 ? 0.45 : 1)) continue;
+    const y = L.land(x, z, info, false, true);
+    const big = r() < (onBar ? 0.03 : 0.07) && rr > 16 && rr < 90;
+    const s = (big ? 0.4 + r() * 0.5 : 0.06 + Math.pow(r(), 2.2) * 0.32) * (rr < 12 ? 0.6 : 1);
     const im = meshes[Math.floor(r() * meshes.length)];
     if (im.count >= N) continue;
     o.position.set(x, y - s * (0.08 + r() * 0.25), z); o.rotation.set((r() - 0.5) * 0.5, r() * 6.3, (r() - 0.5) * 0.5); o.scale.setScalar(s); o.updateMatrix(); // partly sunk in the turf
@@ -129,18 +132,22 @@ export function rocks(L, tex) {
 }
 
 export function cushions(L) {
-  const g = lumpy(2, 9, 0.18, 0.55);
-  const m = hazed(new MeshLambertMaterial());
+  // a cushion is a mound of small grey-green leaves, its pink flowers scattered over it (r3.jpg), not a painted pad:
+  // each vertex gets its own leafy shade, and the flowering ones only a speckle of pink
+  const g = lumpy(3, 9, 0.22, 0.6), vr = rng(919), va = [];
+  for (let i = 0; i < g.attributes.position.count; i++) { const k = vr(); va.push(...(k < 0.18 ? [1.5, 0.85, 1.25] : k < 0.4 ? [0.65, 0.68, 0.6] : [0.85 + vr() * 0.3, 0.9 + vr() * 0.25, 0.8 + vr() * 0.2])); }
+  g.setAttribute('color', new Float32BufferAttribute(va, 3));
+  const m = hazed(new MeshLambertMaterial({ vertexColors: true }));
   const N = 520, mesh = new InstancedMesh(g, m, N), o = new Object3D(), c = new Color(), r = rng(909);
-  const base = [new Color('#6f7a52'), new Color('#7f8660'), new Color('#5d6a43')], pink = new Color('#a58a9a'), dry = new Color('#9a9068');
+  const base = [new Color('#6f7a52'), new Color('#7f8660'), new Color('#5d6a43')], pink = new Color('#a06088'), dry = new Color('#9a9068');
   let n = 0;
   for (let t = 0; t < N * 6 && n < N; t++) {
-    const rr = 14 + Math.pow(r(), 0.9) * 260, az = (-58 + r() * 116) * DEG;
+    const rr = 7 + Math.pow(r(), 1.3) * 260, az = (-58 + r() * 116) * DEG;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {}, y = L.land(x, z, info);
     if (info.rd < info.rw * 0.5 + 2 || r() > 0.35 + 0.65 * (1 - L.flowers(x, z))) continue; // they grow where flowers don't
     const s = 0.22 + r() * 0.3;
     o.position.set(x, y - s * 0.12, z); o.rotation.set(0, r() * 6.3, 0); o.scale.set(s * (1 + r() * 0.4), s, s * (1 + r() * 0.4)); o.updateMatrix();
-    c.copy(base[Math.floor(r() * 3)]); const k = r(); if (k < 0.18) c.lerp(pink, 0.35 + r() * 0.3); else if (k < 0.4) c.lerp(dry, 0.6);
+    c.copy(base[Math.floor(r() * 3)]); const k = r(); if (k < 0.34) c.lerp(pink, 0.22 + r() * 0.25); else if (k < 0.5) c.lerp(dry, 0.6);
     mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.multiplyScalar(0.85 + r() * 0.3)); n++;
   }
   mesh.count = n;
@@ -163,20 +170,23 @@ export function sheep(L) {
   const N = 34, mesh = new InstancedMesh(g, m, N), o = new Object3D(), r = rng(4242);
   const flock = [];
   const cx = -66, cz = -150; // centre of the flock: left of the cone, ~160 m away
+  // grazing sheep keep together in a few tight knots with stragglers between (tr_adviran_e354cc), heads down
+  const knots = [[-82, -146, 7], [-58, -158, 9], [-38, -140, 5]];
   for (let i = 0; i < N; i++) {
-    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 22;
-    flock.push({ x: cx + Math.cos(a) * d * 1.6, z: cz + Math.sin(a) * d * 0.7, h: r() * Math.PI * 2, v: 0.05 + r() * 0.12, s: 0.85 + r() * 0.3, ph: r() * 10 });
+    const kn = knots[i % 3], a = r() * Math.PI * 2, d = i % 7 === 6 ? 10 + r() * 14 : Math.sqrt(r()) * kn[2];
+    flock.push({ x: kn[0] + Math.cos(a) * d * 1.4, z: kn[1] + Math.sin(a) * d * 0.8, h: r() * Math.PI * 2, v: 0.05 + r() * 0.12, s: 0.75 + r() * 0.4, ph: r() * 10, tilt: r() < 0.7 ? -0.12 - r() * 0.12 : 0.04 });
   }
-  const c = new Color();
-  for (let i = 0; i < N; i++) mesh.setColorAt(i, c.setScalar(0.85 + r() * 0.2));
+  // wool from off-white through cream and dirty grey-buff to the odd brown or black one
+  const c = new Color(), wool = ['#ffffff', '#f2e8d2', '#e0d2b6', '#cdbfa6', '#b9ab95'].map((h) => new Color(h));
+  for (let i = 0; i < N; i++) { const k = r(); mesh.setColorAt(i, k < 0.08 ? c.set('#6a5444') : k < 0.12 ? c.set('#3a3330') : c.copy(wool[Math.floor(r() * wool.length)]).multiplyScalar(0.85 + r() * 0.15)); }
   function place(t, dt) {
     for (let i = 0; i < N; i++) {
       const s = flock[i];
       // graze: mostly still, now and then a few steps in a slowly turning direction, never far from the flock
       const walk = Math.max(0, Math.sin(t * 0.21 + s.ph)) ** 6;
-      s.h += Math.sin(t * 0.13 + s.ph * 3) * 0.003 + ((Math.atan2(cz - s.z, cx - s.x) - s.h + 9 * Math.PI) % (2 * Math.PI) - Math.PI) * 0.0015 * (Math.hypot(cx - s.x, cz - s.z) > 18 ? 1 : 0);
+      s.h += Math.sin(t * 0.13 + s.ph * 3) * 0.003 + ((Math.atan2(cz - s.z, cx - s.x) - s.h + 9 * Math.PI) % (2 * Math.PI) - Math.PI) * 0.0015 * (Math.hypot(cx - s.x, cz - s.z) > 30 ? 1 : 0);
       s.x += Math.cos(s.h) * s.v * walk * dt * 6; s.z += Math.sin(s.h) * s.v * walk * dt * 6;
-      o.position.set(s.x, L.land(s.x, s.z) - 0.05, s.z); o.rotation.set(0, -s.h, 0); o.scale.setScalar(s.s); o.updateMatrix();
+      o.position.set(s.x, L.land(s.x, s.z) - 0.05, s.z); o.rotation.set(0, -s.h, s.tilt * (1 - walk)); o.scale.setScalar(s.s); o.updateMatrix();
       mesh.setMatrixAt(i, o.matrix);
     }
     mesh.instanceMatrix.needsUpdate = true;
