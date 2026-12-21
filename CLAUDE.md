@@ -74,7 +74,10 @@ Shared things (people, birds, fish, sky, clouds) come from `src/lib/`; improve t
   walk and climb through the place at true scale, and fly back. The opening view stays the classic photo viewpoint.
 - New places are built the way persepolis-site is: the WHOLE place, not one facade: every building, courtyard, room,
   stair, path and garden at its true plan, size, shape and material, from measured plans, excavation/survey drawings,
-  aerial views and close photos (all in SOURCES.md/NOTES.md). Inside too, where visitors can go.
+  aerial views and close photos (all in SOURCES.md/NOTES.md).
+- Interior and exterior, both in full: every building is built inside as fully as outside, with great detail: rooms,
+  halls, iwans, domes seen from inside, stairs, doors, windows, ceilings (muqarnas, mirror work, painted wood), floors,
+  furnishings and lighting, from interior photos and plans.
 - Detail everywhere you can walk to: real carvings, inscriptions, tiles, joints, wear, plants, people, at the distance
   you can stand from them (LOD: full detail near, lighter far, within the frame budget; parts load as you approach).
 - Each pass makes the place more accurate, more detailed and more complete than the last, and its CHANGELOG says
