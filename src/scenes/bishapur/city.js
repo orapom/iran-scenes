@@ -36,14 +36,14 @@ function stoneGeo(seed, det) {
   const cuts = [];
   for (let k = 0; k < 4; k++) {
     const a = h(k) * 6.283, b = (h(k + 9) - 0.5) * 2.6;
-    cuts.push([Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b), 0.33 + h(k + 20) * 0.12]);
+    cuts.push([Math.cos(a) * Math.cos(b), Math.sin(b), Math.sin(a) * Math.cos(b), 0.39 + h(k + 20) * 0.09]);
   }
-  cuts.push([0.1 * (h(40) - 0.5), 0.1 * (h(41) - 0.5), 1, 0.34 + h(42) * 0.08]);
+  cuts.push([0.1 * (h(40) - 0.5), 0.1 * (h(41) - 0.5), 1, 0.42 + h(42) * 0.05]);
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z)), k = 0.93 + 0.07 * h(30);
     x += (x * 0.5 / m - x) * k; y += (y * 0.5 / m - y) * k; z += (z * 0.5 / m - z) * k;
-    const n = 0.92 + fbm(x * 2.2 + seed * 7.3, y * 2.2 + z * 1.9 + seed, 2) * 0.16;
+    const n = 0.95 + fbm(x * 2.2 + seed * 7.3, y * 2.2 + z * 1.9 + seed, 2) * 0.1;
     x *= n; y *= n; z *= n;
     for (const [cx, cy, cz, d] of cuts) {
       const l = Math.hypot(cx, cy, cz), t = (x * cx + y * cy + z * cz) / l - d;
@@ -174,7 +174,10 @@ class Builder {
           const top = prof(uc);
           if (yc > top) continue;                              // above the broken top
           const edge = yc + ch / 2 > top - 0.02;               // the topmost stone: often gone, set askew
-          if (r() < (edge ? 0.25 : 0.045)) continue;           // a stone fallen out: the core shows, a dark hole
+          if (r() < (edge ? 0.25 : 0.045)) {                   // a stone fallen out: the core shows, a dark hole
+            if (r() < 0.35) { const ww = side * (t / 2 + 0.02), x = ax + dx * uc + W.nx * ww, z = az + dz * uc + W.nz * ww; this.tuft(x, W.gy(uc) + yc - ch * 0.4, z, 0.4 + r() * 0.4, r() < 0.6); }
+            continue;
+          }
           // whole patches of facing fallen away, the core of mortar and small stones bare (b041, b023), more low
           // down where the wall has been undercut and up near the broken top
           if (fbm(uc * 0.55 + seed * 5 + side * 17, yc * 0.9 + seed, 2) + (yc > top - 0.5 ? 0.06 : 0) > 0.64) continue;
@@ -207,9 +210,10 @@ class Builder {
       if (r() < 0.3) continue;
       const top = prof(u) - 0.1, L = 0.22 + r() * 0.26;
       this.stone(W, u, top + 0.06, (r() - 0.5) * (t - 0.3), L, 0.12 + r() * 0.12, 0.2 + r() * 0.22, (r() - 0.5) * 0.5, r() * 6.3, (r() - 0.5) * 0.5, tone * (0.68 + r() * 0.34));
-      if (r() < 0.32) {
-        const x = ax + dx * u + W.nx * (r() - 0.5) * t, z = az + dz * u + W.nz * (r() - 0.5) * t;
-        this.tuft(x, groundY(x, z) + top + 0.05, z, 0.6 + r() * 0.7, r() < 0.55);
+      // grass and weeds thick on the tops, where dust has gathered between the stones (b041, b049, b023)
+      for (let g = r() < 0.75 ? 1 + Math.floor(r() * 2.2) : 0; g > 0; g--) {
+        const x = ax + dx * (u + (r() - 0.5) * 0.3) + W.nx * (r() - 0.5) * t, z = az + dz * (u + (r() - 0.5) * 0.3) + W.nz * (r() - 0.5) * t;
+        this.tuft(x, groundY(x, z) + top + 0.04, z, 0.6 + r() * 0.9, r() < 0.45);
       }
     }
     // ---- fallen stones heaped at the foot, more where the top has come down
@@ -221,7 +225,7 @@ class Builder {
       // on the talus slope where there is one
       const onT = o.talus ? prof(u) * tk * Math.max(0, 1 - (Math.abs(w) - t / 2) / tw) : 0;
       this.stone(W, u, onT + s * 0.2 + Math.max(0, 0.25 - Math.abs(w) * 0.2) * drop, w, s * (1 + r() * 0.5), s * 0.7, s, r() * 3, r() * 6.3, r() * 3, tone * (0.64 + r() * 0.36));
-      if (r() < 0.12) { const x = ax + dx * u + W.nx * w, z = az + dz * u + W.nz * w; this.tuft(x, groundY(x, z), z, 0.8 + r() * 0.8, r() < 0.5); }
+      if (r() < 0.3) { const x = ax + dx * u + W.nx * w, z = az + dz * u + W.nz * w; this.tuft(x, groundY(x, z), z, 0.8 + r() * 0.8, r() < 0.5); }
     }
   }
   // the talus of a far wall: low slopes of fallen rubble either side, grassed over in parts (the rubble texture)
@@ -232,8 +236,8 @@ class Builder {
       const pts = [[-t / 2 - wid, -0.12], [-t / 2 - 0.02, hT], [t / 2 + 0.02, hT], [t / 2 + wid, -0.12]];
       for (const [w, y] of pts) {
         const x = W.ax + W.dx * u + W.nx * w, z = W.az + W.dz * u + W.nz * w;
-        // turned 45 degrees and coarser, so the courses of the texture read as a spread of tumbled stones, not stripes
-        pos.push(x, W.gy(u) + y, z); uvs.push((u + w) * 0.5 / RUBBLE_TILE, (w - u + seed) * 0.5 / RUBBLE_TILE);
+        // laid flat on the ground at a finer scale (the courses read as small tumbled stones and grit, not stripes)
+        pos.push(x, W.gy(u) + y, z); uvs.push(x * 1.7 / RUBBLE_TILE + seed, z * 2.3 / RUBBLE_TILE);
         // near walls: an earthy slope (the stones lie on it as their own pieces); far: pale rubble half grassed
         const f = fbm(x * 0.5, z * 0.5, 2), c = near ? 0.5 + f * 0.2 : 0.72 + f * 0.25;
         col.push(c, c * (near ? 0.93 : 0.97), c * (near ? 0.8 : 0.9));
@@ -298,7 +302,7 @@ function vault(B, ox, oz, yawDeg, len, coreMat) {
       const hh = (0.18 + r() * 0.1) / R, tc = th0 + hh / 2; th0 += hh + 0.01;
       if (r() < 0.12) continue;
       const w = Math.cos(tc) * R, y = hs + Math.sin(tc) * R;
-      B.stone(W, u, y - 0.1, w, L * 0.94, 0.24, hh * R * 0.92, Math.PI / 2 - tc + (r() - 0.5) * 0.1, 0, 0, 0.8 + r() * 0.25, gy);
+      B.stone(W, u, y - 0.1, w, L * 0.94, 0.24, hh * R * 0.92, Math.PI / 2 - tc + (r() - 0.5) * 0.1, 0, 0, 0.7 + r() * 0.25, gy);
     }
     u += L / 2 + 0.02;
   }
@@ -319,7 +323,7 @@ function vault(B, ox, oz, yawDeg, len, coreMat) {
     y += ch + 0.015;
   }
   // grass on the vault's back
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 90; i++) {
     const u = r() * len, t = 0.5 + r() * 2.1, w = Math.cos(t) * R, x = ox + dx * u + W.nx * w, z = oz + dz * u + W.nz * w;
     B.tuft(x, gy + hs + Math.sin(t) * R + 0.08, z, 0.8 + r(), r() < 0.6);
   }
@@ -336,7 +340,14 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
   for (let k = 0; k <= n; k++) {
     if (skip.includes('L' + k)) continue;
     const v = k * pitch, l0 = r() < 0.3 ? r() * 1.5 : 0, l1 = len - (r() < 0.3 ? r() * 2 : 0);
-    B.wall(...at(l0, v), ...at(l1, v), h * (0.7 + r() * 0.55), 0.9 + r() * 0.5, { rough: 0.6, ends: [l0 > 0, l1 < len], talus: true, talusW: 0.35 + r() * 0.5 });
+    const hk = h * (0.7 + r() * 0.55), tk = 0.9 + r() * 0.5, tw = 0.35 + r() * 0.5;
+    // a breach now and then: the wall broken through to a low stump of rubble (b041, b010)
+    if (r() < 0.4 && l1 - l0 > 4) {
+      const b0 = l0 + 1.2 + r() * (l1 - l0 - 3.6), b1 = b0 + 0.8 + r() * 1.4;
+      B.wall(...at(l0, v), ...at(b0, v), hk, tk, { rough: 0.6, ends: [l0 > 0, true], talus: true, talusW: tw });
+      B.wall(...at(b0 + 0.1, v), ...at(b1 - 0.1, v), 0.35 + r() * 0.3, tk, { rough: 0.9, ends: [true, true], talus: true, talusW: tw + 0.3 });
+      B.wall(...at(b1, v), ...at(l1, v), hk * (0.75 + r() * 0.3), tk, { rough: 0.6, ends: [true, l1 < len], talus: true, talusW: tw });
+    } else B.wall(...at(l0, v), ...at(l1, v), hk, tk, { rough: 0.6, ends: [l0 > 0, l1 < len], talus: true, talusW: tw });
   }
   // the end walls across them (the W one with a gap where a door was, and broken)
   for (const [u, nm] of [[0, 'A'], [len, 'B']]) {
@@ -360,10 +371,13 @@ export function city(stoneMat, rnd) {
   const coreMat = new MeshStandardMaterial({ color: new Color('#e9e2d3'), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
 
   // ---- the blocks round the columns (satellite, b041, b070)
-  // E block: 7 rooms, their W end wall across the view ~10 m behind the columns; the vault in room 3
-  const atE = rooms(B, 9.6, -11.2, 70, 160, 7, 7.5, 2.2, { skip: ['A3'] });
-  const [vx, vz] = atE(0, 3 * 3 + 0.45 + 1.05);
-  G.add(...vault(B, vx, vz, 70, 6.6, coreMat));
+  // E block: 7 rooms, their W end wall across the view ~10 m behind the columns
+  rooms(B, 9.6, -11.2, 70, 160, 7, 7.5, 2.2);
+  // S block, 3-6 m SE of the monument (satellite: dark rooms at x 2..10, z 2..9): the vault in its first room, seen
+  // between the columns from b041's spot (NW) and right of them from b023's (WNW), its door in the W end
+  const atS = rooms(B, 1.6, 3.4, 70, 160, 3, 7.2, 2.1, { skip: ['A0', 'L0', 'L1'] });
+  const [vx, vz] = atS(0, 1.5);
+  G.add(...vault(B, vx, vz, 70, 6.8, coreMat));
   // N block: two rows of rooms
   rooms(B, 1.5, -41, 70, 160, 6, 8, 1.7, { skip: ['B2', 'B3'] });
   rooms(B, 10.6, -44.5, 70, 160, 5, 8.5, 1.5, { skip: ['L5'] });
@@ -378,7 +392,8 @@ export function city(stoneMat, rnd) {
   B.wall(-15.5, 1.6, -14.6, 4.4, 0.6, 0.8, { rough: 0.8 });
 
   // the middle field (b010: rooms and walls all across the field out to ~100 m, lower and half buried farther off)
-  for (const [x, z, n, l, h] of [[34, -30, 4, 7, 1.3], [40, -12, 3, 6, 1.1], [52, -46, 5, 8, 1.2], [58, -22, 4, 7, 1.0], [30, 9, 3, 6, 1.2], [70, -6, 5, 8, 1.0], [76, -40, 4, 9, 0.9], [46, 18, 3, 7, 1.0]]) {
+  for (const [x, z, n, l, h] of [[34, -30, 4, 7, 1.3], [40, -12, 3, 6, 1.1], [52, -46, 5, 8, 1.2], [58, -22, 4, 7, 1.0], [30, 9, 3, 6, 1.2], [70, -6, 5, 8, 1.0], [76, -40, 4, 9, 0.9], [46, 18, 3, 7, 1.0],
+    [26, -21, 3, 6.5, 1.2], [30, -52, 5, 8, 1.0], [62, -62, 4, 7, 0.9], [90, -22, 4, 8, 0.8], [96, -54, 3, 7, 0.8], [112, -4, 5, 8, 0.8], [86, 8, 3, 6, 0.8]]) {
     rooms(B, x, z, 70, 160, n, l, h, { skip: ['L' + Math.floor(rnd() * n), 'B' + Math.floor(rnd() * n)] });
   }
   const tNear = performance.now();
@@ -397,18 +412,29 @@ export function city(stoneMat, rnd) {
       a0 = a1 + 1.5 + rnd() * 5;
     }
   }
-  // ---- the north rampart: a rubble wall ~5.5 m with half-round towers every ~11.5 m (satellite, b021, f182)
+  // ---- the north rampart: a rubble wall ~5.5 m with half-round towers every ~11.5 m (satellite, b021, f182), as it
+  // stands: breached, its top broken down unevenly, some towers standing near full height, others slumped to stumps
   const RAMP = [[428, -288], [662, -267], [750, -215]];
   for (let k = 0; k < RAMP.length - 1; k++) {
-    const [ax, az] = RAMP[k], [bx, bz] = RAMP[k + 1], L = Math.hypot(bx - ax, bz - az);
-    B.wall(ax, az, bx, bz, 5.5, 2.4, { rough: 0.3, stones: false, ends: [false, false] });
+    const [ax, az] = RAMP[k], [bx, bz] = RAMP[k + 1], L = Math.hypot(bx - ax, bz - az), ex = (bx - ax) / L, ez = (bz - az) / L;
+    for (let a0 = 0; a0 < L;) {
+      const l = Math.min(L - a0, 10 + rnd() * 28), hh = 2.6 + rnd() * 3.2;
+      B.wall(ax + ex * a0, az + ez * a0, ax + ex * (a0 + l), az + ez * (a0 + l), hh, 2.4, { rough: 0.75, stones: false, ends: [true, true], talus: true, talusW: 2.5 + rnd() * 2 });
+      a0 += l + (rnd() < 0.55 ? 2 + rnd() * 7 : 0.01);
+    }
     const n = Math.floor(L / 11.5), nx = (bz - az) / L, nz = -(bx - ax) / L;   // the outward side (N)
     for (let i = 0; i <= n; i++) {
       const t = (i + 0.5) / (n + 1), x = ax + (bx - ax) * t - nx * 2.2, z = az + (bz - az) * t - nz * 2.2;
-      const tw = new CylinderGeometry(3.7, 3.9, 6.2, 18, 3), p = tw.attributes.position, uv = tw.attributes.uv;
-      for (let j = 0; j < p.count; j++) uv.setXY(j, Math.atan2(p.getZ(j), p.getX(j)) * 3.8 / RUBBLE_TILE, p.getY(j) / RUBBLE_TILE);
-      tw.translate(x, groundY(x, z) + 2.5, z);
-      tw.setAttribute('color', new Float32BufferAttribute(new Float32Array(p.count * 3).fill(0.92), 3));
+      const th = rnd() < 0.3 ? 1.2 + rnd() * 1.5 : 3.2 + rnd() * 3.4, rr = 3.4 + rnd() * 0.6;
+      const tw = new CylinderGeometry(rr * 0.94, rr, th, 18, 3), p = tw.attributes.position, uv = tw.attributes.uv;
+      // the top broken, not a flat drum
+      for (let j = 0; j < p.count; j++) {
+        const ang = Math.atan2(p.getZ(j), p.getX(j));
+        if (p.getY(j) > th / 2 - 0.01) p.setY(j, th / 2 - (fbm(ang * 1.3 + i * 3.1, i, 2) * 1.6) * Math.min(1, th / 3));
+        uv.setXY(j, ang * 3.8 / RUBBLE_TILE, p.getY(j) / RUBBLE_TILE);
+      }
+      tw.translate(x, groundY(x, z) + th / 2 - 0.6, z);
+      tw.setAttribute('color', new Float32BufferAttribute(new Float32Array(p.count * 3).fill(0.8 + rnd() * 0.16), 3));
       B.core.push(tw.toNonIndexed());
     }
   }
