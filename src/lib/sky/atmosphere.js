@@ -52,12 +52,15 @@ export const nightOf = (sunAlt) => smooth(3, -9, sunAlt);
 export const moonlight = (moon) => moon.alt < -1 ? 0 : Math.pow(moon.illum, 1.5) * smooth(-1, 25, moon.alt);
 
 // Everything colour, for one sun and moon (as from astro.bodies). haze: { tint: Color, k: 0..1 } from the clouds.
-export function airColors(sun, moon, out, haze) {
+// keep: a scene that keeps its own hand-made look (the desert): the sky stays the engine's deep navy on any night (only a
+// moonless one a touch darker), the haze does not grey it.
+export function airColors(sun, moon, out, haze, keep = false) {
   const a = sun.alt;
   interp(SKY, a, out.sky1, 1); interp(SKY, a, out.sky2, 2); interp(SKY, a, out.sky3, 3);
   // a moonlit night is a little bluer and brighter; a moonless one darker
   const ml = moonlight(moon), n = nightOf(a);
-  if (n > 0) { const k = n * (0.82 + 0.42 * ml); out.sky1.multiplyScalar(MathUtils.lerp(1, k, n)); out.sky2.multiplyScalar(MathUtils.lerp(1, k, n)); out.sky3.multiplyScalar(MathUtils.lerp(1, k * 1.04, n)); }
+  if (keep && haze) haze = { tint: haze.tint, k: haze.k * 0.35 };
+  if (n > 0) { const k = keep ? MathUtils.lerp(0.9, 1, ml) : n * (0.82 + 0.42 * ml); out.sky1.multiplyScalar(MathUtils.lerp(1, k, n)); out.sky2.multiplyScalar(MathUtils.lerp(1, k, n)); out.sky3.multiplyScalar(MathUtils.lerp(1, k * 1.04, n)); }
   // haze and dust pale the sky toward their colour, most at the horizon
   if (haze && haze.k > 0) {
     const hk = haze.k * (1 - 0.6 * n);
@@ -67,13 +70,13 @@ export function airColors(sun, moon, out, haze) {
   }
   interp(GLOW, a, out.glow, 1); out.glowK = interpN(GLOW, a, 2) * (haze ? 1 + 0.5 * haze.k : 1); out.glowW = interpN(GLOW, a, 3);
   interp(GRADE, a, out.grade, 1);
-  if (n > 0) out.grade.multiplyScalar(MathUtils.lerp(1, 0.78 + 0.22 * ml, n));
+  if (n > 0) out.grade.multiplyScalar(MathUtils.lerp(1, keep ? 0.9 + 0.1 * ml : 0.78 + 0.22 * ml, n));
   interp(SUN, a, out.sun, 1);
   // the Earth's shadow rising in the east after sunset, the pink Belt of Venus above it (strongest with the sun 1-4° down)
   out.belt = smooth(2.5, -1, a) * smooth(-8, -3, a);
   out.night = n; out.moonlight = ml;
   // exposure: a touch lower through twilight and on a moonless night (a scene's own night look is for moonlight)
-  out.exposure = 1 - 0.05 * smooth(2, -4, a) * (1 - smooth(-6, -12, a)) - 0.1 * n * (1 - ml);
+  out.exposure = 1 - 0.05 * smooth(2, -4, a) * (1 - smooth(-6, -12, a)) - (keep ? 0.05 : 0.1) * n * (1 - ml);
   return out;
 }
 export const newAir = () => ({ sky1: new Color(), sky2: new Color(), sky3: new Color(), glow: new Color(), grade: new Color(), sun: new Color(), tmp: new Color(), glowK: 0, glowW: 0.2, belt: 0, night: 0, moonlight: 0, exposure: 1 });
@@ -84,12 +87,12 @@ export function skyMaterial(air) {
   const U = {
     top: { value: air.sky1 }, mid: { value: air.sky2 }, bot: { value: air.sky3 }, glow: { value: air.glow }, glowK: { value: 0 }, glowW: { value: 0.2 },
     sunDir: { value: new Vector3(0, 1, 0) }, sunCol: { value: air.sun }, sunUp: { value: 1 }, moonDir: { value: new Vector3(0, 1, 0) }, moonK: { value: 0 },
-    belt: { value: 0 }, night: { value: 0 }, lens: { value: 1 }, hazeK: { value: 0 },
+    belt: { value: 0 }, night: { value: 0 }, lens: { value: 1 }, hazeK: { value: 0 }, city: { value: 0 }, keep: { value: 0 }, keepGlow: { value: new Color(1, 1, 1) },
   };
   const m = new ShaderMaterial({
     side: BackSide, depthWrite: false, fog: false, toneMapped: false, uniforms: U,
     vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
-    fragmentShader: `uniform vec3 top, mid, bot, glow, sunDir, sunCol, moonDir; uniform float glowK, glowW, sunUp, moonK, belt, night, lens, hazeK; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top, mid, bot, glow, sunDir, sunCol, moonDir; uniform float glowK, glowW, sunUp, moonK, belt, night, lens, hazeK, keep, city; uniform vec3 keepGlow; varying vec3 vDir;
       void main(){
         vec3 d = normalize(vDir);
         float e = asin(clamp(d.y, -1.0, 1.0));
@@ -104,16 +107,23 @@ export function skyMaterial(air) {
         c = mix(c, glow, clamp(glowK * pow(az, 2.2) * hz * 1.3, 0.0, 0.85));
         // the aureole: a bright, soft halo around the sun, tighter and stronger in hazy air
         float ang = acos(cs) / lens;
-        c += sunCol * sunUp * (0.22 * exp(-ang * 7.0) + 0.06 * exp(-ang * 2.2)) * (1.0 + hazeK);
+        c += sunCol * sunUp * (0.22 * exp(-ang * 7.0) + 0.06 * exp(-ang * 2.2)) * (1.0 + hazeK) * (1.0 - keep);
+        // a scene's own look (keep): the engine's old wide, pale glow around the sun instead, mixed in, not added
+        float gk = 1.0 - smoothstep(0.0, 0.75 * lens, acos(cs));
+        c = mix(c, keepGlow, keep * sunUp * 0.3 * gk * gk * gk);
         // the Earth's shadow (a grey-blue band right on the horizon) and the pink Belt of Venus above it, opposite the sun
         float anti = pow(1.0 - az, 2.0);
         c = mix(c, vec3(0.86, 0.6, 0.66), belt * anti * 0.35 * smoothstep(0.015, 0.06, ee) * exp(-ee / 0.16));
         c = mix(c, vec3(0.3, 0.36, 0.52), belt * anti * 0.5 * (1.0 - smoothstep(0.0, 0.05, ee)));
         // moonlit air around the moon
         float am = acos(clamp(dot(d, moonDir), -1.0, 1.0)) / lens;
-        c += vec3(0.55, 0.62, 0.8) * moonK * (0.05 * exp(-am * 9.0) + 0.02 * exp(-am * 2.5));
+        c += vec3(0.55, 0.62, 0.8) * moonK * (0.05 * exp(-am * 9.0) + 0.02 * exp(-am * 2.5)) * (1.0 - keep);
+        float gm = 1.0 - smoothstep(0.0, 0.75 * lens, am * lens);
+        c = mix(c, keepGlow * vec3(0.55, 0.66, 0.9), keep * moonK * 0.05 * gm * gm * gm);
         // haze: a pale band thickening right at the horizon
         c = mix(c, bot, hazeK * 0.5 * exp(-ee / 0.08));
+        // city lights at night: a dull sodium-and-white glow hugging the horizon, fading up the sky
+        c += vec3(0.22, 0.12, 0.055) * city * (exp(-ee / 0.06) + 0.35 * exp(-ee / 0.25));
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`,

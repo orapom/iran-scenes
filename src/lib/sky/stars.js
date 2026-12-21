@@ -27,12 +27,21 @@ export function makeStars(scene, rng) {
   // the five planets first (their places change with the date: update() rewrites them)
   for (let i = 0; i < 5; i++) add([0, 0, 1], 9, 0.8);
   for (const s of BRIGHT) add(eq(s[1] * 15, s[2]), s[3], s[4]);
-  // field stars, magnitude 3.3-6.8: counts grow ~3x per magnitude; a third of the faint ones crowd toward the galactic plane
+  // field stars, magnitude 3.3-7.3: counts grow ~3x per magnitude; a third of the faint ones crowd toward the galactic plane
   const bvr = () => { const x = r(); return x < 0.15 ? -0.1 + r() * 0.2 : x < 0.55 ? 0.3 + r() * 0.5 : 0.8 + r() * 0.8; };
   for (let i = 0; i < 22000; i++) {
     const m = 3.3 + 4.0 * Math.pow(r(), 0.42);
     let v;
     if (r() < 0.12 + (m - 3.3) * 0.06) { const l = r() * Math.PI * 2, b = ((r() + r() + r() - 1.5) * 0.18) * (1 + 0.8 * Math.exp(-l * l)); v = galToEq(l, b); }
+    else { const z = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - z * z); v = [s * Math.cos(a), s * Math.sin(a), z]; }
+    add(v, m, bvr());
+  }
+  // the faint stars a camera catches under a dark desert or mountain sky (7.3-9.3; ~3x more per magnitude): only a dark
+  // site's photo-like field (darkness.js `dense`) reaches them; half crowd toward the galactic plane
+  for (let i = 0; i < 60000; i++) {
+    const m = 7.3 + 2.0 * Math.pow(r(), 0.5);
+    let v;
+    if (r() < 0.5) { const l = r() * Math.PI * 2, b = ((r() + r() + r() - 1.5) * 0.16) * (1 + 0.9 * Math.exp(-l * l)); v = galToEq(l, b); }
     else { const z = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - z * z); v = [s * Math.cos(a), s * Math.sin(a), z]; }
     add(v, m, bvr());
   }
@@ -46,10 +55,10 @@ export function makeStars(scene, rng) {
   g.setAttribute('tint', new Float32BufferAttribute(tint, 3));
   g.setAttribute('mag', new Float32BufferAttribute(mag, 1));
   g.setAttribute('seed', new Float32BufferAttribute(seed, 1));
-  const U = { time: { value: 0 }, lim: { value: 6.3 }, vis: { value: 0 }, px: { value: 1 } };
+  const U = { time: { value: 0 }, lim: { value: 6.3 }, vis: { value: 0 }, px: { value: 1 }, boost: { value: 0 } };
   const starMat = new ShaderMaterial({
     transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: AdditiveBlending, uniforms: U,
-    vertexShader: `attribute vec3 tint; attribute float mag, seed; uniform float time, px, lim, vis; varying vec3 vC; varying float vA;
+    vertexShader: `attribute vec3 tint; attribute float mag, seed; uniform float time, px, lim, vis, boost; varying vec3 vC; varying float vA, vS;
       void main(){
         vec4 wp = modelMatrix * vec4(position, 1.0); vec3 d = normalize(wp.xyz - cameraPosition);
         vec4 mv = viewMatrix * wp; gl_Position = projectionMatrix * mv; gl_Position.z = gl_Position.w * 0.99995;
@@ -58,13 +67,17 @@ export function makeStars(scene, rng) {
         float twk = 1.0 + (0.12 + 0.4 * (1.0 - smoothstep(0.0, 0.5, h))) * sin(time * (2.0 + seed * 9.0) + seed * 40.0) * step(m, 3.5);
         float b = pow(10.0, -0.4 * (m - lim));                          // brightness against the faintest visible
         float a = (1.0 - smoothstep(lim - 0.4, lim + 0.9, m)) * clamp(0.42 + 0.3 * (lim - m), 0.42, 1.0) * vis * smoothstep(-0.01, 0.06, h) * twk;
-        vC = mix(tint, vec3(1.0, 0.82, 0.6), clamp((air - 2.0) / 8.0, 0.0, 0.6)); vA = a;
-        gl_PointSize = px * clamp(1.15 + 1.05 * log(max(b, 1e-4)) / 2.3, 1.0, 6.5);
+        vC = mix(tint, vec3(1.0, 0.82, 0.6), clamp((air - 2.0) / 8.0, 0.0, 0.6)); vA = a * (1.0 + 0.6 * boost);
+        gl_PointSize = px * clamp(1.15 + 1.05 * log(max(b, 1e-4)) / 2.3, 1.0, 6.5) * (1.0 + 0.55 * boost);   // boost: a denser, bolder star field (keep, dark sites)
+        vS = gl_PointSize;
         if (a < 0.004) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
       }`,
-    fragmentShader: `varying vec3 vC; varying float vA;
+    // a point a few pixels wide is sampled at its pixel centres, off its peak: its profile is flattened so the faint
+    // stars (2-3 device pixels) keep their light instead of fading to a quarter of it
+    fragmentShader: `varying vec3 vC; varying float vA, vS;
       void main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float d = dot(q, q); if (d > 1.0) discard;
-        float k = exp(-d * 4.0) + 0.25 * exp(-d * 1.2); gl_FragColor = vec4(vC * vA * k * 1.15, 1.0); }`,
+        float sh = mix(0.9, 4.0, smoothstep(2.5, 6.0, vS));
+        float k = exp(-d * sh) + 0.25 * exp(-d * 1.2); gl_FragColor = vec4(vC * vA * k * 1.15, 1.0); }`,
   });
   const stars = new Points(g, starMat); stars.frustumCulled = false; stars.renderOrder = -9.6;
 
@@ -112,9 +125,9 @@ export function makeStars(scene, rng) {
       pa.needsUpdate = ma.needsUpdate = ta.needsUpdate = true;
     },
     // m: Matrix4 equatorial → scene (rotation), at the camera; lim: faintest magnitude seen; vis: 0..1; mwVis: the Milky Way
-    update({ matrix, camera, lim, vis, mwVis, time, px }) {
+    update({ matrix, camera, lim, vis, mwVis, time, px, boost = 0 }) {
       group.matrix.copy(matrix).setPosition(camera.position); group.matrixWorldNeedsUpdate = true;
-      U.time.value = time; U.lim.value = lim; U.vis.value = vis; U.px.value = px; MU.vis.value = mwVis;
+      U.time.value = time; U.lim.value = lim; U.vis.value = vis; U.px.value = px; U.boost.value = boost; MU.vis.value = mwVis * (1 + 1.4 * boost);
       stars.visible = vis > 0.003; mw.visible = mwVis > 0.003;
     },
   };

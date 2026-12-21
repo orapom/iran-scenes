@@ -3,7 +3,9 @@
 // scene that has two (then a switch beside the theme button changes it, cross-fading, without reloading).
 // The sky is real (src/lib/sky.js): the place's sun, moon, stars and clouds at a date and local time. ?time=17:40 and
 // ?date=2026-03-21 choose them (else the scene's own choice, else now); ?theme=day|night means noon or 22:00 today;
-// ?clouds=<preset or weather> and ?exact=1 (true sun and moon places, even out of view). The time control is on the
+// ?clouds=fair|auto|clear|cloudy|fog (or a preset or weather; default fair: the scene's own `sky.clouds`, else the
+// place's typical fair weather for the season; auto: the real seasonal draw, grey days and fog included) and ?exact=1
+// (true sun and moon places, even out of view). The time control, with its weather picker, is on the
 // bottom bar (./time-ui.js); the day/night button jumps to noon or 22:00.
 import { show, PLACES, byId, LOADERS, erasOf } from '../view.js';
 import { where } from '../places.js';
@@ -30,11 +32,12 @@ let era = eras ? (eras.includes(q.get('era')) ? q.get('era') : first) : undefine
 const own = (await LOADERS[id]()).default.sky || {};
 const qTheme = q.get('theme'), qTime = parseTime(q.get('time'));
 const clock = forPlace(p, { date: q.get('date') || own.date, time: qTime != null ? q.get('time') : qTheme === 'night' ? '22:00' : qTheme === 'day' ? '12:00' : own.time,
-  clouds: q.get('clouds') || own.clouds, exact: q.get('exact') === '1' || own.exact });
+  clouds: q.get('clouds') || 'fair', fair: own.clouds, exact: q.get('exact') === '1' || own.exact });
 const themeOf = (s) => s.sunAlt < -4 ? 'night' : 'day';
-// scenes whose own hand-made sky the owner wants kept (the desert): the old day/night sky, no time bar, until a gentler real sky is ready
-const OWN_SKY = new Set(['lut-kaluts']);
-const ownSky = own.own || OWN_SKY.has(id) || q.get('sky') === '0';
+// scenes that show only their old day/night sky, with no time bar (none now: the desert keeps its own look in the real sky
+// through `sky: { keep: true }`, see src/lib/sky/README.md)
+const OWN_SKY = new Set([]);
+const ownSky = q.get('sky') === '1' ? false : own.own || OWN_SKY.has(id) || q.get('sky') === '0';   // ?sky=1: the real sky even for those
 if (!ownSky) { theme = themeOf(clock.get()); applyTheme(theme); }
 
 const ERA_NAME = { today: { fa: 'امروز', en: 'Today' }, complete: { fa: 'کامل', en: 'Complete' } };
@@ -61,7 +64,7 @@ else {
   if (ownSky) tb.onclick = () => { theme = theme === 'night' ? 'day' : 'night'; applyTheme(theme); paint(); for (const v of live) v.setTheme(theme); };
   else tb.onclick = () => clock.jump(theme === 'night' ? 'day' : 'night', !matchMedia('(prefers-reduced-motion: reduce)').matches);
   let urlT = 0;
-  const keepUrl = (s) => { const u = new URL(location.href); u.searchParams.set('time', s.time); u.searchParams.set('date', s.date); u.searchParams.delete('theme'); history.replaceState(history.state, '', u.href.replace(/%3A/g, ':')); };
+  const keepUrl = (s) => { const u = new URL(location.href); u.searchParams.set('time', s.time); u.searchParams.set('date', s.date); u.searchParams.delete('theme'); if (s.clouds && s.clouds !== 'fair') u.searchParams.set('clouds', s.clouds); else u.searchParams.delete('clouds'); history.replaceState(history.state, '', u.href.replace(/%3A/g, ':')); };
   if (!ownSky) timeControl(ui, clock, { onChange(s, why) {
     const th = themeOf(s); if (th !== theme) { theme = th; applyTheme(theme); paint(); }
     if (why === 'tick' || why === 'tween' || why === 'drag') return;

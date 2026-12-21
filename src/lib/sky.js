@@ -4,7 +4,7 @@
 // continuously (night, blue hour, dawn, golden hour, noon, sunset, dusk). See src/lib/sky/README.md.
 //
 //   import { forPlace } from '../lib/sky.js';
-//   const sky = forPlace(byId('damavand'), { date: '2026-03-21', time: '17:40', clouds: 'auto' });
+//   const sky = forPlace(byId('damavand'), { date: '2026-03-21', time: '17:40', clouds: 'fair' });
 //   const view = mount(el, sceneModule, { sky });          // the engine's opt-in hook (src/engine.js, `opts.sky`)
 //   sky.set({ time: '06:10' }); sky.play(); sky.pause(); sky.step(15); sky.jump('night'); sky.on((s) => ...);
 //   sky.at() → { sun: { alt, az }, moon: { alt, az, illum, phase, age }, ... } (pure astronomy, no engine needed)
@@ -13,11 +13,12 @@ import { bodies, localToUtc, utcToLocal, utcOffset, planets, daysJ2000, phaseNam
 import { airColors, newAir, skyMaterial, nightOf, moonlight } from './sky/atmosphere.js';
 import { makeStars } from './sky/stars.js';
 import { makeClouds, SHAPE } from './sky/clouds.js';
-import { weatherFor, mulberry, PRESETS, WEATHERS, presetOf } from './sky/presets.js';
+import { weatherFor, mulberry, PRESETS, WEATHERS, presetOf, MODES } from './sky/presets.js';
 import { makeGrade } from './sky/grade.js';
 import { HEADINGS } from './sky/headings.js';
+import { darknessOf, nightSky, DARKNESS, BORTLE } from './sky/darkness.js';
 
-export { bodies, localToUtc, utcToLocal, utcOffset, phaseName, sunDay, PRESETS, WEATHERS, presetOf, nightOf };
+export { bodies, localToUtc, utcToLocal, utcOffset, phaseName, sunDay, PRESETS, WEATHERS, presetOf, nightOf, MODES, darknessOf, DARKNESS, BORTLE };
 const RAD = Math.PI / 180;
 const pad = (n) => String(n).padStart(2, '0');
 export const fmtTime = (m) => { m = ((Math.round(m) % 1440) + 1440) % 1440; return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; };
@@ -35,7 +36,7 @@ export function forPlace(place, opts = {}) {
     date: /^\d{4}-\d{2}-\d{2}$/.test(opts.date || '') ? opts.date : now.date,
     minutes: parseTime(opts.time) ?? (typeof opts.minutes === 'number' ? opts.minutes : now.minutes),
     playing: false, speed: opts.speed || 15,          // minutes of sky per second while playing
-    clouds: opts.clouds || 'auto', exact: !!opts.exact, tween: null,
+    clouds: opts.clouds || 'fair', fair: opts.fair || null, exact: !!opts.exact, tween: null,
   };
   const subs = new Set(), drivers = new Set();
   const emit = (why) => { for (const f of subs) f(api.get(), why); for (const d of drivers) d.kick(); };
@@ -117,13 +118,22 @@ function moonMaterial(map) {
 function makeDriver(clock, st, P) {
   const { scene, camera, renderer, col, place, skyDome, lights, bodies: B } = P;
   const pl = clock.place || {}, opt = Object.assign({}, HEADINGS[pl.id], place.sky);
+  // keep: the scene keeps its own hand-made look (the desert's): the engine's deep navy night with its dense stars and
+  // Milky Way even under the moon, the old pale glow round the sun and moon, the old soft clouds on a clear day; the
+  // sun, the moon, their phase, the hours between and the weather stay real.
+  const keep = !!opt.keep;
+  // how dark the place's sky is (Bortle class, src/lib/sky/darkness.js): star limit, Milky Way, moon wash, city glow, dry air
+  const dk = darknessOf(pl, { bortle: opt.bortle, lim: opt.lim, dry: opt.dry });
+  const CITY = new Color('#6b4026'), CITY2 = new Color('#2c2630'), CITY1 = new Color('#121722');
+  let hazeNow = 0;
   const air = newAir(), tmpC = new Color(), tmpC2 = new Color();
   const gradeU = { value: new Color(1, 1, 1) };
   const scan = makeGrade(gradeU); scan(scene); let scanT = 0;
 
   // the engine's sky dome gets the real sky's material; its four drifting clouds and old star sphere are hidden
   const sMat = skyMaterial(air); const oldSky = skyDome.material; skyDome.material = sMat;
-  for (const c of P.clouds) c.visible = false;
+  const oldClouds = (on) => { for (const c of P.clouds) c.visible = on; };
+  oldClouds(false);
   const stars = makeStars(scene, P.rng), cl = makeClouds(scene);
   const oldMoonMat = B.moon.material, mMat = moonMaterial(B.moonMat.emissiveMap); B.moon.material = mMat;
 
@@ -162,11 +172,13 @@ function makeDriver(clock, st, P) {
   let wx = null, wxKey = '', shapeList = [];
   function setWeather() {
     const key = `${st.date}|${st.clouds}`; if (key === wxKey) return; wxKey = key;
-    wx = weatherFor(pl, st.date, { clouds: st.clouds === 'auto' && opt.preset ? opt.preset : st.clouds });
+    // the scene's own fair sky (`sky: { clouds }` from build) stands for the default; the picker's other modes override it
+    wx = weatherFor(pl, st.date, { clouds: st.clouds === 'fair' ? opt.clouds || st.fair || 'fair' : st.clouds, preset: opt.preset });
     const r = mulberry(wx.seed ^ 0x9e37);
     const wdir = r() * Math.PI * 2, wsp = 0.004 + r() * 0.01;   // km per sky-second
     wx.wind = [Math.cos(wdir) * wsp, Math.sin(wdir) * wsp]; wx.off = [r() * 500, r() * 500];
     wx.hazeTint = new Color(wx.tint || '#d8dfe6');
+    oldClouds(keep && !wx.layers && !wx.shapes && (wx.haze || 0) < 0.3);   // a clear day keeps the scene's old soft clouds
     for (let i = 0; i < 3; i++) { const l = wx.layers?.[i]; if (!l) cl.setLayer(i, 0, 1, 0, 0, 0, 0, 1, 0); }
     // the shaped clouds: directions and sizes from the seed; near ones are higher and bigger, far ones low and small
     shapeList = [];
@@ -197,8 +209,13 @@ function makeDriver(clock, st, P) {
     frame();
     dirOf(b.sun.alt, wrap(b.sun.az - heading), real.sun); dirOf(b.moon.alt, wrap(b.moon.az - heading), real.moon);
     shown(b.sun.alt, b.sun.az, 5, show.sun, sInfo); shown(b.moon.alt, b.moon.az, 5, show.moon, mInfo);
-    const haze = { tint: wx.hazeTint, k: wx.haze || 0 };
-    airColors(b.sun, b.moon, air, haze);
+    // dry air (deserts, high mountains): the day's haze settles after dark, the night air is clear
+    hazeNow = (wx.haze || 0) * (dk.dry ? MathUtils.lerp(1, 0.3, nightOf(b.sun.alt)) : 1);
+    const haze = { tint: wx.hazeTint, k: hazeNow };
+    airColors(b.sun, b.moon, air, haze, keep);
+    // city lights: a dull orange glow low over the horizon and a paler, browner sky at night (Bortle 5-9)
+    const ck = dk.city * air.night;
+    if (ck > 0) { const g = ck * (1 - 0.3 * air.moonlight); air.sky3.lerp(CITY, 0.5 * g); air.sky2.lerp(CITY2, 0.32 * g); air.sky1.lerp(CITY1, 0.22 * g); }
     if (wx.dim) { air.grade.lerp(tmpC.setRGB(0.86, 0.88, 0.92), wx.dim * (1 - air.night)); }
     Object.assign(state, { t: b.sun.alt, sunAlt: b.sun.alt, sunAz: b.sun.az, moonAlt: b.moon.alt, moonAz: b.moon.az, moonIllum: b.moon.illum, moonPhase: b.moon.phase, night: air.night, moonlight: air.moonlight, weather: wx.name, date: st.date, minutes: st.minutes });
     state.framed.sun = sInfo.moved; state.framed.moon = mInfo.moved;
@@ -206,7 +223,7 @@ function makeDriver(clock, st, P) {
     if (P.debug && fl !== framedLog) { framedLog = fl; if (fl) console.info(`sky: real ${fl.replace('sunmoon', 'sun and moon')} outside the view → turned into the frame (heading ${heading.toFixed(0)}°). exact places: ?exact=1`); }
   }
 
-  Object.defineProperty(state, 'parts', { value: { stars, clouds: cl, air, sky: sMat }, enumerable: false });   // for checking by eye (?debug=1)
+  Object.defineProperty(state, 'parts', { value: { stars, clouds: cl, air, sky: sMat, darkness: dk }, enumerable: false });   // for checking by eye (?debug=1)
   const drv = {
     state, clock, heading: () => heading,
     kick() { P.kick(); },
@@ -276,13 +293,14 @@ function makeDriver(clock, st, P) {
       B.moon.position.copy(show.moon).multiplyScalar(D).add(cp); B.moon.scale.setScalar(lens * big);
       B.moon.visible = moonUp > 0.01 && b.moon.illum > 0.004;
       B.moonHalo.renderOrder = -8.9;   // the glow lies in the air in front of the moon, over its dark side too
-      B.moonHalo.position.copy(B.moon.position); B.moonHalo.scale.setScalar(D * 0.1 * lens * (1 + (wx.haze || 0)));
+      B.moonHalo.position.copy(B.moon.position); B.moonHalo.scale.setScalar(D * 0.1 * lens * (1 + hazeNow));
       B.moonHalo.material.opacity = 0.32 * air.night * Math.pow(b.moon.illum, 1.5) * moonUp; B.moonHalo.visible = B.moon.visible && air.night > 0.05;
       // the dome's uniforms
       const U = sMat.uniforms;
       U.sunDir.value.copy(show.sun); U.moonDir.value.copy(show.moon); U.sunUp.value = sunUp * (1 - air.night);
       U.glowK.value = air.glowK; U.glowW.value = air.glowW; U.belt.value = air.belt; U.night.value = air.night; U.lens.value = lens;
-      U.moonK.value = air.night * Math.pow(b.moon.illum, 2) * moonUp; U.hazeK.value = wx.haze || 0;
+      U.moonK.value = air.night * Math.pow(b.moon.illum, 2) * moonUp; U.hazeK.value = hazeNow; U.city.value = dk.city * air.night;
+      U.keep.value = keep ? 1 : 0; if (keep) U.keepGlow.value.set(1, 0.945, 0.84).lerp(tmpC.copy(col.moon), air.night);
     },
     update(t, dt, cam) {
       skyT += dt * (1 + (st.playing ? st.speed * 60 / 400 : 0));   // clouds drift faster while the time runs
@@ -294,12 +312,16 @@ function makeDriver(clock, st, P) {
       S.makeBasis(E, N, UP);
       Rm.set(-Math.sin(th), Math.cos(th), 0, 0, -Math.sin(ph) * Math.cos(th), -Math.sin(ph) * Math.sin(th), Math.cos(ph), 0, Math.cos(ph) * Math.cos(th), Math.cos(ph) * Math.sin(th), Math.sin(ph), 0, 0, 0, 0, 1);
       eqM.multiplyMatrices(S, Rm);
-      const dark = smooth(-4, -16, b.sun.alt), ml = air.moonlight;
-      const lim = MathUtils.lerp(0.5, (opt.lim ?? 7.0) - 1.8 * ml - 2.5 * (wx.haze || 0) * 0.6, dark) - (wx.dim || 0) * 2;
-      stars.update({ matrix: eqM, camera: cam, lim, vis: smooth(-2, -7, b.sun.alt), mwVis: dark * (1 - 0.85 * ml) * (1 - (wx.haze || 0) * 0.7) * smooth(5.0, 6.2, opt.lim ?? 7.0) , time: t, px: renderer.getPixelRatio() });
-      // old engine stars hidden; its shooting stars kept (only on a dark night)
-      P.oldStars?.update(t, dt, dark * (1 - ml) > 0.5 ? 1 : 0, cam); if (P.oldStars?.parts) for (const o of P.oldStars.parts) o.visible = false;
-      // clouds
+      // the star limit and the Milky Way from the place's darkness, the moon's light and the haze (darkness.js)
+      const dark = smooth(-4, -16, b.sun.alt), ml = air.moonlight * (keep ? 0.25 : 1);   // keep: the moon hardly dims the stars
+      const ns = nightSky(dk, ml, hazeNow);
+      const boost = keep ? 1 : 0.85 * ns.dense;   // keep: the scene's own dense, bold field; a dark site: toward a photo's
+      const lim = MathUtils.lerp(0.5, ns.lim + 1.7 * ns.dense, dark) - (wx.dim || 0) * 2;   // a photo's faint stars too
+      stars.update({ matrix: eqM, camera: cam, lim, vis: smooth(-2, -7, b.sun.alt), mwVis: dark * ns.mw, time: t, px: renderer.getPixelRatio(), boost });
+      // old engine stars hidden; its shooting stars kept (only on a dark night at a dark site)
+      P.oldStars?.update(t, dt, dark * (1 - ml) > 0.5 && dk.bortle < 6 ? 1 : 0, cam); if (P.oldStars?.parts) for (const o of P.oldStars.parts) o.visible = false;
+      // clouds (keep: the scene's old soft ones drift as they used to)
+      if (keep) for (const c of P.clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
       cl.place(cam);
       const sunH = (h) => b.sun.alt + Math.sqrt(2 * h / 6371) / RAD;   // a cloud at h km sees the sun longer than the ground
       const DU = cl.DU; DU.sunDir.value.copy(show.sun); DU.moonDir.value.copy(show.moon); DU.horizon.value.copy(air.sky3);
@@ -344,6 +366,7 @@ function makeDriver(clock, st, P) {
     lit.add(tmpC.setRGB(0.55, 0.6, 0.72).multiplyScalar(0.25 * air.moonlight * n));
     amb.copy(air.sky2).lerp(air.sky1, 0.4).multiplyScalar(0.35).add(tmpC.setRGB(0.08, 0.08, 0.085).multiplyScalar(1 - n));
     amb.add(tmpC.copy(air.sky3).multiplyScalar(0.15));
+    amb.add(tmpC.copy(CITY).multiplyScalar(0.35 * dk.city * n));   // city lights on the cloud base
   }
   function fogMorning() { const h = st.minutes / 60; return Math.max(1 - smooth(8, 11, h), 0.75 * smooth(20, 24, h)); }
   compute();

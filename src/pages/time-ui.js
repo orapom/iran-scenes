@@ -1,7 +1,8 @@
 // The time control on a scene page: a timeline of the day to drag (its colours are that day's real night, twilight and
 // daylight for the place), play/pause to let the sky run, a step back and forward (15 min; a day with Shift), and the
 // date with the moon's phase (tap it for a date picker, a day back/forward, and "now"). Persian and English; touch works.
-// The address keeps the choice: ?time=17:40&date=2026-03-21.
+// A small cloud button picks the weather: fair (the default: the place's good-day sky for the season), the real
+// weather drawn for the date, clear, cloudy or fog. The address keeps the choice: ?time=17:40&date=2026-03-21&clouds=auto.
 import { sunDay, phaseName, fmtTime, utcToLocal } from '../lib/sky.js';
 
 const fa = (s) => String(s).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -19,6 +20,9 @@ export function moonIcon(cyc, size = 18) {
   return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${r}" fill="#283041"/>${lit}<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".35"/></svg>`;
 }
 
+const CLOUD = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 18h10.5a3.5 3.5 0 0 0 .4-7A5.5 5.5 0 0 0 7.3 9.6 4.2 4.2 0 0 0 7 18z"/></svg>';
+export const WX_MODES = [['fair', 'هوای خوش', 'Fair'], ['auto', 'هوای واقعی روز', 'Real for the date'], ['clear', 'آسمان صاف', 'Clear'], ['cloudy', 'هوای ابری', 'Cloudy'], ['fog', 'مه', 'Fog']];
+
 const SKYCOL = [[-18, [10, 14, 28]], [-12, [22, 30, 58]], [-6, [62, 64, 110]], [-2, [190, 110, 96]], [1, [236, 160, 100]], [6, [150, 182, 214]], [20, [112, 160, 220]], [90, [96, 146, 214]]];
 const skyAt = (a) => { if (a <= SKYCOL[0][0]) return SKYCOL[0][1]; for (let i = 1; i < SKYCOL.length; i++) if (a <= SKYCOL[i][0]) { const p = SKYCOL[i - 1], q = SKYCOL[i], k = (a - p[0]) / (q[0] - p[0]); return p[1].map((v, j) => Math.round(v + (q[1][j] - v) * k)); } return SKYCOL.at(-1)[1]; };
 
@@ -29,6 +33,8 @@ export function timeControl(parent, clock, { onChange } = {}) {
     <button type="button" class="tb play" aria-label="Play / پخش">${PLAY}</button>
     <button type="button" class="tb tb-fwd" title="15 min on (Shift: a day) / ۱۵ دقیقه جلو" aria-label="15 minutes on / ۱۵ دقیقه جلو">${FWD}</button>
     <div class="track"><div class="strip"></div><input type="range" min="0" max="1439" step="1" aria-label="Time of day / ساعت"></div>
+    <button type="button" class="tb wxb" aria-haspopup="dialog" aria-expanded="false" title="Weather / هوا" aria-label="Weather / هوا">${CLOUD}</button>
+    <div class="wxp" role="radiogroup" aria-label="Weather / هوا" hidden>${WX_MODES.map(([k, f, e]) => `<button type="button" role="radio" data-wx="${k}"><span lang="fa" dir="rtl">${f}</span><span class="en">${e}</span></button>`).join('')}</div>
     <button type="button" class="when" aria-haspopup="dialog" aria-expanded="false"><b class="clk"></b><span class="ph"></span><small class="dt"></small></button>
     <div class="cal" role="dialog" aria-label="Date / تاریخ" hidden>
       <div class="row"><button type="button" class="tb dm" aria-label="A day back / یک روز عقب">${BACK}</button><input type="date" aria-label="Date / تاریخ"><button type="button" class="tb dp" aria-label="A day on / یک روز جلو">${FWD}</button></div>
@@ -38,6 +44,7 @@ export function timeControl(parent, clock, { onChange } = {}) {
   parent.append(el);
   const $ = (s) => el.querySelector(s);
   const range = $('input[type=range]'), strip = $('.strip'), play = $('.play'), when = $('.when'), cal = $('.cal'), dIn = $('input[type=date]');
+  const wxb = $('.wxb'), wxp = $('.wxp'), wxBtns = [...wxp.querySelectorAll('button')];
   let stripDate = '', dragging = false;
 
   function paintStrip(date) {
@@ -60,6 +67,8 @@ export function timeControl(parent, clock, { onChange } = {}) {
     dIn.value = s.date;
     play.innerHTML = s.playing ? PAUSE : PLAY; play.setAttribute('aria-label', s.playing ? 'Pause / توقف' : 'Play / پخش'); play.classList.toggle('on', s.playing);
     range.setAttribute('aria-valuetext', `${t}, ${ed}`);
+    for (const b of wxBtns) b.setAttribute('aria-checked', b.dataset.wx === s.clouds);
+    wxb.classList.toggle('on', s.clouds !== 'fair');
   }
   clock.on((s, why) => { paint(s); onChange?.(s, why); });
   paint(clock.get());
@@ -75,10 +84,13 @@ export function timeControl(parent, clock, { onChange } = {}) {
   dIn.addEventListener('change', () => { if (dIn.value) clock.set({ date: dIn.value }); });
   $('.now').onclick = () => { const n = utcToLocal(Date.now(), clock.country); clock.set({ date: n.date, minutes: n.minutes }); };
   const open = (on) => { cal.hidden = !on; when.setAttribute('aria-expanded', on); el.classList.toggle('open', on); };
-  when.onclick = () => open(cal.hidden);
-  addEventListener('pointerdown', (e) => { if (!cal.hidden && !el.contains(e.target)) open(false); });
+  when.onclick = () => { openWx(false); open(cal.hidden); };
+  const openWx = (on) => { wxp.hidden = !on; wxb.setAttribute('aria-expanded', on); el.classList.toggle('open', on || !cal.hidden); };
+  wxb.onclick = () => { open(false); openWx(wxp.hidden); };
+  for (const b of wxBtns) b.onclick = () => { clock.set({ clouds: b.dataset.wx }); openWx(false); };
+  addEventListener('pointerdown', (e) => { if (!el.contains(e.target)) { if (!cal.hidden) open(false); if (!wxp.hidden) openWx(false); } });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') open(false);
+    if (e.key === 'Escape') { open(false); openWx(false); }
     if (e.target.closest?.('input, textarea, select') || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key === ' ' && !e.target.closest?.('button')) { e.preventDefault(); clock.toggle(); }
     if (e.key === '[') clock.step(-15); if (e.key === ']') clock.step(15);

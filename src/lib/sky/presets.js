@@ -3,7 +3,8 @@
 // cumulus, towering cumulus, cumulonimbus, stratocumulus, altocumulus "mackerel" sky, cirrus, cirrostratus with its
 // halo, altostratus, fog and low stratus, lenticular cap clouds, desert dust haze, coastal sea haze.
 //
-//   weatherFor(place, date, { clouds })  →  a weather (below); `clouds` may name a preset ('caspian-humid') or a weather ('cirrus').
+//   weatherFor(place, date, { clouds, preset })  →  a weather (below); `clouds`: 'fair' (default), 'auto' (the real
+//   seasonal draw), 'cloudy', a preset ('caspian-humid') or a weather ('cirrus').
 import { KIND, SHAPE } from './clouds.js';
 
 // layer: [kind, height km, coverage 0..1, density, scale, darkness]; index 0 low, 1 middle, 2 high
@@ -84,16 +85,34 @@ export const seasonOf = (date) => { const m = Number(date.slice(5, 7)); return m
 function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 export function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-// The weather for a place and day. opts.clouds: a preset name, a weather name, or 'auto' (default).
-export function weatherFor(place, date, opts = {}) {
-  const want = opts.clouds || 'auto';
-  const seed = hash(`${place?.id || 'x'}|${date}`);
-  if (WEATHERS[want]) return { name: want, preset: null, seed, ...WEATHERS[want] };
-  const preset = PRESETS[want] ? want : presetOf(place);
-  const list = PRESETS[preset][seasonOf(date)], r = mulberry(seed)();
-  let tot = 0; for (const [, w] of list) tot += w;
+// Fair weathers: what a place's good days look like (never overcast, fog, low stratus, a grey sheet, dust, or the
+// milky cirrostratus of a halo day, which washes the sky white and leaves a bare arc when the sun is out of view).
+export const FAIR = new Set(['clear', 'cirrus', 'cirrus-thick', 'mackerel', 'cumulus', 'cumulus-haze', 'congestus', 'lenticular', 'sea-haze', 'humid-haze']);
+const CLOUDY = new Set(['stratocumulus', 'altostratus', 'overcast', 'congestus', 'cumulonimbus', 'stratocumulus-cap']);
+// The modes a page offers (the weather picker): fair (default), auto (real for the date), clear, cloudy, fog.
+export const MODES = ['fair', 'auto', 'clear', 'cloudy', 'fog'];
+
+function draw(list, seed) {
+  const r = mulberry(seed)(); let tot = 0; for (const [, w] of list) tot += w;
   let x = r * tot, name = list[0][0];
   for (const [n, w] of list) { if ((x -= w) <= 0) { name = n; break; } }
-  return { name, preset, seed, ...WEATHERS[name] };
+  return name;
+}
+
+// The weather for a place and day. opts.clouds: 'fair' (default: the region's typical fair weather for the season),
+// 'auto' (the real seasonal draw, grey days and fog included), 'cloudy' (the region's cloudy kinds), a preset name
+// (its real draw), or a weather name. opts.preset: the preset to draw from instead of the province's.
+export function weatherFor(place, date, opts = {}) {
+  const want = opts.clouds || 'fair';
+  const seed = hash(`${place?.id || 'x'}|${date}`);
+  if (WEATHERS[want]) return { name: want, preset: null, mode: want, seed, ...WEATHERS[want] };
+  const preset = PRESETS[want] ? want : PRESETS[opts.preset] ? opts.preset : presetOf(place);
+  const all = PRESETS[preset][seasonOf(date)];
+  let list = all;
+  if (want === 'fair') list = all.filter(([n]) => FAIR.has(n));
+  else if (want === 'cloudy') list = all.filter(([n]) => CLOUDY.has(n));
+  if (!list.length) list = [[want === 'cloudy' ? 'stratocumulus' : 'cirrus', 1]];
+  const name = draw(list, seed);
+  return { name, preset, mode: PRESETS[want] ? 'auto' : want, seed, ...WEATHERS[name] };
 }
 export { SHAPE };

@@ -37,9 +37,18 @@ function build(ctx) {
   const sc = sun.shadow.camera; sc.left = -470; sc.right = 470; sc.top = 470; sc.bottom = -470; sc.near = 1; sc.far = 1600;
   sun.target.position.set(0, 0, -340);
   scene.add(sun, sun.target);
-  const probe = new PerspectiveCamera();
-  let aimed = '';
+  const probe = new PerspectiveCamera(), tmpV = new Vector3();
+  let aimed = '', real = false, skyS = null;
+  const lastDir = new Vector3();
   function aimSun(camera) {
+    // the real sky (src/lib/sky.js) aims this light from the drawn sun or moon each frame: redraw the shadows when it moves
+    if (real) {
+      // no sun and no moon up: the light stands in for the starlit sky overhead, never from under the ground
+      if (skyS && skyS.sunAlt < -4 && skyS.moonAlt < 1) sun.position.copy(sun.target.position).addScaledVector(tmpV.set(-0.15, 1, 0.25).normalize(), 700);
+      const d = tmpV.copy(sun.position).sub(sun.target.position).normalize();
+      if (d.distanceToSquared(lastDir) > 1e-7) { lastDir.copy(d); sun.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
+      return;
+    }
     const k = camera.aspect.toFixed(3) + camera.fov;
     if (k === aimed) return; aimed = k;
     probe.fov = camera.fov; probe.aspect = camera.aspect; probe.near = 0.1; probe.far = 2000; probe.updateProjectionMatrix();
@@ -59,15 +68,21 @@ function build(ctx) {
 
   return {
     camera: { pos: camPos, look: camLook, fov: 42 },
-    sky: { ndc: SUN_NDC },
+    // the real sky keeps this scene's own look (keep: its navy night, dense stars, Milky Way, pale sun glow); the view
+    // looks down-wind to the SSE along the corridor (docs/scenes/lut-kaluts.md), and the sky aims `sun` from the real sun or moon
+    sky: { ndc: SUN_NDC, keep: true, heading: 157, light: sun },
     flock: { yMin: 24, yMax: 44, zMin: -160, zMax: -90 },
     update(t, dt, camera) { U.uTime.value = t; aimSun(camera); },
-    applyColors(col, night) {
+    applyColors(col, night, sky) {
+      real = !!sky; skyS = sky;
       U.uNight.value = night;
       hz.copy(col.sky3).lerp(col.sky2, 0.25).lerp(new Color('#d9cbb8'), 0.25 * (1 - night)); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.00085, 0.0014, night);
       const { hemi, back, key } = lights;
-      sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(3.6, 1.25, night);
+      // with the real sky: the sun fades as it sets, the moon lights the land by its phase and height (a little starlight
+      // stays on a moonless night); without it (?sky=0), the old fixed day and moonlit night
+      const sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? 0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6) : 1;
+      sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(3.6 * sunK, 1.25 * moonK, night);
       hemi.color.copy(P.skyDay).lerp(P.skyNight, night); hemi.groundColor.copy(P.gDay).lerp(P.gNight, night);
       hemi.intensity = MathUtils.lerp(1.15, 0.75, night);
       back.intensity = MathUtils.lerp(0.25, 0.12, night); key.intensity = 0;

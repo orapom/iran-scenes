@@ -9,7 +9,7 @@ works at any hour without being rewritten: night, blue hour, dawn colours, low w
 import { forPlace } from '../lib/sky.js';
 import { byId } from '../places.js';
 
-const sky = forPlace(byId('damavand'), { date: '2026-03-21', time: '17:40', clouds: 'auto' });
+const sky = forPlace(byId('damavand'), { date: '2026-03-21', time: '17:40', clouds: 'fair' });
 const view = mount(el, sceneModule, { sky });   // the engine's opt-in hook; without `sky` the engine is unchanged
 
 sky.set({ time: '06:10' });          // or { minutes: 370 }, { date: '2026-12-24' }, { clouds: 'cirrus' }, { exact: true }
@@ -23,7 +23,7 @@ sky.at()                             // pure astronomy for the clock's moment: {
 `date` is `YYYY-MM-DD`, `time` is local `HH:MM` (Iran: UTC+3:30 all year; places abroad use their own country's
 time, see `utcOffset` in `astro.js`). Both default to now. The scene page (`src/pages/scene.js`) makes one clock per
 page and keeps it in the address: `?time=17:40&date=2026-03-21`, plus `?clouds=<preset or weather>`, `?exact=1`, and
-`?sky=0` (the old two-look sky, to compare). A scene may choose its own moment by exporting `sky: { date, time, clouds,
+`?sky=0` (the old two-look sky, to compare; `?sky=1` forces the real sky). A scene may choose its own moment by exporting `sky: { date, time, clouds,
 exact }` beside `build`; the address still wins.
 
 ## What a scene gets
@@ -42,9 +42,14 @@ Optional, for a scene that wants more:
   in scene coordinates, where the bodies are drawn), `realSunDir`, `weather`, `date`, `minutes`.
 - `sky: { light }` returned from `build`: a DirectionalLight that the sky aims from the drawn sun (or moon) every
   frame, so shadows follow the time.
-- `sky: { heading, exact, lim, cloudFloor, cap }` returned from `build` (or a line in `headings.js`): which way the
-  camera looks (compass bearing; unknown → south), true body places even out of view, the faintest star magnitude
-  (city lights: 3-4), where the scene's skyline ends (clouds start above it), and where a cap cloud stands over the
+- `sky: { keep: true }` returned from `build` (or `keep` in `headings.js`): the scene keeps its own hand-made look in
+  the real sky (lut-kaluts, persepolis): the engine's deep navy night on any night (a moonless one a touch darker, the
+  land only gently dimmed), the haze hardly greying the sky, the old wide pale glow round the sun and moon instead of
+  the aureole, a denser, bolder star field and a brighter Milky Way that the moon hardly washes out, and the engine's
+  old soft drifting clouds on a clear day. The sun, the moon and its phase, the hours between and the weather stay real.
+- `sky: { heading, exact, bortle, lim, cloudFloor, cap }` returned from `build` (or a line in `headings.js`): which way the
+  camera looks (compass bearing; unknown → south), true body places even out of view, the sky's darkness class
+  (`bortle`, else `darkness.js`'s table) or a forced faintest star magnitude (`lim`), where the scene's skyline ends (clouds start above it), and where a cap cloud stands over the
   main peak (`[° right of the view's centre, ° up]`).
 
 ## The sun and the moon in the frame
@@ -64,7 +69,7 @@ direction (Lommel-Seeliger, so a full moon is bright to its edge), with earthshi
 a warmer colour and a slightly larger look near the horizon. Stars: the ~150 brightest real stars (`catalog.js`) with
 their colours, a random field of faint ones (thicker along the galactic plane) and the Milky Way's glow with its dust
 lanes, all on one sphere turned by the local sidereal time. How many show follows the darkness: twilight shows only
-the brightest, a full moon washes out the Milky Way, a dark site shows it all.
+the brightest, a full moon washes out the Milky Way, a dark site shows it all, a city only the brightest (see `darkness.js`).
 
 ## Clouds (`clouds.js`, `presets.js`)
 
@@ -83,6 +88,46 @@ Presets by region and season (`PRESETS`): `caspian-humid` (Gilan, Mazandaran, Go
 their odds for each season; the place and the date pick one, so a day always has the same sky and the next may differ.
 `clouds` may name a preset or a weather to force it.
 
+Which weather a page opens with (`clouds`, 22 Dec 2026): the default is `fair`, the place's typical good-day sky for
+the season, drawn by date from its preset's fair weathers only (`FAIR` in `presets.js`: clear, cirrus, mackerel,
+cumulus, cumulus-haze, congestus, lenticular, sea or humid haze; never overcast, fog, stratus, stratocumulus,
+altostratus, dust or the milky halo sky). A scene may set its own fair sky with `sky: { clouds: '<weather>' }` returned
+from build (or beside `build`); that then stands for `fair`. `auto` is the real seasonal draw (grey days and fog
+included), `cloudy` draws from the region's cloudy kinds, and `clear` / `fog` force those. The time bar's cloud button
+picks among fair · real for the date · clear · cloudy · fog, and the address keeps it (`?clouds=auto`; fair is left out).
+
+## How dark each sky is (`darkness.js`, 22 Dec 2026)
+
+Every place has a Bortle class (1 = a truly dark desert or mountain sky, 9 = a city centre) in `DARKNESS`, by place
+id; a place not listed gets one from its kinds and region (open sea 2, islands and coasts 3, nature in the desert
+provinces 2, other nature 3, shrines 7, other places 5). The deserts and desert gardens (Lut, Kavir, Namak, Shazdeh),
+the high mountains (Damavand, Sabalan), the open sea and the small islands are 1-3; villages 4-5; town sites 6-7;
+the city sites (Golestan, the Imam Reza Shrine, Si-o-se-pol, Arg-e Karim Khan, Hafezieh, the big shrines abroad) 8-9.
+A scene or `headings.js` may set `bortle` (or `dry`) for itself; `lim` there still forces the faintest star the old way.
+
+From the class (`BORTLE`: Bortle's naked-eye limit and zenith sky brightness, mag/arcsec²):
+- **the star limit**: the class's limit, less what the moon takes. The moon adds its own sky light (~18.4 mag/arcsec²
+  for a high full moon, falling off faster than its lit fraction); the limit drops by ~1.25·log10 of how many times
+  brighter the sky became. At a dark site that is a lot (Lut under a gibbous moon: 7.4 → ~5.6), in a city hardly
+  anything (the sky is already as bright as the moon makes it). Haze takes a little more.
+- **the photo look at dark sites** (`dense`): photos of Iranian deserts and mountains at night show far more stars than
+  a visitor's eye in a narrow gap of sky, and those photos are the look people know. Dark sites (Bortle 1-3) reach
+  toward them: bolder points, a brighter Milky Way and the faint stars to ~mag 9 (`stars.js` has a layer of them, 7.3-9.3,
+  crowded toward the galactic plane). Under a gibbous moon this is about halved, so many stars and a faint Milky Way
+  stay; on a moonless night the sky is dense and the Milky Way strong. City sites get none of it.
+- **the Milky Way**: full at Bortle 1-2, faint at 4, gone by 5-6, and fading with the moon's brightening (a power of it,
+  so a gibbous moon over a dark desert still leaves a faint band).
+- **city glow** (Bortle 5-9): at night the horizon takes a dull orange-brown glow of sodium and white light that fades up
+  the sky, the whole sky is paler and browner, and cloud bases pick up the orange; only the bright stars show. No
+  shooting stars there.
+- **dry air** (`dry`: the desert provinces and the high mountains): the day's haze settles after dark (×0.3 at night),
+  so the night sky stays clear down to the horizon and the moon's glow stays tight.
+
+Small stars (2-3 device pixels) are drawn with a flatter profile, so they keep their light instead of fading to a
+quarter of it at the pixel centres (they used to all but vanish). Checked at 22:00 on 22 Dec 2026 (gibbous moon) and
+8 Jan 2027 (moonless) for Shazdeh, Lut, Damavand, the Imam Reza Shrine, Hormuz and Si-o-se-pol against night photos
+of those places.
+
 ## Cost
 
 Measured headless (Chrome, Metal, 2560×1600, median of 60 frames), old sky → real sky: Damavand 8.4 → 8.6 ms by day;
@@ -96,3 +141,4 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - `stars.js`: stars, planets and the Milky Way.  `atmosphere.js`: sky colours by sun height and the sky dome shader.
 - `clouds.js`: the layer dome and the shaped clouds.  `presets.js`: weathers and regional presets.
 - `grade.js`: the light on the land.  `headings.js`: which way each scene looks.
+- `darkness.js`: each place's Bortle class and what it means for the stars, the Milky Way, the moon, city glow and haze.

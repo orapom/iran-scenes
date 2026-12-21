@@ -1,0 +1,47 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: the real sky in the desert's own look
+- **Changed:** `lut-kaluts` out of `OWN_SKY`: it gets the time bar and the real sun, moon and phase, keeping its own
+  look through a new shared option `sky: { keep: true }` (`src/lib/sky.js`, `sky/atmosphere.js`, `sky/stars.js`):
+  navy night, dense stars and Milky Way under the moon, the old pale sun glow and soft clouds. The scene's light is
+  aimed from the real sun/moon (heading 157°, SSE), fades at sunset, follows the moon's phase, overhead starlight on a
+  moonless night. Old vs new at noon and 22:00 (22 Dec 2026): sky, ground and kaluts within ~5 levels (frame means);
+  frame 6.5–8.5 ms (old 6.4–8.7 ms), start-up ~1.05 s. Frames in the worker folder (sky-desert/shots).
+- **Reviewed by:** none yet (orchestrator to review)
+- **Left:** at noon the real sun stands right of centre, so the tall right kalut is in shade and the left one lit (the
+  hand-made look had them the other way round; the morning gives that again). The winter Milky Way at 22:00 is the faint
+  anticentre part.
+
+## 2026-12-22: place folder
+- **Changed:** places/lut-kaluts/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** reference photo URLs are not recorded in SOURCES.md (all `unknown`); find and record them.
+
+## 2026-12-22: own sky kept (work in progress, not committed yet)
+- **Changed:** (seen in the working tree on 2026-12-22; when it was made is not recorded) outside the scene files,
+  `src/pages/scene.js` lists `lut-kaluts` in `OWN_SKY`: the
+  scene keeps its hand-made day/night sky and shows no time bar, until a gentler real sky is ready. No change to
+  `src/scenes/lut-kaluts*`.
+- **Reviewed by:** none
+- **Left:** commit; a real sky for the desert.
+
+## 2026-12-16: outside review and refine round briefed
+- **Changed:** nothing in the scene. An outside review scored realism 5/10, accuracy 4/10 with six points (one broad
+  canyon instead of parallel corridors; moulded cliffs; even ripple sheet; merged forms on the night phone frame; short
+  day phone composition; flat wall/floor colour). A refine round was briefed (`briefs/2026-12-16-task.md`): check each
+  point on the photos, fix confirmed ones, frame ≤ 10 ms at 2560×1600. No log or commit for it exists.
+- **Reviewed by:** Codex (`reviews/2026-12-16-codex-codex.md`); orchestrator note: not checked against the photos yet
+  (`briefs/2026-12-16-later.md`).
+- **Left:** the whole refine round.
+
+## 2026-12-15: pass 1, new place (`4336d15`)
+- **Changed:** 34 reference photos gathered; the kalut heightfield built (layout, fluted and benched walls, silt
+  aprons, crusted tops, floor ripples, cracked clay, tyre tracks); shadow-mapped low sun placed where the sun is drawn;
+  rows of kaluts to the horizon (miniaturised beyond 380 m); dense mesh rings 60–450 m; five far tamarisk clumps; phone
+  pan 17° right to the lit kalut. Frame day 7.2–8.1 ms, night 9.9–10.3 ms, phone 5–6 ms (headless; resolution not
+  recorded). Commit shared with Masuleh pass 2. Build log: `briefs/2026-12-15-progress-before-refine.md`.
+- **Reviewed by:** none in this round (reviewed on 16 Dec).
+- **Left:** walls too smooth and regular, no overhangs or caves; tops a little rounded; far mountains faint; left kalut
+  in shadow; shrubs simple blobs; night ~2 ms dearer than day, unexplained.
