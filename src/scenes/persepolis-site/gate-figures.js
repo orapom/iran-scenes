@@ -9,6 +9,9 @@
 // Regions (the shader's carving): 0 plain hide, 1 curls, 2 long feathers, 3 small scale feathers, 4 beard locks,
 // 5 crown, 6 rosettes, 7 eye, 8 hoof, 9 fresh break (damage).
 
+import { bullHeadPrims } from './gate-bull-head.js';
+import { manBullHeadPrims } from './gate-manbull-head.js';
+
 const cap = (a, b, ra, rb, o = {}) => ({ t: 'cap', a, b, ra, rb, k: 0.12, ...o });
 const ell = (c, r, o = {}) => ({ t: 'ell', c, r, k: 0.12, ...o });
 const box = (c, h, o = {}) => ({ t: 'box', c, h, rr: 0.04, k: 0.1, ...o });
@@ -85,10 +88,19 @@ export function bullPrims() {
   return P;
 }
 
+// what the west bulls lost (the complete state): the face, ears, horns, forelock and mane, carved in the solids
+// themselves (gate-bull-head.js), laid onto the head block and the domed poll of bullPrims(). The curls, locks and
+// ornament are modelled, so the shader's own carving patterns (regions 1-6, drawn for the plain blocks of the ruin)
+// would cut a second, unrelated pattern across them (the eye's region drew a dark inset over the carved lids): every
+// solid of the heads is plain stone (0) and its relief comes from the shape.
+const modelled = (P) => P.map((p) => ({ ...p, reg: 0 }));
+export function bullHead() { return modelled(bullHeadPrims()); }
+
 // the winged man-bulls of the east doorway: a man's head with the tall crown, the long squared beard in rows of
 // locks, hair in rolls on both sides and at the nape; the breast in small feathers; a great wing in high relief
 // on the passage side, rising from the shoulder in rows of long feathers to its tip curled up behind the crown
-export function manBullPrims() {
+// complete: the head as built (gate-manbull-head.js) in place of the plain blocks of the beard, face, curls and crown
+export function manBullPrims(complete = false) {
   // measured on the photograph square-on to the east doorway (fl-east2) by the chest's 1.76 m: the crown 1.0 m wide
   // and 0.93 m tall with a row of upright feathers on its rim and a band of rosettes; a pair of horns curling over
   // the brow at its foot; the face 0.8 m; the beard 0.75 m wide in rows of locks from the chin to 2.85 m; the chest
@@ -96,6 +108,8 @@ export function manBullPrims() {
   const P = body({ long: 0.15 });
   P.push(rb(-1.6, 0.0, 3.1, 4.5, -0.74, 0.74, { rr: 0.3, k: 0.2 }));                 // neck and the hair behind the face
   P.push(rb(-0.2, 0.12, 1.95, 2.95, -0.62, 0.62, { rr: 0.06, k: 0.06, reg: 3 }));    // the chest's small feathers
+  if (complete) P.push(...modelled(manBullHeadPrims()));
+  else {
   P.push(rb(0.02, 0.52, 2.85, 4.08, -0.37, 0.37, { rr: 0.08, k: 0.08, reg: 4 }));    // the beard
   P.push(ell([0.5, 4.06, 0], [0.12, 0.1, 0.33], { k: 0.05, reg: 4 }));               // moustache
   P.push(rb(-0.45, 0.62, 4.0, 4.88, -0.42, 0.42, { rr: 0.18, k: 0.12 }));            // face and skull
@@ -108,6 +122,7 @@ export function manBullPrims() {
   P.push({ t: 'cyl', c: [0.1, 5.33, 0], r: 0.5, h: 0.45, rr: 0.03, k: 0.06, reg: 5 });    // the crown
   P.push({ t: 'cyl', c: [0.1, 5.86, 0], r: 0.52, h: 0.08, rr: 0.03, k: 0.02, reg: 5 });   // its rim of upright feathers
   P.push({ t: 'cyl', c: [0.1, 4.95, 0], r: 0.53, h: 0.07, rr: 0.03, k: 0.02, reg: 6 });   // the band of rosettes at its foot
+  }
   P.push(ell([-1.0, 3.3, 0.55], [0.75, 0.55, 0.4], { k: 0.12, reg: 3 }));             // the wing's root over the shoulder
   // the wing (photographed from behind, fk-04, cm-lamassus): relief on the jamb's passage face (z 0.39) standing
   // ~0.25 proud, rising from the back over the shoulder and fanning out upward and back, its rounded top higher

@@ -5,6 +5,7 @@
 // hourglass sockets of the lost iron clamps across its joints; behind it the terrace top (packed earth and gravel,
 // the unlevelled earth and rock of the NW quarter). Terrace frame, returned in the site frame.
 import { Mesh, Group, MathUtils } from 'three';
+import { parapetRun } from './complete-parapet.js';
 import { GB } from './geo.js';
 import { OUTLINE, topH, inside, edgeDist, terraceGroup, ST } from './frame.js';
 import { litMaterial } from './stone.js';
@@ -12,7 +13,7 @@ import { rng } from '../../tex.js';
 
 const BAND = 2.6; // depth of the top course band behind the face
 
-export function terrace(M, groundMat) {
+export function terrace(M, groundMat, complete = false) {
   const site = terraceGroup('terrace'), R = rng(455);
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
   const P = OUTLINE, N = P.length;
@@ -29,6 +30,7 @@ export function terrace(M, groundMat) {
     const a = P[i], b = P[(i + 1) % N], ia = inner[i], ib = inner[(i + 1) % N], kind = a[2];
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), ex = (b[0] - a[0]) / L, ez = (b[1] - a[1]) / L, nx = -ez, nz = ex; // along; outward n
     const l = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+    if (complete && kind === 'w') parapetRun(gw, a, b, topH);
     // the edge in blocks of the top course, 1.4-3.6 m; away from the restored front by the stairway some of the top
     // blocks are gone, leaving a ledge one course down and set back
     let d0 = 0, prev = null;
@@ -37,7 +39,7 @@ export function terrace(M, groundMat) {
       const o0 = l(a, b, t0), o1 = l(a, b, t1), i0 = l(ia, ib, t0), i1 = l(ia, ib, t1);
       const y0 = topH(o0[0], o0[1]), y1 = topH(o1[0], o1[1]), yi0 = topH(i0[0], i0[1]), yi1 = topH(i1[0], i1[1]);
       const farOff = Math.hypot((o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2) > 48;
-      const lost = kind === 'w' && farOff && R() < 0.32, dy = lost ? 0.45 + R() * 0.75 : 0, sb = lost ? 0.5 + R() * 1.1 : 0;
+      const lost = !complete && kind === 'w' && farOff && R() < 0.32, dy = lost ? 0.45 + R() * 0.75 : 0, sb = lost ? 0.5 + R() * 1.1 : 0;
       const s0 = [o0[0] - nx * sb, o0[1] - nz * sb], s1 = [o1[0] - nx * sb, o1[1] - nz * sb];
       if (kind === 'w') gw.face(o0[0], o0[1], o1[0], o1[1], -20, y0 - dy, -20, y1 - dy);
       if (kind !== 'e') {
@@ -57,7 +59,7 @@ export function terrace(M, groundMat) {
           else gw.quad([P0[0], yy - lo, P0[1]], [P1[0], yy - lo, P1[1]], [P1[0], yy - hi, P1[1]], [P0[0], yy - hi, P0[1]], [ex, 0, ez]);
         }
         // the clamp sockets: hourglass hollows across the joints of the top course, ~0.3 m in from its edge
-        if ((kind === 'w' || kind === 's') && !lost) {
+        if (!complete && (kind === 'w' || kind === 's') && !lost) {
           for (let d = 0.3 + R() * 0.6; d < d1 - d0; d += 1.3 + R() * 1.6) {
             if (R() < 0.3) continue;
             const cx = s0[0] + ex * d - nx * 0.3, cz = s0[1] + ez * d - nz * 0.3, y = y0 + (y1 - y0) * (d / (d1 - d0)) + 0.004;
@@ -72,8 +74,10 @@ export function terrace(M, groundMat) {
     }
   }
   site.add(shadowy(new Mesh(gw.build(), M.wall)), shadowy(new Mesh(gt.build(), M.top)));
-  const cl = new Mesh(gc.build(), litMaterial({ color: 0x3a342c, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  cl.receiveShadow = true; site.add(cl);
+  if (!complete) {
+    const cl = new Mesh(gc.build(), litMaterial({ color: 0x3a342c, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    cl.receiveShadow = true; site.add(cl);
+  }
 
   // the terrace top behind the band: a 2 m grid, triangles kept where they are well inside
   {

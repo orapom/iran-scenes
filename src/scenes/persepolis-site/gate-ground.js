@@ -5,6 +5,9 @@
 import { MeshStandardMaterial, Color } from 'three';
 import { noiseTex, lampU } from './stone.js';
 import { gateLampU, GATE_LAMP_GLSL } from './gate-stone.js';
+import { completeLight, torchU } from './complete-light.js';
+
+const COMPLETE_ONLY = ['plaster', 'glaze', 'door', 'beam', 'bronze'];
 
 const HEAD = `uniform sampler2D nTex; varying vec3 vWp; varying vec3 vOp; varying vec3 vWn;
   float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -12,20 +15,26 @@ const HEAD = `uniform sampler2D nTex; varying vec3 vWp; varying vec3 vOp; varyin
 
 // mode: 'gravel' | 'mud' | 'deck' | 'steel'
 export function gateGroundMaterial(mode, params = {}) {
-  const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ...params });
+  const { foot, y0, h, ...mp } = params;   // shader-only settings, not material parameters
+  const { edges, top, ...mp2 } = mp;   // shader-only too
+  const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, ...mp2 });
+  const SURF = mode === 'plaster' || mode === 'glaze';
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { nTex: { value: noiseTex() } }, lampU, gateLampU);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vOp; varying vec3 vWn;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vOp; varying vec3 vWn;\n#ifdef HAS_EDGE\nattribute vec4 aE; varying vec4 vE;\n#endif')
       .replace('#include <project_vertex>', `#include <project_vertex>
+      #ifdef HAS_EDGE
+        vE = aE;
+      #endif
       { vec4 w4 = vec4(transformed, 1.0); vec3 nn = objectNormal;
       #ifdef USE_INSTANCING
         w4 = instanceMatrix * w4; nn = mat3(instanceMatrix) * nn;
       #endif
         vWp = (modelMatrix * w4).xyz; vOp = w4.xyz; vWn = normalize(mat3(modelMatrix) * nn); }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + GATE_LAMP_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + GATE_LAMP_GLSL + '\n#ifdef HAS_EDGE\nvarying vec4 vE;\n#endif')
       .replace('#include <color_fragment>', `#include <color_fragment>
       float fw = max(length(fwidth(vWp)), 1e-4), nearK = 1.0 - smoothstep(0.003, 0.02, fw);
-      vec2 p = vOp.xz; vec3 c = vec3(0.6); float rough = 1.0; vec2 bump = vec2(0.0);
+      vec2 p = vOp.xz; vec3 c = vec3(0.6); float rough = 1.0; vec2 bump = vec2(0.0); vec3 eDir = vec3(0.0); float eK = 0.0;
       ${mode === 'gravel' ? `
         // pale grey-buff gravel over packed earth, trodden darker along the ways, stones of two sizes close up
         { vec4 a = NZ(p * 0.03), b = NZ(p * 0.13 + 0.3), d = NZ(p * 0.6 + 0.7);
@@ -71,15 +80,76 @@ export function gateGroundMaterial(mode, params = {}) {
           if (abs(vWn.y) < 0.5) c *= 0.7;
           rough = 0.85; }` : ''}
       ${mode === 'steel' ? `c = vec3(0.32, 0.33, 0.34); rough = 0.5;` : ''}
+      ${mode === 'plaster' ? `
+        // the complete state's walls (pass 2): mud brick under a mud plaster finished with a lime-white coat outside,
+        // red ochre over the white inside the hall (Persepolis wall plaster: white, then red; PLAN.md), laid by hand:
+        // the trowel's waviness over metres and its sweeps close up, the white coat thinner in patches where the buff
+        // mud plaster shows, faint runs under the parapet, mud splashed up the foot, the arrises softened and worn
+        { vec3 N0 = normalize(vWn); bool flatF = abs(N0.y) > 0.6;
+          vec3 Tf = flatF ? vec3(1.0, 0.0, 0.0) : normalize(vec3(-N0.z, 0.0, N0.x));
+          vec2 q = flatF ? vWp.xz : vec2(dot(vWp, Tf), vWp.y);
+          vec3 tt = (gToT * vec4(vWp, 1.0)).xyz;
+          float inner = step(26.45, tt.x) * step(tt.x, 51.3) * step(abs(tt.z), 12.43) * step(tt.y, 16.95);
+          vec4 a = NZ(q * 0.035), a2 = NZ(q * 0.011 + 0.21), b = NZ(q * vec2(0.55, 0.3) + 0.4), d = NZ(q * 1.7), e = NZ(q * vec2(0.8, 0.05) + 0.63), w = NZ(q * 0.42 + 0.11);
+          c = mix(vec3(0.80, 0.765, 0.70), vec3(0.55, 0.25, 0.17), inner);
+          c *= (0.94 + 0.09 * a.r) * (0.965 + 0.06 * a2.g) * (0.975 + 0.05 * b.g) * (0.985 + 0.03 * d.r * nearK);
+          float thin = smoothstep(0.6, 0.82, a.b * 0.7 + b.r * 0.3) * (1.0 - inner);
+          c = mix(c, vec3(0.74, 0.67, 0.56), thin * 0.28);
+          if (!flatF) {
+            c *= 1.0 - 0.09 * smoothstep(0.5, 0.8, e.r) * smoothstep(${((params.top ?? 17.8) - 5).toFixed(2)}, ${((params.top ?? 17.8) - 0.4).toFixed(2)}, vWp.y) * (1.0 - inner);
+            float foot = 1.0 - smoothstep(0.0, 1.3 + 0.4 * w.g, vWp.y - ${(params.foot ?? 0).toFixed(2)});
+            c = mix(c, vec3(0.60, 0.50, 0.39), foot * (0.3 + 0.2 * b.b) * (1.0 - inner * 0.6));
+          }
+          bump = (w.rg - 0.5) * 0.05 + (b.gb - 0.5) * 0.035 + (vec2(d.g, d.b) - 0.5) * 0.05 * nearK;
+          #ifdef HAS_EDGE
+          { float ed = min(min(vE.x, vE.y), min(vE.z, vE.w)), jag = (NZ(q * 2.7 + 0.5).g - 0.5) * 0.06 + (d.r - 0.5) * 0.03;
+            eK = 1.0 - smoothstep(0.0, max(0.015, 0.06 + jag), ed);
+            vec3 U = flatF ? vec3(0.0, 0.0, 1.0) : vec3(0.0, 1.0, 0.0);
+            eDir = ed == vE.x ? -Tf : ed == vE.y ? Tf : ed == vE.z ? -U : U;
+            c = mix(c, mix(vec3(0.72, 0.63, 0.51), c, 0.4 + 0.3 * inner), eK * (0.2 + 0.35 * step(0.6, NZ(q * 4.3 + 0.2).r))); }
+          #endif
+          rough = 0.93; }` : ''}
+      ${mode === 'door' || mode === 'beam' ? `
+        // cedar and cypress: dark red-brown, oiled, the grain ${mode === 'door' ? 'upright (planks of the door leaves)' : 'along the beam'}
+        { vec3 o = vOp; vec3 an = abs(vWn); float al = ${mode === 'door' ? 'o.y' : '(an.x > 0.5 ? o.z : o.x + o.z)'}, ac = ${mode === 'door' ? '(an.x > 0.5 ? o.z : o.x)' : '(an.y > 0.5 ? o.x * 0.3 + o.z * 0.7 : o.y)'};
+          vec4 g = NZ(vec2(ac * 3.0, al * 0.06) + 0.3), g2 = NZ(vec2(ac * 11.0, al * 0.15) + 0.7);
+          c = vec3(0.36, 0.22, 0.13) * (0.85 + 0.25 * g.r) * (0.9 + 0.15 * g2.g);
+          ${mode === 'door' ? 'float pl = fract(ac / 0.42); c *= 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.025 + fw, min(pl, 1.0 - pl)));' : ''}
+          rough = 0.7; }` : ''}
+      ${mode === 'glaze' ? `
+        // the glazed brick frieze under the parapet (by analogy with Susa; pass 2): bricks 33 cm long in courses of an
+        // eighth of the band, in running bond, each its own tone and gloss, the design painted across the joints with
+        // the small slips of a hand-laid panel; white and yellow rosettes on a turquoise-blue ground between yellow bands
+        { float u = dot(vWp.xz, normalize(vec2(-vWn.z, vWn.x))), v = vWp.y - ${(params.y0 ?? 0).toFixed(2)};
+          float H = ${(params.h ?? 0.6).toFixed(2)}, BH = H / 8.0, row = floor(v / BH), bu = u / 0.33 + 0.5 * mod(row, 2.0), col = floor(bu);
+          float fv = fract(v / BH), fu = fract(bu), hb = h2(vec2(col, row + 17.0));
+          float cu = fract(u / H + (hb - 0.5) * 0.012) - 0.5, cv = v / H - 0.5 + (h2(vec2(col + 3.0, row)) - 0.5) * 0.01;
+          float r = length(vec2(cu, cv)), ang = atan(cv, cu), pet = 0.3 + 0.07 * cos(ang * 12.0);
+          c = vec3(0.10, 0.36, 0.44);
+          float band = step(cv, -0.41) + step(0.41, cv);
+          c = mix(c, vec3(0.86, 0.66, 0.22), band);
+          c = mix(c, vec3(0.92, 0.9, 0.82), (1.0 - smoothstep(pet - 0.02 - fw, pet, r)) * (1.0 - band));
+          c = mix(c, vec3(0.88, 0.62, 0.18), 1.0 - smoothstep(0.08, 0.1 + fw, r));
+          c *= 0.9 + 0.16 * hb;
+          float jd = min(min(fv, 1.0 - fv) * BH, min(fu, 1.0 - fu) * 0.33), jm = (1.0 - smoothstep(0.003, 0.008 + fw * 1.5, jd)) * (1.0 - smoothstep(0.004, 0.012, fw));
+          c = mix(c, vec3(0.5, 0.48, 0.44), jm * 0.85); c *= 1.0 - 0.1 * smoothstep(0.004, 0.012, fw);   // far off the joints blend into the tone
+          bump = vec2(fu - 0.5, fv - 0.5) * 0.12 * (1.0 - jm) * nearK;
+          rough = mix(0.14 + 0.16 * hb, 0.9, jm); }` : ''}
+      ${mode === 'bronze' ? `c = vec3(0.42, 0.28, 0.14) * (0.85 + 0.3 * NZ(vOp.xz * 2.0 + vOp.yy).r); rough = 0.45;` : ''}
       diffuseColor.rgb *= c;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec3 Nw = normalize(vWn); if (abs(Nw.y) > 0.6) Nw = normalize(Nw + vec3(bump.x, 0.0, bump.y) * 0.6);
+        ${SURF ? 'else Nw = normalize(Nw + normalize(vec3(-Nw.z, 0.0, Nw.x)) * bump.x + vec3(0.0, bump.y, 0.0)); Nw = normalize(Nw + eDir * eK * 0.85);' : ''}
         normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz); }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        if (gRoofK > 0.5) { float ro = roofOcc(vWp); reflectedLight.indirectDiffuse *= ro; reflectedLight.indirectSpecular *= ro; }
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * gateLamps(vWp, normalize(vWn)) * lampK;`);
+    // the complete state's own materials take its torches, its cool moon and the shaded faces' fill (complete-light.js)
+    if (COMPLETE_ONLY.includes(mode)) { Object.assign(sh.uniforms, torchU); sh.fragmentShader = completeLight(sh.fragmentShader, { fill: mode === 'plaster' ? 0.05 : 0 }); }
   };
-  m.customProgramCacheKey = () => 'gate-ground-' + mode;
+  if (params.edges) m.defines = { HAS_EDGE: 1 };
+  m.customProgramCacheKey = () => 'gate-ground-' + mode + (params.y0 != null ? '-' + params.y0 : '') + (params.edges ? '-e' : '');
   return m;
 }
 

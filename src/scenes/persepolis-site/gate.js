@@ -28,7 +28,8 @@ import { gateGroundMaterial, glassMaterial } from './gate-ground.js';
 import { columnParts } from './gate-column.js';
 import { sculpt } from './gate-sculpt.js';
 import { ruinJamb } from './gate-ruin.js';
-import { bullPrims, manBullPrims, doubleBullPrims, damage, mirrorZ } from './gate-figures.js';
+import { bullPrims, bullHead, manBullPrims, doubleBullPrims, damage, mirrorZ } from './gate-figures.js';
+import { crispJamb, cornice, completeGate, CG } from './complete-gate.js';
 
 // ------------------------------------------------------------------ the plan (terrace frame; PLAN.md part 2)
 export const GATE = {
@@ -93,13 +94,15 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const norm3 = (a) => { const l = Math.hypot(...a) || 1; return a.map((v) => v / l); };
 
-export function gate(M) {
-  const site = terraceGroup('gate'), R = rng(2486);
+// complete: the gate as built (complete-gate.js); false: as it stands today. One plan, one set of builders.
+export function gate(M, complete = false) {
+  const site = terraceGroup('gate'), R = rng(2486), Rc = rng(7101);
+  const fresh = complete;
   const G = GATE, cx = G.cx;
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
-  const mBlock = gateMaterial('block', { seed: 2.3 }), mCarve = gateMaterial('carve', { seed: 4.1, courses: COURSES.slice(2) }),
-    mCol = gateMaterial('column', { seed: 6.7, courses: [10.0, 10.12, 11.12, 12.52, 13.08, 13.46, 14.21, 14.86] }),
-    mInscr = gateMaterial('inscr', { seed: 8.2, params: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } });
+  const mBlock = gateMaterial('block', { seed: 2.3, fresh }), mCarve = gateMaterial('carve', { seed: 4.1, courses: COURSES.slice(2), fresh }),
+    mCol = gateMaterial('column', { seed: 6.7, courses: [10.0, 10.12, 11.12, 12.52, 13.08, 13.46, 14.21, 14.86], fresh }),
+    mInscr = gateMaterial('inscr', { seed: 8.2, fresh, params: { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } });
   const mGravel = gateGroundMaterial('gravel'), mMud = gateGroundMaterial('mud'), mDeck = gateGroundMaterial('deck'), mSteel = gateGroundMaterial('steel', { metalness: 0.6 });
 
   // ---------------------------------------------------------------- the jambs: ashlar courses, the tops as broken today
@@ -121,6 +124,10 @@ export function gate(M) {
   const jambs = { W: [new BB(), new BB()], E: [new BB(), new BB()] };
   for (const s of [1, -1]) {
     const zP = s * G.jIn, zO = s * G.jOut, k = s > 0 ? 1 : 0;
+    if (complete) {
+      // whole: every course to the lintel, crisp (the same course heights)
+      for (const [x0, x1] of [[G.xWo, G.xWi], [G.xEi, G.xEo]]) bid = crispJamb(blocks, { x0, x1, zP, zO, courses: COURSES }, bid, Rc);
+    } else {
     const w = { x0: G.xWo, x1: G.xWi, zP, zO, courses: COURSES, keep: keepW, bid0: bid, ruin: 1, seed: 301 + k,
       top: (x, inner) => step(x, TOPS['W' + k][inner ? 'inner' : 'outer']) };
     ruinJamb(jambs.W[1], { ...w, fine: false }); bid = ruinJamb(jambs.W[0], w);
@@ -129,6 +136,7 @@ export function gate(M) {
     const e = { x0: G.xEi, x1: G.xEo, zP, zO, courses: COURSES, keep: keepE, bid0: bid, ruin: 0.55, seed: 401 + k, lid: G.lintel,
       top: (x, inner) => step(x, TOPS['E' + k][inner ? 'inner' : 'outer']) };
     ruinJamb(jambs.E[1], { ...e, fine: false }); bid = ruinJamb(jambs.E[0], e);
+    }
     // the plinths under the colossi: standing out 1.6 m before the jamb, the bulls' hooves on them
     const zc = s * G.figZ, pw = G.plinthW / 2;
     blocks.box(G.xWfig - 0.2, G.xWo + 4.2, 0, G.plinth, zc - pw, zc + pw, bid++);
@@ -136,17 +144,33 @@ export function gate(M) {
   }
   // the east lintel, and the cornice block on the north jamb (torus, cavetto in steps, the top slab)
   const xl0 = G.xEo - 2.4;
+  if (complete) {
+    // both doorways' lintels through the jamb's whole depth, each crowned outside by its cornice
+    for (const [x0, x1, xf, dir] of [[G.xWo, G.xWi, G.xWo, -1], [G.xEi, G.xEo, G.xEo, 1]]) {
+      blocks.box(x0, x1, G.lintel, G.lintel + G.lintelT, -G.jOut, G.jOut, bid++);
+      bid = cornice(blocks, xf, dir, G.lintel + G.lintelT, -G.jOut, G.jOut, bid);
+    }
+  } else {
   blocks.box(xl0, G.xEo, G.lintel, G.lintel + G.lintelT, -G.jOut, G.jOut, bid++);
   { const y = G.lintel + G.lintelT, z0 = -G.jOut - 0.3, z1 = -G.jIn + 0.1;
     blocks.box(xl0 + 0.2, G.xEo + 0.1, y, y + 0.2, z0 + 0.15, z1, bid++);
     for (let k = 0; k < 4; k++) blocks.box(xl0 + 0.2, G.xEo + 0.12 + k * 0.09, y + 0.2 + k * 0.32, y + 0.52 + k * 0.32, z0 + 0.1 - k * 0.04, z1, bid++);
     blocks.box(xl0 + 0.1, G.xEo + 0.5, y + 1.48, y + 1.85, z0 - 0.08, z1 + 0.05, bid++); }
+  }
   // the floor of each passage: stone slabs between the jambs, and the south doorway's sill
   blocks.box(G.xWo - 0.2, G.xWi, -0.04, 0.04, -G.jIn, G.jIn, bid++);
   blocks.box(G.xEi, G.xEo + 0.2, -0.04, 0.04, -G.jIn, G.jIn, bid++);
   const sx0 = cx - G.sDoor / 2, sx1 = cx + G.sDoor / 2, zi = G.half, zo = G.zo;
   blocks.box(sx0, sx1, -0.05, 0.1, zi, zo, bid++);
   // the south doorway's jamb stumps (only the lower parts remain) and its pivot stones at the inner corners
+  if (complete) {
+    // whole: its jambs in courses to its lintel (lower than the west and east doorways: CG.lintelS), the lintel over
+    for (const [a, b] of [[sx0 - 1.8, sx0], [sx1, sx1 + 1.8]]) for (let i = 0; COURSES[i] < CG.lintelS - 0.01; i++) {
+      const zm = i % 2 ? zi + 2.1 : zo - 2.1;
+      blocks.box(a, b, COURSES[i], COURSES[i + 1], zi, zm, bid++, i ? 'ny' : ''); blocks.box(a, b, COURSES[i], COURSES[i + 1], zm, zo, bid++, i ? 'ny' : '');
+    }
+    blocks.box(sx0 - 1.8, sx1 + 1.8, CG.lintelS, CG.lintelS + 1.2, zi, zo, bid++);
+  } else
   for (const [a, b, h] of [[sx0 - 1.8, sx0, 1.35], [sx1, sx1 + 1.8, 1.05]]) {
     blocks.box(a, b, 0, h * 0.62, zi, zo, bid++);
     blocks.box(a + 0.1, b - 0.05, h * 0.62, h, zi + 0.3 + R() * 0.6, zo - 0.4 - R() * 1.5, bid++);
@@ -157,9 +181,10 @@ export function gate(M) {
   const bench = (x0, z0, x1, z1) => {
     const L = Math.hypot(x1 - x0, z1 - z0), ex = (x1 - x0) / L, ez = (z1 - z0) / L;
     for (let d = 0; d < L - 0.3;) {
-      const l = 0.9 + R() * 1.6, gap = R() < 0.4 ? 0.6 + R() * 2.5 : 0;
+      // complete: the bench whole along the wall, its slabs 1.2-1.8 m
+      const l = complete ? 1.2 + Rc() * 0.6 : 0.9 + R() * 1.6, gap = complete ? 0 : R() < 0.4 ? 0.6 + R() * 2.5 : 0;
       if (gap) { d += gap; continue; }
-      const a = d, b = Math.min(L, d + l), h = 0.52 - (R() < 0.3 ? R() * 0.25 : 0);
+      const a = d, b = Math.min(L, d + l), h = complete ? 0.52 : 0.52 - (R() < 0.3 ? R() * 0.25 : 0);
       const pa = [x0 + ex * a, z0 + ez * a], pb = [x0 + ex * b, z0 + ez * b], nx = -ez * 0.52, nz = ex * 0.52;
       blocks.box(Math.min(pa[0], pb[0], pa[0] + nx), Math.max(pa[0], pb[0], pa[0] + nx), 0, h, Math.min(pa[1], pb[1], pa[1] + nz), Math.max(pa[1], pb[1], pa[1] + nz), bid++);
       d = b + 0.02;
@@ -178,12 +203,27 @@ export function gate(M) {
     blocks.box(tx - a + t, tx + a - t, 0, 0.08, tz - b + t, tz + b - t, bid++);
     blocks.box(tx - a - 0.06, tx + a + 0.06, h, h + 0.1, tz - b - 0.06, tz - b + t, bid++); blocks.box(tx - a - 0.06, tx + a + 0.06, h, h + 0.1, tz + b - t, tz + b + 0.06, bid++); }
   // fallen pieces: a lintel's broken halves lying north of the forecourt, column drums and a volute unit in the room
+  if (!complete) {
   blocks.box(13.5, 17.6, 0, 1.6, -15.5, -13.7, bid++); blocks.box(17.9, 20.4, 0, 1.45, -15.6, -13.9, bid++);
   blocks.box(48.6, 49.6, 0, 0.92, -11.0, -10.0, bid++);
+  } else {
+    // the room's floor paved in stone slabs (the passages' slabs carried on), courses across the room
+    for (let x = G.xWi, i = 0; x < G.xEi - 0.01; i++) {
+      const lx = Math.min(G.xEi - x, 1.25);
+      for (let z = -zi + (i % 2 ? 0.45 : 0); z < zi - 0.01;) {
+        const z1 = Math.min(zi, z + 0.95), zz0 = Math.max(-zi, z);
+        blocks.quad([[x, 0.04, zz0], [x, 0.04, z1], [x + lx, 0.04, z1], [x + lx, 0.04, zz0]], [0, 1, 0], bid++);
+        z = z1;
+      }
+      x += lx;
+    }
+    // the walls, roof, ceiling, doors and braziers; the walls' stone socle goes into these blocks
+    bid = completeGate(site, G, blocks, bid);
+  }
   const jg = blocks.build();
   site.add(shadowy(new Mesh(jg, mBlock)));
   // the jambs' near and far meshes; the shadow map (drawn on demand) is redrawn when a doorway changes level
-  for (const [key, xc] of [['W', (G.xWo + G.xWi) / 2], ['E', (G.xEi + G.xEo) / 2]]) {
+  if (!complete) for (const [key, xc] of [['W', (G.xWo + G.xWi) / 2], ['E', (G.xEi + G.xEo) / 2]]) {
     const lod = new LOD(); lod.position.set(xc, 5, 0); site.add(lod);
     let last = -1;
     jambs[key].forEach((b, i) => {
@@ -211,13 +251,13 @@ export function gate(M) {
 
   // ---------------------------------------------------------------- the columns
   for (const c of G.cols) {
-    let parts = columnParts(c.top, c.id.charCodeAt(0) + c.id.charCodeAt(1));
+    let parts = columnParts(complete ? 'full' : c.top, c.id.charCodeAt(0) + c.id.charCodeAt(1));
     parts = parts.map((g) => (g.index ? g.toNonIndexed() : g));
     const geo = mergeGeometries(parts);
-    const m = shadowy(new Mesh(geo, mCol)); m.position.set(c.x, 0, c.z); m.rotation.y = R() * 0.3; site.add(m);
+    const m = shadowy(new Mesh(geo, mCol)); m.position.set(c.x, 0, c.z); m.rotation.y = complete ? 0 : R() * 0.3; site.add(m);
   }
   // a fallen drum lying by the NE base
-  { const d = new CylinderGeometry(0.62, 0.62, 1.55, 48, 1); d.rotateZ(Math.PI / 2); d.rotateY(0.4); d.translate(46.2, 0.6, -7.6);
+  if (!complete) { const d = new CylinderGeometry(0.62, 0.62, 1.55, 48, 1); d.rotateZ(Math.PI / 2); d.rotateY(0.4); d.translate(46.2, 0.6, -7.6);
     const af = [], ab = []; for (let i = 0; i < d.attributes.position.count; i++) { af.push(d.attributes.position.getY(i) + 20, 50, 1000, 100); ab.push(91); }
     d.setAttribute('aF', new Float32BufferAttribute(af, 4)); d.setAttribute('aB', new Float32BufferAttribute(ab, 1));
     site.add(shadowy(new Mesh(d, mCol))); }
@@ -234,10 +274,10 @@ export function gate(M) {
         const wallD = Math.min(Math.abs(Math.abs(z) - G.zo), Math.abs(Math.abs(z) - G.half), Math.abs(x - G.xWo), Math.abs(x - G.xEo), Math.abs(x - G.xWi), Math.abs(x - G.xEi));
         y += 0.09 * Math.max(0, 1 - wallD / 1.2);
         y *= Math.min(1, Math.max(0, (Math.abs(z) - 1.6) / 1.2));
-        P.setY(i, 0.03 + y); }
+        P.setY(i, complete ? 0.03 : 0.03 + y); }   // as built: the courtyard levelled
       q.computeVertexNormals(); }
     const m = new Mesh(mergeGeometries([g, a]), mGravel); m.receiveShadow = true; site.add(m); }
-  { // the footings of the lost walls: restored low, 1.0-1.2 m, niched on the outside
+  if (!complete) { // the footings of the lost walls: restored low, 1.0-1.2 m, niched on the outside
     const mb = new BB();
     // a stretch of footing eroded by the rain: in short lengths of uneven height, the top rounded back in two
     // steps from both faces, here and there a dip worn into it (photos from the S and SW: low, soft, uneven tops)
@@ -282,13 +322,13 @@ export function gate(M) {
   }
 
   // ---------------------------------------------------------------- today's fittings: the boardwalk, glass, posts
-  { const d = new BB();
+  if (!complete) { const d = new BB();
     d.box(7.6, G.xEo + 14, 0, 0.14, -1.5, 1.5);
     const m = new Mesh(d.build(), mDeck); m.receiveShadow = true; site.add(m);
     // the branch south through the south doorway toward the Apadana: built along x, turned to run along +z
     const d2 = new BB(); d2.box(0, 44, 0, 0.14, -1.5, 1.5);
     const m2 = new Mesh(d2.build(), mDeck); m2.rotation.y = -Math.PI / 2; m2.position.set(cx, 0.001, 1.5); m2.receiveShadow = true; site.add(m2); }
-  { // glass screens round each colossus's plinth: along the passage, across the front, back along the outside
+  if (!complete) { // glass screens round each colossus's plinth: along the passage, across the front, back along the outside
     const panes = [], posts = [];
     for (const s of [1, -1]) for (const w of [-1, 1]) {
       const xf = w < 0 ? G.xWfig - 0.55 : G.xEfig + 0.55, xb = w < 0 ? G.xWo + 4.4 : G.xEo - 4.4, zIn = s * 1.75, zOut = s * (G.jOut + 0.45);
@@ -319,35 +359,56 @@ export function gate(M) {
     LAMPS.push([[G.xEo + 9, 0.3, s * 4.5], [G.xEo - 1, 9.5, s * 3.0], 120, 0.86]);
   }
   LAMPS.push([[24, 0.2, 0], [24, 5, 0], 14, 0.2], [[53.7, 0.2, 0], [53.7, 5, 0], 14, 0.2]);
+  if (complete) LAMPS.length = 0;   // no floodlights as built: the braziers (complete-gate.js) hold the lamp slots
   for (const c of G.cols) if (c.top !== 'base') { const dx = Math.sign(cx - c.x) * 1.6, dz = Math.sign(-c.z) * 1.6; LAMPS.push([[c.x + dx, 0.25, c.z + dz], [c.x, 13, c.z], 150, 0.93]); }
   LAMPS.slice(0, GLAMPS).forEach(([p, a, pw, cone], i) => {
     const P = toSite(...p), A = toSite(...a), D = A.clone().sub(P).normalize();
     gateLampU.gLampP.value[i].set(P.x, P.y, P.z, pw); gateLampU.gLampD.value[i].set(D.x, D.y, D.z, cone);
   });
-  { // the fittings: low housings on the ground
+  if (!complete) { // the fittings: low housings on the ground
     const hm = new MeshBasicMaterial({ color: 0x2a2a2a }), h = new InstancedMesh(new BoxGeometry(0.3, 0.12, 0.24).translate(0, 0.06, 0), hm, LAMPS.length), o = new Object3D();
     LAMPS.forEach(([p], i) => { o.position.set(p[0], 0, p[2]); o.updateMatrix(); h.setMatrixAt(i, o.matrix); }); site.add(h);
     h.onBeforeRender = () => { const k = lampU.lampK.value; hm.color.setScalar(0.16 - 0.08 * k); }; }   // dark housings at night: the glow is in the beam, not the box
 
   // ---------------------------------------------------------------- the colossi (sculpted in workers), near and far
   const figs = [];
-  const addFig = (prims, pos, rotY, clip, bounds, noise, nearCell = 0.05) => {
+  // head (complete only): { xs, ys, cell, dist } splits the near figure at x = xs, y = ys (both on the near grid) into
+  // the body (y < ys, and y > ys behind xs) and the head in front, which gets a second, finer mesh shown within dist
+  // metres; the fine head starts one fine cell inside the body so its edge covers the seam
+  const addFig = (prims, pos, rotY, clip, bounds, noise, nearCell = 0.05, head = null) => {
     const lod = new LOD(); lod.position.set(...pos); lod.rotation.y = rotY; site.add(lod);
-    const job = (cell, nz, cl) => ({ prims, cell, clip: cl ? clip : null, bounds, noise: nz, joints: JOINTS, vj: nz ? VJ : null });
-    figs.push({ lod, far: job(0.13, 0, true), near: job(nearCell, noise, true) });
+    const job = (cell, nz, cl, bd = bounds) => ({ prims, cell, clip: cl ? clip : null, bounds: bd, noise: nz, joints: JOINTS, vj: nz ? VJ : null, ...(head ? { margin: 0.1, quiet: [head.xs + 0.3, head.ys + 0.3], crisp: true } : {}) });
+    if (!head) { figs.push({ lod, far: job(0.13, 0, true), near: job(nearCell, noise, true) }); return; }
+    const [X0, Y0, Z0, X1, Y1, Z1] = bounds, { xs, ys, cell, dist } = head;
+    figs.push({ lod, far: job(0.13, 0, true), dist,
+      near: [job(nearCell, noise, true, [X0, Y0, Z0, X1, ys, Z1]), job(nearCell, noise, true, [X0, ys, Z0, xs, Y1, Z1]), job(nearCell, noise, true, [xs, ys, Z0, X1, Y1, Z1])],
+      fine: job(cell, noise, true, [xs - cell, ys - cell, Z0, X1, Y1, Z1]) });
   };
   const cz = G.figZ - G.jIn;   // the jamb's passage face in the figure's frame
   const clipFor = (mir) => (mir ? [-6.58, -1.98, -cz, -1.62, 19.98, 1.42] : [-6.58, -1.98, -1.42, -1.62, 19.98, cz]);
   const bB = [-5.25, -0.05, -1.3, 1.35, 5.62, 1.3], mB = [-5.45, -0.05, -1.3, 1.35, 6.75, 1.3];
   // west: the figures look west (+x of the figure = -tx); the south one's passage side (+z) faces the axis as it is,
   // the north one is mirrored
-  addFig([...bullPrims(), ...damage('bull', 0)], [G.xWfig, G.plinth, G.figZ], Math.PI, clipFor(false), bB, 0.016);
-  addFig(mirrorZ([...bullPrims(), ...damage('bull', 1)]), [G.xWfig, G.plinth, -G.figZ], Math.PI, clipFor(true), bB, 0.016);
+  // complete: whole, the bulls with their faces, horns and ears (bullHead), nothing broken; the stone smoother
+  const bull = (w) => (complete ? [...bullPrims(), ...bullHead()] : [...bullPrims(), ...damage('bull', w)]);
+  const man = (w) => (complete ? manBullPrims(true) : [...manBullPrims(), ...damage('man', w)]);
+  const nz = complete ? 0.007 : 0.016;
+  // complete: room for the horns and the muzzle, and the heads' finer mesh close up (the split on the 0.2 m block grid)
+  const bBc = complete ? [-5.25, -0.05, -1.3, 1.55, 5.75, 1.3] : bB;
+  const hB = complete ? { xs: -1.45, ys: 3.35, cell: 0.02, dist: 12 } : null, hM = complete ? { xs: -0.85, ys: 2.75, cell: 0.02, dist: 12 } : null;
+  addFig(bull(0), [G.xWfig, G.plinth, G.figZ], Math.PI, clipFor(false), bBc, nz, 0.05, hB);
+  addFig(mirrorZ(bull(1)), [G.xWfig, G.plinth, -G.figZ], Math.PI, clipFor(true), bBc, nz, 0.05, hB);
   // east: the figures look east; the north one as it is, the south one mirrored
-  addFig([...manBullPrims(), ...damage('man', 0)], [G.xEfig, G.plinth, -G.figZ], 0, clipFor(false), mB, 0.016);
-  addFig(mirrorZ([...manBullPrims(), ...damage('man', 1)]), [G.xEfig, G.plinth, G.figZ], 0, clipFor(true), mB, 0.016);
+  addFig(man(0), [G.xEfig, G.plinth, -G.figZ], 0, clipFor(false), mB, nz, 0.05, hM);
+  addFig(mirrorZ(man(1)), [G.xEfig, G.plinth, G.figZ], 0, clipFor(true), mB, nz, 0.05, hM);
+  // complete: the double bulls on all four columns, square to the room (their saddles carry the main beams)
+  if (complete) for (const c of G.cols) {
+    const lod = new LOD(); lod.position.set(c.x, 14.86, c.z); site.add(lod);
+    const db = doubleBullPrims(), bnd = [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7];
+    figs.push({ lod, far: { prims: db, cell: 0.12, bounds: bnd, noise: 0 }, near: { prims: db, cell: 0.045, bounds: bnd, noise: 0.004 } });
+  }
   // the double bulls on the SE column, and the battered capital lying on the east lintel's south end
-  { const se = G.cols.find((c) => c.id === 'SE');
+  if (!complete) { const se = G.cols.find((c) => c.id === 'SE');
     const lod = new LOD(); lod.position.set(se.x, 14.86, se.z); lod.rotation.y = 0.12; site.add(lod);
     const db = [...doubleBullPrims(), { t: 'ell', c: [-1.15, 1.45, 0.1], r: [0.25, 0.3, 0.3], op: 's', k: 0.03, rough: 0.04, rf: 6, reg: 9 }];
     figs.push({ lod, far: { prims: db, cell: 0.12, bounds: [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7], noise: 0 }, near: { prims: db, cell: 0.045, bounds: [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7], noise: 0.006 } });
@@ -358,8 +419,27 @@ export function gate(M) {
   let shadowDirty = false;
   const flagShadow = (renderer) => { if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; } };
   const mk = (geo) => { const m = shadowy(new Mesh(geo, mCarve)); m.onBeforeRender = flagShadow; return m; };
+  const tally = (g) => { site.userData.tris = (site.userData.tris || 0) + g.index.count / 3; };
+  // a split figure's near level is a group of its body and head meshes; its close level shares the body's geometry
+  const nearOf = (f) => (Array.isArray(f.near)
+    ? Promise.all(f.near.map(sculpt)).then((gs) => { const grp = new Group(); gs.forEach((g) => { grp.add(mk(g)); tally(g); }); f.body = gs.slice(0, 2); f.lod.addLevel(grp, 0); shadowDirty = true; })
+    : sculpt(f.near).then((g) => { f.lod.addLevel(mk(g), 0); shadowDirty = true; tally(g); }));
+  // the fine head is made only once the camera first comes within twice its distance (a walk up to the gate), so the
+  // views from the plain and the stair pay nothing for it; userData.fine counts those asked for and those arrived
+  const fine = site.userData.fine = { asked: 0, done: 0 }, wp = new Vector3();
+  const fineOf = (f) => {
+    if (!f.fine) return;
+    const ask = (renderer, scene, cam) => {
+      if (f.asked || cam.position.distanceTo(f.lod.getWorldPosition(wp)) > f.dist * 2) return;
+      f.asked = true; fine.asked++;
+      sculpt(f.fine).then((g) => {
+        const grp = new Group(); f.body.forEach((b) => grp.add(mk(b))); grp.add(mk(g)); tally(g);
+        f.lod.levels.find((l) => l.distance === 0).distance = f.dist; f.lod.addLevel(grp, 0); shadowDirty = true; fine.done++; });
+    };
+    f.lod.levels.forEach((l) => l.object.traverse((m) => { if (m.isMesh) { const o = m.onBeforeRender; m.onBeforeRender = (...a) => { o.apply(m, a); ask(...a); }; } }));
+  };
   site.userData.ready = Promise.all(figs.map((f) => sculpt(f.far).then((g) => { f.lod.addLevel(mk(g), 70); shadowDirty = true; return f; })))
-    .then(() => Promise.all(figs.map((f) => sculpt(f.near).then((g) => { f.lod.addLevel(mk(g), 0); shadowDirty = true; site.userData.tris = (site.userData.tris || 0) + g.index.count / 3; }))))
-    .then(() => { site.userData.figuresDone = true; });
+    .then(() => Promise.all(figs.map(nearOf)))
+    .then(() => { figs.forEach(fineOf); site.userData.figuresDone = true; });
   return site;
 }

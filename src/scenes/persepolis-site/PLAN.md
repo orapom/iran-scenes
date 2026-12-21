@@ -151,3 +151,44 @@ from every side (open image collections, site photo libraries, travel photo sets
 
 Terrace top (frame.js `topH`): from part 3 the courtyards north and east of the Apadana are at y 0 (they were a
 ramp to 2.6), the west forecourt, the platform's footprint and the south at 2.6.
+
+## Complete west
+
+The complete state ("as built", `?era=complete`) of the west front, the Great Stairway and the Gate of All Nations.
+Each part is built by the same functions as today's ruin from one plan, with `complete = true`: terrace.js, stair.js,
+ground.js, gate.js, plus complete-parapet.js (whole merlon runs, fresh cut stone) and complete-gate.js (what the ruin
+no longer has). Grades: **M** measured (report, satellite, today's stones), **T** excavated trace (footings, sockets,
+fallen pieces), **A** reconstruction by analogy (mainstream published reconstructions, other Achaemenid buildings),
+low confidence where it says so. References were looked at only; no geometry or image taken from them.
+
+| Choice | Value | Grade, what it rests on |
+|---|---|---|
+| Terrace wall | today's courses whole, no fallen or set-back top blocks, no modern repairs, clamp sockets covered | M (today's courses), T |
+| Terrace parapet | stepped four-tier merlons on a coping along every built edge (not against the mountain), ≈ 0.95 m pitch | T (merlons fallen at the wall foot, restored ones by the stair), A (spacing as the stair's) |
+| Great Stairway | 2 × (63 + 48) steps sharp-nosed; outer and inner parapets whole, a merlon every ≈ 0.95 m; runs along the top landing | M (steps, parapet thickness), T (restored merlons) |
+| Modern things gone | rails, timber step covers, plaza paving, shelter, signs, lamp masts, floodlights, boardwalk, glass, visitors, trees, the town and roads | — |
+| Plain | the land as today's model without the road, gravel and paving; the approach a beaten earth track | A |
+| Stone | the same grey limestone fresh from the chisel: no crust, flaking, rust or runs; joints hairline | A (sheltered surfaces and excavated blocks) |
+| Gate plan | as today's (PLAN Part 2): 24.75 m square room, walls 4.9 m, doorways W/E 4.5 m wide, S 5.125 m | M |
+| Jambs | whole in today's course heights up to the lintel at 11.77 m, the lintel through the jamb's depth | M (the east lintel in place) |
+| Cornice | torus, three-step cavetto and top slab over the W and E doorways outside | T (the block on the east doorway's north jamb) |
+| South doorway | jambs whole to a lintel at 8.2 m | **A, low**: its height is not preserved; set lower than W/E as a secondary door |
+| Walls | mud brick to the roof (17.8 m); outside, 1.6 m bays with every other one a 0.45 m niche, as the footings, from the plinth to 15.4 m; no windows (the plan shows none, only the three doorways) | T (footings, niches, plan), A (height) |
+| Plaster colour (pass 2) | outside a lime-white coat (warm off-white) over the mud plaster, thinner in patches where the buff shows; inside the hall red ochre over the white | **T/A, low**: painted plaster from Persepolis analysed in museum collections: a white layer, then red (hematite/ochre) paint, clay-bound; red-painted lime floors; the Treasury's walls painted likewise; Pasargadae plaster greyish green. Find-spots not recorded, so which walls were red is not known: here only the hall's inside |
+| Plaster surface (pass 2) | hand-laid: waviness over metres and trowel sweeps (normal only), faint runs under the parapet, mud splashed up the foot, arrises softened and worn to the buff (only convex arrises: the builder knows them) | A (mud-plastered walls in the region, mainstream reconstructions) |
+| Batter (pass 2) | outer faces lean in 1.2 % (0.21 m over 17.8 m), inner faces plumb; the stone jambs stay plumb, standing a little proud higher up | **A, low**: usual in thick mud-brick walls; not measurable at the gate |
+| Plinth (pass 2) | the plaster thickened 5 cm from the socle to 1.3 m round the outside; the stone socle 0.62 m, 8 cm proud | A (the footings' stone base course), T (socle) |
+| Roof | flat: main beams in the double bulls' saddles along the room's z, joists across, planks at 16.9 m, earth to 17.8 m; parapet 0.95 m with stepped merlons 1.35 m | M (column height 16.66), A (timber layout, parapet) |
+| Glazed frieze | rosettes, white and yellow on turquoise, between yellow bands, under the parapet, round all four faces; pass 2: laid as bricks 33 cm long in 8 courses (running bond), each brick its own tone and gloss, the design slipping a little at the joints | **A, low**: by analogy with the glazed bricks of Susa (brick size, design painted across the joints); glazed brick fragments from Persepolis exist in museum collections |
+| Columns | all four whole with their double-bull capitals, square to the room | M (the SE one re-erected whole) |
+| Colossi | the west bulls with face, muzzle, eyes, ears and horns (hoof to horn tip 5.5 m, horns 2.3 m apart); the man-bulls with faces, crowns and wings unbroken | M (report reconstruction sizes), A (head forms after the bull capitals) |
+| Doors | two timber leaves per doorway on pivots in the stone sockets at the inner corners, standing open into the room, bronze bands | T (the pivot stones), A (leaves, bands) |
+| Floor and bench | stone slabs in the room as in the passages; the bench whole along the walls; the stepped stone at the north wall | T (bench and passage slabs), A (room paving: mainstream reads stone or hard plaster) |
+| Avenue east | its walls to 6.2 m, plastered, merlons on top | **A, low** |
+| Night | no floodlights: 8 bronze braziers (4 before the colossi, 4 in the room), a small warm flickering light | A |
+| Torches (pass 2) | 15 bronze cressets on 2.5 m timber poles: 2 at the stair's bottom landing, 1 on each middle landing, 2 on the top landing, 9 behind the west front's parapet about 25 m apart; light reaching about 16 m (complete-light.js) | **A, low**: no fitting survives and the reliefs show none; a guarded gate and stair would have had fire at night |
+| Moonlight (pass 2) | by night the complete state's materials fade toward a cool grey (night vision) with a cool fill from the moonlit sky, so the plaster and stone read grey-blue, not brown; the torches stay warm | — |
+| Shaded faces by day (pass 2) | the fresh stone takes the sky's and the sunlit plain's fill on faces turned from the sun: the front's shaded returns ≈ half the lit face, as in photos (were near black) | M (photos of the west front's returns) |
+| Proportions check (pass 2) | today's model seen from the photo cm-gate-front's spot puts the man-bulls' crowns at 0.82 of the lintel's height, the photo 0.83; bulls, lintel (11.77 m) and walls kept | M |
+| Light in the room | the sky reaches in through the doorways only (gate materials' roof shade) | — |
+| People | none in the complete state yet | — |

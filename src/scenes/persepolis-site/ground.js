@@ -3,6 +3,7 @@
 // slabs in front of the stairway with the avenue coming in from the west on its axis, the rising spur north of the
 // terrace, and Kuh-e Rahmat behind it: bare grey-tan limestone in beds dipping gently, ledges and gullies, scree
 // fans at its foot. Terrace frame for the near ground (5 m grid), site frame for the far land (30 m grid).
+import { completeLight, torchU } from './complete-light.js';
 import { Mesh, MeshStandardMaterial, Group, InstancedMesh, Object3D, IcosahedronGeometry, MathUtils, Color } from 'three';
 import { GB } from './geo.js';
 import { ST, terraceGroup, inside, edgeDist, toTerrace } from './frame.js';
@@ -51,7 +52,7 @@ const demSlope = (x, z) => Math.hypot(demH(x + 40, z) - demH(x - 40, z), demH(x,
 // where the mountain's slope leaves the plain (terrace frame): east of the terrace, swinging west north of it
 const foot = (tz) => 288 + 30 * (fbm(nC, tz / 160, 2.3, 3) - 0.5) + (tz < -60 ? (tz + 60) * 0.95 : 0) + (tz > 360 ? (tz - 360) * 0.4 : 0);
 // the land's height, terrace frame
-export function landH(x, z) {
+export function landH(x, z, complete = false) {
   let h = ST.yPlain + (x + 8) * 0.0035 + (fbm(nA, x / 90, z / 90, 4) - 0.5) * 0.7;
   h += SS(-z, 72, 128) * (8.5 + 3 * fbm(nB, x / 60, z / 60, 3)) * SS(x, -70, 15) + SS(-z, 128, 300) * (6 + 5 * fbm(nB, x / 120, z / 120, 3)) * SS(x, -120, 40);    // the spur north of the terrace
   const d = x - foot(z);
@@ -72,16 +73,21 @@ export function landH(x, z) {
   }
   { const R2 = Math.hypot(x + 2500, z * 0.8), rim = SS(R2, 9000, 14000);                   // the ranges round the plain, far off
     if (rim > 0) h += rim * (500 + 700 * ridged(nA, x / 2600, z / 2600, 3)) * (0.6 + 0.4 * fbm(nB, x / 5000, z / 5000, 2)); }
+  if (complete) {
+    const apron = (1 - SS(Math.abs(z), 12, 35)) * SS(x, -80, -15);
+    return h + (ST.yPlain - h) * apron;
+  }
   { const w = 1 - SS(gravelD(x, z), -2, 4); if (w > 0) h += (ST.yPlain - 0.05 + (h - ST.yPlain) * 0.03 - h) * w; }   // the gravel lies flat, its edge eased into the loam
   if (inPave(x, z, 3)) h = Math.min(h, ST.yPlain - 0.06);
   return h;
 }
 
 // ------------------------------------------------------------------ the ground material: loam, scrub, rock, slabs
-export function groundMaterial(mode) {
+export function groundMaterial(mode, complete = false) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: mode !== 'pave' });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, lampU, { nTex: { value: noiseTex() } });
+    if (complete) { sh.uniforms.lampK = { value: 0 }; Object.assign(sh.uniforms, torchU); }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -245,6 +251,12 @@ export function groundMaterial(mode) {
         fc = mix(fc, vec3(0.3, 0.28, 0.22), (1.0 - smoothstep(0.6, 0.6 + fw * 1.5, ed)) * 0.6);
         col = mix(col, fc, farm * 0.9);
       }
+      #ifdef ANCIENT_PLAIN
+      float gravK = 0.0;
+      float way = abs(tp.y + 1.25 * sin(tp.x * 0.027)) + (b.g - 0.5) * 3.0;
+      float pathK = (1.0 - smoothstep(4.0, 7.0, way)) * smoothstep(-360.0, -185.0, tp.x) * (1.0 - step(-7.5, tp.x));
+      col = mix(col, vec3(0.50, 0.395, 0.26) * k, pathK * 0.68);
+      #else
       float road = (1.0 - smoothstep(4.0, 4.0 + fw, abs(tp.x + 440.0))) * (1.0 - rock);
       road = max(road, (1.0 - smoothstep(3.5, 3.5 + fw, abs(tp.y - 0.0))) * step(tp.x, -420.0) * smoothstep(-6000.0, -5000.0, tp.x));
       col = mix(col, vec3(0.17, 0.17, 0.17) * (0.9 + 0.2 * c.r), road);
@@ -318,13 +330,17 @@ export function groundMaterial(mode) {
           gc = mix(gc, vec3(0.6, 0.59, 0.56) * (0.9 + 0.2 * c.g), strip * 0.8 * (1.0 - step(-7.5, tp.y) * step(tp.y, 13.5)));
           col = mix(col, gc, gv);
         } }
+      #endif
       diffuseColor.rgb = col;`}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       ${mode === 'pave' ? '' : 'if (rockK > 0.0) normal = normalize(mix(normal, normalize((viewMatrix * vec4(rockNw, 0.0)).xyz), rockK));'}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * washAt(vWp, normal) * lampK${mode === 'pave' ? '' : ' * (1.0 + 0.7 * gravK)'};`);
+    // the complete state: its torches, the cool moon (complete-light.js)
+    if (complete) sh.fragmentShader = completeLight(sh.fragmentShader, { moon: 0.04 });
   };
-  m.customProgramCacheKey = () => 'pss-ground-' + mode;
+  if (complete) m.defines.ANCIENT_PLAIN = 1;
+  m.customProgramCacheKey = () => 'pss-ground-' + mode + (complete ? '-plain' : '');
   return m;
 }
 
@@ -339,9 +355,9 @@ function landColor(x, z, h) {
   return [Math.pow(r * k, 2.2) * 1.45, Math.pow(g * k, 2.2) * 1.45, Math.pow(b * k, 2.2) * 1.45];
 }
 
-export function ground() {
+export function ground(complete = false) {
   const out = new Group(); out.name = 'ground';
-  const soil = groundMaterial('soil');
+  const soil = groundMaterial('soil', complete);
   // near land, terrace frame, 5 m grid (finer, 2.5 m, within 120 m of the west front)
   const near = terraceGroup('near-land');
   {
@@ -349,38 +365,40 @@ export function ground() {
     const xs = [], zs = [];
     for (let x = X0; x <= X1; x += (x > -130 && x < 60) ? 2.5 : 5) xs.push(x);
     for (let z = Z0; z <= Z1; z += (z > -200 && z < 120) ? 2.5 : 5) zs.push(z);
-    const H = (x, z) => inside(x, z) && edgeDist(x, z) > 0.5 ? -16 : landH(x, z);
+    const H = (x, z) => complete ? landH(x, z, true) : inside(x, z) && edgeDist(x, z) > 0.5 ? -16 : landH(x, z);
     const g = new GB([['color', 3]]);
     const hs = zs.map((z) => xs.map((x) => H(x, z)));
     for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
       const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1];
       if (inside((x0 + x1) / 2, (z0 + z1) / 2) && edgeDist((x0 + x1) / 2, (z0 + z1) / 2) > 6) continue; // under the terrace
-      if (inPave((x0 + x1) / 2, (z0 + z1) / 2, -1)) continue;                                          // under the paving
+      if (!complete && inPave((x0 + x1) / 2, (z0 + z1) / 2, -1)) continue;                                          // under the paving
       const p = (ii, jj) => [xs[ii], hs[jj][ii], zs[jj]], c = (ii, jj) => ({ color: landColor(xs[ii], zs[jj], hs[jj][ii]) });
       g.quad(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), null, c(i, j + 1), c(i + 1, j + 1), c(i + 1, j), c(i, j));
     }
     const geo = g.build(); smoothNormals(geo);
     const m = new Mesh(geo, soil); m.receiveShadow = true; near.add(m);
     // the plaza and the avenue
-    const gp = new GB();
-    const pave = (A) => gp.quad([A.x0, ST.yPlain, A.z1], [A.x1, ST.yPlain, A.z1], [A.x1, ST.yPlain, A.z0], [A.x0, ST.yPlain, A.z0]);
-    pave(PLAZA); pave(AVENUE);
-    // kerbs round the paving
-    for (const A of [PLAZA, AVENUE]) {
-      gp.quad([A.x0, ST.yPlain - 0.25, A.z0], [A.x1, ST.yPlain - 0.25, A.z0], [A.x1, ST.yPlain, A.z0], [A.x0, ST.yPlain, A.z0], [0, 0, -1]);
-      gp.quad([A.x1, ST.yPlain - 0.25, A.z1], [A.x0, ST.yPlain - 0.25, A.z1], [A.x0, ST.yPlain, A.z1], [A.x1, ST.yPlain, A.z1], [0, 0, 1]);
+    if (!complete) {
+      const gp = new GB();
+      const pave = (A) => gp.quad([A.x0, ST.yPlain, A.z1], [A.x1, ST.yPlain, A.z1], [A.x1, ST.yPlain, A.z0], [A.x0, ST.yPlain, A.z0]);
+      pave(PLAZA); pave(AVENUE);
+      // kerbs round the paving
+      for (const A of [PLAZA, AVENUE]) {
+        gp.quad([A.x0, ST.yPlain - 0.25, A.z0], [A.x1, ST.yPlain - 0.25, A.z0], [A.x1, ST.yPlain, A.z0], [A.x0, ST.yPlain, A.z0], [0, 0, -1]);
+        gp.quad([A.x1, ST.yPlain - 0.25, A.z1], [A.x0, ST.yPlain - 0.25, A.z1], [A.x0, ST.yPlain, A.z1], [A.x1, ST.yPlain, A.z1], [0, 0, 1]);
+      }
+      const pm = new Mesh(gp.build(), groundMaterial('pave')); pm.receiveShadow = true; near.add(pm);
     }
-    const pm = new Mesh(gp.build(), groundMaterial('pave')); pm.receiveShadow = true; near.add(pm);
     // thorn scrub and dry grass clumps on the plain
     const R = rng(77), o = new Object3D(), bush = new IcosahedronGeometry(1, 0);   // 20 faces: the clumps are small and flat-shaded
     { const p = bush.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.75 + 0.5 * Math.abs(Math.sin(p.getX(i) * 7.1 + p.getZ(i) * 5.3)); p.setXYZ(i, p.getX(i) * k, Math.max(-0.2, p.getY(i)) * k * 0.7, p.getZ(i) * k); } bush.computeVertexNormals(); }
     const spots = [];
     for (let i = 0; i < 9000; i++) {
       const x = -300 + R() * 640, z = -380 + R() * 760;
-      if (inside(x, z) || edgeDist(x, z) < 3 || inPave(x, z, 2) || x > foot(z) + 200) continue;
-      if (edgeDist(x, z) < 30 || inGravel(x, z)) continue;   // none against the wall or on the gravel
+      if (inside(x, z) || edgeDist(x, z) < 3 || (!complete && inPave(x, z, 2)) || x > foot(z) + 200) continue;
+      if (complete ? Math.abs(z) < 8 || edgeDist(x, z) < 30 : edgeDist(x, z) < 30 || inGravel(x, z)) continue;   // none against the wall or on the gravel
       if (fbm(nB, x / 25, z / 25, 2) < 0.42 + 0.1 * R()) continue;
-      spots.push([x, landH(x, z) - 0.03, z, 0.1 + R() * R() * 0.32]);
+      spots.push([x, landH(x, z, complete) - 0.03, z, 0.1 + R() * R() * 0.32]);
     }
     const bm = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true });
     const im = new InstancedMesh(bush, bm, spots.length);

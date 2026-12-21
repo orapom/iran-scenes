@@ -80,18 +80,20 @@ function workerMain() {
     let d = 1e9, best = 1e9, reg = 0;
     for (let i = 0; i < U.length; i++) { const P = U[i], di = dist(P, x, y, z); d = smin(d, di, P.k || 0); if (di < best) { best = di; reg = P.reg || 0; } }
     for (let i = 0; i < S.length; i++) { const P = S[i], ds = -dist(P, x, y, z), nd = smax(d, ds, P.k || 0); if (ds > d - 0.02) reg = P.reg ?? 9; d = nd; }
-    if (job.noise) d += job.noise * (vnoise(x * 2.3, y * 2.3, z * 2.3) * 1.6 + vnoise(x * 7.1 + 3, y * 7.1, z * 7.1) * 0.6 + vnoise(x * 19 + 1, y * 19, z * 19) * 0.25);
+    // quiet: [x, y] past which (the carved head) the weathering noise falls to a quarter, so curls and lids keep their edges
+    if (job.noise) d += job.noise * (job.quiet ? 1 - 0.75 * Math.min(1, Math.max(0, Math.min(x - job.quiet[0], y - job.quiet[1]) / 0.3)) : 1) * (vnoise(x * 2.3, y * 2.3, z * 2.3) * 1.6 + vnoise(x * 7.1 + 3, y * 7.1, z * 7.1) * 0.6 + vnoise(x * 19 + 1, y * 19, z * 19) * 0.25);
     // the jamb's course joints running through the figure: a hairline, opened up and chipped along its edges in
     // places (blocks' arrises lost), cut only into the skin so the courses stay one stone
     if (job.joints) for (let i = 0; i < job.joints.length; i++) {
       const yj = job.joints[i], dy = Math.abs(y - yj); if (dy > 0.2) continue;
-      const w = 0.006 + 0.045 * Math.max(0, vnoise(x * 1.6 + i * 7, yj, z * 1.6) * 2.2 - 0.35) + 0.015 * Math.max(0, vnoise(x * 6, y * 2, z * 6));
+      // crisp (as built): a tight joint, no arrises lost
+      const w = job.crisp ? 0.003 : 0.006 + 0.045 * Math.max(0, vnoise(x * 1.6 + i * 7, yj, z * 1.6) * 2.2 - 0.35) + 0.015 * Math.max(0, vnoise(x * 6, y * 2, z * 6));
       d = Math.max(d, Math.min(w - dy, d + 0.06));
     }
     if (job.vj) for (let i = 0; i < job.vj.length; i++) {
       const [ya, yb, xj] = job.vj[i]; if (y < ya - 0.05 || y > yb + 0.05) continue;
       const dx = Math.abs(x - xj); if (dx > 0.2) continue;
-      const w = 0.008 + 0.06 * Math.max(0, vnoise(y * 1.8 + i * 3, z * 1.8, xj) * 2.2 - 0.3);
+      const w = job.crisp ? 0.003 : 0.008 + 0.06 * Math.max(0, vnoise(y * 1.8 + i * 3, z * 1.8, xj) * 2.2 - 0.3);
       d = Math.max(d, Math.min(w - dx, d + 0.1));
     }
     let cut = 0;
@@ -113,7 +115,9 @@ function workerMain() {
     const ev = new Int32Array(12);
     for (let K = 0; K < bz; K++) for (let J = 0; J < by; J++) for (let I = 0; I < bx; I++) {
       const cx = X0 + (I + 0.5) * bs, cy = Y0 + (J + 0.5) * bs, cz = Z0 + (K + 0.5) * bs;
-      const U = cand(Uall, cx, cy, cz, bhd + 0.4), S = cand(Sall, cx, cy, cz, bhd + 0.4);
+      // margin: how far past a block the solids are gathered; each solid's radius already holds its blend, so 0.1 is
+      // enough for the surface (the complete heads, ~1000 small solids each, use it; the rest keep 0.4)
+      const mg = job.margin ?? 0.4, U = cand(Uall, cx, cy, cz, bhd + mg), S = cand(Sall, cx, cy, cz, bhd + mg);
       if (!U.length) { continue; }
       const dc = field(job, U, S, cx, cy, cz, null);
       if (Math.abs(dc) > bhd * 1.6 + 0.04) {

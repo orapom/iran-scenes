@@ -7,6 +7,7 @@
 // steel posts and a rope up each flight, a steel rail along the top of the niche, merlon fragments by the wall.
 // Near: every step; far (LOD): each flight as one ramp. Terrace frame, returned in the site frame.
 import { Mesh, InstancedMesh, LOD, Group, Object3D, BoxGeometry, CanvasTexture, SRGBColorSpace, RepeatWrapping, CylinderGeometry, Vector3 } from 'three';
+import { parapetRun } from './complete-parapet.js';
 import { GB, merlon } from './geo.js';
 import { ST, terraceGroup } from './frame.js';
 import { litMaterial } from './stone.js';
@@ -41,14 +42,14 @@ function woodTex() {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
-export function greatStairway(M) {
+export function greatStairway(M, complete = false) {
   const site = terraceGroup('great-stairway'), R = rng(1953);
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
 
   // ------------------------------------------------------------------ the steps (near) and the ramps (far)
   const near = new Group(), far = new Group();
   {
-    const gb = new GB([['aStep', 2]]), gf = new GB([['aStep', 2]]), COLS = 14;
+    const gb = new GB([['aStep', 2]]), gf = new GB([['aStep', 2]]), COLS = complete ? 1 : 14;
     for (const F of FLIGHTS) {
       const zs = (s, zr) => zr + F.dz * s;
       for (let k = 0; k < F.n; k++) {
@@ -56,6 +57,10 @@ export function greatStairway(M) {
         const tl = last ? 0.08 : TR, stepWear = 0.75 + 0.5 * R();
         const prof = []; // per column: [s, y, ns, ny] points
         for (let i = 0; i <= COLS; i++) {
+          if (complete) {
+            prof.push({ a: i * W, P: [[0, yl, -1, 0], [0, yh, -1, 0], [0, yh, 0, 1], [tl, yh, 0, 1]] });
+            continue;
+          }
           const a = i / COLS * W, wear = Math.min(1, (0.25 + 0.75 * sstep(0.3, 2.0, a) * sstep(0.3, 2.0, W - a)) * stepWear);
           const ch = R() < 0.12 ? 0.02 + R() * 0.05 : 0, r = Math.min(RI * 0.8, 0.018 + 0.045 * wear + ch), dip = 0.012 * wear + ch * 0.15, P = [];   // a broken bit of the nosing here and there
           P.push([0, yl, -1, 0], [0, yh - r - dip * 0.6, -1, 0]);
@@ -67,6 +72,7 @@ export function greatStairway(M) {
         for (let i = 0; i < COLS; i++) {
           const A = prof[i], B = prof[i + 1];
           for (let j = 0; j < A.P.length - 1; j++) {
+            if (complete && j === 1) continue; // two normals at a sharp arris
             const p = (C, jj) => [F.x0 + C.a, C.P[jj][1], zs(C.P[jj][0], zr)], n = (C, jj) => [0, C.P[jj][3], F.dz * C.P[jj][2]], e = (C) => ({ aStep: [sid, C.a] });
             gb.quadAuto(p(A, j), p(B, j), p(B, j + 1), p(A, j + 1), n(A, j), n(B, j), n(B, j + 1), n(A, j + 1), e(A), e(B), e(B), e(A));
           }
@@ -86,11 +92,15 @@ export function greatStairway(M) {
 
   // ------------------------------------------------------------------ the masonry: walls, parapets, landings
   const gw = new GB(), gt = new GB(), gm = new GB(); // wall faces, top faces, merlons
+  const crown = (x, y, a, b) => {
+    const n = Math.max(1, Math.round((b - a) / 0.95));
+    for (let i = 0; i < n; i++) merlon(gm, x + ST.parT / 2, y, a + (i + 0.5) * (b - a) / n, 0.82, 1.05, 0.52);
+  };
   const PAR = 1.9; // length of a parapet block (two merlons each where they stand)
   for (const sg of [-1, 1]) {
     // outer face of the stair (flush with the terrace front) and the lower flights' parapet, block by block
     const units = [];
-    for (let z = ST.zBot; z < ST.zEnd - 1e-6; z += PAR) units.push([z, Math.min(ST.zEnd, z + PAR)]);
+    for (let z = ST.zBot; z < ST.zEnd - (complete ? 0.4 : 1e-6); z += PAR) units.push([z, complete && z + PAR + 0.4 > ST.zEnd ? ST.zEnd : Math.min(ST.zEnd, z + PAR)]);
     let prevTop = null;
     units.forEach(([a, b], i) => {
       // the outer parapet: restored with whole blocks and merlons at its foot (the first dozen blocks); above that its
@@ -99,7 +109,7 @@ export function greatStairway(M) {
       // the parapet body stands only ~0.3 m over the nosings at each block's lower end where its merlons are restored (cm-dblstair: the steps
       // show between the merlons; from the plaza, lv-1, the step edges read as fine light lines over it), its
       // unrestored upper reaches a broken stepped line 0.5-0.9 m high
-      const top = i < 10 ? yLow(Math.min(a + 0.2, ST.zLand)) + 0.3 : base + 0.5 + 0.4 * R();   // a level top per block: the upper steps of each block rise over it
+      const top = complete ? yLow(b) + 0.3 : i < 10 ? yLow(Math.min(a + 0.2, ST.zLand)) + 0.3 : base + 0.5 + 0.4 * R();   // a level top per block: the upper steps of each block rise over it
       const za = sg * a, zb = sg * b, lo = Math.min(za, zb), hi = Math.max(za, zb);
       gw.stripX(ST.xOut, -1, [lo, hi], [-20, -20], [top, top]);                                   // outer face
       gw.stripX(ST.xLow0, 1, [lo, hi], [yLow(a) - 0.3, yLow(Math.min(b, ST.zLand)) - 0.3], [top, top]); // face toward the steps
@@ -110,7 +120,8 @@ export function greatStairway(M) {
       prevTop = top;
       // its merlon (restored along the lower flights; a few lost, a few broken)
       const q = R();
-      if (i < 10) for (const f of [0.25, 0.75]) { const q2 = R(); if (q2 > 0.08) merlon(gm, (ST.xOut + ST.xLow0) / 2, top, sg * (a + (b - a) * f), 0.82, 1.05, 0.52, q2 < 0.16 ? 2 : 4); }
+      if (complete) crown(ST.xOut, top, lo, hi);
+      else if (i < 10) for (const f of [0.25, 0.75]) { const q2 = R(); if (q2 > 0.08) merlon(gm, (ST.xOut + ST.xLow0) / 2, top, sg * (a + (b - a) * f), 0.82, 1.05, 0.52, q2 < 0.16 ? 2 : 4); }
       else if (i >= 10 && q < 0.08) merlon(gm, (ST.xOut + ST.xLow0) / 2, top, sg * mid, 0.62, 0.86, 0.44, 1 + Math.floor(R() * 2));   // a lone stump
     });
     // the bottom landing's open front: the outer face below the landing
@@ -124,7 +135,7 @@ export function greatStairway(M) {
     let pTop = 0;
     for (let z = ST.zTop; z < ST.zLand - 1e-6; z += PAR) {
       const a = z, b = Math.min(ST.zLand, z + PAR), mid = (a + b) / 2, base = yUp(Math.max(ST.zTop, mid - PAR / 2));
-      const q0 = R(), top = base + (q0 < 0.22 ? 0.9 - 0.2 * R() : 0.18 + 0.3 * R());              // mostly broken down to a low stump (a block in five still whole): from the plaza the upper flight's step edges show over it as fine light lines (lv-1)
+      const q0 = R(), top = complete ? yUp(a) + 0.3 : base + (q0 < 0.22 ? 0.9 - 0.2 * R() : 0.18 + 0.3 * R());              // mostly broken down to a low stump (a block in five still whole): from the plaza the upper flight's step edges show over it as fine light lines (lv-1)
       const lo = Math.min(sg * a, sg * b), hi = Math.max(sg * a, sg * b);
       gw.stripX(ST.xLow1, -1, [lo, hi], [yLow(a) - 0.2, yLow(b) - 0.2], [top, top]);              // west face, down to the lower flight
       gw.stripX(ST.xPar1, 1, [lo, hi], [yUp(a) - 0.2, yUp(b) - 0.2], [top, top]);                 // east face, onto the upper flight
@@ -132,7 +143,8 @@ export function greatStairway(M) {
       const prev = a === ST.zTop ? 0 : pTop;
       if (prev < top) gw.stripZ(sg * a, -sg, [ST.xLow1, ST.xPar1], [prev, prev], [top, top]);
       else if (prev > top) gw.stripZ(sg * a, sg, [ST.xLow1, ST.xPar1], [top, top], [prev, prev]);
-      { const q = R(); if (q < 0.22) merlon(gm, (ST.xLow1 + ST.xPar1) / 2, top, sg * mid, 0.62, 0.86, 0.44, q < 0.08 ? 2 : 4); }   // a few merlons left or restored
+      if (complete) crown(ST.xLow1, top, lo, hi);
+      else { const q = R(); if (q < 0.22) merlon(gm, (ST.xLow1 + ST.xPar1) / 2, top, sg * mid, 0.62, 0.86, 0.44, q < 0.08 ? 2 : 4); }   // a few merlons left or restored
       pTop = top;
     }
     gw.stripZ(sg * ST.zLand, sg, [ST.xLow1, ST.xPar1], [ST.yMid - 0.1, ST.yMid - 0.1], [pTop, pTop]); // its end on the landing
@@ -151,9 +163,25 @@ export function greatStairway(M) {
   gw.stripX(ST.xOut, -1, [-ST.zBot, ST.zBot], [-20, -20], [ST.yBottom, ST.yBottom]);              // the bottom landing's front, one step above the plain
   gt.box(ST.xOut, ST.xLow1, ST.yBottom - 0.01, ST.yBottom, -ST.zBot, ST.zBot, 'px nx ny pz nz');  // the bottom landing
   gt.box(ST.xLow1, ST.xUp1, -0.01, 0, -ST.zTop + 0.08, ST.zTop - 0.08, 'px nx ny pz nz');          // the top landing
+  if (complete) {
+    const level = () => ST.yTop;
+    parapetRun(gm, [0, -ST.zTop], [0, ST.zTop], level);
+    for (const s of [-1, 1]) {
+      const end = [[ST.xOut, s * ST.zEnd], [ST.xUp1, s * ST.zEnd]];
+      const back = [[ST.xUp1, s * ST.zTop], [ST.xUp1, s * ST.zEnd]];
+      if (s > 0) end.reverse(); else back.reverse();
+      parapetRun(gm, ...end, level);
+      parapetRun(gm, ...back, level);
+    }
+  }
   // the top of the inner wall at each end of the top landing, under the steps' first nosing
   const wall = shadowy(new Mesh(gw.build(), M.wall)), tops = shadowy(new Mesh(gt.build(), M.top)), mer = shadowy(new Mesh(gm.build(), M.wall));
   site.add(wall, tops); near.add(mer);
+
+  if (complete) {
+    site.add(near);
+    return site;
+  }
 
   // ------------------------------------------------------------------ the restored merlon row on the plaza at the stair's foot
   // (a low plinth with a dozen whole merlons, set out in front of the bottom landing; plaza photos show it)

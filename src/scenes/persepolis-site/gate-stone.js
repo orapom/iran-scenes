@@ -11,14 +11,27 @@
 //   mode 'column' : the columns, their drum joints from aF.x (height above the base)
 //   mode 'inscr'  : the trilingual inscription panels, rows of wedge-shaped signs cut in the stone (unreadable)
 // Night: a few floodlights in the ground round the gate (sodium orange, as on the front), given per material.
-import { MeshStandardMaterial, Color, Vector4 } from 'three';
+import { MeshStandardMaterial, Color, Vector4, Matrix4 } from 'three';
 import { noiseTex, lampU } from './stone.js';
 
 export const GLAMPS = 16;
-export const gateLampU = { gLampP: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, -999, 0, 0)) }, gLampD: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, 1, 0, 0.5)) } };
+export const gateLampU = { gLampP: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, -999, 0, 0)) }, gLampD: { value: Array.from({ length: GLAMPS }, () => new Vector4(0, 1, 0, 0.5)) },
+  // the complete state's roofed hall: the sky's light inside falls off away from the three doorways (0: no roof)
+  gRoofK: { value: 0 }, gToT: { value: new Matrix4() } };
 
 export const GATE_LAMP_GLSL = `
   uniform vec4 gLampP[${GLAMPS}]; uniform vec4 gLampD[${GLAMPS}]; uniform float lampK; uniform vec3 lampCol;
+  uniform float gRoofK; uniform mat4 gToT;
+  // under the roof (terrace frame, the hall 24.75 m square, ceiling at 16.9 m): the sky reaches in through the
+  // doorways only; the passages under the lintels half shaded
+  float roofOcc(vec3 P) {
+    vec3 t = (gToT * vec4(P, 1.0)).xyz;
+    float hall = smoothstep(26.2, 26.8, t.x) * (1.0 - smoothstep(50.95, 51.55, t.x)) * (1.0 - smoothstep(12.1, 12.6, abs(t.z))) * (1.0 - smoothstep(17.6, 17.9, t.y));
+    float pass = (1.0 - smoothstep(2.1, 2.4, abs(t.z))) * (1.0 - smoothstep(11.6, 11.9, t.y)) * (smoothstep(21.4, 21.9, t.x) * (1.0 - smoothstep(26.2, 26.8, t.x)) + smoothstep(51.0, 51.5, t.x) * (1.0 - smoothstep(56.0, 56.4, t.x)));
+    float dW = length(vec2(t.x - 26.5, t.z) * vec2(1.0, 1.6)), dE = length(vec2(t.x - 51.25, t.z) * vec2(1.0, 1.6)), dS = length(vec2((t.x - 38.875) * 1.6, t.z - 12.375));
+    float near = max(max(exp(-dW / 5.5), exp(-dE / 5.5)), exp(-dS / 4.5)) * (1.0 - 0.5 * smoothstep(6.0, 14.0, t.y));
+    return mix(1.0, mix(0.6, 1.0, 1.0 - abs(t.z) / 2.4), pass) * mix(1.0, 0.42 + 0.58 * near, hall);
+  }
   // floodlights: position + power, aim + cos of the cone's edge; light falls off with distance squared, soft cone
   vec3 gateLamps(vec3 P, vec3 Nw) {
     float acc = 0.0;
@@ -167,7 +180,11 @@ export function gateMaterial(mode, opts = {}) {
       float crust = smoothstep(0.55, 0.85, n1.a * 0.6 + n3.r * 0.4) * (1.0 - flake * 0.6);
       c = mix(c, vec3(0.36, 0.35, 0.34), crust * 0.5);
       float hi = smoothstep(2.0, 9.0, vWp.y);
-      #if defined(MODE_BLOCK) || defined(MODE_CARVE)
+      #ifdef FRESH
+        // as built (the complete state): the grey limestone fresh from the chisel, no crust, flaking, stains or runs
+        c = vec3(0.56, 0.55, 0.53) * tone;
+      #endif
+      #if (defined(MODE_BLOCK) || defined(MODE_CARVE)) && !defined(FRESH)
         // whole sheets of the grey skin gone from some blocks, honey-orange beneath (the photos: the upper jambs
         // and their arrises mostly honey, the lower faces and the sheltered parts grey)
         float sheet = smoothstep(0.5, 0.62, bid * 0.55 + n2.g * 0.45 + hi * 0.12) * (0.55 + 0.45 * n1.g);
@@ -182,7 +199,9 @@ export function gateMaterial(mode, opts = {}) {
       #endif
       // streaks: run-off down the faces
       float streak = smoothstep(0.62, 0.9, NZ(vec2(gp.x * 0.35, vWp.y * 0.018) + 0.2).b);
+      #ifndef FRESH
       c *= 1.0 - 0.18 * streak * (1.0 - abs(On.y));
+      #endif
       float rough = 0.88;
       vec3 bumpN = vec3(0.0);   // perturbation of the normal in the object frame
       // pits and fine grain close up
@@ -222,11 +241,17 @@ export function gateMaterial(mode, opts = {}) {
           for (int i = 0; i < 12; i++) dy = min(dy, abs(vWp.y - courseY[i]));
         #endif
           jd = dy; float chip = 0.015 + 0.04 * smoothstep(0.4, 0.9, n3.b);
+          #ifdef FRESH
+          c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0015, 0.0015 + fw * 1.2, dy)); }   // as built: a tight hairline joint
+          #else
           c *= 1.0 - 0.5 * (1.0 - smoothstep(0.003, 0.003 + fw * 1.2, dy)) - 0.1 * (1.0 - smoothstep(0.0, chip + fw, dy)); }
+          #endif
       #endif
       // cracks: thin dark lines where two noise fields meet, mostly upright
+      #ifndef FRESH
       if (fw < 0.06) { float cr = abs(NZ(vec2(gp.x * 0.5, gp.y * 0.12) + 0.61).g - 0.5); float crk = (1.0 - smoothstep(0.0, 0.006 + fw * 0.6, cr)) * smoothstep(0.55, 0.7, n2.b);
         c *= 1.0 - 0.45 * crk * (1.0 - smoothstep(0.01, 0.06, fw)); }
+      #endif
       #ifdef HAS_REG
         // the carving: the pattern of the region, blended over the three planes of the figure's frame
         { float reg = floor(vReg + 0.5);
@@ -253,14 +278,29 @@ export function gateMaterial(mode, opts = {}) {
         }
         // the figures' lower parts: soil-splash and grime; the legs and the shade under the belly grey, the upper
         // parts honey where the crust has gone (the photos: grey-blue legs, honey chest and back)
+        #ifndef FRESH
         c *= mix(0.86, 1.0, smoothstep(0.2, 1.6, vOp.y + 1.4));
+        #endif
         { float lowG = 1.0 - smoothstep(1.2, 2.6, vOp.y);
+          #ifndef FRESH
           c = mix(c, vec3(0.56, 0.55, 0.53) * (0.92 + 0.16 * n2.r), lowG * 0.35 * (1.0 - flake * 0.5));
+          #endif
           // the rough, pitted skin: big mottling and a pocked normal close up
           float mott = smoothstep(0.35, 0.75, n2.a * 0.6 + n3.r * 0.4);
+          #ifdef FRESH
+          // as built: the figures dressed smooth and polished (the surviving faces in shelter still show the sheen),
+          // an even grey with only a faint cloud in the stone, no pocks
+          c *= 0.97 + 0.06 * mott; rough = 0.55;
+          #else
           c *= 0.9 + 0.18 * mott;
+          #endif
           float nk = 1.0 - smoothstep(0.006, 0.04, fw);
-          if (fw < 0.03) { vec4 q1 = NZ(gp * 2.3 + vOp.zz * 0.7 + 0.21), q2 = NZ(gp * 7.1 + 0.47);   // a pocked skin: not from afar
+          #ifdef FRESH
+          if (false) {
+          #else
+          if (fw < 0.03) {
+          #endif
+            vec4 q1 = NZ(gp * 2.3 + vOp.zz * 0.7 + 0.21), q2 = NZ(gp * 7.1 + 0.47);   // a pocked skin: not from afar
             float fk = 1.0 - smoothstep(0.02, 0.03, fw);
             bumpN += ((q1.rgb - 0.5) * 0.55 + (q2.gba - 0.5) * 0.35 * nk) * (0.4 + 0.6 * nk) * fk;
             c *= 1.0 - 0.07 * smoothstep(0.62, 0.8, q2.r) * nk; } }
@@ -283,6 +323,9 @@ export function gateMaterial(mode, opts = {}) {
             wedge = max(wedge, 1.0 - smoothstep(0.0, 0.04, min(head, tail)));
           }
           float worn = smoothstep(0.35, 0.6, n2.r * 0.7 + n1.g * 0.3);              // flaked areas have lost their signs
+          #ifdef FRESH
+          worn = 0.0;
+          #endif
           float cut = max(wedge, ruled * 0.4) * (1.0 - worn) * step(0.0, q.y) * step(q.y, vF.w);
           c *= 1.0 - 0.45 * cut * (1.0 - smoothstep(0.003, 0.012, fw));
         }
@@ -304,13 +347,15 @@ export function gateMaterial(mode, opts = {}) {
         normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
       }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        if (gRoofK > 0.5) { float ro = roofOcc(vWp); reflectedLight.indirectDiffuse *= ro; reflectedLight.indirectSpecular *= ro; }
         if (lampK > 0.001) { vec3 Nw = normalize((vec4(normal, 0.0) * viewMatrix).xyz); reflectedLight.directDiffuse += material.diffuseColor * gateLampCol() * gateLamps(vWp, Nw) * lampK; }`);
   };
   m.defines = { ['MODE_' + mode.toUpperCase()]: 1 };
   if (mode === 'block' || mode === 'column' || mode === 'inscr') m.defines.HAS_F = 1;
   if (mode === 'block') m.defines.HAS_K = 1;
   if (mode === 'carve') m.defines.HAS_REG = 1;
-  m.customProgramCacheKey = () => 'gate-' + mode;
+  if (opts.fresh) m.defines.FRESH = 1;
+  m.customProgramCacheKey = () => 'gate-' + mode + (opts.fresh ? '-fresh' : '');
   m.userData.u = u;
   return m;
 }

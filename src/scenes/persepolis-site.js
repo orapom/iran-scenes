@@ -54,7 +54,9 @@ function build(ctx) {
 
   const M = T('mats', () => ({ wall: stoneMaterial('wall', { repair: 0.03, seed: 1.7 }), top: stoneMaterial('top', { seed: 3.1 }), step: stoneMaterial('step', { seed: 5.3 }) }));
   const groundMat = groundMaterial('soil');
-  const env = { M, groundMat, SUN, lamps: null };
+  // era: 'today' (the ruin as it stands) or 'complete' (as built); every part builds both from one geometry
+  const era = ctx.era === 'complete' ? 'complete' : 'today';
+  const env = { M, groundMat, SUN, lamps: null, era };
   const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
   const B = buildParts(PARTS, env, want.filter((id) => id !== 'lamps'));
   Object.assign(times, B.times);
@@ -195,5 +197,6 @@ function build(ctx) {
 export default {
   id: 'persepolis-site',
   label: { province: 'فارس', city: 'مرودشت', place: 'تخت جمشید، همهٔ محوطه' },
+  eras: ['today', 'complete'],
   build,
 };
