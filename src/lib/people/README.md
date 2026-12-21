@@ -25,7 +25,7 @@ scene.add(crowd.group);
 | `count` | 40 | people over an `area` |
 | `area` | | `{ x: [x0, x1], z: [z0, z1] }`, `{ center: [x, z], r }` or `{ poly: [[x, z], ...] }` |
 | `points` | | instead of an area: `[{ x, y, z, rot?, pose?, outfit?, body?, colors?, scale?, variant? }]` (or `[x, y, z]`, or Vector3s) |
-| `palette` | `'city'` | `'shrine'`, `'city'`, `'beach'`, `'winter'`, `'village'` (`palettes.js`) or your own object of the same shape |
+| `palette` | `'city'` | `'shrine'`, `'haram'`, `'city'`, `'beach'`, `'winter'`, `'village'` (`palettes.js`) or your own object of the same shape |
 | `mix` | palette's | outfits and their weights, e.g. `{ chador: 0.6, shirt: 0.2, jacket: 0.1, boy: 0.1 }` |
 | `poses` | palette's | poses and their weights, e.g. `{ walk: 0.5, stand: 0.3, sitCross: 0.2 }` |
 | `groups` | palette's | `{ family: 0.1, pair: 0.2 }`: share of people in families (a parent holding a child's hand) and pairs |
@@ -36,6 +36,7 @@ scene.add(crowd.group);
 | `move` | true | walkers move across the area (turning back at its edge); false: frozen mid-stride |
 | `still` | false | no motion at all (pass `ctx.STILL`) |
 | `flow` | random | walking direction (rotation about y); half walk the other way |
+| `orbit` | | `{ center: [x, z], dir: 1 }`: walkers circle the centre, anticlockwise seen from above (x east, −z north; `dir: -1` clockwise), e.g. tawaf |
 | `faceTo` | | Vector3 that standing people roughly face |
 | `qibla` | | rotation about y for `prayStand`, `ruku`, `sujud` |
 | `minGap` | 0.75 | metres between people |
@@ -62,7 +63,8 @@ paving round them, so dark clothes keep their shape instead of reading as cut-ou
 - **Outfits** (`outfits.js`): `chador` (black, held closed under the chin), `chadorWhite` (light prayer chador with a
   small print), `manteau` (+ headscarf, trousers), `coatW`, `shirt`, `tshirt`, `shorts`, `jacket` (open, shirt showing),
   `coat`, `robe` (older man: long robe, open cloak, white skullcap), `boy`, `boyLong`, `girl` (ponytail), `girlScarf`,
-  `girlChador`. Clothes are separate shells over the body with folds, turned-in hems and baked occlusion in the folds;
+  `girlChador`, `ihram` (the pilgrim's white wrap, waist to mid-shin, and a shoulder cloth over the torso; arms bare),
+  `thobe` (an ankle-length robe and skullcap). Clothes are separate shells over the body with folds, turned-in hems and baked occlusion in the folds;
   a chador or skirt is draped over the body's points (and over both ends of a stride for walkers).
 - **Poses** (`pose.js`): `stand`, `walk`, `phone`, `prayStand` (qiyam), `ruku`, `sujud`, `sitCross`, `sitLedge`
   (y = 0 is the ledge top; points only), `lean` (on a railing 1.0 m high, 0.42 m ahead; points only), `holdChild` /
@@ -90,9 +92,14 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 
 ## Known limits (next steps)
 
+- `ihram`: the shoulder cloth covers both shoulders; in tawaf the right shoulder should be bare (idtiba).
+
 - The manteau's skirt starts a little proud of the waist (a small step at the hips); the headscarf's lower edge is
   ragged where it meets the coat.
 - Short hair is a shell with a drawn hairline; no strands or volume beyond that. No women's hair styles except the
   girl's ponytail.
 - Shirts have a high round collar, no open collar or buttons.
 - Walking is a cheap sway (stiff hip swing, knee flex); fine at a distance, mechanical up close.
+
+## Changes
+- 2026-12-22: outfits `ihram` and `thobe`, palette `haram` (Masjid al-Haram), option `orbit` (walkers circle a centre). Additive; no existing caller changes.

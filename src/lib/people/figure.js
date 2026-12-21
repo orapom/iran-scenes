@@ -245,6 +245,16 @@ export function personGeometry(spec) {
     shirtLike({ t0: -0.1, ease: 0.02, slot: SLOT.TOP, sleeves: 'long', sleeveEase: 0.018, collarH: 0.02 });
     skirt({ slot: SLOT.TOP, to: 0.93, ease: 0.03, loose: 0.6 });
   }
+  if (parts.has('izar')) skirt({ slot: SLOT.TOP, to: 0.78, ease: 0.032, loose: 0.5 });   // ihram: the wrap, waist to mid-shin
+  if (parts.has('rida')) {   // ihram: the shoulder cloth over the torso, the arms bare (as in tawaf)
+    const pts = bodyPts({ arms: false, legs: false, head: false, hands: false, t0: 0.3, ease: 0.02 });
+    const top = sk.neckBase.y + 0.005, bot = hipY + 0.04, c = sk.neckBase.clone().lerp(sk.Pc, 0.55);
+    const ys = []; for (let i = 0; i <= Q.drapeBody; i++) ys.push(lerp(top, bot, i / Q.drapeBody));
+    drape(g, pts.filter((p) => p.y <= top + 0.03 && p.y >= bot - 0.05), {
+      N: Q.drapeN >> 1, ys, cx: c.x, cz: c.z, openTop: true, margin: () => 0.018, loose: (y) => 0.5 * sm(top, top - 0.2, y), band: 0.03,
+      pleat: { depth: (y) => 0.03 * sm(top - 0.05, bot, y), seed: seed + 11 }, slot: () => SLOT.TOP, sw: clothSw(0.3),
+    });
+  }
   if (parts.has('trousers')) trousers({ slot: SLOT.BOTTOM, ease: 0.016, to: 'ankle' });
   if (parts.has('shorts')) trousers({ slot: SLOT.BOTTOM, ease: 0.02, to: 'knee' });
 

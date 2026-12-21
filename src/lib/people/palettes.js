@@ -28,6 +28,22 @@ export const PALETTES = {
       girlScarf: { top: ['#2a2d33', '#5a4a6a', '#3d4d5e'], bottom: ['#1c1d20', '#2c3445'], acc: ['#f2efe9', '#e9c9d3', '#d2dbe8', '#1c1c1f'], shoe: SHOES },
     },
   },
+  // the Masjid al-Haram in Mecca: men in ihram (two white cloths) or white robes, women in black abayas (as chadors) or
+  // white prayer dress, from every country, so the widest range of skin; most walking (tawaf), some standing or praying
+  haram: {
+    ...common,
+    skin: ['#f1d2bb', '#e0b595', '#d6a786', '#c08b69', '#b07a5a', '#9c6a4c', '#86583e', '#6e4630', '#5a3826', '#43291c'],
+    mix: { ihram: 0.5, thobe: 0.1, chador: 0.24, chadorWhite: 0.12, robe: 0.04 },
+    poses: { walk: 0.82, stand: 0.1, prayStand: 0.04, ruku: 0.02, sujud: 0.02 },
+    groups: { pair: 0.15 },
+    colors: {
+      ihram: { top: ['#f4f3ef', '#efeee9', '#f7f6f1', '#ebe9e3', '#f2f1ec'], bottom: ['#f4f3ef'], shoe: ['#3a2f27', '#2a2420', '#5a4636', '#1c1a18'] },
+      thobe: { top: ['#f4f3ef', '#eeeeea', '#f1efe8', '#e6e2d8', '#dcd6c8'], acc2: ['#f6f5f1', '#ffffff', '#e9e6df'], shoe: SHOES },
+      chador: { top: BLACKS, shoe: SHOES },
+      chadorWhite: { top: ['#f2f1ed'], pattern: ['#f2f1ed', '#efeee9', '#f4f3ef', '#eceae5'], motif: ['#e6e4df', '#dcdad4', '#e9e5dc'], shoe: SHOES },
+      robe: { top: ['#e9e6de', '#d8d2c3', '#c9c2b2'], acc: ['#1b1a19', '#2d2620', '#3b3128'], acc2: ['#f2f0ea'], shoe: SHOES },
+    },
+  },
   // a city street or bridge: manteaus and headscarves in many colours, some chadors, men in shirts, jackets and T-shirts
   city: {
     ...common,

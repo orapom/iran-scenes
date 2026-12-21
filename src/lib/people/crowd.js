@@ -261,7 +261,11 @@ export function makePeople(opts = {}) {
   recs.forEach(writeShadow);
 
   // ------------------------------------------------------------ motion
+  // orbit: walkers circle a centre (tawaf): { center: [x, z], dir: 1 anticlockwise seen from above (x east, -z north), -1 clockwise }
+  const orbitRot = (r) => { const O = o.orbit, dx = r.x - O.center[0], dz = r.z - O.center[1], d = O.dir ?? 1; return Math.atan2(dz * d, -dx * d) + (r.orbitDrift ?? 0); };
+  if (o.orbit) for (const r of recs) if (r.walking && !r.follow) { r.orbitDrift = (R() - 0.5) * 0.12; r.rot = orbitRot(r); }
   const steer = (r, dt) => {
+    if (o.orbit) { r.rot = orbitRot(r); return; }
     if (!area) return;
     const ax = r.x + Math.sin(r.rot) * 2.2, az = r.z + Math.cos(r.rot) * 2.2;
     if (!area.inside(ax, az)) r.rot += (r.turnDir || (r.turnDir = R() < 0.5 ? -1 : 1)) * 1.1 * dt;
