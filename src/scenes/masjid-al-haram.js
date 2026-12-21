@@ -1,0 +1,126 @@
+// The Masjid al-Haram, Mecca: the classic view from the roof of the mataf expansion on the north-east side, across
+// the mataf to the Kaaba's door face, the Maqam Ibrahim in front of it, the Hijr Ismail curving off on the right,
+// thousands of pilgrims circling anticlockwise, the restored Ottoman arcade with its small domes, the expansion's
+// tiers and light masts, the minarets at the gates, the clock tower to the south and the rocky mountains round the
+// city. By day a hard desert sun on white marble; at night the floodlights from the masts make the mataf glow white,
+// the arcades warm gold, the minarets' balconies green, the gold of the kiswa's belt and door curtain catches the
+// light. The site is laid out in its own frame (plan.js) and turned to the compass; parts live in ./masjid-al-haram/.
+// Holy place: shown as it is; visitors only as small modest figures with no faces; no readable writing anywhere.
+import { Group, Vector3, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Color, PerspectiveCamera } from 'three';
+import { lampsOn } from '../lib/sky.js';
+import { ROT, CAM_LOCAL, COURT, BEARING_X } from './masjid-al-haram/plan.js';
+import { materials } from './masjid-al-haram/mats.js';
+import { build as kaaba } from './masjid-al-haram/kaaba.js';
+import { build as hijr } from './masjid-al-haram/hijr.js';
+import { build as maqam } from './masjid-al-haram/maqam.js';
+import { build as mataf } from './masjid-al-haram/mataf.js';
+import { build as ottoman } from './masjid-al-haram/ottoman.js';
+import { build as ring, G0, ROOF } from './masjid-al-haram/ring.js';
+import { build as minarets } from './masjid-al-haram/minarets.js';
+import { build as city } from './masjid-al-haram/city.js';
+import { build as pilgrims } from './masjid-al-haram/pilgrims.js';
+import { build as tawafNear } from './masjid-al-haram/tawaf-near.js';
+import { polygon, frames } from './masjid-al-haram/path.js';
+import { RING, KAABA, HIJR } from './masjid-al-haram/plan.js';
+
+const toWorld = ([x, y, z]) => new Vector3(x, y, z).applyAxisAngle(new Vector3(0, 1, 0), ROT);
+const CAM = { pos: toWorld(CAM_LOCAL.pos), look: toWorld(CAM_LOCAL.look), fov: 50 };
+const HEADING = (() => { const d = CAM.look.clone().sub(CAM.pos); return (Math.atan2(d.x, -d.z) * 180 / Math.PI + 360) % 360; })();
+
+function build(ctx) {
+  const t0 = performance.now();
+  const { scene, renderer, lights } = ctx;
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00028);
+  ctx.camera.far = 14000;
+  const sunDir = new Vector3(-0.5, 0.75, 0.3).normalize();
+  const M = materials(renderer, sunDir);
+  const root = new Group(); root.rotation.y = ROT; scene.add(root);
+  const K = kaaba(M), H = hijr(M), Q = maqam(M), F = mataf(M), O = ottoman(M), R = ring(M), MN = minarets(M), C = city(M);
+  root.add(K, H, Q, F.group, O, R, MN, C);
+  // people standing and sitting still: under the Ottoman arcade, on the expansion's first floor and roof
+  const still = [], rr = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
+  for (const f of frames(1.5, 1.1)) if (rr() < 0.55) still.push([f.x + f.nx * rr() * 7, f.z + f.nz * rr() * 7, f.ry + Math.PI + (rr() - 0.5), 0]);
+  // inside the Hijr the floor is always full: people praying and sitting between the wall and the Kaaba
+  { const A = KAABA.dx / 2 + HIJR.t / 2 - 0.9, z0 = -KAABA.dz / 2 - HIJR.gap, zEnd = -(KAABA.dz / 2 + HIJR.reach) + 0.7, B = z0 - zEnd;
+    for (let i = 0; i < 260; i++) {
+      const z = -KAABA.dz / 2 - 0.5 - rr() * (KAABA.dz / 2 + HIJR.reach - 1.2 - 0.5 + 0.5);
+      const w = z > z0 ? A : A * Math.sqrt(Math.max(0, 1 - ((z0 - z) / B) ** 2));
+      if (w < 0.3) continue;
+      still.push([(rr() * 2 - 1) * w, z, Math.PI + (rr() - 0.5) * 2, 0]);
+    } }
+  const P = pilgrims(M, { count: 20000, still });
+  root.add(P.group);
+  const NEAR = tawafNear(ctx); root.add(NEAR);
+  const camLocal = new Vector3(), UPY = new Vector3(0, 1, 0), eye = new Vector3(67, 25, 7);
+  // update() is given the set view's camera; explore mode moves it afterwards, so read the eye at draw time (a frame late)
+  P.group.children[0].onBeforeRender = (r, s, c) => { eye.copy(c.position); };
+  // first-floor and roof people need their own heights: a second still set lifted onto those floors
+  const upper = [];
+  for (const f of frames(G0 + 2, 1.4)) if (rr() < 0.45) upper.push([f.x + f.nx * rr() * 6, f.z + f.nz * rr() * 6, f.ry + Math.PI + (rr() - 0.5), 0]);
+  const P1 = pilgrims(M, { count: 0, still: upper }); P1.group.position.y = RING.floors[1]; root.add(P1.group);
+  const roofPeople = [];
+  for (const f of frames(G0 + 4.5, 1.6)) if (rr() < 0.35) roofPeople.push([f.x + f.nx * rr() * 20, f.z + f.nz * rr() * 20, f.ry + Math.PI + (rr() - 0.5), 0]);
+  const P2 = pilgrims(M, { count: 0, still: roofPeople.filter(([x, z]) => Math.hypot(x - CAM_LOCAL.pos[0], z - CAM_LOCAL.pos[2]) > 22) }); P2.group.position.y = ROOF; root.add(P2.group);
+
+  // the sun with shadows over the mosque (drawn once; the sky aims it as the time changes)
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = true;
+  const sun = new DirectionalLight(0xffffff, 3.2);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+  const sc = sun.shadow.camera; sc.left = -170; sc.right = 170; sc.top = 170; sc.bottom = -170; sc.near = 10; sc.far = 900;
+  sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.05;
+  sun.position.copy(sunDir).multiplyScalar(400); sun.target.position.set(0, 0, 0);
+  scene.add(sun, sun.target);
+  let shadowFrames = 0;
+
+  if (/[?&]debug=1/.test(location.search)) window.__mah = { scene, root, M, sun, buildMs: Math.round(performance.now() - t0), CAM, HEADING };
+  const C2 = { haze: new Color(), hazeDay: new Color('#d9d4c8'), hazeNight: new Color('#141824') };
+  let lastSun = new Vector3();
+  return {
+    camera: CAM,
+    sky: { heading: HEADING, light: sun, lim: 3 },
+    flock: { yMin: 40, yMax: 90, zMin: -160, zMax: -60 },
+    update(t, dt, camera) {
+      P.update(t);
+      // the pilgrims round a visitor walking on the mataf: the library's people take over from the cheap far crowd
+      camLocal.copy(eye).applyAxisAngle(UPY, -ROT);
+      const near = NEAR.userData.update(t, dt, camLocal);
+      P.U.uHide.value = near ? NEAR.userData.radius - 0.5 : 0; P.U.uCam.value.set(camLocal.x, camLocal.z);
+      // ?mahcam=x,y,z,lx,ly,lz (local frame): a debug view for close checks of single parts
+      const dc = /[?&]mahcam=([-\d.,]+)/.exec(location.search);
+      if (dc) { const v = dc[1].split(',').map(Number); camera.position.copy(toWorld(v.slice(0, 3))); camera.lookAt(toWorld(v.slice(3, 6))); return; }
+      // re-render the shadow map only when the sun has moved
+      if (!sun.position.equals(lastSun)) { lastSun.copy(sun.position); shadowFrames = 2; }
+      renderer.shadowMap.autoUpdate = shadowFrames-- > 0;
+      if (camera.aspect < 0.8) {
+        // portrait: a little back and well up (as from the floor above), aimed down at the Kaaba, so the mataf fills the
+        // tall frame instead of the roof terrace at the camera's feet; the arcades, minarets and sky stay above it
+        const back = CAM.pos.clone().sub(CAM.look).setY(0).normalize();
+        camera.position.addScaledVector(back, 4); camera.position.y += 11;
+        camera.lookAt(CAM.look.x, CAM.look.y + 12, CAM.look.z);
+      }
+    },
+    applyColors(col, night, sky) {
+      const lamp = sky ? lampsOn(sky) : MathUtils.smoothstep(night, 0.3, 1.0);
+      M.setNight(lamp, night);
+      NEAR.userData.crowd.applyColors(col, night); NEAR.userData.crowd.setFill?.(0.55 * lamp, 0.53 * lamp, 0.5 * lamp);
+      MN.userData.green.emissiveIntensity = 1.4 * lamp;
+      C.userData.face.emissiveIntensity = 0.9 * lamp;
+      R.userData.glow.material.opacity = 0.9 * lamp;
+      Q.userData.caseMat.emissiveIntensity = 0.4 * lamp;
+      C2.haze.copy(col.sky3).lerp(C2.hazeDay, 0.35 * (1 - night)).lerp(C2.hazeNight, night * 0.5);
+      scene.fog.color.copy(C2.haze);
+      const { hemi, back, key } = lights;
+      sun.intensity = MathUtils.lerp(3.2, 0.25, night);
+      hemi.intensity = MathUtils.lerp(1.2, 0.5, night);
+      back.intensity *= 0.4; key.intensity = 0;
+    },
+    explore: {
+      bounds: polygon(G0 + RING.depth - 1.5).map(([x, z]) => { const v = toWorld([x, 0, z]); return [v.x, v.z]; }),
+      ground: [F.floor],
+      solids: () => [K, H, Q, O],
+      fly: { maxY: 140, up: 25 },
+    },
+  };
+}
+
+export default { id: 'masjid-al-haram', label: { city: 'مکه', place: 'مسجدالحرام و کعبه' }, build };

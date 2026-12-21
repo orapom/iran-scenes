@@ -1,0 +1,40 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: first pass: the mataf and its ring, walkable, with pilgrims (first live version)
+- **Changed:** the scene built (first by a worker from the 2026-12-15 brief, 01:50–02:39; taken over and finished in
+  the scene's own session): the Kaaba with its kiswa (ornament, no text), Hijr Ismail, Maqam Ibrahim, the polished
+  mataf floor and lamp posts, the Ottoman arcade, the mataf expansion, the gate minarets, the city with the clock tower
+  and the mountains; 20,000 pilgrims circling anticlockwise; explore mode on the mataf floor. In this session: the near
+  pilgrims (`tawaf-near.js`: 520 people from the shared library round a walking visitor, the cheap figures hidden
+  there), the shared people library extended for it (ihram, thobe, the `haram` palette, `orbit`; published on its
+  own as 0c0f18f), the phone view raised so the mataf fills the frame with the sun and moon in it. 56 reference
+  photos with their URLs in SOURCES.md; NOTES.md filled with the measured plan; README rewritten.
+- **Checked:** day and night, desktop and phone (shots in `.work/masjid-al-haram/shots/`), walking among the
+  pilgrims, console clean (a 404 for favicon.ico only). Frame time over budget and unreliable today (machine load ~77).
+- **Reviewed by:** Codex: unavailable (usage limit until 03:34; a retry is queued, its review goes to reviews/).
+  Orchestrator: the first builder's 10 biggest differences are in briefs/2026-12-22-progress-worker.md.
+- **Left:** the whole mosque beyond the mataf (King Fahd and third expansions, halls and interiors, Mas'a, gates,
+  plazas), walkable floors and roof, a site map, the Kaaba's interior and verified kiswa text, minarets checked against
+  a plan, the frame budget. See README "Known gaps".
+
+## 2026-12-22: place folder
+- **Changed:** places/masjid-al-haram/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** the whole scene.
+
+## 2026-12-16: on the map
+- **Changed:** the place entry (pin, names, country `SA`, the age note) added to `src/places.js` in `0d53188` ("The map: the region around Iran, filters, seas and the ages of every place"); not `built`.
+- **Reviewed by:** none
+- **Left:** everything.
+
+## 2026-12-16: placeholder (work in progress, not committed yet)
+- **Changed:** the shared placeholder `src/scenes/masjid-al-haram.js` (a flat plane under the sky; file date 2026-12-16) and its loader in `src/view.js`; both untracked or uncommitted. The same day the owner set one scene a week in a fixed order; this one is first among the paused new scenes.
+- **Reviewed by:** none
+- **Left:** everything.
+
+## 2026-12-15: brief
+- **Changed:** the task brief written (`briefs/2026-12-15-task.md`): the classic viewpoint; Kaaba with kiswa, Hijr Ismail, Maqam Ibrahim, white marble mataf, present arcades and minarets; pilgrims as tiny instanced figures circling anticlockwise; holy-place rules. Never run: no build log, no reference photos, no shots.
+- **Reviewed by:** none
+- **Left:** everything.

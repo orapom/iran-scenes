@@ -1,0 +1,75 @@
+# Notes: measured facts and proportions
+
+Each fact with its source. Inscriptions: the exact text and where it was confirmed (never invented). The facts below come from published sources, and the layout
+from the aerial photos in SOURCES.md, measured against the Kaaba's own size (first build, 22 Dec 2026).
+
+| Fact | Value | Source |
+|---|---|---|
+| Map pin | 21.4225 N, 39.8262 E | `src/places.js` (from the site work's region data; checked by `tools/check-places.mjs`, 0.0 km, in SA) |
+| Ottoman renovation | begun 1570 (`src/places.js`: 1571–1577) under Selim II; domes over the arcades, columns kept today | [Wikipedia: Masjid al-Haram](https://en.wikipedia.org/wiki/Masjid_al-Haram); `src/places.js` age note |
+| Kaaba rebuilt | under Murad IV after floods: 1629 (mosque article and `src/places.js`), 1627 after a flood of 1626 (Kaaba article) | Wikipedia: Masjid al-Haram; [Wikipedia: Kaaba](https://en.wikipedia.org/wiki/Kaaba) |
+| First Saudi enlargement | 1955–1976 | Wikipedia: Masjid al-Haram |
+| Third Saudi enlargement | announced 2008; land to the north and north-west, 300,000 m² | Wikipedia: Masjid al-Haram |
+| Pilgrims' direction | anticlockwise around the Kaaba | the brief |
+
+## Frame
+Local frame of `src/scenes/masjid-al-haram/plan.js`: the Kaaba's centre at the origin on the mataf floor (y = 0);
+local +x is the normal of the door face (north-east), local +z that of the south-east face; the site is turned by 40°
+about y into the world (x east, −z north), so local +x points to a bearing of 50°.
+
+## Kaaba
+| Fact | Value | Source |
+|---|---|---|
+| Plan | 12.86 m (NE and SW faces) × 11.03 m (NW and SE faces) | [Wikipedia: Kaaba](https://en.wikipedia.org/wiki/Kaaba) |
+| Height | 13.1 m | Wikipedia: Kaaba |
+| Door | on the NE face near the east corner, sill 2.13 m above the floor; about 1.9 × 3.1 m | Wikipedia: Kaaba; proportions from f04-417630, r15 |
+| Kiswa belt (hizam) | two-thirds up, 0.95 m wide | [Wikipedia: Kiswah](https://en.wikipedia.org/wiki/Kiswah) |
+| Door curtain (sitara) | 3.5 m wide, 7.75 m high | Wikipedia: Kiswah |
+| Black Stone | the east corner, 1.5 m up | Wikipedia: Kaaba |
+| Kiswa text | not drawn: the belt and panels carry ornament only (no invented or unverified text) | rule for holy sites |
+
+## Hijr
+| Fact | Value | Source |
+|---|---|---|
+| Wall | 1.31 m high, 1.5 m thick, white marble | [Wikipedia: Hatim](https://en.wikipedia.org/wiki/Hatim) |
+| Reach | inner face 8.44 m from the Kaaba's NW face at the middle | Wikipedia: Hatim |
+| Openings | about 2.3 m at both ends | measured on f07-362522, f01-213078 against the Kaaba |
+
+## Maqam
+| Fact | Value | Source |
+|---|---|---|
+| Place | in front of the door face, about 10.6 m out, a little north of the door | measured on f04-417630, f07-362522 |
+| Size | about 3 m tall, 1.3 m across (gilt case on an octagonal marble pedestal) | r18, r19 against the people beside it |
+
+## Mataf
+| Fact | Value | Source |
+|---|---|---|
+| Open court | rounded rectangle 112 × 164 m (half sizes 56 × 82, corner radius 22), long side NW–SE | measured on g01-776144, h01-581197 against the Kaaba |
+| Floor | polished white marble in running courses | f07-489253, r34 |
+
+## Ottoman arcade
+| Fact | Value | Source |
+|---|---|---|
+| Depth, bay, height | 9.6 m deep, 4.6 m bays, 8.4 m to the top (arch crown 6.9 m), a small dome over each bay | measured on g02-466514, h01-555897 against people |
+
+## Expansion
+| Fact | Value | Source |
+|---|---|---|
+| Ring round the arcade | 34 m deep, floors at 0, 13.2 and 23.4 m, roof 30.6 m, bays 9.2 m | measured on f04-807942, g02-466514, g01-776144 |
+
+## Minarets
+| Fact | Value | Source |
+|---|---|---|
+| Form and height | square shaft, octagonal and round stages, balconies, lantern, dome and finial; about 92 m in the model; the real heights differ by gate and are not yet checked one by one | r08, f03-178096, g04-544613; to check |
+
+## City
+| Fact | Value | Source |
+|---|---|---|
+| Clock tower | 601 m to the tip, clock faces 43 m | [Wikipedia: Abraj Al Bait](https://en.wikipedia.org/wiki/Abraj_Al_Bait) |
+
+## Pilgrims
+| Fact | Value | Source |
+|---|---|---|
+| Direction | anticlockwise round the Kaaba | universal practice; every long exposure in SOURCES.md |
+| Dress | men in ihram (two white cloths) or white robes; women in black abayas or white | f04-418111, f07-162692 |
+| Numbers in the scene | 20,000 cheap figures in lanes + 260 in the Hijr + people on the floors; within 13 m of a walking visitor, 520 library people | scene |
