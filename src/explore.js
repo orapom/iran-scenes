@@ -4,6 +4,9 @@
 //   view.explore.enter() / .exit() / .toggle()     go in (from the current view) / fly back to the scene's set view
 //   view.explore.setFly(true|false)                 an overview: a higher eye, free, below a ceiling
 //   view.explore.active, .fly, .onchange = (ctl) => {}
+//   view.explore.goto([x, y, z], yaw, pitch)      go there (entering first if need be): a short flight to the nearest
+//                                                   place to stand at (x, z); y well above the ground there means fly
+//   view.explore.camera                             the camera (where the eye is and where it looks, any time)
 // Walking keeps the eye `eye` metres above what is underfoot, climbs steps, and is stopped by walls, columns, edges
 // and the bounds. All of that is read once (on the first enter) into two grids over the bounds:
 //   - a height field of the `ground` objects: one top-down orthographic render of their world height into a
@@ -210,12 +213,12 @@ export function explorer(ctx, cfg) {
   // ------------------------------------------------------------------ the state
   const pos = new Vector3(), vel = new Vector3(), q = new Quaternion(), eul = new Euler(0, 0, 0, 'YXZ');
   let state = 'off', fly = false, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, floor = 0, push = 0, lift = 0, landing = false;
-  let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0;
+  let fovNow = 0, baseFov = 0, setFov = -1, enterT = 0, leave = null, checkT = 0, glide = null;
   const keys = new Set();
   const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
 
   const api = {
-    get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return state; },
+    get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return state; }, get camera() { return camera; },
     onchange: null,
     enter, exit, toggle() { if (state === 'on') exit(); else if (state === 'off' || state === 'leaving') enter(); },
     setFly(b) {
@@ -231,6 +234,7 @@ export function explorer(ctx, cfg) {
     // for scripts and tests: where the eye is, and a direct look
     info: () => ({ state, fly, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris } }),
     look(y, p) { tYaw = yaw = y; tPitch = pitch = p; },
+    goto,
     place(x, z) { if (!G) return false; const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
     heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
     dispose,
@@ -257,8 +261,34 @@ export function explorer(ctx, cfg) {
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true); addEventListener('blur', onBlur);
     changed();
   }
+  // a jump (the site map's click): fly in an arc to (x, z), turning to (y, p); y high above the ground there: fly mode
+  function goto(p, y = yaw, pt = 0, o = {}) {
+    if (state !== 'on') enter();
+    if (state !== 'on' || !G) return false;
+    let [x, yy, z] = p, h = hAt(x, z);
+    const wantFly = o.fly ?? (yy != null && !Number.isNaN(h) && yy - h > EYE + 2.5);
+    if (!wantFly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (!f) return false; [x, z] = f; h = hAt(x, z); }
+    if (Number.isNaN(h)) h = yy ?? pos.y;
+    const to = new Vector3(x, wantFly ? Math.min(FLY_MAX, yy) : h + EYE, z);
+    let dy = (y - yaw) % TAU; if (dy > Math.PI) dy -= TAU; if (dy < -Math.PI) dy += TAU;
+    const d = pos.distanceTo(to);
+    glide = { t: 0, p0: pos.clone(), p1: to, y0: yaw, y1: yaw + dy, q0: pitch, q1: MathUtils.clamp(pt, -1.35, 1.35), fly: wantFly,
+      dur: ctx.STILL ? 0.01 : 0.9 + Math.min(1.6, d / 90), arc: ctx.STILL ? 0 : Math.min(30, d * 0.25) };
+    keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
+    return true;
+  }
+  function glideStep(dt, cam) {
+    const g = glide; g.t = Math.min(1, g.t + dt / g.dur);
+    const e = g.t < 0.5 ? 4 * g.t ** 3 : 1 - (-2 * g.t + 2) ** 3 / 2;
+    pos.lerpVectors(g.p0, g.p1, e); pos.y += Math.sin(Math.PI * e) * g.arc;
+    yaw = tYaw = g.y0 + (g.y1 - g.y0) * e; pitch = tPitch = g.q0 + (g.q1 - g.q0) * e;
+    if (g.t >= 1) { glide = null; fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; changed(); }
+    fovNow += (targetFov() - fovNow) * (1 - Math.exp(-dt * 3));
+    pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow);
+  }
   function exit() {
     if (state !== 'on') return;
+    glide = null;
     state = 'leaving'; keys.clear(); stick.on = false; looks.clear(); pinch = null;
     pad.hidden = true; hint.classList.remove('xp-show');
     removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('blur', onBlur);
@@ -365,6 +395,7 @@ export function explorer(ctx, cfg) {
     if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
     if (state === 'leaving') return flyBack(dt, cam);
     enterT += dt;
+    if (glide) return glideStep(dt, cam);
     if ((checkT += dt) > 2) { checkT = 0; if (signature() !== G.sig) readSolids(); }
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;

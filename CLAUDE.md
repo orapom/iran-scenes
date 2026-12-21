@@ -105,9 +105,10 @@ for later. Outside contributors open a pull request instead.
 Every scene has a geographically accurate map of the whole place, inside and outside, floor by floor: every building,
 room, court, garden, stair and street, north up, from OSM/plans/satellite (sources in SOURCES.md). Click a built part to
 go there in explore mode; while exploring the map shows where you are, which way you look (a view cone) and on which
-floor. Parts not built yet are on the map, greyed, "not built yet", not clickable. Shared code only: the data is
-`src/scenes/<id>/sitemap.js`, the panel and logic are `src/lib/sitemap/` (being built now; README there), the jump is
-`view.explore.goto()`. Update each area's `built` flag every pass, in the same commit.
+floor. Parts not built yet are on the map, greyed, "not built yet", not clickable. Shared code only: every scene ships
+`src/scenes/<id>/sitemap.js` (hooked as `sitemap: () => import(...)` beside `build`; draft it with
+`tools/sitemap-from-osm.mjs`), drawn by `src/lib/sitemap/` (format and how-to in its README), the jump is
+`view.explore.goto()`. Update each area's `built` flag (and add areas) every pass, in the same commit as the scene.
 
 ## Adding a place
 1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:

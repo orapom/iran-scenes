@@ -125,4 +125,11 @@ const v0 = await track(() => mountEra(era, true));   // the loading overlay (./l
 if (!v0) stage.innerHTML = '<p class="nogl">This scene needs WebGL, which this browser does not offer.</p>';
 // explore mode: a button beside the day/night switch for a scene that opts in; ?explore=1 opens in it
 if (v0 && !embed) exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');
+// the site map (src/lib/sitemap/README.md): a button and a corner map for a scene that has `sitemap` beside `build`;
+// ?map=mini|full opens it; M toggles the full map. Loaded only for those scenes; nothing changes for the others.
+const sm = (await LOADERS[id]()).default.sitemap;
+if (v0 && !embed && sm) Promise.all([sm(), import('../lib/sitemap.js')]).then(([{ sitemap }, { sitemapPanel }]) => {
+  const panel = sitemapPanel(ui, sitemap, { getView: () => view, button: ui.querySelector('.tr'), start: ['mini', 'full'].includes(q.get('map')) ? q.get('map') : null });
+  if (debug) window.__sitemap = panel;
+}).catch((e) => console.warn('site map:', e));
 if (debug) { window.__setEra = setEra; window.__clock = clock; }
