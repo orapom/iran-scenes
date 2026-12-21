@@ -6,6 +6,8 @@
 //   view.setTheme('night'); view.destroy();
 // A scene that has two states exports `eras: ['today', 'complete']`; mount builds only the one asked for (ctx.era,
 // its first era by default) and the view reports `eras` and `era`. Switching state means mounting again.
+// Opt-in real sky (src/lib/sky.js): `mount(el, def, { sky: forPlace(place, { date, time }) })` hands the colours, light,
+// sun, moon, stars and clouds to that clock (`ext` below: a few guarded calls); without `opts.sky` nothing changes.
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Color, Fog, Vector3, Vector2, Matrix4, Quaternion,
   Mesh, Points, Sprite, SphereGeometry, BufferGeometry, Float32BufferAttribute, ShaderMaterial, MeshStandardMaterial,
@@ -42,12 +44,13 @@ export function mount(host, sceneDef, opts = {}) {
   // ------------------------------------------------------------------ colours
   const col = Object.fromEntries(KEYS.map((k) => [k, new Color()]));
   const target = Object.fromEntries(KEYS.map((k) => [k, new Color()]));
-  let night = 0, nightTarget = 0, easing = 0, ready = false;
+  let night = 0, nightTarget = 0, easing = 0, ready = false, ext = null;
   let last = 0, acc = 0, t = 0, raf = 0, dead = false; const t0 = performance.now();
   function setTheme(theme, snap) {
     const pal = PALETTES[theme === 'night' ? 'night' : 'day'];
     for (const k of KEYS) { target[k].set(pal[k]); if (snap) col[k].copy(target[k]); }
     nightTarget = theme === 'night' ? 1 : 0;
+    if (ext && !snap) { ext.jump(theme); return; }
     if (snap) night = nightTarget; else easing = 1.2;
     kick();
   }
@@ -253,6 +256,7 @@ export function mount(host, sceneDef, opts = {}) {
     bodyDir.set(skyAt.ndc[0], skyAt.ndc[1], 0.5).unproject(camera).sub(camera.position).normalize();
   }
   function placeBodies(t) {
+    if (ext) return ext.bodies(t);
     // a long lens (small fov) would magnify the sun, the moon and their glow: keep them the same size on screen as at fov 44
     const lens = MathUtils.clamp(Math.tan(MathUtils.degToRad(camera.fov / 2)) / Math.tan(MathUtils.degToRad(22)), 0.35, 1);
     skyMat.uniforms.lens.value = lens; sunDisc.scale.setScalar(lens); moon.scale.setScalar(lens);
@@ -267,21 +271,27 @@ export function mount(host, sceneDef, opts = {}) {
     sunWide.scale.setScalar(D * 0.4 * lens); sunWide.material.opacity = 0.08 * day;
   }
 
+  if (opts.sky) ext = opts.sky.attach({ scene, camera, renderer, col, place, skyDome, clouds, lights: { hemi, back, key }, rng, STILL, debug: opts.debug,
+    bodies: { sunDisc, sunGlare, sunWide, moon, moonMat, moonHalo }, bodyDir, camBase, lookBase, D, oldStars: sky, kick: () => kick() });
+
   function applyColors(dt) {
-    if (easing > 0) { const k = 1 - Math.exp(-dt * 4); for (const kk of KEYS) col[kk].lerp(target[kk], k); night += (nightTarget - night) * k; easing -= dt; if (easing <= 0) { for (const kk of KEYS) col[kk].copy(target[kk]); night = nightTarget; } }
+    if (ext) night = ext.colors(dt);
+    else if (easing > 0) { const k = 1 - Math.exp(-dt * 4); for (const kk of KEYS) col[kk].lerp(target[kk], k); night += (nightTarget - night) * k; easing -= dt; if (easing <= 0) { for (const kk of KEYS) col[kk].copy(target[kk]); night = nightTarget; } }
     scene.fog.color.copy(col.sky3);
     skyMat.uniforms.night.value = night;
     hemi.color.copy(col.sky1).lerp(new Color(0xffffff), 0.5); hemi.groundColor.copy(col.hill2);
     hemi.intensity = MathUtils.lerp(1.7, 0.9, night);
     back.color.set(night > 0.5 ? 0xbcd0ff : 0xffe7c4).lerp(col.moon, 0.2); back.intensity = MathUtils.lerp(1.5, 0.7, night);
     key.intensity = MathUtils.lerp(0.9, 0.25, night);
-    place.applyColors(col, night);
+    ext?.lights();
+    place.applyColors(col, night, ext?.state);
     flock.material.color.copy(col.bird); flock.material.emissive.copy(col.bird).multiplyScalar(0.35 * night);
     for (const c of clouds) c.material.color.copy(col.sky1).lerp(new Color(0xffffff), 0.6 - night * 0.5), c.material.opacity = MathUtils.lerp(0.75, 0.16, night);
     moonMat.emissive.copy(col.moon).multiplyScalar(0.78);
     rimU.value.copy(col.moon).lerp(new Color(0xffffff), 0.5).multiplyScalar(0.35);
     moonHalo.material.color.copy(col.moon).multiplyScalar(0.6);
     glowC.copy(sunCol).lerp(col.moon, night);
+    ext?.afterColors();
   }
 
   // ------------------------------------------------------------------ size, camera, render
@@ -304,8 +314,8 @@ export function mount(host, sceneDef, opts = {}) {
     camera.position.set(camBase.x + ptr.x * 0.9 * pz, camBase.y + ptr.y * 0.35 * pz + Math.sin(t * 0.13) * 0.08, camBase.z);
     look.set(lookBase.x + ptr.x * 2.2 * pz, lookBase.y + ptr.y * 1.2 * pz, lookBase.z); camera.lookAt(look);
     skyDome.position.copy(camera.position);
-    place.update(t, dt, camera); sky.update(t, dt, night, camera);
-    for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
+    place.update(t, dt, camera); if (ext) ext.update(t, dt, camera); else sky.update(t, dt, night, camera);
+    if (!ext) for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
     placeFlock(); placeBodies(t);
     renderer.setViewport(0, 0, W, H); renderer.clear();
     easeZoom(dt); const zoomed = zm.z > 1.0005;
@@ -341,12 +351,12 @@ export function mount(host, sceneDef, opts = {}) {
   kick();
 
   const api = {
-    canvas: cv, renderer, sky, eras, era,
+    canvas: cv, renderer, sky, eras, era, clock: ext?.clock || null, skyState: ext?.state || null,
     setTheme: (th) => setTheme(th, false),
     setZoom(z, sx = W / 2, sy = H / 2) { zm.tz = 1; zm.tx = zm.ty = 0; zoomAt(z, sx, sy); zm.z = zm.tz; zm.x = zm.tx; zm.y = zm.ty; },
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {
-      dead = true; if (raf) cancelAnimationFrame(raf); ro.disconnect();
+      dead = true; if (raf) cancelAnimationFrame(raf); ro.disconnect(); ext?.dispose();
       removeEventListener('pointermove', onMove); document.removeEventListener('mouseleave', onLeave); document.removeEventListener('visibilitychange', onVis);
       removeEventListener('pointermove', onDrag); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); removeEventListener('keydown', onKey);
       for (const g of ['gesturestart', 'gesturechange']) document.removeEventListener(g, noGesture);

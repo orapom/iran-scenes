@@ -3,6 +3,7 @@
 //   const view = await show(document.querySelector('#bg'), 'damavand', { theme: 'night' });
 export { mount, webglOK, PALETTES } from './engine.js';
 export { PLACES, byId } from './places.js';
+export { forPlace } from './lib/sky.js';   // a real sky for show(el, id, { sky: forPlace(byId(id), { date, time }) })
 import { mount, webglOK } from './engine.js';
 import { withExplore } from './explore.js';
 

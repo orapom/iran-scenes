@@ -142,6 +142,7 @@ export function nightSky(scene, rng) {
   }
 
   return {
+    parts: [stars, mw],   // for the shared real sky (src/lib/sky.js), which shows its own stars and keeps the shooting stars
     shootNow() { shot.wait = 0; },
     get state() { return { ...shot, visible: streak.visible, head: shootMat.uniforms.head.value.toArray(), alpha: shootMat.uniforms.alpha.value }; },   // for checking it by eye (?debug=1: __view.sky.shootNow())
     setPixelRatio(px) { starMat.uniforms.px.value = px; },

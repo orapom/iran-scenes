@@ -1,12 +1,18 @@
 // A place's own page: the scene full screen, its name and age, day/night, back to the map, previous and next.
 // ?embed=1 shows only the scene (for iframes); ?theme=day|night picks the time; ?era=today|complete picks the state of a
 // scene that has two (then a switch beside the theme button changes it, cross-fading, without reloading).
+// The sky is real (src/lib/sky.js): the place's sun, moon, stars and clouds at a date and local time. ?time=17:40 and
+// ?date=2026-03-21 choose them (else the scene's own choice, else now); ?theme=day|night means noon or 22:00 today;
+// ?clouds=<preset or weather> and ?exact=1 (true sun and moon places, even out of view). The time control is on the
+// bottom bar (./time-ui.js); the day/night button jumps to noon or 22:00.
 import { show, PLACES, byId, LOADERS, erasOf } from '../view.js';
 import { where } from '../places.js';
 import { initialTheme, applyTheme, SUN, MOON } from './theme.js';
 import { ageTagged, reconstructionText } from './age.js';
 import { exploreButtons } from './explore-ui.js';
 import { track, fail } from './loading.js';
+import { forPlace, parseTime } from '../lib/sky.js';
+import { timeControl } from './time-ui.js';
 
 const id = document.body.dataset.place, p = byId(id);
 const q = new URLSearchParams(location.search);
@@ -19,6 +25,17 @@ const eras = await erasOf(id).catch((e) => { fail(e); throw e; });
 // the state a page opens in: `opens` in places.js, else the scene's first one
 const first = eras ? (eras.includes(p.opens) ? p.opens : eras[0]) : undefined;
 let era = eras ? (eras.includes(q.get('era')) ? q.get('era') : first) : undefined;
+
+// the clock: the address, else the scene's own date and time (`sky: { date, time, clouds, exact }` beside `build`), else now
+const own = (await LOADERS[id]()).default.sky || {};
+const qTheme = q.get('theme'), qTime = parseTime(q.get('time'));
+const clock = forPlace(p, { date: q.get('date') || own.date, time: qTime != null ? q.get('time') : qTheme === 'night' ? '22:00' : qTheme === 'day' ? '12:00' : own.time,
+  clouds: q.get('clouds') || own.clouds, exact: q.get('exact') === '1' || own.exact });
+const themeOf = (s) => s.sunAlt < -4 ? 'night' : 'day';
+// scenes whose own hand-made sky the owner wants kept (the desert): the old day/night sky, no time bar, until a gentler real sky is ready
+const OWN_SKY = new Set(['lut-kaluts']);
+const ownSky = own.own || OWN_SKY.has(id) || q.get('sky') === '0';
+if (!ownSky) { theme = themeOf(clock.get()); applyTheme(theme); }
 
 const ERA_NAME = { today: { fa: 'امروز', en: 'Today' }, complete: { fa: 'کامل', en: 'Complete' } };
 const ui = document.createElement('div'); ui.className = 'ui';
@@ -40,7 +57,16 @@ else {
   const tb = ui.querySelector('.theme');
   const paint = () => { tb.innerHTML = theme === 'night' ? SUN : MOON; tb.title = theme === 'night' ? 'Show by day' : 'Show by night'; };
   paint();
-  tb.onclick = () => { theme = theme === 'night' ? 'day' : 'night'; applyTheme(theme); paint(); for (const v of live) v.setTheme(theme); };
+  // a quick jump: to noon, or to 22:00 (the sky runs there in a second); the page's colours follow the sun
+  if (ownSky) tb.onclick = () => { theme = theme === 'night' ? 'day' : 'night'; applyTheme(theme); paint(); for (const v of live) v.setTheme(theme); };
+  else tb.onclick = () => clock.jump(theme === 'night' ? 'day' : 'night', !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let urlT = 0;
+  const keepUrl = (s) => { const u = new URL(location.href); u.searchParams.set('time', s.time); u.searchParams.set('date', s.date); u.searchParams.delete('theme'); history.replaceState(history.state, '', u.href.replace(/%3A/g, ':')); };
+  if (!ownSky) timeControl(ui, clock, { onChange(s, why) {
+    const th = themeOf(s); if (th !== theme) { theme = th; applyTheme(theme); paint(); }
+    if (why === 'tick' || why === 'tween' || why === 'drag') return;
+    clearTimeout(urlT); urlT = setTimeout(() => keepUrl(clock.get()), 250);
+  } });
   addEventListener('keydown', (e) => {
     if (e.target.closest?.('.era') || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key === 'ArrowLeft') location.href = `../${prev.id}/`; if (e.key === 'ArrowRight') location.href = `../${next.id}/`;
@@ -69,7 +95,7 @@ const live = new Set();
 let view = null, seq = 0;
 async function mountEra(e, first) {
   const my = ++seq;
-  const v = await show(stage, id, { theme, era: e });
+  const v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug });   // ?sky=0: the old two-look sky (to compare)
   if (!v) return null;
   if (my !== seq) { v.destroy(); return null; }   // another switch came while this one loaded
   const old = [...live]; live.add(v); view = v;
@@ -96,4 +122,4 @@ const v0 = await track(() => mountEra(era, true));   // the loading overlay (./l
 if (!v0) stage.innerHTML = '<p class="nogl">This scene needs WebGL, which this browser does not offer.</p>';
 // explore mode: a button beside the day/night switch for a scene that opts in; ?explore=1 opens in it
 if (v0 && !embed) exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');
-if (debug) window.__setEra = setEra;
+if (debug) { window.__setEra = setEra; window.__clock = clock; }

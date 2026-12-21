@@ -59,6 +59,9 @@ export default {
 - `flock: { yMin, yMax, zMin, zMax }`: the box of sky the birds fly in (they cross along x).
 - `update(t, dt, camera)`: every frame (wind, water, flicker).
 - `applyColors(col, night)`: every frame; `night` goes 0 (day) to 1 (night).
+- On the scene pages the sky is real and the time is the visitor's (src/lib/sky/README.md): `night` then follows the
+  sun's height continuously, and `applyColors` gets a third argument, the sky's state (`sky.sunAlt`, `sky.sunDir`,
+  `sky.moonIllum`, ...), for lamps that come on at sunset or a sun light that follows the time. Both are optional.
 
 The engine draws the sky dome (blue by day; by night a dark sky from `src/sky.js` with ~30 000 stars, the Milky Way and
 a shooting star every 6–25 s), a few clouds, a flock that crosses now and then (every 25–70 s), and the sun by day / the moon
