@@ -1,0 +1,630 @@
+# The complete guide to building a place
+
+One guide, from nothing to a published place that people can walk through. Every session and every contributor reads
+it before any work. It gathers the rules and the know-how that used to be spread over many files. Where those files
+hold the details (an API, a long table, code), this guide links to them instead of copying them.
+
+**Binding rules** live in [CLAUDE.md](../CLAUDE.md). If this guide and CLAUDE.md ever disagree, CLAUDE.md wins: fix
+the guide. A rule the owner adds goes into CLAUDE.md first and into the matching chapter here in the same commit.
+
+| Chapter | |
+|---|---|
+| [1](#1-the-goal-and-the-hard-rules) | The goal and the hard rules |
+| [2](#2-starting-a-place) | Starting a place |
+| [3](#3-sources-finding-recording-measuring) | Sources: finding, recording, measuring |
+| [4](#4-planning-the-whole-site) | Planning the whole site |
+| [5](#5-file-organisation) | File organisation |
+| [6](#6-tools-and-when-to-use-each) | Tools and when to use each |
+| [7](#7-shared-libraries) | Shared libraries |
+| [8](#8-walk-fly-explore) | Walk, fly, explore |
+| [9](#9-light-sky-day-and-night) | Light, sky, day and night |
+| [10](#10-performance) | Performance |
+| [11](#11-checking) | Checking |
+| [12](#12-passes-review-fix-record) | Passes: review, fix, record |
+| [13](#13-publishing-as-you-go) | Publishing as you go |
+| [14](#14-working-beside-other-sessions) | Working beside other sessions |
+| [15](#15-checklists) | Checklists |
+
+---
+
+## 1. The goal and the hard rules
+
+**The goal.** Iran in 3D: real-looking three.js scenes of real places (every province of Iran, and holy and historic
+places beyond it), each opening on its classic photo viewpoint, by day and by night, under the real sky of that place
+and time. Every scene is a **whole place you can walk, climb and fly through at true scale**, inside and out, not one
+facade. The map page links them. The work is public domain (CC0) and published on GitHub Pages from `main`
+(live: https://orapom.github.io/iran-scenes/).
+
+**The one rule: replicate reality.** Real shapes and proportions, the real layout and placement of every building,
+column, rock, tree and path, the real colours of stone, plaster, soil, water and plants, real textures (weathering,
+stains, joints, carvings, bark, foliage), and how the place sits in its landscape, as a photograph from that spot
+would show them. Detail and realism are the point. Look at the reference photos often while building.
+
+**Hard rules** (all binding; see CLAUDE.md and [CONTRIBUTING.md](../CONTRIBUTING.md)):
+
+- **No names of people or companies** anywhere: code, comments, commit messages, READMEs, `places/` files, logs. No
+  e-mails, no machine paths. Photo authors appear only in the licence column of `SOURCES.md`. Commit only as the
+  repo's anonymous identity (`git config user.name` / `user.email` are set in the clone; never change them). Commits
+  carry no co-author trailer.
+- **No photos in the repo, ever.** Reference photos are for looking only. They live in `places/<id>/refs/`, which git
+  ignores. Never ship a photo, or a texture taken from one. Everything is modelled or generated (code, Sculta, Blender,
+  MaterialCraft), from measurements and from looking.
+- **Persian and English names.** Every place has both, in `src/places.js` and in the scene's `label`. Persian text in
+  meta names begins with a Persian word.
+- **Bu Musa**: the island is «بوموسا» / Bu Musa, never the form with «ا» in front.
+- **The Caspian** in Persian is «دریای کاسپین» or «دریای مازندران», no other name.
+- **Real inscriptions only.** Each text with its source in NOTES.md, never invented; unconfirmed text stays a plain band.
+- **Imaginary scenes** (a wreck, an invented view) say so in their label and README and carry no real names or markings.
+- **Frame budget** ~6 ms on an Apple M3 Pro at 2560×1600, measured; start-up under 1.5 s (chapter 10).
+- **Shared things come from `src/lib/`** (people, birds, fish, sky, clouds). Improve the library; never copy it into a
+  scene (chapter 7).
+- **One repo holds everything.** No work folders outside it: briefs, logs, notes, reviews go in `places/<id>/`;
+  scratch goes in `.work/` (git-ignored).
+- **Replies to the owner are in Persian**, in every session. Code, commands, file names and commit messages stay as
+  they are. Every Persian sentence, line, list item and heading begins with a Persian word, never an English word,
+  name, number or code (otherwise right-to-left text renders broken): «برای GitLab ...», not «GitLab برای ...».
+
+**Owner's standing orders on scope** (22 Dec 2026, CLAUDE.md):
+
+- Walkable, flyable and explorable everywhere; the opening view stays the classic photo viewpoint.
+- The **whole place**, the way `persepolis-site` is built: every building, court, room, stair, path and garden at its
+  true plan, size, shape and material.
+- **Inside as fully as outside**: rooms, halls, iwans, domes seen from inside, stairs, doors, windows, ceilings
+  (muqarnas, mirror work, painted wood), floors, furnishings and lighting, from interior photos and plans.
+- **The building first, then its surroundings**: finish every interior and exterior part of the monument before
+  plazas, streets, people and the city around it.
+- **Each pass leaves the place more accurate, more detailed and more complete** than the last, and its CHANGELOG says
+  what was added and what is still missing.
+- **Publish as you go**: each checked part and pass goes live at once (chapter 13).
+- **Codex review at the start of every pass** (chapter 12).
+
+---
+
+## 2. Starting a place
+
+### 2.1 The entry in `src/places.js`
+If the place is not on the map yet, add one line to `PLACES` (copy a neighbour's shape):
+
+```js
+{ id: 'damavand', kinds: ['nature'], built: true, province: 'mazandaran', lat: 35.9553, lon: 52.1092,
+  fa: { province: 'مازندران', city: 'آمل', place: 'قله دماوند' }, en: { province: 'Mazandaran', city: 'Amol', place: 'Mount Damavand' },
+  county: { fa: 'آمل', en: 'Amol' }, age: { ... }, ref: 'Mount_Damavand' },
+```
+
+- `id`: lower case with dashes; the same in `src/scenes/<id>.js`, `places/<id>/` and the address `/<id>/`.
+- lat/lon checked against two sources. A place abroad has `country` (two letters) instead of `province`; a place at
+  sea has `sea` (see `where()` in `src/places.js` and "Writing a scene" in [src/scenes/README.md](../src/scenes/README.md)).
+- `age` (with `completeYear` for a reconstruction), `ref` (a Wikimedia Commons category: one source among many).
+- `built: true` only once the scene is worth showing. Map pins can be checked against the borders with
+  `node tools/check-places.mjs <admin_1.geojson> <ocean.geojson> ...` (see `tools/check-pins.mjs`).
+- In a worker's run, `src/places.js` and `src/view.js` are shared files: the orchestrator adds the entry and the loader,
+  or `publish-part.sh` does it on publish (chapter 13). Do not edit them yourself unless your task says so.
+
+### 2.2 The loader
+`src/view.js` → `LOADERS`: `'<id>': () => import('./scenes/<id>.js'),`.
+
+### 2.3 The place folder
+```sh
+cp -R places/_template places/<id>
+```
+It holds (see [places/README.md](../places/README.md) for the standard):
+
+| Path | What |
+|---|---|
+| `README.md` | What the place is (fa + en paragraph), the viewpoint and why, how it is built (part → file), day/night, eras, known gaps, frame time, a short history with sources |
+| `SOURCES.md` | One row per reference image, written when the image is saved; "Other sources" for plans, elevation data, papers, reconstructions |
+| `NOTES.md` | Measured facts and proportions, each with its source; inscriptions with their confirmed text |
+| `CHANGELOG.md` | One entry per round of work, newest first: date, what changed, reviewed by, what is left; in the same commit as the code |
+| `refs/` | The photos, git-ignored except `refs/README.md` |
+| `reviews/` | `YYYY-MM-DD-<who>[-<what>].md`: Codex and orchestrator reviews |
+| `briefs/` | `YYYY-MM-DD-<what>.md`; a running worker's brief is `briefs/TASK.md`, its log `briefs/PROGRESS.md` |
+
+`node tools/check-places.mjs <id>` checks it (files present, template text replaced, the CHANGELOG at least as new as
+the last code change).
+
+### 2.4 The scene files
+`src/scenes/<id>.js` (the scene: assembles the parts) and the folder `src/scenes/<id>/` (one file per thing,
+chapter 5). Patterns to copy from: `persepolis-site` (a whole walkable site from a parts registry, DEM terrain, eras),
+`imam-reza-shrine` (one thing per file with `meta`, Sculta geometry), `damavand/` (terrain and meadow), `masuleh/`
+(village, forest, mist), `tomb-of-ferdowsi/` (Blender scripts).
+
+### 2.5 Your own build folder, port and session name
+Several sessions build at once in the same clone, so each takes its own:
+
+```sh
+OUT=dist-<id> BUILD_EXTRA=<id> node tools/build.mjs <id>   # BUILD_EXTRA only while the place is not built: true
+node tools/serve.mjs <port> dist-<id>                       # once, in the background
+```
+
+- **Ports**: 8102 is the default (`tools/serve.mjs`), 8121 is used by `codex-review.sh`; workers take ports from about
+  8110 to 8260, one each, given in their brief. Before you take one, check it is free:
+  `lsof -nP -iTCP:<port> -sTCP:LISTEN`. Stop your server when you are done.
+- **tmux sessions**: never name an ad-hoc session `isc-*`: the queue runner kills every `isc-*` session when the worker
+  account reaches its weekly cap. Use `<id>-<what>` (e.g. `ferdowsi-trial`).
+- **Never kill a driver's tmux pane while its worker runs**: the hang-up kills the worker too.
+
+---
+
+## 3. Sources: finding, recording, measuring
+
+### 3.1 Where to look
+Search broadly, before modelling and again during every pass. Wikimedia Commons is **one** source; at least half of
+your references must come from elsewhere. Gather at least 10-15 good photos before modelling: the classic viewpoint by
+day and at night, close-ups of every material, interiors, aerial views.
+
+| Kind | Where | What it gives |
+|---|---|---|
+| Image search | the English **and** Persian names, plus "view", "panorama", "night", "aerial", "drone", "interior", "plan" | the most photos, all angles |
+| Photo sites | photo-sharing sites, stock-photo previews | high resolution, dates, close-ups |
+| Travel and news | travel blogs, Iranian tourism sites, news photo reports | recent states, night lighting, crowds, events |
+| Maps | map user photos, Street View and 360° panoramas | the exact viewpoint, ground level, distances |
+| Video | drone and walk-through videos (describe frames, never save them into the repo) | layout, depth, movement, what lies behind |
+| Encyclopaedias | the English and Persian Wikipedia articles and their references | dimensions, dates, plans |
+| Papers and books | excavation reports, architectural surveys, conservation reports, theses | measured plans, sections, elevations, inscriptions |
+| Plans | published plans and sections; satellite imagery with a metre grid laid over it | the layout at true scale |
+| Elevation data | SRTM 1 arc-second (public domain), ETOPO 2022 (CC0), Copernicus DEM | terrain, mountains behind |
+| Reconstructions | published reconstructions and museum models | the `complete` era: look only, never copy |
+
+### 3.2 How to record them
+- Save each image into `places/<id>/refs/` and **at once** add its row to `places/<id>/SOURCES.md`:
+  `file | page URL | image URL | author/licence | what it shows (part, angle, day/night, date taken) | date found`.
+  Never fill in a URL afterwards from memory: unknown → `unknown`.
+- Plans, papers, elevation data and reconstructions go under "Other sources" (source | URL | what it gave). Name the
+  elevation dataset for any terrain.
+- `refs/` is git-ignored; anyone rebuilds it with
+  `node tools/fetch-refs.mjs <id|all> [--force] [--dry]` (downloads every "Image URL" that is not `unknown`).
+- In your log, count how many refs came from each kind of source.
+
+### 3.3 Measuring from photos
+- Prefer published measured values (grade A), then values measured from a scaled plan or satellite image (B), then
+  from photos (C), then estimates (D) that a later pass must check. `src/scenes/persepolis-site/PLAN.md` uses exactly
+  these grades; do the same.
+- From a photo: take one known length (a door ~2.1 m, a step ~0.15-0.18 m, a person 1.7 m, a brick course, a
+  published height) and read the others as ratios in the same plane. Measure main proportions (width/height ratios),
+  never guess them. For a view, solve the camera from the photo's features (as persepolis-site's opening view was).
+- Counts matter as much as sizes: arches, columns, windows, steps, courses, tiles in a band, trees in a row.
+
+### 3.4 NOTES.md
+One row per fact: `fact | value | source URL(s) or "measured from photo <file>"`. For a big site keep a plan file
+beside the code (`src/scenes/<id>/PLAN.md`) with the frame, the measurements and their grades, and point NOTES.md at
+it. Each part's `meta.sources` points at the NOTES.md or PLAN.md section it was built from. Inscriptions: only exact
+texts with where they were confirmed.
+
+---
+
+## 4. Planning the whole site
+
+Before the first part is built, the whole place is planned (CLAUDE.md, "Every scene walkable"):
+
+1. **The frame.** Units are metres; say which way +x, +y, −z point (persepolis-site: +x true east, +y up, −z true
+   north), where the origin is, and the datum for heights. If the buildings are turned from the compass, lay parts
+   out in the site's own axes and turn the group once (`persepolis-site/frame.js`: `toSite()` / `toTerrace()`).
+2. **The plan.** The outline of the site and every building, court, room, stair, path, garden bed and water channel,
+   from a measured plan or an aerial view, in the frame's coordinates, with sources.
+3. **Sizes.** A table of at least 12 measured items (heights, widths, spacing, counts, angles) with grades.
+4. **The parts list.** Every building and major part (iwan, dome, minaret, fountain, gate, tower), every interior,
+   statue, relief, plant or tree type, prop type and material, each a future file (chapter 5). Mark the order: the
+   monument first, inside and out, then its surroundings.
+5. **The viewpoint.** The classic photo spot, the camera solved from the best photo, and where the sun and moon stand
+   in that view (chapter 9).
+6. **Eras**, if any: `today` and `complete` from one geometry per element: complete is the intact element from
+   measurements, today is the same element minus the photographed damage, never random breaking. Each era's evidence
+   in SOURCES.md; the same camera for both.
+7. **Walking.** Where visitors may go (the bounds), what is walked on, which interiors open.
+
+Write it into `places/<id>/README.md` ("How it is built", one row per part → file) and `NOTES.md` / `PLAN.md`. Then
+build part by part, checking and publishing each (chapter 13).
+
+---
+
+## 5. File organisation
+
+### 5.1 One thing per file, each with `meta`
+Every distinct thing gets its own module: each building or major part, statue, relief, plant or tree type, prop type,
+person, animal, material. A file past ~400 lines is split. Each module exports `meta` and a `build(ctx)` that works
+on its own, outside the scene. The full field table and rules are in [src/lib/README.md](../src/lib/README.md):
+
+```js
+export const meta = {
+  id: '<place>/<thing>', name: { fa: '…', en: '…' },
+  kind: 'building-part',   // building | building-part | statue | relief | inscription | plant | tree | prop | person | animal | material | terrain | water | sky
+  place: '<place>',        // or 'shared' in src/lib/
+  made: 'code',            // code | sculta | blender | materialcraft; anything but code also gives `generator`: the script's path
+  size: { w, d, h },       // metres, as measured
+  sources: ['places/<id>/NOTES.md#section'],
+  budget: { tris: 60000 },
+};
+export function build(ctx) { /* returns an Object3D (a Material for kind 'material') */ }
+```
+
+- `meta` is a plain object literal: the build reads it from the source without running the module.
+  `PARTS_WARN=1 node tools/build.mjs` lists every problem; `validateMeta()` in `src/lib/part.js` is the check.
+- What moves or changes at night goes on the returned object: `userData.update(t, dt, camera)` and
+  `userData.applyColors(col, night)`. The scene collects them with `partHooks(root)`.
+- What several parts of one place share (materials, uniforms, environment maps) comes from a helper keyed on the
+  context, made on first use (`shared(ctx)` in `src/scenes/imam-reza-shrine/context.js`).
+- The scene file only assembles: builds each part, adds it, calls the hooks. `src/scenes/imam-reza-shrine.js` is the
+  example. Older scenes are moved to this rule in their next pass; never move code another session is working on.
+
+### 5.2 A parts registry for a large site
+A large site also lists its parts in `src/scenes/<id>/parts.js` and builds from it with `buildParts()` from
+`src/parts.js`: each entry has `meta` (`id`, `fa`, `en`, `about`, `place: { centre, size }` measured from the built
+part, `needs`, `sources`, `cost: { ms, how, date }`) and `build(env)`. The contract is under "Parts" in
+[src/scenes/README.md](../src/scenes/README.md); `src/scenes/persepolis-site/parts.js` is the example.
+
+### 5.3 Seeing one part alone
+- **The part viewer** `/parts/` (`site/parts.html`, `src/pages/parts.js`): every module with `meta` + `build`, by
+  place and kind; any one alone with orbit, day/night, wireframe, a 1.8 m figure for scale, its measured size beside
+  `meta.size`, triangles beside the budget, build time, sources. `/parts/?part=<place>/<thing>&night=1`.
+- **The scene's own registry viewer**: `/<id>/?part=gate` (that part and its `needs`), `&solo=1` (without needs),
+  `?parts=1` (the whole scene with a panel listing every part), `&era=complete`.
+
+### 5.4 Where things go
+
+| What | Where |
+|---|---|
+| The scene and its parts | `src/scenes/<id>.js`, `src/scenes/<id>/` |
+| Generators (Sculta, Blender scripts, converters) | `src/scenes/<id>/sculta/`, `src/scenes/<id>/blender/` (author-time; the build ships only their output modules) |
+| Things more than one scene uses | `src/lib/` (people, birds, fish, sky, parts helpers; later weather, trees, tiles, lamps) |
+| Image textures (only when clearly better than procedural, made by you) | `site/textures/<id>/`, WebP/JPEG/KTX2 |
+| Everything about the place that is not code | `places/<id>/` |
+| Scratch: shots, sheets, crops, GLBs, probes | `.work/<id>/` (git-ignored) |
+| Engine, pages, map | `src/engine.js`, `src/sky.js`, `src/tex.js`, `src/view.js`, `src/explore.js`, `src/pages/`, `src/map/`: shared, change only when asked |
+
+---
+
+## 6. Tools and when to use each
+
+| Tool | Use it for | Avoid it for |
+|---|---|---|
+| **Plain three.js code** | layouts, walls and courses, stairs, terraces, repeated architecture, instanced vegetation, water, shaders, procedural canvas textures (`src/tex.js`) | organic forms (statues, faces, drapery), deep carved relief |
+| **Sculta** (headless CSG modeller) | architectural relief that code makes boxy: vaults, muqarnas-like cells, ribs, capitals, mouldings, stylobates, cornices | free organic shapes |
+| **Blender** (headless scripts) | statues, figures, carved relief, rock, anything organic; sculpt by script, bake detail to normal and AO maps, make LODs | layouts the code already makes well |
+| **MaterialCraft** (procedural material designer) | PBR materials (base colour, normal, roughness, AO) for stone, plaster, brick, tile, wood, metal: grain, joints, weathering | anything taken from a photo |
+| **Elevation data (DEM)** | terrain and the mountains behind | hand-shaped hills where data exists |
+
+Whatever made it, the part's `meta.made` says so and `meta.generator` names the script, so anyone can make it again.
+Generators are kept in the repo; their heavy outputs are not (only the compact module or the texture that ships).
+
+### 6.1 Plain three.js
+Start here. Copy the patterns of the built scenes. Instance anything repeated (columns, merlons, trees, tiles, people).
+Bake what does not move (ambient occlusion into vertex colours, night floodlight washes into the stone material, as
+persepolis-site's `bakeWash`). Procedural textures: seeded noise from `src/tex.js` (`rng`, `noise2`, `fbm`), one
+material per real material, with colour variation, grain, joints, cracks, stains, wear, matching normal and
+roughness, and no visible tiling.
+
+### 6.2 Sculta
+Example: `src/scenes/imam-reza-shrine/sculta/` (the gold iwan's vault).
+
+```sh
+node src/scenes/<id>/sculta/gen-<thing>.mjs                       # writes <thing>.sculta (the layout maths)
+sculta eval --scene -o .work/<id>/<thing>.glb src/scenes/<id>/sculta/<thing>.sculta
+node src/scenes/<id>/sculta/convert.mjs .work/<id>/<thing>.glb     # writes mesh.js: AO baked per vertex, welded,
+                                                                  # int16 positions, varint deltas in base64
+```
+- The Sculta language has no list indexing, no powers, no nested loops and a cap of 2048 macro calls per script: do the
+  plan maths in a node generator that writes the `.sculta` file.
+- Overlap touching solids by ~3 cm, or strict booleans roll back.
+- The scene imports the result lazily (`load.js`): no `.glb` ships; normals are recomputed on load.
+
+### 6.3 Blender
+Example: `src/scenes/tomb-of-ferdowsi/blender/` (the seated statue; trial of 22 Dec 2026, its report will say which
+tool suits which kind of thing).
+
+```sh
+node src/scenes/<id>/blender/sdf-export.mjs ...                    # optional: the code's own SDF as PLY parts
+blender -b -P src/scenes/<id>/blender/statue.py -- <in-dir> .work/<id>/blend [--fast]
+blender -b -P src/scenes/<id>/blender/render.py -- ...            # renders at the photos' angles, to compare
+```
+- Scripts only, no hand-saved `.blend` files: anyone can rebuild.
+- The pipeline that worked: a watertight high mesh (voxel remesh) → sculpt by script (smoothing brush per region
+  **before** detailing; strands, folds, furrows, pitched stone faces) → light meshes by decimation (~38k triangles
+  near, ~7.5k far) → unwrap on a smoothed twin (big clean UV islands, no confetti) → bake a tangent-space normal map
+  and AO with Cycles (bake AO into the high mesh's vertices first, light meshes hidden from the rays, then carry it
+  over with an emission bake; a cage of ~8 mm) → export glTF with both LODs.
+- Compare with close photos at the same angles at least three rounds; each round, log the 5 biggest differences and
+  fix them.
+
+### 6.4 MaterialCraft
+Used through its MCP tools: `graph_new` (templates `pbr`, `empty`), `library_list`, `node_add`, `node_connect`,
+`node_param`, `view_render` (look at it), `package_save`, `outputs_export` / `material_export`.
+- Procedural only: build the material from the photos' look (colour range, grain size, joint pattern, weathering),
+  never from a photo bitmap.
+- Export base colour, normal, roughness and AO at 2048 (1024 for phones); keep the package (the generator) with the
+  scene and name it in `meta.generator`.
+- Ship as WebP/JPEG or KTX2 under `site/textures/<id>/`. The repo has no KTX2 or glTF tooling yet: whoever adds it uses
+  three's own `GLTFLoader` / `KTX2Loader` from `three/examples` and notes any extra package in `package.json`.
+
+### 6.5 Elevation data
+- Scenes: sample the DEM on a grid in the scene's frame, store it as a compact module (persepolis-site/`dem.js`:
+  SRTM 1 arc-second, 100 × 125 m cells, int16 heights in base64), and build the mesh from it. Name the dataset in
+  SOURCES.md. Nothing is raised or smoothed by hand.
+- The map: `node tools/make-terrain.mjs` (ETOPO 2022 and Natural Earth via `tools/terrain-fetch.mjs`, cached
+  outside the repo).
+
+### 6.6 Downloads and size
+No image files unless clearly better than procedural ones; under 1.5 MB per scene (WebP/JPEG, made by you), unless the
+owner approves more for a tool trial. Heavy assets load lazily (dynamic `import()`), never on start-up.
+
+---
+
+## 7. Shared libraries
+
+| Library | Import | Docs |
+|---|---|---|
+| People: real proportions, layered clothes, poses, families, LOD, instanced crowds; palettes `shrine`, `city`, `beach`, `winter`, `village` | `makePeople`, `makePerson` from `src/lib/people.js` | [people/README.md](../src/lib/people/README.md) |
+| Birds: 23 species, flock, soar, perch, ground, wade, swim; presets per kind of place | `makeBirds`, `makeBirdPreset`, `skyFlock` from `src/lib/birds.js` | [birds/README.md](../src/lib/birds/README.md) |
+| Fish and sea life: 20 animals of the Gulf, the Caspian, rivers and wetlands | `makeFish`, `makeFishPreset` from `src/lib/fish.js` | [fish/README.md](../src/lib/fish/README.md) |
+| The real sky: sun, moon and phase, stars, planets, Milky Way, clouds by region and season, the time bar | `forPlace` from `src/lib/sky.js` (the scene page does this for you) | [sky/README.md](../src/lib/sky/README.md) |
+| Parts helpers and the part viewer | `src/lib/part.js` | [lib/README.md](../src/lib/README.md) |
+| Weather (rain, snow, dust, wind) | not ready yet | when it is, its README; until then, the sky's cloud and haze weathers |
+
+Each library returns a `group` to add and `update(t, dt, camera)` / `applyColors(col, night)` to call from the scene's
+own hooks. Use the right wardrobe for the place (people at a holy site, pilgrims, families), the right species and
+behaviour (pigeons on cornices at shrines, swifts around domes, egrets on wetlands), the right waters.
+
+**Improving a library** (anyone may, and should when a scene needs more; CLAUDE.md):
+1. Pull the newest version first: read `origin/main`'s copy (chapter 14), not a stale working tree.
+2. Keep the API backward compatible: add options, never break callers.
+3. Check every scene that uses it, day and night, before publishing (`grep -rl "lib/<name>" src/scenes`).
+4. Add a dated line to the library's README.
+5. Publish it as its own commit, before or with the scene that needs it (chapter 13); never leave a scene depending on
+   an unpublished library.
+
+The engine draws the sun, moon, stars, clouds, a passing flock and shooting stars: do not add your own constant ones.
+
+---
+
+## 8. Walk, fly, explore
+
+A scene opts in by returning `explore` from `build()`; the page then shows «گردش»; `?explore=1` opens in it. The full
+contract is under "Explore mode" in [src/scenes/README.md](../src/scenes/README.md) and the header of
+[src/explore.js](../src/explore.js); persepolis-site is the example.
+
+```js
+explore: {
+  bounds: [[x, z], ...],               // the polygon the visitor stays inside (walking and flying)
+  ground: [land, terrace, stairs],     // what is walked on: drawn once from above into a height field
+  solids: () => [walls, columns, ...], // obstacles, read when exploring starts (and again when they change)
+  posts: [[x, z, r], ...],             // poles and lamp masts as discs
+  turn: 0,                             // the grid turned to the site's own axes
+  eye: 1.6, step: 0.5, head: 2.0, radius: 0.35, cell: 0.125,
+  fly: { maxY: 60, up: 18 },
+}
+```
+
+- **Ground** is only what is walked on or stands on the ground without overhanging (land, floors, steps, landings,
+  wall tops). Anything with a hollow under it (lintel, roof, arch) belongs in **solids**, so doorways stay open.
+- **Solids**: a triangle crossing the band from `step` to `head` blocks; a low flat one raises the ground (a plinth
+  step, a boardwalk); one wholly above the head is ignored. `mesh.userData.noCollide = true` leaves a mesh out.
+  People are not solids.
+- **Bounds**: everything outside is blocked; keep visitors where the model is complete enough to be seen up close.
+- **Interiors**: the floors inside go in `ground`, the walls and furniture in `solids`; open the real doors. An
+  interior is built to the same accuracy as the outside, from interior photos and plans, with its own lighting.
+- **Detail where one can stand**: LOD by distance (full detail near, lighter far), parts that load as you approach
+  (lazy `import()`), within the budget in every reachable view, not only the set one.
+- **True scale everywhere**: walk it and check stair risers, door heights, parapet heights against NOTES.md.
+- Check: `?explore=1&debug=1`, then `__explore.place(x, z)`, `__explore.look(yaw, pitch)`, `__view.frame()`. Walk up
+  every stair, through every door, fly over the whole bounds, press Esc to fly back.
+- Controls (for your own testing): drag to look; W A S D / arrows, Shift faster; wheel or + / −; F or «پرواز» to fly
+  (Q / E, Space, PageUp / PageDown); Esc or «بازگشت» back. Phone: thumb stick bottom left, drag to look, pinch.
+
+---
+
+## 9. Light, sky, day and night
+
+- **The real sky** ([sky/README.md](../src/lib/sky/README.md)): every scene page runs the sky that really stands over
+  the place at the visitor's local time; `night` follows the sun's height continuously. The address picks a moment:
+  `?time=17:40&date=2026-03-21`, `?clouds=<preset|weather>` (`fair` default, `auto`, `cloudy`, `clear`, `fog`),
+  `?exact=1` (true body places), `?sky=0` (the old two-look sky, to compare).
+- **Which way the camera looks**: `sky: { heading }` from `build` or a line in `src/lib/sky/headings.js`, plus `lim`
+  (faintest stars; 3-4 in a city), `cloudFloor` (where the skyline ends), `cap` (a cap cloud over a peak).
+- **The sun and moon are seen**: by day the sun, by night the moon, high in the frame as real bodies; out of view
+  they are eased in, keeping their real height. A scene may place them with `sky: { ndc: [x, y] }` where they
+  really stand for that view.
+- **Shadows agree with the sun**: return `sky: { light }` (a DirectionalLight the sky aims every frame), or aim your own
+  key light from the same side as the drawn sun.
+- **Lamps at sunset**: `applyColors(col, night, sky)`; `lampsOn(sky)` from `src/lib/sky.js` gives 0 → 1 as the sun
+  goes from 4° up to 4° down. Use `sky.sunAlt`, `sunDir`, `moonDir`, `moonlight`.
+- **Night from night photos**: the place's real lighting (floodlights and their colour, lit windows, street lamps,
+  shrine lights, a dark desert under the Milky Way), not even floodlighting. Bake static washes into materials.
+- **The light on the land** is graded by the sky (warm low sun, cool blue hour, dim moonless nights, overcast); set
+  your own lights' intensity in `applyColors`.
+- **A hand-made look**: desert scenes may keep their own look with `sky: { keep: true }` (see OWN_SKY in
+  `src/pages/scene.js`). A scene may choose its own fair-weather sky: `sky: { clouds: '<weather>' }`.
+- Haze and aerial perspective (`scene.fog`), contact shading and AO, reflections on water and polished stone, wind
+  in plants: chapter 12's fourth pass.
+
+---
+
+## 10. Performance
+
+- **Budget**: a frame under ~6 ms on an M3 Pro at 2560×1600 (the slower preview machines show more: stay close to the
+  existing scenes' numbers; the worker hard limit is 10 ms there), start-up under 1.5 s, both for each era and for
+  the views a visitor can reach.
+- **Measure**: `?debug=1`, then `__view.frame()` in the console; `tools/work/shot.mjs` prints frame ms and start-up
+  ms. For a part: `/<id>/?part=<p>&solo=1`, the frame with it shown minus hidden; record it in the registry's `cost`.
+- **LOD**: full detail near, lighter far, simplest beyond (people and fish do this themselves; give your own parts two
+  or three levels: the Blender statue has ~38k and ~7.5k triangles). Phones get the light versions.
+- **Lazy loading**: heavy parts and generated meshes come in by dynamic `import()` when needed or approached;
+  explore mode builds its grid on first enter only.
+- **Cheap tricks that keep the look**: instancing, baked AO and night washes, merged static geometry, shaders for wind
+  and water, textures at 1024 on phones, shadows only from what casts visible ones.
+- **If the budget bites**, simplify what is far or hidden, never the subject.
+- Also check at device pixel ratio 1 (plain 1280×800 and 1920×1080): no sparkling, speckled or grainy leaves, grass or
+  far detail.
+
+---
+
+## 11. Checking
+
+After each change worth looking at:
+
+```sh
+OUT=dist-<id> BUILD_EXTRA=<id> node tools/build.mjs <id>
+npm i --no-save playwright                                   # once: shot.mjs needs it
+node tools/work/shot.mjs "http://localhost:<port>/<id>/?theme=day"   .work/<id>/shots/day.jpg
+node tools/work/shot.mjs "http://localhost:<port>/<id>/?theme=night" .work/<id>/shots/night.jpg
+node tools/work/shot.mjs "http://localhost:<port>/<id>/?theme=day"   .work/<id>/shots/day-phone.jpg --mobile
+node tools/work/shot.mjs "http://localhost:<port>/<id>/?theme=night" .work/<id>/shots/night-phone.jpg --mobile
+```
+`shot.mjs` draws WebGL headless and prints one JSON line: frame ms, start-up ms, console errors (a single favicon 404
+is harmless). Then open the pictures. Options: `--mobile` (375×812 at DPR 2), `--4k` (3840×2160: for pictures sent to
+the owner, not for the budget), `--frames N`, `--zoom N`, `--shoot` (a shooting star now). Add `&era=complete`,
+`&explore=1`, `&time=…` to the address as needed.
+
+**What to check every time**
+- Day **and** night; each era; desktop 1280×800 **and** phone 375×812 (the engine widens the fov 1.3× in portrait):
+  the subject well framed on both, the sun and the moon in frame.
+- DPR 1: no shimmer.
+- The console is clean; the frame time and start-up are in budget.
+- Your frame beside the best reference photo from the same viewpoint (chapter 12).
+- `node tools/check-places.mjs <id>`.
+
+**In a browser pane** (an interactive session): screenshots do not capture WebGL. Paste the `snap()` helper from
+CLAUDE.md into the console, `await snap()`, then take the screenshot.
+
+**Pictures for the owner** are 4K: `node tools/work/shot.mjs "<live or local url>" .work/<id>/4k/<id>-day.jpg --4k`.
+
+---
+
+## 12. Passes: review, fix, record
+
+Every pass leaves the place more accurate, more detailed and more complete. A pass runs in this order:
+
+1. **Codex review of the latest version.** `CODEX_MODEL=gpt-6.3-astra zsh tools/work/codex-review.sh <id>`
+   (`ERAS="today complete"` for a scene with eras; `CODEX_BIN=<path>` if `codex` is not on PATH). It builds, shoots
+   day/night × desktop/phone, has Codex compare them with `places/<id>/refs/` read-only, and writes
+   `places/<id>/reviews/<date>-codex.md` (scores, at most 8 findings worst first, facts, what to keep). If Codex is
+   unavailable (usage limit, error), skip it, write "Codex: unavailable" in the log and the CHANGELOG, and the next
+   pass must try again.
+2. **Your own review against the photos.** Put your day and night frames beside the best reference photos from the same
+   viewpoint and list the **10 biggest differences** in proportion, material, colour, light and foreground, worst
+   first, each against a named photo. Weigh them with Codex's findings.
+3. **Fix**, in the four layers, logging each with the crops you compared:
+   1. **Shape**: a table of at least 12 measured items beside the same items in your scene; anything over 5 % off is
+      fixed or explained. Real values in NOTES.md.
+   2. **Parts**: every visible element of the best photo (each arch, column, window, stair, rock band, plant type) is
+      modelled, or logged as left out with the reason. No boxes standing in for real objects near or in the middle
+      distance.
+   3. **Texture**: one material per real material, from close-ups: colour variation, grain, joints, cracks, stains,
+      wear, moss or dust where they really are, matching normal and roughness; no tiling, no flat colour, no plastic.
+   4. **Light and life**: shadows and contact shading, haze, reflections, wind, night lighting, people and birds.
+   Then crop the day and night frames into nine equal parts at full resolution, set each beside the same part of the
+   photo, fix the weakest three, and repeat until no part looks clearly computer-made.
+4. **Typical rejections** (a pass that leaves these is not done): plain untextured walls, identical evenly spaced
+   trees, a foreground like a flat mat, even floodlighting, clean edges on ruins, invented features.
+5. **Record**: a new entry at the top of `places/<id>/CHANGELOG.md` (date, what changed, reviewed by and the review
+   file, what is left) and the README sections that changed (how it is built, known gaps, frame time). Each entry is
+   committed with the code it describes. The owner prefers narrow, per-change before/after pictures to one broad pass.
+6. **Log**: one line per step in `places/<id>/briefs/PROGRESS.md` (or the log your brief names), starting with the
+   real time from `date +%H:%M`; never estimate a time or a measurement. Last line DONE (or BLOCKED: reason).
+
+---
+
+## 13. Publishing as you go
+
+The owner's order (22 Dec 2026): everything goes live as soon as it is made, each part, each pass, each library
+change. After a part builds and you have checked it (day and night, desktop and phone, console clean, in budget):
+
+```sh
+zsh tools/work/publish-part.sh <id> "<Place>: <what this part added>" [shared files you changed, e.g. src/lib/people.js]
+```
+
+- It takes only `src/scenes/<id>.js`, `src/scenes/<id>/`, `places/<id>/` (without `refs/`) and the files you name,
+  copies them onto a clean worktree of `origin/main`, adds the place's entry and loader if the site lacks them, builds
+  the whole site (refuses if the build fails), commits as the anonymous identity and pushes. One publish at a time (a
+  lock). Exit 0 = live in about a minute. Log the `PUBLISHED <hash>` line.
+- Publish a part once it is at least as good as what is live; never publish one that looks worse, never batch work for
+  later.
+- The build runs on `origin/main`: if your scene imports a library file that is not published yet, name that file on
+  the command line (or publish the library first), or the build fails.
+- Site-wide changes (pages, engine, docs, tools) go through `tools/work/pub-site.sh "<message>" [paths]` (orchestrator;
+  `DRY=1` builds only). It copies whole shared folders and root docs from the working tree, so run it only from a
+  tree whose shared files are current with `origin/main`.
+- Workers whose brief says "do not commit" leave publishing to the orchestrator and list their changed files.
+- **Outside contributors** open a pull request instead: fork, `npm ci`, branch `<id>-<what>`, one place per pull
+  request, title `<id>: what changed`, the template's checklist (`.github/pull_request_template.md`), day and night
+  frames for desktop and phone attached (scene frames, never reference photos). See [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+---
+
+## 14. Working beside other sessions
+
+Several sessions and workers edit the same clone at once, each on its own scene.
+
+- **Touch only your own files**: `src/scenes/<id>.js`, `src/scenes/<id>/`, `places/<id>/`, your `.work/<id>/`.
+  Shared files (`src/engine.js`, `src/sky.js`, `src/tex.js`, `src/bird.js`, `src/view.js`, `src/places.js`,
+  `src/explore.js`, `src/pages/`, `tools/`, `site/`, `README.md`, `CLAUDE.md`) only when your task says so. Libraries
+  under `src/lib/` by the rules in chapter 7.
+- **The clone's own `main` lags.** Others publish from worktrees, so the working tree holds many sessions' unpublished
+  edits and its HEAD falls behind `origin/main`. Never `git pull`, `merge`, `reset`, `checkout` or `stash` in the main
+  clone: you would overwrite or carry off other sessions' work.
+- **Read the newest version** of a shared file before relying on it or changing it:
+  `git fetch -q origin && git show origin/main:<path>`, or a detached worktree for reading:
+  `git worktree add --detach .work/<name> origin/main` (remove it afterwards with `git worktree remove .work/<name>`).
+  If the working-tree copy differs from `origin/main`, find out why before editing it.
+- **Never ship on unpublished libraries**: publish the library change first (or with the scene, named on the
+  `publish-part.sh` line).
+- **Never move or reformat code another session is working on**; leave older scenes' restructuring to their next pass.
+- **Ports, build folders and tmux names are per session** (chapter 2.5); stop your server when done.
+- **Workers** run on the worker account, one per tmux session, each logging to a file; the orchestrator briefs,
+  reviews and commits, and keeps its own usage light. Briefs and logs live in `places/<id>/briefs/`; the common brief is
+  [tools/work/brief-common.md](../tools/work/brief-common.md) and the runners are described in
+  [tools/work/README.md](../tools/work/README.md).
+
+---
+
+## 15. Checklists
+
+### A new place
+- [ ] Not on the map yet? Entry in `src/places.js` (fa + en names, province or country, lat/lon from two sources, `ref`).
+- [ ] Loader in `src/view.js` (or left to the orchestrator / `publish-part.sh`).
+- [ ] `cp -R places/_template places/<id>`; own port, build folder (`dist-<id>`) and tmux name (not `isc-*`).
+- [ ] 10-15+ references, half or more not from Commons, each with its SOURCES.md row written when saved.
+- [ ] Plan of the whole site: frame, outline, every building and interior, 12+ measured items with grades, parts list,
+      the viewpoint solved from a photo, eras and their evidence, where visitors walk (NOTES.md / PLAN.md, README).
+- [ ] The monument first, part by part (each part checked and published), then its surroundings.
+- [ ] `explore` returned from `build`; walkable at true scale inside and out.
+- [ ] README filled (fa + en, viewpoint, parts → files, day/night, eras, gaps, frame time, history with sources).
+- [ ] `node tools/check-places.mjs <id>` passes; README table at the repo root updated (orchestrator).
+
+### Each part
+- [ ] Its own file with `meta` (validated: `PARTS_WARN=1 node tools/build.mjs`) and a `build(ctx)` that works alone.
+- [ ] Measured from sources named in `meta.sources`; size within 5 % of NOTES.md.
+- [ ] Seen alone in the part viewer: shape, size against the 1.8 m figure, triangles against the budget, day and night.
+- [ ] Seen in the scene, beside the photos; both eras if the scene has them.
+- [ ] Inside as well as outside, if it can be entered.
+- [ ] Cost measured and recorded; LOD and lazy loading if heavy.
+- [ ] Published at once with `publish-part.sh` (or listed for the orchestrator).
+
+### Each pass
+- [ ] Codex review of the latest version (gpt-6.3-astra), or "Codex: unavailable" recorded.
+- [ ] Own 10 biggest differences against named photos.
+- [ ] Shape, parts, texture, light and life; nine-part crop comparison until nothing looks computer-made.
+- [ ] None of the typical rejections left.
+- [ ] More accurate, more detailed and more complete than the last pass.
+- [ ] CHANGELOG entry (what was added, reviewed by, what is still missing) and README sections updated.
+- [ ] PROGRESS log with real clock times; last line DONE.
+
+### Before publishing
+- [ ] Builds: `OUT=dist-<id> node tools/build.mjs <id>` (with `BUILD_EXTRA=<id>` if not built yet).
+- [ ] Day and night, desktop and phone, DPR 1: `shot.mjs` frames looked at.
+- [ ] Console clean; frame under ~6 ms (M3 Pro 2560×1600) in the set view and reachable views; start-up under 1.5 s.
+- [ ] At least as good as what is live.
+- [ ] No names of people or companies, no e-mails, no machine paths, no photos or photo-derived textures.
+- [ ] Persian and English names; Bu Musa and the Caspian named right; inscriptions only with sources.
+- [ ] Any shared library it needs is published or named on the publish line.
+- [ ] `node tools/check-places.mjs <id>` passes; the CHANGELOG entry goes in the same commit.
+
+---
+
+*Sources of this guide: CLAUDE.md, CONTRIBUTING.md, places/README.md and places/_template/, tools/work/brief-common.md,
+src/scenes/README.md, src/explore.js, src/parts.js, src/lib/README.md and src/lib/*/README.md, src/lib/part.js, the
+headers of tools/*.mjs and tools/work/*, src/scenes/imam-reza-shrine/sculta/, src/scenes/tomb-of-ferdowsi/blender/,
+src/scenes/persepolis-site/ (PLAN.md, parts.js, dem.js), and the owner's decisions of 16-22 Dec 2026. Written 22 Dec
+2026; update it whenever a rule or a tool changes.*
+
+## Newer rules (see CLAUDE.md, binding)
+- A site map in every scene: `src/scenes/<id>/sitemap.js` + the shared `src/lib/sitemap/` (being built), with built flags updated every pass.
+- The orchestrator starts no new scenes; each new place is built in its own session.
