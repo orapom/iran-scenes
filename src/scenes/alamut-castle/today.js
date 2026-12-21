@@ -16,7 +16,19 @@ export function buildToday(P) {
   const K = makeKit(P, 6101), { R, r } = K;
   const STONE = [0.86, 0.8, 0.76], STONE2 = [0.9, 0.84, 0.78];
   const lines = [], bushes = [];
-  const tube = (a, b) => lines.push(...a, ...b);
+  // a tube of the scaffold or the railing in 3D (a thin square section along a to b, any direction), rusty
+  const tube = (a, b, w = 0.045) => {
+    let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const L = Math.hypot(...d) || 1; d = d.map((v) => v / L);
+    const up = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    let e1 = [d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]]; const l1 = Math.hypot(...e1); e1 = e1.map((v) => v / l1);
+    const e2 = [e1[1] * d[2] - e1[2] * d[1], e1[2] * d[0] - e1[0] * d[2], e1[0] * d[1] - e1[1] * d[0]];
+    const P = (p, s1, s2) => [p[0] + (e1[0] * s1 + e2[0] * s2) * w, p[1] + (e1[1] * s1 + e2[1] * s2) * w, p[2] + (e1[2] * s1 + e2[2] * s2) * w];
+    const col = [0.2, 0.09, 0.04].map((v) => v * (0.85 + 0.3 * Math.abs(Math.sin(a[0] * 7.1 + a[2] * 3.3))));
+    for (const [s1, s2, t1, t2] of [[1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1], [-1, -1, 1, -1]]) {
+      const n = [e1[0] * (s1 + t1) + e2[0] * (s2 + t2), e1[1] * (s1 + t1) + e2[1] * (s2 + t2), e1[2] * (s1 + t1) + e2[2] * (s2 + t2)];
+      K.Pl.quad([P(a, s1, s2), n, [0, 0], col, 0, [5, 5]], [P(a, t1, t2), n, [1, 0], col, 0, [5, 5]], [P(b, t1, t2), n, [1, 1], col, 0, [5, 5]], [P(b, s1, s2), n, [0, 1], col, 0, [5, 5]]);
+    }
+  };
   const mn = noise2(6111, 64);
 
   // ---------------------------------------------------------------- the great mass of the upper castle
@@ -31,9 +43,11 @@ export function buildToday(P) {
     const zt = lineZ(x + 0.5) - lineZ(x - 0.5); const l = Math.hypot(1, zt), T = [1 / l, zt / l], N = [-T[1], T[0]];
     // (N points out of the face, to the south: z grows toward the camera)
     const Nn = N[1] > 0 ? N : [-N[0], -N[1]];
-    const foot = Math.min(top.low(x + Nn[0] * 4, z + Nn[1] * 4, 2.5), top.y(x, z) - 3) - 2;
+    // (its foot on a shelf of the rock, never hanging down the cliff like a cloth: where the rock falls away further, the
+    // rock itself stands under it, a skirt of the slab's stone)
+    const lowR = top.low(x + Nn[0] * 4, z + Nn[1] * 4, 2.5), foot = Math.max(Math.min(lowR, top.y(x, z) - 3), top.y(x, z) - 12) - 1.5;
     const H = (205.5 + 1.5 * Math.sin(u * 9.0) - foot) * shoulder(u) + (fbm(mn, u * 9, 1.3, 3) - 0.5) * 3.5 * shoulder(u);
-    C.push({ x, z, T, N: Nn, foot, H: Math.max(1.5, H), u, s: (X1 - X0) * u });
+    C.push({ x, z, T, N: Nn, foot, H: Math.max(1.5, H), u, s: (X1 - X0) * u, gap: foot + 1.5 - lowR });
   }
   // the cross-section: buried foot, a steep bulging face, a rounded shoulder, the crown sloping back into the fill
   const PROF = [[7.4, -0.12], [7.0, 0.1], [6.6, 0.35], [6.2, 0.6], [5.4, 0.82], [3.8, 0.95], [1.6, 1.0], [-2.5, 0.97], [-7, 0.88]];
@@ -50,6 +64,7 @@ export function buildToday(P) {
     G.push({ x: c.x + c.N[0] * off, y: y0 + yj, z: c.z + c.N[1] * off, c, t, spall });
   }
   const at2 = (i, j) => G[j * (NS + 1) + i];
+  K.skirt(C.map((c) => ({ x: c.x, z: c.z, N: c.N, y0: c.foot + 1.2, out: 6.6 + 1.6 * Math.sin(c.u * Math.PI), gap: Math.min(c.gap, 7), s: c.s })), false);
   const nrm = (i, j) => {
     const a = at2(Math.min(NS, i + 1), j), b = at2(Math.max(0, i - 1), j), c = at2(i, Math.min(NT, j + 1)), d = at2(i, Math.max(0, j - 1));
     const ex = [a.x - b.x, a.y - b.y, a.z - b.z], ey = [c.x - d.x, c.y - d.y, c.z - d.z];
@@ -116,7 +131,7 @@ export function buildToday(P) {
     if (y1 - y0 < 3) continue;
     const lean = [R(-0.35, 0.35), R(-0.25, 0.25)];
     const p0 = [x, y0, z], p1 = [x + lean[0], y1, z + lean[1]];
-    pole(p0, p1); cols.push({ p0, p1, c, s });
+    pole(p0, p1, 0.05); cols.push({ p0, p1, c, s });
   }
   // ledgers between neighbouring poles (some missing), braces, decks
   for (let k = 0; k + 1 < cols.length; k++) {
@@ -174,7 +189,7 @@ export function buildToday(P) {
     const f = Wp(0, d / 2, y + tilt);
     K.box(K.Pl, f[0], f[2], y + tilt - 0.35, y + tilt, [ca, sa], [-sa, ca], w / 2, 0.06, [0.06, 0.055, 0.05], 0);   // the front beam
     for (let u = -w / 2 + 0.3; u <= w / 2; u += w / Math.max(1, Math.round(w / 4))) for (const v of [-d / 2 + 0.3, d / 2 - 0.3]) {
-      const p = Wp(u, v, 0), yb = top.y(p[0], p[2]) - 0.3; pole([p[0], yb, p[2]], [p[0], y + (v > 0 ? tilt : 0.9), p[2]], 0.06);
+      const p = Wp(u, v, 0), yb = top.y(p[0], p[2]) - 0.3; pole([p[0], yb, p[2]], [p[0], y + (v > 0 ? tilt : 0.9), p[2]], 0.1);
     }
   };
   { const i = Math.round(0.36 * NS), cx = C[i].x, cz = -667, y = crownY(i) + 0.6;
@@ -215,7 +230,7 @@ export function buildToday(P) {
   for (const x of [-52, -36, -20, -4]) { const z = -661.4, y = top.y(x, z); K.box(K.Pl, x, z, y, y + 2.6, [1, 0], [0, 1], 0.05, 0.05, [0.06, 0.06, 0.06], 0); lamps.push(x, y + 2.7, z, r()); }
   { const y = top.y(-150, -664); lamps.push(-150, y + 3.2, -664, 0.3); }
   const stoneLights = [];
-  for (const x of [-52, -36, -20, -4]) stoneLights.push([x, top.y(x, -661.4) + 2.7, -661.4, 1.0]);
+  for (const x of [-52, -36, -20, -4]) stoneLights.push([x, top.y(x, -661.4) + 2.7, -661.4, 0.45]);
   stoneLights.push([-150, top.y(-150, -664) + 3.2, -664, 1.0]);
   { const i = Math.round(0.36 * NS); stoneLights.push([C[i].x + 2, crownY(i) + 3.2, -662.5, 1.4]); }
   for (let i = 12; i < line.length && stoneLights.length < 8; i += 36) { const a = line[i]; stoneLights.push([a.x + 1.3, a.y + 3.5, a.z, 0.8]); }
@@ -225,7 +240,7 @@ export function buildToday(P) {
   const lm = new LineBasicMaterial({ color: 0x5a3220, transparent: true, opacity: 0.9 });
   scene.add(new LineSegments(lg, lm));
   return {
-    torches: [], lamps, stoneLights, blobs: K.blobs, bushes, line, plainMat: fin.plainMat, casters: fin.meshes,
+    torches: [], lamps, stoneLights, blobs: K.blobs, skirt: K.SK, bushes, line, plainMat: fin.plainMat, casters: fin.meshes,
     applyColors(night) { lm.color.set(0x5a3220).multiplyScalar(1 - 0.8 * night); },
   };
 }

@@ -36,7 +36,7 @@ const TARGET = new Vector3(-75, 189, -668), DIR = new Vector3(0.8, 0, 0.6).norma
 const VIEWS = {
   complete: {
     wide: { pos: TARGET.clone().addScaledVector(DIR, 268).setY(172), look: TARGET.clone().setY(188).add(new Vector3(14, 0, 4)) },
-    tall: { pos: TARGET.clone().addScaledVector(DIR, 520).setY(168), look: new Vector3(-58, 180, -668) },
+    tall: { pos: TARGET.clone().addScaledVector(DIR, 300).setY(180), look: new Vector3(-80, 198, -668) },
   },
   today: {
     wide: { pos: new Vector3(34, 181, -518), look: new Vector3(-90, 193, -664) },
@@ -153,6 +153,11 @@ export default {
           vec3 g = diffuseColor.rgb * (0.84 + 0.3 * m1) * (0.9 + 0.2 * m2);
           g = mix(g, g * vec3(1.18, 1.08, 0.78), smoothstep(0.62, 0.8, m1 * 0.6 + m2 * 0.4) * 0.6);   // dry yellowed grass
           g *= 1.0 - 0.3 * smoothstep(0.55, 0.8, m3) * near;                                          // clumps and tussocks
+          // loose stones and gravel on the dry ground: pale grey chips with a dark shadow side, in drifts
+          float nearer = 1.0 - smoothstep(0.08, 0.4, fwT), drift = smoothstep(0.45, 0.7, tn(vWP.xz * 0.09 + 11.0));
+          float st1 = smoothstep(0.82, 0.9, tn(vWP.xz * 2.7 + 5.0)), st2 = smoothstep(0.8, 0.9, tn(vWP.xz * 2.7 + vec2(5.25, 5.3)));
+          g = mix(g, vec3(0.4, 0.36, 0.32) * (0.9 + 0.3 * m2), st1 * drift * nearer * 0.6);
+          g *= 1.0 - 0.35 * st2 * (1.0 - st1) * drift * nearer;
           diffuseColor.rgb = mix(diffuseColor.rgb, g, 1.0 - bareK);
         }
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), 0.85 * uNight);`)
@@ -182,6 +187,7 @@ export default {
     const castle = complete ? buildComplete(parts) : buildToday(parts);
     mk('castle');
 
+    const smoothstep = (a, b, x) => MathUtils.smoothstep(x, a, b);
     // ---------------------------------------------------------------- the trees, far below
     const T = [];
     const cherryG = [[0.16, 0.25, 0.08], [0.14, 0.22, 0.07], [0.18, 0.26, 0.09], [0.15, 0.21, 0.08], [0.2, 0.27, 0.1]];
@@ -218,11 +224,15 @@ export default {
     // shrubs and tufts rooted in the ruin's joints and ledges (today)
     for (const b of castle.bushes || []) T.push({ kind: 'bush', x: b.x, y: b.y, z: b.z, h: b.h, tint: tint([[0.2, 0.24, 0.1], [0.28, 0.3, 0.14]]) });
     // wild shrubs and briars in the scree at the rock's foot
-    const shrubG = [[0.2, 0.26, 0.12], [0.26, 0.3, 0.15], [0.32, 0.33, 0.18]];
-    for (let k = 0; k < 500; k++) {
+    // (on the dry spur only a few low thorn cushions and dry briars, in the hollows, of varied size and tone)
+    const shrubG = [[0.2, 0.26, 0.12], [0.26, 0.3, 0.15], [0.32, 0.33, 0.18]], dryG = [[0.34, 0.3, 0.19], [0.38, 0.32, 0.21], [0.29, 0.27, 0.16], [0.42, 0.36, 0.25]];
+    const hollow = noise2(8405, 64);
+    for (let k = 0; k < 700; k++) {
       const x = R(ROCK.x0 - 30, ROCK.x0 + ROCK.L + 20), z = R(-655, -585), y = land.heightAt(x, z);
-      if (!inView(x, y + 1, z, 0.04) || (land.spurH(x, z) > y - 2 && r() < 0.8)) continue;
-      T.push({ kind: 'bush', x, y: y - 0.2, z, h: R(1.5, 4), tint: tint(shrubG) });
+      if (!inView(x, y + 1, z, 0.04)) continue;
+      const onSpur = land.spurH(x, z) > y - 2;
+      if (onSpur && (fbm(hollow, x * 0.04, z * 0.04, 2) < 0.62 || r() < 0.5)) continue;
+      T.push({ kind: 'bush', x, y: y - 0.3, z, h: onSpur ? Math.pow(r(), 1.6) * 1.6 + 0.4 : R(1.2, 3.5), tint: tint(onSpur ? dryG : shrubG) });
     }
 
     // ---------------------------------------------------------------- the village houses far below. Today: plastered
@@ -286,6 +296,24 @@ export default {
     // ---------------------------------------------------------------- the crag's rock left standing under the walls and
     // towers where the crest falls away: ledges and knobs of the same conglomerate, so the castle grows out of the rock
     let ledgeMat = null;
+    if (castle.skirt && castle.skirt.idx.length) {
+      // the skirts under walls and towers: the rock's own material, coloured like the slab's face (mauve-brown and grey,
+      // pale on the bed noses, dark streaks), so they read as one with the cliff
+      const S = castle.skirt, g = new BufferGeometry(), np = S.p.length / 3, C = new Float32Array(np * 3), UV = new Float32Array(np * 2), SH = new Float32Array(np).fill(1);
+      const kn = noise2(8421, 64), cc = new Color();
+      for (let i = 0; i < np; i++) {
+        const x = S.p[i * 3], y = S.p[i * 3 + 1], z = S.p[i * 3 + 2];
+        cc.copy(palette.mauve).lerp(palette.brown, smoothstep(0.45, 0.7, fbm(kn, x * 0.03, y * 0.03 + z * 0.02, 3)) * 0.6)
+          .lerp(palette.pale, smoothstep(0.55, 0.75, fbm(kn, x * 0.09 + 7, y * 0.09, 2)) * 0.35)
+          .lerp(palette.stain, smoothstep(0.6, 0.75, fbm(kn, x * 0.25 + 3, y * 0.02, 2)) * 0.35);
+        C[i * 3] = cc.r; C[i * 3 + 1] = cc.g; C[i * 3 + 2] = cc.b;
+        UV[i * 2] = (x + z * 0.3) / 14; UV[i * 2 + 1] = y / 14;
+      }
+      g.setAttribute('position', new Float32BufferAttribute(S.p, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
+      g.setAttribute('uv', new Float32BufferAttribute(UV, 2)); g.setAttribute('aSh', new Float32BufferAttribute(SH, 1));
+      g.setIndex(S.idx); g.computeVertexNormals();
+      const m = new Mesh(g, rockMat); scene.add(m); (castle.casters ||= []).push(m);
+    }
     if (castle.blobs && castle.blobs.length) {
       // broken, faceted blocks of the conglomerate, taller than wide, their faces the planes of old fractures
       const g = new IcosahedronGeometry(1, 1).toNonIndexed(), p = g.attributes.position, bn = noise2(8411, 32);
@@ -319,14 +347,33 @@ export default {
         o.position.set(x, y - s * 0.25, z); o.scale.set(s * R(0.8, 1.3), s * R(0.6, 1.1), s * R(0.8, 1.3)); o.rotation.set(R(-0.3, 0.3), R(0, 6), R(-0.3, 0.3)); o.updateMatrix();
         inst.setMatrixAt(n, o.matrix); inst.setColorAt(n++, cc.setScalar(R(0.75, 1.15)));
       }
-      // rock breaking through the spur's grass: ledges of the same conglomerate, mostly buried, more toward the top
-      const gr = noise2(8402, 64);
-      for (let k = 0; k < 500 && n < N; k++) {
-        const t = Math.pow(r(), 1.4) * 260, d = R(-60, 60), x = 20 + 0.69 * t - 0.72 * d, z = -668 + 0.72 * t + 0.69 * d;
-        const y = land.heightAt(x, z); if (land.spurH(x, z) < y - 0.5 || fbm(gr, x * 0.03, z * 0.03, 2) < 0.6 || !inView(x, y, z, 0.05)) continue;
-        const s = R(1.2, 3.5);
-        o.position.set(x, y - s * 0.7, z); o.scale.set(s * R(1.0, 1.7), s * R(0.7, 1.1), s * R(0.9, 1.4)); o.rotation.set(R(-0.3, 0.3), R(0, 6.28), R(-0.3, 0.3)); o.updateMatrix();
-        inst.setMatrixAt(n, o.matrix); inst.setColorAt(n++, cc.setRGB(1.12, 1.08, 1.06).multiplyScalar(R(0.8, 1.0)));
+      inst.count = n; scene.add(inst);
+    }
+    // the spur's ground: ledges of the conglomerate breaking through in bands across the slope (the beds' edges, long
+    // along the contour, low, mostly buried), and loose angular stones in drifts below them (stan_image020, c10)
+    {
+      const g = new IcosahedronGeometry(1, 0).toNonIndexed(), p = g.attributes.position, sn = noise2(8403, 32);
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.8 + sn(x * 1.7 + 3, y * 1.7 + z) * 0.4; p.setXYZ(i, x * k, y * k * 0.6, z * k); }
+      g.computeVertexNormals();
+      const N = 2600, inst = new InstancedMesh(g, stoneMat, N), o = new Object3D(), cc = new Color(); let n = 0;
+      const gr = noise2(8402, 64), band = (t, d) => Math.sin((t + d * 0.35) * 0.11 + fbm(gr, t * 0.02, d * 0.02, 2) * 4);
+      // the ledges: rows of long low slabs, a few metres wide, end to end along a bed with gaps
+      for (let k = 0; k < 900 && n < 360; k++) {
+        const t = Math.pow(r(), 1.2) * 330, d = R(-70, 70), x = 20 + 0.69 * t - 0.72 * d, z = -668 + 0.72 * t + 0.69 * d;
+        const y = land.heightAt(x, z); if (land.spurH(x, z) < y - 0.5 || band(t, d) < 0.82 || !inView(x, y, z, 0.05)) continue;
+        const s = R(1.0, 2.4);
+        o.position.set(x, y - s * 0.45, z); o.scale.set(s * R(1.8, 3.6), s * R(0.9, 1.3), s * R(1.0, 1.5));
+        o.rotation.set(R(-0.12, 0.12), Math.atan2(0.69, 0.72) + Math.PI / 2 + R(-0.35, 0.35), R(-0.25, 0.1)); o.updateMatrix();
+        inst.setMatrixAt(n, o.matrix); inst.setColorAt(n++, cc.setRGB(1.06, 1.02, 1.0).multiplyScalar(R(0.8, 1.05)));
+      }
+      // loose stones: many small, a few large, in drifts below the ledges, more where the ground is steep and bare
+      const dn = noise2(8404, 64);
+      for (let k = 0; k < 9000 && n < N; k++) {
+        const t = Math.pow(r(), 1.5) * 300, d = R(-75, 75), x = 20 + 0.69 * t - 0.72 * d, z = -668 + 0.72 * t + 0.69 * d;
+        const y = land.heightAt(x, z); if (land.spurH(x, z) < y - 0.5 || fbm(dn, x * 0.05, z * 0.05, 2) + 0.25 * band(t, d) < 0.55 || !inView(x, y, z, 0.03)) continue;
+        const s = Math.pow(r(), 2.2) * 0.9 + 0.12;
+        o.position.set(x, y - s * 0.15, z); o.scale.set(s * R(0.8, 1.5), s * R(0.5, 1.0), s * R(0.7, 1.3)); o.rotation.set(R(-0.4, 0.4), R(0, 6.28), R(-0.4, 0.4)); o.updateMatrix();
+        inst.setMatrixAt(n, o.matrix); inst.setColorAt(n++, r() < 0.5 ? cc.setRGB(1.1, 1.06, 1.04).multiplyScalar(R(0.7, 1.15)) : cc.setRGB(1.2, 0.98, 0.86).multiplyScalar(R(0.75, 1.1)));
       }
       inst.count = n; scene.add(inst);
     }
@@ -365,7 +412,7 @@ export default {
     pts(lights, pointMat(3, '#ffb066', 0.9, complete));
     pts(lamps, pointMat(3.4, '#ffa04a', 0.9, false));
     pts(castle.torches || [], pointMat(4.2, '#ff9a40', 1.4, true));
-    pts(castle.lamps || [], pointMat(2.8, '#ffc890', 1.1, !!castle.lampsFlicker));
+    pts(castle.lamps || [], pointMat(3.4, '#ffc890', 1.25, !!castle.lampsFlicker));
     // the strongest lights near the castle light its stone (the masonry material's own warm lights)
     {
       const L = castle.stoneLights || [];
@@ -413,11 +460,11 @@ export default {
       },
       applyColors(col, night) {
         const { hemi, back, key } = ctx.lights;
-        hemi.intensity = MathUtils.lerp(0.62, 0.36, night);
+        hemi.intensity = MathUtils.lerp(0.62, 0.48, night);
         key.position.copy(KEY).multiplyScalar(500); key.intensity = MathUtils.lerp(3.8, 2.3, night); key.color.set(0xfff0dc).lerp(tmpC.set(0xa9bde2), night);
         back.intensity = MathUtils.lerp(0.35, 0.04, night);
         U.night.value = night;
-        rockMat.color.setRGB(0.9, 0.84, 0.8).lerp(tmpC.setRGB(0.6, 0.64, 0.74), night);
+        rockMat.color.setRGB(0.9, 0.84, 0.8).lerp(tmpC.setRGB(0.82, 0.86, 0.98), night);
         terrainMat.color.setScalar(1).lerp(tmpC.setRGB(0.34, 0.37, 0.46), night);
         const d = MathUtils.lerp(1, 0.4, night);
         wallMat.color.setScalar(d); plainMat.color.setScalar(d); if (ledgeMat) ledgeMat.color.set(0xc09a84).lerp(tmpC.setRGB(0.36, 0.35, 0.4), night); roofMat.color.setScalar(d); stoneMat.color.set(0x8f7a70).multiplyScalar(d);

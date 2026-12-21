@@ -87,7 +87,9 @@ export function makeKit(P, seed) {
       const k = 0.92 + 0.12 * fbm(nz, p.s * 0.05, 1.7, 2) + (pk - 0.5) * 0.1;
       p.col = [tone[0] * k, tone[1] * k, tone[2] * k];
     }
-    if (o.blobs !== false) for (let i = 0; i < S.length; i += 2) { const p = S[i]; if (p.gap > 1.5) { const g = Math.min(p.gap, 9); blob(p.x + p.N[0] * (th * 0.5 + 0.6), p.foot - g * 0.3, p.z + p.N[1] * (th * 0.5 + 0.6), Math.min(5.5, g * 0.45 + 2)); } }
+    // where the rock falls away under the wall, the crag's own rock stands on under it as a sloping buttress, one with the
+    // cliff (not loose blocks): a skirt from the wall's foot out and down to the rock below
+    if (o.blobs !== false) skirt(S.map((p) => ({ x: p.x, z: p.z, N: p.N, y0: p.foot + 0.7, out: th / 2 + batter * (p.yt - p.foot) - 0.2, gap: p.gap, s: p.s })), false);
     const pos = (p, side, y) => {
       const hw = th / 2 + (side > 0 ? batter * (p.yt - y) : 0);
       return [p.x + p.N[0] * hw * side, y, p.z + p.N[1] * hw * side];
@@ -174,7 +176,10 @@ export function makeKit(P, seed) {
     const lo = top.low(cx, cz, rad * 1.3 + 2), mid = top.y(cx, cz);
     const foot = Math.max(lo, mid - (o.maxLeg ?? 8)) - (o.foot ?? 3);
     // where the rock round the foot falls away further, it is left standing as a ledge under the tower
-    for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, x = cx + Math.cos(a) * rad * 1.05, z = cz + Math.sin(a) * rad * 1.05, g = foot - top.y(x, z); if (g > 1.5) { const gg = Math.min(g, 9); blob(x, foot - gg * 0.45, z, Math.min(4.5, gg * 0.35 + rad * 0.25)); } }
+    { const ring = [], nk = Math.max(16, Math.round(rad * 3));
+      for (let k = 0; k <= nk; k++) { const a = k / nk * 6.283, c = Math.cos(a), s = Math.sin(a), rr = rad + batter * (yt - foot);
+        ring.push({ x: cx + c * rr * 0.92, z: cz + s * rr * 0.92, N: [c, s], y0: foot + 0.7, out: rr * 0.08, gap: foot - top.y(cx + c * rr * 1.1, cz + s * rr * 1.1), s: a * rad }); }
+      skirt(ring, true); }
     const ring = [];
     for (let i = 0; i <= n; i++) {
       const a = (i / n) * Math.PI * 2, irr = 1 + (fbm(nz, Math.cos(a) * 2 + cx, Math.sin(a) * 2 + cz, 2) - 0.5) * 0.04;
@@ -315,6 +320,75 @@ export function makeKit(P, seed) {
     return line;
   }
 
+  // ------------------------------------------------------------------ a mountain path cut into the earth and rock: short
+  // irregular flights of rough stone steps (2-9 steps, treads of one to three stones, uneven rises) joined by landings of
+  // trodden earth that follow the ground, a short retaining wall here and there on the downhill side (o.down: +1/-1)
+  function trail(pts, o = {}) {
+    const line = []; let s = 0;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 0.25));
+      for (let k = (i === 0 ? 0 : 1); k <= n; k++) line.push({ x: ax + (bx - ax) * k / n, z: az + (bz - az) * k / n, s: s + L * k / n });
+      s += L;
+    }
+    for (let i = 0; i < line.length; i++) {
+      const a = line[Math.min(i + 1, line.length - 1)], b = line[Math.max(0, i - 1)], l = Math.hypot(a.x - b.x, a.z - b.z) || 1;
+      line[i].T = [(a.x - b.x) / l, (a.z - b.z) / l]; line[i].y = top.y(line[i].x, line[i].z);
+    }
+    const near = (sv) => line[Math.min(line.length - 1, Math.max(0, Math.round(sv / s * (line.length - 1))))];
+    const STONE = o.tone || [0.8, 0.72, 0.62], EARTH = [0.25, 0.205, 0.165];
+    let sv = 0, flight = r() < 0.5;
+    const sides = (pa, pb, y, w, col) => {   // the treads' and landings' edges down into the ground
+      for (const sd of [1, -1]) {
+        const T = pa.T, nx = -T[1] * sd, nz = T[0] * sd, e = (p) => [p.x + nx * w / 2, p.z + nz * w / 2];
+        const A = e(pa), B = e(pb), ga = top.y(A[0], A[1]) - 0.25, gb = top.y(B[0], B[1]) - 0.25;
+        if (Math.max(y - ga, y - gb) < 0.08) continue;
+        const q = [[A[0], ga, A[1]], [B[0], gb, B[1]], [B[0], y, B[1]], [A[0], y, A[1]]];
+        q4(M, ...(sd > 0 ? q : [q[1], q[0], q[3], q[2]]), [nx, 0, nz], col.map((v) => v * 0.8), 0);
+      }
+    };
+    while (sv < s - 0.5) {
+      const w = (o.w ?? 2) * (0.8 + 0.4 * fbm(nz, sv * 0.05, 3, 2));
+      if (flight) {
+        const nSteps = 2 + Math.floor(r() * 8);
+        for (let k = 0; k < nSteps && sv < s - 0.4; k++) {
+          const dep = R(0.35, 0.62), pa = near(sv), pb = near(sv + dep), y = Math.max(pa.y, pb.y) + R(0.1, 0.2);
+          const T = pa.T, nx = -T[1], nzz = T[0];
+          // the tread: one to three stones across, each its own tone and a little out of level
+          const ns = 1 + Math.floor(r() * 3);
+          for (let j = 0; j < ns; j++) {
+            const v0 = -w / 2 + w * j / ns + 0.03, v1 = -w / 2 + w * (j + 1) / ns - 0.03, yy = y + R(-0.03, 0.03), cc = STONE.map((v) => v * R(0.78, 1.08));
+            const p = (u, v) => [pa.x + T[0] * u + nx * v, yy, pa.z + T[1] * u + nzz * v];
+            M.quad([p(0, v0), [0, 1, 0], [pa.x, pa.z], cc, 0, [0, 3]], [p(0, v1), [0, 1, 0], [pa.x + 1, pa.z], cc, 0, [0, 3]], [p(dep, v1), [0, 1, 0], [pa.x + 1, pa.z + 0.4], cc, 0, [0, 3]], [p(dep, v0), [0, 1, 0], [pa.x, pa.z + 0.4], cc, 0, [0, 3]]);
+            // the riser, down to the ground in front
+            const lo = top.y(pa.x, pa.z) - 0.3, rc = cc.map((v) => v * 0.72);
+            const q = [p(0, v1), p(0, v0), [0, 0, 0], [0, 0, 0]]; q[2] = [q[1][0], yy, q[1][2]]; q[3] = [q[0][0], yy, q[0][2]]; q[0][1] = lo; q[1][1] = lo;
+            q4(M, q[1], q[0], q[3], q[2], [-T[0], 0, -T[1]], rc, 0);
+          }
+          sides(pa, pb, y, w, STONE);
+          pa.y = y; pa.tread = true;
+          sv += dep;
+        }
+      } else {
+        const L = R(2, 7), n = Math.max(1, Math.round(L / 0.8));
+        for (let k = 0; k < n && sv < s - 0.4; k++) {
+          const d = L / n, pa = near(sv), pb = near(sv + d), T = pa.T, nx = -T[1], nzz = T[0];
+          const p = (q, v) => [q.x + nx * v, top.y(q.x + nx * v, q.z + nzz * v) + 0.14, q.z + nzz * v];
+          const cc = EARTH.map((v) => v * R(0.92, 1.06));
+          Pl.quad([p(pb, w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]], [p(pb, -w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]], [p(pa, -w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]], [p(pa, w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]]);
+          sv += d;
+        }
+        // now and then a short dry-stone retaining wall along the landing's downhill side
+        if (o.walls && r() < 0.4) {
+          const a = near(sv - L), b = near(sv), sd = o.down ?? 1, off = w / 2 + 0.4;
+          const A = [a.x - a.T[1] * sd * off, a.z + a.T[0] * sd * off], B = [b.x - b.T[1] * sd * off, b.z + b.T[0] * sd * off];
+          wall(sd > 0 ? [A, B] : [B, A], { top: (x, z) => top.y(x, z) + R(0.4, 0.8), th: 0.6, batter: 0.05, brick: 0, par: null, slits: 0, putlog: false, wear: 0.25, jag: 0.3, foot: 0.8, step: 1.2, blobs: false, tone: STONE.map((v) => v * 0.95) });
+        }
+      }
+      flight = !flight;
+    }
+    return line;
+  }
+
   // ------------------------------------------------------------------ small figures (about 1.7 m): body, head, a pack
   function figure(x, z, ang, cloth, o = {}) {
     const y = o.y ?? top.y(x, z), c = Math.cos(ang), s = Math.sin(ang), T = [c, s], N = [-s, c];
@@ -328,6 +402,29 @@ export function makeKit(P, seed) {
   // a mass of the crag's own rock left standing under a wall or a tower (drawn by the scene with the rock's look)
   const blobs = [];
   function blob(x, y, z, s) { blobs.push([x, y, z, s]); }
+  // the rock skirt: a grid from a line of points along a foot (each { x, z, N (out), y0, out, gap, s }) down and out
+  // to the rock below; its face broken by the slab's beds (dipping ~38° along the line) and by bulges. Positions only;
+  // the scene gives it the rock's look.
+  const SK = { p: [], idx: [], vc: 0 };
+  function skirt(L, closed) {
+    const NJ = 6, cols = L.length, base = SK.vc;
+    for (const P of L) {
+      const g = Math.max(0, P.gap), spread = 0.6 + g * 0.9;
+      const xe = P.x + P.N[0] * (P.out + spread), ze = P.z + P.N[1] * (P.out + spread), yb = Math.min(top.y(xe, ze), P.y0 - 0.5) - 1.6;
+      for (let j = 0; j <= NJ; j++) {
+        const u = j / NJ, y = P.y0 + (yb - P.y0) * Math.pow(u, 0.85);
+        const bed = (P.s * 0.62 + y * 0.78) / 2.6, bf = bed - Math.floor(bed);
+        const bul = Math.sin(Math.PI * u) * (0.3 + g * 0.1) * (0.6 + 0.8 * fbm(nz, P.s * 0.07 + 31, y * 0.07, 2));
+        const d = P.out + spread * Math.pow(u, 1.3) + bul + (bf < 0.2 ? bf / 0.2 : 1 - (bf - 0.2) / 0.8) * 0.45 * Math.min(1, g / 2) + (fbm(nz, P.s * 0.3, y * 0.3 + 5, 2) - 0.5) * 0.5 * u;
+        SK.p.push(P.x + P.N[0] * d, y, P.z + P.N[1] * d); SK.vc++;
+      }
+    }
+    for (let i = 0; i + 1 < cols; i++) {
+      if (L[i].gap < 0.5 && L[i + 1].gap < 0.5) continue;
+      // (a tower's ring runs anticlockwise from above, a wall's line has its outside to the other hand: wind each outward)
+      for (let j = 0; j < NJ; j++) { const a = base + i * (NJ + 1) + j, b = a + NJ + 1; if (closed) SK.idx.push(a, b, a + 1, b, b + 1, a + 1); else SK.idx.push(a, a + 1, b, b, a + 1, b + 1); }
+    }
+  }
   // a timber hoarding: a gallery of planks on projecting beams near the top of a wall, between s0 and s1 along it
   function hoarding(S, s0, s1, dy = 2.2, o = {}) {
     const W = [0.12, 0.075, 0.045], W2 = [0.08, 0.05, 0.03], out = o.out ?? 1.6, h = o.h ?? 1.9;
@@ -364,5 +461,5 @@ export function makeKit(P, seed) {
     for (const m of add) scene.add(m);
     return { plainMat, meshes: add.slice(0, 2) };
   }
-  return { M, Pl, G, R, r, wall, tower, block, dome, steps, figure, opening, box, torch, torches, lamps, stoneLights, finish, at, blob, blobs, hoarding };
+  return { M, Pl, G, R, r, wall, tower, block, dome, steps, trail, figure, opening, box, torch, torches, lamps, stoneLights, finish, at, blob, blobs, hoarding, SK, skirt };
 }

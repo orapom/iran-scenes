@@ -53,6 +53,10 @@ export function makeLand(noise2, fbm) {
       y += (Math.pow(ridged(wx * 0.007, wz * 0.0035 + 3, 3), 2.2) - 0.35) * 24 * bad;
       y += (Math.pow(ridged(wx * 0.026 + 7, wz * 0.012, 2), 2.5) - 0.3) * 5 * bad;
     }
+    // the deep saddle behind the castle as seen from the views (c18, stan_image012): the near hills fall away along the
+    // line of sight beyond the crag, so the valley shows deep and the far Alborz ridge stands clear over the walls
+    { const perp = Math.abs(-0.64 * (x - 139) + 0.76 * (z + 507)), sd = smooth(420, 140, perp) * smooth(-780, -1050, z) * smooth(-3200, -2400, z);
+      if (sd > 0) y = y * (1 - 0.75 * sd) - 70 * sd; }
     return y;
   }
   // what covers the ground: 'orchard' (under the cherries), 'field', 'bare' (badland), 'road', 'steppe'
@@ -120,14 +124,18 @@ export function makeLand(noise2, fbm) {
       c.lerp(TMP.set('#7d6c5c'), smooth(0.35, 0.1, Math.abs(ld - 0.85)) * 0.5);
       c.lerp(TMP.set('#8a8450'), smooth(0.35, 0.1, ld) * 0.4);
     }
-    // the spur: green meadow grass, drier on the convex shoulders, worn earth where it is steep
+    // the spur: dry, stony ground as in stan_image020 and c10 (summer): thin straw-brown grass, green only in patches in
+    // the hollows, bare red-brown earth and grey scree where it is steep or worn, broken by ledges of the rock
     { const sp = spurH(x, z) - heightAt0(x, z);
       if (sp > -2) {
-        const k = smooth(-2, 6, sp), f1 = fbm(vn, x * 0.045 + 5, z * 0.045, 3), f2 = fbm(gn, x * 0.13, z * 0.13, 2);
-        TMP.set('#64752f').lerp(TMP2.set('#7f8a40'), f1).lerp(TMP2.set('#a39a5c'), smooth(0.55, 0.72, f2) * 0.7);
-        TMP.lerp(TMP2.set('#8a7462'), smooth(0.6, 0.75, fbm(hn, x * 0.06, z * 0.06, 3)) * 0.55);   // bare earth and scree
-        TMP.multiplyScalar(0.86 + 0.24 * f2);
-        c.lerp(TMP, k * 0.95);
+        const k = smooth(-2, 6, sp), f1 = fbm(vn, x * 0.045 + 5, z * 0.045, 3), f2 = fbm(gn, x * 0.13, z * 0.13, 2), f3 = fbm(hn, x * 0.06, z * 0.06, 3);
+        TMP.set('#8e8058').lerp(TMP2.set('#9d8f63'), f2);                                         // straw grass
+        TMP.lerp(TMP2.set('#6d7440'), smooth(0.56, 0.7, f1) * 0.7);                                // green in the hollows
+        TMP.lerp(TMP2.set('#8c6a54'), smooth(0.5, 0.64, f3) * 0.75);                              // bare red-brown earth
+        TMP.lerp(TMP2.set('#8a8078'), smooth(0.62, 0.74, fbm(vn, x * 0.11 + 9, z * 0.11, 2)) * 0.6);   // grey scree
+        TMP.lerp(TMP2.set('#8f725f'), smooth(0.9, 0.75, ny) * 0.7);                               // steep: earth and loose stone
+        TMP.multiplyScalar(0.84 + 0.26 * f2);
+        c.lerp(TMP, k * 0.97);
       } }
     // the scree at the rock's foot: fallen blocks and grey-brown rubble
     c.lerp(TMP.set('#857066'), smooth(-560, -620, z) * (1 - smooth(-680, -720, z)) * 0.7);
@@ -172,7 +180,7 @@ export function makeLand(noise2, fbm) {
       const th = i / NA * Math.PI * 2, v = j / (NR - 1), rad = 2600 + 6600 * Math.pow(v, 1.3);
       const x = CX + Math.cos(th) * rad, z = CZ + Math.sin(th) * rad;
       const prof = smooth(3200, 6800, rad) * (1 - 0.3 * smooth(8000, 9200, rad));
-      const ridge = Math.pow(ridged(x * 0.00022 + 3, z * 0.00022 + 1.3, 5), 1.6);
+      const ridge = Math.pow(ridged(x * 0.00022 + 3, z * 0.00022 + 1.3, 5), 2.1) * 1.25;
       const side = 0.3 + 0.7 * smooth(600, 2600, Math.abs(x - CX + (z - CZ) * 0.3));
       let y = (ridge * 2100 + ridged(x * 0.0016, z * 0.0016, 4) * 420 + ridged(x * 0.005 + 2, z * 0.005, 3) * 110) * prof * side;
       // gullies down the faces and sharp crests
@@ -181,8 +189,10 @@ export function makeLand(noise2, fbm) {
       P.push(x, y * 0.7 + 20, z);
       const gul = ridged(x * 0.004, z * 0.004, 3);
       c.copy(rockC).lerp(rock2, fbm(gn, x * 0.001, z * 0.001, 2)).multiplyScalar(0.72 + 0.4 * gul);
-      const sn = smooth(1300, 2000, y + (gul - 0.5) * 1100) * smooth(0.3, 0.55, gul + (fbm(gn, x * 0.003, z * 0.003, 3) - 0.5) * 0.6);
-      c.lerp(snow, sn * 0.95);
+      // snow on the high crests and, lower down, lying in the gullies between bare ribs (c18)
+      const rib = ridged(x * 0.0024 + 5, z * 0.0024 + 2, 3), gully = smooth(0.62, 0.4, rib);
+      const sn = smooth(1150, 1600, y + (gully - 0.5) * 700) * (0.35 + 0.65 * gully) + smooth(1700, 2100, y) * 0.5;
+      c.lerp(snow, Math.min(1, sn) * 0.95);
       C.push(c.r, c.g, c.b);
       if (j < NR - 1) { const a = j * NA + i, b = j * NA + (i + 1) % NA, cc = a + NA, d = b + NA; idx.push(a, b, cc, b, d, cc); }
     }

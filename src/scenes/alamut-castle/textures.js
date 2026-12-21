@@ -50,7 +50,8 @@ export function rockTextures(S = 512) {
     // pebbly beds rougher and a touch darker, sandy beds smoother and paler, the bed partings recessed
     const bd = (v * Math.cos(0.66) + u * Math.sin(0.66)) * 9 + (fbm(n4, u * 3, v * 3, 3) - 0.5) * 1.6, bi = Math.floor(bd), bf = bd - bi;
     const bh = Math.sin(bi * 91.7) * 43758.5; const bt = bh - Math.floor(bh);
-    const part = Math.exp(-Math.pow(Math.min(bf, 1 - bf) / 0.035, 2)) * (0.5 + 0.5 * fbm(n1, u * 20, v * 20, 2));
+    // (only some partings open, and each only in lengths: no even striping across the face; c23, stan_image014)
+    const part = Math.exp(-Math.pow(Math.min(bf, 1 - bf) / 0.03, 2)) * (bt > 0.62 ? 1 : 0.12) * smoothstep01((fbm(n1, u * 6 + bi * 3.1, v * 6, 2) - 0.45) * 5);
     const pebbly = bt > 0.45 ? 1 : 0.25;
     const pit = smoothstep01((fbm(n4, u * 40, v * 40, 2) - 0.62) * 6) * pebbly * clamp01((big - 0.4) * 3);
     h[i] = big * 0.45 + grain * (0.15 + 0.2 * pebbly) - part * 0.5 - pit * 0.3;

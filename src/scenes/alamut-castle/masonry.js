@@ -87,7 +87,7 @@ export const warmLightGLSL = `
       vec3 d = L.xyz - vWP; float dd = dot(d, d); if (dd > 2500.0) continue;
       float fl = 0.82 + 0.1 * sin(uTime * 13.0 + L.x * 3.1) + 0.08 * sin(uTime * 23.7 + L.z * 1.7);
       float ndl = max(dot(normal, normalize((viewMatrix * vec4(d, 0.0)).xyz)), 0.0) * 0.85 + 0.15;
-      warm += vec3(1.0, 0.55, 0.22) * L.w * 2.4 * fl * ndl / (1.0 + dd * 0.14);
+      warm += vec3(1.0, 0.55, 0.22) * L.w * 1.5 * fl * ndl / (1.0 + dd * 0.2);
     }
     reflectedLight.directDiffuse += warm * diffuseColor.rgb * uNight;
   }`;
@@ -135,7 +135,7 @@ export function masonryMaterial(tex, U) {
         vec2 sc = vec2(0.6, 0.33) * sz;
         vec3 rb = rubble(pm / sc + vec2(lift * 3.7, lift * 1.3));
         vec2 fwv = fwidth(pm); float fw = sqrt(fwv.x * fwv.y) / 0.3;   // how many stones a pixel covers (geometric mean: walls seen aslant keep their stones)
-        float det = 1.0 - smoothstep(0.18, 0.55, fw);
+        float det = 1.0 - smoothstep(0.3, 0.95, fw);
         float jw = 0.09 + 0.1 * eroded + 0.05 * g2.b;
         float inS = smoothstep(jw, jw + 0.06 + fw * 0.5, rb.x);
         float sh0 = rb.y;
@@ -152,6 +152,13 @@ export function masonryMaterial(tex, U) {
         float lf = fract(vWP.y / 3.1 + 0.3 * sin(pm.x * 0.07) / 3.1 * 3.1);
         float bed = smoothstep(0.06, 0.0, lf) + smoothstep(0.96, 1.0, lf) * 0.5;
         float mot = texture2D(uGrime, pm * vec2(0.09, 0.16)).b;
+        // from afar the mixed stones still read: a coarser layer of stone-sized patches (the bigger stones and clusters of
+        // like stones), rust, grey and buff as in c44, with dark joints between them that fade last
+        vec3 rb2 = rubble(pm / (sc * 2.3) + vec2(lift * 1.9, 0.7));
+        float h2 = rb2.y;
+        vec3 far = h2 < 0.3 ? vec3(0.62, 0.43, 0.32) : h2 < 0.55 ? vec3(0.5, 0.47, 0.44) : h2 < 0.8 ? vec3(0.66, 0.56, 0.44) : vec3(0.44, 0.36, 0.31);
+        far = mix(far, mort * 0.62, (1.0 - smoothstep(0.04, 0.16 + fw * 0.2, rb2.x)) * 0.7);
+        rubAvg = mix(rubAvg, far, 0.75);
         rubC = mix(rubAvg * (0.85 + 0.3 * mot) * (1.0 - 0.18 * bed), rubC, det * (0.55 + 0.45 * det));
         rubC = mix(rubC, rubC * vec3(1.08, 1.07, 1.06), repair);
         float mH = (inS * (0.6 + 0.4 * (1.0 - rb.z)) - (1.0 - inS) * eroded * 0.4) * 0.07 * det * det * sz;
@@ -188,7 +195,7 @@ export function masonryMaterial(tex, U) {
             vec3 d = L.xyz - vWP; float dd = dot(d, d);
             float fl = 0.82 + 0.1 * sin(uTime * 13.0 + L.x * 3.1) + 0.08 * sin(uTime * 23.7 + L.z * 1.7);
             float ndl = max(dot(normal, normalize((viewMatrix * vec4(d, 0.0)).xyz)), 0.0) * 0.85 + 0.15;
-            warm += vec3(1.0, 0.55, 0.22) * L.w * 2.4 * fl * ndl / (1.0 + dd * 0.14);
+            warm += vec3(1.0, 0.55, 0.22) * L.w * 1.5 * fl * ndl / (1.0 + dd * 0.2);
           }
           reflectedLight.directDiffuse += warm * diffuseColor.rgb * uNight;
         }`);
