@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>قطعه‌ها · Parts</title>
+<meta name="description" content="Every part of the scenes alone: each building, statue, plant, prop, person and material, with its size and sources.">
+<link rel="stylesheet" href="../style.css">
+<script>try{var t=new URLSearchParams(location.search).get('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+  body.parts{overflow:hidden;height:100vh;height:100dvh;display:grid;grid-template-columns:300px 1fr;grid-template-rows:100%}
+  .pl{overflow:auto;border-right:1px solid var(--line);background:var(--bg);padding:10px 10px 40px;font-size:14px}
+  .pl h1{font-size:15px;margin:2px 4px 8px;display:flex;justify-content:space-between;gap:8px}
+  .pl input{width:100%;box-sizing:border-box;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:0 10px;font:inherit;margin-bottom:8px}
+  .pl h2{font-size:13px;margin:14px 4px 2px;display:flex;justify-content:space-between;gap:8px;color:var(--ink)}
+  .pl h3{font-size:11px;margin:8px 4px 2px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+  .pl a{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:8px;color:var(--ink);text-decoration:none;line-height:1.3}
+  .pl a:hover{background:var(--bg2)}.pl a[aria-current=true]{background:var(--ink);color:var(--bg)}
+  .pl a .fa{text-align:right}.pl a .en{color:inherit;opacity:.75;font-size:12.5px}
+  .pl .bad::after{content:" ⚠";color:var(--pin)}
+  .vw{position:relative;min-width:0}
+  #stage{position:absolute;inset:0}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+  .bar{position:absolute;top:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;z-index:2}
+  .bar .btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+  .menu{display:none}
+  .info{position:absolute;left:12px;bottom:12px;z-index:2;max-width:min(460px,calc(100% - 24px));max-height:46%;overflow:auto;padding:10px 14px;border-radius:14px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);font-size:13px;line-height:1.45}
+  .info b{font-size:18px}.info .id{color:var(--mute);font-size:12px;font-family:ui-monospace,Menlo,monospace}
+  .info table{border-collapse:collapse;margin-top:6px}.info td{padding:1px 10px 1px 0;vertical-align:top}.info td:first-child{color:var(--mute);white-space:nowrap}
+  .info ul{margin:2px 0 0;padding-left:18px}.info .warn{color:var(--pin)}
+  .info[hidden]{display:none}
+  .empty[hidden]{display:none}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
+  @media (max-width:760px){
+    body.parts{grid-template-columns:1fr}
+    .pl{position:fixed;inset:0 auto 0 0;width:min(320px,88vw);z-index:5;transform:translateX(-102%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.3)}
+    body.open .pl{transform:none}
+    .menu{display:inline-flex}
+    .bar{left:12px;right:12px;justify-content:space-between}
+    .info{left:8px;right:8px;bottom:8px;max-width:none;max-height:38%;font-size:12.5px}
+    .info b{font-size:16px}
+  }
+</style>
+</head>
+<body class="parts">
+<nav class="pl" id="plist" aria-label="Parts">
+  <h1><span lang="fa" dir="rtl">قطعه‌ها</span><span>Parts</span></h1>
+  <input id="q" type="search" placeholder="Search · جستجو" aria-label="Search parts">
+  <div id="groups"></div>
+</nav>
+<main class="vw">
+  <div id="stage"></div>
+  <div class="bar">
+    <button class="btn menu" id="menu" aria-label="Parts list"><span lang="fa">فهرست</span> · List</button>
+    <span style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn" id="night" aria-pressed="false" title="Day / night"><span lang="fa">شب</span> · Night</button>
+      <button class="btn" id="wire" aria-pressed="false" title="Wireframe"><span lang="fa">سیم‌کشی</span> · Wire</button>
+      <button class="btn" id="fig" aria-pressed="true" title="1.8 m figure for scale"><span lang="fa">آدمک</span> · 1.8 m</button>
+      <button class="btn" id="inf" aria-pressed="true" title="Details"><span lang="fa">جزئیات</span> · Info</button>
+      <a class="btn" href="../" title="Map"><span lang="fa">نقشه</span> · Map</a>
+    </span>
+  </div>
+  <section class="info" id="info" hidden></section>
+  <div class="empty" id="empty"><div><p lang="fa" dir="rtl">یک قطعه را از فهرست برگزینید.</p><p>Pick a part from the list.</p></div></div>
+</main>
+<script type="module" src="../assets/parts.js"></script>
+</body>
+</html>

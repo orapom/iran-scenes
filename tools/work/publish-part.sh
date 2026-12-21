@@ -24,7 +24,7 @@ if f"'{i}': () => import" not in v and f"{i}: () => import" not in v:
 PY
 ln -s $R/node_modules $T/node_modules; cd $T
 OUT=dist-x node tools/build.mjs > $T.log 2>&1 || { grep -B2 -A6 -i "error" $T.log | head -20; echo "BUILD FAILED, nothing published"; exit 1; }
-rm -rf dist-x node_modules; git add -A src places; git diff --cached --quiet && { echo "nothing new to publish"; exit 0; }
+rm -rf dist-x node_modules; git add -A src places; for f in "$@"; do git add -A -- "$f" 2>/dev/null; done; git diff --cached --quiet && { echo "nothing new to publish"; exit 0; }
 git -c user.name="$(git -C $R config user.name)" -c user.email="$(git -C $R config user.email)" commit -q -m "$msg"
 for n in 1 2 3 4 5; do git push -q origin HEAD:main 2>/dev/null && { echo "PUBLISHED $(git log --oneline -1 | cut -c1-70)"; exit 0; }; git fetch -q origin; git rebase -q origin/main || { git rebase --abort; echo "REBASE CONFLICT, not published"; exit 1; }; sleep 3; done
 echo "PUSH FAILED"; exit 1

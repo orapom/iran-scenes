@@ -3,9 +3,13 @@
 //   node tools/build.mjs            all built places
 //   node tools/build.mjs damavand   only that one (faster while working on a scene)
 //   OUT=dist-damavand node tools/build.mjs damavand   into another folder (so several builds can run side by side)
+// The part viewer (parts/index.html) is built every time: its index lists every module under src/scenes/ and src/lib/
+// that exports `meta` and `build` (one thing per file; see src/lib/README.md), read from the source without running it.
 import { build } from 'esbuild';
-import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, existsSync } from 'node:fs';
+import { mkdirSync, rmSync, readFileSync, writeFileSync, copyFileSync, cpSync, existsSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { PLACES, where, countryOf } from '../src/places.js';
+import { metaFromSource, validateMeta } from '../src/lib/part.js';
 
 const only = process.argv[2];
 const D = process.env.OUT || 'dist';
@@ -13,8 +17,30 @@ const extra = (process.env.BUILD_EXTRA || '').split(',');   // places still bein
 const built = PLACES.filter((p) => (p.built || extra.includes(p.id)) && (!only || p.id === only));
 rmSync(D, { recursive: true, force: true }); mkdirSync(`${D}/assets`, { recursive: true });
 const t0 = Date.now();
+
+// ---- the parts' index: { meta, file, load } for each module with `export const meta` and a build function
+const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : e.name.endsWith('.js') ? [join(d, e.name)] : []));
+const parts = [], partWarn = [];
+for (const f of [...walk('src/scenes'), ...walk('src/lib')].sort()) {
+  const src = readFileSync(f, 'utf8');
+  if (!/^export\s+const\s+meta\s*=/m.test(src)) continue;
+  let meta;
+  try { meta = metaFromSource(src); } catch (e) { partWarn.push(`${f}: meta is not a plain literal (${e.message})`); continue; }
+  if (!/^export\s+(async\s+)?function\s+build\s*\(|^export\s+(const|let)\s+build\s*=|^export\s*\{[^}]*\bbuild\b/m.test(src)) { partWarn.push(`${f}: no export function build(ctx), left out`); continue; }
+  for (const p of validateMeta(meta)) partWarn.push(`${f}: ${p}`);
+  parts.push({ meta, file: relative('.', f) });
+}
+// PARTS_WARN=1 lists what is wrong with each part's meta; otherwise one line
+if (process.env.PARTS_WARN) for (const w of partWarn) console.warn('parts:', w);
+else if (partWarn.length) console.warn(`parts: ${partWarn.length} meta problems (PARTS_WARN=1 lists them)`);
+const partsIndex = `export const PARTS = [\n${parts.map((p) => `  { meta: ${JSON.stringify(p.meta)}, file: ${JSON.stringify(p.file)}, load: () => import(${JSON.stringify('./' + p.file)}) },`).join('\n')}\n];\n`;
+const partsPlugin = { name: 'parts-index', setup(b) {
+  b.onResolve({ filter: /^parts:index$/ }, () => ({ path: 'parts-index', namespace: 'parts' }));
+  b.onLoad({ filter: /.*/, namespace: 'parts' }, () => ({ contents: partsIndex, resolveDir: process.cwd(), loader: 'js' }));
+} };
+
 const out = await build({
-  entryPoints: { map: 'src/pages/map.js', scene: 'src/pages/scene.js', 'iran-scenes': 'src/view.js' },
+  entryPoints: { map: 'src/pages/map.js', scene: 'src/pages/scene.js', parts: 'src/pages/parts.js', 'iran-scenes': 'src/view.js' }, plugins: [partsPlugin],
   bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${D}/assets`,
   chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 });
@@ -22,6 +48,7 @@ copyFileSync('site/index.html', `${D}/index.html`); copyFileSync('site/style.css
 writeFileSync(`${D}/.nojekyll`, '');
 // the 3D map's terrain (made by tools/make-terrain.mjs), fetched only when someone opens 3D
 if (existsSync('site/terrain')) cpSync('site/terrain', `${D}/terrain`, { recursive: true, filter: (f) => !f.endsWith('.txt') });
+mkdirSync(`${D}/parts`, { recursive: true }); copyFileSync('site/parts.html', `${D}/parts/index.html`);
 const tpl = readFileSync('site/scene.html', 'utf8');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });
@@ -32,7 +59,4 @@ for (const p of built) {
   writeFileSync(`${D}/${p.id}/index.html`, tpl.replace(/\{\{(\w+)(?:\.(\w+))?\}\}/g, (_, a, b) => esc(b ? v[a]?.[b] : v[a])));
 }
 const kb = Object.values(out.metafile.outputs).reduce((s, o) => s + o.bytes, 0) / 1024;
-console.log(`${D}: map + ${built.length} scene pages, ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);
-
-// Removed places keep their old address: a small page that sends visitors on to the place that replaced them.
-for (const [from, to] of Object.entries({ persepolis: 'persepolis-site' })) { mkdirSync(`${D}/${from}`, { recursive: true }); writeFileSync(`${D}/${from}/index.html`, `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=../${to}/"><link rel="canonical" href="../${to}/"><a href="../${to}/">→</a>`); }
+console.log(`${D}: map + ${built.length} scene pages + parts (${parts.length}), ${kb.toFixed(0)} KB of scripts, ${Date.now() - t0} ms`);
