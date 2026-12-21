@@ -1,0 +1,52 @@
+// The seven orosi windows of the west prayer hall (Nasir al-Mulk), each a pointed opening on the courtyard filled
+// with a wooden frame of coloured glass: four door leaves, a transom of lattice, a fan of petal rings in the pointed
+// head (r03, r05, r10, r12, r14). Inside, the glass glows by day (the glare round it is the camera's bloom in r05, r07);
+// outside, by day the wooden lattice and the glass read dark and deep (r14), by night the glass glows with the lamps
+// behind it (r27, r28, r29). The middle bay's lower leaves stand open (the visitor's way in and out).
+import { Group, Mesh, PlaneGeometry, MeshBasicMaterial, MeshStandardMaterial, Color, AdditiveBlending, DoubleSide } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { glassPatch, lightUniforms } from './light.js';
+import { haloTexture } from './tex.js';
+import { HALL, WIN, bayX } from './layout.js';
+
+export const meta = {
+  id: 'nasir-al-mulk/orosi', name: { fa: 'ارسی‌های شیشه‌رنگی', en: 'Stained-glass orosi windows' }, kind: 'building-part',
+  place: 'nasir-al-mulk', made: 'code', size: { w: 2.3, d: 0.1, h: 4.35 }, sources: ['SOURCES.md r03 r05 r10 r12 r14 r27 r28', 'NOTES.md#windows'],
+  budget: { tris: 60, textures: 'glass atlas 920x870 (look, light)' },
+};
+
+export function build(ctx = {}) {
+  const U = ctx.U || lightUniforms(), W = U.windows, g = new Group(); g.name = 'orosi';
+  const DOOR = 2.2, vD = DOOR / WIN.crown;
+  // a pane of the window i (or the part of it from v0 to v1, u0 to u1), its uvs in the atlas
+  const pane = (i, flip, u0 = 0, u1 = 1, v0 = 0, v1 = 1) => {
+    const geo = new PlaneGeometry(WIN.w * (u1 - u0), WIN.crown * (v1 - v0)), uv = geo.attributes.uv;
+    for (let k = 0; k < uv.count; k++) { const u = u0 + uv.getX(k) * (u1 - u0); uv.setXY(k, ((flip ? 1 - u : u) + (i === 3 ? 1 : 0)) * 0.5, v0 + uv.getY(k) * (v1 - v0)); }
+    return geo.translate(WIN.w * ((u0 + u1) / 2 - 0.5), WIN.crown * (v0 + v1) / 2, 0);
+  };
+  // the middle bay: the lower leaves are left out of the fixed glass and stand open, swung into the hall
+  const panes = (flip) => bayX.map((x, i) => (i === 3 ? pane(i, flip, 0, 1, vD, 1) : pane(i, flip)));
+  // inside: the glass as seen from the hall, glowing by day
+  const inMat = new MeshBasicMaterial({ map: W.look, alphaTest: 0.5, toneMapped: true, color: new Color(1, 1, 1), side: DoubleSide });
+  const inside = new Mesh(mergeGeometries(panes(false).map((p, i) => p.translate(bayX[i], 0, -WIN.y + 0.01))), inMat);
+  inside.name = 'orosi-inside';
+  // outside: the same frames seen from the courtyard, lit by the sun; their glass glows at night
+  const outMat = glassPatch(new MeshStandardMaterial({ map: W.look, emissiveMap: W.look, emissive: new Color(0, 0, 0), alphaTest: 0.5, roughness: 0.25, color: new Color(0.42, 0.36, 0.32) }), U, { key: 'orosi-out', out: true });
+  const outside = new Mesh(mergeGeometries(panes(true).map((p, i) => p.rotateY(Math.PI).translate(bayX[i], 0, -WIN.y - 0.03))), outMat);
+  outside.name = 'orosi-outside'; outside.receiveShadow = true;
+  // the open leaves: each half of the doorway's glass on its hinge at the jamb, turned 70° into the hall
+  const lv = [0, 1].map((h) => { const s = h ? 1 : -1, p = pane(3, false, h * 0.5, h * 0.5 + 0.5, 0, vD);
+    p.translate(-s * WIN.w / 2, 0, 0).rotateY(s * 1.22).translate(bayX[3] + s * WIN.w / 2, 0, -WIN.y + 0.02); return p; });
+  const leaves = new Mesh(mergeGeometries(lv), inMat); leaves.name = 'orosi-open-leaves';
+  // the six shut doorways, for walking only (invisible); the glass planes themselves are not solids
+  const shut = new Mesh(mergeGeometries(bayX.filter((_, i) => i !== 3).map((x) => new PlaneGeometry(WIN.w, DOOR).translate(x, DOOR / 2, -WIN.y - 0.01))), new MeshBasicMaterial({ visible: false }));
+  shut.name = 'orosi-shut';
+  inside.userData.noCollide = outside.userData.noCollide = leaves.userData.noCollide = true;
+  // the glare round each window (inside, by day): a soft arch-shaped glow, added over the recess and the piers
+  const haloMat = new MeshBasicMaterial({ map: haloTexture(), color: new Color('#ffe9d0'), transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: true });
+  const halo = new Mesh(mergeGeometries(bayX.map((x) => new PlaneGeometry(4.6, 6.6).translate(x, 2.45, -HALL.WALL_Y + 0.04))), haloMat);
+  halo.renderOrder = 2; halo.name = 'orosi-glare'; halo.userData.noCollide = true;
+  g.add(inside, outside, shut, leaves, halo);
+  g.userData = { inMat, outMat, haloMat, halo };
+  return g;
+}
