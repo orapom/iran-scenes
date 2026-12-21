@@ -71,7 +71,7 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
     g.style.setProperty('--f', a.fill || FILL[a.kind] || FILL.area);
     const t = document.createElementNS(NS, 'title'); t.textContent = `${a.name.fa} · ${a.name.en}${a.built ? '' : ` (${T.notBuilt} · ${T.notBuiltEn})`}`; g.append(t);
     if (a.built) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${T.go} ${a.name.fa} · ${T.goEn} ${a.name.en}`); }
-    a.el = g; gA.append(g);
+    a.el = g; a.span = Math.sqrt(area2(a.P)); gA.append(g);
   }
   for (const p of M.paths) {
     const g = document.createElementNS(NS, 'polyline'); g.setAttribute('points', pts(p.L)); g.setAttribute('class', `sm-p sm-p-${p.kind || 'path'}`);
@@ -116,6 +116,8 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
     const len = steps.reduce((b, s) => (s <= want ? s : b), steps[0]);
     scaleEl.firstElementChild.style.width = `${len / mpp}px`; scaleEl.lastElementChild.textContent = len >= 1000 ? `${len / 1000} km` : `${len} m`;
     dot.setAttribute('r', (5 * mpp).toFixed(2)); if (remeasure !== false) markerDirty = true;
+    // a name only where its area is big enough on screen to hold it (zoom in for the small ones)
+    if (remeasure !== false) for (const a of M.areas) if (a.tel) a.tel.classList.toggle('sm-small', a.span / mpp < 46);
   };
   const zoomAt = (k, cx, cy) => {   // k > 1 zooms in, about the css point (cx, cy) in the svg
     const r = svg.getBoundingClientRect(), mpp = Math.max(vb.w / r.width, vb.h / r.height);
@@ -197,6 +199,7 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
   // ---------------------------------------------------------------- open and close
   let state = 'closed';
   function open(s = 'mini') {
+    if (s === 'full' && state !== 'full') vb = { ...full };   // the full map opens on the whole place
     state = s; el.hidden = false; el.classList.toggle('sm-full', s === 'full'); el.classList.toggle('sm-mini', s === 'mini');
     btn.setAttribute('aria-expanded', 'true'); btn.classList.add('sm-on');
     sizeBtn.innerHTML = s === 'full' ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4v5H4M15 20v-5h5M4 4l5 5M20 20l-5-5"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
@@ -256,7 +259,7 @@ function addStyle() {
 .sm.sm-full .sm-a.sm-built:hover,.sm-a.sm-built:focus-visible{fill:color-mix(in srgb,var(--f) 70%,#fff);stroke:var(--pin,#a2462c);stroke-width:2px;outline:none}
 .sm-a.sm-not{fill:url(#sm-hatch);stroke:#8c8c8c;stroke-dasharray:3 2;cursor:not-allowed}
 .sm-a.sm-court.sm-built,.sm-a.sm-garden.sm-built,.sm-a.sm-park.sm-built,.sm-a.sm-hill.sm-built,.sm-a.sm-terrace.sm-built{fill-opacity:.85}
-.sm-off{opacity:.2;pointer-events:none}.sm-a.sm-off{pointer-events:auto;cursor:pointer}.sm-t.sm-off{display:none}
+.sm-off{opacity:.2;pointer-events:none}.sm-a.sm-off{pointer-events:auto;cursor:pointer}.sm-t.sm-off,.sm-t.sm-small{display:none}
 .sm-p{fill:none;stroke:color-mix(in srgb,var(--ink,#000) 35%,transparent);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .sm-p-water{stroke:#5d9ccc;stroke-width:2.5px}.sm-p-wall{stroke:#7d6248;stroke-width:2.5px}.sm-p-stair{stroke-dasharray:2 2}
 .sm-t{font-size:calc(var(--mpp,.3) * 12px);text-anchor:middle;dominant-baseline:middle;fill:var(--ink,#1f2420);paint-order:stroke;stroke:var(--bg,#fff);stroke-width:calc(var(--mpp,.3) * 3px);stroke-linejoin:round;pointer-events:none;font-weight:600}

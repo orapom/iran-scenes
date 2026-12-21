@@ -73,5 +73,6 @@ The marker's floor is the highest floor whose `z` is at or below the eye's feet 
 switch to their floor when clicked.
 
 ## Changes
+- 22 Dec 2026: the corner map follows the eye; the full map opens on the whole place; small areas show their names when zoomed in.
 - 22 Dec 2026: first version (panel, data, geo, the OSM draft tool, `explore.goto`); worked examples falak-ol-aflak
   and shazdeh-garden.
