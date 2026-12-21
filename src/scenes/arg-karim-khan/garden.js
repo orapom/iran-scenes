@@ -22,15 +22,15 @@ function sprayTexture() {
 }
 
 export function garden(root,M) {
-  const r=rng(8422), posts=[], soil=[], border=[], trunks=[], colors=[], uv=[], xyz=[], idx=[];
+  const r=rng(8422), posts=[], soil=[], border=[], trunks=[], bark=[], colors=[], uv=[], xyz=[], idx=[];
   function box(list,x,y,z,w,h,d) {
     list.push(new BoxGeometry(w,h,d).translate(x,y,z));
   }
-  function rod(a,b,rad) {
+  function rod(a,b,rad,list=trunks) {
     const A=new Vector3(...a),B=new Vector3(...b), dir=B.clone().sub(A);
     const m=new Matrix4().lookAt(B,A,new Vector3(0,0,1)).multiply(new Matrix4().makeRotationX(Math.PI/2));
     const g=new CylinderGeometry(rad*.57,rad,dir.length(),6,1,true).applyMatrix4(m);
-    trunks.push(g.translate(...A.lerp(B,.5).toArray()));
+    list.push(g.translate(...A.lerp(B,.5).toArray()));
   }
   function leaves(x,y,z,w,h,azimuth,incline,c) {
     const i=xyz.length/3;
@@ -49,13 +49,15 @@ export function garden(root,M) {
     const spire=kind==='cypress', citrus=kind==='citrus';
     const col=new Color(spire?0x38553a:citrus?0x74913b:0x607739).multiplyScalar(.73+.48*r());
     const R=h*(spire?.115:citrus?.44:.32), Y=h*(spire?.42:citrus?.335:.296);
-    const base=h-Y, radius=.025*h;
+    // Citrus (refs 105, 111): slim grey-brown trunks, the crown set a little
+    // lower than the other kinds. The random sequence is unchanged.
+    const base=h-Y-(citrus?.08*h:0), radius=(citrus?.014:.025)*h, wood=citrus?bark:trunks;
     posts.push([x,z,radius]);
-    const lean=(r()-.5)*.09*h;
-    rod([x,0,z],[x+lean,base,z],radius);
+    const lean=(r()-.5)*.09*h, fork=citrus?h*.24:h*.31;
+    rod([x,0,z],[x+lean,base,z],radius,wood);
     for(let j=0;j<4;j++){
       const a=j*1.57+r()*.3;
-      rod([x+lean*h*.31/base,h*.31,z],[x+Math.sin(a)*R*.69,base,z+Math.cos(a)*R*.69],radius*.57);
+      rod([x+lean*fork/base,fork,z],[x+Math.sin(a)*R*.69,base,z+Math.cos(a)*R*.69],radius*.57,wood);
     }
     // Rotate each spray independently of the planting grid.
     const twist=r()*Math.PI;
@@ -175,7 +177,7 @@ export function garden(root,M) {
   mat.name='Citrus foliage';
   const crown=new Mesh(geo,mat); crown.name='Orchard and street planting'; crown.castShadow=crown.receiveShadow=true;
   root.add(crown);
-  for(const [list,surface] of [[trunks,'wood'],[soil,'turf'],[border,'limestone']]){
+  for(const [list,surface] of [[trunks,'wood'],[bark,'bark'],[soil,'turf'],[border,'limestone']]){
     const o=new Mesh(mergeGeometries(list),M[surface]); o.castShadow=o.receiveShadow=true;
     o.name=surface+' - garden'; root.add(o);
   }

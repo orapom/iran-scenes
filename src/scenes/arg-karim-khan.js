@@ -6,7 +6,9 @@ import { garden } from './arg-karim-khan/garden.js';
 import { cutout } from './arg-karim-khan/footing-layout.js';
 
 const views={
-  street:[[-57,3.15,88],[-31.2,7.35,57.4],49.5],
+  // Eye height 1.7 m, looking ~28° off the tower's lean (toward -x) so its
+  // outer edge stands against the sky; the long wall and tile panel stay in view.
+  street:[[-50.5,1.7,87],[-37,8.2,61.5],52],
   footing:[[-57.2,2.55,72.6],[-46.6,1.8,61.9],49.5],
   gate:[[-2.1,2.08,80],[0,5.45,62.3],44],
   garden:[[0,1.52,44.7],[0,3.24,4],48],
@@ -41,6 +43,11 @@ export default {
     // while allowing the rest of the paving to be explored.
     posts.push([-30.7,53.2,1.28]);
     for(const x of [-10.12,-18.48]) for(const z of [52.47,53.025,53.58]) posts.push([x,z,.9]);
+    // Draw the large occluders (walls, towers, paving) first and the leaf cards
+    // last, so leaves and rooms hidden behind the walls fail the depth test
+    // before shading. Opaque only: the picture is unchanged.
+    for(const o of root.children) if(['brick','tower','ashlar','limestone','lime','chalk','Square'].includes(o.name)) o.renderOrder=-1;
+    root.getObjectByName('Orchard and street planting').renderOrder=1;
     const surround=new Mesh(new PlaneGeometry(1400,1400).rotateX(-Math.PI/2),M.paving);
     const tex=surround.geometry.attributes.uv;
     for(let i=0;i<tex.count;i++) tex.setXY(i,350*tex.getX(i),350*tex.getY(i));
@@ -63,7 +70,7 @@ export default {
         fly:{maxY:175,up:38},cell:.11, debug:params.has('debug')
       },
       update(t,dt,cam){
-        if(pos===views.street[0]&&cam.aspect<.86) cam.lookAt(-45.7,7.24,60.8);
+        if(pos===views.street[0]&&cam.aspect<.86) cam.lookAt(-45.9,7.6,60.8);
         if(M.water.normalMap) M.water.normalMap.offset.set(t*.011,t*.007);
       },
       applyColors(col,n){

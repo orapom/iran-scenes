@@ -104,6 +104,19 @@ function masonry(kind) {
   return {map:texture(a),normalMap:texture(b)};
 }
 
+// Citrus bark: dark grey-brown with fine vertical fissures and paler patches.
+function barkTexture() {
+  const w=128,h=256,g=canvas(w,h),r=rng(6143),n=noise2(19,16),im=g.createImageData(w,h);
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const p=(y*w+x)*4,u=x/w,v=y/h;
+    const fissure=Math.pow(Math.abs(Math.sin((u*14+.35*n(u*4,v*3))*Math.PI)),6);
+    const patch=n(u*3,v*6), l=.78+.3*(patch-.5)+.08*(r()-.5)-.32*fissure;
+    im.data[p]=104*l; im.data[p+1]=94*l; im.data[p+2]=84*l; im.data[p+3]=255;
+  }
+  g.putImageData(im,0,0);
+  return texture(g);
+}
+
 function landscape(water) {
   const g=canvas(512,512),r=rng(842),data=g.createImageData(512,512),n=noise2(521,32);
   for(let y=0;y<512;y++) for(let x=0;x<512;x++){
@@ -275,7 +288,7 @@ export function surfaces(night) {
     sheet:mat({color:0xb4cad5,roughness:.58,metalness:.13}),
     asphalt:mat({color:0x6d7075,roughness:.92}),
     sand:mat({...paving,color:0xf9dbb7}), limestone:mat({...paving,color:0xffefd1}),
-    glass:mat({map:lattice(),roughness:.43}), wood:mat({color:0x563527}), iron:mat({color:0x2b2826}),
+    glass:mat({map:lattice(),roughness:.43}), wood:mat({color:0x563527}), bark:mat({map:barkTexture(),roughness:.95}), iron:mat({color:0x2b2826}),
     mural:mat({map:mural(),roughness:.53}), water:water(night),
     brass:mat({color:0xe2cf9f,metalness:.21,roughness:.28}), pot:mat({color:0xbd6e43}),
     turf:mat({map:landscape(false),color:0x728c3e})
