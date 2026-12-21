@@ -1,0 +1,47 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: place folder
+- **Changed:** places/akbarieh-garden/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** the page URLs of the 99 reference photos and of the nomination file were never recorded (`SOURCES.md` says
+  `unknown`); the refine round below.
+
+## 2026-12-16: second outside review and refine brief (no code change)
+- **Changed:** nothing in the scene. An outside review scored realism 5/10, accuracy 7/10; the orchestrator's check
+  (`briefs/2026-12-16-later.md`) confirmed points 1 (centre front too shallow), 2 (phone view loses the pine avenue) and
+  4 (amber night hotspot) on `gardesh-00.jpg`, `gardesh-03.jpg` and `img-09.jpg`, and noted floating flowers. A refine
+  brief was added (`briefs/2026-12-16-task.md`, "REFINE ROUND"): check each point on the photos, fix the confirmed ones,
+  frame cost no higher than before and at most 10 ms at 2560 × 1600.
+- **Reviewed by:** Codex (`reviews/2026-12-16-codex-codex.md`); orchestrator (`briefs/2026-12-16-later.md`)
+- **Left:** the refine round has not run (no build log); review points 3, 5, 6 and 7 are not checked yet.
+
+## 2026-12-16: pass 3, true wing rhythm, worn patterned brick, river cobbles, deeper pool (`baf004f`)
+- **Changed:** 14 reference photos added (`itto-*`, `beytoote-00`, `realjourney-00`). Wings rebuilt with two pointed
+  upper niches and two lower recesses each, plus projecting end bays (measured on `itto-13.jpg`); one continuous upper
+  gallery on round brick columns; mullioned centre window; rounded brick corners (r 0.5 m). Camera z 4.2 → 2.8, field of
+  view 51° → 59°; phone steps back 11.5 m. Per-brick kiln colours and recessed mortar; cobbles in bowed rows. Finer
+  needles, taller back pines, real hedge texture, loose mixed beds; black pots of geraniums instead of ball shrubs.
+  Darker basin with a floor ring and tide mark. Night after `ifilm-05.jpg` (with `img-04.jpg`'s separate vault and glazing
+  light): up-wash on brick and cobbles, cool wing niches, blue-hour sky. Plants moved to layer 1 so the mirror skips them;
+  the two side gallery point lights dropped for cost. Frame time: desktop day 6.2–8.1 ms, night 7.3–9.6 ms, phone
+  4.1–4.3 ms (log `briefs/2026-12-15-progress-before-refine.md`; brief `briefs/2026-12-16-task.md`, first part).
+- **Reviewed by:** Codex before the pass (`reviews/2026-12-16-codex.md`, realism 5/10, accuracy 6/10; its points became
+  item 8 of the brief)
+- **Left:** end bays just outside the desktop frame; the basin reflects only the lower storey; leaf-card foliage soft up
+  close; procedural brick and cobbles tile at 2–3 m; too much sun in the gallery; frame time above the ~6 ms budget.
+
+## 2026-12-15: passes 1 and 2, the Qajar mansion across the cobbled court and blue basin, lit arches at night (`99ef63d`)
+- **Changed:** first publication; `built: true`, the loader and the README row were set in the same commit. Pass 1
+  (brief `briefs/2026-12-15-task-new.md`, log `briefs/2026-12-15-progress-pass1.md`): 84 candidate photos reviewed and 55
+  kept; site plan from the nomination file and the field-survey plan; the roof shown as one low octagonal lantern, not the
+  stepped domes the brief named; front, arches, basin and walk measured from `other-01.jpg`, `tripyar-11.jpg` and the
+  plan before modelling; ten worst differences fixed (camera, pine crowns, basin size, night balance, ridge, trunks).
+  Pass 2 (log `briefs/2026-12-15-progress-pass2.md`; brief not kept): camera lowered so trunks clear the wings, needles
+  on branch tips, separated brick courses and woven wing brick, damp base, basin shader rebuilt (depth map, caustics,
+  ripples, planar mirror), lit warm and cool reveals, rounded cobbles. Frame time at the end of pass 2: desktop 2560 ×
+  1600 day median 6.25 ms, night 7.42 ms; phone 4.15 / 4.40 ms.
+- **Reviewed by:** none before the commit
+- **Left:** the night photos were taken farther into the court and lower; brick, cobble and bark wear procedural; bed
+  density and distant pine silhouettes approximate.

@@ -107,11 +107,14 @@ export function basin() {
   let lastNight = -2;
   let lastTime = -2;
   let lastAspect = 0;
+  let frames = 0;
   const u = mesh.material.uniforms;
   u.tDepth.value = liningDepth();
-  const day = new Color(0x1557b0), night = new Color(0x04080a);
+  const day = new Color(0x1b8cc4), night = new Color(0x0b1a22);
   mesh.onBeforeRender = function (renderer, world, camera) {
-    if (u.uTime.value < 0.14) return;
+    // Skip only the very first frames (materials still compiling), counted in
+    // frames, not seconds: a paused or hand-driven clock must still get a mirror.
+    if (++frames < 3) return;
     if (lastAspect === camera.aspect && Math.abs(lastNight - u.uNight.value) < 0.045 &&
         u.uTime.value - lastTime < 2.4 && start.distanceToSquared(camera.position) < 0.006) return;
     start.copy(camera.position);

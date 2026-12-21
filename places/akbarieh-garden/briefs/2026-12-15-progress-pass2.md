@@ -1,0 +1,37 @@
+# Build log: PROGRESS-pass2.log (last written 2026-12-15)
+
+Copied as it was from the work folder; each line starts with the clock time the worker logged.
+
+```text
+23:34 Reopened and reviewed the 55-photo survey, its wider contact sheets, and the UNESCO nomination water plan and field survey. Survey by source: Lastsecond 20, TripYar 7, Gardeshgari724 6, PersianTrips 6, The Other Iran 4, iFilm 3, Amordad 2, image-discovered galleries 6, Commons 1. Day match other-01; night match ifilm-05; gardesh-03 verifies the basin and other-04 the lamp and planting positions.
+23:34 Before editing, sampled median RGB from the axial photos: other-01 sunlit brick 189/146/112, base 127/103/86, shaded plaster 130/118/107, blue-grey rail 96/120/137, water 19/66/159, cobbles 204/195/184. Ifilm-05 warm vault 234/201/162, cool niche 168/189/185, wing brick 183/165/138, amber reflection 196/141/56. Reverse basin bright blue 1/147/224. These are image-exposure samples.
+23:34 Baseline paired in review-sources.jpg. Desktop day 6.75 ms / 631 ms startup, night 6.82 ms / 549 ms; both report the inherited favicon 404. Ten differences worst first: 1 elevated distant camera; 2 trunks hide both wings; 3 foliage reads as flat broad leaves; 4 clipped rows and flower beds lack small-scale variation and litter; 5 pink masonry hides the courses and wing bonds; 6 pool lacks depth and broad coherent reflection; 7 night greens stay too bright and lamps read as blobs; 8 cool wing reveals and warm glazed doors are too dim; 9 roof edge, caps and chimney details are missing; 10 backdrop trees silhouette as evenly spaced toys.
+23:34 Pass 1 SHAPE setup, source then model: straight width 16.7 m plan / 16.6 m; roof width-to-height 575:370 or 1.554 / 1.559; upper register 193:370 or .522 / .527; center upper opening .238 / .238; outer upper .130 / .130; inner upper .101 / .101; center lower .235 / .235; courtyard step count 3 / 3; straight and return uppers 5+2 / 5+2; lower entrances 3+2 / 3+2; approach width ~4.06 m / 4.10 m; basin has 2 lobes and 2 cups / same; lantern-to-straight-front width .171 / .170; pool-to-façade ~9.2 m / 9.2 m. Basin plan reads ~11.22 x 6.26 m; model coping is 11.96 x 6.79 m, retaining the round side cups and projecting axial lobes resolved in the reverse photo.
+23:37 Pass 2 PARTS: lowered the axis viewpoint and checked review-shape.jpg. Pool width is now roughly half the landscape frame, and trunks clear both arcade returns. Retained five upper arches and two returns, six central piers, three lower openings with two returns, grilles, sashes, steps, pots, benches, four basin lobes/cups and nozzle. Rebuilt the small bed plants, interlocking bed edging, pine boughs and caged globe lamps against other-04, gardesh-03 and ifilm-05. Omitted transient visitors, event furniture, and out-of-frame museum rooms.
+23:45 Pass 3 TEXTURE: compared review-parts.jpg to the axial masonry and courtyard detail photos. Replaced flat leaf silhouettes with needles on branch tips and small box leaves, broke pine bark into grey-brown plates, added soil needles and stones, separated buff stretcher courses, pale mortar and woven wing brick, graded the damp base and differentiated lime vaults, stone coping, ironwork, cobbles and roof. Added real sill/door depth and roof details.
+23:45 Pass 4 LIGHT AND LIFE: rebuilt the basin shader around mapped lining depth, refracted caustics, ripples and the planar mirror. Added pools of light under the caged globes, lit warm/cool wing reveals, and balanced the gallery and night plant response. Compared the roofline and canopy with ifilm-05, other-00 and tripyar-11.
+23:47 Nine-part comparison opened all day and night pairs for desktop and portrait (review-nine grids, plus individual full-resolution pairs). Weakest: lower left/right cobbles read as angular paving; central day bricks, arch rings and dark window recesses needed stronger definition; night top corners and midground needed fuller irregular silhouettes, brighter niche light, and less uniform reflected glare. Corrected pebble crowns and joints, radial mortar and darker pane albedo, stepped canopy and contrast, glass lighting, blue wet line and pale coping, and shifted heavy needle geometry to the two boughs at the frame edge.
+23:51 Final geometry measurements | element | photographed or plan value | scene value
+23:51 | Central pavilion width | ~16.7 m | 16.60 m |
+23:51 | Pavilion straight roof width / height | 1.554 | 1.559 |
+23:51 | Upper arcade height / roof height | 0.522 | 0.527 |
+23:51 | Central upper arch span / pavilion width | 0.238 | 0.238 |
+23:51 | Outer upper arch span / pavilion width | 0.130 | 0.130 |
+23:51 | Inner upper arch span / pavilion width | 0.101 | 0.101 |
+23:51 | Central lower opening span / pavilion width | 0.235 | 0.235 |
+23:51 | Lantern drum span / pavilion width | 0.171 | 0.170 |
+23:51 | Basin center to mansion plane | ~9.2 m | 9.2 m |
+23:51 | Approach paving width | ~4.06 m | 4.10 m |
+23:51 | Straight upper arches and angled returns | 5 + 2 | 5 + 2 |
+23:51 | Lower portals and returns | 3 + 2 | 3 + 2 |
+23:51 | Approach risers | 3 | 3 |
+23:51 | Forecourt pool | 2 axial lobes and 2 side cups | 2 axial lobes and 2 side cups |
+23:51 | Forecourt pool maximum plan dimensions | ~11.22 x 6.26 m from the small UNESCO diagram | 11.96 x 6.79 m to retain the side cups and axial lobes visible in the reverse photo |
+23:51 The terrace stop retains two edge trunks in landscape. The basin coping projects across 44.4% of the desktop width and 94.7% of the phone width. Portrait shifts the camera back 3.25 m along its viewing direction to fit both side cups.
+23:51 Final corrections after the weakest tiles were identified. Rounded the near cobbles, added radial mortar in the arch rings, darkened the daytime glazing, reduced and regrouped the back-court silhouettes, and separated the narrow blue waterline from the pale coping. Reused the daytime shadow map on theme switches and skipped its filter at full night.
+23:51 Reopened the final desktop and phone captures beside other-01 and ifilm-05. Rechecked all 36 paired crops in the four akbarieh-final-nine contact sheets. Sun and moon are unobstructed and entirely inside the frame in both sizes. Day and night reflections show the same basin outline.
+23:51 Remaining differences, worst first. 1. The night photograph was taken farther into the courtyard, so its center bed and reflected arches occupy more of the foreground. 2. The night reference has a brighter blue-hour sky and broader illumination across the wings and paving. 3. The model approximates individual cobble wear, brick patina and mortar loss. 4. Bed density, flower mix and distal pine silhouettes vary by photo and remain procedural. 5. The day reference is tightly cropped around the center and hides the lantern, which is visible from the chosen stop and in the higher reference.
+23:51 Final timings in the preview service. Desktop 2560 x 1600 day 6.20–6.85 ms (median 6.25 ms), night 7.17–8.35 ms (median 7.42 ms). Phone 750 x 1624 day 4.15 ms, night 4.40 ms. Final startup readings 602–619 ms. Preview hardware model could not be queried. An earlier night capture took 1857 ms to start.
+23:51 Scene-only build and module syntax checks passed. All final captures reported the inherited favicon HTTP 404 as the sole console error. The built page returns HTTP 200. No reference photos shipped in the distribution.
+DONE
+```

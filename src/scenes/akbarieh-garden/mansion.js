@@ -3,18 +3,19 @@ import {
   Vector2, Vector3, MeshStandardMaterial,
 } from 'three';
 import { arch, Masonry, rectangle, tubeBetween } from './geometry.js';
+import { HALL } from './hall.js';
 
 export const FRONT = -23;
 const TOP = 10.65;
 const BALCONY = 5.04;
 
-function recess(b, outline, mat, z, depth, backMat, tint = 0xffffff) {
+function recess(b, outline, mat, z, depth, backMat, tint = 0xffffff, holes = [], backTint = tint) {
   for (let j = 0; j < outline.length; j++) {
     const [a, y] = outline[j], [c, h] = outline[(j + 1) % outline.length];
     const shade = j === 0 ? 0xa89b8f : tint;
     b.quad(mat, [a, y, z], [c, h, z], [c, h, z - depth], [a, y, z - depth], shade);
   }
-  if (backMat) b.face(backMat, outline, [], z - depth, tint);
+  if (backMat) b.face(backMat, outline, holes, z - depth, backTint);
 }
 
 function voussoirs(b, mat, outline, x, spring, z, depth = 0.17) {
@@ -190,7 +191,10 @@ function centralFront(b, m, lattice) {
     const shape = openings[0][i];
     const hasDoor = i < 3;
     const material = i === 1 ? m.plaster : i < 3 ? m.warmVault : m.brick;
-    recess(b, shape, material, z, a.depth, hasDoor ? material : m.dark, i === 1 ? 0xc9c5bb : 0x9b8b79);
+    // The entrance vault is deep and in shade: its soffit and back wall darken
+    // inward, and a doorway in the back wall leads into the central hall.
+    const holes = i === 1 ? [arch(0, HALL.floor, HALL.door * 2, HALL.doorTop - 0.35, 0.35)] : [];
+    recess(b, shape, material, z, a.depth, hasDoor ? material : m.dark, i === 1 ? 0xa59f95 : 0x9b8b79, holes, i === 1 ? 0x8f897f : 0x9b8b79);
     voussoirs(b, m, shape, a.x, a.spring, z + 0.030, 0.19);
     if (i === 1) {
       steps(b, m, z + 0.16, 3.1, 5, 0.15, 0.34);
@@ -283,7 +287,7 @@ function wing(b, m, side, width) {
   const doors = [here(0.7), here(3.95)];
   const tall = doors.flatMap(x => [
     arch(x, 0.12, 1.86, 2.78, 0.5, false),
-    arch(x, 5.17, 1.89, 8.09, 0.83, true),
+    arch(x, 5.17, 1.89, 7.5, 1.45, true),
   ]);
   const small = [-4.73, -1.95].map(x => here(x)).flatMap(x => [rectangle(x, 1.43, 0.84, 1.08), rectangle(x, 6.06, 0.78, 1.15)]);
   const woodDoor = rectangle(here(-3.32), 4.94, 0.94, 2.52);
@@ -292,8 +296,14 @@ function wing(b, m, side, width) {
     const x = doors[Math.floor(i / 2)], y = i % 2 === 0 ? 0.12 : 5.17;
     const vault = i % 2 === 0 ? m.wingVault : m.coolVault;
     recess(b, hole, vault, 0, 0.77, vault, 0xe5dfd2);
-    voussoirs(b, m, hole, x, i % 2 === 0 ? 2.78 : 8.09, 0.027, 0.11);
-    door(b, m, x, y + 0.10, 1.11, 2.21, -0.73, false, i % 2 === 0);
+    voussoirs(b, m, hole, x, i % 2 === 0 ? 2.78 : 7.5, 0.027, 0.11);
+    // Below: a door. Above: a small casement low in the tall white niche, with
+    // bare plaster rising above it to the point (img-04, itto-04).
+    if (i % 2 === 0) door(b, m, x, y + 0.10, 1.11, 2.21, -0.73, false, true);
+    else {
+      b.box(m.stone, x, y + 0.31, -0.70, 1.0, 0.07, 0.16, 0xd8cdbd);
+      sash(b, m, x, y + 0.34, 0.86, 1.62, -0.735, false, true, false);
+    }
   }
   for (const hole of small) {
     recess(b, hole, m.brick, 0, 0.27, m.dark);
@@ -405,7 +415,11 @@ export function mansion(m) {
     b.add(new CylinderGeometry(0.56, 0.56, 0.12, 20, 1, false, side > 0 ? 0 : -Math.PI / 2, Math.PI / 2 + 0.66)
       .rotateY(side > 0 ? 0 : -0.66).translate(x, BALCONY - 0.07, z), m.brick, true, 0xc3a78e);
   }
-  b.box(m.clay, 0, 4.52, FRONT - 8.4, 39.5, 9.04, 8.6);
+  // The mansion's core, hollowed where the central hall stands.
+  const coreZ = FRONT - 8.4, coreD = 8.6, hole = HALL.x + 0.6;
+  for (const s of [-1, 1]) b.box(m.clay, s * (hole + 19.75) / 2, 4.52, coreZ, 19.75 - hole, 9.04, coreD);
+  b.box(m.clay, 0, 4.52, (HALL.back - 0.9 + coreZ - coreD / 2) / 2, hole * 2, 9.04, HALL.back - 0.9 - (coreZ - coreD / 2));
+  b.box(m.clay, 0, (HALL.ceiling + 0.16 + 9.04) / 2, (HALL.back + FRONT - 4.1) / 2, hole * 2, 9.04 - HALL.ceiling - 0.16, FRONT - 4.1 - HALL.back);
   for (const [x, z, high] of [[-28.8, FRONT + 3.3, 5.84], [28.3, FRONT + 1.9, 5.44]]) {
     b.transform.makeTranslation(x, 0, z);
     const openings = [-2.55, 0, 2.55].map(x => arch(x, 0.10, 1.54, 2.28, 0.54, true));

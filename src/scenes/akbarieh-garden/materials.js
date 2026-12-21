@@ -111,7 +111,7 @@ function bricks(herringbone, soft = 0) {
 
 // River cobbles laid in rows that bow into shallow arcs, of mixed grey, buff and
 // brown stones of different sizes, sunk in a grey lime mortar.
-const PEBBLES = [0x958c80, 0x7d756a, 0xa39885, 0xaea391, 0x8b7a66, 0x77716a, 0xb4a894, 0x9a8670, 0x8a837b, 0xa39b91].map(rgb);
+const PEBBLES = [0xb3aca1, 0x9d968c, 0xc2b8a8, 0xbab2a6, 0xa49684, 0x8f8a83, 0xc9bfae, 0xab9c88, 0xa7a199, 0xbdb5aa].map(rgb);
 function cobbles(u, v, { large, fine, grit }) {
   const N = 18;
   const gx = u * N;
@@ -135,7 +135,7 @@ function cobbles(u, v, { large, fine, grit }) {
       }
     }
   }
-  const radius = 0.4 + tone * 0.2;
+  const radius = 0.3 + tone * 0.32;
   const joint = Math.sqrt(next) - Math.sqrt(distance);
   const boundary = Math.min(radius - Math.sqrt(distance), (joint - 0.07) * 0.9);
   const edge = clamp(boundary * 5.5);
@@ -144,10 +144,10 @@ function cobbles(u, v, { large, fine, grit }) {
   const stone = PEBBLES[Math.floor(fract(tone * 17.3) * 9.999)];
   const speck = fine > 0.7 ? 0.92 : 1;
   return [
-    pebble ? stone : [118, 110, 99],
+    pebble ? stone : [150, 144, 133],
     pebble ? (0.82 + 0.28 * dome) * (0.92 + 0.14 * large) * speck + grit * 0.06 : 0.86 + 0.12 * fine + grit * 0.08,
-    pebble ? 0.08 + 0.42 * edge ** 0.6 * dome + fine * 0.03 : 0.02 + fine * 0.05 + grit * 0.03,
-    pebble ? 0.6 + 0.25 * (1 - dome) + 0.1 * tone : 0.98,
+    pebble ? 0.08 + 0.3 * edge ** 0.6 * dome + fine * 0.03 : 0.02 + fine * 0.05 + grit * 0.03,
+    pebble ? 0.74 + 0.2 * (1 - dome) + 0.06 * tone : 0.98,
   ];
 }
 
@@ -310,18 +310,18 @@ export function materials({ noise2, rng }) {
   const solid = (name, color, extra) => new MeshStandardMaterial({
     name, color, vertexColors: true, roughness: 0.85, ...extra,
   });
-  const relief = { normalScale: new Vector2(1.35, 1.35) };
+  const relief = { normalScale: new Vector2(1.05, 1.05) };
   const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false), 2.56, 512, relief));
   const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.45), 2.85, 512, relief));
-  const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(1.2, 1.2) }));
+  const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(0.8, 0.8) }));
   const stone = mapped('Buff limestone coping', plain(0xc6b7a1, 0.81, 0.23), 1.7, 128);
-  const liner = mapped('Blue painted plaster at the wet line', plain(0x135ea7, 0.73, 0.16), 1.5, 128);
+  const liner = mapped('Blue painted plaster at the wet line', plain(0x2a8fc2, 0.73, 0.16), 1.5, 128);
   const path = mapped('Pale walkway flagstone', plain(0xbdb3a3, 0.78, 0.12), 2, 128);
   const plaster = mapped('Lime-plastered vaults', plain(0xebe7dd, 0.88, 0.06), 2.4, 128);
   const coolVault = plaster.clone();
   const warmVault = plaster.clone();
   const wingVault = plaster.clone();
-  for (const [mat, color] of [[coolVault, 0xadcce3], [warmVault, 0xf8d5a3], [wingVault, 0xffd7a0]]) {
+  for (const [mat, color] of [[coolVault, 0xadcce3], [warmVault, 0xf8d5a3], [wingVault, 0xe4eef7]]) {
     mat.emissive.set(color);
     mat.emissiveMap = plaster.map;
     mat.emissiveIntensity = 0;

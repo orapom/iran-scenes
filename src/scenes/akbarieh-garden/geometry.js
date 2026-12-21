@@ -74,6 +74,18 @@ export function rectangle(x, y, w, h) {
 
 export function arch(x, y, w, spring, rise, pointed = false, steps = 18) {
   const out = [[x - w / 2, y], [x + w / 2, y]];
+  const h = w / 2;
+  if (pointed && rise > h * 1.02) {
+    // A true two-centred pointed arch: each half is a circle centred on the
+    // springing line beyond the axis, meeting the other at the apex.
+    const c = (rise * rise - h * h) / (2 * h), R = h + c;
+    for (let i = 0; i <= steps; i++) {
+      const u = h * Math.cos(Math.PI * i / steps);
+      const d = u >= 0 ? u + c : -u + c;
+      out.push([x + u, spring + Math.sqrt(Math.max(0, R * R - d * d))]);
+    }
+    return out;
+  }
   for (let i = 0; i <= steps; i++) {
     const angle = Math.PI * i / steps;
     const top = pointed ? Math.pow(Math.sin(angle), 1.55) : Math.sin(angle);
