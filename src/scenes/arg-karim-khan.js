@@ -64,6 +64,7 @@ export default {
       },
       update(t,dt,cam){
         if(pos===views.street[0]&&cam.aspect<.86) cam.lookAt(-45.7,7.24,60.8);
+        if(M.water.normalMap) M.water.normalMap.offset.set(t*.011,t*.007);
       },
       applyColors(col,n){
         night.value=n;
@@ -74,6 +75,7 @@ export default {
         M.sash.emissiveIntensity=.78-.57*n;
         M.sky.emissiveIntensity=1.55-1.3*n;
         M.glass.emissive.set(0x402514).multiplyScalar(.68*n);
+        M.water.userData.sky.value.copy(col.sky2).lerp(col.sky3,.6).multiplyScalar(1-.55*n);
       }
     };
   }

@@ -1,4 +1,4 @@
-import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace, RepeatWrapping } from 'three';
+import { CanvasTexture, MeshStandardMaterial, SRGBColorSpace, RepeatWrapping, Color } from 'three';
 import { rng, noise2 } from '../../tex.js';
 import { ornaments } from './ornament.js';
 import { mural } from './mural.js';
@@ -117,6 +117,53 @@ function landscape(water) {
   return texture(g);
 }
 
+function normals(height,w,h,amount) {
+  const g=canvas(w,h), nm=g.createImageData(w,h), norm=nm.data;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+    const p=(y*w+x)*4;
+    const dx=(height[y*w+(x+w-1)%w]-height[y*w+(x+1)%w])*amount;
+    const dy=(height[((y+1)%h)*w+x]-height[((y+h-1)%h)*w+x])*amount;
+    const l=127/Math.sqrt(1+dx*dx+dy*dy);
+    norm[p]=128+dx*l; norm[p+1]=128+dy*l; norm[p+2]=128+l; norm[p+3]=255;
+  }
+  g.putImageData(nm,0,0);
+  return texture(g,false);
+}
+
+
+// Small wind ripples for the water, as a normal map that is scrolled slowly.
+function ripples() {
+  const w=256, h=new Float32Array(w*w), n=noise2(613,16), m=noise2(614,32);
+  for(let y=0;y<w;y++) for(let x=0;x<w;x++) h[y*w+x]=n(x/16,y/16)*.6+m(x/8,y/8)*.4;
+  return normals(h,w,w,3);
+}
+
+// Water: dark turquoise over a pale stone bottom that shows near the rims,
+// with the sky reflected more at grazing angles.
+function water(night) {
+  const normalMap=ripples();
+  const m=new MeshStandardMaterial({color:0x1f4a4f,roughness:.06,normalMap});
+  m.normalScale.set(.18,.18);
+  const sky={value:new Color(0x9fbfe0)};
+  m.userData.sky=sky;
+  m.onBeforeCompile=sh=>{
+    sh.uniforms.waterSky=sky; sh.uniforms.argNight=night;
+    sh.vertexShader='varying vec3 vSite;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSite=position;');
+    sh.fragmentShader='varying vec3 vSite; uniform vec3 waterSky; uniform float argNight;\n'+sh.fragmentShader
+      .replace('#include <map_fragment>',`#include <map_fragment>
+        // Distance in from the stone rim of the channel (3.58 m of water).
+        float rim=abs(vSite.x)<2.?1.79-abs(vSite.x):.6;
+        float shallow=1.-smoothstep(.0,.55,rim);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.44,.38),shallow*.55);`)
+      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+        float facing=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
+        float fr=.03+.97*pow(1.-facing,5.);
+        reflectedLight.indirectSpecular+=waterSky*vec3(.82,.95,.97)*fr;
+        reflectedLight.directDiffuse*=1.-.5*fr;`);
+  };
+  return m;
+}
+
 function lattice() {
   const g=canvas(360,640), r=rng(409);
   g.fillStyle='#2e1f17'; g.fillRect(0,0,360,640);
@@ -229,7 +276,7 @@ export function surfaces(night) {
     asphalt:mat({color:0x6d7075,roughness:.92}),
     sand:mat({...paving,color:0xf9dbb7}), limestone:mat({...paving,color:0xffefd1}),
     glass:mat({map:lattice(),roughness:.43}), wood:mat({color:0x563527}), iron:mat({color:0x2b2826}),
-    mural:mat({map:mural(),roughness:.53}), water:mat({map:landscape(true),color:0x5c9977,roughness:.33}),
+    mural:mat({map:mural(),roughness:.53}), water:water(night),
     brass:mat({color:0xe2cf9f,metalness:.21,roughness:.28}), pot:mat({color:0xbd6e43}),
     turf:mat({map:landscape(false),color:0x728c3e})
   };
