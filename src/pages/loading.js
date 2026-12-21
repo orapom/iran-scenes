@@ -36,12 +36,14 @@ export async function track(fn) {
 
 export function fail(err) { L?.fail(err); }
 
+let finished = false;
 function finish(record) {
+  if (finished) return; finished = true;   // a second call (two paths reach the end) would touch the removed overlay
   L.setStage('done'); L.to(1, 160);
   const el = document.getElementById('ld');
   if (record && !document.hidden) save();
   // a moment for the bar to fill, then fade
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 340); }, 170);
+  if (el) setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 340); }, 170);
   if (new URLSearchParams(location.search).get('debug') === '1') {
     window.__loadTimes = { dl: Math.round(L.est.dl), build: Math.round(L.est.build), first: Math.round(L.est.first), bytes: L.bytes };
     console.info('loading', window.__loadTimes);
