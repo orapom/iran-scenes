@@ -43,6 +43,7 @@ const landD = (x, z) => { const qx = Math.max(LAND.x0 - x, x - LAND.x1, 0), qz =
 
 export default {
   id: 'falak-ol-aflak',
+  sitemap: () => import('./falak-ol-aflak/sitemap.js'),   // the site map (src/lib/sitemap/README.md)
   label: { province: 'لرستان', city: 'خرم‌آباد', place: 'قلعه فلک‌الافلاک' },
   build(ctx) {
     const { scene, rng, noise2, fbm, renderer } = ctx;
@@ -517,7 +518,8 @@ export default {
     const terrainMat = nightPatch(new MeshStandardMaterial({ map: groundT.map, normalMap: groundT.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 }), 1.4);
     const rockMat = nightPatch(new MeshStandardMaterial({ map: rockT.map, normalMap: rockT.normalMap, roughnessMap: rockT.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 }), 1.4);
     rockMat.normalScale.set(1.5, 1.5);
-    scene.add(new Mesh(brickG, brickMat), new Mesh(stoneG, stoneMat), new Mesh(masonG, masonMat), new Mesh(tg, terrainMat), new Mesh(rockG, rockMat));
+    const brickMesh = new Mesh(brickG, brickMat), stoneMesh = new Mesh(stoneG, stoneMat), masonMesh = new Mesh(masonG, masonMat), terrainMesh = new Mesh(tg, terrainMat), rockMesh = new Mesh(rockG, rockMat);
+    scene.add(brickMesh, stoneMesh, masonMesh, terrainMesh, rockMesh);
     const openMat = new MeshStandardMaterial({ map: openT.map, alphaTest: 0.5, roughness: 0.9, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const openG = castle.open.build(); scene.add(new Mesh(openG, openMat));
     const darkMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.3 });
@@ -602,6 +604,13 @@ export default {
       camera: viewCam,
       sky: { ndc: SUN_NDC },
       flock: { yMin: 70, yMax: 100, zMin: -10, zMax: 50 },
+      // explore mode (src/explore.js): the park, the slope, the ramp, the landing and the road round the bastion on foot;
+      // the castle's walls and towers stand in the height field as cliffs (their inside is not built yet: see sitemap.js)
+      explore: {
+        bounds: [[-125, 140], [125, 140], [125, -80], [-125, -80]],
+        ground: [terrainMesh, masonMesh, rockMesh, brickMesh, stoneMesh], cell: 0.2,
+        fly: { maxY: 120, up: 24 },
+      },
       update(t, dt, camera) {
         const v = camera.aspect < 0.8 ? CAM_TALL : CAM;
         if (viewCam.fov !== v.fov) {
