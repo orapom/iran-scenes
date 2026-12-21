@@ -142,3 +142,7 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - `clouds.js`: the layer dome and the shaped clouds.  `presets.js`: weathers and regional presets.
 - `grade.js`: the light on the land.  `headings.js`: which way each scene looks.
 - `darkness.js`: each place's Bortle class and what it means for the stars, the Milky Way, the moon, city glow and haze.
+- `behind.js` (22 Dec 2026): everything in the sky is drawn at the back of the depth range, so trees, walls, domes and
+  ridges at any distance always hide it. The sun, the moon and their glow had sat at 700 m and so were drawn over farther
+  ridges; stars and clouds at 0.9999x of the far plane over mountains past ~10 km. A scene with its own depth-writing sky
+  sphere (renderOrder < -9) gets the bodies just in front of that sphere instead. Scenes must not cut gaps toward the sun or moon.

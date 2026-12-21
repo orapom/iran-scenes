@@ -17,6 +17,7 @@ import {
 import { rng, noise2, fbm, moonTextures, cloudTexture, glowTexture } from './tex.js';
 import { birdMesh } from './bird.js';
 import { nightSky } from './sky.js';
+import { behind, sceneSkyRadius } from './lib/sky/behind.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
 export const PALETTES = {
@@ -77,12 +78,14 @@ export function mount(host, sceneDef, opts = {}) {
   const skyDome = new Mesh(new SphereGeometry(900, 48, 24), skyMat); skyDome.renderOrder = -10;
   scene.add(skyDome);
 
+  // the sky's depth: everything in it is drawn behind every scene object (src/lib/sky/behind.js); set after build()
+  const skyDist = { value: 0 };
   const sky = nightSky(scene, rng);   // stars, the Milky Way and the odd shooting star (src/sky.js)
 
   const clouds = [];
   { const r = rng(5);
     for (let i = 0; i < 4; i++) {   // a few clouds, not a sky full of them
-      const m = new SpriteMaterial({ map: cloudTexture(100 + i), transparent: true, depthWrite: false, fog: false, opacity: 0.7 });
+      const m = new SpriteMaterial({ map: cloudTexture(100 + i), transparent: true, depthWrite: false, fog: false, opacity: 0.7 }); behind(m, skyDist);
       const sp = new Sprite(m), w = 70 + r() * 90;
       sp.scale.set(w, w * 0.36, 1); sp.position.set(-260 + r() * 520, 55 + r() * 70, -330 - r() * 120);
       sp.userData.v = 0.6 + r() * 0.9; clouds.push(sp); scene.add(sp);
@@ -99,6 +102,7 @@ export function mount(host, sceneDef, opts = {}) {
   const eras = Array.isArray(sceneDef.eras) && sceneDef.eras.length ? sceneDef.eras.slice() : null;
   const era = eras ? (eras.includes(opts.era) ? opts.era : eras[0]) : undefined;
   const place = sceneDef.build({ scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
+  skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it
   const camBase = place.camera.pos, lookBase = place.camera.look; camera.fov = place.camera.fov || 42;
   const band = Object.assign({ yMin: 15, yMax: 32, zMin: -80, zMax: -25 }, place.flock);
 
@@ -250,7 +254,7 @@ export function mount(host, sceneDef, opts = {}) {
   const sunDisc = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(0.6)), 32, 16), new MeshBasicMaterial({ color: 0xfffbf2, transparent: true, fog: false, toneMapped: false, depthWrite: false }));
   const sunGlare = new Sprite(new SpriteMaterial({ map: glowTex, color: 0xfff0cf, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, toneMapped: false }));
   const sunWide = new Sprite(new SpriteMaterial({ map: glowTex, color: 0xffe2b0, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending, toneMapped: false }));
-  for (const o of [moonHalo, sunWide, sunGlare, sunDisc, moon]) { o.renderOrder = -9; scene.add(o); }
+  for (const o of [moonHalo, sunWide, sunGlare, sunDisc, moon]) { o.renderOrder = -9; o.frustumCulled = false; behind(o.material, skyDist); scene.add(o); }
   function aimBodies() { // the direction through the chosen point on screen, from the scene's own view
     camera.position.copy(camBase); camera.lookAt(lookBase); camera.updateMatrixWorld();
     bodyDir.set(skyAt.ndc[0], skyAt.ndc[1], 0.5).unproject(camera).sub(camera.position).normalize();
@@ -273,6 +277,7 @@ export function mount(host, sceneDef, opts = {}) {
 
   if (opts.sky) ext = opts.sky.attach({ scene, camera, renderer, col, place, skyDome, clouds, lights: { hemi, back, key }, rng, STILL, debug: opts.debug,
     bodies: { sunDisc, sunGlare, sunWide, moon, moonMat, moonHalo }, bodyDir, camBase, lookBase, D, oldStars: sky, kick: () => kick() });
+  if (moon.material !== moonMat) behind(moon.material, skyDist);   // the sky's own moon (src/lib/sky.js) behind everything too
 
   function applyColors(dt) {
     if (ext) night = ext.colors(dt);

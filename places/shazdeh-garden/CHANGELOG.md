@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the moon and sun behind the trees
+- **Changed:** the tree crowns no longer cut a gap toward the drawn sun or moon (trees.js, shazdeh-garden.js): the moon,
+  its glow and the sun are hidden by the crowns as they rise and set, and only show in the gap of sky over the axis. With
+  the shared sky fix (src/lib/sky/behind.js, src/engine.js) the bodies, stars and clouds are also always behind the Jupar
+  range. Frames before/after scrubbed through a day and a night.
+- **Reviewed by:** orchestrator brief (bug from the live site); Codex: not run (shared-library bug fix)
+- **Left:** the bodies are seen only in the narrow gap of sky over the axis, as in reality.
+
 ## 2026-12-22: first build
 - **Changed:** the scene built from scratch: plan from the site plan and satellite view, 12 cobble terrace walls,
   channel, cascades, basins, the big and upper pools with their jets, beds, pots, hedges, tree rows, the pavilion with

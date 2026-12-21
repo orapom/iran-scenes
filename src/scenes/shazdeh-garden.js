@@ -62,7 +62,6 @@ function build(ctx) {
 
   const tmp = new Vector3();
   // without the real sky (old pages): the body stands at SKY_NDC
-  const bodyDir = () => { const c = ctx.camera; c.position.copy(VIEW.pos); c.lookAt(VIEW.look); c.updateMatrixWorld(); return tmp.set(SKY_NDC[0], SKY_NDC[1], 0.5).unproject(c).sub(c.position).normalize(); };
   if (/[?&]debug=1/.test(location.search)) window.__shz = { buildMs: Math.round(performance.now() - t0), sun, T, TR, W, P, M, crowd, tris: () => renderer.info.render.triangles, calls: () => renderer.info.render.calls };
 
   const C = {
@@ -78,12 +77,11 @@ function build(ctx) {
     applyColors(col, night, sky) {
       if (sky) {
         // the light from the real sun (or moon) so the shading keeps its true side and height; the shadows are drawn
-        // again when it has moved; the drawn body (eased into the frame by the sky) gets its gap in the leaves
+        // again when it has moved (the drawn body stays behind the crowns: they hide it as it rises and sets)
         const real = sky.sunAlt > -4 ? sky.realSunDir : sky.realMoonDir;
         tmp.copy(real); if (tmp.y < 0.26) { tmp.y = 0.26; tmp.normalize(); }
         if (tmp.angleTo(lightDir) > 0.01) { lightDir.copy(tmp); sun.position.copy(mid).addScaledVector(lightDir, 160); renderer.shadowMap.needsUpdate = true; }
-        TR.uniforms.uHole.value.copy(sky.sunAlt > -4 ? sky.sunDir : sky.moonDir);
-      } else TR.uniforms.uHole.value.copy(bodyDir());
+      }
       const lamp = MathUtils.smoothstep(night, 0.35, 0.95);
       U.uLamp.value = lamp; TR.uniforms.uLamp.value = lamp;
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.45 * (1 - night)).lerp(C.hazeNight, night);

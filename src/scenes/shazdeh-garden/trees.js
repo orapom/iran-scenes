@@ -145,13 +145,8 @@ export function trees3d(patchMist = () => {}) {
         mvPosition.xz += lean * hk * hk * aWind.y * 0.012 * gust;
         mvPosition.xyz += vec3(sin(uTime * 3.7 + aWind.w * 40.0), sin(uTime * 4.3 + aWind.w * 23.0) * 0.6, cos(uTime * 3.1 + aWind.w * 31.0)) * 0.05 * hk * gust;
         vWt = mvPosition.xyz; vBase = aWind.x;
-        vec3 cc = (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
-        float hc = dot(normalize(cc - cameraPosition), uHole);
         mvPosition = modelViewMatrix * mvPosition;
-        gl_Position = projectionMatrix * mvPosition;
-        // the sun (moon) is always seen: whole leaf clumps on the line of sight to the drawn body are left out, so it
-        // shows through a ragged gap in the crown
-        if (hc > uHoleCos - 0.0006 * aWind.w) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);`);
+        gl_Position = projectionMatrix * mvPosition;`);   // no gap cut toward the sun or moon: the crowns hide them, as real ones do
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
       .replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uUpCol; uniform vec3 uHole; uniform float uHoleCos; varying vec3 vWt; varying float vBase;')
 
@@ -170,8 +165,6 @@ export function trees3d(patchMist = () => {}) {
   woodMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uUpCol; uniform vec3 uHole; uniform float uHoleCos; varying vec3 vWw;')
-      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
-        if (dot(normalize(vWw - cameraPosition), uHole) > uHoleCos + 0.0004) discard;`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * uUpCol * diffuseColor.rgb * 0.35 * smoothstep(19.0, 12.5, abs(vWw.x)) * exp(-max(vWw.y - 0.0, 0.0) / 30.0);');
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aWind; varying vec3 vWw;')
       .replace('#include <project_vertex>', `

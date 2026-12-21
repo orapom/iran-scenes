@@ -56,7 +56,7 @@ export function nightSky(scene, rng) {
     uniforms: { time: { value: 0 }, night: { value: 0 }, px: { value: 1 } },
     vertexShader: `attribute vec3 tint; attribute float mag, seed; uniform float time, px; varying vec3 vC; varying float vA;
       void main(){
-        vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_Position.z = gl_Position.w * 0.99995; // behind everything
+        vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_Position.z = gl_Position.w; // behind everything
         float h = normalize(position).y;
         float haze = smoothstep(0.0, 0.32, h);                               // dimmed by the air near the horizon
         float tw = 1.0 - (0.18 + 0.3 * (1.0 - haze)) * (0.5 + 0.5 * sin(time * (1.3 + seed * 3.1) + seed * 61.0))
@@ -76,7 +76,7 @@ export function nightSky(scene, rng) {
   const mwMat = new ShaderMaterial({
     side: BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: AdditiveBlending,
     uniforms: { night: { value: 0 }, n: { value: MW_N }, c: { value: MW_C } },
-    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w * 0.99996; gl_Position = p; }`,
+    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w; gl_Position = p; }`,
     fragmentShader: `uniform float night; uniform vec3 n, c; varying vec3 vDir;
       float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -120,7 +120,7 @@ export function nightSky(scene, rng) {
         vec2 sh = ph.xy / ph.w, st = pt.xy / pt.w, dir = sh - st; dir.x *= aspect;
         vec2 nrm = normalize(vec2(-dir.y, dir.x)); nrm.x /= aspect;
         p.xy += nrm * side * width * (0.25 + 0.75 * k) * p.w;
-        p.z = p.w * 0.99994; gl_Position = p; }`,
+        p.z = p.w; gl_Position = p; }`,
     fragmentShader: `uniform float alpha; varying float vAlong, vSide;
       void main(){ float a = pow(vAlong, 1.6) * (1.0 - vSide * vSide) * alpha;
         vec3 c = mix(vec3(0.7, 0.8, 1.0), vec3(1.0, 0.98, 0.92), vAlong);

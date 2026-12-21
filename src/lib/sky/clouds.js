@@ -13,7 +13,7 @@ import { ShaderMaterial, Mesh, SphereGeometry, BackSide, DataTexture, RepeatWrap
 
 // a tileable fbm noise texture (256², one channel), made once
 let NOISE = null;
-function noiseTex() {
+export function noiseTex() {
   if (NOISE) return NOISE;
   const N = 256, out = new Uint8Array(N * N), acc = new Float32Array(N * N);
   let s = 1234567; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
@@ -54,7 +54,7 @@ function layerMaterial() {
   };
   return new ShaderMaterial({
     side: BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false, uniforms: U,
-    vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w * 0.99993; gl_Position = p; }`,
+    vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w; gl_Position = p; }`,
     fragmentShader: `${NOISE_GLSL}
       uniform vec3 sunDir, moonDir, horizon, lit0, lit1, lit2, amb0, amb1, amb2; uniform vec4 A0, A1, A2, B0, B1, B2; uniform float halo, sunVis, lens; varying vec3 vDir;
       // density of one layer at point p (km in the layer's plane); k: kind
@@ -139,7 +139,7 @@ function shapeMaterial() {
         vec2 q = position.xy;            // -1..1 quad
         float w = iShape.x, hgt = w * iShape.y;
         vec3 dir = normalize(f + r * q.x * w * 0.5 + u * (q.y * 0.5 + 0.5) * hgt);   // base on the cloud's direction
-        vec4 p = projectionMatrix * viewMatrix * vec4(cameraPosition + dir * 820.0, 1.0); p.z = p.w * 0.99992; gl_Position = p;
+        vec4 p = projectionMatrix * viewMatrix * vec4(cameraPosition + dir * 820.0, 1.0); p.z = p.w; gl_Position = p;
         vUv = vec2(q.x, (q.y * 0.5 + 0.5) * 2.0 * iShape.y); vShape = iShape; vR = r; vU = u; vF = -f;
         vDistK = 1.0 - exp(-iDir.w / 30.0); vFade = smoothstep(-0.01, 0.03, f.y);
       }`,

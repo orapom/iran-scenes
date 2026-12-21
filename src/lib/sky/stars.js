@@ -61,7 +61,7 @@ export function makeStars(scene, rng) {
     vertexShader: `attribute vec3 tint; attribute float mag, seed; uniform float time, px, lim, vis, boost; varying vec3 vC; varying float vA, vS;
       void main(){
         vec4 wp = modelMatrix * vec4(position, 1.0); vec3 d = normalize(wp.xyz - cameraPosition);
-        vec4 mv = viewMatrix * wp; gl_Position = projectionMatrix * mv; gl_Position.z = gl_Position.w * 0.99995;
+        vec4 mv = viewMatrix * wp; gl_Position = projectionMatrix * mv; gl_Position.z = gl_Position.w;
         float h = d.y, air = 1.0 / max(0.06, h + 0.025);                // airmass: stars dim and redden low down
         float m = mag + 0.22 * (air - 1.0);
         float twk = 1.0 + (0.12 + 0.4 * (1.0 - smoothstep(0.0, 0.5, h))) * sin(time * (2.0 + seed * 9.0) + seed * 40.0) * step(m, 3.5);
@@ -86,7 +86,7 @@ export function makeStars(scene, rng) {
     side: BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: AdditiveBlending, uniforms: MU,
     vertexShader: `varying vec3 vEq; varying float vH;
       void main(){ vEq = normalize(position); vec4 wp = modelMatrix * vec4(position, 1.0); vH = normalize(wp.xyz - cameraPosition).y;
-        vec4 p = projectionMatrix * viewMatrix * wp; p.z = p.w * 0.99996; gl_Position = p; }`,
+        vec4 p = projectionMatrix * viewMatrix * wp; p.z = p.w; gl_Position = p; }`,
     fragmentShader: `uniform float vis; uniform mat3 G; varying vec3 vEq; varying float vH;
       float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
       float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
