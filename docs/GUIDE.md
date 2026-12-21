@@ -628,3 +628,4 @@ src/scenes/persepolis-site/ (PLAN.md, parts.js, dem.js), and the owner's decisio
 ## Newer rules (see CLAUDE.md, binding)
 - A site map in every scene: `src/scenes/<id>/sitemap.js` + the shared `src/lib/sitemap/` (being built), with built flags updated every pass.
 - The orchestrator starts no new scenes; each new place is built in its own session.
+- **Where to find sources:** docs/SOURCES.md is the shared catalogue of source kinds the sessions used and the gaps; add good finds there.

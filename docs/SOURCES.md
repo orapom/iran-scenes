@@ -1,0 +1,59 @@
+# Where to find sources: a shared catalogue
+
+What the sessions building these scenes actually used (counted from every SOURCES.md, NOTES.md, PLAN.md and build log
+on 22 Dec 2026), what each kind is good for, and the gaps still worth filling. Add to it whenever you find a good
+source: one line, the kind, what it gave. The rules (never commit photos, record each URL when you save it, licences,
+grades of measurement) are in CLAUDE.md and docs/GUIDE.md chapter 3; this file is only *where to look*.
+No company or personal names here (project rule): commercial sites are described by kind.
+
+## Photos (look only, never in the repo)
+| Kind | Used for | Notes |
+|---|---|---|
+| Wikimedia Commons (category in `places.js` → `ref`) | every place; dated, licensed, often full resolution | about 1 in 5 of all references; never the only source |
+| Large photo-sharing sites (search English + Persian names, sort by interesting) | most-used kind overall (~700 photos): close-ups, night, odd angles, dates | read the licence; many are all-rights-reserved: look only |
+| Stock-photo previews (several agencies) | high-resolution details, aerial and drone stills, night lighting | watermarked previews are fine for looking; never trace |
+| Iranian tourism, travel-booking and hotel sites (Persian) | recent states, interiors, night lighting, crowds; many places foreign sites lack | search in Persian: «نمای شب»، «داخل»، «هوایی» |
+| Iranian news agencies' photo reports (Persian) | restoration states, events, ceremonies, interiors rarely shown elsewhere | dated: good for "today" |
+| Travel blogs and photographer portfolios | full walk-throughs of a site, in order | useful for what lies behind the classic view |
+| Map user photos, street-level imagery, 360° panoramas | the exact viewpoint, ground level, distances | Street View, Mapillary-type sources |
+| Video sites (drone and walk-through videos) | layout, depth, what is behind walls | describe frames in NOTES.md; never save frames into the repo |
+
+## Plans, measurements, history
+| Source | Used for |
+|---|---|
+| UNESCO World Heritage pages, nomination dossiers and maps (whc.unesco.org/en/list/…, /uploads/nominations/…) | site plans, boundaries, dimensions, descriptions: the best plan source for inscribed sites (Persepolis, Bishapur, Shazdeh, Soltaniyeh, Takht-e Soleyman, Chogha Zanbil, the gardens, Masuleh's buffer zone…) |
+| Excavation publications (e.g. the Persepolis volumes of the Oriental Institute / ISAC at the University of Chicago, free PDFs) | measured plans, sections, column and stair dimensions (persepolis-site's PLAN.md grades A) |
+| Encyclopaedia Iranica online (iranicaonline.org) | history, dates, dimensions, bibliography for almost every historic place |
+| Livius.org | photo-rich pages on Achaemenid and Sasanian sites with plans |
+| English and Persian Wikipedia (and their references) | dimensions, dates, plans; Persian articles often have local detail |
+| Wikidata | coordinates, heights, dates, Commons categories |
+| Academic papers (open repositories, university theses) | architectural surveys, conservation reports, plant and wildlife surveys |
+| Archnet (archnet.org) | Islamic architecture: plans, drawings, photo sets |
+| Iranian cultural-heritage organisation pages and conservation reports (Persian) | restoration history, measured drawings |
+| Internet Archive (archive.org) | old books and travellers' plates, out-of-print surveys |
+
+## Geography and terrain
+| Source | Used for |
+|---|---|
+| SRTM 1 arc-second (public domain), served as Terrarium tiles | terrain for every landscape scene; name the dataset in SOURCES.md |
+| ETOPO 2022 (CC0), Copernicus DEM | sea floor, coasts, a check on SRTM |
+| OpenStreetMap (ODbL), Nominatim and the Overpass API | footprints of buildings, courts, streets, gardens, water: the base of every site map (`src/lib/sitemap/`, `tools/sitemap-from-osm.mjs`); generic User-Agent, cache results |
+| A free world satellite basemap (high-resolution tiles) | tracing what OSM lacks; checking a viewpoint and distances |
+
+## Nature, people, sky
+| Source | Used for |
+|---|---|
+| Biodiversity photo and record databases (iNaturalist, GBIF), regional floras and tree databases | which plant and tree species grow at a place, their size and colour by season |
+| Bird and fish databases (eBird, FishBase) and field guides | species for `src/lib/birds.js` and `src/lib/fish.js` presets |
+| Night-sky photo collections (e.g. The World at Night) and light-pollution maps | how dark each place's sky is (`src/lib/sky/darkness.js`) |
+| Ganjoor (ganjoor.net) | exact Persian verses for inscriptions (Ferdowsi, Hafez, Saadi…); confirm against a photo of the real inscription |
+| Photos of the place's own visitors and staff | dress for `src/lib/people.js` wardrobes |
+
+## Gaps worth filling (next passes)
+- Measured plans and sections for most mosques, shrines and palaces (only Persepolis has graded measurements): look in
+  UNESCO dossiers, Iranian heritage reports, university theses and Archnet first.
+- Interior photos and plans for every building now that interiors are built in full.
+- Night photos: several places have only one or two.
+- Inscriptions: full texts with sources (Quranic texts from a standard text; poems from Ganjoor), matched to photos.
+- Species lists per place (plants, birds, fish) from survey papers rather than general knowledge.
+- Upper floors, roofs and backs of buildings, which the classic photos never show.
