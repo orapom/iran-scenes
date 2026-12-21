@@ -47,6 +47,28 @@ and opening a pull request.
   night lighting from night photos.
 Shared things (people, birds, fish, sky, clouds) come from `src/lib/`; improve the library rather than copying it into a scene.
 
+### One thing per file, each with metadata (owner's rule, 22 Dec 2026)
+- Every distinct thing gets its own file: each building or major part (iwan, dome, minaret, fountain, gate, tower),
+  statue, relief, plant or tree type, prop type, and material. A file past ~400 lines is split.
+- Things used by more than one scene live in `src/lib/` (people, birds, fish, sky, weather, trees, tiles, lamps...);
+  scenes import them, never copy them.
+- Each such file exports `meta` and a builder that works on its own, outside the scene:
+  ```js
+  export const meta = {
+    id: 'imam-reza-shrine/minaret', name: { fa: 'منارهٔ طلا', en: 'Golden minaret' },
+    kind: 'building-part',            // building | building-part | statue | relief | inscription | plant | tree | prop | person | animal | material | terrain | water | sky
+    place: 'imam-reza-shrine',        // or 'shared'
+    made: 'code',                     // code | sculta | blender | materialcraft (+ `generator`: path of the script that makes it)
+    size: { w: 6, d: 6, h: 41 },      // metres, as measured
+    sources: ['NOTES.md#minaret'],    // where its shape and measurements come from
+    budget: { tris: 60000 },          // and textures, if any
+  };
+  export function build(ctx) { /* returns a THREE.Object3D (or a Material for kind 'material') */ }
+  ```
+- `/parts/` (tools: the part viewer) lists every part from its `meta` and shows any one alone: orbit, day/night,
+  wireframe, its size beside a 1.8 m figure, its triangle count. A place's README lists its parts.
+- Older scenes are brought to this rule during their next pass; don't move code another session is working on.
+
 ## Adding a place
 1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).
