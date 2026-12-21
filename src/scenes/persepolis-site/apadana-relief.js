@@ -36,7 +36,7 @@ import { sculptHeight } from './apadana-sculpt.js';
 // records each as a placement (FIGS: kind, the figure's params, its foot in the atlas, its direction and scale), the
 // workers turn each kind into a height map, and finish() stamps them into the atlas; the near window shows the same
 // figures as meshes. Until the height maps arrive (a second or two after start) the rows show only the drawn parts.
-export const FIGS = [];
+export let FIGS = [];   // the figures of the atlas being drawn (each atlas keeps its own list: atlas.figs)
 let RECORD = false;
 
 export const ATLAS_M = 8, ATLAS_MX = 16, PPM = 256, ATLAS_PX = ATLAS_M * PPM, ATLAS_PXX = ATLAS_MX * PPM, DEPTH = 0.03;   // pass 5: the scans' 2-2.4 cm relief (pass 4: 0.12)
@@ -340,18 +340,20 @@ function sphinx(x, y, s, pass) {
 }
 function soften(px) { if (px > 0) { ctx.filter = `blur(${px}px)`; ctx.drawImage(ctx.canvas, 0, 0); ctx.filter = 'none'; } }
 
-let ATLAS = null;
+const ATLASES = {};   // one atlas per era: 'today' (worn and broken) and 'complete' (as carved: no losses, pits or cracks)
 // the atlas: { tex (R height, G fresh break), data (Uint8 heights, ATLAS_PXX x ATLAS_PX), sample(u, v [, blur]) -> 0..1
 // (u, v in atlas metres from its top-left; blur: a box of that many metres, for the coarser meshes) }
-export function reliefAtlas() {
-  if (ATLAS) return ATLAS;
+export function reliefAtlas(era = 'today') {
+  if (ATLASES[era]) return ATLASES[era];
+  const COMPLETE = era === 'complete';
+  let ATLAS = null;
   const W = ATLAS_PXX, Hh = ATLAS_PX, N = W * Hh;
   const cv = document.createElement('canvas'); cv.width = W; cv.height = Hh;
   ctx = cv.getContext('2d', { willReadFrequently: true });
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, Hh);
   const r = rnd(7.3);
   // ?apasculpt=0 (tests): the figures drawn as in pass 3, nothing sculpted
-  RECORD = !(typeof location !== 'undefined' && /[?&]apasculpt=0/.test(location.search)); FIGS.length = 0;
+  RECORD = !(typeof location !== 'undefined' && /[?&]apasculpt=0/.test(location.search)); FIGS = [];
   const rows = [[0, 'guards'], [1, 'dign'], [2, 'royal'], [3, 'delegA'], [4, 'delegB'], [5, 'delegC']];
   for (const [y0, k] of rows) drawRow(y0, k, r, 0);
   // the central panel: guards turned toward a blank middle slab at 1.75x, the winged ring between sphinxes over them
@@ -391,7 +393,7 @@ export function reliefAtlas() {
   // the central panel's blank middle slab (today: its scene gone, a plain dressed face) and the panel's frame
   ctx.fillStyle = g(0.05); ctx.fillRect(3.45 * P, 6.55 * P, 1.1 * P, 1.4 * P);
   // the weathering: pits
-  for (let i = 0; i < 7000; i++) { const x = r() * W, y = r() * Hh, rr = 0.5 + r() * r() * 2.0; ctx.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.25})`; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
+  if (!COMPLETE) for (let i = 0; i < 7000; i++) { const x = r() * W, y = r() * Hh, rr = 0.5 + r() * r() * 2.0; ctx.fillStyle = `rgba(0,0,0,${0.1 + r() * 0.25})`; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.fill(); }
   // everything drawn: the base heights (R). finish() makes the atlas from them: the sculpted figures stamped in (when
   // their height maps are in), then the losses: chips and flakes off the figures' edges and faces (photos: pale fresh
   // breaks, the carving's face gone to a rough lower level), a face lost here and there, and the long hairline cracks
@@ -422,11 +424,12 @@ export function reliefAtlas() {
     tex.needsUpdate = true;
   }
   for (let i = 0; i < N; i++) base[i] = px[i * 4];
+  const FL = FIGS;   // this atlas' own figures (another era's atlas may be drawn meanwhile)
   function* finish(maps) {
     const r = rnd(9.1);
     data.set(base); brk.fill(0); fid.fill(0); fine.fill(0);
-    for (let fi = 0; fi < FIGS.length; fi++) {
-      const f = FIGS[fi];
+    for (let fi = 0; fi < FL.length; fi++) {
+      const f = FL[fi];
       f.flakes = []; if (fi % 40 === 39) yield;
       const m = maps && maps.get(f.key); if (!m) continue;
       const sP = f.s * P, xb = f.x * P + f.dir * m.o[0] * sP, yb = f.foot * P - m.o[1] * sP, ya = f.v0 * P, yz = f.v1 * P, k = 255 / DEPTH;
@@ -452,12 +455,13 @@ export function reliefAtlas() {
       }
       // the same break on the sculpted figure under it (its mesh near the camera), in the figure's frame
       const id = fid[(cy | 0) * W + (cx | 0)];
-      if (id) { const f = FIGS[id - 1]; f.flakes.push({ t: 'flk', c: [(cx / P - f.x) / (f.dir * f.s), (f.foot - cy / P) / f.s], R: rad / P / f.s, rs, fl: floor / 255 * DEPTH, dir: f.dir }); }
+      if (id) { const f = FL[id - 1]; f.flakes.push({ t: 'flk', c: [(cx / P - f.x) / (f.dir * f.s), (f.foot - cy / P) / f.s], R: rad / P / f.s, rs, fl: floor / 255 * DEPTH, dir: f.dir }); }
     };
+    if (COMPLETE) { yield; yield* upload(); return; }   // as carved: none of the losses below
     // a face lost (photos: here and there a face or a hand broken away)
     // pass 5c: a nose broken off here and there (photos: the tip gone to a pale break, the face kept)
-    if (maps) FIGS.forEach((f, i) => { if (f.kind === 'p' && ((i * 2654435761) >>> 0) % 100 < 9) flake(f.x * P + f.dir * 0.085 * f.s * P | 0, (f.foot - 0.757 * f.s) * P | 0, 0.011 * f.s * P, 255 * 0.5); });
-    if (maps) FIGS.forEach((f) => { if (f.kind === 'p' && r() < 0.09) flake(f.x * P + f.dir * 0.042 * f.s * P | 0, (f.foot - 0.8 * f.s) * P | 0, (0.032 + r() * 0.02) * f.s * P, 255 * (0.25 + r() * 0.2)); });
+    if (maps) FL.forEach((f, i) => { if (f.kind === 'p' && ((i * 2654435761) >>> 0) % 100 < 9) flake(f.x * P + f.dir * 0.085 * f.s * P | 0, (f.foot - 0.757 * f.s) * P | 0, 0.011 * f.s * P, 255 * 0.5); });
+    if (maps) FL.forEach((f) => { if (f.kind === 'p' && r() < 0.09) flake(f.x * P + f.dir * 0.042 * f.s * P | 0, (f.foot - 0.8 * f.s) * P | 0, (0.032 + r() * 0.02) * f.s * P, 255 * (0.25 + r() * 0.2)); });
     // pass 5: chips along the carving's edges and the slab joints (the scans and photos), none in the middle of a body
     const edgeAt = (x, y) => { const h = data[y * W + x]; if (h < 90) return false; for (const [dx, dy] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < W && yy < Hh && data[yy * W + xx] < h * 0.5) return true; } return false; };
     for (let i = 0; i < 520; i++) {
@@ -497,7 +501,7 @@ export function reliefAtlas() {
   ctx = null; RECORD = false;
   // the height maps of every kind of figure, in the workers; then the atlas made again with them stamped in
   const maps = new Map(), t0 = performance.now();
-  for (const f of FIGS) { f.key = figKey(f); if (!maps.has(f.key)) maps.set(f.key, f); }
+  for (const f of FL) { f.key = figKey(f); if (!maps.has(f.key)) maps.set(f.key, f); }
   const jobs = [...maps.entries()].map(([key, f]) => sculptHeight(f.kind === 'p' ? personSolids(f.o) : beastSolids(f.k), 1 / (PPM * f.s)).then((m) => maps.set(key, m)));
   const ready = Promise.all(jobs).then(async () => { for (const _ of finish(maps)) await new Promise((r) => setTimeout(r, 0)); ATLAS.stamped = true; ATLAS.stampMs = performance.now() - t0; ATLAS.kinds = maps.size; return ATLAS; });
   // 1 where a figure in `present` lies within ~1.6 cm (the fine mesh's vertices there drop the atlas' drawn cut, which the
@@ -508,7 +512,7 @@ export function reliefAtlas() {
       for (let dx = -4; dx <= 4; dx += 2) { const id = fid[y * W + ((x0 + dx) % W + W) % W]; if (id && present.has(id)) return 1; } }
     return 0;
   };
-  ATLAS = { tex, data, sample, sampleG, nearG, canvas: cv, ready, stamped: false, figs: FIGS, fid };
+  ATLAS = ATLASES[era] = { tex, data, sample, sampleG, nearG, canvas: cv, ready, stamped: false, figs: FL, fid, era };
   return ATLAS;
 }
 

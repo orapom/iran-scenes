@@ -192,3 +192,30 @@ low confidence where it says so. References were looked at only; no geometry or 
 | Proportions check (pass 2) | today's model seen from the photo cm-gate-front's spot puts the man-bulls' crowns at 0.82 of the lintel's height, the photo 0.83; bulls, lintel (11.77 m) and walls kept | M |
 | Light in the room | the sky reaches in through the doorways only (gate materials' roof shade) | — |
 | People | none in the complete state yet | — |
+
+## Complete Apadana
+
+The Apadana as built (`?era=complete`), from the same plan and the same functions as today's ruin (apadana*.js, each
+given `env.era`), plus apadana-hall.js (walls, doorways, roof, towers) and apadana-capital.js (the impost animals).
+Grades as in "Complete west": **M** measured, **T** excavated trace, **A** reconstruction by analogy. References were
+looked at only; no geometry or image taken from them.
+
+| Choice | Value | Grade, what it rests on |
+|---|---|---|
+| Columns | all 72 whole at the report's heights: 36 in the hall and 12 in each portico; hall and north portico composite (bell base, fluted shaft, drooping and rising leaves, volute block), east and west plain shafts on bell bases; 48 flutes | M (the report's table of heights and parts; the 13 standing ones) |
+| Impost animals | double bulls on the hall, north and west columns; horned lion-griffins on the east portico; 2.1 m, saddle at 1.04 m, folded forelegs, collar, curled chest | M (height, report), T (fallen impost blocks), **A, low** for the griffins' place: the report gives the east portico, other accounts leave it open |
+| Beams | cedar beams lying in the saddles, N-S over the hall and the north portico, E-W over the east and west porticoes; joists 0.32 m every 0.6 m, planks under | A (the saddles' width and direction; cedar named in the foundation texts of Susa), low for the joist spacing |
+| Roof | flat earth roof 1.5 m over the beams (top ≈ 23.3 m above the court), parapet of stepped merlons round every edge | A (as the gate), low for the thickness |
+| Walls | mud brick 5.32 m thick round the hall, plastered, plain (no niches or windows on the faces: none known) | M (thickness, report), A (plain faces), **low** |
+| Corner towers | four, to the platform's edge, 3 m above the roof with their own parapets | T (the mounds and their plan), **A, low** for the height |
+| South side | a closed storerooms' block between the south towers, two small doorways into the hall | T (plan), A, low |
+| Doorways | north two (4.6 m), east and west one (5.3 m), south two (2.6 m); stone jambs, lintel at 10.6 m (south 6 m), sill, stepped cornice outside; timber leaves open into the hall | M (widths), **A, low** (heights scaled from the gate's doorways and the columns) |
+| Plaster | lime-white outside; red ochre over white inside the hall; red plaster floor in the hall | **T/A, low**: painted plaster and red-painted floor fragments from Persepolis in museum analyses (hematite); find-spots unknown |
+| Glazed frieze | rosettes on turquoise round the towers' outer faces and the south face, under the parapet | **A, low**: glazed bricks of Susa's Apadana; glazed fragments from Persepolis exist |
+| Stairways | every relief figure whole and crisp (no pits, chips, cracks, lost faces or noses), every merlon in place, steps sharp, no shelter | M (today's figures and layout), T (restored merlons) |
+| Central panel | kept as today's guards facing the centre (the audience relief once there was taken away in antiquity; not rebuilt) | M, a deliberate gap |
+| Paint | none on the reliefs: stone left fresh grey | restrained by rule; traces are known but too scant to draw a scheme |
+| Platform | top course whole and true, paved with stone slabs on a 4 m grid; no gravel, beds, rails, lamps, boardwalks or signs | M (courses), A (paving) |
+| Light inside | the roof's shade worked out from the plan in the shader (sun only through the doorways and the open porticoes; sky 0.5-0.9 near the doorways) | — (the site's shadow map does not cover the Apadana) |
+| Night | 14 bronze braziers on tripods (3 on each stair's landing, 4 before the portico doors, 4 inside the hall), light falling off as 1/r² to ≈ 24 m; moon fill inside by the sky that reaches in | **A, low**: no fittings survive |
+| People | none in the complete state yet | — |

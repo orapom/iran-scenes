@@ -12,6 +12,8 @@
 // the stair under its shelter lit evenly from the roof.
 import { MeshStandardMaterial, Color, Vector3, Vector4 } from 'three';
 import { noiseTex, lampU } from './stone.js';
+import { completeLight, torchU } from './complete-light.js';
+import { APA_FLOOR } from './apadana-plan.js';
 
 export const NLAMP = 16;
 // [x, y, z, power] world; [dx, dy, dz, cone] world (cone: cos of the half-angle where the beam fades out)
@@ -34,6 +36,8 @@ const COMMON = /* glsl */`
     for (int i = 0; i < ${NLAMP}; i++) {
       vec4 L = aLampP[i]; if (L.w <= 0.0) continue;
       vec3 d = L.xyz - P; float r2 = max(dot(d, d), 0.5); vec3 l = d * inversesqrt(r2);
+      // a fire (the complete state's braziers, cone < -1.5): all round, falling off as a torch's, out by 24 m
+      if (aLampD[i].w < -1.5) { acc += L.w * max(dot(Nw, l), 0.0) / (r2 + 0.8) * (1.0 - smoothstep(144.0, 576.0, r2)); continue; }
       float cs = dot(-l, normalize(aLampD[i].xyz));
       float cone = smoothstep(aLampD[i].w, aLampD[i].w + 0.22, cs);
       // floodlights' narrow-beam throw: a softer fall-off than a bare bulb's (1/r), so a beam from 9 m out reaches the
@@ -127,14 +131,25 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       vec3 c = mix(vec3(0.37, 0.36, 0.345), vec3(0.42, 0.37, 0.29), hue) * tone;
       float run = smoothstep(0.42, 0.9, n4.r) * (0.4 + 0.6 * n2.b);
       float crust = smoothstep(0.4, 0.78, n1.b * 0.55 + n2.a * 0.3 + run * 0.35 + aWorn * 0.15);
+      #ifdef FRESH
+        crust = 0.0;   // as built: no crust, runs, flaking, breaks or pits (fresh from the chisel and polished)
+      #endif
       c = mix(c, vec3(0.21, 0.205, 0.2) * (0.85 + 0.3 * n3.b), crust * 0.5);
       // dark run-off streaks down the shafts (long, thin, in the flutes' direction), stronger toward the top
       float stk = smoothstep(0.45, 0.8, n4.g * 0.75 + n2.r * 0.35) * aStreak;
+      #ifdef FRESH
+        stk = 0.0;
+      #endif
       c = mix(c, vec3(0.2, 0.18, 0.16) * (0.8 + 0.4 * n3.b), stk * 0.5);
       float flake = smoothstep(0.66, 0.8, n2.g * 0.7 + n3.r * 0.3) * (1.0 - crust * 0.5);
+      #ifdef FRESH
+        flake = 0.0;
+      #endif
       c = mix(c, vec3(0.57, 0.48, 0.35) * (0.9 + 0.2 * n5.g), flake * 0.5);
       // a broken face (aK): fresh, honey-orange, rough
+      #ifndef FRESH
       c = mix(c, vec3(0.6, 0.47, 0.32) * (0.85 + 0.3 * n3.r), clamp(vK, 0.0, 1.0) * 0.8);
+      #endif
       float rough = 0.9 - 0.05 * flake;
       float relH = 0.0; vec2 relG = vec2(0.0); vec2 detG = vec2(0.0);
       #ifdef RELIEF
@@ -167,13 +182,22 @@ export function apaMaterial(mode = 'carved', opts = {}) {
           { float hideA = clamp(-vK, 0.0, 1.0); relG *= 1.0 - hideA; hc *= 1.0 - hideA; }
         #endif
         float wear = clamp(aWorn + smoothstep(0.45, 0.85, n1.r * 0.7 + n2.b * 0.3) * 0.6, 0.0, 1.0);
+        #ifdef FRESH
+          wear = 0.15 * smoothstep(0.5, 0.9, n1.r);   // as built: the polish whole, only the hand's unevenness
+        #endif
         // a fresh break (atlas G): pale, chalky, honey at its heart; no polish, no crust
         float loss = texture2D(aAtlas, vUv).g;
         #ifdef SCULPT
           loss = clamp(vBrk, 0.0, 1.0);
         #endif
+        #ifdef FRESH
+          loss = 0.0;
+        #endif
         // the polish by slab: some panels kept their dark sheen (cm-relief: the faces and caps near black), others dulled
         float pSlab = 0.4 + 0.6 * h1(floor(dot(vWp, normalize(vT)) / 2.2 + 0.37 * h1(floor(vWp.y / 1.06) + aSeed)) * 3.1 + floor(vWp.y / 1.06) * 7.0 + aSeed);
+        #ifdef FRESH
+          pSlab = 0.9 + 0.1 * pSlab;
+        #endif
         float polish = smoothstep(0.25, 0.6, hc) * (1.0 - wear) * (0.65 + 0.35 * n3.a) * (1.0 - loss) * pSlab;
         // the figures' polished faces dark grey to near black, the ground paler, the edges of the carving catching dust
         vec3 dark = vec3(0.13, 0.13, 0.135) * (0.85 + 0.3 * n2.r);
@@ -186,15 +210,20 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         { float along = dot(vWp, normalize(vT)), sl = along / 2.2 + 0.37 * h1(floor(vWp.y / 1.06) + aSeed);
           float pid = floor(sl) + floor(vWp.y / 1.06) * 17.0, hp = h1(pid * 1.7 + aSeed * 3.0);
           vec3 stain = hp < 0.3 ? vec3(1.24, 1.02, 0.76) : (hp < 0.55 ? vec3(0.86, 0.855, 0.85) : (hp < 0.7 ? vec3(1.05, 1.02, 0.97) : vec3(1.0)));
+          #ifdef FRESH
+            stain = mix(vec3(1.0), stain, 0.15);   // as built: one stone, the slabs matched; the weather's washes not yet there
+          #endif
           c *= mix(vec3(1.0), stain, smoothstep(0.3, 0.75, n1.r * 0.5 + n2.g * 0.3 + n3.b * 0.2 + 0.1));
           float jd = min(fract(sl), 1.0 - fract(sl)) * 2.2; c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.008 + fw, jd)); }
         rough = mix(rough, 0.34, polish);
       #endif
       // soil splash low down
+      #ifndef FRESH
       c = mix(c, c * vec3(0.9, 0.8, 0.68), smoothstep(0.9, 0.0, vWp.y - ${(opts.footY ?? 0).toFixed(2)}) * 0.5);
+      #endif
       // small pits
       vec2 pc = floor(gp * 9.0 + bo); float pd = length(fract(gp * 9.0 + bo) - 0.5);
-      #ifndef RELIEF
+      #if !defined(RELIEF) && !defined(FRESH)
         c *= 1.0 - 0.4 * step(0.86, h2(pc)) * smoothstep(0.16, 0.03, pd) * (1.0 - smoothstep(0.003, 0.01, fw));
       #endif
       diffuseColor.rgb *= c * aTone * 1.85;`)
@@ -262,8 +291,100 @@ export function apaMaterial(mode = 'carved', opts = {}) {
   m.defines = mode === 'relief' ? { RELIEF: 1 } : {};
   if (opts.cyl) m.defines.CYL = 1;
   if (opts.hole) m.defines.HOLE = 1;
+  if (opts.fresh) m.defines.FRESH = 1;
   if (opts.sculpt) { m.defines.SCULPT = 1; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
-  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '');
+  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '') + (opts.fresh ? 'f' : '');
   m.userData.u = u;
+  // the complete state: the hall's roof shade, the braziers, the moon and the fill (apaComplete below)
+  return opts.fresh ? apaComplete(m, { fill: 0.11 }) : m;
+}
+
+// ------------------------------------------------------------------ the complete state (as built): light under the roof
+// The hall as built is roofed (apadana-hall.js): its inside and the porticoes see the sun only where a ray toward it
+// leaves through a doorway or between the porticoes' columns before it meets the ceiling, and the sky only through
+// those openings. The scene's shadow map does not reach the whole Apadana from the default view's light box, so this
+// is worked out in the shader from the plan (Apadana frame: u east, v south, h over the floor; APA in apadana-plan.js):
+// the hall inside 30.25 m from the centre, its walls to 35.57, the porticoes out to 55.0 under the roof, the ceiling
+// (the joists' underside) at 19.15 m; doorways N (u ±8.65, 4.6 m), E and W (v 0, 5.3 m) to 10.6 m, the south ones
+// into the storerooms. vec2(sun, sky) visibility.
+export const APA_ROOF_GLSL = /* glsl */`
+  const float AR_C = 0.9335804, AR_S = 0.3583679, AR_HI = 30.25, AR_HO = 35.57, AR_RE = 55.0, AR_CEIL = 19.15, AR_ROOF = 20.65, AR_DOOR = 10.6;
+  vec3 arLoc(vec3 P) { return vec3(P.x * AR_C - P.z * AR_S - 47.4, P.y - ${'$'}{FLOOR}, P.x * AR_S + P.z * AR_C - 123.0); }
+  vec3 arDir(vec3 d) { return vec3(d.x * AR_C - d.z * AR_S, d.y, d.x * AR_S + d.z * AR_C); }
+  // through the portico from a point q on its inner face (or in it) along d, s the outward sign on axis ax (0 u, 1 v)
+  float arPortico(vec3 q, vec3 d, float tR) {
+    // the outward axis: the larger of |u|, |v| beyond the hall's wall
+    bool ax = abs(q.z) > abs(q.x);
+    float o = ax ? q.z : q.x, dO = ax ? d.z : d.x, s = sign(o);
+    if (dO * s <= 0.0) return 0.0;                                   // back toward the hall's wall
+    float tO = (s * AR_RE - o) / dO;
+    float al = (ax ? q.x + d.x * tO : q.z + d.z * tO);
+    if (abs(al) > AR_HO) {                                           // meets a tower's face first
+      float dA = ax ? d.x : d.z, tT = (sign(dA) * AR_HO - (ax ? q.x : q.z)) / dA;
+      return tT < tO && tR > tT ? 0.0 : (tR > tO ? 1.0 : 0.0);
+    }
+    return tR > tO ? 1.0 : 0.0;
+  }
+  vec2 apaRoof(vec3 P, vec3 Lw) {
+    vec3 p = arLoc(P), d = arDir(Lw);
+    float au = abs(p.x), av = abs(p.z);
+    if (p.y > AR_ROOF - 0.02 || max(au, av) > AR_RE || (au > AR_HO && av > AR_HO) || p.z > AR_HO) return vec2(1.0);
+    bool hall = au < AR_HO && av < AR_HO;
+    float tR = d.y > 0.01 ? max(AR_CEIL - p.y, 0.0) / d.y : 1e6, sun = 0.0;
+    // the sky: dim in the hall (more near the doorways), the porticoes brighter toward their open side
+    float sky;
+    if (hall) {
+      float dd = min(min(length(vec2(abs(p.x) - 8.65, p.z + AR_HI)), length(vec2(p.z, abs(p.x) - AR_HI))), 99.0);
+      sky = 0.5 + 0.4 * exp(-dd / 9.0);   // the floor's and the doorways' bounce: dim, never black
+      float tu = abs(d.x) > 1e-4 ? (sign(d.x) * AR_HI - p.x) / d.x : 1e6, tv = abs(d.z) > 1e-4 ? (sign(d.z) * AR_HI - p.z) / d.z : 1e6;
+      if (au > AR_HI - 0.01 || av > AR_HI - 0.01) { // in the wall's thickness (a doorway's reveal): straight out
+        tu = abs(d.x) > 1e-4 ? (sign(d.x) * AR_HO - p.x) / d.x : 1e6; tv = abs(d.z) > 1e-4 ? (sign(d.z) * AR_HO - p.z) / d.z : 1e6; }
+      float tS = max(min(tu, tv), 0.0);
+      if (d.y > 0.0 && tR > tS) {
+        vec3 q = p + d * tS; bool sU = tu < tv; float s = sU ? sign(d.x) : sign(d.z), al = sU ? q.z : q.x;
+        bool door = q.y < AR_DOOR && (sU ? abs(al) < 2.65 : (s < 0.0 && abs(abs(al) - 8.65) < 2.3));
+        if (door) { float tW = sU ? (s * AR_HO - q.x) / d.x : (s * AR_HO - q.z) / d.z; vec3 q2 = q + d * max(tW, 0.0);
+          sun = q2.y < AR_DOOR ? arPortico(q2, d, tR - tS - max(tW, 0.0)) : 0.0; }
+      }
+    } else {
+      float o = au > av ? au : av; sky = mix(0.48, 0.85, smoothstep(AR_HO, AR_RE, o));
+      if (d.y > 0.0) sun = arPortico(p, d, tR);
+    }
+    return vec2(sun, sky);
+  }`;
+
+// wraps a complete-state material: the roof shade (APA_ROOF_GLSL) on the sun, sky and fill, the braziers (apaLampU,
+// set by apadana-ground.js in the complete state) and, unless it has them, the complete state's moon and fill
+// (complete-light.js). Works on any MeshStandardMaterial whose fragment shader has vWp and vWn (world).
+export function apaComplete(m, { fill = 0.05, light = true, inner = false } = {}) {
+  const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (sh, r) => {
+    if (prev) prev(sh, r);
+    if (light && !sh.fragmentShader.includes('vec3 torchLight(')) { Object.assign(sh.uniforms, torchU); sh.fragmentShader = completeLight(sh.fragmentShader, { fill }); }
+    const lamps = !sh.fragmentShader.includes('vec3 apaLamps(');
+    Object.assign(sh.uniforms, apaLampU, { aFireK: lampU.lampK });   // (its own name: a fresh stone keeps lampK 0, no floodlit wash)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      ${APA_ROOF_GLSL.replace('${FLOOR}', APA_FLOOR.toFixed(3))}
+      float gArSky = 1.0; uniform float aFireK;
+      ${lamps ? `uniform vec4 aLampP[${NLAMP}]; uniform vec4 aLampD[${NLAMP}]; uniform vec3 aLampCol;
+      vec3 apaLamps(vec3 P, vec3 Nw) { vec3 acc = vec3(0.0);
+        for (int i = 0; i < ${NLAMP}; i++) { vec4 L = aLampP[i]; if (L.w <= 0.0) continue; vec3 d = L.xyz - P; float r2 = max(dot(d, d), 0.5); vec3 l = d * inversesqrt(r2);
+          if (aLampD[i].w < -1.5) { acc += L.w * max(dot(Nw, l), 0.0) / (r2 + 0.8) * (1.0 - smoothstep(144.0, 576.0, r2)); continue; }
+          float cone = smoothstep(aLampD[i].w, aLampD[i].w + 0.22, dot(-l, normalize(aLampD[i].xyz))); acc += L.w * cone * max(dot(Nw, l), 0.0) * inversesqrt(r2); }
+        return acc; }` : ''}`)
+      // the fill and the moon under the roof only through its openings (completeLight's terms)
+      .replace('* cFill * (1.0 - nk)', '* cFill * gArSky * (1.0 - nk)').replace('* nk * (0.75 + 0.25', '* nk * gArSky * gArSky * gArSky * (0.75 + 0.25')   // the moon reaches in less than the day's sky
+      // inner: the gate's plaster, red ochre on the hall's own inside faces (its 'inner' test is the gate room's)
+      .replace(/float inner = [^;]*;/, inner ? 'vec3 arP = arLoc(vWp); float inner = step(max(abs(arP.x), abs(arP.z)), AR_HI + 0.03) * step(arP.y, AR_CEIL + 0.05);' : '$&')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        { vec2 ar = vec2(1.0);
+          #if NUM_DIR_LIGHTS > 0
+            ar = apaRoof(vWp + normalize(vWn) * 0.06, normalize((vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz));   // off the face a little: a point on a wall's face is on the side it looks to
+          #endif
+          gArSky = ar.y; reflectedLight.directDiffuse *= ar.x; reflectedLight.directSpecular *= ar.x;
+          reflectedLight.indirectDiffuse *= ar.y; reflectedLight.indirectSpecular *= ar.y; }
+        ${lamps ? 'if (aFireK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaLamps(vWp, normalize(vWn)) * aFireK;' : ''}`);
+  };
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-apaC' + (inner ? 'i' : '');
   return m;
 }

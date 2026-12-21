@@ -31,6 +31,8 @@ export const at = (u, v) => [APA.cx + u, APA.cz + v];
 // the floor's height at (u, v): the platform's level (frame.js topH inside its footprint, without the steps down to
 // the courtyards at its edges) and a few cm of gravel over it
 export const floorY = (u) => 2.6 + MathUtils.smoothstep(APA.cx + u, 60, 280) * 1.2 + 0.05;
+// the hall's floor as built (the paving's top; the roof's shade in apadana-stone.js is measured from it)
+export const APA_FLOOR = 2.6;
 export const courtY = (u, v) => topH(APA.cx + u, APA.cz + v) - 0.03;
 
 // ------------------------------------------------------------------ the columns: every base, and what stands today

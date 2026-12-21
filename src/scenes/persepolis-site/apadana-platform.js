@@ -16,14 +16,20 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { APA, at, floorY, courtY, rnd } from './apadana-plan.js';
 import { apaMaterial } from './apadana-stone.js';
 import { apaEarthMaterial } from './apadana-earth.js';
+import { apaComplete } from './apadana-stone.js';
+import { freshMats } from './complete-parapet.js';
+import { gateGroundMaterial as ggm } from './gate-ground.js';
 
 const E = APA.edge;
 
-export function apadanaPlatform() {
+// era 'complete' (as built): the same walls with every top block in place and crisp; the top paved in fresh stone
+// slabs, the hall's floor red-painted lime plaster (A, low: floor plaster from the site painted with hematite; its
+// find-spot not recorded), no beds (the walls stand: apadana-hall.js)
+export function apadanaPlatform(era = 'today') {
   const site = terraceGroup('apadana-platform');
-  const r = rnd(3.7);
-  const mWall = stoneMaterial('wall', { seed: 8.1, footY: 0, courseH: 0.85, repair: 0.04 });
-  const mTop = stoneMaterial('top', { seed: 9.3 });
+  const r = rnd(3.7), C = era === 'complete', fresh = C ? freshMats() : null;
+  const mWall = C ? apaComplete(fresh.wall, { light: false }) : stoneMaterial('wall', { seed: 8.1, footY: 0, courseH: 0.85, repair: 0.04 });
+  const mTop = C ? apaComplete(fresh.top, { light: false }) : stoneMaterial('top', { seed: 9.3 });
   const mGravel = gateGroundMaterial('gravel'), mMud = gateGroundMaterial('mud');
   const mKerb = apaMaterial('carved', { seed: 4.4, footY: 2.6 });
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
@@ -50,12 +56,12 @@ export function apadanaPlatform() {
     // its bed open), some broken back at the arris (a bevel, the break honey-coloured)
     let a = 0;
     while (a < L - 0.2) {
-      const bl = Math.min(L - a, 1.3 + r() * 2.1), dep = 1.2 + r() * 0.4, lost = r() < 0.07, broke = !lost && r() < 0.22;
+      const bl = Math.min(L - a, 1.3 + r() * 2.1), dep = 1.2 + r() * 0.4, lost0 = r() < 0.07, broke0 = !lost0 && r() < 0.22, lost = lost0 && !C, broke = broke0 && !C;
       const uA = u0 + tu * (a + 0.005), vA = v0 + tv * (a + 0.005), uB = u0 + tu * (a + bl - 0.005), vB = v0 + tv * (a + bl - 0.005);
-      const yT = floorY(uA) - (lost ? 0.62 : 0.02 + r() * 0.03), yB = floorY(uA) - 0.62;
-      const out = (r() - 0.5) * 0.04;   // proud or shy of the face
+      const yT0 = floorY(uA) - (lost ? 0.62 : 0.02 + r() * 0.03), yT = C ? floorY(uA) - 0.05 : yT0, yB = floorY(uA) - 0.62;
+      const out0 = (r() - 0.5) * 0.04, out = C ? out0 * 0.15 : out0;   // proud or shy of the face (as built: laid true)
       const P = (u, v, d, y) => { const [x, z] = at(u + nu * d, v + nv * d); return [x, y, z]; };
-      const bev = broke ? 0.12 + r() * 0.3 : 0.015;
+      const bev0 = broke0 ? 0.12 + r() * 0.3 : 0.015, bev = C ? 0.006 : bev0;
       const k = broke ? [1] : [0];
       const f0 = P(uA, vA, out, yB), f1 = P(uB, vB, out, yB), f2 = P(uB, vB, out, yT - bev), f3 = P(uA, vA, out, yT - bev);
       const t0 = P(uA, vA, out - bev, yT), t1 = P(uB, vB, out - bev, yT), b0 = P(uA, vA, -dep, yT), b1 = P(uB, vB, -dep, yT);
@@ -82,6 +88,19 @@ export function apadanaPlatform() {
   }
   site.add(shadowy(new Mesh(gw.build(), mWall)), shadowy(new Mesh(gt.build(), mTop)));
 
+  if (C) {   // as built: the top paved level with the top course, the hall's floor plastered
+    const g = new GB(), gh = new GB(), u0 = W0 + 0.3, u1 = E, v0 = -E, v1 = E, S = 4;
+    for (let u = u0; u < u1 - 1e-6; u += S) for (let v = v0; v < v1 - 1e-6; v += S) {
+      const ua = u, ub = Math.min(u + S, u1), va = v, vb = Math.min(v + S, v1);
+      const p = (uu, vv) => { const [x, z] = at(uu, vv); return [x, floorY(uu) - 0.05, z]; };
+      g.quad(p(ua, vb), p(ub, vb), p(ub, va), p(ua, va), [0, 1, 0]);
+    }
+    const H = APA.half; { const p = (uu, vv) => { const [x, z] = at(uu, vv); return [x, floorY(uu) - 0.045, z]; }; gh.quad(p(-H, H), p(H, H), p(H, -H), p(-H, -H), [0, 1, 0]); }
+    const top = new Mesh(g.build(), mTop); top.receiveShadow = true; top.name = 'apadana-paving'; site.add(top);
+    const hall = new Mesh(gh.build(), apaComplete(ggm('plaster', { foot: 0 }), { inner: true })); hall.receiveShadow = true; hall.name = 'apadana-hall-floor'; site.add(hall);
+    site.userData.mats = { mWall, mTop };
+    return site;
+  }
   // ------------------------------------------------------------------ the top: uneven earth, gravel and grass (pass 2)
   // photographs (cm-08, cm-12, cm-15): not a level gravel field but trodden earth rising and falling by 0.1-0.4 m over
   // a few metres, swelling over buried wall stubs and rubble, gravel spread on the ways, grass in patches

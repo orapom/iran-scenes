@@ -12,12 +12,14 @@
 //    capital pieces lying where they fell or gathered beside the paths.
 // Near and far detail: each standing column a LOD (fluted, 160 segments, the capital carved at 288 x 2.5 cm within
 // 45 m, at 112 x 5 cm to 140 m; plain 24 beyond); the bases instanced by kind.
-import { Mesh, Group, LOD, InstancedMesh, BufferGeometry, Float32BufferAttribute, BoxGeometry, CylinderGeometry, Object3D } from 'three';
+import { Mesh, Group, LOD, InstancedMesh, BufferGeometry, Float32BufferAttribute, BoxGeometry, CylinderGeometry, Object3D, MeshBasicMaterial, Vector3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { terraceGroup } from './frame.js';
 import { APA, ORDER, STANDING, at, floorY, courtY, columnPlaces, rnd } from './apadana-plan.js';
 import { blockGeo } from './apadana-earth.js';
 import { apaMaterial } from './apadana-stone.js';
+import { sculpt } from './gate-sculpt.js';
+import { bullUnit, griffinUnit, UNIT_BOUNDS } from './apadana-capital.js';
 
 // ------------------------------------------------------------------ geometry
 // a turned solid from rings [y, r]; n flutes (concave) or tongues (convex) of depth(k); k: broken-face flag per ring;
@@ -88,12 +90,12 @@ const sst = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - 
 
 // a turned body whose radius is any function of (height, angle), from y0 up to a ragged top: rows every dy, segs
 // round; R(y, a) -> [radius, broken 0..1]. top(a): the ragged top's height (a break, honey); indexed, smooth normals.
-function carvedTurn(y0, top, segs, dy, R) {
+function carvedTurn(y0, top, segs, dy, R, whole = false) {
   let yMax = 0; for (let s = 0; s < segs; s++) yMax = Math.max(yMax, top((s / segs) * Math.PI * 2));
   const rows = Math.max(2, Math.ceil((yMax - y0) / dy)), W = segs + 1, pos = [], ak = [], idx = [];
   for (let i = 0; i <= rows; i++) for (let s = 0; s <= segs; s++) {
     const a = (s / segs) * Math.PI * 2, yt = top(a), y = Math.min(y0 + (i / rows) * (yMax - y0), yt);
-    const [r, k] = R(y, a); const brk = sst(yt - 0.12, yt, y + 1e-4) * (i === rows ? 1 : 0.6);
+    const [r, k] = R(y, a); const brk = whole ? 0 : sst(yt - 0.12, yt, y + 1e-4) * (i === rows ? 1 : 0.6);
     // at the break the body thins a little, torn
     const rr = r * (1 - 0.06 * brk);
     pos.push(Math.cos(a) * rr, y, Math.sin(a) * rr); ak.push(Math.max(k, brk));
@@ -102,7 +104,7 @@ function carvedTurn(y0, top, segs, dy, R) {
   // the break: a rough fan over the top ring, its middle a little lower (or a peak left standing)
   const c0 = pos.length / 3, base = rows * W;
   let ym = 0; for (let s = 0; s < segs; s++) ym += pos[(base + s) * 3 + 1]; ym /= segs;
-  pos.push(0, ym - 0.08, 0); ak.push(1);
+  pos.push(0, ym - (whole ? 0 : 0.08), 0); ak.push(whole ? 0 : 1);
   for (let s = 0; s < segs; s++) idx.push(c0, base + s + 1, base + s);
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('aK', new Float32BufferAttribute(ak, 1));
@@ -118,7 +120,7 @@ function carvedTurn(y0, top, segs, dy, R) {
 // over it (a stump). Pass 3: the wear is no longer a soft noise: a fine grain only, and the losses are flat broken
 // planes (spalls, in carvedTurn) as the stone breaks.
 const lf = (a, n) => { const f = (a / (Math.PI * 2)) * n; return f - Math.floor(f); };   // the phase across a leaf 0..1
-function compositeR(O, rs, seed) {
+function compositeR(O, rs, seed, grain = 0.012) {
   const D = O.droop, Rr = O.risen, V = O.vol, sq = (a, hw, n) => hw / Math.pow(Math.abs(Math.cos(a)) ** n + Math.abs(Math.sin(a)) ** n, 1 / n);
   return (c, a) => {
     let r, k = 0;
@@ -162,7 +164,7 @@ function compositeR(O, rs, seed) {
       k = 0.3;
     }
     // the grain: small, the surface stays crisp
-    r += fbm(Math.cos(a) * 4 + seed, c * 4, Math.sin(a) * 4) * 0.012;
+    r += fbm(Math.cos(a) * 4 + seed, c * 4, Math.sin(a) * 4) * grain;
     return [r, k];
   };
 }
@@ -197,12 +199,16 @@ const spalled = (R, list) => (y, a) => {
 
 // a standing column: base + drums + what survives above (to st.h, ragged); returns { body (non-indexed), cap (indexed
 // or null), top } in the column's frame
+// st.whole (the complete state): the column as built to the top of its volute block (hall, north portico) or its
+// shaft (east, west), no breaks, spalls or wear; the beasts' unit over it is sculpted apart (apadana-capital.js).
+// Its levels: 'near' (144 round, the 48 flutes cut, the capital 128 x 5 cm), 'mid' (48, flutes left to the light,
+// 64 x 10 cm), 'far' (16, 20 x 35 cm)
 function columnGeo(kind, st, seed, lv) {
-  const near = lv !== 'far';
-  const O = ORDER[kind], r = rnd(seed), segs = near ? 160 : 24, flutes = near ? 48 : 0;
-  const gs = [baseGeo(kind === 'hall' ? 'hall' : 'bell', 'full', kind === 'east', near)];
+  const W = st.whole, near = W ? lv === 'near' : lv !== 'far';
+  const O = ORDER[kind], r = rnd(seed), segs = W ? { near: 144, mid: 48, far: 16 }[lv] : near ? 160 : 24, flutes = near ? 48 : 0;
+  const gs = [baseGeo(kind === 'hall' ? 'hall' : 'bell', 'full', kind === 'east', W ? lv !== 'far' : near)];
   const y0 = O.base, full = O.shaft, r0 = 0.8, r1 = kind === 'hall' || kind === 'north' ? 0.74 : 0.7;
-  const h = st.h, stand = Math.min(full, h - y0), brokeShaft = h - y0 < full - 0.05;
+  const h = W ? y0 + full : st.h, stand = Math.min(full, h - y0), brokeShaft = h - y0 < full - 0.05;
   // drums
   let y = 0; const drums = [];
   while (y < stand - 0.05) { const hh = Math.min(stand - y, 1.0 + r() * 1.3); drums.push([y, hh]); y += hh; }
@@ -214,6 +220,13 @@ function columnGeo(kind, st, seed, lv) {
     gs.push(lathe(rings, { segs, n: flutes, depth: () => 0.05, jag: jagF, cap: !!jagF }));
   });
   let cap = null, top = y0 + stand;
+  if (W) {
+    const comp = kind === 'hall' || kind === 'north', yS = y0 + full;
+    if (!comp) return { body: merge(gs), cap: null, top: yS };
+    const yT = yS + O.droop + O.risen + O.vol, [sg, dy] = { near: [128, 0.05], mid: [64, 0.1], far: [20, 0.35] }[lv];
+    const R = compositeR(O, r1, seed, 0.003);
+    return { body: merge(gs), cap: carvedTurn(yS, () => yT, sg, dy, (yy, a) => R(yy - yS, a), true), top: yT };
+  }
   if (!brokeShaft) {
     const comp = kind === 'hall' || kind === 'north', yS = y0 + full, R = comp ? compositeR(O, r1, seed) : impostR(r1, seed);
     const tp = facetTop(h, seed, comp ? 0.9 : 1.1);
@@ -232,7 +245,8 @@ function columnGeo(kind, st, seed, lv) {
 
 // a fallen fluted drum (on its side), for the instanced debris
 function drumGeo() { const rings = [[0, 0.78], [1.2, 0.76]]; const g = lathe(rings, { segs: 48, n: 48, depth: () => 0.05 }); const m = merge([g, lathe([[1.2, 0.76], [1.2, 0.0]], { segs: 48 }), lathe([[0, 0.0], [0, 0.78]], { segs: 48 })]); m.translate(0, -0.6, 0); return m; }
-export function apadanaColumns() {
+export function apadanaColumns(era = 'today') {
+  if (era === 'complete') return completeColumns();
   const site = terraceGroup('apadana-columns');
   const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xd6cfc4, streak: 1, cyl: true });   // greyish brown with dark run-off streaks, honey where broken (cm-08, cm-15)
   const places = columnPlaces(), r = rnd(9.9);
@@ -299,5 +313,84 @@ export function apadanaColumns() {
     o.scale.set(1, 1, 1); o.rotation.order = 'XYZ';
   }
   site.userData = { standing: standing.map((c) => c.id), mat };
+  return site;
+}
+
+// ------------------------------------------------------------------ the complete state: all 72 columns as built
+// The same orders and the same geometry functions as today's standing columns (columnGeo with whole: the full shaft,
+// the composite capital unbroken), every base whole; on each the beasts' unit (apadana-capital.js): the double bulls
+// on the hall's, the north and the west portico's, the horned lion-griffins on the east portico's (PLAN.md "Complete
+// Apadana"). Placed square to the hall: the units' saddles carry the main beams, which run north-south over the hall
+// and the north portico and east-west over the east and west porticoes (apadana-hall.js), so their heads point across
+// the beams. One geometry per order and level, drawn instanced: each frame every column goes to the level its
+// distance asks for (near within 22 m, mid to 90 m, far beyond; the units near within 32 m).
+
+export const UNIT_Y = (kind) => { const O = ORDER[kind]; return O.base + O.shaft + (O.droop ? O.droop + O.risen + O.vol : 0); };   // the unit's foot over the column's foot
+const LV = [['near', 22], ['mid', 90], ['far', 1e9]];
+function completeColumns() {
+  // the root has its own name: the walk (explore) reads its solids from 'apadana-columns' and reads them again whenever
+  // their instance counts change, so that name goes to a child holding only the fixed solids below
+  const site = terraceGroup('apadana-columns-complete');
+  const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xd8d2c8, cyl: true, fresh: true });
+  const matU = apaMaterial('carved', { seed: 3.3, footY: 2.6, tone: 0xd8d2c8, fresh: true });
+  const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
+  const byKind = { hall: [], north: [], east: [], west: [] };
+  for (const pl of columnPlaces()) { const [tx, tz] = at(pl.u, pl.v); byKind[pl.kind].push({ ...pl, tx, tz, y: floorY(pl.u) - 0.1, rot: pl.kind === 'east' || pl.kind === 'west' ? Math.PI / 2 : 0 }); }
+  const o = new Object3D(), groups = [];
+  const seedOf = { hall: 11, north: 23, east: 37, west: 41 };
+  for (const [kind, list] of Object.entries(byKind)) {
+    const meshes = LV.map(([lv]) => {
+      const q = columnGeo(kind, { whole: true }, seedOf[kind], lv);
+      const geo = q.cap ? merge([q.body, q.cap.toNonIndexed()]) : q.body;
+      const im = shadowy(new InstancedMesh(geo, mat, list.length)); im.name = `apadana-columns-${kind}-${lv}`; im.count = 0; im.frustumCulled = false; site.add(im); return im;
+    });
+    groups.push({ kind, list, meshes, dist: LV.map(([, d]) => d) });
+  }
+  // the beasts' units, sculpted in the workers (far first, then near); until they land the columns stand without them
+  const units = [];
+  for (const [kind, list] of Object.entries(byKind)) {
+    const prims = kind === 'east' ? griffinUnit() : bullUnit(), g = { kind, list, meshes: [], dist: [32, 1e9], unit: UNIT_Y(kind) };
+    units.push(g);
+    const add = (i, geo) => { const im = shadowy(new InstancedMesh(geo, matU, list.length)); im.name = `apadana-capitals-${kind}-${i ? 'far' : 'near'}`; im.count = 0; im.frustumCulled = false; g.meshes[i] = im; site.add(im); };
+    g.ready = sculpt({ prims, cell: 0.12, bounds: UNIT_BOUNDS, noise: 0 }).then((geo) => { add(1, geo); dirty = true; })
+      .then(() => sculpt({ prims, cell: 0.04, bounds: UNIT_BOUNDS, noise: 0.002 })).then((geo) => { add(0, geo); dirty = true; });
+  }
+  // the level of each column, once a frame from the camera's place (cheap: 72 distances)
+  const cam = new Vector3(), last = new Vector3(1e9, 0, 0);
+  let dirty = true;
+  const assign = (g, yOff = 0) => {
+    const n = g.meshes.map(() => 0);
+    for (const c of g.list) {
+      const d = Math.hypot(c.tx - cam.x, c.y + 9 - cam.y, c.tz - cam.z);
+      let k = 0; while (k < g.dist.length - 1 && d > g.dist[k]) k++;
+      while (k < g.meshes.length - 1 && !g.meshes[k]) k++;
+      const im = g.meshes[k]; if (!im) continue;
+      o.position.set(c.tx, c.y + yOff, c.tz); o.rotation.set(0, c.rot, 0); o.updateMatrix(); im.setMatrixAt(n[k]++, o.matrix);
+    }
+    g.meshes.forEach((im, k) => { if (im) { im.count = n[k]; im.instanceMatrix.needsUpdate = true; } });
+  };
+  const tick = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute([0, 0, 0, 0, 0, 0, 0, 0, 0], 3)), new MeshBasicMaterial({ visible: true, colorWrite: false, depthWrite: false }));
+  tick.frustumCulled = false; tick.name = 'apadana-columns-lod';
+  tick.onBeforeRender = (renderer, scene, camera) => {
+    site.updateWorldMatrix(true, false);
+    cam.setFromMatrixPosition(camera.matrixWorld); site.worldToLocal(cam);
+    if (!dirty && cam.distanceToSquared(last) < 1) return;
+    // the shadow map is drawn again only when a unit's geometry lands (every column casts in every level alike)
+    if (dirty) renderer.shadowMap.needsUpdate = true;
+    last.copy(cam); dirty = false;
+    for (const g of groups) assign(g);
+    for (const g of units) assign(g, g.unit);
+  };
+  site.add(tick);
+  // the walk (explore): an invisible solid round each column's foot (the instanced levels change with the camera)
+  {
+    const all = Object.values(byKind).flat(), im = new InstancedMesh(new CylinderGeometry(1.05, 1.05, 3, 10).translate(0, 1.5, 0), new MeshBasicMaterial({ visible: false }), all.length);
+    all.forEach((c, i) => { o.position.set(c.tx, c.y, c.tz); o.rotation.set(0, 0, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+    im.name = 'apadana-columns-solid'; im.frustumCulled = false;
+    const solids = new Group(); solids.name = 'apadana-columns'; solids.add(im); site.add(solids);
+  }
+  // first assignment: all far (the default view), so the shadow map and the first frame have them
+  cam.set(1e4, 0, 1e4); for (const g of groups) assign(g);
+  site.userData = { complete: true, mat, groups, units, ready: Promise.all(units.map((u) => u.ready)) };
   return site;
 }
