@@ -46,7 +46,7 @@ function stoneGeo(seed, det) {
     const m = Math.max(Math.abs(x), Math.abs(y), Math.abs(z));
     // all the way to a block where the fracture planes give the shape (320 tris); the coarser levels only part
     // way, so they do not read as bricks in the middle distance
-    const k = det > 1 ? 1 : 0.72;
+    const k = det > 1 ? 1 : 0.6;
     x += (x * 0.5 / m - x) * k; y += (y * 0.5 / m - y) * k; z += (z * 0.5 / m - z) * k;
     const n = 0.97 + fbm(x * 2.2 + seed * 7.3, y * 2.2 + z * 1.9 + seed, 2) * 0.06;
     x *= n; y *= n; z *= n;
@@ -98,6 +98,9 @@ function profile(len, h, seed, rough, ends) {
     let y = h * (1 - rough * Math.max(0, (n - 0.36) * 2.3));
     const eu = Math.min(ends[0] ? 99 : u, ends[1] ? 99 : len - u);
     y *= 0.45 + 0.55 * Math.min(1, eu / 1.4);
+    // deep U-shaped breaks here and there, the wall down to a third of its height (b041 left, b049)
+    const nb = fbm(u * 0.42 + seed * 3.3, 9.1, 2);
+    if (nb > 0.58) y *= 1 - Math.min(0.68, (nb - 0.58) * 3.6);
     // ragged: single stones and short runs standing up or gone (b041, b049)
     const n3 = fbm(u * 3.1 + seed * 1.9, 4.2, 2);
     y = Math.floor(y / 0.23) * 0.23 + 0.12 + (n2 - 0.5) * 0.3 + (n3 - 0.5) * 0.32;
@@ -121,7 +124,9 @@ class Builder {
     // the stone's colour: cream-grey, some ochre-stained, some grey-crusted, the lowest courses dirtier
     const k = r(), dirt = y < 0.45 ? 0.88 + y * 0.27 : 1;
     let R = 1, G = 0.97, B = 0.92;
-    if (k < 0.12) { G = 0.92; B = 0.78; } else if (k < 0.55) { R = 0.95; G = 0.95; B = 0.93; } else if (k < 0.64) { R = 1.07; G = 1.07; B = 1.05; }
+    // (b049, f279: grey-weathered and lichen-dark stones among the pale ones, a few ochre, a few fresh white breaks)
+    if (k < 0.1) { G = 0.92; B = 0.78; } else if (k < 0.42) { R = 0.93; G = 0.94; B = 0.93; } else if (k < 0.56) { R = 0.76; G = 0.77; B = 0.76; }
+    else if (k < 0.62) { R = 0.66; G = 0.66; B = 0.63; } else if (k < 0.7) { R = 1.08; G = 1.08; B = 1.06; }
     const t = tone * dirt;
     this.stones[lod + v].push([M.elements.slice(), [R * t, G * t, B * t]]);
   }
@@ -172,17 +177,21 @@ class Builder {
     // ---- face stones, course by course, on both faces
     const lean = (r() - 0.5) * 0.16;
     for (const side of [-1, 1]) {
+      // two kinds of facing (b049, f279, b041): squared blocks in level courses low down (0.5-1.1 m), and above them
+      // random rubble: stones of every size and shape, tilted, set loosely in a lot of mortar, no running courses
+      const yLow = 0.5 + r() * 0.6;
       let y = -0.12, c = 0;
       while (y < h + 0.3) {
-        const ch = (c < 2 ? 0.22 : 0.15) + r() * 0.13;
+        const low = y < yLow, ch = low ? 0.22 + r() * 0.12 : 0.1 + r() * 0.16;
         let u = r() * 0.3 - 0.15;
         while (u < len) {
           // mixed sizes (b049, f279): now and then a big slab spanning two courses, many middling stones, some small;
-          // the mortar between them shows in joints of 1.5-6 cm
-          const big = r() < 0.13, L = big ? 0.45 + r() * 0.4 : (c < 2 ? 0.24 : 0.14) + Math.pow(r(), 1.6) * 0.46, uc = u + L / 2, gap = 0.015 + Math.pow(r(), 2) * 0.05; u += L + gap;
+          // the mortar between them shows in joints of 1.5-6 cm (wider in the rubble above)
+          const big = r() < (low ? 0.1 : 0.16), L = big ? 0.42 + r() * 0.4 : low ? 0.28 + r() * 0.34 : 0.1 + Math.pow(r(), 1.4) * 0.42;
+          const uc = u + L / 2, gap = low ? 0.012 + Math.pow(r(), 2) * 0.035 : 0.02 + Math.pow(r(), 1.5) * 0.08; u += L + gap;
           if (uc < 0.05 || uc > len - 0.05) continue;
-          // the courses wander a little up and down along the wall
-          const yc = y + ch / 2 + (fbm(uc * 0.6 + seed, c * 1.3, 2) - 0.5) * 0.1 + (r() - 0.5) * 0.035;
+          // the courses wander a little up and down along the wall; in the rubble each stone sits at its own height
+          const yc = y + ch / 2 + (fbm(uc * 0.6 + seed, c * 1.3, 2) - 0.5) * 0.1 + (r() - 0.5) * (low ? 0.035 : ch * 0.7);
           const top = prof(uc);
           if (yc > top) continue;                              // above the broken top
           if (yc + ch / 2 < tH(uc) - 0.06) continue;           // buried in the talus
@@ -196,9 +205,13 @@ class Builder {
           if (fbm(uc * 0.55 + seed * 5 + side * 17, yc * 0.9 + seed, 2) + (yc > top - 0.5 ? 0.06 : 0) > 0.64) continue;
           // the faces bulge and lean where the core has settled (b041, b049): a slow swell along and up the wall
           const bulge = (fbm(uc * 0.35 + seed * 2 + side * 9, yc * 0.45, 2) - 0.5) * 0.22 + (yc / Math.max(1, h)) * lean * side;
-          const d = 0.2 + r() * 0.14, out = r() * 0.03 + bulge, sh = 0.72 + r() * 0.3;
-          this.stone(W, uc, yc + (big ? ch * 0.35 : 0), side * (t / 2 - d / 2 + out), L * (0.9 + r() * 0.1), ch * (big ? 1.6 : sh), d,
-            (r() - 0.5) * (edge ? 0.4 : 0.2), (r() - 0.5) * 0.16 + (side < 0 ? Math.PI : 0), (r() - 0.5) * (edge ? 0.45 : 0.3), tone * (0.84 + r() * 0.24));
+          const d = 0.2 + r() * 0.14, out = r() * (low ? 0.03 : 0.05) + bulge, sh = low ? 0.78 + r() * 0.24 : 0.6 + r() * 0.75;
+          // the rubble: squat, tall and wedge stones, tilted up to ~20 deg in the face
+          const tilt = low ? 0.3 : 0.7, ar = low ? 1 : 0.7 + r() * 0.6;
+          this.stone(W, uc, yc + (big ? ch * 0.35 : 0), side * (t / 2 - d / 2 + out), L * (0.9 + r() * 0.1) * ar, ch * (big ? 1.6 : sh), d,
+            (r() - 0.5) * (edge ? 0.4 : 0.2), (r() - 0.5) * 0.16 + (side < 0 ? Math.PI : 0), (r() - 0.5) * (edge ? 0.45 : tilt), tone * (0.84 + r() * 0.24));
+          // grass and small weeds rooted in the joints of the face (b049, f279)
+          if (!low && r() < 0.022) { const ww = side * (t / 2 + 0.03), x = ax + dx * uc + W.nx * ww, z = az + dz * uc + W.nz * ww; this.tuft(x, W.gy(uc) + yc - ch * 0.5, z, 0.35 + r() * 0.45, r() < 0.7); }
           // small pinning stones wedged in the wider joints
           if (gap > 0.03 && r() < 0.6) {
             const s = 0.06 + r() * 0.06;
@@ -420,7 +433,17 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
     let s = 0;
     while (s < segs.length) {
       let e2 = s; while (e2 + 1 < segs.length && segs[e2 + 1] === segs[e2] + 1) e2++;
-      B.wall(...at(u, segs[s] * pitch), ...at(u, (segs[e2] + 1) * pitch), h * (0.75 + r() * 0.45), 1.0 + r() * 0.4, { rough: 0.6, ends: [false, false], talus: true, talusW: 0.35 + r() * 0.5 });
+      // long end walls broken into lengths of different heights with breaches down to low stumps between them
+      // (b010: the wall behind the columns stands in broken piers, not one even band)
+      const v0 = segs[s] * pitch, v1 = (segs[e2] + 1) * pitch, tk = 1.0 + r() * 0.4;
+      for (let a0 = v0; a0 < v1 - 0.2;) {
+        const a1 = Math.min(v1, a0 + 3 + r() * 4.5), last = a1 >= v1 - 0.3;
+        B.wall(...at(u, a0), ...at(u, last ? v1 : a1), h * (0.55 + r() * 0.65), tk, { rough: 0.6, ends: [a0 > v0, !last], talus: true, talusW: 0.35 + r() * 0.5 });
+        if (last) break;
+        const g = 0.8 + r() * 1.4, b1 = Math.min(v1, a1 + g);
+        B.wall(...at(u, a1 + 0.1), ...at(u, b1 - 0.1), 0.3 + r() * 0.35, tk, { rough: 0.9, ends: [true, true], talus: true, talusW: 0.8 });
+        a0 = b1;
+      }
       s = e2 + 1;
     }
   }
@@ -439,7 +462,12 @@ export function city(stoneMat, rnd) {
   // between the columns from b041's spot (NW) and right of them from b023's (WNW), its door in the W end
   // the vault runs ~125 (b041: its door end faces the NW spot squarely, its flank going away right of it; b023)
   const atS = rooms(B, 1.6, 3.4, 70, 160, 3, 7.2, 2.1, { skip: ['A0', 'A1', 'L0', 'L1', 'L2'] });
-  const [vx, vz] = atS(0.3, 1.6);
+  // its door 2 m along the room from the block's W end (b041: just left of the right column from the NW spot)
+  const [vx, vz] = atS(2.3, 1.6);
+  // broken rubble piers and heaps between the vault and the monument's base (b041: 1-1.8 m stumps behind the right base)
+  B.wall(...atS(0.1, 0.1), ...atS(0.2, 1.1), 1.7, 1.1, { rough: 0.8, talus: true, talusW: 0.6 });
+  B.wall(...atS(0.4, 2.3), ...atS(0.3, 3.4), 1.2, 1.0, { rough: 0.9, talus: true, talusW: 0.8 });
+  B.wall(...atS(-0.2, 4.4), ...atS(1.9, 4.6), 0.9, 1.0, { rough: 0.9, talus: true, talusW: 0.7 });
   G.add(...vault(B, vx, vz, 125, 6.6, coreMat));
   // NE block, between the street and the N blocks (b010: rooms and stumps right up to the monument, b041 left)
   rooms(B, -1.0, -19.5, 70, 160, 4, 8, 1.9, { skip: ['B1', 'L2'] });
