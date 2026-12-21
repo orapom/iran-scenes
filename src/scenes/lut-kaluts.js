@@ -9,6 +9,7 @@ import { makeLand } from './lut-kaluts/kaluts.js';
 import { landMaterial, landMesh, U } from './lut-kaluts/land.js';
 import { detailTextures, crackTexture } from './lut-kaluts/textures.js';
 import { shrubs } from './lut-kaluts/shrubs.js';
+import { visitors } from './lut-kaluts/visitors.js';
 
 const SUN_NDC = [-0.8, 0.76];
 
@@ -24,6 +25,12 @@ function build(ctx) {
   const L = T('layout', () => makeLand());
   const land = T('land', () => landMesh(L, landMaterial(tex)));
   scene.add(land, T('shrubs', () => shrubs(L)));
+  // the rest of the circle, coarser, for walking and flying (explore mode): four sectors, so the ones out of view are culled
+  const DEG = Math.PI / 180, mat = land.material;
+  const around = T('around', () => [[49.5, 115], [115, 180], [180, 245], [245, 310.5]].map(([a, b]) => landMesh(L, mat, { az0: a * DEG, az1: b * DEG, nA: 220, coarse: true, sink: 0.04 })));
+  scene.add(...around);
+  const people = T('people', () => visitors(L, ctx));
+  scene.add(people.group);
 
   // narrow (phone) screens turn right toward the tall lit kalut, so a kalut fills the frame rather than empty floor
   const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = narrow ? 17 * Math.PI / 180 : 0;
@@ -61,7 +68,7 @@ function build(ctx) {
 
   const P = {
     sunDay: new Color('#ffe9cf'), moon: new Color('#a4b8e6'),
-    skyDay: new Color('#c3d6ee'), gDay: new Color('#b98f6a'), skyNight: new Color('#36507e'), gNight: new Color('#100d0c'),
+    skyDay: new Color('#c3d6ee'), gDay: new Color('#b98f6a'), skyNight: new Color('#3f5a8c'), gNight: new Color('#100d0c'),
   };
   const hz = new Color();
   if (dbg) { window.__lut = { scene, L, land, sun, times }; console.log('lut-kaluts start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times)); }
@@ -72,9 +79,17 @@ function build(ctx) {
     // looks down-wind to the SSE along the corridor (docs/scenes/lut-kaluts.md), and the sky aims `sun` from the real sun or moon
     sky: { ndc: SUN_NDC, keep: true, heading: 157, light: sun },
     flock: { yMin: 24, yMax: 44, zMin: -160, zMax: -90 },
-    update(t, dt, camera) { U.uTime.value = t; aimSun(camera); },
+    // explore mode (src/explore.js): walk the corridors and round the feet of the kaluts within ~360 m (true scale), or
+    // fly over them; the walls stop a walker (climb them by flying)
+    explore: {
+      bounds: Array.from({ length: 32 }, (_, i) => [Math.sin(i / 32 * Math.PI * 2) * 360, -Math.cos(i / 32 * Math.PI * 2) * 360]),
+      ground: [land, ...around], eye: 1.6, step: 0.5, head: 2.0, cell: 0.2,
+      fly: { maxY: 160, up: 25 },
+      debug: dbg,
+    },
+    update(t, dt, camera) { U.uTime.value = t; aimSun(camera); people.update(t, dt, camera); },
     applyColors(col, night, sky) {
-      real = !!sky; skyS = sky;
+      real = !!sky; skyS = sky; people.applyColors(col, night);
       U.uNight.value = night;
       hz.copy(col.sky3).lerp(col.sky2, 0.25).lerp(new Color('#d9cbb8'), 0.25 * (1 - night)); U.uHaze.value.copy(hz);
       U.uHazeK.value = MathUtils.lerp(0.00085, 0.0014, night);
@@ -84,7 +99,7 @@ function build(ctx) {
       const sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? 0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6) : 1;
       sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(3.6 * sunK, 1.25 * moonK, night);
       hemi.color.copy(P.skyDay).lerp(P.skyNight, night); hemi.groundColor.copy(P.gDay).lerp(P.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.15, 0.75, night);
+      hemi.intensity = MathUtils.lerp(1.15, 1.15, night);   // moon- and starlit faces stay readable (w2)
       back.intensity = MathUtils.lerp(0.25, 0.12, night); key.intensity = 0;
     },
   };

@@ -1,7 +1,7 @@
 // The Kaluts' layout and the height of the land. The yardangs stand in long rows along the wind (from the NNW): each is
 // a ridge with a blunt, high "castle" head facing the wind (toward us) and a body that steps down to a tapering tail.
 // Their walls are near vertical, fluted by sand-blast into narrow columns and alcoves, layered in benches; their feet
-// sit on ramps of fallen sediment and sand; the corridors between them are flat floors of sand and cracked clay.
+// sit on ramps of fallen sediment and sand; the corridors between them are flat floors of firm, wind-scoured silt with patches of rippled sand and cracked clay.
 //
 // Units are metres near the camera. Far away the world is miniaturised (a kalut 4 km off is drawn ~1 km off at a quarter
 // of its size), so the rows run on to the horizon inside the camera's far plane with their real angular size.
@@ -29,6 +29,12 @@ function layout() {
   add(-48, -560, { W: 16, L: 90, H: 19, ang: 0.03, apron: 0.25, hr: 0.7, nb: 3 });
   add(-170, -470, { W: 30, L: 220, H: 28, ang: 0.06, apron: 0.28, hr: 0.7, nb: 3 });   // the left row goes on
   add(80, -720, { W: 26, L: 260, H: 32, ang: -0.05, apron: 0.25, hr: 0.6, nb: 3 });
+  // offset ridges at several depths, so the corridor reads as one of many parallel ones (w5, w6), not one canyon
+  add(-62, -300, { W: 11, L: 70, H: 11, ang: 0.04, apron: 0.3, hr: 0.8, nb: 2 });
+  add(48, -500, { W: 13, L: 120, H: 21, ang: -0.03, apron: 0.26, hr: 0.7, nb: 3 });
+  add(-118, -760, { W: 18, L: 160, H: 24, ang: 0.05, apron: 0.25, hr: 0.6, nb: 3 });
+  add(22, -980, { W: 15, L: 140, H: 22, ang: 0.0, apron: 0.25, hr: 0.7, nb: 3 });
+  const HAND = out.length;
   // rows across the wind, broken into segments, out to the horizon
   for (let row = -34; row <= 34; row++) {
     const x0 = row * 125 + (R() - 0.5) * 70;
@@ -43,8 +49,23 @@ function layout() {
       z -= L + 30 + R() * 160;
     }
   }
+  // all round us, for walking and flying (explore mode): more rows to the sides and behind, upwind, with our corridor
+  // running on behind us; none of them reaches into the set view (|azimuth| < 0.95 rad), so that view is unchanged
+  const R2 = rng(7781), aw = (x, z) => Math.abs(Math.atan2(x, -z));
+  for (let row = -10; row <= 10; row++) {
+    const x0 = row * 118 + (R2() - 0.5) * 60;
+    let z = 1100 - R2() * 200;
+    while (z > -1500) {
+      const big = R2();
+      const W = 8 + R2() * 22 + (big > 0.85 ? 12 : 0), L = W * (1.5 + R2() * 6), H = 10 + R2() * 22 + (big > 0.85 ? 14 : 0);
+      const x = x0 + (R2() - 0.5) * 50, ax = Math.abs(x), reach = W + H + 6;
+      const clear = (ax > 48 || z < -L - 60) && Math.hypot(x, z) > 70 && aw(x, z) > 0.95 && aw(Math.max(0, ax - reach), z - L - reach) > 0.95 && aw(Math.max(0, ax - reach), z + reach) > 0.95;
+      if (clear) add(x, z, { W, L, H, ang: (R2() - 0.5) * 0.14 + 0.03, apron: 0.15 + R2() * 0.2, hr: 0.5 + R2() * 0.5, tail: 0.3 + R2() * 0.5, nb: 2 + Math.floor(R2() * 3) });
+      z -= L + 40 + R2() * 150;
+    }
+  }
   // the near hand-placed ones win over generated ones that would overlap them
-  return out.filter((k, i) => i < 10 || !out.slice(0, 10).some((h) => Math.abs(h.x - k.x) < h.W + k.W + 40 && k.z < h.z + 60 && k.z > h.z - h.L - 80));
+  return out.filter((k, i) => i < HAND || !out.slice(0, HAND).some((h) => Math.abs(h.x - k.x) < h.W + k.W + 40 && k.z < h.z + 60 && k.z > h.z - h.L - 80));
 }
 
 // ------------------------------------------------------------------ the land
@@ -88,8 +109,12 @@ export function makeLand() {
     const lx = x / s + k.seed * 13, lz = z / s;
     d += fbm2(n1, lx * 0.03, lz * 0.03, 3) * W * 0.22;
     const b = n2(lx * 0.12, lz * 0.12), f = n3(lx * 0.45, lz * 0.45);
-    const ba = Math.min(2.2 * s, W * 0.25);
-    d += (1 - Math.abs(b)) * ba - ba * 0.5 + (Math.abs(f) - 0.5) * Math.min(0.3 * s, W * 0.05);
+    const ba = Math.min(1.6 * s, W * 0.2);
+    d += (1 - Math.abs(b)) * ba - ba * 0.5 + (Math.abs(f) - 0.5) * Math.min(0.18 * s, W * 0.04);
+    // deep, irregular clefts: narrow slots scoured into the wall, a few per face, not an even fluting (w5, c19)
+    const cr = 1 - Math.abs(n4(lx * 0.028 + 11.3, lz * 0.028 - 4.1)), cr2 = 1 - Math.abs(n2(lx * 0.07 - 7.7, lz * 0.07 + 2.9));
+    const cleft = Math.max(smooth(0.88, 0.985, cr), smooth(0.93, 0.995, cr2) * 0.55) * (W > 6 * s ? 1 : 0);
+    d += cleft * Math.min(W * 0.4, 8 * s);
     // the body breaks into blocks where gaps have been scoured through it
     if (u > W * 0.8 && W > 8 * s) d += Math.max(0, n6(lx * 0.014 + 5, lz * 0.014) - 0.12) * W * 3.0 * smooth(W * 0.8, W * 2, u);
     // the height along the body: highest at the head, stepping down toward the tail
@@ -103,6 +128,7 @@ export function makeLand() {
       const rim = smooth(-c - 2.5 * s, -c, d);
       const inner = 1 - rim, sm = Math.min(1, Ht / (12 * s));
       h = Ht - (1 - inner * inner) * rd + (fbm2(n6, lx * 0.08, lz * 0.08, 3) * 0.4 * s - (1 - Math.abs(n2(lx * 0.05 + 3, lz * 0.05))) ** 4 * 1.4 * s) * smooth(0, 0.5, inner) * sm;
+      h += k.H * 0.13 * smooth(0, 1, inner) * (0.6 + 0.4 * n5(lx * 0.03 + 9, lz * 0.03)) * sm;   // rounded silt humps on top (w5)
       rock = 1; o.top = 1 - rim * 0.7;
     } else if (d <= 0) {                                                                 // the wall: benches between near-vertical layers
       const t = -d / c, nb = k.nb, q = t * nb, fl = Math.floor(q), fr = q - fl;
@@ -117,7 +143,7 @@ export function makeLand() {
       rock = smooth(0.6, 0.98, e) * 0.4; o.top = 0;
       // a tail of drifted sand trails downwind from the apron
     }
-    o.rock = rock; o.d = d; o.c = c; o.Ht = Ht; o.cav = (Math.abs(b) - 0.5) * 0.6 + (0.5 - Math.abs(f)) * 0.4;
+    o.rock = rock; o.d = d; o.c = c; o.Ht = Ht; o.cav = (Math.abs(b) - 0.5) * 0.45 + (0.5 - Math.abs(f)) * 0.2 - cleft * 1.4;
     return h;
   }
 
@@ -132,6 +158,9 @@ export function makeLand() {
     h += dune;
     const clay = MathUtils.clamp((-fbm2(n6, x * 0.008, z * 0.008, 3) - 0.18) * 3, 0, 1) * (1 - smooth(0.1, 0.5, dune)) * smooth(18, 45, r);
     h -= clay * 0.15;
+    // the floor is firm, wind-scoured silt; loose rippled sand lies only in patches, on the drifts and in the lee of kaluts (c10, c15, c24)
+    let sand = MathUtils.clamp((fbm2(n4, x * 0.011 + 3.1, z * 0.006 - 1.7, 3) - 0.08) * 3.2, 0, 1);
+    sand = Math.max(sand * (1 - clay), MathUtils.clamp(dune * 2.5, 0, 1));
     let best = 0, rock = 0, top = 0, apron = 0, dd = 99, hk = -1, cav = 0;
     const arr = G.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
     if (arr) for (const k of arr) {
@@ -146,12 +175,16 @@ export function makeLand() {
     if (r > 1000) {
       const az = Math.atan2(x, -z);
       const m = smooth(1010, 1135, r) * (1 - 0.25 * smooth(1135, 1150, r));
-      const prof = 0.5 + 0.5 * fbm2(n4, az * 1.6, 3.7, 4);
-      const side = smooth(-0.9, 0.0, az) * 0.75 + 0.25;
-      const rid = 1 - Math.abs(fbm2(n5, az * 5, r * 0.003, 2)), rid2 = 1 - Math.abs(n2(az * 30, r * 0.012));
+      // round the back (seen only when exploring) the range is read from x, z so it closes on itself behind us
+      const wrap = smooth(1.2, 2.4, Math.abs(az)), ux = x * 0.0016, uz = z * 0.0016;
+      const prof = MathUtils.lerp(0.5 + 0.5 * fbm2(n4, az * 1.6, 3.7, 4), 0.5 + 0.5 * fbm2(n4, ux, uz + 9, 4), wrap);
+      const side = MathUtils.lerp(smooth(-0.9, 0.0, az) * 0.75 + 0.25, 0.55, wrap);
+      const rid = MathUtils.lerp(1 - Math.abs(fbm2(n5, az * 5, r * 0.003, 2)), 1 - Math.abs(fbm2(n5, ux * 3, uz * 3, 2)), wrap);
+      const rid2 = MathUtils.lerp(1 - Math.abs(n2(az * 30, r * 0.012)), 1 - Math.abs(n2(ux * 18, uz * 18)), wrap);
       h += m * side * prof * (34 + 16 * rid * rid + 3 * rid2);
     }
-    if (o) { o.r = r; o.rock = rock; o.top = top; o.apron = apron; o.clay = best > 0.5 ? clay * (1 - smooth(0, 6, best)) : clay; o.dune = dune; o.kh = best; o.d = dd; o.Ht = hk; o.cav = cav; }
+    if (best > 0.3) sand = Math.max(sand, (dd > 0 ? 0.55 : 0) * smooth(0.3, 3, best));
+    if (o) { o.sand = sand; o.r = r; o.rock = rock; o.top = top; o.apron = apron; o.clay = best > 0.5 ? clay * (1 - smooth(0, 6, best)) : clay; o.dune = dune; o.kh = best; o.d = dd; o.Ht = hk; o.cav = cav; }
     return h;
   }
   return { land, K };
