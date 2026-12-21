@@ -1,7 +1,6 @@
 // Small carving helpers for the colossi's complete heads (gate-bull-head.js, gate-manbull-head.js): each returns
 // ordinary solids for gate-sculpt.js in the figure frame of gate-figures.js (metres, +x forward, y up from the plinth
 // top, +z toward the passage). Ridges as chains of round cones, rolled curls as a ring with a seed, a carved eye.
-// Coordinates in the gate worker's frame. All helpers emit ordinary gate primitives.
 export const ell = (c,r,k=.02,reg=0) => ({t:'ell',c,r,k,reg});
 export const box = (c,h,rr,k=.02,reg=0,m) => ({t:'box',c,h,rr,k,reg,m});
 export const cap = (a,b,ra,rb=ra,k=.01,reg=0) => ({t:'cap',a,b,ra,rb,k,reg});
@@ -21,8 +20,10 @@ export function ridge(P,points,k=.008,reg=0,incise=false) {
 // A rolled end, with an off-axis seed tucked against the outer turn.
 export function curl(P,c,n,r,reg=1) {
   const [x,y,z]=c, [a,,b]=n;
-  P.push(tor(c,n,.675*r,.325*r,.09*r,reg),
-    ell([x+r*(.054*a-.158*b),y-.092*r,z+r*(.054*b+.158*a)],
+  // Sink the outside turn into a rounded bed and open it to the seed.
+  P.push(ell([x-.54*a*r,y,z-.54*b*r],[.93*r,.93*r,.93*r],.18*r,reg),
+    tor([x-.065*r*a,y,z-.065*r*b],n,.668*r,.325*r,.09*r,reg),
+    ell([x+r*(.113*a-.153*b),y-.092*r,z+r*(.113*b+.153*a)],
         [.45*r,.43*r,.45*r],.07*r,reg));
 }
 
@@ -42,12 +43,12 @@ export function eye(P,s,x,y,z,angle,w) {
     smooth.push(pts.at(-1));
     ridge(P,smooth.map(p=>mark(...p)),w*k*.35);
   };
-  P.push(box(mark(0,.034,-.105,0).slice(0,3),[.371*w,.39*w,.854*w],
-    .366*w,.073*w,7,[u,0,s*v,0,1,0,-s*v,0,u]));
-  line([[-1,-.06,.015,.067],[-.66,.23,.13,.12],[-.27,.39,.16,.133],
-        [.16,.41,.16,.135],[.59,.31,.125,.12],[1,.08,0,.075],[1.2,.1,-.09,.035]],.055);
-  line([[-1,-.06,.01,.055],[-.57,-.26,.125,.086],[-.12,-.31,.16,.09],
-        [.34,-.25,.15,.08],[.74,-.09,.09,.07],[1,.08,0,.055]],.046);
-  line([[-1.28,.44,-.075,.23],[-.73,.75,.082,.235],[-.24,.87,.105,.23],
-        [.36,.88,.04,.21],[.94,.68,-.02,.16],[1.42,.34,-.21,.075]],.16);
+  P.push(box(mark(0,.034,-.105,0).slice(0,3),[.302*w,.362*w,.886*w],
+    .293*w,.097*w,7,[u,0,s*v,0,1,0,-s*v,0,u]));
+  line([[-1,-.06,.015,.067],[-.66,.235,.2,.117],[-.27,.412,.25,.126],
+        [.16,.433,.254,.123],[.59,.32,.215,.114],[1,.08,0,.075],[1.2,.1,-.09,.035]],.055);
+  line([[-1,-.06,.01,.055],[-.57,-.261,.189,.09],[-.12,-.342,.235,.099],
+        [.34,-.299,.22,.095],[.74,-.121,.144,.076],[1,.08,0,.055]],.046);
+  line([[-1.28,.44,-.075,.23],[-.73,.77,.148,.264],[-.24,.895,.179,.273],
+        [.36,.889,.114,.244],[.94,.68,-.02,.16],[1.42,.34,-.21,.075]],.16);
 }

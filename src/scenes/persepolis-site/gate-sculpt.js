@@ -33,6 +33,16 @@ function workerMain() {
     else if (P.t === 'tor') { P.bc = P.c; P.br = P.R + P.r; const l = Math.hypot(...P.n); P.n = P.n.map((v) => v / l); }
     else if (P.t === 'cyl') { P.bc = P.c; P.br = Math.hypot(P.r, P.h); }
     else if (P.t === 'poly') { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of P.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } P.bc = [(x0 + x1) / 2, (y0 + y1) / 2, (P.z0 + P.z1) / 2]; P.br = Math.hypot(x1 - x0, y1 - y0, P.z1 - P.z0) / 2; }
+    // a box round the solid itself (rough included), for a cheap lower bound on its distance (lb below)
+    { const c = P.bc; let h;
+      if (P.t === 'cap') h = [0, 1, 2].map((i) => Math.abs(P.ba[i]) / 2 + Math.max(P.ra, P.rb));
+      else if (P.t === 'ell') h = P.r;
+      else if (P.t === 'box') h = P.m ? [0, 1, 2].map((i) => Math.abs(P.m[i]) * P.h[0] + Math.abs(P.m[i + 3]) * P.h[1] + Math.abs(P.m[i + 6]) * P.h[2]) : P.h;
+      else if (P.t === 'tor') h = P.n.map((v) => P.r + P.R * Math.sqrt(Math.max(0, 1 - v * v)));
+      else if (P.t === 'cyl') h = [P.r, P.h, P.r];
+      else if (P.t === 'poly') { const v = P.poly; h = [Math.max(...v.map((q) => Math.abs(q[0] - c[0]))), Math.max(...v.map((q) => Math.abs(q[1] - c[1]))), (P.z1 - P.z0) / 2]; }
+      else h = [P.br, P.br, P.br];
+      const e = (P.rough || 0) * 1.05 + 1e-4; P.lo = [c[0] - h[0] - e, c[1] - h[1] - e, c[2] - h[2] - e]; P.hi = [c[0] + h[0] + e, c[1] + h[1] + e, c[2] + h[2] + e]; }
     P.br += (P.k || 0) + (P.rough || 0) * 2 + 0.05;
     return P;
   }
@@ -76,12 +86,19 @@ function workerMain() {
   const boxD = (B, x, y, z) => { const qx = Math.max(B[0] - x, x - B[3]), qy = Math.max(B[1] - y, y - B[4]), qz = Math.max(B[2] - z, z - B[5]); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0); };
 
   // the field and the region at a point, from a list of solids; out[0] = region, out[1] = 1 if on the jamb cut
-  function field(job, U, S, x, y, z, out) {
-    let d = 1e9, best = 1e9, reg = 0;
-    for (let i = 0; i < U.length; i++) { const P = U[i], di = dist(P, x, y, z); d = smin(d, di, P.k || 0); if (di < best) { best = di; reg = P.reg || 0; } }
-    for (let i = 0; i < S.length; i++) { const P = S[i], ds = -dist(P, x, y, z), nd = smax(d, ds, P.k || 0); if (ds > d - 0.02) reg = P.reg ?? 9; d = nd; }
+  // noclip: the figure whole, the part inside the jamb kept (for the occlusion, which counts the jamb as solid)
+  // a lower bound on a solid's distance: the distance to its box
+  const lb = (P, x, y, z) => { const qx = Math.max(P.lo[0] - x, x - P.hi[0], 0), qy = Math.max(P.lo[1] - y, y - P.hi[1], 0), qz = Math.max(P.lo[2] - z, z - P.hi[2], 0); return Math.sqrt(qx * qx + qy * qy + qz * qz); };
+  function field(job, U, S, x, y, z, out, noclip) {
+    let d = 1e9, best = 1e9, reg = 0, bq = 1e9, bn = 1e9;
+    // a solid whose box is farther than the field so far plus its blend cannot change it (the long lists of the
+    // colossi's small solids: locks, feathers, coverts); the lists run big masses first, so most are skipped
+    for (let i = 0; i < U.length; i++) { const P = U[i]; if (d < 1e8 && lb(P, x, y, z) > d + (P.k || 0)) continue; const di = dist(P, x, y, z); d = smin(d, di, P.k || 0); if (di < best) { best = di; reg = P.reg || 0; } if (P.q) { if (di < bq) bq = di; } else if (di < bn) bn = di; }
+    for (let i = 0; i < S.length; i++) { const P = S[i]; if (lb(P, x, y, z) > Math.max(P.k || 0, 0.02) - d) continue; const ds = -dist(P, x, y, z), nd = smax(d, ds, P.k || 0); if (ds > d - 0.02) reg = P.reg ?? 9; d = nd; }
     // quiet: [x, y] past which (the carved head) the weathering noise falls to a quarter, so curls and lids keep their edges
-    if (job.noise) d += job.noise * (job.quiet ? 1 - 0.75 * Math.min(1, Math.max(0, Math.min(x - job.quiet[0], y - job.quiet[1]) / 0.3)) : 1) * (vnoise(x * 2.3, y * 2.3, z * 2.3) * 1.6 + vnoise(x * 7.1 + 3, y * 7.1, z * 7.1) * 0.6 + vnoise(x * 19 + 1, y * 19, z * 19) * 0.25);
+    // q: solids marked as fine carving (the colossi's locks, feathers and coverts): where they are the surface the
+    // noise falls to 30% (blended over 6 cm), so 3-5 cm relief keeps its edges under the weathering
+    if (job.noise) d += job.noise * (job.quiet ? 1 - 0.75 * Math.min(1, Math.max(0, Math.min(x - job.quiet[0], y - job.quiet[1]) / 0.3)) : 1) * (1 - 0.7 * Math.min(1, Math.max(0, (bn - bq) / 0.06 + 0.5))) * (vnoise(x * 2.3, y * 2.3, z * 2.3) * 1.6 + vnoise(x * 7.1 + 3, y * 7.1, z * 7.1) * 0.6 + vnoise(x * 19 + 1, y * 19, z * 19) * 0.25);
     // the jamb's course joints running through the figure: a hairline, opened up and chipped along its edges in
     // places (blocks' arrises lost), cut only into the skin so the courses stay one stone
     if (job.joints) for (let i = 0; i < job.joints.length; i++) {
@@ -97,18 +114,46 @@ function workerMain() {
       d = Math.max(d, Math.min(w - dx, d + 0.1));
     }
     let cut = 0;
-    if (job.clip) { const c = -boxD(job.clip, x, y, z); if (c >= d) { d = c; cut = 1; } }
+    if (job.clip && !noclip) { const c = -boxD(job.clip, x, y, z); if (c >= d) { d = c; cut = 1; } }
     if (out) { out[0] = reg; out[1] = cut; }
     return d;
   }
 
   function build(job) {
-    const all = job.prims.map(prep), Uall = all.filter((p) => p.op !== 's'), Sall = all.filter((p) => p.op === 's');
-    const [X0, Y0, Z0, X1, Y1, Z1] = job.bounds, h = job.cell, B = 4;
+    // { t: 'fine', c, h, cell } in the list: a box meshed again on a finer grid (the man-bulls' wing: feathers 3-5 cm
+    // deep need ~3.6 cm cells), for the near mesh only (5 cm); the 5 cm mesh leaves out the box but for a band 7.5 cm
+    // wide along its edges, which the two meshes share so no gap opens between them
+    const fineP = job.prims.filter((p) => p.t === 'fine');
+    const all = job.prims.filter((p) => p.t !== 'fine').map(prep), Uall = all.filter((p) => p.op !== 's'), Sall = all.filter((p) => p.op === 's');
+    const PL = [-7, -1.6, -0.735, 0.2, 0, 0.735], OH = [0.1, 0.22, 0.4], OW = [0.45, 0.35, 0.2], occ = job.clip ? [] : null;
+    const pos = [], nor = [], reg = [], cut = [], idx = [], tmp = [0, 0];
+    const bd = job.bounds, fines = [];
+    if (job.cell === 0.05) for (const f of fineP) {
+      const fc = f.cell, lo = [0, 1, 2].map((i) => f.c[i] - f.h[i]), hi = [0, 1, 2].map((i) => f.c[i] + f.h[i]);
+      // the fine box within the job's bounds, on the box's own grid (so split jobs' fine parts meet on one grid)
+      const a = [0, 1, 2].map((i) => Math.max(lo[i], lo[i] + Math.round(Math.max(0, bd[i] - lo[i]) / fc) * fc)), b = [0, 1, 2].map((i) => Math.min(hi[i], bd[i + 3]));
+      if (a.some((v, i) => v >= b[i] - fc)) continue;
+      const m = 0.075, sl = [0, 1, 2].map((i) => (lo[i] < bd[i] - 1e-6 ? -1e9 : a[i] + m)), sh = [0, 1, 2].map((i) => (hi[i] > bd[i + 3] + 1e-6 ? 1e9 : b[i] - m));
+      fines.push({ b: [...a, ...b], cell: fc, sl, sh });
+    }
+    const inFine = fines.length ? (x, y, z) => fines.some((f) => x > f.sl[0] && x < f.sh[0] && y > f.sl[1] && y < f.sh[1] && z > f.sl[2] && z < f.sh[2]) : null;
+    march(job.bounds, job.cell, inFine, null);
+    for (const f of fines) march(f.b, f.cell, null, f.b);
+    return { pos: new Float32Array(pos), nor: new Float32Array(nor), reg: new Float32Array(reg), idx: new Uint32Array(idx), occ: occ ? new Float32Array(occ) : null };
+
+  // marching cubes over bounds at cell h, appending to the arrays above; skip(x, y, z): leave out the cells whose
+  // centre it holds; lim: leave out the cells whose centre lies outside it
+  function march(bounds, h, skip, lim) {
+    const [X0, Y0, Z0, X1, Y1, Z1] = bounds, B = 4;
     const nx = Math.ceil((X1 - X0) / h / B) * B, ny = Math.ceil((Y1 - Y0) / h / B) * B, nz = Math.ceil((Z1 - Z0) / h / B) * B;
     const px = nx + 1, py = ny + 1, pz = nz + 1, F = new Float32Array(px * py * pz), done = new Uint8Array(px * py * pz);
     const bx = nx / B, by = ny / B, bz = nz / B, bs = h * B, bhd = bs * 0.866;
-    const vid = new Map(), pos = [], nor = [], reg = [], cut = [], idx = [], tmp = [0, 0], cand = (list, cx, cy, cz, r) => list.filter((P) => Math.hypot(cx - P.bc[0], cy - P.bc[1], cz - P.bc[2]) - P.br < r);
+    // occlusion (the colossi, which have a jamb clip): how much of the open air round each vertex is stone, from the
+    // field sampled out along the normal at 10, 22 and 40 cm, the figure, the jamb's block and the plinth all solid;
+    // it darkens the stone between the legs, under the belly and in the angle where the body meets the jamb's face
+    const vid = new Map(), cand = (list, cx, cy, cz, r) => list.filter((P) => { const dx = cx - P.bc[0], dy = cy - P.bc[1], dz = cz - P.bc[2], q = r + P.br; return dx * dx + dy * dy + dz * dz < q * q; });
+    // the solids are gathered first for groups of 4 x 4 x 4 blocks, then for each block from its group's short list
+    const SB = 4, sup = new Map();
     const cv = [0, 0, 0, 0, 0, 0, 0, 0], ci = [0, 0, 0, 0, 0, 0, 0, 0];
     const CO = [[0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0], [0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]];
     const EG = [[0, 1], [1, 2], [3, 2], [0, 3], [4, 5], [5, 6], [7, 6], [4, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
@@ -116,8 +161,13 @@ function workerMain() {
     for (let K = 0; K < bz; K++) for (let J = 0; J < by; J++) for (let I = 0; I < bx; I++) {
       const cx = X0 + (I + 0.5) * bs, cy = Y0 + (J + 0.5) * bs, cz = Z0 + (K + 0.5) * bs;
       // margin: how far past a block the solids are gathered; each solid's radius already holds its blend, so 0.1 is
-      // enough for the surface (the complete heads, ~1000 small solids each, use it; the rest keep 0.4)
-      const mg = job.margin ?? 0.4, U = cand(Uall, cx, cy, cz, bhd + mg), S = cand(Sall, cx, cy, cz, bhd + mg);
+      // enough for the surface (the complete heads, ~1000 small solids each, use it; the rest keep 0.4); any list of
+      // more than 800 solids (the colossi, ~1600-2800 each) gathers 0.12
+      const mg = job.margin ?? (all.length > 800 ? 0.12 : 0.4), sk = ((K / SB) | 0) * 1e6 + ((J / SB) | 0) * 1e3 + ((I / SB) | 0);
+      let G = sup.get(sk);
+      if (!G) { const gx = X0 + (((I / SB) | 0) * SB + SB / 2) * bs, gy = Y0 + (((J / SB) | 0) * SB + SB / 2) * bs, gz = Z0 + (((K / SB) | 0) * SB + SB / 2) * bs, gr = bhd * SB + mg;
+        G = { U: cand(Uall, gx, gy, gz, gr), S: cand(Sall, gx, gy, gz, gr) }; sup.set(sk, G); }
+      const U = cand(G.U, cx, cy, cz, bhd + mg), S = cand(G.S, cx, cy, cz, bhd + mg);
       if (!U.length) { continue; }
       const dc = field(job, U, S, cx, cy, cz, null);
       if (Math.abs(dc) > bhd * 1.6 + 0.04) {
@@ -134,6 +184,9 @@ function workerMain() {
       // the cells of this block
       for (let k = 0; k < B; k++) for (let j = 0; j < B; j++) for (let i = 0; i < B; i++) {
         const gi = I * B + i, gj = J * B + j, gk = K * B + k;
+        if (skip || lim) { const qx = X0 + (gi + 0.5) * h, qy = Y0 + (gj + 0.5) * h, qz = Z0 + (gk + 0.5) * h;
+          if (skip && skip(qx, qy, qz)) continue;
+          if (lim && (qx < lim[0] || qy < lim[1] || qz < lim[2] || qx > lim[3] || qy > lim[4] || qz > lim[5])) continue; }
         let code = 0;
         for (let c = 0; c < 8; c++) { const o = CO[c], q = (gi + o[0]) + px * ((gj + o[1]) + py * (gk + o[2])); ci[c] = q; cv[c] = F[q]; if (cv[c] < 0) code |= 1 << c; }
         const bits = ET[code]; if (!bits) continue;
@@ -151,6 +204,11 @@ function workerMain() {
             const gl = Math.hypot(gx, gy, gz) || 1;
             field(job, U, S, x, y, z, tmp);
             v = pos.length / 3; pos.push(x, y, z); nor.push(gx / gl, gy / gl, gz / gl); reg.push(tmp[0]); cut.push(tmp[1]);
+            if (occ) { let o = 0; const ux = gx / gl, uy = gy / gl, uz = gz / gl;
+              for (let q = 0; q < 3; q++) { const hq = OH[q], qx = x + ux * hq, qy = y + uy * hq, qz = z + uz * hq;
+                const dq = Math.min(field(job, U, S, qx, qy, qz, null, true), boxD(job.clip, qx, qy, qz), boxD(PL, qx, qy, qz));
+                o += OW[q] * Math.min(1, Math.max(0, 1 - dq / hq)); }
+              occ.push(Math.min(1, o * 1.15)); }
             vid.set(key, v);
           }
           ev[e] = v;
@@ -167,14 +225,14 @@ function workerMain() {
         }
       }
     }
-    return { pos: new Float32Array(pos), nor: new Float32Array(nor), reg: new Float32Array(reg), idx: new Uint32Array(idx) };
+  }
   }
 
   self.onmessage = (e) => {
     const m = e.data;
     if (m.tables) { ET = m.tables.edge; TT = m.tables.tri; return; }
     const t0 = Date.now(), r = build(m.job);
-    self.postMessage({ id: m.id, ...r, ms: Date.now() - t0 }, [r.pos.buffer, r.nor.buffer, r.reg.buffer, r.idx.buffer]);
+    self.postMessage({ id: m.id, ...r, ms: Date.now() - t0 }, [r.pos.buffer, r.nor.buffer, r.reg.buffer, r.idx.buffer, ...(r.occ ? [r.occ.buffer] : [])]);
   };
 }
 
@@ -199,7 +257,7 @@ export function sculpt(job) {
     const id = ++ID; WAIT.set(id, (d) => {
       const g = new BufferGeometry();
       g.setAttribute('position', new BufferAttribute(d.pos, 3)); g.setAttribute('normal', new BufferAttribute(d.nor, 3));
-      g.setAttribute('aReg', new BufferAttribute(d.reg, 1)); g.setIndex(new BufferAttribute(d.idx, 1));
+      g.setAttribute('aReg', new BufferAttribute(d.reg, 1)); if (d.occ) g.setAttribute('aOcc', new BufferAttribute(d.occ, 1)); g.setIndex(new BufferAttribute(d.idx, 1));
       g.computeBoundingSphere(); g.computeBoundingBox(); g.userData.ms = d.ms;
       res(g);
     });

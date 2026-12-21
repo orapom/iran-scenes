@@ -21,6 +21,7 @@ import { gateGroundMaterial } from './gate-ground.js';
 import { gateLampU, GLAMPS } from './gate-stone.js';
 import { lampU } from './stone.js';
 import { toSite } from './frame.js';
+import { fireGlow } from './complete-light.js';
 
 // heights (m over the gate's floor; the columns 16.66 to the top of the double bulls)
 export const CG = { lintelS: 8.2, ceil: 16.9, roof: 17.8, para: 0.95, merlon: 1.35, frieze: [16.05, 16.75], socle: 0.62, plinth: 1.3, nicheTop: 15.4, batter: 0.012 };
@@ -230,7 +231,7 @@ export function completeGate(site, G, blocks, bid) {
   fireM.side = 2;
   fireM.blending = AdditiveBlending;
   const fire = new Mesh(mergeGeometries(flames), fireM);
-  fire.renderOrder = 3; out.add(fire);
+  fire.renderOrder = 3; out.add(fire, fireGlow(BR.map(([x, z]) => ({ x, y: 2.0, z })), 6.5));
   // their light on the stone (the gate's lamp slots): low, all round, flickering
   const P = BR.slice(0, GLAMPS).map(([x, z]) => toSite(x, 1.95, z));
   BR.slice(0, GLAMPS).forEach((_, i) => { gateLampU.gLampD.value[i].set(0, 0, 0, -1); });
@@ -239,7 +240,7 @@ export function completeGate(site, G, blocks, bid) {
   fire.onBeforeRender = () => {
     const k = lampU.lampK.value, t = performance.now() / 1000;
     fireM.opacity = Math.min(1, k * 1.2) * 0.9;
-    P.forEach((p, i) => { const f = 1 + 0.12 * Math.sin(t * 9.1 + i * 1.7) + 0.08 * Math.sin(t * 23.3 + i * 4.1); gateLampU.gLampP.value[i].set(p.x, p.y, p.z, 1.6 * f); });
+    P.forEach((p, i) => { const f = 1 + 0.12 * Math.sin(t * 9.1 + i * 1.7) + 0.08 * Math.sin(t * 23.3 + i * 4.1); gateLampU.gLampP.value[i].set(p.x, p.y, p.z, 2.3 * f); });   // pass 4: brighter, to read as fire
     gateLampU.gToT.value.copy(inv.copy(site.matrixWorld).invert());
   };
   fire.frustumCulled = false;   // keeps the light and the roof's shade updated even when the fire is off screen

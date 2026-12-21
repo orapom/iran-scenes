@@ -57,7 +57,7 @@ const COMMON = `
     varying float vK;
   #endif
   #ifdef HAS_REG
-    varying float vReg;
+    varying float vReg; varying float vOcc;
   #endif
   float h1(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
   float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -129,6 +129,7 @@ export function gateMaterial(mode, opts = {}) {
       #endif
       #ifdef HAS_REG
         attribute float aReg; varying float vReg;
+        attribute float aOcc; varying float vOcc;   // the colossi's occlusion (gate-sculpt.js); 0 where a mesh has none
       #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 w4 = vec4(transformed, 1.0); mat3 R = mat3(modelMatrix);
@@ -144,7 +145,7 @@ export function gateMaterial(mode, opts = {}) {
         vK = aK;
       #endif
       #ifdef HAS_REG
-        vReg = aReg;
+        vReg = aReg; vOcc = aOcc;
       #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + GATE_LAMP_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -348,6 +349,11 @@ export function gateMaterial(mode, opts = {}) {
       }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if (gRoofK > 0.5) { float ro = roofOcc(vWp); reflectedLight.indirectDiffuse *= ro; reflectedLight.indirectSpecular *= ro; }
+        #ifdef HAS_REG
+        // the colossi: the stone between the legs, under the belly and where the body meets the jamb gets less of the
+        // sky and of the sun's bounce (the occlusion baked per vertex in the sculpting worker)
+        { float ko = 1.0 - clamp(vOcc, 0.0, 1.0); reflectedLight.indirectDiffuse *= ko; reflectedLight.indirectSpecular *= ko; reflectedLight.directDiffuse *= mix(0.6, 1.0, ko); }
+        #endif
         if (lampK > 0.001) { vec3 Nw = normalize((vec4(normal, 0.0) * viewMatrix).xyz); reflectedLight.directDiffuse += material.diffuseColor * gateLampCol() * gateLamps(vWp, Nw) * lampK; }`);
   };
   m.defines = { ['MODE_' + mode.toUpperCase()]: 1 };
