@@ -29,6 +29,7 @@ its parts at once.
 | Part | File(s) | How |
 |---|---|---|
 | plan | `src/scenes/shazdeh-garden/layout.js` | the measured plan: 12 terrace walls ~25.5 m apart, 1.3 m each (15.6 m rise), channel, pools, walks, camera |
+| site map | `sitemap.js` | The map for the page's «نقشه» panel (`src/lib/sitemap/`): built: the forecourt, the big pool's bay, terraces 1–10, the channel and cascades, the tree rows and side gardens, the upper pool's terrace, the pavilion (outside); not built yet: the pavilion's rooms and upper hall, its roofs and kiosks, the gatehouse, the pool before the gate, the parking. Explore mode comes with it (walk the terraces, posts keep you out of the water and the tree trunks; fly). |
 | terraces | `terraces.js` | ground strips per bay (paving, beds, soil), cobble walls with copings, steps both sides, channel rims, basins, hedges, flower cards, terracotta pots; night glow from lamps |
 | water | `water.js` | one shader for channel, basins and pools: ripples, jet rings, reflections traced to the tree walls and the pavilion, sun glint, foam; cascade sheets; jets |
 | pavilion | `pavilion.js` | central block (10.7 × 9.6 m) with the orsi, balconies and door, moulded arches, brick copings, crest; wings to 53 m with alcoves, kiosks, balustrades; lit glass and floodlit plaster at night |
@@ -48,6 +49,7 @@ silhouettes.
 `today` only.
 
 ## Known gaps
+- Site map (22 Dec 2026): the gatehouse (its outline on the map is approximate) and the pavilion's inside are not built; the scene's terrace walls are evenly spaced where OSM's steps are not (NOTES.md, "Site map").
 - The trees are card crowns; up close they read flatter than real planes, and the leaf colour is even.
 - The pool jets are thin smooth columns; real ones break into spray at the top.
 - The forecourt in front of the camera (gate porch, its own small pool) is simplified.

@@ -30,3 +30,15 @@ Each fact with its source. Inscriptions: none recorded.
 | Fountains | a row of 5 tall jets across the lower big pool (~5 m); one small jet in each basin at the foot of a cascade; 5 jets in the upper pool up to 8 m | r02, r15, r26; https://www.itto.org/iran/attraction/shazdeh-mahan-garden-kerman |
 | Classic view camera | from the gate's raised garden porch, ~3.5 m over the forecourt, hfov ~46° (central block 50 px of 1200 in r01) | r01 |
 | Trees along the axis | oriental planes and elms (broad, light green), Eldar pines and Italian cypresses (dark), 25–30 m tall; a tall dead bare tree behind the pavilion | r01, r02, r35 |
+
+## Site map
+The map is `src/scenes/shazdeh-garden/sitemap.js` (format: `src/lib/sitemap/README.md`). Fit of the scene to the earth:
+
+| Item | Value | Source |
+|---|---|---|
+| Axis bearing | 214.97° (gate → pavilion), 0.97° more than the 214° read from the tiles | OpenStreetMap way 430107236 (the channel's ends) |
+| Scene frame | `north` 214.97°, origin 30.0252044 N, 57.2831394 E (the gate's garden face on the axis), alt 2007 m, scale 1 | the axis above; the origin set so the middle of the big pool and the pavilion's face falls on the scene's |
+| Fit residuals | the big pool's centre 5 m further up the axis in OSM (−34 against −29 m), the pavilion's face 5 m nearer (−321 against −326 m); across the axis < 1 m | the same fit |
+| OSM steps in the terrace walls | at about −54, −81, −108, −141, −166, −191, −216, −240, −265, −290 m along the axis (OSM frame) | OpenStreetMap highway=steps ways 479870964–479870981 |
+
+The OSM walls are spaced 25–32 m, the scene's every 25.5 m (from the site plan, r46): a check for the next pass.

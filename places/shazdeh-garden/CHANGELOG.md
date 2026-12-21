@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: site map and explore mode
+- **Changed:** explore mode (walk up the terraces from the forecourt to the pavilion's porch, posts round the pools,
+  basins and channel and at every tree trunk; fly over) and the site map (`src/scenes/shazdeh-garden/sitemap.js`, a
+  worked example of `src/lib/sitemap/`): the garden wall, pavilion outline, roads, walks and steps from OpenStreetMap,
+  the scene's built parts with where a click takes you, two levels. Fit to the earth in NOTES.md; sources in SOURCES.md.
+- **Reviewed by:** orchestrator (headless: every built area's click lands, unbuilt areas refuse, the marker follows,
+  the water stops you; day and night, desktop and phone; map closed costs nothing, open ~0.01 ms a frame). Codex:
+  unavailable for this infrastructure step.
+- **Left:** the gatehouse and the pavilion's rooms, upper hall and roofs (on the map, not built); wall spacing check.
+
 ## 2026-12-22: the moon and sun behind the trees
 - **Changed:** the tree crowns no longer cut a gap toward the drawn sun or moon (trees.js, shazdeh-garden.js): the moon,
   its glow and the sun are hidden by the crowns as they rise and set, and only show in the gap of sky over the axis. With

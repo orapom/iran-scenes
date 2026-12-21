@@ -13,11 +13,25 @@ import { pavilion } from './shazdeh-garden/pavilion.js';
 import { mountains } from './shazdeh-garden/mountains.js';
 import { trees3d } from './shazdeh-garden/trees.js';
 import { plantingList } from './shazdeh-garden/planting.js';
-import { CAM, PAV, WALLS, BIG, level } from './shazdeh-garden/layout.js';
+import { CAM, PAV, WALLS, BIG, UP, X, BASIN, level } from './shazdeh-garden/layout.js';
 import { makePeople } from '../lib/people.js';
 
 const VIEW = { pos: new Vector3(CAM.x, CAM.y, CAM.z), look: new Vector3(0, PAV.y + 4.0, PAV.z - 4), fov: 27 };
 const SKY_NDC = [0.13, 0.83];
+
+// the pools, the channel and the cascades' basins have low rims (lower than a step): explore mode keeps the visitor out of
+// the water with a row of posts (discs, 0.3 m apart) round each, the walks beside them left open
+function waterEdges() {
+  const P = [], r = 0.22, ring = (x0, x1, z0, z1) => {
+    for (let x = x0; x <= x1 + 1e-6; x += 0.3) P.push([x, z0, r], [x, z1, r]);
+    for (let z = z1; z <= z0 + 1e-6; z += 0.3) P.push([x0, z, r], [x1, z, r]);
+  };
+  ring(-BIG.hw - 0.2, BIG.hw + 0.2, BIG.z0 + 0.2, BIG.z1 - 0.2);
+  ring(-UP.hw - 0.2, UP.hw + 0.2, UP.z0 + 0.2, UP.z1 - 0.2);
+  for (let z = BIG.z1; z >= UP.z0; z -= 0.3) P.push([-X.water - 0.3, z, r], [X.water + 0.3, z, r]);
+  for (const w of WALLS) if (w < BIG.z1) ring(-BASIN.hw - 0.15, BASIN.hw + 0.15, w + BASIN.len + 0.1, w - 0.1);   // the basin at the foot of each cascade
+  return P;
+}
 
 function build(ctx) {
   const t0 = performance.now();
@@ -37,7 +51,8 @@ function build(ctx) {
   const M = mountains(noise); scene.add(M.mesh);
   const TR = trees3d();
   const trees = new Group(); scene.add(trees);
-  TR.plant(trees, plantingList(), lightDir);
+  const PL = plantingList();
+  TR.plant(trees, PL, lightDir);
 
   // visitors on the walks and terraces, a few by the big pool (r01, r02, r16)
   const pts = [], rr = ctx.rng(77);
@@ -73,6 +88,14 @@ function build(ctx) {
     camera: VIEW,
     sky: { ndc: SKY_NDC, heading: 214 },
     flock: { yMin: 30, yMax: 60, zMin: -260, zMax: -120 },
+    // explore mode (src/explore.js): walk up the terraces from the forecourt to the upper pool, round the pavilion
+    // (outside: its rooms are not built yet, see sitemap.js), fly over the garden; tree trunks are posts
+    explore: {
+      bounds: [[-58, 6], [58, 6], [58, -345], [-58, -345]],
+      ground: [T.group, P.group], cell: 0.15,
+      posts: [...PL.map((t) => [t.x, t.z, t.kind === 'cypress' ? 0.3 : 0.45]), ...waterEdges()],
+      fly: { maxY: 70, up: 18 },
+    },
     update(t, dt, camera) { W.update(t); TR.uniforms.uTime.value = t; crowd.update(t, dt, camera); },
     applyColors(col, night, sky) {
       if (sky) {
@@ -103,4 +126,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'shazdeh-garden', label: { province: 'کرمان', city: 'ماهان', place: 'باغ شازده' }, build };
+export default { id: 'shazdeh-garden', sitemap: () => import('./shazdeh-garden/sitemap.js'), label: { province: 'کرمان', city: 'ماهان', place: 'باغ شازده' }, build };
