@@ -277,7 +277,10 @@ export function explorer(ctx, cfg) {
   const SR = 52;   // the stick's reach, px
   function showHint() {
     hint.innerHTML = (coarse ? FA.touch : FA.desk).map((s) => `<span>${s}</span>`).join('');
-    hint.classList.add('xp-show'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('xp-show'), coarse ? 6000 : 7000);
+    // shown only the first two times on this device, briefly, and gone at the first touch or key (owner: it stayed too long)
+    let n = 0; try { n = +localStorage.getItem('xp-hint') || 0; localStorage.setItem('xp-hint', n + 1); } catch {}
+    if (n >= 2) return;
+    hint.classList.add('xp-show'); clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('xp-show'), 3000);
   }
   const placeStick = (x, y) => { stickEl.style.left = `${x}px`; stickEl.style.top = `${y}px`; };
   const restStick = () => { const b = pad.getBoundingClientRect(); placeStick(Math.min(96, b.width * 0.22), b.height - Math.min(120, b.height * 0.16)); knob.style.transform = ''; stickEl.classList.remove('xp-on'); };
@@ -319,7 +322,7 @@ export function explorer(ctx, cfg) {
   pad.addEventListener('wheel', (e) => { e.preventDefault(); if (state !== 'on') return; const d = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY; push -= MathUtils.clamp(d, -120, 120) / 100 * (e.ctrlKey ? 0.5 : 1.4); }, { passive: false });
   pad.addEventListener('contextmenu', (e) => e.preventDefault());
   pad.addEventListener('dblclick', (e) => e.preventDefault());
-  const hideHintSoon = () => { clearTimeout(hintTimer); hintTimer = setTimeout(() => hint.classList.remove('xp-show'), 2500); };
+  const hideHintSoon = () => { clearTimeout(hintTimer); hint.classList.remove('xp-show'); };
   const MINE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'KeyC', 'Space', 'KeyF', 'Escape', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'Digit0', 'PageUp', 'PageDown']);
   function onKey(e) {
     if (state !== 'on' || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -449,12 +452,12 @@ function addStyle() {
   background:rgba(255,255,255,.78);box-shadow:0 1px 6px rgba(0,0,0,.3);transition:transform .12s ease-out}
 .xp-stick.xp-on{opacity:.9}.xp-stick.xp-on i{transition:none}
 @media (pointer:fine){.xp-stick:not(.xp-on){display:none}}
-.xp-hint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;
+.xp-hint{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;
   max-width:min(92vw,560px);padding:14px 20px;border-radius:16px;background:rgba(12,16,22,.52);color:#f3f1ea;
   font:500 15px/1.6 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif;text-align:center;pointer-events:none;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;transition:opacity .9s ease}
 .xp-hint.xp-show{opacity:1;transition:opacity .35s ease}
-@media (max-width:600px){.xp-hint{font-size:14px;padding:12px 16px;top:42%}}
+@media (max-width:600px){.xp-hint{font-size:13px;padding:10px 14px;bottom:96px}}
 @media (prefers-reduced-motion:reduce){.xp-hint,.xp-stick i{transition:none}}`;
   document.head.append(st);
 }
