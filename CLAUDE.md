@@ -17,8 +17,38 @@ shared flock and moon. The map page links them. Public domain, published on GitH
   reference photos often while building.
 - Frame budget ~6 ms on an M3 Pro at 2560×1600, measured; see `src/scenes/README.md`.
 
+## Standards for every place (from 22 Dec 2026; owner's rule, binding on every session and contributor)
+One repo holds everything; no work folders outside it. Every place, built or being built, has `places/<id>/`:
+- `README.md`: what the place is (fa + en), the viewpoint and why, how it is built (parts → files in `src/scenes/<id>*`),
+  day/night and eras, known gaps, frame time, and a short history of the place with sources.
+- `SOURCES.md`: one row per reference image: file | page URL | image URL | author/licence | what it shows | date found.
+  Record the URL when you save the image, never afterwards from memory.
+- `refs/`: the reference images, git-ignored (the repo is public: photos are never committed). `tools/fetch-refs.mjs`
+  re-downloads them from SOURCES.md.
+- `NOTES.md`: measured facts and proportions, each with its source.
+- `CHANGELOG.md`: one entry per round of work, newest first: date, what changed, who reviewed it, what is left.
+  Add the entry in the same commit as the code change.
+- `reviews/` (Codex and orchestrator reviews, dated) and `briefs/` (the task briefs and build logs, dated).
+Copy `places/_template/`. `tools/check-places.mjs` checks this. See CONTRIBUTING.md for adding or refining a place
+and opening a pull request.
+
+### By kind of scene (on top of the above)
+- **Historic buildings and holy sites**: measured plans/elevations in NOTES.md; real inscriptions only (each text with
+  its source in NOTES.md, never invented; unconfirmed text stays a plain band); people from `src/lib/people.js` with the
+  right wardrobe; pigeons/birds from `src/lib/birds.js` presets.
+- **Reconstructions (`eras`: today/complete)**: each era documented in README.md; the reconstruction's evidence
+  (excavation plans, published reconstructions) listed in SOURCES.md; same camera for both eras.
+- **Nature (mountains, deserts, forests, wetlands)**: terrain from elevation data (name the dataset in SOURCES.md);
+  species of plants, birds and fish named and sourced; the sky from `src/lib/sky.js` (desert scenes may keep their own
+  look: see OWN_SKY in src/pages/scene.js).
+- **Sea, islands and wrecks**: water and shore colours from photos at the same time of day; fish from `src/lib/fish.js`;
+  imaginary scenes say so in their label and README and carry no real names or markings.
+- **Gardens, villages and cities**: the real layout from a plan or aerial view (in SOURCES.md); real plant species;
+  night lighting from night photos.
+Shared things (people, birds, fish, sky, clouds) come from `src/lib/`; improve the library rather than copying it into a scene.
+
 ## Adding a place
-1. Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
+1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).
 2. Add `<id>: () => import('./scenes/<id>.js')` to `LOADERS` in `src/view.js`; set `built: true` in `src/places.js`.
 3. `node tools/build.mjs <id>` then `node tools/serve.mjs` → http://localhost:8102/<id>/?debug=1. Check day and night
