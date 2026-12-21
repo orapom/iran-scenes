@@ -1,7 +1,7 @@
 // Canvas-made textures, copied from the Si-o-se-pol scene: the cream limestone (ashlar courses, tooling, pitting) used for
 // the eave, steps, columns and the pool coping, and a tiling noise sheet for broad weathering. Albedo in RGB with
 // roughness in A; normals from the relief. Nothing is loaded from files.
-import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace, SRGBColorSpace } from 'three';
+import { CanvasTexture, DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace, SRGBColorSpace } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
 
 function dataTex(px, S, T = S, srgb = false) {
@@ -118,4 +118,18 @@ export function noiseTexture(S = 256) {
     px[k + 2] = fbm(n[2], u * 32, v * 32, 3) * 255; px[k + 3] = fbm(n[3], u * 64, v * 64, 2) * 255;
   }
   return dataTex(px, S);
+}
+
+// Marble without joints (the throne, the twisted columns): a warm cream ground, soft clouds and thin wandering veins of
+// honey and grey, as the yellow marble of Yazd; a gentle normal from the veins. Tiles seamlessly enough at 2 m.
+export function marbleTextures(S = 512, seed = 733) {
+  const r = rng(seed), c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d');
+  g.fillStyle = '#efe6d2'; g.fillRect(0, 0, S, S);
+  for (let k = 0; k < 160; k++) { g.fillStyle = `rgba(${r() < 0.5 ? '214,190,140' : '250,246,236'},${0.04 + r() * 0.08})`; g.beginPath(); g.ellipse(r() * S, r() * S, 10 + r() * 70, 6 + r() * 30, r() * 3, 0, 6.28); g.fill(); }
+  for (let v = 0; v < 26; v++) {
+    let x = r() * S, y = r() * S, a = r() * 6.28; g.strokeStyle = `rgba(${r() < 0.6 ? '170,130,80' : '120,115,105'},${0.1 + r() * 0.25})`; g.lineWidth = 0.5 + r() * 1.6; g.beginPath(); g.moveTo(x, y);
+    for (let s = 0; s < 60; s++) { a += (r() - 0.5) * 0.6; x += Math.cos(a) * 5; y += Math.sin(a) * 5; g.lineTo(x, y); } g.stroke();
+  }
+  const map = new CanvasTexture(c); map.colorSpace = SRGBColorSpace; map.wrapS = map.wrapT = RepeatWrapping; map.anisotropy = 8;
+  return { map };
 }

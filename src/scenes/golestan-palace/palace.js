@@ -14,73 +14,111 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { painter, archPts, archApex, normalCanvas } from './paint.js';
+import { throne } from './throne.js';
+import { marbleTextures } from './tex.js';
 
 export const ZF = -74;
 export const X0 = -30, WF = 60, HF = 15;
+const ARCH_SP = 6.0 - 1.3, ARCH_SH = 0.12;   // the back arch: springing above the hall floor, pointedness
 const OPEN = 7, PIER = 8.6, PLAT = 1.3, LINTEL = 9.6, EAVE = 11.2, WALLTOP = 12.1, CORN = 12.55, COPE = 12.78;
 const WALL_D = 0.32;
 
-// the bays of each wing (mirrored east and west)
+// the bays of each wing (mirrored east and west), from refs/m15, m09 and m19: by the iwan's pier a recessed door up a
+// short stair with a tall tile panel over it; then a wide bay of three round-headed timber windows on each floor, the
+// lower three under one big tiled arch; a brick pier with a downpipe; a narrow bay (a tall pointed tile panel over a
+// pointed niche with a door); a bay of three square-headed windows in tile fields; at the end another narrow bay
+const DOOR = 1.6, DOOR_Y = 1.0, DOOR_SP = 3.6;         // the doors beside the piers: width, sill (top of the stair), springing
+const TW = 1.0, TGAP = 1.55;                            // triple windows: width, centre spacing
+const UP_Y = 6.75, UP_SP = 8.85;                        // upper windows: sill, springing (round heads)
+const LO_Y = 1.25, LO_SP = 3.35;                        // lower windows: sill, springing
 function bays() {
   const L = [];
   for (const s of [-1, 1]) {
-    L.push({ s, kind: 'door', c: s * 9.8 });
-    for (let i = 0; i < 5; i++) L.push({ s, kind: 'bay', c: s * (11.3 + 1.8 + i * 3.6) });
+    L.push({ s, kind: 'door', c: s * 9.9 });
+    L.push({ s, kind: 'triple', c: s * 14.3 });
+    L.push({ s, kind: 'narrow', c: s * 18.9 });
+    L.push({ s, kind: 'square', c: s * 23.2 });
+    L.push({ s, kind: 'narrow', c: s * 28.2 });
   }
   return L;
 }
-const UPW = 1.2, UP_Y = 7.0, UP_SP = 8.85;      // upper windows
-const LOW = 2.6, LOW_Y = 1.0, LOW_SP = 3.4;     // lower recesses
-const WINW = 1.3, WIN_Y = 1.55, WIN_SP = 3.35;  // the window inside a lower recess
-const DOOR = 1.6, DOOR_SP = 2.6;                // the arched doors beside the piers
+// the holes each bay cuts in the wall (windows and niches), in facade metres
+function bayHoles(b) {
+  const c = b.c, H = [];
+  if (b.kind === 'door') H.push({ pts: archPts(c - DOOR / 2, c + DOOR / 2, DOOR_Y, DOOR_SP, 12, 0.3), deep: 0.6, w: DOOR });
+  if (b.kind === 'narrow') H.push({ pts: archPts(c - 0.65, c + 0.65, DOOR_Y, DOOR_SP - 0.3, 12, 0.3), deep: 0.5, w: 1.3 });
+  if (b.kind === 'triple') for (const e of [-TGAP, 0, TGAP]) {
+    H.push({ pts: archPts(c + e - TW / 2, c + e + TW / 2, UP_Y, UP_SP, 10, 0) });
+    H.push({ pts: archPts(c + e - TW / 2, c + e + TW / 2, LO_Y, LO_SP, 10, 0) });
+  }
+  if (b.kind === 'square') for (const e of [-TGAP, 0, TGAP]) {
+    H.push({ pts: [[c + e - TW / 2, UP_Y], [c + e + TW / 2, UP_Y], [c + e + TW / 2, UP_Y + 2.45], [c + e - TW / 2, UP_Y + 2.45]] });
+    H.push({ pts: [[c + e - TW / 2, LO_Y], [c + e + TW / 2, LO_Y], [c + e + TW / 2, LO_Y + 2.4], [c + e - TW / 2, LO_Y + 2.4]] });
+  }
+  return H;
+}
 
 // ---------------------------------------------------------------------------------------------- the painted sheet
 function paintFacade() {
   const p = painter(4096, 1024, WF, HF, X0, 1711), { tile, brick, stone, dado, sash, mosaic, fill, stroke, rectPts, PAL, R, r } = p;
+  // tile grounds as in the photos: mostly warm yellow and cream with blue, pink and white flowers; some pale blue
+  // grounds; cobalt only in borders and small fields
+  const SKYBG = '#8fb9cf', CREAMP = '#ead7c0';
+  const field = (k) => k < 0.5 ? { bg: PAL.yellow[r() < 0.5 ? 0 : 2], vine: [PAL.cobalt, PAL.leaf, PAL.turq], flowers: [PAL.rose, PAL.pink, PAL.cobalt, PAL.white, PAL.red], dens: 1.25, bw: 0.07, birds: true }
+    : k < 0.78 ? { bg: SKYBG, vine: [PAL.cobalt, PAL.white, PAL.leaf], flowers: [PAL.yellow[0], PAL.pink, PAL.white, PAL.rose], dens: 1.2, bw: 0.07, birds: true }
+      : { bg: CREAMP, vine: [PAL.leaf, PAL.cobalt], flowers: [PAL.rose, PAL.red, PAL.cobalt, PAL.yellow[0]], dens: 1.2, bw: 0.07, birds: true };
   // the whole front: buff brick first
   brick(X0, X0 + WF, 0, WALLTOP);
-  // carved stone dado along the foot of the wings, and the platform's front
-  dado(X0, -PIER, 0, 1.0); dado(PIER, X0 + WF, 0, 1.0); dado(-PIER - 0.1, PIER + 0.1, 0, PLAT + 0.02, 1.05);
-  // the floor band and the frieze under the cornice
+  // carved stone dado along the foot of the wings, and the veranda base's front
+  dado(X0, -PIER, 0, DOOR_Y); dado(PIER, X0 + WF, 0, DOOR_Y); dado(-PIER - 0.1, PIER + 0.1, 0, PLAT + 0.02, 1.05);
+  // a thin tile string between the floors and the frieze under the cornice
   for (const s of [-1, 1]) {
     const xa = s < 0 ? X0 : PIER, xb = s < 0 ? -PIER : X0 + WF;
-    tile(rectPts(xa, xb, 5.6, 6.15), { bg: PAL.cobalt, vine: [PAL.white, PAL.turq], flowers: [PAL.white, PAL.yellow[0], PAL.rose], dens: 1.4, borderCol: PAL.navy, bw: 0.05 });
-    tile(rectPts(xa, xb, 10.75, WALLTOP), { bg: PAL.cream[0], dens: 1.1, bw: 0.06, birds: true });
+    tile(rectPts(xa, xb, 6.15, 6.4), { bg: PAL.yellow[1], vine: [PAL.cobalt], flowers: [PAL.white, PAL.rose], dens: 1.0, borderCol: PAL.navy, bw: 0.03 });
+    tile(rectPts(xa, xb, 11.0, WALLTOP), { bg: PAL.cream[0], dens: 1.0, bw: 0.05, birds: true });
   }
-  tile(rectPts(-PIER, PIER, EAVE + 0.2, WALLTOP), { bg: PAL.cream[1], dens: 1.1, bw: 0.06 });
+  tile(rectPts(-PIER, PIER, EAVE + 0.2, WALLTOP), { bg: PAL.cream[1], dens: 1.0, bw: 0.05 });
   // the bays
   for (const b of bays()) {
     const c = b.c;
-    if (b.kind === 'door') {
-      // upper: one tall panel with the lion and sun; lower: an arched door in a mosaic niche
-      tile(archPts(c - 1.05, c + 1.05, 4.4, 9.2, 14, 0.3), { medallion: { x: c, y: 8.0, w: 1.3, h: 0.95, kind: 'lion' }, bw: 0.12 });
-      tile(rectPts(c - 1.2, c + 1.2, 1.0, 4.25), { bg: PAL.blueBg, vine: [PAL.white, PAL.yellow[0]], flowers: [PAL.pink, PAL.white, PAL.yellow[0]], bw: 0.08 });
-      const np = archPts(c - DOOR / 2, c + DOOR / 2, 0, DOOR_SP, 12, 0.3);
-      mosaic(np);
-      // the door itself, wooden, at the back of the niche
-      fill(archPts(c - 0.55, c + 0.55, 0, 2.2, 10, 0.3), '#4a2a18', 0.15, 0.6, 0.5);
-      stroke([[c, 0], [c, 2.6]], '#2a170c', 0.03, 0.4, true);
-      stroke(np, PAL.white, 0.03); stroke(archPts(c - DOOR / 2 - 0.1, c + DOOR / 2 + 0.1, 1.0, DOOR_SP, 12, 0.3), PAL.cobalt, 0.1, 0.55, true);
+    if (b.kind === 'door' || b.kind === 'narrow') {
+      const hw = b.kind === 'door' ? 1.05 : 0.85;
+      // upper: one tall pointed panel (a vase of flowers, birds, a small scene in a roundel)
+      tile(archPts(c - hw, c + hw, 6.55, 9.0, 14, 0.3), { ...field(r()), medallion: { x: c, y: 8.3, w: 0.9, h: 0.65, kind: r() < 0.5 ? 'lion' : 'rose' }, bw: 0.1 });
+      // lower: a pointed niche lined with small star mosaic, a wooden door at its back
+      const [n] = bayHoles(b), nw = n.w;
+      tile(rectPts(c - hw - 0.05, c + hw + 0.05, DOOR_Y, 5.95), { bg: PAL.yellow[1], vine: [PAL.cobalt, PAL.leaf], flowers: [PAL.white, PAL.rose, PAL.cobalt], bw: 0.06 });
+      mosaic(n.pts);
+      fill(archPts(c - nw * 0.34, c + nw * 0.34, DOOR_Y, DOOR_Y + 2.0, 10, 0.3), '#5a3520', 0.12, 0.6, 0.5);
+      stroke([[c, DOOR_Y], [c, DOOR_Y + 2.35]], '#2a170c', 0.03, 0.4, true);
+      stroke(n.pts, PAL.white, 0.03);
       continue;
     }
-    // brick piers between bays carry a narrow upright strip of tile
-    for (const e of [-1.8, 1.8]) tile(rectPts(c + e - 0.12, c + e + 0.12, 1.1, 10.6), { bg: PAL.turq, vine: [PAL.white], flowers: [PAL.white, PAL.yellow[0]], dens: 1.6, bw: 0.03, borderCol: PAL.navy });
-    // upper storey: a framed tile field round the window, the window in its cobalt arch
-    { const k = r(); // the panels round the upper windows: blue grounds, yellow grounds and pale grounds with pink roses
-      tile(rectPts(c - 1.45, c + 1.45, 6.4, 10.6), k < 0.38 ? { bg: PAL.blueBg, vine: [PAL.white, PAL.yellow[0], PAL.turq], flowers: [PAL.pink, PAL.white, PAL.yellow[0], PAL.rose], dens: 1.3, bw: 0.1, birds: true }
-        : k < 0.7 ? { bg: PAL.yellow[0], flowers: [PAL.rose, PAL.pink, PAL.cobalt, PAL.white], bw: 0.1, birds: true }
-          : { bg: PAL.pinkBg, vine: [PAL.leaf, PAL.cobalt], flowers: [PAL.rose, PAL.red, PAL.cobalt, PAL.yellow[0]], dens: 1.2, bw: 0.1, birds: true }); }
-    const up = archPts(c - UPW / 2, c + UPW / 2, UP_Y, UP_SP, 12, 0.22);
-    tile(archPts(c - UPW / 2 - 0.22, c + UPW / 2 + 0.22, UP_Y - 0.2, UP_SP, 12, 0.22), { bg: PAL.cobalt, vine: [PAL.white, PAL.turq], flowers: [PAL.white, PAL.yellow[0]], border: false });
-    sash(c - UPW / 2, c + UPW / 2, UP_Y, UP_SP);
-    stroke(up, '#f2ecdc', 0.025);
-    // two roundels in the frieze over each bay
-    for (const e of [-0.75, 0.75]) p.medallion({ x: c + e, y: 11.4, w: 0.55, h: 0.55, kind: 'rose' });
-    // lower storey: a big pointed recess dressed in tile, with a window in it
-    const lo = archPts(c - LOW / 2, c + LOW / 2, LOW_Y, LOW_SP, 14, 0.24);
-    tile(rectPts(c - 1.5, c + 1.5, 1.0, 5.5), { bg: r() < 0.5 ? PAL.blueBg : PAL.yellow[2], vine: [PAL.white, PAL.turq, PAL.leaf], flowers: [PAL.pink, PAL.rose, PAL.white, PAL.yellow[0]], bw: 0.08, medallion: r() < 0.5 ? { x: c, y: 5.05, w: 0.7, h: 0.5, kind: 'rose' } : null });
-    tile(lo, { bg: r() < 0.5 ? PAL.pinkBg : PAL.yellow[1], flowers: [PAL.rose, PAL.cobalt, PAL.pink, PAL.red], bw: 0.1, medallion: { x: c, y: archApex(LOW, LOW_SP, 0.24) - 0.6, w: 0.75, h: 0.55, kind: r() < 0.4 ? 'lion' : 'rose' } });
-    sash(c - WINW / 2, c + WINW / 2, WIN_Y, WIN_SP);
+    if (b.kind === 'triple') {
+      // upper: a tile field round the three windows, two roundels and a small landscape panel above
+      tile(rectPts(c - 2.75, c + 2.75, 6.5, 10.85), field(r()));
+      for (const e of [-1.55, 1.55]) p.medallion({ x: c + e, y: 10.3, w: 0.55, h: 0.55, kind: 'rose' });
+      fill(rectPts(c - 0.55, c + 0.55, 10.0, 10.6), '#9fb7b0', 0, 0.3, 0.6); stroke(rectPts(c - 0.55, c + 0.55, 10.0, 10.6), PAL.cobalt, 0.04, 0.55);
+      // lower: one big round-headed tile arch over the three windows, an oval rosette at its crown
+      tile(rectPts(c - 2.8, c + 2.8, DOOR_Y, 5.95), { bg: PAL.yellow[1], vine: [PAL.cobalt], flowers: [PAL.white, PAL.rose], dens: 0.9, bw: 0.05 });
+      const big = archPts(c - 2.55, c + 2.55, DOOR_Y, 3.35, 16, 0.04);
+      tile(big, { ...field(r() * 0.7), medallion: { x: c, y: 5.0, w: 0.75, h: 0.48, kind: 'rose' }, bw: 0.12 });
+      for (const e of [-TGAP, 0, TGAP]) {
+        stroke(archPts(c + e - TW / 2 - 0.08, c + e + TW / 2 + 0.08, UP_Y - 0.05, UP_SP, 10, 0), PAL.cobalt, 0.08, 0.55);
+        sash(c + e - TW / 2, c + e + TW / 2, UP_Y, UP_SP, 0);
+        stroke(archPts(c + e - TW / 2 - 0.08, c + e + TW / 2 + 0.08, LO_Y - 0.05, LO_SP, 10, 0), PAL.cobalt, 0.08, 0.55);
+        sash(c + e - TW / 2, c + e + TW / 2, LO_Y, LO_SP, 0);
+      }
+      continue;
+    }
+    // square-headed windows: tile fields between them, top and bottom
+    tile(rectPts(c - 2.75, c + 2.75, 6.5, 10.85), field(r()));
+    tile(rectPts(c - 2.75, c + 2.75, DOOR_Y + 0.05, 5.95), field(r()));
+    for (const e of [-TGAP, 0, TGAP]) for (const [y0, h] of [[UP_Y, 2.45], [LO_Y, 2.4]]) {
+      const x0 = c + e - TW / 2;
+      fill(rectPts(x0 - 0.08, x0 + TW + 0.08, y0 - 0.08, y0 + h + 0.08), '#e6dcc4', 0, 0.6, 0.55);
+      p.sashRect(x0, x0 + TW, y0, y0 + h);
+    }
   }
   // the iwan's stone piers: big plain blocks, a carved base
   for (const s of [-1, 1]) {
@@ -88,15 +126,19 @@ function paintFacade() {
     stone(rectPts(xa - 0.02, xb + 0.02, 0, EAVE + 0.05), '#d7c4a2', 0.62);
     dado(xa, xb, 0, PLAT + 0.02, 1.6);
   }
-  // the lintel over the iwan: a frieze of small tiles and mirror (grey-blue and white star tiles framed in cobalt,
-  // with bits of mirror catching the light), as in the close photos
-  fill(rectPts(-OPEN, OPEN, LINTEL, EAVE + 0.2), '#5d6f86', 0, 0.3, 0.5);
-  for (let j = 0; j < 6; j++) for (let i = 0; i < 56; i++) {
-    const w = 2 * OPEN / 56, h = (EAVE + 0.2 - LINTEL) / 6, x = -OPEN + i * w, y = LINTEL + j * h, cx = x + w / 2, cy = y + h / 2;
-    const st = []; for (let k = 0; k < 16; k++) { const t = k / 16 * 6.28, rr = k % 2 ? 0.45 : 1; st.push([cx + Math.cos(t) * w * 0.48 * rr, cy + Math.sin(t) * h * 0.48 * rr]); }
-    fill(st, (i + j) % 2 ? '#e8e4d8' : p.pick(['#8fa3b8', '#b8c4cc', '#d9c27a']), r() < 0.3 ? 0.35 : 0, 0.2, 0.62);
+  // the lintel over the iwan (refs/m09, f88): a grid of big panels, three rows of sixteen, each a pale grey-blue glazed
+  // tile with a lozenge of flowers, set in dark wooden frames, a cobalt fillet above and below
+  fill(rectPts(-OPEN, OPEN, LINTEL, EAVE + 0.2), '#2e2620', 0, 0.5, 0.5);
+  { const nx = 16, ny = 3, w = 2 * OPEN / nx, h = (EAVE + 0.1 - LINTEL - 0.1) / ny;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = -OPEN + i * w, y = LINTEL + 0.1 + j * h, cx = x + w / 2, cy = y + h / 2;
+      fill(rectPts(x + 0.06, x + w - 0.06, y + 0.05, y + h - 0.05), p.pick(['#a9b5ba', '#9eadb5', '#b5bfbc']), 0, 0.25, 0.62);
+      fill([[cx, y + 0.1], [x + w - 0.14, cy], [cx, y + h - 0.1], [x + 0.14, cy]], p.pick(['#e2dac6', '#d4c7a0', '#cfd5d8']), 0, 0.3, 0.66);
+      for (let k = 0; k < 5; k++) p.medallion({ x: cx + R(-0.12, 0.12), y: cy + R(-0.06, 0.06), w: 0.12, h: 0.12, kind: 'rose' });
+      fill([[cx, cy - 0.07], [cx + 0.1, cy], [cx, cy + 0.07], [cx - 0.1, cy]], p.pick([PAL.cobalt, PAL.rose, '#3d6b8c']), 0, 0.3, 0.7);
+    }
   }
-  for (const y of [LINTEL, LINTEL + 0.45, EAVE - 0.35, EAVE + 0.2]) fill(rectPts(-OPEN, OPEN, y - 0.05, y + 0.05), PAL.cobalt, 0, 0.3, 0.6);
+  for (const y of [LINTEL, EAVE + 0.15]) fill(rectPts(-OPEN, OPEN, y - 0.05, y + 0.05), PAL.cobalt, 0, 0.3, 0.6);
   // the cornice front: dark brick dentils on a pale ground, and the white coping
   fill(rectPts(X0, X0 + WF, WALLTOP, CORN), '#e1d6bf', 0, 0.7, 0.7);
   for (let x = X0; x < X0 + WF; x += 0.24) fill(rectPts(x, x + 0.13, WALLTOP + 0.08, CORN - 0.08), '#6a4630', 0, 0.8, 0.85);
@@ -113,44 +155,58 @@ function paintInterior() {
   // an atlas: back wall (14 x 9.7 m) on the left half; side wall (7 x 9.7) and ceiling (14 x 7, turned) on the right
   const p = painter(2048, 1024, 28, 14, 0, 2711), { fill, stroke, rectPts, R, r } = p;
   const sy = 14 / (EAVE - 0.6 - PLAT);   // the walls (9.3 m high) fill the atlas's 14 painted metres: stretch y by this
-  const mirrorField = (xa, xb, ya, yb, cell = 0.32) => {
+  const mirrorField = (xa, xb, ya, yb, cell = 0.2) => {
     fill(rectPts(xa, xb, ya, yb), '#3b3a36', 0, 0.2, 0.5);
     for (let y = ya; y < yb; y += cell * sy) for (let x = xa; x < xb; x += cell) {
       const k = r();
       // little mirror facets (glow channel = mirror, roughness = facet angle) in star and hexagon patterns
-      const cx = x + cell / 2, cy = y + cell * sy / 2, q = cell * 0.46;
+      const cx = x + cell / 2 + ((Math.round(y / (cell * sy)) % 2) ? cell / 2 : 0), cy = y + cell * sy / 2, q = cell * 0.6;
       const pts = []; for (let i = 0; i < 6; i++) { const t = i / 6 * 6.28 + 0.52; pts.push([cx + Math.cos(t) * q, cy + Math.sin(t) * q * sy]); }
-      fill(pts, k < 0.1 ? '#c9b98a' : '#9fa4a3', 1, k, 0.7);
-      stroke(pts, '#2a241c', 0.02);
+      fill(pts, k < 0.12 ? '#c9b98a' : k < 0.5 ? '#a9aeac' : '#8d9290', 1, k, 0.7);
+      stroke(pts, '#4a4236', 0.012);
     }
   };
   // back wall
   mirrorField(0, 14, 0, 14);
-  // the great pointed arch of star lattice in the middle, with dark glass behind
-  const arch = archPts(3.4, 10.6, 0, 7.2, 16, 0.3);
-  fill(arch, '#16130f', 0.3, 0.3, 0.4);
-  p.clip(arch, () => {
-    const s = 1.0;
-    for (let y = 0; y < 14; y += s * sy) for (let x = 3; x < 11; x += s) {
-      const cx = x + s / 2, cy = y + s * sy / 2, pts = [];
-      for (let i = 0; i < 16; i++) { const t = i / 16 * 6.28, rr = i % 2 ? 0.26 : 0.48; pts.push([cx + Math.cos(t) * rr, cy + Math.sin(t) * rr * sy]); }
-      stroke(pts, '#e8e2d2', 0.035);
-      if (r() < 0.25) fill([[cx - 0.08, cy - 0.08], [cx + 0.08, cy - 0.08], [cx + 0.08, cy + 0.08], [cx - 0.08, cy + 0.08]], p.pick(['#8a2a2a', '#2a4a8a', '#a08a2a']), 0.4, 0.2, 0.4);
-    }
-  });
-  stroke(arch, '#b8a678', 0.18); stroke(archPts(3.1, 10.9, 0, 7.2, 16, 0.3), '#2a241c', 0.06);
-  // tall arched mirror niches either side, smaller panels above
-  for (const c of [1.6, 12.4]) {
-    const n = archPts(c - 0.9, c + 0.9, 0.8, 7.5, 12, 0.3);
-    fill(n, '#bfc3c0', 1, 0.5, 0.6); p.clip(n, () => { for (let k = 0; k < 120; k++) { const x = c + R(-0.9, 0.9), y = R(0.8, 10); fill([[x, y], [x + 0.25, y], [x + 0.25, y + 0.35], [x, y + 0.35]], '#8f9593', 1, r(), 0.55); } });
-    stroke(n, '#2a241c', 0.08);
+  // the recessed arch in the middle is cut out of this wall (see palace()); round it a frame of gilt mirror bands
+  const arch = archPts(3.6, 10.4, 0, ARCH_SP * sy, 16, ARCH_SH);
+  stroke(archPts(3.35, 10.65, 0, ARCH_SP * sy, 16, ARCH_SH), '#c8b47e', 0.22); stroke(archPts(3.05, 10.95, 0, ARCH_SP * sy, 16, ARCH_SH), '#2a241c', 0.08);
+  void arch;
+  // tall windows either side of the arch (refs/m09): dark glass in small coloured panes, framed in mirror
+  for (const c of [2.0, 12.0]) {
+    const n = rectPts(c - 0.75, c + 0.75, 2.0 * sy, 6.6 * sy);
+    fill(n, '#1d2226', 0.5, 0.2, 0.4);
+    p.clip(n, () => { for (let y = 2.0 * sy; y < 6.6 * sy; y += 0.3 * sy) for (let x = c - 0.75; x < c + 0.75; x += 0.25) if (r() < 0.25) fill(rectPts(x + 0.03, x + 0.22, y + 0.03, y + 0.27 * sy), p.pick(['#7a2a2a', '#2a4a7a', '#8a7a2a', '#2f5a3a']), 0.6, 0.2, 0.4); });
+    stroke(n, '#cfc6a8', 0.12); stroke(n, '#2a241c', 0.03);
   }
   // side wall: mirror field with two niches; ceiling: a grid of mirror coffers in dark wooden frames
-  mirrorField(14, 21, 0, 14, 0.3);
+  mirrorField(14, 21, 0, 14, 0.2);
   for (const c of [16.0, 19.2]) { const n = archPts(c - 0.8, c + 0.8, 0.5, 7.8, 12, 0.3); fill(n, '#aeb3b1', 1, 0.4, 0.6); stroke(n, '#2a241c', 0.08); }
   fill(rectPts(21, 28, 0, 14), '#3a2a1e', 0, 0.5, 0.5);
   for (let y = 0; y < 14; y += 1.0) for (let x = 21; x < 28; x += 0.7) fill(rectPts(x + 0.06, x + 0.64, y + 0.08, y + 0.92), '#a8aaa6', 1, r(), 0.6);
   return { p, sy };
+}
+
+
+// The lattice at the back of the recessed arch: a few big interlocking eight-pointed stars (star-and-cross) in strips of
+// mirror over dark glass with a few coloured panes, as in refs/m09 and m14.
+function paintGirih(w, h) {
+  const p = painter(1024, Math.round(1024 * h / w), w, h, -w / 2, 3911), { fill, stroke, rectPts, R } = p;
+  fill(rectPts(-w / 2, w / 2, 0, h), '#15120e', 0.25, 0.3, 0.4);
+  const s = 1.7, q = s * 0.5;
+  for (let y = 0; y < h + s; y += s) for (let x = -w / 2 - s; x < w / 2 + s; x += s) {
+    const cx = x, cy = y;   // a square grid: each star linked to its four neighbours by a cross bar
+    for (const rot of [0, Math.PI / 4]) {
+      const sq = []; for (let k = 0; k < 4; k++) { const t = rot + k * Math.PI / 2 + Math.PI / 4; sq.push([cx + Math.cos(t) * q * 0.62, cy + Math.sin(t) * q * 0.62]); }
+      stroke(sq, '#bdb8a8', 0.06, 0.7); stroke(sq, '#3a3128', 0.015);
+    }
+    const ring = []; for (let k = 0; k < 16; k++) { const t = k / 16 * Math.PI * 2, rr = k % 2 ? q * 0.3 : q * 0.42; ring.push([cx + Math.cos(t) * rr, cy + Math.sin(t) * rr]); }
+    fill(ring, p.pick(['#3a1d1a', '#1c2a40', '#1d1a16', '#1d1a16', '#1d1a16', '#2a2a2a']), 0.6, 0.2, 0.5); stroke(ring, '#c9c4b4', 0.035, 0.7);
+    // the cross-shaped links between stars
+    for (const [dx, dy] of [[1, 0], [0, 1]]) stroke([[cx + dx * q * 0.62, cy + dy * q * 0.62], [cx + dx * (s - q * 0.62), cy + dy * (s - q * 0.62)]], '#aaa596', 0.045, 0.65, true);
+    void R;
+  }
+  return p;
 }
 
 // ---------------------------------------------------------------------------------------------- geometry helpers
@@ -175,7 +231,7 @@ function ropeColumn(h, r0) {
   for (let j = 0; j <= rings; j++) {
     const y = h * j / rings;
     for (let i = 0; i <= seg; i++) {
-      const t = i / seg * Math.PI * 2, rr = r0 * (1 - 0.075 * (0.5 + 0.5 * Math.cos(6 * t - y * 2 * Math.PI / 1.1)));
+      const t = i / seg * Math.PI * 2, rr = r0 * (1 - 0.13 * Math.pow(0.5 + 0.5 * Math.cos(8 * t - y * 2 * Math.PI / 1.4), 0.6));
       pos.push(Math.cos(t) * rr, y, Math.sin(t) * rr); uvs.push(i / seg, y / 3.2);
     }
   }
@@ -195,62 +251,90 @@ export function palace(U, stoneTex) {
   const map = tex(P.ca, true), dataT = tex(P.cd, false), nrm = tex(normalCanvas(P.cd, 3.0), false);
 
   const holesFront = [rect(-OPEN, OPEN, PLAT, LINTEL)], niches = [];
-  for (const b of bays()) {
-    if (b.kind === 'door') { const n = archPts(b.c - DOOR / 2, b.c + DOOR / 2, 0, DOOR_SP, 12, 0.3); holesFront.push(n); niches.push({ c: b.c, n }); continue; }
-    holesFront.push(archPts(b.c - UPW / 2, b.c + UPW / 2, UP_Y, UP_SP, 12, 0.22));
-    holesFront.push(archPts(b.c - LOW / 2, b.c + LOW / 2, LOW_Y, LOW_SP, 14, 0.24));
-  }
+  for (const b of bays()) for (const h of bayHoles(b)) { holesFront.push(h.pts); if (h.deep) niches.push({ n: h.pts, deep: h.deep }); }
   const parts = [];
   const outer = rect(X0, X0 + WF, -0.3, WALLTOP);
   parts.push(slab(outer, holesFront, ZF, WALL_D));
   parts.push(plate(outer, [rect(-OPEN, OPEN, PLAT, LINTEL), ...niches.map((n) => n.n)], ZF - WALL_D));
   for (const n of niches) { // the door niches go deeper
-    const bb = rect(n.c - DOOR / 2 - 0.05, n.c + DOOR / 2 + 0.05, -0.3, archApex(DOOR, DOOR_SP, 0.3) + 0.05);
-    parts.push(slab(bb, [n.n], ZF - WALL_D, 0.6), plate(bb, [], ZF - WALL_D - 0.6));
+    const xs = n.n.map((q) => q[0]), ys = n.n.map((q) => q[1]);
+    const bb = rect(Math.min(...xs) - 0.05, Math.max(...xs) + 0.05, DOOR_Y - 0.05, Math.max(...ys) + 0.05);
+    parts.push(slab(bb, [n.n], ZF - WALL_D, n.deep), plate(bb, [], ZF - WALL_D - n.deep));
   }
   // the stone piers of the iwan, the platform with its carved front, the eave, the cornice and coping
   for (const s of [-1, 1]) parts.push(box(s < 0 ? -PIER : OPEN, s < 0 ? -OPEN : PIER, 0, EAVE, ZF - WALL_D, ZF + 0.45));
-  parts.push(box(-PIER - 0.1, PIER + 0.1, 0, PLAT, ZF - 7.4, ZF + 1.6));
+  parts.push(box(-PIER - 0.1, PIER + 0.1, 0, PLAT, ZF - 7.4, ZF + 0.9));
   parts.push(box(X0, X0 + WF, WALLTOP, CORN, ZF - 1, ZF + 0.5));
   parts.push(box(X0 - 0.3, X0 + WF + 0.3, CORN, COPE, ZF - 1, ZF + 0.7));
   const geo = planarUV(mergeGeometries(parts));
   const mat = facadeMaterial(map, nrm, dataT, U);
   const front = new Mesh(geo, mat); front.castShadow = front.receiveShadow = true; G.add(front);
 
-  // the pale eave over the iwan, and the steps up to it
+  // the pale eave over the iwan
   const pale = new MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.6, metalness: 0, map: stoneTex.map, normalMap: stoneTex.normalMap });
   litPatch(pale, U, 'eave');
   const eave = new Mesh(mergeGeometries([box(-PIER - 0.3, PIER + 0.3, EAVE, EAVE + 0.22, ZF - WALL_D, ZF + 1.05), box(-PIER - 0.3, PIER + 0.3, EAVE + 0.22, EAVE + 0.3, ZF - WALL_D, ZF + 0.95)]), pale);
   eave.castShadow = eave.receiveShadow = true; G.add(eave);
-  const steps = []; for (let k = 0; k < 4; k++) steps.push(box(-3.2 - k * 0.15, 3.2 + k * 0.15, 0, PLAT - k * 0.325, ZF + 1.6, ZF + 1.6 + (k + 1) * 0.36));
+  // no stair in the middle: the carved base runs on unbroken; short stairs of five steps rise only to the doors
+  // beside the piers and in the narrow bays (refs/m09, m15)
+  const steps = [];
+  for (const b of bays()) if (b.kind === 'door' || b.kind === 'narrow') {
+    const hw = b.kind === 'door' ? DOOR / 2 + 0.1 : 0.75;
+    for (let k = 0; k < 5; k++) steps.push(box(b.c - hw, b.c + hw, 0, DOOR_Y - k * 0.2, ZF - WALL_D, ZF + (k + 1) * 0.3));
+  }
   const stepMesh = new Mesh(mergeGeometries(steps), pale); stepMesh.receiveShadow = stepMesh.castShadow = true; G.add(stepMesh);
 
-  // the two twisted columns
-  const colMat = new MeshStandardMaterial({ color: 0xead2bd, roughness: 0.5, metalness: 0, map: stoneTex.map, normalMap: stoneTex.normalMap });
+  // the two twisted columns, of one stone each, pale and veined (no courses)
+  const MARB = marbleTextures(512);
+  const colMat = new MeshStandardMaterial({ color: 0xf0dcc6, roughness: 0.45, metalness: 0, map: MARB.map });
   litPatch(colMat, U, 'col');
   const cg = ropeColumn(LINTEL - PLAT - 0.8, 0.4);
   for (const x of [-3.55, 3.55]) { const m = new Mesh(cg, colMat); m.position.set(x, PLAT, ZF + 0.25); m.castShadow = m.receiveShadow = true; G.add(m); }
 
-  // the mirror hall behind
+  // the mirror hall behind: a deep porch (refs/m09, m14): mirror-lined side walls with tall windows, a ceiling of
+  // dark wooden beams with mirror coffers, and in the back wall a recessed pointed arch 1.4 m deep whose back is a
+  // lattice of a few big interlocking eight-pointed stars in mirror strips over dark glass
   const I = paintInterior();
   const iMap = tex(I.p.ca, true), iData = tex(I.p.cd, false);
   const hall = [];
-  const D = 7.1, zb = ZF - WALL_D - D, y0 = PLAT, y1 = EAVE - 0.6;
+  const D = 7.1, zb = ZF - WALL_D - D, y0 = PLAT, y1 = EAVE - 0.6, RD = 1.4;
   const quad = (pts, uvs) => { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute([...pts[0], ...pts[1], ...pts[2], ...pts[0], ...pts[2], ...pts[3]], 3)); g.setAttribute('uv', new Float32BufferAttribute([...uvs[0], ...uvs[1], ...uvs[2], ...uvs[0], ...uvs[2], ...uvs[3]], 2)); g.computeVertexNormals(); return g; };
-  hall.push(quad([[-OPEN, y0, zb], [OPEN, y0, zb], [OPEN, y1, zb], [-OPEN, y1, zb]], [[0, 0], [0.5, 0], [0.5, 1], [0, 1]]));
+  const archH = archPts(-3.4, 3.4, y0, y0 + ARCH_SP, 16, ARCH_SH);
+  { // the back wall with the arch cut out; uv as the old flat wall (left half of the atlas)
+    const g = plate(rect(-OPEN, OPEN, y0, y1), [archH], zb), p = g.attributes.position, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + OPEN) / (2 * OPEN) * 0.5; uv[i * 2 + 1] = (p.getY(i) - y0) / (y1 - y0); }
+    g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); hall.push(g);
+  }
+  { // the arch's soffit and jambs, back into the recess (mirror field from the side-wall part of the atlas)
+    const pos = [], uv = []; let sA = 0; const L = archH.length;
+    for (let i = 0; i < L - 1; i++) {
+      const [xa, ya] = archH[i], [xb, yb2] = archH[i + 1], dl = Math.hypot(xb - xa, yb2 - ya), u0 = 0.5 + (sA / 22) * 0.25, u1 = 0.5 + ((sA + dl) / 22) * 0.25; sA += dl;
+      const A = [xa, ya, zb], B = [xb, yb2, zb], C = [xb, yb2, zb - RD], Dd = [xa, ya, zb - RD];
+      pos.push(...A, ...C, ...B, ...A, ...Dd, ...C);
+      const v = (y) => (y - y0) / (y1 - y0);
+      uv.push(u0, v(ya), u1, v(yb2) * 0.2, u1, v(yb2), u0, v(ya), u0, v(ya) * 0.2, u1, v(yb2) * 0.2);
+    }
+    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); hall.push(g);
+  }
   hall.push(quad([[-OPEN, y0, ZF - WALL_D], [-OPEN, y0, zb], [-OPEN, y1, zb], [-OPEN, y1, ZF - WALL_D]], [[0.5, 0], [0.75, 0], [0.75, 1], [0.5, 1]]));
   hall.push(quad([[OPEN, y0, zb], [OPEN, y0, ZF - WALL_D], [OPEN, y1, ZF - WALL_D], [OPEN, y1, zb]], [[0.75, 0], [0.5, 0], [0.5, 1], [0.75, 1]]));
   hall.push(quad([[-OPEN, y1, zb], [OPEN, y1, zb], [OPEN, y1, ZF - WALL_D], [-OPEN, y1, ZF - WALL_D]], [[0.75, 0], [0.75, 1], [1, 1], [1, 0]]));
   const hallMat = mirrorMaterial(iMap, iData, U);
+  hallMat.side = DoubleSide;
   const hallMesh = new Mesh(mergeGeometries(hall), hallMat); hallMesh.receiveShadow = true; G.add(hallMesh);
+  { // the lattice at the back of the recess
+    const gp = paintGirih(6.8, ARCH_SP + 4.2), gm = mirrorMaterial(tex(gp.ca, true), tex(gp.cd, false), U);
+    const g = new PlaneGeometry(6.8, ARCH_SP + 4.2); g.translate(0, y0 + (ARCH_SP + 4.2) / 2, zb - RD);
+    const m = new Mesh(g, gm); G.add(m);
+  }
+  // the hall's marble floor
+  const floorM = new MeshStandardMaterial({ color: 0xcdbfae, roughness: 0.35, metalness: 0, map: stoneTex.map });
+  litPatch(floorM, U, 'hallfloor', 0.6);
+  const hf = new Mesh(new PlaneGeometry(2 * OPEN, D + RD).rotateX(-Math.PI / 2).translate(0, PLAT + 0.005, (ZF - WALL_D + zb - RD) / 2), floorM); hf.receiveShadow = true; G.add(hf);
 
-  // the marble throne: a white platform on carved figures, a lattice back, under glass
-  const marble = new MeshStandardMaterial({ color: 0xf0ece2, roughness: 0.35, metalness: 0, map: stoneTex.map });
-  litPatch(marble, U, 'marble');
-  const th = [box(-2.6, 2.6, PLAT, PLAT + 0.9, zb + 1.0, zb + 3.6), box(-2.8, 2.8, PLAT + 0.9, PLAT + 1.05, zb + 0.9, zb + 3.75), box(-1.2, 1.2, PLAT + 1.05, PLAT + 2.6, zb + 1.0, zb + 1.3), box(-2.7, -2.5, PLAT + 1.05, PLAT + 1.8, zb + 1.0, zb + 3.7), box(2.5, 2.7, PLAT + 1.05, PLAT + 1.8, zb + 1.0, zb + 3.7)];
-  for (let k = 0; k < 7; k++) { const c = new CylinderGeometry(0.16, 0.2, 0.85, 8); c.translate(-2.2 + k * 0.73, PLAT + 0.45, zb + 3.7); th.push(c.toNonIndexed()); const hd = new CylinderGeometry(0.09, 0.11, 0.25, 8); hd.translate(-2.2 + k * 0.73, PLAT + 1.2, zb + 3.7); th.push(hd.toNonIndexed()); }
-  for (const x of [-1.6, -1.0, 1.0, 1.6]) { const c = new CylinderGeometry(0.1, 0.12, 0.55, 8); c.translate(x, PLAT + 1.35, zb + 3.6); th.push(c.toNonIndexed()); }
-  const throne = new Mesh(mergeGeometries(th), marble); throne.castShadow = throne.receiveShadow = true; G.add(throne);
+  // the marble throne (./throne.js), its back to the recess, facing the garden
+  const throneMesh = throne(MARB, (m) => litPatch(m, U, 'marble'));
+  throneMesh.position.set(0, PLAT, zb + 3.75); G.add(throneMesh);
   // the great white curtains, drawn back to each side of the opening and tied, hanging from the lintel to the platform
   {
     const H = LINTEL - PLAT, cg2 = new PlaneGeometry(1.5, H, 18, 24), cp = cg2.attributes.position;
@@ -275,7 +359,7 @@ export function palace(U, stoneTex) {
 
   // downpipes on the wings
   const pipes = [];
-  for (const s of [-1, 1]) for (const x of [11.15, 18.5, 25.7]) { const c = new CylinderGeometry(0.09, 0.09, WALLTOP - 0.2, 8); c.translate(s * x, (WALLTOP - 0.2) / 2, ZF + 0.12); pipes.push(c.toNonIndexed()); }
+  for (const s of [-1, 1]) for (const x of [11.25, 17.45, 26.2]) { const c = new CylinderGeometry(0.09, 0.09, WALLTOP - 0.2, 8); c.translate(s * x, (WALLTOP - 0.2) / 2, ZF + 0.12); pipes.push(c.toNonIndexed()); }
   const pipeMat = new MeshStandardMaterial({ color: 0x9a9a94, roughness: 0.5, metalness: 0.4 }); litPatch(pipeMat, U, 'pipe');
   const pm = new Mesh(mergeGeometries(pipes), pipeMat); pm.castShadow = true; G.add(pm);
 
@@ -288,7 +372,7 @@ export function palace(U, stoneTex) {
   const rm = new Mesh(mergeGeometries([prism(-29, 29, ZF - 13, ZF - 0.6, COPE - 0.05, COPE + 0.9), prism(-12, 12, ZF - 22, ZF - 6, COPE, COPE + 1.6)]), roofM);
   rm.receiveShadow = true; G.add(rm);
 
-  return { group: G, mat, hallMat, layout: { OPEN, PIER, PLAT, LINTEL, EAVE, COPE, ZF } };
+  return { group: G, mat, hallMat, steps: stepMesh, layout: { OPEN, PIER, PLAT, LINTEL, EAVE, COPE, ZF } };
 }
 
 // lights the warm floodlights of the night on any standard material (more near the ground)

@@ -106,13 +106,13 @@ export function garden(U, stone) {
   // (old weathered spouts, like lumps of coral rock), the jet from its top
   {
     for (let z = POOL.z0 - POOL.step / 2; z > POOL.z1 + 1; z -= POOL.step) {
-      const st = new CylinderGeometry(0.12, 0.15, 0.6, 10); st.translate(0, -0.12, z); cope.push(st.toNonIndexed());
-      const hd = new SphereGeometry(0.15, 14, 10), hp = hd.attributes.position;
+      const st = new CylinderGeometry(0.08, 0.11, 0.5, 10); st.translate(0, -0.1, z); cope.push(st.toNonIndexed());
+      const hd = new SphereGeometry(0.1, 12, 8), hp = hd.attributes.position;
       for (let i = 0; i < hp.count; i++) {
         const x = hp.getX(i), y = hp.getY(i), zz = hp.getZ(i), n = 0.86 + 0.1 * Math.sin(x * 31 + zz * 23 + y * 17 + z) + 0.06 * Math.sin(x * 67 - y * 53 + zz * 47 + z * 3);
         hp.setXYZ(i, x * n, y * n * (y > 0 ? 0.95 : 0.7), zz * n);
       }
-      hd.computeVertexNormals(); hd.translate(0, 0.25, z); cope.push(hd.toNonIndexed());
+      hd.computeVertexNormals(); hd.translate(0, 0.2, z); cope.push(hd.toNonIndexed());
     }
   }
   const copeMat = new MeshStandardMaterial({ color: 0xd9d8d2, roughness: 0.7, metalness: 0, map: stone.map, normalMap: stone.normalMap });
@@ -122,12 +122,19 @@ export function garden(U, stone) {
   const copeMesh = new Mesh(cg, copeMat); copeMesh.castShadow = copeMesh.receiveShadow = true; parts.cope = copeMesh;
 
   // the little jets: thin translucent spouts over each bowl, flickering
-  const jetG = new CylinderGeometry(0.01, 0.045, 0.6, 8, 1, true); jetG.translate(0, 0.3, 0);
+  const jetG = new CylinderGeometry(0.004, 0.022, 0.42, 6, 4, true); jetG.translate(0, 0.21, 0);
+  { const p = jetG.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 0.42; p.setX(i, p.getX(i) * (1 + 1.6 * y * y)); p.setZ(i, p.getZ(i) * (1 + 1.6 * y * y)); } }
   const posts = []; for (let z = POOL.z0 - POOL.step / 2; z > POOL.z1 + 1; z -= POOL.step) posts.push(z);
-  const jetMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false });
+  const jetMat = new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false });
   const jets = new InstancedMesh(jetG, jetMat, posts.length), o = new Object3D();
-  posts.forEach((z, i) => { o.position.set(0, 0.36, z); o.updateMatrix(); jets.setMatrixAt(i, o.matrix); });
+  posts.forEach((z, i) => { o.position.set(0, 0.3, z); o.updateMatrix(); jets.setMatrixAt(i, o.matrix); });
   parts.jets = jets;
+  // where each spray falls back: a faint ring of broken water round the post (refs3/flickr_f79)
+  const ringC = document.createElement('canvas'); ringC.width = ringC.height = 64; { const g = ringC.getContext('2d'), gr2 = g.createRadialGradient(32, 32, 8, 32, 32, 31); gr2.addColorStop(0, 'rgba(255,255,255,0)'); gr2.addColorStop(0.55, 'rgba(255,255,255,.55)'); gr2.addColorStop(0.7, 'rgba(255,255,255,.15)'); gr2.addColorStop(0.85, 'rgba(255,255,255,.35)'); gr2.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr2; g.fillRect(0, 0, 64, 64); }
+  const ringMat = new MeshBasicMaterial({ map: new CanvasTexture(ringC), transparent: true, opacity: 0.35, depthWrite: false });
+  const rings = new InstancedMesh(new PlaneGeometry(0.9, 0.9).rotateX(-Math.PI / 2), ringMat, posts.length);
+  posts.forEach((z, i) => { o.position.set(0, POOL.water + 0.01, z); o.updateMatrix(); rings.setMatrixAt(i, o.matrix); });
+  rings.userData.noCollide = true; parts.rings = rings;
 
   // ------------------------------------------------------------------ pots on the paving beside the coping
   // weathered tan terracotta, two shapes (a wide bowl and a tall flared pot), salt-white bloom and dark damp at the foot,
@@ -229,35 +236,16 @@ export function garden(U, stone) {
     const fence = new Mesh(fg, fm); fence.castShadow = true; parts.fence = fence;
   }
 
-  // ------------------------------------------------------------------ visitors: a few small groups by the iwan, two on the walks
-  {
-    const body = mergeGeometries([
-      new CylinderGeometry(0.17, 0.24, 1.0, 8).translate(0, 0.5, 0).toNonIndexed(),     // coat / manteau to the knee
-      new CylinderGeometry(0.19, 0.17, 0.45, 8).translate(0, 1.22, 0).toNonIndexed(),   // chest and shoulders
-      new CylinderGeometry(0.06, 0.06, 0.6, 5).translate(-0.08, 0.3, 0).toNonIndexed(), // a leg showing below
-    ]);
-    const pr = rng(808), spots = [];
-    const groups = [[-2.2, -69.2, 4], [2.6, -68.8, 3], [-5.4, -67.5, 2], [5.8, -69.8, 2], [-1.0, -71.0, 2]];
-    for (const [gx, gz, n] of groups) for (let k = 0; k < n; k++) spots.push([gx + (pr() - 0.5) * 1.6, gz + (pr() - 0.5) * 1.2]);
-    const cols = ['#2a2a2e', '#1f2430', '#3b3a3a', '#5a4a3a', '#6b6f75', '#2e3a4c', '#7a2e36', '#38473b', '#8a7d6a', '#1b1b1d'];
-    const pm = new InstancedMesh(body, new MeshStandardMaterial({ roughness: 0.9, metalness: 0 }), spots.length);
-    spots.forEach(([x, z], i) => { o.position.set(x, 0, z); o.rotation.set(0, pr() * 6.28, 0); o.scale.set(1, 0.92 + pr() * 0.16, 1); o.updateMatrix(); pm.setMatrixAt(i, o.matrix); pm.setColorAt(i, new Color(cols[Math.floor(pr() * cols.length)])); });
-    pm.castShadow = true; parts.people = pm;
-    // heads: skin, or a scarf (black, grey, beige, a few bright)
-    const heads = ['#c89a7a', '#b5846a', '#d8b08f', '#1d1d1f', '#2b2b30', '#7d7468', '#c7b89a', '#a33a3a', '#3a5a8a', '#1d1d1f'];
-    const hm = new InstancedMesh(new SphereGeometry(0.12, 10, 8).translate(0, 1.56, 0), new MeshStandardMaterial({ roughness: 0.8, metalness: 0 }), spots.length);
-    for (let i = 0; i < spots.length; i++) { pm.getMatrixAt(i, o.matrix); hm.setMatrixAt(i, o.matrix); hm.setColorAt(i, new Color(heads[Math.floor(pr() * heads.length)])); }
-    parts.heads = hm;
-  }
+  // (visitors: the shared people library, placed in ../golestan-palace.js)
 
   // ------------------------------------------------------------------ the office block behind
   // From the photos (refs m08, f79, f88): a long nine-storey slab of the 1970s, a pale concrete frame (end piers and a
   // deep top band) round long horizontal bands: each floor a tall blue-grey spandrel of sloping panels over a thin
   // ribbon of windows in white frames; a lighter set-back top floor, boxy plant rooms and a few masts on the roof.
-  const OW = 112, OH = 32.6, OX = 6, OZ = -124;
+  const OW = 112, OH = 29.4, OX = 6, OZ = -124;
   const off = document.createElement('canvas'); off.width = 2048; off.height = 1024; const og = off.getContext('2d'), orr = rng(5);
   const PX = 2048 / OW, PY = 1024 / OH, ox = (m) => m * PX, oy = (m) => (OH - m) * PY;
-  og.fillStyle = '#d6d3ca'; og.fillRect(0, 0, 2048, 1024);
+  og.fillStyle = '#c9c8c0'; og.fillRect(0, 0, 2048, 1024);
   for (let k = 0; k < 900; k++) { og.fillStyle = `rgba(${orr() < 0.5 ? '120,115,105' : '240,238,230'},${0.03 + orr() * 0.05})`; og.fillRect(orr() * 2048, orr() * 1024, 2 + orr() * 30, 1 + orr() * 10); }
   const odata = document.createElement('canvas'); odata.width = 1024; odata.height = 512; const od = odata.getContext('2d');
   od.fillStyle = '#000'; od.fillRect(0, 0, 1024, 512);
@@ -281,7 +269,8 @@ export function garden(U, stone) {
   }
   // the top floor: pale, with a row of small windows; the deep top band
   const yt = F0 + NF * FL;
-  for (let x = EP + 0.6; x < OW - EP; x += 2.2) { og.fillStyle = '#4a5058'; og.fillRect(ox(x), oy(yt + 1.6), 1.1 * PX, 1.0 * PY); }
+  og.fillStyle = '#3c454c'; og.fillRect(ox(EP), oy(yt + 1.25), ox(OW - 2 * EP), 0.85 * PY);
+  for (let x = EP; x < OW - EP; x += 1.5) { og.fillStyle = '#dcdbd4'; og.fillRect(ox(x), oy(yt + 1.25), 2.5, 0.85 * PY); }
   // rain streaks down the frame
   for (let k = 0; k < 160; k++) { og.fillStyle = `rgba(90,85,78,${0.04 + orr() * 0.06})`; og.fillRect(orr() * 2048, oy(OH) + orr() * 40, 2 + orr() * 3, 60 + orr() * 400); }
   const offMap = new CanvasTexture(off); offMap.colorSpace = SRGBColorSpace; offMap.anisotropy = 8; offMap.minFilter = LinearMipmapLinearFilter;
@@ -291,14 +280,14 @@ export function garden(U, stone) {
   const plainM = new MeshStandardMaterial({ color: 0xc9c6bd, roughness: 0.9 });
   const office = new Mesh(offG, [plainM, plainM, plainM, plainM, offMat, plainM]);
   const roofBits = mergeGeometries([
-    new BoxGeometry(OW + 0.4, 0.8, 16.4).translate(OX, OH + 0.4, OZ).toNonIndexed(),
-    new BoxGeometry(11, 3.6, 8).translate(OX - 36, OH + 2.6, OZ - 1).toNonIndexed(), new BoxGeometry(5, 2.6, 5).translate(OX - 28.5, OH + 2.1, OZ).toNonIndexed(),
-    new BoxGeometry(7, 3.2, 7).translate(OX + 26, OH + 2.4, OZ - 2).toNonIndexed(), new BoxGeometry(3, 1.6, 3).translate(OX + 8, OH + 1.6, OZ + 3).toNonIndexed(),
+    new BoxGeometry(OW + 0.4, 0.45, 16.4).translate(OX, OH + 0.22, OZ).toNonIndexed(),
+    new BoxGeometry(11, 2.4, 8).translate(OX - 36, OH + 1.6, OZ - 3).toNonIndexed(), new BoxGeometry(5, 1.8, 5).translate(OX - 28.5, OH + 1.3, OZ - 2).toNonIndexed(),
+    new BoxGeometry(7, 2.2, 7).translate(OX + 26, OH + 1.5, OZ - 3).toNonIndexed(), new BoxGeometry(3, 1.2, 3).translate(OX + 8, OH + 1.0, OZ).toNonIndexed(),
     // masts: thin lattice towers and poles
     new CylinderGeometry(0.12, 0.2, 13, 4).translate(OX - 2, OH + 7.3, OZ).toNonIndexed(), new CylinderGeometry(0.1, 0.16, 11, 4).translate(OX + 30, OH + 9, OZ - 2).toNonIndexed(),
     new CylinderGeometry(0.08, 0.12, 9, 4).translate(OX + 34, OH + 5.3, OZ).toNonIndexed(), new CylinderGeometry(0.06, 0.08, 6, 4).translate(OX - 33, OH + 7.4, OZ - 1).toNonIndexed(),
   ]);
-  const offRoof = new Mesh(roofBits, new MeshStandardMaterial({ color: 0xdedbd2, roughness: 0.9 }));
+  const offRoof = new Mesh(roofBits, new MeshStandardMaterial({ color: 0xb4b6b3, roughness: 0.9 }));
   parts.office = office; parts.officeRoof = offRoof;
 
   // the low Qajar wings off to the sides (east and west of the garden), mostly behind the trees
@@ -332,19 +321,21 @@ export function garden(U, stone) {
   return {
     parts,
     setNight(lamp) {
-      globeMat.emissiveIntensity = 2.6 * lamp; globeMat.opacity = 0.85 + 0.15 * lamp; jetMat.color.setScalar(1 - 0.75 * lamp); glowMat.opacity = 0.75 * lamp; parts.glow.visible = lamp > 0.02;
+      globeMat.emissiveIntensity = 2.6 * lamp; globeMat.opacity = 0.85 + 0.15 * lamp; jetMat.color.setScalar(1 - 0.75 * lamp); ringMat.color.setScalar(1 - 0.8 * lamp); glowMat.opacity = 0.75 * lamp; parts.glow.visible = lamp > 0.02;
       offMat.emissiveIntensity = 0.35 * lamp;
     },
     update(t) {
       jets.scale.y = 1;
-      jetMat.opacity = 0.24 + 0.06 * Math.sin(t * 13.0);
+      jetMat.opacity = 0.18 + 0.05 * Math.sin(t * 13.0); ringMat.opacity = 0.28 + 0.08 * Math.sin(t * 7.0);
     },
     officeMat: offMat,
+    lampSpots,
   };
 }
 
 // The plants: plane trees, pines and cypresses along both sides behind the hedges; box hedges along the walks;
 // geraniums in the pots; roses and flowers in the beds near the palace. [{kind, x, y, z, h, tint}]
+const SHAPE_TOP = { chenar: 1.02, elm: 0.94, pine: 0.97, poplar: 0.98 };   // crown top over h, from trees.js's shapes
 export function plants() {
   const r = rng(4242), R = (a, b) => a + r() * (b - a), L = [];
   const hw = POOL.w / 2 + POOL.cope;
@@ -359,11 +350,20 @@ export function plants() {
   // the trees: big old plane trees with tall clear trunks, umbrella pines, dark cypress and thuja spires near the
   // palace, a few elms; left and right in loose rows, set well back so the wings show between them as in the photos
   for (const s of [-1, 1]) {
-    for (let z = 10 + R(0, 4); z > -66; z -= R(7, 16)) L.push({ kind: 'chenar', x: s * R(14.5, 21), y: 0, z, h: R(16, 25), tint: r() < 0.3 ? [0.25, 0.33, 0.14] : [0.2, 0.3, 0.12], wk: R(0.75, 1.0) });
+    for (let z = 10 + R(0, 4); z > -66; z -= R(7, 16)) L.push({ kind: 'chenar', x: s * (z > -16 ? R(18.5, 22) : R(14.5, 21)), y: 0, z, h: z > -16 ? R(13, 16.5) : R(16, 25), tint: r() < 0.3 ? [0.25, 0.33, 0.14] : [0.2, 0.3, 0.12], wk: R(0.75, 1.0) });
     for (let z = -40; z > -68; z -= R(7, 10)) L.push({ kind: 'poplar', x: s * R(13.2, 14.2), y: 0, z, h: R(7, 10), tint: [0.1, 0.17, 0.09], wk: 2.2 });
     for (let k = 0; k < 7; k++) L.push({ kind: 'pine', x: s * R(23, 32), y: 0, z: R(-70, -10), h: R(14, 19), tint: [0.11, 0.19, 0.1] });
     for (let k = 0; k < 14; k++) L.push({ kind: r() < 0.4 ? 'elm' : r() < 0.5 ? 'pine' : 'chenar', x: s * R(36, 60), y: 0, z: R(-74, 10), h: R(15, 22), tint: [0.2, 0.3, 0.13] });
     for (let k = 0; k < 8; k++) L.push({ kind: r() < 0.5 ? 'elm' : 'chenar', x: s * R(26, 42), y: 0, z: R(-80, 0), h: R(15, 21), tint: [0.22, 0.32, 0.14] });
+  }
+  // the sky's sun and moon: the view looks north, so a body in the southern sky is drawn mirrored into the view, eased
+  // in from the edges at about 18-34 degrees either side of the axis and up to ~24 degrees high, where the crowns of
+  // both rows would hide it. Keep the crowns in those two windows under 14.5 degrees (seen from the camera), as the gaps
+  // of sky over the outer trees in refs3/flickr_f79 show.
+  for (const t of L) {
+    if (t.kind === 'bush') continue;
+    const dz = 1.2 - t.z, d = Math.hypot(t.x, dz), az = Math.atan2(Math.abs(t.x), dz) * 180 / Math.PI, azIn = Math.atan2(Math.abs(t.x) - 0.4 * t.h, dz) * 180 / Math.PI;
+    if (az > 18 && azIn < 34 && dz > 0) t.h = Math.min(t.h, Math.max(7, 1.75 + d * Math.tan(14.5 * Math.PI / 180) / (SHAPE_TOP[t.kind] || 1)));
   }
   // the tall old plane behind the palace, its crown against the office block (left of the iwan in every photo)
   L.push({ kind: 'chenar', x: -9, y: 0, z: -96, h: 27, tint: [0.2, 0.28, 0.12], wk: 0.75 });

@@ -142,12 +142,13 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1) {
       const xa = x, xb = Math.min(x1 - 0.08, x + pw - 0.1), ya = y0 + 0.1, yb = y1 - 0.1;
       fill([[xa, ya], [xb, ya], [xb, yb], [xa, yb]], '#cbb894', 0, 0.65, 0.5);
       stroke([[xa, ya], [xb, ya], [xb, yb], [xa, yb]], 'rgba(80,60,40,0.5)', 0.02, 0.38);
-      // the carving: a vase of scrolls, in raised relief
+      // the carving (raised): a vase with a lozenge of leaves and a pair of mirrored scrolls rising from it
       const cx = (xa + xb) / 2, cy = (ya + yb) / 2, w = (xb - xa) / 2, h = (yb - ya) / 2;
-      for (let k = 0; k < 6; k++) {
-        const t = k / 6 * 6.28 + 0.3;
-        const p = [[cx, cy], [cx + Math.cos(t) * w * 0.5, cy + Math.sin(t) * h * 0.7], [cx + Math.cos(t + 0.6) * w * 0.75, cy + Math.sin(t + 0.6) * h * 0.85]];
-        stroke(p, 'rgba(240,228,200,0.7)', 0.03, 0.75, true);
+      const lz = [[cx, cy - h * 0.75], [cx + w * 0.28, cy], [cx, cy + h * 0.75], [cx - w * 0.28, cy]];
+      fill(lz, '#d9c8a5', 0, 0.6, 0.72); stroke(lz, 'rgba(90,70,45,0.45)', 0.015, 0.6);
+      for (const sx of [-1, 1]) {
+        const sc = []; for (let k = 0; k <= 10; k++) { const t = k / 10; sc.push([cx + sx * w * (0.3 + 0.5 * Math.sin(t * 2.6)), cy - h * 0.6 + h * 1.25 * t - h * 0.25 * Math.sin(t * 6.28)]); }
+        stroke(sc, 'rgba(240,228,200,0.7)', 0.025, 0.75, true); stroke(sc.map(([x, y]) => [x + 0.01, y - 0.012]), 'rgba(80,60,40,0.35)', 0.01, null, true);
       }
     }
   }
@@ -155,7 +156,7 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1) {
   // a wooden sash window: orange-brown frame, small panes, a sunburst in the arched head
   function sash(xa, xb, yb, spring, sharp = 0.22) {
     const pts = archPts(xa, xb, yb, spring, 12, sharp), w = xb - xa;
-    fill(pts, '#a4481e', 0, 0.55, 0.5);
+    fill(pts, '#94592c', 0, 0.55, 0.5);
     const inset = 0.07, ip = archPts(xa + inset, xb - inset, yb + inset, spring, 12, sharp);
     clip(ip, () => {
       // dark glass with a little of the sky in it, brighter at the top
@@ -163,7 +164,7 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1) {
       g.addColorStop(0, '#5f6d78'); g.addColorStop(0.5, '#2c3236'); g.addColorStop(1, '#1d1f20');
       a.fillStyle = g; a.fillRect(X(xa), Y(archApex(w, spring, sharp) + 0.1), w * P, (archApex(w, spring, sharp) - yb + 0.2) * P);
       d.fillStyle = data(1, 0.1, 0.35); d.fillRect(X(xa), Y(archApex(w, spring, sharp) + 0.1), w * P, (archApex(w, spring, sharp) - yb + 0.2) * P);
-      a.strokeStyle = '#b8582a'; d.strokeStyle = data(0.1, 0.55, 0.5); a.lineWidth = d.lineWidth = 0.035 * P;
+      a.strokeStyle = '#a5652f'; d.strokeStyle = data(0.1, 0.55, 0.5); a.lineWidth = d.lineWidth = 0.035 * P;
       a.beginPath(); d.beginPath();
       const cols = w > 1.0 ? 3 : 2;
       for (let i = 1; i < cols; i++) { const x = xa + w * i / cols; a.moveTo(X(x), Y(yb)); a.lineTo(X(x), Y(spring)); d.moveTo(X(x), Y(yb)); d.lineTo(X(x), Y(spring)); }
@@ -174,6 +175,21 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1) {
       // a few panes of coloured glass in the head
       for (let k = 0; k < 6; k++) { a.fillStyle = pick(['rgba(200,60,50,.55)', 'rgba(60,120,200,.5)', 'rgba(230,190,60,.5)', 'rgba(80,160,90,.45)']); const t = Math.PI * (k + 0.5) / 6; a.beginPath(); a.arc(X((xa + xb) / 2 - Math.cos(t) * w * 0.3), Y(spring + Math.sin(t) * w * 0.3), 0.06 * P, 0, 6.28); a.fill(); }
     });
+  }
+
+
+  // a square-headed timber window: a honey-brown frame, two leaves of small panes, a transom
+  function sashRect(xa, xb, ya, yb) {
+    fill(rectPts(xa, xb, ya, yb), '#94592c', 0, 0.55, 0.5);
+    const i = 0.07;
+    fill(rectPts(xa + i, xb - i, ya + i, yb - i), '#262b2e', 1, 0.1, 0.35);
+    a.strokeStyle = '#a5652f'; d.strokeStyle = data(0.1, 0.55, 0.5); a.lineWidth = d.lineWidth = 0.035 * P; a.beginPath(); d.beginPath();
+    const ln = (x0, y0, x1, y1) => { a.moveTo(X(x0), Y(y0)); a.lineTo(X(x1), Y(y1)); d.moveTo(X(x0), Y(y0)); d.lineTo(X(x1), Y(y1)); };
+    ln((xa + xb) / 2, ya, (xa + xb) / 2, yb); const tr = yb - (yb - ya) * 0.22; ln(xa, tr, xb, tr);
+    for (let y = ya + 0.36; y < tr - 0.1; y += 0.36) ln(xa, y, xb, y);
+    for (const f of [0.25, 0.75]) ln(xa + (xb - xa) * f, ya, xa + (xb - xa) * f, tr);
+    a.stroke(); d.stroke();
+    a.fillStyle = 'rgba(120,140,150,.25)'; a.fillRect(X(xa + i), Y(yb - i), (xb - xa - 2 * i) * P, (yb - tr) * P * 0.9);
   }
 
   // girih mosaic: small turquoise, cobalt and yellow stars on white, for the backs of niches
@@ -191,7 +207,7 @@ export function painter(W, H, metresW, metresH, x0 = 0, seed = 1) {
     stroke(pts, PAL.cobalt, 0.08, 0.55);
   }
 
-  return { ca, cd, a, d, P, X, Y, r, R, pick, fill, clip, stroke, tile, medallion, brick, stone, dado, sash, mosaic, data, rectPts, PAL, path };
+  return { ca, cd, a, d, P, X, Y, r, R, pick, fill, clip, stroke, tile, medallion, brick, stone, dado, sash, sashRect, mosaic, data, rectPts, PAL, path };
 }
 
 // A normal map (as a canvas) from the B channel of a data canvas.
