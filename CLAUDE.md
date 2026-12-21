@@ -99,6 +99,14 @@ scene's files (and the files you name) on top of origin/main, adds the place and
 site and pushes, one publish at a time. Publish a part once it is at least as good as what is live; never batch work
 for later. Outside contributors open a pull request instead.
 
+### A site map in every scene (owner, 22 Dec 2026, binding on every session)
+Every scene has a geographically accurate map of the whole place, inside and outside, floor by floor: every building,
+room, court, garden, stair and street, north up, from OSM/plans/satellite (sources in SOURCES.md). Click a built part to
+go there in explore mode; while exploring the map shows where you are, which way you look (a view cone) and on which
+floor. Parts not built yet are on the map, greyed, "not built yet", not clickable. Shared code only: the data is
+`src/scenes/<id>/sitemap.js`, the panel and logic are `src/lib/sitemap/` (being built now; README there), the jump is
+`view.explore.goto()`. Update each area's `built` flag every pass, in the same commit.
+
 ## Adding a place
 1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).
