@@ -1,0 +1,96 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
+the files each commit adds. The scene had no uncommitted changes when this folder was made.
+
+## 2026-12-22: one thing per file, the part viewer
+- **Changed:** the scene split into 19 parts, each a file with `meta` and `build(ctx)` (sky, arcades, sill plants,
+  tomb window, portal, iwan, lamps, dome, lantern, minaret, far domes, roof rooms, floodlights, Saqqakhaneh, carpets,
+  visitors, pigeons, floor, gold plate); `context.js` holds what they share; `imam-reza-shrine.js` only assembles them.
+  Frames before and after the split (before the library swap) are the same within run-to-run noise (day mean 0.010,
+  night 0.015 per channel, same triangles and draw calls). Then the pilgrims come from `src/lib/people.js` (same
+  layout; the library got a night fill, `setFill`) and the pigeons from `src/lib/birds.js` (they roost at night,
+  so none fly in the night frame now); the old `people.js` is gone. Fewer triangles (288k → 193-207k).
+- **Reviewed by:** none yet
+- **Left:** compare the library pilgrims with c2/c5 up close (more white chadors read in the crowd than before);
+  decide whether pigeons should still circle under the floodlights at night (the library's rock pigeons roost).
+
+## 2026-12-22: place folder
+- **Changed:** places/imam-reza-shrine/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** the open points of `reviews/2026-12-20-codex-codex.md` (see the next entry); fill the "unknown" page URLs
+  and authors in SOURCES.md where they can be found again.
+
+## 2026-12-20: pass 7, the architecture part by part (1dd75db)
+- **Changed:** owner round 7, "build its building very, very accurately", each part against at least three close
+  photos. Minaret rebuilt to ratios measured in D (concave soffit and two tiers of 16 pendants, 12-sided gilded
+  parapet, gilded posts with blue lattice, brim, six-ball finial); the iwan's lower back wall as a new sculta part with
+  door and niches, tympanum re-cut, gilded door lattice; dome profile re-laid to measured ratios, girdle grey-blue;
+  Saqqakhaneh arches, panels, gilded zone, convex gores with proud ribs, smooth polished dome, inner faces; pishtaq
+  checked and kept, new cresting; arcade wide-bay window rebuilt; far-left dome lantern round; one compare-and-fix loop
+  (night back wall, minaret ring colour, Saqqakhaneh dome). Frame unchanged within noise. Log:
+  `briefs/2026-12-20-progress.md`.
+- **Reviewed by:** Codex (`reviews/2026-12-20-codex-codex.md`, realism 5, accuracy 6)
+- **Left:** dome crown and drum height; iwan back-wall frieze and niches; Saqqakhaneh night colour, basin and eaves;
+  arcade hoods and varied bays; crowd groups and poses; night floor reflection too complete; phone sky; leftover
+  calligraphy-like strokes in `arcade.js` (should be plain).
+
+## 2026-12-20: pass 6, heavy review round (75300e3)
+- **Changed:** from orchestrator review 6 and a Codex review: dome measured in D, the white lantern on its grey cupola
+  rebuilt (review 5 had wrongly called it clutter), gilded cartouches, larger gold plate texture, per-plate night
+  sparkle; pishtaq relaid from c2 with one framed panel and the sculta frame rewritten; mirror-mosaic facets in the iwan;
+  minaret lattice parapet and corbel; faceted Saqqakhaneh dome, railing, lanterns; 5 carpet runners; people mix;
+  mirror-work hoods, gilded grilles, pots, per-bay night colours, roof lamps; far-left dome and roof rooms; phone camera
+  re-aimed. Log: `briefs/2026-12-20-progress-pass6.md`.
+- **Reviewed by:** orchestrator (`reviews/2026-12-20-orchestrator-review-6-20-dec-orchestrator-heavy-owner.md`, the
+  brief); Codex (`reviews/2026-12-20-codex-3.md` before the pass, `reviews/2026-12-20-codex-4.md` after)
+- **Left:** minaret and dome proportions, Saqqakhaneh, iwan back wall: taken up in pass 7.
+
+## 2026-12-20: pass 5, only real inscriptions (6f38196, with the sculta trial)
+- **Changed:** from orchestrator review 5 and the owner's "the text should be real everywhere": every unverified band
+  made plain (no invented writing), the plaque word written once; lantern, floodlight poles, roof boxes and a far grey
+  minaret removed; navy night sky with amber city glow; floodlight pools per bay; two new faience panel types; per-tile
+  gold tint; smooth onion Saqqakhaneh dome; worn gilding on the iwan's back field; chadors rebuilt, prayer row,
+  children. Frame day 5.3-5.9, night 6.5-6.6 ms. Log: `briefs/2026-12-20-progress-pass5.md`.
+- **Reviewed by:** orchestrator (`reviews/2026-12-20-orchestrator-review-5-20-dec-orchestrator-owner-asked.md`,
+  `reviews/2026-12-20-orchestrator-owner-20-dec-part-of-review-5-do-it-in-t.md`); Codex (`reviews/2026-12-20-codex-2.md`)
+- **Left:** dome shape, lantern (wrongly removed), pishtaq layout, mirror mosaic, Saqqakhaneh, people: pass 6.
+
+## 2026-12-20: sculta trial, the iwan's vault and muqarnas (6f38196)
+- **Changed:** the iwan's vault, ribs, corner muqarnas, tympanum and pishtaq mouldings rebuilt as a solid model with
+  the headless modeller sculta (`sculta/gen-hood.mjs`, `hood.sculta`, `frame.sculta.part`), converted with baked
+  occlusion (`convert.mjs`) into a quantised mesh loaded lazily (`load.js`, `mesh.js`); the old iwan stays behind
+  `?sculta=0`. Second pass: 8 ribs as 4 nested chevrons (counted on c2), darker vault, tympanum with window, compact
+  corner clusters; mesh 104 KB raw / 63 KB gzip. Kept as default: clearly closer to c2. Log:
+  `briefs/2026-12-20-progress-sculta.md`.
+- **Reviewed by:** none
+- **Left:** start-up slower with `?sculta=0` than with sculta (cause not found).
+
+## 2026-12-20: pass 4, a lower, grander view (9341d7b)
+- **Changed:** from orchestrator review 3: camera from 57 m to 47 m, eye 1.5 m, 19.5° up, lens 50°; tile motifs
+  scaled up and desaturated; gold environment with a dark courtyard rim; night facade floodlit; pleated chadors;
+  pale-bellied pigeons; grey dome pushed back. Log: `briefs/2026-12-20-progress-pass4.md`.
+- **Reviewed by:** orchestrator (`reviews/2026-12-19-orchestrator-review-3-19-dec-14-50-orchestrator-the-r.md`, the
+  brief); Codex (`reviews/2026-12-20-codex.md`, realism 5, accuracy 7)
+- **Left:** iwan muqarnas (sculta trial), people, clutter, night sky, tile variety: pass 5.
+
+## 2026-12-19: pass 3, owner round: majesty, real texts, sky, pigeons (9341d7b)
+- **Changed:** own sky (`sky.js`), own pigeons (`pigeons.js`), first real texts in OFL fonts (`fonts.js`, `texts.js`:
+  Maryam, Ya-Sin, the dome girdle's opening, the plaque), colours sampled from photos, hexagonal marble after c5,
+  arcade bays rewritten after c2, lantern kiosk on a white dome, four gabled cartouches. Log:
+  `briefs/2026-12-19-progress-pass3.md`; the later-polish list is `briefs/2026-12-19-later.md`.
+- **Reviewed by:** Codex (`reviews/2026-12-19-codex-3.md`, realism 5, accuracy 6); orchestrator
+  (`reviews/2026-12-19-orchestrator-review-3-19-dec-14-50-orchestrator-the-r.md`)
+- **Left:** "not majestic", fine blue-noise tiles, pale gold, black cut-out visitors: pass 4.
+
+## 2026-12-19: passes 1-2, the Enghelab courtyard by day and night (da0d6ec)
+- **Changed:** new place. 58 reference photos; courtyard 104.5 × 64.5 m from a site plan; arcades, iwan, dome,
+  minaret, other domes, Saqqakhaneh, reflecting floor and visitors modelled and measured against the best day and night
+  photos (pass 1). Pass 2, from orchestrator review 1: deep navy tiles varied bay to bay with strapwork and per-tile
+  glaze; gold with a sky environment; visitors rewritten; pavilion rebuilt; four-centred arch measured; minaret rebuilt;
+  slabs with wet patches; carpets; steel-lattice window bay; white dome with lantern. Logs:
+  `briefs/2026-12-19-progress-pass1.md`, `briefs/2026-12-19-progress-pass2.md`; brief `briefs/2026-12-20-task.md`.
+- **Reviewed by:** Codex (`reviews/2026-12-19-codex.md`, realism 4, accuracy 5; `reviews/2026-12-19-codex-2.md`,
+  realism 4, accuracy 6); orchestrator (`reviews/2026-12-19-orchestrator-review-1-19-dec-good-layout-and-frame-co.md`)
+- **Left:** the owner's 19 Dec round: more realistic and majestic, real texts, sky, pigeons (pass 3).

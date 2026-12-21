@@ -43,7 +43,9 @@ scene.add(crowd.group);
 | `variants` | 2 | fold variants per near geometry |
 | `skin` | palette's | list of sRGB skin tones |
 
-Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setLOD(camera), stats(), dispose() }`.
+Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setFill(r, g, b), setLOD(camera), stats(), dispose() }`.
+`setFill(r, g, b)` lights everyone a little in their own colours (0 by default): by night, the glow of lamps or lit
+paving round them, so dark clothes keep their shape instead of reading as cut-outs (e.g. `0.55, 0.47, 0.38` × the lamps).
 `people` are the records (position, rot, pose, outfit, colours); `stats()` gives `{ people, draws, tris, near }`.
 
 `makePerson({ body, outfit, pose, colors, lod, x, y, z, rot, scale, seed })` makes one (same return, plus `person`).

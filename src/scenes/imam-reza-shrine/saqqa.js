@@ -16,6 +16,15 @@ import { painter, rectPts, archPts, PAL } from './paint.js';
 import { facadeMaterial } from './arcade.js';
 import { FONTS } from './fonts.js';
 import { PLAQUE } from './texts.js';
+import { shared, nightHook } from './context.js';
+
+export const meta = {
+  id: 'imam-reza-shrine/saqqakhaneh', name: { fa: 'سقاخانهٔ طلا', en: 'Golden Saqqakhaneh (water pavilion)' },
+  kind: 'building', place: 'imam-reza-shrine', made: 'code',
+  size: { w: 9.2, d: 9.1, h: 12.2 },
+  sources: ['places/imam-reza-shrine/NOTES.md#saqqakhaneh', 'reference photos c1, c2, c5, c8 (SOURCES.md)'],
+  budget: { tris: 40000 },
+};
 
 export const SAQQA = { x: 10.9, z: 19, R: 3.9 };
 
@@ -204,4 +213,12 @@ export function saqqakhaneh(U, env, goldTex) {
     group: G, sprites: [glow],
     setNight(k) { colM.emissiveIntensity = 0.18 * k; innerM.emissiveIntensity = 0.9 * k; railM.emissive.setRGB(0.05, 0.16, 0.07).multiplyScalar(k); redM.emissiveIntensity = 1.4 * k; capM.emissiveIntensity = 0.6 * k; marble.emissiveIntensity = 0.45 * k; lampM.opacity = k; glow.material.opacity = 0.3 * k; ceilM.emissiveIntensity = 0.9 * k; },
   };
+}
+
+// the part: the pavilion in its place in the courtyard
+export function build(ctx) {
+  const { U, env, goldTex } = shared(ctx);
+  const S = saqqakhaneh(U, env, goldTex); S.group.name = meta.id;
+  S.group.userData.applyColors = nightHook(ctx, S.group, S.setNight);
+  return S.group;
 }

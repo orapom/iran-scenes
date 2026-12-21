@@ -160,16 +160,16 @@ const FRAG_COLOR = /* glsl */`
 `;
 
 export function peopleMaterial(far = false, shared = null) {
-  const uniforms = shared || { uTime: { value: 0 } };
+  const uniforms = shared || { uTime: { value: 0 }, uFill: { value: new Color(0, 0, 0) } };
   const m = far ? new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, side: DoubleSide })
     : new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, sheen: 1, sheenRoughness: 0.5, sheenColor: new Color(0.3, 0.3, 0.3), side: DoubleSide });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = uniforms.uTime; if (m.userData.pdata) sh.uniforms.uPData = m.userData.pdata;
+    sh.uniforms.uTime = uniforms.uTime; sh.uniforms.uFill = uniforms.uFill; if (m.userData.pdata) sh.uniforms.uPData = m.userData.pdata;
     sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <beginnormal_vertex>', VERT_NORMAL).replace('#include <begin_vertex>', VERT_BEGIN);
-    sh.fragmentShader = FRAG_HEAD + sh.fragmentShader
+    sh.fragmentShader = FRAG_HEAD + 'uniform vec3 uFill;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(vMisc.z, 0.18, gEye);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vMisc.x > 9.5 && vMisc.x < 10.5) totalEmissiveRadiance += vec3(0.42, 0.5, 0.62) * 0.55;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vMisc.x > 9.5 && vMisc.x < 10.5) totalEmissiveRadiance += vec3(0.42, 0.5, 0.62) * 0.55;\ntotalEmissiveRadiance += diffuseColor.rgb * uFill;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
   };
   m.customProgramCacheKey = () => (far ? 'people-far-v1' : 'people-v1');

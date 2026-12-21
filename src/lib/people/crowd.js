@@ -292,6 +292,8 @@ export function makePeople(opts = {}) {
   }
   return {
     group, people: recs, material: mat, update, applyColors,
+    // a light of their own colours by night, from lamps or lit paving round them (0 by default): setFill(r, g, b)
+    setFill(r, g, b) { mat.userData.uniforms.uFill.value.setRGB(r, g, b); },
     setLOD(cam) { camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
     stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (r.lod !== 'near') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => r.lod === 'near').length }; },
     dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); shadows?.material.dispose(); group.removeFromParent(); },

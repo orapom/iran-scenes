@@ -9,7 +9,15 @@
 // The sphere (radius 780) sits inside the shared star sphere (800) and outside the sun and moon (700), so it hides the
 // shared stars and gradient but not the sun, the moon or the drifting clouds.
 import { Mesh, SphereGeometry, ShaderMaterial, BackSide, Color, BufferGeometry, Float32BufferAttribute, Points } from 'three';
+import { Group, Vector3 } from 'three';
 import { rng } from '../../tex.js';
+import { shared } from './context.js';
+
+export const meta = {
+  id: 'imam-reza-shrine/sky', name: { fa: 'آسمان مشهد', en: 'Sky over the shrine' },
+  kind: 'sky', place: 'imam-reza-shrine', made: 'code',
+  sources: ['reference photos c2, c5, itto day, itto night (SOURCES.md)'],
+};
 
 export function shrineSky(sunDir, glowDir, noiseTex) {
   const mat = new ShaderMaterial({
@@ -86,4 +94,14 @@ export function shrineSky(sunDir, glowDir, noiseTex) {
       smat.uniforms.uNight.value = night; smat.uniforms.uPx.value = px; smat.uniforms.uT.value = t;
     },
   };
+}
+
+// the part: the sphere and its few stars, following the camera; setSun(dir) moves the sun's glow
+export function build(ctx) {
+  const { U, sunDir } = shared(ctx);
+  const SKY = shrineSky(sunDir, new Vector3(0, 0, -1), U.noise);
+  const G = new Group(); G.name = meta.id; for (const m of SKY.meshes) G.add(m);
+  G.userData.setSun = (d) => SKY.setSun(d);
+  G.userData.update = (t, dt, camera) => SKY.update(t, camera, U.uNight.value, ctx.renderer.getPixelRatio());
+  return G;
 }

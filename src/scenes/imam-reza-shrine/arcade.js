@@ -1,4 +1,5 @@
-// The south side of the Enghelab (Atiq) courtyard, either side of the gold iwan: a two-storey arcade dressed in
+// The arcades' kit (the things themselves: arcades.js, sill-plants.js, tomb-window.js): the bays and their niches,
+// the painted tile sheet, the tile material. The south side of the Enghelab (Atiq) courtyard, either side of the gold iwan: a two-storey arcade dressed in
 // Safavid tile, measured from the photos taken across the courtyard. Each bay (4.5 m) is a framed panel with a
 // pointed niche on each floor: below, a niche with a door or a lattice screen at the back and a small stalactite hood;
 // above, a deeper loggia niche with a pale stalactite hood, a small arched window and potted plants on its sill.
@@ -23,8 +24,8 @@ export const IW = 7.8;                    // half-width of the iwan's frame (pis
 export const SPEC = [7.8 + 4.5, 7.8 + 4.5 + 7.2];   // the wide bays: |x| from 12.3 to 19.5
 export const PITCH = 4.5;
 export const Y = { low: 4.75, band: 5.45, up: 10.9, top: 12.1 };
-const SX0 = -46.5, SW = 93, SH = 12.2;
-const WALL = 0.35;
+export const SX0 = -46.5, SW = 93, SH = 12.2;
+export const WALL = 0.35;
 
 // the bays, each { c, w, kind }
 export function bays() {
@@ -37,10 +38,10 @@ export function bays() {
   return L;
 }
 // the niche openings of a bay (in the front slab) and how deep each goes
-const UPW = 3.0, UP_SP = 8.6, UP_SH = 0.12, UP_D = 1.15;
-const LOW = 3.1, LOW_SP = 2.6, LOW_SH = 0.12, LOW_D = 0.85;
-const SPW = 5.0, SP_SP = 7.9, SP_SH = 0.05, SP_D = 1.6;
-function niches(b) {
+export const UPW = 3.0, UP_SP = 8.6, UP_SH = 0.12, UP_D = 1.15;
+export const LOW = 3.1, LOW_SP = 2.6, LOW_SH = 0.12, LOW_D = 0.85;
+export const SPW = 5.0, SP_SP = 7.9, SP_SH = 0.05, SP_D = 1.6;
+export function niches(b) {
   if (b.kind === 'bay') return [
     { pts: archPts(b.c - UPW / 2, b.c + UPW / 2, Y.band + 0.3, UP_SP, 12, UP_SH), d: UP_D, up: true },
     { pts: archPts(b.c - LOW / 2, b.c + LOW / 2, 0, LOW_SP, 12, LOW_SH), d: LOW_D, up: false },
@@ -52,7 +53,7 @@ function niches(b) {
 }
 
 // ---------------------------------------------------------------------------------------------- the painted sheet
-function paintSheet() {
+export function paintSheet() {
   const p = painter(8192, 1024, SW, SH, SX0, 4417);
   const { fill, stroke, arabesque, strap, fillet, frieze, muqarnas, lattice, frame, R, r, pick, a } = p;
   // the whole front first: fine navy arabesque, so nothing is ever bare
@@ -160,10 +161,10 @@ function paintSheet() {
 // ---------------------------------------------------------------------------------------------- geometry helpers
 const shapeOf = (pts) => { const s = new Shape(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; };
 const pathOf = (pts) => { const s = new Path(); s.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]); s.closePath(); return s; };
-function plate(outer, holes, z) { const s = shapeOf(outer); for (const h of holes) s.holes.push(pathOf(h)); const g = new ShapeGeometry(s); g.translate(0, 0, z); return g.toNonIndexed(); }
+export function plate(outer, holes, z) { const s = shapeOf(outer); for (const h of holes) s.holes.push(pathOf(h)); const g = new ShapeGeometry(s); g.translate(0, 0, z); return g.toNonIndexed(); }
 export const box = (xa, xb, ya, yb, za, zb) => { const g = new BoxGeometry(xb - xa, yb - ya, zb - za); g.translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2); return g.toNonIndexed(); };
 // the reveal of a niche: its outline swept back from the face to the niche's back, faces looking inward
-function reveal(pts, z0, z1) {
+export function reveal(pts, z0, z1) {
   const pos = [], nrm = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i], [bx, by] = pts[i + 1]; const dx = bx - ax, dy = by - ay, l = Math.hypot(dx, dy) || 1, nx = dy / l, ny = -dx / l;
@@ -173,131 +174,24 @@ function reveal(pts, z0, z1) {
   }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nrm, 3)); return g;
 }
-function planarUV(g) {
+export function planarUV(g) {
   const p = g.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) - SX0) / SW; uv[i * 2 + 1] = p.getY(i) / SH; }
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); return g;
 }
-function revealUV(g) { // around the reveal: u along x+y (the strap repeats), v across its depth
+export function revealUV(g) { // around the reveal: u along x+y (the strap repeats), v across its depth
   const p = g.attributes.position, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + p.getY(i)) / 1.2; uv[i * 2 + 1] = -p.getZ(i) / 1.2; }
   g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); return g;
 }
 
 // the reveals' tile: white and light-blue star-and-cross strapwork on navy (repeats every 1.2 m)
-function revealTexture() {
+export function revealTexture() {
   const p = painter(256, 256, 1.2, 1.2, 0, 77);
   p.strap(rectPts(0, 1.2, 0, 1.2), { s: 0.15, bg: '#2a376a', c1: '#6f84ac', c2: '#41728e', c3: '#b9c2d4' });
   const t = new CanvasTexture(p.ca); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t;
 }
 
-// ---------------------------------------------------------------------------------------------- the arcade
-export function arcade(U, env) {
-  const G = new Group();
-  const P = paintSheet();
-  const tex = (c, srgb) => { const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.wrapS = RepeatWrapping; return t; };
-  const map = tex(P.ca, true), dataT = tex(P.cd, false), nrm = tex(normalCanvas(P.cd, 2.2), false);
-
-  const front = [], backs = [], revs = [];
-  for (const s of [-1, 1]) {
-    const xa = s < 0 ? -HALF : IW, xb = s < 0 ? -IW : HALF;
-    const holes = [];
-    for (const b of bays()) if (b.s === s) for (const n of niches(b)) {
-      holes.push(n.pts);
-      backs.push(plate(n.pts, [], -WALL - n.d));
-      revs.push(reveal(n.pts, 0, -WALL - n.d));
-    }
-    front.push(plate(rectPts(xa, xb, 0, Y.top), holes, 0));
-    // the coping: a white moulding standing a little proud, and the flat roof behind
-    front.push(box(xa, xb, Y.top - 0.18, Y.top, -0.4, 0.12));
-  }
-  // the black stone piers of the wide bays
-  for (const b of bays()) if (b.kind !== 'bay') for (const sd of [-1, 1]) { const cx = b.c + sd * 2.775; front.push(box(cx - 0.33, cx + 0.33, 0, Y.band, -0.1, 0.22)); }
-  const geo = planarUV(mergeGeometries([...front, ...backs]));
-  const mat = facadeMaterial(map, nrm, dataT, U);
-  const m = new Mesh(geo, mat); m.castShadow = m.receiveShadow = true; G.add(m);
-
-  const rt = revealTexture();
-  const rmat = facadeMaterial(rt, null, null, U, 'reveal');
-  const rm = new Mesh(revealUV(mergeGeometries(revs)), rmat); rm.receiveShadow = true; G.add(rm);
-
-  // the flat roofs behind the parapet (plaster grey), with the upper rooms' boxes and the light poles
-  const roofMat = new MeshStandardMaterial({ color: 0xbdb9b0, roughness: 0.9 });
-  const roofs = [box(-HALF, -IW, Y.top - 0.6, Y.top - 0.2, -14, -0.4), box(IW, HALF, Y.top - 0.6, Y.top - 0.2, -14, -0.4)];
-  G.add(new Mesh(mergeGeometries(roofs), roofMat));
-
-  // potted plants on the upper sills: small round shrubs, three or four to a niche
-  const pots = [], leaves = [];
-  const dummy = new Object3D();
-  for (const b of bays()) if (b.kind === 'bay') for (let k = 0; k < 3; k++) {
-    const x = b.c - 0.85 + k * 0.85 + (k % 2 ? 0.06 : -0.04), z = -WALL - UP_D + 0.45;
-    pots.push([x, Y.band + 0.3, z]);
-  }
-  // individual planters (c7, c10): a round glazed pot each, and in it a leafy plant of several small clumps, darker and
-  // more varied than a single lump; not every pot the same plant
-  const shrubG = new IcosahedronGeometry(0.13, 1);
-  const shrubM = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
-  // by night the niche lamps behind light the plants (no black blobs on the sills)
-  shrubM.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.7, 0.75, 0.6);'); };
-  shrubM.customProgramCacheKey = () => 'irs-shrub';
-  const NC = 6, shrubs = new InstancedMesh(shrubG, shrubM, pots.length * NC);
-  const greens = [0x3e5f30, 0x4a6b36, 0x34522a, 0x587a3c, 0x2f4a2a, 0x6a7f3a].map((h) => new Color(h));
-  let n = 0;
-  pots.forEach(([x, y, z], pi) => {
-    const tall = (pi * 5) % 4 === 0, g0 = greens[(pi * 7) % greens.length];
-    for (let j = 0; j < NC; j++) {
-      const a2 = j / NC * 6.28 + pi, rr = j === 0 ? 0 : 0.1 + 0.03 * ((j * 3 + pi) % 3);
-      dummy.position.set(x + Math.cos(a2) * rr, y + 0.36 + (j === 0 ? (tall ? 0.32 : 0.16) : 0.06 + 0.05 * ((j + pi) % 3)), z + Math.sin(a2) * rr);
-      const sc = tall ? 1.1 : 0.9; dummy.scale.set(sc, sc * (tall && j === 0 ? 1.8 : 1.0), sc); dummy.rotation.set(j + pi, j * 0.7, 0); dummy.updateMatrix();
-      shrubs.setMatrixAt(n, dummy.matrix); shrubs.setColorAt(n, g0.clone().multiplyScalar(0.8 + 0.4 * ((j * 13 + pi) % 5) / 5)); n++;
-    }
-  });
-  shrubs.castShadow = true; G.add(shrubs);
-  const potM = new MeshStandardMaterial({ color: 0xb06a44, roughness: 0.45 });
-  const potGs = pots.map(([x, y, z], pi) => { const g = new CylinderGeometry(0.15, 0.11, 0.3, 10); g.translate(x, y + 0.15, z); if (pi % 3 === 0) potM.color.set(0xb06a44); return g.toNonIndexed(); });
-  G.add(new Mesh(mergeGeometries(potGs), potM));
-
-  // the fittings of the two wide bays' lower openings. Left, under the dome: the steel-lattice window of the tomb
-  // chamber (c12, c7), a gilded screen with three pointed arches of fine steel grille, green-lit behind at night.
-  // Right: a deep passage, dark by day, lamplit by night.
-  for (const b of bays()) if (b.kind !== 'bay') {
-    const steel = b.kind === 'window';
-    const fp = painter(512, 448, 4.9, 4.3, b.c - 2.45, steel ? 61 : 62);
-    if (steel) {
-      fp.fill(rectPts(b.c - 2.45, b.c + 2.45, 0, 4.3), '#ffffff', 0, 0.3, 0.7);
-      // gilded panelling with a lattice frieze over the arches
-      for (let x = b.c - 2.35; x < b.c + 2.3; x += 0.38) fp.stroke(rectPts(x, x + 0.3, 0.1, 0.5), '#9a8a5a', 0.02, 0.55);
-      fp.lattice(rectPts(b.c - 2.3, b.c + 2.3, 3.75, 4.2), { hole: '#3a3220', glow: 0.5, s: 0.14, bar: '#ffffff' });
-      for (let k = -1; k <= 1; k++) {
-        const cx = b.c + k * 1.55, ar = archPts(cx - 0.65, cx + 0.65, 0.6, 2.75, 12, 0.18);
-        fp.fill(archPts(cx - 0.75, cx + 0.75, 0.55, 2.75, 12, 0.18), '#e8dcc0', 0, 0.25, 0.75);
-        fp.fill(ar, '#1f3a2c', 1.0, 0.4, 0.3);
-        fp.a.save(); fp.path(fp.a, ar); fp.a.clip(); fp.d.save(); fp.path(fp.d, ar); fp.d.clip();
-        fp.a.strokeStyle = '#c8ccc8'; fp.d.strokeStyle = fp.data(0, 0.25, 0.7); fp.a.lineWidth = fp.d.lineWidth = 0.03 * fp.M;
-        for (const g of [fp.a, fp.d]) { g.beginPath(); for (let x = cx - 0.7; x <= cx + 0.7; x += 0.12) { g.moveTo(fp.X(x), fp.Y(0.6)); g.lineTo(fp.X(x), fp.Y(3.6)); } for (let y = 0.6; y <= 3.6; y += 0.12) { g.moveTo(fp.X(cx - 0.7), fp.Y(y)); g.lineTo(fp.X(cx + 0.7), fp.Y(y)); } g.stroke(); }
-        fp.a.restore(); fp.d.restore();
-        fp.stroke(ar, '#8a7a4a', 0.05, 0.75);
-      }
-      const ft = (c, srgb) => { const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
-      const greenGlow = { value: new Color(0.55, 1.0, 0.7) };
-      const fm = goldMaterial(U, { map: ft(fp.ca, true), normalMap: ft(normalCanvas(fp.cd, 2), false) }, env, { key: 'gold-fit-window', data: ft(fp.cd, false), glowCol: new Color(0.45, 1.0, 0.6), rough: 0.2, flood: 1.4, floodY: new Vector3(0, 6, 0.3) });
-      void greenGlow;
-      const pg = new PlaneGeometry(4.9, 4.3); pg.translate(b.c, 2.15, -WALL - 0.7 + 0.03);
-      const mm = new Mesh(pg, fm); mm.receiveShadow = true; G.add(mm);
-    } else {
-      fp.fill(rectPts(b.c - 2.45, b.c + 2.45, 0, 4.3), '#23262e', 0.25, 0.7, 0.5);
-      fp.muqarnas(archPts(b.c - 2.45, b.c + 2.45, 3.3, 3.9, 12, 0.1), { rows: 3, base: 3.3, cell: '#3c4a7a', line: '#9fb0d0', shade: '10,15,40', glow: 0.5, dots: false });
-      fp.fill(archPts(b.c - 1.2, b.c + 1.2, 0, 2.6, 12, 0.18), '#0f1116', 0.9, 0.8, 0.3);
-      fp.fill(archPts(b.c - 0.6, b.c + 0.6, 0, 2.0, 12, 0.18), '#5a4a32', 1.0, 0.6, 0.3);
-      const t = new CanvasTexture(fp.ca); t.colorSpace = SRGBColorSpace; t.anisotropy = 8;
-      const pm = facadeMaterial(t, null, new CanvasTexture(fp.cd), U, 'passage');
-      const pg = new PlaneGeometry(4.9, 4.3); pg.translate(b.c, 2.15, -WALL - 0.7 + 0.03);
-      G.add(new Mesh(pg, pm));
-    }
-  }
-
-  return { group: G, mat, rmat, sheet: P };
-}
 
 // The tile material: the painted sheet with its relief and roughness; recesses see less sky; at night the niche backs
 // glow (lamps inside them light the white hoods and the lattices), and there is a low warm wash from the courtyard
@@ -359,3 +253,4 @@ export function facadeMaterial(map, normalMap, dataT, U, key = 'arc') {
   m.customProgramCacheKey = () => 'irs-facade-' + key;
   return m;
 }
+export const texOf = (c, srgb) => { const t = new CanvasTexture(c); if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.wrapS = RepeatWrapping; return t; };
