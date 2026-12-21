@@ -31,7 +31,9 @@ const R0 = mulberry(4471);
 const COURSES = []; for (let y = 0; y < 13; ) { const h = 0.47 + (R0() - 0.5) * 0.1; COURSES.push([y, h]); y += h; }
 let kSH = 0; for (let k = 0; k < COURSES.length; k++) if (Math.abs(COURSES[k][0] - 7.2) < Math.abs(COURSES[kSH][0] - 7.2)) kSH = k;
 const SH = COURSES[kSH][0];
-const GSTEPS = 8, GW0 = 4.6, GSTEP = 0.46;   // the gable: eight courses, base half width 4.6 m, each 0.46 m in (top ~2.2 m wide, f272)
+// the gable: six courses over the shoulder, each ~0.6 m in, the top ~4.4 m wide (b044, f203: ~6 steps outside;
+// f272, b078, b066: a broad top with two stumps, 3-5 courses showing over the side walls from inside)
+const GSTEPS = 5, GSTEP = 0.6, GW0 = 2.2 + (GSTEPS - 1) * GSTEP;
 const gableTop = (u) => { let y = SH; for (let j = 0; j < GSTEPS; j++) if (Math.abs(u) <= GW0 - j * GSTEP) y = COURSES[kSH + j][0] + COURSES[kSH + j][1]; return y; };
 const GTOP = gableTop(0);
 // the shoulder, broken in places: slow dips of up to ~1.4 m, a course or two missing here and there (b024, f340)
@@ -40,16 +42,29 @@ const brokenTop = (u, k) => { const d = Math.max(0, vn(u * 0.22 + 3, k) - 0.58) 
 // (b009: the mass stands ~1 m over the gable's top step just beside it, the capital's block lifted on its neck, then
 // falls steeply to the shoulder)
 const RPEAK = 1.05;
-const rubbleTop = (u) => { const t = Math.min(1, Math.max(0, (u - 1.5) / 2.6)), rise = Math.max(0, 1 - Math.abs(u - RPEAK) / 1.1);
-  return SH - 0.2 + (GTOP - SH + 0.2) * (1 - Math.pow(t, 1.8)) + 0.9 * rise * rise * (3 - 2 * rise) + (vn(u * 2.1, 9) - 0.5) * 0.45; };
+const rubbleTop = (u) => { const t = Math.min(1, Math.max(0, (u - 1.4) / 1.9)), rise = Math.max(0, 1 - Math.abs(u - RPEAK) / 1.0);
+  return SH - 0.2 + (GTOP - SH + 0.2) * (1 - Math.pow(t, 1.3)) + 0.55 * rise * rise * (3 - 2 * rise) + (vn(u * 2.1, 9) - 0.5) * 0.4; };
+// NW of the gable the outer face is broken down in the gable's own steps, a course per ~0.6 m, to three courses over
+// the walk, and stays low to the W corner (b044, f203, f188, b009); the NW face's outer end rises back from there
+const LOWK = COURSES.findIndex(([y0]) => y0 > TPIT.walk + 1.3);
+const stepDown = (d) => COURSES[Math.max(LOWK, kSH - 1 - Math.floor(d / GSTEP))][0] + COURSES[Math.max(LOWK, kSH - 1 - Math.floor(d / GSTEP))][1];
 // each wall's top along its own length (u runs along z for the NE/SW walls, along x for the NW/SE walls)
 // (one gable, on the SW wall: no photo shows a second; its court face is whole (f272, b078), its outer face broken)
 const WALLS = {
   ne: (u) => brokenTop(u, 1),
   swIn: (u) => (Math.abs(u) <= GW0 ? gableTop(u) : brokenTop(u, 2)),
-  sw: (u) => (u > 0.3 && u < GW0 ? SH : Math.abs(u) <= GW0 ? gableTop(u) : brokenTop(u, 2)),
+  sw: (u) => (u > 0.3 && u < GW0 ? SH : Math.abs(u) <= GW0 ? gableTop(u) : u < -GW0 ? Math.min(brokenTop(u, 2), stepDown(-GW0 - u)) : brokenTop(u, 2)),
   se: (u) => brokenTop(u, 3),
   nw: (u) => brokenTop(u, 4),
+  nwOut: (u) => Math.min(brokenTop(u, 4), u < -IN + 1 ? stepDown(Math.max(0, 3.6 - (u + IN + WT))) : 99),
+};
+
+// the top of the wall's core at a point: side 0-3 (ne sw se nw), u along it, across from the court's centre
+const topAt = (side, u, across) => {
+  if (side === 1 && u > 0.3 && u < GW0 + 0.3) return Math.max(SH, rubbleTop(u)) - 0.04;
+  if (side === 1) return (across > IN + WT * 0.45 ? Math.min(WALLS.swIn(u), WALLS.sw(u)) : WALLS.swIn(u)) - 0.2;
+  if (side === 3) return (across > IN + WT * 0.45 ? Math.min(WALLS.nw(u), WALLS.nwOut(u)) : WALLS.nw(u)) - 0.2;
+  return WALLS[['ne', 'sw', 'se', 'nw'][side]](u) - 0.2;
 };
 
 // ---- the shade of the court's walls on its floor and on the opposite walls (points in the temple's frame)
@@ -185,7 +200,17 @@ function layFace(F, o) {
         // a block whose face has spalled off: set back 8-18 cm, rough and darker (f272, b088)
         const lost = o.lost && y0 > (o.base ?? 0) + 1.5 && r() < o.lost * (0.4 + hi);
         if (lost) { pr = -0.05 - r() * 0.1; c0 = mix(c0, [0.66, 0.64, 0.6], 0.2); }
-        block(F, u + jl, u + L - jl, y0 + jv, y1 - jv, d, pr, c0, { rnd: r, shade: o.shade, chip: lost ? 0.8 : (o.chip ?? 0.08) + hi * 0.15, sides: o.sides, rough: lost ? 0.9 : rough, vgrad: o.vgrad });
+        const bo = { rnd: r, shade: o.shade, chip: lost ? 0.8 : (o.chip ?? 0.08) + hi * 0.15, sides: o.sides, rough: lost ? 0.9 : rough, vgrad: o.vgrad };
+        // higher up the blocks sit out of line (set a little low or high, proud or back) and some courses are made of
+        // two lower rows of small blocks, so the course lines break (f272, f340, b042)
+        const va = y0 + jv + r() * 0.03 * hi, vb = y1 - jv - r() * 0.05 * hi; pr += (r() - 0.5) * 0.045 * hi;
+        if (!lost && hi > 0.25 && h > 0.36 && L > 0.5 && r() < 0.04 + hi * 0.14) {
+          const ym = y0 + h * (0.4 + r() * 0.2), L2 = L * (0.3 + r() * 0.4);
+          block(F, u + jl, u + L - jl, va, ym - jv * 0.7, d, pr, c0, bo);
+          const p2 = pr + (r() - 0.5) * 0.03;
+          block(F, u + jl, u + L2 - jl, ym + jv * 0.7, vb, d, p2, o.colour(u, y0, k, r), bo);
+          block(F, u + L2 + jl, u + L - jl, ym + jv * 0.7, vb - r() * 0.03, d, p2 + (r() - 0.5) * 0.03, o.colour(u, y0, k, r), bo);
+        } else block(F, u + jl, u + L - jl, va, vb, d, pr, c0, bo);
         u += L;
       }
     }
@@ -266,7 +291,7 @@ export function temple(mat) {
   const OD = 0.6, lowOut = (u) => TER - 0.45;
   const outer = [
     [frame([OUT, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]), WALLS.ne, 0], [frame([-OUT, 0, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0]), WALLS.sw, 0],
-    [frame([0, 0, OUT], [1, 0, 0], [0, 1, 0], [0, 0, 1]), WALLS.se, 1], [frame([0, 0, -OUT], [1, 0, 0], [0, 1, 0], [0, 0, -1]), WALLS.nw, 1],
+    [frame([0, 0, OUT], [1, 0, 0], [0, 1, 0], [0, 0, 1]), WALLS.se, 1], [frame([0, 0, -OUT], [1, 0, 0], [0, 1, 0], [0, 0, -1]), WALLS.nwOut, 1],
   ];
   const STAIR = { x0: 2.0, x1: 9.0, z0: OUT, z1: OUT + 1.4, door: [2.45, 3.6], dh: 2.25 };
   for (const [F, top, par] of outer) {
@@ -280,7 +305,8 @@ export function temple(mat) {
   }
   // ---- the cores between the faces: their tops a little under the faces' and rough (b066); the SW gable's broken
   // half shows its rubble core, sloping from the top down to the shoulder (b009, b044, f203)
-  const coreC = [0.6, 0.57, 0.5], seg = 0.4;
+  const coreC = [0.5, 0.47, 0.41], seg = 0.4;
+  const coreTint = () => mix(coreC, [0.62, 0.58, 0.5], r() * 0.6);   // rubble and earth under the lost facing, darker (b066, b024)
   for (let u = -OUT; u < OUT - 1e-6; u += seg) {
     const um = u + seg / 2;
     for (const [key, sgn] of [['ne', 1], ['sw', -1]]) {
@@ -288,42 +314,58 @@ export function temple(mat) {
       let xa = sgn > 0 ? IN + 0.3 : -OUT + 0.35; const xb = sgn > 0 ? OUT - 0.35 : -IN - 0.3;
       if (key === 'sw' && um > 0.3 && um < GW0 + 0.3) {   // the rubble mass over the shoulder, standing out to the old face
         const rt = Math.max(SH, rubbleTop(um));
-        box(-OUT - 0.05 + r() * 0.2, SH - 0.25, u, xb, rt, u + seg, mix([0.46, 0.45, 0.41], [0.62, 0.59, 0.53], r()), 'pxnxpypznz');
+        box(-OUT - 0.05 + r() * 0.2, SH - 0.25, u, xb, rt, u + seg, mix([0.36, 0.35, 0.32], [0.52, 0.5, 0.45], r()), 'pxnxpypznz');
       }
-      else if (key === 'sw') t = WALLS.swIn(um) - 0.18 - r() * 0.12;
-      box(xa, TER - 0.5, u, xb, t, u + seg, mix(coreC, [0.7, 0.66, 0.58], r() * 0.6), 'pxnxpypznz');
+      else if (key === 'sw') {   // inner half at the court face's top, outer half down with the broken outer face
+        t = WALLS.swIn(um) - 0.18 - r() * 0.12; const to = Math.min(t, WALLS.sw(um) - 0.18 - r() * 0.12), xm = -IN - WT * 0.45;
+        if (to < t - 0.1) { box(xa, TER - 0.5, u, xm, to, u + seg, coreTint(), 'pxnxpypznz'); xa = xm; }
+      }
+      box(xa, TER - 0.5, u, xb, t, u + seg, coreTint(), 'pxnxpypznz');
     }
     if (um > -IN && um < IN) for (const [key, sgn] of [['se', 1], ['nw', -1]]) {
       const t = WALLS[key](um) - 0.18 - r() * 0.12;
-      const za = sgn > 0 ? IN + 0.3 : -OUT + 0.35, zb = sgn > 0 ? OUT - 0.35 : -IN - 0.3;
-      box(u, TER - 0.5, za, u + seg, t, zb, mix(coreC, [0.7, 0.66, 0.58], r() * 0.6), 'pxnxpypznz');
+      let za = sgn > 0 ? IN + 0.3 : -OUT + 0.35; const zb = sgn > 0 ? OUT - 0.35 : -IN - 0.3;
+      if (key === 'nw') { const to = Math.min(t, WALLS.nwOut(um) - 0.18 - r() * 0.12), zm = -IN - WT * 0.45;
+        if (to < t - 0.1) { box(u, TER - 0.5, za, u + seg, to, zm, coreTint(), 'pxnxpypznz'); za = zm; } }
+      box(u, TER - 0.5, za, u + seg, t, zb, coreTint(), 'pxnxpypznz');
     }
   }
-  // the wall tops: worn slabs over part of the core (most gone, b066)
-  const topF = (x, z) => frame([x, 0, z], [1, 0, 0], [0, 0, 1], [0, 1, 0]);
-  for (let i = 0; i < 70; i++) {
-    const side = Math.floor(r() * 4), along = (r() * 2 - 1) * (side < 2 ? OUT - 0.8 : IN - 0.5), across = IN + 0.4 + r() * (WT - 0.8);
-    const x = side === 0 ? across : side === 1 ? -across : along, z = side < 2 ? along : side === 2 ? across : -across;
-    const key = ['ne', 'sw', 'se', 'nw'][side], u = side < 2 ? z : x;
-    if (key === 'sw' && u > 0.2 && u < GW0 + 0.4) continue;
-    if (Math.abs(u) < GW0 + 0.3 && side < 2) continue;
-    const t = WALLS[key](u) - 0.2, L = 0.5 + r() * 0.7, W = 0.4 + r() * 0.5;
-    block(topF(x, z), -L / 2, L / 2, -W / 2, W / 2, 0.25, t + 0.06, mix(tone(r), GREY, 0.3), { rnd: r, chip: 0.3 });
-  }
-  // the rubble core's stones: on its sloping top and its two broken faces
-  // (each stone turned and tipped its own way, lumpy, grey and lichened: b009, b044, f203)
+  // a rough stone of the rubble core: turned and tipped its own way, lumpy, grey and lichened (b009, b044, f203)
   const RV = new Vector3();
+  const stone = (x, y, z, N0, s1, s2, s3, c) => {
+    const N = N0.clone().add(RV.set(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.9)).normalize();
+    const U = new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).cross(N).normalize(), V = new Vector3().crossVectors(N, U);
+    block({ O: new Vector3(x, y, z), U, V, N }, -s1 / 2, s1 / 2, -s2 / 2, s2 / 2, s3, s3 * 0.45, c, { rnd: r, chip: 0.8, ch: 0.045, rough: 1.0 });
+  };
+  const UP = new Vector3(0, 1, 0);
+  const topF = (x, z) => frame([x, 0, z], [1, 0, 0], [0, 0, 1], [0, 1, 0]);
+  // the wall tops: the facing slabs mostly gone; rough rubble and earth, a few broken blocks tipped on it (b066, b024, b009)
+  const posOn = (side, along, across) => [side === 0 ? across : side === 1 ? -across : along, side < 2 ? along : side === 2 ? across : -across];
+  for (let i = 0; i < 340; i++) {
+    const side = Math.floor(r() * 4), along = (r() * 2 - 1) * (side < 2 ? OUT - 0.4 : IN + 0.2), across = IN + 0.35 + r() * (WT - 0.7);
+    if (side === 1 && along > 0.3 && along < GW0 + 0.3) continue;   // the rubble mass has its own
+    const [x, z] = posOn(side, along, across), t = topAt(side, along, across);
+    const c = mix(tone(r), r() < 0.45 ? [0.46, 0.45, 0.41] : [0.6, 0.57, 0.5], 0.45 + r() * 0.45);
+    const k = r() < 0.12 ? 1.8 : 1;   // now and then a bigger broken block
+    stone(x, t - 0.03, z, UP, (0.2 + r() * 0.36) * k, (0.16 + r() * 0.28) * k, (0.1 + r() * 0.14) * k, c);   // bedded in the earth, low
+  }
+  // the rubble core's stones: on its sloping top and its two broken faces, coarser and darker than the facing (b044, f244)
   for (let i = 0; i < 640; i++) {
     const u = 0.3 + r() * (GW0 + 0.1), t = Math.max(SH, rubbleTop(u));
     const onTop = r() < 0.4;
     const x = onTop ? -OUT + 0.1 + r() * (WT - 0.6) : -OUT + 0.06 - r() * 0.12, y = onTop ? t - 0.04 : SH - 0.3 + r() * Math.max(0.1, t - SH + 0.2);
-    const s1 = 0.16 + r() * 0.38, s2 = 0.12 + r() * 0.28, s3 = 0.14 + r() * 0.24;
-    const N0 = onTop ? new Vector3(0, 1, 0) : new Vector3(-1, 0, 0);
-    const N = N0.clone().add(RV.set(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(0.9)).normalize();
-    const U = new Vector3(r() - 0.5, r() - 0.5, r() - 0.5).cross(N).normalize(), V = new Vector3().crossVectors(N, U);
-    const F = { O: new Vector3(x, y, u), U, V, N };
-    const c = mix(tone(r), r() < 0.5 ? [0.5, 0.49, 0.45] : [0.64, 0.61, 0.55], 0.6 + r() * 0.35);   // grey, lichened (b009)
-    block(F, -s1 / 2, s1 / 2, -s2 / 2, s2 / 2, s3, s3 * 0.45, c, { rnd: r, chip: 0.8, ch: 0.045, rough: 1.0 });
+    const c = mix(tone(r), r() < 0.6 ? [0.4, 0.39, 0.35] : [0.56, 0.53, 0.47], 0.7 + r() * 0.28);
+    stone(x, y, u, onTop ? UP : new Vector3(-1, 0, 0), 0.18 + r() * 0.42, 0.13 + r() * 0.3, 0.14 + r() * 0.26, c);
+  }
+  // the block on the rubble's top: a squarish stone ~1.3 x 0.9 m, 0.75 m high, lifted on a narrow neck of mortared
+  // rubble, tipped a little (b009, b044, f203, f188); the gable's top on the court side keeps two worn stumps (f272, b078)
+  const tipF = (x, y, z, a, tx, tz) => { const F = frame([x, y, z], [Math.cos(a), tx, Math.sin(a)], [-Math.sin(a), tz, Math.cos(a)], [0, 1, 0]);
+    F.U.normalize(); F.V.normalize(); F.N.crossVectors(F.V, F.U).normalize(); if (F.N.y < 0) F.N.negate(); F.V.crossVectors(F.N, F.U).normalize(); return F; };
+  { const xc = -IN - WT * 0.55, rt = rubbleTop(RPEAK) - 0.08;
+    for (let i = 0; i < 14; i++) stone(xc + (r() - 0.5) * 0.5, rt - 0.2 + i * 0.03, RPEAK + (r() - 0.5) * 0.35, UP, 0.3 + r() * 0.2, 0.25 + r() * 0.15, 0.2, mix(tone(r), [0.44, 0.43, 0.39], 0.7));
+    const ny = rt + 0.22;
+    block(tipF(xc, 0, RPEAK, Math.PI / 2 + 0.08, 0.05, -0.04), -0.66, 0.66, -0.46, 0.46, 0.78, ny + 0.78, mix(tone(r), [0.86, 0.84, 0.78], 0.3), { rnd: r, chip: 0.5, rough: 0.9, ch: 0.05 });
+    block(tipF(-IN - 0.75, 0, 0.55, Math.PI / 2 - 0.1, 0.03, 0.02), -0.3, 0.3, -0.3, 0.3, 0.7, GTOP + 0.62, mix(tone(r), GREY, 0.35), { rnd: r, chip: 0.7, rough: 1.0, ch: 0.06 });
   }
   // ---- the court's floor: a low bench round the wall foot, a raised band of slabs, the field of paving (f104, b088)
   const flC = (rr) => { let c = mix(tone(rr), [0.87, 0.85, 0.8], 0.45); if (rr() < 0.1) c = mix(c, [0.62, 0.59, 0.52], 0.3 + rr() * 0.2); return c; };   // a few stained slabs (b066, f104)
@@ -409,8 +451,8 @@ export function temple(mat) {
   const doorG = scultaGeometry('door', { aoMin: 0.4, tint: [1.0, 0.97, 0.91] });
   for (const [F] of inner) place(doorG, F, 0, DOOR.y, 0);
   const bullG = scultaGeometry('bull', { aoMin: 0.3, aoPow: 1.4, tint: [0.78, 0.75, 0.7] });
-  // b009: the block on the rubble's top reads ~1.3 m long, lifted clear of the mass (scaled 1.3 from the carved size)
-  place(bullG.clone().scale(1.3, 1.3, 1.3), frame([-IN - WT / 2, 0, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0]), RPEAK, rubbleTop(RPEAK) - 0.12, 0.05, 0.12);
+  // the worn bull fragment as the second stump on the gable's top, court side (f272, b078, b066)
+  place(bullG.clone().scale(0.8, 0.8, 0.8), frame([-IN - WT * 0.3, 0, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0]), -0.95, GTOP - 0.05, 0, 0.2);
   M.identity();
 
   G.add(plants(r));
@@ -433,11 +475,10 @@ function plants(r) {
     }
   };
   const green = [0.3, 0.42, 0.16], dry = [0.62, 0.56, 0.34];
-  for (let i = 0; i < 160; i++) {   // the tops
+  for (let i = 0; i < 240; i++) {   // the tops
     const side = Math.floor(r() * 4), along = (r() * 2 - 1) * (side < 2 ? OUT - 0.3 : IN), across = IN + 0.3 + r() * (WT - 0.6);
     const x = side === 0 ? across : side === 1 ? -across : along, z = side < 2 ? along : side === 2 ? across : -across;
-    const u = side < 2 ? z : x; let t = WALLS[['ne', 'sw', 'se', 'nw'][side]](u) - 0.2;
-    if (side === 1 && u > 0.3 && u < GW0 + 0.3) t = rubbleTop(u);
+    const u = side < 2 ? z : x, t = topAt(side, u, across) + 0.04;
     tuft(x, t, z, 0.16 + r() * 0.22, r() < 0.6 ? green : dry);
   }
   // caper bushes rooted in the court walls' upper joints: dense clumps of small round leaves 0.5-1.1 m across,
