@@ -91,6 +91,14 @@ publish it as its own commit so other sessions can pull it; never leave a scene 
 ### Codex review every pass (owner, 22 Dec 2026)
 Every pass of every scene starts with a Codex review of the latest version, model gpt-6.3-astra (`tools/work/codex-review.sh <id>`), checked against the photos. If Codex is unavailable, skip it and note "Codex: unavailable" in the CHANGELOG; the next pass must try again.
 
+### Publish as you go (owner, 22 Dec 2026, binding on every session)
+Everything goes live as soon as it is made: each part, each pass, each shared-library change. After a part builds and
+you have checked it (day and night, desktop and phone, console clean, frame budget), publish it at once with
+`zsh tools/work/publish-part.sh <id> "<Place>: <what this part added>" [shared files you changed]`: it puts only that
+scene's files (and the files you name) on top of origin/main, adds the place and its loader if new, builds the whole
+site and pushes, one publish at a time. Publish a part once it is at least as good as what is live; never batch work
+for later. Outside contributors open a pull request instead.
+
 ## Adding a place
 1. Make `places/<id>/` from `places/_template/` (see the standards above). Write `src/scenes/<id>.js` (and a folder `src/scenes/<id>/` for its parts). Copy patterns from the built scenes:
    terrain and meadow (`damavand/`), architecture with lit stone (`persepolis/`), village, forest and mist (`masuleh/`).
