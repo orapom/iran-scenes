@@ -1,0 +1,397 @@
+// One bird's mesh from its species (species.js), in two poses that share every vertex:
+//   position / normal    in flight: wings spread flat, legs tucked or trailing, neck as it is carried in the air, tail fanned
+//   aRest / aRestN       at rest: wings folded on the flanks, standing on its legs, neck up, tail closed, body pitched
+// The vertex shader (material.js) beats and folds the wings, swings the legs and bends the neck between and on top of these.
+// Per vertex also: color (top) and aCol2 (underside of wings and tail: the shader picks by the face seen), aPart
+// (x: wing side ±1, y: leg side × 0..1 from hip to foot, z: neck weight 0..1 (1 on the head), w: 1 on the head) and
+// aWing (s, v, 1 on wings: for the feather lines).
+// Origin: the point between the feet at rest (the ground); +z forward, +y up. Sizes are real, in metres.
+import { BufferGeometry, Float32BufferAttribute, Color, SRGBColorSpace } from 'three';
+
+const TAU = Math.PI * 2;
+const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const hash = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+export function birdGeometry(sp, paint, lod = 'near') {
+  const near = lod === 'near';
+  const { body: Bd, neck: Nk, head: Hd, bill: Bl, tail: Tl, legs: Lg, wing: Wg } = sp;
+  const { len, w, h } = Bd;
+
+  // ---- frames: body frame → flight (lifted) and rest (pitched about the hip, then lifted)
+  const Nb = [0, h * 0.5, len * 0.36];            // neck base
+  const S = [w * 0.6, h * 0.42, len * 0.14];      // right shoulder
+  const T = [0, h * 0.14, -len * 0.47];           // tail base
+  const Hb = [w * 0.42, -h * 0.5, -len * 0.04];   // right hip
+  const pa = Lg.pitch || 0, cpa = Math.cos(pa), spa = Math.sin(pa);
+  const pitch = (p) => { const y = p[1] - Hb[1], z = p[2] - Hb[2]; return [p[0], Hb[1] + y * cpa + z * spa, Hb[2] - y * spa + z * cpa]; };
+  // leg reach: the foot under the hip (a little forward), knees (ankles) bent by `crouch`
+  const reach = (Lg.tibia + Lg.tarsus) * Lg.crouch;
+  const footDz = Lg.tibia * 0.12, drop = Math.sqrt(Math.max(1e-6, reach * reach - footDz * footDz));
+  const hb = drop - Hb[1];                        // body centre height at rest
+  const F = (p) => [p[0], p[1] + hb, p[2]];
+  const R = (p) => { const q = pitch(p); return [q[0], q[1] + hb, q[2]]; };
+  // Rest positions are stored unpitched (except the legs): the shader pitches the body by `rest`, so wings folded in flight
+  // (bounding flight) lie along the flying body and at rest along the raised one.
+  const hy = Hb[1] + hb, hz = Hb[2];
+  const unpitch = (p) => { const y = p[1] - hy, z = p[2] - hz; return [p[0], hy + y * cpa - z * spa, hz + y * spa + z * cpa]; };
+
+  // ---- the vertex store
+  const PF = [], PR = [], C1 = [], C2 = [], PT = [], WG = [], idx = [];
+  const col = new Color();
+  const toLin = (c) => { if (typeof c === 'string') col.set(c); else col.setRGB(c[0], c[1], c[2], SRGBColorSpace); return [col.r, col.g, col.b]; };
+  let nv = 0;
+  function vert(pf, pr, part, q, partU, pt = [0, 0, 0, 0], wg = [0, 0, 0], bodyP = pf) {
+    q.n = hash(nv); q.p = bodyP;
+    const a = toLin(paint(part, q)), b = partU ? toLin(paint(partU, q)) : a;
+    if (pt[1] === 0) pr = unpitch(pr);
+    PF.push(pf[0], pf[1], pf[2]); PR.push(pr[0], pr[1], pr[2]); C1.push(...a); C2.push(...b); PT.push(...pt); WG.push(...wg);
+    return nv++;
+  }
+  const quad = (a, b, c, d) => idx.push(a, b, c, b, d, c);   // a b / c d, counter-clockwise seen from the front
+
+  // ---- the trunk: an egg lofted along z, closed at both ends
+  const prof = (t) => Math.max(0.12, Math.pow(Math.sin(Math.PI * Math.min(0.985, Math.max(0.015, Math.pow(t, 0.85)))), 0.55));
+  const yc = (t) => h * 0.08 * (t - 0.5);
+  const z0 = -len * 0.5, z1 = len * 0.5;
+  const tAt = (z) => (z - z0) / (z1 - z0);
+  const bodyX = (z, y) => { const t = tAt(z); if (t < 0 || t > 1) return w * 0.22; const p = prof(t), yy = (y - yc(t)) / (h * p); return Math.max(w * 0.18, w * p * Math.sqrt(Math.max(0, 1 - yy * yy))); };
+  const bodyTop = (z) => { const t = tAt(z); if (t < 0) return T[1] + h * 0.18; if (t > 1) return yc(1) + h * 0.2; return yc(t) + h * prof(t) * 0.92; };
+  {
+    const nR = near ? 14 : 5, M = near ? 16 : 6, rings = [];
+    for (let i = 0; i < nR; i++) {
+      const t = (i + 0.5) / nR, p = prof(t), z = z0 + t * (z1 - z0), ring = [];
+      for (let j = 0; j < M; j++) {
+        const th = (j / M) * TAU, cs = Math.cos(th), sn = Math.sin(th);
+        const P = [w * p * cs, yc(t) + h * p * sn * (sn < 0 ? 0.94 : 1), z];
+        ring.push(vert(F(P), R(P), 'body', { t, up: sn, lat: cs }, null, [0, 0, 0, 0], [0, 0, 0], P));
+      }
+      rings.push(ring);
+    }
+    for (let i = 0; i < nR - 1; i++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; quad(rings[i][j], rings[i][j2], rings[i + 1][j], rings[i + 1][j2]); }
+    const rear = [0, yc(0) + h * 0.02, z0 - len * 0.01], front = [0, yc(1), z1 + len * 0.01];
+    const a = vert(F(rear), R(rear), 'body', { t: 0, up: 0, lat: 0 }, null, [0, 0, 0, 0], [0, 0, 0], rear), b = vert(F(front), R(front), 'body', { t: 1, up: 0, lat: 0 }, null, [0, 0, 0, 0], [0, 0, 0], front);
+    for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; idx.push(a, rings[0][j2], rings[0][j]); idx.push(b, rings[nR - 1][j], rings[nR - 1][j2]); }
+  }
+
+  // ---- the neck: a tube along a Bezier from the neck base to the head, its own curve in each pose
+  const bez = (P0, c, u) => {
+    const P1 = [0, P0[1] + c[0][0], P0[2] + c[0][1]], P2 = [0, P0[1] + c[1][0], P0[2] + c[1][1]], P3 = [0, P0[1] + c[2][0], P0[2] + c[2][1]];
+    const k = 1 - u, a = k * k * k, b = 3 * k * k * u, cc = 3 * k * u * u, d = u * u * u;
+    return [0, a * P0[1] + b * P1[1] + cc * P2[1] + d * P3[1], a * P0[2] + b * P1[2] + cc * P2[2] + d * P3[2]];
+  };
+  const NbF = F(Nb), NbR = R(Nb);
+  const headF = bez(NbF, Nk.fly, 1), headR = bez(NbR, Nk.rest, 1);
+  {
+    const K = near ? Math.max(4, Math.min(12, Math.round(Nk.len / 0.03) + 3)) : 3, M = near ? 10 : 4, rings = [];
+    const hr = Math.min(Hd.r[0], Hd.r[1]) * 0.72;
+    for (let i = 0; i <= K; i++) {
+      const u = i / K, rr = Nk.r * (1 - u) + hr * u, ring = [];
+      const frame = (P0, c) => {
+        const p = bez(P0, c, u), p2 = bez(P0, c, Math.min(1, u + 0.02)), p1 = bez(P0, c, Math.max(0, u - 0.02));
+        let ty = p2[1] - p1[1], tz = p2[2] - p1[2]; const l = Math.hypot(ty, tz) || 1; ty /= l; tz /= l;
+        return { p, up: [0, tz, -ty] };    // T × X: the ring's "up" (back of the neck when it is upright)
+      };
+      const fF = frame(NbF, Nk.fly), fR = frame(NbR, Nk.rest);
+      for (let j = 0; j < M; j++) {
+        const th = (j / M) * TAU, cs = Math.cos(th), sn = Math.sin(th);
+        const off = (fr) => [rr * 0.92 * cs, fr.p[1] + fr.up[1] * rr * sn, fr.p[2] + fr.up[2] * rr * sn];
+        const pf = off(fF), pr = off(fR);
+        ring.push(vert(pf, pr, 'neck', { u, up: sn, fwd: cs }, null, [0, 0, u, 0], [0, 0, 0], pf));
+      }
+      rings.push(ring);
+    }
+    for (let i = 0; i < K; i++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; quad(rings[i][j], rings[i][j2], rings[i + 1][j], rings[i + 1][j2]); }
+  }
+
+  // ---- the head: an ellipsoid with its poles fore and aft (the bill grows from the front)
+  const [rx, ry, rz] = Hd.r;
+  {
+    const nl = near ? 10 : 4, M = near ? 12 : 5, rings = [];
+    const mk = (C, x, y, z) => [C[0] + x, C[1] + y, C[2] + z];
+    const back = vert(mk(headF, 0, 0, -rz), mk(headR, 0, 0, -rz), 'head', { x: 0, y: 0, z: -1 }, null, [0, 0, 1, 1]);
+    for (let i = 1; i < nl; i++) {
+      const ph = (i / nl) * Math.PI, sp2 = Math.sin(ph), cz = -Math.cos(ph), ring = [];
+      for (let j = 0; j < M; j++) {
+        const th = (j / M) * TAU, x = sp2 * Math.cos(th), y = sp2 * Math.sin(th);
+        const bulge = 1 + 0.06 * Math.max(0, y) * (1 - Math.abs(cz));   // a rounder crown
+        ring.push(vert(mk(headF, x * rx, y * ry * bulge, cz * rz), mk(headR, x * rx, y * ry * bulge, cz * rz), 'head', { x, y, z: cz }, null, [0, 0, 1, 1]));
+      }
+      rings.push(ring);
+    }
+    const front = vert(mk(headF, 0, 0, rz), mk(headR, 0, 0, rz), 'head', { x: 0, y: 0, z: 1 }, null, [0, 0, 1, 1]);
+    for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; idx.push(back, rings[0][j2], rings[0][j]); idx.push(front, rings[rings.length - 1][j], rings[rings.length - 1][j2]); }
+    for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; quad(rings[i][j], rings[i][j2], rings[i + 1][j], rings[i + 1][j2]); }
+  }
+  // eyes
+  if (near) for (const side of [1, -1]) {
+    const e = Hd.eye; let d = [side * e[0], e[1], e[2]]; const l = Math.hypot(...d); d = d.map((x) => x / l);
+    let n = [d[0] / rx, d[1] / ry, d[2] / rz]; const nl2 = Math.hypot(...n); n = n.map((x) => x / nl2);
+    const r = Hd.eyeR, c0 = [d[0] * rx - n[0] * r * 0.35, d[1] * ry - n[1] * r * 0.35, d[2] * rz - n[2] * r * 0.35];
+    const ref = Math.abs(n[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const u1 = [n[1] * ref[2] - n[2] * ref[1], n[2] * ref[0] - n[0] * ref[2], n[0] * ref[1] - n[1] * ref[0]]; const ul = Math.hypot(...u1); for (let k = 0; k < 3; k++) u1[k] /= ul;
+    const u2 = [n[1] * u1[2] - n[2] * u1[1], n[2] * u1[0] - n[0] * u1[2], n[0] * u1[1] - n[1] * u1[0]];
+    const nl = 5, M = 8, rings = [];
+    const tip = (C) => [C[0] + c0[0] + n[0] * r, C[1] + c0[1] + n[1] * r, C[2] + c0[2] + n[2] * r];
+    const pole = vert(tip(headF), tip(headR), 'eye', { c: 0 }, null, [0, 0, 1, 1]);
+    for (let i = 1; i <= nl; i++) {
+      const ph = (i / nl) * Math.PI * 0.62, ring = [];
+      for (let j = 0; j < M; j++) {
+        const th = (j / M) * TAU, a = Math.sin(ph) * Math.cos(th), b = Math.sin(ph) * Math.sin(th), c = Math.cos(ph);
+        const o = [c0[0] + (n[0] * c + u1[0] * a + u2[0] * b) * r, c0[1] + (n[1] * c + u1[1] * a + u2[1] * b) * r, c0[2] + (n[2] * c + u1[2] * a + u2[2] * b) * r];
+        ring.push(vert([headF[0] + o[0], headF[1] + o[1], headF[2] + o[2]], [headR[0] + o[0], headR[1] + o[1], headR[2] + o[2]], 'eye', { c: ph / (Math.PI * 0.62) }, null, [0, 0, 1, 1]));
+      }
+      rings.push(ring);
+    }
+    for (let j = 0; j < M; j++) idx.push(pole, rings[0][j], rings[0][(j + 1) % M]);
+    for (let i = 0; i < nl - 1; i++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; quad(rings[i][j2], rings[i][j], rings[i + 1][j2], rings[i + 1][j]); }
+  }
+  // crest (larks) and ears (bats): small pyramids on the head
+  const spike = (base, apex, r, part) => {
+    const M = near ? 4 : 3, ring = [];
+    for (let j = 0; j < M; j++) {
+      const th = (j / M) * TAU, o = [Math.cos(th) * r, Math.sin(th) * r * 0.5, Math.sin(th) * r * 0.5];
+      ring.push(vert([headF[0] + base[0] + o[0], headF[1] + base[1] + o[1], headF[2] + base[2] + o[2]], [headR[0] + base[0] + o[0], headR[1] + base[1] + o[1], headR[2] + base[2] + o[2]], part, {}, null, [0, 0, 1, 1]));
+    }
+    const a = vert([headF[0] + apex[0], headF[1] + apex[1], headF[2] + apex[2]], [headR[0] + apex[0], headR[1] + apex[1], headR[2] + apex[2]], part, {}, null, [0, 0, 1, 1]);
+    for (let j = 0; j < M; j++) idx.push(a, ring[(j + 1) % M], ring[j]);
+  };
+  if (Hd.crest) spike([0, ry * 0.7, -rz * 0.2], [0, ry * 0.7 + Hd.crest * 0.55, -rz * 0.2 - Hd.crest * 0.8], Hd.crest * 0.22, 'crest');
+  if (Hd.ears) for (const s of [1, -1]) spike([s * rx * 0.5, ry * 0.55, -rz * 0.1], [s * rx * 0.9, ry * 0.55 + Hd.ears, -rz * 0.25], Hd.ears * 0.35, 'ear');
+
+  // ---- the bill: a tapered loft along a bent line from the front of the head
+  {
+    const nb = near ? 7 : 2, M = near ? 6 : 3;
+    const shape = Bl.shape;
+    const bendAt = (t) => {
+      switch (shape) {
+        case 'hook': return ss(0.62, 1.0, t) * 1.5;
+        case 'gull': return ss(0.8, 1.0, t) * 0.55;
+        case 'decurved': return t * 0.55;
+        case 'flamingo': return ss(0.38, 0.55, t) * 1.0;
+        default: return 0;
+      }
+    };
+    const size = (t) => {
+      switch (shape) {
+        case 'duck': return [Bl.w * (0.85 + 0.2 * t) * Math.sqrt(Math.max(0, 1 - Math.pow(t, 6))), Bl.h * (1 - 0.55 * t)];
+        case 'hook': return [Bl.w * (1 - 0.75 * t), Bl.h * (1 - 0.6 * t) * (t > 0.85 ? (1 - (t - 0.85) / 0.15 * 0.7) : 1)];
+        case 'flamingo': return [Bl.w * (1 - 0.65 * t), Bl.h * (t < 0.45 ? 1 - 0.3 * t : 0.86 - (t - 0.45) * 1.3)];
+        case 'snout': return [Bl.w * (1 - 0.5 * t), Bl.h * (1 - 0.5 * t)];
+        default: return [Bl.w * Math.pow(1 - t, 0.8), Bl.h * Math.pow(1 - t, 0.8)];
+      }
+    };
+    const line = (headC, pitch0) => {   // centre points and directions along the bill
+      const pts = []; let y = headC[1] + ry * 0.08 - Math.sin(pitch0) * rz * 0.6, z = headC[2] + rz * 0.62 * Math.cos(pitch0);
+      const L = Bl.len + rz * 0.25;
+      for (let i = 0; i <= nb; i++) {
+        const t = i / nb, a = pitch0 + bendAt(t);
+        pts.push([y, z, a]);
+        const a2 = pitch0 + bendAt(Math.min(1, t + 1 / nb)), step = L / nb, am = (a + a2) / 2;
+        y -= Math.sin(am) * step; z += Math.cos(am) * step;
+      }
+      return pts;
+    };
+    const lf = line(headF, Bl.pitchFly ?? Bl.pitch), lr = line(headR, Bl.pitch), rings = [];
+    for (let i = 0; i < nb; i++) {
+      const t = i / nb, [bw, bh] = size(t), ring = [];
+      for (let j = 0; j < M; j++) {
+        const th = (j / M) * TAU + Math.PI / M, cs = Math.cos(th), sn = Math.sin(th);
+        const o = (L) => { const a = L[2]; const yy = sn * bh, xx = cs * bw; return [xx, L[0] + yy * Math.cos(a), L[1] + yy * Math.sin(a)]; };
+        ring.push(vert(o(lf[i]), o(lr[i]), 'bill', { t, up: sn }, null, [0, 0, 1, 1]));
+      }
+      rings.push(ring);
+    }
+    const tip = vert([0, lf[nb][0], lf[nb][1]], [0, lr[nb][0], lr[nb][1]], 'bill', { t: 1, up: 0 }, null, [0, 0, 1, 1]);
+    for (let i = 0; i < nb - 1; i++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; quad(rings[i][j], rings[i][j2], rings[i + 1][j], rings[i + 1][j2]); }
+    for (let j = 0; j < M; j++) idx.push(tip, rings[nb - 1][j], rings[nb - 1][(j + 1) % M]);
+  }
+
+  // ---- the tail: a fan of feathers, spread in flight, closed at rest
+  {
+    const nt = near ? 5 : 1, nc = near ? 8 : 2, L = Tl.len, fk = Tl.fork || 0;
+    const lenAt = (c) => {
+      const a = Math.abs(c);
+      switch (Tl.shape) {
+        case 'round': return L * (1 - 0.2 * c * c);
+        case 'wedge': return L * (1 - 0.4 * a);
+        case 'notch': return L * (0.92 + fk * a);
+        case 'fork': return L * (1 - fk + fk * Math.pow(a, 1.4));
+        case 'streamers': return L * (0.5 + 0.5 * Math.pow(a, 2) + fk * Math.pow(a, 10));
+        case 'membrane': return L * (1 - 0.35 * c * c);
+        default: return L * (1 - 0.04 * c * c);
+      }
+    };
+    const ra = Tl.restAngle || 0, cra = Math.cos(ra), sra = Math.sin(ra), wtR = Math.max(Tl.wb * 1.05, Tl.wt * 0.42);
+    const grid = [];
+    for (let i = 0; i <= nt; i++) {
+      const u = i / nt, row = [];
+      for (let j = 0; j <= nc; j++) {
+        const c = (j / nc) * 2 - 1, l = lenAt(c) * u;
+        const narrow = Tl.shape === 'streamers' ? (1 - 0.55 * Math.pow(Math.abs(c), 6) * u) : 1;
+        const pfB = [c * (Tl.wb + (Tl.wt - Tl.wb) * u) * narrow, T[1] - l * 0.06, T[2] - l];
+        const xr = c * (Tl.wb + (wtR - Tl.wb) * u) * narrow, prB = [xr, T[1] + l * sra - l * 0.02, T[2] - l * cra];
+        row.push(vert(F(pfB), R(prB), 'tailU', { u, c }, 'tailL', [0, 0, 0, 0], [0, 0, 0], pfB));
+      }
+      grid.push(row);
+    }
+    // seen from above the face is the top: a (i, j), b (i, j+1) across, c (i+1, j) back
+    for (let i = 0; i < nt; i++) for (let j = 0; j < nc; j++) { const a = grid[i][j], b = grid[i][j + 1], c = grid[i + 1][j], d = grid[i + 1][j + 1]; idx.push(a, b, c, b, d, c); }
+  }
+
+  // ---- the wings: a spread strip per side (with separate fingers on slotted wings), folded onto the flanks at rest
+  const Lw = Wg.span / 2 - S[0], c0 = Wg.chord, wr = Wg.wrist, cw = c0 * Wg.hand, sw = Math.tan(Wg.sweep || 0);
+  const tip = (Wg.tip === 'slotted' && !near) ? 'round' : Wg.tip;
+  const fs = 0.42, sb = wr + fs * (1 - wr);       // slotted: where the fingers start
+  const zLead = (s) => {
+    if (s <= wr) return c0 * 0.25 * (1 - 0.3 * s / wr);
+    const sh = (s - wr) / (1 - wr), lw = c0 * 0.175;
+    let z = lw - (s - wr) * Lw * sw * (tip === 'scythe' ? (0.4 + 1.0 * sh) : 1);
+    if (tip === 'round' || tip === 'membrane') z -= (cw - chordAt(s)) * 0.45;
+    if (tip === 'pointed') z -= (cw - chordAt(s)) * 0.12;
+    return z;
+  };
+  function chordAt(s) {
+    if (s <= wr) return c0 * (1 - (1 - Wg.hand) * s / wr) * (tip === 'membrane' ? 1 + 0.3 * (1 - s / wr) : 1);
+    const sh = (s - wr) / (1 - wr);
+    switch (tip) {
+      case 'pointed': return cw * Math.pow(Math.max(0, 1 - Math.pow(sh, 1.4)), 0.75) + 0.0;
+      case 'scythe': return cw * Math.pow(Math.max(0, 1 - sh), 0.85);
+      case 'round': { const k = Math.max(0, (sh - 0.38) / 0.62); return cw * Math.sqrt(Math.max(0, 1 - k * k)) * (1 - 0.1 * sh); }
+      case 'membrane': { const k = Math.max(0, (sh - 0.5) / 0.5); return cw * Math.sqrt(Math.max(0, 1 - k * k)); }
+      case 'slotted': return cw;
+      default: return cw;
+    }
+  }
+  const scallop = (s, v) => (tip === 'membrane' && v > 0.75 ? 1 - 0.3 * Math.abs(Math.sin(Math.PI * s * 3.2)) * (v - 0.75) * 4 : 1);
+  const camber = (s, v, c) => Math.sin(v * Math.PI) * 0.03 * c * (1 - 0.6 * s);
+  const foldLen = Wg.foldLen;
+  function folded(side, s, v) {
+    const z = S[2] + c0 * 0.15 - s * foldLen;
+    const hg = h * 0.95 * (1 - 0.72 * s) + c0 * 0.1;
+    const y = bodyTop(z) - (1 - v) * hg - h * 0.05;
+    const x = bodyX(z, y) + w * 0.06 + w * 0.05 * s;
+    return [side * x, y, z - (1 - v) * c0 * 0.08];
+  }
+  for (const side of [1, -1]) {
+    const flip = side < 0;
+    const tri = (a, b, c) => (flip ? idx.push(a, c, b) : idx.push(a, b, c));
+    const qd = (a, b, c, d) => { tri(a, c, b); tri(b, c, d); };   // a (s, v), b (s, v+), c (s+, v), d (s+, v+): top face up
+    const na = near ? 5 : 2, nh = near ? 9 : 3, nv2 = near ? 5 : 2;
+    const sEnd = tip === 'slotted' ? sb : 1;
+    const stations = [];
+    for (let i = 0; i <= na; i++) stations.push((i / na) * wr);
+    for (let i = 1; i <= nh; i++) { const k = i / nh; stations.push(wr + (sEnd - wr) * (tip === 'slotted' ? k : 1 - Math.pow(1 - k, 1.6))); }
+    const grid = [];
+    for (const s of stations) {
+      const row = [], c = chordAt(s), zl = zLead(s);
+      for (let j = 0; j <= nv2; j++) {
+        const v = j / nv2, vv = v * scallop(s, v);
+        const pB = [side * (S[0] + s * Lw), S[1] + camber(s, v, c), S[2] + zl - vv * c];
+        const q = { s, v, hand: s > wr, finger: false };
+        row.push(vert(F(pB), R(folded(side, s, v)), 'wingU', q, 'wingL', [side, 0, 0, 0], [s, v, 1], pB));
+      }
+      grid.push(row);
+    }
+    for (let i = 0; i < grid.length - 1; i++) for (let j = 0; j < nv2; j++) qd(grid[i][j], grid[i][j + 1], grid[i + 1][j], grid[i + 1][j + 1]);
+    if (tip === 'slotted') {
+      const n = Wg.fingers || 5, cb = chordAt(sb), zl = zLead(sb), base = S[0] + sb * Lw;
+      for (let k = 0; k < n; k++) {
+        const va = k / n, vb = (k + 0.82) / n, vm = (va + vb) / 2;
+        const lk = (1 - sb) * Lw * (0.72 + 0.4 * Math.sin(Math.PI * (k + 0.6) / (n + 0.2))) * (1 + (Wg.fl || 0.25) - 0.25);
+        const th = -0.04 + (k / Math.max(1, n - 1)) * 0.42, dx = Math.cos(th), dz = -Math.sin(th);
+        const px = Math.sin(th), pz = Math.cos(th), hw0 = (vb - va) * cb / 2;
+        const rows = 4, fr = [];
+        for (let r = 0; r <= rows; r++) {
+          const f = r / rows, l = lk * f, hw = hw0 * (r === rows ? 0.35 : 1 - 0.3 * f);
+          const cx = base + dx * l, cz = S[2] + zl - vm * cb + dz * l, cy = S[1] + lk * 0.1 * f * f;
+          const pair = [];
+          for (const e of [1, -1]) {   // leading side then trailing side
+            const pB = [side * (cx + px * hw * e), cy, cz + pz * hw * e];
+            const s = Math.min(1, (cx - S[0]) / Lw), v = vm - e * (vb - va) / 2;
+            pair.push(vert(F(pB), R(folded(side, s, v)), 'wingU', { s, v, hand: true, finger: true }, 'wingL', [side, 0, 0, 0], [s, v, 1], pB));
+          }
+          fr.push(pair);
+        }
+        for (let r = 0; r < rows; r++) qd(fr[r][0], fr[r][1], fr[r + 1][0], fr[r + 1][1]);
+      }
+    }
+  }
+
+  // ---- the legs: thigh feathers, bare tarsus and toes; at rest standing, in flight tucked or trailing
+  const hipR = [Hb[0], Hb[1] + hb, Hb[2]];
+  {
+    const l1 = Lg.tibia, l2 = Lg.tarsus, M = near ? 6 : 3, feat = Lg.feathered ?? 0.5;
+    for (const side of [1, -1]) {
+      const H = [side * Hb[0], hipR[1], hipR[2]];
+      const Fp = [side * Hb[0] * 1.05, 0.004, Hb[2] + footDz];
+      const dy = Fp[1] - H[1], dz = Fp[2] - H[2], D = Math.min(l1 + l2 - 1e-4, Math.hypot(dy, dz));
+      const a = (l1 * l1 - l2 * l2 + D * D) / (2 * D), hh = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+      const ux = dy / D, uz = dz / D; let px = -uz, pz = ux; if (pz > 0) { px = -px; pz = -pz; }   // bend backward
+      const J = [H[0], H[1] + ux * a + px * hh, H[2] + uz * a + pz * hh];
+      const HF = F([side * Hb[0], Hb[1], Hb[2]]);
+      const trail = Lg.fly === 'trail';
+      const JF = trail ? [HF[0], HF[1] - l1 * 0.12, HF[2] - l1 * 0.95] : [HF[0], HF[1] - l1 * 0.18, HF[2] - l1 * 0.32];
+      const FF = trail ? [JF[0], JF[1] + l2 * 0.03, JF[2] - l2] : [JF[0], JF[1] + l2 * 0.08, JF[2] - l2 * 0.35];
+      const chain = (k) => { const P = k < 0.5 ? [H, J] : [J, Fp], Q = k < 0.5 ? [HF, JF] : [JF, FF], f = k < 0.5 ? k * 2 : (k - 0.5) * 2;
+        const lerp = (A, B) => [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f];
+        return [lerp(Q[0], Q[1]), lerp(P[0], P[1])]; };
+      const ks = near ? [0, 0.12, 0.25, 0.38, 0.5, 0.62, 0.75, 0.88, 1] : [0, 0.5, 1];
+      const rings = [];
+      for (const k of ks) {
+        const [pf, pr] = chain(k), fe = k < feat;
+        const r = fe ? Lg.r * (2.4 - 1.2 * (k / Math.max(0.01, feat))) : Lg.r * (k < 0.52 ? 1.15 : 1);
+        const q = { t: k, toe: false };
+        const ring = [];
+        for (let j = 0; j < M; j++) {
+          const th = (j / M) * TAU, ox = Math.cos(th) * r, oz = Math.sin(th) * r;
+          const pt = [0, side * Math.max(0.001, k), 0, 0];
+          ring.push(fe ? vert([pf[0] + ox, pf[1], pf[2] + oz], [pr[0] + ox, pr[1], pr[2] + oz], 'body', { t: 0.4, up: -0.9, lat: 0 }, null, pt)
+            : vert([pf[0] + ox, pf[1], pf[2] + oz], [pr[0] + ox, pr[1], pr[2] + oz], 'leg', q, null, pt));
+        }
+        rings.push(ring);
+      }
+      for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < M; j++) { const j2 = (j + 1) % M; quad(rings[i][j], rings[i][j2], rings[i + 1][j], rings[i + 1][j2]); }
+      // toes: three forward, one back
+      if (near || Lg.tarsus > 0.15) {
+        const toes = [[-0.5, 1], [0, 1.1], [0.5, 1], [Math.PI, 0.55]];
+        for (const [ang, lf] of toes) {
+          const tl = (Lg.toe || l2 * 0.6) * lf, a2 = ang * side, tr = Lg.r * 0.55;
+          const dirR = [Math.sin(a2), 0, Math.cos(a2)], dirF = trail ? [Math.sin(a2) * 0.3, 0, -1] : [Math.sin(a2) * 0.3, 0.3, -0.2];
+          const segs = near ? 3 : 1, tring = [];
+          for (let i = 0; i <= segs; i++) {
+            const f = i / segs, rr = tr * (1 - 0.6 * f) + 1e-5;
+            const cr = [Fp[0] + dirR[0] * tl * f, Fp[1] + 0.002 * (1 - f), Fp[2] + dirR[2] * tl * f];
+            const cf = [FF[0] + dirF[0] * tl * f * 0.6, FF[1] + dirF[1] * tl * f * 0.6, FF[2] + dirF[2] * tl * f * 0.6];
+            const ring = [];
+            for (let j = 0; j < 3; j++) {
+              const th = (j / 3) * TAU, ox = Math.cos(th) * rr * Math.cos(a2), oz = -Math.cos(th) * rr * Math.sin(a2), oy = Math.sin(th) * rr;
+              ring.push(vert([cf[0] + ox, cf[1] + oy, cf[2] + oz], [cr[0] + ox, cr[1] + oy, cr[2] + oz], 'leg', { t: 1, toe: true }, null, [0, side, 0, 0]));
+            }
+            tring.push(ring);
+          }
+          for (let i = 0; i < segs; i++) for (let j = 0; j < 3; j++) { const j2 = (j + 1) % 3; quad(tring[i][j], tring[i][j2], tring[i + 1][j], tring[i + 1][j2]); quad(tring[i][j2], tring[i][j], tring[i + 1][j2], tring[i + 1][j]); }
+        }
+      }
+    }
+  }
+
+  // ---- assemble; normals for each pose
+  const g = new BufferGeometry();
+  g.setIndex(idx);
+  g.setAttribute('position', new Float32BufferAttribute(PR, 3)); g.computeVertexNormals();
+  const nR = g.getAttribute('normal').array.slice();
+  g.setAttribute('position', new Float32BufferAttribute(PF, 3)); g.computeVertexNormals();
+  g.setAttribute('aRest', new Float32BufferAttribute(PR, 3));
+  g.setAttribute('aRestN', new Float32BufferAttribute(nR, 3));
+  g.setAttribute('color', new Float32BufferAttribute(C1, 3));
+  g.setAttribute('aCol2', new Float32BufferAttribute(C2, 3));
+  g.setAttribute('aPart', new Float32BufferAttribute(PT, 4));
+  g.setAttribute('aWing', new Float32BufferAttribute(WG, 3));
+  g.computeBoundingSphere(); g.boundingSphere.radius = Math.max(g.boundingSphere.radius, Wg.span * 0.6);
+  let top = 0; for (let i = 1; i < PR.length; i += 3) top = Math.max(top, PR[i]);   // (unpitched: a rough height)
+  g.userData = {
+    hb, top, tris: idx.length / 3, pitch: pa,
+    shoulder: F(S), wristX: S[0] + wr * Lw, hip: hipR, neck: NbR, headR, headF,
+  };
+  return g;
+}
