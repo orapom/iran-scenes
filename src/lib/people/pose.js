@@ -1,0 +1,180 @@
+// Poses: a skeleton for a body in a pose. The torso bends along its length (pelvis, lower back, chest), the head and
+// neck turn, and the limbs reach their targets by two-bone IK (hip-knee-ankle, shoulder-elbow-wrist) with a pole that
+// says where the knee or elbow points. Model space: metres, y up, the person faces +z, their left is +x (side s = +1),
+// the ground is y = 0 under them (for `sitLedge`, y = 0 is the top of the ledge they sit on).
+import { Vector3, Quaternion, Euler } from 'three';
+import { sm } from './mesh.js';
+
+const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
+const qe = (x = 0, y = 0, z = 0) => new Quaternion().setFromEuler(new Euler(x, y, z, 'YXZ'));
+const nrm = (x, y, z) => V(x, y, z).normalize();
+
+// two-bone IK: from a toward c with bone lengths l1, l2, the middle joint bending toward `pole` (a direction)
+export function ik(a, c, l1, l2, pole) {
+  const d = c.clone().sub(a); let L = d.length();
+  const dir = d.normalize(); L = Math.min(L, (l1 + l2) * 0.9995); L = Math.max(L, Math.abs(l1 - l2) + 1e-3);
+  const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+  const p = pole.clone().addScaledVector(dir, -pole.dot(dir)).normalize();
+  return { mid: a.clone().addScaledVector(dir, x).addScaledVector(p, h), end: a.clone().addScaledVector(dir, L) };
+}
+
+// ---------------------------------------------------------------- the poses
+// torso: { y (pelvis centre height), off: [x,y,z], pelvis: [pitch, yaw, roll], spine: [lower, upper], neck, head: [pitch, yaw, roll] }
+// limbs(b, sk) → { legs: { [s]: { ankle, pole, dir, up } }, arms: { [s]: { wrist, pole, dir?, n, curl, still? } } }
+// Pitch > 0 bends forward. Hands: dir = where the fingers point, n = the way the palm faces, curl 0 (flat) .. 1 (fist).
+const standY = (b, k = 0.985) => b.ankleH + k * (b.thigh + b.shin) + b.pelvisUp;
+const hangArm = (b, sk, s, fwd = 0.04, out = 0.055, k = 0.965) => ({
+  wrist: sk.sh[s].clone().add(V(s * out, -(b.upper + b.fore) * k, fwd)), pole: V(s * 0.25, 0, -1), n: nrm(-s, 0, 0.12), curl: 0.6,
+});
+const standLegs = (b, sk, spread = 1.04, toe = 0.13) => {
+  const legs = {};
+  for (const s of [1, -1]) legs[s] = { ankle: V(s * b.hipHalf * spread, b.ankleH, 0.02), pole: V(0, 0, 1), dir: nrm(s * toe, 0, 1), up: V(0, 1, 0) };
+  return legs;
+};
+// a woman in a chador holds it closed under her chin with her left hand
+const holdChador = (b, sk) => ({
+  wrist: sk.neckBase.clone().add(V(0.075, -0.15, 0.1)), pole: V(1, -0.8, -0.2), dir: nrm(-1, 0.35, 0.15), n: V(0, 0, -1), curl: 1.2,
+});
+
+export const POSES = {
+  stand: {
+    torso: () => ({ head: [0.06, 0, 0] }),
+    limbs: (b, sk, o) => ({ legs: standLegs(b, sk), arms: { 1: o.hold ? holdChador(b, sk) : hangArm(b, sk, 1), [-1]: hangArm(b, sk, -1) } }),
+  },
+  walk: {   // the neutral stance; the shader swings legs and arms (a stride is drawn even when still)
+    walk: true,
+    torso: () => ({ y: -0.004, spine: [0.04, 0], head: [0.04, 0, 0] }),
+    limbs: (b, sk, o) => ({ legs: standLegs(b, sk, 0.92, 0.08), arms: { 1: o.hold ? holdChador(b, sk) : hangArm(b, sk, 1, 0.07, 0.045, 0.95), [-1]: hangArm(b, sk, -1, 0.07, 0.045, 0.95) } }),
+  },
+  phone: {
+    torso: () => ({ spine: [0.02, 0.06], neck: 0.25, head: [0.42, 0, 0] }),
+    limbs: (b, sk, o) => ({
+      legs: standLegs(b, sk, 1.15, 0.18),
+      arms: {
+        1: o.hold ? holdChador(b, sk) : hangArm(b, sk, 1),
+        [-1]: { wrist: sk.neckBase.clone().add(V(-0.06, -0.3 * b.T / 0.5, 0.26 * b.H / 1.75)), pole: V(-1, -0.8, -0.4), dir: nrm(0.25, 0.55, 1), n: nrm(0.15, 0.75, -0.6), curl: 0.55, phone: true },
+      },
+    }),
+  },
+  prayStand: {   // qiyam: upright, head bowed, arms straight at the sides
+    torso: () => ({ neck: 0.12, head: [0.3, 0, 0] }),
+    limbs: (b, sk) => ({ legs: standLegs(b, sk, 1.0, 0.05), arms: { 1: hangArm(b, sk, 1, 0.06, 0.03), [-1]: hangArm(b, sk, -1, 0.06, 0.03) } }),
+  },
+  ruku: {   // bowing: the back level, hands on the knees, legs straight
+    torso: (b) => ({ y: standY(b, 0.975) - 0.02, off: [0, 0, -0.1], pelvis: [1.0, 0, 0], spine: [0.35, 0.12], neck: -0.05, head: [0.05, 0, 0] }),
+    limbs: (b, sk) => {
+      const legs = standLegs(b, sk, 1.05, 0.05);
+      for (const s of [1, -1]) legs[s].ankle.z = 0.04;
+      return { legs, arms: (sk2) => ({ 1: onKnee(b, sk2, 1), [-1]: onKnee(b, sk2, -1) }) };
+    },
+  },
+  sujud: {   // prostration: forehead, palms, knees and toes on the ground
+    seated: true,
+    torso: (b) => ({ y: b.thigh * 1.0 + 0.06, off: [0, 0, 0.02], pelvis: [1.62, 0, 0], spine: [0.42, 0.2], neck: 0.05, head: [0.55, 0, 0] }),
+    limbs: (b, sk) => {
+      const legs = {};
+      for (const s of [1, -1]) legs[s] = { ankle: V(s * b.hipHalf * 0.9, b.ankleH * 1.2, -b.shin * 0.78), pole: V(0, -1, 0.6), dir: nrm(0, -1, 0.45), up: nrm(0, 0.45, 1) };
+      const arms = {};
+      for (const s of [1, -1]) arms[s] = { wrist: V(s * (b.shoulder + 0.03), 0.025, sk.neckBase.z + 0.06), pole: V(s, 0.8, -0.3), dir: V(0, 0, 1), n: V(0, -1, 0), curl: 0.12 };
+      return { legs, arms };
+    },
+  },
+  sitCross: {   // on the ground, legs crossed, hands on the knees
+    seated: true,
+    torso: () => ({ y: 0.115, pelvis: [-0.08, 0, 0], spine: [0.16, 0.08], neck: 0.05, head: [0.12, 0, 0] }),
+    limbs: (b, sk) => {
+      const legs = {}, L = b.thigh + b.shin;
+      for (const s of [1, -1]) legs[s] = { ankle: V(-s * 0.1 * L / 0.88, 0.055 + (s > 0 ? 0 : 0.03), 0.3 * L / 0.88 + (s > 0 ? 0 : 0.05)), pole: nrm(s, 0.25, 0.55), dir: nrm(-s, -0.15, 0.35), up: nrm(s * 0.6, 0.5, 0.5) };
+      return { legs, arms: (sk2) => ({ 1: onKnee(b, sk2, 1, 0.07), [-1]: onKnee(b, sk2, -1, 0.07) }) };
+    },
+  },
+  sitLedge: {   // sitting on a ledge (y = 0 is its top), thighs forward, shins hanging, hands on the thighs
+    seated: true,
+    torso: () => ({ y: 0.1, pelvis: [-0.1, 0, 0], spine: [0.18, 0.08], neck: 0.05, head: [0.1, 0, 0] }),
+    limbs: (b, sk) => {
+      const legs = {};
+      for (const s of [1, -1]) legs[s] = { ankle: V(s * b.hipHalf * 1.25, sk.hip[s].y - 0.03 - b.shin, b.thigh * 0.97 + 0.04), pole: nrm(0, 1, 1), dir: nrm(s * 0.12, -0.25, 1), up: nrm(0, 1, 0.25) };
+      const arms = {};
+      for (const s of [1, -1]) arms[s] = { wrist: sk.hip[s].clone().add(V(s * 0.005, 0.11, 0.24 * b.thigh / 0.45)), pole: V(s * 0.5, 0, -1), dir: nrm(0, -0.35, 1), n: V(0, -1, 0), curl: 0.5 };
+      return { legs, arms };
+    },
+  },
+  lean: {   // leaning on a railing in front (its top 1.0 m high, 0.42 m ahead), forearms on it
+    torso: (b) => ({ y: standY(b, 0.97), off: [0, 0, -0.06], pelvis: [0.18, 0, 0], spine: [0.22, 0.12], neck: -0.1, head: [-0.08, 0.15, 0] }),
+    limbs: (b, sk) => {
+      const legs = standLegs(b, sk, 1.08, 0.15);
+      legs[1].ankle.z = -0.1; legs[-1].ankle.set(-0.02, b.ankleH + 0.02, 0.02); legs[-1].dir = nrm(0.3, -0.5, 1);
+      const arms = {}, top = Math.min(1.0, b.H * 0.6) + 0.02;
+      for (const s of [1, -1]) arms[s] = { wrist: V(s * 0.08, top + 0.03, 0.47), pole: V(s * 0.6, -1, -0.2), dir: nrm(-s, 0, 0.6), n: V(0, -1, 0), curl: 0.6 };
+      return { legs, arms };
+    },
+  },
+  holdChild: {   // an adult walking or standing with a child on their left, holding its right hand
+    torso: () => ({ head: [0.1, 0.25, 0] }),
+    limbs: (b, sk, o) => ({
+      legs: standLegs(b, sk),
+      arms: { 1: { wrist: V(0.3, 0.74, 0.06), pole: V(1, 0, -0.6), dir: nrm(0.35, -1, 0.1), n: V(1, 0, 0), curl: 0.75, still: true }, [-1]: o.hold ? holdChador(b, sk) : hangArm(b, sk, -1) },
+    }),
+  },
+  holdParent: {   // a child, its right hand up in its parent's left hand (the parent 0.44 m to its right)
+    torso: () => ({ head: [-0.1, -0.2, 0] }),
+    limbs: (b, sk) => ({ legs: standLegs(b, sk), arms: { 1: hangArm(b, sk, 1), [-1]: { wrist: V(-0.13, 0.77, 0.07), pole: V(-1, -0.3, -0.5), dir: nrm(-0.3, 1, 0.1), n: V(-1, 0, 0), curl: 0.75, still: true } } }),
+  },
+};
+POSES.walkChild = { ...POSES.holdChild, walk: true };
+POSES.walkParent = { ...POSES.holdParent, walk: true };
+const onKnee = (b, sk, s, up = 0.06) => ({ wrist: sk.knee[s].clone().add(V(-s * 0.02, up, 0.04)), pole: V(s * 0.4, 0, -1), dir: nrm(0, -0.8, 0.6), n: nrm(0, -0.4, -1), curl: 0.55 });
+
+// ---------------------------------------------------------------- the skeleton
+export function skeleton(b, poseName, opt = {}) {
+  const P = POSES[poseName] || POSES.stand;
+  const tor = P.torso(b);
+  const T = b.T;
+  const Pc = V(0, tor.y ?? standY(b), 0); if (tor.y !== undefined && tor.y < 0.0) Pc.y = standY(b) + tor.y;
+  if (tor.off) Pc.add(V(...tor.off));
+  const pel = tor.pelvis || [0, 0, 0], sp = tor.spine || [0, 0];
+  const qP = qe(pel[0], pel[1], pel[2]);
+  const bend = (t) => sp[0] * sm(0.1, 0.42, t) + sp[1] * sm(0.42, 0.82, t) + b.stoop * sm(0.45, 0.95, t);
+  // the spine as a table of points and frames, t = -0.2 .. 1 in steps of 0.02
+  const tab = [];
+  for (let i = 0; i <= 60; i++) {
+    const t = -0.2 + i * 0.02, q = qP.clone().multiply(qe(bend(Math.max(0, t)), 0, 0));
+    tab.push({ t, q });
+  }
+  const p0 = 10;   // index of t = 0
+  tab[p0].c = Pc.clone();
+  for (let i = p0 + 1; i < tab.length; i++) tab[i].c = tab[i - 1].c.clone().add(V(0, 0.02 * T, 0).applyQuaternion(tab[i - 1].q.clone().slerp(tab[i].q, 0.5)));
+  for (let i = p0 - 1; i >= 0; i--) tab[i].c = tab[i + 1].c.clone().add(V(0, -0.02 * T, 0).applyQuaternion(qP));
+  const spine = (t) => {
+    const x = Math.min(59.999, Math.max(0, (t + 0.2) / 0.02)), i = Math.floor(x), f = x - i, A = tab[i], B = tab[i + 1];
+    return { c: A.c.clone().lerp(B.c, f), q: A.q.clone().slerp(B.q, f) };
+  };
+  const top = spine(1), sh = {}, hip = {};
+  const shT = spine(0.86);
+  for (const s of [1, -1]) {
+    sh[s] = shT.c.clone().add(V(s * b.shoulder * 0.93, -0.012 * T / 0.5, -0.012).applyQuaternion(shT.q));
+    hip[s] = Pc.clone().add(V(s * b.hipHalf, -b.pelvisUp, 0.012).applyQuaternion(qP));
+  }
+  const qN = top.q.clone().multiply(qe((tor.neck || 0) + b.neckFwd, 0, 0));
+  const neckBase = top.c.clone(), neckTop = neckBase.clone().add(V(0, b.neck, 0).applyQuaternion(qN));
+  const hd = tor.head || [0, 0, 0];
+  const qH = qN.clone().multiply(qe(hd[0] - b.neckFwd * 0.8, hd[1], hd[2]));
+  const head = neckTop.clone().add(V(0, b.head.hh * 0.5, 0.012).applyQuaternion(qH));
+  const sk = { b, pose: poseName, P, Pc, qP, spine, neckBase, neckTop, qN, qH, head, sh, hip, knee: {}, ankle: {}, foot: {}, elbow: {}, wrist: {}, hand: {} };
+  const lim = P.limbs(b, sk, opt);
+  for (const s of [1, -1]) {
+    const L = lim.legs[s], r = ik(hip[s], L.ankle, b.thigh, b.shin, L.pole);
+    sk.knee[s] = r.mid; sk.ankle[s] = r.end; sk.foot[s] = { dir: L.dir.clone().normalize(), up: L.up.clone().normalize() };
+  }
+  const arms = typeof lim.arms === 'function' ? lim.arms(sk) : lim.arms;
+  for (const s of [1, -1]) {
+    const A = arms[s], r = ik(sh[s], A.wrist, b.upper, b.fore, A.pole);
+    sk.elbow[s] = r.mid; sk.wrist[s] = r.end;
+    const fdir = r.end.clone().sub(r.mid).normalize();
+    const dir = (A.dir || fdir).clone().normalize();
+    const n = A.n.clone().addScaledVector(dir, -A.n.dot(dir)).normalize();
+    sk.hand[s] = { dir, n, curl: A.curl ?? 0.4, still: !!A.still, phone: !!A.phone };
+  }
+  sk.seated = !!P.seated; sk.walk = !!P.walk;
+  return sk;
+}

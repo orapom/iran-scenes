@@ -1,0 +1,96 @@
+# People
+
+One procedural people library for every scene: real proportions, layered clothes, poses, plausible skin and hair,
+lit like everything else by day and by night, instanced so a crowd is cheap. Nothing is loaded from files.
+
+```js
+import { makePeople, makePerson } from '../lib/people.js';
+
+const crowd = makePeople({
+  count: 120, palette: 'shrine', seed: 7,
+  area: { x: [-20, 20], z: [-60, -10] },      // or { center: [x, z], r } or { poly: [[x, z], ...] }
+  ground: (x, z) => 0,                        // height of the ground under each person
+  camera: cam.pos,                            // for the level of detail (also taken from update's camera)
+  qibla: Math.PI * 0.2,                       // praying people face this way (rotation about y)
+});
+scene.add(crowd.group);
+// in the scene's update(t, dt, camera):   crowd.update(t, dt, camera);
+// in applyColors(col, night):            crowd.applyColors(col, night);
+```
+
+## makePeople(options)
+
+| option | default | |
+|---|---|---|
+| `count` | 40 | people over an `area` |
+| `area` | | `{ x: [x0, x1], z: [z0, z1] }`, `{ center: [x, z], r }` or `{ poly: [[x, z], ...] }` |
+| `points` | | instead of an area: `[{ x, y, z, rot?, pose?, outfit?, body?, colors?, scale?, variant? }]` (or `[x, y, z]`, or Vector3s) |
+| `palette` | `'city'` | `'shrine'`, `'city'`, `'beach'`, `'winter'`, `'village'` (`palettes.js`) or your own object of the same shape |
+| `mix` | palette's | outfits and their weights, e.g. `{ chador: 0.6, shirt: 0.2, jacket: 0.1, boy: 0.1 }` |
+| `poses` | palette's | poses and their weights, e.g. `{ walk: 0.5, stand: 0.3, sitCross: 0.2 }` |
+| `groups` | palette's | `{ family: 0.1, pair: 0.2 }`: share of people in families (a parent holding a child's hand) and pairs |
+| `seed` | 1 | the same seed gives the same people |
+| `lod` | `{ near: 15, far: 40 }` | metres: detailed within `near`, simpler to `far`, simplest beyond; `{ fixed: 'near' \| 'far' \| 'tiny' }` forces one |
+| `camera` | | Vector3 or camera for the first level-of-detail choice |
+| `ground` | `() => 0` | ground height (walkers follow it) |
+| `move` | true | walkers move across the area (turning back at its edge); false: frozen mid-stride |
+| `still` | false | no motion at all (pass `ctx.STILL`) |
+| `flow` | random | walking direction (rotation about y); half walk the other way |
+| `faceTo` | | Vector3 that standing people roughly face |
+| `qibla` | | rotation about y for `prayStand`, `ruku`, `sujud` |
+| `minGap` | 0.75 | metres between people |
+| `shadow` | true | a soft contact shadow under everyone |
+| `variants` | 2 | fold variants per near geometry |
+| `skin` | palette's | list of sRGB skin tones |
+
+Returns `{ group, people, update(t, dt, camera), applyColors(col, night), setLOD(camera), stats(), dispose() }`.
+`people` are the records (position, rot, pose, outfit, colours); `stats()` gives `{ people, draws, tris, near }`.
+
+`makePerson({ body, outfit, pose, colors, lod, x, y, z, rot, scale, seed })` makes one (same return, plus `person`).
+`colors` may set any of `skin, hair, top, bottom, shoe, acc, acc2` (sRGB hex), `beard` (0..1), `hairAmt` (0..1).
+
+## What there is
+
+- **Bodies** (`body.js`): `man` 1.75 m, `woman` 1.62 m, `oldman`, `oldwoman` (shorter, stooped, neck forward), `boy`,
+  `girl` (~1.28 m, bigger heads). Torso cross-sections from hips to neck, limb profiles (thigh, kneecap, calf, ankle;
+  deltoid, biceps, forearm, wrist), a head shaped from an ellipsoid into skull, jaw and face (brow ridge, eye sockets,
+  nose, nostrils, cheekbones, lips, chin), ears, neck, hands with palm, four fingers in three bends and a thumb (a mitt
+  far away), shoes with heel, collar, toe and sole. Eyes, brows, lips, nostrils, hairline, beard and stubble are drawn
+  in the shader from the head's own coordinates, so they stay sharp at 2 m.
+- **Outfits** (`outfits.js`): `chador` (black, held closed under the chin), `chadorWhite` (light prayer chador with a
+  small print), `manteau` (+ headscarf, trousers), `coatW`, `shirt`, `tshirt`, `shorts`, `jacket` (open, shirt showing),
+  `coat`, `robe` (older man: long robe, open cloak, white skullcap), `boy`, `boyLong`, `girl` (ponytail), `girlScarf`,
+  `girlChador`. Clothes are separate shells over the body with folds, turned-in hems and baked occlusion in the folds;
+  a chador or skirt is draped over the body's points (and over both ends of a stride for walkers).
+- **Poses** (`pose.js`): `stand`, `walk`, `phone`, `prayStand` (qiyam), `ruku`, `sujud`, `sitCross`, `sitLedge`
+  (y = 0 is the ledge top; points only), `lean` (on a railing 1.0 m high, 0.42 m ahead; points only), `holdChild` /
+  `holdParent` and `walkChild` / `walkParent` (the child 0.44 m to the parent's left). A skeleton bends along the spine
+  and reaches hands and feet by two-bone IK, so new poses are a few targets.
+- **Walking**: legs, arms and cloth swing in the vertex shader (knee flex, body bob), walkers move and steer inside the
+  area; no per-frame geometry work.
+- **Materials**: one physical material near (cloth sheen, so a black chador keeps its folds, never flat black) and a
+  standard one far; colours, roughness and sheen per vertex slot from each person's own colours.
+
+## Cost
+
+Near people (within `lod.near`) are instanced meshes per geometry with the detailed material; everyone further away is
+in one `BatchedMesh` (one multi-draw call) with per-person data in a small float texture, at two simpler levels
+(~650 and ~250 triangles). Measured with the test bench (`view=plaza`, 200 people 15–70 m away, Apple M3 Pro,
+2560×1600): about +0.55 ms a frame (minimum of repeated runs; the machine was shared, so noisy). A crowd seen from
+close (`view=crowd`, many people within 15 m) costs more (~1.5–2 ms): keep the near ring small in scenes.
+Geometries are built once per body+outfit+pose+level and cached across scenes.
+
+## Test bench
+
+`node tools/people-demo.mjs && node tools/serve.mjs 8131 dist-people`, then
+`http://localhost:8131/?view=crowd|plaza|near|face|far|outfits|poses&theme=day|night&pal=shrine|city|beach|winter|village`
+(`&n=200`, `&who=<outfit>`, `&pose=<pose>`, `&lod=near|far|tiny`, `&still=1`).
+
+## Known limits (next steps)
+
+- The manteau's skirt starts a little proud of the waist (a small step at the hips); the headscarf's lower edge is
+  ragged where it meets the coat.
+- Short hair is a shell with a drawn hairline; no strands or volume beyond that. No women's hair styles except the
+  girl's ponytail.
+- Shirts have a high round collar, no open collar or buttons.
+- Walking is a cheap sway (stiff hip swing, knee flex); fine at a distance, mechanical up close.

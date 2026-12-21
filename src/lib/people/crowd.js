@@ -1,0 +1,305 @@
+// Crowds: people placed over an area or at given points, each with a body, outfit, pose and colours of their own,
+// drawn as instanced meshes (one per body+outfit+pose+variant and level of detail), walkers moving and swinging their
+// limbs, and a soft contact shadow under everyone. See README.md for the API.
+import {
+  Group, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
+} from 'three';
+import { rng } from '../../tex.js';
+import { personGeometry, WALK_AMP } from './figure.js';
+import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
+import { PALETTES, FALLBACK } from './palettes.js';
+import { BODIES } from './body.js';
+import { peopleMaterial } from './material.js';
+
+const CACHE = new Map();
+export function geometryFor(body, outfit, pose, lod, variant = 0) {
+  const key = `${body}|${outfit}|${pose}|${lod}|${variant}`;
+  let g = CACHE.get(key);
+  if (!g) { g = personGeometry({ body, outfit, pose, lod, seed: variant + 1 }); CACHE.set(key, g); }
+  return g;
+}
+
+const pickW = (r, w) => { const e = Object.entries(w).filter(([, v]) => v > 0); let t = e.reduce((s, [, v]) => s + v, 0) * r(); for (const [k, v] of e) if ((t -= v) <= 0) return k; return e[e.length - 1][0]; };
+const pickA = (r, a) => a[Math.floor(r() * a.length) % a.length];
+const pack = (hex) => parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+const CHILD_POSES = new Set(['walk', 'stand', 'sitCross', 'sitLedge', 'prayStand', 'ruku', 'sujud', 'holdParent', 'walkParent']);
+const NEEDS_PROP = new Set(['sitLedge', 'lean']);   // only at points a scene gives (a ledge, a railing)
+
+let shadowTex = null;
+function shadowTexture() {
+  if (shadowTex) return shadowTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(0,0,0,0.85)'); gr.addColorStop(0.45, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  return (shadowTex = new CanvasTexture(c));
+}
+
+// area: { x: [x0, x1], z: [z0, z1] } | { center: [x, z], r } | { poly: [[x, z], ...] }
+function areaFns(a) {
+  if (a.poly) {
+    const P = a.poly, xs = P.map((p) => p[0]), zs = P.map((p) => p[1]);
+    const inside = (x, z) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c; } return c; };
+    return { box: [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)], inside };
+  }
+  if (a.center) { const [cx, cz] = a.center, r = a.r; return { box: [cx - r, cx + r, cz - r, cz + r], inside: (x, z) => (x - cx) ** 2 + (z - cz) ** 2 <= r * r }; }
+  const [x0, x1] = a.x, [z0, z1] = a.z;
+  return { box: [Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1)], inside: (x, z) => x >= Math.min(x0, x1) && x <= Math.max(x0, x1) && z >= Math.min(z0, z1) && z <= Math.max(z0, z1) };
+}
+
+export function makePeople(opts = {}) {
+  const o = { count: 40, seed: 1, palette: 'city', move: true, minGap: 0.75, shadow: true, variants: 2, ground: () => 0, ...opts };
+  const R = rng(o.seed * 7919 + 13);
+  const pal = typeof o.palette === 'string' ? PALETTES[o.palette] || PALETTES.city : { ...PALETTES.city, ...o.palette };
+  const mix = o.mix || pal.mix, poseMix = o.poses || pal.poses, groups = o.groups ?? pal.groups ?? {};
+  const lodNear = o.lod?.near ?? 15, lodFar = o.lod?.far ?? 40, lodFixed = o.lod?.fixed || (typeof o.lod === 'string' ? o.lod : null);
+  const mat = peopleMaterial(), matFar = peopleMaterial(true, mat.userData.uniforms), group = new Group(); group.name = 'people';
+  const recs = [];
+
+  // ------------------------------------------------------------ who
+  const outfitFor = (adultOnly) => { for (let i = 0; i < 20; i++) { const of = pickW(R, mix); if (!adultOnly || !CHILD_OUTFITS.has(of)) return of; } return 'shirt'; };
+  const bodyFor = (of) => pickW(R, OUTFITS[of].bodies);
+  const poseFor = (body, at) => {
+    for (let i = 0; i < 20; i++) {
+      const p = pickW(R, poseMix);
+      if (!at && NEEDS_PROP.has(p)) continue;
+      if (BODIES[body].age === 'child' && !CHILD_POSES.has(p)) continue;
+      return p;
+    }
+    return 'stand';
+  };
+  const colorsFor = (of, body) => {
+    const c = pal.colors?.[of] || {}, F = FALLBACK, b = BODIES[body];
+    const old = b.age === 'older', grey = old || (b.age === 'adult' && R() < 0.08);
+    return {
+      skin: pickA(R, o.skin || pal.skin), hair: grey ? pickA(R, pal.grey) : pickA(R, pal.hair),
+      top: pickA(R, c.top?.length ? c.top : F.top), bottom: pickA(R, c.bottom?.length ? c.bottom : F.bottom), shoe: pickA(R, c.shoe?.length ? c.shoe : F.shoe),
+      acc: pickA(R, c.pattern?.length ? c.pattern : c.acc?.length ? c.acc : F.acc), acc2: pickA(R, c.motif?.length ? c.motif : c.acc2?.length ? c.acc2 : F.acc2),
+      beard: b.sex === 'm' && b.age !== 'child' ? (R() < (old ? 0.75 : 0.55) ? 0.25 + R() * 0.75 : R() * 0.2) : 0,
+      hairAmt: b.sex === 'm' && b.age !== 'child' ? (old ? 0.15 + R() * 0.6 : R() < 0.2 ? 0.45 + R() * 0.4 : 1) : 1,
+      rough: /chador/i.test(of) && !/White/.test(of) ? 0.58 : 0.86, eye: R(),
+    };
+  };
+  const person = (p) => {
+    const of = p.outfit || outfitFor(p.adult), body = p.body || bodyFor(of), pose = p.pose || poseFor(body, p.at);
+    const b = BODIES[body], walking = /^walk/.test(pose);
+    const speed = walking ? (p.speed ?? (b.age === 'older' ? 0.85 : 1.15) + R() * 0.3) : 0;
+    const rec = {
+      body, outfit: of, pose, variant: p.variant ?? Math.floor(R() * o.variants),
+      x: p.x, y: p.y, z: p.z, rot: p.rot ?? R() * Math.PI * 2, scale: p.scale ?? (b.age === 'child' ? 0.92 + R() * 0.16 : 0.95 + R() * 0.09),
+      walking, speed, phase: p.phase ?? R() * Math.PI * 2, colors: { ...colorsFor(of, body), ...(p.colors || {}) }, follow: null, lod: null, idx: -1, fixedY: p.y !== undefined,
+    };
+    recs.push(rec); return rec;
+  };
+
+  // ------------------------------------------------------------ where
+  const grid = new Map(), cell = Math.max(0.5, o.minGap), gk = (x, z) => `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
+  const free = (x, z, gap) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const q of grid.get(`${Math.floor(x / cell) + i},${Math.floor(z / cell) + j}`) || []) if ((q[0] - x) ** 2 + (q[1] - z) ** 2 < gap * gap) return false; return true; };
+  const occupy = (x, z) => { const k = gk(x, z); if (!grid.has(k)) grid.set(k, []); grid.get(k).push([x, z]); };
+  let area = null;
+  const spot = (gap = o.minGap) => {
+    const [x0, x1, z0, z1] = area.box;
+    for (let i = 0; i < 60; i++) { const x = x0 + R() * (x1 - x0), z = z0 + R() * (z1 - z0); if (area.inside(x, z) && free(x, z, gap)) { occupy(x, z); return [x, z]; } }
+    return null;
+  };
+  const heading = () => (o.flow !== undefined ? o.flow + (R() < 0.5 ? Math.PI : 0) + (R() - 0.5) * 0.6 : R() * Math.PI * 2);
+  const faceAngle = (x, z, pose) => {
+    if (/^(prayStand|ruku|sujud)$/.test(pose) && o.qibla !== undefined) return o.qibla + (R() - 0.5) * 0.05;
+    if (o.faceTo) return Math.atan2(o.faceTo.x - x, o.faceTo.z - z) + (R() - 0.5) * 1.2;
+    return R() * Math.PI * 2;
+  };
+
+  if (o.points) {
+    for (const p of o.points) {
+      const q = Array.isArray(p) ? { x: p[0], y: p[1], z: p[2] } : p.isVector3 ? { x: p.x, y: p.y, z: p.z } : p;
+      const r = person({ ...q, at: true });
+      if (q.rot === undefined) r.rot = r.walking ? heading() : faceAngle(r.x, r.z, r.pose);
+    }
+  } else if (o.area) {
+    area = areaFns(o.area);
+    let n = o.count;
+    const nFam = Math.round(n * (groups.family || 0) / 2.5), nPair = Math.round(n * (groups.pair || 0) / 2);
+    for (let i = 0; i < nFam && n >= 2; i++) {   // a parent holding a child's hand, sometimes another adult with them
+      const s = spot(1.4); if (!s) break;
+      const walk = R() < (poseMix.walk || 0) / ((poseMix.walk || 0) + (poseMix.stand || 0) + 1e-6), h = walk ? heading() : R() * Math.PI * 2;
+      const adultOf = ['chador', 'manteau', 'shirt', 'jacket', 'coatW', 'coat'].filter((k) => mix[k]);
+      const parent = person({ x: s[0], z: s[1], rot: h, outfit: adultOf.length ? pickW(R, Object.fromEntries(adultOf.map((k) => [k, mix[k]]))) : 'shirt', pose: walk ? 'walkChild' : 'holdChild', scale: 1 });
+      if (BODIES[parent.body].age === 'older') parent.body = BODIES[parent.body].sex === 'f' ? 'woman' : 'man';
+      const kids = Object.keys(mix).filter((k) => CHILD_OUTFITS.has(k) && k !== 'girlChador');
+      const child = person({ x: s[0], z: s[1], rot: h, outfit: kids.length ? pickA(R, kids) : 'boy', pose: walk ? 'walkParent' : 'holdParent', scale: 1, phase: parent.phase, speed: parent.speed });
+      child.follow = { rec: parent, dx: 0.44, dz: 0 }; n -= 2;
+      if (R() < 0.4 && n >= 1) { const other = person({ x: s[0], z: s[1], rot: h, adult: true, pose: walk ? 'walk' : 'stand', phase: parent.phase + Math.PI * 0.9, speed: parent.speed }); other.follow = { rec: parent, dx: -0.62, dz: -0.05 }; n--; }
+      placeFollowers();
+    }
+    for (let i = 0; i < nPair && n >= 2; i++) {   // two people side by side, walking or talking
+      const s = spot(1.2); if (!s) break;
+      const walk = R() < 0.6, h = walk ? heading() : R() * Math.PI * 2;
+      const a = person({ x: s[0], z: s[1], rot: h, adult: true, pose: walk ? 'walk' : (R() < 0.2 ? 'phone' : 'stand') });
+      const b2 = person({ x: s[0], z: s[1], rot: walk ? h : h + Math.PI - 0.5, adult: true, pose: walk ? 'walk' : 'stand', speed: a.speed, phase: a.phase + 2.2 });
+      if (walk) { b2.follow = { rec: a, dx: -0.6, dz: (R() - 0.5) * 0.2 }; a.rot += 0; } else { a.rot = h + 0.45; b2.follow = { rec: a, dx: 0, dz: 0.95, turn: Math.PI - 0.9 }; }
+      n -= 2; placeFollowers();
+    }
+    while (n > 0) {
+      const s = spot(); if (!s) break;
+      const r = person({ x: s[0], z: s[1] });
+      r.rot = r.walking ? heading() : faceAngle(r.x, r.z, r.pose);
+      n--;
+    }
+  }
+  function placeFollowers() {
+    for (const r of recs) if (r.follow) {
+      const f = r.follow, p = f.rec, c = Math.cos(p.rot), s = Math.sin(p.rot);
+      r.x = p.x + f.dx * c + f.dz * s; r.z = p.z - f.dx * s + f.dz * c;
+      r.rot = p.rot + (f.turn || 0);
+      if (!r.placed) { occupy(r.x, r.z); r.placed = true; }
+    }
+  }
+  for (const r of recs) if (!r.fixedY) r.y = o.ground(r.x, r.z);
+
+  // ------------------------------------------------------------ meshes
+  // Near people (few): one instanced mesh per geometry (body+outfit+pose+variant), the detailed material. Everyone
+  // beyond: one BatchedMesh holding every far and tiny geometry, drawn in a single multi-draw call, each person's
+  // colours and walk in a small float texture (4 texels each). A person always has a batch instance, hidden while near.
+  const meshes = new Map(), cap = new Map();
+  const keyOf = (r, lod) => `${r.body}|${r.outfit}|${r.pose}|${lod === 'near' ? r.variant : 0}|${lod}`;
+  for (const r of recs) { const k = keyOf(r, 'near'); cap.set(k, (cap.get(k) || 0) + 1); }
+  const ATTRS = [['iC0', 4], ['iC1', 4], ['iP0', 4], ['iP1', 4]];
+  const geoOf = (key) => { const [body, outfit, pose, variant, lod] = key.split('|'); return geometryFor(body, outfit, pose, lod, +variant); };
+  function meshOf(r) {
+    const key = keyOf(r, 'near');
+    if (meshes.has(key)) return meshes.get(key);
+    const geo = geoOf(key).clone();   // instanced attributes are per mesh
+    const n = cap.get(key);
+    for (const [name, sz] of ATTRS) geo.setAttribute(name, new InstancedBufferAttribute(new Float32Array(n * sz), sz));
+    const mesh = new InstancedMesh(geo, mat, n);
+    mesh.count = 0; mesh.frustumCulled = false; mesh.name = key;
+    group.add(mesh);
+    const M = { mesh, list: [] };
+    meshes.set(key, M); return M;
+  }
+  // the batch
+  const tiers = lodFixed && lodFixed !== 'near' ? [lodFixed] : lodFixed === 'near' ? [] : ['far', 'tiny'];
+  let batch = null; const geoIds = new Map();
+  const PW = 256, PH = Math.max(1, Math.ceil((recs.length * 4) / PW)), pdata = new Float32Array(PW * PH * 4);
+  const ptex = new DataTexture(pdata, PW, PH, RGBAFormat, FloatType); ptex.needsUpdate = true;
+  matFar.userData.pdata = { value: ptex };
+  if (tiers.length && recs.length) {
+    const keys = new Set(); for (const r of recs) for (const t of tiers) keys.add(keyOf(r, t));
+    let nv = 0, ni = 0; for (const k of keys) { const g = geoOf(k); nv += g.attributes.position.count; ni += g.index.count; }
+    batch = new BatchedMesh(recs.length, nv, ni, matFar);
+    batch.sortObjects = false; batch.name = 'people-batch';
+    for (const k of keys) geoIds.set(k, batch.addGeometry(geoOf(k)));
+    group.add(batch);
+  }
+  const m4 = new Matrix4(), q4 = new Quaternion(), v3 = new Vector3(), s3 = new Vector3(), UP = new Vector3(0, 1, 0);
+  function writeMatrix(r) {
+    q4.setFromAxisAngle(UP, r.rot); v3.set(r.x, r.y, r.z); s3.setScalar(r.scale); m4.compose(v3, q4, s3);
+    if (r.bid !== undefined) batch.setMatrixAt(r.bid, m4);
+    if (r.lod === 'near') { r.M.mesh.setMatrixAt(r.idx, m4); r.M.mesh.instanceMatrix.needsUpdate = true; }
+  }
+  const legLenOf = (r) => geoOf(keyOf(r, tiers[0] || 'near')).userData.legLen;
+  function personData(r) {
+    const c = r.colors, L = r.legLen ?? (r.legLen = legLenOf(r));
+    r.rate = r.walking && o.move && !o.still ? (2 * Math.PI * r.speed) / (4 * L * Math.sin(WALK_AMP) * r.scale) : 0;
+    return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(c.shoe), pack(c.acc), pack(c.acc2), c.rough,
+      r.phase, r.rate, r.walking ? WALK_AMP : 0, L, c.beard, c.hairAmt, BODIES[r.body].sex === 'f' ? 1 : 0, c.eye];
+  }
+  function writeNear(r) {
+    const g = r.M.mesh.geometry, d = personData(r);
+    ATTRS.forEach(([name], k) => { const at = g.attributes[name]; at.array.set(d.slice(k * 4, k * 4 + 4), r.idx * 4); at.needsUpdate = true; });
+    writeMatrix(r);
+  }
+  if (batch) for (const r of recs) {   // every person's batch instance and data
+    r.bid = batch.addInstance(geoIds.get(keyOf(r, tiers[0])));
+    pdata.set(personData(r), r.bid * 16); writeMatrix(r);
+  }
+  function setLod(r, lod) {
+    if (r.lod === lod) return;
+    if (r.lod === 'near') {   // out of its instanced mesh: the last one takes its place
+      const M = r.M, last = M.list.pop();
+      if (last !== r) { M.list[r.idx] = last; last.idx = r.idx; writeNear(last); }
+      M.mesh.count = M.list.length;
+    }
+    r.lod = lod;
+    if (lod === 'near') {
+      const M = meshOf(r); r.M = M; r.idx = M.list.length; M.list.push(r); M.mesh.count = M.list.length; writeNear(r);
+      if (batch) batch.setVisibleAt(r.bid, false);
+    } else if (batch) { batch.setGeometryIdAt(r.bid, geoIds.get(keyOf(r, lod))); batch.setVisibleAt(r.bid, true); writeMatrix(r); }
+  }
+  const camPos = new Vector3(); let haveCam = false, lastCam = new Vector3(1e9, 0, 0), lodClock = 0;
+  if (o.camera) { camPos.copy(o.camera.isVector3 ? o.camera : o.camera.position); haveCam = true; }
+  function assignLod(force) {
+    for (const r of recs) {
+      let lod = lodFixed;
+      if (!lod) {
+        if (!haveCam) lod = 'far';
+        else {
+          const d = Math.hypot(r.x - camPos.x, r.y + 1 - camPos.y, r.z - camPos.z), h = (r.lod === 'near' ? 1 : -1), h2 = (r.lod === 'tiny' ? -1 : 1);
+          lod = d < lodNear + h ? 'near' : d < lodFar + h2 * 2 ? 'far' : 'tiny';
+        }
+      }
+      setLod(r, lod);
+    }
+    lastCam.copy(camPos);
+  }
+  assignLod(true);
+
+  // contact shadows
+  let shadows = null;
+  if (o.shadow) {
+    const sg = new PlaneGeometry(1, 1); sg.rotateX(-Math.PI / 2);
+    const sm = new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: false });
+    shadows = new InstancedMesh(sg, sm, recs.length); shadows.frustumCulled = false; shadows.renderOrder = 1; shadows.name = 'people-shadows';
+    group.add(shadows);
+  }
+  function writeShadow(r, i) {
+    if (!shadows) return;
+    const seated = /sit|sujud/.test(r.pose), w = (seated ? 0.95 : 0.62) * r.scale, d = (seated ? 1.05 : 0.5) * r.scale;
+    q4.setFromAxisAngle(UP, r.rot); v3.set(r.x, r.y + (r.pose === 'sitLedge' ? -9 : 0.012), r.z);
+    s3.set(w, 1, d); shadows.setMatrixAt(i, m4.compose(v3, q4, s3)); shadows.instanceMatrix.needsUpdate = true;
+  }
+  recs.forEach(writeShadow);
+
+  // ------------------------------------------------------------ motion
+  const steer = (r, dt) => {
+    if (!area) return;
+    const ax = r.x + Math.sin(r.rot) * 2.2, az = r.z + Math.cos(r.rot) * 2.2;
+    if (!area.inside(ax, az)) r.rot += (r.turnDir || (r.turnDir = R() < 0.5 ? -1 : 1)) * 1.1 * dt;
+    else if (r.turnDir && area.inside(r.x + Math.sin(r.rot) * 4, r.z + Math.cos(r.rot) * 4)) r.turnDir = 0;
+  };
+  let tNow = 0;
+  function update(t, dt = 1 / 60, camera) {
+    tNow = t; mat.userData.uniforms.uTime.value = t;
+    if (camera && !lodFixed) { camPos.copy(camera.position); if (!haveCam || camPos.distanceToSquared(lastCam) > 0.25) { haveCam = true; assignLod(); } }
+    if (!o.move || o.still) return;
+    dt = Math.min(dt, 0.1);
+    let moved = false;
+    for (const r of recs) {
+      if (!r.walking) continue;
+      if (r.follow) continue;
+      steer(r, dt);
+      r.x += Math.sin(r.rot) * r.speed * dt; r.z += Math.cos(r.rot) * r.speed * dt;
+      r.y = o.ground(r.x, r.z); moved = true;
+    }
+    if (!moved) return;
+    for (const r of recs) if (r.follow && r.walking) { const f = r.follow, p = f.rec, c = Math.cos(p.rot), s = Math.sin(p.rot); r.x = p.x + f.dx * c + f.dz * s; r.z = p.z - f.dx * s + f.dz * c; r.rot = p.rot + (f.turn || 0); r.y = o.ground(r.x, r.z); }
+    lodClock += dt;
+    if (lodClock > 0.3 && !lodFixed && haveCam) { lodClock = 0; assignLod(); }
+    recs.forEach((r, i) => { if (r.walking) { writeMatrix(r); writeShadow(r, i); } });
+  }
+  function applyColors(col, night) {
+    if (shadows) shadows.material.opacity = 0.5 - 0.22 * night;
+  }
+  return {
+    group, people: recs, material: mat, update, applyColors,
+    setLOD(cam) { camPos.copy(cam.isVector3 ? cam : cam.position); haveCam = true; assignLod(); },
+    stats() { let tris = 0, draws = 0; for (const m of group.children) if (m.isInstancedMesh && m.count && m !== shadows) { draws++; const g = m.geometry; tris += ((g.index ? g.index.count : g.attributes.position.count) / 3) * m.count; } if (batch) { draws++; for (const r of recs) if (r.lod !== 'near') tris += geoOf(keyOf(r, r.lod)).index.count / 3; } return { people: recs.length, draws, tris: Math.round(tris), near: recs.filter((r) => r.lod === 'near').length }; },
+    dispose() { for (const m of group.children) { if (m.isInstancedMesh || m.isBatchedMesh) m.geometry.dispose(); } ptex.dispose(); mat.dispose(); matFar.dispose(); shadows?.material.dispose(); group.removeFromParent(); },
+  };
+}
+
+// one person: makePerson({ body, outfit, pose, colors, lod: 'near' | 'far', x, y, z, rot, scale, seed, walk })
+export function makePerson(p = {}) {
+  const ppl = makePeople({ seed: p.seed ?? 1, palette: p.palette || 'city', shadow: p.shadow ?? false, lod: { fixed: p.lod || 'near' }, move: p.move ?? false, points: [{ x: 0, y: 0, z: 0, ...p }] });
+  return { ...ppl, person: ppl.people[0] };
+}
