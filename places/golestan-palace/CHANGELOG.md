@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: inside the main palace
+- **Changed:** the stair hall (22 marble steps, landing, two upper flights, gallery, mirror work, tiled dado), the Mirror
+  Hall over the portico and the Salam Hall (43 x 20.7 m, four groined vaults in white and pale blue stucco, the mirror
+  arch, curtained windows, tile floor, carpets, chandeliers), lit by their own lamps and windows, day and night; a second
+  explore level, so one walks in at the door and up; visitors in the grounds and the hall; two lamps by the portico; the
+  map ticked. README rewritten.
+- **Reviewed by:** Codex: unavailable; own check against the photos, day and night, doors and walls tested.
+- **Left:** see "Known gaps" in README.md.
+
 ## 2026-12-22: the whole grounds in explore mode
 - **Changed:** on the first step into explore mode the rest of the palace is built at its true plan (`site/`): the main
   palace's 130 m front with its portico, the Karim Khani nook (walk in: vaults, tiled lunettes, basin) and its court, the

@@ -1,7 +1,7 @@
 // What the buildings of the grounds share: their materials (made once), a bin that gathers geometry by material and
 // makes one mesh of each, faces in metres for the repeating brick and stone, twisted columns, and a building's group
 // standing in its frame (./plan.js: x along the front, y up, z out from the front).
-import { Group, Mesh, MeshStandardMaterial, Float32BufferAttribute, CylinderGeometry, LatheGeometry, BufferGeometry, Vector2, DoubleSide } from 'three';
+import { Group, Mesh, MeshStandardMaterial, Float32BufferAttribute, CylinderGeometry, LatheGeometry, BufferGeometry, PlaneGeometry, Vector2, DoubleSide } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { litPatch } from '../materials.js';
 import { box } from '../geo.js';
@@ -18,6 +18,7 @@ export function siteMaterials(U, stone) {
     stone: std('stone', 0.3, { map: stone.map, normalMap: stone.normalMap, color: 0xe4d8c2 }),
     marble: std('marble', 0.35, { color: 0xddd2bf, roughness: 0.5, map: marbleTextures(512).map }),
     wood: std('wood', 0.2, { color: 0x6b4c36, roughness: 0.7 }), red: std('red', 0.25, { color: 0x8c3a2a, roughness: 0.55 }),
+    roof: std('zinc', 0.12, { color: 0x9a9e9d, roughness: 0.5, metalness: 0.35 }),   // seen from outside only: the halls' vaults rise into it
     zinc: std('zinc', 0.12, { color: 0x9a9e9d, roughness: 0.5, metalness: 0.35, side: DoubleSide }), pale: std('pale', 0.25, { color: 0xddd6c4 }),
   };
   M.floor = M.stone;   // what is walked on gets a mesh of its own (floors() below)
@@ -56,3 +57,5 @@ export function pillar(x, y, z, h, r, { twist = 0, flutes = 6, seg = 18, rings =
 }
 // a hipped roof over a rectangle
 export const hip = (xa, xb, za, zb, ya, yb, t = 0.4) => new CylinderGeometry(t, 1, 1, 4, 1, false, Math.PI / 4).scale((xb - xa) / Math.SQRT2, yb - ya, (zb - za) / Math.SQRT2).translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2).toNonIndexed();
+// the same without its underside
+export const roof = (xa, xb, za, zb, ya, yb, t = 0.4) => { const g = new CylinderGeometry(t, 1, 1, 4, 1, true, Math.PI / 4).scale((xb - xa) / Math.SQRT2, yb - ya, (zb - za) / Math.SQRT2).translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2).toNonIndexed(), w = (xb - xa) * t, d = (zb - za) * t, top = new PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate((xa + xb) / 2, yb, (za + zb) / 2).toNonIndexed(); return [g, top]; };

@@ -3,10 +3,11 @@
 // middle the portico on four pairs of fluted stone columns with the Mirror Hall over it. Behind the front the plain
 // brick block at its true depth, the gap of the entrance and its stair (./main-stair.js), the zinc roofs.
 // (Map 2-5; refs3/flickr_f02, refs/x/f25, f43, f45, f48, f92; refs3/web/w1_049.) The portico's written band stays plain.
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { slab, plate, rect, mirrorX } from '../geo.js';
 import { archPts } from '../paint.js';
 import { alone } from '../alone.js';
-import { bin, siteMaterials, pillar, hip, tiled } from './kit.js';
+import { bin, siteMaterials, pillar, roof, tiled } from './kit.js';
 import { put } from './atlas.js';
 import { MAIN, MAIN_LEN, PORTICO, PORT_OUT } from './plan.js';
 
@@ -45,12 +46,12 @@ export function mainPalace(U, stone) {
   B.brick(PA + 0.02, PB - 0.02, 5.42, 5.6, -0.5, z - 0.45); B.floor(PA, PB, 0, 0.06, -0.5, z + 0.9);
   for (const x of [PA, PB - 0.5]) B.add('brick', tiled(slab([[-z, 0], [0.01, 0], [0.01, 13.65], [-z, 13.65]], [archPts(-z + 1.2, -1.2, 0.001, 3.0, 12, 0)], 0, 0.5).rotateY(Math.PI / 2).translate(x + 0.5, 0, 0)));
   // the block behind: outer walls in brick, open at the entrance; the roofs, higher over the Salam Hall's vaults
-  B.add('brick', tiled(slab(rect(PA, PB, 5.42, H), [rect(PA + 0.8, PB - 0.8, 5.95, 11)], 0, 0.4)));
+  for (const q of [rect(PA, PA + 0.8, 5.42, H), rect(PB - 0.8, PB, 5.42, H), rect(PA + 0.8, PB - 0.8, 11.2, H)]) B.add('brick', tiled(slab(q, [], 0, 0.4)));
   // the wall inside the portico, open at the wide arched door into the stair hall
-  const dr = archPts(-1.42, 1.42, 0.001, 2.3, 12, 0), half = put(slab([[1.42, 0], [7, 0], [7, 5.42], [0, 5.42], [0, 3.72], ...dr.filter(([x], i) => x > 0.01 && x < 1.419 && i > 2), [1.42, 2.3]], [], 0, 0.5), 'portBack');
+  const dr = archPts(-1.42, 1.42, 0.001, 2.3, 12, 0), half = mergeGeometries([rect(1.42, 7, 0, 5.42), [[0, 5.42], [0, 3.72], ...dr.filter(([x], i) => x > 0.01 && x < 1.419 && i > 2), [1.42, 2.3], [1.42, 5.42]]].map((q) => put(slab(q, [], 0, 0.5), 'portBack')));
   B.add('tile', half.clone().translate((PA + PB) / 2, 0, 0), mirrorX(half).translate((PA + PB) / 2, 0, 0));
   B.brick(0, 0.4, 0, H, -36, -T); B.brick(0, MAIN_LEN, 0, H, -36, -35.6); B.brick(MAIN_LEN - 0.4, MAIN_LEN, 0, H, -36, -T);
-  for (const [a, b, d0, d1, top] of [[0, PA, -22.4, 0, 17.6], [PA, PB, -24, PORT_OUT, 16.4], [PB, MAIN_LEN, -22.4, 0, 15.2], [0, MAIN_LEN, -36, -22.4, 14.6]]) B.add('zinc', hip(a, b, d0, d1, d1 > 0 ? 13.8 : 13.0, top, 0.5));
+  for (const [a, b, d0, d1, top] of [[0, PA, -22.4, 0, 17.6], [PA, PB, -24, PORT_OUT, 16.4], [PB, MAIN_LEN, -22.4, 0, 15.2], [0, MAIN_LEN, -36, -22.4, 14.6]]) B.add('roof', ...roof(a, b, d0, d1, d1 > 0 ? 13.8 : 13.0, top, 0.5));
   return B.group(M, MAIN, meta.id);
 }
 export function build() { return alone((U, stone) => { const g = mainPalace(U, stone); g.position.set(-MAIN_LEN / 2, 0, 0); g.rotation.y = 0; return g; }); }

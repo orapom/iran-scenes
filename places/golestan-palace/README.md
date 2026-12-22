@@ -4,7 +4,7 @@
 - **Province / country:** «تهران» / Tehran, Iran
 - **Scene:** `src/scenes/golestan-palace.js`, parts in `src/scenes/golestan-palace/`
 - **Live:** https://orapom.github.io/iran-scenes/golestan-palace/
-- **State:** built (pass 2, commit 49a325a, 2026-12-15). A refine round asked for on 2026-12-16 has not been done yet.
+- **State:** built; the opening view refined and the whole grounds made walkable on 2026-12-22 (see CHANGELOG.md).
 
 ## What it is
 The Golestan Palace is the Qajar royal palace in the old citadel (arg) of Tehran: a walled garden with long pools and
@@ -32,16 +32,47 @@ travel-site `x13`, `x15`), and the facade lies doubled in the water. The best da
 ## How it is built
 Every texture is drawn on a canvas or as data at start-up; no image files are loaded.
 
-| Part | File(s) | How |
+The opening view is `golestan-palace.js` with the files beside `site/`. The files in `site/` are the rest of the palace
+at its true plan (`site/plan.js`), built on the first step into explore mode and never drawn in the opening view. The
+upper floor of the main palace is an explore level of its own (`u`), joined to the ground by the stair.
+
+| Part | File (in `src/scenes/`) | What |
 |---|---|---|
-| camera, sky, light, day/night | `src/scenes/golestan-palace.js` | Camera and sky; the sun's direction from where its disc is drawn on screen; one sun `DirectionalLight` with a 4096² `PCFShadowMap` fitted round garden and palace front, drawn once (`autoUpdate = false`); fog, hemisphere light, sun or moon colour; debug hook `window.__golestan` with `?debug=1`. |
-| Takht-e Marmar front (60 × 15 m) | `src/scenes/golestan-palace/palace.js` | Extruded wall slabs with holes for windows, recesses, door niches and the 14 m iwan opening; stone piers, platform, cornice, coping, eave, central steps, downpipes, hipped zinc roofs. One painted 4096 × 1024 sheet with planar UVs covers the front. `facadeMaterial` adds weathering, recess occlusion and the night floodlight fans and window glow. |
-| iwan, columns, mirror hall, throne | `src/scenes/golestan-palace/palace.js` | Two twisted "rope" columns (six strands round a shaft, lathe base and capital) under a tile-and-mirror lintel; a 7.1 m deep mirror hall painted as an atlas, with per-facet tilt in `mirrorMaterial`; the throne from boxes and cylinders with seven figure supports; white curtains; a glass screen. |
-| tile, brick, windows | `src/scenes/golestan-palace/paint.js` | Painting helpers in metres: pointed arches, generic haft-rangi panels (yellow, cream, blue, pink grounds, vines, rosettes, cobalt borders), lion-and-sun and bird roundels, buff brick, carved dado, sash windows, mirror mosaic. Each call paints colour plus a data sheet (night glow, roughness, relief → normal map). |
-| garden, pool edge, lanterns, wings, office block | `src/scenes/golestan-palace/garden.js` | Grey limestone walks, lawn, pool coping and fountain heads, instanced jets, weathered tan pots with agave, two types of instanced lantern standard with night glow sprites, the low green railing, a few visitors, the Qajar side wings, and the modern office block (canvas front of blue-grey bands and window ribbons, roof plant, masts). `plants()` lists every tree and bush. |
-| trees | `src/scenes/golestan-palace/trees.js` | Adapted from the Masuleh and Si-o-se-pol trees: tapered trunks with limbs, crowns of leaf-card clumps with lobed plane leaves, lit as one crown, swaying; two instanced draws. |
-| pool water | `src/scenes/golestan-palace/water.js` | A three.js `Reflector` at 0.36 screen resolution, adapted from Si-o-se-pol's river: clear shallow water near the camera turning to mirror further off, ripple rings round each fountain, breeze ruffle, capped sun glint. Stars and glow sprites are kept out of the mirror. |
-| stone and noise textures | `src/scenes/golestan-palace/tex.js` | Cream limestone (eave, steps, columns, coping) and a tiling noise sheet, from Si-o-se-pol. |
+| shared code | `golestan-palace.js` | Golestan Palace, Tehran |
+| shared code | `golestan-palace/alone.js` | What the palace's parts share from the scene (lamp and night uniforms, stone textures), made afresh for a part shown on its own: `alone(make)` calls make(U, stone) and hangs day/night on the object |
+| Oval basin before the Marble Throne | `golestan-palace/basin.js` | The shallow oval basin before the Takht-e Marmar |
+| Twisted columns of the iwan | `golestan-palace/columns.js` | The twin twisted columns of the iwan |
+| Tile front of the Marble Throne building | `golestan-palace/facade.js` | The tile front of the Marble Throne building, one half of it (the other is its mirror image) |
+| Walks, pots and setting of the long pool | `golestan-palace/garden.js` | The garden in front of the Takht-e Marmar |
+| shared code | `golestan-palace/geo.js` | Small geometry helpers shared by the palace's parts |
+| Mirror hall of the Marble Throne | `golestan-palace/hall.js` | The mirror hall of the Marble Throne, open to the garden |
+| Green cast-iron garden lamps | `golestan-palace/lamps.js` | The garden's cast-iron lamp standards, painted bright green (refs/m15, m09, refs3/flickr_f29) |
+| Long pool and its fountains | `golestan-palace/long-pool.js` | The long pool's stonework, from the photos of it empty and full (refs/m08, m15, refs3/flickr_f79, f29) |
+| Tile and mirror-mosaic materials | `golestan-palace/materials.js` | The materials of the palace |
+| shared code | `golestan-palace/paint.js` | Painting helpers for the Qajar facade, drawn in metres onto canvases |
+| Marble Throne building | `golestan-palace/palace.js` | The Takht-e Marmar (Marble Throne) building on the north side of the garden, facing south down the long pool |
+| shared code | `golestan-palace/sitemap.js` | The site map of Golestan Palace (src/lib/sitemap/README.md) |
+| shared code | `golestan-palace/tex.js` | Canvas-made textures, copied from the Si-o-se-pol scene |
+| Marble Throne | `golestan-palace/throne.js` | The Marble Throne (Takht-e Marmar) inside the iwan |
+| Garden trees | `golestan-palace/trees.js` | Copied from the Masuleh scene's trees3d.js and adapted |
+| Water of the long pool | `golestan-palace/water.js` | The long pool |
+| Arcade wall | `golestan-palace/site/arcade.js` | The arcade wall between the north lodging and Shams-ol-Emareh: 22 deep round niches with tiled backs, and over each two tall pointed panels of flower vases in glazed tile (refs/x/f67; Map 2-29) |
+| Tile atlas of the garden buildings | `golestan-palace/site/atlas.js` | One painted atlas (64 x 36 m at 64 px/m) for the fronts of the other buildings of the grounds, each front cell drawn from close photos |
+| City round the palace | `golestan-palace/site/city.js` | The city round the walls |
+| Gardens and walks of the palace | `golestan-palace/site/grounds.js` | The grounds round the buildings at their true plan (OpenStreetMap outlines, Map 2-29) |
+| Stucco and mirror work of the halls | `golestan-palace/site/interior.js` | The interiors' own painted atlas (44 x 24 m at 93 px/m) and light |
+| Court of the Karim Khani nook | `golestan-palace/site/khalvat-court.js` | The paved court before the Karim Khani nook |
+| Karim Khani nook | `golestan-palace/site/khalvat.js` | Khalvat-e Karim Khani, the "nook" |
+| shared code | `golestan-palace/site/kit.js` | What the buildings of the grounds share |
+| Main palace | `golestan-palace/site/main-palace.js` | Kakh-e Asli, the main palace: 130 m of two-storey front facing the garden, bays of single arched windows in floral panels by turns with windows set in wide arches of glazed nets, tiled piers and a deep bracketed cornice; in the mi |
+| Stair hall of the main palace | `golestan-palace/site/main-stair.js` | The entrance hall of the main palace: 22 marble steps between walls of mirror work to a landing, from which two flights turn back up to the gallery on the upper floor; the dado of many-coloured tiles |
+| Plain volumes of buildings not built yet | `golestan-palace/site/masses.js` | The buildings of the grounds that are not built yet |
+| Mirror Hall | `golestan-palace/site/mirror-hall.js` | Talar-e Ayineh, the Mirror Hall, over the portico |
+| shared code | `golestan-palace/site/plan.js` | The true plan of the palace, in the scene's metres |
+| shared code | `golestan-palace/site/rooms.js` | What the halls of the main palace share |
+| Salam Hall | `golestan-palace/site/salam-hall.js` | Talar-e Salam, the Salam (Reception) Hall, on the upper floor of the main palace: 43 x 20.7 m, a nave of four groined vaults 10.44 m wide on pointed arches with an aisle on each side, all in white and pale blue stucco set with sma |
+| Shams-ol-Emareh | `golestan-palace/site/shams.js` | Shams-ol-Emareh, "the sun of buildings" |
+| shared code | `golestan-palace/site/site.js` | The whole palace round the front garden, put together on the first step into explore mode (../../golestan-palace.js) |
 
 ## Day and night
 - **Day:** a clear Tehran morning. The sun disc is drawn high in the gap between the tree crowns, a little right of
@@ -55,28 +86,29 @@ Every texture is drawn on a canvas or as data at start-up; no image files are lo
 ## Eras
 `today` only. The scene has no era switch.
 
-## Known gaps
-From the outside review of 2026-12-16 (`reviews/2026-12-16-codex-codex.md`); points 1–4 were confirmed by the
-orchestrator on m15, m09 and m02 (`briefs/2026-12-16-later.md`):
-1. The pool runs into a broad central staircase; in reality there is a paved crossing, a separate shallow oval basin
-   and a continuous carved veranda base with stairs at the sides.
-2. The arch behind the columns reads as a flat sheet of repeated gold stars, not a deep mirrored porch with a gridded
-   ceiling and a recessed pointed arch.
-3. The throne is a pale block without the real backrest, statuette finials, carved human supports and pierced steps.
-4. The facade bays are flat cobalt and yellow panels round isolated windows; the real front reads as buff brick piers
-   with grouped timber fanlights, recessed doors and dense floral and pictorial tiles ("ours is too cobalt").
-5. Tree trunks, shrubs and lanterns look stamped; lantern profiles should follow `f90`, `f91`.
-6. The office block's pale crown is oversized; it should be a shallow cap over continuous blue-grey bands (m08).
-7. The fountain jets merge into one white line along the axis.
-8. On a phone there is too much sky, and night stars are too strong for Tehran's skyglow.
+## Explore mode
+Walk the front garden, the walks and lawns of the east garden, the court and loggia of the Karim Khani nook, the
+portico, the stair hall, and on the upper floor the gallery, the Mirror Hall and the Salam Hall; fly anywhere up to 70 m.
+The site map (`sitemap.js`) shows the whole place, floor by floor; what is not built yet is grey.
 
-Also, from the pass-2 log: the tile panels are generic, not the real ones; tree leaves read as cards up close; the
-column diameter is 0.8 m against about 0.95 m measured; `trees.js` keeps a stale header comment from its source scene.
+## Known gaps
+1. Plain volumes only: the White Palace, the Wind-catchers building, the Diamond Hall, the tent house, Bab-e Ali, the
+   north lodging; the gate is not built.
+2. Inside the main palace only the stair hall, the Mirror Hall and the Salam Hall are built: the Ivory Hall, the hall of
+   vessels, the Hall of Brilliance, the picture gallery, the special museum and the pool room are not. The turn of the
+   upper stair and the wall between gallery and Mirror Hall are read from a small plan, not measured.
+3. Shams-ol-Emareh has its front, iwan and towers, but no rooms and no stair; its iwan is reached by flying.
+4. The scene's front garden and Marble Throne building were composed before the plan was found: the pool is 60 m, not
+   69 m, and the front runs to 28 m east of the axis where the real one ends at 18 m (NOTES.md, "Site map").
+5. Tiles, stucco and exhibits are drawn after the photos' patterns, not copied panel by panel; the written bands of the
+   portico and the nook, and the carved text of the grave slab, are left plain until a sourced reading is found.
+6. Trees, lamps and visitors of the east garden stand where the photos suggest, not surveyed.
 
 ## Frame time
-Measured headless at 2560×1600 (pass-2 build log, 2026-12-15): day 6.1–6.9 ms, night 6.5–8.1 ms (one noisy 10.9 ms
-run), phone 3.7–4.2 ms; profiler total 5.5 ms; start-up about 1.1 s. This is above the repo budget of ~6 ms.
-Not yet measured on the M3 Pro reference machine.
+Measured headless at 2560×1600 on 2026-12-22 with the machine under heavy load (70 and more): day 10.5 ms, night
+12.7 ms; run by turns against the version before, equal within the noise. The last quiet measurement is of 2026-12-15:
+day 6.1 to 6.9 ms, night 6.5 to 8.1 ms. Start-up 0.8 to 1.4 s. The first step into explore mode takes about 1.5 s
+more (the site is built then); explore views at 1280×800 took 3 to 25 ms under the same load.
 
 ## History of the place
 Tehran's citadel (arg) goes back to the Safavid period: Shah Tahmasp I (r. 1524–1576) walled the town, and the royal

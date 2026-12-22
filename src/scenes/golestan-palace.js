@@ -15,7 +15,7 @@ import { basin } from './golestan-palace/basin.js';
 import { litPatch } from './golestan-palace/materials.js';
 import { sharedUniforms } from './golestan-palace/alone.js';
 import { site } from './golestan-palace/site/site.js';
-import { BOUNDS } from './golestan-palace/site/plan.js';
+import { BOUNDS, BOUNDS_UP, VISITORS } from './golestan-palace/site/plan.js';
 import { makePeople } from '../lib/people.js';
 
 const CAM = { pos: new Vector3(0, 1.75, 1.2), look: new Vector3(0, 5.2, -74), fov: 46 };
@@ -99,16 +99,19 @@ function build(ctx) {
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
   scene.add(sun, sun.target);
 
-  if (/[?&]debug=1/.test(location.search)) window.__golestan = { CAM, buildMs: Math.round(performance.now() - t0), sun, P, G, tris: () => renderer.info.render.triangles };
+  if (/[?&]debug=1/.test(location.search)) window.__golestan = { get S() { return S; }, scene, CAM, buildMs: Math.round(performance.now() - t0), sun, P, G, tris: () => renderer.info.render.triangles };
 
   const posts = [...G.lampSpots.map(([x, z]) => [x, z, 0.25]), ...PL.filter((t) => t.kind !== 'bush' && !t.far).map((t) => [t.x, t.z, Math.max(0.2, t.h * 0.026)])];
   // the rest of the palace at its true plan: made on the first step into explore mode, shown once the eye leaves the
   // set view; then the backdrop (far trees, the plain wing, the end bay of the front) gives way to the real buildings
-  let S = null, shown = false, lampNow = -1;
+  let S = null, shown = false, lampNow = -1, crowd2 = null;
   const swaps = [], walls = [], eyeAt = new Vector3().copy(CAM.pos);   // walls: what stops a walker (the cut geometry)
   G.parts.lawn.frustumCulled = false; G.parts.lawn.onBeforeRender = (r, s, cam) => { if (cam === ctx.camera) eyeAt.setFromMatrixPosition(cam.matrixWorld); };
   const grow = () => {
     if (S) return; S = site(U, stone, { pave: G.parts.pave.material, lawn: G.parts.lawn.material }, (g, list) => T3.plant(g, list, lightDir, 417));
+    const vr = (() => { let a = 77; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
+    crowd2 = makePeople({ points: VISITORS.flatMap(([x, y, z]) => [0, 1].slice(0, vr() < 0.6 ? 2 : 1).map((k) => ({ x: x + k * 0.75, y, z: z + k * 0.3, pose: vr() < 0.7 ? 'stand' : 'phone', rot: vr() * 6.28 }))), palette: 'city', seed: 212, move: false, still: ctx.STILL, mix: { manteau: 0.42, chador: 0.12, shirt: 0.18, jacket: 0.16, coatW: 0.06, girl: 0.06 } });
+    S.group.add(crowd2.group);
     S.group.visible = false; scene.add(S.group); posts.push(...S.posts); S.setNight(U.uLamp.value);
     P.group.updateMatrixWorld(true);
     P.group.traverse((o) => { if (!o.isMesh) return; o.geometry.computeBoundingBox();
@@ -133,9 +136,10 @@ function build(ctx) {
     // fly in under the eave to the mirror hall and the throne (the hall's own doors are not built yet)
     explore: {
       bounds: BOUNDS,
-      ground: () => { grow(); S.group.visible = true; shown = null; return [G.parts.pave, G.parts.lawn, G.parts.cope, B.mesh, P.steps, walkFloor, ...S.ground]; },
+      ground: () => { grow(); S.all(); S.group.visible = true; shown = null; return [G.parts.pave, G.parts.lawn, G.parts.cope, B.mesh, P.steps, walkFloor, ...S.ground]; },
       solids: () => [...walls, ...S.solids, G.parts.potsA, G.parts.potsB, G.parts.fence, G.parts.agave],
       posts,
+      levels: [{ id: 'u', bounds: BOUNDS_UP, ground: () => { grow(); S.all(); S.group.visible = true; shown = null; return S.upper.ground; }, solids: () => S.upper.solids }],
       eye: 1.6, step: 0.45, head: 2.0, cell: 0.1,
       fly: { maxY: 70, up: 10 },
       debug: /[?&]debug=1/.test(location.search),
@@ -144,7 +148,7 @@ function build(ctx) {
     sky: { ndc: SUN_NDC, lim: 3.2 },
     flock: { yMin: 22, yMax: 45, zMin: -140, zMax: -60 },
     update(t, dt, camera) {
-      show(!!S && eyeAt.distanceTo(CAM.pos) > 0.6 + (camera.aspect < 1 ? PHONE_STEP : 0)); if (shown) S.update(t);
+      show(!!S && eyeAt.distanceTo(CAM.pos) > 0.6 + (camera.aspect < 1 ? PHONE_STEP : 0)); if (shown) { S.update(t); S.see(eyeAt.x, eyeAt.z); crowd2.update(t, dt, camera); }
       water.update(t); T3.uniforms.uTime.value = t; G.update(t); crowd.update(t, dt, camera);
       B.jetMat.opacity = 0.22 + 0.05 * Math.sin(t * 11);
       // a phone: the tall narrow frame would be half sky and half near kerb; step 9 m up the pool (the near kerb
@@ -158,7 +162,7 @@ function build(ctx) {
       C.sunCol.copy(C.sunDay).lerp(C.moon, night);
       U.uSky.value.copy(C.skyDay).lerp(C.skyNight, night); U.uGround.value.copy(new Color('#7d8a62')).lerp(C.gNight, night);
       water.colors(night, C.haze, MathUtils.lerp(0.0032, 0.0022, night), C.sunCol);
-      G.setNight(U.uLamp.value); if (S && lampNow !== U.uLamp.value) S.setNight(lampNow = U.uLamp.value); crowd.applyColors(col, night); crowd.setFill(0.55 * U.uLamp.value, 0.47 * U.uLamp.value, 0.38 * U.uLamp.value);
+      G.setNight(U.uLamp.value); if (S && lampNow !== U.uLamp.value) S.setNight(lampNow = U.uLamp.value); if (crowd2) { crowd2.applyColors(col, night); crowd2.setFill(0.5 * U.uLamp.value, 0.42 * U.uLamp.value, 0.34 * U.uLamp.value); } crowd.applyColors(col, night); crowd.setFill(0.55 * U.uLamp.value, 0.47 * U.uLamp.value, 0.38 * U.uLamp.value);
       const { hemi, back, key } = lights;
       sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.2, 0.45, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);

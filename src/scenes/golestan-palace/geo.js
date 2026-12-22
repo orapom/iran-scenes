@@ -18,3 +18,10 @@ export function mirrorX(g0) {   // non-indexed in, non-indexed out; the triangle
   for (let i = 0; i < p.count; i += 3) for (const a of [p, n, uv]) { if (!a) continue; const s = a.itemSize; for (let k = 0; k < s; k++) { const t = a.array[(i + 1) * s + k]; a.array[(i + 1) * s + k] = a.array[(i + 2) * s + k]; a.array[(i + 2) * s + k] = t; } }
   return g;
 }
+// a wall xa..xb, ya..yb with an arched opening (points as archPts gives them), as separate pieces: beside, over and
+// under it. A walker is stopped by a triangle's whole footprint, so no triangle may reach across a door
+export function pierce(xa, xb, ya, yb, hole) {
+  const a = hole[0][0], b = hole[hole.length - 1][0], y = hole[0][1], L = [];
+  if (a > xa) L.push(rect(xa, a, ya, yb)); if (b < xb) L.push(rect(b, xb, ya, yb)); if (y > ya + 0.01) L.push(rect(a, b, ya, y));
+  L.push([[a, yb], ...hole.slice(1, -1), [b, yb]].filter((p, i, q) => !i || Math.hypot(p[0] - q[i - 1][0], p[1] - q[i - 1][1]) > 1e-4)); return L;
+}
