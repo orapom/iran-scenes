@@ -19,4 +19,6 @@ Five passes missed whole courts because the list of parts came from articles and
   round it on the satellite picture and OSM; one row each in the parts list and on the map, "unknown" allowed. It takes a few minutes.
 - Show the numbered picture to the owner in the next report with one question: what is missing? Go on building meanwhile.
 - The first review of a scene reviews the list against the satellite picture, OSM and a wide search, not the frames; repeat it each pass.
+- Review views look every way, north, east, south, west and down from above: at the Najaf shrine half the precinct was missing on the one
+  side no review view looked at.
 - Give a missing part its own row in SCORES.csv with 0 / 0, so that the scores show the gap instead of hiding it.
