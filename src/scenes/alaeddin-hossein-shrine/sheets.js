@@ -1,10 +1,9 @@
-// The smaller painted sheets: the inscription bands (confirmed texts only, NOTES.md#inscriptions), the dome's glazed
-// brick in its rows of lozenges, the minaret's lozenge tile, the tiles inside the iwan and the porch, plain brick.
+// The smaller painted sheets: the inscription bands (confirmed texts only, NOTES.md#inscriptions), the
+// minaret's lozenge tile, the tiles inside the iwan and the porch, plain brick.
 import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace } from 'three';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih, shamsa, shamsaPts } from '../../lib/shrine/ornament.js';
-import { fbm, noise2, rng } from '../../tex.js';
-import { dataTex, normalBytes } from '../../lib/shrine/textures.js';
+import { rng } from '../../tex.js';
 import { COL, starLattice } from './sheet-front.js';
 import { GLYPHS, TEXTS } from './letters/paths.js';
 
@@ -38,48 +37,9 @@ export function qadrSheet(k = 1) {
   const W = Math.round(3072 * k), h = Math.round(288 * k), [c, g] = canvas(W, h), P = tilePainter({ W, H: h, w: W / h, h: 1, seed: 6 }); arab(P, P.rect(0, 0, W / h, 1), { ground: '#20264f', line: '#2f8f98', cols: ['#4a62a6', '#2f8f98', '#4a62a6'], rep: 0.36, weight: 0.8, grid: false }); g.drawImage(P.cv, 0, 0); const r = TEXTS.qadr[0], ink = '#f1eee4';
   for (const y of [0.36, 0.83]) line(g, r, 4, W - 4, h * y, h * 0.4, ink, 1.0, 22); g.fillStyle = ink; for (const y of [0, 0.48, 0.975]) g.fillRect(0, h * y, W, h * 0.022); return tex(c, true);
 }
-// the paving of the court and the square: slabs of every size in buff, pink, honey and grey, laid in broken courses and
-// worn by feet (bl07, nd22): colour, roughness in the alpha, joints in the normal map
-export function pavingSheet(px = 1024, metres = 9.6) {
-  const R = rng(171), nA = noise2(172, 24), nB = noise2(173, 96), d = new Uint8Array(px * px * 4), h = new Float32Array(px * px), C = [[200, 172, 138], [194, 162, 130], [206, 182, 150], [190, 162, 134], [184, 166, 144], [198, 167, 142], [180, 152, 122]], rows = []; let y = 0;
-  while (y < metres - 0.2) { let t = [0.4, 0.5, 0.6, 0.6, 0.8][Math.floor(R() * 5)]; if (metres - y - t < 0.35) t = metres - y; const cuts = [], o = R() * 1.2; let x = 0; while (x < metres - 0.3) { let w = 0.5 + R() * 0.9; if (metres - x - w < 0.45) w = metres - x; cuts.push([x, x + w, C[Math.floor(R() * C.length)], 0.92 + R() * 0.12, R() * 60, R() * 3]); x += w; } rows.push([y, y + t, o, cuts]); y += t; }
-  for (let j = 0; j < px; j++) { const my = (j + 0.5) / px * metres, row = rows.find((r) => my < r[1]) || rows[rows.length - 1]; for (let i = 0; i < px; i++) { const mx = ((i + 0.5) / px * metres + row[2]) % metres, c = row[3].find((q) => mx < q[1]) || row[3][row[3].length - 1], jd = Math.min(mx - c[0], c[1] - mx, my - row[0], row[1] - my), u = i / px, v = j / px, cl = fbm(nA, u * 24 + c[4], v * 24, 3), fi = nB(u * 96, v * 96), vein = Math.pow(1 - Math.abs(Math.sin((mx * Math.cos(c[5]) + my * Math.sin(c[5])) * 5 + c[4] + cl * 6)), 14), wear = fbm(nA, u * 5, v * 5, 2), L = c[3] * (0.9 + cl * 0.2 - vein * 0.16 + (fi - 0.5) * 0.1 - Math.max(0, wear - 0.55) * 0.35), m = Math.min(1, Math.max(0, (jd * 100 - 0.35) / 0.8)), k = (j * px + i) * 4;
-    for (let q = 0; q < 3; q++) d[k + q] = Math.min(255, c[2][q] * L * m + 128 * (1 - m)); d[k + 3] = (0.34 + (1 - m) * 0.4 + wear * 0.25) * 255; h[j * px + i] = m * 0.9 + (fi - 0.5) * 0.05; } }
-  return { map: dataTex(d, px, px, true), normalMap: dataTex(normalBytes(h, px, px, 1.0), px), metres };
-}
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»
 export function greeting(k = 1, halo = false) { const [c, g] = canvas(Math.round((halo ? 1024 : 2048) * k), Math.round((halo ? 128 : 256) * k)); const r = TEXTS.salam[0]; if (halo) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${Math.round(7 * k)}px)`; line(g, r, 24, c.width - 24, c.height * 0.66, (c.width - 48) / r.w * 1000, '#fff', 1.15, 130); return tex(c, false); } line(g, r, 6, c.width - 6, c.height * 0.66, c.width / r.w * 1000, '#fff', 1.15, 34); return tex(c, false); }
 
-// The dome in glazed bricks, laid out tier by tier from photo c2015-dome (its camera solved for the heights; NOTES.md#dome):
-// a brown band of hooked lozenges between check lines at the foot; a net of small lozenges, 84 round, in which fourteen
-// white stepped medallions of nine stand 2 m up the curve and fourteen more, half a step on, at 5 m, with ochre and
-// turquoise zigzags between; higher, where the dome narrows, 60 round with ten medallions at 8 m; a check line at 10.2 m, a
-// row of lozenges, white kites under the tip. One map pixel is one brick; v runs with the curve from neck to point.
-export const DOME_LEN = 15.05;
-export function domeSheet(k = 1) {
-  const W = 840, per = 0.05, H = Math.round(DOME_LEN / per), T = { t: [88, 164, 162], o: [214, 172, 104], w: [240, 236, 222], n: [48, 44, 74], b: [168, 122, 74], c: [205, 190, 160] };
-  const [c, g] = canvas(W, H), im = g.createImageData(W, H), R = rng(9);
-  // a lozenge net `n` round, half-rows 5 courses high; medallions on axis 0 at row 0, half a step on at row 12, and so on
-  const net = (x, y, n, y0, first) => {
-    const bw = W / n, u = x / bw, r = (y - y0) / 5, a = u + r / 2, b = r / 2 - u, ia = Math.floor(a + 0.5), ib = Math.floor(b + 0.5), fa = a - ia, fb = b - ib, m = Math.max(Math.abs(fa), Math.abs(fb)), row = ia + ib, col = (ia - ib) / 2; let band = null, med = null;
-    for (let q = 0; q < 6 && !med; q++) { const ax = ((col - q * 3) % 6 + 9) % 6 - 3, d = Math.abs(ax), v = row - q * 12; if (Math.abs(v) + 2 * d <= 2) med = [v, ax]; else if (v + 2 * d >= 3) { const e = (v + 2 * d - 3) % 8; band = e < 3 ? T.o : T.t; } }
-    if (med) { if (m > 0.45) return T.n; const heart = (Math.abs(med[0]) + 2 * Math.abs(med[1])) % 2 === 1 || (med[0] === 0 && med[1] === 0); return heart ? (m < 0.12 ? T.w : m < 0.32 ? T.t : T.w) : (m < 0.12 ? T.n : m < 0.34 ? T.w : T.t); }
-    if (!band) band = first; if (m > 0.45) return T.n; const cross = Math.min(Math.abs(fa + fb), Math.abs(fa - fb)) < 0.15 && m < 0.3; return m < 0.06 ? T.n : cross || m < 0.25 ? T.w : band; };
-  const at = (x, y) => {
-    if (y < 2) return T.t; if (y < 4) return Math.floor(x / 3) % 2 ? T.w : T.n;
-    if (y < 17) { const q = ((x % 60) + 60) % 60, d = Math.abs(q - 30), v = Math.abs(y - 10.5), z = v * 2.2 + d; if (d > 24 || z > 30) { const e = v * 2.2 + (30 - d); return e < 5 ? T.t : e < 9 ? T.o : e < 11.5 ? T.n : Math.floor((v * 2.2 + d) / 3) % 2 ? T.w : T.b; } return z < 5 ? T.o : z < 9 ? T.t : z < 20 ? (v < 2.2 && z < 17 ? T.o : z < 12 ? T.n : T.o) : z < 23 ? T.n : z < 26 ? T.w : T.b; }
-    if (y < 23) return y < 18 ? T.w : y < 20 ? (Math.floor(x / 4 + Math.floor(y - 18) / 2) % 2 ? T.n : T.w) : y < 21 ? T.w : T.t;
-    if (y < 132) return net(x, y, 84, 40, T.t);
-    if (y < 200) return net(x, y, 60, 160, T.t);
-    if (y < 208) return y < 201 || y > 206 ? T.t : Math.floor(x / 7 + (y > 203 ? 0.5 : 0)) % 2 ? T.w : T.n;
-    if (y < 236) return net(x, y, 40, 222, T.o);
-    const q = ((x % 42) + 42) % 42, w = Math.abs(q - 21), top = y - 236; if (top < 4) return Math.abs(((w + top * 5) % 21) - 10) < 3 ? T.o : T.t; if (top < 24) { const f = (top - 4) / 20, hw = f < 0.3 ? 4 + f / 0.3 * 9 : 13 * (1 - (f - 0.3) / 0.9); return w < hw ? T.w : w > 18.5 ? T.o : T.t; } if (top < 28) return Math.abs(w - 21 + (top - 24) * 5) < 4 ? T.o : T.t; return T.t; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = at(x + 0.5, y + 0.5), i = ((H - 1 - y) * W + x) * 4, v = 0.88 + R() * 0.18; im.data[i] = p[0] * v; im.data[i + 1] = p[1] * v; im.data[i + 2] = p[2] * v; im.data[i + 3] = 255; }
-  g.putImageData(im, 0, 0);
-  const s = k < 1 ? 3 : 4, [C, G] = canvas(W * s, H * s); G.imageSmoothingEnabled = false; G.drawImage(c, 0, 0, W * s, H * s);
-  G.fillStyle = 'rgba(40,34,40,0.32)'; for (let y = 0; y < H; y++) G.fillRect(0, y * s, W * s, 1); for (let y = 0; y < H; y++) for (let x = y % 2; x < W; x += 2) G.fillRect(x * s, y * s, 1, s);
-  return tex(C);
-}
 // one repeat of the minaret shaft (photo c2015-minaret): a yellow lobed lozenge, a navy one half a step off, on turquoise
 export const SHAFT = { w: 0.575, h: 0.545 };
 export function shaftSheet(px = 256) {

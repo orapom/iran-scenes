@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, second step: the outside after the Codex review
+- **Dome (point 1):** the brickwork laid again from photo c2015-dome, unrolled and counted: 96 columns round, nine rows up, sixteen repeats; mustard
+  and turquoise tiers, ivory clusters, deep blue edges, each brick with its own tone, tilt and polish; a brighter amber by night (`dome-sheet.js`).
+- **Paving (point 4):** large slabs, no two alike, in buff with muted grey and pink, thin soft joints (`paving-sheet.js`).
+- **Reviewed by:** the builder, beside c2015-dome, nd22 and bl07, day and night, desktop and phone.
+
 ## 2026-12-22: pass 3, the speed step corrected
 - **Changed:** the inside is built a moment after the opening view again, as before the speed step. Built only on entry it stopped the page on
   the first step inside: longest frame 3.8 and 10.1 s, against 0.2 s before (two runs each, load 35-48). The phone's view and the two unlit lights stay.

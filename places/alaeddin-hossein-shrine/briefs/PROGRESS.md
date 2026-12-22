@@ -36,3 +36,9 @@ P1 complete
 15:45 P3 next: measure all views calm; the lamps as above; start-up (court and front sheets); spread the inside's building or show a wait on first entry; the dark line by the zarih's right-hand vase; then points 1-7 of reviews/2026-12-22-before-pass3-codex.md. Aim of 6 ms not met.
 15:45 orchestrator: window over at 15:45: builder, its server and the Codex review ended; nothing starts by itself. Go on, when the owner says so, with the P3 'next' line above, then rooms of pass 3. Every file of the scene is live (ff3327e).
 15:48 orchestrator: building the inside only on entry is undone: it stalled the first step inside for 4-10 s (0.2 s before). Any later try must make the shaders ahead.
+15:50 orchestrator: ebd547d live; stopped.
+16:05 P3 second step start (A-F): brief, log and code read
+16:08 orchestrator: walked the live version (934e6fc with ebd547d): shared camera check clean on desktop and phone (drift 0); flood fill from the square reaches the court, tomb chamber, porticos and the whole south hall; shut as intended: north hall, mosque, tower, seminary.
+16:15 P3 A: dome laid again brick by brick from the unrolled photo (96 columns, 9 rows, 16 repeats); day, night, phone looked at
+16:15 P3 B: large irregular slabs; day, night, phone looked at
+16:16 orchestrator: A and B seen beside the photos: much nearer, publish. For E: the pale strips in the paving shine too strongly at night against the near-black slabs; bring slabs up and strips down, and let the dome's ivory and mustard still differ at night as in c2018.

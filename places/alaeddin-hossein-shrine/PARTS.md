@@ -12,7 +12,7 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | East face | outside | c2017-4, bl18 (C) | yes | whole | its iwan opens into the portico | band text; iwan's hood net (c2017-4) |
 | West face | outside | ts01, bl20 (C, D) | yes, mirrored | whole | its iwan opens into the portico | lower half not on a photo |
 | Minarets | outside | c2015-minaret (C) | yes | both | lower band: sura al-Qadr; red-lit lantern | muqarnas cells' own shapes; stair inside unknown |
-| Dome, drum, base | roof | c2015-dome, c2017-4 (C) | yes | whole | pattern laid out tier by tier | the foot band's hooked lozenges; the drum's band (d.: a verse is reported) |
+| Dome, drum, base | roof | c2015-dome, c2017-4 (C) | yes | whole | pattern laid out tier by tier; pass 3: laid again brick by brick after the count on c2015-dome | hooks of the foot band's lozenges, the worn band's own drawing; the drum's band (d.: a verse is reported) |
 | Greeting letters, lamps | roof | c2015-minaret, bl15 (C) | yes | whole | - | hand-drawn letters against a font's |
 | Halls, outside | outside | bl18, c2017-4, nd17 (C, D) | yes | whole | deep arched recesses in the long walls | number of recesses, inscribed panels (bl18); north and west walls (no photo) |
 | South hall, inside | ground | int2015-2, ls28 (C, D) | yes | - | whole: 55 hanging vaults, doors, windows, screens, carpets, fans | band text; ls28's crystal chandeliers and small upper windows; which wall has the doors |
@@ -31,7 +31,7 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Seminary | outside | satellite, bl18, bl20 (B, D) | envelope | whole | - | tilework reported, no photo; rooms |
 | East building | outside | satellite (B, D) | envelope | walls | - | everything but its outline |
 | Roofs | roof | satellite, nd20 (B, D) | yes | flats, ducts | - | stairs up: not known |
-| Court, entrance, fence | ground | nd22, bl07, c2015-masjed (C) | yes | whole | slabs of mixed size and colour | sign texts are left out |
+| Court, entrance, fence | ground | nd22, bl07, c2015-masjed (C) | yes | whole | slabs of mixed size and colour; pass 3: large irregular slabs | wet sheen and worn edges (bl07); sign texts are left out |
 | Square: tubs, bed, trees | ground | bl07, satellite (C, D) | yes | near part | finer palm leaves | portal frames, fountain, iron fences (nd17, bl10) |
 | Visitors, pigeons | - | nd22, nd10, fk3 | yes | first set | pilgrims and people at prayer inside | praying, sitting groups |
 | Streets, houses | outside | OSM (B, D) | blocks | first set | - | real house fronts |

@@ -57,8 +57,7 @@ Axes at x = +-14.05, z = 12.04 (B, C). Shaft radius 1.32 to 1.24; inscription ba
 ## The dome
 C: eight-sided base 11.8 across, long sides 7.0, short 3.4, top at 15.5; drum radius 4.6, 15.5-17.9; bulb from 18.55,
 widest 6.13 at 22.4, point 31.1; balls to 34. The pattern, by c2015-dome with its view solved from the outline (28 degrees
-from below): check line 0.9-1.1 m up the curve; medallions of nine lozenges at 2 m and, half a step on, at 5 m, 14 round
-(235 px of 1024 across); 10 round at 8 m; check line at 10.2 m; white kites from 12.2 m (C).
+from below): counted brick by brick, see NOTES.md, "Dome".
 
 ## The halls
 Outline B: x -25.8 to 25.2, z -8.5 to -88.4. Eave 12.55 (C). Three buttresses 3 m wide on the east wall, at about

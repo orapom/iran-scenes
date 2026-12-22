@@ -10,7 +10,9 @@ import { frontSheet } from './sheet-front.js';
 import { sideSheet } from './sheet-side.js';
 import { wingSheet, baySheet } from './sheet-brick.js';
 import { beads, mural, redRug, rope, scrollTile, starTile, sunVault } from './portico-sheets.js';
-import { bandSheet, brickSheet, cellSheet, domeSheet, greeting, insideSheet, doorSheet, moldSheet, pavingSheet, qadrSheet, shaftSheet, smallSheet, woodSheet } from './sheets.js';
+import { bandSheet, brickSheet, cellSheet, greeting, insideSheet, doorSheet, moldSheet, qadrSheet, shaftSheet, smallSheet, woodSheet } from './sheets.js';
+import { domeSheet, glaze } from './dome-sheet.js';
+import { pavingSheet, PAVE_PX } from './paving-sheet.js';
 
 export const SUN_DIR = new Vector3(-0.42, 0.62, 0.66).normalize();   // the front looks south-south-west: an afternoon sun
 const CACHE = new WeakMap();
@@ -28,10 +30,10 @@ export function shared(ctx) {
   const bayLight = (m) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     { float ax = abs(vFl.x), bx = ax - (ax > 6.75 ? 8.72 : 4.78); vec3 r = vec3(bx, vFl.y - 9.23, vFl.z - 11.7); float d2 = dot(r, r), f = clamp(dot(normalize(-r * vec3(ax > 0.0 ? sign(vFl.x) : 1.0, 1.0, 1.0)), normalize(inverseTransformDirection(normal, viewMatrix))), 0.0, 1.0); totalEmissiveRadiance *= (0.16 + 1.5 * (0.35 + 0.65 * f) / (1.0 + d2 * 0.55)); totalEmissiveRadiance += vec3(0.5, 1.0, 0.6) * 0.5 * emissive * exp(-d2 * 3.5); }`); }; m.customProgramCacheKey = () => 'alaeddin-bay'; return m; };
   const lit = (m, glow, col = '#fff0d8') => { m.emissive = new Color(col); m.emissiveMap = m.map; m.emissiveIntensity = 0; m.userData.glow = glow; return m; };
-  const tile = (name, make, glow, o = {}) => lazy(name, () => { const t = make(); if (o.per) t.repeat.set(1 / o.per, 1 / o.per); const m = lit(tileMaterial(S, t, null, { rough: o.rough ?? 0.34, env: o.env ?? 0.3, envNight: 0.25 }), glow, o.col); if (o.two) m.side = DoubleSide; return o.bay ? bayLight(m) : o.pool ? pool(m, ...o.pool) : m; });
+  const tile = (name, make, glow, o = {}) => lazy(name, () => { const t = make(); if (o.per) t.repeat.set(1 / o.per, 1 / o.per); const m = lit(tileMaterial(S, t, null, { rough: o.rough ?? 0.34, env: o.env ?? 0.3, envNight: 0.25 }), glow, o.col); if (o.two) m.side = DoubleSide; const p = o.bay ? bayLight(m) : o.pool ? pool(m, ...o.pool) : m; return o.glaze ? glaze(p) : p; });
   tile('front', () => frontSheet(k).P.texture(), 0.42, { col: '#eef0ff', pool: [2, 12, 0.5] }); tile('side', () => sideSheet(k).P.texture(), 0.34, { pool: [1, 12, 0.35] }); tile('band', () => bandSheet(k), 0.42, { col: '#f2f4ff' });
   tile('qadr', () => qadrSheet(k), 0.5, { col: '#f2f4ff' }); tile('wing', () => wingSheet(k).P.texture(), 0.2, { rough: 0.7, env: 0.12, pool: [1, 12, 0.3] }); tile('bay', () => baySheet(k).P.texture(true), 0.1, { rough: 0.7, env: 0.12 });
-  tile('dome', () => domeSheet(k), 1.5, { rough: 0.45, env: 0.2, col: '#ffa23c', pool: [16, 31, 0.62] }); tile('shaft', () => shaftSheet(phone ? 160 : 256), 0.3, { rough: 0.26, env: 0.25, col: '#e4e2ea', pool: [2, 22, 0.45] });
+  tile('dome', () => domeSheet(k), 1.5, { rough: 0.42, env: 0.3, col: '#ffa23c', pool: [16, 31, 0.62], glaze: true }); tile('shaft', () => shaftSheet(phone ? 160 : 256), 0.3, { rough: 0.26, env: 0.25, col: '#e4e2ea', pool: [2, 22, 0.45] });
   tile('porch', () => insideSheet('porch', 384), 0.95, { per: 1.2, col: '#f4fff2', two: true, env: 0.06 }); tile('iwan', () => insideSheet('porch', 384), 1.7, { per: 1.2, two: true, env: 0.06, col: '#eaf6ff', pool: [7, 0, 0.55] }); tile('hood', () => scrollTile('#4d9aa6', '#e9efe6', ['#d8a640', '#efe9da', '#2b469c']), 1.5, { per: 0.9, two: true, env: 0.08, col: '#dff2ff' }); tile('green', () => insideSheet('porch', 384), 2.6, { per: 1.2, col: '#48ff6a', two: true, env: 0.06, bay: true });
   tile('deep', () => insideSheet('deep', 384), 0.35, { per: 1.2, two: true, env: 0.1 }); tile('vault', () => insideSheet('vault', 512), 0.9, { per: 3.6, two: true }); tile('girih', () => insideSheet('girih', 384), 0.6, { per: 1.2, col: '#ffb45a' });
   // the front porch (bl14, ls27): the same tile as in the side porticos, white-lit by night
@@ -44,7 +46,7 @@ export function shared(ctx) {
   stone('render', { size: 512, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.95, 0.92, 0.86], dark: [0.8, 0.76, 0.7], seed: 63 }, 0.12);
   stone('basalt', { size: 512, panel: 2, slab: [0.4, 0.2], strip: 0.012, base: [0.2, 0.21, 0.22], dark: [0.1, 0.1, 0.1], seed: 64 }, 0.05);
   // the paving: travertine slabs, honey and pink, polished by feet (bl05, bl07, nd22); the outer square's are bigger
-  lazy('paving', () => marbleMaterial(S, pavingSheet(phone ? 512 : 768), { rough: 0.8, env: 0.28, envNight: 0.4 }));
+  lazy('paving', () => marbleMaterial(S, pavingSheet(phone ? PAVE_PX[1] : PAVE_PX[0]), { rough: 0.8, env: 0.28, envNight: 0.4 }));
   const flat = (name, col, rough = 0.6, o = {}) => lazy(name, () => new MeshStandardMaterial({ color: new Color(col), roughness: rough, ...o }));
   flat('tin', '#4a322a', 0.55, { metalness: 0.25, side: DoubleSide }); flat('soffit', '#5a4030', 0.8); flat('roof', '#8b8579', 0.95); flat('wood', '#7c4326', 0.5); flat('dark', '#1d1f22', 0.25); flat('glass', '#27333a', 0.12, { metalness: 0.4 });
   flat('iron', '#c4c8c6', 0.45, { metalness: 0.35, side: DoubleSide }); flat('pot', '#7d8078', 0.85); flat('urn', '#c9a873', 0.8); flat('cabin', '#e9ebea', 0.6); flat('blue', '#24468c', 0.5); flat('concrete', '#a79d8c', 0.95); flat('asphalt', '#8a857b', 0.98); flat('green2', '#2f7a4c', 0.6);

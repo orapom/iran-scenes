@@ -42,6 +42,12 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | 19 | Drum | 9.2 m across | C | court2007, nd20 |
 | 20 | Eight-sided base | 11.8 m across, top at 15.5 m | C | court2007, bl07 |
 
+The brickwork, counted on c2015-dome after unrolling it through its solved camera (eye 46.5 m from the axis, looking up 28 degrees; C):
+round, 16 repeats (the spacing of the ivory clusters gives 14.6 to 15.4 low down, that of the gold posts 17.8 near the tip; 16 taken, unsure by
+one), 6 columns in a repeat, 96 in all, tall double lozenges and small white ones by turns; up, 9 rows of 0.86 m between the
+two chequered lines at 1.4 m and 9.1 m along the curve. Ivory clusters at 2.5, 5.1 and 7.8 m, the middle ones half a repeat on.
+Foot band 0.5-1.2 m, worn turquoise band 9.2-10.1 m, white kites 12-13.9 m. A course is about 3.6 cm.
+
 ## Halls
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
@@ -90,7 +96,7 @@ two mirrored entrance ways: 1338 solar (1959), same article.
 | 24 | Mosque | 18.5 x 14.5 m, eave about 6.4 m | B, C | way 974580102, c2015-masjed |
 
 ## Court
-The court: pale honey travertine in slabs, polished (bl05). The square: slabs of mixed sizes in buff, pink, honey and grey with paler diagonal strips (bl07, nd22). Two white entrance cabins with a canopy between them (bl07).
+The court: pale honey travertine in slabs, polished (bl05). The square: slabs about 0.8-2.4 m long and 0.8-1.2 m deep (D: judged against the people in nd22), no two alike, in buff with muted grey and pink ones, close joints, paler diagonal strips (bl07, nd22, bl08). Two white entrance cabins with a canopy between them (bl07).
 
 ## Planting
 Young date palms in grey tubs, bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
