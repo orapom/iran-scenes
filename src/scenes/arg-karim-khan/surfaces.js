@@ -181,17 +181,22 @@ export function surfaces(night) {
         float h=max(0.,vSite.y);
         float s=vSite.x*.97+vSite.z*.93;
         vec2 f=vec2(s,h);
+        // (each noise and each night light only where it counts: a floor has no wall stains, daylight no floods)
+        float surf=1.;
+        if(h>.03){
         float stain=valueNoise(f*vec2(2.4,.15))*valueNoise(f*vec2(.56,.1));
         float mottle=valueNoise(f*.216)+.55*valueNoise(f*.73);
-        float surf=1.+.27*(mottle-.79)-.25*smoothstep(.24,.78,stain);
+        surf=1.+.27*(mottle-.79)-.25*smoothstep(.24,.78,stain);
         ${/^(lime|chalk)/.test(k)&&k!=='limestone'?'surf=1.+.3*(surf-1.);':''}
+        }
         float floorAO=smoothstep(.0,1.27,h+edge);
-        surf=mix(1.+.14*(valueNoise(vSite.xz*.25)-.5),surf,smoothstep(.03,.28,h));
+        if(h<.28) surf=mix(1.+.14*(valueNoise(vSite.xz*.25)-.5),surf,smoothstep(.03,.28,h));
         float tunnel=(1.-smoothstep(1.2,3.4,abs(vSite.x)))*smoothstep(46.9,48.6,vSite.z)*(1.-smoothstep(59.,60.6,vSite.z))*(1.-smoothstep(4.5,6.,h));
         diffuseColor.rgb*=surf*mix(.54,1.,floorAO)*(1.-.58*tunnel);
         ${k==='brick'?`
           // Pale local repairs and washes visible on the south curtain wall.
           float south=(1.-smoothstep(.01,.39,abs(vSite.x+46.8)))*(1.-smoothstep(48.,58.,abs(vSite.z)));
+          if(south>0.){
           float jointFade=smoothstep(2.49,3.24,h)*(1.-smoothstep(8.82,10.18,h));
           float section=vSite.z+.46*(valueNoise(f*vec2(.88,.44))-.5);
           float fill=smoothstep(-35.9,-35.5,section)*(1.-smoothstep(-30.7,-30.32,section));
@@ -199,6 +204,7 @@ export function surfaces(night) {
           fill=max(fill,smoothstep(23.7,24.19,section)*(1.-smoothstep(30.8,31.69,section)));
           float pale=south*jointFade*fill*(.34+.49*valueNoise(f*vec2(.17,.21)));
           diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.24,1.44),pale);
+          }
         `:k==='tower'?`
           float se=step(vSite.x,-39.)*step(54.,vSite.z);
           float rising=smoothstep(2.05,2.88,h)*(1.-smoothstep(3.24,4.41,h));
@@ -209,6 +215,8 @@ export function surfaces(night) {
         `:''}
       `).replace('#include <lights_fragment_end>',`
         #include <lights_fragment_end>
+        vec3 sodium=vec3(1.,.527,.235);
+        if(argNight>0.){
         float v=q.x>q.y?vSite.z:vSite.x;
         float spacing=7.4;
         float shift=spacing*(fract(v/spacing+.5)-.5);
@@ -217,11 +225,10 @@ export function surfaces(night) {
         float radius=1.1+.35*h;
         float glow=(.20+1.24*exp(-off*off/(radius*radius)))*exp(-h*.143)*exp(-edge*.43);
         glow=mix((.4+.42*exp(-off*off*.2))*exp(-edge*.88),glow,smoothstep(.05,.4,h));
-        vec3 site0=vSite;
         float inner=step(max(q.x,q.y),-4.)*smoothstep(.05,1.5,h);
-        vec3 sodium=vec3(1.,.527,.235);
         reflectedLight.directDiffuse+=argNight*diffuseColor.rgb*sodium*(1.75*glow+.16*inner);
-        reflectedLight.directDiffuse+=argNight*diffuseColor.rgb*vec3(1.,.7,.2)*2.6*courtLamps(site0);
+        reflectedLight.directDiffuse+=argNight*diffuseColor.rgb*vec3(1.,.7,.2)*2.6*courtLamps(vSite);
+        }
         // Soft light from the wells and reflected courtyard light. Restrict
         // these terms to the interiors to keep the elevation lighting intact.
         vec3 site=vSite;

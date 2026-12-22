@@ -26,7 +26,7 @@ export function nightGlow(material, { wash = .14, up = 0, y0 = 0, fade = .6, lam
       #endif
       vGlow = (modelMatrix * glowAt).xyz;`);
     s.fragmentShader = 'varying vec3 vGlow; uniform float argNight;\n' + (lamps ? COURT_LAMPS + '\n' : '') + s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      reflectedLight.directDiffuse += argNight * diffuseColor.rgb * vec3(1., .56, .26) * (${wash.toFixed(3)} + ${up.toFixed(3)} * exp(-max(0., vGlow.y - ${y0.toFixed(3)}) * ${fade.toFixed(3)}))${lamps ? ' + argNight * diffuseColor.rgb * vec3(1., .7, .2) * 2.6 * courtLamps(vGlow)' : ''};`);
+      if (argNight > 0.) reflectedLight.directDiffuse += argNight * diffuseColor.rgb * vec3(1., .56, .26) * (${wash.toFixed(3)} + ${up.toFixed(3)} * exp(-max(0., vGlow.y - ${y0.toFixed(3)}) * ${fade.toFixed(3)}))${lamps ? ' + argNight * diffuseColor.rgb * vec3(1., .7, .2) * 2.6 * courtLamps(vGlow)' : ''};`);
   };
   material.customProgramCacheKey = () => `arg glow ${wash} ${up} ${y0} ${fade} ${lamps}`;
   material.userData.setNight = (n) => { argNight.value = n; };

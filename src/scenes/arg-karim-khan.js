@@ -45,6 +45,7 @@ import { build as courtFlags } from './arg-karim-khan/parts/court-flags.js';
 import { TOWERS, CENTRE } from './arg-karim-khan/tower-layout.js';
 import { FLOOR } from './arg-karim-khan/wing-layout.js';
 import { partHooks } from '../lib/part.js';
+import { viewCull } from './arg-karim-khan/view-cull.js';
 
 const views={
   // Eye height 1.7 m, looking ~28° off the tower's lean (toward -x) so its
@@ -113,6 +114,9 @@ export default {
     Object.assign(key.shadow.camera,{left:-92,right:92,bottom:-83,top:83,near:5,far:294});
     key.shadow.camera.updateProjectionMatrix(); key.shadow.bias=-.00012; key.shadow.normalBias=.046;
     const hooks=partHooks(root);
+    // Only what can be seen is drawn (after the hooks are collected; the people walk and the display hides itself).
+    if(!params.has('nocull')) { const out=['People on the square','Town streets','Town buildings','Town lamps','Lantern posts'].map(k=>root.getObjectByName(k)); scene.userData.cull=viewCull(scene,renderer,root,{keep:[...out,root.getObjectByName('Wax-figure scene')],outside:out,
+      near:{'Room vaults':16,'Room walls':75,'Room doors':95,'Passage ceilings':20,'Hashti dome ribs':25,'Bath plasterwork':20,'Bath band net':20,'Bath reliefs':20,arabesque:20,bathBand:20,bathScroll:20}}); }
     return {
       camera:{pos:new Vector3(...pos),look:new Vector3(...look),fov},
       sky:{ndc:[-.84,.74]},

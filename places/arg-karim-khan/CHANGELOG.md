@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 23
+- Changed: frame time: only what is in sight is drawn, the picture unchanged
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-23.md
+
 ## 2026-12-22: build step 22c
 - Changed: parked cars along the town's streets
 - Reviewed by: the orchestrator, against the reference photos. Codex: not reviewed yet.
