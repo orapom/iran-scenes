@@ -1140,6 +1140,9 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | white-palace/white-palace-282.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | state dining hall: west wall and north-west corner, marble shelf, armchairs, mirror (video still at 5:44) | 2026-12-22 |
 | white-palace/white-palace-283.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | state dining hall from its opening: three cloth tables, north windows (video still at 5:50) | 2026-12-22 |
 | white-palace/white-palace-284.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | state dining hall: north windows, laid table on the carpet (video still at 5:52) | 2026-12-22 |
+| white-palace/white-palace-285.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | upper hall's south-west corner: the open door, cream passage with a marble floor and a wall light, radiator beside (video still at 7:58) | 2026-12-22 |
+| white-palace/white-palace-286.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | passage before the resting room: panelled dado, the room's windows beyond (video still at 8:07) | 2026-12-22 |
+| white-palace/white-palace-287.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | way out of the resting room's passage: white door, service corridor with a chequered floor and a window (video still at 8:47) | 2026-12-22 |
 
 ## Other sources
 | Source | URL | What it gave |

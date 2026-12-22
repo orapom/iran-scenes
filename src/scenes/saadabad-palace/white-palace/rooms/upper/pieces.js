@@ -1,6 +1,6 @@
 // Where the furniture of the first floor's rooms stands: [what, x, z, turn, half size along x, along z]; read by the rooms, which draw it, and by ../../interior.js, which keeps
 // the walker off it. The upper hall from 170 and 126 through the solved cameras (+-0.3 m by the walls, +-0.5 m on the carpet).
-import { UP as R, AX, FAM as F, CER as C, DIN as D } from '../plan.js';
+import { UP as R, AX, FAM as F, CER as C, DIN as D, RST as Q } from '../plan.js';
 import { ZC } from '../../plan.js';
 const Pi = Math.PI, E = Pi / 2, W = -Pi / 2, both = (f) => [-1, 1].flatMap((k) => f(k));       // k = +1: the south side
 export const HALL_PIECES = [
@@ -34,4 +34,11 @@ export const DINING_PIECES = [
   ...[0, 1, 2, 3, 4, 5].flatMap((i) => [-0.56, 0, 0.56].map((d) => ['chair', D.winN[i] + d, NZ + 0.1, 0, 0.27, 0.3])),
   ['shelf', D.x0, D.axis, E, 0.55, 1.52], ...[-17.95, -17.35, -16.75].map((z) => ['armchair', D.x0 + 0.45, z, E, 0.3, 0.3]), ...[-23.2, -23.8].map((z) => ['armchair', D.x0 + 0.45, z, E, 0.3, 0.3]),
   ['ledge', 1.2, D.z1, Pi, 0.9, 0.46], ['ledge', 9.2, D.z1, Pi, 0.9, 0.46], ['sofa', 6.3, D.z1 - 0.55, Pi, 1.12, 0.46], ['low', 6.3, D.z1 - 1.6, 0, 0.5, 0.27], ['sofa', D.x1 - 0.95, -22.58, W, 0.46, 1.12], ['sofa', D.x1 - 0.95, -19.5, W, 0.46, 1.12],
+];
+// the resting room, from 156, 164, 087 and 173 (which agree but for the ship model and the smaller chairs)
+export const RESTING_PIECES = [
+  ['bed', Q.x0, Q.bed, E, 0.62, 1.16], ['bedside', Q.x0 + 0.36, Q.bed - 1.6, 0, 0.27, 0.27], ['bedside', Q.x0 + 0.36, Q.bed + 1.62, 0, 0.27, 0.27], ['ebony', Q.x1, 8.55, W, 0.56, 0.98], ['tiger', -10.35, 10.7, 1.15, 0, 0],
+  ['desk', -10.05, 13.75, 0, 0.66, 0.36], ['redchair', -10.05, 14.4, Pi, 0.3, 0.3], ['glass', -10.2, 8.05, 0, 0.62, 0.42], ['gilt', -9.1, 7.75, W + 0.5, 0.36, 0.36], ['gilt', -11.35, 7.75, E - 0.35, 0.36, 0.36],
+  ['wing', -12.35, 7.95, 1.0, 0.42, 0.42], ['wing', -11.75, 13.55, 2.2, 0.42, 0.42], ['cup', -11.0, 13.0, 0, 0.27, 0.27], ['rider', Q.wins[0], Q.z1 - 0.62, Pi, 0.48, 0.26], ['writing', Q.x1, 13.75, W, 0.36, 0.5],
+  ['light', Q.x0 + 0.38, Q.z1 - 0.42, 0, 0.24, 0.24], ['light', Q.x1 - 0.38, Q.z1 - 0.42, 0, 0.24, 0.24], ['shelves', -11.75, Q.z0, 0, 0.48, 0.42], ['horse', -12.8, Q.z0, 0, 0.42, 0.36], ['gilt', -10.55, Q.z0 + 0.5, 0, 0.36, 0.36],
 ];

@@ -66,7 +66,7 @@ gives the reasons; the orchestrator confirms before pass 2).
    `rooms/light.js` lights each room by itself (add a `roomEnv` a room). A new room: its box, windows and doors in `rooms/plan.js`, a file
    like `rooms/office.js` from `room-shell.js`, `surfaces.js` and the props, its furniture in `pieces-rooms.js`, a line in `ROOMS` (index.js) and
    `BOX` / `SEEN` / `walk()` (interior.js). Pass 5: upper hall, family sitting hall, ceremonies hall (`rooms/upper/`, built at y = 0 and lifted by GAL_Y; add a room to
-   `UPPER`, `UPROOMS`, `SEENUP`). Pass 6: state dining hall (`rooms/upper/dining*.js`). Next: the music room, resting room and queen's bedroom, once their place in the plan is solved.
+   `UPPER`, `UPROOMS`, `SEENUP`). Pass 6: state dining hall (`rooms/upper/dining*.js`). Pass 6 also: resting room and passage (`resting.js`). Next: the queen's bedroom, over the office (NOTES.md has its first solution), then the music room.
 9. One file per room (NOTES.md#white-palace-rooms: names, floor, carpet areas and heights from the museum's own panels):
    ground floor (hall, great waiting hall, small reception hall, the Shah's office, small waiting hall, games room), the
    stair hall, first floor (upper hall with its lantern, state dining hall, ceremonies hall, music room, family sitting

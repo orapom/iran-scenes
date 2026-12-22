@@ -102,7 +102,7 @@ the satellite. The Fine Arts Museum stands outside the outline OSM draws, across
 ### White Palace rooms
 
 Heights and carpets are from the museum's panels (A). No room size is published; a carpet's area is the least the
-room can be. The first floor's four solved rooms are under [White Palace first floor](#white-palace-first-floor); 151 and 156 are still to be solved.
+room can be. The first floor's solved rooms are under [White Palace first floor](#white-palace-first-floor).
 
 **The middle of the ground floor, solved in pass 3** (`src/scenes/saadabad-palace/white-palace/rooms/plan.js`):
 
@@ -173,6 +173,10 @@ Solved in pass 5 (`rooms/plan.js`: `UP`, `FAM`, `CER`, `DOORS_UP`), heights from
 | its area | ~294 m² solved, 220 m² published: a conflict, not settled. The windows' known spacing carries the length; the carpet (10.2 m between its solved edges, so 14.2 m for the panel's 145 m²) ends where 124 and 162 show bare floor | C against A | the same; sadmu/183; 191 |
 | its west and south walls | great landscape 5.3 x 3.85 m, its middle at z -20.9; marble shelf 3.0 m, top 0.88 m; corner mirrors ~1.9-2.3 m wide; south wall: opening on the hall's axis, landscapes 2.85 m wide at x 1.2 and 9.2, doors 1.7 x 3.4 m at 3.9 and 14.25 (the backs of the upper hall's and ceremonies hall's closed doors) | C (± 0.3 m) | 124, 036; 278, 279 |
 | its lamps and tables | chandeliers 8.1 m apart, 2.1 m across, foot ~2.7 m above the floor (2.4 in 162, 3.0 in 177); laid tables 2.1 m, cloth ones ~1.75 m; chair sizes assumed (seat 0.46, back 0.88 m) | C / D | 036, 124, 162, 177 |
+| Resting room | 6.2 x 9.64 m, x -13.28..-7.08, z 5.86..15.5, west of the family hall: 156 is a crop of 270 x 180° (0.36° a px); its corners stand at 62.5°, 128.3° and 243.4°, 32-33.5° up, which gives a right angle (89.5°) and sides of 1 : 1.55; the scale from a cornice as high as the family hall's (5.30 m) | C | 156 |
+| what confirms it | its two windows fall on the loggia's upper doors at x = -8.68 and -11.72, evenly in the room; its great east door at z ≈ 10.9 is the family hall's west door (11.2 from the other side); its open north door at x ≈ -8.7 stands before the upper hall's corner door (-9.07), and the upper hall is seen through it; area 60 m² for a carpet of 55 | C | 156, 087, 164; 285, 286 |
+| its other sizes | doors ~1.4 x 3.5 m; west doors at z ≈ 7.6 and ~13.85 (the second ± 0.4); black cabinet 1.9 m, ~1.2 m high; bed's middle z ≈ 10.6 (± 0.3), tester up to the cornice; passage 3.0 m deep (what is left between the rooms), its width assumed | C / D | 156, 164, 173 |
+| Queen's bedroom, not built yet | 151 read the same way: bed wall 10.2 m, window wall 8.7 m if its cornice is at 5.3 m; corner angle 91.2°; three windows ~3 m apart. It lies over the office, in the north-west; the way in is the upper hall's north-west corner door | D | 151; ppz7t22 4:10-4:56, 7:57 |
 | Carpets | 64, 48 and 143 m² by the panels; laid here 9.45 x 6.8, 8.4 x 6.5 and 12.4 x 11.6 m | A / C | panels; 170, 089, 127 |
 | Canvases | four scenes: an archer and a rider on a black horse; a king in rose on a white horse after onagers; a horseman and a white elephant; an archer on horseback and a lion | A (seen) | 048, 099, 100, 126 |
 

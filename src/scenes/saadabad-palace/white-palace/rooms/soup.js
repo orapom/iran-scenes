@@ -11,7 +11,7 @@ export class Room extends Soup {
   // draw what fn draws in a frame standing at (x, y, z), turned by ry about y (0: its front looks along +z), scaled by s
   at(x, y, z, ry, fn, s = 1) { const o = this.m, c = Math.cos(ry) * s, n = Math.sin(ry) * s, q = [c, n, x, y, z, s];
     this.m = o ? [o[0] * c - o[1] * n, o[0] * n + o[1] * c, o[0] * x + o[1] * z + o[2], y * o[5] + o[3], -o[1] * x + o[0] * z + o[4], s * o[5]] : q; fn(this); this.m = o; return this; }
-  tri(a, b, c, ua, ub, uc, n) {
+  tri(a, b, c, ua = [0, 0], ub = [1, 0], uc = [0, 1], n = undefined) {
     const i = this.p.length; super.tri(a, b, c, ua, ub, uc, n); this.c.push(...this.tint, ...this.tint, ...this.tint);
     const m = this.m; if (m) for (let k = i; k < i + 9; k += 3) { const x = this.p[k], z = this.p[k + 2]; this.p[k] = m[0] * x + m[1] * z + m[2]; this.p[k + 1] = this.p[k + 1] * m[5] + m[3]; this.p[k + 2] = -m[1] * x + m[0] * z + m[4];
       const u = this.n[k], w = this.n[k + 2]; this.n[k] = (m[0] * u + m[1] * w) / m[5]; this.n[k + 2] = (-m[1] * u + m[0] * w) / m[5]; }

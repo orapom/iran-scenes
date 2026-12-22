@@ -60,7 +60,13 @@ export const CER = { x0: 7.3, x1: XC - 0.5, z0: ZC - 8.2, z1: ZC + 8.2, top: 6.1
 // the state dining hall: 036, 124, 177, 162 and 114 solved together (3-9 px rms) against the north and east windows; the south and west walls and the heights are what came out
 export const DIN = { x0: -6.94, x1: 17.35, z0: -26.95, z1: -14.85, top: 6.13, ceil: 7.15, frieze: 5.18, axis: -20.9, winN: [-5.55, -2.59, 0.37, 3.8, 6.78, 9.75, 12.73, 15.7], winE: [-25.65, -22.58, -19.5, -16.42],
   side: { c: 3.89, w: 1.7, h: 3.4 }, east: { c: 14.25, w: 1.7, h: 3.4 }, lamps: [-2.9, 5.2, 13.3], carpet: { x0: -1.6, x1: 12.6, z0: -26.0, z1: -15.8 } };
+// the resting room: the panorama 156 (a crop of 270 x 180 degrees), its corners 65.7 and 115.2 degrees apart and its cornice taken at the family hall's height; its two windows then
+// fall on the loggia's upper doors, its east door on the family hall's west one, its north door before the upper hall's corner door. Between them the passage (its depth is what is left).
+export const RST = { x0: -13.28, x1: -7.08, z0: 5.86, z1: 15.5, top: 5.3, ceil: 6.15, wins: [AX - 3 * 3.044, AX - 2 * 3.044], east: { c: 10.95, w: 1.76, h: 3.5 }, near: { c: 7.6, w: 1.4, h: 3.5 }, far: { c: 13.85, w: 1.3, h: 3.5 }, bed: 10.6 };
+export const PAS = { x0: -10.4, x1: -7.1, z0: 2.5, z1: 5.5, top: 3.9, ceil: 4.2 };
 export const DOORS_UP = {
+  passage: { c: AX - 6.48, w: 1.16, h: 2.44, axis: 'z', a: UP.z1, b: PAS.z0 },
+  resting: { c: -8.71, w: 1.4, h: 3.5, axis: 'z', a: PAS.z1, b: RST.z0 },
   stair: { c: ZC + 2.85, w: 1.7, h: 3.4, axis: 'x', a: H.x0, b: UP.x0 },                         // from the gallery (its southern door; the northern one is closed)
   family: { c: AX, w: 2.92, h: 3.2, axis: 'z', a: UP.z1, b: FAM.z0 },
   dining: { c: AX, w: 2.92, h: 3.2, axis: 'z', a: DIN.z1, b: UP.z0 },
