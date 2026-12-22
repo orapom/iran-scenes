@@ -54,10 +54,12 @@ export function build(ctx = {}) {
     Hs[i] = ridge(ss[i]);
     for (let j = 0; j < nv; j++) { const k = j * nu + i; if (ys[j] > Hs[i] + 1) { Z[k] = Z[k - nu]; CL[k] = CL[k - nu]; TN[k] = TN[k - nu]; continue; } const N = face(ss[i], ys[j], era); Z[k] = N.n; CL[k] = N.cl; TN[k] = N.tone; CR[k] = N.crack; }
   }
+  const Hm = Hs.map((_, i) => { let t = 0, n = 0; for (let q = Math.max(0, i - 7); q <= Math.min(nu - 1, i + 7); q++) { t += Hs[q]; n++; } return t / n; });
   const cav = cavity(Z, nu, nv, 4), fine = cavity(Z, nu, nv, 1);
   const P = new Float32Array(NN * 3), Co = new Float32Array(NN * 3), hide = new Uint8Array(NN);
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
-    const k = j * nu + i, s = ss[i], H = Hs[i], over = Math.max(0, ys[j] - H), y = Math.min(ys[j], H) - Math.min(over, 9) * 0.06;
+    const k = j * nu + i, s = ss[i], H = Hs[i], over = Math.max(0, ys[j] - H), back = sm(0.5, 8, over),
+      y = over ? Math.min(H + over * 0.12, lerp(H, Hm[i] - 0.4, back) + (fbm(n3, s * 0.3, over * 0.42, 3) - 0.5) * 2.2 * back) : ys[j];   // behind the edge the rock evens out into the hill
     let n = Z[k] - Math.min(over, 9) * 1.15, d = 9;
     if (ys[j] < 34) for (const c of CS) if (Math.abs(s - c.s) < 13) d = Math.min(d, cutDist(c, s, ys[j]));
     if (d < 1.15) n -= 0.35; if (d < 0.7 || over > 9.5) hide[k] = 1;

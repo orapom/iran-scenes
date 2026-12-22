@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 7, walkable, with the insides of the tombs and the Ka'ba
+- **Changed:** explore mode over the whole site (plaza, banks, hill, west crag, down the new stair into the pit); the four
+  tombs' vestibules, vaults, cists and lids and the Ka'ba's chamber from the report's measurements, lit from the door by
+  day and faintly by the floods at night, by a lamp in the 400 BC view; today's openings are real holes; the site map with
+  every floor and the unbuilt parts marked. The rock behind the crest evened out for the view from the air.
+- **Reviewed by:** Codex: unavailable (usage limit); the next pass must try again. Own check against plates 37-39, 47, 54, 62,
+  walking with the keys (pit stair, cliff, porch, vault, hill).
+- **Left:** see "Known gaps" in README.md.
+
 ## 2026-12-22: pass 6, the true plan of the cliff
 - **Changed:** the cliff rebuilt along its real plan (`path.js`: foot curve from the report's bearings, the map and the
   photos): Xerxes' tomb now on the spur that projects at the inner corner, the west crag with Ardashir I's and Bahram

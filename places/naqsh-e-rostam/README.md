@@ -35,13 +35,25 @@ camera steps right and in and frames Artaxerxes I and Darius I with the reliefs 
 | ground, hill, ranges | `ground.js`, `dem.js` | plaza, banks, pit floor, cones of earth; elevation data behind the crest and to 15 km |
 | royal tombs | `tomb.js` | one carved height field after the report's elevation (fig. 32); wear per tomb, paint traces in 400 BC |
 | Sasanian reliefs | `reliefs.js` | eight panels as carved height fields (today only) |
-| Ka'ba-ye Zartosht and its pit | `kaba.js` | tower, base, stair, retaining walls |
+| Ka'ba-ye Zartosht | `kaba.js` | tower, base, stair |
+| Its excavated pit | `pit.js` | retaining walls, railing, the stair down from the plaza |
+| Inside the tombs | `tomb-interior.js` (tools: `carve.js`) | porch floor, way in, vestibule, vaults, cists and lids of all four; light worked out once from the door |
+| Inside the Ka'ba | `kaba-chamber.js` | the one chamber, course by course |
+| Building the insides late, explore's floors | `inside.js` | one room per frame after the opening; shown from the first step into explore mode |
+| Rock, outside and inside | `material.js` | limestone in world space; pick-marked rock for the rooms |
+| Site map | `sitemap.js` | the whole place, floor by floor, with what is not built yet |
 | night lights | `light.js` | floods out in the plaza, baked per vertex; torches and a fire in 400 BC |
 | plants and stones | `plants.js` | dry grass, thorn cushions, fallen blocks, the trees to the west |
 | people | `crowd.js` | the shared people library |
 | fittings | `fittings.js` | sign boards, fence, shade roofs, benches, scaffold |
 | precinct wall | `precinct.js` | 400 BC: mud-brick wall, towers, gates, fire |
 | textures | `tex.js` | drawn in code; no photo pixels |
+
+## Walking
+Explore mode covers the plaza, the banks, the hill behind the crest and the west crag; the pit is entered by its east
+stair. The tombs' porches hang 9 m up with no stair, as in reality: reach them by flying or from the site map. In Darius
+I's tomb you can climb into the vaults (an unseen ramp stands in for the metre-high step); the vaults of the other three
+are too low to stand in, so you look into them from the vestibule. The Ka'ba's chamber is reached from the site map.
 
 ## Day and night
 Day: the sun stands high on the left over the cliff's lower west end and rakes across the face, so the crosses, columns
@@ -69,6 +81,8 @@ gate towers only.
 - Reliefs and the tombs' upper scenes are simplified figures; the Elamite relief under Bahram II's is missing.
 - The Sasanian enclosure wall and its semicircular towers, the rock-cut cistern, the two fire altars and the ticket
   building are not built.
+- Inside: the slight skew of the vestibules of Artaxerxes I and Darius II, the rough unfinished north-east end of Darius
+  I's vestibule and the drainage channels are left out or only hinted; how today's lids lie is approximate.
 - The cliff is a height field along its foot, so there are no true overhangs.
 - 400 BC: the wall's height, tower form and spacing are invented.
 

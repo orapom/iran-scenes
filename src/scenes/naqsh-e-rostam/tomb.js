@@ -10,7 +10,7 @@
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, MeshStandardMaterial, Mesh, Group } from 'three';
 import { kit, cavity, normalPx, pxTex, dressedDetail } from './tex.js';
 import { REG, TOMBS } from './site.js';
-import { hex, mix3, sm } from './util.js';
+import { hex, mix3, sm, run } from './util.js';
 import { crossDist } from './rock.js';
 import { rng, noise2, fbm } from '../../tex.js';
 
@@ -18,8 +18,8 @@ const U0 = REG.wMid / 2 + 1.4, V0 = -1.4, V1 = REG.low + REG.mid + REG.top + 1.4
 const B1 = REG.low, B2 = REG.low + REG.mid, B3 = B2 + REG.top;   // 6.8, 14.5, 23.0
 const HW = REG.wTop / 2, HM = REG.wMid / 2, ANT = HM - REG.antae;
 export const COLS = [-1.5, -0.5, 0.5, 1.5].map((k) => k * REG.colStep);
-const ZB = -1.25;                 // the porch's back wall
-const DOOR = { w: 2.45, h: 4.25, cor: 0.63, ow: 1.4, oh: 3.65, open: 1.6 };
+export const ZB = -1.25;                 // the porch's back wall
+export const DOOR = { w: 2.45, h: 4.25, cor: 0.63, ow: 1.4, oh: 3.65, open: 1.85 };
 
 // ------------------------------------------------------------------ drawings (canvas kits)
 // a standing figure in profile facing right; s = height in metres; opts: crown, bow, raise, spear, hands to face
@@ -178,7 +178,7 @@ function buildField(era) {
             if (au < DOOR.w / 2 && dv < DOOR.h) {
               zz = ZB + 0.25; if (au < DOOR.w / 2 - 0.13) zz = ZB + 0.19; if (au < DOOR.w / 2 - 0.26) zz = ZB + 0.13;
               if (au < DOOR.ow / 2 && dv < DOOR.oh) {
-                if (dv < DOOR.open) zz = crisp ? ZB - 0.22 + (Math.abs(au - DOOR.ow / 4) < 0.27 && Math.abs(dv - 0.8) < 0.7 ? 0.04 : 0) : -1.75;
+                if (dv < DOOR.open) zz = crisp ? ZB - 0.22 + (Math.abs(au - DOOR.ow / 4) < 0.27 && Math.abs(dv - 0.9) < 0.8 ? 0.04 : 0) : ZB;
                 else { zz = ZB - 0.18; const pu = au < 0.06 || (au > 0.6) || Math.abs(dv - 2.6) < 0.05 || Math.abs(dv - 3.15) < 0.05 || dv > DOOR.oh - 0.06 || dv < DOOR.open + 0.06; if (pu) zz = ZB - 0.12; }
               }
             } else if (au < DOOR.w / 2 + 0.3 && dv >= DOOR.h && dv < DOOR.h + DOOR.cor) { const c = cornice(u, v); if (c !== null) zz = Math.max(zz, c); }
@@ -218,8 +218,7 @@ export function tombs(era, dressed, U, patch) {
     return (arr[i] * (1 - fx) + arr[i + 1] * fx) * (1 - fy) + (arr[i + W] * (1 - fx) + arr[i + W + 1] * fx) * fy;
   };
   // the grid: fine over the middle and top registers, coarser on the blank bottom register
-  const run = (stops, df) => { const o = []; for (let q = 0; q < stops.length - 1; q++) { const a = stops[q], b = stops[q + 1], n = Math.max(1, Math.round((b - a) / df)); for (let i = 0; i < n; i++) o.push(a + (b - a) * i / n); } o.push(stops[stops.length - 1]); return o; };
-  const us = run([-HM, -ANT, -HW, HW, ANT, HM], 0.1), vs = [...run([0, B1 - 0.02], 0.22), ...run([B1, B2 - 1.42, B2, B3], 0.088)];
+  const us = run([-HM, -ANT, -HW, -DOOR.ow / 2, DOOR.ow / 2, HW, ANT, HM], 0.1), vs = [...run([0, B1 - 0.02], 0.22), ...run([B1, B1 + DOOR.open, B2 - 1.42, B2, B3], 0.088)];
   const nu = us.length, nv = vs.length, N = nu * nv;
   const pos = new Float32Array(N * 3), uv = new Float32Array(N * 2), uv1 = new Float32Array(N * 2), base = new Float32Array(N * 4);
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
@@ -233,6 +232,7 @@ export function tombs(era, dressed, U, patch) {
   for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) {
     const a = j * nu + i, b = a + 1, c = a + nu, d = c + 1;
     if (crossDist((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2) > 0) continue;
+    if (era === 'today' && Math.abs((us[i] + us[i + 1]) / 2) < DOOR.ow / 2 && vs[j] > B1 - 0.01 && vs[j + 1] < B1 + DOOR.open + 0.01) continue;   // the way in
     idx.push(a, b, d, a, d, c);
   }
   const index = new Uint32BufferAttribute(new Uint32Array(idx), 1);
@@ -262,8 +262,7 @@ export function tombs(era, dressed, U, patch) {
       // the portico's back wall: the shade itself comes from the sun's shadow; a little dirt and less sky under the beam
       if (v > B1 && v < B1 + 6.3 && Math.abs(u) < ANT && zz < ZB + 0.14) lum *= 0.62 + 0.3 * sm(B1 + 6, B1 + 2.5, v);
       if (v > B1 && v < B2 && zz < ZB - 0.02 && Math.abs(u) < 1) { // the opening (today) / the door (complete)
-        if (era === 'today' && zz < -1.6) { c = C.black; lum = 1; }
-        else if (era === 'complete' && v - B1 < DOOR.open) c = C.bronze;
+        if (era === 'complete' && v - B1 < DOOR.open) c = C.bronze;
       }
       if (era === 'complete') {
         // traces of paint: blue on the capitals (blue pigment was found on them), red and blue on the robes and the

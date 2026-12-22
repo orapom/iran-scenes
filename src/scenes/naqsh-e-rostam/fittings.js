@@ -26,6 +26,7 @@ export function fittings(groundY, patch) {
   for (let s = -70; s <= 118; s += 3) {
     const p = at(s, 13), y = groundY(p.x, p.z);
     metal.push(colorize(new BoxGeometry(0.04, 0.6, 0.04).translate(p.x, y + 0.3, p.z), lin(0x6a665e)));
+    if ([-46, -4, 26, 47, 104].some((q) => Math.abs(s - 1.5 - q) < 3)) prev = null;   // open before the panels
     if (prev) { const dx = p.x - prev[0], dy = y - prev[1], dz = p.z - prev[2], L = Math.hypot(dx, dz), w = new BoxGeometry(L, 0.012, 0.012); w.rotateZ(Math.atan2(dy, L)); w.rotateY(-Math.atan2(dz, dx)); w.translate((p.x + prev[0]) / 2, (y + prev[1]) / 2 + 0.55, (p.z + prev[2]) / 2); metal.push(colorize(w, lin(0x7a766e))); }
     prev = [p.x, y, p.z];
   }

@@ -56,6 +56,19 @@ export function rockDetail(S = 512) {
   return { map: pxTex(ap, S, S, true, true), normalMap: pxTex(normalPx(h, S, S, 7, true), S, S, false, true) };
 }
 
+// a room's rock as the pick left it: short slanting strokes in bands over a gently uneven face
+export function pickedDetail(S = 512) {
+  const n1 = noise2(7601, 16), n2 = noise2(7602, 128), r = rng(7603), h = new Float32Array(S * S), a = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, i = y * S + x, big = fbm(n1, u * 16, v * 16, 4), fine = fbm(n2, u * 128, v * 128, 2); h[i] = big * 0.9 + fine * 0.1; a[i] = 1 + (big - 0.5) * 0.3 + (fine - 0.5) * 0.12; }
+  for (let k = 0; k < 7000; k++) {
+    const x0 = r() * S, y0 = r() * S, sl = (Math.floor(y0 / 64) % 2 ? 1 : -1) * (0.1 + r() * 1.3), len = 5 + r() * 11, d = 0.012 + r() * 0.028;
+    for (let t = 0; t < len; t++) for (let q = -1; q <= 2; q++) { const w = Math.sin(t / len * Math.PI), i = ((Math.round(y0 + t) + S) % S) * S + ((Math.round(x0 + t * sl + q) + S * 2) % S); h[i] += (q < 1 ? -d : d * 0.5) * w; a[i] *= 1 - (q < 1 ? 0.045 : -0.02) * w; }
+  }
+  const ap = new Uint8ClampedArray(S * S * 4);
+  for (let i = 0; i < S * S; i++) { const v = Math.min(1, Math.max(0, a[i] * 0.8)) * 255; ap[i * 4] = v; ap[i * 4 + 1] = v * 0.98; ap[i * 4 + 2] = v * 0.945; ap[i * 4 + 3] = 255; }
+  return { map: pxTex(ap, S, S, true, true), normalMap: pxTex(normalPx(h, S, S, 6, true), S, S, false, true) };
+}
+
 // dressed stone (the cut faces of the tombs and the tower's blocks): finer, tool-marked, flatter
 export function dressedDetail(S = 512) {
   const n1 = noise2(7501, 32), n2 = noise2(7502, 128), r = rng(7503);

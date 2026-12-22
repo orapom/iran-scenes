@@ -66,3 +66,21 @@ about 1625 m above the sea. The foot of the cliff is the curve in `path.js`, s m
 |---|---|---|
 | Hill and ranges | heights sampled at 40 m near the site and 750 m round it | SRTM 1 arc-second (SOURCES.md) |
 | Surfaces | pale packed gravel plaza, a strip of grass at the rock's foot (green in spring), tan banks under dry grass, a paved terrace with two shade roofs | `cm_pan2`, `cm_pan5`, `web_48098749143` |
+
+## Tomb interiors
+All from the excavation report (Persepolis III, text and plates 37-39, 47, 54, 62; see SOURCES.md), metres.
+- **Darius I:** vestibule 18.72 x 2.13 x 3.70, flat ceiling, more than twice as long left of the door as right of it.
+  Three vaults 4.57 deep, floors 1.05 above the vestibule, entrances 2.80 to 3.22 wide, one opposite the door, two to its
+  left; gabled ceilings rising 0.53 and 0.35. Three cists each, 2.10 x 1.05 x 1.05 deep, low gabled lids, some broken.
+- **Xerxes I:** vestibule about 6.7 x 3, rounded; one vault 6.10 x 3.65, half-cylinder, apex 2.00 above its floor, floor 1.25
+  up; cists 2.80 x 1.23 x 1.49 (two) and 2.60 x 1.23 x 1.39, rounded lids.
+- **Artaxerxes I:** vestibule 10.65 x 1.90 to 2.20 x 2.40; three vaults 3.10 long, 2.57 to 2.65 wide, floors 1.24 up, apex 1.25 to
+  1.5; one cist each, 2.25 x 1.24 x 1.30.
+- **Darius II:** as Artaxerxes I, vestibule about 10.7 long, one cist with a rounded lid in each vault.
+- **Ka'ba chamber:** 3.72 x 3.74 x 5.54 high, door 0.87 x 1.75, walls 1.54 to 1.62 thick, smoke-blackened.
+- **Estimates of ours:** the door wall's thickness (1.1), the vault spacing (4.9 and 3.5), the block courses in the chamber.
+
+## Site map
+Origin 29.989018 N, 52.874333 E, the scene's -z at 342 degrees. The foot of the cliff, tombs, reliefs and the Ka'ba use the
+scene's own fitted plan (see Plan). From OpenStreetMap: fence, road, parking, ticket building, cistern. The fire
+altars' spot is approximate (about 150 m north-north-west of the cliff's west end, from the report's air view).

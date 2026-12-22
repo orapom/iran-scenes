@@ -7,8 +7,14 @@
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, MeshStandardMaterial, BoxGeometry, CylinderGeometry } from 'three';
 import { canvas, tex } from './tex.js';
 import { KABA } from './site.js';
-import { axis } from './util.js';
+import { dressedDetail } from './tex.js';
+import { axis, run } from './util.js';
 import { rng, noise2, fbm } from '../../tex.js';
+
+export const meta = {
+  id: 'naqsh-e-rostam/kaba', name: { fa: 'کعبهٔ زرتشت', en: "Ka'ba-ye Zartosht" }, kind: 'building', place: 'naqsh-e-rostam', made: 'code',
+  size: { w: 7.3, d: 7.3, h: 14.1 }, sources: ['NOTES.md#measured-facts-and-proportions'], budget: { tris: 76000 },
+};
 
 const S = KABA.side, HS = S / 2, H = KABA.h, PPM = 40;
 const WIN = [   // blind windows: [u, v centre, w, h]
@@ -16,7 +22,7 @@ const WIN = [   // blind windows: [u, v centre, w, h]
   [-1.25, 8.8, 1.0, 1.16], [1.25, 8.8, 1.0, 1.16],
   [-1.25, 5.4, 0.98, 1.5], [1.25, 5.4, 0.98, 1.5],
 ];
-const DOORW = 0.87, DOORH = 1.75, DOORV = 4.38;   // the door on the north face: its sill 6.0 m over the stair's foot (4.38 m over the base)
+export const DOORW = 0.87, DOORH = 1.75, DOORV = 4.38;   // the door on the north face: its sill 6.0 m over the stair's foot (4.38 m over the base)
 
 // the sunk slots: 15 x 40 cm, staggered, between the piers above the lowest metres, kept clear of the windows
 function slots(seed) {
@@ -43,24 +49,6 @@ function face(kind, era, seed) {
     if (v > H - 0.62) { z = 0.1; const t = v - (H - 0.62); if (t > 0.12 && t < 0.34) z = ((u + 10) / 0.24) % 1 < 0.55 ? 0.2 : 0.12; if (t >= 0.34) z = 0.24; }
     return z;
   };
-  const zf0 = (u, v) => {
-    const au = Math.abs(u);
-    let z = au > HS - 1.06 ? 0.06 : 0;
-    if (v > H - 0.62) { // the cornice: a band, the dentils, the drip
-      z = 0.1; const t = v - (H - 0.62);
-      if (t > 0.12 && t < 0.34) z = ((u + 10) / 0.24) % 1 < 0.55 ? 0.2 : 0.12;
-      if (t >= 0.34) z = 0.24;
-    }
-    for (const [wu, wv, ww, wh] of WIN) {
-      if (north && wv < 6) continue;
-      const du = Math.abs(u - wu), dv = Math.abs(v - wv);
-      if (du < ww / 2 + 0.1 && dv < wh / 2 + 0.1) z = du < ww / 2 && dv < wh / 2 ? -0.3 : 0.03;
-    }
-    if (north && Math.abs(u) < DOORW / 2 + 0.16 && v > DOORV - 0.05 && v < DOORV + DOORH + 0.16) z = Math.abs(u) < DOORW / 2 && v < DOORV + DOORH ? (today ? -3.0 : -0.22) : 0.04;
-    for (const [su, sv] of SL) if (Math.abs(u - su) < 0.075 && Math.abs(v - sv) < 0.2) z = -0.04;
-    if (today) z -= Math.pow(Math.max(0, fbm(n1, u * 0.9, v * 0.9, 3) - 0.58), 1.5) * 0.25;   // spalled patches
-    return z;
-  };
   // the field sampled once on a 40 px/m lattice (zf0 is slow: it walks the slots and windows)
   const ZW = Math.round(S * PPM), ZH = Math.round(H * PPM), ZM = new Float32Array(ZW * ZH);
   const winF = WIN.filter(([, wv]) => !(north && wv < 6));
@@ -73,7 +61,7 @@ function face(kind, era, seed) {
       put(wu - ww / 2 - 0.1, wu + ww / 2 + 0.1, wv - wh / 2 - 0.1, wv + wh / 2 + 0.1, 0.03);
       for (let k = 0; k < 3; k++) { const e = k * 0.075; put(wu - ww / 2 + e, wu + ww / 2 - e, wv - wh / 2 + e, wv + wh / 2 - e, -0.07 - k * 0.075); }
     }
-    if (north) { put(-DOORW / 2 - 0.16, DOORW / 2 + 0.16, DOORV - 0.05, DOORV + DOORH + 0.16, 0.04); put(-DOORW / 2, DOORW / 2, DOORV, DOORV + DOORH, today ? -3.0 : -0.22); }
+    if (north) { put(-DOORW / 2 - 0.16, DOORW / 2 + 0.16, DOORV - 0.05, DOORV + DOORH + 0.16, 0.04); put(-DOORW / 2, DOORW / 2, DOORV, DOORV + DOORH, today ? -0.06 : -0.22); }
     for (const [su, sv] of SL) put(su - 0.075, su + 0.075, sv - 0.2, sv + 0.2, -0.04);
     if (today) for (let j = 0; j < ZH; j++) { const v = H - (j + 0.5) / PPM; for (let i = 0; i < ZW; i++) { const u = -HS + (i + 0.5) / PPM; ZM[j * ZW + i] -= Math.pow(Math.max(0, fbm(n1, u * 0.9, v * 0.9, 3) - 0.58), 1.5) * 0.25; } }
   }
@@ -110,7 +98,6 @@ function face(kind, era, seed) {
           const q = inner ? (core ? 0.24 : in2 ? 0.5 : 0.36) + n * 0.16 : 0.44 + n * 0.2; R = q * 1.02; G = q * 0.98; B = q * (in2 && !core ? 0.84 : 0.94); }
       }
       if (z < -0.02 && z > -0.06) { R *= 0.74; G *= 0.71; B *= 0.68; }
-      if (z < -1) { R = G = B = 0.05; }
       const k = (j * W + i) * 4; d[k] = Math.max(0, Math.min(1, R)) * 255; d[k + 1] = Math.max(0, Math.min(1, G)) * 255; d[k + 2] = Math.max(0, Math.min(1, B)) * 255; d[k + 3] = 255;
     }
   }
@@ -118,19 +105,19 @@ function face(kind, era, seed) {
   return { zf, map: tex(c, true, false) };
 }
 
-function faceMesh(F, patch, today) {
-  const us = axis(-HS, HS, -HS, HS, 0.1, 0.1), vs = axis(0, H, 0, H, 0.1, 0.1);
+function faceMesh(F, patch, open) {
+  const us = run([-HS, -DOORW / 2, DOORW / 2, HS], 0.1), vs = run([0, DOORV, DOORV + DOORH, H], 0.1);
   const nu = us.length, nv = vs.length, P = new Float32Array(nu * nv * 3), UV = new Float32Array(nu * nv * 2);
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
     const k = j * nu + i, u = us[i], v = vs[j];
     // the faces meet at the corners: pull the edge columns back so the corners close
     const edge = i === 0 || i === nu - 1;
-    P[k * 3] = u; P[k * 3 + 1] = v; P[k * 3 + 2] = edge ? 0 : F.zf(u, v) + (today ? 0 : 0);
+    P[k * 3] = u; P[k * 3 + 1] = v; P[k * 3 + 2] = edge ? 0 : F.zf(u, v);
     UV[k * 2] = (u + HS) / S; UV[k * 2 + 1] = v / H;
   }
-  const idx = new Uint32Array((nu - 1) * (nv - 1) * 6); let q = 0;
-  for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) { const a = j * nu + i, b = a + 1, c = a + nu, d = c + 1; idx[q++] = a; idx[q++] = b; idx[q++] = d; idx[q++] = a; idx[q++] = d; idx[q++] = c; }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(UV, 2)); g.setIndex(new Uint32BufferAttribute(idx, 1)); g.computeVertexNormals();
+  const idx = [];
+  for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) { if (open && Math.abs(us[i] + us[i + 1]) < DOORW && vs[j] > DOORV - 0.01 && vs[j + 1] < DOORV + DOORH + 0.01) continue; const a = j * nu + i, b = a + 1, c = a + nu, d = c + 1; idx.push(a, b, d, a, d, c); }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(UV, 2)); g.setIndex(new Uint32BufferAttribute(new Uint32Array(idx), 1)); g.computeVertexNormals();
   const mat = new MeshStandardMaterial({ map: F.map, roughness: 0.88, metalness: 0 }); mat.color.setScalar(1.15);
   return new Mesh(g, patch(mat, 'kaba'));
 }
@@ -144,7 +131,7 @@ export function kaba(era, groundY, dressed, patch) {
   const stone = patch(new MeshStandardMaterial({ map: dressed.map, normalMap: dressed.normalMap, color: 0xe6dccb, roughness: 0.9 }), 'kbase');
   const tower = new Group(); tower.position.y = K.base; grp.add(tower);
   kinds.forEach(([kind, a], n) => {
-    const F = face(kind, era, 4100 + n * 17), m = faceMesh(F, patch, today);
+    const F = face(kind, era, 4100 + n * 17), m = faceMesh(F, patch, today && kind === 'north');
     m.rotation.y = a; m.position.set(Math.sin(a) * HS, 0, Math.cos(a) * HS); m.castShadow = m.receiveShadow = true; tower.add(m);
   });
   // the roof: four great slabs in a low pyramid
@@ -174,25 +161,4 @@ export function kaba(era, groundY, dressed, patch) {
   }
   return grp;
 }
-
-// the pit dug round the tower (today): plastered retaining walls with a coping, a stair down, a rope fence on posts
-export function pit(groundY, patch) {
-  const K = KABA, grp = new Group(); grp.position.set(K.x, -K.pit.depth, K.z); grp.rotation.y = K.rot;
-  const wallM = patch(new MeshStandardMaterial({ color: 0xc7b597, roughness: 0.95 }), 'pitw');
-  const capM = patch(new MeshStandardMaterial({ color: 0xd8c9ad, roughness: 0.9 }), 'pitc');
-  const D = K.pit.depth, w = K.pit.w, d = K.pit.d;
-  const walls = [[0, d / 2, w, 0], [0, -d / 2, w, 0], [w / 2, 0, d, Math.PI / 2], [-w / 2, 0, d, Math.PI / 2]];
-  for (const [x, z, len, a] of walls) {
-    const m = new Mesh(new BoxGeometry(len + 0.6, D + 0.35, 0.6), wallM); m.position.set(x, (D + 0.35) / 2, z); m.rotation.y = a; m.receiveShadow = true; grp.add(m);
-    const cap = new Mesh(new BoxGeometry(len + 0.8, 0.14, 0.75), capM); cap.position.set(x, D + 0.42, z); cap.rotation.y = a; grp.add(cap);
-  }
-  // a modern stair in the east corner down to the pit floor
-  for (let i = 0; i < 14; i++) { const s = new Mesh(new BoxGeometry(1.6, 0.24, 0.32), capM); s.position.set(w / 2 - 1.2, D - 0.12 - i * 0.235, -d / 2 + 1 + i * 0.32); grp.add(s); }
-  // rope fence on short posts along the top of the walls
-  const postM = patch(new MeshStandardMaterial({ color: 0x5b5a57, roughness: 0.6, metalness: 0.4 }), 'post');
-  const posts = []; for (const [x, z, len, a] of walls) for (let t = -len / 2; t <= len / 2 + 0.01; t += 2.6) posts.push([x + Math.cos(a) * t, z - Math.sin(a) * t]);
-  for (const [px, pz] of posts) { const p = new Mesh(new CylinderGeometry(0.025, 0.025, 0.9, 5), postM); p.position.set(px * 1.04, D + 0.9, pz * 1.04); grp.add(p); }
-  // the railing's top and middle rails along each side
-  for (const [x, z, len, a] of walls) for (const h of [D + 1.32, D + 0.9]) { const rl = new Mesh(new BoxGeometry(len * 1.04, 0.04, 0.04), postM); rl.position.set(x * 1.04, h, z * 1.04); rl.rotation.y = a; grp.add(rl); }
-  return grp;
-}
+export const build = (ctx = {}) => { const g = new Group(), t = kaba(ctx.era || 'today', () => 0, dressedDetail(512), (m) => m); t.position.set(0, 0, 0); g.add(t); return g; };

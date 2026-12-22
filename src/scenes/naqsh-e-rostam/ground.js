@@ -6,6 +6,7 @@ import { noise2, fbm } from '../../tex.js';
 import { KABA } from './site.js';
 import { sm, hex, mix3, lerp, axis, gridGeo } from './util.js';
 import { near } from './path.js';
+import { MeshStandardMaterial, Mesh } from 'three';
 import { ridge } from './rock.js';
 import { demNear, demFar } from './dem.js';
 
@@ -102,3 +103,4 @@ export function farMesh() {
     return [x, y, z, c[0], c[1], c[2]];
   }, true);
 }
+export const build = (ctx = {}) => new Mesh(groundMesh(makeGround(ctx.era || 'today')), new MeshStandardMaterial({ vertexColors: true, roughness: 0.96 }));

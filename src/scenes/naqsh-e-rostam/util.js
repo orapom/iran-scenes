@@ -30,3 +30,5 @@ export function gridGeo(xs, ys, f, flip, keep) {
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
   g.setIndex(gridIndex(nu, nv, flip, keep && ((a, b, c, d) => keep(P, a * 3) && keep(P, b * 3) && keep(P, c * 3) && keep(P, d * 3)))); g.computeVertexNormals(); return g;
 }
+// the stops with even steps of about df between them
+export const run = (stops, df) => { const o = []; for (let q = 0; q < stops.length - 1; q++) { const a = stops[q], b = stops[q + 1], n = Math.max(1, Math.round((b - a) / df)); for (let i = 0; i < n; i++) o.push(a + (b - a) * i / n); } o.push(stops[stops.length - 1]); return o; };
