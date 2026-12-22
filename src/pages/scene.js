@@ -95,27 +95,43 @@ else {
   }
 }
 
-// The views alive now: the one shown, and for a moment the one fading out under it.
+// The views alive now: the one shown, for a moment the one fading out under it, and the era just left, asleep.
 const live = new Set();
-let view = null, seq = 0, xpButtons = null;
-async function mountEra(e, first) {
-  const my = ++seq;
+let view = null, seq = 0, xpButtons = null, kept = null, keptT = 0;
+async function mountEra(e) {
   const v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug });   // ?sky=0: the old two-look sky (to compare)
-  if (!v) return null;
-  if (my !== seq) { v.destroy(); return null; }   // another switch came while this one loaded
-  const old = [...live]; live.add(v); view = v;
-  if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; }
-  if (!first) {
-    // the visitor stays where they are: walking or flying at the same spot, looking the same way
-    const was = old.at(-1)?.explore;
-    if (was?.state === 'on' && v.explore) { v.explore.stay(was.at()); v.explore.hold = was.hold; was.hold = true; }
-    else if (old.length && !was?.active) v.takeZoom(old.at(-1).zoomNow());
-    xpButtons?.rebind();
-    // the new canvas fades in on top; then the old one goes, and its WebGL context with it
-    for (const o of old) { o.canvas.style.transition = 'opacity .9s ease'; }
-    setTimeout(() => { for (const o of old) if (live.delete(o)) o.destroy(); }, 950);
-  }
+  if (v) { live.add(v); shown(v); }
   return v;
+}
+function shown(v) { view = v; if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; } }
+const drop = (v) => { if (live.delete(v)) v.destroy(); };
+// The other era is made while the one shown goes on (one can walk about in it meanwhile): its parts in slices, its walking
+// grid and its shaders ahead; then it fades in with the visitor in the same place. The era left sleeps for a while, so that
+// going back and forth to compare is quick; not on phones, nor when memory is short.
+const KEEP = 90000, roomy = () => !matchMedia('(pointer: coarse)').matches && (navigator.deviceMemory ?? 8) >= 8 && (performance.memory?.usedJSHeapSize || 0) < 1.6e9;
+// (made out here: a view keeps this function, and one made inside change() would keep the view before it as well)
+const offOf = (my) => () => my !== seq;
+async function change() {
+  const off = offOf(++seq), e = era, sw = ui.querySelector('.era');
+  if (view.era === e) { sw.classList.remove('era-busy'); return; }   // back before the other was ready
+  sw.classList.add('era-busy');
+  const frame = () => new Promise((r) => requestAnimationFrame(r)); await frame(); await frame();   // (the button shows it first)
+  if (off()) return;
+  let v = kept?.era === e ? kept : null;
+  if (!v) { if (kept) { drop(kept); kept = null; } v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug, soon: { off } }); if (!v) { if (!off()) sw.classList.remove('era-busy'); return; } live.add(v); }
+  else if (ownSky) v.setTheme(theme);   // (else it follows the shared clock)
+  const old = view, x = old.explore, mine = () => (x?.state === 'on' ? x.at() : null);
+  const go = v.explore && mine() ? await v.explore.prepare(() => mine()?.p || v.explore.camera.position, off) : v.warm ? (await Promise.race([v.warm.ahead(v.scene, true), new Promise((r) => setTimeout(r, 6000))]), !off()) : !off();
+  if (!go || off()) { if (v !== kept && v !== view) drop(v); return; }
+  // the visitor stays where they are: walking or flying at the same spot, looking the same way
+  const at = mine(), hold = x?.hold;
+  if (at && v.explore) { v.explore.stay(at, true); v.explore.hold = hold; } else if (!at) v.takeZoom(old.zoomNow());
+  clearTimeout(keptT); kept = null; shown(v); xpButtons?.rebind(); x?.quit(); v.sleep(false); sw.classList.remove('era-busy');
+  old.sleep(true, true);   // (its last picture stays under the new one while that fades in)
+  setTimeout(() => {
+    if (view === old) return;
+    if (old.keeps && roomy()) { old.sleep(true); kept = old; keptT = setTimeout(() => { if (kept === old) { kept = null; drop(old); } }, KEEP); } else drop(old);
+  }, 1000);
 }
 function setEra(e) {
   if (!eras || e === era || !eras.includes(e)) return;
@@ -123,12 +139,10 @@ function setEra(e) {
   const u = new URL(location.href);
   if (era === first) u.searchParams.delete('era'); else u.searchParams.set('era', era);
   history.replaceState(history.state, '', u);
-  // more than two views at once (fast clicking): drop the oldest ones straight away
-  while (live.size > 1) { const o = live.values().next().value; live.delete(o); o.destroy(); }
-  mountEra(era, false);
+  change().catch((err) => { console.error(err); ui.querySelector('.era').classList.remove('era-busy'); });
 }
 
-const v0 = await track(() => mountEra(era, true));   // the loading overlay (./loading.js) times the build and first frame
+const v0 = await track(() => mountEra(era));   // the loading overlay (./loading.js) times the build and first frame
 if (!v0) stage.innerHTML = '<p class="nogl">This scene needs WebGL, which this browser does not offer.</p>';
 // explore mode: a button beside the day/night switch for a scene that opts in; ?explore=1 opens in it
 if (v0 && !embed) xpButtons = exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');

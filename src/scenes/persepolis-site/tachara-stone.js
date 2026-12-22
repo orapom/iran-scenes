@@ -13,6 +13,7 @@ import { MeshStandardMaterial, MeshBasicMaterial, Mesh, Scene, OrthographicCamer
 import { noiseTex, lampU } from './stone.js';
 import { TURN, toSite } from './frame.js';
 import { TA, yF } from './tachara-plan.js';
+import { castersOf, addCaster } from './casters.js';
 
 export const NL = 10;
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
@@ -26,13 +27,13 @@ export const taU = {
 // ------------------------------------------------------------------ the static sun shadow
 const SIZE = 2048, HALF = 31, casters = new Set(), dir = new Vector3(), last = new Vector3();
 let RT = null, cam = null, sc = null, count = -1, key = null, keyScene = null;
-export function casts(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; casters.add(m); } }); return o; }
+export function casts(o) { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; }
 function drawShadow(renderer, scene) {
   if (keyScene !== scene) { keyScene = scene; key = null; scene.traverse((o) => { if (o.isDirectionalLight && o.castShadow && !key) key = o; }); count = -1; }
   if (!key) return;
   dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
   if (count === casters.size && dir.dot(last) > 0.99998) return;
-  for (const m of casters) { let p = m; while (p.parent) p = p.parent; if (p !== scene) casters.delete(m); }   // an earlier scene's
+  const mine = castersOf(casters, scene);
   last.copy(dir); taU.taSun.value.copy(dir); count = casters.size;
   if (!RT) {
     const depth = new DepthTexture(SIZE, SIZE, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
@@ -40,7 +41,7 @@ function drawShadow(renderer, scene) {
   }
   const c = toSite(TA.cx, yF + 1, TA.cz - 1); cam.position.copy(c).addScaledVector(dir, 80); cam.lookAt(c); cam.updateMatrixWorld();
   const mat = new MeshBasicMaterial({ side: DoubleSide }); sc = new Scene();
-  for (const m of casters) { const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
+  for (const m of mine) { const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
   const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
   renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au;
   mat.dispose();

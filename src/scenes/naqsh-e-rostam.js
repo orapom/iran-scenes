@@ -32,7 +32,7 @@ const camFor = (today) => ({ pos: new Vector3(C0.x, C0.y + (today ? 0 : 0.8), C0
 const DUSK = new Vector3(0.2, 0.15, 0.1);   // inside by night: what the floods throw in
 const SUN_NDC = [-0.66, 0.74];
 
-function build(ctx) {
+function* build(ctx) {   // (pauses between its parts, so that the other era can be made beside the one shown)
   const t0 = performance.now();
   const { scene, renderer, lights } = ctx;
   const era = ctx.era || 'today', today = era === 'today', CAM = camFor(today);
@@ -46,11 +46,11 @@ function build(ctx) {
   const BAKE = new Set(today ? ['ground', 'tomb', 'relief', 'kaba'] : []);
   const patch = (m, key) => patchNight(m, U, { key: key || m.uuid, baked: BAKE.has(key) });
 
-  const rock = rockDetail(512), dressed = dressedDetail(512), gravel = gravelDetail(512); mark('tex');
-  const LD = makeGround(era), CL = buildCliff({ era }); mark('cliff');
+  const rock = rockDetail(512), dressed = dressedDetail(512), gravel = gravelDetail(512); mark('tex'); yield;
+  const LD = makeGround(era), CL = buildCliff({ era }); mark('cliff'); yield;
 
   const rockM = rockMaterial(rock, U), rockMesh = (g) => { bakeNight(g, L); const m = new Mesh(g, rockM); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
-  const SOLID = CL.sheets.map(rockMesh); SOLID.push(rockMesh(CL.collars)); mark('bake');
+  const SOLID = CL.sheets.map(rockMesh); SOLID.push(rockMesh(CL.collars)); mark('bake'); yield;
   let hill; { const g = hillMesh(); g.setAttribute('nightL', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); const m = new Mesh(g, rockM); m.receiveShadow = true; scene.add(m); hill = m; }
   const FA = fireAltars(LD.groundY, rockMaterial(rock, U, ['0.7', '0.19']), rockMaterial(dressed, U, ['0.5', '0.21'])); scene.add(FA.group); SOLID.push(FA.solid);
   const gg = groundMesh(LD);
@@ -70,24 +70,24 @@ function build(ctx) {
   rangesM.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, HZ);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHaze; uniform float uHk;').replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, uHaze, 1.0 - exp(-length(vViewPosition) * uHk));\n#include <opaque_fragment>'); };
   const ranges = new Mesh(farMesh(), rangesM); ranges.renderOrder = -1; scene.add(ranges);
-  mark('meshes');
+  mark('meshes'); yield;
 
-  const TB = tombs(era, dressed, U, patch); scene.add(TB.group); SOLID.push(TB.group); mark('tombs');
-  if (today) { const RL = reliefs(dressed, patch); scene.add(RL.group); SOLID.push(RL.group); } mark('reliefs');
-  const KB = kaba(era, LD.groundY, dressed, patch), FLOOR = [ground, hill, KB, FA.floor]; scene.add(KB); if (today) { const p = pit(LD.groundY, patch); scene.add(p); FLOOR.push(p); } mark('kaba');
+  const TB = tombs(era, dressed, U, patch); scene.add(TB.group); SOLID.push(TB.group); mark('tombs'); yield;
+  if (today) { const RL = reliefs(dressed, patch); scene.add(RL.group); SOLID.push(RL.group); } mark('reliefs'); yield;
+  const KB = kaba(era, LD.groundY, dressed, patch), FLOOR = [ground, hill, KB, FA.floor]; scene.add(KB); if (today) { const p = pit(LD.groundY, patch); scene.add(p); FLOOR.push(p); } mark('kaba'); yield;
   const GR = grass(LD.groundY); scene.add(GR.mesh);
   scene.add(rubble(LD.groundY, patch), shrubs(LD.groundY), farTrees(LD.groundY, patch));
   const PP = crowd(era, LD.groundY, CAM.pos, ctx.STILL); scene.add(PP.group);
   let PR = null;
   if (today) { const f = fittings(LD.groundY, patch); scene.add(f); SOLID.push(f); } else { PR = precinct(LD.groundY, patch); scene.add(PR.group); SOLID.push(PR.group); }
   const IN = insides(scene, era, KB.position.y); let frames = 0, walking = false;
-  mark('life');
+  mark('life'); yield;
 
   // bake the night floods into every static lit mesh that asked for it
   const bake = (root) => { if (!today) return; root.updateMatrixWorld(true); root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material && o.material.userData && o.material.userData.bakeNight) { if (o.geometry.userData.baked) o.geometry = o.geometry.clone(); bakeNight(o.geometry, L, o.matrixWorld, o.material.userData.foot); o.geometry.userData.baked = true; } }); };
   scene.updateMatrixWorld(true); bake(scene);
   const later = KB.userData.later, rest = () => { const f = later.shift(); if (!f) return false; bake(f()); renderer.shadowMap.needsUpdate = true; return true; };
-  mark('bake2');
+  mark('bake2'); yield;
   // sunlight with shadows, drawn once, fitted round the cliff and the plaza
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3);
@@ -139,4 +139,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'naqsh-e-rostam', eras: ['today', 'complete'], label: { province: 'فارس', city: 'مرودشت', place: 'نقش رستم' }, build, sitemap: () => import('./naqsh-e-rostam/sitemap.js') };
+export default { id: 'naqsh-e-rostam', eras: ['today', 'complete'], shared: [], label: { province: 'فارس', city: 'مرودشت', place: 'نقش رستم' }, build, sitemap: () => import('./naqsh-e-rostam/sitemap.js') };

@@ -13,6 +13,8 @@
 // ?fly=1 gives a free camera (walk at eye height, fly, orbit): see persepolis-site/fly.js.
 // The parts are listed in persepolis-site/parts.js and built from there; ?part=gate shows one alone in an orbit
 // viewer, ?parts=1 lists them all (src/parts.js, and "Parts" in src/scenes/README.md).
+import { LAMPS } from './persepolis-site/lamps-shared.js';
+import { forget } from './persepolis-site/casters.js';
 import { viewer } from './persepolis-site/apadana-sculpt.js';
 import { Vector3, Color, FogExp2, PCFShadowMap, MathUtils } from 'three';
 import { ST, toSite, TURN, OUTLINE } from './persepolis-site/frame.js';
@@ -25,7 +27,7 @@ import { sinkTerrace } from './persepolis-site/hadish-south.js';
 import { sinkTripylon } from './persepolis-site/tripylon-ground.js';
 import { sinkTreasury } from './persepolis-site/treasury-ground.js';
 import { fitLand } from './persepolis-site/tomb-land.js';
-import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, partsPanel } from '../parts.js';
+import { partsQuery, resolveParts, buildParts, partSteps, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
 // the sun: a winter afternoon, bearing 220°, 32° up (from the site, as a direction toward it)
 const SUN = (() => { const b = MathUtils.degToRad(220), e = MathUtils.degToRad(32); return new Vector3(Math.sin(b) * Math.cos(e), Math.sin(e), -Math.cos(b) * Math.cos(e)).normalize(); })();
@@ -45,7 +47,7 @@ const CAM = { pos: [-100.2, ST.yPlain + 1.6, 40.6], look: [-100.2 + 95.07, ST.yP
 // skyline over the stair, the south flight's stepped parapet and merlons rising to the right below it
 const PHONE = { pos: [-62, ST.yPlain + 1.6, 32], look: [38.9, 9, 0] };
 
-function build(ctx) {
+function* build(ctx) {   // (pauses between its parts, so that the other era can be made beside the one shown)
   const t0 = performance.now(), times = {};
   const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
   const { scene, renderer, camera, lights } = ctx;
@@ -64,7 +66,7 @@ function build(ctx) {
   const era = ctx.era === 'complete' ? 'complete' : 'today';
   const env = { M, groundMat, SUN, lamps: null, era };
   const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
-  const B = buildParts(PARTS, env, want.filter((id) => id !== 'lamps'));
+  const B = yield* partSteps(PARTS, env, want.filter((id) => id !== 'lamps'));
   Object.assign(times, B.times);
   if (B.out.front && B.out['hundred-ground']) levelTerrace(B.out.front);   // the terrace's rough top sinks under the hall's floor
   if (B.out.front && B.out['hadish-south']) sinkTerrace(B.out.front);   // south of the Hadish the terrace itself lies 9 m lower
@@ -122,7 +124,7 @@ function build(ctx) {
   const MASTS = [[-30, -26], [-30, 26], [-16, -40], [-16, 38], [-49, 20], [-49, -22], [-64, 15.5], [-80, -26], [-77, -18], [-76, 3], [-92, -32], [-104, 18],
     [-24, -58], [-44, -52], [-60, -44], [-36, 50], [-22, 58]];
   for (const [x, z] of MASTS) LAMP_DEF.push([[x, ST.yPlain + 8, z], [0.15, -1, 0], 150, -0.2]);
-  const tb0 = performance.now(); bakeWash(LAMP_DEF, faceX); times.wash = Math.round(performance.now() - tb0);
+  yield; const tb0 = performance.now(); bakeWash(LAMP_DEF, faceX); times.wash = Math.round(performance.now() - tb0);
   // the fixtures themselves (the part 'lamps'): small housings in the ground, lamp heads on the masts
   env.lamps = { defs: LAMP_DEF, masts: MASTS };
   if (want.includes('lamps')) { const L = buildParts(PARTS, env, ['lamps']); Object.assign(times, L.times); P.lamps = L.out.lamps; scene.add(P.lamps); }
@@ -189,6 +191,7 @@ function build(ctx) {
   const ms = Math.round(performance.now() - t0);
   if (DEBUG) { window.__pss = { times, ms, scene, stair, front, land, renderer, parts: P }; console.log('persepolis-site build', ms, 'ms', times); }
   return {
+    gone: () => forget(scene),   // (casters.js)
     camera: { pos: cpos, look: clook, fov: +(q.get('fov') || CAM.fov) },
     sky: { ndc: sunNdc },
     flock: { yMin: 25, yMax: 60, zMin: -260, zMax: -80 },
@@ -220,6 +223,7 @@ export default {
   id: 'persepolis-site',
   label: { province: 'فارس', city: 'مرودشت', place: 'تخت جمشید، همهٔ محوطه' },
   eras: ['today', 'complete'],
+  shared: LAMPS,   // each era's own lamps and shadows (src/shared-state.js)
   build,
   sitemap: () => import('./persepolis-site/sitemap.js'),
 };

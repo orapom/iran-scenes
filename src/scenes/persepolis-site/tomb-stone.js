@@ -11,6 +11,7 @@ import { HALL } from './hundred-stone.js';
 import { HC, yF as yH } from './hundred-plan.js';
 import { TOMB, fromTomb } from './tomb-plan.js';
 import { rockLook } from './tomb-rock.js';
+import { castersOf, addCaster } from './casters.js';
 
 export const NLT = 10;                      // lamps (the shared shader loops over as many)
 const SIZE = 2048, FAR = 420;               // the depth range is the shared shader's own (its bias rests on it)
@@ -36,7 +37,7 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
     if (!key) return;
     dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
     if (count === casters.size && dir.dot(last) > 0.99998) return;
-    for (const m of casters) { let p = m; while (p.parent) p = p.parent; if (p !== scene) casters.delete(m); }   // an earlier scene's
+    const mine = castersOf(casters, scene);
     last.copy(dir); u.taSun.value.copy(dir); count = casters.size;
     if (!RT) {
       const depth = new DepthTexture(SIZE, SIZE, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
@@ -44,7 +45,7 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
     }
     const c = toSite(...fromTomb(id, ...look)); cam.position.copy(c).addScaledVector(dir, FAR / 2); cam.lookAt(c); cam.updateMatrixWorld();
     const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-    for (const m of casters) { m.updateWorldMatrix(true, false); const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
+    for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
     const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; mat.dispose();
     u.taM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
@@ -77,7 +78,7 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
     stone: (o = {}) => { const m = here(HALL.adopt(taStone(o)), 's'), look = typeof o.look === 'object' ? o.look : { kind: o.look || 'front', ...(o.relief ? { runs: 0.8 } : {}), band: id === 'N' ? 0.85 : 0 }; if (o.fresh) { m.color.setRGB(3.7, 3.25, 2.62); m.userData.fresh = 1; } else m.color.setRGB(...(o.tint || (look.kind === 'front' || look.kind === 'crypt' ? [0.94, 1, 1.2] : [0.97, 1, 1.09]))); /* measured against the photographs, after tone mapping */ return rock(m, { fresh: !!o.fresh, relief: !!o.relief, tag: (o.fresh ? 'f' : 't' + JSON.stringify(look)) + (o.relief ? 'r' : ''), look }); },
     ground: (mode, p) => here(HALL.adopt(taLight(gateGroundMaterial(mode, p), { roof: true })), 'g'),
     lit: (m, o) => here(HALL.adopt(taLight(m, { roof: true, ...o })), 'l'),
-    casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; casters.add(m); } }); return o; },
+    casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
     hook: (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; },
   };
 }

@@ -9,6 +9,7 @@ import { TURN, toSite } from './frame.js';
 import { taStone, taLight } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { HC, yF } from './hundred-plan.js';
+import { castersOf, addCaster } from './casters.js';
 
 export const NLH = 10;   // lamps a light (the Tachara's shader loops over as many)
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
@@ -26,7 +27,7 @@ function makeLight(name, { centre, half, size, far = 420, sky }) {
     if (!key) return;
     dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
     if (!dirty && count === casters.size && dir.dot(last) > 0.99998) return;
-    for (const m of casters) { let p = m; while (p.parent) p = p.parent; if (p !== scene) casters.delete(m); }   // an earlier scene's
+    const mine = castersOf(casters, scene);
     last.copy(dir); u.taSun.value.copy(dir); count = casters.size; dirty = false;
     if (!RT) {
       const depth = new DepthTexture(size, size, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
@@ -34,7 +35,7 @@ function makeLight(name, { centre, half, size, far = 420, sky }) {
     }
     const c = toSite(...centre); cam.position.copy(c).addScaledVector(dir, far / 2); cam.lookAt(c); cam.updateMatrixWorld();
     const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-    for (const m of casters) { m.updateWorldMatrix(true, false); const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
+    for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
     const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au;
     mat.dispose();
@@ -99,7 +100,7 @@ function makeLight(name, { centre, half, size, far = 420, sky }) {
     stone: (o = {}) => { const m = adopt(taStone(o)); m.color.setRGB(...(o.fresh ? [2.75, 2.42, 2.02] : o.tint || [1.01, 0.98, 0.935])); if (o.fresh) m.userData.fresh = 1; return m; },
     ground: (mode, p) => adopt(taLight(gateGroundMaterial(mode, p), { roof: true })),
     lit: (m, o) => adopt(taLight(m, o)),
-    casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; casters.add(m); } }); return o; },
+    casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },
     touch: () => { dirty = true; },
     hook: (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; },
   };

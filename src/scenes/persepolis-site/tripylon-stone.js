@@ -6,6 +6,7 @@ import { toSite } from './frame.js';
 import * as HDS from './hadish-stone.js';
 import { HD, yF as yH } from './hadish-plan.js';
 import { TP, yF } from './tripylon-plan.js';
+import { castersOf, addCaster } from './casters.js';
 
 export const NLT = HDS.NLD;                 // lamps (the shared shader loops over as many)
 const SIZE = 4096, HALF = 50, FAR = 420;    // the map's size and depth are the shared shader's own (its bias rests on them)
@@ -21,7 +22,7 @@ function draw(renderer, scene) {
   if (!key) return;
   dir.setFromMatrixPosition(key.matrixWorld).sub(new Vector3().setFromMatrixPosition(key.target.matrixWorld)).normalize();
   if (count === casters.size && dir.dot(last) > 0.99998) return;
-  for (const m of casters) { let p = m; while (p.parent) p = p.parent; if (p !== scene) casters.delete(m); }   // an earlier scene's
+  const mine = castersOf(casters, scene);
   last.copy(dir); tpU.taSun.value.copy(dir); count = casters.size;
   if (!RT) {
     const depth = new DepthTexture(SIZE, SIZE, UnsignedIntType); depth.minFilter = depth.magFilter = NearestFilter;
@@ -29,13 +30,13 @@ function draw(renderer, scene) {
   }
   const c = toSite(TP.cx - 8, 4, TP.cz + 2); cam.position.copy(c).addScaledVector(dir, FAR / 2); cam.lookAt(c); cam.updateMatrixWorld();
   const mat = new MeshBasicMaterial({ side: DoubleSide }), sc = new Scene();
-  for (const m of casters) { m.updateWorldMatrix(true, false); const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
+  for (const m of mine) { m.updateWorldMatrix(true, false); const q = new Mesh(m.geometry, mat); q.matrixAutoUpdate = false; q.matrix.copy(m.matrixWorld); q.frustumCulled = false; sc.add(q); }
   const old = renderer.getRenderTarget(), au = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false;
   renderer.setRenderTarget(RT); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(old); renderer.shadowMap.autoUpdate = au; mat.dispose();
   tpU.taM.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
   tpU.taSh.value = RT.depthTexture; tpU.taOn.value = 1;
 }
-export const casts = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; casters.add(m); } }); return o; };
+export const casts = (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; };
 export const hook = (mesh, also) => { mesh.onBeforeRender = (r, s, c) => { if (!RT || r.getRenderTarget() !== RT) draw(r, s); if (also) also(r, s, c); }; return mesh; };
 export const nearTo = (cam, u, v, d = 95) => { const a = cam.matrixWorld.elements, p = toSite(TP.cx + u, 0, TP.cz + v); return Math.hypot(a[12] - p.x, a[14] - p.z) < d; };
 

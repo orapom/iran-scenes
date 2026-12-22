@@ -31,11 +31,13 @@ export function resolveParts(registry, ids, solo = false) {
 }
 
 // build the parts (all of them, or only the ids in `only`), in registry order; times in ms per part
-export function buildParts(registry, env, only = null) {
+export function buildParts(...a) { const it = partSteps(...a); for (;;) { const r = it.next(); if (r.done) return r.value; } }
+// the same with a pause after each part, for a build() that is a generator: `const B = yield* partSteps(PARTS, env)`
+export function* partSteps(registry, env, only = null) {
   const out = {}, times = {};
   for (const p of registry) {
     if (only && !only.includes(p.meta.id)) continue;
-    const t = performance.now(); out[p.meta.id] = p.build(env); times[p.meta.id] = Math.round(performance.now() - t);
+    const t = performance.now(); out[p.meta.id] = p.build(env); times[p.meta.id] = Math.round(performance.now() - t); yield;
   }
   return { out, times };
 }

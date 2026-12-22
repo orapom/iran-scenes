@@ -92,5 +92,4 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
 // what is walked on in a group: its floor meshes
 const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt'].includes(m.name)) L.push(m); }); return L; };
 
-function build(ctx) { const g = steps(ctx); for (;;) { const r = g.next(); if (r.done) return r.value; } }   // for an engine without slices
-export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build };
+export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], shared: [], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build: steps };

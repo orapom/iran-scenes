@@ -18,6 +18,9 @@ body.scene{overflow:hidden;height:100vh;height:100dvh}
 .era button b{font-size:13px;font-weight:600}.era button span{font-size:10px;letter-spacing:.03em}
 .era button[aria-checked=true]{background:var(--ink);color:var(--bg)}
 .era button:not([aria-checked=true]):hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+/* the other era is being made: a light runs along the switch until it is there */
+.era{position:relative}.era-busy::after{content:'';position:absolute;left:14px;right:14px;bottom:-5px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--pin),transparent);animation:era-busy 1.1s ease-in-out infinite alternate}
+@keyframes era-busy{from{transform:translateX(-22%) scaleX(.45)}to{transform:translateX(22%) scaleX(.45)}}
 .era button:focus-visible{outline:2px solid var(--pin);outline-offset:1px}
 .recon{position:absolute;right:0;top:46px;white-space:nowrap;margin:0;display:flex;flex-direction:column;align-items:flex-end;gap:0;padding:5px 12px 6px;border-radius:12px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-size:12px;line-height:1.35;color:var(--ink);animation:in .5s ease;text-align:right}
 .recon[hidden]{display:none}.recon .en{color:var(--mute);font-size:11px}
@@ -179,6 +182,7 @@ body.mode3d :is(#map,.zoomout,#panel){display:none!important}
    label and the previous/next arrows step aside for the view and the thumb stick */
 .ui .xp-go,.ui .xp-flybtn{gap:6px;padding:0 13px 0 11px}.ui :is(.xp-go,.xp-flybtn) span{font-size:13.5px;font-weight:600;line-height:1}
 .ui .xp-go[aria-pressed=true]{--pane:70%;--txt:1}
+.ui .xp-wait svg{animation:xp-wait 1s ease-in-out infinite alternate}@keyframes xp-wait{to{opacity:.25}}@media (prefers-reduced-motion:reduce){.ui .xp-wait svg{animation:none}}
 .ui :is(.xp-go,.xp-flybtn)[hidden]{display:none}
 body.exploring .ui :is(.label,.pn){opacity:0;pointer-events:none;transition:opacity .4s}
 .ui :is(.label,.pn){transition:opacity .4s}

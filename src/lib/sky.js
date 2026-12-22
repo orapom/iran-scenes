@@ -241,6 +241,7 @@ function makeDriver(clock, st, P) {
   Object.defineProperty(state, 'parts', { value: { stars, clouds: cl, air, sky: sMat, darkness: dk, weather: W }, enumerable: false });   // for checking by eye (?debug=1)
   const drv = {
     state, clock, heading: () => heading,
+    prepare: (o) => scan(o),   // the light of the hour in the materials of a part that has just come (before its shaders are made)
     kick() { P.kick(); },
     // instead of the engine's day/night ease: the palette and `night` from the clock
     colors(dt) {

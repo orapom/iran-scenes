@@ -8,11 +8,30 @@ import { Color, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSid
 const PER_METRE = 0.03, MOST = 4, SAFE = 0.5, OVER = 400;   // near = 0.03 x height, at most 4 m, at most half the distance to anything
 // (the corner of a wide picture looks through the near plane 1.7 times as far off as its middle: half is on the safe side)
 
+// the material both look-downs draw with (the ground's in explore.js too): the height of each point between y0 and y1, in 24 bits.
+// One per renderer and kept: set its uniforms before each drawing
+const KEPT = new WeakMap();
+export function heights(renderer) {
+  let mat = KEPT.get(renderer); if (mat) return mat;
+  mat = new ShaderMaterial({ side: DoubleSide, uniforms: { y0: { value: 0 }, y1: { value: 1 } },
+    vertexShader: `varying float vY; void main(){ vec4 p = vec4(position, 1.0);
+      #ifdef USE_INSTANCING
+      p = instanceMatrix * p;
+      #endif
+      p = modelMatrix * p; vY = p.y; gl_Position = projectionMatrix * viewMatrix * p; }`,
+    fragmentShader: `uniform float y0, y1; varying float vY; void main(){
+      float v = floor(clamp((vY - y0) / (y1 - y0), 0.0, 1.0) * 16777215.0);
+      float r = floor(v / 65536.0); float g = floor((v - r * 65536.0) / 256.0); float b = v - r * 65536.0 - g * 256.0;
+      gl_FragColor = vec4(r / 255.0, g / 255.0, b / 255.0, 1.0); }` });
+  KEPT.set(renderer, mat); return mat;
+}
+export const heightOf = (px, s, y0, y1) => y0 + ((px[s] * 65536 + px[s + 1] * 256 + px[s + 2]) / 16777215) * (y1 - y0);
+
 // have the shaders of an override material made beside the page, for plain and for instanced meshes drawn into `rt`; false until
 // they are there (otherwise the first drawing waits for them, a tenth of a second and more)
 export function* shadersOf({ scene, renderer }, mat, cam, rt) {
   if (!renderer.getContext().getExtension('KHR_parallel_shader_compile')) return;
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3));
+  const g = new BufferGeometry(); for (const k of ['position', 'normal']) g.setAttribute(k, new Float32BufferAttribute(new Float32Array(9), 3));
   const two = [new Mesh(g, mat), new InstancedMesh(g, mat, 1)], was = renderer.getRenderTarget();
   renderer.setRenderTarget(rt); try { for (const o of two) renderer.compile({ traverse: (f) => f(o), traverseVisible() {} }, cam, scene); } finally { renderer.setRenderTarget(was); }
   const P = [...(renderer.properties.get(mat).programs?.values() || [])];
@@ -28,13 +47,7 @@ export function* skyline({ scene, renderer }, [x0, z0, x1, z1], y0, y1, layer, s
   const W = x1 - x0, D = z1 - z0, px = Math.max(0.25, Math.max(W, D) / 1024), nx = Math.ceil(W / px), nz = Math.ceil(D / px);
   const cam = new OrthographicCamera(-nx * px / 2, nx * px / 2, nz * px / 2, -nz * px / 2, 0, y1 - y0 + OVER);   // (from well above y1: what stands taller than that counts as y1, instead of being cut open)
   cam.position.set(x0 + nx * px / 2, y1 + OVER, z0 + nz * px / 2); cam.up.set(0, 0, -1); cam.lookAt(cam.position.x, y0, cam.position.z); cam.layers.set(layer); cam.updateMatrixWorld();
-  const mat = new ShaderMaterial({ side: DoubleSide, uniforms: { y0: { value: y0 }, y1: { value: y1 } },
-    vertexShader: `varying float vY; void main(){ vec4 p = vec4(position, 1.0);
-      #ifdef USE_INSTANCING
-      p = instanceMatrix * p;
-      #endif
-      p = modelMatrix * p; vY = p.y; gl_Position = projectionMatrix * viewMatrix * p; }`,
-    fragmentShader: `uniform float y0, y1; varying float vY; void main(){ float v = ceil(clamp((vY - y0) / (y1 - y0), 0.0, 1.0) * 65535.0); float h = floor(v / 256.0); gl_FragColor = vec4(h / 255.0, (v - h * 256.0) / 255.0, 0.0, 1.0); }` });
+  const mat = heights(renderer);
   const todo = [], none = () => {};
   scene.traverseVisible((o) => {
     if (!o.isMesh || skip.includes(o) || o.layers.isEnabled(layer)) return;
@@ -52,7 +65,7 @@ export function* skyline({ scene, renderer }, [x0, z0, x1, z1], y0, y1, layer, s
         for (const o of some) { o.layers.enable(layer);
           if (Object.getOwnPropertyDescriptor(o, 'onBeforeRender')?.writable) { hooks.push([o, o.onBeforeRender]); o.onBeforeRender = none; } }   // (mirrors, levels of detail: not for this picture; an accessor, as the people's, is left alone)
         const was = { rt: renderer.getRenderTarget(), ov: scene.overrideMaterial, cc: renderer.getClearColor(new Color()), ca: renderer.getClearAlpha(), ac: renderer.autoClear, au: renderer.shadowMap.autoUpdate, nu: renderer.shadowMap.needsUpdate, hook: scene.onBeforeRender, bg: scene.background, mu: scene.matrixWorldAutoUpdate };
-        renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = renderer.autoClear = scene.matrixWorldAutoUpdate = false; scene.overrideMaterial = mat; scene.onBeforeRender = none; scene.background = null;
+        renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = renderer.autoClear = scene.matrixWorldAutoUpdate = false; mat.uniforms.y0.value = y0; mat.uniforms.y1.value = y1; scene.overrideMaterial = mat; scene.onBeforeRender = none; scene.background = null;
         try { renderer.setRenderTarget(rt); if (clear) { renderer.setClearColor(0, 0); renderer.clear(); clear = false; } renderer.render(scene, cam); }
         finally {
           renderer.setRenderTarget(was.rt); renderer.setClearColor(was.cc, was.ca); renderer.autoClear = was.ac; scene.overrideMaterial = was.ov; scene.onBeforeRender = was.hook; scene.background = was.bg; scene.matrixWorldAutoUpdate = was.mu; renderer.shadowMap.autoUpdate = was.au; renderer.shadowMap.needsUpdate = was.nu;
@@ -64,11 +77,11 @@ export function* skyline({ scene, renderer }, [x0, z0, x1, z1], y0, y1, layer, s
     }
     let read = false, bad = false; renderer.readRenderTargetPixelsAsync(rt, 0, 0, nx, nz, out).then(() => { read = true; }, () => { bad = true; });
     while (!read) { if (bad) return null; yield null; }
-  } finally { rt.dispose(); mat.dispose(); }
+  } finally { rt.dispose(); }
   // the highest in each square of about 2 m; a column where nothing at all was seen counts as solid to the top
   const k = Math.max(1, Math.round(2 / px)), c = k * px, mx = Math.ceil(nx / k), mz = Math.ceil(nz / k), top = new Float32Array(mx * mz).fill(-Infinity);
   for (let r = 0; r < nz; r++) { const j = ((nz - 1 - r) / k) | 0; for (let i = 0; i < nx; i++) {
-    const s = (r * nx + i) * 4, y = out[s + 3] ? y0 + (out[s] * 256 + out[s + 1]) / 65535 * (y1 - y0) : Infinity, q = j * mx + ((i / k) | 0); if (y > top[q]) top[q] = y;
+    const s = (r * nx + i) * 4, y = out[s + 3] ? heightOf(out, s, y0, y1) : Infinity, q = j * mx + ((i / k) | 0); if (y > top[q]) top[q] = y;
   } }
   return { x0, z0, cell: c, nx: mx, nz: mz, top, calls };
 }

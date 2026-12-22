@@ -11,7 +11,7 @@
 // set their intensity instead), and textures or shapes too big to hand to the graphics card in one frame.
 const AHEAD = 3, START = 1000, AGAIN = 1000, SLICE = 3;   // shaders at once; ms: before it begins, between looks, a frame's share
 
-export function warmUp({ renderer, scene, camera }) {
+export function warmUp({ renderer, scene, camera, prepare = () => {} }) {   // prepare(object): what else is to change its materials does so first (the sky)
   const none = { stop() {}, info: () => null, ahead: () => Promise.resolve() };
   if (!renderer.properties || !renderer.getContext().getExtension('KHR_parallel_shader_compile')) return none;
   const seen = new WeakMap(), queue = [], making = [], ready = [], waiting = []; let raf = 0, timer = 0, dead = false, looks = 0, made = 0, ms = 0;
@@ -39,9 +39,10 @@ export function warmUp({ renderer, scene, camera }) {
     const t0 = performance.now();
     if (!document.hidden) {
       for (let i = making.length; i--;) if (!making[i].program) making.splice(i, 1); else if (making[i].isReady()) ready.push(...making.splice(i, 1));   // (no program: thrown away meanwhile)
-      if (ready.length) { const p = ready.pop(); if (p.program) { p.getUniforms(); p.getAttributes(); made++; } }   // (three.js asks for these on the first drawing)
-      else while (queue.length && making.length < AHEAD && performance.now() - t0 < SLICE) {
-        const n = making.length, q = queue.shift(); try { begin(q); } catch (e) { console.warn('warm-up:', e); } if (making.length > n) break;
+      const soon = waiting.some((w) => w.soon), most = soon ? 12 : AHEAD, slice = soon ? 12 : SLICE, any = ready.length;
+      do { if (ready.length) { const p = ready.pop(); if (p.program) { p.getUniforms(); p.getAttributes(); made++; } } } while (soon && ready.length && performance.now() - t0 < slice);   // (three.js asks for these on the first drawing)
+      if (soon || !any) while (queue.length && making.length < most && performance.now() - t0 < slice) {
+        const n = making.length, q = queue.shift(); try { begin(q); } catch (e) { console.warn('warm-up:', e); } if (making.length > n && !soon) break;
       }
     }
     if (waiting.length) kept();
@@ -49,14 +50,15 @@ export function warmUp({ renderer, scene, camera }) {
     if (queue.length || making.length || ready.length) raf = requestAnimationFrame(step);
     else timer = setTimeout(again, Math.min(5000, AGAIN * (1 + looks / 20)));
   }
-  function again() { if (dead) return; looks++; look(scene, true); raf = requestAnimationFrame(step); }
+  function again() { if (dead) return; looks++; prepare(scene); look(scene, true); raf = requestAnimationFrame(step); }
   // a part made later (it may still be hidden, or not yet in the scene): before all else; kept when its shaders are there
-  function ahead(o) {
+  // (`soon`: someone is waiting for it, so more at a time)
+  function ahead(o, soon) {
     if (dead) return Promise.resolve();
-    const rest = queue.splice(0); look(o, false); queue.push(...rest);
+    const rest = queue.splice(0); prepare(o); look(o, false); queue.push(...rest);
     const mine = new Set(); o.traverse((c) => { for (const m of [].concat(c.material || [])) mine.add(m); });
     clearTimeout(timer); if (!raf && !dead) raf = requestAnimationFrame(step);
-    return new Promise((done) => waiting.push({ done, mine }));
+    return new Promise((done) => waiting.push({ done, mine, soon }));
   }
   function kept() {   // which of those are finished?
     for (let i = waiting.length; i--;) { const { done, mine } = waiting[i];

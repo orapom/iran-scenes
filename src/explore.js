@@ -2,6 +2,8 @@
 // A scene opts in by returning `explore` from build() (see src/scenes/README.md, "Explore"). view.js's show() wraps
 // every scene with withExplore(); the view it returns then has `view.explore` (null for scenes that do not opt in):
 //   view.explore.enter() / .exit() / .toggle()     go in (from the current view) / fly back to the scene's set view
+//   view.explore.start()                            go in once the grid and the shaders are ready, the view going on meanwhile
+//                                                   (a promise; `state` is 'starting' until then; toggle() uses it)
 //   view.explore.setFly(true|false)                 an overview: a higher eye, free, below a ceiling
 //   view.explore.active, .fly, .onchange = (ctl) => {}
 //   view.explore.goto([x, y, z], yaw, pitch)      go there (entering first if need be): a short flight to the nearest
@@ -27,9 +29,9 @@
 // blocked(x, z, h) }`, true to the metre anywhere inside the bounds, no grid made; further `levels` may still have grids.
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking.
-import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSide, NearestFilter, Color, Box3, Raycaster } from 'three';
+import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, NearestFilter, Color, Box3, Raycaster } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
-import { skyline, nearAt } from './explore-near.js';
+import { skyline, nearAt, shadersOf, heights, heightOf } from './explore-near.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
 // Scenes that read the visitor's eye themselves as a frame is drawn, and compare it in update() with the set view the
@@ -37,8 +39,8 @@ import { skyline, nearAt } from './explore-near.js';
 const OWN_EYE = new Set(['masjid-al-haram', 'hormuz-island', 'sabalan']);
 
 export function withExplore(def, hook) {
-  return { ...def, build(ctx) {
-    const r = def.build(ctx);
+  return { ...def, *build(ctx) {
+    let r = def.build(ctx); if (typeof r?.next === 'function') r = yield* r;   // (a build that pauses between its parts: engine.js)
     if (!r || !r.explore) return r;
     const ctl = explorer(ctx, r.explore);
     ctl.updateFrom = r.explore.updateFrom ?? (OWN_EYE.has(def.id) ? 'set' : 'visitor');
@@ -75,15 +77,29 @@ export function explorer(ctx, cfg) {
   const MANY = LV.length > 1;
   let G = null, cur = LV[0];
   const groundOf = (L) => (typeof L.ground === 'function' ? L.ground() : L.ground || []).filter(Boolean);
-  const solidList = () => (typeof cur.solids === 'function' ? cur.solids() : cur.solids || []).filter(Boolean);
-  const signature = () => { let n = 0; for (const o of solidList()) o.traverse((m) => { if (m.isMesh && m.geometry?.attributes.position) n += m.geometry.attributes.position.count * (m.count || 1) + 1; }); return n; };
+  const solidList = (L = cur) => (typeof L.solids === 'function' ? L.solids() : L.solids || []).filter(Boolean);
+  const signature = (L = cur) => { let n = 0; for (const o of solidList(L)) o.traverse((m) => { if (m.isMesh && m.geometry?.attributes.position) n += m.geometry.attributes.position.count * (m.count || 1) + 1; }); return n; };
 
-  function buildGrid() {
+  // A grid is made in bits, so that it can be made ahead while the view goes on (ahead() and start() below): `job` says when
+  // to pause (job.until, ms) and job.rush that it is needed now, all at once. Nothing is changed until it is finished.
+  const late = (job) => !job.rush && performance.now() > job.until;
+  // work on floor L's grid (or on reading its solids again) for `ms`; true when it is done. No ms: finish it now.
+  function work(L, ms = Infinity) {
+    const j = L.job || (L.job = { rush: false, until: 0, it: null }); j.it ||= L.G ? solidSteps(L, L.G, j) : gridSteps(L, j);
+    j.rush = ms === Infinity; j.until = performance.now() + ms;
+    try { do { if (j.it.next().done) { L.job = null; if (L === cur) G = L.G; return true; } } while (j.rush); } catch (e) { L.job = null; throw e; }
+    return false;
+  }
+  const buildGrid = () => work(cur);
+  function readSolids() { cur.job = null; work(cur); }   // (a half-read one may have begun before the change)
+
+  function* gridSteps(L, job) {
     const t0 = performance.now();
-    if (cur.terrain) { G = cur.G = { terrain: cur.terrain, B: cur.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(), checked: t0 }; return; }
-    scene.updateMatrixWorld(true);
-    const B = cur.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
-    let cell = cur.cell ?? 0.125; const ground = groundOf(cur);
+    if (L.terrain) { L.G = { terrain: L.terrain, B: L.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(L), checked: t0 }; return; }
+    let spent = 0, t1 = t0; const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
+    const ground = groundOf(L); scene.updateMatrixWorld(true);
+    const B = L.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
+    let cell = L.cell ?? 0.125;
     const gx0 = Math.min(...B.map((p) => p[0])) - 1, gx1 = Math.max(...B.map((p) => p[0])) + 1;
     const gz0 = Math.min(...B.map((p) => p[1])) - 1, gz1 = Math.max(...B.map((p) => p[1])) + 1;
     const maxTex = Math.min(4096, renderer.capabilities.maxTextureSize);
@@ -97,39 +113,47 @@ export function explorer(ctx, cfg) {
     const cam = new OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.5, y1 - y0 + 1);
     cam.position.set(cgx * C + cgz * S, y1 + 0.5, -cgx * S + cgz * C);
     cam.up.set(-S, 0, -C); cam.lookAt(cam.position.x, y0, cam.position.z); cam.layers.set(LAYER); cam.updateMatrixWorld();
-    const mat = new ShaderMaterial({
-      side: DoubleSide, uniforms: { y0: { value: y0 }, y1: { value: y1 } },
-      vertexShader: `varying float vY; void main(){ vec4 p = vec4(position, 1.0);
-        #ifdef USE_INSTANCING
-        p = instanceMatrix * p;
-        #endif
-        vec4 w = modelMatrix * p; vY = w.y; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: `uniform float y0, y1; varying float vY; void main(){
-        float v = floor(clamp((vY - y0) / (y1 - y0), 0.0, 1.0) * 16777215.0);
-        float r = floor(v / 65536.0); float g = floor((v - r * 65536.0) / 256.0); float b = v - r * 65536.0 - g * 256.0;
-        gl_FragColor = vec4(r / 255.0, g / 255.0, b / 255.0, 1.0); }`,
-    });
+    const mat = heights(renderer);   // (explore-near.js)
     const rt = new WebGLRenderTarget(nx, nz, { minFilter: NearestFilter, magFilter: NearestFilter, depthBuffer: true });
-    const marked = [], shown = [], lods = new Map(); for (const o of ground) o.traverse((m) => {
-      if (m.isMesh || m.isInstancedMesh) { m.layers.enable(LAYER); marked.push(m); }
-      if (m.isLOD) { const l = levelOf(m, lods, true); if (l) for (const c of m.children) { shown.push([c, c.visible]); c.visible = c === l; } }   // the same level every time
+    // asking for the ground and the solids may build and show things, and a scene may show its insides to a camera that looks
+    // straight down (scene.onBeforeRender), all to be hidden again in the next frame: what counts is noted here and now
+    scene.onBeforeRender(renderer, scene, cam, rt);
+    const what = solidsNow(L), todo = [], lods = new Map(); for (const o of ground) o.traverse((m) => {
+      if (!m.isMesh) return; const up = [];   // the mesh and all it hangs under, if it is to be seen (of a LOD the same level every time)
+      for (let p = m; p; p = p.parent) { if (p.parent?.isLOD ? (levelOf(p.parent, lods, true) || p) !== p : !p.visible) return; up.push(p); }
+      const mats = [].concat(m.material).filter((q) => q?.visible); if (!mats.length) return; up.push(...mats);   // (a scene may hide its insides by their materials: the frames between would hide them again)
+      todo.push([m, up]);
     });
-    const prevRT = renderer.getRenderTarget(), prevOv = scene.overrideMaterial, prevCC = renderer.getClearColor(new Color()), prevCA = renderer.getClearAlpha();
-    const prevSh = renderer.shadowMap.needsUpdate, prevAuto = renderer.shadowMap.autoUpdate;
-    renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false;
-    scene.overrideMaterial = mat; renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear();
-    renderer.render(scene, cam);
-    const px = new Uint8Array(N * 4); renderer.readRenderTargetPixels(rt, 0, 0, nx, nz, px);
-    scene.overrideMaterial = prevOv; renderer.setRenderTarget(prevRT); renderer.setClearColor(prevCC, prevCA);
-    renderer.shadowMap.autoUpdate = prevAuto; renderer.shadowMap.needsUpdate = prevSh;
-    for (const m of marked) m.layers.disable(LAYER); for (const [c, v] of shown) c.visible = v;
-    rt.dispose(); mat.dispose();
+    const px = new Uint8Array(N * 4); let clear = true, n = 2;
+    try {
+      if (!job.rush) for (const _ of shadersOf(ctx, mat, cam, rt)) { rest(); yield; on(); if (job.rush) break; }
+      while (todo.length || clear) {   // a few of them at a time (their geometry may be going to the graphics card for the first time)
+        const some = todo.splice(0, job.rush ? todo.length : n), t2 = performance.now(), hid = new Set(), hooks = [];
+        for (const [m, up] of some) { m.layers.enable(LAYER);
+          if (Object.getOwnPropertyDescriptor(m, 'onBeforeRender')?.writable) { hooks.push([m, m.onBeforeRender]); m.onBeforeRender = () => {}; }   // (reflections, levels of detail: not for this picture)
+          for (const p of up) if (!p.visible) { hid.add(p); p.visible = true; } }
+        const was = { rt: renderer.getRenderTarget(), ov: scene.overrideMaterial, bg: scene.background, cc: renderer.getClearColor(new Color()), ca: renderer.getClearAlpha(), ac: renderer.autoClear, need: renderer.shadowMap.needsUpdate, auto: renderer.shadowMap.autoUpdate };
+        renderer.shadowMap.autoUpdate = renderer.shadowMap.needsUpdate = renderer.autoClear = false; mat.uniforms.y0.value = y0; mat.uniforms.y1.value = y1; scene.overrideMaterial = mat; scene.background = null;
+        try { renderer.setRenderTarget(rt); if (clear) { renderer.setClearColor(0x000000, 0); renderer.clear(); clear = false; } renderer.render(scene, cam); }
+        finally {
+          scene.overrideMaterial = was.ov; scene.background = was.bg; renderer.setRenderTarget(was.rt); renderer.setClearColor(was.cc, was.ca); renderer.autoClear = was.ac; renderer.shadowMap.autoUpdate = was.auto; renderer.shadowMap.needsUpdate = was.need;
+          for (const [m] of some) m.layers.disable(LAYER); for (const p of hid) p.visible = false; for (const [m, f] of hooks) m.onBeforeRender = f;
+        }
+        n = performance.now() - t2 < 2 ? Math.min(256, n * 2) : Math.max(1, n >> 1);
+        if (late(job)) { rest(); yield; on(); }
+      }
+      let read = false; if (!job.rush) renderer.readRenderTargetPixelsAsync(rt, 0, 0, nx, nz, px).then(() => { read = true; }, () => { read = null; });
+      while (!read) { if (job.rush || read === null) { renderer.readRenderTargetPixels(rt, 0, 0, nx, nz, px); break; } rest(); yield; on(); }
+    } finally { rt.dispose(); }
     // screen right is +gx, screen up is -gz: image row 0 (the bottom) is the largest gz
-    const H = new Float32Array(N).fill(NaN), K = 16777215;
-    for (let jr = 0; jr < nz; jr++) { const j = nz - 1 - jr; for (let i = 0; i < nx; i++) {
-      const s = (jr * nx + i) * 4; if (px[s + 3] < 128) continue;
-      H[j * nx + i] = y0 + ((px[s] * 65536 + px[s + 1] * 256 + px[s + 2]) / K) * (y1 - y0);
-    } }
+    const H = new Float32Array(N).fill(NaN);
+    for (let jr = 0; jr < nz; jr++) {
+      const j = nz - 1 - jr; for (let i = 0; i < nx; i++) {
+        const s = (jr * nx + i) * 4; if (px[s + 3] < 128) continue;
+        H[j * nx + i] = heightOf(px, s, y0, y1);
+      }
+      if (late(job)) { rest(); yield; on(); }
+    }
     const blk = new Uint8Array(N);   // 1 a solid, 2 outside the bounds
     // outside the bounds polygon (grid frame), row by row
     for (let j = 0; j < nz; j++) {
@@ -137,47 +161,103 @@ export function explorer(ctx, cfg) {
       for (let a = 0, b = B.length - 1; a < B.length; b = a++) { const [xa, za] = B[b], [xb, zb] = B[a]; if ((za > z) !== (zb > z)) xs.push(xa + (xb - xa) * (z - za) / (zb - za)); }
       xs.sort((p, q) => p - q);
       for (let i = 0; i < nx; i++) { const x = gx0 + (i + 0.5) * cell; let inn = false; for (const v of xs) if (x > v) inn = !inn; if (!inn) blk[j * nx + i] = 2; }
+      if (late(job)) { rest(); yield; on(); }
     }
-    G = cur.G = { nx, nz, cell, gx0, gz0, H, blk, sig: -1 };
-    readSolids();
-    G.ms = Math.round(performance.now() - t0);
-    if (cfg.debug) console.log('explore grid', cur.id, nx, 'x', nz, 'cell', cell.toFixed(3), G.ms, 'ms');
+    const g = { nx, nz, cell, gx0, gz0, H0: H, H, blk, sig: -1 }; rest();
+    yield* solidSteps(L, g, job, what);
+    g.ms = Math.round(spent + g.readMs); L.G = g;
+    if (cfg.debug) console.log('explore grid', L.id, nx, 'x', nz, 'cell', cell.toFixed(3), g.ms, 'ms', job.rush ? '' : `(ahead, in ${Math.round(performance.now() - t0)} ms)`);
   }
 
-  // the solids: every triangle against the band above the ground under it
-  function readSolids() {
-    if (G.terrain) { G.sig = signature(); G.checked = performance.now(); return; }
-    const { nx, nz, cell, gx0, gz0 } = G;
-    if (!G.H0) G.H0 = G.H.slice(); else G.H.set(G.H0);
-    for (let k = 0; k < G.blk.length; k++) if (G.blk[k] === 1) G.blk[k] = 0;
-    const blk = G.blk, inv = 1 / cell;
-    const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
-    const tri = solidsOnGrid(G, { step: STEP, head: HEAD, upper: cur !== LV[0] });   // each triangle, cell by cell (explore-solids.js)
-    const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4();
-    let tris = 0; const lods = new Map();
-    for (const root of solidList()) root.traverse((o) => {
+  function solidsNow(L) {   // the meshes that count now
+    const sig = signature(L), lods = new Map(), all = [];
+    for (const root of solidList(L)) root.traverse((o) => {
       if (!o.isMesh || !o.geometry?.attributes.position || o.userData.noCollide) return;
       // (of a LOD always the same level, whichever is drawn now; what is hidden otherwise is no obstacle)
       for (let p = o; p; p = p.parent) if (p.parent?.isLOD ? levelOf(p.parent, lods) !== p : !p.visible) return;
+      all.push(o);
+    });
+    return { sig, all };
+  }
+
+  // the solids: every triangle against the band above the ground under it (into copies, put in place at the end)
+  function* solidSteps(L, G, job, { sig, all } = solidsNow(L)) {
+    let spent = 0, t1 = performance.now(); const rest = () => { spent += performance.now() - t1; }, on = () => { t1 = performance.now(); };
+    if (G.terrain) { G.sig = sig; G.checked = performance.now(); return; }
+    const { nx, nz, cell, gx0, gz0, H0 } = G, H = H0.slice(), blk = G.blk.slice(), inv = 1 / cell;
+    for (let k = 0; k < blk.length; k++) if (blk[k] === 1) blk[k] = 0;
+    const mark = (i, j) => { if (i >= 0 && j >= 0 && i < nx && j < nz && blk[j * nx + i] === 0) blk[j * nx + i] = 1; };
+    const tri = solidsOnGrid({ nx, nz, cell, H0, H, blk }, { step: STEP, head: HEAD, upper: L !== LV[0] });   // each triangle, cell by cell (explore-solids.js)
+    const v = new Vector3(), mi = new Matrix4(), mw = new Matrix4();
+    let tris = 0;
+    for (const o of all) {
       const pos = o.geometry.attributes.position, idx = o.geometry.index, nv = pos.count;
       const inst = o.isInstancedMesh ? o.count : 1;
       for (let k = 0; k < inst; k++) {
         mw.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, mi); mw.multiply(mi); }
         const P = new Float32Array(nv * 3);   // grid i, y, grid j (fractional cells)
-        for (let a = 0; a < nv; a++) { v.fromBufferAttribute(pos, a).applyMatrix4(mw); P[a * 3] = (v.x * C - v.z * S - gx0) * inv; P[a * 3 + 1] = v.y; P[a * 3 + 2] = (v.x * S + v.z * C - gz0) * inv; }
+        for (let a = 0; a < nv; a++) {
+          v.fromBufferAttribute(pos, a).applyMatrix4(mw); P[a * 3] = (v.x * C - v.z * S - gx0) * inv; P[a * 3 + 1] = v.y; P[a * 3 + 2] = (v.x * S + v.z * C - gz0) * inv;
+          if ((a & 8191) === 8191 && late(job)) { rest(); yield; on(); }
+        }
         const nt = idx ? idx.count / 3 : nv / 3;
         for (let t = 0; t < nt; t++) {
           const a = (idx ? idx.getX(t * 3) : t * 3) * 3, b = (idx ? idx.getX(t * 3 + 1) : t * 3 + 1) * 3, c = (idx ? idx.getX(t * 3 + 2) : t * 3 + 2) * 3;
           if (tri(P, a, b, c)) tris++;
+          if ((t & 1023) === 1023 && late(job)) { rest(); yield; on(); }
         }
+        if (late(job)) { rest(); yield; on(); }
       }
-    });
-    for (const [x, z, r] of cur.posts || []) {   // posts and poles: a disc each
+    }
+    for (const [x, z, r] of L.posts || []) {   // posts and poles: a disc each
       const gi = (x * C - z * S - gx0) * inv, gj = (x * S + z * C - gz0) * inv, rr = r * inv;
       for (let j = Math.floor(gj - rr); j <= Math.ceil(gj + rr); j++) for (let i = Math.floor(gi - rr); i <= Math.ceil(gi + rr); i++) if (Math.hypot(i + 0.5 - gi, j + 0.5 - gj) <= rr + 0.5) mark(i, j);
     }
-    G.sig = signature(); G.tris = tris; G.checked = performance.now();
+    rest(); G.readMs = spent; G.H = H; G.blk = blk; G.sig = sig; G.tris = tris; G.checked = performance.now();
   }
+
+  // ahead of need, while the set view is shown: the grid of the floor one would step onto, a few ms a frame, some seconds after
+  // the scene opened, and its solids again if parts came later. Only where `ground` is a plain list: one given as a
+  // function may build or show things when it is asked for (`ahead: true` in `explore` says that it may be asked, false: never).
+  const plain = (o) => Array.isArray(Object.getOwnPropertyDescriptor(o, 'ground')?.value) || !!o.terrain;
+  const AHEAD = cfg.ahead ?? (plain(cfg) && !ctx.STILL);
+  // a floor without its grid that one would stand on, or soon will: near (x, z) and not over y
+  // (from the set view not a floor of which the scene now hides something it lists, as not seen from there: that one waits until one gets to it)
+  const hidden = (o) => { for (let p = o; p; p = p.parent) if (!p.visible && !p.parent?.isLOD) return true; return false; };
+  const partly = (l) => state === 'off' && [l.ground, typeof l.solids === 'function' && plain(l) ? l.solids() : l.solids].some((q) => Array.isArray(q) && q.some((o) => o && hidden(o)));
+  const unmade = (x, z, y, ask, far = 0) => LV.find((l, k) => !l.G && (k === 0 || (LV[0].G && ask(l) && !partly(l) && (l.id === cfg.startLevel || [[0, 0], [far, 0], [-far, 0], [0, far], [0, -far]].some(([a, b]) => near(l, x + a, z + b, -Infinity, y))))));
+  let idleT = 0, looked = 0;
+  function ahead(dt) {
+    if (!AHEAD || (idleT += dt) < 3) return;
+    const L = LV.find((l) => l.job) || unmade(camera.position.x, camera.position.z, camera.position.y + 1, (l) => cfg.ahead || plain(l));
+    if (L) { work(L, 3); return; }
+    if (idleT > 6 && looked < 20) { idleT = 3; looked++; for (const l of LV) if (l.G && signature(l) !== l.G.sig) { work(l, 3); return; } }
+  }
+  // the button's way in: the view goes on while the grid and the shaders are made ready (a few seconds at the very most),
+  // then enter(). enter() itself goes in at once and finishes whatever is missing in one stop.
+  let starting = null;
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
+  // the grids of the floors round at() and the shaders, a few ms a frame; false when `off()` says to give up
+  async function prepare(at, off) {
+    const t0 = performance.now(), L = LV[0];
+    if (!L.G || L.job || signature(L) !== L.G.sig) while (!work(L, 10)) { await frame(); if (off()) return false; }
+    for (let l; (l = unmade(at().x, at().z, at().y + 1, () => true));) while (!work(l, 10)) { await frame(); if (off()) return false; }
+    if (ctx.warm) { let ok = false; ctx.warm(scene, true).then(() => { ok = true; }); while (!ok && performance.now() - t0 < 6000) { await frame(); if (off()) return false; } }
+    return !off();
+  }
+  function start() {
+    if (state === 'on') return Promise.resolve(true);
+    if (state === 'leaving') { enter(); return Promise.resolve(true); }
+    if (starting) return starting.p;
+    const me = starting = { off: false };
+    me.p = (async () => {
+      changed(); await frame(); await frame();   // (the button shows it first)
+      if (!await prepare(() => camera.position, () => me.off)) return false;
+      starting = null; enter(true); return true;
+    })().catch((e) => { console.warn('explore:', e); if (!me.off) { starting = null; enter(); } return true; });
+    return me.p;
+  }
+  const stopStart = () => { if (starting) { starting.off = true; starting = null; changed(); } };
 
   // ------------------------------------------------------------------ lookups (world x, z)
   const cellOf = (x, z) => { const i = Math.floor((x * C - z * S - G.gx0) / G.cell), j = Math.floor((x * S + z * C - G.gz0) / G.cell); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? -1 : j * G.nx + i; };
@@ -211,7 +291,7 @@ export function explorer(ctx, cfg) {
   function use(L) {   // make L the floor the lookups read (its grid made, or its solids read again, if need be)
     cur = L; G = L.G;
     if (!G) buildGrid();
-    else if (performance.now() - G.checked > 2000) { G.checked = performance.now(); if (signature() !== G.sig) readSolids(); }
+    else if (performance.now() - G.checked > 2000) { G.checked = performance.now(); if (!L.job && signature() !== G.sig) work(L, 4); }   // (a change is read in bits: see update)
   }
   const on = (L, fn) => { const c = cur; use(L); const r = fn(); cur = c; G = c.G; return r; };   // ask another floor, stay on this one
   // could floor L have ground near (x, z) between heights y0 and y1? (so no grid is made before it is needed)
@@ -288,9 +368,9 @@ export function explorer(ctx, cfg) {
   const targetFov = () => (camera.aspect < 0.8 ? 74 : camera.aspect < 1.2 ? 64 : 56);
 
   const api = {
-    get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return state; }, get camera() { return camera; }, get level() { return cur.id; },
+    get active() { return state !== 'off'; }, get fly() { return fly; }, get state() { return starting ? 'starting' : state; }, get camera() { return camera; }, get level() { return cur.id; },
     onchange: null,
-    enter, exit, toggle() { if (state === 'on') exit(); else if (state === 'off' || state === 'leaving') enter(); },
+    enter, exit, start, prepare, quit, toggle() { if (starting) stopStart(); else if (state === 'on') exit(); else start(); },
     setFly(b) {
       if (state !== 'on' || fly === !!b) return; fly = !!b;
       if (fly) { seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
@@ -311,8 +391,8 @@ export function explorer(ctx, cfg) {
     goto,
     at: () => ({ p: pos.clone(), yaw, pitch, fly: glide ? glide.fly : fly, level: cur.id, fov: fovNow }),
     // (what stands there now may differ: a floor at another height, or a wall where the visitor stood, then the nearest free place)
-    stay(a) {
-      enter(true); if (state !== 'on') return false;
+    stay(a, soft) {
+      enter(soft, true); if (state !== 'on') return false;
       let { x, y, z } = a.p; fly = a.fly;
       if (MANY) use((!fly && LV.find((l) => l.id === a.level)) || levelBelow(x, z, y - 0.8));
       let h = hAt(x, z);
@@ -329,10 +409,11 @@ export function explorer(ctx, cfg) {
   };
   const changed = () => { pad.classList.toggle('xp-fly', fly); if (api.onchange) api.onchange(api); };
 
-  function enter(quiet) {   // quiet: no hint (the visitor was exploring already)
+  function enter(soft, quiet) {   // (soft: from start(), parts that came meanwhile are read in bits; quiet: no hint, the visitor was exploring already)
     if (state === 'on') return;
+    if (starting) { starting.off = true; starting = null; }
     if (state === 'off') { cur = LV[0]; G = cur.G; }
-    if (!G) buildGrid(); else if (signature() !== G.sig) readSolids();
+    if (!G) buildGrid(); else if (soft === true) { if (!cur.job && signature() !== G.sig) work(cur, 4); } else if (cur.job || signature() !== G.sig) readSolids();
     if (state === 'off') {
       pos.copy(camera.position);
       const d = new Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
@@ -348,7 +429,7 @@ export function explorer(ctx, cfg) {
     ownNear = camera.near; setNear = -1;
     state = 'on'; enterT = 0; stillLoop();
     if (api.zoomReset) api.zoomReset();
-    pad.hidden = false; restStick(); if (quiet !== true) showHint();   // (the stick's place needs the overlay's size, 0 while hidden)
+    pad.hidden = false; restStick(); if (!quiet) showHint();   // (the stick's place needs the overlay's size, 0 while hidden)
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true); addEventListener('blur', onBlur);
     changed();
   }
@@ -498,13 +579,14 @@ export function explorer(ctx, cfg) {
     cam.position.copy(pos); cam.quaternion.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')); cam.updateMatrixWorld();
   }
   function update(t, dt, cam) {
-    if (state === 'off') return;
+    if (state === 'off') { ahead(dt); return; }
     put(cam);   // the scene's update() may have moved it
     if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
     if (state === 'leaving') return flyBack(dt, cam);
     enterT += dt; if (making) lookOn();
     if (glide) return glideStep(dt, cam);
-    if ((checkT += dt) > 2) { checkT = 0; if (signature() !== G.sig) { readSolids(); if (fly) seeAround(); } }
+    const busy = LV.find((l) => l.job); if (busy) { if (work(busy, 4) && fly) seeAround(); }   // parts that came or changed are read a bit each frame
+    else if ((checkT += dt) > 2) { checkT = 0; if (signature() !== G.sig) work(cur, 4); else if (MANY) { const l = unmade(pos.x, pos.z, pos.y + 6, () => true, 12); if (l) work(l, 4); } }   // (so are floors one comes near)
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
     // where the input wants to go
@@ -570,7 +652,11 @@ export function explorer(ctx, cfg) {
     const step = () => { if (state === 'off') { stillLoop.on = false; return; } api.frame(); requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  function dispose() { exit(); state = 'off'; pad.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', onResize); }
+  function quit() {   // out at once, no flight back: another view takes over
+    stopStart(); if (state === 'off') return; exit(); state = 'off'; leave = null; setFov = -1; pad.hidden = true;
+    camera.fov = baseFov; lens(camera, 0); camera.updateProjectionMatrix();
+  }
+  function dispose() { stopStart(); exit(); state = 'off'; pad.remove(); removeEventListener('keydown', onKey, true); removeEventListener('keyup', onKey, true); removeEventListener('resize', onResize); }
 
   const onResize = () => { if (state === 'on' && !stick.on) restStick(); };
   addEventListener('resize', onResize);

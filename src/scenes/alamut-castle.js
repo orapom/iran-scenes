@@ -51,10 +51,10 @@ const KEY = new Vector3(-0.62, 0.6, 0.5).normalize();
 
 export default {
   id: 'alamut-castle',
-  eras: ['today', 'complete'],
+  eras: ['today', 'complete'], shared: [],
   label: { province: 'قزوین', city: 'الموت', place: 'قلعه الموت' },
   sitemap: () => import('./alamut-castle/sitemap.js'),
-  build(ctx) {
+  *build(ctx) {   // (pauses between its parts, so that the other era can be made beside the one shown)
     const { scene, rng, noise2, fbm, renderer } = ctx;
     const era = ctx.era || 'today', complete = era === 'complete', VIEW = VIEWS[complete ? 'complete' : 'today'];
     const t0 = performance.now(), MK = {}; let tl = t0; const mk = (n) => { const t = performance.now(); MK[n] = Math.round(t - tl); tl = t; };
@@ -80,7 +80,7 @@ export default {
     const rockTex = rockTextures(), ground = groundTextures(), walls = wallTextures(), mason = masonryTextures();
     const U = { night: { value: 0 }, time: { value: 0 }, lights: { value: Array.from({ length: MAXLIGHTS }, () => new Vector4(0, 0, 0, 0)) } };
     const nightU = { uNight: U.night };
-    mk('tex');
+    mk('tex'); yield;
 
     // ---------------------------------------------------------------- the rock
     const palette = { mauve: new Color('#b8a596'), pink: new Color('#bb8f75'), brown: new Color('#987460'), pale: new Color('#d8ccbe'),
@@ -100,7 +100,7 @@ export default {
       }
     }
     const top = rockTop(rock.geometry, land.groundY);
-    mk('rock');
+    mk('rock'); yield;
     const rockMat = new MeshStandardMaterial({ map: rockTex.map, normalMap: rockTex.normalMap, roughnessMap: rockTex.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 });
     rockMat.normalScale.set(0.9, 0.9);
     rockMat.onBeforeCompile = (sh) => {
@@ -125,7 +125,7 @@ export default {
 
     // ---------------------------------------------------------------- the land
     const terrainGeo = land.terrainGeometry();
-    mk('terrain');
+    mk('terrain'); yield;
     const terrainMat = new MeshStandardMaterial({ map: ground.map, normalMap: ground.normalMap, vertexColors: true, roughness: 0.97, metalness: 0 });
     // by moonlight the colours fade: the meadow, the hills and the far mountains go to a cool grey
     const nightGrey = (m, k) => { m.onBeforeCompile = (sh) => { sh.uniforms.uNight = U.night; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNight;').replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), ${k.toFixed(2)} * uNight);`); }; };
@@ -186,13 +186,13 @@ export default {
     };
     scene.add(new Mesh(land.mountainGeometry(), mtnMat));
     const mist = makeMist(scene, U, rng(3321));
-    mk('mountains');
+    mk('mountains'); yield;
 
     // ---------------------------------------------------------------- the castle, in the state asked for
     const masonMat = masonryMaterial(mason, U);
     const parts = { scene, camera: ctx.camera, rock, top, ROCK, land, rng, noise2, fbm, masonMat, U, KEY, wallTex: walls, inView };
     const castle = complete ? buildComplete(parts) : buildToday(parts);
-    mk('castle');
+    mk('castle'); yield;
 
     const smoothstep = (a, b, x) => MathUtils.smoothstep(x, a, b);
     // ---------------------------------------------------------------- the trees, far below
@@ -300,7 +300,7 @@ export default {
     if (!complete) {   // street lamps along the road
       for (let x = -300; x < 320; x += R(34, 50)) { const z = -28 + x * 0.12 + 12 * Math.sin(x * 0.01) - 6, y = land.heightAt(x, z); lamps.push(x, y + 7, z, 0); }
     }
-    mk('houses+trees');
+    mk('houses+trees'); yield;
 
 
     // ---------------------------------------------------------------- the crag's rock left standing under the walls and

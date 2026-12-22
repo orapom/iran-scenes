@@ -30,8 +30,17 @@ export default {
   state; keep the camera, sky and landscape the same in both, and share terrain and materials (put each state's
   buildings in its own file).
 - The page shows a switch «امروز / Today» · «کامل / Complete» beside the theme button only for scenes with `eras`.
-  Switching keeps the visitor where they are (walking or flying, same spot and look; `view.explore.stay()`), so build both
-  eras in the same coordinates; `node tools/check-era-switch.mjs <base url> <id>` checks it.
+  Switching keeps the visitor where they are, walking or flying (same spot, same look), so build both eras in the same
+  coordinates. The other era is made while the one shown goes on, then fades in; the era left sleeps for 90 s, so that going
+  back is instant (22 Dec 2026). What a scene does for it:
+  - **build in slices**: `*build(ctx)` with a `yield` between its parts (each under ~100 ms; a part that is a `function*` of
+    its own: `yield* part()`; a parts registry: `yield* partSteps(PARTS, env)` of `src/parts.js`). A plain `build(ctx)` works
+    too, but the view stands still while it runs.
+  - **`shared: [...]`** in the default export: the objects the scene keeps module-wide and sets for each era (lamp uniforms, a
+    "which era" flag), see `src/shared-state.js`; `shared: []` when there are none. Without `shared` the era left is not kept.
+  - module-wide lists of meshes must not keep the meshes of a view that is gone: `gone()` in what build() returns is called
+    when the view is taken down (`persepolis-site/casters.js`).
+  `node tools/check-era-switch.mjs <base url> <id>` checks it; look at both eras by night after going there and back.
   Other names (22 Dec 2026): `eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }` beside `eras`; keep them as short.
   Switching remounts the scene with the other state (a new WebGL context, cross-faded; the old one is destroyed), keeps
   the theme, and sets `?era=complete` in the address without reloading. Test a state directly with
@@ -155,12 +164,18 @@ return { camera, flock, update, applyColors,
   distance to whatever stands around, so a dome or roof flown past is not cut open. A scene may still set `camera.near`
   itself, even every frame: the larger of the two counts. `near: false` in `explore` turns it off.
 - **Bounds**: cells outside the polygon count as blocked; flying stays inside them, above the ground, under `fly.maxY`.
-- The grid is built on the first enter (Persepolis: 1600 × 1744 cells, 0.15–0.4 s); nothing is added to start-up.
+- **When the grid is made** (Persepolis: 1600 × 1744 cells, 0.15–0.4 s; nothing is added to start-up): a few ms a frame, from 3 s
+  after the view opened, so stepping in finds it ready; the same when parts that came later are read (22 Dec 2026). That is
+  so for scenes whose `ground` is a plain list. A `ground` given as a function may build or show things, so it is asked only
+  when the visitor wants in; if yours may be asked any time while the set view is shown, say `ahead: true` in `explore`
+  (`ahead: false`: never). The «گردش» button and the site map call `explore.start()`: the view goes on until the grid and all
+  shaders are ready (at most some 6 s, the button says so, a second press cancels), then one is in. `enter()` still goes
+  in at once and finishes what is missing in one stop.
 - Controls (from `src/explore.js`): drag to look; W A S D or the arrows to walk, Shift faster; wheel, + and − forward
   and back; F or the «پرواز» button to fly (Q / E, Space, PageUp / PageDown down and up); Esc or «بازگشت» flies back
   to the set view. Phone and tablet: a thumb stick bottom left, drag elsewhere to look, pinch forward and back. While
   exploring, the page's own keys (arrows to the next place, + and − zoom) wait; the day/night switch still works.
-- Apps: `view.explore` is the controller (null when the scene does not opt in): `enter()`, `exit()`, `toggle()`,
+- Apps: `view.explore` is the controller (null when the scene does not opt in): `start()`, `enter()`, `exit()`, `toggle()`,
   `setFly(b)`, `active`, `fly`, `onchange`. `show(el, id, { fixed: true })` leaves explore mode out.
 - Keep the frame budget for the views a visitor can reach, not only the set one: measure a few with `?debug=1`
   (`__explore.place(x, z)`, `__explore.look(yaw, pitch)`, `__view.frame()`).

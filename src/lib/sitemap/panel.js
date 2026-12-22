@@ -98,7 +98,8 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
   function go(i) {
     const a = M.areas[i]; if (!a.built) { say(`<b lang="fa">${esc(a.name.fa)}</b>: ${T.notBuilt}<span class="sm-en">${esc(a.name.en)}: ${T.notBuiltEn}</span>`); return; }
     const x = getView()?.explore; if (!x) { say(`${T.noExplore}<span class="sm-en">${T.noExploreEn}</span>`); return; }
-    const g = a.go; unpick(); x.hold = false; x.goto(g.pos, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly, level: g.level ?? (x.level !== undefined && M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined) });
+    const g = a.go; unpick(); x.hold = false; const jump = () => x.goto(g.pos, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly, level: g.level ?? (x.level !== undefined && M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined) });
+    if (x.state === 'on' || !x.start) jump(); else x.start().then((ok) => { if (ok) jump(); });   // (from the set view: once the walk is ready)
     if (goal?.i === i) setGoal(-1); if (state === 'full') open('mini'); say(`${T.go} <b lang="fa">${esc(a.name.fa)}</b><span class="sm-en">${esc(a.name.en)}</span>`);
   }
   const way = router(M); let pin = null;

@@ -1,8 +1,8 @@
 // How long does the page stand still? The longest gap between two frames (ms) in each scene for: the first seconds after
 // it opens, the first step into explore mode, the first jump inside, and the first change from day to night (inside, then
 // back out), each the first time it happens (a fresh browser per scene, so no shader is ready beforehand).
-//   node tools/check-freeze.mjs <base url> <scene ids, comma separated> [--wait 8] [--mobile] [--shots <dir>]
-// Prints one JSON line per scene: { id, open, enter, inside, night, out, day: ms, ready: ms, programs: [before, after], why, errors }. `why` is the
+//   node tools/check-freeze.mjs <base url> <scene ids, comma separated> [--wait 8 (seconds before the first step in; 1: at once)] [--mobile] [--shots <dir>]
+// Prints one JSON line per scene: { id, open, enter, in: ms from the press to being in, inside, night, out, day: ms, ready: ms, programs: [before, after], why, errors }. `why` is the
 // time spent (ms) in the graphics calls of each step: sh = shaders, tex = textures, buf = geometry, js = the rest of the
 // longest frame. On a busy machine compare two builds in turn, not one number. Needs Playwright and Chrome.
 import { chromium } from 'playwright';
@@ -38,7 +38,8 @@ for (const id of ids.split(',')) {
     await step('open', null, wait); await pic('open');
     const night = [() => document.querySelector('.btn.theme').click()];
     if (await page.evaluate(() => !!window.__view.explore)) {
-      await step('enter', [() => window.__view.explore.enter()], 4);
+      await step('enter', [() => { const e = window.__view.explore, t = performance.now(); window.__in = null; if (e.start && !/[?&]at-once/.test(location.search)) e.start().then(() => { window.__in = Math.round(performance.now() - t); }); else { e.enter(); window.__in = Math.round(performance.now() - t); } }], 4);
+      await page.waitForFunction(() => window.__in != null, null, { timeout: 60000 }); out.in = await page.evaluate(() => window.__in);   // from the press of the button to being in
       if (to) await step('inside', [(g) => window.__view.explore.goto(g.pos, g.yaw || 0, g.pitch || 0, { fly: g.fly, level: g.level }), to], 6); await pic('inside');
       await step('night', night, 5); await pic('inside-night');
       await step('out', [() => window.__view.explore.exit()], 5); await pic('night');

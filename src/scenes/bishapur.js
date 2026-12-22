@@ -185,4 +185,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'bishapur', eras: ['today', 'complete'], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build, sitemap: () => import('./bishapur/sitemap.js') };
+export default { id: 'bishapur', eras: ['today', 'complete'], shared: [STATE], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build, sitemap: () => import('./bishapur/sitemap.js') };

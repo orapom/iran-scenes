@@ -13,10 +13,11 @@ export function exploreButtons(tr, getView, auto) {
   const theme = tr.querySelector('.theme'); tr.insertBefore(go, theme); tr.insertBefore(fly, go);
   const ctl = () => getView()?.explore;
   const paint = () => {
-    const c = ctl(), on = !!c && c.state === 'on';
-    go.innerHTML = on ? `${BACK}<span lang="fa">بازگشت</span>` : `${WALK}<span lang="fa">گردش</span>`;
-    go.title = on ? 'بازگشت به نمای صحنه (Esc) · Back to the view' : 'گردش در صحنه: راه رفتن و نگاه به هر سو · Explore: walk and look around';
-    go.setAttribute('aria-label', on ? 'بازگشت به نمای صحنه · Back to the view' : 'گردش در صحنه · Explore');
+    const c = ctl(), on = !!c && c.state === 'on', wait = c?.state === 'starting';   // starting: the walk is being made ready, the view goes on
+    go.classList.toggle('xp-wait', wait); go.setAttribute('aria-busy', wait);
+    go.innerHTML = wait ? `${WALK}<span lang="fa">آماده می‌شود…</span>` : on ? `${BACK}<span lang="fa">بازگشت</span>` : `${WALK}<span lang="fa">گردش</span>`;
+    go.title = wait ? 'گردش آماده می‌شود؛ برای انصراف دوباره بزنید · Getting ready; press again to cancel' : on ? 'بازگشت به نمای صحنه (Esc) · Back to the view' : 'گردش در صحنه: راه رفتن و نگاه به هر سو · Explore: walk and look around';
+    go.setAttribute('aria-label', wait ? 'گردش آماده می‌شود · Getting ready to explore' : on ? 'بازگشت به نمای صحنه · Back to the view' : 'گردش در صحنه · Explore');
     go.setAttribute('aria-pressed', on);
     fly.hidden = !on;
     fly.innerHTML = c?.fly ? `${WALK}<span lang="fa">راه رفتن</span>` : `${FLY}<span lang="fa">پرواز</span>`;
@@ -30,6 +31,6 @@ export function exploreButtons(tr, getView, auto) {
   go.onclick = (e) => { bind()?.toggle(); if (e.detail) go.blur(); };
   fly.onclick = (e) => { const c = bind(); if (c) c.setFly(!c.fly); if (e.detail) fly.blur(); };
   bind(); paint();
-  if (auto) requestAnimationFrame(() => bind()?.enter());
+  if (auto) requestAnimationFrame(() => bind()?.start());
   return { rebind() { bind(); paint(); } };
 }
