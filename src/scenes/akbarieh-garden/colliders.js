@@ -53,6 +53,8 @@ export function mansionColliders() {
     box(wallsUp, s * 7.2, s * 7.8, FLOOR, FLOOR + 4, F, F - 2.7);
   }
   box(walls, -5.5, 5.5, 0, 5, S.back, S.back - 0.3);
+  // the back and the sides of the mansion, met from the rear court
+  box(walls, -20, 20, 0, 4, F - 15, F - 12.6); for (const s of [-1, 1]) box(walls, s * 19.6, s * 20, 0, 4, F - 13, F - 4);
   for (const [x, z] of [[-28.8, F + 3.3]]) box(walls, x - 4.3, x + 4.3, 0, 4, z - 0.6, z);
   box(walkUp, -7.65, 7.65, FLOOR - 0.1, FLOOR, F - 0.05, F - 2.65);
   box(walkUp, -HALL.x, HALL.x, FLOOR - 0.1, FLOOR, F - 2.6, DOME.z0);

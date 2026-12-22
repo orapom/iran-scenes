@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the rear court with its horseshoe pool; gallery plaster, railings and night light
+- **Added:** the court behind the mansion, walkable: the blue-rimmed horseshoe pool that mirrors its trees, the island of
+  old mulberries, the pollarded trunk at the corner, two pine beds, blind-arched white walls, the two low blocks behind
+  the mansion and the front of the south range, and the way round the east end that leads there. Files: `rear-court.js`,
+  `pond.js` (the water of both garden pools).
+- **Opening view:** upper gallery with a three-tier plaster band, cartouches and flowers; balcony railings of paired iron
+  scrolls; paler brick with softer relief; turquoise pool; a round shrub in each near side bed; at night white vaults, a
+  cool entrance and amber glass only in the middle, red and amber panes below.
+- **Reviewed by:** Codex (gpt-6.3-astra: realism 6, accuracy 7); own check against the photos.
+- **Left:** the review's first point (end bays too wide, wings too flat) is confirmed and is the next step; pine foliage;
+  the south range and the two low blocks have no photo (plan only).
+
 ## 2026-12-22: the west side: terrace, long range, entrance court, west gate
 - **Added:** the terrace over its arcade of white niches with the stair that turns on a landing (you can walk up and along
   it), the two brick blocks on it, the long two-storey range (outside only), the gateway with its cone-topped piers, the

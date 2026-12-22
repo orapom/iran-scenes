@@ -14,8 +14,8 @@ const RED = [0xd0262c, 0xc11d2e, 0xe03a3e, 0xb3192a];
 export const BEDS = [
   { x: 0, z: -7.85, rx: 1.22, rz: 0.73, height: 0.55, flowers: false },
   { x: 0, z: -18.94, rx: 1.14, rz: 0.73, height: 0.32, flowers: true, tones: YELLOW, bloom: 260, size: 0.075 },
-  { x: -6.12, z: -9.43, rx: 2.45, rz: 1.12, height: 0.36, flowers: true, tones: YELLOW, bloom: 300, size: 0.08 },
-  { x: 6.12, z: -9.39, rx: 2.53, rz: 1.12, height: 0.4, flowers: true, tones: MARIGOLD, bloom: 300, size: 0.085 },
+  { x: -6.12, z: -9.43, rx: 2.45, rz: 1.12, height: 0.3, shrub: true, flowers: true, tones: YELLOW, bloom: 300, size: 0.08 },
+  { x: 6.12, z: -9.39, rx: 2.53, rz: 1.12, height: 0.3, shrub: true, flowers: true, tones: MARIGOLD, bloom: 300, size: 0.085 },
   { x: -6.75, z: -18.11, rx: 2.18, rz: 1.04, height: 0.3, flowers: true, tones: RED, bloom: 170, size: 0.075 },
   { x: 6.75, z: -18.02, rx: 2.14, rz: 1.07, height: 0.38, flowers: true, tones: MARIGOLD, bloom: 280, size: 0.085 },
 ];

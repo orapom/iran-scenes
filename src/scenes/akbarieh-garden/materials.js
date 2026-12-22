@@ -93,7 +93,7 @@ function bricks(herringbone, soft = 0) {
     const pick = KILN[Math.floor(id * 9.999)];
     const second = KILN[Math.floor(fract(id * 7.31) * 9.999)];
     const mix = fract(id * 13.7) * 0.35;
-    const mean = [212, 172, 124];
+    const mean = [220, 183, 139];
     const face = [0, 1, 2].map(k => (pick[k] * (1 - mix) + second[k] * mix) * (1 - soft) + mean[k] * soft);
     // Worn, chipped arrises: the face rolls off towards the joint.
     const arris = clamp((edge - width) / 0.12);
@@ -280,29 +280,24 @@ function wallWeather(material) {
   return material;
 }
 
-// Moulded plaster frieze: a running band of lobed medallions and leaf scrolls.
+// Moulded plaster band under the gallery's ceiling: three tiers of small pointed niches hanging one over the other (img-09).
 function friezeMaterial() {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 64;
+  c.width = 512; c.height = 128;
   const d = c.getContext('2d');
-  d.fillStyle = '#d9d2c4'; d.fillRect(0, 0, 512, 64);
-  for (let i = 0; i < 8; i++) {
-    const x = i * 64 + 32;
-    d.fillStyle = '#9d9282';
-    d.beginPath(); d.ellipse(x, 32, 19, 22, 0, 0, Math.PI * 2); d.fill();
-    d.fillStyle = '#eee8dc';
-    d.beginPath(); d.ellipse(x, 32, 14, 17, 0, 0, Math.PI * 2); d.fill();
-    d.fillStyle = '#b3a897';
-    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; d.beginPath(); d.ellipse(x + Math.cos(a) * 8, 32 + Math.sin(a) * 9, 3.5, 3.5, 0, 0, 7); d.fill(); }
-    d.strokeStyle = '#a69b8a'; d.lineWidth = 3;
-    d.beginPath(); d.moveTo(x + 22, 32); d.bezierCurveTo(x + 28, 12, x + 36, 52, x + 42, 32); d.stroke();
+  d.fillStyle = '#e4ddcf'; d.fillRect(0, 0, 512, 128);
+  for (let row = 0; row < 3; row++) for (let i = -1; i < 17; i++) {
+    const w = 32, x = i * w + (row % 2) * w / 2, y = 8 + row * 40, g = d.createLinearGradient(x, y, x, y + 38);
+    g.addColorStop(0, '#8d8170'); g.addColorStop(0.5, '#c9bfae'); g.addColorStop(1, '#efe9dd');
+    d.fillStyle = g; d.beginPath(); d.moveTo(x + 3, y + 38); d.lineTo(x + 3, y + 18); d.quadraticCurveTo(x + 6, y + 8, x + w / 2, y); d.quadraticCurveTo(x + w - 6, y + 8, x + w - 3, y + 18); d.lineTo(x + w - 3, y + 38); d.fill();
+    d.fillStyle = 'rgba(110,98,82,0.55)'; d.fillRect(x - 1, y + 14, 2, 26);
   }
-  d.fillStyle = '#a89d8c'; d.fillRect(0, 0, 512, 4); d.fillRect(0, 60, 512, 4);
+  d.fillStyle = '#a89d8c'; d.fillRect(0, 0, 512, 5); d.fillRect(0, 124, 512, 4);
   const map = new CanvasTexture(c);
   map.colorSpace = SRGBColorSpace;
   map.wrapS = RepeatWrapping;
-  map.repeat.set(1 / 2.6, 2);
-  map.offset.set(0, -16.36);
+  map.repeat.set(1 / 2.2, 1 / 0.56);
+  map.offset.set(0, -8.15 / 0.56);
   const bump = new CanvasTexture(c);
   bump.wrapS = RepeatWrapping;
   bump.repeat.copy(map.repeat);
@@ -326,8 +321,8 @@ export function materials({ noise2, rng }) {
     name, color, vertexColors: true, roughness: 0.85, ...extra,
   });
   const relief = { normalScale: new Vector2(0.8, 0.8) };
-  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false, 0.3), 2.56, 512, relief));
-  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.55), 2.85, 512, relief));
+  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false, 0.45), 2.56, 512, relief));
+  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.68), 2.85, 512, relief));
   const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(0.8, 0.8) }));
   const stone = mapped('Buff limestone coping', plain(0xc6b7a1, 0.81, 0.23), 1.7, 128);
   const liner = mapped('Blue painted plaster at the wet line', plain(0x2a8fc2, 0.73, 0.16), 1.5, 128);
@@ -336,7 +331,8 @@ export function materials({ noise2, rng }) {
   const coolVault = plaster.clone();
   const warmVault = plaster.clone();
   const wingVault = plaster.clone();
-  for (const [mat, color] of [[coolVault, 0xadcce3], [warmVault, 0xf8d5a3], [wingVault, 0xe4eef7]]) {
+  const galleryVault = plaster.clone();
+  for (const [mat, color] of [[coolVault, 0xadcce3], [warmVault, 0xf8d5a3], [wingVault, 0xe4eef7], [galleryVault, 0xf1f1ea]]) {
     mat.emissive.set(color);
     mat.emissiveMap = plaster.map;
     mat.emissiveIntensity = 0;
@@ -358,5 +354,5 @@ export function materials({ noise2, rng }) {
     emissive: new Color([0xffc674, 0xee442b, 0x69b9de, 0x6fa674][i]), emissiveIntensity: 0, roughness: 0.32,
   }));
   const frieze = friezeMaterial();
-  return { boards, frieze, brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
+  return { boards, frieze, brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, galleryVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
 }

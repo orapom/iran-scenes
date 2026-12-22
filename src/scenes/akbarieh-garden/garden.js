@@ -1,50 +1,27 @@
 // The garden beyond the court, put together: ground and walls, hedges, the two rows of pines on each side of the
 // avenue, the fruit plots, the path lamps, the water of the middle basin and the north gate.
-import { CylinderGeometry, Group, Shape, ShapeGeometry, SphereGeometry, Vector3 } from 'three';
-import { Reflector } from 'three/addons/objects/Reflector.js';
+import { CylinderGeometry, Group, SphereGeometry, Vector3 } from 'three';
 import { AXIS, CROSS, GATE, level, MID, PLOTS, SQUARE, STEPS } from './layout.js';
 import { garden as ground, soilY } from './garden-ground.js';
 import { Masonry } from './geometry.js';
 import { hedges } from './hedge.js';
 import { gate } from './north-gate.js';
+import { pondWater } from './pond.js';
+import { rearCourt } from './rear-court.js';
 import { westRange } from './west-range.js';
 import { entranceCourt } from './entrance-court.js';
 import { NEAR_TREES } from './planting.js';
 import { grove } from './trees.js';
-
-const water = {
-  name: 'AkbariehMiddleBasin',
-  uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, uTime: { value: 0 }, uNight: { value: 0 } },
-  vertexShader: 'uniform mat4 textureMatrix; varying vec4 vM; varying vec3 vW; void main() { vM = textureMatrix * vec4(position, 1.0); vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }',
-  fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse; uniform float uTime, uNight; varying vec4 vM; varying vec3 vW;
-    void main() {
-      vec3 v = normalize(cameraPosition - vW);
-      vec2 p = vW.xz, w = vec2(sin(p.x * 5.1 + p.y * 2.3 + uTime * 0.9) + 0.6 * sin(p.y * 11.0 - uTime * 1.3), cos(p.y * 4.3 - p.x * 3.1 + uTime * 0.8) + 0.6 * sin(p.x * 9.0 + uTime));
-      vec4 q = vM; q.xy += w * 0.0016 * q.w;
-      vec3 mirror = texture2DProj(tDiffuse, q).rgb;
-      float f = 0.08 + 0.92 * pow(1.0 - max(v.y, 0.0), 3.0);
-      vec3 deep = mix(vec3(0.045, 0.075, 0.035), vec3(0.004, 0.008, 0.007), uNight);
-      gl_FragColor = vec4(mix(deep, mirror * vec3(0.86, 0.93, 0.84), clamp(f + 0.18, 0.0, 0.95)), 1.0);
-      #include <tonemapping_fragment>
-      #include <colorspace_fragment>
-    }`,
-};
 
 export function gardenBeyond(ctx, m, clock) {
   const group = new Group(), posts = [], rng = ctx.rng, r = rng(4242);
   group.name = 'Garden beyond the court';
   let pond = null;
   const land = ground({ m, rng, water: (edge, y) => {
-    const s = new Shape(edge.map(([x, z]) => ({ x, y: MID.z - z })));
-    pond = new Reflector(new ShapeGeometry(s), { shader: water, textureWidth: 640, textureHeight: 480, multisample: 0, clipBias: 0.002 });
-    pond.name = 'Middle basin'; pond.rotation.x = -Math.PI / 2; pond.position.set(0, y, MID.z);
+    pond = pondWater('Middle basin', edge, y);
   } });
   const portal = gate(m);
   group.add(land.group, portal.group, pond);
-  // Let the pond's mirror see the trees too (they are on layer 1).
-  const draw = pond.onBeforeRender;
-  pond.onBeforeRender = function (renderer, world, camera) { this.getReflectionCamera(camera).layers.enable(1); draw.call(this, renderer, world, camera); };
 
   // hedges: along the avenue (gaps at the cross walks), round the middle square, along the south edge of the plots
   const X = AXIS.hedge + 0.45, runs = [], c1 = CROSS[1];
@@ -68,7 +45,7 @@ export function gardenBeyond(ctx, m, clock) {
   });
   // the old trunks at the lip of the court, and the pines of the rear court's two beds, whose crowns show over the roof
   NEAR_TREES.forEach(([x, z, h, w], i) => { if (i !== 0 && i !== 7) { slim.push([x, level(z) - 0.05, z, h / 20]); posts.push([x, z, w]); } });
-  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) pine.push([s * (20.5 + (i % 2) * 7.5 + r() * 1.5), -0.1, -43 - i * 3.6 - r() * 2, 0.98 + r() * 0.2, 95]);
+  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const x = s * (20.5 + (i % 2) * 7.5 + r() * 1.5), z = -43 - i * 3.6 - r() * 2; pine.push([Math.max(-26.2, x), -0.1, z, 0.98 + r() * 0.2, 95]); posts.push([Math.max(-26.2, x), z, 0.45]); }
   // the plots, in rows along the slope (stewardship-plan.jpg)
   const places = { pine, slimPine: slim };
   for (const p of PLOTS) {
@@ -84,7 +61,9 @@ export function gardenBeyond(ctx, m, clock) {
   const glass = m.solid('Avenue lamp glass', 0xd8d8d0, { emissive: 0xffe6bb, emissiveIntensity: 0 });
   const range = westRange(m), entrance = entranceCourt(m, { rng, clock, lampGlass: glass });
   group.add(range.group, entrance.group); posts.push(...entrance.posts);
-  for (const [k, l] of Object.entries(entrance.trees)) (places[k] ||= []).push(...l);
+  const rear = rearCourt(m, { rng, clock });
+  group.add(rear.group, rear.pond); posts.push(...rear.posts);
+  for (const part of [entrance, rear]) for (const [k, l] of Object.entries(part.trees)) (places[k] ||= []).push(...l);
   const trees = grove(places, { m, rng, clock });
   group.add(hedge, trees);
 
@@ -100,12 +79,15 @@ export function gardenBeyond(ctx, m, clock) {
   b.finish(false);
 
   return {
-    group, posts, lamps, walks: [land.walk, entrance.walk, range.walk].map((g) => { group.add(g); return g; }), solids: [land.walls, portal.walls, range.walls, entrance.walls].map((g) => { group.add(g); return g; }),
+    group, posts, lamps, walks: [land.walk, entrance.walk, range.walk, rear.walk].map((g) => { group.add(g); return g; }), solids: [land.walls, portal.walls, range.walls, entrance.walls, rear.walls].map((g) => { group.add(g); return g; }),
     update(t, eye) {
       trees.userData.lod(eye);
       pond.material.uniforms.uTime.value = t;
       pond.visible = Math.hypot(eye.x, eye.z - MID.z) < 60;
+      rear.pond.material.uniforms.uTime.value = t;
+      rear.pond.visible = rear.group.visible = eye.z < -30 || eye.y > 9 || Math.abs(eye.x) > 30;
+      if (eye.z > -20 && eye.y < 9) rear.pond.visible = false;
     },
-    colors(level01, night) { glass.emissiveIntensity = level01 * 1.1; pond.material.uniforms.uNight.value = night; },
+    colors(level01, night) { glass.emissiveIntensity = level01 * 1.1; for (const p of [pond, rear.pond]) p.material.uniforms.uNight.value = night; },
   };
 }

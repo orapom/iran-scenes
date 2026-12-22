@@ -91,3 +91,10 @@ metre, the court's basin centre at pixel (1147, 812). Plots and their crops: `st
 | West gate | plaster half vault in net work over a round-headed way, white steel lattice leaves, brick piers | `lastsecond-11.jpg` (its placing: plan) |
 | Offset | the west side stands 1.7 m south of the plan, because the scene's mansion front is wider than the plan's | scene |
 
+## The rear court
+| Fact | Value | Grade, source |
+|---|---|---|
+| Court | about 60 x 43 m, z -38 to -81; two beds of pines on its east and west sides | B plan |
+| Horseshoe pool | 26.9 x 22.6 m outside, water about 5.5 m wide, open to the south by a 2.1 m causeway; blue painted brick rim about 0.3 m wide, green still water about 0.35 m down | B plan; `persiantrips-02.jpg` |
+| Trees | old mulberries on the island and in round earth pits by the pool, one pollarded bare trunk | `persiantrips-02.jpg`; count D |
+| Walls | white with blind arches at the back; the south range and the two low blocks from the plan only | `persiantrips-02.jpg`; plan |

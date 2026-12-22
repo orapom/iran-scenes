@@ -3,7 +3,7 @@
 // Outlines: the nomination file's garden plan (figs. 2-281 / 2-285), given as pixels of its crop through layout.js px();
 // what the scene has built is in the scene's metres. The frame against the earth: NOTES.md "Site map".
 // Update the `built` flags every pass, in the same commit as the scene.
-import { AXIS, CROSS, GATE, level, MID, NORTH, ORIGIN, PLOTS, px, rect, SQUARE, WALL, WEST } from './layout.js';
+import { AXIS, CROSS, GATE, level, MID, NORTH, ORIGIN, PLOTS, px, REAR, rect, SQUARE, WALL, WEST } from './layout.js';
 import { DOME, FLOOR, FRONT as F, HALL, PLATFORM, STAIR as S, VESTIBULE as V } from './plan.js';
 import { basinOutline, BASIN_Z, BEDS } from './court.js';
 const P = (...list) => list.map(([X, Y]) => px(X, Y));
@@ -11,6 +11,7 @@ const area = (id, fa, en, kind, floor, built, poly, more) => ({ id, name: { fa, 
 const at = (x, z, yaw = 0, pitch = 0, lv) => ({ goto: { pos: [x, null, z], yaw, pitch, ...(lv && { level: lv }) } });
 const turned = (cx, cz, a, list) => list.map(([x, z]) => [+(cx + x * Math.cos(a) + z * Math.sin(a)).toFixed(2), +(cz - x * Math.sin(a) + z * Math.cos(a)).toFixed(2)]);
 const CROP = { pistachio: ['پسته', 'Pistachio'], apricot: ['زردآلو', 'Apricot'], plum: ['آلو', 'Plum'], jujube: ['عناب', 'Jujube'], barberry: ['زرشک', 'Barberry'] };
+const FRONT_BACK = F - 14.85;
 const GARDEN = true;   // the garden beyond the court is built
 const sides = [[-1, 'east', 'شرقی'], [1, 'west', 'غربی']];
 
@@ -56,8 +57,8 @@ export const sitemap = {
     area('old-quarter', 'ساختمان‌های کهن شرقی', 'Oldest range (the old living quarter)', 'building', 'g', false, P([1160, 590], [1178, 470], [1272, 490], [1262, 600], [1240, 602], [1240, 655], [1250, 662], [1245, 735], [1180, 735], [1176, 592]), { h: 5 }),
     area('stable', 'اصطبل', 'Stables', 'building', 'g', false, P([1272, 476], [1400, 508], [1452, 528], [1475, 555], [1490, 642], [1440, 652], [1320, 652], [1250, 660], [1240, 602], [1262, 600]), { h: 4.5 }),
     area('stable-yard', 'حیاط اصطبل', 'Stable yard', 'court', 'g', false, P([1276, 506], [1395, 526], [1448, 540], [1445, 625], [1264, 600])),
-    area('rear-block-east', 'اتاق‌های پشت عمارت، شرق', 'Rooms behind, east', 'building', 'g', false, P([1206, 735], [1248, 735], [1298, 765], [1298, 790], [1268, 790], [1215, 762]), { h: 5 }),
-    area('rear-block-west', 'اتاق‌های پشت عمارت، غرب', 'Rooms behind, west', 'building', 'g', false, P([1225, 838], [1298, 838], [1298, 865], [1215, 880], [1190, 880], [1200, 862]), { h: 5 }),
+    area('rear-block-east', 'اتاق‌های پشت عمارت، شرق', 'Rooms behind, east', 'building', 'g', true, rect(-15.6, -4.6, -43.8, FRONT_BACK), { h: 4.6, ...at(-10, -47, 3.14, 0.1) }),
+    area('rear-block-west', 'اتاق‌های پشت عمارت، غرب', 'Rooms behind, west', 'building', 'g', true, rect(5.2, 13.8, -43.2, FRONT_BACK), { h: 4.6, ...at(10, -47, 3.14, 0.1) }),
     area('terrace', 'ایوان روی طاق‌نماها', 'Terrace over the arcade', 'path', 'g', true, rect(WEST.x0, WEST.gate.x, WEST.back, WEST.front), { h: 3, ...at(37, -12, -0.35, 0.12) }),
     area('west-far', 'ساختمان غربی کنار عمارت', 'West block beside the mansion', 'building', 'g', true, rect(WEST.far.x0, WEST.far.x1, WEST.back - WEST.depth, WEST.back), { h: WEST.far.h, ...at(33, -11, 0, 0.25) }),
     area('museum-range', 'ساختمان دراز غربی، موزه‌ها', 'Long west range (the museums)', 'building', 'g', true, rect(WEST.near.x0, WEST.near.x1, WEST.back - WEST.depth, WEST.back), { h: WEST.near.h, ...at(66, -14, 0, 0.2) }),
@@ -66,12 +67,12 @@ export const sitemap = {
     area('entrance-garden', 'باغچهٔ ورودی', 'Entrance garden', 'garden', 'g', true, [[49.2, 4.6], [48.6, -11.4], [67.3, -11.4], [79.4, 2.2], [79.4, 4.6]], { nolabel: true, detail: { trees: 8, treeH: 7 }, ...at(58, -13.5, 3.14, 0.1) }),
     area('west-gate', 'سردر غربی، ورودی امروز', 'West gate (today\'s entrance)', 'gate', 'g', true, rect(WEST.portal.x - 0.1, WEST.portal.x + 2.5, WEST.portal.z - 2.6, WEST.portal.z + 2.6), { h: 6, ...at(79, -4, -1.8, 0.15) }),
     ...[[WEST.back, WEST.portal.z - 2.6], [WEST.portal.z + 2.6, WEST.court.north]].map(([a, b], i) => area('entrance-rooms-' + i, 'اتاق‌های کنار ورودی', 'Rooms by the entrance', 'building', 'g', true, rect(WEST.portal.x, WEST.portal.x + 7, a, b), { h: 3.7, nolabel: i > 0, ...at(80, (a + b) / 2, -1.57, 0.1) })),
-    area('rear-court', 'میان‌سرای پشت عمارت', 'Rear court', 'court', 'g', false, P([1262, 700], [1282, 668], [1320, 655], [1440, 655], [1478, 710], [1478, 905], [1470, 975], [1270, 975], [1270, 890], [1300, 865], [1300, 765]), { label: px(1378, 725) }),
-    area('horseshoe', 'حوض نعل‌اسبی', 'Horseshoe pool', 'water', 'g', false, P([1323, 745], [1435, 745], [1435, 800], [1410, 800], [1410, 775], [1347, 775], [1347, 853], [1410, 853], [1410, 823], [1435, 823], [1435, 878], [1323, 878])),
-    area('mulberries', 'سکوی توت‌ها', 'Mulberry island', 'garden', 'g', false, P([1347, 775], [1410, 775], [1410, 853], [1347, 853]), { detail: { trees: 9, treeH: 6 } }),
-    area('rear-bed-east', 'باغچهٔ شرقی', 'East garden bed', 'garden', 'g', false, P([1285, 672], [1325, 672], [1325, 657], [1438, 657], [1438, 712], [1285, 712]), { detail: { trees: 10, treeH: 12 } }),
-    area('rear-bed-west', 'باغچهٔ غربی', 'West garden bed', 'garden', 'g', false, P([1282, 912], [1460, 912], [1462, 965], [1282, 970]), { detail: { trees: 10, treeH: 12 } }),
-    area('south-range', 'ساختمان‌های جنوبی', 'South range', 'building', 'g', false, P([1480, 710], [1510, 690], [1530, 745], [1528, 890], [1480, 890]), { h: 5 }),
+    area('rear-court', 'میان‌سرای پشت عمارت', 'Rear court', 'court', 'g', true, rect(REAR.x0, REAR.x1, REAR.south, REAR.north), { label: [-16, -77], ...at(12, -44.5, 0.35, -0.02) }),
+    area('horseshoe', 'حوض نعل‌اسبی', 'Horseshoe pool', 'water', 'g', true, (({ x0, x1, z0, z1, ix0, ix1, iz0, iz1, gx0, gx1 }) => [[x0, z1], [x1, z1], [x1, z0], [gx1, z0], [gx1, iz0], [ix1, iz0], [ix1, iz1], [ix0, iz1], [ix0, iz0], [gx0, iz0], [gx0, z0], [x0, z0]])(REAR.pool), at(14.6, -47.5, 0.5, -0.12)),
+    area('mulberries', 'سکوی توت‌ها', 'Mulberry island', 'garden', 'g', true, rect(REAR.pool.ix0, REAR.pool.ix1, REAR.pool.iz0, REAR.pool.iz1), { detail: { trees: 8, treeH: 6 }, ...at(1.2, -70, 3.14, 0.1) }),
+    area('rear-bed-east', 'باغچهٔ شرقی', 'East garden bed', 'garden', 'g', true, REAR.beds[0], { detail: { trees: 8, treeH: 16 }, ...at(-18.5, -55, 1.57, 0.2) }),
+    area('rear-bed-west', 'باغچهٔ غربی', 'West garden bed', 'garden', 'g', true, REAR.beds[1], { detail: { trees: 8, treeH: 16 }, ...at(18.6, -60, -1.57, 0.2) }),
+    area('south-range', 'ساختمان‌های جنوبی', 'South range', 'building', 'g', true, rect(-20.6, 15.8, REAR.south - 9.2, REAR.south), { h: 4.8, ...at(-2, -75, 0, 0.1) }),
   ],
   paths: [
     { id: 'garden-wall-n', name: { fa: 'دیوار باغ', en: 'Garden wall' }, kind: 'wall', floor: 'g', h: WALL.h, width: WALL.t, line: [px(1125, 595), [WALL.east, WALL.north], [WALL.west, WALL.north], px(1045, 1037)] },

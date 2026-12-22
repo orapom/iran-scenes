@@ -52,6 +52,8 @@ up to 11.5 m along its view direction so trunks and hedges frame the front, afte
 | hedges, north gate | `akbarieh-garden/hedge.js`, `north-gate.js` | Clipped hedges; the white portal with lattice leaves. |
 | west range | `akbarieh-garden/west-range.js` | Terrace on an arcade, turning stair, two set-back blocks, the long museum range (outside). |
 | entrance court | `akbarieh-garden/entrance-court.js` | Gateway piers, flagged walk, wallflower beds, mud walls, rooms, west gate. |
+| rear court | `akbarieh-garden/rear-court.js` | Horseshoe pool, mulberry island, pine beds, walls, south range front, low blocks behind the mansion. |
+| garden pools' water | `akbarieh-garden/pond.js` | A mirror drawn only when a visitor is near. |
 | gate portal | `akbarieh-garden/portal.js` | Brick piers, plaster net half vault, white lattice leaves; both gates. |
 | basin water | `src/scenes/akbarieh-garden/water.js` | A three.js `Reflector` (640 × 400) with a custom shader: ripples and a ring from the nozzle, Fresnel, refraction of a canvas depth map with the circle in the basin floor, caustics; reflection 0.30 by day, 0.86 at night; the mirror re-renders only on camera, theme or aspect change, or every 2.4 s. |
 

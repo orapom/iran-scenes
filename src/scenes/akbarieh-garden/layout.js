@@ -21,6 +21,13 @@ export const WEST = {
   gate: { x: 46.5, z0: -18.3, z1: -13.9 },                   // the gateway between the two piers
   court: { x0: 46.5, x1: 86.5, north: 6.4, y: -0.42 }, portal: { x: 87.2, z: -1.8 },
 };
+// The rear court (the plan; persiantrips-02): its walls, the horseshoe pool open to the south, the two pine beds, and the
+// way round the east end of the mansion that leads to it.
+export const REAR = {
+  x0: -27.2, x1: 33, north: -38, south: -81, way: { z0: -44.2, z1: -40 },
+  pool: { x0: -13.5, x1: 13.4, z0: -72, z1: -49.4, ix0: -7.5, ix1: 8.3, iz0: -66.9, iz1: -54.2, gx0: 0.1, gx1: 2.2 },
+  beds: [[[-26.6, -45.4], [-20.2, -45.4], [-20.2, -72.6], [-26.6, -72.6]], [[20.2, -41], [32.0, -41], [32.0, -77.4], [20.2, -77.4]]],
+};
 export const EDGE = 2.0;                                    // the walk inside the walls
 
 // The ground falls from the court to the north gate: level by the court, a 2.4 % slope to three steps at the middle

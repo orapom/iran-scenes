@@ -19,6 +19,7 @@ export const KINDS = {
   pistachio: { h: 4.2, r: 2.0, bole: 1.1, limbs: 5, n: 46, card: 0.8, leaf: [0x8d9a5e, 0x7d8d53, 0x9aa568, 0x6d7d4a], bark: 0x9a8c7d },
   apricot: { h: 5.0, r: 2.2, bole: 1.3, limbs: 5, n: 50, card: 0.78, leaf: [0x7fa048, 0x92b055, 0x6c8c3d, 0xa3b862], bark: 0x7c6455 },
   plum: { h: 4.3, r: 1.7, bole: 1.0, limbs: 5, n: 44, card: 0.7, leaf: [0x6d8a46, 0x5c783c, 0x809a52, 0x8f9a55], bark: 0x6f5d52 },
+  mulberry: { h: 5.8, r: 2.7, bole: 1.6, limbs: 6, n: 58, card: 0.82, leaf: [0x6f8f45, 0x5f7f3c, 0x86a552, 0x7a9148], bark: 0xb5a593 },
   jujube: { h: 5.4, r: 1.7, bole: 1.6, limbs: 4, n: 40, card: 0.72, leaf: [0x8aa54e, 0x9ab65c, 0x789244], bark: 0x7d6f63 },
   barberry: { h: 1.9, r: 1.0, bole: 0.1, limbs: 9, n: 30, card: 0.55, leaf: [0x7d8c4a, 0x93603f, 0x6c7f41, 0xa04a3a, 0x8b9a55], bark: 0x8c7a62 },
 };

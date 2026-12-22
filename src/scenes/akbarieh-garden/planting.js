@@ -205,7 +205,7 @@ function pine(b, m, r, crowns, x, y, z, height, radius, lean, seed, distant = fa
     const low = j < 0;
     const h = low ? (x < 0 ? 0.417 : 0.367) : 0.6 + 0.37 * j / (branches - 1) + (r() - 0.5) * 0.05;
     const phi = low ? (x > 0 ? 3.89 : -0.79) : j * 2.39996 + phase + (r() - 0.5) * 0.74;
-    const spread = (low ? 0.17 : 0.2 * Math.sin((h - 0.45) * 5.2) ** 0.9) * height * (0.65 + r() * 0.55) * (low || distant ? 1 : 0.42);
+    const spread = (low ? 0.17 : 0.2 * Math.sin((h - 0.45) * 5.2) ** 0.9) * height * (0.65 + r() * 0.55) * (low || distant ? 1 : 0.36);
     const base = new Vector3(...bole(h));
     const edge = base.clone().add(new Vector3(Math.cos(phi) * spread, low ? 0.31 + r() * 0.68 : (r() - 0.48) * 2,
       Math.sin(phi) * spread));
@@ -303,7 +303,16 @@ function bedPlanting(b, m, r, bed, leaves, flowers) {
     }
   }
   // A few taller stems of a second plant break the dome.
-  for (let i = 0; i < 1 + bed.rx; i++) {
+  if (bed.shrub) {   // an upright shrub on a few stems in each side bed (gardesh-03, itto-04)
+    // a round, loose crown on a few bare stems, uneven at its edge (itto-04)
+    const top = 1.28, R = 0.52;
+    for (let i = 0; i < 5; i++) b.add(tubeBetween(new CylinderGeometry(0.009, 0.02, 1, 5), [bed.x + (r() - 0.5) * 0.12, 0.05, bed.z + (r() - 0.5) * 0.12], [bed.x + (r() - 0.5) * 0.7, 1.25, bed.z + (r() - 0.5) * 0.7]), m.sprig);
+    for (let i = 0; i < 420; i++) {
+      const u = r() * 2 - 1, a = r() * Math.PI * 2, q = Math.sqrt(1 - u * u), lump = 0.86 + 0.17 * Math.sin(a * 3 + u * 4 + bed.x) + 0.1 * Math.sin(a * 7 - u * 5), d = R * lump * (0.55 + 0.5 * r() ** 0.5), size = 0.12 + r() * 0.13;
+      leaves.push([bed.x + Math.cos(a) * q * d, top + u * d * 1.05, bed.z + Math.sin(a) * q * d, size, size, r() * 6.28, greens[Math.floor(r() * 5)], (r() - 0.5) * 1.6]);
+    }
+  }
+  for (let i = 0; i < 1 + bed.rx * 0.3; i++) {
     const a = r() * Math.PI * 2, v = Math.sqrt(r()) * 0.8;
     const x = bed.x + Math.cos(a) * bed.rx * v, z = bed.z + Math.sin(a) * bed.rz * v;
     const hgt = bed.height + 0.25 + r() * 0.35;

@@ -39,28 +39,27 @@ function latticeMaterial(m) {
   d.fillStyle = '#000000';
   d.fillRect(0, 0, 96, 96);
   d.strokeStyle = '#ffffff';
-  d.lineWidth = 10;
-  d.lineJoin = 'round';
-  for (const [x, y] of [[48, 48], [0, 0], [96, 0], [0, 96], [96, 96]]) {
+  d.lineWidth = 6;
+  d.lineCap = 'round';
+  // paired iron scrolls back to back, held by thin rods (lastsecond-18)
+  for (const x of [0, 48]) for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
     d.beginPath();
-    d.moveTo(x, y - 34);
-    d.bezierCurveTo(x + 6, y - 9, x + 9, y - 6, x + 34, y);
-    d.bezierCurveTo(x + 9, y + 6, x + 6, y + 9, x, y + 34);
-    d.bezierCurveTo(x - 6, y + 9, x - 9, y + 6, x - 34, y);
-    d.bezierCurveTo(x - 9, y - 6, x - 6, y - 9, x, y - 34);
-    d.closePath();
+    for (let k = 0; k <= 40; k++) {
+      const a = k / 40 * Math.PI * 2.6, q = 2 + 10.5 * (k / 40);
+      const X = x + 24 + sx * (12 + Math.cos(a) * q), Y = 48 + sy * (24 + Math.sin(a) * q);
+      if (k) d.lineTo(X, Y); else d.moveTo(X, Y);
+    }
     d.stroke();
   }
-  for (const x of [0, 48, 96]) {
-    d.fillRect(x - 3, 0, 6, 96);
-    d.fillRect(0, x - 3, 96, 6);
-  }
+  d.fillStyle = '#ffffff';
+  for (const x of [0, 48, 91]) d.fillRect(x, 0, 5, 96);
+  for (const y of [0, 46, 91]) d.fillRect(0, y, 96, 5);
   const mask = new CanvasTexture(c);
   mask.wrapS = mask.wrapT = RepeatWrapping;
-  mask.repeat.set(5.25, 5.25);
+  mask.repeat.set(2.6, 2.6);
   return new MeshStandardMaterial({
-    name: 'Perforated balcony ironwork', color: m.rail.color, metalness: 0.1,
-    roughness: 0.63, alphaMap: mask, alphaTest: 0.44, side: DoubleSide,
+    name: 'Perforated balcony ironwork', color: 0x5b6d76, metalness: 0.1,
+    roughness: 0.63, alphaMap: mask, alphaTest: 0.36, side: DoubleSide,
   });
 }
 
@@ -86,7 +85,7 @@ export function sash(b, m, x, y, w, h, z, colored = false, curved = true, lit = 
   for (let i = 0; i < cols; i++) {
     for (let j = 0; j < rows; j++) {
       const tint = [0, 1, 0, 3, 0, 2][(i * 2 + j) % 6];
-      const glazing = colored ? m.glass[tint] : lit ? m.warmGlass : m.plainGlass;
+      const glazing = colored ? m.glass[colored === 'amber' ? 0 : colored === 'red' ? (j < rows - 1 ? 1 : 0) : tint] : lit ? m.warmGlass : m.plainGlass;
       b.face(glazing, rectangle(x - w / 2 + frame + glassW * (i + 0.5),
         y + frame + j * glassH, glassW - frame * 0.56, glassH - frame * 0.55), [],
       z + 0.013, colored ? 0xcdbea7 : 0x817467);
@@ -110,7 +109,7 @@ export function sash(b, m, x, y, w, h, z, colored = false, curved = true, lit = 
       pts.push([x + u, curve(u) - 0.01]);
     }
     const tint = [2, 0, 1, 0, 3, 2][i % 6];
-    b.face(colored ? m.glass[tint] : lit ? m.warmGlass : m.plainGlass, pts, [], z + 0.019, colored ? 0xcdbea7 : 0x817467);
+    b.face(colored ? m.glass[colored === 'amber' || colored === 'red' ? 0 : tint] : lit ? m.warmGlass : m.plainGlass, pts, [], z + 0.019, colored ? 0xcdbea7 : 0x817467);
     if (i > 0) {
       const top = curve(a);
       b.box(m.wood, x + a, (spring + top) / 2, z + 0.045, frame * 0.55, top - spring, 0.07);
@@ -164,9 +163,9 @@ export function cornice(b, m, width, y, z) {
 // The glazed middle door of the Mirror Hall: coloured lights over and beside a way
 // through, whose leaves (their own mesh) swing open as a visitor comes near.
 function hallDoor(b, m, leaves, z) {
-  sash(b, m, 0, BALCONY + 2.02, 2.72, 0.94, z, true);
+  sash(b, m, 0, BALCONY + 2.02, 2.72, 0.94, z, 'amber');
   for (const s of [-1, 1]) {
-    sash(b, m, s * 0.94, BALCONY + 0.62, 0.82, 1.38, z, true, false);
+    sash(b, m, s * 0.94, BALCONY + 0.62, 0.82, 1.38, z, 'amber', false);
     b.box(m.wood, s * 0.94, BALCONY + 0.31, z + 0.02, 0.82, 0.62, 0.1);
     b.box(m.wood, s * 0.94, BALCONY + 0.31, z + 0.075, 0.6, 0.4, 0.02, 0xb6a48f);
     b.box(m.wood, s * 0.52, BALCONY + 1.01, z + 0.03, 0.06, 2.02, 0.12);
@@ -209,7 +208,7 @@ function centralFront(b, m, lattice, leaves) {
     const a = lower[i];
     const shape = openings[0][i];
     const hasDoor = i < 3;
-    const material = i === 1 ? m.plaster : i < 3 ? m.warmVault : m.brick;
+    const material = i === 1 ? m.plaster : i < 3 ? m.galleryVault : m.brick;
     // The entrance vault is deep and in shade. Its side walls are the stairs' brick
     // arches (stairs.js), so only its white soffit and back wall are made here; the
     // stair windows over the side portals are open behind their lattice.
@@ -219,7 +218,7 @@ function centralFront(b, m, lattice, leaves) {
         const [p, y] = crownPts[j], [q, h] = crownPts[j + 1];
         b.quad(m.plaster, [p, y, z], [q, h, z], [q, h, z - a.depth], [p, y, z - a.depth], 0xb4aea4);
       }
-      b.face(m.plaster, shape, [], z - a.depth, 0xa39d92);
+      b.face(m.coolVault, shape, [], z - a.depth, 0xa39d92);
     } else recess(b, shape, material, z, a.depth, hasDoor ? material : null, 0x9b8b79);
     voussoirs(b, m, shape, a.x, a.spring, z + 0.030, 0.19);
     if (i === 1) {
@@ -228,7 +227,7 @@ function centralFront(b, m, lattice, leaves) {
       b.box(m.stone, 0, STAIR.landing - 0.06, (z - 0.77 + STAIR.back) / 2, 3.94, 0.12, z - 0.77 - STAIR.back, 0xd9d0c2);
       // Two arched windows with a framed notice between them (img-09, other-01).
       for (const x of [-0.95, 0.95]) {
-        sash(b, m, x, 1.72, 1.0, 1.42, z - a.depth + 0.036, true);
+        sash(b, m, x, 1.72, 1.0, 1.42, z - a.depth + 0.036, 'red');
         b.box(m.stone, x, 1.7, z - a.depth + 0.05, 1.14, 0.05, 0.1, 0xb8b0a4);
       }
       b.box(m.wood, 0, 2.42, z - a.depth + 0.03, 0.48, 0.78, 0.04);
@@ -276,11 +275,17 @@ function centralFront(b, m, lattice, leaves) {
   b.box(m.stone, 0, BALCONY - 0.04, z - (wall + deep) / 2, PLATFORM.x0 * 2 + 0.7, 0.08, deep - wall + 0.02, 0xb4a691);
   for (const s of [-1, 1]) b.box(m.plaster, s * 7.24, (BALCONY + ceiling) / 2, z - (wall + deep) / 2, 0.06, ceiling - BALCONY, deep - wall, 0xb7ad9f);
   const way = arch(0, BALCONY + 0.002, 1.02, BALCONY + 2.02, 0.02);
-  b.face(m.plaster, rectangle(0, BALCONY, 15.3, ceiling - BALCONY), [way], z - deep, 0xe2ddd1);
+  b.face(m.galleryVault, rectangle(0, BALCONY, 15.3, ceiling - BALCONY), [way], z - deep, 0xe2ddd1);
   // Moulded plaster frieze along the back wall, under the vault springing.
-  b.face(m.frieze, rectangle(0, 8.18, 15.0, 0.5), [], z - deep + 0.025);
-  b.box(m.plaster, 0, 8.16, z - deep + 0.04, 15.0, 0.05, 0.07, 0xc9c1b3);
-  b.box(m.plaster, 0, 8.7, z - deep + 0.04, 15.0, 0.06, 0.08, 0xc9c1b3);
+  b.face(m.frieze, rectangle(0, 8.15, 7.6, 0.56), [], z - deep + 0.05);
+  b.box(m.plaster, 0, 8.13, z - deep + 0.05, 7.6, 0.06, 0.1, 0xc9c1b3);
+  b.box(m.plaster, 0, 8.74, z - deep + 0.05, 15.0, 0.08, 0.1, 0xc9c1b3);
+  // tall cartouches between the openings, each under a round flower (img-09)
+  for (const [x, w] of [[-4.16, 0.54], [4.16, 0.54], [-6.99, 0.36], [6.99, 0.36]]) {
+    const y0 = BALCONY + 0.75, y1 = 7.72, h = w / 2, zf = z - deep + 0.012;
+    b.face(m.plaster, [[x - h, y0], [x + h, y0], [x + h, y0 + 0.75], [x + h * 0.72, y0 + 0.95], [x + h * 0.72, y1 - 0.5], [x + h, y1 - 0.3], [x + h, y1 - 0.12], [x + h * 0.35, y1], [x, y1 + 0.16], [x - h * 0.35, y1], [x - h, y1 - 0.12], [x - h, y1 - 0.3], [x - h * 0.72, y1 - 0.5], [x - h * 0.72, y0 + 0.95], [x - h, y0 + 0.75]], [], zf, 0xa08d78);
+    for (const [q, t] of [[0.23, 0xa08d78], [0.17, 0xe4dccd], [0.1, 0xa89680], [0.05, 0xe4dccd]]) b.face(m.plaster, Array.from({ length: 16 }, (_, k) => { const a = k / 8 * Math.PI, R = q * (w / 0.54) * (1 + 0.08 * Math.cos(a * 8)); return [x + Math.cos(a) * R, 8.18 + Math.sin(a) * R * 1.1]; }), [], zf + 0.004 + (0.23 - q) * 0.02, t);
+  }
   for (const s of [-1, 1]) {
     const x = s * 2.22;
     b.add(new CylinderGeometry(0.2, 0.22, 8.86 - BALCONY - 0.3, 14).translate(x, (BALCONY + 0.3 + 8.86) / 2, z - 0.28), m.brick, true, 0xe9d3b6);
@@ -294,7 +299,7 @@ function centralFront(b, m, lattice, leaves) {
     voussoirs(b, m, shape, a.x, a.spring, z + 0.029, 0.15);
     balconyRail(b, m, lattice, a.x, a.w, BALCONY + 0.022, z - 0.07, 0.79);
     const inner = arch(a.x, BALCONY + 0.27, a.w * 0.83, 6.88, a.w * 0.19, i !== 2);
-    b.face(m.plaster, inner.map(([x, y]) => [a.x + (x - a.x) * 1.13, BALCONY + (y - BALCONY) * 1.18]), i === 2 ? [arch(0, BALCONY + 0.325, 1.02, BALCONY + 2.02, 0.02)] : [], z - 2.62, 0xa89784);
+    b.face(m.galleryVault, inner.map(([x, y]) => [a.x + (x - a.x) * 1.13, BALCONY + (y - BALCONY) * 1.18]), i === 2 ? [arch(0, BALCONY + 0.325, 1.02, BALCONY + 2.02, 0.02)] : [], z - 2.62, 0xa89784);
     if (i === 2) hallDoor(b, m, leaves, z - 2.59);
     else if (i === 0 || i === 4) door(b, m, a.x, BALCONY + 0.22, 1.28, 2.8, z - 2.59);
     else door(b, m, Math.sign(a.x) * HALL.door.x, BALCONY + 0.02, 0.9, 2.36, z - 2.59);
@@ -331,7 +336,7 @@ function returnBay(b, m, lattice, width) {
   const upper = arch(0, BALCONY, width - 0.59, 8.65, 0.71);
   const lower = arch(0, 0.055, width - 0.71, 3.58, 0.64);
   b.face(m.brick, rectangle(0, 0, width, TOP - 0.65), [upper, lower], 0);
-  recess(b, upper, m.warmVault, 0, 1.91, m.warmVault, 0xb7a99a);
+  recess(b, upper, m.galleryVault, 0, 1.91, m.galleryVault, 0xb7a99a);
   recess(b, lower, m.brick, 0, 2.25, m.warmVault, 0x8d8177);
   door(b, m, 0, BALCONY + 0.16, 1.19, 2.63, -1.875);
   b.face(m.dark, arch(0, 0.07, 1.35, 2.54, 0.42), [], -2.23);
