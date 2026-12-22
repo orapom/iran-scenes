@@ -128,6 +128,15 @@ scene's files (and the files you name) on top of origin/main, adds the place and
 site and pushes, one publish at a time. Publish a part once it is at least as good as what is live; never batch work
 for later. Outside contributors open a pull request instead.
 
+### Clean up after yourself, always (owner, 23 Dec 2026, binding on every session)
+Delete what you no longer need without being asked: at the end of every pass, before you pause, and when less than 15 GB of disk is free.
+- Goes: your old test pictures and videos, `dist-*` builds, browser profiles, temporary worktrees whose work is on origin/main, unused model
+  and texture candidates, downloads you can fetch again, your servers and browsers that are still running.
+- Stays: anything not published or committed yet, `refs/` still in use, sources of shipped models (.blend, scripts), logs, briefs, reviews,
+  scores, and the last before/after pictures.
+- Only what your own session made. Look before you delete; not sure whose it is or whether it is needed: leave it and ask. Remove a worktree
+  with `git worktree remove` (no --force while it holds unsaved work).
+
 ### A site map in every scene (owner, 22 Dec 2026, binding on every session)
 Every scene has a geographically accurate map of the whole place, inside and outside, floor by floor: every building,
 room, court, garden, stair and street, north up, from OSM/plans/satellite (sources in SOURCES.md). Click a built part to
