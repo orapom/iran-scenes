@@ -7,6 +7,8 @@
 # Library only: publish-part.sh - "<msg>" src/lib/<x>.js src/lib/<x> (no scene). SRC=<your worktree> takes the files from there
 # instead of the main clone; a named shared file that is OLDER than the live one is refused, and an edit made on
 # an older one is merged onto the live file, or refused on a conflict (FORCE=1 to insist).
+# Asking for help, a missing message or an option in place of the id or message prints this text and publishes nothing.
+[[ $# -ge 2 && ( $1 == - || $1 == [a-z0-9]* ) && $1 != *[^a-z0-9-]* && $2 == *[^[:space:]]* && $2 != -* ]] || { sed -n '2,/^\[\[/p' $0 | grep '^#' | cut -c3-; exit 2; }
 id=$1; msg=$2; shift 2; R=$HOME/p/iran-scenes; L=$R/.git/publish-part.lock
 for n in {1..120}; do mkdir $L 2>/dev/null && break; sleep 5; done; trap 'rmdir $L 2>/dev/null' EXIT
 T=$(mktemp -d)/pp; cd $R; git fetch -q origin; git worktree add -q --detach $T origin/main || exit 1
