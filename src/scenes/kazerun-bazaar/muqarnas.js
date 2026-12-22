@@ -36,10 +36,14 @@ export function hood(B) {
     for (let i = 0; i + 1 < A.length; i++) {
       const p = A[i], q = A[i + 1], P = F[i], R = F[i + 1], M = mix(P, R, 0.5), sp = dark(p, k), sq = dark(q, k), sm = (dark(P, k + 1) + dark(R, k + 1)) / 2 * 0.8, w = Math.hypot(p.x - q.x, p.z - q.z); if (w < 0.004) continue;
       const u = 0.25, hu = Math.min(0.235, 0.235 * Math.max(0.45, w / 0.45)), col = (i * 5 + k * 3) % 4 === 0 ? [1.15, 1.02, 0.8] : [1, 1, 1];
-      b.quad(V(p, ya), V(q, ya), V(q, ym), V(p, ym), { uv: [[u - hu, 0], [u + hu, 0], [u + hu, 0.6], [u - hu, 0.6]], sky: [sp, sq, sq * 0.9, sp * 0.9], lamp: [sp, sq, sq * 0.9, sp * 0.9].map(lamp), col });   // the facet, then its point under the next tier
-      tri([V(p, ym), V(q, ym), V(M, yb)], [[u - hu, 0.6], [u + hu, 0.6], [u, 1]], [sp * 0.9, sq * 0.9, sm], col);
-      const c = 0.55 + ((i * 7 + k) % 5) * 0.05; tri([V(p, ym), V(M, yb), V(P, yb)], [[c, 0.1], [c + 0.16, 0.6], [c - 0.02, 0.62]], [sp * 0.9, sm, sm], [1.05, 1.04, 1]); tri([V(q, ym), V(R, yb), V(M, yb)], [[c + 0.1, 0.1], [c + 0.18, 0.62], [c, 0.6]], [sq * 0.9, sm, sm], [1.05, 1.04, 1]);
-      const r = 0.04; rib(V(p, ya), V(q, ya), r * 1.25, (sp + sq) / 2); rib(V(p, ya), V(p, ym), r, sp); rib(V(p, ym), V(M, yb), r, (sp + sm) / 2); rib(V(q, ym), V(M, yb), r, (sq + sm) / 2);
+      // a hollow niche under a pointed head, white kites beside the head
+      const nA = 6, nS = 3, tx = (q.x - p.x) / w, tz = (q.z - p.z) / w, into = [-tz, tx], sg = into[0] * (p.x + q.x) + into[1] * (p.z + q.z + Q.d) > 0 ? 1 : -1, D = Math.min(0.3, w * 0.42), top = (a) => 0.94 - 0.5 * Math.abs(a) ** 1.5;
+      const pt = (a, h, back) => { const l = mix(p, q, (a + 1) / 2), f = mix(P, R, (a + 1) / 2), g = mix(l, f, h ** 1.4); return [g.x + into[0] * sg * back, ya + h * dy, g.z + into[1] * sg * back]; }, S0 = (a, h, t) => ((sp * (1 - a) + sq * (1 + a)) / 2) * (1 - 0.62 * t) * (1 - 0.25 * h);
+      for (let x = 0; x < nA; x++) {
+        const a = -1 + 2 * x / nA, c = a + 2 / nA; for (let y = 0; y < nS; y++) { const h0 = y / nS, h1 = (y + 1) / nS, bk = (e, h) => D * Math.sqrt(Math.max(0, 1 - e * e)) * Math.sqrt(Math.max(0, 1 - h ** 3)), g = (e, h) => pt(e, h * top(e), bk(e, h)), s4 = [[a, h0], [c, h0], [c, h1], [a, h1]].map(([e, h]) => S0(e, h, bk(e, h) / D)); b.quad(g(a, h0), g(c, h0), g(c, h1), g(a, h1), { uv: [[a, h0], [c, h0], [c, h1], [a, h1]].map(([e, h]) => [u + hu * e, h * top(e)]), sky: s4, lamp: s4.map(lamp), col }); }
+        const s2 = [sm, sm, sm, sm].map((v) => v * 1.15); b.quad(pt(a, top(a), 0), pt(c, top(c), 0), pt(c, 1, 0), pt(a, 1, 0), { uv: [[a, top(a)], [c, top(c)], [c, 1], [a, 1]].map(([e, h]) => [0.75 + 0.2 * e, h]), sky: s2, lamp: s2.map(lamp), col: [1.05, 1.04, 1] }); rib(pt(a, top(a), 0), pt(c, top(c), 0), 0.035, sm);
+      }
+      rib(V(p, ya), V(q, ya), 0.055, (sp + sq) / 2); rib(V(p, ya), pt(-1, top(-1), 0), 0.04, sp);
     }
   }
   // the crown: a small shell with eight lobes

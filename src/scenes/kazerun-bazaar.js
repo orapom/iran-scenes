@@ -8,6 +8,7 @@ import { matsBySteps, LIGHT as light } from './kazerun-bazaar/mats.js';
 import { LANES, setEra, fronts, SQ, ROUND } from './kazerun-bazaar/layout.js';
 import { vaultLane, portal } from './kazerun-bazaar/vault.js';
 import { shedLane, boardLane, matLane } from './kazerun-bazaar/shed.js';
+import { timberLane } from './kazerun-bazaar/timber.js';
 import { shop, laneFloor, laneLight, joints } from './kazerun-bazaar/shops.js';
 import { square, wares, mouth } from './kazerun-bazaar/square.js';
 import { streets, posts } from './kazerun-bazaar/streets.js';
@@ -43,7 +44,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
     if (roof.startsWith('vault')) {
       vaultLane(B, l, roof, { r, wires: !old });
       for (const [s, e] of [[0, -1], [q.len, 1]]) { const p = q.at(s, 0); if (['main-4', 'abafath-2'].includes(l.id) && e > 0 || l.id === 'east-1' && e < 0) continue; const h = l.w / 2 + 0.7, d = q.dir(s), a = [p[0] - d[1] * h * -e + d[0] * e * 0.02, p[1] + d[0] * h * -e + d[1] * e * 0.02], b = [p[0] + d[1] * h * -e + d[0] * e * 0.02, p[1] - d[0] * h * -e + d[1] * e * 0.02]; portal(B, b, a, roof, l.w, old ? 4.5 : 5.2, { sky: 0.55, th: 0.3 }); }
-    } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else shedLane(B, l, { r });
+    } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else if (l.id === 'abafath') timberLane(B, l); else shedLane(B, l, { r });
     B.meshes(M, g); g.name = l.id; lanes.add(g); yield;
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
@@ -84,7 +85,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
       sun.color.copy(C.sunDay).lerp(C.sunLow, low * 0.8).lerp(C.moon, 1 - MathUtils.smoothstep(alt, -6, -2)); sun.intensity = MathUtils.lerp(0.22, 3.7 - 1.3 * low, day);
       const { hemi, back, key } = lights; hemi.color.copy(C.skyN).lerp(C.skyDay, day); hemi.groundColor.copy(C.gN).lerp(C.gDay, day); hemi.intensity = MathUtils.lerp(0.75, 2.5, day); back.intensity = 0; key.intensity = 0;
       LIGHT.uLamp.value = lamps * (old ? 0.6 : 1.2); M.eye.color.set('#1a2230').lerp(C.eye, day); LIGHT.uBounce.value.copy(C.bounce).multiplyScalar(0.02 + 0.98 * day); M.metal.envMapIntensity = 0.12 + 0.88 * day; for (const k of ['terrazzo', 'petal']) M[k].envMapIntensity = 0.04 + 0.26 * day;
-      LIGHT.uShop.value = (old ? 0.12 : 0.62) * (1 - lamps); M.glow.color.copy(C.glow0).lerp(old ? C.oil : C.glow1, lamps); M.spill.color.copy(old ? C.oil : C.tube).multiplyScalar(lamps * (old ? 0.1 : 0.2));
+      LIGHT.uShop.value = (old ? 0.12 : 0.7) * (1 - lamps); if (!old) LIGHT.uShopCol.value.copy(C.tube); M.glow.color.copy(C.glow0).lerp(old ? C.oil : C.glow1, lamps); M.spill.color.copy(old ? C.oil : C.tube).multiplyScalar(lamps * (old ? 0.1 : 0.2));
       scene.fog.color.copy(col.sky3).lerp(C.haze, 0.35 * day); scene.fog.density = MathUtils.lerp(0.00009, 0.00005, day);
       people.applyColors(col, night, lamps); void SQ;
     },

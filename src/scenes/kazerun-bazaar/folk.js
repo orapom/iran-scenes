@@ -23,7 +23,7 @@ export function folk(ctx, shops, old, camera) {
   }
   for (const s of shops) {   // the shopkeeper; now and then someone looking at the goods
     const f = s.f, P = (a, b) => [f.x + f.R[0] * a - f.out[0] * b, f.z + f.R[1] * a - f.out[1] * b], k = r();
-    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : 1.75 + r() * 0.7); still.push({ x: p[0], y: s.sill, z: p[1], rot: s.yaw + (r() - 0.5), pose: r() < 0.15 && !old ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
+    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : old && (s.trade || f.trade) === 'cloth' ? 0.75 : 1.75 + r() * 0.7); still.push({ x: p[0], y: s.sill, z: p[1], rot: s.yaw + (r() - 0.5), pose: r() < 0.15 && !old ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
     if (r() < 0.22) { const p = P((r() - 0.5) * 0.7, -1.25); if (s.f.lane !== 'square') still.push({ x: p[0], y: 0, z: p[1], rot: s.yaw + Math.PI + (r() - 0.5) * 0.6, pose: 'stand', outfit: pickMix(r, mix) }); }
   }
   const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };
@@ -31,6 +31,7 @@ export function folk(ctx, shops, old, camera) {
   put(6.4, 6.5, 2.2, { pose: 'stand', outfit: old ? 'robe' : 'shirt' }); put(7.1, 6.1, -0.9, { pose: 'stand', outfit: old ? 'robe' : 'jacket' }); put(-5.6, 7.2, 1.2, { pose: 'walk', outfit: old ? 'robe' : 'manteau' });
   if (!old) for (const [x, z, yaw] of stalls) {   // the seller at the back, women and men at the table (negah-2)
     const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], add = (a, b, turn, outfit) => { const p = P(a, b); still.push({ x: p[0], y: 0.12, z: p[1], rot: yaw + turn, pose: 'stand', outfit }); };
+    for (let i = 0; i < 5; i++) add(-3.4 + r() * 6.8, 1.9 + r() * 1.1, r() * 6.28, r() < 0.62 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
     add(0.55, -0.85, 0.1, 'shirt'); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) add(-1.1 + i * 0.72 + r() * 0.2, 0.95 + r() * 0.25, Math.PI + (r() - 0.5) * 0.9, r() < 0.6 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
   }
   if (old) still.push(...bathers(), ...travellers());

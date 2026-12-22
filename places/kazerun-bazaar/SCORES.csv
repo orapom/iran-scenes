@@ -18,3 +18,22 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T01:20,129b852,9,after,bath,complete,4.5,4,70,claude-opus-5-6,none,code,0,street plaster inside and nothing wet
 2026-12-23T01:20,129b852,9,after,caravanserai,complete,4.5,4.5,65,claude-opus-5-6,none,code,0,repeated stone pattern and a bare court
 2026-12-23T01:20,129b852,9,after,mosque,complete,3.5,3,45,claude-opus-5-6,none,code,0,sky gap between wall and ceiling in a blank room
+2026-12-23T01:40,077b3b8,12,after,whole,today,5,5.5,80,claude-opus-5-6,none,code,0,even light and doll-like people give every view away
+2026-12-23T01:40,077b3b8,12,after,entrance-front,today,5.5,6,90,claude-opus-5-6,none,code,0,flat wall seen square on with thinly strewn goods
+2026-12-23T01:40,077b3b8,12,after,vaulted-lanes,today,6,6,85,claude-opus-5-6,none,code,0,all bays equal and too clean with few wires
+2026-12-23T01:40,077b3b8,12,after,metal-roofed-lanes,today,5.5,6,80,claude-opus-5-6,none,code,0,one clean bay repeated and no timber roof
+2026-12-23T01:40,077b3b8,12,after,shops-and-goods,today,5,5.5,75,claude-opus-5-6,none,code,0,sparse even rows and clothes like cut-outs with holes
+2026-12-23T01:40,077b3b8,12,after,people,today,4,5,75,claude-opus-5-6,none,code,0,mask faces and faulty clothes seen near
+2026-12-23T01:40,077b3b8,12,after,shohada-square-garden,today,5,6.5,85,claude-opus-5-6,none,code,0,dark balls show inside the tree crowns
+2026-12-23T01:40,077b3b8,12,after,square-street,today,5,5.5,70,claude-opus-5-6,none,code,0,almost empty street with blocky cars and bus
+2026-12-23T01:40,077b3b8,12,after,shohada-mosque-outside,today,5.5,6,85,claude-opus-5-6,none,code,0,muqarnas reads as pleated cloth
+2026-12-23T01:40,077b3b8,12,after,shohada-mosque-hall,today,5,4,70,claude-opus-5-6,none,code,0,inside has no evidence and bare prism columns
+2026-12-23T01:40,077b3b8,12,after,seminary,today,5,4.5,60,claude-opus-5-6,none,code,0,oversized yellow brick on inferred walls
+2026-12-23T01:40,077b3b8,12,after,seminary-hall,today,4.5,4,70,claude-opus-5-6,none,code,0,blank evenly lit walls without evidence
+2026-12-23T01:40,077b3b8,12,after,whole,complete,5,4.5,65,claude-opus-5-6,none,code,0,too tidy and empty for a town of ten thousand
+2026-12-23T01:40,077b3b8,12,after,market-square,complete,5.5,4.5,65,claude-opus-5-6,none,code,0,empty flat ground without animals or loads
+2026-12-23T01:40,077b3b8,12,after,lanes,complete,5.5,4.5,75,claude-opus-5-6,none,code,0,ruler-straight lane where the account says twisting
+2026-12-23T01:40,077b3b8,12,after,shops-and-goods,complete,4.5,4.5,70,claude-opus-5-6,none,code,0,even modern shelves and shutters with see-through gaps
+2026-12-23T01:40,077b3b8,12,after,bath,complete,4,4,65,claude-opus-5-6,none,code,0,one beige surface without wet or shafts of light
+2026-12-23T01:40,077b3b8,12,after,caravanserai,complete,5,4.5,65,claude-opus-5-6,none,code,0,embossed stone texture and a court without animals
+2026-12-23T01:40,077b3b8,12,after,mosque,complete,4,4,60,claude-opus-5-6,none,code,0,blank inferred room and minarets hardly seen

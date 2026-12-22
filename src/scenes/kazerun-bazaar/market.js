@@ -5,6 +5,7 @@
 import { Group, BufferGeometry, Float32BufferAttribute, InstancedMesh, InstancedBufferAttribute, IcosahedronGeometry, MeshLambertMaterial, Matrix4, Color, CanvasTexture, SRGBColorSpace } from 'three';
 import { Bufs } from './geo.js';
 import { mats, patch } from './mats.js';
+import { car, COLS } from './car.js';
 import { rng } from '../../tex.js';
 
 export const meta = {
@@ -72,9 +73,11 @@ function ribs() {   // clean ribbed sheet, 1 m of it: the colour comes from the 
   const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 128; c.height = 8; for (let i = 0; i < 128; i++) { const v = 205 + 40 * Math.sin(i / 128 * Math.PI * 10); x.fillStyle = `rgb(${v},${v},${v})`; x.fillRect(i, 0, 1, 8); }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = 1000; t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
+// cars drawn up before the market (com-sang-farsh-fruit-and-vegetable-market)
+function parked(B) { for (const [x, z, yaw, k] of [[-5.5, 7.5, 2.9, 5], [-2.2, 7.2, 3.05, 0], [3.4, 7.6, 3.3, 2], [7.2, 8.4, 2.5, 1], [14, 7.4, 3.1, 3], [20.5, 7.8, 3.2, 1], [27, 7.3, 3.0, 6]]) car(B, x, z, yaw, COLS[k]); }
 export function marketAt(M) {
   M['mk-board'] ||= patch(new MeshLambertMaterial({ map: board(), vertexColors: true })); M['mk-sheet'] ||= patch(new MeshLambertMaterial({ map: ribs(), vertexColors: true }));
-  const B = new Bufs(), g = new Group(), H = [], r = rng(5); market(B, H); B.meshes(M, g); g.name = 'market';
+  const B = new Bufs(), g = new Group(), H = [], r = rng(5); market(B, H); parked(B); B.meshes(M, g); g.name = 'market';
   const s = new Bufs(), sg = new Group(), hy = (x) => 5.98 - Math.abs(x) / 7.9 * 1.42, q = s.of('mk-board'), uv = (x, y) => [(x + 7.9) / 15.8, (y - 3.95) / 2.05];   // the red board fills the front gable up to the roof
   for (const [x0, x1] of [[-7.9, 0], [0, 7.9]]) q.quad([x0, 3.95, 0.2], [x1, 3.95, 0.2], [x1, hy(x1), 0.2], [x0, hy(x0), 0.2], { uv: [uv(x0, 3.95), uv(x1, 3.95), uv(x1, hy(x1)), uv(x0, hy(x0))], sky: 1, lamp: 0.7 }); s.meshes(M, sg); g.add(sg);
   // fruit: per crate 26 pieces; round ones in the crates close by, coarse ones elsewhere

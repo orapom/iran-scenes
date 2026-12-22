@@ -43,7 +43,7 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
   W.quad(P(-w, s, 0), P(-w, s, 0.32), P(-w, T, 0.32), P(-w, T, 0), jo); W.quad(P(w, s, 0.32), P(w, s, 0), P(w, T, 0), P(w, T, 0.32), jo); W.quad(P(-w, T, 0.32), P(w, T, 0.32), P(w, T, 0), P(-w, T, 0), jo);
   const yaw = Math.atan2(f.out[0], f.out[1]);
   if (!open) {
-    if (old) { const b = B.of('wood'), n = 4; for (let i = 0; i < n; i++) q(b, -w + i * 2 * w / n + 0.015, s, -w + (i + 1) * 2 * w / n - 0.015, T, 0.14 + (i % 2) * 0.03, { col: [0.85, 0.75, 0.66], sky: S * 0.55, lamp: 0.45 }); for (const y of [s + 0.35, T - 0.4]) { const c = P(0, y, 0.12); b.box(c[0], y, c[2], w * 1.9, 0.09, 0.04, { yaw, col: [0.6, 0.5, 0.42], sky: S * 0.5, lamp: 0.4 }); } } else {
+    if (old) { const b = B.of('wood'), n = 4; q(b, -w, s, w, T, 0.2, { col: [0.1, 0.08, 0.06], sky: 0.2, lamp: 0.1 }); for (let i = 0; i < n; i++) q(b, -w + i * 2 * w / n + 0.015, s, -w + (i + 1) * 2 * w / n - 0.015, T, 0.14 + (i % 2) * 0.03, { col: [0.85, 0.75, 0.66], sky: S * 0.55, lamp: 0.45 }); for (const y of [s + 0.35, T - 0.4]) { const c = P(0, y, 0.12); b.box(c[0], y, c[2], w * 1.9, 0.09, 0.04, { yaw, col: [0.6, 0.5, 0.42], sky: S * 0.5, lamp: 0.4 }); } } else {
       q(B.of('shutter'), -w, s, w, T, 0.12, { col: SHUT[Math.floor(r() * SHUT.length)], sky: S * 0.6, lamp: 0.45 }); const c = P(0, 0, 0.11); B.of('paint').box(c[0], s, c[2], w * 1.98, 0.07, 0.05, { yaw, col: [0.09, 0.08, 0.075], sky: S * 0.5, lamp: 0.3 }); }
   } else {
     if (!old) { const c = P(0, 0, 0.17); B.of('shutter').box(c[0], T - 0.26, c[2], w * 1.98, 0.25, 0.24, { yaw, col: SHUT[f.seed % SHUT.length], sky: S * 0.6, lamp: 0.5, skip: 't' }); }

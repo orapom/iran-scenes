@@ -30,6 +30,21 @@ function column(B, x, z, O) { const o = { ...O, col: [0.8, 0.74, 0.64] }; B.of('
 const water = (B, x, z, w, d, y, o) => flat(B, 'metal', x - w / 2, z - d / 2, x + w / 2, z + d / 2, y, { col: [0.1, 0.19, 0.18], ...o });
 function lamp(B, x, y, z, top) { B.of('wood').bar([x, y + 0.12, z], [x, top, z], 0.012, { col: [0.1, 0.09, 0.08], sky: 0.3, lamp: 1 }); B.of('glow').lathe(x, y, z, [[0.004, 0], [0.05, 0.03], [0.06, 0.1], [0.03, 0.16]], 10, { col: [1, 1, 1] }); }
 
+// the floor, brighter in a soft round under every glass eye; in the hot hall dark with water
+function floors(B) {
+  const w = B.of('walk'), eyes = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) eyes.push([-9.1 + i * 3.64, -6 + j * 4, j === 1 && (i === 1 || i === 4) ? 0.34 : 0.13]);
+  const n = 44, m = 32, at = (x, z) => { let k = 0; for (const [a, b, q] of eyes) k += q * Math.exp(-((x - a) ** 2 + (z - b) ** 2) / 0.9); return k; };
+  for (const [x0, x1, o, col] of [[-11, 0, COLD, [0.9, 0.87, 0.8]], [0, 11, HOT, [0.62, 0.585, 0.53]]]) w.sheet(n / 2, m, (u, v) => { const x = x0 + (x1 - x0) * u, z = 8 - 16 * v; return { p: [x, FL, z], uv: [x, z], sky: o.sky * 0.8 + at(x, z), lamp: o.lamp }; }, { col });
+  for (const [x, z, r] of [[3.1, -4.9, 0.7], [2.6, 0.5, 0.9], [7.9, -2.6, 0.75], [8, 1.6, 0.85], [5.2, 1.9, 0.6], [4.4, -5.4, 0.5], [6.6, -5.1, 0.6]]) for (let i = 0; i < 26; i++) { const R = (k) => { const a = k / 26 * 6.2832; return r * (0.75 + 0.18 * Math.sin(a * 2 + x) + 0.13 * Math.sin(a * 3 + z) + 0.06 * Math.sin(a * 7)); }, p = (k) => [x + Math.cos(k / 26 * 6.2832) * R(k % 26), FL + 0.004, z + Math.sin(k / 26 * 6.2832) * R(k % 26)]; B.of('metal').quad([x, FL + 0.004, z], p(i + 1), p(i), p(i), { col: [0.13, 0.12, 0.1], ...HOT }); }   // standing water
+}
+// a dado in red ochre lime, a dark line and a zigzag over it, on the walls without doors
+function dado(B) {
+  const RED = [0.27, 0.085, 0.055], INK = [0.05, 0.06, 0.075], TUR = [0.05, 0.24, 0.26];
+  for (const [ax, az, bx, bz, o] of [[-10.19, 3.7, -10.19, -7.2, COLD], [-10.2, -7.19, -0.3, -7.19, COLD], [-0.31, -7.2, -0.31, 3.7, COLD], [0.31, 3.7, 0.31, -7.2, HOT], [0.3, -7.19, 10.2, -7.19, HOT], [10.19, -7.2, 10.19, 3.7, HOT]]) {
+    const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 0.32), P = (t, y, k = 0) => [ax + (bx - ax) * t - (bz - az) / L * k, y, az + (bz - az) * t + (bx - ax) / L * k], w = B.of('lime'), strip = (y0, y1, col) => { for (let i = 0; i < 8; i++) w.quad(P(i / 8, y0), P((i + 1) / 8, y0), P((i + 1) / 8, y1), P(i / 8, y1), { col, ...o }); };
+    strip(FL, 1.42, RED); strip(1.42, 1.46, INK); strip(1.46, 1.68, [0.82, 0.76, 0.64]); strip(1.68, 1.71, INK); for (let i = 0; i < n; i++) w.quad(P(i / n, 1.47, 0.005), P((i + 1) / n, 1.47, 0.005), P((i + 0.5) / n, 1.67, 0.005), P((i + 0.5) / n, 1.67, 0.005), { col: i % 2 ? TUR : INK, ...o });
+  }
+}
 export function bath(B) {
   const W = { inMat: 'lime', inSky: COLD.sky, inLamp: COLD.lamp }, IN = { mat: 'lime', ...COLD, inSky: COLD.sky, inLamp: COLD.lamp }, WARM = { mat: 'lime', ...HOT, inSky: COLD.sky, inLamp: COLD.lamp }, H = 3.3, door = (u) => [u, 0.8, 2.05, 0.5];
   // outside: four closed walls and one door
@@ -37,7 +52,7 @@ export function bath(B) {
   // inside: the wall along the front rooms, the wall between the halls, the ends of the passage
   arcade(B, [-10.2, 4.3], [10.2, 4.3], H, 0.6, [door(1.15), door(8.38), door(12.02), [17.48, 0.8, 1.5, 0.6]], IN); arcade(B, [0.3, 3.7], [0.3, -7.2], H, 0.6, [], WARM);
   arcade(B, [-3.34, 7.2], [-3.34, 4.3], H, 0.6, [], IN); arcade(B, [3.94, 7.2], [3.94, 4.3], H, 0.6, [], WARM);
-  flat(B, 'house', -11, -8, 11, 8, 3.3, { col: [0.9, 0.86, 0.76] }); flat(B, 'walk', -11, -8, 0, 8, FL, { ...COLD, col: [0.9, 0.87, 0.8] }); flat(B, 'walk', 0, -8, 11, 8, FL, { ...HOT, col: [0.8, 0.77, 0.7] });
+  flat(B, 'house', -11, -8, 11, 8, 3.3, { col: [0.9, 0.86, 0.76] }); floors(B); dado(B);
   for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
     const big = j === 1 && (i === 1 || i === 4), s = big ? 1.75 : 1, x = -9.1 + i * 3.64, z = -6 + j * 4;
     B.of('house').lathe(x, 3.25, z, [[1.25, 0], [1.2, 0.35], [0.98, 0.8], [0.6, 1.12], [0.18, 1.24], [0.16, 1.34], [0.004, 1.36]].map(([a, b]) => [a * (big ? 1.3 : 1), b * s]), 18, { col: [0.98, 0.95, 0.88] }); bay(B, x, z, big, i < 3 ? COLD : HOT); if (!big) flat(B, 'house', x - HX, z - HZ, x + HX, z + HZ, 3.31, {}, true);   // the roof keeps the sun out

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: thirteenth pass, after the second part-by-part scores
+- **Changed:** the rough timber roof of `negah-4` (crooked poles, close battens, patched sheet, stumps of the lost vault) over the lane by the Abafath shrine, by inference; true hollow niches with white kites in the mosque's muqarnas; whiter shop
+  light that thins towards the floor; cloth, signs and plastics a quarter less bright; clothes without gaps at the sleeves; drums heaped with grain; more people before the gates; cars before the fruit market; dado, zigzag, puddles and
+  light under the glass eyes in the 1920s bath (inferred); stone walls with uneven mortar and dirt at the foot; no daylight through the closed wooden shutters.
+- **Reviewed by:** an independent scoring of the twelfth pass (`reviews/2026-12-23-opus-scores-pass-12.md`, SCORES.csv), whose findings this pass takes up; the pass itself by the builder. Codex: unavailable.
+- **Frame time:** GPU best / median: timber lane 4.3 / 4.8 ms, spice lane 5.5 / 6.2, front 4.9 / 8.2, mosque 3.8 / 4.4, 1920s bath 3.1 / 7.4.
+- **Left:** people (shared library), square and street still too empty, animals and loads in the 1920s, a flat opening view, small trees, rounder cars.
+
 ## 2026-12-23: twelfth pass
 - **Changed:** the seminary in yellow brick with framed windows, curtains, panelled doors, plinth, coping, pipes and rose beds (still inferred); the 1920s mosque with four arches under its dome, shelf niches, a moulded niche towards the
   qibla, a stepped pulpit and rugs (inferred); rusty irons and paler paving in the white vault, after `com-kazerun-bazaar-5`; the Shohada mosque's night light thins out upwards.
