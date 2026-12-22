@@ -308,32 +308,54 @@ node src/scenes/<id>/sculta/convert.mjs .work/<id>/<thing>.glb     # writes mesh
 - The scene imports the result lazily (`load.js`): no `.glb` ships; normals are recomputed on load.
 
 ### 6.3 Blender
-Example: `src/scenes/tomb-of-ferdowsi/blender/` (the seated statue; trial of 22 Dec 2026, its report will say which
-tool suits which kind of thing).
+Example: `src/scenes/tomb-of-ferdowsi/blender/` (the seated statue, live since 22 Dec 2026).
 
 ```sh
-node src/scenes/<id>/blender/sdf-export.mjs ...                    # optional: the code's own SDF as PLY parts
-blender -b -P src/scenes/<id>/blender/statue.py -- <in-dir> .work/<id>/blend [--fast]
-blender -b -P src/scenes/<id>/blender/render.py -- ...            # renders at the photos' angles, to compare
+/Applications/Blender.app/Contents/MacOS/Blender -b -P src/scenes/<id>/blender/build.py -- .work/<id>/blend [--fast]
+python3 src/scenes/<id>/models/pack.py <statue build dir> <baked order.glb> <marble dir>   # data modules, full and light
 ```
-- Scripts only, no hand-saved `.blend` files: anyone can rebuild.
-- The pipeline that worked: a watertight high mesh (voxel remesh) → sculpt by script (smoothing brush per region
-  **before** detailing; strands, folds, furrows, pitched stone faces) → light meshes by decimation (~38k triangles
-  near, ~7.5k far) → unwrap on a smoothed twin (big clean UV islands, no confetti) → bake a tangent-space normal map
-  and AO with Cycles (bake AO into the high mesh's vertices first, light meshes hidden from the rays, then carry it
-  over with an emission bake; a cage of ~8 mm) → export glTF with both LODs.
+- Blender 5.3, headless, no window. Scripts only, no hand-saved `.blend` files: anyone can rebuild. `--fast` for a rough
+  look while shaping; the full build takes 5-15 minutes, longer on a busy machine.
+- **Solve the cameras first.** Take 3-5 photos of the thing from different sides, mark ~20 points seen in several of them
+  and solve position and lens for each (kept in `photo-cams.json`). Then every render sits exactly over its photo.
+- **Get the base forms right before any detail.** The first statue took its shapes from the old hand-written carving and
+  was thrown away: folds and wrinkles do not save a wrong head or shoulder.
+- The files: `figure.py`, `head.py` (volumes from solved measurements), `sculpt.py` (folds, wrinkles, locks, pitched
+  stone), `look.py` (renders to compare), `build.py` (all of it, then the light meshes and the bake).
+- The pipeline that worked: a watertight high mesh → sculpt by script (smooth each region **before** detailing) → light
+  meshes by decimation (~38k triangles near, ~7.5k far and for phones) → unwrap on a smoothed twin (big clean UV islands)
+  → bake a tangent-space normal map and AO with Cycles (AO into the high mesh's vertices first, light meshes hidden from
+  the rays; a cage of ~8 mm) → glTF with both meshes.
 - Compare with close photos at the same angles at least three rounds; each round, log the 5 biggest differences and
-  fix them.
+  fix them. Hands and hems are the hardest: give them their own round.
 
 ### 6.4 MaterialCraft
-Used through its MCP tools: `graph_new` (templates `pbr`, `empty`), `library_list`, `node_add`, `node_connect`,
+Example: `src/scenes/tomb-of-ferdowsi/materialcraft/marble.mjs` (pale marble with veins and joints, no photo):
+`MATERIALCRAFT=<materialcraft-cli> node marble.mjs <out-dir> [size] [ashlar|slab]`.
+By hand, its MCP tools: `graph_new` (templates `pbr`, `empty`), `library_list`, `node_add`, `node_connect`,
 `node_param`, `view_render` (look at it), `package_save`, `outputs_export` / `material_export`.
 - Procedural only: build the material from the photos' look (colour range, grain size, joint pattern, weathering),
   never from a photo bitmap.
-- Export base colour, normal, roughness and AO at 2048 (1024 for phones); keep the package (the generator) with the
-  scene and name it in `meta.generator`.
-- Ship as WebP/JPEG or KTX2 under `site/textures/<id>/`. The repo has no KTX2 or glTF tooling yet: whoever adds it uses
-  three's own `GLTFLoader` / `KTX2Loader` from `three/examples` and notes any extra package in `package.json`.
+- Try at 1024 first (about a minute a stone), export at 2048 (1024 for phones); keep the script that makes the graph with
+  the scene and name it in `meta.generator`.
+- Make a stone once and use it in several scenes: put it in `src/lib/`.
+- Known limits: veins run on across block joints; some nodes do not work in the command-line version.
+
+### 6.4.1 Shipping a model or a texture
+The build copies no binary files. A model is a glTF inside a JavaScript module (base64), its pictures WebP inside it,
+loaded with a dynamic `import()` through three's `GLTFLoader`; see `src/scenes/tomb-of-ferdowsi/models/` (`pack.py` writes,
+`load.js` reads, with a light version for phones and a two-level `lod()`). There is no KTX2 tool yet, so textures are not
+compressed on the graphics card: keep them few. A model arrives after the first frame: redraw the shadow map when it does,
+and draw once more when the visitor asks for reduced motion.
+
+### 6.4.2 What the trial of 22 Dec 2026 measured
+| Thing | Tool | Time to make | Added download, desktop / phone |
+|---|---|---|---|
+| statue | Blender | ~40 min for the good model, ~45 lost on wrong base forms | 1270 / 335 KB |
+| column, capital, pier, cornice (made, not in the live scene yet) | Sculta | ~20 min | 622 / 155 KB |
+| marble (made, not in the live scene yet) | MaterialCraft | ~40 min, mostly waiting | 370 / 101 KB |
+
+Most gain for the time: Sculta for architecture. Frame time was measured on a busy machine and is not settled.
 
 ### 6.5 Elevation data
 - Scenes: sample the DEM on a grid in the scene's frame, store it as a compact module (persepolis-site/`dem.js`:

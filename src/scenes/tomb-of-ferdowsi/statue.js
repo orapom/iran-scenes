@@ -1,39 +1,24 @@
 // The white marble statue of the poet in its lily pond beside the main walk: the seated figure carved as one surface
-// (./carve.js, meshed from a signed-distance field), on its rough-pitched marble slab, on a low plinth of dark speckled
+// (modelled in Blender from photos, blender/build.py), on its rough-pitched marble slab, on a low plinth of dark speckled
 // granite standing in the water, the pond's coping just behind it. About 1.6 x life: 2.3 m from the slab to the
 // turban's top. By night a small floodlight in the water in front lights it from below and to one side.
-import { Vector3, BoxGeometry, Mesh, Group, MeshStandardMaterial, Float32BufferAttribute, BufferGeometry, BufferAttribute } from 'three';
+import { Vector3, BoxGeometry, Mesh, Group, MeshStandardMaterial, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { rng } from '../../tex.js';
-import { carve } from './carve.js';
+import { load, lod } from './models/load.js';
+import { shared, nightHook } from './context.js';
+
+export const meta = {
+  id: 'tomb-of-ferdowsi/statue', name: { fa: 'مجسمهٔ شاعر', en: 'Statue of the poet' }, kind: 'statue', place: 'tomb-of-ferdowsi',
+  made: 'blender', generator: 'blender/build.py', size: { w: 1.62, d: 2.1, h: 2.8 }, sources: ['NOTES.md'], budget: { tris: 38000 },
+};
 
 export const K = 1.6;   // scale over life size
-// the coarse carving's workers start as soon as this module loads, before the scene's own (main-thread) build, which
-// would otherwise hold up the workers' start for a second
-let EARLY = typeof window !== 'undefined' && !/[?&]still/.test(location.search) ? carve(false, true) : null;
-
-// a rough block: a box subdivided and pushed in and out by noise, edges knocked off, the bottom left flat
-function rough(x0, x1, y0, y1, z0, z1, amp, seed, seg = 6) {
-  const g = new BoxGeometry(x1 - x0, y1 - y0, z1 - z0, seg * 3, Math.max(2, seg), seg * 3); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
-  const p = g.attributes.position, r = rng(seed), ph = [r() * 9, r() * 9, r() * 9];
-  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i) - cx, y = p.getY(i) - cy, z = p.getZ(i) - cz;
-    const side = Math.max(Math.abs(x) / hx, Math.abs(z) / hz) > 0.999, top = y > (y1 - y0) / 2 - 1e-4;
-    const n = Math.sin(x * 31 + ph[0]) * Math.sin(y * 37 + ph[1]) * Math.sin(z * 29 + ph[2]) + 0.6 * Math.sin(x * 71 + z * 63 + y * 41 + ph[1]);
-    // the pitched faces bulge and pit; the top is dressed flat; the upper edge is knocked back a little
-    const k = side && y > -(y1 - y0) / 2 + 1e-4 ? amp * n : 0, edge = side && top ? -amp * 1.2 : 0;
-    const len = Math.hypot(x / hx, z / hz) || 1;
-    p.setXYZ(i, cx + x * (1 + (k + edge) / Math.max(hx, hz) / len), cy + y + (top ? 0.004 * n : 0), cz + z * (1 + (k + edge) / Math.max(hx, hz) / len));
-  }
-  g.deleteAttribute('uv'); g.computeVertexNormals();
-  const ng = g.toNonIndexed(), c = new Float32Array(ng.attributes.position.count * 3).fill(0.96);
-  ng.setAttribute('color', new Float32BufferAttribute(c, 3)); return ng;
-}
+// the model's file is asked for as soon as this module loads
+const EARLY = typeof window !== 'undefined' ? load('statue') : null;
 
 // weathering in world space (grey in the hollows and streaks, darker toward the base), and by night the small
 // floodlight in the water in front of the statue, brightest low, on faces turned to it
-function patch(m, U, key, lampPos, base, granite = false) {
+function patch(m, U, key, lampPos, base, granite = false) {   // the marble's hollows come from the model's occlusion map
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uLamp: U.uLamp, tNoise: { value: U.noise }, uSL: { value: lampPos } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWs; varying vec3 vNs;')
@@ -52,7 +37,7 @@ function patch(m, U, key, lampPos, base, granite = false) {
           diffuseColor.rgb *= clamp(gr, 0.35, 1.5);
           ` : `
           // marble: grey settles in the hollows of the carving (the vertex colour) and in soft streaks down the faces
-          float cav = 1.0 - vColor.r;
+          float cav = 1.0 - texture2D(aoMap, vAoMapUv).r;
           float grey = smoothstep(0.5, 0.78, st.b) * 0.1 + smoothstep(0.55, 0.8, nz.g) * 0.05 + cav * 0.35;
           diffuseColor.rgb *= 1.0 - grey * vec3(0.95, 0.95, 0.9);
           diffuseColor.rgb *= 0.96 + 0.05 * nz.a;
@@ -63,12 +48,13 @@ function patch(m, U, key, lampPos, base, granite = false) {
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
+          vec3 Nw = ${granite ? 'vNs' : 'inverseTransformDirection(normal, viewMatrix)'}; float open = ${granite ? '1.0' : 'mix(0.35, 1.0, texture2D(aoMap, vAoMapUv).r)'};   // the carving's fine relief catches the lamp too
           vec3 Ls = uSL - vWs; float dl = length(Ls); Ls /= dl;
-          float lam = max(dot(vNs, Ls), 0.0);
+          float lam = max(dot(Nw, Ls), 0.0);
           float fall = 1.0 / (1.0 + 0.02 * dl * dl);
           // the main lamp, and the spill of the pond's other floods that leaves no face of the white stone quite dark (c6)
-          float wrap = max(dot(vNs, normalize(vec3(0.0, 0.35, 0.0) + Ls)) * 0.5 + 0.5, 0.0);
-          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.92, 0.8) * uLamp * (3.6 * pow(lam, 1.1) * fall + 0.16 * wrap + 0.06);
+          float wrap = max(dot(Nw, normalize(vec3(0.0, 0.35, 0.0) + Ls)) * 0.5 + 0.5, 0.0);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.92, 0.8) * uLamp * open * (${granite ? '3.6' : '1.9'} * pow(lam, 1.1) * fall + 0.16 * wrap + 0.06);
         }`);
   };
   m.customProgramCacheKey = () => 'tf-statue-' + key;
@@ -97,39 +83,22 @@ export function statue(U, { x, z, wy, yaw, still = false }) {
 
   // the marble: the rough-pitched slab and the figure on it
   const y0 = wy + top;
-  const slab = rough(-0.4 * K, 0.42 * K, 0, 0.1 * K, -0.45 * K, 0.7 * K, 0.025, 77, 6);
-  slab.translate(0, -0.1 * K, 0);
-  const marble = new MeshStandardMaterial({ color: 0xf1eee7, roughness: 0.42, metalness: 0, vertexColors: true });
-  patch(marble, U, 'marble', lampPos, y0);
-  const sm = new Mesh(slab, marble); sm.castShadow = sm.receiveShadow = true;
-  sm.position.set(x, y0 + 0.1 * K, z); sm.rotation.y = yaw; group.add(sm);
-
-  // the figure is carved in workers while the page fades in: first a quick coarse carving (there within the first few
-  // frames), then the fine one replaces it (or at once, fine, for a still)
-  const build = (parts) => {
-    const g = new BufferGeometry();
-    for (const k of ['pos', 'nor', 'col']) {
-      const out = new Float32Array(parts.reduce((s, q) => s + q[k].length, 0)); let o = 0;
-      for (const q of parts) { out.set(q[k], o); o += q[k].length; }
-      g.setAttribute(k === 'pos' ? 'position' : k === 'nor' ? 'normal' : 'color', new BufferAttribute(out, 3));
-    }
-    const I = new Uint32Array(parts.reduce((s, q) => s + q.idx.length, 0)); let o = 0, n = 0;
-    for (const q of parts) { for (let i = 0; i < q.idx.length; i++) I[o++] = q.idx[i] + n; n += q.pos.length / 3; }
-    g.setIndex(new BufferAttribute(I, 1)); g.scale(K, K, K);
-    const m = new Mesh(g, marble); m.castShadow = m.receiveShadow = true;
-    m.position.set(x, y0 + 0.1 * K, z); m.rotation.y = yaw; return m;
-  };
-  let quick = still ? null : (EARLY || carve(false, true)), fine = null, qm = null, fm = null; EARLY = null;
-  const step = (ms = 6) => {
-    if (fm) return true;
-    if (quick && !qm && quick.step(ms)) { qm = build(quick.parts); group.add(qm); quick = null; }
-    if (!fine && (still || qm)) fine = carve(!!still);
-    if (!fine || !fine.step(ms)) return false;
-    fm = build(fine.parts); group.add(fm);
-    // the coarse carving stays as the figure's stand-in in the pond's soft mirror (the fine one is ~6x the triangles)
-    if (qm) { qm.visible = false; qm.castShadow = false; mirror.fine = fm; mirror.coarse = qm; }
-    return true;
-  };
   const mirror = { fine: null, coarse: null };
+  let ready = false, shown = false;
+  (EARLY || load('statue')).then(async (M) => {
+    const src = await M.material('statue');
+    const marble = new MeshStandardMaterial({ color: 0xe9e4da, roughness: 0.46, metalness: 0, normalMap: src.normalMap, aoMap: src.aoMap });
+    marble.normalMap.anisotropy = marble.aoMap.anisotropy = 8;
+    patch(marble, U, 'marble', lampPos, y0);
+    // the full model within 14 m, the light one beyond (it carries the same normal map) and in the pond's soft mirror
+    const l = lod(M.meshes.statue_lod0, M.meshes.statue_lod1, marble, 14);
+    l.scale.setScalar(K); l.position.set(x, y0 + 0.1 * K, z); l.rotation.y = yaw; group.add(l); ready = true;
+    if (still) document.dispatchEvent(new Event('visibilitychange'));   // reduced motion draws one picture: draw it again with the statue in it
+  });
+  // true once the statue stands (the scene then redraws its shadows)
+  const step = () => { if (!ready || shown) return shown; shown = true; return true; };
   return { group, mirror, lampPos, height: y0 + 0.1 * K + 1.44 * K, step };
 }
+
+// the statue alone, for the part viewer
+export function build(ctx) { const S = shared(ctx), ST = statue(S.U, { x: 0, z: 0, wy: 0, yaw: 0, still: !!ctx.STILL }); ST.group.userData.applyColors = nightHook(S); return ST.group; }

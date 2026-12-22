@@ -9,3 +9,7 @@ places/*/refs/*
 
 # scratch for the work tools (shots, prompts, queue, run output): never committed
 .work/
+
+# Python cache files
+__pycache__/
+*.pyc

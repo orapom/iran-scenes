@@ -45,7 +45,7 @@ The site's plan is in `plan.js`; everything is placed from it.
 | garden, beds, long pool, basins, wall | `garden.js`, `paving.js`, `hedge.js` | patterned plaza, scalloped beds, walks, lawns, fence |
 | fountain heads, lamps | `fountain.js`, `lamps.js` | instanced |
 | lily ponds, water | `pond.js`, `water.js` | chamfered basins, lilies; planar mirrors that take turns |
-| statue | `statue.js`, `carve.js` | the seated poet as one signed-distance carving meshed in workers |
+| statue | `statue.js`, `blender/`, `models/` | the seated poet, modelled in Blender from photos (`blender/build.py`), packed by `models/pack.py`; a light version for phones and beyond 14 m |
 | trees | `trees.js` | leaf-card crowns, drawn by 45 m squares |
 | visitors | `visitors.js` | from `src/lib/people.js` |
 | site map | `sitemap.js` | the whole garden and the hall, 45 areas |
@@ -67,7 +67,7 @@ Inside, the lamps, the chandelier and the lit reliefs burn day and night; only t
 - The hall's column grid and the depth of the outer ring are read from three photos (grade C); no plan was found.
 - The reliefs follow the photos' subjects, not the real carvings line for line; which scene is on which side wall is
   not known. The verse tablet and the gravestone's inscription are left plain (not legible in the photos).
-- The statue's likeness: a new model is being made in a separate trial; face, turban and folds are still simpler.
+- The statue: the right hand's fingers are not cleanly parted, the lips are closed and the robe's lower hem is simpler than the real one.
 - The plinth band (a prose record naming people) is left as a plain band; the statue's name plate too.
 - The marble is one pale stone; the real one shows more warm and grey blocks close by (r074, r139).
 - The sky is hung as for a view to the south-south-west (see the comment in the scene) so that the sun and the moon stay

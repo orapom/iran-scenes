@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the statue modelled in Blender
+- **Changed:** the statue is now a Blender model shaped from photos (face, turban, shawl, folds, book, pitched base) with
+  baked normal and occlusion maps; it replaces the carving done in the browser (`carve.js`, removed).
+- **Reviewed by:** the orchestrator, beside a front photo, day and night. Codex: not run for this change.
+- **Left:** the right hand's fingers, the lips, the robe's lower hem; frame time on a quiet machine.
+
 ## 2026-12-22: the true plan, walkable, and the hall under the terrace
 - **Changed:** the whole site rebuilt to its real plan (OpenStreetMap and a satellite view, checked on three aerials): the
   long pool 13.7 m wide instead of 28, the terrace 29 m square with stairs on all four sides instead of 38 m with one,
