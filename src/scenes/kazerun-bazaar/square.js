@@ -47,7 +47,7 @@ function mosqueFront(B) {   // along the south-west side, north of the street to
 
 // what stands on the pavement by the mouth, in the mouth's own frame (x right, z towards the viewer), after koj-3
 export function wares(M, old) {
-  const g = new Group(), B = new Bufs(), r = rng(21), ALU = [0.47, 0.475, 0.48], CO = [0.5, 0.17, 0.075], TIN = [0.42, 0.41, 0.385], c = old ? CO : ALU, c2 = old ? TIN : ALU;
+  const g = new Group(), B = new Bufs(), r = rng(21), ALU = [0.68, 0.685, 0.69], CO = [0.5, 0.17, 0.075], TIN = [0.42, 0.41, 0.385], c = old ? CO : ALU, c2 = old ? TIN : ALU;
   pot(B, 2.95, 0, 1.75, 0.46, 0.44, c, true); pot(B, 2.93, 0.47, 1.75, 0.34, 0.34, c2, true); pot(B, 2.75, 0, 1.0, 0.31, 0.32, c2); pot(B, 2.76, 0.34, 1.0, 0.26, 0.28, c); pot(B, 2.75, 0.64, 1.0, 0.19, 0.2, c2);
   stack(B, 2.25, 0.55, 0.22, 5, r, 0, c); stack(B, 1.85, 0.28, 0.16, 5, r, 0, c2); stack(B, 2.2, 1.35, 0.19, 2, r, 0, c); pot(B, 1.95, 0, 0.9, 0.15, 0.17, c2);
   dish(B, 3.75, 0.36, 0.42, 0.38, 0.3, 0, c2);

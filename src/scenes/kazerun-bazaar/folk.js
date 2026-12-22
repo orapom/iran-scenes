@@ -9,7 +9,7 @@ export const meta = {
   id: 'kazerun-bazaar/people', name: { fa: 'مردم بازار', en: 'People of the bazaar' }, kind: 'person', place: 'kazerun-bazaar', made: 'code',
   size: { w: 28, d: 18, h: 1.8 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 200000 },
 };
-const TODAY = { chador: 0.27, manteau: 0.24, shirt: 0.24, tshirt: 0.09, jacket: 0.06, boy: 0.04, girlScarf: 0, robe: 0.01 }, OLD = { robe: 0.5, chador: 0.2, boyLong: 0.08, coat: 0.12 };
+const TODAY = { chador: 0.27, manteau: 0.24, shirt: 0.24, tshirt: 0.09, jacket: 0.06, boy: 0.04, girlScarf: 0, robe: 0.01 }, OLD = { robe: 0.58, chador: 0.2, coat: 0.12 };
 const pickMix = (r, m) => { let k = r() * Object.values(m).reduce((a, b) => a + b, 0); for (const [n, w] of Object.entries(m)) { k -= w; if (k <= 0) return n; } return 'shirt'; };
 
 export function folk(ctx, shops, old, camera) {
@@ -20,7 +20,7 @@ export function folk(ctx, shops, old, camera) {
   }
   for (const s of shops) {   // the shopkeeper; now and then someone looking at the goods
     const f = s.f, P = (a, b) => [f.x + f.R[0] * a - f.out[0] * b, f.z + f.R[1] * a - f.out[1] * b], k = r();
-    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, 1.75 + r() * 0.7); still.push({ x: p[0], y: s.sill, z: p[1], rot: s.yaw + (r() - 0.5), pose: r() < 0.15 ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
+    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : 1.75 + r() * 0.7); still.push({ x: p[0], y: s.sill, z: p[1], rot: s.yaw + (r() - 0.5), pose: r() < 0.15 ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
     if (r() < 0.22) { const p = P((r() - 0.5) * 0.7, -1.25); if (s.f.lane !== 'square') still.push({ x: p[0], y: 0, z: p[1], rot: s.yaw + Math.PI + (r() - 0.5) * 0.6, pose: 'stand', outfit: pickMix(r, mix) }); }
   }
   const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };

@@ -16,7 +16,7 @@ import { oldTown } from './kazerun-bazaar/old-town.js';
 import { land } from './kazerun-bazaar/land.js';
 import { trees } from './kazerun-bazaar/trees.js';
 import { goods } from './kazerun-bazaar/goods/index.js';
-import { mosqueAt } from './kazerun-bazaar/mosque.js';
+import { mosqueAt, MOSQUE } from './kazerun-bazaar/mosque.js';
 import { folk } from './kazerun-bazaar/folk.js';
 import { goodsBoxes } from './kazerun-bazaar/colliders.js';
 import { lampsOn } from '../lib/sky.js';
@@ -46,6 +46,7 @@ function build(ctx) {
   lap('streets'); const H = houses(M, old); lap('houses'); const L = land(M, old); lap('land'); const W = wares(M, old), O = old ? oldTown(M) : null, Mq = old ? null : mosqueAt(M, renderer);
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots]; if (!old) for (let i = 0; i < 7; i++) { const a = i * 0.898, k = ROUND.r * 0.4; spots.push([ROUND.c[0] + Math.cos(a) * k, ROUND.c[1] + Math.sin(a) * k, 'orange', 1.9]); }
+  if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
   const T = trees(M, spots); lap('trees'); const GD = goods(M, open, old); lap('goods'); const box = goodsBoxes(open), people = folk(ctx, open, old, VIEW.pos);
   root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O); if (Mq) root.add(Mq); scene.add(root, ...people.groups);
 

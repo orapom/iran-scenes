@@ -6,7 +6,12 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Changed:** the mosque on the west side of Shohada Square built from its three photos: tiled portal with its muqarnas hood, wings with lattice
   windows, turquoise doors, brick gallery, court, the unfinished minarets; open to walk into as far as the court; on the site map. The sheets of
   tile are painted when the visitor first comes near.
-- **Left:** lettering (unconfirmed), prayer hall, a truer muqarnas.
+- **Reviewed by:** an independent Opus 5.6 review (`reviews/2026-12-22-opus-pass2.md`), 5.5/10 before the fixes below. Codex: unavailable.
+- **Fixed after it:** muqarnas with hanging clusters and three recesses, clean corners; a connected lattice; deeper cobalt, larger scrolls, a finer star
+  net; paving, bench and trees before the mosque; lamps that fall off up its face; real goods to 46 m in the lane seen through the mouth, so no plain blocks at the end of the lane;
+  satin metal; the square's tiles redrawn as lobed diagonals; no blue trousers in the 1920s; map height; notes on what is inferred.
+- **Left from it:** denser goods, rough timber and larger pavers in the metal-roofed lanes; thicker ribs and rounder light holes in the whitewashed vaults;
+  stronger shop light on the ground at night; the lettering (unconfirmed); the prayer hall; the muqarnas is still simpler than the real one.
 
 ## 2026-12-22: second pass, the opening view
 - **Changed:** checked against `koj-3` and `ava-6`: one great pan on a hook in place of the discs hung on the walls; walls with cracks, cement

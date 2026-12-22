@@ -46,9 +46,9 @@ function textures() {
   const tile = (kind) => draw((u, v) => {   // 300 mm maroon and cream tiles: petals (com-kazerun-bazaar-1) or scallops (koj-3, negah-8)
     const N = 4, tu = u * N, tv = v * N, a = tu - Math.floor(tu), b = tv - Math.floor(tv), id = n256(Math.floor(tu) * 3 + 1, Math.floor(tv) * 5 + 2), g = n256(u * 256, v * 256), wear = f(n8, u, v, 8, 5); let red;
     if (kind === 'petal') { const p = (x, y) => Math.hypot(x, y) < 1 && Math.hypot(x - 1, y - 1) < 1; const flip = (Math.floor(tu) + Math.floor(tv)) % 2; red = flip ? p(a, b) && Math.abs(a - b) < 0.86 && Math.hypot(a, b) > 0.32 && Math.hypot(1 - a, 1 - b) > 0.32 : p(1 - a, b) && Math.hypot(1 - a, b) > 0.32 && Math.hypot(a, 1 - b) > 0.32; }
-    else { const lobe = Math.abs(Math.sin((a + 0.12) * Math.PI * 2)), y = b - 0.5 - 0.13 * Math.sin((a + 0.12) * Math.PI * 2); red = Math.abs(y) < 0.16 + 0.13 * Math.pow(lobe, 0.55); }
-    let c = red ? (kind === 'petal' ? [146, 84, 84] : [160, 120, 118]) : [204, 197, 184]; c = mix3(c, [178, 164, 154], 0.1 + 0.42 * smooth(0.42, 0.66, wear)); const k = 0.9 + 0.1 * id - 0.06 * g, j = Math.min(a, b, 1 - a, 1 - b); if (j < 0.018) return [138, 128, 116, 0]; return [c[0] * k, c[1] * k, c[2] * k, 0.5 + 0.05 * g];
-  }, 1.2, 1.2);
+    else { const t = (a - b + 1) / 2, e = (a + b - 1) * 0.707; red = e < -0.02 + 0.15 * Math.pow(Math.abs(Math.sin(t * Math.PI * 3)), 0.6) * Math.sin(Math.PI * Math.min(1, t * 1.02)) && !(e < -0.5 && t > 0.4); }   // each tile parted corner to corner by three lobes
+    let c = red ? (kind === 'petal' ? [146, 84, 84] : [160, 126, 127]) : [203, 195, 182]; c = mix3(c, [178, 164, 154], 0.1 + 0.42 * smooth(0.42, 0.66, wear)); const k = 0.9 + 0.1 * id - 0.06 * g, j = Math.min(a, b, 1 - a, 1 - b); if (j < 0.018) return [138, 128, 116, 0]; return [c[0] * k, c[1] * k, c[2] * k, 0.5 + 0.05 * g];
+  }, kind === 'petal' ? 1.2 : 1.6, 1.2);
   T.petal = tile('petal'); T.scallop = tile('scallop');
   T.shutter = draw((u, v) => { const r = v * 16 - Math.floor(v * 16), h = Math.pow(Math.sin(r * Math.PI), 0.6), w = f(n8, u, v, 8, 5), g = f(n64, u, v * 0.2, 64, 2), k = 0.72 + 0.28 * h, rust = smooth(0.66, 0.8, w * 0.7 + g * 0.3); const c = mix3([222, 222, 216], [150, 112, 82], rust * 0.7); return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1.28, 2.4);
   T.sheet = draw((u, v) => { const h = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 13), a = f(n8, u, v, 8, 5), s = f(n64, u, v * 0.12, 64, 3); let c = mix3([176, 180, 172], [196, 190, 170], a); c = mix3(c, [128, 98, 74], 0.75 * smooth(0.56, 0.74, a * 0.55 + s * 0.45)); const k = 0.82 + 0.18 * h; return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1, 3);
@@ -61,7 +61,7 @@ function textures() {
   T.earth = draw((u, v) => { const a = f(n8, u, v, 8, 6), g = n256(u * 256, v * 256), p = f(n64, u, v, 64, 2); let c = mix3([186, 164, 130], [154, 132, 102], a); if (p > 0.72) c = mix3(c, [120, 108, 90], 0.6); const k = 0.94 + 0.1 * g; return [c[0] * k, c[1] * k, c[2] * k, a * 0.6 + p * 0.5]; }, 5, 3);
   T.asphalt = draw((u, v) => { const g = n256(u * 256, v * 256), a = f(n8, u, v, 8, 5), k = 84 + 24 * g + 12 * (a - 0.5); return [k, k * 0.99, k * 0.97, g]; }, 4, 1);
   T.weave = draw((u, v) => { const a = Math.sin(u * 402) * Math.sin(v * 402), g = f(n16, u, v, 16, 3), k = 226 + 14 * a + 20 * (g - 0.5); return [k, k, k, a * 0.5 + 0.5]; }, 0.6, 0.8);
-  T.brush = draw((u, v) => { const ring = at(F64, 0.3, v * 0.7), d = f(n16, u, v), s = at(F64, u, v * 0.1), k = 0.87 + 0.12 * ring + 0.08 * s - 0.09 * smooth(0.45, 0.75, d); const c = 235 * Math.min(1, k); return [c, c, c * 0.99, d * 0.9 + ring * 0.12]; }, 0.7, 1.1);   // spun and knocked about: rings, dents, dull patches
+  T.brush = draw((u, v) => { const ring = at(F64, 0.3, v * 0.7), d = f(n16, u, v), s = at(F64, u, v * 0.1), k = 0.92 + 0.07 * ring + 0.02 * s - 0.02 * smooth(0.45, 0.75, d); const c = 235 * Math.min(1, k); return [c, c, c * 0.99, d * 0.22 + ring * 0.12]; }, 0.7, 1.1);   // spun and knocked about: rings, dents, dull patches
   T.sign = draw((u, v) => { const a = f(n8, u, v), s = at(F64, u, v * 0.08), k = 0.86 + 0.18 * a - 0.3 * smooth(0.55, 0.75, s) * 0.8; let c = [250 * k, 248 * k, 242 * k]; c = mix3(c, [120, 84, 58], 0.8 * smooth(0.66, 0.74, a * 0.6 + s * 0.4)); return [...c, 0.5]; }, 2.6, 0);
   {   // cracks (r), broad noise (g), drips (b)
     const n = S, c = document.createElement('canvas'), x = c.getContext('2d'), im = x.createImageData(n, n), G = 7, rr2 = rng(23), pt = Array.from({ length: G * G }, () => [rr2(), rr2()]); c.width = c.height = n;
@@ -91,7 +91,7 @@ const EXTRA = {
     diffuseColor.rgb *= 0.84 + 0.24 * h; if (h > 0.982) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.245, 0.225) * (0.7 + 0.6 * w2.g), 0.9);   // a tile gone, filled with cement
     float edge = (1.0 - smoothstep(0.7, 0.96, vLit.x + (w2.g - 0.5) * 0.3)) * step(0.62, vLit.x);   // in the roofed lanes the light says nothing of the walls
     diffuseColor.rgb = mix(diffuseColor.rgb, dust * (0.75 + 0.5 * w2.g), clamp(0.55 * smoothstep(0.46, 0.66, w1.g) + 0.75 * edge, 0.0, 0.85));
-    diffuseColor.rgb *= 1.0 - 0.3 * smoothstep(0.6, 0.68, w2.g) - 0.3 * w2.r * step(0.5, h); }`,
+    diffuseColor.rgb *= 1.0 - 0.14 * smoothstep(0.58, 0.74, w2.g) - 0.3 * w2.r * step(0.5, h); }`,
 };
 export function patch(m, hole, fine, worn, extra) {   // fine: the map's mean brightness, for grain seen close to
   if (fine) m.userData.fine = fine;

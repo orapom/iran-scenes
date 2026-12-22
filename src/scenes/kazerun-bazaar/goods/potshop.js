@@ -7,7 +7,7 @@ export const meta = {
   id: 'kazerun-bazaar/potshop', name: { fa: 'دکان میدان مسگرها', en: "Shop on the coppersmiths' square" }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
   size: { w: 2.6, d: 5, h: 2.6 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 30000 },
 };
-const ALU = [0.56, 0.565, 0.57], DULL = [0.3, 0.3, 0.3], WOOD = [0.42, 0.27, 0.14], IRON = [0.03, 0.03, 0.032];
+const ALU = [0.74, 0.745, 0.75], DULL = [0.46, 0.46, 0.455], WOOD = [0.42, 0.27, 0.14], IRON = [0.03, 0.03, 0.032];
 export function kettle(B, x, y, z, s, c = ALU) {
   turned(B, 'metal', x, y, z, [[0.02, 0], [0.12, 0], [0.13, 0.05], [0.115, 0.13], [0.07, 0.17], [0.065, 0.18], [0.03, 0.2], [0.012, 0.21], [0.014, 0.235], [0.002, 0.24]].map(([a, b]) => [a * s, b * s]), c, 14); const m = B.of('metal'), o = { col: c, ...at(z) };
   m.bar([x + 0.1 * s, y + 0.07 * s, z], [x + 0.2 * s, y + 0.16 * s, z], 0.03 * s, o); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI, b = (i + 1) / 5 * Math.PI; B.of('paint').bar([x - Math.cos(a) * 0.09 * s, y + (0.15 + Math.sin(a) * 0.13) * s, z], [x - Math.cos(b) * 0.09 * s, y + (0.15 + Math.sin(b) * 0.13) * s, z], 0.014, { ...o, col: IRON }); }
@@ -21,7 +21,7 @@ export function stock(B, r) {
   // the rack on one side of the doorway
   for (const x of [0.12, 1.16]) for (const z of [-0.42, -0.86]) p.bar([F * x, 0.16, z], [F * x, 2.2, z], 0.035, rk);
   for (const y of [0.3, 0.72, 1.12, 1.62]) p.box(F * 0.64, y, -0.64, 1.06, 0.025, 0.46, { ...rk, skip: '' });
-  for (let i = 0; i < 4; i++) stack(B, F * (0.24 + i * 0.26), -0.6 - (i % 2) * 0.1, 0.115 + r() * 0.02, 4 + Math.floor(r() * 3), () => 0.1 + r() * 0.3, 1.645, i % 3 ? ALU : DULL);
+  for (let i = 2; i < 4; i++) stack(B, F * (0.24 + i * 0.26), -0.6 - (i % 2) * 0.1, 0.115 + r() * 0.02, 4 + Math.floor(r() * 3), () => 0.1 + r() * 0.3, 1.645, i % 3 ? ALU : DULL);
   pot(B, F * 0.32, 1.145, -0.62, 0.14, 0.13, ALU); sieve(B, F * 0.68, 1.145, -0.52, 0.16); kettle(B, F * 0.98, 1.145, -0.6, 1);
   for (let i = 0; i < 16; i++) p.bar([F * 0.14, 0.76 + r() * 0.16, -0.46 - r() * 0.3], [F * 1.14, 0.76 + r() * 0.16, -0.46 - r() * 0.3], 0.022, { col: i % 3 ? [0.32, 0.42, 0.5] : [0.62, 0.62, 0.6], ...at(-0.6) });
   for (let i = 0; i < 3; i++) pack(B, F * (0.3 + i * 0.33), 0.325, -0.62, 0.3, 0.24 + r() * 0.1, 0.34, Math.floor(r() * 4), { yaw: (r() - 0.5) * 0.2 });

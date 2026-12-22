@@ -15,7 +15,7 @@ const UP = new Vector3(0, 1, 0);
 export function goods(M, shops, old, { near = 26, far = 120, variants = 2 } = {}) {
   const group = new Group(), T = old ? OLD : TODAY, sets = {}, r = rng(77); group.name = 'goods';
   for (const s of shops) { const sq = !old && s.f.lane === 'square'; s.key = `${sq ? 'potshop' : s.trade || s.f.trade}/${s.f.seed % (sq ? 5 : variants)}`; if (!T[s.key.split('/')[0]]) continue; (sets[s.key] ||= []).push(s); const q = new Quaternion().setFromAxisAngle(UP, s.yaw), k = Math.min(1.15, s.w / 2.5); s.m = new Matrix4().compose(new Vector3(s.f.x, 0, s.f.z), q, new Vector3(k, s.top < 2.4 ? 0.86 : 1, s.D / 4.4)); }
-  const parts = [], capNear = 16;
+  const parts = [], capNear = 22;
   for (const [key, list] of Object.entries(sets)) {
     const [t, v] = key.split('/'), B = new Bufs(), F = new Bufs(), g = new Group(), h = new Group();
     T[t].stock(B, rng(11 + v * 17), old); if (t === 'potshop') for (const b of Object.values(B.b)) for (let i = 1; i < b.l.length; i += 2) b.l[i] = Math.min(0.92, b.l[i]);   // no lamps by day in these
@@ -30,7 +30,7 @@ export function goods(M, shops, old, { near = 26, far = 120, variants = 2 } = {}
     if (last.distanceToSquared(cam) < 4) return false; last.copy(cam);
     for (const p of parts) {
       const d = p.list.map((s) => [Math.hypot(s.f.x - cam.x, s.f.z - cam.z, cam.y > 6 ? cam.y : 0), s]).filter((x) => x[0] < far).sort((a, b) => a[0] - b[0]); let n = 0, k = 0;
-      for (const [q, s] of d) { if (q < near && n < capNear) { for (const m of p.near) m.setMatrixAt(n, s.m); n++; } else { for (const m of p.far) m.setMatrixAt(k, s.m); k++; } }
+      for (const [q, s] of d) { if (q < (s.f.lane === 'main-3' ? 46 : near) && n < capNear) { for (const m of p.near) m.setMatrixAt(n, s.m); n++; } else { for (const m of p.far) m.setMatrixAt(k, s.m); k++; } }
       for (const m of p.near) { m.count = n; m.instanceMatrix.needsUpdate = true; } for (const m of p.far) { m.count = k; m.instanceMatrix.needsUpdate = true; }
     }
     return true;

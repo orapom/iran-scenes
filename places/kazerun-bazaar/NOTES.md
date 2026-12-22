@@ -82,7 +82,7 @@ On the west side of Shohada Square. Front line and depth traced on the satellite
 | Foot | white marble under the portal (1.25 m), dark stone with pale engraved panels under the wings (1.1 m) | photo 1 |
 | Tiles | navy lettered band round the portal, turquoise spandrels, cream glazed-brick edges, a twisted turquoise rope round the arches, white vases at the foot of the bands; wings in a pale ten-pointed star net with turquoise and orange | photos 1-3 |
 | Muqarnas | navy and white cells in turquoise ribs, a star at the crown | photos 2, 3 |
-| Doors | turquoise steel, two leaves, star lattice above, a panel below; a smaller door in each side wall | photos 2, 3 |
-| Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays | photo 1 |
+| Doors | turquoise steel, two leaves, star lattice above, a panel below; a smaller door in the left side wall (the one in the right wall is inferred, not seen) | photos 2, 3 |
+| Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays; taken as 14.2 m and 16.6 m high | photo 1, estimate |
 | Behind | gallery of bare yellow brick under steel joists; an arched opening to a court; across it a tiled front with a navy band and arches | photos 1, 2, through the lattices |
 | Lettering | not read with certainty: not reproduced | - |
