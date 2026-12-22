@@ -99,8 +99,11 @@ parallel: if it blocks you, say so and go on with another part. Your own scene's
   what was added and what is still missing. Existing scenes become walkable and grow to the whole place pass by pass.
 - The old one-view Persepolis scene (`persepolis`) is removed; /persepolis/ now opens persepolis-site.
 
-### Codex review every pass (owner, 22 Dec 2026)
-Every pass of every scene starts with a Codex review of the latest version, model gpt-6.3-astra (`tools/work/codex-review.sh <id>`), checked against the photos. If Codex is unavailable, skip it and note "Codex: unavailable" in the CHANGELOG; the next pass must try again.
+### An independent Opus review every pass (owner, 23 Dec 2026; replaces "Codex review every pass")
+Every pass of every scene starts with a review of the latest version by an Opus 5.6 worker that did not build it: fresh day and night
+frames, desktop and phone, and close views in explore mode, beside the best reference photos; a score (realism and accuracy, 0-10) and
+at most 8 findings, worst first, each against a named photo, saved in `places/<id>/reviews/<date>-opus.md`. That review is enough. A Codex
+review is not needed any more: optional, never waited for, and its absence need not be noted.
 
 ### Publish as you go (owner, 22 Dec 2026, binding on every session)
 Everything goes live as soon as it is made: each part, each pass, each shared-library change. After a part builds and

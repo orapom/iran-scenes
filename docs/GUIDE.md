@@ -76,7 +76,7 @@ would show them. Detail and realism are the point. Look at the reference photos 
 - **Each pass leaves the place more accurate, more detailed and more complete** than the last, and its CHANGELOG says
   what was added and what is still missing.
 - **Publish as you go**: each checked part and pass goes live at once (chapter 13).
-- **Codex review at the start of every pass** (chapter 12).
+- **An independent Opus review at the start of every pass** (chapter 12); Codex is not needed.
 
 ---
 
@@ -550,15 +550,14 @@ CLAUDE.md into the console, `await snap()`, then take the screenshot.
 
 Every pass leaves the place more accurate, more detailed and more complete. A pass runs in this order:
 
-1. **Codex review of the latest version.** `CODEX_MODEL=gpt-6.3-astra zsh tools/work/codex-review.sh <id>`
-   (`ERAS="today complete"` for a scene with eras; `CODEX_BIN=<path>` if `codex` is not on PATH). It builds, shoots
-   day/night × desktop/phone, has Codex compare them with `places/<id>/refs/` read-only, and writes
-   `places/<id>/reviews/<date>-codex.md` (scores, at most 8 findings worst first, facts, what to keep). If Codex is
-   unavailable (usage limit, error), skip it, write "Codex: unavailable" in the log and the CHANGELOG, and the next
-   pass must try again.
+1. **Independent Opus review of the latest version** (owner, 23 Dec 2026). An Opus 5.6 worker that did not build it takes fresh frames
+   (`tools/work/shot.mjs`: day/night, desktop/phone, close views in explore mode, each era), compares them with `places/<id>/refs/`
+   read-only, and writes `places/<id>/reviews/<date>-opus.md`: realism and accuracy 0-10, at most 8 findings worst first, each against a
+   named photo, facts, what to keep. This is enough. Codex is optional and never waited for
+   (`CODEX_MODEL=gpt-6.3-astra zsh tools/work/codex-review.sh <id>`, `ERAS="today complete"` for eras).
 2. **Your own review against the photos.** Put your day and night frames beside the best reference photos from the same
    viewpoint and list the **10 biggest differences** in proportion, material, colour, light and foreground, worst
-   first, each against a named photo. Weigh them with Codex's findings.
+   first, each against a named photo. Weigh them with the independent review's findings.
 3. **Fix**, in the four layers, logging each with the crops you compared:
    1. **Shape**: a table of at least 12 measured items beside the same items in your scene; anything over 5 % off is
       fixed or explained. Real values in NOTES.md.
@@ -673,7 +672,7 @@ Several sessions and workers edit the same clone at once, each on its own scene.
 - [ ] Published at once with `publish-part.sh` (or listed for the orchestrator).
 
 ### Each pass
-- [ ] Codex review of the latest version (gpt-6.3-astra), or "Codex: unavailable" recorded.
+- [ ] Independent Opus 5.6 review of the latest version saved in `reviews/`.
 - [ ] Own 10 biggest differences against named photos.
 - [ ] Shape, parts, texture, light and life; nine-part crop comparison until nothing looks computer-made.
 - [ ] None of the typical rejections left.
