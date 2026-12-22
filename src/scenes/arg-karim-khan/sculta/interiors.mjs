@@ -208,14 +208,14 @@ export function interiors(kit) {
       const x=s*(6.3+(j+.5)*30.1/6);
       if(s===1&&j===5) continue;
       p('bay',x,0,0,0,30.1/28.8); p('spandrel',x,0,0,0,30.1/28.8);
-      b('brick',x,.89,0,5.02,.4,8.58);
+      b('courtInfill',x,.89,0,5.02,.4,8.58);
     }
     b('sand',s*21.35,.18,8.8,30.1,.35,.46);
-    b('brick',s*4.1,.33,0,4.43,.65,8.64);
+    b('courtInfill',s*4.1,.33,0,4.43,.65,8.64);
     b('brick',s*4.1,12.22,0,4.43,.76,8.64);
-    b('brick',s*2.07,.76,0,.4,.44,8.64);
+    b('courtInfill',s*2.07,.76,0,.4,.44,8.64);
   }
-  b('brick',0,.31,3.14,3.8,.69,5.5);
+  b('courtInfill',0,.31,3.14,3.8,.69,5.5);
   // The inward-facing portal reads as three blind arches above a
   // much smaller open doorway seen at the head of the watercourse.
   part('gateSpandrel','courtBrick',cut(box(12.6,.22,8.38),

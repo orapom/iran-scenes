@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 01r
+- Changed: courtyard brick warmed to the honey-buff of the photos, one brick on all four ranges
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-01r.md
+
 ## 2026-12-22: build step 02
 - Changed: carved wooden eaves on all four courtyard ranges
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

@@ -13,7 +13,8 @@ export const meta = {
 
 // Bricks about 0.21 x 0.05 m with 0.016 m joints: 19 bricks and 60 courses per 4 m.
 const S = 1024, M = 4;
-const BASE = [206, 172, 127], MORTAR = [226, 210, 184];
+// Honey-buff bricks and warm lime joints, close in tone, so the wall reads as one buff surface from the garden.
+const BASE = [212, 172, 121], MORTAR = [225, 199, 158];
 
 function draw(chevron, seed) {
   const r = rng(seed), n = noise2(seed, 32);
@@ -21,7 +22,7 @@ function draw(chevron, seed) {
   const height = new Float32Array(S * S), shades = new Map();
   const shade = (i, j) => {
     const k = i * 4099 + j;
-    if (!shades.has(k)) shades.set(k, [(r() - .5) * .2, r() - .5]);
+    if (!shades.has(k)) shades.set(k, [(r() - .5) * .15, r() - .5]);
     return shades.get(k);
   };
   // Straight courses, or columns 0.115 m wide whose bricks lean 45 degrees one way and then the other.
@@ -64,6 +65,12 @@ function draw(chevron, seed) {
 
 export function courtBrick(chevron = false) {
   return new MeshStandardMaterial({ roughness: 1, ...draw(chevron, chevron ? 733 : 731) });
+}
+
+// The infill of the east range's blind arches (finish `courtInfill`): the same brick, only a little darker in its
+// recess (r0328).
+export function courtInfill(brick) {
+  return new MeshStandardMaterial({ roughness: 1, map: brick.map, normalMap: brick.normalMap, color: 0xe8dff4 });
 }
 
 export function build() { return courtBrick(false); }

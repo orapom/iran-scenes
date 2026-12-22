@@ -7,7 +7,7 @@ import { masonry } from './materials/masonry.js';
 import { limewash } from './materials/limewash.js';
 import { limePlaster } from './materials/lime-plaster.js';
 import { dadoStone } from './materials/dado-stone.js';
-import { courtBrick } from './materials/court-brick.js';
+import { courtBrick, courtInfill } from './materials/court-brick.js';
 
 // Citrus bark: dark grey-brown with fine vertical fissures and paler patches.
 function barkTexture() {
@@ -186,6 +186,7 @@ export function surfaces(night) {
     brass:mat({color:0xe2cf9f,metalness:.21,roughness:.28}), pot:mat({color:0xbd6e43}),
     turf:mat({map:landscape(false),color:0x728c3e})
   };
+  M.courtInfill=courtInfill(M.courtBrick);
   for (const [k,m] of Object.entries(M)){
     m.name=k;
     if(['sash','sky','glass','water','foliage','turf','sheet','asphalt'].includes(k)) continue;
