@@ -22,6 +22,10 @@ import * as crystal from './crystal.js';
 import * as furnish from './furnish.js';
 import * as southHall from './south-hall.js';
 import * as pilgrims from './pilgrims.js';
+import * as stairs from './stairs.js';
+import * as rooms from './rooms.js';
+import * as seminary from './seminary.js';
+import * as library from './library.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
 const cost = (ms) => ({ ms, how: "in the whole scene's set view, shown minus hidden, day, 1280x800 dpr 2, a shared machine under load", date: '2026-12-22' });
@@ -34,7 +38,7 @@ export const PARTS = [
   part(minarets, 'minarets', { fa: 'دو گلدستهٔ کاشی‌کاری با مأذنهٔ طلایی.', en: 'The two tiled minarets with their gilded balconies.' }, { centre: [0, 15, 12], size: [33.2, 30, 5.1] }, ['court'], ['minarets'], 0.7),
   part(dome, 'dome', { fa: 'گنبد آجرکاشی، ساقه و پایهٔ هشت‌ضلعی.', en: 'The dome of glazed brick, its drum and eight-sided base.' }, { centre: [0, 23, 0], size: [12.5, 22, 12.5] }, ['hall'], ['the-dome'], 0.5),
   part(hall, 'hall', { fa: 'نمای بیرونی شبستان‌های بزرگ پشت حرم و بام‌ها.', en: 'The great halls behind the shrine from outside, and the roofs.' }, { centre: [0, 13, -39], size: [56, 26.3, 102] }, ['court'], ['the-halls'], 0.9),
-  part(buildings, 'buildings', { fa: 'مسجد گوشهٔ صحن، برج ساعت و مدرسهٔ قدیمی.', en: "The court's corner mosque, the clock tower and the old seminary." }, { centre: [-4, 11.5, 8], size: [118, 23.1, 57] }, ['court'], ['round-the-court'], 0.2),
+  part(buildings, 'buildings', { fa: 'مسجد گوشهٔ صحن با درهای چوبی مشبک، برج ساعت و ساختمان شرقی.', en: "The court's corner mosque with its latticed doors, the clock tower and the east building." }, { centre: [12, 12, 29], size: [86, 24, 16] }, ['court'], ['round-the-court'], 0.2),
   part(roofline, 'roofline', { fa: 'نوشتهٔ سلام و ریسهٔ چراغ‌ها.', en: 'The greeting in red letters and the strings of lamps.' }, { centre: [0, 21, 6], size: [26, 19, 14] }, ['front', 'dome', 'minarets'], ['over-the-roof'], 0.2),
   part(palms, 'palms', { fa: 'نخل‌های گلدانی، سرو و کاج و گلدان‌ها.', en: 'Palms in tubs, cypresses, pines and urns.' }, { centre: [0, 5, 20], size: [120, 11, 180] }, ['court'], ['the-square'], 0.4),
   part(visitors, 'visitors', { fa: 'زائران صحن و میدان.', en: 'Visitors in the court and the square.' }, { centre: [2, 0.9, 6], size: [62, 1.8, 134] }, ['court'], ['the-square'], 0.6),
@@ -50,5 +54,9 @@ export const PARTS = [
   part(furnish, 'furnish', { fa: 'پاراوان‌ها، قفسهٔ قرآن، رحل و لاله‌ها.', en: 'Partitions, bookcases, folding stands, candle glasses.' }, { centre: [0, 1.6, 0], size: [17.8, 3.5, 15.5] }, ['tomb'], ['inside'], 0.2),
   part(southHall, 'south-hall', { fa: 'شبستان جنوبی، بی‌ستون با طاق‌های آویختهٔ آینه‌کاری.', en: 'The south prayer hall: hanging mirror vaults without a column.' }, { centre: [0, 5.4, -21], size: [50, 10.9, 25] }, ['hall'], ['inside'], 1.5),
   part(pilgrims, 'pilgrims', { fa: 'زائران و نمازگزاران درون حرم.', en: 'Pilgrims and people at prayer inside.' }, { centre: [0, 0.9, -12], size: [46, 1.8, 40] }, ['tomb'], ['inside'], 0.6),
+  part(stairs, 'stairs', { fa: 'دو پلکان پشت رواق جلو تا غرفه‌ها، و پلهٔ شرقی تا بام.', en: 'The two stairs behind the front porch to the galleries, the east one on to the roof.' }, { centre: [0, 6, 6.5], size: [18.2, 12.2, 1.9] }, ['front'], ['the-other-rooms'], 0.1),
+  part(rooms, 'rooms', { fa: 'درون مسجد، شبستان شمالی و پای برج ساعت، تنها با دیوار و کف و پنجره.', en: 'Inside the mosque, the north hall and the clock tower: bare envelopes.' }, { centre: [-1.3, 8.7, -26], size: [59, 17.4, 124] }, ['buildings', 'hall'], ['the-other-rooms'], 0.2),
+  part(seminary, 'seminary', { fa: 'مدرسهٔ محمودیه با حیاط باغچه‌دار، حوض و طاق‌های کاشی.', en: 'The Mahmudiyya seminary: its garden court, pool and tiled arches.' }, { centre: [-48, 3.5, 2], size: [32, 8, 46] }, ['court'], ['the-other-rooms'], 0.2),
+  part(library, 'library', { fa: 'کتابخانه، بخش نسخه‌های خطی و موزهٔ حرم.', en: 'The library, its manuscripts and the museum.' }, { centre: [-36.8, 3.5, -0.3], size: [4.8, 3.4, 18] }, ['seminary'], ['the-other-rooms'], 0.1),
 ];
-export const LATER = ['kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims'];
+export const LATER = ['kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library'];

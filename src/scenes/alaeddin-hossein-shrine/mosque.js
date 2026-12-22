@@ -1,0 +1,54 @@
+// The mosque in the court's south-east corner (photos mh-05, ap-mosque-1, ap-mosque-2, mh-12, mh-14, bl07): brick under a low
+// tin roof, its floor 0.85 m over the court. To the court three great arches in tiled corners, each closed by three latticed
+// leaves under a fan of wooden stars, five steps before the middle one, whose leaf stands open; the north wall plain render with
+// small windows; to the square blind arches with a window in each; the east wall is on no photo (grade D). Inside: rooms.js.
+import { Group, SphereGeometry } from 'three';
+import { MOSQUE } from './plan.js';
+import { MASJED } from './rooms-plan.js';
+import { shared } from './context.js';
+import { Bag, arch, box, face, quads, reveal } from './kit.js';
+import { edge, eave, hline } from './facade.js';
+import { bays, place } from './buildings.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/mosque', name: { fa: 'مسجد گوشهٔ صحن', en: 'The corner mosque' },
+  kind: 'building', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 19.2, d: 15.6, h: 7.4 },
+  sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-mosque', 'reference photos mh-05, ap-mosque-1, ap-mosque-2, mh-12, bl07 (SOURCES.md)'],
+  budget: { tris: 16000 },
+};
+const Q = MOSQUE, J = MASJED, D = Q.z1 - Q.z0, W = Q.x1 - Q.x0;
+// one leaf of the doors, 1.15 m wide, its foot at y = 0, hinged at x = 0: frame, a tall and a low lattice panel
+export function leaf(S, M, w, h, x0, z) {
+  const f = (a, b, c, d) => S.add(M.oak, box(x0 + a, x0 + b, c, d, z - 0.035, z + 0.035)); f(0, 0.13, 0, h); f(w - 0.13, w, 0, h); for (const [a, b] of [[0, 0.16], [h * 0.42, h * 0.42 + 0.14], [h - 0.12, h]]) f(0.13, w - 0.13, a, b);
+  for (const [a, b] of [[0.16, h * 0.42], [h * 0.42 + 0.14, h - 0.12]]) for (const s of [1, -1]) { const g = face([[0.13, a], [w - 0.13, a], [w - 0.13, b], [0.13, b]], [], { su: 0.45, sv: 0.45 }); if (s < 0) g.rotateY(Math.PI).translate(w, 0, 0); S.add(M.screen, g.translate(x0, 0, z + s * 0.012)); }
+}
+function court(M) {
+  const S = new Bag(), A = J.arches.map((x) => ({ x, w: J.w, y0: J.f, spring: J.spring, apex: J.apex })), h = 2.62, y1 = J.f + h;
+  S.add(M.brick, face([[0, 0], [D, 0], [D, Q.h], [0, Q.h]], A.map((a) => arch({ ...a, y0: J.f + 0.001 }))));
+  A.forEach((a, i) => { S.add(M.side2, face([[a.x - a.w / 2 - 0.12, a.spring - 0.3], [a.x + a.w / 2 + 0.12, a.spring - 0.3], [a.x + a.w / 2 + 0.12, a.apex + 0.32], [a.x - a.w / 2 - 0.12, a.apex + 0.32]], [arch({ ...a, y0: a.spring - 0.3 })]).translate(0, 0, 0.012)); edge(S, M, a); S.add(M.brick, reveal(arch(a), 0, -0.5));
+    const z = -0.24, w = J.w / 3; S.add(M.oak, box(a.x - a.w / 2, a.x + a.w / 2, y1, y1 + 0.2, z - 0.06, z + 0.06)); for (const s of [1, -1]) { const g = face(arch({ ...a, y0: y1 + 0.2 }), [], { u0: a.x, su: 0.62, sv: 0.62 }); if (s < 0) g.rotateY(Math.PI).translate(2 * a.x, 0, 0); S.add(M.screen, g.translate(0, 0, z + s * 0.012)); }
+    { const q = arch({ ...a, y0: y1 }), n = q.length; void n; for (let k = 1; k < 3; k++) S.add(M.oak, box(a.x - a.w / 2 + k * w - 0.03, a.x - a.w / 2 + k * w + 0.03, J.f, y1, z - 0.05, z + 0.05)); }
+    for (let k = 0; k < 3; k++) { const L = new Bag(), open = i === 1 && k === 1; leaf(L, M, w - 0.04, h - 0.03, 0, 0); for (const [m, G] of L.m) for (const g of G) S.add(m, open ? g.rotateY(Math.PI / 2).translate(a.x - w / 2 + 0.05, J.f + 0.02, z - 0.03) : g.translate(a.x - a.w / 2 + k * w + 0.02, J.f + 0.02, z)); }
+  });
+  hline(S, M, 0, D, Q.h - 0.5, Q.h - 0.38, 0.08); S.add(M.plinth, box(0, D, 0, J.f - 0.06, 0, 0.05)); S.add(M.plinth, box(0, D, J.f - 0.06, J.f, 0, 0.1)); return S;
+}
+function north(M) {   // local x from the east end
+  const S = new Bag(), A = J.north.map((x) => ({ x: W - x, w: 0.72, y0: 2.35, spring: 3.75, apex: 4.25 })); S.add(M.render, face([[0, 0], [W, 0], [W, Q.h], [0, Q.h]], A.map((a) => arch(a)))); S.add(M.brick, box(W - 0.5, W, 0, Q.h, 0, 0.02)); S.add(M.plinth, box(0, W, 0, 0.6, 0, 0.04));
+  for (const a of A) { S.add(M.render, reveal(arch(a), 0, -0.25)); S.add(M.glass, face(arch(a)).translate(0, 0, -0.22)); S.add(M.oak, box(a.x - 0.02, a.x + 0.02, a.y0, a.apex - 0.05, -0.22, -0.17)); for (const y of [a.y0, 3.0, a.spring]) S.add(M.oak, box(a.x - a.w / 2, a.x + a.w / 2, y, y + 0.05, -0.22, -0.17)); } return S;
+}
+function south(M) {   // to the square: five blind arches, a smaller arched window in each (bl07)
+  const S = new Bag(), n = 5, bw = W / n, A = Array.from({ length: n }, (_, i) => ({ x: (i + 0.5) * bw, w: 2.6, y0: 0.9, spring: 3.7, apex: 5.1 })), V = A.map((a) => ({ ...a, w: 1.25, y0: 1.75, spring: 3.05, apex: 3.75 })); S.add(M.brick, face([[0, 0], [W, 0], [W, Q.h], [0, Q.h]], A.map((a) => arch(a)))); S.add(M.plinth, box(0, W, 0, 0.9, 0, 0.06));
+  A.forEach((a, i) => { const v = V[i]; S.add(M.side2, face([[a.x - 1.42, 3.4], [a.x + 1.42, 3.4], [a.x + 1.42, 5.4], [a.x - 1.42, 5.4]], [arch({ ...a, y0: 3.4 })]).translate(0, 0, 0.012)); edge(S, M, a); S.add(M.brick, reveal(arch(a), 0, -0.24)); S.add(M.brick, face(arch(a), [arch(v)]).translate(0, 0, -0.24)); S.add(M.brick, reveal(arch(v), -0.24, -0.5)); S.add(M.glass, face(arch(v)).translate(0, 0, -0.48)); for (const k of [-0.62, -0.21, 0.21, 0.62]) S.add(M.oak, box(v.x + k * 0.98 - 0.02, v.x + k * 0.98 + 0.02, v.y0, 3.1, -0.48, -0.42)); for (const y of [1.75, 2.4, 3.05]) S.add(M.oak, box(v.x - 0.62, v.x + 0.62, y, y + 0.05, -0.48, -0.42)); });
+  hline(S, M, 0, W, Q.h - 0.5, Q.h - 0.38, 0.08); return S;
+}
+export function mosque(B, M, F) {
+  const roof = (S, w) => { eave(S, M, 0, w, Q.h - 0.12, 0.35, 0.6, 0.25, true, true); return S; };
+  place(B, roof(court(M), D), -Math.PI / 2, Q.x0, Q.z0); place(B, roof(south(M), W), 0, Q.x0, Q.z1); place(B, roof(north(M), W), Math.PI, Q.x1, Q.z0);
+  place(B, roof(bays(M, D, Q.h, 4, { w: 1.5, y0: 2.0, spring: 3.1, apex: 3.9, tile: M.brick, fill: M.glass, mull: true, dado: 0.9 }), D), Math.PI / 2, Q.x1, Q.z1);
+  B.add(M.roof, box(Q.x0, Q.x1, Q.h, Q.h + 0.12, Q.z0, Q.z1)); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { B.add(M.concrete, box(Q.x0 + 3 + i * 4.2, Q.x0 + 4.5 + i * 4.2, Q.h, Q.h + 0.4, Q.z0 + 2.4 + j * 4.2, Q.z0 + 3.9 + j * 4.2)); B.add(M.render, new SphereGeometry(0.78, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1).translate(Q.x0 + 3.75 + i * 4.2, Q.h + 0.4, Q.z0 + 3.15 + j * 4.2)); }
+  // the five steps, their cheeks and rail
+  const r = J.f / J.steps, za = Q.z0 + J.sx[0], zb = Q.z0 + J.sx[1]; for (let i = 0; i < J.steps - 1; i++) { const x = Q.x0 - 0.1 - (J.steps - 1 - i) * 0.31, y = (i + 1) * r; F.add(M.plinth, box(x, Q.x0 + 0.02, y - r, y, za, zb)); }
+  F.add(M.plinth, box(Q.x0 - 0.1, J.x0 + 0.05, J.f - 0.1, J.f + 0.004, Q.z0 + J.arches[1] - J.w / 2, Q.z0 + J.arches[1] + J.w / 2)); const zr = (za + zb) / 2 + 1.1, tube = (x0, y0, x1, y1) => B.add(M.iron, quads([[[x0, y0, zr], [x1, y1, zr], [x1, y1 + 0.045, zr], [x0, y0 + 0.045, zr], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); tube(Q.x0 - 1.4, 1.0, Q.x0 - 0.15, 1.78); tube(Q.x0 - 1.4, 0.6, Q.x0 - 0.15, 1.38); for (const [x, y] of [[-1.4, 0], [-0.75, 0.4], [-0.15, 0.8]]) B.add(M.iron, box(Q.x0 + x - 0.02, Q.x0 + x + 0.02, y, y + 1.0, zr - 0.02, zr + 0.02));
+}
+export function build(ctx) { const { M } = shared(ctx), B = new Bag('mosque'), F = new Bag('mosque-steps'), G = new Group(); mosque(B, M, F); G.add(B.group(), F.group()); return G; }

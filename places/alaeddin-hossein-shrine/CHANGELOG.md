@@ -2,9 +2,27 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, the rooms, stairs and galleries; the review's outside points
+- **Evidence:** a third search in Persian and English: 31 new reference rows, among them the shrine's own film with published sizes and a news report of the court.
+- **Mosque built anew:** its court side has three arches, not four, with latticed doors, over five steps; rendered north wall; blind arches to the square.
+- **Seminary:** its garden court with tiled bays, pool and beds; the way in by three steps; the wall to the court with the stair to the **library**, manuscripts and **museum**.
+- **Upper galleries** as real bays, joined by an arch; **stairs** from the porch to the galleries and, in the east, to the **roof**: all walked, up and down.
+- **Envelopes only (grade D):** north hall, mosque and clock tower inside: true size, plain walls, real doors and windows, nothing invented.
+- **Site map:** 47 areas on three floors; what is only an envelope says so; two are greyed (the cells, the east building).
+- **Codex review of 16:58** (`reviews/2026-12-22-after-codex-points-codex.md`): 1 night: galleries and stair light (the chandelier was done before); 2 palms: upright young
+  fronds, dense uneven crowns, scaly trunks; 3 depth: real galleries, recesses darken inward by day; 5 muqarnas as hollow cells, no cyan; 6 paving one calm buff,
+  granular, without veins; 8 the board carries the words of c2017-3; facts: medallions, eleven with the words read, the others plain. 4 was done before. 7 (chadors) not taken: they are the shared library's.
+- **Orchestrator's reviews:** no open point left from the four files; what they asked of this pass is above.
+- **Changed besides:** southern corner rooms 2 m shorter (their outline was a guess) to make room for the stairs; tower 4.85 m square as published; edges of the
+  side galleries' doors had a leg missing (`facade.js`).
+- **Checked:** day and night, desktop and phone; flood fill from the square reaches all 24 named places on three floors; key-press walk to the roof and back, twice; every map jump lands; console clean.
+- **Reviewed by:** the builder beside c2017-1, c2018, mh-05, mh-16, ap-mosque-1, ap-library, ap-museum, ap-seminary-1. **Codex:** the review above; not run again after these changes.
+- **Left:** a calm frame time (load 38-88 at best); the 6 ms aim is not shown to be met; the open rows of PARTS.md.
+
 ## 2026-12-22: pass 3, the canopy's clear curtains
 - **Added:** the creased clear plastic curtains of the entrance canopy, the inner two drawn aside and tied to their posts, and the warm lamp under the
   ridge that shines through them by night (nd15, nd22; `canopy-curtains.js`). They do not stand in the way of walking.
+- **Commit:** a88d878, whose message reads "--help" by mistake (the publishing script was run with that word to test it); this entry says what it holds.
 - **Reviewed by:** the builder, beside nd15 and nd22, day and night, desktop and phone. **Codex:** reviews/2026-12-22-after-codex-points-codex.md (its other points are next).
 
 ## 2026-12-22: pass 3, lamp strings across the dome, the chandelier lit

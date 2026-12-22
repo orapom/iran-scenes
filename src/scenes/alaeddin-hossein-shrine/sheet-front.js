@@ -1,7 +1,6 @@
 // The painted tile of the front: its right half on one sheet (the left half is its mirror image, as on the building),
 // x from the middle outward, y up from the paving, metres. Field by field after photo c2017-1: turquoise scrolls over
-// the great iwan, violet and turquoise pier strips with small lobed cartouches (the names written in them are not all
-// read yet: PARTS.md), ochre, red-brown and cobalt spandrels by turns, long panels between the storeys, the column of
+// the great iwan, violet and turquoise pier strips (their medallions: medallions.js), ochre, red-brown and cobalt spandrels by turns, long panels between the storeys, the column of
 // panels beside the minaret with its star lattice.
 import { TILE, tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, shamsa, shamsaPts, girih } from '../../lib/shrine/ornament.js';
@@ -50,7 +49,7 @@ export function frontSheet(k = 1) {
   // the great iwan's corners
   const top = 10.02;
   spandrel(P, 0, 2.47, 7.2, top, { x: 0, w: F.iwan.hw * 2, spring: F.iwan.spring, apex: F.iwan.apex }, { ground: COL.turq, cols: [COL.white, COL.gold, COL.rust], corner: COL.rust, cornerEdge: COL.gold, rep: 0.72, half: true, k: 1.35 });
-  strip(P, 2.66, 3.3, t, top, { ground: COL.violet, cartCol: COL.navy, line2: COL.turq, step: 1.12 });
+  strip(P, 2.66, 3.3, t, top, { ground: COL.violet, cart: false, line2: COL.turq });
   const [b1, b2] = F.bays, U = { w: F.bw, ...F.up }, L = { w: F.bw, ...F.low };
   for (const [x, up, low, inn] of [[b1, COL.ochre, COL.cobalt, COL.rust], [b2, COL.rust, COL.rust, COL.turqD]]) {
     const a = x - 1.32, b = x + 1.32;
@@ -58,8 +57,8 @@ export function frontSheet(k = 1) {
     longPanel(P, a, b, 5.46, 6.02, { in: inn });
     spandrel(P, a, b, 3.2, 5.32, { ...L, x }, { ground: low, line2: low === COL.cobalt ? COL.navy : '#5c2c24', cols: [COL.white, COL.turq, COL.gold] });
   }
-  strip(P, 6.28, 7.24, t, top, { ground: COL.turq, cartCol: COL.turqD, cartLine: '#e9f2c8', step: 1.2, rep: 0.62 });
-  strip(P, 10.24, 11.0, t, top, { ground: COL.turq, cartCol: COL.navy, step: 1.2, rep: 0.6 });
+  strip(P, 6.28, 7.24, t, top, { ground: COL.turq, cart: false, rep: 0.62 });
+  strip(P, 10.24, 11.0, t, top, { ground: COL.turq, cart: false, rep: 0.6 });
   // the column of panels beside the minaret, from the top down
   const a = 11.2, b = 12.16, m = (a + b) / 2;
   P.fill(R(a, 9.12, b, top), COL.white); arab(P, R(a + 0.04, 9.16, b - 0.04, top - 0.04), { ground: COL.cream, line: COL.turqD, cols: [COL.navy, COL.gold, COL.turq], rep: 0.44 }); shamsa(P, m, 9.57, 0.27, 0.27, { ground: COL.navy, edge: COL.gold, rep: 0.34 });

@@ -29,7 +29,7 @@ export function globe(B, M, x, y, z, top) { B.add(M.beads, sheet([[0.03, y], [0.
 export function build(ctx) {
   const { M } = inside(ctx), B = new Bag('crystal'); great(B, M);
   { const g = new Bag(); green(g, M, 0, 4.1, 0); for (const [m, L] of g.m) for (const q of L) B.add(m, q.translate(0, 0, -4.4)); B.add(M.brass, new CylinderGeometry(0.01, 0.01, 2.8, 4).translate(0, 6.55, -4.4)); }
-  for (const s of [-1, 1]) { white(B, M, s * 4.6, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 7.2, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 4.6, 2.75, 5.9, 0.38, 4.8); white(B, M, s * 7.2, 2.75, 5.9, 0.38, 4.8); white(B, M, s * 6.4, 3.6, 0, 0.5, 7.8);
+  for (const s of [-1, 1]) { white(B, M, s * 4.6, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 7.2, 2.75, -6.4, 0.42, 4.8); white(B, M, s * 4.2, 2.75, 4.95, 0.34, 4.8); white(B, M, s * 7.2, 2.75, 4.95, 0.38, 4.8); white(B, M, s * 6.4, 3.6, 0, 0.5, 7.8);
     for (const z of [-4.9, -5.9, -7.2]) globe(B, M, s * 1.72, 3.0, z, 3.56); globe(B, M, s * 6.6, 2.9, -3.4, 4.3); globe(B, M, s * 6.6, 2.9, 3.4, 4.3); }
   const G = new Group(); G.name = 'crystal'; G.add(B.group(false)); G.traverse((o) => { o.userData.noCollide = true; }); return G;
 }

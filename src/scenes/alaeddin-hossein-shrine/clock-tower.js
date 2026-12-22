@@ -4,6 +4,7 @@
 import { Bag, arch, box, face, quads, reveal } from './kit.js';
 import { edge, hline, line } from './facade.js';
 import { CLOCK } from './plan.js';
+import { BASE } from './rooms-plan.js';
 import { shared } from './context.js';
 import { canvas, tex } from './sheets.js';
 
@@ -27,11 +28,14 @@ export function towerSheet(kind) {
 export function clockTower(B, M) {
   const Q = CLOCK, w = (Q.x1 - Q.x0) / 2, cx = (Q.x0 + Q.x1) / 2, cz = (Q.z0 + Q.z1) / 2, b = Q.base, h = Q.h;
   // the base: rendered in white, a red and white dentil band, black stone below, small arched windows
-  B.add(M.render, box(b.x0, b.x1, 0, b.h, b.z0, b.z1)); B.add(M.basalt, box(b.x0 - 0.05, b.x1 + 0.05, 0, 1.75, b.z0 - 0.05, b.z1 + 0.05)); B.add(M.render, box(b.x0 - 0.09, b.x1 + 0.09, 1.75, 1.85, b.z0 - 0.09, b.z1 + 0.09)); B.add(M.render, box(b.x0 - 0.06, b.x1 + 0.06, b.h - 0.12, b.h + 0.05, b.z0 - 0.06, b.z1 + 0.06));
+  // (hollow: its walls 0.4 m thick; toward the court a white door, mh-16; the room behind it is in rooms.js)
+  { const dx = BASE.door, dw = 0.55, W4 = [[b.x0, b.x1, b.z1 - 0.3, b.z1, 0], [b.x0, b.x0 + 0.3, b.z0, b.z1, 0], [b.x1 - 0.3, b.x1, b.z0, b.z1, 0], [b.x0, dx - dw, b.z0, b.z0 + 0.3, 0], [dx + dw, b.x1, b.z0, b.z0 + 0.3, 0], [dx - dw, dx + dw, b.z0, b.z0 + 0.3, 2.5]]; for (const [x0, x1, z0, z1, y] of W4) B.add(M.render, box(x0, x1, y, b.h, z0, z1)); { const e = 0.06; for (const [x0, x1, z0, z1] of [[b.x0 - e, cx - w + 0.5, b.z0 - e, b.z1 + e], [cx + w - 0.5, b.x1 + e, b.z0 - e, b.z1 + e], [cx - w + 0.5, cx + w - 0.5, b.z0 - e, cz - w + 0.5], [cx - w + 0.5, cx + w - 0.5, cz + w - 0.5, b.z1 + e]]) if (z1 > z0 && x1 > x0) B.add(M.render, box(x0, x1, b.h - 0.12, b.h + 0.05, z0, z1)); }   // the flat roof of the base, open under the shaft
+    const belt = (m, e, y0, y1, t) => { for (const [x0, x1, z0, z1] of [[b.x0 - e, b.x1 + e, b.z1 - t, b.z1 + e], [b.x0 - e, b.x0 + t, b.z0 - e, b.z1 + e], [b.x1 - t, b.x1 + e, b.z0 - e, b.z1 + e], [b.x0 - e, dx - dw - 0.12, b.z0 - e, b.z0 + t], [dx + dw + 0.12, b.x1 + e, b.z0 - e, b.z0 + t]]) B.add(m, box(x0, x1, y0, y1, z0, z1)); }; belt(M.basalt, 0.05, 0, 1.75, 0.02); belt(M.render, 0.09, 1.75, 1.85, 0.02);
+    for (const s of [-1, 1]) B.add(M.cabin, box(dx + s * (dw + 0.06) - 0.06, dx + s * (dw + 0.06) + 0.06, 0, 2.56, b.z0 - 0.06, b.z0 + 0.3)); B.add(M.cabin, box(dx - dw - 0.12, dx + dw + 0.12, 2.46, 2.58, b.z0 - 0.06, b.z0 + 0.3)); B.add(M.cabin, box(dx - dw, dx - dw + 0.05, 0.05, 2.4, b.z0 + 0.32, b.z0 + 1.36)); } 
   for (let x = b.x0 + 0.2; x < b.x1; x += 0.52) B.add(M.rose, box(x, x + 0.26, b.h - 0.85, b.h - 0.45, b.z1, b.z1 + 0.03)); for (let z = b.z0 + 0.2; z < b.z1; z += 0.52) B.add(M.rose, box(b.x1, b.x1 + 0.03, b.h - 0.85, b.h - 0.45, z, z + 0.26));
   for (const [x, ry, z] of [[-22.2, 0, b.z1], [b.x1, Math.PI / 2, 29]]) { const S = new Bag(), o = { x: 0, w: 1.15, y0: 2.1, spring: 2.95, apex: 3.6 }; S.add(M.glass, face(arch(o)).translate(0, 0, 0.02)); S.add(M.concrete, box(-0.7, 0.7, 1.95, 2.08, 0, 0.12)); for (const k of [-0.29, 0, 0.29]) S.add(M.cabin, box(k - 0.015, k + 0.015, 2.1, 3.4, 0.02, 0.05)); S.add(M.cabin, box(-0.57, 0.57, 2.7, 2.74, 0.02, 0.05)); place(B, S, ry, x, z); }
   // the shaft, its walls really open behind the screens; inside it is dark
-  B.add(M.shade, box(cx - w + 0.5, cx + w - 0.5, b.h, h, cz - w + 0.5, cz + w - 0.5)); B.add(M.cream, box(Q.x0 - 0.3, Q.x1 + 0.3, h, h + 0.12, Q.z0 - 0.3, Q.z1 + 0.3)); B.add(M.cream, box(Q.x0 - 0.16, Q.x1 + 0.16, h - 0.1, h, Q.z0 - 0.16, Q.z1 + 0.16));
+  { const e = w - 0.5; for (let s = 0; s < 4; s++) B.add(M.shade, face([[-e, b.h], [e, b.h], [e, h], [-e, h]]).translate(0, 0, e).rotateY(s * Math.PI / 2).translate(cx, 0, cz)); } B.add(M.cream, box(Q.x0 - 0.3, Q.x1 + 0.3, h, h + 0.12, Q.z0 - 0.3, Q.z1 + 0.3)); B.add(M.cream, box(Q.x0 - 0.16, Q.x1 + 0.16, h - 0.1, h, Q.z0 - 0.16, Q.z1 + 0.16));
   for (let s = 0; s < 4; s++) { const S = new Bag(), side = s % 2, A = [], fw = side ? 1.2 : 1.62, F = 0.09;
     for (let i = 0; i < 4; i++) { const y = 5.75 + i * 2.85, two = [-1, 1].map((k) => ({ x: k * (side ? 0.5 : 0.7), w: side ? 0.58 : 0.86, y0: y + 0.12, spring: y + 1.3, apex: y + 1.92 })); A.push(...two); const tile = i % 2 ? M.starTile2 : M.hexTile;
       S.add(tile, face([[-fw, y - 0.05], [fw, y - 0.05], [fw, y + 2.35], [-fw, y + 2.35]], two.map((o) => arch(o))).translate(0, 0, 0.03)); hline(S, M, -fw - F, fw + F, y - 0.05 - F, y - 0.05, 0.08); hline(S, M, -fw - F, fw + F, y + 2.35, y + 2.35 + F, 0.08); line(S, M, -fw - F, -fw, y - 0.05, y + 2.35); line(S, M, fw, fw + F, y - 0.05, y + 2.35);
@@ -40,8 +44,8 @@ export function clockTower(B, M) {
     if (side) for (let x = -1.35; x < 1.3; x += 0.36) S.add(M.rose, box(x, x + 0.17, 17.2, 17.62, 0, 0.03)); else { S.add(M.clockBand, box(-1.62, 1.62, 17.08, 17.7, 0, 0.03)); for (const [p, q, t, v] of [[-1.67, 1.67, 17.03, 17.08], [-1.67, 1.67, 17.7, 17.75], [-1.67, -1.62, 17.03, 17.75], [1.62, 1.67, 17.03, 17.75]]) S.add(M.cream, box(p, q, t, v, 0, 0.05)); }
     S.add(M.dark, box(-0.68, 0.68, 17.95, 19.31, 0, 0.05)); S.add(M.dial, face([[-0.64, 17.99], [0.64, 17.99], [0.64, 19.27], [-0.64, 19.27]], [], { u0: -0.64, v0: 17.99, su: 1.28, sv: 1.28 }).translate(0, 0, 0.06)); for (const [p, q, t, v] of [[-0.74, 0.74, 17.89, 17.95], [-0.74, 0.74, 19.31, 19.37], [-0.74, -0.68, 17.89, 19.37], [0.68, 0.74, 17.89, 19.37]]) S.add(M.cream, box(p, q, t, v, 0, 0.09));
     place(B, S, s * Math.PI / 2, cx + Math.sin(s * Math.PI / 2) * w, cz + Math.cos(s * Math.PI / 2) * w); }
-  // the big blue sign box on the base (bl07, nd22); its text is not modelled
-  { const x0 = -25.2, x1 = -19.9, y0 = 3.55, y1 = 5.95, z = b.z1 + 0.35; B.add(M.signBox, box(x0, x1, y0, y1, b.z1 - 0.2, z)); for (const [p, q, r, t] of [[x0, x1, y0, y0 + 0.1], [x0, x1, y1 - 0.1, y1], [x0, x0 + 0.1, y0, y1], [x1 - 0.1, x1, y0, y1]]) B.add(M.iron, box(p, q, r, t, z, z + 0.04)); }
+  // the board on the base (board.js)
+  { const x0 = -25.2, x1 = -19.9, y0 = 3.55, y1 = 5.95, z = b.z1 + 0.35; B.add(M.signBox, box(x0, x1, y0, y1, b.z1 - 0.2, z)); B.add(M.board, face([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], [], { u0: x0, su: x1 - x0, v0: y0, sv: y1 - y0 }).translate(0, 0, z + 0.006)); for (const [p, q, r, t] of [[x0, x1, y0, y0 + 0.1], [x0, x1, y1 - 0.1, y1], [x0, x0 + 0.1, y0, y1], [x1 - 0.1, x1, y0, y1]]) B.add(M.iron, box(p, q, r, t, z, z + 0.04)); }
   // the room on top: walls leaning out, of sloping boards between corner and middle posts, dark behind them
   const T = Q.top, y0 = h + 0.12, y1 = T - 0.22, r0 = w * 0.7, r1 = w * 0.86, R = (y) => r0 + (r1 - r0) * (y - y0) / (y1 - y0), n = 13, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], turn = (m, L) => { for (let s = 0; s < 4; s++) B.add(m, quads(L).rotateY(s * Math.PI / 2).translate(cx, 0, cz)); };
   turn(M.shade, [[[-r0 + 0.14, y0, r0 - 0.14], [r0 - 0.14, y0, r0 - 0.14], [r1 - 0.14, y1, r1 - 0.14], [-r1 + 0.14, y1, r1 - 0.14], [0, -0.1, 1], uv]]);

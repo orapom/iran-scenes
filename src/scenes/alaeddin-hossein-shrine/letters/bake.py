@@ -52,3 +52,8 @@ inside['cloth'] = [shaped(am, 'سيّد علاء الدّين حسين بن مو
 write('paths-in.js', 'the outlines of the confirmed inscriptions inside', inside)
 # the two entrance signs of the cabins (bl08, nd22, samanu-20): the large words only
 write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')]})
+# names and words in the medallions of the front's pier strips (c2017-1 at 4160 px: only those that can be read letter by letter),
+# each in one or two rows; and the words on the board by the clock tower (c2017-3)
+N = {'allah': ['الله'], 'muhammad': ['محمد'], 'ali': ['علی'], 'fatima': ['فاطمه'], 'sajjad': ['علی بن', 'الحسین'], 'riza': ['علی بن', 'موسی'], 'javad': ['محمد', 'بن علی'],
+     'muqallib': ['یا مقلب', 'القلوب'], 'munavvir': ['یا منور', 'القلوب'], 'hujja': ['الحجة', 'القائم'], 'board': ['اللّهم صلّ علی محمّد و آل محمّد', 'و عجّل فرجهم']}
+write('names.js', "the words in the front's medallions and on the board by the clock tower", {k: [shaped(am, r) for r in v] for k, v in N.items()})

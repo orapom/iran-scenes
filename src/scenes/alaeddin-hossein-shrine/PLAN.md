@@ -48,7 +48,19 @@ all inside sizes are C unless said otherwise. `inner-plan.js` holds every number
 - **South hall**: x -24.2..24.2, z -9.2..-32.7. Bays 4.35 m by int2015-2: 11 x 5 of 4.4 x 4.7. Five windows at the end wall, as
   counted there. Capitals hang free (no columns stand in the photo); foot 5.75, head 7.0, arches to 9.35, caps to 10.75.
   Marble to 1.9 m (published: «to 2 m»). The row of doors stands in the north wall: a deduction (D), since the hall behind is newer.
-- **North hall**: no photo inside; not built, its doors are shut.
+- **North hall**: no photo inside; see "The other rooms".
+
+## The other rooms
+Numbers in `rooms-plan.js`. Searched a third time on 22 Dec 2026, in Persian and English: no plan of anything; photos of the mosque's outside, the
+seminary's court, the library and the museum (the shrine's own film, a news report). Nothing of the stairs, the north hall, the mosque or the tower inside.
+- **Upper galleries** (C): two bays each side, 2.64 m wide, 2.6 m deep, floor 6.2; an arch from bay to bay and a window at the outer end (c2018).
+- **Stairs** (D, but for their lower doors, c2017-1): between the porch (z 7.65) and the southern corner rooms (now ending at z 5.3; their outline was D
+  already), two lanes 1.1 m wide, 24 risers of 25.8 cm to the galleries; the east one 24 more of 24.6 cm to a hatch in the roof. Where the real stairs are is not known.
+- **Mosque** (outside C, inside D): floor 0.85, ceiling 5.75, walls 0.5 m; its real doors and windows, plain plaster, no furniture.
+- **North hall** (D): x -25..24.4, z -33.2..-87.7, ceiling 10.9, windows where the outside has them; that no column stands in it is not claimed: none is known.
+- **Clock tower** (D inside): the base as one room with the court's white door (mh-16), the shaft hollow above it; its floors and stair are not known.
+- **Library and museum** (look C, place and size D): the seminary's east range, x -39.2..-34.45, floor 1.9: library z -4..8.7, museum z -9.3..-4.3.
+- **Seminary** (court C, cells unknown): the garden court's outline B; its floor 0.51 over the shrine's court (three steps, direction D); 5 + 3 bays a side (D).
 
 ## Minarets
 Axes at x = +-14.05, z = 12.04 (B, C). Shaft radius 1.32 to 1.24; inscription band 19.55-20.75; three tiers of muqarnas

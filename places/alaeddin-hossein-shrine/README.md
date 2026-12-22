@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Shiraz
 - **Scene:** `src/scenes/alaeddin-hossein-shrine.js`, parts in `src/scenes/alaeddin-hossein-shrine/`
 - **Live:** https://orapom.github.io/iran-scenes/alaeddin-hossein-shrine/
-- **State:** in progress: the outside, and inside the tomb chamber, its rooms, the porticos and the south hall (see PARTS.md)
+- **State:** in progress: the outside, the tomb chamber, its rooms, porticos, south hall, galleries, seminary court, library and museum; three rooms as bare envelopes (see PARTS.md)
 
 ## What it is
 The Astaneh, the second great shrine of Shiraz: the tomb of a son of the seventh Imam, a brother of the one buried at
@@ -25,7 +25,9 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | plan, frame, sizes | `plan.js`, `PLAN.md` | OpenStreetMap outline, nine solved photos |
 | front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js` | one half built and mirrored; painted tile, raised brick lines |
 | side faces | `sides.js`, `sheet-side.js` | the east face, mirrored for the west |
-| minarets | `minaret.js`, `minarets.js` | lathe, muqarnas tiers, pierced balcony |
+| minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe, rings of hollow cells, pierced balcony |
+| upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
+| medallions of names | `medallions.js`, `letters/names.js` | read on c2017-1 |
 | dome | `dome.js`, `sheets.js` | profile read off a photo; pattern set brick by brick |
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
 | **inside:** plan, materials | `inner-plan.js`, `inside.js`, `inner-kit.js` | sizes solved from the photos; light by place, worked out in the shader |
@@ -37,8 +39,10 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | side porticos | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches |
 | south hall | `south-hall.js` | one bay, rib, capital and fan, repeated |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
-| mosque, seminary | `buildings.js` | arched bays |
-| clock tower | `clock-tower.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
+| mosque | `mosque.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
+| seminary, library, museum | `seminary.js`, `seminary-sheets.js`, `library.js` | the shrine's own film, mh-16 |
+| rooms known only as envelopes | `rooms.js`, `room-kit.js`, `rooms-plan.js` | light by place in the shader, no lamps |
+| clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
@@ -58,11 +62,15 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
-- Not built inside: the north hall, the mosque, the seminary, the clock tower, the upper galleries. Their doors are shut.
+- **Envelope only (grade D):** the north hall, the mosque and the clock tower inside. No photo, film or plan of them was found in three searches,
+  so they have their true size, floor, plain walls and ceiling, real doors and windows and daylight, and nothing else.
+- **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum
+  (their look is from photos) in the seminary's east range.
+- Not built: the seminary's cells (doors shut), the observatory and the tile workshop (it is not known where they stand).
 - The inside has no published plan: sizes are from photos (grade C); the corner rooms' outlines, the way the zarih faces and
   the side of the south hall that has the doors are deductions (grade D). See PLAN.md, "Inside".
-- Grade D (envelope only): the halls' north and west walls, two walls of the mosque, the seminary, the building east of the mosque.
-- The names in the pier strips, the side bands and the friezes inside are ornament, not letters: not read yet.
+- Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
+- 31 of the 42 medallions in the pier strips, the names in the front's panels, the side bands and the friezes inside are ornament, not letters: not read yet.
 - The portal frames, fountain and fences of the outer square are missing.
 - No plan of the building was found; no source tells of a basement.
 
@@ -74,6 +82,10 @@ tomb, 4.9 south hall. After it the load was 90-170, so its whole frame times say
 and 7.4 without. The aim of 6 ms is not met: measure again when it is calm.
 Building the opening view takes about 0.85 s, the page 1.5-2.8 s when calm (aim 1.5). The inside is built a moment
 after the opening view (built only on entry, it stopped the first step inside for 4-10 s).
+
+After the rooms of pass 3 (22 Dec, 20:20; load 38-88, three runs in turn with the version before them; not a calm machine): chip's least time by day 6.5-8.0 ms
+(before 4.6-6.9), by night 5.2-7.9 (before 6.3-7.5); whole frames 14-61 ms (before 10-79): the load hides any difference. 25,000 more
+triangles and 27 more draw calls in the opening view. Page start 1.5-4.3 s (before 1.6-2.9).
 
 After pass 3's second step (load 100-140, four runs in turn with the version before it): the chip's least time 4.8 ms by day (one run 6.1; before 4.4-4.6), 4.5-4.8
 by night (before 4.6-4.8). Building the opening view was slower in single runs under load (court, dome and palms

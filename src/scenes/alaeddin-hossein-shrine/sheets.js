@@ -11,11 +11,11 @@ export const tex = (cv, rep = true) => { const t = new CanvasTexture(cv); t.colo
 export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 
 const PATHS = new Map();
-const glyph = (k) => { if (!PATHS.has(k)) PATHS.set(k, new Path2D(GLYPHS[k])); return PATHS.get(k); };
+const glyph = (k, set) => { if (!PATHS.has(k)) PATHS.set(k, new Path2D((set || GLYPHS)[k])); return PATHS.get(k); };   // a glyph's number means the same outline in every letters file
 // one shaped line of a text in the box x0..x1 (px), its base line at y, em height `em` px, stretched `tall` upward
-export function line(g, row, x0, x1, y, em, col, tall = 1.5, bold = 0) {
+export function line(g, row, x0, x1, y, em, col, tall = 1.5, bold = 0, set = null) {   // set: the outlines, if not those of paths.js
   const sx = (x1 - x0) / row.w, sy = em / 1000 * tall; g.save(); g.fillStyle = col; g.transform(sx, 0, 0, sy, x0, y);
-  for (let i = 0; i < row.g.length; i += 3) { g.save(); g.translate(row.g[i + 1], row.g[i + 2]); g.fill(glyph(row.g[i])); if (bold) { g.strokeStyle = col; g.lineWidth = bold; g.lineJoin = 'round'; g.stroke(glyph(row.g[i])); } g.restore(); } g.restore();
+  for (let i = 0; i < row.g.length; i += 3) { g.save(); g.translate(row.g[i + 1], row.g[i + 2]); g.fill(glyph(row.g[i], set)); if (bold) { g.strokeStyle = col; g.lineWidth = bold; g.lineJoin = 'round'; g.stroke(glyph(row.g[i], set)); } g.restore(); } g.restore();
 }
 // The front's band: the long middle panel (the Verse of Light) and the two side panels with pointed ends; and the
 // minarets' band (sura al-Zalzala). uv rows: [v0, v1] of each in the sheet.
@@ -84,10 +84,4 @@ export function woodSheet(kind) {
   if (kind === 'screen') { g.fillStyle = '#4a2408'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#d0822c'; g.lineWidth = 6; for (const [x, y] of [[64, 64], [192, 64], [64, 192], [192, 192]]) { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * 34, y + Math.sin(a) * 34, 22, 9, a, 0, 7); g.stroke(); } g.beginPath(); g.arc(x, y, 10, 0, 7); g.fillStyle = '#d0822c'; g.fill(); g.strokeRect(x - 62, y - 62, 124, 124); } return tex(c); }
   if (kind === 'fence') { g.fillStyle = '#b8b194'; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'destination-out'; const s = 256 / 4, q = s / 3; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = (i + 0.5) * s + (j % 2 ? s / 2 : 0), y = (j + 0.5) * s; for (const X of [x, x - 256]) { g.fillRect(X - q / 2, y - q * 1.32, q, q * 2.64); g.fillRect(X - q * 1.32, y - q / 2, q * 2.64, q); } } const t = tex(c); t.repeat.set(1.25, 1.25); return t; }
   return tex(c);
-}
-// the muqarnas niches: navy and yellow panels by turns with a palmette, turquoise lips (the sheet's lower left corner)
-export function cellSheet() {
-  const P = tilePainter({ W: 512, H: 256, w: 2, h: 1, seed: 37 }); P.fill(P.rect(0, 0, 2, 1), '#3d9ba8');
-  for (const [x, gr, ln, c] of [[0.5, '#232a5e', '#efe9da', '#d8a640'], [1.5, '#d8a640', '#232a5e', '#efe9da']]) { arab(P, P.rect(x - 0.44, 0.12, x + 0.44, 0.98), { ground: gr, line: ln, cols: [c, '#8d4a38'], rep: 0.5, weight: 1.2, grid: false }); shamsa(P, x, 0.5, 0.17, 0.24, { ground: c, line: gr, edge: ln, n: 4, rep: 0.4, w: 0.03 }); }
-  return P.texture();
 }

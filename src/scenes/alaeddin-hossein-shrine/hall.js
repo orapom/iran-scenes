@@ -8,6 +8,7 @@ import { shared } from './context.js';
 import { Bag, arch, box, face, mirrorX, quads, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
 import { BAY, WING } from './sheet-brick.js';
+import { STAIR } from './rooms-plan.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/hall', name: { fa: 'شبستان‌های پشت حرم (بیرون)', en: 'The great halls behind (outside)' },
@@ -28,6 +29,12 @@ function wing(M) {   // a short south face: x from the inner corner outward
   B.add(M.plinth, box(0, W, 0, 1.6, 0, 0.09)); for (const x of [3.0, 4.05, 7.95, 9.0, 10.22, 11.2]) line(B, M, x, x + 0.1, 1.6, 10.8); hline(B, M, 0, W, 10.74, 10.86, 0.09); hline(B, M, 0, W, 11.78, 11.92, 0.09);
   for (const [i, x] of [[0, 5.0], [1, 6.1], [2, 1.5]]) { B.add(M.cabin, box(x - 0.45, x + 0.45, 1.75, 2.75, 0.12, 0.85)); B.add(M.blue, box(x - 0.47, x + 0.47, 2.68, 2.78, 0.1, 0.87)); void i; for (const s of [-0.38, 0.38]) B.add(M.iron, box(x + s - 0.02, x + s + 0.02, 0, 1.75, 0.72, 0.76)); }   // air coolers on their stands (c2017-4)
   eave(B, M, -0.6, W, 12.1, 0.85, 0.6, 0.5, false, true); return B;
+}
+// where the long walls have windows: world z of the middle, width, sill, springing, tip (both walls alike); rooms.js sets them inside
+export function longWindows() {
+  const z0 = HALL.z0, W = z0 - HALL.z1, spans = [], O = []; let a = 0; for (const b of HALL.butt) { spans.push([a, z0 - b - HALL.buttW / 2]); a = z0 - b + HALL.buttW / 2; } spans.push([a, W]);
+  for (const [p, q] of spans) { const n = Math.max(1, Math.round((q - p) / BAY.W)), bw = (q - p) / n; for (let i = 0; i < n; i++) for (const [x, w0] of BAY.wins) for (const [y0, , ap] of [[6.45, 7.85, 8.45], [1.8, 3.3, 4.0]]) { const w = w0 * bw / BAY.W; O.push({ z: z0 - (p + i * bw + x * bw / BAY.W), w, y0: w < 1 ? y0 + 0.35 : y0, spring: w < 1 ? ap - 0.45 : ap - 0.55 * w / 1.5, apex: ap }); } }
+  return O;
 }
 function buttress(M) {   // 3 m wide, 1.5 m proud, a tall niche of blue tile in two storeys (bl18, right)
   const B = new Bag(), w = HALL.buttW / 2, d = HALL.buttD, h = HALL.h2 - 0.5, up = { x: 0, w: 1.7, y0: 6.6, spring: 9.6, apex: 11.2 }, lo = { x: 0, w: 1.7, y0: 1.7, spring: 4.4, apex: 5.7 };
@@ -50,7 +57,9 @@ export function build(ctx) {
   // the north face
   { const w = H.xe - H.xw, n = 10, bw = w / n; for (let i = 0; i < n; i++) B.add(M.bay, face([[0, 0], [bw, 0], [bw, BAY.H], [0, BAY.H]], [], { su: bw, sv: BAY.H }).rotateY(Math.PI).translate(H.xe - i * bw, 0, H.z1)); }
   // roofs: over the shrine, over the halls (a second, paler sheet on the newer part), low parapets, the slab
-  B.add(M.roof, box(-SIDE.x, SIDE.x, ROOF - 0.2, ROOF, H.z0 - 1, FRONT.z - 0.3)); B.add(M.roof, box(H.xw, H.xe, 12.0, 12.35, H.z1, H.z0)); B.add(M.render, box(H.xw + 2.5, H.xe - 4, 12.35, 12.6, H.z1 + 7, -33)); B.add(M.render, box(H.xw + 2.5, -8, 12.6, 14.4, -61.5, -56));
+  // (the roof over the shrine has the hatch of the east stair, stairs.js, with a low curb round it)
+  const O = new Bag('roof'), hx = [STAIR.a, STAIR.x1], hz = [STAIR.z0, STAIR.zm[0]], zf = FRONT.z - 0.3; for (const [a, b, c, d] of [[-SIDE.x, hx[0], H.z0 - 1, zf], [hx[1], SIDE.x, H.z0 - 1, zf], [hx[0], hx[1], H.z0 - 1, hz[0]], [hx[0], hx[1], hz[1], zf]]) O.add(M.roof, box(a, b, ROOF - 0.2, ROOF, c, d)); for (const [a, b, c, d] of [[hx[0], hx[1], hz[0] - 0.12, hz[0]], [hx[0], hx[1], hz[1], hz[1] + 0.12], [hx[1], hx[1] + 0.12, hz[0] - 0.12, hz[1] + 0.12]]) B.add(M.concrete, box(a, b, ROOF, ROOF + 0.55, c, d));
+  O.add(M.roof, box(H.xw, H.xe, 12.0, 12.35, H.z1, H.z0)); O.add(M.render, box(H.xw + 2.5, H.xe - 4, 12.35, 12.6, H.z1 + 7, -33)); B.add(M.render, box(H.xw + 2.5, -8, 12.6, 14.4, -61.5, -56));
   const [sx, sz, sh] = STACK; B.add(M.concrete, quads([[[sx - 1.4, 0, sz + 1.2], [sx + 1.4, 0, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx - 1.4, sh, sz + 1.2], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, 0, sz - 1.2], [sx + 1.4, 0, sz - 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [sx - 1.4, sh, sz - 1.2], [0, 0, -1], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, 0, sz - 1.2], [sx - 1.4, 0, sz + 1.2], [sx - 1.4, sh, sz + 1.2], [sx - 1.4, sh, sz - 1.2], [-1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx + 1.4, 0, sz - 1.2], [sx + 1.4, 0, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [1, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]], [[sx - 1.4, sh, sz - 1.2], [sx - 1.4, sh, sz + 1.2], [sx + 1.4, sh - 0.4, sz + 1.2], [sx + 1.4, sh - 0.4, sz - 1.2], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]]));
-  const G = new Group(); G.name = 'hall'; G.add(B.group((m) => m !== M.render)); return G;
+  const G = new Group(); G.name = 'hall'; const rf = O.group((m) => m !== M.render); G.add(B.group((m) => m !== M.render), rf); G.userData.roof = [rf]; return G;
 }

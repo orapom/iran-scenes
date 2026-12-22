@@ -2,11 +2,12 @@
 // across on a pale stone foot, a band of sura al-Qadr over it, tiled in yellow and navy lozenges on turquoise, the band of sura al-Zalzala between two
 // scroll bands, three tiers of tiled muqarnas, the balcony on twelve gilded columns with pierced panels, a flared
 // twelve-sided eave, a ribbed cap with its small bulb and finial. Built round its own axis at the origin, y from the court.
-import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
+import { CylinderGeometry, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
 import { MINARET } from './plan.js';
 import { shared } from './context.js';
 import { Bag, box, quads } from './kit.js';
 import { BANDS, SHAFT } from './sheets.js';
+import { rings } from './muqarnas.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/minaret', name: { fa: 'گلدسته', en: 'Minaret' },
@@ -17,18 +18,6 @@ export const meta = {
 };
 
 const lathe = (p, n = 48, flat = false) => { let g = new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n, n === 12 ? Math.PI / 12 : 0); if (flat) { g = g.toNonIndexed(); g.computeVertexNormals(); } return g; };
-// a ring of n pointed niches at radius r1 between y0 and y1, cut back to r0: one tier of the muqarnas
-function tier(r0, r1, y0, y1, n, shift) {
-  const P = [], U = [], PH = 8, PS = 4, h = (y1 - y0) * 0.86, up = (x) => Math.sqrt(Math.max(0, 1 - x * x)) * 0.62 + (1 - Math.abs(x)) * 0.38;
-  const at = (i, x, r, y) => { const a = (i + shift + 0.5 + x * 0.5) / n * Math.PI * 2; return [Math.sin(a) * r, y, Math.cos(a) * r]; }, tri = (a, b, c, ua, ub, uc) => { P.push(...a, ...b, ...c); U.push(...ua, ...ub, ...uc); };
-  for (let i = 0; i < n; i++) {
-    const g = []; for (let s = 0; s <= PS; s++) { const q = s / PS * Math.PI / 2, c = Math.cos(q), k = Math.sin(q); g.push(Array.from({ length: PH + 1 }, (_, j) => { const x = -1 + 2 * j / PH; return [at(i, x * 0.9 * (0.35 + 0.65 * c), r1 + (r0 - r1) * k, y0 + h * up(x) * (0.25 + 0.75 * c)), [(i % 2) * 0.5 + 0.25 + x * 0.2, 0.14 + 0.8 * (h * up(x) * (0.25 + 0.75 * c)) / (y1 - y0)]]; })); }
-    for (let s = 0; s < PS; s++) for (let j = 0; j < PH; j++) { const [a, b, c, d] = [g[s][j], g[s][j + 1], g[s + 1][j + 1], g[s + 1][j]]; tri(a[0], b[0], c[0], a[1], b[1], c[1]); tri(a[0], c[0], d[0], a[1], c[1], d[1]); }
-    for (let j = 0; j < PH; j++) { const x0 = -1 + 2 * j / PH, x1 = -1 + 2 * (j + 1) / PH, a = at(i, x0 * 0.9, r1, y0 + h * up(x0)), b = at(i, x1 * 0.9, r1, y0 + h * up(x1)), c = at(i, x1, r1, y1), d = at(i, x0, r1, y1), e = [0.02, 0.05]; tri(a, b, c, e, e, e); tri(a, c, d, e, e, e); }
-    for (const s of [-1, 1]) { const a = at(i, s * 0.9, r1, y0), b = at(i, s, r1, y0), c = at(i, s, r1, y1), d = at(i, s * 0.9, r0, y0 - 0.12), e = [0.05, 0.05]; s > 0 ? tri(a, b, c, e, e, e) : tri(b, a, c, e, e, e); s > 0 ? tri(d, b, a, e, e, e) : tri(d, a, b, e, e, e); }
-  }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g;
-}
 export function build(ctx) {
   const { M } = shared(ctx), Q = MINARET, B = new Bag('minaret'), [b0, b1] = Q.band;
   // the foot, the band at the shaft's base, the shaft
@@ -40,8 +29,7 @@ export function build(ctx) {
   for (const [y0, y1] of [[b0 - 0.24, b0], [b1, b1 + 0.24]]) ring(M.vault, y0, y1, Q.r1 + 0.02, (x, v) => [x * 8, 0.1 + v * 0.24]);
   for (const y of [1.66, 2.55]) B.add(M.vault, new TorusGeometry(Q.r0 + 0.01, 0.035, 6, 56).rotateX(Math.PI / 2).translate(0, y, 0));
   // the muqarnas, the check band under the balcony
-  const y = (k) => Q.muq[0] + (Q.muq[1] - Q.muq[0]) * k; B.add(M.deep, lathe([[Q.r1, b1 + 0.2], [Q.r1 + 0.03, y(0.4)], [1.5, y(0.7)], [1.8, y(1)]], 24));
-  B.add(M.cells, tier(Q.r1 - 0.02, Q.r1 + 0.2, y(0), y(0.36), 16, 0)); B.add(M.cells, tier(Q.r1 + 0.1, Q.r1 + 0.5, y(0.3), y(0.7), 16, 0.5)); B.add(M.cells, tier(Q.r1 + 0.35, Q.rb - 0.04, y(0.64), y(1), 24, 0.25));
+  const y = (k) => Q.muq[0] + (Q.muq[1] - Q.muq[0]) * k; rings(B, M.muq, y);
   const chk = lathe([[Q.rb - 0.02, Q.muq[1]], [Q.rb, Q.muq[1] + 0.03], [Q.rb, Q.balc]], 12, true), cu = chk.attributes.uv; for (let i = 0; i < cu.count; i++) cu.setX(i, cu.getX(i) * 18); B.add(M.check, chk); B.add(M.plinth, new CylinderGeometry(Q.rb, Q.rb, 0.04, 12, 1, false, Math.PI / 12).translate(0, Q.balc, 0));
   // twelve columns with stepped capitals, pierced panels between them
   const rc = 1.86, yc = 25.12;

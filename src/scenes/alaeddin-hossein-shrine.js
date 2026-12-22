@@ -2,7 +2,7 @@
 // tiled minarets, the great halls behind it, the court, the mosque and the clock tower, at true scale from solved
 // photographs and OpenStreetMap. It opens on the classic view from the square, dead on to the front (photos bl07, nd22,
 // court2007); from there one can walk or fly round it, and go in through the great iwan's gold doors to the mirrored tomb
-// chamber, its corner rooms and the south prayer hall, or along the tiled porticos. What is not known is left plain. This file only assembles ./alaeddin-hossein-shrine/parts.js; the plan is in PLAN.md there.
+// chamber, its corner rooms and the prayer halls, along the tiled porticos, up to the galleries and the roof, into the mosque, the library and the seminary's garden. What is not known is left plain. This file only assembles ./alaeddin-hossein-shrine/parts.js; the plan is in PLAN.md there.
 import { BoxGeometry, BufferGeometry, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, FogExp2, Group, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, PointLight, Vector3 } from 'three';
 import { partsQuery, resolveParts, buildParts, checkParts, stage, partsPanel } from '../parts.js';
 import { partHooks } from '../lib/part.js';
@@ -41,11 +41,12 @@ function build(ctx) {
   const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
   let frames = 0; const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } P.pilgrims.userData.eye = eye; hooks = partHooks(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
-  let last_ = null, indoor = 0, room = 0; const reveal = () => { ensure(); for (const o of Object.values(P)) o.visible = true; };   // the walking grid reads only what is visible; show() hides again on the next frame
-  const show = () => { const e = eye, y = e.y < 12.6, tomb = y && Math.abs(e.x) < 9.1 && e.z < 7.6 && e.z > -9, hall = y && Math.abs(e.x) < 25.4 && e.z < -8.4 && e.z > -33.5, alley = y && Math.abs(e.x) < 13.2 && e.z < 11.4 && e.z > -9, near = Math.abs(e.x) < 40 && e.z < 40 && e.z > -40 && e.y < 22;
+  let last_ = null, indoor = 0, room = 0; const reveal = () => { ensure(); for (const o of Object.values(P)) { o.visible = true; for (const c of o.children) c.visible = true; } };   // the walking grid reads only what is visible; show() hides again on the next frame
+  const show = () => { const e = eye, y = e.y < 12.6, tomb = y && Math.abs(e.x) < 9.1 && e.z < 7.6 && e.z > -9, hall = y && Math.abs(e.x) < 25.4 && e.z < -8.4 && e.z > -88, alley = y && Math.abs(e.x) < 13.2 && e.z < 11.4 && e.z > -9, near = Math.abs(e.x) < 40 && e.z < 40 && e.z > -40 && e.y < 22;
     indoor = tomb || hall ? 1 : alley ? 0.6 : 0; const deep = tomb || hall || alley || (y && Math.abs(e.x) < 9 && e.z < 30 && e.z > 0); if (!done) return;
     P.porticos.visible = near && !(hall && Math.abs(e.x) > 16); for (const k of ['tomb', 'zarih', 'furnish']) P[k].visible = deep; for (const k of ['inner-dome', 'crystal']) P[k].visible = deep; P['south-hall'].visible = tomb || hall || alley; P.pilgrims.visible = deep;
-    const out = !(tomb || hall); for (const k of ['city', 'palms', 'roofline', 'minarets', 'pigeons', 'visitors', 'buildings', 'dome', 'sides', 'hall']) P[k].visible = out; P.front.visible = P.kilim.visible = out || e.z > -4; };
+    const out = !(tomb || hall); for (const k of ['city', 'palms', 'roofline', 'minarets', 'pigeons', 'visitors', 'buildings', 'dome', 'sides', 'hall']) P[k].visible = out; P.front.visible = P.kilim.visible = out || e.z > -4;
+    P.stairs.visible = Math.abs(e.x) < 14 && e.z > 3 && e.z < 40 && e.y < 24; P.seminary.visible = out; const by = (o, r) => { const b = o.userData.box; o.visible = !!b && e.x > b[0] - r && e.x < b[1] + r && e.y < b[3] + 6 && e.z > b[4] - r && e.z < b[5] + r; }; for (const o of P.rooms.children) by(o, o.name === 'north-hall' ? (e.z < -20 ? 8 : 0) : 22); for (const o of P.library.children) if (o.userData.box) by(o, 24); };
   const cam0 = q.get('cam')?.split(',').map(Number);   // ?cam=x,y,z,lx,ly,lz[,fov]: a debug view of any spot
   const ms = Math.round(performance.now() - t0); if (DEBUG) { window.__alaeddin = { scene, P, times: B.times, ms, sun, C, info: renderer.info }; console.log('alaeddin-hossein-shrine build', ms, 'ms', JSON.stringify(B.times)); }
   return {
@@ -66,9 +67,12 @@ function build(ctx) {
       for (const l of lamps) l.intensity = l.userData.k * k * (1 - 0.9 * indoor);
     },
     explore: {
-      bounds: [[-64, 37], [-34, 37], [-29, 78], [-12, 98], [40, 98], [59, 40], [59, -103], [-33.5, -103], [-33.5, 25], [-64, 25]],
-      ground: () => { reveal(); return floors; }, solids: () => [reveal(), P.front, P.sides, P.hall, P.minarets, P.buildings, P.court.children[1], P.palms, P.porticos, P.tomb, P.zarih, P.furnish, P['south-hall']].filter(Boolean),
-      eye: 1.6, step: 0.45, head: 2.0, fly: { maxY: 75, up: 18 }, debug: DEBUG,
+      bounds: [[-64, 37], [-34, 37], [-29, 78], [-12, 98], [40, 98], [59, 40], [59, -103], [-33.5, -103], [-33.5, -21], [-64, -21]],
+      ground: () => { reveal(); return floors; }, solids: () => [reveal(), P.front, P.sides, P.hall, P.minarets, P.buildings, P.court.children[1], P.palms, P.porticos, P.tomb, P.zarih, P.furnish, P['south-hall'], P.stairs?.userData.walls, P.seminary?.userData.walls, ...(P.rooms?.userData.walls || []), ...(P.library?.userData.walls || [])].filter(Boolean),
+      // the galleries behind the front's upper arches, and the roof; the stairs belong to both floors they join
+      levels: [{ id: 'u', bounds: [[-11, 13], [11, 13], [11, 5], [-11, 5]], ground: () => { reveal(); return [...P.front.userData.upper, ...P.stairs.userData.upper]; }, solids: () => [reveal(), P.front, P.stairs.userData.walls].filter(Boolean) },
+        { id: 'r', bounds: [[-13.2, 11.2], [13.2, 11.2], [13.2, -8.6], [24.4, -8.6], [24.4, -87.6], [-25, -87.6], [-25, -8.6], [-13.2, -8.6]], ground: () => { reveal(); return [...P.hall.userData.roof, ...P.stairs.userData.roof]; }, solids: () => [reveal(), P.dome, P.hall, P.roofline, P.stairs.userData.walls].filter(Boolean) }],
+      eye: 1.6, step: 0.5, head: 2.0, fly: { maxY: 75, up: 18 }, debug: DEBUG,
     },
   };
 }

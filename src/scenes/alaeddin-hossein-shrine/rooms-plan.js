@@ -1,0 +1,10 @@
+// The plan of the rooms known only in part (PLAN.md "The other rooms": sources and grades). Metres, the frame of plan.js.
+export const UP = 6.2;   // the upper floor of the front
+// the stairs behind the front porch, one on each side (mirrored): two lanes, 24 risers to the galleries, 23 more to the roof (east only)
+export const STAIR = { x0: 3.0, x1: 9.2, z0: 5.4, zm: [6.495, 6.555], z1: 7.65, a: 5.45, b: 8.0, door: { x: 4.78, w: 1.2 }, roof: 12.1 };
+// the mosque: floor, inner walls, ceiling; the three arches of its court side by the distance of their middles from the north corner
+export const MASJED = { f: 0.85, x0: 11.0, x1: 28.5, z0: 22.3, z1: 35.7, top: 5.75, arches: [2.95, 7.1, 11.25], w: 3.45, spring: 4.05, apex: 5.6, steps: 5, sx: [5.2, 9.0], north: [3.2, 7.4, 11.6, 15.3] };
+// the seminary's east range: library and museum on a raised floor, the way in to the garden court
+export const RANGE = { f: 1.9, top: 5.2, x0: -39.2, x1: -34.45, lib: [-4.0, 8.7], mus: [-9.3, -4.3], door: 6.5, iron: 3.1, step: [11.1, 8.1], land: [8.1, 4.7], out: 1.5, pass: [-12.6, -10.4], court: 0.51 };
+export const BASE = { x0: -30.6, x1: -20.0, z0: 24.9, z1: 31.7, top: 5.0, door: -23.2 };
+export const NORTH_HALL = { x0: -25.0, x1: 24.4, z0: -33.2, z1: -87.7, top: 10.9 };

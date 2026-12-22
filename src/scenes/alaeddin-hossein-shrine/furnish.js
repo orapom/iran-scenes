@@ -26,7 +26,7 @@ export function build(ctx) {
   // the partition from the zarih's west side into the north-west room, and the rail along its east side's room (open)
   { const x1 = -Z.w / 2 - 0.02, x0 = -TOMB.arm; place(B, partition(M, x1 - x0), 0, (x0 + x1) / 2, zp); place(B, partition(M, 6.2), 0, -5.72, zp); }
   { const S = new Bag(), L = 2.8; void L; place(B, S, 0, 0, 0); }
-  for (const [x, z, ry] of [[ROOMS.x1 - 0.02, 5.6, -P / 2], [-ROOMS.x1 + 0.02, 5.6, P / 2], [TOMB.h + 2.6, -TOMB.arm + 0.02, 0]]) { if (Math.abs(z) < 3) continue; place(B, bookcase(M, 1.9), ry, x - Math.sign(x) * 0.06, z); }
+  for (const [x, z, ry] of [[ROOMS.x1 - 0.02, 3.9, -P / 2], [-ROOMS.x1 + 0.02, 3.9, P / 2], [TOMB.h + 2.6, -TOMB.arm + 0.02, 0]]) { if (Math.abs(z) < 3) continue; place(B, bookcase(M, 1.9), ry, x - Math.sign(x) * 0.06, z); }
   // before the zarih: a row of folding stands with open books and red candle glasses (nd18)
   const glass = [[0.06, 0], [0.065, 0.015], [0.02, 0.05], [0.02, 0.09], [0.055, 0.12], [0.06, 0.2], [0.035, 0.26], [0.075, 0.34]].map(([a, b]) => new Vector2(a, b));
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = s * 0.62, z = -3.35 + i * 0.52; B.add(i % 2 ? M.redglow : M.brass, new LatheGeometry(glass, 12).translate(x, 0.045, z)); B.add(M.candle, new CylinderGeometry(0.014, 0.014, 0.05, 6).translate(x, 0.33, z)); }
@@ -34,6 +34,6 @@ export function build(ctx) {
   // standing screens on the east of the zarih, parting the way for women (nd18)
   for (let i = 0; i < 3; i++) { const S = new Bag(); S.add(M.screen, face(rect(-0.31, 0.31, 0.14, 1.89), [], { u0: -0.31, su: 0.62, v0: 0.14, sv: 1.75 })); S.add(M.wood, box(-0.31, 0.31, 0.05, 0.2, -0.04, 0.04)); for (const e of [-0.24, 0.24]) S.add(M.wood, box(e - 0.03, e + 0.03, 0, 0.07, -0.22, 0.22)); place(B, S, 0, 6.6 + i * 0.68, -4.95); }
   // fans on long rods in the corner rooms
-  for (const s of [-1, 1]) for (const z of [-7.6, 6.7]) { const x = s * 5.75; B.add(M.white, new CylinderGeometry(0.012, 0.012, 0.6, 5).translate(x, 3.25, z)); B.add(M.white, new CylinderGeometry(0.09, 0.11, 0.12, 10).translate(x, 2.95, z)); for (let i = 0; i < 3; i++) B.add(M.white, box(-0.06, 0.06, -0.005, 0.005, 0.1, 0.62).rotateY(i * 2.094 + s).translate(x, 2.93, z)); }
+  for (const s of [-1, 1]) for (const z of [-7.6]) { const x = s * 5.75; B.add(M.white, new CylinderGeometry(0.012, 0.012, 0.6, 5).translate(x, 3.25, z)); B.add(M.white, new CylinderGeometry(0.09, 0.11, 0.12, 10).translate(x, 2.95, z)); for (let i = 0; i < 3; i++) B.add(M.white, box(-0.06, 0.06, -0.005, 0.005, 0.1, 0.62).rotateY(i * 2.094 + s).translate(x, 2.93, z)); }
   const G = new Group(); G.name = 'furnish'; G.add(B.group(false)); return G;
 }

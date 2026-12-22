@@ -38,7 +38,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
 | 17 | Widest | 12.26 m across at 22.4 m | C | court2007, c2017-1, c2017-4, ts01 |
-| 18 | Tip | 31.1 m; balls to about 34 m | C | court2007 |
+| 18 | Tip | 31.1 m from photos; published 31.5 m, built 1331 solar in two years (caption of ap-dome) | A, C | court2007 |
 | 19 | Drum | 9.2 m across | C | court2007, nd20 |
 | 20 | Eight-sided base | 11.8 m across, top at 15.5 m | C | court2007, bl07 |
 
@@ -89,10 +89,34 @@ carpets with a long dark medallion, dark strips between them (bl04, int2015-2).
 Mirror work of the new halls: made after 1979, over years (article on the Safavid buildings of Shiraz, iranboom.ir 12328). The
 two mirrored entrance ways: 1338 solar (1959), same article.
 
+## The mosque
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 39 | Court side | three arches 3.45 m wide, 4.15 m apart, not quite in the middle (0.4 m nearer the north); tip 4.75 m over the floor | C | mh-05, ap-mosque-1, against the mapped 14.5 m |
+| 40 | Floor; steps | 0.85 m over the court; five before the middle arch | C | ap-mosque-2, mh-14 |
+| 41 | Doors | three latticed leaves about 2.6 m high in each arch, a fan of wooden stars over them | C | ap-mosque-1 |
+| 42 | North wall | pale render, small pointed windows; their number D | C, D | mh-12, ap-mosque-2 |
+| 43 | South wall | blind brick arches with a smaller arched window in each | C, D | bl07 |
+
+## The seminary
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 44 | Wall to the court | brick, 5.6 m, blind arches about 3.4 m apart; two glazed arches at 1.9 m up, a stair of about 11 risers before them | C | mh-16, measured against the man standing at the wall |
+| 45 | Garden court | tiled spandrels, brick piers, plaster vaults with a drawn net, red-brown dado, a green window over each door, a long blue pool | C | ap-seminary-1, ap-seminary-2; its outline from the satellite picture (B) |
+| 46 | Way in | from the shrine's court by three steps; up or down is not said: built upward (D) | A, D | a Persian guide page (hamgardi.com, place 3510) and other Persian articles |
+| 47 | History | first building about 450 years old, of the shrine; bought and restored as a seminary in 1302 AH | A | caption of ap-seminary-1 |
+
+## Library and museum
+The shrine's own film gives: library, 62,226 volumes; manuscripts, 3,853; museum since 1390 solar, «در قسمت غربی در طبقه بالا در کنار
+کتابخانه» (in the western part, on the upper floor, beside the library); observatory since 1390 solar (A). Seen: wooden shelves, pale floor with
+dark lozenges, a door under a fan of coloured glass; grey iron doors with amber panes; oak boards, a long show case, three vases, a stone
+floor (C). The place, behind the stair and coloured windows of mh-16, follows from the same fan lights in both pictures (D); size of the rooms D.
+The observatory (a brick drum with a steel dome) is on no picture that shows where it stands: not built.
+
 ## Round the court
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
-| 23 | Clock tower | 4.6 m square, 19.6 m to the ledge, 22.5 m to the roof | C | bl07, nd17, nd20 (within 0.6 m) |
+| 23 | Clock tower | published: 24 m high, 4.85 m square, first bell 1345 solar (caption of ap-tower). Photos: 19.6 m to the ledge, 22.5 m to the roof's edge, 23.1 to its top | A, C | bl07, nd17, nd20 (within 0.6 m) |
 | 24 | Mosque | 18.5 x 14.5 m, eave about 6.4 m | B, C | way 974580102, c2015-masjed |
 
 ## Court
@@ -116,7 +140,9 @@ Read letter by letter on the photos, then taken from a public text of the Quran 
 | Zarih, green cloth | «سیّد علاء الدّین حسین بن موسی الکاظم», «یا حسین» on the pennants | int2015-1, nd18 |
 | Signs over the cabins' doors | «ورودی خواهران» (women, left), «ورودی برادران» (men, right); the small second line is not read: a plain band | bl08, samanu-20, nd22 at full size |
 | Letters on the roof | «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» | c2015-minaret |
-Not read, so plain ornament: the side faces' band, the halls' bands, the names in the pier strips and panels; inside, the frieze
+| Medallions of the pier strips | right violet strip «الله», «علی»; left violet «محمد», «فاطمه»; left turquoise «علی بن الحسین», «یا مقلب القلوب», «علی بن موسی»; right turquoise «محمد بن علی» (twice), «یا منور القلوب», «الحجة القائم» | c2017-1 at 4160 px, letter by letter |
+| Board by the clock tower | «اللّهم صلّ علی محمّد و آل محمّد و عجّل فرجهم» (the small line under it is not modelled) | c2017-3; the board changes: other words in bl07, nd22 |
+Not read, so plain ornament: the other 31 medallions of the front; the side faces' band, the halls' bands, the names in the panels; inside, the frieze
 under the dome, the band in the south hall, the names in the zarih's gilt flowers, medallions and poem plates (two plates
 are legible in bl17, but they are on a cloth hung for a season), the framed prayers.
 Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome,
