@@ -14,7 +14,7 @@ the later passes' logs (dates given). Positions in the scene are metres from the
 | Cruciform (audience) hall position | 29.779829 N, 51.57616 E; scene x 519, z -176 | OpenStreetMap; Persian Wikipedia 29.7797989, 51.5761536 |
 | Mosaic iwan position | 29.780015 N, 51.57647 E; scene x 549, z -196 | OpenStreetMap; Persian Wikipedia 29.7800506, 51.5764530 |
 | Valerian palace position | 29.779989 N, 51.577201 E; scene x 620, z -193 | OpenStreetMap; Persian Wikipedia 29.7801225, 51.5771611 |
-| Tang-e Chogan reliefs | 29.7799-29.7823 N, 51.5806-51.5818 E (6 relief points); scene ~x 948, z -284 | OpenStreetMap |
+| Tang-e Chogan reliefs | 29.7799-29.7823 N, 51.5806-51.5818 E (6 relief points); each one's place in the scene: "Tang-e Chogan" below | OpenStreetMap |
 | Columns to the Temple of Anahita | 525 m stated; 514 m from the map positions | https://en.wikipedia.org/wiki/Bishapur ; OpenStreetMap |
 | City area and shape | ~200 ha; a rhombus ~1.6 × 1.1 km | https://en.wikipedia.org/wiki/Bishapur ; satellite image |
 | City setting | at Tang-e Chogan and the Shapur river, 15 km W of Kazerun | https://fa.wikipedia.org/wiki/%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1 |
@@ -175,6 +175,30 @@ Complete state only (pass 3). What stands where is made up (D).
 - **House fronts** (rounded corners, benches or plinths, shallow piers, a frame round the door): D.
 - **Arched niches along the street walls** (pass 5): the form, side by side with round heads and a sill above the foot, from the wall in b057 (C); on ordinary houses D; depth 0.2 m, width 0.7-0.9 m D.
 - **Shops on the main streets, awnings, roof goods, household things, loads carried, led donkeys, worn tracks in the street** (pass 5): D; no source read here describes them for Bishapur.
+
+## Tang-e Chogan
+Grades: A published, B satellite picture or map, C measured on photos, D estimate.
+
+| Relief | Middle at the cliff's foot (x, z) | Faces | Width x height, m | Lower edge over the ground, m |
+|---|---|---|---|---|
+| I, Shapur I, investiture | 944, -282 (B) | NE (C) | 9.20 (A) x 5.5 (D) | 1.0 (D) |
+| II, Shapur I, triumph | 1054, -183 (B) | N (C) | 12.46 x 4.52 (A) | 0.7 (C, b095) |
+| III, Shapur I, five rows | 950, -454 (B) | SW (C) | 9.20 x 6.80 (A) | 2.4 (C, b101; fits the channel's scar) |
+| IV, Bahram II, envoys | 991, -427 (B) | SSW (C) | 7.45 x 3.40 (A) | 1.8 (C, f158, against people) |
+| V, Bahram I, investiture | 1041, -413.5 (B) | S (C) | 9.40 x 5.04 / 4.90 (A), 5.0 in the scene | 3.2 (C, f153) |
+| VI, commonly Shapur II | 1063.5, -407.5 (B) | S (C) | 11 x 4.40-4.60 (A), 4.5 in the scene | 6.5 (C, f151) |
+
+- **Sizes (A):** the list in https://en.wikipedia.org/wiki/Sasanian_rock_reliefs. It gives no height for I.
+- **Nodes and scene:** III, IV, V, VI are set up to 5 m from their OpenStreetMap nodes, so that each lies in the cliff's face and V and VI stand either side of the chimney (f153).
+- **Dates:** I between 244 and 260, V 273-276 (Livius, relief pages I and V); IV under Bahram II (274-293 there); VI commonly Shapur II (309-379).
+- **The old water channel:** ran along the N cliff and damaged III, IV and V, not VI, which is higher; removed in the 1970s (Livius, relief pages IV-VI). Its scar is one level line: ~1.6 m over IV's lower edge
+  (b108), at the horses' feet on V (b118), ~1.1 m up on III (f164) (C). In the scene 3.45 m over the path.
+- **Ledges and posts** on II (b095), III (b130, b120), VI (b110, f162): read off the photos, C; to be measured again when each is carved.
+- **Heights of the ground:** the radar puts the river ~3 m below the columns at the bridge; the scene's city field lies ~5 m higher there, so the gorge's floor follows the scene (6.9 m at the bridge,
+  rising 0.66 %) (D). The hill S of the mouth is the elevation data's (59 m).
+- **River, stream, road, path, weir, orchard, pipe, steps:** OpenStreetMap and the satellite picture (B). The bridge's form, the weir's and the pipe's: D.
+- **Complete state:** nothing is published about paths or a crossing here; boulders where the weir is now, trodden earth for the road (D).
+- **From the shapur-cave session, not checked here:** cave mouth 29.80784 N, 51.61180 E, scene x 3960, z -3280, ~1320 m above sea level.
 
 ## The king's statue
 Complete state only. **Conjectural:** that a statue of the king stood between the columns is known from the inscription (Iran Gazetteer, A); nothing of it was found, and no source read here

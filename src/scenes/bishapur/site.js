@@ -4,6 +4,7 @@
 import { DEM } from './dem.js';
 import { digDist, digRise } from './dig.js';
 import { STATE, ditch } from './outline.js';
+import { weight as gorgeWeight, gorgeY, THREAD } from './gorge/plan.js';
 
 // the classic view (fitted on the skyline of the best photo): 20 m west of the columns (bearing 277°) on a ruin mound,
 // eye 4 m up, looking ENE through Tang-e Chogan, horizontal fov 63 degrees. (The skyline fit alone allowed 15 m; with
@@ -59,11 +60,11 @@ function vnoise(x, z) {
 }
 export function fbm(x, z, oct = 4) { let s = 0, a = 0.5, f = 1; for (let k = 0; k < oct; k++) { s += vnoise(x * f, z * f) * a; f *= 2.03; a *= 0.5; } return s; }
 
-// the river bed: a polyline along the city's NW and N side and into the gorge (from the satellite picture)
-export const RIVER = [
-  [-1500, -60], [-1100, -170], [-800, -260], [-500, -330], [-200, -390], [100, -420], [330, -380], [500, -356],
-  [640, -345], [760, -330], [880, -300], [1000, -290], [1200, -320], [1500, -380], [1900, -470],
-];
+// the river bed: a polyline along the city's NW and N side and into the gorge (from the satellite picture; from the museum up the
+// gorge it is gorge/plan.js's thread of water)
+export const RIVER = [[-1500, -60], [-1100, -170], [-800, -260], [-500, -330], [-200, -390], [100, -420], [330, -380], ...THREAD.map(([x, z]) => [x, z]), [1900, -540]];
+// where it was drawn until 22 Dec 2026: only so that the trees set out along it keep their number (landscape.js)
+export const RIVER0 = [[-1500, -60], [-1100, -170], [-800, -260], [-500, -330], [-200, -390], [100, -420], [330, -380], [500, -356], [640, -345], [760, -330], [880, -300], [1000, -290], [1200, -320], [1500, -380], [1900, -470]];
 function riverDist(x, z) {
   let best = 1e9;
   for (let k = 0; k < RIVER.length - 1; k++) {
@@ -180,6 +181,7 @@ export function groundY(x, z) {
   let h = demAt(x, z);
   h = neRock(x, z, h);
   h += rockRelief(x, z, h) * (1 - 0.65 * neSide(x, z));
+  const rock = h, gw = gorgeWeight(x, z); if (gw >= 1) return gorgeY(x, z, rock, fbm);
   const d0 = Math.hypot(x, z);
   // within the city the SRTM's tree and village noise is smoothed out; the field stays near the columns' level
   // rising gently NE to the palace (~5 m there)
@@ -198,6 +200,7 @@ export function groundY(x, z) {
   if (!whole) h += digRise(x, z, dd);
   // the river bed: ~4 m below the field, 30-60 m wide with sloping banks
   const rd = riverDist(x, z); if (rd < 60) { const k = 1 - Math.min(1, Math.max(0, (rd - 14) / 46)); h -= 4.5 * k * k * (3 - 2 * k); }
+  if (gw > 0) h += (gorgeY(x, z, rock, fbm) - h) * gw;   // Tang-e Chogan has its own floor, banks and cliff feet
   // the temple's pit (turned with the grid; rebuilt in the temple's pass 1): under the court and the walls (outer
   // square 20.4 m) the ground sinks below the paving; round the walls a walk ~3.4 m over the court floor (the walls
   // stand ~3.6-4 m over it: f244's visitor, b009), then the pit's sides rise to the field (b066, b024: the court's rim

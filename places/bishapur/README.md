@@ -5,7 +5,7 @@
 - **Scene:** `src/scenes/bishapur.js`, parts in `src/scenes/bishapur/`
 - **Live:** https://orapom.github.io/iran-scenes/bishapur/
 - **State:** built, refined part by part: landscape, columns, city and the Temple of Anahita done (5 passes each), the
-  palace quarter at pass 4. The `complete` era covers the whole walled city (columns and city at pass 1).
+  palace quarter at pass 5, Tang-e Chogan at pass 1 (its reliefs not carved yet). The `complete` era covers the whole walled city (columns and city at pass 1).
 
 ## What it is
 The ruined Sasanian city of Bishapur, about 15 km west of Kazerun, at the mouth of the Tang-e Chogan gorge on the
@@ -48,6 +48,7 @@ was moved from 15 to 20 m once the columns were measured at ~8.6 m, so they do n
 | the city, both states | `src/scenes/bishapur/outline.js` (wall, streets, gates, ditch) and `city/`: `complete.js` (puts it together, near and far), `plan.js` (blocks, plots, vaulted rows), `geo.js` (walls with openings), `house.js`, `garden.js`, `vaulted-row.js`, `vessels.js`, `street-goods.js`, `lamplight.js`, `oil-lamp.js`, `contact-shade.js`, `trees.js`, `palm.js`, `gate.js`, `plaster-material.js`; `wall.js` (the N rampart in both states, the whole wall when complete) | complete: every block of the street grid, rooms within 70 m, walkable |
 | Temple of Anahita | `src/scenes/bishapur/temple.js` and one file per part in `temple/`: `plan.js` (measures, both states), `geom.js` (block layer), `court-walls.js`, `corridor.js` (vaulted ring), `outer-walls.js`, `wall-tops.js`, `floor.js` (and the complete state's pool), `stair.js`, `carved.js` (sculta door frames, capitals, stumps), `outside.js`, `plants.js` | the sunken court laid course by course, the SW gable (broken today, whole in the complete state), four doors into the vaulted corridor ring, the stair, wall tops, paths and plants; walkable |
 | palace quarter | `src/scenes/bishapur/palace.js` and `palace/`: `plan.js` (the published plan, heights of both states), `masonry.js` and `part.js` (plan to walls), `hall.js`, `ambulatory.js`, `north-rooms.js`, `mosaic-iwan.js`, `mosaic-court.js`, `west-rooms.js`, `se-wing.js`, `floors.js`, `upper-stair.js`, `valerian.js`, `museum.js`, `dome.js`, `stucco.js` (complete only), `shelters.js`, `props.js`, `plants.js`, `visitors.js` (today only), `stones.js`, `stone-shapes.js` and `face-stone-material.js` (face stones), `materials.js`, `floor-material.js`, `coat-material.js` (old plaster), `gravel.js`, `scatter.js`, `turf.js` (green ground round the palace), `banks.js` (grassed bank and mounds), `scrub.js` (bushes), `heaps.js` (fallen rubble, spoil), `paths.js` (trodden paths), `moonlight.js` (colours by night), `shade.js` (how much sky each spot sees) | walls cut from plan rectangles with doors, niches and vaults; from afar textured cores, within ~100 m laid stone by stone in 13 m patches; walkable throughout |
+| Tang-e Chogan, both states | `src/scenes/bishapur/gorge/`: `plan.js` (places, sizes, the land), `look.js` (ground colours), `gate.js` (loads it when near; explore mode's ground), `index.js`, `ground.js`, `cliff.js`, `cliff-material.js`, `panel.js`, `relief-1.js` to `relief-6.js`, `water.js`, `roads.js`, `furniture.js`, `plants.js`, `willow.js`, `visitors.js` | cliffs as one sheet of rock a bank with openings for the six panels; the reliefs themselves not carved yet |
 | site map | `src/scenes/bishapur/sitemap.js` | the whole walled city on two floors, built parts open on a click |
 
 ## Day and night
@@ -63,6 +64,7 @@ niche frames, mosaic borders) change between them (evidence in SOURCES.md, reaso
 whole, and the ruin field gives way to the walled city: streets, houses, gardens, wall and gates (what is known and what is assumed: NOTES.md, "The complete city").
 
 ## Known gaps
+- Tang-e Chogan (pass 1): the six reliefs are blank panels; the S mountain's prow is coarse; in the complete state (270) IV, V and VI stand though they were carved later.
 - Landscape: the NE rock still soft and in full shade (needs real overhang geometry); the SE mountain too pale and even,
   its bands regular in places; gullies evenly spaced; the middle field a flat olive-khaki plane.
 - Columns: the S capital's broken top too flat and tall close up; step and platform faces softly mottled instead of

@@ -5,6 +5,7 @@
 // stand ~6 m S of OpenStreetMap's outlines (NOTES.md, "Site map"): a gap in the scene. The streets, the wall and the gates are the scene's own
 // (outline.js: read off the satellite picture); they stand in the complete state, today only their lines in the ground.
 // Update the `built` flags every pass, in the same commit as the scene.
+import { RELIEFS, along, THREAD, STREAM, PATH_N, ROAD, HIGHWAY, WEIR, CAUSEWAY, PIPE, ORCHARD } from './gorge/plan.js';
 import { US, VS, MAINU, MAINV, RING, WALL, GATES, inPoly, xz } from './outline.js';
 const G = 35 * Math.PI / 180, C = Math.cos(G), S = Math.sin(G), r1 = (v) => +v.toFixed(1), rad = (b) => +(-b * Math.PI / 180).toFixed(3);
 // from a frame turned with the palace grid (x NE, z SE) to the scene; a rectangle there; a place to stand looking along a grid bearing
@@ -25,14 +26,28 @@ const streets = [...US.map((u) => [u, (t) => [u, t], -505, 505, 'u']), ...VS.map
 const gateAt = (id) => { const g = GATES.find((q) => q.id === id), [x, z] = xz(...g.at); return [r1(x), r1(z)]; };
 const sq = ([x, z], r) => box([x, z], -r, -r, r, r);
 
+// Tang-e Chogan: the gorge's own plan (gorge/plan.js). A relief's place on the map is its panel, seen from above; until it is carved it is
+// grey, "not built yet". One stands before each by its board: the places are areas of their own, built, to click
+const panelAt = (r, o0, o1, e = 0) => { const t = along(r), k = r.w / 2 + e; return [[-k, o0], [k, o0], [k, o1], [-k, o1]].map(([u, o]) => [r1(r.at[0] + t[0] * u + r.n[0] * o), r1(r.at[1] + t[1] * u + r.n[1] * o)]); };
+const REL = [['شاپور یکم، تاج‌گیری', 'Shapur I, investiture'], ['شاپور یکم، پیروزی بر رومیان', 'Shapur I, triumph over Rome'], ['شاپور یکم، پیروزی در پنج ردیف', 'Shapur I, triumph in five rows'], ['بهرام دوم و فرستادگان عرب (پس از ۲۷۶ م)', 'Bahram II, Arab envoys (after AD 276)'], ['بهرام یکم، تاج‌گیری (۲۷۳ تا ۲۷۶ م)', 'Bahram I, investiture (AD 273-276)'], ['شاپور دوم بر تخت (سدهٔ چهارم)', 'Shapur II enthroned (4th century)']], NUM = ['یکم', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم'];
+const STAND = [7.5, 9.5, 11, 9.5, 11, 13], line = (P) => P.map(([x, z]) => [r1(x), r1(z)]);
+const gorgeAreas = RELIEFS.flatMap((r, i) => { const o = STAND[i], b = Math.atan2(r.n[0], r.n[1]), pos = [r1(r.at[0] + r.n[0] * o), null, r1(r.at[1] + r.n[1] * o)];
+  return [{ id: 'relief-' + r.id, name: { fa: 'نقش‌برجستهٔ ' + NUM[i] + ': ' + REL[i][0], en: `Relief ${r.id}: ${REL[i][1]}` }, kind: 'area', floor: 'g', built: false, part: 'bishapur/relief-' + r.id, poly: panelAt(r, -3.5, 0) },
+    { id: 'before-relief-' + r.id, name: { fa: 'جلوی نقش‌برجستهٔ ' + NUM[i] + ' (قاب آن، هنوز بی‌نقش)', en: `Before relief ${r.id} (its panel, not yet carved)` }, kind: 'area', floor: 'g', built: true, part: 'bishapur/relief-panel', nolabel: true, poly: panelAt(r, 1.5, o + 1.5), goto: { pos, yaw: +b.toFixed(3), pitch: [0.05, 0.05, 0.26, 0.14, 0.24, 0.38][i], level: 'gorge' } }]; });
+
 export const sitemap = {
   meta: { id: 'bishapur/sitemap', name: { fa: 'نقشهٔ شهر باستانی بیشاپور', en: 'Site map of Bishapur' }, kind: 'sitemap', place: 'bishapur', made: 'code',
-    sources: ['OpenStreetMap (ODbL): ways 380125940, 591894123, 591894124, 591894143, 1346191140, 1346191142, 1346191143, 318206787, 380125941, 201110794, nodes 6903646362, 11377168047, 12451412988', 'the published palace plan (f266) and site plan (b061)', 'satellite picture z18', 'places/bishapur/NOTES.md#site-map', 'places/bishapur/NOTES.md#the-complete-city'] },
+    sources: ['OpenStreetMap (ODbL): ways 380125940, 591894123, 591894124, 591894143, 1346191140, 1346191142, 1346191143, 318206787, 380125941, 201110794, nodes 6903646362, 11377168047, 12451412988; the gorge: nodes 6903603923, 6903615783, 6903626748, 6903632013, 6903636571, 6903638550, ways 318203824, 318203826, 201110798, 380125931, 380125944, 458285300', 'the published palace plan (f266) and site plan (b061)', 'satellite picture z18', 'places/bishapur/NOTES.md#site-map', 'places/bishapur/NOTES.md#the-complete-city'] },
   origin: { lat: 29.778252, lon: 51.570787, alt: 807 },
   north: 0,
   floors: [{ id: 'court', name: { fa: 'حیاط گود معبد', en: 'Temple court' }, z: -0.9 }, { id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 1.5 }],
   startFloor: 'g', miniSpan: 150,
   areas: [
+    // ---- Tang-e Chogan with its six reliefs
+    ...gorgeAreas,
+    { id: 'gorge', name: { fa: 'تنگ چوگان', en: 'Tang-e Chogan' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-cliffs', poly: [[905, -350], [938, -350], [938, -322], [905, -322]], goto: { pos: [850, 38, -395], yaw: rad(80), pitch: -0.1, fly: true, level: 'gorge' } },
+    { id: 'gorge-weir', name: { fa: 'آب‌بند، راه گذشتن از رود', en: 'Weir, the way over the river' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/gorge-roads', nolabel: true, poly: [[886, -367], [890, -360], [936, -382], [932, -389]], goto: { pos: [894, null, -355.5], yaw: rad(115), pitch: -0.05, level: 'gorge' } },
+    { id: 'gorge-orchard', name: { fa: 'باغ پرتقال (حالت امروز)', en: 'Orange orchard (today)' }, kind: 'garden', floor: 'g', built: true, part: 'bishapur/gorge-plants', nolabel: true, poly: line(ORCHARD), goto: { pos: [1110, 26, -240], yaw: rad(10), pitch: -0.3, fly: true, level: 'gorge' } },
     // ---- the columns and the ruins round them
     { id: 'columns', name: { fa: 'ستون‌های یادبود شاپور', en: 'Votive columns' }, kind: 'hall', floor: 'g', built: true, part: 'bishapur/columns', poly: box([0, 0], -3.5, -1.7, 3.5, 1.7), goto: { pos: [-12, null, -3], yaw: rad(100), pitch: 0.16 } },
     { id: 'crossing', name: { fa: 'چهارراه خیابان‌های اصلی', en: 'Crossing of the main streets' }, kind: 'street', floor: 'g', built: true, poly: [[-8, -15], [6, -15], [9, -2], [2, 2.5], [-8, 2]], label: [-3, -9], goto: { pos: [-3, null, -9], yaw: rad(150), pitch: 0.1 } },
@@ -84,11 +99,16 @@ export const sitemap = {
     { id: 'city-edge', name: { fa: 'مرز شهر باستانی', en: 'Edge of the ancient city' }, kind: 'wall', floor: '*', line: [[488.6, -355.6], [597.5, -410.7], [614.7, -361.3], [590, -326.3], [658.7, -283.8], [745.1, -101.7], [834.7, 111.4], [671.7, 229.3], [469.6, 396.1], [174, 632.2], [-245.1, 976.9], [-338.3, 945.1], [-444.6, 797.4], [-607.6, 576.7], [-706.5, 423.8], [-819.8, 269.1], [-613.4, -8], [-522.4, -19.2], [-290.6, -448], [-199.6, -536.5], [2.3, -622.4], [89.6, -593.8], [172.1, -476.1], [165, -409.5], [243.5, -344.3], [304.7, -335.5], [488.6, -355.6]] },
     ...streets,
     { id: 'city-wall', name: { fa: 'باروی شهر (بازسازی؛ امروز پشته و خندق)', en: 'City wall (reconstruction; a bank and ditch today)' }, kind: 'wall', floor: '*', h: 10, width: 4.6, line: WALL.map((p) => xz(...p).map(r1)) },
-    { id: 'river', name: { fa: 'رود شاپور', en: 'Shapur river' }, kind: 'water', floor: '*', line: [[-500, -330], [-200, -390], [100, -420], [330, -380], [500, -356], [640, -345], [760, -330], [880, -300], [1000, -290]] },
-    { id: 'road', name: { fa: 'جادهٔ کازرون', en: 'Kazerun road' }, kind: 'street', floor: '*', line: [[1000.2, 614.3], [907, 317.2], [809.8, 28.9], [715.8, -172.9], [646.1, -333.6], [615.5, -419.5]] },
+    { id: 'river', name: { fa: 'رود شاپور', en: 'Shapur river' }, kind: 'water', floor: '*', line: [[-500, -330], [-200, -390], [100, -420], [330, -380], ...line(THREAD.filter((p) => p[0] < 1450))] },
+    { id: 'spring-stream', name: { fa: 'جوی چشمه', en: 'Spring stream' }, kind: 'water', floor: '*', line: line(STREAM) },
+    { id: 'road', name: { fa: 'جادهٔ کازرون', en: 'Kazerun road' }, kind: 'street', floor: '*', line: [[1000.2, 614.3], [907, 317.2], [809.8, 28.9], ...line([...HIGHWAY].reverse()), [544, -600]] },
+    { id: 'gorge-road', name: { fa: 'جادهٔ تنگ چوگان', en: 'Gorge road' }, kind: 'street', floor: '*', line: line(ROAD.filter((p) => p[0] < 1450)) },
+    { id: 'relief-path', name: { fa: 'راه نقش‌برجسته‌ها', en: 'Path to the reliefs' }, kind: 'path', floor: '*', line: line(PATH_N) },
+    { id: 'weir-line', name: { fa: 'آب‌بند', en: 'Weir' }, kind: 'path', floor: '*', line: line([...WEIR, ...CAUSEWAY.slice(1)]) },
+    { id: 'pipe', name: { fa: 'لولهٔ آب روی رود', en: 'Water pipe over the river' }, kind: 'wall', floor: '*', line: line(PIPE) },
     { id: 'track-river', name: { fa: 'راه کنار رود', en: 'River track' }, kind: 'path', floor: '*', line: [[590.1, -328.9], [514.3, -341.6], [457.1, -345.7], [416, -298.8], [334.3, -290.1], [212.4, -333.4], [134.5, -398.2]] },
     { id: 'path-palace', name: { fa: 'راه بازدید کاخ', en: 'Visitors\' path to the palace' }, kind: 'path', floor: '*', line: [[420.6, -293.9], [423.2, -261.4], [435.1, -212], [450.7, -172]] },
   ],
-  labels: [{ name: { fa: 'به سوی تنگ چوگان', en: 'To Tang-e Chogan' }, at: [820, -300], floor: 'g' }],
+  labels: [],
   sources: ['OpenStreetMap contributors, ODbL 1.0', 'Published plan of the palace (f266) and site plan (b061), see SOURCES.md', 'Satellite picture z18'],
 };

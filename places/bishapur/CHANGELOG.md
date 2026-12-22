@@ -4,6 +4,25 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: Tang-e Chogan, pass 1
+The gorge from the city's NE corner to past the last relief, walkable, with the six panels in their places. **No figure is carved yet:** the panels are blank but for their ledges, posts and wear.
+- **Positions checked** on the satellite picture: all six OpenStreetMap nodes lie on the cliffs' edge (NOTES.md, "Tang-e Chogan"). Published sizes used for all six; I's height (5.5 m) is an estimate.
+- **Land** (`gorge/plan.js`, `site.js`): the river moved up to ~150 m to its real course; the 55-60 m hill S of the mouth, flattened by mistake with the city's field, stands again. Both show in the
+  opening view, which is closer to b010 for it.
+- **Close by** (new folder `src/scenes/bishapur/gorge/`, one thing per file): cliffs with beds, clefts, the chimney between V and VI and the old water channel's scar; the panels cut into them at true size
+  and height; gravel bed, river and spring stream; willows, tamarisk, orange orchard, reeds, grass, cobbles. Today also the road, the Kazerun road's bridge, weir, pipe, steps to II, boards,
+  railings, visitors. Complete: none of those, a row of boulders to cross on.
+- **Loaded only when near** (within ~300 m); the opening view pays nothing for it.
+- **Explore mode:** the ground reaches through the gorge. Walked: city, road, I, steps, II, weir, III, IV, V, VI, N path, bridge and back (today); out by the NE gate and to all six (complete; no bridge there).
+- **Site map:** gorge, river, stream, road, path, weir, orchard; the six reliefs "not built yet", with a place to stand before each.
+- **Reviewed by:** Codex: unavailable (not installed where this ran). The builder's own look: `reviews/2026-12-22-self-tang-e-chogan-1.md`.
+- **Left:** all the carving; the S mountain's prow is still the coarse land with a combed look (b101, f156 show a dark ribbed wall); the N dome looks higher over VI than in f148; no big plane trees; no cars; the
+  track E of VI ends at a fence.
+- **Open question for the owner:** the complete state shows the year 270, but reliefs IV, V and VI were carved later (after 276, 273-276 and the 4th century). They are shown as fresh panels, as the
+  brief asks, and the map gives their dates.
+- **Frame time:** over the budget, unchanged by this pass as far as can be measured: GPU, set view, least of 40 frames, old and new in turn on a busy machine: today 12.4 / 14.1 / 11.6 before, 11.6 / 11.4 / 13.5 ms after;
+  complete 11.7 / 11.9 / 11.4 before, 13.6 / 13.8 / 12.0 ms after. In the gorge 2.0-3.4 million triangles; its GPU time was not measured.
+
 ## 2026-12-22: the complete state of the columns and the city, pass 5
 - **Main streets** (complete; new `city/street-front.js`; `house.js`, `geo.js`): shops open to the street under timber lintels, some with awnings of reed or dyed cloth, goods beside the door and a bench
   inside; rows of shallow arched niches along the long walls, after the niches side by side on a wall still standing (b057); wooden lattices and lintels in the small windows. Before: long blank walls.

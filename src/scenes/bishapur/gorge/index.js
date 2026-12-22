@@ -1,0 +1,34 @@
+// Tang-e Chogan close by: put together out of its parts the first time a visitor comes near, in slices, and shown only while they are
+// there (gate.js keeps the door). One thing per file: ground, cliff, relief-1 .. relief-6 in their panels, water, roads, furniture, plants, visitors.
+import { Group } from 'three';
+import { steps as ground, cutter } from './ground.js';
+import { steps as cliffs } from './cliff.js';
+import { cliffMat } from './cliff-material.js';
+import { build as water } from './water.js';
+import { build as roads } from './roads.js';
+import { build as furniture } from './furniture.js';
+import { build as plants } from './plants.js';
+import * as r1 from './relief-1.js';
+import * as r2 from './relief-2.js';
+import * as r3 from './relief-3.js';
+import * as r4 from './relief-4.js';
+import * as r5 from './relief-5.js';
+import * as r6 from './relief-6.js';
+
+// what a part does in steps, with a rest after each
+const rested = async (g, pause) => { for (;;) { const q = g.next(); if (q.done) return q.value; await pause(); } };
+export async function build(ctx, pause) {
+  const G = new Group(), whole = ctx.era === 'complete', rock = cliffMat(ctx.detail, ctx.noise), face = whole ? cliffMat(ctx.detail, ctx.noise, true) : rock; G.name = 'tang-e-chogan';
+  const land = await rested(ground({ ...ctx, rock }), pause), C = await rested(cliffs({ ...ctx, rock }), pause); G.add(land, C);
+  for (const [i, m] of [r1, r2, r3, r4, r5, r6].entries()) { G.add(m.mount(C.userData.open[i + 1], face, ctx.era)); await pause(); }
+  const W = water(ctx); await pause(); const R = roads({ ...ctx, concrete: ctx.stone, detail: ctx.detail }); await pause(); const F = furniture(ctx); await pause(); const P = plants(ctx); await pause(); G.add(W, R, F, P);
+  const crowd = whole ? null : (await import('./visitors.js')).crowd(ctx); if (crowd) G.add(crowd.group);
+  const cut = cutter(ctx.rings); let day = true;
+  G.userData = {
+    ground: land, cut, posts: [...F.userData.posts, ...P.userData.posts], tris: () => { let n = 0; G.traverse((m) => { if (m.isMesh && m.visible) n += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3 * (m.isInstancedMesh ? m.count : 1); }); return Math.round(n); },
+    near: (cam) => P.userData.near(cam),
+    update(t, dt, cam) { if (crowd) { crowd.group.visible = day; if (day) crowd.update(t, dt, cam); } },
+    applyColors(col, night, bounce) { day = night < 0.6; W.userData.applyColors(col, night); crowd?.applyColors(col, night); for (const m of [rock, face]) m.userData.bounce.value.copy(bounce); },
+  };
+  return G;
+}

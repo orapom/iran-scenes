@@ -394,6 +394,9 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Elevation data: SRTM 1 arc-second (public domain), read from public terrain tiles z13/z14 | unknown (public terrain tiles; page not recorded) | the terrain and skyline (`src/scenes/bishapur/dem.js`, 60 m grid); ground 807 m at the columns |
 | Satellite image tiles z16-z19 | unknown (tile service, not recorded as a page) | street grid turn, room blocks round the columns, rampart towers, temple outer square |
 | OpenStreetMap: monument positions | https://www.openstreetmap.org/ | columns, Temple of Anahita, hall, mosaic iwan, Valerian palace, Tang-e Chogan reliefs |
+| OpenStreetMap: Tang-e Chogan (ODbL; found 2026-12-22) | https://www.openstreetmap.org/ | nodes 6903603923, 6903615783, 6903626748, 6903632013, 6903636571, 6903638550; ways 318203824, 318203826, 201110794, 201110798, 201110849, 380125931, 380125943, 380125944, 458285300 |
+| Wikipedia: Sasanian rock reliefs (found 2026-12-22) | https://en.wikipedia.org/wiki/Sasanian_rock_reliefs | the six reliefs' sizes |
+| Livius: Bishapur, reliefs I-VI (found 2026-12-22) | https://www.livius.org/articles/place/bishapur/bishapur-relief-i/ (and -ii/ to -vi/) | who stands where, dates, the water channel removed in the 1970s |
 | Wikipedia: Bishapur | https://en.wikipedia.org/wiki/Bishapur | history, column diameters, distances, hall and court sizes |
 | Persian Wikipedia: بیشاپور | https://fa.wikipedia.org/wiki/%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1 | setting, positions, sizes |
 | Wikipedia: Temple of Anahita, Bishapur | https://en.wikipedia.org/wiki/Temple_of_Anahita,_Bishapur | court size and depth, dry masonry |
