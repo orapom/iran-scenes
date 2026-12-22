@@ -19,7 +19,9 @@ const BUILT = { 'osm-548009922': { line: [[-82, -78.5], [52.9, -78.5]], half: 6.
 // the bend between them: asphalt from the west street's kerb out to the two mapped carriageways, and its two kerb lines
 export const BEND = { outer: [[8, -84.72], [22, -86.2], [36, -89.8], [48.2, -95.4]], inner: [[70.92, -72.2], [71.3, -75.5], [72.4, -80], [74.7, -84.8]] };
 BEND.fill = [...BEND.outer, [60, -98], [76, -99], [80, -92], ...[...BEND.inner].reverse(), [70.7, -72.2], [70.7, -84.5], [8, -84.5]];
-export const LINES = streets.map((s, k) => {
+// Between the roundabout and z 388 the boulevard runs in a tunnel (OpenStreetMap: tunnel=yes, layer -1): on the ground there is the square's paving.
+const TUNNEL = ['osm-28367058', 'osm-28367075'];
+export const LINES = streets.filter((s) => !TUNNEL.includes(s.id)).map((s, k) => {
   const line = BUILT[s.id]?.line ?? s.line, half = BUILT[s.id]?.half ?? (/زند/.test(s.name.fa) ? 3.5 : /میدان/.test(s.name.fa) ? 5.5 : 5), pts = [];
   line.forEach(([x, z], i) => { const n = line[i + 1]; if (!n) return pts.push([x, z]); const c = Math.max(1, Math.ceil(Math.hypot(n[0] - x, n[1] - z) / 4)); for (let j = 0; j < c; j++) pts.push([x + (n[0] - x) * j / c, z + (n[1] - z) * j / c]); });
   // where the square's own model already has the street, the mapped line is not drawn again
@@ -27,11 +29,19 @@ export const LINES = streets.map((s, k) => {
 });
 export const roadGap = (x, z, skip = -1) => { let d = 1e9; for (const l of LINES) if (l.k !== skip) for (const [a, b] of l.pts) { const e = Math.hypot(a - x, b - z) - l.half; if (e < d) d = e; } return d; };
 
+// The round island of the square before the municipality, and the paved walk over the tunnel
+export const ISLAND = { x: -108.6, z: -66.9, r: 20.4 }, WALK = { x: [-119.5, -100], z: [-39, 215] };
+// The north street as the drone photo shows it (refs/drone-soraya.jpg, 10.4 px to the metre after enlarging; towers as marks): cars at its two kerbs
+// and three on the road, trees on its far pavement. The trees on the wall's side stand in square-planting.js.
+const FAR = [60.7, 44.8, 40.9, 33.7, 27.5, 22.1, 16.8, 11.5, 6.5, 2.7, -1.8, -7.7, -11.4, -16.4, -21.7, -25.6, -35.7, -40.3, -47.7, -53.2, -58.8, -65, -69.7, -74.9].map((z) => [69.72, z]);
+export const STREET_CARS = [...FAR, [59.42, 21.6], [59.42, 16.8], [59.42, -38.5], [60.9, 15.2], [64.4, -1], [67.2, 9.6]];
+export const STREET_TREES = [[72.7, 64.5, 3.3], [72.6, 52, 2], [72.6, 47.2, 1.9], [72.8, 37.5, 3.1], [72.8, 10.6, 3], [72.6, -5.8, 1.7], [72.6, -11.6, 1.9], [72.7, -27, 2.4], [72.6, -62.6, 2], [72.6, -78, 1.9]];
+
 export const PARKS = around.filter((a) => a.kind === 'garden' || a.kind === 'area').map((a) => a.poly);
 const LEVELS = { 'osm-80560975': 4, 'osm-449163609': 3, 'osm-464899235': 3, 'osm-1212223757': 1, 'osm-1270618302': 1 };
 export const MAPPED = around.filter((a) => a.kind === 'building').map((a, i) => {
   const cx = a.poly.reduce((s, p) => s + p[0], 0) / a.poly.length, A = area(a.poly);
-  return { poly: a.poly, levels: LEVELS[a.id] ?? (cx < 101 && cx > 78 ? 1 + (hash(i, 3) > .55) : A > 500 ? 3 : 2 + (hash(i, 5) > .6)), tone: i, near: true };
+  return { id: a.id, poly: a.poly, levels: LEVELS[a.id] ?? (cx < 101 && cx > 78 ? 1 + (hash(i, 3) > .55) : A > 500 ? 3 : 2 + (hash(i, 5) > .6)), tone: i, near: true };
 });
 
 // ---- between and beyond them: plain blocks on a jittered grid, out to where the haze takes over

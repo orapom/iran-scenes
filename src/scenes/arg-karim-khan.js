@@ -40,6 +40,7 @@ import { build as townBuildings } from './arg-karim-khan/parts/town-buildings.js
 import { build as townStreets } from './arg-karim-khan/parts/town-streets.js';
 import { build as townLamps } from './arg-karim-khan/parts/town-lamps.js';
 import { build as townTrees } from './arg-karim-khan/parts/town-trees.js';
+import { townNear } from './arg-karim-khan/parts/town-near.js';
 import { build as townCars } from './arg-karim-khan/parts/town-cars.js';
 import { build as courtFlags } from './arg-karim-khan/parts/court-flags.js';
 import { TOWERS, CENTRE } from './arg-karim-khan/tower-layout.js';
@@ -103,7 +104,8 @@ export default {
     const tex=surround.geometry.attributes.uv;
     for(let i=0;i<tex.count;i++) tex.setXY(i,50*tex.getX(i),58*tex.getY(i));
     surround.position.y=-1.3; scene.add(surround);
-    root.add(townBuildings(ctx),townStreets(ctx),townTrees(ctx),townLamps(ctx),townCars(ctx));   // beyond the paved square
+    const cars=townCars(ctx), lamps2=townLamps(ctx), trees2=townTrees(ctx); posts.push(...cars.userData.posts,...lamps2.userData.posts,...trees2.userData.posts);
+    root.add(townBuildings(ctx),townStreets(ctx),trees2,lamps2,cars,townNear());   // beyond the paved square
     const cold=new Color(0x8ca6d7);
     ctx.camera.near=.12; ctx.camera.far=2000; ctx.camera.updateProjectionMatrix();
     scene.fog.near=90; scene.fog.far=530;

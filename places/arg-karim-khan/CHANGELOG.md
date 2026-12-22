@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 24
+- Changed: the nearest town from photos: municipality, justice building, shops, the roundabout with its fountain; the boulevard in its tunnel
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-24.md
+
 ## 2026-12-22: build step 23
 - Changed: frame time: only what is in sight is drawn, the picture unchanged
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

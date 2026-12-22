@@ -1,14 +1,14 @@
 // Parked cars along the mapped streets of the town: one plain saloon without marks or writing, drawn many times in muted paints.
 // One draw call, no shadow map (a dark patch under each car stands for its shade). Their places are judged, not mapped.
 import { BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, InstancedMesh, Matrix4, MeshPhongMaterial, Quaternion, Shape, Vector3 } from 'three';
-import { BEND, LINES, MAPPED, hash, inSquare, inside, roadGap } from '../town-layout.js';
+import { BEND, LINES, MAPPED, STREET_CARS, hash, inSquare, inside, roadGap } from '../town-layout.js';
 
 export const meta = {
   id: 'arg-karim-khan/town-cars', name: { fa: 'خودروهای پارک‌شده', en: 'Parked cars' },
   kind: 'prop', place: 'arg-karim-khan', made: 'code', size: { w: 4.4, d: 1.7, h: 1.45 },
-  sources: ['OpenStreetMap street lines (sitemap-around.js)', 'pass 2 photo 020 (white, silver, grey and dark saloons along the north street)', 'ordinary saloon size; places judged'], budget: { tris: 40000 },
+  sources: ['OpenStreetMap street lines (sitemap-around.js)', 'pass 2 photo 020 (white, silver, grey and dark saloons along the north street)', 'ordinary saloon size; places judged'], budget: { tris: 50000 },
 };
-const MAX = 90, WHEEL = 1.32, TYRE = .31;
+const MAX = 110, WHEEL = 1.32, TYRE = .31;
 const PAINTS = [[0xe2e1dc, .4], [0xb4b7b9, .64], [0x85888b, .82], [0x4a4d52, .92], [0x2b2e36, 1]].map(([c, upTo]) => [new Color(c), upTo]);
 
 // the car stands on y 0, its nose to +x
@@ -46,9 +46,9 @@ function saloon() {
   face(2.225, 2.225, .4, .52, -.5, .5, BLACK); face(2.235, 2.235, .42, .5, -.24, .24, PLATE); face(-2.22, -2.215, .5, .6, -.24, .24, PLATE);
   // wheels
   for (const x of [-WHEEL, WHEEL]) for (const z of [-1, 1]) {
-    const n = 9, r = (i, R, w) => { const a = i / n * Math.PI * 2 * -z; return [x + Math.cos(a) * R, TYRE + Math.sin(a) * R, z * w]; };
+    const n = 14, r = (i, R, w) => { const a = i / n * Math.PI * 2 * -z; return [x + Math.cos(a) * R, TYRE + Math.sin(a) * R, z * w]; };
     for (let i = 0; i < n; i++) { quad([r(i, TYRE, .62), r(i + 1, TYRE, .62), r(i + 1, TYRE, .815), r(i, TYRE, .815)].reverse(), BLACK); tri(...[[x, TYRE, z * .815], r(i + 1, TYRE, .815), r(i, TYRE, .815)].map((p) => new Vector3(...p)), BLACK, 0); }
-    for (let i = 0; i < 6; i++) { const h = (k) => { const a = k / 6 * Math.PI * 2 * -z; return new Vector3(x + Math.cos(a) * .19, TYRE + Math.sin(a) * .19, z * .83); }; tri(new Vector3(x, TYRE, z * .83), h(i + 1), h(i), RIM, 0); }
+    for (let i = 0; i < 10; i++) { const h = (k) => { const a = k / 10 * Math.PI * 2 * -z; return new Vector3(x + Math.cos(a) * .19, TYRE + Math.sin(a) * .19, z * .83); }; tri(new Vector3(x, TYRE, z * .83), h(i + 1), h(i), RIM, 0); }
   }
   quad([[2.02, .015, .78], [2.02, .015, -.78], [-2.02, .015, -.78], [-2.02, .015, .78]], SHADE);
   const g = new BufferGeometry();
@@ -58,7 +58,7 @@ function saloon() {
 // Along the kerbs, nose the way the traffic drives (on the right: the mapped lines of the divided streets run that way), in broken
 // rows, clear of every crossing, of the square and of its own two streets. The nearest to the citadel are kept.
 export function places() {
-  const out = [];
+  const out = STREET_CARS.map(([x, z], i) => ({ x: x + .25 * (hash(z, 2) - .5), z, yaw: x > 68 ? Math.PI / 2 : -Math.PI / 2, line: -1 }));   // the north street, from the drone photo
   for (const l of LINES) for (const s of l.half === 5 && l.k !== 11 && l.k !== 12 ? [1, -1] : [1]) for (let i = 1, d = 0; i < l.pts.length; i++) {
     const [a, b] = l.pts[i - 1], [c, e] = l.pts[i], L = Math.hypot(c - a, e - b) || 1; d += L;
     if (d < 5.7 + 1.2 * hash(i, l.k)) continue;
@@ -82,5 +82,5 @@ export function build(ctx, all = true) {
     const h = hash(x, z), k = all ? hash(z, x) : .5;
     m.setMatrixAt(i, new Matrix4().compose(new Vector3(x, all ? .04 : 0, z), new Quaternion().setFromAxisAngle(up, yaw + (all ? (h - .5) * .03 : 0)), one)); m.setColorAt(i, PAINTS.find((p) => k <= p[1])[0]);
   });
-  m.name = 'Town cars'; return m;
+  m.name = 'Town cars'; m.userData.posts = list.filter((c) => c.x > -80 && c.x < 78 && c.z > -92 && c.z < 108).flatMap(({ x, z, yaw }) => [-1.4, 0, 1.4].map((f) => [x + Math.cos(yaw) * f, z - Math.sin(yaw) * f, .85])); return m;
 }

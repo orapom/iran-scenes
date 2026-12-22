@@ -1,6 +1,9 @@
 // The town's buildings as plain blocks: the mapped outlines within about 180 m, and simpler blocks beyond them that fade into the haze.
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh, ShapeUtils, Vector2 } from 'three';
 import { MAPPED, STOREY, fillers, hash } from '../town-layout.js';
+import { ROW } from './town-north-row.js';
+import { ID as MUNICIPALITY } from './town-municipality.js';
+import { ID as JUSTICE } from './town-justice.js';
 import { build as facade } from '../materials/town-facade.js';
 
 export const meta = {
@@ -12,7 +15,7 @@ const WALLS = [0xcfc5b3, 0xc6bba8, 0xd6cebf, 0xbfb3a0, 0xc2ab8d, 0xb9a284, 0xcac
 
 export function build(ctx, all = true) {
   const P = [], N = [], C = [], F = [], v = (x, y, z, n, c, f) => { P.push(x, y, z); N.push(...n); C.push(c.r, c.g, c.b); F.push(...f); };
-  for (const b of all ? [...MAPPED, ...fillers()] : MAPPED.slice(0, 1)) {
+  for (const b of all ? [...MAPPED.filter((b) => !(b.id in ROW) && b.id !== MUNICIPALITY && b.id !== JUSTICE), ...fillers()] : MAPPED.slice(0, 1)) {
     const pts = b.poly.map(([x, z]) => new Vector2(x, z)); if (ShapeUtils.area(pts) < 0) pts.reverse();
     const H = b.levels * STOREY, top = H + (b.near ? .75 : 0), wall = WALLS[Math.floor(hash(b.tone, 1) * WALLS.length)], roof = ROOFS[b.tone % 3];
     pts.forEach((p, i) => {
