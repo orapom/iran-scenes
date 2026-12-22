@@ -7,4 +7,5 @@
 12:13 P1 checked: day, night, phone, DPR 1, walk (flood fill: porch, courts, square reachable; closed rooms shut), site map, console clean; publishing
 12:14 P1 published 40bb724: the whole outside, with its site map; frame 8-10 ms day, 7-9 ms night under a load of 19-25 (measure again when calm), start-up 1.0-1.4 s
 12:14 P1 next pass starts at PARTS.md rows marked no: tomb chamber, inner dome, zarih, entrance and side halls, great halls inside; photos int2015-1/2, bl03, bl04, bl12, bl17, ls28-30, nd18, nd24, rf00
-P1 complete
+12:16 P1 the orchestrator's note on the first frames (reviews/) read; its open points taken into this pass
+12:17 P1 view moved to photo bl07's camera, dome lozenges, brick, caps, sign glow corrected after the note; day, night, phone looked at

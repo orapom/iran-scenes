@@ -1,7 +1,7 @@
 // What the shrine's parts share, made once per scene context: the shrine library's uniforms and environments, and the
 // place's own materials (glazed tile sheets, yellow brick, pale stone, gilded metal, roof tin, wood, ironwork). By night
 // the lamps' light on a surface is a glow of its own picture: `glow` says how much and in which colour.
-import { Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, Vector3 } from 'three';
+import { AdditiveBlending, Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, SpriteMaterial, Vector3 } from 'three';
 import { shrineShared } from '../../lib/shrine/context.js';
 import { goldMaterial } from '../../lib/shrine/gold.js';
 import { marblePaving, marbleMaterial } from '../../lib/shrine/marble.js';
@@ -34,14 +34,14 @@ export function shared(ctx) {
   const stone = (name, o, glow) => lazy(name, () => { const p = marblePaving(ctx.renderer, o), m = new MeshStandardMaterial({ map: p.map, roughness: 0.55 }); m.map = p.map.clone(); m.map.repeat.set(1 / p.metres, 1 / p.metres); return lit(m, glow); });
   stone('plinth', { size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.012, base: [0.83, 0.72, 0.58], dark: [0.6, 0.5, 0.4], seed: 61 }, 0.4);
   stone('white', { size: 512, panel: 4, slab: [2.0, 1.0], strip: 0.01, base: [0.95, 0.92, 0.84], dark: [0.75, 0.72, 0.64], seed: 62 }, 0.6);
-  stone('render', { size: 512, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.86, 0.81, 0.72], dark: [0.72, 0.66, 0.58], seed: 63 }, 0.12);
+  stone('render', { size: 512, panel: 4, slab: [1.33, 0.8], strip: 0.01, base: [0.95, 0.92, 0.86], dark: [0.8, 0.76, 0.7], seed: 63 }, 0.12);
   stone('basalt', { size: 512, panel: 2, slab: [0.4, 0.2], strip: 0.012, base: [0.2, 0.21, 0.22], dark: [0.1, 0.1, 0.1], seed: 64 }, 0.05);
   // the paving: travertine slabs, honey and pink, polished by feet (bl05, bl07, nd22); the outer square's are bigger
   lazy('paving', () => marbleMaterial(S, marblePaving(ctx.renderer, { size: phone ? 512 : 1024, panel: 9.6, slab: [1.2, 0.6], strip: 0.4, base: [0.80, 0.69, 0.56], dark: [0.86, 0.78, 0.67], seed: 71 }), { rough: 0.62, env: 0.32, envNight: 0.7 }));
   const flat = (name, col, rough = 0.6, o = {}) => lazy(name, () => new MeshStandardMaterial({ color: new Color(col), roughness: rough, ...o }));
   flat('tin', '#4a322a', 0.55, { metalness: 0.25, side: DoubleSide }); flat('soffit', '#5a4030', 0.8); flat('roof', '#8b8579', 0.95); flat('wood', '#7c4326', 0.5); flat('dark', '#1d1f22', 0.25); flat('glass', '#27333a', 0.12, { metalness: 0.4 });
   flat('iron', '#c4c8c6', 0.45, { metalness: 0.35, side: DoubleSide }); flat('pot', '#7d8078', 0.85); flat('urn', '#c9a873', 0.8); flat('cabin', '#e9ebea', 0.6); flat('blue', '#24468c', 0.5); flat('concrete', '#a79d8c', 0.95); flat('asphalt', '#8a857b', 0.98); flat('green2', '#2f7a4c', 0.6);
-  lazy('gold', () => goldMaterial(S, null, { color: 0xc9975c, rough: 0.4, env: 0.95, envNight: 0.6, flood: 0.34, sheen: 0.9, floodY: new Vector3(22, 8, 0.2), upMin: 0.5, key: 'cap' })); M.gold.side = DoubleSide;
+  lazy('gold', () => goldMaterial(S, null, { color: 0xb9855a, rough: 0.5, env: 0.85, envNight: 0.6, flood: 0.34, sheen: 0.9, floodY: new Vector3(22, 8, 0.2), upMin: 0.5, key: 'cap' })); M.gold.side = DoubleSide;
   lazy('cupIn', () => { const m = new MeshStandardMaterial({ color: new Color('#a9763a'), roughness: 0.6, side: DoubleSide, emissive: new Color('#ffb64a'), emissiveIntensity: 0 }); m.userData.glow = 1.05; return m; });
   lazy('neon', () => { const t = greeting(k), m = new MeshBasicMaterial({ map: t, alphaMap: null, alphaTest: 0.5, color: '#b01f2c', side: DoubleSide, toneMapped: false }); m.userData.basic = [new Color('#a81d2a'), new Color('#ff4a3a')]; return m; });
   // the gold doors: blue and gold enamel leaves with three lobed medallions; the tympanum over them; a pierced window
@@ -50,9 +50,11 @@ export function shared(ctx) {
   lazy('brass', () => new MeshStandardMaterial({ color: '#b08d4c', metalness: 0.9, roughness: 0.35, envMap: S.env.day, envMapIntensity: 1 }));
   tile('screen', () => woodSheet('screen'), 0.12, { rough: 0.6, env: 0.05 }); tile('fence', () => woodSheet('fence'), 0.05, { rough: 0.5, two: true }); M.fence.alphaTest = 0.5; tile('side2', () => insideSheet('drumlet', 384), 0.3, { per: 1.2 }); tile('clockFace', () => woodSheet('clock'), 0.9);
   flat('rose', '#b98a78', 0.8);
+  // the red letters' glow in the air round them, only by night
+  lazy('halo', () => new MeshBasicMaterial({ map: greeting(k, true), color: '#ff2a18', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide })); lazy('tipGlow', () => new SpriteMaterial({ map: S.glow, color: '#3cff86', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
   const bulb = (name, day, night) => lazy(name, () => { const m = new MeshBasicMaterial({ color: day, toneMapped: false }); m.userData.basic = [new Color(day), new Color(night)]; return m; });
   bulb('globe', '#e9e6de', '#fff6e2'); bulb('bulb', '#d9d6c8', '#fff3d0'); bulb('crystal', '#8f897a', '#fff1cf'); bulb('led', '#c9c4b4', '#f4f8ff'); bulb('greenLamp', '#3a5a40', '#5cff9a');
   C = { S, M, U: S.U, phone, k,
-    setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); } } };
+    setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.75 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
   CACHE.set(ctx, C); return C;
 }

@@ -1,7 +1,7 @@
 // What stands and hangs over the roofs: the greeting in red letters on its white frame along the front's edge (lit by
 // night; the text is read letter by letter from photos c2015-minaret and c2017-1), the lines of small lamps from the
 // balconies to the dome and across, the floodlights, a few air ducts.
-import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Line, LineBasicMaterial, LineSegments, Mesh, Object3D, PlaneGeometry, SphereGeometry } from 'three';
+import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Line, LineBasicMaterial, LineSegments, Mesh, Object3D, PlaneGeometry, SphereGeometry, Sprite } from 'three';
 import { FRONT, MINARET, ROOF } from './plan.js';
 import { shared } from './context.js';
 import { Bag, box } from './kit.js';
@@ -15,7 +15,7 @@ export const meta = {
 };
 export function build(ctx) {
   const { M } = shared(ctx), G = new Group(), B = new Bag('roof-things'), z = 11.4; G.name = 'roofline';
-  const w = 14.6, letters = new Mesh(new PlaneGeometry(w, w / 8).translate(0, 13.85, z), M.neon); letters.name = 'greeting'; G.add(letters);
+  const w = 14.6, letters = new Mesh(new PlaneGeometry(w, w / 8).translate(0, 13.85, z), M.neon); letters.name = 'greeting'; G.add(letters); const halo = new Mesh(new PlaneGeometry(w * 1.05, w * 1.05 / 8).translate(0, 13.85, z + 0.06), M.halo); halo.name = 'greeting-glow'; halo.userData.noCollide = true; const tip = new Sprite(M.tipGlow); tip.position.set(0.2, 33.85, 0.1); tip.scale.setScalar(2.2); tip.userData.noCollide = true; G.add(halo, tip);
   for (const y of [13.35, 14.0]) B.add(M.iron, box(-w / 2, w / 2, y - 0.02, y + 0.02, z - 0.06, z - 0.02)); for (let i = 0; i <= 6; i++) { const x = -w / 2 + i * w / 6; B.add(M.iron, box(x - 0.025, x + 0.025, ROOF, 14.1, z - 0.07, z - 0.02)); B.add(M.iron, new CylinderGeometry(0.02, 0.02, 2.0, 5).rotateX(-0.5).translate(x, ROOF + 0.85, z - 0.55)); }
   // floodlights on the eave and by the minarets
   for (const x of [-9.8, -8.3, 8.4, 9.6, -12.4, 12.4]) { B.add(M.dark, box(x - 0.24, x + 0.24, 12.75, 13.1, 11.7, 11.95)); B.add(M.dark, box(x - 0.03, x + 0.03, ROOF, 12.8, 11.75, 11.82)); }

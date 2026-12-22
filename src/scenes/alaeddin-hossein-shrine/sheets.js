@@ -33,28 +33,29 @@ export function bandSheet(k = 1) {
   return tex(c, true);
 }
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»
-export function greeting(k = 1) { const [c, g] = canvas(Math.round(2048 * k), Math.round(256 * k)); const r = TEXTS.salam[0]; line(g, r, 6, c.width - 6, c.height * 0.66, c.width / r.w * 1000, '#fff', 1.15, 34); return tex(c, false); }
+export function greeting(k = 1, halo = false) { const [c, g] = canvas(Math.round((halo ? 1024 : 2048) * k), Math.round((halo ? 128 : 256) * k)); const r = TEXTS.salam[0]; if (halo) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${Math.round(7 * k)}px)`; line(g, r, 24, c.width - 24, c.height * 0.66, (c.width - 48) / r.w * 1000, '#fff', 1.15, 130); return tex(c, false); } line(g, r, 6, c.width - 6, c.height * 0.66, c.width / r.w * 1000, '#fff', 1.15, 34); return tex(c, false); }
 
 // The dome (photos c2015-dome, c2017-4): glazed bricks in courses; 48 small lozenges round, in threes to a big one;
 // the big ones run in rows of white, turquoise and orange; a brown zigzag band and check lines at the foot, a star at
 // the top. One map pixel here is one brick; v runs with the length of the curve from the neck to the point.
 export function domeSheet(k = 1) {
   const N = 48, bw = 10, W = N * bw, H = 252, T = { t: [92, 164, 164], o: [217, 165, 78], w: [243, 239, 226], n: [52, 50, 88], b: [176, 126, 74] };
-  const [c, g] = canvas(W, H), im = g.createImageData(W, H), R = rng(9), body0 = 40, per = 9.6, rows = Math.floor((H - body0 - 20) / per);
+  const [c, g] = canvas(W, H), im = g.createImageData(W, H), R = rng(9), body0 = 31, per = 9.6, rows = Math.floor((H - body0 - 20) / per);
   const at = (x, y) => {   // brick x round, course y up
     if (y < 3) return y === 1 ? (Math.floor(x / 2) % 2 ? T.w : T.n) : T.t;
     if (y < 5) return T.n;
-    if (y < 33) {          // the brown band: a zigzag of white, dark and turquoise lines round lozenges
-      if (y < 7 || y > 30) return Math.floor(x / 3 + (y > 30 ? 0.5 : 0)) % 2 ? T.w : T.n;
-      const q = ((x % 30) + 30) % 30, d = Math.abs(q - 15) / 15 * 13, v = Math.abs(y - 18.5), z = v - (13 - d); if (Math.abs(z) < 0.8) return T.w; if (Math.abs(z) < 1.6) return T.n; if (z < -6) return v < 1.6 && q > 11 && q < 19 ? T.t : T.o; if (z < -5) return T.n; if (z < 0) return T.b; return z > 5 ? T.t : (z > 4 ? T.w : T.b); }
-    if (y < 37) return y === 34 || y === 35 ? (Math.floor(x / 3) % 2 ? T.w : T.n) : T.t;
+    if (y < 25) {          // the brown band: a zigzag of white, dark and turquoise lines round lozenges
+      if (y < 7 || y > 23) return Math.floor(x / 3 + (y > 23 ? 0.5 : 0)) % 2 ? T.w : T.n;
+      const q = ((x % 20) + 20) % 20, d = Math.abs(q - 10) / 10 * 8.5, v = Math.abs(y - 15), z = v - (8.5 - d); if (Math.abs(z) < 0.8) return T.w; if (Math.abs(z) < 1.6) return T.n; if (z < -4.4) return v < 1.2 && q > 7 && q < 13 ? T.t : T.o; if (z < 0) return T.b; return z > 4 ? T.t : T.b; }
+    if (y < 29) return y === 26 || y === 27 ? (Math.floor(x / 3) % 2 ? T.w : T.n) : T.t;
     const top = H - 1 - y; if (top < 34) { if (top > 31) return Math.floor(x / 3) % 2 ? T.w : T.n; if (top < 5) return T.t; const q = ((x % 30) + 30) % 30, w = Math.abs(q - 15); if (top < 21 && top > 7) return w < 1.4 + (21 - top) * 0.36 && w < 7 ? T.w : (w > 13.4 ? T.o : T.t); return Math.abs(((top - 21) * 1.4 + w) % 7) < 1.6 ? T.o : T.t; }
     const u = x / bw, v = (y - body0) / per, a = u + v, b = v - u, ia = Math.floor(a), ib = Math.floor(b), fa = a - ia, fb = b - ib, m = Math.max(Math.abs(fa - 0.5), Math.abs(fb - 0.5));
     const A = Math.floor(ia / 3), B = Math.floor(ib / 3), Q = ((A + B) % 3 + 3) % 3, edge = m > 0.435, la = ((ia % 3) + 3) % 3, lb = ((ib % 3) + 3) % 3;
-    if (edge) return T.n;
-    if (Q === 0) { const odd = (la + lb) % 2; return odd ? (m < 0.13 ? T.n : T.w) : (m < 0.09 ? T.n : m < 0.24 ? T.w : m < 0.33 ? T.t : T.w); }
-    const f = Q === 1 ? T.o : T.t, o = Q === 1 ? T.t : T.o; if ((la + lb) % 2 && la !== 1) return m < 0.1 ? T.n : m < 0.26 ? T.w : f;
-    return m < 0.07 ? T.n : m < 0.24 ? T.w : m < 0.3 ? o : f; };
+    // dark lines part the big lozenges only; inside one the small ones stand on its own colour (c2015-dome, bl07)
+    if (edge) { if ((la === 0 && fa < 0.1) || (la === 2 && fa > 0.9) || (lb === 0 && fb < 0.1) || (lb === 2 && fb > 0.9)) return T.n; return Q === 0 ? T.t : Q === 1 ? T.o : T.t; }
+    if (Q === 0) { const odd = (la + lb) % 2; return odd ? (m < 0.11 ? T.n : T.w) : (m < 0.1 ? T.t : T.w); }
+    const f = Q === 1 ? T.o : T.t, o = Q === 1 ? T.t : T.o; if ((la + lb) % 2 && la !== 1) return m < 0.1 ? T.n : m < 0.3 ? T.w : f;
+    return m < 0.1 ? o : m < 0.3 ? T.w : f; };
   void rows;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const p = at(x + 0.5, y), i = ((H - 1 - y) * W + x) * 4, v = 0.9 + R() * 0.16; im.data[i] = p[0] * v; im.data[i + 1] = p[1] * v; im.data[i + 2] = p[2] * v; im.data[i + 3] = 255; }
   g.putImageData(im, 0, 0);
@@ -79,7 +80,7 @@ export function insideSheet(kind, px = 512) {
   if (kind === 'deep') arab(P, r, { ground: '#1f3a5a', line: '#c9b98a', line2: '#3d7f94', cols: ['#d8a640', '#efe9da', '#9c4a3a'], rep: 0.6 });
   if (kind === 'vault') { arab(P, r, { ground: '#2a7a96', line: '#1d2c5c', cols: ['#efe9da', '#e0b24a', '#9c4a5a'], rep: 0.6 }); shamsa(P, 0.6, 0.6, 0.27, 0.27, { ground: '#d8b04a', line: '#34305e', cols: ['#34305e'], edge: '#efe9da', n: 12, rep: 0.3 }); shamsa(P, 0.6, 0.6, 0.13, 0.13, { ground: '#34305e', edge: '#efe9da', n: 12, rep: 0.2 }); }
   if (kind === 'drumlet') arab(P, r, { ground: '#c9c4a6', line: '#27378c', line2: '#5f8f78', cols: ['#2f7f94', '#8d4a5c', '#d8a640'], rep: 0.6 });
-  if (kind === 'girih') starLattice(P, r, { ground: '#d3bd86', line: '#7b6a3a', star: '#b98d3f', rep: 0.3, w: 0.02 });
+  if (kind === 'girih') starLattice(P, r, { ground: '#d8c9a2', line: '#93855c', star: '#c4a565', rep: 0.3, w: 0.016 });
   return P.texture(true);
 }
 export function brickSheet(px = 512) { const P = tilePainter({ W: px, H: px, w: 1.0, h: 1.04, seed: 7 }); P.brick(P.rect(0, 0, 1, 1.04), '#cbb383'); const { g } = P; g.fillStyle = 'rgba(90,64,34,0.5)'; for (let i = 0; i <= 16; i++) g.fillRect(0, i * px / 16, px, Math.max(1, px / 340)); return P.texture(true); }
@@ -96,7 +97,7 @@ export function doorSheet(kind) {
 // the white, navy and yellow check band under the balconies; the drum: twelve small arched panels of flowers under a yellow band
 export function smallSheet(kind) {
   if (kind === 'check') { const [c, g] = canvas(128, 64); g.fillStyle = '#ece6d2'; g.fillRect(0, 0, 128, 64); for (let i = 0; i < 2; i++) for (const [r, col] of [[3, '#26264c'], [1.6, '#d8a640']]) for (let y = -3; y <= 3; y++) { const w = Math.max(0, r - Math.abs(y)); if (w > 0) { g.fillStyle = col; g.fillRect(32 + i * 64 - w * 8, 32 + y * 8 - 4, w * 16, 8); } } g.fillStyle = '#2f8a90'; g.fillRect(0, 0, 128, 5); g.fillRect(0, 59, 128, 5); return tex(c); }
-  const W = 4.8, H = 2.38, P = tilePainter({ W: 1024, H: 508, w: W, h: H, seed: 35 }); arab(P, P.rect(0, 0, W, H), { ground: '#cdb458', line: '#7a7a3c', cols: ['#c06a7a', '#efe9da', '#6f8f5c'], rep: 0.48, weight: 0.8 });
+  const W = 4.8, H = 2.38, P = tilePainter({ W: 1024, H: 508, w: W, h: H, seed: 35 }); arab(P, P.rect(0, 0, W, H), { ground: '#d2c07e', line: '#8c8a56', cols: ['#c06a7a', '#efe9da', '#6f8f5c'], rep: 0.48, weight: 0.8 });
   for (let i = 0; i < 6; i++) { const x = (i + 0.5) * W / 6, pts = [[x - 0.3, 0.12], [x - 0.3, 0.9], [x - 0.2, 1.12], [x, 1.32], [x + 0.2, 1.12], [x + 0.3, 0.9], [x + 0.3, 0.12]]; arab(P, P.rect(x - 0.4, 0, x + 0.4, 1.4), { ground: '#a8c4cc', line: '#efe9da', line2: '#4a7a9a', cols: ['#c06a7a', '#efe9da', '#d8a640'], rep: 0.3, pts, grid: false }); P.outline(pts, '#efe9da', 0.035); }
   P.fill(P.rect(0, 1.42, W, 1.47), '#8a5f2a'); P.fill(P.rect(0, 2.05, W, 2.1), '#8a5f2a'); return P.texture(true);
 }

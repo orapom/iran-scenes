@@ -16,8 +16,8 @@ a tall pear-shaped dome of glazed brick, a tomb chamber lined with green and cle
 شبستان‌های بزرگ تازه در پشت آن.
 
 ## The viewpoint and why
-From the square before the court, nearly on the axis, as photos bl07, nd22, ts00 and court2007 show it: front, dome and both minarets
-whole. The eye is 4.2 m up so that the entrance cabins do not hide the lower arches.
+From the square before the court, at the solved camera of photo bl07: front, dome and both minarets whole, the clock tower on the
+left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arches.
 
 ## How it is built
 | Part | File(s) | How |
@@ -38,7 +38,7 @@ whole. The eye is 4.2 m up so that the entrance cabins do not hide the lower arc
 
 ## Day and night
 By night the front is floodlit white with lines of lamps, the upper galleries are green, the dome orange, the balconies
-glow, the greeting is red: after bl15, c2018, bl01, nd25.
+glow, the greeting is red: one night, that of c2018 and nd19, with bl15's lines of small lamps.
 
 ## Eras
 `today` only.
@@ -51,9 +51,9 @@ glow, the greeting is red: after bl15, c2018, bl01, nd25.
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
-Measured 22 Dec 2026 with `shot.mjs` on a shared machine under heavy load (load average 19-25), so these are too high and must be
-measured again when it is calm: set view 1280x800 at DPR 2, day 8.0-10.0 ms, night 7.3-9.4 ms; phone 5-8 ms; 163 draw calls,
-387,000 triangles. Building the scene takes 0.86 s, start-up to the first frame 1.0-1.4 s.
+Measured 22 Dec 2026 with `shot.mjs` on a shared machine under heavy load (load average 16-25), so these are too high and must be
+measured again when it is calm: set view 1280x800 at DPR 2, day 8.0-10.7 ms, night 7.3-11.1 ms; phone 4-8 ms; about 165 draw calls,
+390,000 triangles. Building the scene takes 0.86 s, start-up to the first frame 1.0-1.5 s.
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

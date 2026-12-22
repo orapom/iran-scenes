@@ -58,11 +58,14 @@ The greeting: 14.6 m long, 12.9-14.8 high, at z = 11.4 (C). Strings of lamps fro
 Houses: outlines OpenStreetMap, heights D. Beyond 230 m plain blocks without a source for each. Ridges: shapes D.
 
 ## The viewpoint
-From the square, a little left of the axis, 59 m from the front, as in bl07, nd22 and ts00 (those from 1.7 m up; here the eye is at
-4.2 m so that the entrance cabins do not cover the lower arches). Portrait screens stand 13 m farther back. The camera
+From photo bl07's solved camera: 4 m left of the axis, 65 m from the front, so that the clock tower stands on the left and
+the palms in front. The eye is at 3.2 m (bl07: 2 m) so that the entrance cabins hide less. Portrait screens stand 7 m farther
+back. The camera
 looks to compass 27: the true sun is behind it by day. The sky eases the sun into the frame; the light keeps its side
 and height and falls on the front.
 
 ## Night
-From bl15, c2018, bl01, bl02, nd25: the front floodlit white with lines of small lamps round the arches, green light
-in the upper galleries, the dome washed orange (seven of nine night photos), the balconies glowing, red letters.
+The lighting changes from night to night; the scene keeps one, that of c2018 and nd19: green light in all four upper
+galleries, white in the great iwan, the dome washed orange (seven of nine night photos), the balconies glowing, the red
+letters lit, a green lamp on the dome's tip. The lines of small lamps round the arches are bl15's, a night of its own
+(there the dome is white).
