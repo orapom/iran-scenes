@@ -67,3 +67,15 @@ built, files, tris, frame cost measured, what is left). The scene's session revi
 ## People
 Away from tawaf use the shared library with `palette: 'haramHalls'` (ihram over both shoulders, robes, abayas; walking,
 standing, praying, sitting). `palette: 'haram'` (right shoulder bare) is for the mataf only.
+
+## The surveyed plan (read before placing anything; it beats the numbers measured on photos)
+`.work/osm-local.json` (every mapped thing within 480 m) and `.work/osm-rel.json` (the mosque, Mas'a, mataf and squares
+as outlines) hold OpenStreetMap's plan already in our local frame: `at` / `pts` are [x, z] in metres from the Kaaba's
+centre, bearing of +x = 56 deg. `.work/osm-local.py` makes them; `.work/plan.svg` draws them (our present ring in black).
+Source line: "OpenStreetMap contributors, ODbL 1.0". Use it for outer walls, gates, stairs, escalators and minarets.
+- Minarets [x, z]: 84.3 m tall (OSM): (-258,11) (-257,-23) (-102,123) (-128,98) (103,-126) (127,-101) (-101,-129)
+  (-127,-104) (36,145); 137.5 m: (-227,-297) (231,-293) (28,-370) (-24,-371). The gates worker moves them there.
+- OSM's mataf outline runs x -70..85, z -72..89; our COURT (hx 56, hz 82) was measured on photos and is too narrow
+  across x. The halls worker checks it against the aerial photos and corrects COURT / RING in plan.js FIRST (it alone
+  edits plan.js), then logs "PLAN FIXED" in its progress file; the others start with research and with parts that do
+  not touch the ring, and read plan.js's values, never copies of them.

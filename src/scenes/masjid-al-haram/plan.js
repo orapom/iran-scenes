@@ -4,9 +4,9 @@
 // Local frame: the Kaaba's centre at the origin on the mataf floor (y = 0). Local +x is the normal of the Kaaba's
 // north-east face (the face with the door), local +z the normal of its south-east face (the Black Stone corner is
 // +x +z, the east corner). The whole site is turned into the world (x east, -z north) by ROT about y, so local +x points
-// to a bearing of 50 degrees (the door faces north-east) and local +z to 140 degrees.
-export const ROT = 40 * Math.PI / 180;
-export const BEARING_X = 50;   // compass bearing of local +x
+// to a bearing of 56 degrees (the door faces north-east) and local +z to 146 degrees.
+export const ROT = 34 * Math.PI / 180;
+export const BEARING_X = 56;   // compass bearing of local +x
 
 // The Kaaba: 12.86 m (NE and SW faces) by 11.03 m (NW and SE faces), 13.1 m high (Wikipedia: Kaaba).
 export const KAABA = {

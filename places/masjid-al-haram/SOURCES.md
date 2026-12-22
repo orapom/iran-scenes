@@ -72,3 +72,8 @@ Collected 22 Dec 2026 by the first builder (URLs logged at save time); 17 more w
 | Wikipedia: Masjid al-Haram | https://en.wikipedia.org/wiki/Masjid_al-Haram | enlargements from 637 to the Saudi era; Ottoman work of 1570 and 1629 |
 | Wikipedia: Kaaba | https://en.wikipedia.org/wiki/Kaaba | the Ottoman rebuilding of the Kaaba; the kiswa |
 | Persian Wikipedia: مسجدالحرام | https://fa.wikipedia.org/wiki/%D9%85%D8%B3%D8%AC%D8%AF%D8%A7%D9%84%D8%AD%D8%B1%D8%A7%D9%85 | Persian name and summary |
+
+## Plan data
+OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright), fetched 2026-12-22 through its API: the
+Kaaba https://www.openstreetmap.org/way/103914569, the mosque relation/1472531, the Masa relation/12790673, the mataf
+relation/12792656, the squares relation/9331006 and relation/9331009, and the minarets, gates and stairs round them.

@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass, part 2: the true bearing
+- **Changed:** the site turned to its surveyed bearing: the Kaaba's door face looks to 56° (was 50°, estimated from
+  photos), from OpenStreetMap way 103914569; the mosque's outer walls line up with the same axes. The ihram worn as in
+  tawaf (right shoulder bare) and the arms and shins drawn (people library, a6d08e8).
+- **Checked:** set view day and night, desktop and phone: the sun and the moon stay in the frame, no page errors.
+- **Reviewed by:** Codex: started after this change; see reviews/.
+- **Left:** the mataf's outline is too narrow across the door axis and the minarets are off their surveyed places
+  (OpenStreetMap); the sections' builders correct both. The four sections, the site map, the frame budget.
+
 ## 2026-12-22: second pass, part 1: a lighter crowd, room for the rest of the mosque
 - **Changed:** the 20,000 pilgrims drawn at two levels of detail (full figures only within 40 m of the eye, gathered
   again as it moves; simple ones beyond): 4.98 M → 1.53 M triangles in the set view. `sections.js`: the contract by which

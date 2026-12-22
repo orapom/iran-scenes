@@ -14,8 +14,9 @@ from the aerial photos in SOURCES.md, measured against the Kaaba's own size (fir
 
 ## Frame
 Local frame of `src/scenes/masjid-al-haram/plan.js`: the Kaaba's centre at the origin on the mataf floor (y = 0);
-local +x is the normal of the door face (north-east), local +z that of the south-east face; the site is turned by 40°
-about y into the world (x east, −z north), so local +x points to a bearing of 50°.
+local +x is the normal of the door face (north-east), local +z that of the south-east face; the site is turned by 34°
+about y into the world (x east, −z north), so local +x points to a bearing of 56°
+(OpenStreetMap way 103914569, sides at 55.8-57.7° and 146.4°; the mosque's outer walls line up with it too).
 
 ## Kaaba
 | Fact | Value | Source |
