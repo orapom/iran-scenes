@@ -129,3 +129,23 @@ PART B DONE
 Changed: baqi/wall-today.js, medina/baqi.js, medina/views.js, records of baqi. Servers stopped; nothing committed or published.
 PART C DONE
 - 17:02 orchestrator: part C checked and published. Next, when the owner says so: start-up on a quiet machine and dynamic import of the far half; real hotel fronts and ridge; the mosque's south front relief, nearest lamp, varied visitors; stone joints on Al-Baqi's wall; then the state about 1910 with the Ottoman mosque and town
+
+# Step 4, part D
+- 17:04 brief read; building the pre-merge version e4fcf48 beside live
+- 17:11 opening measured in turn, before the merge (e4fcf48) / live (3bd8d22) / new, headless, machine load 200-440:
+
+| Building the scene, ms (each round) | before the merge | live | new |
+|---|---|---|---|
+| mosque (2 rounds) | 255, 277 | 442, 577 | 293, 307 |
+| Al-Baqi (3 rounds; new 2) | 408, 388, 405 | 857, 504, 623 | 587, 483 |
+
+Per part in live, ms: Al-Baqi's graves 127, court visitors 87-103, facade 43-46, paths 45-47, terrain 44-45, minarets 38-44, light 21-29, interior 23-26, Green Dome 10; the rest under 7.
+Time to the first pictures (script, shaders, first draws): 1.4-9.8 s, with more spread between rounds than between versions, so NO gain is claimed there: in the second
+round the new mosque view took 2.4 s, live 2.5, before the merge 1.4. First frames, not the build, hold most of it. Measure on a quiet machine.
+Late slices: mosque 26, longest 19 ms; Al-Baqi 2, longest 19 ms. Clicked right after opening: the Imams' graves from the mosque view, exact, on foot (281, 27); the old
+hall from Al-Baqi, exact, on foot (-11.4, -57.8). Nothing pops in: what comes late is outside the view or behind the wall.
+The mosque's insides, roofs and carpets were left as they are: together about 40 ms to build, and already not drawn from the south.
+Not done: dynamic import of the far half (not safe in the time). The walk with keys and the GPU time were checked again afterwards (see below).
+Final day frames, desktop and phone, in .work/medina/shots/; console clean. Servers stopped; nothing committed or published.
+PART D DONE
+- 17:13 orchestrator: part D checked again (walk with keys whole, both ways; GPU least 4.83/4.85 Al-Baqi, 5.63/5.82 mosque) and published. Next: as in the line after part C

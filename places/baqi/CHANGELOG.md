@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: a lighter opening
+- **Changed:** opening at Al-Baqi, the visitors of the mosque's court (behind the wall there) are made after the first frame, in slices of at most 20 ms;
+  opening at the mosque, Al-Baqi's ground and paths too, as its graves already were (`src/scenes/medina/slices.js`).
+  Entering explore mode or clicking the map sooner finishes what is left at once.
+- **Reviewed by:** the worker's own measurements in turn with the version before the merge and the live one; Codex: not run again.
+- **Left:** loading the far half as its own file; the time to the first picture on a quiet machine (the machine was too loaded to judge it).
+
 ## 2026-12-22: the arcade's relief, the phone's framing
 - **Changed:** the perimeter arcade after `today-commons-halimah`: one wide square grille to a bay (they were three narrow slits), set back between
   deep piers with foot and cap, raised bands round grilles and arches, a stepped stone base, a double coping; the mouldings are drawn within 170 m

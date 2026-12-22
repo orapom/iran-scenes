@@ -64,6 +64,7 @@ and sources. Plan and load order: `src/scenes/medina/PLAN.md`.
 | `light.js` | one sun, environment, fog; the shadow box that follows the eye |
 | `city-plan.js` | one list of buildings, OpenStreetMap first; none overlap, none stand in Al-Baqi |
 | `court-plan.js` | the marble's edge, the walking bounds, the umbrellas, the yard south-west of Al-Baqi |
+| `slices.js` | what the opening view does not show, made in small pieces after the first frame |
 | `hills.js`, `sitemap.js` | the western hills; the joined map |
 
 One walks from the court through the west gate to the Imams' graves and back; flying crosses along the whole west wall.

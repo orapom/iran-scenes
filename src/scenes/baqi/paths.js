@@ -2,24 +2,26 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, Group, InstancedMesh, BoxGeometry, Matrix4, Quaternion, Vector3 } from 'three';
 import { PATHS, GATE, height, pathDist, inside, IMAMS } from './plan.js';
 import { shared } from './soil.js';
+import { whole } from '../medina/slices.js';
 export const meta = {
   id: 'baqi/paths', name: { fa: 'راه‌های سنگ‌فرش', en: 'The paved paths' }, kind: 'building-part', place: 'baqi', made: 'code', size: { w: 570, d: 400, h: 6 },
   sources: ['src/scenes/baqi/PLAN.md#22-paths-centre-lines-b-about-35-5-m-wide-grey-block-paving-pale-stone-kerb-about-03-m-high-c'], budget: { tris: 190000 },
 };
-export function build(ctx) {
+export function build(ctx) { return whole(steps(ctx)); }
+export function* steps(ctx) {
   const M = shared(ctx), V = [], I = [], K = [], y = (x, z) => height(x, z) + 0.05;
   const kerb = (x, z, a) => { if (x > GATE.x + 5 && pathDist(x, z) > -0.03 && inside(x, z) && Math.hypot(x - IMAMS.x, z - IMAMS.z) > 7.6) K.push([x, z, a]); };
   for (const { w, p } of PATHS) {
     const r = w / 2;
-    p.forEach(([x, z], i) => {
+    for (const [i, [x, z]] of p.entries()) { yield;
       const c = V.length / 3; V.push(x, y(x, z), z); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; V.push(u, y(u, v), v); I.push(c, c + 1 + (k + 1) % 16, c + 1 + k); }
       const n = Math.ceil(2 * Math.PI * r / 0.8); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; kerb(x + Math.cos(a) * r, z + Math.sin(a) * r, -a - Math.PI / 2); }
-      if (!i) return;
+      if (!i) continue;
       const [a, b] = p[i - 1], L = Math.hypot(x - a, z - b), ux = (x - a) / L, uz = (z - b) / L, m = Math.ceil(L / 2.5), s = V.length / 3;
       for (let k = 0; k <= m; k++) for (let e = -2; e <= 2; e++) { const t = k / m * L, q = e / 2 * r, u = a + ux * t - uz * q, v = b + uz * t + ux * q; V.push(u, y(u, v), v); }
       for (let k = 0; k < m; k++) for (let e = 0; e < 4; e++) { const o = s + k * 5 + e; I.push(o, o + 5, o + 1, o + 1, o + 5, o + 6); }
       for (let t = 0.4; t < L; t += 0.8) for (const q of [-r, r]) kerb(a + ux * t - uz * q, b + uz * t + ux * q, -Math.atan2(uz, ux));
-    });
+    }
   }
   // at the gate the paving fills the opening and ends on a stone sill, flush with the court's marble
   const x0 = GATE.x - 0.3; for (let i = 0; i < V.length; i += 3) if (V[i] < x0) V[i] = x0;

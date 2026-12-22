@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: a lighter opening
+- **Changed:** opening at the mosque, Al-Baqi's ground and paths, which the view does not show, are made after the first frame in slices of at most
+  20 ms (`src/scenes/medina/slices.js`). Building the scene took 293-307 ms in place of 442-577 (255-277 before the merge), on a loaded machine.
+  Entering explore mode or clicking the map sooner finishes what is left at once.
+- **Reviewed by:** the worker's own measurements in turn with the version before the merge and the live one; Codex: not run again.
+- **Left:** loading the far half as its own file; the time to the first picture on a quiet machine (the machine was too loaded to judge it).
+
 ## 2026-12-22: the Codex findings at the mosque
 - **Changed:** shadows by day: they were there but washed out by reflections and sky fill; a shadow now takes part of those too
   (near noon the lamp columns' shadows still fall mostly behind them, as the true sun has it). Night: the Green Dome fresher green; visitors

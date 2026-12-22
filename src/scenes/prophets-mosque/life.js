@@ -6,6 +6,7 @@
 import { makePeople } from '../../lib/people.js';
 import { makeBirdPreset } from '../../lib/birds.js';
 import { OTT, ARC, UPPER } from './plan.js';
+import { whole } from '../medina/slices.js';
 
 export const meta = {
   id: 'prophets-mosque/life', name: { fa: 'زائران و کبوترها', en: 'Visitors and pigeons' }, kind: 'person', place: 'prophets-mosque', made: 'code',
@@ -30,17 +31,19 @@ export const MEDINA = {
   },
 };
 
-export function life(scene, cam, still) {
+export function life(scene, cam, still) { return whole(steps(scene, cam, still)); }
+export function* steps(scene, cam, still) {
   const zF = OTT.zS + 8.5;
-  const crowds = [
+  const crowds = [];
+  for (const o of [
     // along the barriers and before the portico, small and far
-    makePeople({ count: 55, palette: MEDINA, seed: 11, area: { x: [OTT.x0 + 2, OTT.x1 - 2], z: [OTT.zS + 1.5, zF - 0.6] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
-    makePeople({ count: 45, palette: MEDINA, seed: 12, area: { x: [OTT.x0 - 30, OTT.x1 + 40], z: [zF + 1, zF + 30] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
-    makePeople({ count: 26, palette: MEDINA, seed: 21, area: { x: [-32, 46], z: [zF + 30, 45] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),   // crossing the plaza, never nearer than 35 m
-    makePeople({ count: 30, palette: MEDINA, seed: 13, area: { x: [-140, -60], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
-    makePeople({ count: 30, palette: MEDINA, seed: 14, area: { x: [66, 160], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
-  ];
-  for (const c of crowds) { c.group.userData.noReflect = true; scene.add(c.group); }
+    { count: 55, palette: MEDINA, seed: 11, area: { x: [OTT.x0 + 2, OTT.x1 - 2], z: [OTT.zS + 1.5, zF - 0.6] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    { count: 45, palette: MEDINA, seed: 12, area: { x: [OTT.x0 - 30, OTT.x1 + 40], z: [zF + 1, zF + 30] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    { count: 26, palette: MEDINA, seed: 21, area: { x: [-32, 46], z: [zF + 30, 45] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },   // crossing the plaza, never nearer than 35 m
+    { count: 30, palette: MEDINA, seed: 13, area: { x: [-140, -60], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    { count: 30, palette: MEDINA, seed: 14, area: { x: [66, 160], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+  ]) { const c = makePeople(o); c.group.userData.noReflect = true; scene.add(c.group); crowds.push(c); yield; }
+  yield;
   const birds = makeBirdPreset('shrine', {
     sky: { x: [-80, 100], y: [16, 45], z: [-90, 10] },
     ground: { area: { x: [-30, 40], z: [zF + 4, 50] }, y: () => 0 },

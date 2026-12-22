@@ -10,15 +10,17 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
 | `city-plan.js` | the buildings: OSM first, the older estimates only where OSM has nothing; no overlaps, none in Al-Baqi |
 | `court-plan.js` | the marble's outline, the walking bounds and the umbrellas, all clipped at Al-Baqi's outline |
 | `mosque.js`, `baqi.js`, `hills.js` | the two halves and the hills |
+| `slices.js` | work spread over the frames after the first |
 | `sitemap.js` | both maps as one |
 
 `baqi.js` and `prophets-mosque.js` keep id, label and address and call `world(ctx, view)`.
 
 ## Load order
-1. Before the first frame: the mosque's outside, the marble, the city; Al-Baqi's ground, paths and wall (walking needs them).
-2. View `baqi`: also the graves, the enclosures and its visitors. View `mosque`: these come after the first frame, in
-   slices of at most about 20 ms.
-3. Later (not done): the mosque's halls by dynamic import from Al-Baqi.
+1. Before the first frame: the mosque, the marble, the city, Al-Baqi's wall. View `baqi`: also all of Al-Baqi. View `mosque`: also the visitors of
+   the court.
+2. After the first frame, in slices of at most about 20 ms (`slices.js`): view `mosque`: Al-Baqi's ground, paths, enclosures, graves and visitors; view
+   `baqi`: the court's visitors. Explore mode asks for its ground through `made()`, which finishes the rest at once.
+3. Not done: the far half as its own file, by dynamic import.
 
 ## Drawn from where
 - Eye on the ground in Al-Baqi: no inner courts, court front, carpets, barriers, or walls facing west and north; no mirror. Beyond x 330 also light
