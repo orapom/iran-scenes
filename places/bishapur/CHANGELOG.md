@@ -4,6 +4,26 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state of the columns and the city, pass 1
+- **The whole city, ~270 AD** (`?era=complete`), where the ruin field used to stand in both states: 143 blocks between the street lines read off the
+  satellite picture, 1,883 plots (courtyard houses and walled gardens), the city wall with half-round towers and stepped merlons, four gates, the ditch.
+  From afar one mesh per block (~190,000 triangles in all); within 70 m the houses have their rooms, doors, beams, niches, jars and basins, and can be entered.
+- **The dug rooms round the columns** whole: seven rows of vaulted rooms at the places where they were found, each room walkable.
+- **The columns whole:** new capital and base (`sculta/gen-whole.mjs`: two rows of lobed acanthus, volutes, flowers on the abacus), shafts and steps without their losses.
+- **The statue's pedestal** (both states): the inscription says the columns flanked a statue of the king, and b070 and b041 show a third, lower base in the
+  middle of the platform's SE side. It replaces the two loose cubes that stood in its place. No statue base is set on the capitals: nothing found supports one.
+- **The N rampart** (both states) moved onto its real line and built anew: ~7 m thick, towers side by side every ~11 m, whole or broken down; it was 2.4 m thick and up to 25 m off.
+- **Ground of the complete state:** level trodden streets, no mounds, digs, wild scrub or modern paths; oil lamps by the doors at night instead of the village.
+  Shadows now follow the visitor through the complete city.
+- **Site map:** the street lines, the wall, the gates and the pedestal; the three far gates are marked not built, because one cannot walk or fly that far.
+- Tested: flood walk from the square reaches all 31 vaulted rooms and 19 of the 20 houses tried; all 40 built map areas jumped to in both states; console clean.
+- **Reviewed by:** own comparison with the photos. Codex: unavailable (usage limit; asked at 08:56 and 11:02).
+- **Assumed:** every ordinary house and garden (none is published), about half of the street lines, the walls' towers away from the N side, the gates' form, the heights
+  of the vaulted rows (NOTES.md, "The complete city"). Two rooms of the inner SW row are left out because, whole, they would hide the monument from the set view.
+- **Still missing:** the statue (its look is unknown); people of 270 AD; life in the streets (goods, animals, wells); the baths, mosque site and fortress; today's rampart in laid
+  stones near by; garden trees still too round close up.
+- Frame time: still over budget, see README.
+
 ## 2026-12-22: the palace quarter, pass 5, and the outside review's findings on every part
 - **Stones of the palace** laid anew after f003, f110, b017: weathered lumps nearly touching, small ones wedged between, uneven shade in the joints
   instead of a dark outline; `face-stone-material.js` gives them a pitted, lumpy surface. ~237,000 stones (was 168,000), now laid out to ~100 m,

@@ -7,13 +7,14 @@
 // at their feet. Farther off (the ruin field along the turned street grid, the north rampart with its half-round
 // towers) the walls are the core alone, textured with the same rubble (city-tex.js), half buried in their talus.
 import {
-  Mesh, BoxGeometry, CylinderGeometry, IcosahedronGeometry, Matrix4, Euler, Vector3, Quaternion, Group, InstancedMesh,
+  Mesh, BoxGeometry, IcosahedronGeometry, Matrix4, Euler, Vector3, Quaternion, Group, InstancedMesh,
   Color, MeshStandardMaterial, MeshBasicMaterial, Shape, Path, ExtrudeGeometry, BufferGeometry, Float32BufferAttribute, DoubleSide,
 } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { groundY as groundY0, fbm, GRID, CAM } from './site.js';
 import { rubbleTex, RUBBLE_TILE } from './city-tex.js';
 import { WIND } from './landscape.js';
+import { cityWall } from './city/wall.js';
 
 const D2R = Math.PI / 180;
 // the ground's height, remembered at 5 cm (the walls' corners and faces ask for the same points many times)
@@ -504,32 +505,8 @@ export function city(stoneMat, rnd) {
       a0 = a1 + 1.5 + rnd() * 5;
     }
   }
-  // ---- the north rampart: a rubble wall ~5.5 m with half-round towers every ~11.5 m (satellite, b021, f182), as it
-  // stands: breached, its top broken down unevenly, some towers standing near full height, others slumped to stumps
-  const RAMP = [[428, -288], [662, -267], [750, -215]];
-  for (let k = 0; k < RAMP.length - 1; k++) {
-    const [ax, az] = RAMP[k], [bx, bz] = RAMP[k + 1], L = Math.hypot(bx - ax, bz - az), ex = (bx - ax) / L, ez = (bz - az) / L;
-    for (let a0 = 0; a0 < L;) {
-      const l = Math.min(L - a0, 10 + rnd() * 28), hh = 2.6 + rnd() * 3.2;
-      B.wall(ax + ex * a0, az + ez * a0, ax + ex * (a0 + l), az + ez * (a0 + l), hh, 2.4, { rough: 0.75, stones: false, ends: [true, true], talus: true, talusW: 2.5 + rnd() * 2 });
-      a0 += l + (rnd() < 0.55 ? 2 + rnd() * 7 : 0.01);
-    }
-    const n = Math.floor(L / 11.5), nx = (bz - az) / L, nz = -(bx - ax) / L;   // the outward side (N)
-    for (let i = 0; i <= n; i++) {
-      const t = (i + 0.5) / (n + 1), x = ax + (bx - ax) * t - nx * 2.2, z = az + (bz - az) * t - nz * 2.2;
-      const th = rnd() < 0.3 ? 1.2 + rnd() * 1.5 : 3.2 + rnd() * 3.4, rr = 3.4 + rnd() * 0.6;
-      const tw = new CylinderGeometry(rr * 0.94, rr, th, 18, 3), p = tw.attributes.position, uv = tw.attributes.uv;
-      // the top broken, not a flat drum
-      for (let j = 0; j < p.count; j++) {
-        const ang = Math.atan2(p.getZ(j), p.getX(j));
-        if (p.getY(j) > th / 2 - 0.01) p.setY(j, th / 2 - (fbm(ang * 1.3 + i * 3.1, i, 2) * 1.6) * Math.min(1, th / 3));
-        uv.setXY(j, ang * 3.8 / RUBBLE_TILE, p.getY(j) / RUBBLE_TILE);
-      }
-      tw.translate(x, groundY(x, z) + th / 2 - 0.6, z);
-      tw.setAttribute('color', new Float32BufferAttribute(new Float32Array(p.count * 3).fill(0.8 + rnd() * 0.16), 3));
-      B.core.push(tw.toNonIndexed());
-    }
-  }
+  // ---- the north rampart with its half-round towers: ./city/wall.js, one outline for both states
+  G.add(cityWall('today'));
 
   const tField = performance.now();
   // ---- meshes: the cores in one mesh, the stones in 12 instanced meshes (6 shapes x 3 distances), the tufts

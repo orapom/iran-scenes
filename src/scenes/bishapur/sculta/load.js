@@ -10,6 +10,8 @@ let PARTS = null, TPARTS = null;
 export async function loadSculta() { if (!PARTS) PARTS = { ...(await import('./mesh.js')).PARTS, ...(TPARTS || {}) }; return PARTS; }
 // the temple's parts (temple-mesh.js, from temple.sculta) join the same table
 export async function loadTempleSculta() { if (!TPARTS) { TPARTS = (await import('./temple-mesh.js')).PARTS; if (PARTS) Object.assign(PARTS, TPARTS); } return TPARTS; }
+// the columns' capital and base before any damage (whole-mesh.js, from whole.sculta): the complete state only
+export async function loadWhole() { if (!PARTS.capW) Object.assign(PARTS, (await import('./whole-mesh.js')).PARTS); return PARTS; }
 
 function unvarint(s, n) {
   const b = atob(s), out = new Int32Array(n); let k = 0, v = 0, sh = 1;

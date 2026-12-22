@@ -3,7 +3,7 @@
 // of Anahita, Shapur's cruciform hall, the north rampart) and through Tang-e Chogan, the gorge between the rounded
 // NE mountain and the folded SE mountain. A morning sun stands over the SE mountain, so the columns are lit from
 // the right; by night only the moon and a few village lights. Two states: 'today' (the ruin) and 'complete' (as built under Shapur I,
-// ~270 AD); so far the temple and the palace build both, the columns and the city stand as today in both until their own complete pass.
+// ~270 AD); the temple, the palace, the columns and the city wall build both from one plan; the ruin field is ./bishapur/city.js, the whole city ./bishapur/city/complete.js.
 // Explore mode: walk and fly over the whole site at true scale, down into the temple's court and corridor, up its stair into the palace. Modules in ./bishapur/;
 // the plan, measurements and references are in the work folder (PLAN.md, NOTES.md, refs/INDEX.md).
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Mesh, MeshStandardMaterial, InstancedMesh, SphereGeometry, Object3D } from 'three';
@@ -13,6 +13,10 @@ import { stoneMat } from './bishapur/mats.js';
 import { land, river, trees, cover, fineGround, WIND } from './bishapur/landscape.js';
 import { columns } from './bishapur/columns.js';
 import { city } from './bishapur/city.js';
+import { completeCity } from './bishapur/city/complete.js';
+import { free } from './bishapur/city/plan.js';
+import { townPlaster } from './bishapur/city/plaster-material.js';
+import { STATE } from './bishapur/outline.js';
 import { temple } from './bishapur/temple.js';
 import { palace } from './bishapur/palace.js';
 import { gypsumFloor } from './bishapur/palace/floor-material.js';
@@ -32,7 +36,7 @@ function build(ctx) {
   const CAM = { pos: new Vector3(C0.x, C0.y, C0.z), look: new Vector3(C0.lookX, C0.lookY, C0.lookZ), fov: vfov };
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.00017);
   ctx.camera.near = 0.3; ctx.camera.far = 16000; ctx.camera.updateProjectionMatrix();
-  const era = ctx.era === 'complete' ? 'complete' : 'today';
+  const era = ctx.era === 'complete' ? 'complete' : 'today', whole = era === 'complete'; STATE.complete = whole;
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
   const stone = stoneDetail(512), groundT = groundDetail(1024), noise = noiseTex(512), leaf = leafTex(256); mark('tex');
@@ -41,7 +45,7 @@ function build(ctx) {
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
   for (const m of trees(rndL, leaf)) scene.add(m); mark('trees');
-  for (const m of cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }))) scene.add(m); mark('cover');
+  for (const m of cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)) scene.add(m); mark('cover');
   for (let i = 0; i < 201772; i++) rnd();
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
@@ -56,10 +60,13 @@ function build(ctx) {
   const plaster = stoneMat(stone, '#f7f3ec', { scale: 0.7, roughness: 0.95, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true });
   const coat = era === 'complete' ? null : coatMat(stone);
   const paint = stoneMat(stone, '#f6f2ea', { scale: 1.3, roughness: 0.92, amp: 0.3, bump: 0.1, vertexColors: true, bounce: true });
-  const COL = columns(colStone, colBase); scene.add(COL); mark('columns');
+  const COL = columns(colStone, colBase, era); scene.add(COL); mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
-  const CITY = city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
+  // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
+  const townM = whole ? townPlaster(stone, noise) : null;
+  const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -280], [470, -420], [330, -420], [140, -230]];
+  const CITY = whole ? completeCity(townM, leaf, BOUNDS) : city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
   const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
   // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
   // after the scene's update)
@@ -69,14 +76,17 @@ function build(ctx) {
   const TURF = turf(FG, groundT, [L.meshes[0], L.meshes[L.meshes.length - 2]], era === 'today'); scene.add(TURF);
   const P = palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); scene.add(P); mark('palace');
 
-  // village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
-  const lampG = new SphereGeometry(0.5, 6, 4), lampM = new MeshStandardMaterial({ color: 0x000000, emissive: new Color(1.0, 0.72, 0.42), emissiveIntensity: 0, fog: true });
+  // today's village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
+  const lampG = new SphereGeometry(0.5, 6, 4), lampM = new MeshStandardMaterial({ color: whole ? 0x8a5a3c : 0x000000, emissive: new Color(1.0, 0.72, 0.42), emissiveIntensity: 0, fog: true });
   const lampsAt = [];
-  for (let i = 0; i < 70; i++) { const t = rnd(); lampsAt.push([660 + t * 260 + rnd() * 60, 150 + t * 900 + rnd() * 40]); }   // along the road SSE
-  for (let i = 0; i < 30; i++) lampsAt.push([560 + rnd() * 140, -460 + rnd() * 120]);   // N of the river
-  for (let i = 0; i < 10; i++) lampsAt.push([370 + rnd() * 60, -350 + rnd() * 40]);     // museum, ticket office
+  if (whole) for (const [x, y, z] of CITY.userData.lamps) lampsAt.push([x, z, y, 0.06 + Math.min(0.13, Math.hypot(x - C0.x, z - C0.z) * 0.0006)]);   // oil lamps by the doors (a little bigger far off, or they would be less than a pixel)
+  else {
+    for (let i = 0; i < 70; i++) { const t = rnd(); lampsAt.push([660 + t * 260 + rnd() * 60, 150 + t * 900 + rnd() * 40]); }   // along the road SSE
+    for (let i = 0; i < 30; i++) lampsAt.push([560 + rnd() * 140, -460 + rnd() * 120]);   // N of the river
+    for (let i = 0; i < 10; i++) lampsAt.push([370 + rnd() * 60, -350 + rnd() * 40]);     // museum, ticket office
+  }
   const lamps = new InstancedMesh(lampG, lampM, lampsAt.length), o = new Object3D();
-  lampsAt.forEach(([x, z], i) => { o.position.set(x, groundY(x, z) + 3 + rnd() * 3, z); o.updateMatrix(); lamps.setMatrixAt(i, o.matrix); });
+  lampsAt.forEach(([x, z, y, k], i) => { o.position.set(x, y ?? groundY(x, z) + 3 + rnd() * 3, z); o.scale.setScalar((k ?? 0.5) * 2); o.updateMatrix(); lamps.setMatrixAt(i, o.matrix); });
   scene.add(lamps);
 
   // sunlight with shadows, drawn once, fitted round the columns and the near ruins
@@ -86,6 +96,9 @@ function build(ctx) {
   // (the temple keeps its own baked shade)
   const MIDS = [new Vector3(25, 0, -5), new Vector3(PALACE.x - 6, PALACE.y, PALACE.z)]; let sunAt = -1;
   const aimSun = (k) => { if (k === sunAt) return; sunAt = k; sun.position.copy(MIDS[k]).addScaledVector(SUN_DIR, 300); sun.target.position.copy(MIDS[k]); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; };
+  // in the whole city the shadows go with the visitor: drawn anew each time the eye has moved to another 40 m square
+  const follow = (p) => { const m = MIDS[2] || (MIDS[2] = new Vector3()), x = Math.round(p.x / 40) * 40, z = Math.round(p.z / 40) * 40; if (sunAt === 2 && m.x === x && m.z === z) return; m.set(x, groundY(x, z), z); sunAt = -1; aimSun(2); };
+  if (whole) COL.userData.onready = () => { renderer.shadowMap.needsUpdate = true; };
   T.traverse((m) => { m.receiveShadow = false; }); aimSun(0);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
   const sc = sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 150; sc.far = 480;
@@ -93,7 +106,7 @@ function build(ctx) {
   scene.add(sun, sun.target);
   mark('rest');
 
-  if (/[?&]debug=1/.test(location.search)) window.__bsp = { scene, P, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
+  if (/[?&]debug=1/.test(location.search)) window.__bsp = { scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
@@ -113,10 +126,10 @@ function build(ctx) {
     // stair; the ruins, the columns and the temple's walls solids (the corridor's vault is over the head, so it stays
     // open; the wall tops over it cannot be walked on, only flown over)
     explore: {
-      bounds: [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -280], [470, -420], [330, -420], [140, -230]],
+      bounds: BOUNDS,
       turn: GRID, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2,   // (the grid's cell is ~0.2 m over the whole site: a slimmer body so the 1.14 m doors and the 1.1 m corridor pass)
       ground: [...L.meshes, ...FG, T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
-      solids: () => { TIN.visible = true; return [COL, CITY, ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
+      solids: () => { TIN.visible = true; return [COL, ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
       fly: { maxY: 90, up: 18 },
       debug: /[?&]debug=1/.test(location.search),
     },
@@ -124,7 +137,8 @@ function build(ctx) {
     update(t, dt, camera) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
-      aimSun(dp < 150 ? 1 : 0);
+      if (whole) CITY.userData.near(camera);
+      if (dp < 150) aimSun(1); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },
     applyColors(col, night) {
@@ -141,6 +155,7 @@ function build(ctx) {
       // (the palace's paler ground throws back a greyer light; by night its stones keep their shapes)
       // (the hall's floor lies open to the whole sky, the brightest thing there: b014, f110; the ruin's stones keep their shadows)
       for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(m === floorM ? (era === 'today' ? 2.3 : 1.6) : era === 'today' ? 0.72 : 1).lerp(K.palNight, night).multiplyScalar(era === 'complete' ? 1 - 0.55 * night : 1);   // (the whole white palace must not glow under the moon)
+      if (townM) townM.userData.bounce.value.copy(K.palDay).multiplyScalar(0.8).lerp(K.palNight, night).multiplyScalar(1 - 0.3 * night);
       for (const m of [colStone, colBase, ashlar]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.02 * night);
     },

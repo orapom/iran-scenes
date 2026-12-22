@@ -17,6 +17,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inStreet } from './dig.js';
 import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH, PPATCH, FINE } from './site.js';
 import { DEM } from './dem.js';
+import { STATE, inCity } from './outline.js';
 
 export const WIND = { value: 0 };   // seconds; the scene's update() sets it
 
@@ -54,7 +55,10 @@ function groundLook(x, z, y, slope, curv, out) {
   const dCity = Math.hypot((x - 250) / 900, (z + 60) / 650);
   const raw = demAt(x, z), mm = mountainMask(raw);
   const rock = sat(Math.max(mm * 1.1, sstep(0.38, 0.7, slope)) * (1 - sat((1.0 - dCity) * 6)));
-  if (dCity < 1.05) {
+  if (STATE.complete && inCity(x, z)) {
+    // the living city: trodden earth and gypsum dust, paler along the middle of the streets, damp and dark in places
+    out.copy(C.path).lerp(C.dust, sat((m - 0.35) * 2) * 0.5).multiplyScalar(1.25 + f * 0.3); out.b *= 0.78; out.g *= 0.94;
+  } else if (dCity < 1.05 && !STATE.complete) {
     // the ruin field: dust, straw grass in drifts, green where water stays (hollows, lower ground, near the river)
     out.copy(C.dust).lerp(C.straw, sat((m - 0.38) * 2.4) * 0.8);
     const d0 = Math.hypot(x, z);
@@ -149,17 +153,17 @@ function terrainMaterial(groundTex, noise) {
         if (rock < 0.99) {
           // ---- the ground: the detail texture at two scales, fading with distance
           vec3 gA = texture2D(uGround, vW.xz * 0.125).rgb, gB = texture2D(uGround, vW.xz * 0.029 + vec2(0.31, 0.57)).rgb;
-          vec3 gd = (gA * 0.55 + gB * 0.45) * 1.28;
+          vec3 gd = (gA * 0.55 + gB * 0.45) * 1.28;${STATE.complete ? ' gd = mix(gd, vec3(dot(gd, vec3(0.34))), 0.9);' : ''}   // (complete: trodden earth, no green in it)
           ground = vCol * mix(vec3(0.9), gd, 0.25 + 0.6 * fade);
           // beyond the grass tufts: the field's mottle of straw, green and bare earth
           vec4 gn = texture2D(uNoise, vW.xz * 0.045);
           ground *= mix(0.78 + 0.4 * gn.b * gn.g * 1.6, 1.0, fade);
           vec2 pq = abs(vW.xz - vec2(510.0, -172.0)) - vec2(78.0, 66.0); float offPal = smoothstep(-6.0, 10.0, max(pq.x, pq.y));   // 0 on the palace quarter's ground, walked on and flown over
-          tH += (1.0 - rock) * fade * (gA.r * 0.06) * mix(0.12, 1.0, offPal);
+          tH += (1.0 - rock) * fade * (gA.r * ${STATE.complete ? '0.018' : '0.06'}) * mix(0.12, 1.0, offPal);
           // beyond the tufts and stones near the camera: the field seen from afar is flecked with dark shrubs and
           // pale rubble (b010); one dot per 2.6 m cell at most, averaged out once a dot is smaller than a pixel
           float sp = smoothstep(22.0, 55.0, vDist) * (1.0 - smoothstep(900.0, 1600.0, vDist));
-          sp *= offPal;
+          sp *= offPal * ${STATE.complete ? '0.0' : '1.0'};   // (complete: streets, gardens and tilled fields, no wild scrub)
           if (sp > 0.0) {
             vec2 gi = floor(gc); float gh = hash2(gi + 17.0);
             vec2 go = vec2(hash1(gh * 11.3), hash1(gh * 37.9)) * 0.6 + 0.2;
@@ -268,7 +272,7 @@ function terrainMaterial(groundTex, noise) {
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-12';
+  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c' : '');
   return mat;
 }
 
@@ -403,12 +407,13 @@ function rockGeo(rnd, detail) {
   return g.index ? g.toNonIndexed() : g;
 }
 
-export function cover(rnd, stoneMaterial) {
+// free: (x, z) => true where nothing is built and few walk (complete state only: grass at the wall feet, not a field of it)
+export function cover(rnd, stoneMaterial, free = null) {
   const out = [], o = new Object3D(), cl = new Color();
-  const trodden = (x, z) => Math.hypot(x, z) > 6 && pathDist(x, z) > 1.3;
+  const trodden = free ? (x, z) => free(x, z, 1) : (x, z) => Math.hypot(x, z) > 6 && pathDist(x, z) > 1.3;
   // ---- dry grass tufts (straw, some still green), bigger farther off
   // in patches (b023, f234): thick where the ground holds water, bare dust and stones between
-  const tufts = scatter(rnd, 10000, 3.2, 120, (x, z) => trodden(x, z) && fbm(x * 0.06, z * 0.06, 3) + (fbm(x * 0.4 + 3, z * 0.4, 2) - 0.5) * 0.35 > 0.41);
+  const tufts = scatter(rnd, free ? 500 : 10000, 3.2, free ? 60 : 120, (x, z) => trodden(x, z) && fbm(x * 0.06, z * 0.06, 3) + (fbm(x * 0.4 + 3, z * 0.4, 2) - 0.5) * 0.35 > 0.41);
   // low, full clumps (b010, b023: a mat of short dry grass and green leaves, few tall stems)
   const tg = [tuftGeometry(rnd, 10, 0.07, 0.24, 0.014, 0.32), tuftGeometry(rnd, 8, 0.12, 0.4, 0.012, 0.26)];
   const half = Math.ceil(tufts.length / 2), sm = swayMat();
@@ -424,7 +429,7 @@ export function cover(rnd, stoneMaterial) {
     im.receiveShadow = true; out.push(im);
   });
   // ---- weeds: low green rosettes and thistle clumps (wider leaves) and yellow flower heads
-  const weeds = scatter(rnd, 2600, 3.2, 90, trodden), wg = tuftGeometry(rnd, 7, 0.07, 0.18, 0.02);
+  const weeds = scatter(rnd, free ? 160 : 2600, 3.2, free ? 60 : 90, trodden), wg = tuftGeometry(rnd, 7, 0.07, 0.18, 0.02);
   const wm = new InstancedMesh(wg, swayMat(0.8), weeds.length);
   weeds.forEach(([x, z, r], i) => {
     const s = (0.8 + rnd() * 0.8) * (1 + r * 0.01);
@@ -432,7 +437,7 @@ export function cover(rnd, stoneMaterial) {
     cl.setRGB(0.3, 0.4, 0.14).lerp(new Color(0.52, 0.5, 0.25), rnd() * 0.7); wm.setColorAt(i, cl);
   });
   wm.receiveShadow = true; out.push(wm);
-  const flowers = scatter(rnd, 1400, 3.2, 70, (x, z) => trodden(x, z) && fbm(x * 0.13 + 4, z * 0.13, 2) > 0.5);
+  const flowers = scatter(rnd, free ? 30 : 1400, 3.2, 70, (x, z) => trodden(x, z) && fbm(x * 0.13 + 4, z * 0.13, 2) > 0.5);
   const fg = new IcosahedronGeometry(0.035, 0); fg.deleteAttribute('uv'); fg.setAttribute('aT', new Float32BufferAttribute(new Float32Array(fg.attributes.position.count).fill(1), 1));
   const fm = new InstancedMesh(fg, swayMat(0.7), flowers.length);
   flowers.forEach(([x, z, r], i) => {
@@ -442,7 +447,7 @@ export function cover(rnd, stoneMaterial) {
   });
   out.push(fm);
   // ---- loose stones: rubble fallen from the walls, pale limestone, half sunk; in drifts
-  const stones = scatter(rnd, 6000, 3.0, 220, (x, z) => fbm(x * 0.07 + 2, z * 0.07, 3) > 0.33 && pathDist(x, z) > 0.8 && !inStreet(x, z));   // the street round the columns is swept (city part, dig.js)
+  const stones = scatter(rnd, free ? 420 : 6000, 3.0, free ? 60 : 220, (x, z) => (free ? free(x, z, 0) : true) && fbm(x * 0.07 + 2, z * 0.07, 3) > 0.33 && (free || (pathDist(x, z) > 0.8 && !inStreet(x, z))));   // the street round the columns is swept (city part, dig.js)
   // the near ones (within 30 m) get the triplanar limestone, the rest a plain matt stone (they are a few pixels)
   const sg = [rockGeo(rnd, 1), rockGeo(rnd, 1), rockGeo(rnd, 0), rockGeo(rnd, 0)];
   const nearS = stones.filter((p) => p[2] < 30), farS = stones.filter((p) => p[2] >= 30), half2 = Math.ceil(nearS.length / 2), half3 = Math.ceil(farS.length / 2);
@@ -451,7 +456,7 @@ export function cover(rnd, stoneMaterial) {
   sg.forEach((g, gi) => {
     const [list, mt] = sets[gi], im = new InstancedMesh(g, mt, list.length);
     list.forEach(([x, z, r], i) => {
-      const s = (0.06 + Math.pow(rnd(), 2.5) * 0.4) * (1 + r * 0.008);
+      const s = (0.06 + Math.pow(rnd(), 2.5) * 0.4) * (1 + r * 0.008) * (free ? 0.4 : 1);
       o.position.set(x, groundY(x, z) - s * 0.15, z); o.rotation.set((rnd() - 0.5) * 0.5, rnd() * 6.3, (rnd() - 0.5) * 0.5); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
       cl.setRGB(1, 0.97, 0.92).multiplyScalar(0.62 + rnd() * 0.45); im.setColorAt(i, cl);
     });
@@ -463,7 +468,7 @@ export function cover(rnd, stoneMaterial) {
 // ------------------------------------------------------------------ trees
 // a crown: several lumpy blobs merged; vertex colour darker underneath and inside; normals pushed outward from the
 // crown's centre so it shades as one soft mass
-function crownGeo(rnd, blobs, spreadX, spreadY, flat, detail) {
+export function crownGeo(rnd, blobs, spreadX, spreadY, flat, detail) {
   const parts = [];
   for (let i = 0; i < blobs; i++) {
     const g = new IcosahedronGeometry(1, detail), r = 0.45 + rnd() * 0.4, a = rnd() * 6.3, d = Math.sqrt(rnd());
@@ -487,7 +492,7 @@ function crownGeo(rnd, blobs, spreadX, spreadY, flat, detail) {
   g.setAttribute('normal', new Float32BufferAttribute(nor, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3));
   return g;
 }
-function trunkGeo(rnd, stems) {
+export function trunkGeo(rnd, stems) {
   const parts = [];
   for (let i = 0; i < stems; i++) {
     const g = new CylinderGeometry(0.07, 0.13, 1, 5, 1); g.translate(0, 0.5, 0);
@@ -496,7 +501,7 @@ function trunkGeo(rnd, stems) {
   }
   return mergeGeometries(parts);
 }
-function leafMat(leaf) {
+export function leafMat(leaf) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, vertexColors: true, map: leaf });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWind = WIND;
@@ -519,7 +524,7 @@ function leafMat(leaf) {
 
 export function trees(rnd, leaf) {
   const list = [];
-  const add = (x, z, h, r, kind) => list.push({ x, y: groundY(x, z), z, h, r, kind });
+  const add = (x, z, h, r, kind) => { if (!(STATE.complete && inCity(x, z, -9))) list.push({ x, y: groundY(x, z), z, h, r, kind }); };   // (no wild trees within the walls; its gardens are in city/)
   const nearCam = (x, z) => Math.hypot(x - CAM.x, z - CAM.z);
   // the ruin field: Christ's thorn and almond, few and in groups: along the field's E side by the road and the
   // village, at the foot of the SE mountain, round the palace's edges; very few near the columns (b010, b023)

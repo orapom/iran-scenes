@@ -130,6 +130,31 @@ Grades: A published, B from the plan or satellite picture, C from photos, D esti
   relative to the temple. The plan has the temple's stair on the SE side's axis, the scene 2.6 m NE of it.
 - **Colours today** (sRGB means): hall floor 177,170,167 (b052), 203,195,183 (b014); wall in even shade 113,109,101 (f029).
 
+## The complete city
+State of ~270 AD. Grades as for the palace: A published, B plan or satellite picture, C photos, D assumed. Positions u (NE), v (SE) in the street grid, metres from the columns; `src/scenes/bishapur/outline.js`.
+
+| Fact | Value | Source, grade |
+|---|---|---|
+| Plan | a grid of streets; the rectangular divisions still show on the surface | Iran Gazetteer, A |
+| Street lines | straight pale lines ~90 m apart, at u -345, -252, -160, 205, 322 and v -290, 182, 345; the others filled in at the same pitch | satellite z18 on the grid, B; the rest D |
+| Main cross street | satellite line at u ~24; in the scene u 27, 11 m wide | satellite, B; width D |
+| Main street from the south gate | from OpenStreetMap's gate at u -798, v 5; in the scene v -12 past the columns | OpenStreetMap, B; line near the columns D |
+| Columns | on an ashlar platform 6.50 x 3.20 m, 6.5 m high, 75 cm apart, flanking a statue of the king | Iran Gazetteer, A |
+| Pedestal | a slab ~2 x 1.6 m in the middle of the platform's SE side, on it a block ~1.1 x 1.0 x 0.55 m, split today | b070, b041, C |
+| City wall | half-round towers 10 m wide on all sides; perimeter ~5 km (the scene's 4.4 km), 230 ha | Iran Gazetteer, A |
+| Wall height | ten metres | Livius, A |
+| N rampart | its line and thickness from the map outline; towers side by side ~11 m apart | OpenStreetMap ways 1346191142, 1346191143; b061, B |
+| Towers elsewhere | every ~36 m | D |
+| Moat | on the sides away from the river; ditch and bank seen at v 500-590; 28 m wide, 4 m deep in the scene | Wikipedia, UNESCO file (search summary), A; satellite, B; depth D |
+| Gates | four are named; one in the NE rampart, one SW | Wikipedia, A; b061, OpenStreetMap, B; the SE and NW places and every gate's form D |
+| Vaulted rows | today's dug rooms (see City ruins), roofed at 3.3 m, parapet to 3.7 m, vault springing 1.75 m | plan B; heights D |
+| Houses | scattered in the middle of gardens (medieval account) | Iran Gazetteer (Istakhri), A |
+| House type | rooms round a court, flat roof, some with an iwan; 1 storey ~3.4-4.3 m, some with an upper room | D; the published city view b003 was looked at only |
+| Left out | the first two rooms of the inner SW row (they would hide the monument from the set view) | scene choice |
+
+- **No statue base on the capitals.** One encyclopaedia summary puts the statue on a column; the gazetteer's reading of the inscription (columns flanking the statue) and the third pedestal agree with each other, so they are followed.
+- **Wall line on the river side** follows the scene's own river, which runs up to ~90 m S of the real bend; to be mended with the landscape.
+
 ## Colours
 | Fact | Value | Source |
 |---|---|---|

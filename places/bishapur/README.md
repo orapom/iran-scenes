@@ -5,7 +5,7 @@
 - **Scene:** `src/scenes/bishapur.js`, parts in `src/scenes/bishapur/`
 - **Live:** https://orapom.github.io/iran-scenes/bishapur/
 - **State:** built, refined part by part: landscape, columns, city and the Temple of Anahita done (5 passes each), the
-  palace quarter at pass 4. The `complete` era has the temple and the palace; the columns and the city come later.
+  palace quarter at pass 4. The `complete` era covers the whole walled city (columns and city at pass 1).
 
 ## What it is
 The ruined Sasanian city of Bishapur, about 15 km west of Kazerun, at the mouth of the Tang-e Chogan gorge on the
@@ -40,8 +40,9 @@ was moved from 15 to 20 m once the columns were measured at ~8.6 m, so they do n
 | textures | `src/scenes/bishapur/tex.js`, `city-tex.js` | limestone, ground, noise and leaf textures, and the rubble-masonry texture, all drawn in code |
 | stone material | `src/scenes/bishapur/mats.js` | triplanar stone material with a warm ground-bounce term |
 | votive columns | `src/scenes/bishapur/columns.js` | platform, stepped bases of separate weathered blocks, six displaced lathe drums per shaft, broken chunks, grass at the foot |
-| carved stone | `src/scenes/bishapur/sculta/` (`gen-cols.mjs`, `cols.sculta`, `gen-temple.mjs`, `temple.sculta`, `convert.mjs`, `load.js`, `mesh.js`, `temple-mesh.js`) | capitals, attic bases, the temple's door frames and bull capital modelled with a headless CSG modeller, baked AO, packed into JS modules |
+| carved stone | `src/scenes/bishapur/sculta/` (`gen-cols.mjs`, `cols.sculta`, `gen-whole.mjs`, `whole.sculta` and `whole-mesh.js` (capital and base undamaged), `gen-temple.mjs`, `temple.sculta`, `convert.mjs`, `load.js`, `mesh.js`, `temple-mesh.js`) | capitals, attic bases, the temple's door frames and bull capital modelled with a headless CSG modeller, baked AO, packed into JS modules |
 | city ruins | `src/scenes/bishapur/city.js` | near walls stone by stone (mortar core, face stones, broken tops, talus) in three detail levels; far ruin field on the 35°-turned street grid; the vault; the north rampart with half-round towers |
+| the city, both states | `src/scenes/bishapur/outline.js` (wall, streets, gates, ditch) and `city/`: `complete.js` (puts it together, near and far), `plan.js` (blocks, plots, vaulted rows), `geo.js` (walls with openings), `house.js`, `garden.js`, `vaulted-row.js`, `vessels.js`, `trees.js`, `gate.js`, `plaster-material.js`; `wall.js` (the N rampart in both states, the whole wall when complete) | complete: every block of the street grid, rooms within 70 m, walkable |
 | Temple of Anahita | `src/scenes/bishapur/temple.js` and one file per part in `temple/`: `plan.js` (measures, both states), `geom.js` (block layer), `court-walls.js`, `corridor.js` (vaulted ring), `outer-walls.js`, `wall-tops.js`, `floor.js` (and the complete state's pool), `stair.js`, `carved.js` (sculta door frames, capitals, stumps), `outside.js`, `plants.js` | the sunken court laid course by course, the SW gable (broken today, whole in the complete state), four doors into the vaulted corridor ring, the stair, wall tops, paths and plants; walkable |
 | palace quarter | `src/scenes/bishapur/palace.js` and `palace/`: `plan.js` (the published plan, heights of both states), `masonry.js` and `part.js` (plan to walls), `hall.js`, `ambulatory.js`, `north-rooms.js`, `mosaic-iwan.js`, `mosaic-court.js`, `west-rooms.js`, `se-wing.js`, `floors.js`, `upper-stair.js`, `valerian.js`, `museum.js`, `dome.js`, `stucco.js` (complete only), `shelters.js`, `props.js`, `plants.js`, `visitors.js` (today only), `stones.js`, `stone-shapes.js` and `face-stone-material.js` (face stones), `materials.js`, `floor-material.js`, `coat-material.js` (old plaster), `gravel.js`, `scatter.js`, `turf.js` (green ground round the palace), `banks.js` (grassed bank and mounds), `scrub.js` (bushes), `heaps.js` (fallen rubble, spoil), `paths.js` (trodden paths), `moonlight.js` (colours by night), `shade.js` (how much sky each spot sees) | walls cut from plan rectangles with doors, niches and vaults; from afar textured cores, within ~100 m laid stone by stone in 13 m patches; walkable throughout |
 | site map | `src/scenes/bishapur/sitemap.js` | the whole walled city on two floors, built parts open on a click |
@@ -55,8 +56,8 @@ lights (along the road E and SE, N of the river, at the museum). No reference ph
 ## Eras
 `today` and `complete` (`?era=complete`, ~270, the reign of Shapur I). The Temple of Anahita (whole
 walls and gables, intact double-bull capitals, a flooded court) and the palace (whole walls, vaults, the dome, painted
-niche frames, mosaic borders) change between them (evidence in SOURCES.md, reasoning in NOTES.md). The columns and the
-city stay as today in both states until their own passes.
+niche frames, mosaic borders) change between them (evidence in SOURCES.md, reasoning in NOTES.md). The columns stand
+whole, and the ruin field gives way to the walled city: streets, houses, gardens, wall and gates (what is known and what is assumed: NOTES.md, "The complete city").
 
 ## Known gaps
 - Landscape: the NE rock still soft and in full shade (needs real overhang geometry); the SE mountain too pale and even,
@@ -67,6 +68,7 @@ city stay as today in both states until their own passes.
   too neat; the street floor too even.
 - Temple of Anahita (pass 4): terrain cut round the stair coarse, rubble neck boxy, blocks too regular; wall tops not walkable.
 - Palace (pass 5): joints and hollows not as dark as in f110; wall faces too plane; the stucco under the small shelter missing; complete outer walls and dome plain for want of evidence; beyond ~400 m the plain still far too dark (landscape).
+- Complete city (pass 1): houses and gardens are assumed; no statue, people or street life; the three far gates cannot be reached; tree crowns too round close up.
 - Night: the columns are lost against the mountain, especially on the phone (outside review, medium confidence).
 - Frame time well over the 6 ms budget (below).
 
@@ -90,6 +92,8 @@ processes:
   hall 13.2 / 8.2 ms today, 6.8 / 7.6 ms complete; single runs of the set view 15-31 ms, phone 10-11 ms; start-up 2.3-2.5 s, the palace ~0.25 s of it.
 - Palace pass 5 (22 Dec, load average 47-103, so high): palace shown and hidden in turn at 2560×1600: set view 19.8 / 17.9 ms, standing in the
   hall 22.2 / 16.1 ms today (~6 ms of it the palace, up from ~5), 9.7 / 13.2 ms complete; single runs of the set view 15-66 ms, phone 8-21 ms; start-up 2.1-2.9 s in most runs.
+- Complete city pass 1 (22 Dec, load average 23-70): the city shown and hidden in turn at 2560×1600, set view: today 17.6 / 13.9 ms, complete 17.1 / 13.9 ms (lowest 12.3 / 10.9); phone 13-18 ms;
+  start-up 2.5-3.5 s, the complete city ~0.1 s of it. Setting out to walk builds the near houses and the grid: ~0.6 s.
 A measurement on a quiet machine is still needed.
 
 ## History of the place

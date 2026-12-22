@@ -2,8 +2,10 @@
 // the plain, north up, in the scene's own metres (x east, z south, the origin between the two columns). The palace
 // quarter is the published plan the scene is built from (palace/plan.js, f266 and b061), room by room; the outline of the
 // site, the madrasa, the mosque, the rampart, the museum, the tracks and the road are OpenStreetMap's. The scene's temple and palace
-// stand ~6 m S of OpenStreetMap's outlines, and its rampart up to ~25 m off the real line (NOTES.md, "Site map"): gaps in the scene.
+// stand ~6 m S of OpenStreetMap's outlines (NOTES.md, "Site map"): a gap in the scene. The streets, the wall and the gates are the scene's own
+// (outline.js: read off the satellite picture); they stand in the complete state, today only their lines in the ground.
 // Update the `built` flags every pass, in the same commit as the scene.
+import { US, VS, MAINU, MAINV, RING, WALL, GATES, inPoly, xz } from './outline.js';
 const G = 35 * Math.PI / 180, C = Math.cos(G), S = Math.sin(G), r1 = (v) => +v.toFixed(1), rad = (b) => +(-b * Math.PI / 180).toFixed(3);
 // from a frame turned with the palace grid (x NE, z SE) to the scene; a rectangle there; a place to stand looking along a grid bearing
 const at = (o, x, z) => [r1(o[0] + x * C + z * S), r1(o[1] - x * S + z * C)];
@@ -17,9 +19,15 @@ const oct = (x, z, r) => Array.from({ length: 8 }, (_, k) => [r1(x + r * Math.co
 const U = [Math.sin(70 * Math.PI / 180), -Math.cos(70 * Math.PI / 180)], V = [Math.sin(160 * Math.PI / 180), -Math.cos(160 * Math.PI / 180)];
 const rooms = (x, z, n, len) => [[0, 0], [len, 0], [len, n * 3], [0, n * 3]].map(([u, v]) => [r1(x + U[0] * u + V[0] * v), r1(z + U[1] * u + V[1] * v)]);
 
+// a street line's stretches inside the walls, 12 m clear of them
+const inside = (f, a, b) => { const o = []; let s = null, e = null; for (let t = a; t <= b; t += 4) { const p = f(t), k = inPoly(RING, p[0], p[1]) && !(p[0] > 430 && p[0] < 668 && p[1] > 66 && p[1] < 236); if (k) { s ??= t; e = t; } else if (s !== null) { o.push([s, e]); s = null; } } if (s !== null) o.push([s, e]); return o.filter(([p, q]) => q - p > 40).map((r) => r.map((t) => xz(...f(t)).map(r1))); };
+const streets = [...US.map((u) => [u, (t) => [u, t], -505, 505, 'u']), ...VS.map((v) => [v, (t) => [t, v], -795, 700, 'v'])].flatMap(([c, f, a, b, k]) => inside(f, a, b).map((line, i) => { const main = c === (k === 'u' ? MAINU : MAINV); return { id: `street-${k}${c}-${i}`, name: main ? (k === 'u' ? { fa: 'خیابان اصلی دوم', en: 'Second main street' } : { fa: 'خیابان اصلی از دروازهٔ جنوبی', en: 'Main street from the south gate' }) : { fa: 'خیابان شهر (خط آن روی زمین)', en: 'City street (its line in the ground)' }, kind: 'street', floor: '*', width: main ? 11 : 5.5, line }; }));
+const gateAt = (id) => { const g = GATES.find((q) => q.id === id), [x, z] = xz(...g.at); return [r1(x), r1(z)]; };
+const sq = ([x, z], r) => box([x, z], -r, -r, r, r);
+
 export const sitemap = {
   meta: { id: 'bishapur/sitemap', name: { fa: 'نقشهٔ شهر باستانی بیشاپور', en: 'Site map of Bishapur' }, kind: 'sitemap', place: 'bishapur', made: 'code',
-    sources: ['OpenStreetMap (ODbL): ways 380125940, 591894123, 591894124, 591894143, 1346191140, 1346191142, 1346191143, 318206787, 380125941, 201110794, nodes 6903646362, 11377168047, 12451412988', 'the published palace plan (f266) and site plan (b061)', 'satellite picture z18', 'places/bishapur/NOTES.md#site-map'] },
+    sources: ['OpenStreetMap (ODbL): ways 380125940, 591894123, 591894124, 591894143, 1346191140, 1346191142, 1346191143, 318206787, 380125941, 201110794, nodes 6903646362, 11377168047, 12451412988', 'the published palace plan (f266) and site plan (b061)', 'satellite picture z18', 'places/bishapur/NOTES.md#site-map', 'places/bishapur/NOTES.md#the-complete-city'] },
   origin: { lat: 29.778252, lon: 51.570787, alt: 807 },
   north: 0,
   floors: [{ id: 'court', name: { fa: 'حیاط گود معبد', en: 'Temple court' }, z: -0.9 }, { id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 1.5 }],
@@ -64,13 +72,16 @@ export const sitemap = {
     { id: 'madrasa', name: { fa: 'مدرسهٔ دورهٔ اسلامی', en: 'Islamic-period madrasa' }, kind: 'building', floor: 'g', built: false, poly: [[392.9, -221.9], [416, -237.9], [430.8, -216.5], [407.7, -200.5]] },
     // ---- the rest of the city, not built yet
     { id: 'baths', name: { fa: 'حمام هشت‌ضلعی', en: 'Octagonal baths' }, kind: 'building', floor: 'g', built: false, poly: oct(-273, 236, 9) },
-    { id: 'south-gate', name: { fa: 'دروازهٔ جنوبی', en: 'South gate' }, kind: 'gate', floor: 'g', built: false, poly: box([-651, 462], -7, -7, 7, 7) },
+    { id: 'ne-gate', name: { fa: 'دروازهٔ شمال شرقی در بارو', en: 'NE gate, in the rampart' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('ne'), 7), goto: fly(585, 16, -262, 25, -0.25) },
+    { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور', en: 'Pedestal of the king\'s statue' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [6.2, null, 4.4], yaw: rad(305), pitch: 0.05 } },
+    // built in the complete state, but beyond the ground one can walk or fly over
+    ...[['sw', 'south-gate', 'دروازهٔ جنوبی', 'South gate'], ['se', 'se-gate', 'دروازهٔ جنوب شرقی', 'SE gate'], ['nw', 'nw-gate', 'دروازهٔ شمال غربی', 'NW gate']].map(([k, id, fa, en]) => ({ id, name: { fa, en }, kind: 'gate', floor: 'g', built: false, poly: sq(gateAt(k), 7) })),
     { id: 'mosque', name: { fa: 'مسجد و مدرسهٔ جنوبی', en: 'Mosque and school, S' }, kind: 'building', floor: 'g', built: false, poly: [[-404, 536.1], [-326.3, 482.4], [-292.2, 531.7], [-369.9, 585.4]] },
   ],
   paths: [
     { id: 'city-edge', name: { fa: 'مرز شهر باستانی', en: 'Edge of the ancient city' }, kind: 'wall', floor: '*', line: [[488.6, -355.6], [597.5, -410.7], [614.7, -361.3], [590, -326.3], [658.7, -283.8], [745.1, -101.7], [834.7, 111.4], [671.7, 229.3], [469.6, 396.1], [174, 632.2], [-245.1, 976.9], [-338.3, 945.1], [-444.6, 797.4], [-607.6, 576.7], [-706.5, 423.8], [-819.8, 269.1], [-613.4, -8], [-522.4, -19.2], [-290.6, -448], [-199.6, -536.5], [2.3, -622.4], [89.6, -593.8], [172.1, -476.1], [165, -409.5], [243.5, -344.3], [304.7, -335.5], [488.6, -355.6]] },
-    { id: 'street-main', name: { fa: 'خیابان اصلی از دروازهٔ جنوبی', en: 'Main street from the south gate' }, kind: 'street', floor: '*', line: [[-651, 462], [0, 0], [540, -378]] },
-    { id: 'street-cross', name: { fa: 'خیابان اصلی دوم', en: 'Second main street' }, kind: 'street', floor: '*', line: [[-304, -434], [0, 0], [330, 472]] },
+    ...streets,
+    { id: 'city-wall', name: { fa: 'باروی شهر (بازسازی؛ امروز پشته و خندق)', en: 'City wall (reconstruction; a bank and ditch today)' }, kind: 'wall', floor: '*', h: 10, width: 4.6, line: WALL.map((p) => xz(...p).map(r1)) },
     { id: 'river', name: { fa: 'رود شاپور', en: 'Shapur river' }, kind: 'water', floor: '*', line: [[-500, -330], [-200, -390], [100, -420], [330, -380], [500, -356], [640, -345], [760, -330], [880, -300], [1000, -290]] },
     { id: 'road', name: { fa: 'جادهٔ کازرون', en: 'Kazerun road' }, kind: 'street', floor: '*', line: [[1000.2, 614.3], [907, 317.2], [809.8, 28.9], [715.8, -172.9], [646.1, -333.6], [615.5, -419.5]] },
     { id: 'track-river', name: { fa: 'راه کنار رود', en: 'River track' }, kind: 'path', floor: '*', line: [[590.1, -328.9], [514.3, -341.6], [457.1, -345.7], [416, -298.8], [334.3, -290.1], [212.4, -333.4], [134.5, -398.2]] },
