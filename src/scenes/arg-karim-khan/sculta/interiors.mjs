@@ -1,7 +1,7 @@
 // Local range coordinates: u along the facade, v from the garden into the
 // building. On the east side u increases to the south (right on the plan).
 import { hammam } from './hammam.mjs';
-import { WINGS, WIDE, DOOR, FLOOR, LINTEL } from '../wing-layout.js';
+import { WINGS, WIDE, DOOR, FLOOR, LINTEL, TALAR } from '../wing-layout.js';
 
 export function interiors(kit) {
   const {part,put,block,box,cut,profile,lathe,range,arch,turn}=kit;
@@ -20,7 +20,8 @@ export function interiors(kit) {
     part(name,finish,box(width,1,rise+.025)+' | cut('+profile(arch(width+.002,-.1,.002,rise),-.6,.6)+')');
   }
   lintel('doorHead','lime',2,.88);
-  lintel('alcove','lime',4,2.08);
+  for(const [name,w] of [['West',WINGS.west.alcove],['North',WINGS.north.alcove],['South',WINGS.south.alcove]])
+    part('alcove'+name,'lime'+name,cut(box(2*w+.02,.59,2.29,0,0,5.855),profile(arch(2*w,-.1,4.75,2.2),-.6,.6)));
   lintel('vault','lime',4.2,1.72);
   lintel('gateHead','brick',3.8,2.04);
   // Thin painted archivolts follow both slopes of the pointed head.
@@ -38,7 +39,6 @@ export function interiors(kit) {
   part('spandrel','courtChevron',cut(box(4.8,1.1,3.49,0,.55,6.905),profile(arch(3.63,-.1,5.16,2.12),-.18,1.21)));
   // Folded pendants and cusped soffits in the reception rooms.
   part('pendant','gilt',lathe([[0,0],[.098,.08],[.205,.21],[.26,.41],[.37,.52],[0,.52]],8));
-  part('cell','chalk',cut(box(.72,.55,.66),profile(arch(.68,-.2,.05,.49),-.35,.20)));
   function door(F,x,y,span,height=8.65,w=1.8,d=.46,spring=3.63) {
     const {b,p}=F, flank=(span-w)/2;
     for(const s of [-1,1]){
@@ -67,9 +67,10 @@ export function interiors(kit) {
     part('head'+name,'courtChevron',cut(box(q+.1,1.04,2.78,0,.58,6.49),hole));
     part('back'+name,'courtBrick',cut(box(A.cell,.86,3.55,0,.67,6.875),hole));
   }
-  function palace(F,wing,D,west=false){
+  function palace(F,wing,D,side){
+    const west=side==='west', north=side==='north', plaster='lime'+(west?'West':north?'North':'South');
     const {b,p,sub}=F, {talar:h0,L,bays,blind,end}=wing, Z=FLOOR, up=Z-.57;
-    const back=west?8.85:7.4, rear=back-.34, m=h0+.85, q=west?.85:.75, A=2.52*q, a=(A+h0)/2, aw=h0-A;
+    const back=west?8.85:7.4, rear=back-.34, m=h0+.85, A=wing.alcove, a=(A+h0)/2, aw=h0-A;
     // Rooms, passages and talar share one floor; each door bay climbs to it by steps inside its own opening.
     b('floor',0,(.75+back)/2,.02,2*L,back-.75,Z-.02);
     b('floor',0,.39,.02,2*m,.72,Z-.02);
@@ -80,22 +81,17 @@ export function interiors(kit) {
     // The wooden eaves and the brick parapet above them run level over the talar and the wings; both are runtime
     // parts (parts/eaves.js, parts/brick-parapet.js).
     b('sand',0,D/2,8.49,2*m,D,.17);
-    b('cedar',0,3.05,8.38,2*h0+.3,4.6,.12);
     for(const s of [-1,1]){
       // The iwan has doorways in both returns.
       const first=bays.find(x=>x.s===s&&x.j===0), lo=Math.abs(first.u)-first.half;
       b('courtBrick',s*(h0+lo)/2,.15,0,lo-h0,.3,8.65);
-      door(sub(s*(h0+.425),3.07,90),0,0,5.54,8.51,1.8,.85);
-      b('lime',s*(h0+.425),(5.84+back)/2,Z,.85,back-5.84,7.41);
-      b('lime',s*a,5.39,Z,aw,.59,7.41);
-      b('stone',s*a,5.08,Z,aw,.06,1.04);
-      b('gilt',s*a,5.04,7.36,aw,.06,.88);
-      p('painting',s*a,5.035,4.92,0,.55,1,.75);
-      b('wood',s*a,4.99,Z,1.25,.095,2.5);
-      for(const j of [-1,1]) for(let k=0;k<3;k++)
-        b('glass',s*a+j*.29,4.93,2.25+.42*k,.5,.042,.34);
-      b('chalk',s*a,4.99,4.66,aw,.19,.13);
-      b('lime',s*A,6.1,Z,.2,2.02,5);
+      // side walls with a low door into the first door bay; the plasterwork on them is a runtime part (parts/talar-walls.js)
+      const [d0,d1]=TALAR.door, sw=(v0,v1,z,h)=>b(plaster,s*(h0+.425),(v0+v1)/2,z,.85,v1-v0,h);
+      sw(TALAR.front,d0,Z,7.41); sw(d1,back,Z,7.41); sw(d0,d1,Z+2.25,5.16);
+      b(plaster,s*a,5.39,Z,aw,.59,7.41);
+      b('eavesWood',s*a,5.06,Z,.98,.09,2.12);
+      for(const j of [-1,1]) for(let k=0;k<2;k++) b('glass',s*a+j*.2,5.0,2.2+.4*k,.34,.03,.34);
+      b(plaster,s*(A+.12),6.3,Z,.2,1.6,7.4);
       const c=s*(L+m)/2, e=end[s], rooms=s*(e+m)/2, long=e-m;
       if(D>back) b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
       b('roof',c,D/2,8.65,L-m,D,.2);
@@ -143,26 +139,14 @@ export function interiors(kit) {
       if(j>0) door(sub(u-s*half,vaultY,90),0,0,vaultD+.05);
       if(kind==='wide') b('rug',u,vaultY,Z+.005,3.4,4.28,.024);
     }
-    // Central shahneshin, a five-sided recess under a honeycomb half-vault.
-    p('alcove',0,5.39,5.26,0,A/2,.63,1.1);
-    p('ivory',0,5.05,5.26,0,A/2*.945,1,1.32);
-    b('lime',0,5.39,7.55,2*A,.63,.95);
-    for(let k=-2;k<=2;k++){
-      const lip=sub(0,4.85,-k*27), r=2.54*q;
-      lip.b('lime',0,r,Z,1.33*q,.28,7.35);
-      lip.b('stone',0,r-.15,Z,1.19*q,.06,1);
-      lip.p('painting',0,r-.162,2.54,0,.35*q,1,.6);
-      for(let j=0;j<4;j++) for(let i=-1;i<=1;i++)
-        lip.p('cell',i*(.38-j*.06)*q,r-(.31+j*.34)*q,5.19+j*.48,0,(.55-j*.08)*q,q);
-    }
-    b('lime',0,6.41,7.59,2*A+.2,2.6,.92);
-    b('stone',0,5.64,Z,2*A-.2,1.13,.16);
-    b('stone',0,6.38,Z,2*A-1.2,.6,.16);
-    if(west) b('brick',0,9.97,0,2*m,5.26,8.51);
+    // The front arch of the shahneshin; the recess and its muqarnas are a runtime part (parts/shahneshin.js).
+    p(west?'alcoveWest':'alcove'+(north?'North':'South'),0,5.39,0);
+    b(plaster,0,6.41,6.98,2*A+.2,2.6,1.53);
+    if(west) b('brick',0,10.25,0,2*m,4.7,8.51);
   }
-  palace(frame(0,46.8,0),WINGS.west,12.6,true);
-  palace(frame(-36.4,0,90),WINGS.south,7.4);
-  palace(frame(36.4,0,-90),WINGS.north,7.4);
+  palace(frame(0,46.8,0),WINGS.west,12.6,'west');
+  palace(frame(-36.4,0,90),WINGS.south,7.4,'south');
+  palace(frame(36.4,0,-90),WINGS.north,7.4,'north');
 
   // East range. The two axial openings lead into an octagonal hashti.
   const east=frame(0,-46.8,180), {b,p,sub}=east;

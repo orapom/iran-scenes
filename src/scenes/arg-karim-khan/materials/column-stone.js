@@ -29,7 +29,7 @@ export function columnStone() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const p = (y * W + x) * 4, u = x / W * 32, v = y / H * 64;
     const cloud = n(u / 4, v / 8), fine = n(u * 2 % 32, v * 2), wear = Math.max(0, Math.min(1, (n(u / 2, v / 2) - .42) * 6));
-    const pit = n(u * 8 % 32, v * 8) > .86 ? .8 : 1, l = (.9 + .16 * cloud + .07 * (fine - .5) + .05 * (r() - .5)) * pit;
+    const l = (.9 + .16 * cloud + .07 * (fine - .5) + .06 * (r() - .5));
     const base = [222, 208, 184];
     for (let c = 0; c < 3; c++) im.data[p + c] = (im.data[p + c] * (1 - wear) + base[c] * wear) * l * (c === 2 ? 1 - .06 * cloud : 1);
   }

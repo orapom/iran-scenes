@@ -170,7 +170,7 @@ export function surfaces(night) {
   const paving=masonry('paving'), brick=masonry('brick');
   const art=ornaments(), lime=texture(limewash());
   const M={
-    floor:mat({...paving,color:0xe5d2b4}), bathfloor:mat(masonry('flagstone')), lime:limePlaster(), chalk:mat({map:lime}),
+    floor:mat({...paving,color:0xe5d2b4}), bathfloor:mat(masonry('flagstone')), lime:limePlaster(), limeSouth:limePlaster(texture(limewash([252,249,241],.25))), limeNorth:limePlaster(texture(limewash([246,234,210],.45))), limeWest:limePlaster(texture(limewash([242,234,217],.6))), chalk:mat({map:lime}),
     bouquet:mat({map:art.bouquet}), cartouche:mat({map:art.cartouche,color:0xe7e1d7}), garland:mat({map:art.garland}), rug:mat({map:art.rug}),
     sash:mat({map:art.sash,emissive:0xffffff,emissiveMap:art.sash}),
     gilt:mat({map:art.gilt}), cedar:mat({map:planks()}), arabesque:mat({map:bathCeiling()}),
@@ -188,10 +188,12 @@ export function surfaces(night) {
     turf:mat({map:landscape(false),color:0x728c3e})
   };
   M.courtInfill=courtInfill(M.courtBrick);
+  // The same plasters for the runtime relief, which carries its own shading in vertex colours.
+  for(const k of ['limeNorth','limeSouth','limeWest','lime']) M[k+'Relief']=mat({map:M[k].map,color:M[k].color,vertexColors:true});
   for (const [k,m] of Object.entries(M)){
     m.name=k;
     if(['sash','sky','glass','water','foliage','turf','sheet','asphalt'].includes(k)) continue;
-    m.customProgramCacheKey=()=>k==='brick'||k==='tower'?k:'site finish';
+    m.customProgramCacheKey=()=>k==='brick'||k==='tower'?k:/^(lime|chalk)/.test(k)&&k!=='limestone'?'site plaster':'site finish';
     m.onBeforeCompile=s=>{
       s.uniforms.argNight=night;
       s.vertexShader='varying vec3 vSite;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSite=position;');
@@ -216,6 +218,7 @@ export function surfaces(night) {
         float stain=valueNoise(f*vec2(2.4,.15))*valueNoise(f*vec2(.56,.1));
         float mottle=valueNoise(f*.216)+.55*valueNoise(f*.73);
         float surf=1.+.27*(mottle-.79)-.25*smoothstep(.24,.78,stain);
+        ${/^(lime|chalk)/.test(k)&&k!=='limestone'?'surf=1.+.3*(surf-1.);':''}
         float floorAO=smoothstep(.0,1.27,h+edge);
         surf=mix(1.+.14*(valueNoise(vSite.xz*.25)-.5),surf,smoothstep(.03,.28,h));
         float tunnel=step(abs(vSite.x),2.2)*step(47.,vSite.z)*step(vSite.z,60.5)*step(h,6.);
@@ -285,8 +288,10 @@ export function surfaces(night) {
           float strip=pow(max(0.,cos((a-10.)*1.284)),4.);
           float rugEdge=smoothstep(1.1,1.57,site.y);
           float spill=(.7+.7*strip)*exp(-.31*(deep-1.));
-          reflectedLight.indirectDiffuse*=.48+spill*.41+.06*rugEdge;
-          reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.78,.56)*(.096+spill*.61);
+          // the talars are open to the court: whiter, stronger sky light than in the rooms behind the windows
+          float open=step(abs(a),5.4);
+          reflectedLight.indirectDiffuse*=mix(.48+spill*.41+.06*rugEdge,1.12-.04*deep,open);
+          reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(1.,.78,.56),vec3(1.,.9,.76),open)*(.096+spill*mix(.61,.42,open));
         }
       `);
     };

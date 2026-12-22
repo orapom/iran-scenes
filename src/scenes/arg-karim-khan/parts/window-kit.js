@@ -26,6 +26,12 @@ function outline(arch, inset, bottom) {
   for (const [x, y] of p.slice(0, -1).reverse()) s.lineTo(-x, y);
   s.closePath(); return s;
 }
+function band(arch, inset, t, bottom) {
+  const p = archPoints(arch, inset), q = archPoints(arch, inset + t), s = new Shape();
+  s.moveTo(p[0][0], bottom); for (const [x, y] of p) s.lineTo(x, y); for (const [x, y] of p.slice(0, -1).reverse()) s.lineTo(-x, y); s.lineTo(-p[0][0], bottom);
+  s.lineTo(-q[0][0], bottom); for (const [x, y] of q) s.lineTo(-x, y); for (const [x, y] of q.slice(0, -1).reverse()) s.lineTo(x, y); s.lineTo(q[0][0], bottom);
+  s.closePath(); return s;
+}
 // a sheet filling the arch above `bottom`; uvAt(x, y) gives its texture place
 export function archSheet(arch, inset, bottom, z, uvAt) {
   const g = new ShapeGeometry(outline(arch, inset, bottom)).toNonIndexed().translate(0, 0, z), p = g.attributes.position, uv = g.attributes.uv;
@@ -33,8 +39,9 @@ export function archSheet(arch, inset, bottom, z, uvAt) {
   return g;
 }
 // timber frame following the arch from `bottom` up, `t` wide and `d` deep
-export function archFrame(arch, inset, t, bottom, z, d) {
-  const s = outline(arch, inset, bottom); s.holes.push(outline(arch, inset + t, bottom + t));
+// (`open`: no bar across the foot)
+export function archFrame(arch, inset, t, bottom, z, d, open = false) {
+  const s = open ? band(arch, inset, t, bottom) : outline(arch, inset, bottom); if (!open) s.holes.push(outline(arch, inset + t, bottom + t));
   const g = new ExtrudeGeometry(s, { depth: d, bevelEnabled: false }).translate(0, 0, z - d);
   const p = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) * 2, p.getY(i) / 2);
@@ -54,8 +61,19 @@ export function archBand(arch, a, b, z, pitch) {
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.computeVertexNormals();
   return g;
 }
-export const merge = (list) => mergeGeometries(list.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g; }));
+export const merge = (list, color = false) => mergeGeometries(list.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', color && 'color'].includes(k)) g.deleteAttribute(k); return g; }));
 
+// Shade a relief for plaster that is lit almost evenly: a vertex colour from how far each facet turns away from the
+// wall's own direction (X, Y, Z-out frame) and whether it looks down; creases go a little warm, as old dust does.
+export function shadeRelief(g, amount = 1) {
+  const n = g.attributes.normal, col = [];
+  for (let i = 0; i < n.count; i++) {
+    const f = Math.max(0, n.getZ(i)), y = n.getY(i), k = 1 - amount * (.36 * (1 - f) + (y < 0 ? -.2 * y : -.12 * y));
+    col.push(k, 1 - (1 - k) * 1.08, 1 - (1 - k) * 1.28);
+  }
+  g.setAttribute('color', new Float32BufferAttribute(col, 3));
+  return g;
+}
 // where the bays of a kind stand: Matrix4 at the bay's middle on the court face, scaled along the wall to its range
 export function bayPlaces(wings, test) {
   const out = [];
