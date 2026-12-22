@@ -14,6 +14,7 @@ import { bays, place } from './buildings.js';
 import { garden, POOL } from './garden.js';
 import { BAYS, BULBS, FLOOD, gardenLight } from './garden-light.js';
 import { KNOT } from './seminary-sheets.js';
+import { corner, CUT } from './seminary-corner.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/seminary', name: { fa: 'مدرسهٔ محمودیه', en: 'The Mahmudiyya seminary' },
@@ -54,7 +55,7 @@ export function build(ctx) {
   place(B, toCourt(M), P / 2, Q.x1, Q.z1); const plain = (w, n) => bays(M, w, Q.h, n, { w: 1.4, y0: 2.0, spring: 3.0, apex: 3.6, tile: M.brick, fill: M.glass, mull: true });
   place(B, plain(W, 6), 0, Q.x0, Q.z1); place(B, plain(W, 6), P, Q.x1, Q.z0); place(B, plain(D, 9), -P / 2, Q.x0, Q.z0);
   // the garden court; the way through is the bay at the passage
-  const w = CX1 - CX0, d = CZ1 - CZ0; place(B, side(N, d, BAYS.long, 0), -P / 2, CX1, CZ0); place(B, side(N, d, BAYS.long), P / 2, CX0, CZ1); place(B, side(N, w, BAYS.short), 0, CX0, CZ0); place(B, side(N, w, BAYS.short), P, CX1, CZ1);
+  const w = CX1 - CX0, d = CZ1 - CZ0; place(B, side(N, d - CUT, BAYS.long, 0), -P / 2, CX1, CZ0); place(B, corner(N, Q.h), -P * 3 / 4, CX1 - CUT / 2, CZ1 - CUT / 2); place(B, side(N, d, BAYS.long), P / 2, CX0, CZ1); place(B, side(N, w, BAYS.short), 0, CX0, CZ0); place(B, side(N, w - CUT, BAYS.short), P, CX1 - CUT, CZ1);
   // a bulb in every vault, on its wire; the floodlight on its arm (ap-seminary-1)
   for (const [x, y, z] of BULBS) { if (x > CX1 && z < CZ0 + d / BAYS.long) continue; B.add(M.warmLamp, new SphereGeometry(0.055, 10, 8).translate(x, y, z)); B.add(M.dark, box(x - 0.006, x + 0.006, y + 0.05, y + 0.6, z - 0.006, z + 0.006)); } { const [x, y, z] = FLOOD; B.add(M.iron, box(x, CX1 + 0.1, y - 0.45, y - 0.41, z - 0.02, z + 0.02)); B.add(M.iron, box(x, x + 0.04, y - 0.45, y - 0.1, z - 0.02, z + 0.02)); B.add(M.dark, box(x - 0.1, x + 0.14, y - 0.12, y + 0.14, z - 0.2, z + 0.2)); B.add(M.led, box(x - 0.115, x - 0.1, y - 0.09, y + 0.11, z - 0.17, z + 0.17)); }
   for (const [x0, x1, z0, z1] of [[Q.x0, Q.x1, Q.z0, CZ0], [Q.x0, Q.x1, CZ1, Q.z1], [Q.x0, CX0, CZ0, CZ1], [CX1, Q.x1, CZ0, CZ1]]) B.add(M.roof, box(x0, x1, Q.h - 0.1, Q.h, z0, z1));

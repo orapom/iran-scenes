@@ -1,7 +1,9 @@
 // The tomb chamber (photos int2015-1, bl12, bl03, bl04, fk2, ls29; plan in PLAN.md#inside): a square of 7.7 m under the dome
 // with an arm on each side; the zarih fills the north one. Over a marble dado every surface is mirror: small stars and
 // clear glass below, green-lit glass above the cornice of hanging prisms, tall pointed arches, blind arched panels in
-// toothed guards, the arms' vaults in big cut stars. Low arches lead beside the arms into the four corner rooms.
+// toothed guards, the arms' vaults in big cut stars. The all-round picture pano2014 settles the plan: broad low arches open only on
+// the north, on both sides of the zarih, to the two rooms behind; everywhere else the walls are closed, with blind panels, and the east and
+// west arms end in carved wooden doors under a tall latticed window.
 import { Group } from 'three';
 import { inside } from './inside.js';
 import { TOMB, ROOMS, FLOOR } from './inner-plan.js';
@@ -22,9 +24,9 @@ function corners(S, m, hw, spring, apex, top, side, z) {
   const A = arch({ x: 0, w: hw * 2, y0: spring, spring, apex }, 14), n = A.length, R = A.slice((n - 1) / 2), L = A.slice(0, (n + 1) / 2); S.add(m, face([[0, top], ...R, [side, spring], [side, top]]).translate(0, 0, z)); S.add(m, face([[-side, top], [-side, spring], ...L.slice(1), [0, top]]).translate(0, 0, z));
 }
 // one side of the square under the dome, x -3.85 .. 3.85, looking to +z
-function side(M) {
+function side(M, open) {
   const S = new Bag(), h = Q.h, a = Q.arm, l = Q.low, big = { x: 0, w: a * 2, y0: c1, spring: Q.spring, apex: Q.apex };
-  for (const s of [-1, 1]) { const o = { ...l, x: s * l.x }; lower(S, M, s > 0 ? a : -h, s > 0 ? h : -a, c0, Q.dado, [o]); const P = new Bag(); passage(P, M.net, { ...o, y0: 0 }, Q.t); place(S, P, 0, 0, 0); cornice(S, M, s > 0 ? a + 0.0 : -h, s > 0 ? h : -a, c0, c1, 0.26);
+  for (const s of [-1, 1]) { const o = { ...l, x: s * l.x }; lower(S, M, s > 0 ? a : -h, s > 0 ? h : -a, c0 + 0.1, Q.dado, open ? [o] : []); if (open) { const P = new Bag(); passage(P, M.net, { ...o, y0: 0 }, Q.t); place(S, P, 0, 0, 0); } else blind(S, M.scroll, M.edge, { x: o.x, w: 1.0, y0: 1.42, spring: 2.65, apex: 3.2 }); cornice(S, M, s > 0 ? a + 0.0 : -h, s > 0 ? h : -a, c0, c1, 0.26);
     const x = s * 2.93; tablet(S, M.star, M.edge, x - 0.5, x + 0.5, 4.22, 4.86); blind(S, M.scrollG, M.edge, { x, w: 0.98, y0: 5.26, spring: 6.45, apex: 7.05 }); tablet(S, M.scroll, M.edge, x - 0.5, x + 0.5, 7.4, 8.3); for (const e of [-0.72, 0.72]) S.add(M.edge, box(x + e - 0.03, x + e + 0.03, c1, Q.frame, 0, 0.05)); }
   S.add(M.starG, face(rect(-h, h, c1, Q.frieze[0]), [arch(big, 16)])); guard(S, M.edge, arch(big, 16), 0.08, 0.06); guard(S, M.net, grow(big, 0.08), 0.22, 0.02); guard(S, M.edge, grow(big, 0.3), 0.06, 0.05); corners(S, M.scroll, a + 0.36, Q.spring + 1.2, Q.apex + 0.42, Q.frame - 0.05, a + 0.37, 0.012);
   S.add(M.edge, strip(-h, h, Q.frame, Q.frame + 0.14, 0.05)); S.add(M.net, strip(-h, h, Q.frame + 0.14, Q.frame + 0.22, 0.03));
@@ -35,18 +37,18 @@ function side(M) {
 }
 // an arm, running from z = -3.85 back by `len`; end: 'hall' (open), 'door' (the south way in), 'shut' (east and west)
 function arm(M, len, end) {
-  const S = new Bag(), a = Q.arm, z0 = -Q.h, z1 = z0 - len, zm = z0 - len / 2, open = len > 3;
-  for (const s of [-1, 1]) { const W = new Bag(), o = { x: 0, ...Q.side }; lower(W, M, -len / 2, len / 2, c0, Q.dado, open ? [o] : []); if (open) passage(W, M.net, { ...o, y0: 0 }, Q.t); cornice(W, M, -len / 2, len / 2, c0, c1, 0.26);
-    W.add(M.starG, face(rect(-len / 2, len / 2, c1, Q.spring))); W.add(M.edge, strip(-len / 2, len / 2, Q.spring - 0.12, Q.spring, 0.03)); if (open) for (const x of [-len / 4, len / 4]) tablet(W, M.scroll, M.edge, x - 0.75, x + 0.75, 4.2, 4.78); place(S, W, s > 0 ? -Math.PI / 2 : Math.PI / 2, s * a, zm); }
+  const S = new Bag(), a = Q.arm, z0 = -Q.h, z1 = z0 - len, zm = z0 - len / 2, open = end === 'hall';
+  for (const s of [-1, 1]) { const W = new Bag(), o = { x: 0, ...Q.side }; lower(W, M, -len / 2, len / 2, c0 + 0.1, Q.dado, open ? [o] : []); if (open) passage(W, M.net, { ...o, y0: 0 }, Q.t); cornice(W, M, -len / 2, len / 2, c0, c1, 0.26);
+    W.add(M.starG, face(rect(-len / 2, len / 2, c1, Q.spring))); W.add(M.edge, strip(-len / 2, len / 2, Q.spring - 0.12, Q.spring, 0.03)); if (!open) for (const x of len > 3 ? [-len / 4, len / 4] : [0]) blind(W, M.scroll, M.edge, { x, w: Math.min(1.35, len * 0.34), y0: 1.42, spring: 2.65, apex: 3.2 }); if (len > 3) for (const x of [-len / 4, len / 4]) tablet(W, M.scroll, M.edge, x - 0.75, x + 0.75, 4.2, 4.78); place(S, W, s > 0 ? -Math.PI / 2 : Math.PI / 2, s * a, zm); }
   const V = vault({ w: a * 2, spring: Q.spring, apex: Q.apex, d: len, n: 12 }); S.add(M.gem, V.translate(0, 0, z0));
   if (open) for (const z of [zm]) { const R = new Bag(); guard(R, M.edge, arch({ x: 0, w: a * 2 - 0.02, y0: Q.spring, spring: Q.spring, apex: Q.apex - 0.02 }, 14).map(([x, y]) => [x * 0.985, y - 0.03]), 0.05, 0.12); place(S, R, 0, 0, z); }
   const E = new Bag(), big = { w: a * 2, spring: Q.spring, apex: Q.apex };
   if (end === 'hall') { const o = { x: 0, w: 3.6, y0: 0, spring: 4.7, apex: 7.1 }; E.add(M.starG, face([...arch({ x: 0, ...big, y0: 0 }, 14)], [arch({ ...o, y0: 0.001 }, 14)])); guard(E, M.edge, arch({ ...o, y0: Q.dado }, 14), 0.12, 0.05); E.add(M.net, reveal(arch(o, 14), 0, -0.8, false)); }
-  else { const dw = end === 'door' ? 1.12 : 1.05, dh = end === 'door' ? 3.1 : 2.9, win = { x: 0, w: 1.5, y0: 4.55, spring: 5.6, apex: 6.5 };
-    E.add(M.star, face([[-a, 0], [-a, c0], [a, c0], [a, 0], [dw, 0], [dw, dh], [-dw, dh], [-dw, 0]])); E.add(M.starG, lunette({ ...big, y0: c1 }, [arch(win)])); E.add(M.lattice, face(arch(win), [], { su: 1.2, sv: 1.2 }).translate(0, 0, -0.18)); E.add(M.net, reveal(arch(win), 0, -0.18)); guard(E, M.edge, arch(win), 0.1, 0.05); cornice(E, M, -a, a, c0, c1, 0.26); guard(E, M.edge, [[-dw, 0], [-dw, dh], [dw, dh], [dw, 0]], 0.1, 0.05);
+  else { const dw = end === 'door' ? 1.12 : 1.05, dh = end === 'door' ? 3.1 : 2.9, win = { x: 0, w: 1.4, y0: 4.6, spring: 6.1, apex: 7.05 };
+    E.add(M.star, face([[-a, 0], [-a, c0 + 0.1], [a, c0 + 0.1], [a, 0], [dw, 0], [dw, dh], [-dw, dh], [-dw, 0]])); E.add(M.starG, lunette({ ...big, y0: c1 }, [arch(win)])); E.add(M.lattice, face(arch(win), [], { su: 1.2, sv: 1.2 }).translate(0, 0, -0.18)); E.add(M.net, reveal(arch(win), 0, -0.18)); guard(E, M.edge, arch(win), 0.1, 0.05); cornice(E, M, -a, a, c0, c1, 0.26); guard(E, M.edge, [[-dw, 0], [-dw, dh], [dw, dh], [dw, 0]], 0.1, 0.05);
     for (const s of [-1, 1]) { E.add(M.onyx, box(s > 0 ? dw + 0.1 : -a, s > 0 ? a : -dw - 0.1, 0, Q.dado, 0, 0.01)); E.add(M.marble, box(s > 0 ? dw + 0.1 : -a, s > 0 ? a : -dw - 0.1, Q.dado, Q.dado + 0.035, 0, 0.018)); }
     if (end === 'door') { for (const s of [-1, 1]) E.add(M.white, quads([[[s * dw, 0, 0], [s * dw, 0, -0.32], [s * dw, dh, -0.32], [s * dw, dh, 0], [-s, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); E.add(M.white, box(-dw, dw, dh, dh + 0.02, -0.32, 0)); }
-    else { for (const s of [-1, 1]) { E.add(M.dark, box(s > 0 ? 0.01 : -dw, s > 0 ? dw : -0.01, 0, dh, -0.12, -0.05)); for (const [y0, y1] of [[0.2, 0.95], [1.1, 1.85], [2.0, 2.7]]) E.add(M.wood, box(s * dw / 2 - 0.36, s * dw / 2 + 0.36, y0, y1, -0.06, -0.035)); } E.add(M.brass, box(-0.03, 0.03, 0.9, 1.4, -0.05, 0.0)); } }
+    else { for (const s of [-1, 1]) { E.add(M.dark, box(s > 0 ? 0.01 : -dw, s > 0 ? dw : -0.01, 0, dh, -0.12, -0.05)); for (const [y0, y1] of [[0.16, 0.86], [1.0, 1.98], [2.12, 2.76]]) { E.add(M.carved, face(rect(s * dw / 2 - 0.37, s * dw / 2 + 0.37, y0, y1), [], { u0: s * dw / 2 - 0.37, v0: y0, su: 0.37, sv: 0.37 }).translate(0, 0, -0.042)); E.add(M.dark, box(s * dw / 2 - 0.4, s * dw / 2 + 0.4, y0 - 0.03, y0, -0.05, -0.025)); E.add(M.dark, box(s * dw / 2 - 0.4, s * dw / 2 + 0.4, y1, y1 + 0.03, -0.05, -0.025)); } } E.add(M.dark, box(-dw - 0.02, dw + 0.02, dh, dh + 0.12, -0.12, 0.03)); E.add(M.brass, box(-0.03, 0.03, 0.9, 1.4, -0.05, 0.0)); } }
   place(S, E, 0, 0, z1); return S;
 }
 // a corner room, built in the north-east (x > 0, z < 0) as an L round the square's corner: two barrel vaults over the
@@ -58,7 +60,7 @@ function room(M, Z, sideArch, toHall) {
   put(W(-Z, -2.6, []), -P / 2, R.x1, 0);
   put(W(R.x0, R.x1, toHall ? [{ x: 4.15, w: 2.2, spring: 2.3, apex: 3.45 }, { x: 7.3, w: 2.2, spring: 2.3, apex: 3.45 }] : []), 0, 0, -Z);
   put(W(-R.x1, -R.x0, [{ ...l, x: -l.x }, { x: -6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), P, 0, -n); { const T = new Bag(); passage(T, M.net, { x: 6.7, w: 4.0, spring: 2.2, apex: 3.5, y0: 0 }, 0.3); place(S, T, 0, 0, -n + 0.3); }
-  put(W(-R.x1, -n, [{ x: -6.375, ...Q.side }]), P, 0, -2.6); put(W(2.6, n - 0.3, [{ ...l, x: l.x }]), P / 2, n, 0); put(W(n, R.x1, [{ x: 6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), 0, 0, -n + 0.3);
+  put(W(-R.x1, -n, []), P, 0, -2.6); put(W(2.6, n - 0.3, []), P / 2, n, 0); put(W(n, R.x1, [{ x: 6.7, w: 4.0, spring: 2.2, apex: 3.5 }]), 0, 0, -n + 0.3);
   if (toHall) for (const x of [4.15, 7.3]) { const T = new Bag(); passage(T, M.net, { x, w: 2.2, spring: 2.3, apex: 3.45, y0: 0 }, 0.8); place(S, T, 0, 0, -Z); }
   for (const i of [0, 1]) { const x = R.x0 + (i + 0.5) * w, o = { w, spring: h, apex: R.apex }; S.add(M.gemC, vault({ ...o, d: Z - n }).translate(x, 0, -n)); S.add(M.scroll, lunette(o).translate(x, 0, -Z + 0.001)); S.add(M.scroll, lunette(o).rotateY(P).translate(x, 0, -n - 0.001)); const G = new Bag(); guard(G, M.edge, arch({ x: 0, w: w - 0.04, y0: h, spring: h, apex: R.apex - 0.03 }, 12), 0.03, 0.14); for (const z of [-n - 0.1, -(n + Z) / 2, -Z + 0.02]) place(S, G, 0, x, z); }
   S.add(M.plain, box(R.x0 + w - 0.09, R.x0 + w + 0.09, h - 0.08, h + 0.02, -Z, -n));
@@ -70,11 +72,11 @@ function room(M, Z, sideArch, toHall) {
 }
 export function build(ctx) {
   const { M } = inside(ctx), B = new Bag('tomb'), P = Math.PI, G = new Group(); G.name = 'tomb';
-  for (let i = 0; i < 4; i++) { const S = side(M), T = new Bag(); place(T, S, 0, 0, -Q.h); place(B, T, i * P / 2, 0, 0); }
+  for (let i = 0; i < 4; i++) { const S = side(M, i === 0), T = new Bag(); place(T, S, 0, 0, -Q.h); place(B, T, i * P / 2, 0, 0); }
   const len = { n: -Q.n - Q.h, e: Q.e - Q.h, s: Q.s - Q.h }; place(B, arm(M, len.n, 'hall'), 0, 0, 0); place(B, arm(M, len.e, 'shut'), -P / 2, 0, 0); place(B, arm(M, len.e, 'shut'), P / 2, 0, 0); place(B, arm(M, len.s, 'door'), P, 0, 0);
-  for (const [Z, sideArch, toHall, turn] of [[-ROOMS.nz, true, true, 0], [ROOMS.sz, false, false, P]]) { const R = room(M, Z, sideArch, toHall); for (const [m, L] of R.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(turn)); B.add(m, g.rotateY(turn)); } }
+  for (const [Z, sideArch, toHall, turn] of [[-ROOMS.nz, true, true, 0]]) { const R = room(M, Z, sideArch, toHall); for (const [m, L] of R.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(turn)); B.add(m, g.rotateY(turn)); } }
   // the floor: carpets edge to edge, marble round the zarih (bl03) and in the doorway
-  const F = new Bag('tomb-floor'); F.add(M.carpet, floor(-ROOMS.x1, ROOMS.x1, -8.4, ROOMS.sz, FLOOR)); F.add(M.floor, box(-2.0, 2.0, -0.05, FLOOR + 0.012, -8.4, -3.85)); F.add(M.floor, box(-1.12, 1.12, -0.05, FLOOR + 0.012, 5.4, 5.84));
+  const F = new Bag('tomb-floor'); F.add(M.carpet, floor(-ROOMS.x1, ROOMS.x1, -8.4, Q.s, FLOOR)); F.add(M.floor, box(-2.0, 2.0, -0.05, FLOOR + 0.012, -8.4, -3.85)); F.add(M.floor, box(-1.12, 1.12, -0.05, FLOOR + 0.012, 5.4, 5.84));
   const fl = F.group(false); G.add(B.group(false), fl); G.userData.floors = [fl]; return G;
 }
 // a sheet of carpets on the floor, laid from the middle outward: uv 0..1 over one carpet

@@ -26,7 +26,10 @@ export function build(ctx) {
   // the partition from the zarih's west side into the north-west room, and the rail along its east side's room (open)
   { const x1 = -Z.w / 2 - 0.02, x0 = -TOMB.arm; place(B, partition(M, x1 - x0), 0, (x0 + x1) / 2, zp); place(B, partition(M, 6.2), 0, -5.72, zp); }
   { const S = new Bag(), L = 2.8; void L; place(B, S, 0, 0, 0); }
-  for (const [x, z, ry] of [[ROOMS.x1 - 0.02, 3.9, -P / 2], [-ROOMS.x1 + 0.02, 3.9, P / 2], [TOMB.h + 2.6, -TOMB.arm + 0.02, 0]]) { if (Math.abs(z) < 3) continue; place(B, bookcase(M, 1.9), ry, x - Math.sign(x) * 0.06, z); }
+  place(B, bookcase(M, 1.7), -P / 2, TOMB.h - 0.03, (TOMB.h + TOMB.arm) / 2 + 0.02);   // against the east side, by the south arm (pano2014)
+  { const S = new Bag(); S.add(M.panel, box(-0.32, 0.32, 0, 1.15, 0, 0.42)); S.add(M.dark, box(-0.005, 0.005, 0.05, 1.1, 0.42, 0.424)); place(B, S, P / 2, -TOMB.arm + 0.02, 4.55); }   // the small cupboard in the south arm
+  // the six-sided framed sheet on the west arm's south wall; its words are not legible, so it is blank
+  { const S = new Bag(), hex = (k) => Array.from({ length: 6 }, (_, i) => [Math.sin(i * P / 3) * 0.33 * k, 2.35 + Math.cos(i * P / 3) * 0.44 * k]); S.add(M.gold, face(hex(1.12)).translate(0, 0, 0.03)); S.add(M.white, face(hex(1)).translate(0, 0, 0.036)); place(B, S, P, -5.05, TOMB.arm); }
   // before the zarih: a row of folding stands with open books and red candle glasses (nd18)
   const glass = [[0.06, 0], [0.065, 0.015], [0.02, 0.05], [0.02, 0.09], [0.055, 0.12], [0.06, 0.2], [0.035, 0.26], [0.075, 0.34]].map(([a, b]) => new Vector2(a, b));
   for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = s * 0.62, z = -3.35 + i * 0.52; B.add(i % 2 ? M.redglow : M.brass, new LatheGeometry(glass, 12).translate(x, 0.045, z)); B.add(M.candle, new CylinderGeometry(0.014, 0.014, 0.05, 6).translate(x, 0.33, z)); }

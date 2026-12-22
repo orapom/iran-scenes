@@ -70,11 +70,18 @@ Glass: clear silver with green, amber and blue pieces; the green comes mostly fr
 tubes on the cornice (bl12, bl17), so it is light in the scene, not paint. Dado of pale veined onyx (bl04, fk0). Rose-brown
 carpets with a long dark medallion, dark strips between them (bl04, int2015-2).
 
+**Checked on an all-round picture** (pano2014, equirectangular, so every pixel is a direction; its eye height taken as 1.6 m; C, about 5 %): the east and west doors stand
+16.2 m apart (modelled 16.2, before this 17.8); from the zarih's step to the south door 9.8 m (9.9); zarih 3.44 m wide (3.5); the square's corners 7.9 m apart (7.7); arms 4.5 m wide (4.0);
+side doors 2.2 x 2.9 m of carved wood under a low arch, over each a latticed window 1.4 m wide from 4.6 m up to about 7.5 (7.05, by the vault). Walls closed with blind panels on
+seven of the eight sides of the piers and in the east, west and south arms; broad low arches only on both sides of the zarih. Everything over the cornice stands in green light, below it the glass is clear.
+A bookcase with a framed prayer against the square's east side, a cupboard in the south arm, a six-sided framed sheet in the west arm (its words not legible).
+
 ## Zarih
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
 | 31 | Size at the step | 3.5 x 2.7 m, cresting to 3.1 m | C | int2015-1, rf00 (standing men) |
 | 32 | Panels | south: grille, gilt doors, grille; north: three grilles; each end: two | C | bl17, bl03, rf00 |
+| 32a | Beaten metal | silver posts: a waving stem out of a vase with a peony in every bend; gold sheets over the grilles: peonies round an opening of six scalloped steps; cornice of palmettes; doors with leaf bands, two large, one tall and two small navy enamels a leaf | C | bl00, bl17 at 4000 px |
 | 33 | Balls | 17 rows of turned bars | C | bl17 |
 
 ## Porticos
@@ -109,6 +116,7 @@ two mirrored entrance ways: 1338 solar (1959), same article.
 | 45 | Garden court | tiled spandrels, brick piers, plaster vaults with a drawn net, red-brown dado, a green window over each door, a long blue pool | C | ap-seminary-1, ap-seminary-2; its outline from the satellite picture (B) |
 | 45a | Garden | a great dark broadleaf tree beside the pool, orange-like evergreens and dense shrubs, a round clipped bush, a vine on a trellis of pale pipes, stone blocks; places of the plants D | C, D | ap-seminary-1, ap-seminary-2 |
 | 45b | Corners over the arches | by turns a dark fret of lozenges in white on turquoise, and pale turquoise lozenges with nine dark ones in each corner | C | ap-seminary-1 |
+| 45d | Cut corner | in the south-east: a dark arch under a lobed plaster rim, a square tile panel of about 1.6 m over it (square Kufic, not read), a row of lozenges | C | ap-seminary-1 |
 | 45c | Night lamps | a bulb in each vault, a floodlight on an arm at the roof's edge: seen by day; how they shine is judged (D) | C, D | ap-seminary-1 |
 | 46 | Way in | from the shrine's court by three steps; up or down is not said: built upward (D) | A, D | a Persian guide page (hamgardi.com, place 3510) and other Persian articles |
 | 47 | History | first building about 450 years old, of the shrine; bought and restored as a seminary in 1302 AH | A | caption of ap-seminary-1 |
@@ -118,7 +126,7 @@ The shrine's own film gives: library, 62,226 volumes; manuscripts, 3,853; museum
 کتابخانه» (in the western part, on the upper floor, beside the library); observatory since 1390 solar (A). Seen: wooden shelves, pale floor with
 dark lozenges, a door under a fan of coloured glass; grey iron doors with amber panes; oak boards, a long show case, three vases, a stone
 floor (C). The place, behind the stair and coloured windows of mh-16, follows from the same fan lights in both pictures (D); size of the rooms D.
-The observatory (a brick drum with a steel dome) is on no picture that shows where it stands: not built.
+The observatory: see "Over the roofs".
 
 ## Round the court
 | # | Fact | Value | Grade | Source |
@@ -131,6 +139,11 @@ The court: pale honey travertine in slabs, polished (bl05). The square: slabs ab
 Clock tower: smooth, nearly white render without joints (bl07, nd17, mh-16). The arches are closed by green screens pierced with round openings, about four and a half across an arch (c2017-3). Frames of twelve-pointed star tile and of white hexagon tile by turns, edged in yellow brick, and a turquoise strip under the clock: on the **south face only** (c2017-3, bl07). The north and east faces are plain: the same arches with a thin brick edge, eight rose dentils under the clock (mh-01, mh-16, ap-tower). The west face is on no photo: taken as plain (D); the brown room on top has level boards between corner and middle posts and leans outward (nd17, bl07).
 
 Strings of lamps over the court, in 2025: about twelve lines from the front's eave southward, a bulb every metre or so (mh-01, mh-05, mh-16, bl09; by night bl02, nd15); older photos (bl07, c2017-1) have none; the height and place of their south ends D.
+
+## Over the roofs
+Observatory: drum of small bricks, blue ring, steel dome with a shutter, a low building with sunk dark slits beside it (ap-observatory, founded 1390 solar). Place: the glint of a steel dome at the west end of
+a long low building on the satellite picture, x -22, z -57 (B, after allowing for the lean of the picture, 1 m); ap-air-262 shows the same pair there. Dome about 4 m across and heights D. Its inside is on no picture.
+Hut under a blue and white sheet, x -3..3.6, z -24..-20; four white ridged canopies, x 13..17, z -31..-22; two cooling towers near x -2.6, z -38 and -53 (satellite, ap-air-052, ap-air-262; heights D).
 
 ## Planting
 Young date palms in grey tubs (about 1 m high and 1.4 m across the rim, garlands hanging round them in relief: bl07, bl08; palm crowns about as high as the tub, upright and thin), bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
@@ -146,6 +159,8 @@ Read letter by letter on the photos, then taken from a public text of the Quran 
 | Minaret band | sura al-Zalzala (99): verses 2-6 are legible; the rest follows from them | c2015-minaret at full size |
 | Lower band of the minarets | sura al-Qadr (97) in two rows: «لیلة القدر», «لیلة القدر خیر من» are legible; that each row holds the whole sura is a guess (D) | bl18 at full size, left edge |
 | Zarih, blue band | sura al-Insan (76). South side from the right: basmala, verse 1 on, «... السبیل اما شاکرا واما کفورا انا اعتدنا للکافرین سلاسلا واغلالا وسعیرا ان الابرار یشربون»; north side from «نخاف من ربنا یوما» on. Where the north and east sides end is not on a photo (D) | bl17, int2015-1, rf00 (south), bl12 (north) at full size |
+| Zarih, doors, middle enamels | «انا فتحنا لك فتحا مبینا» (48:1) right, «نصر من الله وفتح قریب» (61:13) left | bl17 at 4000 px |
+| Zarih, plates (not modelled) | one hemistich is legible, «بر حریمش مستمندان را بود دست دعا»; which side it stands on is not known | bl00 at 4000 px |
 | Zarih, green cloth | «سیّد علاء الدّین حسین بن موسی الکاظم», «یا حسین» on the pennants | int2015-1, nd18 |
 | Signs over the cabins' doors | «ورودی خواهران» (women, left), «ورودی برادران» (men, right); the small second line is not read: a plain band | bl08, samanu-20, nd22 at full size |
 | Letters on the roof | «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» | c2015-minaret |

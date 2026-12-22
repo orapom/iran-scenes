@@ -16,13 +16,13 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Dome, drum, base | roof | c2015-dome, c2017-4 (C) | yes | whole | pattern laid out tier by tier; pass 3: laid again brick by brick after the count on c2015-dome | hooks of the foot band's lozenges, the worn band's own drawing; the drum's band (d.: a verse is reported) |
 | Greeting letters, lamps | roof | c2015-minaret, bl15 (C) | yes | whole | - | pass 4: strings over the court (2025); hand-drawn letters against a font's |
 | Halls, outside | outside | bl18, c2017-4, nd17 (C, D) | yes | whole | deep arched recesses in the long walls | number of recesses, inscribed panels (bl18, c2017-4), the band's beginning of sura 76; north and west walls (no photo) |
-| South hall, inside | ground | int2015-2, ls28 (C, D) | yes | - | whole: 55 hanging vaults, doors, windows, screens, carpets, fans | band text; ls28's crystal chandeliers and small upper windows; which wall has the doors |
+| South hall, inside | ground | int2015-2, ls28 (C, D) | yes | - | whole: 55 hanging vaults, doors, windows, screens, carpets, fans | pass 4: broad ribs with gilt edges, larger capitals and facets, light vaults (int2015-2); band text; ls28's crystal chandeliers and small upper windows; which wall has the doors |
 | North hall, inside | ground | nothing found in three searches (D) | envelope only | - | pass 3: bare walls, floor, ceiling, the real windows, the south hall's middle door open | everything inside it |
-| Tomb chamber and four arms | ground | int2015-1, bl12, bl03, fk2 (C) | yes | - | whole | each panel's own drawing; frieze text |
+| Tomb chamber and four arms | ground | pano2014 (all round), int2015-1, bl12, bl03, fk2 (C) | yes | - | whole | pass 4: plan checked on pano2014 and corrected: closed walls with blind panels except on both sides of the zarih, arms 0.8 m shorter, carved doors, taller windows, pale onyx, green light above the cornice only; open: each panel's own drawing (pano2014), frieze text |
 | Inner dome | ground | bl12 (C, D) | yes | - | whole | its upper part is on no photo |
-| Zarih | ground | bl17, rf00, bl03, bl00, ts04 (C) | yes | - | whole, with sura 76 | carving in real relief; names in the medallions |
+| Zarih | ground | bl17, bl00 (both 4000 px), rf00, bl03, ts04 (C) | yes | - | whole, with sura 76 | pass 4: gold and silver in real relief, enamels with 48:1 and 61:13, glass behind the grilles; open: words of the plates (one hemistich legible on bl00) and of four enamels, names in the medallions |
 | Chandeliers | ground | int2015-1, bl12, bl17 (C) | yes | - | great, green, white, small | glass arms as real curves |
-| Corner rooms (four) | ground | int2015-1, bl04, ts04 (C, D) | yes | - | whole | outlines and vaults are D |
+| Rooms beside the zarih (two) | ground | int2015-1, bl04, ts04, pano2014 (C, D) | yes | - | whole | pass 4: the two southern corner rooms, which were a guess, taken out: pano2014 shows closed walls there; outlines and vaults of the two left are D |
 | Side porticos (east, west) | ground | bl14, ls27 (C) | yes | - | whole, a shoe desk in both (seen in one) | wall medallions one by one; the offices behind the glass screens |
 | Kilim curtain, partitions, bookcases, stands, screens | ground | ls29, ls30, fk0, rf00, nd18 (C) | yes | - | first set | clock panel, notice frames, chairs |
 | Basement or crypt | - | nothing found | no | - | - | not added |
@@ -30,13 +30,14 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Mosque, inside | ground | nothing found in three searches (D) | envelope only | - | pass 3: bare walls, real doors and windows | everything inside it |
 | Clock tower | outside | bl07, nd17, nd20, c2017-3 (C) | yes | whole | cream render, dark tile frames, sign box; pass 3: open arches with pierced green screens, two tiles by turns, black clocks, louvred room, the board with its words (c2017-3) | pass 4: tile frames on the south face only, plain north and east faces, near-white render; published height 24 m, built 23.1 (photos); west face (no photo) |
 | Clock tower, inside | ground | nothing found (D); its door mh-16 | envelope only | - | pass 3: the base's room, the hollow shaft | floors and stair, if any |
-| Seminary, court and garden | ground | ap-seminary-1, ap-seminary-2, mh-16 (C); satellite (B) | yes, walked | whole | pass 3: built anew: tiled bays, pool with water, trees, shrubs, vine on its trellis, both tile patterns, curtained doors, lamps; way in by three steps, the wall to the court with its stair | the chamfered corner with its tile panel (ap-seminary-1); number of bays; three outer walls |
+| Seminary, court and garden | ground | ap-seminary-1, ap-seminary-2, mh-16 (C); satellite (B) | yes, walked | whole | pass 3: built anew: tiled bays, pool with water, trees, shrubs, vine on its trellis, both tile patterns, curtained doors, lamps; way in by three steps, the wall to the court with its stair | pass 4: the cut corner with its tile panel (ap-seminary-1), its square Kufic not read; number of bays; three outer walls |
 | Seminary, cells | ground | nothing found | no | - | - | shut doors |
-| Library, manuscripts | raised ground | ap-library, ap-manuscripts (C; place D) | yes, walked | - | pass 3: whole; books of many heights | reading room, true size |
-| Museum | raised ground | ap-museum (C; place D) | yes, walked | - | pass 3: whole; glass with edges and reflections | each object; framed pieces on its walls |
-| Observatory, tile workshop | - | ap-observatory, ap-workshop | no | - | - | where they stand is not known |
+| Library, manuscripts | raised ground | ap-library, ap-manuscripts (C; place D) | yes, walked | - | pass 3: whole; books of many heights | the film says the museum is on the upper floor beside it; reading room, true size |
+| Museum | raised ground | ap-museum (C; place D) | yes, walked | - | pass 3: whole; glass with edges and reflections | pass 4: two-handled jar, candlesticks of glass, cards, framed sheets, air conditioner, veined marble; each object's own shape; which floor (the film: upper) |
+| Observatory | roof of the north hall | ap-observatory; satellite, ap-air-262, ap-air-052 for its place (C) | outside | - | - | pass 4: drum, steel dome, low building; its inside (no picture), its door (D) |
+| Stone-carving workshop | behind the shrine | ap-workshop | no | - | - | its caption says only "behind the shrine": place not known |
 | East building | outside | satellite (B, D) | envelope | walls | - | everything but its outline |
-| Roofs | roof | satellite, nd20 (B, D) | yes | flats, ducts | - | pass 3: walked, by the hatch of the east stair; open: the plant of ap-air-052 |
+| Roofs | roof | satellite, nd20 (B, D) | yes | flats, ducts | - | pass 3: walked, by the hatch of the east stair; pass 4: the hut under its blue sheet, four white canopies, cooling towers, ducts |
 | Entrance cabins, canopy | ground | bl07, bl08, nd22, samanu-20 (C, D) | yes | two plain boxes | - | pass 3: grilled door, open doorway, windows, signs, panels, gable roofs, framed canopy; clear curtains; open: wording of the panels, cameras |
 | Court, entrance, fence | ground | nd22, bl07, c2015-masjed (C) | yes | whole | slabs of mixed size and colour; pass 3: large irregular slabs, one calm buff, granular (mh-16) | wet sheen and worn edges (bl07) |
 | Square: tubs, bed, trees | ground | bl07, satellite (C, D) | yes | near part | finer palm leaves; pass 3: garlanded tubs, upright uneven young palms, dense full crowns on scaly trunks | portal frames, fountain, iron fences (nd17, bl10) |

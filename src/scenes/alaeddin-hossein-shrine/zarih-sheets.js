@@ -1,0 +1,89 @@
+// The beaten gold and silver of the zarih (photos bl00 at 4000 px and bl17 at 4000 px, rf00). Every sheet is first drawn as a height
+// (black deep, white high) flower by flower, as a smith raises it from behind: round peonies of cupped petals, curling
+// leaves, stems, ridges, on a fine stippled ground. From the height come both the light on it (a normal map) and its colour
+// (the metal dull and dark in the hollows, worn bright on the crests).
+import { rng } from '../../tex.js';
+import { canvas, tex } from './sheets.js';
+import { GLYPHS, TEXTS } from './letters/paths-in.js';
+
+// a height painter over a w x h metre sheet, y up
+function heights(W, H, w, h, base = 58) {
+  const [c, g] = canvas(W, H), u = W / w, X = (x) => x * u, Y = (y) => (h - y) * u, R = rng(77); g.fillStyle = `rgb(${base},${base},${base})`; g.fillRect(0, 0, W, H);
+  // a domed petal: high along its middle and at the tip, falling to a dark edge
+  const petal = (x, y, a, l, b, hi = 235, lo = 95) => { g.save(); g.translate(X(x), Y(y)); g.rotate(-a); const L = l * u, B = b * u, q = g.createRadialGradient(L * 0.62, 0, 0, L * 0.5, 0, L * 0.56); q.addColorStop(0, `rgb(${hi},${hi},${hi})`); q.addColorStop(0.55, `rgb(${(hi * 0.7 + lo * 0.3) | 0},${(hi * 0.7 + lo * 0.3) | 0},${(hi * 0.7 + lo * 0.3) | 0})`); q.addColorStop(1, `rgb(${lo},${lo},${lo})`); g.fillStyle = q; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.2, -B, L * 0.85, -B * 1.05, L, -B * 0.12); g.quadraticCurveTo(L * 0.94, 0, L, B * 0.12); g.bezierCurveTo(L * 0.85, B * 1.05, L * 0.2, B, 0, 0); g.fill(); g.strokeStyle = 'rgba(20,20,20,0.55)'; g.lineWidth = Math.max(0.6, 0.0012 * u); g.stroke(); g.strokeStyle = `rgba(30,30,30,0.35)`; g.beginPath(); g.moveTo(L * 0.1, 0); g.lineTo(L * 0.72, 0); g.stroke(); g.restore(); };
+  const boss = (x, y, r, hi = 250, lo = 110) => { const q = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r * u); q.addColorStop(0, `rgb(${hi},${hi},${hi})`); q.addColorStop(0.6, `rgb(${(hi + lo) / 2 | 0},${(hi + lo) / 2 | 0},${(hi + lo) / 2 | 0})`); q.addColorStop(1, `rgb(${lo},${lo},${lo})`); g.fillStyle = q; g.beginPath(); g.arc(X(x), Y(y), r * u, 0, 7); g.fill(); };
+  const peony = (x, y, r, a = 0) => { for (const [n, q, b, hi] of [[9, 1, 0.3, 205], [7, 0.74, 0.27, 228], [5, 0.48, 0.22, 246]]) for (let i = 0; i < n; i++) petal(x, y, a + q * 2 + i / n * Math.PI * 2, r * q, r * b, hi, 84); boss(x, y, r * 0.16); };
+  const stem = (pts, wd, hi = 190) => { for (const [k, v] of [[2.1, 26], [1.4, 120], [0.8, hi]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = wd * u * k; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); g.stroke(); } };
+  const spray = (x, y, a, l, n = 5) => { for (let i = 0; i < n; i++) { const t = (i - (n - 1) / 2) / n; petal(x, y, a + t * 2.3, l * (1 - Math.abs(t) * 0.7), l * 0.17, 215, 80); } };
+  const ridge = (x0, y0, x1, y1, wd) => { const hz = Math.abs(x1 - x0) > Math.abs(y1 - y0); for (let i = 0; i < 5; i++) { const v = [40, 150, 235, 170, 40][i], o = (i - 2) / 5 * wd; g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = wd / 5 * u + 0.6; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(x0 + (hz ? 0 : o)), Y(y0 + (hz ? o : 0))); g.lineTo(X(x1 + (hz ? 0 : o)), Y(y1 + (hz ? o : 0))); g.stroke(); } };
+  const stipple = (n) => { for (let i = 0; i < n; i++) { const v = R() < 0.5 ? 24 : 92; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(R() * W, R() * H, 1.3, 1.3); } };
+  // flowers and leaves by chance over a field, none on another, mirrored about x = m if given
+  const garden = (n, r0, r1, inside, m) => { const S = []; for (let i = 0; i < 5000 && S.length < n; i++) { const x = R() * w, y = R() * h, r = r0 + R() * (r1 - r0); if ((m != null && x > m - r * 0.5) || !inside(x, y, r) || S.some(([a, b, q]) => Math.hypot(a - x, b - y) < (q + r) * 0.93)) continue; S.push([x, y, r]); } const all = []; for (const [x, y, r] of S) { const k = R(), a = R() * 6.28; for (const s of m != null ? [1, -1] : [1]) all.push([s > 0 ? x : 2 * m - x, y, r, k, s > 0 ? a : Math.PI - a]); }
+    for (const [x, y, r, k, a] of all) for (let i = 0; i < 3; i++) spray(x, y, a + i * 2.1, r * 1.45, 5); for (const [x, y, r, k, a] of all) if (k < 0.62) peony(x, y, r * 0.86, a); else { spray(x, y, a, r * 1.3, 5); spray(x, y, a + 2.6, r * 1.1, 4); boss(x, y, r * 0.2); }
+    // the ground between them is never bare: small curled leaves
+    for (let i = 0; i < 4500; i++) { const x = R() * w, y = R() * h, r = r0 * 0.5; if ((m != null && x > m) || !inside(x, y, r) || S.some(([a, b, q]) => Math.hypot(a - x, b - y) < q * 0.95 + r * 0.6)) continue; S.push([x, y, r * 0.55]); const a = R() * 6.28; for (const s of m != null ? [1, -1] : [1]) spray(s > 0 ? x : 2 * m - x, y, s > 0 ? a : Math.PI - a, r * 1.5, 4); } };
+  return { c, g, u, X, Y, W, H, w, h, petal, boss, peony, stem, spray, ridge, stipple, garden };
+}
+// height to normals and to colour; paint(g): enamel and the like over the metal, cut(g): what is cut out
+function metal(P, dark, mid, light, o = {}) {
+  const { W, H } = P, a = P.g.getImageData(0, 0, W, H).data, N = new ImageData(W, H), K = new ImageData(W, H), L = new Float32Array(W * H), s = o.k ?? 3.2; for (let i = 0; i < W * H; i++) L[i] = a[i * 4] / 255;
+  const hex = (q) => [1, 3, 5].map((i) => parseInt(q.slice(i, i + 2), 16)), [d, m, l] = [dark, mid, light].map(hex);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, xl = x ? i - 1 : i + (o.wrap ? W - 1 : 0), xr = x < W - 1 ? i + 1 : i - (o.wrap ? W - 1 : 0), yu = y ? i - W : i, yd = y < H - 1 ? i + W : i, dx = (L[xr] - L[xl]) * s, dy = (L[yd] - L[yu]) * s, q = 1 / Math.hypot(dx, dy, 1), j = i * 4, v = L[i]; N.data[j] = (0.5 - dx * q / 2) * 255; N.data[j + 1] = (0.5 + dy * q / 2) * 255; N.data[j + 2] = (0.5 + q / 2) * 255; N.data[j + 3] = 255; for (let e = 0; e < 3; e++) K.data[j + e] = v < 0.5 ? d[e] + (m[e] - d[e]) * v * 2 : m[e] + (l[e] - m[e]) * (v - 0.5) * 2; K.data[j + 3] = 255; }
+  const [nc, ng] = canvas(W, H), [kc, kg] = canvas(W, H); ng.putImageData(N, 0, 0); kg.putImageData(K, 0, 0); o.paint?.(kg, ng); if (o.cut) { kg.globalCompositeOperation = 'destination-out'; o.cut(kg); kg.globalCompositeOperation = 'source-over'; }
+  const map = tex(kc, !!o.wrap), normalMap = tex(nc, !!o.wrap); normalMap.colorSpace = ''; return { map, normalMap };
+}
+const GOLD = ['#5e4920', '#a88a4a', '#e6d29c'], SILVER = ['#454649', '#8f9194', '#e6e8e9'];
+
+// a post: one stem that waves up out of a vase, a peony in every bend, leaves between (bl17)
+export const POST = [0.13, 1.5];
+export function postSheet(k = 1) {
+  const P = heights(Math.round(160 * k), Math.round(1846 * k), ...POST, 46); P.stipple(9000 * k); const n = 11, m = 0.065, y = (i) => 0.16 + i * 0.121; P.stem(Array.from({ length: 90 }, (_, i) => [m + Math.sin(i / 90 * n * Math.PI) * 0.026, 0.1 + i / 90 * 1.38]), 0.006);
+  for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; P.spray(m - s * 0.012, y(i) + 0.05, s > 0 ? 2.6 : 0.5, 0.055, 5); P.spray(m + s * 0.02, y(i) - 0.045, s > 0 ? -0.5 : 3.6, 0.045, 4); P.peony(m + s * 0.012, y(i), 0.043, i); }
+  for (const [y0, b, h] of [[0.02, 0.05, 0.03], [0.045, 0.085, 0.05], [0.085, 0.04, 0.03]]) { const { g, X, Y, u } = P, q = g.createLinearGradient(X(m - b / 2), 0, X(m + b / 2), 0); for (const [t, v] of [[0, 70], [0.4, 245], [1, 70]]) q.addColorStop(t, `rgb(${v},${v},${v})`); g.fillStyle = q; g.beginPath(); g.ellipse(X(m), Y(y0), b / 2 * u, h / 2 * u, 0, 0, 7); g.fill(); }
+  for (const x of [0.007, 0.123]) for (let i = 0; i < 58; i++) P.boss(x, 0.013 + i * 0.0259, 0.0042, 240, 60); return metal(P, ...SILVER, { k: 3.6 });
+}
+// the gilt sheet over a grille: great peonies either side, the opening cut in six scalloped steps with a raised lip; it stands over
+// the upper 0.62 m of a panel 0.87 m wide
+export const SPAN = [0.87, 0.62], STEPS = (() => { const L = []; const x = [0.42, 0.352, 0.28, 0.205, 0.128, 0.052, 0], y = [0.0, 0.135, 0.245, 0.345, 0.435, 0.515, 0.585]; for (let i = 0; i < 6; i++) L.push([x[i], y[i], x[i + 1], y[i + 1]]); return L; })();
+export function spandrelSheet(k = 1) {
+  const [w, h] = SPAN, P = heights(Math.round(870 * k), Math.round(620 * k), w, h, 50), m = w / 2, { X, Y } = P; P.stipple(16000 * k);
+  const top = (dx) => { for (const [x0, y0, x1, y1] of STEPS) if (dx <= x0 && dx >= x1) return y1; return 0; }; P.garden(26, 0.036, 0.075, (x, y, r) => y > top(Math.abs(x - m)) + r * 0.25 && y < h - 0.02, m);
+  const path = (g) => { g.beginPath(); g.moveTo(X(m - STEPS[0][0]), Y(-0.02)); for (const [x0, y0, x1, y1] of STEPS) { g.lineTo(X(m - x0), Y(y0 + 0.02)); g.bezierCurveTo(X(m - x0), Y(y1 + 0.012), X(m - x1 - 0.012), Y(y1 + 0.02), X(m - x1), Y(y1 - 0.012)); } for (const [x0, y0, x1, y1] of [...STEPS].reverse()) { g.lineTo(X(m + x1), Y(y1 - 0.012)); g.bezierCurveTo(X(m + x1 + 0.012), Y(y1 + 0.02), X(m + x0), Y(y1 + 0.012), X(m + x0), Y(y0 + 0.02)); } g.lineTo(X(m + STEPS[0][0]), Y(-0.02)); g.closePath(); };
+  for (const [v, b] of [[30, 0.026], [150, 0.02], [250, 0.011]]) { P.g.strokeStyle = `rgb(${v},${v},${v})`; P.g.lineWidth = b * P.u; P.g.lineJoin = 'round'; path(P.g); P.g.stroke(); }
+  return metal(P, ...GOLD, { k: 3.4, cut: (g) => { path(g); g.fill(); } });
+}
+// the swelling cornice: heart-shaped palmettes, one every 0.31 m, leaves and a lotus between (bl17, rf00); 0.31 x 0.5 (its girth)
+export function corniceSheet(k = 1) {
+  const P = heights(Math.round(372 * k), Math.round(600 * k), 0.31, 0.5, 60), { petal, peony, spray } = P; P.stipple(7000 * k);
+  for (const x of [0, 0.31]) { for (let i = 0; i < 7; i++) petal(x, 0.1, Math.PI / 2 + (i - 3) * 0.36, 0.27 - Math.abs(i - 3) * 0.03, 0.038, 215, 74); peony(x, 0.16, 0.055, 0.3); }
+  for (const s of [-1, 1]) { P.stem(Array.from({ length: 30 }, (_, i) => { const t = i / 29 * 2.9; return [0.155 + s * Math.sin(t) * 0.088, 0.07 + 0.3 * t / 2.9 + 0.03 * Math.sin(t)]; }), 0.011, 230); spray(0.155 + s * 0.05, 0.16, Math.PI / 2 - s * 0.4, 0.1, 5); } for (let i = 0; i < 5; i++) petal(0.155, 0.12, Math.PI / 2 + (i - 2) * 0.34, 0.2 - Math.abs(i - 2) * 0.03, 0.03, 245, 84); peony(0.155, 0.17, 0.042, 0);
+  for (const y of [0.012, 0.44, 0.488]) for (let i = 0; i < 16; i++) P.boss((i + 0.5) * 0.31 / 16, y, 0.0088, 235, 60); return metal(P, ...GOLD, { k: 3.2, wrap: true });
+}
+// the frieze over the grilles: long cartouches with raised rims, a round flower between them, small blossoms in the corners. On the
+// real one lines of a poem run in the cartouches; one hemistich is legible on bl00, so the plates stay without letters. 0.62 x 0.13
+export function friezeSheet(k = 1) {
+  const P = heights(Math.round(744 * k), Math.round(156 * k), 0.62, 0.13, 96), { g, X, Y, u } = P, rim = (f) => { for (const [v, b] of [[40, 0.011], [160, 0.007], [245, 0.0034]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = b * u; f(); g.stroke(); } }, rr = (x, y, a, b, r) => { g.beginPath(); g.roundRect(X(x - a), Y(y + b), 2 * a * u, 2 * b * u, r * u); };
+  for (const x of [0, 0.62]) for (const s of [-1, 1]) for (const y of [0.02, 0.11]) P.spray(x + s * 0.068, y, s > 0 ? 0 : Math.PI, 0.03, 4); g.fillStyle = 'rgb(104,104,104)'; rr(0.31, 0.065, 0.225, 0.046, 0.03); g.fill(); rim(() => rr(0.31, 0.065, 0.225, 0.046, 0.03)); for (const x of [0, 0.62]) { P.peony(x, 0.065, 0.036, 0.2); rim(() => { g.beginPath(); g.arc(X(x), Y(0.065), 0.046 * u, 0, 7); }); }
+  P.ridge(0, 0.006, 0.62, 0.006, 0.01); P.ridge(0, 0.124, 0.62, 0.124, 0.01); return metal(P, ...GOLD, { k: 3, wrap: true });
+}
+// the two doors (bl17): each a frame of leaf bands round three fields; navy enamels with silver letters in them, two small ones; in
+// the middle pair the verses 61:13 «نصر من الله وفتح قريب» (left) and 48:1 «انا فتحنا لك فتحا مبينا» (right); the words of the upper
+// and lower ones and of the four plates are not read: ornament
+export const DOOR = [0.87, 1.48];
+export function doorsSheet(k = 1) {
+  const [w, h] = DOOR, P = heights(Math.round(740 * k), Math.round(1259 * k), w, h, 62), { g, X, Y, u } = P, NAVY = [], C = [0.215, 0.655]; P.stipple(20000 * k);
+  P.garden(60, 0.018, 0.036, (x, y, r) => C.some((c) => Math.abs(x - c) < 0.115 && [[0.055, 0.305], [0.415, 1.065], [1.175, 1.425]].some(([a, b]) => y > a + r * 0.4 && y < b - r * 0.4)));
+  for (const c of C) { for (const x of [c - 0.165, c + 0.165]) for (let i = 0; i < 46; i++) { P.petal(x, 0.03 + i * 0.0312, 1.57 + (i % 2 ? 0.7 : -0.7), 0.034, 0.012, 225, 74); } for (const [x0, x1] of [[c - 0.205, c + 0.205], [c - 0.13, c + 0.13]]) for (const x of [x0, x1]) P.ridge(x, 0.012, x, h - 0.012, 0.012); for (const y of [0.05, 0.31, 0.41, 1.07, 1.17, 1.43]) P.ridge(c - 0.13, y, c + 0.13, y, 0.012); for (const y of [0.012, h - 0.012]) P.ridge(c - 0.205, y, c + 0.205, y, 0.014);
+    for (const y of [0.36, 1.12]) { g.fillStyle = 'rgb(120,120,120)'; g.beginPath(); g.roundRect(X(c - 0.118), Y(y + 0.034), 0.236 * u, 0.068 * u, 0.02 * u); g.fill(); for (const [v, b] of [[45, 0.01], [240, 0.004]]) { g.strokeStyle = `rgb(${v},${v},${v})`; g.lineWidth = b * u; g.stroke(); } for (let i = 0; i < 5; i++) P.spray(c - 0.08 + i * 0.04, y, i, 0.017, 3); }
+    // the great winding rim round the middle field
+    for (const s of [-1, 1]) P.stem(Array.from({ length: 40 }, (_, i) => { const t = i / 39; return [c + s * (0.06 + 0.05 * Math.abs(Math.sin(t * Math.PI * 3))), 0.43 + t * 0.62]; }), 0.006, 220);
+    for (const [y, a, b] of [[1.3, 0.087, 0.09], [0.74, 0.098, 0.128], [0.18, 0.09, 0.09], [0.98, 0.036, 0.042], [0.5, 0.036, 0.042]]) NAVY.push([c, y, a, b]); }
+  // the bar where they meet, with its lozenges
+  P.ridge(w / 2, 0, w / 2, h, 0.03); for (let i = 0; i < 40; i++) P.petal(w / 2, 0.02 + i * 0.037, 1.57, 0.03, 0.009, 250, 110);
+  const ogee = (G, [c, y, a, b], e = 0) => { G.beginPath(); for (let i = 0; i <= 80; i++) { const t = i / 80 * Math.PI * 2, C1 = Math.cos(t), S1 = Math.sin(t), q = 0.9 + 0.075 * Math.cos(t * 8) + 0.22 * Math.pow(Math.abs(S1), 26) + 0.12 * Math.pow(Math.abs(C1), 26); G.lineTo(X(c + C1 * (a + e) * q), Y(y + S1 * (b + e) * q)); } G.closePath(); };
+  for (const n of NAVY) for (const [v, e] of [[34, 0.012], [235, 0.007], [90, 0.001]]) { g.fillStyle = `rgb(${v},${v},${v})`; ogee(g, n, e); g.fill(); }
+  const flat = (ng) => { ng.fillStyle = 'rgb(128,128,255)'; for (const n of NAVY) { ogee(ng, n, -0.002); ng.fill(); } };
+  const glyph = (kg, row, x0, x1, y, em) => { const s = (x1 - x0) / row.w; kg.save(); kg.transform(s, 0, 0, em / 1000, x0, y); for (let i = 0; i < row.g.length; i += 3) { kg.save(); kg.translate(row.g[i + 1], row.g[i + 2]); const p = new Path2D(GLYPHS[row.g[i]]); kg.fill(p); kg.lineWidth = 24; kg.stroke(p); kg.restore(); } kg.restore(); };
+  return metal(P, ...GOLD, { k: 3.2, paint(kg, ng) { flat(ng); const R = rng(9); NAVY.forEach((n, i) => { const [c, y, a, b] = n; kg.save(); ogee(kg, n, -0.001); kg.fillStyle = '#28315a'; kg.fill(); kg.clip(); kg.strokeStyle = '#6f7fa8'; kg.fillStyle = '#93a2c4'; kg.lineWidth = 0.0022 * u; for (let j = 0; j < (a < 0.05 ? 7 : 46); j++) { const x = c + (R() * 2 - 1) * a, q = y + (R() * 2 - 1) * b, r = 0.006 + R() * 0.005; kg.beginPath(); kg.arc(X(x), Y(q), r * u, R() * 6, R() * 6 + 4); kg.stroke(); kg.beginPath(); kg.arc(X(x), Y(q), r * 0.35 * u, 0, 7); kg.fill(); }
+      kg.fillStyle = kg.strokeStyle = '#d8dce2'; const t = i % 5, rows = t === 1 ? TEXTS[i < 5 ? 'nasr' : 'fath'] : null; if (rows) rows.forEach((r, j) => { const hw = a * [0.7, 0.84, 0.66][j]; glyph(kg, r, X(c - hw), X(c + hw), Y(y - 0.052 + j * 0.052), 0.066 * u); }); else if (a > 0.05) { kg.lineWidth = 0.0045 * u; kg.lineCap = 'round'; for (const s of [-1, 1]) for (const v of [-1, 1]) { kg.beginPath(); for (let q = 0; q <= 40; q++) { const A = q / 40 * 8, r = 0.034 * (1 - q / 46); kg.lineTo(X(c + s * (0.036 + Math.cos(A) * r - 0.006)), Y(y + v * (0.046 + Math.sin(A) * r))); } kg.stroke(); } } kg.restore(); }); } });
+}

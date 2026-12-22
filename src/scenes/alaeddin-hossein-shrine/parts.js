@@ -26,6 +26,8 @@ import * as stairs from './stairs.js';
 import * as rooms from './rooms.js';
 import * as seminary from './seminary.js';
 import * as library from './library.js';
+import * as observatory from './observatory.js';
+import * as roofPlant from './roof-plant.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
 const cost = (ms) => ({ ms, how: "in the whole scene's set view, shown minus hidden, day, 1280x800 dpr 2, a shared machine under load", date: '2026-12-22' });
@@ -47,7 +49,7 @@ export const PARTS = [
   // the inside, built a moment after the first frames (LATER)
   part(kilim, 'kilim', { fa: 'پردهٔ گلیم درگاه حرم.', en: 'The kilim curtain in the doorway of the tomb.' }, { centre: [0, 1.6, 5.4], size: [2.6, 3.1, 0.3] }, ['front'], ['inside'], 0.1),
   part(porticos, 'porticos', { fa: 'رواق‌های کاشی دو سوی حرم با طاق خورشیدی و کفش‌داری.', en: 'The tiled porticos on both sides, with their sun vaults and the shoe desk.' }, { centre: [0, 2.8, -0.6], size: [26, 5.7, 17] }, ['front', 'sides'], ['inside'], 0.3),
-  part(tomb, 'tomb', { fa: 'حرم آینه‌کاری با چهار شاه‌نشین و چهار رواق گوشه.', en: 'The mirrored tomb chamber with its four arms and four corner rooms.' }, { centre: [0, 6, -0.6], size: [17.9, 12.3, 15.8] }, ['front'], ['inside'], 1.0),
+  part(tomb, 'tomb', { fa: 'حرم آینه‌کاری با چهار شاه‌نشین و دو رواق کنار ضریح.', en: 'The mirrored tomb chamber with its four arms and the two rooms beside the zarih.' }, { centre: [0, 6, -0.6], size: [17.9, 12.3, 15.8] }, ['front'], ['inside'], 1.0),
   part(innerDome, 'inner-dome', { fa: 'گریو و گنبد درونی با پنجره‌های شبکه‌ای.', en: 'The inner drum and dome with their lattice windows.' }, { centre: [0, 14.9, 0], size: [7.9, 5.2, 7.9] }, ['tomb'], ['inside'], 0.2),
   part(zarih, 'zarih', { fa: 'ضریح طلا و نقره با کتیبهٔ سورهٔ انسان.', en: 'The gilt and silver zarih with its band of sura al-Insan.' }, { centre: [0, 1.7, -5.45], size: [4, 3.4, 3.2] }, ['tomb'], ['inside'], 0.3),
   part(crystal, 'crystal', { fa: 'لوستر بزرگ زیر گنبد، لوستر سبز ضریح و چراغ‌های رواق‌ها.', en: 'The great chandelier, the green one at the zarih, the lamps of the rooms.' }, { centre: [0, 9, -0.6], size: [16, 14, 14] }, ['tomb'], ['inside'], 0.3),
@@ -58,5 +60,7 @@ export const PARTS = [
   part(rooms, 'rooms', { fa: 'درون مسجد، شبستان شمالی و پای برج ساعت، تنها با دیوار و کف و پنجره.', en: 'Inside the mosque, the north hall and the clock tower: bare envelopes.' }, { centre: [-1.3, 8.7, -26], size: [59, 17.4, 124] }, ['buildings', 'hall'], ['the-other-rooms'], 0.2),
   part(seminary, 'seminary', { fa: 'مدرسهٔ محمودیه با حیاط باغچه‌دار، حوض و طاق‌های کاشی.', en: 'The Mahmudiyya seminary: its garden court, pool and tiled arches.' }, { centre: [-48, 3.5, 2], size: [32, 8, 46] }, ['court'], ['the-other-rooms'], 0.2),
   part(library, 'library', { fa: 'کتابخانه، بخش نسخه‌های خطی و موزهٔ حرم.', en: 'The library, its manuscripts and the museum.' }, { centre: [-36.8, 3.5, -0.3], size: [4.8, 3.4, 18] }, ['seminary'], ['the-other-rooms'], 0.1),
+  part(observatory, 'observatory', { fa: 'رصدخانه با گنبد فلزی بر بام شبستان شمالی.', en: "The observatory with its steel dome on the north hall's roof." }, { centre: [-14.2, 15.7, -57.8], size: [20.5, 6.4, 6.6] }, ['hall'], ['over-the-roof'], 0.1),
+  part(roofPlant, 'roof-plant', { fa: 'سایبان‌ها، برج‌های خنک‌کن و کانال‌های بام.', en: 'Canopies, cooling towers and ducts on the roofs.' }, { centre: [-1, 13.9, -49], size: [44.6, 3, 59] }, ['hall'], ['over-the-roof'], 0.1),
 ];
-export const LATER = ['kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library'];
+export const LATER = ['kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

@@ -32,21 +32,22 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
 | **inside:** plan, materials | `inner-plan.js`, `inside.js`, `inner-kit.js` | sizes solved from the photos; light by place, worked out in the shader |
 | mirror work, painted sheets | `mirror-sheets.js`, `inside-sheets.js`, `portico-sheets.js` | star nets, scrolls, lozenges drawn as cut glass over the library's mirror |
-| tomb chamber, corner rooms | `tomb.js` | one side and one arm built and turned; rooms mirrored |
+| tomb chamber, the two rooms beside the zarih | `tomb.js` | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
-| zarih | `zarih.js`, `letters/paths-in.js` | grilles, gilt doors, sura al-Insan |
+| zarih | `zarih.js`, `zarih-sheets.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
 | side porticos | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches |
 | south hall | `south-hall.js` | one bay, rib, capital and fan, repeated |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
-| seminary, library, museum | `seminary.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
+| seminary, library, museum | `seminary.js`, `seminary-corner.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
 | seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
 | rooms known only as envelopes | `rooms.js`, `room-kit.js`, `rooms-plan.js` | light by place in the shader, no lamps |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
+| observatory, what stands on the roofs | `observatory.js`, `roof-plant.js` | ap-observatory; satellite, ap-air-052, ap-air-262 |
 | court, square, entrance | `court.js` | strips, fence, benches, masts |
 | letters, strings of lamps | `roofline.js`, `letters/` | outlines shaped by `letters/bake.py` |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
@@ -63,15 +64,17 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 `today` only.
 
 ## Known gaps
-- **Envelope only (grade D):** the north hall, the mosque and the clock tower inside. No photo, film or plan of them was found in three searches,
+- **Envelope only (grade D):** the north hall, the mosque and the clock tower inside. No photo, film or plan of them was found in four searches,
   so they have their true size, floor, plain walls and ceiling, real doors and windows and daylight, and nothing else.
 - **Placed by deduction (D):** the two stairs behind the front porch (only their lower doors are on a photo) and the roof hatch; library and museum
   (their look is from photos) in the seminary's east range.
-- Not built: the seminary's cells (doors shut), the observatory and the tile workshop (it is not known where they stand).
-- The inside has no published plan: sizes are from photos (grade C); the corner rooms' outlines, the way the zarih faces and
+- Not built: the seminary's cells (doors shut), the inside of the observatory, and the stone-carving workshop, which stands somewhere behind the shrine (caption of ap-workshop).
+- The inside has no published plan: sizes are from photos (grade C); the outlines of the two rooms beside the zarih, the way the zarih faces and
   the side of the south hall that has the doors are deductions (grade D). See PLAN.md, "Inside".
 - Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
-- 31 of the 42 medallions in the pier strips, the names in the front's panels, the side bands and the friezes inside are ornament, not letters: not read yet.
+- Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
+  the west band, the halls' bands, the friezes inside, the plates and four of the enamels of the zarih, the square Kufic of the seminary's corner.
+- Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
 - The portal frames, fountain and fences of the outer square are missing.
 - No plan of the building was found; no source tells of a basement.
 

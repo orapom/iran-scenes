@@ -6,6 +6,7 @@
 import { Vector4 } from 'three';
 import { RANGE } from './rooms-plan.js';
 import { WEST } from './plan.js';
+import { CUT } from './seminary-corner.js';
 import { shared } from './context.js';
 
 export const meta = {
@@ -16,7 +17,7 @@ export const meta = {
 const [CX0, CX1, CZ0, CZ1] = WEST.court, Y = RANGE.court;
 export const BAYS = { long: 5, short: 3 };
 // the bulbs, one in each vault, 0.75 m behind the face; and the floodlight
-export const BULBS = [...Array.from({ length: BAYS.long }, (_, i) => CZ0 + (i + 0.5) * (CZ1 - CZ0) / BAYS.long).flatMap((z) => [[CX0 - 0.75, z], [CX1 + 0.75, z]]), ...Array.from({ length: BAYS.short }, (_, i) => CX0 + (i + 0.5) * (CX1 - CX0) / BAYS.short).flatMap((x) => [[x, CZ0 - 0.75], [x, CZ1 + 0.75]])].map(([x, z]) => [x, Y + 3.15, z]);
+export const BULBS = [...Array.from({ length: BAYS.long }, (_, i) => CZ0 + (i + 0.5) * (CZ1 - CZ0) / BAYS.long).flatMap((z) => [[CX0 - 0.75, z], [CX1 + 0.75, CZ0 + (z - CZ0) * (1 - CUT / (CZ1 - CZ0))]]), ...Array.from({ length: BAYS.short }, (_, i) => CX0 + (i + 0.5) * (CX1 - CX0) / BAYS.short).flatMap((x) => [[x, CZ0 - 0.75], [CX0 + (x - CX0) * (1 - CUT / (CX1 - CX0)), CZ1 + 0.75]])].map(([x, z]) => [x, Y + 3.15, z]);
 export const FLOOD = [CX1 - 0.7, 6.55, CZ1 - 1.2];
 const KEPT = new WeakMap();
 export function gardenLight(ctx) {

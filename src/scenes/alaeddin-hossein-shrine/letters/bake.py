@@ -49,6 +49,8 @@ a, b = cut(0, 'من كأس كان مزاجها كافورا'), cut(0, 'نخاف 
 inside = {'insan-s': ins[:a], 'insan-w': ins[a:b], 'insan-n': ins[b:c], 'insan-e': ins[c:]}
 inside = {k: [shaped(am, ' '.join(v))] for k, v in inside.items()}
 inside['cloth'] = [shaped(am, 'سيّد علاء الدّين حسين بن موسى الكاظم')]; inside['pennant'] = [shaped(am, 'يا حسين')]
+# the middle enamels of the zarih's doors (bl17 at 4000 px): 48:1 on the right leaf, 61:13 on the left; three rows, the lowest first
+inside['fath'] = [shaped(am, r) for r in ('فتحا مبينا', 'لك', 'انا فتحنا')]; inside['nasr'] = [shaped(am, r) for r in ('وفتح قريب', 'من الله', 'نصر')]
 write('paths-in.js', 'the outlines of the confirmed inscriptions inside', inside)
 # the two entrance signs of the cabins (bl08, nd22, samanu-20): the large words only
 write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')]})

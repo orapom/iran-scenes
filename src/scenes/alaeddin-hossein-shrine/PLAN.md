@@ -42,7 +42,8 @@ all inside sizes are C unless said otherwise. `inner-plan.js` holds every number
   outside (12.7-14.15). Sixteen panels (counted over the part seen, C), a low ribbed dome to 17.4 (D).
 - **Which way the zarih lies**: that its doors face south to the entrance, and its three-grille side north to the halls, is
   a deduction: bl12 and bl03 look past it to the dome, bl04 stands on hall carpets behind it. Grade D for the compass side.
-- **Corner rooms**: vaulted rooms seen through the low arches beside the zarih (int2015-1, bl04); outlines D.
+- **Checked in pass 4** on an all-round picture (pano2014): square, zarih and south door agree within 5 %; the east and west arms were 0.8 m too long and are corrected; see NOTES.md.
+- **Rooms beside the zarih**: two vaulted rooms seen through the low arches (int2015-1, bl04); outlines D. The two southern ones of pass 2 are gone: the walls there are closed.
 - **Side porticos**: 3.7 m wide between the core (x 9.3) and the outer wall (x 13.0), through the side iwans, ending at the gilt
   doorway of ls27, behind which a long mirrored hall is seen: so it opens into the south hall. Length C, vault height D.
 - **South hall**: x -24.2..24.2, z -9.2..-32.7. Bays 4.35 m by int2015-2: 11 x 5 of 4.4 x 4.7. Five windows at the end wall, as
@@ -54,7 +55,7 @@ all inside sizes are C unless said otherwise. `inner-plan.js` holds every number
 Numbers in `rooms-plan.js`. Searched a third time on 22 Dec 2026, in Persian and English: no plan of anything; photos of the mosque's outside, the
 seminary's court, the library and the museum (the shrine's own film, a news report). Nothing of the stairs, the north hall, the mosque or the tower inside.
 - **Upper galleries** (C): two bays each side, 2.64 m wide, 2.6 m deep, floor 6.2; an arch from bay to bay and a window at the outer end (c2018).
-- **Stairs** (D, but for their lower doors, c2017-1): between the porch (z 7.65) and the southern corner rooms (now ending at z 5.3; their outline was D
+- **Stairs** (D, but for their lower doors, c2017-1): between the porch (z 7.65) and the masonry south of the square (from z 5.3; its outline is D
   already), two lanes 1.1 m wide, 24 risers of 25.8 cm to the galleries; the east one 24 more of 24.6 cm to a hatch in the roof. Where the real stairs are is not known.
 - **Mosque** (outside C, inside D): floor 0.85, ceiling 5.75, walls 0.5 m; its real doors and windows, plain plaster, no furniture.
 - **North hall** (D): x -25..24.4, z -33.2..-87.7, ceiling 10.9, windows where the outside has them; that no column stands in it is not claimed: none is known.

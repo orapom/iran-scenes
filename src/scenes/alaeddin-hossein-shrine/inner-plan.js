@@ -3,9 +3,9 @@
 // photos' own perspective (int2015-1, int2015-2, bl12, bl03, bl04, ls27, ls29) and the outline of OpenStreetMap.
 export const FLOOR = 0.03;
 // the tomb chamber: a square under the dome with a shallow arm on each side; the zarih stands in the north arm
-export const TOMB = { h: 3.85, arm: 2.0, n: -8.4, s: 5.5, e: 8.9, t: 0.6, dado: 1.15, corn: [3.55, 4.02], spring: 5.0, apex: 8.0, frame: 8.6, frieze: [10.8, 12.3], drum: 14.75, top: 17.4,
-  low: { x: 3.22, w: 1.15, spring: 2.2, apex: 3.3 }, side: { w: 3.0, spring: 2.0, apex: 3.42 } };
-export const ROOMS = { x0: 2.6, x1: 8.9, near: 4.45, nz: -8.4, sz: 5.3, dado: 1.15, spring: 3.6, apex: 4.9 };   // the four corner rooms
+export const TOMB = { h: 3.85, arm: 2.0, n: -8.4, s: 5.5, e: 8.1, t: 0.6, dado: 1.15, corn: [3.55, 4.02], spring: 5.0, apex: 8.0, frame: 8.6, frieze: [10.8, 12.3], drum: 14.75, top: 17.4,
+  low: { x: 2.93, w: 1.62, spring: 2.0, apex: 3.36 }, side: { w: 3.0, spring: 2.0, apex: 3.42 } };
+export const ROOMS = { x0: 2.6, x1: 8.9, near: 4.45, nz: -8.4, dado: 1.15, spring: 3.6, apex: 4.9 };   // the two rooms behind, beside the zarih
 export const ZARIH = { z: -5.45, w: 3.5, d: 2.7, base: 0.42 };
 // the tiled porticos along the east and west sides, from the front porch to the south hall
 export const ALLEY = { x0: 9.3, x1: 13.0, z0: 7.8, z1: -8.5, spring: 3.3, apex: 5.5, door: { x: 11.15, w: 1.9, spring: 2.5, apex: 3.6 } };

@@ -22,6 +22,8 @@ import { muqSheet } from './muqarnas.js';
 import { boardSheet } from './board.js';
 import { bandBrick, fanGlass, fretTile, knotTile, netPlaster } from './seminary-sheets.js';
 import { fanPanel, leafPanel, mosqueTile } from './mosque-sheets.js';
+import { cornerSheet } from './seminary-corner.js';
+import { obsSheet } from './observatory.js';
 import { plasticSheet } from './canopy-curtains.js';
 import { pavingSheet, PAVE_PX } from './paving-sheet.js';
 
@@ -93,6 +95,8 @@ export function shared(ctx) {
   // coloured panes: by day bright from within and dull from the court, by night the other way round; `both`: between two lit rooms
   const pane = (name, map, col, both) => lazy(name, () => { const m = new MeshBasicMaterial({ map: map ? map() : null, color: col, side: DoubleSide }); m.onBeforeCompile = (sh) => { sh.uniforms.uDark = S.U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDark;').replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= ${both ? 'mix(vec3(0.85), vec3(0.72, 0.62, 0.48), uDark)' : 'gl_FrontFacing ? mix(vec3(0.42, 0.44, 0.46), vec3(1.0, 0.84, 0.6), uDark) : mix(vec3(1.0), vec3(0.17, 0.15, 0.13), uDark)'};`); }; m.customProgramCacheKey = () => `alaeddin-pane-${both ? 1 : 0}`; return m; });
   let fan = null; const fanMap = () => (fan ||= fanGlass()); pane('fanGlass', fanMap, '#f2f4f4'); pane('fanIn', fanMap, '#f2f4f4', true); pane('amber', null, '#e0a030'); pane('amberIn', null, '#e0a030', true);
+  // the cut corner of the seminary; the observatory and the roofs
+  tile('semTile', () => cornerSheet(k), 0.14); tile('obsBrick', () => obsSheet('drum'), 0.04, { rough: 0.85, env: 0.03 }); tile('obsSlab', () => obsSheet('slab'), 0.04, { per: 2.8, rough: 0.85, env: 0.03 }); flat('steel', '#c3c6c2', 0.42, { metalness: 0.35, side: DoubleSide }); flat('obsBlue', '#3f8fb4', 0.55); flat('obsGrey', '#8f9a9c', 0.6, { side: DoubleSide }); flat('obsDark', '#2a2c2e', 0.8, { side: DoubleSide }); flat('sail', '#e6e8ea', 0.8, { side: DoubleSide });
   flat('poolBlue', '#2f86bc', 0.5);
   // the canopy's clear plastic curtains, lit through by the warm lamp behind them (nd15), and that lamp
   lazy('plastic', () => pool(lit(new MeshStandardMaterial({ map: plasticSheet(), roughness: 0.3, transparent: true, depthWrite: false, side: DoubleSide }), 1.5, '#ffb964'), 2.9, 0.2, 0.5)); flat('hem', '#4b4741', 0.7, { side: DoubleSide });

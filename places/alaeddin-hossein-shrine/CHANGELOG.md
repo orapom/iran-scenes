@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 4, third step: zarih in relief, tomb and south hall corrected, seminary corner, observatory, museum
+- **New evidence:** a fourth search found an all-round picture of the tomb chamber (pano2014); for the north hall, the mosque inside, the clock tower inside and the seminary's cells still nothing:
+  they stay bare or shut.
+- **Zarih (review point 6, `zarih-sheets.js`):** posts, spandrels, cornice, frieze and doors as beaten metal raised from painted heights; duller gold; enamels with 48:1 and 61:13; finer
+  grilles; glass behind them, pale green, red on the north (bl17, bl00).
+- **Tomb chamber (`tomb.js`):** the plan measured on pano2014. Closed walls with blind panels where low arches had been guessed; the two southern corner rooms taken out; east and west arms 0.8 m
+  shorter, with carved doors and taller windows; pale onyx; the bookcase, cupboard and framed sheet in their places. **Not followed:** the review's "green only near the lamps": pano2014 and
+  int2015-1 show everything over the cornice in green; below it the glass is clear now, as the review asked.
+- **South hall (point 5):** ribs 1 m broad with gilt edges, larger facets and capitals, lighter vaults (int2015-2); gaps beside the capitals closed.
+- **Seminary (point 7, `seminary-corner.js`):** the cut corner with its lobed arch and square tile panel; its square Kufic is not read, a key pattern stands for it.
+- **Museum (point 10):** two-handled jar, glass candlesticks, cards, framed sheets, air conditioner, veined marble floor.
+- **Observatory (`observatory.js`) and the roofs (`roof-plant.js`):** its place settled by the satellite picture and two drone frames; its inside is not known.
+- **Review's facts:** tower text, mirror date, tower height, the museum's floor: corrected or stated as unsettled.
+- **Checked:** day, night, phone (tomb); flood fill 25 of 25 places on three floors; every map jump; console clean. **Reviewed by:** the builder beside the photos named. **Codex: unavailable.**
+
 ## 2026-12-22: pass 4, second step: every tile field its own drawing, the names and the east band read
 - **How:** two photos fetched at their full size (c2017-1, 4160 px; c2017-4, 8320 px) and laid flat to metres, for looking and measuring only.
 - **Front (`tile-fields.js`):** strips with paired scrolls, a rosette between every two names and scalloped ends; corners of the arches each in its own manner:

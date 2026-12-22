@@ -94,3 +94,6 @@ P3 complete
 22:49 P4 start: brief, guide, notes, the review before pass 4 and the scene's code read; Codex: unavailable
 22:54 P4 review points 1-4, 8, 9 done, day, night and phone looked at beside bl07, mh-16, ap-tower, c2015-minaret, c2018; PUBLISHED 2ecd03b Shrine of Sayyid Ala al-Din Husayn, Shiraz: the clock tower's 
 22:56 orchestrator: live 2ecd03b seen, good. Three small points in reviews/2026-12-22-pass4-first-step-orchestrator.md.
+23:12 P4 names, tile fields of front and sides, east band; PUBLISHED 56ff395 Shrine of Sayyid Ala al-Din Husayn, Shiraz: every tile field i
+23:16 orchestrator: live 56ff395 seen, good. Five points in reviews/2026-12-22-pass4-tiles-orchestrator.md.
+23:36 P4 zarih in real relief, hall ribs and capitals, tomb plan corrected after an all-round picture (pano2014); walk test 25 of 25; next: seminary corner, museum, observatory
