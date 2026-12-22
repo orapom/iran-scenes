@@ -1,4 +1,4 @@
-// Shader pieces shared by the Damavand scene's materials: one set of uniforms (time, night, haze), the wind that
+// Shader pieces shared by the scene's materials: one set of uniforms (time, night, haze), the wind that
 // bends grass and flowers, and aerial perspective (haze that thickens with distance, like the real valley air).
 import { Color, Vector3 } from 'three';
 
@@ -7,7 +7,7 @@ export const U = {
   uNight: { value: 0 },
   uHaze: { value: new Color() },   // haze colour (the sky at the horizon)
   uHazeK: { value: 0.0011 },       // haze per unit of distance
-  // the sun: high on the left of the view (we look east-north-east), raking across the cone and the hills
+  // the sun: high on the left of the view in the east, raking across the massif from the left
   uSunDir: { value: new Vector3(0.29, 0.82, -0.5).normalize() },  // the light we shade with (set by the scene)
   uSunSeen: { value: new Vector3(0, 0.3, -1).normalize() },         // where the disc is drawn on screen (set by the scene)
 };

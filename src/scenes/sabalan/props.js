@@ -1,15 +1,14 @@
 // What else lies on the Sabalan pastures: grey andesite boulders half sunk in the turf (whole fields of them), round
-// cushions of thorny milk-vetch, a flock of sheep grazing by the nomad camp, and the wind-carved rock figures at the
-// mouth of Shirvan-Darreh on the right.
-import { IcosahedronGeometry, SphereGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, MathUtils, Group } from 'three';
-import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+// cushions of thorny milk-vetch.
+import { IcosahedronGeometry, InstancedMesh, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, Group, BufferGeometry, Float32BufferAttribute, DoubleSide } from 'three';
+import { mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
 import { addUniforms, hazeFrag } from './shade.js';
 
 const DEG = Math.PI / 180;
 
-function hazed(m, desat = 0.4) {
+export function hazed(m, desat = 0.4) {
   m.onBeforeCompile = (sh) => {
     addUniforms(sh);
     sh.fragmentShader = hazeFrag(sh.fragmentShader).replace('#include <color_fragment>', `#include <color_fragment>
@@ -30,9 +29,9 @@ function lumpy(detail, seed, amt, squash = 1) {
 
 // a volcanic block: a convex lump sliced flat by many fracture planes (broken faces meeting at sharp edges, as andesite
 // and basalt split), a little chipped, with the base buried. Normals are creased, so faces stay flat and edges crisp.
-function boulderGeometry(seed) {
+export function boulderGeometry(seed, detail = 4) {
   const r = rng(seed), n = simplex2(seed + 1);
-  const g = mergeVertices(new IcosahedronGeometry(1, 4).deleteAttribute('normal').deleteAttribute('uv'));
+  const g = mergeVertices(new IcosahedronGeometry(1, detail).deleteAttribute('normal').deleteAttribute('uv'));
   const p = g.attributes.position;
   const sx = 0.8 + r() * 0.6, sy = 0.75 + r() * 0.4, sz = 0.7 + r() * 0.45;
   const planes = [];
@@ -61,7 +60,7 @@ function boulderGeometry(seed) {
   return toCreasedNormals(g.toNonIndexed(), 44 * DEG); // weathered: only the sharpest breaks keep an edge
 }
 
-function rockMaterial(tex) {
+export function rockMaterial(tex) {
   const m = hazed(new MeshStandardMaterial({ roughness: 0.9, metalness: 0 }));
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
@@ -112,123 +111,66 @@ function rockMaterial(tex) {
 
 export function rocks(L, tex) {
   const m = rockMaterial(tex);
-  const group = new Group(), r = rng(808), o = new Object3D(), c = new Color();
+  const posts = [], group = new Group(), r = rng(808), o = new Object3D(), c = new Color();
   const geos = [boulderGeometry(11), boulderGeometry(23), boulderGeometry(37), boulderGeometry(41), boulderGeometry(59)];
-  const nCl = simplex2(64), N = 300, meshes = geos.map((g) => { const im = new InstancedMesh(g, m, N); im.count = 0; group.add(im); return im; });
+  const nCl = simplex2(64), N = 900, small = [11, 23, 37, 41, 59].map((k) => boulderGeometry(k, 2)), meshes = [...geos, ...small].map((g) => { const im = new InstancedMesh(g, m, N); im.count = 0; group.add(im); return im; });
   // volcanic blocks rolled down off the massif: grey andesite, a few red-brown, lichen-crusted
   const cols = ['#86837e', '#7a7874', '#918d86', '#6e6c69', '#9a958c', '#7d7570', '#8a7568', '#706c6a'].map((h) => new Color(h));
   for (let t = 0; t < 9000; t++) {
     const rr = 4 + Math.pow(r(), 1.5) * 230, az = (-58 + r() * 116) * DEG;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {};
     const edge = L.river.dist(x, z) - L.river.width(x, z) * 0.5;
-    if (edge < 0.6) continue;
+    if (edge < 0.6 && r() > 0.3) continue;          // some lie in the stream itself
     const onBar = edge < 6, cl = fbm2(nCl, x * 0.045, z * 0.045, 2); // stones lie in fields: many together, then none
     if (r() > (onBar ? 0.18 : cl > 0.05 ? 0.8 : 0.03)) continue;
-    if (Math.hypot(x + 30, z + 82) < 30) continue; // the camp ground is cleared
+    if (L.worn(x, z) > 0.05 || Math.hypot(x, z) < 8) continue; // the camp ground and the paths are cleared
     const y = L.land(x, z, info, false, true);
-    const big = r() < (onBar ? 0.04 : 0.1) && rr > 16;
+    const big = r() < (onBar ? 0.04 : 0.1) && rr > 24;
     const s = (big ? 0.5 + r() * 0.75 : 0.06 + Math.pow(r(), 2.2) * 0.32) * (rr < 12 ? 0.6 : 1);
-    const im = meshes[Math.floor(r() * meshes.length)];
+    const im = meshes[Math.floor(r() * 5) + (s / rr < 0.034 ? 5 : 0)]; // the far and small ones are simpler
     if (im.count >= N) continue;
     o.position.set(x, y - s * (0.08 + r() * 0.25), z); o.rotation.set((r() - 0.5) * 0.5, r() * 6.3, (r() - 0.5) * 0.5); o.scale.setScalar(s); o.updateMatrix(); // partly sunk in the turf
-    im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count, c.copy(cols[Math.floor(r() * cols.length)]).multiplyScalar(0.85 + r() * 0.3)); im.count++;
+    im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count, c.copy(cols[Math.floor(r() * cols.length)]).multiplyScalar(0.85 + r() * 0.3));
+    let inWay = false; if (s > 0.15) for (let k = 0; k < 8 && !inWay; k++) inWay = L.worn(x + Math.cos(k * 0.785) * (s + 0.6), z + Math.sin(k * 0.785) * (s + 0.6)) > 0.15;
+    if (inWay) continue;                                       // nothing big reaches over a path
+    im.count++;
+    if (s > 0.38) posts.push([x, z, s * 0.75]);
   }
-  return group;
+  return { group, posts };
+}
+
+// a cushion of thorny milk-vetch (gavan): a low dome packed with stiff spiny leaf-stalks that all point outwards, dark
+// between them, each one paling to its tip
+export function cushionGeometry(seed = 5, spikes = 420) {
+  const r = rng(seed), n = simplex2(seed), pos = [], nor = [], col = [], idx = [];
+  const core = lumpy(2, seed, 0.16, 0.5), cp = core.attributes.position, cn = core.attributes.normal;
+  for (let i = 0; i < cp.count; i++) { pos.push(cp.getX(i) * 0.86, cp.getY(i) * 0.86, cp.getZ(i) * 0.86); nor.push(cn.getX(i), cn.getY(i), cn.getZ(i)); col.push(0.55, 0.55, 0.48); idx.push(i); }
+  for (let k = 0; k < spikes; k++) {
+    const y = r(), a = k * 2.39996, q = Math.sqrt(1 - y * y), d = [Math.cos(a) * q, y, Math.sin(a) * q], lump = 1 + 0.16 * fbm2(n, d[0] * 1.3 + d[1] * 0.7, d[2] * 1.3 - d[1] * 0.9, 3);
+    const e = [d[0] + (r() - 0.5) * 0.8, d[1] + 0.35 + (r() - 0.5) * 0.6, d[2] + (r() - 0.5) * 0.8], l = Math.hypot(...e), len = 0.13 + r() * 0.13, w = 0.012 + r() * 0.012, b = pos.length / 3, t = r() * 6.283;
+    const ax = Math.cos(t), az = Math.sin(t), o = [d[0] * 0.84 * lump, d[1] * 0.42 * lump, d[2] * 0.84 * lump], sh = 0.75 + r() * 0.45;
+    pos.push(o[0] - ax * w, o[1], o[2] - az * w, o[0] + ax * w, o[1], o[2] + az * w, o[0] + e[0] / l * len, o[1] + e[1] / l * len, o[2] + e[2] / l * len);
+    for (let j = 0; j < 3; j++) { nor.push(d[0] * 0.8, 0.35 + d[1] * 0.65, d[2] * 0.8); const c = (j < 2 ? 0.8 : 2.1) * sh; col.push(c, c, c * 0.92); }
+    idx.push(b, b + 1, b + 2);
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nor, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  return g;
 }
 
 export function cushions(L) {
-  const g = lumpy(2, 9, 0.18, 0.55);
-  const m = hazed(new MeshLambertMaterial());
-  const N = 520, mesh = new InstancedMesh(g, m, N), o = new Object3D(), c = new Color(), r = rng(909);
+  const g = lumpy(2, 9, 0.18, 0.55), group = new Group();
+  const N = 520, NEAR = 45, far = new InstancedMesh(g, hazed(new MeshLambertMaterial()), N), near = new InstancedMesh(cushionGeometry(), hazed(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide })), N), o = new Object3D(), c = new Color(), r = rng(909);
   const base = [new Color('#6f7a52'), new Color('#7f8660'), new Color('#5d6a43')], pink = new Color('#b04a90'), dry = new Color('#9a9068');
-  let n = 0;
+  let n = 0; near.count = far.count = 0;
   for (let t = 0; t < N * 6 && n < N; t++) {
     const rr = 7 + Math.pow(r(), 1.3) * 260, az = (-58 + r() * 116) * DEG;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {}, y = L.land(x, z, info);
-    if (info.rd < info.rw * 0.5 + 2 || r() > 0.35 + 0.65 * (1 - L.flowers(x, z))) continue; // they grow where flowers don't
-    const s = 0.22 + r() * 0.3;
+    if (info.rd < info.rw * 0.5 + 2 || L.worn(x, z) > 0.1 || r() > 0.35 + 0.65 * (1 - L.flowers(x, z))) continue; // they grow where flowers don't
+    const s = 0.22 + r() * 0.3, mesh = rr < NEAR ? near : far;
     o.position.set(x, y - s * 0.12, z); o.rotation.set(0, r() * 6.3, 0); o.scale.set(s * (1 + r() * 0.4), s, s * (1 + r() * 0.4)); o.updateMatrix();
     c.copy(base[Math.floor(r() * 3)]); const k = r(); if (k < 0.12) c.lerp(pink, 0.4 + r() * 0.3); else if (k < 0.5) c.lerp(dry, 0.6);
-    mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.multiplyScalar(0.85 + r() * 0.3)); n++;
+    mesh.setMatrixAt(mesh.count, o.matrix); mesh.setColorAt(mesh.count, c.multiplyScalar(0.85 + r() * 0.3)); mesh.count++; n++;
   }
-  mesh.count = n;
-  return mesh;
-}
-
-// a sheep: woolly body, dark head and legs (vertex colours), about 1.3 m long
-function sheepGeometry() {
-  const paint = (g, hex) => { const c = new Color(hex), a = []; for (let i = 0; i < g.attributes.position.count; i++) a.push(c.r, c.g, c.b); g.setAttribute('color', new Float32BufferAttribute(a, 3)); return g; };
-  const body = paint(lumpy(1, 21, 0.12, 1).scale(0.62, 0.36, 0.34).translate(0, 0.62, 0), '#e6e0d2');
-  const head = paint(new SphereGeometry(1, 8, 6).scale(0.17, 0.13, 0.11).translate(0.62, 0.62, 0), '#2e2925');
-  const legs = [[0.38, 0.14], [0.38, -0.14], [-0.38, 0.14], [-0.38, -0.14]].map(([x, z]) => paint(new BoxGeometry(0.07, 0.42, 0.07).translate(x, 0.21, z), '#2e2925'));
-  const g = mergeGeometries([body, head, ...legs].map((x) => { x.deleteAttribute('uv'); return x.index ? x.toNonIndexed() : x; }));
-  return g;
-}
-
-export function sheep(L) {
-  const g = sheepGeometry();
-  const m = hazed(new MeshLambertMaterial({ vertexColors: true }), 0.5);
-  const N = 60, mesh = new InstancedMesh(g, m, N), o = new Object3D(), r = rng(4242);
-  const flock = [];
-  const cx = 4, cz = -150; // centre of the flock: grazing beyond the camp, ~150 m away
-  for (let i = 0; i < N; i++) {
-    const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 26;
-    flock.push({ x: cx + Math.cos(a) * d * 1.6, z: cz + Math.sin(a) * d * 0.7, h: r() * Math.PI * 2, v: 0.05 + r() * 0.12, s: 0.85 + r() * 0.3, ph: r() * 10 });
-  }
-  const c = new Color();
-  // Shahsevan flocks are mixed: mostly white and cream, some brown, a few black, and goats among them
-  const coat = [new Color('#ffffff'), new Color('#f2e6d0'), new Color('#9a6e4a'), new Color('#3a332e')];
-  for (let i = 0; i < N; i++) { const k = r(); mesh.setColorAt(i, c.copy(coat[k < 0.62 ? 0 : k < 0.8 ? 1 : k < 0.92 ? 2 : 3]).multiplyScalar(0.85 + r() * 0.2)); }
-  function place(t, dt) {
-    for (let i = 0; i < N; i++) {
-      const s = flock[i];
-      // graze: mostly still, now and then a few steps in a slowly turning direction, never far from the flock
-      const walk = Math.max(0, Math.sin(t * 0.21 + s.ph)) ** 6;
-      s.h += Math.sin(t * 0.13 + s.ph * 3) * 0.003 + ((Math.atan2(cz - s.z, cx - s.x) - s.h + 9 * Math.PI) % (2 * Math.PI) - Math.PI) * 0.0015 * (Math.hypot(cx - s.x, cz - s.z) > 18 ? 1 : 0);
-      s.x += Math.cos(s.h) * s.v * walk * dt * 6; s.z += Math.sin(s.h) * s.v * walk * dt * 6;
-      o.position.set(s.x, L.land(s.x, s.z) - 0.05, s.z); o.rotation.set(0, -s.h, 0); o.scale.setScalar(s.s); o.updateMatrix();
-      mesh.setMatrixAt(i, o.matrix);
-    }
-    mesh.instanceMatrix.needsUpdate = true;
-  }
-  place(0, 0);
-  return { mesh, place };
-}
-
-// The rock figures of Shirvan-Darreh: knobbly towers of red-brown andesite breccia, carved by wind and frost into
-// heads, mushrooms and leaning stacks, standing on the grassy ridge where the valley opens on the right.
-function figureGeometry(seed, h) {
-  const r = rng(seed), n = simplex2(seed + 3), parts = [];
-  let y = 0, x = 0, z = 0;
-  const K = 2 + Math.floor(r() * 2);
-  for (let k = 0; k < K; k++) {
-    const top = k === K - 1, rad = h * (0.36 + r() * 0.14) * (top ? 1.0 + r() * 0.3 : 1 - k * 0.1); // a broad head on a thinner neck
-    const g = mergeVertices(new IcosahedronGeometry(1, 5).deleteAttribute('normal').deleteAttribute('uv')), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
-      const f = 1 + fbm2(n, px * 1.2 + k * 3.1 + py * 0.8, pz * 1.2 - py * 1.1, 5) * 0.5 - 0.18 * Math.max(0, -py) * (top ? 1 : 0); // hollows and an undercut head
-      p.setXYZ(i, px * f * rad * (0.9 + r() * 0.0), py * f * rad * (top ? 0.75 : 0.95), pz * f * rad * 0.85);
-    }
-    g.translate(x, y + rad * 0.7, z); parts.push(g);
-    y += rad * (top ? 1 : 1.0); x += (r() - 0.5) * rad * 0.5; z += (r() - 0.5) * rad * 0.3;
-  }
-  const g = mergeGeometries(parts);
-  g.computeVertexNormals();
-  return g;
-}
-
-export function figures(L, tex) {
-  const m = rockMaterial(tex), group = new Group(), r = rng(616);
-  const cols = ['#957664', '#86695a', '#9c7a66', '#7d665a'].map((h) => new Color(h));
-  // a cluster on the right-hand ridge, ~220-300 m off, the tallest ~16 m
-  const spots = [[22.5, 236, 11], [26.5, 262, 8], [19, 250, 5.5], [25, 222, 4]];
-  for (const [azd, rr, h] of spots) {
-    const az = azd * DEG, x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
-    const g = figureGeometry(1000 + Math.round(h * 13 + rr), h);
-    const c = cols[Math.floor(r() * cols.length)];
-    const im = new InstancedMesh(g, m, 1), o = new Object3D();
-    o.position.set(x, Math.min(L.land(x, z), L.land(x + 3, z), L.land(x - 3, z), L.land(x, z + 3), L.land(x, z - 3)) - h * 0.12, z); o.rotation.y = r() * 6.3; o.updateMatrix(); im.setMatrixAt(0, o.matrix); im.setColorAt(0, c);
-    group.add(im);
-  }
-  return group;
+  near.frustumCulled = far.frustumCulled = false;
+  group.add(near, far); return group;
 }

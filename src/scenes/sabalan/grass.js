@@ -3,11 +3,12 @@
 import { BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshLambertMaterial, Object3D, Color, DoubleSide, MathUtils } from 'three';
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
+import { cutInstances } from './sectors.js';
 import { U, WIND, addUniforms, hazeFrag } from './shade.js';
 
 const DEG = Math.PI / 180;
 
-function tuftGeometry(seed, blades = 8, segs = 3) {
+export function tuftGeometry(seed, blades = 8, segs = 3) {
   const r = rng(seed), pos = [], nor = [], aT = [], aR = [], idx = [];
   for (let b = 0; b < blades; b++) {
     const ox = (r() - 0.5) * 0.12, oz = (r() - 0.5) * 0.12, yaw = r() * Math.PI * 2;
@@ -47,6 +48,9 @@ export function swayMaterial(extraFrag) {
         attribute float aT; attribute float aR; varying float vT; varying float vR; varying float vDist;`)
       .replace('#include <project_vertex>', `
         vT = aT; vR = aR;
+        // far plants are drawn wider to cover the ground from the set view: seen from near, they come back to size
+        float r0 = length(instanceMatrix[3].xz), shrink = min(1.0, (1.0 + length(instanceMatrix[3].xz - cameraPosition.xz) / 16.0) / (1.0 + r0 / 16.0));
+        transformed.xz *= shrink;
         vec4 wpos = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
         vec3 root = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
         float tall = length(instanceMatrix[1].xyz);
@@ -64,6 +68,12 @@ export function swayMaterial(extraFrag) {
   };
   return m;
 }
+
+export const GRASS_FRAG = `
+    diffuseColor.rgb *= vColor.rgb;
+    diffuseColor.rgb *= mix(0.3, 1.08, smoothstep(0.0, 0.9, vT));
+    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.25, 1.12, 0.6), smoothstep(0.75, 1.0, vT) * vR * 0.5);
+    { float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.75, 0.9, 1.2), 0.5 * uNight); }`;
 
 export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG, a1 = 58 * DEG } = {}) {
   const geo = tuftGeometry(7);
@@ -95,8 +105,9 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     const rr = r0 + (r1 - r0) * Math.pow(r(), 1.45), az = a0 + (a1 - a0) * r();
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
     const info = {}; const y = L.land(x, z, info, false, true);
-    const gap = info.rd - info.rw * 0.5 - 4.5;
+    const gap = info.rd - info.rw * 0.5 - 0.7;
     if (gap < 0) continue;                                       // not in the river nor on its gravel bars
+    if (r() < L.worn(x, z) * 1.15) continue;                     // trodden bare round the tents and along the paths
     const bank = 0.4 + 0.6 * Math.min(1, gap / 8);               // close-cropped by the water
     const s = 0.75 + r() * 0.55;
     const fade = 1 - 0.8 * Math.pow(MathUtils.smoothstep(rr, r1 * 0.45, r1), 1.2); // shorter toward the edge: no rim
@@ -113,6 +124,6 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     c.multiplyScalar(0.82 + r() * 0.32);
     mesh.setColorAt(n, c); n++;
   }
-  mesh.count = n; mesh.frustumCulled = false;
-  return mesh;
+  mesh.count = n;
+  return cutInstances(mesh, a0, a1, 4, tuftGeometry(7, 8, 1));
 }

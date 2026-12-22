@@ -4,15 +4,16 @@ import { BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, Color,
 import { rng } from '../../tex.js';
 import { simplex2, fbm2 } from './noise.js';
 import { swayMaterial } from './grass.js';
+import { cutInstances } from './sectors.js';
 
 const DEG = Math.PI / 180;
 
-function poppyGeometry() {
+function poppyGeometry(S = 5, NU = 3, NV = 3) {
   const pos = [], nor = [], aT = [], aR = [], idx = [];
   const H = 0.5; // stem height (m); petals sit at the top
   const add = (x, y, z, nx, ny, nz, t, part) => { pos.push(x, y, z); const l = Math.hypot(nx, ny, nz) || 1; nor.push(nx / l, ny / l, nz / l); aT.push(t); aR.push(part); return pos.length / 3 - 1; };
   // stem: two crossed ribbons, a slight curve
-  const S = 5, sw = 0.0045;
+  const sw = 0.0045;
   for (const [ax, az] of [[1, 0], [0, 1]]) {
     const b = pos.length / 3;
     for (let i = 0; i <= S; i++) { const t = i / S, y = H * t, cx = 0.03 * Math.sin(t * 2.2); add(cx - ax * sw, y, -az * sw, az, 0.3, ax, t, 0); add(cx + ax * sw, y, az * sw, az, 0.3, ax, t, 0); }
@@ -23,7 +24,6 @@ function poppyGeometry() {
   const PL = 0.048, PW = 0.078;
   for (let p = 0; p < 4; p++) {
     const ang = p * Math.PI / 2 + (p % 2) * 0.12 + 0.3, ca = Math.cos(ang), sa = Math.sin(ang), b = pos.length / 3;
-    const NU = 3, NV = 3;
     for (let j = 0; j <= NV; j++) for (let i = 0; i <= NU; i++) {
       const v = j / NV, u = i / NU - 0.5;
       const rad = 0.006 + PL * v, tilt = (35 + 30 * v) * DEG;            // the cup opens as it goes out
@@ -47,17 +47,18 @@ function poppyGeometry() {
 }
 
 // a little clump of buttercups: a few thin stalks, each with one small glossy yellow flower turned to the sky
-function buttercupGeometry() {
+export function buttercupGeometry(light = false) {
   const r = rng(77), pos = [], nor = [], aT = [], aR = [], idx = [];
   const add = (x, y, z, t, part) => { pos.push(x, y, z); nor.push(0, 1, 0); aT.push(t); aR.push(part); return pos.length / 3 - 1; };
   for (let f = 0; f < 5; f++) {
     const a = r() * 6.283, d = 0.03 + r() * 0.11, ox = Math.cos(a) * d, oz = Math.sin(a) * d;
     const hy = 0.16 + r() * 0.16, hx = ox + (r() - 0.5) * 0.06, hz = oz + (r() - 0.5) * 0.06, w = 0.004;
     const s0 = add(ox - w, 0, oz, 0, 0), s1 = add(ox + w, 0, oz, 0, 0), s2 = add(hx, hy, hz, 1, 0); idx.push(s0, s1, s2);
-    const s3 = add(ox, 0, oz - w, 0, 0), s4 = add(ox, 0, oz + w, 0, 0); idx.push(s3, s4, s2);
+    if (!light) { const s3 = add(ox, 0, oz - w, 0, 0), s4 = add(ox, 0, oz + w, 0, 0); idx.push(s3, s4, s2); }
     const rad = 0.014 + r() * 0.006, tx = (r() - 0.5) * 0.7, tz = (r() - 0.5) * 0.7, c = add(hx, hy - 0.003, hz, 1.0, 1);
     const rim = []; for (let k = 0; k < 5; k++) { const b = k / 5 * 6.283 + a, px = Math.cos(b) * rad, pz = Math.sin(b) * rad; rim.push(add(hx + px, hy + px * tx + pz * tz + 0.002, hz + pz, 1.02, 1)); }
-    for (let k = 0; k < 5; k++) idx.push(c, rim[(k + 1) % 5], rim[k]);
+    if (light) for (let k = 1; k < 4; k++) idx.push(rim[0], rim[k + 1], rim[k]);
+    else for (let k = 0; k < 5; k++) idx.push(c, rim[(k + 1) % 5], rim[k]);
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nor, 3));
@@ -76,25 +77,27 @@ function buttercups(L, m, count = 16000, r0 = 1.8, r1 = 74) {
     tries++;
     const rr = r0 + (r1 - r0) * Math.pow(r(), 1.5), az = (-58 + 116 * r()) * DEG;
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, w = L.yellow(x, z);
-    if (r() > 0.02 + w * Math.sqrt(w) * 0.95) continue;
+    if (r() > 0.006 + w * w * 0.95) continue;
     const y = L.land(x, z, info, false, true);
-    if (info.rd < info.rw * 0.5 + 4.6) continue;
+    if (info.rd < info.rw * 0.5 + 1.6 || r() < L.worn(x, z) * 1.3) continue;
     const far = 1 + rr / 20, s = 0.8 + r() * 0.5;
-    o.position.set(x, y - 0.01, z); o.rotation.set(0, r() * 6.283, 0); o.scale.set(s * far, s * (0.75 + r() * 0.6) * Math.sqrt(far), s * far); o.updateMatrix();
+    o.position.set(x, y - 0.01, z); o.rotation.set(0, r() * 6.283, 0); o.scale.set(s * far, s * (0.4 + r() * 0.95) * Math.sqrt(far), s * far); o.updateMatrix();
     mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.copy(yel[Math.floor(r() * 4)]).multiplyScalar(0.62 + r() * 0.45)); n++;
   }
-  mesh.count = n; mesh.frustumCulled = false;
-  return mesh;
+  mesh.count = n;
+  return cutInstances(mesh, -58 * DEG, 58 * DEG, 4, buttercupGeometry(true));
 }
 
-export function flowerField(L, { count = 6000, r0 = 2.2, r1 = 90, a0 = -56 * DEG, a1 = 56 * DEG } = {}) {
-  const m = swayMaterial(`
+export const FLOWER_FRAG = `
     vec3 stem = vec3(0.09, 0.17, 0.035) * mix(0.5, 1.0, vT);
     vec3 c = vR < 0.5 ? stem : (vR < 1.5 ? vColor.rgb : vec3(0.015, 0.012, 0.02));
     if (vR > 0.5 && vR < 1.5) { float pv = clamp((vT - 1.0) / 0.02, 0.0, 1.0); c *= mix(0.12, 1.0, smoothstep(0.08, 0.4, pv)) * mix(1.0, 1.15, pv); }
     float lum = dot(c, vec3(0.3, 0.55, 0.15));
     c = mix(c, vec3(lum) * vec3(0.8, 0.85, 1.0), 0.6 * uNight) * (1.0 - 0.2 * uNight);
-    diffuseColor.rgb = c;`);
+    diffuseColor.rgb = c;`;
+
+export function flowerField(L, { count = 6000, r0 = 2.2, r1 = 90, a0 = -56 * DEG, a1 = 56 * DEG } = {}) {
+  const m = swayMaterial(FLOWER_FRAG);
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
     inner(sh);
@@ -109,29 +112,29 @@ export function flowerField(L, { count = 6000, r0 = 2.2, r1 = 90, a0 = -56 * DEG
   // each kind grows in its own drifts (as in the photos: a sweep of poppies here, a yellow wash of buttercups there,
   // purple thyme and vetch on the drier swells, white chamomile in small colonies), with stragglers between
   const nP = simplex2(501), nY = simplex2(502), nV = simplex2(503), nWh = simplex2(504);
-  const drift = (n, x, z, f, bias) => MathUtils.clamp((fbm2(n, x * f, z * f, 3) + bias) * 3.0, 0, 1);
+  const drift = (n, x, z, f, bias) => MathUtils.clamp((fbm2(n, x * f, z * f, 3) + bias) * 4.5, 0, 1);
   let n = 0, tries = 0;
   while (n < count && tries < count * 40) {
     tries++;
     const rr = r0 + (r1 - r0) * Math.pow(r(), 1.6), az = a0 + (a1 - a0) * r();
     const x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
-    const wP = drift(nP, x, z, 0.022, 0.1) * (0.5 + 0.5 * L.flowers(x, z)), wY = drift(nY, x, z, 0.03, -0.1), wV = drift(nV, x, z, 0.035, -0.14), wW = drift(nWh, x, z, 0.07, -0.2) * 0.7;
+    const wP = drift(nP, x, z, 0.04, -0.16) * (1 - L.yellow(x, z)), wY = drift(nY, x, z, 0.05, -0.2) * 0.6, wV = drift(nV, x, z, 0.055, -0.14), wW = drift(nWh, x, z, 0.09, -0.24) * 0.7;
     const top = Math.max(wP, wY, wV, wW);
-    if (r() > Math.min(1, 0.02 + top * top * 1.2)) continue;
+    if (r() > Math.min(1, 0.004 + top * top * 1.2)) continue;
     const info = {}; const y = L.land(x, z, info, false, true);
-    if (info.rd < info.rw * 0.5 + 5.0) continue;
+    if (info.rd < info.rw * 0.5 + 2.2 || r() < L.worn(x, z) * 1.3) continue;
     // mostly the kind whose drift this is; a few of the others mixed in
     const pick = r() < 0.85 ? top : [wP, wY, wV, wW][Math.floor(r() * 4)];
     let s = 0.55 + r() * 0.45; const far = 1 + rr / 45; // far flowers grow wider (to stay visible), not taller
-    if (pick === wP) c.copy(reds[Math.floor(r() * reds.length)]);
+    if (pick === wP) { s *= 0.72; } if (pick === wP) c.copy(reds[Math.floor(r() * reds.length)]);
     else if (pick === wY) { c.copy(yellow); s *= 0.6; }
     else if (pick === wV) { c.copy(purple); s *= 0.7; }
     else { c.copy(white); s *= 0.65; }
-    o.position.set(x, y - 0.02, z); o.rotation.set((r() - 0.5) * 0.3, r() * Math.PI * 2, (r() - 0.5) * 0.3);
-    const hs = 0.75 + r() * 0.5; o.scale.set(s * 1.15 * far, s * hs * Math.sqrt(far), s * 1.15 * far); o.updateMatrix();
+    o.position.set(x, y - 0.02, z); o.rotation.set((r() - 0.5) * 0.7, r() * Math.PI * 2, (r() - 0.5) * 0.7);
+    const hs = 0.45 + r() * 0.75; o.scale.set(s * 1.15 * far, s * hs * Math.sqrt(far), s * 1.15 * far); o.updateMatrix();
     mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.multiplyScalar(0.85 + r() * 0.25)); n++;
   }
-  mesh.count = n; mesh.frustumCulled = false;
-  const group = new Group(); group.add(mesh, buttercups(L, m));
+  mesh.count = n;
+  const group = new Group(); group.add(cutInstances(mesh, a0, a1, 4, poppyGeometry(2, 1, 2)), buttercups(L, m));
   return group;
 }
