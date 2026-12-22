@@ -14,7 +14,7 @@ import * as pots from './shazdeh-garden/pots.js';
 import * as lamps from './shazdeh-garden/lamps.js';
 import * as boundary from './shazdeh-garden/boundary.js';
 import * as trees from './shazdeh-garden/trees.js';
-import { pavilion } from './shazdeh-garden/pavilion.js';
+import * as pavilion from './shazdeh-garden/pavilion.js';
 import { mountains } from './shazdeh-garden/mountains.js';
 import { plantingList } from './shazdeh-garden/planting.js';
 import { CAM, PAV, NB, WALLS, X, BIG, UP, COURT, bay, bayAt, sideX, level } from './shazdeh-garden/layout.js';
@@ -40,17 +40,17 @@ function build(ctx) {
   const t0 = performance.now(), { scene, renderer, lights } = ctx;
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0012); ctx.camera.near = 0.3; ctx.camera.far = 40000;
   const S = shared(ctx), lightDir = S.env.sunDir, PL = plantingList();
-  const T = terraces.build(ctx), TR = trees.build(ctx, PL), P = pavilion(S.U), M = mountains(S.noise);
-  const parts = [T, water.build(ctx), jets.build(ctx), beds.build(ctx), pots.build(ctx), lamps.build(ctx), boundary.build(ctx), TR];
+  const T = terraces.build(ctx), TR = trees.build(ctx, PL), P = pavilion.build(ctx), M = mountains(S.noise);
+  const parts = [T, water.build(ctx), jets.build(ctx), beds.build(ctx), pots.build(ctx), lamps.build(ctx), boundary.build(ctx), TR, P];
   const WALL = parts[6];
-  scene.add(...parts, P.group, M.mesh);
+  scene.add(...parts, M.mesh);
 
   // visitors on the walks, by the pool and before the pavilion (r14, r16, r22, r28, r41)
   const pts = [], rr = ctx.rng(77);
   for (let i = 0; i < 38; i++) {
     const z = i < 7 ? -316 - rr() * 3 : -24 - Math.pow(rr(), 1.3) * 262, k = bayAt(z), [zf, zb] = bay(k), s = rr() < 0.5 ? -1 : 1;
     if (i >= 7 && (z > zf - 3 && k > 0 || z < zb + 6)) continue;
-    const x = i < 7 ? s * (3 + rr() * 18) : s * (k === 1 ? 14 + rr() * 3 : rr() < 0.3 ? 2.9 + rr() * 0.8 : 7 + rr() * 3);
+    const x = i < 7 ? s * (3 + rr() * 18) : s * (k === 1 || k === NB ? 14.3 + rr() * 3 : rr() < 0.3 ? 2.9 + rr() * 0.8 : 7 + rr() * 3);
     pts.push({ x, y: level(z) + 0.01, z, rot: rr() < 0.5 ? Math.PI + (rr() - 0.5) * 0.7 : (rr() - 0.5) * 0.7 });
   }
   const crowd = makePeople({ points: pts, palette: 'city', seed: 9, camera: VIEW.pos, still: ctx.STILL, lod: { near: 12, far: 45 }, ground: (x, z) => level(z) });
@@ -64,7 +64,7 @@ function build(ctx) {
   scene.add(sun, sun.target);
 
   const hooks = partHooks({ traverse: (f) => parts.forEach((p) => p.traverse(f)) }), tmp = new Vector3(), aimed = new Vector3().copy(lightDir);
-  if (/[?&]debug=1/.test(location.search)) window.__shz = { buildMs: Math.round(performance.now() - t0), sun, T: { group: T }, parts, TR, P, M, crowd, counts: TR.userData.counts, tris: () => renderer.info.render.triangles, calls: () => renderer.info.render.calls };
+  if (/[?&]debug=1/.test(location.search)) window.__shz = { buildMs: Math.round(performance.now() - t0), sun, T: { group: T }, parts, TR, P: { group: P }, M, crowd, counts: TR.userData.counts, tris: () => renderer.info.render.triangles, calls: () => renderer.info.render.calls };
 
   const C = {
     skyDay: new Color('#c9d8ea'), gDay: new Color('#8f8a66'), skyNight: new Color('#1c2a44'), gNight: new Color('#4a3420'),
@@ -73,9 +73,10 @@ function build(ctx) {
   return {
     camera: VIEW, sky: { ndc: SKY_NDC, heading: 215 }, flock: { yMin: 34, yMax: 60, zMin: -260, zMax: -120 },
     explore: {
-      bounds: [[-58, 2], [58, 2], [58, -345], [-58, -345]], ground: [T, P.group], solids: () => [WALL], cell: 0.15,
+      bounds: [[-58, 2], [58, 2], [58, -345], [-58, -345]], ground: [T, ...P.userData.ground], solids: () => [WALL, ...P.userData.solids], cell: 0.12, levelId: 'garden',
+      levels: [{ id: 'pavilion-upper', ground: P.userData.upper, solids: () => P.userData.solids, bounds: [[-5.7, PAV.z - 2.7], [5.7, PAV.z - 2.7], [5.7, PAV.z - 12.5], [-5.7, PAV.z - 12.5]], cell: 0.06 }],
       posts: [...PL.filter((t) => t.kind !== 'bush').map((t) => [t.x, t.z, t.kind === 'plane' ? 0.5 : 0.3]), ...waterEdges(), ...POSTS.map((p) => [p[0], p[2], 0.1])],
-      fly: { maxY: 80, up: 18 },
+      fly: { maxY: 80, up: 18 }, debug: /[?&]debug=1/.test(location.search),
     },
     update(t, dt, camera) { hooks.update?.(t, dt, camera); crowd.update(t, dt, camera); },
     applyColors(col, night, sky) {
@@ -89,7 +90,7 @@ function build(ctx) {
         const rel = Math.atan2(b.x, -b.z), h = Math.hypot(b.x, b.z), g = GAP * Math.tanh(rel / GAP); b.x = Math.sin(g) * h; b.z = -Math.cos(g) * h;
       }
       const e = setEnv(S, col, night);
-      hooks.applyColors?.(col, night); P.setNight(e.lamp); crowd.applyColors(col, night);
+      hooks.applyColors?.(col, night); crowd.applyColors(col, night);
       scene.fog.color.copy(e.haze); scene.fog.density = e.hazeK;
       M.U.uHaze.value.copy(col.sky3).lerp(C.mHazeDay, 0.6 * (1 - night)).lerp(C.mHazeNight, night); M.U.uHazeK.value = MathUtils.lerp(0.00005, 0.00005, night);
       M.U.uSnow.value.set('#f4f3ef').multiplyScalar(1 - 0.55 * night);

@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the pavilion, outside and in
+- **Changed:** the pavilion rebuilt from the survey's plans and elevations (r46) and photos r35–r42, r57–r62: stepped
+  central block with deep niches and balconies, the orsi and the great door, alcoves with three doors, doorways with
+  their stairs and plaster half-domes, three-arched loggias, basement openings, roof domes, balustrades. Inside, new:
+  the lower hall, side room, stair, the upper hall of the orsi with its side room, six rooms in the wings, furnished;
+  walkable on both floors (explore level `pavilion-upper`). Night after r42. 30 more photos in SOURCES.md. Site map:
+  the rooms and the upper floor.
+- **Reviewed by:** own comparison with r35, r37, r40, r42, r57, r58; walk test up the inner stair and the outer ones.
+- **Left:** the true place of the inner stair, the basement, painted or stucco detail inside; the gatehouse.
+
 ## 2026-12-22: second pass, the garden on its true plan
 - **Changed:** the plan measured again from the survey drawing (r46) against OSM: 11 walls in uneven bays (the first pass
   had 12, evenly spaced), channel at full width without basins, the big pool's raised basin in its shallow sheet, steps

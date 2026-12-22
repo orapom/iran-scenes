@@ -44,6 +44,7 @@ const surface = {
       float tree = 1.0 - smoothstep(-13.0, 13.0, hy - 21.0 - 12.0 * (tn.g - 0.5));
       vec3 sky = mix(uSky3, uSky1, clamp(r.y * 1.6, 0.0, 1.0));
       vec3 leaf = mix(vec3(0.035, 0.055, 0.018), vec3(0.13, 0.19, 0.05), smoothstep(0.3, 0.75, tn.b * 0.6 + tn.r * 0.5)) * mix(1.0, 0.1, uNight);
+      sky = mix(sky, vec3(dot(sky, vec3(0.333))), uNight * 0.6) * mix(1.0, 0.7, uNight);
       vec3 refl = mix(sky, leaf, tree);
       float fres = 0.04 + 0.96 * pow(1.0 - max(0.02, dot(n, v)), 5.0);
       // what shows through: the channel's dark green over stone, amber at its edges; turquoise; ochre; pale green

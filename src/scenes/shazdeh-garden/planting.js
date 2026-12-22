@@ -10,7 +10,7 @@ export function plantingList() {
   const plane = () => { const k = R(0.8, 1.12); return [(0.235 + R(-0.03, 0.03)) * k, 0.315 * k, 0.085 * k]; }, elm = () => [R(0.15, 0.19), R(0.25, 0.29), 0.075];
   const cyp = () => { const k = R(0.85, 1.1); return [0.135 * k, 0.14 * k, 0.068 * k]; };
   // the floodlights at the foot of some trees by the axis (r25, r26, r31): green-white mostly, a few amber
-  const flood = (x, z, y) => { const q = r(); if (q > 0.72) return null; const c = q < 0.4 ? [0.55, 0.85, 0.42] : q < 0.52 ? [0.55, 0.8, 0.7] : [1.0, 0.55, 0.2], k = R(0.45, 1.1); return [x - Math.sign(x) * R(2.6, 3.6), y + 0.6, z + R(0.5, 2.5), c[0] * k, c[1] * k, c[2] * k, R(4, 8)]; };
+  const flood = (x, z, y) => { const q = r() * (z > -120 ? 0.8 : 1); if (q > 0.72) return null; const c = q < 0.4 ? [0.55, 0.85, 0.42] : q < 0.52 ? [0.55, 0.8, 0.7] : [1.0, 0.55, 0.2], k = R(0.6, 1.25); return [x - Math.sign(x) * R(2.6, 3.6), y + 0.6, z + R(0.5, 2.5), c[0] * k, c[1] * k, c[2] * k, R(4, 8)]; };
   for (const s of [1, -1]) {
     let last = '';
     for (let z = -7 + (s > 0 ? -2 : 0); z > -304; z -= R(5.6, 8.2)) {

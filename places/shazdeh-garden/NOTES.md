@@ -68,6 +68,16 @@ C = photo. Distances along the axis from the scene's origin, metres.
 | Trees | a few near the axis floodlit from below, green-white, some amber; the rest dark | r25, r26, r31 |
 | Pavilion | the arches lit yellow inside, the plaster between them nearly unlit but for small uplights | r42 |
 
+## Rooms
+| Fact | Value | Source |
+|---|---|---|
+| Pavilion, main floor | a hall through the central block, front to back, with small rooms either side; in each wing a long room behind the alcove, a middle room at the doorway, a corner room behind the three-arched loggia | r46 (plans, ~0.13 m per pixel: grade B/C); r36, r37, r40 |
+| Pavilion, upper floor | one cross-shaped hall behind the orsi, side niches as balconies | r46 |
+| Lower hall | white plaster with a coved ceiling, square fired-clay floor tiles, the great wooden door with a small coloured fan, red carved sofas, carpets, wall lamps with glass chimneys | r58 |
+| Upper hall | the orsi: a fan of coloured glass (red heart, blue ring, floral wedges, a beaded border) over three sashes of clear panes in a border of blue and yellow squares; floor cushions along the walls | r57, r61 |
+| Inner stair | where it really stands is not known: placed in the right-hand side room | grade D, to be checked |
+| Furniture in the wings' rooms | after the restored rooms' photos, not placed room by room | r59, r62; grade D |
+
 ## Site map
 The map is `src/scenes/shazdeh-garden/sitemap.js` (format: `src/lib/sitemap/README.md`). Fit of the scene to the earth:
 

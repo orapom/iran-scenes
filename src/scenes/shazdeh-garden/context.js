@@ -9,7 +9,7 @@ const STORE = new WeakMap();
 export function shared(ctx) {
   const key = ctx.scene || ctx; let S = STORE.get(key); if (S) return S;
   S = { noise: noiseTexture(256),
-    U: { uLamp: { value: 0 }, uLampCol: { value: new Color(1.0, 0.7, 0.38) }, uWalls: { value: WALLS } },
+    U: { uLamp: { value: 0 }, uDay: { value: 1 }, uLampCol: { value: new Color(1.0, 0.7, 0.38) }, uWalls: { value: WALLS } },
     env: { night: 0, lamp: 0, sunDir: new Vector3(0.34, 0.9, 0.26).normalize(), sunCol: new Color('#fff1dc'), haze: new Color('#cfd6dc'), hazeK: 0.0012, sky1: new Color('#5f93d3'), sky3: new Color('#dbe6ee') } };
   S.uSunDir = { value: S.env.sunDir }; S.uSunCol = { value: S.env.sunCol };
   STORE.set(key, S); return S;
@@ -20,7 +20,7 @@ export function setEnv(S, col, night) {
   const e = S.env; e.night = night; e.lamp = MathUtils.smoothstep(night, 0.35, 0.95);
   e.sunCol.copy(C.sunDay).lerp(C.moon, night); e.sky1.copy(col.sky1); e.sky3.copy(col.sky3);
   e.haze.copy(col.sky3).lerp(C.hazeDay, 0.45 * (1 - night)).lerp(C.hazeNight, night);
-  e.hazeK = MathUtils.lerp(0.0012, 0.0016, night); S.U.uLamp.value = e.lamp; return e;
+  e.hazeK = MathUtils.lerp(0.0012, 0.0016, night); S.U.uLamp.value = e.lamp; S.U.uDay.value = 1 - night; return e;
 }
 
 // the night's lamps on the stonework, from the world position; kind: 'ground' | 'wall' | 'leaf'

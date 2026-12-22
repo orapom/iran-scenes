@@ -37,7 +37,7 @@ its parts at once.
 | lamps | `lamps.js` | lights on the side walls, lantern posts |
 | trees | `trees.js`, `planting.js` | leafy cores with a shell of leaf sprays; planes, cypresses, elms, poplars, fruit trees, the dead tree; ~700 trees and shrubs, floodlights baked per spray |
 | outer wall and desert | `boundary.js` | mud-plastered wall with bastions, the curved back wall, the gravel outside |
-| pavilion | `pavilion.js` | central block with the orsi, balconies and door; wings with alcoves, domes, balustrades; lit at night |
+| pavilion | `pavilion.js`; `walls.js`, `joinery.js`, `indoors.js`, `furniture.js` | the whole building from the survey's plans: façades, rooms on two floors, stairs; walls with arched openings, orsi and doors, room materials, furnishings |
 | mountains | `mountains.js`, `dem.js` | the Jupar range from SRTM: 150 m grid, 50 m over the axis |
 | site map | `sitemap.js` | areas from `layout.js`, roads and footways from OpenStreetMap; `built` flags kept current |
 | people | `src/lib/people.js` | visitors on the walks and the court, city wardrobe |
@@ -53,9 +53,9 @@ visitors as silhouettes, the pavilion lit.
 `today` only.
 
 ## Known gaps
-- Not built: the pavilion's rooms and upper hall, the gatehouse and the rooms along the front wall, the bath and service
+- Not built: the pavilion's basement, the gatehouse and the rooms along the front wall, the bath and service
   buildings at the upper corners, the pool and walk before the gate, the parking (all greyed on the site map).
-- The pavilion's outside is still the first pass's: its far doorways, loggias and side stairs are missing (r37, r40).
+- The pavilion's inner stair is placed by estimate; its rooms' furniture follows photos of some rooms, not of each.
 - Up close leaves and flowers are cards; shrubs in pots are simple.
 - No inscriptions are shown (none confirmed).
 - `src/places.js` puts the garden ~2.5 km south of its true position (see NOTES.md); not changed here.
