@@ -10,6 +10,7 @@ import { lamps } from './lamp-standard.js';
 import { fountain } from './fountain.js';
 import { strings } from './light-strings.js';
 import { kiosk } from './kiosk.js';
+import { kioskJomhouri } from './kiosk-jomhouri.js';
 import { CARPETS, courtOf, KIOSKS, POOLS } from '../plan.js';
 export const meta = {
   id: 'imam-reza-shrine/courtyard', name: { fa: 'صحن', en: 'Courtyard' }, kind: 'building', place: 'imam-reza-shrine', made: 'code',
@@ -34,14 +35,15 @@ export function courtyard(ctx, C, o = {}) {
   }
   const B = bins(), S = bins(), things = [];
   for (const p of POOLS.filter((q) => inR(q, R))) pool(K, B, S, ground, posts, p, things);
-  for (const k of KIOSKS.filter((q) => inR(q, R))) kiosk(K, S, k);
-  for (const [x0, x1, z0, z1] of CARPETS) if (inR({ x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, R) && !(C.id === 'enghelab' && z0 < 30)) for (let z = z0; z + 1.2 <= z1; z += 1.24) { const g = floorPlane(x0, x1, z, z + 1.2, 0.03, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, [0, 1, 0, 1][i] * Math.round((x1 - x0) / 0.7), i < 2 ? 1 : 0); B.add(K.carpet, g); }
+  for (const k of KIOSKS.filter((q) => inR(q, R))) (k.gold ? kiosk : kioskJomhouri)(K, S, k);
+  for (const [x0, x1, z0, z1] of CARPETS) if (inR({ x: (x0 + x1) / 2, z: (z0 + z1) / 2 }, R) && !(C.id === 'enghelab' && z0 < 30)) if (C.id === 'jomhouri') { const nx = Math.round((x1 - x0) / 3.6), nz = Math.round((z1 - z0) / 2.5); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) B.add(K.medallion, rug(x0 + (x1 - x0) * i / nx + 0.03, x0 + (x1 - x0) * (i + 1) / nx - 0.03, z0 + (z1 - z0) * j / nz + 0.03, z0 + (z1 - z0) * (j + 1) / nz - 0.03)); } else for (let z = z0; z + 1.2 <= z1; z += 1.24) { const g = floorPlane(x0, x1, z, z + 1.2, 0.03, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, [0, 1, 0, 1][i] * Math.round((x1 - x0) / 0.7), i < 2 ? 1 : 0); B.add(K.carpet, g); }
   // lamp posts along the sides of the large courts
   const lp = []; if (R.x1 - R.x0 > 80 && C.id !== 'enghelab') { for (let x = R.x0 + 12; x < R.x1 - 6; x += 24) for (const z of [R.z0 + 9, R.z1 - 9]) if (!POOLS.some((p) => Math.abs(p.x - x) < p.w / 2 + 2 && Math.abs(p.z - z) < p.d / 2 + 2)) lp.push([x, z]); }
   if (lp.length) lamps(K, G, lp, posts, C.id !== 'azadi');
   if (C.id === 'jomhouri' || C.id === 'quds') { const zc = (R.z0 + R.z1) / 2, L = []; for (let i = 0; i <= 12; i++) { const x = R.x0 + (R.x1 - R.x0) * (i + 0.5) / 13; L.push([x, H, R.z1]); } const i = C.iwans.find((q) => q.side === 's'); G.add(strings([i.at, i.h + 1, R.z0], L)); void zc; }
   const bm = B.mesh('flat', { cast: false }), sm = S.mesh('things'); G.add(bm, sm, ...things); solids.push(sm, ...things); for (const m of [...bm.children]) if (m.material !== K.water && m.material !== K.leaf) ground.add(m); G.userData = { ground, solids, posts }; return G;
 }
+const rug = (a, b, c, d) => { const g = floorPlane(a, b, c, d, 0.03, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, i % 2, i < 2 ? 1 : 0); return g; };
 const inR = (p, R) => p.x > R.x0 && p.x < R.x1 && p.z > R.z0 && p.z < R.z1;
 function pool(K, B, S, ground, posts, p, F) {
   const { x, z, w, d } = p; if (p.kind === 'fountain') { const f = fountain(K, p); f.position.set(x, 0, z); F.push(f); return; }

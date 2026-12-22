@@ -17,7 +17,7 @@ export function sheet(kind) {
   const S = kind === 'vault' ? 2 : 1;
   for (let i = 0; i <= 4 / S; i++) for (let j = 0; j <= 4 / S; j++) { const x = i * S, y = j * S; star(x, y, S * 0.5, 0.765, 8, kind === 'vault' ? '#c9a14e' : '#b9b6a8', kind === 'vault' ? 9 : 4); star(x + S / 2, y + S / 2, S * 0.208, 0.6, 4, kind === 'vault' ? '#c9a14e' : '#b9b6a8', 3); }
   if (kind === 'vault') for (const [x, y] of [[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]]) { star(x, y, 0.42, 0.72, 8, '#1d3478'); flower(x, y, 0.24, '#7fa9d8'); star(x, y, 0.42, 0.72, 8, '#d9b264', 7); }
-  else for (const [x, y] of [[0, 0], [4, 0], [0, 4], [4, 4], [2, 2], [2, 0], [0, 2], [2, 4], [4, 2]]) flower(x, y, 0.17, '#27468f');
+  else for (const [x, y] of [[0, 0], [4, 0], [0, 4], [4, 4], [2, 2], [2, 0], [0, 2], [2, 4], [4, 2]]) flower(x, y, 0.17, '#2a2f8c');
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.repeat.set(1, 1); return t;
 }
 export function aine(S, kind) {
@@ -42,12 +42,12 @@ export function aine(S, kind) {
           fac = fract(fac + bi * vec3(0.37, 0.61, 0.23)); vec3 v = normalize(cameraPosition - vWp); vec3 Nw = normalize(vWn); if (dot(Nw, v) < 0.0) Nw = -Nw; vec3 rv = reflect(-v, Nw); float hot = 0.0;
           for (int i = 0; i < 6; i++) { vec3 L = uNear[i] - vWp; float dl = length(L); L /= dl; hot += (0.75 * pow(max(dot(rv, L), 0.0), 6.0) + 0.5 * max(dot(Nw, L), 0.0) / (1.0 + 0.12 * dl * dl) * 6.0) / (1.0 + 0.012 * dl * dl); } hot = min(hot, 1.6);
           glint = smoothstep(0.965 - 0.2 * hot, 1.0, fract(fac.x * 11.0 + dot(v, (fac - 0.5) * 9.0)));
-          diffuseColor.rgb *= vec3(0.98, 0.98, 0.93) * (0.17 + 0.3 * fac.z) * (0.62 + 1.25 * hot); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.25); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
+          diffuseColor.rgb *= vec3(0.98, 0.98, 0.93) * (0.07 + 0.34 * fac.z * fac.z) * (0.5 + 1.35 * hot); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.25); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.55, max(paint, edge * 0.5));')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - max(paint * 0.8, edge * 0.5));')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 pv = mat3(viewMatrix) * (lean * 0.62 * (1.0 - paint)); normal = normalize(normal + pv - dot(pv, normal) * normal); }')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += (1.0 - paint) * vec3(1.0, 0.9, 0.72) * glint * (1.0 + 1.6 * step(0.72, fac.y)) + diffuseColor.rgb * vec3(1.0, 0.9, 0.74) * (0.05 + 0.26 * paint);`);
+        totalEmissiveRadiance += (1.0 - paint) * vec3(1.0, 0.9, 0.72) * glint * (1.3 + 3.2 * step(0.72, fac.y)) + diffuseColor.rgb * vec3(1.0, 0.9, 0.74) * (0.05 + 0.26 * paint);`);
   };
   m.customProgramCacheKey = () => 'irs-aine'; return m;
 }

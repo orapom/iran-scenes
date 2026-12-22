@@ -47,6 +47,8 @@ Photos in places/imam-reza-shrine/SOURCES.md: Enghelab tile (c2, c7, c14), Quds 
 (jom0, jom3, jom6), mirror ceilings (cei1, cei2).
 
 ## Details taken from photos {#photo-details}
+- Jomhouri water pavilion (jom6, scaled by the people beside it): about 5.6 m across with cut corners, walls 4.6 m, a low
+  pointed turquoise dome 2.7 m high straight on a stepped stone eave; rugs of about 3.6 x 2.5 m with a pale medallion (jom3).
 - Quds pavilion: eight sides of three round arches on square grey-pink marble piers, green lozenge spandrels, a
   white-on-lapis band, stepped diamonds on the drum, a hemisphere of smooth gilded sheets (qud0, qud3).
 - Jomhouri basin: knee-high pale stone rim with a half-round bay on each side, bell jets in the bays, a tall middle jet,

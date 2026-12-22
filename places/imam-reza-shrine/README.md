@@ -29,7 +29,7 @@ minarets, pools, carpets, approaches) and `outlines.js` (OpenStreetMap outlines)
 |---|---|
 | Hero front of the Enghelab court: arcades, pishtaq, gold iwan, dome, lantern, minaret, roof rooms, Saqqakhaneh, tomb window, sill plants, lamps, floodlights, carpets, visitors, pigeons, wet marble floor | one file each beside `plan.js` |
 | Courtyard (sides, iwans, paving, pools, carpets, lamps) | `kit/court.js`, `kit/range.js`, `kit/iwan.js`, `kit/pishtaq.js`, `kit/tower.js` |
-| Water pavilions, fountain, lamp standards, strings of lamps | `kit/kiosk.js`, `kit/fountain.js`, `kit/lamp-standard.js`, `kit/light-strings.js` |
+| Water pavilions, fountain, lamp standards, strings of lamps | `kit/kiosk.js`, `kit/kiosk-jomhouri.js`, `kit/fountain.js`, `kit/lamp-standard.js`, `kit/light-strings.js` |
 | Halls: arcaded walls, columns and arches, pendentives, domes, vaults | `kit/hall.js`, `kit/chandelier.js` |
 | Zarih | `zarih.js` |
 | Outer domes | `kit/dome.js` |

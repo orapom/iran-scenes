@@ -4,6 +4,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 5
+- **Changed:** the Jomhouri court has its own small tiled water pavilion (`kit/kiosk-jomhouri.js`, photo jom6) and
+  medallion rugs (jom3); the Quds pavilion's piers slimmer and pale (qud0, qud3); mirror work darker between brighter
+  glints (cei1); the Imam Khomeini hall's wide arches no longer break through its ceiling, and it gained tiled bands and
+  ribbed domes; a denser tall jet in the fountain; brighter courts and floodlit turquoise domes by night; true heights,
+  domes and minarets on the 3D site map.
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass5-fable.md`). Codex: unavailable (usage limit); tried again in the next entry.
+- **Left:** the pavilion's lettered band and the lettering on the turquoise domes stay plain (texts not confirmed); no
+  photo found of the Abbasi iwan's front or the Khomeini hall, so their colours are estimated; faces seen very close.
+
 ## 2026-12-22: star ribs under the domes
 - **Changed:** raised star ribs (rasmi-bandi, `kit/ribs.js`) under the domes and vaulted bays: turquoise edged in lapis
   in the tiled halls (photo cei4), gilt in the mirror halls (cei2); the tile on the corners under the domes no longer

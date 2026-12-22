@@ -90,7 +90,7 @@ export const POOLS = [
   { id: 'kowsar', x: -221, z: -146, w: 14, d: 14, kind: 'pool' }, { id: 'ghadir', x: 213, z: -146, w: 14, d: 14, kind: 'pool' }, { id: 'mojtaba', x: -164, z: 170, w: 24, d: 24, kind: 'round' },
 ];
 // Water pavilions like the Saqqakhaneh: Quds and Jomhouri courtyards
-export const KIOSKS = [{ id: 'quds', x: -0.5, z: -187.5, r: 4, gold: true }, { id: 'jomhouri', x: 130.5, z: -28, r: 4.4, gold: false }];
+export const KIOSKS = [{ id: 'quds', x: -0.5, z: -187.5, r: 4, gold: true }, { id: 'jomhouri', x: 130.5, z: -28, r: 2.8, gold: false }];
 // Prayer carpets laid in the courtyards (satellite)
 export const CARPETS = [
   [-42, -19, 5, 17], [-9, 17, 5, 17], [22, 48, 4, 28], [-41, -10, 42, 53], [12, 43, 42, 58], [-143, -68, -45, -32], [-85, -69, -29, -3], [-140, -115, -9, -3],
