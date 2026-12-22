@@ -14,11 +14,18 @@ export const meta = {
   sources: ['b041', 'b023', 'satellite picture z18', 'places/bishapur/NOTES.md#city-ruins'],
   budget: { tris: 9000 },
 };
-export function vaultedRow(G, r, y, out, seed) {
+// how the rows differ, in the order of plan.js's ROWS (all of it assumed: only the rooms' plan was dug). up: rooms [from, to) that carry
+// an upper chamber; piers: shallow engaged piers between the doors, as on the façades of the time; course: a projecting band
+// under the parapet; mats: doors shaded by a reed mat on poles; flat: every n-th door under a timber lintel instead of an arch
+export const LOOKS = [
+  { h: 0.25, up: [5.5, 7], course: 1, mats: [1, 4], flat: 3 }, { h: 0.55, piers: 1, course: 1, flat: 0 }, { h: -0.2, mats: [1, 3], flat: 2 },
+  { h: 0.3, piers: 1, up: [0, 2], flat: 0 }, { h: 0, flat: 2, mats: [0] }, { h: 0.15, flat: 3 }, { h: -0.1, course: 1, flat: 0 },
+];
+export function vaultedRow(G, r, y, out, seed, look = {}) {
   // (k0: one tone for the whole wall; drawn per channel it gave each its own hue. Three draws, so that what follows stays as it was)
-  const R = rng(seed), k0 = [R(), R(), R()][0], col = [1, 0.975, 0.92].map((c) => c * (0.95 + k0 * 0.08)), H = 3.3, sp = 1.75, F = -0.9, D = r.n * 3, L = r.len, A = r.open === 'A', dim = 0.52;
+  const R = rng(seed), k0 = [R(), R(), R()][0], col = [1, 0.975, 0.92].map((c) => c * (0.95 + k0 * 0.08)), H = 3.3 + (look.h ?? 0), Q = rng(seed * 97 + 5), sp = 1.75, F = -0.9, D = r.n * 3, L = r.len, A = r.open === 'A', dim = 0.52;
   G.frame(r.u, r.v, r.phi, y);
-  const doors = [], slits = []; for (let k = 0; k < r.n; k++) { doors.push({ at: k * 3 + 1.5, w: 1.35, head: 2.5, rise: 0.5, arch: 1, K: 18 }); slits.push({ at: k * 3 + 1.5, w: 0.4, sill: 1.75, head: 2.35, arch: 1 }); }
+  const doors = [], slits = []; for (let k = 0; k < r.n; k++) { const fl = look.flat && (k + seed) % look.flat === 0; doors.push(fl ? { at: k * 3 + 1.5 + (Q() - 0.5) * 0.3, w: 1.1 + Q() * 0.2, head: 2.15 + Q() * 0.1, fl } : { at: k * 3 + 1.5 + (Q() - 0.5) * 0.22, w: 1.2 + Q() * 0.3, head: 2.35 + Q() * 0.25, rise: 0.42 + Q() * 0.2, arch: 1, K: 18 }); slits.push({ at: k * 3 + 1.5, w: 0.4, sill: 1.75, head: 2.35, arch: 1 }); }
   for (const [c, ops, lo] of [[0, A ? doors : slits, 1], [L, A ? slits : doors, 0]]) G.wall('b', -0.45, D + 0.45, c - 0.5, c + 0.5, F, H + 0.4, { ops, col, ends: 1, in0: lo ? 1 : dim, in1: lo ? dim : 1 });
   for (let k = 0; k <= r.n; k++) {
     const b = k * 3, edge = k === 0 || k === r.n, ni = []; for (let s = 1.9; s < L - 1.2; s += 1.9) { if (k > 0) ni.push({ at: s, w: 0.62, sill: 0.95, head: 1.7, arch: 1, niche: 0.24, side: 0 }); }
@@ -28,9 +35,27 @@ export function vaultedRow(G, r, y, out, seed) {
     G.box(A ? L - 1.05 : 0.5, 0, b + 0.45, A ? L - 0.5 : 1.05, 0.45, b + 2.55, col.map((c) => c * 0.55));   // a plastered bench along the back
     jars(G, A ? L - 2 : 1.4, b + 0.85, 1 + Math.floor(R() * 4), R);
   }
-  for (const [a0, a1] of [[-0.56, -0.48], [L + 0.48, L + 0.56]]) { const o = a0 < 0 ? 0 : L; G.coping('b', -0.45, D + 0.45, o - 0.5, o + 0.5, H + 0.4, col); for (let b = 1.5 + 1.5; b < D; b += 3) G.box(a0 < 0 ? -0.95 : L + 0.45, H + 0.02, b - 0.07, a0 < 0 ? -0.45 : L + 0.95, H + 0.12, b + 0.07, [0.3, 0.2, 0.12], 'b'); }
+  for (const [a0, a1] of [[-0.56, -0.48], [L + 0.48, L + 0.56]]) { const o = a0 < 0 ? 0 : L; G.coping('b', -0.45, D + 0.45, o - 0.5, o + 0.5, H + 0.4, col); for (let b = 1.5 + 1.5; b < D; b += 3) G.box(a0 < 0 ? -0.95 : L + 0.45, H + 0.02, b - 0.07, a0 < 0 ? -0.45 : L + 0.95, H + 0.12, b + 0.07, [0.25, 0.195, 0.145], 'b'); }
   for (const b of [0, D]) G.coping('a', 0.5, L - 0.5, b - 0.45, b + 0.45, H + 0.4, col);
   G.flat(0.5, 0.45, L - 0.5, D - 0.45, H, col.map((c, i) => c * [0.88, 0.85, 0.8][i]));
+  // the street front: s from the wall's face outwards
+  const dir = A ? -1 : 1, F0 = A ? -0.5 : L + 0.5, out1 = (q0, q1) => (A ? [F0 - q1, F0 - q0] : [F0 + q0, F0 + q1]), B = (q0, y0, b0, q1, y1, b1, k, o) => { const [a0, a1] = out1(q0, q1); G.box(a0, y0, b0, a1, y1, b1, k, o); }, WOOD = [0.25, 0.195, 0.145], REED = [0.58, 0.49, 0.34];
+  for (const q of doors) if (q.fl) { B(-0.06, q.head, q.at - q.w / 2 - 0.28, 0.035, q.head + 0.17, q.at + q.w / 2 + 0.28, WOOD, 'b'); }
+  if (look.piers) for (let k = 0; k <= r.n; k++) { const b = Math.min(D + 0.2, Math.max(-0.2, k * 3)); B(-0.02, F, b - 0.24, 0.16, H + 0.12, b + 0.24, col); }
+  if (look.course) { B(-0.02, H - 0.06, -0.47, 0.09, H + 0.06, D + 0.47, col.map((v) => v * 1.03), 'b'); B(-0.02, H + 0.06, -0.47, 0.17, H + 0.16, D + 0.47, col.map((v) => v * 1.05), 'b'); }
+  for (const k of look.mats || []) {   // the mat: woven reed sagging between two poles, tied to the wall
+    const b0 = k * 3 + 0.25, b1 = b0 + 2.5, y0 = 2.92, y1 = 2.42, w = 1.7, n = 5, pt = (i, b) => { const t = i / n; return [F0 + dir * w * t, y0 + (y1 - y0) * t - 0.13 * Math.sin(Math.PI * t), b]; };
+    for (let j = 0; j < 26; j++) for (let i = 0, f = (j % 2 ? 0.74 : 0.98) + Q() * 0.16; i < n; i++) { const p = b0 + (b1 - b0) * j / 26, q = b0 + (b1 - b0) * (j + 1) / 26, cc = REED.map((v) => v * f); G.quad(pt(i, p), pt(i, q), pt(i + 1, q), pt(i + 1, p), [0, 1, 0], cc); G.quad(pt(i, p), pt(i, q), pt(i + 1, q), pt(i + 1, p), [0, -1, 0], cc.map((v) => v * 0.5)); }
+    for (const b of [b0 + 0.08, b1 - 0.08]) B(w - 0.06, -0.3, b - 0.035, w + 0.01, y1 + 0.03, b + 0.035, WOOD); B(w - 0.06, y1 - 0.05, b0 - 0.1, w + 0.02, y1 + 0.02, b1 + 0.1, WOOD, 'b');
+  }
+  // an upper chamber over some of the rooms, set back a little from the front, with small windows
+  if (look.up) {
+    const [k0, k1] = look.up, b0 = k0 * 3 - 0.3, b1 = k1 * 3 + 0.3, h2 = H + 2.4, a0 = A ? 0.35 : L * 0.3, a1 = A ? L * 0.7 : L - 0.35, win = (from, to, n) => Array.from({ length: n }, (_, i) => ({ at: from + (to - from) * (i + 0.5) / n, w: 0.55, sill: H + 1.05, head: H + 1.85, arch: 1 })), c2 = col.map((v) => v * 1.03);
+    G.wall('b', b0, b1, a0, a0 + 0.5, H - 0.02, h2 + 0.35, { ops: A ? win(b0, b1, Math.round((b1 - b0) / 2.2)) : [{ at: b0 + 1.4, w: 0.95, sill: H + 0.01, head: H + 1.95 }], col: c2, ends: 1, in1: dim }); G.wall('b', b0, b1, a1 - 0.5, a1, H - 0.02, h2 + 0.35, { ops: A ? [{ at: b0 + 1.4, w: 0.95, sill: H + 0.01, head: H + 1.95 }] : win(b0, b1, Math.round((b1 - b0) / 2.2)), col: c2, ends: 1, in0: dim });
+    for (const b of [b0, b1 - 0.5]) G.wall('a', a0 + 0.5, a1 - 0.5, b, b + 0.5, H - 0.02, h2 + 0.35, { ops: win(a0 + 0.5, a1 - 0.5, 1), col: c2, in0: b === b0 ? 1 : dim, in1: b === b0 ? dim : 1 });
+    G.flat(a0 + 0.5, b0 + 0.5, a1 - 0.5, b1 - 0.5, h2, col.map((v) => v * 0.86)); G.flat(a0 + 0.5, b0 + 0.5, a1 - 0.5, b1 - 0.5, h2 - 0.2, WOOD, false);
+    for (const q of [a0, a1 - 0.5]) G.coping('b', b0, b1, q, q + 0.5, h2 + 0.35, c2); for (const q of [b0, b1 - 0.5]) G.coping('a', a0 + 0.5, a1 - 0.5, q, q + 0.5, h2 + 0.35, c2);
+  }
   const c = Math.cos(r.phi), s = Math.sin(r.phi), a = A ? -0.62 : L + 0.62; for (let k = 0; k < r.n; k += 2) { const b = k * 3 + 0.35; out.lamps.push([r.u + a * c - b * s, y + 2, r.v + a * s + b * c, A ? -c : c, A ? -s : s]); }
   // one room of the row has a lamp burning inside, toward the back
   if (out.rooms) { const b = ((seed * 2 + 1) % r.n) * 3 + 1.5, q = A ? L * 0.55 : L * 0.45; out.rooms.push([r.u + q * c - b * s, y + 1.25, r.v + q * s + b * c]); }

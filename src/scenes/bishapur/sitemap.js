@@ -73,7 +73,7 @@ export const sitemap = {
     // ---- the rest of the city, not built yet
     { id: 'baths', name: { fa: 'حمام هشت‌ضلعی', en: 'Octagonal baths' }, kind: 'building', floor: 'g', built: false, poly: oct(-273, 236, 9) },
     { id: 'ne-gate', name: { fa: 'دروازهٔ شمال شرقی در بارو', en: 'NE gate, in the rampart' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('ne'), 7), goto: fly(585, 16, -262, 25, -0.25) },
-    { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور', en: 'Pedestal of the king\'s statue' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [6.2, null, 4.4], yaw: rad(305), pitch: 0.05 } },
+    { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور', en: 'Pedestal of the king\'s statue' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [-4.4, null, -4.4], yaw: rad(135), pitch: 0.08 } },
     // built in the complete state, but beyond the ground one can walk or fly over
     ...[['sw', 'south-gate', 'دروازهٔ جنوبی', 'South gate'], ['se', 'se-gate', 'دروازهٔ جنوب شرقی', 'SE gate'], ['nw', 'nw-gate', 'دروازهٔ شمال غربی', 'NW gate']].map(([k, id, fa, en]) => ({ id, name: { fa, en }, kind: 'gate', floor: 'g', built: false, poly: sq(gateAt(k), 7) })),
     { id: 'mosque', name: { fa: 'مسجد و مدرسهٔ جنوبی', en: 'Mosque and school, S' }, kind: 'building', floor: 'g', built: false, poly: [[-404, 536.1], [-326.3, 482.4], [-292.2, 531.7], [-369.9, 585.4]] },

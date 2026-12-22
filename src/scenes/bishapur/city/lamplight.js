@@ -15,6 +15,16 @@ export const uLamp = { value: Array.from({ length: LIGHTS }, () => new Vector4(0
 export const lampGLSL = `uniform vec4 uLamp[${LIGHTS}]; uniform float uLampOn;
   float lampLight(vec3 p, vec3 n) { float s = 0.0; for (int i = 0; i < ${LIGHTS}; i++) { vec3 d = uLamp[i].xyz - p; float q = dot(d, d); if (q < 25.0) { float w = 1.0 - q / 25.0; s += uLamp[i].w * sqrt(max(0.0, dot(n, d) / sqrt(q + 0.0001))) * w * w / (0.5 + q); } } return s; }`;
 
+// the same light on a stone of ../mats.js (the columns, their steps, the statue)
+export function litByLamps(m, k = 0.2) {
+  const base = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    base(sh, r); sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\n${lampGLSL}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n if (uLampOn > 0.01) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.5, 0.19) * (${k.toFixed(3)} * uLampOn * lampLight(vTP, normalize(vTN)));`);
+  };
+  m.customProgramCacheKey = () => key + '-lamps' + k; return m;
+}
 // at: [x, y, z, radius of the clay lamp] each; the flame stands on it, its halo six radii wide
 export function flames(at) {
   const m = new ShaderMaterial({ uniforms: { uLampOn }, transparent: true, depthWrite: false, blending: AdditiveBlending,

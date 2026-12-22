@@ -14,11 +14,14 @@ import {
   Object3D, Color, Uint32BufferAttribute, DoubleSide, Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { rng } from '../../tex.js';
 import { inStreet } from './dig.js';
 import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH, PPATCH, FINE } from './site.js';
 import { DEM } from './dem.js';
 import { STATE, inCity } from './outline.js';
+import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
 
+export const LEAFLIT = { value: new Color(0, 0, 0) };   // the light inside the crowns: through the leaves and off the ground, set by day and night
 export const WIND = { value: 0 };   // seconds; the scene's update() sets it
 
 const sat = (v) => Math.min(1, Math.max(0, v));
@@ -131,7 +134,7 @@ function terrainMaterial(groundTex, noise) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   if (STATE.complete) mat.userData.shade = { value: new Color(1, 1, 1) };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) sh.uniforms.uShade = mat.userData.shade;
+    sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) { sh.uniforms.uShade = mat.userData.shade; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn; }
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute vec3 aCol; attribute vec2 aRock; attribute float aBed;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;`)
@@ -143,7 +146,7 @@ function terrainMaterial(groundTex, noise) {
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        float tH;${STATE.complete ? '\nuniform vec3 uShade; float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
+        float tH;${STATE.complete ? '\n' + lampGLSL + '\nuniform vec3 uShade; float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
       .replace('#include <map_fragment>', `
         vec3 nW0 = normalize(vNW);
         float rock = vRock.x;
@@ -274,7 +277,8 @@ ${STATE.complete ? `
         diffuseColor.rgb = cF * vRock.y;`)
       // (complete) the shade on the bare earth keeps the earth's own brown: the sky's blue on it turned it green
       .replace('#include <lights_fragment_end>', STATE.complete ? `#include <lights_fragment_end>
-        { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.85 * (1.0 - rock)); }` : '#include <lights_fragment_end>')
+        { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.85 * (1.0 - rock)); }
+        if (uLampOn > 0.01 && vDist < 90.0) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.6, 0.2) * (1.1 * uLampOn * lampLight(vW, normalize(vNW)));   // the oil lamps' pools on the ground` : '#include <lights_fragment_end>')
       .replace('#include <normal_fragment_maps>', `
         {
           vec3 dpx = dFdx(vW), dpy = dFdy(vW);
@@ -285,7 +289,7 @@ ${STATE.complete ? `
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c3' : '');
+  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c4' : '');
   return mat;
 }
 
@@ -460,7 +464,7 @@ export function cover(rnd, stoneMaterial, free = null) {
   });
   out.push(fm);
   // ---- loose stones: rubble fallen from the walls, pale limestone, half sunk; in drifts
-  const stones = scatter(rnd, free ? 420 : 6000, 3.0, free ? 60 : 220, (x, z) => (free ? free(x, z, 0) : true) && fbm(x * 0.07 + 2, z * 0.07, 3) > 0.33 && (free || (pathDist(x, z) > 0.8 && !inStreet(x, z))));   // the street round the columns is swept (city part, dig.js)
+  const stones = scatter(rnd, free ? 260 : 6000, 3.0, free ? 60 : 220, (x, z) => (free ? free(x, z, 0) : true) && fbm(x * 0.07 + 2, z * 0.07, 3) > 0.33 && (free || (pathDist(x, z) > 0.8 && !inStreet(x, z))));   // the street round the columns is swept (city part, dig.js)
   // the near ones (within 30 m) get the triplanar limestone, the rest a plain matt stone (they are a few pixels)
   const sg = [rockGeo(rnd, 1), rockGeo(rnd, 1), rockGeo(rnd, 0), rockGeo(rnd, 0)];
   const nearS = stones.filter((p) => p[2] < 30), farS = stones.filter((p) => p[2] >= 30), half2 = Math.ceil(nearS.length / 2), half3 = Math.ceil(farS.length / 2);
@@ -469,9 +473,9 @@ export function cover(rnd, stoneMaterial, free = null) {
   sg.forEach((g, gi) => {
     const [list, mt] = sets[gi], im = new InstancedMesh(g, mt, list.length);
     list.forEach(([x, z, r], i) => {
-      const s = (0.06 + Math.pow(rnd(), 2.5) * 0.4) * (1 + r * 0.008) * (free ? 0.4 : 1);
+      const s = (0.06 + Math.pow(rnd(), 2.5) * 0.4) * (1 + r * 0.008) * (free ? 0.22 : 1);
       o.position.set(x, groundY(x, z) - s * 0.15, z); o.rotation.set((rnd() - 0.5) * 0.5, rnd() * 6.3, (rnd() - 0.5) * 0.5); o.scale.setScalar(s); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
-      cl.setRGB(1, 0.97, 0.92).multiplyScalar(0.62 + rnd() * 0.45); im.setColorAt(i, cl);
+      cl.setRGB(1, 0.97, 0.92).multiplyScalar(0.62 + rnd() * 0.45); if (free) cl.setRGB(1.25, 1.02, 0.76).multiplyScalar(0.9 + (i % 7) * 0.07); im.setColorAt(i, cl);
     });
     im.castShadow = gi < 2; im.receiveShadow = true; out.push(im);
   });
@@ -505,6 +509,16 @@ export function crownGeo(rnd, blobs, spreadX, spreadY, flat, detail) {
   g.setAttribute('normal', new Float32BufferAttribute(nor, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3));
   return g;
 }
+// loose sprays of leaves standing out of a crown, both faces (its edge is then never a smooth ball's)
+function sprayGeo(crown, rnd, n) {
+  const p = crown.attributes.position, q = crown.attributes.normal, P = [], N = [], C = [];
+  for (let i = 0; i < n; i++) {
+    const j = Math.floor(rnd() * p.count), v = [q.getX(j), q.getY(j), q.getZ(j)], c = [p.getX(j) + v[0] * 0.05, p.getY(j) + v[1] * 0.05, p.getZ(j) + v[2] * 0.05]; if (v[1] < -0.35) continue;
+    const s = 0.1 + rnd() * 0.12, t = [rnd() - 0.5, rnd() - 0.5, rnd() - 0.5], at = (a, b) => c.map((x, k) => x + (v[k] * a + t[k] * b) * s * 2), tri = [at(-0.3, -0.7), at(-0.3, 0.7), at(1, 0.15 - rnd() * 0.3)], k = 0.85 + rnd() * 0.45;
+    for (const f of [[0, 1, 2], [0, 2, 1]]) for (const e of f) { P.push(...tri[e]); N.push(...v); C.push(k, k, k); }
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); return g;
+}
 export function trunkGeo(rnd, stems) {
   const parts = [];
   for (let i = 0; i < stems; i++) {
@@ -514,24 +528,26 @@ export function trunkGeo(rnd, stems) {
   }
   return mergeGeometries(parts);
 }
-export function leafMat(leaf) {
+export function leafMat(leaf, torn = 0) {   // torn: how far the crown's edge is broken into sprays with sky between them
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, vertexColors: true, map: leaf });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uWind = WIND;
+    sh.uniforms.uWind = WIND; sh.uniforms.uLeafLit = LEAFLIT;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; varying vec3 vLP; varying vec3 vLN;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
         vec3 rootW = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
         float sw = sin(uWind * 1.3 + rootW.x * 0.07 + rootW.z * 0.05) * 0.04 * max(0.0, position.y);
         transformed.x += sw; transformed.z += sw * 0.4;
         vLP = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz; vLN = normal;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP; varying vec3 vLN;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uLeafLit; varying vec3 vLP; varying vec3 vLN;')
+      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.indirectDiffuse += diffuseColor.rgb * uLeafLit;')
       .replace('#include <map_fragment>', `
         vec3 bw = abs(vLN); bw = pow(bw, vec3(3.0)); bw /= bw.x + bw.y + bw.z;
         vec3 lp = vLP * 0.7;
         vec3 lf = texture2D(map, lp.zy).rgb * bw.x + texture2D(map, lp.xz).rgb * bw.y + texture2D(map, lp.xy).rgb * bw.z;
-        diffuseColor.rgb *= lf * 1.5;`);
+        diffuseColor.rgb *= lf * 1.5;${torn ? `
+        { float rim = abs(dot(normalize(vNormal), normalize(vViewPosition))); vec2 e = vLP.xy * 0.23 + vLP.zy * 0.19; if (rim < ${torn.toFixed(2)} && texture2D(map, e).g < 0.62 - rim * 0.5) discard; }` : ''}`);
   };
-  m.customProgramCacheKey = () => 'bsp-leaf';
+  m.customProgramCacheKey = () => 'bsp-leaf2-' + torn;
   return m;
 }
 
@@ -585,31 +601,34 @@ export function trees(rnd, leaf) {
     add(x, z, 4 + rnd() * 3, 2.2 + rnd() * 1.2, 3);
   }
   const KIND = [
-    { blobs: 7, sx: 0.9, sy: 0.5, flat: 0.75, stems: 3, col: new Color(0.15, 0.19, 0.085) },   // Christ's thorn: dense, dark, rounded
-    { blobs: 6, sx: 1.0, sy: 0.4, flat: 0.6, stems: 2, col: new Color(0.19, 0.235, 0.1) },    // almond: lighter, more open
-    { blobs: 6, sx: 0.8, sy: 1.0, flat: 1.0, stems: 1, col: new Color(0.13, 0.19, 0.07) },    // river trees: tall
-    { blobs: 3, sx: 0.7, sy: 0.4, flat: 0.8, stems: 1, col: new Color(0.07, 0.10, 0.035) },     // orchards
-    { blobs: 5, sx: 0.9, sy: 0.3, flat: 0.55, stems: 1, col: new Color(0.3, 0.31, 0.17) },     // low shrubs on the field
-    { blobs: 4, sx: 0.9, sy: 0.45, flat: 0.75, stems: 2, col: new Color(0.17, 0.2, 0.1) },    // scrub at the mountains' foot (far)
-    { blobs: 3, sx: 0.8, sy: 0.3, flat: 0.6, stems: 1, col: new Color(0.29, 0.31, 0.16) },      // far field shrubs
+    { blobs: 7, sx: 0.9, sy: 0.5, flat: 0.75, stems: 3, col: new Color(0.23, 0.24, 0.125) },   // Christ's thorn: dense, dark, rounded
+    { blobs: 6, sx: 1.0, sy: 0.4, flat: 0.6, stems: 2, col: new Color(0.29, 0.285, 0.16) },    // almond: lighter, more open
+    { blobs: 6, sx: 0.8, sy: 1.0, flat: 1.0, stems: 1, col: new Color(0.2, 0.235, 0.11) },    // river trees: tall
+    { blobs: 3, sx: 0.7, sy: 0.4, flat: 0.8, stems: 1, col: new Color(0.14, 0.165, 0.08) },     // orchards
+    { blobs: 5, sx: 0.9, sy: 0.3, flat: 0.55, stems: 1, col: new Color(0.36, 0.355, 0.19) },     // low shrubs on the field
+    { blobs: 4, sx: 0.9, sy: 0.45, flat: 0.75, stems: 2, col: new Color(0.285, 0.285, 0.155) },    // scrub at the mountains' foot (far)
+    { blobs: 3, sx: 0.8, sy: 0.3, flat: 0.6, stems: 1, col: new Color(0.36, 0.35, 0.19) },      // far field shrubs
   ];
-  const lm = leafMat(leaf), tm = new MeshStandardMaterial({ color: 0x3b3128, roughness: 1 });
+  const lm = leafMat(leaf, 0.42), RV = rng(4471), tm = new MeshStandardMaterial({ color: 0x3b3128, roughness: 1 });
   const out = [], o = new Object3D(), cl = new Color();
   KIND.forEach((K, ki) => {
     const items = list.filter((t) => t.kind === ki); if (!items.length) return;
-    const cg = crownGeo(rnd, K.blobs, K.sx, K.sy, K.flat, ki < 2 || ki === 4 ? 2 : ki === 6 ? 0 : 1), tg = trunkGeo(rnd, K.stems);
-    const crowns = new InstancedMesh(cg, lm, items.length), trunks = new InstancedMesh(tg, tm, items.length);
+    // three crowns of each kind, no two alike in outline (the first from the main stream, so all that follows stays where it was), with loose sprays standing out of them
+    const det = ki < 2 || ki === 4 ? 2 : ki === 6 ? 0 : 1, sprays = [170, 150, 90, 30, 110, 26, 14][ki], tg = [crownGeo(rnd, K.blobs, K.sx, K.sy, K.flat, det), trunkGeo(rnd, K.stems)];
+    const cgs = [tg[0], crownGeo(RV, K.blobs - 1, K.sx * 1.15, K.sy * 1.3, K.flat * 1.25, det), crownGeo(RV, K.blobs + 1, K.sx * 0.8, K.sy * 1.7, K.flat * 1.1, det)].map((g) => mergeGeometries([g, sprayGeo(g, RV, sprays)]));
+    const lists = [[], [], []], trunks = new InstancedMesh(tg[1], tm, items.length);
     items.forEach((t, i) => {
       const yaw = rnd() * 6.3, trunkH = t.h - t.r * (ki === 2 ? 1.6 : 0.9);
       o.position.set(t.x, t.y - 0.1, t.z); o.rotation.set(0, yaw, 0); o.scale.set(1 + t.r * 0.25, ki >= 4 ? 0.05 : Math.max(0.6, trunkH), 1 + t.r * 0.25); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix);
-      // field and foot trees: broad, flat, irregular crowns low on short trunks (b010: konar), not balls on sticks
+      // field and foot trees: broad, irregular crowns low on short trunks (b010: konar), not balls on sticks
       const wide = ki === 0 || ki === 1 || ki === 5 ? 1.3 + rnd() * 0.3 : 1, flat = ki === 0 || ki === 1 || ki === 5 ? 0.8 + rnd() * 0.35 : ki === 4 || ki === 6 ? 0.9 + rnd() * 0.9 : 1;
-      o.position.set(t.x, ki === 4 || ki === 6 ? t.y + t.r * 0.12 : t.y + t.h - t.r * (ki === 2 ? 1.0 : 0.65 * flat), t.z); o.scale.set(t.r * wide, t.r * flat, t.r * wide * (0.75 + rnd() * 0.4)); o.updateMatrix(); crowns.setMatrixAt(i, o.matrix);
-      cl.copy(K.col).multiplyScalar(0.8 + rnd() * 0.4); crowns.setColorAt(i, cl);
+      o.position.set(t.x, ki === 4 || ki === 6 ? t.y + t.r * 0.12 : t.y + t.h - t.r * (ki === 2 ? 1.0 : 0.65 * flat), t.z); o.scale.set(t.r * wide, t.r * flat, t.r * wide * (0.75 + rnd() * 0.4)); o.updateMatrix();
+      cl.copy(K.col).multiplyScalar(0.8 + rnd() * 0.4); const h = RV() - 0.5, v = RV(); cl.r *= 1 + h * 0.34; cl.b *= 1 - h * 0.3; cl.multiplyScalar(0.85 + v * v * 0.5);   // from grey-green to straw-olive, a few pale ones
+      lists[Math.floor(RV() * 3)].push([o.matrix.clone(), cl.clone()]);
     });
-    crowns.castShadow = trunks.castShadow = ki < 2 || ki === 4;
-    if (ki >= 5) trunks.visible = ki === 5; crowns.receiveShadow = true;
-    out.push(crowns, trunks);
+    const crowns = lists.map((L, v) => { const im = new InstancedMesh(cgs[v], lm, Math.max(1, L.length)); im.count = L.length; L.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.castShadow = ki < 2 || ki === 4; im.receiveShadow = true; return im; });
+    trunks.castShadow = ki < 2 || ki === 4; if (ki >= 5) trunks.visible = ki === 5;
+    out.push(...crowns, trunks);
   });
   return out;
 }

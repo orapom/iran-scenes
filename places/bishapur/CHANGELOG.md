@@ -4,6 +4,27 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state of the columns and the city, pass 2
+- **The king's statue** (complete; new `statue.js`, `sculta/gen-statue.mjs`, `sculta/statue-mesh.js`): Shapur I on the central pedestal, 3.0 m with the globe of his crown. **Conjectural:** the
+  inscription says a statue of the king stood there, nothing of it was found; its look follows the one surviving round statue of him, in his cave. Its size, stone and the way it faces
+  (out between the columns to the open square) are assumed. From the opening view the S column hides nearly all of it: the pedestal lies exactly behind that column from there.
+- **Platform and steps** (`columns.js`, new `ashlar-material.js`): separate jointed blocks with sharp dark joints and worn arrises; today a dark crust, pits and rain streaks drawn per pixel,
+  heaviest on the platform. Before, the damage was sampled too coarsely and blurred into cloudy patches; it also marked the undamaged stones of the complete state.
+- **Trees of the valley** (`landscape.js`): olive and grey-green instead of nearly black, three crowns of each kind, torn edges and loose sprays, light through the leaves; the
+  complete city's garden trees share the leaves.
+- **The rows round the square** (`city/vaulted-row.js`): each its own height; arched doors and doors under a timber lintel, reed mats on poles, engaged piers, a band under the parapet, two upper
+  chambers. More houses with an upper room behind them; the line to the palace and the gorge stays open. Only the rooms' plan is dug; all of this is assumed.
+- **Goods by the doors** (new `city/street-goods.js`): jars, baskets, sacks, benches (assumed). The square's pebbles are small and earth coloured.
+- **Night:** the oil lamps now light the ground, the steps, the columns and the statue too (`city/lamplight.js`); in today's state the ruins and the mountains keep their shapes in the moonlight, on a phone as well.
+- **Site map:** the pedestal's jump now stands before the statue's face.
+- Tested: 31 of 31 vaulted rooms and 19 of 20 houses reached on foot, 40 of 40 map jumps in both states; console clean; day and night on desktop, phone by night (both states) and by day (complete).
+- **Reviewed by:** Codex (gpt-6.3-astra, 2026-12-22 14:04, `reviews/2026-12-22-codex.md`: realism 5, accuracy 6.5) on the version before; its findings 1, 3, 4, 5 and 8 were worked on here. The
+  result was compared with the photos by the builder only.
+- **Left:** Codex's findings 2 (mountains), 6 (rubble masonry of the ruins) and 7 (carving of the capital, damage of the shafts); no people (the shared library has no Sasanian dress), animals or
+  wells; the statue's folds and curls coarse from 1-2 m; far houses still plain.
+- **Frame time:** over the budget. 7% more triangles than before in both states (today 4.29 million, complete 3.03 million). Old and new alternated on a very busy machine: medians
+  54.5 and 55.1 ms today, 54.1 and 51.9 ms complete, lowest 28-30 ms old, 42-43 ms new; a later single run of the complete state gave 15.6 ms. No firm conclusion on the cost: measure on a quiet machine.
+
 ## 2026-12-22: the complete state at night, short slot 3
 - **Oil lamps** (new `city/lamplight.js`; `city/plaster-material.js`, `city/house.js`, `city/vaulted-row.js`, `city/complete.js`): a small warm flame over each clay lamp instead of a
   plain white dot, and a soft warm light on the plaster round it that falls off with distance. It is worked out in the walls' shader for the 12 lamps nearest a point 16 m before the eye;

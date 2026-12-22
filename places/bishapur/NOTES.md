@@ -152,8 +152,26 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 | House type | rooms round a court, flat roof, some with an iwan; 1 storey ~3.4-4.3 m, some with an upper room | D; the published city view b003 was looked at only |
 | Left out | the first two rooms of the inner SW row (they would hide the monument from the set view) | scene choice |
 
+- **Fronts of the vaulted rows** (pass 2): heights 3.1-3.85 m, lintels, reed mats, piers, upper chambers and the goods before the doors are all D; only the rooms' plan is B.
 - **No statue base on the capitals.** One encyclopaedia summary puts the statue on a column; the gazetteer's reading of the inscription (columns flanking the statue) and the third pedestal agree with each other, so they are followed.
 - **Wall line on the river side** follows the scene's own river, which runs up to ~90 m S of the real bend; to be mended with the landscape.
+
+## The king's statue
+Complete state only. **Conjectural:** that a statue of the king stood between the columns is known from the inscription (Iran Gazetteer, A); nothing of it was found, and no source read here
+describes it. It is modelled after the colossal statue of Shapur I in his cave ~6 km off, dated to the 260s.
+
+| Fact of the cave statue | Value | Source |
+|---|---|---|
+| Height, shoulders | 6.7 m; over 2 m | https://en.wikipedia.org/wiki/Colossal_statue_of_Shapur_I |
+| Crown | battlemented, wide diadem below, two ribbons down the back to the waist, widening, with ~20 cross furrows; on top a metal globe ~1.5 m high, 1 m wide (from a borehole) | the same; b065, b092 |
+| Hair | four rows of waved strands a side, the top one rolled up like a snail | the same; b065 |
+| Dress | thin tight upper garment with flame-like folds, a belt, a loose sword belt, fluted trousers to the ground, round-toed shoes with broad laces, the left foot a little ahead | the same; b099, b131 |
+| Jewels | necklace, earrings of large pearls, an armlet on the right wrist | the same |
+| Hands | the right at the waist; the left, lost, probably on the sword | the same; b063 |
+| Beard | short and full, moustache; no ring seen | b065, b092 |
+
+- **In the scene:** the same proportions at 2.5 m to the crown's rim, 3.0 m with the globe, chosen to fit the pedestal's ~1.1 x 1.0 m block (D). Limestone throughout, the globe too (D).
+- **Facing** NW, out between the columns: the vaulted rooms stand ~3 m behind it on the SE, the open square lies NW (D).
 
 ## Colours
 | Fact | Value | Source |

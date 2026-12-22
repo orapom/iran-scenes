@@ -6,16 +6,18 @@
 // worn Corinthian capital; the S column's capital is a broken lump overhanging to one side. In front of the pair, in the
 // middle of the platform's SE side, a lower pedestal (b070, b041): the inscription says the columns flanked a statue of the
 // king. Two states from one geometry: 'complete' the same stones whole (W: how much of the weathering shows), with the
-// capitals as carved (sculta/gen-whole.mjs); the statue itself is lost and its look unknown, so its pedestal stays empty. The carved and broken
+// capitals as carved (sculta/gen-whole.mjs) and, on the pedestal, a conjectural statue of the king (statue.js: nothing of it was found). The carved and broken
 // stone (capitals, bases) is modelled in sculta (./sculta/); the blocks and the drums are built here with their
 // chipped edges, pits, eroded pockets and slightly shifted drums (the kink in b041, b106).
 import { Group, Mesh, MeshStandardMaterial, BoxGeometry, LatheGeometry, Vector2, BufferAttribute, BufferGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadSculta, loadWhole, hasWhole, scultaGeometry } from './sculta/load.js';
+import { kingStatue } from './statue.js';
+import { loadStatue } from './sculta/load.js';
 import { groundY } from './site.js';
 
 // opened in the complete state: its capitals are fetched along with the rest, so they are usually there for the first frame
-if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search)) loadWhole().catch(() => {});
+if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search)) { loadWhole().catch(() => {}); loadStatue().catch(() => {}); }
 await loadSculta();
 
 export const meta = {
@@ -45,8 +47,10 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 16807) % 2
 // a dressed block, weathered: corners and edges rounded away by a varying amount (chips), faces eroded by a few cm;
 // vertex colour: the block's own tone, darker low down and in the hollows, a grey crust on the top
 function block(w, h, d, seed, o = {}) {
-  const sx = Math.max(2, Math.round(w / 0.12)), sy = Math.max(2, Math.round(h / 0.12)), sz = Math.max(2, Math.round(d / 0.12));
-  const g = new BoxGeometry(w, h, d, sx, sy, sz), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
+  const fine = o.fine ? 4 : 0, sx = Math.max(2, Math.round(w / 0.12)) + fine, sy = Math.max(2, Math.round(h / 0.12)) + fine, sz = Math.max(2, Math.round(d / 0.12)) + fine;
+  const g = new BoxGeometry(w, h, d, sx, sy, sz), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3), fn = g.attributes.normal.array.slice();
+  // fine: two rows of points close to every arris (1.4 and 4.5 cm in), so that the worn edge and the joint's shadow are sharp
+  if (fine) { const at = (v, L, s) => { const i = Math.round((v / L + 0.5) * s), e = [0, 0.014, 0.045]; return i < 3 ? -L / 2 + e[i] : i > s - 3 ? L / 2 - e[s - i] : -L / 2 + 0.045 + (L - 0.09) * (i - 2) / (s - 4); }; for (let i = 0; i < n; i++) p.setXYZ(i, at(p.getX(i), w, sx), at(p.getY(i), h, sy), at(p.getZ(i), d, sz)); }
   const r = rng(seed * 7 + 3), tone = (o.tone ?? 1) * (0.98 + r() * 0.24), warm = r() * 0.05, hx = w / 2, hy = h / 2, hz = d / 2, off = seed * 3.7;
   const chip = (o.chip ?? 0.035) * (W < 1 ? 0.35 : 1);
   for (let i = 0; i < n; i++) {
@@ -61,7 +65,8 @@ function block(w, h, d, seed, o = {}) {
     const edge = ((Math.abs(x) > hx - R) + (Math.abs(y) > hy - R) + (Math.abs(z) > hz - R)) >= 2 ? 1 : 0;   // on an edge: the joint's shadow
     let k = tone * (0.84 + 0.18 * low) * (1 - 0.2 * cav) * (1 - 0.12 * edge);   // the foot of each block darker (splash, damp), the hollows and joints dark
     const grey = W * (0.45 + top * 0.35) * Math.max(0, fbm3(x * 3 + off, y * 3, z * 3, 3) - 0.3) * 2.2, lich = W * Math.max(0, vnoise(x * 9 - off, y * 9, z * 9) - 0.7) * 3.3;
-    const pore = Math.pow(vnoise(x * 30 + off, y * 30, z * 30), 7) * 1.8;   // dark pores
+    const pore = W * Math.pow(vnoise(x * 30 + off, y * 30, z * 30), 7) * 1.8;   // dark pores
+    if (fine) { const a = Math.abs(fn[i * 3]) > 0.5 ? (fn[i * 3] > 0 ? 1 : 0) : Math.abs(fn[i * 3 + 2]) > 0.5 ? (fn[i * 3 + 2] > 0 ? 3 : 2) : -1; if (a >= 0 && o.joint?.[a]) k *= W < 1 ? 0.5 : 0.3; }   // a face inside a joint
     k *= (1 - lich * 0.35) * (1 - 0.16 * grey) * (1 - Math.min(0.5, pore));
     col[i * 3] = k * (1 + warm) * (1 - grey * 0.24); col[i * 3 + 1] = k * (1 - grey * 0.15); col[i * 3 + 2] = k * (1 - warm * 0.6 - grey * 0.02);
   }
@@ -73,19 +78,19 @@ const placed = (g, x, y, z, ry = 0, rx = 0, rz = 0) => { g.rotateX(rx); g.rotate
 
 // a course of blocks filling a w x d rectangle (rows along x), its top at y0 + h; rows of ~rowD deep, blocks of
 // random length; `skip(row, col)` leaves a block out (for the S column's displaced block)
-function course(list, w, d, h, y0, cx, cz, seed, o = {}) {
-  const r = rng(seed), rows = Math.max(1, Math.round(d / (o.rowD ?? 0.66))), rd = d / rows, gap = W < 1 ? 0.012 : 0.03;
+function laid(list, w, d, h, y0, cx, cz, seed, o = {}) {
+  const r = rng(seed), rows = Math.max(1, Math.round(d / (o.rowD ?? 0.66))), rd = d / rows, gap = W < 1 ? 0.007 : 0.024;
   for (let j = 0; j < rows; j++) {
     let x = -w / 2; const z = -d / 2 + rd * (j + 0.5);
-    let c = 0;
+    let c = 0; const inner = (a, b) => ({ ...o, joint: [a > -w / 2 + 0.01, b < w / 2 - 0.01, j > 0, j < rows - 1] });
     while (x < w / 2 - 0.05) {
       let L = (o.lenLo ?? 0.6) + r() * (o.lenHi ?? 0.35); if (w / 2 - (x + L) < 0.35) L = w / 2 - x;
       const sk = W === 1 && o.skip && o.skip(j, c, rows);
       const bx = cx + x + L / 2, bz = cz + z;
-      if (sk) list.push(placed(block(L - gap, h - 0.006, rd - gap, Math.floor(r() * 1e6), o), bx + sk[0], y0 + h / 2 + sk[1], bz + sk[2], sk[3], sk[4], sk[5]));
+      if (sk) list.push(placed(block(L - gap, h - 0.006, rd - gap, Math.floor(r() * 1e6), { ...o, joint: null }), bx + sk[0], y0 + h / 2 + sk[1], bz + sk[2], sk[3], sk[4], sk[5]));
       else {   // set a little out of true: sunk or lifted by a cm or two, tilted, turned (b070, b041)
         const sink = (r() - 0.6) * (o.sink ?? 0.03) * W;
-        list.push(placed(block(L - gap, h - 0.006 + (r() - 0.5) * 0.02 * W, rd - gap, Math.floor(r() * 1e6), o), bx + (r() - 0.5) * 0.015 * W, y0 + h / 2 + sink, bz + (r() - 0.5) * 0.015 * W, (r() - 0.5) * 0.02 * W, (r() - 0.5) * 0.014 * W, (r() - 0.5) * 0.014 * W));
+        list.push(placed(block(L - gap, h - 0.006 + (r() - 0.5) * 0.02 * W, rd - gap, Math.floor(r() * 1e6), inner(x, x + L)), bx + (r() - 0.5) * 0.015 * W, y0 + h / 2 + sink, bz + (r() - 0.5) * 0.015 * W, (r() - 0.5) * 0.02 * W, (r() - 0.5) * 0.014 * W, (r() - 0.5) * 0.014 * W));
       }
       x += L; c++;
     }
@@ -140,7 +145,7 @@ function shaft(drums, seed, kink, open, hc, losses = [], bands = []) {
       const pale = W * Math.max(0, fbm3(ux * 1.6 + off, Y * 0.45, uz * 1.6 - off, 3) - 0.52) * 3;   // fresh pale breaks in big patches
       const streak = W * Math.max(0, vnoise(ux * 7 - off, Y * 0.12, uz * 7) - 0.62) * 2.6;           // dark vertical streaks (rain runs)
       let k = (1.12 + 0.12 * pale) * (1 - 0.18 * streak) * (1 - 0.45 * crk) - 0.42 * Math.min(1, d / 0.035) - 0.2 * low - (e < 0.008 ? 0.14 : 0);
-      const pore = W * Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9;   // dark pores and holes
+      const pore = W * Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9 * (0.25 + 0.75 * W);   // dark pores and holes
       k *= 1 - Math.min(0.4, pore);
       // big zones: ochre-orange (iron-stained, the sunlit faces of b041, b070) and cool grey (lichen crust) along the shaft
       const ochre = W * Math.max(0, fbm3(ux * 1.1 + off, Y * 0.32, uz * 1.1 + off, 3) - 0.45) * 2.4, greyZ = W * Math.max(0, fbm3(ux * 1.3 - off, Y * 0.4 + 7, uz * 1.3, 3) - 0.55) * 2.6;
@@ -193,6 +198,7 @@ function broken(g, turn) {   // turn: how far the capital is turned from the wor
 
 export function columns(mat, matBlocks, era = 'today') {
   const complete = era === 'complete'; W = complete ? 0.1 : 1;
+  const course = (l, w, d, h, y, cx, cz, seed, o) => laid(l, w, d, h, y, cx, cz, seed, { ...o, fine: true });
   const G = new Group(), C = Math.cos(PAIR.axis), S = Math.sin(PAIR.axis);
   // local frame: u along the pair (+u to the NE), v across; world x = u*C + v*S, z = -u*S + v*C (rotation.y = axis)
   const blocks = [];
@@ -216,6 +222,7 @@ export function columns(mat, matBlocks, era = 'today') {
     blocks.push(placed(block(0.56, 0.54, 0.98, 77, { chip: 0.07 }), -0.3, H.plat + 0.23, 2.4, 0.03, 0.02, 0.05), placed(block(0.53, 0.5, 0.96, 79, { chip: 0.08 }), 0.29, H.plat + 0.2, 2.42, -0.05, -0.02, -0.06));
     blocks.push(placed(block(0.62, 0.4, 0.5, 78, { chip: 0.06 }), -1.42, H.plat + 0.26, 1.72, 0.3, 0.32, 0.05), placed(block(0.62, 0.44, 0.46, 80, { chip: 0.06 }), 1.62, 0.17, 2.15, 0.5, 0.12, -0.16));
   }
+  if (complete) { const st = kingStatue(mat, () => G.userData.onready?.()); st.position.set(2.4 * S, H.plat + 0.52, 2.4 * C); st.rotation.y = PAIR.axis + Math.PI; G.add(st); }   // on the pedestal, looking out between the columns to the open square (NW): SE of it the vaulted rooms stand 3 m off
   const bg = mergeGeometries(blocks);
   const B = new Mesh(bg, matBlocks); B.rotation.y = PAIR.axis; G.add(B);
 

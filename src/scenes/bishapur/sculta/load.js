@@ -13,6 +13,9 @@ export async function loadTempleSculta() { if (!TPARTS) { TPARTS = (await import
 // the columns' capital and base before any damage (whole-mesh.js, from whole.sculta): the complete state only
 export async function loadWhole() { const m = await import('./whole-mesh.js'); await loadSculta(); if (!PARTS.capW) Object.assign(PARTS, m.PARTS); return PARTS; }
 export const hasWhole = () => !!PARTS?.capW;
+// the king's statue (statue-mesh.js, from gen-statue.mjs): the complete state only
+export async function loadStatue() { const m = await import('./statue-mesh.js'); await loadSculta(); if (!PARTS.statue) Object.assign(PARTS, m.PARTS); return PARTS; }
+export const hasStatue = () => !!PARTS?.statue;
 
 function unvarint(s, n) {
   const b = atob(s), out = new Int32Array(n); let k = 0, v = 0, sh = 1;

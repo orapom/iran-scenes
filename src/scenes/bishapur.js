@@ -10,13 +10,14 @@ import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Mes
 import { CAM as C0, groundY, TPATCH, PPATCH, FINE, PALACE, GRID } from './bishapur/site.js';
 import { stoneDetail, groundDetail, noiseTex, leafTex } from './bishapur/tex.js';
 import { stoneMat } from './bishapur/mats.js';
-import { land, river, trees, cover, fineGround, WIND } from './bishapur/landscape.js';
+import { land, river, trees, cover, fineGround, WIND, LEAFLIT } from './bishapur/landscape.js';
+import { ashlarMat } from './bishapur/ashlar-material.js';
 import { columns } from './bishapur/columns.js';
 import { city } from './bishapur/city.js';
 import { completeCity } from './bishapur/city/complete.js';
 import { free } from './bishapur/city/plan.js';
 import { townPlaster } from './bishapur/city/plaster-material.js';
-import { flames, lampPicker, uLampOn } from './bishapur/city/lamplight.js';
+import { flames, lampPicker, uLampOn, litByLamps } from './bishapur/city/lamplight.js';
 import { STATE } from './bishapur/outline.js';
 import { temple } from './bishapur/temple.js';
 import { palace } from './bishapur/palace.js';
@@ -52,7 +53,7 @@ function build(ctx) {
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
   const colStone = stoneMat(stone, '#f3e6d0', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true, bounce: true });
-  const colBase = stoneMat(stone, '#e9e0d0', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true, bounce: true });
+  const colBase = ashlarMat(stone, noise, whole ? 0.15 : 1);
   // (the temple's blocks carry their own tones in vertex colours)
   const ashlar = stoneMat(stone, '#f2f0eb', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
   // the palace: its face stones, its gypsum (floors, coats, the complete state's walls), the painted stucco
@@ -61,6 +62,7 @@ function build(ctx) {
   const plaster = stoneMat(stone, '#f7f3ec', { scale: 0.7, roughness: 0.95, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true });
   const coat = era === 'complete' ? null : coatMat(stone);
   const paint = stoneMat(stone, '#f6f2ea', { scale: 1.3, roughness: 0.92, amp: 0.3, bump: 0.1, vertexColors: true, bounce: true });
+  if (whole) { litByLamps(colStone); litByLamps(colBase); }
   const COL = columns(colStone, colBase, era); scene.add(COL); mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
@@ -111,7 +113,7 @@ function build(ctx) {
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
-    shadeNight: new Color(7.0, 10.2, 22.5),
+    shadeNight: new Color(7.0, 10.2, 22.5), leafDay: new Color(0.3, 0.25, 0.2), leafNight: new Color(0.012, 0.016, 0.034),
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
     haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
     bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.1, 0.125, 0.18), palDay: new Color(0.56, 0.52, 0.475), palNight: new Color(0.11, 0.135, 0.19),
@@ -151,8 +153,9 @@ function build(ctx) {
       const { hemi, back, key } = lights;
       sun.color.copy(K.sunCol); sun.intensity = MathUtils.lerp(3.4, 1.5, night);
       hemi.color.copy(K.skyDay).lerp(K.skyNight, night); hemi.groundColor.copy(K.gDay).lerp(K.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.25, 0.8, night);
+      hemi.intensity = MathUtils.lerp(1.25, whole ? 0.8 : 1.7, night);   // (the ruins and the mountains keep their shapes under the moon: on a phone they were lost)
       back.intensity = 0; key.intensity = 0;
+      LEAFLIT.value.copy(K.leafDay).lerp(K.leafNight, night);
       TURF.userData.mat.userData.night.value = night; if (floorM.userData.night) floorM.userData.night.value = night; lampM.emissiveIntensity = whole ? 0 : night * 2.2; if (whole) { uLampOn.value = night; FLAMES.visible = night > 0.02; } P.userData.applyColors(col, night);
       // the columns' shade side is lit by the bright ground round them (b010, b041: warm buff even out of the sun)
       // (the palace's paler ground throws back a greyer light; by night its stones keep their shapes)
@@ -161,7 +164,7 @@ function build(ctx) {
       if (townM) townM.userData.bounce.value.copy(K.palDay).multiplyScalar(0.8).lerp(K.palNight, night).multiplyScalar(1 - 0.3 * night);
       if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(K.shadeNight, night);
       for (const m of [colStone, colBase, ashlar]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
-      rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.02 * night);
+      rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);
     },
   };
 }
