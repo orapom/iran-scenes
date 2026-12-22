@@ -78,14 +78,22 @@ function build(ctx) {
   sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.05;
   sun.position.copy(sunDir).multiplyScalar(400); sun.target.position.set(0, 0, 0);
   scene.add(sun, sun.target);
+  // The sky draws the sun low enough to be seen in the opening view (13 degrees up by default); from there the ring would
+  // shade the whole mataf. So the light comes from the drawn sun's side but from the height the sun really has at that hour.
+  const aim = new DirectionalLight(), AL = { real: 0, d: new Vector3() }; aim.position.copy(sun.position);
+  const aimSun = () => {
+    const d = AL.d.copy(aim.position).sub(aim.target.position).normalize(), h = Math.hypot(d.x, d.z) || 1e-6, up = Math.max(Math.asin(d.y), Math.min(AL.real, 1.2));
+    d.set(d.x / h * Math.cos(up), Math.sin(up), d.z / h * Math.cos(up)); sun.position.copy(sun.target.position).addScaledVector(d, 400);
+  };
   let shadowFrames = 0;
 
   if (/[?&]debug=1/.test(location.search)) window.__mah = { scene, root, M, sun, buildMs: Math.round(performance.now() - t0), CAM, HEADING };
+  const WHITE = new Color(1, 1, 1);
   const C2 = { haze: new Color(), hazeDay: new Color('#d9d4c8'), hazeNight: new Color('#141824') };
   let lastSun = new Vector3();
   return {
     camera: CAM,
-    sky: { heading: HEADING, light: sun, lim: 3, bortle: 5.8 }   /* the eye is set for the floodlit marble, so the city's glow above it is nearly black, as in every night photo */,
+    sky: { heading: HEADING, light: aim, lim: 3, bortle: 5.8 }   /* the eye is set for the floodlit marble, so the city's glow above it is nearly black, as in every night photo */,
     flock: { yMin: 40, yMax: 90, zMin: -160, zMax: -60 },
     update(t, dt, camera) {
       // the pilgrims round a visitor walking on the mataf: the library's people take over from the cheap far crowd
@@ -102,6 +110,7 @@ function build(ctx) {
         if (sun.target.position.x !== sx || sun.target.position.z !== sz) {
           sun.position.x += sx - sun.target.position.x; sun.position.z += sz - sun.target.position.z;
           sun.target.position.set(sx, 0, sz); sun.target.updateMatrixWorld(); } }
+      aimSun();
       // re-render the shadow map only when the sun has moved
       if (!sun.position.equals(lastSun)) { lastSun.copy(sun.position); shadowFrames = 2; }
       renderer.shadowMap.autoUpdate = shadowFrames-- > 0;
@@ -115,6 +124,7 @@ function build(ctx) {
       setPos.copy(camera.position); setQ.copy(camera.quaternion);
     },
     applyColors(col, night, sky) {
+      if (sky?.realSunDir) AL.real = Math.asin(MathUtils.clamp(sky.realSunDir.y, -1, 1));
       const lamp = sky ? lampsOn(sky) : MathUtils.smoothstep(night, 0.3, 1.0);
       M.setNight(lamp, night);
       for (const sct of SEC) sct.applyColors?.(col, night, lamp);
@@ -127,8 +137,8 @@ function build(ctx) {
       C2.haze.copy(col.sky3).lerp(C2.hazeDay, 0.35 * (1 - night)).lerp(C2.hazeNight, night * 0.5);
       scene.fog.color.copy(C2.haze);
       const { hemi, back, key } = lights;
-      sun.intensity = MathUtils.lerp(3.2, 0.25, night);
-      hemi.intensity = MathUtils.lerp(1.2, 0.5, night);
+      sun.intensity = MathUtils.lerp(4.1, 0.25, night); sun.color.setRGB(1, 0.965, 0.9).lerp(WHITE, night);
+      hemi.intensity = MathUtils.lerp(0.95, 0.5, night);
       back.intensity *= 0.4; key.intensity = 0;
     },
     explore: {

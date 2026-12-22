@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: fourth pass, part 1: sunlight in the court
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex-2.md`: realism 5.5, accuracy 7.5) and the orchestrator.
+- **Fixed (point 2):** the court lay in one flat shade. The sky draws the sun low, 13 degrees up at noon, to keep it in the
+  picture, and from there the ring shaded the whole mataf. The light now comes from the drawn sun's side but from the
+  height the sun really has at that hour (45 degrees at a December noon): white marble in the sun, shade under the
+  galleries and beside every pilgrim. Sun stronger and a little warm, sky fill weaker.
+- **Checked:** 07:30, 12:00, 17:00 and night; desktop and phone; no page errors.
+- **Left:** the review's other points, with four workers: pilgrims and the Hijr, gallery fronts and hotels, the halls'
+  polished stone, the kiswa's hand.
+
 ## 2026-12-22: third pass, part 4: the words on the kiswa
 - **Added:** the real writing, in padded gold and silver thread: 16 belt pieces, six panels, pendants, corner squares, the
   "Allahu akbar" lamps, the door curtain field by field, the phrases woven black on black (`kaaba-inside/writing/`).

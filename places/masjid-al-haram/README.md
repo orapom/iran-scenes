@@ -68,11 +68,11 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 - Frame time over budget (see below).
 
 ## Frame time
-22 Dec 2026, 2560x1600, `__view.frame()`, on a machine shared with other work (load 12-25), least of 40-150 frames: set view about
-9 ms (7 ms at 1280x800; 1.91 M triangles, 292 calls), west plaza 7.3, mataf among the pilgrims 9.7 (1.7 M). The King Fahd hall
-(22) and the Mas'a (12.8) were measured while the load rose and are not reliable; before pass 3 they were 7.0 and 7.8. Over
-the 6 ms budget. Most of the set view's time (5.6 ms) stays even at 320x200: it goes to triangles, not pixels. Working out each
-pilgrim's place once instead of at every corner of the figure was tried and gained nothing (6.7 against 6.8 ms).
+22 Dec 2026, 2560x1600, `__view.frame()`, on a machine shared with other work (load 6-12): the least of 400-1000 frames each,
+the best run of the day: set view 7.8 ms, King Fahd hall 5.0, Mas'a 7.3, mataf among the pilgrims 9.7, west plaza facing the gates
+11.2 (7.3 looking out). Busier moments gave up to twice as much. Budget 6 ms: only the hall is inside it. The set view draws
+1.91 M triangles in 292 calls; 5.6 ms of it stays even at 320x200, so it goes to triangles, not pixels, the pilgrims first (about
+3 ms). Working out each pilgrim's place once instead of at every corner of the figure was tried and gained nothing.
 
 ## History of the place
 The first enlargements of the open space around the Kaaba were made under the caliph Umar in 637 and the caliph Uthman, who added the first covered porticoes; larger ones followed under Abd Allah ibn al-Zubayr (682), the Umayyads after 692 and the Abbasid caliphs al-Mansur (754–757) and al-Mahdi (from 779) ([Wikipedia: Masjid al-Haram](https://en.wikipedia.org/wiki/Masjid_al-Haram)). In 1570 Sultan Selim II had the mosque renovated by the architect Sinan: domes replaced the flat roof, and the columns of that work are the oldest features of the present mosque (same source; `src/places.js` gives 1571–1577). Floods in 1621 and 1629 badly damaged the Kaaba and the mosque, and both were rebuilt under Murad IV, the Kaaba with granite from Mecca (same source; [Wikipedia: Kaaba](https://en.wikipedia.org/wiki/Kaaba), which gives the rebuilding as 1627 after a flood in 1626). That Ottoman mosque stood largely unchanged for nearly three centuries. The first Saudi enlargement (1955–1976) removed many Ottoman features; a second under King Fahd, and a third announced in 2008, enlarged it greatly (Wikipedia: Masjid al-Haram). The mataf has been enlarged in several levels for the growing numbers of pilgrims (same source).
