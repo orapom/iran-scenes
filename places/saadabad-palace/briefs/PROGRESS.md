@@ -77,3 +77,21 @@ PASS 2 DONE
 - 06:14 plan of the entrance hall solved: 092, 058, 212, 253 in one bundle (3-7 px rms, 253 worse), scale from the panel's 6 m ceiling; the stair from the 270-degree panorama 148 (14-16 balusters fit a 0.32 m tread to 1 cm); video frames (ppz7t22 1:06, 1:52, 10:26-10:30; h39e16n 0:58-1:45; p059tlo 47:06) settle what stands where. The hall is a square of ~16.8 m with four free columns and coffers 4 x 4; stair west, vestibule east, a column alcove north and south. NOTES pass 1 said "4 columns in antis pairs": wrong, there are four free ones and two in each alcove.
 - 06:32 first rooms stand and match 092 closely at the first try: vestibule, entrance hall, alcoves, ceiling, columns, main stair, furniture (all code, in white-palace/rooms/, loaded on approach; 480k triangles, 5-10 ms inside under load). Found and fixed a pass 2 fault: in explore mode the trees' detail, the shadows and now the rooms followed the set view's camera, not the walker. Next: tone, marble, carpet, seats, lamps' glow.
 - 06:51 checked: hall beside 092 and 058, south alcove beside 212, stair beside 148, corner beside 085; day, night, desktop, phone, DPR 1; no page errors. Walked with the keys from the forecourt through the doors, the hall, the north alcove, up the lower flight, the landing, the north flight, the gallery and down the south flight (floors 'g', 'in', 'f1' join). Map: check() finds nothing, all six inner areas jump to their floor. Frames (load average ~95-125): hall 5.3-8.9 ms day, stair 4.1-6.1, opening view 7.2 best, 8.6 median. Nine stills added to refs (266-274). README, PARTS, NOTES, PLAN, CHANGELOG, sitemap updated.
+- 06:52 PUBLISHED ea0c08f.
+- 06:54 the live page has the rooms: loaded and drawn there, no page errors. Test server stopped, test worktree removed.
+
+## What still differs from the photos after pass 3
+1. Hall (092, 058): the carpet's flowers are larger and brighter than the real dense net; the damask of the seats is coarser; the floor mirrors the lamps
+   less than the real polish does.
+2. The sconces and girandoles have fewer crystals; the bronzes and the marble head are simple forms; three portrait busts left out.
+3. Stair (148): no carving on the balusters' brown feet and heads; the tapestry's own flowers are not drawn; the wall cloth is a little lighter.
+4. Opening view (167): the wing strips read weaker than in the photo; the spruce's boughs are sparser at their tips; the boots' folds.
+5. The vestibule's size, the stair window's size and the stair hall's ceiling are estimates.
+
+## For the orchestrator
+- Codex was not run (unavailable by the brief): run one before pass 4.
+- Frame times were taken at load averages of 85-125; night is over the 6 ms aim there (opening view 9.2 best, 11.8 median). Measure on a quiet machine.
+- Next: the rooms round the hall. Known now: the games room lies west of the south alcove; the small waiting hall south of it, on the loggia; the
+  wide door east leads to the vestibule. Unsolved: how the upper hall's lantern (1.5 m west of the lower hall's middle) sits on the floor below.
+- The walk-through videos in .work/saadabad-palace/vid are what settled the plan; keep them for pass 4.
+PASS 3 DONE
