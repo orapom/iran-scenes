@@ -1,19 +1,29 @@
-// Si-o-se-pol (the Allahverdi Khan bridge, 1602), Isfahan: the classic view from the river at the foot of the upstream
-// (west) face, the bridge receding to the left at a steep angle: the entrance spans and their round stone tower close on the right,
-// then the long line of 33 arches and the closely spaced upper niches running off toward the south bank, all of it
-// standing on its reflection in the calm Zayandeh. Late-afternoon sun from the west, on the left, rakes the honey brick, so every
-// niche holds a deep shadow; plane trees line the far bank, the city and Kuh-e Soffeh lie beyond in the dusty air.
-// By night the vaults and niches glow orange from their floodlights and the river doubles them.
-// Modules live in ./si-o-se-pol/.
-import { Vector3, Color, Group, Mesh, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap, PerspectiveCamera, Matrix3, PlaneGeometry, MeshStandardMaterial } from 'three';
-import { stoneTextures, noiseTexture, brickToneTexture } from './si-o-se-pol/tex.js';
-import { bridgeGeometry, masonryMaterial, grilleWindows, W, TOP } from './si-o-se-pol/bridge.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+// Si-o-se-pol (the Allahverdi Khan bridge, 1602), Isfahan: the classic view from the south bank, from the river at the foot of
+// the upstream (west) face, the bridge receding to the left at a steep angle: the three south spans and their round stone towers
+// close on the right, then the long line of 33 arches, the pavilion at mid-bridge and the closely spaced upper arches running off
+// to the north bank, all of it standing on its reflection in the calm Zayandeh. Low sun from the left rakes the honey brick, so
+// every arch holds a deep shadow; plane trees line the far bank. By night the vaults and galleries glow deep orange from
+// their floor lamps and the river doubles them. One can walk it all: deck, galleries, pavilion, stairs, the corridor below.
+// Modules live in ./si-o-se-pol/, one part to a file; context.js holds what they share.
+import { Vector3, Color, Group, Mesh, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap, PerspectiveCamera, Matrix3 } from 'three';
+import { W, TOP, LENGTH } from './si-o-se-pol/kit.js';
+import { shared } from './si-o-se-pol/context.js';
+import { build as arcade } from './si-o-se-pol/arcade.js';
+import { build as gallery } from './si-o-se-pol/gallery.js';
+import { build as towers } from './si-o-se-pol/towers.js';
+import { build as corridor } from './si-o-se-pol/corridor.js';
+import { build as stairs } from './si-o-se-pol/stairs.js';
+import { build as pavilion } from './si-o-se-pol/pavilion.js';
+import { build as windows } from './si-o-se-pol/windows.js';
+import { build as ground, NEAR, FAR } from './si-o-se-pol/ground.js';
+import { build as weir } from './si-o-se-pol/weir.js';
+import { build as horizon } from './si-o-se-pol/horizon.js';
 import { water } from './si-o-se-pol/water.js';
 import { trees3d } from './si-o-se-pol/trees.js';
-import { banks, treeList, city, lamps, mountains } from './si-o-se-pol/city.js';
+import { treeList, city, lamps } from './si-o-se-pol/city.js';
 import { people } from './si-o-se-pol/people.js';
 import { cloudLayer } from './si-o-se-pol/clouds.js';
+import { walk } from './si-o-se-pol/walk.js';
 
 // two views: the desktop one, and for a tall phone screen one a little further back and turned toward the middle of the
 // crossing, so the near spans, the far landing and the sun or moon all fit. The engine reads these as it needs them.
@@ -21,7 +31,7 @@ const VIEWS = {
   wide: { pos: new Vector3(0, 1.7, 0), look: new Vector3(-3, 3.2, -40), sun: [-0.78, 0.8] },
   tall: { pos: bridgeToWorld(2.5, 1.9, 15.5), look: bridgeToWorld(-50, 6.2, 0), sun: [-0.5, 0.78] },
 };
-// a point given in the bridge's frame (see bridge.js) in world coordinates: the bridge group is turned -63 deg and
+// a point given in the bridge's frame (see kit.js) in world coordinates: the bridge group is turned -63 deg and
 // moved to (24.3, 0, -26.7) in build()
 function bridgeToWorld(x, y, z) { const c = Math.cos(-63 * Math.PI / 180), s = Math.sin(-63 * Math.PI / 180); return new Vector3(24.3 + x * c + z * s, y, -26.7 - x * s + z * c); }
 let viewCam = null;   // the engine's camera: its aspect picks the view
@@ -50,9 +60,7 @@ function build(ctx) {
   }
   // the light itself comes from the same side but further round to the left (the disc sits at the frame's edge)
   const lightDir = new Vector3(-0.807, 0.407, -0.429).normalize();
-  const U = { uCheap: { value: 0 }, uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.52, 0.2) }, uBridgeRot: { value: new Matrix3() }, sunDir };
-
-  const tex = { stone: stoneTextures(512), noise: noiseTexture(256), tone: brickToneTexture() };
+  const S = shared(ctx), { U, L, bays, tex } = S; U.sunDir.copy(sunDir);
 
   // the bridge's frame in the world: near entrance just off the right of the view, running away to the left
   const G = new Group();
@@ -61,25 +69,21 @@ function build(ctx) {
   scene.add(G); G.updateMatrixWorld();
   U.uBridgeRot.value.setFromMatrix4(G.matrixWorld);
 
-  const B = bridgeGeometry();
-  const gw = grilleWindows(B.grilles, U);
-  B.brick = mergeGeometries([B.brick, gw.reveal]); G.add(gw.glass);
-  const brick = new Mesh(B.brick, masonryMaterial(tex, U, { L: B.L, bays: B.bays }));
-  const tower = new Mesh(B.tower, masonryMaterial(tex, U, { tower: true, towerX: B.L.towers }));
-  for (const m of [brick, tower]) { m.castShadow = m.receiveShadow = true; G.add(m); }
+  for (const part of [arcade, gallery, towers, corridor, stairs, pavilion, windows]) G.add(part(ctx));
 
   // the riverside around it
-  const bk = banks(tex, B.L.end, U); bk.mesh.receiveShadow = true; G.add(bk.mesh);
-  G.add(city(bk.SB, bk.NB, U));
-  const lp = lamps(bk.SB, bk.NB); G.add(lp.pts, lp.poles);
+  const land = ground(ctx); G.add(land);
+  G.add(city(FAR, NEAR, U));
+  const lp = lamps(FAR, NEAR); G.add(lp.pts, lp.poles);
   const T3 = trees3d();
   const treeGroup = new Group(); G.add(treeGroup);
   const localSun = lightDir.clone().applyMatrix3(new Matrix3().setFromMatrix4(G.matrixWorld).transpose());
-  T3.plant(treeGroup, treeList(bk.NB, bk.SB), localSun);
-  const folk = people(G, B, U);
-
-  // Kuh-e Soffeh and the hills, far to the south (behind the far end of the bridge) and round to the west
-  const mtn = mountains(CAM.pos, -62, 32, 2200, U); scene.add(mtn.mesh);
+  const planted = treeList(NEAR, FAR);
+  T3.plant(treeGroup, planted, localSun);
+  const folk = people(G, L, bays, CAM.pos.clone()); scene.add(folk.group);
+  const hills = horizon(ctx); scene.add(hills);
+  const fall = weir(ctx); G.add(fall);
+  const explore = walk(G, L, bays, land.children[0], [...lp.posts, ...planted.filter((t) => t.kind !== 'bush').map((t) => [t.x, t.z, 0.35])]);
 
   // the river: a real mirror
   const stars = [];
@@ -89,6 +93,9 @@ function build(ctx) {
   // a broken cloud layer, as in most photos of the bridge
   const sky = cloudLayer(tex.noise, sunDir); scene.add(sky.mesh);
   let sunShrunk = false;
+  // where the eye really is: the engine sets the opening view before update(), explore mode moves the camera after it
+  const eye = { position: CAM.pos.clone() }, prev = scene.onBeforeRender;
+  scene.onBeforeRender = function (r, s, cam, ...a) { prev.call(this, r, s, cam, ...a); if (cam === ctx.camera) eye.position.setFromMatrixPosition(cam.matrixWorld); };
 
   // sunlight with shadows (static, drawn once): fitted around the bridge
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -103,24 +110,25 @@ function build(ctx) {
   {
     sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); sc.updateMatrixWorld();
     const lookM = sc.matrixWorldInverse, P = new Vector3(), lo = new Vector3(1e9, 1e9, 1e9), hi = new Vector3(-1e9, -1e9, -1e9);
-    for (const x of [0, B.L.end]) for (const y of [-1, TOP + 2]) for (const z of [2.8, -W - 1.2]) {
+    for (const x of [0, -LENGTH]) for (const y of [-1, TOP + 2]) for (const z of [2.8, -W - 1.2]) {
       P.set(x, y, z).applyMatrix4(G.matrixWorld).applyMatrix4(lookM); lo.min(P); hi.max(P);
     }
     sc.left = lo.x - 2; sc.right = hi.x + 2; sc.bottom = lo.y - 2; sc.top = hi.y + 2; sc.near = -hi.z - 20; sc.far = -lo.z + 20; sc.updateProjectionMatrix();
   }
 
-  if (/[?&]debug=1/.test(location.search)) window.__sosp = { buildMs: Math.round(performance.now() - t0), G, B, sun, tris: () => renderer.info.render.triangles };
+  if (/[?&]debug=1/.test(location.search)) window.__sosp = { buildMs: Math.round(performance.now() - t0), G, L, sun, folk, tris: () => renderer.info.render.triangles };
 
   const C = {
     sunDay: new Color('#ffd9a8'), moon: new Color('#8ea6d6'), skyDay: new Color('#c9d7e6'), gDay: new Color('#8a7556'), skyNight: new Color('#26385a'), gNight: new Color('#0b0d12'),
-    haze: new Color(), hazeNight: new Color('#1a2234'), rock: new Color('#9a8f80'), sunCol: new Color(), tmp: new Color(),
+    haze: new Color(), hazeNight: new Color('#1a2234'), sunCol: new Color(), tmp: new Color(),
   };
   return {
     camera: CAM,
-    sky: { ndc: SUN_NDC },
+    sky: { ndc: SUN_NDC, heading: 29 },   // the wide view looks north-north-east
+    explore,
     flock: { yMin: 18, yMax: 40, zMin: -150, zMax: -70 },
     update(t, dt, camera) {
-      river.update(t); T3.uniforms.uTime.value = t; folk.update(t); sky.update(t, camera);
+      river.update(t); T3.uniforms.uTime.value = t; folk.update(t, dt, eye); sky.update(t, eye); fall.userData.update(t); hills.userData.follow(eye.position);
       if (!sunShrunk) { // the engine's sun disc reads too large against this soft sky: draw it at about the sun's real size
         sunShrunk = true;
         scene.traverse((o) => { const r = o.isMesh && o.geometry.parameters && o.geometry.parameters.radius; if (r && Math.abs(r - 700 * Math.tan(0.6 * Math.PI / 180)) < 0.01) o.geometry.scale(0.62, 0.62, 0.62);
@@ -128,13 +136,14 @@ function build(ctx) {
       }
     },
     applyColors(col, night) {
-      U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.35, 1.0);
+      S.night(night);
       C.haze.copy(col.sky3).lerp(new Color('#e7d9bf'), 0.25 * (1 - night)).lerp(C.hazeNight, night);
       scene.fog.color.copy(C.haze); scene.fog.density = MathUtils.lerp(0.0021, 0.0014, night);
       C.sunCol.copy(C.sunDay).lerp(C.moon, night);
       river.colors(col, night, C.haze, MathUtils.lerp(0.0021, 0.0014, night), C.sunCol);
       lp.set(U.uLamp.value); sky.colors(night, C.haze);
-      mtn.mat.color.copy(C.rock).lerp(C.haze, 0.62).lerp(new Color('#0c1220'), night * 0.85);
+      hills.userData.applyColors(C.haze, night); folk.applyColors(col, night, U.uLamp.value);
+      fall.userData.applyColors(col, night); fall.userData.haze(C.haze, scene.fog.density);
       const { hemi, back, key } = lights;
       sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.6, 0.55, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
@@ -144,4 +153,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'si-o-se-pol', label: { province: 'اصفهان', city: 'اصفهان', place: 'سی‌وسه‌پل' }, build };
+export default { id: 'si-o-se-pol', label: { province: 'اصفهان', city: 'اصفهان', place: 'سی‌وسه‌پل' }, build, sitemap: () => import('./si-o-se-pol/sitemap.js') };

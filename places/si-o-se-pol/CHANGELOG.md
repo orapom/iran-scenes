@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the whole bridge, walkable
+- **Added:** the pavilion at mid-bridge; square panels, full rounded stone bases and tall brick cones on the upstream piers; the
+  corridor under the deck through all 32 piers with its stepping stones; two stairs; galleries and deck at the depths of the
+  published plan, the deck's walled niches, sills, doors and raised walks; windows on the downstream face; the weir, the stone apron and
+  the stepped landings; quays, promenades and approaches; people from the shared library; hills at their true bearings
+  from elevation data. Explore mode on two floors joined by the stairs. Site map with 319 areas.
+- **Corrected:** the opening view stands at the south end, not the north; Kuh-e Soffeh is behind it, no longer in the frame.
+- **Reviewed by:** own review against r03, r07, r22, r24, r36, r44, r45, r47, r50, r52. Codex: unavailable (usage limit).
+- **Checked:** day and night, desktop and phone, console clean; every place on foot reached by a flood test, and the map's jumps (every fifth gallery bay sampled).
+- **Left:** the pavilion's rooms inside; the real banks, parks and squares; the drinking-water niche; frame time on a quiet machine.
+
 ## 2026-12-22: place folder
 - **Changed:** places/si-o-se-pol/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

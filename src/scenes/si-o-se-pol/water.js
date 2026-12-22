@@ -4,7 +4,7 @@
 // clear water at the pier feet, and the same haze as the land. By night the lit vaults glow in it as long wavering streaks.
 import { Color, PlaneGeometry, Vector2 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { APRON_OUT, LENGTH } from './bridge.js';
+import { APRON_OUT, LENGTH, W, WEIR } from './kit.js';
 
 const shader = {
   name: 'ZayandehWater',
@@ -26,6 +26,7 @@ const shader = {
       // ripples: two wave trains drifting downstream plus a fine chop; flattened with distance
       float far = mix(1.0, 0.18, smoothstep(10.0, 220.0, dist));
       vec3 lb = (uToBridge * vec4(vW, 1.0)).xyz;   // in the bridge's frame: lb.z > 0 upstream of the face
+      if (lb.z < ${(-W - WEIR).toFixed(2)}) discard;   // beyond the edge of the apron the river lies lower (weir.js)
       // calm, shallow water: a slow swell that barely moves the image, a fine chop in several directions
       vec4 a = texture2D(tNoise, p * vec2(0.05, 0.11) + vec2(uTime * 0.008, uTime * 0.004));
       vec4 b = texture2D(tNoise, p * vec2(0.43, 0.31) - vec2(uTime * 0.017, -uTime * 0.01));

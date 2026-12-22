@@ -20,26 +20,41 @@ historic bridges; its lit arches reflected in the river are one of the best-know
 ## The viewpoint and why
 - **Desktop ("wide"):** standing on the water at the foot of the upstream (west) face, eye 1.7 m above the water,
   looking along the face (`pos (0, 1.7, 0)`, `look (-3, 3.2, -40)`, fov 44°). The bridge recedes to the left at a
-  steep angle; the three wide north spans and their round stone tower are close on the right, and the 33 arches run
-  off toward the south bank. This is the classic view most photos take: r07 (the main reference) and r03.
-- **Phone ("tall", aspect < 0.8):** 15.5 m off the face near the north end, looking 50 m down the bridge
+  steep angle; the three south spans and their round stone tower are close on the right, and the 33 arches run
+  off toward the north bank. This is the classic view most photos take: r07 (the main reference) and r03.
+- **Phone ("tall", aspect < 0.8):** 15.5 m off the face near the south end, looking 50 m down the bridge
   (`bridgeToWorld(2.5, 1.9, 15.5)` → `bridgeToWorld(-50, 6.2, 0)`), fov widened 1.3× by the engine. The tower sits
   about 60 % across the frame and the masonry fills about 30 % of its height (compare the tall frame r09).
 - The sun (by day) or moon (by night) is placed where the real light direction falls in each view and clamped into
   the frame.
 
 ## How it is built
-| Part | File(s) | How |
-|---|---|---|
-| views, light, shadows | `src/scenes/si-o-se-pol.js` | two cameras; sun direction from the disc's screen position (`lightDir` −0.807, 0.407, −0.429); static 4096² PCF-soft shadow map fitted to the bridge; day/night fog, hemisphere and sun/moon colours; engine `key`/`back` lights off; debug hook `window.__sosp` with `?debug=1` |
-| bridge geometry | `src/scenes/si-o-se-pol/bridge.js` | `layout()` spans and piers, `bayList()` upper bays; `bridgeGeometry()` extrudes walls with arch holes: two-order lower arches, stone pier feet and cutwaters, string course, open upper bays with pishtaq panels, vaulted cells, dividers with doors, back wall, coping, two round towers; upstream half mirrored for the downstream face |
-| brick and stone | `src/scenes/si-o-se-pol/bridge.js` (`masonryMaterial()`), `src/scenes/si-o-se-pol/tex.js` | MeshStandardMaterial patched with `onBeforeCompile`: procedural running-bond brick and ashlar in bridge coordinates (no UVs, no tiling), voussoirs round every arch, courses along the soffits, weathering, lime band and wet line, vault AO and water bounce, night glow per vault and cell; `brickToneTexture` gives one texel per brick (512 × 256 bricks) so the pattern holds at distance; cheap path (`uCheap`) in the mirror pass |
-| grilles | `src/scenes/si-o-se-pol/bridge.js` (`grilleWindows()`) | arched barred windows in the wide north piers, canvas lattice, glowing at night |
-| water | `src/scenes/si-o-se-pol/water.js` | three.js `Reflector` at 0.3× screen, MSAA 2; slow swell and fine chop; clean blue-green body, Fresnel, sun glitter; 2.5 m band of clearer water at the pier feet |
-| banks and city | `src/scenes/si-o-se-pol/city.js` | stone embankments to promenades 1.9 m above the water, low city blocks, riverside landing with kiosks, 16 taller blocks behind the south bank in the haze, street lamps, a mountain strip on a 2200 m arc for Kuh-e Soffeh and the hills |
-| trees | `src/scenes/si-o-se-pol/trees.js` | copied from the Masuleh scene's tree builder: crossed leaf-card clumps that sway; plane trees of every age, 14 poplars, shrubs; two instanced draws |
-| people | `src/scenes/si-o-se-pol/people.js` | simple figures (about 1.68 m) in the near open bays and on the pier stones; `src/lib/people.js` did not exist when the last round started |
-| clouds | `src/scenes/si-o-se-pol/clouds.js` | a dome cap following the camera: broken soft cloud layer, thin round the sun, hazy at the horizon; moonlit wisps at night |
+One part to a file in `src/scenes/si-o-se-pol/`, each with `meta` and a `build(ctx)` that works alone in the part viewer.
+
+| Part | File |
+|---|---|
+| views, light, shadows, assembly | `../si-o-se-pol.js` |
+| sizes, plan and geometry helpers | `kit.js`; shared uniforms, textures, materials: `context.js` |
+| lower storey: spans, piers, cones, landings | `arcade.js` |
+| upper storey: galleries and the walls toward the deck | `gallery.js` |
+| eight stone towers | `towers.js` |
+| corridor under the deck, stepping stones | `corridor.js` |
+| stairs from the galleries to the corridor | `stairs.js` |
+| pavilion at mid-bridge | `pavilion.js` |
+| barred and blind windows | `windows.js` |
+| deck, walks, approaches, quays, promenades | `ground.js` |
+| river (planar mirror) and weir | `water.js`, `weir.js` |
+| hills from elevation data | `horizon.js`, `horizon-data.js`, made by `dem-horizon.mjs` |
+| brick and stone shaders | `masonry.js`, `tex.js` |
+| trees, city, lamps, clouds | `trees.js`, `city.js`, `clouds.js` |
+| people (shared library) | `people.js` |
+| walking floors and walls | `walk.js` |
+| site map | `sitemap.js`, `sitemap-osm.js` |
+
+## Explore and map
+Walk the deck, both galleries, the pavilion, the approaches, promenades and quays; go down either stair to the corridor under the
+deck and cross on the stepping stones, or come in from the landing by the weir; fly up to 130 m. The map has two floors, every span,
+passage, bay, tower and stair, and the squares, parks and buildings around (not built yet, hatched).
 
 ## Day and night
 - **Day:** a late-afternoon sun from the west (left) rakes the brick under a broken cloud layer; the sun disc is drawn
@@ -50,34 +65,20 @@ historic bridges; its lit arches reflected in the river are one of the best-know
   the moon glitters on the water.
 
 ## Eras
-`today` only. No explore mode.
+`today` only.
 
 ## Known gaps
-- From the camera's stand-off the sky does not show through the upper bays (true to r03 from the same spot; it shows
-  only from close, as in r07).
-- People are simple figures, not yet from `src/lib/people.js`.
-- The light is a clear late-afternoon sun, not r07's overcast.
-- Cutwater tops in shade read a little blocky.
-- No weir cascade downstream and no small passages through the piers.
-- The engine's sun glow sprite still reads a little larger than the real sun.
-- The end pavilion is not modelled (out of frame).
-- Spans, piers and heights are estimated from photos; no measured drawing or survey was used (see NOTES.md).
-- Water colour follows the owner's order (clean blue), not a photo; several reviews asked for olive-brown water.
-- All 27 reference photos come from the Commons category; no wider photo search is recorded.
-- `tex.js` still exports the unused `brickTextures`.
+- The pavilion's two rooms are closed: no interior yet.
+- The banks are straight; the parks, squares and buildings around are generic trees and blocks, not the real ones on the map.
+- Which deck bays have doors is only known roughly (about every sixth).
+- The drinking-water niche is missing (place unknown).
+- The sun's glitter on the water keeps its fixed place while the sun's disc follows the clock.
+- Water colour follows the owner's order (clean blue), not a photo.
 
 ## Frame time
-Last measured in round 4 (20 Dec 2026), 2560×1600, means of 20 frames over 3 runs, on a busy machine (load average
-about 5–7), not the reference laptop of `src/scenes/README.md`:
-
-| View | Frame |
-|---|---|
-| Day | 6.4 / 5.8 / 7.1 ms |
-| Night | 6.6 / 6.8 / 7.0 ms |
-| Phone | 4.0 ms |
-
-Start-up 0.4–0.5 s; scene build about 140 ms. Around or above the ~6 ms budget; not re-measured on the reference
-laptop.
+22 Dec 2026, 2560x1600, on a very busy machine (load average 15-55), alternating with the version live before it, three runs each, means of 60
+frames: this version 9.0-17.5 ms by day and 7.8-11.9 ms by night; the one before 6.7-12.4 ms by day and 11.3-12.7 ms by night. No
+clear difference, and no valid check of the ~6 ms budget: measure again on a quiet machine. Start-up 0.7-1.2 s.
 
 ## History of the place
 The bridge was built over the Zayandeh River in Isfahan, the Safavid capital, for Shah Abbas I; English Wikipedia
@@ -100,4 +101,4 @@ and 2013) the river was dammed upstream to supply water to Yazd province
 - `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs si-o-se-pol`).
 - `NOTES.md`: measured facts and proportions with their sources.
 - `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.
-- Longer write-up: `docs/scenes/si-o-se-pol.md`.
+- Survey notes: `docs/si-o-se-pol.md`.
