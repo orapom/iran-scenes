@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, short pass after pass 3 (20 minutes)
+- Gold and minarets: the shafts' own satin gold (no more upright stripes), the corbel as three joined tiers of plates, the
+  verse band (62:9, same text) fuller and brighter, the front in regular sheets, a pierced crest of leaves on the eaves.
+- Mirrors: finer strapwork with dark gaps in the riwaqs, a milder form in the tomb chamber (library option `depth`); the sun
+  patches on the riwaq's walls, which had no window, are gone.
+- Reviewed by the orchestrator against a13, e15, d02, d11: nine views, day and night, desktop and phone. Codex: unavailable.
+- Left: speed (GPU time not measured on a quiet machine; the riwaq was 8.4 ms before, budget 6), denser script on the band,
+  sharper hollows in the corbel, the tomb chamber's mirrors a little brown, clock tower cornices, city.
+
 ## 2026-12-22: pass 3 of 7, materials
 - **Changed:** every part gone over; part by part in `PARTS.md`. Gold: each sheet drawn by itself in the shader, with its own tilt, swell and tone and hair-thin joints; no grid, stripes or orange. The iwan's hood rebuilt as hanging cups that swell toward the court (a13); the minarets' muqarnas rebuilt after e15. Mirror work as real strapwork of stars, hexagons and triangles (d02). Tomb chamber: four-centred arches, one lobed shield in each recess, the blue rosette drawn right, fans of cups in the corners, the great chandelier at the height d11 gives. Riwaqs: the invented cobalt band along the walls removed, cartouches in the marble instead (e08). Clock tower repainted after e05 and e15, with heavy numerals, finer cornices, a pointed cupola and its night lamps. Side halls without the invented balusters. Carpets finer and varied. South and north faces after a11. The gates' vase panels, runners and lamps (c10). Faults found on the way and fixed: Bab Muslim's street portal stood 1.7 m beside its passage; Sahn Fatimah's paving lay under the street plane; the iwan's floor fought with the platform's.
 - **Inscriptions, the first two:** Quran 62:9 on the minarets' bands and the two lines of the testimony on the clock tower. What was read, on which photos, and what is ours in the setting: `NOTES.md#inscriptions`. All other bands stay without letters.

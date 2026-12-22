@@ -52,3 +52,8 @@ P2 complete
 13:03 P3 not committed; to publish: src/lib/shrine/ (cups.js, naskh.js new; arch.js, gold.js, mirror.js, README.md) before or with the scene; src/scenes/imam-ali-shrine.js, src/scenes/imam-ali-shrine/, places/imam-ali-shrine/
 P3 complete
 13:09 usage service unreadable: went by the stored value (26 % / 38 %)
+13:14 P3 PUBLISHED 4d0be01 Imam Ali Shrine, Najaf (pass 3): every part improved after two
+13:14 P3 finished
+13:18 usage service unreadable: went by the stored value (26 % / 38 %)
+13:21 STOPPED for the deadline passed on by the orchestrator. Pass 3 is live (4d0be01, library 95748de). Pass 4: before frames taken, no reviews yet, no build started. To go on, only when the owner says so: tmux new-session -d -s ali-night 'zsh .work/imam-ali-shrine/run-night.sh', then turn the scheduled task imam-ali-shrine-resume on.
+13:31 owner gave 20 minutes: a short pass by two builders (gold and minaret; mirrors and riwaq speed), logs in .work/imam-ali-shrine/short/

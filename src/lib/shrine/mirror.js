@@ -11,6 +11,7 @@
 //     pixels, so a far wall still glitters; `frame`: the net of six-pointed stars drawn over them in thin painted cames;
 //     `glint`, `flash`: how many and how bright the flashes are; `low`: the dimmest glass; `glow`: a steady share of light;
 //     `salt` (0.45): how much darker the tenth of the pieces is that shows a dark corner; a `map` set on the material is
+//     `depth` (0): 0-1, most pieces dark, few bright, with dark gaps between the pieces (d02, d11); a `map` is also
 //     multiplied in, so a painted sheet (star nets, scrolls, coloured pieces) can say how the glass is cut
 //   const m = mirrorMaterial(S, { glass: 0.06, strap: 0.62, frameCol: '#27408c' });   strapwork (Najaf's riwaqs, d02): hexagons, six-pointed
 //     stars and small triangles edged in thin painted lines, `strap` metres from star to star, the bands between them set with
@@ -59,6 +60,8 @@ export function mirrorMaterial(S, o = {}) {
             // tone: facet by facet, and broad slow changes of light over the wall; some glass leans to blue, some to warm
             float br = 0.5 + 0.5 * sin(p.x * 1.7 + 2.0 * sin(p.y * 0.9)) * sin(p.y * 1.3 + 1.6 * sin(p.x * 0.7));
             diffuseColor.rgb *= mix(${(o.low ?? 0.5).toFixed(2)}, 1.05, mFac.z) * mix(0.72, 1.12, br) * (1.0 - ${(o.salt ?? 0.45).toFixed(2)} * step(mFac.y, 0.1)) * mix(vec3(0.90, 0.97, 1.10), vec3(1.08, 1.0, 0.86), mFac.x);
+            ${o.depth ? `{ float ed = min(min(min(ff.x, 1.0 - ff.x), min(ff.y, 1.0 - ff.y)), 0.7071 * (dg < 0.5 ? abs(ff.x - ff.y) : abs(ff.x + ff.y - 1.0))), gw = fw / fs;
+              float cut = smoothstep(0.03, 0.03 + max(0.05, gw), ed); diffuseColor.rgb *= mix(1.0, (0.12 + 1.1 * mFac.z * mFac.z) * mix(0.25, 1.0, cut), ${o.depth.toFixed(2)}); mGlint *= cut; }` : ''}
             ${o.strap ? `diffuseColor.rgb *= mix(1.0, kReg < 0.5 ? 1.22 : (kReg < 1.5 ? 1.1 : (kReg < 2.5 ? ${(o.hexTone ?? 0.62).toFixed(2)} : 0.4)), kk);
             mLine = (1.0 - smoothstep(${(o.frameW ?? 0.012).toFixed(3)}, ${(o.frameW ?? 0.012).toFixed(3)} + kgp * 1.2, kEdge)) * (1.0 - smoothstep(0.04, 0.2, kgp));` : ''}
             ${gold ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${gold.r.toFixed(3)}, ${gold.g.toFixed(3)}, ${gold.b.toFixed(3)}), step(0.8, mFac.y) * 0.75);` : ''}
@@ -108,7 +111,7 @@ export function mirrorMaterial(S, o = {}) {
         outgoingLight = mix(outgoingLight, uPlaster * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + 0.18 * vec3(0.9)) , mLine * 0.85);
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}-${o.strap ?? 0}-${o.hexTone ?? 0}${o.salt != null ? `-salt${o.salt}` : ''}` : ''}`;
+  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}-${o.strap ?? 0}-${o.hexTone ?? 0}${o.salt != null ? `-salt${o.salt}` : ''}${o.depth ? `-depth${o.depth}` : ''}` : ''}`;
   return m;
 }
 

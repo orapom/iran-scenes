@@ -53,3 +53,4 @@ Fix the reviews' findings first, worst first; say why if you reject one.
   passes 5 and 6 fix whatever the reviews still find wrong, worst first; pass 7 has the closing aims listed above for pass 6.
 - Shared code outside `src/lib/shrine/` (engine, explore, site map, sky, people, tools): do not fix it here. Write a line starting
   `SHARED:` in PROGRESS.md (what, where, how bad, suggested patch); the orchestrator passes it on. Carry on with another part.
+- Pass 4 and later also act on `reviews/2026-12-22-after-pass3-orchestrator.md`. `src/lib/shrine/mirror.js` now also has `salt` from another scene: keep it.

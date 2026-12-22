@@ -65,10 +65,11 @@ export function shared(ctx) {
   lazy('silver', () => { const m = new MeshStandardMaterial({ color: new Color('#d8dade'), metalness: 1, roughness: 0.24, envMap: S.env.room, envMapIntensity: 1.1 }); return m; });
   // mirror work: small triangles of silvered glass that flash by turns, between strapwork of painted lines: stars, hexagons, triangles
   // (d02); finer and paler in the tomb chamber (d08, d11); `mirrorMuq` carries baked occlusion for cornices
-  const silver = { tint: '#f6eee0', tilt: 0.6, env: 2.1, low: 0.6, glow: 0.07 };
-  lazy('mirror', () => mirrorMaterial(S, { ...silver, low: 0.5, hexTone: 0.74, glass: 0.05, strap: 0.66, frameW: 0.009, frameCol: '#1d2d70', glint: 0.8 }));
-  lazy('mirrorBlue', () => mirrorMaterial(S, { ...silver, tint: '#ece4d0', low: 0.42, glass: 0.042, glow: 0.14, strap: 0.5, hexTone: 0.88, frameW: 0.009, frameCol: '#a3a9b6', env: 2.7, glint: 1.1, flash: 1.3 }));
-  lazy('mirrorGold', () => mirrorMaterial(S, { ...silver, low: 0.35, glass: 0.055, strap: 0.8, frameW: 0.012, frameCol: '#a9823e', glint: 0.9 }));
+  const silver = { tint: '#f0dcb8', tilt: 0.75, env: 2.0, low: 0.5, glow: 0.05, depth: 0.62 };
+  lazy('mirror', () => mirrorMaterial(S, { ...silver, hexTone: 0.7, glass: 0.03, strap: 0.4, frameW: 0.011, frameCol: '#1a2a62', glint: 0.8, flash: 1.3 }));
+  lazy('mirrorBlue', () => mirrorMaterial(S, { ...silver, tint: '#f4e6ca', depth: 0.4, glass: 0.036, strap: 0.36, hexTone: 0.8, frameW: 0.008, frameCol: '#6d6658', env: 2.4, glint: 1.0, flash: 1.6 }));
+  lazy('mirrorGold', () => mirrorMaterial(S, { ...silver, tint: '#f0d5a0', low: 0.4, glass: 0.034, strap: 0.46, frameW: 0.012, frameCol: '#80602c', glint: 0.9, flash: 1.3 }));
+  lazy('mirrorFloor', () => mirrorMaterial(S, { ...silver, low: 0.4, glass: 0.06, depth: 0.6, glint: 0.8 }));   // the riwaqs' walls as the floor mirrors them: no strapwork
   lazy('mirrorMuq', () => { const m = mirrorMaterial(S, { ...silver, glass: 0.05, env: 2.4, glint: 1.2 }); m.vertexColors = true; m.side = DoubleSide; return m; });
   // bright chased silver of the zarih, polished
   lazy('silverIn', () => new MeshStandardMaterial({ color: new Color('#e9e4d6'), metalness: 1, roughness: 0.17, envMap: S.env.room, envMapIntensity: 1.9 }));
@@ -78,7 +79,7 @@ export function shared(ctx) {
   const lampUp = (k) => { for (const n of ['bay', 'block', 'fatimah', 'panel', 'panelLow', 'upBack', 'lowBack', 'niche', 'nicheAO', 'low', 'plaster', 'stone', 'greenStone', 'portal', 'passage']) { const d = Object.getOwnPropertyDescriptor(M, n); if (d && 'value' in d && d.value.userData.glow) d.value.emissiveIntensity = Math.max(n === 'plaster' ? 0.14 : 0, d.value.userData.glow * k); } };
   // the inside is lit by lamps, the court by the sun: seen from outside by day the rooms must look dark, as to the eye or
   // a camera set for daylight; `adapt(k)`: 1 for an eye inside (or by night), down to 0.25 for one in the sun
-  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorMuq', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
+  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorFloor', 'mirrorMuq', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
   C = { adapt, S, M, U: S.U, I: interior(S, Math.min(innerWidth, innerHeight) < 600), lampUp };
   CACHE.set(ctx, C);
   return C;

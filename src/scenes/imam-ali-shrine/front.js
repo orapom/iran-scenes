@@ -6,7 +6,7 @@
 // eastern riwaq under a pointed tympanum; on either side of the arch gilded blind panels, latticed windows and doors.
 // Built in the front's own frame (x along the front toward north, the face at z = 0, the iwan running back into -z)
 // and turned onto the shrine's east face. The minarets are minaret.js, the tiled wings beyond them block.js.
-import { Group, Mesh, MeshStandardMaterial, Color, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, TubeGeometry, CatmullRomCurve3, Vector3, SphereGeometry, InstancedMesh, Object3D } from 'three';
+import { Group, Mesh, MeshStandardMaterial, Color, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, TubeGeometry, CatmullRomCurve3, Vector3, SphereGeometry, InstancedMesh, Object3D, DoubleSide } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FRONT, IWAN, PLATFORM, MINARET, RIWAQ } from './plan.js';
 import { shared } from './context.js';
@@ -16,6 +16,7 @@ import * as hoodPart from './hood.js';
 import * as minaret from './minaret.js';
 import { chandelier } from './chandelier.js';
 import { goldRelief, enamels } from './gold-relief.js';
+import { goldMaterial } from '../../lib/shrine/gold.js';
 import { shamsaPts } from '../../lib/shrine/ornament.js';
 
 export const meta = {
@@ -68,7 +69,8 @@ export function build(ctx) {
   const eave = (a, b, y, out, h) => {
     soffit.push(boxGeometry(a, b, y, y + 0.02, 0, out)); const f = soffit[soffit.length - 1], uv = f.attributes.uv, p = f.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 1.05, p.getZ(i) / out);
     trim.push(boxGeometry(a - 0.04, b + 0.04, y, y + h, out - 0.05, out + 0.03), boxGeometry(a - 0.04, a + 0.04, y, y + h, 0, out), boxGeometry(b - 0.04, b + 0.04, y, y + h, 0, out), boxGeometry(a, b, y + 0.03, y + 0.08, -0.2, out));
-    for (let x = a + 0.12; x < b; x += 0.24) trim.push(boxGeometry(x - 0.07, x + 0.07, y + h, y + h + 0.16, out - 0.03, out + 0.01));
+    const n = Math.round((b - a) / 0.17), k = Math.round(out / 0.17);
+    for (const t of [0, Math.PI]) { for (let i = 0; i < n; i++) trim.push(leaf().rotateY(t).translate(a + (i + 0.5) * (b - a) / n, y + h, out)); for (const x of [a, b]) for (let i = 0; i < k; i++) trim.push(leaf().rotateY(t + Math.PI / 2).translate(x, y + h, (i + 0.5) * out / k)); }
   };
   eave(-m - 0.2, m + 0.2, mh - 0.55, 1.7, 0.4); eave(-G + 0.1, -m - 0.25, H - 0.5, 1.2, 0.35); eave(m + 0.25, G - 0.1, H - 0.5, 1.2, 0.35);
   // ---- the iwan: gilded side walls and back wall, the enamel band running on round it, the doorway and tympanum
@@ -105,7 +107,9 @@ export function build(ctx) {
   const add = (list, mat, name, cast = false) => { const q = new Mesh(strip(list), mat); q.name = name; q.castShadow = cast; q.receiveShadow = true; g.add(q); return q; };
   const stx = soffitTex(), Q = goldRelief(S), E = enamels();
   const soffitM = new MeshStandardMaterial({ map: stx, roughness: 0.4, metalness: 0.3, emissive: '#ffcf8a', emissiveMap: stx, emissiveIntensity: 0.15 });
-  const face = add(gold, M.goldWall, 'gold', true); add(trim, M.goldTrim, 'trim'); add(enamel, E.scroll, 'enamel'); add(band, E.band, 'band'); add(soffit, soffitM, 'soffit', true);
+  // the front's sheets (a13): thin, regular, nearly flat, satin, so the wall lies calm and pale with hair-thin joints
+  const wall = goldMaterial(S, null, { world: 1, sheets: { w: 0.42, h: 0.28, tilt: 0.004, pillow: 0.004, tone: 0.035, joint: 0.003, seam: 0.45 }, color: 0xffcf7e, rough: 0.3, env: 1.05, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }); wall.shadowSide = DoubleSide;
+  const face = add(gold, wall, 'gold', true); add(trim, M.goldTrim, 'trim'); add(enamel, E.scroll, 'enamel'); add(band, E.band, 'band'); add(soffit, soffitM, 'soffit', true);
   add(diaper, Q.diaper, 'diaper'); add(pot, Q.pot, 'vase'); add(leafS, Q.leaf, 'eave-strip'); add(dark, E.lattice, 'windows'); add(wood, Q.leaf, 'side-doors');
   { const d = add(doors, Q.leaf, 'doors'), uv = d.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.6, uv.getY(i) / 0.6); }
   const roof = new Mesh(mergeGeometries([boxGeometry(-m, m, mh - 0.2, mh, -DW, 0), boxGeometry(-G, -m, H - 0.2, H, -DW, 0), boxGeometry(m, G, H - 0.2, H, -DW, 0)]), M.roof); roof.castShadow = true; g.add(roof);
@@ -125,6 +129,9 @@ export function build(ctx) {
   void face;
   return root;
 }
+
+// one leaf of the eaves' crest (a13): a small pierced pointed leaf on a stem, its foot at the origin
+const leaf = () => faceGeometry([[-0.085, 0], [-0.085, 0.025], [-0.022, 0.035], [-0.03, 0.06], [-0.068, 0.095], [-0.05, 0.14], [0, 0.215], [0.05, 0.14], [0.068, 0.095], [0.03, 0.06], [0.022, 0.035], [0.085, 0.025], [0.085, 0]], [[[-0.024, 0.105], [0, 0.15], [0.024, 0.105], [0, 0.078]]], 0);
 
 // the two side walls of the iwan are built from one drawing; the second is turned end for end so both face inward
 function flipZ(s, D) { const m = new Object3D(); if (s < 0) m.position.z = -D; m.updateMatrix(); return m.matrix; }
