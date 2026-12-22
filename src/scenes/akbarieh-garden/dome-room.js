@@ -4,7 +4,7 @@
 // (tripyar-05, ifilm-09), museum cases stand in the middle.
 import { CylinderGeometry, Group, Matrix4, MeshStandardMaterial } from 'three';
 import { arch, Masonry, rectangle, tubeBetween } from './geometry.js';
-import { DOME, FLOOR, houseGroup, K, LANTERN_Z } from './plan.js';
+import { DOME, FLOOR, LANTERN_Z } from './plan.js';
 import { roomLight, roomMaterials, tiled } from './kit.js';
 import { netDome, outline, ring } from './muqarnas.js';
 import { fanDoor } from './doors.js';
@@ -18,17 +18,17 @@ export const meta = {
 };
 
 export function build(ctx) {
-  const group = houseGroup(new Group()); group.name = 'Room under the lantern';
+  const group = new Group(); group.name = 'Room under the lantern';
   const F = FLOOR, h = DOME.x, zc = LANTERN_Z, sp = F + DOME.spring, oc = F + DOME.oculus;
   const room = roomLight({ lamp: [0, F + 5.0, zc], win: [0, F + 6.4, zc], dir: [0, -1, 0], glow: 0.36, day: 2.6 });
-  const R = roomMaterials(ctx, room), b = new Masonry(group, K);
+  const R = roomMaterials(ctx, room), b = new Masonry(group);
   tiled(R.floor, 0.3);
   b.box(R.floor, 0, F - 0.06, zc, h * 2, 0.12, h * 2, 0xe6e2da);
   // walls: a glazed door on the axis, deep niches either side; three niches on the closed sides, a chest in the middle one
   const local = [[wallS(DOME.z0), 0, true, 1], [wallN(DOME.z1), 0, true, 0], [wallW(-h), -zc, false, 0], [wallE(h), zc, false, 0]];
   for (const [T, off, door, open] of local) {
     const W = T.clone().multiply(new Matrix4().makeTranslation(off, 0, 0)); b.transform = W;
-    const mid = door ? arch(0, F, 1.62, F + 2.36, 0.72) : arch(0, F, 0.98, F + 1.95, 0.72, true);
+    const mid = door ? arch(0, F, 1.62, F + 2.15, 0.92) : arch(0, F, 0.98, F + 1.95, 0.72, true);
     const sides = [-1, 1].map((s) => arch(s * 1.62, F + 0.02, door ? 0.92 : 1.22, F + 1.72, 0.85, true));
     b.face(R.plaster, rectangle(0, F, h * 2, 3.1), [mid, ...sides], 0);
     for (const n of sides) { reveal(b, R.plaster, n, 0.3, 0xdcd5c8); b.face(R.plaster, n, [], -0.3, 0xe6dfd3); const c = (n[0][0] + n[1][0]) / 2, w = n[1][0] - n[0][0]; for (const f of [-1, 0, 1]) b.add(tubeBetween(new CylinderGeometry(0.012, 0.012, 1, 5), [c + f * w * 0.17, F, -0.29], [c + f * w * 0.17, F + 1.9 + (f ? 0 : 0.3), -0.29]), R.fine); }
@@ -36,7 +36,7 @@ export function build(ctx) {
     for (const n of [mid, ...sides]) { const p = n.slice(2); for (let i = 0; i < p.length - 1; i++) b.add(tubeBetween(new CylinderGeometry(0.018, 0.018, 1, 5), [...p[i], 0.008], [...p[i + 1], 0.008]), R.fine); }
     if (door) {
       reveal(b, R.plaster, mid, 0.16, 0xe6dfd3);
-      if (!open) { b.transform = W.clone().multiply(new Matrix4().makeTranslation(0, 0, -0.12)); fanDoor(b, R, { y: F, w: 1.62, spring: F + 2.36, rise: 0.72, pane: R.pane }); }
+      if (!open) { b.transform = W.clone().multiply(new Matrix4().makeTranslation(0, 0, -0.12)); fanDoor(b, R, { y: F, w: 1.62, spring: F + 2.15, rise: 0.92, pane: R.pane }); }
     } else {
       reveal(b, R.plaster, mid, 0.42, 0xd6cfc2); b.face(R.plaster, mid, [], -0.42, 0xdcd5c8);
       // the tall black chest with gilt stars

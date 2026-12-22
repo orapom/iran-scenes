@@ -14,8 +14,8 @@ const RED = [0xd0262c, 0xc11d2e, 0xe03a3e, 0xb3192a];
 export const BEDS = [
   { x: 0, z: -7.85, rx: 1.22, rz: 0.73, height: 0.55, flowers: false },
   { x: 0, z: -18.94, rx: 1.14, rz: 0.73, height: 0.32, flowers: true, tones: YELLOW, bloom: 260, size: 0.075 },
-  { x: -6.12, z: -9.43, rx: 2.45, rz: 1.12, height: 0.3, shrub: true, flowers: true, tones: YELLOW, bloom: 300, size: 0.08 },
-  { x: 6.12, z: -9.39, rx: 2.53, rz: 1.12, height: 0.3, shrub: true, flowers: true, tones: MARIGOLD, bloom: 300, size: 0.085 },
+  { x: -6.12, z: -9.43, rx: 2.45, rz: 1.12, height: 0.36, flowers: true, tones: YELLOW, bloom: 300, size: 0.08 },
+  { x: 6.12, z: -9.39, rx: 2.53, rz: 1.12, height: 0.4, flowers: true, tones: MARIGOLD, bloom: 300, size: 0.085 },
   { x: -6.75, z: -18.11, rx: 2.18, rz: 1.04, height: 0.3, flowers: true, tones: RED, bloom: 170, size: 0.075 },
   { x: 6.75, z: -18.02, rx: 2.14, rz: 1.07, height: 0.38, flowers: true, tones: MARIGOLD, bloom: 280, size: 0.085 },
 ];
@@ -117,15 +117,15 @@ export function court(m, rng) {
   const a = new Group();
   a.name = 'Cobbled forecourt and basin';
   const b = new Masonry(a);
-  b.box(m.soil, 0, -0.62, -16.25, 96, 0.39, 36.5);   // to z = 2; the garden's own ground goes on from there (garden-ground.js)
+  b.box(m.soil, 0, -0.62, 72, 96, 0.39, 213);
   b.box(m.cobble, 0, -0.17, -20.1, 66, 0.34, 31.1, 0xf2ece4);
-  const pathCenter = (COURT_EDGE + 24) * 0.5;   // on from z = 24: garden-ground.js
-  const pathLength = 24 - COURT_EDGE;
+  const pathCenter = (COURT_EDGE + 184) * 0.5;
+  const pathLength = 184 - COURT_EDGE;
   b.box(m.cobble, 0, APPROACH_Y - 0.09, pathCenter, 4.1, 0.18, pathLength);
   for (const x of [-2.11, 2.11]) b.box(m.brick, x, APPROACH_Y + 0.014, pathCenter, 0.145, 0.19, pathLength, 0xe7d8c9);
 
   const r = rng(6081);
-  for (let z = -3.69; z < 23.8; z += 0.62) {
+  for (let z = -3.69; z < 47; z += 0.62) {
     for (const side of [-1, 1]) {
       const x = side * (0.98 + r() * 0.018);
       b.box(m.path, x, APPROACH_Y + 0.013 + r() * 0.005, z, 0.59 + r() * 0.046, 0.04, 0.602, r() > 0.7 ? 0xbfb6a8 : 0xede3d1);
@@ -160,10 +160,7 @@ export function court(m, rng) {
   stoneRing(b, m.stone, plinth, outer, 0.036, BASIN_Z, 0, 0xe6dbcb);
   stoneRing(b, m.stone, outer, inner, WATER_LEVEL + 0.065, BASIN_Z, 0.026, 0xffe8c8);
   const collar = basinOutline(0.063).getPoints(10).map(p => [p.x, -p.y]);
-  stoneRing(b, m.path, outer, collar, WATER_LEVEL + 0.073, BASIN_Z, WATER_LEVEL + 0.013, 0xffffff);
-  // the pale line that traces the basin in the paving (gardesh-03)
-  const ringOut = basinOutline(-0.44).getPoints(10).map(p => [p.x, -p.y]), ringIn = basinOutline(-0.35).getPoints(10).map(p => [p.x, -p.y]);
-  stoneRing(b, m.plaster, ringOut, ringIn, 0.014, BASIN_Z, 0, 0xffffff);
+  stoneRing(b, m.path, outer, collar, WATER_LEVEL + 0.073, BASIN_Z, WATER_LEVEL + 0.013, 0xfff5dd);
   const liner = basinOutline(0.164).getPoints(10).map(p => [p.x, -p.y]);
   stoneRing(b, m.liner, inner, liner, WATER_LEVEL + 0.035, BASIN_Z, 0.113, 0xededee);
   // A dark, limy tide mark just above the water on the inner face of the rim.
@@ -177,7 +174,7 @@ export function court(m, rng) {
     b.add(new CylinderGeometry(0.125, 0.125, 0.03, 12).translate(x, y + 0.2, z), m.dark, true, 0xb0b0b0);
     b.add(new CylinderGeometry(0.105, 0.105, 0.02, 12).translate(x, y + 0.195, z), m.soil);
   };
-  for (const x of [-1.5, 1.5]) pot(x, 0, -22.6);
+  for (const x of [-1.73, 1.73]) pot(x, 0.1, -22.91);
   for (const [x, z] of RIM_POTS) pot(x, WATER_LEVEL + 0.065, z);
 
   const globeMat = m.solid('Frosted path lamp glass', 0xc5c8c0, { emissive: 0xffe8bf, emissiveIntensity: 0 });
@@ -185,8 +182,8 @@ export function court(m, rng) {
   for (const [x, z, h] of [[-3.28, -3.76, 1.47], [3.36, -3.88, 1.50], [-3.18, 7.94, 1.42], [3.3, 8.82, 1.44], [-3.36, 19.7, 1.35], [3.38, 22.8, 1.37]]) {
     lampPositions.push(globe(b, { rail: m.rail, window: globeMat }, x, APPROACH_Y, z, h));
   }
-  bench(b, m, -11.2, -20.75);
-  bench(b, m, 11.3, -20.7);
+  bench(b, m, -13.04, -19.55);
+  bench(b, m, 13.38, -19.29);
   b.finish(false);
   return { group: a, globeMat, lampPositions };
 }
@@ -228,7 +225,7 @@ export function ridge(scene, m, noise2, fbm) {
   // Keep the ridge's erosion colors in the vertex attribute.
   const ridgeMesh = new Mesh(geo, dust);
   group.add(ridgeMesh);
-  b.box(m.earth, 0, -1.48, -248, 630, 2.1, 500);
+  b.box(m.clay, 0, -1.48, -188, 630, 2.1, 620);
   b.finish(false);
   scene.add(group);
 }

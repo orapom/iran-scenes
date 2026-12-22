@@ -7,9 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Collect static masonry and dressings by material. UVs run in metres so courses
 // stay the same size on each pier, return, and wall.
 export class Masonry {
-  constructor(group, unit = 1) {
+  constructor(group) {
     this.group = group;
-    this.unit = unit;   // metres per unit: keeps courses at their true size in a scaled building
     this.parts = new Map();
     this.transform = new Matrix4();
     this.vertexColor = new Color();
@@ -34,7 +33,6 @@ export class Masonry {
       if (!hasColors) colors.push(shade.r, shade.g, shade.b);
     }
     if (uv) geometry.setAttribute('uv', new Float32BufferAttribute(coords, 2));
-    if (this.unit !== 1 && !material.userData.ownUV && geometry.attributes.uv) for (let i = 0, a = geometry.attributes.uv.array; i < a.length; i++) a[i] *= this.unit;
     if (!hasColors) geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
     geometry.applyMatrix4(this.transform);
     if (!this.parts.has(material)) this.parts.set(material, []);
