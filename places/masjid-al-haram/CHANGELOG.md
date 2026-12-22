@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: third pass, part 2: the name of God on the arches, a darker night
+- **Changed:** the roundels between the arches carry «الله» as the photo arcades-05 shows (`sacred-name.js`), gold on white
+  marble on the expansion, white on red stone on the Ottoman arcade; the night sky nearly black over the floodlit court, as
+  in the night photos.
+- **Checked:** read the right way round, day and night; set view day and night; no page errors.
+- **Reviewed by:** orchestrator, beside the photos. Codex: unavailable (its usage limit, until 08:36); to be tried again.
+- **Left:** as below.
+
 ## 2026-12-22: third pass: pilgrims, arcades, city
 - **Changed:** the pilgrims (`crowd/`): real figures at every distance, irregular flow, shadows, prayer at the Hijr and in the
   court. The mataf expansion with 40 broad arches and lit galleries in depth, the Ottoman arcade in brick and marble with

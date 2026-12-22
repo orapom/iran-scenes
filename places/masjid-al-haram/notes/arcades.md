@@ -49,4 +49,5 @@ every pier, lighting the front in scallops: f01-327266, g02-466514, arcades-13, 
 Expansion: pale grey-white veined marble. Ottoman arcade: see above. Colours: `arcade-mats.js`, `arcade-tex.js`.
 
 ## Inscriptions
-The roundels on both arcades carry sacred names in the photos. They are drawn as plain ornament, with no writing.
+The roundels on both arcades carry the name of God, «الله», in arcades-05 (gold on white marble above, white on red stone
+below): drawn so (`sacred-name.js`). The small line beside it is not legible enough there to copy and is left out.

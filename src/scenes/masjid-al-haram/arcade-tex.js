@@ -1,5 +1,5 @@
 // The textures of the arcades, all made in code: the Ottoman arcade's ochre, tan and brown-violet stone in courses and as
-// voussoirs, the expansion's carved arabesque (its height, turned into a normal map and a soft shading) and the roundels
+// voussoirs, the expansion's carved arabesque (its height, turned into a normal map and a soft shading) and the fret
 // (ornament only: the photos' written names are not copied). Colours read off arcades-07 and arcades-09; notes/arcades.md.
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
@@ -46,14 +46,6 @@ export function carvedTextures(S = 512) {
   for (let k = 0; k < 2; k++) { const o = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += h[((y + j + S) % S) * S + (x + i + S) % S]; o[y * S + x] = s / 9; } h = o; }
   const px = new Uint8Array(S * S * 4), nA = noise2(74, 32); for (let i = 0; i < S * S; i++) { const v = 0.9 + 0.07 * Math.min(1, h[i] * 1.3) + (fbm(nA, (i % S) / S * 32, Math.floor(i / S) / S * 32, 2) - 0.5) * 0.06; px.set([v * 255, v * 252, v * 246, 255], i * 4); }
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 1.6), S) };
-}
-
-// a roundel of interlaced petals inside rings: [ring, inner ring, ground, ornament]
-export function roundelTexture([ring, inner, ground, orn], S = 256) {
-  const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), m = S / 2, disc = (r, f) => { g.fillStyle = f; g.beginPath(); g.arc(m, m, r * m, 0, 7); g.fill(); };
-  g.fillStyle = ring; g.fillRect(0, 0, S, S); disc(0.88, inner); disc(0.8, ground); g.strokeStyle = orn; g.lineWidth = S / 40;
-  for (let k = 0; k < 8; k++) { g.save(); g.translate(m, m); g.rotate(k * Math.PI / 4); g.beginPath(); g.ellipse(0, -m * 0.36, m * 0.19, m * 0.34, 0, 0, 7); g.stroke(); g.restore(); }
-  disc(0.12, orn); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
 
 // the pierced strip along the roof's edge: a fret of dark slots; 1.6 m a tile

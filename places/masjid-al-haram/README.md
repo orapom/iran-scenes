@@ -39,6 +39,7 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 | the Mas'a | `masa/` | Safa, Marwa and the halls between them on three floors, the green stretch, escalators, roof and domes ([notes](notes/masa.md)) |
 | Kaaba, close and inside | `kaaba-inside/` | granite, Black Stone frame, kiswa, door curtain, gold door, roof; the room with its three columns, lamps, stair ([notes](notes/kaaba-inside.md)) |
 | site map | `sitemap.js` | the whole mosque floor by floor, drawn from the same surveyed outlines as the scene; 111 places to jump to |
+| roundels | `sacred-name.js` | «الله» on both arcades, a fixed outline |
 | section contract | `sections.js` | what each section returns; its floors joined into explore mode's `levels` |
 | minarets | `minarets.js` | the gate minarets with balconies lit green at night |
 | city | `city.js`, `city/` | the clock-tower complex from 162 mapped parts with working clocks, near hotels, 1,600 mapped houses (some 7,700 more invented along mapped streets), hills from SRTM elevation data ([notes](notes/city.md)) |
@@ -57,7 +58,7 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 
 ## Known gaps
 - One floor level: in reality the halls' ground floor and the plazas lie 6-7 m above the mataf; here all are at 0.
-- Kiswa, Quran bands and gate plaques carry ornament or stay plain, not text (needs verified text).
+- The roundels carry the name of God (read on a photo); the kiswa, Quran bands and gate plaques carry ornament or stay plain, not text (needs verified text).
 - The pilgrims' faces and hair look modelled at arm's length; no umbrellas, wheelchairs or children; the figures at the
   galleries' rails are plain up close.
 - The lower balcony (6.5 m) is seen, not walkable; the roof edge stands out less than the real 3-5 m; the real Mas'a side

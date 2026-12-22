@@ -5,7 +5,8 @@
 import { Color, MeshStandardMaterial, RepeatWrapping } from 'three';
 import { RING } from './plan.js';
 import { MARBLE_M } from './tex.js';
-import { brickTextures, voussoirTexture, carvedTextures, roundelTexture, fretTexture, BRICK_M, CARVED_M } from './arcade-tex.js';
+import { brickTextures, voussoirTexture, carvedTextures, fretTexture, BRICK_M, CARVED_M } from './arcade-tex.js';
+import { nameTexture, GILDED, STONE } from './sacred-name.js';
 
 export const meta = {
   id: 'masjid-al-haram/arcade-materials', name: { fa: 'سنگ‌های رواق‌ها', en: 'Stone of the arcades' }, kind: 'material', place: 'masjid-al-haram', made: 'code',
@@ -63,8 +64,8 @@ export function build(M) {
     tie: litStone(M, 'tie', { color: 0x9b968c, roughness: 0.5, metalness: 0.4, night: 'vec3(0.4, 0.36, 0.28)' }),
     hijr: litStone(M, 'hijr', { color: 0xeae6de, map: mar.map, tile: MARBLE_M * 2, roughness: 0.3, env: 0.7, night: 'vec3(0.6, 0.62, 0.6) * (0.62 + 0.4 * max(0.0, vN0.y))' }),
     glass: new MeshStandardMaterial({ color: 0xa9c0c4, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.3, envMap: M.env.day, envMapIntensity: 1, depthWrite: false }),
-    roundelO: litStone(M, 'ro', { map: roundelTexture(['#3c2a26', '#c9a27c', '#8a4b3c', '#ecdcc0']), night: 'vec3(0.75, 0.66, 0.5)' }),
-    roundelR: litStone(M, 'rr', { map: roundelTexture(['#2f8f80', '#e6d9b8', '#ece7da', '#c99a4a']), night: 'vec3(0.8)' }),
+    roundelO: litStone(M, 'ro', { map: nameTexture(...STONE), night: 'vec3(0.75, 0.66, 0.5)' }),
+    roundelR: litStone(M, 'rr', { map: nameTexture(...GILDED), night: 'vec3(0.8)' }),
     lamp: new MeshStandardMaterial({ color: 0xfaf4e4, roughness: 0.4, emissive: new Color(1, 0.86, 0.6), emissiveIntensity: 0.35 }),
     floodHead: litStone(M, 'floodhead', { color: 0xc9cdd0, roughness: 0.4, metalness: 0.3, night: 'vec3(6.0) * step(0.5, -vN0.y) + 0.2' }),
   };

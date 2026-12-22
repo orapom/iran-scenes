@@ -81,7 +81,7 @@ function build(ctx) {
   let lastSun = new Vector3();
   return {
     camera: CAM,
-    sky: { heading: HEADING, light: sun, lim: 3 },
+    sky: { heading: HEADING, light: sun, lim: 3, bortle: 5.8 }   /* the eye is set for the floodlit marble, so the city's glow above it is nearly black, as in every night photo */,
     flock: { yMin: 40, yMax: 90, zMin: -160, zMax: -60 },
     update(t, dt, camera) {
       // the pilgrims round a visitor walking on the mataf: the library's people take over from the cheap far crowd
