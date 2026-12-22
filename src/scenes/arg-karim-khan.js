@@ -121,6 +121,9 @@ export default {
       },
       update(t,dt,cam){
         hooks.update(t,dt,cam);
+        // From high up nothing is close: a farther near plane keeps the asphalt's few centimetres apart from the ground under it.
+        const near=cam.position.y>60?1.6:cam.position.y>19?.6:.12;
+        if(cam.near!==near){ cam.near=near; cam.updateProjectionMatrix(); }
         if(pos===views.street[0]&&cam.aspect<.86) cam.lookAt(-45.9,7.6,60.8);
         if(M.water.normalMap) M.water.normalMap.offset.set(t*.011,t*.007);
       },

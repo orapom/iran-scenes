@@ -26,7 +26,10 @@ export function build(ctx, all = false) {
     const M = new Matrix4().makeRotationZ(-lean).setPosition(cx, 0, cz), flat = new Matrix4().setPosition(cx, 0, cz);
     // points by plan angle (x north, y west), radius and height; browser z is minus the plan's y
     const P = (a, r, y) => [r * Math.cos(a), y, -r * Math.sin(a)];
-    const bag = () => { const pos = [], uv = [], B = { quad(a, b, c, d, q = null) { for (const [p, i] of [[a, 0], [b, 1], [c, 2], [a, 0], [c, 2], [d, 3]]) { pos.push(...p); uv.push(...(q ? q[i] : [p[0] / 4, p[2] / 4])); } }, geo(m) { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g.applyMatrix4(m); } }; return B; };
+    // an upright face without its own coordinates is measured along its foot and up
+    const upright = (a, b, c, d) => { const at = [a, b, c, d], n = new Vector3(...b).sub(new Vector3(...a)).cross(new Vector3(...d).sub(new Vector3(...a))).normalize(); if (Math.abs(n.y) > .5) return null;
+      const L = Math.hypot(n.x, n.z) || 1; return at.map(([x, y, z]) => [(x * n.z - z * n.x) / L / 4, y / 4]); };
+    const bag = () => { const pos = [], uv = [], B = { quad(a, b, c, d, q = upright(a, b, c, d)) { for (const [p, i] of [[a, 0], [b, 1], [c, 2], [a, 0], [c, 2], [d, 3]]) { pos.push(...p); uv.push(...(q ? q[i] : [p[0] / 4, p[2] / 4])); } }, geo(m) { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g.applyMatrix4(m); } }; return B; };
     const up = (B, a0, a1, r0, r1, y, n) => { for (let i = 0; i < n; i++) { const p = a0 + (a1 - a0) * i / n, q = a0 + (a1 - a0) * (i + 1) / n; B.quad(P(p, r0, y), P(p, r1, y), P(q, r1, y), P(q, r0, y)); } };
     // a curved wall face between two angles, `r` from the axis, turned in or out
     const face = (B, a0, a1, r, y0, y1, inward, n = 12) => { for (let i = 0; i < n; i++) { const p = a0 + (a1 - a0) * i / n, q = a0 + (a1 - a0) * (i + 1) / n, c = [P(p, r, y0), P(q, r, y0), P(q, r, y1), P(p, r, y1)], uv = [[p, y0], [q, y0], [q, y1], [p, y1]].map(([a, y]) => [a * r / 4, y / 4]); if (inward) B.quad(c[1], c[0], c[3], c[2], [uv[1], uv[0], uv[3], uv[2]]); else B.quad(...c, uv); } };

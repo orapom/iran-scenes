@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 17r
+- Changed: tower lookouts paved like the roofs, and the street behind the citadel no longer flickers from above
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-17r.md
+
 ## 2026-12-22: build step 17
 - Changed: parapet holes and brick supports, water spouts on the towers
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

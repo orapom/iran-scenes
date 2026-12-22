@@ -143,7 +143,7 @@ export function surfaces(night) {
     roof:mat({...paving,color:0xdbc39f}), trim:mat({...brick,color:0xe5d1b7}),
     footstone:mat(masonry('rubble')), footbed:mat({...paving,color:0xc5b69d}),
     sheet:mat({color:0xb4cad5,roughness:.58,metalness:.13}),
-    asphalt:mat({color:0x6d7075,roughness:.92}),
+    asphalt:mat({color:0x6d7075,roughness:.92,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
     sand:mat({...paving,color:0xf9dbb7}), limestone:mat({...paving,color:0xffefd1}),
     glass:mat({map:lattice(),roughness:.43}), wood:mat({color:0x563527}), eavesWood:mat({map:eavesTimber().map}), bark:mat({map:barkTexture(),roughness:.95}), iron:mat({color:0x2b2826}),
     mural:mat({map:mural(),roughness:.53}), water:water(night),

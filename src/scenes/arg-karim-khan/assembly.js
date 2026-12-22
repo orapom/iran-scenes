@@ -8,6 +8,28 @@ function bytes(s,T) {
   return new T(out.buffer);
 }
 
+// The floor of a tower's lookout and the edge of its hatch: they are paved like the roofs, not clad in the drum's pattern.
+function isLookout(xyz,normals,index,i) {
+  let floor=true, edge=true;
+  for(let t=i;t<i+3;t++){
+    const j=index[t]*3;
+    if(xyz[j+1]<12.8) return false;
+    if(normals[j+1]<100||xyz[j+1]<13.1) floor=false;
+    if(Math.hypot(xyz[j],xyz[j+2])>2.7) edge=false;
+  }
+  return floor||edge;
+}
+function pave({pos,nor,uv,idx},list,xyz,normals,[px,py,pz],rot) {
+  const a=new Vector3(), n=new Vector3();
+  for(const i of list){
+    const j=i*3, x=xyz[j], y=xyz[j+1], z=xyz[j+2];
+    a.set(x,y,z).applyQuaternion(rot); n.set(normals[j],normals[j+1],normals[j+2]).normalize();
+    if(Math.abs(n.y)>.76) uv.push((a.x+px)/4,(a.z+pz)/4); else uv.push(Math.atan2(x,z)*2.5/4,y/4);
+    n.applyQuaternion(rot); idx.push(pos.length/3);
+    pos.push(a.x+px,a.y+py,a.z+pz); nor.push(n.x,n.y,n.z);
+  }
+}
+
 // Batch the Sculta instances by finish. Cylindrical surfaces use developed
 // coordinates before rotation so the courses follow the tilted tower.
 export function assembly(root,M) {
@@ -15,14 +37,14 @@ export function assembly(root,M) {
     xyz:Float32Array.from(bytes(p,Uint16Array),(x,j)=>lo[j%3]+x*scale[j%3]),
     normals:bytes(n,Int8Array),index:bytes(i,Uint16Array)
   }));
-  const batches={};
+  const batches={}, batch=k=>batches[k]??={pos:[],nor:[],uv:[],idx:[]};
   const a=new Vector3(), normal=new Vector3(), rot=new Quaternion();
   for(const [name,{mesh,surface,instances}] of Object.entries(parts)){
     const {xyz,normals,index}=stream[mesh];
-    const {pos,nor,uv,idx}=batches[surface]??={pos:[],nor:[],uv:[],idx:[]};
+    const {pos,nor,uv,idx}=batch(surface);
     const radial=/^(base|crown|drum|capVault)/.test(name), repeat=name.startsWith('base')?9:6;
     for(const placement of instances){
-      const [px,py,pz,,,,,sx,sy,sz]=placement, first=pos.length/3;
+      const [px,py,pz,,,,,sx,sy,sz]=placement, first=pos.length/3, lookout=[];
       rot.fromArray(placement,3).normalize();
       for(let j=0;j<xyz.length;j+=3){
         const x=xyz[j]*sx,y=xyz[j+1]*sy,z=xyz[j+2]*sz;
@@ -55,6 +77,7 @@ export function assembly(root,M) {
           const u=uv[(first+index[i])*2],v=uv[(first+index[i+1])*2],w=uv[(first+index[i+2])*2];
           seam=Math.max(u,v,w)-Math.min(u,v,w)>repeat-.6;
         }
+        if(name.startsWith('drum')&&isLookout(xyz,normals,index,i)){ lookout.push(index[i],index[i+1],index[i+2]); continue; }
         for(let t=i;t<i+3;t++){
           let j=first+index[t];
           if(seam&&uv[j*2]<.6){
@@ -66,6 +89,7 @@ export function assembly(root,M) {
           idx.push(j);
         }
       }
+      if(lookout.length) pave(batch('roof'),lookout,xyz,normals,placement,rot);
     }
   }
   const solids=[];
