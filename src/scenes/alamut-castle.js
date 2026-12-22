@@ -12,7 +12,7 @@
 // the village (today), under the Milky Way.
 import {
   Vector3, Color, Mesh, MeshStandardMaterial, Points, ShaderMaterial, AdditiveBlending, PerspectiveCamera,
-  MathUtils, BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Object3D, Vector4,
+  MathUtils, BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, InstancedMesh, Object3D, Vector4, PlaneGeometry,
 } from 'three';
 import { rockTextures, groundTextures, wallTextures, glowSprite } from './alamut-castle/textures.js';
 import { ROCK, rockGeometry } from './alamut-castle/rock.js';
@@ -53,6 +53,7 @@ export default {
   id: 'alamut-castle',
   eras: ['today', 'complete'],
   label: { province: 'قزوین', city: 'الموت', place: 'قلعه الموت' },
+  sitemap: () => import('./alamut-castle/sitemap.js'),
   build(ctx) {
     const { scene, rng, noise2, fbm, renderer } = ctx;
     const era = ctx.era || 'today', complete = era === 'complete', VIEW = VIEWS[complete ? 'complete' : 'today'];
@@ -108,7 +109,12 @@ export default {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vSh; varying vec3 vWP; uniform float uNight, uTime; uniform vec4 uLights[${MAXLIGHTS}];`)
         // two scales of the texture, so it does not repeat across the face
         .replace('#include <map_fragment>', `vec4 t1 = texture2D(map, vMapUv); vec4 t2 = texture2D(map, vMapUv * 0.173 + vec2(0.31, 0.57));
-          diffuseColor.rgb *= t1.rgb * (0.55 + 0.6 * t2.rgb);`)
+          diffuseColor.rgb *= t1.rgb * (0.55 + 0.6 * t2.rgb);
+          { // underfoot: pebbles and grit of the conglomerate, at the size they have (only within some 30 m)
+            float nk = 1.0 - smoothstep(8.0, 32.0, vViewPosition.z);
+            if (nk > 0.0) { vec3 gn = abs(normalize(cross(dFdx(vWP), dFdy(vWP)))); vec2 q = gn.y > 0.6 ? vWP.xz : gn.x > gn.z ? vWP.zy : vWP.xy;
+              vec3 d1 = texture2D(map, q * 0.45).rgb, d2 = texture2D(map, q * 1.7 + 0.3).rgb; float l1 = dot(d1, vec3(0.33)), l2 = dot(d2, vec3(0.33));
+              diffuseColor.rgb *= mix(vec3(1.0), clamp(vec3((0.35 + 1.1 * l1) * (0.35 + 1.1 * l2)) * 1.25, 0.45, 1.6), nk); } }`)
         // by moonlight the eye loses the colour (after the vertex colours, so the grass goes grey too)
         .replace('#include <color_fragment>', `#include <color_fragment>
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), 0.95 * uNight);`)
@@ -168,7 +174,7 @@ export default {
           normal = normalize(abs(fDet) * normal - sign(fDet) * (dFdx(rillH) * R1 + dFdy(rillH) * R2)); }`)
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n' + warmLightGLSL);
     };
-    scene.add(new Mesh(terrainGeo, terrainMat));
+    const terrainMesh = new Mesh(terrainGeo, terrainMat); scene.add(terrainMesh);
     const mtnMat = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, map: ground.map });
     // aerial perspective on the far ranges: the air between thins their colour toward the sky's haze with distance
     mtnMat.onBeforeCompile = (sh) => {
@@ -184,13 +190,13 @@ export default {
 
     // ---------------------------------------------------------------- the castle, in the state asked for
     const masonMat = masonryMaterial(mason, U);
-    const parts = { scene, rock, top, ROCK, land, rng, noise2, fbm, masonMat, U, KEY, wallTex: walls, inView };
+    const parts = { scene, camera: ctx.camera, rock, top, ROCK, land, rng, noise2, fbm, masonMat, U, KEY, wallTex: walls, inView };
     const castle = complete ? buildComplete(parts) : buildToday(parts);
     mk('castle');
 
     const smoothstep = (a, b, x) => MathUtils.smoothstep(x, a, b);
     // ---------------------------------------------------------------- the trees, far below
-    const T = [];
+    const T = [], later = { trees: [], houses: [] };   // later: what the set views never see, built when exploring starts
     const cherryG = [[0.16, 0.25, 0.08], [0.14, 0.22, 0.07], [0.18, 0.26, 0.09], [0.15, 0.21, 0.08], [0.2, 0.27, 0.1]];
     const poplarG = [[0.2, 0.27, 0.12], [0.18, 0.25, 0.11], [0.22, 0.28, 0.13]];
     const walnutG = [[0.14, 0.2, 0.08], [0.16, 0.22, 0.09]];
@@ -201,8 +207,8 @@ export default {
       for (let x = -360 + R(0, 5); x < 400; x += R(4.8, 6.2)) {
         const o = land.orchardAt(x, z) * orchK; if (o < 0.3 || r() > o) continue;
         const y = land.heightAt(x, z), h = R(4.2, 6.4);
-        if (!inView(x, y + h * 0.6, z, 0.06)) continue;
-        T.push({ kind: 'cherryFar', x: x + R(-1.4, 1.4), y: y - 0.2, z: z + R(-1.4, 1.4), h, tint: tint(cherryG) });
+        const seen = inView(x, y + h * 0.6, z, 0.06); if (!seen && (x + z) % 1 > 0.5) continue;
+        (seen ? T : later.trees).push({ kind: 'cherryFar', x: x + R(-1.4, 1.4), y: y - 0.2, z: z + R(-1.4, 1.4), h, tint: tint(cherryG) });
       }
     }
     for (let k = 0; k < 900; k++) {
@@ -215,12 +221,12 @@ export default {
       for (let k = 0; k <= n; k++) {
         if (r() < 0.15) continue;
         const x = x0 + (x1 - x0) * k / n + R(-1, 1), z = z0 + (z1 - z0) * k / n + R(-1, 1), y = land.heightAt(x, z), h = R(17, 25);
-        if (inView(x, y + h * 0.6, z, 0.08)) T.push({ kind: 'poplar', x, y: y - 0.3, z, h, tint: tint(poplarG) });
+        (inView(x, y + h * 0.6, z, 0.08) ? T : later.trees).push({ kind: 'poplar', x, y: y - 0.3, z, h, tint: tint(poplarG) });
       }
     };
     poplarLine(-170, -58, -80, -70, 3.2); poplarLine(-300, -150, -210, -330, 4); poplarLine(70, -110, 200, -150, 4.5);
     poplarLine(-120, -260, -40, -300, 5); poplarLine(150, -330, 250, -420, 5);
-    const bigTree = (x, z) => { const y = land.heightAt(x, z), h = R(9, 15); if (inView(x, y + h * 0.6, z, 0.06)) T.push({ kind: r() < 0.6 ? 'walnut' : 'willow', x, y: y - 0.3, z, h, tint: tint(walnutG) }); };
+    const bigTree = (x, z) => { const y = land.heightAt(x, z), h = R(9, 15); (inView(x, y + h * 0.6, z, 0.06) ? T : later.trees).push({ kind: r() < 0.6 ? 'walnut' : 'willow', x, y: y - 0.3, z, h, tint: tint(walnutG) }); };
     for (let k = 0; k < 40; k++) bigTree(R(-320, 320), R(-300, -40));
     // shrubs and tufts rooted in the ruin's joints and ledges (today)
     for (const b of castle.bushes || []) T.push({ kind: 'bush', x: b.x, y: b.y, z: b.z, h: b.h, tint: tint([[0.2, 0.24, 0.1], [0.28, 0.3, 0.14]]) });
@@ -238,13 +244,14 @@ export default {
 
     // ---------------------------------------------------------------- the village houses far below. Today: plastered
     // or rubble walls under low roofs of painted sheet; in 1200: flat roofs of beams and rolled earth, mud walls.
-    const wallG = new Geo(), roofG = new Geo(), plainG = new Geo(), lights = [], lamps = [], houses = [];
+    let wallG = new Geo(), roofG = new Geo(), plainG = new Geo(); const lights = [], lamps = [], houses = [];
     const WALLC = ['#c9bfae', '#bfae98', '#d6d0c4', '#a89784', '#b59f86', '#e0dbd0', '#9e8f7e'];
     const ROOFC = ['#8e3a2e', '#a0473a', '#9a3a30', '#4a6e4f', '#3e6a52', '#3f5f80', '#35577a', '#8a8f94', '#7a4a35', '#5d7a8a'];
     const MUD = ['#a89276', '#9c8569', '#b29c7e', '#94806a'];
-    const house = (xc, zc, w, D, H, ang) => {
+    const house = (xc, zc, w, D, H, ang, all) => {
       const y = land.heightAt(xc, zc);
-      if (!inView(xc, y + H / 2, zc, 0.06) || land.roadD(xc, zc) < D / 2 + 5) return;
+      if (land.roadD(xc, zc) < D / 2 + 5) return;
+      if (!all && !inView(xc, y + H / 2, zc, 0.06)) { later.houses.push([xc, zc, w, D, H, ang]); return; }
       if (houses.some((h) => Math.hypot(h[0] - xc, h[1] - zc) < (h[2] + w) * 0.6)) return;
       houses.push([xc, zc, w]);
       const Rv = new Vector3(Math.cos(ang), 0, -Math.sin(ang)), Fv = new Vector3(Math.sin(ang), 0, Math.cos(ang)), Uv = new Vector3(0, 1, 0);
@@ -283,8 +290,10 @@ export default {
     const wallMat = new MeshStandardMaterial({ map: walls.map, normalMap: walls.normalMap, vertexColors: true, roughness: 0.92, metalness: 0 });
     const roofMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.35 });
     const plainMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
-    scene.add(new Mesh(wallG.build(), wallMat), new Mesh(roofG.build(), roofMat), new Mesh(plainG.build(), plainMat));
-    const T2 = T.filter((t) => !houses.some((h) => Math.hypot(h[0] - t.x, h[1] - t.z) < h[2] * 0.9 + (t.kind === 'poplar' ? 2 : 4.5)));
+    const addHouses = () => { for (const [g, m] of [[wallG, wallMat], [roofG, roofMat], [plainG, plainMat]]) if (g.vc) { const o = new Mesh(g.build(), m); scene.add(o); } };
+    addHouses();
+    const spots = Object.values(VIEW).map((v) => v.pos);   // (no crown right in the face where one lands from the set view)
+    const clear = (L) => L.filter((t) => !spots.some((p) => Math.hypot(p.x - t.x, p.z - t.z) < 20) && !houses.some((h) => Math.hypot(h[0] - t.x, h[1] - t.z) < h[2] * 0.9 + (t.kind === 'poplar' ? 2 : 4.5))), T2 = clear(T);
     const woods = trees3d();
     const treeInfo = woods.plant(scene, T2, KEY);
     woods.leafMat.roughness = 1;
@@ -313,11 +322,11 @@ export default {
       g.setAttribute('position', new Float32BufferAttribute(S.p, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
       g.setAttribute('uv', new Float32BufferAttribute(UV, 2)); g.setAttribute('aSh', new Float32BufferAttribute(SH, 1));
       g.setIndex(S.idx); g.computeVertexNormals();
-      const m = new Mesh(g, rockMat); scene.add(m); (castle.casters ||= []).push(m);
+      const m = new Mesh(g, rockMat); scene.add(m); (castle.casters ||= []).push(m); castle.skirtMesh = m;
     }
     if (castle.blobs && castle.blobs.length) {
       // broken, faceted blocks of the conglomerate, taller than wide, their faces the planes of old fractures
-      const g = new IcosahedronGeometry(1, 1).toNonIndexed(), p = g.attributes.position, bn = noise2(8411, 32);
+      const g = new IcosahedronGeometry(1, 1), p = g.attributes.position, bn = noise2(8411, 32);
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
         const k = 0.75 + 0.5 * fbm(bn, Math.round(x * 3) * 0.7 + 3, Math.round(y * 3) * 0.7 + Math.round(z * 3) * 0.5, 2);
@@ -353,7 +362,7 @@ export default {
     // the spur's ground: ledges of the conglomerate breaking through in bands across the slope (the beds' edges, long
     // along the contour, low, mostly buried), and loose angular stones in drifts below them (stan_image020, c10)
     {
-      const g = new IcosahedronGeometry(1, 0).toNonIndexed(), p = g.attributes.position, sn = noise2(8403, 32);
+      const g = new IcosahedronGeometry(1, 0), p = g.attributes.position, sn = noise2(8403, 32);
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.8 + sn(x * 1.7 + 3, y * 1.7 + z) * 0.4; p.setXYZ(i, x * k, y * k * 0.6, z * k); }
       g.computeVertexNormals();
       const N = 2600, inst = new InstancedMesh(g, stoneMat, N), o = new Object3D(), cc = new Color(); let n = 0;
@@ -361,9 +370,9 @@ export default {
       // the ledges: rows of long low slabs, a few metres wide, end to end along a bed with gaps
       for (let k = 0; k < 900 && n < 360; k++) {
         const t = Math.pow(r(), 1.2) * 330, d = R(-70, 70), x = 20 + 0.69 * t - 0.72 * d, z = -668 + 0.72 * t + 0.69 * d;
-        const y = land.heightAt(x, z); if (land.spurH(x, z) < y - 0.5 || band(t, d) < 0.82 || !inView(x, y, z, 0.05)) continue;
+        const y = land.heightAt(x, z); if (land.spurH(x, z) < y - 0.5 || (complete && x < 31 && z < -652) || band(t, d) < 0.82 || !inView(x, y, z, 0.05)) continue;
         const s = R(1.0, 2.4);
-        o.position.set(x, y - s * 0.45, z); o.scale.set(s * R(1.8, 3.6), s * R(0.9, 1.3), s * R(1.0, 1.5));
+        o.position.set(x, top.y(x, z) - s * 0.45, z); o.scale.set(s * R(1.8, 3.6), s * R(0.9, 1.3), s * R(1.0, 1.5));
         o.rotation.set(R(-0.12, 0.12), Math.atan2(0.69, 0.72) + Math.PI / 2 + R(-0.35, 0.35), R(-0.25, 0.1)); o.updateMatrix();
         inst.setMatrixAt(n, o.matrix); inst.setColorAt(n++, cc.setRGB(1.06, 1.02, 1.0).multiplyScalar(R(0.8, 1.05)));
       }
@@ -371,9 +380,9 @@ export default {
       const dn = noise2(8404, 64);
       for (let k = 0; k < 9000 && n < N; k++) {
         const t = Math.pow(r(), 1.5) * 300, d = R(-75, 75), x = 20 + 0.69 * t - 0.72 * d, z = -668 + 0.72 * t + 0.69 * d;
-        const y = land.heightAt(x, z); if (land.spurH(x, z) < y - 0.5 || fbm(dn, x * 0.05, z * 0.05, 2) + 0.25 * band(t, d) < 0.55 || !inView(x, y, z, 0.03)) continue;
+        const y = land.heightAt(x, z); if (land.spurH(x, z) < y - 0.5 || (complete && x < 31 && z < -652) || fbm(dn, x * 0.05, z * 0.05, 2) + 0.25 * band(t, d) < 0.55 || !inView(x, y, z, 0.03)) continue;
         const s = Math.pow(r(), 2.2) * 0.9 + 0.12;
-        o.position.set(x, y - s * 0.15, z); o.scale.set(s * R(0.8, 1.5), s * R(0.5, 1.0), s * R(0.7, 1.3)); o.rotation.set(R(-0.4, 0.4), R(0, 6.28), R(-0.4, 0.4)); o.updateMatrix();
+        o.position.set(x, top.y(x, z) - s * 0.15, z); o.scale.set(s * R(0.8, 1.5), s * R(0.5, 1.0), s * R(0.7, 1.3)); o.rotation.set(R(-0.4, 0.4), R(0, 6.28), R(-0.4, 0.4)); o.updateMatrix();
         inst.setMatrixAt(n, o.matrix); inst.setColorAt(n++, r() < 0.5 ? cc.setRGB(1.1, 1.06, 1.04).multiplyScalar(R(0.7, 1.15)) : cc.setRGB(1.2, 0.98, 0.86).multiplyScalar(R(0.75, 1.1)));
       }
       inst.count = n; scene.add(inst);
@@ -438,10 +447,37 @@ export default {
         crest: Array.from({ length: 41 }, (_, i) => { const c = rock.crest(i / 40 * ROCK.L); return [i / 40, Math.round(c.x), Math.round(c.y), Math.round(c.z)]; }), top };
     }
 
-    const tmpC = new Color();
+    // ---------------------------------------------------------------- explore mode: on foot over the crag, the courts, the
+    // rooms and the path down the spur, or flying over the valley. The first time, the houses and trees outside the set
+    // views are added too.
+    let grown = false, awayK = false;
+    const grow = () => {
+      if (grown) return; grown = true;
+      scene.add(new Mesh(land.southGeometry(), terrainMat));
+      for (const x of [-2720, 2720]) {   // the plain between the land's edge and the ring of ranges
+        const g = new PlaneGeometry(420, 3400, 4, 20).rotateX(-Math.PI / 2), n = g.attributes.position.count; g.setAttribute('color', new Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => [0.24, 0.17, 0.12][i % 3]), 3));
+        const m = new Mesh(g, mtnMat); m.position.set(x, 38, -700); scene.add(m);
+      }
+      wallG = new Geo(); roofG = new Geo(); plainG = new Geo();
+      const n0 = houses.length; for (const h of later.houses) house(...h, true);
+      if (houses.length > n0) addHouses();
+      woods.plant(scene, clear(later.trees), KEY);
+    };
+    const explore = {
+      // (the crest and its shoulders, the ridge the path climbs, 330 m down to the east, and its south flank, where the
+      // set views' cameras hang in the air: you land under them and climb to the path)
+      bounds: [[-215, -692], [40, -692], [66, -657], [69, -632], [255, -437], [237, -420], [170, -452], [56, -452], [14, -505], [6, -570], [14, -640], [-215, -640]], cell: 0.15,
+      ground: () => { grow(); return [rockMesh, terrainMesh, castle.skirtMesh, castle.courts, castle.rooms && castle.rooms.walkMesh]; },
+      solids: () => castle.solids || castle.casters.filter((m) => m !== castle.skirtMesh),
+      posts: castle.posts || [], eye: 1.62, step: 0.55, head: 1.95, radius: 0.3, fly: { maxY: 420, up: 26 },
+    };
+    const tmpC = new Color(), drawnFrom = VIEW.wide.pos.clone(); let fill = 0;
+    rockMesh.onBeforeRender = (rd, sc, cam) => { if (cam.isPerspectiveCamera) drawnFrom.setFromMatrixPosition(cam.matrixWorld); };   // where the eye really is (explore moves it after update)
+    rockMesh.frustumCulled = false;
     // (debug only: ?cam=x,y,z,lx,ly,lz looks from elsewhere, to inspect the stone close up)
     const dbgCam = /[?&]debug=1/.test(location.search) && (location.search.match(/[?&]cam=([-\d.,]+)/) || [])[1]?.split(',').map(Number);
     return {
+      explore,
       camera: { pos: camPos, look: camLook, fov: FOV },
       sky: { ndc: SUN_NDC },
       flock: { yMin: 200, yMax: 245, zMin: -560, zMax: -470 },
@@ -456,12 +492,17 @@ export default {
             c.position.copy(camPos).addScaledVector(f, 2600 * Math.cos(yaw)).addScaledVector(rg, 2600 * Math.sin(yaw)).add(new Vector3(0, 2600 * Math.tan(el), 0));
           } }
         pxU.value = renderer.domElement.height / 900;
+        // near things only matter when walking: the set view keeps its deep, precise depth range
+        const away = !!dbgCam || drawnFrom.distanceTo(v.pos) > 3; if (away !== awayK) { awayK = away; camera.near = away ? 0.2 : 2; camera.updateProjectionMatrix(); }
+        // on foot in the shade of the walls the eye opens up: more of the sky's light
+        fill += ((away && drawnFrom.y - top.y(drawnFrom.x, drawnFrom.z) < 14 ? 1 : 0) - fill) * Math.min(1, (dt || 0) * 1.5);
         mist.update(t, camera);
+        castle.folk.update(t, dt, { position: drawnFrom, isCamera: true });
         if (castle.update) castle.update(t, dt);
       },
       applyColors(col, night) {
         const { hemi, back, key } = ctx.lights;
-        hemi.intensity = MathUtils.lerp(0.62, 0.48, night);
+        hemi.intensity = MathUtils.lerp(0.62, 0.48, night) * (1 + fill * MathUtils.lerp(1.9, 0.9, night));
         key.position.copy(KEY).multiplyScalar(500); key.intensity = MathUtils.lerp(3.8, 2.3, night); key.color.set(0xfff0dc).lerp(tmpC.set(0xa9bde2), night);
         back.intensity = MathUtils.lerp(0.35, 0.04, night);
         U.night.value = night;
@@ -472,7 +513,7 @@ export default {
         masonMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.62, 0.66, 0.76), night);
         woods.leafMat.color.setScalar(1).lerp(tmpC.setRGB(0.2, 0.17, 0.4), night); woods.woodMat.color.setScalar(MathUtils.lerp(1, 0.4, night));
         mtnMat.color.setRGB(0.95, 0.97, 1.02).multiplyScalar(MathUtils.lerp(1, 0.35, night));
-        mist.applyColors(night);
+        mist.applyColors(night); castle.folk.applyColors(col, night);
         if (castle.plainMat) castle.plainMat.color.setScalar(MathUtils.lerp(1, 0.45, night));
         if (castle.applyColors) castle.applyColors(night);
       },

@@ -389,15 +389,10 @@ export function makeKit(P, seed) {
     return line;
   }
 
-  // ------------------------------------------------------------------ small figures (about 1.7 m): body, head, a pack
-  function figure(x, z, ang, cloth, o = {}) {
-    const y = o.y ?? top.y(x, z), c = Math.cos(ang), s = Math.sin(ang), T = [c, s], N = [-s, c];
-    const h = o.h ?? 1.7;
-    box(Pl, x, z, y, y + h * 0.5, T, N, 0.17, 0.12, cloth.map((v) => v * 0.8), 0);           // legs / robe
-    box(Pl, x, z, y + h * 0.48, y + h * 0.83, T, N, 0.22, 0.14, cloth, 0);                   // body
-    box(Pl, x, z, y + h * 0.84, y + h, T, N, 0.1, 0.11, o.head || [0.55, 0.42, 0.33], 0);   // head (or a turban, a cap)
-    if (o.load) box(Pl, x - N[0] * 0.25, z - N[1] * 0.25, y + h * 0.55, y + h * 0.9, T, N, 0.2, 0.15, o.load, 0);
-  }
+  // ------------------------------------------------------------------ where people stand (drawn by folk.js): ang is the
+  // way they face, from +x toward +z
+  const folk = [];
+  function figure(x, z, ang, o = {}) { folk.push({ x, y: o.y ?? top.y(x, z), z, rot: Math.PI / 2 - ang, pose: o.pose || 'stand' }); }
 
   // a mass of the crag's own rock left standing under a wall or a tower (drawn by the scene with the rock's look)
   const blobs = [];
@@ -474,5 +469,5 @@ export function makeKit(P, seed) {
     for (const m of add) scene.add(m);
     return { plainMat, meshes: add.slice(0, 2) };
   }
-  return { M, Pl, G, R, r, wall, tower, block, dome, steps, trail, figure, opening, box, torch, torches, lamps, stoneLights, finish, at, blob, blobs, hoarding, SK, skirt };
+  return { M, Pl, G, R, r, wall, tower, block, dome, steps, trail, figure, folk, opening, box, torch, torches, lamps, stoneLights, finish, at, blob, blobs, hoarding, SK, skirt };
 }

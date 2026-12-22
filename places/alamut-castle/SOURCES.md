@@ -163,3 +163,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | An online gazetteer of Iran (UCLA) | https://irangazetteer.ucla.edu/catalogue/alamut | crest width, castle length, plan (per the pass-3 log) |
 | Open map database search | https://nominatim.openstreetmap.org/search?format=json&q=Alamut%20Castle | coordinates (way 590499418) |
 | A book with a field survey and ground plan (PDF, p. 140) | https://readerslibrary.org/wp-content/uploads/The-Eagles-Nest.pdf#page=140 | main entrance through the east wall, gatehouse remains (cited by the outside review) |
+| The same book, measured ground plan on its p. 111 (PDF p. 140) and the survey's text round it | https://readerslibrary.org/wp-content/uploads/The-Eagles-Nest.pdf#page=140 | the plan's rooms, terraces, tongue, channels and their sizes (read 2026-12-22) |
+| Persian encyclopedia article on the castle | https://fa.wikipedia.org/wiki/%D9%82%D9%84%D8%B9%D9%87_%D8%A7%D9%84%D9%85%D9%88%D8%AA | parts of the castle, stores, library (read 2026-12-22) |
+| Journal article on the castle's architecture | https://eijh.modares.ac.ir/article_17449.html | finds and materials (read 2026-12-22) |
+| News of the excavations | https://en.inform.kz/amp/old-constructions-discovered-in-iran-s-alamout-fortress_a3362205/ | entrances, stairs, workshops, stores, living quarters found (read 2026-12-22) |

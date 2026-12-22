@@ -163,6 +163,18 @@ export function masonryMaterial(tex, U) {
         rubC = mix(rubAvg * (0.85 + 0.3 * mot) * (1.0 - 0.18 * bed), rubC, det * (0.55 + 0.45 * det));
         rubC = mix(rubC, rubC * vec3(1.08, 1.07, 1.06), repair);
         float mH = (inS * (0.6 + 0.4 * (1.0 - rb.z)) - (1.0 - inS) * eroded * 0.4) * 0.07 * det * det * sz;
+        // from a few steps away: the wall's real small rubble (stones of 15-35 cm in thin gypsum joints), with pits and grains
+        float nearK = (1.0 - smoothstep(16.0, 42.0, vViewPosition.z)) * (1.0 - vB);
+        if (nearK > 0.001) {
+          vec2 sn = vec2(0.34, 0.2) * (lh < 0.3 ? 0.85 : 1.1); vec2 pw = pm + 0.035 * (texture2D(uGrime, pm * 0.7).rb - 0.5);
+          vec3 rn = rubble(pw / sn + vec2(lift * 5.1, lift * 2.3)); float fn = fw * 0.3 / 0.26, jn = 0.05 + 0.07 * g2.b + 0.05 * eroded, inN = smoothstep(jn, jn + 0.07 + fn * 0.5, rn.x), hn = rn.y;
+          vec3 cn = hn < 0.22 ? vec3(0.56, 0.43, 0.35) : hn < 0.42 ? vec3(0.5, 0.43, 0.38) : hn < 0.6 ? vec3(0.62, 0.52, 0.42) : hn < 0.78 ? vec3(0.5, 0.47, 0.44) : hn < 0.92 ? vec3(0.66, 0.58, 0.49) : vec3(0.42, 0.36, 0.32);
+          float pit = texture2D(uGrime, pm * 1.9 + hn * 7.0).b, grn = texture2D(uGrime, pm * 6.3 + hn).r;
+          cn *= (0.84 + 0.3 * fract(hn * 17.3)) * (0.78 + 0.44 * pit) * (0.88 + 0.24 * grn);
+          vec3 mn = vec3(0.62, 0.54, 0.45) * (0.7 + 0.35 * pit + 0.2 * grn) * mix(1.0, 0.7, eroded);
+          rubC = mix(rubC, mix(mn, cn, inN) * (0.88 + 0.24 * mot), nearK);
+          mH = mix(mH, (inN * (0.65 + 0.35 * (1.0 - rn.z)) * 0.017 + (pit - 0.5) * 0.012 + (grn - 0.5) * 0.004) * (1.0 - smoothstep(0.1, 0.6, fn)), nearK);
+        }
         vec4 tB = texture2D(map, vMapUv);
         vec3 alb = mix(rubC, tB.rgb * vec3(0.95, 0.88, 0.82), vB);
         // big patches of tone and the weathering of a wall in the mountains: rain streaks from the top (aW.x = metres
@@ -171,8 +183,8 @@ export function masonryMaterial(tex, U) {
         alb = mix(alb, alb * vec3(0.84, 0.88, 0.96), smoothstep(0.55, 0.8, g1.b) * 0.5);
         float streak = smoothstep(0.5, 0.8, g2.g) * (0.15 + exp(-vW.x * 0.12)) * (0.5 + 0.5 * g1.b);
         alb *= 1.0 - 0.3 * streak;
-        alb *= mix(0.55, 1.0, smoothstep(0.0, 5.0, vW.y + (g1.b - 0.5) * 4.0));
-        alb = mix(alb, alb * vec3(0.8, 0.85, 0.62), smoothstep(1.5, 0.0, vW.y) * 0.5);   // green-grey damp at the very foot
+        alb *= mix(mix(0.55, 0.82, nearK), 1.0, smoothstep(0.0, 5.0, vW.y + (g1.b - 0.5) * 4.0));
+        alb = mix(alb, alb * vec3(0.8, 0.85, 0.62), smoothstep(1.5, 0.0, vW.y) * 0.5 * (1.0 - 0.7 * nearK));   // green-grey damp at the very foot
         alb = mix(alb, vec3(dot(alb, vec3(0.33))) * vec3(1.1, 1.03, 0.94), 0.22 * exp(-vW.x * 0.8));   // bleached tops
         diffuseColor.rgb *= alb;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), 0.8 * uNight);`)

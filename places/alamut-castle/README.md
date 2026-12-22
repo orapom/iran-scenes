@@ -5,7 +5,7 @@
 - **Scene:** `src/scenes/alamut-castle.js`, parts in `src/scenes/alamut-castle/`
 - **Live:** https://orapom.github.io/iran-scenes/alamut-castle/ (opens in `complete`); the ruin:
   https://orapom.github.io/iran-scenes/alamut-castle/?era=today
-- **State:** built and live, two switchable eras; not accepted yet (a refine round is written into the brief, not run)
+- **State:** built and live, two switchable eras, walkable; not accepted yet
 
 ## What it is
 Alamut Castle stands on the crest of a long tilted slab of red-brown and grey conglomerate and sandstone over the
@@ -44,6 +44,17 @@ Everything is procedural; textures are drawn into canvases at start-up. `build(c
 | castle builder | `src/scenes/alamut-castle/kit.js` | battered walls, round towers, flat-roofed blocks, brick domes, pointed arches, stepped paths, hoardings, figures, torches; merged into masonry, plain and window-glow geometries |
 | masonry | `src/scenes/alamut-castle/masonry.js` | rubble drawn in the shader as a Voronoi of stones per 3.1 m construction lift (no tiling), deep joints, repairs, rain streaks, damp feet; brick tile; up to 24 warm flickering night lights |
 | the castle about 1200 | `src/scenes/alamut-castle/complete.js` | upper castle on the high crest (squat drum tower, hall with arched recess, block with dome), lower castle west and east, gate, walled stepped approach, detached tower on the spur |
+| the plan about 1200 | `src/scenes/alamut-castle/plan.js` | courts, levels, stairs and rooms in metres, shared by the parts, the walk and the map |
+| rooms one can enter | `src/scenes/alamut-castle/chamber.js` | walls with real doors and windows, vaults, beam ceilings, furniture shapes; daylight and lamplight worked out per vertex, day and night |
+| courts and stairs | `src/scenes/alamut-castle/courts.js` | terraces, eleven flights of steps, kerbs, two inner gateways |
+| gatehouse | `src/scenes/alamut-castle/gatehouse.js` | the vaulted white passage, studded leaves, two guard rooms |
+| storerooms | `src/scenes/alamut-castle/storerooms.js` | four brick-vaulted cells: jars, grain, firewood and oil |
+| quarters | `src/scenes/alamut-castle/quarters.js` | a dwelling room and a kitchen with a bread oven |
+| great room and library | `src/scenes/alamut-castle/hall.js` | anteroom, columned great room 15 x 9.5 m, library with books, astrolabe and armillary sphere |
+| cistern | `src/scenes/alamut-castle/cistern.js` | the open pool 8 x 5 m and its vine |
+| today's walkway | `src/scenes/alamut-castle/walkway.js` | railed plank way over the crest, stepping with the rock |
+| site map | `src/scenes/alamut-castle/sitemap.js` | the whole place by level and the ruin today, built and not yet built |
+| people | `src/scenes/alamut-castle/folk.js` | visitors, or men of the castle, from the shared people library |
 | today's ruin | `src/scenes/alamut-castle/today.js` | ragged rubble mass (parametric surface with bulges, spalling, cavities, shrubs), low and restored walls, leaning scaffold poles in ~2 m bays with decks and a walkway, corrugated shelters on posts, a hut, the zigzag visitors' path with railing, 32 visitors, path lamps |
 | valley mist | `src/scenes/alamut-castle/mist.js` | four stacked drifting noise sheets, faint |
 | shadows | `src/scenes/alamut-castle/shadow.js` | a static 4096² shadow map drawn once from the key light (pattern from Masuleh) |
@@ -72,30 +83,32 @@ and `twan_night2`.
   spacing, heights, the detached tower, the gate's form and place, the walled stepped approach, hoardings. Sources in
   `SOURCES.md` → Other sources.
 
+## Exploring
+Explore mode (`src/explore.js`) in both eras, at true scale. You land on the ridge's flank under the set view, climb the
+path and go in. `complete`: through the gate passage, up the courts and stairs, into every built room, out by the west
+gateway to the tongue; `today`: up the visitors' path and along the walkway over the crest. Flying shows the whole
+valley; the trees, houses and south side of the valley outside the set views are added on the first entry.
+
 ## Known gaps
-- `complete` is largely invented above the known plan; the survey shows narrow stepped parts with rock between them,
-  the scene a nearly continuous fortress (outside review and 19 Dec orchestrator review).
-- The slope below is a smooth green lawn; the real one is dry, stony, ledged and brown in summer (`img/stan_image020`,
-  `com/c10`).
-- The approach reads as a long straight stair; it should be short irregular flights with landings and a gatehouse
-  where the survey puts the entrance (east wall).
-- Rock ledges under walls read as separate blocks pasted on the cliff top.
-- Background ranges soft and compressed (`com/c18`); Milky Way faint.
-- Night: walls glow orange in patches; phone frame shows the castle small.
-- `today`: the ruin is larger and rounder than in `com/c33`; scaffold ledgers are thin lines; the outside review of
-  `today` was made on the old pass-2 frames and needs redoing.
-- Frame time over the ~6 ms budget.
+- `complete` is largely invented above the known plan: levels, towers, heights and which room was which.
+- Not built inside yet: the great drum tower, the domed block, the rear block, the corner and curtain towers, the
+  cistern house, the west block and tower. Not built at all: the mosque (place unknown), the rock-cut chambers and
+  mangers, the water channels and rock stairs on the south face, the long row of rooms along the south wall.
+- The scene's crest is longer and its rock more uneven than the real one, so the courts stand on high fill in places.
+- `today`: the ruin is larger and rounder than in `com/c33`; the walkway's line is invented.
+- People inside the rooms are missing (the shared people are lit by the sun even under a roof).
+- Background ranges soft and compressed (`com/c18`).
 
 ## Frame time
-Measured at the end of pass 4 (16 Dec 2026), on the build machine used for previews, headless, 2560 × 1600, machine
-load ~4; not measured on the reference laptop.
+Measured 22 Dec 2026, headless, 2560 x 1600, in turns with the version live before, on the build machine under heavy
+load from other work (load average ~120, so these are upper bounds; the fastest of 36 frames).
 
-| Era | Day | Night | Phone day | Phone night |
+| Era | Day | Night | before: day | before: night |
 |---|---|---|---|---|
-| complete | 9.2 ms (one 11.3 ms spike) | 6.5 ms | 8.4 ms | 5.3 ms |
-| today | 7.0 ms | 7.8 ms | 6.4 ms | 8.1 ms |
+| complete | 6.6 ms | 7.2 ms | 5.8 ms | 6.4 ms |
+| today | 8.7 ms | 9.4 ms | 4.9 ms | 7.4 ms |
 
-Build work 0.95-1.05 s; page start-up 1.35-1.53 s headless; ~0.7 M triangles (pass 3).
+To be measured again on a quiet machine; the target is ~6 ms. Start-up ~2 s under the same load.
 
 ## History of the place
 The castle was founded in the 9th century by the Justanid ruler of Daylam, Wahsudan ibn Marzuban; sources give dates

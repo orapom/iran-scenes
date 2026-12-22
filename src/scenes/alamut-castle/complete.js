@@ -7,10 +7,21 @@
 // Invented: the exact towers and their heights, the hall blocks, the gate's form, the walled stepped approach, the
 // detached tower on the lower ridge.
 import { makeKit } from './kit.js';
+import { makeChambers } from './chamber.js';
+import { buildCourts } from './courts.js';
+import { buildGatehouse } from './gatehouse.js';
+import { buildStorerooms } from './storerooms.js';
+import { buildQuarters } from './quarters.js';
+import { buildHall } from './hall.js';
+import { buildCistern } from './cistern.js';
+import { GATEHOUSE, HALL, POOL, F } from './plan.js';
+import { makeFolk } from './folk.js';
 
 export function buildComplete(P) {
   const { top } = P;
   const K = makeKit(P, 5101), { R, r } = K;
+  // the rooms one can walk into, with their own random numbers so the walls keep theirs
+  const H = makeChambers(P, K), rr = P.rng(5207), parts = { P, K, H, r: rr, R: (a, b) => a + rr() * (b - a) };
   // tones: the warm red-brown and grey of the crag's own stone (the walls are built of it), the upper castle's
   // buildings a little paler, the lower walls greyer
   const STONE = [1.1, 0.96, 0.84], PALE = [1.16, 1.02, 0.9], GREY = [1.04, 0.95, 0.86];
@@ -27,11 +38,14 @@ export function buildComplete(P) {
   // blocks east and behind, a corner tower at the west end
   const upS = wl([[-148, -658], [-132, -655.5], [-118, -654.8], [-100, -654.2], [-84, -654.6], [-70, -655.4], [-62, -657]],
     { top: (x) => 205 + 1.2 * Math.sin(x * 0.09) - (x > -80 ? 2.2 : 0), tone: STONE, slits: 6.5, slitRows: [2.4], win: 0 });
-  wl([[-62, -657], [-60, -672], [-64, -686], [-100, -689], [-138, -688], [-148, -672], [-148, -658]], { top: 200, tone: GREY, slits: 9, maxLeg: 5 });
+  // (broken at the two gateways: into the upper castle from the east, out to its west end)
+  wl([[-62, -657], [-60.8, -666.6]], { top: 200, tone: GREY, slits: 9, maxLeg: 5 });
+  wl([[-60.1, -671.4], [-64, -686], [-100, -689], [-138, -688], [-147.6, -672.6]], { top: 200, tone: GREY, slits: 9, maxLeg: 5 });
+  wl([[-148, -668.2], [-148, -658]], { top: 200, tone: GREY, slits: 0, maxLeg: 5 });
   K.tower(-100, -660.5, 9.2, 222, { tone: PALE, brick: 0, batter: 0.09, slits: 5, slitRows: [6, 12], wins: [[1.75, 7.5, true], [1.3, 14, false], [2.1, 14, true]], worn: 0.9 });
-  K.block(-123, -665, 22, 15, 0.02, 216, { tone: PALE, brick: 0, win: 4.6, winY: 4.5, lit: 0.3, slits: 0, wear: 1.0, jag: 0.6 });
-  K.opening([-121, 203.5, -657.2], [1, 0, 0], [0, 0, 1], 3.2, 9, { arch: true, col: [0.22, 0.18, 0.15], frame: 0.5 });   // the tall arched recess
-  K.opening([-131, 210.5, -657.4], [1, 0, 0], [0, 0, 1], 0.9, 1.5, { arch: true, glow: 0.6 });
+  buildHall(parts);   // the hall block: the great room, its anteroom and the library inside
+  K.opening([-131, 203.5, HALL.z1], [1, 0, 0], [0, 0, 1], 2.6, 7, { arch: true, col: [0.22, 0.18, 0.15], frame: 0.5 });   // the tall arched recess
+  K.opening([-131, 212, HALL.z1], [1, 0, 0], [0, 0, 1], 0.9, 1.5, { arch: true, glow: 0.6 });
   K.block(-79, -667, 17, 14, -0.02, 209, { tone: STONE, brick: 0, win: 4.2, winY: 3.4, lit: 0.25, slits: 0, wear: 0.9, jag: 0.6 });
   K.dome(-79, -668, 209, 4.2, 3.0, { tone: [0.92, 0.78, 0.66] });
   K.block(-104, -679, 16, 11, 0, 210, { tone: STONE, brick: 0, win: 5, winY: 3.2, lit: 0.25, slits: 0 });
@@ -57,22 +71,18 @@ export function buildComplete(P) {
   K.tower(10, -660, 5.6, 193, { tone: STONE, brick: 0, slits: 4, slitRows: [4], wins: [[0.6, 4.5, true]], worn: 0.8 });
   // the gatehouse (the survey's main entrance through the eastern wall): a squat block projecting east from the wall, the
   // gate a pointed arch in a brick frame on its east face, the doors half open, a torch either side
-  const gy = top.y(22, -669) + 0.2;
-  K.block(19.5, -669, 9, 11, 0, gy + 9.5, { tone: STONE, brick: 0, win: 0, slits: 0, wear: 0.8, jag: 0.5 });
-  K.opening([24.2, gy, -669], [0, 0, -1], [1, 0, 0], 3.0, 5.2, { arch: true, col: [0.08, 0.065, 0.05], frame: 0.55 });
-  K.box(K.Pl, 24.5, -670.7, gy, gy + 4.2, [0, -1], [1, 0], 0.72, 0.08, [0.36, 0.25, 0.16], 0);
-  K.opening([24.2, gy + 7.2, -666], [0, 0, -1], [1, 0, 0], 0.18, 1.0, {}); K.opening([24.2, gy + 7.2, -672], [0, 0, -1], [1, 0, 0], 0.18, 1.0, {});
+  const gy = GATEHOUSE.y;
+  buildGatehouse(parts);
   K.torch(25.6, gy + 4.3, -665.6, 0.7); K.torch(25.6, gy + 4.3, -672.4, 0.7);
   // inside: storerooms along the north wall, small houses, a vaulted cistern house with its low dome
-  K.block(-28, -676, 30, 9, 0, 185, { tone: GREY, brick: 0, win: 7, winY: 3, lit: 0.2, slits: 0 });
+  buildCourts(parts); buildStorerooms(parts); buildQuarters(parts); const water = buildCistern(parts);
   K.block(-36, -666, 9, 7, 0, 188, { tone: STONE, brick: 0, win: 4.5, winY: 2.8, lit: 0.3, slits: 0 });
   K.dome(-36, -666, 188, 2.9, 2.3, { tone: [0.92, 0.8, 0.68] });
-  K.block(-4, -668, 9, 7, -0.05, 186, { tone: STONE, brick: 0, win: 4, winY: 2.6, lit: 0.3, slits: 0 });
 
   // ---------------------------------------------------------------- the approach: a mountain path down the spur from the
   // gatehouse, short flights of rough steps cut into earth and rock with landings between, past the detached tower
   const spurPt = (t, d) => [20 + 0.69 * t - 0.72 * d, -668 + 0.72 * t + 0.69 * d];
-  const path = [[25.5, -669], [30, -667.5], spurPt(16, 1)];
+  const path = [[29, -668.8], [31, -667.3], spurPt(16, 1)];
   for (let t = 30; t <= 330; t += 14) path.push(spurPt(t, 4 + 5 * Math.sin(t * 0.035) + 1.5 * Math.sin(t * 0.13)));
   const line = K.trail(path, { w: 2.0, tone: [0.8, 0.72, 0.62], walls: true, down: 1 });
   // the detached round tower lower on the ridge, squat and wide, on a ledge of rock beside the path
@@ -81,14 +91,14 @@ export function buildComplete(P) {
 
   // ---------------------------------------------------------------- people of the time, small: a guard at the gate,
   // travellers and a mule-driver on the steps, a few on the walls and the hoardings
-  const cloth = [[0.42, 0.33, 0.24], [0.3, 0.27, 0.24], [0.5, 0.42, 0.32], [0.24, 0.26, 0.3], [0.45, 0.2, 0.15], [0.62, 0.58, 0.5]];
-  const head = [[0.85, 0.83, 0.78], [0.5, 0.38, 0.3], [0.3, 0.28, 0.26]];
   for (const k of [18, 90, 102, 225, 360, 480, 630, 900]) {
     const a = line[Math.min(k, line.length - 1)]; if (!a) continue;
-    K.figure(a.x + R(-0.5, 0.5), a.z + R(-0.4, 0.4), Math.atan2(a.T[1], a.T[0]) + Math.PI * (r() < 0.6 ? 1 : 0), cloth[Math.floor(r() * cloth.length)], { head: head[Math.floor(r() * head.length)], load: k === 225 ? [0.5, 0.42, 0.3] : null });
+    K.figure(a.x + R(-0.5, 0.5), a.z + R(-0.4, 0.4), Math.atan2(a.T[1], a.T[0]) + Math.PI * (r() < 0.6 ? 1 : 0), { y: a.y + 0.05, pose: 'walk' });
   }
-  K.figure(26.2, -666.6, Math.PI * 0.5, [0.3, 0.28, 0.27], { head: [0.85, 0.83, 0.78] });
-  for (const [S, sp] of [[upS, 30], [upS, 70], [eS, 14], [eS2, 8], [wS, 12]]) { const p = K.at(S, sp); if (p) K.figure(p.x - p.N[0] * 0.3, p.z - p.N[1] * 0.3, R(0, 6), cloth[Math.floor(r() * cloth.length)], { head: head[0], y: p.yt }); }
+  K.figure(27.6, -666.2, 0.2);
+  for (const [S, sp] of [[upS, 30], [upS, 70], [eS, 14], [eS2, 8], [wS, 12]]) { const p = K.at(S, sp); if (p) K.figure(p.x - p.N[0] * 0.3, p.z - p.N[1] * 0.3, Math.atan2(p.N[1], p.N[0]), { y: p.yt - 0.05 }); }
+  // in the courts: at the storerooms, on the way up, by the cistern, before the hall's door
+  for (const [x, z, y, a, pose] of [[8.2, -674, F.c1, 1.2], [7.2, -674.6, F.c1, 0.4], [-20.6, -669.4, F.c3, 2.4], [-21.5, -668.5, F.c3, -0.7], [-31, -670.5, F.c3, -1.6, 'walk'], [-40.5, -673.5, F.c4, 3.1, 'walk'], [-67.6, -663, F.u1, 1.0], [-116, -676.5, F.u3, 1.7], [-115, -677.4, F.u3, 2.6], [-141, -665.4, F.u4, -1.6, 'sitCross'], [-139.4, -665.6, F.u4, -2.0, 'sitCross']]) K.figure(x, z, a, { y, pose });
 
   // ---------------------------------------------------------------- night: torches along the walls and at the towers, oil
   // lamps in a few windows (from the kit); the strongest light the stone near them
@@ -96,6 +106,7 @@ export function buildComplete(P) {
     const p = K.at(S, sp); if (p) K.torch(p.x + p.N[0] * 1.8, p.yt - dy, p.z + p.N[1] * 1.8, 1.6);
   }
   for (const k of [150, 420, 700, 1000]) { const a = line[k]; if (a) K.torch(a.x - a.T[1] * 1.6, a.y + 1.6, a.z + a.T[0] * 1.6, 1.1); }
-  const fin = K.finish();
-  return { plainMat: fin.plainMat, casters: fin.meshes, torches: K.torches, lamps: K.lamps, lampsFlicker: true, stoneLights: K.stoneLights, blobs: K.blobs, skirt: K.SK, line };
+  const fin = K.finish(), rooms = H.finish();
+  const courts = P.scene.getObjectByName('courts');
+  return { folk: makeFolk(P, K.folk, true), rooms, courts, water, posts: water.userData.posts, pool: POOL, plainMat: fin.plainMat, casters: [...fin.meshes, courts], solids: [...fin.meshes, rooms.inside], torches: K.torches, lamps: K.lamps, lampsFlicker: true, stoneLights: K.stoneLights, blobs: K.blobs, skirt: K.SK, line };
 }

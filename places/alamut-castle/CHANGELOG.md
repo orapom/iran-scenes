@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: next pass, steps 2-4: walk in, the rooms, the map
+- **Added:** explore mode in both states. `complete`: a real gate passage (white-plastered, studded leaves, two guard
+  rooms), courts and stairs up the crest, two inner gateways, four storerooms, a dwelling room and a kitchen, the great
+  room with its anteroom, the library, the open cistern with its vine; each in its own file, taken from the survey plan
+  where it is known (NOTES.md, "Plan") and said to be invented where not. `today`: a railed walkway over the crest.
+  The people come from the shared library. Close up, the walls show small rubble and the rock its pebbles.
+- **Reviewed by:** the worker against the photos and the plan, and a flood test on the explore grid (every built room
+  is reached on foot from the landing); Codex: unavailable (usage limit).
+  A site map of the whole place (54 areas on four levels, 12 of them not built yet); every built area's click was tried.
+- **Left:** see "Known gaps" in the README; frame times to be measured again on a quiet machine.
+
 ## 2026-12-22: next pass, step 1: stone, cliff, hills, scaffold (both states)
 - **Changed:** the walls' joints are soft and full of pale gypsum instead of black cuts, so the stone reads as rubble
   from afar and at night (`com/c33`, `com/c44`); the rock under towers and walls broken into beds and blocks, no smooth

@@ -8,8 +8,10 @@
 //  - the shelters of corrugated sheet on posts over the top and the digs, the little hut with pale panels;
 //  - the visitors' path climbing the spur in zigzags with a railing, visitors in bright clothes, shrubs in the joints;
 //  - by night a few lamps on posts along the path and at the hut.
-import { BufferGeometry, Float32BufferAttribute, LineSegments, LineBasicMaterial } from 'three';
+import { BufferGeometry, Float32BufferAttribute, LineSegments, LineBasicMaterial, Mesh, MeshBasicMaterial } from 'three';
 import { makeKit } from './kit.js';
+import { buildWalkway } from './walkway.js';
+import { makeFolk } from './folk.js';
 
 export function buildToday(P) {
   const { top, scene, fbm, noise2 } = P;
@@ -29,7 +31,7 @@ export function buildToday(P) {
       K.Pl.quad([P(a, s1, s2), n, [0, 0], col, 0, [5, 5]], [P(a, t1, t2), n, [1, 0], col, 0, [5, 5]], [P(b, t1, t2), n, [1, 1], col, 0, [5, 5]], [P(b, s1, s2), n, [0, 1], col, 0, [5, 5]]);
     }
   };
-  const mn = noise2(6111, 64);
+  const mn = noise2(6111, 64); let deckN = 0;
 
   // ---------------------------------------------------------------- the great mass of the upper castle
   // its line along the crest's south edge (west to east), bowed outward in the middle
@@ -104,7 +106,7 @@ export function buildToday(P) {
     if (x > -150 && x < -56) continue;
     const w = R(5, 9), z0 = R(-686, -676);
     room(x, x + w, z0, z0 + R(6, 10), R(1.4, 2.8));
-    if (r() < 0.6) room(x + R(-1, 2), x + w + R(-1, 2), -668, -659 + R(-1, 1), R(1.2, 2.4));
+    if (r() < 0.6) { const a = x + R(-1, 2), b = x + w + R(-1, 2), c = -659 + R(-1, 1), h = R(1.2, 2.4); if (x > -58) room(a, b, -661.9, c + 2, h * 0.8); else room(a, b, -668, c, h); }   // (east: south of the walkway)
   }
   // the outer wall's lower stumps along the south edge, east and west of the mass: ragged, broken into lengths
   K.wall([[-198, -670], [-192, -658], [-172, -655.5], [-152, -656]], { top: (x, z) => top.y(x, z) + 3.5, th: 1.8, brick: 0, par: null, slits: 0, wear: 2.8, jag: 2.5, tone: STONE, foot: 2, gaps: [[22, 27]], blobs: false });
@@ -202,30 +204,30 @@ export function buildToday(P) {
     K.box(K.Pl, cx + 2.5, cz + 2.85, y + 0.2, y + 1.6, [1, 0], [0, 1], 2.2, 0.04, [0.28, 0.16, 0.09], 0);   // a plank panel
     sheet(cx, cz + 3, 17, 13, y + 2.7, 1.9, [0.36, 0.37, 0.37], 0.04); }
   { const i = Math.round(0.72 * NS); sheet(C[i].x, -665, 15, 11, crownY(i) + 1.6, 1.8, [0.52, 0.53, 0.53], -0.05); }
-  sheet(-48, -663, 12, 8, top.y(-48, -663) + 2.3, 1.7, [0.4, 0.4, 0.4], 0.1);
+  sheet(-45.5, -663, 9.5, 8, top.y(-51, -663) + 2.9, 1.0, [0.4, 0.4, 0.4], 0.1);
   sheet(-160, -668, 10, 8, top.y(-160, -668) + 3.5, 0.3, [0.46, 0.46, 0.44]);
   sheet(-20, -672, 14, 9, top.y(-20, -672) + 3.5, -0.3, [0.43, 0.43, 0.41], -0.08);
 
   // ---------------------------------------------------------------- the visitors' path up the spur: earth and stone steps
   // in zigzags near the top, a pipe railing on posts
   const spurPt = (t, d) => [20 + 0.69 * t - 0.72 * d, -668 + 0.72 * t + 0.69 * d];
-  const path = [[8, -664], spurPt(8, 4), spurPt(22, -8), spurPt(38, 8), spurPt(56, -6), spurPt(76, 6)];
+  const path = [[22.8, -664.4], spurPt(22, -8), spurPt(38, 8), spurPt(56, -6), spurPt(76, 6)];
   for (let t = 96; t <= 330; t += 18) path.push(spurPt(t, 2 + 4 * Math.sin(t * 0.03)));
   const line = K.steps(path, { w: 1.6, step: 0.8, walls: 0, tone: [0.72, 0.64, 0.56] });
-  for (let i = 0; i + 3 < line.length; i += 3) {
+  for (let i = 9; i + 3 < line.length; i += 3) {   // (from past the head of the path, where the walkway begins)
     const a = line[i], b = line[i + 3], off = 1.0;
     const pa = [a.x - a.T[1] * off, a.y + 1.0, a.z + a.T[0] * off], pb = [b.x - b.T[1] * off, b.y + 1.0, b.z + b.T[0] * off];
     tube(pa, pb); tube([pa[0], a.y, pa[2]], pa);
   }
-  for (let x = -56; x < 4; x += 3) { const z = -662, y = top.y(x, z) + 1; tube([x, y, z], [x + 3, top.y(x + 3, z) + 1, z]); tube([x, y - 1, z], [x, y, z]); }
+  const deck = buildWalkway({ P, K, R: (a, b) => a + ((Math.abs(Math.sin((a + deckN++) * 12.9)) * 437.5) % 1) * (b - a) });
 
   // visitors: bright jackets, a few in black chadors, families on the steps, at the walkway and at the top
-  const cloth = [[0.75, 0.2, 0.18], [0.2, 0.35, 0.6], [0.1, 0.1, 0.1], [0.85, 0.82, 0.75], [0.15, 0.15, 0.18], [0.3, 0.5, 0.35], [0.8, 0.55, 0.2]];
-  for (let k = 0; k < 26; k++) {
-    const a = line[Math.floor(Math.pow(r(), 1.3) * line.length * 0.8)]; if (!a) continue;
-    K.figure(a.x + R(-0.5, 0.5), a.z + R(-0.5, 0.5), R(0, 6.28), cloth[Math.floor(r() * cloth.length)], { h: R(1.2, 1.8), head: [0.12, 0.1, 0.09] });
+  for (let k = 0; k < 22; k++) {
+    const a = line[9 + Math.floor(Math.pow(r(), 1.3) * line.length * 0.8)]; if (!a) continue;
+    K.figure(a.x + a.T[1] * R(-0.4, 0.4), a.z - a.T[0] * R(-0.4, 0.4), Math.atan2(a.T[1], a.T[0]) + (r() < 0.6 ? Math.PI : 0), { y: a.y + 0.02, pose: r() < 0.75 ? 'walk' : 'stand' });
   }
-  for (const [x, z] of [[-40, -668], [-36, -667], [-160, -672], [-10, -669], [-52, -663], [-54, -662]]) K.figure(x, z, R(0, 6), cloth[Math.floor(r() * cloth.length)], { head: [0.12, 0.1, 0.09] });
+  for (const [x, z] of [[-40, -668], [-39, -668.4], [-160, -672], [-52, -660.8], [-54, -661]]) K.figure(x, z, R(0, 6));
+  for (const i of deck.stand) K.figure(...i);
 
   // night: lamps on posts along the path, at the walkway and the hut
   const lamps = [];
@@ -241,11 +243,13 @@ export function buildToday(P) {
   for (let i = 12; i < line.length && stoneLights.length < 8; i += 36) { const a = line[i]; stoneLights.push([a.x + 1.3, a.y + 3.5, a.z, 0.8]); }
 
   const fin = K.finish();
+  const wg = new BufferGeometry(); wg.setAttribute('position', new Float32BufferAttribute(deck.p, 3)); wg.setIndex(deck.idx);
+  const walkMesh = new Mesh(wg, new MeshBasicMaterial()); walkMesh.layers.set(31); walkMesh.frustumCulled = false; scene.add(walkMesh);   // (only the explore grid sees it)
   const lg = new BufferGeometry(); lg.setAttribute('position', new Float32BufferAttribute(lines, 3));
   const lm = new LineBasicMaterial({ color: 0x5a3220, transparent: true, opacity: 0.9 });
   scene.add(new LineSegments(lg, lm));
   return {
-    torches: [], lamps, stoneLights, blobs: K.blobs, skirt: K.SK, bushes, line, plainMat: fin.plainMat, casters: fin.meshes,
+    torches: [], lamps, stoneLights, blobs: K.blobs, skirt: K.SK, bushes, line, plainMat: fin.plainMat, casters: fin.meshes, rooms: { walkMesh }, folk: makeFolk(P, K.folk, false),
     applyColors(night) { lm.color.set(0x5a3220).multiplyScalar(1 - 0.8 * night); },
   };
 }

@@ -28,3 +28,41 @@ measurements of the real castle.
 | Frame share, `complete` desktop 1280 × 800 | castle 77 % of the width (upper castle alone 55 %), 36 % of the height | build log 2026-12-16 (pass 4): measured on the render |
 | Frame share, `today` | ruin with low walls ~70 % of the width | build log 2026-12-16 (pass 4) |
 | Invented in `complete` | tower count and spacing (6 towers in code), heights, detached tower, gate form and place, walled stepped approach, parapets, hoardings | build logs pass 3-4; `complete.js` header |
+
+## Plan
+From the survey's measured ground plan and text (the book in SOURCES.md, "Other sources", plan on its p. 111) and the
+online gazetteer; the scene's own sizes are in `src/scenes/alamut-castle/plan.js`.
+
+| Fact | Value | Source |
+|---|---|---|
+| Main terrace | ~107 m long, up to ~38 m wide (survey); 120 m x 10-35 m (gazetteer) | survey; gazetteer |
+| East wall of the fortress | ~4 m high, ~3 m thick as it stood, a turret at each end, the main entrance through it; the gatehouse inside covered with white plaster | survey |
+| Gate tunnel | cut in the rock, 6 x 2 x 2 m | gazetteer |
+| Rooms along the wall | a row of ~20; small ones ~7 x 4.5 m, the biggest ~15 x 9.5 m (read off the plan at its scale) | survey plan |
+| East wall of the upper castle | ~10 m long, 4-5 m high; a yard between upper and lower castles | survey; gazetteer |
+| West tongue | ~45.7 x 9 m with 4-5 rooms, a sally port, rock cisterns | survey plan |
+| Open cistern | 8 x 5 m, cut in the rock, an old vine at its south-west corner | gazetteer; survey |
+| Rock chambers | two on the north-west, the first with a pool; a guard room cut in the rock on the south; ten mangers in the rock and three small cisterns in the east part | gazetteer |
+| South face | two water channels ~3.6 m wide and 3.3-3.9 m deep, four cisterns above them, two rock stairs | survey |
+| Buttress wall | 8 m high, 2 m thick | gazetteer |
+| Materials | stone in gypsum mortar, square bricks 21 x 5 cm, horizontal timber ties, terracotta pipes 10 cm across; turquoise, sky-blue, golden and lustre tile, carved brick | gazetteer; excavation reports |
+| Found by the excavations | entrances, stairs, workshops, reservoirs, stores, living quarters, a main portal, a mosque (its place not given in the sources read) | excavation news and reports |
+
+In the scene, *invented to fit its rock*: the courts' levels, where each flight of steps runs, the two inner gateways,
+that the biggest room was a columned hall in the upper castle and its height (10.8 m), which rooms were stores, kitchen
+or library, all the furniture, and that the cistern's rim is built up (the scene's rock is lower there).
+
+## Stores
+A chronicle written by a historian who entered the castle in 1256 tells of galleries and tanks cut in the rock for
+wine, vinegar and honey, and of stores that had kept for generations (via the encyclopedias in SOURCES.md).
+
+## Library
+The same chronicle tells of the library: books, and instruments of the stars: armillary spheres (rings), complete and
+half astrolabes and others, which the writer saved. The armillary sphere in the scene is set for the castle's latitude
+(36.4 degrees). No text is shown on books or walls: none is known.
+
+## Site map
+The scene's -z axis points to bearing ~45 degrees and +x to ~135 degrees: the ridge runs north-west to south-east and
+its long face looks south-west to the village (survey plan's north arrow). The top of the rock is about 2163 m above
+the sea; scene (0, 0, 0) lies at about 1965 m. The map's origin is set so that the middle of the great room falls on
+36.44472 N, 50.58611 E. The scene's castle is longer than the real one (about 220 m with the outworks against 120-180 m).

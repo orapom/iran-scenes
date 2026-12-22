@@ -183,6 +183,21 @@ export function makeLand(noise2, fbm) {
     return g;
   }
 
+  // the south side of the valley, behind the set views' cameras (only added when exploring): fields by the river, then
+  // folded bare hills rising to meet the ring of ranges
+  function southGeometry() {
+    const xs = [], zs = [146]; for (let x = -2700; x <= 2700; x += Math.abs(x) < 700 ? 22 : 50) xs.push(x); for (let z = 160; z < 2900; z += z < 700 ? 22 : 50) zs.push(z);
+    const P = [], C = [], UV = [], B = [], idx = [], c = new Color(), c2 = new Color(), NX = xs.length;
+    for (const z of zs) for (const x of xs) {
+      const up = smooth(420, 1300, z), y = heightAt(x, z) - (z < 150 ? 0.6 : 0) + up * (30 + 230 * Math.pow(ridged(x * 0.0011 + 2, z * 0.0011, 4), 1.6)) * (1 - 0.75 * smooth(2100, 2800, z));
+      const bare = Math.max(smooth(430, 640, z), smooth(-290, -520, x), smooth(230, 480, x)), n = fbm(vn, x * 0.004, z * 0.004, 3);
+      c.set('#6f7a48').lerp(c2.set('#a08c68'), smooth(0.4, 0.65, n)); c2.set('#a98a72').lerp(TMP.set('#8f5f4a'), smooth(0.45, 0.7, n) * 0.7).lerp(TMP.set('#8d8c72'), smooth(0.5, 0.7, fbm(gn, x * 0.01, z * 0.01, 2)) * 0.5); c.lerp(c2, bare);
+      P.push(x, y, z); C.push(c.r, c.g, c.b); UV.push(x / 6, z / 6); B.push(bare);
+    }
+    for (let j = 0; j + 1 < zs.length; j++) for (let i = 0; i + 1 < NX; i++) { const a = j * NX + i; idx.push(a, a + NX, a + 1, a + 1, a + NX, a + NX + 1); }
+    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('uv', new Float32BufferAttribute(UV, 2)); g.setAttribute('aBare', new Float32BufferAttribute(B, 1));
+    g.setIndex(idx); g.computeVertexNormals(); return g;
+  }
   // the far ridges of the Alborz: a ring of ranges all round, from 2.6 to 9 km out, rocky grey-mauve and brown, ridged
   // and gullied, snow on the high tops and in the gullies; low behind the crag (the photos show sky over it), higher to
   // the sides. (A ring, not a band: no straight edge ever shows.)
@@ -213,5 +228,5 @@ export function makeLand(noise2, fbm) {
     g.setAttribute('uv', new Float32BufferAttribute(P.flatMap((v, i) => i % 3 === 1 ? [] : [v / 90]), 2));
     g.setIndex(idx); g.computeVertexNormals(); return g;
   }
-  return { heightAt, groundY, spurH, orchardAt, openAt, setLanes, roadD, terrainGeometry, mountainGeometry };
+  return { heightAt, groundY, spurH, orchardAt, openAt, setLanes, roadD, terrainGeometry, southGeometry, mountainGeometry };
 }
