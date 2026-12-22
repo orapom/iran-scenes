@@ -1,9 +1,8 @@
 // Canvas-free data textures for Takht-e Soleyman, all made at start-up (no image files):
 // detail(): a tiling RGBA noise sheet read at several scales: R fine grain, G streaks stretched along v (rain streaks
 //   down the walls, runnels), B sparse speckles (grit, pebbles), A broad patches; and its normal map.
-// masonry(): a 4 m tile of Sasanian rubble masonry: rough courses of split stones of every size set in thick lime
-//   mortar, the joints weathered back. R the stone's tone, G the mortar (1 in a joint), B a hue per stone, A height.
-// brick(): a 2 m tile of the Ilkhanid fired brick (24 x 6 cm faces, thick joints), same channels.
+// masonry(): a 4.2 m tile of rubble masonry. R the stone's tone, G the mortar (1 in a joint), B a hue per stone, A height.
+// brick(): a 2 m tile of fired brick (27 x 7 cm faces, 8 cm courses), same channels; stretched it serves as ashlar.
 import { DataTexture, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, RGBAFormat, UnsignedByteType, NoColorSpace } from 'three';
 import { noise2, fbm, rng } from '../../tex.js';
 
@@ -96,9 +95,36 @@ function masonryTile(seed, S, M, { lo, hi, lenLo, lenHi, gap, dome, wobble, regu
     px[i + 1] = (1 - inStone) * 255; px[i + 2] = st[3] * 255; px[i + 3] = Math.min(255, Math.max(0, height * 230));
     Hh[y * S + x] = height;
   }
-  return { map: dataTex(px, S), normal: normalMap(Hh, S, S / M * 0.02) };
+  return { map: dataTex(px, S), normal: normalMap(Hh, S, S / M * 0.009) };
 }
 
-export const MASONRY_M = 4, BRICK_M = 2;
-export function masonry() { return masonryTile(4242, 512, MASONRY_M, { lo: 0.16, hi: 0.42, lenLo: 0.18, lenHi: 0.7, gap: 0.022, dome: 0.5, wobble: 0.05 }); }
-export function brick() { return masonryTile(777, 512, BRICK_M, { lo: 0.075, hi: 0.075, lenLo: 0.26, lenHi: 0.26, gap: 0.012, dome: 0.2, wobble: 0.012, regular: true }); }
+// a tile of rubble masonry as the ruins show it close up (NOTES.md, "Masonry"): rounded field stones of every size,
+// 10-45 cm, packed in rough courses, in thick lime and mud mortar weathered back between them. Same channels.
+function rubbleTile(seed, S, M, cw, ch) {
+  const r = rng(seed), nx = Math.round(M / cw), ny = Math.round(M / ch), C = [];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++)
+    C.push([(i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.75) / nx, (j + 0.5 + (r() - 0.5) * 0.6) / ny, r(), r(), r() < 0.16 ? 0.35 : r() * 0.16, 0.75 + r() * 0.5]);
+  const nF = noise2(seed + 2, 128), nW = noise2(seed + 1, 64);
+  const px = new Uint8Array(S * S * 4), H = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const fine = fbm(nF, x / S * 128, y / S * 128, 3), w1 = fbm(nW, x / S * 64, y / S * 64, 2) - 0.5, w2 = fbm(nW, x / S * 64 + 9, y / S * 64 + 5, 2) - 0.5;
+    const u = x / S * nx + w1 * 0.35, v = y / S * ny + w2 * 0.35, jc = Math.floor(v), ic = Math.floor(u);
+    let d1 = 9, d2 = 9, b = C[0];
+    for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 1; di++) {
+      const j = ((jc + dj) % ny + ny) % ny, i = ((ic + di) % nx + nx) % nx, c = C[j * nx + i];
+      let ex = c[0] * nx - u, ey = (c[1] * ny - v) * c[5];
+      ex -= Math.round(ex / nx) * nx; if (Math.abs(ey) > ny / 2) ey -= Math.sign(ey) * ny * c[5];
+      const d = Math.pow(ex * ex * ex * ex + ey * ey * ey * ey + 1.2 * ex * ex * ey * ey, 0.25) - c[4];
+      if (d < d1) { d2 = d1; d1 = d; b = c; } else if (d < d2) d2 = d;
+    }
+    const e = d2 - d1, st = Math.min(1, Math.max(0, (e - 0.05) / 0.16)), dome = Math.sqrt(Math.min(1, Math.max(0, (e - 0.08) / 0.75)));
+    const h = st * (0.45 + 0.5 * dome + (b[2] - 0.5) * 0.25) + (fine - 0.5) * 0.45, i = (y * S + x) * 4;
+    px[i] = Math.min(255, Math.max(0, (b[2] * 0.7 + fine * 0.5) * 255)); px[i + 1] = (1 - st) * 255; px[i + 2] = b[3] * 255; px[i + 3] = Math.min(255, Math.max(0, h * 230));
+    H[y * S + x] = h;
+  }
+  return { map: dataTex(px, S), normal: normalMap(H, S, S / M * 0.013) };
+}
+
+export const MASONRY_M = 4.2, BRICK_M = 2;
+export function masonry() { return rubbleTile(4242, 512, MASONRY_M, 0.247, 0.183); }
+export function brick() { return masonryTile(777, 512, BRICK_M, { lo: 0.08, hi: 0.08, lenLo: 0.286, lenHi: 0.286, gap: 0.011, dome: 0.25, wobble: 0.014, regular: true }); }

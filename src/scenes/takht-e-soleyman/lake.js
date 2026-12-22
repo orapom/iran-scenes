@@ -4,7 +4,11 @@
 // warm lamps of the ruins glow in it. Plus the outflow channel: a thin fast run of clear water between green banks.
 import { Color, Vector2, Vector3, Shape, ShapeGeometry, Mesh, BufferGeometry, Float32BufferAttribute, ShaderMaterial } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { lakeOutline, lakeD, groundY, CHANNEL } from './geo.js';
+import { lakeOutline, lakeD, groundY, CHANNEL, CHANNEL_N } from './geo.js';
+import { shared } from './context.js';
+
+export const meta = { id: 'takht-e-soleyman/lake', name: { fa: 'دریاچهٔ چشمه', en: 'Spring lake' }, kind: 'water', place: 'takht-e-soleyman', made: 'code',
+  size: { w: 92, d: 109, h: 0 }, sources: ['places/takht-e-soleyman/NOTES.md#lake'], budget: { tris: 1000 } };
 
 const shader = {
   name: 'TakhtLake',
@@ -32,10 +36,11 @@ const shader = {
       vec4 c = texture2D(tNoise, p * 0.9 + vec2(uTime * 0.05, uTime * 0.03));
       float paw = smoothstep(0.45, 0.75, texture2D(tNoise, p * 0.012 + vec2(uTime * 0.003, 0.0)).a);
       vec2 slope = (a.ba - 0.5) * 0.5 + (b.gb - 0.5) * (0.35 + 0.5 * paw) + (c.rg - 0.5) * 0.25 * (1.0 - smoothstep(10.0, 40.0, dist));
-      slope *= mix(1.0, 0.35, smoothstep(15.0, 110.0, dist));
-      vec3 n = normalize(vec3(slope.x * 0.22, 1.0, slope.y * 0.22));
-      vec4 uv = vUv; uv.xy += slope * vec2(0.02, 0.03) * uv.w * mix(1.0, 0.45, smoothstep(20.0, 100.0, dist));
-      vec3 refl = texture2DProj(tDiffuse, uv).rgb;
+      slope *= mix(1.0, 0.5, smoothstep(20.0, 130.0, dist));
+      vec3 n = normalize(vec3(slope.x * 0.3, 1.0, slope.y * 0.3));
+      vec4 uv = vUv; uv.xy += slope * vec2(0.022, 0.055) * uv.w * mix(1.0, 0.6, smoothstep(20.0, 100.0, dist));
+      vec4 uw = vec4(0.0, (0.004 + 0.02 * abs(slope.y)) * uv.w, 0.0, 0.0);      // small ripples draw a reflection out up and down
+      vec3 refl = texture2DProj(tDiffuse, uv).rgb * 0.4 + (texture2DProj(tDiffuse, uv + uw).rgb + texture2DProj(tDiffuse, uv - uw).rgb) * 0.3;
       float cosv = max(0.02, dot(n, v));
       float fres = 0.025 + 0.975 * pow(1.0 - cosv, 4.0);
       // the water's own colour: teal over the shelf at the edge, deep cobalt over the shaft
@@ -44,8 +49,8 @@ const shader = {
       vec3 body = mix(uDeep, uShelf, edge * 0.85);
       body = mix(body, uShelf * 1.25 + vec3(0.02, 0.03, 0.02), edge2 * 0.6);
       body *= 0.9 + 0.2 * a.r;
-      refl *= vec3(0.68, 0.78, 0.86);
-      vec3 col = mix(body, refl, clamp(fres * 0.9 + 0.04, 0.0, 0.85));
+      refl *= vec3(0.64, 0.78, 0.82);
+      vec3 col = mix(body, refl, clamp(fres * 0.72 + 0.03, 0.0, 0.66));
       vec3 r = reflect(-v, n);
       float sg = pow(max(0.0, dot(r, uSunDir)), 600.0) * 2.0 + pow(max(0.0, dot(r, uSunDir)), 60.0) * 0.12;
       col += min(sg, 1.6) * uSunCol;
@@ -55,7 +60,7 @@ const shader = {
         vec3 n2 = normalize(vec3(sl2.x * 0.35, 1.0, sl2.y * 0.35));
         vec3 r2 = reflect(-v, n2);
         float mg = max(0.0, dot(r2, uMoonDir));
-        float spark = pow(mg, 900.0) * 3.0 + pow(mg, 120.0) * 0.25;
+        float spark = pow(mg, 700.0) * 5.0 + pow(mg, 110.0) * 0.4;
         float sheen = pow(max(0.0, dot(r, uMoonDir)), 40.0) * 0.06;
         col += (spark + sheen) * uMoonCol * uNight;
         // the stars: a few tiny soft points, each one trembling and broken up with the ripples
@@ -80,7 +85,7 @@ const shader = {
 
 // a small texture of the distance from the edge (0 at the shore, 1 far in), in the shape's own xy
 import { DataTexture, RedFormat, UnsignedByteType, LinearFilter, ClampToEdgeWrapping, NoColorSpace } from 'three';
-const BOX = 70;
+const BOX = 64;
 function edgeTexture(S = 128) {
   const px = new Uint8Array(S * S);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
@@ -95,7 +100,7 @@ function edgeTexture(S = 128) {
 }
 
 export function lake(renderer, noiseTex, skip = () => []) {
-  const pts = lakeOutline(200, 1.0);
+  const pts = lakeOutline(240, 0.7);
   const sh = new Shape(pts.map(([x, z]) => new Vector2(x, -z)));
   const geo = new ShapeGeometry(sh, 1);
   const size = renderer.getDrawingBufferSize(new Vector2()), res = 0.4;
@@ -113,7 +118,7 @@ export function lake(renderer, noiseTex, skip = () => []) {
   const u = mesh.material.uniforms;
   u.tNoise.value = noiseTex;
   const rt = mesh.getRenderTarget();
-  const C = { shelfDay: new Color('#3a9c96'), shelfNight: new Color('#02090b'), deepDay: new Color('#0f4566'), deepNight: new Color('#010409') };
+  const C = { shelfDay: new Color('#3f9f9a'), shelfNight: new Color('#02090b'), deepDay: new Color('#17636f'), deepNight: new Color('#010409') };
   return {
     mesh,
     update(t) {
@@ -130,27 +135,24 @@ export function lake(renderer, noiseTex, skip = () => []) {
   };
 }
 
-// the outflow channel's water: a ribbon a little under the banks, quick ripples, the sky's colour and a green tint
-export function channel(noiseTex) {
-  const pos = [], uvs = [];
-  const pts = [];
-  for (let i = 0; i < CHANNEL.length - 1; i++) {
-    const [ax, az] = CHANNEL[i], [bx, bz] = CHANNEL[i + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5);
-    for (let k = 0; k < n; k++) pts.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]);
+// an outflow channel's water: a narrow run brim-full between low banks of its own lime, quick ripples, a green tint
+export function channel(noiseTex, line = CHANNEL) {
+  const pos = [], uvs = [], pts = [];
+  for (let i = 0; i < line.length - 1; i++) {
+    const [ax, az] = line[i], [bx, bz] = line[i + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.2);
+    for (let k = 0; k < n; k++) { const f = k / n, w = Math.sin(i * 7.1 + k * 0.55) * 0.35; pts.push([ax + (bx - ax) * f + w * 0.6, az + (bz - az) * f + w * 0.4]); }
   }
-  pts.push(CHANNEL[CHANNEL.length - 1]);
+  pts.push(line[line.length - 1]);
   let s = 0;
   for (let i = 0; i < pts.length; i++) {
     const [x, z] = pts[i], [nx, nz] = pts[Math.min(pts.length - 1, i + 1)], [px, pz] = pts[Math.max(0, i - 1)];
-    const dx = nx - px, dz = nz - pz, l = Math.hypot(dx, dz) || 1, ox = -dz / l * 0.55, oz = dx / l * 0.55;
+    const dx = nx - px, dz = nz - pz, l = Math.hypot(dx, dz) || 1, w = 0.42 + 0.1 * Math.sin(i * 0.37), ox = -dz / l * w, oz = dx / l * w;
     if (i > 0) s += Math.hypot(x - pts[i - 1][0], z - pts[i - 1][1]);
-    let y = Math.max(groundY(x + ox * 1.6, z + oz * 1.6), groundY(x - ox * 1.6, z - oz * 1.6)) - 0.3;
-    y = Math.min(y, groundY(x, z) + 0.25);
-    if (lakeD(x, z) < 0.5) y = 0.02;
+    const y = Math.max(groundY(x + ox, z + oz), groundY(x - ox, z - oz), groundY(x, z)) + 0.05;
     pos.push(x + ox, y, z + oz, x - ox, y, z - oz); uvs.push(0, s, 1, s);
   }
   const idx = [];
-  for (let i = 0; i < pts.length - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  for (let i = 0; i < pts.length - 1; i++) { if (lakeD(...pts[i]) < 2.4) continue; const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
   const g = new BufferGeometry();
   g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
   const m = new ShaderMaterial({
@@ -172,3 +174,12 @@ export function channel(noiseTex) {
   });
   return { mesh: new Mesh(g, m), mat: m };
 }
+
+// the lake alone (the scene calls lake() itself, to keep the grass out of the mirror)
+export function build(ctx) {
+  const w = lake(ctx.renderer, shared(ctx).tex.detail);
+  w.colors(0, new Color('#bfcfdf'), 0.0001, new Vector3(0, 1, 0), new Color(0));
+  w.mesh.userData.update = (t) => w.update(t);
+  return w.mesh;
+}
+export { CHANNEL_N };
