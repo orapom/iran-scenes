@@ -32,7 +32,9 @@ export function interiors(kit) {
   edging('doorTrim','chalk',2,.88,.11);
   part('painting','bouquet',profile(arch(3,0,1.8,1.2),-.01,.01));
   part('panel','cartouche',profile(arch(3,0,1.8,1.2),-.01,.01));
-  part('bay','sand',cut(box(4.8,1.1,8.65,0,.55),profile(arch(3.63,-.1,5.16,2.12),-.18,1.21)));
+  // Courtyard bay: brick piers to the springing, then the zigzag-brick panel round the arch head.
+  part('bay','courtBrick',cut(box(4.8,1.1,5.16,0,.55),profile(arch(3.63,-.1,5.16,2.12),-.18,1.21)));
+  part('spandrel','courtChevron',cut(box(4.8,1.1,3.49,0,.55,6.905),profile(arch(3.63,-.1,5.16,2.12),-.18,1.21)));
   part('orosi','glass',profile(arch(3.595,.59,5.16,2.09),-.03,.035));
   part('sash','sash',profile(arch(3.595,.59,5.16,2.09),-.01,.01));
   part('fan','sash',profile(arch(3.595,3.62,5.16,2.09),-.01,.01));
@@ -119,7 +121,7 @@ export function interiors(kit) {
       // placed on a common axis parallel to the court.
       for(let j=0;j<n;j++){
         const u=s*(m+(j+.5)*pitch), passage=j===2||(!west&&j===5);
-        p('bay',u,0,0,0,pitch/4.8);
+        p('bay',u,0,0,0,pitch/4.8); p('spandrel',u,0,0,0,pitch/4.8);
         if(!passage){
           p('orosi',u,.72,0,0,pitch/4.8);
           p('sash',u,.768,0,0,pitch/4.8);
@@ -206,7 +208,7 @@ export function interiors(kit) {
     for(let j=0;j<6;j++){
       const x=s*(6.3+(j+.5)*30.1/6);
       if(s===1&&j===5) continue;
-      p('bay',x,0,0,0,30.1/28.8);
+      p('bay',x,0,0,0,30.1/28.8); p('spandrel',x,0,0,0,30.1/28.8);
       b('brick',x,.89,0,5.02,.4,8.58);
     }
     b('trim',s*21.35,-.18,8.35,30.1,.53,.24);
@@ -218,7 +220,7 @@ export function interiors(kit) {
   b('brick',0,.31,3.14,3.8,.69,5.5);
   // The inward-facing portal reads as three blind arches above a
   // much smaller open doorway seen at the head of the watercourse.
-  part('gateSpandrel','sand',cut(box(12.6,.22,8.38),
+  part('gateSpandrel','courtBrick',cut(box(12.6,.22,8.38),
     ...[-1,0,1].map(i=>profile(arch(i?3.29:3.85,i?.5:-.1,5.33,1.99,4.02*i),-.19,.19))));
   p('gateSpandrel',0,-.143);
   for(const t of [-1,1]){

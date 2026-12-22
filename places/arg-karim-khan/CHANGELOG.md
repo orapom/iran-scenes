@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 01
+- Changed: courtyard walls in buff brick with zigzag spandrels, white lime plaster and cream stone
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-01.md
+
 ## 2026-12-22: new courtyard water (commit 8303f78)
 - Changed: the channel water reflects the sky (Fresnel term), with slow scrolling ripples (normal map) and the stone bottom showing near the rims; dark blue with moon glints at night. Files: src/scenes/arg-karim-khan/surfaces.js, src/scenes/arg-karim-khan.js.
 - Reviewed by: an outside model review (review of the original, reviews/2026-12-21-astra-review.md) and the orchestrator; the owner compared before/after.
