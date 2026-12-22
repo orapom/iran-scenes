@@ -1,8 +1,10 @@
 // The site map: both shrines with their courts and gates, the plaza with its long roofs and gardens, the grounds and streets around, north up.
 // Outlines: OpenStreetMap (through plan-data.js); what it lacks is by eye from the satellite picture. Inside the Husayn shrine (a floor of its own, 1.75 m
-// below the plaza): the roofed court, the tarma, the gold iwan and three gate passages are built; the rooms behind the iwan are not.
+// below the plaza): the roofed court, the tarma, the gold iwan, three gate passages, the riwaqs and the tomb chamber are built;
+// al-Madhbah's room and the seven other gates are not.
 import { ABBAS, ABBAS_DOME, BUILDINGS, HUSAYN, HUSAYN_DOME, ORIGIN, PLAZA, STREETS } from './plan.js';
 import { HALLS, uv } from './plaza-plan.js';
+import { ROOMS, TOMB } from './husayn-inside/rooms.js';
 import { BLK, FLOOR, OUT, outlineOf, toWorld, UC, way } from './husayn-inside/plan.js';
 import { pairs, unpack } from './city/mesh.js';
 import { OPEN, SHEDS, SLABS, YARDS } from './city/town-data.js';
@@ -46,11 +48,12 @@ const insideHusayn = [
   room('husayn-court-n', 'ضلع شمالی صحن', 'North side of the court', 'court', ibox(OUT.u0, OUT.u1, OUT.v0, BLK.v0), true, isee([36, -39.5], [-20, -38]), { part: 'bayn-al-haramayn/inside-ceiling' }),
   room('husayn-court-e', 'ضلع شرقی صحن', 'East side of the court', 'court', ibox(BLK.u1, OUT.u1, BLK.v0, BLK.v1), true, isee([33, 22], [32, -20]), { part: 'bayn-al-haramayn/inside-ceiling' }),
   room('husayn-court-w', 'ضلع غربی صحن', 'West side of the court', 'court', ibox(OUT.u0, BLK.u0, BLK.v0, BLK.v1), true, isee([-32.5, 22], [-32, -20]), { part: 'bayn-al-haramayn/inside-ceiling' }),
-  room('husayn-tarma', 'طارمه', 'Tarma, the pillared hall', 'iwan', ibox(BLK.u0, BLK.u1, BLK.back, BLK.v1), true, isee([14.5, 24], [-14, 22]), { part: 'bayn-al-haramayn/inside-tarma', h: 8.3 }),
+  room('husayn-tarma', 'طارمه', 'Tarma, the pillared hall', 'iwan', ibox(BLK.u0, BLK.u1, BLK.back, BLK.v1), true, isee([7.6, 23.6], [-8, 22], 0.1), { part: 'bayn-al-haramayn/inside-tarma', h: 8.3 }),
   room('husayn-gold-iwan', 'ایوان طلا', 'Gold iwan', 'iwan', ibox(UC - 3.3, UC + 3.3, BLK.back - 3.6, BLK.back), true, isee([UC, 32], [UC, 14], 0.14), { part: 'bayn-al-haramayn/inside-gold-iwan', h: 8 }),
   passage('bab-al-shuhada', 'باب الشهدا', 'Bab al-Shuhada'), passage('bab-al-karama', 'باب الکرامه', 'Bab al-Karama'), passage('qadi-al-hajat', 'باب قاضی‌الحاجات', 'Bab Qadi al-Hajat'),
-  // not built yet: positions from NOTES.md, inside, 13
-  room('husayn-riwaq-s', 'رواق جنوبی (حبیب بن مظاهر)', 'South riwaq (Habib)', 'hall', ibox(-16.5, 16.5, 6.8, 11.8), false), room('husayn-riwaq-w', 'رواق غربی (ابراهیم مجاب)', 'West riwaq (Ibrahim al-Mujab)', 'hall', ibox(-16.5, -11.1, -25, 6.8), false), room('husayn-riwaq-e', 'رواق شرقی', 'East riwaq', 'hall', ibox(11.5, 16.5, -25, 6.8), false), room('husayn-riwaq-n', 'رواق شمالی', 'North riwaq', 'hall', ibox(-11.1, 11.5, -25, -20), false),
+  ...[['tomb', 'گنبدخانهٔ امام حسین', 'Tomb chamber of Imam Husayn', ROOMS.chamber, [-8.4, 0.6], [2, 0], 0.22, 'chamber'], ['riwaq-s', 'رواق جنوبی (حبیب بن مظاهر)', 'South riwaq (Habib)', ROOMS.south, [14.5, 10.2], [-4, 9.2], 0.05, 'riwaqs'], ['riwaq-w', 'رواق غربی (ابراهیم مجاب)', 'West riwaq (Ibrahim al-Mujab)', ROOMS.west, [-13.8, 5], [-13.8, -20], 0.05, 'riwaqs'], ['riwaq-e', 'رواق شرقی', 'East riwaq', ROOMS.east, [15.8, 4.5], [15.8, -20], 0.05, 'riwaqs'], ['riwaq-n', 'رواق شمالی', 'North riwaq', ROOMS.north, [11, -25.8], [-8, -25.8], 0.05, 'riwaqs'], ['hall-n', 'تالار شمالی (مسجد)', 'Hall north of the chamber (mosque)', ROOMS.hall, [9.5, -10.5], [-6, -19], 0.05, 'riwaqs']].map(([id, fa, en, r, a, b, up, part]) => room('husayn-' + id, fa, en, 'hall', ibox(r.u0, r.u1, r.v0, r.v1), true, isee(a, b, up), { part: 'bayn-al-haramayn/inside-' + part, h: 8 })),
+  ...[['zarih', 'ضریح امام حسین', 'Zarih of Imam Husayn', [-2.47, 4.87, -2.52, 2.52], [0.3, 5.6], [0.3, 0], 0.2, 'zarih'], ['habib', 'ضریح حبیب بن مظاهر', 'Zarih of Habib ibn Muzahir', TOMB.habib, [-3.6, 9.5], [-7.2, 9.2], 0.1, 'habib'], ['martyrs', 'ضریح شهدای کربلا', 'Grille of the martyrs of Karbala', TOMB.martyrs, [9.2, 10.6], [9.2, 6.8], 0.05, 'martyrs'], ['mujab', 'ضریح سید ابراهیم مجاب', 'Zarih of Ibrahim al-Mujab', TOMB.mujab, [-13.8, -17.6], [-13.8, -22], 0.08, 'mujab']].map(([id, fa, en, r, a, b, up, part]) => room('husayn-t-' + id, fa, en, 'room', ibox(...r), true, isee(a, b, up), { part: 'bayn-al-haramayn/' + part, h: 3.3, fill: '#d9b85e' })),
+  room('husayn-madhbah', 'مذبح', 'Al-Madhbah', 'room', ibox(-20.6, -17, 13.4, 17.6), false),      // its window on the tarma is built, the room not; place by hi09 (C)
 ];
 
 export const sitemap = {
@@ -61,7 +64,6 @@ export const sitemap = {
     { id: 'plaza', name: { fa: 'بین‌الحرمین', en: 'Bayn al-Haramayn' }, kind: 'court', floor: 'g', poly: PLAZA.p, built: true, part: 'bayn-al-haramayn/ground', h: 0.1, label: uv(0, 0), goto: see([22, -2.4], [-174, 36.8], 1.6, 0.05) },
     { id: 'husayn', name: { fa: 'حرم امام حسین', en: 'Shrine of Imam Husayn' }, kind: 'building', floor: 'g', poly: HUSAYN.p, built: true, part: 'bayn-al-haramayn/shrine-shell', h: HUSAYN.wallH, roof: 'flat', label: [hc[0], hc[1] + 38], goto: see(uv(-72, 0), HUSAYN_DOME.c, 1.6, 0.12) },
     ...insideHusayn,
-    { id: 'husayn-tomb', name: { fa: 'ضریح و گنبدخانهٔ امام حسین', en: 'Tomb chamber of Imam Husayn' }, kind: 'hall', floor: 'husayn-in', poly: disc(HUSAYN_DOME.c, 7.5), built: false, h: 0.4 },
     { id: 'abbas', name: { fa: 'حرم حضرت عباس', en: 'Shrine of al-Abbas' }, kind: 'building', floor: 'g', poly: ABBAS.p, built: true, part: 'bayn-al-haramayn/facade', h: ABBAS.wallH, roof: 'flat', label: [ac[0], ac[1] + 34], goto: see(uv(58, 0), ABBAS_DOME.c, 1.6, 0.12) },
     { id: 'abbas-court', name: { fa: 'صحن سرپوشیدهٔ حرم حضرت عباس', en: 'Roofed courtyard, Abbas shrine' }, kind: 'court', floor: 'g', poly: ABBAS.court.p, built: false, h: 0.2, label: [ac[0], ac[1] - 34] },
     { id: 'abbas-tomb', name: { fa: 'ضریح و گنبدخانهٔ حضرت عباس', en: 'Tomb chamber of al-Abbas' }, kind: 'hall', floor: 'g', poly: disc(ABBAS_DOME.c, 8.5), built: false, h: 0.4 },

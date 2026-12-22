@@ -959,6 +959,23 @@ Frame: u to the building's east, v to its south, turned 12.64 degrees from the m
 | Terrace over the tarma | open towards the sanctuary's sunken roof, gilt columns, glass | C | ho13, ho71, ho94, ho99 |
 Corrects section 13: the north wall of the block is nearer the dome than drawn there (v -30, not -38), if the north aisle is centred on its three domes.
 
+### 17. The plan used for the rooms (build round 7, 22 Dec 2026)
+Same frame as section 16; section 13's own frame (origin at the zarih's middle) sits at u +1.2, v 0: then the dome's centre, the piers' middle line (x -1.2) and the main door (x -2.4, the iwan's axis) fall where they belong. Code: `husayn-inside/rooms.js`.
+| thing | value | grade | from |
+|---|---|---|---|
+| Tarma's back wall, corrects section 16 | v 19, not 16: the tarma is 7 m deep, with the gold iwan (3.6 m) about the published 10 m | C | the minarets' feet are half-round piers that stand out of that wall (hi09); between iwan and south riwaq there must be room for the door's passage (hi23), here 2.6 m |
+| Al-Madhbah's window | on the tarma's back wall, between the west minaret's pier and the west end | C | hi09 shows wall, window, concave corner, round pier in this order |
+| South riwaq / west riwaq | v 6.8-11.8 / u -16.5 to -11.1 | C | section 13 |
+| East riwaq | u 13.3-18.3 | D | section 13's door at x 18 falls on the block's east face |
+| North riwaq, hall between it and the chamber | v -28.3 to -23.3; v -21.7 to -8.4 | assumed | what is left inside the block; the mosques are only known to lie north |
+| Wall courses | moulding 2.45, openings 3.25, band 3.4-4.4, cornice to 4.85 m | C | hi12, hi13 (section 14); the piers' canopies carry the band at the same height (hi17) |
+| Vaults' crown | 7.35, small domes 7.9 m | assumed | must stay under the sunken roof (8.3 m); the published 12 m for the riwaqs cannot be an inside height |
+| Inner dome | 9.74 m across; ring 8.15, windows 9.0-10.9, apex 16.7 m over the floor | width A, heights D | BOOK pp. 9-10 for the width and the twelve windows; heights fitted between the roof and the outer shell, whose tip is at 25.2 m: 8.5 m apart, the published gap is 8 m |
+| Zarih's last four windows | two at the foot, one on each step | assumed | 16 are seen or follow by symmetry, 20 are published |
+
+**Verses written** (text: Tanzil, simple text 1.1, https://tanzil.net, copied unchanged and compared letter by letter; font Amiri Bold, OFL, https://github.com/aliftype/amiri): 17:33 from «ومن قتل» on, on the zarih's south frieze (hi01); 33:22-23 over the martyrs (hi64);
+36:12 over the opening from the west riwaq to the chamber (hi10); 48:17 over the west gold door (hi12). In the building the two riwaq bands run on with the verses before and after; here a flowering stem goes on instead. All other bands have the stem only. Not written although read: the greetings to Habib and to Ibrahim al-Mujab (the font's cut lacks their letters).
+
 ## al-Abbas shrine
 
 **State: incomplete. 114 images saved (ab01-ab121; missing numbers were rejected or failed).** What exists besides: facts from the shrine's own project pages and an

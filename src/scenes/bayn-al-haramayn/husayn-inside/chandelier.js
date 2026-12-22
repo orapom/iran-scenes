@@ -16,19 +16,21 @@ const mass = () => sheet(256, 256, (x) => { x.fillStyle = '#c9a469'; x.fillRect(
 const tree = () => { const L = RINGS.map(([r, y, h]) => { const g = new CylinderGeometry(r, r * 0.93, h, 26, 1, true).translate(0, y - h / 2 + 0.14, 0), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * Math.max(2, Math.round(r * 5))); return g.toNonIndexed(); }); return mergeGeometries(L); };
 const heart = () => new LatheGeometry([[0.02, 0.1], [0.3, 0.16], [0.82, 0.5], [1.16, 0.86], [0.98, 1.3], [0.72, 1.75], [0.48, 2.2], [0.26, 2.6], [0.1, 3.0], [0.03, 3.3]].map(([r, y]) => new Vector2(r, y)), 20);
 
-export function* steps(ctx) {
-  const M = yield* make(ctx), g = new Group(), o = new Object3D(), at = lampSpots(), F = new Color('#ffedd2'); g.name = 'inside-chandeliers';
+// at: [u, v, foot over the floor, scale across, scale up]
+export function* hang(ctx, at) {
+  const M = yield* make(ctx), g = new Group(), o = new Object3D(), F = new Color('#ffedd2'); g.name = 'inside-chandeliers';
   const t = new CanvasTexture(drops()); t.colorSpace = SRGBColorSpace; t.wrapS = RepeatWrapping; t.anisotropy = 8;
   t.needsUpdate = true; const glass = new MeshBasicMaterial({ map: t, color: F.clone().multiplyScalar(1.12), alphaTest: 0.42, side: DoubleSide, toneMapped: false }), m0 = new CanvasTexture(mass()), core = new MeshBasicMaterial({ map: m0, color: '#fff0d8', toneMapped: false }), bulb = new MeshBasicMaterial({ color: '#fffdf4', toneMapped: false });
   m0.colorSpace = SRGBColorSpace; m0.wrapS = m0.wrapT = RepeatWrapping; m0.repeat.set(5, 3); m0.anisotropy = 8;
-  const put = (geo, mat, list = at, name = '') => { const m = new InstancedMesh(geo, mat, list.length); list.forEach(([u, v, y, k], i) => { o.position.set(u, y, v); o.rotation.y = i * 1.7; o.scale.setScalar(k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = name; g.add(m); return m; };
+  const put = (geo, mat, list = at, name = '') => { const m = new InstancedMesh(geo, mat, list.length); list.forEach(([u, v, y, k, h = k], i) => { o.position.set(u, y, v); o.rotation.y = i * 1.7; o.scale.set(k, h, k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = name; g.add(m); return m; };
   put(tree(), glass, at, 'drops'); put(heart(), core, at, 'hearts'); put(mergeGeometries([new CylinderGeometry(0.022, 0.022, H.ceil - BASE - 3.2, 5).translate(0, (H.ceil - BASE + 3.2) / 2, 0), new CylinderGeometry(0.1, 0.16, 0.2, 10).translate(0, 3.3, 0), new CylinderGeometry(0.24, 0.12, 0.12, 12).translate(0, H.ceil - BASE - 0.06, 0)]), M.gold, at, 'stems'); yield;
   // the fine parts: moved to the nearest eight as the visitor walks
   const cut = [], lamps = []; for (const [r, y, h] of RINGS) { const n = Math.round(r * 22); for (let i = 0; i < n; i++) { const a = i / n * 6.2832; cut.push(new OctahedronGeometry(0.035).scale(1, 2, 1).translate(Math.cos(a) * r * 1.03, y - h + 0.12, Math.sin(a) * r * 1.03)); if (i % 2 === 0) lamps.push(new CylinderGeometry(0.012, 0.026, 0.13, 5).translate(Math.cos(a) * r * 0.9, y + 0.22, Math.sin(a) * r * 0.9)); } }
   const fine = [put(mergeGeometries(cut), new MeshBasicMaterial({ color: '#fff4df', toneMapped: false }), at.slice(0, 6), 'cut-drops'), put(mergeGeometries(lamps), bulb, at.slice(0, 6), 'candles')]; yield;
-  const P = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(at.flatMap(([u, v, y, k]) => [u, y + 1.4 * k, v]), 3)), halo = new Points(P, new PointsMaterial({ map: glowTexture(), color: '#ffdca6', size: 6.5, transparent: true, opacity: 0.2, depthWrite: false, blending: AdditiveBlending })); halo.name = 'halos'; g.add(halo);
+  const P = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(at.flatMap(([u, v, y, k, h = k]) => [u, y + 1.4 * h, v]), 3)), halo = new Points(P, new PointsMaterial({ map: glowTexture(), color: '#ffdca6', size: 6.5, transparent: true, opacity: 0.2, depthWrite: false, blending: AdditiveBlending })); halo.name = 'halos'; g.add(halo);
   g.traverse((q) => { q.userData.noCollide = true; }); let last = null;
-  g.userData.update = (u, v) => { if (last && Math.hypot(u - last[0], v - last[1]) < 1) return; last = [u, v]; const L = at.map((p, i) => [Math.hypot(p[0] - u, p[1] - v), i]).sort((a, b) => a[0] - b[0]).slice(0, 6); for (const m of fine) { L.forEach(([, i], k) => { o.position.set(at[i][0], at[i][2], at[i][1]); o.rotation.y = i * 1.7; o.scale.setScalar(at[i][3]); o.updateMatrix(); m.setMatrixAt(k, o.matrix); }); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); } };
+  g.userData.update = (u, v) => { if (last && Math.hypot(u - last[0], v - last[1]) < 1) return; last = [u, v]; const L = at.map((p, i) => [Math.hypot(p[0] - u, p[1] - v), i]).sort((a, b) => a[0] - b[0]).slice(0, 6); for (const m of fine) { L.forEach(([, i], k) => { o.position.set(at[i][0], at[i][2], at[i][1]); o.rotation.y = i * 1.7; o.scale.set(at[i][3], at[i][4] ?? at[i][3], at[i][3]); o.updateMatrix(); m.setMatrixAt(k, o.matrix); }); m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); } };
   return g;
 }
+export function* steps(ctx) { return yield* hang(ctx, lampSpots()); }
 export function build(ctx) { let r; const s = steps(ctx); do r = s.next(); while (!r.done); return r.value; }

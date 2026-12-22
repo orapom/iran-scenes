@@ -2,7 +2,8 @@
 // scale. So far: ground, streets, the paved plaza with its palms, lamps, ribs and long roofs, both shrines' masses, fronts,
 // domes and minarets, and the few surrounding buildings the map has. It opens on the plaza's middle axis looking at the Husayn
 // shrine. Sizes, sources and what is assumed: ./bayn-al-haramayn/plan.js. Pilgrims and pigeons come from the shared libraries.
-// Inside the Husayn shrine: three gate passages, the roofed court, the tarma and the gold iwan (./bayn-al-haramayn/husayn-inside/).
+// Inside the Husayn shrine: three gate passages, the roofed court, the tarma, the gold iwan, the riwaqs and the
+// tomb chamber with the zarih (./bayn-al-haramayn/husayn-inside/).
 import { Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap, Vector3 } from 'three';
 import { lampsOn } from '../lib/sky.js';
 import { materials } from './bayn-al-haramayn/mats.js';
@@ -39,7 +40,7 @@ function build(ctx) {
   for (const [k, mod] of Object.entries({ ground, massing, shell, dome, minaret, facade, husaynFront, roofUnits, canopy, rib, lamp, palm, roof, ornament, edge, people, birds, roofWell })) root.add(P[k] = mod.build(ctx));
   const parts = Object.values(P), walls = barriers(P.massing.userData.bounds, [P.husaynFront, P.facade].flatMap((p) => p.userData.halls || [])); root.add(walls);
   // the inside of the Husayn shrine: its own light, built after the first frame; while one stands in it, what cannot be seen from there is not drawn
-  const IN = inside(ctx), outside = [P.ground, P.massing, P.facade, P.husaynFront, P.canopy, P.rib, P.lamp, P.palm, P.roof, P.ornament, P.edge, P.people, P.birds, P.roofUnits]; root.add(IN.root, IN.crowd, IN.ghosts); let frames = 0;
+  const IN = inside(ctx), outside = [P.ground, P.massing, P.facade, P.husaynFront, P.canopy, P.rib, P.lamp, P.palm, P.roof, P.ornament, P.edge, P.people, P.birds, P.roofUnits]; root.add(IN.root, IN.crowd, IN.guests, IN.ghosts); let frames = 0;
 
   for (const m of [...P.minaret.children, ...P.dome.children]) if (/^husayn-band/.test(m.name)) m.material = P.husaynFront.userData.band;      // the scroll bands, from the front's tile set
 
@@ -62,7 +63,7 @@ function build(ctx) {
     update(t, dt, cam) {      // cam: the visitor's own while exploring
       if (own) { cam.position.set(own[0], own[1], own[2]); cam.lookAt(own[3], own[4], own[5]); if (own[6] && cam.fov !== own[6]) { cam.fov = own[6]; cam.updateProjectionMatrix(); } }
       if (!sun.position.equals(last)) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; }
-      if (frames++ > 2) IN.run(5); const s = IN.update(t, dt, cam); for (const o of P.husaynFront.userData.doors) o(s.open); for (const p of outside) p.visible = s.out; P.roofWell.visible = s.court || cam.position.y > 9;
+      if (frames++ > 2) IN.run(5); const s = IN.update(t, dt, cam); for (const o of P.husaynFront.userData.doors) o(s.open); for (const p of outside) p.visible = s.out; P.roofWell.visible = (s.court && !s.hush) || cam.position.y > 9;
       for (const p of parts) if (p.visible) p.userData.update?.(t, dt, cam);
     },
     applyColors(col, night, sky) {

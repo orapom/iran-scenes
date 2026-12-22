@@ -19,7 +19,7 @@ export const toWorld = (u, v) => [X0 + u * C - v * S, Z0 + u * S + v * C];
 export const seat = (g, y = FLOOR) => { g.position.set(X0, y, Z0); g.rotation.y = -TURN; return g; };
 
 export const OUT = { u0: -43.2, u1: 47.1, v0: -49.4, v1: 49.4 };      // faces of the outer arcades
-export const BLK = { u0: -21.8, u1: 19.3, v0: -29.8, v1: 26, back: 16 };      // the sanctuary block; its south 10 m (from `back`) are the tarma
+export const BLK = { u0: -21.8, u1: 19.3, v0: -29.8, v1: 26, back: 19 };      // the sanctuary block; its south 7 m (from `back`) are the tarma: with the gold iwan about the published 10 m. So deep, the minarets' feet stand half out of the back wall, as on hi09
 export const UC = -1.25;      // the axis of gold iwan, minarets and Bab al-Qibla
 export const AISLE = { n: -39.6, s: 37.7, w: -32.5, e: 33.2 };
 // heights above the court's floor

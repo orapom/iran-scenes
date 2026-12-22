@@ -105,8 +105,9 @@ try {
 } catch (e) { /* without the font the bands stay plain */ }
 
 export function script(g, text, x, y, w, h, o = {}) {
-  if (!NASKH.ok) return false;
-  g.save(); g.font = `100px ${NASKH.family}`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const F = o.font ?? NASKH;      // another cut of the font: { family, ok }
+  if (!F.ok) return false;
+  g.save(); g.font = `100px ${F.family}`; g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   const m = g.measureText(text), a = m.actualBoundingBoxAscent, d = m.actualBoundingBoxDescent, l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, ky = h / (a + d), kx = Math.min(w / (l + r), ky * (o.stretch ?? 1.25));
   g.translate(x + w / 2, y + a * ky); g.scale(kx, ky); g.fillStyle = o.fill ?? '#fff'; if (o.stroke) { g.strokeStyle = o.stroke; g.lineWidth = o.width ?? 6; g.lineJoin = 'round'; g.strokeText(text, (l - r) / 2, 0); } g.fillText(text, (l - r) / 2, 0); g.restore(); return true;
 }

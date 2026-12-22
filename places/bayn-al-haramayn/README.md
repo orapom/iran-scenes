@@ -4,7 +4,7 @@
 - **Province / country:** outside Iran: Karbala, Iraq
 - **Scene:** `src/scenes/bayn-al-haramayn.js`, parts in `src/scenes/bayn-al-haramayn/`
 - **Live:** /bayn-al-haramayn/ (first version, 22 Dec 2026)
-- **State:** the plaza, the outside of both shrines, the town; inside the Husayn shrine three gate passages, the roofed court, the tarma and the gold iwan
+- **State:** the plaza, the outside of both shrines, the town; inside the Husayn shrine three gate passages, the roofed court, the tarma, the gold iwan, the four riwaqs and the tomb chamber with the zarih
 
 ## What it is
 The plaza between the shrines of Imam Husayn and al-Abbas in Karbala, about 378 m from dome to dome, with both shrines and the streets around them: one walkable place.
@@ -34,7 +34,7 @@ At night: green ribs, cold white masts, gold lit from below, green windows, al-A
 `today` only.
 
 ## Known gaps
-The Husayn shrine's riwaqs and tomb chamber (its main door is closed for now), its seven other gates (closed); the whole inside of the al-Abbas shrine; the Qur'an bands (a plain flower vine stands in until each text is read and sourced); three gate signs; the sides away from the plaza, Tall al-Zaynabiyya and the Camp are simplified or assumed; long shadows and reflections of people. See CHANGELOG.md.
+In the Husayn shrine: its seven other gates (closed), al-Madhbah's room, true forms of the north and east sides (plain, assumed); the whole inside of the al-Abbas shrine; the Qur'an bands (a plain flower vine stands in until each text is read and sourced); three gate signs; the sides away from the plaza, Tall al-Zaynabiyya and the Camp are simplified or assumed; long shadows and reflections of people. See CHANGELOG.md.
 
 ## Frame time
 GPU, median, at 2560x1600: 5.2 ms by day, 5.7-7.8 ms at night (22 Dec 2026, on a very busy machine; to be measured again).

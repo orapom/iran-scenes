@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: inside the Husayn shrine, part two: the sanctuary
+- **Added:** the gold door stands open; passage, south, west, east and north riwaqs, the hall north of the chamber, the tomb chamber with its four onyx piers and the mirror dome, the zarih of Imam Husayn with twenty windows, the zarihs of Habib and Ibrahim al-Mujab, the martyrs' grille, screens, chandeliers, visitors; four confirmed verses; al-Madhbah's window on the tarma; every room on the site map.
+- **Changed:** the tarma is 7 m deep and the minarets' feet are half-round piers, as on photo hi09; its map jump looks along the columns; the tile sheets are painted in small steps (longest 31 ms, 150-300 before).
+- **Reviewed by:** orchestrator: eye-level pictures of eight rooms by day and three by night beside photos hi01, hi82 and hi12, the opening view day and night, console clean; the four verses compared with a second Quran source, all as they should be. The builder walked the whole route with keys (log in `briefs/`). Codex: the inside not reviewed yet.
+- **Left:** see the log: al-Madhbah's room, the north and east sides from photos, folds of black cloth in lamp light (people library).
+
 ## 2026-12-22: inside the Husayn shrine, part one: the court
 - **Added:** passages of Bab al-Shuhada, Bab al-Karama and Qadi al-Hajat with ten steps down; the roofed court with two storeys of iwans, painted ceiling, 14 domed lanterns under the roof's white domes, chandeliers, marble floor; the sanctuary block outside, the tarma, the gold iwan with its closed door; visitors, rows at prayer, carpets; the sunken roof seen from above; site map floor "Inside the Husayn shrine".
 - **Reviewed by:** orchestrator: eye-level pictures at six stops by day, two at night, the opening view day, night and phone, console clean; the builder walked it with keys (`briefs/2026-12-22-build7-court-progress.md`). Codex: the review at the start of this round (`reviews/2026-12-22-codex-2.md`) covers the outside; the inside has not been reviewed.

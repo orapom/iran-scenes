@@ -17,7 +17,7 @@ export function* steps(ctx) {
   const blind = archP(0, 2.1, 2.85, 5.4, 6.6), R = rectP(-W / 2, W / 2, 0, H.wall), win = archP(0, 2.3, 8.75, 9.9, 11.0), shift = (q, z) => fit(q, -W / 2, 0, 1, 1).translate(0, 0, z);
   put(join([shift(plate(R, [blind]), 0), shift(plate(blind), -0.22), shift(sweep(blind, 0, -0.22), 0)]), M.block); yield;
   // the windows, also over the ends of the tarma
-  const high = [...bays]; for (const [u, ry] of [[B.u1, Math.PI / 2], [B.u0, -Math.PI / 2]]) for (const v of [17.7, 21.0, 24.3]) high.push([u, v, ry, 3.3 / W]);
+  const high = [...bays]; for (const [u, ry] of [[B.u1, Math.PI / 2], [B.u0, -Math.PI / 2]]) for (const v of [20.75, 24.25]) high.push([u, v, ry, 3.5 / W]);
   put(join([plate(rectP(-W / 2, W / 2, H.wall, H.ceil), [win]), sweep(win, 0, -0.3)]), M.floral, high); put(ribbon(win, 0.12, 0.02, 0.03), M.gold, high); put(join([plate(rectP(-0.03, 0.03, 8.75, 11), [], -0.14), plate(rectP(-1.15, 1.15, 9.78, 9.84), [], -0.14)]), M.wood, high);
   const pane = new MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), D = new Color('#eef4ff'), K = new Color('#2c5f86'); put(plate(rectP(-1.2, 1.2, 8.7, 11.05), [], -0.2), pane, high);
   // three closed doors

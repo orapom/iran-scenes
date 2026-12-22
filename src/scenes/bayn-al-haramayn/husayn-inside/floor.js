@@ -13,12 +13,14 @@ const f = (v) => Number(v).toFixed(3), [X0, Z0] = toWorld(0, 0), W = OUT.u1 - OU
 // the ceiling in small, for the mirror
 const above = () => sheet(512, 512, (x, w, h) => { const X = (u) => (u - OUT.u0) / W * w, Y = (v) => (v - OUT.v0) / L * h, { out } = panels(); x.fillStyle = '#c4c8ce'; x.fillRect(0, 0, w, h); out.forEach((p, i) => { x.fillStyle = ['#66749c', '#a3a5a6', '#5f7f8c'][i % 3]; x.fillRect(X(p.u0), Y(p.v0), X(p.u1) - X(p.u0), Y(p.v1) - Y(p.v0)); }); for (const [u, v, s] of LANTERNS) { x.fillStyle = '#f2f5fa'; x.fillRect(X(u - s), Y(v - s), X(u + s) - X(u - s), Y(v + s) - Y(v - s)); x.fillStyle = '#4f86a8'; x.beginPath(); x.arc(X(u), Y(v), (X(s) - X(0)) * 0.75, 0, 7); x.fill(); } });
 const near = (k) => { const { at: [a, d, n], off } = LAMPS[k], long = k === 's' || k === 'n'; return `lampNear(${long ? 'q.x' : 'q.y'}, ${long ? 'q.y' : 'q.x'}, ${f(a)}, ${f(d)}, ${f(n - 1)}, ${f(AISLE[k])}, ${f(off)})`; };
-// back to the world, for the direction of the eye
-const BACK = `vec3 inBack(vec3 p) { return vec3(p.x * ${Math.cos(TURN).toFixed(6)} - p.z * ${Math.sin(TURN).toFixed(6)} + ${f(X0)}, p.y + ${f(FLOOR)}, p.x * ${Math.sin(TURN).toFixed(6)} + p.z * ${Math.cos(TURN).toFixed(6)} + ${f(Z0)}); }`;
-const HEAD = `
-uniform sampler2D uAbove;
+// noise, and the way back to the world for the direction of the eye; room-floor.js uses them too
+export const HASH = `
 float h2i(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
 float vni(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3.0 - 2.0 * q); return mix(mix(h2i(i), h2i(i + vec2(1, 0)), q.x), mix(h2i(i + vec2(0, 1)), h2i(i + vec2(1, 1)), q.x), q.y); }
+vec3 inBack(vec3 p) { return vec3(p.x * ${Math.cos(TURN).toFixed(6)} - p.z * ${Math.sin(TURN).toFixed(6)} + ${f(X0)}, p.y + ${f(FLOOR)}, p.x * ${Math.sin(TURN).toFixed(6)} + p.z * ${Math.cos(TURN).toFixed(6)} + ${f(Z0)}); }`;
+const HEAD = `
+uniform sampler2D uAbove;
+${HASH}
 vec2 lampNear(float a, float b, float a0, float d, float n, float mid, float off) { return vec2(a - (a0 + d * clamp(floor((a - a0) / d + 0.5), 0.0, n)), b - (mid + (b > mid ? off : -off))); }
 float strip(float x, float c, float w, float px) { return 1.0 - smoothstep(w * 0.5, w * 0.5 + px, abs(x - c)); }
 vec3 mirrorIn(vec3 p, vec3 R) {
@@ -48,7 +50,7 @@ const END = `{ vec3 V = inDir(normalize(inBack(vIn) - cameraPosition)); float c0
   reflectedLight.indirectSpecular = vec3(0.0); reflectedLight.indirectDiffuse *= 1.0 - fr * 0.7; totalEmissiveRadiance += mirrorIn(vIn, R) * fr; }`;
 export function* steps(ctx) {
   const t = new CanvasTexture(above()); t.colorSpace = SRGBColorSpace; t.generateMipmaps = true;
-  const m = glossy(ctx, { roughness: 0.4, env: 0 }, { key: 'floor', uniforms: { uAbove: { value: t } }, head: HEAD + BACK, color: COLOR, end: END });
+  const m = glossy(ctx, { roughness: 0.4, env: 0 }, { key: 'floor', uniforms: { uAbove: { value: t } }, head: HEAD, color: COLOR, end: END });
   const g = new Group(), { u0, u1, v0, v1 } = OUT, B = BLK; g.name = 'inside-floor'; g.add(new Mesh(join([level(u0, u1, v0, B.v0, 0), level(u0, u1, B.back, v1, 0), level(u0, B.u0, B.v0, B.back, 0), level(B.u1, u1, B.v0, B.back, 0), level(UC - 3.4, UC + 3.4, B.back - 4.7, B.back, 0), level(UC - 10.1, UC - 7.3, B.back - 0.6, B.back, 0), level(UC + 7.3, UC + 10.1, B.back - 0.6, B.back, 0)]), m)); g.userData.floors = [...g.children]; yield; return g;
 }
 export function build(ctx) { let r; const s = steps(ctx); do r = s.next(); while (!r.done); return r.value; }
