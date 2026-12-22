@@ -5,26 +5,29 @@
 // of the OSM channel gives `north` (214.97°: the camera looks up the garden to the SW) and the pools' centres the
 // origin (NOTES.md, "Site map": the scene's pools and pavilion sit within ~5 m of the OSM ones along the axis).
 // Update the `built` flags every pass, in the same commit as the scene.
-import { WALLS, NB, X, bay, sideX, BIG, UP, COURT, FRONT, PAV } from './layout.js';
+import { WALLS, WALL_H, TOP, NB, X, bay, sideX, BIG, UP, COURT, FRONT, PAV } from './layout.js';
 import { FACE } from './gate-plan.js';
 import { CT, POOL } from './gate-plan.js';
+import { toScene } from '../../lib/sitemap/geo.js';
 const rect = (xa, xb, za, zb) => [[xa, za], [xb, za], [xb, zb], [xa, zb]], fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const area = (id, faN, en, kind, part, poly, goto, more) => ({ id, name: { fa: faN, en }, kind, floor: 'garden', built: true, part: 'shazdeh-garden/' + part, poly, goto, ...more });
+// the garden climbs 1.36 m at every cross wall (layout.js): the long strips are given to the 3D map bay by bay
+const climb = (xa, xb, za, zb, up = 0.65) => ({ parts: Array.from({ length: NB + 1 }, (_, k) => { const [a, b] = bay(k); return { poly: rect(xa, xb, Math.min(a, za), Math.max(b, zb)), base: k * WALL_H + up, on: Math.min(a, za) > Math.max(b, zb) + 0.1 }; }).filter((p) => p.on) });
 const ZC = PAV.z - 2.6, ZW = PAV.z - 3.5, ZB = PAV.z - 12.6;
 const built = [
   area('forecourt', 'میانسرای پشت سردر', 'Forecourt inside the gate', 'garden', 'terraces', rect(-X.side, X.side, FRONT, WALLS[0]), { pos: [7.6, null, -10], yaw: 0.2, pitch: 0.05 }, { label: [0, -4] }),
-  area('pool-bay', 'سکوی حوض بزرگ', 'Terrace of the big pool', 'terrace', 'terraces', rect(-sideX(1), sideX(1), WALLS[0], WALLS[1]), { pos: [-15.4, null, -30.5], yaw: -0.8, pitch: -0.05 }, { label: [0, -51.5] }),
-  area('big-pool', 'حوض بزرگ پایین', 'Lower big pool', 'water', 'water', rect(-BIG.out.hw, BIG.out.hw, BIG.out.z0, BIG.out.z1), { pos: [-14.8, null, -39], yaw: -1.5708, pitch: -0.12 }),
-  ...WALLS.slice(1, NB - 1).map((z, i) => { const [a, b] = bay(i + 2); return area('terrace-' + (i + 1), 'سکوی ' + fa(i + 1), 'Terrace ' + (i + 1), 'terrace', 'terraces', rect(-X.side, X.side, a, b), { pos: [8, null, a - 5], yaw: 0.12, pitch: 0.06 }, { label: [6.5, (a + b) / 2] }); }),
-  area('channel', 'جوی و آبشارها', 'Channel and cascades', 'water', 'water', rect(-X.water, X.water, BIG.out.z1, UP.z0), { pos: [3.2, null, -155], yaw: 0.25, pitch: -0.2 }, { nolabel: true }),
+  area('pool-bay', 'سکوی حوض بزرگ', 'Terrace of the big pool', 'terrace', 'terraces', rect(-sideX(1), sideX(1), WALLS[0], WALLS[1]), { pos: [-15.4, null, -30.5], yaw: -0.8, pitch: -0.05 }, { label: [0, -51.5], base: WALL_H }),
+  area('big-pool', 'حوض بزرگ پایین', 'Lower big pool', 'water', 'water', rect(-BIG.out.hw, BIG.out.hw, BIG.out.z0, BIG.out.z1), { pos: [-14.8, null, -39], yaw: -1.5708, pitch: -0.12 }, { base: WALL_H }),
+  ...WALLS.slice(1, NB - 1).map((z, i) => { const [a, b] = bay(i + 2); return area('terrace-' + (i + 1), 'سکوی ' + fa(i + 1), 'Terrace ' + (i + 1), 'terrace', 'terraces', rect(-X.side, X.side, a, b), { pos: [8, null, a - 5], yaw: 0.12, pitch: 0.06 }, { label: [6.5, (a + b) / 2], base: (i + 2) * WALL_H }); }),
+  area('channel', 'جوی و آبشارها', 'Channel and cascades', 'water', 'water', rect(-X.water, X.water, BIG.out.z1, UP.z0), { pos: [3.2, null, -155], yaw: 0.25, pitch: -0.2 }, { nolabel: true, detail: climb(-X.water, X.water, BIG.out.z1, UP.z0, 0.12) }),
   ...[[-1, 'left', 'چپ'], [1, 'right', 'راست']].flatMap(([s, en, f]) => [
-    area('trees-' + en, 'ردیف درختان ' + f, 'Tree rows, ' + en, 'garden', 'trees', rect(s * X.side, s * 25, -6, -288), { pos: [s * 12, null, s < 0 ? -112 : -200], yaw: 0, pitch: 0.25 }, { label: [s * 18, -110] }),
-    area('orchard-' + en, 'باغ میوهٔ ' + f, 'Fruit grove, ' + en, 'garden', 'trees', rect(s * 25, s * X.edge, 6, -308), { pos: [s * 30.8, null, -120], yaw: 0, pitch: 0.05 }, { label: [s * 42, -160] })]),
-  area('upper-terrace', 'سکوی حوض بالا', 'Terrace of the upper pool', 'terrace', 'terraces', rect(-sideX(NB), sideX(NB), WALLS[NB - 1], COURT.z), { pos: [15.5, null, -291], yaw: 0.4, pitch: 0.08 }, { label: [0, -311] }),
-  area('upper-pool', 'حوض بالا', 'Upper pool', 'water', 'water', rect(-UP.hw, UP.hw, UP.z0, UP.z1), { pos: [-15, null, -300], yaw: -1.1, pitch: 0.05 }),
-  area('court', 'میدان جلوی عمارت', 'Court before the pavilion', 'court', 'terraces', rect(-32, 32, COURT.z, PAV.z), { pos: [14, null, -317.5], yaw: 0.9, pitch: 0.1 }, { label: [20, -318] }),
+    area('trees-' + en, 'ردیف درختان ' + f, 'Tree rows, ' + en, 'garden', 'trees', rect(s * X.side, s * 25, -6, -288), { pos: [s * 12, null, s < 0 ? -112 : -200], yaw: 0, pitch: 0.25 }, { label: [s * 18, -110], detail: { ...climb(s * X.side, s * 25, -6, -288), treeH: 15, slim: true, trees: 90 } }),
+    area('orchard-' + en, 'باغ میوهٔ ' + f, 'Fruit grove, ' + en, 'garden', 'trees', rect(s * 25, s * X.edge, 6, -308), { pos: [s * 30.8, null, -120], yaw: 0, pitch: 0.05 }, { label: [s * 42, -160], detail: { ...climb(s * 25, s * X.edge, 6, -308), treeH: 6 } })]),
+  area('upper-terrace', 'سکوی حوض بالا', 'Terrace of the upper pool', 'terrace', 'terraces', rect(-sideX(NB), sideX(NB), WALLS[NB - 1], COURT.z), { pos: [15.5, null, -291], yaw: 0.4, pitch: 0.08 }, { label: [0, -311], base: TOP }),
+  area('upper-pool', 'حوض بالا', 'Upper pool', 'water', 'water', rect(-UP.hw, UP.hw, UP.z0, UP.z1), { pos: [-15, null, -300], yaw: -1.1, pitch: 0.05 }, { base: TOP }),
+  area('court', 'میدان جلوی عمارت', 'Court before the pavilion', 'court', 'terraces', rect(-32, 32, COURT.z, PAV.z), { pos: [14, null, -317.5], yaw: 0.9, pitch: 0.1 }, { label: [20, -318], base: COURT.y }),
   // the pavilion: the plan of pavilion.js (Z.c the block's front, Z.w the wings', Z.b the back)
-  area('pavilion', 'عمارت', 'Pavilion', 'building', 'pavilion', [[-26.6, ZW], [-5.73, ZW], [-5.73, ZC], [5.73, ZC], [5.73, ZW], [26.6, ZW], [26.6, ZB], [-26.6, ZB]], { pos: [1.5, null, -319.6], yaw: 0, pitch: 0.38 }, { nolabel: true }),
+  area('pavilion', 'عمارت', 'Pavilion', 'building', 'pavilion', [[-26.6, ZW], [-5.73, ZW], [-5.73, ZC], [5.73, ZC], [5.73, ZW], [26.6, ZW], [26.6, ZB], [-26.6, ZB]], { pos: [1.5, null, -319.6], yaw: 0, pitch: 0.38 }, { nolabel: true, base: PAV.y, h: 9.1, detail: { parts: [{ poly: rect(-5.73, 5.73, ZC, ZB), h: 9.1 }, { poly: rect(-26.6, -5.73, ZW, ZB), h: 4.25 }, { poly: rect(5.73, 26.6, ZW, ZB), h: 4.25 }] } }),
   area('pavilion-hall', 'تالار پایین', 'Lower hall', 'hall', 'pavilion', rect(-2.35, 2.35, ZC - 0.7, ZB + 0.5), { pos: [0, null, -329.5], yaw: 3.14, pitch: 0 }),
   area('pavilion-stair', 'پلکان درون عمارت', 'Inner stair', 'stair', 'pavilion', rect(2.75, 5.3, ZC - 2.1, ZB + 0.5), { pos: [3.4, null, -326.75], yaw: -0.6, pitch: 0.1 }),
   area('pavilion-side-room', 'اتاق کناری تالار', 'Room beside the hall', 'room', 'pavilion', rect(-5.3, -2.75, ZC - 2.1, ZB + 0.5), { pos: [-4, null, -328], yaw: 0, pitch: 0 }),
@@ -37,13 +40,13 @@ const built = [
   { ...area('pavilion-upper-hall', 'تالار ارسی', 'Upper hall of the orsi', 'hall', 'pavilion', rect(-2.35, 2.35, ZC - 0.7, ZB + 0.5), { pos: [0, null, -329.5], yaw: 3.14, pitch: 0.05, level: 'pavilion-upper' }), floor: 'pavilion-upper' },
   { ...area('pavilion-upper-room', 'اتاق بالا', 'Upper side room', 'room', 'pavilion', rect(-5.3, -2.75, ZC - 2.1, ZB + 0.5), { pos: [-4, null, -329], yaw: -1.4, pitch: 0, level: 'pavilion-upper' }), floor: 'pavilion-upper' },
   // the gatehouse and the front (gatehouse.js, front.js)
-  area('gatehouse', 'سردر', 'Gatehouse', 'gate', 'gatehouse', [...FACE, ...FACE.slice().reverse().map(([x, z]) => [-x, z]), [-10.85, 18.7], [10.85, 18.7]], { pos: [0, null, -4], yaw: 3.14, pitch: 0.2 }, { nolabel: true }),
+  area('gatehouse', 'سردر', 'Gatehouse', 'gate', 'gatehouse', [...FACE, ...FACE.slice().reverse().map(([x, z]) => [-x, z]), [-10.85, 18.7], [10.85, 18.7]], { pos: [0, null, -4], yaw: 3.14, pitch: 0.2 }, { nolabel: true, h: 10.5 }),
   area('gate-vestibule', 'هشتی سردر', 'Vestibule', 'hall', 'gatehouse', rect(-3.1, 3.1, 14.3, 8.1), { pos: [0, null, 13], yaw: 0, pitch: 0.4 }),
   ...[[-1, 'left', 'چپ'], [1, 'right', 'راست']].flatMap(([s, en, f]) => [
     area('gate-room-' + en, 'اتاق رو به باغ، ' + f, 'Room to the garden, ' + en, 'room', 'gatehouse', rect(s * 4.15, s * 10.4, 12.4, 4.95), { pos: [s * 5.4, null, 11.4], yaw: -s * 0.5, pitch: 0 }),
     area('gate-front-room-' + en, s < 0 ? 'اتاق پلکان' : 'اتاق جلو', s < 0 ? 'Stair room' : 'Front room', s < 0 ? 'stair' : 'room', 'gatehouse', rect(s * 3.9, s * 10.4, 18.2, 12.7), { pos: [s * 5.4, null, 13.8], yaw: s < 0 ? 2.2 : 3.6, pitch: 0 }),
     { ...area('gate-upper-room-' + en, 'بالاخانهٔ ' + f, 'Upper room, ' + en, 'room', 'gatehouse', rect(s * 3.6, s * 7.7, 15.6, 8.4), { pos: [s * 5.6, null, 14.4], yaw: 0, pitch: 0, level: 'gate-upper' }), floor: 'gate-upper' },
-    area('front-rooms-' + en, 'اتاق‌های جلوی باغ، ' + f + ' (نما)', 'Front rooms, ' + en + ' (outside)', 'building', 'front', rect(s * 13.6, s * 57.5, 18.4, 11.4), { pos: [s * 24, null, 6], yaw: s * 2.6, pitch: 0.05 }),
+    area('front-rooms-' + en, 'اتاق‌های جلوی باغ، ' + f + ' (نما)', 'Front rooms, ' + en + ' (outside)', 'building', 'front', rect(s * 13.6, s * 57.5, 18.4, 11.4), { pos: [s * 24, null, 6], yaw: s * 2.6, pitch: 0.05 }, { h: 5.2 }),
   ]),
   { ...area('gate-veranda', 'ایوان جلوی سردر', 'Front veranda', 'iwan', 'gatehouse', rect(-10.8, 10.8, 18.7, 15.6), { pos: [0, null, 16.8], yaw: 3.14, pitch: -0.05, level: 'gate-upper' }), floor: 'gate-upper' },
   { ...area('gate-balcony', 'ایوان رو به باغ', 'Veranda to the garden', 'iwan', 'gatehouse', rect(-3.6, 3.6, 15.6, 4.6), { pos: [0, null, 7.2], yaw: 0, pitch: 0, level: 'gate-upper' }), floor: 'gate-upper' },
@@ -52,25 +55,29 @@ const built = [
   area('front-walk', 'گذر ورودی', 'Entrance walk', 'path', 'front', rect(-CT.hw, CT.hw, CT.z1, CT.zs), { pos: [0, null, 58], yaw: 0, pitch: 0.08 }),
   area('parking', 'پارکینگ', 'Parking', 'area', 'front', rect(13.5, 49.5, 62, 22), { pos: [30, 14, 66], yaw: 0.3, pitch: -0.2, fly: true }),
 ];
+const ORIGIN = { lat: 30.0252044, lon: 57.2831394, alt: 2007 }, NORTH = 214.97;
+const BACK = [[30.0230717, 57.2806804], [30.0228457, 57.2805063], [30.0225431, 57.280574], [30.022378, 57.2806983], [30.0222608, 57.2809028], [30.0222153, 57.2811128], [30.022247, 57.2814105]].map((p) => toScene(ORIGIN, NORTH, ...p));   // the OSM wall behind the pavilion
 export const sitemap = {
   meta: { id: 'shazdeh-garden/sitemap', name: { fa: 'نقشهٔ باغ شازده', en: 'Site map of Shazdeh Garden' }, kind: 'sitemap', place: 'shazdeh-garden', made: 'code',
     sources: ['OpenStreetMap (ODbL): relation 7680243 (the garden), ways 429009949, 479883187, 430107236, 479880200, relation 7680237, ways 23061121, 430107469 and the footways and steps', 'src/scenes/shazdeh-garden/layout.js (the built plan)', 'places/shazdeh-garden/NOTES.md#site-map'] },
   // scene (0, 0, 0): the gate's garden face on the axis, at the forecourt's level (2007 m: dem.js)
-  origin: { lat: 30.0252044, lon: 57.2831394, alt: 2007 },
-  north: 214.97,
+  origin: ORIGIN,
+  north: NORTH,
   miniSpan: 140,
   floors: [
     { id: 'garden', name: { fa: 'باغ', en: 'Garden' }, z: 0 },
     { id: 'gate-upper', name: { fa: 'طبقهٔ بالای سردر', en: 'Gatehouse upper floor' }, z: 5.1 },
     { id: 'pavilion-upper', name: { fa: 'طبقهٔ بالای عمارت', en: 'Pavilion upper floor' }, z: 22.0 },
   ],
+  // the plain ground behind and beside the pavilion, at the court's level (NOTES.md: the garden wall's curve; DEM)
+  ground: [{ poly: [[-60.5, -308], [60.5, -308], ...BACK], base: COURT.y }],
   areas: [
     // ---- built
     ...built,
     // ---- not built yet
-    { id: 'bath', name: { fa: 'گرمابه و ساختمان‌های گوشهٔ بالا', en: 'Bath and buildings at the upper corner' }, kind: 'building', floor: 'garden', built: false, poly: [[-61, -300], [-76, -300], [-76, -366], [-61, -366]] },
-    { id: 'service-right', name: { fa: 'ساختمان‌های گوشهٔ بالا، راست', en: 'Buildings at the upper corner, right' }, kind: 'building', floor: 'garden', built: false, poly: [[61, -328], [76, -328], [76, -366], [61, -366]] },
-    { id: 'pavilion-basement', name: { fa: 'زیرزمین عمارت', en: 'Pavilion basement' }, kind: 'room', floor: 'garden', built: false, nolabel: true, poly: [[-26.6, -334], [-20, -334], [-20, -335], [-26.6, -335]] },
+    { id: 'bath', name: { fa: 'گرمابه و ساختمان‌های گوشهٔ بالا', en: 'Bath and buildings at the upper corner' }, kind: 'building', floor: 'garden', built: false, base: COURT.y, h: 4, poly: [[-61, -300], [-76, -300], [-76, -366], [-61, -366]] },
+    { id: 'service-right', name: { fa: 'ساختمان‌های گوشهٔ بالا، راست', en: 'Buildings at the upper corner, right' }, kind: 'building', floor: 'garden', built: false, base: COURT.y, h: 4, poly: [[61, -328], [76, -328], [76, -366], [61, -366]] },
+    { id: 'pavilion-basement', name: { fa: 'زیرزمین عمارت', en: 'Pavilion basement' }, kind: 'room', floor: 'garden', built: false, nolabel: true, base: COURT.y, h: 1.8, poly: [[-26.6, -334], [-20, -334], [-20, -335], [-26.6, -335]] },
   ],
   paths: [
     { id: 'osm-429009949', name: { fa: 'دیوار باغ', en: 'Garden wall' }, kind: 'wall', floor: '*', coords: 'latlon', line: [[30.0239225,57.2813205],[30.0232918,57.2808144],[30.0233193,57.2807646],[30.0232033,57.2806735],[30.0230717,57.2806804],[30.0228457,57.2805063],[30.0225431,57.280574],[30.022378,57.2806983],[30.0222608,57.2809028],[30.0222153,57.2811128],[30.022247,57.2814105]] },

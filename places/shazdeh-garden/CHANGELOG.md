@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the site map in three dimensions
+- **Changed:** `sitemap.js` only: the garden's terraces, side strips and channel at their own heights (1.36 m a wall, `layout.js`), tall slim trees along the axis and low ones in the groves, the pavilion's middle block and lower wings, the gatehouse, the ground behind the pavilion from the OpenStreetMap wall.
+- **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not
+  the scene).
+- **Left:** the two garden houses' roofs and domes; no slope outside the walls.
+
 ## 2026-12-22: colours of the set view
 - **Changed:** beside r01, part by part: the field-stone walls lighter with softer joints, the steps' brick paler, the
   shallow sheet round the big pool ochre again, fresher green in the planes, a darker dead tree.

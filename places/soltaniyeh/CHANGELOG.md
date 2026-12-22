@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the site map in three dimensions
+- **Changed:** `sitemap.js` only: true heights for the walls (26.8 m), the chapel, the eight minarets and the turquoise dome; the walls cut open round the hall and its bays, four floors that can be pulled apart.
+- **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not
+  the scene).
+- **Left:** the stairs inside the walls are ghosts until the scene has them.
+
 ## 2026-12-22: place folder
 - **Changed:** places/soltaniyeh/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none
