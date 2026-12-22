@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: next pass, step 1: stone, cliff, hills, scaffold (both states)
+- **Changed:** the walls' joints are soft and full of pale gypsum instead of black cuts, so the stone reads as rubble
+  from afar and at night (`com/c33`, `com/c44`); the rock under towers and walls broken into beds and blocks, no smooth
+  cones; light thrown back into the clefts (no black holes); the hills behind lost their sheer sides and dotted rills;
+  the path's landings lie on the drawn ground, uneven and earth-coloured; the grass on the rock goes grey at night.
+  `today`: scaffold two poles deep, tied at every 2 m lift, rust-coloured; shelter roofs tilted up to the front as in
+  `com/c33`; fewer, smaller holes in the face.
+- **Reviewed by:** the worker against the photos; Codex: unavailable (usage limit).
+- **Left:** see the entries above.
+
 ## 2026-12-22: refine round (both states)
 - **Changed:** `complete`: the spur below the castle dry and stony (straw grass, green only in hollows, bare earth,
   scree, ~2300 loose stones, ~300 rock ledges, few dry shrubs); the straight walled stair replaced by a mountain path

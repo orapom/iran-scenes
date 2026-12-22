@@ -55,7 +55,7 @@ export function makeLand(noise2, fbm) {
     }
     // the deep saddle behind the castle as seen from the views (c18, stan_image012): the near hills fall away along the
     // line of sight beyond the crag, so the valley shows deep and the far Alborz ridge stands clear over the walls
-    { const perp = Math.abs(-0.64 * (x - 139) + 0.76 * (z + 507)), sd = smooth(420, 140, perp) * smooth(-780, -1050, z) * smooth(-3200, -2400, z);
+    { const perp = Math.abs(-0.64 * (x - 139) + 0.76 * (z + 507)), sd = smooth(820, 90, perp) * smooth(-780, -1050, z) * smooth(-3200, -2400, z);
       if (sd > 0) y = y * (1 - 0.75 * sd) - 70 * sd; }
     return y;
   }
@@ -146,6 +146,18 @@ export function makeLand(noise2, fbm) {
   const TMP = new Color(), TMP2 = new Color();
 
   // the mesh: fine near the camera and the rock, coarser out to the sides and far away
+  // the drawn surface itself: the height of the mesh's own triangles at x, z, so that paths, stones and floors sit on
+  // what is seen (the mesh is coarser than heightAt)
+  let grid = null;
+  const find = (a, v, up) => { let lo = 0, hi = a.length - 2; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (up ? a[m] <= v : a[m] >= v) lo = m; else hi = m - 1; } return lo; };
+  function groundY(x, z) {
+    if (!grid) return heightAt(x, z);
+    const { xs, zs, P, NX } = grid; if (x < xs[0] || x > xs[NX - 1] || z > zs[0] || z < zs[zs.length - 1]) return heightAt(x, z);
+    const i = find(xs, x, true), j = find(zs, z, false), u = (x - xs[i]) / (xs[i + 1] - xs[i]), v = (z - zs[j]) / (zs[j + 1] - zs[j]);
+    const Y = (a, b) => P[((j + b) * NX + i + a) * 3 + 1];
+    // (split along b-c, as the index below)
+    return u + v <= 1 ? Y(0, 0) + (Y(1, 0) - Y(0, 0)) * u + (Y(0, 1) - Y(0, 0)) * v : Y(1, 1) + (Y(0, 1) - Y(1, 1)) * (1 - u) + (Y(1, 0) - Y(1, 1)) * (1 - v);
+  }
   function terrainGeometry() {
     const xs = [], zs = [];
     // (nothing behind the phone's camera at z = 120 is ever seen)
@@ -156,6 +168,7 @@ export function makeLand(noise2, fbm) {
       const k = j * NX + i, x = xs[i], z = zs[j];
       P[k * 3] = x; P[k * 3 + 1] = heightAt(x, z); P[k * 3 + 2] = z; UV[k * 2] = x / 6; UV[k * 2 + 1] = z / 6;
     }
+    grid = { xs, zs, P, NX };
     const idx = new Uint32Array((NX - 1) * (NZ - 1) * 6); let q = 0;
     for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i, b = a + 1, c = a + NX, d = c + 1; idx[q++] = a; idx[q++] = b; idx[q++] = c; idx[q++] = b; idx[q++] = d; idx[q++] = c; }
     const g = new BufferGeometry();
@@ -200,5 +213,5 @@ export function makeLand(noise2, fbm) {
     g.setAttribute('uv', new Float32BufferAttribute(P.flatMap((v, i) => i % 3 === 1 ? [] : [v / 90]), 2));
     g.setIndex(idx); g.computeVertexNormals(); return g;
   }
-  return { heightAt, spurH, orchardAt, openAt, setLanes, roadD, terrainGeometry, mountainGeometry };
+  return { heightAt, groundY, spurH, orchardAt, openAt, setLanes, roadD, terrainGeometry, mountainGeometry };
 }

@@ -335,7 +335,7 @@ export function makeKit(P, seed) {
       line[i].T = [(a.x - b.x) / l, (a.z - b.z) / l]; line[i].y = top.y(line[i].x, line[i].z);
     }
     const near = (sv) => line[Math.min(line.length - 1, Math.max(0, Math.round(sv / s * (line.length - 1))))];
-    const STONE = o.tone || [0.8, 0.72, 0.62], EARTH = [0.25, 0.205, 0.165];
+    const STONE = o.tone || [0.8, 0.72, 0.62], EARTH = [0.235, 0.17, 0.115];
     let sv = 0, flight = r() < 0.5;
     const sides = (pa, pb, y, w, col) => {   // the treads' and landings' edges down into the ground
       for (const sd of [1, -1]) {
@@ -369,10 +369,10 @@ export function makeKit(P, seed) {
           sv += dep;
         }
       } else {
-        const L = R(2, 7), n = Math.max(1, Math.round(L / 0.8));
+        const L = R(2, 7), n = Math.max(1, Math.round(L / 0.5));
         for (let k = 0; k < n && sv < s - 0.4; k++) {
           const d = L / n, pa = near(sv), pb = near(sv + d), T = pa.T, nx = -T[1], nzz = T[0];
-          const p = (q, v) => [q.x + nx * v, top.y(q.x + nx * v, q.z + nzz * v) + 0.14, q.z + nzz * v];
+          const p = (q, v0) => { const v = v0 * (0.75 + 0.6 * fbm(nz, q.s * 0.9 + (v0 > 0 ? 40 : 0), 8.1, 2)), x = q.x + nx * v, z = q.z + nzz * v; return [x, top.y(x, z) + 0.05, z]; };
           const cc = EARTH.map((v) => v * R(0.92, 1.06));
           Pl.quad([p(pb, w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]], [p(pb, -w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]], [p(pa, -w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]], [p(pa, w / 2), [0, 1, 0], [0, 0], cc, 0, [5, 5]]);
           sv += d;
@@ -407,15 +407,17 @@ export function makeKit(P, seed) {
   // the scene gives it the rock's look.
   const SK = { p: [], idx: [], vc: 0 };
   function skirt(L, closed) {
-    const NJ = 6, cols = L.length, base = SK.vc;
+    const NJ = 14, cols = L.length, base = SK.vc;
     for (const P of L) {
       const g = Math.max(0, P.gap), spread = 0.6 + g * 0.9;
       const xe = P.x + P.N[0] * (P.out + spread), ze = P.z + P.N[1] * (P.out + spread), yb = Math.min(top.y(xe, ze), P.y0 - 0.5) - 1.6;
       for (let j = 0; j <= NJ; j++) {
         const u = j / NJ, y = P.y0 + (yb - P.y0) * Math.pow(u, 0.85);
-        const bed = (P.s * 0.62 + y * 0.78) / 2.6, bf = bed - Math.floor(bed);
+        const bed = (P.s * 0.62 + y * 0.78) / 3.4 + fbm(nz, P.s * 0.05, y * 0.05 + 9, 2) * 1.5, bf = bed - Math.floor(bed);
+        // big broken blocks of the slab: each steps in or out, so no smooth cone stands under a tower
+        const bi = Math.floor(bed), bh = Math.sin((bi + Math.floor(P.s / 5.5 + bi * 0.37) * 7.3 + P.y0) * 91.7) * 43758.5, bk = bh - Math.floor(bh);
         const bul = Math.sin(Math.PI * u) * (0.3 + g * 0.1) * (0.6 + 0.8 * fbm(nz, P.s * 0.07 + 31, y * 0.07, 2));
-        const d = P.out + spread * Math.pow(u, 1.3) + bul + (bf < 0.2 ? bf / 0.2 : 1 - (bf - 0.2) / 0.8) * 0.45 * Math.min(1, g / 2) + (fbm(nz, P.s * 0.3, y * 0.3 + 5, 2) - 0.5) * 0.5 * u;
+        const d = P.out + spread * Math.pow(u, 1.3) + bul + (bf < 0.2 ? bf / 0.2 : 1 - (bf - 0.2) / 0.8) * 1.1 * Math.min(1, g / 3) * Math.sin(Math.PI * Math.min(1, u * 1.15)) + (bk - 0.4) * 2.2 * Math.min(1, g / 4) * Math.sin(Math.PI * Math.min(1, u * 1.1)) + (fbm(nz, P.s * 0.3, y * 0.3 + 5, 2) - 0.5) * 0.5 * u;
         SK.p.push(P.x + P.N[0] * d, y, P.z + P.N[1] * d); SK.vc++;
       }
     }
@@ -451,6 +453,17 @@ export function makeKit(P, seed) {
     const add = [];
     add.push(new Mesh(M.build(), masonMat));
     const plainMat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+    // trodden earth, planks and cloth are never one flat tone: a mottle and a fine grain in world space
+    plainMat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvPW = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vPW; float ph(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+        float pn(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0);
+          return mix(mix(mix(ph(i), ph(i + e.yxx), f.x), mix(ph(i + e.xyx), ph(i + e.yyx), f.x), f.y), mix(mix(ph(i + e.xxy), ph(i + e.yxy), f.x), mix(ph(i + e.xyy), ph(i + e.yyy), f.x), f.y), f.z); }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          { float w = length(fwidth(vPW)); float n1 = pn(vPW * 1.7), n2 = pn(vPW * 9.0), n3 = pn(vPW * 34.0);
+            diffuseColor.rgb *= 0.72 + 0.4 * n1 + 0.25 * (n2 - 0.5) * (1.0 - smoothstep(0.05, 0.2, w)) + 0.3 * (n3 - 0.5) * (1.0 - smoothstep(0.012, 0.05, w)); }`);
+    };
     add.push(new Mesh(Pl.build(), plainMat));
     const glowMat = new ShaderMaterial({
       transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uNight: U.night, uTime: U.time },

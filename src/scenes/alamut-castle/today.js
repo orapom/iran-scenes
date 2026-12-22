@@ -17,13 +17,13 @@ export function buildToday(P) {
   const STONE = [0.86, 0.8, 0.76], STONE2 = [0.9, 0.84, 0.78];
   const lines = [], bushes = [];
   // a tube of the scaffold or the railing in 3D (a thin square section along a to b, any direction), rusty
-  const tube = (a, b, w = 0.045) => {
+  const tube = (a, b, w = 0.05) => {
     let d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const L = Math.hypot(...d) || 1; d = d.map((v) => v / L);
     const up = Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
     let e1 = [d[1] * up[2] - d[2] * up[1], d[2] * up[0] - d[0] * up[2], d[0] * up[1] - d[1] * up[0]]; const l1 = Math.hypot(...e1); e1 = e1.map((v) => v / l1);
     const e2 = [e1[1] * d[2] - e1[2] * d[1], e1[2] * d[0] - e1[0] * d[2], e1[0] * d[1] - e1[1] * d[0]];
     const P = (p, s1, s2) => [p[0] + (e1[0] * s1 + e2[0] * s2) * w, p[1] + (e1[1] * s1 + e2[1] * s2) * w, p[2] + (e1[2] * s1 + e2[2] * s2) * w];
-    const col = [0.2, 0.09, 0.04].map((v) => v * (0.85 + 0.3 * Math.abs(Math.sin(a[0] * 7.1 + a[2] * 3.3))));
+    const col = [0.33, 0.15, 0.07].map((v) => v * (0.85 + 0.3 * Math.abs(Math.sin(a[0] * 7.1 + a[2] * 3.3))));
     for (const [s1, s2, t1, t2] of [[1, -1, 1, 1], [1, 1, -1, 1], [-1, 1, -1, -1], [-1, -1, 1, -1]]) {
       const n = [e1[0] * (s1 + t1) + e2[0] * (s2 + t2), e1[1] * (s1 + t1) + e2[1] * (s2 + t2), e1[2] * (s1 + t1) + e2[2] * (s2 + t2)];
       K.Pl.quad([P(a, s1, s2), n, [0, 0], col, 0, [5, 5]], [P(a, t1, t2), n, [1, 0], col, 0, [5, 5]], [P(b, t1, t2), n, [1, 1], col, 0, [5, 5]], [P(b, s1, s2), n, [0, 1], col, 0, [5, 5]]);
@@ -82,10 +82,10 @@ export function buildToday(P) {
   for (let j = 0; j < NT; j++) for (let i = 0; i < NS; i++) K.M.quad(V(i, j), V(i + 1, j), V(i + 1, j + 1), V(i, j + 1));
   // the mass's ends: closed by sloping down to the rock (the shoulders go to 1.5 m), nothing more needed
   // holes in its face: dark cavities where stones have fallen out, and a few beam holes in rows
-  for (let k = 0; k < 70; k++) {
+  for (let k = 0; k < 34; k++) {
     const i = 4 + Math.floor(r() * (NS - 8)), j = 3 + Math.floor(r() * (NT * 0.6 - 3)), g = at2(i, j); if (g.c.H < 6) continue;
-    const n = nrm(i, j), w = R(0.4, 1.6), h = w * R(0.5, 1.0);
-    K.opening([g.x + n[0] * 0.05, g.y, g.z + n[2] * 0.05], [g.c.T[0], 0, g.c.T[1]], n, w, h, { col: r() < 0.75 ? [0.06, 0.05, 0.045] : [0.16, 0.13, 0.11] });
+    const n = nrm(i, j), w = Math.pow(r(), 2) * 1.1 + 0.25, h = w * R(0.45, 0.8);
+    K.opening([g.x + n[0] * 0.05, g.y, g.z + n[2] * 0.05], [g.c.T[0], 0, g.c.T[1]], n, w, h, { arch: r() < 0.6, col: r() < 0.4 ? [0.1, 0.08, 0.065] : [0.2, 0.16, 0.13] });
   }
   // a crest-compatible list for the rest (scaffold, roofs, lamps): along the face at its middle height
   const HS = C.map((c, i) => ({ x: c.x, z: c.z, s: c.s, T: c.T, N: c.N, yt: crownY(i), foot: c.foot, i }));
@@ -113,7 +113,7 @@ export function buildToday(P) {
   // ---------------------------------------------------------------- scaffolding: thin rusty tubes standing 1-2 m out
   // from the face, leaning, of uneven height, on the rock and the boulders; ledgers every ~2 m with gaps, braces,
   // tilted decks of planks, and a sloping walkway of planks along the foot (as in c33)
-  const RUST = [0.2, 0.09, 0.04], PLANK = [0.3, 0.22, 0.14];
+  const RUST = [0.34, 0.155, 0.075], PLANK = [0.3, 0.22, 0.14];
   const pole = (a, b, w = 0.07) => {
     const dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz) || 1, T = [dx / L, dz / L];
     // a box along a to b (vertical-ish): short half-size in x/z, from a's y to b's y, sheared to b by its own lean
@@ -123,15 +123,20 @@ export function buildToday(P) {
     }
   };
   const cols = [];
-  for (let s = 4 + R(0, 2); s < (X1 - X0) - 6; s += R(1.8, 2.9)) {
+  for (let s = 4 + R(0, 2); s < (X1 - X0) - 6; s += R(1.7, 2.3)) {
     const i = Math.round(s / (X1 - X0) * NS), c = C[i]; if (c.H < 7 && r() < 0.7) continue;
     const off = 9.3 + 1.6 * Math.sin(c.u * Math.PI) + R(-0.4, 0.6), x = c.x + c.N[0] * off, z = c.z + c.N[1] * off;
     // (standing on the rock in front of the foot, or on a boulder where the rock falls away)
     const g0 = top.y(x, z), y0 = Math.max(g0, c.foot - 6) - 0.3, y1 = Math.min(crownY(i) + R(0.5, 3.5), y0 + R(9, 24));
     if (y1 - y0 < 3) continue;
-    const lean = [R(-0.35, 0.35), R(-0.25, 0.25)];
+    const lean = [R(-0.18, 0.18), R(-0.15, 0.15)];
     const p0 = [x, y0, z], p1 = [x + lean[0], y1, z + lean[1]];
-    pole(p0, p1, 0.05); cols.push({ p0, p1, c, s });
+    pole(p0, p1, 0.06);
+    // the inner standard, a metre and a bit behind it against the face, tied to the outer one at every lift (c33: a full
+    // frame two poles deep, not single sticks)
+    const iw = 1.25, q0 = [x - c.N[0] * iw, Math.max(top.y(x - c.N[0] * iw, z - c.N[1] * iw), y0) - 0.2, z - c.N[1] * iw], q1 = [q0[0] + lean[0], y1 - R(0.2, 1.4), q0[2] + lean[1]];
+    if (q1[1] - q0[1] > 2) { pole(q0, q1, 0.055); for (let y = Math.max(y0, q0[1]) + 1.9; y < q1[1]; y += 2) tube([x + lean[0] * (y - y0) / (y1 - y0), y, z], [q0[0] + lean[0] * (y - y0) / (y1 - y0), y, q0[2]]); }
+    cols.push({ p0, p1, c, s });
   }
   // ledgers between neighbouring poles (some missing), braces, decks
   for (let k = 0; k + 1 < cols.length; k++) {
@@ -139,9 +144,9 @@ export function buildToday(P) {
     const ya0 = a.p0[1], yb0 = b.p0[1], top2 = Math.min(a.p1[1], b.p1[1]);
     const pa = (y) => { const f = (y - a.p0[1]) / (a.p1[1] - a.p0[1]); return [a.p0[0] + (a.p1[0] - a.p0[0]) * f, y, a.p0[2] + (a.p1[2] - a.p0[2]) * f]; };
     const pb = (y) => { const f = (y - b.p0[1]) / (b.p1[1] - b.p0[1]); return [b.p0[0] + (b.p1[0] - b.p0[0]) * f, y, b.p0[2] + (b.p1[2] - b.p0[2]) * f]; };
-    for (let y = Math.max(ya0, yb0) + R(1.6, 2.4); y < top2; y += R(1.8, 2.3)) {
-      if (r() < 0.15) continue;
-      const tilt = R(-0.25, 0.25);
+    for (let y = (Math.floor(Math.max(ya0, yb0) / 2) + 1) * 2; y < top2; y += 2) {
+      if (r() < 0.06) continue;
+      const tilt = R(-0.08, 0.08);
       tube(pa(y), pb(y + tilt));
       if (r() < 0.3) { // a deck of planks across the bay, a little out of level
         const A = pa(y + 0.05), B = pb(y + tilt + 0.05), n = [a.c.N[0], 0, a.c.N[1]], w = R(0.8, 1.3);
@@ -183,8 +188,8 @@ export function buildToday(P) {
       const u0 = -w / 2 + w * k / nb, u1 = -w / 2 + w * (k + 1) / nb, sh = k % 2 ? 1 : 0.86, cc = col.map((v) => v * sh * (0.95 + 0.1 * Math.sin(k * 7.3)));
       const a = Wp(u0, d / 2, y + tilt), b = Wp(u1, d / 2, y + tilt), c = Wp(u1, -d / 2, y + 0.9), dd = Wp(u0, -d / 2, y + 0.9);
       K.Pl.quad([a, [0, 1, 0], [0, 0], cc, 0, [5, 5]], [b, [0, 1, 0], [1, 0], cc, 0, [5, 5]], [c, [0, 1, 0], [1, 1], cc, 0, [5, 5]], [dd, [0, 1, 0], [0, 1], cc, 0, [5, 5]]);
-      const u = cc.map((v) => v * 0.45);
-      K.Pl.quad([dd, [0, -1, 0], [0, 1], u, 0, [5, 5]], [c, [0, -1, 0], [1, 1], u, 0, [5, 5]], [b, [0, -1, 0], [1, 0], u, 0, [5, 5]], [a, [0, -1, 0], [0, 0], u, 0, [5, 5]]);
+      const u = cc.map((v) => v * 0.8);
+      K.Pl.quad([dd, [0, -0.25, 1], [0, 1], u, 0, [5, 5]], [c, [0, -0.25, 1], [1, 1], u, 0, [5, 5]], [b, [0, -0.25, 1], [1, 0], u, 0, [5, 5]], [a, [0, -0.25, 1], [0, 0], u, 0, [5, 5]]);
     }
     const f = Wp(0, d / 2, y + tilt);
     K.box(K.Pl, f[0], f[2], y + tilt - 0.35, y + tilt, [ca, sa], [-sa, ca], w / 2, 0.06, [0.06, 0.055, 0.05], 0);   // the front beam
@@ -195,9 +200,9 @@ export function buildToday(P) {
   { const i = Math.round(0.36 * NS), cx = C[i].x, cz = -667, y = crownY(i) + 0.6;
     K.box(K.Pl, cx, cz, y - 1, y + 3, [1, 0], [0, 1], 5.5, 2.8, [0.62, 0.6, 0.56], 0);
     K.box(K.Pl, cx + 2.5, cz + 2.85, y + 0.2, y + 1.6, [1, 0], [0, 1], 2.2, 0.04, [0.28, 0.16, 0.09], 0);   // a plank panel
-    sheet(cx, cz + 1, 16, 10, y + 3.4, -0.6, [0.36, 0.37, 0.37], 0.04); }
-  { const i = Math.round(0.72 * NS); sheet(C[i].x, -665, 15, 11, crownY(i) + 3.2, -0.7, [0.52, 0.53, 0.53], -0.05); }
-  sheet(-48, -663, 12, 8, top.y(-48, -663) + 3.5, -0.5, [0.4, 0.4, 0.4], 0.1);
+    sheet(cx, cz + 3, 17, 13, y + 2.7, 1.9, [0.36, 0.37, 0.37], 0.04); }
+  { const i = Math.round(0.72 * NS); sheet(C[i].x, -665, 15, 11, crownY(i) + 1.6, 1.8, [0.52, 0.53, 0.53], -0.05); }
+  sheet(-48, -663, 12, 8, top.y(-48, -663) + 2.3, 1.7, [0.4, 0.4, 0.4], 0.1);
   sheet(-160, -668, 10, 8, top.y(-160, -668) + 3.5, 0.3, [0.46, 0.46, 0.44]);
   sheet(-20, -672, 14, 9, top.y(-20, -672) + 3.5, -0.3, [0.43, 0.43, 0.41], -0.08);
 

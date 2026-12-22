@@ -89,16 +89,16 @@ export default {
     // thickest on the crest's shoulders and the east ridge, none on the steep faces
     {
       const g = rock.geometry, n = g.attributes.normal, p = g.attributes.position, c = g.attributes.color, gn = noise2(3311, 64);
-      const G1 = new Color('#6d7a38'), G2 = new Color('#8b8a4c'), tmp = new Color();
+      const G1 = new Color('#6f7145'), G2 = new Color('#8f8759'), tmp = new Color();
       for (let i = 0; i < n.count; i++) {
         const ny = n.getY(i), x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-        const k = MathUtils.smoothstep(ny, 0.5, 0.78) * MathUtils.smoothstep(fbm(gn, x * 0.05, z * 0.05 + y * 0.03, 3), 0.38, 0.55);
+        const k = MathUtils.smoothstep(ny, 0.5, 0.78) * MathUtils.smoothstep(fbm(gn, x * 0.05, z * 0.05 + y * 0.03, 3), 0.38, 0.55) * (0.35 + 0.65 * fbm(gn, x * 0.6 + 40, z * 0.6, 2));
         if (k <= 0) continue;
         tmp.copy(G1).lerp(G2, fbm(gn, x * 0.2 + 9, y * 0.2, 2));
         c.setXYZ(i, MathUtils.lerp(c.getX(i), tmp.r, k * 0.9), MathUtils.lerp(c.getY(i), tmp.g, k * 0.9), MathUtils.lerp(c.getZ(i), tmp.b, k * 0.9));
       }
     }
-    const top = rockTop(rock.geometry, land.heightAt);
+    const top = rockTop(rock.geometry, land.groundY);
     mk('rock');
     const rockMat = new MeshStandardMaterial({ map: rockTex.map, normalMap: rockTex.normalMap, roughnessMap: rockTex.roughnessMap, vertexColors: true, roughness: 1, metalness: 0 });
     rockMat.normalScale.set(0.9, 0.9);
@@ -108,10 +108,11 @@ export default {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vSh; varying vec3 vWP; uniform float uNight, uTime; uniform vec4 uLights[${MAXLIGHTS}];`)
         // two scales of the texture, so it does not repeat across the face
         .replace('#include <map_fragment>', `vec4 t1 = texture2D(map, vMapUv); vec4 t2 = texture2D(map, vMapUv * 0.173 + vec2(0.31, 0.57));
-          diffuseColor.rgb *= t1.rgb * (0.55 + 0.6 * t2.rgb);
-          // by moonlight the eye loses the colour: the pink rock turns to a cool grey
+          diffuseColor.rgb *= t1.rgb * (0.55 + 0.6 * t2.rgb);`)
+        // by moonlight the eye loses the colour (after the vertex colours, so the grass goes grey too)
+        .replace('#include <color_fragment>', `#include <color_fragment>
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15))), 0.95 * uNight);`)
-        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= vSh; reflectedLight.directSpecular *= vSh;\n' + warmLightGLSL);
+        .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= vSh; reflectedLight.directSpecular *= vSh;\n// light thrown back from the sunlit rock round about into the clefts and shaded sides\nreflectedLight.indirectDiffuse *= vec3(1.55, 1.38, 1.25) * mix(1.0, 0.75, uNight);\n' + warmLightGLSL);
     };
     const rockMesh = new Mesh(rock.geometry, rockMat);
     scene.add(rockMesh);
@@ -139,7 +140,7 @@ export default {
         float rillH = 0.0;
         if (bareK > 0.01) {
           vec2 q = vWP.xz * 0.03 + vec2(tn(vWP.xz * 0.008) * 3.0, tn(vWP.xz * 0.008 + 5.0) * 3.0);
-          float rr = rid(q); rillH = pow(rr, 2.0) * 3.5 * bareK * (1.0 - smoothstep(4.0, 14.0, fwT));
+          float rr = rid(q); rillH = pow(rr, 2.0) * 3.5 * bareK * (1.0 - smoothstep(0.7, 2.4, fwT));
           float band = sin(vWP.y * 1.3 + tn(vWP.xz * 0.02) * 4.0);
           diffuseColor.rgb *= 1.0 + bareK * (0.03 * band - 0.18 * (1.0 - rr)) * (1.0 - smoothstep(3.0, 10.0, fwT));
           float scrub = smoothstep(0.78, 0.86, tn(vWP.xz * 0.35)) * (1.0 - smoothstep(0.6, 1.6, fwT)) * smoothstep(0.4, 0.7, rr);
@@ -469,7 +470,7 @@ export default {
         const d = MathUtils.lerp(1, 0.4, night);
         wallMat.color.setScalar(d); plainMat.color.setScalar(d); if (ledgeMat) ledgeMat.color.set(0xc09a84).lerp(tmpC.setRGB(0.36, 0.35, 0.4), night); roofMat.color.setScalar(d); stoneMat.color.set(0x8f7a70).multiplyScalar(d);
         masonMat.color.setRGB(1, 1, 1).lerp(tmpC.setRGB(0.62, 0.66, 0.76), night);
-        woods.leafMat.color.setScalar(MathUtils.lerp(1, 0.32, night)); woods.woodMat.color.setScalar(MathUtils.lerp(1, 0.4, night));
+        woods.leafMat.color.setScalar(1).lerp(tmpC.setRGB(0.2, 0.17, 0.4), night); woods.woodMat.color.setScalar(MathUtils.lerp(1, 0.4, night));
         mtnMat.color.setRGB(0.95, 0.97, 1.02).multiplyScalar(MathUtils.lerp(1, 0.35, night));
         mist.applyColors(night);
         if (castle.plainMat) castle.plainMat.color.setScalar(MathUtils.lerp(1, 0.45, night));
