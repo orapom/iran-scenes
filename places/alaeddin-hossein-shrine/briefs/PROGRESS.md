@@ -97,3 +97,8 @@ P3 complete
 23:12 P4 names, tile fields of front and sides, east band; PUBLISHED 56ff395 Shrine of Sayyid Ala al-Din Husayn, Shiraz: every tile field i
 23:16 orchestrator: live 56ff395 seen, good. Five points in reviews/2026-12-22-pass4-tiles-orchestrator.md.
 23:36 P4 zarih in real relief, hall ribs and capitals, tomb plan corrected after an all-round picture (pano2014); walk test 25 of 25; next: seminary corner, museum, observatory
+23:57 P4 zarih relief, tomb and hall, seminary corner, museum, observatory; flood fill 25 of 25, map jumps 44 of 44; PUBLISHED a7e620d Shrine of Sayyid Ala al-Din Husayn, Shiraz: the zarih in real 
+23:59 orchestrator: live a7e620d seen by day, good. Six points in reviews/2026-12-23-pass4-inside-orchestrator.md; also the five of pass4-tiles.
+00:10 P4 the orchestrator's two reviews of this pass acted on (doors, coolers, signs, warm shafts, darker iwan vault, dull bulbs, greyer strips); day, night, phone; flood fill 25 of 25; chip day 4.9, night 4.9 ms (load 13-16)
+00:10 SHARED: a tip for docs/SOURCES.md: Commons photos are often far larger than the 1920 px preview (here 4160 and 8320 px): fetch the original, lay the wall flat with a homography from known points, and whole inscriptions and every tile field can be read and measured
+00:10 SHARED: a tip for docs/SOURCES.md: stock sites show 360-degree pictures as an equirectangular preview; every pixel is a direction, so a room's plan can be measured from one picture and one known height (pano2014 here corrected the tomb chamber)

@@ -26,6 +26,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 |---|---|---|---|---|
 | 11 | Side iwan | 5.36 m wide, tip 10.08 m, 0.45 m north of the dome's axis | C | c2017-4, bl18 |
 | 12 | Side bays | 3.36 m wide | C | c2017-4 |
+| 12b | Lower bays | closed by metal doors to 3.6 m under a glazed lunette: cream and ribbed by the minaret, pale green with a small blue sign by the halls; four air coolers on stands at the corner | C | c2017-4 at 8320 px; the west face taken as the same (D) |
 | 12a | Tile of the side faces | pier strips of blue lozenges, every second one in a gilt frame, eleven in a strip; blind panels: a pointed oval of flowers 1.5 x 2 m among ten white spirals a side on violet; corners of ivory spirals with a navy shield; the iwan's corners a net of small rosettes | C | c2017-4 at 8320 px |
 
 ## Minarets
@@ -162,6 +163,7 @@ Read letter by letter on the photos, then taken from a public text of the Quran 
 | Zarih, doors, middle enamels | «انا فتحنا لك فتحا مبینا» (48:1) right, «نصر من الله وفتح قریب» (61:13) left | bl17 at 4000 px |
 | Zarih, plates (not modelled) | one hemistich is legible, «بر حریمش مستمندان را بود دست دعا»; which side it stands on is not known | bl00 at 4000 px |
 | Zarih, green cloth | «سیّد علاء الدّین حسین بن موسی الکاظم», «یا حسین» on the pennants | int2015-1, nd18 |
+| Signs on the front's piers | «تشرف خواهران», WOMEN Entrance (two strips on the left); «تشرف برادران», MEN Entrance (right); the small Arabic line between is not legible: a thin rule | mh-04, bl09 (2025; c2017-1 has other signs there); they hang over the lowest names of those strips |
 | Signs over the cabins' doors | «ورودی خواهران» (women, left), «ورودی برادران» (men, right); the small second line is not read: a plain band | bl08, samanu-20, nd22 at full size |
 | Letters on the roof | «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» | c2015-minaret |
 | Names in the pier strips, the 33 read (top to bottom, seven a strip; "-": not legible, plain ornament) | right violet: -, «الله», «یا اصدق الصادقین», «علی», «یا احسن الخالقین», «حسن», -; left violet: -, «محمد», «یا اطهر الطاهرین», «فاطمه», -, «حسین», -; right turquoise: «یا علام الغیوب», «محمد بن علی», «یا کاشف الکروب», «موسی بن جعفر», «یا منور القلوب», «محمد بن علی», «الحجة القائم المهدی»; left turquoise: «یا ستار العیوب», «علی بن الحسین», «یا غفار الذنوب», «جعفر بن محمد», «یا مقلب القلوب», «علی بن موسی», «الحسن بن علی، علی بن محمد»; right outer: «یا دائم البقاء», -, «یا واسع العطاء», -, «یا بدیع السماء», «یا حسن البلاء», «یا جمیل الثناء»; left outer: «یا قدیم السناء», «یا ستار», «یا کثیر الوفاء», -, «یا شریف الجزاء», «یا فتاح», - | c2017-1 at 4160 px laid flat; «حسین» on bl09, «حسن» from it by the pair and mh-04. Weaker ones (C, a few strokes hidden): «علام», «شریف», «حسن». The invocations are sections 12, 27, 64 and 65 of the prayer Jawshan Kabir (text: mizanonline.ir/fa/news/315423), which settled doubtful strokes but was not used to fill an unread field |

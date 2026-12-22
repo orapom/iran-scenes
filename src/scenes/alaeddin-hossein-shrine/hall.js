@@ -27,7 +27,9 @@ function windows(B, M, wins, hi = [6.45, 7.85, 8.45], lo = [1.8, 3.3, 4.0]) {
 function wing(M) {   // a short south face: x from the inner corner outward
   const B = new Bag(), { W, H, wins } = WING, L = windows(B, M, wins); B.add(M.wing, face([[0, 0], [W, 0], [W, H], [0, H]], L.map((o) => arch(o)), { su: W, sv: H }));
   B.add(M.plinth, box(0, W, 0, 1.6, 0, 0.09)); for (const x of [3.0, 4.05, 7.95, 9.0, 10.22, 11.2]) line(B, M, x, x + 0.1, 1.6, 10.8); hline(B, M, 0, W, 10.74, 10.86, 0.09); hline(B, M, 0, W, 11.78, 11.92, 0.09);
-  for (const [i, x] of [[0, 5.0], [1, 6.1], [2, 1.5]]) { B.add(M.cabin, box(x - 0.45, x + 0.45, 1.75, 2.75, 0.12, 0.85)); B.add(M.blue, box(x - 0.47, x + 0.47, 2.68, 2.78, 0.1, 0.87)); void i; for (const s of [-0.38, 0.38]) B.add(M.iron, box(x + s - 0.02, x + s + 0.02, 0, 1.75, 0.72, 0.76)); }   // air coolers on their stands (c2017-4)
+  for (const [x, y] of [[0.78, 1.8], [1.82, 1.8], [2.86, 1.8], [3.95, 1.95]]) {   // four air coolers side by side on thin stands, white louvred faces in blue frames (c2017-4)
+    const h = 1.15, a = x - 0.48, b = x + 0.48, z0 = 0.12, z1 = 0.98; B.add(M.blue, box(a, b, y, y + h, z0, z1)); B.add(M.cabin, box(a + 0.05, b - 0.05, y + 0.07, y + h - 0.08, z1, z1 + 0.012)); for (let i = 0; i < 4; i++) B.add(M.louvreGrey, box(a + 0.085 + i * 0.205, a + 0.085 + i * 0.205 + 0.165, y + 0.2, y + h - 0.12, z1 + 0.012, z1 + 0.016));
+    for (const [e, s] of [[a, -1], [b, 1]]) B.add(M.cabin, box(s < 0 ? e - 0.012 : e, s < 0 ? e : e + 0.012, y + 0.07, y + h - 0.08, z0 + 0.06, z1 - 0.06)); for (const s of [-0.42, 0.42]) for (const z of [z0 + 0.05, z1 - 0.05]) B.add(M.iron, box(x + s - 0.016, x + s + 0.016, 0, y, z - 0.016, z + 0.016)); B.add(M.iron, box(a, b, 0.55, 0.58, z1 - 0.065, z1 - 0.035)); }
   eave(B, M, -0.6, W, 12.1, 0.85, 0.6, 0.5, false, true); return B;
 }
 // where the long walls have windows: world z of the middle, width, sill, springing, tip (both walls alike); rooms.js sets them inside

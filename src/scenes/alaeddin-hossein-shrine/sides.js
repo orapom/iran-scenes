@@ -30,8 +30,11 @@ function wall(M) {   // local x = 11.5 - z along the wall, the face at z = 0
   hline(B, M, 0, W, 10.46, 10.62, 0.09); hline(B, M, 0, W, 11.74, 11.9, 0.09);
   for (const [a, b] of [[px - pw / 2, px + pw / 2], ...ups.map((o) => [o.x - S.bw / 2, o.x + S.bw / 2])]) { hline(B, M, a, b, 6.12, 6.22, 0.09); hline(B, M, a, b, 5.55, 5.62, 0.06); }
   for (const o of ups) gallery(B, M, o, M.deep, T);
-  for (const o of lows) {   // the glass screens
-    const a = o.x - o.w / 2, b = o.x + o.w / 2, z = -0.35; B.add(M.glass, face(arch(o)).translate(0, 0, z)); B.add(M.iron, box(a, b, 3.42, 3.52, z - 0.03, z + 0.05)); B.add(M.cabin, box(a, b, 0.05, 3.42, z - 0.32, z - 0.28)); for (const x of [a + 0.03, o.x - 0.03, o.x + 0.03, b - 0.03]) B.add(M.iron, box(x - 0.025, x + 0.025, 0, 3.42, z - 0.03, z + 0.05)); }
+  lows.forEach((o, k) => {   // closed by metal doors under a glazed lunette (c2017-4): cream with upright ribs by the minaret, pale green with a small blue sign by the halls
+    const a = o.x - o.w / 2, b = o.x + o.w / 2, z = -0.35, h = 3.6, m = k ? M.doorGreen : M.doorCream; B.add(M.glass, face(arch({ ...o, y0: h })).translate(0, 0, z)); B.add(M.iron, box(a, b, h - 0.09, h + 0.03, z - 0.03, z + 0.07)); B.add(m, box(a, b, 0.04, h - 0.09, z - 0.05, z)); for (const x of [a + 0.03, b - 0.03]) B.add(M.iron, box(x - 0.03, x + 0.03, 0, h, z - 0.03, z + 0.06));
+    if (!k) { for (let i = 1; i < 18; i++) { const x = a + i * o.w / 18; B.add(m, box(x - 0.018, x + 0.018, 0.06, h - 0.1, z, z + 0.022)); } B.add(M.shade, box(o.x - 0.006, o.x + 0.006, 0.05, 2.35, z + 0.004, z + 0.026)); }
+    else { B.add(M.iron, box(a, b, 2.62, 2.7, z, z + 0.05)); for (const f of [0.25, 0.5, 0.75]) B.add(M.shade, box(a + f * o.w - 0.008, a + f * o.w + 0.008, 0.05, f === 0.5 ? 2.62 : h - 0.1, z, z + 0.006)); B.add(M.signBox, box(o.x - 0.48, o.x + 0.48, 2.8, 3.42, z, z + 0.03)); B.add(M.cabin, box(o.x - 0.3, o.x + 0.3, 3.08, 3.13, z + 0.03, z + 0.034)); }
+    for (const s of [-1, 1]) { B.add(M.iron, box(o.x + s * 0.09 - 0.012, o.x + s * 0.09 + 0.012, 0.95, 1.4, z + 0.05, z + 0.075)); for (const y of [0.97, 1.38]) B.add(M.iron, box(o.x + s * 0.09 - 0.012, o.x + s * 0.09 + 0.012, y - 0.012, y + 0.012, z, z + 0.07)); } });
   // the side iwan: tile from floor to vault, a pierced window over a dark doorway
   const d = S.iwan.d, y5 = 5.05; B.add(M.deep, nicheGeometry({ w: I.w, spring: I.spring, apex: I.apex, y0: y5, d, n: 14 }).translate(I.x, 0, 0)); B.add(M.deep, face([[I.x - I.w / 2, 0], [I.x + I.w / 2, 0], [I.x + I.w / 2, y5], [I.x - I.w / 2, y5]]).translate(0, 0, -d));
   B.add(M.plinth, box(I.x - I.w / 2, I.x + I.w / 2, 0, 1.1, -d, -d + 0.05));

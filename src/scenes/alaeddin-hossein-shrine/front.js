@@ -15,6 +15,7 @@ import { vault } from './inner-kit.js';
 import { crossArch, fit } from './porticos-kit.js';
 import { iwanChandelier } from './chandelier.js';
 import { medallions } from './medallions.js';
+import { pierSigns } from './pier-signs.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/front', name: { fa: 'نمای جنوبی و ایوان', en: 'The front and its iwan' },
@@ -90,7 +91,7 @@ export function build(ctx) {
   panel(-bm, bm, 'nur'); panel(-12.85, -bm - 0.2, 'fil'); panel(bm + 0.2, 12.85, 'fajr');
   for (const x of [-bm - 0.2, bm, -13.0, 12.85]) B.add(M.mold, box(x, x + 0.2, y0 - 0.04, y1 + 0.04, F.z, F.z + 0.09));
   { const E = new Bag(); eave(E, M, -13.4, 13.4, 11.9, 0.85); for (const [m, L] of E.m) for (const g of L) B.add(m, g.translate(0, 0, F.z)); }
-  medallions(B, M.names, F.z + 0.012);
+  medallions(B, M.names, F.z + 0.012); pierSigns(B, M, F.z + 0.012);
   // the iwan: vault, hood, back wall with the pierced window, doorway
   const D = F.z - I.back, niche = nicheGeometry({ w: I.hw * 2, spring: I.spring, apex: I.apex, y0: I.spring - 0.3, d: D - 0.9, n: 14 }); B.add(M.hood, niche.translate(0, 0.3, F.z - 0.9));
   B.add(M.brick, reveal(arch({ x: 0, w: I.hw * 2, y0: I.spring, spring: I.spring + 0.001, apex: I.apex }, 16), F.z, F.z - F.wall, false));

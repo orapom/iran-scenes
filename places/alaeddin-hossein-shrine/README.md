@@ -27,7 +27,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
 | minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe, rings of hollow cells, pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
-| medallions of names | `medallions.js`, `letters/names.js` | read on c2017-1 |
+| names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.js`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
 | dome | `dome.js`, `sheets.js` | profile read off a photo; pattern set brick by brick |
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
 | **inside:** plan, materials | `inner-plan.js`, `inside.js`, `inner-kit.js` | sizes solved from the photos; light by place, worked out in the shader |
@@ -84,8 +84,10 @@ chip's least time: day 9.8 / 5.0, night 8.4 / 4.6; phone 5.5 / 2.7 by day, 6.3 /
 4.3 / 2.7, mosque 5.6 / 2.8, library 6.0 / 3.4, seminary 7.3 / 3.8, gallery 7.2 / 3.2, roof 7.2 / 3.1, court 10.0 / 4.1. Page start 1.0-1.2 s (aim 1.5: met).
 The chip stays under 6 ms in every view; the whole frame does not in the opening view, the court, the tomb and most rooms: the aim of 6 ms is not met there.
 
-These figures are from before the mended rooms and the new garden. After them only a busy machine was to be had (load 14-32): chip's least time day 5.2-6.7,
-night 6.1-6.4, seminary 6.4, library 5.1; the opening view draws 539,000 triangles (507,000 before). Longest standstill: opening 0.28 s, first step to exploring 0.32 s.
+Those figures are from pass 3. Pass 4, 23 Dec 2026, 0:00-0:10, load 7-16, chip's least time: day 4.9, night 4.9, phone 2.2 / 2.2, tomb 5.0, south hall 4.8, seminary 6.2, court 4.1, roof 3.6.
+Measured in turn with the version before pass 4 on the same machine (load 38-65): day 5.0 against 4.9, night 4.9 against 4.8. The whole frame could not be measured calmly
+(12.0-17.6 ms in the opening view at load 8-16), so whether it still stands at 9.8 and 8.4 is not known. Page start 1.2-1.5 s. The opening view draws 570,000 triangles (539,000 before).
+The seminary's garden is over 6 ms on the chip alone.
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

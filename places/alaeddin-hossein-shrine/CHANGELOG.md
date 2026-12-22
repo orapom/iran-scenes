@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 4 closed: the orchestrator's points on its first two steps
+- **Reviewed by:** the orchestrator (`reviews/2026-12-22-pass4-first-step-orchestrator.md`, `reviews/2026-12-22-pass4-tiles-orchestrator.md`), all points done, and the builder beside
+  c2017-4, mh-04, bl09, c2018, bl02. The live page of the third step was looked at by day and night, in the tomb and on the roof. **Codex: unavailable** through the whole pass.
+- **Minarets by night:** warm lamplight, strongest at the roof's edge and dying away upward. **Court strings by day:** small dull bulbs on thin wires.
+- **East face:** metal doors in the two lower bays, cream and pale green, under glazed lunettes; greyer and bluer strips and corners; four white air coolers in a row at the corner.
+- **Great iwan:** its vault a darker green with gold (mh-04). **Signs on the front's piers** (`pier-signs.js`): «تشرف خواهران» twice, «تشرف برادران» once (mh-04, bl09).
+- **Cost:** chip's least time as before the pass within 0.1 ms, measured in turn; the whole frame not measured calmly (README).
+- **Left:** speed of the whole frame, and of the seminary's garden (pass 5); the side iwans' and galleries' own tiles (c2017-4 shows them well), panel by panel drawing in the tomb (pano2014), the
+  halls' wall with the beginning of sura 76, the square's fountain, portal frames and fences, praying groups; nine names and the other texts not legible on any photo found.
+
 ## 2026-12-22: pass 4, third step: zarih in relief, tomb and south hall corrected, seminary corner, observatory, museum
 - **New evidence:** a fourth search found an all-round picture of the tomb chamber (pano2014); for the north hall, the mosque inside, the clock tower inside and the seminary's cells still nothing:
   they stay bare or shut.

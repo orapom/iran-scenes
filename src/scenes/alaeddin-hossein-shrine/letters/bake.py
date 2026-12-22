@@ -53,7 +53,8 @@ inside['cloth'] = [shaped(am, 'سيّد علاء الدّين حسين بن مو
 inside['fath'] = [shaped(am, r) for r in ('فتحا مبينا', 'لك', 'انا فتحنا')]; inside['nasr'] = [shaped(am, r) for r in ('وفتح قريب', 'من الله', 'نصر')]
 write('paths-in.js', 'the outlines of the confirmed inscriptions inside', inside)
 # the two entrance signs of the cabins (bl08, nd22, samanu-20): the large words only
-write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')]})
+# and the plates on the front's piers (mh-04, bl09)
+write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')], 'women2': [shaped(am, 'تشرف'), shaped(am, 'خواهران')], 'men2': [shaped(am, 'تشرف'), shaped(am, 'برادران')]})
 # names and words in the medallions of the front's pier strips and one long panel (c2017-1 at 4160 px, two by bl09: only those that
 # can be read; NOTES.md#inscriptions), each in one or two rows, the lower row first, as they are stacked on the tile; and the
 # words on the board by the clock tower (c2017-3)
