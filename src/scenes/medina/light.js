@@ -2,7 +2,7 @@
 // shadow box that follows the eye (wide over the mosque's front, close and sharp among the graves).
 import { Vector3, Color, FogExp2, DirectionalLight, MathUtils, PCFShadowMap, PMREMGenerator, Scene, Mesh, SphereGeometry, ShaderMaterial, BackSide } from 'three';
 import { inside } from '../baqi/plan.js';
-import { FILL } from '../baqi/soil.js';
+import { FILL, NIGHT, MOON } from '../baqi/soil.js';
 
 // a pale Medina sky over sunlit marble by day, a dark sky over the lamp-lit paving by night
 function environments(renderer) {
@@ -55,7 +55,7 @@ export function light(ctx, eye, look) {
       if (sky && sky.realSunDir && sky.sunAlt > -2) dir.copy(sky.realSunDir); else if (sky && sky.moonDir && sky.moonAlt > 0) dir.copy(sky.moonDir);
       dir.y = Math.max(dir.y, 0.08); dir.normalize(); if (last.angleTo(dir) > 0.006) { last.copy(dir); aim(); }
       const n = night > 0.5 ? 1 : 0, e = n ? env.night : env.day; if (n !== envN) { envN = n; scene.environment = e; }
-      scene.environmentIntensity = MathUtils.lerp(0.5, 0.3, night); FILL.value = MathUtils.lerp(0.21, 0.11, night);
+      scene.environmentIntensity = MathUtils.lerp(0.5, 0.3, night); FILL.value = MathUtils.lerp(0.21, 0.15, night); NIGHT.value = night; MOON.value.copy(dir);
       sun.color.copy(C.day).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.3, 0.22, night);
       const { hemi, back, key } = lights; hemi.color.copy(C.sky).lerp(C.skyN, night); hemi.groundColor.copy(C.gnd).lerp(C.gndN, night);
       hemi.intensity = MathUtils.lerp(0.42, 0.22, night); back.intensity = 0; key.intensity = 0;

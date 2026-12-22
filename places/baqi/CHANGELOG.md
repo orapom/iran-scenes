@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the Codex findings at Al-Baqi
+- **Changed:** night: the ground, paths and visitors read, with a warm light from the court fading eastward and a cool moonlit side; stones are
+  angular dark basalt slabs, tilted and sunk in, in place of rounded ones; mounds lower and uneven; finer soil with fewer streaks;
+  no visitors on the way from the gate to the Imams' graves or before their enclosure.
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex.md`), on the version before the merge; the worker's own look at frames beside the photos.
+- **Codex findings:** done: 1 night, 2 stones, 4 earth and mounds, and with the merge 3 the mosque's roofline and 6 the umbrellas. Left: 5 deeper
+  relief in the perimeter arcade, 7 real hotel fronts and the ridge, 8 the phone's framing.
+- **Left:** as above, and README, known gaps.
+
 ## 2026-12-22: one world with the mosque
 - **Changed:** `src/scenes/medina/` builds the mosque, the courts, the city and Al-Baqi once, for both addresses. The real mosque and
   umbrellas stand beyond Al-Baqi in place of stand-ins; one light; one city list without overlaps (the pavilion at (54, 40) is no longer

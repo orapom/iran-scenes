@@ -53,7 +53,7 @@ export function life(scene, cam, still) {
   return {
     groups: all.map((a) => a.group),
     update(t, dt, camera) { for (const a of all) a.update(t, dt, camera); },
-    applyColors(col, night) { for (const a of all) a.applyColors(col, night); },
+    applyColors(col, night) { for (const a of all) { a.applyColors(col, night); if (a.setFill) a.setFill(0.34 * night, 0.315 * night, 0.28 * night); } },   // the lit marble's bounce,
   };
 }
 

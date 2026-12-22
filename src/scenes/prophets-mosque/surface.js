@@ -288,7 +288,7 @@ export function surface(U, opts = {}) {
           if (k == 4) wash = 0.36; if (k == 33) wash = 0.22;
           if (k == 34 || k == 35) wash = 0.6;
           if (k == 37) wash = 0.5; if (k == 38) wash = 0.42;
-          if (k == 3 || k == 27) { wash = 0.42 * (0.6 + 0.4 * clamp(-n.x * 0.5 + n.z * 0.6 + 0.3, 0.0, 1.0)); wc = vec3(1.5, 1.0, 0.8); }
+          if (k == 3 || k == 27) { wash = 0.42 * (0.6 + 0.4 * clamp(-n.x * 0.5 + n.z * 0.6 + 0.3, 0.0, 1.0)); wc = vec3(0.92, 1.10, 0.86); }
           if (k == 5) wash = 0.34;
           if (k == 14) wash = 0.18;
           if (k == 17 || k == 18) wash = 0.4;
@@ -302,6 +302,14 @@ export function surface(U, opts = {}) {
             wash *= mix(0.62 + 0.4 * abs(n.z * 0.6 + n.x * 0.5) + 0.1 * n.y, 0.35 + 0.8 * max(dot(n, ld), 0.0), smoothstep(-40.0, -14.0, vW.z) * step(abs(n.x), 0.7)); }
           gEmit += uLamp * c * wc * wash;
         }`)
+      .replace('#include <opaque_fragment>', `      { // by day a shadow also takes part of the sky's fill and the reflections: how much of the sun arrives, against all of it
+        float full = 0.0;
+        #if NUM_DIR_LIGHTS > 0
+          for (int i = 0; i < NUM_DIR_LIGHTS; i++) full += directionalLights[i].color.g * max(dot(normal, directionalLights[i].direction), 0.0);
+        #endif
+        full *= 0.31831 * diffuseColor.g; float lit = clamp(reflectedLight.directDiffuse.g / max(full, 1e-4), 0.0, 1.0);
+        outgoingLight *= mix(1.0, mix(0.62, 1.0, lit), smoothstep(0.004, 0.03, full) * (1.0 - uNight) * step(0.5, abs(vK - 16.0))); }
+      #include <opaque_fragment>`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

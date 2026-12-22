@@ -47,7 +47,7 @@ Walkable: the whole precinct, on through the gate into Al-Baqi, through every ga
 its own. Walls, columns, screens and furniture stop you; the chamber cannot be entered.
 
 ## Day and night
-The real sky over Medina (src/lib/sky.js); the sun light comes from the sun's true direction, so the south front is
+The real sky over Medina (src/lib/sky.js); the sun light comes from the sun's true direction (turned a little west near noon), so the south front is
 lit as in the photos. Night: warm floodlight on the walls, the minarets lit bright to the top with green light rings,
 the Bab as-Salam spire green, the domes lit from the roof, lanterns burning, pools of light on the marble, and the
 polished paving mirroring all of it (night01, night04, night06). The umbrellas open once the sun is 8° up and fold in
@@ -57,7 +57,7 @@ the evening.
 `today` only.
 
 ## Known gaps
-- The last Codex review (`reviews/2026-12-22-codex.md`) is not worked in yet.
+- Visitors cast no real shadows, only a soft patch at their feet. The CHANGELOG lists the Codex findings still open.
 - No inscriptions (none verified): bands that carry texts in truth are plain scrolls.
 - The first (1951-55) enlargement is drawn with the second one's columns and arches; its own differ.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.
@@ -67,8 +67,8 @@ the evening.
 - The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time
-Opening view, GPU's own least time at 2560x1600, measured in turn with the version live before the merge: day 5.8 ms (live 5.8), night
-5.7 ms (live 5.8); 640,000 triangles. Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
+Opening view, GPU's own least time at 2560x1600, in turn with the version before: day 5.8 ms (before 5.6), night
+5.8 ms (before 5.7); 640,000 triangles. Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
 Inside the halls 0.6-1.0 M triangles (measured before the merge).
 
 ## History of the place

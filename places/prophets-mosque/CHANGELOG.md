@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the Codex findings at the mosque
+- **Changed:** shadows by day: they were there but washed out by reflections and sky fill; a shadow now takes part of those too
+  (near noon the lamp columns' shadows still fall mostly behind them, as the true sun has it). Night: the Green Dome fresher green; visitors
+  lit by the marble. Marble: slabs differ more in tone and polish, reflections break from slab to slab, stronger maroon inlay.
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex.md`), on the version before the merge; the worker's own look at frames beside the photos.
+- **Codex findings:** done: 5 marble; in part: 1 shadows (visitors still have only a soft patch at their feet), 4 night (the main minaret is
+  unchanged), 6 the dome (night colour only). Left: 2 the nearest lamp, 3 deeper relief on the south front, 7 more varied visitors, 8 hotel roofs behind the parapet.
+- **Left:** as above, and README, known gaps.
+
 ## 2026-12-22: one world with Al-Baqi
 - **Changed:** `src/scenes/medina/` builds the mosque, the courts, the city and Al-Baqi once, for both addresses. The real mosque and
   umbrellas stand beyond Al-Baqi in place of stand-ins; one light; one city list without overlaps (the pavilion at (54, 40) is no longer

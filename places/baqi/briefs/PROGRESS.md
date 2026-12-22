@@ -102,3 +102,20 @@ view. Known and left: three meta warnings (parts in medina/ belong to one of the
 page start 1.6-3.0 s headless on a loaded machine, not settled. Codex findings: Part B.
 For publishing: both scenes go together, with src/scenes/medina/, and baqi/mosque-today.js and baqi/city-today.js are deleted.
 PART A DONE
+
+# Step 4, part B
+- 16:29 brief read; live baseline = this tree (part A)
+- 16:35 night light, slabs, mounds, soil, visitors moved, dome, visitors' night fill, marble written; shadows were there but hid behind the columns (sun 6 deg off the view axis): light turned west near noon; machine load ~190
+- 16:47 correction to the line above: the shadows were mostly washed out by the marble's reflection and the sky fill, not only hidden; both are treated now
+- 16:47 all six points done, except that visitors cast no real shadows (the shadow map is drawn only when the sun moves; walking figures would leave theirs
+  behind, and drawing it every frame costs too much). Eight frames retaken, console clean; walked in to the Imams' graves and back to the gate, no visitor on the
+  way (the script's time ran out at x 256 on the way out; nothing there changed since part A). Triangles at Al-Baqi 1.47 -> 1.28 M.
+
+| GPU least ms, in turn with live (part A) in one run, load 56-130 | New | Live |
+|---|---|---|
+| Al-Baqi day / night | 4.99 / 4.95 | 5.98 (noisy; 4.79 in part A) / 4.86 |
+| mosque day / night | 5.75 / 5.82 | 5.63 / 5.68 |
+
+Changed files beside the scene's own: none shared. One walk on the loaded machine showed a 4 s pause at page start; part A saw the same under load; not settled.
+Servers stopped; nothing committed or published. Codex findings done and left: both CHANGELOGs.
+PART B DONE

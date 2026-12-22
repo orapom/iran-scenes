@@ -68,15 +68,16 @@ One walks from the court through the west gate to the Imams' graves and back; fl
 
 ## Known gaps
 - Today: the hotels are plain blocks, the ground levels and the gate's width (8.6 m) are estimates, Malik and Nafi's grave is not
-  built, the yard south-west of the wall is bare paving. The last Codex review is not worked in yet. When you walk, visitors come close.
+  built, the yard south-west of the wall is bare paving. The arcade's relief is shallow. Elsewhere than on
+  the way to the Imams' graves, visitors come close when you walk.
 - No measured plan or published dimension of the old tombs was found; the size of Uthman's tomb is open (11 to 18 m).
 - No photo of the inside of any tomb. Ground levels are estimates.
 - Two library photographs (about 1907 and 1916) could not be opened by script: look at them by hand.
 - Only one night photo. The graves of the Prophet's aunts and Umm al-Banin are not located.
 
 ## Frame time
-GPU's own least time at 2560x1600, measured in turn with the version live before the merge: day 4.8 ms (live 4.7), night 4.7 ms
-(live 4.5). 1.47 M triangles, 147 draw calls. Headless page start 1.6-3.0 s on a loaded machine, so start-up is not settled.
+GPU's own least time at 2560x1600, in turn with the version before: day 5.0 ms (the one before 4.8-6.0, a noisy run), night 5.0 ms
+(before 4.9). 1.28 M triangles, 151 draw calls. Headless page start 1.6-3.0 s on a loaded machine, so start-up is not settled.
 
 ## History of the place
 The cemetery's land was set aside for burials after the Prophet's arrival in Medina in 622; Ruqayyah, his daughter, was

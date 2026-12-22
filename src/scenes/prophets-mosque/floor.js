@@ -44,7 +44,7 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
         // slabs 1.2 m, each its own shade, with fine joints
         vec2 s = p / 1.2; vec2 sf = abs(fract(s) - 0.5); float joint = ln(0.5 - max(sf.x, sf.y), 0.006);
         float vein = smoothstep(0.035, 0.0, abs(sin((p.x * 0.8 + p.y * 0.35) + n1 * 9.0 + n2 * 3.0)) * 0.3) * 0.05;
-        vec3 c = vec3(0.35, 0.355, 0.35) * (0.90 + 0.13 * h21(floor(s)) + 0.13 * n2 + 0.10 * n3) - vein;
+        vec3 c = vec3(0.35, 0.355, 0.35) * (0.83 + 0.27 * h21(floor(s)) + 0.13 * n2 + 0.10 * n3) - vein;
         // which panel: rows in z, columns in x (90 m repeat: small, wide, wide)
         float z = p.y, zc = 0.0, hz = 0.0; int kind = 0;
         float zm = z < 21.25 ? z : 21.25 + mod(z - 21.25, 82.0);
@@ -59,7 +59,7 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
         if (xm < 33.0) { xc = 16.5; hx = 14.6; } else if (xm < 66.0) { xc = 49.5; hx = 14.6; } else { xc = 78.0; hx = 10.2; }
         vec2 q = vec2(xm - xc, zm - zc); vec2 e = vec2(hx, hz) - abs(q); float d = min(e.x, e.y);
         float inn = step(0.0, d) * step(0.5, float(kind)) * (1.0 - step(OTTX0, p.x) * step(p.x, OTTX1) * step(p.y, OTTZS + 3.6));
-        float dark = (ln(d - 0.18, 0.20) + ln(d - 0.92, 0.13)) * inn; vec3 red = vec3(0.235, 0.085, 0.055), ink = vec3(0.105, 0.11, 0.118);
+        float dark = (ln(d - 0.18, 0.20) + ln(d - 0.92, 0.13)) * inn; vec3 red = vec3(0.235, 0.050, 0.038), ink = vec3(0.105, 0.11, 0.118);
         float rd = 0.0;
         if (kind == 1 && inn > 0.5) {
           bool wide = hx > 12.0; vec2 u = vec2(q.x + q.y, q.x - q.y) * 0.70711; float o = wide ? 8.05 : 6.0, H = wide ? 4.0 : 2.7, h2 = 1.45;
@@ -74,22 +74,31 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
         if (kind == 3 && inn > 0.5 && d > 1.4) {
           vec3 hx3 = hexc(q, 2.5); float eg = ln(hx3.x, 0.05); joint = max(joint * 0.2, eg * 1.3);
           c = mix(c, vec3(0.44, 0.415, 0.385), (1.0 - smoothstep(0.30, 0.36 + px, hx3.y)) * 0.8); c *= 0.94 + 0.12 * hx3.z;
-          rd = max(rd, (1.0 - smoothstep(0.10, 0.13 + px, abs(hx3.y - 0.42))) * 0.45 * clamp(1.0 - px * 0.8, 0.0, 1.0));
+          rd = max(rd, (1.0 - smoothstep(0.10, 0.13 + px, abs(hx3.y - 0.42))) * 0.85 * clamp(1.0 - px * 0.8, 0.0, 1.0));
         }
         c *= 1.0 - joint * 0.30;
         c = mix(c, ink * (0.85 + 0.4 * n2), clamp(dark, 0.0, 1.0) * 0.92); c = mix(c, red * (0.8 + 0.45 * n2), clamp(rd, 0.0, 1.0) * 0.92);
         // foot traffic: broad dull and polished patches
         c *= 0.93 + 0.14 * n1;
         diffuseColor.rgb = c;
-        gR = 0.20 + 0.16 * n2 + 0.10 * n1 + joint * 0.3;
+        gR = 0.16 + 0.12 * h21(floor(s) + 3.0) + 0.16 * n2 + 0.10 * n1 + joint * 0.3;
       }`.replaceAll('OTTX0', OTT.x0.toFixed(1)).replaceAll('OTTX1', OTT.x1.toFixed(1)).replaceAll('OTTZS', OTT.zS.toFixed(1)))
+      .replace('#include <opaque_fragment>', `      { // by day a shadow also takes part of the sky's fill and the reflections: how much of the sun arrives, against all of it
+        float full = 0.0;
+        #if NUM_DIR_LIGHTS > 0
+          for (int i = 0; i < NUM_DIR_LIGHTS; i++) full += directionalLights[i].color.g * max(dot(normal, directionalLights[i].direction), 0.0);
+        #endif
+        full *= 0.31831 * diffuseColor.g; float lit = clamp(reflectedLight.directDiffuse.g / max(full, 1e-4), 0.0, 1.0);
+        outgoingLight *= mix(1.0, mix(0.42, 1.0, lit), smoothstep(0.004, 0.03, full) * (1.0 - uNight)); }
+      #include <opaque_fragment>`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       {
         vec3 V = normalize(cameraPosition - vWq);
         float fres = 0.04 + 0.96 * pow(1.0 - clamp(V.y, 0.0, 1.0), 9.0);
         // the polish draws reflections out along the line of sight: five taps, wider the rougher the stone
-        vec4 ruv = vRUv; float sp = (0.006 + gR * 0.05) * ruv.w; vec3 rc = vec3(0.0); float ws = 0.0;
+        vec4 ruv = vRUv; { vec2 sl = floor(vWq.xz / 1.2); ruv.xy += (vec2(h21(sl + 11.0), h21(sl + 23.0)) - 0.5) * vec2(0.012, 0.03) * ruv.w; }   // no two slabs lie quite level
+         float sp = (0.006 + gR * 0.05) * ruv.w; vec3 rc = vec3(0.0); float ws = 0.0;
         float dz = (h21(gl_FragCoord.xy) - 0.5) * 0.55;
         for (int i = -2; i <= 2; i++) { float f = (float(i) + dz) / 2.0, w = exp(-f * f * 2.2); rc += w * min(texture2DProj(tRefl, ruv + vec4(0.0, f * sp, 0.0, 0.0)).rgb, vec3(4.0)); ws += w; }
         rc /= ws;
