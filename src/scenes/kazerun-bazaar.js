@@ -88,4 +88,4 @@ function build(ctx) {
 // what is walked on in a group: its floor meshes
 const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt'].includes(m.name)) L.push(m); }); return L; };
 
-export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build };
+export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build };

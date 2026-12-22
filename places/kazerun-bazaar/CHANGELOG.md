@@ -2,6 +2,10 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the era switch
+- **Changed:** the old state is labelled «حدود ۱۹۲۷» / c. 1927 on the switch, not «کامل» / Complete.
+- **Left:** as below.
+
 ## 2026-12-22: second pass, the Shohada mosque
 - **Changed:** the mosque on the west side of Shohada Square built from its three photos: tiled portal with its muqarnas hood, wings with lattice
   windows, turquoise doors, brick gallery, court, the unfinished minarets; open to walk into as far as the court; on the site map. The sheets of
