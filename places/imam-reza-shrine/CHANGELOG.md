@@ -4,6 +4,23 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 13
+- **Changed, from the two reviews of pass 12:** the halls' mirror work is written anew: ordered square glass pyramids
+  that reflect the red floor, the walls and the ten nearest chandeliers (`kit/aine.js`, photo cei1); the Jomhouri
+  minarets have their own part, with the angular interlace, blue band, gilt pendants, open gallery and plain upper shaft
+  of photos jom0 and jom6 (`kit/jomhouri-minaret.js`; the letters in jom6 are not confirmed, so the interlace is only a
+  pattern); the Razavi courtyard's lamp posts are slim, with straight rising arms and flat heads (2020 photo); the outer
+  and service walls are plain brick, without lattice tile (qud3); the Quds pavilion's cornice, imposts and step are
+  slimmer.
+- **Faster from the air:** meshes too small to see are left out above 40 m (`kit/far-cull.js`): about 17 to 10 ms at
+  2560x1600.
+- **Reviewed by:** Codex (`reviews/2026-12-22-whole-pass12-codex.md`) and Opus (`reviews/2026-12-22-whole-pass12-opus.md`),
+  before these changes.
+- **Left, from those reviews:** the Azadi door has two gilded panels beside it, not four; tiled vaults look flat;
+  spandrels repeat rosettes where the photos show arabesque scrolls; the Goharshad dome is too conical; night light is
+  even outside the first court; the Khomeini hall's gold facets and tiered chandeliers; the Jomhouri flower stands and
+  rugs; relief on the zarih.
+
 ## 2026-12-22: pass 12 (short)
 - **Changed, from the Codex review of pass 10:** the city's nearer roofs carry set-back storeys, stair heads, tanks and
   sheds, and its walls are paler (air5); the halls' mirror work is duller far off and silvery round the lamps (cei1).

@@ -12,7 +12,9 @@ import { mats } from './imam-reza-shrine/kit/mats.js';
 import { courtyard } from './imam-reza-shrine/kit/court.js';
 import { hall } from './imam-reza-shrine/kit/hall.js';
 import { nearLamps } from './imam-reza-shrine/kit/chandelier.js';
+import { farCull } from './imam-reza-shrine/kit/far-cull.js';
 import { minaretInto } from './imam-reza-shrine/kit/tower.js';
+import { jomhouriMinaret } from './imam-reza-shrine/kit/jomhouri-minaret.js';
 import * as domes from './imam-reza-shrine/kit/dome.js';
 import * as lightStrings from './imam-reza-shrine/kit/light-strings.js';
 import * as roofLamps from './imam-reza-shrine/kit/roof-lamps.js';
@@ -57,7 +59,7 @@ function build(ctx) {
   const courts = COURTS.map((C) => add(C.id, () => courtyard(ctx, C, { noPaving: C.id === 'enghelab' })));
   const halls = HALLS.map((H) => add(H.id, () => hall(ctx, H)));
   P.zarih = add('zarih', () => zarih.build(ctx)); P.domes = add('domes', () => domes.build(ctx)); P.fabric = add('fabric', () => fabric.build(ctx)); P.pilgrims = add('pilgrims', () => pilgrims.build(ctx));
-  const towers = []; for (const m of MINARETS) { if (m.look === 'gold') { const t = twin(P.minaret); t.position.set(m.x, 0, m.z + 15); towers.push(t); root.add(t); } else { const t = minaretInto(K, m); t.position.set(m.x, 0, m.z); towers.push(t); root.add(t); } }
+  const towers = []; for (const m of MINARETS) { if (m.look === 'gold') { const t = twin(P.minaret); t.position.set(m.x, 0, m.z + 15); towers.push(t); root.add(t); } else { const t = (m.look === 'goldtile' ? jomhouriMinaret(K, m) : minaretInto(K, m)); t.position.set(m.x, 0, m.z); towers.push(t); root.add(t); } }
 
   ctx.unmirrored = [...halls, P.fabric, P.pilgrims, P.zarih, P.visitors];   // left out of the wet paving's reflection
   const hooks = partHooks(root);
@@ -72,6 +74,7 @@ function build(ctx) {
   const base = new Mesh(new PlaneGeometry(560, 660).rotateX(-Math.PI / 2).translate(-4, -7, -87), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
   const ROOFS = new Set([K.roofing, K.roofMetal, K.roof, K.brick, K.plaster, K.sheet, K.stone]);
   const showAll = () => { hero.visible = P.zarih.visible = true; for (const o of [...courts, ...halls]) { o.visible = true; for (const c of o.children) c.visible = true; } return true; };
+  const cull = farCull([hero, ...courts, ...halls, ...towers, P.fabric, P.roofRooms, P.lantern, P.minaret]);
   const C = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdc2ac'), skyNight: new Color('#5d6478'), gNight: new Color('#5a4630'), hazeDay: new Color('#d3dde8'), hazeNight: new Color('#121a2a'), haze: new Color() };
   if (DEBUG) { window.__irs = { look: (a) => { look = a; }, scene, P, T, sun, eye, K, courts, halls, info: renderer.info, buildMs: Math.round(performance.now() - t0) }; console.log('imam-reza-shrine build', window.__irs.buildMs, 'ms', JSON.stringify(T)); }
   return {
@@ -92,6 +95,7 @@ function build(ctx) {
       if (eye.y < 6 && COURTS.slice(0, 5).some((c) => dist(c.rect, eye) === 0)) P.fabric.userData.city.visible = false;   // walls hide it there
       const nr = MathUtils.clamp(eye.y * 0.03, 0.12, 4); if (Math.abs(camera.near - nr) > 0.02) { camera.near = nr; camera.updateProjectionMatrix(); }
       P.zarih.visible = dist(HALLS[0].rect, eye) < 30 && eye.y < 14;
+      cull(eye, high);
       hooks.update(t, dt, cam);
       const gx = Math.round(eye.x / 30) * 30, gz = Math.round((eye.z - 20) / 30) * 30;
       dir.copy(sun.position).sub(sun.target.position).normalize(); if (indoors !== wasIn || gx !== mid.x || gz !== mid.z || (eye.y > 40) !== (sc.right > 200) || dir.distanceToSquared(last) > 1e-6) { last.copy(dir); wasIn = indoors; mid.set(gx, 8, gz); const half = eye.y > 40 ? 340 : 95; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); } sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 300); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }

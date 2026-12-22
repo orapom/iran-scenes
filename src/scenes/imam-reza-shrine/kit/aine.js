@@ -1,8 +1,7 @@
-// Mirror work (aine-kari) of the shrine's halls: triangles of mirror glass set in plaster, each at its own tilt, that
-// break the lamps into glints which shift as one walks. The pieces grow with distance (always a few pixels wide), so a
-// far wall still sparkles instead of going grey. An optional painted sheet lays gilt ribs and lapis stars over the glass
-// (its alpha: 1 painted, 0 mirror).
-import { CanvasTexture, DoubleSide, LinearMipmapLinearFilter, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace } from 'three';
+// Mirror work (aine-kari) of the shrine's halls: small pyramids of mirror glass in ordered rows, that break the lamps
+// into glints which shift as one walks (photos cei1, cei2). An optional painted sheet lays gilt ribs and lapis stars over
+// the glass (its alpha: 1 painted, 0 mirror).
+import { CanvasTexture, DoubleSide, LinearMipmapLinearFilter, RepeatWrapping, ShaderMaterial, SRGBColorSpace } from 'three';
 import { shrineShared } from '../../../lib/shrine/context.js';
 import { NEAR } from './chandelier.js';
 export const meta = {
@@ -19,37 +18,34 @@ export function sheet(kind) {
   if (kind === 'vault') for (const [x, y] of [[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]]) { star(x, y, 0.42, 0.72, 8, '#1d3478'); flower(x, y, 0.24, '#7fa9d8'); star(x, y, 0.42, 0.72, 8, '#d9b264', 7); }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.repeat.set(1, 1); return t;
 }
+// Everything the glass shows is worked out here, not taken from the scene's lights: each pane mirrors a simple hall (red
+// carpets below, dim walls, a paler vault) and its ten nearest chandeliers. Every pane leans its own small way, so a
+// lamp's reflection breaks up into a cluster of glints round the spot where a flat mirror would show it (cei1, cei2).
 export function aine(S, kind) {
-  const m = new MeshStandardMaterial({ color: '#eef1f4', metalness: 1, roughness: 0.34, envMap: S.env.room, envMapIntensity: 1.35, side: DoubleSide, map: sheet(kind) });
-  m.onBeforeCompile = (sh) => { sh.uniforms.uNear = NEAR;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      { vec4 q = vec4(position, 1.0); mat3 r = mat3(modelMatrix);
+  const m = new ShaderMaterial({ uniforms: { map: { value: sheet(kind) }, uNear: NEAR }, side: DoubleSide,
+    vertexShader: `varying vec3 vWp, vWn; varying vec2 vU; void main() { vec4 q = vec4(position, 1.0); vec3 n = normal;
       #ifdef USE_INSTANCING
-      q = instanceMatrix * q; r = r * mat3(instanceMatrix);
+      q = instanceMatrix * q; n = mat3(instanceMatrix) * n;
       #endif
-      vWp = (modelMatrix * q).xyz; vWn = r * normal; }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn; uniform vec3 uNear[6]; vec3 fac, lean; float paint, edge, glint, sheen; float vFar() { return smoothstep(5.0, 22.0, distance(vWp, cameraPosition)); }')
-      .replace('#include <map_fragment>', `
-        { vec4 t = texture2D(map, vMapUv); paint = smoothstep(0.3, 0.6, t.a);
-          vec3 aw = abs(normalize(vWn)); vec2 p = aw.x > aw.y && aw.x > aw.z ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
-          float d = distance(vWp, cameraPosition), sz = 0.06 * exp2(max(0.0, ceil(log2(d / 11.0))));
-          vec2 g = vec2(p.x - p.y * 0.577, p.y * 1.1547) / sz, id = floor(g), f = fract(g); float up = step(1.0, f.x + f.y); vec3 key = vec3(id, up + sz * 7.0);
-          fac = fract(sin(vec3(dot(key, vec3(12.99, 78.23, 37.7)), dot(key, vec3(39.35, 11.13, 83.1)), dot(key, vec3(73.1, 27.9, 51.7)))) * 43758.55);
-          vec3 b = up > 0.5 ? vec3(1.0 - f.x, 1.0 - f.y, f.x + f.y - 1.0) : vec3(f, 1.0 - f.x - f.y); edge = 1.0 - smoothstep(0.03, 0.10, min(b.x, min(b.y, b.z)));
-          // regular three-sided pyramids: each triangle is cut in three from its middle and every cut leans its own way
-          float bi = b.x < b.y ? (b.x < b.z ? 0.0 : 2.0) : (b.y < b.z ? 1.0 : 2.0), an = bi * 2.0944 + up * 3.1416 + (fac.x - 0.5) * 0.12; lean = vec3(cos(an), sin(an), 0.0) * (0.6 + 0.12 * fac.y); lean = aw.x > aw.y && aw.x > aw.z ? lean.zyx : (aw.y > aw.z ? lean.xzy : lean);
-          fac = fract(fac + bi * vec3(0.37, 0.61, 0.23)); vec3 v = normalize(cameraPosition - vWp); vec3 Nw = normalize(vWn); if (dot(Nw, v) < 0.0) Nw = -Nw;
-          // the plaster under the glass is laid in broad facets, each a little out of true: whole planes catch a lamp or fall dark (cei1, cei2)
-          vec2 G2 = vec2(p.x + p.y, p.x - p.y) / 1.5, I2 = floor(G2); vec3 big = fract(sin(vec3(dot(I2, vec2(12.99, 78.23)), dot(I2, vec2(39.35, 11.13)), dot(I2, vec2(73.1, 27.9)))) * 43758.55); Nw = normalize(Nw + (big - 0.5) * 0.3); float far = smoothstep(6.0, 28.0, d); vec3 rv = reflect(-v, Nw); float hot = 0.0;
-          for (int i = 0; i < 6; i++) { vec3 L = uNear[i] - vWp; float dl = length(L); L /= dl; hot += (0.75 * pow(max(dot(rv, L), 0.0), 6.0) + 0.5 * max(dot(Nw, L), 0.0) / (1.0 + 0.12 * dl * dl) * 6.0) / (1.0 + 0.012 * dl * dl); } hot = min(hot, 1.6); sheen = hot * hot;   // round the lamps the glass goes silvery (cei1)
-          glint = smoothstep(0.965 - 0.2 * hot, 1.0, fract(fac.x * 11.0 + dot(v, (fac - 0.5) * 9.0))) * mix(1.0, 0.12 + 0.9 * smoothstep(0.4, 1.0, hot), far);
-          diffuseColor.rgb *= vec3(0.98, 0.98, 0.93) * mix(0.07 + 0.34 * fac.z * fac.z, 0.23, far * 0.8) * (0.78 + 0.36 * big.y) * (0.5 + 1.35 * hot); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.18); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, 0.62, vFar()), 0.55, max(paint, edge * 0.5));')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - max(paint * 0.8, edge * 0.5));')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 pv = mat3(viewMatrix) * (lean * mix(0.62, 0.3, vFar()) * (1.0 - paint)); normal = normalize(normal + pv - dot(pv, normal) * normal); }')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += (1.0 - paint) * vec3(1.0, 0.9, 0.72) * (glint * (1.3 + 3.2 * step(0.72, fac.y)) + 0.2 * min(sheen, 0.55) * (0.3 + fac.y)) + diffuseColor.rgb * vec3(1.0, 0.9, 0.74) * (0.05 + 0.26 * paint);`);
-  };
-  m.customProgramCacheKey = () => 'irs-aine'; return m;
+      vU = uv; vWp = (modelMatrix * q).xyz; vWn = mat3(modelMatrix) * n; gl_Position = projectionMatrix * viewMatrix * vec4(vWp, 1.0); }`,
+    fragmentShader: `uniform sampler2D map; uniform vec3 uNear[${NEAR.value.length}]; varying vec3 vWp, vWn; varying vec2 vU;
+      vec3 h3(vec3 k) { return fract(sin(vec3(dot(k, vec3(12.99, 78.23, 37.7)), dot(k, vec3(39.35, 11.13, 83.1)), dot(k, vec3(73.1, 27.9, 51.7)))) * 43758.55); }
+      void main() {
+        vec4 t = texture2D(map, vU); float paint = smoothstep(0.3, 0.6, t.a), d = distance(vWp, cameraPosition), far = smoothstep(6.0, 40.0, d);
+        vec3 v = (cameraPosition - vWp) / d, N = normalize(vWn); if (dot(N, v) < 0.0) N = -N;
+        vec3 aw = abs(N), T, B; vec2 p; if (aw.x > aw.y && aw.x > aw.z) { p = vWp.zy; T = vec3(0, 0, 1); B = vec3(0, 1, 0); } else if (aw.y > aw.z) { p = vWp.xz; T = vec3(1, 0, 0); B = vec3(0, 0, 1); } else { p = vWp.xy; T = vec3(1, 0, 0); B = vec3(0, 1, 0); }
+        // square pyramids 7.5 cm wide set cornerwise; the panes double in size with distance, so each keeps a few pixels
+        float sz = 0.075 * exp2(max(0.0, ceil(log2(d / 13.0)))); vec2 g = vec2(p.x + p.y, p.x - p.y) * 0.7071 / sz, id = floor(g), f = fract(g) - 0.5, s = abs(f.x) > abs(f.y) ? vec2(sign(f.x), 0.0) : vec2(0.0, sign(f.y));
+        vec3 rnd = h3(vec3(id, s.x + 3.0 * s.y + sz * 7.0)); vec2 lean = vec2(s.x + s.y, s.x - s.y) * 0.7071 * mix(0.5, 0.2, far) + (rnd.xy - 0.5) * mix(0.3, 0.36, far);
+        vec3 n = normalize(N + T * lean.x + B * lean.y), r = reflect(-v, n);
+        vec3 c = mix(vec3(0.040, 0.021, 0.016), vec3(0.046, 0.052, 0.042), smoothstep(-0.5, 0.05, r.y)); c = mix(c, vec3(0.115, 0.12, 0.095), smoothstep(0.1, 0.95, r.y)); c *= 0.5 + 1.0 * rnd.z;
+        float lit = 0.0; for (int i = 0; i < ${NEAR.value.length}; i++) { vec3 L = uNear[i] - vWp; float q = dot(L, L); L *= inversesqrt(q); float e = max(dot(r, L), 0.0); lit += pow(e, 220.0) * 14.0 / (1.0 + 0.005 * q) + pow(e, 12.0) * 0.22 / (1.0 + 0.010 * q) + max(dot(N, L), 0.0) * 0.16 * rnd.z / (1.0 + 0.03 * q); }
+        c += vec3(1.0, 0.94, 0.78) * lit;
+        float e = max(abs(f.x), abs(f.y)); c *= 1.0 - 0.6 * smoothstep(0.46, 0.49, e) * (1.0 - far);
+        vec3 pt = t.rgb / max(t.a, 0.01) * vec3(0.6, 0.56, 0.48) * (0.7 + 0.6 * min(lit, 1.0)); gl_FragColor = vec4(mix(c, pt, paint), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+  return m;
 }
 export function build(ctx) { return aine(shrineShared(ctx), 'wall'); }

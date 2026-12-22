@@ -28,7 +28,7 @@ minarets, pools, carpets, approaches) and `outlines.js` (OpenStreetMap outlines)
 | Part | File |
 |---|---|
 | Hero front of the Enghelab court: arcades, pishtaq, gold iwan, dome, lantern, minaret, roof rooms, Saqqakhaneh, tomb window, sill plants, lamps, floodlights, carpets, visitors, pigeons, wet marble floor | one file each beside `plan.js` |
-| Courtyard (sides, iwans, paving, pools, carpets, lamps) | `kit/court.js`, `kit/range.js`, `kit/iwan.js`, `kit/pishtaq.js`, `kit/tower.js` |
+| Courtyard (sides, iwans, paving, pools, carpets, lamps) | `kit/court.js`, `kit/range.js`, `kit/iwan.js`, `kit/pishtaq.js`, `kit/tower.js`, `kit/jomhouri-minaret.js` |
 | Mirror vault of the Imam Khomeini hall | `kit/mirror-vault.js` |
 | Ribbed half-vault of the gold and new courts' iwans | `kit/star-hood.js` |
 | Water pavilions, their troughs and taps, fountain, lamp standards, strings of lamps | `kit/kiosk.js`, `kit/sabil.js`, `kit/kiosk-jomhouri.js`, `kit/fountain.js`, `kit/lamp-standard.js`, `kit/light-strings.js`, `kit/roof-lamps.js`, `kit/roof-works.js` |
@@ -39,6 +39,7 @@ minarets, pools, carpets, approaches) and `outlines.js` (OpenStreetMap outlines)
 | Buildings, roofs, approaches, city | `fabric.js` |
 | Pilgrims in the courts and halls | `pilgrims.js` (people from `src/lib/people.js`) |
 | Materials: tile, mirror work, mosaic, chased metal, paving, roofs | `kit/mats.js`, `kit/aine.js`, `kit/mosaic.js`, `kit/chased.js`, `gold-plate.js` |
+| Small meshes left out from the air | `kit/far-cull.js` |
 | Site map | `sitemap.js` (made from `plan.js`) |
 
 Each part exports `meta` and `build(ctx)` and can be seen alone in `/parts/`. What is drawn follows the eye: on the

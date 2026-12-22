@@ -9,7 +9,7 @@ export const meta = {
 };
 let GEO = null, MAT = null, HALO = null;
 // where the chandeliers hang, for the mirror work: the six nearest the eye light it (aine.js)
-const HUNG = []; export const NEAR = { value: Array.from({ length: 6 }, () => new Vector3(0, -999, 0)) };
+const HUNG = []; export const NEAR = { value: Array.from({ length: 10 }, () => new Vector3(0, -999, 0)) };
 export function nearLamps(eye) { const q = HUNG.map((p) => [p.distanceToSquared(eye), p]).sort((a, b) => a[0] - b[0]); NEAR.value.forEach((v, i) => (q[i] ? v.copy(q[i][1]) : v.set(0, -999, 0))); }
 function halo() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 63); q.addColorStop(0, 'rgba(255,240,205,0.9)'); q.addColorStop(0.18, 'rgba(255,232,190,0.42)'); q.addColorStop(0.5, 'rgba(255,220,170,0.1)'); q.addColorStop(1, 'rgba(255,215,160,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new CanvasTexture(c); }
 function strands() { // hanging strings of faceted beads, open between them
