@@ -21,7 +21,8 @@ function normalPx(h, S, k) {
 function pxTex(px, S, srgb) { const c = canvas(S, S); c.getContext('2d').putImageData(new ImageData(px, S, S), 0, 0); return tex(c, srgb); }
 
 // limestone: pitted, faintly banded, with dark pocks and grey crust (tiles ~2 m)
-export function stoneDetail(S = 512) {
+// pits: how many dark pocks (0: a trowelled coat; seen from a metre away they read as stars of a few texels)
+export function stoneDetail(S = 512, pits = 2600) {
   const n1 = noise2(9101, 16), n2 = noise2(9102, 64), n3 = noise2(9103, 128), r = rng(9104);
   const h = new Float32Array(S * S), a = new Float32Array(S * S);
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
@@ -30,7 +31,7 @@ export function stoneDetail(S = 512) {
     h[i] = big * 0.5 + mid * 0.3 + fine * 0.2;
     a[i] = 1 + (big - 0.5) * 0.28 + (mid - 0.5) * 0.18 + (fine - 0.5) * 0.12;
   }
-  for (let k = 0; k < 2600; k++) {
+  for (let k = 0; k < pits; k++) {
     const x = Math.floor(r() * S), y = Math.floor(r() * S), rad = 1 + Math.floor(r() * 2.2), d = r() < 0.7 ? 0.84 : 0.66;
     for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) if (i * i + j * j <= rad * rad) { const q = ((y + j + S) % S) * S + ((x + i + S) % S); a[q] *= d; h[q] -= 0.015; }
   }

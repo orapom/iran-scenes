@@ -4,7 +4,8 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 
 export class Geo {
-  constructor() { this.tint = null; this.P = []; this.N = []; this.C = []; this.H = []; this.frame(0, 0, 0, 0); }
+  constructor() { this.tint = null; this.raw = false;   // raw: not plaster (wood, clay, cloth): no worn coat, no rubble showing through (plaster-material.js)
+    this.P = []; this.N = []; this.C = []; this.H = []; this.frame(0, 0, 0, 0); }
   frame(u, v, phi, y) { this.u = u; this.v = v; this.c = Math.cos(phi); this.s = Math.sin(phi); this.y = y; return this; }
   // corners in the frame, turned to face n (its rough direction); col: one colour or one per corner
   quad(p, q, r, t, n, col) {
@@ -14,8 +15,10 @@ export class Geo {
     let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return; nx /= l; ny /= l; nz /= l;
     const back = nx * n[0] + ny * n[1] + nz * n[2] < 0; if (back) { nx = -nx; ny = -ny; nz = -nz; }
     const one = typeof col[0] === 'number', V = [p, q, r, t], ix = back ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3], wx = nx * this.c - nz * this.s, wz = nx * this.s + nz * this.c;
-    for (const i of ix) { const e = V[i], f = this.tint ? this.tint(e[0], e[1], e[2], n) : 1, k0 = one ? col : col[i], k = f === 1 ? k0 : [k0[0] * f, k0[1] * f, k0[2] * f]; this.P.push(this.u + e[0] * this.c - e[2] * this.s, this.y + e[1], this.v + e[0] * this.s + e[2] * this.c); this.N.push(wx, ny, wz); this.C.push(k[0], k[1], k[2]); this.H.push(e[1]); }
+    for (const i of ix) { const e = V[i], f = this.tint ? this.tint(e[0], e[1], e[2], n) : 1, k0 = one ? col : col[i], k = f === 1 ? k0 : [k0[0] * f, k0[1] * f, k0[2] * f]; this.P.push(this.u + e[0] * this.c - e[2] * this.s, this.y + e[1], this.v + e[0] * this.s + e[2] * this.c); this.N.push(wx, ny, wz); this.C.push(k[0], k[1], k[2]); this.H.push(this.raw ? e[1] + 40 : e[1]); }
   }
+  // what fn draws is not plaster
+  prop(fn) { const r = this.raw; this.raw = true; fn(); this.raw = r; }
   // a level rectangle at height y, seen from above (up) or below
   flat(a0, b0, a1, b1, y, col, up = true) { this.quad([a0, y, b0], [a1, y, b0], [a1, y, b1], [a0, y, b1], [0, up ? 1 : -1, 0], col); }
   // soft: '[na, 0, nb]' the way the wall behind it faces: a shallow pier's or band's narrow sides take their light from it (drawn with their own, the
@@ -28,7 +31,7 @@ export class Geo {
     if (soft) { const x = soft[0] * this.c - soft[2] * this.s, z = soft[0] * this.s + soft[2] * this.c; for (let i = n0; i < this.N.length; i += 3) if (Math.abs(this.N[i + 1]) < 0.5) { this.N[i] = x; this.N[i + 2] = z; } }
   }
   // a wall along `ax` ('a' or 'b') from s0 to s1, its faces at c0 and c1, from y0 to y1. o: { ops: openings { at, w, sill, head,
-  // arch (K: its segments), niche: depth (one face only: side 0 or 1), slit }, col, in0, in1: how light each face is, faces: '01', far, ends, notop,
+  // arch (K: its segments), niche: depth (one face only: side 0 or 1; show: drawn from afar too), slit }, col, in0, in1: how light each face is, faces: '01', far, ends, notop,
   // wave: far only, how many metres its top dips and swells }
   wall(ax, s0, s1, c0, c1, y0, y1, o = {}) {
     const A = ax === 'a', pt = (s, y, c) => (A ? [s, y, c] : [c, y, s]), col = o.col ?? [1, 1, 1], ops = (o.ops || []).filter((q) => q.at - q.w / 2 > s0 + 0.05 && q.at + q.w / 2 < s1 - 0.05).sort((p, q) => p.at - q.at);
@@ -43,7 +46,7 @@ export class Geo {
       if (o.far) {
         panel(s0, s1, y0, o.wave ? y1 - 0.2 : y1);
         if (o.wave) for (let i = 0; i < wn; i++) { const a = wx(i), b = wx(i + 1); this.quad(pt(a, y1 - 0.2, c), pt(b, y1 - 0.2, c), pt(b, y1 + wh(b), c), pt(a, y1 + wh(a), c), n, T(lit, 2)); }
-        for (const q of mine) if (!q.niche) { const e = c + sg * 0.03, k = q.wood ? [0.2, 0.13, 0.08] : [0.09, 0.075, 0.06], h = q.arch ? q.head - q.w * 0.3 : q.head; this.quad(pt(q.at - q.w / 2, q.sill ?? 0, e), pt(q.at + q.w / 2, q.sill ?? 0, e), pt(q.at + q.w / 2, h, e), pt(q.at - q.w / 2, h, e), n, k); if (q.arch) this.quad(pt(q.at - q.w / 2, h, e), pt(q.at + q.w / 2, h, e), pt(q.at + q.w * 0.22, q.head, e), pt(q.at - q.w * 0.22, q.head, e), n, k); }
+        for (const q of mine) if (!q.niche || q.show) { const e = c + sg * 0.03, k = q.niche ? T(lit * 0.74, 2) : q.wood ? [0.2, 0.13, 0.08] : [0.09, 0.075, 0.06], h = q.arch ? q.head - q.w * 0.3 : q.head; this.quad(pt(q.at - q.w / 2, q.sill ?? 0, e), pt(q.at + q.w / 2, q.sill ?? 0, e), pt(q.at + q.w / 2, h, e), pt(q.at - q.w / 2, h, e), n, k); if (q.arch) this.quad(pt(q.at - q.w / 2, h, e), pt(q.at + q.w / 2, h, e), pt(q.at + q.w * 0.22, q.head, e), pt(q.at - q.w * 0.22, q.head, e), n, k); }
         return;
       }
       let s = s0;

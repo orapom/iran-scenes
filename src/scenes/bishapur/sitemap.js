@@ -73,6 +73,7 @@ export const sitemap = {
     // ---- the rest of the city, not built yet
     { id: 'baths', name: { fa: 'حمام هشت‌ضلعی', en: 'Octagonal baths' }, kind: 'building', floor: 'g', built: false, poly: oct(-273, 236, 9) },
     { id: 'ne-gate', name: { fa: 'دروازهٔ شمال شرقی در بارو', en: 'NE gate, in the rampart' }, kind: 'gate', floor: 'g', built: true, part: 'bishapur/city-gate', poly: sq(gateAt('ne'), 7), goto: fly(585, 16, -262, 25, -0.25) },
+    { id: 'main-street-shops', name: { fa: 'دکان‌های خیابان اصلی (بازسازی، حالت کامل)', en: 'Shops of the main street (reconstruction, complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/city-street-front', nolabel: true, poly: oct(-28.3, -87.4, 3), goto: { pos: [-24, null, -81], yaw: rad(325), pitch: 0 } },
     { id: 'square-well', name: { fa: 'چاه و آبشخور میدان (بازسازی، حالت کامل)', en: 'Well and trough in the square (reconstruction, complete state)' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/city-well', nolabel: true, poly: oct(-5.4, -11.2, 1.4), goto: { pos: [-9.2, null, -8.2], yaw: rad(128), pitch: -0.05 } },
     { id: 'statue-base', name: { fa: 'پایهٔ تندیس شاپور', en: 'Pedestal of the king\'s statue' }, kind: 'area', floor: 'g', built: true, part: 'bishapur/columns', nolabel: true, poly: [[0.5, 1.7], [1.9, 0.3], [3.1, 1.5], [1.7, 2.9]], goto: { pos: [-4.4, null, -4.4], yaw: rad(135), pitch: 0.08 } },
     // built in the complete state, but beyond the ground one can walk or fly over

@@ -178,7 +178,12 @@ ${STATE.complete ? `
               ground = mix(ground, vCol * vec3(1.2, 1.16, 1.12) * (0.88 + 0.25 * gA.r), wk * 0.75);
               // worn grooves beside the walking lines, broken off here and there
               float gr = exp(-pow((wd - 0.75 + (w1.b - 0.5) * 0.5) / 0.09, 2.0)) * smoothstep(0.42, 0.62, gn.b + w1.r * 0.3) * (1.0 - smoothstep(20.0, 30.0, dc)); ground *= 1.0 - 0.2 * gr; tH -= 0.02 * gr; }
-            if (dc < 62.0) { // where the animals stand: trampled straw and dung; a few straws everywhere; wet earth round the well
+            float su = vW.x * 0.81915 - vW.z * 0.57358, sv = vW.x * 0.57358 + vW.z * 0.81915, md = min(abs(su - 27.0), abs(sv + 12.0));
+            if (md < 7.0 && dc > 26.0 && dc < 420.0) { // the two main streets: a paler way worn down the middle, two shallow tracks in it, dust swept to the walls, a dark gutter line off the middle
+              float al = abs(su - 27.0) < abs(sv + 12.0) ? sv : su, wob = (texture2D(uNoise, vec2(al * 0.011, 0.3)).r - 0.5) * 2.6, e = md + (w1.g - 0.5) * 1.6 + (gn.r - 0.5) * 0.9, k = smoothstep(26.0, 40.0, dc);
+              float mid = 1.0 - smoothstep(1.4, 3.6, e), sd = abs(su - 27.0) < abs(sv + 12.0) ? su - 27.0 : sv + 12.0, rt = exp(-pow((abs(sd + wob * 0.35) - 0.72) / 0.13, 2.0)) * smoothstep(0.5, 0.75, gn.b + w1.r * 0.35), gt = exp(-pow((sd - 3.1 - wob * 0.25) / 0.16, 2.0));
+              ground = mix(ground, vCol * vec3(1.26, 1.2, 1.12) * (0.85 + 0.3 * gA.r), mid * 0.7 * k); ground *= 1.0 - (0.12 * rt * fade + 0.17 * gt * smoothstep(0.35, 0.6, gn.g + w1.r * 0.2)) * k; tH -= (0.02 * rt + 0.02 * gt) * k * fade; }
+            if (dc < 62.0 || (md < 6.0 && gpx < 0.02)) { // where the animals stand: trampled straw and dung; a few straws everywhere; wet earth round the well
               float hy = 0.0, spx = gpx * 15.3; ${[...DONKEYS, ...CAMELS].map(([x, z]) => `hy = max(hy, 1.0 - smoothstep(0.3, 2.7, length(vW.xz - vec2(${x.toFixed(1)}, ${z.toFixed(1)})) + (w1.a - 0.5) * 2.4 + (gn.r - 0.5) * 1.2));`).join(' ')}
               vec2 wl = vW.xz - vec2(${WELL[0].toFixed(1)}, ${WELL[1].toFixed(1)}); float wet = 1.0 - smoothstep(1.0, 2.5, length(wl) + (gn.r - 0.5) * 1.5 + (w1.g - 0.5) * 1.4);
               ground *= mix(vec3(1.0), vec3(0.5, 0.47, 0.45), wet * 0.85); ground = mix(ground, vCol * vec3(0.95, 0.86, 0.66) * (0.7 + 0.4 * gA.r), hy * 0.5);
@@ -303,7 +308,7 @@ ${STATE.complete ? `
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c7' : '');
+  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c8' : '');
   return mat;
 }
 

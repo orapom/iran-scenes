@@ -10,7 +10,7 @@ export const meta = {
   kind: 'prop', place: 'bishapur', made: 'code',
   size: { w: 1.6, d: 0.9, h: 0.9 }, sources: ['places/bishapur/NOTES.md#the-complete-city'], budget: { tris: 900 },
 };
-const HEAP = [[0.2, 0.1, 0.05], [0.66, 0.52, 0.3], [0.36, 0.13, 0.08], [0.6, 0.45, 0.2], [0.33, 0.37, 0.12]], REED = [0.52, 0.43, 0.29], CLOTH = [0.66, 0.58, 0.44];
+export const HEAP = [[0.2, 0.1, 0.05], [0.66, 0.52, 0.3], [0.36, 0.13, 0.08], [0.6, 0.45, 0.2], [0.33, 0.37, 0.12]], REED = [0.52, 0.43, 0.29], CLOTH = [0.66, 0.58, 0.44];
 export function basket(G, a, b, s, heap, R) {
   const k = 0.85 + R() * 0.3, c = REED.map((v) => v * k), d = c.map((v) => v * 0.72);
   [[0.24, 0, 0.27, 0.06, d], [0.27, 0.06, 0.29, 0.12, c], [0.29, 0.12, 0.31, 0.18, d], [0.31, 0.18, 0.33, 0.25, c], [0.345, 0.25, 0.345, 0.29, d]].forEach(([r0, y0, r1, y1, q]) => G.lathe(a, b, 0, [[r0 * s, y0 * s], [r1 * s, y1 * s]], q, 12));

@@ -4,6 +4,26 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state of the columns and the city, pass 5
+- **Main streets** (complete; new `city/street-front.js`; `house.js`, `geo.js`): shops open to the street under timber lintels, some with awnings of reed or dyed cloth, goods beside the door and a bench
+  inside; rows of shallow arched niches along the long walls, after the niches side by side on a wall still standing (b057); wooden lattices and lintels in the small windows. Before: long blank walls.
+  That shops lined these streets is assumed.
+- **Traffic** (`city/townsfolk.js`, `sasanian-dress.js`, new `city/pack-train.js`): eight laden donkeys follow their leaders on a halter, with a real four-beat walk; women carry water jars on
+  the head, men sacks and brushwood on the back; keepers sit by their goods and people stand buying. All assumed.
+- **People from close by:** fine folds in the cloth (the shared library's own option), shorter and curlier hair. Far off, hair, belts and loads use about a fifth of the triangles.
+- **Roofs** (new `city/roof-goods.js`): stair heads, reed shades, rolled bedding, brushwood, washing on a line. Assumed.
+- **Inside the houses** (new `city/household.js`): sleeping benches, rugs, chests, shelves with bowls and jugs, hung cloth; in the court a clay bread oven, a hand mill, a loom. Assumed.
+- **Plaster** (`city/plaster-material.js`, `tex.js`): the blocky star-shaped specks seen from 1-2 m are gone; wood, clay and cloth no longer show rubble through a worn coat.
+- **Street ground** (`landscape.js`): a paler way worn down the middle of the two main streets, faint broken tracks, straw. Assumed.
+- **Site map:** the shops of the main street, with a jump.
+- **Today's state:** none of this shows in it; same triangles, and new and old frames differ about as much as two frames of the old build do.
+- Tested: 31 of 31 vaulted rooms and 20 of 20 houses reached on foot (19 before), all map jumps in both states; console clean; both states by day and night, desktop and phone.
+- **Reviewed by:** Codex: unavailable (not installed where this ran). The builder's own look: `reviews/2026-12-22-self-complete-city-5.md`.
+- **Left:** faces, hands and necks still doll-like from 1-2 m; the led donkeys' rope ends at the leader's hip, not in the hand; garden walls along the streets bare; courts' floors plain; nobody indoors or on the roofs.
+  Other parts: the ruins' rubble (city), mountains (landscape).
+- **Frame time:** over the budget. GPU, set view, complete, least of 40 frames, old and new in turn on a busy machine: 14.4 / 13.2 / 12.9 before, 12.0 / 13.6 / 14.8 ms after: no difference that can be measured;
+  triangles 3.73 -> 3.92 million; start-up 2.3-3.3 s.
+
 ## 2026-12-22: the complete state of the columns and the city, pass 4
 - **Dress** (complete; new `city/sasanian-dress.js`, `city/townsfolk.js` rewritten): men and boys in belted knee-length tunics, the belt's ribbon tied in a bow, bushy hair to the neck, some in felt caps;
   women in a long sleeved tunic, some girdled below the bust, hair bound at the nape. Before, the women wore a covering mantle: Encyclopaedia Iranica gives the veil to noblewomen and court

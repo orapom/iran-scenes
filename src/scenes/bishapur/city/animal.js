@@ -18,15 +18,20 @@ export function shadeHue(m, lift = 1) {
 }
 export const uMove = { value: 0 };   // seconds, for the animals' small movements (0: still)
 // move: GLSL that shifts `transformed` (metres, in the animal's own frame) by its phase aPh; hides only
-export function hideMat(move = '') {
+export function hideMat(move = '', decl = '') {
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
   if (move) { m.onBeforeCompile = (sh) => { sh.uniforms.uMove = uMove; sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
-    uniform float uMove; float gBell(float x, float w) { return exp(-x * x / (w * w)); }
+    ${decl} uniform float uMove; float gBell(float x, float w) { return exp(-x * x / (w * w)); }
     void turnX(inout vec3 p, vec2 c, float a) { float k = cos(a), s = sin(a); vec2 d = p.yz - c; p.yz = c + vec2(k * d.x - s * d.y, s * d.x + k * d.y); }
     void turnY(inout vec3 p, float z, float a) { float k = cos(a), s = sin(a), d = p.z - z; p = vec3(k * p.x + s * d, p.y, z - s * p.x + k * d); }`)
     .replace('#include <begin_vertex>', `#include <begin_vertex>
-    { float ph = 0.0;\n#ifdef USE_INSTANCING\n ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;\n#endif\n float t = uMove + ph * 3.0; ${move} }`); }; m.customProgramCacheKey = () => 'bsp-hide-' + move.length; }
+    { float ph = 0.0;\n#ifdef USE_INSTANCING\n ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;\n#endif\n float t = uMove + ph * 3.0; ${move} }`); }; m.customProgramCacheKey = () => 'bsp-hide-' + move.length + decl.length; }
   return shadeHue(m);
+}
+// the meshes of animal A at one level of detail (0 near, 1 far): its painted body, then its tack and load (L: loaded 0|1)
+export function animalParts(A, lv, L, mat) {
+  const g = scultaGeometry(lv ? A.far : A.near, { aoMin: 0.45, aoPow: 1.1 }), p = g.attributes.position, k = g.attributes.color; for (let i = 0; i < p.count; i++) { const q = A.paint(p.getX(i), p.getY(i), p.getZ(i)); k.setXYZ(i, k.getX(i) * q[0], k.getY(i) * q[1], k.getZ(i) * q[2]); }
+  const G = new Geo(); A.load(G, L, lv); const pair = [g]; if (G.P.length) { const e = G.mesh(mat).geometry; e.deleteAttribute('aH'); pair.push(lv ? e : toCreasedNormals(e, 0.75)); } return pair;
 }
 // at: [[x, y, z, turn about y, scale, loaded 0|1, tone]]. Returns a group: userData.near(camera) picks the level, ready: when the meshes are there
 export function herd(A, at, NEAR = 24) {
@@ -36,8 +41,7 @@ export function herd(A, at, NEAR = 24) {
   root.userData.ready = loadAnimals().then(() => {
     for (const [lv, name] of [A.near, A.far].entries()) for (const L of [0, 1]) {
       const list = at.filter((a) => (a[5] ? 1 : 0) === L); if (!list.length) continue;
-      const g = scultaGeometry(name, { aoMin: 0.45, aoPow: 1.1 }), p = g.attributes.position, k = g.attributes.color; for (let i = 0; i < p.count; i++) { const q = A.paint(p.getX(i), p.getY(i), p.getZ(i)); k.setXYZ(i, k.getX(i) * q[0], k.getY(i) * q[1], k.getZ(i) * q[2]); }
-      const G = new Geo(); A.load(G, L, lv); const pair = [g]; if (G.P.length) { const e = G.mesh(mat).geometry; e.deleteAttribute('aH'); pair.push(lv ? e : toCreasedNormals(e, 0.75)); }
+      const pair = animalParts(A, lv, L, mat);
       pair.forEach((geo, q) => { const m = new InstancedMesh(geo, mat, list.length); m.name = `${name}-${L}-${q}`; list.forEach(([x, y, z, r, s, , tone = 1], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setScalar(q ? 1 : tone)); }); m.castShadow = lv === 0; m.computeBoundingSphere(); root.add(m); sets.push([lv, m]); });
     }
     show(false); root.userData.onready?.();

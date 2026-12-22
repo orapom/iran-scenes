@@ -2,12 +2,13 @@
 // bareheaded with bushy hair, some in a felt cap; women in a long sleeved tunic to the ankle, some girdled below the bust, their hair
 // bound (the veil belonged to noblewomen and court musicians: NOTES.md, "People and animals"). Hair, caps and belts are sasanian-dress.js. Who stands where is
 // made up. By night only a few remain, by the lamps.
-import { DoubleSide } from 'three';
+import { DoubleSide, Group } from 'three';
 // opened in the complete state: the library is fetched along with the scene, so the people come soon after the first frame
 if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search)) import('../../../lib/people.js').catch(() => {});
 import { attire } from './sasanian-dress.js';
 import { hideMat, shadeHue } from './animal.js';
 import { rng } from './plan.js';
+import { packTrain } from './pack-train.js';
 export const meta = {
   id: 'bishapur/city-townsfolk', name: { fa: 'مردم شهر، حدود ۲۷۰ میلادی (بازسازی)', en: 'Townsfolk, about 270 AD (reconstruction)' },
   kind: 'person', place: 'bishapur', made: 'code',
@@ -35,8 +36,9 @@ const SQUARE = [
 ];
 const inside = (P, x, z) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a) on = !on; } return on; };
 // walkers: [the ground they keep to (world), how many, seed, which way (turn about y)]
-export async function townsfolk(ground, streets, still) {
-  const { makePeople, geometryFor } = await import('../../../lib/people.js');
+// shops: [x, z, nx, nz, width] of the main streets' shops, for their keepers and customers
+export async function townsfolk(ground, streets, still, shops = []) {
+  const [{ makePeople, geometryFor }, { peopleMaterial }] = await Promise.all([import('../../../lib/people.js'), import('../../../lib/people/material.js')]);
   const wool = hideMat(); wool.side = DoubleSide;
   const o = { palette: PALETTE, ground, still, lod: { near: 11, far: 34 } }, crowds = [];
   // how far a pose moves the head and the waist from where they are standing
@@ -44,29 +46,38 @@ export async function townsfolk(ground, streets, still) {
   const add = (L, seed, night, at, poly) => {
     const c = makePeople({ ...o, seed, points: L.map((e) => e.p) });
     for (const e of L) { const { body, outfit, pose } = e.p; if (/^sit/.test(pose)) { const a = (STAND[body] ||= head(body, outfit, 'stand')), b = head(body, outfit, pose); e.w.headOff = e.w.waistOff = b.map((v, i) => v - a[i]); e.w.belt = null; } }
+    { const f = peopleMaterial(false, c.material.userData.uniforms, { folds: true }); c.material.defines = f.defines; c.material.onBeforeCompile = f.onBeforeCompile; c.material.customProgramCacheKey = f.customProgramCacheKey; }   // the cloth's fine folds, near by
     const done = new Set(); c.group.traverse((m) => { m.userData.noCollide = true; if (m.isMesh && m.material?.isMeshStandardMaterial && !done.has(m.material)) { done.add(m.material); shadeHue(m.material); } }); if (!done.has(c.material)) shadeHue(c.material);
     const d = attire(c.people, L.map((e) => e.w), wool); d.group.traverse((m) => { m.userData.noCollide = true; }); if (!poly) for (const g of [c.group, d.group]) g.traverse((m) => { if (m.isMesh && m.name !== 'people-shadows') m.castShadow = true; });   // (those who stand: the shadow map is drawn once)
-    crowds.push({ c, d, night, at, poly });
+    const train = L.some((e) => e.lead) ? packTrain(c.people.filter((_, i) => L[i].lead), ground) : null;
+    crowds.push({ c, d, night, at, poly, train });
   };
   const R = rng(270), sq = SQUARE.map(([x, z, tx, tz, k, pose, top, night]) => ({ ...one(R, k, { x, z, y: ground(x, z), rot: turn(x, z, tx, tz), pose }, top), night }));
   add(sq.filter((p) => p.night), 5, true, null); add(sq.filter((p) => !p.night), 8, false, null);
+  // a keeper sitting or standing by his goods, at many a shop somebody buying
+  { const r = rng(415), L = []; for (const [x, z, nx, nz, w] of shops) { if (Math.hypot(x, z) > 175) continue; const tx = -nz, tz = nx, at = (q, s) => { const X = x + nx * q + tx * s, Z = z + nz * q + tz * s; return { x: X, z: Z, y: ground(X, Z) }; }, g = r() < 0.5 ? -1 : 1, sit = r() < 0.55, a = at(sit ? 0.95 : 0.55, g * (w / 2 + (sit ? 1.15 : 1.1))); if (r() < 0.8) L.push(one(r, r() < 0.7 ? 'm' : 'o', { ...a, rot: Math.atan2(nx, nz) - g * 0.5 * Math.sign(1), pose: sit ? 'sitCross' : 'stand' }));
+      for (let k = r() < 0.6 ? 1 + Math.floor(r() * 1.6) : 0; k > 0; k--) { const b = at(1.75 + r() * 0.3, g * (w / 2 + 0.2) - g * k * 0.72); L.push(one(r, r() < 0.5 ? 'w' : 'm', { ...b, rot: Math.atan2(-nx, -nz) + (r() - 0.5) * 0.7, pose: 'stand' })); } }
+    if (L.length) add(L, 77, false, [0, 0, 330]); }
   for (const [poly, count, seed, flow] of streets) {
     const r = rng(seed), xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), L = [];
     while (L.length < count) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inside(poly, x, z)) continue; const rot = flow + (r() < 0.5 ? Math.PI : 0) + (r() - 0.5) * 0.24, speed = 0.95 + r() * 0.35, pair = r() < 0.4, kind = () => { const q = r(); return q < 0.56 ? 'm' : q < 0.66 ? 'o' : 'w'; };
       for (const side of pair ? [-0.34, 0.34] : [0]) { const px = x + side * Math.cos(rot), pz = z - side * Math.sin(rot); L.push(one(r, side > 0 && r() < 0.3 ? (r() < 0.5 ? 'b' : 'g') : kind(), { x: px, z: pz, rot, pose: 'walk', speed, phase: r() * 6.28 })); } }
+    // two lead a donkey; some carry: water jars on the head, sacks or brushwood on the back
+    let lead = 0; for (const e of L) { const { body } = e.p; if (body === 'man' && lead < 2 && !L.some((q) => q !== e && Math.hypot(q.p.x - e.p.x, q.p.z - e.p.z) < 1)) { e.lead = 1; lead++; e.p.speed = 0.95; continue; } const q = r(); if (body === 'woman' && q < 0.4) { e.w.load = 'jarF'; e.w.loadCol = ['#8a6448', '#7d5a42', '#9a7252'][Math.floor(q * 7.4)]; } else if (body === 'man' && q < 0.3) { e.w.load = q < 0.17 ? 'sackM' : 'woodM'; e.w.loadCol = q < 0.17 ? '#a8946e' : '#7a6248'; } }
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; add(L, seed, false, [cx, cz, Math.hypot(x1 - x0, z1 - z0) / 2 + 130], poly);
   }
   let night = 0;
   const api = {
-    groups: crowds.flatMap((c) => [c.c.group, c.d.group]),
-    update(t, dt, cam) { for (const { c, d, night: n, at, poly } of crowds) { const on = !!(n || night < 0.6) && (!at || Math.hypot(cam.position.x - at[0], cam.position.z - at[1]) < at[2]); if (!poly && on !== c.group.visible) api.onchange?.(); c.group.visible = d.group.visible = on; if (!on) continue;
+    groups: crowds.flatMap((c) => [c.c.group, c.d.group, ...(c.train ? [c.train] : [])]),
+    update(t, dt, cam) { for (const { c, d, night: n, at, poly, train } of crowds) { const on = !!(n || night < 0.6) && (!at || Math.hypot(cam.position.x - at[0], cam.position.z - at[1]) < at[2]); if (!poly && on !== c.group.visible) api.onchange?.(); c.group.visible = d.group.visible = on; if (train) train.visible = on; if (!on) continue;
       if (poly && !still) for (const r of c.people) { const f = r.home ??= r.rot; if (!inside(poly, r.x + Math.sin(r.rot) * 1.5, r.z + Math.cos(r.rot) * 1.5)) r.rot += (r.side ??= r.phase > 3.14 ? 1 : -1) * 1.4 * Math.min(dt, 0.1); else { const e = Math.atan2(Math.sin(2 * (f - r.rot)), Math.cos(2 * (f - r.rot))) / 2; r.rot += e * Math.min(1, dt * 0.5); } }   // turns back at the street's end, else keeps to its line
-      c.update(t, dt, cam); if (poly && !still) d.update(t); } },
+      c.update(t, dt, cam); d.update(still ? performance.now() / 1000 : t, cam); if (train) { const far = Math.hypot(cam.position.x - at[0], cam.position.z - at[1]) > at[2] - 25; train.visible = !far; if (!still && !far) train.userData.follow(cam); } } },
     applyColors(col, k) { night = k; for (const { c } of crowds) { c.applyColors(col, k); c.setFill(0.02 * k, 0.016 * k, 0.013 * k); } },
   };
   return api;
 }
-export async function build() {
+export function build() { const g = new Group(); row().then((p) => g.add(p)); return g; }   // (the people arrive a moment later)
+async function row() {
   const { makePeople } = await import('../../../lib/people.js'), R = rng(3), L = ['m', 'o', 'w', 'm', 'b', 'w'].map((k, i) => one(R, k, { x: i * 0.9 - 2.25, y: 0, z: 0, rot: 0, pose: 'stand' }));
   const c = makePeople({ palette: PALETTE, seed: 5, points: L.map((e) => e.p) }), m = hideMat(); m.side = DoubleSide; c.group.add(attire(c.people, L.map((e) => e.w), m).group); return c.group;
 }

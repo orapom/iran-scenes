@@ -71,7 +71,7 @@ whole, and the ruin field gives way to the walled city: streets, houses, gardens
   too neat; the street floor too even.
 - Temple of Anahita (pass 4): terrain cut round the stair coarse, rubble neck boxy, blocks too regular; wall tops not walkable.
 - Palace (pass 5): joints and hollows not as dark as in f110; wall faces too plane; the stucco under the small shelter missing; complete outer walls and dome plain for want of evidence; beyond ~400 m the plain still far too dark (landscape).
-- Complete city (pass 4): houses, gardens, the rows' fronts, the goods, the well, the animals and who stands where are assumed; faces, hands and hair look doll-like from 1-2 m; the animals move their heads and tails but do not walk; walkers only on the two main streets; houses farther than ~95 m from the viewpoint keep plain fronts until one comes near; the three far gates cannot be reached.
+- Complete city (pass 5): houses, shops, gardens, fronts, goods, roofs, household things, animals and who stands where are assumed; faces and hands look doll-like from 1-2 m; walkers and led donkeys only on the two main streets, the square's animals stay in their places; nobody indoors; garden walls bare; the three far gates cannot be reached.
 - The king's statue is conjectural (NOTES.md, "The king's statue"): only its pedestal is known; from the opening view the S column hides it.
 - Night: the columns are lost against the mountain, especially on the phone (outside review, medium confidence).
 - Frame time well over the 6 ms budget (below).
@@ -98,6 +98,7 @@ processes:
   hall 22.2 / 16.1 ms today (~6 ms of it the palace, up from ~5), 9.7 / 13.2 ms complete; single runs of the set view 15-66 ms, phone 8-21 ms; start-up 2.1-2.9 s in most runs.
 - Complete city pass 1 (22 Dec, load average 23-70): the city shown and hidden in turn at 2560×1600, set view: today 17.6 / 13.9 ms, complete 17.1 / 13.9 ms (lowest 12.3 / 10.9); phone 13-18 ms;
   start-up 2.5-3.5 s, the complete city ~0.1 s of it. Setting out to walk builds the near houses and the grid: ~0.6 s.
+- Complete city pass 5 (22 Dec, load average 49-60): GPU time of the set view, complete, least of 40 frames, old and new build in turn, three runs each: 12.9-14.4 ms before, 12.0-14.8 ms after; start-up 2.3-3.3 s.
 - Complete city pass 4 (22 Dec, load average 20-43): GPU time of the set view, complete, least of 40 frames 10.8 ms before, 11.6 ms after; start-up 2.1-2.8 s.
 - Complete city pass 3 (22 Dec, load average 62-80, so high): GPU time of the set view, complete, with the people and animals shown and hidden in turn (30 frames each): least 16.7 / 14.5 ms, median 26.3 / 22.7 ms;
   start-up 3.9-5.3 s on the desktop view.

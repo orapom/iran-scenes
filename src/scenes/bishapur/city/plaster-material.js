@@ -23,7 +23,7 @@ export function townPlaster(detail, noise) {
         vec4 n1 = texture2D(uNse, wq * 0.11), n2 = texture2D(uNse, wq * 0.31 + 0.37), n3 = texture2D(uNse, vec2(wq.x * 0.05, vH * 0.012) + 0.61);
         // where the coat has worn thin the rubble shows through it, softly, low on the wall; never a cut-out patch
         float k = n1.r * 0.7 + n2.r * 0.35 + 0.13 * (1.0 - smoothstep(0.1, 1.3, vH));
-        bare = smoothstep(0.66, 0.86, k) * wl * step(-0.5, vH) * 0.7;
+        bare = smoothstep(0.66, 0.86, k) * wl * step(-0.5, vH) * step(vH, 20.0) * 0.7;   // (above 20: wood, clay, cloth: Geo.raw)
         vec3 rub = texture2D(uRub, vec2(s, vH) / ${RUBBLE_TILE.toFixed(2)}).rgb; rub = vec3(dot(rub, vec3(0.34)));
         float foot = (1.0 - smoothstep(0.0, 0.85, vH - (n2.r - 0.3) * 1.1)) * wl, run = smoothstep(0.5, 0.75, n3.g) * smoothstep(1.6, 3.6, vH) * wl;
         // one family of tints: the trowelled coats differ in lightness by broad soft patches, hardly in hue
@@ -38,7 +38,7 @@ export function townPlaster(detail, noise) {
           l = dot(reflectedLight.directDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, l * al * hue, 0.97); reflectedLight.directSpecular *= 0.2; reflectedLight.indirectSpecular *= 0.2; }
         if (uLampOn > 0.01) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.5, 0.19) * (0.27 * uLampOn * lampLight(vTP, normalize(mix(normalize(vTN), nWd, 0.25))));   // the oil lamps (lamplight.js)`);
   };
-  m.customProgramCacheKey = () => 'bsp-town-plaster-11';
+  m.customProgramCacheKey = () => 'bsp-town-plaster-12';
   return m;
 }
-export function build() { return townPlaster(stoneDetail(512), noiseTex(512)); }
+export function build() { return townPlaster(stoneDetail(256, 0), noiseTex(512)); }

@@ -173,6 +173,8 @@ Complete state only (pass 3). What stands where is made up (D).
   hair takes its form from the king's statue (b065, b092), shorter and plainer (D); caps, colours and who wears what are D. Boots are shown as plain shoes. No woman in the scene wears the veil.
 - **Well and trough, cloth over the parapets, dyed awnings, mats on the roofs, pack animals, straw and dung, oil lamps on brackets:** D; nothing of the kind has been published from the square.
 - **House fronts** (rounded corners, benches or plinths, shallow piers, a frame round the door): D.
+- **Arched niches along the street walls** (pass 5): the form, side by side with round heads and a sill above the foot, from the wall in b057 (C); on ordinary houses D; depth 0.2 m, width 0.7-0.9 m D.
+- **Shops on the main streets, awnings, roof goods, household things, loads carried, led donkeys, worn tracks in the street** (pass 5): D; no source read here describes them for Bishapur.
 
 ## The king's statue
 Complete state only. **Conjectural:** that a statue of the king stood between the columns is known from the inscription (Iran Gazetteer, A); nothing of it was found, and no source read here

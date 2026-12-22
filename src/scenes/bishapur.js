@@ -72,7 +72,7 @@ function build(ctx) {
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
-  const townM = whole ? townPlaster(stone, noise) : null;
+  const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null;
   const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -280], [470, -420], [330, -420], [140, -230]];
   const CITY = whole ? completeCity(townM, leaf, BOUNDS, ctx.STILL) : city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
   const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
