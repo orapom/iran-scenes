@@ -14,7 +14,7 @@ export const meta = {
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 3.7, d: 0.1, h: 2.2 },
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#the-mosque', 'reference photos ap-mosque-1, ap-mosque-2 (SOURCES.md)'],
-  budget: { tris: 0, textures: 4 },
+  budget: { tris: 12, textures: 4 },
 };
 // the panel round an arch of the court side, in metres: its width, and its foot and head measured from the arch
 export const PANEL = { w: MASJED.w + 0.24, y0: MASJED.spring - 0.3, h: MASJED.apex - MASJED.spring + 0.62 };

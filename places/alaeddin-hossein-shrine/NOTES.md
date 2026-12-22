@@ -96,6 +96,7 @@ two mirrored entrance ways: 1338 solar (1959), same article.
 | 40 | Floor; steps | 0.85 m over the court; five before the middle arch | C | ap-mosque-2, mh-14 |
 | 41 | Doors | three latticed leaves about 2.6 m high in each arch, a fan of wooden stars over them | C | ap-mosque-1 |
 | 42 | North wall | pale render, small pointed windows; their number D | C, D | mh-12, ap-mosque-2 |
+| 42a | Tile of the court side | outer arches: white scrolls on deep blue, a pale medallion in each corner (its words not legible: ornament); middle arch: rings and four-lobed stars on pale blue; dark flowered border | C | ap-mosque-1, ap-mosque-2 |
 | 43 | South wall | blind brick arches with a smaller arched window in each | C, D | bl07 |
 
 ## The seminary
@@ -103,6 +104,9 @@ two mirrored entrance ways: 1338 solar (1959), same article.
 |---|---|---|---|---|
 | 44 | Wall to the court | brick, 5.6 m, blind arches about 3.4 m apart; two glazed arches at 1.9 m up, a stair of about 11 risers before them | C | mh-16, measured against the man standing at the wall |
 | 45 | Garden court | tiled spandrels, brick piers, plaster vaults with a drawn net, red-brown dado, a green window over each door, a long blue pool | C | ap-seminary-1, ap-seminary-2; its outline from the satellite picture (B) |
+| 45a | Garden | a great dark broadleaf tree beside the pool, orange-like evergreens and dense shrubs, a round clipped bush, a vine on a trellis of pale pipes, stone blocks; places of the plants D | C, D | ap-seminary-1, ap-seminary-2 |
+| 45b | Corners over the arches | by turns a dark fret of lozenges in white on turquoise, and pale turquoise lozenges with nine dark ones in each corner | C | ap-seminary-1 |
+| 45c | Night lamps | a bulb in each vault, a floodlight on an arm at the roof's edge: seen by day; how they shine is judged (D) | C, D | ap-seminary-1 |
 | 46 | Way in | from the shrine's court by three steps; up or down is not said: built upward (D) | A, D | a Persian guide page (hamgardi.com, place 3510) and other Persian articles |
 | 47 | History | first building about 450 years old, of the shrine; bought and restored as a seminary in 1302 AH | A | caption of ap-seminary-1 |
 
@@ -147,6 +151,23 @@ under the dome, the band in the south hall, the names in the zarih's gilt flower
 are legible in bl17, but they are on a cloth hung for a season), the framed prayers.
 Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome,
 sura 76 by one source and sura 73 by another: neither is legible on any photo found, so nothing is written there.
+
+## Written descriptions
+**Seen by the writer, 1816** (Buckingham, 1830, vol. 2, pp. 31-32; the building of that time, before the earthquake that broke the dome):
+- as large and lofty as the tomb of Shah Mir Hamza and much better kept; «the finest in Shiraz» in building and decoration, though neglected;
+- the tomb in a large frame like a sanctuary, of finely worked brass cage-work, with silver vessels on it as offerings and a Quran; a bright canopy over it;
+- carpets of Yazd with a blue ground, white Arabic letters round the border;
+- a dado of dark, clouded marble, in places reddish and speckled with white like porphyry; columns and corner pilasters fluted in spirals, with carved capitals;
+- the dome's inside and the walls decorated with flowers, square writing worked in among them; many windows of coloured glass, much of it broken;
+- a small outer porch with an old tomb of the porphyry-like stone; before the door a rude stone lion on a wrestler's grave; many pilgrims.
+
+So in 1816 there was **no mirror work** on its walls (he names none; our inference), and it had coloured windows: the mirror is later (1309 solar by one source).
+**Seen by the artist, about 1314 AH / 1896** (tx-forsat-1314): the front already had two storeys of arches in tall bays with pilasters and a stone foot; the dome was
+pear-shaped on a tall drum with small arches; **no minarets**; lower arcades on both sides of the court, trees, gravestones before the front. The minarets are therefore younger (our inference).
+**Reported by others** (article on Balakaft, note 7): Shadd al-Izar and Hazar Mazar tell of a garden of an emir called Qutlugh, a light seen there and a dome he had built;
+it fell to ruin and was rebuilt and enlarged under the Safavids. The dome paid for by Moshir al-Molk is dated 1304 AH there; it stood about fifty years
+and was replaced on a metal frame with the same tile pattern (the note prints 1329 AH; by the other sources this is 1329 solar, 1950).
+None of these texts describes the north hall, the mosque's inside or the clock tower (all younger): nothing was built from them, and today's scene is unchanged by them.
 
 ## Dates
 - The chronogram «خیر باقی» counts 810 + 113 = 923 AH (1517). This settles 923, and explains the 810 AH that some

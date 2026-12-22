@@ -11,7 +11,7 @@ import { shared } from './context.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/garden-light', name: { fa: 'نور شب باغچهٔ مدرسه', en: "The night light of the seminary's garden" },
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
-  size: { w: 1, d: 1, h: 0 }, sources: ['reference photos ap-seminary-1, ap-seminary-2 (SOURCES.md)'], budget: { tris: 0, textures: 0 },
+  size: { w: 1, d: 1, h: 0 }, sources: ['reference photos ap-seminary-1, ap-seminary-2 (SOURCES.md)'], budget: { tris: 12, textures: 0 },
 };
 const [CX0, CX1, CZ0, CZ1] = WEST.court, Y = RANGE.court;
 export const BAYS = { long: 5, short: 3 };

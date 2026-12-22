@@ -9,7 +9,7 @@ export const meta = {
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 1, d: 1, h: 0 },
   sources: ['reference photos ap-seminary-1, mh-16, ap-library, ap-manuscripts (SOURCES.md)'],
-  budget: { tris: 0, textures: 3 },
+  budget: { tris: 12, textures: 3 },
 };
 export function netPlaster() { const N = 512, [c, g] = canvas(N, N), q = N / 6; g.fillStyle = '#ddcfa4'; g.fillRect(0, 0, N, N); for (let j = 0; j <= 12; j++) for (let i = 0; i <= 6; i++) { const x = i * q + (j % 2 ? q / 2 : 0), y = j * q / 2, loz = (r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); }; g.strokeStyle = 'rgba(112,84,54,0.85)'; g.lineWidth = 4; loz(q / 2); g.stroke(); g.fillStyle = (i + (j >> 1)) % 3 ? 'rgba(112,84,54,0.6)' : 'rgba(74,62,56,0.85)'; loz(q * 0.2); g.fill(); g.lineWidth = 2; loz(q * 0.33); g.stroke(); } return tex(c); }
 // the corners over the garden's arches, by turns (ap-seminary-1): a fret of dark lozenges in white on turquoise, one repeat 0.42 m;

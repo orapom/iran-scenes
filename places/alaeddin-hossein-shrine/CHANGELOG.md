@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3 closed: written descriptions, calm frame times
+- **Written descriptions:** an eyewitness account of 1816, read in the original; a drawing of about 1896; two Persian articles that report the older books
+  (NOTES.md "Written descriptions", SOURCES.md; history in README). They describe earlier states: no mirror work in 1816, no minarets in 1896. None describes the
+  north hall, the mosque's inside or the tower, so those stay bare envelopes (grade D). Asar-e Ajam, Farsnameh-ye Naseri and Hazar Mazar themselves were not found as readable texts.
+- **Frame times on a calm machine** (README): chip's least time under 6 ms in every view, page start 1.0-1.2 s; the whole frame is over the 6 ms aim in the
+  opening view (9.8 by day), the court and the tomb. This was before the mended rooms; not measured calm after them.
+- **Reviews acted on:** all orchestrator files; the only point still open is speed (aim 6 ms for the whole frame). **Codex:** the review of 16:58; not run again.
+- **Left for pass 4 and 5:** open rows of PARTS.md (31 medallions, the panels' names, each tile field's own drawing, zarih relief), the whole frame under 6 ms, praying groups.
+
 ## 2026-12-22: pass 3, the rooms mended after the orchestrator's review
 - **Reviewed by:** the orchestrator (`reviews/2026-12-22-pass3-rooms-orchestrator.md`, twelve points) and the builder beside ap-mosque-1/2, ap-seminary-1/2,
   ap-library, ap-manuscripts, ap-museum, mh-16. **Codex:** `reviews/2026-12-22-after-codex-points-codex.md`; not run again after these changes.

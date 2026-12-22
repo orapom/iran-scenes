@@ -9,7 +9,7 @@ import { canvas } from './sheets.js';
 export const meta = {
   id: 'alaeddin-hossein-shrine/books-sheet', name: { fa: 'عطف کتاب‌ها', en: 'The backs of the books' },
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
-  size: { w: 1.1, d: 0, h: 1.2 }, sources: ['reference photos ap-library, ap-manuscripts (SOURCES.md)'], budget: { tris: 0, textures: 1 },
+  size: { w: 1.1, d: 0, h: 1.2 }, sources: ['reference photos ap-library, ap-manuscripts (SOURCES.md)'], budget: { tris: 12, textures: 1 },
 };
 const COLS = ['#2f5d8a', '#2c6a4a', '#d9d3c1', '#8a3a30', '#c9b27a', '#1f3f6a', '#4f8a92', '#e4dfd0', '#3c3a40', '#7c8f52', '#a8823c', '#5b2f3a', '#b9c4c2', '#22485a'];
 let KEPT = null;

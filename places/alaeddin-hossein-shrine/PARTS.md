@@ -8,7 +8,7 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Front inscription panels | outside | c2017-1 (texts read) | yes | three texts | letters larger and thicker | letter style: real thuluth interlaces its two lines (c2017-1) |
 | Great iwan, gold doors | ground | bl09, nd25, ts03, bl11 (C) | yes, doors open | whole | two-stage ribbed vault, star-tile strips, kilim behind the open doors; pass 3: vault cells in relief, brick return, long crystal chandelier | side strips' exact girih (ts03); the hood's own ribs (nd25) |
 | Front porch | ground | bl14, ls27, bl09 (C, D) | yes | walls, vault | rebuilt: two bays, sun vaults, cross arch, medallion wall, carpets | its own medallions one by one (bl14) |
-| Upper galleries | upper | c2017-1, c2018, mh-04, mh-12 (C) | yes, walked | four | an inner arch in each, green light falling off; pass 3: real bays joined by an arch, outer windows, floors, day shade deepening inward | what the inner side arch opens to (c2018); furniture |
+| Upper galleries | upper | c2017-1, c2018, mh-04, mh-12 (C) | yes, walked | four | an inner arch in each, green light falling off; pass 3: real bays joined by an arch, outer windows, floors, day shade deepening inward; daylight and lamp light inside | what the inner side arch opens to (c2018); furniture |
 | Stairs to the galleries and roof (two) | ground to roof | only their lower doors, c2017-1 (D) | yes, walked | - | pass 3: envelope | everything but the doors |
 | East face | outside | c2017-4, bl18 (C) | yes | whole | its iwan opens into the portico | band text; iwan's hood net (c2017-4) |
 | West face | outside | ts01, bl20 (C, D) | yes, mirrored | whole | its iwan opens into the portico | lower half not on a photo |
@@ -26,14 +26,14 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Side porticos (east, west) | ground | bl14, ls27 (C) | yes | - | whole, a shoe desk in both (seen in one) | wall medallions one by one; the offices behind the glass screens |
 | Kilim curtain, partitions, bookcases, stands, screens | ground | ls29, ls30, fk0, rf00, nd18 (C) | yes | - | first set | clock panel, notice frames, chairs |
 | Basement or crypt | - | nothing found | no | - | - | not added |
-| Mosque, outside | outside | mh-05, ap-mosque-1, ap-mosque-2, mh-12, bl07 (C); east wall D | yes | whole | pass 3: built anew: three arches, not four, latticed doors, steps, rendered north wall, blind arches to the south | each spandrel's own tile; east wall (no photo) |
+| Mosque, outside | outside | mh-05, ap-mosque-1, ap-mosque-2, mh-12, bl07 (C); east wall D | yes | whole | pass 3: built anew: three arches, not four, latticed doors, steps, rendered north wall, blind arches to the south | spandrels, walnut leaves and fans after ap-mosque-1; the medallions' words (not legible); east wall (no photo) |
 | Mosque, inside | ground | nothing found in three searches (D) | envelope only | - | pass 3: bare walls, real doors and windows | everything inside it |
 | Clock tower | outside | bl07, nd17, nd20, c2017-3 (C) | yes | whole | cream render, dark tile frames, sign box; pass 3: open arches with pierced green screens, two tiles by turns, black clocks, louvred room, the board with its words (c2017-3) | dial's exact time marks |
 | Clock tower, inside | ground | nothing found (D); its door mh-16 | envelope only | - | pass 3: the base's room, the hollow shaft | floors and stair, if any |
-| Seminary, court and garden | ground | ap-seminary-1, ap-seminary-2, mh-16 (C); satellite (B) | yes, walked | whole | pass 3: built anew: tiled bays, pool, beds, way in by three steps, the wall to the court with its stair | the chamfered corner with its tile panel (ap-seminary-1); number of bays; three outer walls |
+| Seminary, court and garden | ground | ap-seminary-1, ap-seminary-2, mh-16 (C); satellite (B) | yes, walked | whole | pass 3: built anew: tiled bays, pool with water, trees, shrubs, vine on its trellis, both tile patterns, curtained doors, lamps; way in by three steps, the wall to the court with its stair | the chamfered corner with its tile panel (ap-seminary-1); number of bays; three outer walls |
 | Seminary, cells | ground | nothing found | no | - | - | shut doors |
-| Library, manuscripts | raised ground | ap-library, ap-manuscripts (C; place D) | yes, walked | - | pass 3: whole | reading room, true size |
-| Museum | raised ground | ap-museum (C; place D) | yes, walked | - | pass 3: whole | each object; framed pieces on its walls |
+| Library, manuscripts | raised ground | ap-library, ap-manuscripts (C; place D) | yes, walked | - | pass 3: whole; books of many heights | reading room, true size |
+| Museum | raised ground | ap-museum (C; place D) | yes, walked | - | pass 3: whole; glass with edges and reflections | each object; framed pieces on its walls |
 | Observatory, tile workshop | - | ap-observatory, ap-workshop | no | - | - | where they stand is not known |
 | East building | outside | satellite (B, D) | envelope | walls | - | everything but its outline |
 | Roofs | roof | satellite, nd20 (B, D) | yes | flats, ducts | - | pass 3: walked, by the hatch of the east stair; open: the plant of ap-air-052 |

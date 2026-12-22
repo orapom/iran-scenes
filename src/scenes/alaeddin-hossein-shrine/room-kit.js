@@ -12,7 +12,7 @@ export const meta = {
   kind: 'material', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 1, d: 1, h: 0 },
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#the-other-rooms'],
-  budget: { tris: 0, textures: 5 },
+  budget: { tris: 12, textures: 5 },
 };
 const GLSL = `{ vec3 rn = normalize(cross(dFdx(vRoom), dFdy(vRoom))); vec3 e = uAmb * mix(vec3(0.86, 0.93, 1.0), vec3(1.0, 0.86, 0.66) * 0.55, uDark);
   for (int i = 0; i < 6; i++) { vec3 d = uWin[i].xyz - vRoom; float q = dot(d, d); e += vec3(0.92, 0.97, 1.0) * (1.0 - uDark) * uWin[i].w * (0.45 + 0.55 * abs(dot(normalize(d), rn))) / (1.0 + q * 0.11); }

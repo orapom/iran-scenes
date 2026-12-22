@@ -112,6 +112,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | hm-07.jpg | https://hamgardi.com/fa/Place/3510-آستانه-سید-علا-الدین-حسین-ع | https://cdn.hamgardi.com/Images/Place/20150620111/400_300/Hamgardi_5237wc7b3E3.jpg | unknown, look only | portico end: wooden partition and door with a coloured fan light | 2026-12-22 |
 | gg-19.jpg | https://gardeshgari724.com/attractions/آرامگاه-سید-علاالدین/2345 | https://gardeshgari724.com/upload/post/2019/05/0_66667_600x0_3aad7dcf6c14c6751b0b0790e4d9ad0f.webp | unknown, look only | mirrored ceiling with framed mirrors (which room is not said; may be another shrine) | 2026-12-22 |
 | mo-00.jpg | https://www.moroornews.com/بخش-اجتماعی-5/175730-عکس-حرم-مطهر-سیدعلاالدین-حسینی-در-شیراز | https://static2.moroornews.com/thumbnail/HwQkHJxRS8vt/xlfpMnUYNjY9RplKlB1v-7VDlDNok67sNYsM9DG4ow7gebhqU0RaQrsYDO4kzUHM5XV20EGm2s_acWujDJnTqwcgO4CyCRGySJhito6FFLU7ws4FHV-05lpbBYiGAAB8/%D8%B4%DB%8C%D8%B1%D8%A7%D8%B2.jpg | unknown, look only | view from the south arm to the zarih, two chandeliers | 2026-12-22 |
+| tx-forsat-1314.jpg | https://jors-sj.com/article-1-64-fa.pdf (page 5, figure 3) | https://jors-sj.com/article-1-64-fa.pdf | plate of Asar-e Ajam (about 1314 AH), reprinted in an article of 2025; look only | drawing of the shrine about 1896 from a front corner: a pear-shaped dome on a tall drum, two storeys of arches, pilasters, stone foot, lower arcades on both sides, trees, gravestones; no minarets | 2026-12-22 |
 
 ## Other sources
 | Source | URL | What it gave |
@@ -128,4 +129,9 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Article on the shrine and the Khan school, Persian | http://www.iranboom.ir/gardesh-gari/12328-astane-madrese-shiraz.html | who rebuilt the dome, the poems round the zarih, the mirror work of the entrances (1338 solar) and of the new halls |
 | Qibla from Shiraz | worked out on the sphere from 29.605 N 52.549 E to 21.4225 N 39.8262 E | compass 237.4, for people at prayer |
 | The shrine's own short film with captions (a video site) | https://www.aparat.com/v/gdq82w6 | published heights of tower and dome, where museum, library and seminary are |
+| J. S. Buckingham, *Travels in Assyria, Media and Persia*, 2nd ed., London 1830, vol. 2, pp. 31-32 (visit of 1816; public domain) | https://archive.org/details/travelsinassyria02buckuoft | eyewitness account of the inside: NOTES.md, "Written descriptions" |
+| G. N. Curzon, *Persia and the Persian Question*, London 1892, vol. 2, p. 102 (public domain) | https://archive.org/details/india.history.resource.84882 | names the tomb and repeats Buckingham's judgment; nothing seen by the writer himself |
+| Article on the Balakaft quarter, 2025 (Maktab-e Ehya 3/8, pp. 20-27, notes 7 and 8), Persian | https://jors-sj.com/article-1-64-fa.pdf | reports of older books on the tomb (Shadd al-Izar, Hazar Mazar, Asar-e Ajam p. 759), the dome's renewals, a plan of the quarter, the drawing above |
+| Article on the reports of the burial, 2020 (Farhang-e Razavi 8/4, pp. 37-58), Persian | https://ensani.ir/fa/article/download/452772 | archaeologists date the tomb to the 10th century AH; the older stories compared |
+| Looked for and not found as a readable text: Asar-e Ajam, Farsnameh-ye Naseri, Hazar Mazar, the survey of the buildings of the Shiraz plain | - | known here only through the two articles and iranboom.ir |
 | The shrine's own site | https://alaeddinhosein.ir/ | did not answer from here; no copy of its pictures in the web archive |
