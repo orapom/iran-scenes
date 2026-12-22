@@ -1,4 +1,4 @@
-// The half-vault over an iwan's recess as the gold iwan of the Azadi court and the new courts have it (photos itto
+// The half-vault over an iwan's recess as the gold iwan of the Azadi court and the new courts have it (photos
 // emam-reza-holy-shrine-mashad-2020, jom5): a smooth curved shell that starts from the front arch, crossed by ribs that
 // make a star round a sunburst crown, with a flat upright field left at the back wall.
 import { BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, SRGBColorSpace } from 'three';
@@ -25,7 +25,7 @@ export function starHood({ W, D, st, sp, rise, n = 10, span = 5 }) {
   band((s) => [0.02 + s * (PI - 0.04), crown], 32);
   // small star medallions in the fields between the ribs
   const MP = [], MU = []; for (const [t, k, r] of [[0.5, 5, 0.3], [0.74, 6, 0.26]]) for (let i = 0; i < k; i++) { const th = (i + 0.5) / k * PI, c = S(th, t, 0.05), R = r * W / 9; if (c.flat) continue; const e = S(th + 0.02, t, 0.05), f = S(th, t + 0.02, 0.05), A = e.map((v, j) => v - c[j]), F = f.map((v, j) => v - c[j]), a = Math.hypot(...A), b = Math.hypot(...F), at = (q) => { const s = R * (q % 2 ? 0.74 : 1), an = q * PI / 8; return c.map((v, j) => v + A[j] / a * Math.cos(an) * s + F[j] / b * Math.sin(an) * s); }; for (let q = 0; q < 16; q++) { MP.push(...c.slice(0, 3), ...at(q).slice(0, 3), ...at(q + 1).slice(0, 3)); MU.push(0.5, 0.5, 0.5 + Math.cos(q * PI / 8) * 0.2, 0.5 + Math.sin(q * PI / 8) * 0.2, 0.5 + Math.cos((q + 1) * PI / 8) * 0.2, 0.5 + Math.sin((q + 1) * PI / 8) * 0.2); } }
-  // the lapis medallion and its pendant on the flat field of the gold iwan (photo itto 2020)
+  // the lapis medallion and its pendant on the flat field of the gold iwan (photo emam-reza-2020)
   const TP = [], TU = [], rise0 = Y(0) - st, lobe = (y, a, b) => { for (let q = 0; q < 24; q++) for (const k of [null, q, q + 1]) { const t = (k ?? 0) * PI / 12, r = k === null ? 0 : 1 + 0.12 * Math.cos(t * 8); TP.push(Math.cos(t) * a * r, y + Math.sin(t) * b * r, -D + 0.04); TU.push(0.5 + Math.cos(t) * r * (k === null ? 0 : 0.2), 0.5 + Math.sin(t) * r * (k === null ? 0 : 0.2)); } };
   lobe(st + rise0 * 0.36, W * 0.115, W * 0.085); lobe(st + rise0 * 0.36 - W * 0.125, W * 0.07, W * 0.03);
   return { toranj: geo(TP, TU), skin, sun, ribs: geo(RP, RU), stars: geo(MP, MU) };
@@ -34,7 +34,7 @@ export function starHood({ W, D, st, sp, rise, n = 10, span = 5 }) {
 export function sunMaterial(K, gold) {
   return K.memo('sun-' + !!gold, () => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'), [ground, ray, dark, pale] = gold ? ['#d9a441', '#f3cf7c', '#26336b', '#f7e6b8'] : ['#24386f', '#2f8fa6', '#1a2857', '#e4c98a']; g.fillStyle = ground; g.fillRect(0, 0, 512, 512); g.translate(256, 256);
     for (let i = 0; i < 32; i++) { g.save(); g.rotate(i * PI / 16); g.fillStyle = i % 2 ? ray : dark; g.beginPath(); g.moveTo(108, 0); g.lineTo(180, -15); g.lineTo(244, 0); g.lineTo(180, 15); g.fill(); g.strokeStyle = pale; g.lineWidth = 3; g.stroke(); g.restore(); }
-    g.fillStyle = dark; g.beginPath(); g.arc(0, 0, 104, 0, 7); g.fill(); g.strokeStyle = pale; g.lineWidth = 6; g.stroke(); for (let i = 0; i < 12; i++) { g.save(); g.rotate(i * PI / 6); g.fillStyle = i % 2 ? pale : ray; g.beginPath(); g.ellipse(58, 0, 30, 10, 0, 0, 7); g.fill(); g.restore(); } g.fillStyle = pale; g.beginPath(); g.arc(0, 0, 18, 0, 7); g.fill();
+    g.fillStyle = dark; g.beginPath(); g.arc(0, 0, 104, 0, 7); g.fill(); g.strokeStyle = pale; g.lineWidth = 6; g.stroke(); for (const [n, r, l, b] of [[24, 84, 13, 5], [16, 58, 13, 7], [8, 30, 11, 6]]) for (let i = 0; i < n; i++) { g.save(); g.rotate(i * PI * 2 / n); g.fillStyle = i % 2 ? pale : ray; g.beginPath(); g.ellipse(r, 0, l, b, 0, 0, 7); g.fill(); g.restore(); } g.fillStyle = pale; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill();
     const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return K.lit(new MeshStandardMaterial({ map: t, roughness: 0.38, metalness: gold ? 0.35 : 0, envMap: K.S.env.room, envMapIntensity: 0.6, side: DoubleSide }), 0.5); });
 }
 export function build(ctx) { const K = mats(ctx), G = new Group(), s = starHood({ W: 9, D: 5.5, st: 7.4, sp: 8.6, rise: 4 }); G.add(new Mesh(s.skin, new MeshStandardMaterial({ map: K.hoodTile('pale'), vertexColors: true, side: DoubleSide })), new Mesh(s.sun, sunMaterial(K)), new Mesh(s.stars, sunMaterial(K)), new Mesh(s.ribs, ribMaterial(K))); G.name = meta.id; return G; }

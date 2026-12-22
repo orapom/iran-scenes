@@ -10,7 +10,7 @@ import { roofLamps } from './roof-lamps.js';
 import { ribMaterial } from './ribs.js';
 import { minaretInto } from './tower.js';
 import { sheet } from './pishtaq.js';
-import { goldSheet } from './gold-recess.js';
+import { goldSheet, vaultTex } from './gold-recess.js';
 import { recessSheet } from './recess.js';
 import { archPts, persianArch, rectPts } from '../paint.js';
 export const meta = {
@@ -34,8 +34,9 @@ export function iwan(ctx, I) {
   // the gold iwan and the new courts' have a ribbed half-vault (photos), the others stalactites
   const star = look === 'gold' || look === 'pale' ? starHood({ W: aw, D: rd + F - 0.1, st, sp, rise: rise + 0.02 }) : null; if (star) { const put = (g) => g.translate(0, 0, F - 0.05), gold = look === 'gold'; B.add(ribMaterial(K, gold), put(star.ribs)); B.add(sunMaterial(K, gold), put(star.sun), put(star.stars)); if (gold) B.add(sunMaterial(K, gold), put(star.toranj)); }
   const hood = star ? star.skin : muqarnasHood({ W: aw, D: rd + F - 0.1, zs: sp, zt: apex + 0.02, start: st, tiers: Math.max(5, Math.round((apex - st) / 0.85)), cell: Math.max(0.8, aw / 11) }); hood.translate(0, 0, F - 0.05);
-  const hm = K['hood-' + look] ||= look === 'gold' ? Object.assign(K.goldIn.clone(), { vertexColors: true, side: 2 }) : K.lit(new MeshStandardMaterial({ map: K.hoodTile(look), roughness: 0.45, vertexColors: true, side: 2 }), 0.55);
-  if (!star) { const P = hood.attributes.position, U = hood.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i) * 0.7) / 1.6, (P.getY(i) + P.getZ(i) * 0.4) / 1.6); }
+  const hm = K['hood-' + look] ||= look === 'gold' ? Object.assign(K.goldIn.clone(), { map: vaultTex(K), vertexColors: true, side: 2 }) : K.lit(new MeshStandardMaterial({ map: K.hoodTile(look), roughness: 0.45, vertexColors: true, side: 2 }), 0.4);
+  if (!star) { const C = hood.attributes.color; for (let i = 0; i < C.array.length; i++) C.array[i] = C.array[i] ** 2.2;   // deeper shade between the tiers
+    const P = hood.attributes.position, U = hood.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i) * 0.7) / 1.6, (P.getY(i) + P.getZ(i) * 0.4) / 1.6); }
   G.userData.hood = [hood, hm];
   // the way through: jambs, ceiling, floor lamps' light on plain plaster, and a framed arch on the far side
   if (open) {

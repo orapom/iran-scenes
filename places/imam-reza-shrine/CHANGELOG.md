@@ -4,6 +4,19 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 11 (short)
+- **Changed, from the Codex reviews of passes 9 and 10:** the golden minaret's gallery is open between its posts, with a
+  lattice core, a ribbed teal ceiling and a fringe of drops (c1, c7); the Azadi gold iwan has four graduated niches up
+  each side, and its half-vault chased scrolls and finer rosettes (emam-reza-2020); deeper shade between the tiers of
+  the other iwans' stalactites; the Jomhouri fountain's pool pale green and rippled, its bell jets clear sheets, its
+  tall jet narrower (jom0).
+- **Checked, not changed:** Codex asks again for a more pointed gold dome; its profile is measured on c2 and already
+  a little more pointed than that photo gives.
+- **Reviewed by:** Codex (`reviews/2026-12-22-whole-pass10-codex.md`), before these changes.
+- **Left, from that review:** mirror work still reads as wallpaper in the great halls; tile fields repeat; night light
+  too even; roofs and city too regular from the air (and that view is still over the frame budget); seams and veins on
+  the Quds pavilion; more relief on the zarih.
+
 ## 2026-12-22: pass 10 (short)
 - **Changed, from the Codex review of pass 9:** the tiled iwans' rear walls are no longer small arcades: a dado, panels
   round rosettes, a framed door, a band, and an upper storey that differs from court to court (`kit/recess.js`); the

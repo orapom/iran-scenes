@@ -1,5 +1,5 @@
 // The gold minaret standing on the iwan block: a gilded shaft, one blue-grey inscription ring, the stalactite corbel
-// in two tiers of pendants under the balcony, the twelve-sided gilded parapet, the gallery's blue lattice glazing (lit
+// in two tiers of pendants under the balcony, the twelve-sided gilded parapet, the open gallery round a core of blue lattice (lit
 // white by night), the flared brim, the upper shaft with its cap and the finial of six stacked balls; strings of lamps
 // hang from the finial to the brim and from the brim down to the roof.
 import {
@@ -63,6 +63,7 @@ export function build(ctx) {
     for (let k = 0; k < 12; k++) { const t = k / 12 * Math.PI * 2; const c = new CylinderGeometry(0.09, 0.09, yR - yG, 6); c.translate(Math.sin(t) * (rc - 0.06), (yG + yR) / 2, Math.cos(t) * (rc - 0.06)); parts.push(c.toNonIndexed()); }
     { const s = new CylinderGeometry(rc + 0.08, rc + 0.08, 0.12, 12); s.translate(0, yG + 0.06, 0); parts.push(s.toNonIndexed()); }
     parts.push(lathe([[rc - 0.1, yR], [rc + 0.22, yR + 0.1], [rc + 0.4, yR + 0.24], [rc + 0.45, yR + 0.36], [rc + 0.36, yR + 0.38], [rc + 0.05, yR + 0.34], [ru0 + 0.2, yS], [ru0, yS + 0.02]], 48).toNonIndexed());
+    for (let k = 0; k < 72; k++) { const t = (k + 0.5) / 72 * Math.PI * 2, c = new CylinderGeometry(0.06, 0.02, 0.2, 4); c.translate(Math.sin(t) * (rc + 0.12), yR, Math.cos(t) * (rc + 0.12)); parts.push(c.toNonIndexed()); }   // the fringe of drops under the brim (c7)
     // the upper shaft, its collar and the low round cap
     parts.push(lathe([[ru0, yS], [ru0 * 0.97, yS + 2.0], [ru1, yC], [ru1 + 0.1, yC + 0.05], [ru1 + 0.1, yC + 0.2], [ru1, yC + 0.25],
       [ru1 * 0.98, yC + 0.4], [ru1 * 0.86, yC + 0.65], [ru1 * 0.6, yC + 0.88], [ru1 * 0.3, yC + 0.98], [0, yC + 1.0]], 48).toNonIndexed());
@@ -86,17 +87,23 @@ export function build(ctx) {
     const par = new CylinderGeometry(rc, rc, yG - yP, 12, 1, true); par.rotateY(Math.PI / 12); par.translate(0, (yP + yG) / 2, 0);
     const balM = goldMaterial(U, { map: ptx, normalMap: null }, env, { key: 'gold-bal', rough: 0.18, flood: 1.4, floodY: new Vector3(30, 6, 0.4), env: 1.2 });
     const balMesh = new Mesh(par, balM); balMesh.position.set(x, 0, z); G.add(balMesh);
-    // the gallery's glazing: blue glass in a gilded diagonal lattice, set just inside the posts; lit white by night
+    // the gallery is open between its posts (c1, c7: the sky shows through its sides): inside, the shaft goes on up behind
+    // dark blue lattice, under a teal ceiling with radial ribs; lit white by night
     const gc = document.createElement('canvas'); gc.width = 128; gc.height = 128; const gq = gc.getContext('2d');
     gq.fillStyle = '#24465c'; gq.fillRect(0, 0, 128, 128);
     const gg = gq.createLinearGradient(0, 0, 0, 128); gg.addColorStop(0, 'rgba(110,160,190,0.35)'); gg.addColorStop(1, 'rgba(20,40,60,0.4)'); gq.fillStyle = gg; gq.fillRect(0, 0, 128, 128);
     gq.strokeStyle = '#d9b46a'; gq.lineWidth = 3; gq.beginPath(); for (let i = -128; i < 256; i += 32) { gq.moveTo(i, 0); gq.lineTo(i + 128, 128); gq.moveTo(i + 128, 0); gq.lineTo(i, 128); } gq.stroke();
     gq.lineWidth = 6; gq.strokeRect(0, 0, 128, 128);
     const gtx = new CanvasTexture(gc); gtx.colorSpace = SRGBColorSpace; gtx.wrapS = RepeatWrapping; gtx.repeat.set(12, 1); gtx.anisotropy = 8;
-    const glass = new CylinderGeometry(rc - 0.14, rc - 0.14, yR - yG - 0.12, 12, 1, true); glass.translate(0, (yG + 0.12 + yR) / 2, 0);
+    const rk = ru0 + 0.12, yF = yP + 0.25, glass = new CylinderGeometry(rk, rk, yR + 0.3 - yF, 24, 1, true); glass.translate(0, (yF + yR + 0.3) / 2, 0);
+    const cc = document.createElement('canvas'); cc.width = 32; cc.height = 4; const cq = cc.getContext('2d'); cq.fillStyle = '#3f7280'; cq.fillRect(0, 0, 32, 4); cq.fillStyle = '#1d3a48'; cq.fillRect(0, 0, 9, 4); cq.fillStyle = '#8fb3b4'; cq.fillRect(9, 0, 3, 4);
+    const ctx2 = new CanvasTexture(cc); ctx2.colorSpace = SRGBColorSpace; ctx2.wrapS = RepeatWrapping; ctx2.repeat.set(48, 1); ctx2.anisotropy = 8;
+    const ceilM = new MeshStandardMaterial({ map: ctx2, roughness: 0.6, side: DoubleSide, emissive: new Color(0xfff2d8), emissiveMap: ctx2, emissiveIntensity: 0 });
+    const ceil = new Mesh(new CylinderGeometry(rk, rc - 0.02, 0.26, 48, 1, true).translate(0, yR + 0.15, 0), ceilM), deck = new Mesh(new CylinderGeometry(rc - 0.03, rc - 0.03, 0.06, 12).translate(0, yF, 0), ceilM);
+    for (const o of [ceil, deck]) { o.position.set(x, 0, z); G.add(o); }
     const inM = new MeshStandardMaterial({ map: gtx, roughness: 0.15, metalness: 0.35, envMap: env.day, envMapIntensity: 0.9, emissive: new Color(0xfff2d8), emissiveMap: gtx, emissiveIntensity: 0 });
     const inMesh = new Mesh(glass, inM); inMesh.position.set(x, 0, z); G.add(inMesh);
-    G.userData.balcony = inM;
+    G.userData.balcony = inM; G.userData.ceiling = ceilM;
     // lamp strings: from the finial down to the brim's lip, and from the brim down the shaft to the iwan roof
     const pts = [], bulbs = [];
     const line = (a, b, sag, n, every) => { let prev = null; for (let k = 0; k <= n; k++) { const t = k / n, p = a.clone().lerp(b, t); p.y -= Math.sin(Math.PI * t) * sag; if (prev) pts.push(prev.x, prev.y, prev.z, p.x, p.y, p.z); if (k % every === 1) bulbs.push(p.clone()); prev = p; } };
@@ -118,7 +125,7 @@ export function build(ctx) {
   }
   G.userData.applyColors = nightHook(ctx, G, (k) => {
     G.userData.bulbs.opacity = k; G.userData.lines.opacity = 0.22 * (1 - k) + 0.12 * k;
-    G.userData.balcony.emissiveIntensity = 1.6 * k; G.userData.star.material.opacity = k;
+    G.userData.balcony.emissiveIntensity = 1.6 * k; G.userData.ceiling.emissiveIntensity = 0.9 * k; G.userData.star.material.opacity = k;
   });
   return G;
 }

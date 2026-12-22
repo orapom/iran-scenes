@@ -1,6 +1,6 @@
 // The inside of the gold iwan of the Azadi courtyard: a marble dado, gilded sheets with small lapis enamel flowers in
 // framed panels, a great enamel roundel in its square over the door, a lapis band under the vault (photo
-// itto emam-reza-holy-shrine-mashad-2020). The band is scrollwork: its text is not confirmed.
+// emam-reza-holy-shrine-mashad-2020). The band is scrollwork: its text is not confirmed.
 import { CanvasTexture, DoubleSide, Group, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three';
 import { archPts, painter, rectPts } from '../paint.js';
 import { mats } from './mats.js';
@@ -28,5 +28,13 @@ export function goldSheet(K, w, h, door) {
     const T = (c, s) => { const t = new CanvasTexture(c); if (s) t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t; }, mr = T(m, false);
     return K.lit(new MeshStandardMaterial({ map: T(p.ca, true), metalnessMap: mr, roughness: 0.27, metalness: 1, envMap: K.S.env.room, envMapIntensity: 1.5, side: DoubleSide }), 0.5);
   });
+}
+// the gilded skin of the half-vault: chased scrolls and small enamel flowers in a diagonal net (same photo)
+export function vaultTex(K) {
+  return K.memo('gold-vault-tex', () => { const c = document.createElement('canvas'); c.width = c.height = 512; const a = c.getContext('2d'), N = 512; a.fillStyle = '#ffffff'; a.fillRect(0, 0, N, N);
+    a.strokeStyle = 'rgba(120,72,10,0.5)'; a.lineWidth = 3; for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { a.beginPath(); const s = (x + y) % 2 ? 1 : -1; for (let i = 0; i <= 18; i++) { const t = i / 18, q = 31 * (1 - t * 0.85), n = s * t * 8; a.lineTo(x * 64 + 32 + Math.cos(n) * q, y * 64 + 32 + Math.sin(n) * q); } a.stroke(); }
+    a.strokeStyle = '#a8772a'; a.lineWidth = 7; a.beginPath(); a.moveTo(0, 0); a.lineTo(N, N); a.moveTo(N, 0); a.lineTo(0, N); a.stroke(); a.strokeStyle = '#fff3cf'; a.lineWidth = 2; a.stroke();
+    for (const [x, y] of [[256, 256], [0, 0], [512, 0], [0, 512], [512, 512]]) { a.fillStyle = '#3a4a8c'; for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; a.beginPath(); a.ellipse(x + Math.cos(t) * 24, y + Math.sin(t) * 24, 17, 9, t, 0, 7); a.fill(); } a.fillStyle = '#f4ecd6'; a.beginPath(); a.arc(x, y, 11, 0, 7); a.fill(); }
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; return t; });
 }
 export function build(ctx) { const K = mats(ctx), G = new Group(); G.add(new Mesh(new PlaneGeometry(9, 8.5).translate(0, 4.25, 0), goldSheet(K, 9, 8.5, [3.6, 4.8]))); G.name = meta.id; return G; }
