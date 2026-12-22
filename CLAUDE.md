@@ -148,6 +148,15 @@ only what had been built, an almost empty court was flagged `built`, and the rev
 - Also compare with your own earlier versions (`git log`, older frames): nothing that was once there may have been lost unnoticed.
 - Every review answers first: what is in the real place and not in the scene? A large missing part comes before polishing a finished one.
 
+### Real shapes are crooked: build them so (owner, 23 Dec 2026)
+The Arg of Karim Khan was built as a perfect rectangle although its own notes held the measured trapezoid: a known deviation was written down
+and left. Old buildings, courts, lanes and walls are seldom square, parallel, straight or alike.
+- Before building, measure on the plan and the satellite picture or OSM: every side's length and direction, the corner angles, bends, unequal
+  bays and leanings. Build with those numbers, not on "nominal axes" or by mirroring one side. If in doubt whether a skew is real, compare two sources.
+- A difference between the real shape and the scene is a fault to mend, never just a note: more than about 1 degree or 0.5 m goes on the list of
+  open tasks, and the next review names it.
+- Every review lays the scene seen from straight above over the plan or satellite outline once.
+
 ### Go easy on the machine (owner, 23 Dec 2026)
 About ten sessions share one computer (11 cores, 18 GB of memory). Slower is fine, blocking the others is not.
 - Blender: always `nice -n 15 .../Blender -t 4 -b ...` (4 of the 11 cores, and others go first). Other long jobs (Sculta, builds of
