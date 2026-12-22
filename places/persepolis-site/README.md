@@ -89,8 +89,7 @@ Apadana's night has no night photo to check against.
 - Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show;
   too much block contrast on the wall; no rubble on the plaza; stars where the night photo's sky is black.
 - Not built yet: the north and east fortifications, the garrison quarters, the rock-cut cistern, the ruins south of the terrace.
-- Tombs: a slit of light in the northern chamber; cliff walls too grey and even beside the photos'
-  orange breaks; a faint repeat in the rock's texture close up.
+- Tombs: the carved panels are more even in colour and less worn than in the photos; a fine ripple on the quarry blocks' faces.
 
 ## Frame time
 From the build logs (`?debug=1`):

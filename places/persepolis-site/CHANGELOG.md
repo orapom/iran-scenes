@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the tombs' rock in its real colours
+- **Changed:** `tomb-rock.js`, one rock for the cliffs, fronts and quarry: warm tan to orange on the recessed front, grey-brown outside, near-black
+  water streaks from the top edge and the pale band at the foot, its colours sampled from eight photographs; no repeat close up;
+  fewer, thinner veins; the two side blocks of the front have broken, hollowed edges; the slit of light in the northern chamber is closed.
+- **Reviewed by:** the orchestrator, before, after and photograph from the same standpoints ("much nearer the photographs"). Codex: unavailable.
+- **Left:** the carved panels are more even than the photographs' grey, orange and black patches and less worn; the quarry blocks' faces show a
+  fine regular ripple close up; the palaces' far level (under way); frame time on a quiet machine.
+
 ## 2026-12-22: the tombs on the mountain, second step
 - **Changed:** the cliffs beside the tombs have ledges, cracks and broken places, boulders lie on the slope, the platform's stones and
   the throne bearers' arms are redone after the photographs; the gap of light beside the northern tomb's upper panel is closed; the

@@ -28,7 +28,7 @@ export function tombDoor(id = 'N', era = 'today') {
   b.q([-hw, DOOR.open, back - th], [hw, DOOR.open, back - th], [hw, DOOR.open, D], [-hw, DOOR.open, D], [0, -1, 0], 0.5, 0.8);
   if (C) {   // two leaves of stone, open against the chamber's front wall; they pivot in the corners
     for (const s of [-1, 1]) { const M = (x, y, d) => { const a = 1.75; return [s * (hw + 0.02 - x * Math.cos(a)), y - 0.05, back - 0.36 - x * Math.sin(a) - d * Math.cos(a) * 0.2]; }; void M; b.box(s > 0 ? hw - 0.07 : -hw - 0.09, s > 0 ? hw + 0.09 : -hw + 0.07, CRYPT[id].floor + 0.02, 1.62, back - 0.36 - 0.76, back - 0.36, { id: 0.6, fin: 0.05 }); for (const q of [0.3, 0.86, 1.4]) b.box(s > 0 ? hw - 0.1 : -hw + 0.06, s > 0 ? hw - 0.06 : -hw + 0.1, q, q + 0.1, back - 0.36 - 0.76, back - 0.36, { id: 0.6, fin: 0 }); } }
-  const m = new Mesh(b.build(), R.stone({ fresh: C, seed: 2.3 + TOMB[id].cx * 0.01, joints: 0.1 })); m.name = `tomb-${id}-doorway`; R.casts(m); R.hook(m); g.add(m);
+  const m = new Mesh(b.build(), R.stone({ fresh: C, seed: 2.3 + TOMB[id].cx * 0.01, look: 'front' })); m.name = `tomb-${id}-doorway`; R.casts(m); R.hook(m); g.add(m);
   if (!C) { const L = [], X = hw - 0.02, s = id === 'N' ? -1 : 1; for (let i = 0; i < 9; i++) L.push(new CylinderGeometry(0.011, 0.011, 1.56, 6).translate(s * X, 0.83, back - 0.42 - i * 0.165)); for (const y of [0.12, 0.6, 1.1, 1.55]) L.push(new BoxGeometry(0.02, 0.035, 1.38).translate(s * X, y, back - 1.08)); const q = new Mesh(mergeGeometries(L.map(ni)), R.lit(taPlain(0x2b2c2d, 0.5))); q.name = `tomb-${id}-grille`; q.userData.noCollide = true; R.casts(q); g.add(q); }
   return site;
 }
