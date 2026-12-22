@@ -13,6 +13,7 @@
 // ?fly=1 gives a free camera (walk at eye height, fly, orbit): see persepolis-site/fly.js.
 // The parts are listed in persepolis-site/parts.js and built from there; ?part=gate shows one alone in an orbit
 // viewer, ?parts=1 lists them all (src/parts.js, and "Parts" in src/scenes/README.md).
+import { viewer } from './persepolis-site/apadana-sculpt.js';
 import { Vector3, Color, FogExp2, PCFShadowMap, MathUtils } from 'three';
 import { ST, toSite, TURN, OUTLINE } from './persepolis-site/frame.js';
 import { stoneMaterial, lampU, bakeWash } from './persepolis-site/stone.js';
@@ -163,6 +164,7 @@ function build(ctx) {
 
   const vm = new Vector3();
   function update(t, dt, cam) {
+    viewer.cam = cam;   // the relief sets nearest the viewer are made first (apadana-sculpt.js)
     if (pines.userData.uniforms) pines.userData.uniforms.uTime.value = t;
     if (fly) { fly.update(dt, cam); if (skyDome) skyDome.position.copy(cam.position); }
     else if (cam.aspect < 0.8) { if (cam.fov !== 54.6) { cam.fov = 54.6; cam.updateProjectionMatrix(); } toSite(...PHONE.pos, cam.position); cam.lookAt(toSite(...PHONE.look, vm)); if (skyDome) skyDome.position.copy(cam.position); }

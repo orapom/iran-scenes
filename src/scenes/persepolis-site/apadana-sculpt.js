@@ -264,22 +264,36 @@ function pool() {
   }
   return POOL;
 }
+// the relief sets share these workers: the set nearest the viewer goes first, looked at again before every job, so a visitor
+// at one building does not wait for another's figures. Scene metres (x, z), a few points where each set is seen.
+export const viewer = { cam: null };
+const SEEN = {
+  apadana: [[44, 28], [87, 47], [156, 59], [148, 100]],
+  tachara: [[101, 221], [130, 200], [106, 213], [181, 187], [173, 112], [192, 160]],   // its ornament is on the Hadish's and the Tripylon's stairs too
+  hadish: [[140, 214], [162, 247], [106, 213], [181, 187], [100, 227], [130, 200]],
+  hundred: [[202, 43], [228, 112], [195, 79], [263, 79]],
+  tripylon: [[168, 109], [173, 112], [179, 146], [192, 160]],
+  treasury: [[321, 161], [312, 164], [306, 205], [255, 141], [219, 142], [211, 255]],
+};
+const priOf = (q) => { const c = viewer.cam?.position, P = SEEN[q.set]; if (!c || !P) return q.pri;
+  let d = 1e9; for (const [x, z] of P) d = Math.min(d, Math.hypot(c.x - x, c.z - z)); return q.pri - Math.min(0.9, d / 1000); };
 function pump() {
   while (IDLE.length && QUEUE.length) {
-    let bi = 0; for (let i = 1; i < QUEUE.length; i++) if (QUEUE[i].pri > QUEUE[bi].pri) bi = i;
+    let bi = 0, bp = -9; const memo = {};
+    for (let i = 0; i < QUEUE.length; i++) { const e = QUEUE[i], k = e.set + ':' + e.pri, v = memo[k] ??= priOf(e); if (v > bp) { bp = v; bi = i; } }
     const q = QUEUE.splice(bi, 1)[0];
     if (q.cancelled && q.cancelled()) { q.res(null); continue; }
     WAIT.set(q.id, q.done); IDLE.pop().postMessage({ id: q.id, job: q.job });
   }
 }
-function run(job, pri, cancelled) {
+function run(job, pri, cancelled, set) {
   pool();
-  return new Promise((res) => { const id = ++ID; QUEUE.push({ id, job, pri, res, cancelled, done: res }); pump(); });
+  return new Promise((res) => { const id = ++ID; QUEUE.push({ id, job, pri, set, res, cancelled, done: res }); pump(); });
 }
 // solids -> height map over the figure's box at st metres a texel: { h (Float32, metres), nx, ny, o: [x0, y0] }
-export function sculptHeight(sol, st) {
+export function sculptHeight(sol, st, set) {
   const [x0, y0, x1, y1] = sol.box, nx = Math.ceil((x1 - x0) / st), ny = Math.ceil((y1 - y0) / st);
-  return run({ kind: 'height', L: sol.L, S: sol.S, F: [], o: [x0, y0], st, nx, ny }, 0).then((d) => ({ h: d.h, nx, ny, o: [x0, y0], st, ms: d.ms }));
+  return run({ kind: 'height', L: sol.L, S: sol.S, F: [], o: [x0, y0], st, nx, ny }, 0, null, set).then((d) => ({ h: d.h, nx, ny, o: [x0, y0], st, ms: d.ms }));
 }
 // strokes this wide and wider are cut in the mesh, finer ones go to the detail map
 export const CUT = 0.003;

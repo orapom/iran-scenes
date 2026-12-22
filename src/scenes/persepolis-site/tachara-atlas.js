@@ -47,15 +47,15 @@ export function taAtlas(era = 'today') {
   const upload = (x0 = 0, x1 = W, y0 = 0, y1 = H) => { for (let y = y0; y < y1; y++) { const r = (H - 1 - y) * W; for (let x = x0; x < x1; x++) { const i = y * W + x, k = (r + x) * 2; D[k] = LUT[Math.min(4095, F[i] * HS * 4096 | 0)]; D[k + 1] = LUT[G[i] << 4]; } } tex.needsUpdate = true; };
   drawn(F, C); upload(0, W, Math.floor(3.1 * PPM), H);
   A.start = async () => {
-    if (A.started) return; A.started = true;
+    if (A.started) return; A.started = true; performance.mark('reliefs-tachara-start');
     const maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
-    await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s))); }));
+    await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s), 'tachara')); })); performance.mark('reliefs-tachara-heights');
     for (const t of STAMPS) { stamp(F, maps.get(t.f + ':' + t.s), t); if (t.f === 'sphinx') await 0; }
     // the jambs' panels: the carving dies out at the panel's edge, so the pushed-out face stays closed to the frame
     for (const p of ['kingOut', 'kingIn', 'bull', 'lion', 'monster', 'guards', 'pair', 'cub', 'bottle', 'censer']) { const [x, f, w, h] = PANEL[p], a = Math.round(x * PPM), e = Math.round((x + w) * PPM); for (let y = (f - h) * PPM | 0; y < f * PPM; y++) for (let i = 0; i < 14; i++) { F[y * W + a + i] *= i / 14; F[y * W + e - 1 - i] *= i / 14; } }
     await new Promise((r) => setTimeout(r, 0)); if (!C) losses(F, G);
     for (let y = 0; y < H; y += 256) { upload(0, W, y, y + 256); tex.needsUpdate = false; await new Promise((r) => setTimeout(r, 0)); }
-    tex.needsUpdate = true; A.ready = true;
+    tex.needsUpdate = true; A.ready = true; performance.mark('reliefs-tachara-ready');
   };
   return A;
 }

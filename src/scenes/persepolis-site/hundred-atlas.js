@@ -48,16 +48,16 @@ export function hallAtlas(era = 'today') {
   tex.wrapS = tex.wrapT = ClampToEdgeWrapping; tex.magFilter = LinearFilter; tex.minFilter = LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
   const A = ATL[era] = { tex, MX, MY, HS, era, ready: false, started: false };
   A.start = async () => {
-    if (A.started) return; A.started = true;
+    if (A.started) return; A.started = true; performance.mark('reliefs-hundred-start');
     const F = new Float32Array(W * H), G = new Uint8Array(W * H), LUT = new Uint16Array(4097); for (let i = 0; i < 4097; i++) LUT[i] = DataUtils.toHalfFloat(i / 4096);
     const rest = () => new Promise((r) => setTimeout(r, 0)), maps = new Map(), keys = [...new Set(STAMPS.map((t) => t.f + ':' + t.s))];
     drawn(F); await rest();
-    await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s))); }));
+    await Promise.all(keys.map(async (k) => { const [f, s] = k.split(':'); maps.set(k, await sculptHeight(solids(f), 1 / (PPM * RES * s), 'hundred')); })); performance.mark('reliefs-hundred-heights');
     let n = 0; for (const t of STAMPS) { stamp(F, maps.get(t.f + ':' + t.s), t); if (++n % 12 === 0) await rest(); }
     for (const p in PANEL) { const [x, f, w, h] = PANEL[p], a = Math.round(x * PPM), e = Math.round((x + w) * PPM); for (let y = Math.max(0, (f - h) * PPM | 0); y < f * PPM; y++) for (let i = 0; i < 10; i++) { F[y * W + a + i] *= i / 10; F[y * W + e - 1 - i] *= i / 10; } }
     await rest(); if (!C) losses(F, G); await rest();
     for (let y0 = 0; y0 < H; y0 += 256) { for (let y = y0; y < Math.min(H, y0 + 256); y++) { const r = (H - 1 - y) * W; for (let x = 0; x < W; x++) { const i = y * W + x, k = (r + x) * 2; D[k] = LUT[Math.min(4096, F[i] * HS * 4096 | 0)]; D[k + 1] = LUT[G[i] << 4]; } } await rest(); }
-    tex.needsUpdate = true; A.ready = true;
+    tex.needsUpdate = true; A.ready = true; performance.mark('reliefs-hundred-ready');
   };
   return A;
 }

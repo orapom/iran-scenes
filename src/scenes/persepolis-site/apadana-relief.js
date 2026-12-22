@@ -502,8 +502,8 @@ export function reliefAtlas(era = 'today') {
   // the height maps of every kind of figure, in the workers; then the atlas made again with them stamped in
   const maps = new Map(), t0 = performance.now();
   for (const f of FL) { f.key = figKey(f); if (!maps.has(f.key)) maps.set(f.key, f); }
-  const jobs = [...maps.entries()].map(([key, f]) => sculptHeight(f.kind === 'p' ? personSolids(f.o) : beastSolids(f.k), 1 / (PPM * f.s)).then((m) => maps.set(key, m)));
-  const ready = Promise.all(jobs).then(async () => { for (const _ of finish(maps)) await new Promise((r) => setTimeout(r, 0)); ATLAS.stamped = true; ATLAS.stampMs = performance.now() - t0; ATLAS.kinds = maps.size; return ATLAS; });
+  const jobs = [...maps.entries()].map(([key, f]) => sculptHeight(f.kind === 'p' ? personSolids(f.o) : beastSolids(f.k), 1 / (PPM * f.s), 'apadana').then((m) => maps.set(key, m)));
+  const ready = Promise.all(jobs).then(async () => { performance.mark('reliefs-apadana-heights'); for (const _ of finish(maps)) await new Promise((r) => setTimeout(r, 0)); ATLAS.stamped = true; performance.mark('reliefs-apadana-ready'); ATLAS.stampMs = performance.now() - t0; ATLAS.kinds = maps.size; return ATLAS; });
   // 1 where a figure in `present` lies within ~1.6 cm (the fine mesh's vertices there drop the atlas' drawn cut, which the
   // sculpted mesh replaces; its halo would stick out past the mesh's outline as a pixel comb)
   const nearG = (u, v, present) => {

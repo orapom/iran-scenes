@@ -5,6 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the reliefs near the visitor come first
+- **Changed:** the carved figures of six buildings are worked out in the background by shared workers, in the order asked for, the
+  Apadana's always first. Now the building nearest the visitor goes first, looked at again before each job. At the Tripylon, on a
+  busy machine, taking turns with the old order: all its reliefs 24-31 s after arriving before, 13-15 s now (three runs each). The figures are the same.
+- **Reviewed by:** the orchestrator (timings, the Tripylon, the Apadana's stair and the Hadish by day, no console errors).
+  Codex: not run on this change (usage limit).
+- **Left:** a wall still stands plain until its figures are ready; the rest of fix pass 2 and the rock tombs.
+
 ## 2026-12-22: the complete Gate and Apadana at night
 - **Changed:** the braziers light a wide warm pool instead of a small bright spot, their light keeps its colour, and floor, columns
   and ceiling throw some of it back, so the hall's capitals and the Gate's guardians can be read at night. Day and today's
