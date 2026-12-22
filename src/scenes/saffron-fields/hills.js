@@ -2,7 +2,7 @@
 // 5-7 km off. Nothing is raised or added; only colour (soil, stubble, violet rows too far to draw) is painted on.
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
 import { demAt } from './dem.js';
-import { FIELD, SKEW, TRACK } from './plan.js';
+import { FIELD, SKEW, TRACK, XS, ZS, PICKED, HOME, DONE } from './plan.js';
 import { U, smooth, vnoise } from './shade.js';
 
 export const meta = {
@@ -11,6 +11,13 @@ export const meta = {
 };
 const base = demAt(0, 0);
 export const land = (x, z) => demAt(x, z) - base;
+
+// the plan's picked plots, as shader code: 1 picked, 0 in flower
+const f = (n) => n.toFixed(2), inside = (j, i) => `(xs > ${f(XS[i])} && xs < ${f(XS[i + 1])} && z > ${f(ZS[j])} && z < ${f(ZS[j + 1])})`;
+const PICKED_GLSL = `float pickedAt(float xs, float z){
+  ${PICKED.flatMap((row, j) => row.map((v, i) => (v ? `if ${inside(j, i)} return 1.0;` : ''))).join(' ')}
+  if (${inside(...HOME)}) { float e = -1000.0; ${DONE.slice(1).map(([b, q], i) => `if (xs > ${f(DONE[i][0])}) e = mix(${f(DONE[i][1])}, ${f(q)}, min(1.0, (xs - ${f(DONE[i][0])}) / ${f(b - DONE[i][0])}));`).join(' ')} return z < e ? 1.0 : 0.0; }
+  return 0.0; }`;
 
 export function build() {
   const n = 110, side = 2 * n + 1, P = [], C = [], ix = [];
@@ -30,7 +37,8 @@ export function build() {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vW; uniform float uNight; uniform vec3 uSoil;
       float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }`)
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
+      ${PICKED_GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         if (max(abs(vW.x - uSoil.x), abs(vW.z - uSoil.y)) < uSoil.z) discard;   // the fine soil lies here
         float xs = vW.x + ${SKEW.k} * (${SKEW.z0}.0 - vW.z), dist = length(vW - cameraPosition), flatK = 1.0 - smoothstep(1800.0, 3500.0, length(vW.xz));
@@ -44,7 +52,9 @@ export function build() {
           float w = fwidth(xs) / 0.25, wz = fwidth(vW.z) / 0.7, row = mix(smoothstep(0.1, 0.8, 0.5 + 0.5 * cos(xs * 25.1327)), 0.5, clamp(w * 1.5, 0.0, 1.0));
           float tuft = mix(smoothstep(0.3, 0.6, vn(vec2(floor(xs * 4.0) * 7.3, vW.z * 1.4))), 0.6, clamp(wz * 1.2, 0.0, 1.0));
           float cover = row * tuft * smoothstep(0.1, 0.6, vn(vW.xz * 0.5) * 0.6 + vn(vW.xz * 0.12) * 0.4) * mix(1.6, 2.3, smoothstep(40.0, 160.0, dist));
-          diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, vec3(0.265, 0.125, 0.52) * (0.8 + 0.4 * vn(vW.xz * vec2(2.0, 0.6))), min(0.85, 0.06 + cover) * smoothstep(24.0, 52.0, dist));
+          float pk = pickedAt(xs, vW.z);
+          vec3 crop = mix(vec3(0.265, 0.125, 0.52), vec3(0.135, 0.165, 0.062), pk); cover *= 1.0 - 0.3 * pk;
+          diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, crop * (0.8 + 0.4 * vn(vW.xz * vec2(2.0, 0.6))), min(0.85, 0.06 + cover) * smoothstep(24.0, 52.0, dist));
         }
         // the dirt track along the field's edge: pale packed earth, two ruts, dry weeds between and beside them
         float tr = xs - ${TRACK.x}.0, tw = abs(tr + 0.35 * (vn(vec2(vW.z * 0.11, 2.0)) - 0.5));

@@ -74,3 +74,13 @@ Checked on the live site: day, night, walking; no console errors. Next pass, fro
 The shared explore camera fix is live too; `scene.onBeforeRender` still works with it and can go in a later pass.
 
 DONE
+
+## Pass 3, part A, 16:07 to 16:25
+Done: items 1 to 3 of `2026-12-22-pass-3.md` (half-picked planting, soil, work back in `update()`). Not committed, not published.
+Seen: set view, walking at (-20,-90), (3,-3) and (5.2,-12), flying, back to the set view, day and night; phone. No console errors.
+Numbers: GPU equal to the live version (6.8-7.0 against 6.7-7.0 ms least). Refilling the plants: about the same as live (10-15 ms least, 18-23 median, busy machine),
+measured before the last trims; still a hitch while walking, for part B item 7.
+Known: the far flowers and far leaves cost about 1 ms GPU each, the first place to save (leaves were trimmed after that measurement). Pickers still sit or bend: the people library in this tree has no squat.
+Which plots are picked is imagined (`PICKED`, `DONE` in `plan.js`).
+
+DONE-A

@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, part A, a half-picked field and real clods
+- **Changed:** part of the field is already picked: along each row the pickers have come from the far end, behind them stand only leaf tufts
+  (`leaves.js`) with a few missed flowers; some other plots are picked too, near and in the far paint (`plan.js`, `rows.js`, `hills.js`). Rows in flower are dense
+  runs with bare gaps, with uneven leaves between. The pickers and buckets moved to that border, the nearest from 10 to 8 m. Soil: no cracks, ripples or
+  sheen; rounded-angular porous clods of all sizes, half buried, thickest between the rows; the earth banks near the eye are the same earth and clods.
+  The work that follows the eye is back in `update()`, which now gets the visitor's camera; `scene.onBeforeRender` is no longer used.
+- **Reviewed by:** by eye against refs 01, 03, 09, 13, 14, 16, 19; it follows `reviews/2026-12-22-codex-2.md`. Codex has not seen this version.
+  Day and night on desktop, walking, flying and back to the set view; phone by day and night; no console errors.
+- **Frame:** GPU 6.8-7.0 ms least, 7.7-9.1 median; the live version in turn with it 6.7-7.0 and 7.7-8.8 (busy machine). 2.2 M triangles.
+- **Left:** part B of `briefs/2026-12-22-pass-3.md`: petals, sack and jacket, surroundings, speed; squatting pickers (waiting for the shared pose).
+
 ## 2026-12-22: pass 2, softer flowers and crumbly earth
 - **Changed:** flowers: broad round-ended tepals that wave and roll, some leaning right out, forking veins, paler where the sun comes
   through, pale tubes, plain yellow anthers, thin curling stigmas, more leaves with a white line. Soil: grit, crumbs and angular clods in place of

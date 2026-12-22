@@ -26,5 +26,5 @@ export function build({ land = () => 0 } = {}) {
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
   for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3]; if ((P[b + 2] - P[a + 2]) * (P[c] - P[a]) - (P[b] - P[a]) * (P[c + 2] - P[a + 2]) < 0) { const q = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = q; } }
   g.setIndex(ix); g.computeVertexNormals();
-  const m = new Mesh(g, soilMaterial()); m.name = 'banks'; return m;
+  const m = new Mesh(g, soilMaterial(true)); m.name = 'banks'; return m;
 }

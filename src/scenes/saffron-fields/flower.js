@@ -86,7 +86,7 @@ export function flowerMaterial() {
         petal = mix(petal, petal * vec3(0.50, 0.32, 0.62), vein * 0.75);
         petal = mix(petal, petal * 1.18 + 0.03, smoothstep(0.7, 1.0, max(abs(up), vp)) * 0.6);   // thin pale edge
         diffuseColor.rgb = mix(diffuseColor.rgb, petal, pet);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.75, 0.80, 0.62), leaf * (1.0 - smoothstep(0.12, 0.3, abs(up))) * 0.7);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.75, 0.80, 0.62), leaf * mix(1.0 - smoothstep(0.12, 0.3, abs(up)), 0.12, smoothstep(0.25, 0.8, fwidth(up))) * 0.7);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.40, 0.42) * (0.30 + 1.7 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), 0.8 * uNight);   // little colour by moonlight`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 sv = normalize((viewMatrix * vec4(uSun, 0.0)).xyz);

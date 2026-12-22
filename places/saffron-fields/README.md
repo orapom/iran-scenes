@@ -20,10 +20,11 @@ rows are how most photographs of the harvest show it.
 | Part | File | How |
 |---|---|---|
 | Flower | `flower.js`, `shade.js` | six broad waving tepals with forking veins, stigmas, anthers, pale tube, leaves; six stages from bud to wide open; four levels of detail |
-| Planting | `rows.js`, `plan.js` | instanced bunches of 4-15 flowers in rows 25 cm apart, crumbs and clods; the strip, its plots and track |
+| Planting | `rows.js`, `plan.js` | rows 25 cm apart: dense broken runs of 5-14 flowers a foot where still in flower, leaf tufts and a few missed flowers where picked; loose crumbs and clods; the plan says which plots are picked and how far the pickers have come (imagined, as in photos 09 and 01) |
+| Leaves | `leaves.js` | tufts of 8-15 cm arching blades with a white midline, three levels of detail |
 | Earth banks | `banks.js` | lumpy strips between the plots, of the soil's own material |
 | Straw, fallen tepals | `litter.js` | instanced, within 7 m of the eye |
-| Soil | `soil.js` | tan to red-brown earth from stamped clods and grit at two scales, cracks in patches; a fine grid that goes with the visitor |
+| Soil | `soil.js` | tan to red-brown earth from stamped clods and grit at two scales, soft dust between; loose clods to about 7 cm, half buried, thickest between the rows; a fine grid that goes with the visitor |
 | Land and hills | `hills.js`, `dem.js` | SRTM 1 arc-second every 125 m, nothing raised by hand |
 | Pickers and buckets | `pickers.js`, `bucket.js` | the shared people library; plastic buckets as in the photos |
 | Site map | `sitemap.js` | plots, tracks, railway and pond traced by eye from satellite imagery |
@@ -40,7 +41,7 @@ One dirt track beside the field is built, placed by eye, not from the map's line
 poses (sitting, bending), not a true squat. No white sacks, no woven baskets, no dew, no village lights yet.
 
 ## Frame time
-7.0-7.4 ms GPU (least of 60 frames) at 2560x1600, day, 2.1 M triangles, on a loaded machine (the first pass in the same run: 6.7-6.8); to be measured again on a quiet one.
+6.8-7.0 ms GPU (least of 40 frames, three runs) at 2560x1600, day, 2.2 M triangles, on a loaded machine; the version before, in turn with it, 6.7-7.0. The aim is 6.
 
 ## History of the place
 Saffron's origin is debated; Iran, Mesopotamia, India and Greece have all been suggested ([Wikipedia: Saffron](https://en.wikipedia.org/wiki/Saffron)). The English word comes through Old French and Medieval Latin from the Persian *zafarān* (same source). The crocus is sterile and grown from corms planted mostly in June, 7–15 cm deep; its flowers open only in October, after most other plants have set seed (same source). About 150,000 flowers, or 440,000 hand-picked stigmas, make one kilogram, which is why saffron is so costly (same source). Iranian saffron is graded as sargol (red tips only), pushal, bunch and konge (same source). In Persian it is called «زعفران» and counted the most precious Iranian spice ([Persian Wikipedia: زعفران](https://fa.wikipedia.org/wiki/%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86)). Torbat-e Heydarieh, the city near the field, takes its name from the tomb of the Sufi Qutb al-Din Haydar ([Wikipedia: Torbat-e Heydarieh](https://en.wikipedia.org/wiki/Torbat-e_Heydarieh)).

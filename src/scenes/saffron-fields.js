@@ -33,24 +33,20 @@ function build(ctx) {
     sun.target.position.set(camera.position.x + fwd.x * 5, land(camera.position.x, camera.position.z), camera.position.z + fwd.z * 5);
     sun.position.copy(sun.target.position).addScaledVector(dir, 30); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; dirty = false;
   }
-  // the soil, flowers and shadows follow the eye. Done as the frame is drawn: in update() the camera is still the set
-  // view's, explore mode moves it afterwards
-  let now = 0, step = 0; const before = scene.onBeforeRender;
-  scene.onBeforeRender = (...a) => {
-    before?.apply(scene, a); const camera = a[2]; if (camera !== ctx.camera) return;
+  // the soil, flowers and shadows follow the eye: the set view's or, while exploring, the visitor's
+  function follow(camera) {
     const p = camera.position, low = p.y - land(p.x, p.z) < 14;
     if ((p.x - sx) ** 2 + (p.z - sz) ** 2 > 0.8) { sx = p.x; sz = p.z; soil.userData.moveTo(sx, sz); straw.userData.moveTo(sx, sz); dirty = true; }
     soil.visible = low; U.uSoil.value.set(sx, sz, low ? 29.4 : 0);   // from high up the painted land is enough
     if (field.userData.update(camera) || dirty) aim(camera);
-    if (step) { people.userData.crowd.update(now, step, camera); step = 0; }
-  };
+  }
   if (/[?&]debug=1/.test(location.search)) window.__saffron = { scene, field, sun, dir };
 
   return {
     camera: CAM,
     sky: { ndc: [0.42, 0.62], heading: 72 },
     flock: { yMin: 14, yMax: 34, zMin: -170, zMax: -80 },
-    update(t, dt) { now = t; step += dt; },
+    update(t, dt, camera = ctx.camera) { camera.updateMatrixWorld(); follow(camera); people.userData.crowd.update(t, dt, camera); },
     applyColors(col, night, sky) {
       const { hemi, back, key } = lights;
       // the light comes from the real sun while it is up; else from where the moon stands in the set view

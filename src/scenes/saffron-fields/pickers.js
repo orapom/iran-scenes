@@ -9,11 +9,11 @@ export const meta = {
   made: 'code', size: { w: 14, d: 16, h: 1.75 }, sources: ['NOTES.md'], budget: { tris: 120000 },
 };
 const P = [
-  { x: 3.4, z: -9.5, rot: 2.6, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#7d3f4e', acc: '#d9c9a0' } },
-  { x: 5.6, z: -12.5, rot: -2.4, pose: 'ruku', outfit: 'shirt', body: 'man', colors: { top: '#6d7f92' } },
-  { x: -5.2, z: -14, rot: 0.7, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#39566b', acc: '#b8564a' } },
-  { x: 1.0, z: -17, rot: 3.0, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#4f6b4a', acc: '#e2ddd0' } },
-  { x: -8.4, z: -25, rot: 1.9, pose: 'ruku', outfit: 'jacket', body: 'man' },
+  { x: 2.75, z: -7.3, rot: 0.5, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#7d3f4e', acc: '#d9c9a0' } },
+  { x: 5.4, z: -9.9, rot: -0.7, pose: 'ruku', outfit: 'shirt', body: 'man', colors: { top: '#6d7f92' } },
+  { x: -5.5, z: -15.4, rot: 0.7, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#39566b', acc: '#b8564a' } },
+  { x: 0.3, z: -17.9, rot: -0.4, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#4f6b4a', acc: '#e2ddd0' } },
+  { x: -9.0, z: -26, rot: 0.9, pose: 'ruku', outfit: 'jacket', body: 'man' },
 ];
 export function build({ land = () => 0, camera, still } = {}) {
   const group = new Group(), y = (x, z) => land(x, z) + soilHeight(x, z) + 0.02;
