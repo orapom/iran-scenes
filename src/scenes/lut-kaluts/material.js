@@ -8,7 +8,7 @@ import { detailTextures, crackTexture } from './textures.js';
 
 export const meta = {
   id: 'lut-kaluts/material', name: { fa: 'سیلت و ماسهٔ لوت', en: 'Lut silt and sand' }, kind: 'material', place: 'lut-kaluts', made: 'code',
-  size: { w: 4, d: 4, h: 0.01 }, sources: ['places/lut-kaluts/NOTES.md#colours'], budget: { tris: 0, textures: '3 of 512' },
+  size: { w: 4, d: 4, h: 0.01 }, sources: ['places/lut-kaluts/NOTES.md#colours'], budget: { tris: 2, textures: '3 of 512' },
 };
 
 export const U = { uTime: { value: 0 }, uNight: { value: 0 }, uHaze: { value: new Color() }, uHazeK: { value: 0.0002 }, uEye: { value: 2 } };
@@ -74,7 +74,7 @@ export function landMaterial() {
         vec3 crust = mix(si, mix(lin(158.0, 122.0, 98.0), lin(178.0, 142.0, 116.0), b.a), 0.65);   // ramps and tops: loose crumbs of silt
         float cr = mix(0.5, e.r, near) * 0.6 + a.r * 0.4;
         crust *= 0.80 + 0.40 * mix(0.5, cr, mid); crust *= 0.92 + 0.16 * c.a;
-        if (near > 0.0) crust = mix(crust, crust * 0.62, smoothstep(0.7, 0.95, texture2D(uD, p * 0.43).b) * near * 0.7);         // clods and their shade
+        if (near > 0.0) crust = mix(crust, crust * 0.62, smoothstep(0.7, 0.95, texture2D(uD, p * 0.43).b) * near * 0.45);         // clods and their shade
         crust = mix(crust, lin(206.0, 190.0, 172.0), smoothstep(0.62, 0.8, texture2D(uD, p * 0.027 + 0.7).a) * smoothstep(0.45, 0.7, a.a) * 0.35);  // salt bloom
         float axx = abs(N.x) / (abs(N.x) + abs(N.z) + 1e-4); float hc = axx > 0.5 ? vW.z : vW.x;
         vec3 wc = si;
@@ -98,7 +98,7 @@ export function landMaterial() {
         }
         rc = mix(crust, wc, wall); gWallK = wall * rock;
         if (mid > 0.0 && wall < 0.99) { gRc = (texture2D(uDN, p * 0.17).xy * 2.0 - 1.0) * 0.30 * mid;
-          if (near > 0.0) gRc += (texture2D(uDN, mat2(0.8, 0.6, -0.6, 0.8) * p * 0.61).xy * 2.0 - 1.0) * 0.34 * near;
+          if (near > 0.0) gRc += (texture2D(uDN, mat2(0.8, 0.6, -0.6, 0.8) * p * 0.61).xy * 2.0 - 1.0) * 0.22 * near;
           if (fine > 0.0) gRc += (texture2D(uDN, p * 1.9 + 0.3).xy * 2.0 - 1.0) * 0.34 * fine; gRc *= 1.0 - wall; }
         }
         gG = mix(gFl, gRc, rock);

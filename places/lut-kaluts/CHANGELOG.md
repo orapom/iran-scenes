@@ -8,7 +8,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   ripples break off and fork (c15); level beds on the ledges no longer break into dashes; the night land is warm grey
   under the moon instead of blue (n49, n51).
 - **Reviewed by:** own review against the photos; Codex: unavailable (usage limit at 07:43), the next pass must try again.
-- **Left:** see the entries below; site map, caravanserai, road surface, cars and stones come next in this pass.
+- **Added:** the ruined caravanserai 2.4 km up the road, inside and out: four ornamented towers, the walls and gate brick by brick,
+  the half-fallen iwan and the vaulted room behind it, which can be walked into (its own explore level); the flat
+  silt plain with low ledges round it (`src/scenes/lut-kaluts/caravanserai/`).
+- **Left:** site map, road surface, cars and stones come next in this pass; the caravanserai's plan is from the satellite
+  picture and photos only (no survey found), its tower chambers cannot be climbed to.
 
 ## 2026-12-22: the true plan
 - **Changed:** the invented layout replaced by the real one round 30.80661 N 57.77786 E: 2.8 x 4.3 km traced from satellite

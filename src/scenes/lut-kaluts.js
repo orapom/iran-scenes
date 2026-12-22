@@ -12,6 +12,8 @@ import { makeTerrain } from './lut-kaluts/terrain.js';
 import { makeCastles } from './lut-kaluts/castles.js';
 import { landMaterial, U } from './lut-kaluts/material.js';
 import { makeRanges } from './lut-kaluts/ranges.js';
+import { makeCaravanserai } from './lut-kaluts/caravanserai/index.js';
+import { blocked, moundAt, roomFloor, inRoom, ROOM_BOUNDS, LEVEL } from './lut-kaluts/caravanserai/plan.js';
 import { visitors } from './lut-kaluts/visitors.js';
 
 const SUN_NDC = [-0.8, 0.76];
@@ -27,11 +29,11 @@ function build(ctx) {
   const phone = Math.min(innerWidth, innerHeight) < 600, aspect = innerWidth / Math.max(1, innerHeight), narrow = aspect < 0.8;
   const P = T('plan', makePlan), ground = makeGround(P);
   road.setLevels((x, z) => P.base(x, z));
-  const mat = landMaterial(), land = makeTerrain(ground, mat, { split: phone ? 1.5 : 1.9 }), castles = makeCastles(P, ground, mat, { phone }), ranges = makeRanges();
+  const mat = landMaterial(), land = makeTerrain(ground, mat, { split: phone ? 1.5 : 1.9 }), castles = makeCastles(P, ground, mat, { phone }), ranges = makeRanges(), fort = makeCaravanserai(mat, { phone });
   // narrow (phone) screens turn a little toward the big left castle, so it fills the frame rather than the empty floor
   const pan = (narrow ? -13 : 1.5) * Math.PI / 180, eyeY = ground(0, 0) + 1.7;
   const camPos = new Vector3(0, eyeY, 0), camLook = new Vector3(Math.sin(pan) * 100, eyeY + Math.tan(6.2 * Math.PI / 180) * 100, -Math.cos(pan) * 100);
-  scene.add(ranges.group, land.group, castles.group);
+  scene.add(ranges.group, land.group, castles.group, fort.group);
   T('castles', () => castles.start(camPos, (k) => k.cz < 40 && Math.abs(Math.atan2(k.cx, -k.cz)) < 1.0));
   T('land', () => { const c = new PerspectiveCamera((narrow ? 1.3 : 1) * 42, aspect, 0.25, 16000); c.position.copy(camPos); c.lookAt(camLook); land.update(c, 0, true); });
   const people = T('people', () => visitors({ land: ground }, ctx)); scene.add(people.group);
@@ -60,12 +62,12 @@ function build(ctx) {
   // the land follows the eye that is really drawn: explore mode moves the camera after update(), so this runs at the draw
   scene.onBeforeRender = (r, sc, cam) => {
     if (cam !== camera) return;
-    if (land.update(cam, 5)) stale = true; if (castles.follow(cam.position)) stale = true;
+    if (land.update(cam, 5)) stale = true; if (castles.follow(cam.position)) stale = true; if (fort.follow(cam.position)) stale = true;
     aim(cam); ranges.update(cam); ranges.group.updateMatrixWorld();
   };
 
   const C = { sunDay: new Color('#fff0dc'), moon: new Color('#d3d4d8'), skyDay: new Color('#bcd0ea'), gDay: new Color('#94806f'), skyNight: new Color('#72757f'), gNight: new Color('#33291f') }, hz = new Color(), dust = new Color('#d5cabd');
-  if (dbg) { window.__lut = { scene, P, ground, land, castles, sun, times }; console.log('lut-kaluts start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times), JSON.stringify(land.stats()), castles.tris()); }
+  if (dbg) { window.__lut = { scene, P, ground, land, castles, fort, sun, times }; console.log('lut-kaluts start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times), JSON.stringify(land.stats()), castles.tris()); }
 
   return {
     camera: { pos: camPos, look: camLook, fov: 42 },
@@ -75,7 +77,8 @@ function build(ctx) {
     // explore mode (src/explore.js): walk the floors and ramps at true scale over the whole traced ground, fly over it
     explore: {
       bounds: [[1040, -1540], [1040, 2640], [-1640, 2640], [-1640, -1540]],
-      terrain: { height: (x, z) => Math.max(ground(x, z), castles.top(x, z)), blocked: () => false },
+      terrain: { height: (x, z) => { const m = moundAt(x, z); return m > 0 ? Math.max(ground(x, z), LEVEL + m) : Math.max(ground(x, z), castles.top(x, z)); }, blocked },
+      levelId: 'g', levels: [{ id: 'vault', bounds: ROOM_BOUNDS, terrain: { height: (x, z) => (inRoom(x, z) ? roomFloor(x, z) : NaN), blocked: () => false } }],
       eye: 1.6, step: 0.55, fly: { maxY: 420, up: 22, speed: 22 }, debug: dbg,
     },
     update(t, dt, cam) {
@@ -87,7 +90,7 @@ function build(ctx) {
       ranges.colors(hz, col.sky2, night);
       const { hemi, back, key } = lights, sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? 0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6) : 1;
       sun.color.copy(C.sunDay).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7 * sunK, 2.0 * moonK, night);
-      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.0, 1.25, night);
+      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.3, 1.25, night);
       back.intensity = MathUtils.lerp(0.18, 0.1, night); // the bright sky behind us and the lit floor shape the shaded faces a little
       key.position.set(60, 55, 120); key.color.copy(hemi.color); key.intensity = MathUtils.lerp(0.55 * sunK, 0.16, night);
     },

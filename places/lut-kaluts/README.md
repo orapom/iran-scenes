@@ -28,6 +28,7 @@ All files in `src/scenes/lut-kaluts/`.
 | true plan | `plan.js`, `plan-data.js` (made by `gen/plan.py`, `gen/ring.py`) | traced outlines + SRTM |
 | land | `ground.js`, `terrain.js` | heights; tiles by distance out to 9 km |
 | castles | `castle.js`, `castles.js` | 112 walls that can overhang, finer as you come near |
+| ruined caravanserai | `caravanserai/` (`plan.js`, `bricks.js`, `tower.js`, `wall.js`, `vault.js`, `mound.js`, `index.js`) | brick by brick near, mud core far; the vaulted room is explore level `vault` |
 | road line | `road-line.js` | the Shahdad - Nehbandan road's true line (bank only, no asphalt yet) |
 | material | `material.js`, `textures.js`, `noise.js` | silt beds, sand ripples, salt |
 | ranges | `ranges.js` | the real skyline out to 140 km |
@@ -48,7 +49,7 @@ Night lighting was not matched to night photos (the local photo set reaches twil
 `today` only.
 
 ## Known gaps
-No site map yet; the caravanserai, the road's asphalt, cars and loose stones are not built; ledge faces on the land show
+No site map yet; the road's asphalt, cars and loose stones are not built; ledge faces on the land show
 regular lines up close; the backs of the castles found from shadows are estimated; the frame is over the 6 ms budget.
 
 ## Frame time

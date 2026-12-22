@@ -4,6 +4,7 @@
 //   o.rock 0 sand floor .. 1 clay-silt; o.salt; o.ledge how broken; o.d metres inside the silt ground
 import { simplex2, fbm2, smooth } from './noise.js';
 import { road } from './road-line.js';
+import { MID, LEVEL, toVault } from './caravanserai/plan.js';
 
 export function makeGround(P) {
   const n1 = simplex2(7), n2 = simplex2(19), n3 = simplex2(31), n4 = simplex2(43), n5 = simplex2(59);
@@ -42,6 +43,15 @@ export function makeGround(P) {
     // the floor: sand in long low swells across the wind, and thin tongues of drift
     const fl = 1 - rock;
     if (fl > 0.01) h += fl * (0.22 * n1(x * 0.018, z * 0.03) + (cell < 5 ? 0.07 * n2(x * 0.05, z * 0.13) : 0));
+    // the silt plain round the caravanserai: a hard crust with low broken ledges, level where the fort stands (n14-n16, n22)
+    const cx = x - MID[0], cz = z - MID[1], cd2 = cx * cx + cz * cz;
+    if (cd2 < 40000) {
+      const cr = Math.sqrt(cd2), w = 1 - smooth(110, 200, cr + n3(x * 0.02, z * 0.02) * 25), f = 1 - smooth(17, 34, Math.hypot(cx * 0.8 - 3, cz));
+      let q = P.base(x, z) + 0.1 + fbm2(n4, x * 0.024, z * 0.012, 3) * 1.7 * smooth(18, 60, cr); q = terrace(q, 0.46, cell < 2.5 ? 0.9 : 0.3, n5(x * 0.09, z * 0.09) * 0.16 + n2(x * 0.3, z * 0.3) * 0.05);
+      q += (n5(x * 0.35, z * 0.31) * 0.05 + n2(x * 1.1, z * 1.1) * 0.02) * (1 - f);
+      const [vu, vo] = toVault(x, z), soil = LEVEL + n2(x * 0.13, z * 0.13) * 0.05 + 0.45 * Math.max(0, 1 - Math.hypot(x + 1340.5, z - 2101) / 4.5) + 0.3 * Math.max(0, 1 - Math.hypot(x + 1315, z - 2095.5) / 4), under = vo > 1.3 && vo < 15 && Math.abs(vu) < 2.6 ? 0.9 : 0;
+      q = q * (1 - f) + (soil - under) * f; h = h * (1 - w) + q * w; rock = rock * (1 - w) + w * (1 - 0.75 * smooth(0.12, 0.5, fbm2(n3, x * 0.03, z * 0.008 + 4, 3) + n2(x * 0.11, z * 0.05) * 0.1) * (1 - f)); salt *= 1 - w * 0.8; led *= 1 - w * 0.7;
+    }
     // the road's bank
     if (edge > 0) { const q = road.at(x, z); if (q.d < 26) { const w = 1 - smooth(5.5, 20, q.d); h = h * (1 - w) + (road.level(q.s) ?? h) * w; rock *= 1 - w; salt *= 1 - w; led *= 1 - w; } }
     o.rock = rock; o.salt = salt; o.ledge = led; o.d = d; o.rough = A;

@@ -28,11 +28,26 @@ the middle of the whole field, ~50 km away; geotagged photos show the visited ka
 | Corridor at the viewpoint | 25-40 m of sand between the ramps, floor level within ~5 m for 700 m | satellite picture, SRTM |
 | Ground north of it | falls 22 m in 160 m | SRTM |
 | Traced ground | 2.8 x 4.3 km | `src/scenes/lut-kaluts/gen/plan.py` |
-| Ruined caravanserai (not built yet) | 30.8288 N 57.7820 E = scene (-1325, 2110) | photo geotags |
+| Ruined caravanserai | middle at scene (-1327.2, 2109.3) | satellite picture; geotags 30.8288 N 57.7820 E |
 
 ## The castles
 112: 30 outlined by hand on the 0.5 m picture, 82 found from their shadows (grade C). Height = shadow length x 1.6, set
 against SRTM (great right castle ~28 m over its floor) and n32 (tower ~22 m, from the people beside it). Backs of the 82 are estimated (D).
+
+## The caravanserai
+Mud-brick ruin 125 m from the road; no written plan was found. Plan from the satellite picture (0.51 m a pixel, +-0.5 m);
+heights from photos (grade C: scale 37 px/m in n22, from the plan's 18.8 m between the front towers).
+
+| Fact | Value | Source |
+|---|---|---|
+| Sides, tower to tower | gate wall 18.8 m, west 21.3, north 21.0, east 22.4 | satellite picture |
+| Gate | 4 m wide, facing SSE, a thicker pier each side | satellite picture; n22, n29 |
+| Towers | 2.5 m wide at the foot, 4.6 m to the merlons (n18: height 1.7 x width) | n18, n22 |
+| Walls | ~2.15 m high today, 0.6 m thick (estimated), higher beside the iwan | n19, n22 |
+| Tower ornament | three rows of bricks set cornerwise, zigzags of bricks left out between them; loopholes; arched opening to the court ~1 m over the wall top | n17, n18, n22 |
+| Iwan and vaulted room | in the west wall; the room runs ~14 m out under an earth mound | mound on the satellite picture + n19, n20 (the match is an inference) |
+| Iwan | arch ~3.2 m wide inside, ~3.5 m high, taking the doorway as 0.88 x 1.5 m (estimated) | n19 |
+| Room | plaster to ~1.1 m, brick barrel vault in two bays, a hole broken in the crown at the bay arch, a smaller one near the end, a small dark niche in the end wall; ~2 m wide, 2.4 m high (estimated) | n20 |
 
 ## Colours
 By eye from n03, n05, n28, n30, c21, w5: sand floor grey-brown, firm silt paler, walls tan with thin pale seams.
