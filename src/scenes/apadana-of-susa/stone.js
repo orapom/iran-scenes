@@ -1,0 +1,11 @@
+// Broken stone: a block cut by random planes and roughened, flat-shaded (the ruin's plinths, drums and rubble).
+import { hash } from './tex.js';
+export function rock(g, cx, y, cz, w, h, d, seed, o = {}) {
+  const n = o.n || 9, rnd = (k) => hash(k, seed, 77), cuts = [], C = o.cuts ?? 5, turn = o.turn ?? (rnd(0) - 0.5) * 0.1, c = Math.cos(turn), s = Math.sin(turn), t0 = g.t, rough = o.rough ?? 0.035;
+  for (let k = 0; k < C; k++) { const a = rnd(k + 1) * 6.28, up = 0.5 + rnd(k + 11) * 1.1, l = Math.hypot(1, up), nx = Math.cos(a) / l, nz = Math.sin(a) / l, ny = up / l; cuts.push([nx, ny, nz, (Math.abs(nx) * w / 2 + Math.abs(nz) * d / 2) + ny * h * (0.5 + rnd(k + 21) * 0.42) - 0.12 * w * rnd(k + 31)]); }
+  const at = (u, v, q) => { let x = u * w / 2, yy = v * h, z = q * d / 2; for (const [a, b, e, k] of cuts) { const f = x * a + yy * b + z * e - k; if (f > 0) { x -= a * f; yy -= b * f; z -= e * f; } } const i = Math.round((u + 1) * n), j = Math.round(v * n * 2), m = Math.round((q + 1) * n); const r = (k) => (hash(i * 31 + m, j, seed + k) - 0.5) * 2 * rough * (v > 0.02 ? 1 : 0.4); x += r(1); z += r(2); yy = Math.max(0, yy + r(3) * (v > 0 ? 1 : 0)); return [cx + x * c + z * s, y + yy, cz - x * s + z * c]; };
+  const face = (f, nu, nv) => { for (let a = 0; a < nu; a++) for (let b = 0; b < nv; b++) { const p = [f(a / nu, b / nv), f((a + 1) / nu, b / nv), f((a + 1) / nu, (b + 1) / nv), f(a / nu, (b + 1) / nv)]; const k = 0.9 + 0.14 * hash(a, b, seed); g.tint(t0[0] * k, t0[1] * k, t0[2] * k); tri(g, p[0], p[1], p[2]); tri(g, p[0], p[2], p[3]); } };
+  const nh = Math.max(2, Math.round(n * h / Math.max(w, d) * 1.2));
+  face((a, b) => at(a * 2 - 1, b, 1), n, nh); face((a, b) => at(1 - a * 2, b, -1), n, nh); face((a, b) => at(1, b, 1 - a * 2), n, nh); face((a, b) => at(-1, b, a * 2 - 1), n, nh); face((a, b) => at(a * 2 - 1, 1, 1 - b * 2), n, n); g.t = t0;
+}
+export function tri(g, a, b, c) { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]; let x = u[1] * v[2] - u[2] * v[1], y = u[2] * v[0] - u[0] * v[2], z = u[0] * v[1] - u[1] * v[0]; const l = Math.hypot(x, y, z); if (l < 1e-9) return; x /= l; y /= l; z /= l; const k = g.v(...a, x, y, z); g.v(...b, x, y, z); g.v(...c, x, y, z); g.i.push(k, k + 1, k + 2); }

@@ -1,0 +1,46 @@
+// The brick castle of the archaeological mission on the Acropolis (late 1890s): its wings round the triangular court, the
+// square tower to the north, the round tower with its drum and balustrade, traced from the satellite view (NOTES.md#castle).
+import { Mesh, Group } from 'three';
+import { Geo } from './geo.js';
+import { surf } from './materials.js';
+import { standalone } from './env.js';
+export const meta = { id: 'apadana-of-susa/castle', name: { fa: 'قلعهٔ شوش', en: 'Susa Castle' }, kind: 'building', place: 'apadana-of-susa', made: 'code', size: { w: 78, d: 98, h: 22 }, sources: ['NOTES.md#castle'], budget: { tris: 16000 } };
+const Y = 9.0;
+// polygons clockwise from above (x east, z south); heights over the hilltop
+const TOWER = [[-143.3, 293], [-126.5, 299.6], [-129.2, 307], [-147.4, 302.4]], WEST = [[-143.4, 302], [-133.3, 306], [-143.6, 339], [-155, 334], [-154, 330]], EAST = [[-120, 311], [-109, 306], [-98, 339], [-115.2, 340]], CROSS = [[-158, 338], [-98, 338.5], [-100, 346.5], [-156, 346]];
+const SWB = [[-157, 346], [-146.5, 346], [-148.5, 362.5], [-159, 359.5]], HALL = [[-143, 346.4], [-101.5, 364.5], [-104.8, 371.5], [-147.4, 353.6]], SMALL = [[-111.5, 347], [-104, 348.5], [-102.5, 357.5], [-110, 358.4]], TAIL = [[-101.5, 351.5], [-97, 351.6], [-83.6, 373], [-88.2, 380.2], [-100.9, 378.5], [-102.5, 366]], WT = [[-161.4, 328.5], [-153, 330.2], [-146.5, 334], [-148, 338], [-160, 336]];
+const NCURT = [[-129, 299.8], [-116, 305.5], [-117.5, 309.5], [-130.5, 304.5]];
+const centre = (P) => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length];
+export function prism(g, P, y0, y1, batter = 0, roof = null) {
+  const c = centre(P), off = (p, d) => { const l = Math.hypot(p[0] - c[0], p[1] - c[1]) || 1; return [p[0] + (p[0] - c[0]) / l * d, p[1] + (p[1] - c[1]) / l * d]; }, n = P.length, A = P.map((p) => off(p, batter));
+  for (let k = 0; k < n; k++) { const a = A[k], b = A[(k + 1) % n], d = P[(k + 1) % n], e = P[k]; g.quad([b[0], y0, b[1]], [a[0], y0, a[1]], [e[0], y1, e[1]], [d[0], y1, d[1]]); }
+  const t = roof || g, m = t.p.length / 3; P.forEach((p) => t.v(p[0], y1 - (roof ? 0.5 : 0), p[1], 0, 1, 0)); for (let k = 1; k < n - 1; k++) t.i.push(m, m + k + 1, m + k);
+}
+/** merlons along the edges of a polygon */
+export function crenels(g, P, y, w = 0.9, h = 0.75, gap = 0.8, d = 0.45) {
+  for (let k = 0; k < P.length; k++) { const a = P[k], b = P[(k + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.floor(L / (w + gap))), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, st = L / n; for (let s = 0; s < n; s++) block(g, a, ux, uz, s * st + (st - w) / 2, w, y, h, d); }
+}
+function block(g, a, ux, uz, s, w, y, h, d, out = 0) { const px = -uz, pz = ux, q = (t, e) => [a[0] + ux * t + px * e, a[1] + uz * t + pz * e], A = [q(s, -out), q(s + w, -out), q(s + w, d), q(s, d)]; for (let k = 0; k < 4; k++) { const b = A[k], c = A[(k + 1) % 4]; g.quad([c[0], y, c[1]], [b[0], y, b[1]], [b[0], y + h, b[1]], [c[0], y + h, c[1]]); } g.quad(...[3, 2, 1, 0].map((k) => [A[k][0], y + h, A[k][1]])); }
+function openings(dark, g, P, edges, rows) {   // tall narrow windows with a lighter frame, set proud by a hair of the battered wall
+  for (const e of edges) { const a = P[e], b = P[(e + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L; for (const [y, n, w, h, o] of rows) for (let k = 0; k < n; k++) block(dark, a, ux, uz, L * (k + 0.7) / (n + 0.4) - w / 2, w, y, h, 0.1, o); }
+}
+export function build(env) {
+  env = standalone(env, 'today');
+  const G = new Group(), g = new Geo(), roof = new Geo(), dark = new Geo(), pale = new Geo(); G.name = 'castle'; g.tint(1, 0.97, 0.94);
+  const wing = (P, h, bat, edges, rows, cr = true) => { prism(g, P, Y - 5, Y + h, bat, roof); crenels(g, P, Y + h); for (const y of [h - 1.6, h - 6]) if (y > 3) strip(g, P, Y + y, 0.16, bat * (h - y) / h); if (rows) openings(dark, g, P, edges, rows); };
+  wing(TOWER, 17.5, 1.5, [0, 3, 1], [[Y + 11.6, 2, 0.85, 2.0, 0.55], [Y + 6.2, 3, 0.5, 1.7, 1.0]]); wing(WEST, 13, 0.9, [4, 3], [[Y + 8, 5, 0.6, 1.5, 0.4], [Y + 3.4, 4, 0.4, 1.0, 0.7]]); wing(EAST, 13, 0.9, [1, 3], [[Y + 8, 7, 0.6, 1.5, 0.4], [Y + 3.4, 5, 0.4, 1.0, 0.7]]);
+  wing(CROSS, 12, 0.5, [0, 2], [[Y + 7, 9, 0.8, 1.8, 0.3]]); wing(NCURT, 13, 0.7, [0], [[Y + 8.4, 3, 0.6, 1.4, 0.4], [Y + 4, 2, 0.4, 1.0, 0.6]]); wing(WT, 14.5, 0.8, [0], [[Y + 9, 1, 0.6, 1.5, 0.4]]); wing(SWB, 11, 0.6, [2, 3], [[Y + 6, 4, 0.7, 1.6, 0.35]]); wing(HALL, 9, 0.3, [0, 2], [[Y + 4, 9, 1.0, 2.0, 0.2]]); wing(SMALL, 11, 0.3, [0, 1], [[Y + 6.4, 3, 1.1, 2.2, 0.2]]); wing(TAIL, 6.5, 0.4, [1, 2], [[Y + 2.6, 5, 0.6, 1.2, 0.3]]);
+  // the round tower: string courses, the drum with the flag, the iron-railed platform
+  const rx = -115.2, rz = 308.4; g.lathe(rx, rz, [[7.0, Y - 5], [6.4, Y], [5.9, Y + 6], [5.9, Y + 6.2], [6.02, Y + 6.2], [6.02, Y + 6.45], [5.85, Y + 6.45], [5.6, Y + 11.4], [5.75, Y + 11.4], [5.75, Y + 11.7], [5.6, Y + 11.7], [5.5, Y + 14.2]], 48); roof.disc(rx, rz, 5.5, Y + 14.1, 32);
+  g.lathe(rx - 1.2, rz + 1.6, [[2.9, Y + 14], [2.8, Y + 18.4], [2.9, Y + 18.4], [2.9, Y + 18.7], [2.7, Y + 18.7]], 28); roof.disc(rx - 1.2, rz + 1.6, 2.75, Y + 18.7, 24);
+  for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, c = Math.cos(a), s = Math.sin(a), b = a + 0.157; pale.rod([rx + 5.4 * c, Y + 14.1, rz + 5.4 * s], [rx + 5.4 * c, Y + 15.6, rz + 5.4 * s], 0.07, 4); pale.rod([rx + 5.4 * c, Y + 15.6, rz + 5.4 * s], [rx + 5.4 * Math.cos(b), Y + 15.6, rz + 5.4 * Math.sin(b)], 0.09, 4); }
+  pale.rod([rx - 1.2, Y + 18.7, rz + 1.6], [rx - 1.2, Y + 25, rz + 1.6], 0.05, 5);
+  for (const [a, y] of [[-2.2, 8.2], [-1.2, 8.2], [-0.3, 8.2], [-1.7, 4], [-0.7, 4]]) { const c = Math.cos(a), s = Math.sin(a), r = 5.84; dark.quad([rx + r * c - s * -0.3, Y + y, rz + r * s + c * -0.3], [rx + r * c - s * 0.3, Y + y, rz + r * s + c * 0.3], [rx + r * c - s * 0.3, Y + y + 1.5, rz + r * s + c * 0.3], [rx + r * c - s * -0.3, Y + y + 1.5, rz + r * s + c * -0.3]); }
+  // the retaining wall round the foot of the hill, to the north and west
+  const RW = [[-163, 286], [-108, 291], [-100, 300]]; for (let k = 0; k < 2; k++) { const [a, b] = [RW[k], RW[k + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]); block(g, a, (b[0] - a[0]) / L, (b[1] - a[1]) / L, 0, L, Y - 9, 9.6, 0.8); }
+  const brick = surf(env.u, { tex: 'brick', tile: [2.7, 1.36], stain: 0.42, far: true, color: 0xf8e4d4 }), add = (q, m, n) => { const o = new Mesh(q.build(), m); o.castShadow = o.receiveShadow = true; o.name = n; G.add(o); return o; };
+  add(g, brick, 'castle-brick'); brick.emissive.set(0x8a4a20); env.night.push((l) => { brick.emissiveIntensity = l * 0.34; });   // lit from below in the evening
+  add(roof, surf(env.u, { tex: 'kahgel', tile: [2, 2], color: 0xfff0dc }), 'castle-roof'); add(dark, surf(env.u, { tex: 'wood', tile: [1, 1], color: 0x3a3733 }), 'castle-windows'); add(pale, surf(env.u, { tex: 'plaster', tile: [1, 1], color: 0xd9d4c8 }), 'castle-rail');
+  return G;
+}
+function strip(g, P, y, d, off) { const c = centre(P), Q = P.map((p) => { const l = Math.hypot(p[0] - c[0], p[1] - c[1]); return [p[0] + (p[0] - c[0]) / l * (off + d), p[1] + (p[1] - c[1]) / l * (off + d)]; }); const n = Q.length; for (let k = 0; k < n; k++) { const a = Q[k], b = Q[(k + 1) % n], L = Math.hypot(b[0] - a[0], b[1] - a[1]); block(g, a, (b[0] - a[0]) / L, (b[1] - a[1]) / L, 0, L, y, 0.22, 0.6); } }

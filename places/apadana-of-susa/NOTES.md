@@ -1,0 +1,171 @@
+# Notes: measured facts and proportions
+
+Each fact with its source ("WH file": the World Heritage nomination file, SOURCES.md). No inscription is shown yet.
+
+<a id="plan"></a>
+## Frame and plan
+
+| Fact | Value | Source |
+|---|---|---|
+| Origin | centre of the Apadana hall, 32.192747 N 48.249337 E; +x palace east, −z palace north | satellite view |
+| Palace north | 19.2° east of true north | plan laid over the satellite view |
+| Agreement of traced walls | about 1 m | overlay on the satellite view |
+
+<a id="apadana"></a>
+## Apadana
+
+| Fact | Value | Source |
+|---|---|---|
+| Outer size | 109 m square | WH file |
+| Hall | 58 m inside, 36 columns 8.49 m apart | WH file |
+| Porticoes | north, west, east, 2 × 6 columns each | WH file |
+| Roof height, towers | 21.2 m, 23 m | inferred from the columns |
+
+<a id="columns"></a>
+## Columns
+
+| Fact | Value | Source |
+|---|---|---|
+| Height | about 21 m | WH file |
+| Bases | square in the hall, bell-shaped in the porticoes | WH file; c008 |
+| Bull capital | 5.32 m high, 3.74 m wide | commonly given for the rebuilt museum capital; not yet checked against a source |
+
+<a id="residence"></a>
+## Residence
+
+| Fact | Value | Source |
+|---|---|---|
+| Size | 246 × 155 m, 110 rooms | WH file |
+| Floors | red polished plaster; courts paved with brick 36 × 36 × 8 and 50 × 50 × 10 cm | WH file |
+| Wall bricks | 33 × 33 × 11 cm | WH file |
+
+<a id="gate"></a>
+## Gate of Darius and the outer gate
+
+| Fact | Value | Source |
+|---|---|---|
+| Gate | 28 × 40 m; hall 21 × 21 m, four columns 12-13 m | WH file |
+| Statue | body 2.36 m, headless, on a base 0.51 m high; inner face, south of the passage | WH file |
+| Outer gate | 24 × 24 m, two porticoes with two columns each | WH file |
+
+<a id="terrace"></a>
+## Platform
+
+| Fact | Value | Source |
+|---|---|---|
+| Area and height | about 12 ha, about 15 m above the plain | WH file |
+| Sloping foot | up to 25 m | WH file |
+| Outline | inferred from the edge of the mound | elevation data |
+
+<a id="friezes"></a>
+## Glazed brick
+
+| Fact | Value | Source |
+|---|---|---|
+| Panel of guards | 4.75 × 3.75 m, figures about 1.47 m | commonly given; not yet checked against a source; look from c011-c016 |
+| Griffins | 4.22 × 1.65 m | commonly given; not yet checked against a source |
+| Sphinxes | 1.17 × 1.20 m | commonly given; not yet checked against a source |
+| Winged bull | 1.83 m wide, 1.40 m high | museum label quoted on a Commons page in SOURCES.md |
+| Lions | found at the foot of the north wall of the east court | WH file |
+
+<a id="city"></a>
+## City
+
+| Fact | Value | Source |
+|---|---|---|
+| Citadel wall | 5-11 m thick, without towers; more than 10 m above the plain | WH file |
+| Its height, houses, hamlets | inferred | README.md |
+
+<a id="castle"></a>
+## Castle
+
+| Fact | Value | Source |
+|---|---|---|
+| Footprint | way 378357151 | OpenStreetMap |
+| Heights | estimated from photos | SOURCES.md |
+
+<a id="town"></a>
+## Town
+
+| Fact | Value | Source |
+|---|---|---|
+| Museum, shrine of Daniel, roads, river | ways 378357783, 378357183, 404271187 | OpenStreetMap |
+
+<a id="today"></a>
+## Remains today
+
+| Fact | Value | Source |
+|---|---|---|
+| Shelters | standing column at (12.7, −43.8), bull capital (34, −39.5), column base in the west portico (−43.4, −21.2) | satellite view, photos |
+| Boardwalk | along x = 0, z 23 to −25, 1.6 m wide | satellite view, photos |
+
+<a id="land"></a>
+## Land
+
+| Fact | Value | Source |
+|---|---|---|
+| Elevation | SRTM (Terrarium tiles), 18 m grid | SOURCES.md |
+| Palace floor, plain | about 86 m above the sea; the plain about 14 m lower | elevation data |
+
+<a id="materials"></a>
+## Materials
+
+| Fact | Value | Source |
+|---|---|---|
+| Colours | matched by eye to the photos | SOURCES.md |
+
+<a id="plants"></a>
+## Plants
+
+| Fact | Value | Source |
+|---|---|---|
+| Species | eucalyptus, tamarisk, konar, cypress, date palm | photos; planting in 500 BC inferred |
+
+<a id="furniture"></a>
+## Furnishings
+
+| Fact | Value | Source |
+|---|---|---|
+| Throne, stool, canopy | shapes after the audience reliefs of Persepolis | inferred for Susa |
+| Carpets | pattern after the Pazyryk carpet | inferred for Susa |
+
+<a id="lamps"></a>
+## Braziers and lamps
+
+| Fact | Value | Source |
+|---|---|---|
+| Shape and places | inferred | README.md |
+
+<a id="people"></a>
+## People
+
+| Fact | Value | Source |
+|---|---|---|
+| Dress | long robes of the shared library stand in for court dress | README.md |
+
+<a id="angles"></a>
+## Are the walls square?
+
+78 wall lines of OpenStreetMap longer than 9 m or so were measured against the plan's axes (23 Dec 2026). Lines along x turn by +0.5° on
+average, lines along z by −0.4°; single lines scatter by 1-2° both ways, as hand tracing does. The satellite view laid over `plan.js`
+shows no wall leaving its rectangle. So the palace and the gate are square to within what can be measured, and are built so. Not
+square: the castle (a crooked trapezoid, built from its real outline), the Royal City's houses (their streets run about 25-30° off
+the palace's axes) and the edges of the mounds.
+
+<a id="missing"></a>
+## What is really there, and what the scene lacks
+
+Checked on the satellite view, OpenStreetMap and the excavated plan, 23 Dec 2026.
+
+| Era | Really there | In the scene |
+|---|---|---|
+| today | Apadana, residence, gate, outer gate, castle, museum, shrine of Daniel, river, town | yes |
+| today | Royal City excavation: houses, deep cut, northern cuts | yes, first version; depths estimated from shadows |
+| today | steep edge of the excavated platform, north and west | yes, height estimated |
+| today | remains north-west of the residence, wall at the south-west corner | yes, traced from the satellite view |
+| today | excavation pits and gullies of the Acropolis and the mounds' eroded sides | only as soft relief |
+| today | Shavur palace across the river | no |
+| 500 BC | Apadana, residence, gate, causeway, outer gate, platform, citadel wall | yes |
+| 500 BC | rooms or courts north-west of the residence (traces only) | no |
+| 500 BC | high terrace and temples of the older city on the Acropolis | no |
+| 500 BC | Royal City: plan of its houses at this date hardly known | inferred houses |

@@ -1,0 +1,118 @@
+// The materials of Susa, projected from world space: mud plaster (kahgel), earth, brick, baked paving, limestone, red floor,
+// painted plaster, cedar. One shader patch adds the box projection, the large stains, the shade indoors and the lamplight
+// (both read from the plan's light field, indoor.js).
+import { MeshStandardMaterial, Color, DataTexture } from 'three';
+import { maps, noise, dots, hash } from './tex.js';
+import { friezes } from './frieze.js';
+export const meta = { id: 'apadana-of-susa/materials', name: { fa: 'مصالح شوش', en: 'Materials of Susa' }, kind: 'material', place: 'apadana-of-susa', made: 'code', size: { w: 4, d: 4, h: 0 }, sources: ['NOTES.md#materials'], budget: { tris: 0 } };
+
+const cache = {};
+const once = (k, f) => cache[k] || (cache[k] = f());
+export const TEX = {
+  // mud plaster with chopped straw, today's cover of every wall stump (reddish brown: refs c055, c068, c065)
+  kahgel: () => once('kahgel', () => { const N = 512, a = noise(N, 6, 5, 3), b = noise(N, 64, 3, 9), p = dots(N, 1500, 1, 4, 5), s = straws(N, 1700, 11);
+    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 60 + (b[k] - 0.5) * 34 - p.H[k] * 14 + s[k] * 40; return [203 + t, 164 + t * 0.95, 136 + t * 0.86, a[k] * 9 + b[k] * 3 - p.H[k] * 2.2 + s[k] * 0.9, 0.96]; }, 0.9); }),
+  // the bare earth of the mound: fine dust, gravel, sherds (refs c034, c033, c076)
+  earth: () => once('earth', () => { const N = 1024, a = noise(N, 5, 6, 21), b = noise(N, 90, 3, 22), p = dots(N, 3600, 1.0, 7, 23);
+    return maps(N, N, (k) => { const h = p.H[k], i = p.I[k], t = (a[k] - 0.5) * 66 + (b[k] - 0.5) * 30; const g = h > 0 ? Math.min(1, h * 1.6) * 0.6 : 0, sh = i < 0.12; const r0 = 186 + t, g0 = 160 + t * 0.95, b0 = 134 + t * 0.88, q = 140 + i * 80;
+      return [r0 + (q + (sh ? 28 : 4) - r0) * g, g0 + (q - (sh ? 26 : 4) - g0) * g, b0 + (q - (sh ? 52 : 16) - b0) * g, a[k] * 10 + b[k] * 2 + h * 2.4, 0.97]; }, 0.9); }),
+  // low winter green: grass and weeds between bare patches, seen from a little way off
+  weed: () => once('weed', () => { const N = 512, a = noise(N, 9, 5, 31), b = noise(N, 128, 2, 32), s = straws(N, 9000, 33, 9);
+    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 70 + (b[k] - 0.5) * 60 + s[k] * 46; return [136 + t * 1.1, 136 + t, 86 + t * 0.7, a[k] * 6 + b[k] * 5 + s[k] * 3, 0.95]; }, 1.0); }),
+  // baked brick in courses, 33 x 8 cm, laid by the mission in the castle and by Darius's builders in faces
+  brick: () => once('brick', () => bricks(1024, 512, 8, 16, 41, [206, 180, 156], 24)),
+  // square baked paving bricks, 36 cm
+  paving: () => once('paving', () => { const N = 1024, n = 8, a = noise(N, 8, 5, 51), b = noise(N, 128, 2, 52), S = N / n;
+    return maps(N, N, (k, x, y) => { const i = Math.floor(x / S), j = Math.floor(y / S), u = x % S, v = y % S, e = Math.min(u, v, S - 1 - u, S - 1 - v), w = 1.5 + a[k] * 3, m = Math.min(1, Math.max(0, (e - w) / 3)), q = (hash(i, j, 5) - 0.5) * 34, t = (a[k] - 0.5) * 46 + (b[k] - 0.5) * 22 + q;
+      return [(192 + t) * m + 138 * (1 - m), (158 + t * 0.95) * m + 118 * (1 - m), (120 + t * 0.85) * m + 94 * (1 - m), m * 4 + a[k] * 5 + hash(i, j, 9) * 1.2 + b[k], 0.9 - m * 0.12]; }, 0.8); }),
+  // the grey-white limestone of the columns: warm crust, dark veins, tooled face (refs c038, c044, c131)
+  limestone: () => once('limestone', () => { const N = 512, a = noise(N, 5, 6, 61), b = noise(N, 100, 3, 62), c = noise(N, 7, 5, 63), p = dots(N, 500, 1, 4, 64);
+    return maps(N, N, (k) => { const v = Math.max(0, 1 - Math.abs(c[k] - 0.5) * 60) * (a[k] > 0.56 ? 0.7 : 0.08), t = (a[k] - 0.5) * 52 + (b[k] - 0.5) * 18 - v * 46 - p.H[k] * 12; return [208 + t, 200 + t, 182 + t * 0.97, a[k] * 5 + b[k] * 2 - v * 2.4 - p.H[k] * 2, 0.82]; }, 0.7); }),
+  // fine plaster, whitewashed or polished: nearly plain
+  plaster: () => once('plaster', () => { const N = 512, a = noise(N, 4, 6, 71), b = noise(N, 80, 3, 72);
+    return maps(N, N, (k) => { const t = (a[k] - 0.5) * 34 + (b[k] - 0.5) * 12; return [226 + t, 220 + t, 206 + t, a[k] * 7 + b[k] * 1.5, 0.86]; }, 0.6); }),
+  // the ceiling: round poles side by side over squared beams every 1.2 m (beams run along v)
+  ceiling: () => once('ceiling', () => { const N = 512, a = noise(N, 32, 4, 81), P = N / 20;
+    return maps(N, N, (k, x, y) => { const e = Math.abs((x / N * 2) % 1 - 0.5), beam = e < 0.13, u = (y % P) / P * 2 - 1, r = beam ? 1 : Math.sqrt(Math.max(0, 1 - u * u)), t = (a[(beam ? x % 40 * N + y : y % 12 * N + x) % (N * N)] - 0.5) * 40, sh = beam ? 1 : 0.45 + 0.4 * r; return [(150 + t) * sh, (116 + t * 0.85) * sh, (86 + t * 0.7) * sh, beam ? 22 : r * 6, 0.8]; }, 0.5); }),
+  wood: () => once('wood', () => { const N = 256, a = noise(N, 4, 6, 91), b = noise(N, 32, 3, 92);
+    return maps(N, N, (k, x, y) => { const t = (b[(y >> 4) * N + x] - 0.5) * 60 + (a[k] - 0.5) * 40; return [152 + t, 122 + t * 0.9, 94 + t * 0.78, b[(y >> 4) * N + x] * 4, 0.78]; }, 0.7); }),
+};
+for (const k in friezes) TEX[k] = () => once(k, friezes[k]);
+function straws(N, n, seed, len = 13) { const o = new Float32Array(N * N); for (let k = 0; k < n; k++) { let x = hash(k, 1, seed) * N, y = hash(k, 2, seed) * N; const a = hash(k, 3, seed) * 6.28, l = 3 + hash(k, 4, seed) * len, dx = Math.cos(a), dy = Math.sin(a), v = 0.4 + 0.6 * hash(k, 5, seed); for (let i = 0; i < l; i++, x += dx, y += dy) { const q = ((Math.floor(y) + N) % N) * N + (Math.floor(x) + N) % N; o[q] = Math.max(o[q], v); } } return o; }
+export function bricks(W, H, nx, ny, seed, rgb, vary) {   // running bond
+  const N = 512, a = noise(N, 8, 5, seed), b = noise(N, 100, 3, seed + 1), bw = W / nx, bh = H / ny;
+  return maps(W, H, (k, x, y) => { const q = (y % N) * N + (x % N), j = Math.floor(y / bh), xx = (x + (j % 2) * bw / 2) % W, i = Math.floor(xx / bw), u = xx % bw, v = y % bh, e = Math.min(u, v, bw - 1 - u, bh - 1 - v), w = 1.6 + a[q] * 2.6, m = Math.min(1, Math.max(0, (e - w) / 2.5)), r = hash(i, j, seed), t = (r - 0.5) * vary * 2 + (a[q] - 0.5) * 44 + (b[q] - 0.5) * 26;
+    return [(rgb[0] + t) * m + 160 * (1 - m), (rgb[1] + t * 0.95) * m + 134 * (1 - m), (rgb[2] + t * 0.85) * m + 106 * (1 - m), m * 5 + a[q] * 4 + r * 1.6 + b[q] * 1.5, 0.94]; }, 0.8);
+}
+
+// ---- the light field shared by all (one per era: `shared` in the scene's export keeps the two apart)
+const blank = new DataTexture(new Uint8Array([255, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
+export const U = () => ({ uField: { value: blank }, uBox: { value: [-160, -160, 1 / 480, 1 / 400] }, uLampO: { value: 0 }, uLamp: { value: 0 }, uLampC: { value: new Color(1.0, 0.56, 0.24) }, uTime: { value: 0 } });
+
+const VERT = '#include <common>\nvarying vec3 vWp; varying vec3 vWn;\n#ifdef HAS_AO\nattribute float aAO; varying float vAO;\n#endif\n';
+const FRAG = `#include <common>
+varying vec3 vWp; varying vec3 vWn;
+#ifdef HAS_AO
+varying float vAO;
+#endif
+uniform sampler2D uC, uN, uField; uniform vec4 uBox; uniform float uLamp, uLampO; uniform vec3 uLampC; uniform vec2 uTile; uniform vec2 uOff; uniform float uBump, uStain;
+#ifdef TWO
+uniform sampler2D uC2, uN2; uniform vec2 uTile2; varying vec4 vMask;
+#endif
+vec4 gC, gN; vec3 gNw; float gAO;
+void surfAt(vec2 u, vec3 T, vec3 B, vec3 N, float w) {
+  vec2 q = (u + uOff) / uTile; vec4 c = texture2D(uC, q), n = texture2D(uN, q);
+  #ifdef FAR
+  float df = smoothstep(14., 70., length(vWp - cameraPosition)); if (df > 0.) { vec2 q2 = q * .173 + .37; c = mix(c, texture2D(uC, q2), df * .62); n = mix(n, texture2D(uN, q2), df * .4); }
+  #endif
+  #ifdef TWO
+  vec2 p = u / uTile2; vec4 c2 = texture2D(uC2, p), n2 = texture2D(uN2, p); float big = texture2D(uC, u * .019).r; float mid = texture2D(uN2, u * .11).a; float m = smoothstep(.40, .74, vMask.x + (n2.a - .85) * .7 + (big - .5) * 1.1 + (mid - .86) * 1.6); c = mix(c, c2, m); n = mix(n, n2, m);
+  #endif
+  vec2 d = (n.xy * 2. - 1.) * uBump * sign(uTile); gC += w * c; gN += w * n; gNw += w * normalize(N + T * d.x + B * d.y);
+}`;
+/** o: { tex, tile: [m across, m down], color, bump, stain (0..1, big blotches), rough (multiplier), tri (blend for round things), ao (has aAO), far, tex2, tile2 } */
+export function surf(u, o) {
+  const T = TEX[o.tex](), T2 = o.tex2 ? TEX[o.tex2]() : null, m = new MeshStandardMaterial({ color: o.color ?? 0xffffff, vertexColors: o.vc !== false, roughness: o.rough ?? 1, metalness: 0, side: o.side ?? 0 });
+  m.defines = { ...m.defines, ...(o.ao ? { HAS_AO: 1 } : {}), ...(o.tri ? { TRI: 1 } : {}), ...(o.far ? { FAR: 1 } : {}), ...(T2 ? { TWO: 1 } : {}) };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u, { uC: { value: T.map }, uN: { value: T.nmap }, uTile: { value: o.tile || [2, 2] }, uOff: { value: o.off || [0, 0] }, uBump: { value: o.bump ?? 1 }, uStain: { value: o.stain ?? 0.25 } }, T2 ? { uC2: { value: T2.map }, uN2: { value: T2.nmap }, uTile2: { value: o.tile2 || [2, 2] } } : {});
+    s.vertexShader = s.vertexShader.replace('#include <common>', VERT + (T2 ? 'attribute vec4 aMask; varying vec4 vMask;\n' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
+      { vec4 w = vec4(position, 1.); vec3 n = objectNormal;
+      #ifdef USE_INSTANCING
+      w = instanceMatrix * w; n = mat3(instanceMatrix) * n;
+      #endif
+      vWp = (modelMatrix * w).xyz; vWn = normalize(mat3(modelMatrix) * n); }
+      #ifdef HAS_AO
+      vAO = aAO;
+      #endif
+      ${T2 ? 'vMask = aMask;' : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', FRAG)
+      .replace('#include <map_fragment>', `
+      { vec3 N = normalize(vWn), a = abs(N); gC = vec4(0.); gN = vec4(0.); gNw = vec3(0.);
+      #ifdef TRI
+      vec3 w = pow(a, vec3(6.)); w /= w.x + w.y + w.z;
+      if (w.x > .02) surfAt(vec2(vWp.z, -vWp.y), vec3(0.,0.,1.), vec3(0.,-1.,0.), N, w.x);
+      if (w.y > .02) surfAt(vWp.xz, vec3(1.,0.,0.), vec3(0.,0.,1.), N, w.y);
+      if (w.z > .02) surfAt(vec2(vWp.x, -vWp.y), vec3(1.,0.,0.), vec3(0.,-1.,0.), N, w.z);
+      #else
+      if (a.y > .6 || (a.y > a.x && a.y > a.z)) surfAt(vWp.xz, vec3(1.,0.,0.), vec3(0.,0.,1.), N, 1.);
+      else if (a.x > a.z) surfAt(vec2(vWp.z, -vWp.y), vec3(0.,0.,1.), vec3(0.,-1.,0.), N, 1.);
+      else surfAt(vec2(vWp.x, -vWp.y), vec3(1.,0.,0.), vec3(0.,-1.,0.), N, 1.);
+      #endif
+      vec2 sq = a.y > .6 ? vWp.xz * .043 : vec2(vWp.x + vWp.z, vWp.y * 1.7) * .043; float st = texture2D(uN, sq).a * .5 + texture2D(uC, sq * .37 + .2).g * .9 - .75;
+      diffuseColor.rgb *= gC.rgb * (1. + st * uStain * 2.); gAO = gN.a;
+      #ifdef HAS_AO
+      gAO *= vAO; diffuseColor.rgb *= mix(vec3(.62, .55, .46), vec3(1.), smoothstep(.1, .8, vAO));
+      #endif
+      }`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * gN.b;')
+      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(normalize(gNw), 0.)).xyz) * (gl_FrontFacing ? 1. : 1.);')
+      .replace('#include <aomap_fragment>', `
+      { vec3 N = normalize(vWn); vec4 F = texture2D(uField, (vWp.xz + N.xz * .7 - uBox.xy) * uBox.zw); float rh = F.g * 40.;
+      float in_ = step(.5, rh) * step(-.6, vWp.y) * (1. - smoothstep(rh + .12, rh + .4, vWp.y + max(N.y, 0.) * .3)); float sky = mix(1., F.r, in_);
+      reflectedLight.indirectDiffuse *= sky * gAO; reflectedLight.indirectSpecular *= sky;
+      float up = exp(-max(vWp.y - 2., 0.) * .16); reflectedLight.indirectDiffuse += diffuseColor.rgb * uLampC * (F.b * F.b * 3.2 * mix(uLampO, uLamp, in_) * up * gAO * (.65 + .35 * N.y * -.2)); }`);
+  };
+  m.customProgramCacheKey = () => 'susa' + JSON.stringify(m.defines);
+  return m;
+}
