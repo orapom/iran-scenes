@@ -16,6 +16,7 @@ the reviews and the task briefs. With it, anyone can pick up any scene, refine i
 | `CHANGELOG.md` | One entry per round of work, newest first: date, what changed, who reviewed it, what is left. Added in the same commit as the code change | yes |
 | `refs/` | Local copies of the reference images. Git-ignored except `refs/README.md`: the repo is public and photos are never committed. Rebuild with `node tools/fetch-refs.mjs <id>` | `refs/README.md` |
 | `reviews/` | Codex and orchestrator reviews, one file each, named `YYYY-MM-DD-<who>[-<what>].md` | folder |
+| `SCORES.csv` | Realism and accuracy of each part, before and after each pass, on the one scale of docs/GUIDE.md chapter 12 (from 23 Dec 2026) | with the next review |
 | `briefs/` | Task briefs and build logs as they were, named `YYYY-MM-DD-<what>.md`; a running worker's current brief is `briefs/TASK.md` and its log `briefs/PROGRESS.md` | folder |
 
 Start a new place by copying [`_template/`](_template/). `node tools/check-places.mjs` checks every place against this

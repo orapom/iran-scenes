@@ -577,6 +577,34 @@ Every pass leaves the place more accurate, more detailed and more complete. A pa
 6. **Log**: one line per step in `places/<id>/briefs/PROGRESS.md` (or the log your brief names), starting with the
    real time from `date +%H:%M`; never estimate a time or a measurement. Last line DONE (or BLOCKED: reason).
 
+
+### Scoring, the same for every scene (owner, 23 Dec 2026)
+So that scenes, parts, passes and ways of working can be compared later. It sets no finish line.
+- **Who:** an Opus 5.6 worker (`claude-opus-5-6`) that did not build the part. Give it the frames, the photos and this scale, never the
+  earlier scores or what was changed.
+- **What:** every part worked on in the pass, any part not scored yet, and `whole`. Keep a part's name the same in every pass.
+  Score inside and outside, and each era, as parts of their own.
+- **From where:** two or three spots per part, one of them at the distance a visitor stands (2-5 m), by day, and by night where it
+  matters; write the spots (x, y, z, yaw) in the review and use the same ones, with the same photos, next time.
+- **Before and after:** score a part before its pass (the review that opens the pass) and after it.
+- **Scale** (halves allowed; between two lines take the lower one when in doubt):
+
+| | Realism: does it look like a photo? | Accuracy: is it this place? |
+|---|---|---|
+| 3 | placeholder shapes, flat colours | the kind of thing, not this one |
+| 5 | recognisable, at once seen as computer-made | layout right, main proportions over 10 % off, patterns generic |
+| 6 | good from afar, plastic or repeated from near | proportions within 10 %, main patterns of the right kind |
+| 7 | passes for a photo at a glance from the visitor's distance | measured parts within 5 %, right patterns and colours |
+| 8 | beside the photo one must look twice | details, joints, wear and texts right too |
+| 9 | hard to tell from the photo, also close up | every visible element checked against a named photo or plan |
+
+- **Where it goes:** `places/<id>/SCORES.csv`, one row per part and review, oldest first, never edited afterwards. Columns:
+  `time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst`
+  - `time` 2026-12-23T01:10; `commit` the version looked at; `when` before or after the pass;
+  - `built_pct` how much of the part exists at all (0-100); `reviewer` the model id;
+  - `method` what the pass did to the part: new, rebuild, refine, light, or none; `tool` code, blender, sculta, materialcraft (joined by +);
+  - `minutes` the work on this part in the pass; `worst` the one biggest fault left, a few words, no commas.
+
 ---
 
 ## 13. Publishing as you go

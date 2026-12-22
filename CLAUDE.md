@@ -105,6 +105,11 @@ frames, desktop and phone, and close views in explore mode, beside the best refe
 at most 8 findings, worst first, each against a named photo, saved in `places/<id>/reviews/<date>-opus.md`. That review is enough. A Codex
 review is not needed any more: optional, never waited for, and its absence need not be noted.
 
+### Scores, part by part, the same way everywhere (owner, 23 Dec 2026)
+No finish line and no limit on passes for now: go on improving. The owner will compare all scenes from these scores and set the rule then.
+Every review also scores **each part separately** (dome, court, hall, bazaar lane, river...; plus one row `whole`), realism and accuracy
+0-10 on the scale in docs/GUIDE.md chapter 12, and adds its rows to `places/<id>/SCORES.csv` in the same commit. Always an Opus 5.6
+worker (`claude-opus-5-6`) that did not build the part and is not told earlier scores; the same photos and the same camera spots each time.
 ### Publish as you go (owner, 22 Dec 2026, binding on every session)
 Everything goes live as soon as it is made: each part, each pass, each shared-library change. After a part builds and
 you have checked it (day and night, desktop and phone, console clean, frame budget), publish it at once with
