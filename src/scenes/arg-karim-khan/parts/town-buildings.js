@@ -24,5 +24,7 @@ export function build(ctx, all = true) {
   }
   const g = new BufferGeometry();
   for (const [k, a] of [['position', P], ['normal', N], ['color', C], ['facade', F]]) g.setAttribute(k, new Float32BufferAttribute(a, 3));
-  const m = new Mesh(g, facade()); m.name = 'Town buildings'; return m;
+  const m = new Mesh(g, facade()); m.name = 'Town buildings';
+  m.userData.applyColors = (col, n) => { m.material.userData.night.value = n > .02 ? n : 0; };
+  return m;
 }

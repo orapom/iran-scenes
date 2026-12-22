@@ -9,9 +9,11 @@ export const meta = {
 };
 export function build() {
   const m = new MeshLambertMaterial({ vertexColors: true, side: DoubleSide });
+  const lit = { value: 0 }; m.userData.night = lit;   // 0 by day: a small share of the windows and shops is lit by night
   m.onBeforeCompile = (s) => {
+    s.uniforms.townNight = lit;
     s.vertexShader = 'attribute vec3 facade; varying vec3 vFac;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFac=facade;');
-    s.fragmentShader = `varying vec3 vFac;
+    s.fragmentShader = `varying vec3 vFac; uniform float townNight; vec3 townLit=vec3(0.);
       float fh(vec2 v){ vec3 h=fract(v.xyx*.1031); h+=dot(h,h.yzx+33.33); return fract((h.x+h.y)*h.z); }
       float slot(float x,float a,float b,float w){ return clamp((x-a)/w+.5,0.,1.)*clamp((b-x)/w+.5,0.,1.); }\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       vec2 fw=max(fwidth(vFac.xy),vec2(.004));
@@ -24,8 +26,12 @@ export function build() {
         float edge=slot(f.y,.93,1.01,fw.y)*(1.-far);
         diffuseColor.rgb*=1.-.1*fh(floor(vFac.xy*vec2(3.,9.)))*(1.-far);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.16,max(edge,top));
+        if(townNight>0.){
+          float q=fh(c*1.7+vFac.z*11.+5.), on=mix(step(mix(.87,.93,shop),q),.1,far);
+          townLit=mix(vec3(1.,.55,.22),vec3(1.,.8,.55),r)*(on*mix(win,door,shop)*(1.-top)*(.3+.45*r)*townNight);
+        }
         diffuseColor.rgb=mix(diffuseColor.rgb,mix(glass,shutter,shop),mix(win,door,shop)*(1.-top)*.86);
-      }`);
+      }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=townLit;');
   };
   return m;
 }

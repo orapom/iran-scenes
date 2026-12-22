@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 22b
+- Changed: the old streets joined to the town's, and the town at night with lit windows and dim street lamps
+- Reviewed by: the orchestrator, against the reference photos. Codex: not reviewed yet.
+- Details and what is left: briefs/step-22b.md
+
 ## 2026-12-22: build step 22a
 - Changed: the town around: mapped streets with kerbs, plain paler buildings and street trees in place of the empty plain
 - Reviewed by: the orchestrator, against the reference photos. Codex: not reviewed yet.

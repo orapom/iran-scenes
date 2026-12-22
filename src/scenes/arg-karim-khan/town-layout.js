@@ -12,11 +12,18 @@ const area = (p) => Math.abs(p.reduce((s, [x, z], i) => { const [a, b] = p[(i + 
 
 // ---- streets: points every 4 m or less, half width judged from the gaps between the mapped buildings
 const NEAR = ['osm-1328192852', 'osm-548009922'], EAST = ['osm-894875756', 'osm-749737701'];
+// The two streets of the square's own model (sculta/square.mjs) lie a few metres off the mapped lines: the lines follow the model here,
+// so that the kerbs of the roundabout and of the crossing open where the built streets arrive.
+const BUILT = { 'osm-548009922': { line: [[-82, -78.5], [52.9, -78.5]], half: 6.2 }, 'osm-1328192852': { line: [[64.6, -84.7], [64.6, 113.9]], half: 6.3 },
+  'osm-894875756': { line: streets.find((s) => s.id === 'osm-894875756').line.slice(0, 10) } };
+// the bend between them: asphalt from the west street's kerb out to the two mapped carriageways, and its two kerb lines
+export const BEND = { outer: [[8, -84.72], [22, -86.2], [36, -89.8], [48.2, -95.4]], inner: [[70.92, -72.2], [71.3, -75.5], [72.4, -80], [74.7, -84.8]] };
+BEND.fill = [...BEND.outer, [60, -98], [76, -99], [80, -92], ...[...BEND.inner].reverse(), [70.7, -72.2], [70.7, -84.5], [8, -84.5]];
 export const LINES = streets.map((s, k) => {
-  const half = /زند/.test(s.name.fa) ? 3.5 : /میدان/.test(s.name.fa) ? 5.5 : 5, pts = [];
-  s.line.forEach(([x, z], i) => { const n = s.line[i + 1]; if (!n) return pts.push([x, z]); const c = Math.max(1, Math.ceil(Math.hypot(n[0] - x, n[1] - z) / 4)); for (let j = 0; j < c; j++) pts.push([x + (n[0] - x) * j / c, z + (n[1] - z) * j / c]); });
+  const line = BUILT[s.id]?.line ?? s.line, half = BUILT[s.id]?.half ?? (/زند/.test(s.name.fa) ? 3.5 : /میدان/.test(s.name.fa) ? 5.5 : 5), pts = [];
+  line.forEach(([x, z], i) => { const n = line[i + 1]; if (!n) return pts.push([x, z]); const c = Math.max(1, Math.ceil(Math.hypot(n[0] - x, n[1] - z) / 4)); for (let j = 0; j < c; j++) pts.push([x + (n[0] - x) * j / c, z + (n[1] - z) * j / c]); });
   // where the square's own model already has the street, the mapped line is not drawn again
-  return { k, half, pts, draw: ([x, z]) => NEAR.includes(s.id) ? !inSquare(x, z) : EAST.includes(s.id) ? x > 71 || !inSquare(x, z) : true };
+  return { k, half, pts, draw: ([x, z]) => NEAR.includes(s.id) ? false : EAST.includes(s.id) ? x > (s.id === EAST[0] ? 49 : 71) : true };
 });
 export const roadGap = (x, z, skip = -1) => { let d = 1e9; for (const l of LINES) if (l.k !== skip) for (const [a, b] of l.pts) { const e = Math.hypot(a - x, b - z) - l.half; if (e < d) d = e; } return d; };
 
