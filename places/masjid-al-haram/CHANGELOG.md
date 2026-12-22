@@ -11,9 +11,9 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Kiswa (point 5):** the same words, order and division, now in thuluth stacked on two levels with round twisted thread.
 - **Checked:** the whole scene together: set view day, night, phone; the court, galleries, halls, roof, door face and belt, day and
   night; all 111 map jumps, every section reachable on foot; 73 Quran strings against the Tanzil text, 0 wrong; no page errors.
+- **Fixed right after:** walkers on the first floor stay behind the people at the glass rail.
 - **Reviewed by:** orchestrator. Codex: not run after these parts; the next pass starts with it.
-- **Left:** frame time over 6 ms; the lower balcony not walkable; strokes on the kiswa never cross as on the cloth; one walker
-  outside the first floor's rail; hotel bays and window lights are patterns, not surveyed.
+- **Left:** frame time over 6 ms; the lower balcony not walkable; strokes on the kiswa never cross as on the cloth; hotel bays and window lights are patterns, not surveyed.
 
 ## 2026-12-22: fourth pass, part 2: the pilgrims, close and far
 - **Changed (review points 1 and 4):** planted steps whose length follows the slow pace of the tawaf, true feet in sandals or
@@ -23,8 +23,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Checked:** set view day, night and phone; walking on the mataf and in the Hijr; no page errors; the scenes that use the
   people library, day and night, before and after.
 - **Reviewed by:** orchestrator, against f07-162692, f07-489253 and f01-213078.
-- **Left:** faces and hair at arm's length; bags, children, wheelchairs; one walker outside the first floor's rail
-  (halls); a frame time on a quiet machine.
+- **Left:** faces and hair at arm's length; bags, children, wheelchairs; a frame time on a quiet machine.
 
 ## 2026-12-22: fourth pass, part 1: sunlight in the court
 - **Reviewed by:** Codex (`reviews/2026-12-22-codex-2.md`: realism 5.5, accuracy 7.5) and the orchestrator.

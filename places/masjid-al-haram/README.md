@@ -60,7 +60,7 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 - One floor level: in reality the halls' ground floor and the plazas lie 6-7 m above the mataf; here all are at 0.
 - The roundels carry the name of God (read on a photo); the kiswa carries its real words, each with a source and a photo ([notes/kiswa.md](notes/kiswa.md); Quran text: Tanzil Project, https://tanzil.net, CC BY 3.0; letter shapes drawn from the font Layla Thuluth 2.0, OFL 1.1). Still ornament: its dedication fields (they name a ruler), one line of the curtain, the gold door; the Quran bands and gate plaques of the building. The hand is a plain bold naskh, not the cloth's stacked thuluth.
 - The pilgrims' faces and hair look modelled at arm's length; no umbrellas, bags, wheelchairs or children.
-- The lower balcony (6.5 m) is seen, not walkable; the roof edge (3.5 m) is an estimate; one walker on the first floor strays outside the glass rail; the real Mas'a side
+- The lower balcony (6.5 m) is seen, not walkable; the roof edge (3.5 m) is an estimate; the real Mas'a side
   has no Ottoman arcade.
 - The third expansion's upper block, mezzanines and the plaza east of the Mas'a are not built.
 - Each section's own gaps are listed in `notes/`.
