@@ -4,6 +4,7 @@
 // every building of the place is here, built or not. Update the `built` flags every pass, in the commit of the scene.
 import { ZF, CZ, FW, CD, HX, DEEP, SOUTH, PL, F2, HALL, ARM, HC, TOWER, POOL, WALK, COURT_X, SARDAR, WALLS, TURN, BASIN } from './layout.js';
 import { FRONT, REAR } from './inside/corridors.js';
+import { PALM } from './garden/palm.js';
 import { STAIR } from './inside/corner-rooms.js';
 
 const osm = (pts) => pts.map(([x, z]) => [+(x + 1).toFixed(1), +(z - 71).toFixed(1)]);   // the axis frame of NOTES.md, "Site map"
@@ -55,10 +56,12 @@ export const sitemap = {
     A('chamber', 'حوض‌خانهٔ زیر بادگیر', 'Chamber under the windcatcher', 'room', 'windcatcher-chamber', rect(-2.2, 2.2, CZ - 6.9, CZ - 11.3), { pos: [1.6, null, CZ - 7.5], yaw: 0.6, pitch: 0.1 }, { base: PL, h: 4.7 }),
     A('windcatcher', 'بادگیر', 'Windcatcher', 'tower', 'windcatcher', oct(TOWER.r / Math.cos(Math.PI / 8), TOWER.x, TOWER.z), { pos: [16, 24, TOWER.z + 18], yaw: 0.73, pitch: 0.05, fly: true }, { floor: '*', base: 8, h: 25.8 }),
     // ---- the rest of the place, from OpenStreetMap
-    no('sardar', 'عمارت سردر', 'Sardar (gate pavilion)', 'building', osm([[-14.7, 272], [-15.2, 250.8], [6.5, 250.3], [7, 268.8], [7, 271.5]]), 8.5),
+    A('sardar', 'عمارت سردر', 'Sardar (gate pavilion)', 'building', 'sardar', rect(-SARDAR.w / 2, SARDAR.w / 2, SARDAR.z, SARDAR.z + SARDAR.d), { pos: [4.4, null, 152], yaw: 3.35, pitch: 0.18 }, { h: 10.6 }),
+    no('sardar-rooms', 'درون عمارت سردر', 'Inside the Sardar', 'room', rect(-SARDAR.w / 2 + 2, SARDAR.w / 2 - 2, SARDAR.z + 2, SARDAR.z + SARDAR.d - 2), 4, { nolabel: true }),
+    A('palm', 'نخل کنار سردر', 'Date palm', 'garden', 'palm', oct(3, PALM.x, PALM.z), { pos: [-4.6, null, 164], yaw: 3.7, pitch: 0.1 }, { nolabel: true }),
     no('outer-pool', 'استخر باغ بیرونی', 'Pool of the outer garden', 'water', osm([[-10.6, 372.2], [-11.7, 310.1], [2.2, 309.8], [3.3, 371.9]])),
     no('outer-garden', 'باغ بیرونی', 'Outer garden', 'garden', osm([[-75.7, 273.3], [-14.7, 272], [7, 271.5], [56.7, 267.4], [134.3, 250.9], [133.3, 298.6], [141.8, 297.9], [156.2, 358.6], [157.1, 411.3], [-35.1, 410.6], [-75.6, 379.9], [-75.2, 306.5]]), 0, { label: [-30, 280] }),
-    no('north-east-building', 'ساختمان‌های گوشهٔ شمال خاوری', 'Buildings at the far corner', 'building', osm([[53.4, 298.9], [52.1, 267.5], [68.2, 266.9], [68.7, 278], [80.8, 277.5], [81.4, 291.7], [64.8, 292.4], [65, 298.5]]), 6),
+    no('far-corner-building', 'ساختمان‌های گوشهٔ دور باغ', 'Buildings at the far corner', 'building', osm([[53.4, 298.9], [52.1, 267.5], [68.2, 266.9], [68.7, 278], [80.8, 277.5], [81.4, 291.7], [64.8, 292.4], [65, 298.5]]), 6),
     no('west-building', 'ساختمان باختری', 'West building', 'building', osm([[-74.7, 274.4], [-59.7, 274.2], [-59.2, 307.4], [-74.3, 307.6]]), 5),
     no('side-rooms', 'حجره‌های کنار باغ', 'Side rooms of the garden', 'building', osm([[-56.7, 23.3], [-53.8, 23.4], [-53.4, 4.9], [-54.4, 4.9], [-54.2, -2.5], [-58.2, -2.5], [-58.7, 23.3]]), 5),
     no('stable-court', 'حیاط و ساختمان‌های گوشهٔ جنوبی', 'Court buildings, south corner', 'building', osm([[58, 22.6], [58.5, -0.3], [58.6, -6.2], [81.6, -5.7], [81.7, -9.9], [109.5, -9.3], [108.9, 18.9], [81.8, 18.4], [81.7, 23.1], [71.1, 22.9]]), 5),

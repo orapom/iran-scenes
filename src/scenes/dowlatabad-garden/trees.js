@@ -94,7 +94,7 @@ export function plantMaterials(ctx) {
         vec3 cwp = (instanceMatrix * vec4(position, 1.0)).xyz; vec3 nW = normalize(normalize(cwp - aCenter) + vec3(0.0, 0.45, 0.0));
         vec3 transformedNormal = normalize(mat3(viewMatrix) * nW);`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; varying vec3 vTw;').replace('#include <emissivemap_fragment>', LAMP(k));
-      if (leaf) sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+      if (leaf) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = 0.05;').replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };
     m.customProgramCacheKey = () => 'dg-tree-' + key; return m;
   };

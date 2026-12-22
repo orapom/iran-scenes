@@ -19,7 +19,7 @@ export function grow(B, t, r, sun) {
     for (let k = 0; k < N; k++) {
       const u = R(-0.8, 1), g = r() * 6.28, q = Math.sqrt(1 - u * u), e = R(0.6, 1); d.set(Math.cos(g) * q, u, Math.sin(g) * q);
       const p = new Vector3(c.x + d.x * s * e, Math.max(0.08, c.y + u * sy * e), c.z + d.z * s * e), k2 = (0.45 + 0.55 * e) * (0.6 + 0.4 * (u * 0.5 + 0.5)) * (0.6 + 0.55 * Math.max(0, d.dot(sun))) * R(0.75, 1.25), fl = t.flowers && u > -0.2 && r() < 0.22;
-      B.leaves.push({ p, s: s * (fl ? 0.3 : 0.5) * R(0.8, 1.2), a: r() * 6.28, c: (fl ? t.flowers : ti).map((x) => x * k2), center: new Vector3(c.x, c.y - sy * 0.3, c.z), wind: [...wind, r()] });
+      B.leaves.push({ p, s: s * (fl ? 0.3 : t.fine || 0.5) * R(0.8, 1.2), a: r() * 6.28, c: (fl ? t.flowers : ti).map((x) => x * k2), center: new Vector3(c.x, c.y - sy * 0.3, c.z), wind: [...wind, r()] });
     }
   }
 }

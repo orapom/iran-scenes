@@ -95,13 +95,13 @@ export function build(ctx) {
   for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + W / 2) / W; uv[i * 2 + 1] = (p.getY(i) - B) / H; }
   face.setAttribute('uv', new Float32BufferAttribute(uv, 2)); face.translate(0, 0, -0.33);
   const outMat = new MeshStandardMaterial({ map: latT, emissiveMap: glassT, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.7 });
-  // by night the glass glows from the lamps inside: strong above, faint through the sashes (w47)
+  // by night the glass glows from the lamps inside: strong above, fainter through the sashes (w47)
   outMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `vec4 eC = texture2D(emissiveMap, vEmissiveMapUv); float latW = smoothstep(0.05, 0.13, diffuseColor.r + diffuseColor.g);
-    totalEmissiveRadiance *= eC.rgb * mix(0.05, 1.0, smoothstep(${((TR - B) / H - 0.01).toFixed(3)}, ${((TR - B) / H + 0.02).toFixed(3)}, vEmissiveMapUv.y)) * (1.0 - 0.8 * latW);`); };
+    totalEmissiveRadiance *= eC.rgb * mix(0.2, 1.0, smoothstep(${((TR - B) / H - 0.01).toFixed(3)}, ${((TR - B) / H + 0.02).toFixed(3)}, vEmissiveMapUv.y)) * (1.0 - 0.8 * latW);`); };
   const inMat = new MeshBasicMaterial({ map: glassT, side: BackSide });
   const wood = new MeshStandardMaterial({ color: 0x6b4d31, roughness: 0.8 }); litPatch(wood, U, 'orsi-wood', 0.45);
   const tg = timber(), day = new Color(1.25, 1.2, 1.15), nightC = new Color(0.1, 0.09, 0.09), G = new Group();
   const make = () => { const g = new Group(), t = new Mesh(tg, wood); t.castShadow = t.receiveShadow = true; const o = new Mesh(face, outMat); o.castShadow = o.receiveShadow = true; g.add(t, o, new Mesh(face, inMat)); return g; };
-  G.add(make()); G.userData.applyColors = (col, night) => { outMat.emissiveIntensity = 0.75 * U.uLamp.value; inMat.color.copy(day).lerp(nightC, night); };
+  G.add(make()); G.userData.applyColors = (col, night) => { outMat.emissiveIntensity = 0.62 * U.uLamp.value; inMat.color.copy(day).lerp(nightC, night); };
   G.make = make; G.glass = glassT; return G;
 }

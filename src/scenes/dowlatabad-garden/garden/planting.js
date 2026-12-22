@@ -23,7 +23,7 @@ export function list() {
   // cypresses: dark spires outside the court and behind the wings, some young ones by the walks
   for (const [x, z, h, wk] of [[-19.5, -42, 12, 1], [-22.5, -46, 14, 1], [-18.6, -35.5, 9, 0.9], [-25.5, -40, 11, 1.1], [19.6, -43, 13, 0.9], [22, -47.5, 14.5, 1], [18.4, -38, 11.5, 0.9], [24.6, -42, 11, 1.1], [18.8, -33, 9, 0.9], [16.6, -24, 10, 0.8], [27.5, -47, 12.5, 1], [-29, -46, 12, 1], [-17.8, -28.5, 8, 0.9], [19.5, -20, 10.5, 0.8], [-31, -36, 11, 1], [31, -36, 10, 1], [11.4, -20.5, 3.4, 0.9], [-11.4, -34, 3, 0.9], [-35, -50, 13, 1], [36, -50, 12, 1]]) C.push({ x, z, h, wk });
   // the strips: box and rose bushes, some near nothing (w01, c36)
-  for (const s of [-1, 1]) for (let z = POOL.z1 + 0.3; z < TURN - 2; z += R(0.9, 2.4)) { const h = R(0.35, 1.05), y = r() < 0.2; S.push({ x: s * ((WALK.b + WALK.c) / 2 + R(-0.05, 0.05)), z, h, w: h * R(0.45, 0.6), n: 80, tint: y ? [0.42, 0.4, 0.06] : [0.12, 0.2, 0.06], flowers: r() < 0.06 ? [0.8, 0.3, 0.4] : null }); }
+  for (const s of [-1, 1]) for (let z = POOL.z1 + 0.3; z < TURN - 2;) { const h = R(0.3, 0.8), w = h * R(0.55, 0.75), y = r() < 0.22, g = R(0.8, 1.2); z += w * 0.9; S.push({ x: s * ((WALK.b + WALK.c) / 2 + R(-0.06, 0.06)), z, h, w: Math.min(w, 0.42), n: 150, fine: 0.62, stem: 0, tint: y ? [0.36, 0.36, 0.06] : [0.13 * g, 0.22 * g, 0.05], flowers: r() < 0.12 ? [0.75, 0.16, 0.22] : null }); z += w * 0.9 + (r() < 0.25 ? R(0.6, 1.6) : 0); }
   // the beds beside the outer walks: shrubs, pomegranates and vines under the trees, and before the wings
   for (const s of [-1, 1]) {
     for (let k = 0; k < 34; k++) { const h = R(0.8, 2.8); S.push({ x: s * R(11.5, 30), z: R(-33, TURN), h, w: h * R(0.45, 0.62), n: 80, tint: [0.16 + R(0, 0.1), 0.24 + R(-0.03, 0.05), 0.06] }); }
@@ -36,6 +36,7 @@ export function list() {
     for (let z = TURN + 4; z < SARDAR.z - 10; z += R(5.5, 8)) S.push({ x: s * (8.3 + R(-0.3, 0.3)), z, h: R(3.2, 4.6), w: R(1.3, 1.9), stem: 0.3, n: 70, tint: [0.14 + R(0, 0.06), 0.23, 0.06] });
     for (let z = TURN + 1; z < SARDAR.z - 12; z += R(4.2, 6)) P.push({ x: s * (11 + R(-0.7, 0.7)), z, h: R(19, 25), crown: R(0.36, 0.46), rx: R(3.6, 4.8), lod: 0.55, lobes: 13 });
     for (let z = TURN + 8; z < SARDAR.z - 12; z += R(9, 14)) P.push({ x: s * (17 + R(-1.5, 1.5)), z, h: R(17, 23), crown: 0.45, rx: R(3.8, 5), lod: 0.45, lobes: 12 });
+    for (let k = 0; k < 16; k++) { const h = R(2, 4.5); S.push({ x: s * R(19, 55), z: R(SARDAR.z - 4, 194), h, w: h * 0.48, stem: 0.2, n: 60, tint: [0.17 + R(0, 0.1), 0.24, 0.07] }); }
     for (let k = 0; k < 40; k++) { const h = R(2, 4.2); S.push({ x: s * R(24, 54), z: R(TURN + 6, SARDAR.z - 6), h, w: h * 0.48, stem: 0.2, n: 36, tint: [0.17 + R(0, 0.1), 0.24, 0.07] }); }
   }
   return { P, C, S, H };

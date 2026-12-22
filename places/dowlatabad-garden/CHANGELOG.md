@@ -2,6 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the Sardar, and the Codex review
+- **Changed:** built the outside of the Sardar at the far end of the pool, the wall between the inner and outer garden and
+  the date palm; the walk now goes to the end of the garden. From the review: phone view steps back so the pines frame it;
+  pines with flatter, darker, more irregular crowns and redder trunks; round-capped fountain posts instead of eggs; the
+  cornice in thin toothed courses; clipped round bushes in the strips; the basin before the orsi lower, with its channel
+  to the pool; softer night glass and lit lower sashes. Leaves no longer turn white against the light.
+- **Reviewed by:** Codex gpt-6.3-astra (`reviews/2026-12-22-codex.md`: realism 6, accuracy 7.5), each point checked against
+  the photos. Not taken: the dark openings of the front (w01, c36 and c37 show them near black) and the tower's blue to
+  pink light (w47 shows it).
+- **Frame:** the machine was heavily loaded (load 65 to 120), so no clean figure: run in turn with the version before, 2560×1600,
+  average 11.4 to 17.4 ms against 13.7 to 23.0 at night and about level by day (20 to 49 against 20 to 48). The mirror is
+  now drawn every third frame while the view stands still. To be measured again on a quiet machine: the 6 ms aim and
+  the 10 ms limit are not shown to be met. Console clean.
+- **Left:** more light and panelling in the chamfer bays (c02), the Sardar's inside, back rooms, outer garden, entrance
+  court and side rooms, lit niches of the chamber.
+
 ## 2026-12-22: rebuilt on the true plan, inside and out, with a site map
 - **Changed:** the pavilion's proportions were wrong and are now those of the plan and photos (front 12.6 m, not 17;
   roof 8.5 m, not 10.6; tower 21.5 m behind the front, not 7); long pool 205 × 5.8 m; view bearing 131.5°. New orsi with
@@ -12,7 +28,8 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   to the upper loggias; every built area's standing point on the map tested.
 - **Frame:** 2560×1600 on a heavily loaded machine: 9.8 ms day and 10.4 ms night at best, level with the version it replaces when
   the two were run in turn; phone 7.7 / 5.7 ms; start-up about 0.65 s. Still over the 6 ms aim.
-- **Reviewed by:** self-review against w01, c36, c37, c34, w22, w47, w20, w05. Codex: unavailable (usage limit).
+- **Reviewed by:** self-review against w01, c36, c37, c34, w22, w47, w20, w05. Codex: unavailable (usage limit) before this
+  step; it reviewed the result, see the entry above.
 - **Left:** back rooms, outer garden, entrance court and side rooms, lit niches of the chamber.
 
 ## 2026-12-22: place folder

@@ -31,4 +31,4 @@ export const TURN = 5;                         // where the clipped hedges of th
 export const COURT_X = 17;                     // the paved court round the pavilion
 export const SOUTH = ZF - DEEP;                // the back of the pavilion: the row of low arcades stands on this line
 export const SARDAR = { z: 179, w: 21.7, d: 21.5, x: 0 };
-export const WALLS = { west: -59, east: 57.5, south: SOUTH - 6, north: 202 };
+export const WALLS = { west: -59, east: 57.5, south: SOUTH - 6, north: 196.4 };

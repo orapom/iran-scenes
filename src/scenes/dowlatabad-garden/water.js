@@ -67,7 +67,12 @@ export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first 
   const mesh = new Reflector(new PlaneGeometry(w, l), { shader, textureWidth: Math.max(256, Math.round(size.x * res)), textureHeight: Math.max(256, Math.round(size.y * res)), clipBias: 0.003, multisample: 2 });
   mesh.rotation.x = -Math.PI / 2; mesh.position.set(cx, y, cz);
   const reflect = mesh.onBeforeRender;
+  // the set view stands still: its mirror, whose ripples are the shader's, is drawn afresh every third frame only
+  let fresh = true; const seen = new Float32Array(16); let since = 0;
   mesh.onBeforeRender = function (r, scene, camera) {
+    const e = camera.matrixWorld.elements; let same = true; for (let i = 0; i < 16; i++) { if (Math.abs(seen[i] - e[i]) > 1e-5) same = false; seen[i] = e[i]; }
+    if (same && ++since % 3 && !fresh) return;
+    fresh = false; if (!same) since = 0;
     const hidden = skip(scene).filter((o) => o.visible); for (const o of hidden) o.visible = false;
     reflect.call(this, r, scene, camera);
     for (const o of hidden) o.visible = true;
@@ -83,9 +88,10 @@ export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first 
       u.uTime.value = t;
       renderer.getDrawingBufferSize(size);
       const W = Math.max(256, Math.round(size.x * res)), H = Math.max(256, Math.round(size.y * res));
-      if (rt.width !== W || rt.height !== H) rt.setSize(W, H);
+      if (rt.width !== W || rt.height !== H) { rt.setSize(W, H); fresh = true; }
     },
     colors(night, haze, hazeK, sunCol) {
+      if (u.uNight.value !== night) fresh = true;
       u.uNight.value = night; u.uHaze.value.copy(haze); u.uHazeK.value = hazeK; u.uSunCol.value.copy(sunCol);
       u.uFloor.value.copy(C.floorDay).lerp(C.floorNight, night); u.uDeep.value.copy(C.deepDay).lerp(C.deepNight, night);
     },

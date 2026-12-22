@@ -22,6 +22,8 @@ import { makePeople } from '../lib/people.js';
 import { partHooks } from '../lib/part.js';
 import { rng } from '../tex.js';
 
+import { build as sardar } from './dowlatabad-garden/garden/sardar.js';
+import { build as palm, PALM } from './dowlatabad-garden/garden/palm.js';
 const CAM = { pos: new Vector3(0, 1.65, 0), look: new Vector3(0, 11.6, -46), fov: 43 };
 // the sun high on the right, in the open sky between the tower and the right pines (desktop and phone)
 const PHONE = typeof innerWidth !== 'undefined' && innerWidth / Math.max(1, innerHeight) < 0.8;
@@ -40,8 +42,8 @@ function build(ctx) {
   const S = shared(ctx), { U, noise } = S; S.sun = lightDir;
 
   const P = pavilion(ctx), I = interior(ctx, P.userData.glass), gr = ground(ctx), ba = basin(ctx), fu = furniture(ctx), la = lamps(ctx), pl = planting({ ...ctx, sun: lightDir });
-  const wi = wings(ctx), wa = walls(ctx);
-  const parts = [P, I, wi, wa, gr, ba, fu, la, pl]; scene.add(...parts);
+  const wi = wings(ctx), wa = walls(ctx), sa = sardar(ctx), pm = palm(ctx);
+  const parts = [P, I, wi, wa, sa, pm, gr, ba, fu, la, pl]; scene.add(...parts);
   const hooks = parts.map(partHooks);
 
   // a few visitors (w01, c37 show only a handful): on the court before the pavilion and along both walks
@@ -75,19 +77,21 @@ function build(ctx) {
   return {
     camera: CAM,
     explore: {
-      bounds: [[-50, SARDAR.z - 3], [50, SARDAR.z - 3], [50, SOUTH + 1], [-50, SOUTH + 1]],
+      bounds: [[-50, WALLS.north - 2], [50, WALLS.north - 2], [50, SOUTH + 1], [-50, SOUTH + 1]],
       levelId: 'garden', ground: [gr.getObjectByName('pave'), gr.getObjectByName('soil'), ba.getObjectByName('stone'), P.userData.steps, ...I.userData.floors, I.userData.stairs],
-      solids: () => [P, ...I.userData.low, wi, fu, ...hedge],
+      solids: () => [P, ...I.userData.low, wi, sa, fu, ...hedge],
       levels: [
         { id: 'pavilion-upper', ground: I.userData.upper, solids: () => [P, ...I.userData.high], bounds: [[-12.6, ZF], [12.6, ZF], [12.6, SOUTH], [-12.6, SOUTH]] },
       ],
-      posts: [...pl.userData.posts, ...LAMPS.map(([x, z]) => [x, z, 0.12])],
+      posts: [[PALM.x, PALM.z, 0.45], ...pl.userData.posts, ...LAMPS.map(([x, z]) => [x, z, 0.12])],
       eye: 1.6, step: 0.52, head: 2.0, cell: 0.1, fly: { maxY: 60, up: 14 }, debug,
     },
     // the view looks south-east down the garden's axis (131.5 deg, OpenStreetMap way 440601777)
     sky: { ndc: SUN_NDC, heading: 131.5 },
     flock: { yMin: 26, yMax: 50, zMin: -150, zMax: -80 },
     update(t, dt, camera) {
+      // a tall screen steps back along the pool, so the pines still frame the pavilion (c02, c34)
+      camera.position.z += 18 * (1 - MathUtils.smoothstep(camera.aspect, 0.5, 0.95));
       water.update(t); crowd.update(t, dt, camera); for (const h of hooks) h.update(t, dt, camera);
       const cz2 = S.eye.z > 24 ? Math.round((S.eye.z - 30) / 30) * 30 : mid.z; if (cz2 !== at.z) { at.z = cz2; aim(); }
     },

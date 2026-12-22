@@ -2,10 +2,11 @@
 // light other materials take (litPatch).
 import { MeshStandardMaterial, Vector2 } from 'three';
 import { HB, TOWER, ZF } from './layout.js';
+import { shared } from './context.js';
 
 export const meta = {
   id: 'dowlatabad-garden/kahgel', name: { fa: 'کاهگل عمارت و بادگیر', en: 'Kahgel plaster' }, kind: 'material', place: 'dowlatabad-garden', made: 'code',
-  size: { w: 3, d: 0, h: 3 }, sources: ['places/dowlatabad-garden/NOTES.md', 'refs w01, c36 (colour sampled), c16 (close)'], budget: { tris: 0 },
+  size: { w: 3, d: 0, h: 3 }, sources: ['places/dowlatabad-garden/NOTES.md', 'refs w01, c36 (colour sampled), c16 (close)'], budget: { tris: 1 },
 };
 
 // The kahgel walls: albedo and relief from the texture, AO from the vertex colour, and in the shader: big soft
@@ -47,7 +48,7 @@ export function kahgelMaterial(kah, U, noise, key = 'dg-kahgel') {
           float fan = exp(-px * px * 10.0) * exp(-max(vWq.y, 0.0) / 6.5);
           float flood = 0.2 + 0.85 * fan + 0.3 * exp(-max(vWq.y, 0.0) / 2.2) - 0.08 * smoothstep(6.0, 8.5, vWq.y);
           float dd = max(abs(vWq.x) - 14.0, 0.0) + max(${(ZF - 14).toFixed(1)} - vWq.z, 0.0);
-          vec3 warm = uLampCol * flood * gAO * gAO * mix(0.05, 1.0, exp(-dd / 5.0));
+          vec3 warm = uLampCol * flood * gAO * gAO * mix(0.05, 1.0, exp(-dd / 5.0)) * mix(1.0, 0.3, step(60.0, vWq.z));   // the Sardar: only its lamps' spill
           // inside the porches and recesses: lamps
           warm += vec3(1.0, 0.62, 0.3) * vGlow * 1.3;
           // the windcatcher: pink-violet low, blue-violet up the vent stage, brightest on the side toward the garden
@@ -75,3 +76,4 @@ export function litPatch(m, U, key, k = 1) {
   };
   m.customProgramCacheKey = () => 'dg-lit-' + key;
 }
+export function build(ctx) { return shared(ctx).mat; }

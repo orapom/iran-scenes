@@ -39,7 +39,7 @@ export function build(ctx) {
   const soil = new Mesh(merge(S), soilM); soil.receiveShadow = true; soil.name = 'soil'; soil.frustumCulled = false; const { eye } = shared(ctx); soil.onBeforeRender = (r, s, cam) => { if (cam.isPerspectiveCamera && cam.position.y > 0) eye.copy(cam.position); }; G.add(soil);
   // the low stone kerbs of the beds
   const km = new MeshStandardMaterial({ color: 0xa89a86, roughness: 0.9 }); litPatch(km, U, 'kerb', 0.3); const K = [];
-  for (const s of [-1, 1]) { const k = (x, za, zb) => K.push(box(s * x - 0.05, s * x + 0.05, -0.04, 0.09, za, zb)); k(WALK.b, zc, TURN - 1.6); k(WALK.c, zc, TURN - 1.6); k(WALK.d, zc, TURN); k(WALK.b, TURN, N - 7); K.push(box(Math.min(s * WALK.d, s * COURT_X), Math.max(s * WALK.d, s * COURT_X), -0.04, 0.09, zc - 0.07, zc + 0.07), box(s * COURT_X - 0.07, s * COURT_X + 0.07, -0.04, 0.09, SOUTH + 5, zc)); }
+  for (const s of [-1, 1]) { const k = (x, za, zb) => K.push(box(s * x - 0.05, s * x + 0.05, -0.04, 0.09, za, zb)); k(WALK.b, zc, TURN - 1.6); k(WALK.c, zc, TURN - 1.6); k(WALK.d, zc, TURN); k(WALK.b, TURN, N - 7); K.push(box(Math.min(s * WALK.d, s * COURT_X), Math.max(s * WALK.d, s * COURT_X), -0.04, 0.09, zc - 0.07, zc + 0.07), box(s * COURT_X - 0.07, s * COURT_X + 0.07, -0.04, 0.09, SOUTH + 5, zc), box(s * COURT_X - 0.07, s * COURT_X + 0.07, -0.04, 0.05, N - 7, N), box(Math.min(s * WALK.b, s * COURT_X), Math.max(s * WALK.b, s * COURT_X), -0.04, 0.05, N - 7.07, N - 6.93), box(Math.min(s * 10.8, s * COURT_X), Math.max(s * 10.8, s * COURT_X), -0.04, 0.05, N - 0.07, N + 0.07)); }
   const kerbs = new Mesh(merge(K), km); kerbs.receiveShadow = true; kerbs.name = 'kerbs'; G.add(kerbs);
   G.userData.holes = holes; return G;
 }

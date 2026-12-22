@@ -41,11 +41,15 @@ export function build(ctx) {
     ch.forEach((p, i) => { const d = i % 2 ? 0.7 : 1.05; P.push(finish(tube(p, 0, -d, { back: true }), f, (u, y, w) => { const t = Math.min(1, -w / d), hy = (y - RG) / (VT - RG); return (0.78 - 0.44 * t) * (1 - 0.35 * hy); }, 0)); });
     for (const u of [-h + 0.07, 0, h - 0.07]) P.push(finish(box(u - 0.07, u + 0.07, RG + 0.04, VT, 0, 0.05), f, 1.08));
     for (const c of cs) for (let y = RG + 1.15; y < VT - 2.3; y += 1.18) P.push(finish(box(c - cw / 2, c + cw / 2, y, y + 0.055, -0.34, -0.27), f, 0.42));
-    // ---- the cornice: five courses of brick stepping out
-    for (let j = 0; j < 6; j++) { const y = VT + j * 0.24, w = 0.03 + j * 0.055; P.push(finish(box(-h - w * 0.42, h + w * 0.42, y, y + 0.24, -0.25, w), f, (u, yy) => (yy < y + 0.02 ? 0.62 : 1))); }
-    P.push(finish(box(-h - 0.16, h + 0.16, VT + 1.44, TOP, -0.3, 0.36), f, (u, y) => (y < TOP - 0.1 ? 0.85 : 1.05)));
+    // ---- the cornice: ten thin courses of brick stepping out
+    for (let j = 0; j < 10; j++) {
+      const y = VT + j * 0.14, w = 0.02 + j * 0.03, W = h + w * 0.42; P.push(finish(box(-W, W, y, y + 0.14, -0.25, w), f, (u, yy) => (yy < y + 0.02 ? 0.55 : 1)));
+      // every other course a row of brick teeth (w04)
+      if (j % 2) for (let i = 0; i < 13; i++) { const u = -W + (i + 0.5) * 2 * W / 13; P.push(finish(box(u - 0.05, u + 0.05, y + 0.02, y + 0.12, w, w + 0.035), f, 0.95)); }
+    }
+    P.push(finish(box(-h - 0.14, h + 0.14, VT + 1.4, TOP - 0.2, -0.3, 0.33), f, (u, y) => (y < TOP - 0.3 ? 0.85 : 1.05)));
   }
-  const cap = new CylinderGeometry(R + 0.2, R + 0.2, 0.1, 8); cap.rotateY(Math.PI / 8); cap.translate(X, TOP - 0.12, Z); P.push(finish(cap, WORLD, 1));
+  const cap = new CylinderGeometry(R + 0.2, R + 0.2, 0.1, 8); cap.rotateY(Math.PI / 8); cap.translate(X, TOP - 0.27, Z); P.push(finish(cap, WORLD, 1));
   const body = new Mesh(merge(P), mat); body.castShadow = body.receiveShadow = true; G.add(body);
 
   // ---- the poles, each a little crooked: from the corners, and a few from the faces of the vent stage

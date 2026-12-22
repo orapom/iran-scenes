@@ -19,7 +19,7 @@ Garden". The scene shows the classic view along the pool to the pavilion and its
 
 ## The viewpoint and why
 The camera stands at eye height (1.65 m) on the pool's axis, about 46 m from the pavilion's front, looking along the
-water to the hashti and the windcatcher rising behind its roof (vertical fov 43°). The view looks along bearing 131.5°
+water to the hashti and the windcatcher rising behind its roof (vertical fov 43°). A phone's tall screen steps back up to 18 m along the pool so that the pines still frame the view. The view looks along bearing 131.5°
 (to the south-east), the bearing of the pool in OpenStreetMap; the sun and moon follow it. Most photos of the garden are
 taken from here: by day w01, c36, c37, c21, w02; by night w47, w46.
 
@@ -39,6 +39,8 @@ Everything is procedural: geometry in code and canvas/data textures; no image fi
 | hall, shahneshins, corridors, corner rooms and stairs, chamber under the windcatcher | `inside/` (`interior.js` gathers them) | plastered rooms with karbandi dome, basins, herringbone brick floors, stone dado; two floors |
 | ground, long pool and basin, benches, lamps | `garden/ground.js`, `garden/basin.js`, `garden/furniture.js`, `garden/lamps.js`, `water.js` | stone walks and court, coping and fountains, planar mirror |
 | pines, cypresses, broadleaf trees, hedges | `garden/pine.js`, `garden/cypress.js`, `garden/broadleaf.js`, `garden/hedge.js`, `garden/planting.js`, `trees.js` | leaf-card crowns, instanced in 40 m chunks |
+| Sardar (gate pavilion), outside only | `garden/sardar.js` | glazed arch, doors, end recesses, terrace with pierced balustrade, open upper storey |
+| date palm | `garden/palm.js` | feathered leaves, ringed trunk |
 | arcaded wings, garden walls, round watchtower | `garden/wings.js`, `garden/walls.js` | at their OpenStreetMap places |
 | site map | `sitemap.js` | the whole place, built and unbuilt, with a place to stand in every built area |
 
@@ -52,6 +54,8 @@ drops are left out of the mirror for cost.
 `today` only. The garden stands complete today; no reconstruction era.
 
 ## Known gaps
+- The Sardar's outer front is taken to match its garden front, its upper storey's depth is a guess, and its inside is
+  closed: no photo of it has been found.
 - Not built: the back rooms of the pavilion, the outer garden and its pool, the entrance court and buildings, the side
   rooms, the vines. They are hatched on the site map (`built: false`).
 - The rooms behind the arcaded wings are closed doors. The pavilion's plan is read from one small published drawing, so

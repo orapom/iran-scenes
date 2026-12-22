@@ -39,6 +39,16 @@ are modelled in this scene.
 | Night lighting | facade washed warm gold from below, orsi glowing coloured, tower lit cool blue/violet, path lamps warm, long reflections in the pool | build log 2026-12-15: from photo w47 |
 | Heritage listing | Iran national list no. 774, 23 Esfand 1346 (1968); UNESCO 2011, "The Persian Garden", ref. 1372-007 | https://en.wikipedia.org/wiki/Dowlatabad_Garden; https://fa.wikipedia.org/wiki/باغ_دولت‌آباد |
 
+## The Sardar
+Footprint 21.7 × 21.5 m, garden front at the pool's far end (OpenStreetMap way 440601775). Heights and widths are read from
+w14 against its small doors, taken as 1.2 m wide: terrace floor 4.2 m, roof about 10.6 m, glazed arch 4.5 m wide and
+3.6 m high, doors 3.75 m from the axis with a round hole over each, upper windows 1.7 m and 1.0 m wide; so within about
+10 %. The end recesses, the pierced balustrade and the upper storey's end arch are from w52; the palm from w10 and w14.
+No inscription is seen on it.
+
+## Fountain heads
+Round posts about 0.4 m high with a groove under a domed cap, on a flat foot (c12, w14, c29).
+
 ## Site map
 `sitemap.js` turns OpenStreetMap (ODbL) into scene metres: from 31.9017945 N, 54.35379 E, an axis frame along bearing
 131.477° (x right of the view, z back toward the camera), then scene x = x + 1.0 and z = z − 71, which puts the pool's
