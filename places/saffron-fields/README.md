@@ -4,7 +4,7 @@
 - **Province / country:** Razavi Khorasan («خراسان رضوی»), Iran; county Torbat-e Heydarieh
 - **Scene:** `src/scenes/saffron-fields.js`, parts in `src/scenes/saffron-fields/`
 - **Address:** https://orapom.github.io/iran-scenes/saffron-fields/ (live state: see CHANGELOG)
-- **State:** first pass, 22 Dec 2026.
+- **State:** second pass, 22 Dec 2026.
 
 ## What it is
 Saffron is the dried red stigma of the saffron crocus (*Crocus sativus*), which flowers in autumn; Iran is its main grower and Torbat-e Heydarieh, in Khorasan, is one of its best-known centres. This place is not one named field but a typical saffron field near the city at harvest, soon after dawn in mid-autumn, when the purple flowers are picked by hand. The land is a real farmed strip just south-west of the city, 35.190 N, 59.1617 E, 1217 m; that saffron grows on that very strip is assumed.
@@ -19,9 +19,11 @@ rows are how most photographs of the harvest show it.
 ## How it is built
 | Part | File | How |
 |---|---|---|
-| Flower | `flower.js`, `shade.js` | six curved tepals with veins, stigmas, anthers, tube, leaves; bud, half open, open; four levels of detail |
-| Planting | `rows.js`, `plan.js` | instanced clumps in rows 25 cm apart; the strip and its plots, split by low earth banks |
-| Soil | `soil.js` | cracked clay, ridges, crumbs, clods; a fine grid that goes with the visitor |
+| Flower | `flower.js`, `shade.js` | six broad waving tepals with forking veins, stigmas, anthers, pale tube, leaves; six stages from bud to wide open; four levels of detail |
+| Planting | `rows.js`, `plan.js` | instanced bunches of 4-15 flowers in rows 25 cm apart, crumbs and clods; the strip, its plots and track |
+| Earth banks | `banks.js` | lumpy strips between the plots, of the soil's own material |
+| Straw, fallen tepals | `litter.js` | instanced, within 7 m of the eye |
+| Soil | `soil.js` | tan to red-brown earth from stamped clods and grit at two scales, cracks in patches; a fine grid that goes with the visitor |
 | Land and hills | `hills.js`, `dem.js` | SRTM 1 arc-second every 125 m, nothing raised by hand |
 | Pickers and buckets | `pickers.js`, `bucket.js` | the shared people library; plastic buckets as in the photos |
 | Site map | `sitemap.js` | plots, tracks, railway and pond traced by eye from satellite imagery |
@@ -34,11 +36,11 @@ are there only by day.
 `today` only (one state; no `eras` export).
 
 ## Known gaps
-The neighbouring plots, tracks, orchard, railway and pond are only on the map. The pickers use the shared library's
+One dirt track beside the field is built, placed by eye, not from the map's lines. The neighbouring plots, other tracks, orchard, railway and pond are only on the map. The pickers use the shared library's
 poses (sitting, bending), not a true squat. No white sacks, no woven baskets, no dew, no village lights yet.
 
 ## Frame time
-6.7 ms GPU (least of 40 frames) at 2560x1600, day, 2.3 M triangles, on a loaded machine; to be measured again on a quiet one.
+7.0-7.4 ms GPU (least of 60 frames) at 2560x1600, day, 2.1 M triangles, on a loaded machine (the first pass in the same run: 6.7-6.8); to be measured again on a quiet one.
 
 ## History of the place
 Saffron's origin is debated; Iran, Mesopotamia, India and Greece have all been suggested ([Wikipedia: Saffron](https://en.wikipedia.org/wiki/Saffron)). The English word comes through Old French and Medieval Latin from the Persian *zafarān* (same source). The crocus is sterile and grown from corms planted mostly in June, 7–15 cm deep; its flowers open only in October, after most other plants have set seed (same source). About 150,000 flowers, or 440,000 hand-picked stigmas, make one kilogram, which is why saffron is so costly (same source). Iranian saffron is graded as sargol (red tips only), pushal, bunch and konge (same source). In Persian it is called «زعفران» and counted the most precious Iranian spice ([Persian Wikipedia: زعفران](https://fa.wikipedia.org/wiki/%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86)). Torbat-e Heydarieh, the city near the field, takes its name from the tomb of the Sufi Qutb al-Din Haydar ([Wikipedia: Torbat-e Heydarieh](https://en.wikipedia.org/wiki/Torbat-e_Heydarieh)).
@@ -47,4 +49,4 @@ Saffron's origin is debated; Iran, Mesopotamia, India and Greece have all been s
 - `SOURCES.md`: every reference image, and the sources used for the history. `refs/`: the local copies
   (git-ignored; `node tools/fetch-refs.mjs saffron-fields`).
 - `NOTES.md`: measured facts and proportions with their sources.
-- `CHANGELOG.md`: one entry per round of work. `briefs/`: the task briefs and `PROGRESS.md`, where to go on. `reviews/`: none yet.
+- `CHANGELOG.md`: one entry per round of work. `briefs/`: the task briefs and `PROGRESS.md`, where to go on. `reviews/`: the outside review of 22 Dec 2026.

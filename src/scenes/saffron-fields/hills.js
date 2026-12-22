@@ -2,7 +2,7 @@
 // 5-7 km off. Nothing is raised or added; only colour (soil, stubble, violet rows too far to draw) is painted on.
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
 import { demAt } from './dem.js';
-import { FIELD, SKEW } from './plan.js';
+import { FIELD, SKEW, TRACK } from './plan.js';
 import { U, smooth, vnoise } from './shade.js';
 
 export const meta = {
@@ -40,9 +40,17 @@ export function build() {
         bool inF = xs > ${FIELD.x[0]}.0 && xs < ${FIELD.x[1]}.0 && vW.z > ${FIELD.z[0]}.0 && vW.z < ${FIELD.z[1]}.0;
         if (!inF) diffuseColor.rgb = mix(diffuseColor.rgb, plotCol * (0.8 + 0.4 * vn(vW.xz * vec2(0.9, 0.12))), 0.75 * flatK);
         else {
-          float w = fwidth(xs) / 0.25, row = mix(smoothstep(0.1, 0.8, 0.5 + 0.5 * cos(xs * 25.1327)), 0.5, clamp(w * 1.5, 0.0, 1.0));
-          float cover = row * smoothstep(0.15, 0.6, vn(vW.xz * 0.5) * 0.6 + vn(vW.xz * 0.12) * 0.4);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.11, 0.50), min(0.9, 0.1 + cover * 1.35) * smoothstep(20.0, 42.0, dist));
+          // rows of clumps too far to draw: broken along the row as well as across it, softened to a tone where too small to see
+          float w = fwidth(xs) / 0.25, wz = fwidth(vW.z) / 0.7, row = mix(smoothstep(0.1, 0.8, 0.5 + 0.5 * cos(xs * 25.1327)), 0.5, clamp(w * 1.5, 0.0, 1.0));
+          float tuft = mix(smoothstep(0.3, 0.6, vn(vec2(floor(xs * 4.0) * 7.3, vW.z * 1.4))), 0.6, clamp(wz * 1.2, 0.0, 1.0));
+          float cover = row * tuft * smoothstep(0.1, 0.6, vn(vW.xz * 0.5) * 0.6 + vn(vW.xz * 0.12) * 0.4) * mix(1.6, 2.3, smoothstep(40.0, 160.0, dist));
+          diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, vec3(0.265, 0.125, 0.52) * (0.8 + 0.4 * vn(vW.xz * vec2(2.0, 0.6))), min(0.85, 0.06 + cover) * smoothstep(24.0, 52.0, dist));
+        }
+        // the dirt track along the field's edge: pale packed earth, two ruts, dry weeds between and beside them
+        float tr = xs - ${TRACK.x}.0, tw = abs(tr + 0.35 * (vn(vec2(vW.z * 0.11, 2.0)) - 0.5));
+        if (vW.z > -420.0 && vW.z < 120.0) {
+          float rut = smoothstep(0.42, 0.15, abs(tw - 0.8)), bed = smoothstep(2.1, 1.5, tw + 0.5 * vn(vW.xz * 1.3));
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.40, 0.31, 0.19), vec3(0.60, 0.46, 0.32), rut) * (0.85 + 0.3 * vn(vW.xz * 3.0)), bed);
         }
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 1.1) * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.75 * uNight);`);
   };

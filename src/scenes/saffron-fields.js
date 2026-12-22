@@ -1,11 +1,14 @@
 // A saffron field near Torbat-e Heydarieh at harvest, soon after sunrise in early November, seen from low among the
-// flowers: rows of violet crocuses on pale cracked clay running away over the plain to bare hills, a few pickers with
+// flowers: rows of violet crocuses on dusty tan earth running away over the plain to bare hills, a few pickers with
 // their buckets by day (nobody at night). A typical field, not a named one; the land and hills are elevation data. Parts live in ./saffron-fields/.
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap } from 'three';
 import { U } from './saffron-fields/shade.js';
 import { build as soilMesh, soilHeight } from './saffron-fields/soil.js';
+import { onTrack } from './saffron-fields/plan.js';
 import { build as rows } from './saffron-fields/rows.js';
 import { build as hills, land } from './saffron-fields/hills.js';
+import { build as banks } from './saffron-fields/banks.js';
+import { build as litter } from './saffron-fields/litter.js';
 import { build as pickers } from './saffron-fields/pickers.js';
 
 const CAM = { pos: new Vector3(0.1, land(0.1, 0) + 0.46, 0), look: new Vector3(-1.2, land(0, -30) - 1.4, -30), fov: 44 };
@@ -16,9 +19,9 @@ function build(ctx) {
   ctx.camera.near = 0.05; ctx.camera.far = Math.max(ctx.camera.far, 14000); ctx.camera.updateProjectionMatrix();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 
-  const ground = hills(), soil = soilMesh({ land }), field = rows({ land }), people = pickers({ land, camera: CAM.pos, still: STILL });
-  soil.userData.moveTo(CAM.pos.x, CAM.pos.z); let sx = CAM.pos.x, sz = CAM.pos.z;
-  scene.add(ground, soil, field, people);
+  const ground = hills(), soil = soilMesh({ land, tint: (x, z) => { const q = 1 + 0.22 * onTrack(x, z); return [q, q, q]; } }), field = rows({ land }), edges = banks({ land }), straw = litter({ land }), people = pickers({ land, camera: CAM.pos, still: STILL });
+  soil.userData.moveTo(CAM.pos.x, CAM.pos.z); straw.userData.moveTo(CAM.pos.x, CAM.pos.z); let sx = CAM.pos.x, sz = CAM.pos.z;
+  scene.add(ground, soil, field, edges, straw, people);
 
   const sun = new DirectionalLight(0xffffff, 3), sc = sun.shadow.camera; sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sc.left = sc.bottom = -7; sc.right = sc.top = 7; sc.near = 1; sc.far = 60; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.004;
@@ -36,7 +39,7 @@ function build(ctx) {
   scene.onBeforeRender = (...a) => {
     before?.apply(scene, a); const camera = a[2]; if (camera !== ctx.camera) return;
     const p = camera.position, low = p.y - land(p.x, p.z) < 14;
-    if ((p.x - sx) ** 2 + (p.z - sz) ** 2 > 0.8) { sx = p.x; sz = p.z; soil.userData.moveTo(sx, sz); dirty = true; }
+    if ((p.x - sx) ** 2 + (p.z - sz) ** 2 > 0.8) { sx = p.x; sz = p.z; soil.userData.moveTo(sx, sz); straw.userData.moveTo(sx, sz); dirty = true; }
     soil.visible = low; U.uSoil.value.set(sx, sz, low ? 29.4 : 0);   // from high up the painted land is enough
     if (field.userData.update(camera) || dirty) aim(camera);
     if (step) { people.userData.crowd.update(now, step, camera); step = 0; }
@@ -56,7 +59,7 @@ function build(ctx) {
       if (was.distanceToSquared(dir) > 2e-4) { was.copy(dir); dirty = true; }
       sun.color.copy(C.sun).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7, 1.9, night);
       U.uNight.value = night; people.visible = night < 0.6; U.uSun.value.copy(dir); U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
-      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.1, 0.85, night);
+      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.35, 1.35, night);
       back.intensity = MathUtils.lerp(0.25, 0.12, night); key.intensity = 0;
       people.userData.crowd.applyColors(col, night);
       const f = MathUtils.lerp(0.22, 0.05, night); people.userData.crowd.setFill(f, f * 0.92, f * 0.85);

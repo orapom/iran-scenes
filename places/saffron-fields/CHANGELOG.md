@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 2, softer flowers and crumbly earth
+- **Changed:** flowers: broad round-ended tepals that wave and roll, some leaning right out, forking veins, paler where the sun comes
+  through, pale tubes, plain yellow anthers, thin curling stigmas, more leaves with a white line. Soil: grit, crumbs and angular clods in place of
+  the leathery clay, cracks only in patches, two scales mixed so no tile shows; straws and fallen tepals (`litter.js`). Planting: bunches
+  of 4-15 flowers leaning out from one foot, with gaps. Earth banks between the plots to the far end (`banks.js`), a dirt track beside
+  the field, drawn flowers thinning out into the painted violet. Night: pale petal edges, lighter shadows.
+- **Reviewed by:** by eye against refs 14, 16, 19, 04, 05, 13, 03, 09, 01; it follows `reviews/2026-12-22-codex.md` (the version before). No new Codex review.
+- **Frame:** GPU 7.0-7.4 ms least, 8.7-8.9 median; the version before, in the same run, 6.7-6.8 and 8.6-9.4 (busy machine). 2.1 M triangles.
+- **Left:** squatting pickers (finding 4, waiting for the shared pose); GPU still 0.2-0.7 ms over by the least value; see `briefs/PROGRESS.md`.
+
 ## 2026-12-22: soil and stigmas
 - **Changed:** the soil crumblier with fewer, finer cracks; the stigmas thinner; the violet of the far field broken into rows. After the review: blunter petal
   tips, tighter clumps in less regular rows, larger anthers, softer shadows at night.

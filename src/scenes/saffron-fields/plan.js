@@ -7,7 +7,11 @@ export const meta = {
 export const SKEW = { k: 0.15, z0: 30 };
 export const FIELD = { x: [-55, 23], z: [-240, 45] };
 export const across = (x, z) => x + SKEW.k * (SKEW.z0 - z);
-const XS = [-55, -31, -9, 23], ZS = [-240, -190, -141, -92, -44, 7, 45], GAP = 0.6;
+// 1 on the track's packed earth, 0 off it
+export const onTrack = (x, z) => Math.min(1, Math.max(0, (2.1 - Math.abs(across(x, z) - TRACK.x)) / 0.5));
+export const TRACK = { x: 26 };   // the middle of the dirt track beside the field, across the rows
+export const XS = [-55, -31, -9, 23], ZS = [-240, -190, -141, -92, -44, 7, 45];
+const GAP = 0.6;
 const edge = (v, a) => { let d = 1e9; for (const q of a) d = Math.min(d, Math.abs(v - q)); return d; };
 // is something planted here?
 export function planted(x, z) {

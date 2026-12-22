@@ -47,3 +47,20 @@ since 13:49, when it loaded cleanly). Try it by hand: walk, stop, look down.
   and wider open flowers (refs 04, 09); neighbouring plots, tracks and pond.
 
 DONE
+
+- 15:39 orchestrator, pass 2 frames: petals, soil and night much better, keep them. Before stopping: (1) clods read as grey stones: same colour as the
+  soil, crumblier, fewer big ones near the eye; (2) GPU is above the live version (8.2-10.3 against 7.3-8.8 in your runs): bring it to the same.
+
+## Pass 2, 15:30 to 15:46
+Done: items 1 to 5 of `2026-12-22-pass-2.md` (flower, soil, planting, night, middle distance). Clods now take the soil's colour, fewer big ones.
+Seen: day and night on desktop and phone, walking and flying, no console errors. The last trims (fewer crumbs, nearer switch to
+simple flowers, smaller clods) were seen by day on desktop at most.
+Not done: item 6. `makePeople` takes only the name of a pose, not a pose from the scene; waiting for the shared squat.
+Next:
+1. GPU: 7.0-7.4 ms least against 6.7-6.8 for the version before in the same run (medians equal); aim for 6 on a quiet machine.
+2. Refilling the flowers while walking took 5-45 ms a time under heavy load (once 238); not compared with the version before. Refill the far ring less often.
+3. Close to the eye the soil still shows some ripples at low angles; the clods could be crumblier.
+4. Pickers squatting, patterned clothes, white sacks; neighbouring plots, pond, the other tracks; the track from the map's lines.
+5. A new outside review of this version.
+
+DONE
