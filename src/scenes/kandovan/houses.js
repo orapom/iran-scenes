@@ -20,7 +20,7 @@ const WOOD = ['#6d553b', '#5e4830', '#7d6446'];
 // a wall x0..x1, y0..y1 at z = 0 of the frame, with holes cut for its openings: { x, y, w, h, cell, lit, open: 't' or 'b' when the hole goes on over or under this piece }
 export function wall(G, wins, plain, x0, x1, y0, y1, holes, tone, uo, o = {}) {
   const dp = o.reveal ?? 0.2, shade = (y) => (y < y0 + 0.5 ? 0.8 : y > y1 - 0.35 ? 0.86 : 1), uv = (x, y, z = 0) => [x + z + uo, y];
-  const put = (a, b, c, d) => { if (b - a > 1e-3 && d - c > 1e-3) G.quad([a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0], [0, 0, 1], [uv(a, c), uv(b, c), uv(b, d), uv(a, d)], [c, c, d, d].map((y) => tone.map((v) => v * shade(y)))); };
+  const put = (a, b, c, d) => { if (o.fine && (b - a > o.fine || d - c > o.fine)) { const m = Math.ceil((b - a) / o.fine), n = Math.ceil((d - c) / o.fine); for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) put(a + (b - a) * i / m, a + (b - a) * (i + 1) / m, c + (d - c) * j / n, c + (d - c) * (j + 1) / n); return; } if (b - a > 1e-3 && d - c > 1e-3) G.quad([a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0], [0, 0, 1], [uv(a, c), uv(b, c), uv(b, d), uv(a, d)], [c, c, d, d].map((y) => tone.map((v) => v * shade(y)))); };
   const ys = [...new Set([y0, y0 + 0.5, y1 - 0.35, y1, ...holes.flatMap((h) => [h.y, h.y + h.h])])].filter((y) => y >= y0 && y <= y1).sort((a, b) => a - b);
   for (let i = 0; i < ys.length - 1; i++) {
     const m = (ys[i] + ys[i + 1]) / 2; let x = x0;

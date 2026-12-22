@@ -31,7 +31,7 @@ Everything stands in one frame at true size (`plan.js`), on one ground (`heights
 | the plan: streets, lanes, stream, rock belt, roofs, trees | `plan.js` | OpenStreetMap, satellite view |
 | heights | `dem.js`, `heights.js` | elevation data, with streets, lanes, yards and the stream's bed cut in at 1 m |
 | ground | `land.js` | one mesh, coloured by cover, sheep tracks and tufts in the shader |
-| the cones | `karan.js`, `karan-data.js`, made by `gen/karan.mjs` | a distance field of 472 cones, meshed by surface nets, occlusion baked |
+| the cones | `karan.js`, `karan-data.js`, made by `gen/karan.mjs` | a distance field of 454 cones, meshed by surface nets, occlusion baked |
 | fronts of the rock homes | `niches.js` | walls, doors and windows set in the niches the generator cut |
 | the home one can enter | `home.js` | front, hewn room, carpets, korsi, kitchen, shelves |
 | houses and shops | `houses.js`, `walls.js`, `openings.js`, `geo.js` | walls with real openings, uneven roofs, balconies, yard walls |
@@ -54,8 +54,8 @@ and foot of the rock, one group of cones is lit magenta, and about a third of th
 - Only one home can be entered; the houses, shops and other rock homes are closed and empty.
 - Single cones do not match single real ones: only their belt, size and density do. 95 houses are estimated.
 - The rock hotel, the tuff outcrop west of the village, and the mosque and bath are not built (the first two are on the map as unbuilt).
-- No animals (donkeys, goats, hens), no market goods beyond crates; people stand and do not walk.
-- Meadow and thickets before the viewpoint are plain, and the cars are simple.
+- No animals (donkeys, goats, hens), no market goods beyond crates; only those on the main street walk.
+- Meadow and thickets before the viewpoint are plain, and the cars are simple. Rough steps sit unevenly in the ground in places.
 - Frame time: 9-14 ms at 2560×1600 on a machine busy with other work, about the same as the old scene measured beside it; not yet measured on an idle one, so the 6 ms budget is unconfirmed.
 
 ## Frame time

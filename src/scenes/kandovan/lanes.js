@@ -25,7 +25,7 @@ export function build(ctx, env = { lamps: [] }) {
       if (h - y < 0.17) { if (h < y - 0.1) y = h; continue; }
       const run = Math.max(0.3, (k - k0) * 0.36), e = R(-0.06, 0.06), steep = run < 1.6;
       at(stone, x, 0, d, dx, dd);
-      if (steep) stone.box(-wd + e, wd + e, y - 0.5, h + 0.05, -run - 0.08, 0.02, 'flrt', (f, a, b, c) => (f === 't' ? [a + k, c] : [a + c + k, b]), (f) => tone.map((v) => v * (f === 't' ? 1.12 : 0.8) * R(0.94, 1.06)));
+      if (steep) stone.box(-wd + e, wd + e, y - 0.5, h + 0.21, -run - 0.08, 0.02, 'flrt', (f, a, b, c) => (f === 't' ? [a + k, c] : [a + c + k, b]), (f) => tone.map((v) => v * (f === 't' ? 1.12 : 0.8) * R(0.94, 1.06)));
       y = h; k0 = k;
     }
     for (let k = 25; k < P.length - 10; k += Math.floor(R(48, 80))) poles(P[k]);

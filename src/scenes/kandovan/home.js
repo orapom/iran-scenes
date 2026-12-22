@@ -39,8 +39,8 @@ export function build(ctx, env = { lamps: [] }) {
   const out = { mud: new Geo(), rubble: new Geo() }, plain = new Geo(), wins = new Geo({ aLit: 1 }), wood = hue('#6d553b'), white = hue('#c9bda9'), X = new Vector3(1, 0, 0), F = new Vector3(0, 0, 1);
   const door = { x: -0.55, y: 0.02, w: 1.1, h: 2.1, cell: -1, door: 1 }, wl = { x: -2.55, y: 0.85, w: 1.25, h: 1.05, cell: CELL.wood, lit: 1 }, wr = { x: 1.3, y: 0.85, w: 1.25, h: 1.05, cell: CELL.wood, lit: 1 }, hi = { x: -0.6, y: 2.95, w: 1.2, h: 0.9, cell: CELL.blue, lit: 0.8 };
   for (const G of [out.mud, out.rubble, plain, wins]) G.setFrame(O, X, up, F);
-  wall(out.rubble, wins, plain, -3.9, 3.9, -0.8, 0.8, [{ ...door, h: 0.78, open: 't' }], hue('#978874'), 1, { reveal: 0.3 });
-  wall(out.mud, wins, plain, -3.9, 3.9, 0.8, 4.9, [{ ...door, y: 0.8, h: 1.32, open: 'b' }, wl, wr, hi], white, 2, { lintel: wood, reveal: 0.3 });
+  wall(out.rubble, wins, plain, -3.9, 3.9, -0.8, 0.8, [{ ...door, h: 0.78, open: 't' }], hue('#978874'), 1, { reveal: 0.3, fine: 0.4 });
+  wall(out.mud, wins, plain, -3.9, 3.9, 0.8, 4.9, [{ ...door, y: 0.8, h: 1.32, open: 'b' }, wl, wr, hi], white, 2, { lintel: wood, reveal: 0.3, fine: 0.4 });
   { // the door's leaf, swung in
     const a = 1.25, L = new Vector3(Math.cos(a), 0, -Math.sin(a)), N = new Vector3(Math.sin(a), 0, Math.cos(a)); wins.setFrame(O.clone().add(new Vector3(-0.5, 0.03, -0.3)), L, up, N); const u = cellUV(CELL.lattice);
     wins.quad([0, 0, 0], [1.0, 0, 0], [1.0, 2.04, 0], [0, 2.04, 0], [0, 0, 1], u, [1, 1, 1], { aLit: 0 }); }
@@ -94,7 +94,7 @@ export function build(ctx, env = { lamps: [] }) {
   // bulbs
   for (const q of inn) wd.quad([q.x - H.x - 0.07, q.y - H.y + 0.18, q.z + H.d + 0.07], [q.x - H.x - 0.07, q.y - H.y + 0.18, q.z + H.d - 0.07], [q.x - H.x + 0.07, q.y - H.y + 0.18, q.z + H.d - 0.07], [q.x - H.x + 0.07, q.y - H.y + 0.18, q.z + H.d + 0.07], [0, -1, 0], [[0, 0], [0, 0], [0, 0], [0, 0]], [9, 8, 6.4]);
   // the inside of the front wall
-  const inF = new Geo(), dummy = new Geo({ aLit: 1 }); inF.setFrame(O.clone().add(new Vector3(0, 0, -0.3)), new Vector3(-1, 0, 0), up, new Vector3(0, 0, -1)); const flip = (h) => ({ ...h, x: -h.x - h.w }); wall(inF, dummy, plain, -hw - 0.3, hw + 0.3, 0, H.h + 0.1, [door, wl, wr].map(flip).map((h) => ({ ...h, cell: -1 })), hue('#c9bda9'), 3, { reveal: 0.01 });
+  const inF = new Geo(), dummy = new Geo({ aLit: 1 }); inF.setFrame(O.clone().add(new Vector3(0, 0, -0.3)), new Vector3(-1, 0, 0), up, new Vector3(0, 0, -1)); const flip = (h) => ({ ...h, x: -h.x - h.w }); wall(inF, dummy, plain, -hw - 0.3, hw + 0.3, 0, H.h + 0.1, [door, wl, wr].map(flip).map((h) => ({ ...h, cell: -1 })), hue('#c9bda9'), 3, { reveal: 0.01, fine: 0.4 });
 
   const matIn = (side) => indoors(patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.72, side }), { vHead: 'varying vec3 vWP;', vMain: 'vWP = (modelMatrix * vec4(position, 1.0)).xyz;', fHead: `varying vec3 vWP; ${GLSL}`, color: 'diffuseColor.rgb *= 0.82 + 0.3 * kn3(vWP * vec3(30.0, 30.0, 5.0));' }, 'homeplain'), 1.4);
   const mW = matIn(2), mC = indoors(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: 2 }), 1.4), mR = indoors(new MeshStandardMaterial({ map: carpetSheet(), vertexColors: true, roughness: 0.98, side: 2 }), 1.4), mP = indoors(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 1.4);

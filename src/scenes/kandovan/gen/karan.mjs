@@ -27,6 +27,12 @@ const laneD = (x, d) => { let b = 99; for (const p of laneP) b = Math.min(b, Mat
 const inHouse = (x, d, m) => houses.some((h) => { const dx = x - h.x, dd = d - h.d; return Math.abs(dx * h.rx + dd * h.rd) < h.w / 2 + m && Math.abs(dx * h.fx + dd * h.fd) < h.dp / 2 + m; });
 const add = (x, d, H, rx, rd, o = {}) => { const c = { x, d, H, rx, rf: rd * 0.8, rb: rd * R(1.3, 2.0), y: height(x, d) - 1.5, lean: R(0.1, 0.36), side: R(-0.12, 0.12), p: R(1.7, 2.9), q: R(0.46, 0.64), rot: R(-0.3, 0.3), sx: R(0, 90), ...o }; cones.push(c); return c; };
 add(home.x + 0.4, home.d + 6.2, 17, 7.6, 8.2, { rb: 11, lean: 0.06, rot: 0, side: 0.02, p: 2.8, q: 0.5 });
+// the great masses first: the broad leaning giants that carry the skyline (c66, a-2, mn-2831650), then the rest round them
+for (let k = 0, n = 0; k < 3000 && n < 24; k++) {
+  const x = R(-150, 200), d = R(108, 158), e = inRock(x, d), rx = R(5.6, 8.6), rd = rx * R(1.1, 1.6); if (e < 9 || laneD(x, d) < rx * 0.8 + 1 || inHouse(x, d, 1) || (Math.abs(x - home.x) < 8 + rx * 0.6 && d < home.d + 16)) continue;
+  if (cones.some((c) => Math.hypot(c.x - x, (c.d - d) * 0.8) < c.rx + rx + (n % 3 ? -2.5 : 5))) continue;
+  const H = R(20, 29); add(x, d, H, rx, rd, { p: R(2.0, 3.2), q: R(0.44, 0.58) }); n++; if (r() < 0.6) add(x + rx * R(0.55, 0.8) * (r() < 0.5 ? -1 : 1), d + R(-3, 1), H * R(0.62, 0.9), rx * R(0.5, 0.75), rd * 0.75);
+}
 const dens = (x) => (x < -108 ? 0.2 : x < -88 ? 0.75 : x < 172 ? 1 : 0.6);
 for (let k = 0; k < 14000; k++) {
   const x = R(-190, 256), d = R(84, 182), e = inRock(x, d); if (e < 0 || r() > dens(x)) continue;

@@ -118,7 +118,7 @@ vWP = (kM * vec4(position, 1.0)).xyz; vWN = normalize(mat3(kM) * normal); ${o.ao
       vec3 e = ktri(uTuff, vWP * vec3(1.0, 0.3, 1.0) / 34.0 + 0.11, w), g = texture2D(uTuff, vec2(vWP.x + vWP.z, vWP.y * 0.09) / 9.0).rgb, q = texture2D(uTuff, vec2((vWP.x - vWP.z) * 0.06, vWP.y) / 41.0, 2.0).rgb;
       float n1 = clamp((e.r - 0.5) * 2.2 + 0.5, 0.0, 1.0), n2 = clamp((e.g - 0.5) * 2.4 + 0.5, 0.0, 1.0), n3 = clamp((q.r - 0.5) * 2.0 + 0.5, 0.0, 1.0);
       float up = smoothstep(-0.1, 0.75, vWN.y);
-      vec3 pale = vec3(0.45, 0.335, 0.225), rind = vec3(0.275, 0.175, 0.108), grey = vec3(0.35, 0.305, 0.255), ochre = vec3(0.47, 0.30, 0.155);
+      vec3 pale = vec3(0.43, 0.305, 0.2), rind = vec3(0.25, 0.15, 0.09), grey = vec3(0.35, 0.305, 0.255), ochre = vec3(0.47, 0.30, 0.155);
       vec3 c = mix(pale, rind, smoothstep(0.28, 0.75, n1 * 0.55 + up * 0.42 + (b.r - 0.5) * 0.9));
       c = mix(c, grey, smoothstep(0.52, 0.8, n2) * 0.55);
       c = mix(c, ochre, smoothstep(0.66, 0.9, 1.0 - n2 * 0.5 - n1 * 0.5) * 0.45);

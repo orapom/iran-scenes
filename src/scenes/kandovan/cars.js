@@ -7,7 +7,7 @@ import { rng } from '../../tex.js';
 
 export const meta = {
   id: 'kandovan/cars', name: { fa: 'خودروهای کنار رود', en: 'Parked cars' }, kind: 'prop', place: 'kandovan', made: 'code',
-  size: { w: 4.3, d: 1.7, h: 1.42 }, sources: ['places/kandovan/NOTES.md#streets-and-lanes'], budget: { tris: 60000 },
+  size: { w: 465, d: 154, h: 31.5 }, sources: ['places/kandovan/NOTES.md#streets-and-lanes'], budget: { tris: 60000 },
 };
 function carGeometry() {
   const P = [], C = [], I = [], v = (p, c) => { P.push(...p); C.push(...c); return P.length / 3 - 1; }, quad = (a, b, c, d, k) => { const o = [a, b, c, d].map((p) => v(p, k)); I.push(o[0], o[1], o[2], o[0], o[2], o[3]); };

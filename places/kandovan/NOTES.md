@@ -24,7 +24,7 @@ Rewritten on 22 Dec 2026, when the scene was rebuilt on the true plan. Grades: B
 | Material | non-welded ignimbrite (ash-flow tuff) of Mount Sahand | https://en.wikipedia.org/wiki/Kandovan,_Osku |
 | Belt | about 440 m long, 35-65 m deep up the slope | B, satellite view |
 | Cones | the large groups 15-22 m wide, up to about 30 m from foot to top on the slope; blunt, leaning into the hill, fused at the feet | C, c66, a-2, mn-2831650 |
-| In the scene | 472 cones, 980 wind-scooped pits, one field meshed at 0.68 m; each cone's own place is generated inside the traced belt | D |
+| In the scene | 454 cones (24 broad ones first), 943 wind-scooped pits, one field meshed at 0.68 m; each cone's own place is generated inside the traced belt | D |
 
 ## The houses
 | Fact | Value | Grade, source |

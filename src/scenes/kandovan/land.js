@@ -53,6 +53,7 @@ export function build(ctx, env = { lamps: [] }) {
       const h = new Color().copy(C.steppe).lerp(C.dry, ss(0.35, 0.65, b)).lerp(C.scrub, ss(0.45, 0.7, a) * 0.55);
       c.lerp(h, Math.max(hill, west * 0.4)); c.lerp(C.ash, ash * 0.92).lerp(C.ash2, ash * ss(0.4, 0.7, e) * 0.4);
       shrub = hill * (1 - ash) * (0.35 + 0.55 * ss(0.3, 0.7, a)); tracks = hill * (1 - ash) * ss(0.02, 0.1, slope); stone = 0.45 + 0.4 * hill * ss(0.5, 0.7, e);
+      if (d > 14 && d < 110) shrub = Math.max(shrub, 0.12 + 0.3 * ss(0.5, 0.7, a));
       if (d < 178 && inRock(x, d) > -2) { c.lerp(C.ash2, 0.35); }
       if (d < 112 && ss(0.6, 0.72, n1(x * 0.09 + 5, d * 0.09)) > 0) c.lerp(C.grass, 0.5 * ss(0.6, 0.72, n1(x * 0.09 + 5, d * 0.09)));   // weeds and little plots between the houses
     }
@@ -81,7 +82,7 @@ export function build(ctx, env = { lamps: [] }) {
       float y = vWP.y + texture2D(uGround, vWP.xz / 210.0, 4.0).r * 12.0, tr = abs(fract(y / 3.4) - 0.5) * 2.0, wd = fwidth(y / 3.4) * 2.0;
       tr = (1.0 - smoothstep(0.16, 0.34 + wd, tr)) / (1.0 + wd * 3.0); diffuseColor.rgb *= 1.0 + vKind.g * tr * 0.34 - vKind.g * 0.06;
       if (vKind.r > 0.02 && dist < 700.0) { vec2 t = tufts(vWP.xz / 1.9, vKind.r * 0.8), u = dist < 120.0 ? tufts(vWP.xz / 0.7 + 17.0, vKind.r * 0.6) : vec2(0.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.52, 0.4), t.x * (0.5 + 0.5 * t.y)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 0.72, 0.55), u.x * (1.0 - far)); }
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.5, 0.52, 0.4), t.x * (0.5 + 0.5 * t.y) * smoothstep(18.0, 60.0, dist)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.7, 0.72, 0.55), u.x * (1.0 - far) * smoothstep(9.0, 26.0, dist)); }
       kH = (a.g * 0.05 * rough + b.g * 0.25 * rough * (1.0 - vKind.a)) ; }`,
     normal: 'normal = kbump(-vViewPosition, normal, kH, 1.0);',
   }, 'land'), 1.3);
