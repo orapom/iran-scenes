@@ -4,6 +4,15 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 9 (short)
+- **Changed:** the halls' floors: pools of light under the chandeliers and contact shade along walls and round pillars
+  (`kit/floor-light.js`); the Quds pavilion's piers, stilted arches and spandrels in the proportions of photo qud0, its
+  dome less orange by night; the courts' paving darker and more polished (mashhad 2020); smaller rugs in the Jomhouri
+  court (jom6).
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass8-fable.md`), before these changes.
+- **Left:** mirror work still reads as noise from afar; tile panels repeat too much from bay to bay; night light is too
+  even in the newer courts; more strings of lamps in the Jomhouri court; what pass 8 left.
+
 ## 2026-12-22: pass 8 (short)
 - **Changed:** the roofs from the air (photo air5): a coped edge round every building, sheds of sheet metal, brick stair
   heads and ducts, the pale metal covers on the porticos west of the gold dome (`kit/roof-works.js`); the flat roofs no

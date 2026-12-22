@@ -1,6 +1,7 @@
 // The covered halls round the tomb and beside the Goharshad court: walls on the shared lines of plan.js with their
 // doorways, a marble dado, an arcade of shallow arched recesses in mirror work or mosaic tile, pointed arches from column
 // to column, domes on pendentives or a barrel vault above, crystal chandeliers and carpets.
+import { floorLight } from './floor-light.js';
 import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, Matrix4, Vector2 } from 'three';
 import { mats } from './mats.js';
 import { bins, box, floorPlane, merge, plate, reveal } from './geo.js';
@@ -91,6 +92,7 @@ export function hall(ctx, H) {
   G.add(chandeliers(ctx, lampsAt.map(([x, y, z, s]) => [x, Math.max(3 + 0.8 * s, y), z, s])));
   // carpets in rows, a walk left free along the doors' axis
   if (H.id !== 'rawza' && !H.bare) for (let z = z0 + t + 0.8; z + 1.2 < z1 - t - 0.6; z += 1.4) for (const [a, b] of [[x0 + t + 0.6, cx - 1.6], [cx + 1.6, x1 - t - 0.6]]) { if (b - a < 1.5) continue; const g = floorPlane(a, b, z, z + 1.2, 0.03, 1), u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setXY(i, [0, 1, 0, 1][i] * Math.round((b - a) / 0.8), i < 2 ? 1 : 0); flr.add(K.carpetIn, g); }
+  G.add(floorLight([x0 + t, x1 - t, z0 + t, z1 - t], lampsAt, G.userData.posts || []));
   const wm = walls.mesh('walls'), tm = top.mesh('ceiling'), fm = flr.mesh('floor', { cast: false }); G.add(wm, tm, fm); G.userData.solids = [wm]; G.userData.ground = fm; G.userData.top = tm; return G;
 }
 export function build(ctx) { const G = hall(ctx, hallOf('towhid')); G.name = meta.id; return G; }
