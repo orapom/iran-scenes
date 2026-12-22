@@ -2,6 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 2, the inside of the ground floor
+- **Added:** the tomb chamber with its four arms, four corner rooms and the dome from inside, in mirror work cut in star nets,
+  scrolls and big stars, lit by the great chandelier and the green lamp; the zarih with sura al-Insan in its band; the
+  tiled porticos on both sides; the south prayer hall with its 55 hanging vaults; the kilim curtain, carpets, partitions,
+  bookcases, screens, fans; pilgrims. The gold doors stand open: every one of these rooms is reached on foot.
+- **Changed after the reviews:** the minarets' lower band carries sura al-Qadr, read on bl18 at full size (it had an unread text); the
+  dome's pattern laid out in the tiers of c2015-dome; night after c2018 (dim walls, bright green galleries, white iwan, red
+  lanterns); the porch and the iwan's vault rebuilt; larger, thicker letters on the front; clock tower in cream with dark
+  tile frames and its sign box; paving in mixed slabs; finer palm leaves; deep recesses in the halls' long walls; tiled
+  arches on the mosque's south wall. `src/lib/shrine/mirror.js` has a new option `salt`.
+- **Reviewed by:** Claude (`reviews/2026-12-22-before-pass2-claude.md`): points 1-6 and 8 done, 7, 9 and 10 in part.
+  Orchestrator (`reviews/2026-12-22-after-pass1-orchestrator.md`): 1, 3, 4, 5, 6 done; 2: the live view already shows the whole
+  tower with its clock, the cabins stay; 7: measured again, see README. **Codex: unavailable.**
+- **Left:** the north hall, the mosque, the seminary and the clock tower inside, upper galleries, stairs (pass 3); names in the pier
+  strips and the friezes' texts; the tubs' garlands; portal frames and fountain of the square; no plan of the inside was found.
+
 ## 2026-12-22: pass 1, the evidence, the plan and the whole outside
 - **Changed:** first build. 74 checked photos; nine of them solved for their cameras; the front, side faces, minarets,
   dome, halls (outside), mosque, clock tower, seminary, court, square, planting, visitors, quarter; night lighting; site

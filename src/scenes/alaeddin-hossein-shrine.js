@@ -1,12 +1,13 @@
 // The shrine of Sayyid Ala al-Din Husayn in Shiraz (the Astaneh): the shrine with its tall glazed-brick dome and two
 // tiled minarets, the great halls behind it, the court, the mosque and the clock tower, at true scale from solved
 // photographs and OpenStreetMap. It opens on the classic view from the square, dead on to the front (photos bl07, nd22,
-// court2007); from there one can walk or fly round it. The rooms inside come in the next pass; what is not known is
-// left plain. This file only assembles ./alaeddin-hossein-shrine/parts.js; the plan is in PLAN.md there.
-import { Color, DirectionalLight, FogExp2, Group, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, PointLight, Vector3 } from 'three';
+// court2007); from there one can walk or fly round it, and go in through the great iwan's gold doors to the mirrored tomb
+// chamber, its corner rooms and the south prayer hall, or along the tiled porticos. What is not known is left plain. This file only assembles ./alaeddin-hossein-shrine/parts.js; the plan is in PLAN.md there.
+import { BoxGeometry, BufferGeometry, Color, DirectionalLight, DoubleSide, Float32BufferAttribute, FogExp2, Group, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, PointLight, Vector3 } from 'three';
 import { partsQuery, resolveParts, buildParts, checkParts, stage, partsPanel } from '../parts.js';
 import { partHooks } from '../lib/part.js';
-import { PARTS } from './alaeddin-hossein-shrine/parts.js';
+import { LATER, PARTS } from './alaeddin-hossein-shrine/parts.js';
+import { inside } from './alaeddin-hossein-shrine/inside.js';
 import { shared, SUN_DIR } from './alaeddin-hossein-shrine/context.js';
 import { NORTH, VIEW } from './alaeddin-hossein-shrine/plan.js';
 
@@ -16,8 +17,9 @@ function build(ctx) {
   const PQ = partsQuery(q), sel = PQ.ids ? resolveParts(PARTS, PQ.ids, PQ.solo) : null, ALONE = !!(sel && sel.main.length);
   if (DEBUG) { const bad = checkParts(PARTS); if (bad.length) console.warn('alaeddin-hossein-shrine parts:', bad); }
   const C = shared(ctx), root = new Group(); root.name = 'alaeddin-hossein-shrine'; scene.add(root);
-  const B = buildParts(PARTS, { ctx }, ALONE ? sel.want : null), P = B.out; for (const o of Object.values(P)) root.add(o);
-  const hooks = partHooks(root), night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); C.setLamps(C.U.uLamp.value); };
+  // the inside is built a moment after the first frames (or at once when one looks or walks in), so the opening view is quick
+  const first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id)), B = buildParts(PARTS, { ctx }, ALONE ? sel.want : first), P = B.out; for (const o of Object.values(P)) root.add(o);
+  let hooks = partHooks(root), done = false; const night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); C.setLamps(C.U.uLamp.value); if (done || ALONE) inside(ctx).light(C.U.uLamp.value); };
   if (ALONE) {
     const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta), st = stage(ctx, { metas, groundY: -0.05, view: [0.5, 0.25], night: (col, n) => night(col, n) });
     partsPanel(PARTS, { shown: sel.main, solo: PQ.solo, canvas: renderer.domElement }); if (DEBUG) window.__parts = { times: B.times, built: P, stage: st, scene, renderer };
@@ -27,10 +29,21 @@ function build(ctx) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(0, 6, 12), last = new Vector3(), aim = new Vector3(), sc = sun.shadow.camera; sun.position.copy(mid).addScaledVector(SUN_DIR, 220); sun.target.position.copy(mid); sun.castShadow = true;
   sun.shadow.mapSize.setScalar(C.phone ? 2048 : 4096); sc.left = -58; sc.right = 58; sc.top = 58; sc.bottom = -58; sc.near = 40; sc.far = 900; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.045; scene.add(sun, sun.target);
+  // plain sheets that only cast shadow stand inside the walls of the tomb and the halls, so the sun lights the porticos and no further
+  const dark = new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide }); for (const [x0, x1, z0, z1] of [[-9.25, 9.25, -9, 5.75], [-9.25, 9.25, 5.75, 7.7], [-25.3, 24.9, -88, -8.9]]) { const lid = new Mesh(z1 === 7.7 ? new PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate(0, 11.8, (z0 + z1) / 2) : new BoxGeometry(x1 - x0, 11.8, z1 - z0).translate((x0 + x1) / 2, 5.9, (z0 + z1) / 2), dark); lid.name = 'sun-lid'; lid.castShadow = true; lid.userData.noCollide = true; scene.add(lid); }
   // by night the lamps of the front light the paving before it, the masts the square
-  const lamps = [[0, 5.2, 20, 46, '#eef2ff', 60], [-26, 8, 46, 30, '#fff0d4', 46], [16, 8, 46, 26, '#fff0d4', 46], [24, 8, 0, 26, '#ffe2b0', 46]].map(([x, y, z, k, c, d]) => { const l = new PointLight(c, 0, d, 1.4); l.position.set(x, y, z); l.userData.k = k; scene.add(l); return l; });
+  const lamps = [[0, 4.6, 20, 20, '#eef2ff', 44], [-26, 8, 46, 30, '#fff0d4', 46], [16, 8, 46, 26, '#fff0d4', 46], [24, 8, 0, 26, '#ffe2b0', 46]].map(([x, y, z, k, c, d]) => { const l = new PointLight(c, 0, d, 1.4); l.position.set(x, y, z); l.userData.k = k; scene.add(l); return l; });
   const base = new Mesh(new PlaneGeometry(260, 260).rotateX(-Math.PI / 2).translate(0, -0.04, 0), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);   // for the walking grid only
   const floors = [base, ...Object.values(P).flatMap((o) => o.userData.floors || [])], H = { sun: new Color('#fff0da'), moon: new Color('#8ea6d6'), sky: new Color('#c3d2e6'), ground: new Color('#cbb79a'), skyN: new Color('#5d6684'), groundN: new Color('#4a4034'), haze: new Color('#d8d4cc') }, haze = new Color();
+  // the inside is drawn only for an eye near enough to see it; the real eye is read from a speck drawn every frame (explore mode moves the camera after update)
+  const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
+  let frames = 0; const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } P.pilgrims.userData.eye = eye; hooks = partHooks(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
+  let last_ = null, indoor = 0; const reveal = () => { ensure(); for (const o of Object.values(P)) o.visible = true; };   // the walking grid reads only what is visible; show() hides again on the next frame
+  const show = () => { const e = eye, y = e.y < 12.6, tomb = y && Math.abs(e.x) < 9.1 && e.z < 7.6 && e.z > -9, hall = y && Math.abs(e.x) < 25.4 && e.z < -8.4 && e.z > -33.5, alley = y && Math.abs(e.x) < 13.2 && e.z < 11.4 && e.z > -9, near = Math.abs(e.x) < 40 && e.z < 40 && e.z > -40 && e.y < 22;
+    indoor = tomb || hall ? 1 : alley ? 0.6 : 0; const deep = tomb || hall || alley || (y && Math.abs(e.x) < 9 && e.z < 30 && e.z > 0); if (!done) return;
+    P.porticos.visible = near && !(hall && Math.abs(e.x) > 16); for (const k of ['tomb', 'zarih', 'furnish']) P[k].visible = deep; for (const k of ['inner-dome', 'crystal']) P[k].visible = deep; P['south-hall'].visible = tomb || hall || alley; P.pilgrims.visible = deep;
+    const out = !(tomb || hall); for (const k of ['city', 'palms', 'roofline', 'minarets', 'pigeons', 'visitors', 'buildings', 'dome', 'sides', 'hall']) P[k].visible = out; P.front.visible = P.kilim.visible = out || e.z > -4; };
   const cam0 = q.get('cam')?.split(',').map(Number);   // ?cam=x,y,z,lx,ly,lz[,fov]: a debug view of any spot
   const ms = Math.round(performance.now() - t0); if (DEBUG) { window.__alaeddin = { scene, P, times: B.times, ms, sun, C, info: renderer.info }; console.log('alaeddin-hossein-shrine build', ms, 'ms', JSON.stringify(B.times)); }
   return {
@@ -39,18 +52,20 @@ function build(ctx) {
     update(t, dt, cam) {
       if (cam0) { cam.position.set(cam0[0], cam0[1], cam0[2]); cam.lookAt(cam0[3], cam0[4], cam0[5]); if (cam0[6] && cam.fov !== cam0[6]) { cam.fov = cam0[6]; cam.updateProjectionMatrix(); } }
       else if (cam.aspect < 0.8) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 84 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
+      if (!done && (cam0 || ++frames > 8)) ensure(); if (cam0) eye.copy(cam.position); show();
       hooks.update(t, dt, cam);
     },
     applyColors(col, n, sky) {
+      last_ = [col, n, sky];
       if (sky?.sunDir) {   // the front looks away from the drawn sun (which the sky eases into the frame): the light keeps that sun's side and height, but falls on the front, as the true sun does here from morning to evening
         const d = n < 0.5 ? sky.sunDir : sky.moonDir; aim.set(MathUtils.clamp(d.x * 1.3, -0.75, 0.75), Math.max(0.3, d.y), 0.62).normalize(); if (aim.distanceTo(last) > 0.004) { last.copy(aim); sun.position.copy(mid).addScaledVector(aim, 220); renderer.shadowMap.needsUpdate = true; } }
       night(col, n, sky); const k = C.U.uLamp.value; haze.copy(col.sky3).lerp(H.haze, 0.35 * (1 - n)); scene.fog.color.copy(haze);
       sun.color.copy(H.sun).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.28, n); lights.hemi.color.copy(H.sky).lerp(H.skyN, k); lights.hemi.groundColor.copy(H.ground).lerp(H.groundN, k); lights.hemi.intensity = MathUtils.lerp(1.05, 0.42, k); lights.back.intensity = 0; lights.key.intensity = 0;
-      for (const l of lamps) l.intensity = l.userData.k * k;
+      for (const l of lamps) l.intensity = l.userData.k * k * (1 - 0.9 * indoor);
     },
     explore: {
       bounds: [[-64, 37], [-34, 37], [-29, 78], [-12, 98], [40, 98], [59, 40], [59, -103], [-33.5, -103], [-33.5, 25], [-64, 25]],
-      ground: floors, solids: () => [P.front, P.sides, P.hall, P.minarets, P.buildings, P.court.children[1], P.palms].filter(Boolean),
+      get ground() { reveal(); return floors; }, solids: () => [reveal(), P.front, P.sides, P.hall, P.minarets, P.buildings, P.court.children[1], P.palms, P.porticos, P.tomb, P.zarih, P.furnish, P['south-hall']].filter(Boolean),
       eye: 1.6, step: 0.45, head: 2.0, fly: { maxY: 75, up: 18 }, debug: DEBUG,
     },
   };

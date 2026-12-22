@@ -1,5 +1,5 @@
 // A minaret (two stand at the ends of the front; photo c2015-minaret, sizes PLAN.md#minarets): a round shaft 2.6 m
-// across on a pale stone foot, tiled in yellow and navy lozenges on turquoise, the band of sura al-Zalzala between two
+// across on a pale stone foot, a band of sura al-Qadr over it, tiled in yellow and navy lozenges on turquoise, the band of sura al-Zalzala between two
 // scroll bands, three tiers of tiled muqarnas, the balcony on twelve gilded columns with pierced panels, a flared
 // twelve-sided eave, a ribbed cap with its small bulb and finial. Built round its own axis at the origin, y from the court.
 import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, LatheGeometry, SphereGeometry, TorusGeometry, Vector2 } from 'three';
@@ -36,7 +36,7 @@ export function build(ctx) {
   const shaft = lathe([[Q.r0, 1.6], [Q.r0, 6], [Q.r0 - 0.03, 12], [Q.r1, b0 - 0.22]], 56), u = shaft.attributes.uv, p = shaft.attributes.position, n = 14;
   for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n, p.getY(i) / SHAFT.h); B.add(M.shaft, shaft);
   const ring = (mat, y0, y1, r, uv) => { const g = lathe([[r, y0], [r, y1]], 56), a = g.attributes.uv; for (let i = 0; i < a.count; i++) { const [x, v] = uv(a.getX(i), a.getY(i)); a.setXY(i, x, v); } B.add(mat, g); };
-  const [v0, v1] = BANDS.zalzala; ring(M.band, b0, b1, Q.r1 + 0.012, (x, v) => [x, v0 + v * (v1 - v0)]); ring(M.band, 1.72, 2.5, Q.r0 + 0.012, (x, v) => [x, v0 + v * (v1 - v0)]);
+  const [v0, v1] = BANDS.zalzala; ring(M.band, b0, b1, Q.r1 + 0.012, (x, v) => [x, v0 + v * (v1 - v0)]); ring(M.qadr, 1.72, 2.5, Q.r0 + 0.012, (x, v) => [x, v]);
   for (const [y0, y1] of [[b0 - 0.24, b0], [b1, b1 + 0.24]]) ring(M.vault, y0, y1, Q.r1 + 0.02, (x, v) => [x * 8, 0.1 + v * 0.24]);
   for (const y of [1.66, 2.55]) B.add(M.vault, new TorusGeometry(Q.r0 + 0.01, 0.035, 6, 56).rotateX(Math.PI / 2).translate(0, y, 0));
   // the muqarnas, the check band under the balcony
@@ -53,11 +53,13 @@ export function build(ctx) {
     for (let k = 0; k < 10; k++) { const c = k / 10 * Math.PI * 2, d = (k + 1) / 10 * Math.PI * 2, e = (k + 0.5) / 10 * Math.PI * 2, q = 0.19, lim = Math.min(w / Math.max(1e-3, Math.abs(Math.cos(e))), 0.36 / Math.max(1e-3, Math.abs(Math.sin(e)))); bar(0, m, Math.cos(c) * q, m + Math.sin(c) * q); bar(Math.cos(c) * q, m + Math.sin(c) * q, Math.cos(e) * 0.27, m + Math.sin(e) * 0.27); bar(Math.cos(d) * q, m + Math.sin(d) * q, Math.cos(e) * 0.27, m + Math.sin(e) * 0.27); bar(Math.cos(e) * 0.27, m + Math.sin(e) * 0.27, Math.cos(e) * lim, m + Math.sin(e) * lim); }
     const g = quads(L); B.add(M.gold, g.rotateY(b).translate(Math.sin(b) * r, 0, Math.cos(b) * r));
   }
+  // the round core inside the balcony, lit red by night, with a ring of tubes under the eave (c2018)
+  B.add(M.cupIn, new CylinderGeometry(0.95, 0.95, yc - Q.balc + 0.2, 24, 1, true).translate(0, (yc + Q.balc) / 2, 0)); for (const y of [yc - 0.03, Q.balc + 1.5]) if (y > yc - 0.1) B.add(M.redTube, new TorusGeometry(1.55, 0.02, 5, 40).rotateX(Math.PI / 2).translate(0, y, 0));
   // the eave: a dentil ring, the flared twelve-sided skirt, its lit underside, the ribbed cap, the bulb, the finial
   B.add(M.gold, lathe([[rc + 0.02, yc], [rc + 0.12, yc + 0.04], [rc + 0.12, yc + 0.2]], 12, true)); for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2, r = 1.95; B.add(M.gold, box(-0.045, 0.045, yc + 0.06, yc + 0.16, 0, 0.07).rotateY(a).translate(Math.sin(a) * r, 0, Math.cos(a) * r)); }
   B.add(M.cupIn, lathe([[0.02, yc + 0.35], [1.2, yc + 0.3], [rc + 0.05, yc + 0.1]], 24)); B.add(M.gold, lathe([[rc + 0.1, yc + 0.18], [rc + 0.18, yc + 0.42], [2.28, yc + 0.68], [Q.re, Q.eave - 0.1], [Q.re, Q.eave], [1.9, Q.eave + 0.12], [1.62, Q.eave + 0.2]], 12, true));
   const cap = lathe([[1.62, 26.2], [1.6, 26.45], [1.46, 26.8], [1.16, 27.1], [0.78, 27.28], [0.5, 27.36], [0.42, 27.5], [0.42, 27.72], [0.5, 27.95], [0.54, 28.2], [0.48, 28.45], [0.3, 28.68], [0.12, 28.85], [0.05, 29.05]], 48), q = cap.attributes.position;
   for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), a = Math.atan2(x, z), k = 1 - 0.035 * Math.pow(Math.abs(Math.cos(a * 6)), 8); q.setX(i, x * k); q.setZ(i, z * k); } cap.computeVertexNormals(); B.add(M.gold, cap);
   B.add(M.gold, new CylinderGeometry(0.02, 0.03, 0.75, 8).translate(0, 29.3, 0)); for (const [r, h] of [[0.09, 29.15], [0.06, 29.35]]) B.add(M.gold, new SphereGeometry(r, 10, 8).translate(0, h, 0)); B.add(M.gold, new TorusGeometry(0.17, 0.022, 6, 24).translate(0, 29.72, 0)); B.add(M.gold, new CylinderGeometry(0.018, 0.018, 0.4, 6).translate(0, 29.75, 0));
-  const G = new Group(); G.name = 'minaret'; G.add(B.group((m) => m !== M.cupIn)); return G;
+  const G = new Group(); G.name = 'minaret'; G.add(B.group((m) => m !== M.cupIn && m !== M.redTube)); return G;
 }

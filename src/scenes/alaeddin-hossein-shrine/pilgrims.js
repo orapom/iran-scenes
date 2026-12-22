@@ -1,0 +1,28 @@
+// People inside, from the shared library (palette 'shrine'; photos int2015-1, rf00, bl03, bl04, nd24): a few men before the
+// zarih's south side, women on its north, some sitting on the carpets, people at prayer in the south hall facing the
+// qibla (compass 237 from Shiraz, worked out on the sphere), a few walking the porticos. Nobody stands in a doorway.
+import { Group } from 'three';
+import { makePeople } from '../../lib/people.js';
+import { inside } from './inside.js';
+import { FLOOR } from './inner-plan.js';
+import { NORTH } from './plan.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/pilgrims', name: { fa: 'زائران درون حرم', en: 'Pilgrims inside' },
+  kind: 'person', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 40, d: 36, h: 1.8 },
+  sources: ['src/lib/people/README.md', 'reference photos int2015-1, rf00, bl03, bl04, nd24 (SOURCES.md)'],
+  budget: { tris: 150000 },
+};
+export function build(ctx) {
+  const I = inside(ctx), P = Math.PI, qibla = -((237.4 - NORTH - 180) * P / 180), G = new Group(), y = FLOOR + 0.01, pt = (L, o) => ({ points: L.map(([x, z, rot, pose, outfit], i) => ({ x, y, z, rot, pose, outfit, seed: i + 3 })), move: false, lod: { near: 8, far: 20 }, palette: 'shrine', still: ctx.STILL, ...o });
+  const sets = [
+    makePeople(pt([[-1.15, -3.72, P, 'stand', 'shirt'], [1.05, -3.7, P, 'stand', 'jacket'], [3.0, -1.2, 2.6, 'stand', 'shirt'], [-3.0, 2.4, qibla, 'prayStand', 'jacket'], [-6.6, 1.0, 0.8, 'sitCross', 'coat'], [6.9, -0.9, -1.9, 'sitCross', 'shirt'], [5.2, 6.0, -2.4, 'sitCross', 'jacket'], [-5.0, 6.2, 2.2, 'sitCross', 'robe']], { seed: 31 })),
+    makePeople(pt([[0.6, -7.25, 0, 'stand', 'chadorWhite'], [-0.7, -7.3, 0.1, 'stand', 'chador'], [-4.6, -7.2, 1.0, 'sitCross', 'chador'], [-5.5, -7.0, 0.7, 'sitCross', 'chadorWhite'], [6.0, -7.4, -1.2, 'sitCross', 'chador'], [2.6, -11.6, 0.2, 'sitCross', 'chadorWhite'], [3.5, -11.9, -0.1, 'sitCross', 'chador'], [-2.8, -12.4, qibla, 'sujud', 'chadorWhite']], { seed: 32 })),
+    makePeople(pt([[-14, -14, qibla, 'prayStand', 'shirt'], [-13.1, -14, qibla, 'ruku', 'jacket'], [-12.2, -14, qibla, 'prayStand', 'shirt'], [-16, -19, qibla, 'sujud', 'shirt'], [-9.5, -17.5, 0.6, 'sitCross', 'coat'], [14, -15, qibla, 'prayStand', 'jacket'], [15.2, -15, qibla, 'prayStand', 'shirt'], [12.4, -25.2, qibla, 'prayStand', 'chadorWhite'], [11.3, -25.2, qibla, 'sujud', 'chadorWhite'], [6, -27.4, 2.7, 'sitCross', 'chador'], [18.6, -23.4, 1.6, 'sitCross', 'chador'], [-20, -26, 1.2, 'sitCross', 'jacket']], { seed: 33 })),
+    makePeople({ seed: 34, count: 3, area: { x: [10.4, 12.2], z: [-7, 6] }, ground: () => y, lod: { near: 8, far: 20 }, palette: 'shrine', still: ctx.STILL, poses: { walk: 1 } }), makePeople({ seed: 35, count: 3, area: { x: [-12.2, -10.4], z: [-7, 6] }, ground: () => y, lod: { near: 8, far: 20 }, palette: 'shrine', still: ctx.STILL, poses: { walk: 1 } }), makePeople({ seed: 36, count: 5, area: { x: [-18, 18], z: [-20, -11] }, ground: () => y, lod: { near: 8, far: 20 }, palette: 'shrine', still: ctx.STILL, poses: { walk: 0.6, stand: 0.4 } }),
+  ];
+  for (const s of sets) G.add(s.group); G.name = 'pilgrims'; void I;
+  G.userData.update = (t, dt, cam) => { for (const s of sets) s.update(t, dt, G.userData.eye ? { position: G.userData.eye } : cam); }   // eye: where the walker really is;
+  G.userData.applyColors = (col, n) => { const l = I.S.U.uLamp.value, k = 0.02 + 0.2 * l; for (const s of sets) { s.applyColors(col, n); s.setFill?.(k, k * 0.95, k * 0.85); } }; return G;
+}

@@ -1,0 +1,48 @@
+// What the mirrored rooms are built from: wall fields with openings, blind arched panels in raised guards, vaults, and the
+// cornices and capitals of hanging glass prisms (photos int2015-1, bl12, bl17, int2015-2). Local frame of a wall as in
+// kit.js: x along it, y up, the face at z = 0 looking to +z, into the room.
+import { BufferGeometry, Float32BufferAttribute } from 'three';
+import { nicheGeometry } from '../../lib/shrine/arch.js';
+import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
+
+export const place = (B, S, ry, x, z, y = 0) => { for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(ry).translate(x, y, z)); return B; };
+export const rect = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
+// a raised guard of mirror teeth along a line of points
+export const guard = (S, M, pts, w = 0.09, d = 0.045, closed = false) => S.add(M, moulding(pts, w, d, closed));
+// a blind arched panel, its field 3 cm back behind the guard; a rectangular one
+export function blind(S, field, edge, o, w = 0.08) { S.add(field, face(arch(o)).translate(0, 0, 0.012)); guard(S, edge, arch(o), w, 0.05); S.add(edge, box(o.x - o.w / 2 - w, o.x + o.w / 2 + w, o.y0 - 0.05, o.y0, 0, 0.055)); }
+export function tablet(S, field, edge, x0, x1, y0, y1, w = 0.06) { S.add(field, face(rect(x0, x1, y0, y1)).translate(0, 0, 0.012)); guard(S, edge, rect(x0, x1, y0, y1), w, 0.045, true); }
+// the inside of an arched passage d deep, both faces' guards left to the caller
+export const passage = (S, m, o, d) => S.add(m, reveal(arch(o, 14), 0, -d, false));
+// a pointed barrel vault running back from z = 0 to -d, without walls
+export const vault = (o) => nicheGeometry({ w: o.w, spring: o.spring, apex: o.apex, y0: o.spring - 0.002, d: o.d, n: o.n ?? 10, back: false });
+// the lunette over a wall under a vault, looking to +z
+export const lunette = (o, holes = []) => face(arch({ x: o.x ?? 0, w: o.w, y0: o.y0 ?? o.spring - 0.05, spring: o.spring, apex: o.apex }, 12), holes);
+
+// a flat strip of the toothed guard along x, its teeth across
+export const strip = (x0, x1, y0, y1, z = 0) => quads([[[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], [[0, x0], [0, x1], [y1 - y0, x1], [y1 - y0, x0]]]]);
+// the lower part of a wall: a field of glass over a marble dado, cut by arches that reach the floor, a guard round each
+export function lower(S, M, x0, x1, h, dado, holes = [], field = 'star', stone = 'onyx') {
+  S.add(M[field], face(rect(x0, x1, 0, h), holes.map((o) => arch({ y0: 0, ...o }, 14)))); for (const o of holes) guard(S, M.edge, arch({ y0: dado, ...o }, 14), 0.1, 0.03);
+  let a = x0; const E = [...holes].sort((p, q) => p.x - q.x).map((o) => [o.x - o.w / 2, o.x + o.w / 2]); E.push([x1, x1]); for (const [p, q] of E) { if (p - a > 0.03) { S.add(M[stone], box(a, p, 0, dado, -0.02, 0.035)); S.add(M.marble, box(a, p, dado, dado + 0.045, -0.02, 0.055)); S.add(M.marble, box(a, p, 0, 0.1, 0, 0.055)); } a = q; }
+}
+// one row of hanging prisms from x0 to x1: each a kite of glass whose tip hangs at y0 and whose head reaches y1, leaning out
+// from o0 to o1; flat facets, six to a prism
+export function prisms(x0, x1, y0, y1, o0, o1, n, shift = 0) {
+  const P = [], U = [], w = (x1 - x0) / n, h = y1 - y0, tri = (a, b, c) => { P.push(...a, ...b, ...c); for (const p of [a, b, c]) U.push(p[0], p[1]); };
+  for (let i = 0; i < n; i++) { const a = x0 + (i + shift) * w, b = a + w, m = (a + b) / 2; if (b > x1 + 1e-6) break; const T = [m, y0, o0 + 0.01], F = [m, y1 - h * 0.42, o1 + 0.015], A = [a, y1, o1], B = [b, y1, o1], L = [a, y1 - h * 0.45, o0 + (o1 - o0) * 0.3], R = [b, y1 - h * 0.45, o0 + (o1 - o0) * 0.3]; tri(L, T, F); tri(F, T, R); tri(A, L, F); tri(F, R, B); tri(A, F, B); }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g;
+}
+// the cornice of the tomb: a sunk frieze, a row of prisms, a slab with a mirrored edge, amber and green drops under it
+export function cornice(S, M, x0, x1, y0, y1, out = 0.3) {
+  const L = x1 - x0, n = Math.max(1, Math.round(L / 0.3)), h = y1 - y0; S.add(M.star, face(rect(x0, x1, y0 - 0.02, y1 - 0.05), []).translate(0, 0, 0.03));
+  S.add(M.plain, prisms(x0, x1, y0 + h * 0.18, y0 + h * 0.62, 0.03, out * 0.5, n)); S.add(M.plain, prisms(x0, x1, y0 + h * 0.42, y0 + h * 0.84, out * 0.42, out * 0.95, n, 0.5));
+  S.add(M.edge, strip(x0 - out, x1 + out, y1 - h * 0.18, y1, out)); S.add(M.plainG, quads([[[x0 - out, y1, out], [x1 + out, y1, out], [x1, y1, 0], [x0, y1, 0], [0, 1, 0], [[x0, 0], [x1, 0], [x1, out], [x0, out]]], [[x0 - out, y1 - h * 0.16, out], [x1 + out, y1 - h * 0.16, out], [x1, y1 - h * 0.16, 0], [x0, y1 - h * 0.16, 0], [0, -1, 0], [[x0, 0], [x1, 0], [x1, out], [x0, out]]]]));
+  const amber = []; for (let i = 0; i < n; i++) if (i % 2 === 0) amber.push(i); for (const i of amber) { const a = x0 + (i + 0.36) * L / n, b = x0 + (i + 0.64) * L / n; S.add(M.gold, prisms(a, b, y0 + h * 0.02, y0 + h * 0.4, 0.04, 0.12, 1)); }
+}
+// a hanging capital: a square crown 2a wide at the head with tiers of prisms drawing in to a pierced square at its foot
+export function capital(S, M, a, foot, y0, y1, tiers = 3) {
+  const h = (y1 - y0 - 0.12) / tiers; for (let s = 0; s < 4; s++) { const T = new Bag(); for (let t = 0; t < tiers; t++) { const r0 = foot + (a - foot) * t / tiers, r1 = foot + (a - foot) * (t + 1) / tiers, n = 4 + t; T.add(M.hPlain, prisms(-r1, r1, y0 + t * h - h * 0.12, y0 + (t + 1) * h, r0, r1, n)); T.add(M.hPlain, face(rect(-r0, r0, y0 + t * h, y0 + (t + 1) * h)).translate(0, 0, r0 * 0.98)); }
+    T.add(M.hEdge, strip(-a - 0.02, a + 0.02, y1 - 0.14, y1, a + 0.02)); T.add(M.hEdge, strip(-foot, foot, y0 - 0.07, y0 + 0.03, foot + 0.01)); place(S, T, s * Math.PI / 2, 0, 0); }
+  S.add(M.hStar, box(-foot, foot, y0 - 0.05, y0 - 0.04, -foot, foot)); S.add(M.hPlain, box(-a, a, y1 - 0.015, y1, -a, a));
+}

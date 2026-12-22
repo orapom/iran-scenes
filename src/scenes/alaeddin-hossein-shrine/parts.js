@@ -13,6 +13,15 @@ import * as palms from './palms.js';
 import * as visitors from './visitors.js';
 import * as pigeons from './pigeons.js';
 import * as city from './city.js';
+import * as kilim from './kilim.js';
+import * as porticos from './porticos.js';
+import * as tomb from './tomb.js';
+import * as innerDome from './inner-dome.js';
+import * as zarih from './zarih.js';
+import * as crystal from './crystal.js';
+import * as furnish from './furnish.js';
+import * as southHall from './south-hall.js';
+import * as pilgrims from './pilgrims.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
 const cost = (ms) => ({ ms, how: "in the whole scene's set view, shown minus hidden, day, 1280x800 dpr 2, a shared machine under load", date: '2026-12-22' });
@@ -31,4 +40,15 @@ export const PARTS = [
   part(visitors, 'visitors', { fa: 'زائران صحن و میدان.', en: 'Visitors in the court and the square.' }, { centre: [2, 0.9, 6], size: [62, 1.8, 134] }, ['court'], ['the-square'], 0.6),
   part(pigeons, 'pigeons', { fa: 'کبوترهای بام و صحن.', en: 'Pigeons on the eaves and in the court.' }, { centre: [0, 18, 6], size: [60, 36, 60] }, [], ['over-the-roof'], 0.1),
   part(city, 'city', { fa: 'خانه‌های محله و کوه‌های دور شیراز.', en: "The quarter's houses and the far mountains." }, { centre: [0, 5, 0], size: [430, 11, 430] }, [], ['surroundings'], 0.4),
+  // the inside, built a moment after the first frames (LATER)
+  part(kilim, 'kilim', { fa: 'پردهٔ گلیم درگاه حرم.', en: 'The kilim curtain in the doorway of the tomb.' }, { centre: [0, 1.6, 5.4], size: [2.6, 3.1, 0.3] }, ['front'], ['inside'], 0.1),
+  part(porticos, 'porticos', { fa: 'رواق‌های کاشی دو سوی حرم با طاق خورشیدی و کفش‌داری.', en: 'The tiled porticos on both sides, with their sun vaults and the shoe desk.' }, { centre: [0, 2.8, -0.6], size: [26, 5.7, 17] }, ['front', 'sides'], ['inside'], 0.3),
+  part(tomb, 'tomb', { fa: 'حرم آینه‌کاری با چهار شاه‌نشین و چهار رواق گوشه.', en: 'The mirrored tomb chamber with its four arms and four corner rooms.' }, { centre: [0, 6, -0.6], size: [17.9, 12.3, 15.8] }, ['front'], ['inside'], 1.0),
+  part(innerDome, 'inner-dome', { fa: 'گریو و گنبد درونی با پنجره‌های شبکه‌ای.', en: 'The inner drum and dome with their lattice windows.' }, { centre: [0, 14.9, 0], size: [7.9, 5.2, 7.9] }, ['tomb'], ['inside'], 0.2),
+  part(zarih, 'zarih', { fa: 'ضریح طلا و نقره با کتیبهٔ سورهٔ انسان.', en: 'The gilt and silver zarih with its band of sura al-Insan.' }, { centre: [0, 1.7, -5.45], size: [4, 3.4, 3.2] }, ['tomb'], ['inside'], 0.3),
+  part(crystal, 'crystal', { fa: 'لوستر بزرگ زیر گنبد، لوستر سبز ضریح و چراغ‌های رواق‌ها.', en: 'The great chandelier, the green one at the zarih, the lamps of the rooms.' }, { centre: [0, 9, -0.6], size: [16, 14, 14] }, ['tomb'], ['inside'], 0.3),
+  part(furnish, 'furnish', { fa: 'پاراوان‌ها، قفسهٔ قرآن، رحل و لاله‌ها.', en: 'Partitions, bookcases, folding stands, candle glasses.' }, { centre: [0, 1.6, 0], size: [17.8, 3.5, 15.5] }, ['tomb'], ['inside'], 0.2),
+  part(southHall, 'south-hall', { fa: 'شبستان جنوبی، بی‌ستون با طاق‌های آویختهٔ آینه‌کاری.', en: 'The south prayer hall: hanging mirror vaults without a column.' }, { centre: [0, 5.4, -21], size: [50, 10.9, 25] }, ['hall'], ['inside'], 1.5),
+  part(pilgrims, 'pilgrims', { fa: 'زائران و نمازگزاران درون حرم.', en: 'Pilgrims and people at prayer inside.' }, { centre: [0, 0.9, -12], size: [46, 1.8, 40] }, ['tomb'], ['inside'], 0.6),
 ];
+export const LATER = ['kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims'];

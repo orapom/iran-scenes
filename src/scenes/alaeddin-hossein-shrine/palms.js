@@ -19,9 +19,9 @@ export const POTS = { urns: [[-13.3, 13.25], [-6.75, 13.2], [-2.95, 13.2], [2.95
 const PALMS = [[5.8, 42.2, 3.2], [8.6, 41.6, 2.1], [11, 43.6, 2.8]];
 
 // one frond: a bent midrib with narrow leaflets in a shallow V, 1 m long along +z, bending down
-function frond(n = 24) {
+function frond(n = 38) {
   const P = [], C = [], at = (t) => [0, 0.42 * Math.sin(t * 1.9) - 0.5 * t * t, t], tri = (a, b, c, k) => { P.push(...a, ...b, ...c); for (let i = 0; i < 3; i++) C.push(k, k, k * 0.92); };
-  for (let i = 0; i < n; i++) { const t = 0.16 + 0.84 * i / n, t1 = t + 0.045, a = at(t), b = at(t1), L = 0.34 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI * 0.86) + 0.05; for (const s of [-1, 1]) tri(a, b, [s * L * 0.82, a[1] + L * 0.24 - L * L * 0.6, t + L * 0.62], 0.78 + 0.22 * (i % 3) / 2); }
+  for (let i = 0; i < n; i++) { const t = 0.16 + 0.84 * i / n, t1 = t + 0.018, a = at(t), b = at(t1), L = 0.4 * Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI * 0.86) + 0.05; for (const s of [-1, 1]) tri(a, b, [s * L * 0.82, a[1] + L * 0.24 - L * L * 0.6, t + L * 0.62], 0.78 + 0.22 * (i % 4) / 3); }
   for (let i = 0; i < 5; i++) { const a = at(i / 5), b = at((i + 1) / 5), w = 0.014 * (1 - i / 6); tri([-w, a[1], a[2]], [w, a[1], a[2]], [0, b[1], b[2]], 1.25); }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
 }

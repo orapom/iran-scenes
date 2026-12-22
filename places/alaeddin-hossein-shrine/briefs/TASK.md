@@ -74,3 +74,8 @@ PARTS.md has no open row that evidence allows to be built. If you must stop earl
 
 ## Orchestrator reviews
 Before a pass is complete, act on every `reviews/*-orchestrator.md` file and say in the CHANGELOG which points are done.
+
+## Shared code is coordinated elsewhere (22 Dec 2026)
+One session makes the shared changes for all scenes. When you find a fault or a wish in shared code (src/lib, engine, explore,
+site map, sky, weather, tools, pages), a tool tip or a source useful to other scenes, do not change the shared file: log one line
+starting "SHARED:" in briefs/PROGRESS.md (what, where, how to see it, how bad, suggested patch) and carry on with another part.

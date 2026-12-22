@@ -21,12 +21,34 @@ Face at z = 12.2, 28 m between the minarets (B). Values C: paving to the eave 11
 4.7 wide, springing 7.55, tip 9.85, 6.4 deep (its door is 5.8 from the origin); two bays each side centred 4.78 and 8.72,
 2.64 wide; upper arches from 6.2 to 9.85 with a rail to 7.07; lower arches to 5.05; pale stone to 1.62. Order from the
 middle: violet strip, bay, turquoise strip, bay, narrow turquoise strip, column of panels, edge strip, minaret.
-The porch behind the lower arches: 3.5 m deep (D), tiled barrel vault (ls27, bl14 show it; its length C, height D).
+The porch behind the lower arches: 3.5 m deep (D), two bays of tiled vault (ls27, bl14 show it; its length C, height D); at
+each end an open arch leads into the side portico (D: bl14 looks along one unbroken passage). The gold doors stand open with
+the kilim curtain behind them, as in c2017-1. The iwan's vault has two stages, a kite-ribbed bay and a half-dome (c2018, nd25).
 
 ## The side faces
 Wall at x = +-13.9, from the minaret to z = -8.5 (B). C: eave 12.3; band 10.67-11.69; blind panels 2.85 wide centred
 z = 9.6; bays 3.36 wide at z = 5.42 and -6.28 (tips 10.12 and 5.43); iwan 5.36 wide at z = -0.45, springing 7.5, tip
 10.08; its depth 4.6 is D. The west face is the same mirrored: ts01 shows its arches; its lower part is not on a photo.
+
+## Inside
+No measured plan was found (searched again in Persian, 22 Dec 2026). The rooms were worked out from the photos' own
+perspective: int2015-1 (horizon, eye 2 m from the men standing in it, a 24 mm lens assumed), checked on bl12 and bl03 from the
+other side. The two agree within about 10 %; the ring of the great chandelier comes out 1.9 to 3 m wide by different roads, so
+all inside sizes are C unless said otherwise. `inner-plan.js` holds every number used.
+- **Tomb chamber**: a square of 7.7 m under the dome, an arm 4.0 m wide on each side: north 4.55 m deep with the zarih, south to
+  the gold doors, east and west to the side iwans' doors (D). A search result repeats «شاه‌نشین‌هایی از چهار جانب» (alcoves on four
+  sides), which fits. Cornice of prisms at 3.55-4.02; arches spring at 5.0, tip 8.0; panels up to 8.6; frieze 10.8-12.3.
+- **Dome inside**: the panels and lattice windows seen in bl12 fall at 12.5-13.9 m, on the arched windows of the eight-sided base
+  outside (12.7-14.15). Sixteen panels (counted over the part seen, C), a low ribbed dome to 17.4 (D).
+- **Which way the zarih lies**: that its doors face south to the entrance, and its three-grille side north to the halls, is
+  a deduction: bl12 and bl03 look past it to the dome, bl04 stands on hall carpets behind it. Grade D for the compass side.
+- **Corner rooms**: vaulted rooms seen through the low arches beside the zarih (int2015-1, bl04); outlines D.
+- **Side porticos**: 3.7 m wide between the core (x 9.3) and the outer wall (x 13.0), through the side iwans, ending at the gilt
+  doorway of ls27, behind which a long mirrored hall is seen: so it opens into the south hall. Length C, vault height D.
+- **South hall**: x -24.2..24.2, z -9.2..-32.7. Bays 4.35 m by int2015-2: 11 x 5 of 4.4 x 4.7. Five windows at the end wall, as
+  counted there. Capitals hang free (no columns stand in the photo); foot 5.75, head 7.0, arches to 9.35, caps to 10.75.
+  Marble to 1.9 m (published: «to 2 m»). The row of doors stands in the north wall: a deduction (D), since the hall behind is newer.
+- **North hall**: no photo inside; not built, its doors are shut.
 
 ## Minarets
 Axes at x = +-14.05, z = 12.04 (B, C). Shaft radius 1.32 to 1.24; inscription band 19.55-20.75; three tiers of muqarnas
@@ -34,7 +56,9 @@ Axes at x = +-14.05, z = 12.04 (B, C). Shaft radius 1.32 to 1.24; inscription ba
 
 ## The dome
 C: eight-sided base 11.8 across, long sides 7.0, short 3.4, top at 15.5; drum radius 4.6, 15.5-17.9; bulb from 18.55,
-widest 6.13 at 22.4, point 31.1; balls to 34. 48 small lozenges round (counted on c2015-dome over the visible part, C).
+widest 6.13 at 22.4, point 31.1; balls to 34. The pattern, by c2015-dome with its view solved from the outline (28 degrees
+from below): check line 0.9-1.1 m up the curve; medallions of nine lozenges at 2 m and, half a step on, at 5 m, 14 round
+(235 px of 1024 across); 10 round at 8 m; check line at 10.2 m; white kites from 12.2 m (C).
 
 ## The halls
 Outline B: x -25.8 to 25.2, z -8.5 to -88.4. Eave 12.55 (C). Three buttresses 3 m wide on the east wall, at about
@@ -43,7 +67,7 @@ wall D. A tall slab at the north-east corner, x 22.8, z -86.7, about 26 m (C, D 
 
 ## Round the court
 Mosque: OSM way 974580102 and the solved photo c2015-masjed: x 10.5-29, z 21.8-36.3, eave 6.4 (B, C). West wall four
-tiled arches with wooden screens; the other walls D. Clock tower: x -30.2 to -25.6, z 27.4-32, body 19.6, roof 22.5
+tiled arches with wooden screens; the other walls D. Clock tower (smooth cream render, dark tile round each pair of windows, a blue sign box on the base: bl07): x -30.2 to -25.6, z 27.4-32, body 19.6, roof 22.5
 (C, three photos agree within 0.6 m); base x -31 to -19.6, 5.4 high (C, its depth D). Seminary: x -63 to -34, z -20.5
 to 24.4, garden court inside (B), height 5.6 (D), wall bays D. East building: outline B, all else D.
 
@@ -66,6 +90,6 @@ and height and falls on the front.
 
 ## Night
 The lighting changes from night to night; the scene keeps one, that of c2018 and nd19: green light in all four upper
-galleries, white in the great iwan, the dome washed orange (seven of nine night photos), the balconies glowing, the red
+galleries, white in the great iwan, the dome washed orange (seven of nine night photos), the balconies lit red from inside, the tiled walls themselves dim, the red
 letters lit, a green lamp on the dome's tip. The lines of small lamps round the arches are bl15's, a night of its own
 (there the dome is white).

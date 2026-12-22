@@ -48,6 +48,41 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | 21 | Eave | 12.5 m | C | c2017-4, bl18 |
 | 22 | North-east slab | about 26 m high | C | bl18 |
 
+## Inside the tomb chamber
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 25 | Square under the dome; arms | 7.7 m; four, 4.0 m wide | C | int2015-1, bl12 |
+| 26 | Cornice of prisms | 3.55-4.02 m | C | int2015-1, ls29 |
+| 27 | Upper blind arches beside the arm | 0.98 m wide, 5.26-7.05 m | C | int2015-1 |
+| 28 | Lattice windows of the drum | 12.5-13.9 m | C | bl12, against the zarih's known panels |
+| 29 | Marble dado | 1.15 m here; about 2 m in the halls | C, A | ls29; Persian encyclopaedia («to 2 m») |
+| 30 | Great chandelier | ring about 2.4 m, foot at 3.4 m | C (1.9-3 m) | int2015-1, bl03 |
+Glass: clear silver with green, amber and blue pieces; the green comes mostly from a green chandelier over the zarih and green
+tubes on the cornice (bl12, bl17), so it is light in the scene, not paint. Dado of pale veined onyx (bl04, fk0). Rose-brown
+carpets with a long dark medallion, dark strips between them (bl04, int2015-2).
+
+## Zarih
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 31 | Size at the step | 3.5 x 2.7 m, cresting to 3.1 m | C | int2015-1, rf00 (standing men) |
+| 32 | Panels | south: grille, gilt doors, grille; north: three grilles; each end: two | C | bl17, bl03, rf00 |
+| 33 | Balls | 17 rows of turned bars | C | bl17 |
+
+## Porticos
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 34 | Width; dado | 3.7 m; pale marble to 1.62 m | C | bl14, ls27 |
+| 35 | End doorway | 1.9 x 2.75 m in gilt metal under a rope-edged arch | C | ls27 (a man in it) |
+
+## The south hall
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 36 | Bay | 4.35 m between wall piers | C | int2015-2 |
+| 37 | Dado; doors | 1.9 m; tip at about 4 m | C | int2015-2 |
+| 38 | Capitals | hang free, foot about 5.8 m | C | int2015-2 |
+Mirror work of the new halls: made after 1979, over years (article on the Safavid buildings of Shiraz, iranboom.ir 12328). The
+two mirrored entrance ways: 1338 solar (1959), same article.
+
 ## Round the court
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
@@ -55,11 +90,11 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | 24 | Mosque | 18.5 x 14.5 m, eave about 6.4 m | B, C | way 974580102, c2015-masjed |
 
 ## Court
-Pale honey travertine in slabs, polished (bl05, nd22). Two white entrance cabins with a canopy between them (bl07).
+The court: pale honey travertine in slabs, polished (bl05). The square: slabs of mixed sizes in buff, pink, honey and grey with paler diagonal strips (bl07, nd22). Two white entrance cabins with a canopy between them (bl07).
 
 ## Planting
 Young date palms in grey tubs, bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
-nd03, samanu-10); clipped balls in stone urns along the front (c2017-1). Species judged from the photos.
+samanu-10); clipped balls in stone urns along the front (c2017-1). Species judged from the photos.
 
 ## Inscriptions
 Read letter by letter on the photos, then taken from a public text of the Quran without vowel marks.
@@ -69,9 +104,13 @@ Read letter by letter on the photos, then taken from a public text of the Quran 
 | Front, left panel | sura al-Fil (105) with the basmala | c2017-1 at full size |
 | Front, right panel | the basmala and 89:27-30 | c2017-1 at full size |
 | Minaret band | sura al-Zalzala (99): verses 2-6 are legible; the rest follows from them | c2015-minaret at full size |
-| Lower band of the minarets | not legible; the same sura is set there for now (D: to check) | c2017-4 |
+| Lower band of the minarets | sura al-Qadr (97) in two rows: «لیلة القدر», «لیلة القدر خیر من» are legible; that each row holds the whole sura is a guess (D) | bl18 at full size, left edge |
+| Zarih, blue band | sura al-Insan (76). South side from the right: basmala, verse 1 on, «... السبیل اما شاکرا واما کفورا انا اعتدنا للکافرین سلاسلا واغلالا وسعیرا ان الابرار یشربون»; north side from «نخاف من ربنا یوما» on. Where the north and east sides end is not on a photo (D) | bl17, int2015-1, rf00 (south), bl12 (north) at full size |
+| Zarih, green cloth | «سیّد علاء الدّین حسین بن موسی الکاظم», «یا حسین» on the pennants | int2015-1, nd18 |
 | Letters on the roof | «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» | c2015-minaret |
-Not read, so plain scrolls: the side faces' band, the halls' bands, the names in the pier strips and panels.
+Not read, so plain ornament: the side faces' band, the halls' bands, the names in the pier strips and panels; inside, the frieze
+under the dome, the band in the south hall, the names in the zarih's gilt flowers, medallions and poem plates (two plates
+are legible in bl17, but they are on a cloth hung for a season), the framed prayers.
 Reported but not seen: a verse with the date over the main door («... سال تاریخش بجو از خیر باقی والسلام»); on the dome,
 sura 76 by one source and sura 73 by another: neither is legible on any photo found, so nothing is written there.
 

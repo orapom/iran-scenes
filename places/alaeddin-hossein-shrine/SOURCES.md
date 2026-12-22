@@ -92,5 +92,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Persian Shia encyclopaedia | https://fa.wikishia.net/view/امام‌زاده_سید_علاءالدین_حسین | history of the repairs, seminary |
 | News article, 2017 | https://tasnimnews.ir/1561018 | minarets replaced, seminary in the west, planned halls of 2,600 m2 |
 | Quran news agency, 2011 | https://iqna.ir/fa/news/2225591/ | clock tower, wooden zarih, inscriptions |
-| Public Quran text service | https://api.alquran.cloud | the exact texts of 24:35, 89:27-30, 99, 105 |
+| Public Quran text service | https://api.alquran.cloud | the exact texts of 24:35, 76:1-21, 89:27-30, 97, 99, 105 |
 | Fonts under the Open Font License: Amiri Bold, Noto Nastaliq Urdu | https://github.com/google/fonts | letter outlines (letters/bake.py) |
+| Article on the shrine and the Khan school, Persian | http://www.iranboom.ir/gardesh-gari/12328-astane-madrese-shiraz.html | who rebuilt the dome, the poems round the zarih, the mirror work of the entrances (1338 solar) and of the new halls |
+| Qibla from Shiraz | worked out on the sphere from 29.605 N 52.549 E to 21.4225 N 39.8262 E | compass 237.4, for people at prayer |

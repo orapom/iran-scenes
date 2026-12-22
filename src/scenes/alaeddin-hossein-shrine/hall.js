@@ -1,7 +1,7 @@
 // The great prayer halls behind the shrine (50 x 80 m, built from 1999 on; photos c2017-4, bl18, nd17, satellite):
 // yellow brick with glazed lozenge chains, two rows of small arched windows, the short south faces beside the shrine,
 // the long walls with three broad buttresses whose tall tiled niches rise over the eave, the flat roofs, the tall slab at
-// the north-east corner. The north face is not on any photo found: plain bays (grade D). Inside: a later pass.
+// the north-east corner. The north face is not on any photo found: plain bays (grade D). Inside: south-hall.js.
 import { Group } from 'three';
 import { HALL, ROOF, SIDE, STACK, FRONT } from './plan.js';
 import { shared } from './context.js';
@@ -16,7 +16,7 @@ export const meta = {
   sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#the-halls', 'places/alaeddin-hossein-shrine/NOTES.md#halls'],
   budget: { tris: 140000 },
 };
-const T = 0.35;
+const T = 0.35, RD = 0.42;
 function windows(B, M, wins, hi = [6.45, 7.85, 8.45], lo = [1.8, 3.3, 4.0]) {
   const L = []; for (const [x, w] of wins) for (const [y0, sp, ap] of [hi, lo]) { const s = w / 1.5, o = { x, w, y0: w < 1 ? y0 + 0.35 : y0, spring: w < 1 ? ap - 0.45 : ap - 0.55 * s, apex: ap, pow: 2.2 }; L.push(o); void sp;
     B.add(M.brick, reveal(arch(o), 0, -T)); B.add(M.dark, face(arch(o)).translate(0, 0, -T + 0.02)); edge(B, M, o);
@@ -37,7 +37,9 @@ function buttress(M) {   // 3 m wide, 1.5 m proud, a tall niche of blue tile in 
 }
 function long(M, z0, z1) {   // a long wall, local x = z0 - z
   const B = new Bag(), W = z0 - z1, { H } = BAY, spans = []; let a = 0; for (const b of HALL.butt) { spans.push([a, z0 - b - HALL.buttW / 2]); a = z0 - b + HALL.buttW / 2; } spans.push([a, W]);
-  for (const [p, q] of spans) { const n = Math.max(1, Math.round((q - p) / BAY.W)), bw = (q - p) / n; for (let i = 0; i < n; i++) { const S = new Bag(), L = windows(S, M, BAY.wins.map(([x, w]) => [x * bw / BAY.W, w * bw / BAY.W])); S.add(M.bay, face([[0, 0], [bw, 0], [bw, H], [0, H]], L.map((o) => arch(o)), { su: bw, sv: H })); for (const x of [0.78, 4.1]) line(S, M, x * bw / BAY.W, x * bw / BAY.W + 0.1, 1.6, 10.8); for (const [m, G] of S.m) for (const g of G) B.add(m, g.translate(p + i * bw, 0, 0)); }
+  for (const [p, q] of spans) { const n = Math.max(1, Math.round((q - p) / BAY.W)), bw = (q - p) / n; for (let i = 0; i < n; i++) { const S = new Bag(), L = windows(S, M, BAY.wins.map(([x, w]) => [x * bw / BAY.W, w * bw / BAY.W])); const cx = 2.45 * bw / BAY.W, rw = 3.1 * bw / BAY.W, big = [{ x: cx, w: rw, y0: 6.25, spring: 8.75, apex: 10.35 }, { x: cx, w: rw, y0: 1.62, spring: 4.0, apex: 5.55 }];
+      // each storey of a bay is a deep pointed recess with the windows at its back (bl18)
+      for (const L2 of S.m.values()) for (const g of L2) g.translate(0, 0, -RD); for (const o of big) S.add(M.brick, face(arch(o), L.filter((q) => (q.y0 > 5) === (o.y0 > 5)).map((q) => arch(q))).translate(0, 0, -RD)); S.add(M.bay, face([[0, 0], [bw, 0], [bw, H], [0, H]], big.map((o) => arch(o)), { su: bw, sv: H })); for (const o of big) { S.add(M.brick, reveal(arch(o), 0, -RD)); edge(S, M, o); } for (const x of [0.78, 4.1]) line(S, M, x * bw / BAY.W, x * bw / BAY.W + 0.1, 1.6, 10.8); for (const [m, G] of S.m) for (const g of G) B.add(m, g.translate(p + i * bw, 0, 0)); }
     B.add(M.plinth, box(p, q, 0, 1.6, 0, 0.09)); hline(B, M, p, q, 10.74, 10.86, 0.09); hline(B, M, p, q, 11.78, 11.92, 0.09); eave(B, M, p, q, 12.1, 0.85, 0.6, 0.5, p === 0, q === W); }
   const bt = HALL.butt.map((b) => z0 - b); for (const x of bt) for (const [m, L] of buttress(M).m) for (const g of L) B.add(m, g.translate(x, 0, 0)); return B;
 }

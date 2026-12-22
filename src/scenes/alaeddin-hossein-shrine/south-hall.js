@@ -1,0 +1,77 @@
+// The south prayer hall from inside (photo int2015-2; plan in PLAN.md#inside): 48 x 23 m without a single column. Eleven by five
+// bays of pointed mirror vaults spring from capitals that hang in the air, their ceiling fans under them; broad arches of
+// star-cut glass run between them, and over each bay a web of kites closes to a small round cap. Wall piers on a carved
+// dado of green-white marble, tall wooden doors with coloured fanlights along the north side, five windows at each end.
+import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Matrix4, SphereGeometry } from 'three';
+import { inside } from './inside.js';
+import { ALLEY, FLOOR, SOUTH } from './inner-plan.js';
+import { archAt } from '../../lib/shrine/arch.js';
+import { Bag, arch, box, face, quads, reveal } from './kit.js';
+import { blind, capital, guard, place, prisms, rect, strip } from './inner-kit.js';
+import { floor } from './tomb.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/south-hall', name: { fa: 'شبستان جنوبی از درون', en: 'The south prayer hall, inside' },
+  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 48.4, d: 23.5, h: 10.8 },
+  sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#inside', 'places/alaeddin-hossein-shrine/NOTES.md#the-south-hall'],
+  budget: { tris: 220000 },
+};
+const Q = SOUTH, RIB = 0.36, BEAM = 0.62;   // half-width of the arches between two capitals, half-size of a capital's head
+// height of the arches' underside at t (-1..1) between two capitals
+const under = (L, t) => { const hw = L / 2 - BEAM + 0.12, x = Math.abs(t) * L / 2; if (x >= hw) return Q.spring; let lo = Q.spring, hi = Q.apex; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; archAt(hw, Q.spring, Q.apex, m, 1.9) > x ? lo = m : hi = m; } return (lo + hi) / 2; };
+// one arch along local x, length L, its underside and its two cheeks
+function rib(S, M, L) {
+  const n = 16, U = [], C = []; let s = 0; for (let i = 0; i < n; i++) { const a = -1 + 2 * i / n, b = -1 + 2 * (i + 1) / n, x0 = a * L / 2, x1 = b * L / 2, y0 = under(L, a), y1 = under(L, b), l = Math.hypot(x1 - x0, y1 - y0); if (Math.abs((a + b) / 2) * L / 2 > L / 2 - BEAM + 0.1) continue;
+    U.push([[x0, y0, -RIB], [x1, y1, -RIB], [x1, y1, RIB], [x0, y0, RIB], [(y1 - y0) / l, -(x1 - x0) / l, 0], [[0, s], [0, s + l], [RIB * 2, s + l], [RIB * 2, s]]]); for (const e of [-1, 1]) C.push([[x0, y0, e * RIB], [x1, y1, e * RIB], [x1, y1 + 0.2, e * RIB], [x0, y0 + 0.2, e * RIB], [0, 0, e], [[0, s], [0, s + l], [0.2, s + l], [0.2, s]]]); s += l; }
+  S.add(M.hStar, quads(U)); S.add(M.hEdge, quads(C));
+}
+// the web of one bay: from the arches' upper edges in to a ring, and the small cap over it
+function web(S, M) {
+  const X = Q.bx / 2 - RIB, Z = Q.bz / 2 - RIB, n = 40, P = [], V = [], tri = (a, b, c) => { P.push(...a, ...b, ...c); for (const p of [a, b, c]) V.push(p[0], p[2]); };
+  const edge = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), k = Math.min(X / Math.max(1e-6, Math.abs(c)), Z / Math.max(1e-6, Math.abs(s))), x = c * k, z = s * k, on = Math.abs(Math.abs(x) - X) < 1e-4; return [x, on ? under(Q.bz, z / (Q.bz / 2)) + 0.19 : under(Q.bx, x / (Q.bx / 2)) + 0.19, z]; });
+  const r = 1.28, yr = Q.apex + 0.55, rings = [edge]; for (const f of [0.36, 0.7, 1]) rings.push(edge.map(([x, y, z], i) => { const a = i / n * Math.PI * 2, tx = Math.cos(a) * r, tz = Math.sin(a) * r, u = 1 - Math.pow(1 - f, 1.5); return [x + (tx - x) * f, y + (yr - y) * u, z + (tz - z) * f]; }));
+  for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, A = rings[k], B = rings[k + 1]; if ((i + k) % 2) { tri(A[i], B[i], A[j]); tri(A[j], B[i], B[j]); } else { tri(A[i], B[i], B[j]); tri(A[i], B[j], A[j]); } }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(V, 2)); g.computeVertexNormals(); S.add(M.hKite, g);
+  const D = [], T = [], m = 24, cap = (i, k) => { const a = i / m * Math.PI * 2, q = r * [1, 0.94, 0.72, 0.38, 0.01][k]; return [Math.cos(a) * q, yr + [0, 0.2, 0.52, 0.74, 0.84][k], Math.sin(a) * q]; }; for (let k = 0; k < 4; k++) for (let i = 0; i < m; i++) for (const t of [[[0, 0], [0, 1], [1, 1]], [[0, 0], [1, 1], [1, 0]]]) for (const [a, b] of t) { const p = cap(i + a, k + b); D.push(...p); T.push((i + a) / m * 8, (k + b) * 0.42); }
+  const c = new BufferGeometry(); c.setAttribute('position', new Float32BufferAttribute(D, 3)); c.setAttribute('uv', new Float32BufferAttribute(T, 2)); c.computeVertexNormals(); S.add(M.hScroll, c);
+  const R = []; for (let i = 0; i < m; i++) { const a = i / m * 6.2832, b = (i + 1) / m * 6.2832; R.push([[Math.cos(a) * r, yr - 0.02, Math.sin(a) * r], [Math.cos(b) * r, yr - 0.02, Math.sin(b) * r], [Math.cos(b) * (r - 0.1), yr - 0.04, Math.sin(b) * (r - 0.1)], [Math.cos(a) * (r - 0.1), yr - 0.04, Math.sin(a) * (r - 0.1)], [0, -1, 0], [[0, i * 0.33], [0, i * 0.33 + 0.33], [0.1, i * 0.33 + 0.33], [0.1, i * 0.33]]]); } S.add(M.hEdge, quads(R));
+}
+const inst = (S, at, G, name) => { const m = new Matrix4(); for (const [mat, L] of S.m) for (const mesh of new Bag().add(mat, L[0]).group(false).children) { const geo = L.length > 1 ? merged(L) : mesh.geometry, I = new InstancedMesh(geo, mat, at.length); at.forEach(([x, z, ry = 0], i) => I.setMatrixAt(i, m.makeRotationY(ry).setPosition(x, 0, z))); I.name = name; I.frustumCulled = false; I.userData.noCollide = true; G.add(I); } };
+const merged = (L) => { const b = new Bag(), k = {}; for (const g of L) b.add(k, g); return b.group(false).children[0].geometry; };
+
+export function build(ctx) {
+  const { M } = inside(ctx), G = new Group(), B = new Bag('hall-walls'), X = Q.x, z0 = Q.z0, z1 = Q.z1, P = Math.PI; G.name = 'south-hall';
+  const xs = Array.from({ length: Q.nx + 1 }, (_, i) => -X + i * Q.bx), zs = Array.from({ length: Q.nz + 1 }, (_, i) => z0 - i * Q.bz);
+  // vaults, arches, capitals, fans
+  { const S = new Bag(); web(S, M); const at = []; for (let i = 0; i < Q.nx; i++) for (let j = 0; j < Q.nz; j++) at.push([xs[i] + Q.bx / 2, zs[j] - Q.bz / 2]); inst(S, at, G, 'webs'); }
+  { const S = new Bag(); rib(S, M, Q.bx); const at = []; for (let i = 0; i < Q.nx; i++) for (const z of zs) at.push([xs[i] + Q.bx / 2, z]); inst(S, at, G, 'ribs-x'); } { const S = new Bag(); rib(S, M, Q.bz); const at = []; for (const x of xs) for (let j = 0; j < Q.nz; j++) at.push([x, zs[j] - Q.bz / 2, P / 2]); inst(S, at, G, 'ribs-z'); }
+  const inner = xs.slice(1, -1).flatMap((x) => zs.slice(1, -1).map((z) => [x, z])), rim = xs.flatMap((x, i) => zs.filter((z, j) => i === 0 || i === Q.nx || j === 0 || j === Q.nz).map((z) => [x, z]));
+  { const S = new Bag(); capital(S, M, BEAM + 0.08, 0.42, Q.cap[0], Q.cap[1]); inst(S, [...inner, ...rim], G, 'capitals'); }
+  { const S = new Bag(), y = 4.35; S.add(M.white, new CylinderGeometry(0.014, 0.014, Q.cap[0] - y - 0.1, 5).translate(0, (Q.cap[0] + y) / 2, 0)); S.add(M.white, new CylinderGeometry(0.1, 0.12, 0.13, 12).translate(0, y, 0)); S.add(M.white, new CylinderGeometry(0.05, 0.02, 0.12, 8).translate(0, Q.cap[0] - 0.1, 0)); for (let i = 0; i < 3; i++) S.add(M.white, box(-0.065, 0.065, y - 0.02, y - 0.012, 0.12, 0.68).rotateY(i * 2.0944)); inst(S, inner.map(([x, z], i) => [x, z, i * 0.7]), G, 'fans'); }
+  { const S = new Bag(); S.add(M.bulb, new CylinderGeometry(0.045, 0.045, 0.16, 8).translate(0.0, 5.0, 0)); S.add(M.white, new CylinderGeometry(0.03, 0.05, 0.07, 8).translate(0, 5.11, 0)); S.add(M.black, new CylinderGeometry(0.004, 0.004, 0.62, 3).translate(0, 5.45, 0)); inst(S, inner.map(([x, z]) => [x + 0.5, z + 0.5]), G, 'bulbs'); }
+  // the walls: up to the vaults, cut by doors and windows; local x along the wall
+  const wall = (L, edges, holes, fill, o = {}) => { const S = new Bag(), top = Q.apex + 0.3; S.add(M.hStar, face(rect(-L / 2, L / 2, 0, top), holes.map((h) => arch({ y0: 0.001, ...h }, 14)))); for (const h of holes) { guard(S, M.hEdge, arch({ ...h, y0: h.y0 ?? 0 }, 14), 0.14, 0.06); if (!h.open) fill(S, h); else S.add(M.hNet, reveal(arch({ y0: 0, ...h }, 14), 0, -(h.open), false)); }
+    const E = [...holes].filter((h) => !(h.y0 > 0.3)).sort((p, q) => p.x - q.x).map((h) => [h.x - h.w / 2 - 0.02, h.x + h.w / 2 + 0.02]); E.push([L / 2, L / 2]); let a = -L / 2; const sills = holes.filter((h) => h.y0 > 0.3); for (const [p, q] of E) { if (p - a > 0.05) { let c = a; for (const w of sills.filter((w) => w.x > a && w.x < p).sort((s, t) => s.x - t.x)) { dado(S, c, w.x - w.w / 2, Q.dado); dado(S, w.x - w.w / 2, w.x + w.w / 2, Math.min(Q.dado, w.y0)); c = w.x + w.w / 2; } dado(S, c, p, Q.dado); } a = q; }
+    for (const [a, b] of o.gap ? [[-L / 2, -o.gap], [o.gap, L / 2]] : [[-L / 2, L / 2]]) { S.add(M.hEdge, strip(a, b, 4.72, 4.86, 0.03)); S.add(M.hScroll, face(rect(a, b, 4.86, 5.5)).translate(0, 0, 0.012)); S.add(M.hEdge, strip(a, b, 5.5, 5.64, 0.03)); S.add(M.hPlain, prisms(a, b, 5.64, 5.95, 0.02, 0.16, Math.round((b - a) / 0.3))); }
+    for (const e of edges) if (!holes.some((h) => Math.abs(h.x - e) < h.w / 2 + 0.75)) { const w = 0.52, d = 0.42; S.add(M.hScroll, face(rect(e - w, e + w, Q.dado, Q.cap[0])).translate(0, 0, d)); for (const s of [-1, 1]) { S.add(M.hStar, quads([[[e + s * w, Q.dado, 0], [e + s * w, Q.dado, d], [e + s * w, Q.cap[0], d], [e + s * w, Q.cap[0], 0], [s, 0, 0], [[0, 0], [d, 0], [d, 3.85], [0, 3.85]]]])); S.add(M.hEdge, box(e + s * w - 0.04, e + s * w + 0.04, Q.dado, Q.cap[0], d - 0.03, d + 0.03)); } S.add(M.marble, box(e - w - 0.06, e + w + 0.06, 0, Q.dado - 0.12, 0, d + 0.06)); S.add(M.marble, box(e - w - 0.11, e + w + 0.11, Q.dado - 0.12, Q.dado, 0, d + 0.11)); S.add(M.marble, box(e - w - 0.1, e + w + 0.1, 0, 0.18, 0, d + 0.1)); S.add(M.onyx, box(e - w + 0.1, e + w - 0.1, 0.35, Q.dado - 0.3, d + 0.06, d + 0.075)); }
+    for (const c of o.panels || []) blind(S, M.hScroll, M.hEdge, { x: c, w: 1.7, y0: 6.9, spring: 7.7, apex: 8.7 }, 0.1); return S; };
+  const dado = (S, a, b, h) => { if (b - a < 0.04) return; S.add(M.marble, box(a, b, 0, h - 0.08, 0, 0.05)); S.add(M.marble, box(a, b, h - 0.08, h, 0, 0.09)); };
+  const fan = (S, o, z, sp) => { S.add(M.fan, face(arch({ x: o.x, w: o.w, y0: sp, spring: Math.max(sp, o.spring), apex: o.apex }, 14), [], { u0: o.x - o.w / 2, v0: sp, su: o.w, sv: o.apex - sp }).translate(0, 0, z)); };
+  const door = (S, o) => { const z = -0.32, sp = 2.35, w = o.w / 2; S.add(M.hPlain, reveal(arch({ ...o, y0: 0 }, 14), 0, z, false)); fan(S, o, z, sp); S.add(M.pane, face(rect(o.x - w, o.x + w, 0.8, sp), [], { u0: o.x - w, su: 0.32, v0: 0.8, sv: 0.52 }).translate(0, 0, z)); S.add(M.dark, box(o.x - w, o.x + w, 0, 0.8, z - 0.03, z + 0.05)); S.add(M.dark, box(o.x - w, o.x + w, sp - 0.07, sp + 0.07, z, z + 0.08)); for (const e of [-w + 0.05, -w / 2, 0, w / 2, w - 0.05]) S.add(M.dark, box(o.x + e - 0.05, o.x + e + 0.05, 0, sp, z, z + 0.07)); guard(S, M.dark, arch({ x: o.x, w: o.w - 0.2, y0: sp, spring: Math.max(sp, o.spring), apex: o.apex - 0.12 }, 14).map(([x, y]) => [x, y]), 0.1, -z - 0.24); for (const e of [-w * 0.75, -w * 0.25, w * 0.25, w * 0.75]) S.add(M.wood, box(o.x + e - w * 0.17, o.x + e + w * 0.17, 0.14, 0.66, z + 0.05, z + 0.065)); };
+  const window = (S, o) => { const z = -0.3, sp = o.spring - 0.1; S.add(M.hPlain, reveal(arch(o, 14), 0, z)); fan(S, o, z, sp); S.add(M.pane, face(rect(o.x - o.w / 2, o.x + o.w / 2, o.y0, sp), [], { u0: o.x - o.w / 2, su: o.w / Math.max(2, Math.round(o.w / 0.36)), v0: o.y0, sv: 0.5 }).translate(0, 0, z)); S.add(M.dark, box(o.x - o.w / 2, o.x + o.w / 2, sp - 0.05, sp + 0.05, z, z + 0.06)); };
+  const W = X * 2, D = z0 - z1, mid = xs.slice(0, -1).map((x) => x + Q.bx / 2);
+  place(B, wall(W, xs, mid.map((x) => ({ x, w: 2.7, spring: 2.45, apex: 4.05 })), door, { panels: mid }), 0, 0, z1);   // north: eleven doors
+  const ew = [[-9.4, 1.0], [-4.7, 2.3], [0, 2.3], [4.7, 2.3], [9.4, 1.0]].map(([x, w]) => w > 2 ? { x, w, y0: 1.35, spring: 2.6, apex: 3.75 } : { x, w, y0: 1.5, spring: 2.35, apex: 2.95 });
+  for (const s of [-1, 1]) place(B, wall(D, zs.map((z) => (z - (z0 + z1) / 2) * s), ew, window, { panels: [-9.4, -4.7, 0, 4.7, 9.4] }), s > 0 ? -P / 2 : P / 2, s * X, (z0 + z1) / 2);
+  // south: the openings of the tomb's north arm and corner rooms, the two gilt doors, windows beyond (local x = -x)
+  const S = [{ x: 0, w: 3.6, spring: 4.7, apex: 7.1, open: 0.02 }, ...[4.15, 7.3].flatMap((x) => [{ x, w: 2.2, spring: 2.3, apex: 3.45, open: 0.02 }, { x: -x, w: 2.2, spring: 2.3, apex: 3.45, open: 0.02 }]), ...[-1, 1].map((s) => ({ x: s * ALLEY.door.x, w: 2.1, spring: 2.86, apex: 3.6, open: 0.1 })), ...mid.filter((x) => Math.abs(x) > 14).map((x) => ({ x, w: 1.9, y0: 1.5, spring: 2.7, apex: 3.6 }))];
+  place(B, wall(W, xs.map((x) => -x), S, window, { panels: mid.filter((x) => Math.abs(x) > 3), gap: 1.98 }), P, 0, z0);
+  // standing screens that part the men's and the women's places, in an L as in the photo; low tables by the doors
+  const scr = []; for (let i = 0; i < 26; i++) scr.push([-6 + i * 0.66, -21.5, 0]); for (let i = 0; i < 12; i++) scr.push([-6.35, -21.9 - i * 0.66, P / 2]);
+  for (const [x, z, ry] of scr) { const T = new Bag(); T.add(M.screen, face(rect(-0.31, 0.31, 0.14, 1.89), [], { u0: -0.31, su: 0.62, v0: 0.14, sv: 1.75 })); T.add(M.wood, box(-0.31, 0.31, 0.05, 0.2, -0.04, 0.04)); for (const e of [-0.26, 0.26]) T.add(M.wood, box(e - 0.03, e + 0.03, 0, 0.07, -0.22, 0.22)); place(B, T, ry, x, z); }
+  for (const x of [8.9, 13.3]) { B.add(M.wood, box(x - 0.6, x + 0.6, 0.66, 0.72, -31.5, -31.0)); for (const a of [-0.52, 0.52]) for (const b of [-31.44, -31.06]) B.add(M.wood, box(x + a - 0.025, x + a + 0.025, 0, 0.66, b - 0.025, b + 0.025)); }
+  B.add(M.black, box(-X - 0.3, X + 0.3, 10.95, 11.0, z1 - 0.3, z0 + 0.3));
+  const F = new Bag('hall-floor'); F.add(M.carpet, floor(-X, X, z1, z0, FLOOR)); F.add(M.floor, box(-9, 9, -0.05, FLOOR + 0.006, z0, -8.4)); for (const s of [-1, 1]) F.add(M.floor, box(s * ALLEY.door.x - 1.2, s * ALLEY.door.x + 1.2, -0.05, FLOOR + 0.006, z0, -8.4));
+  const fl = F.group(false), W0 = B.group(false); G.add(W0, fl); G.userData.floors = [fl]; return G;
+}

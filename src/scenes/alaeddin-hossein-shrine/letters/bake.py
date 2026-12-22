@@ -1,7 +1,7 @@
 # Shapes the shrine's confirmed inscriptions into outlines (letters/paths.js), so that they look the same on every device.
 # Fonts (SIL Open Font License, not shipped): Amiri Bold for the thuluth bands, Noto Nastaliq Urdu for the red letters.
 #   python3 bake.py <amiri.ttf> <nastaliq.ttf> <quran.json>      (needs uharfbuzz and fonttools)
-# quran.json: { "99": [ayah, ...], "105": [...], "24:35": ["..."], "89": [...] } in the simple text without vowel marks,
+# quran.json: { "99": [ayah, ...], "105": [...], "24:35": ["..."], "89": [...], "76": [...], "97": [...] } in the simple text without vowel marks,
 # from a public Quran text service. Where each text was read on the building is in places/<id>/NOTES.md#inscriptions.
 import sys, json, os
 import uharfbuzz as hb
@@ -34,6 +34,19 @@ nur = 'قال الله تبارك وتعالى ' + q['24:35'][0].translate({ord(
 T = {'fil': ' '.join(q['105']), 'fajr': bism + ' '.join(q['89'][26:30]), 'nur': ' '.join(nur.split()), 'zalzala': ' '.join(q['99'])}
 out = {k: [shaped(am, r) for r in rows(v)] for k, v in T.items()}
 out['salam'] = [shaped(na, 'السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم', 700)]
-p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'paths.js')
-open(p, 'w').write('// Made by bake.py: the outlines of the confirmed inscriptions (1000 units to the em, y down, reading right to left).\nexport const GLYPHS = ' + json.dumps(GLYPHS, separators=(',', ':')) + ';\nexport const TEXTS = ' + json.dumps(out, separators=(',', ':')) + ';\n')
-print({k: [r['w'] for r in v] for k, v in out.items()}, os.path.getsize(p))
+# the lower band of the minarets: sura al-Qadr in two rows, the whole sura in each (photo bl18)
+out['qadr'] = [shaped(am, ' '.join(q['97']))]
+D = os.path.dirname(os.path.abspath(__file__))
+def write(name, note, out):
+    p = os.path.join(D, name); used = {g for v in out.values() for r in v for g in r['g'][::3]}
+    open(p, 'w').write('// Made by bake.py: ' + note + ' (1000 units to the em, y down, reading right to left).\nexport const GLYPHS = ' + json.dumps({k: v for k, v in GLYPHS.items() if k in used}, separators=(',', ':')) + ';\nexport const TEXTS = ' + json.dumps(out, separators=(',', ':')) + ';\n')
+    print(name, {k: [r['w'] for r in v] for k, v in out.items()}, os.path.getsize(p))
+write('paths.js', 'the outlines of the confirmed inscriptions outside', out)
+# inside: the blue band round the zarih, sura al-Insan (76), one row a side, breaking where photos bl17, int2015-1 (south)
+# and bl12 (north) show it; and the words on the green cloth over it (int2015-1, nd18)
+ins = ' '.join(q['76'][:21]).translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split(); cut = lambda a, b: [i for i in range(len(ins)) if ins[i:i + len(b.split())] == b.split()][a]
+a, b = cut(0, 'من كأس كان مزاجها كافورا'), cut(0, 'نخاف من ربنا'); c = cut(0, 'قوارير من فضة قدروها')
+inside = {'insan-s': ins[:a], 'insan-w': ins[a:b], 'insan-n': ins[b:c], 'insan-e': ins[c:]}
+inside = {k: [shaped(am, ' '.join(v))] for k, v in inside.items()}
+inside['cloth'] = [shaped(am, 'سيّد علاء الدّين حسين بن موسى الكاظم')]; inside['pennant'] = [shaped(am, 'يا حسين')]
+write('paths-in.js', 'the outlines of the confirmed inscriptions inside', inside)

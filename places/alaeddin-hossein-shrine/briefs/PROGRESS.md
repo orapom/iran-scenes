@@ -11,3 +11,7 @@
 12:17 P1 view moved to photo bl07's camera, dome lozenges, brick, caps, sign glow corrected after the note; day, night, phone looked at
 12:17 P1 PUBLISHED 6d26084; frame 8-11 ms under load, over the 6 ms aim: measure again when calm
 P1 complete
+12:23 P2 start: brief, guide, reviews and all of the scene's code read; Codex: unavailable
+12:30 P2 evidence: 24 inside photos looked at again and measured; searched again for a plan (none); the halls' and rooms' plan worked out from int2015-1, int2015-2, bl12, bl04, ls27, ls29
+12:50 P2 built: tomb chamber, corner rooms, inner dome, zarih with sura 76, chandeliers, tiled porticos, south hall, furnishings, pilgrims; day and night looked at beside int2015-1, int2015-2, bl12, bl14
+13:15 P2 published f6d5250: the mirror option in the shrine library
