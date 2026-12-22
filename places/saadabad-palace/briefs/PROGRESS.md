@@ -129,3 +129,16 @@ PASS 4 DONE
 - Decisions: the first floor's rooms go in rooms/upper/, built at y = 0 and lifted by GAL_Y as a group, with their own eye uniform; the southern of the two doors to the gallery stands open (closed in the photos) so that one can walk in; all other doors stay closed.
 - 07:50 Upper hall built and wired (rooms/upper/: hall-shell, hall-ceiling, teal-door, ring-chandelier, carved-black, cabinets, elephant, plain-mirror, canvases, stuffs, pieces, hall, index); compared with 170/100/099/048 through the solved cameras: walls, well, doors and chandelier fall within a few pixels. CORRECTION: it is the SOUTHERN stair door that stands open, the northern is closed. Not published: its S and E openings still look into unbuilt rooms; family hall next.
 - 08:03 Family hall and ceremonies hall built (rooms/upper/family*, chintz-seats, ceremonies*). Both first solutions had cameras outside the room; held to the doorway / inside the room and solved again: hearth z 9.15 (was 8.08), door 11.2 (was 10.71), ceremonies W wall 7.3 (was 7.0). Checked beside 089/086/172 and 125/127/159, day and night, phone, console clean; keys: gallery -> open door -> upper hall -> both halls, closed N door stops; map jumps land. Frames 2560x1600 at load 8-38: upper hall 7.9-9.4 ms, family 7.2-8.4, ceremonies 7.6-8.5, opening 7.3-13.5 (live version side by side 13.3: no change), air 6.4-10.4; stair looking east 11.7-13.5 (live 12.3), over the limit. DPR 1: rooms 3.1-4.2.
+- 08:06 PUBLISHED 7f6e04e (upper hall, family hall, ceremonies hall). Then fixed: from half way up the stair the park showed through the upper hall's east opening; the ceremonies hall is drawn from there now and the park is not (1.16 M -> 0.70 M triangles).
+
+## What still differs from the photos after pass 5
+1. The four canvases: the real scenes, places and colours, in a plainer, flatter hand; the horses and the elephant are simple.
+2. Upper hall: the settees' carving is a regular lattice, not leaves and beasts; no busts or bronze figures; floor veins less strong; mirrors do not reflect.
+3. Family hall: chintz flowers larger and rounder than the real cloth's; carpet more violet and its pattern larger; no ship model, flowers or ornaments; north wall plain.
+4. Ceremonies hall: the ceiling's relief is thinner than the real gilt mass and the middle rosette is not its stepped lozenge; russet velvet's figure larger; tapestry chairs have square-shouldered, not oval, backs; bookcases without their glazing bars.
+5. The lantern's windows are ~1.7 m higher outside than inside.
+
+## For the orchestrator
+- Codex: unavailable. Run a review before pass 6.
+- Frames, all on a busy machine (load 7-38): opening view 7.3-14.5 ms by day in repeated runs, the version live before this pass 13.3-15.3 in the same runs, so no change was measurable, but neither meets 6 ms here. New rooms 7.2-9.4 ms at DPR 2, 3.1-4.2 at DPR 1. The lower stair looking east 11.7-16 ms (before: 12.3-13.5). Measure on a quiet machine.
+- Next: the state dining hall (north of the upper hall, 220 m2), then music room, resting room, bedrooms; panoramas 036, 151, 156. A lone camera with free focal length drifts out of the room: hold it inside (p5/sol5.py).
