@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 21
+- Changed: the square planted with pansies, marigolds, red shrubs, hedges and broader trees, roses on the lanterns
+- Reviewed by: the orchestrator, against the reference photos. Codex: its 22 Dec review of the earlier version asked for the larger paving, the full pit and the planting.
+- Details and what is left: briefs/step-21.md
+
 ## 2026-12-22: build step 20
 - Changed: twin lanterns, stone seats, bins, low posts and people on the square
 - Reviewed by: the orchestrator, against the reference photos. Codex: its 22 Dec review of the earlier version asked for the larger paving, the full pit and the planting.

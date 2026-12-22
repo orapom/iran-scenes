@@ -1,6 +1,6 @@
 import {
   CanvasTexture, MeshStandardMaterial, Mesh, DoubleSide, Color, BufferGeometry,
-  Float32BufferAttribute, SRGBColorSpace, BoxGeometry, Matrix4, CylinderGeometry, Vector3
+  Float32BufferAttribute, SRGBColorSpace, Matrix4, CylinderGeometry, Vector3
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { planters, plots, bedCenter, bedWidth, basinPosts } from './courtyard-layout.js';
@@ -23,10 +23,7 @@ function sprayTexture() {
 }
 
 export function garden(root,M) {
-  const r=rng(8422), posts=[], soil=[], border=[], trunks=[], orchard=[], colors=[], uv=[], xyz=[], idx=[];
-  function box(list,x,y,z,w,h,d) {
-    list.push(new BoxGeometry(w,h,d).translate(x,y,z));
-  }
+  const r=rng(8422), posts=[], trunks=[], orchard=[], colors=[], uv=[], xyz=[], idx=[];
   function rod(a,b,rad,list=trunks) {
     const A=new Vector3(...a),B=new Vector3(...b), dir=B.clone().sub(A);
     const m=new Matrix4().lookAt(B,A,new Vector3(0,0,1)).multiply(new Matrix4().makeRotationX(Math.PI/2));
@@ -74,10 +71,6 @@ export function garden(root,M) {
     }
     if(!spire) leaves(x,base+Y*.76,z,R*.63,R*.64,0,1.51,col);
   }
-  function bed(x,z,w,d) {
-    box(border,x,.072,z,w,.146,d);
-    box(soil,x,.142,z,w-.46,.072,d-.46);
-  }
   function flowers(x,z,w,d,color,count=100){
     const c=new Color(color);
     for(let k=0;k<count;k++){
@@ -120,45 +113,13 @@ export function garden(root,M) {
     }
     flowers(x,0,2.18,1.62,s>0?0xc9cd89:0xc4ba5b,145);
 
-    // The planted islands in the forecourt flank a clear entry approach.
-    bed(s*15.6,73.74,10.6,7.55);
-    flowers(s*15.6,73.74,3.45,2.37,0x9d473b,165);
-    for(const t of [-1,1]) tree(s*(15.6+4.36*t),73.74,2.83,'cypress');
-    for(const z of [84.3,98.62]){
-      const depth=z<90?7.5:13.3;
-      bed(s*26,z,39.2,depth);
-      for(const t of [-1,1]) hedge(s*26,z+t*(depth/2-.66),37.6,0,.51);
-      for(let j=0;j<5;j++){
-        const x=s*[11.3,19.6,25.9,32.3,40.6][j];
-        if(j===0||j===4) flowers(x,z,3.2,2.26,0xcc4538,192);
-        else {
-          const tint=j===2?0xf9eed9:0xffce24;
-          for(let u=-3;u<=3;u++) for(let v=-3;v<=3;v++)
-            flowers(x+u*.57,z+v*.5,.32,.32,tint,3);
-          if(j===2) flowers(x,z,1.08,1.08,0x9d2733,52);
-        }
-        if(z>90) for(const t of [-1,1]) tree(x,z+t*4.32,2.76,'cypress');
-      }
-    }
+    // The square's planting is parts/square-planting.js. The numbers its old plants drew are passed over, here and below, so that the
+    // court's own plants stay as they were.
+    for(let j=0;j<11692;j++) r();
   }
   // A single high canopy projects above the northeast service yard.
   tree(30.1,52.89,11.72,'plane');
-  for(let j=-2;j<=2;j++){
-    const z=j*20.5;
-    bed(-54.48,z,5.56,19.24);
-    for(let k=-2;k<=2;k++) tree(-54.6,z+k*3.78,2.34+r()*.93,'plane');
-    bed(-68.15,z,5.22,19.26);
-    for(let k=-2;k<=2;k++) tree(-68.15,z+k*3.77,4.92+r()*4,k%2?'cypress':'plane');
-  }
-  for(let j=-5;j<=5;j++){
-    bed(51.21,j*9.3,3.54,8.34);
-    hedge(51.21,j*9.3,0,6.9,.56);
-  }
-  for(let j=-7;j<=7;j++) tree(56.5,j*7.26,4.42+r()*3,'plane');
-  for(let j=-5;j<=5;j++){
-    bed(j*7.41,-69,6.86,3.95);
-    tree(j*7.41,-69.3,4.2+r()*3,'plane');
-  }
+  for(let j=0;j<11774;j++) r();
   // Flowering pots beside the long channel and the scalloped side pools.
   planters((x,y,i,base)=>{
     posts.push([x,-y,.244]);
@@ -179,7 +140,7 @@ export function garden(root,M) {
   mat.name='Citrus foliage';
   const crown=new Mesh(geo,mat); crown.name='Orchard and street planting'; crown.castShadow=crown.receiveShadow=true;
   root.add(crown);
-  for(const [list,surface] of [[trunks,'wood'],[soil,'turf'],[border,'limestone']]){
+  for(const [list,surface] of [[trunks,'wood']]){
     const o=new Mesh(mergeGeometries(list),M[surface]); o.castShadow=o.receiveShadow=true;
     o.name=surface+' - garden'; root.add(o);
   }

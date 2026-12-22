@@ -26,15 +26,15 @@ function sprig() {
   return t;
 }
 
-// `trees`: [{ x, z, h }]; `bark`: the trunk's material. Returns the leaves and the stems; userData.posts are the stems to walk round.
+// `trees`: [{ x, z, h, R?, foot?, color? }] (crown radius, height of its underside, leaf colour: for the square's broader trees); `bark`: the trunk's material. Returns the leaves and the stems; userData.posts are the stems to walk round.
 export function build(ctx, trees = [{ x: 0, z: 0, h: 4.7 }], bark = new MeshStandardMaterial({ color: 0x6a5c4e, roughness: 1 })) {
   const xyz = [], nor = [], uv = [], colors = [], idx = [], stems = [], posts = [], up = new Vector3(0, 0, 1);
   const rod = (a, b, r0, r1) => { const A = new Vector3(...a), B = new Vector3(...b), D = B.clone().sub(A); stems.push(new CylinderGeometry(r1, r0, D.length(), 6, 1, true).applyMatrix4(new Matrix4().lookAt(B, A, up).multiply(new Matrix4().makeRotationX(Math.PI / 2))).translate(...A.lerp(B, .5).toArray())); };
-  trees.forEach(({ x, z, h }, n) => {
-    const r = rng(9001 + n * 17), foot = 1.72 + .3 * r(), R = 1.5 + .4 * r(), Y = (h - foot) / 2, mid = foot + Y;
-    const col = new Color(0x74913b).multiplyScalar(1.3 * (.73 + .48 * r()));
+  trees.forEach(({ x, z, h, R: wide, foot: low, color = 0x74913b }, n) => {
+    const r = rng(9001 + n * 17), foot = (low ?? 1.72) + .3 * r(), R = (wide ?? 1.5) + (wide ? .3 : .4) * r(), Y = (h - foot) / 2, mid = foot + Y;
+    const col = new Color(color).multiplyScalar(1.3 * (.73 + .48 * r()));
     // stems: two to four from a fork at knee to waist height, spreading into the crown
-    const fork = .35 + .5 * r(), count = 2 + Math.floor(r() * 2.6), a0 = r() * 6.283, rad = .058 + .02 * r();
+    const fork = .35 + .5 * r(), count = 2 + Math.floor(r() * 2.6), a0 = r() * 6.283, rad = (.058 + .02 * r()) * Math.max(1, h / 4.9);
     rod([x, 0, z], [x, fork, z], rad * 1.25, rad); posts.push([x, z, .1]);
     for (let j = 0; j < count; j++) {
       const a = a0 + j * 6.283 / count + (r() - .5) * .7, s = .34 + .3 * r(), k = [x + Math.cos(a) * s, foot + .1, z + Math.sin(a) * s];
@@ -42,12 +42,12 @@ export function build(ctx, trees = [{ x: 0, z: 0, h: 4.7 }], bark = new MeshStan
       for (const t of [-1, 1]) { const b = a + t * (.45 + .3 * r()); rod(k, [x + Math.cos(b) * R * .66, mid + (r() - .4) * Y * .5, z + Math.sin(b) * R * .66], rad * .5, rad * .22); }
     }
     // The crown: sprigs on a lumpy shell, facing out and a little up, with a few darker ones inside. The shell is open underneath.
-    const lumps = Array.from({ length: 5 }, () => { const a = r() * 6.283, t = .2 + .7 * r(); return [Math.cos(a), t, Math.sin(a)]; }), N = 62;
+    const lumps = Array.from({ length: 5 }, () => { const a = r() * 6.283, t = .2 + .7 * r(); return [Math.cos(a), t, Math.sin(a)]; }), N = Math.round(62 * Math.max(1, R * R / 3.4));
     for (let j = 0; j < N; j++) {
       const inside = j % 6 === 5, t = 1 - 1.86 * (j + .5) / N, a = a0 + j * 2.39996, q = Math.sqrt(1 - t * t), d = [q * Math.cos(a), t, q * Math.sin(a)];
       const lump = Math.max(...lumps.map((l) => (d[0] * l[0] + d[1] * l[1] + d[2] * l[2]) / Math.hypot(...l))), k = (inside ? .42 : .82) * (.68 + .42 * lump) + .16 * (r() - .5);
       const c = [x + d[0] * R * k, mid + d[1] * Y * k, z + d[2] * R * k], N3 = new Vector3(d[0] + (r() - .5) * .9, d[1] * .8 + .25 + (r() - .5) * .8, d[2] + (r() - .5) * .9).normalize();
-      const U = new Vector3().crossVectors(up, N3).normalize().applyAxisAngle(N3, r() * 6.283), V = new Vector3().crossVectors(N3, U), size = R * (.27 + .16 * r()), i = xyz.length / 3, shade = (.72 + r() * .48 + t * .21) * (inside ? .6 : 1);
+      const U = new Vector3().crossVectors(up, N3).normalize().applyAxisAngle(N3, r() * 6.283), V = new Vector3().crossVectors(N3, U), size = Math.min(R, 1.75) * (.27 + .16 * r()), i = xyz.length / 3, shade = (.72 + r() * .48 + t * .21) * (inside ? .6 : 1);
       for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
         const p = [0, 1, 2].map((m) => c[m] + (U.getComponent(m) * u + V.getComponent(m) * v) * size); xyz.push(...p); uv.push(u * .5 + .5, v * .5 + .5);
         const o = new Vector3((p[0] - x) / R, (p[1] - mid) / Y + .12, (p[2] - z) / R).normalize().addScaledVector(N3, .35).normalize(); nor.push(o.x, o.y, o.z);

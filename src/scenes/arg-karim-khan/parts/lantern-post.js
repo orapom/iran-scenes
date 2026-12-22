@@ -38,6 +38,6 @@ export function build(ctx, places = [{ x: 0, z: 0, along: 'x' }]) {
   const pool = new Mesh(mergeGeometries(pools), new MeshBasicMaterial({ map, color: 0xffa85a, transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); halo.name = 'Lantern halos'; pool.name = 'Lantern pools'; halo.visible = pool.visible = false;
   root.add(poles, panes, halo, pool); for (const o of [halo, pool]) o.userData.noCollide = true;
   root.userData.posts = places.map(({ x, z }) => [x, z, .17]);
-  root.userData.applyColors = (col, n) => { pane.emissiveIntensity = 2.2 * n; halo.visible = pool.visible = n > .02; halo.material.opacity = .85 * n; pool.material.opacity = .42 * n; };
+  root.userData.applyColors = (col, n) => { pane.emissiveIntensity = 2.2 * n; halo.visible = pool.visible = n > .02; halo.material.opacity = .85 * n; pool.material.opacity = .8 * n; };
   return root;
 }
