@@ -86,6 +86,7 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
   };
   for (const a of M.areas) if (a.name?.fa && !a.nolabel) labelOf(a.name.fa, a.name.en, a.c, a.built ? 'sm-tb' : 'sm-tn', a);
   for (const l of M.labels) labelOf(l.name?.fa || l.fa, l.name?.en || l.en, l.c, 'sm-tx', l);
+  const labelItems = [...M.areas, ...M.labels].filter((a) => a.tel);
 
   // ---------------------------------------------------------------- floors
   let floor = M.floors.find((f) => f.id === mapData.startFloor) || M.floors[0], pinned = 0, lastAuto = null;
@@ -196,12 +197,18 @@ export function sitemapPanel(container, mapData, { getView = () => null, button 
     me.classList.toggle('sm-set', !x.active); me.classList.toggle('sm-dim', fl.id !== floor.id);
     me.querySelector('title')?.remove(); const t = document.createElementNS(NS, 'title'); t.textContent = x.active ? T.here : T.set; me.append(t);
     me.hidden = false;
+    // no name under the dot: a label within ~34 px of it is hidden while the dot is there
+    const near = 34 * mpp, nx = E, ny = -N;
+    for (const t of nearLabels) t.classList.remove('sm-near'); nearLabels.length = 0;
+    for (const it of labelItems) { const c = it.c; if (Math.abs(c[0] - nx) < near * 2.2 && Math.abs(-c[1] - ny) < near) { it.tel.classList.add('sm-near'); nearLabels.push(it.tel); } }
   }
+  const nearLabels = [];
 
   // ---------------------------------------------------------------- open and close
   let state = 'closed';
   function open(s = 'mini') {
     if (s === 'full' && state !== 'full') vb = { ...full };   // the full map opens on the whole place
+    if (state === 'closed') { pinned = 0; lastAuto = null; }  // and on the floor the viewer is on
     state = s; el.hidden = false; el.classList.toggle('sm-full', s === 'full'); el.classList.toggle('sm-mini', s === 'mini');
     btn.setAttribute('aria-expanded', 'true'); btn.classList.add('sm-on');
     sizeBtn.innerHTML = s === 'full' ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4v5H4M15 20v-5h5M4 4l5 5M20 20l-5-5"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
@@ -246,7 +253,9 @@ function addStyle() {
 .sm-sp{flex:1}
 .sm-x{all:unset;cursor:pointer;width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;font-size:20px;line-height:1}
 .sm-x:hover,.sm-x:focus-visible{background:color-mix(in srgb,var(--ink,#000) 12%,transparent)}
-.sm-floors{display:flex;gap:3px;flex-wrap:wrap}
+.sm-floors{display:flex;gap:3px;flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:0 1 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sm-floors::-webkit-scrollbar{display:none}
+.sm-floors button{flex:none;white-space:nowrap}.sm-floors button *{white-space:nowrap}
+.sm.sm-mini .sm-bar{flex-wrap:nowrap}.sm.sm-mini .sm-sp{display:none}.sm.sm-mini .sm-floors{flex:1 1 auto}
 .sm-floors button{all:unset;cursor:pointer;padding:2px 8px;border-radius:999px;display:inline-flex;gap:4px;align-items:baseline;border:1px solid color-mix(in srgb,var(--ink,#000) 15%,transparent)}
 .sm-floors button[aria-checked=true]{background:var(--ink,#1f2420);color:var(--bg,#fff)}
 .sm-floors button:focus-visible{outline:2px solid var(--pin,#a2462c)}
@@ -261,7 +270,7 @@ function addStyle() {
 .sm.sm-full .sm-a.sm-built:hover,.sm-a.sm-built:focus-visible{fill:color-mix(in srgb,var(--f) 70%,#fff);stroke:var(--pin,#a2462c);stroke-width:2px;outline:none}
 .sm-a.sm-not{fill:url(#sm-hatch);stroke:#8c8c8c;stroke-dasharray:3 2;cursor:not-allowed}
 .sm-a.sm-court.sm-built,.sm-a.sm-garden.sm-built,.sm-a.sm-park.sm-built,.sm-a.sm-hill.sm-built,.sm-a.sm-terrace.sm-built{fill-opacity:.85}
-.sm-off{opacity:.2;pointer-events:none}.sm-a.sm-off{pointer-events:auto;cursor:pointer}.sm-t.sm-off,.sm-t.sm-small{display:none}
+.sm-off{opacity:.2;pointer-events:none}.sm-a.sm-off{pointer-events:auto;cursor:pointer}.sm-t.sm-off,.sm-t.sm-small,.sm-t.sm-near{display:none}
 .sm-p{fill:none;stroke:color-mix(in srgb,var(--ink,#000) 35%,transparent);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .sm-p-water{stroke:#5d9ccc;stroke-width:2.5px}.sm-p-wall{stroke:#7d6248;stroke-width:2.5px}.sm-p-stair{stroke-dasharray:2 2}
 .sm-t{font-size:calc(var(--mpp,.3) * 12px);text-anchor:middle;dominant-baseline:middle;fill:var(--ink,#1f2420);paint-order:stroke;stroke:var(--bg,#fff);stroke-width:calc(var(--mpp,.3) * 3px);stroke-linejoin:round;pointer-events:none;font-weight:600}

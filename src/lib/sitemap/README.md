@@ -75,6 +75,7 @@ scene's explore levels and a click also lands on the right level (`goto.level`, 
 switch to their floor when clicked.
 
 ## Changes
+- 22 Dec 2026: review fixes: opens on the viewer's floor, floor buttons in one scrolling row, no name under the dot.
 - 22 Dec 2026: follows explore's levels (floors joined by stairs) when the floor ids match.
 - 22 Dec 2026: the corner map follows the eye; the full map opens on the whole place; small areas show their names when zoomed in.
 - 22 Dec 2026: first version (panel, data, geo, the OSM draft tool, `explore.goto`); worked examples falak-ol-aflak
