@@ -11,7 +11,7 @@ export function shared(ctx) {
   const k = ctx.scene || ctx; if (made.has(k)) return made.get(k);
   const phone = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
   const S = {
-    phone, era: ctx.era || 'today', still: !!ctx.STILL, eye: new Vector3(0, 1.55, -18.5), lamps: [], crowns: [],
+    phone, era: ctx.era || 'today', still: !!ctx.STILL, renderer: ctx.renderer, eye: new Vector3(0, 1.55, -18.5), lamps: [], crowns: [],
     U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uLeaves: { value: leafage() }, uWind: { value: ctx.STILL ? 0 : 1 }, uPale: { value: ctx.era === 'complete' ? 0.7 : 0 } },
   };
   S.U.uNoise.value = noise(); S.plan = document.createElement('canvas'); S.plan.width = 512; S.plan.height = 576; S.planTex = new CanvasTexture(S.plan); S.planTex.flipY = false; S.planTex.minFilter = LinearFilter; S.planTex.generateMipmaps = false; S.U.uPlan.value = S.planTex;
@@ -38,8 +38,8 @@ function leafage() {
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = 1008; t.generateMipmaps = true; t.anisotropy = 4; return t;
 }
 // leaves are small: one (filtered) look into the shadow map does for them what five do for a wall, and costs a fifth
-const TAP = ShaderChunk.shadowmap_pars_fragment.replace(/shadow = \(\s*texture\( shadowMap[\s\S]*?\) \* 0\.2;/, 'shadow = texture( shadowMap, shadowCoord.xyz );');
-const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp, uPale; uniform sampler2D uPlan, uNoise, uLeaves; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
+export const TAP = ShaderChunk.shadowmap_pars_fragment.replace(/shadow = \(\s*texture\( shadowMap[\s\S]*?\) \* 0\.2;/, 'shadow = texture( shadowMap, shadowCoord.xyz );');
+export const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp, uPale; uniform sampler2D uPlan, uNoise, uLeaves; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
 vec4 planAt(vec3 p) { return texture2D(uPlan, (p.xz - uPlanAt.xy) * uPlanAt.zw); }
 `;
 // opts: key (its own program), sway (0..1: metres of lean at 10 m), flutter (leaves), leaf {gloss, through, under}, map (GLSL run after the

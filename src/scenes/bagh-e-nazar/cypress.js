@@ -1,9 +1,10 @@
-// The old cypresses (commons-28, -30, fawiki-garden): the pair behind the pool 13-15 m high, ragged spires of dull grey-green, side
-// branches breaking out of the outline, their brown trunks bare for the first two metres; by the building younger, closed cones.
+// The old cypresses (commons-28, -30, fawiki-garden): the pair behind the pool 13-15 m high, ragged spires of dull grey-green, made of upright
+// plumes with deep notches between them, side tops breaking out of the outline, brown trunks bare for the first two metres; by the building younger, closed cones.
 import { Vector3 } from 'three';
 import { rng } from '../../tex.js';
-import { Mould } from './geom.js';
-import { Crown } from './leaf.js';
+import { crown } from './foliage/crown.js';
+import { grow, wood } from './foliage/limbs.js';
+import { INDEX } from './foliage/twigs.js';
 import { treePart } from './forest.js';
 import { shared } from './context.js';
 
@@ -11,28 +12,18 @@ export const meta = {
   id: 'bagh-e-nazar/cypress', name: { fa: 'سرو', en: 'Cypress' }, kind: 'tree', place: 'bagh-e-nazar', made: 'code',
   size: { w: 4.6, d: 4.6, h: 14 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes'], budget: { tris: 165000 },
 };
-function tree(seed, { h, w, bare, rag, dry, fine = 1, near = 0.96 }) {
-  const r = rng(seed), arms = [], prof = (t) => Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)), 0.75) * (1 - t * 0.62) * 1.18;
-  // branches: each a plume rising from the trunk to the outline
-  const N = 120; for (let i = 0; i < N; i++) { const t = Math.pow((i + r()) / N, 0.92), a = i * 2.4 + r(), R = w * prof(t) * (1 - rag * 0.5 + rag * r() * 1.25), y = bare + (h - bare) * t; arms.push({ t, a, R: Math.max(0.12, R), y, l: 0.7 + 0.9 * (1 - t) + rag * r() * 0.8, k: 0.75 + r() * 0.5, dry: r() < dry }); }
-  const lods = [[26000 * fine, near, 9], [8000, 1.8, 7], [1700, 3.4, 5], [700, 4.2, 4]].map(([count, k, sides], L) => {
-    const q = rng(seed + 3), C = new Crown('blade'), W = new Mould(), out = new Vector3(), p = new Vector3(), d = new Vector3();
-    // the closed body behind the plumes, lumpy as they are
-    const body = [0.105, 0.125, 0.08]; body.flat = 1; C.skin((a, e, o) => { const t = Math.min(0.97, e), R = w * prof(t) * (0.7 + 0.13 * Math.sin(a * 3 + e * 11 + seed) + 0.09 * Math.sin(a * 5 - e * 23)) * (e < 0.02 ? 0.15 : 1); o.set(Math.cos(a) * R, bare + 0.15 + (h - bare) * 0.985 * e, Math.sin(a) * R); }, body, q, L > 1 ? 8 : 14, L > 1 ? 10 : 26, true);
-    const sum = arms.reduce((s, b) => s + b.R * b.l + 0.25, 0);
-    for (const b of arms) {
-      const n = Math.max(1, Math.round(count * (b.R * b.l + 0.25) / sum)), ca = Math.cos(b.a), sa = Math.sin(b.a);
-      for (let i = 0; i < n; i++) {
-        const f = q(), g = Math.pow(q(), 0.6), sp = 0.34 * (0.35 + b.R * 0.3), R = b.R * (0.62 + 0.4 * f) + (q() - 0.5) * 0.18, y = b.y + f * b.l + (q() - 0.5) * 0.35, e = (q() - 0.5) * 2 * g * sp / 0.34;
-        p.set(ca * R - sa * e * 0.8, y, sa * R + ca * e * 0.8); out.set(p.x, 0.35 * w * (0.3 + b.t), p.z).normalize(); d.set(out.x * 0.55 + (q() - 0.5) * 0.9, 0.85 + (q() - 0.5) * 0.6, out.z * 0.55 + (q() - 0.5) * 0.9);
-        const l = (0.5 + 0.5 * f) * b.k * (0.72 + 0.5 * q()), br = b.dry && q() < 0.7; C.leaf(p, d, out, 0.165 * k * (0.7 + q() * 0.6), 0.05 * k, br ? [0.24 * l, 0.205 * l, 0.14 * l] : [0.172 * l, 0.205 * l, 0.132 * l], 0.5);
-      }
-    }
-    W.tube([[0, -0.15, 0, 0.3 * w / 2], [0.02, 0.4, 0, 0.21 * w / 2], [0.05, h * 0.3, 0.03, 0.17 * w / 2], [0, h * 0.75, 0, 0.05]], sides, '#ffffff'); if (L < 2) for (const b of arms) if (b.y < h * 0.5 && b.a % 3 < 1.4) W.tube([[0, b.y - 0.5, 0, 0.05], [Math.cos(b.a) * b.R * 0.7, b.y + 0.2, Math.sin(b.a) * b.R * 0.7, 0.02]], 4, '#d8c8b8');
-    return { leaf: C.geometry(), fill: C.inner?.geometry(), wood: W.geometry() };
-  });
-  return { lods, w: w * 1.5, r: h * 0.52, y: h / 2, foot: 0.32 * w / 2 };
+function tree(seed, { h, w, bare, rag, dry, plumes = 74 }) {
+  const r = rng(seed), list = [], ends = [], prof = (t) => Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)), 0.75) * (1 - t * 0.62) * 1.18, bend = (y) => new Vector3(0.1 * Math.sin(y * 0.5 + seed), y, 0.1 * Math.cos(y * 0.4));
+  // the plumes: each rises from the trunk to the outline, some well out of it, and ends in a top of its own
+  for (let i = 0; i < plumes; i++) { const t = Math.pow((i + r()) / plumes, 0.9), a = i * 2.4 + r() * 0.9, R = w * prof(t) * (1 - rag * 0.5 + rag * r() * 1.05) * (1 + rag * 0.42 * Math.sin(t * 19 + a * 2 + seed) * Math.sin(t * 8 + seed * 3)), l = (0.75 + 0.55 * r()) * (1 - 0.45 * t), s = (0.3 + 0.2 * r()) * (1 - 0.35 * t) * w / 1.7, y = bare + 0.5 + (h - bare - 0.9) * t; list.push({ c: new Vector3(Math.cos(a) * Math.max(0.08, R - s * 0.6), y, Math.sin(a) * Math.max(0.08, R - s * 0.6)).add(bend(y).setY(0)), r: new Vector3(s, l, s) }); ends.push(list[i].c); }
+  for (let y = bare + 0.9; y < h - 1.5; y += 0.8) list.push({ c: bend(y), r: new Vector3(w * prof((y - bare) / (h - bare)) * 0.55, 0.9, w * prof((y - bare) / (h - bare)) * 0.55), dark: true });
+  list.push({ c: bend(h - 0.6), r: new Vector3(0.2, 0.75, 0.2) });
+  const n = 12, trunk = Array.from({ length: n + 1 }, (_, i) => bend(i / n * h * 0.93 - (i ? 0 : 0.15))), G = grow([{ pts: trunk, r: trunk.map((_, i) => 0.12 * w * (1 - 0.85 * i / n)), from: 2 }], ends, r, { gnarl: 0.06, tip: 0.008, turn: 0.2 });
+  const tone = (q, open) => { const l = 0.78 + 0.42 * q(); return q() < dry ? [1.35 * l, 1.12 * l, 1 * l] : [l * (0.95 + 0.12 * open), l, l * 0.98]; };
+  const C = crown(r, list, new Vector3(0, h * 0.4, 0), new Vector3(0.3, 1, 0.3), bare * 0.85, { twig: INDEX.cypress, bough: INDEX.cypressBough, twigs: 3000, size: 1.25, inner: 0.1, tone, deep: 0.5, pick: true, about: (b) => new Vector3(0, b.c.y - b.r.y * 0.8, 0), aim: (a, t, j, q) => { a.copy(t).multiplyScalar(0.5).addScaledVector(j, 0.5); a.y = 0.45 + 0.55 * q() + 0.3 * t.y; a.x += (q() - 0.5) * 0.6; a.z += (q() - 0.5) * 0.6; }, far: [[900, 1, 0.13], [420, 1.4, 0.14], [190, 1.95, 0.16]] });
+  const lods = C.levels.map((L, k) => ({ card: L.geometry(k > 1), wood: wood(G, { sides: [14, 8, 5, 4][k], least: [0, 0.02, 0.05, 0.08][k], relief: k ? 0 : 1, skip: [1, 1, 2, 4][k], ribs: 5, seed }) }));
+  return { lods, twigs: C.levels[0].list, w: w * 1.5, r: h * 0.52, y: h / 2, foot: 0.32 * w / 2 };
 }
-export const kinds = () => { const k = [tree(501, { h: 13.2, w: 1.75, bare: 1.7, rag: 0.62, dry: 0.12, fine: 0.85 }), tree(517, { h: 13.8, w: 1.6, bare: 1.9, rag: 0.7, dry: 0.15, fine: 0.85 }), tree(533, { h: 12, w: 1.75, bare: 0.9, rag: 0.3, dry: 0.05, fine: 0.85, near: 0.74 })]; k[2].dist = [15, 42, 80]; return k; };
-export const looks = { leaf: { cut: 0.12, gloss: 0.02, through: 0.25, under: 0.1 }, bark: 'cypress', sway: 0.07, flutter: 0.004, dist: [26, 42, 80] };
+export const kinds = () => [tree(501, { h: 13.2, w: 2.1, bare: 1.7, rag: 0.62, dry: 0.07 }), tree(517, { h: 13.8, w: 1.95, bare: 1.9, rag: 0.72, dry: 0.08 }), tree(533, { h: 12, w: 1.8, bare: 0.9, rag: 0.3, dry: 0.05, plumes: 70 })];
+export const looks = { card: { name: 'cypress', gloss: 0.02, through: 0.8, bend: 0.5, sway: 0.07, fat: 0.2, soft: 0.6, tint: [1.02, 1.08, 1.02] }, leaf: {}, bark: 'cypress', sway: 0.07, flutter: 0, dist: [13, 28, 58] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(), looks }); }

@@ -39,3 +39,17 @@ DONE
 00:43 rounds 4 and 5: 1891 by day and night, the branch over the print's camera, palms; cost: farthest leaves fewer from the ground, beds with a fourth level, far fillings last: gate 5.6 (published 6.4 in the same minutes)
 01:05 round 4 done: findings 2 to 10; least GPU ms before/now: set 5.87/5.56, night 6.23/5.70, 1891 5.62/4.97, 1891 night 5.69/5.13, avenue 5.94/5.46, gate 6.15/5.85, air 4.65/5.25 (load up to 85); change of state, two walks, console and check-places pass; frozen copy in pub4; servers stopped
 DONE
+01:22 round 5 started (trees anew): read the task, methods, notes, review
+01:32 the way chosen: foliage/ — twigs modelled leaf by leaf (blade.js, twigs.js), drawn by the graphics card into leaf pictures (atlas.js), set as cards that turn to the eye about their axis (card.js, crown.js), real twigs beside the eye (near.js), branches grown to the boughs (limbs.js); a bare test page for one tree
+01:32 first pictures of one orange beside the old one: plainly nearer to the photo at once
+01:34 one orange beside commons-28 and the old tree at 3, 8 and 25 m: the new one is better at all three (no ball, no shards); going on: denser crowns, then the other species on the same base
+01:42 all species on the new base, print's leaf curtain, palm trunks, bark with relief; set view 5.57 ms against 5.53 before, turn about; round 1 of pictures of the whole garden
+01:48 round 1 seen: far leaves too large and spiky (air), greens too yellow and dark, the 1891 trunks wobble: taken up
+01:50 round 2 beside commons-28, -30, -45: leaves too dark and too green, cypress too even, pine tufts like fingers: paler greyer greens with the sky's shine on them, notches and side tops, rounder brushes
+01:51 round 3: pine like the photo's soft brushes, cypress with notches; greens paler; now cost, near views, the walk
+02:02 walk with frames 0.2 m apart: calmer than before (mean change 10.5 against 12.8), no jumps; levels nearer, now as fast as before; fruit tied to twigs, leaves in a rosette set apart
+02:03 nights and phone seen; 1891 too dark under closed shadows: the shade of the crowns lets patches through again, leaves by moonlight paler
+02:09 soft leaf edges let the page shine through the canvas (alpha): mended; the parts viewer shows trees and twigs; final checks begin
+03:04 round 5 done: trees anew; set view 4.71 (5.08 before), gate 5.65 (5.85), 1891 5.51 (5.34), 1891 night 5.23 (5.79), phone 1.88 (2.66), measured under heavy load; change of state, walks, console, check-places clean; copy in pub5
+For the coordinator (shared): a material with alphaToCoverage writes a part-clear alpha into the canvas, so the page shines through at leaf edges (pale fringes); a black background on the canvas element mends it at no cost. Other scenes that use alphaToCoverage should be looked at
+DONE

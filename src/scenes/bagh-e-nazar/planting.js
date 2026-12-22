@@ -35,7 +35,7 @@ export function oldTrees() {
 export function plant(F, era) {
   const S = F.S, crown = (L, w) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1) }); };
   if (era === 'complete') {
-    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, leaf: { ...orange.looks.leaf, through: 0.28, cut: 0.45 }, shade: 0.4 } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
+    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, shade: 0.34, card: { ...orange.looks.card, name: 'old-orange', through: 0.4 } } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
     F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }

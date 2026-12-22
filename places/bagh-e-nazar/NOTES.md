@@ -135,5 +135,15 @@ streaming behind him, one arm bent, one to the reins; the horse's neck, bowed he
 tall hat; at the right a man with a pointed crown and a raised open hand, a cloak over his shoulders; above the horse a winged figure with a ring; rocks along the foot.
 Faces, dress in small and what the tree hides at the right edge cannot be made out. Whom it shows is not known from any source read.
 
+## Twigs
+How the models in `foliage/twigs.js` are measured. C: read on the photos named; D: common knowledge of the species, not measured here.
+| Species | Value | Grade, source |
+|---|---|---|
+| Bitter orange | leaves 7-10 cm, about half as wide, tip drawn out, on a winged stalk of 2 cm; 15-18 to a twig of 24-32 cm, turned round it, hanging at the crown's sides | C for shape and hang (commons-02, near leaves at the left), D for sizes |
+| Pine | needles 8-13 cm on the outer part of a shoot, pale yellow-green, the brushes 20-30 cm across, dark inside | C, commons-45, -03; needle length D |
+| Cypress | feathery sprays 30-36 cm long, dull grey-green, in upright clumps with notches | C, commons-28, -30 |
+| Locust | feathered leaves 15-20 cm with 15 leaflets of 4 cm | C for the kind (commons-45), D for numbers |
+| Mulberry, eucalyptus | leaves 10-13 cm, broad; 12-18 cm, narrow, on hanging strands | D |
+
 ### Site map
 Scene (0, 0, 0) = 29.617256 N, 51.644833 E, 830 m; -z looks to bearing 52.

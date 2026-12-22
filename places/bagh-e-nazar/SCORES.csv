@@ -27,3 +27,31 @@ time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,m
 2026-12-23T01:19,pass 4,4,after,whole-today,today,5.5,6,80,claude-opus-5-6,refine,code,,tree crowns: cores and wrong pine foliage
 2026-12-23T01:19,pass 4,4,after,whole-1891,complete,5.5,6,70,claude-opus-5-6,refine,code,,tree crowns and the mansion's flat front
 2026-12-23T01:19,pass 4,4,after,whole,today,5.5,6,75,claude-opus-5-6,refine,code,53,tree crowns: cores and wrong pine foliage
+2026-12-23T03:21,8692f7d,5,before,plaza-pool,today,5.5,6.5,80,claude-opus-5-6,review,code,,cypresses are smooth spindles of loose leaves and far oranges are balls with stray big leaves
+2026-12-23T03:21,8692f7d,5,before,orange-avenue,today,5.5,6.5,80,claude-opus-5-6,review,code,,ivy-like angular leaves and straight V-shaped stems repeated down the row
+2026-12-23T03:21,8692f7d,5,before,beds,today,5,5,60,claude-opus-5-6,review,code,,sparse floating leaves over bare brown soil and pines with broad leaves
+2026-12-23T03:21,8692f7d,5,before,lawn-trees,today,5,5,60,claude-opus-5-6,review,code,,pines and cypresses carry broad loose leaves and the lawn is a flat green sheet
+2026-12-23T03:21,8692f7d,5,before,service-building,today,4.5,4,40,claude-opus-5-6,review,code,,porch is an empty box without handrail bin niche or drinking-water tank
+2026-12-23T03:21,8692f7d,5,before,playground,today,4,4,50,claude-opus-5-6,review,code,,plain coloured tubes on an even dark sheet with no wear and no joints
+2026-12-23T03:21,8692f7d,5,before,statue-pool,today,5,6,70,claude-opus-5-6,review,code,,no big trees at the pool sides and rocks are smooth brown lumps
+2026-12-23T03:21,8692f7d,5,before,painted-wall,today,4,5,65,claude-opus-5-6,review,code,,relief figures are strapped balloons and the painted king is a chess piece
+2026-12-23T03:21,8692f7d,5,before,aerial,today,4.5,6,75,claude-opus-5-6,review,code,,crowns are smooth balls with single leaves metres long
+2026-12-23T03:21,8692f7d,5,before,avenue-1891,complete,5.5,6,70,claude-opus-5-6,review,code,,ivy-like leaves and a clean blue water channel the print does not show
+2026-12-23T03:21,8692f7d,5,before,mansion-1891,complete,5,5.5,45,claude-opus-5-6,review,code,,palm trunks look clad in broken stone and the pack animals are missing
+2026-12-23T03:21,8692f7d,5,before,whole-today,today,5,5.5,65,claude-opus-5-6,review,code,,all foliage reads as computer-made at first sight
+2026-12-23T03:21,8692f7d,5,before,whole-1891,complete,5,5.5,55,claude-opus-5-6,review,code,,palm trunks and leaves wrong from near
+2026-12-23T03:21,8692f7d,5,before,whole,today,5,5.5,60,claude-opus-5-6,review,code,,all foliage reads as computer-made at first sight
+2026-12-23T03:21,pass 5,5,after,plaza-pool,today,6,6.5,80,claude-opus-5-6,rebuild,code,,pool tiles and rim clean and saturated and crowns yellow-green where the photo has dull grey-green
+2026-12-23T03:21,pass 5,5,after,orange-avenue,today,6.5,6.5,80,claude-opus-5-6,rebuild,code,,far crowns turn into lime-yellow lobed clumps unlike the near trees
+2026-12-23T03:21,pass 5,5,after,beds,today,5.5,5.5,60,claude-opus-5-6,rebuild,code,,sparse floating leaves over bare brown soil instead of waist-high lantana and zinnia
+2026-12-23T03:21,pass 5,5,after,lawn-trees,today,5.5,6,65,claude-opus-5-6,rebuild,code,,lawn is a flat green sheet with camouflage patches and pine bark is drawn ovals
+2026-12-23T03:21,pass 5,5,after,service-building,today,4.5,4,40,claude-opus-5-6,rebuild,code,,porch is an empty box without handrail bin niche or drinking-water tank
+2026-12-23T03:21,pass 5,5,after,playground,today,4.5,4,50,claude-opus-5-6,rebuild,code,,plain coloured tubes on an even dark sheet with no wear and no joints
+2026-12-23T03:21,pass 5,5,after,statue-pool,today,5,6,70,claude-opus-5-6,rebuild,code,,no big trees at the pool sides and rocks are smooth brown lumps
+2026-12-23T03:21,pass 5,5,after,painted-wall,today,4,5,65,claude-opus-5-6,rebuild,code,,relief figures are strapped balloons and the painted king is a chess piece
+2026-12-23T03:21,pass 5,5,after,aerial,today,6,6.5,75,claude-opus-5-6,rebuild,code,,houses are repeated boxes on empty sand and the open patches of the garden are missing
+2026-12-23T03:21,pass 5,5,after,avenue-1891,complete,6,6,70,claude-opus-5-6,rebuild,code,,crowns do not meet over the walk and a clean blue water channel the print does not show
+2026-12-23T03:21,pass 5,5,after,mansion-1891,complete,5.5,5.5,45,claude-opus-5-6,rebuild,code,,round arch instead of a pointed one and no pack animals and a mown green lawn
+2026-12-23T03:21,pass 5,5,after,whole-today,today,5.5,6,65,claude-opus-5-6,rebuild,code,,service building and playground and painted wall far behind the trees
+2026-12-23T03:21,pass 5,5,after,whole-1891,complete,5.5,5.5,55,claude-opus-5-6,rebuild,code,,ground too green and tidy and the mansion front too plain
+2026-12-23T03:21,pass 5,5,after,whole,today,5.5,6,60,claude-opus-5-6,rebuild,code,110,service building and playground and painted wall far behind the trees

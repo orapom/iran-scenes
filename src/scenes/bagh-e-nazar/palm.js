@@ -9,16 +9,24 @@ import { shared } from './context.js';
 
 export const meta = {
   id: 'bagh-e-nazar/palm', name: { fa: 'نخل خرما', en: 'Date palm' }, kind: 'tree', place: 'bagh-e-nazar', made: 'code',
-  size: { w: 7, d: 7, h: 13 }, sources: ['places/bagh-e-nazar/NOTES.md#the-mansion-kushk-photographed-for-a-print-of-1891-kitlv-81838'], budget: { tris: 32000 },
+  size: { w: 7, d: 7, h: 13 }, sources: ['places/bagh-e-nazar/NOTES.md#the-mansion-kushk-photographed-for-a-print-of-1891-kitlv-81838'], budget: { tris: 45000 },
 };
+// the trunk: ring upon ring of the broad stubs of cut fronds, about seven to a ring, each ring turned by half a stub; a stub leans out by 5-8 cm to a pale cut
+// lip, under it lies the dark hollow of the next (kitlv-81838)
+function trunk(W, at, h, R, sides, rows, seed) {
+  const r = rng(seed + 5), pitch = 0.125, N = Math.round(h / pitch), b = W.p.length / 3, one = Array.from({ length: (N + 1) * 9 }, () => r()), V = []; const prof = rows > 2 ? [[0, 0.1, 0.42], [0.45, 0.55, 0.8], [0.8, 1, 1.05], [0.93, 0.8, 0.62]] : [[0, 0.15, 0.55], [0.8, 0.95, 1]];
+  for (let j = 0; j < N; j++) for (const [f, out, tone] of prof) V.push([j, f, out, tone]); V.push([N, 0, 0.1, 0.5]);
+  for (const [j, f, out, tone] of V) for (let i = 0; i <= sides; i++) {
+    const a = i % sides / sides * 7 + (j % 2) / 2 + 0.06 * Math.sin(j), k = Math.floor(a) % 7, g = a - Math.floor(a), wide = Math.pow(Math.sin(Math.PI * Math.min(0.97, Math.max(0.03, g))), 0.3), m = one[Math.min(N, j) * 9 + k], y = (j + f + (g - 0.5) * 0.12 * (m - 0.5) + 0.1 * (m - 0.5)) * pitch, t = Math.min(1, Math.max(0, y / h)), [x, , z] = at(t), foot = 1 + 0.35 * Math.exp(-y / 0.25), rr = R(t) * foot + out * wide * (0.05 + 0.032 * m) - 0.012, e = i / sides * 6.28319, c = Math.cos(e), s = Math.sin(e), l = tone * (0.45 + 0.55 * wide) * (0.85 + 0.3 * m), up = f > 0.85 ? 0.8 : f > 0.1 ? -0.35 : 0, n = Math.hypot(1, up);
+    W.vert([x + c * rr, y - 0.15, z + s * rr], [c / n, up / n, s / n], [a, y], [l, l * 0.985, l * 0.95]);
+  }
+  for (let j = 0; j + 1 < V.length; j++) for (let i = 0; i < sides; i++) { const q = b + j * (sides + 1) + i; W.i.push(q, q + sides + 1, q + sides + 2, q, q + sides + 2, q + 1); }
+}
 function tree(seed, h) {
   const r = rng(seed), bow = [(r() - 0.5) * 0.9, (r() - 0.5) * 0.9], at = (t) => [bow[0] * t * t, h * t, bow[1] * t * t], N = 58, fr = Array.from({ length: N }, (_, i) => ({ a: i * 2.39996, e: 1.35 - 2.1 * Math.pow(i / N, 1.15) + (r() - 0.5) * 0.2, l: 3.3 + r() * 0.8, dead: i > N - 7 }));
   const lods = [[46, 12], [22, 8], [9, 5], [4, 4]].map(([leaves, sides], L) => {
-    const C = new Crown('blade'), W = new Mould(), q = rng(seed + 1), P = []; const rings = L ? 6 : Math.round(h / 0.17), R = (t) => 0.225 - 0.05 * t;
-    for (let j = 0; j <= rings; j++) { const t = Math.min(1, Math.max(0, (j + (L || !j || j === rings ? 0 : (q() - 0.5) * 0.6)) / rings)), [x, y, z] = at(t); P.push([x, y - (j ? 0 : 0.2), z, R(t) * (L ? 1 : (j % 2 ? 1.05 : 0.97) + (q() - 0.5) * 0.08) * (j < 2 ? 1.2 : 1)]); } W.tube(P, sides, '#ffffff');
-    // the cut stubs of old fronds, in a rough spiral, standing out of the trunk by a few centimetres, some broken off
-    if (!L) for (let i = 0; i < h * 30; i++) { const t = (i + q()) / (h * 30) * 0.97, a = i * 2.39996 + (q() - 0.5) * 0.5, [x, y, z] = at(t), r0 = R(t) * 0.98, o = 0.02 + q() * 0.045, w = 0.07 + q() * 0.035, hh = 0.09 + q() * 0.07, tilt = (q() - 0.5) * 0.05, k = 0.86 + q() * 0.22, c = (g) => [k * g * 1.1, k * g * 1.02, k * g * 0.9], pt = (s, e, d) => [x + Math.cos(a) * (r0 + d) - Math.sin(a) * s, y + e + tilt * Math.sign(s), z + Math.sin(a) * (r0 + d) + Math.cos(a) * s]; if (q() < 0.12) continue;
-      W.quad(pt(w * 0.7, 0, 0), pt(-w * 0.7, 0, 0), pt(-w, hh, o), pt(w, hh, o), c(0.95)).quad(pt(w, hh, o), pt(-w, hh, o), pt(-w * 0.8, hh + 0.02, -0.02), pt(w * 0.8, hh + 0.02, -0.02), c(1)); }
+    const C = new Crown('blade'), W = new Mould(), q = rng(seed + 1), P = [], R = (t) => 0.225 - 0.045 * t;
+    if (L < 2) trunk(W, at, h, R, L ? 13 : 27, L ? 2 : 4, seed); else { for (let j = 0; j <= 6; j++) { const t = j / 6, [x, y, z] = at(t); P.push([x, y - (j ? 0 : 0.2), z, R(t) * 1.12]); } W.tube(P, sides, '#ffffff'); }
     const top = new Vector3(...at(1)), p = new Vector3(), d = new Vector3(), s = new Vector3(), up = new Vector3(), last = new Vector3();
     if (L < 2) W.lathe(top.x, top.z, [[0.2, -0.5], [0.34, -0.1], [0.28, 0.35], [0.05, 0.7]], '#a8845a', 9, { y: top.y });
     for (const f of fr) {

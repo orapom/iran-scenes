@@ -27,13 +27,16 @@ export function slab(kind) {
   }
   g.strokeStyle = 'rgba(84,78,68,.45)'; g.lineWidth = 3; g.strokeRect(0, 0, N, N); return done(c);
 }
-// bark, 1 across the trunk by about 1 m up: orange (smooth grey-brown, long shallow cracks), cypress (fibrous strips), pine (plates), eucalyptus (pale, peeling), palm (diamond stubs)
+// bark, 1 across the trunk by about 1 m up, as heights first (so that it serves as relief too), then as colour: orange (smooth grey-brown, shallow cracks, pale blots), cypress (long
+// fibrous strips), pine (plates between deep furrows), eucalyptus (pale, peeling in sheets), palm (fibres), broadleaf (net of ridges)
 export function bark(kind) {
-  const W = 128, H = 256, P = { orange: ['#75685a', 90, 1.2, 60], cypress: ['#80664f', 210, 1.6, 120], pine: ['#77675a', 60, 3.4, 34], eucalyptus: ['#a99b88', 26, 5, 120], broadleaf: ['#6f6456', 130, 2.4, 50], palm: ['#a0968a', 0, 0, 0] }[kind], r = rng(kind.length * 77 + 5), [c, g] = cv(W, H, P[0]);
-  if (kind === 'palm') { for (let j = 0; j < 9; j++) for (let i = -1; i < 5; i++) { const x = (i + (j % 2) / 2) * W / 4, y = j * H / 8, L = 0.8 + r() * 0.5; g.fillStyle = `rgb(${190 * L},${178 * L},${158 * L})`; g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x + 16, y - 9); g.lineTo(x + 32, y + 8); g.lineTo(x + 24, y + 24); g.lineTo(x + 8, y + 24); g.fill(); g.fillStyle = 'rgba(40,32,24,.5)'; g.fillRect(x + 6, y + 23, 21, 5); } }
-  for (let i = 0; i < P[1]; i++) { const x = r() * W, y = r() * H, l = P[3] * (0.5 + r()), d = r() < 0.55; g.strokeStyle = d ? `rgba(28,22,16,${0.25 + r() * 0.45})` : `rgba(225,205,175,${0.12 + r() * 0.25})`; g.lineWidth = P[2] * (0.5 + r()); for (const o of [0, -W, W]) for (const q of [0, -H]) { g.beginPath(); g.moveTo(x + o, y + q); g.quadraticCurveTo(x + o + (r() - 0.5) * 10, y + q + l / 2, x + o + (r() - 0.5) * 8, y + q + l); g.stroke(); } }
-  if (kind === 'pine') for (let i = 0; i < 90; i++) { g.fillStyle = 'rgba(26,20,16,.45)'; g.fillRect(r() * W, r() * H, 8 + r() * 14, 2); }
-  speck(g, r, W, H, 1800, 0.22); return done(c);
+  const W = 256, H = 512, r = rng(kind.length * 77 + 5), P = { orange: [[118, 109, 96], 150, 1.6, 70, 5], cypress: [[118, 92, 70], 420, 2.4, 190, 4], pine: [[116, 100, 86], 120, 7, 46, 14], eucalyptus: [[172, 158, 140], 46, 9, 200, 10], broadleaf: [[104, 94, 80], 260, 4, 84, 12], palm: [[176, 166, 150], 160, 1.6, 120, 4] }[kind], [c, g] = cv(W, H, '#8c8c8c');
+  const wrap = (f, m) => { for (const o of [-W, 0, W]) for (const q of [-H, 0, H]) { g.save(); g.translate(o, q); f(m); g.restore(); } }, blot = (x, y, a, b, col) => wrap(() => { const G = g.createRadialGradient(0, 0, 0, 0, 0, 1); G.addColorStop(0, col); G.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.translate(x, y); g.scale(a, b); g.fillStyle = G; g.fillRect(-1, -1, 2, 2); });
+  for (let i = 0; i < 60; i++) { const L = r() < 0.5 ? 0 : 255; blot(r() * W, r() * H, 14 + r() * 40, 20 + r() * 70, `rgba(${L},${L},${L},${(0.1 + 0.14 * r()).toFixed(2)})`); }
+  if (kind === 'pine') for (let i = 0; i < 210; i++) { const x = r() * W, y = r() * H, a = 12 + r() * 16, b = 16 + r() * 30, L = 120 + Math.floor(r() * 90); wrap(() => { g.fillStyle = 'rgba(22,18,14,.75)'; g.beginPath(); g.ellipse(x, y, a + 3, b + 4, 0, 0, 7); g.fill(); g.fillStyle = `rgb(${L},${L},${L})`; g.beginPath(); g.ellipse(x, y, a, b, (r() - 0.5) * 0.02, 0, 7); g.fill(); }); }
+  for (let i = 0; i < P[1]; i++) { const x = r() * W, y = r() * H, l = P[3] * (0.5 + r()), d = r() < 0.6, w = P[2] * (0.4 + r() * 0.8), b1 = (r() - 0.5) * P[4] * 2, b2 = (r() - 0.5) * P[4] * 2; g.strokeStyle = d ? `rgba(18,14,10,${(0.3 + r() * 0.45).toFixed(2)})` : `rgba(240,232,216,${(0.12 + r() * 0.26).toFixed(2)})`; g.lineCap = 'round'; wrap(() => { g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + b1, y + l * 0.33, x + b2, y + l * 0.66, x + (b1 + b2) / 2, y + l); g.stroke(); }); }
+  if (kind === 'orange' || kind === 'broadleaf') for (let i = 0; i < 46; i++) blot(r() * W, r() * H, 5 + r() * 13, 5 + r() * 18, `rgba(236,236,222,${(0.12 + 0.2 * r()).toFixed(2)})`);
+  speck(g, r, W, H, 6000, 0.2); const im = g.getImageData(0, 0, W, H), D = im.data; for (let i = 0; i < D.length; i += 4) { const v = 0.35 + 0.65 * D[i + 1] / 140; for (let k = 0; k < 3; k++) D[i + k] = Math.min(255, P[0][k] * v); } g.putImageData(im, 0, 0); return done(c);
 }
 // brick courses: 1 m by 1 m, bricks 0.2 x 0.05 (the yellow facing brick of the town)
 export function brick(joint = 'rgba(120,96,60,.8)') {
