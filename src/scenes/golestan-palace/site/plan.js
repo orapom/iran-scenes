@@ -32,5 +32,11 @@ export const MASSES = {
 };
 // the walls round the grounds where no building stands, as runs of points
 export const WALLS = [[[-33.4, -84], [-33.4, 26.5], [40, 34.5], [60, 41.5]], [[80, 40.5], [100, 44], [153.4, 41]]];
-// where one may walk outdoors
-export const PAVED = [[-33, -73.8], [-33, 26.2], [40, 34], [62, 41], [82, 40], [100, 43.5], [153.4, 40], [153.4, 34.7], [174.4, 31.6], [187.1, 29.7], [232, 20.6], [242, 11], [236.7, -26.2], [224.4, -116.5], [168, -103.6], [166.4, -111.4], [100, -99], [38.3, -89.7], [36, -73.8]];
+const mainLine = [MAIN_LEN, 0].map((s) => MAIN.at(s, 0));
+// the paved ground east and south of the front garden (whose own paving and lawns are ../garden.js)
+export const FLOOR_POLY = [[36.4, -71.7], [37, -71.7], [37, 22], [-33, 22], [-33, 26.2], [40, 34], [62, 41], [82, 40], [100, 43.5], [153.4, 40], [153.4, 34.7], [174.4, 31.6], [187.1, 29.7], [232, 20.6], [242, 11], [236.7, -26.2], [224.4, -116.5], [168, -103.6], [166.4, -111.4], ...mainLine, [36.4, -89.6]];
+// where one may go on the ground: the grounds, the nook, the entrance hall, the iwan of the Marble Throne
+const hall = [[PORTICO[1], 0], [PORTICO[1], -24], [PORTICO[0], -24], [PORTICO[0], 0]].map(([s, d]) => MAIN.at(s, d));
+export const BOUNDS = [[-33, -73.7], ...FLOOR_POLY.slice(3, -2), ...hall, mainLine[1], [28, -89.6], [28, -73.7], [7, -73.7], [7, -83.2], [-7, -83.2], [-7, -73.7]];
+// the green lamp standards of the east garden (placed along the walks as in the photos, not surveyed)
+export const LAMPS = [[41, -14], [41, -34], [66, -32], [66, -60], [97, -47], [106, -45], [120, -26], [140, -29.5], [160, -33], [182, -37], [204, -40.5], [120.5, 6], [139, 3.5], [185, -5.8], [206, -9.3], [226, -12.5], [228, -60], [223, -90], [205, -106], [185, -101.5], [150, -100.5], [84, -92], [62, -88], [43, -88], [99, 5], [103, 22]];

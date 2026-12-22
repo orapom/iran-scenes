@@ -1,6 +1,7 @@
 // The materials of the palace: litPatch (warm floodlight at night on any standard material), the tile front (weathering,
 // recesses that see less sky, floodlight fans, windows that glow) and the mirror mosaic.
 import { MeshStandardMaterial, Vector2 } from 'three';
+import { LAMPS } from './site/plan.js';
 import { sharedUniforms } from './alone.js';
 
 export const meta = {
@@ -11,8 +12,11 @@ export function build() { return litPatch(new MeshStandardMaterial({ color: 0xe8
 
 // the lanterns' warm pools of light at night, for the paving, lawns and leaves of the garden: standards along the outer
 // edges of both walks every 16 m (./lamps.js) and pairs near the palace. GLSL: vec3 spill(world position) (x lamp colour)
+// (east of the front garden: pools of light round the lamps of ./site/plan.js)
 export const SPILL = /* glsl */`
+  const vec2 LQ[${LAMPS.length}] = vec2[${LAMPS.length}](${LAMPS.map(([x, z]) => `vec2(${x.toFixed(1)}, ${z.toFixed(1)})`).join(', ')});
   float spill(vec3 p) {
+    if (p.x > 37.0) { float s = 0.035; for (int i = 0; i < ${LAMPS.length}; i++) { vec2 q = p.xz - LQ[i]; float d = dot(q, q) + (p.y - 1.5) * (p.y - 1.5) * 0.5; s += exp(-d * 0.006) / (1.0 + d * 0.09); } return s; }
     float dz = mod(p.z + 6.0 + (p.x < 0.0 ? -2.5 : 0.0) + 8.0, 16.0) - 8.0, in_ = smoothstep(-66.0, -58.0, p.z) * smoothstep(20.0, 8.0, p.z);
     float dx = abs(p.x) - 10.75, d2 = dx * dx + dz * dz * mix(1.0, 0.0, 1.0 - in_) + (p.y - 1.2) * (p.y - 1.2) * 0.35;
     float a = in_ / (1.0 + d2 * 0.16);
@@ -105,5 +109,19 @@ export function mirrorMaterial(map, dataT, U) {
         }`);
   };
   m.customProgramCacheKey = () => 'gp-mirror';
+  return m;
+}
+// the other buildings of the grounds: one atlas of painted fronts; warm uplight near the ground and in the windows at night
+export function siteMaterial(map, normalMap, dataT, U, o = {}) {
+  const m = new MeshStandardMaterial({ map, normalMap, roughnessMap: dataT, roughness: 1, metalness: 0, ...o });
+  m.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, { tData: { value: dataT }, uLamp: U.uLamp, uLampCol: U.uLampCol, uSky: U.uSky });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWq = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tData; uniform float uLamp; uniform vec3 uLampCol, uSky; varying vec3 vWq;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        totalEmissiveRadiance += diffuseColor.rgb * uLampCol * uLamp * (0.1 + 0.5 * exp(-max(vWq.y, 0.0) / 5.0)) + diffuseColor.rgb * mix(uSky, vec3(0.8, 0.72, 0.6), 0.5) * 0.2 * (1.0 - uLamp);   // light thrown back by the paving and the garden
+        totalEmissiveRadiance += texture2D(tData, vMapUv).r * vec3(1.0, 0.68, 0.36) * uLamp * 0.4;`);
+  };
+  m.customProgramCacheKey = () => 'gp-site';
   return m;
 }

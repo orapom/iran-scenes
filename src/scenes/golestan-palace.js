@@ -14,6 +14,8 @@ import { trees3d } from './golestan-palace/trees.js';
 import { basin } from './golestan-palace/basin.js';
 import { litPatch } from './golestan-palace/materials.js';
 import { sharedUniforms } from './golestan-palace/alone.js';
+import { site } from './golestan-palace/site/site.js';
+import { BOUNDS } from './golestan-palace/site/plan.js';
 import { makePeople } from '../lib/people.js';
 
 const CAM = { pos: new Vector3(0, 1.75, 1.2), look: new Vector3(0, 5.2, -74), fov: 46 };
@@ -21,6 +23,15 @@ const CAM = { pos: new Vector3(0, 1.75, 1.2), look: new Vector3(0, 5.2, -74), fo
 // in open sky on both a 16:10 desktop and a portrait phone
 const SUN_NDC = [0.2, 0.8];
 const PHONE_TILT = -0.02, PHONE_STEP = 9;
+const EASTEND = 27.9;   // with the whole place shown, the front ends here, against the Karim Khani nook
+// the geometry (non-indexed) with everything past x = e left out, and what crosses it drawn back to it
+function cutEast(g0, e) {
+  const g = (g0.index ? g0.toNonIndexed() : g0.clone()), keep = [], n = g.attributes.position.count, p = g.attributes.position;
+  for (let i = 0; i < n; i += 3) if (Math.min(p.getX(i), p.getX(i + 1), p.getX(i + 2)) < e - 0.01) keep.push(i, i + 1, i + 2);
+  for (const a of Object.values(g.attributes)) { const A = new Float32Array(keep.length * a.itemSize); keep.forEach((k, i) => { for (let c = 0; c < a.itemSize; c++) A[i * a.itemSize + c] = a.array[k * a.itemSize + c]; }); a.array = A; a.count = keep.length; }
+  for (let i = 0; i < p.count; i++) if (p.getX(i) > e) p.setX(i, e);
+  g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+}
 
 function build(ctx) {
   const t0 = performance.now();
@@ -56,7 +67,8 @@ function build(ctx) {
 
   const T3 = trees3d(undefined, U);
   const PL = plants();
-  T3.plant(scene, PL, lightDir);
+  for (const t of PL) t.far = t.x > 33 || (t.x > 15 && t.z < -70);   // the backdrop trees that stand where the real buildings are
+  const TR = T3.plant(scene, PL, lightDir);
 
   // explore mode: what is walked on. The garden's paving, lawns, the pool's kerb, the basin's rim and the stairs are
   // real meshes; the iwan's veranda base and the hall floor are given as a hidden slab (the facade mesh also carries
@@ -80,7 +92,7 @@ function build(ctx) {
   // sunlight with shadows, drawn once, fitted round the garden and the palace front
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xffffff, 3);
-  const mid = new Vector3(0, 6, -40);
+  const mid = new Vector3(0, 6, -40), midAll = new Vector3(110, 6, -38);
   sun.position.copy(mid).addScaledVector(lightDir, 150); sun.target.position.copy(mid);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
   const sc = sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 55; sc.bottom = -55; sc.near = 40; sc.far = 300;
@@ -88,6 +100,28 @@ function build(ctx) {
   scene.add(sun, sun.target);
 
   if (/[?&]debug=1/.test(location.search)) window.__golestan = { CAM, buildMs: Math.round(performance.now() - t0), sun, P, G, tris: () => renderer.info.render.triangles };
+
+  const posts = [...G.lampSpots.map(([x, z]) => [x, z, 0.25]), ...PL.filter((t) => t.kind !== 'bush' && !t.far).map((t) => [t.x, t.z, Math.max(0.2, t.h * 0.026)])];
+  // the rest of the palace at its true plan: made on the first step into explore mode, shown once the eye leaves the
+  // set view; then the backdrop (far trees, the plain wing, the end bay of the front) gives way to the real buildings
+  let S = null, shown = false, lampNow = -1;
+  const swaps = [], walls = [], eyeAt = new Vector3().copy(CAM.pos);   // walls: what stops a walker (the cut geometry)
+  G.parts.lawn.frustumCulled = false; G.parts.lawn.onBeforeRender = (r, s, cam) => { if (cam === ctx.camera) eyeAt.setFromMatrixPosition(cam.matrixWorld); };
+  const grow = () => {
+    if (S) return; S = site(U, stone, { pave: G.parts.pave.material, lawn: G.parts.lawn.material }, (g, list) => T3.plant(g, list, lightDir, 417));
+    S.group.visible = false; scene.add(S.group); posts.push(...S.posts); S.setNight(U.uLamp.value);
+    P.group.updateMatrixWorld(true);
+    P.group.traverse((o) => { if (!o.isMesh) return; o.geometry.computeBoundingBox();
+      if (o.position.x === 0 && o.geometry.boundingBox.max.x > EASTEND + 0.1) { const c = cutEast(o.geometry, EASTEND), m = new Mesh(c); m.matrixAutoUpdate = false; m.matrixWorld.copy(o.matrixWorld); m.matrixWorldAutoUpdate = false; swaps.push([o, o.geometry, c]); walls.push(m); } else walls.push(o); });
+  };
+  const farLawn = G.parts.lawn.geometry, nearLawn = G.nearLawn;   // the set view's lawn runs on to the horizon
+  const show = (b) => {
+    if (!S || b === shown) return; shown = b; S.group.visible = b; TR.setFar(!b); G.parts.lawn.geometry = b ? nearLawn : farLawn; T3.uniforms.uGloss.value = b ? 0 : 1; G.parts.wings.visible = !b;
+    for (const [o, a, c] of swaps) o.geometry = b ? c : a;
+    sun.position.copy(b ? midAll : mid).addScaledVector(lightDir, b ? 260 : 150); sun.target.position.copy(b ? midAll : mid);
+    Object.assign(sc, b ? { left: -165, right: 165, top: 130, bottom: -130, near: 40, far: 480 } : { left: -60, right: 60, top: 55, bottom: -55, near: 40, far: 300 }); sc.updateProjectionMatrix(); sun.target.updateMatrixWorld();
+    renderer.shadowMap.needsUpdate = true;
+  };
 
   const C = {
     sunDay: new Color('#fff0dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#bcd2ea'), gDay: new Color('#8f8a78'), skyNight: new Color('#26344c'), gNight: new Color('#15140f'),
@@ -98,18 +132,19 @@ function build(ctx) {
     // walk the garden: both walks, the lawns under the planes, the crossing, round the basin and up the door stairs;
     // fly in under the eave to the mirror hall and the throne (the hall's own doors are not built yet)
     explore: {
-      bounds: [[-36, 14], [36, 14], [36, -73.7], [L.OPEN, -73.7], [L.OPEN, -83.2], [-L.OPEN, -83.2], [-L.OPEN, -73.7], [-36, -73.7]],
-      ground: [G.parts.pave, G.parts.lawn, G.parts.cope, B.mesh, P.steps, walkFloor],
-      solids: () => [P.group, G.parts.potsA, G.parts.potsB, G.parts.fence, G.parts.agave],
-      posts: [...G.lampSpots.map(([x, z]) => [x, z, 0.25]), ...PL.filter((t) => t.kind !== 'bush').map((t) => [t.x, t.z, Math.max(0.2, t.h * 0.026)])],
+      bounds: BOUNDS,
+      ground: () => { grow(); S.group.visible = true; shown = null; return [G.parts.pave, G.parts.lawn, G.parts.cope, B.mesh, P.steps, walkFloor, ...S.ground]; },
+      solids: () => [...walls, ...S.solids, G.parts.potsA, G.parts.potsB, G.parts.fence, G.parts.agave],
+      posts,
       eye: 1.6, step: 0.45, head: 2.0, cell: 0.1,
-      fly: { maxY: 40, up: 10 },
+      fly: { maxY: 70, up: 10 },
       debug: /[?&]debug=1/.test(location.search),
     },
     // central Tehran: city lights leave only the brighter stars (refs3/flickr_f72)
     sky: { ndc: SUN_NDC, lim: 3.2 },
     flock: { yMin: 22, yMax: 45, zMin: -140, zMax: -60 },
     update(t, dt, camera) {
+      show(!!S && eyeAt.distanceTo(CAM.pos) > 0.6 + (camera.aspect < 1 ? PHONE_STEP : 0)); if (shown) S.update(t);
       water.update(t); T3.uniforms.uTime.value = t; G.update(t); crowd.update(t, dt, camera);
       B.jetMat.opacity = 0.22 + 0.05 * Math.sin(t * 11);
       // a phone: the tall narrow frame would be half sky and half near kerb; step 9 m up the pool (the near kerb
@@ -123,7 +158,7 @@ function build(ctx) {
       C.sunCol.copy(C.sunDay).lerp(C.moon, night);
       U.uSky.value.copy(C.skyDay).lerp(C.skyNight, night); U.uGround.value.copy(new Color('#7d8a62')).lerp(C.gNight, night);
       water.colors(night, C.haze, MathUtils.lerp(0.0032, 0.0022, night), C.sunCol);
-      G.setNight(U.uLamp.value); crowd.applyColors(col, night); crowd.setFill(0.55 * U.uLamp.value, 0.47 * U.uLamp.value, 0.38 * U.uLamp.value);
+      G.setNight(U.uLamp.value); if (S && lampNow !== U.uLamp.value) S.setNight(lampNow = U.uLamp.value); crowd.applyColors(col, night); crowd.setFill(0.55 * U.uLamp.value, 0.47 * U.uLamp.value, 0.38 * U.uLamp.value);
       const { hemi, back, key } = lights;
       sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.2, 0.45, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);

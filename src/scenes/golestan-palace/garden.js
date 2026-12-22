@@ -96,6 +96,8 @@ export function garden(U, stone) {
   const lawnMat = new MeshStandardMaterial({ map: lawnTexture(), roughness: 0.95, metalness: 0, color: 0xb8c0a8 }); spillPatch(lawnMat, U, 'lawn', 0.6);
   const lawn = new Mesh(mergeGeometries([flat(-200, -WALK, -400, 60, -0.02), flat(WALK, 200, -400, 60, -0.02), flat(-WALK, WALK, -400, -73.7, -0.02)]), lawnMat);
   lawn.receiveShadow = true; parts.lawn = lawn;
+  // the same lawn inside the garden walls only, for when the rest of the palace is shown (the texture at one scale)
+  const nearLawn = mergeGeometries([flat(-33.2, -WALK, -73.7, 22, -0.02), flat(WALK, 37, -73.7, 22, -0.02)]); { const p = nearLawn.attributes.position, uv = nearLawn.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 66, p.getZ(i) / 66); }
 
   // ------------------------------------------------------------------ the pool's stonework and fountains (./long-pool.js)
   const LP = longPool(U), o = new Object3D(); parts.cope = LP.mesh; parts.spray = LP.spray;
@@ -239,7 +241,7 @@ export function garden(U, stone) {
   const wingMesh = new Mesh(wings, wingMat); wingMesh.receiveShadow = true; parts.wings = wingMesh;
 
   return {
-    parts,
+    parts, nearLawn,
     setNight(lamp) {
       LM.setNight(lamp); LP.spray.material.uniforms.light.value = 1 - 0.72 * lamp;
       offMat.emissiveIntensity = 0.35 * lamp;

@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the whole grounds in explore mode
+- **Changed:** on the first step into explore mode the rest of the palace is built at its true plan (`site/`): the main
+  palace's 130 m front with its portico, the Karim Khani nook (walk in: vaults, tiled lunettes, basin) and its court, the
+  arcade wall, Shams-ol-Emareh (front, mirror iwan, two towers, clock tower), the east garden with its eight-sided pool,
+  channel, round basin, beds, trees, roses and lamps, the garden walls, and plain blocks of the city beyond. The Badgir,
+  Almas, Abyaz, tent house, Bab-e Ali and north lodging stand as plain volumes. Night light round the new lamps.
+  The opening view does not draw any of it.
+- **Reviewed by:** Codex: unavailable; own check against the photos, day and night, walls and floors tested.
+- **Left:** all interiors but the nook's and the Marble Throne's; the plain volumes; lamps and trees are not surveyed.
+
 ## 2026-12-22: the site map
 - **Changed:** `sitemap.js`: the whole walled ground at its true plan, every building, court, bed, pool and walk, and the
   rooms of the main palace and Shams-ol-Emareh on their floors, from OpenStreetMap and the nomination file's measured

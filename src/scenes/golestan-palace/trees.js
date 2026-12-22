@@ -98,7 +98,7 @@ function clumpGeometry() {
 }
 
 export function trees3d(patchMist = () => {}, U = null) {
-  const uniforms = { uTime: { value: 0 } };
+  const uniforms = { uTime: { value: 0 }, uGloss: { value: 1 } };   // uGloss: the leaves' sheen, off when one walks among them against the sun
   const leafMat = new MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide, roughness: 0.85, metalness: 0 });
   leafMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
@@ -126,7 +126,7 @@ export function trees3d(patchMist = () => {}, U = null) {
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uLampCol; varying vec3 vWq;' + SPILL)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLampCol * uLamp * (0.7 * spill(vWq) + 0.03);');
     }
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+    sh.fragmentShader = 'uniform float uGloss;\n' + sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= uGloss;').replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
   patchMist(leafMat, { key: 'leaf3d' });
   const woodMat = new MeshStandardMaterial({ map: barkTexture(), roughness: 0.95, metalness: 0 });
@@ -152,7 +152,7 @@ export function trees3d(patchMist = () => {}, U = null) {
     for (const t of list) {
       const S = SHAPE[t.kind] || SHAPE.beech, h = t.h, ph = r() * 6.28;
       const C = new Vector3(t.x, t.y + h * S.cy, t.z), rx = S.rx * h * (t.wk || 1), ry = S.ry * h;
-      const wind = [t.y, h, ph];
+      const wind = [t.y, h, ph], n0 = leaves.length, w0 = wood.length;
       const nl = t.kind === 'bush' ? 1 : t.kind === 'poplar' || t.kind === 'pine' ? 3 : 4 + Math.floor(r() * 3);
       const lobes = [];
       for (let k = 0; k < nl; k++) {
@@ -194,7 +194,11 @@ export function trees3d(patchMist = () => {}, U = null) {
         const yl = R(-0.03, 0.05) + hue;
         leaves.push({ p, s: fl ? s * 0.6 : s, q: q.clone(), c: fl ? (pink ? [0.95 * k2, 0.45 * k2, 0.6 * k2] : [0.85 * k2, 0.1 * k2, 0.08 * k2]) : [(t.tint[0] + yl) * k2 * 1.1, t.tint[1] * k2 * 1.1, (t.tint[2] - yl * 0.5) * k2 * 1.05], center: C, wind: [...wind, r()] });
       }
+      if (t.far) { for (let i = n0; i < leaves.length; i++) leaves[i].far = true; for (let i = w0; i < wood.length; i++) wood[i].far = true; }
     }
+    // the backdrop trees (t.far) go last, so that the scene can leave them out (`near` is how many the rest are)
+    const near = { leaves: leaves.filter((l) => !l.far).length, wood: wood.filter((w) => !w.far).length }, farLast = (p, q) => (p.far ? 1 : 0) - (q.far ? 1 : 0);
+    leaves.sort(farLast); wood.sort(farLast);
     // leaves
     const lg = clumpGeometry(), lm = new InstancedMesh(lg, leafMat, leaves.length), o = new Object3D(), col = new Color();
     const cen = new Float32Array(leaves.length * 3), wnd = new Float32Array(leaves.length * 4);
@@ -217,7 +221,7 @@ export function trees3d(patchMist = () => {}, U = null) {
     });
     wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4));
     wm.frustumCulled = false; scene.add(wm);
-    return { leaves: leaves.length, wood: wood.length };
+    return { leaves: leaves.length, wood: wood.length, setFar(on) { lm.count = on ? leaves.length : near.leaves; wm.count = on ? wood.length : near.wood; } };
   }
   return { uniforms, leafMat, woodMat, plant };
 }
