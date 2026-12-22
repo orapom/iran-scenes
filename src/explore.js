@@ -30,13 +30,20 @@ import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, Web
 import { solidsOnGrid, levelOf } from './explore-solids.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
+// Scenes that read the visitor's eye themselves as a frame is drawn, and compare it in update() with the set view the
+// camera then stood at: they still get the set view, as `explore: { updateFrom: 'set' }` asks for.
+const OWN_EYE = new Set(['masjid-al-haram', 'hormuz-island', 'sabalan']);
+
 export function withExplore(def, hook) {
   return { ...def, build(ctx) {
     const r = def.build(ctx);
     if (!r || !r.explore) return r;
     const ctl = explorer(ctx, r.explore);
+    ctl.updateFrom = r.explore.updateFrom ?? (OWN_EYE.has(def.id) ? 'set' : 'visitor');
     const up = r.update;
-    r.update = (t, dt, cam) => { if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
+    // the engine has just put the camera at the set view: while exploring, the scene's update() gets it where the visitor
+    // is (level of detail, near(), shadows that follow); whatever the scene then does to it does not move the visitor
+    r.update = (t, dt, cam) => { if (ctl.updateFrom === 'visitor') ctl.put(cam); if (up) up(t, dt, cam); ctl.update(t, dt, cam); };
     hook.ctl = ctl;
     return r;
   } };
@@ -444,8 +451,14 @@ export function explorer(ctx, cfg) {
     return moved;
   }
 
+  // the camera where the visitor is now (as last drawn); not in the set view, nor on the flight back to it
+  function put(cam) {
+    if (state !== 'on') return;
+    cam.position.copy(pos); cam.quaternion.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')); cam.updateMatrixWorld();
+  }
   function update(t, dt, cam) {
     if (state === 'off') return;
+    put(cam);   // the scene's update() may have moved it
     if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
     if (state === 'leaving') return flyBack(dt, cam);
     enterT += dt;
@@ -521,7 +534,7 @@ export function explorer(ctx, cfg) {
   const onResize = () => { if (state === 'on' && !stick.on) restStick(); };
   addEventListener('resize', onResize);
   requestAnimationFrame(restStick);
-  api.update = update;
+  api.update = update; api.put = put;
   if (cfg.debug) window.__explore = api;
   return api;
 }

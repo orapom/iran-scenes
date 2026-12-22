@@ -123,6 +123,14 @@ return { camera, flock, update, applyColors,
   `terrain: { height: (x, z) => y, blocked: (x, z, h) => bool }` in place of `ground` and `solids`, with `bounds`; no grid is
   made. `levels` may still add gridded floors (a fort's rooms). `fly.speed` (m/s, default 11) suits the size of the place.
   `hormuz-island` is the example.
+- **The camera in `update(t, dt, camera)`** (22 Dec 2026): while exploring it stands where the visitor is (as last drawn)
+  and looks where they look, so level of detail, `near()`, shadows that follow and the like just work; before, it was
+  always at the set view. In the set view and on the flight back to it, it is the set view's camera, as ever. A phone's
+  own framing done there (moving `camera`) does not move the visitor, but do it after everything that reads the camera,
+  and skip it when the camera is far from the set view. A scene that reads the eye itself as the frame is drawn
+  (`onBeforeRender`) keeps working; one that compares that eye with update()'s camera to tell whether anyone is walking
+  asks for the set view with `updateFrom: 'set'` (`masjid-al-haram`, `hormuz-island` and `sabalan` get it without asking).
+  Check: `node tools/check-explore-update.mjs <base url> <out dir> <ids> [--night] [--mobile]`: both ways side by side.
 - **Bounds**: cells outside the polygon count as blocked; flying stays inside them, above the ground, under `fly.maxY`.
 - The grid is built on the first enter (Persepolis: 1600 × 1744 cells, 0.15–0.4 s); nothing is added to start-up.
 - Controls (from `src/explore.js`): drag to look; W A S D or the arrows to walk, Shift faster; wheel, + and − forward

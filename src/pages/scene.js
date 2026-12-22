@@ -103,7 +103,7 @@ async function mountEra(e, first) {
   if (!v) return null;
   if (my !== seq) { v.destroy(); return null; }   // another switch came while this one loaded
   const old = [...live]; live.add(v); view = v;
-  if (debug) window.__view = v;
+  if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; }
   if (!first) {
     // the new canvas fades in on top; then the old one goes, and its WebGL context with it
     for (const o of old) { o.canvas.style.transition = 'opacity .9s ease'; }
