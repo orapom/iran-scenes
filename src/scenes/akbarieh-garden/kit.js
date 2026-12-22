@@ -13,6 +13,11 @@ export function kit(ctx) {
     const m = materials(ctx);
     m.fixture = m.solid('Chandelier glass', 0x7b694a, { emissive: 0xffb447, emissiveIntensity: 0 });
     m.eaveLight = m.solid('Cool roof floodlight glass', 0xb9bbba, { emissive: 0xc7e9ff, emissiveIntensity: 0 });
+    m.gateSteel = m.solid('White gate steel', 0xe8e6e0, { roughness: 0.5 });
+    m.channel = m.solid('Slow water in the channels', 0x2e3a2c, { roughness: 0.12, metalness: 0.1 });
+    // sun-bleached mud brick and beaten earth: the clay, paler and greyer (itto-09)
+    m.mud = m.clay.clone(); m.mud.name = 'Mud-brick garden walls'; m.mud.color.setRGB(1.62, 1.98, 2.55);
+    m.earth = m.soil.clone(); m.earth.name = 'Dusty orchard soil'; m.earth.color.setRGB(1.5, 1.75, 2.1);
     KITS.set(ctx, k = { m, S: null });
     Object.defineProperty(k, 'mirrors', { get() { return shrineShared(ctx, { tile: '#4b5148', floor: '#8c7a66' }); } });
   }

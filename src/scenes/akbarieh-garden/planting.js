@@ -8,7 +8,7 @@ import { Masonry, tubeBetween } from './geometry.js';
 
 // Small box and privet leaves in loose sprays, with gaps, a few yellowed leaves and
 // dry twigs showing through.
-function leafTexture(r) {
+export function leafTexture(r) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
@@ -54,35 +54,30 @@ function leafTexture(r) {
 
 // Pine tufts seen at 30-60 m: a few separate brush clumps of needles at the ends of
 // thin twigs, with plenty of sky between the clumps (img-05, image-search-02).
-function distantNeedles(r) {
+export function distantNeedles(r) {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 256;
+  canvas.width = canvas.height = 512;
   const ctx = canvas.getContext('2d');
-  ctx.lineCap = 'round';
-  const clumps = [];
-  for (let i = 0; i < 7; i++) {
-    const a0 = (i / 7) * Math.PI * 2 + r() * 0.6;
-    const len = 48 + r() * 52;
-    clumps.push([128 + Math.cos(a0) * len, 128 + Math.sin(a0) * len * 0.75, a0, 20 + r() * 14]);
+  // a flat, ragged spray: thin twigs running out both ways, small star-shaped brushes of needles all along them
+  const brushes = [];
+  for (let i = 0; i < 46; i++) {
+    const a = r() * Math.PI * 2, d = r() ** 0.62;
+    brushes.push([256 + Math.cos(a) * d * 205, 268 + Math.sin(a) * d * 128 - (1 - d) * 30, d]);
   }
-  clumps.push([128, 120, -Math.PI / 2, 26]);
-  ctx.strokeStyle = 'rgb(84,70,58)';
-  for (const [x, y] of clumps) {
-    ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.moveTo(128, 136); ctx.quadraticCurveTo((128 + x) / 2, (136 + y) / 2 + 10, x, y); ctx.stroke();
+  ctx.strokeStyle = 'rgb(104,86,70)'; ctx.lineWidth = 2.6;
+  for (let i = 0; i < brushes.length; i += 3) {
+    const [x, y] = brushes[i];
+    ctx.beginPath(); ctx.moveTo(256, 300); ctx.quadraticCurveTo((256 + x) / 2, (300 + y) / 2 + 18, x, y); ctx.stroke();
   }
-  for (const [x, y, a0, size] of clumps) {
-    // Each tuft: needles radiating forward and up from the twig end, darker inside.
-    for (let n = 0; n < 150; n++) {
-      const a = a0 + (r() - 0.5) * 3.4 - 0.5;
-      const l = size * (0.45 + r() * 0.7);
-      const sx = x + (r() - 0.5) * size * 0.5, sy = y + (r() - 0.5) * size * 0.35;
-      const tint = 70 + r() * 110 + (n > 100 ? 40 : 0) | 0;
-      ctx.strokeStyle = `rgb(${tint * 0.84 | 0},${tint},${tint * 0.78 | 0})`;
-      ctx.lineWidth = 0.8 + r() * 0.6;
-      ctx.beginPath(); ctx.moveTo(sx, sy);
-      ctx.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l * 0.8 - l * 0.25);
-      ctx.stroke();
+  brushes.sort((a, b) => a[2] - b[2]);
+  for (const [x, y, d] of brushes) {
+    const size = 34 + r() * 16, lead = Math.atan2(y - 330, x - 256);
+    for (let n = 0; n < 40; n++) {
+      const a = lead + (r() - 0.5) * 4.2, l = size * (0.65 + r() * 0.5), tint = (100 + r() * 62 + d * 26 + (n > 28 ? 26 : 0)) | 0;
+      ctx.strokeStyle = `rgb(${tint * 0.88 | 0},${tint},${tint * 0.76 | 0})`;
+      ctx.lineWidth = 1.5 + r() * 0.7;
+      const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + ex) / 2, (y + ey) / 2 - l * 0.08, ex, ey + l * 0.08); ctx.stroke();
     }
   }
   const map = new CanvasTexture(canvas);
@@ -128,12 +123,14 @@ function crossing() {
   return geometry;
 }
 
-function windMaterial(map, clock, tint, scale) {
+// `soft`: a leaf card is lit by the crown it belongs to, the same from both sides, and its edges are smoothed.
+export function windMaterial(map, clock, tint, scale, soft = false) {
   const material = new MeshStandardMaterial({
     map, color: tint, side: DoubleSide, alphaTest: map ? 0.32 : 0, roughness: 0.94,
   });
   material.onBeforeCompile = shader => {
     shader.uniforms.akbWind = clock;
+    if (soft) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal = normalize(vNormal);');
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nuniform float akbWind;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -145,7 +142,8 @@ function windMaterial(map, clock, tint, scale) {
           transformed.z += sway * position.x * ${(scale * 0.7).toFixed(4)};
         #endif`);
   };
-  material.customProgramCacheKey = () => `akbarieh-wind-${scale}`;
+  material.customProgramCacheKey = () => `akbarieh-wind-${scale}-${soft}`;
+  material.alphaToCoverage = soft;
   return material;
 }
 
@@ -207,7 +205,7 @@ function pine(b, m, r, crowns, x, y, z, height, radius, lean, seed, distant = fa
     const low = j < 0;
     const h = low ? (x < 0 ? 0.417 : 0.367) : 0.6 + 0.37 * j / (branches - 1) + (r() - 0.5) * 0.05;
     const phi = low ? (x > 0 ? 3.89 : -0.79) : j * 2.39996 + phase + (r() - 0.5) * 0.74;
-    const spread = (low ? 0.17 : 0.2 * Math.sin((h - 0.45) * 5.2) ** 0.9) * height * (0.65 + r() * 0.55);
+    const spread = (low ? 0.17 : 0.2 * Math.sin((h - 0.45) * 5.2) ** 0.9) * height * (0.65 + r() * 0.55) * (low || distant ? 1 : 0.42);
     const base = new Vector3(...bole(h));
     const edge = base.clone().add(new Vector3(Math.cos(phi) * spread, low ? 0.31 + r() * 0.68 : (r() - 0.48) * 2,
       Math.sin(phi) * spread));
@@ -258,17 +256,6 @@ function pine(b, m, r, crowns, x, y, z, height, radius, lean, seed, distant = fa
   }
 }
 
-function underplant(points, r, x, y, z, rx, rz, h, tone, n) {
-  for (let j = 0; j < n; j++) {
-    const a = r() * Math.PI * 2;
-    const v = Math.sqrt(r());
-    const py = h * (0.16 + (0.28 + 0.72 * r()) * Math.sqrt(1 - v * v));
-    const size = 0.17 + r() * 0.32;
-    points.push([x + Math.cos(a) * rx * v, y + py, z + Math.sin(a) * rz * v,
-      size * (0.84 + h * 0.31), size, r() * 6.28, tone[Math.floor(r() * tone.length)], (r() - 0.5) * 0.82]);
-  }
-}
-
 function bloomGeometry() {
   const parts = [];
   for (let i = 0; i < 7; i++) {
@@ -294,7 +281,7 @@ function bloomGeometry() {
 // clumps, packed to the brick edge and spilling over it in places, with a few
 // taller stems and leaves of a second plant breaking the outline.
 function bedPlanting(b, m, r, bed, leaves, flowers) {
-  const greens = [0x5f7d40, 0x6c8a47, 0x55723c, 0x77924f, 0x4f6a39];
+  const greens = [0x98bb5e, 0xa8c968, 0x88a955, 0xb6d276, 0x7f9f50];
   const dome = (v) => 0.12 + bed.height * Math.sqrt(Math.max(0, 1 - v * v));
   const n = Math.round(bed.rx * bed.rz * 330);
   for (let j = 0; j < n; j++) {
@@ -306,11 +293,11 @@ function bedPlanting(b, m, r, bed, leaves, flowers) {
   }
   if (bed.flowers) {
     const tones = bed.tones;
-    const count = Math.round(bed.rx * bed.rz * bed.bloom * 1.8);
+    const count = Math.round(bed.rx * bed.rz * bed.bloom * 2.4);
     for (let j = 0; j < count; j++) {
       const a = r() * Math.PI * 2, v = Math.min(1.04, Math.sqrt(r()) * 1.06);
       const lump = 0.85 + 0.3 * Math.sin(a * 5 + bed.x) * Math.cos(a * 3 + bed.z);
-      const w = bed.size * (0.7 + r() * 0.6);
+      const w = bed.size * (0.95 + r() * 0.7);
       flowers.push([bed.x + Math.cos(a) * bed.rx * v, dome(Math.min(v, 1)) * lump + 0.03 + r() * 0.05,
         bed.z + Math.sin(a) * bed.rz * v, w, w, r() * 6.28, tones[Math.floor(r() * tones.length)], (r() - 0.5) * 0.9]);
     }
@@ -374,95 +361,33 @@ function litter(b, m, r) {
   }
 }
 
+// x, z, height, radius, lean
+export const NEAR_TREES = [
+  [-5.37, -2.71, 17.1, 0.36, 0.22], [-7.7, -2.92, 19.7, 0.45, 0.48], [-5.46, 1.82, 18.3, 0.52, -0.72],
+  [-6.48, 5.69, 21.1, 0.53, 0.79], [-5.36, 9.47, 19.5, 0.49, -0.7], [-5.76, 14.31, 21.5, 0.52, 0.52],
+  [5.44, -2.63, 19.1, 0.40, -0.40], [6.38, -2.53, 21.6, 0.43, -0.88], [5.57, 1.14, 19.4, 0.44, 0.28],
+  [5.01, 5.76, 21.5, 0.52, -0.63], [6.23, 9.84, 20.8, 0.59, 0.37], [5.30, 14.0, 22.0, 0.50, 0.75],
+  [-12.19, -2.82, 16.9, 0.42, -0.73], [11.66, -2.37, 18.3, 0.48, 0.23],
+  [-18.04, -4.18, 17.8, 0.42, -1.0], [17.04, -3.68, 16.5, 0.43, -0.25],
+];
+
 let skyClear = () => false;
 const trunks = [];
-export function planting(m, rng, clear) {
+export function planting(m, rng, clear, clock = { value: 0 }) {
   if (clear) skyClear = clear;
   const r = rng(50026);
-  const clock = { value: 0 };
   const group = new Group();
   group.name = 'Pine avenue, box hedges, and courtyard plantings';
   const b = new Masonry(group);
-  const crowns = [], belt = [], hedge = [], fruit = [], flowers = [];
+  const crowns = [], belt = [], flowers = [];
   // Trunks at the lip of the courtyard include the twin on the right and
   // the taller inward-leaning pine on the left seen in the elevated axial photo.
-  const nearTrees = [
-    [-5.37, -2.71, 17.1, 0.36, 0.22], [-7.7, -2.92, 19.7, 0.45, 0.48], [-5.46, 1.82, 18.3, 0.52, -0.72],
-    [-6.48, 5.69, 21.1, 0.53, 0.79], [-5.36, 9.47, 19.5, 0.49, -0.7], [-5.76, 14.31, 21.5, 0.52, 0.52],
-    [5.44, -2.63, 19.1, 0.40, -0.40], [6.38, -2.53, 21.6, 0.43, -0.88], [5.57, 1.14, 19.4, 0.44, 0.28],
-    [5.01, 5.76, 21.5, 0.52, -0.63], [6.23, 9.84, 20.8, 0.59, 0.37], [5.30, 14.0, 22.0, 0.50, 0.75],
-    [-12.19, -2.82, 16.9, 0.42, -0.73], [11.66, -2.37, 18.3, 0.48, 0.23],
-    [-18.04, -4.18, 17.8, 0.42, -1.0], [17.04, -3.68, 16.5, 0.43, -0.25],
-  ];
-  for (const [i, [x, z, h, w, lean]] of nearTrees.entries()) {
-    const framingPine = i === 0 || i === 7;
-    pine(b, m, r, belt, x, APPROACH_Y, z, h, w * 0.83, lean, i, !framingPine, framingPine ? crowns : null);
-  }
-  for (let z = 19; z < 53; z += 5.3) {
-    for (const side of [-1, 1]) pine(b, m, r, belt, side * (4.62 + r()), APPROACH_Y, z + r() * 1.2, 14 + r() * 9, 0.28 + r() * 0.25, r() - 0.5, z, true);
-  }
-  // Behind the roof are the back-court trees and the southern belt visible in
-  // the elevated reference. Their small branch count keeps the silhouette cheap.
-  for (const [center, depth, height] of [[-22, -44, 14.6], [-12, -50, 15.2], [14, -47, 14.4], [25, -54, 15.8]]) {
-    for (let j = 0; j < 2; j++) {
-      pine(b, m, r, belt, center + (r() - 0.5) * 3.6, -0.56, depth - r() * 6.1, height * (1.15 + r() * 0.3),
-        0.19 + r() * 0.19, (r() - 0.5) * 1.7, j, true, null, 1.3);
-    }
-  }
-  const greens = [0x7d885d, 0x8d9765, 0x536849, 0x838c68, 0x637b53];
-  const understory = [0x7f8963, 0x667754, 0x8e9274, 0x737b55, 0x697f61];
-  for (const [i, [x, z, h]] of nearTrees.entries()) {
-    if (i % 3 !== 0) {
-      const off = Math.sign(x) * (0.54 + r() * 0.82);
-      underplant(hedge, r, x + off, APPROACH_Y - 0.02, z + 0.21,
-        0.61 + r() * 0.34, 0.67 + r() * 0.47, 0.35 + r() * 0.38, understory, 17);
-    }
-    // The lower bole carries a few broken or shaded secondary limbs.
-    for (let j = 0; j < 3; j++) {
-      const angle = i * 2.64 + j * 2.13;
-      const y = APPROACH_Y + h * (0.32 + j * 0.098);
-      const len = 0.24 + r() * 0.77;
-      const a = [x, y, z + 0.10];
-      const c = [x + Math.cos(angle) * len, y + 0.30 + r() * 0.44, z + Math.sin(angle) * len];
-      b.add(tubeBetween(new CylinderGeometry(0.009, 0.035, 1, 5), a, c), m.bark, true, 0xb7b0a4);
-    }
-  }
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 33; i++) {
-      const x = side * (4.42 + r() ** 1.25 * 17);
-      const z = -2.87 + r() * 26.48;
-      underplant(hedge, r, x, APPROACH_Y - 0.02, z, 0.45 + r() * 1.25, 0.7 + r() * 0.70,
-        0.22 + 0.61 * r() ** 2, understory, 14);
-    }
-  }
-  for (const side of [-1, 1]) {
-    for (let z = COURT_EDGE + 0.87; z < 28; z += 0.44) {
-      const x = side * (2.89 + 0.07 * Math.sin(z * 0.81) + r() * 0.17);
-      underplant(hedge, r, x, APPROACH_Y, z, 0.89, 0.63, 1.01 + 0.21 * Math.sin(z * 0.59 + side) + r() * 0.19, greens, 21);
-    }
-    for (let x = 4.4; x < 22; x += 0.88) {
-      underplant(hedge, r, x * side, APPROACH_Y, -3.34 + 0.15 * Math.sin(x * 0.53), 0.89, 0.8, 0.57 + r() * 0.25, greens, 32);
-    }
+  for (const i of [0, 7]) {
+    const [x, z, h, w, lean] = NEAR_TREES[i];
+    pine(b, m, r, belt, x, APPROACH_Y, z, h, w * 0.83, lean, i, false, crowns);
   }
   const bedLeaves = [];
   for (const bed of BEDS) bedPlanting(b, m, r, bed, bedLeaves, flowers);
-  for (const side of [-1, 1]) {
-    for (let i = 0; i < 21; i++) {
-      const x = side * (6.95 + 4.7 * (i % 5) + r() * 1.6), z = 0.82 + Math.floor(i / 5) * 5.7 + r() * 2;
-      const h = 1.38 + r() * 2.48;
-      const crownY = APPROACH_Y + h;
-      b.add(tubeBetween(new CylinderGeometry(0.044, 0.105, 1, 7), [x, APPROACH_Y, z], [x + 0.12, crownY, z + 0.06]), m.bark);
-      for (const a of [-1.35, 0.74, 2.8]) {
-        const dx = Math.sin(a + i) * (0.36 + 0.42 * r());
-        const dz = Math.cos(a + i) * (0.31 + 0.37 * r());
-        b.add(tubeBetween(new CylinderGeometry(0.019, 0.047, 1, 5),
-          [x, crownY - 0.66, z], [x + dx, crownY + 0.37, z + dz]), m.bark);
-        underplant(fruit, r, x + dx, crownY - 0.64 + r() * 0.63, z + dz,
-          0.64 + r() * 0.43, 0.63 + r() * 0.37, 0.83, understory, 25);
-      }
-    }
-  }
-
   for (const x of [-1.73, 1.73]) geranium(bedLeaves, flowers, r, x, 0.3, -22.91);
   for (const [x, z] of RIM_POTS) geranium(bedLeaves, flowers, r, x, WATER_LEVEL + 0.2, z);
   litter(b, m, r);
@@ -471,10 +396,10 @@ export function planting(m, rng, clear) {
   const needles = windMaterial(null, clock, 0xe2e7da, 0.085);
   placeFoliage(group, shoot, needles, crowns, true);
   const blades = crossing();
-  placeFoliage(group, blades, windMaterial(distantNeedles(r), clock, 0xdce3d7, 0.046), belt, false);
-  const deciduous = windMaterial(leafTexture(r), clock, 0xe1e7d6, 0.060);
-  placeFoliage(group, blades, deciduous, fruit, false);
-  placeFoliage(group, blades, deciduous, hedge, true);
+  const spray = windMaterial(distantNeedles(r), clock, 0xdce3d7, 0.046, true);
+  spray.alphaTest = 0.36; spray.color.multiplyScalar(1.7);
+  placeFoliage(group, blades, spray, belt, false);
+  const deciduous = windMaterial(leafTexture(r), clock, 0xffffff, 0.060);
   placeFoliage(group, blades, deciduous, bedLeaves, true);
   placeFoliage(group, bloomGeometry(), new MeshStandardMaterial({ roughness: 0.83, side: DoubleSide }), flowers, false);
   // Plants never show in the basin's mirror from this view; keep them out of

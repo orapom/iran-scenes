@@ -9,7 +9,7 @@ export { FRONT };
 const TOP = 10.65;
 const BALCONY = 5.04;
 
-function recess(b, outline, mat, z, depth, backMat, tint = 0xffffff, holes = [], backTint = tint) {
+export function recess(b, outline, mat, z, depth, backMat, tint = 0xffffff, holes = [], backTint = tint) {
   for (let j = 0; j < outline.length; j++) {
     const [a, y] = outline[j], [c, h] = outline[(j + 1) % outline.length];
     const shade = j === 0 ? 0xa89b8f : tint;

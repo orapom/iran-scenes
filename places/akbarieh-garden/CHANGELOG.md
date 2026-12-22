@@ -6,8 +6,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Changed:** the site map (`sitemap.js`, `layout.js`): the walled garden with its plots, the mansion on two floors, the
   buildings beside and behind it, the rear court with its horseshoe pool, the stables and the entrance court, from the
   nomination file's plan and the field-survey plan; unbuilt parts are hatched.
+- **Added:** the garden down to the north gate, walkable at true scale: the avenue with two close rows of old pines a
+  side, clipped hedges and globe lamps; the brick steps, the small square and the middle basin (it mirrors the pines);
+  the cross walks, two water channels, nine plots (pistachio, apricot, plum, jujube, barberry), the mud-brick walls, the
+  north-east corner tower and the white north gate; pines in the rear court. Files: `garden.js`, `garden-ground.js`,
+  `trees.js`, `hedge.js`, `north-gate.js`. Walls, trunks, hedges, basin and gate stop a visitor.
+- **Opening view:** brick from pink to honey-buff with softer relief, smooth lime-washed vaults, fuller and brighter
+  beds, finer needles on the pines over the roof, whole hedges; on the phone the avenue frames the front.
 - **Reviewed by:** Codex: unavailable (usage limit); own check against the photos.
-- **Left:** see the end of the next entry; every hatched area of the site map.
+- **Left:** every hatched area of the site map (the rear court with its horseshoe pool, the entrance court and the west and
+  east ranges, the basin room, the wings' rooms, the stables); the gate and the corner tower have no photo (plan and
+  text only); the plots' crops follow the plan but the trees' spacing is a guess; pine bark is too blocky up close; a
+  clean frame-time measurement (the machine was busy).
 
 ## 2026-12-22: the ceremonial building inside: stairs, gallery, Mirror Hall, domed room
 - **Changed:** the doorway and "ground-floor hall" of the pass before were invented and are gone. In their place, after

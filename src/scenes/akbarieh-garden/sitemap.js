@@ -11,7 +11,7 @@ const area = (id, fa, en, kind, floor, built, poly, more) => ({ id, name: { fa, 
 const at = (x, z, yaw = 0, pitch = 0, lv) => ({ goto: { pos: [x, null, z], yaw, pitch, ...(lv && { level: lv }) } });
 const turned = (cx, cz, a, list) => list.map(([x, z]) => [+(cx + x * Math.cos(a) + z * Math.sin(a)).toFixed(2), +(cz - x * Math.sin(a) + z * Math.cos(a)).toFixed(2)]);
 const CROP = { pistachio: ['پسته', 'Pistachio'], apricot: ['زردآلو', 'Apricot'], plum: ['آلو', 'Plum'], jujube: ['عناب', 'Jujube'], barberry: ['زرشک', 'Barberry'] };
-const GARDEN = false;   // the garden beyond the court is built
+const GARDEN = true;   // the garden beyond the court is built
 const sides = [[-1, 'east', 'شرقی'], [1, 'west', 'غربی']];
 
 export const sitemap = {

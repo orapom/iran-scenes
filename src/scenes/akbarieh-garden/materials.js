@@ -61,9 +61,9 @@ function surface(noise, rng, size, scale, sample) {
 
 // Each brick gets its own firing colour, from pale buff through salmon and rust to
 // a few dark over-fired headers, with worn arrises and a recessed lime joint.
-const KILN = [0xd8b58c, 0xcfa77d, 0xc99a72, 0xd9bc96, 0xbf8c66, 0xb47a58, 0xc8a27f, 0x9c6e52, 0xdcc3a2, 0x8a6249].map(rgb);
+const KILN = [0xdcb887, 0xd6ae7c, 0xcfa26f, 0xdebf93, 0xc79566, 0xbd875a, 0xd2ac7f, 0xaa7a52, 0xe0c59b, 0x9a7048].map(rgb);
 function bricks(herringbone, soft = 0) {
-  const grout = rgb(0xd9cdb6);
+  const grout = rgb(0xd6c4a6);
   return (u, v, { large, fine, grit }) => {
     let x, y, id;
     if (herringbone) {
@@ -93,7 +93,7 @@ function bricks(herringbone, soft = 0) {
     const pick = KILN[Math.floor(id * 9.999)];
     const second = KILN[Math.floor(fract(id * 7.31) * 9.999)];
     const mix = fract(id * 13.7) * 0.35;
-    const mean = [204, 168, 130];
+    const mean = [212, 172, 124];
     const face = [0, 1, 2].map(k => (pick[k] * (1 - mix) + second[k] * mix) * (1 - soft) + mean[k] * soft);
     // Worn, chipped arrises: the face rolls off towards the joint.
     const arris = clamp((edge - width) / 0.12);
@@ -216,6 +216,12 @@ function plain(color, smoothness, stretch = 1) {
   };
 }
 
+// Limewash on gypsum: nearly even, with soft trowel marks and faint yellowing.
+function limewash(u, v, { large, fine, grit }) {
+  const age = clamp((large - 0.5) * 1.6);
+  return [[240 - age * 8, 235 - age * 14, 224 - age * 26], 0.965 + (large - 0.5) * 0.05 + (fine - 0.5) * 0.03 + grit * 0.02, fine * 0.05 + large * 0.12, 0.9];
+}
+
 // Night floodlights at the foot of the front: a warm wash that fades up the wall,
 // stronger in pools in front of each pier. Driven from applyColors.
 export const nightWash = { value: 0 };
@@ -319,14 +325,14 @@ export function materials({ noise2, rng }) {
   const solid = (name, color, extra) => new MeshStandardMaterial({
     name, color, vertexColors: true, roughness: 0.85, ...extra,
   });
-  const relief = { normalScale: new Vector2(1.05, 1.05) };
-  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false), 2.56, 512, relief));
-  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.45), 2.85, 512, relief));
+  const relief = { normalScale: new Vector2(0.8, 0.8) };
+  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false, 0.3), 2.56, 512, relief));
+  const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.55), 2.85, 512, relief));
   const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(0.8, 0.8) }));
   const stone = mapped('Buff limestone coping', plain(0xc6b7a1, 0.81, 0.23), 1.7, 128);
   const liner = mapped('Blue painted plaster at the wet line', plain(0x2a8fc2, 0.73, 0.16), 1.5, 128);
   const path = mapped('Pale walkway flagstone', plain(0xbdb3a3, 0.78, 0.12), 2, 128);
-  const plaster = mapped('Lime-plastered vaults', plain(0xebe7dd, 0.88, 0.06), 2.4, 128);
+  const plaster = mapped('Lime-plastered vaults', limewash, 3.1, 256, { normalScale: new Vector2(0.3, 0.3) });
   const coolVault = plaster.clone();
   const warmVault = plaster.clone();
   const wingVault = plaster.clone();

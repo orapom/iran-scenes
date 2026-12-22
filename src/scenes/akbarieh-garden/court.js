@@ -117,15 +117,15 @@ export function court(m, rng) {
   const a = new Group();
   a.name = 'Cobbled forecourt and basin';
   const b = new Masonry(a);
-  b.box(m.soil, 0, -0.62, 72, 96, 0.39, 213);
+  b.box(m.soil, 0, -0.62, -16.25, 96, 0.39, 36.5);   // to z = 2; the garden's own ground goes on from there (garden-ground.js)
   b.box(m.cobble, 0, -0.17, -20.1, 66, 0.34, 31.1, 0xf2ece4);
-  const pathCenter = (COURT_EDGE + 184) * 0.5;
-  const pathLength = 184 - COURT_EDGE;
+  const pathCenter = (COURT_EDGE + 24) * 0.5;   // on from z = 24: garden-ground.js
+  const pathLength = 24 - COURT_EDGE;
   b.box(m.cobble, 0, APPROACH_Y - 0.09, pathCenter, 4.1, 0.18, pathLength);
   for (const x of [-2.11, 2.11]) b.box(m.brick, x, APPROACH_Y + 0.014, pathCenter, 0.145, 0.19, pathLength, 0xe7d8c9);
 
   const r = rng(6081);
-  for (let z = -3.69; z < 47; z += 0.62) {
+  for (let z = -3.69; z < 23.8; z += 0.62) {
     for (const side of [-1, 1]) {
       const x = side * (0.98 + r() * 0.018);
       b.box(m.path, x, APPROACH_Y + 0.013 + r() * 0.005, z, 0.59 + r() * 0.046, 0.04, 0.602, r() > 0.7 ? 0xbfb6a8 : 0xede3d1);
@@ -225,7 +225,7 @@ export function ridge(scene, m, noise2, fbm) {
   // Keep the ridge's erosion colors in the vertex attribute.
   const ridgeMesh = new Mesh(geo, dust);
   group.add(ridgeMesh);
-  b.box(m.clay, 0, -1.48, -188, 630, 2.1, 620);
+  b.box(m.earth, 0, -1.48, -248, 630, 2.1, 500);
   b.finish(false);
   scene.add(group);
 }

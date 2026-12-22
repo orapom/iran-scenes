@@ -9,6 +9,8 @@ import { nightWash } from './akbarieh-garden/materials.js';
 import { build as buildStairs } from './akbarieh-garden/stairs.js';
 import { build as buildMirrorHall } from './akbarieh-garden/mirror-hall.js';
 import { build as buildDomeRoom } from './akbarieh-garden/dome-room.js';
+import { gardenBeyond } from './akbarieh-garden/garden.js';
+import { level, WALL } from './akbarieh-garden/layout.js';
 import { planting } from './akbarieh-garden/planting.js';
 import { basin } from './akbarieh-garden/water.js';
 import { basinOutline } from './akbarieh-garden/court.js';
@@ -41,11 +43,13 @@ function build(ctx) {
     const along = rel.dot(dir);
     return along > 0 && rel.addScaledVector(dir, -along).length() < pad + along * 0.06;
   });
-  const plants = planting(material, rng, skyClear);
+  const clock = { value: 0 };
+  const plants = planting(material, rng, skyClear, clock);
+  const beyond = gardenBeyond(ctx, material, clock);
   const water = basin();
   // The rooms behind the upper gallery are shown only to a visitor who is near them.
   const stairs = buildStairs(ctx), mirrorHall = buildMirrorHall(ctx), domeRoom = buildDomeRoom(ctx);
-  scene.add(facade, courtyard.group, plants.group, water.mesh, stairs, mirrorHall, domeRoom);
+  scene.add(beyond.group, facade, courtyard.group, plants.group, water.mesh, stairs, mirrorHall, domeRoom);
 
   // Visitors in the court and on the entrance steps, in everyday city dress
   // (lastsecond-07 shows a few people standing and walking in front of the pool).
@@ -99,6 +103,20 @@ function build(ctx) {
     return { lamp, intensity };
   });
 
+  // The sun's shadows and the two real lamps go with a visitor who walks down the garden.
+  const home = lamps.slice(2).map(({ lamp }) => lamp.position.clone()), spot = { z: -15, x: 0 };
+  const follow = (p) => {
+    const away = p.z > 20 || Math.abs(p.x) > 28, x = away ? Math.round(p.x / 10) * 10 : 0, z = away ? Math.round((p.z + 4) / 10) * 10 : -15;
+    if (x !== spot.x || z !== spot.z) {
+      spot.x = x; spot.z = z;
+      const y = away ? level(z) : 0.4;
+      sun.target.position.set(x, y, z); sun.position.set(x - 26, y + 45.6, z + 20);
+      if (sun.castShadow) renderer.shadowMap.needsUpdate = true;
+    }
+    const near = p.z > 20 ? beyond.lamps.slice().sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p)) : home;
+    lamps.slice(2).forEach(({ lamp }, i) => lamp.position.copy(near[i]));
+  };
+
   const at = new Vector3(), m4 = new Matrix4(), zero = new Matrix4().makeScale(0, 0, 0);
   plants.group.traverse(o => {
     if (!o.isInstancedMesh) return;
@@ -133,11 +151,11 @@ function build(ctx) {
   return {
     camera: view,
     explore: {
-      bounds: [[-2.05, 40], [2.05, 40], [2.05, -4.3], [30, -4.3], [30, -31], [-30, -31], [-30, -4.3], [-2.05, -4.3]],
-      ground: [courtyard.group, floors.walk],
-      solids: () => [floors.walls],
-      posts: [...plants.trunks, ...basinPosts, ...bedPosts],
-      eye: 1.6, step: 0.3, head: 2.0, cell: 0.1,
+      bounds: [[-30, -31], [30, -31], [30, -2.6], [WALL.west - 0.3, -2.6], [WALL.west - 0.3, WALL.north], [WALL.east + 0.3, WALL.north], [WALL.east + 0.3, -2.6], [-30, -2.6]],
+      ground: [courtyard.group, floors.walk, beyond.walk],
+      solids: () => [floors.walls, ...beyond.solids],
+      posts: [...plants.trunks, ...beyond.posts, ...basinPosts, ...bedPosts],
+      eye: 1.6, step: 0.3, head: 2.0, cell: 0.125,
       levels: [{ id: 'upper', ground: [floors.walkUp], solids: () => [floors.wallsUp], posts: floors.postsUp, bounds: floors.boundsUp }],
       fly: { maxY: 32, up: 9 },
       debug: /[?&]debug=1/.test(location.search),
@@ -152,6 +170,8 @@ function build(ctx) {
       plants.update(t);
       visitors.update(t, dt, frameCamera);
       const p = eye;   // where the last frame was drawn from: explore mode moves the camera after this hook
+      beyond.update(t, p);
+      follow(p);
       facade.userData.update(t, dt, p);
       const inside = p.y > 1.2 && Math.abs(p.x) < 8 && p.z < FRONT + 1.5 && p.z > FRONT - 15;
       stairs.visible = Math.abs(p.x) < 14 && p.z < FRONT + 32;
@@ -190,6 +210,7 @@ function build(ctx) {
       courtyard.globeMat.emissiveIntensity = lampLevel * 0.91;
       for (const part of [stairs, mirrorHall, domeRoom]) part.userData.applyColors(col, night, sky);
       water.colors(night);
+      beyond.colors(lampLevel, night);
       visitors.applyColors(col, night);
       visitors.setFill(0.5 * lampLevel, 0.42 * lampLevel, 0.32 * lampLevel);
       nightWash.value = lampLevel * 0.95;
