@@ -5,9 +5,16 @@
 // the whole crown leans slowly, each clump flutters on its own. Two instanced draws for all of them (wood, leaves).
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
+  InstancedBufferAttribute, MeshStandardMaterial, Group, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
 } from 'three';
 import { rng } from '../../tex.js';
+import { SPILL } from './materials.js';
+
+export const meta = {
+  id: 'golestan-palace/trees', name: { fa: 'درختان باغ', en: 'Garden trees' }, kind: 'tree', place: 'golestan-palace', made: 'code',
+  size: { w: 14, d: 14, h: 16 }, sources: ['places/golestan-palace/NOTES.md'], budget: { tris: 9000 },
+};
+export function build() { const g = new Group(); trees3d().plant(g, [{ kind: 'chenar', x: 0, y: 0, z: 0, h: 16, tint: [0.25, 0.35, 0.12] }], new Vector3(0.8, 0.58, 0.2).normalize()); return g; }
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
@@ -27,10 +34,10 @@ const SHAPE = {
 function leafTexture() {
   // plane-tree foliage: twigs, then broad five-lobed leaves in clusters with gaps between them, each leaf its own tone
   // (near-white; the instance colour gives the green), a darker vein and a lighter, sunlit upper lobe
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(911);
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(911);
   g.strokeStyle = 'rgba(60,50,38,1)'; g.lineWidth = 2;
   const centres = [];
-  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + r() * 0.6, d = S * (0.16 + r() * 0.2); centres.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d]); }
+  for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28 + r() * 0.6, d = S * (0.14 + r() * 0.24); centres.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d]); }
   centres.push([S / 2, S / 2]);
   for (const [x, y] of centres) { g.beginPath(); g.moveTo(S / 2, S / 2); g.lineTo(x, y); g.stroke(); }
   const leafShape = (len) => {
@@ -43,11 +50,11 @@ function leafTexture() {
     g.closePath();
   };
   for (const [cx, cy] of centres) {
-    const n = 16 + Math.floor(r() * 10);
+    const n = 34 + Math.floor(r() * 16);
     for (let k = 0; k < n; k++) {
-      const a = r() * Math.PI * 2, d = Math.pow(r(), 0.8) * S * 0.13, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+      const a = r() * Math.PI * 2, d = Math.pow(r(), 0.8) * S * 0.12, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
       if (x < 14 || y < 14 || x > S - 14 || y > S - 14) continue;
-      const L = 120 + r() * 135, len = 9 + r() * 7;
+      const L = 120 + r() * 135, len = 10 + r() * 7;
       g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.scale(1, 0.75 + r() * 0.25);
       g.fillStyle = `rgb(${Math.round(L * 0.9)},${Math.round(L)},${Math.round(L * 0.72)})`; leafShape(len); g.fill();
       g.fillStyle = 'rgba(255,255,240,.12)'; g.beginPath(); g.arc(-len * 0.2, -len * 0.25, len * 0.5, 0, 6.28); g.fill();
@@ -90,7 +97,7 @@ function clumpGeometry() {
   g.setAttribute('normal', new Float32BufferAttribute(n, 3)); g.setIndex(idx); return g;
 }
 
-export function trees3d(patchMist = () => {}) {
+export function trees3d(patchMist = () => {}, U = null) {
   const uniforms = { uTime: { value: 0 } };
   const leafMat = new MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide, roughness: 0.85, metalness: 0 });
   leafMat.onBeforeCompile = (sh) => {
@@ -108,8 +115,17 @@ export function trees3d(patchMist = () => {}) {
         vec2 lean = vec2(sin(uTime * 0.9 + aWind.z) * 0.6 + sin(uTime * 2.3 + aWind.z * 3.1) * 0.15, sin(uTime * 0.7 + aWind.z * 1.7) * 0.25);
         mvPosition.xz += lean * hk * hk * aWind.y * 0.012 * gust;
         mvPosition.xyz += vec3(sin(uTime * 3.7 + aWind.w * 40.0), sin(uTime * 4.3 + aWind.w * 23.0) * 0.6, cos(uTime * 3.1 + aWind.w * 31.0)) * 0.05 * hk * gust;
+        #ifdef GP_SPILL
+          vWq = mvPosition.xyz;
+        #endif
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
+    if (U) {   // the lanterns' light on the crowns and hedges at night
+      Object.assign(sh.uniforms, { uLamp: U.uLamp, uLampCol: U.uLampCol });
+      sh.vertexShader = '#define GP_SPILL\nvarying vec3 vWq;\n' + sh.vertexShader;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uLampCol; varying vec3 vWq;' + SPILL)
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * uLampCol * uLamp * (0.7 * spill(vWq) + 0.03);');
+    }
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
   };
   patchMist(leafMat, { key: 'leaf3d' });

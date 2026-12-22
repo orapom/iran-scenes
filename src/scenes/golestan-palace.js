@@ -6,13 +6,14 @@
 // the facade is washed warm from below, the mirror hall glows gold and the lanterns and the facade lie doubled in the
 // still water. Modules live in ./golestan-palace/.
 import { Mesh, BoxGeometry, MeshBasicMaterial, Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, PerspectiveCamera } from 'three';
-import { stoneTextures, noiseTexture } from './golestan-palace/tex.js';
+import { stoneTextures } from './golestan-palace/tex.js';
 import { palace } from './golestan-palace/palace.js';
 import { garden, plants, POOL } from './golestan-palace/garden.js';
 import { pool } from './golestan-palace/water.js';
 import { trees3d } from './golestan-palace/trees.js';
 import { basin } from './golestan-palace/basin.js';
-import { litPatch } from './golestan-palace/palace.js';
+import { litPatch } from './golestan-palace/materials.js';
+import { sharedUniforms } from './golestan-palace/alone.js';
 import { makePeople } from '../lib/people.js';
 
 const CAM = { pos: new Vector3(0, 1.75, 1.2), look: new Vector3(0, 5.2, -74), fov: 46 };
@@ -34,16 +35,12 @@ function build(ctx) {
   // the light: from the right (east), high, only just in front of the facade so it rakes the south-facing tile from
   // the same side as the sun in the frame
   const lightDir = new Vector3(0.8, 0.58, 0.2).normalize();
-  const noise = noiseTexture(256);
-  const U = {
-    uLamp: { value: 0 }, uNight: { value: 0 }, uLampCol: { value: new Color(1.0, 0.7, 0.42) },
-    uSky: { value: new Color() }, uGround: { value: new Color() }, noise,
-  };
+  const U = sharedUniforms(), noise = U.noise;
   const stone = stoneTextures(512);
 
   const P = palace(U, stone); scene.add(P.group);
   const G = garden(U, stone);
-  for (const k of Object.keys(G.parts)) scene.add(G.parts[k]);
+  for (const k of Object.keys(G.parts)) if (k !== 'glow') scene.add(G.parts[k]);
 
   // the oval basin before the iwan's carved base, on the paved crossing past the end of the pool
   const B = basin({ x: 0, z: -71.3, a: 5.6, b: 1.45 }, stone, (m) => litPatch(m, U, 'basin', 0.3)); scene.add(B.mesh);
@@ -57,7 +54,7 @@ function build(ctx) {
   const crowd = makePeople({ points: spots, palette: 'city', seed: 1401, camera: CAM.pos, move: false, still: ctx.STILL, mix: { manteau: 0.42, chador: 0.12, shirt: 0.18, jacket: 0.16, coatW: 0.06, girl: 0.06 } });
   scene.add(crowd.group);
 
-  const T3 = trees3d();
+  const T3 = trees3d(undefined, U);
   const PL = plants();
   T3.plant(scene, PL, lightDir);
 
@@ -71,8 +68,8 @@ function build(ctx) {
 
   const stars = [];
   scene.traverse((o) => { if (o.isPoints && o.geometry.attributes.position.count > 5000) stars.push(o); });
-  stars.push(G.parts.glow);   // the lamps' glow sprites: in the mirror they make dull halos (the globes themselves reflect)
-  const water = pool(renderer, noise, sunDir, { w: POOL.w, l: POOL.z0 - POOL.z1, cx: 0, cz: (POOL.z0 + POOL.z1) / 2, y: POOL.water, step: POOL.step, first: (POOL.z0 - POOL.step / 2) - (POOL.z0 + POOL.z1) / 2 }, (sc) => {
+  stars.push(G.parts.glow, G.parts.spray);   // the lamps' glow sprites: in the mirror they make dull halos (the globes themselves reflect)
+  const water = pool(renderer, noise, sunDir, { w: POOL.w, l: POOL.z0 - POOL.z1, cx: 0, cz: (POOL.z0 + POOL.z1) / 2, y: POOL.water, step: POOL.step, shelf: POOL.shelf, first: (POOL.z0 - POOL.step / 2) - (POOL.z0 + POOL.z1) / 2 }, (sc) => {
     // also keep the sun's wide glare sprites out of the mirror: the disc's reflection lies below the frame, but its halo
     // would whiten the near water
     if (!stars.sprites) stars.sprites = sc.children.filter((o) => o.isSprite);
@@ -93,7 +90,7 @@ function build(ctx) {
   if (/[?&]debug=1/.test(location.search)) window.__golestan = { CAM, buildMs: Math.round(performance.now() - t0), sun, P, G, tris: () => renderer.info.render.triangles };
 
   const C = {
-    sunDay: new Color('#fff0dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#bcd2ea'), gDay: new Color('#8f8a78'), skyNight: new Color('#1f2c46'), gNight: new Color('#0b0c10'),
+    sunDay: new Color('#fff0dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#bcd2ea'), gDay: new Color('#8f8a78'), skyNight: new Color('#26344c'), gNight: new Color('#15140f'),
     haze: new Color(), hazeDay: new Color('#d6dde4'), hazeNight: new Color('#1a2030'), sunCol: new Color(),
   };
   return {
@@ -101,7 +98,7 @@ function build(ctx) {
     // walk the garden: both walks, the lawns under the planes, the crossing, round the basin and up the door stairs;
     // fly in under the eave to the mirror hall and the throne (the hall's own doors are not built yet)
     explore: {
-      bounds: [[-32, 14], [32, 14], [32, -73.7], [L.OPEN, -73.7], [L.OPEN, -83.2], [-L.OPEN, -83.2], [-L.OPEN, -73.7], [-32, -73.7]],
+      bounds: [[-36, 14], [36, 14], [36, -73.7], [L.OPEN, -73.7], [L.OPEN, -83.2], [-L.OPEN, -83.2], [-L.OPEN, -73.7], [-36, -73.7]],
       ground: [G.parts.pave, G.parts.lawn, G.parts.cope, B.mesh, P.steps, walkFloor],
       solids: () => [P.group, G.parts.potsA, G.parts.potsB, G.parts.fence, G.parts.agave],
       posts: [...G.lampSpots.map(([x, z]) => [x, z, 0.25]), ...PL.filter((t) => t.kind !== 'bush').map((t) => [t.x, t.z, Math.max(0.2, t.h * 0.026)])],
@@ -130,7 +127,7 @@ function build(ctx) {
       const { hemi, back, key } = lights;
       sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.2, 0.45, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.35, 0.3, night);
+      hemi.intensity = MathUtils.lerp(1.35, 0.42, night);
       back.intensity = 0; key.intensity = 0;
     },
   };

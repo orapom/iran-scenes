@@ -2,6 +2,62 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the front, the pool and the garden redrawn from close photos
+- **Changed:** the long pool as built: a low narrow coping, a pale stone shelf under the water, the deep turquoise
+  channel, a granite south kerb with the spout stone, eight-sided fountain stubs with a broken spray (`long-pool.js`,
+  `water.js`). The tile front in its own file (`facade.js`) at twice the sharpness: buff brick, mirrored flower fields
+  with acanthus scrolls and roses, the great tiled arch with its oval vent and landscapes, lion roundels, lozenge-net door
+  niches, round vents, a bracketed cornice, and the lower outer wings with square windows. The iwan darker, with lattice
+  windows, tall mirrors, a ceiling of mirrors in wooden bars and a new lattice in the arch (`hall.js`); the summer
+  curtains gone; fluted capitals (`columns.js`); a thin pale canopy. Green lamps with three lanterns and one above
+  (`lamps.js`). Finer leaves, more varied crowns, clipped cones. Night: the lanterns light the paving, hedges and crowns.
+  The building now has a back and ends. Every part has the standard `meta` and builds alone.
+- **Reviewed by:** Codex: unavailable (usage limit); own list of 10 differences against refs3/flickr_f79, f29, refs/m08,
+  m09, m10, m15.
+- **Left:** see the entry above this one, if any; tile scenes are in the right manner, not copies of the real panels.
+
+## 2026-12-22: pass (Codex review of 16 Dec + own review), first explore mode
+
+Reviewed by: Codex (gpt-6.3-astra) review of 16 Dec, points re-checked against the photos (a fresh Codex run on 22 Dec
+hit the usage limit: "Codex: unavailable" for a new review; the next pass must try again); orchestrator's check of
+16 Dec (LATER.md); own side-by-side review with refs3/flickr_f79 (day, same spot), refs3/flickr_f88 (dusk), refs/m09,
+m15, m02, m19 (close).
+
+Changed
+- Pool end: the invented central stair is gone; the iwan's carved base runs unbroken; a new low oval basin with a
+  moulded rim and one jet stands on the paved crossing (`basin.js`); five-step stairs only to the side doors (m09, m15).
+- Iwan: a deep mirror porch with a recessed pointed arch (1.4 m) at the back whose lattice is a few big
+  eight-pointed star-and-cross motifs in mirror strips; tall stained-glass windows either side; finer mirror facets;
+  the lintel as 3 x 16 framed grey-blue panels; a marble hall floor.
+- Marble Throne rebuilt (`throne.js`): deck on 13 carved standing figures, twisted centre post, scrolled back and
+  side panels, statuettes on posts, stepped blocks and a lying lion; veined yellow-marble texture, also on the twisted
+  columns (deeper eight-strand twist, no masonry courses).
+- Wings rebuilt bay by bay: door bays with stairs and tall panels, triple round-headed timber windows on both floors
+  (the lower three under one big tiled arch), narrow bays, square-headed window bays; buff brick between the tile
+  fields; grounds yellow, cream and pale blue (cobalt only in borders); honey-brown sashes; dado carving redrawn.
+- Office block: lower, its top floor a ribbon like the rest, a thin cap, lower grey roof plant.
+- Fountains: thinner fading jets, a ring of broken water at each post, smaller heads.
+- People from src/lib/people.js (city palette) instead of primitive figures.
+- Sky: stars limited for central Tehran; crowns kept out of the two windows where the real-sky engine draws the
+  southern sun and moon (they were hidden behind the right-hand crowns); phone view steps 9 m up the pool.
+- Explore mode (first): walk both walks, the lawns, the crossing, round the basin and up the door stairs; fly in to
+  the mirror hall and the throne. Grid 660 x 992 at 0.1 m, built in ~55 ms on entering.
+
+Frame cost: headless 2560x1600 day 7.9-9.9 ms, night 8.2-8.9 ms when the machine was quieter (load ~50 from other
+workers made later runs 15-30 ms for old and new alike); phone 6.2 ms day; explore views 4.0-4.2 ms (1280x800 x2).
+
+Still missing / differs
+- Inside the wings: the halls behind the doors (Talar-e Ayneh, Talar-e Salam, the museum rooms) are not built; the
+  doors are painted at the backs of their niches. The iwan cannot be walked into (its 1.3 m base, as in reality);
+  flying reaches it.
+- Shams-ol-Emareh, the Karim Khani nook, Talar-e Salam and the other sides of the garden are not built yet.
+- Tile panels are generic haft-rangi, not the real scenes bay by bay; mirror facets are 20 cm hexagons (real ones are
+  a few cm); the ceiling is plain beams and coffers.
+- The tree rows are lower in the upper corners than in f79 (needed so the sun and moon show); trees still read as
+  leaf cards up close; plane bark is pale and similar from tree to tree.
+- The throne's pierced step panels are plain blocks; its figures are lathe-turned, not carved.
+- No true night photo from this spot (the palace closes at dusk); the night lighting is inferred.
+
 ## 2026-12-22: place folder
 - **Changed:** places/golestan-palace/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

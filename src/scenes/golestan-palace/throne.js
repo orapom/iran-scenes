@@ -8,11 +8,13 @@
 // Frame: x across (east +), y up from the hall floor, z toward the garden (+); (0, 0, 0) is the middle of the front edge.
 import { Shape, ExtrudeGeometry, BoxGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, Vector2, Mesh, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { alone } from './alone.js';
+import { litPatch } from './materials.js';
+import { marbleTextures } from './tex.js';
 
 export const meta = {
-  id: 'throne', fa: 'تخت مرمر', en: 'The Marble Throne',
-  about: { fa: 'سکوی مرمر زرد یزد بر پیکره‌های سنگی، با تندیسک‌ها، پشتی و پله‌های مشبک', en: 'Yazd marble platform on carved figures, with statuettes, a scrolled back and pierced step blocks' },
-  sources: ['~/p/iran-scenes-work/golestan-palace/refs/m02.jpg', 'refs/m09.jpg', 'refs/m16.jpg'],
+  id: 'golestan-palace/throne', name: { fa: 'تخت مرمر', en: 'Marble Throne' }, kind: 'statue', place: 'golestan-palace', made: 'code',
+  size: { w: 5.1, d: 3.7, h: 1.9 }, sources: ['places/golestan-palace/NOTES.md'], budget: { tris: 9000 },
 };
 
 const W = 2.5, DEP = 2.5, DECK = 1.0, DT = 0.16;   // half width, depth, height of the deck's underside, deck thickness
@@ -83,3 +85,4 @@ export function throne(marble, patch) {
   const m = new Mesh(geo, mat); m.castShadow = m.receiveShadow = true;
   return m;
 }
+export function build() { return alone((U) => throne(marbleTextures(512), (m) => litPatch(m, U, 'marble'))); }

@@ -3,11 +3,12 @@
 // end of the long pool and the iwan's carved base (refs/m09: from in front, the basin nearly as wide as the iwan's
 // piers; refs/m15: from the side, low and separate from the pool; the UNESCO nomination dossier's plan, pp. 16-17).
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Shape, ShapeGeometry, CylinderGeometry, MeshBasicMaterial, DoubleSide } from 'three';
+import { alone } from './alone.js';
+import { litPatch } from './materials.js';
 
 export const meta = {
-  id: 'basin', fa: 'حوض بیضی جلوی تخت مرمر', en: 'The oval basin before the Marble Throne',
-  about: { fa: 'حوض کم‌عمق بیضی با لبهٔ سنگی و یک فواره', en: 'Low oval basin with a moulded stone rim and one jet' },
-  sources: ['refs/m09.jpg', 'refs/m15.jpg', 'https://whc.unesco.org/uploads/nominations/1422.pdf#page=61'],
+  id: 'golestan-palace/basin', name: { fa: 'حوض بیضی جلوی تخت مرمر', en: 'Oval basin before the Marble Throne' }, kind: 'water', place: 'golestan-palace', made: 'code',
+  size: { w: 12, d: 3.7, h: 0.4 }, sources: ['places/golestan-palace/NOTES.md'], budget: { tris: 3000 },
 };
 
 // a ring swept round an ellipse: profile = [[offset out from the ellipse, y], ...] from the inside face to the outside
@@ -47,3 +48,4 @@ export function basin({ x = 0, z, a = 5.6, b = 1.5 }, stoneTex, patch) {
   jet.userData.noCollide = true; m.add(jet);
   return { mesh: m, jetMat, waterMat: water.material, rimGeo: rim };
 }
+export function build() { return alone((U, stone) => basin({ z: 0 }, stone, (m) => litPatch(m, U, 'basin', 0.3)).mesh); }
