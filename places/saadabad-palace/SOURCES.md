@@ -1133,6 +1133,13 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | white-palace/white-palace-275.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | north alcove, north-east corner: the open end door into the small reception hall (its door to the great waiting hall seen inside), a sconce, the great waiting hall's door in the east side (video still at 3:22) | 2026-12-22 |
 | white-palace/white-palace-276.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | north alcove, north-west corner: the door into the office in the west side beside the end wall (video still at 3:24) | 2026-12-22 |
 | white-palace/white-palace-277.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | service corridor west of the north alcove: cream walls with a panelled dado, chequered marble floor, the office's second door on the right (video still at 3:38) | 2026-12-22 |
+| white-palace/white-palace-278.jpg | https://www.aparat.com/v/Hor14 | unknown | unknown (video still, reference only) | state dining hall, south and west walls: sage door, landscape of ruins over a console, opening to the upper hall, corner mirror, great landscape (video still at 9:00) | 2026-12-22 |
+| white-palace/white-palace-279.jpg | https://www.aparat.com/v/Hor14 | unknown | unknown (video still, reference only) | the same, from a little higher (video still at 9:03) | 2026-12-22 |
+| white-palace/white-palace-280.jpg | https://www.aparat.com/v/Hor14 | unknown | unknown (video still, reference only) | state dining hall from its opening: cloth tables on the parquet, carpet, consoles and showcases between the north windows (video still at 9:12) | 2026-12-22 |
+| white-palace/white-palace-281.jpg | https://www.aparat.com/v/Hor14 | unknown | unknown (video still, reference only) | state dining hall: table of silver, console with bowl and urns, chairs under the windows (video still at 9:44) | 2026-12-22 |
+| white-palace/white-palace-282.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | state dining hall: west wall and north-west corner, marble shelf, armchairs, mirror (video still at 5:44) | 2026-12-22 |
+| white-palace/white-palace-283.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | state dining hall from its opening: three cloth tables, north windows (video still at 5:50) | 2026-12-22 |
+| white-palace/white-palace-284.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | state dining hall: north windows, laid table on the carpet (video still at 5:52) | 2026-12-22 |
 
 ## Other sources
 | Source | URL | What it gave |

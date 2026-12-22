@@ -1,7 +1,7 @@
 // The upper hall («سرسرای دوم»): a square of 16.4 m over the entrance hall, its walls set out in tall cream fields between white mouldings and bands of
 // pale sage, on a panelled dado and a skirting of honey marble (white-palace-048, 099, 100, 126, 170, 240, 242). Every wall is laid out alike about its own middle: a
 // broad field (or an opening), a pair of narrow ones, the field over a door or a mirror, the pair of strips under the beam's capital, the
-// corner field (measured on the west wall in 170). Openings: south to the family sitting hall, east to the ceremonies hall, one of the two doors to the stair.
+// corner field (measured on the west wall in 170). Openings: south to the family sitting hall, north to the state dining hall, east to the ceremonies hall, one of the two doors to the stair.
 import { wallAt } from '../../geo.js';
 import { Room } from '../soup.js';
 import { UP as R, DOORS_UP } from '../plan.js';
@@ -27,7 +27,7 @@ export function shell(M) {
     const list = [[-mid, mid], ...F.flatMap(([a, b]) => [[a, b], [-b, -a]])].filter(([a, b]) => !holes.some((h) => h[0] - 0.2 < a && h[1] + 0.2 > b && h[2] > 9)); for (const [a, b] of list) { const h = holes.find((q) => q[0] - 0.17 < b && q[1] + 0.17 > a), lo = h ? h[2] + 0.26 : 0; if (h) { field(at, a, b, lo, R.top - 0.1); if (a < h[0] - 0.3) field(at, a, h[0] - 0.24, DADO + 0.1, h[2] + 0.12); if (b > h[1] + 0.3) field(at, h[1] + 0.24, b, DADO + 0.1, h[2] + 0.12); } else { field(at, a, b, DADO + 0.1, R.top - 0.1); field(at, a, b, SKIRT + 0.08, DADO - 0.12); } }
     // the dado's rail and the marble skirting, broken at the openings
     let a = -side.h; for (const h of [...holes].sort((q, t) => q[0] - t[0]).concat([[side.h + 0.17, 0, 0]])) { const b = h[0] - 0.17; if (b > a) { s.paint(WHITE); s.slab(at, a, b, DADO - 0.05, DADO, 0, 0.04); s.slab(at, a, b, DADO, DADO + 0.045, 0, 0.022); m.paint(0xffffff); m.slab(at, a, b, 0, SKIRT, 0, 0.03); m.slab(at, a, b, SKIRT, SKIRT + 0.025, 0, 0.018); } a = h[1] + 0.17; } };
-  const S = DOORS_UP.stair, Fd = DOORS_UP.family, C = DOORS_UP.ceremonies, q = R.corner, su = W.W.U(S.c), hole = (u, w, h) => [u - w / 2, u + w / 2, h];
+  const S = DOORS_UP.stair, Fd = DOORS_UP.family, C = DOORS_UP.ceremonies, Dn = DOORS_UP.dining, q = R.corner, su = W.W.U(S.c), hole = (u, w, h) => [u - w / 2, u + w / 2, h];
   wall(W.W, [hole(su, S.w, S.h), hole(-su, S.w, S.h)], 1.26); wall(W.E, [hole(0, C.w, C.h)], 1.26); wall(W.S, [hole(0, Fd.w, Fd.h), hole(q.u, q.w, q.h), hole(-q.u, q.w, q.h)], 1.26); wall(W.N, [hole(0, Fd.w, Fd.h), hole(q.u, q.w, q.h), hole(-q.u, q.w, q.h)], 1.26);
   // the doors: the stair's two (one stands open, its leaves turned into the hall as in 126), the corner ones, the dining hall's
   const open = (k) => (su < 0) === (k < 0), at = (u) => shift(W.W.at, u); for (const k of [-1, 1]) tealDoor(s, l, at(k * Math.abs(su)), S.w, S.h, { closed: open(k) ? [] : [0, 1], deep: 0.12, n: 6 });
@@ -35,9 +35,8 @@ export function shell(M) {
   // the reveal of the open door through to the gallery
   { const T2 = S.b - S.a, a2 = S.w / 2, A = at(su); s.paint(WHITE); s.quad(A(a2, S.h - 0.53, -0.18), A(-a2, S.h - 0.53, -0.18), A(-a2, S.h, -0.18), A(a2, S.h, -0.18)); s.ao = 0.8; for (const k of [-1, 1]) s.quad(A(k * a2, 0, k > 0 ? 0 : -T2), A(k * a2, 0, k > 0 ? -T2 : 0), A(k * a2, S.h, k > 0 ? -T2 : 0), A(k * a2, S.h, k > 0 ? 0 : -T2)); s.quad(A(-a2, S.h, -T2), A(a2, S.h, -T2), A(a2, S.h, 0), A(-a2, S.h, 0)); s.ao = 1; }
   for (const sd of [W.N, W.S]) for (const k of [-1, 1]) tealDoor(s, l, shift(sd.at, k * q.u), q.w, q.h, { deep: 0.16, n: 6, over: 0.46, leaves: 1, closed: [0] });
-  tealDoor(s, l, W.N.at, Fd.w, Fd.h, { deep: 0.3, over: 0, n: 6 });
-  // the two wide openings: teal jambs, the leaves folded back in them (048, 099)
-  for (const [sd, D, to] of [[W.S, Fd, Fd.b - Fd.a], [W.E, C, C.b - C.a]]) { tealDoor(s, l, sd.at, D.w, D.h, { over: 0, closed: [], deep: 0.02 }); const a2 = D.w / 2, A = sd.at; s.ao = 0.85; for (const k of [-1, 1]) { s.paint(0x1d4a50); s.quad(A(k * a2, 0, k > 0 ? 0 : -to), A(k * a2, 0, k > 0 ? -to : 0), A(k * a2, D.h, k > 0 ? -to : 0), A(k * a2, D.h, k > 0 ? 0 : -to)); } s.paint(0xbfc0b2); s.quad(A(-a2, D.h, -to), A(a2, D.h, -to), A(a2, D.h, 0), A(-a2, D.h, 0)); s.ao = 1; f.paint(0xffffff); f.quad(A(-a2, 0.001, 0), A(a2, 0.001, 0), A(a2, 0.001, -to), A(-a2, 0.001, -to)); }
+  // the three wide openings: teal jambs, the leaves folded back in them (048, 099)
+  for (const [sd, D, to] of [[W.S, Fd, Fd.b - Fd.a], [W.E, C, C.b - C.a], [W.N, Dn, (Dn.b - Dn.a) / 2]]) { tealDoor(s, l, sd.at, D.w, D.h, { over: 0, closed: [], deep: 0.02 }); const a2 = D.w / 2, A = sd.at; s.ao = 0.85; for (const k of [-1, 1]) { s.paint(0x1d4a50); s.quad(A(k * a2, 0, k > 0 ? 0 : -to), A(k * a2, 0, k > 0 ? -to : 0), A(k * a2, D.h, k > 0 ? -to : 0), A(k * a2, D.h, k > 0 ? 0 : -to)); } s.paint(0xbfc0b2); s.quad(A(-a2, D.h, -to), A(a2, D.h, -to), A(a2, D.h, 0), A(-a2, D.h, 0)); s.ao = 1; f.paint(0xffffff); f.quad(A(-a2, 0.001, 0), A(a2, 0.001, 0), A(a2, 0.001, -to), A(-a2, 0.001, -to)); }
   // the gallery's threshold, the floor
   f.paint(0xffffff); f.quad([S.a, 0.001, S.c + S.w / 2], [S.b, 0.001, S.c + S.w / 2], [S.b, 0.001, S.c - S.w / 2], [S.a, 0.001, S.c - S.w / 2]); f.quad([R.x0, 0, R.z1], [R.x1, 0, R.z1], [R.x1, 0, R.z0], [R.x0, 0, R.z0], [[R.x0, R.z1], [R.x1, R.z1], [R.x1, R.z0], [R.x0, R.z0]]);
   // the radiators' lattices in the corner bays (170, 243), a small capital of leaves over each pilaster strip

@@ -102,7 +102,7 @@ the satellite. The Fine Arts Museum stands outside the outline OSM draws, across
 ### White Palace rooms
 
 Heights and carpets are from the museum's panels (A). No room size is published; a carpet's area is the least the
-room can be. The first floor's three solved rooms are under [White Palace first floor](#white-palace-first-floor); 036, 151 and 156 are still to be solved.
+room can be. The first floor's four solved rooms are under [White Palace first floor](#white-palace-first-floor); 151 and 156 are still to be solved.
 
 **The middle of the ground floor, solved in pass 3** (`src/scenes/saadabad-palace/white-palace/rooms/plan.js`):
 
@@ -164,11 +164,15 @@ Solved in pass 5 (`rooms/plan.js`: `UP`, `FAM`, `CER`, `DOORS_UP`), heights from
 | Upper hall, how | 170, 100, 099 and 048 in one solution (1.8-2.9 px rms on 1,500 px); the scale from the columns, taken to stand over the hall's below | C | as named |
 | Upper hall | half sides 8.28 ± 0.10 and 8.04 ± 0.11 m; cornice 6.32 ± 0.08 m, column tops 6.64 ± 0.06 m | C | the same |
 | its well | opening ±3.87 x ±3.8 m; canvases from 6.7 to 10.07 ± 0.13 m; windows 10.36 to 11.41 ± 0.15 m, 2.55 m apart; ceiling 11.76 ± 0.18 m (the panel's hall is ~12 m high) | C / A | the same |
-| its doors | to the stair at ±2.68-2.85 m, 1.7 x 3.4 m; two wide openings 2.92 x 3.2 m (family hall) and 2.94 x 3.35 m (ceremonies hall); corner doors at ±6.48 m | C | the same |
+| its doors | to the stair at ±2.68-2.85 m, 1.7 x 3.4 m; three wide openings, 2.92 x 3.2 m (family hall; the state dining hall's taken as the same) and 2.94 x 3.35 m (ceremonies hall); corner doors at ±6.48 m | C | the same |
 | Lantern, inside and out | the inside puts its windows at 17.0-18.0 m over the site's zero, the outside solution at 18.8-20.0: 1.7 m apart, **not resolved**; the outside is left as it was | D | 099; 166, 118 |
 | Family sitting hall | its three windows are the loggia's upper doors (3.044 m apart: the scale); 8.36 ± 0.08 m wide, cornice at 5.24 ± 0.06 m; hearth's middle at z = 9.20 ± 0.10, door in the west wall at z = 11.23 ± 0.10, 1.80 x 3.54 m | C | 089 and 086 (2.5 px each), 172 (7.5 px) |
 | its cameras | must have stood in the doorway (no jamb is in the frame), so they were held to z ≈ 2.4; left free, the solution set them 1-3 m back and gave the hearth at 8.08 and the door at 10.71 | – | the same |
 | Ceremonies hall | from the hall's east side to the portico front: west wall x = 7.3 (7.30 ± 0.31 free, 7.69 ± 0.25 with camera 125 held inside the room), half length 8.11 ± 0.13 m, cornice 6.17-6.39 ± 0.17 m; door bays at x ≈ 14.25, doors ~1.6 x 3.45 m; windows 4.83 ± 0.05 m apart; three lamps 3.75 m apart, 2.8 m clear | C / D | 125 (7.9 px); 018, a strip of ~232°, ~2-3 px on most points, two left out as misread |
+| State dining hall | 24.3 x 12.1 m: south wall z = -14.85 ± 0.12, west wall x = -6.94 ± 0.09, against the known north (z -26.95) and east (x 17.35) window walls; cornice from 6.13 ± 0.05 m, frieze rail 5.18 ± 0.04 m, ceiling ~7.15 m (7.0-7.3); eight north windows and four east ones over the ground floor's | C (ceiling D) | 036 (2.7-3.5 px rms), 124 (4.9-6.8), 177 (5.4), 162 (7.2), 114 (9.0, its camera drifts outside: little weight) |
+| its area | ~294 m² solved, 220 m² published: a conflict, not settled. The windows' known spacing carries the length; the carpet (10.2 m between its solved edges, so 14.2 m for the panel's 145 m²) ends where 124 and 162 show bare floor | C against A | the same; sadmu/183; 191 |
+| its west and south walls | great landscape 5.3 x 3.85 m, its middle at z -20.9; marble shelf 3.0 m, top 0.88 m; corner mirrors ~1.9-2.3 m wide; south wall: opening on the hall's axis, landscapes 2.85 m wide at x 1.2 and 9.2, doors 1.7 x 3.4 m at 3.9 and 14.25 (the backs of the upper hall's and ceremonies hall's closed doors) | C (± 0.3 m) | 124, 036; 278, 279 |
+| its lamps and tables | chandeliers 8.1 m apart, 2.1 m across, foot ~2.7 m above the floor (2.4 in 162, 3.0 in 177); laid tables 2.1 m, cloth ones ~1.75 m; chair sizes assumed (seat 0.46, back 0.88 m) | C / D | 036, 124, 162, 177 |
 | Carpets | 64, 48 and 143 m² by the panels; laid here 9.45 x 6.8, 8.4 x 6.5 and 12.4 x 11.6 m | A / C | panels; 170, 089, 127 |
 | Canvases | four scenes: an archer and a rider on a black horse; a king in rose on a white horse after onagers; a horseman and a white elephant; an archer on horseback and a lion | A (seen) | 048, 099, 100, 126 |
 

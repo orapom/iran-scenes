@@ -9,14 +9,15 @@ export const meta = {
   sources: ['places/saadabad-palace/refs/white-palace (028, 063, 095, 096, 142, 143, 145, 178)'], budget: { tris: 2600 },
 };
 // at the wall's face over the window's middle, looking along +z. w: half the dressed width, top: the head, tie: the height of the cords,
-// m: the material, hex: its tint, pel: { h, wave: [u 0..1 from the middle -> 0..1 of h2], h2, trim }, swag: true for the draped head
-export function curtain(B, { w = 1.1, top = 5.3, tie = 1.35, m = 'curtain', hex = 0xb9a672, open = 0.02, pel = null, swag = null, trim = 0xa58f55, gather = 0.3, pm = null, cord = true }) {
-  const at = (u, v, d) => [u, v, d], C = B[m]; B.glow.paint(0xffffff); B.glow.wash = 3.0; B.glow.quad([-w + 0.27, 0.02, 0.09], [w - 0.27, 0.02, 0.09], [w - 0.27, top - 0.05, 0.09], [-w + 0.27, top - 0.05, 0.09], [[-w, 0], [w, 0], [w, top], [-w, top]]);
+// m: the material, hex: its tint, pel: { h, wave: [u 0..1 from the middle -> 0..1 of h2], h2, trim }, swag: true for the draped head; headOnly: the head without curtains (over a mirror)
+export function curtain(B, { w = 1.1, top = 5.3, tie = 1.35, m = 'curtain', hex = 0xb9a672, open = 0.02, pel = null, swag = null, trim = 0xa58f55, gather = 0.3, pm = null, cord = true, headOnly = false }) {
+  const at = (u, v, d) => [u, v, d], C = B[m]; if (headOnly) cord = false; else {
+  B.glow.paint(0xffffff); B.glow.wash = 3.0; B.glow.quad([-w + 0.27, 0.02, 0.09], [w - 0.27, 0.02, 0.09], [w - 0.27, top - 0.05, 0.09], [-w + 0.27, top - 0.05, 0.09], [[-w, 0], [w, 0], [w, top], [-w, top]]);
   C.paint(hex); const NU = 14, NV = 16, inner = (v) => { if (v < tie) return w - gather - 0.10 * (1 - v / tie) ** 0.6 * 1; const t = (v - tie) / (top - tie); return (w - gather) + (open - (w - gather)) * (1 - (1 - t) ** 1.9); };   // the inner edge falls in a long curve to the cord
   for (const s of [-1, 1]) for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) {
     const vAt = (q) => { const t = q / NV; return 0.02 + (top - 0.02) * t; }, P = (a, q) => { const v = vAt(q), e = inner(v), t = a / NU, near = Math.exp(-(((v - tie) / 0.35) ** 2)), u = s * (w - (w - e) * t), amp = 0.045 * (1 - 0.55 * near), sag = v > tie ? (1 - (v - tie) / (top - tie)) * 0.35 * t : 0; return { p: at(u, Math.max(0.02, v - sag * 0.0), 0.20 + amp * Math.sin(t * 34 + (s > 0 ? 0 : 1.3)) + 0.03 * near), t: [t * 1.05 + (s > 0 ? 0 : 7.3), v] }; };
     const [a, b, c, d] = s > 0 ? [P(i + 1, j), P(i, j), P(i, j + 1), P(i + 1, j + 1)] : [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]; C.ao = 0.9; C.quad(a.p, b.p, c.p, d.p, [a.t, b.t, c.t, d.t], [0, 0, 1]); }
-  C.ao = 1;
+  C.ao = 1; }
   // cord and tassel
   const g = B.gilt; for (const s of cord ? [-1, 1] : []) { B.cloth.paint(trim); B.cloth.tube([[s * (w + 0.02), tie + 0.16, 0.05], [s * (w - 0.1), tie + 0.02, 0.27], [s * (w - gather - 0.02), tie + 0.05, 0.28], [s * (w - gather - 0.05), tie + 0.1, 0.16]], 0.016, 5); B.cloth.lathe(s * (w - 0.06), 0.3, [[0.034, tie - 0.42], [0.028, tie - 0.22], [0.012, tie - 0.19], [0.026, tie - 0.15], [0.01, tie - 0.1], [0.008, tie + 0.02]], 7); g.paint(0xa8843c).lathe(s * (w + 0.03), 0.03, [[0, tie + 0.12], [0.03, tie + 0.16], [0, tie + 0.2]], 8); }
   if (pel) { const K = B[pm || m], D = 0.34, W = w + 0.08, n = 48, lo = (u) => top - pel.h - pel.h2 * pel.wave(Math.min(1, Math.abs(u) / W)); K.paint(hex); K.ao = 0.95;

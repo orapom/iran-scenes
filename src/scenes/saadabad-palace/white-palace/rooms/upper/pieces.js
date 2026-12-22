@@ -1,6 +1,6 @@
 // Where the furniture of the first floor's rooms stands: [what, x, z, turn, half size along x, along z]; read by the rooms, which draw it, and by ../../interior.js, which keeps
 // the walker off it. The upper hall from 170 and 126 through the solved cameras (+-0.3 m by the walls, +-0.5 m on the carpet).
-import { UP as R, AX, FAM as F, CER as C } from '../plan.js';
+import { UP as R, AX, FAM as F, CER as C, DIN as D } from '../plan.js';
 import { ZC } from '../../plan.js';
 const Pi = Math.PI, E = Pi / 2, W = -Pi / 2, both = (f) => [-1, 1].flatMap((k) => f(k));       // k = +1: the south side
 export const HALL_PIECES = [
@@ -23,4 +23,15 @@ export const CEREMONY_PIECES = [
     ['chest', 9.7, k > 0 ? C.z1 : C.z0, k > 0 ? Pi : 0, 0.75, 0.55], ['lamptable', C.doorC - 2.2, ZC + k * 7.85, 0, 0.3, 0.3], ['lamptable', C.doorC + 2.2, ZC + k * 7.85, 0, 0.3, 0.3], ['case', 17.7, k > 0 ? C.z1 : C.z0, k > 0 ? Pi : 0, 0.68, 0.45],
     ['osofa', 18.9, ZC + k * 4.7, W, 0.42, 0.8], ['otable', 17.4, ZC + k * 4.7, 0, 0.36, 0.62], ...[[-1.25, 0.15], [1.25, Pi - 0.15]].map(([d, t]) => ['ochair', 17.45, ZC + k * 4.7 + d, t, 0.32, 0.32]), ['ochair', 16.1, ZC + k * 5.2, E, 0.32, 0.32], ['ochair', 16.1, ZC + k * 4.2, E, 0.32, 0.32],
     ['vit', C.x1, ZC + k * 2.55, W, 0.38, 0.32], ['corner', C.x1, ZC + k * 7.4, W, 0.5, 0.62], ...[2.75, 3.4, 4.05, 4.7, 5.35, 6.0, 6.65].map((d) => ['pale', C.x0 + 0.36, ZC + k * d, E, 0.3, 0.3])]),
+];
+// the state dining hall, from 124, 162 and the walk-through (which agree): three laid tables on the axis, cloth ones on the bare parquet at both ends, consoles and showcases by
+// turns between the north windows, chairs in rows under them and beside the marble shelf (its three have arms, 225), sofas before the east windows. The tables' half sizes take in their chairs.
+const pier = (i) => (D.winN[i] + D.winN[i + 1]) / 2, NZ = D.z0 + 0.52;
+export const DINING_PIECES = [
+  ['red', 0.7, D.axis, 0, 1.45, 1.45], ['green', 6.0, D.axis, 0, 1.45, 1.45], ['storm', 11.0, D.axis, 0, 1.45, 1.45],
+  ['china', -4.4, -18.2, 0, 1.3, 1.3], ['china', -4.75, -21.6, 0, 1.3, 1.3], ['silver', -3.95, -24.75, 0, 0.98, 0.98], ['cloth', 14.7, -23.9, 0, 0.98, 0.98], ['cloth', 14.7, -18.1, 0, 0.98, 0.98],
+  ...[0, 1, 2, 3, 4, 5].map((i) => [i % 2 ? 'case' : 'console', pier(i), D.z0, 0, i % 2 ? 0.52 : 0.76, 0.46]), ['secretaire', pier(6), D.z0, 0, 0.46, 0.5],
+  ...[0, 1, 2, 3, 4, 5].flatMap((i) => [-0.56, 0, 0.56].map((d) => ['chair', D.winN[i] + d, NZ + 0.1, 0, 0.27, 0.3])),
+  ['shelf', D.x0, D.axis, E, 0.55, 1.52], ...[-17.95, -17.35, -16.75].map((z) => ['armchair', D.x0 + 0.45, z, E, 0.3, 0.3]), ...[-23.2, -23.8].map((z) => ['armchair', D.x0 + 0.45, z, E, 0.3, 0.3]),
+  ['ledge', 1.2, D.z1, Pi, 0.9, 0.46], ['ledge', 9.2, D.z1, Pi, 0.9, 0.46], ['sofa', 6.3, D.z1 - 0.55, Pi, 1.12, 0.46], ['low', 6.3, D.z1 - 1.6, 0, 0.5, 0.27], ['sofa', D.x1 - 0.95, -22.58, W, 0.46, 1.12], ['sofa', D.x1 - 0.95, -19.5, W, 0.46, 1.12],
 ];

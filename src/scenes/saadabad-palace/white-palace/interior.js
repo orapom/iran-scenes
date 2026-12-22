@@ -7,10 +7,10 @@
 import { MeshBasicMaterial, Vector3 } from 'three';
 import { placed, toLocal, toSite, FLOOR_Y, ZC, PORCH_BACK } from './plan.js';
 import { materials } from './stone.js';
-import { H, HX, ALC, V, ST, RISE, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, DOORS, AX, UP, FAM, CER, DOORS_UP } from './rooms/plan.js';
+import { H, HX, ALC, V, ST, RISE, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, DOORS, AX, UP, FAM, CER, DIN, DOORS_UP } from './rooms/plan.js';
 import { GREAT_PIECES, RECEP_PIECES, OFFICE_PIECES, WAIT_PIECES } from './rooms/pieces-rooms.js';
 import { PIECES } from './rooms/pieces.js';
-import { HALL_PIECES, FAMILY_PIECES, CEREMONY_PIECES } from './rooms/upper/pieces.js';
+import { HALL_PIECES, FAMILY_PIECES, CEREMONY_PIECES, DINING_PIECES } from './rooms/upper/pieces.js';
 import { Soup } from './geo.js';
 
 export const meta = {
@@ -26,9 +26,9 @@ export const BOUNDS = [[21.2, RECEP.z0 - 0.6], [21.2, WAIT.z1 + 0.5], [ST.x0 - 0
 const BOX = { great: GREAT, recep: RECEP, office: OFFICE, wait: WAIT }, inBox = (R, x, z, m = 0.35) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
 export const roomAt = (x, z, y) => (y > -0.5 && y < 6.2 ? Object.keys(BOX).find((k) => inBox(BOX[k], x, z)) || null : null);
 // ... and on the first floor: UPROOMS lists what is built there (id: its box, its furniture)
-const UPROOMS = { hall: [UP, HALL_PIECES], family: [FAM, FAMILY_PIECES], ceremonies: [CER, CEREMONY_PIECES] }, UPTOP = { hall: UP.well.ceil };
+const UPROOMS = { hall: [UP, HALL_PIECES], family: [FAM, FAMILY_PIECES], ceremonies: [CER, CEREMONY_PIECES], dining: [DIN, DINING_PIECES] }, UPTOP = { hall: UP.well.ceil };
 export const upAt = (x, z, y) => (y > GAL_Y - 0.4 ? Object.keys(UPROOMS).find((k) => inBox(UPROOMS[k][0], x, z) && y < GAL_Y + (UPTOP[k] || UPROOMS[k][0].ceil)) || null : null);
-const SEENUP = { hall: ['hall', 'family', 'ceremonies'], family: ['family', 'hall'], ceremonies: ['ceremonies', 'hall'] };
+const SEENUP = { hall: ['hall', 'family', 'ceremonies', 'dining'], dining: ['dining', 'hall'], family: ['family', 'hall'], ceremonies: ['ceremonies', 'hall'] };
 const SEEN = { great: ['great', 'recep', 'office'], recep: ['recep', 'great', 'office', 'wait'], office: ['office', 'recep', 'great'], wait: ['wait', 'recep'] };
 
 function walk(pieces) {
@@ -56,7 +56,7 @@ function walk(pieces) {
   wall(wu, [GAL_X + 0.1, ZC - ST.w - 0.13], [GAL_X + 0.1, ZC + ST.w + 0.13], GAL_Y, GAL_Y + 3); 
   // the first floor's rooms: floors, walls open at the doors that lead to a built room, columns, furniture
   { const y = GAL_Y, y1 = y + 3, D = DOORS_UP, has = (k) => k in UPROOMS, ln = (ax, at, a, b, ds) => line(ax, at, a, b, ds, wu, y, y1); ln('x', H.x0 - 0.05, ZC - ST.half, ZC + ST.half, [D.stair]);
-    const doors = { hall: { N: [], S: has('family') ? [D.family] : [], W: [D.stair], E: has('ceremonies') ? [D.ceremonies] : [] }, family: { N: [D.family], S: [], W: [], E: [] }, ceremonies: { N: [], S: [], W: [D.ceremonies], E: [] } };
+    const doors = { hall: { N: has('dining') ? [D.dining] : [], S: has('family') ? [D.family] : [], W: [D.stair], E: has('ceremonies') ? [D.ceremonies] : [] }, family: { N: [D.family], S: [], W: [], E: [] }, ceremonies: { N: [], S: [], W: [D.ceremonies], E: [] }, dining: { N: [], S: [D.dining], W: [], E: [] } };
     for (const k in UPROOMS) { const [r, P] = UPROOMS[k], d = doors[k]; Q(up, r.x0, r.x1, r.z0, r.z1, y); ln('z', r.z0, r.x0, r.x1, d.N); ln('z', r.z1, r.x0, r.x1, d.S); ln('x', r.x0, r.z0, r.z1, d.W); ln('x', r.x1, r.z0, r.z1, d.E); for (const [, x, z, , a, b] of P) { const c = [[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]]; for (let i = 0; i < 4; i++) wall(wu, c[i], c[(i + 1) % 4], y, y + 1.2); } }
     for (const [k, d] of Object.entries(D)) { if (k !== 'stair' && !has(k)) continue; const h = d.w / 2; if (d.axis === 'x') { Q(up, d.a - 0.06, d.b, d.c - h, d.c + h, y); for (const q of [-h, h]) wall(wu, [d.a - 0.05, d.c + q], [d.b, d.c + q], y, y1); } else { Q(up, d.c - h, d.c + h, d.a, d.b, y); for (const q of [-h, h]) wall(wu, [d.c + q, d.a], [d.c + q, d.b], y, y1); } }
     for (const x of UP.colX) for (const z of UP.colZ) { const r = UP.colR + 0.16; for (const [a, b] of [[1, 0], [0, 1], [0.7, 0.7], [0.7, -0.7]]) wall(wu, [x - r * a, z - r * b], [x + r * a, z + r * b], y, y1); } }
@@ -78,7 +78,7 @@ export function build(env) {
     cam.getWorldDirection(dir); const [dx, dz] = toLocal(dir.x, dir.z), a = PORCH_BACK - x, b = ZC - z, L = Math.hypot(a, b); return (dx * a + dz * b) / L < 0.25; };
   g.userData.update = (t, dt, cam) => { const d = near(cam); if (d < NEAR) load(); if (!rooms) return; const on = d < NEAR + 4; if (rooms.visible !== on) { rooms.visible = on; dark.visible = !on; } light.eye.value.copy(eye); light.eyeUp.value.set(eye.x, eye.y - GAL_Y, eye.z);
     const inStair = eye.x > ST.x0 && eye.x < H.x0 && Math.abs(eye.z - ZC) < ST.half, u = upAt(eye.x, eye.z, eye.y); if (u || (inStair && eye.y > 2.4 && eye.y < ST.ceil)) loadUp();
-    for (const k in over) over[k].visible = u ? SEENUP[u].includes(k) : inStair && k !== 'family' && eye.y > LAND_Y + 2; if (u !== wasUp) { wasUp = u; for (const o of rooms.children) if (!/^stair/.test(o.name) && !Object.values(extra).includes(o) && !Object.values(over).includes(o)) o.visible = !u; }
+    for (const k in over) over[k].visible = u ? SEENUP[u].includes(k) : inStair && k !== 'family' && k !== 'dining' && eye.y > LAND_Y + 2; if (u !== wasUp) { wasUp = u; for (const o of rooms.children) if (!/^stair/.test(o.name) && !Object.values(extra).includes(o) && !Object.values(over).includes(o)) o.visible = !u; }
     const at = roomAt(eye.x, eye.z, eye.y), hall = !at && eye.x > ST.x0 && eye.x < PORCH_BACK && eye.z > H.z0 - 6 && eye.z < H.z1 + 6 && eye.y < H.ceil; for (const k in extra) extra[k].visible = at ? SEEN[at].includes(k) : hall && !(k === 'great' && eye.x > AX + 4 && eye.z > H.z0) && !(k === 'office' && eye.x < AX - 4 && eye.z > H.z0); };
   g.userData.applyColors = (col, night, sky) => { const v = sky?.sunAlt != null ? Math.min(1, Math.max(0, (sky.sunAlt + 5) / 14)) : 1 - night; g.userData.day = v; if (light) light.day.value = v; };
   if (env?.standalone) load();

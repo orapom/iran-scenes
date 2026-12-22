@@ -57,8 +57,12 @@ export const UP = {
 };
 export const FAM = { x0: AX - 4.19, x1: AX + 4.19, z0: 2.6, z1: 15.5, top: 5.3, ceil: 6.15, doorC: 11.2, doorW: 1.76, doorH: 3.5, hearth: 9.15, wins: [AX - 3.044, AX, AX + 3.044] };
 export const CER = { x0: 7.3, x1: XC - 0.5, z0: ZC - 8.2, z1: ZC + 8.2, top: 6.17, ceil: 7.05, doorC: 14.25, doorW: 1.62, doorH: 3.42, wins: [ZC - 4.86, ZC, ZC + 4.86], ret: 19.62 };
+// the state dining hall: 036, 124, 177, 162 and 114 solved together (3-9 px rms) against the north and east windows; the south and west walls and the heights are what came out
+export const DIN = { x0: -6.94, x1: 17.35, z0: -26.95, z1: -14.85, top: 6.13, ceil: 7.15, frieze: 5.18, axis: -20.9, winN: [-5.55, -2.59, 0.37, 3.8, 6.78, 9.75, 12.73, 15.7], winE: [-25.65, -22.58, -19.5, -16.42],
+  side: { c: 3.89, w: 1.7, h: 3.4 }, east: { c: 14.25, w: 1.7, h: 3.4 }, lamps: [-2.9, 5.2, 13.3], carpet: { x0: -1.6, x1: 12.6, z0: -26.0, z1: -15.8 } };
 export const DOORS_UP = {
   stair: { c: ZC + 2.85, w: 1.7, h: 3.4, axis: 'x', a: H.x0, b: UP.x0 },                         // from the gallery (its southern door; the northern one is closed)
   family: { c: AX, w: 2.92, h: 3.2, axis: 'z', a: UP.z1, b: FAM.z0 },
+  dining: { c: AX, w: 2.92, h: 3.2, axis: 'z', a: DIN.z1, b: UP.z0 },
   ceremonies: { c: ZC, w: 2.94, h: 3.35, axis: 'x', a: UP.x1, b: CER.x0 },
 };

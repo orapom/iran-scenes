@@ -6,6 +6,7 @@ import { halos } from '../furnish.js';
 import * as hall from './hall.js';
 import * as family from './family.js';
 import * as ceremonies from './ceremonies.js';
+import * as dining from './dining.js';
 
 const one = (id, m) => ({ id, make() { const g = m.room(); g.add(halos(m.halos())); g.position.y = GAL_Y; const o = new Group(); o.name = g.name; o.add(g); return o; } });
-export const UPPER = [one('hall', hall), one('family', family), one('ceremonies', ceremonies)];
+export const UPPER = [one('hall', hall), one('family', family), one('ceremonies', ceremonies), one('dining', dining)];

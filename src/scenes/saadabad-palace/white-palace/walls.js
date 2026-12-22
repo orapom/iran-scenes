@@ -20,6 +20,7 @@ export const STAIR_WIN = { half: 2.2, sill: 4.5, head: 11.1 };
 // the north side's windows: seen aslant in white-palace-264, placed by the rooms behind them, solved from inside (rooms/plan.js): two at the
 // north-west corner, the office's three, the great waiting hall's five
 export const NORTH_X = [-19.8, -17.0, -14.25, -11.3, -8.35, 3.8, 6.78, 9.75, 12.73, 15.7];
+export const NORTH_UP = [-5.55, -2.59, 0.37];                        // above the annex only: three more of the state dining hall's eight (white-palace-036, 177)
 export const ANNEX = { x0: -7.2, x1: 2.02, d: 3.95, win: 2.96 };     // the outer end of the small reception hall; win: its windows' spacing
 export const WEST_Z = [ZN + 2.4, ZN + 8.2, GZW - 2.4, GZW - 7.4];
 // every window of the building: { at: [x, z], n: [nx, nz], row: 'up' | 'low', w }
@@ -31,6 +32,7 @@ for (const [row] of [['up'], ['low']]) {
   for (const x of NORTH_X) WINDOWS.push({ at: [x, ZN], n: [0, -1], row });
   for (const z of WEST_Z) WINDOWS.push({ at: [XB, z], n: [-1, 0], row });
 }
+for (const x of NORTH_UP) WINDOWS.push({ at: [x, ZN], n: [0, -1], row: 'up' });
 WINDOWS.push({ at: [RETURN_WIN, ZC1], n: [0, 1], row: 'up' }, { at: [RETURN_WIN, ZC0], n: [0, -1], row: 'up' });
 export const winSize = (w) => { const R = w.row === 'up' ? UP : LOW; return { v0: R.sill, v1: R.head, w: R.w }; };
 const holesOn = (A, B, n) => { const L = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];

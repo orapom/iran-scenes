@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 6, the White Palace's state dining hall
+- **Added:** the fourth room of the first floor, 24.3 x 12.1 m along the north side, furnished and lit, day and night, entered from the upper hall
+  through its north door, which now stands open: sage panelling with gilt lines, twelve windows in peach drapery, three chandeliers of 108
+  candles, three painted landscapes, a deep white relief cornice and ceiling ornaments, the 145 m² carpet, round tables laid with china and cut
+  glass, tables under cloths, mahogany chairs, consoles, showcases, the red marble shelf with its gilt clock. The two corner mirrors show the room.
+- Three more windows in the north side's upper row, over the reception hall's outer end. The site map shows the hall and leads into it.
+- **Reviewed by:** Codex: unavailable. Own check beside white-palace-114, 124, 162, 177 and the stills 278-284.
+- **Left:** music room, resting room, bedrooms, baths; the games room, corridor, corner room and basement; the hall's area (294 m² solved, 220 m²
+  published); the east landscape's subject; the window tails' folded ends; the relief is a bump, not cut in depth.
+
 ## 2026-12-22: pass 5, the White Palace's upper hall, family hall and ceremonies hall
 - **Added:** the first three rooms of the first floor, furnished and lit, day and night, walked into from the head of the main stair. The upper hall:
   honey marble columns and floor, cream and sage walls, teal doors, the lantern with its four painted canvases and pointed windows, the gilt ring
