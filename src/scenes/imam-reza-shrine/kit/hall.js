@@ -5,6 +5,7 @@ import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Instan
 import { mats } from './mats.js';
 import { bins, box, floorPlane, merge, plate, reveal } from './geo.js';
 import { chandeliers } from './chandelier.js';
+import { ribMaterial, starRibs } from './ribs.js';
 import { archPts } from '../paint.js';
 import { DOMES, DOORS, hallOf } from '../plan.js';
 export const meta = {
@@ -17,9 +18,13 @@ const scaleUV = (g, a, b) => eachUV(g, (u, v) => [u * a, v * b]), flat = (g) => 
 const DADO = 1.7, SH = 4;                              // the marble dado's height; metres one mirror or tile sheet covers
 // the surface from a rectangular room's walls (at y0) up to a circle (at y1): pendentives in the corners
 function pendentive([ax, bx, az, bz], cx, cz, r, y0, y1, N = 64, L = 7) {
-  const P = [], U = [], I = [];
-  for (let i = 0; i <= N; i++) { const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a), R = Math.min(c > 1e-6 ? (bx - cx) / c : c < -1e-6 ? (ax - cx) / c : 1e9, s > 1e-6 ? (bz - cz) / s : s < -1e-6 ? (az - cz) / s : 1e9);
-    for (let j = 0; j <= L; j++) { const t = j / L, k = r + (R - r) * Math.cos(t * Math.PI / 2), y = y0 + (y1 - y0) * Math.sin(t * Math.PI / 2); P.push(cx + c * k, y, cz + s * k); if (y1 - y0 < 2) U.push((cx + c * k) / SH, (cz + s * k) / SH); else U.push(a * r / SH, (y + k) / SH); if (i < N && j < L) { const q = i * (L + 1) + j; I.push(q, q + L + 1, q + 1, q + 1, q + L + 1, q + L + 2); } } }
+  const P = [], U = [], I = [], steep = y1 - y0 >= 2;
+  // one quarter at a time, each with its own flat sheet of tile seen square on along its corner's diagonal
+  for (let m = 0; m < 4; m++) { const mid = (m + 0.5) * TAU / 4, base = P.length / 3, n = N / 4;
+    for (let i = 0; i <= n; i++) { const a = (m + i / n) * TAU / 4, c = Math.cos(a), s = Math.sin(a), R = Math.min(c > 1e-6 ? (bx - cx) / c : c < -1e-6 ? (ax - cx) / c : 1e9, s > 1e-6 ? (bz - cz) / s : s < -1e-6 ? (az - cz) / s : 1e9);
+      for (let j = 0; j <= L; j++) { const t = j / L, k = r + (R - r) * Math.cos(t * Math.PI / 2), y = y0 + (y1 - y0) * Math.sin(t * Math.PI / 2); P.push(cx + c * k, y, cz + s * k);
+        if (steep) U.push(k * Math.sin(a - mid) / SH, (y - k * Math.cos(a - mid)) / 1.35 / SH); else U.push((cx + c * k) / SH, (cz + s * k) / SH);
+        if (i < n && j < L) { const q = base + i * (L + 1) + j; I.push(q, q + L + 1, q + 1, q + 1, q + L + 1, q + L + 2); } } } }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
 export function hall(ctx, H) {
@@ -54,16 +59,17 @@ export function hall(ctx, H) {
     const top0 = H.id === 'rawza' ? 18.8 : OC ? OC.top - 0.6 : h + R * (OC === undefined && DOMES.some((d) => d.id === H.id) ? 0.4 : 1.05), pts = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * Math.PI / 2; pts.push([Math.max(0.01, R * Math.cos(a)), h + (top0 - h) * Math.sin(a)]); }
     top.add(skin, pendentive([x0 + t, x1 - t, z0 + t, z1 - t], cx, cz, R, h - pend, h - 0.02)); top.add(rich ? K.domeIn(true) : K.domeIn(false), scaleUV(lathe(pts, 64), 16, 1).translate(cx, 0, cz));
     top.add(K.goldIn, lathe([[R - 0.1, h - 0.05], [R - 0.14, h + 0.06], [R - 0.1, h + 0.16], [R, h + 0.16]], 64).translate(cx, 0, cz)); top.add(K.roofing, plate(rect.slice().reverse(), [circleAt(cx, cz, R, 48)], 0).rotateX(-Math.PI / 2).translate(0, h + 0.12, 0));
+    if (H.id !== 'rawza') top.add(ribMaterial(K, rich), starRibs({ cx, cz, r: R * 0.995, n: 16, k: 5, w: Math.min(0.42, R * 0.07), lift: 0.07, seg: 22, surf: (q) => h + (top0 - h) * Math.sqrt(Math.max(0, 1 - (q / R) ** 2)) }));
     skirt(h + 0.12, pend + 0.2);
     if (H.id !== 'rawza' && H.id !== 'maqsura') top.add(K.plaster, lathe(pts.map(([a, b]) => [a < 0.02 ? 0 : a + 0.25, b + 0.25]), 40).translate(cx, 0, cz)); // its outer shell, over the roof
-    lampsAt.push([cx, H.id === 'maqsura' ? h - 5 : H.id === 'rawza' ? h - 2.4 : h - 2.6, cz, R > 6 ? 2 : 1.3]);
+    lampsAt.push([cx, H.id === 'maqsura' ? h - 5 : H.id === 'rawza' ? h - 2.4 : h - 2.6, cz, H.id === 'maqsura' ? 1.4 : R > 6 ? 2 : 1.3]);
   } else if (H.ceil === 'vault') { // a pointed barrel along the longer side, on ribs
     const L = W > Z, w = L ? Z : W, len = L ? W : Z, pts = archPts(-w / 2, w / 2, 0, 0, 12, 0.12).slice(1, -1).map(([x, y]) => [x, y * 0.62]), rise = Math.max(...pts.map((p) => p[1])), put = (m, g) => top.add(m, g.rotateY(L ? Math.PI / 2 : 0).translate(cx, h, cz));
     put(vault, eachUV(reveal(pts, len / 2, -len / 2), (u, v, x, y, z) => [Math.atan2(y, x) * w / 2 / SH, z / SH])); top.add(K.roofing, box(x0, x1, h + rise + 0.15, h + rise + 0.3, z0, z1)); skirt(h + rise + 0.2); for (const s of [-1, 1]) put(skin, eachUV(plate(pts, [], s * len / 2), (u, v, x, y) => [x / SH, y / SH]));
     const n = Math.max(1, Math.round(len / 5)), q = pts.map(([x, y]) => [x * (1 - 0.7 / w), y * (1 - 0.35 / rise)]); for (let i = 0; i <= n; i++) { const z = (i / n - 0.5) * (len - 0.6); put(skin, reveal(q, z + 0.3, z - 0.3, (x, y, d) => [Math.atan2(y, x) * w / 2 / SH, d / SH])); for (const s of [-0.3, 0.3]) put(K.goldIn, plate([...pts, ...q.slice().reverse()], [], z + s)); if (i < n) { const o = ((i + 0.5) / n - 0.5) * (len - 0.6); lampsAt.push([cx + (L ? o : 0), h - 1.7, cz + (L ? 0 : o), 0.95]); } }
   } else { // columns on a grid, pointed arches between them, a shallow dome over each bay
     const b = H.bay || 6, nx = Math.max(1, Math.round(W / b)), nz = Math.max(1, Math.round(Z / b)), bx = W / nx, bz = Z / nz, r = Math.min(bx, bz) * 0.4, ox = x0 + t, oz = z0 + t, big = b > 12, lift = H.id === 'khomeini' ? 0.9 : Math.min(1.6, r * 0.5), dh = r * 0.55, mk = lathe(Array.from({ length: 13 }, (_, k) => [Math.max(0.01, r * Math.cos(k / 12 * Math.PI / 2)), dh * Math.sin(k / 12 * Math.PI / 2)]), 32), ring = lathe([[r + 0.14, -0.08], [r - 0.08, -0.08], [r - 0.08, 0.1]], 32);
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = ox + (i + 0.5) * bx, z = oz + (j + 0.5) * bz; { const n = flat(pendentive([x - bx / 2, x + bx / 2, z - bz / 2, z + bz / 2], x, z, r, h, h + lift, 16, 4)); top.add(vault, n); } top.add(K.domeIn(!!rich), scaleUV(mk.clone(), 8, 1).translate(x, h + lift, z)); top.add(K.goldIn, ring.clone().translate(x, h + lift, z)); lampsAt.push([x, h + lift - (big ? 3 : 1.7), z, big ? 2 : Math.min(1.2, h / 8)]); if (H.id === 'khomeini') top.add(K.stone, flat(new CylinderGeometry(0.4, bx * 0.7, 3.2, 4, 1)).rotateY(Math.PI / 4).translate(x, h + dh + 2, z)); } // the white tent-shaped roof cells seen from the air
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = ox + (i + 0.5) * bx, z = oz + (j + 0.5) * bz; { const n = flat(pendentive([x - bx / 2, x + bx / 2, z - bz / 2, z + bz / 2], x, z, r, h, h + lift, 16, 4)); top.add(vault, n); } top.add(K.domeIn(!!rich), scaleUV(mk.clone(), 8, 1).translate(x, h + lift, z)); top.add(K.goldIn, ring.clone().translate(x, h + lift, z)); if (H.id !== 'khomeini') top.add(ribMaterial(K, rich), starRibs({ cx: x, cz: z, r: r * 0.99, n: 8, k: 3, w: Math.min(0.2, r * 0.09), seg: 10, surf: (q) => h + lift + dh * Math.sqrt(Math.max(0, 1 - (q / r) ** 2)) })); lampsAt.push([x, h + lift - (big ? 3 : 1.7), z, big ? 2 : Math.min(1.2, h / 8)]); if (H.id === 'khomeini') top.add(K.stone, flat(new CylinderGeometry(0.4, bx * 0.7, 3.2, 4, 1)).rotateY(Math.PI / 4).translate(x, h + dh + 2, z)); } // the white tent-shaped roof cells seen from the air
     if (H.id !== 'khomeini') top.add(K.roofing, box(x0, x1, h + lift + dh + 0.15, h + lift + dh + 0.35, z0, z1)); skirt(h + lift + dh + 0.2);
     const clear = (x, z) => !DOORS.some((d) => Math.abs(d.x - x) < (d.ax === 'x' ? d.w / 2 + 0.6 : 3) && Math.abs(d.z - z) < (d.ax === 'z' ? d.w / 2 + 0.6 : 3)), at = (i, j) => [ox + i * bx, oz + j * bz], has = new Set(); for (let i = 1; i < nx; i++) for (let j = 1; j < nz; j++) { const p = at(i, j); if (clear(...p)) { cols.push(p); has.add(i + ',' + j); } }
     const cr = big ? 0.9 : 0.34, rise = (s) => Math.min(s * 0.34, h * 0.4), ys = h - 0.35 - Math.max(rise(bx), rise(bz)), th = cr * 0.72, ok = (i, j) => i === 0 || j === 0 || i === nx || j === nz || has.has(i + ',' + j), M = new Matrix4();

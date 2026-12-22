@@ -4,6 +4,13 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: star ribs under the domes
+- **Changed:** raised star ribs (rasmi-bandi, `kit/ribs.js`) under the domes and vaulted bays: turquoise edged in lapis
+  in the tiled halls (photo cei4), gilt in the mirror halls (cei2); the tile on the corners under the domes no longer
+  stretched. The tomb chamber's own ceiling is left without them.
+- **Reviewed by:** next review pass.
+- **Left:** see Known gaps in README.md.
+
 ## 2026-12-22: the paving's reflection drawn only when needed
 - **Changed:** `floor.js` keeps the reflection while the eye stands still: the opening view went from 20 to 8 ms at
   2560×1600 on the same busy machine. Nothing looks different (checked from two views, day and night).
