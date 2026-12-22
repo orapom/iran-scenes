@@ -9,7 +9,7 @@ export const meta = {
 };
 const N = 1024, HALF = 24, PX = N / (2 * HALF), A = new Uint8Array(N * N), things = [];
 let tex, X = 0, Z = 0, sx = 0, sz = 0, reach = 2;
-export const lay = (x, z, r, h, dark = 0.8) => things.push([x, z, r, h, dark]);   // something that always stands there
+export const lay = (x, z, r, h, dark = 0.8) => things.push([x, z, r, h, dark]);   // something that stands there by day
 export function begin(x, z) {
   tex ??= U.uContact.value = Object.assign(new DataTexture(A, N, N, RedFormat), { minFilter: LinearFilter, magFilter: LinearFilter });
   A.fill(0); X = x; Z = z; const d = U.uSun.value, l = Math.hypot(d.x, d.z) || 1; sx = -d.x / l; sz = -d.z / l; reach = Math.min(3.2, l / Math.max(0.1, d.y));
@@ -23,4 +23,4 @@ export function add(x, z, r, h, dark) {
     if (q > 0) { const o = j * N + i, w = 255 * dark * q * (1 - 0.65 * t); if (w > A[o]) A[o] = w; }
   }
 }
-export function end() { for (const t of things) add(...t); U.uContactAt.value.set(X, Z, HALF); tex.needsUpdate = true; }
+export function end() { if (U.uNight.value < 0.6) for (const t of things) add(...t); U.uContactAt.value.set(X, Z, HALF); tex.needsUpdate = true; }

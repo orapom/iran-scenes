@@ -21,5 +21,8 @@ Each fact with its source. Inscriptions: the exact text and where it was confirm
 | Colour | strong violet, paler lilac when backlit; dark veins; white-violet tube | refs 04, 05, 13, 14 |
 | Soil | pale tan and cracked (04), red-brown clods of 2-10 cm (14, 16, 19); small earth ridges divide plots (01) | refs |
 | Pickers | squatting or kneeling, not standing bent; checked shirt, jumper, dark cap; women in headscarf and long coat; plastic buckets 25-30 cm, white sacks; wide woven baskets in 06 | refs 01, 06, 09-12 |
+| Picking posture | deep squat, knees apart at chest height, trunk forward, one hand at the ground in the flowers, the other on the bucket's rim or holding what is picked (09, 10, 12); or kneeling on the heels, both hands low in front (11) | refs 09-12 (by eye) |
+| Clumps | 5-15 flowers of unlike age, buds and drooping ones among them, heads interlocking; feet at uneven distances | refs 04, 09, 13, 14, 19 (by eye) |
+| Sack | white woven, mouth turned back, about as high as a bucket and half more | refs 08, 09 (by eye) |
 | Surroundings | flat open fields, low far horizon; no mud wall in any photo | refs 01, 09, 10, 14 |
 | Plots | long strips, long side about azimuth 70 deg, some 60-120 m wide and 200-500 m long, split by low cross ridges every 40-60 m; dirt tracks between | satellite, by eye |

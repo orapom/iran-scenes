@@ -120,3 +120,23 @@ DONE
 
 ## Orchestrator, 17:14: pass 4 checked and published; stopped until the owner says go on
 Day, night, walking, phone by day: no console errors; GPU least 7.3-7.4 ms, the version before 7.4. Codex has not seen this version.
+
+## Pass 5, part A, 18:59 to 19:45
+Done: items 1 to 4 of `2026-12-22-pass-5.md`. Not committed, not published. New files: `pick-poses.js`, `headscarf.js`, `tunic-tail.js`; changed: `pickers.js`, `plan.js`,
+`rows.js`, `flower.js`, `sack.js`, `bucket.js`, `contact.js`.
+Seen: every pose alone from five or six sides, near level, and squat and bend also at the far levels; in the scene each near picker, the sack and the jacket on foot by day; set view by day and
+night, phone by day and night; flying. No console errors. Not looked at: walking by night; on foot since the last change (the squatters' feet moved some centimetres ahead). GPU was measured just before it.
+Numbers: GPU 7.23 ms least and 8.05 median against 7.35 and 8.26 live (400 frames each, two pages open, bursts of 8 in turn: far steadier than single runs on this machine, load
+330). `check.sh` in the same hour, load 350: 9.5 and 7.86 new, 10.75 and 7.96 live. Laying out the plants while walking: median 5.7-7.7 ms against 5.3 live, a little slower.
+How it is tied together: `pickers.js` puts each person so that the picking hand is at a clump, and tells `plan.js` (`LAID`, `WORK`, `HANDS`) where nothing may
+stand, which clumps must be there and where nothing is picked yet. Move a picker by `P` alone, and `DONE` in `plan.js` with them.
+
+What the people library lacks (nothing there was changed; the scene adds four poses and three outfits to `POSES` and `OUTFITS` at run time under `saffron...` names):
+1. `scarf` falls straight down from the head: on a body bent forward it opens at the nape and hangs over the face. It should be cut on the head's, neck's and chest's own frames, as `headscarf.js` does.
+2. `skirt` for a seated figure is two sleeves for the thighs: it leaves a slit behind (here covered by `tunic-tail.js`), and one that ends just past a sharply bent knee tears there.
+3. A knee closed further than these squats bunches its rings into a jagged edge (seen, then avoided by setting the feet a little ahead). The tube needs a wider bend there.
+4. No checks, stripes or prints on clothes (refs 01, 09), and no pinching hand.
+5. `writeShadow` knows a seated person by the pose's name (`sit`, `sujud`); it should ask the pose's `seated`.
+Go on with: part B when told; a Codex review of this version.
+
+DONE-A

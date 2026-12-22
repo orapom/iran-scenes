@@ -1,10 +1,11 @@
 // The planting: rows ROW apart running away from the set view, in flat plots with low earth banks between them. Rows in flower are dense
-// runs of clumps (5-14 flowers from one foot, every 17 cm) with bare gaps; rows already picked are tufts of leaves with a few missed flowers. Every plant's place comes from a hash of its row and number, so the field is the
+// runs of clumps (5-15 flowers from one foot, their feet at uneven distances, each clump of its own age, shape and lean) with thin
+// stretches and bare gaps; rows already picked are tufts of leaves with a few missed flowers. Every plant's place comes from a hash of its row and number, so the field is the
 // same wherever you walk; only what is near and in view is drawn, at four levels of detail.
 import { InstancedMesh, Group, Object3D, Color, Vector3, Quaternion } from 'three';
 import { hash, vnoise, smooth } from './shade.js';
 import { ROW, soilHeight, clodGeometry, clodMaterial } from './soil.js';
-import { SKEW, planted, picked, onTrack } from './plan.js';
+import { SKEW, WORK, planted, picked, onTrack } from './plan.js';
 import { VARIANTS, flowerGeometry, flowerMaterial } from './flower.js';
 import { begin, add, end } from './contact.js';
 import { TUFTS, leafGeometry } from './leaves.js';
@@ -13,15 +14,15 @@ export const meta = {
   id: 'saffron-fields/rows', name: { fa: 'ردیف‌های زعفران', en: 'Saffron rows' }, kind: 'plant', place: 'saffron-fields',
   made: 'code', size: { w: 78, d: 285, h: 0.12 }, sources: ['NOTES.md'], budget: { tris: 1800000 },
 };
-const CORE = 9, HOP = 2.4, NEAR = 1.28, MIDDLE = 2.5, LIGHT = 4.6, FAR = 54, STEP = 0.17;
+const CORE = 9, HOP = 2.4, NEAR = 1.2, MIDDLE = 2.3, LIGHT = 4.6, FAR = 54, STEP = 0.17;
 export function build({ land = () => 0 } = {}) {
-  const group = new Group(), clodMat = clodMaterial(), mat = flowerMaterial(), caps = [500, 3200, 9000, 16000, 3000], leafCaps = [500, 2600, 9000, 2000], CLODS = 6500, o = new Object3D(), tilt = new Quaternion(), ax = new Vector3(), UP = new Vector3(0, 1, 0), c = new Color(), sets = [];
+  const group = new Group(), clodMat = clodMaterial(), mat = flowerMaterial(), matFar = flowerMaterial(true), caps = [400, 2600, 8000, 14000, 2600], leafCaps = [500, 2600, 9000, 2000], CLODS = 6500, o = new Object3D(), tilt = new Quaternion(), ax = new Vector3(), UP = new Vector3(0, 1, 0), c = new Color(), sets = [];
   group.name = 'saffron-rows';
   for (let l = 0; l < 5; l++) sets.push(VARIANTS.map(([open, s]) => {
-    const m = new InstancedMesh(flowerGeometry(open, s, Math.min(3, l)), mat, caps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-flower-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 2; group.add(m); return m;
+    const m = new InstancedMesh(flowerGeometry(open, s, Math.min(3, l)), l > 2 ? matFar : mat, caps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-flower-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 2; group.add(m); return m;
   }));
   const tufts = [0, 1, 2, 3].map((l) => TUFTS.map((s) => {
-    const m = new InstancedMesh(leafGeometry(s, Math.min(2, l)), mat, leafCaps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-leaves-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 2; group.add(m); return m;
+    const m = new InstancedMesh(leafGeometry(s, Math.min(2, l)), l > 1 ? matFar : mat, leafCaps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-leaves-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 2; group.add(m); return m;
   }));
   const lumps = [0, 5].map((s) => { const m = new InstancedMesh(clodGeometry(2, s), clodMat, 500); m.count = 0; m.frustumCulled = false; m.name = 'lumps'; m.castShadow = m.receiveShadow = true; group.add(m); return m; });
   const clods = new InstancedMesh(clodGeometry(), clodMat, CLODS); clods.count = 0; clods.frustumCulled = false; clods.name = 'clods'; clods.castShadow = clods.receiveShadow = true; group.add(clods);
@@ -54,11 +55,12 @@ export function build({ land = () => 0 } = {}) {
       }
       const core = (bx - hub.x) ** 2 + (bz - hub.z) ** 2 < CORE * CORE; if ((!core && !all) || !planted(bx, bz)) continue;
       const patch = smooth(0.18, 0.62, vnoise(bx * 0.55, bz * 0.4, 8) * 0.65 + vnoise(bx * 0.13, bz * 0.1, 9) * 0.35);
-      const done = picked(bx, bz, (hash(r, 7, 21) - 0.5) * 1.6), run = vnoise(r * 5.37, bz * 0.85 + hash(r, 3, 22) * 9, 23);   // each row broken into runs of its own
-      if (done ? h0 > 0.52 + 0.42 * patch : run < 0.5 - 0.32 * patch || h0 > 0.93) continue;
+      const done = picked(bx, bz, (hash(r, 7, 21) - 0.5) * 0.8), run = vnoise(r * 5.37, bz * 0.85 + hash(r, 3, 22) * 9, 23);   // each row broken into runs of its own
+      if ((done ? h0 > 0.52 + 0.42 * patch : run < 0.48 - 0.32 * patch || h0 > 0.88) && !WORK.has(r * 65536 + k)) continue;
       if (dd > 26 + 28 * hash(r, k, 5)) continue;   // the drawn plants thin out into the painted rows, no line between
-      const thin = dd < 9 ? 1 : 1 - 0.92 * smooth(3.5, 29, dd), n0 = hash(r, k, 2), num = done ? (n0 < 0.05 ? 1 + Math.floor(n0 * 40) : 0) : n0 < 0.1 ? 1 + Math.floor(n0 * 30) : 5 + Math.floor(n0 * n0 * (3 + 7 * patch));
-      const wob = (hash(r, k, 4) - 0.5) * 0.085 + (vnoise(r * 7.3, bz * 0.7, 12) - 0.5) * 0.09, foot = 0.012 + 0.0125 * Math.sqrt(num), mz = bz + (hash(r, k, 3) - 0.5) * 0.12;   // rows are never ruled
+      const weak = 1 - smooth(0, 0.16, run - 0.48 + 0.32 * patch);   // a run thins out towards its ends
+      const thin = dd < 9 ? 1 : 1 - 0.93 * smooth(3.3, 24, dd), n0 = hash(r, k, 2), num = done ? (n0 < 0.05 ? 1 + Math.floor(n0 * 40) : 0) : WORK.has(r * 65536 + k) ? 9 : weak > 0.55 * n0 + 0.35 || n0 < 0.08 ? 1 + Math.floor(hash(r, k, 6) * 4) : 5 + Math.floor(n0 ** 1.7 * (3.5 + 8 * patch));
+      const wob = (hash(r, k, 4) - 0.5) * 0.085 + (vnoise(r * 7.3, bz * 0.7, 12) - 0.5) * 0.09, foot = 0.010 + 0.0125 * Math.sqrt(num), mz = bz + (hash(r, k, 3) - 0.5) * 0.2, age = hash(r, k, 11), turn = hash(r, k, 12) * 3.14, long = 0.75 + 0.9 * hash(r, k, 13), bow = 0.26 * hash(r, k, 14) ** 2, bowTo = hash(r, k, 15) * 6.283, ground = dd < 3 || !num ? 0 : land(bx + wob, mz) + soilHeight(bx + wob, mz);   // from 3 m on a clump's flowers share one height of the ground   // rows are never ruled
       if (all && dd < 24) add(bx + wob, mz, done ? 0.035 : 0.03 + foot * 0.8, 0.09, done ? 0.5 : num > 3 ? 0.85 : 0.55);
       const green = done ? 1 : 0.15 + 0.75 * smooth(0.35, 0.7, vnoise(bx * 0.9, bz * 0.9, 24)) * (1 - smooth(9, 18, dd)), keep = dd < 8 ? 1 : 1 - 0.72 * smooth(7, 32, dd);
       for (let q = 0; q < (done && dd < 12 ? 3 : 1); q++) if (hash(r, k, 170 + q) < green * keep) {   // leaves
@@ -69,11 +71,16 @@ export function build({ land = () => 0 } = {}) {
       }
       for (let q = 0; q < num; q++) {
         if (hash(r, k, 100 + q) > thin) continue;
-        const a = hash(r, k, 110 + q), b = hash(r, k, 120 + q), e = hash(r, k, 130 + q), ang = a * 6.283, rr = Math.sqrt(hash(r, k, 140 + q)) * foot, ox = Math.cos(ang) * rr, oz = Math.sin(ang) * rr * 1.35, x = bx + wob + ox, z = mz + oz;
-        const l = dd < NEAR ? 0 : dd < MIDDLE ? 1 : dd < LIGHT ? 2 : core ? 4 : 3, v = e < 0.1 ? 0 : e < 0.24 ? 1 : e < 0.45 ? 2 : e < 0.68 ? 3 : e < 0.87 ? 4 : 5, m = sets[l][v], i = n[l][v]; if (i >= caps[l]) continue;
-        o.position.set(x, land(x, z) + soilHeight(x, z) + 0.016, z); // the feet share one spot, the heads lean apart; now and then one droops
-        const e2 = e * 7 % 1, lean = rr * 7 + 0.22 * e2 + (e2 > 0.93 ? 0.55 : 0); tilt.setFromAxisAngle(ax.set(Math.sin(ang), 0, -Math.cos(ang)), lean); o.quaternion.setFromAxisAngle(UP, b * 6.283).premultiply(tilt); o.scale.setScalar((0.74 + 0.42 * hash(r, k, 150 + q)) * (l > 1 ? 1 + 0.85 * (1 - thin) : 1)); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
-        const t = hash(r, k, 160 + q), w = 0.8 + 0.34 * b; m.setColorAt(i, c.setRGB(w * (0.74 + 0.34 * t), w * (0.88 + 0.2 * t), w * (1.06 - 0.08 * t))); n[l][v]++;
+        const a = hash(r, k, 110 + q), b = hash(r, k, 120 + q), e = hash(r, k, 130 + q), e2 = e * 7 % 1, ang = a * 6.283, rr = Math.sqrt(hash(r, k, 140 + q)) * foot, u = Math.cos(ang) * rr * long, w0 = Math.sin(ang) * rr / long, ox = Math.cos(turn) * u - Math.sin(turn) * w0, oz = Math.sin(turn) * u + Math.cos(turn) * w0, x = bx + wob + ox, z = mz + oz;
+        // young clumps are mostly buds and half-open cups, old ones wide open with spent flowers among them
+        const stage = 0.62 * e + 0.5 * age - 0.06, v = e2 > 0.965 - 0.09 * age ? 7 : e2 < 0.07 ? 0 : stage < 0.1 ? 0 : stage < 0.24 ? 1 : stage < 0.4 ? 2 : stage < 0.54 ? 3 : stage < 0.68 ? 4 : stage < 0.86 ? 5 : 6;
+        const l = dd < NEAR ? 0 : dd < MIDDLE ? 1 : dd < LIGHT ? 2 : core ? 4 : 3, m = sets[l][v], i = n[l][v]; if (i >= caps[l]) continue;
+        const tall = hash(r, k, 150 + q), high1 = v === 7 ? 0 : (0.012 * tall * tall + (rr < foot * 0.5 ? 0.008 : 0)) * Math.min(1, num / 7);   // those in the middle are pushed up by the rest
+        o.position.set(x, (dd < 3 ? land(x, z) + soilHeight(x, z) : ground) + 0.014 + high1, z);
+        // the feet share one spot; the heads lean apart, not evenly, and the whole clump a little one way; spent ones lie over
+        const la = Math.atan2(oz, ox) + (b - 0.5) * 2.2, lean = rr * (2.5 + 7 * hash(r, k, 145 + q)) + 0.12 * e2 + (v === 7 ? 0.7 + 0.5 * a : e2 > 0.92 ? 0.3 : 0), tx = Math.cos(la) * lean + Math.cos(bowTo) * bow, tz = Math.sin(la) * lean + Math.sin(bowTo) * bow, tl = Math.hypot(tx, tz) || 1;
+        tilt.setFromAxisAngle(ax.set(tz / tl, 0, -tx / tl), Math.min(1.25, tl)); o.quaternion.setFromAxisAngle(UP, b * 6.283).premultiply(tilt); o.scale.setScalar((0.72 + 0.46 * tall) * (l > 1 ? 1 + 0.85 * (1 - thin) : 1)); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+        const t = 0.6 * hash(r, k, 160 + q) + 0.4 * hash(r, k, 16), w = 0.78 + 0.36 * b; m.setColorAt(i, c.setRGB(w * (0.76 + 0.34 * t), w * (0.84 + 0.3 * t), w * (1.06 - 0.08 * t))); n[l][v]++;
       }
     }
     if (all) end();

@@ -21,8 +21,9 @@ export const TRACK = { x: 26 };   // the middle of the dirt track beside the fie
 export const XS = [-55, -31, -9, 23], ZS = [-240, -190, -141, -92, -44, 7, 45];
 const GAP = 0.6;
 const edge = (v, a) => { let d = 1e9; for (const q of a) d = Math.min(d, Math.abs(v - q)); return d; };
-// where the sack and the jacket lie, x, z, radius: nothing stands up through them
-export const LAID = [[1.25, -10.4, 0.42], [2.0, -10.2, 0.45]];
+// where the pickers, their buckets, the sack and the jacket are, x, z, radius: nothing stands up through them (pickers.js fills it);
+// WORK: the clumps, row * 65536 + step, that the pickers have a hand in, always there
+export const LAID = [], WORK = new Set(), HANDS = [];   // HANDS: x, z of those clumps; round them nothing is picked yet
 // is something planted here?
 export function planted(x, z) {
   const xs = across(x, z); return xs > FIELD.x[0] && xs < FIELD.x[1] && z > FIELD.z[0] && z < FIELD.z[1] && edge(xs, XS) > GAP && edge(z, ZS) > GAP && !LAID.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r);
@@ -35,12 +36,13 @@ export function bank(x, z) {
 // Which plots are already picked: a row per ZS span, a column per XS span; 1 picked, 0 in flower. HOME, the plot of the
 // set view, is half done: along each row the pickers have come from the far end as far as DONE says ([across, z]).
 export const PICKED = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [0, 0, 1], [0, 0, 0], [0, 1, 0]], HOME = [4, 2];
-export const DONE = [[-3.4, -44], [-0.6, -26], [1.0, -15], [5.0, -18], [6.4, -17], [6.9, -9], [7.9, -7.0], [10.2, -6.2], [11.6, -9.6], [23, -8]];
+export const DONE = [[-3.4, -44], [-0.6, -26], [1.0, -15], [3.9, -19], [4.9, -17.6], [5.15, -7.5], [5.5, -5.2], [6.3, -4.9], [6.9, -5.8], [7.7, -6.1], [8.8, -7.2], [10.0, -9.7], [11.6, -9.9], [23, -8]];
 export function doneTo(xs) {
   if (xs <= DONE[0][0]) return -1e3; let i = 1; while (i < DONE.length - 1 && xs > DONE[i][0]) i++;
   const [a, p] = DONE[i - 1], [b, q] = DONE[i]; return p + (q - p) * Math.min(1, (xs - a) / (b - a));
 }
 export function picked(x, z, jitter = 0) {
+  for (const [a, b] of HANDS) if (Math.abs(x - a) < 0.4 && z > b - 0.1 && z < b + 1.2) return false;
   const xs = across(x, z); let i = 0, j = 0; while (i < 2 && xs > XS[i + 1]) i++; while (j < 5 && z > ZS[j + 1]) j++;
   return j === HOME[0] && i === HOME[1] ? z < doneTo(xs) + jitter : PICKED[j][i] > 0;
 }

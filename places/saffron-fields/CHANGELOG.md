@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 5, part A, real picking poses, a working group near the eye, living clumps and softer petals
+- **Changed:** pickers: six instead of five, squatting deep, squatting with a hand on the bucket's rim, kneeling or bent over soft knees
+  (`pick-poses.js`), each with one hand in a clump of flowers at the edge of what is picked, facing along the row; a printed headscarf and the back of
+  the tunic cut on the bent body (`headscarf.js`, `tunic-tail.js`), a wound head cloth. A woman with her bucket and the sack now stand 5-7 m from the eye, inside
+  the phone's frame too, right of the view down the rows. The sack made again: white woven cloth standing slumped, its mouth turned back in a cuff. Planting: clumps of 5-15
+  flowers from one foot at uneven distances, each of its own age, shape and lean, with buds and spent flowers among them, thinning out at the ends of a run. Petals:
+  every tepal its own wavy rim, fine threads and veins, darker throat, pale edge lit through, no gloss. By night the shade of the absent pickers is gone too.
+- **Reviewed by:** by eye against refs 04, 08-12, 14, 16, 19; it follows findings 1, 3, 4 and 7 of `reviews/2026-12-22-codex-3.md`. Codex has not seen this version.
+- **Frame:** GPU 7.23 ms least, 8.05 median; the live version, in short bursts in turn with it, 7.35 and 8.26 (very busy machine). 2.0 M triangles.
+- **Left:** part B of `briefs/2026-12-22-pass-5.md`: middle distance, on foot round the field, night, 6 ms; checked and striped clothes; the picking hand pinches nothing yet.
+
 ## 2026-12-22: pass 4, crumbly earth, shade at the foot of things, a real jacket
 - **Changed:** soil: fewer loose stones, angular, more than half buried, in the soil's own colour; grains and crumbs in the ground itself; fine cracks only where a
   crust has dried. A soft contact shade under clumps, pickers, buckets, sack and jacket, drawn out away from the sun or moon (`contact.js`), out to 24 m. The
