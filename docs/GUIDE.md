@@ -548,7 +548,8 @@ CLAUDE.md into the console, `await snap()`, then take the screenshot.
 
 ## 12. Passes: review, fix, record
 
-Every pass leaves the place more accurate, more detailed and more complete. A pass runs in this order:
+Every pass leaves the place more accurate, more detailed and more complete. How you get there is yours to decide (CLAUDE.md, "Your way
+of working is yours"); what others found out is in [METHODS.md](METHODS.md). The order below is the default that has worked so far:
 
 1. **Independent Opus review of the latest version** (owner, 23 Dec 2026). An Opus 5.6 worker that did not build it takes fresh frames
    (`tools/work/shot.mjs`: day/night, desktop/phone, close views in explore mode, each era), compares them with `places/<id>/refs/`

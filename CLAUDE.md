@@ -105,6 +105,16 @@ frames, desktop and phone, and close views in explore mode, beside the best refe
 at most 8 findings, worst first, each against a named photo, saved in `places/<id>/reviews/<date>-opus.md`. That review is enough. A Codex
 review is not needed any more: optional, never waited for, and its absence need not be noted.
 
+### Your way of working is yours (owner, 23 Dec 2026)
+Sessions decide for themselves how to reach the goal: which part next, how large a pass, which tools and models of a thing, how many
+workers, in what order, when to rebuild and when to refine. The steps, layers, lists and numbers in docs/GUIDE.md and the briefs are a
+proven default, not an order: leave them when you have a better idea, and try new ways. Say in the CHANGELOG what you did differently and
+what it gave (scores before and after, minutes). What works better, or clearly does not, tell the orchestrator in two lines: it goes into
+docs/METHODS.md for everyone.
+Fixed for all are only: the owner's own wishes; real places, true to their sources; no photos, names or copyrighted textures in the repo;
+one repo with the same files per place; other sessions' files untouched, shared code kept working; checked before it is published, and not
+worse than what is live; and the common scores below, so that ways can be compared.
+
 ### Scores, part by part, the same way everywhere (owner, 23 Dec 2026)
 No finish line and no limit on passes for now: go on improving. The owner will compare all scenes from these scores and set the rule then.
 Every review also scores **each part separately** (dome, court, hall, bazaar lane, river...; plus one row `whole`), realism and accuracy
