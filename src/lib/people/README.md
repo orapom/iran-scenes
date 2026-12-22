@@ -104,3 +104,4 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 - 2026-12-22: `ihram` as worn in tawaf (idtiba: the right shoulder bare) when walking or standing, over both shoulders in
   the other poses; arms and shins now drawn (they were missing). New outfit `ihramCovered` (both shoulders covered: the
   Mas'a, halls, plazas) and palette `haramHalls`. Only Masjid al-Haram uses these; nothing else changes.
+- 2026-12-22: pure white (`#ffffff`) was drawn as pure red (a rounding error in unpacking the colour); fixed.

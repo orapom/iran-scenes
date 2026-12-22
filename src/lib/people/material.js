@@ -16,7 +16,7 @@ attribute vec4 iC0; attribute vec4 iC1; attribute vec4 iP0; attribute vec4 iP1;
 #endif
 uniform float uTime;
 varying vec3 vCol; varying vec3 vCol2; varying vec4 vMisc; varying vec3 vFeat; varying vec3 vObj; varying vec4 vP1;
-vec3 unpackRGB(float f) { f = floor(f + 0.5); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); float b = f - g * 256.0; return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
+vec3 unpackRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); float b = f - g * 256.0; return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
 vec3 fwdRot(vec3 p, float py, float a) { float c = cos(a), s = sin(a); float dy = p.y - py, dz = p.z; return vec3(p.x, py + c * dy + s * dz, -s * dy + c * dz); }
 vec3 fwdRotN(vec3 n, float a) { float c = cos(a), s = sin(a); return vec3(n.x, c * n.y + s * n.z, -s * n.y + c * n.z); }
 float pA1, pA2;
