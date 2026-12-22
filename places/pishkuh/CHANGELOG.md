@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass: the park rebuilt from its plan, walkable
+- **Changed:** the viewpoint solved again from the skyline and three landmarks: the classic photos are taken ~90 m from where the
+  first round stood, on the upper garden's top wall; the opening view is there now. The whole upper park built from a traced plan
+  on ground levelled as it is (1.2 m): the memorial with its four broad arches, netted white shell and sixteen-gore dome, on its true
+  irregular terrace with walls, hedges and railing; the pavilion with its room; the climber's square with the bronze statue, rock garden
+  and cars; the promenade with three fountains; the water garden with its pool and four basins, booths and canopy; the upper garden and
+  the blue pool; all the roads; eleven buildings lower down. 3,078 trees at their true places. The city lower, paler, hazier, with
+  fuel tanks, apartment slabs and towers; the ranges from fine elevation data. Night: orange terrace, violet-white arches, lamp pools.
+  Visitors. Explore mode (walk, climb, fly) and a site map. One file per thing with `meta`.
+- **Fixed:** the plain's ground texture was laid upside down (north for south) in the first round.
+- **Reviewed by:** Codex: unavailable (usage limit), the next pass must try again; own review against the photos.
+- **Left:** inside the lower halls and the restaurant; the west pool garden, the long pool, the eastern orchards; the boards' texts; the
+  Se-Qolleh summit path; the towers' exact places; more night photos; see README "Known gaps".
+
 ## 2026-12-22: first build
 - **Changed:** the scene built from the lookout on the upper park road (35.26983 N, 59.18516 E, 1482.5 m): SRTM terrain at
   8/60/600 m, the memorial knoll with its kiosk, terrace and walls, the pavilion, roads, lamps, water stair and rocks

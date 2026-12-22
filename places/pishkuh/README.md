@@ -4,7 +4,7 @@
 - **Province / country:** Razavi Khorasan («خراسان رضوی»), Iran; county Torbat-e Heydarieh
 - **Scene:** `src/scenes/pishkuh.js`, parts in `src/scenes/pishkuh/`
 - **Live:** https://orapom.github.io/iran-scenes/pishkuh/ (once published)
-- **State:** built (first round, 22 Dec 2026), waiting for review
+- **State:** built; second pass 22 Dec 2026 (walkable, site map)
 
 ## What it is
 Pishkuh is the planted forest park on the slopes of Se-Qolleh mountain at the western edge of Torbat-e Heydarieh:
@@ -17,48 +17,60 @@ its plain to the east, with the mountains beyond.
 از جاده‌های بالای پارک همه شهر در دشت شرقی پیداست و کوه‌ها پشت آن.
 
 ## The viewpoint and why
-The owner's view: from high on the slope, over the park to the city. The camera stands where the classic photographs
-of the park are taken (`day-classic-wide-isna.jpg`, `day-classic-memorial-tele.jpg`): the lookout on the upper park
-road at **35.26983 N, 59.18516 E, ground 1482.5 m** (eye 1.7 m above), found by lining up the memorial, the octagonal
-pavilion and the road bend of those photos on satellite imagery, and checked on OpenStreetMap. It looks ENE (heading
-63.3°), 2° down, vertical field of view 19°: the young trees and the water stair below the lookout, the roads with
-their lamps, the dense pine stand, the memorial on its knoll 360 m away and ~52 m lower, the city from 0.5 to 10 km,
-the plain and the ridges 20–30 km off. The lens is a little wider than the telephoto photos so that the sun by day and
-the moon by night stand fully in the frame (the engine keeps them at least 6° up).
+The owner's view: from high on the slope, over the park to the city. The camera stands on the top wall of the upper water garden,
+**35.2693 N, 59.1860 E, ~1475 m**, where the classic photographs are taken: their skyline and three landmarks give the spot
+(NOTES.md, "Viewpoint"). It looks 47.5° (north-east), 2° down, 25° high: the water garden on the left, the road, the climber's square, the
+promenade, the memorial on its hill 320 m away, then the city from 0.8 to 10 km and the ranges 20–50 km off.
 
-The pin in `src/places.js` (35.235, 59.26) is about 5 km off; the park is at about **35.270 N, 59.186 E** (NOTES.md).
+The pin in `src/places.js` (35.235, 59.26) is about 8 km off; the park is at about **35.270 N, 59.187 E**.
 
 ## How it is built
-| Part | File(s) | How |
+| Part | File(s) in `src/scenes/pishkuh/` | How |
 |---|---|---|
-| terrain | `src/scenes/pishkuh/data.js`, `grid.js` | SRTM heights (public Terrarium tiles) at three spacings: 8 m around the park, 60 m under the city, 600 m out to 60 km; earth's curve with refraction |
-| near ground | `land.js`, `tex.js` | a polar mesh around the eye (1.5 m to 1.35 km), soil, rock, litter and lawn painted by slope and planting; the memorial knoll shaped (two walled steps) since SRTM misses it |
-| city ground | `land.js` | the 60 m grid painted from the city's 16 m cell map (streets, yards, gardens) |
-| city | `city.js`, cell map in `data.js` | ~45,500 instanced buildings, one per built 16 m cell of the own classification of satellite imagery, turned to the local street grid; 1–3 storeys mostly, 4–6 storey blocks among them, towers in the north-west; facades with windows drawn in the shader; garden and boulevard trees; ~16,000 night lights |
-| memorial and park | `park.js`, `site.js` | the kiosk (8 piers, ogee-arched white shells with grey ribs, gold onion dome), the oval terrace and walls, hedges, the octagonal pavilion, asphalt roads with kerbs, the roundabout, lamps, the water stair, rocks; all placed from satellite measurements (`site.js`) |
-| trees | `trees.js` (from the Alamut scene's tree maker, with pine, cypress and juniper crowns) | ~1,100 planted trees and 300 shrubs by stand: Eldar pines, Arizona cypresses, junipers, ash and bushes |
-| scene | `src/scenes/pishkuh.js` | camera, materials, sun light with shadows near the eye, fog, day/night colours |
+| plan | `site.js` | every outline, traced from imagery, in metres |
+| data | `data.js`, `grid.js`, `gen/` | SRTM heights, tree positions, ground classes, the city's cells |
+| levelled ground | `relief.js` | a 1.2 m raster all parts stand on |
+| land | `land.js` | the park, hills, plain and ranges |
+| memorial kiosk | `kiosk.js` | four arches, corner panels, netted shell, dome |
+| memorial terrace | `memorial.js` | paving, walls, railing, hedges, board, flags, lamps |
+| pavilion | `pavilion.js` | outside and its one room |
+| climber's square | `square.js`, `statue.js` | asphalt, island, rock garden, statue, poles, cars |
+| promenade | `promenade.js` | paving, runnel, fountains, benches, lamps |
+| water garden | `watergarden.js`, `water.js` | stone tiers, plaza, pool, basins, booths, canopy |
+| upper garden | `uppergarden.js` | the lookout, terraces, the blue pool |
+| roads | `roads.js` | nine roads and paths, kerbs, lamps |
+| lower buildings | `halls.js` | outside only |
+| props | `props.js`, `nightlights.js` | lamps, benches, booths, cars; the lamps' light |
+| plants | `planting.js`, `trees.js` | ~3,400 trees, scrub |
+| city | `city.js`, `landmarks.js` | houses, gardens, lights; tanks, slabs, towers, halls |
+| people | `visitors.js` | the shared people library |
+| shared | `shared.js`, `tex.js`, `kit.js` | materials, textures, the solid builder |
+| map | `sitemap.js` | the site map |
+
+Explore mode covers the upper park (about 380 × 380 m): the gardens, the stairs, the square, the promenade, the memorial (inside too).
 
 ## Day and night
-By day the hazy grey-beige light of the plain. By night the moonlight is dim, the city shows sodium-orange main
-streets, whiter lanes and warm windows; the park's lamps light pools on the roads; the memorial is floodlit warm white
-and its dome glows, as in `night-memorial-lit.jpg`. Stars and the moon from the shared sky.
+By day the plain's dry haze pales the city with distance. By night the memorial's terrace is lit orange, its arches violet-white and its dome
+gold, as in `night-memorial-lit.jpg`; road lamps throw warm pools, the promenade's lamps white ones; the city shows orange main streets,
+whiter lanes and scattered windows. Stars and moon from the shared sky.
 
 ## Eras
 `today` only.
 
 ## Known gaps
-- The city is boxes from a cell map: right extent and grain, but not the real individual buildings, landmarks (the
-  white industrial halls, the blue roofs) or the tree-lined street corridors as seen in the photos.
-- The open slope between the knoll and the first houses is bare where the photos show more trees and scattered houses.
-- The far mountains come from the 600 m grid and are smoother than the rugged ridges in the photos.
-- The memorial's boards, flags and the banner are left out (no confirmed text).
-- Only two night photos were found; the night city pattern follows the street cells, not night photos.
+- The city is generated from a 16 m cell map: right extent, grain and landmarks, not each real house. The towers' distance is estimated.
+- The lower halls, the restaurant and the prayer house are outsides only and seen from afar; the west pool garden, the long pool
+  and the eastern orchards are on the map but not built.
+- The boards on the memorial and the terrace are plain (their text cannot be read in the photos found).
+- The number and size of the upper garden's terraces and the pavilion's inside are estimates.
+- Ground far from the paths has scrub but no small plants; the Se-Qolleh rocks are terrain only.
+- Only two night photos were found.
 
 ## Frame time
-Measured headless at 2560×1600 on a shared, busy machine: 11–17 ms day and night, about 1.1–1.3× Damavand measured
-side by side (Damavand ~8 ms on the preview machine, so ~9–10 ms here); phone 375×812: ~10 ms. Start-up 1.5–2.3 s
-on the busy machine (the scene's own build ~1.15 s).
+Not yet measured on a quiet machine. On 22 Dec 2026 the shared machine was busy with other work (load 100-190), so only a side-by-side
+comparison was possible: 2560×1600, 12 frames, pairs taken one after the other: 24 / 32 / 66 ms here against Damavand's 13 / 33 / 35 ms,
+that is 1.0-1.9 times Damavand (~8 ms on the preview machine). It may therefore be over the 10 ms limit: **measure it again**. The opening
+view draws ~3.8 million triangles in ~310 calls, shadow pass included when the sun has moved; trees and the city cost the most.
 
 ## History of the place
 The park was planted on the bare slopes of Se-Qolleh mountain west of the city as a forest park; today it covers

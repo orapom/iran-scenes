@@ -74,7 +74,7 @@ park restaurant at night; the city's night pattern was read from the street hier
 ## Other sources
 | Source | URL | What it gave |
 |---|---|---|
-| Elevation data: SRTM 1 arc-second (public domain) via the public Terrarium tiles (z10, z12, z14) | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | the slope, the park's valley, the plain and the ridges to 70 km (`src/scenes/pishkuh/dem.js`) |
-| Satellite imagery (looked at, measured by hand; nothing copied) | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | the park's layout (roads, the memorial knoll, the cascade, pine rows), the city's outline, main streets, built and green areas (traced into NOTES.md and `src/scenes/pishkuh/city-plan.js` as my own coarse measurements) |
+| Elevation data: SRTM 1 arc-second (public domain) via the public Terrarium tiles (z10, z11, z13, z15) | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | the slope, the park's valley, the plain and the ridges to 70 km (`src/scenes/pishkuh/data.js`) |
+| Satellite imagery (looked at, measured by hand; nothing copied) | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | the park's layout (roads, the memorial knoll, the cascade, pine rows), the city's outline, main streets, built and green areas (traced into NOTES.md and `src/scenes/pishkuh/site.js`; tree positions, ground classes and city cells in `data.js` are an own coarse classification) |
 | OpenStreetMap (looked at only) | https://www.openstreetmap.org/#map=16/35.2711/59.1887 | the name and position of the memorial («شهدای گمنام») and Kuhnavard square |
 | Park description | https://www.kojaro.com/attraction/25612-pishkoh-forest-park/ | the park on the slopes of Se-Qolleh mountain, ~800 ha, a 60 ha tourist zone |

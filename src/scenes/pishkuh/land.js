@@ -1,178 +1,120 @@
-// The land: the lookout's knoll and the park's slope falling to the north-east (a polar mesh round the eye, fine
-// near and coarse far, out to 1.3 km), the plain under the city (60 m grid, painted from the city's cell map), and the
-// ranges to 70 km (600 m grid). Heights are the elevation data's; only the memorial's terrace and the water stair's
-// landings are levelled, as they are in reality. Ground colour: dry buff soil with grit and stones, the hills'
-// grey-green rock where the slope is steep, darker litter under the planted pines.
-import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Color, ClampToEdgeWrapping } from 'three';
-import { GRIDS, heightAt, curve } from './grid.js';
+// The land: the park's own ground at 1.2 m with everything levelled into it (relief.js), the hills round it from the
+// 8 m grid, the plain under the city (60 m, painted from the city's cell map) and the ranges to 60 km (a polar sector,
+// a quarter of a degree wide and 75-1000 m deep a cell). Colours by what the ground is there: brown soil, grey-green
+// schist, dark rock where it is steep, thin spring grass, pale gravel.
+import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Color, ClampToEdgeWrapping, Group } from 'three';
+import { GRIDS, RIDGES, heightAt, curve, groundClass, runs } from './grid.js';
 import { CITY } from './data.js';
-import { MEMORIAL, CASCADE, PLANTING } from './site.js';
+import { SANDLOT, GRAVEL, CIRCLE, TERRACE, inPoly, polyDist } from './site.js';
+import { groundY, parkGrid, PARK, CUT } from './relief.js';
+import { shared, hazy } from './shared.js';
 import { noise2, fbm } from '../../tex.js';
 
-const nA = noise2(501, 256), nB = noise2(502, 256), nC = noise2(503, 256);
-export const inPoly = (x, z, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
-
-// the memorial's terrace: an oval levelled at the knoll's top; the retaining rings below it step the slope
-const O = MEMORIAL.oval, cr = Math.cos(O.rot), sr = Math.sin(O.rot);
-export const ovalR = (x, z) => { const dx = x - O.c[0], dz = z - O.c[1], u = dx * cr + dz * sr, v = -dx * sr + dz * cr; return Math.hypot(u / O.a, v / O.b); };
-const KNOLL_BASE = heightAt(O.c[0], O.c[1]);
-export const TERRACE_Y = KNOLL_BASE + 8.0;        // the terrace stands ~8 m over the road in front (photos: two walled steps)
-// the knoll's profile by oval radius: flat terrace, the upper wall, a planted bank, the lower wall, a bank to the road
-export function knoll(r) {
-  if (r <= 1.02) return 8.0;
-  if (r <= 1.08) return 8.0 - (r - 1.02) / 0.06 * 1.6;
-  if (r <= 1.40) return 6.4 - (r - 1.08) / 0.32 * 3.6;
-  if (r <= 1.46) return 2.8 - (r - 1.40) / 0.06 * 1.4;
-  if (r <= 1.75) return 1.4 * (1 - (r - 1.46) / 0.29);
-  return 0;
-}
-// the cascade: a straight axis; its ground falls in even steps
-const cA = CASCADE.top, cB = CASCADE.foot, cLen = Math.hypot(cB[0] - cA[0], cB[1] - cA[1]), cDir = [(cB[0] - cA[0]) / cLen, (cB[1] - cA[1]) / cLen];
-const yTop = heightAt(...cA), yFoot = heightAt(...cB);
-export function cascadeLocal(x, z) { const dx = x - cA[0], dz = z - cA[1]; return [dx * cDir[0] + dz * cDir[1], -dx * cDir[1] + dz * cDir[0]]; }
-export const CASC = { yTop, yFoot, len: cLen, dir: cDir };
-
-// the ground height used by everything that stands on it
-export function groundY(x, z) {
-  let y = heightAt(x, z);
-  const d = Math.hypot(x, z);
-  if (d < 60) y += (fbm(nA, x * 0.11, z * 0.11, 3) - 0.5) * 0.9 * (1 - d / 60);   // small humps near the eye
-  const r = ovalR(x, z);
-  if (r < 1.75) { const k = knoll(r); if (r <= 1.02) y = TERRACE_Y; else y = Math.max(y, KNOLL_BASE + k + (y - KNOLL_BASE) * Math.min(1, (r - 1.02) / 0.73)); }
-  const [u, v] = cascadeLocal(x, z);
-  if (u > -4 && u < cLen + 4 && Math.abs(v) < CASCADE.w * 0.5 + 5) {
-    const t = Math.min(1, Math.max(0, u / cLen)), step = Math.floor(t * CASCADE.steps) / CASCADE.steps, yy = yTop + (yFoot - yTop) * step;
-    const k = Math.min(1, Math.max(0, (CASCADE.w * 0.5 + 5 - Math.abs(v)) / 4));
-    y = y + (yy - y) * k;
-  }
-  return y;
-}
-
-const srgb = (h) => new Color(h);
-const C = { soil: srgb('#ad9c84'), soilDark: srgb('#928370'), rock: srgb('#7d8172'), rockRust: srgb('#8f7c64'), litter: srgb('#8d7f63'), dryGrass: srgb('#b9a77a'), lawn: srgb('#6f7f3f'), terrace: srgb('#cfc9bd') };
-function nearColor(x, z, y, slope, c) {
-  const n = fbm(nB, x * 0.02, z * 0.02, 4), m = nC(x * 0.09, z * 0.09), q = fbm(nA, x * 0.05 + 7, z * 0.05, 3);
-  c.copy(C.soil).lerp(C.soilDark, Math.min(1, Math.max(0, (n - 0.35) * 2.2)));
-  c.lerp(C.rock, Math.min(0.55, Math.max(0, (q - 0.5) * 2.2)));              // the grey-green ground of the weathered schist
-  c.multiplyScalar(0.9 + (nA(x * 0.35, z * 0.35) - 0.5) * 0.25);
-  const rock = Math.min(1, Math.max(0, (slope - 0.42) * 2.6 + (m - 0.5) * 0.9 + (n - 0.5) * 0.8));
-  if (rock > 0) c.lerp(n > 0.55 ? C.rockRust : C.rock, rock);
-  if (m > 0.62 && slope < 0.5) c.lerp(C.dryGrass, (m - 0.62) * 1.6);
-  for (const p of PLANTING) if (inPoly(x, z, p.poly)) { c.lerp(C.litter, 0.55); break; }
-  const r = ovalR(x, z); if (r < 1.0) c.copy(C.terrace); else if (r < 1.75) c.lerp(r < 1.4 ? C.soilDark : C.lawn, r < 1.4 ? 0.35 : 0.55);
+export const meta = {
+  id: 'pishkuh/land', name: { fa: 'زمین پارک، دشت و کوه‌ها', en: 'The slope, the plain and the ranges' }, kind: 'terrain', place: 'pishkuh', made: 'code',
+  size: { w: 120000, d: 124000, h: 1500 }, sources: ['places/pishkuh/SOURCES.md', 'places/pishkuh/NOTES.md#land'], budget: { tris: 760000 },
+};
+const nA = noise2(501, 256), nB = noise2(502, 256), nC = noise2(503, 256), sat = (t) => Math.min(1, Math.max(0, t));
+const C = Object.fromEntries(Object.entries({ soil: '#a39479', soil2: '#8c7e65', schist: '#8b937c', schist2: '#999d85', rock: '#7d7667', rust: '#8a7863', grass: '#7f8a55', dry: '#aba170', gravel: '#c3b6a0', sand: '#c2ad90', lawn: '#7c9148', litter: '#8a7a5e' }).map(([k, v]) => [k, new Color(v)]));
+function tint(x, z, slope, c) {
+  // the class map's 6 m cells, read with a wandering offset so no cell edge shows
+  const wx = (nA(x * 0.13, z * 0.13) - 0.5) * 9, wz = (nB(x * 0.13, z * 0.13) - 0.5) * 9, g = groundClass(x + wx, z + wz), g2 = groundClass(x - wz * 0.7, z + wx * 0.7), n = fbm(nB, x * 0.03, z * 0.03, 4), m = nC(x * 0.11, z * 0.11), q = fbm(nA, x * 0.35, z * 0.35, 2);
+  c.copy(C.soil).lerp(C.soil2, sat((n - 0.35) * 2.2)); const mixG = (k) => { if (k === 1) c.lerp(n > 0.5 ? C.schist : C.schist2, 0.42); else if (k === 2) c.lerp(slope > 0.35 ? C.rock : C.litter, 0.4); else if (k === 3) c.lerp(C.gravel, 0.35); else if (k === 4) c.lerp(C.grass, 0.45); };
+  mixG(g); mixG(g2);
+  c.lerp(C.grass, sat((m - 0.36) * 1.5 + (q - 0.5) * 1.2 + 0.12) * 0.62); if (m < 0.3) c.lerp(C.dry, (0.3 - m) * 1.1);
+  let rock = sat((slope - 0.62) * 2.2 + (n - 0.5) * 1.4 + (g === 2 ? 0.12 : 0)); if (x < 75 && z > 5) rock = Math.max(rock, sat(slope * 1.6 + (n - 0.55)));
+  if (rock > 0) c.lerp(n > 0.57 ? C.rust : C.rock, rock * 0.85);
   return rock;
 }
-
-// the polar mesh round the eye (bearings b0..b1, compass degrees; radii geometric from r0 to r1)
-function polarGeometry(b0, b1, nb, r0, r1, nr) {
-  const pos = [], col = [], aux = [], idx = [], c = new Color(), D = 1.2;
-  for (let i = 0; i <= nr; i++) {
-    const r = r0 * Math.pow(r1 / r0, i / nr);
-    for (let j = 0; j <= nb; j++) {
-      const b = (b0 + (b1 - b0) * j / nb) * Math.PI / 180, x = Math.sin(b) * r, z = -Math.cos(b) * r;
-      const y = groundY(x, z), sx = groundY(x + D, z) - groundY(x - D, z), sz = groundY(x, z + D) - groundY(x, z - D), slope = Math.hypot(sx, sz) / (2 * D);
-      const rock = nearColor(x, z, y, slope, c);
-      pos.push(x, y - curve(x, z), z); col.push(c.r, c.g, c.b); aux.push(rock, Math.min(1, r / 1300));
-    }
+function geometry(pos, col, aux, idx) { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setAttribute('aux', new Float32BufferAttribute(aux, 1)); g.setIndex(idx); g.computeVertexNormals(); return g; }
+function parkGeometry() {
+  const { H, LOW, NX, NZ } = parkGrid(), pos = [], col = [], aux = [], idx = [], c = new Color();
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const x = PARK.x0 + i * PARK.c, z = PARK.z0 + j * PARK.c, k = j * NX + i, y = H[k], sx = (H[j * NX + Math.min(NX - 1, i + 1)] - H[j * NX + Math.max(0, i - 1)]) / 2.4, sz = (H[Math.min(NZ - 1, j + 1) * NX + i] - H[Math.max(0, j - 1) * NX + i]) / 2.4;
+    let rock = tint(x, z, Math.hypot(sx, sz), c);
+    if (inPoly(x, z, SANDLOT)) { c.lerp(C.sand, 0.85); rock = 0; } else if (inPoly(x, z, GRAVEL)) { c.lerp(C.gravel, 0.8); rock = 0; }
+    if (x > 288 && x < 366 && z > -186 && z < -98) { const d = polyDist(x, z, TERRACE); if (d > 0 && d < 15) { if (z < -146 && x < 332 || d > 8.6) c.lerp(C.lawn, 0.8); else { c.lerp(C.rust, 0.35); if (nB(x * 0.13, z * 0.13) > 0.5 && d > 2.5) c.lerp(C.schist, 0.6); } rock *= 0.4; } }
+    // darker under walls and at the foot of steep cuts
+    pos.push(x, y - curve(x, z) - (LOW[k] ? CUT : 0), z); col.push(c.r, c.g, c.b); aux.push(rock);
+    if (i < NX - 1 && j < NZ - 1) idx.push(k, k + NX, k + 1, k + 1, k + NX, k + NX + 1);
   }
-  const W = nb + 1;
-  for (let i = 0; i < nr; i++) for (let j = 0; j < nb; j++) { const a = i * W + j; idx.push(a, a + 1, a + W, a + 1, a + W + 1, a + W); }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3));
-  g.setAttribute('aux', new Float32BufferAttribute(aux, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
+  return geometry(pos, col, aux, idx);
+}
+// a rectangular grid; colorAt(x, z, y, slope, c) gives the rock share; holeAt cuts what a finer mesh covers; skirt sinks its rim
+function gridGeometry(x0, z0, dx, nx, nz, hAt, colorAt, holeAt, sink = () => 0) {
+  const pos = [], col = [], aux = [], idx = [], c = new Color(), H = new Float32Array(nx * nz);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) H[j * nx + i] = hAt(x0 + i * dx, z0 + j * dx);
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + i * dx, z = z0 + j * dx, k = j * nx + i, y = H[k], sx = (H[j * nx + Math.min(nx - 1, i + 1)] - H[j * nx + Math.max(0, i - 1)]) / (2 * dx), sz = (H[Math.min(nz - 1, j + 1) * nx + i] - H[Math.max(0, j - 1) * nx + i]) / (2 * dx);
+    const rock = colorAt(x, z, y, Math.hypot(sx, sz), c) || 0; pos.push(x, y - sink(x, z) - curve(x, z), z); col.push(c.r, c.g, c.b); aux.push(rock);
+    if (i < nx - 1 && j < nz - 1 && !holeAt(x, z, x + dx, z + dx)) idx.push(k, k + nx, k + 1, k + 1, k + nx, k + nx + 1);
+  }
+  return geometry(pos, col, aux, idx);
+}
+function ridgeGeometry(colorAt, covered) {
+  const R = RIDGES, M = GRIDS[1], inside = (x, z) => x > M.x0 && x < M.x1 && z > M.z0 && z < M.z1, pos = [], col = [], aux = [], idx = [], c = new Color(), rat = Math.pow(R.r1 / R.r0, 1 / (R.nr - 1));
+  for (let i = 0; i < R.nr; i++) { const r = R.r0 * Math.pow(rat, i); for (let j = 0; j < R.nb; j++) {
+    const b = (R.b0 + R.db * j) * Math.PI / 180, x = Math.sin(b) * r, z = -Math.cos(b) * r, k = i * R.nb + j, y = R.h[k], s = Math.hypot((R.h[Math.min(R.nr - 1, i + 1) * R.nb + j] - R.h[Math.max(0, i - 1) * R.nb + j]) / (2 * r * (rat - 1)), (R.h[i * R.nb + Math.min(R.nb - 1, j + 1)] - R.h[i * R.nb + Math.max(0, j - 1)]) / (2 * r * R.db * 0.01745));
+    aux.push(colorAt(x, z, y, s, c) || 0); pos.push(x, y - curve(x, z) - (inside(x, z) ? 5 : 0), z); col.push(c.r, c.g, c.b);
+    if (i && j && !covered(x, z)) idx.push(k - R.nb - 1, k - R.nb, k - 1, k - R.nb, k, k - 1);
+  } }
+  return geometry(pos, col, aux, idx);
 }
 
-// a rectangular grid (MID or FAR), pushed down `sink` metres where a finer mesh lies over it
-function gridGeometry(G, colorAt, sinkAt, holeAt = () => false) {
-  const pos = [], col = [], aux = [], idx = [], c = new Color();
-  for (let j = 0; j < G.nz; j++) for (let i = 0; i < G.nx; i++) {
-    const x = G.x0 + i * G.dx, z = G.z0 + j * G.dx, y = heightAt(x, z) - sinkAt(x, z);
-    colorAt(x, z, y, c); pos.push(x, y - curve(x, z), z); col.push(c.r, c.g, c.b); aux.push(0, 1);
-  }
-  for (let j = 0; j < G.nz - 1; j++) for (let i = 0; i < G.nx - 1; i++) {
-    const x = G.x0 + i * G.dx, z = G.z0 + j * G.dx;
-    if (holeAt(x, z) && holeAt(x + G.dx, z) && holeAt(x, z + G.dx) && holeAt(x + G.dx, z + G.dx)) continue;   // a finer mesh lies here
-    const a = j * G.nx + i; idx.push(a, a + G.nx, a + 1, a + 1, a + G.nx, a + G.nx + 1);
-  }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3));
-  g.setAttribute('aux', new Float32BufferAttribute(aux, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
-}
-
-// the city's ground seen from above, from its cell map: streets, yards and roofs' dust, gardens, open lots
-export function cityCells() {
-  const bin = atob(CITY.rle), cells = new Uint8Array(CITY.nx * CITY.nz); let k = 0;
-  for (let i = 0; i < bin.length; i += 2) { const v = bin.charCodeAt(i), n = bin.charCodeAt(i + 1); cells.fill(v, k, k + n); k += n; }
-  return cells;
-}
+// ---- the city's ground from above, from its cell map: lanes and yards, gardens, asphalt, open lots
+export const cityCells = () => runs(CITY.rle, CITY.nx * CITY.nz);
 function cityTexture(cells) {
   const S = 2, W = CITY.nx * S, H = CITY.nz * S, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data;
-  const pal = [[176, 160, 134], [150, 140, 124], [70, 82, 52], [92, 92, 90], [150, 146, 136]];
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const v = cells[(j >> 1) * CITY.nx + (i >> 1)], p = pal[v], n = (nA(i * 0.31, j * 0.31) - 0.5) * 26 + (nB(i * 0.05, j * 0.05) - 0.5) * 20, o = (j * W + i) * 4;
-    d[o] = p[0] + n; d[o + 1] = p[1] + n; d[o + 2] = p[2] + n * 0.9; d[o + 3] = 255;
-  }
+  const g = cv.getContext('2d'), im = g.createImageData(W, H), d = im.data, pal = [[172, 156, 130], [158, 146, 128], [104, 112, 78], [112, 110, 106], [160, 152, 138]];
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const v = cells[(j >> 1) * CITY.nx + (i >> 1)], p = pal[v], n = (nA(i * 0.31, j * 0.31) - 0.5) * 26 + (nB(i * 0.05, j * 0.05) - 0.5) * 24, o = (j * W + i) * 4; d[o] = p[0] + n; d[o + 1] = p[1] + n; d[o + 2] = p[2] + n * 0.9; d[o + 3] = v ? 255 : 80; }
   g.putImageData(im, 0, 0);
   const t = new CanvasTexture(cv); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 8; t.wrapS = t.wrapT = ClampToEdgeWrapping; return t;
 }
-
-export function land(soil, rock, patch) {
-  const group = [];
-  // near: bearings 0..130 (the view and the phone's taller frame), 2 m to 1.3 km
-  const near = polarGeometry(-5, 135, 420, 1.5, 1350, 230);
-  const nm = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, map: soil.map, normalMap: soil.normalMap });
-  nm.userData.rockMap = rock.map;
+// soil or rock, sampled in world metres at two scales, fading with distance; steep rock sampled from the side
+function groundMaterial(soil, rock) {
+  const nm = new MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, map: soil.map, normalMap: soil.normalMap });
   nm.onBeforeCompile = (sh) => {
     sh.uniforms.rockMap = { value: rock.map }; sh.uniforms.rockN = { value: rock.normalMap };
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aux; varying vec2 vAux; varying vec3 vWp;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAux = aux; vWp = (modelMatrix * vec4(position, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rockMap; uniform sampler2D rockN; varying vec2 vAux; varying vec3 vWp;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aux; varying float vAux; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAux = aux; vWp = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D rockMap; uniform sampler2D rockN; varying float vAux; varying vec3 vWp;')
       .replace('#include <map_fragment>', `
-        vec2 uA = vWp.xz / 4.0, uB = vWp.xz / 23.0 + 0.37;
-        float far = smoothstep(150.0, 900.0, length(vWp.xz));
-        vec3 sA = texture2D(map, uA).rgb, sB = texture2D(map, uB).rgb;
-        vec3 soilT = mix(sA * 0.6 + sB * 0.4, sB, far);
-        vec3 rkT = mix(texture2D(rockMap, vWp.xz / 6.0 + vec2(0.0, vWp.y * 0.12)).rgb, texture2D(rockMap, vWp.xz / 31.0).rgb, 0.5);
-        vec3 det = mix(soilT, rkT, clamp(vAux.x * 1.4, 0.0, 1.0));
-        diffuseColor.rgb *= mix(det * 1.18, vec3(1.0), far * 0.55);`)
+        float vd = length(cameraPosition - vWp), far = smoothstep(60.0, 420.0, vd), rk = clamp(vAux * 1.4, 0.0, 1.0);
+        vec2 uA = vWp.xz / 2.3, uB = vWp.xz / 19.0 + 0.37, uR = vec2(vWp.x + vWp.z * 0.6, vWp.y * 1.3 + vWp.z * 0.35);
+        vec3 sB = texture2D(map, uB).rgb, soilT = mix(texture2D(map, uA).rgb, sB, 0.4 + 0.6 * far), rkT = mix(texture2D(rockMap, uR / 5.0).rgb, texture2D(rockMap, uR / 27.0).rgb, 0.5 + 0.3 * far);
+        float big = texture2D(map, vWp.xz / 97.0).g;
+        diffuseColor.rgb *= mix(soilT * 1.17, rkT * 1.25, rk) * (0.86 + 0.2 * big);`)
       .replace('#include <normal_fragment_maps>', `
-        vec3 nt = texture2D(normalMap, uA).xyz * 2.0 - 1.0; vec3 nr = texture2D(rockN, vWp.xz / 6.0).xyz * 2.0 - 1.0;
-        vec3 pt = mix(nt, nr, clamp(vAux.x * 1.4, 0.0, 1.0)) * (1.0 - far);
-        vec3 nWd = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
-        vec3 tg = normalize(cross(vec3(0.0, 0.0, 1.0), nWd)), bt = cross(nWd, tg);
+        vec3 pt = mix(texture2D(normalMap, uA).xyz * 2.0 - 1.0, (texture2D(rockN, uR / 5.0).xyz * 2.0 - 1.0) * 1.7, rk) * (1.0 - far * 0.75);
+        vec3 nWd = normalize((vec4(normal, 0.0) * viewMatrix).xyz), tg = normalize(cross(vec3(0.0, 0.0, 1.0), nWd)), bt = cross(nWd, tg);
         normal = normalize((viewMatrix * vec4(normalize(nWd + (tg * pt.x + bt * pt.y) * 0.8), 0.0)).xyz);`);
   };
-  patch(nm, 'near');
-  const nearMesh = new Mesh(near, nm); nearMesh.receiveShadow = true; group.push(nearMesh);
-
-  // the plain and the city's ground
-  const cells = cityCells(), ctex = cityTexture(cells), [, MID, FAR] = GRIDS;
-  const nearCover = (x, z) => { const r = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return (r < 1300 && b > -3 && b < 133) ? 2.5 * Math.min(1, (1300 - r) / 60) : 0; };
-  const mc = new Color(), plainA = srgb('#b8a687'), plainB = srgb('#a28f71'), hillC = srgb('#857a72');
-  const mid = gridGeometry(MID, (x, z, y, c) => {
-    const n = fbm(nB, x * 0.003, z * 0.003, 4); c.copy(plainA).lerp(plainB, n);
-    if (y > 25) c.lerp(hillC, Math.min(1, (y - 25) / 60));
-  }, nearCover, (x, z) => { const r = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return r < 1150 && b > 2 && b < 128; });
-  const cx1 = CITY.x0 + CITY.nx * CITY.cell, cz1 = CITY.z0 + CITY.nz * CITY.cell;
-  const mm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, map: ctex });
+  return nm;
+}
+export function build(ctx) {
+  const { tex, U } = shared(ctx), g = new Group(), [N, MID, FAR] = GRIDS, nm = groundMaterial(tex.soil, tex.rock);
+  const park = new Mesh(parkGeometry(), nm); park.receiveShadow = true; park.name = 'park'; g.add(park);
+  const hills = new Mesh(gridGeometry(N.x0, N.z0, 8, N.nx, N.nz, heightAt, (x, z, y, s, c) => { const k = tint(x, z, s, c); if (Math.hypot(x - CIRCLE.c[0], z - CIRCLE.c[1]) < 44) c.lerp(C.gravel, 0.5); return k; }, (a, b, c, d) => a > PARK.x0 + 1 && c < PARK.x1 - 1 && b > PARK.z0 + 1 && d < PARK.z1 - 1,
+    (x, z) => (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1 ? 0.6 : 0)), nm); hills.receiveShadow = true; g.add(hills);
+  // ---- the plain
+  const cells = cityCells(), ctex = cityTexture(cells), pA = new Color('#b3a287'), pB = new Color('#9d9075'), pG = new Color('#8f946c'), hA = new Color('#9a8674'), hB = new Color('#7f6f66');
+  const field = (x, z) => Math.abs(Math.sin(Math.floor(x / 210 + z / 900) * 12.9898 + Math.floor(z / 260 - x / 1100) * 78.233) * 43758.5453) % 1;
+  const plain = (x, z, y, s, c) => { const n = fbm(nB, x * 0.003, z * 0.003, 4), f = field(x, z), hill = sat((s - 0.07) * 9); c.copy(pA).lerp(pB, n); if (hill < 0.5 && f > 0.52) c.lerp(pG, (f - 0.52) * 1.5); c.lerp(n > 0.5 ? hA : hB, hill * 0.9); return 0; };
+  const inN = (x, z, m) => x > N.x0 + m && x < N.x1 - m && z > N.z0 + m && z < N.z1 - m;
+  const cx1 = CITY.x0 + CITY.nx * CITY.cell, cz1 = CITY.z0 + CITY.nz * CITY.cell, mm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, map: ctex });
   mm.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * vec4(position, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
-      .replace('#include <map_fragment>', `
-        vec2 cu = vec2((vWp.x - ${CITY.x0.toFixed(1)}) / ${(cx1 - CITY.x0).toFixed(1)}, (vWp.z - ${CITY.z0.toFixed(1)}) / ${(cz1 - CITY.z0).toFixed(1)});
+    sh.uniforms.uLamps = U.uLamps;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; uniform float uLamps;').replace('#include <map_fragment>', '').replace('#include <color_fragment>', `#include <color_fragment>
+        vec2 cu = vec2((vWp.x - ${CITY.x0.toFixed(1)}) / ${(cx1 - CITY.x0).toFixed(1)}, 1.0 - (vWp.z - ${CITY.z0.toFixed(1)}) / ${(cz1 - CITY.z0).toFixed(1)});
         float inC = step(0.0, cu.x) * step(cu.x, 1.0) * step(0.0, cu.y) * step(cu.y, 1.0);
-        vec3 ct = texture2D(map, clamp(cu, 0.0, 1.0)).rgb;
-        diffuseColor.rgb = mix(diffuseColor.rgb, ct, inC * 0.92);`);
+        vec4 ct = texture2D(map, clamp(cu, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, ct.rgb, inC * 0.9 * smoothstep(0.35, 0.95, ct.a));`);
   };
-  patch(mm, 'mid');
-  const midMesh = new Mesh(mid, mm); group.push(midMesh);
-
-  const inMid = (x, z) => x > MID.x0 + 400 && x < MID.x1 - 400 && z > MID.z0 + 400 && z < MID.z1 - 400 ? 8 : 0;
-  const far = gridGeometry(FAR, (x, z, y, c) => {
-    const n = fbm(nC, x * 0.0004, z * 0.0004, 4); c.copy(plainA).lerp(plainB, n * 0.8);
-    if (y > 40) c.lerp(hillC, Math.min(1, (y - 40) / 200)).multiplyScalar(0.9 + 0.2 * fbm(nC, x * 0.002, z * 0.002, 3)).lerp(srgb('#6d6566'), Math.min(1, Math.max(0, (y - 400) / 600)));
-  }, inMid, (x, z) => x > MID.x0 + 200 && x < MID.x1 - 200 && z > MID.z0 + 200 && z < MID.z1 - 200);
-  const fm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
-  patch(fm, 'far');
-  group.push(new Mesh(far, fm));
-  return { meshes: group, cells };
+  hazy(mm, 8000, 0.8); const mid = new Mesh(gridGeometry(MID.x0, MID.z0, MID.dx, MID.nx, MID.nz, heightAt, plain, (a, b, c, d) => inN(a, b, 30) && inN(c, d, 30), (x, z) => (inN(x, z, -30) ? 3 : 0)), mm); g.add(mid);
+  // ---- the ranges: the fine sector ahead, the coarse grid elsewhere
+  const rA = new Color('#a08a7a'), rB = new Color('#85756c'), rC = new Color('#b39c86');
+  const range = (x, z, y, s, c) => { const n = fbm(nC, x * 0.0006, z * 0.0006, 4), h = sat((s - 0.04) * 8); c.copy(pA).lerp(pB, n * 0.8); if (field(x * 0.4, z * 0.4) > 0.6 && h < 0.4) c.lerp(pG, 0.35); c.lerp(n > 0.52 ? rA : rB, h); if (n < 0.4) c.lerp(rC, h * 0.5); return 0; };
+  const fm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), inM = (x, z, m) => x > MID.x0 + m && x < MID.x1 - m && z > MID.z0 + m && z < MID.z1 - m, sector = (x, z) => { const d = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return d > 7500 && d < 60000 && b > RIDGES.b0 + 1 && b < RIDGES.b0 + RIDGES.db * (RIDGES.nb - 1) - 1; };
+  hazy(fm, 8000, 0.8); const ridge = new Mesh(ridgeGeometry(range, (x, z) => inM(x, z, 500)), fm); g.add(ridge);
+  const far = new Mesh(gridGeometry(FAR.x0, FAR.z0, FAR.dx, FAR.nx, FAR.nz, heightAt, range, (a, b, c, d) => (inM(a, b, 100) && inM(c, d, 100)) || [[a, b], [c, b], [a, d], [c, d]].every((p) => sector(...p)), (x, z) => (inM(x, z, 0) ? 12 : 0)), fm); g.add(far);
+  g.userData = { ground: [park], cells }; return g;
 }

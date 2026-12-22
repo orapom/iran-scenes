@@ -1,30 +1,22 @@
-// Pishkuh's planted trees near the lookout in 3D (copied from Alamut's trees3d.js and extended): the park's Eldar pines
+// Pishkuh's trees in 3D (from Alamut's trees3d.js, extended): the park's Eldar pines
 // (Pinus eldarica, a dense ovoid cone of dark grey-green needles on a clean trunk), Arizona cypresses (Cupressus
 // arizonica, narrow blue-green cones from the ground up), ash and elm by the roads, and low junipers and shrubs.
 // A tapered trunk and limbs, and a crown of many clumps (three crossed cards of drawn needles or leaves), lit as one
 // crown, swaying with the wind. Two instanced draws per foliage kind (wood, leaves).
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter, MathUtils,
+  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter, MathUtils, Group,
 } from 'three';
 import { rng } from '../../tex.js';
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
-  walnut: { rx: 0.44, ry: 0.32, cy: 0.62, n: 50, cs: 0.17, limbs: 0, bark: [0.55, 0.53, 0.49] },
-  oak: { rx: 0.36, ry: 0.32, cy: 0.62, n: 42, cs: 0.19, limbs: 5, bark: [0.36, 0.33, 0.29] },
-  beech: { rx: 0.34, ry: 0.36, cy: 0.6, n: 44, cs: 0.18, limbs: 4, bark: [0.52, 0.52, 0.5] },
-  beech2: { rx: 0.32, ry: 0.38, cy: 0.6, n: 42, cs: 0.18, limbs: 4, bark: [0.5, 0.5, 0.48] },
-  hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.45, 0.45, 0.43] },
-  alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.3, 0.29, 0.28] },
-  poplar: { rx: 0.1, ry: 0.44, cy: 0.54, n: 40, cs: 0.075, limbs: 0, bark: [0.66, 0.66, 0.6] },
-  willow: { rx: 0.48, ry: 0.36, cy: 0.58, n: 52, cs: 0.17, limbs: 0, bark: [0.4, 0.37, 0.32] },
-  cherry: { rx: 0.58, ry: 0.42, cy: 0.52, n: 17, cs: 0.2, limbs: 3, bark: [0.3, 0.24, 0.2] },
-  cherryFar: { rx: 0.6, ry: 0.44, cy: 0.52, n: 4, cs: 0.42, limbs: 0, bark: [0.3, 0.24, 0.2] },
   bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.3, 0.27, 0.22] },
-  ash: { rx: 0.3, ry: 0.34, cy: 0.64, n: 34, cs: 0.17, limbs: 4, bark: [0.48, 0.46, 0.42] },
-  pine: { rx: 0.24, ry: 0.42, cy: 0.56, n: 70, cs: 0.12, limbs: 0, bark: [0.42, 0.34, 0.28], cone: [0.14, 1.0, 0.32] },
-  cypress: { rx: 0.17, ry: 0.48, cy: 0.5, n: 64, cs: 0.11, limbs: 0, bark: [0.38, 0.3, 0.25], cone: [0.04, 1.0, 0.2] },
+  ash: { rx: 0.4, ry: 0.38, cy: 0.58, n: 40, cs: 0.16, limbs: 4, bark: [0.48, 0.46, 0.42] },
+  pine: { rx: 0.34, ry: 0.42, cy: 0.56, n: 74, cs: 0.115, limbs: 0, bark: [0.42, 0.34, 0.28], cone: [0.12, 1.0, 0.36] },
+  cypress: { rx: 0.21, ry: 0.48, cy: 0.5, n: 64, cs: 0.11, limbs: 0, bark: [0.38, 0.3, 0.25], cone: [0.04, 1.0, 0.2] },
+  locust: { rx: 0.42, ry: 0.32, cy: 0.62, n: 60, cs: 0.13, limbs: 5, bark: [0.4, 0.35, 0.3] },
+  ball: { rx: 0.42, ry: 0.5, cy: 0.5, n: 46, cs: 0.2, limbs: 0, bark: [0.3, 0.27, 0.22], cone: [0.0, 1.0, 0.36] },
   juniper: { rx: 0.5, ry: 0.4, cy: 0.42, n: 16, cs: 0.3, limbs: 0, bark: [0.3, 0.27, 0.22], cone: [0.0, 1.0, 0.25] },
 };
 
@@ -33,8 +25,9 @@ function leafTexture() {
   // twigs first, then leaves: pointed ovals in many tones of near-white (the instance colour gives the green)
   g.strokeStyle = 'rgba(70,60,45,1)'; g.lineWidth = 2;
   for (let k = 0; k < 7; k++) { g.beginPath(); g.moveTo(S / 2, S / 2); g.lineTo(S / 2 + (r() - 0.5) * S * 0.9, S / 2 + (r() - 0.5) * S * 0.9); g.stroke(); }
-  for (let k = 0; k < 300; k++) {
-    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.85) * S * 0.46, x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
+  const cl = Array.from({ length: 15 }, () => { const a = r() * 6.283, d = Math.pow(r(), 0.6) * S * 0.37; return [S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d]; });      // small sprays, not one round tuft: broken outlines far away
+  for (let k = 0; k < 340; k++) {
+    const c0 = cl[k % 15], a = r() * Math.PI * 2, d = Math.pow(r(), 0.7) * S * 0.105, x = c0[0] + Math.cos(a) * d, y = c0[1] + Math.sin(a) * d;
     const L = 140 + r() * 115, len = 6 + r() * 7, rot = r() * Math.PI * 2;
     g.save(); g.translate(x, y); g.rotate(rot);
     g.fillStyle = `rgb(${Math.round(L * 0.92)},${Math.round(L)},${Math.round(L * 0.8)})`;
@@ -49,13 +42,15 @@ function leafTexture() {
 function needleTexture() {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(917);
   g.lineCap = 'round';
-  for (let k = 0; k < 46; k++) {
-    const a = r() * Math.PI * 2, d = Math.pow(r(), 0.7) * S * 0.36, x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
-    g.strokeStyle = 'rgba(80,66,50,1)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(S / 2, S / 2); g.lineTo(x, y); g.stroke();
-    for (let n = 0; n < 34; n++) {
-      const t = r(), px = S / 2 + (x - S / 2) * t, py = S / 2 + (y - S / 2) * t, b = a + (r() < 0.5 ? 1 : -1) * (0.5 + r() * 0.7), len = 10 + r() * 12;
-      const L = 150 + r() * 60; g.strokeStyle = `rgba(${Math.round(L * 0.9)},${Math.round(L)},${Math.round(L * 0.86)},1)`; g.lineWidth = 1.1;
-      g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b) * len, py + Math.sin(b) * len); g.stroke();
+  for (let c0 = 0; c0 < 13; c0++) {           // sprays of needles scattered over the card, each a few twigs
+    const a0 = r() * 6.283, d0 = Math.pow(r(), 0.6) * S * 0.36, cx = S / 2 + Math.cos(a0) * d0, cy = S / 2 + Math.sin(a0) * d0;
+    for (let k = 0; k < 7; k++) {
+      const a = r() * Math.PI * 2, d = S * (0.05 + r() * 0.08), x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+      g.strokeStyle = 'rgba(80,66,50,1)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
+      for (let n = 0; n < 22; n++) {
+        const t = r(), px = cx + (x - cx) * t, py = cy + (y - cy) * t, b = a + (r() < 0.5 ? 1 : -1) * (0.5 + r() * 0.7), len = 8 + r() * 9, L = 150 + r() * 60;
+        g.strokeStyle = `rgba(${Math.round(L * 0.9)},${Math.round(L)},${Math.round(L * 0.86)},1)`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b) * len, py + Math.sin(b) * len); g.stroke();
+      }
     }
   }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;
@@ -83,6 +78,18 @@ function clumpGeometry() {
   });
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   g.setAttribute('normal', new Float32BufferAttribute(n, 3)); g.setIndex(idx); return g;
+}
+
+export const meta = {
+  id: 'pishkuh/trees', name: { fa: 'کاج، سرو، زبان‌گنجشک و بوته‌ها', en: 'Pines, cypresses, ashes and shrubs' }, kind: 'tree', place: 'pishkuh', made: 'code',
+  size: { w: 24, d: 4, h: 8 }, sources: ['places/pishkuh/NOTES.md#planting'], budget: { tris: 12000 },
+};
+// one of each kind in a row, for the part viewer
+export function build() {
+  const g = new Group(), mk = (k, x, h, tint) => ({ kind: k, x, y: 0, z: 0, h, tint, nk: 0.8 }), sun = new Vector3(0.5, 0.7, 0.4).normalize(), a = trees3d(undefined, true), b = trees3d(undefined, false);
+  a.plant(g, [mk('pine', -9, 7, [0.105, 0.135, 0.06]), mk('cypress', -5, 6, [0.115, 0.15, 0.085]), mk('ball', -2, 2.4, [0.1, 0.15, 0.06]), mk('juniper', 1, 1.6, [0.13, 0.17, 0.075])], sun);
+  b.plant(g, [mk('ash', 4.5, 5.5, [0.17, 0.215, 0.075]), mk('locust', 9, 7, [0.2, 0.245, 0.09]), mk('bush', 12.5, 1.2, [0.21, 0.225, 0.13])], sun);
+  g.userData.update = (t) => { a.uniforms.uTime.value = b.uniforms.uTime.value = t; }; return g;
 }
 
 export function trees3d(patchMist = (m) => m, needles = false) {
@@ -130,11 +137,11 @@ export function trees3d(patchMist = (m) => m, needles = false) {
     const leaves = [], wood = [];
     const up = new Vector3(0, 1, 0), q = new Quaternion(), d = new Vector3();
     for (const t of list) {
-      const S = SHAPE[t.kind] || SHAPE.beech, h = t.h, ph = r() * 6.28;
+      const S = SHAPE[t.kind] || SHAPE.ash, h = t.h, ph = r() * 6.28;
       const C = new Vector3(t.x, t.y + h * S.cy, t.z), rx = S.rx * h * (t.wk || 1), ry = S.ry * h;
       const wind = [t.y, h, ph];
       // trunk: up to the crown's middle, leaning a little
-      if (t.kind !== 'bush' && t.kind !== 'cherryFar' && t.kind !== 'juniper') {
+      if (t.kind !== 'bush' && t.kind !== 'cherryFar' && t.kind !== 'juniper' && t.kind !== 'ball') {
         const tr = Math.max(0.12, h * (t.kind === 'poplar' ? 0.018 : 0.026)), top = new Vector3(t.x + R(-0.4, 0.4), C.y, t.z + R(-0.4, 0.4));
         wood.push({ a: new Vector3(t.x, t.y - 0.5, t.z), b: top, r0: tr, r1: tr * 0.45, wind, col: S.bark });
         for (let k = 0; k < S.limbs; k++) {
@@ -173,7 +180,7 @@ export function trees3d(patchMist = (m) => m, needles = false) {
           wood.push({ a: new Vector3(t.x, t.y + h * R(0.3, 0.45), t.z), b: L.c.clone().add(new Vector3(0, -L.ry * 0.2, 0)), r0: tr * 0.5, r1: tr * 0.15, wind, col: S.bark });
         }
       }
-      const nPer = Math.max(2, Math.round(S.n * (t.nk || 1) * (t.kind === 'poplar' ? 2.2 : 2.8) / lobes.length));
+      const nPer = Math.max(2, Math.round(S.n * (t.nk || 1) * (t.kind === 'poplar' ? 2.2 : 4.8) / lobes.length));
       for (const L of lobes) for (let k = 0; k < nPer; k++) {
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
         const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.45, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
@@ -183,7 +190,7 @@ export function trees3d(patchMist = (m) => m, needles = false) {
         d.subVectors(p, C).normalize(); d.y = d.y * 0.8 + 0.25; d.normalize();
         const lit = Math.max(0, d.dot(lightDir)), ao = 0.45 + 0.55 * sh, low = 0.7 + 0.3 * MathUtils.clamp((p.y - t.y) / (h * 0.9), 0, 1);
         const k2 = ao * low * (0.75 + 0.45 * lit) * R(0.82, 1.14);
-        const s = h * S.cs * (t.kind === 'poplar' ? 2.1 : 1.35) * R(0.7, 1.2) / Math.sqrt(t.nk || 1);
+        const s = h * S.cs * (t.kind === 'poplar' ? 2.1 : 1.05) * R(0.7, 1.2) / Math.sqrt(t.nk || 1);
         q.setFromAxisAngle(up, r() * 6.28);
         leaves.push({ p, s, sy: t.kind === 'willow' ? R(1.4, 2.0) : t.kind === 'poplar' ? R(1.2, 1.6) : 1, q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: C, wind: [...wind, r()] });
       }
@@ -196,7 +203,7 @@ export function trees3d(patchMist = (m) => m, needles = false) {
       cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
     });
     lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
-    lm.frustumCulled = false; scene.add(lm);
+    lm.computeBoundingSphere(); lm.boundingSphere.radius += 2; scene.add(lm); if (!wood.length) return { leaves: leaves.length, wood: 0 };
     // wood
     const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
     // taper: the top ring is narrower, set per instance by scaling → use a cone ratio in the geometry and the instance's r0
@@ -209,7 +216,7 @@ export function trees3d(patchMist = (m) => m, needles = false) {
       wm.setColorAt(i, col.setRGB(...w.col)); ww.set([...w.wind, 0], i * 4);
     });
     wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4));
-    wm.frustumCulled = false; scene.add(wm);
+    wm.computeBoundingSphere(); wm.boundingSphere.radius += 2; scene.add(wm);
     return { leaves: leaves.length, wood: wood.length };
   }
   return { uniforms, leafMat, woodMat, plant };

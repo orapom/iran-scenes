@@ -1,105 +1,85 @@
-// Pishkuh (پیشکوه), Torbat-e Heydarieh, Razavi Khorasan: the forest and mountain park on the slopes of Se-Qolleh,
-// seen as most photographs show it: from the knoll high on the slope west of the memorial of the unknown martyrs,
-// looking east-north-east over the park (the rocky slope, planted pines and cypresses, the roads and their lamps,
-// the memorial's gilded dome on its walled terrace) to the whole city spread on its plain below, its street grid of
-// low beige houses, the tall blocks of the north-west, the green of its gardens, and the bare ranges beyond.
-// By night the city's lights in their real pattern (the main streets orange), the park's lamps, stars and moon.
-// Terrain from SRTM; the city's layout from satellite imagery, read by hand (places/pishkuh/NOTES.md). Parts live in
-// ./pishkuh/.
-import { Vector3, Color, Fog, DirectionalLight, MeshStandardMaterial, MathUtils, PCFShadowMap, RepeatWrapping } from 'three';
-import { land } from './pishkuh/land.js';
-import { groundY } from './pishkuh/land.js';
-import { city } from './pishkuh/city.js';
-import { park } from './pishkuh/park.js';
+// Pishkuh (پیشکوه), Torbat-e Heydarieh, Razavi Khorasan: the forest and mountain park on the slopes west of the city,
+// seen from the walled garden high on the slope where the classic photographs are taken, looking north-east over the
+// water garden, the climber's square and the gold-domed memorial on its walled hill, to the whole city spread on its
+// plain, the fuel tanks and towers in it, and the ranges beyond. By night the city's lights, the park's lamps, stars
+// and moon. The whole upper park can be walked and flown through at true scale.
+// The plan is in ./pishkuh/site.js, the levelled ground in relief.js, each thing in its own file; this file assembles.
+import { Group, Vector3, Color, Fog, DirectionalLight, MathUtils, PCFShadowMap } from 'three';
+import { shared } from './pishkuh/shared.js';
+import { groundY, EYE } from './pishkuh/relief.js';
+import { KIOSK, PAVILION, Y } from './pishkuh/site.js';
+import { build as land } from './pishkuh/land.js';
+import { build as city } from './pishkuh/city.js';
+import { build as landmarks } from './pishkuh/landmarks.js';
+import { build as halls } from './pishkuh/halls.js';
+import { build as roads } from './pishkuh/roads.js';
+import { build as kiosk } from './pishkuh/kiosk.js';
+import { build as memorial } from './pishkuh/memorial.js';
+import { build as pavilion } from './pishkuh/pavilion.js';
+import { build as square } from './pishkuh/square.js';
+import { build as promenade } from './pishkuh/promenade.js';
+import { build as waterGarden } from './pishkuh/watergarden.js';
+import { build as upperGarden } from './pishkuh/uppergarden.js';
+import { build as lampLight } from './pishkuh/nightlights.js';
+import { planting } from './pishkuh/planting.js';
 import { trees3d } from './pishkuh/trees.js';
-import { soilDetail, rockDetail, asphaltDetail, wallDetail } from './pishkuh/tex.js';
+import { visitors } from './pishkuh/visitors.js';
+import { partHooks } from '../lib/part.js';
 import { lampsOn } from '../lib/sky.js';
 
-const HEADING = 63.3;           // compass bearing of the view's centre (ENE): the memorial a little right, the city ahead
-const FOV = 19;               // vertical: long-lens like the classic photographs, but tall enough above the horizon for the sun and moon (the engine keeps them ≥ 6° up)
+const HEADING = 47.5, FOV = 25, PITCH = -2.2;       // bearings and lens from the photographs (places/pishkuh/NOTES.md, "Viewpoint")
 
 function build(ctx) {
-  const t0 = performance.now();
-  const { scene, renderer, lights } = ctx;
-  scene.fog = new Fog(new Color('#c9c6bd'), 400, 52000);
-  ctx.camera.near = 0.4; ctx.camera.far = 120000; ctx.camera.updateProjectionMatrix();
-  const U = { uNight: { value: 0 }, uLamps: { value: 0 }, uPx: { value: Math.min(2, renderer.getPixelRatio()) }, uHaze: { value: 0.00006 } };
-  const patch = (m) => m;
-  const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
+  const { scene, renderer, lights, camera } = ctx, S = shared(ctx), { M, U } = S, TM = {}; let tl = performance.now(); const t0 = tl, mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
+  scene.fog = new Fog(new Color('#c9c6bd'), 300, 40000); camera.near = 0.3; camera.far = 120000; camera.updateProjectionMatrix(); mark('materials');
+  const add = (name, o, p) => { if (p) o.position.set(...p); o.name = name; scene.add(o); mark(name); return o; };
+  const L = add('land', land(ctx)); add('city', city(ctx)); add('landmarks', landmarks(ctx)); const HL = add('halls', halls(ctx));
+  const RD = add('roads', roads(ctx)), KI = add('kiosk', kiosk(ctx), [KIOSK[0], Y.terrace + 0.05, KIOSK[1]]); KI.rotation.y = 0.24;
+  const ME = add('memorial', memorial(ctx)), PV = add('pavilion', pavilion(ctx), [PAVILION[0], Y.lot, PAVILION[1]]), SQ = add('square', square(ctx)), PR = add('promenade', promenade(ctx)), WG = add('water', waterGarden(ctx)), UG = add('upper', upperGarden(ctx));
+  const parts = [L, RD, ME, SQ, PR, WG, UG], lamps = parts.flatMap((p) => p.userData.lamps || []); add('lamplight', lampLight(ctx, lamps));
+  const sunDir = new Vector3(0.75, 0.55, -0.2).normalize(), T1 = trees3d(undefined, true), T2 = trees3d(undefined, false), { trees, shrubs } = planting(), needle = (t) => t.kind !== 'ash' && t.kind !== 'locust' && t.kind !== 'bush';
+  // planted in squares of 150 m, a draw each, so what is out of the frame is not drawn
+  const by = new Map(), green = new Group(); green.name = 'trees'; scene.add(green); let leaves = 0;
+  for (const t of [...trees, ...shrubs]) { const k = (Math.floor((t.x + 1500) / 150) * 40 + Math.floor((t.z + 1500) / 150)) * 2 + (needle(t) ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(t); }
+  for (const [k, list] of by) leaves += (k & 1 ? T1 : T2).plant(green, list, sunDir, 41 + k).leaves; mark('trees');
+  const V = visitors(ctx, EYE); scene.add(V.group); mark('people');
 
-  const soil = soilDetail(512), rock = rockDetail(512), asph = asphaltDetail(256), wall = wallDetail(256); mark('tex');
-  const std = (o) => new MeshStandardMaterial({ roughness: 0.9, metalness: 0, ...o });
-  const M = {
-    pier: std({ color: '#86888a', roughness: 0.6 }),
-    white: std({ color: '#efeee9', roughness: 0.45 }),
-    seam: std({ color: '#8a8c90', roughness: 0.5 }),
-    gold: std({ color: '#d9b44a', roughness: 0.32, metalness: 0.55, emissive: new Color('#3a2a08') }),
-    shadow: std({ color: '#2a2826' }),
-    paving: std({ color: '#c9c5bc', roughness: 0.85 }),
-    wall: std({ color: '#b9b2a6', map: wall.map, normalMap: wall.normalMap }),
-    hedge: std({ color: '#3d4c2b', roughness: 1 }),
-    metal: std({ color: '#707276', roughness: 0.5, metalness: 0.4 }),
-    stone: std({ color: '#b3aa9b', map: wall.map }),
-    roofWhite: std({ color: '#e4dfd4', roughness: 0.7 }),
-    asphalt: std({ side: 2, color: '#6b6a67', map: asph.map, normalMap: asph.normalMap, roughness: 0.95 }),
-    kerb: std({ side: 2, color: '#d6d1c7' }),
-    lawn: std({ color: '#6e7d3c', roughness: 1 }),
-    lampHead: std({ color: '#8d8f92', emissive: new Color('#ffd9a0'), emissiveIntensity: 0 }),
-    water: std({ color: '#33423b', roughness: 0.75, metalness: 0.0 }),
-    foam: std({ color: '#f2f4f2', roughness: 0.6, transparent: true, opacity: 0.8 }),
-    rock: std({ color: '#9a9c90', map: rock.map, normalMap: rock.normalMap, roughness: 0.95 }),
-  };
-  
-  const LD = land(soil, rock, patch); for (const m of LD.meshes) scene.add(m); mark('land');
-  const CT = city(LD.cells, patch, U); for (const m of CT.meshes) scene.add(m); mark('city');
-  const PK = park(M, U, patch); scene.add(PK.group); mark('park');
-  const sunDir = new Vector3(0.75, 0.55, -0.35).normalize();
-  const T1 = trees3d(patch, true), T2 = trees3d(patch, false);
-  const needle = PK.trees.filter((t) => t.kind === 'pine' || t.kind === 'cypress' || t.kind === 'juniper');
-  const n1 = T1.plant(scene, needle, sunDir, 41);
-  const n2 = T2.plant(scene, [...PK.trees.filter((t) => !needle.includes(t)), ...PK.shrubs], sunDir, 42);
-  mark('trees');
-
-  // the sun (or the moon) with shadows over the park; the sky aims it from where it is drawn
+  // the sun (or the moon) with shadows over the upper park; the sky aims it from where it is drawn
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-  const sun = new DirectionalLight(0xfff2dc, 3.0), mid = new Vector3(200, -40, -90);
-  sun.position.copy(mid).addScaledVector(sunDir, 600); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  const sc = sun.shadow.camera; sc.left = -330; sc.right = 330; sc.top = 330; sc.bottom = -330; sc.near = 50; sc.far = 1400;
-  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.08;
-  scene.add(sun, sun.target);
+  const sun = new DirectionalLight(0xfff2dc, 3.0), mid = new Vector3(225, -42, -95); sun.position.copy(mid).addScaledVector(sunDir, 600); sun.target.position.copy(mid);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); const sc = sun.shadow.camera; sc.left = -250; sc.right = 250; sc.top = 250; sc.bottom = -250; sc.near = 50; sc.far = 1400; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; scene.add(sun, sun.target);
+  const hooks = partHooks(scene);
 
-  // the eye: 1.7 m over the knoll's top, a step out to its north-east edge
-  const ex = 4, ez = -2, ey = groundY(ex, ez) + 1.7, hb = HEADING * Math.PI / 180, pitch = -2.0 * Math.PI / 180;
-  const CAM = { pos: new Vector3(ex, ey, ez), look: new Vector3(ex + Math.sin(hb) * 1000, ey + Math.tan(pitch) * 1000, ez - Math.cos(hb) * 1000), fov: FOV };
-  mark('rest');
-  const dbg = /[?&]debug=1/.test(location.search);
-  if (dbg) window.__pk = { scene, CAM, TM, buildMs: Math.round(performance.now() - t0), counts: CT.count, lamps: PK.lamps, trees: PK.trees.length, plant: [n1, n2], sun, tris: () => renderer.info.render.triangles };
-
-  const K = { hazeDay: new Color('#cfccc2'), hazeNight: new Color('#1a2030'), sunDay: new Color('#fff0da'), moon: new Color('#9fb3dc'), flood: new Color('#ffe2b8'), h: new Color() };
-  let shadowT = 0;
+  const hb = HEADING * Math.PI / 180, CAM = { pos: new Vector3(...EYE), look: new Vector3(EYE[0] + Math.sin(hb) * 1000, EYE[1] + Math.tan(PITCH * Math.PI / 180) * 1000, EYE[2] - Math.cos(hb) * 1000), fov: FOV };
+  if (/[?&]debug=1/.test(location.search)) window.__pk = { scene, CAM, TM, buildMs: Math.round(performance.now() - t0), trees: trees.length, shrubs: shrubs.length, leaves, sun, groundY, info: () => ({ ...renderer.info.render }) };
+  const K = { day: new Color('#cdccc6'), night: new Color('#171c2a'), sun: new Color('#fff0da'), moon: new Color('#9fb3dc') }; let shadowT = 0; const last = new Vector3();
+  const group = (g) => g.children.filter((o) => o.isMesh || o.isGroup);
   return {
     camera: CAM,
     sky: { ndc: [0.42, 0.74], heading: HEADING, light: sun, lim: 3.5 },
     flock: { yMin: 40, yMax: 120, zMin: -500, zMax: -150 },
-    update(t, dt) {
-      T1.uniforms.uTime.value = t; T2.uniforms.uTime.value = t;
-      U.uPx.value = Math.min(2, renderer.getPixelRatio());
-      shadowT += dt; if (shadowT > 3) { shadowT = 0; renderer.shadowMap.needsUpdate = true; }
+    sun: sunDir,
+    update(t, dt, cam) {
+      T1.uniforms.uTime.value = T2.uniforms.uTime.value = U.uTime.value = t; U.uPx.value = Math.min(2, renderer.getPixelRatio());
+      shadowT += dt; if (shadowT > 3) { shadowT = 0; if (sun.position.distanceToSquared(last) > 4) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; } }
+      V.update(t, dt, cam); hooks.update(t, dt, cam);
     },
     applyColors(col, night, sky) {
-      const lamps = sky ? lampsOn(sky) : night;
-      U.uNight.value = night; U.uLamps.value = lamps;
-      K.h.copy(col.sky3).lerp(K.hazeDay, 0.5 * (1 - night)).lerp(K.hazeNight, night * 0.85);
-      scene.fog.color.copy(K.h); scene.fog.near = MathUtils.lerp(400, 600, night); scene.fog.far = MathUtils.lerp(52000, 70000, night);
-      M.lampHead.emissiveIntensity = 2.5 * lamps;
-      sun.color.copy(K.sunDay).lerp(K.moon, night); sun.intensity = MathUtils.lerp(3.0, 0.22, night);
-      if (lights) { const k = 1 - 0.75 * night; if (lights.hemi) lights.hemi.intensity *= k; if (lights.back) lights.back.intensity *= k; if (lights.key) lights.key.intensity *= k; }
-      // the memorial floodlit by night: warm white shells, the gilded dome glowing (night photos)
-      M.white.emissive.copy(K.flood); M.white.emissiveIntensity = 0.55 * lamps; M.pier.emissive.copy(K.flood); M.pier.emissiveIntensity = 0.3 * lamps;
-      M.paving.emissive.copy(K.flood); M.paving.emissiveIntensity = 0.12 * lamps; M.gold.emissiveIntensity = 1 + 9 * lamps;
+      const on = sky ? lampsOn(sky) : night; S.night(night, on);
+      scene.fog.color.copy(col.sky3).lerp(K.day, 0.55 * (1 - night)).lerp(K.night, night * 0.85); scene.fog.far = MathUtils.lerp(40000, 60000, night);
+      if (U.uSky) U.uSky.value.copy(col.sky3).multiplyScalar(1 - 0.75 * night);
+      sun.color.copy(K.sun).lerp(K.moon, night); sun.intensity = MathUtils.lerp(3.0, 0.24, night);
+      if (lights) { const k = 1 - 0.72 * night; for (const n of ['hemi', 'back', 'key']) if (lights[n]) lights[n].intensity *= k; }
+      V.applyColors(col, night); hooks.applyColors(col, night, sky);
+    },
+    explore: {
+      bounds: [[40, 40], [40, -16], [66, -26], [74, -90], [66, -140], [84, -176], [150, -190], [230, -190], [280, -230], [336, -312], [420, -312], [420, -206], [424, -150], [412, -120], [340, -72], [250, -60], [206, -30], [160, 0], [128, 34], [122, 74], [74, 74]],
+      ground: [...parts.flatMap((p) => p.userData.ground || [])],
+      solids: () => [...parts.flatMap((p) => p.userData.solids || []), KI, PV, ...group(HL)],
+      posts: trees.filter((t) => t.kind !== 'bush' && t.h > 2 && t.x > 40 && t.x < 425 && t.z > -315 && t.z < 80).map((t) => [t.x, t.z, t.kind === 'ball' ? t.h * 0.35 : 0.22]),
+      cell: 0.2, debug: /[?&]debug=1/.test(location.search), fly: { maxY: 60, up: 14 },
     },
   };
 }
 
-export default { id: 'pishkuh', label: { province: 'خراسان رضوی', city: 'تربت حیدریه', place: 'پیشکوه' }, build };
+export default { id: 'pishkuh', label: { province: 'خراسان رضوی', city: 'تربت حیدریه', place: 'پیشکوه' }, build, sitemap: () => import('./pishkuh/sitemap.js') };

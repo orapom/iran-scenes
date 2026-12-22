@@ -89,3 +89,35 @@ export function wallDetail(S = 256) {
     return [c.map((k) => Math.min(255, k * 235)), mortar ? 0 : Math.min(1.5, e * 0.12)];
   }, 2.0, 42);
 }
+
+// cut stone, concrete, plaster: nearly even, faint clouds and specks; tile S px
+export function fineDetail(S = 256) {
+  const a = noise2(81, 64), b = noise2(82, 16);
+  return pair(S, (x, y, r) => { const u = x / S, v = y / S, k = 0.95 + (fbm(a, u * 64, v * 64, 3) - 0.5) * 0.1 + (fbm(b, u * 16, v * 16, 3) - 0.5) * 0.14 + (r() > 0.985 ? -0.07 : 0); return [[k * 250, k * 249, k * 246], k]; }, 0.7, 83);
+}
+
+// crazy paving of flat river stones in pale mortar (the plaza's floor, the stone tiers); tile S px
+export function cobbleDetail(S = 512) {
+  const r = rng(51), N = 15, pts = [];
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) pts.push([(i + 0.15 + r() * 0.7) / N * S, (j + 0.15 + r() * 0.7) / N * S, r()]);
+  const n = noise2(52, 64);
+  return pair(S, (x, y) => {
+    const ci = Math.floor(x / S * N), cj = Math.floor(y / S * N); let a = 1e9, b = 1e9, t = 0;
+    for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { const s = pts[((cj + q + N) % N) * N + (ci + p + N) % N]; let dx = Math.abs(x - s[0]), dy = Math.abs(y - s[1]); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); const d = Math.hypot(dx, dy); if (d < a) { b = a; a = d; t = s[2]; } else if (d < b) b = d; }
+    const e = b - a, g = n(x * 64 / S, y * 64 / S) * 0.12, tone = 0.74 + t * 0.26 - g, c = t < 0.35 ? [1, 0.9, 0.86] : t < 0.7 ? [0.95, 0.95, 0.95] : [1, 0.96, 0.9];
+    const m = Math.min(1, e / 5); return [c.map((k) => 255 * Math.min(1, m * tone * k + (1 - m) * 0.93)), Math.min(1.4, e * 0.12)];
+  }, 1.6, 53);
+}
+// small paving bricks in running bond, a few darker and redder; tile S px = 12 courses
+export function brickPaving(S = 512) {
+  const n = noise2(61, 64), C = 12, W = 6;
+  return pair(S, (x, y) => {
+    const v = y / S * C, row = Math.floor(v), u = x / S * W + (row % 2) * 0.5, col = Math.floor(u) % W, fu = u - Math.floor(u), fv = v - row, h = Math.abs(Math.sin((row * 37.7 + col * 91.3 + 3.1) * 43.7)) % 1;
+    const e = Math.min(fu * 2, (1 - fu) * 2, fv, 1 - fv), m = Math.min(1, e / 0.07), t = 0.82 + h * 0.16 - n(x * 64 / S, y * 64 / S) * 0.12, c = h > 0.72 ? [0.98, 0.86, 0.82] : [1, 0.98, 0.95];
+    return [c.map((k) => 255 * (m * t * k + (1 - m) * 0.7)), m];
+  }, 1.2, 62);
+}
+// corrugated sheet: ribs across, streaks of dirt
+export function roofSheet(S = 128) {
+  const n = noise2(71, 32); return pair(S, (x, y) => { const w = Math.sin(x / S * Math.PI * 2 * 8), k = 0.88 + w * 0.08 + (n(x * 32 / S, y * 8 / S) - 0.5) * 0.12; return [[k * 255, k * 255, k * 253], w * 0.5]; }, 1.5, 72);
+}
