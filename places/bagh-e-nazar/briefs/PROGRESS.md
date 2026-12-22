@@ -12,3 +12,9 @@ Weak: crowns more open from the air than the aerial, 6.1 ms by the gate, roses /
 DONE
 22:27 round 2 (review fixes) started: read the task, the review, the notes, all files, the photos
 22:33 step 1 done: findings 1, 2, 11, 12; both eras, day, night, phone, map and a walk checked, console clean; frozen copy in pub1
+22:34 step 2 started: crowns rebuilt as a lumpy closed shell with leaves in tufts over a leaf-patterned filling (leaf.js: envelope, shell)
+22:44 crowns: three rounds beside commons-28/-02 (closed crowns, drawn leaves on the filling, a dark layer behind the tufts); statue's head on a finer net, painted wall's figures, mansion's bay and blinds written
+22:50 rounds 4 to 7 of pictures: crowns (rim, levels, phone, 1891), lawn, night beds, statue twice, wall, mansion; now measuring
+23:03 step 2 done: findings 3 to 10 and the small ones; least GPU ms before/now, turn about: set 5.72/5.43, night 5.73/5.53, 1891 5.74/5.45, avenue 5.64/5.58, gate 6.21-6.28/5.94-6.25; console clean, walks and check-places pass; README, NOTES, CHANGELOG written; frozen copy in pub2; server stopped
+For the coordinator (shared code): the site map is prepared once per page, so it cannot follow a change of state made in the page; an optional era on areas would help every place with two states
+DONE

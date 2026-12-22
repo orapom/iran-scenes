@@ -9,7 +9,7 @@ import { resampleLine } from './lamps-plan.js';
 export function people(S, st, heightAt) {
   const r = rng(515), pts = [], cam = new Vector3(0, 1.55, -18.5);
   if (S.era === 'complete') {
-    const { x, z } = CROSS; pts.push({ x: x + 0.6, y: 0.04, z: z + 1.4, pose: 'stand', outfit: 'robe', rot: Math.PI }, { x: MANSION.x + 2.2, y: 0, z: MANSION.z - 3.2, pose: 'sitCross', outfit: 'robe', rot: 2.6 }, { x: MANSION.x + 1.1, y: 0, z: MANSION.z - 3.9, pose: 'sitCross', outfit: 'robe', rot: 0.4 }, { x: MANSION.x - 2.5, y: 0, z: MANSION.z - 1.6, pose: 'stand', outfit: 'robe', rot: 3 }, { x: 1.0, y: -0.06, z: 21, pose: 'walk', outfit: 'robe', rot: Math.PI });
+    const { x, z } = CROSS; pts.push({ x: x + 0.6, y: 0.04, z: z + 1.4, pose: 'stand', outfit: 'robe', rot: Math.PI }, { x: MANSION.x + 2.2, y: 0, z: MANSION.z - 3.2, pose: 'sitCross', outfit: 'robe', rot: 2.6 }, { x: MANSION.x + 1.1, y: 0, z: MANSION.z - 3.9, pose: 'sitCross', outfit: 'robe', rot: 0.4 }, { x: MANSION.x - 2.5, y: 0, z: MANSION.z - 1.6, pose: 'stand', outfit: 'robe', rot: 3 }, { x: 1.5, y: -0.06, z: 29, pose: 'walk', outfit: 'robe', rot: Math.PI });
     return { points: pts, palette: 'village', seed: 1306, camera: cam, move: false, still: S.still };
   }
   // picnics on the lawn, each a ring of sitters
@@ -17,6 +17,8 @@ export function people(S, st, heightAt) {
   for (const [x, z, rot, , y] of st.benches) if (r() < 0.24) { const c = Math.cos(rot), s = Math.sin(rot); for (const o of r() < 0.5 ? [0] : [-0.33, 0.35]) pts.push({ x: x + o * c, y: 0.46 + y, z: z - o * s, pose: 'sitLedge', rot }); }
   for (const p of PATHS) if (p.id !== 'avenue-mouth') for (const [x, z, nx, nz] of resampleLine(p.line, p.id.includes('avenue') ? 23 : 34, 13)) { if (r() < 0.45 || Math.hypot(x, z) < 9) continue; const o = (r() - 0.5) * p.w * 0.6, back = r() < 0.5 ? 0 : Math.PI, rot = Math.atan2(nz, -nx) + back; pts.push({ x: x + nx * o, y: 0.02, z: z + nz * o, pose: r() < 0.85 ? 'walk' : 'phone', rot }); if (r() < 0.45) pts.push({ x: x + nx * o + 0.7 * nx, y: 0.02, z: z + nz * o + 0.7 * nz, pose: 'walk', rot }); }
   pts.push({ x: 2.4, y: 0.02, z: 8.1, pose: 'stand', rot: 3.6 }, { x: 3.2, y: 0.02, z: 7.7, pose: 'phone', rot: 3.9 }, { x: 75.4, y: 0, z: -73, pose: 'stand', rot: 1.6 }, { x: 75.3, y: 0, z: -74, pose: 'stand', rot: 1.5 });
-  return { points: S.phone ? pts.filter((_, i) => i % 3 !== 1) : pts, palette: 'city', seed: 1403, camera: cam, move: false, still: S.still, mix: { manteau: 0.3, chador: 0.2, shirt: 0.22, tshirt: 0.12, jacket: 0.12, girl: 0.02, boy: 0.02 }, groups: {} };
+  // nobody stands where the site map sets a visitor down, nor before the opening view's lens
+  const spots = [[0, -78], [1.4, 20], [-40, 46.1], [44, -69], [0, -9.6], [0, -18.5], [31, -69], [15, 96.6]], clear = pts.filter((p) => p.pose.startsWith('sit') || !spots.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 4.5));
+  return { points: S.phone ? clear.filter((_, i) => i % 3 !== 1) : clear, palette: 'city', seed: 1403, camera: cam, move: false, still: S.still, mix: { manteau: 0.3, chador: 0.2, shirt: 0.22, tshirt: 0.12, jacket: 0.12, girl: 0.02, boy: 0.02 }, groups: {} };
 }
 export const birds = (S, ctx) => ({ sky: { x: [-70, 80], y: [16, 42], z: [-60, 130] }, ground: { area: { x: [-9, 9], z: [-13, 14] }, y: () => (S.era === 'complete' ? -0.05 : 0.02) }, perches: [[2.2, 0.47, -5.2], [-1.3, 0.95, 0.2]], density: S.phone ? 0.3 : 0.55, seed: 7, still: ctx.STILL, camera: new Vector3(0, 1.55, -18.5) });

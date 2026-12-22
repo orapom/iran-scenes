@@ -9,7 +9,7 @@ import { shared } from './context.js';
 
 export const meta = {
   id: 'bagh-e-nazar/pomegranate', name: { fa: 'درخت انار', en: 'Pomegranate' }, kind: 'tree', place: 'bagh-e-nazar', made: 'code',
-  size: { w: 3.6, d: 3.6, h: 3.4 }, sources: ['places/bagh-e-nazar/NOTES.md#the-mansion-kushk-photographed-for-a-print-of-1891-kitlv-81838'], budget: { tris: 16000 },
+  size: { w: 3.6, d: 3.6, h: 3.4 }, sources: ['places/bagh-e-nazar/NOTES.md#the-mansion-kushk-photographed-for-a-print-of-1891-kitlv-81838'], budget: { tris: 22000 },
 };
 function tree(seed) {
   const r = rng(seed), twigs = []; const grow = (p, d, l, w, n) => { const m = p.clone().addScaledVector(d, l * 0.5).add(new Vector3((r() - 0.5) * 0.12, 0.04, (r() - 0.5) * 0.12)), e = p.clone().addScaledVector(d, l); twigs.push({ n, pts: [[p.x, p.y, p.z, w], [m.x, m.y, m.z, w * 0.8], [e.x, e.y, e.z, w * 0.55]], e, d }); if (!n) return; for (let i = 0; i < 3; i++) grow(e, d.clone().add(new Vector3((r() - 0.5) * 1.5, (r() - 0.35) * 0.8, (r() - 0.5) * 1.5)).normalize(), l * (0.6 + r() * 0.25), w * 0.52, n - 1); };

@@ -2,7 +2,7 @@
 // shade laid over the plan, and `dress()`, which gives a material what every surface here has: the lamps' warm pools of light
 // at night, the shade of the crowns on the ground beyond the shadow map, wind where it is asked for.
 import { CanvasTexture, Color, DataTexture, LinearFilter, MeshLambertMaterial, RGBAFormat, RepeatWrapping, UnsignedByteType, Vector2, Vector3, Vector4 } from 'three';
-import { noise2, fbm } from '../../tex.js';
+import { noise2, fbm, rng } from '../../tex.js';
 import { TREES } from './plan-trees.js';
 
 export const MAP = { x0: -112, z0: -128, w: 256, h: 288 };       // the plan the light map covers, metres
@@ -12,7 +12,7 @@ export function shared(ctx) {
   const phone = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
   const S = {
     phone, era: ctx.era || 'today', still: !!ctx.STILL, eye: new Vector3(0, 1.55, -18.5), lamps: [], crowns: [],
-    U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uWind: { value: ctx.STILL ? 0 : 1 } },
+    U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uLeaves: { value: leafage() }, uWind: { value: ctx.STILL ? 0 : 1 } },
   };
   S.U.uNoise.value = noise(); S.plan = document.createElement('canvas'); S.plan.width = 512; S.plan.height = 576; S.planTex = new CanvasTexture(S.plan); S.planTex.flipY = false; S.planTex.minFilter = LinearFilter; S.planTex.generateMipmaps = false; S.U.uPlan.value = S.planTex;
   S.drawPlan = () => drawPlan(S); made.set(k, S); return S;
@@ -31,7 +31,13 @@ function noise() {
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, u = x / N * 64, v = y / N * 64; d[i] = 255 * fbm(n, u / 4, v / 4, 4); d[i + 1] = 255 * n(u, v); d[i + 2] = 255 * fbm(n, u / 2 + 16, v / 2 + 32, 3); d[i + 3] = 255 * n(u + 31, v + 17); }
   const t = new DataTexture(d, N, N, RGBAFormat, UnsignedByteType); t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = 1008; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
-const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp; uniform sampler2D uPlan, uNoise; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
+// a drawn mass of leaves, 1.25 m across, light on dark: what shows of a crown's filling between its real leaves
+function leafage() {
+  const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), r = rng(41); g.fillStyle = '#101010'; g.fillRect(0, 0, N, N);
+  for (let i = 0; i < 900; i++) { const x = r() * N, y = r() * N, a = r() * 6.3, l = 17 + 9 * r(), v = Math.round(20 + 200 * Math.pow(i / 900, 1.3) * (0.5 + 0.7 * r())); for (const o of [0, -N, N]) for (const e of [0, -N, N]) { if (Math.abs(x + o - N / 2) > N / 2 + 30 || Math.abs(y + e - N / 2) > N / 2 + 30) continue; g.save(); g.translate(x + o, y + e); g.rotate(a); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * 0.95, l, 0); g.quadraticCurveTo(0, l * 0.95, -l, 0); g.fill(); g.strokeStyle = `rgba(0,0,0,.35)`; g.lineWidth = 1.5; g.stroke(); g.restore(); } }
+  const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = 1008; t.generateMipmaps = true; t.anisotropy = 4; return t;
+}
+const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp; uniform sampler2D uPlan, uNoise, uLeaves; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
 vec4 planAt(vec3 p) { return texture2D(uPlan, (p.xz - uPlanAt.xy) * uPlanAt.zw); }
 `;
 // opts: key (its own program), sway (0..1: metres of lean at 10 m), flutter (leaves), leaf {gloss, through, under}, map (GLSL run after the
@@ -53,9 +59,11 @@ export function dress(S, m, { key, sway = 0, flutter = 0, leaf = null, map = '',
         #ifdef USE_INSTANCING
           wq = instanceMatrix * wq;
         #endif
-        vWp = (modelMatrix * wq).xyz; }`);
+        vWp = (modelMatrix * wq).xyz; }
+        ${leaf ? '// leaves about to touch the eye are taken away\n if (dot(mvPosition.xyz, mvPosition.xyz) < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);' : ''}`);
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vUv2;\n${HEAD}${head}`);
     f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${leaf ? `
+        if (vUv2.x > 1.5) { vec3 fn = abs(cross(dFdx(vWp), dFdy(vWp))); vec2 lq = fn.y > max(fn.x, fn.z) ? vWp.xz : fn.x > fn.z ? vWp.zy : vWp.xy; diffuseColor.rgb *= mix(0.22, 1.5, texture2D(uLeaves, lq * 0.8).r); }
         { float rib = smoothstep(0.16, 0.02, abs(vUv2.x)) * smoothstep(0.5, 0.05, fwidth(vUv2.x)); diffuseColor.rgb *= 1.0 + 0.35 * rib;
           if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.4))) * vec3(1.05, 1.25, 0.7), ${(leaf.under ?? 0.4).toFixed(2)}) * 1.2; }` : ''}\n${map}`);
     if (leaf) {
@@ -66,14 +74,14 @@ export function dress(S, m, { key, sway = 0, flutter = 0, leaf = null, map = '',
             float thru = ${(leaf.through ?? 0.5).toFixed(2)} * pow(saturate(dot(-geometryViewDir, directLight.direction) * 0.5 + 0.5), 2.0) * saturate(0.55 - d * 0.6);
             reflectedLight.directDiffuse += (nl * directLight.color * material.diffuseColor + thru * directLight.color * material.diffuseColor * vec3(1.9, 1.75, 0.45)) * RECIPROCAL_PI;
             vec3 hv = normalize(directLight.direction + geometryViewDir);
-            reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(geometryNormal, hv)), 26.0) * saturate(d + 0.1) * ${(leaf.gloss ?? 0.1).toFixed(3)} * exp(-length(vViewPosition) * 0.03);
+            reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(geometryNormal, hv)), 26.0) * saturate(d + 0.1) * step(vUv2.x, 1.5) * ${(leaf.gloss ?? 0.1).toFixed(3)} * exp(-length(vViewPosition) * 0.03);
           }
           void RE_IndirectDiffuse_Lambert(const in vec3 irradiance, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight) { reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert(material.diffuseColor); }
           #define RE_Direct RE_Direct_Lambert
           #define RE_IndirectDiffuse RE_IndirectDiffuse_Lambert`);
     }
     f = f.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        ${lamp ? `if (uLamp > 0.001) { float gl = planAt(vWp).r; float up = ${high ? '1.0' : 'exp(-abs(vWp.y - 1.6) * 0.42)'}; totalEmissiveRadiance += diffuseColor.rgb * uGlowCol * uLamp * gl * (0.25 + up) * ${(1.5 * lamp).toFixed(2)}; }` : ''}`);
+        ${lamp ? `if (uLamp > 0.001) { float gl = planAt(vWp).r${leaf || sway ? ' * (0.35 + 1.1 * smoothstep(0.25, 0.75, texture2D(uNoise, vWp.xz * 0.03 + vWp.y * 0.02).b)) * (0.6 + 0.4 * smoothstep(0.0, 1.2, vWp.y))' : ''}; float up = ${high ? '1.0' : 'exp(-abs(vWp.y - 1.6) * 0.42)'}; totalEmissiveRadiance += diffuseColor.rgb * uGlowCol * uLamp * gl * (0.25 + up) * ${(1.5 * lamp).toFixed(2)}; }` : ''}`);
     sh.fragmentShader = f;
   };
   m.customProgramCacheKey = () => 'bnz-' + key; return m;

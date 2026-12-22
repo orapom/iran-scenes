@@ -4,21 +4,21 @@
 import { Vector3 } from 'three';
 import { rng } from '../../tex.js';
 import { Mould } from './geom.js';
-import { Crown, puffs, around } from './leaf.js';
+import { Crown, envelope, shell, around } from './leaf.js';
 import { treePart } from './forest.js';
 import { shared } from './context.js';
 
 export const meta = {
   id: 'bagh-e-nazar/orange', name: { fa: 'درخت نارنج', en: 'Bitter orange tree' }, kind: 'tree', place: 'bagh-e-nazar', made: 'code',
-  size: { w: 4.4, d: 4.4, h: 5 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes', 'places/bagh-e-nazar/NOTES.md#plants'], budget: { tris: 42000 },
+  size: { w: 4.4, d: 4.4, h: 5 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes', 'places/bagh-e-nazar/NOTES.md#plants'], budget: { tris: 230000 },
 };
-const col = (warm, dark) => (r, k, o) => { const l = (0.28 + 0.72 * k) * (0.8 + 0.4 * r()) * dark, y = Math.max(0, o.y) * k * warm * (0.4 + r()), old = r() < 0.018 ? 1 : 0; return old ? [0.42 * l + 0.1, 0.36 * l + 0.08, 0.05] : [(0.084 + 0.1 * y) * l, (0.153 + 0.1 * y) * l, (0.054 + 0.012 * y) * l]; };
+const col = (warm, dark, yellow = 0.009) => (r, k, o) => { const l = (0.28 + 0.72 * k) * (0.8 + 0.4 * r()) * dark, y = Math.max(0, o.y) * k * warm * (0.4 + r()), old = r() < yellow ? 1 : 0; return old ? [0.36 * l + 0.05, 0.31 * l + 0.04, 0.04] : [(0.084 + 0.1 * y) * l, (0.153 + 0.1 * y) * l, (0.054 + 0.012 * y) * l]; };
 
 // p: { h, w (crown radius), bare (height of the lowest leaves), stems, thick, forks, warm, dark, size (leaf) }
 export function citrus(seed, p) {
   const { h, w, bare, stems, thick, warm = 1, dark = 1, leaf = 0.098, fruit = 80 } = p, r = rng(seed), mid = new Vector3(0, (h + bare) / 2 + 0.15, 0), ry = (h - bare) / 2, list = [], limbs = [];
   const N = 27; for (let i = 0; i < N; i++) { const t = around(i, N, r), s = 0.8 + r() * 0.34, pr = w * (0.3 + r() * 0.13); if (t.y < -0.72) continue; const c = new Vector3(t.x * (w - pr * 0.75) * s, mid.y + t.y * (ry - pr * 0.7) * (0.9 + r() * 0.2), t.z * (w - pr * 0.75) * s); list.push({ c, r: new Vector3(pr, pr * (0.78 + r() * 0.2), pr) }); }
-  const heart = { c: mid.clone(), r: new Vector3(w * 0.68, ry * 0.7, w * 0.68), dim: 0.62 }, more = Math.pow(w / 2.1, 1.7);   // leaves over the dark filling too
+  const env = envelope(list, mid, new Vector3(w * 0.8, ry * 0.84, w * 0.8), bare * 0.92), more = Math.pow(w / 2.1, 1.7);
   // stems from the foot, each to a few of the puffs
   for (let k = 0; k < stems; k++) {
     const a = k / stems * 6.28 + r() * 1.2, lean = (stems > 1 ? 0.22 : 0.05) + r() * 0.16, foot = new Vector3(Math.cos(a) * thick * (stems > 1 ? 1.1 : 0), -0.12, Math.sin(a) * thick * (stems > 1 ? 1.1 : 0)), top = new Vector3(foot.x + Math.cos(a) * lean * bare * 1.5, bare * (1.05 + r() * 0.2), foot.z + Math.sin(a) * lean * bare * 1.5), kink = foot.clone().lerp(top, 0.5).add(new Vector3((r() - 0.5) * 0.18, 0, (r() - 0.5) * 0.18));
@@ -26,12 +26,12 @@ export function citrus(seed, p) {
     const mine = list.filter((f) => { const b = Math.atan2(f.c.z, f.c.x) - a; return Math.cos(b) > (stems > 1 ? 0.35 : -2); }).slice(0, stems > 1 ? 5 : 11);
     for (const f of mine) { const m = top.clone().lerp(f.c, 0.5); m.y += 0.18; limbs.push({ l: 1, pts: [[top.x, top.y - 0.05, top.z, thick * 0.55], [m.x, m.y, m.z, thick * 0.34], [f.c.x, f.c.y, f.c.z, thick * 0.14]] }); }
   }
-  const lods = [[12600, 1.04, 'oval', 8], [3400, 1.85, 'diamond', 6], [1050, 2.95, 'diamond', 4], [210, 5.6, 'diamond', 3]].map(([count, k, shape, sides], L) => {
-    const q = rng(seed + 9), C = new Crown(shape); C.core(new Vector3(0, mid.y, 0), new Vector3(w * 0.57, ry * 0.6, w * 0.57), [0.03 * dark, 0.056 * dark, 0.016], q, L ? 9 : 16);
-    puffs(C, [...list, heart], mid, { count: count * Math.min(more, L ? 9 : 1.75), len: leaf * k, wid: leaf * 0.54 * k * (L > 1 ? 1.25 : 1.05), hang: 0.5, open: 0.42, col: col(warm, dark), bend: [0.42, 0.55, 0.72, 0.8][L], floor: bare * 0.86 }, q);
+  const lods = [[14500, 1.06, 'oval', 8], [4300, 1.45, 'diamond', 6], [900, 2.7, 'diamond', 4], [190, 5, 'diamond', 3]].map(([count, k, shape, sides], L) => {
+    const q = rng(seed + 9), C = new Crown(shape), g = [0.9, 0.95, 1.1, 1.2][L] * dark;
+    shell(C, env, { count: count * Math.min(more, [1.55, 2.3, 9, 9][L]), per: [7, 6, 4, 3][L], len: leaf * k, wid: leaf * 0.52 * k * (L > 1 ? 1.25 : 1), hang: 0.45, col: col(warm, dark, L > 1 ? 0 : 0.009), bend: [0.42, 0.5, 0.65, 0.75][L], under: [2200, 900, 0, 0][L] * more, fill: [0.89, 0.89, 0.9, 0.92][L], dark: [0.062 * g, 0.112 * g, 0.036 * g], seg: [30, 22, 14, 10][L], spread: leaf * k * 1.3, shoots: [0.035, 0.03, 0, 0][L] }, q);
     const W = new Mould(); for (const b of limbs) if (b.l === 0 || L < 2) W.tube(L > 1 ? [b.pts[0], b.pts[3]] : b.pts, sides, '#ffffff');
     const F = new Mould(), B = new Mould(); if (L < 3) for (let i = 0; i < fruit; i++) {
-      const f = list[Math.floor(q() * list.length)], t = around(Math.floor(q() * 60), 60, q); if (t.y > 0.55 || t.dot(f.c.clone().sub(mid)) < 0) t.y = -Math.abs(t.y); const c = t.multiply(f.r).multiplyScalar(0.97).add(f.c), s = 0.036 + q() * 0.008; if (c.y < bare * 0.8) continue;
+      const t = around(Math.floor(q() * fruit), fruit, q); if (t.y > 0.6) t.y *= 0.3; t.normalize(); const c = t.clone().multiplyScalar(env.at(t) * (0.99 + q() * 0.05)).add(mid), s = 0.036 + q() * 0.008; if (c.y < bare * 0.8) continue;
       F.lathe(c.x, c.z, L ? [[0.001, -s], [s, 0], [0.001, s]] : [[0.001, -s], [s * 0.72, -s * 0.7], [s, 0], [s * 0.72, s * 0.7], [0.001, s * 0.93]], q() < 0.12 ? [0.5, 0.42, 0.06] : [0.85, 0.27 + q() * 0.08, 0.015], L ? 5 : 9, { y: c.y - 0.05 });
       for (let k = 0; k < 4; k++) { const x = c.x + (q() - 0.5) * 0.14, y = c.y + (q() - 0.5) * 0.14, z = c.z + (q() - 0.5) * 0.14, a = q() * 6.28, u = new Vector3(Math.cos(a), 0.3, Math.sin(a)).normalize(), v = new Vector3(0, 1, 0).addScaledVector(u, -u.y).normalize(), n = new Vector3().crossVectors(u, v), at = (g, d, k) => { const t = Math.cos(g) * d, h = Math.sin(g) * d; return [x + u.x * t + v.x * h + n.x * k, y + u.y * t + v.y * h + n.y * k, z + u.z * t + v.z * h + n.z * k]; };
         for (let p = 0; p < 5; p++) { const g = p * 1.257; B.quad(at(g, 0.002, 0), at(g - 0.36, 0.011, 0.004), at(g, 0.019, 0.007), at(g + 0.36, 0.011, 0.004), [0.8, 0.78, 0.7]); } }
@@ -43,5 +43,5 @@ export function citrus(seed, p) {
 export const kinds = (era) => (era === 'complete'
   ? [citrus(31, { h: 7.4, w: 3.8, bare: 1.7, stems: 1, thick: 0.24, warm: 0.9, dark: 1.12 }), citrus(47, { h: 6.8, w: 3.6, bare: 1.6, stems: 2, thick: 0.19, warm: 1, dark: 1.15 }), citrus(83, { h: 7.9, w: 4, bare: 1.8, stems: 1, thick: 0.27, warm: 0.8, dark: 1.08 })]
   : [citrus(11, { h: 4.9, w: 2.05, bare: 1.35, stems: 4, thick: 0.075, warm: 1 }), citrus(23, { h: 5.3, w: 2.2, bare: 1.5, stems: 3, thick: 0.095, warm: 0.75, dark: 0.95 }), citrus(37, { h: 4.5, w: 1.95, bare: 1.25, stems: 5, thick: 0.065, warm: 1.25, dark: 1.08 })]);
-export const looks = { leaf: { gloss: 0.27, through: 0.36, under: 0.45 }, bark: 'orange', sway: 0.05, flutter: 0.008, dist: [8, 22, 66] };
+export const looks = { leaf: { gloss: 0.27, through: 0.22, under: 0.45 }, bark: 'orange', sway: 0.05, flutter: 0.008, dist: [8.5, 16, 38] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(ctx.era), looks }); }

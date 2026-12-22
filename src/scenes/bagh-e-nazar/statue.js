@@ -8,7 +8,7 @@ import { figure, figureSteps } from './statue-form.js';
 
 export const meta = {
   id: 'bagh-e-nazar/statue', name: { fa: 'تندیس شاپور', en: 'Statue of Shapur' }, kind: 'statue', place: 'bagh-e-nazar', made: 'code',
-  size: { w: 2.9, d: 2.2, h: 4.75 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes'], budget: { tris: 60000 },
+  size: { w: 2.9, d: 2.2, h: 4.75 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes'], budget: { tris: 90000 },
 };
 // stands at the origin, facing +z, the pool's water at y = 0.27
 export function build(ctx) {

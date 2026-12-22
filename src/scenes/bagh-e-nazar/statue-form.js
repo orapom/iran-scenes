@@ -42,18 +42,24 @@ export function field(x, y, z) {
     if (y > 1.8) d = smin(d, Math.hypot(Math.hypot(x, z) - 0.115, y - 1.9 - z * -0.25) - 0.014, 0.012); void a;
   }
   if (y > 1.8) {
-    // the head: skull, jaw, brow, nose, eyes, moustache, the short curled beard gathered at its tip
-    let h = smin(ell(x, y, z, 0, 2.13, 0.0, 0.112, 0.145, 0.125), ell(x, y, z, 0, 2.045, 0.035, 0.088, 0.095, 0.095), 0.05);
-    for (const s of [-1, 1]) { h = smin(h, cap(x, y, z, s * 0.018, 2.158, 0.126, s * 0.075, 2.157, 0.099, 0.0105, 0.009), 0.012); h = smin(h, ell(x, y, z, s * 0.044, 2.13, 0.105, 0.024, 0.0135, 0.016), 0.006); h = smin(h, ell(x, y, z, s * 0.062, 2.083, 0.088, 0.03, 0.03, 0.025), 0.03); h = smin(h, cap(x, y, z, 0.0, 2.052, 0.137, s * 0.068, 2.043, 0.106, 0.0125, 0.005), 0.007); }
-    h = smin(h, cap(x, y, z, 0, 2.15, 0.12, 0, 2.082, 0.15, 0.011, 0.018), 0.012); h = smin(h, ell(x, y, z, 0, 2.03, 0.125, 0.03, 0.008, 0.013), 0.008);
-    const bd = smin(ell(x, y, z, 0, 1.99, 0.072, 0.082, 0.062, 0.062), cap(x, y, z, 0, 1.94, 0.115, 0, 1.895, 0.125, 0.036, 0.03), 0.02); h = smin(h, bd + 0.0045 * S(x * 150) * S(y * 150), 0.015); d = smin(d, h, 0.03);
-    // the hair: three waved rolls to each side
-    for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const X = Math.abs(x), t = Math.min(1, Math.max(0, (X - 0.09) / 0.2)), yy = 2.15 - i * 0.047 - 0.05 * t + 0.012 * S(X * 50 + i), zz = -0.02 + 0.045 * (i % 2 ? 1 : 0.4) - 0.03 * t; if (x * s > 0) d = smin(d, cap(x, y, z, s * 0.085, yy + 0.02 * (1 - t), zz, s * 0.285, yy, zz, 0.034, 0.038) + 0.004 * S(X * 90 + y * 40), 0.018); }
+    // the head: skull, jaw, sockets with heavy-lidded eyes under a strong brow, long nose, waved moustache, the curled beard tied at its tip
+    let h = smin(ell(x, y, z, 0, 2.13, 0.0, 0.112, 0.145, 0.125), ell(x, y, z, 0, 2.045, 0.035, 0.092, 0.095, 0.095), 0.05); const X = Math.abs(x);
+    h = smin(h, ell(x, y, z, 0, 2.185, 0.045, 0.1, 0.05, 0.08), 0.03);
+    h = smin(h, cap(X, y, z, 0.012, 2.166, 0.128, 0.05, 2.176, 0.119, 0.011, 0.01), 0.01); h = smin(h, cap(X, y, z, 0.05, 2.176, 0.119, 0.092, 2.156, 0.083, 0.01, 0.008), 0.01);
+    h = -smin(-h, ell(X, y, z, 0.047, 2.139, 0.128, 0.033, 0.022, 0.022), 0.012); h = smin(h, ell(X, y, z, 0.047, 2.137, 0.103, 0.028, 0.0155, 0.0175), 0.003); h = smin(h, cap(X, y, z, 0.022, 2.144, 0.112, 0.074, 2.14, 0.099, 0.0045, 0.004), 0.003); h = smin(h, cap(X, y, z, 0.024, 2.124, 0.113, 0.07, 2.126, 0.102, 0.004, 0.0035), 0.003);
+    h = smin(h, ell(X, y, z, 0.066, 2.085, 0.088, 0.026, 0.028, 0.024), 0.025);
+    h = smin(h, cap(x, y, z, 0, 2.165, 0.119, 0, 2.094, 0.15, 0.0115, 0.0155), 0.01); h = smin(h, ell(X, y, z, 0.017, 2.09, 0.136, 0.0125, 0.01, 0.013), 0.007);
+    // the beard covers the jaw in small round curls
+    const bd = smin(ell(x, y, z, 0, 2.0, 0.062, 0.094, 0.062, 0.071), ell(X, y, z, 0.082, 2.05, 0.035, 0.026, 0.055, 0.05), 0.02), tip = smin(cap(x, y, z, 0, 1.955, 0.112, 0, 1.9, 0.122, 0.036, 0.031), ell(x, y, z, 0, 1.893, 0.125, 0.036, 0.018, 0.034), 0.008);
+    h = smin(h, smin(bd, tip, 0.012) + 0.0035 * S(x * 230) * S(y * 230 + S(x * 115) * 1.5), 0.008);
+    h = smin(h, ell(x, y, z, 0, 2.032, 0.128, 0.027, 0.0085, 0.013), 0.004); h = smin(h, cap(X, y, z, 0.004, 2.066, 0.141, 0.048, 2.054, 0.125, 0.0125, 0.0105) + 0.0012 * S(X * 260 + y * 400), 0.004); h = smin(h, cap(X, y, z, 0.048, 2.054, 0.125, 0.082, 2.064, 0.094, 0.0105, 0.0055), 0.005); d = smin(d, h, 0.02);
+    // the hair: to each side a full mass of waved locks springing from under the crown, each lock ending in a rolled curl
+    { const u = Math.min(1, Math.max(0, (X - 0.1) / 0.2)); let m = 9; for (let i = 0; i < 5; i++) { const y0 = 2.188 - i * 0.043, y1 = 2.13 - i * 0.044, w = 0.0135 * S(X * 58 + i * 0.7), xe = [0.285, 0.312, 0.3, 0.316, 0.29][i], yy = y0 + (y1 - y0) * Math.min(1, u * 1.5) + w, dz = -0.02 + 0.012 * (i % 2) + 0.012 * S(X * 62 + i), e = X < 0.1 ? 0.1 - X : X > xe - 0.01 ? X - xe + 0.01 : 0; m = smin(m, Math.hypot(e, y - yy, (z - dz) * 0.62) - 0.0275 - 0.003 * S((y - yy) * 420), 0.007); m = smin(m, Math.hypot(X - xe, (y - y1) * 1.12, z - 0.014) - 0.0285 - 0.0035 * S(Math.atan2(y - y1, X - xe) * 2 + Math.hypot(X - xe, y - y1) * 190), 0.003); m = smin(m, Math.hypot(X - xe + 0.01, y - y1, z + 0.05) - 0.03, 0.01); } d = smin(d, m, 0.008); }
     if (y > 2.12) {
       // the crown: a band, stepped points flaring outwards, the fluted globe over it
-      const rr = Math.hypot(x, z), a = Math.atan2(x, z), pt = Math.abs(((a / (Math.PI * 2) * 5 + 2.5) % 1) - 0.5) * 2, top = 2.29 + 0.075 * Math.max(0, 1 - pt * 1.25), Rf = 0.122 + Math.max(0, y - 2.24) * 0.42;
+      const rr = Math.hypot(x, z), a = Math.atan2(x, z), pt = Math.abs(((a / (Math.PI * 2) * 5 + 2.5) % 1) - 0.5) * 2, top = 2.285 + 0.08 * Math.min(0.85, Math.max(0, 1.25 - pt * 1.9)) + 0.008 * S(a * 31), Rf = 0.122 + Math.max(0, y - 2.24) * 0.42;
       d = smin(d, Math.max(Math.abs(rr - Rf) - 0.017, 2.2 - y, y - top) * 0.8, 0.008); d = Math.min(d, Math.hypot((rr - 0.128) * 1, Math.max(0, Math.abs(y - 2.225) - 0.012)) - 0.012);
-      const gl = Math.hypot(x, y - 2.44, z) - 0.158 + 0.006 * Math.abs(S(a * 11)) * Math.min(1, rr * 12); d = smin(d, gl, 0.01); d = Math.min(d, Math.hypot(Math.hypot(x, y - 2.6) - 0.022, z) - 0.006);
+      const gl = Math.hypot(x, y - 2.44, z) - 0.157 + 0.011 * (1 - Math.pow(Math.abs(S(a * 8)), 0.6)) * Math.min(1, rr * 9); d = smin(d, gl, 0.01); d = Math.min(d, Math.hypot(Math.hypot(x, y - 2.6) - 0.022, z) - 0.006);
     }
   }
   return Math.min(d, box(x, y, z, 0.02, -0.012, 0.03, 0.42, 0.022, 0.24, 0.01));
@@ -62,7 +68,12 @@ export function field(x, y, z) {
 // can make it a little in each frame; `figure()` does it all at once.
 export const figure = (step) => { const w = figureSteps(step); let q; do q = w.next(); while (!q.done); return q.value; };
 export function* figureSteps(step = 0.0165) {
-  const x0 = -0.52, y0 = -0.05, z0 = -0.26, nx = Math.ceil(1.04 / step / 4) * 4 + 1, ny = Math.ceil(2.72 / step / 4) * 4 + 1, nz = Math.ceil(0.6 / step / 4) * 4 + 1, D = new Float32Array(nx * ny * nz).fill(9), at = (i, j, k) => i + nx * (j + ny * k), X = (i) => x0 + i * step, Y = (j) => y0 + j * step, Z = (k) => z0 + k * step;
+  const a = yield* net(step, [-0.52, -0.05, -0.26], [1.04, 1.94, 0.6]), b = yield* net(step * 0.6, [-0.4, 1.875, -0.24], [0.8, 0.78, 0.48]), g = new BufferGeometry();
+  for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) { const p = a.attributes[k].array, q = b.attributes[k].array, m = new Float32Array(p.length + q.length); m.set(p); m.set(q, p.length); g.setAttribute(k, new Float32BufferAttribute(m, n)); }
+  const o = a.attributes.position.count; g.setIndex([...a.index.array, ...Array.from(b.index.array, (i) => i + o)]); return g;
+}
+function* net(step, [x0, y0, z0], [w, tall, deep]) {
+  const nx = Math.ceil(w / step / 4) * 4 + 1, ny = Math.ceil(tall / step / 4) * 4 + 1, nz = Math.ceil(deep / step / 4) * 4 + 1, D = new Float32Array(nx * ny * nz).fill(9), at = (i, j, k) => i + nx * (j + ny * k), X = (i) => x0 + i * step, Y = (j) => y0 + j * step, Z = (k) => z0 + k * step;
   for (let k = 0; k < nz - 1; k += 4) for (let j = 0; j < ny - 1; j += 4) { yield; for (let i = 0; i < nx - 1; i += 4) { const c = field(X(i + 2), Y(j + 2), Z(k + 2)); if (Math.abs(c) > step * 6.5) { if (c < 0) for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4; b++) for (let e = 0; e <= 4; e++) { const q = at(i + a, j + b, k + e); if (D[q] === 9) D[q] = c; } continue; } for (let e = 0; e <= 4; e++) for (let b = 0; b <= 4; b++) for (let a = 0; a <= 4; a++) { const q = at(i + a, j + b, k + e); if (D[q] === 9 || D[q] < -step * 5) D[q] = field(X(i + a), Y(j + b), Z(k + e)); } } }
   const id = new Int32Array(nx * ny * nz).fill(-1), P = [], I = [], E = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], v = new Float32Array(8);
   for (let k = 0; k < nz - 1; k++, yield) for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {

@@ -13,7 +13,7 @@ import * as beds from './beds.js';
 import * as pomegranate from './pomegranate.js';
 import { TREES } from './plan-trees.js';
 import { palms } from './old-land.js';
-import { CROSS, HOUSE_PATH, MANSION as M, OUTLINE, PRINT, crossZ, distToLine, inside, oldPath } from './layout.js';
+import { CROSS, HOUSE_PATH, avenueX, MANSION as M, OUTLINE, PRINT, crossZ, distToLine, inside, oldPath } from './layout.js';
 
 export function oldTrees() {
   const r = rng(1306), o = [], k = [], p = [], d = [], far = (x) => (x < 0 ? 0 : 0) + Math.max(0, x) * 0.0755, ax = (z) => (z < 0 ? 0 : far(z)), cross = (x, z) => Math.hypot(x - CROSS.x, z - CROSS.z) < 6.6;
@@ -30,15 +30,18 @@ export function oldTrees() {
   return { o, k, p, d };
 }
 export function plant(F, era) {
-  const S = F.S, crown = (L, w) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s }); };
+  const S = F.S, crown = (L, w) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1) }); };
   if (era === 'complete') {
     const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: orange.looks }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }
+  // the plots' crowns nearly touch, as the aerial shows; the avenue rows and the trees about the pool keep the size the photos give them
+  const plot = (t) => Math.hypot(t.x, t.z) > 17 && Math.abs(t.x - avenueX(t.z)) > 4.6 && Math.abs(t.z - crossZ(t.x)) > 3.6, wide = (L, w, h) => L.map((t) => (plot(t) ? { ...t, s: t.s * h, w: w / h } : t));
+  const T = { ...TREES, o: wide(TREES.o, 1.38, 1.12), k: wide(TREES.k, 1.42, 1.15), b: wide(TREES.b, 1.27, 1.03), p: wide(TREES.p, 1.27, 1), e: wide(TREES.e, 1.2, 1) };
   // the pair behind the pool are the two old ragged forms, those by the building the closed one
   const c = TREES.c.map((t, i) => ({ ...t, kind: i < 2 ? i : Math.abs(t.z + 65) < 3 ? 2 : i % 3 }));
-  F.add({ kinds: orange.kinds(era), looks: orange.looks }, TREES.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, TREES.k, 2); F.add({ kinds: cypress.kinds(), looks: cypress.looks }, c, 3); F.add({ kinds: pine.kinds(), looks: pine.looks }, TREES.p, 4);
-  F.add({ kinds: eucalyptus.kinds(), looks: eucalyptus.looks }, TREES.e, 5); F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, TREES.b, 6); F.add({ kinds: palm.kinds(era), looks: palm.looks }, TREES.d, 7);
+  F.add({ kinds: orange.kinds(era), looks: orange.looks }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: cypress.kinds(), looks: cypress.looks }, c, 3); F.add({ kinds: pine.kinds(), looks: pine.looks }, T.p, 4);
+  F.add({ kinds: eucalyptus.kinds(), looks: eucalyptus.looks }, T.e, 5); F.add({ kinds: broadleaf.kinds(), looks: broadleaf.looks }, T.b, 6); F.add({ kinds: palm.kinds(era), looks: palm.looks }, T.d, 7);
   F.add({ kinds: beds.kinds(), looks: beds.looks }, beds.places(), 8);
-  crown(TREES.o, 2.05); crown(TREES.k, 2); crown(TREES.c, 1.8); crown(TREES.p, 3); crown(TREES.e, 3.6); crown(TREES.b, 4.2);
+  crown(T.o, 2.05); crown(T.k, 2); crown(T.c, 1.8); crown(T.p, 3); crown(T.e, 3.6); crown(T.b, 4.2);
 }

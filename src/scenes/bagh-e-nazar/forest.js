@@ -31,7 +31,7 @@ export class Forest {
     const S = this.S, M = materials(S, looks), r = rng(seed), G = this.group;
     kinds.forEach((K, i) => {
       const mine = list.filter((_, j) => (_.kind ?? j) % kinds.length === i).map((t) => { const s = t.s, sy = s * (0.92 + r() * 0.16), l = 0.86 + r() * 0.28, w = r(); q.setFromAxisAngle(up, t.rot ?? r() * 6.283); if (!t.straight) q.multiply(new Quaternion().setFromAxisAngle(p.set(r() - 0.5, 0, r() - 0.5).normalize(), r() * 0.05));
-        this.posts.push([t.x, t.z, K.foot * s]); return { x: t.x, z: t.z, y: (t.y ?? -0.12) + K.y * sy, r: K.r * s * 1.12, m: new Matrix4().compose(p.set(t.x, t.y ?? -0.12, t.z), q, sc.set(s, sy, s)), c: [l * (0.94 + w * 0.12), l, l * (1.05 - w * 0.2)] }; });
+        this.posts.push([t.x, t.z, K.foot * s]); return { x: t.x, z: t.z, y: (t.y ?? -0.12) + K.y * sy, r: K.r * s * 1.12 * (t.w || 1), m: new Matrix4().compose(p.set(t.x, t.y ?? -0.12, t.z), q, sc.set(s * (t.w || 1), sy, s * (t.w || 1))), c: [l * (0.94 + w * 0.12), l, l * (1.05 - w * 0.2)] }; });
       if (!mine.length) return;
       const lods = K.lods.map((L) => ['leaf', 'wood', 'fruit', 'bloom'].filter((k) => L[k]).map((k) => { const im = new InstancedMesh(L[k], M[k], mine.length); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = k !== 'bloom'; im.userData.noCollide = true; im.userData.k = k; if (k !== 'fruit') im.setColorAt(0, tint.setRGB(1, 1, 1)); im.count = 0; G.add(im); return im; }));
       const sh = K.lods[Math.min(1, K.lods.length - 1)], shade = ['leaf', 'wood'].filter((k) => sh[k]).map((k) => { const im = new InstancedMesh(sh[k], M[k], mine.length); im.frustumCulled = false; im.castShadow = true; im.count = 0; im.userData.noCollide = true; im.userData.n = 0; im.onBeforeShadow = () => { im.count = im.userData.n; }; im.onAfterShadow = () => { im.count = 0; }; G.add(im); return im; });
@@ -41,7 +41,7 @@ export class Forest {
   update(camera) {
     const S = this.S, e = camera.matrixWorld.elements; camera.updateMatrixWorld(); let far = 0; for (let i = 0; i < 12; i++) far = Math.max(far, Math.abs(e[i] - this.last.elements[i])); const mv = Math.hypot(e[12] - this.last.elements[12], e[13] - this.last.elements[13], e[14] - this.last.elements[14]);
     if (far < 0.035 && mv < 0.45 && !S.dirty && camera.fov === this.fov && camera.aspect === this.aspect) return; this.last.copy(camera.matrixWorld); this.fov = camera.fov; this.aspect = camera.aspect; S.dirty = false;
-    F.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse.copy(camera.matrixWorld).invert())); const cx = e[12], cy = e[13], cz = e[14], K = S.phone ? 0.62 : 1;
+    F.setFromProjectionMatrix(pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse.copy(camera.matrixWorld).invert())); const cx = e[12], cy = e[13], cz = e[14], K = S.phone ? 0.78 : 1;
     for (const s of this.sets) {
       const n = s.lods.map(() => 0);
       for (const t of s.mine) {

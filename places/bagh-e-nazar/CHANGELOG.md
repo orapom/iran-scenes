@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22 (3): crowns, statue, wall, lawn
+- **Changed:** citrus and broadleaf crowns rebuilt: dense to a clear edge, leaves in tufts, no black ball and no leaves loose in the sky; plot crowns widened so
+  that from the air they nearly touch; leaves within 0.7 m of the eye are taken away; cheaper far levels pay for it. Cypresses slimmer and solid. The
+  mansion: wide arched bay on the right, mats in five upper windows, higher great arch. The statue's hair, eyes, brow, beard and ribbed globe from shapur-2.
+  The painted wall: stone king, bridge, ruin, thick columns, the rider's relief in the black panel. Lawn: thicker, brighter grass, worn patches.
+  Nobody stands where the site map sets you down; oranges sit on the crown's edge; beds, bark and crowns are lit unevenly at night; more light from the sky in the shade.
+  The era switch now names the old state «حدود ۱۸۹۱» / c. 1891.
+- **Checked:** both states by day and night, desktop and phone, seven rounds of pictures beside the photos (two for the statue), three walks, the parts
+  viewer, the console; GPU times against the version before (README).
+- **Reviewed by:** independent Opus reviewer (reviews/2026-12-22-opus-review.md; its findings 3 to 10 done here, not reviewed again); Codex: unavailable
+- **Left:** a second look by a reviewer; a Codex review; the frame time by the street gate (at the budget); closer palms before the mansion; mules; roses; a
+  night photo; the inside of the service building; a site map that follows the state (shared code).
+
 ## 2026-12-22 (2): first fixes after an outside review
 - **Changed:** the mansion of 1891 can be seen from where it was photographed (about 49 m before its door): the path runs straight to the door, the
   ground before the front carries only pomegranates and palms, two old oranges hang over the viewer as in the print, and the site map has that spot; its doors, the low
