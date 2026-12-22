@@ -58,7 +58,7 @@ export function shared(ctx) {
   flat('iron', '#c4c8c6', 0.45, { metalness: 0.35, side: DoubleSide }); glowing('pot', '#8b918d', 0.85, '#8a8478', 0.1); flat('stub', '#7a5a3a', 0.9); flat('urn', '#c9a873', 0.8); glowing('cabin', '#e9ebea', 0.6, '#ffe4c0', 0.2); flat('blue', '#24468c', 0.5); flat('concrete', '#a79d8c', 0.95); flat('asphalt', '#8a857b', 0.98); flat('green2', '#2f7a4c', 0.6);
   lazy('gold', () => goldMaterial(S, null, { color: 0xb9855a, rough: 0.5, env: 0.85, envNight: 0.6, flood: 0.34, sheen: 0.9, floodY: new Vector3(22, 8, 0.2), upMin: 0.5, key: 'cap' })); M.gold.side = DoubleSide;
   lazy('cupIn', () => { const m = pool(new MeshStandardMaterial({ color: new Color('#a9763a'), roughness: 0.6, side: DoubleSide, emissive: new Color('#ff3412'), emissiveIntensity: 0 }), 25.3, 23.0, 0.12); m.userData.glow = 1.5; return m; });
-  lazy('neon', () => { const t = greeting(k), m = new MeshBasicMaterial({ map: t, alphaMap: null, alphaTest: 0.5, color: '#b01f2c', side: DoubleSide, toneMapped: false }); m.userData.basic = [new Color('#a81d2a'), new Color('#ff4a3a')]; return m; });
+  lazy('neon', () => { const t = greeting(k), m = new MeshBasicMaterial({ map: t, alphaMap: null, transparent: true, color: '#b01f2c', side: DoubleSide, toneMapped: false }); m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.a *= smoothstep(0.12, 0.6, texture2D(map, vMapUv).a); if (diffuseColor.a < 0.02) discard;'); }; m.customProgramCacheKey = () => 'greeting-letters'; m.userData.basic = [new Color('#a81d2a'), new Color('#ff3a22')]; return m; });
   // the gold doors: blue and gold enamel leaves with three lobed medallions; the tympanum over them; a pierced window
   tile('doorLeaf', () => doorSheet('leaf'), 0.7, { rough: 0.3, env: 0.6 }); tile('doorTile', () => doorSheet('top'), 0.7); tile('lattice', () => doorSheet('lattice'), 0.8, { col: '#c8f0dc' });
   tile('cells', () => cellSheet(), 0.5, { two: true, col: '#d8e4ff' }); tile('check', () => smallSheet('check'), 0.5); tile('drum', () => smallSheet('drum'), 1.05, { col: '#ffb45a' });
@@ -75,6 +75,6 @@ export function shared(ctx) {
   const bulb = (name, day, night) => lazy(name, () => { const m = new MeshBasicMaterial({ color: day, toneMapped: false }); m.userData.basic = [new Color(day), new Color(night)]; return m; });
   bulb('globe', '#e9e6de', '#fff6e2'); bulb('bulb', '#d9d6c8', '#fff3d0');  bulb('led', '#c9c4b4', '#f4f8ff'); bulb('doorway', '#22272b', '#ffe3b4'); bulb('greenLamp', '#3a5a40', '#5cff9a');
   C = { S, M, U: S.U, phone, k,
-    setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.75 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
+    setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.16 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
   CACHE.set(ctx, C); return C;
 }

@@ -14,7 +14,7 @@ export const meta = {
   budget: { tris: 0, textures: 1 },
 };
 export const DOME_LEN = 15.05, BRICKS = [1152, 418];   // half bricks round, courses up the curve
-const T = [80, 156, 150], O = [222, 156, 44], W = [246, 239, 220], N = [50, 44, 84], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
+const T = [80, 156, 150], O = [212, 158, 70], W = [255, 253, 244], N = [50, 44, 84], X = [0, 0, 0], REP = 72, COL = 12, ROW = 24, Y0 = 70.5;
 // the cells' colours by row, for the columns 0, 1, 2, 3 away from the repeat's middle
 const TIER = { '-2': [T, T, W, T], '-1': [T, W, T, X], 0: [W, T, O, T], 1: [T, O, T, T], 2: [O, T, T, T], 3: [T, T, T, W], 4: [O, T, T, T], 5: [T, O, T, T], 6: [W, T, O, T], 7: [T, W, T, X], 8: [T, T, W, T] };
 
@@ -26,7 +26,7 @@ const net = (x, y) => {
   if (m > 10.6 || s < 6.9) return N; const c = cell[0]; if (m < 1.1) return N;
   if (c === X) return m < 3 ? O : m < 4.2 ? W : m < 7 ? O : T;
   if (c === W) return m < 4 ? W : m < 6.9 ? T : W;
-  return m < 4 ? W : m < 5.9 ? (c === O ? T : O) : c;
+  return m < 4.4 ? W : c === O ? (m < 6.1 ? T : O) : m < 5.7 ? O : c;
 };
 const check = (x, y) => (Math.floor(x / 4 + (Math.floor(y / 2) % 2) * 0.5) % 2 ? N : W);
 const at = (x, y) => {
@@ -50,7 +50,7 @@ export function domeSheet(k = 1) {
     for (let x = 0; x < REP; x++) rep[x] = at(x + 0.5 - 36, y + 0.5);
     // glazes differ from brick to brick; here and there one has lost its glaze; the band over the net is worn and sooty
     const worn = y > 236 && y < 284 ? 0.5 : y > 220 && y < 300 ? 0.22 : 0.03; let v = 1, lost = false;
-    for (let x = 0; x < w; x++) { if (!((x + y) & 1)) { v = 0.8 + R() * 0.3; lost = R() < worn * 0.35; } const p = rep[x % REP], i = ((H - 1 - y) * w + x) * 4, f = lost ? 0.55 : 0; im.data[i] = (p[0] + (138 - p[0]) * f) * v; im.data[i + 1] = (p[1] + (130 - p[1]) * f) * v; im.data[i + 2] = (p[2] + (102 - p[2]) * f) * v; im.data[i + 3] = 255; } }
+    for (let x = 0; x < w; x++) { if (!((x + y) & 1)) { v = 0.8 + R() * 0.3; lost = R() < worn * 0.35; } const p = rep[x % REP]; if (p === W) v = 0.93 + (v - 0.8) * 0.23; const i = ((H - 1 - y) * w + x) * 4, f = lost ? 0.55 : 0; im.data[i] = (p[0] + (138 - p[0]) * f) * v; im.data[i + 1] = (p[1] + (130 - p[1]) * f) * v; im.data[i + 2] = (p[2] + (102 - p[2]) * f) * v; im.data[i + 3] = 255; } }
   g.putImageData(im, 0, 0); G.imageSmoothingEnabled = false; G.drawImage(c, 0, 0, w * s, H * s);
   G.fillStyle = 'rgba(40,34,40,0.26)'; for (let y = 0; y < H; y++) G.fillRect(0, y * s, w * s, 1);
   const J = canvas(2 * s, 2 * s); J[1].fillStyle = 'rgba(40,34,40,0.22)'; J[1].fillRect(0, 0, 1, s); J[1].fillRect(s, s, 1, s); G.fillStyle = G.createPattern(J[0], 'repeat'); G.fillRect(0, 0, w * s, H * s);

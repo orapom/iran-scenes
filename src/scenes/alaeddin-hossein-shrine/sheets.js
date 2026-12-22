@@ -38,7 +38,7 @@ export function qadrSheet(k = 1) {
   for (const y of [0.36, 0.83]) line(g, r, 4, W - 4, h * y, h * 0.4, ink, 1.0, 22); g.fillStyle = ink; for (const y of [0, 0.48, 0.975]) g.fillRect(0, h * y, W, h * 0.022); return tex(c, true);
 }
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»
-export function greeting(k = 1, halo = false) { const [c, g] = canvas(Math.round((halo ? 1024 : 2048) * k), Math.round((halo ? 128 : 256) * k)); const r = TEXTS.salam[0]; if (halo) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${Math.round(7 * k)}px)`; line(g, r, 24, c.width - 24, c.height * 0.66, (c.width - 48) / r.w * 1000, '#fff', 1.15, 130); return tex(c, false); } line(g, r, 6, c.width - 6, c.height * 0.66, c.width / r.w * 1000, '#fff', 1.15, 34); return tex(c, false); }
+export function greeting(k = 1, halo = false) { const [c, g] = canvas(Math.round((halo ? 1024 : 2048) * k), Math.round((halo ? 128 : 256) * k)); const r = TEXTS.salam[0]; if (halo) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${Math.round(7 * k)}px)`; line(g, r, 24, c.width - 24, c.height * 0.66, (c.width - 48) / r.w * 1000, '#fff', 1.15, 130); return tex(c, false); } line(g, r, 6, c.width - 6, c.height * 0.66, c.width / r.w * 1000, '#fff', 1.15, 16); return tex(c, false); }
 
 // one repeat of the minaret shaft (photo c2015-minaret): a yellow lobed lozenge, a navy one half a step off, on turquoise
 export const SHAFT = { w: 0.575, h: 0.545 };

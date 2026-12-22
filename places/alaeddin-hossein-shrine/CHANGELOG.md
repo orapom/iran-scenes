@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, three small repairs
+- **Red greeting at night:** the glow round the letters cut to about a fifth, the strokes thinner with soft edges, a more orange red (`context.js`, `sheets.js`).
+- **Clock tower:** photos c2017-3 and nd17 show two tiles by turns, stars and hexagons. The hexagon frames were already there, but so pale that they
+  read as bare wall; their hexagons are now larger and nearly fill the ground (`clock-tower.js`).
+- **Dome:** ivory brighter and more even, mustard less saturated, its rings narrower (`dome-sheet.js`).
+- **Reviewed by:** the builder, beside c2018, nd15, c2017-3 and nd17, day and night, desktop and phone. **Codex:** not run for these repairs.
+- **Left:** on the phone the greeting is still hard to read where it stands before the lit octagon under the dome; no frame time was measured calmly (load 98-158).
+
 ## 2026-12-22: pass 3, second step: the outside after the Codex review
 - **Dome (point 1):** the brickwork laid again from photo c2015-dome, unrolled and counted: 96 columns round, nine rows up, sixteen repeats; mustard
   and turquoise tiers, ivory clusters, deep blue edges, each brick with its own tone, tilt and polish; a brighter amber by night (`dome-sheet.js`).
