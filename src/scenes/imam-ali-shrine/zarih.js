@@ -7,7 +7,7 @@
 // gold crown (e23): a flat band, a hollow vine frieze, a second band with a row of sunflowers, great swelling gadroons, a row
 // of leaves, a last band, a pierced edge and lidded knops. Its bands carry verses in reality; none is copied: scrolls
 // stand in their place. The door, with its four small panes, is the end bay of the west side.
-import { Group, Mesh, BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, Color, LatheGeometry, Vector2, BoxGeometry, TorusGeometry } from 'three';
+import { Group, Mesh, BufferGeometry, Float32BufferAttribute, InstancedMesh, LOD, OctahedronGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, Color, LatheGeometry, Vector2, Vector3, BoxGeometry, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ZARIH } from './plan.js';
 import { shared } from './context.js';
@@ -62,7 +62,7 @@ export function build(ctx) {
   // the marble foot, wider than the grille (p02: 7.36 x 6.15 m)
   acc.foot.push(run([[0.5, 0], [0.5, 0.022], [0.31, 0.03], [0.335, 0.08], [0.33, 0.13], [0.29, 0.175], [0.23, 0.195], [0.2, 0.235], [0.13, 0.26], [0.1, Y0], [-0.4, Y0]], hx, hz, 1));
   acc.panel.push(run([[0.12, Y0], [0.12, Y0 + 0.1], [0.05, FOOT - 0.02], [0, FOOT]], hx, hz, 0.2));
-  const knobs = [], cols = [], caps = [], bosses = [], palms = [], gads = [], leaves = [], o = new Object3D();
+  const knobs = [], knobEnds = [], cols = [], caps = [], bosses = [], palms = [], gads = [], leaves = [], o = new Object3D();
   const side = (n, hw, t, nn, at) => {
     const m = basis(t, nn, at), w = hw * 2 / n;
     for (let i = 0; i < n; i++) {
@@ -80,6 +80,7 @@ export function build(ctx) {
       if (isDoor) { acc.trim.push(boxGeometry(cx - 0.03, cx + 0.03, FOOT, 1.65, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.6, 1.67, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.0, 1.06, -0.02, 0.03).applyMatrix4(m)); }
       for (const s of [-1, 1]) { o.position.set(cx + s * (w / 2 - 0.19), 2.2, 0.012); o.updateMatrix(); bosses.push(o.matrix.clone().premultiply(m)); }
     }
+    knobEnds.push([knobs.length, nn, nn[0] ? hx : hz]);
     // the half-columns between the bays, one to each; over each capital a flat upright panel (d08)
     for (let i = 1; i < n; i++) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(-hw + i * w, 0, 0.025); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(-hw + i * w - 0.06, -hw + i * w + 0.06, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
     // the columns either side of the corner; the gold one stands on the corner itself (below)
@@ -111,7 +112,12 @@ export function build(ctx) {
     for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 0.7) / 1.0))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
   }
   const inst = (geo, mat, list) => { const m = new InstancedMesh(geo, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.noCollide = true; m.frustumCulled = false; root.add(m); return m; };
-  const knob = new SphereGeometry(0.0195, 5, 4).scale(1.05, 0.95, 1.1); inst(knob, M.silver, knobs);
+  // the knobs side by side, only the sides that face the eye (the light behind hides the others): round ones near, eight-faced from 3 m
+  { const near = new SphereGeometry(0.0195, 5, 4).scale(1.05, 0.95, 1.1), far = new OctahedronGeometry(0.0215).scale(1.05, 0.95, 1.1); far.setAttribute('normal', far.attributes.position.clone()); far.normalizeNormals();
+    const l = new LOD(), eye = new Vector3(), S4 = []; let i0 = 0;
+    for (const [i1, ax, at] of knobEnds) { const list = knobs.slice(i0, i1), two = [near, far].map((g) => { const m = inst(g, M.silver, list); l.add(m); return m; }); S4.push([two, ax, at]); i0 = i1; }
+    l.update = (cam) => { l.worldToLocal(eye.setFromMatrixPosition(cam.matrixWorld)); const dx = Math.max(0, Math.abs(eye.x) - hx), dz = Math.max(0, Math.abs(eye.z) - hz), n = Math.hypot(dx, dz) < 3; for (const [[a, b], [nx, nz], at] of S4) { const on = eye.x * nx + eye.z * nz > at - 0.1; a.visible = on && n; b.visible = on && !n; } };
+    root.add(l); }
   const L = (p, seg) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), seg), flute = (g, n, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), f = 1 - k * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * n / 2)), 4); p.setX(i, x * f); p.setZ(i, z * f); } g.computeVertexNormals(); return g; };
   inst(flute(L([[0.05, 0.62], [0.047, 1.1], [0.044, 1.46]], 48), 12, 0.13), M.silverIn, cols);
   inst(L([[0.075, 0.46], [0.075, 0.5], [0.06, 0.515], [0.066, 0.54], [0.05, 0.57], [0.062, 0.6], [0.05, 0.62]], 16), M.goldIn, cols);
@@ -119,7 +125,7 @@ export function build(ctx) {
   { const at = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.01), 0, sz * (hz + 0.01)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); at.push(o.matrix.clone()); }   // the gold corner columns, wound with vines
     const g = L([[0.05, 0.5], [0.05, TOP - 0.05]], 20), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.5, uv.getY(i) * 9); inst(g, chasedG, at); inst(L([[0.09, FOOT], [0.09, 0.5], [0.055, 0.54], [0.07, 0.56], [0.05, 0.58], [0.05, TOP - 0.1], [0.075, TOP - 0.06], [0.075, TOP]], 16).scale(0.98, 1, 0.98), M.goldIn, at); }
   inst(new SphereGeometry(0.03, 10, 6).scale(0.8, 1.15, 0.45), M.goldIn, bosses);
-  { const g = new SphereGeometry(0.178, 20, 12, 0, Math.PI, 0.25, Math.PI - 0.5).scale(1, 0.72, 0.72), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.2, uv.getY(i)); inst(g, chasedG, gads); inst(new TorusGeometry(0.128, 0.014, 5, 14, Math.PI).rotateZ(-Math.PI / 2).rotateY(Math.PI / 2).translate(0.18, 0, 0), M.goldIn, gads); inst(new SphereGeometry(0.07, 8, 7, 0, Math.PI).scale(0.95, 0.85, 0.6), M.goldIn, leaves); }
+  { const g = new SphereGeometry(0.178, 12, 8, 0, Math.PI, 0.25, Math.PI - 0.5).scale(1, 0.72, 0.72), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.2, uv.getY(i)); inst(g, chasedG, gads); inst(new TorusGeometry(0.128, 0.014, 4, 10, Math.PI).rotateZ(-Math.PI / 2).rotateY(Math.PI / 2).translate(0.18, 0, 0), M.goldIn, gads); inst(new SphereGeometry(0.07, 6, 5, 0, Math.PI).scale(0.95, 0.85, 0.6), M.goldIn, leaves); }
   { const sun = Array.from({ length: 40 }, (_, i) => { const a = -i / 40 * 6.2832, r = i % 2 ? 0.078 : 0.104; return [Math.cos(a) * r, Math.sin(a) * r]; }); inst(mergeGeometries([faceGeometry(sun, [], 0.03), new SphereGeometry(0.048, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0, 0.03)]), M.goldIn, caps); }   // sunflower rosettes (e23)
   inst(new LatheGeometry([[0.045, 0], [0.028, 0.02], [0.024, 0.05], [0.05, 0.13], [0.058, 0.15], [0.05, 0.165], [0.03, 0.19], [0.018, 0.2], [0.026, 0.215], [0.001, 0.25]].map(([r, y]) => new Vector2(r, y)), 8), M.goldIn, palms);
   const corners = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.13), 3.2, sz * (hz + 0.13)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); corners.push(o.matrix.clone()); }

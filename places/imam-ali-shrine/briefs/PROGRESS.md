@@ -57,3 +57,5 @@ P3 complete
 13:18 usage service unreadable: went by the stored value (26 % / 38 %)
 13:21 STOPPED for the deadline passed on by the orchestrator. Pass 3 is live (4d0be01, library 95748de). Pass 4: before frames taken, no reviews yet, no build started. To go on, only when the owner says so: tmux new-session -d -s ali-night 'zsh .work/imam-ali-shrine/run-night.sh', then turn the scheduled task imam-ali-shrine-resume on.
 13:31 owner gave 20 minutes: a short pass by two builders (gold and minaret; mirrors and riwaq speed), logs in .work/imam-ali-shrine/short/
+13:46 short pass PUBLISHED 424a5b2 and seen on the live page. STOPPED again: no runner, server or schedule is on. Pass 4 starts from new before frames when the owner says so (command in the 13:21 line).
+13:47 20 more minutes until 14:06 (passed on by the orchestrator): second short pass, builders c (clock tower, city) and d (tomb chamber, chandeliers)

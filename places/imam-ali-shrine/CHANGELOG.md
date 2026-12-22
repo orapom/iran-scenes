@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, second short pass after pass 3 (20 minutes)
+- Clock tower: cobalt corners with vines and blossoms round the dials, both cornices as unbroken tiers of small tiled niches
+  with a fringe. City: twelve kinds of front, varied heights and tints, parapets, water tanks, balconies.
+- Tomb chamber: mirror walls of cool silver, warm gold near the great chandelier. Lighter zarih knobs and chandeliers: the
+  tomb view from 1.25 to 0.88 million triangles (296 to 262 calls), the riwaq from 1.56 to 1.23 million (392 to 372 calls).
+- Reviewed by the orchestrator against c01, e04, e15, d11: nine views, day and night, desktop and phone. Codex: unavailable.
+- Left: GPU time on a quiet machine; the riwaq's shafts (heaviest now); tile and stone flicker on the parapet under the clock
+  tower and three grey lumps beside it; the tents; brighter lunettes; plus what the entry below leaves open.
+
 ## 2026-12-22, short pass after pass 3 (20 minutes)
 - Gold and minarets: the shafts' own satin gold (no more upright stripes), the corbel as three joined tiers of plates, the
   verse band (62:9, same text) fuller and brighter, the front in regular sheets, a pierced crest of leaves on the eaves.

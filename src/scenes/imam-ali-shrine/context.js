@@ -67,10 +67,22 @@ export function shared(ctx) {
   // (d02); finer and paler in the tomb chamber (d08, d11); `mirrorMuq` carries baked occlusion for cornices
   const silver = { tint: '#f0dcb8', tilt: 0.75, env: 2.0, low: 0.5, glow: 0.05, depth: 0.62 };
   lazy('mirror', () => mirrorMaterial(S, { ...silver, hexTone: 0.7, glass: 0.03, strap: 0.4, frameW: 0.011, frameCol: '#1a2a62', glint: 0.8, flash: 1.3 }));
-  lazy('mirrorBlue', () => mirrorMaterial(S, { ...silver, tint: '#f4e6ca', depth: 0.4, glass: 0.036, strap: 0.36, hexTone: 0.8, frameW: 0.008, frameCol: '#6d6658', env: 2.4, glint: 1.0, flash: 1.6 }));
+  lazy('mirrorBlue', () => tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', depth: 0.5, glass: 0.036, strap: 0.36, hexTone: 0.8, frameW: 0.008, frameCol: '#5d6068', env: 2.4, glint: 1.0, flash: 1.6 })));
   lazy('mirrorGold', () => mirrorMaterial(S, { ...silver, tint: '#f0d5a0', low: 0.4, glass: 0.034, strap: 0.46, frameW: 0.012, frameCol: '#80602c', glint: 0.9, flash: 1.3 }));
   lazy('mirrorFloor', () => mirrorMaterial(S, { ...silver, low: 0.4, glass: 0.06, depth: 0.6, glint: 0.8 }));   // the riwaqs' walls as the floor mirrors them: no strapwork
   lazy('mirrorMuq', () => { const m = mirrorMaterial(S, { ...silver, glass: 0.05, env: 2.4, glint: 1.2 }); m.vertexColors = true; m.side = DoubleSide; return m; });
+  // the tomb chamber's own light on its glass (d08, d11): cool silver, piece by piece turning to warm gold toward the great
+  // chandelier; the lunettes at the back of the recesses bright and white; the recesses' soffits darker
+  function tombLight(m) {
+    const lib = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { lib(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `float tOut = max(abs(vWp.x), abs(vWp.z)), tRec = step(6.56, tOut) * step(vWp.y, 7.9), tLun = step(8.1, tOut) * smoothstep(3.7, 4.3, vWp.y) * step(vWp.y, 7.9);
+        { vec3 tl = vec3(0.0, 9.5, 0.0) - vWp; float tw = (1.0 - tRec) * smoothstep(12.0, 5.5, length(tl)) * (0.45 + 0.55 * abs(dot(normalize(vWn), normalize(tl))));
+          diffuseColor.rgb *= mix(vec3(1.22, 1.22, 1.24), vec3(1.55, 1.08, 0.56), smoothstep(0.35, 0.75, tw * 0.9 + (mFac.y - 0.5) * 0.7)) * (1.0 + 0.5 * tw) * mix(1.0, 0.6, tRec * (1.0 - tLun)); }
+        #include <normal_fragment_maps>`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.80, 0.91, 1.08) * tLun * (0.14 + 0.95 * mFac.z * mFac.z) * (1.0 - mLine) * envMapIntensity * 0.4;'); };
+    m.customProgramCacheKey = () => key + '-tomb'; return m;
+  }
+  lazy('mirrorTombMuq', () => { const m = tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', glass: 0.05, env: 2.4, glint: 1.2 })); m.vertexColors = true; m.side = DoubleSide; return m; });
   // bright chased silver of the zarih, polished
   lazy('silverIn', () => new MeshStandardMaterial({ color: new Color('#e9e4d6'), metalness: 1, roughness: 0.17, envMap: S.env.room, envMapIntensity: 1.9 }));
   // walls and roofs are single sheets here: let both their faces cast, so no sun leaks into the rooms behind them
@@ -79,7 +91,7 @@ export function shared(ctx) {
   const lampUp = (k) => { for (const n of ['bay', 'block', 'fatimah', 'panel', 'panelLow', 'upBack', 'lowBack', 'niche', 'nicheAO', 'low', 'plaster', 'stone', 'greenStone', 'portal', 'passage']) { const d = Object.getOwnPropertyDescriptor(M, n); if (d && 'value' in d && d.value.userData.glow) d.value.emissiveIntensity = Math.max(n === 'plaster' ? 0.14 : 0, d.value.userData.glow * k); } };
   // the inside is lit by lamps, the court by the sun: seen from outside by day the rooms must look dark, as to the eye or
   // a camera set for daylight; `adapt(k)`: 1 for an eye inside (or by night), down to 0.25 for one in the sun
-  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorFloor', 'mirrorMuq', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
+  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorFloor', 'mirrorMuq', 'mirrorTombMuq', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
   C = { adapt, S, M, U: S.U, I: interior(S, Math.min(innerWidth, innerHeight) < 600), lampUp };
   CACHE.set(ctx, C);
   return C;

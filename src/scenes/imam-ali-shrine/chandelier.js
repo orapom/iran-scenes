@@ -3,7 +3,7 @@
 // arms droop and turn up again with a bulb at each end; and the great one under the inner dome: a solid pear of crystal
 // strings 4.9 m across and 7.2 m tall, narrowing to a neck with a crown of plumes. Geometry and materials are made once
 // for each kind and shared by every chandelier hung from it.
-import { Float32BufferAttribute, Sprite, SpriteMaterial, AdditiveBlending, Group, Mesh, InstancedMesh, Object3D, OctahedronGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, TubeGeometry, QuadraticBezierCurve3, CubicBezierCurve3, Vector2, Vector3, MeshBasicMaterial, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace } from 'three';
+import { Float32BufferAttribute, Sprite, SpriteMaterial, AdditiveBlending, Group, Mesh, InstancedMesh, LOD, Object3D, OctahedronGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, TubeGeometry, QuadraticBezierCurve3, CubicBezierCurve3, Vector2, Vector3, MeshBasicMaterial, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng, glowTexture } from '../../tex.js';
 import { shared } from './context.js';
@@ -23,7 +23,7 @@ function strings() {
   for (let i = 0; i < 170; i++) { g.fillStyle = '#fffdf4'; g.beginPath(); g.arc(R() * 512, R() * 512, 2.5 + R() * 3.5, 0, 7); g.fill(); }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(5, 3); t.anisotropy = 8; return t;
 }
-const arm = (a, pts, r) => { const f = ([x, y]) => new Vector3(Math.cos(a) * x, y, Math.sin(a) * x), c = pts.length === 3 ? new QuadraticBezierCurve3(...pts.map(f)) : new CubicBezierCurve3(...pts.map(f)); return new TubeGeometry(c, 9, r, 5, false); };
+const arm = (a, pts, r) => { const f = ([x, y]) => new Vector3(Math.cos(a) * x, y, Math.sin(a) * x), c = pts.length === 3 ? new QuadraticBezierCurve3(...pts.map(f)) : new CubicBezierCurve3(...pts.map(f)); return new TubeGeometry(c, r > 0.02 ? 9 : 7, r, r > 0.02 ? 4 : 3, false); };
 const lathe = (p, n = 16) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n);
 
 // hung by the foot of its stem at y = 0, hanging down: [{ geometry, material, at?: [positions], tint? }]
@@ -55,16 +55,18 @@ function parts(M, kind) {
   const tint = kind === 'green' ? ['#5fd04a', '#2f8f28', '#d0ffa0'] : ['#fff3d8', '#e9d6ae', '#ffffff'], cols = drops.map((_, i) => new Color(tint[i % 3]).multiplyScalar(0.55 + R() * 0.65));
   out.push([new OctahedronGeometry(kind === 'great' ? 0.045 : 0.026).scale(1, 1.7, 1), new MeshBasicMaterial(), drops, cols]);
   // the green kind's cups: lime glass, brightest low down where the lamp stands, dark at the foot
-  if (kind === 'green') { const g = lathe([[0.02, -0.02], [0.05, 0], [0.066, 0.05], [0.068, 0.13], [0.074, 0.2], [0.1, 0.27], [0.104, 0.285]], 12), p = g.attributes.position, c = new Float32Array(p.count * 3), q = new Color(), A = new Color('#2f7d1a'), B = new Color('#b4ee3e'); for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = Math.max(0, 1 - Math.abs(y - 0.13) / 0.16); q.copy(A).lerp(B, k); q.toArray(c, i * 3); } g.setAttribute('color', new Float32BufferAttribute(c, 3)); out.push([g, new MeshBasicMaterial({ vertexColors: true, side: 2, transparent: true, opacity: 0.72, depthWrite: false }), bulbs.map(([x, y, z]) => [x, y - 0.14, z])]); }
-  if (bulbs.length) out.push([lathe([[0.012, -0.07], [0.02, -0.07], [0.02, 0], [0.032, 0.05], [0.012, 0.1], [0.001, 0.13]], 6), new MeshBasicMaterial({ color: kind === 'green' ? '#eaffb8' : '#fff4d6', toneMapped: false }), bulbs]);
+  if (kind === 'green') { const g = lathe([[0.02, -0.02], [0.05, 0], [0.066, 0.05], [0.068, 0.13], [0.074, 0.2], [0.104, 0.285]], 8), p = g.attributes.position, c = new Float32Array(p.count * 3), q = new Color(), A = new Color('#2f7d1a'), B = new Color('#b4ee3e'); for (let i = 0; i < p.count; i++) { const y = p.getY(i), k = Math.max(0, 1 - Math.abs(y - 0.13) / 0.16); q.copy(A).lerp(B, k); q.toArray(c, i * 3); } g.setAttribute('color', new Float32BufferAttribute(c, 3)); out.push([g, new MeshBasicMaterial({ vertexColors: true, side: 2, forceSinglePass: true, transparent: true, opacity: 0.72, depthWrite: false }), bulbs.map(([x, y, z]) => [x, y - 0.14, z])]); }
+  if (bulbs.length) out.push([lathe([[0.02, -0.07], [0.02, 0], [0.032, 0.05], [0.001, 0.13]], 5), new MeshBasicMaterial({ color: kind === 'green' ? '#eaffb8' : '#fff4d6', toneMapped: false }), bulbs]);
   return out;
 }
 
 const CACHE = new WeakMap();
 // hung by the top of its stem (`stem` metres long) at the origin
 export function chandelier(M, kind = 'small', stem = 1) {
-  let c = CACHE.get(M); if (!c) CACHE.set(M, c = {}); const K = (c[kind] ||= parts(M, kind)), g = new Group(), h = new Group(), d = new Object3D(); h.position.y = -stem; g.add(h);
-  for (const [geo, mat, at, cols] of K) { let m; if (at) { m = new InstancedMesh(geo, mat, at.length); at.forEach((p, i) => { d.position.set(...p); d.rotation.y = i; d.updateMatrix(); m.setMatrixAt(i, d.matrix); if (cols) m.setColorAt(i, cols[i]); }); } else m = new Mesh(geo, mat); h.add(m); }
+  let c = CACHE.get(M); if (!c) CACHE.set(M, c = {}); const K = (c[kind] ||= parts(M, kind)), g = new Group(), h = new LOD(), d = new Object3D(); h.position.y = -stem; g.add(h);
+  const fine = []; for (const [geo, mat, at, cols] of K) { let m; if (at) { m = new InstancedMesh(geo, mat, at.length); at.forEach((p, i) => { d.position.set(...p); d.rotation.y = i; d.updateMatrix(); m.setMatrixAt(i, d.matrix); if (cols) m.setColorAt(i, cols[i]); }); } else m = new Mesh(geo, mat); h.add(m); if (at) fine.push([m, cols ? 13 : 24]); else if (mat === M.goldIn || (kind === 'green' && !at)) fine.push([m, 32]); }
+  // far off, what is thinner than a pixel is not drawn: drops, then bulbs, then arms; the bowl of strings and the glow stay
+  if (kind !== 'great') h.update = (cam) => { const q = h.matrixWorld.elements, e = cam.matrixWorld.elements, r = Math.hypot(q[12] - e[12], q[13] - e[13], q[14] - e[14]) / (cam.projectionMatrix.elements[5] || 1) * 1.43; for (const [m, far] of fine) m.visible = r < far * (kind === 'green' ? 1.6 : 1); };
   if (kind === 'green') { c.glowG ||= new SpriteMaterial({ map: glowTexture(), color: '#9cf060', transparent: true, opacity: 0.2, blending: AdditiveBlending, depthWrite: false }); const q = new Sprite(c.glowG); q.position.y = -1.3; q.scale.setScalar(3.6); q.raycast = () => {}; h.add(q); } else { c.glow ||= new SpriteMaterial({ map: glowTexture(), color: '#ffe9c4', transparent: true, opacity: 0.32, blending: AdditiveBlending, depthWrite: false }); const q = new Sprite(c.glow); q.position.y = kind === 'great' ? -4.6 : -1.5; q.scale.setScalar(kind === 'great' ? 10 : 4.2); q.raycast = () => {}; h.add(q); }
   c.stem ||= new CylinderGeometry(0.018, 0.018, 1, 5).translate(0, -0.5, 0); const s = new Mesh(c.stem, M.goldIn); s.scale.y = stem; g.add(s); void SphereGeometry; g.traverse((o) => { o.userData.noCollide = true; }); return g;
 }

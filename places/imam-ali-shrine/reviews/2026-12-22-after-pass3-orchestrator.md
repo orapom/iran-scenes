@@ -10,3 +10,6 @@ Worst first for pass 4:
 7. **Eaves**: square battlements on the gold eave; a13 has a fine pierced crest of small pointed leaves.
 8. **City and tents**: repeated window grid on every block; vary them, keep it cheap.
 Do not flip: pale clock dials with black numerals.
+
+After the two short passes (424a5b2 and the next publish): 2 (mostly), 3, 5, 6 (riwaq pattern, sun patches), 7 and the city of 8 are done; see CHANGELOG.
+New for pass 4: the parapet under the clock tower flickers between tile and stone (two faces in one plane) and three grey lumps float beside it (view 34,16,10,52,17,0,30); the front from the set view is flat yellow; riwaq shafts cost 236,000 triangles.
