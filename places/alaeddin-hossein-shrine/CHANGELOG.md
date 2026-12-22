@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, lamp strings across the dome, the chandelier lit
+- **Strings of lamps (new Codex review, point 4):** the three lower lines no longer end in midair beside the dome: they run from minaret to
+  minaret before it, lowest at its foot, as in c2015-dome and bl02; each lamp hangs in a socket, the lamps larger (`roofline.js`).
+- **Iwan's chandelier (point 1, in part):** its crystal strings shine by night, as in c2018 and bl02; a glow of the material only, no new lamp (`context.js`).
+- **Reviewed by:** the builder, beside those photos, day and night, desktop and phone. **Codex:** reviews/2026-12-22-after-codex-points-codex.md
+  (of the version before the last two entries).
+- **Left:** the rest of that review; no calm frame time (load 100-390). The canopy's plastic curtains are built but held back on the orchestrator's word.
+
 ## 2026-12-22: pass 3, the red greeting readable at night
 - **Base under the dome:** by night the dome's lamplight now falls off down the drum and the eight-sided base, as in c2018, so the whole red
   greeting reads before it, from the square and on the phone; the tiles stay visible, the day is as before (`context.js`, `dome.js`).

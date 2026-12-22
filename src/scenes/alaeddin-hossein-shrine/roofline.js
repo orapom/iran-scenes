@@ -1,6 +1,6 @@
 // What stands and hangs over the roofs: the greeting in red letters on its white frame along the front's edge (lit by
 // night; the text is read letter by letter from photos c2015-minaret and c2017-1), the lines of small lamps from the
-// balconies to the dome and across, the floodlights, a few air ducts.
+// balconies to the dome's top and, before the dome, from one minaret to the other, the floodlights, a few air ducts.
 import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, Line, LineBasicMaterial, LineSegments, Mesh, Object3D, PlaneGeometry, SphereGeometry, Sprite } from 'three';
 import { FRONT, MINARET, ROOF } from './plan.js';
 import { shared } from './context.js';
@@ -23,8 +23,11 @@ export function build(ctx) {
   G.add(B.group());
   // the strings: hanging lines with a lamp every 45 cm
   const P = [], L = [], Q = MINARET, string = (a, b, sag) => { const n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / 0.45), at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t]; for (let i = 0; i < n; i++) { L.push(...at(i / n), ...at((i + 1) / n)); if (i) P.push(at(i / n)); } };
-  for (const s of [-1, 1]) { const m = [s * (Q.x - 1.4), 22.9, Q.z - 0.8]; string(m, [s * 0.8, 30.9, 0.4], 2.4); string(m, [s * 6.2, 21.4, 1.5], 1.6); string([m[0], 22.7, m[2] + 0.3], [s * 5.9, 20.4, 2.6], 1.9); string([m[0], 22.5, m[2] + 0.5], [s * 5.4, 19.5, 3.4], 2.2); }
+  for (const s of [-1, 1]) string([s * (Q.x - 1.4), 22.9, Q.z - 0.8], [s * 0.8, 30.9, 0.4], 2.4);
+  // three run on from minaret to minaret, before the dome, and hang lowest at its foot (c2015-dome, bl02)
+  for (const [y, z1, sag] of [[22.9, -0.8, 3.5], [22.7, -0.5, 4.5], [22.5, -0.3, 5.1]]) string([-(Q.x - 1.4), y, Q.z + z1], [Q.x - 1.4, y, Q.z + z1], sag);
   const lg = new BufferGeometry(); lg.setAttribute('position', new Float32BufferAttribute(L, 3)); const wire = new LineSegments(lg, new LineBasicMaterial({ color: '#4c4c4a', transparent: true, opacity: 0.6 })); wire.userData.noCollide = true; G.add(wire);
-  const im = new InstancedMesh(new SphereGeometry(0.045, 6, 5), M.bulb, P.length), o = new Object3D(); P.forEach((p, i) => { o.position.set(p[0], p[1] - 0.07, p[2]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.userData.noCollide = true; G.add(im);
+  const im = new InstancedMesh(new SphereGeometry(0.068, 7, 6), M.bulb, P.length), o = new Object3D(); P.forEach((p, i) => { o.position.set(p[0], p[1] - 0.085, p[2]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.userData.noCollide = true; G.add(im);
+  const caps = new InstancedMesh(new CylinderGeometry(0.018, 0.022, 0.06, 5), M.soffit, P.length); P.forEach((p, i) => { o.position.set(p[0], p[1] - 0.015, p[2]); o.updateMatrix(); caps.setMatrixAt(i, o.matrix); }); caps.name = 'bulb-sockets'; caps.userData.noCollide = true; G.add(caps);
   void Line; void FRONT; return G;
 }
