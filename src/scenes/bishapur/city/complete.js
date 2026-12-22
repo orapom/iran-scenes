@@ -28,7 +28,7 @@ export function completeCity(mat, leaf, bounds) {
   const lm = leafMat(leaf), lamps = [], list = [], floorOf = (r) => { let y = -1e9; for (const [a, b] of [[0, 1], [2, 1], [0, 3], [2, 3]]) y = Math.max(y, groundY(...xz(r[a], r[b]))); return y + 0.06; };
   const make = (c, near) => { const G = new Geo(), o = { trees: [], lamps: [] }, g = new Group(); for (const p of c.plots) { p.y ??= floorOf(p.r); (p.kind === 'garden' ? garden : house)(G, p, p.y, near, o); } g.add(G.mesh(mat, 'city-block-' + c.id + (near ? '-near' : ''))); if (o.trees.length) g.add(plant(o.trees, lm, near)); g.userData.lamps = o.lamps; return g; };
   for (const c of chunks()) { const far = make(c, false); lamps.push(...far.userData.lamps); Q.add(far); list.push({ c, far, near: null, d: 1e9 }); }
-  const R = new Geo(), o = { trees: [], lamps: [] }; ROWS.forEach((r, i) => { const cu = r.u + Math.cos(r.phi) * r.len / 2 - Math.sin(r.phi) * r.n * 1.5, cv = r.v + Math.sin(r.phi) * r.len / 2 + Math.cos(r.phi) * r.n * 1.5; vaultedRow(R, r, groundY(...xz(cu, cv)) + 0.12, o, 40 + i); }); lamps.push(...o.lamps);
+  const R = new Geo(), o = { trees: [], lamps: [], rooms: [] }; ROWS.forEach((r, i) => { const cu = r.u + Math.cos(r.phi) * r.len / 2 - Math.sin(r.phi) * r.n * 1.5, cv = r.v + Math.sin(r.phi) * r.len / 2 + Math.cos(r.phi) * r.n * 1.5; vaultedRow(R, r, groundY(...xz(cu, cv)) + 0.12, o, 40 + i); }); lamps.push(...o.lamps);
   const rows = R.mesh(mat, 'city-vaulted-rows'); Q.add(rows);
   const GG = new Geo(); for (const g of GATES) { let n = g.n; if (!n) { const [a, b] = [uv(589, -293), uv(622, -275.5)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; } gate(GG, g.at, n, groundY(...xz(...g.at)) + 0.05); lamps.push([g.at[0] - n[0] * 5.4 + n[1] * 2.6, groundY(...xz(...g.at)) + 2.4, g.at[1] - n[1] * 5.4 - n[0] * 2.6]); }
   const gates = GG.mesh(mat, 'city-gates'); Q.add(gates);
@@ -42,6 +42,8 @@ export function completeCity(mat, leaf, bounds) {
   const inB = (b) => { const m = [[0, 1], [2, 1], [2, 3], [0, 3]].map(([i, j]) => xz(b[i], b[j])), xs = bounds.map((p) => p[0]), zs = bounds.map((p) => p[1]); return Math.max(...m.map((p) => p[0])) > Math.min(...xs) && Math.min(...m.map((p) => p[0])) < Math.max(...xs) && Math.max(...m.map((p) => p[1])) > Math.min(...zs) && Math.min(...m.map((p) => p[1])) < Math.max(...zs); };
   root.userData.solids = () => [rows, gates, wall, ...list.filter((q) => inB(q.c.box)).map((q) => wake(q).children[0])];
   root.userData.lamps = lamps.map(([u, y, v]) => { const [x, z] = xz(u, v); return [x, y, z]; });
+  // what they light the walls from: a point a little out from the wall (its strength last), and the lamps inside the rooms
+  root.userData.lights = [...lamps.map(([u, y, v, du = 0, dv = 0]) => { const [x, z] = xz(u + du * 0.35, v + dv * 0.35); return [x, y + 0.12, z, 1]; }), ...o.rooms.map(([u, y, v]) => { const [x, z] = xz(u, v); return [x, y, z, 1.3]; })];
   root.userData.counts = { blocks: list.length, plots: list.reduce((s, q) => s + q.c.plots.length, 0), tris: list.reduce((s, q) => s + q.far.children[0].geometry.attributes.position.count / 3, 0) };
   return root;
 }

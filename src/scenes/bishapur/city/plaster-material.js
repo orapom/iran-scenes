@@ -4,6 +4,7 @@
 import { stoneMat } from '../mats.js';
 import { rubbleTex, RUBBLE_TILE } from '../city-tex.js';
 import { stoneDetail, noiseTex } from '../tex.js';
+import { uLamp, uLampOn, lampGLSL } from './lamplight.js';
 export const meta = {
   id: 'bishapur/city-plaster', name: { fa: 'اندود گچ و خاک شهر', en: 'City plaster over rubble' },
   kind: 'material', place: 'bishapur', made: 'code',
@@ -12,9 +13,9 @@ export const meta = {
 export function townPlaster(detail, noise) {
   const m = stoneMat(detail, '#ece2cf', { scale: 0.7, roughness: 0.95, amp: 0.5, bump: 0.35, vertexColors: true, bounce: true }), base = m.onBeforeCompile, rt = rubbleTex(512);
   m.onBeforeCompile = (sh, r) => {
-    base(sh, r); sh.uniforms.uRub = { value: rt.map }; sh.uniforms.uNse = { value: noise };
+    base(sh, r); sh.uniforms.uRub = { value: rt.map }; sh.uniforms.uNse = { value: noise }; sh.uniforms.uLamp = uLamp; sh.uniforms.uLampOn = uLampOn;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aH; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = aH;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRub, uNse; varying float vH; float bare, wWl; vec2 wq;\nfloat coatH(vec2 p) { return texture2D(uNse, p * 0.07).r * 0.6 + texture2D(uNse, p * 0.21 + 0.4).a * 0.16; }')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uRub, uNse; varying float vH; ${lampGLSL} float bare, wWl; vec2 wq;\nfloat coatH(vec2 p) { return texture2D(uNse, p * 0.07).r * 0.6 + texture2D(uNse, p * 0.21 + 0.4).a * 0.16; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         { float along = vTP.x * 0.8192 - vTP.z * 0.5736, acr = vTP.x * 0.5736 + vTP.z * 0.8192; float s = abs(dot(vTN.xz, vec2(0.8192, -0.5736))) > 0.7 ? acr : along, wl = 1.0 - smoothstep(0.3, 0.6, abs(vTN.y));
         { vec3 bh = diffuse * vColor.rgb; diffuseColor.rgb = mix(diffuseColor.rgb, bh * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) / max(0.001, dot(bh, vec3(0.3, 0.6, 0.1))), 0.85); }   // the grain keeps its light and dark, not its own hues
@@ -34,9 +35,10 @@ export function townPlaster(detail, noise) {
       // the light of the shade takes one hue whichever way a wall faces (the ground's bounce, set by day and night)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 hue = uBounce / max(0.001, dot(uBounce, vec3(0.3, 0.6, 0.1))), al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * hue, 0.97);
-          l = dot(reflectedLight.directDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, l * al * hue, 0.97); reflectedLight.directSpecular *= 0.2; reflectedLight.indirectSpecular *= 0.2; }`);
+          l = dot(reflectedLight.directDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, l * al * hue, 0.97); reflectedLight.directSpecular *= 0.2; reflectedLight.indirectSpecular *= 0.2; }
+        if (uLampOn > 0.01) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.5, 0.19) * (0.27 * uLampOn * lampLight(vTP, normalize(mix(normalize(vTN), nWd, 0.25))));   // the oil lamps (lamplight.js)`);
   };
-  m.customProgramCacheKey = () => 'bsp-town-plaster-7';
+  m.customProgramCacheKey = () => 'bsp-town-plaster-9';
   return m;
 }
 export function build() { return townPlaster(stoneDetail(512), noiseTex(512)); }

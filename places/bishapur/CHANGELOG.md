@@ -4,6 +4,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state at night, short slot 3
+- **Oil lamps** (new `city/lamplight.js`; `city/plaster-material.js`, `city/house.js`, `city/vaulted-row.js`, `city/complete.js`): a small warm flame over each clay lamp instead of a
+  plain white dot, and a soft warm light on the plaster round it that falls off with distance. It is worked out in the walls' shader for the 12 lamps nearest a point 16 m before the eye;
+  no real-time lights, and skipped by day.
+- **Doorways**: one room in each vaulted row has a lamp burning inside, seen as a warm light on its walls and floor.
+- **Shaded ground at night** (`bishapur.js`): lifted from nearly black to a readable dark blue-grey, still darker than the moonlit part.
+- **Reviewed by:** own look at the frames. Codex: review running separately.
+- **Left:** the lamps do not light the ground, the columns or the people; lamps beyond the nearest 12 show a flame but light nothing; the lamps' places are a supposition; the walls' light
+  has no shadows; the walk through the streets at night was not looked at; the frame is still over the budget (no reliable timing: the machine was heavily loaded).
+
 ## 2026-12-22: the complete state's opening view, short slot 2
 - **Whole capitals and bases** (`columns.js`, `sculta/load.js`): the ruin's worn pieces no longer stand in for them. Their file is fetched along with the rest when the
   page opens in the complete state; should it come late, the shafts stand on the steps without capitals and bases until it is there.

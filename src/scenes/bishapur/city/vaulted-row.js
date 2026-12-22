@@ -31,6 +31,8 @@ export function vaultedRow(G, r, y, out, seed) {
   for (const [a0, a1] of [[-0.56, -0.48], [L + 0.48, L + 0.56]]) { const o = a0 < 0 ? 0 : L; G.coping('b', -0.45, D + 0.45, o - 0.5, o + 0.5, H + 0.4, col); for (let b = 1.5 + 1.5; b < D; b += 3) G.box(a0 < 0 ? -0.95 : L + 0.45, H + 0.02, b - 0.07, a0 < 0 ? -0.45 : L + 0.95, H + 0.12, b + 0.07, [0.3, 0.2, 0.12], 'b'); }
   for (const b of [0, D]) G.coping('a', 0.5, L - 0.5, b - 0.45, b + 0.45, H + 0.4, col);
   G.flat(0.5, 0.45, L - 0.5, D - 0.45, H, col.map((c, i) => c * [0.88, 0.85, 0.8][i]));
-  const c = Math.cos(r.phi), s = Math.sin(r.phi), a = A ? -0.62 : L + 0.62; for (let k = 0; k < r.n; k += 2) { const b = k * 3 + 0.35; out.lamps.push([r.u + a * c - b * s, y + 2, r.v + a * s + b * c]); }
+  const c = Math.cos(r.phi), s = Math.sin(r.phi), a = A ? -0.62 : L + 0.62; for (let k = 0; k < r.n; k += 2) { const b = k * 3 + 0.35; out.lamps.push([r.u + a * c - b * s, y + 2, r.v + a * s + b * c, A ? -c : c, A ? -s : s]); }
+  // one room of the row has a lamp burning inside, toward the back
+  if (out.rooms) { const b = ((seed * 2 + 1) % r.n) * 3 + 1.5, q = A ? L * 0.55 : L * 0.45; out.rooms.push([r.u + q * c - b * s, y + 1.25, r.v + q * s + b * c]); }
 }
 export function build(ctx = {}) { const G = new Geo(); vaultedRow(G, { u: -3.75, v: -10.5, phi: 0, n: 7, len: 7.5, open: 'A' }, 0, { trees: [], lamps: [] }, 9); const r = new Group(); r.add(G.mesh(ctx.mat || new MeshStandardMaterial({ vertexColors: true, color: 0xefe6d4, roughness: 0.95 }), 'vaulted-row')); return r; }

@@ -73,7 +73,7 @@ export function house(G, p, y, near, out) {
   if (cw > 4.5 && cd > 4.5 && R() < 0.62) { const x = c0[0] + cw * (0.35 + R() * 0.3), z = c0[1] + cd * (0.35 + R() * 0.3); out.trees.push([u0 + x, y, v0 + z, 3.2 + R() * 1.7, 1.3 + R() * 0.6, R() < 0.72 ? 0 : 1]); }
   lampAt(door, doorAt);
 
-  function lampAt(i, s) { const g = 0.12, q = s + 1.05; out.lamps.push(i === 0 ? [u0 - g, y + 2, v0 + q] : i === 1 ? [u0 + q, y + 2, v0 - g] : i === 2 ? [u1 + g, y + 2, v0 + q] : [u0 + q, y + 2, v1 + g]); }
+  function lampAt(i, s) { const g = 0.12, q = s + 1.05; out.lamps.push(i === 0 ? [u0 - g, y + 2, v0 + q, -1, 0] : i === 1 ? [u0 + q, y + 2, v0 - g, 0, -1] : i === 2 ? [u1 + g, y + 2, v0 + q, 1, 0] : [u0 + q, y + 2, v1 + g, 0, 1]); }
   // the street door's two leaves, standing open into the vestibule
   function doorLeaf(i, s) { const L = 0.6, th = 0.06, in0 = t, n = i % 2 ? d : w; for (const g of [-1, 1]) { const q = s + g * 0.64, a = [Math.min(q, q + g * th), in0, Math.max(q, q + g * th), in0 + L]; if (i >= 2) { a[1] = n - t - L; a[3] = n - t; } i % 2 ? G.box(a[0], 0.02, a[1], a[2], 2.0, a[3], WOOD) : G.box(a[1], 0.02, a[0], a[3], 2.0, a[2], WOOD); } }
 }

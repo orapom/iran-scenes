@@ -16,6 +16,7 @@ import { city } from './bishapur/city.js';
 import { completeCity } from './bishapur/city/complete.js';
 import { free } from './bishapur/city/plan.js';
 import { townPlaster } from './bishapur/city/plaster-material.js';
+import { flames, lampPicker, uLampOn } from './bishapur/city/lamplight.js';
 import { STATE } from './bishapur/outline.js';
 import { temple } from './bishapur/temple.js';
 import { palace } from './bishapur/palace.js';
@@ -88,6 +89,7 @@ function build(ctx) {
   const lamps = new InstancedMesh(lampG, lampM, lampsAt.length), o = new Object3D();
   lampsAt.forEach(([x, z, y, k], i) => { o.position.set(x, y ?? groundY(x, z) + 3 + rnd() * 3, z); o.scale.setScalar((k ?? 0.5) * 2); o.updateMatrix(); lamps.setMatrixAt(i, o.matrix); });
   scene.add(lamps);
+  const FLAMES = whole ? flames(lampsAt.map(([x, z, y, k]) => [x, y, z, k])) : null, pickLamps = whole ? lampPicker(CITY.userData.lights) : null; if (whole) scene.add(FLAMES);
 
   // sunlight with shadows, drawn once, fitted round the columns and the near ruins
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -109,7 +111,7 @@ function build(ctx) {
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
-    shadeNight: new Color(2.0, 2.7, 5.4),
+    shadeNight: new Color(7.0, 10.2, 22.5),
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
     haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
     bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.1, 0.125, 0.18), palDay: new Color(0.56, 0.52, 0.475), palNight: new Color(0.11, 0.135, 0.19),
@@ -138,7 +140,7 @@ function build(ctx) {
     update(t, dt, camera) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
-      if (whole) CITY.userData.near(camera);
+      if (whole) { CITY.userData.near(camera); pickLamps(camera); }
       if (dp < 150) aimSun(1); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },
@@ -151,7 +153,7 @@ function build(ctx) {
       hemi.color.copy(K.skyDay).lerp(K.skyNight, night); hemi.groundColor.copy(K.gDay).lerp(K.gNight, night);
       hemi.intensity = MathUtils.lerp(1.25, 0.8, night);
       back.intensity = 0; key.intensity = 0;
-      TURF.userData.mat.userData.night.value = night; if (floorM.userData.night) floorM.userData.night.value = night; lampM.emissiveIntensity = night * 2.2; P.userData.applyColors(col, night);
+      TURF.userData.mat.userData.night.value = night; if (floorM.userData.night) floorM.userData.night.value = night; lampM.emissiveIntensity = whole ? 0 : night * 2.2; if (whole) { uLampOn.value = night; FLAMES.visible = night > 0.02; } P.userData.applyColors(col, night);
       // the columns' shade side is lit by the bright ground round them (b010, b041: warm buff even out of the sun)
       // (the palace's paler ground throws back a greyer light; by night its stones keep their shapes)
       // (the hall's floor lies open to the whole sky, the brightest thing there: b014, f110; the ruin's stones keep their shadows)
