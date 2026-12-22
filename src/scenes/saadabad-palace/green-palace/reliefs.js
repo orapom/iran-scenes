@@ -1,5 +1,6 @@
 // The two white marble reliefs over the windows beside the portal (green-palace-013, 014, 017, 018, 171): left of the door, as one faces it, boys and girls with instruments dancing, right of it singers round a
 // seated lute player. Modelled from looking as a height field: each figure a set of soft limbs laid over one another; faces and folds are simplified.
+import { whole } from '../slices.js';
 import { Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
 import { materials } from './stone.js';
 import { placed, BAY_WIN } from './plan.js';
@@ -28,4 +29,5 @@ function relief(L) {
   for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + 1, c = a + NX + 1; I.push(a, b, c + 1, a, c + 1, c); }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.setAttribute('aLit', new Float32BufferAttribute(A, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-export function build() { const M = materials(), g = placed('green-palace-reliefs'); for (const [c, L, n] of [[BAY_WIN, SINGERS, 'singers'], [-BAY_WIN, DANCERS, 'dancers']]) { const m = new Mesh(relief(L), M.marble), p = FACE.bay(c, 6.54, 0.03); m.position.set(...p); m.name = `gp-relief-${n}`; m.receiveShadow = true; g.add(m); } return g; }
+export function* steps() { const M = materials(), g = placed('green-palace-reliefs'); for (const [c, L, n] of [[BAY_WIN, SINGERS, 'singers'], [-BAY_WIN, DANCERS, 'dancers']]) { yield; const m = new Mesh(relief(L), M.marble), p = FACE.bay(c, 6.54, 0.03); m.position.set(...p); m.name = `gp-relief-${n}`; m.receiveShadow = true; yield; g.add(m); } return g; }
+export function build() { return whole(steps()); }

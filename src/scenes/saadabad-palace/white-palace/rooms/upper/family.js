@@ -1,13 +1,14 @@
 // The family's hall («نشیمن خانواده»), over the garden front: 8.4 x 12.9 m, plain walls of blue-grey silk under a deep white cornice of leaves and shells, three windows south in
 // blue and green chintz, the chimneypiece in the east wall, a painted double door deep in the west one, a purple-blue carpet of 48 m2 on parquet (white-palace-086, 089, 172;
 // solved cameras standing in the doorway, 2.5 px). The north wall is only seen from the upper hall: kept plain. No papers, telephones or modern things.
+import { whole } from '../../../slices.js';
 import { Group } from 'three';
 import { Room } from '../soup.js';
 import { roomEnv } from '../light.js';
 import { FAM as R, AX, DOORS_UP } from '../plan.js';
 import { sides, shift, wall, casing, cornice, cove, ceiling, floorPane } from '../room-shell.js';
-import { stuffs } from './stuffs.js';
-import { bench, meshes, put } from '../props/kit.js';
+import { stuffs, stuffPaints } from './stuffs.js';
+import { bench, meshes, meshSteps, put } from '../props/kit.js';
 import { rug, lay } from '../props/carpets.js';
 import { curtain } from '../props/curtains.js';
 import { picture, PIC } from '../props/pictures.js';
@@ -39,16 +40,18 @@ const DRAW = {
 };
 const bowl = (B) => { B.crystal.paint(0xffffff).lathe(0, 0, [[0.06, 0], [0.02, 0.03], [0.02, 0.07], [0.09, 0.1], [0.14, 0.16], [0.135, 0.165], [0.07, 0.11], [0, 0.09]], 18); };
 function lacquerTable(B) { const L = B.lacquer; L.paint(0x0c0a09); const a = 0.62, b = 0.34, h = 0.47; L.box(-a, h - 0.05, -b, a, h, b); L.box(-a + 0.04, h - 0.13, -b + 0.04, a - 0.04, h - 0.05, b - 0.04); for (const x of [-1, 1]) for (const z of [-1, 1]) L.box(x * (a - 0.075) - 0.035, 0, z * (b - 0.075) - 0.035, x * (a - 0.075) + 0.035, h - 0.05, z * (b - 0.075) + 0.035); B.marble.paint(0x8f8674).box(-a + 0.05, h, -b + 0.05, a - 0.05, h + 0.004, b - 0.05); }
-export function room() {
+export function* steps() {
+  yield* stuffPaints('family');
   const M = stuffs(env(), { carpet: rug('family') }), g = new Group(), s = new Room(), l = new Room(), c = new Room(), f = new Room(), p = new Room(), o = new Room(), B = bench(), W = sides(R), Dn = DOORS_UP.family; g.name = 'family-hall';
-  const hole = (u, w, h) => ({ u0: u - w / 2, u1: u + w / 2, h }), hn = [hole(W.N.U(Dn.c), Dn.w, Dn.h)], hw = [hole(W.W.U(R.doorC), R.doorW, R.doorH)]; for (const [k, holes] of [['N', hn], ['E', []], ['S', []], ['W', hw]]) { wall(c, WALL, W[k], 0.14, R.top + 0.06, holes); wall(c, WALL, W[k], 0, 0.14, holes); s.paint(0x4a2c1a); let a = -W[k].h; for (const q of [...holes, { u0: W[k].h, u1: 0 }]) { s.slab(W[k].at, a, q.u0, 0, 0.13, 0, 0.022); a = q.u1; } }
-  casing(s, l, shift(W.N.at, W.N.U(Dn.c)), Dn.w, Dn.h, { T: 0 }); paintedDoor(s, l, shift(W.W.at, W.W.U(R.doorC)), R.doorW, R.doorH, 0.34);
-  cornice(p, R, [['egg', 0.42, [[0.02, R.top - 0.02], [0.05, R.top + 0.1], [0.15, R.top + 0.17]], 0xd6d1c2], ['cove', 0.95, cove(0.15, R.top + 0.17, 0.72, R.ceil - 0.06), 0xd8d3c5], ['band', 0.8, [[0.72, R.ceil - 0.06], [0.95, R.ceil]], 0xd6d1c2]]); ceiling(s, o, R, 0.95, 0xd9d3c2, { corner: 1.0, rose: [[LAMP[0], LAMP[2], 1.25, 1.25]], rhex: 0xcfc7b2 });
-  floorPane(f, R, 0x5c3a24); lay(B, 'family', AX + 0.05, 8.9);
-  const wave = (t) => (t < 0.5 ? 0.1 * Math.sin(t * 6.28) ** 2 : 0.1 + 0.9 * Math.max(0, (t - 0.72) / 0.28) ** 1.5); for (const x of R.wins) put(B, x, 0, R.z1, Pi, (Q) => curtain(Q, { w: 1.03, top: R.top, tie: 1.3, m: 'bluehang', pm: 'blueflat', hex: 0xf0f0ea, trim: 0x55664f, gather: 0.36, pel: { h: 0.62, h2: 0.3, wave } }));
-  put(B, ...LAMP, 0.05, (Q) => basket(Q, R.ceil - LAMP[1])); for (const [x, z, a, b] of SC) put(B, x, SY, z, Math.atan2(a, b), (Q) => sconce(Q, true), 1.2);
-  put(B, R.x1, 2.42, R.hearth, -Pi / 2, ovalMirror); for (const [x, y, z, t, k, w, h, fr] of [[R.x1, 2.3, 12.7, -Pi / 2, PIC.rose, 0.42, 0.62, 0.06], [R.x1, 2.75, 6.1, -Pi / 2, PIC.river, 0.85, 0.62, 0.13], [R.x0, 2.3, 13.7, Pi / 2, PIC.bright, 0.42, 0.55, 0.06], [R.x0, 2.5, 4.6, Pi / 2, PIC.snow, 0.85, 0.55, 0.09]]) put(B, x, y, z, t, (Q) => picture(Q, k, w, h, { f: fr }));
-  for (const [k, x, z, t] of FAMILY_PIECES) put(B, x, 0, z, t, DRAW[k]);
-  g.add(s.mesh(M.paint, 'family-joinery'), l.mesh(M.gilt, 'family-handles'), c.mesh(M.fabric, 'family-walls'), f.mesh(M.wood, 'family-floor'), p.mesh(M.whiteplaster, 'family-cornice'), o.mesh(M.whiteplaster, 'family-sprigs'), ...meshes(B, M, 'family')); return g;
+  const hole = (u, w, h) => ({ u0: u - w / 2, u1: u + w / 2, h }), hn = [hole(W.N.U(Dn.c), Dn.w, Dn.h)], hw = [hole(W.W.U(R.doorC), R.doorW, R.doorH)]; for (const [k, holes] of [['N', hn], ['E', []], ['S', []], ['W', hw]]) { yield; yield; wall(c, WALL, W[k], 0.14, R.top + 0.06, holes); yield; wall(c, WALL, W[k], 0, 0.14, holes); s.paint(0x4a2c1a); let a = -W[k].h; for (const q of [...holes, { u0: W[k].h, u1: 0 }]) { yield; yield; s.slab(W[k].at, a, q.u0, 0, 0.13, 0, 0.022); yield; a = q.u1; } }
+  yield; casing(s, l, shift(W.N.at, W.N.U(Dn.c)), Dn.w, Dn.h, { T: 0 }); yield; paintedDoor(s, l, shift(W.W.at, W.W.U(R.doorC)), R.doorW, R.doorH, 0.34);
+  yield; cornice(p, R, [['egg', 0.42, [[0.02, R.top - 0.02], [0.05, R.top + 0.1], [0.15, R.top + 0.17]], 0xd6d1c2], ['cove', 0.95, cove(0.15, R.top + 0.17, 0.72, R.ceil - 0.06), 0xd8d3c5], ['band', 0.8, [[0.72, R.ceil - 0.06], [0.95, R.ceil]], 0xd6d1c2]]); yield; ceiling(s, o, R, 0.95, 0xd9d3c2, { corner: 1.0, rose: [[LAMP[0], LAMP[2], 1.25, 1.25]], rhex: 0xcfc7b2 });
+  yield; floorPane(f, R, 0x5c3a24); yield; lay(B, 'family', AX + 0.05, 8.9);
+  const wave = (t) => (t < 0.5 ? 0.1 * Math.sin(t * 6.28) ** 2 : 0.1 + 0.9 * Math.max(0, (t - 0.72) / 0.28) ** 1.5); for (const x of R.wins) { yield; put(B, x, 0, R.z1, Pi, (Q) => curtain(Q, { w: 1.03, top: R.top, tie: 1.3, m: 'bluehang', pm: 'blueflat', hex: 0xf0f0ea, trim: 0x55664f, gather: 0.36, pel: { h: 0.62, h2: 0.3, wave } })); }
+  yield; put(B, ...LAMP, 0.05, (Q) => basket(Q, R.ceil - LAMP[1])); for (const [x, z, a, b] of SC) { yield; put(B, x, SY, z, Math.atan2(a, b), (Q) => sconce(Q, true), 1.2); }
+  yield; put(B, R.x1, 2.42, R.hearth, -Pi / 2, ovalMirror); for (const [x, y, z, t, k, w, h, fr] of [[R.x1, 2.3, 12.7, -Pi / 2, PIC.rose, 0.42, 0.62, 0.06], [R.x1, 2.75, 6.1, -Pi / 2, PIC.river, 0.85, 0.62, 0.13], [R.x0, 2.3, 13.7, Pi / 2, PIC.bright, 0.42, 0.55, 0.06], [R.x0, 2.5, 4.6, Pi / 2, PIC.snow, 0.85, 0.55, 0.09]]) { yield; put(B, x, y, z, t, (Q) => picture(Q, k, w, h, { f: fr })); }
+  for (const [k, x, z, t] of FAMILY_PIECES) { yield; put(B, x, 0, z, t, DRAW[k]); }
+  yield; g.add(s.mesh(M.paint, 'family-joinery')); yield; g.add(l.mesh(M.gilt, 'family-handles')); yield; g.add(c.mesh(M.fabric, 'family-walls')); yield; g.add(f.mesh(M.wood, 'family-floor')); yield; g.add(p.mesh(M.whiteplaster, 'family-cornice')); yield; g.add(o.mesh(M.whiteplaster, 'family-sprigs')); g.add(...(yield* meshSteps(B, M, 'family'))); return g;
 }
+export const room = () => whole(steps());
 export function build() { return room(); }

@@ -14,7 +14,7 @@ export const meta = {
 };
 
 // shared by every material of the palace; night.js writes them each frame
-export const U = { uNight: { value: 0 }, uFlood: { value: new Color(1.0, 0.86, 0.62) }, uSkyC: { value: new Color(0.6, 0.72, 0.86) }, uN: { value: null } };
+export const U = { uNight: { value: 0 }, uFlood: { value: new Color(1.0, 0.91, 0.74) }, uSkyC: { value: new Color(0.6, 0.72, 0.86) }, uN: { value: null } };
 
 function noiseTex() {
   const S = 256, d = new Uint8Array(S * S * 4), a = noise2(41, 8), b = noise2(42, 16), c = noise2(43, 32), e = noise2(44, 64);
@@ -64,8 +64,8 @@ ${extra.emis || ''}`)
   return m;
 };
 
-// the floodlights stand low before each front: brightest a few metres up, fading to the eave
-const FLOOD = 'washK = (0.13 + 0.66 * exp(-max(vLp.y - 1.0, 0.0) / 6.0)) * (0.82 + 0.36 * texture2D(uN, vec2(p.x * 0.05, 0.3)).r);';
+// the floodlights stand low before each front: brightest a few metres up, still strong at the eave, nearly white (white-palace-051)
+const FLOOD = 'washK = (0.27 + 0.50 * exp(-max(vLp.y - 1.0, 0.0) / 7.0)) * (0.82 + 0.36 * texture2D(uN, vec2(p.x * 0.05, 0.3)).r);';
 const WHITE = (strength) => `
   vec2 b = blocks(p, vec2(1.32, 0.64), 0.006, 0.0);
   float st = texture2D(uN, vec2(p.x * 0.31, p.y * 0.012)).b, eave = smoothstep(3.2, 0.0, 14.6 - vLp.y), foot = smoothstep(1.4, 0.0, vLp.y + 0.6);
@@ -97,9 +97,10 @@ export function materials() {
     // treads pale and worn, risers dark with brown runs (white-palace-168, 082): the face's own direction tells them apart
     step: mk({ color: 0xc0bab0, roughness: 0.86 }, `float up = step(0.5, abs(normalize(cross(dFdx(vLp), dFdy(vLp))).y)); vec2 b = blocks(vec2(p.x, floor(vLp.y * 12.44 + 0.5) + 0.5), vec2(1.55, 1.0), 0.009, 0.5);
   float run = texture2D(uN, vec2(p.x * 1.3, floor(vLp.y * 6.2) * 0.137)).b, run2 = texture2D(uN, vec2(p.x * 0.23, floor(vLp.y * 6.2) * 0.31)).g;
-  vec3 tread = c * (1.05 + 0.18 * (n2 - 0.5) + 0.16 * (n3 - 0.5)), ris = c * vec3(0.50, 0.475, 0.435) * (0.80 + 0.42 * run) * (0.82 + 0.38 * run2) * (0.95 + 0.10 * b.x);
-  float e = -vLp.y / (vLp.z > 20.0 ? 0.155 : 0.160714), ew = fwidth(e), nose = (1.0 - smoothstep(0.20, 0.26 + ew, fract(e + 0.001))) * (1.0 - smoothstep(0.35, 1.1, ew)); ris = mix(ris, tread * 0.96, max(nose, 0.23 * smoothstep(0.35, 1.1, ew)));   // the treads' worn edge, a pale line over every riser (082, 167)
-  c = mix(ris, tread, up); c = mix(c, c * 0.45, b.y * 0.7); bumpH = n3 * 0.003; washK = 0.5;`),
+  vec3 tread = c * (1.05 + 0.18 * (n2 - 0.5) + 0.16 * (n3 - 0.5)), ris = c * vec3(0.52, 0.51, 0.485) * (0.80 + 0.42 * run) * (0.82 + 0.38 * run2) * (0.78 + 0.46 * b.x);
+  float chip = texture2D(uN, vec2(p.x * 2.1, floor(vLp.y * 6.2) * 0.37)).a, blot = texture2D(uN, vec2(p.x * 0.09, vLp.y * 0.13)).r; tread *= 0.86 + 0.24 * b.x;
+  float e = -vLp.y / (vLp.z > 20.0 ? 0.155 : 0.160714), ew = fwidth(e), nose = (1.0 - smoothstep(0.20, 0.26 + ew, fract(e + 0.001))) * (1.0 - smoothstep(0.35, 1.1, ew)); ris = mix(ris, tread * 0.96, max(nose * (0.35 + 0.65 * smoothstep(0.30, 0.62, chip)), 0.23 * smoothstep(0.35, 1.1, ew)));   // the treads' worn edge, a pale line over every riser (082, 167)
+  c = mix(ris, tread, up); c = mix(c, c * 0.42, b.y * 0.85); c *= 1.0 - 0.30 * smoothstep(0.50, 0.70, blot * 0.6 + n2 * 0.4); bumpH = n3 * 0.003; washK = 0.5;`),
     paving: mk({ color: 0xa9a396, roughness: 0.88 }, `vec2 b = blocks(p, vec2(1.25, 0.78), 0.010, 0.4); c *= 0.86 + 0.18 * b.x + 0.22 * (n1 - 0.5) + 0.2 * (n2 - 0.5) + 0.12 * (n3 - 0.5); c = mix(c, c * 0.5, b.y * 0.8); bumpH = n3 * 0.003 - b.y * 0.004; washK = 0.35;`),
     asphalt: mk({ color: 0xaca69a, roughness: 0.95 }, `float g1 = texture2D(uN, p * 2.7).a, g2 = texture2D(uN, p * 1.13).a; c *= 0.92 + 0.26 * (n1 - 0.5) + 0.24 * (n2 - 0.5) + 0.20 * (n3 - 0.5) + 0.42 * (g1 - 0.5) * (0.4 + g2);
   vec2 q = p + vec2(n2, n3) * 1.4; float cr = abs(texture2D(uN, q * 0.045).g - 0.5), w = max(fwidth(cr), 1e-4); c = mix(c, c * 0.45, (1.0 - smoothstep(0.0025, 0.0025 + w, cr)) * min(1.0, 0.004 / w) * smoothstep(0.45, 0.6, n1));
@@ -121,13 +122,18 @@ export function materials() {
   };
   // a pane with drawn curtains behind it: grey-white folds in shadow, the sky mirrored more at a slant
   const sky = `{ vec3 V = normalize(vViewPosition); float f = pow(1.0 - clamp(abs(dot(V, normal)), 0.0, 1.0), 3.0); vec3 R = reflect(-V, normal); float up = (viewMatrix[0].y * R.x + viewMatrix[1].y * R.y + viewMatrix[2].y * R.z);
-    totalEmissiveRadiance += mix(uSkyC, vec3(dot(uSkyC, vec3(0.33))), 0.55) * (0.035 + 0.42 * f) * smoothstep(-0.25, 0.35, (vec4(R, 0.0) * viewMatrix).y); }`;
+    totalEmissiveRadiance += mix(uSkyC, vec3(dot(uSkyC, vec3(0.33))), 0.55) * (0.035 + 0.42 * f) * smoothstep(-0.25, 0.35, (vec4(R, 0.0) * viewMatrix).y); PANES }`;
+  const panes = `vec3 W = (vec4(R, 0.0) * viewMatrix).xyz; vec2 id = floor(vec2((vLp.x + vLp.z) * 0.62, vLp.y * 0.62)), tl = vec2(h11(id), h11(id + 9.1)) - 0.5; float az = atan(W.z, W.x) + tl.x * 0.5, el = W.y + tl.y * 0.16;
+    float crown = 0.20 + 0.30 * texture2D(uN, vec2(az * 0.55, 0.4)).g + 0.16 * (texture2D(uN, vec2(az * 2.3, el * 1.5)).b - 0.5), open = smoothstep(crown - 0.03, crown + 0.05, el), leaf = texture2D(uN, vec2(az * 3.0, el * 3.0)).a;
+    totalEmissiveRadiance += (mix(vec3(0.030, 0.040, 0.026) * (0.5 + leaf), mix(uSkyC, vec3(0.62), 0.45) * 0.30, open)) * (1.0 - 0.96 * uNight) * (0.30 + 0.70 * h11(id + 3.7)) * (0.7 + 1.2 * f);`;
   // after dark a lamp stands behind some of the curtains: which rooms are lit is not known, so few, and dim
   const WARM = `if (uNight > 0.001) { vec2 cell = floor(vec2(vLp.x * 0.33 + 0.2, (vLp.z - 1.03) / 3.07)); float on = step(0.60, h11(cell + 7.0 * step(5.5, vLp.y))); if (vLp.x > 20.0 && vLp.y > 6.5) on = 1.0;
     totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.66, 0.34) * (uNight * on * (0.55 + 0.45 * smoothstep(3.0, 0.0, abs(fract(vLp.y / 6.9) * 6.9 - 2.4)))) * 1.7; }`;
   M.glass = mk({ color: 0x7d8288, roughness: 0.25 }, `float w = fwidth(p.x) * 7.0; float f = 0.5 + 0.5 * sin(p.x * 27.0 + 7.0 * texture2D(uN, vec2(p.x * 0.35, p.y * 0.006)).g); f = mix(f, 0.5, clamp(w, 0.0, 1.0));
-  float r2 = h11(floor(vec2(vLp.x * 0.33 + 0.2, (vLp.z - 1.03) / 3.07)) + 3.0 * step(5.5, vLp.y)); c *= (0.62 + 0.62 * f * f) * (0.8 + 0.3 * n2); c = mix(vec3(0.012, 0.014, 0.018), c, 0.50 + 0.40 * r2); washK = 0.0;`, { emis: sky + WARM });
-  M.dark = mk({ color: 0x15181c, roughness: 0.2 }, 'washK = 0.0;', { emis: sky });
+  float r2 = h11(floor(vec2(vLp.x * 0.33 + 0.2, (vLp.z - 1.03) / 3.07)) + 3.0 * step(5.5, vLp.y)); c *= (0.62 + 0.62 * f * f) * (0.8 + 0.3 * n2); c = mix(vec3(0.012, 0.014, 0.018), c, 0.50 + 0.40 * r2); washK = 0.0;`, { emis: sky.replace('PANES', panes) + WARM });
+  M.dark = mk({ color: 0x15181c, roughness: 0.2 }, 'washK = 0.0;', { emis: sky.replace('PANES', panes) });
+  // the way in, seen from outside before the rooms are there: a dim cream wall, dark wood below, two wall lights burning (207)
+  M.inside = mk({ color: 0x0b0a08, roughness: 0.9 }, 'washK = 0.0;', { emis: `{ vec2 q = vec2(abs(vM.x + 6.0), vM.y); float a = length((q - vec2(0.62, 2.05)) * vec2(1.0, 0.75)); vec3 w = mix(vec3(0.050, 0.030, 0.018), vec3(0.135, 0.112, 0.078), smoothstep(0.85, 1.0, q.y)); totalEmissiveRadiance += w + vec3(1.0, 0.62, 0.26) * (0.42 * exp(-a * 5.0) + 1.3 * exp(-a * a * 260.0)); }` });
   M.wire = mk({ color: 0x4a4c4c, roughness: 0.6 }, `vec2 q = vec2(p.x + p.y * 0.62, p.x - p.y * 0.62) / 0.115; vec2 w = max(fwidth(q), vec2(1e-4)), d = abs(fract(q) - 0.5); vec2 g = (1.0 - smoothstep(vec2(0.055), 0.055 + w, 0.5 - d)) * min(vec2(1.0), 0.11 / w + 0.06); float a = max(g.x, g.y); c = mix(vec3(0.028, 0.03, 0.032), vec3(0.44, 0.43, 0.40), a); washK = 0.3;`);
   // the folding iron grilles before the doors: pairs of flat uprights joined by bands of crossed links (white-palace-168)
   M.grille = mk({ color: 0xd0cec6, roughness: 0.5, transparent: true, side: DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, `float s = 0.125; vec2 w = max(fwidth(p), vec2(1e-4)); float x = fract(p.x / s), dx = min(x, 1.0 - x) * s;

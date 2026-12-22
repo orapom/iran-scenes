@@ -3,14 +3,15 @@
 // tapestry (4.90 x 4.43 m by the panel) in the middle of the south wall between two mirrors, doors to the alcove and to the reception hall in the
 // west wall with the bright picture between them, star parquet under a wine-red carpet of 98 m2 (white-palace-033, 063, 064, 083, 138, 143, 163,
 // 183, 184, 185, 220, 221). Placed by the panorama 033 (2 px rms). The furniture stands as in 2019-2023, simplified; the portrait busts are left out.
+import { whole } from '../../slices.js';
 import { Group } from 'three';
 import { Room } from './soup.js';
 import { roomEnv } from './light.js';
-import { surfaces } from './surfaces.js';
+import { surfaces, paints } from './surfaces.js';
 import { GREAT as R, DOORS, WINS } from './plan.js';
 import { sides, shift, wall, dado, casing, leaves, cornice, floorPane } from './room-shell.js';
 import { cellUV } from './relief.js';
-import { bench, meshes, put } from './props/kit.js';
+import { bench, meshes, meshSteps, put } from './props/kit.js';
 import { rug, lay } from './props/carpets.js';
 import { curtain, WAVE } from './props/curtains.js';
 import { picture, tapestry, PIC } from './props/pictures.js';
@@ -45,17 +46,19 @@ function coffers(P, R2, S) { const nx = 5, nz = 4, bw = 0.46, y0 = R.top, y1 = R
   const down = (Q, x0, x1, z0, z1, y, k) => Q.quad([x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], cellUV(k), [0, -1, 0]); for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) { const x = R.x0 + i * px, z = R.z0 + j * pz, r = bw / 2; P.ao = 1; down(P, Math.max(R.x0, x - r), Math.min(R.x1, x + r), Math.max(R.z0, z - r), Math.min(R.z1, z + r), y0 - 0.002, 'roundel'); }
   const E = cellUV('egg'), soft = [[0, -0.94, 0.34], [-0.34, -0.94, 0], [0, -0.94, -0.34], [0.34, -0.94, 0]], slope = (q, k, h0, h1, v0, v1) => {   /* soft: light comes off the floor into the coffers as well */ for (let a = 0; a < 4; a++) { const b = (a + 1) % 4, L = Math.hypot(q[b][0] - q[a][0], q[b][1] - q[a][1]), n = Math.max(1, Math.round(L / 0.5)), t = (p, c, f) => [p[0] + (c[0] - p[0]) * f, p[1] + (c[1] - p[1]) * f]; for (let i = 0; i < n; i++) { const A = t(q[a], q[b], i / n), B = t(q[a], q[b], (i + 1) / n), C = t(k[a], k[b], (i + 1) / n), D = t(k[a], k[b], i / n), vv = (v) => E[0][1] + (E[2][1] - E[0][1]) * v; P.quad([A[0], h0, A[1]], [B[0], h0, B[1]], [C[0], h1, C[1]], [D[0], h1, D[1]], [[E[0][0], vv(v0)], [E[1][0], vv(v0)], [E[1][0], vv(v1)], [E[0][0], vv(v1)]], soft[a]); } } }, box = (x0, x1, z0, z1, e) => [[x0 + e, z0 + e], [x1 - e, z0 + e], [x1 - e, z1 - e], [x0 + e, z1 - e]];
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x0 = R.x0 + i * px + bw / 2, x1 = R.x0 + (i + 1) * px - bw / 2, z0 = R.z0 + j * pz + bw / 2, z1 = R.z0 + (j + 1) * pz - bw / 2, q0 = box(x0, x1, z0, z1, 0), q1 = box(x0, x1, z0, z1, 0.14), q2 = box(x0, x1, z0, z1, 0.3), q3 = box(x0, x1, z0, z1, 0.4); P.ao = 0.86; slope(q0, q1, y0, y0 + 0.2, 0, 1); P.ao = 0.95; slope(q1, q2, y0 + 0.2, y0 + 0.22, 0.06, 0.4); P.ao = 0.82; slope(q2, q3, y0 + 0.22, y1, 0.4, 0.9); P.ao = 1; S.paint(0xe9e0cb); S.quad([q3[0][0], y1, q3[0][1]], [q3[1][0], y1, q3[1][1]], [q3[2][0], y1, q3[2][1]], [q3[3][0], y1, q3[3][1]]); const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = 0.56; R2.paint(0xddd0b0); down(R2, cx - r, cx + r, cz - r, cz + r, y1 - 0.01, 'rosette'); } }
-export function room() {
+export function* steps() {
+  yield* paints('great');
   const M = surfaces(env(), { carpet: rug('great') }), g = new Group(), s = new Room(), l = new Room(), c = new Room(), f = new Room(), p = new Room(), o = new Room(), B = bench(), W = sides(R); g.name = 'great-waiting-hall';
   const hole = (side, D) => { const u = side.U(D.c); return { u0: u - D.w / 2, u1: u + D.w / 2, h: D.h }; }, hw = [hole(W.W, DOORS.great), hole(W.W, DOORS.greatRecep)], fire = { u0: W.S.U(HX) - 1.05, u1: W.S.U(HX) + 1.05, h: 0 };
-  for (const [k, holes] of [['N', []], ['E', []], ['S', []], ['W', hw]]) { wall(c, WALL, W[k], 0.98, R.top + 0.1, holes); dado(s, l, W[k], k === 'S' ? [fire] : holes); s.paint(0xd9cfb4); s.slab(W[k].at, -W[k].h, W[k].h, R.top - 0.03, R.top + 0.02, 0, 0.05); }
-  s.paint(0xd9d5c8); s.pane(W.S.at, fire.u0 - 0.15, fire.u1 + 0.15, 0, 1.0, 0.002);
-  for (const D of [DOORS.great, DOORS.greatRecep]) { const at = shift(W.W.at, W.W.U(D.c)); casing(s, l, at, D.w, D.h, { T: D.b - D.a }); leaves(s, l, W.W, W.W.U(D.c), D.w, D.h, { ang: 1.54, back: D.b - D.a - 0.03 }); f.paint(0x9a6a3a).quad([D.a, 0.003, D.c + D.w / 2], [D.b, 0.003, D.c + D.w / 2], [D.b, 0.003, D.c - D.w / 2], [D.a, 0.003, D.c - D.w / 2]); }
-  coffers(p, o, s); floorPane(f, R, 0x664a2e); lay(B, 'great', 9.75, -21.0, true);
-  const dress = { w: 1.12, top: 5.45, tie: 1.25, m: 'chintz', hex: 0xe9e2d2, trim: 0x74492c, gather: 0.42, pm: 'chintzflat', pel: { h: 0.72, h2: 0.42, wave: WAVE.great } }; for (const x of WINS.greatN) put(B, Math.min(x, R.x1 - 1.35), 0, R.z0, 0, (Q) => curtain(Q, dress)); for (const z of WINS.greatE) put(B, R.x1, 0, Math.min(R.z1 - 1.35, Math.max(z, R.z0 + 1.35)), -Math.PI / 2, (Q) => curtain(Q, dress));
-  put(B, HX, 3.42, R.z1, Math.PI, (Q) => tapestry(Q, PIC.verdure, 4.9, 4.43)); put(B, R.x0, 2.85, -21.05, Math.PI / 2, (Q) => picture(Q, PIC.bright, 1.6, 2.3, { f: 0.06, lean: 0.02 })); for (const x of [5.5, 14.3]) put(B, x, 2.35, R.z1, Math.PI, mirror, 1.15);
-  for (const [x, z] of LAMPS) put(B, x, LY, z, 0.1, (Q) => leafy(Q, R.top - LY, 0.52)); for (const [x, z, a, b] of SC) put(B, x, SY, z, Math.atan2(a, b), leafyBracket);
-  for (const [k, x, z, t] of GREAT_PIECES) put(B, x, 0, z, t, DRAW[k]);
-  g.add(s.mesh(M.paint, 'great-joinery'), l.mesh(M.gilt, 'great-lines'), c.mesh(M.fabric, 'great-walls'), f.mesh(M.star, 'great-floor'), p.mesh(M.whiteplaster, 'great-coffers'), o.mesh(M.whiteplaster, 'great-sprigs'), ...meshes(B, M, 'great')); return g;
+  for (const [k, holes] of [['N', []], ['E', []], ['S', []], ['W', hw]]) { yield; yield; wall(c, WALL, W[k], 0.98, R.top + 0.1, holes); yield; dado(s, l, W[k], k === 'S' ? [fire] : holes); s.paint(0xd9cfb4); yield; s.slab(W[k].at, -W[k].h, W[k].h, R.top - 0.03, R.top + 0.02, 0, 0.05); }
+  s.paint(0xd9d5c8); yield; s.pane(W.S.at, fire.u0 - 0.15, fire.u1 + 0.15, 0, 1.0, 0.002);
+  for (const D of [DOORS.great, DOORS.greatRecep]) { yield; const at = shift(W.W.at, W.W.U(D.c)); yield; casing(s, l, at, D.w, D.h, { T: D.b - D.a }); yield; leaves(s, l, W.W, W.W.U(D.c), D.w, D.h, { ang: 1.54, back: D.b - D.a - 0.03 }); yield; f.paint(0x9a6a3a).quad([D.a, 0.003, D.c + D.w / 2], [D.b, 0.003, D.c + D.w / 2], [D.b, 0.003, D.c - D.w / 2], [D.a, 0.003, D.c - D.w / 2]); }
+  yield; coffers(p, o, s); yield; floorPane(f, R, 0x664a2e); yield; lay(B, 'great', 9.75, -21.0, true);
+  const dress = { w: 1.12, top: 5.45, tie: 1.25, m: 'chintz', hex: 0xe9e2d2, trim: 0x74492c, gather: 0.42, pm: 'chintzflat', pel: { h: 0.72, h2: 0.42, wave: WAVE.great } }; for (const x of WINS.greatN) { yield; put(B, Math.min(x, R.x1 - 1.35), 0, R.z0, 0, (Q) => curtain(Q, dress)); } for (const z of WINS.greatE) { yield; put(B, R.x1, 0, Math.min(R.z1 - 1.35, Math.max(z, R.z0 + 1.35)), -Math.PI / 2, (Q) => curtain(Q, dress)); }
+  yield; put(B, HX, 3.42, R.z1, Math.PI, (Q) => tapestry(Q, PIC.verdure, 4.9, 4.43)); yield; put(B, R.x0, 2.85, -21.05, Math.PI / 2, (Q) => picture(Q, PIC.bright, 1.6, 2.3, { f: 0.06, lean: 0.02 })); for (const x of [5.5, 14.3]) { yield; put(B, x, 2.35, R.z1, Math.PI, mirror, 1.15); }
+  for (const [x, z] of LAMPS) { yield; put(B, x, LY, z, 0.1, (Q) => leafy(Q, R.top - LY, 0.52)); } for (const [x, z, a, b] of SC) { yield; put(B, x, SY, z, Math.atan2(a, b), leafyBracket); }
+  for (const [k, x, z, t] of GREAT_PIECES) { yield; put(B, x, 0, z, t, DRAW[k]); }
+  yield; g.add(s.mesh(M.paint, 'great-joinery')); yield; g.add(l.mesh(M.gilt, 'great-lines')); yield; g.add(c.mesh(M.fabric, 'great-walls')); yield; g.add(f.mesh(M.star, 'great-floor')); yield; g.add(p.mesh(M.whiteplaster, 'great-coffers')); yield; g.add(o.mesh(M.whiteplaster, 'great-sprigs')); g.add(...(yield* meshSteps(B, M, 'great'))); return g;
 }
+export const room = () => whole(steps());
 export function build() { return room(); }

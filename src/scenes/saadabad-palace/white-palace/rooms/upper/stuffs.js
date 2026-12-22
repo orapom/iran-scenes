@@ -1,9 +1,10 @@
 // The stuffs only the first floor has: honey-coloured onyx staves and a floor of honey marble with brown veins (white-palace-170, 171, 242), pierced black
 // hardwood (048, 126), black lacquer inlaid with mother-of-pearl (170), the four canvases, the green damask with round medallions (125, 127), the
 // blue and green chintz of the family's hall (089, 172). Everything is drawn or computed.
+import { whole } from '../../../slices.js';
 import { CanvasTexture, SRGBColorSpace, RepeatWrapping, LinearMipmapLinearFilter } from 'three';
 import { mk, roomEnv } from '../light.js';
-import { surfaces } from '../surfaces.js';
+import { surfaces, paints } from '../surfaces.js';
 import { rng } from '../../../../../tex.js';
 
 export const meta = {
@@ -27,14 +28,16 @@ export function blueChintz() {
 }
 let PT = null;
 // the lacquer tables' inlay: a frame of small flowers, in the middle birds and vines (one tile = one table top)
-export function pearl() {
-  if (PT) return PT; const W = 1024, H = 512, [c, x] = canvas(W, H), r = rng(9); x.fillStyle = '#0b0a09'; x.fillRect(0, 0, W, H); const S = ['#cfd3c8', '#a9bdb6', '#d8cfd2', '#b6c4b0'], pick = () => S[Math.floor(r() * 4)];
+export function* pearlSteps() {
+  yield; if (PT) return PT; const W = 1024, H = 512, [c, x] = canvas(W, H), r = rng(9); yield; x.fillStyle = '#0b0a09'; yield; x.fillRect(0, 0, W, H); const S = ['#cfd3c8', '#a9bdb6', '#d8cfd2', '#b6c4b0'], pick = () => S[Math.floor(r() * 4)];
   const fl = (a, b, R) => { for (let i = 0; i < 5; i++) { x.fillStyle = pick(); const t = (i / 5) * 6.283 + a; x.beginPath(); x.ellipse(a + Math.cos(t) * R * 0.6, b + Math.sin(t) * R * 0.6, R * 0.45, R * 0.3, t, 0, 7); x.fill(); } };
   const vine = (a, b, L, t, d) => { x.strokeStyle = '#b9bfb2'; x.lineWidth = 2.4; x.beginPath(); let px = a, py = b; x.moveTo(a, b); for (let i = 0; i < 26; i++) { t += d * 0.11; px += Math.cos(t) * L / 26; py += Math.sin(t) * L / 26; x.lineTo(px, py); } x.stroke(); px = a; py = b; t -= d * 0.11 * 26; for (let i = 0; i < 26; i++) { t += d * 0.11; px += Math.cos(t) * L / 26; py += Math.sin(t) * L / 26; if (i % 3 === 1) { x.fillStyle = pick(); x.beginPath(); x.ellipse(px + Math.cos(t + 1.5) * 9, py + Math.sin(t + 1.5) * 9, 10, 4.5, t + 0.7, 0, 7); x.fill(); } } fl(px, py, 14); };
-  x.strokeStyle = '#a7aca0'; x.lineWidth = 3; x.strokeRect(14, 14, W - 28, H - 28); x.strokeRect(62, 62, W - 124, H - 124); for (let i = 0; i < 46; i++) { fl(38 + (i / 45) * (W - 76), 38, 10); fl(38 + (i / 45) * (W - 76), H - 38, 10); } for (let i = 1; i < 20; i++) { fl(38, 38 + (i / 20) * (H - 76), 10); fl(W - 38, 38 + (i / 20) * (H - 76), 10); }
-  for (const s of [-1, 1]) { x.fillStyle = '#c9cec2'; x.beginPath(); const a = W / 2 + s * 74, b = H / 2; x.moveTo(a - s * 40, b - 30); x.quadraticCurveTo(a, b - 46, a + s * 34, b); x.quadraticCurveTo(a + s * 10, b + 26, a - s * 28, b + 4); x.fill(); for (let i = 0; i < 7; i++) { x.strokeStyle = pick(); x.lineWidth = 6; x.beginPath(); x.moveTo(a + s * 30, b); x.quadraticCurveTo(a + s * (80 + i * 12), b - 70 + i * 24, a + s * (140 + 12 * (i % 2)), b - 90 + i * 34); x.stroke(); } }
-  for (let i = 0; i < 26; i++) vine(110 + r() * (W - 220), 100 + r() * (H - 200), 110 + r() * 80, r() * 6.28, r() < 0.5 ? 1 : -1); return PT = finish(c, false);
+  yield; x.strokeStyle = '#a7aca0'; yield; x.lineWidth = 3; yield; x.strokeRect(14, 14, W - 28, H - 28); yield; x.strokeRect(62, 62, W - 124, H - 124); for (let i = 0; i < 46; i++) { yield; yield; fl(38 + (i / 45) * (W - 76), 38, 10); yield; fl(38 + (i / 45) * (W - 76), H - 38, 10); } for (let i = 1; i < 20; i++) { yield; yield; fl(38, 38 + (i / 20) * (H - 76), 10); yield; fl(W - 38, 38 + (i / 20) * (H - 76), 10); }
+  for (const s of [-1, 1]) { yield; yield; x.fillStyle = '#c9cec2'; yield; x.beginPath(); const a = W / 2 + s * 74, b = H / 2; yield; x.moveTo(a - s * 40, b - 30); yield; x.quadraticCurveTo(a, b - 46, a + s * 34, b); yield; x.quadraticCurveTo(a + s * 10, b + 26, a - s * 28, b + 4); yield; x.fill(); for (let i = 0; i < 7; i++) { yield; yield; x.strokeStyle = pick(); yield; x.lineWidth = 6; yield; x.beginPath(); yield; x.moveTo(a + s * 30, b); yield; x.quadraticCurveTo(a + s * (80 + i * 12), b - 70 + i * 24, a + s * (140 + 12 * (i % 2)), b - 90 + i * 34); yield; x.stroke(); } }
+  for (let i = 0; i < 26; i++) { yield; vine(110 + r() * (W - 220), 100 + r() * (H - 200), 110 + r() * 80, r() * 6.28, r() < 0.5 ? 1 : -1); } return PT = finish(c, false);
 }
+export const pearl = () => whole(pearlSteps());
+export function* stuffPaints(carpet) { yield* paints(carpet); yield; blueChintz(); yield* pearlSteps(); }
 export function stuffs(env, { carpet = null, canvases = null } = {}) {
   const M = surfaces(env, { carpet }), add = {
     honey: mk(env, `vec2 b = blocks(p, vec2(0.148, 1.15), 0.004, 0.0); float v = texture2D(uN, p * vec2(0.5, 0.16) + b.x * 3.7).g, w = texture2D(uN, p * vec2(1.3, 0.4) + b.x * 9.1).b;

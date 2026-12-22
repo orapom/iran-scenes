@@ -22,13 +22,9 @@ function sprayTexture(kind, S = 256) {
       x.fillStyle = `rgb(${(196 * g) | 0},${(214 * g) | 0},${(150 * g) | 0})`; x.beginPath();
       for (let k = 0; k <= 10; k++) { const t = -2.3 + (k / 10) * 4.6, R = k % 2 ? s * 0.55 : s * (1.15 - Math.abs(t) * 0.16); x[k ? 'lineTo' : 'moveTo'](Math.sin(t) * R, -Math.cos(t) * R); } x.lineTo(0, s * 0.5); x.closePath(); x.fill(); x.restore();
     }
-  } else if (kind === 'spruce') {   // two cells: left, a comb of hanging twigs under their stem, bushy, tips paler; right, a flat spray for the boughs' ends (167)
-    x.lineCap = 'round';
-    const brush = (P, nl, w) => { for (let k = 0; k < P.length - 1; k++) { const [x0, y0] = P[k], [x1, y1] = P[k + 1], a = Math.atan2(y1 - y0, x1 - x0), t = k / (P.length - 1); x.strokeStyle = '#4a3c2a'; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
-      for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const u = (i + r()) / 4, b = a + s * (0.45 + r() * 0.65), l = nl * (0.7 + r() * 0.5) * (1 - 0.45 * t * t), g = (0.40 + r() * 0.42) * (0.75 + 0.5 * t), px = x0 + (x1 - x0) * u, py = y0 + (y1 - y0) * u; x.strokeStyle = `rgb(${(148 * g) | 0},${(156 * g) | 0},${(84 * g) | 0})`; x.lineWidth = 2.1; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(b) * l, py + Math.sin(b) * l); x.stroke(); } } };
-    for (let i = 0; i < 11; i++) { const u = (0.06 + i * 0.088 + (r() - 0.5) * 0.03) * S, len = S * (0.38 + 0.58 * r()), lean = (r() - 0.35) * 0.7; brush(Array.from({ length: 13 }, (_, k) => { const t = k / 12; return [u + lean * len * t * (1 - 0.6 * t), 6 + len * t * 0.94]; }), S * 0.052, 1.6); } x.strokeStyle = '#54452f'; x.lineWidth = 3; x.beginPath(); x.moveTo(2, 5); x.lineTo(S - 4, 6); x.stroke();
-    const line = (x0, y0, a, L, n) => Array.from({ length: n + 1 }, (_, k) => [x0 + Math.cos(a) * L * k / n, y0 + Math.sin(a) * L * k / n]);
-    for (let i = 0; i < 7; i++) for (const s of [-1, 1]) { const t = 0.06 + i * 0.125 + r() * 0.03; brush(line(S * (1.02 + 0.9 * t), S / 2, s * (0.75 + r() * 0.3), S * 0.40 * (1 - t * 0.75), 9), S * 0.05, 1.6); } brush(line(S * 1.02, S / 2, 0, S * 0.9, 20), S * 0.055, 2.6);
+  } else if (kind === 'spruce') {   // eight single twigs side by side, each a round brush of needles about a brown stem, thick and dark below, its young tip paler (167)
+    x.lineCap = 'round'; const w = c.width / 8; for (let n = 0; n < 8; n++) { const cx = (n + 0.5) * w, lean = (r() - 0.5) * w * 0.18, at = (t) => cx + lean * Math.sin(t * 3.14), y = (t) => S * (0.03 + 0.93 * t); x.strokeStyle = '#6a5138'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 12; i++) x[i ? 'lineTo' : 'moveTo'](at(i / 12), y(i / 12)); x.stroke();
+      for (let pass = 0; pass < 3; pass++) for (let i = 0; i < 74; i++) { const t = (i + r()) / 74, s = i % 2 ? 1 : -1, l = w * 0.44 * (0.78 + 0.3 * r()) * Math.min(1, 0.55 + t * 3) * (t > 0.86 ? 1 - (t - 0.86) * 3.2 : 1) * (1 - 0.22 * pass), e = 0.55 + r() * 0.55, g = (0.34 + 0.20 * pass + 0.22 * r()) * (0.84 + 0.40 * t * t), k = pass === 2 ? r() : 1; x.strokeStyle = `rgb(${(142 * g + 22 * t * g) | 0},${(168 * g) | 0},${(98 * g) | 0})`; x.lineWidth = 2.4; x.beginPath(); x.moveTo(at(t), y(t)); x.lineTo(at(t) + s * Math.sin(e) * l * k, y(t) + Math.cos(e) * l * 0.9); x.stroke(); } }
   } else if (kind === 'pine') {   // tufts of long needles at the ends of short twigs
     x.lineCap = 'round'; for (let i = 0; i < 30; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * S * 0.34, cx = S / 2 + Math.cos(a) * d, cy = S / 2 + Math.sin(a) * d, up = -1.57 + (cx - S / 2) / S * 2.4, g0 = 0.5 + r() * 0.5; for (let k = 0; k < 26; k++) { const b = up + (r() - 0.5) * 3.6, l = S * (0.075 + r() * 0.06), g = g0 * (0.7 + r() * 0.4); x.strokeStyle = `rgb(${(128 * g) | 0},${(146 * g) | 0},${(104 * g) | 0})`; x.lineWidth = 2; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(b) * l, cy + Math.sin(b) * l); x.stroke(); } }
   } else {
@@ -63,7 +59,7 @@ vNightL = uNight * (vec3(0.020, 0.028, 0.046) + vec3(1.0, 0.74, 0.42) * 0.55 * l
 // the plane's pale mottled bark: cream, grey-green and tan plates; the conifers' dark brown
 export function barkMaterial(kind) {
   const k = 'bark-' + kind; if (cache[k]) return cache[k];
-  const m = new MeshStandardMaterial({ color: kind === 'plane' ? 0xb9b39c : 0x5a4a3a, roughness: 0.95 });
+  const m = new MeshStandardMaterial({ color: kind === 'plane' ? 0xb9b39c : 0x4c453c, roughness: 0.95 });
   m.onBeforeCompile = (s) => { sway(s);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvB = vec3(uv.x, position.y, 0.0);\n#ifdef USE_INSTANCING\nvB.z = instanceMatrix[3][0] + instanceMatrix[3][2];\n#endif');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vB; float bh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }

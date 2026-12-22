@@ -1,4 +1,5 @@
 // The two white marble lions lying on green stone plinths at the portal's foot, heads towards the door (green-palace-012, 109, 116, 140): a solid field of soft bodies and mane locks, meshed.
+import { whole } from '../slices.js';
 import { Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
 import { Soup } from '../white-palace/geo.js';
 import { materials } from './stone.js';
@@ -26,6 +27,7 @@ export function nets(fn, lo, hi, e) {
   const g = new BufferGeometry(), A = []; for (let i = 0; i < P.length; i += 3) { let o = 0; const [x, y, z] = [P[i], P[i + 1], P[i + 2]], h = 0.02, n = [fn(x + h, y, z) - fn(x - h, y, z), fn(x, y + h, z) - fn(x, y - h, z), fn(x, y, z + h) - fn(x, y, z - h)], L = Math.hypot(...n) || 1; for (const s of [0.03, 0.07]) o += Math.max(0, s - fn(x + (n[0] / L) * s, y + (n[1] / L) * s, z + (n[2] / L) * s)) / s; A.push(Math.max(0.3, 1 - o * 0.4), 0); }
   g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(P.flatMap((v, i) => (i % 3 === 2 ? [] : [v])), 2)); g.setAttribute('aLit', new Float32BufferAttribute(A, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
 }
-export function build() {
-  const M = materials(), g = placed('green-palace-lions'), G = nets(lion, [-0.70, -0.03, -0.36], [0.72, 0.86, 0.40], 0.0165), p = new Soup(); for (const s of [-1, 1]) { const m = new Mesh(G, M.marble); m.position.set(s * 3.02, 0.26, ZB + 0.40); m.rotation.y = s > 0 ? Math.PI : 0; m.name = 'gp-lion'; m.castShadow = m.receiveShadow = true; g.add(m); p.box(s * 3.02 - 0.72, -0.05, ZB, s * 3.02 + 0.72, 0.26, ZB + 0.78, 'y'); } g.add(p.mesh(M.dado, 'gp-lion-plinths')); g.userData.solids = [g]; return g;
+export function* steps() {
+  const M = materials(), g = placed('green-palace-lions'), G = nets(lion, [-0.70, -0.03, -0.36], [0.72, 0.86, 0.40], 0.0165), p = new Soup(); for (const s of [-1, 1]) { yield; const m = new Mesh(G, M.marble); m.position.set(s * 3.02, 0.26, ZB + 0.40); m.rotation.y = s > 0 ? Math.PI : 0; m.name = 'gp-lion'; m.castShadow = m.receiveShadow = true; yield; g.add(m); yield; p.box(s * 3.02 - 0.72, -0.05, ZB, s * 3.02 + 0.72, 0.26, ZB + 0.78, 'y'); } yield; g.add(p.mesh(M.dado, 'gp-lion-plinths')); g.userData.solids = [g]; return g;
 }
+export function build() { return whole(steps()); }

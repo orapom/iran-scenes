@@ -1,9 +1,10 @@
 // The Green Palace's windows (green-palace-004, 012, 097, 118, 141, 162, 169): white curtains behind cream wrought-iron grilles of uprights and scrolls, in carved surrounds of three kinds: beside the
 // portal tall brackets with balls and a white marble relief over the window; on the wings a small pediment; on the sides a crest of scrolls. In the dado barred basement windows,
 // on the garden side the great arched window with its fan of tracery and the iron door under it.
+import { whole } from '../slices.js';
 import { materials } from './stone.js';
 import { placed, WIN, BAY_WIN, WING_WIN, SIDE_WIN, LOW, SIDE_LOW, GARDEN_LOW, GREAT, ZS } from './plan.js';
-import { FACE, shift, soups, meshes, arc, band, spiral, ball } from './kit.js';
+import { FACE, shift, soups, meshes, meshSteps, arc, band, spiral, ball } from './kit.js';
 
 export const meta = {
   id: 'saadabad-palace/green-palace-window', name: { fa: 'پنجره‌های کاخ سبز', en: 'Green Palace: windows' },
@@ -44,12 +45,13 @@ function great(B, at) {   // the garden bay's window: two transoms, a fan of rou
   const T = B.trim, R = Array.from({ length: 25 }, (_, i) => { const t = Math.PI * (1 - i / 24); return [Math.cos(t) * (a + 0.12), GREAT.spring + Math.sin(t) * (H + 0.12)]; }); band(T, at, R, 0.2, 0, 0.07); band(T, at, R.map(([u, v]) => [u * 1.08, v + 0.1]), 0.07, 0, 0.12); for (const s of [-1, 1]) T.slab(at, Math.min(s * (a + 0.02), s * (a + 0.24)), Math.max(s * (a + 0.02), s * (a + 0.24)), GREAT.sill, GREAT.spring, 0, 0.07); T.slab(at, -a - 0.35, a + 0.35, GREAT.sill - 0.15, GREAT.sill, 0, 0.16);
   T.slab(at, -0.16, 0.16, GREAT.top - 0.02, GREAT.top + 0.36, 0, 0.2); for (const s of [-1, 1]) scroll(T, at, s * 0.27, GREAT.top + 0.2, 0.14, s, 0.14);
 }
-export function build() {
+export function* steps() {
   const M = materials(), g = placed('green-palace-windows'), B = soups(), f = arc(WIN.w, WIN.edge, WIN.top), fl = arc(LOW.w, LOW.edge, LOW.top), W = WIN;
-  for (const c of [BAY_WIN, -BAY_WIN]) { const at = shift(FACE.bay, c); pane(B, at, W, W.sill, f, 4); frame(B, at, W.w, f); tall(B, at, f); }
-  for (const c of WING_WIN.flatMap((x) => [x, -x])) { const at = shift(FACE.wing, c); pane(B, at, W, W.sill, f, 4); frame(B, at, W.w, f); gabled(B, at); }
-  for (const z of SIDE_WIN) for (const at of [shift(FACE.sideR, -z), shift(FACE.sideL, z)]) { pane(B, at, W, W.sill, f, 4); frame(B, at, W.w, f); crested(B, at); }
-  for (const [at, dy] of [...[BAY_WIN, -BAY_WIN].map((c) => [shift(FACE.bay, c), 0]), ...WING_WIN.flatMap((x) => [x, -x]).map((c) => [shift(FACE.wing, c), 0]), ...SIDE_LOW.flatMap((z) => (z > ZS ? [[shift(FACE.sideR, -z), 0], [shift(FACE.sideL, z), 0]] : [[shift(FACE.logR, -z), 0], [shift(FACE.logL, z), 0]])), ...GARDEN_LOW.flatMap((x) => [x, -x]).map((c) => [shift(FACE.garden, c), -0.35])]) { pane(B, at, LOW, LOW.v0 + dy, fl, 2); band(B.dado, at, Array.from({ length: 9 }, (_, i) => { const u = -0.78 + (1.56 * i) / 8; return [u, fl(u * 0.93) + 0.1]; }), 0.1, 0, 0.035); }
-  great(B, FACE.gbay); const fd = arc(2.4, 1.3, 1.5); glazing(B, FACE.gbay, 2.4, -0.55, fd, -0.3); grille(B.bars, FACE.gbay, 2.36, -0.5, fd, -0.03, { rows: 3, n: 12 });
-  g.add(...meshes(B, M, 'gp-window')); return g;
+  for (const c of [BAY_WIN, -BAY_WIN]) { yield; const at = shift(FACE.bay, c); yield; pane(B, at, W, W.sill, f, 4); yield; frame(B, at, W.w, f); yield; tall(B, at, f); }
+  for (const c of WING_WIN.flatMap((x) => [x, -x])) { yield; const at = shift(FACE.wing, c); yield; pane(B, at, W, W.sill, f, 4); yield; frame(B, at, W.w, f); yield; gabled(B, at); }
+  for (const z of SIDE_WIN) for (const at of [shift(FACE.sideR, -z), shift(FACE.sideL, z)]) { yield; yield; pane(B, at, W, W.sill, f, 4); yield; frame(B, at, W.w, f); yield; crested(B, at); }
+  for (const [at, dy] of [...[BAY_WIN, -BAY_WIN].map((c) => [shift(FACE.bay, c), 0]), ...WING_WIN.flatMap((x) => [x, -x]).map((c) => [shift(FACE.wing, c), 0]), ...SIDE_LOW.flatMap((z) => (z > ZS ? [[shift(FACE.sideR, -z), 0], [shift(FACE.sideL, z), 0]] : [[shift(FACE.logR, -z), 0], [shift(FACE.logL, z), 0]])), ...GARDEN_LOW.flatMap((x) => [x, -x]).map((c) => [shift(FACE.garden, c), -0.35])]) { yield; yield; pane(B, at, LOW, LOW.v0 + dy, fl, 2); yield; band(B.dado, at, Array.from({ length: 9 }, (_, i) => { const u = -0.78 + (1.56 * i) / 8; return [u, fl(u * 0.93) + 0.1]; }), 0.1, 0, 0.035); }
+  yield; great(B, FACE.gbay); const fd = arc(2.4, 1.3, 1.5); yield; glazing(B, FACE.gbay, 2.4, -0.55, fd, -0.3); yield; grille(B.bars, FACE.gbay, 2.36, -0.5, fd, -0.03, { rows: 3, n: 12 });
+  g.add(...(yield* meshSteps(B, M, 'gp-window'))); return g;
 }
+export function build() { return whole(steps()); }

@@ -8,5 +8,5 @@ export const meta = {
   kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 3.2, d: 1.8, h: 4.2 },
   sources: ['places/saadabad-palace/NOTES.md#white-palace-first-floor'], budget: { tris: 9000 },
 };
-export const { env, halos, room } = make(PASN, DOORS_UP.queen, DOORS_UP.passageN, 'bedroom-passage', 'N');
+export const { env, halos, room, steps } = make(PASN, DOORS_UP.queen, DOORS_UP.passageN, 'bedroom-passage', 'N');
 export function build() { return room(); }

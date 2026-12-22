@@ -34,8 +34,8 @@ const CAM_XZ = palaceXZ(54, 19), AIM = { bearing: 329, up: 12 };
 const from = (x, z) => [x, groundY(x, z) + EYE, z];
 const toward = (p, deg, up) => { const d = dirOf(deg, up); return [p[0] + d[0] * 40, p[1] + d[1] * 40, p[2] + d[2] * 40]; };
 const CAM = { pos: from(...CAM_XZ), look: toward(from(...CAM_XZ), AIM.bearing, AIM.up), fov: 34 };
-// a phone: the same line of sight, a little further back
-const PH = palaceXZ(58, 25), PHONE = { pos: from(...PH), look: toward(from(...PH), 331, AIM.up - 1) };
+// a phone: the same line of sight from further back, turned a little left, so that the boots and the lamp are in the picture
+const PH = palaceXZ(60, 28), PHONE = { pos: from(...PH), look: toward(from(...PH), 326, AIM.up - 3) };
 // the sun of a spring late morning (bearing 165°, 40° up) where there is no real sky (old pages, the viewer)
 const SUN = new Vector3(...dirOf(165, 40));
 // explore: the start points (PLAN.md#explore-and-fly)
@@ -55,7 +55,7 @@ function build(ctx) {
   if (sel && sel.unknown.length) console.warn('saadabad-palace: no such part', sel.unknown.join(', '), '(the parts:', PARTS.map((p) => p.meta.id).join(', ') + ')');
   if (DEBUG) { const bad = checkParts(PARTS); if (bad.length) console.warn('saadabad-palace parts:', bad); }
 
-  const env = { groundMat: groundMaterial(), SUN, STILL: ctx.STILL, camPos: new Vector3(...CAM.pos) };
+  const env = { groundMat: groundMaterial(), SUN, STILL: ctx.STILL, scene, renderer, warm: ctx.warm, camPos: new Vector3(...CAM.pos) };
   const want = VIEW ? sel.want : PARTS.map((p) => p.meta.id);
   const B = buildParts(PARTS, env, want), P = B.out, times = { ...B.times };
   for (const id of want) if (P[id]) scene.add(P[id]);

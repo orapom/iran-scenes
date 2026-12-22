@@ -19,5 +19,5 @@ export function coniferGeometry(seed = 1, lod = 0) {
   }
   return { wood: W.geometry(), leaf: L.geometry() };
 }
-export const CONIFER_GREEN = [0x7f9378, 0x8a9b7f, 0x8fa59b, 0x76896c];
+export const CONIFER_GREEN = [0x7f9378, 0x8a9b7f, 0x82917a, 0x76896c];
 export function build() { const { wood, leaf } = coniferGeometry(1, 0), g = new Group(), m = new Mesh(wood, barkMaterial('conifer')), l = new Mesh(leaf, leafMaterial('conifer').clone()); l.material.color.set(CONIFER_GREEN[0]); m.castShadow = l.castShadow = true; g.add(m, l); return g; }

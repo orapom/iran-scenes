@@ -8,6 +8,7 @@ export const FACE = { wing: wallAt([0, ZE], [0, 1]), bay: wallAt([0, ZB], [0, 1]
 export const shift = (at, c, d0 = 0) => (u, v, d) => at(c + u, v, d + d0);
 export const soups = () => new Proxy({ all: {} }, { get: (t, k) => (k === 'all' ? t.all : t.all[k] ||= new Soup()) });
 export const meshes = (B, M, name) => Object.entries(B.all).filter(([, s]) => s.p.length).map(([k, s]) => { const m = s.mesh(M[k], `${name}-${k}`); m.castShadow = !['bars', 'glass'].includes(k); return m; });
+export function* meshSteps(B, M, name) { const out = []; for (const [k, s] of Object.entries(B.all)) if (s.p.length) { yield; const mat = M[k]; yield; const m = s.mesh(mat, `${name}-${k}`); m.castShadow = !['bars', 'glass'].includes(k); out.push(m); } return out; }   // the same, a mesh at a time (slices.js)
 export const arc = (w, edge, top) => (u) => top - (top - edge) * (2 * u / w) ** 2;       // the flat arch's line over an opening w wide
 export function flatHead(S, at, w, edge, top, deep, n = 10) { const f = arc(w, edge, top); for (let i = 0; i < n; i++) { const a = -w / 2 + (w * i) / n, b = a + w / n, A = f(a), Bb = f(b); S.quad(at(a, A, 0), at(b, Bb, 0), at(b, top, 0), at(a, top, 0), [[a, A], [b, Bb], [b, top], [a, top]]); const o = S.ao; S.ao = o * 0.65; S.quad(at(a, A, -deep), at(b, Bb, -deep), at(b, Bb, 0), at(a, A, 0)); S.ao = o; } }
 // a band following a line of points, w wide and proud by d1 (its two long edges closed)

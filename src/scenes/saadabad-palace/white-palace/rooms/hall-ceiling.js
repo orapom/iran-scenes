@@ -1,6 +1,7 @@
 // The entrance hall's plaster ceiling (white-palace-209, 210, 211, 260; h39e16n 1:18-1:42): beams from column to column and on to
 // the walls carry a band of medallions; the middle square holds 4 x 4 coffers (a fluted roundel in each corner), the side bays
 // long panels, the corner bays one ringed panel each; a cornice of egg-and-dart and leaves runs round every bay.
+import { whole } from '../../slices.js';
 import { Room } from './soup.js';
 import { H } from './plan.js';
 import { cellUV } from './relief.js';
@@ -11,7 +12,7 @@ export const meta = {
   kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 16.8, d: 16.8, h: 0.42 },
   sources: ['places/saadabad-palace/NOTES.md#white-palace-rooms', 'places/saadabad-palace/refs/white-palace (209, 210, 211, 260)'], budget: { tris: 6000 },
 };
-export function hallCeiling(M) {
+export function* hallCeilingSteps(M) {
   const s = new Room(), B = H.top, C = H.ceil, bw = 0.42; s.paint(0xe6ded0);
   // faces: a panel looking down; a strip of a repeating cell along x or z; a side of a beam
   const down = (x0, x1, z0, z1, y, k, w = 1, turn = false) => { const [a, b, c, d] = cellUV(k, w), q = [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]]; s.quad(...q, turn ? [a, d, c, b] : [a, b, c, d], [0, -1, 0]); };
@@ -22,12 +23,12 @@ export function hallCeiling(M) {
   const cornice = (x0, x1, z0, z1, d = 0.24, lo = B, hi = C) => { s.ao = 0.92; const q = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], i = [[x0 + d, z0 + d], [x1 - d, z0 + d], [x1 - d, z1 - d], [x0 + d, z1 - d]]; for (let a = 0; a < 4; a++) { const b = (a + 1) % 4, L = Math.hypot(q[b][0] - q[a][0], q[b][1] - q[a][1]), n = Math.max(1, Math.round(L / 0.42)), [u, , w] = cellUV('egg'); for (let k = 0; k < n; k++) { const t = k / n, e = (k + 1) / n, P = (S, T, y) => [S[a][0] + (S[b][0] - S[a][0]) * T, y, S[a][1] + (S[b][1] - S[a][1]) * T]; s.quad(P(q, t, lo), P(q, e, lo), P(i, e, hi), P(i, t, hi), [[u[0], u[1]], [w[0], u[1]], [w[0], w[1]], [u[0], w[1]]]); } } s.ao = 1; };
   const [cx0, cx1] = H.colX, [cz0, cz1] = H.colZ, h = bw / 2;
   // the four beams, full length, soffit with the medallion band, plain sides
-  for (const z of [cz0, cz1]) { strip([H.x0, B, z - h], [H.x1, B, z - h], [0, 0, 0], [0, 0, bw], 'band', bw); }
-  for (const x of [cx0, cx1]) for (const [a, b] of [[H.z0, cz0 - h], [cz0 + h, cz1 - h], [cz1 + h, H.z1]]) strip([x + h, B, a], [x + h, B, b], [0, 0, 0], [-bw, 0, 0], 'band', bw);
+  for (const z of [cz0, cz1]) { yield; yield; strip([H.x0, B, z - h], [H.x1, B, z - h], [0, 0, 0], [0, 0, bw], 'band', bw); }
+  for (const x of [cx0, cx1]) for (const [a, b] of [[H.z0, cz0 - h], [cz0 + h, cz1 - h], [cz1 + h, H.z1]]) { yield; strip([x + h, B, a], [x + h, B, b], [0, 0, 0], [-bw, 0, 0], 'band', bw); }
   const bay = (x0, x1, z0, z1) => { const [u, v] = cellUV('egg')[0], f = [u + 0.05, v + 0.246]; s.ao = 0.85; for (const q of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]], [[x0, z1], [x0, z0]]]) { const [[a, b], [c, d]] = q; s.quad([a, B, b], [c, B, d], [c, B + 0.05, d], [a, B + 0.05, b], [f, f, f, f]); } s.ao = 1; };
   // side bays: three long panels end to end between two fillets; corner bays: one ringed panel
   const xs = [[H.x0, cx0 - h], [cx0 + h, cx1 - h], [cx1 + h, H.x1]], zs = [[H.z0, cz0 - h], [cz0 + h, cz1 - h], [cz1 + h, H.z1]];
-  xs.forEach(([x0, x1], i) => zs.forEach(([z0, z1], j) => {
+  yield; xs.forEach(([x0, x1], i) => zs.forEach(([z0, z1], j) => {
     bay(x0, x1, z0, z1); const d = 0.24; cornice(x0, x1, z0, z1, d, B + 0.05); const X0 = x0 + d, X1 = x1 - d, Z0 = z0 + d, Z1 = z1 - d;
     if (i === 1 && j === 1) {   // the middle: ribs and coffers
       const n = 4, rib = 0.34, pw = (X1 - X0) / n, pz = (Z1 - Z0) / n, deep = 0.13; const f = cellUV('egg')[0];
@@ -39,4 +40,5 @@ export function hallCeiling(M) {
   }));
   return s.mesh(M.plaster, 'hall-ceiling');
 }
+export const hallCeiling = (M) => whole(hallCeilingSteps(M));
 export function build() { return hallCeiling(roomMaterials(hallEnv())); }

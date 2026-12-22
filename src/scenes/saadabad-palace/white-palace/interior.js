@@ -5,6 +5,7 @@
 // hall, the small reception hall, the office with the service corridor behind it, the small waiting hall and the games room; on the first floor the upper hall (rooms/upper/, loaded on the way up). Each room
 // is drawn only while the eye could see into it.
 import { MeshBasicMaterial, Vector3 } from 'three';
+import { sliced, handOver, rooms as queue } from '../slices.js';
 import { placed, toLocal, toSite, FLOOR_Y, ZC, PORCH_BACK } from './plan.js';
 import { materials } from './stone.js';
 import { H, HX, ALC, V, ST, RISE, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, GMS, COR, LOB, DOORS, AX, UP, FAM, CER, DIN, RST, PAS, QBR, PASN, DOORS_UP } from './rooms/plan.js';
@@ -18,7 +19,7 @@ export const meta = {
   kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 41, d: 46.4, h: 18.6 },
   sources: ['places/saadabad-palace/NOTES.md#white-palace-rooms', 'places/saadabad-palace/refs/white-palace (014, 033, 058, 092, 095, 096, 142, 148, 154, 155, 157, 208, 212, 253)'], budget: { tris: 1400000 },
 };
-const NEAR = 24, LAYER = 30;
+const EARLY = 34, NEAR = 24, LAYER = 30;
 const flat = new MeshBasicMaterial({ color: 0x888888 });
 // [x0, x1, z0, z1, solid pieces...]: a footprint of the palace for explore's bounds, in the site frame
 export const BOUNDS = [[21.2, RECEP.z0 - 0.6], [21.2, WAIT.z1 + 0.5], [LOB.x0 - 0.2, WAIT.z1 + 0.5], [LOB.x0 - 0.2, RECEP.z0 - 0.6]].map(([x, z]) => toSite(x, z));
@@ -64,21 +65,24 @@ function walk(pieces) {
 }
 
 export function build(env) {
-  const g = placed('white-palace-interior'), M = materials(), eye = new Vector3(); let W = null, rooms = null, light = null, loading = null, upper = null, lift = null; const extra = {}, over = {};
+  const g = placed('white-palace-interior'), M = materials(), eye = new Vector3(); let W = null, rooms = null, light = null, loading = null, lift = null; const extra = {}, over = {};
   // until the rooms are there, the open leaves of the entrance show only the dark inside
-  const plug = new Soup(); plug.quad([PORCH_BACK - 0.5, 0, ZC + 1.2], [PORCH_BACK - 0.5, 0, ZC - 1.2], [PORCH_BACK - 0.5, 3, ZC - 1.2], [PORCH_BACK - 0.5, 3, ZC + 1.2]); const dark = plug.mesh(M.dark, 'wp-in-dark', false); g.add(dark);
-  const load = () => loading ||= import('./rooms/index.js').then((m) => { light = m.light; light.day.value = g.userData.day ?? 1; rooms = m.rooms(); g.add(rooms); dark.visible = false; g.userData.built = rooms;
-    return m.ROOMS.reduce((p, r) => p.then(() => new Promise((ok) => setTimeout(() => { extra[r.id] = r.make(); extra[r.id].visible = false; rooms.add(extra[r.id]); ok(); }, 30))), Promise.resolve()); });
-  // the first floor's rooms, once the visitor is on the stair (or put there by the map)
-  const loadUp = () => lift ||= load().then(() => import('./rooms/upper/index.js')).then((m) => m.UPPER.reduce((p, r) => p.then(() => new Promise((ok) => setTimeout(() => { over[r.id] = r.make(); over[r.id].visible = false; rooms.add(over[r.id]); ok(); }, 30))), Promise.resolve())).then(() => { upper = true; });
+  const plug = new Soup(); plug.quad([PORCH_BACK - 0.5, 0, ZC + 1.2], [PORCH_BACK - 0.5, 0, ZC - 1.2], [PORCH_BACK - 0.5, 3, ZC - 1.2], [PORCH_BACK - 0.5, 3, ZC + 1.2]); const dark = plug.mesh(M.inside, 'wp-in-dark', false); g.add(dark);
+  // made in slices, and hidden till their shapes, textures and shaders are on the graphics card: nothing stops on the way in
+  let want = null, todo = null; const share = () => (want && !(want === 'base' ? rooms : extra[want] || over[want.slice(3)]) ? 14 : 6);
+  const ahead = async (o) => { o.visible = false; o.updateMatrixWorld(true); await sliced(handOver(o, env?.scene, env?.renderer), share); await env?.warm?.(o); };
+  const make = async (r) => { const o = await sliced(r.steps(), share); o.visible = false; o.userData.late = true; rooms.add(o); await ahead(o); (r.up ? over : extra)[r.up ? r.id.slice(3) : r.id] = o; };
+  const load = () => loading ||= import('./rooms/index.js').then(async (m) => { light = m.light; light.day.value = g.userData.day ?? 1; const o = await sliced(m.steps(), share); g.add(o); await ahead(o); rooms = o; g.userData.built = rooms; dark.visible = false; todo = queue(make, () => want); todo.push(m.ROOMS); });
+  // the first floor's rooms, once the visitor is in the hall (or put there by the map)
+  const loadUp = () => lift ||= load().then(() => import('./rooms/upper/index.js')).then((m) => { todo.push(m.UPPER.map((r) => ({ id: 'up ' + r.id, up: true, steps: r.steps }))); });
   const near = (cam) => { const [x, z] = toLocal(cam.position.x, cam.position.z), y = cam.position.y - FLOOR_Y; eye.set(x, y, z); if (roomAt(x, z, y) || upAt(x, z, y)) return 0; return x > ST.x0 && x < PORCH_BACK && z > H.z0 - 6 && z < H.z1 + 6 && y > -1 && y < 14 ? 0 : Math.hypot(Math.max(0, x - PORCH_BACK, PORCH_BACK - 12 - x), z - ZC, y - 1.6); };
-  g.userData.load = () => load().then(loadUp); g.userData.over = over;
+  g.userData.load = () => load().then(loadUp).then(() => todo.done()); g.userData.over = over;
   // is the eye under the roof with the open entrance out of its view? (the scene then leaves the park undrawn)
   let wasUp = null; const dir = new Vector3(); g.userData.shut = (cam) => { if (!rooms) return false; const [x, z] = toLocal(cam.position.x, cam.position.z), y = cam.position.y - FLOOR_Y; if (roomAt(x, z, y) || upAt(x, z, y)) return true; if (!(x > ST.x0 && x < V.x0 && z > H.z0 - 5.4 && z < H.z1 + 5.4 && y > 0 && y < ST.ceil) || (x > H.x0 && y > H.ceil)) return false; if (y > LAND_Y + 2.3) return true;
     cam.getWorldDirection(dir); const [dx, dz] = toLocal(dir.x, dir.z), a = PORCH_BACK - x, b = ZC - z, L = Math.hypot(a, b); return (dx * a + dz * b) / L < 0.25; };
-  g.userData.update = (t, dt, cam) => { const d = near(cam); if (d < NEAR) load(); if (!rooms) return; const on = d < NEAR + 4; if (rooms.visible !== on) { rooms.visible = on; dark.visible = !on; } light.eye.value.copy(eye); light.eyeUp.value.set(eye.x, eye.y - GAL_Y, eye.z);
-    const inStair = eye.x > ST.x0 && eye.x < H.x0 && Math.abs(eye.z - ZC) < ST.half, u = upAt(eye.x, eye.z, eye.y); if (u || (inStair && eye.y > 2.4 && eye.y < ST.ceil)) loadUp();
-    for (const k in over) over[k].visible = u ? SEENUP[u].includes(k) && !((k === 'resting' || k === 'queen') && u === 'hall' && eye.x > -3.6) && !(k === 'hall' && u === 'resting' && (eye.x < -11.6 || eye.z > 14)) && !(k === 'hall' && u === 'queen' && eye.x < -12) : inStair && (k === 'hall' || k === 'ceremonies') && eye.y > LAND_Y + 2; if (u !== wasUp) { wasUp = u; for (const o of rooms.children) if (!/^stair/.test(o.name) && !Object.values(extra).includes(o) && !Object.values(over).includes(o)) o.visible = !u; }
+  g.userData.update = (t, dt, cam) => { const d = near(cam), r0 = roomAt(eye.x, eye.z, eye.y), u0 = upAt(eye.x, eye.z, eye.y); want = u0 ? 'up ' + u0 : r0 || (d === 0 ? 'base' : null); if (d < EARLY) load(); if (d === 0) loadUp(); if (!rooms) return; const on = d < NEAR + 4; if (rooms.visible !== on) { rooms.visible = on; dark.visible = !on; } light.eye.value.copy(eye); light.eyeUp.value.set(eye.x, eye.y - GAL_Y, eye.z);
+    const inStair = eye.x > ST.x0 && eye.x < H.x0 && Math.abs(eye.z - ZC) < ST.half, u = upAt(eye.x, eye.z, eye.y); 
+    for (const k in over) over[k].visible = u ? SEENUP[u].includes(k) && !((k === 'resting' || k === 'queen') && u === 'hall' && eye.x > -3.6) && !(k === 'hall' && u === 'resting' && (eye.x < -11.6 || eye.z > 14)) && !(k === 'hall' && u === 'queen' && eye.x < -12) : inStair && (k === 'hall' || k === 'ceremonies') && eye.y > LAND_Y + 2; if (u !== wasUp) { wasUp = u; for (const o of rooms.children) if (!/^stair/.test(o.name) && !o.userData.late) o.visible = !u; }
     const at = roomAt(eye.x, eye.z, eye.y), hall = !at && eye.x > ST.x0 && eye.x < PORCH_BACK && eye.z > H.z0 - 6 && eye.z < H.z1 + 6 && eye.y < H.ceil; for (const k in extra) extra[k].visible = at ? SEEN[at].includes(k) : hall && !(k === 'great' && eye.x > AX + 4 && eye.z > H.z0) && !(k === 'office' && eye.x < AX - 4 && eye.z > H.z0) && !(k === 'games' && eye.z < H.z1 - 1.5) && !(k === 'corridor' && eye.z > H.z0 + 1.5); };
   g.userData.applyColors = (col, night, sky) => { const v = sky?.sunAlt != null ? Math.min(1, Math.max(0, (sky.sunAlt + 5) / 14)) : 1 - night; g.userData.day = v; if (light) light.day.value = v; };
   if (env?.standalone) load();

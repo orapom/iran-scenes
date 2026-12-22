@@ -280,3 +280,10 @@ PASS 9b DONE
 - 17:01-17:09 rounds 2 to 5: folds broader and shallower, toes golden, bronze greyer, ground calmer and more four-sided, slope shading at night, triangles from 47k to 38.5k. Opening, 018, 027, 002, 029, night, phone, map jump, walking up to the boots: right, console clean
 - 17:10 frame times at 2560x1600 beside live, two rounds: opening new 9.5/9.9, live 8.8/8.4; by the boots new 9.1/9.6, live 8.9/8.0 ms (always measured new first). Making them takes ~0.4 s once at load. Publishing.
 - Where to go on: tools .work p9c (op9c.mjs in .work/saadabad-palace, p9c/check.mjs, p9c/sheet.sh; frames n5-*); left: bolts, cast letters, the small cover in the ground, sky reflection in the bronze.
+- 17:11 PUBLISHED 677be14. 17:12 the live page opened day and night: the new boots stand, no errors; the boots with their ground cost 0.1-0.4 ms of the opening frame in the quiet rounds (drawn and not drawn by turns). 17:12 own server (8245) stopped, own worktree removed. These last lines go out with the next publish.
+PASS 9c DONE
+
+# Pass 9
+- 19:02 started. Read the rules, guide, plan, log, both reviews. Order: entry stall of the Green Palace, review findings that hold, lions, dining room.
+- 19:16 entering the palaces: the rooms' and the Green Palace's outside builders are now generators worked through in slices of 6-14 ms a frame (slices.js), drawings painted the same way, triangles collected without spreading; hidden until shapes, textures (handed over one a frame) and shaders are there. All 487 meshes hash the same as before.
+- 19:35 review of 19:02 taken up (spruce, glass, steps, way in, night light, phone); open view day/night/phone, keys, map jumps, console clean; frames beside live equal (least 8.4 / 9.2 ms opening, load 224)

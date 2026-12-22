@@ -1,8 +1,23 @@
 # Orchestrator review notes (newest first)
 
+## 2026-12-22 19:03: on the second Codex review (reviews/2026-12-22-codex-before-pass-9.md)
+1: the pendant lanterns exist, hidden by the piers from this view (front view shows them); check only the doors (207) and the light seen
+through them. 3, 7: partly answers to today's own changes; soften the treads' edges and add stone joints, don't undo them. 8: not taken.
+2, 4, 5, 6: open; check against 167 and 051. Order: the 0.8 s stop first, then the notes below, then these, then the dining room.
+
+## 2026-12-22 16:52: khatam room and the review's fixes (pass 9b), seen beside photos 051 and boots-018
+Layout, panels, drapery and desk stand where 051 has them. Next, worst first:
+1. DONE 17:11 in 677be14 (seen beside 018: close). Left: more sky reflection in the bronze, the brown wash of the night light there.
+   Was: Boots: the legs are rubbery bulges. The photo shows trouser cloth in folds above a flat cuff line, straight leather shafts, thin soles,
+   the statue on a patch of broken ground. Re-sculpt in Blender with baked normals.
+2. Khatam room: the chandelier is a heavy dark tangle without lit candles; 051 has slender gilt arms and many lights. The carpet is too
+   dark and its flowers too large; the long panels' medallions too loud against 051.
+3. Then the lions, the dining room, and the Codex points 1, 5, 7 (reviews/2026-12-22-codex.md).
+
 ## 2026-12-22 12:46: Green Palace outside (pass 7) and its entrance hall
 Judged from the worker's own frames (p7/r/k.jpg, p8/r/), not yet beside every photo. Check each against the photos first.
-1. Night outside: the walls are nearly black with a flat olive tint; the stone cannot be read. Find a night photo of the Green Palace
+1. DONE 15:43 in ac98932 (stone now readable; seen beside the old frames). Left: windows and pool water black at night, the dado teal
+   on unlit sides, no night photo found. Was: Night outside: the walls are nearly black with a flat olive tint; the stone cannot be read. Find a night photo of the Green Palace
    (refs/night, refs/green-palace, or search); light it as that shows. With no such photo, moderate lamplight falling off from
    the terrace lamps and moonlight, neutral stone colours, and say so in NOTES.md.
 2. The two marble lions (140, 116) read as smooth toys: mane, paws, face. A Blender-sculpted mesh with baked normals suits them.

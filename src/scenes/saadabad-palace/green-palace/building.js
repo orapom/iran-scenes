@@ -7,4 +7,4 @@ import * as windows from './window.js';
 import * as reliefs from './reliefs.js';
 import * as lions from './lions.js';
 
-export const PIECES = { walls: walls.build, roof: roof.build, loggia: loggia.build, portal: portal.build, window: windows.build, reliefs: reliefs.build, lions: lions.build };
+export const PIECES = { walls: walls.steps, roof: roof.steps, loggia: loggia.steps, portal: portal.steps, window: windows.steps, reliefs: reliefs.steps, lions: lions.steps };

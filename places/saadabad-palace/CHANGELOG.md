@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9, no stops on the way in; the opening view after the review
+- **Changed:** walking into the Green Palace or the White Palace no longer stops the picture. Every room, the Green Palace's outside and their drawings are made in slices of 6-14 ms a frame (`slices.js`), the room one stands in first,
+  and stay hidden until shapes, textures and shaders are on the graphics card. All 487 meshes are the same as before, point for point. Longest frames on a busy machine, before and after: before the door 577-2557 and 378-591 ms, in the
+  entrance hall and rooms 62-270 and under 45-53 ms; White Palace's porch 444-543 and 120-318 ms, great waiting hall 589-1109 and 60-243 ms, upper hall 120-371 and under 45 ms.
+- **Changed, after the review:** the great spruce by the lamp modelled anew, twig by twig (167); window glass that mirrors sky and trees, each pane a little differently (167); steps of single stones with staggered joints, worn edges and stains (005, 117, 230);
+  the way in no longer a black hole but a dim lit room (207); night floodlight nearly white and reaching the eave (051); on the phone the boots and the whole stair foot are in the picture; darker pine trunks on the bank.
+- **Reviewed by:** Codex: reviewed (`reviews/2026-12-22-codex-before-pass-9.md`). Points 1-6 and 8 taken up above; the hanging porch lanterns it misses are there, hidden by the piers from the opening view; 7 had been done in pass 9c. The sun and moon stand behind the camera in this view and are left at their true places.
+
 ## 2026-12-22: pass 9c, the bronze boots
 - **Changed:** the boots modelled anew, same place and height. Trouser cloth in slanting folds on the statue's right leg, upright ones and a seam line on the left, cut off unevenly and hollow; a flat cuff line;
   nearly straight leather shafts creased at the ankle; shoes with welt, thin sole, arch and heel, the toes rubbed golden; runs and pits of the casting in a normal map. The two legs meet at the cut, as in the photos.

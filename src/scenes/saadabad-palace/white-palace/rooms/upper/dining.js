@@ -1,12 +1,13 @@
 // The state dining hall («سفره‌خانهٔ رسمی»), along the north side of the first floor: 24.3 x 12.1 m under 7.15 m, eight windows to the north and four to the east in peach-coloured
 // drapery, three chandeliers of 108 candles on its long axis, three great landscapes, a carpet of 145 m2 and round tables laid for six (white-palace-036, 114, 124,
 // 162, 177, 225; stills of a walk-through; solved cameras). One enters from the upper hall. The two other doors are closed. The museum's signs, glass and costumes are left out.
+import { whole } from '../../../slices.js';
 import { Group, InstancedMesh, Matrix4 } from 'three';
 import { roomEnv } from '../light.js';
 import { DIN as R } from '../plan.js';
-import { shell, ART, PIERS_N, PIERS_E, MIRROR } from './dining-shell.js';
-import { diningStuffs } from './dining-stuffs.js';
-import { bench, meshes, put } from '../props/kit.js';
+import { shellSteps, ART, PIERS_N, PIERS_E, MIRROR } from './dining-shell.js';
+import { diningStuffs, diningPaints } from './dining-stuffs.js';
+import { bench, meshes, meshSteps, put } from '../props/kit.js';
 import { lay } from '../props/carpets.js';
 import { curtain } from '../props/curtains.js';
 import { bracket } from '../props/lustres.js';
@@ -36,16 +37,17 @@ const DRAW = {
   storm: (B) => laid(B, 'storm'), green: (B) => laid(B, 'green', { turn: 0.5 }), red: (B) => laid(B, 'red'), china: (B) => clothed(B, { what: 'china' }), silver: (B) => clothed(B, { what: 'silver' }), cloth: (B) => clothed(B, { hex: 0x9a7448, edge: 0x7c4a28, what: 'glass' }),
   console: (B) => console_(B, 1.45), ledge: (B) => console_(B, 1.75, { set: 'candles' }), case: (B) => showcase(B), shelf: marbleShelf, secretaire, sofa: (B) => mustardSofa(B, 3), low: (B) => benchTable(B),
 };
-export function room() {
-  const M = diningStuffs(env()), g = new Group(), B = bench(), C = R.carpet; g.name = 'state-dining-hall'; lay(B, 'dining', (C.x0 + C.x1) / 2, (C.z0 + C.z1) / 2, true);
+export function* steps() {
+  yield* diningPaints();
+  const M = diningStuffs(env()), g = new Group(), B = bench(), C = R.carpet; g.name = 'state-dining-hall'; yield; lay(B, 'dining', (C.x0 + C.x1) / 2, (C.z0 + C.z1) / 2, true);
   // the carpet's fringe at both ends
-  B.fabric.paint(0xb9ab8c); for (const [x, k] of [[C.x0, -1], [C.x1, 1]]) for (let i = 0; i < 170; i++) { const z = C.z0 + 0.03 + (i / 170) * (C.z1 - C.z0 - 0.06), d = 0.02 * Math.sin(i * 2.3); B.fabric.quad(...(k > 0 ? [[x, 0.013, z + 0.034], [x + 0.13, 0.012, z + 0.03 + d], [x + 0.13, 0.012, z + 0.008 + d], [x, 0.013, z]] : [[x, 0.013, z], [x - 0.13, 0.012, z + 0.008 + d], [x - 0.13, 0.012, z + 0.03 + d], [x, 0.013, z + 0.034]]), undefined, [0, 1, 0]); }
+  B.fabric.paint(0xb9ab8c); for (const [x, k] of [[C.x0, -1], [C.x1, 1]]) for (let i = 0; i < 170; i++) { yield; const z = C.z0 + 0.03 + (i / 170) * (C.z1 - C.z0 - 0.06), d = 0.02 * Math.sin(i * 2.3); yield; B.fabric.quad(...(k > 0 ? [[x, 0.013, z + 0.034], [x + 0.13, 0.012, z + 0.03 + d], [x + 0.13, 0.012, z + 0.008 + d], [x, 0.013, z]] : [[x, 0.013, z], [x - 0.13, 0.012, z + 0.008 + d], [x - 0.13, 0.012, z + 0.03 + d], [x, 0.013, z + 0.034]]), undefined, [0, 1, 0]); }
   const dress = { w: 1.1, top: R.frieze - 0.13, tie: 1.32, m: 'curtain', hex: 0xb48d6c, trim: 0x9a917c, gather: 0.42, open: 0.1, swag: 0.95 };
-  for (const x of R.winN) put(B, x, 0, R.z0, 0, (Q) => curtain(Q, dress)); for (const z of R.winE) put(B, R.x1, 0, z, -E, (Q) => curtain(Q, dress)); for (const z of MIRROR.c) put(B, R.x0, 0, z, E, (Q) => curtain(Q, { ...dress, headOnly: true, w: 1.05 }));
-  put(B, R.x0, ART.west.y, R.axis, E, (Q) => landscape(Q, 'river', ART.west.w, ART.west.h)); ART.south.x.forEach((x, i) => put(B, x, ART.south.y, R.z1, Pi, (Q) => landscape(Q, i ? 'grove' : 'ruins', ART.south.w, ART.south.h)));
-  for (const [k, x, z, t] of DINING_PIECES) if (DRAW[k]) put(B, x, 0, z, t, DRAW[k]);
+  for (const x of R.winN) { yield; put(B, x, 0, R.z0, 0, (Q) => curtain(Q, dress)); } for (const z of R.winE) { yield; put(B, R.x1, 0, z, -E, (Q) => curtain(Q, dress)); } for (const z of MIRROR.c) { yield; put(B, R.x0, 0, z, E, (Q) => curtain(Q, { ...dress, headOnly: true, w: 1.05 })); }
+  yield; put(B, R.x0, ART.west.y, R.axis, E, (Q) => landscape(Q, 'river', ART.west.w, ART.west.h)); yield; ART.south.x.forEach((x, i) => put(B, x, ART.south.y, R.z1, Pi, (Q) => landscape(Q, i ? 'grove' : 'ruins', ART.south.w, ART.south.h)));
+  for (const [k, x, z, t] of DINING_PIECES) { yield; if (DRAW[k]) put(B, x, 0, z, t, DRAW[k]); }
   const chairs = DINING_PIECES.flatMap(([k, x, z]) => (k === 'storm' || k === 'red' ? round(x, z, 1.05, 6) : k === 'green' ? round(x, z, 1.05, 6, 0.5) : k === 'china' ? round(x, z, 0.88, 6, 0.3) : [])), of = (n) => DINING_PIECES.filter((q) => q[0] === n).map(([, x, z, t]) => [x, 0, z, t]);
-  g.add(...shell(M), ...meshes(B, M, 'dining'), ...many(M, 'dining-chairs', [...chairs, ...of('chair')], (Q) => klismos(Q)), ...many(M, 'dining-armchairs', of('armchair'), (Q) => klismos(Q, true)),
-    ...many(M, 'dining-lustres', R.lamps.map((x, i) => [x, LY, R.axis, i * 0.4]), (Q) => greatLustre(Q, R.ceil - LY)), ...many(M, 'dining-sconces', SC.map(([x, z, t]) => [x, SY, z, t]), (Q) => bracket(Q, 3))); return g;
+  g.add(...(yield* shellSteps(M))); g.add(...(yield* meshSteps(B, M, 'dining'))); yield; g.add(...many(M, 'dining-chairs', [...chairs, ...of('chair')], (Q) => klismos(Q))); yield; g.add(...many(M, 'dining-armchairs', of('armchair'), (Q) => klismos(Q, true))); yield; g.add(...many(M, 'dining-lustres', R.lamps.map((x, i) => [x, LY, R.axis, i * 0.4]), (Q) => greatLustre(Q, R.ceil - LY))); yield; g.add(...many(M, 'dining-sconces', SC.map(([x, z, t]) => [x, SY, z, t]), (Q) => bracket(Q, 3))); return g;
 }
+export const room = () => whole(steps());
 export function build() { return room(); }

@@ -12,5 +12,5 @@ import * as resting from './resting.js';
 import * as passageN from './passage-north.js';
 import * as queen from './queen.js';
 
-const one = (id, m) => ({ id, make() { const g = m.room(); g.add(halos(m.halos())); g.position.y = GAL_Y; const o = new Group(); o.name = g.name; o.add(g); return o; } });
+const one = (id, m) => ({ id, *steps() { const g = yield* m.steps(); g.add(halos(m.halos())); g.position.y = GAL_Y; const o = new Group(); o.name = g.name; o.add(g); return o; } });
 export const UPPER = [one('hall', hall), one('family', family), one('ceremonies', ceremonies), one('dining', dining), one('passage', passage), one('resting', resting), one('passageN', passageN), one('queen', queen)];

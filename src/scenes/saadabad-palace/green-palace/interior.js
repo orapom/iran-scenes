@@ -2,6 +2,7 @@
 // far off, keeps their light going, and gives explore mode what it walks on: plain floors, steps and walls from rooms/plan.js, never drawn (layer 30).
 // Built so far: the entrance hall with its stair and landing, the mirror hall, the reception room, the khatam room. The rooms stand at y = F above the paving (rooms/level.js).
 import { MeshBasicMaterial, Vector3 } from 'three';
+import { sliced, handOver, rooms } from '../slices.js';
 import { Soup } from '../white-palace/geo.js';
 import { placed, toLocal, toSite, FLOOR_Y, ZB, PORTAL } from './plan.js';
 import { F, HALL as H, ST, COL, LAND, DOOR, MIR, NICHE, HEARTH_Z, MIRROR_OPEN, MIRROR_PIECES, RECEPTION_OPEN, REC, REC_WIN, REC_DOORS, REC_PIECES, LAND_DOOR, SIDE_DOORS, KH, KH_PIECES, KH_HEARTH, KHATAM_OPEN } from './rooms/plan.js';
@@ -11,7 +12,7 @@ export const meta = {
   kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 7, d: 21.5, h: 7.5 },
   sources: ['places/saadabad-palace/NOTES.md#green-palace-rooms', 'places/saadabad-palace/refs/green-palace (099, 119, 121, 130, 145, 150, 154, 158, 182, 194)'], budget: { tris: 700000 },
 };
-const NEAR = 30, FRONT = ZB + 1.6;
+const EARLY = 60, NEAR = 30, FRONT = ZB + 1.6;
 // explore's bounds: the rooms and the glass lobby, in the site frame
 export const BOUNDS = [[-4, FRONT + 0.1], [2.6, FRONT + 0.1], [2.6, 9.6], [15.4, 9.6], [15.4, 1.9], [9.8, 1.9], [9.8, -6], [4, -6], [4, -11.6], [-4, -11.6]].map(([x, z]) => toSite(x, z));
 const inKh = (x, y, z) => KHATAM_OPEN && x > (MIR.x1 + KH.x0) / 2 && x < KH.x1 + 0.1 && z > KH.z0 - 0.1 && z < KH.z1 + 0.1 && y > -0.2 && y < KH.ceil;
@@ -29,13 +30,16 @@ function walk() {
 }
 export function build(env) {
   const g = placed('green-palace-interior'), eye = new Vector3(), dir = new Vector3(), made = {}; let W = null, light = null, job = null, on = true;
-  const load = () => job ||= import('./rooms/index.js').then((m) => { light = m.light; light.day.value = g.userData.day ?? 1; return m.ROOMS.reduce((p, r) => p.then(() => new Promise((ok) => setTimeout(() => { const o = r.make(); o.position.y = F; o.visible = false; made[r.id] = o; g.add(o); o.updateMatrixWorld(true); ok(); }, 30))), Promise.resolve()); }).then(() => { g.userData.ready = true; });
+  // the rooms are made in slices and stay hidden till their shapes, textures and shaders are on the graphics card: nothing stops on the way in
+  let want = null; const share = () => (want && !made[want] ? 14 : 6);
+  const make = async (r) => { const o = await sliced(r.steps(), share); o.position.y = F; o.visible = false; g.add(o); o.updateMatrixWorld(true); await sliced(handOver(o, env?.scene, env?.renderer), share); await env?.warm?.(o); made[r.id] = o; if (r.id === 'hall') g.userData.ready = true; g.userData.fresh = true; };
+  const load = () => job ||= import('./rooms/index.js').then((m) => { light = m.light; light.day.value = g.userData.day ?? 1; const q = rooms(make, () => (made.hall ? want : 'hall')); q.push(m.ROOMS); return q.done(); });
   g.userData.load = load;
   const local = (cam) => { const [x, z] = toLocal(cam.position.x, cam.position.z); return eye.set(x, cam.position.y - FLOOR_Y - F, z); };
   // inside, and with neither the open door nor the lattice over it in view: the scene leaves the park and the building's outside undrawn
   g.userData.inside = (cam) => { local(cam); return inHall(eye.x, eye.y, eye.z) || inMirror(eye.x, eye.y, eye.z) || inRec(eye.x, eye.y, eye.z) || inKh(eye.x, eye.y, eye.z); };
   g.userData.shut = (cam) => { if (!g.userData.ready || !g.userData.inside(cam)) return false; if (inRec(eye.x, eye.y, eye.z) || inKh(eye.x, eye.y, eye.z)) return true; cam.getWorldDirection(dir); const [dx, dz] = toLocal(dir.x, dir.z), [ox, oz] = toLocal(0, 0), a = -eye.x, b = ZB - eye.z, L = Math.hypot(a, b); return ((dx - ox) * a + (dz - oz) * b) / L < (eye.z > 8 ? -0.1 : 0.25); };
-  g.userData.update = (t, dt, cam) => { local(cam); const rec = inRec(eye.x, eye.y, eye.z), kh = inKh(eye.x, eye.y, eye.z), mir = inMirror(eye.x, eye.y, eye.z), inn = rec || kh || inHall(eye.x, eye.y, eye.z) || inMirror(eye.x, eye.y, eye.z), d = inn ? 0 : Math.hypot(eye.x, eye.y, eye.z - ZB); if (d < NEAR) load(); if (!g.userData.ready) return; light.eye.value.copy(eye);
+  g.userData.update = (t, dt, cam) => { local(cam); const rec = inRec(eye.x, eye.y, eye.z), kh = inKh(eye.x, eye.y, eye.z), mir = inMirror(eye.x, eye.y, eye.z), inn = rec || kh || inHall(eye.x, eye.y, eye.z) || inMirror(eye.x, eye.y, eye.z), d = inn ? 0 : Math.hypot(eye.x, eye.y, eye.z - ZB); want = rec ? 'reception' : kh ? 'khatam' : mir ? 'mirror' : inn ? 'hall' : null; if (d < EARLY) load(); if (!g.userData.ready) return; light.eye.value.copy(eye);
     // from outside they show only through the open door
     const see = inn || (d < NEAR + 4 && eye.z > ZB - 0.5 && Math.abs(eye.x) < 1.2 + (eye.z - ZB) * 1.4); if (see !== on || g.userData.fresh !== false) { on = see; g.userData.fresh = false; g.userData.open = see; } made.hall.visible = see && !kh && !(inMirror(eye.x, eye.y, eye.z) && Math.abs(eye.x) > 6); if (made.reception) made.reception.visible = rec || (inHall(eye.x, eye.y, eye.z) && eye.y > -0.9 && eye.z < 9); if (made.khatam) made.khatam.visible = kh || mir; if (made.mirror) made.mirror.visible = see && !rec && (!inHall(eye.x, eye.y, eye.z) ? true : eye.y > -0.6); };
   g.userData.applyColors = (col, night, sky) => { const v = sky?.sunAlt != null ? Math.min(1, Math.max(0, (sky.sunAlt + 5) / 14)) : 1 - night; g.userData.day = v; if (light) light.day.value = v; };

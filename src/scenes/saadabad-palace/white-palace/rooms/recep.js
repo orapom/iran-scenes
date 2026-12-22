@@ -2,13 +2,14 @@
 // 10.7 m, just the size of its carpet (86 m2 by the panel), three windows in the end wall and one in each side wall beside them; yellow cloth walls
 // over a white dado, a deep cornice of acanthus, the long table laid for eighteen between two chandeliers, sideboards with candelabra under gilt-
 // framed pictures (white-palace-049, 060-062, 090, 095, 129, 145, 155, 187, 214, 222). Placed by 095 and 145 (3 px rms).
+import { whole } from '../../slices.js';
 import { Group } from 'three';
 import { Room } from './soup.js';
 import { roomEnv } from './light.js';
-import { surfaces } from './surfaces.js';
+import { surfaces, paints } from './surfaces.js';
 import { RECEP as R, DOORS, WINS, AX } from './plan.js';
 import { sides, shift, wall, dado, casing, leaves, cornice, cove, ceiling, floorPane } from './room-shell.js';
-import { bench, meshes, put } from './props/kit.js';
+import { bench, meshes, meshSteps, put } from './props/kit.js';
 import { rug, lay } from './props/carpets.js';
 import { curtain, WAVE } from './props/curtains.js';
 import { picture, PIC } from './props/pictures.js';
@@ -38,19 +39,21 @@ const DRAW = {
 };
 // a small carved bracket with a shell, between the windows
 const ornament = (B) => { const g = B.gilt; g.paint(0xa8833c); g.lathe(0, 0.03, [[0, -0.28], [0.03, -0.24], [0.015, -0.16], [0.05, -0.08], [0.09, -0.02], [0.11, 0.0], [0.03, 0.02], [0.05, 0.08], [0.05, 0.16], [0.02, 0.22], [0.015, 0.3], [0, 0.34]], 10); for (const s of [-1, 1]) g.tube([[0, -0.06, 0.05], [s * 0.1, -0.1, 0.06], [s * 0.15, -0.02, 0.06], [s * 0.1, 0.03, 0.05]], [0.018, 0.022, 0.02, 0.008], 6); };
-export function room() {
+export function* steps() {
+  yield* paints('recep');
   const M = surfaces(env(), { carpet: rug('recep') }), g = new Group(), s = new Room(), l = new Room(), c = new Room(), f = new Room(), p = new Room(), o = new Room(), B = bench(), W = sides(R); g.name = 'small-reception-hall';
   const hole = (side, D) => { const u = side.U(D.c); return { u0: u - D.w / 2, u1: u + D.w / 2, h: D.h }; }, H = { N: [], S: [hole(W.S, DOORS.recep)], E: [hole(W.E, DOORS.greatRecep)], W: [hole(W.W, DOORS.officeRecep)] };
-  for (const k of ['N', 'S', 'E', 'W']) { wall(c, WALL, W[k], 0.98, R.top + 0.05, H[k]); dado(s, l, W[k], H[k]); }
-  { const D = DOORS.recep; casing(s, l, shift(W.S.at, W.S.U(D.c)), D.w, D.h, { T: D.a - D.b }); leaves(s, l, W.S, W.S.U(D.c), D.w, D.h, { ang: 2.95, back: -0.03 }); f.paint(0x8a5c34).quad([D.c - D.w / 2, 0.003, D.a], [D.c + D.w / 2, 0.003, D.a], [D.c + D.w / 2, 0.003, D.b], [D.c - D.w / 2, 0.003, D.b]); }
-  casing(s, l, shift(W.E.at, W.E.U(DOORS.greatRecep.c)), DOORS.greatRecep.w, DOORS.greatRecep.h); casing(s, l, shift(W.W.at, W.W.U(DOORS.officeRecep.c)), DOORS.officeRecep.w, DOORS.officeRecep.h);
-  leaves(s, l, W.W, W.W.U(DOORS.officeRecep.c), DOORS.officeRecep.w, DOORS.officeRecep.h, { ang: 1.45, back: 0.02 });
-  const T = R.top; cornice(p, R, [['egg', 0.5, [[0, T - 0.02], [0.07, T + 0.14]], 0xe2d9c6], ['cove', 0.95, cove(0.07, T + 0.14, 0.95, R.ceil, 6), 0xe4dccb]]); ceiling(s, o, R, 0.94, 0xe6dfcf, { corner: 1.7, rose: LAMPS.map((z) => [AX, z, 0.75, 0.6]), rhex: 0xe4dccb });
-  floorPane(f, R, 0x8a5c34); lay(B, 'recep', AX, (R.z0 + R.z1) / 2);
-  const dress = { w: 1.08, top: 5.32, tie: 1.15, hex: 0xb3a071, trim: 0x94824e, gather: 0.36, pel: { h: 0.5, h2: 0.42, wave: WAVE.recep, fringe: true }, pm: 'fabric' }; for (const x of WINS.recepN) put(B, x, 0, R.z0, 0, (Q) => curtain(Q, dress)); for (const [x, t] of [[R.x0, Math.PI / 2], [R.x1, -Math.PI / 2]]) put(B, x, 0, WINS.recepS, t, (Q) => curtain(Q, dress));
-  put(B, R.x0, 2.72, -25.9, Math.PI / 2, (Q) => picture(Q, PIC.storm, 1.75, 1.15)); put(B, R.x1, 2.35, -27.25, -Math.PI / 2, (Q) => picture(Q, PIC.river, 1.0, 0.95)); put(B, R.x1, 2.35, -22.55, -Math.PI / 2, (Q) => picture(Q, PIC.valley, 1.5, 1.1)); for (const k of [-1, 1]) put(B, AX + k * 1.48, 2.2, R.z0, 0, ornament);
-  for (const z of LAMPS) put(B, AX, LY, z, 0.2, (Q) => lustre(Q, R.ceil - LY, { tiers: [{ n: 12, r: 0.6, y: 0, dip: 0.24 }, { n: 6, r: 0.34, y: 0.26, dip: 0.16 }], hex: 0x7a6236, stem: 0.98, tint: 0x5a3a56 })); for (const [x, z, a] of SC) put(B, x, SY, z, a * Math.PI / 2, (Q) => sconce(Q, true), 1.3);
-  for (const [k, x, z, t] of RECEP_PIECES) put(B, x, 0, z, t, DRAW[k]);
-  g.add(s.mesh(M.paint, 'recep-joinery'), l.mesh(M.gilt, 'recep-lines'), c.mesh(M.fabric, 'recep-walls'), f.mesh(M.wood, 'recep-floor'), p.mesh(M.plaster, 'recep-cornice'), o.mesh(M.whiteplaster, 'recep-ornament'), ...meshes(B, M, 'recep')); return g;
+  for (const k of ['N', 'S', 'E', 'W']) { yield; yield; wall(c, WALL, W[k], 0.98, R.top + 0.05, H[k]); yield; dado(s, l, W[k], H[k]); }
+  { const D = DOORS.recep; yield; casing(s, l, shift(W.S.at, W.S.U(D.c)), D.w, D.h, { T: D.a - D.b }); yield; leaves(s, l, W.S, W.S.U(D.c), D.w, D.h, { ang: 2.95, back: -0.03 }); yield; f.paint(0x8a5c34).quad([D.c - D.w / 2, 0.003, D.a], [D.c + D.w / 2, 0.003, D.a], [D.c + D.w / 2, 0.003, D.b], [D.c - D.w / 2, 0.003, D.b]); }
+  yield; casing(s, l, shift(W.E.at, W.E.U(DOORS.greatRecep.c)), DOORS.greatRecep.w, DOORS.greatRecep.h); yield; casing(s, l, shift(W.W.at, W.W.U(DOORS.officeRecep.c)), DOORS.officeRecep.w, DOORS.officeRecep.h);
+  yield; leaves(s, l, W.W, W.W.U(DOORS.officeRecep.c), DOORS.officeRecep.w, DOORS.officeRecep.h, { ang: 1.45, back: 0.02 });
+  const T = R.top; yield; cornice(p, R, [['egg', 0.5, [[0, T - 0.02], [0.07, T + 0.14]], 0xe2d9c6], ['cove', 0.95, cove(0.07, T + 0.14, 0.95, R.ceil, 6), 0xe4dccb]]); yield; ceiling(s, o, R, 0.94, 0xe6dfcf, { corner: 1.7, rose: LAMPS.map((z) => [AX, z, 0.75, 0.6]), rhex: 0xe4dccb });
+  yield; floorPane(f, R, 0x8a5c34); yield; lay(B, 'recep', AX, (R.z0 + R.z1) / 2);
+  const dress = { w: 1.08, top: 5.32, tie: 1.15, hex: 0xb3a071, trim: 0x94824e, gather: 0.36, pel: { h: 0.5, h2: 0.42, wave: WAVE.recep, fringe: true }, pm: 'fabric' }; for (const x of WINS.recepN) { yield; put(B, x, 0, R.z0, 0, (Q) => curtain(Q, dress)); } for (const [x, t] of [[R.x0, Math.PI / 2], [R.x1, -Math.PI / 2]]) { yield; put(B, x, 0, WINS.recepS, t, (Q) => curtain(Q, dress)); }
+  yield; put(B, R.x0, 2.72, -25.9, Math.PI / 2, (Q) => picture(Q, PIC.storm, 1.75, 1.15)); yield; put(B, R.x1, 2.35, -27.25, -Math.PI / 2, (Q) => picture(Q, PIC.river, 1.0, 0.95)); yield; put(B, R.x1, 2.35, -22.55, -Math.PI / 2, (Q) => picture(Q, PIC.valley, 1.5, 1.1)); for (const k of [-1, 1]) { yield; put(B, AX + k * 1.48, 2.2, R.z0, 0, ornament); }
+  for (const z of LAMPS) { yield; put(B, AX, LY, z, 0.2, (Q) => lustre(Q, R.ceil - LY, { tiers: [{ n: 12, r: 0.6, y: 0, dip: 0.24 }, { n: 6, r: 0.34, y: 0.26, dip: 0.16 }], hex: 0x7a6236, stem: 0.98, tint: 0x5a3a56 })); } for (const [x, z, a] of SC) { yield; put(B, x, SY, z, a * Math.PI / 2, (Q) => sconce(Q, true), 1.3); }
+  for (const [k, x, z, t] of RECEP_PIECES) { yield; put(B, x, 0, z, t, DRAW[k]); }
+  yield; g.add(s.mesh(M.paint, 'recep-joinery')); yield; g.add(l.mesh(M.gilt, 'recep-lines')); yield; g.add(c.mesh(M.fabric, 'recep-walls')); yield; g.add(f.mesh(M.wood, 'recep-floor')); yield; g.add(p.mesh(M.plaster, 'recep-cornice')); yield; g.add(o.mesh(M.whiteplaster, 'recep-ornament')); g.add(...(yield* meshSteps(B, M, 'recep'))); return g;
 }
+export const room = () => whole(steps());
 export function build() { return room(); }

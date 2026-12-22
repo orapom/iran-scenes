@@ -1,22 +1,23 @@
 // The upper hall («سرسرای دوم») furnished and lit: a room of its own for ../index.js, built with its floor at y = 0 and lifted by GAL_Y. Walls hall-shell.js, ceiling and well
 // hall-ceiling.js, the ring chandelier, eight sconces, the carved black furniture round the centre table on the red Yazd carpet (64 m2 by the panel), cabinets, mirrors
 // and pictures (white-palace-048, 099, 100, 126, 170, 240, 242, 243). The museum's ropes, boards and staff desk, and two modern bronze figures, are left out.
+import { whole } from '../../../slices.js';
 import { Group } from 'three';
 import { Room } from '../soup.js';
 import { roomEnv } from '../light.js';
 import { UP as R, AX } from '../plan.js';
 import { ZC } from '../../plan.js';
 import { column } from '../marble-column.js';
-import { stuffs } from './stuffs.js';
-import { canvases } from './canvases.js';
-import { shell } from './hall-shell.js';
-import { ceiling, WELL } from './hall-ceiling.js';
+import { stuffs, stuffPaints } from './stuffs.js';
+import { canvases, canvasesSteps } from './canvases.js';
+import { shellSteps } from './hall-shell.js';
+import { ceilingSteps, WELL } from './hall-ceiling.js';
 import { ringChandelier } from './ring-chandelier.js';
 import { settee, tubChair, sideChair, pillarTable, smallTable, pearlTable } from './carved-black.js';
 import { mounted, glazedCase } from './cabinets.js';
 import { elephant } from './elephant.js';
 import { plainMirror } from './plain-mirror.js';
-import { bench, meshes, put } from '../props/kit.js';
+import { bench, meshes, meshSteps, put } from '../props/kit.js';
 import { rug, lay } from '../props/carpets.js';
 import { picture, PIC } from '../props/pictures.js';
 import { sconce } from '../props/sconce.js';
@@ -38,14 +39,16 @@ const DRAW = {
   centre: (B) => { pillarTable(B, 0.8, 0.78, { beasts: true }); put(B, 0, 0.78, 0, 0.3, (Q) => urn(Q, 0x6a5632, { h: 0.62, S: 'gilt' })); }, settee, tub: tubChair, side: sideChair, small: smallTable, pearl: (B) => pearlTable(B),
   sec: (B) => mounted(B, { w: 0.68, h: 1.24, d: 0.34, n: 1, medal: true }), elephant: (B) => { mounted(B); put(B, 0, 1.02, 0.22, Pi, elephant, 1.12); }, case: (B) => glazedCase(B, 3),
 };
-export function room() {
+export function* steps() {
+  yield* stuffPaints('upper'); yield* canvasesSteps();
   const g = new Group(), M = stuffs(env(), { carpet: rug('upper') }), Mw = stuffs(wellEnv(), { canvases: canvases() }), B = bench(), c = new Room(); g.name = 'upper-hall';
-  for (const x of R.colX) for (const z of R.colZ) column(c, x, z, R.colR, R.colTop, 0, 0xffffff);
-  lay(B, 'upper', AX - 0.6, ZC, true); for (const [k, x, z, t] of HALL_PIECES) put(B, x, 0, z, t, DRAW[k]);
-  put(B, AX, LY, ZC, 0.08, (Q) => ringChandelier(Q, WELL.ceil - LY)); for (const [x, z, a, b] of SC) put(B, x, SY, z, Math.atan2(a, b), (Q) => sconce(Q, true), 1.3);
+  for (const x of R.colX) for (const z of R.colZ) { yield; column(c, x, z, R.colR, R.colTop, 0, 0xffffff); }
+  yield; lay(B, 'upper', AX - 0.6, ZC, true); for (const [k, x, z, t] of HALL_PIECES) { yield; put(B, x, 0, z, t, DRAW[k]); }
+  yield; put(B, AX, LY, ZC, 0.08, (Q) => ringChandelier(Q, WELL.ceil - LY)); for (const [x, z, a, b] of SC) { yield; put(B, x, SY, z, Math.atan2(a, b), (Q) => sconce(Q, true), 1.3); }
   // mirrors over the cases north and south, pictures east; the dark sea piece over the elephant, small canvases in the corner fields
-  for (const k of [-1, 1]) { put(B, AX + k * 2.62, 1.92, R.z1, Pi, plainMirror); put(B, AX + k * 2.62, 1.92, R.z0, 0, plainMirror); put(B, R.x1, 2.05, ZC + k * 2.62, -Pi / 2, (Q) => picture(Q, k > 0 ? PIC.dark : PIC.valley, 0.72, 0.92, { f: 0.09 })); put(B, R.x0, 2.1, ZC + k * 6.7, Pi / 2, (Q) => picture(Q, k > 0 ? PIC.river : PIC.storm, 0.62, 0.8, { f: 0.07 })); put(B, R.x1, 2.2, ZC + k * 6.7, -Pi / 2, (Q) => picture(Q, k > 0 ? PIC.river : PIC.snow, 1.25, 0.85, { f: 0.09 })); }
-  put(B, R.x0, 2.5, ZC, Pi / 2, (Q) => picture(Q, PIC.storm, 1.62, 1.0, { f: 0.11, lean: 0.07 }));
-  g.add(...shell(M), ...ceiling(M, Mw), c.mesh(M.honey, 'upper-columns'), ...meshes(B, M, 'upper')); return g;
+  for (const k of [-1, 1]) { yield; yield; put(B, AX + k * 2.62, 1.92, R.z1, Pi, plainMirror); yield; put(B, AX + k * 2.62, 1.92, R.z0, 0, plainMirror); yield; put(B, R.x1, 2.05, ZC + k * 2.62, -Pi / 2, (Q) => picture(Q, k > 0 ? PIC.dark : PIC.valley, 0.72, 0.92, { f: 0.09 })); yield; put(B, R.x0, 2.1, ZC + k * 6.7, Pi / 2, (Q) => picture(Q, k > 0 ? PIC.river : PIC.storm, 0.62, 0.8, { f: 0.07 })); yield; put(B, R.x1, 2.2, ZC + k * 6.7, -Pi / 2, (Q) => picture(Q, k > 0 ? PIC.river : PIC.snow, 1.25, 0.85, { f: 0.09 })); }
+  yield; put(B, R.x0, 2.5, ZC, Pi / 2, (Q) => picture(Q, PIC.storm, 1.62, 1.0, { f: 0.11, lean: 0.07 }));
+  g.add(...(yield* shellSteps(M))); g.add(...(yield* ceilingSteps(M, Mw))); yield; g.add(c.mesh(M.honey, 'upper-columns')); g.add(...(yield* meshSteps(B, M, 'upper'))); return g;
 }
+export const room = () => whole(steps());
 export function build() { return room(); }

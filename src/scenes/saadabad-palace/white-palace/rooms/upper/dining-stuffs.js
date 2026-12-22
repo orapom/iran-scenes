@@ -1,15 +1,16 @@
 // The state dining hall's own stuffs (white-palace-114, 124, 162, 177): peach drapery with soft folds, deeply cut white plaster, bright burnished gilding, cut glass that
 // takes the light of a hundred candles, coloured glass, the canvas of the landscapes, and mirrors that show this room.
 import { mk, roomEnv } from '../light.js';
-import { stuffs } from './stuffs.js';
+import { stuffs, stuffPaints } from './stuffs.js';
 import { rug } from '../props/carpets.js';
-import { landscapes } from './dining-paintings.js';
+import { landscapes, landscapesSteps } from './dining-paintings.js';
 import { MIRROR_GLSL } from './dining-shell.js';
 
 export const meta = {
   id: 'saadabad-palace/white-palace-dining-surfaces', name: { fa: 'پرده، گچ و زرکاری سفره‌خانهٔ رسمی', en: 'White Palace: drapery, plaster and gilding of the state dining hall' },
   kind: 'material', place: 'saadabad-palace', made: 'code', sources: ['places/saadabad-palace/refs/white-palace (114, 124, 162, 177)'],
 };
+export function* diningPaints() { yield* stuffPaints('dining'); yield* landscapesSteps(); }
 export function diningStuffs(env) {
   const M = stuffs(env, { carpet: rug('dining'), canvases: landscapes() });
   return Object.assign(M, {

@@ -3,13 +3,14 @@
 // inlaid cabinets, each with a white porcelain elephant; the cue stand and the scoreboard by the door, the chess table before it; basket parquet (white-palace-202,
 // 219, 242, 288-290). Placed by five video frames solved together (3-6 px rms; NOTES.md). Never shown, so plain here: the ceiling, the east and south walls (panelled like the rest)
 // and the curtains (only a white strip of the window is seen, mirrored in the bookcase).
+import { whole } from '../../slices.js';
 import { Group } from 'three';
 import { Room } from './soup.js';
 import { roomEnv, mk } from './light.js';
-import { surfaces } from './surfaces.js';
+import { surfaces, paints } from './surfaces.js';
 import { GMS as R, DOORS, GAMES } from './plan.js';
 import { sides, shift, wall, casing, floorPane, field, free, cornice } from './room-shell.js';
-import { bench, meshes, put } from './props/kit.js';
+import { bench, meshes, meshSteps, put } from './props/kit.js';
 import { curtain } from './props/curtains.js';
 import { billiard, tableLamp, cueStand, scoreboard } from './games-billiards.js';
 import { bookcase, blackCabinet, porcelainElephant, drumStool, globe, xStool, tulipTable, chessTable, fringeLamp, wallLight } from './games-things.js';
@@ -36,21 +37,23 @@ function panels(s, l, side, holes, skip = []) {
 }
 // a closed two-leaf door in the panelling, with its lintel panel
 function inDoor(s, l, side, u, w, h) { casing(s, l, shift(side.at, u), w, h, { st: ST, cw: 0.12 }); const at = shift(side.at, u); s.paint(DEEP); s.pane(at, -w / 2, w / 2, 0, h, 0.004); for (const k of [-1, 1]) { const a = k > 0 ? 0.01 : -w / 2 + 0.01, b = k > 0 ? w / 2 - 0.01 : -0.01; for (const [v0, v1] of [[0.12, 0.86], [1.0, h - 0.62]]) field(s, l, at, a + 0.05, b - 0.05, v0, v1, { hex: WOOD, fill: PAN, line: GOLD, w: 0.03 }); } field(s, l, at, -w / 2 + 0.06, w / 2 - 0.06, h - 0.5, h - 0.08, { hex: WOOD, fill: PAN, line: GOLD, w: 0.03 }); l.paint(GOLD); l.slab(at, 0.05, 0.075, 1.0, 1.14, 0.01, 0.06); }
-export function room() {
+export function* steps() {
+  yield* paints();
   const M = surfaces(env()), g = new Group(), s = new Room(), l = new Room(), f = new Room(), p = new Room(), B = bench(), W = sides(R), D = DOORS.games; g.name = 'games-room';
-  M.basket = mk(env(), `vec2 q = p / 0.24, c0 = floor(q), r = fract(q); float od = mod(c0.x + c0.y, 2.0); vec2 e = od < 0.5 ? r : r.yx; float st = floor(e.y * 5.0), fy = fract(e.y * 5.0), id = h11(c0 * 1.7 + st), w = fwidth(p.x) + fwidth(p.y);
+  yield; M.basket = mk(env(), `vec2 q = p / 0.24, c0 = floor(q), r = fract(q); float od = mod(c0.x + c0.y, 2.0); vec2 e = od < 0.5 ? r : r.yx; float st = floor(e.y * 5.0), fy = fract(e.y * 5.0), id = h11(c0 * 1.7 + st), w = fwidth(p.x) + fwidth(p.y);
   float jn = max(1.0 - smoothstep(0.0, 0.06 + w * 22.0, min(fy, 1.0 - fy)), 1.0 - smoothstep(0.0, 0.012 + w * 4.2, min(e.x, 1.0 - e.x))) * min(1.0, 0.004 / w); float g = texture2D(uN, vec2(e.x * 0.12, e.y * 0.9) + id * 7.0).b;
   c *= (0.74 + 0.34 * id + 0.34 * (g - 0.5)) * (1.0 - 0.45 * jn); ks = 0.35; gl = 60.0; mir = 0.3;`, { spec: true });
   const u = W.E.U(D.c), e = W.E.U(GAMES.c), H = { N: [], S: [], E: [{ u0: u - D.w / 2, u1: u + D.w / 2, h: D.h }], W: [] }, wd = W.W.U(8.17), sh = [W.W.U(R.shelf[1]), W.W.U(R.shelf[0])];
-  for (const k of ['N', 'S', 'E', 'W']) wall(s, k === 'W' ? 0x30130d : WOOD, W[k], 0, R.top, H[k]);
-  panels(s, l, W.N, []); panels(s, l, W.E, [...H.E, { u0: e - 0.65, u1: e + 0.65 }]); inDoor(s, l, W.E, e, 1.3, 3.3); panels(s, l, W.W, [{ u0: wd - 0.65, u1: wd + 0.65 }], [sh]); inDoor(s, l, W.W, wd, 1.3, 3.3); panels(s, l, W.S, R.wins.map((x) => ({ u0: W.S.U(x) - 0.98, u1: W.S.U(x) + 0.98 })));
-  casing(s, l, shift(W.E.at, u), D.w, D.h, { T: 0, st: ST }); casing(p, l, shift(W.E.at, u), D.w, D.h, { T: D.a - D.b, cw: 0.02, cap: false, st: { col: 0x8f978a, line: null, deep: 0x8f978a } });
-  f.paint(0x8a5c34).quad([D.b, 0.003, D.c + D.w / 2], [D.a, 0.003, D.c + D.w / 2], [D.a, 0.003, D.c - D.w / 2], [D.b, 0.003, D.c - D.w / 2]); floorPane(f, R, 0x7d512e);
-  const T = R.top; cornice(s, R, [['egg', 0.42, [[0.01, T - 0.12], [0.05, T - 0.1], [0.05, T], [0.16, T + 0.12], [0.16, T + 0.2], [0.34, T + 0.44], [0.34, R.ceil]], WOOD]]); p.paint(0xb9a78e).quad([R.x0, R.ceil, R.z0], [R.x1, R.ceil, R.z0], [R.x1, R.ceil, R.z1], [R.x0, R.ceil, R.z1]);
-  for (const x of R.wins) put(B, x, 0, R.z1, Math.PI, (Q) => curtain(Q, { w: 0.95, top: 4.6, tie: 1.4, hex: 0x5a2f22, trim: 0x8a6a38, gather: 0.3, pel: { h: 0.4, h2: 0.12, wave: (t) => t * t } }));
-  put(B, ...TL, 0, (Q) => tableLamp(Q, R.ceil - TL[1])); for (const [x, y, z] of FL) put(B, x, y, z, 0, (Q) => fringeLamp(Q, R.ceil - y)); for (const [x, y, z] of WL) put(B, x, y, z, Math.PI / 2, wallLight);
-  put(B, -8.05, 1.62, R.z0 + 0.03, 0, scoreboard);
-  for (const [k, x, z, t] of GAMES_PIECES) put(B, x, 0, z, t, DRAW[k]);
-  g.add(s.mesh(M.wood, 'games-panelling'), l.mesh(M.gilt, 'games-lines'), f.mesh(M.basket, 'games-floor'), p.mesh(M.paint, 'games-paint'), ...meshes(B, M, 'games')); return g;
+  for (const k of ['N', 'S', 'E', 'W']) { yield; wall(s, k === 'W' ? 0x30130d : WOOD, W[k], 0, R.top, H[k]); }
+  yield; panels(s, l, W.N, []); yield; panels(s, l, W.E, [...H.E, { u0: e - 0.65, u1: e + 0.65 }]); yield; inDoor(s, l, W.E, e, 1.3, 3.3); yield; panels(s, l, W.W, [{ u0: wd - 0.65, u1: wd + 0.65 }], [sh]); yield; inDoor(s, l, W.W, wd, 1.3, 3.3); yield; panels(s, l, W.S, R.wins.map((x) => ({ u0: W.S.U(x) - 0.98, u1: W.S.U(x) + 0.98 })));
+  yield; casing(s, l, shift(W.E.at, u), D.w, D.h, { T: 0, st: ST }); yield; casing(p, l, shift(W.E.at, u), D.w, D.h, { T: D.a - D.b, cw: 0.02, cap: false, st: { col: 0x8f978a, line: null, deep: 0x8f978a } });
+  yield; f.paint(0x8a5c34).quad([D.b, 0.003, D.c + D.w / 2], [D.a, 0.003, D.c + D.w / 2], [D.a, 0.003, D.c - D.w / 2], [D.b, 0.003, D.c - D.w / 2]); yield; floorPane(f, R, 0x7d512e);
+  const T = R.top; yield; cornice(s, R, [['egg', 0.42, [[0.01, T - 0.12], [0.05, T - 0.1], [0.05, T], [0.16, T + 0.12], [0.16, T + 0.2], [0.34, T + 0.44], [0.34, R.ceil]], WOOD]]); yield; p.paint(0xb9a78e).quad([R.x0, R.ceil, R.z0], [R.x1, R.ceil, R.z0], [R.x1, R.ceil, R.z1], [R.x0, R.ceil, R.z1]);
+  for (const x of R.wins) { yield; put(B, x, 0, R.z1, Math.PI, (Q) => curtain(Q, { w: 0.95, top: 4.6, tie: 1.4, hex: 0x5a2f22, trim: 0x8a6a38, gather: 0.3, pel: { h: 0.4, h2: 0.12, wave: (t) => t * t } })); }
+  yield; put(B, ...TL, 0, (Q) => tableLamp(Q, R.ceil - TL[1])); for (const [x, y, z] of FL) { yield; put(B, x, y, z, 0, (Q) => fringeLamp(Q, R.ceil - y)); } for (const [x, y, z] of WL) { yield; put(B, x, y, z, Math.PI / 2, wallLight); }
+  yield; put(B, -8.05, 1.62, R.z0 + 0.03, 0, scoreboard);
+  for (const [k, x, z, t] of GAMES_PIECES) { yield; put(B, x, 0, z, t, DRAW[k]); }
+  yield; g.add(s.mesh(M.wood, 'games-panelling')); yield; g.add(l.mesh(M.gilt, 'games-lines')); yield; g.add(f.mesh(M.basket, 'games-floor')); yield; g.add(p.mesh(M.paint, 'games-paint')); g.add(...(yield* meshSteps(B, M, 'games'))); return g;
 }
+export const room = () => whole(steps());
 export function build() { return room(); }

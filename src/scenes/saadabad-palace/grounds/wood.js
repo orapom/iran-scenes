@@ -42,7 +42,7 @@ function plant() {
     const x = gx + r() * CELL * 0.85, z = gz + r() * CELL * 0.85, a = r(), b = r(), c = r(), d = r(); if (!insidePoly(BOUNDARY, x, z)) continue;
     const clear = Math.sin(x * 0.021 + 1.3) * Math.sin(z * 0.018 + 0.4) + 0.5 * Math.sin(x * 0.047 - z * 0.039); if (clear > 0.82 || a < 0.1) continue;
     const near = x * x + z * z < 160 * 160; const [u, v] = toLocal(x, z); if ((near && open(u, v)) || greenOpen(x, z)) continue;
-    const bank = u > -14 && u < 100 && v < -28 && v > -165;   // the pines on the bank north-east of the palace (082, 167)
+    const bank = u > -70 && u < 100 && v < -28 && v > -250;   // the pines on the bank north-east of the palace (082, 167)
     if (padAt(x, z) || riverDist(x, z) < 3.4 || onPath(x, z) || POOLS.some((p) => insidePoly(p.poly, x, z) || distToPoly(p.poly, x, z) < 3)) continue;
     const con = b < 0.13 + 0.12 * Math.sin(x * 0.03 + z * 0.02); T.push({ x, y: groundY(x, z) - 0.15, z, k: bank ? (b < 0.8 ? 'pine' : 'conifer') : con ? 'conifer' : 'plane', s: bank ? 0.95 + c * 0.35 : con ? 0.7 + c * 0.55 : 0.8 + c * 0.38, a: d * 6.28, v: (d * 7919) % 1 });
   }

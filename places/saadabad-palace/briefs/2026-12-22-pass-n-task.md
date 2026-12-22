@@ -5,8 +5,15 @@ You work alone and unattended; the owner is asleep. Nobody can answer questions:
 Read first: `git show origin/main:CLAUDE.md` (binding rules), docs/GUIDE.md (or `git show origin/main:docs/GUIDE.md`),
 tools/work/brief-common.md, then in places/saadabad-palace/: PARTS.md, NOTES.md, CHANGELOG.md, briefs/PROGRESS.md (all of it: an
 earlier run of this same pass may have stopped at a usage limit; continue where it stopped, don't redo), briefs/*tool-guidance.md,
-briefs/*sitemap-note.md, briefs/ORCHESTRATOR.md if it exists (review notes: fix those first), and src/scenes/saadabad-palace/PLAN.md.
+briefs/*sitemap-note.md, briefs/*painting-museum-note.md (binding for that museum), briefs/ORCHESTRATOR.md if it exists (review notes: fix those first), and src/scenes/saadabad-palace/PLAN.md.
 Newest Codex review, if any: __REVIEW__ (fix its valid findings first; check each against the photos).
+
+## First in this pass
+Passes 9a, 9b and 9c in PROGRESS.md were short jobs between passes 8 and 9 (Green Palace night light, khatam room, boots); go on from them.
+Start from the newest origin/main (shared code there is newer than this clone's): work and test in a worktree of it with this scene's files.
+Hidden parts are now warmed ahead ("No stops" in src/scenes/README.md of origin/main), but entering the Green Palace still stops
+for about 0.8 s because its inside is built on approach. If that is still so, fix it before new parts: build it hidden a few frames after the
+start, or `ctx.warm(part).then(show)`. Measure the longest frame on the way in, before and after; the same for the White Palace's rooms.
 
 ## What to do in this pass
 1. Fixes from the reviews. In pass 2 also: write src/scenes/saadabad-palace/sitemap.js (see the sitemap note).
@@ -22,7 +29,8 @@ Newest Codex review, if any: __REVIEW__ (fix its valid findings first; check eac
    in budget everywhere (measure at the opening view, inside, and from the air). Day and night, desktop and phone, console clean.
 5. Update the flags in sitemap.js, PARTS.md (state per part), NOTES.md, SOURCES.md, README.md, and a CHANGELOG.md entry
    (what was added, what is missing, "Codex: reviewed" or "Codex: unavailable").
-6. Publish each finished, checked part: `zsh tools/work/publish-part.sh saadabad-palace "Saadabad Palace: <what this part added>"`.
+6. Publish each finished, checked part: `SRC=<your worktree> zsh ~/p/iran-scenes/tools/work/publish-part.sh saadabad-palace "Saadabad Palace: <what this part added>"`
+   (without SRC it takes this clone's files). Keep this clone's copy of the scene and places/saadabad-palace/ the same as what you published.
    Not before the White Palace exterior is finished and checked (a bare site is not worth showing). It is the ONLY way you may
    commit or push. Log its PUBLISHED line. If it fails, log why and go on; never force anything.
 
@@ -34,7 +42,9 @@ Newest Codex review, if any: __REVIEW__ (fix its valid findings first; check eac
 - No names of people or companies, no photos, no invented inscriptions. No installs, no accounts, no settings changes.
 - Port 8245, build folder dist-saadabad-palace, `BUILD_EXTRA=saadabad-palace`. MaterialCraft tools may or may not be available; if
   not, make the material in code.
-- You may use up to 3 helpers at once for independent parts in separate files; wait for them before ending.
+- Thirteen sessions share this Mac: no helpers, one browser at a time, close each when done. Disk is short: at the end of the pass delete your own
+  renders and builds (keep scripts, camera results, .work/saadabad-palace/owner/ and the stills in vid/; the videos are gone, see briefs/VIDEOS.md; leave up to 8 final frames of this pass, day and night, in
+  .work/saadabad-palace/shots/, named by part and photo, for the reviewer).
 - Shared findings (a bug in src/lib, the engine, explore mode, the site map, sky, tools or pages; which tool suits which part; a good
   new source; anything other scenes would gain from): one line each in briefs/SHARED-FINDINGS.md: time | what | file and how to see
   it | how bad | suggested fix. The orchestrator makes shared changes; don't make them yourself, carry on with another part.

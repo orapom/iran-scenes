@@ -6,11 +6,11 @@ import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 export class Soup {
   constructor() { this.p = []; this.n = []; this.t = []; this.l = []; this.ao = 1; this.wash = 1; }
   tri(a, b, c, ua, ub, uc, n) {
-    if (!n) { const x1 = b[0] - a[0], y1 = b[1] - a[1], z1 = b[2] - a[2], x2 = c[0] - a[0], y2 = c[1] - a[1], z2 = c[2] - a[2];
-      n = [y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2]; const L = Math.hypot(...n) || 1; n = n.map((v) => v / L); }
-    const nn = Array.isArray(n[0]) ? n : [n, n, n];
-    this.p.push(...a, ...b, ...c); this.n.push(...nn[0], ...nn[1], ...nn[2]); this.t.push(...ua, ...ub, ...uc);
-    for (let i = 0; i < 3; i++) this.l.push(this.ao, this.wash);
+    let p = n, q = n, r = n;   // written out without spreading: this runs a million times (a fifth of the time it took)
+    if (!n) { const x1 = b[0] - a[0], y1 = b[1] - a[1], z1 = b[2] - a[2], x2 = c[0] - a[0], y2 = c[1] - a[1], z2 = c[2] - a[2], u = y1 * z2 - z1 * y2, v = z1 * x2 - x1 * z2, w = x1 * y2 - y1 * x2, L = Math.sqrt(u * u + v * v + w * w) || 1; p = q = r = [u / L, v / L, w / L]; }
+    else if (typeof n[0] !== 'number') { p = n[0]; q = n[1]; r = n[2]; }
+    this.p.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); this.n.push(p[0], p[1], p[2], q[0], q[1], q[2], r[0], r[1], r[2]);
+    this.t.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); const o = this.ao, w = this.wash; this.l.push(o, w, o, w, o, w);
     return this;
   }
   quad(a, b, c, d, uv, n) { uv ||= autoUV([a, b, c, d]); this.tri(a, b, c, uv[0], uv[1], uv[2], n && (Array.isArray(n[0]) ? [n[0], n[1], n[2]] : n)); return this.tri(a, c, d, uv[0], uv[2], uv[3], n && (Array.isArray(n[0]) ? [n[0], n[2], n[3]] : n)); }

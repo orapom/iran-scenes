@@ -6,6 +6,7 @@ import { roomEnv } from '../light.js';
 import { surfaces } from '../surfaces.js';
 export const bench = () => new Proxy({ all: {} }, { get: (t, k) => (k === 'all' ? t.all : t.all[k] ||= new Room()) });
 export const meshes = (B, M, name) => Object.entries(B.all).filter(([, s]) => s.p.length).map(([k, s]) => s.mesh(M[k], `${name}-${k}`));
+export function* meshSteps(B, M, name) { const out = []; for (const [k, s] of Object.entries(B.all)) if (s.p.length) { yield; const mat = M[k]; yield; out.push(s.mesh(mat, `${name}-${k}`)); } return out; }   // the same, a mesh at a time (slices.js)
 // draw in every soup of the bench in one moved frame
 export function put(B, x, y, z, ry, fn, s = 1) { const P = new Proxy({}, { get: (_, k) => { const S = B[k]; if (!S._f) S._f = []; return S; } }); const c = Math.cos(ry) * s, n = Math.sin(ry) * s, before = {}; const Q = new Proxy({}, { get: (_, k) => { const S = P[k]; if (!(k in before)) { before[k] = S.m; const o = S.m; S.m = o ? [o[0] * c - o[1] * n, o[0] * n + o[1] * c, o[0] * x + o[1] * z + o[2], y * o[5] + o[3], -o[1] * x + o[0] * z + o[4], s * o[5]] : [c, n, x, y, z, s]; } return S; } }); fn(Q); for (const k in before) B[k].m = before[k]; }
 export function solo(fn, size = 1) { const B = bench(), g = new Group(), M = surfaces(roomEnv({ box: [-3, 0, -3, 3, 4, 3], ambK: 0.5, lamps: [[1.5 * size, 2.6, 2 * size, 5], [-2, 2, 1.5, 3]] })); fn(B); M.tinted ??= M.lacquer; M.clear ??= M.glass; M.vine ??= M.fabric; g.add(...meshes(B, M, 'prop')); return g; }
