@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, the red greeting readable at night
+- **Base under the dome:** by night the dome's lamplight now falls off down the drum and the eight-sided base, as in c2018, so the whole red
+  greeting reads before it, from the square and on the phone; the tiles stay visible, the day is as before (`context.js`, `dome.js`).
+- **Reviewed by:** the builder, beside c2018, day and night, desktop and phone. **Codex:** not run for this repair.
+- **Left:** no calm frame time; the plastic curtains of the canopy (nd15, nd22).
+
 ## 2026-12-22: pass 3, three small repairs
 - **Red greeting at night:** the glow round the letters cut to about a fifth, the strokes thinner with soft edges, a more orange red (`context.js`, `sheets.js`).
 - **Clock tower:** photos c2017-3 and nd17 show two tiles by turns, stars and hexagons. The hexagon frames were already there, but so pale that they

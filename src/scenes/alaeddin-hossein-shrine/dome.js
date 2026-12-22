@@ -24,10 +24,10 @@ export function build(ctx) {
   for (let i = 0; i < 4; i++) for (const long of [true, false]) {
     const w = long ? f : side, r = long ? a : (a + f) * c, ang = i * Math.PI / 2 + (long ? 0 : Math.PI / 4), put = (m, g) => B.add(m, g.rotateY(ang).translate(Math.sin(ang) * r, 0, Math.cos(ang) * r));
     const o = long ? [{ x: 0, w: 1.5, y0: 12.7, spring: 13.5, apex: 14.15 }] : [], pan = long ? [-2.35, 2.35] : [0];
-    put(M.girih, face([[-w, y0], [w, y0], [w, y1], [-w, y1]], o.map((q) => arch(q)))); for (const q of o) { put(M.dark, face(arch(q)).translate(0, 0, -0.4)); put(M.brick, reveal(arch(q), 0, -0.4)); put(M.mold, moulding(arch(q), 0.1, 0.05)); }
-    for (const x of pan) { const q = { x, w: 1.75, y0: 12.6, spring: 13.6, apex: 14.4 }; put(M.vault, face([[x - 1.02, y0], [x + 1.02, y0], [x + 1.02, 14.62], [x - 1.02, 14.62]]).translate(0, 0, 0.02)); put(M.girih, face(arch(q)).translate(0, 0, 0.04)); put(M.mold, moulding(arch(q), 0.09, 0.09)); }
-    if (long) for (const x of [-1.16, 1.16]) put(M.vault, box(x - 0.13, x + 0.13, y0, 14.62, 0, 0.05));
-    put(M.mold, box(-w, w, 14.66, 14.78, 0, 0.1)); put(M.mold, box(-w, w, y1 - 0.12, y1, 0, 0.12)); for (const s of [-1, 1]) put(M.mold, box(s * w - 0.12, s * w + 0.12, y0, y1, -0.05, 0.05));
+    put(M.octGirih, face([[-w, y0], [w, y0], [w, y1], [-w, y1]], o.map((q) => arch(q)))); for (const q of o) { put(M.dark, face(arch(q)).translate(0, 0, -0.4)); put(M.brick, reveal(arch(q), 0, -0.4)); put(M.octMold, moulding(arch(q), 0.1, 0.05)); }
+    for (const x of pan) { const q = { x, w: 1.75, y0: 12.6, spring: 13.6, apex: 14.4 }; put(M.octPanel, face([[x - 1.02, y0], [x + 1.02, y0], [x + 1.02, 14.62], [x - 1.02, 14.62]]).translate(0, 0, 0.02)); put(M.octGirih, face(arch(q)).translate(0, 0, 0.04)); put(M.octMold, moulding(arch(q), 0.09, 0.09)); }
+    if (long) for (const x of [-1.16, 1.16]) put(M.octPanel, box(x - 0.13, x + 0.13, y0, 14.62, 0, 0.05));
+    put(M.octMold, box(-w, w, 14.66, 14.78, 0, 0.1)); put(M.octMold, box(-w, w, y1 - 0.12, y1, 0, 0.12)); for (const s of [-1, 1]) put(M.octMold, box(s * w - 0.12, s * w + 0.12, y0, y1, -0.05, 0.05));
     put(M.tin, quads([[[-w - 0.15, y1 + 0.02, 0.32], [w + 0.15, y1 + 0.02, 0.32], [w * 0.8, y1 + 0.34, -1.1], [-w * 0.8, y1 + 0.34, -1.1], [0, 0.95, 0.3], [[0, 0], [1, 0], [1, 1], [0, 1]]]]));
   }
   const lathe = (p, n = 72) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), n), round = (m, p, u, v0, vs) => { const g = lathe(p), k = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < k.count; i++) k.setXY(i, k.getX(i) * u, (q.getY(i) - v0) * vs); B.add(m, g); };
