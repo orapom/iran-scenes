@@ -75,6 +75,9 @@ Add `?debug=1` to a scene page to get `window.__view.frame()` (one frame, ms) in
 - `places/<id>/`: everything about a place that is not code: what it is, the viewpoint, how it is built, reference
   photo sources, measured facts, changelog, reviews and briefs. The standard: [places/README.md](places/README.md);
   `tools/check-places.mjs` checks it, `tools/fetch-refs.mjs <id>` downloads a place's reference photos (never committed).
+- `site/fresh.js` (22 Dec 2026): a page opened before an update asks for script files the update removed. The build puts
+  this file in every page and ties it to every lazy `import()` of our own files: the page then reloads once, or offers a
+  button while exploring. `tools/check-fresh.mjs` tests it. Nothing to do in a scene: write a plain `import('./x.js')`.
 - `tools/work/`: the scripts and the common brief used to build and review scenes with agent workers.
 
 ## Contributing

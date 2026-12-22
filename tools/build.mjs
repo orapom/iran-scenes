@@ -44,12 +44,20 @@ const out = await build({
   bundle: true, splitting: true, format: 'esm', minify: true, target: 'es2022', outdir: `${D}/assets`,
   chunkNames: 'chunks/[name]-[hash]', metafile: true, logLevel: 'error', legalComments: 'none',
 });
-copyFileSync('site/index.html', `${D}/index.html`); copyFileSync('site/style.css', `${D}/style.css`);
+// every lazy import of our own chunks reports a chunk that is gone (the site was updated since the page opened): site/fresh.js
+for (const f of Object.keys(out.metafile.outputs)) {
+  if (!f.endsWith('.js')) continue;
+  const s = readFileSync(f, 'utf8'), r = s.replace(/\bimport\(("\.\.?\/[^"]+\.js")\)/g, '$&.catch(globalThis.__fresh?.($1,import.meta.url))');
+  if (r !== s) writeFileSync(f, r);
+}
+// site/fresh.js goes inline at the top of each page, so it is there whatever else fails to load
+const fresh = `<script>\n${readFileSync('site/fresh.js', 'utf8')}</script>\n</head>`, page = (f) => readFileSync(f, 'utf8').replace('</head>', () => fresh);
+writeFileSync(`${D}/index.html`, page('site/index.html')); copyFileSync('site/style.css', `${D}/style.css`);
 writeFileSync(`${D}/.nojekyll`, '');
 // the 3D map's terrain (made by tools/make-terrain.mjs), fetched only when someone opens 3D
 if (existsSync('site/terrain')) cpSync('site/terrain', `${D}/terrain`, { recursive: true, filter: (f) => !f.endsWith('.txt') });
-mkdirSync(`${D}/parts`, { recursive: true }); copyFileSync('site/parts.html', `${D}/parts/index.html`);
-const tpl = readFileSync('site/scene.html', 'utf8');
+mkdirSync(`${D}/parts`, { recursive: true }); writeFileSync(`${D}/parts/index.html`, page('site/parts.html'));
+const tpl = page('site/scene.html');
 for (const p of built) {
   mkdirSync(`${D}/${p.id}`, { recursive: true });
   // {{where.en}}: city and province (or country, or sea); {{loc.en}}: the same, ending in the country
