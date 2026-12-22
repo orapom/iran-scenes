@@ -9,78 +9,51 @@
 ## What it is
 Hormuz is a small island (about 42 km²) in the Strait of Hormuz, a salt dome that pushed up through the sea bed and
 brought with it the coloured rocks of the Hormuz Series: red iron-oxide soil, ochre, white salt and gypsum, dark
-volcanic stone. The scene shows the red beach on the island's west coast: a crimson slope of soil, salt crust and
-broken rock running down to pale pink-tan sand, a dark cobble band at the waterline, surf stained red by the soil it
-washes off, and ahead a big ochre headland with a lone rock pinnacle. By night the breaking waves glow with
-plankton (sea sparkle). It is a real place, not an imaginary one.
+volcanic stone. The scene is the whole island at its true plan and heights. It opens on the red beach of the south coast:
+a slope of maroon soil and broken rock over a strand of pink-tan sand, dark cobbles at the waterline, surf stained red by
+the soil it washes off, a crag with white salt, an ochre hill, and a headland with a lone rock pinnacle. By night the
+breaking waves glow with plankton (sea sparkle). In explore mode you can walk or fly over all of it.
 
 جزیره هرمز جزیره‌ای کوچک (حدود ۴۲ کیلومتر مربع) در تنگه هرمز است؛ گنبدی نمکی که از کف دریا بالا آمده و سنگ‌های
 رنگین سری هرمز را با خود آورده است: خاک سرخ اکسید آهن (گلک)، اخرای زرد، نمک و گچ سفید و سنگ‌های تیرهٔ آتشفشانی. این
-صحنه ساحل سرخ در کرانهٔ غربی جزیره را نشان می‌دهد: شیبی از خاک سرخ، پوستهٔ نمک و سنگ‌های شکسته که به ماسهٔ صورتی
-می‌رسد، نواری از قلوه‌سنگ تیره در لب آب، موج‌هایی که از خاک سرخ رنگ گرفته‌اند و در دوردست دماغه‌ای اخرایی با ستونی
-سنگی. در شب موج‌ها از پلانکتون‌های درخشان می‌درخشند.
+صحنه همهٔ جزیره را با نقشه و بلندی‌های واقعی نشان می‌دهد و از ساحل سرخ در کرانهٔ جنوبی آغاز می‌شود: شیبی از خاک سرخ بر
+فراز ماسهٔ صورتی، قلوه‌سنگ‌های تیره در لب آب، موج‌هایی که از خاک سرخ رنگ گرفته‌اند، صخره‌ای با رگه‌های نمک، تپه‌ای
+اخرایی و دماغه‌ای با ستونی سنگی. در شب موج‌ها از پلانکتون‌های درخشان می‌درخشند. می‌توان در همه‌جای جزیره راه رفت و پرواز کرد.
 
 ## The viewpoint and why
-Day: on the red slope about 8 m above the beach, looking north along the shore with the sea on the left
-(`V = { x: 26, z: 30, h: 2.5, yaw: -16, pitch: -12 }`, fov 46). It is the travel photo `refs2/x62.jpg` mirrored: that
-photo looks south along the same strand with the sea on the right; `x42` and `x45` show the same stretch. The view
-along the red beach was chosen in pass 1 and kept by every review because it holds the three things the island is
-known for in one frame: the red soil, the red surf and the coloured headland. The camera was raised onto the slope
-(pass 3, round 1) because from the strand the beach filled half the frame as a plain sheet.
-
-Phone (aspect < 0.8): the same spot turned 3° right and 2° further down so the headland, pinnacle and surf stay in
-frame. Night: the camera glides down onto the strand a few metres from the water (desktop `x 1, z 22, h 2.0,
-yaw -36, pitch -13`; phone `x -2.5, z 20, h 1.8, yaw -14, pitch -15`) so the glow is near and large.
+Day: on the red mound at the beach's western end, 23 m above the sea, looking east (bearing 95°) along the strand with the
+sea on the right, as the travel photo `refs2/x62.jpg` and n07 were taken; it holds the red soil, the red surf and the
+coloured hills in one frame (`DAY` in `hormuz-island.js`). Night: the camera glides down onto the strand by the water
+(`NIGHT`) so the glowing surf is near; the phone stands at the water's edge.
 
 ## How it is built
-All procedural: no image files; every texture is generated at start-up. Terrain is analytic (functions), not from
-an elevation dataset.
+All procedural: no image files. True metres; x = south, z = west (NOTES.md).
 
 | Part | File(s) | How |
 |---|---|---|
-| scene, light, night lamps | `src/scenes/hormuz-island.js` | Day and night viewpoints with the glide; sun/moon light aimed from the engine's disc; own tight glare; sky and haze colours; mainland coast, road, port, tower and boat lamps as one additive `Points` draw. |
-| lay of the land | `src/scenes/hormuz-island/coast.js` | Shoreline as a Catmull-Rom curve through hand-placed points read off the photos and the map; beach width, slope height, gullies, scree fans, beds, headland rise, knoll for the pinnacle. |
-| ground | `src/scenes/hormuz-island/land.js` | Polar grid centred on the camera; patched `MeshStandardMaterial`: sand, wet sand and swash film, footprints, cobble band, soil with pits and grit, salt crusts, beds, biplanar detail at 3 scales, plankton glow on the swash by night. |
-| sea | `src/scenes/hormuz-island/sea.js` | One plane, `ShaderMaterial`; distance offshore from a 512² texture baked from the coastline; red turbid plume, broken foam lines, whitewater, backwash, sun glints, moon path, plankton flashes. |
-| rocks | `src/scenes/hormuz-island/rocks.js` | Instanced displaced meshes seated in the ground: big blocks, bedrock ribs, mid stones, chips, basalt cobble spills, waterline cobbles, swash stones that glow by night, rock shelves at the headland, the pinnacle. |
-| people | `src/scenes/hormuz-island/people.js` | 15 day visitors, simple capsule figures with swinging limbs; hidden by night. Not yet from `src/lib/people.js`. |
-| textures | `src/scenes/hormuz-island/textures.js` | Tiling 512² RGBA noise sheet and its normal map. |
-| noise | `src/scenes/hormuz-island/noise.js` | Seeded 2D simplex noise and fractal sums. |
+| scene, light, cameras, night lamps | `src/scenes/hormuz-island.js` | the light comes from where the sun really stands; shadow map redrawn only when something changes; ground tiles follow the eye |
+| island data | `island-data.js`, made by `gen/make-island.py` | Copernicus elevations; OpenStreetMap coast, roads, outlines |
+| heights | `terrain.js` | elevations + coast distance, beach profiles, levelled roads, rock shelves, erosion and broken rock below 30 m |
+| colours and soils | `geology.js` | zones read off the satellite view and photos; rings round the dome |
+| ground | `land.js` | quadtree of tiles, 0.25 m near to 128 m far; per-pixel soil, salt crust, beds, beach, swash, sparkle |
+| sea | `sea.js` | one plane; distance offshore baked from the coast; red plume, breakers, foam, moon path, sparkle |
+| rocks | `rocks.js` | instanced fractured blocks, chips, cobbles, shelf and reef rocks |
+| pinnacle | `pinnacle.js` | the headland's tooth |
+| ships | `ships.js` | hulls at anchor on the horizon |
+| visitors | `people.js` | from `src/lib/people.js` |
+| site map | `sitemap.js`, made by `gen/make-sitemap.mjs` | the whole island, north up |
 
-Shadows: a static 4096² PCF map redrawn only when the light moves. Debug: `?debug=1` logs start-up times and exposes
-`window.__hormuz`; `?debug=1&cv=x,z,h,yaw,pitch` overrides the viewpoint.
+Debug: `?debug=1&cv=east,north,height,yaw,pitch` (yaw 0 = east, + right) moves the opening view; `window.__hormuz`.
 
 ## Day and night
-Day: a high sun (42°) behind and to the left of the camera lights the scene, so the sea reads deep blue with only
-scattered glints as in x62; the engine's sun disc stays up-left over the sea (the brief wants it in frame), so disc and
-light are deliberately apart. Night: the light swings to the moon, which lays a narrow broken path on the far water;
-plankton (sea sparkle) light the breaking crests, the swash edge, sparks stranded in wet sand and the waterline
-stones, in brief patchy flashes rather than a band; five boats show lamps; the mainland lights lie 11–20 km off along
-the horizon; visitors are hidden. No true night photo of the red beach was found; the night was judged from sunset
-photos, plankton photos from other Hormozgan shores, and the brief.
+Day: the real sun over the south sea lights the south-facing slopes. Night: the moon, ships' lamps, and sea sparkle that
+lights breaking crests, the swash edge and the waterline stones in torn, brief patches. Visitors go home at dusk.
 
 ## Eras
-`today` only (the scene file has no `eras`).
+`today` only.
 
 ## Known gaps
-- The near slope is still smoother and less blocky than x62's broken rubble; lying slabs read as flat plates up close.
-- The ochre headland has white bands that x62's olive-ochre hill lacks.
-- The sun disc stands over the sea while the light comes from behind, so there are few glints under the disc.
-- The night phone view shows the glow as a thinner band so the headland fits.
-- Beach cusps along the swash not done; not checked at device pixel ratio 1.
-- The last outside review (`reviews/2026-12-20-codex-codex.md`, after round 2) is not addressed yet: craggy headland
-  shoulders and a short rock tooth instead of a smooth post, dark rock clusters and a bedrock shelf in the shallows,
-  night glow at individual breaks, gritty mottled rock, finer mixed gravel, a diffusing plume, more room on the phone.
-- Terrain is analytic, not from an elevation dataset; plant and plankton species are not sourced with URLs (the
-  plankton research URLs were not recorded).
-- Header comments in `hormuz-island.js` and `coast.js` describe earlier passes; the pinnacle height is recorded as both
-  ~26 m and 34 m.
-- People are scene-local, not from `src/lib/people.js`.
-
-## Frame time
-Heavy round 2 (20 Dec 2026, build log `briefs/2026-12-20-progress.md`): 2560×1600 headless, min/median of 9×20 frames,
-on a machine shared with other workers: day 7.4 / 7.5 ms, night 6.8 / 6.9 ms; phone 3.8–5.5 ms; start-up 0.9–1.1 s.
-Above the ~6 ms budget; not re-measured on the reference machine (M3 Pro). About 1.05 M triangles after round 1.
+See the top entry of CHANGELOG.md ("Left").
 
 ## History of the place
 The island was known to the ancient Greeks as Organa and in the early Islamic period as Jarun; it took the name

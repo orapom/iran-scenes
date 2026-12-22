@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the whole island on its true ground, walkable
+- **Changed:** the scene was mirrored and invented: the red beach lies on the south coast and the photos look east along
+  it with the sea on the right (OpenStreetMap, Copernicus elevations; NOTES.md). Rebuilt: the whole island from the
+  elevations and OSM's coast and roads, drawn as tiles that refine round you; the geology's colours zone by zone; the true
+  view of x62 and n07 (beach, crag with salt, ochre hill, headland with its pinnacle, rock shelves and reefs); explore mode
+  over the whole island on foot and flying; the site map; visitors from the shared people library; ships at anchor; the
+  light from the real sun. The sea sparkle is torn into patches instead of bands. Shared: `src/explore.js` takes a land
+  given as a function (`terrain`).
+- **Reviewed by:** Codex: unavailable (usage limit); own comparison with x62, n07, n27, n20. The last Codex review
+  (`reviews/2026-12-20-codex-codex.md`) is taken up: craggy shoulders, rock tooth on the ridge, shelves and rocks in the
+  shallows, torn night glow, angular rock, feathered plume, more sea on the phone.
+- **Left:** the castle, town, harbour, Majara domes, mangrove and caves are on the map but not built; plants on the plains;
+  the single rocks of the Valley of the Statues; boulders beyond the red beach; the stalls on the red yard.
+
 ## 2026-12-22: place folder
 - **Changed:** places/hormuz-island/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

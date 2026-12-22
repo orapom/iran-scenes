@@ -21,6 +21,8 @@
 // Several floors (`levels`): each floor has these two grids of its own, made when it is first needed. A stair is given
 // in the ground of both floors it joins; where the floor underfoot ends and another goes on within a step, the walk
 // carries over to it.
+// A land too wide for a grid (`terrain`, a whole island) gives its ground as a function instead: `terrain: { height(x, z),
+// blocked(x, z, h) }`, true to the metre anywhere inside the bounds, no grid made; further `levels` may still have grids.
 // A move is allowed when the ground under the body's ring rises or falls by less than `step` and nothing blocks it;
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking.
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSide, NearestFilter, Color, Box3 } from 'three';
@@ -57,7 +59,7 @@ export function explorer(ctx, cfg) {
   // grid frame: the world turned by TURN about y (gx = x C - z S, gz = x S + z C); cell (i, j) covers
   // gx0 + i*cell .. + cell, gz0 + j*cell .. + cell
   // G is the grid of the floor underfoot (cur); a scene without `levels` has just the one
-  const LV = [{ id: cfg.levelId ?? 'g', ground: cfg.ground, solids: cfg.solids, posts: cfg.posts, bounds: cfg.bounds, cell: cfg.cell, G: null },
+  const LV = [{ id: cfg.levelId ?? 'g', ground: cfg.ground, solids: cfg.solids, posts: cfg.posts, bounds: cfg.bounds, cell: cfg.cell, terrain: cfg.terrain, G: null },
     ...(cfg.levels || []).map((l) => ({ bounds: cfg.bounds, cell: cfg.cell, ...l, G: null }))];
   const MANY = LV.length > 1;
   let G = null, cur = LV[0];
@@ -67,6 +69,7 @@ export function explorer(ctx, cfg) {
 
   function buildGrid() {
     const t0 = performance.now();
+    if (cur.terrain) { G = cur.G = { terrain: cur.terrain, B: cur.bounds, nx: 0, nz: 0, cell: 0, ms: 0, tris: 0, sig: signature(), checked: t0 }; return; }
     scene.updateMatrixWorld(true);
     const B = cur.bounds.map(([x, z]) => [x * C - z * S, x * S + z * C]);
     let cell = cur.cell ?? 0.125; const ground = groundOf(cur);
@@ -129,6 +132,7 @@ export function explorer(ctx, cfg) {
 
   // the solids: every triangle against the band above the ground under it
   function readSolids() {
+    if (G.terrain) { G.sig = signature(); G.checked = performance.now(); return; }
     const { nx, nz, cell, gx0, gz0 } = G;
     if (!G.H0) G.H0 = G.H.slice(); else G.H.set(G.H0);
     for (let k = 0; k < G.blk.length; k++) if (G.blk[k] === 1) G.blk[k] = 0;
@@ -195,10 +199,18 @@ export function explorer(ctx, cfg) {
 
   // ------------------------------------------------------------------ lookups (world x, z)
   const cellOf = (x, z) => { const i = Math.floor((x * C - z * S - G.gx0) / G.cell), j = Math.floor((x * S + z * C - G.gz0) / G.cell); return i < 0 || j < 0 || i >= G.nx || j >= G.nz ? -1 : j * G.nx + i; };
-  const hAt = (x, z) => { const q = cellOf(x, z); return q < 0 ? NaN : G.H[q]; };
+  const inB = (x, z) => { const B = G.B; let c = false; for (let a = 0, b = B.length - 1; a < B.length; b = a++) if ((B[a][1] > z) !== (B[b][1] > z) && x < B[b][0] + (B[a][0] - B[b][0]) * (z - B[b][1]) / (B[a][1] - B[b][1])) c = !c; return c; };
+  const hAt = (x, z) => { if (G.terrain) return inB(x, z) ? G.terrain.height(x, z) : NaN; const q = cellOf(x, z); return q < 0 ? NaN : G.H[q]; };
   const RING = Array.from({ length: 8 }, (_, k) => [Math.cos(k / 8 * TAU), Math.sin(k / 8 * TAU)]);
   // can the body stand at (x, z), coming from ground height `from`? (also: inside the bounds and not in a solid)
   function free(x, z, from) {
+    if (G.terrain) {
+      for (let k = -1; k < 8; k++) {
+        const sx = k < 0 ? x : x + RING[k][0] * R, sz = k < 0 ? z : z + RING[k][1] * R, hh = hAt(sx, sz);
+        if (Number.isNaN(hh) || Math.abs(hh - from) > STEP + (k < 0 ? 0 : R * 0.6) || G.terrain.blocked?.(sx, sz, hh)) return false;
+      }
+      return true;
+    }
     for (let k = -1; k < 8; k++) {
       const sx = k < 0 ? x : x + RING[k][0] * R, sz = k < 0 ? z : z + RING[k][1] * R, q = cellOf(sx, sz);
       if (q < 0 || G.blk[q]) return false;
@@ -222,6 +234,7 @@ export function explorer(ctx, cfg) {
   const on = (L, fn) => { const c = cur; use(L); const r = fn(); cur = c; G = c.G; return r; };   // ask another floor, stay on this one
   // could floor L have ground near (x, z) between heights y0 and y1? (so no grid is made before it is needed)
   function near(L, x, z, y0, y1) {
+    if (L.terrain) return true;
     if (!L.box) { scene.updateMatrixWorld(true); L.box = new Box3(); for (const o of groundOf(L)) L.box.expandByObject(o); }
     const b = L.box; return x > b.min.x - 1 && x < b.max.x + 1 && z > b.min.z - 1 && z < b.max.z + 1 && y1 > b.min.y && y0 < b.max.y;
   }
@@ -270,7 +283,7 @@ export function explorer(ctx, cfg) {
     look(y, p) { tYaw = yaw = y; tPitch = pitch = p; },
     goto,
     place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
-    heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
+    heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G && !G.terrain ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
     dispose,
   };
   const changed = () => { pad.classList.toggle('xp-fly', fly); if (api.onchange) api.onchange(api); };
@@ -453,7 +466,7 @@ export function explorer(ctx, cfg) {
     if (keys.has('KeyE') || keys.has('Space') || keys.has('PageUp')) u += 1; if (keys.has('KeyQ') || keys.has('KeyC') || keys.has('PageDown')) u -= 1;
     if (stick.on) { const m = Math.hypot(stick.dx, stick.dy), g = m < 0.12 ? 0 : (m - 0.12) / 0.88 / m; f -= stick.dy * g; s += stick.dx * g; }
     const l = Math.hypot(f, s); if (l > 1) { f /= l; s /= l; }
-    const speed = (fly ? 11 : 2.1) * (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
+    const speed = (fly ? cfg.fly?.speed ?? 11 : 2.1) * (run ? 2.6 : stick.on && Math.hypot(stick.dx, stick.dy) > 0.97 ? 1.7 : 1);
     fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw)); side.set(-fwd.z, 0, fwd.x);
     if (fly) { const cp = Math.cos(pitch); mv.set(fwd.x * cp * f, Math.sin(pitch) * f + u, fwd.z * cp * f).addScaledVector(side, s); }
     else mv.copy(fwd).multiplyScalar(f).addScaledVector(side, s);
@@ -466,8 +479,8 @@ export function explorer(ctx, cfg) {
       const lk = lift * (1 - Math.exp(-dt * 2.2)); lift -= lk;
       pos.addScaledVector(vel, dt).addScaledVector(pdir, pd); pos.y += lk;
       // inside the bounds, above the ground (and its walls), under the ceiling
-      const q0 = cellOf(pos.x, pos.z);
-      if (q0 < 0 || G.blk[q0] === 2) { pos.x -= vel.x * dt + pdir.x * pd; pos.z -= vel.z * dt + pdir.z * pd; vel.x = vel.z = 0; }
+      const q0 = G.terrain ? 0 : cellOf(pos.x, pos.z);
+      if (G.terrain ? !inB(pos.x, pos.z) : q0 < 0 || G.blk[q0] === 2) { pos.x -= vel.x * dt + pdir.x * pd; pos.z -= vel.z * dt + pdir.z * pd; vel.x = vel.z = 0; }
       if (MANY) { const L = levelBelow(pos.x, pos.z, pos.y - 0.8); if (L !== cur) { use(L); changed(); } }
       let g = -Infinity; for (let k = -1; k < 8; k++) { const hh = hAt(pos.x + (k < 0 ? 0 : RING[k][0] * 0.8), pos.z + (k < 0 ? 0 : RING[k][1] * 0.8)); if (hh > g) g = hh; }
       if (g > -Infinity && !(MANY && g > pos.y + 0.2)) { if (pos.y < g + 1.2) pos.y += (g + 1.2 - pos.y) * Math.min(1, dt * 10); floor = g; }

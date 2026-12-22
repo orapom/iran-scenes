@@ -4,13 +4,20 @@
 // out at the slope foot and sorted into a band along the waterline. Chips and grit of every colour on the aprons.
 // Each kind is a few displaced, smooth-shaded meshes (a sphere cut by soft planes, then worn by noise), instanced,
 // tilted to the ground and sunk into it, darkened at the foot where soil and grit are piled against it.
-import { CylinderGeometry, IcosahedronGeometry, InstancedMesh, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, Float32BufferAttribute } from 'three';
+import { Group, IcosahedronGeometry, InstancedMesh, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, Float32BufferAttribute } from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { simplex2, fbm2 } from './noise.js';
+import { SHELVES } from './terrain.js';
+import { detailTextures } from './textures.js';
 
 // a stone: a sphere cut by a few soft planes (beds and joints) into a slab, then worn by noise; aCav marks the
 // hollows and cracks (where salt crusts and dust lie)
-function stoneGeo(seed, detail, { cuts = 5, flatTop = true, worn = 0.12, crack = 0.05 } = {}) {
+export const meta = {
+  id: 'hormuz-island/rocks', name: { fa: 'سنگ‌ها و قلوه‌سنگ‌ها', en: 'Rocks, scree and cobbles' }, kind: 'prop', place: 'hormuz-island', made: 'code',
+  size: { w: 6.5, d: 3, h: 1.6 }, sources: ['places/hormuz-island/NOTES.md#rocks'], budget: { tris: 330000 },
+};
+
+export function stoneGeo(seed, detail, { cuts = 5, flatTop = true, worn = 0.12, crack = 0.05, facets = false } = {}) {
   const g = mergeVertices(new IcosahedronGeometry(1, detail).deleteAttribute('normal').deleteAttribute('uv'));
   const p = g.attributes.position, n = simplex2(seed), n2 = simplex2(seed + 5);
   let s = seed * 7919; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
@@ -37,12 +44,13 @@ function stoneGeo(seed, detail, { cuts = 5, flatTop = true, worn = 0.12, crack =
     cav[i] = Math.min(1, Math.max(0, -w / worn * 0.6 + ck / Math.max(1e-4, crack) * 0.8));
   }
   g.setAttribute('aCav', new Float32BufferAttribute(cav, 1));
+  if (facets) { const f = g.toNonIndexed(); f.computeVertexNormals(); f.computeBoundingSphere(); return f; }   // small broken stones: every face flat
   g.computeVertexNormals();                                                        // indexed: smooth shading
   g.computeBoundingSphere();
   return g;
 }
 
-function material(U, tex) {
+export function stoneMaterial(U, tex) {
   const m = new MeshStandardMaterial({ roughness: 0.9, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uNight = U.uNight; sh.uniforms.uGlow = U.uGlow; sh.uniforms.uTime = U.uTime; sh.uniforms.uDetail = U.uDetail;
@@ -92,10 +100,10 @@ function material(U, tex) {
         if (uGlow > 0.001 && vWp.y < 0.4) {
           float ph = uTime * 0.88 + vWp.z * 0.045 + texture2D(uDetail, vec2(-vWp.z * 0.004, 0.31)).a * 6.0;
           float wave = floor((ph - 1.5708) / 6.2832), tS = (ph - 1.5708 - wave * 6.2832) / 0.88;
-          float low = smoothstep(0.34, 0.08, vWp.y) * smoothstep(-0.4, 0.15, vFoot) * (1.0 - smoothstep(0.35, 0.8, vFoot));
-          float h = fract(sin(floor(vWp.x * 3.0) * 12.9898 + floor(vWp.z * 3.0) * 78.233 + wave * 3.1) * 43758.5);
+          float h = texture2D(uDetail, vec2(vWp.x + vWp.y, vWp.z) * 0.35 + wave * 0.31).r;
+          float low = smoothstep(0.2 + 0.12 * h, 0.0, vWp.y) * step(-0.05, vWp.y);
           float wash = exp(-max(0.0, tS - 0.8) / 0.9);
-          totalEmissiveRadiance += vec3(0.03, 0.32, 1.0) * uGlow * low * wash * step(0.45, h) * 0.8;
+          totalEmissiveRadiance += vec3(0.03, 0.32, 1.0) * uGlow * low * wash * smoothstep(0.42, 0.7, h) * 0.55;
           vec3 q = vWp * 26.0; vec3 cq = floor(q);
           float hs = fract(sin(dot(cq, vec3(127.1, 311.7, 74.7)) + wave * 5.3) * 43758.5);
           float dot1 = smoothstep(0.45, 0.1, length(fract(q) - 0.5));
@@ -107,179 +115,94 @@ function material(U, tex) {
   return m;
 }
 
-export function rocks(K, U, V, tex) {
-  const mat = material(U, tex);
-  const group = [];
-  const o = new Object3D(), c = new Color(), o2 = {}, up = new Vector3(0, 1, 0), nrm = new Vector3(), q = new Quaternion(), qy = new Quaternion();
-  const hex = (h) => new Color(h);
-  // the rock colours, measured off the photos (x62, n18, x16): iron-oxide red, crimson, maroon, purple-grey, ochre, grey
-  const RED = ['#9a3426', '#8a2c22', '#a8402c', '#7a2620'].map(hex), MAROON = ['#6a2a24', '#5c2a2a'].map(hex);
-  const PURPLE = ['#6a5258', '#5c4a50', '#7a6262'].map(hex), OCHRE = ['#b0683a', '#a8703e'].map(hex), GREY = ['#7a7470', '#5e5a58'].map(hex);
-  const BASALT = ['#56504c', '#4a4644', '#625a54', '#6e625a', '#3e3a38'].map(hex);
+export function rocks(K, paint, U, V, tex) {
+  const mat = stoneMaterial(U, tex), group = [];
+  const o = new Object3D(), c = new Color(), g0 = new Color(), o2 = {}, mt = [0, 0, 0, 0], up = new Vector3(0, 1, 0), nrm = new Vector3(), q = new Quaternion(), qy = new Quaternion();
+  const hex = (h) => new Color(h), BASALT = ['#5d5049', '#4a413c', '#6a5a50', '#7a665a', '#3e3834'].map(hex), DARK = ['#4a3c36', '#3e3430', '#5a4438', '#54403a'].map(hex);
+  const RED = ['#9c5c50', '#8c5044', '#a86a5a', '#7e4a42'].map(hex), PURPLE = ['#7a625e', '#675452', '#8c766e'].map(hex);
   let s = 99; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   const pick = (a) => a[Math.floor(r() * a.length)];
-  const rockCol = () => { const k = r(); return k < 0.42 ? pick(RED) : k < 0.62 ? pick(MAROON) : k < 0.86 ? pick(PURPLE) : k < 0.9 ? pick(OCHRE) : pick(GREY); };
-  const at = (s0, d) => { let x = 0; const z = -s0; for (let it = 0; it < 4; it++) x += d - K.dist(x, z); return x; };
-  const grad = (x, z) => { const e = 0.6; return [(K.land(x + e, z) - K.land(x - e, z)) / (2 * e), (K.land(x, z + e) - K.land(x, z - e)) / (2 * e)]; };
+  // the point d metres inland of the south shore's waterline at e metres east: scene [x, z]
+  const at = (e, d) => { let x = 60; for (let i = 0; i < 6; i++) x += Math.max(-60, Math.min(60, K.dist(x, -e) - d)); return [x, -e]; };
+  const grad = (x, z) => { const e = 0.6; return [(K.land(x + e, z, o2, 0.5) - K.land(x - e, z, o2, 0.5)) / (2 * e), (K.land(x, z + e, o2, 0.5) - K.land(x, z - e, o2, 0.5)) / (2 * e)]; };
+  // a rock takes after the ground it broke from: that colour, darker and greyer where it is fresh
+  const groundCol = (x, z, k) => { const y = K.land(x, z, o2); paint(o2, y, 0.75, g0, mt); return c.copy(g0).lerp(pick(r() < 0.55 ? RED : PURPLE), 0.35).multiplyScalar(k); };
 
   // place one instance: tilt it to the ground (partly), set it on the lowest point under it and sink it in
-  function seat(mesh, k, x, z, sx, sy, sz, sink, tiltK, tint) {
+  function seat(mesh, k, x, z, sx, sy, sz, sink, tiltK, tint, small, wade) {
     const [gx, gz] = grad(x, z);
-    nrm.set(-gx, 1, -gz).normalize();
-    q.setFromUnitVectors(up, nrm.lerp(up, 1 - tiltK).normalize());
-    qy.setFromAxisAngle(up, r() * 6.28);
-    o.quaternion.copy(q).multiply(qy);
-    const R = Math.max(sx, sz) * 0.8;
-    let yMin = K.land(x, z, o2);
-    for (let i = 0; i < 6; i++) { const a = i * 1.047; yMin = Math.min(yMin, K.land(x + Math.cos(a) * R, z + Math.sin(a) * R)); }
-    o.position.set(x, yMin + sy * (0.4 - sink * 0.9), z);                          // the base on the lowest ground under it, then sunk
+    nrm.set(-gx, 1, -gz).normalize(); q.setFromUnitVectors(up, nrm.lerp(up, 1 - tiltK).normalize());
+    qy.setFromAxisAngle(up, r() * 6.28); o.quaternion.copy(q).multiply(qy);
+    let y = K.land(x, z, o2);
+    if (!small) { const R = Math.max(sx, sz) * 0.8; for (let i = 0; i < 6; i++) { const a = i * 1.047; y = Math.min(y, K.land(x + Math.cos(a) * R, z + Math.sin(a) * R, o2)); } }
+    o.position.set(x, wade ? 0.05 * sy : y + sy * (0.4 - sink * 0.9), z);          // (wade: standing in the shallows, its foot under water)
     o.scale.set(sx, sy, sz); o.updateMatrix(); mesh.setMatrixAt(k, o.matrix); mesh.setColorAt(k, tint);
   }
-  function scatter(geo, N, place, { shadow = true } = {}) {
-    const mesh = new InstancedMesh(geo, mat, N);
-    let k = 0;
-    for (let tries = 0; tries < N * 30 && k < N; tries++) {
+  function scatter(geo, N, place, { shadow = true, solid = false } = {}) {
+    const mesh = new InstancedMesh(geo, mat, N); let k = 0;
+    for (let tries = 0; tries < N * 12 && k < N; tries++) {
       const p = place(); if (!p) continue;
       const near = Math.hypot(p.x - V.x, p.z - V.z);
       if ((near < 2.2 && p.size > 0.09) || near < 1.0 || (near < 12 && p.size > 0.2 + near * 0.06)) continue;          // keep our feet clear; no block fills the view
-      const fl = p.flat ?? 0.55;
-      seat(mesh, k, p.x, p.z, p.size * (0.85 + r() * 0.5), p.size * fl, p.size * (0.85 + r() * 0.5), p.sink ?? 0.35, p.tilt ?? 0.6, p.tint);
-      k++;
+      seat(mesh, k++, p.x, p.z, p.size * (0.85 + r() * 0.5), p.size * (p.flat ?? 0.55), p.size * (0.85 + r() * 0.5), p.sink ?? 0.35, p.tilt ?? 0.6, p.tint, p.size < 0.35, p.wade);
     }
-    mesh.count = k; mesh.castShadow = shadow; mesh.receiveShadow = true;
-    group.push(mesh);
-    return mesh;
+    mesh.count = k; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.userData.solid = solid; mesh.computeBoundingSphere(); group.push(mesh); return mesh;
   }
   const slope = (x, z) => Math.hypot(...grad(x, z));
+  const ahead = (R, w) => { const a = V.yaw * Math.PI / 180 + (r() - 0.5) * w; return [V.x + Math.sin(a) * R, V.z - Math.cos(a) * R]; };
 
-  // blocks: fewer, bigger, half buried on the slope and its aprons, a few rolled onto the upper beach
-  // fractured: many hard cuts (joints and beds) leave flat faces meeting at sharp, slightly chipped edges (n10)
-  const blockGeos = [stoneGeo(71, 3, { cuts: 10, worn: 0.035, crack: 0.08 }), stoneGeo(83, 3, { cuts: 9, worn: 0.04, crack: 0.07 }), stoneGeo(97, 3, { cuts: 11, worn: 0.03, crack: 0.09 })];
-  for (const geo of blockGeos) {
-    scatter(geo, 64, () => {
-      const s0 = -30 + Math.pow(r(), 1.4) * 420, bw = K.beachW(s0), roll = r();
-      const d = roll < 0.12 ? bw - 4 + r() * 5 : bw + Math.pow(r(), 1.2) * 28;
-      const x = at(s0, d), z = -s0;
-      if (slope(x, z) > 1.3) return null;
-      const size = roll < 0.12 ? 0.4 + Math.pow(r(), 2) * 0.7 : 0.6 + Math.pow(r(), 1.7) * 2.8;
-      c.copy(rockCol()).multiplyScalar(0.85 + r() * 0.3);
-      return { x, z, size, tint: c, flat: 0.5 + r() * 0.35, sink: 0.25 + r() * 0.15, tilt: 0.7 };
-    });
-  }
-  // ribs of bedrock breaking through the slope: long, low, dipping slabs, mostly maroon and purple-grey
-  const ribGeo = stoneGeo(131, 3, { cuts: 8, worn: 0.05, crack: 0.09 });
-  {
-    const mesh = new InstancedMesh(ribGeo, mat, 40); let k = 0;
-    for (let tries = 0; tries < 1200 && k < 40; tries++) {
-      const s0 = -20 + r() * 300, bw = K.beachW(s0), d = bw + 3 + r() * 34, x = at(s0, d), z = -s0;
-      if (Math.hypot(x - V.x, z - V.z) < 14 || slope(x, z) > 1.1) continue;
-      const L = 3 + r() * 7;
-      c.copy(r() < 0.5 ? pick(MAROON) : r() < 0.6 ? pick(PURPLE) : pick(RED)).multiplyScalar(0.8 + r() * 0.3);
-      seat(mesh, k++, x, z, L, 0.7 + r() * 1.3, L * (0.35 + r() * 0.25), 0.5, 0.85, c);
-    }
-    mesh.count = k; mesh.castShadow = mesh.receiveShadow = true; group.push(mesh);
-  }
-  // round us on the slope: stones small at our feet, a few half a metre or more further off
-  const midGeos = [stoneGeo(151, 2, { cuts: 9, worn: 0.04 }), stoneGeo(163, 2, { cuts: 10, worn: 0.03 })];
-  for (const geo of midGeos) {
-    scatter(geo, 220, () => {
-      const a = V.yaw * Math.PI / 180 + (r() - 0.5) * 2.2, R = 3 + Math.pow(r(), 1.2) * 50;
-      const x = V.x + Math.sin(a) * R, z = V.z - Math.cos(a) * R;
-      K.land(x, z, o2); if (o2.d < K.beachW(-z) - 1 || slope(x, z) > 1.0) return null;
-      c.copy(rockCol()).multiplyScalar(0.8 + r() * 0.3);
-      return { x, z, size: 0.1 + Math.pow(r(), 2.4) * 0.8 * Math.min(1, R / 10), tint: c, flat: 0.5 + r() * 0.3, sink: 0.4 };
-    });
-  }
-  // chips and grit on the aprons and the upper beach
-  const chipGeo = stoneGeo(113, 0, { worn: 0.15, crack: 0 });
-  scatter(chipGeo, 2400, () => {
-    const s0 = -25 + Math.pow(r(), 2.2) * 220, bw = K.beachW(s0);
-    const d = bw - 5 + r() * 26;
-    const x = at(s0, d), z = -s0;
-    c.copy(rockCol()).multiplyScalar(0.75 + r() * 0.35);
-    return { x, z, size: 0.04 + Math.pow(r(), 2.5) * 0.22, tint: c, sink: 0.3, flat: 0.6 };
-  }, { shadow: false });
-  // rubble over the whole slope round us: chips and stones of every colour, denser in the gullies' fans
-  scatter(chipGeo, 3200, () => {
-    const a = V.yaw * Math.PI / 180 + (r() - 0.5) * 2.4, R = 2.5 + Math.pow(r(), 1.5) * 70;
-    const x = V.x + Math.sin(a) * R, z = V.z - Math.cos(a) * R;
-    K.land(x, z, o2); if (o2.d < K.beachW(-z) - 2 || (o2.gully < 0.4 && r() < 0.35)) return null;
-    c.copy(rockCol()).multiplyScalar(0.7 + r() * 0.4);
-    return { x, z, size: 0.04 + Math.pow(r(), 2.2) * 0.3 * Math.min(1, 0.4 + R / 20), tint: c, sink: 0.35, flat: 0.6 };
-  }, { shadow: false });
-  // grit at our feet: a dense litter of chips, clods and pebbles a few cm across (x62 foreground, n10)
-  scatter(chipGeo, 2600, () => {
-    const a = V.yaw * Math.PI / 180 + (r() - 0.5) * 2.2, R = 1.1 + Math.pow(r(), 1.3) * 16;
-    const x = V.x + Math.sin(a) * R, z = V.z - Math.cos(a) * R;
-    K.land(x, z, o2); if (o2.d < K.beachW(-z) - 1) return null;
-    c.copy(r() < 0.75 ? pick(RED) : rockCol()).multiplyScalar(0.6 + r() * 0.5);
-    return { x, z, size: 0.04 + Math.pow(r(), 2.2) * 0.16, tint: c, sink: 0.15, flat: 0.65, tilt: 0.9 };
-  }, { shadow: false });
-  // basalt cobbles: clusters spilled out at the slope foot onto the beach (x62, the dark patch below the slope)
-  const cobGeo = stoneGeo(141, 1, { cuts: 3, flatTop: false, worn: 0.08, crack: 0 });
-  {
-    const C = []; for (let i = 0; i < 9; i++) C.push([-10 + Math.pow(r(), 1.3) * 260, r()]);
-    scatter(cobGeo, 700, () => {
-      const [cs, cr] = C[Math.floor(r() * C.length)], bw = K.beachW(cs);
-      const s0 = cs + (r() - 0.5) * (10 + cr * 14), d = bw - 2 - Math.pow(r(), 1.5) * (4 + cr * 6) + (r() - 0.5) * 3;
-      const x = at(s0, d), z = -s0;
-      c.copy(pick(BASALT)).lerp(pick(PURPLE), r() * 0.3).multiplyScalar(0.8 + r() * 0.4);
-      return { x, z, size: 0.06 + Math.pow(r(), 2.2) * 0.34, tint: c, sink: 0.4, flat: 0.5, tilt: 0.8 };
-    });
-  }
-  // the cobble band along the waterline: dark, wet, rounded, sorted by the waves
-  const cobSmall = stoneGeo(142, 0, { cuts: 3, flatTop: false, worn: 0.1, crack: 0 });
-  scatter(cobSmall, 4600, () => {
-    const s0 = -30 + Math.pow(r(), 1.8) * 260;
-    const d = 0.4 + Math.pow(r(), 0.9) * (5.6 + 1.6 * Math.sin(s0 * 0.05)) + 0.6 * Math.sin(s0 * 0.07);
-    const x = at(s0, d), z = -s0;
-    c.copy(pick(BASALT)).lerp(pick(RED), r() * 0.25).multiplyScalar(0.7 + r() * 0.5);
-    return { x, z, size: 0.04 + Math.pow(r(), 2.2) * 0.16, tint: c, sink: 0.45, flat: 0.6, tilt: 0.9 };
-  }, { shadow: false });
-  // stones at the waterline itself, in the swash (they light up by night)
-  scatter(cobGeo, 260, () => {
-    const s0 = -30 + Math.pow(r(), 1.6) * 160;
-    const d = -0.4 + Math.pow(r(), 1.2) * 2.2;
-    const x = at(s0, d), z = -s0;
-    c.copy(pick(BASALT)).lerp(pick(RED), r() * 0.4).multiplyScalar(0.8 + r() * 0.5);
-    return { x, z, size: 0.08 + Math.pow(r(), 2.4) * 0.3, tint: c, sink: 0.4, flat: 0.6 };
+  // blocks: fractured (many hard cuts: joints and beds leave flat faces meeting at sharp, chipped edges, n10), half
+  // buried on the slope over the beach, a few rolled down onto the sand
+  const blockGeos = [stoneGeo(71, 3, { cuts: 10, worn: 0.05, crack: 0.08 }), stoneGeo(83, 3, { cuts: 9, worn: 0.06, crack: 0.07 }), stoneGeo(97, 3, { cuts: 11, worn: 0.045, crack: 0.09 })];
+  for (const geo of blockGeos) scatter(geo, 74, () => {
+    const e = 66 + Math.pow(r(), 1.3) * 430, roll = r(), [x, z] = at(e, 0); K.land(x, z, o2);
+    const [X, Z] = at(e, roll < 0.14 ? 32 + r() * 8 : 38 + Math.pow(r(), 1.1) * 40); if (slope(X, Z) > 1.5) return null;
+    const size = roll < 0.14 ? 0.35 + r() * r() * 0.7 : 0.5 + Math.pow(r(), 1.9) * 2.4;
+    return { x: X, z: Z, size, tint: groundCol(X, Z, 0.62 + r() * 0.3), flat: 0.5 + r() * 0.35, sink: 0.3 + r() * 0.2, tilt: 0.7 };
+  }, { solid: true });
+  // round the viewpoint: stones small at our feet, some half a metre or more further off
+  const midGeos = [stoneGeo(151, 2, { cuts: 12, worn: 0.05, facets: true }), stoneGeo(163, 2, { cuts: 14, worn: 0.04, facets: true })];
+  for (const geo of midGeos) scatter(geo, 300, () => {
+    const R = 3 + Math.pow(r(), 1.2) * 60, [x, z] = ahead(R, 2.2); K.land(x, z, o2); if (o2.d < o2.bw - 3 || slope(x, z) > 1.4) return null;
+    return { x, z, size: 0.1 + Math.pow(r(), 2.4) * 0.75 * Math.min(1, R / 10), tint: groundCol(x, z, 0.62 + r() * 0.4), flat: 0.5 + r() * 0.3, sink: 0.4 };
   });
-  // shelves of dark rock at the headland's foot, running out into the surf and pinching the beach into pockets
-  // (x62: the dark flats under the ochre hill; n20: a platform and boulders standing in the shallows)
-  {
-    const N = 60, mesh = new InstancedMesh(ribGeo, mat, N); let k = 0;
-    const DARK = ['#4a3c36', '#3e3430', '#5a4438', '#54403a'].map(hex);
-    for (const [s0, n, reach] of [[520, 10, 22], [585, 14, 30], [650, 12, 26], [700, 12, 34], [745, 10, 24]]) {
-      for (let i = 0; i < n && k < N; i++) {
-        const t = r(), d = 6 - t * reach + (r() - 0.5) * 3, ss = s0 + (r() - 0.5) * (8 + 10 * t);
-        const x = at(ss, d), z = -ss, L = (2.5 + r() * 5) * (1 - 0.5 * t);
-        c.copy(pick(DARK)).lerp(pick(MAROON), r() * 0.4).multiplyScalar(0.8 + r() * 0.3);
-        seat(mesh, k++, x, z, L, 0.6 + r() * 1.1, L * (0.4 + r() * 0.3), 0.45, 0.3, c);
-      }
-    }
-    mesh.count = k; mesh.castShadow = mesh.receiveShadow = true; group.push(mesh);
-  }
-  // the lone pinnacle on the headland's seaward ridge (x62, x42): a column of dark rock ~26 m tall, a third as wide,
-  // fluted and jointed, swelling a little under a rounded cap
-  {
-    const g = mergeVertices(new CylinderGeometry(1, 1, 1, 18, 16, false).deleteAttribute('normal').deleteAttribute('uv'));
-    const p = g.attributes.position, n = simplex2(707), cav = new Float32Array(p.count);
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i) + 0.5, z = p.getZ(i), a = Math.atan2(z, x);
-      const prof = 0.78 + 0.22 * Math.sin(y * 2.6 + 0.4) - 0.1 * y + 0.25 * Math.max(0, 0.25 - y) * 4;      // wider foot, a waist, a swelling head
-      const flute = 1 + 0.12 * fbm2(n, a * 2.2, y * 3.0, 3) - 0.06 * Math.abs(Math.sin(a * 3.0));
-      let R = prof * flute, yy = y;
-      if (y > 0.92) { const t = (y - 0.92) / 0.08; R *= Math.sqrt(Math.max(0, 1 - t * t)); }               // rounded cap
-      p.setXYZ(i, x * R, yy - 0.5, z * R); cav[i] = Math.max(0, 1 - flute) * 4;
-    }
-    g.setAttribute('aCav', new Float32BufferAttribute(cav, 1)); g.computeVertexNormals();
-    const mesh = new InstancedMesh(g, mat, 1);
-    const S = K.SPIRE; let best = -1e9, x = 0, z = -S.s;
-    for (let d = 22; d < 30; d += 2) { const xx = at(S.s, d), yy = K.land(xx, z); if (yy > best) { best = yy; x = xx; } }   // on the ridge crest
-    let y = 1e9; for (let i = 0; i < 8; i++) { const a = i * 0.785; y = Math.min(y, K.land(x + Math.cos(a) * 4, z + Math.sin(a) * 4)); }
-    o.position.set(x, y + 13, z); o.rotation.set(0.04, 0.6, -0.05); o.scale.set(4.6, 34, 4.0); o.updateMatrix();
-    mesh.setMatrixAt(0, o.matrix); mesh.setColorAt(0, new Color('#5e4a40'));
-    mesh.castShadow = mesh.receiveShadow = true; group.push(mesh);
-  }
+  // rubble, chips and clods over the slope: denser near us (x62's foreground)
+  const chip = stoneGeo(113, 1, { cuts: 9, worn: 0.18, crack: 0, facets: true });
+  scatter(chip, 5200, () => {
+    const R = 1.1 + Math.pow(r(), 1.6) * 80, [x, z] = ahead(R, 2.3); K.land(x, z, o2); if (o2.d < o2.bw - 5) return null;
+    return { x, z, size: (0.03 + Math.pow(r(), 2.4) * 0.24) * Math.min(1, 0.45 + R / 25), tint: groundCol(x, z, 0.6 + r() * 0.55), sink: 0.3, flat: 0.62, tilt: 0.85 };
+  }, { shadow: false });
+  // dark boulders and cobbles spilled out at the slope's foot onto the sand (x62, below the slope)
+  const cob = stoneGeo(141, 1, { cuts: 4, flatTop: false, worn: 0.1, crack: 0 }), SP = [[104, 34, 9], [118, 36, 12], [135, 35, 8], [160, 38, 10], [205, 37, 9], [260, 36, 8], [330, 37, 9]];
+  scatter(cob, 620, () => {
+    const [ce, cd, w] = SP[Math.floor(Math.pow(r(), 1.4) * SP.length)], [x, z] = at(ce + (r() + r() - 1) * w, cd + (r() + r() - 1) * 6);
+    return { x, z, size: 0.07 + Math.pow(r(), 2.4) * 0.6, tint: c.copy(pick(BASALT)).lerp(pick(PURPLE), r() * 0.4).multiplyScalar(0.7 + r() * 0.4), sink: 0.4, flat: 0.6, tilt: 0.8 };
+  });
+  // the cobble band along the waterline: dark, wet, rounded, sorted by the waves
+  const small = stoneGeo(142, 1, { cuts: 3, flatTop: false, worn: 0.1, crack: 0 });
+  scatter(small, 5600, () => {
+    const e = 46 + Math.pow(r(), 1.7) * 330, [x, z] = at(e, 0.6 + Math.pow(r(), 0.85) * (9 - 3.5 * Math.min(1, e / 380)) + 0.8 * Math.sin(e * 0.07));
+    return { x, z, size: 0.04 + Math.pow(r(), 2.6) * 0.2, tint: c.copy(pick(BASALT)).lerp(pick(RED), r() * 0.3).multiplyScalar(0.6 + r() * 0.55), sink: 0.45, flat: 0.6, tilt: 0.9 };
+  }, { shadow: false });
+  // stones in the swash itself (they light up by night)
+  scatter(cob, 300, () => { const e = 40 + Math.pow(r(), 1.4) * 200, [x, z] = at(e, -1.2 + Math.pow(r(), 1.2) * 3); return { x, z, size: 0.08 + Math.pow(r(), 2.4) * 0.36, tint: c.copy(pick(BASALT)).lerp(pick(RED), r() * 0.4).multiplyScalar(0.65 + r() * 0.4), sink: 0.4, flat: 0.6 }; });
+  // the black rock shelves and the reefs off the beach: jagged blocks standing out of the water (n17, n27, n20)
+  const REEF = [[330, -118, 7, 9], [345, -122, 4, 5], [200, -112, 5, 6], [118, -96, 12, 16], [150, -92, 10, 8], [-10, -86, 16, 14]];
+  scatter(stoneGeo(59, 3, { cuts: 12, flatTop: false, worn: 0.12, crack: 0.12 }), 230, () => {
+    const u = r(); let e, n, size;
+    if (u < 0.75) { const h = SHELVES[Math.floor(r() * SHELVES.length)], a = r() * 6.28, t = Math.sqrt(r()) * 1.05, x = Math.cos(a) * h[2] * t, y = Math.sin(a) * h[3] * t; e = h[0] + x * Math.cos(h[4]) - y * Math.sin(h[4]); n = h[1] + x * Math.sin(h[4]) + y * Math.cos(h[4]); size = 0.5 + Math.pow(r(), 1.8) * 2; }
+    else { const h = REEF[Math.floor(r() * REEF.length)]; e = h[0] + (r() + r() - 1) * h[2] * 1.4; n = h[1] + (r() + r() - 1) * 7; size = 0.6 + r() * r() * 1.8; }
+    const y = K.land(-n, -e, o2); if (y < -3.2) return null; const wade = y < -0.3; if (wade) size = Math.max(size, 0.7 - y * 0.8);
+    return { x: -n, z: -e, size, tint: c.copy(pick(DARK)).lerp(pick(PURPLE), r() * 0.35).multiplyScalar(0.7 + r() * 0.35), flat: wade ? 0.55 + r() * 0.45 : 0.6 + r() * 0.4, sink: 0.3, tilt: wade ? 0 : 0.4, wade };
+  }, { solid: true });
   return group;
+}
+
+// on its own (the part viewer): a block, a slab, a cobble and a chip side by side
+export function build() {
+  const g = new Group(), tex = detailTextures(), mat = stoneMaterial({ uNight: { value: 0 }, uGlow: { value: 0 }, uTime: { value: 0 }, uDetail: { value: tex.detail } }, tex), o = new Object3D();
+  [[stoneGeo(71, 3, { cuts: 10, worn: 0.05, crack: 0.08 }), -2.4, 1.2, '#9c5c50'], [stoneGeo(151, 2, { cuts: 12, worn: 0.05, facets: true }), 0.2, 0.7, '#7a625e'], [stoneGeo(141, 1, { cuts: 4, flatTop: false, worn: 0.1, crack: 0 }), 1.8, 0.45, '#5d5049']].forEach(([geo, x, s, c]) => {
+    const m = new InstancedMesh(geo, mat, 1); o.position.set(x, s * 0.4, 0); o.scale.set(s, s * 0.8, s); o.updateMatrix(); m.setMatrixAt(0, o.matrix); m.setColorAt(0, new Color(c)); g.add(m);
+  });
+  return g;
 }

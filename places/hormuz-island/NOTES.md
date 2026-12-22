@@ -1,34 +1,54 @@
 # Notes: measured facts and proportions
 
-Each fact with its source. Inscriptions: none in this scene. "Build log" files are in `briefs/`; photo names (x62,
-n18 …) are the files in `refs/` listed in SOURCES.md. Most landform values are estimates read off photos, not surveys.
+Each fact with its source. Inscriptions: none in this scene. Photo names (x62, n07 …) are the files in `refs/` listed in
+SOURCES.md. Grades: A published or surveyed, B from a map or satellite view, C read off photos, D estimate.
 
-| Fact | Value | Source |
+## Terrain
+Scene frame: true metres; x = south, z = west, so the scene's −z axis looks due east (`north: 90` in the site map); the
+origin is 27.0342 N 56.4632 E on the red beach; y = metres above the sea.
+
+| Fact | Value | Grade, source |
 |---|---|---|
-| Map pin | 27.068 N, 56.4642 E | `src/places.js` |
-| Rock age | Hormuz Series salt and coloured rocks, Ediacaran to Early Cambrian, about 560 million years; the salt dome rose much later | `src/places.js` (age note) |
-| Island area | about 42 km² | https://en.wikipedia.org/wiki/Hormuz_Island |
-| Population | about 6,000 | https://en.wikipedia.org/wiki/Hormuz_Island (infobox) |
-| Elevation given in infobox | 186 m | https://en.wikipedia.org/wiki/Hormuz_Island (infobox) |
-| Day viewpoint | x 26, z 30, eye 2.5 m, yaw −16°, pitch −12°, fov 46; about 8 m above the beach | `src/scenes/hormuz-island.js` (`V`, camera); height: build log 2026-12-20 (`2026-12-20-progress-r1.md`) |
-| Night viewpoints | desktop (1, 22, 2.0, −36°, −13°); phone (−2.5, 20, 1.8, −14°, −15°) | `src/scenes/hormuz-island.js` (`NV`); chosen for the glow, not from a photo |
-| Phone offset | 3° right, 2° further down from the day view | `docs/scenes/hormuz-island.md` |
-| Sun | disc at NDC [−0.62, 0.72]; day light elevation 42°, azimuth offset −1.85 rad from the disc | `src/scenes/hormuz-island.js` (`SUN_NDC`, `aimSun`); an artistic choice to match x62's sun-behind light |
-| Beach width | about 20 m below the camera, narrowing to a strip under the headland | build log 2026-12-20 (r1), estimated from photos; `coast.js` `beachW` |
-| Slope height | about 11 m base near the camera; headland rising about 80 m between s 350 and 600 m | `coast.js` `cliffH`; build log 2026-12-20 (round 2: cliff base 16 → 11 m) |
-| Gullies | main every 25–40 m, minor about 10 m | `coast.js`; build log 2026-12-20 (r1), estimated from photos |
-| Bed steps on the upper face | 3.0–4.2 m apart (pass 2: 2.6–3.8 m) | `coast.js`; build log 2026-12-15 (pass 2) |
-| Pinnacle height | about 26 m (rocks.js comment) or 34 m (round 1 log); the two disagree | `rocks.js`; build log 2026-12-20 (r1) |
-| Frame proportions in x45 | horizon 43 % from the top; slope crest about 20 % of frame above the horizon; headland 5–8 % | build log 2026-12-15 (pass 2): measured from photo x45 |
-| Photo colours (x45) | dry beach #c0603f; surf #b04a4a fading to teal #4aa3a0 within about 30 m; deep water #3d8a9a; shingle band 3–6 % of beach width | build log 2026-12-15 (pass 2): measured from photo x45 |
-| Sea colours in the scene | deep #174a80, shelf #256a90, surf #b0503c (salmon-red, from x42) | `sea.js`; build log 2026-12-20 (round 2), tuned by eye |
-| Land palette | sand #dc9e86, pale #e8bea6, crimson #9c2228, maroon #561c20, violet #5a434b, salt #ddd8ce, ochre #c27238 | `land.js` `C`; "measured off the photos (x62, n18, x16)" per the comment in `rocks.js` |
-| Sky and haze | sky #3d7bc6 / #7aaad8 / #c4d6e2, haze #cfdbe4; fog density 0.00072 by day, 0.0014 by night | `src/scenes/hormuz-island.js` |
-| Swash | waves about every 7 s; run-up up to about 3.5 m | `land.js` `swash()`; period judged by eye |
-| Red plume and surf zone | plume edge 10–40 m offshore; breaking zone out to about 30 m with 2–3 foam lines | build log 2026-12-20 (r1), estimated from x42 and x62 |
-| Cobble band at the waterline | 7–10 m wide | build log 2026-12-20 (round 2), estimated from x62 |
-| Rock counts | 138 big blocks 0.6–3.4 m; bedrock ribs 14 → 40; 180 + 440 mid stones; 700 basalt cobbles in 9 spills; 3600 waterline cobbles; 260 swash stones; about 3200 + 2600 chips and clods | build logs 2026-12-15 (pass 4) and 2026-12-20 (r1, round 2); code may differ slightly |
-| People | 15 figures, 1.6–1.8 m tall | `people.js`; build log 2026-12-20 (r1) |
-| Night lamps | mainland lamps 11–20 km off; 5 boats 0.26–2.1 km off; camera far plane 25 km | `src/scenes/hormuz-island.js` `lamps()`; distances are rough geography |
-| Plankton glow | flash about 0.1 s per cell; a broken wave glows about 1 s then sparks; decay τ 0.6 s and 1.4 s; sparks linger 0.8–3.3 s on stones; electric blue, about 470–480 nm | build logs 2026-12-15 (pass 3, pass 4), from news, astronomy and science sites whose URLs were not recorded; not checked against a photo from Hormuz |
-| Shadow map | 4096², shadow camera ±380 m | `src/scenes/hormuz-island.js` |
+| Where the red beach is | on the island's SOUTH coast; the beach runs 510 m from east −25 to 484, facing south | B, OpenStreetMap coast ways 642162611, 642162612, beach outline 642162613, point "Red Beach" 27.0342 N 56.4636 E |
+| Which way the classic photos look | east along the beach, sea on the right (x62, x42, n07, n10); x16 and n06 look west, sea on the left | B, the photos set against the map and the elevations. Passes before 22 Dec 2026 had the beach on a west coast, seen northward and mirrored: wrong |
+| Heights | highest cell 197 m at 27.0436 N 56.4458 E; the dome's middle ~120–190 m | A, Copernicus DEM GLO-30. The encyclopaedia's 186 m is lower |
+| Red yard above the beach | ~20 m above the sea, 100 × 35 m | A/B, DEM; outline OSM way 1395060262 |
+| Maroon crag over the beach | ~48 m, east 300, north 45 | A, DEM |
+| Ochre hill | ~55–62 m, east 600–720 | A, DEM |
+| Eastern headland | up to 66 m, east 1050–1250 | A, DEM |
+| Beach width | 38 m in the middle, narrowing to 24 m at its east end; the white valley's beach 27 m | B, OSM outlines |
+| Ring road | 8.4 m wide where asphalt | D |
+| Relief finer than 30 m | generated: gullies 40 m and 17 m apart, soft lumps, blocks 27, 11, 4 and 1.5 m across in the hard crags | C/D, n07, n10, x62 |
+
+## Geology
+Zones (centre, size, colour) are listed in `geology.js` (`Z`), read off the satellite view and the photos: B/C.
+Red-brown core ~1.2 km in radius round 27.068 N 56.457 E, rings of maroon, ochre and brown to ~2.6 km; cream marl cliffs on
+the south-west coast; white gypsum and salt at the white valley (east 700–1000), the "snowy mountains", and a dozen
+smaller domes; tan plains with scrub in the north. Rock age: Hormuz Series, about 560 million years (`src/places.js`).
+
+## Ground
+Mean colours of patches of the photos (sRGB): x62 slope #955f54, #976257; bright red mound #b25a50; crag #663d3f; ochre hill
+#96735d; pink salt #a37a75; sand #c49a7f, #cb9d83; cobble band #877774; surf #8f8598; sea #55839d, far #4c8aa7; n07 slope
+#865f59, purple rock #805d57, sand #917669, grey gravel at the slope's foot #626266. The scene's frame, same patches after
+this pass: slope #895747 before the greying (then turned duller), sand #a48877, sea #7a96a8.
+
+## Sea
+Red water only off the red beach (east −260 to 1150), strongest to 10–40 m out (x42, n27); elsewhere green shallows over
+sand. Waves about every 7 s, run-up to ~3.5 m (D). Plankton glow: flash ~0.1 s a cell, a broken wave glows ~1 s, sparks
+linger 1–3 s, blue ~470–480 nm (build logs of 15 Dec 2026; URLs not recorded then).
+
+## Rocks
+Dark shelves run into the water at the beach's west end (n17, n27) and under the ochre hill (x62): B, positions in `SHELVES`,
+`terrain.js`. Boulders in the shallows off the beach: n20, n27. Cobble band at the waterline ~9 m wide by the shelf, ~5 m at
+the far end (x62). Counts: 222 blocks, 600 stones, 5200 chips, 5600 cobbles.
+
+## Pinnacle
+On the last headland's ridge, east 1128, north −34 (from its bearing in x62 and n07 against the terrain); 21 m tall from its
+angle in x62 (~1.2° at 1.07 km), C.
+
+## Ships
+Tankers and carriers at anchor are seen on the horizon in x16 and n17; nine hulls of 180–330 m at 7–14 km, placed freely (D).
+
+## Night
+No true night photo of the red beach was found. The mainland's lights are behind the island from here; what is lit in the
+view is the ships, small boats, the moon and the sea sparkle.

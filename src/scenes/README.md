@@ -112,6 +112,10 @@ return { camera, flock, update, applyColors,
   entering (default: the one under the set view's camera). Flying down lands on the floor below the eye;
   `view.explore.level` is the floor underfoot, `goto(pos, yaw, pitch, 'roof')` goes to a floor by id (else the one
   nearest below pos's height; no height: the first).
+- **Terrain** (`terrain`, 22 Dec 2026): a land too wide for one grid (a whole island) gives its ground as a function:
+  `terrain: { height: (x, z) => y, blocked: (x, z, h) => bool }` in place of `ground` and `solids`, with `bounds`; no grid is
+  made. `levels` may still add gridded floors (a fort's rooms). `fly.speed` (m/s, default 11) suits the size of the place.
+  `hormuz-island` is the example.
 - **Bounds**: cells outside the polygon count as blocked; flying stays inside them, above the ground, under `fly.maxY`.
 - The grid is built on the first enter (Persepolis: 1600 × 1744 cells, 0.15–0.4 s); nothing is added to start-up.
 - Controls (from `src/explore.js`): drag to look; W A S D or the arrows to walk, Shift faster; wheel, + and − forward
