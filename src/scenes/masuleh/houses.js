@@ -19,7 +19,7 @@ const GREY = ['#b7ab86', '#aaa082', '#c3b68e', '#a39a80', '#bcae84', '#b0a68a', 
 for (const c of OCHRE) { const l = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; for (let i = 0; i < 3; i++) c[i] = (c[i] + (l - c[i]) * 0.12) * 1.07; }
 OCHRE.push(...GREY.slice(0, 3));
 // the whole town is daubed from the same hill: every tone keeps close to one ochre
-{ const m = hex('#bda57c'); for (const c of OCHRE) for (let i = 0; i < 3; i++) c[i] += (m[i] - c[i]) * 0.5; }
+{ const m = hex('#bba482'); for (const c of OCHRE) for (let i = 0; i < 3; i++) c[i] += (m[i] - c[i]) * 0.5; }
 const STONEWALL = hex('#9a9184');
 const WOOD = hex('#5a4330'), WOODD = hex('#3a2c20'), WOODG = hex('#6e6253');
 const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
@@ -144,8 +144,8 @@ export function houseKit(env) {
   }
 
   // ------------------------------------------------------------ the openings of one storey of one face
-  const UPPER = ['small', 'small', 'small', 'pair', 'band', 'band', 'loggia', 'balcony', 'arch', 'timber', 'blank', 'pair', 'small', 'pair'];
-  const GROUND = ['door', 'door', 'small', 'grille', 'blank', 'pair', 'dooropen'];
+  const UPPER = ['row', 'row', 'row', 'row', 'row', 'row', 'pair', 'band', 'band', 'loggia', 'loggia', 'balcony', 'balcony', 'arch', 'timber', 'small'];
+  const GROUND = ['door', 'door', 'doorrow', 'doorrow', 'grille', 'small', 'dooropen'];
   const winCell = () => H.cream && r() < 0.6 ? CELL.blue : pick([CELL.small, CELL.small, CELL.sash, CELL.lattice, CELL.shut, CELL.grille, CELL.sash, CELL.small, CELL.sash, r() < 0.3 ? CELL.blue : CELL.small]);
   const litOne = () => (H.lit && r() < 0.5 ? 1 : 0);
   function storeyHoles(type, len, ys0, ys1, out) {
@@ -157,6 +157,11 @@ export function houseKit(env) {
     } else if (type === 'small') {
       const n = 1 + Math.floor(r() * Math.min(4, len / 1.6)), seg = len / n;
       for (let k = 0; k < n; k++) { const w = R(0.5, 0.95), u = k * seg + R(0.35, Math.max(0.4, seg - w - 0.35)), y = ys0 + R(0.7, 1.35); add({ kind: 'win', u0: u, u1: u + w, y0: y, y1: Math.min(y + R(0.6, 1.3), ys1 - 0.35), d: R(0.25, 0.4), cell: winCell(), lit: litOne(), seed: r() }); }
+    } else if (type === 'row' || type === 'doorrow') {
+      // a row of tall timber windows, evenly set but not quite: the commonest front of the town (page192, flickr036)
+      let a = 0; if (type === 'doorrow') { const w = R(1.0, 1.25), left = r() < 0.5, u = left ? R(0.45, 0.9) : len - w - R(0.45, 0.9); add({ kind: 'door', u0: u, u1: u + w, y0: ys0 + 0.02, y1: ys0 + Math.min(2.15, span - 0.3), d: 0.24, cell: CELL.door, lit: 0, seed: r(), step: true }); }
+      const w = R(0.68, 0.95), h = Math.min(type === 'row' ? R(1.35, 1.75) : R(0.9, 1.3), span - 0.95), n = Math.max(1, Math.min(6, Math.floor((len - 0.6) / R(1.65, 2.3)))), seg = len / n, y = ys1 - R(0.42, 0.55) - h, cell = H.cream ? pick([CELL.blue, CELL.sash]) : pick([CELL.sash, CELL.sash, CELL.orsi, CELL.lattice, CELL.small]);
+      for (; a < n; a++) { const u = (a + 0.5) * seg - w / 2 + R(-0.12, 0.12); add({ kind: 'win', u0: u, u1: u + w, y0: y, y1: y + h, d: R(0.2, 0.32), cell: r() < 0.12 ? CELL.dark : cell, lit: litOne(), seed: r() }); }
     } else if (type === 'pair') {
       const w = R(0.75, 1.05), h = Math.min(R(1.1, 1.5), span - 1.0), c = len / 2 + R(-0.18, 0.18) * len, g = R(0.5, 1.6), y = ys0 + R(0.75, 0.95), cell = H.cream ? CELL.blue : pick([CELL.sash, CELL.lattice, CELL.orsi, CELL.sash, CELL.small]), lit = litOne(), seed = r();
       add({ kind: 'win', u0: c - g / 2 - w, u1: c - g / 2, y0: y, y1: y + h, d: 0.26, cell, lit, seed }); add({ kind: 'win', u0: c + g / 2, u1: c + g / 2 + w, y0: y, y1: y + h, d: 0.26, cell, lit, seed });
@@ -364,15 +369,16 @@ export function houseKit(env) {
     const O = new Vector3(xc, yb, z0);
     for (const G of [walls, roofs, wins]) G.setFrame(O, Rv, Uv, Fv);
     const kp = r();
-    H = { tint: mul(opts.tint || (kp < 0.08 ? pick(CREAM) : pick(OCHRE)), R(0.8, 1.1)), seed: r(), lit: r() < 0.55, cream: kp < 0.07, ruin: !!opts.ruin, metal: !!opts.metal, back: p.T - yb };
+    H = { tint: mul(opts.tint || (kp < 0.12 ? pick(CREAM) : pick(OCHRE)), R(0.8, 1.1)), seed: !opts.shop && kp > 0.93 ? 2.2 : r(), lit: r() < 0.55, cream: kp < 0.07, ruin: !!opts.ruin, metal: !!opts.metal, back: p.T - yb };
     const FL = p.FL, hw = w / 2, T = floors - 1;
     const st = (a, b) => { const s = []; for (let f = a; f <= b; f++) s.push([f === 0 ? 0 : PL + f * FL, PL + (f + 1) * FL, f === 0]); return s; };
     const facade = (n, ground0, side) => {
       const out = [];
       for (let k = 0; k < n; k++) {
         let t;
-        if (k === 0 && ground0) t = opts.shop ? 'shop' : side ? pick(['blank', 'blank', 'small']) : pick(GROUND);
-        else if (side) t = r() < 0.6 ? pick(['blank', 'small', 'small', 'pair']) : pick(UPPER);
+        if (k === 0 && ground0) t = opts.shop ? 'shop' : opts.gallery ? 'row' : side ? pick(['blank', 'blank', 'small']) : pick(GROUND);
+        else if (opts.gallery) t = side ? 'small' : pick(['balcony', 'timber', 'loggia', 'balcony']);
+        else if (side) t = r() < 0.6 ? pick(['blank', 'small', 'row', 'pair']) : pick(UPPER);
         else { do t = pick(UPPER); while (t === lastType && r() < 0.85); lastType = t; }
         out.push(t);
       }

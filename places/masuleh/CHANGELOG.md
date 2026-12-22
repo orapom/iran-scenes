@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: truer fronts
+- **Changed:** rows of tall timber windows on most storeys, more loggias and balconies, some bare stone and white fronts,
+  timber galleries over the bazaar's shops; less yellow walls and sunlight; softer edges between grass and forest on the slope;
+  more lamps on the house corners along the lanes.
+- **Reviewed by:** Codex: unavailable (usage limit); own list of ten differences against `page192`, `flickr042`, `flickr062`.
+- **Left:** stone terrace walls between the houses, far crowns still round, the tall herbs of the foreground, the river
+  hardly seen; and the list of the entry below.
+
 ## 2026-12-22: the whole town on its true plan, walkable, with its site map
 - **Added:** the town rebuilt from a traced plan (263 houses, the bazaar's three tiers, shrine, hotel, yards) on SRTM
   elevation, with OpenStreetMap's lanes, stairs, roads, river and bridges; roofs level with the lane behind; the classic

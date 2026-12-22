@@ -113,7 +113,7 @@ export default {
       applyColors(col, night) {
         const { hemi, back, key } = ctx.lights, L = MathUtils.lerp;
         hemi.intensity = L(1.75, 1.3, night);
-        key.position.copy(KEY).multiplyScalar(300); key.intensity = L(3.5, 0.16, night); key.color.set(0xfff0dc).lerp(tmpC.set(0x9fb4d8), night);
+        key.position.copy(KEY).multiplyScalar(300); key.intensity = L(3.5, 0.16, night); key.color.set(0xfff7ec).lerp(tmpC.set(0x9fb4d8), night);
         back.intensity = 0.5;
         mist.U.uMistCol.value.copy(col.sky3).lerp(tmpC.set(0xffffff), 0.45 * (1 - night)).lerp(nightMist, night * 0.55);
         woods.mat.color.setRGB(1.2, 1.28, 1.15).lerp(tmpC.setRGB(0.75, 1.1, 1.35), night); woods.leafMat.color.copy(woods.mat.color);
@@ -121,8 +121,8 @@ export default {
         woods3.leafMat.color.setRGB(1.08, 1.12, 1.0).lerp(tmpC.setRGB(0.7, 1.0, 1.25), night);
         shr.glaze.emissive.setRGB(0.05, 0.6, 0.2).multiplyScalar(night * 0.42); shr.plast.emissive.setRGB(0.12, 0.42, 0.06).multiplyScalar(night * 0.3); shr.lantern.emissiveIntensity = night * 1.7;
         lights.smoke.uniforms.uCol.value.copy(mist.U.uMistCol.value); lights.smoke.uniforms.uOp.value = L(0.32, 0.14, night);
-        mats.wall.color.setRGB(1.24, 1.17, 1.05).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night); mats.roof.color.setRGB(1.16, 1.16, 1.16).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night);
-        terrainMat.color.setRGB(1.12, 1.16, 1.12).lerp(tmpC.setRGB(0.6, 0.78, 1.15), night);
+        mats.wall.color.setRGB(1.2, 1.17, 1.11).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night); mats.roof.color.setRGB(1.16, 1.16, 1.16).lerp(tmpC.setRGB(0.5, 0.6, 0.95), night);
+        terrainMat.color.setRGB(1.1, 1.15, 1.18).lerp(tmpC.setRGB(0.6, 0.78, 1.15), night);
         folk.applyColors(col, night);
         riv.mat.color.copy(col.sky2).lerp(tmpC.set(0x4d5853), 0.6); riv.night.value = night;
         farMat.color.setRGB(0.9, 0.95, 1.0).multiplyScalar(L(1, 0.16, night));

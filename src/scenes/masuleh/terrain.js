@@ -17,7 +17,7 @@ export function terrainMesh(G, T, P, mat) {
   }
   const c = new Color(), wood = new Float32Array(N);
   for (let k = 0; k < N; k++) {
-    const x = pos[k * 3], z = pos[k * 3 + 2], n = -z, ny = nor[k * 3 + 1], w = wood[k] = G.wood(x, n), f1 = G.fbm(hn, x * 0.021 + 2, n * 0.03, 3), f2 = G.fbm(vn, x * 0.13, n * 0.13, 2);
+    const x = pos[k * 3], z = pos[k * 3 + 2], n = -z, ny = nor[k * 3 + 1], rim = z < -242 || x > 216, w = wood[k] = rim ? (G.wood(x, n) + G.wood(x + 16, n + 9) + G.wood(x - 11, n - 15)) / 3 : G.wood(x, n), f1 = G.fbm(hn, x * 0.021 + 2, n * 0.03, 3), f2 = G.fbm(vn, x * 0.13, n * 0.13, 2);
     c.copy(K.grass).lerp(K.dry, S(0.38, 0.6, f1)).lerp(K.earth, S(0.55, 0.75, f2) * S(0.93, 0.78, ny) * 0.7);
     c.lerp(K.floor, S(0.2, 0.8, w) * 0.95).multiplyScalar(0.8 + 0.4 * f2);
     c.lerp(K.rock, S(0.68, 0.5, ny) * 0.75);

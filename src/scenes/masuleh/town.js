@@ -21,7 +21,7 @@ export function buildTown(env, { G, T, P }) {
       kit.house(h, { plain: true, metal: true, tint: pale, lamp: 0.9 }); continue;
     }
     const shop = h.kind === 'shop', d = lane(h), m = h.opt.includes('m');
-    const rec = kit.house(h, { shop: shop || (d < 3 && r() < 0.12), plain: shop || h.w < 6 || m, ruin: h.kind === 'ruin', metal: m, lamp: shop ? 0 : d < 4 ? 0.42 : 0.12 });
+    const rec = kit.house(h, { shop: shop || (d < 3 && r() < 0.12), gallery: shop, plain: shop || h.w < 6 || m, ruin: h.kind === 'ruin', metal: m, lamp: shop ? 0 : d < 5 ? 0.55 : 0.2 });
     if (shop) awnings(rec, h.i % 3 === 0);
     else retain(h);
   }
