@@ -4,7 +4,7 @@
 // yellow sulphur at the crater; the roads and paths; the rivers and the Lar reservoir.
 import { MeshStandardMaterial, Vector3, Color } from 'three';
 import { FRAME } from './data/dem.js';
-import { LAND_GLSL } from './heights.js';
+import { LAND_GLSL, CRATER } from './heights.js';
 import { U, addUniforms, hazeFrag } from './shade.js';
 
 export function landMaterial(H, shadows, tex, N) {
@@ -74,14 +74,16 @@ export function landMaterial(H, shadows, tex, N) {
         // hollows gather earth and shade, ribs are pale
         col *= 1.0 - 0.28 * clamp(wide.z, -0.7, 1.0) * (1.0 - nearK); col *= 1.0 - 0.18 * clamp(nr.z, -1.0, 1.0);
         // ---- the crater and the fumaroles under it: yellow and white with sulphur
-        float su = 1.0 - smoothstep(70.0, 260.0, sd + (d5.r - 0.5) * 300.0); col = mix(col, mix(lin(196.0, 186.0, 120.0), lin(214.0, 208.0, 190.0), d3.r), su * 0.6 * (1.0 - smoothstep(0.0, 0.4, Nw.z + 0.2)));
+        vec2 cv = P - vec2(${CRATER.x}.0, ${CRATER.z}.0); float cr = length(cv) / ${CRATER.r}.0, su = 1.0 - smoothstep(1.0, 1.9, cr + (d3.r - 0.5) * 1.1);
+        vec3 ash = mix(lin(150.0, 143.0, 128.0), lin(188.0, 182.0, 164.0), d3.r) * (0.8 + 0.4 * d2.r); ash = mix(ash, lin(182.0, 180.0, 132.0), smoothstep(0.56, 0.8, d2.a * 0.6 + d3.a * 0.4) * 0.55);
+        ash = mix(ash, rockV * (0.8 + 0.5 * d2.r), smoothstep(0.6, 1.0, slope)); col = mix(col, ash, su);
         // ---- roads, tracks and footpaths
         vec3 rd = lw.x > 0.5 ? lineAt(uRN, uBN, P) : lw.y > 0.5 ? lineAt(uRC, uBC, P) : vec3(48.0, 0.0, -1.0);
         if (rd.z >= 0.0) { float e = max(0.25, fwidth(rd.x)), on = 1.0 - smoothstep(rd.y - e + (d1.r - 0.5) * 1.2, rd.y + e + (d1.r - 0.5) * 1.2, rd.x); on *= rd.z > 2.5 ? 0.7 : 1.0;
           col = mix(col, rd.z < 1.5 ? lin(104.0, 100.0, 96.0) : soil * 1.12 * (0.86 + 0.28 * d1.r), on * clamp(rd.y * 2.2 / max(e, 0.3), 0.0, 1.0)); }
         // ---- snow: whole above, then only in the gullies and lee hollows, its last tongues far down them
         float rough_ = 1.0; vec4 sW = wide;
-        float line_ = (alt - uSnow) / 780.0 + sW.z * 1.5 + sW.w * 0.9 + (d3.a - 0.5) * 0.5 + (d5.r - 0.5) * 0.7 + (Nw.z < 0.0 ? 0.25 * -Nw.z : 0.0) - 0.45 * smoothstep(0.75, 1.3, slope) ;
+        float line_ = (alt - uSnow) / 780.0 + sW.z * 1.5 + sW.w * 0.9 + (d3.a - 0.5) * 0.5 + (d5.r - 0.5) * 0.7 + (Nw.z < 0.0 ? 0.25 * -Nw.z : 0.0) - 0.45 * smoothstep(0.75, 1.3, slope) + (cr < 2.0 ? su * (4.2 * (1.0 - smoothstep(0.82, 1.0, cr + (d3.r - 0.5) * 0.25)) * smoothstep(-0.55, -0.15, dot(cv / ${CRATER.r}.0, vec2(0.75, -0.66)) + (d2.r - 0.5) * 0.2) - 1.8) : 0.0) ;
         float sf = 0.045 + fwidth(line_) * 0.6, snow = smoothstep(0.5 - sf, 0.5 + sf, line_ + (d2.r - 0.5) * 0.16 + (d1.r - 0.5) * 0.1 * nearK) * step(3300.0, alt);
         vec3 snowC = lin(236.0, 238.0, 242.0) * (0.9 + 0.1 * d3.r); snowC = mix(snowC, lin(206.0, 196.0, 186.0), 0.35 * smoothstep(0.75, 0.5, line_));   // the old edge is grey with dust
         col = mix(col, snowC, snow); rough_ = mix(1.0, 0.75, snow);

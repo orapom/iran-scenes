@@ -6,7 +6,7 @@ import { InstancedBufferGeometry, InstancedBufferAttribute, Float32BufferAttribu
 const S0 = 48, TOP = 11;                 // the smallest square, metres; the largest is S0 * 2^TOP = 98 km
 
 export function landMesh(H, material, small) {
-  const N = small ? 40 : 48, MAX = 900;
+  const N = 32, MAX = 900;
   const g = new InstancedBufferGeometry(), pos = [], idx = [];
   for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) pos.push(i / N, 0, j / N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; if ((i + j) & 1) idx.push(a, c, b, b, c, d); else idx.push(a, c, d, a, d, b); }

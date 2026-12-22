@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the third camp, the summit crater and the site map
+- **Added:** the new hut of the third camp, outside and inside on two floors, walkable; the old shelter (outside); 38 tents
+  behind rings of stones, some lit at night; the summit crater with its snow, crag, ash, sulphur and steaming fumaroles;
+  the site map of the whole place, 18.6 × 25.7 km, with every hut room; a lighter land mesh.
+- **Reviewed by:** Codex: unavailable (at its usage limit); checked by the builder against `hut-new-1…5.jpg`,
+  `crater-1.jpg`, `crater-2.jpg`, `fumarole.jpg`, `summit-1.jpg`, day and night, desktop and phone.
+- **Left:** the hut's real room plan; the other shelters, mosque, villages, glaciers and the Lar dam; people in the camp;
+  sharper crags in the west; better sheep; frame time on a quiet machine (last known over budget).
+
 ## 2026-12-22: plants and stones underfoot
 - **Changed:** grass, flowers, cushion plants and loose stones now travel with the visitor over the whole mountain and
   plain, growing by height, slope, water, roads and snow; gravel and earth in the ground's paint close by.

@@ -11,6 +11,10 @@ import { WebGLRenderTarget, DataTexture, RedFormat, RGBAFormat, FloatType, HalfF
 import { FRAME, CORE, FAR } from './data/dem.js';
 import { grid } from './data/decode.js';
 
+// the summit crater («دور کاسه», the mapped path round its rim): middle and radius; and level ground cut for the huts:
+// x, z, radius, the width of the bank round it
+export const CRATER = { x: 2352, z: -12052, r: 88 };
+export const PADS = [[4298.1, -10317.7, 17, 12], [4354.4, -10221.5, 8, 7]];
 const LO = -2600, SPAN = 6000, K24 = 16777215, REACH = 48;   // REACH: how far from a line its distance is known
 
 export const UNPACK = /* glsl */`
@@ -121,6 +125,12 @@ export function makeHeights(renderer, lines, small) {
           float a = 0.0; for (int i = 0; i < 2; i++) { float q = l + float(i), c = 6.0 * exp2(q); a += (i == 0 ? 1.0 - k : k) * (1.0 - 2.0 * abs(vnoise(vec2(an * c + 0.8 * vnoise(vP / 500.0) + q * 17.0, r / 700.0 + q * 5.0)))); }
           h += volc * smoothstep(0.2, 0.5, s0) * smoothstep(80.0, 500.0, r) * 9.0 * (a - 0.4);
         }
+        {   // the crater: a bowl of ash inside a broken rim, craggy to the north-east
+          vec2 v = vP - vec2(${CRATER.x}.0, ${CRATER.z}.0); float r = length(v) / ${CRATER.r}.0, sidek = dot(normalize(v + 1e-3), vec2(0.75, -0.66));
+          if (uLevel == 1) h += 12.0 * exp(-pow((r - 1.0) / 0.45, 2.0)) - 27.0 * (1.0 - smoothstep(0.1, 1.0, r));
+          if (uLevel == 2 && r < 1.8) { float c = exp(-pow((r - 1.02) / 0.2, 2.0)), b = fbm(vP / 9.0, 4); h += c * smoothstep(-0.2, 0.7, sidek + 0.5 * vnoise(vP / 40.0)) * (5.0 + 5.0 * smoothstep(-0.35, 0.35, b) + 1.6 * vnoise(vP / 5.0) + floor(b * 7.0) * 0.6) + 0.35 * fbm(vP / 5.0, 3); }
+        }
+        ${PADS.map(([x, z, r, w]) => `if (uLevel > 0) { float d = distance(vP, vec2(${x.toFixed(1)}, ${z.toFixed(1)})); if (d < ${(r + w).toFixed(1)}) h = mix(base(vec2(${x.toFixed(1)}, ${z.toFixed(1)})), h, smoothstep(${r.toFixed(1)}, ${(r + w).toFixed(1)}, d)); }`).join('\n        ')}
         ivec2 px = ivec2(gl_FragCoord.xy);
         if (uLevel > 0) {
           // the roads and the paths: a level tread

@@ -12,6 +12,9 @@ import { makeShadows } from './damavand/shadow.js';
 import { landMesh } from './damavand/land.js';
 import { landMaterial, yellowAt } from './damavand/material.js';
 import { makeTurf } from './damavand/turf.js';
+import { makeCamp } from './damavand/camp/index.js';
+import { build as crag } from './damavand/crag.js';
+import { build as fumaroles } from './damavand/fumaroles.js';
 import { simplex2, fbm2 } from './damavand/noise.js';
 import { grassField } from './damavand/grass.js';
 import { flowerField } from './damavand/flowers.js';
@@ -67,14 +70,17 @@ function build(ctx) {
   const herd = sheep(L), stones = rocks(L, tex);
   scene.add(grass, flowers, stones, cushions(L, new Group()), herd.mesh);
   const turf = makeTurf(H, tex, small); scene.add(turf.group);
+  const camp = makeCamp(H, scene); let vents = null;
   if (/[?&]debug=1/.test(location.search)) { window.__dmv = { ctx, scene, grass, flowers, L, H, land, tiles: 0 }; console.log('damavand land', Math.round(H.ms()), 'ms'); }
   // the land's squares are chosen for the camera that draws them (explore mode moves it after update)
-  if (window.__dmv) Object.assign(window.__dmv, { U, shadows, mat });
+  if (window.__dmv) Object.assign(window.__dmv, { U, shadows, mat, camp });
   scene.onBeforeRender = (r, s, cam) => {
     if (!cam.isPerspectiveCamera) return;
     if (H.follow(cam.position.x, cam.position.z)) land.moved();
     shadows.turn(U.uSunDir.value);   // (here, not in applyColors: the first frame's drawing is held back)
     turf.follow(cam.position, cam.position.y - H.height(cam.position.x, cam.position.z));
+    camp.follow(cam.position, U.uNight.value, U.uSkyHi.value);
+    { const near = Math.hypot(cam.position.x - 2380, cam.position.z + 11980) < 640; if (near && !vents) { scene.add(vents = fumaroles({ height: H.height })); vents.add(crag({ height: H.height })); } if (vents) { vents.visible = near; vents.userData.size(renderer.domElement.height, cam.fov); } }
     const n = land.select(cam); if (window.__dmv) window.__dmv.tiles = n;
   };
 
@@ -104,7 +110,8 @@ function build(ctx) {
     // walk, climb and fly at true scale: the Lar plain, the hills, the whole mountain to its crater
     explore: {
       bounds: [[-8000, -19700], [10600, -19700], [10600, 6000], [-8000, 6000]],
-      terrain: { height: H.height, blocked: (x, z, h) => h < H.lake.y + 0.02 },
+      terrain: { height: camp.height, blocked: (x, z, h) => h < H.lake.y + 0.02 || camp.blocked(x, z) },
+      levels: [camp.upper],
       step: 0.75,
       fly: { maxY: 4300, up: 30, speed: 60 },
       debug: /[?&]debug=1/.test(location.search),
@@ -138,4 +145,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'damavand', label: { province: 'مازندران', city: 'آمل', place: 'قله دماوند' }, build };
+export default { id: 'damavand', label: { province: 'مازندران', city: 'آمل', place: 'قله دماوند' }, build, sitemap: () => import('./damavand/sitemap.js') };

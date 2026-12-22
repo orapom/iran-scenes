@@ -26,3 +26,28 @@ real-world measurement. Build logs are in `briefs/`.
 | Snow (June photos) | whole above ~4,800 m, tongues in the gullies to ~3,900–4,200 m | `refs/r1.jpg`, `refs/refs3/fl_fl1_13.jpg` |
 | Haze (code) | 0.000027 per metre by day, 0.00002 at night | `src/scenes/damavand.js` |
 | Counts (code) | grass up to 36,000 tufts; flowers 3,200; buttercup clumps 20,000; cushions up to 690; sheep 34; boulders 5 shapes × up to 150 | `src/scenes/damavand/` |
+
+## The third camp and its hut (2026-12-22)
+- Footprint 15.7 × 22.3 m, three levels in the map's tags, stone, 4,240 m: OpenStreetMap way 307642862. The outline
+  is a plain rectangle there; the lower, narrower front wing comes from photos (`hut-new-1.jpg`, `hut-new-2.jpg`).
+- Walls of dark volcanic rubble in grey mortar, orange barge boards and lintels, white window frames, dark metal roofs,
+  terrace on a stone plinth: `hut-new-1.jpg`, `hut-new-2.jpg`, `hut-new-3.jpg`.
+- Heights estimated from the same photos by door and window sizes: main ridge 9 m and eaves 5.7 m over the ground floor,
+  front ridge 5.1 m, eaves 2.95 m.
+- Inside: dining hall with bare stone walls, boarded ceiling, blue plastic tables and chairs; rooms with green steel
+  bunks and plaid mattresses, white walls: `hut-new-4.jpg`, `hut-new-5.jpg`. Which room lies where is not documented in
+  any source found: the corridor, kitchen, rooms, stair and dormitories here are a likely plan, not a survey. Only the
+  ground and one upper floor are drawn.
+- Old shelter: 10.5 × 5.6 m, one level, metal, 1966, 4,200 m: OpenStreetMap way 355536739. Its curved roof is assumed.
+- Tents stand on the mapped camping ground, way 705352104; their number (38) and places are not a record.
+
+## The summit crater (2026-12-22)
+- The rim path «دور کاسه» (OpenStreetMap way 705355969) gives the bowl's middle and a radius of about 88 m. The 30 m
+  elevation data shows no hollow at all, so the bowl's depth (about 27 m) is estimated from `crater-1.jpg` and `summit-1.jpg`.
+- Snow fills the slope under the broken red-brown crag; ash-grey ground with pale sulphur in front: `crater-1.jpg`,
+  `crater-2.jpg`, `summit-1.jpg`. The crag is put on the eastern side, where the mapped summit point (node 25944923) is.
+- White steam from crusted vents: `fumarole.jpg`. The vents' exact places are not mapped; here they are on the southern rim.
+
+## Site map (2026-12-22)
+- Scene metres to the earth: origin 35.901317° N, 51.990576° E, 2,500 m; −z is bearing 50°; scale 1 (the `FRAME` of
+  `data/dem.js`). Outlines from OpenStreetMap; relief from the same elevation grid as the scene; paths thinned to 8–10 m.

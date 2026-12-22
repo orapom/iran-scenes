@@ -40,18 +40,26 @@ above the sea − 2,500 m. The land is real elevation data; what the data is too
 | grass, flowers | `damavand/grass.js`, `flowers.js` | instanced tufts, poppies and others in drifts, buttercups |
 | what grows and lies underfoot elsewhere | `damavand/turf.js` | a tile of plants and stones that repeats round the eye, placed on the graphics card by the ground's height, slope, water, roads and snow |
 | cushion plants | `damavand/cushions.js` | gavan and thyme: domes of separate leaf sprays |
+| third camp: the new hut | `damavand/camp/hut.js`, `materials.js`, `shapes.js` | outside and inside on two floors: dining hall, rooms, kitchen, dormitories, stair; rooms are lit by their windows by day and lamps at night |
+| third camp: old shelter, tents | `damavand/camp/old-shelter.js`, `tents.js`; put together by `camp/index.js` | on their mapped ground; built when the visitor first comes within 700 m |
+| summit crater | `damavand/heights.js`, `material.js`, `crag.js`, `fumaroles.js` | the bowl and its rim path, snow under the eastern crag, ash, sulphur, steam |
+| site map | `damavand/sitemap.js` | the whole walkable ground with relief, waters, roads, paths, camps; the hut room by room |
 | boulders, sheep | `damavand/props.js` | fractured blocks; 34 grazing sheep |
 | textures, noise, haze, wind | `damavand/textures.js`, `noise.js`, `shade.js` | made at start-up (no photos) |
 
 ## Day and night
 The shared sky (`src/lib/sky.js`) with its real sun and moon; the land's shadows follow them. At night colours fade
-toward blue-grey, the meadow most, the snow least. No artificial lights in this view.
+toward blue-grey, the meadow most, the snow least. No artificial lights in the
+opening view; at the third camp the hut's windows and some of the tents are lit at night.
 
 ## Eras
 `today` only (a natural place).
 
 ## Known gaps
-- Huts, camps, the dam and the crater's fumaroles are not built yet.
+- Not built yet (hatched on the site map): the Simorgh, Takht-e Fereidun, 5000 and 4000 shelters, the mosque, the
+  shrine, the villages, ranger stations and sheepfold, the northern glaciers. The Lar dam is neither built nor mapped yet.
+- The hut's room plan behind the dining hall is a likely one, not a surveyed one; its heights are estimated from photos.
+- The old shelter is outside only and plain, for want of a close photo. No people in the camp yet.
 - The elevation data smooths cliffs and narrow gorges; the crags of the western ranges are rounder than in the photos.
 - The snow is a rule (height, hollows, aspect) for June, not a copy of one year's snow.
 - Sheep are simple and not from a shared library.
@@ -60,7 +68,10 @@ toward blue-grey, the meadow most, the snow least. No artificial lights in this 
 ## Frame time
 2026-12-22, headless at 2560 × 1600 on a busy machine (load 20–30, not the budget's conditions), alternating with the
 version it replaced: new 18–28 ms, old 20–22 ms; phone 6–7 ms; start-up 1.0–2.0 s against 3.5–4.1 s. The earlier version measured 8.4 / 9.0 ms day /
-night on a quiet machine. Still to be measured quiet.
+night on a quiet machine. Later the same day the land's mesh was made
+lighter (3.8 instead of 4.3 million triangles in the opening view, no visible difference); the graphics card was shared
+with other work then, so no fair figure exists: 12 ms was the best run before the change. Over the 6 ms budget as far as
+is known; still to be measured on a quiet machine.
 
 ## History of the place
 Damavand is a stratovolcano in the central Alborz, about 5,610 m high by the figure the English Wikipedia uses (the

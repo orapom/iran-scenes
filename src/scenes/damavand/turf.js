@@ -44,6 +44,8 @@ function roam(m, H, W, kind) {
         if (h < ${(H.lake.y + 0.05).toFixed(2)}) k = 0.0;
         k *= 1.0 - smoothstep(-0.1, 0.35, (alt - uSnow) / 780.0 + nn.w * 0.9);                       // under the snow
         vec2 a = p; float ar = length(a); if (ar < 88.0 && -a.y > ar * 0.55) k = 0.0;                    // the planted meadow
+        { vec2 q = p - vec2(4298.1, -10317.7); q = vec2(q.x * 0.7680 - q.y * 0.6404, q.x * 0.6404 + q.y * 0.7680); if (abs(q.x) < 8.3 && q.y > -11.7 && q.y < 14.8) k = 0.0; }   // the hut
+        { vec2 q = p - vec2(4354.4, -10221.5); if (dot(q, q) < 34.0) k = 0.0; q = (p - vec2(2352.0, -12052.0)) / 88.0; if (length(q) < 0.9 && dot(q, vec2(0.75, -0.66)) > -0.35) k = 0.0; }   // the old shelter; the snow in the crater
         k *= 1.0 - smoothstep(${(W * 0.36).toFixed(1)}, ${(W * 0.49).toFixed(1)}, away); k *= smoothstep(0.25, 0.6, away);
         rM[0].xyz *= k; rM[1].xyz *= k * ${kind === 'grass' ? '(1.0 - 0.45 * thin)' : '1.0'}; rM[2].xyz *= k; rM[3].xyz = vec3(p.x, h + rM[3].y * k - (k < 0.01 ? 5.0 : 0.0), p.y);
         ${kind === 'grass' ? '#ifdef USE_COLOR\n vColor.rgb = mix(vColor.rgb, vColor.rgb * vec3(1.6, 1.25, 1.1), thin * 0.7);\n#elif defined(USE_INSTANCING_COLOR)\n vColor.rgb = mix(vColor.rgb, vColor.rgb * vec3(1.6, 1.25, 1.1), thin * 0.7);\n#endif' : ''}
