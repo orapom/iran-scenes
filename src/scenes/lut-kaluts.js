@@ -64,7 +64,7 @@ function build(ctx) {
     aim(cam); ranges.update(cam); ranges.group.updateMatrixWorld();
   };
 
-  const C = { sunDay: new Color('#fff0dc'), moon: new Color('#b4c4e8'), skyDay: new Color('#bcd0ea'), gDay: new Color('#94806f'), skyNight: new Color('#4a608c'), gNight: new Color('#17131a') }, hz = new Color(), dust = new Color('#d5cabd');
+  const C = { sunDay: new Color('#fff0dc'), moon: new Color('#d3d4d8'), skyDay: new Color('#bcd0ea'), gDay: new Color('#94806f'), skyNight: new Color('#72757f'), gNight: new Color('#33291f') }, hz = new Color(), dust = new Color('#d5cabd');
   if (dbg) { window.__lut = { scene, P, ground, land, castles, sun, times }; console.log('lut-kaluts start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times), JSON.stringify(land.stats()), castles.tris()); }
 
   return {
@@ -86,7 +86,7 @@ function build(ctx) {
       hz.copy(col.sky3).lerp(col.sky2, 0.3).lerp(dust, 0.22 * (1 - night)); U.uHaze.value.copy(hz); U.uHazeK.value = MathUtils.lerp(0.00016, 0.00022, night);
       ranges.colors(hz, col.sky2, night);
       const { hemi, back, key } = lights, sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? 0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6) : 1;
-      sun.color.copy(C.sunDay).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7 * sunK, 1.5 * moonK, night);
+      sun.color.copy(C.sunDay).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7 * sunK, 2.0 * moonK, night);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.0, 1.25, night);
       back.intensity = MathUtils.lerp(0.18, 0.1, night); // the bright sky behind us and the lit floor shape the shaded faces a little
       key.position.set(60, 55, 120); key.color.copy(hemi.color); key.intensity = MathUtils.lerp(0.55 * sunK, 0.16, night);

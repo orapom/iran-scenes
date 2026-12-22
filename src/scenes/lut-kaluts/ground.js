@@ -34,7 +34,7 @@ export function makeGround(P) {
       const m = Math.min(1, A / 10), broad = fbm2(n4, x * 0.012, z * 0.009, 2);
       if (cell < 9) {
         led = smooth(-0.35, 0.1, broad + (m - 0.5) * 0.8) * smooth(1.5, 6, d) * rock;              // where beds crop out as ledges
-        if (led > 0.01) h = h * (1 - led) + led * terrace(terrace(h, 2.9, cell < 2.5 ? 0.82 : 0.6, n1(x * 0.03, z * 0.03) * 1.2 + n3(x * 0.16, z * 0.16) * 0.4), 0.83, cell < 1.2 ? 0.6 : 0, n2(x * 0.08, z * 0.08) * 0.3 + n5(x * 0.4, z * 0.4) * 0.1);
+        if (led > 0.01) h = h * (1 - led) + led * terrace(terrace(h, 2.9, cell < 2.5 ? 0.82 : 0.6, n1(x * 0.03, z * 0.03) * 1.2 + n3(x * 0.16, z * 0.16) * 0.4), 0.83, cell < 1.2 ? 0.4 : 0, n2(x * 0.08, z * 0.08) * 0.3 + n5(x * 0.4, z * 0.4) * 0.1);
         const rill = 1 - Math.abs(n2(x * 0.062 + n1(x * 0.02, z * 0.02) * 1.2, z * 0.05)); h -= rill * rill * rill * rill * 1.0 * m * rock * smooth(3, 12, d);
       }
       if (cell < 3) h += (n5(x * 0.11, z * 0.09) * 0.22 + n3(x * 0.34, z * 0.3) * 0.09) * rock * (0.4 + m) * (1 - led * 0.5);
