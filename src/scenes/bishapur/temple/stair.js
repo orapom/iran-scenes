@@ -35,8 +35,20 @@ function lay(B, P, r, ctx) {
   }
   // at the top a landing of worn slabs over the trench's end and the walk's edge (the land's 0.8 m grid leaves a
   // sloped ditch there under it)
-  for (let x = X0 - 0.9; x < X1 + 0.9 - 0.05; ) { const W = Math.min(X1 + 0.9 - x, 0.55 + r() * 0.4), c = stepC();
-    G.block(topF, x + 0.006, x + W - 0.006, STAIR.z1 - 0.02, STAIR.z1 + 0.6 + r() * 0.7, 0.5, TER + 0.03, c, { rnd: r, rough: 0.3, chip: 0.4 }); x += W; }
+  // (pass 5) the trench's two walls carry broad flat-dressed tops 1.9 m wide out to the ground (f038, f111: the
+  // left wall's top a wide pavement of big slabs), and the landing reaches 1.4 m past the top step: they cover the
+  // land's 0.8 m grid where it falls into the cut, so no ditch shows round the slot
+  const SHW = 1.9, top0 = TER + 0.08, edgeC = () => mix(stepC(), [0.6, 0.58, 0.5], fresh ? 0.1 : 0.4 + r() * 0.25);   // weathered grey, dusty (f038)
+  for (let x = X0 - SHW; x < X1 + SHW - 0.05; ) { const W = Math.min(X1 + SHW - x, 0.55 + r() * 0.45), c = edgeC();
+    G.block(topF, x + 0.006, x + W - 0.006, STAIR.z1 - 0.02, STAIR.z1 + 1.6 - r() * 0.1, 0.6, top0 - r() * 0.02, c, { rnd: r, rough: fresh ? 0.08 : 0.35, chip: fresh ? 0.05 : 0.4 }); x += W; }
+  for (const [xa, xb] of [[X0 - SHW, X0], [X1, X1 + SHW]]) {
+    for (let z = OUT - 0.05; z < STAIR.z1 - 0.03; ) {
+      const L = Math.min(STAIR.z1 - 0.02 - z, 0.7 + r() * 0.8), cut = r() < 0.55 ? [xa, xb] : [xa, xa + (xb - xa) * (0.35 + r() * 0.3), xb];
+      for (let j = 0; j < cut.length - 1; j++)
+        G.block(topF, cut[j] + 0.006, cut[j + 1] - 0.006, z + 0.006, z + L - 0.006, 0.6, top0 - r() * 0.025, edgeC(), { rnd: r, rough: fresh ? 0.08 : 0.4, chip: fresh ? 0.05 : 0.45 });
+      z += L;
+    }
+  }
   // the side walls: coursed like the temple's own, to the vault's springing under the vault, to the walk beyond
   const side = (sg) => {
     const F = sg < 0 ? frame([X0, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]) : frame([X1, 0, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0]);
@@ -57,7 +69,7 @@ function lay(B, P, r, ctx) {
     }
   }
   // the vault's cover: the masonry over it out to the trench's edges, its top at the walk (no underside: the vault is in it)
-  { const c = mix(tone(r, fresh), [0.72, 0.68, 0.6], 0.35); B.box(X0 - 1.1, SP, OUT - 0.05, X1 + 1.1, TER + 0.04, STAIR.vault, c, 'pxnxpynz'); }
+  { const c = mix(tone(r, fresh), [0.72, 0.68, 0.6], 0.35); B.box(X0 - 1.1, SP, OUT - 0.05, X1 + 1.1, TER - 0.02, STAIR.vault, c, 'pxnxpynz'); }
   // the vault's mouth: its crown reaches the walk, so the face over it is only the spandrels up to the walk's edge
   const z = STAIR.vault, NV = 9;
   const sp = mix(tone(r, fresh), [0.85, 0.8, 0.7], 0.2), zf = z + 0.002, N = new Vector3(0, 0, 1);
@@ -65,7 +77,7 @@ function lay(B, P, r, ctx) {
   for (let k = 0; k < NV; k++) {
     const a0 = (k / NV) * Math.PI, a1 = ((k + 1) / NV) * Math.PI, R2 = R;
     const p0 = C(STAIR.x + Math.cos(a0) * R2, SP + Math.sin(a0) * R2), p1 = C(STAIR.x + Math.cos(a1) * R2, SP + Math.sin(a1) * R2);
-    const q0 = C(Math.min(X1 + 0.4, Math.max(X0 - 0.4, p0.x)), TER + 0.05), q1 = C(Math.min(X1 + 0.4, Math.max(X0 - 0.4, p1.x)), TER + 0.05);
+    const q0 = C(Math.min(X1 + 0.4, Math.max(X0 - 0.4, p0.x)), TER + 0.06), q1 = C(Math.min(X1 + 0.4, Math.max(X0 - 0.4, p1.x)), TER + 0.06);
     B.quad(p0, p1, q1, q0, sp, sp, sp, sp, N);
   }
   void OUT;

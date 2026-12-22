@@ -18,7 +18,10 @@ export function tone(r, fresh = false) {
   if (fresh) { c = q < 0.6 ? [0.95, 0.91, 0.83] : q < 0.9 ? [0.93, 0.9, 0.84] : [0.95, 0.88, 0.76]; const b = 0.95 + r() * 0.07; return [c[0] * b, c[1] * b, c[2] * b]; }
   if (q < 0.42) c = [0.93, 0.9, 0.83]; else if (q < 0.72) c = [0.88, 0.87, 0.84]; else if (q < 0.78) c = [0.93, 0.85, 0.72];
   else if (q < 0.86) c = [0.97, 0.95, 0.9]; else if (q < 0.95) c = [0.76, 0.75, 0.72]; else c = [0.66, 0.64, 0.6];
-  const b = 0.9 + r() * 0.14; return [c[0] * b, c[1] * b, c[2] * b];
+  // (pass 5: wider spread, b081; and a third less saturated: in b009 and f203 the weathered faces a cool cream-grey,
+  // not sand)
+  const b = 0.86 + r() * 0.2, l = (c[0] + c[1] + c[2]) / 3; c = mix(c, [l * 1.01, l, l * 0.97], 0.33);
+  return [c[0] * b, c[1] * b, c[2] * b];
 }
 
 export function makeBuf() {
@@ -117,7 +120,7 @@ export function makeBuf() {
           // higher up, the blocks rougher, shorter and more worn (f272, b042: the upper courses small rough blocks)
           const hi = fresh ? 0 : Math.min(1, Math.max(0, (y0 - (o.base ?? 0) - 2.2) / 4.5));
           const rough = fresh ? 0.06 + r() * 0.06 : (o.rough ?? 0.2) + hi * 0.55 + r() * 0.3;
-          let L = r() < 0.16 - hi * 0.08 ? 1.35 + r() * 0.55 : (0.6 + r() * 0.75) * (1 - hi * 0.3);
+          let L = r() < 0.22 - hi * 0.1 ? 1.35 + r() * 0.8 : (0.6 + r() * 0.75) * (1 - hi * 0.3);
           if (first) { L *= 0.35 + r() * 0.65; first = false; }
           if (b - u < L + 0.3) L = b - u;
           // joints: mostly tight, wider here and there (1-5 cm), the open joints showing the dark core

@@ -106,5 +106,6 @@ export function sunShadeOf(P) {
 const OPEN = [[CORR.mid, 0], [-CORR.mid, 0], [0, CORR.mid], [0, -CORR.mid], [STAIR.x, CORR.mid]];
 export function corrLight(p) {
   let d = 1e9; for (const [x, z] of OPEN) d = Math.min(d, Math.hypot(p.x - x, p.z - z));
-  return 0.035 + 0.5 * Math.exp(-d / 1.3) * (1 - Math.max(0, p.y - 1.5) * 0.15);
+  // (pass 5: seen through a court door the far wall reads near black, f272, b088, f104: the light falls off fast)
+  return 0.014 + 0.085 * Math.exp(-d / 0.8) * (1 - Math.max(0, p.y - 1.5) * 0.15);
 }

@@ -59,11 +59,16 @@ export function build(ctx = {}) {
       leaf(x, y + up, z, 0.035 + r() * 0.03, r() < 0.12 ? [0.38, 0.44, 0.25] : base, nx, nz);
     }
   }
-  for (let i = 0; i < 260; i++) {   // the green strip at the outer walls' foot
-    const side = Math.floor(r() * 4), along = (r() * 2 - 1) * OUT, off = OUT + 0.04 + Math.pow(r(), 2.2) * 0.6;
-    if (side === 2 && Math.abs(along - STAIR.x) < STAIR.w / 2 + 0.3) continue;
-    const x = side === 0 ? off : side === 1 ? -off : along, z = side < 2 ? along : side === 2 ? off : -off;
-    tuft(x, TER - 0.02, z, 0.22 + r() * 0.3, r() < 0.8 ? green : dry, 5);
+  // the green strip at the outer walls' foot: in ragged clumps, thick in places, gaps between (b009, b044; pass 5:
+  // was an even row of single tufts)
+  for (let i = 0; i < 70; i++) {
+    const side = Math.floor(r() * 4), al0 = (r() * 2 - 1) * OUT, n = 3 + Math.floor(r() * 8), spread = 0.3 + r() * 0.9;
+    for (let j = 0; j < n; j++) {
+      const along = Math.max(-OUT, Math.min(OUT, al0 + (r() - 0.5) * spread * 2)), off = OUT + 0.03 + Math.pow(r(), 1.8) * 0.5;
+      if (side === 2 && Math.abs(along - STAIR.x) < STAIR.w / 2 + 2.0) continue;
+      const x = side === 0 ? off : side === 1 ? -off : along, z = side < 2 ? along : side === 2 ? off : -off;
+      tuft(x, TER - 0.03, z, 0.14 + r() * 0.32, r() < 0.75 ? green : dry, 4 + Math.floor(r() * 4));
+    }
   }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(Pp, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
   g.computeVertexNormals();

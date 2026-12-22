@@ -3,7 +3,7 @@
 // capitals: today the SW gable keeps the two broken stumps of its foreparts at the court edge (b081, f272, b066: ~0.6
 // m wide, 1.4 m apart); complete, a whole capital there and on the NE gable (Livius: the stepped structures on two
 // walls carried large bull imposts; one is kept in the palace's western mosaic hall).
-import { Group, Mesh, Matrix4 } from 'three';
+import { Group, Mesh, Matrix4, Vector3 } from 'three';
 import { IN, DOOR, GTOP } from './plan.js';
 import { frame, at, defaultStone } from './geom.js';
 import { innerFaces } from './court-walls.js';
@@ -23,11 +23,14 @@ export const meta = {
 export function build(ctx = {}) {
   const P = ctx.plan || plan(ctx.era), mat = ctx.mat || defaultStone(), G = new Group(); G.name = 'temple-carved';
   const place = (geo, F, u, v, n) => {
-    const B = new Matrix4().makeBasis(F.U, F.V, F.N); B.setPosition(at(F, u, v, n));
+    // (pass 5) always a right-handed basis: on the faces whose frame is mirrored (U x V = -N) the baked geometry's
+    // winding flipped, so the front faces were culled and the frames showed their dark backs
+    const U = new Vector3().crossVectors(F.V, F.N);
+    const B = new Matrix4().makeBasis(U, F.V, F.N); B.setPosition(at(F, u, v, n));
     const m = new Mesh(geo.clone().applyMatrix4(B), mat); m.castShadow = m.receiveShadow = true; G.add(m); return m;
   };
   const fresh = P.complete;
-  const doorG = scultaGeometry('door', { aoMin: 0.4, tint: fresh ? [1.0, 0.97, 0.9] : [1.0, 0.97, 0.91] });
+  const doorG = scultaGeometry('door', { aoMin: 0.74, aoPow: 0.8, tint: fresh ? [1.0, 0.97, 0.9] : [0.93, 0.9, 0.83] })   // (pass 5: the frames the walls' own pale stone, f272, b088; the AO was reading them dark brown);
   for (const [F] of innerFaces(P)) place(doorG, F, 0, DOOR.y, 0);
   // the capitals stand along the wall, at the gable top's court edge
   const sw = frame([-IN - 0.4, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]);

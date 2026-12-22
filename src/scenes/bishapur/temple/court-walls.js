@@ -59,6 +59,13 @@ function lay(B, P, r, ctx) {
       B.box(lo.x - 0.003, lo.y, lo.z - 0.003, hi.x + 0.003, hi.y, hi.z + 0.003, [0.1, 0.09, 0.08], 'pxnxpznz');
     }
   }
+  // the court's inside corners: behind the two faces' chamfered block ends, stone (not the dark core), so the corner
+  // reads as a tight joint, not a black slot (pass 5; f272, b088, f104)
+  for (const sx of [1, -1]) for (const sz of [1, -1]) {
+    const yt = Math.min(P.wallTopAt(sx * IN, sz * (IN - 0.3)), P.wallTopAt(sx * (IN - 0.3), sz * IN)) - 0.25, c = mix(T(), [0.6, 0.57, 0.51], 0.5);
+    const x0 = sx > 0 ? IN - 0.015 : -IN - 0.3, x1 = sx > 0 ? IN + 0.3 : -IN + 0.015, z0 = sz > 0 ? IN - 0.015 : -IN - 0.3, z1 = sz > 0 ? IN + 0.3 : -IN + 0.015;
+    B.box(x0, 0, z0, x1, yt, z1, c, sx > 0 ? (sz > 0 ? 'nxnz' : 'nxpz') : (sz > 0 ? 'pxnz' : 'pxpz'));
+  }
 }
 
 export const build = standalone(lay, plan, 9123);

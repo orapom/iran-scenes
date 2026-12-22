@@ -91,12 +91,12 @@ function lay(B, P, r) {
     stone(x, t - 0.03, z, UP, 0.2 + r() * 0.3, 0.16 + r() * 0.24, 0.1 + r() * 0.12, c);
   }
   // the rubble neck: small packed stones in dark grey mortar on its top and its two broken faces (b009, b044, f203)
-  for (let i = 0; i < 1100; i++) {
+  for (let i = 0; i < 760; i++) {
     const u = 0.32 + Math.pow(r(), 1.3) * (RUB1 - 0.4), t = Math.max(SH, P.rubbleTop(u)), q = r(), onTop = q < 0.3, onEnd = q > 0.9;
     // on the top, on the outer face, or on the slope's broken end towards the shoulder
     const x = onTop || onEnd ? -OUT + 0.15 + r() * (WT - 0.7) : -OUT + 0.06 + r() * 0.08, y = onTop ? t - 0.05 : SH - 0.25 + r() * Math.max(0.1, t - SH + 0.1);
-    const c = mix(tone(r), r() < 0.6 ? [0.5, 0.49, 0.46] : [0.66, 0.64, 0.6], 0.55 + r() * 0.35);   // pale grey stones in grey-white gypsum mortar (b009)
-    stone(x, y, onEnd ? Math.min(RUB1 - 0.1, u + 0.4) : u, onTop ? UP : onEnd ? new Vector3(0, 0.3, 1) : new Vector3(-1, 0, 0), 0.1 + r() * 0.2, 0.08 + r() * 0.15, 0.12 + r() * 0.14, c, 0.6);
+    const c = mix(tone(r), r() < 0.55 ? [0.47, 0.47, 0.45] : r() < 0.75 ? [0.56, 0.53, 0.47] : [0.66, 0.65, 0.62], 0.65 + r() * 0.3);   // grey and grey-brown lumps in grey gypsum mortar (b009, b044; pass 5 darker)
+    stone(x, y, onEnd ? Math.min(RUB1 - 0.1, u + 0.4) : u, onTop ? UP : onEnd ? new Vector3(0, 0.3, 1) : new Vector3(-1, 0, 0), 0.16 + r() * 0.28, 0.14 + r() * 0.2, 0.2 + r() * 0.18, c, 0.35);   // (pass 5: thick lumps, less tipped: no flakes)
   }
   // the gable's SE flank beside the neck: the face's broken course ends (where the rubble meets the gable steps)
   // and the block perched on the neck: ~1.3 x 0.9 m, 0.78 m high, tipped a little, a gap of mortar under it

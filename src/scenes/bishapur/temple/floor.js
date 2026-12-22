@@ -16,7 +16,7 @@ export const meta = {
 
 function lay(B, P, r) {
   const fresh = P.complete, shade = sunShadeOf(P);
-  const flC = (rr) => { let c = mix(tone(rr, fresh), [0.87, 0.85, 0.8], 0.45); if (!fresh && rr() < 0.1) c = mix(c, [0.62, 0.59, 0.52], 0.3 + rr() * 0.2); return c; };
+  const flC = (rr) => { let c = mix(tone(rr, fresh), [0.9, 0.86, 0.78], 0.45); if (!fresh && rr() < 0.1) c = mix(c, [0.62, 0.59, 0.52], 0.3 + rr() * 0.2); return c; };
   const benchF = [
     frame([IN - BENCH.d, 0, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0]), frame([-IN + BENCH.d, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]),
     frame([0, 0, IN - BENCH.d], [1, 0, 0], [0, 1, 0], [0, 0, -1]), frame([0, 0, -IN + BENCH.d], [1, 0, 0], [0, 1, 0], [0, 0, 1]),
