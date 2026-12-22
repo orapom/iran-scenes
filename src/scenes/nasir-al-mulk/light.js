@@ -5,8 +5,8 @@
 // soft fill from the windows; by night the brass lamps (warm, falling off with distance, pools under each one).
 // Outside (courtyard, iwans, roofs, street) the same sun lights the surfaces directly (scaled to the hall's exposure),
 // with a sky term by day and floodlights from below by night.
-import { Vector3, Color, MeshStandardMaterial, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, LinearMipmapLinearFilter } from 'three';
-import { HALL, WIN, bayX } from './layout.js';
+import { Vector3, Color, MeshStandardMaterial, ShaderChunk, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, LinearMipmapLinearFilter } from 'three';
+import { HALL, WIN, SITE, bayX } from './layout.js';
 import { windowTextures } from './tex.js';
 import { DESIGNS, designOf, DESIGN_GLSL } from './tex/window.js';
 
@@ -26,8 +26,9 @@ export const LAMP_Y = 2.72;
 export const LAMPS = []; for (const x of bayX) for (const z of [-4.06, 4.06]) LAMPS.push(new Vector3(x, LAMP_Y, z));
 // the floodlights in the courtyard by night (r28): on the ground in front of each side, position and colour. Amber on the long fronts
 // and in the north iwan; before the south iwan yellow in the middle, blue and green at its sides, whose light runs over the wings
-export const FLOODS = [[10.6, -19.35, '#ffc070', 2.4], [12.2, -14.2, '#4d7cff', 3.0], [12.2, -24.5, '#38e0a8', 2.4], [-15.8, -19.35, '#ffb060', 1.5], [-16.6, -12.2, '#6f7cff', 1.0], [-16.6, -26.5, '#6f7cff', 1.0],
-  [-9.5, -9.6, '#ffc890', 1.0], [0, -9.6, '#ffc890', 1.0], [8.6, -9.6, '#ffb8a0', 1.0], [-9.5, -29.2, '#ffc890', 1.0], [2.8, -29.2, '#ffc890', 1.0], [-26.5, 6.6, '#ffc890', 1.2]];
+// (from their place on the ground, or at the fifth number's height); r27, r28: the paving and the long fronts are left nearly dark, the windows light them
+export const FLOODS = [[10.6, -19.35, '#ffc070', 2.0], [12.2, -14.2, '#4d7cff', 3.0], [12.2, -24.5, '#38e0a8', 2.4], [-15.8, -19.35, '#ffb060', 1.5], [-16.6, -12.2, '#6f7cff', 0.7], [-16.6, -26.5, '#6f7cff', 0.7],
+  [-9.5, -9.6, '#b9a8d8', 0.3], [8.6, -9.6, '#b9a8d8', 0.3], [-9.5, -29.2, '#ffc890', 0.5], [2.8, -29.2, '#ffc890', 0.5], [-24.2, 1.0, '#fff0d8', 3.4, 6.2], [-20.3, 7.0, '#fff0d8', 3.4, 6.2]];   // (the last two: the portal's floodlights on arms, r30)
 // the floor map of the pools: 10 cm cells over the hall and the window recesses
 export const BM = { x0: -HALL.END_X, x1: HALL.END_X, z0: -WIN.y, z1: HALL.WALL_Y, d: 0.1 };
 // the hall's inside (for the outdoor test): inner faces, a little slack
@@ -49,6 +50,44 @@ export const GLASS_FN = `vec3 glassTint(vec3 p, float lodAdd) {
         float gy = dot(g, vec3(0.35, 0.5, 0.15)); return max(mix(vec3(gy), g, 1.24), 0.0) * uGlassK;   // the colours stay deep (r07, r11)
       }`;
 
+// can the sun reach p at all: false where its ray misses all seven windows (the same edges as in glassTint, which is black there)
+const REACH_FN = `bool sunReaches(vec3 p) {
+        float t = (uWinZ - p.z) / uSun.z; if (t < 0.0) return false;
+        vec2 h = p.xy + uSun.xy * t; float bx = floor(h.x / uPitch + 3.5);
+        return bx >= 0.0 && bx <= 6.0 && abs(h.x - (bx - 3.0) * uPitch) <= 0.5 * uWinW && h.y >= 0.0 && h.y <= uWinCrown;
+      }`;
+// the sun's part of three's light loop: its shadow lookups and its shading only where it can add something: not by night, not on faces
+// turned from it, not in the hall where no window lies toward it (there the shader worked out a light and then multiplied it by black)
+function sunLoop(outsideExpr) {
+  const c = ShaderChunk.lights_fragment_begin, i = c.indexOf('getDirectionalLightInfo('), head = c.slice(0, i), end = c.indexOf('#pragma unroll_loop_end', i), tail = c.slice(end);
+  const loop = c.slice(i, end), info = 'getDirectionalLightInfo( directionalLight, directLight );', re = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+  if (i < 0 || !loop.includes(info) || !loop.includes(re)) return c;   // (another three.js: its own loop, as before)
+  return head + loop.replace(info, `${info}
+    if (directLight.color.r > 0.0 && dot(geometryNormal, directLight.direction) > 0.0 && (uSunOn < 1.0 || ${outsideExpr} > 0.5 || sunReaches(vWp))) {`).replace(re, re + ' }') + tail;
+}
+
+// the east prayer hall on the plan: its inside, the two rows of lamps, the bays' width
+const EH = (() => { const C = SITE.CY, E = SITE.EAST, v0 = C.z0 - E.back - E.wall, m = v0 - E.hallIn / 2; return { x0: C.x0, x1: C.x1, pw: (C.x1 - C.x0) / 8, z0: v0 + 0.1, z1: v0 - E.hallIn - 2.6, za: m + E.hallIn / 4, zb: m - E.hallIn / 4 }; })();
+// rooms and porticoes open to the outside on one side only: their daylight comes from that opening, falls off with the way in and leaves the corners
+// dim (r24, r25, r32). [x0, x1, z0, z1, y0, y1, the opening's middle x, y, z, its reach, open along x (1) or a single opening (0), a lamp hangs in it at night]
+const ROOMS = (() => { const C = SITE.CY, E = SITE.ENTRY, e = 0.06, N = SITE.NI, up = N.up - 0.05, r = SITE.RANGE_H + 0.3, nx = C.x0 - N.T; return [
+  [C.x0 - e, C.x1 + e, C.z0 - SITE.EAST.back - 0.3, C.z0 - 0.02, -0.5, 5.3, 0, 1.9, C.z0 + 0.3, 3.4, 1, 0],
+  [E.x0 - e, E.x1 + e, C.z1 + 0.05, E.z1 + 0.15, -0.5, 5.2, (E.x0 + E.x1) / 2, 1.9, C.z1 - 0.4, 3.6, 0, 0],
+  [E.hashti[0] - 2.1, E.hashti[0] + 2.1, E.z1 + 0.15, E.hashti[1] + 2.1, -0.5, 5.0, E.hashti[0] - 1.75, 1.0, E.hashti[1] + 1.05, 3.0, 0, 1],
+  [C.x0, -14.4, C.z1 + 0.1, C.z1 + 5.45, r, 8.72, (C.x0 - 14.5) / 2, 7.1, C.z1 - 0.2, 3.2, 0, 1], [C.x0, -14.4, C.z0 - 5.45, C.z0 - 0.1, r, 8.72, (C.x0 - 14.5) / 2, 7.1, C.z0 + 0.2, 3.2, 0, 1],
+  [nx - 5.6, nx, C.z1 - 3.78, C.z1 + 0.1, up, 9.5, nx + 0.5, 7.5, C.z1 - 1.9, 3.2, 0, 1], [nx - 5.6, nx, C.z0 - 0.1, C.z0 + 3.78, up, 9.5, nx + 0.5, 7.5, C.z0 + 1.9, 3.2, 0, 1],
+  [nx - 4.2, C.x0 - 0.35, C.z1 - 3.85, C.z1, -0.5, 5.2, C.x0 + 0.4, 1.5, C.z1 - 1.95, 3.2, 0, 0], [nx - 4.2, C.x0 - 0.35, C.z0, C.z0 + 3.85, -0.5, 5.2, C.x0 + 0.4, 1.5, C.z0 + 1.95, 3.2, 0, 0]]; })();
+const v = (x) => x.toFixed(3), ROOMS_GLSL = ROOMS.map(([x0, x1, z0, z1, y0, y1, x, y, z, reach, line, lamp]) => `if (p.x > ${v(x0)} && p.x < ${v(x1)} && p.z > ${v(z0)} && p.z < ${v(z1)} && p.y > ${v(y0)} && p.y < ${v(y1)}) return roomLight(p, n, vec4(${v(x0)}, ${v(x1)}, ${v(z0)}, ${v(z1)}), vec2(${v(y0)}, ${v(y1)}), vec3(${line ? 'p.x' : v(x)}, ${v(y)}, ${v(z)}), ${v(reach)}, ${v(line)}, ${v(lamp)});`).join('\n        ');
+const ROOM_FN = `vec4 roomLight(vec3 p, vec3 n, vec4 b, vec2 h, vec3 o, float reach, float line, float lamp) {
+        vec3 L = o - p; float d = length(L); L /= d; float q = d / reach, face = dot(n, L);
+        // straight from the opening, and what floor and walls hand on; the vault stands in half shade
+        float a = 2.1 * (0.12 + 0.88 * max(face * 0.85 + 0.15, 0.0)) / (0.55 + q * q) + 0.40 / (0.8 + 0.5 * q);
+        float e1 = min(p.x - b.x, b.y - p.x), e2 = min(p.z - b.z, b.w - p.z), c = max(e1, e2), hy = min(p.y - h.x - 0.15, h.y - p.y);
+        float cr = mix(mix(0.62, 1.0, smoothstep(0.0, 0.8, abs(n.y) > 0.6 ? min(e1, e2) : c)), 1.0, line) * (abs(n.y) > 0.6 ? 1.0 : mix(0.66, 1.0, smoothstep(0.0, 0.7, hy)));
+        vec3 M = vec3((b.x + b.y) * 0.5, h.y - 0.9, (b.z + b.w) * 0.5) - p; float m2 = dot(M, M); return vec4(a * cr, lamp * cr * (0.25 + 0.75 * max(dot(n, M) * inversesqrt(m2), 0.0)) / (0.5 + m2 * 0.3), 1.0, 0.0); }
+      vec4 inRoom(vec3 p, vec3 n) {
+        ${ROOMS_GLSL}
+        return vec4(0.0); }`;
 // the uniforms every lit material shares; made once per scene (parts built alone make their own)
 let shared = null;
 export function lightUniforms(fresh = false) {
@@ -59,10 +98,10 @@ export function lightUniforms(fresh = false) {
     uPitch: { value: HALL.PITCH }, uSunOn: { value: 1 }, uGlassK: { value: 1 }, tGlass: { value: W.light },
     tBounce: { value: bounceMap(W.light.image) }, uBM: { value: [BM.x0, BM.z0, BM.x1 - BM.x0, BM.z1 - BM.z0] },
     uBounceK: { value: 11 }, uFillK: { value: 0.1 }, uFillCol: { value: new Color('#f8ebde') },
-    uLampK: { value: 0 }, uLampCol: { value: new Color('#ffe0c0') }, uLamps: { value: LAMPS },
+    uLampK: { value: 0 }, uLampCol: { value: new Color('#f3f3ff') }, uLamps: { value: LAMPS },
     // outside: the sun scaled to the hall's exposure, the sky's light, the floodlights by night
     uOutSun: { value: 0.11 }, uSkyCol: { value: new Color('#c8d4e4') }, uSkyK: { value: 1.1 },
-    uFloodCol: { value: new Color('#ffdcb8') }, uFloodK: { value: 0 }, uFloodP: { value: FLOODS.map(([x, z]) => new Vector3(x, 0.15, z)) }, uFloodC: { value: FLOODS.map(([, , c, k]) => new Color(c).multiplyScalar(k)) },
+    uFloodCol: { value: new Color('#d8c4c8') }, uFloodK: { value: 0 }, uFloodP: { value: FLOODS.map(([x, z, , , y]) => new Vector3(x, y ?? 0.15, z)) }, uFloodC: { value: FLOODS.map(([, , c, k]) => new Color(c).multiplyScalar(k)) },
   };
   shared.windows = W;
   return shared;
@@ -95,7 +134,10 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
       uniform vec3 uFillCol, uLampCol; uniform vec3 uLamps[${LAMPS.length}]; uniform sampler2D tGlass, tBounce; uniform vec4 uBM;
       uniform float uOutSun, uSkyK, uFloodK; uniform vec3 uSkyCol, uFloodCol, uFloodP[${FLOODS.length}], uFloodC[${FLOODS.length}];
       ${extra.decl || ''}
-      ${GLASS_FN}`)
+      ${GLASS_FN}
+      ${REACH_FN}
+      ${ROOM_FN}`)
+      .replace('#include <lights_fragment_begin>', sunLoop(outsideExpr))
       .replace('#include <map_fragment>', extra.map || '#include <map_fragment>')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (extra.rough || ''))
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (extra.normal || ''))
@@ -110,8 +152,19 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
             #endif
             add += uSkyCol * uSkyK * ${sky} * (0.55 + 0.45 * nw.y);
             add += vec3(0.98, 0.86, 0.70) * uSkyK * ${sky} * 0.42 * clamp(0.5 - 0.6 * nw.y, 0.0, 1.0);   // the paving's light, up onto soffits and vaults
+            { vec4 rm = inRoom(vWp, nw); if (rm.z > 0.5) add = vec3(0.90, 0.89, 0.86) * uSkyK * 0.62 * rm.x + vec3(1.0, 0.82, 0.60) * uFloodK * 1.5 * rm.y; }
+            // the hall's lamps shine out through the coloured glass: each window's leaves and head lie on the paving before it, larger with distance (r27)
+            if (uFloodK > 0.0 && vWp.y < 0.7 && vWp.z < uWinZ - 0.3 && vWp.z > uWinZ - 15.0 && nw.y > 0.4) {
+              float b0 = floor(vWp.x / uPitch + 3.5); vec3 sp = vec3(0.0);
+              for (int i = -1; i <= 1; i++) { float b = b0 + float(i); if (b < 0.0 || b > 6.0) continue; vec3 L = vec3((b - 3.0) * uPitch, 2.72, -4.06), h = mix(vWp, L, (uWinZ - vWp.z) / (L.z - vWp.z)); float bx = b;
+                vec2 uv = vec2((h.x - (b - 3.0) * uPitch) / uWinW + 0.5, h.y / uWinCrown); if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) continue;
+                float d = distance(vWp, L); sp += textureLod(tGlass, vec2((uv.x + ${DESIGN_GLSL}) * ${(1 / DESIGNS).toFixed(4)}, uv.y), 0.6 + 0.16 * d).rgb * max(L.y - vWp.y, 0.0) / (d * d * d) * smoothstep(15.0, 6.0, d); }
+              add += max(mix(vec3(dot(sp, vec3(0.3, 0.5, 0.2))), sp, 1.35), 0.0) * uFloodK * 340.0; }
+            // the east prayer hall's pendant lamps by night: the nearest of the two rows of eight (./east-exhibits.js)
+            if (uFloodK > 0.0 && vWp.z < ${EH.z0.toFixed(2)} && vWp.z > ${EH.z1.toFixed(2)} && vWp.x > ${EH.x0.toFixed(2)} && vWp.x < ${EH.x1.toFixed(2)} && vWp.y < 5.2) {
+              float bx = clamp(floor((vWp.x - ${EH.x0.toFixed(3)}) / ${EH.pw.toFixed(4)}), 0.0, 7.0); for (int i = 0; i < 2; i++) { vec3 L = vec3(${EH.x0.toFixed(3)} + (bx + 0.5) * ${EH.pw.toFixed(4)}, 2.95, i == 0 ? ${EH.za.toFixed(3)} : ${EH.zb.toFixed(3)}) - vWp; float d2 = dot(L, L); L *= inversesqrt(d2 + 0.01); add += vec3(1.0, 0.80, 0.56) * uFloodK * 2.6 * (0.3 + 0.7 * max(dot(nw, L), 0.0)) / (0.9 + d2 * 0.42); } }
             // the floodlights by night, each from its place on the ground, falling off with distance
-            if (uFloodK > 0.0) { add += uFloodCol * uFloodK * ${sky} * 0.13 * exp(-max(vWp.y, 0.0) / 6.0) * smoothstep(48.0, 16.0, distance(vWp.xz, vec2(-2.0, -17.0))) * (vWp.y > 3.0 ? 1.0 - 0.8 * max(nw.y, 0.0) : 1.0);     // what the lit walls and the paving hand on to each other
+            if (uFloodK > 0.0) { add += uFloodCol * uFloodK * ${sky} * 0.075 * exp(-max(vWp.y, 0.0) / 6.0) * smoothstep(48.0, 16.0, distance(vWp.xz, vec2(-2.0, -17.0))) * (vWp.y > 3.0 ? 1.0 - 0.8 * max(nw.y, 0.0) : 1.0);     // what the lit walls and the paving hand on to each other
               for (int i = 0; i < ${FLOODS.length}; i++) { vec3 L = uFloodP[i] - vWp; float d2 = dot(L, L); if (d2 < 170.0) { L *= inversesqrt(d2 + 0.01); vec3 fc = uFloodC[i]; if (i < 3 && vWp.x > 12.8) {      // before the south iwan patterned lamps: patches of blue, yellow and green slide over the tiles (r28)
                 vec3 q = floor(vWp * 2.6 + sin(vWp.yzx * 3.1) * 0.7); float r1 = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5); fc = mix(fc, r1 < 0.34 ? vec3(0.12, 0.2, 1.3) : r1 < 0.62 ? vec3(1.2, 0.75, 0.15) : r1 < 0.8 ? vec3(0.1, 0.9, 0.5) : vec3(0.1), 0.62); }
                 add += fc * uFloodK * (0.06 + 0.94 * max(dot(nw, L), 0.0)) * 1.9 / (0.7 + d2 * 0.16) * (1.0 - d2 / 170.0); } } }
@@ -134,21 +187,19 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
             add += mix(uFillCol, vec3(0.78, 0.84, 0.95), hy) * uFillK * (0.45 + 0.55 * max(0.0, -nw.z)) / (1.0 + 0.06 * (vWp.z + 6.0));
             // close to the glass the reveals and piers stand in its own strong light, warm from the sunlit panes (r10, r15)
             float wd = max(vWp.z - uWinZ, 0.0); add += vec3(1.0, 0.80, 0.46) * uFillK * exp(-wd * 0.95) * smoothstep(4.9, 4.1, vWp.y) * smoothstep(0.0, 1.4, vWp.y) * (0.9 + 1.7 * abs(nw.x) + 3.6 * max(-nw.y, 0.0) * smoothstep(1.7, 0.9, wd));
-            // the lamps (night): each a warm source in its bowl, unshadowed. The opal disc under the bowl throws most
-            // of it down in a cone (a bright pool on the rugs under each lamp, r11), a wider lobe lights the columns
-            // and walls round it, the open rim sends a pale glow up onto the vault above; little reaches the middle
-            // aisle, so the hall falls dark between the lamps
+            // the lamps (night, r39): each a white light in an opaque bowl, thrown up onto the arches and the vault over it, which stand
+            // bright; what they send back lights the walls, the columns and the rugs of the side aisles dimly, the middle aisle's vaults stay dark
             // (only the six lamps of this bay and its neighbours: the others are too far to count)
             if (uLampK > 0.0) { int b0 = int(clamp(floor(vWp.x / uPitch + 3.5), 1.0, 5.0)) * 2 - 2;
             for (int i = 0; i < 6; i++) {
               vec3 L = uLamps[b0 + i] - vWp; float d2 = dot(L, L); L *= inversesqrt(d2);
               float cone = smoothstep(0.9, 0.985, L.y), lobe = smoothstep(0.3, 0.85, L.y), up = smoothstep(0.35, 0.95, -L.y);
-              add += uLampCol * uLampK * 0.2 * (0.22 + 2.4 * cone + 0.5 * lobe + 1.9 * up) * (0.1 + 0.9 * max(dot(nw, L), 0.0)) / (0.3 + d2 * 0.35);
+              add += uLampCol * uLampK * 0.2 * (0.17 + 0.14 * cone + 0.42 * lobe + 13.0 * up * up) * (0.1 + 0.9 * max(dot(nw, L), 0.0)) / (0.3 + d2 * 0.35);
             } }
           }
           reflectedLight.indirectDiffuse += add * BRDF_Lambert(diffuseColor.rgb); }`);
   };
-  mat.customProgramCacheKey = () => 'nasir-glass11-' + (extra.soft ?? 0) + prevKey + (extra.key || '') + '-' + out + sky;
+  mat.customProgramCacheKey = () => 'nasir-glass14-' + (extra.soft ?? 0) + prevKey + (extra.key || '') + '-' + out + sky;
   return mat;
 }
 

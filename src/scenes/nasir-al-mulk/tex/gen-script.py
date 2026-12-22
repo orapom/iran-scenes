@@ -9,8 +9,10 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 F = sys.argv[1]; font = TTFont(F); gs = font.getGlyphSet(); order = font.getGlyphOrder(); K = 200 / font['head'].unitsPerEm
 T = {
- # the portal's band (r30): the Fatiha (1:1-7) and the formula after it; its last few words are not read with certainty and left out
- 'portal': 'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين إياك نعبد وإياك نستعين اهدنا الصراط المستقيم صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين صدق الله العلي العظيم وصدق رسوله النبي الكريم',
+ # the portal's band (r30): the Fatiha (1:1-7) and the formula after it; the last words read letter by letter at the band's left end
+ 'portal': 'بسم الله الرحمن الرحيم الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين إياك نعبد وإياك نستعين اهدنا الصراط المستقيم صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين صدق الله العلي العظيم وصدق رسوله النبي الكريم وصدق علي بن أبي طالب',
+ # the small cartouche over the inner arch of the vestibule (r32): its lower line; the smaller line above it is not read with certainty and left out
+ 'vestibule': 'بسم الله الرحمن الرحيم',
  # the south iwan's band (r38): 9:18-20
  'south': 'قال الله سبحانه وتعالى إنما يعمر مساجد الله من آمن بالله واليوم الآخر وأقام الصلوة وآتى الزكوة ولم يخش إلا الله فعسى أولئك أن يكونوا من المهتدين أجعلتم سقاية الحاج وعمارة المسجد الحرام كمن آمن بالله واليوم الآخر وجاهد في سبيل الله لا يستوون عند الله والله لا يهدي القوم الظالمين الذين آمنوا وهاجروا وجاهدوا في سبيل الله بأموالهم وأنفسهم أعظم درجة عند الله وأولئك هم الفائزون',
  # the west front's band, the stretch seen in r14: 63:7-11, the basmala, the start of 87:1

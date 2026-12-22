@@ -3,7 +3,7 @@
 // star of black and white round a turquoise heart (r33, r34 from below; r35, r37: greener edges, warmer grounds). The distances
 // to the edges and the place on the facet come from ../facets.js. Two colourings: 'blue' (south iwan, portal), 'pink' (north). The
 // cells' depth comes from the shade in the corners (../muqarnas-plan.js).
-import { MeshStandardMaterial } from 'three';
+import { MeshStandardMaterial, DoubleSide } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
 import { groundTex } from '../tex/panels.js';
 import { domeFloralTexture } from '../tex/vaults.js';
@@ -13,14 +13,17 @@ export const meta = {
   size: null, sources: ['SOURCES.md r19 r30 r31 r33 r34 r35 r37', 'NOTES.md#muqarnas'], budget: { textures: '2 canvases (shared)' },
 };
 const PAL = {   // line outside, the coloured band, line inside; the grounds; the star's heart
-  blue: { band: 'vec3(0.83, 0.62, 0.13)', g: ['vec3(0.86, 0.88, 0.94)', 'vec3(0.95, 0.92, 0.86)', 'vec3(0.74, 0.82, 0.92)', 'vec3(0.93, 0.82, 0.85)'], heart: 'vec3(0.08, 0.60, 0.76)' },
-  pink: { band: 'vec3(0.86, 0.68, 0.16)', g: ['vec3(0.95, 0.88, 0.82)', 'vec3(0.93, 0.80, 0.80)', 'vec3(0.95, 0.91, 0.78)', 'vec3(0.80, 0.85, 0.91)'], heart: 'vec3(0.08, 0.60, 0.76)' },
+  blue: { band: 'vec3(0.83, 0.62, 0.13)', g: ['vec3(0.62, 0.65, 0.76)', 'vec3(0.78, 0.71, 0.58)', 'vec3(0.50, 0.58, 0.72)', 'vec3(0.72, 0.60, 0.62)'], heart: 'vec3(0.08, 0.60, 0.76)' },
+  pink: { band: 'vec3(0.86, 0.68, 0.16)', g: ['vec3(0.84, 0.76, 0.66)', 'vec3(0.82, 0.68, 0.64)', 'vec3(0.86, 0.79, 0.60)', 'vec3(0.66, 0.74, 0.74)'], heart: 'vec3(0.08, 0.60, 0.76)' },
+  star: { band: 'vec3(0.36, 0.52, 0.40)', g: ['vec3(0.80, 0.62, 0.48)', 'vec3(0.74, 0.52, 0.46)', 'vec3(0.84, 0.70, 0.44)', 'vec3(0.62, 0.66, 0.70)'], heart: 'vec3(0.08, 0.60, 0.76)' },   // the star vault (r33)
+  // the portal's hood (r30, r31): ochre and slate-blue tiles, brown lines, long out of the sun
+  portal: { band: 'vec3(0.74, 0.60, 0.30)', g: ['vec3(0.60, 0.62, 0.74)', 'vec3(0.80, 0.70, 0.52)', 'vec3(0.50, 0.55, 0.70)', 'vec3(0.74, 0.60, 0.56)'], heart: 'vec3(0.10, 0.50, 0.66)' },
 };
 const cache = {};
 export function build(ctx = {}, palette = 'blue', sky = 1.0) {
   const P = PAL[palette] || PAL.blue, key = palette + sky;
-  return cache[key] ||= glassPatch(new MeshStandardMaterial({ map: groundTex('cream'), vertexColors: true, roughness: 0.4 }), ctx.U || lightUniforms(), {
-    key: 'facet-' + key, sky, out: 'auto', uniforms: { tDome: { value: domeFloralTexture() } },
+  return cache[key] ||= glassPatch(new MeshStandardMaterial({ map: groundTex('cream'), vertexColors: true, roughness: 0.4, side: DoubleSide }), ctx.U || lightUniforms(), {
+    key: 'facet11-' + key, sky, out: 'auto', uniforms: { tDome: { value: domeFloralTexture() } },
     vdecl: 'attribute vec4 aEdge, aTile; attribute float aRho; varying vec4 vEdge, vTile; varying float vRho;', vmain: 'vEdge = aEdge; vTile = aTile; vRho = aRho;',
     decl: 'uniform sampler2D tDome; varying vec4 vEdge, vTile; varying float vRho;',
     map: `#include <map_fragment>
@@ -48,9 +51,9 @@ export function build(ctx = {}, palette = 'blue', sky = 1.0) {
         }
         if (kind == 4.0 || kind == 6.0) { vec2 d = q / max(R, 0.05) * 0.5 + 0.5; c = sqrt(texture2D(tDome, d).rgb) * 1.1; float rr = length(q) / max(R, 0.05), w = fwidth(rr); if (kind == 6.0) { c = mix(c, ${P.band}, smoothstep(0.945 - w, 0.945 + w, rr)); c = mix(c, vec3(0.08, 0.08, 0.13), smoothstep(0.985 - w, 0.985 + w, rr)); } }
         else if (star > 0.0) {   // the lines round the tile, thinner on small ones; far off they melt into the ground
-          float t = clamp(R / 0.15, 0.3, kind == 5.0 ? 2.2 : 0.9);
+          float t = clamp(R / 0.15, 0.3, kind == 5.0 ? 1.5 : 0.9);
           c = mix(vec3(0.94, 0.91, 0.82), c, smoothstep(0.030 * t - px, 0.030 * t + px, e)); c = mix(${P.band}, c, smoothstep(0.0245 * t - px, 0.0245 * t + px, e)); c = mix(vec3(0.07, 0.07, 0.13), c, smoothstep(0.0105 * t - px, 0.0105 * t + px, e));
         }
-        diffuseColor.rgb = diffuse * c * c * 1.12; }`,
+        c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.03, 1.0, 0.95), c, 0.8); diffuseColor.rgb = diffuse * c * c * 0.92; }`,
   });
 }

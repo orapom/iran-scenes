@@ -2,11 +2,12 @@
 // a row of pointed openings between piers; each pier a strip of tile between cut-brick fillets over a carved stone dado,
 // each opening edged in brick, a framed spandrel over it; along the top a cobalt band, then plain brick and a coping.
 // Built in a local frame (u along the front, y up, v into the building; arch.js frameMatrix), as pieces for Parts.
-import { bayGeo, archBandGeo, box, Parts, frameMatrix } from './arch.js';
+import { bayGeo, box, Parts, frameMatrix } from './arch.js';
 import * as brick from './mat/brick.js';
 import * as panel from './panel.js';
 import * as frieze from './mat/frieze.js';
 import * as stone from './mat/stone.js';
+import { ropeArch, ropeRun } from './ribbon.js';
 import { SITE } from './layout.js';
 
 export const meta = {
@@ -18,7 +19,7 @@ const DADO = 0.68;                                            // the dado's top 
 
 // one storey: bays [{ u0, u1, a: { w, spring, crown } | null }], from y0 to y1, T thick; the tiled zone from t0 to t1
 export function storey(P, bays, { y0 = Y0, y1, T, t0 = DADO, t1, dado = true, sill = null }) {
-  const mB = brick.build(), mS = stone.build(), piers = [];
+  const mB = brick.build(), mS = stone.build(), piers = [], strips = [];
   for (const [i, { u0, u1, a: q }] of bays.entries()) {
     const uc = (u0 + u1) / 2, a = q && { u: q.u ?? uc, w: q.w, spring: q.spring, crown: q.crown };
     if (a) {
@@ -28,21 +29,25 @@ export function storey(P, bays, { y0 = Y0, y1, T, t0 = DADO, t1, dado = true, si
         P.add(mB, bayGeo(u0, u1, y0, y1, 0.1, a)); for (const [p, r] of [[u0, a.u - a.w / 2 - 0.1], [a.u + a.w / 2 + 0.1, u1]]) if (r - p > 0.02) P.add(mB, box(r - p, y1 - y0, T - 0.1, (p + r) / 2, y0, 0.1 + (T - 0.1) / 2));
       }
       if (sill !== null) P.add(mB, box(a.w, sill - y0, T, a.u, y0, T / 2));
-      panel.spandrel(P, a, a.w / 2 + 0.16, Math.max(t0, a.spring - 0.25), t1 - 0.12, i % 2 ? 'gold' : 'lav');   // the grounds alternate (r14)
-      P.add(mB, archBandGeo(a, 0.1, 0.055, y0).translate(0, 0, -0.055));                 // the brick edge of the opening
+      // the grounds alternate (r14); over the low doors, where the panel is tall, bold gold scrolls (r38)
+      if (t1 - a.crown > 1.2) panel.greatSpandrel(P, a, a.w / 2 + 0.16, Math.max(t0, a.spring - 0.25), t1 - 0.12, 1.1); else panel.spandrel(P, a, a.w / 2 + 0.16, Math.max(t0, a.spring - 0.25), t1 - 0.12, i % 2 ? 'gold' : 'lav');
+      ropeArch(P, a, { y0 });                 // the rope of cut bricks round the opening
       for (const [e, s] of [[u0, 1], [u1, -1]]) {
         const j = a.u - s * (a.w / 2 + 0.13), w = Math.abs(j - e) - 0.03; if (w < 0.05) continue;
-        panel.strip(P, e + s * (w / 2 + 0.015), w, t0, t1 - 0.12);
-        P.add(mB, box(0.045, t1 - t0, 0.055, e + s * (w + 0.035), t0, -0.0275));
+        strips.push([Math.min(e, e + s * w), Math.max(e, e + s * w)]);
+        ropeRun(P, e + s * (w + 0.04), t0, e + s * (w + 0.04), t1 - 0.1, { b: 0.065, t: 0.055 });
         if (dado) piers.push([Math.min(e, j) - 0.01, Math.max(e, j) + 0.01]);
       }
     } else { P.add(mB, box(u1 - u0, y1 - y0, T, uc, y0, T / 2)); panel.strip(P, uc, u1 - u0 - 0.06, t0, t1 - 0.12); if (dado) piers.push([u0, u1]); }
   }
+  // (two halves on either side of a bay's edge are one strip)
+  strips.sort((p, q) => p[0] - q[0]); const run = []; for (const p of strips) { const l = run[run.length - 1]; if (l && p[0] - l[1] < 0.03) l[1] = p[1]; else run.push([...p]); }
+  for (const [p, q] of run) panel.strip(P, (p + q) / 2, q - p - 0.02, t0, t1 - 0.12);
   // the carved feet of the piers: the two halves on either side of a bay's edge are one block
   piers.sort((p, q) => p[0] - q[0]); const feet = []; for (const p of piers) { const l = feet[feet.length - 1]; if (l && p[0] - l[1] < 0.03) l[1] = p[1]; else feet.push([...p]); }
   for (const [p, q] of feet) if (q - p > 0.3 && q - p < 1.6) panel.dado(P, q - p, y0, t0, (p + q) / 2); else P.add(mS, box(q - p, t0 - y0, 0.09, (p + q) / 2, y0, -0.045));
   const A = bays[0].u0, B = bays[bays.length - 1].u1;
-  P.add(mB, box(B - A, 0.07, 0.06, (A + B) / 2, t1 - 0.1, -0.03));
+  ropeRun(P, A, t1 - 0.06, B, t1 - 0.06, { b: 0.09, t: 0.06 });
 }
 // the band and the brick over it, up to the coping at yTop
 // text: [{ name, u0, u1 }], the stretches whose inscription has been read (tex/facade.js); the rest of the band is plain

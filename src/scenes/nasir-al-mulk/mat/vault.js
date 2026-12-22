@@ -25,7 +25,7 @@ export function build(ctx = {}) {
   const inner = HALL.ROWS - h, a = HALL.ROWS + h, sc = (a + HALL.WALL_Y) / 2, sw = HALL.WALL_Y - a;
   const rM = Math.hypot(2 * hw, 2 * inner) / 2 + 0.01, rS = Math.hypot(2 * hw, sw) / 2 + 0.01, z0 = HALL.SPR - 0.1;
   return glassPatch(new MeshStandardMaterial({ map: bandTexture(), vertexColors: true, roughness: 0.5 }), U, {
-    key: 'vault9', out: false,
+    key: 'vault11', out: false,
     uniforms: { tArch: { value: archFloralTexture() }, tDots: { value: dotsTexture() }, tDomeM: { value: domeFloralTexture() }, tDomeS: { value: domeBrickTexture() }, tNet: { value: netTexture() } },
     rough: 'if (gRough > 0.0) roughnessFactor = gRough;', normal: 'normal = normalize(normal + gTilt);',
     decl: `float gRough = -1.0; vec3 gTilt = vec3(0.0); float h21(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
@@ -74,6 +74,10 @@ export function build(ctx = {}) {
             float e = zig - vv; if (side && e < 0.075) c = e < 0.05 ? vec3(0.07, 0.07, 0.09) : vec3(0.17, 0.42, 0.5);
           }
         }
+        // the middle aisle's painted tiles are old and dusky (r01, r08, r12): their colours drawn in toward a warm ochre brown, no two 15 cm tiles fired alike
+        if (!side && !along && !(abs(fn.y) < 0.3 && cross_ && abs(fn.x) > 0.7)) {
+          float l = dot(c, vec3(0.3, 0.55, 0.15)); vec2 tq = cross_ ? vec2(vWp.y, vWp.z) / 0.16 : vWp.xz / 0.16; float tv = h21(floor(tq) + bay * 3.0), tw2 = h21(floor(tq).yx + 5.1);
+          c = mix(vec3(l) * vec3(1.16, 0.97, 0.74), c, 0.56 + 0.16 * tw2) * (0.66 + 0.34 * tv); }
         diffuseColor.rgb = diffuse * c; }`,
   });
 }

@@ -131,10 +131,11 @@ function build(ctx) {
 
   // the light from above inside is the dimmer one (the vaults); from below a neutral grey-buff (the rugs' red is
   // carried by the bounce map only where the pools are, light.js)
-  const C = { skyDay: new Color('#b9bcc0'), gDay: new Color('#b3a08c'), skyNight: new Color('#a09c9c'), gNight: new Color('#94857a') };
+  const C = { skyDay: new Color('#b9bcc0'), gDay: new Color('#b3a08c'), skyNight: new Color('#a39d9f'), gNight: new Color('#86706c') };
   const phoneView = { pos: PHONE.pos, look: PHONE.look };
   const fwd = new Vector3(); let beamK = 0, night = 0;
   if (camQ) { const v = camQ.split(',').map(Number); phoneView.pos = new Vector3(v[0], v[1], v[2]); phoneView.look = new Vector3(v[3], v[4], v[5]); window.__nasir.view = phoneView; }
+  const hills = round.getObjectByName('hills'), HILLS_NIGHT = new Color('#070a12');
   const turretLamps = south.userData.turrets.map((t) => t.userData.lamp);
   // decided as each picture is drawn (the explorer moves the camera after the scene's update): from inside the hall
   // at its set view only the hall is drawn; elsewhere (exploring, the mirror's camera) everything
@@ -171,20 +172,21 @@ function build(ctx) {
       haloMat.opacity = 0.26 * day; winG.userData.blow.value = day; beamK = 0.0015 * day;
       // outside: the sun scaled to the same exposure, the sky by day; by night floodlights and a little moonlight,
       // the hall's glass glowing from the lamps behind it (r27, r28, r29), the turrets lit in colour (r28)
-      U.uOutSun.value = 0.0645; U.uSkyK.value = MathUtils.lerp(1.6, 0.1, n); U.uSkyCol.value.set(n > 0.5 ? '#7a86d0' : '#c8d4e4');
+      U.uOutSun.value = 0.075; U.uSkyK.value = MathUtils.lerp(2.3, 0.1, n); U.uSkyCol.value.set(n > 0.5 ? '#7a86d0' : '#c8d4e4');
       U.uFloodK.value = 1.0 * lamp;
+      hills.material.color.set('#a9a7a8').lerp(HILLS_NIGHT, n);
       outMat.emissive.setRGB(1, 0.85, 0.7).multiplyScalar(0.9 * lamp); outMat.color.setScalar(1 - 0.75 * lamp);
       for (const l of turretLamps) l.visible = lamp > 0.3;
       poolG.userData.water.material.uniforms.uDeep.value.setRGB(0.16, 0.22, 0.17).multiplyScalar(1 - 0.85 * n);
       const { hemi, back, key } = lights;
       hemi.color.copy(C.skyDay).lerp(C.skyNight, n); hemi.groundColor.copy(C.gDay).lerp(C.gNight, n);
-      hemi.intensity = MathUtils.lerp(0.72, 1.05, n);
+      hemi.intensity = MathUtils.lerp(0.72, 0.8, n);
       back.intensity = 0; key.intensity = 0; back.visible = key.visible = false;   // (unlit lights still cost every pixel)
-      // the lamps: warm, mostly up onto the vault over each, falling off (light.js); points of light through the pierced rim
-      U.uLampK.value = 19 * lamp;
-      lampG.userData.brass.emissive.setRGB(0.4, 0.2, 0.08).multiplyScalar(0.2 * lamp);
+      // the lamps: neutral white, mostly up (r39) onto the vault over each, falling off (light.js); points of light through the pierced rim
+      U.uLampK.value = 26 * lamp;
+      lampG.userData.brass.emissive.setRGB(0.34, 0.12, 0.05).multiplyScalar(0.1 * lamp);
       show.userData.bulb.color.setRGB(1, 0.8, 0.5).multiplyScalar(0.8 + 4 * lamp);
-      lampG.userData.glow.color.setRGB(1, 0.82, 0.55).multiplyScalar(0.15 + 7 * lamp);
+      lampG.userData.glow.color.setRGB(1, 0.98, 0.95).multiplyScalar(0.15 + 7 * lamp);
     },
   };
 }

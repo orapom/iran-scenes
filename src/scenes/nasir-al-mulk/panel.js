@@ -4,8 +4,12 @@
 import { Mesh } from 'three';
 import { bayGeo, box } from './arch.js';
 import * as panelMat from './mat/panel.js';
-import { spandrelHalf, stripTex, squarePanel } from './tex/panels.js';
+import { spandrelHalf, squarePanel } from './tex/panels.js';
+import { stripTex, STRIP } from './tex/strips.js';
 import { wallPanel, DESIGNS } from './tex/wall-panels.js';
+import { goldSpandrel } from './tex/portal-panels.js';
+import { iwanPanel } from './tex/iwan-panels.js';
+import { southStrip, paleSpandrel } from './tex/south-tiles.js';
 import { bandText } from './tex/facade.js';
 import { dadoTex } from './tex/dado.js';
 
@@ -15,7 +19,7 @@ export const meta = {
 };
 const r5 = (v) => Math.round(v * 20) / 20;
 // uvs from the position: u from u0 over w, y from y0 over h
-function fit(g, u0, w, y0, h) { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - u0) / w, (p.getY(i) - y0) / h); return g; }
+export function fit(g, u0, w, y0, h) { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - u0) / w, (p.getY(i) - y0) / h); return g; }
 
 // a spandrel over the arch a { u, w, spring, crown }, from u - hw to u + hw, y0 to y1, `t` thick, standing before the wall (v from -t to 0); its
 // edge is hidden in the brick band round the arch, never flush with the arch's own soffit
@@ -24,8 +28,18 @@ export function spandrel(P, a, hw, y0, y1, ground = 'lav', t = 0.03) {
   const m = panelMat.build({}, key, () => spandrelHalf({ ...a, u: 0 }, hw, y0, y1, ground), { mirror: true });
   P.add(m, fit(bayGeo(a.u - hw, a.u + hw, y0, y1, t, { ...a, w: a.w + 0.08, crown: a.crown + 0.05 }, 20).translate(0, 0, -t), a.u, hw, y0, y1 - y0));
 }
-// a pier strip w wide, its middle at u, from y0 to y1
-export function strip(P, u, w, y0, y1, t = 0.035) { P.add(panelMat.build({}, 'strip', stripTex), fit(box(w, y1 - y0, t, u, y0, -t / 2), u - w / 2, w, y0, 1.1 * Math.max(0.6, w / 0.42))); }
+// the spandrel of a great arch (the iwans'): bold gold scrolls, k times the portal's, or k 'pale': the south iwan's fine vines on pale rose (r38); M moves it (then a.u is 0)
+export function greatSpandrel(P, a, hw, y0, y1, k = 1.8, M = null) {
+  const q = bayGeo(a.u - hw, a.u + hw, y0, y1, 0.03, { ...a, w: a.w + 0.1, crown: a.crown + 0.06 }, 20).translate(0, 0, -0.03);
+  if (k === 'pale') return picture(P, ['psp', r5(a.w), r5(hw), r5(y1 - a.spring)].join(), () => paleSpandrel({ ...a, u: 0 }, hw, y0, y1), q, a.u, hw, y0, y1 - y0, { mirror: true, M });
+  picture(P, ['gsp', r5(a.w), r5(hw), r5(y1 - a.spring), k].join(), () => goldSpandrel({ ...a, u: 0 }, hw, y0, y1, { k, pal: 'lilac' }), q, a.u, hw, y0, y1 - y0, { mirror: true, M });
+}
+// one great framed picture for a whole wall of the north iwan (r19)
+export function great(P, w, h, kind, y, v, M = null) { picture(P, ['iwan', kind, r5(w), r5(h)].join(), () => iwanPanel(w, h, kind), box(w, h, 0.04, 0, y, v), -w / 2, w, y, h, { sky: 0.95, M }); }
+// a pier strip w wide, its middle at u, from y0 to y1; kind: the ochre chain of cartouches or the pale one (tex/strips.js), 'roses' or 'rosettes' (the south iwan's, tex/south-tiles.js)
+export function strip(P, u, w, y0, y1, t = 0.035, kind = 'gold', v = 0) { P.add(panelMat.build({}, 'strip-' + kind, () => (kind === 'roses' || kind === 'rosettes' ? southStrip(kind) : stripTex(kind))), fit(box(w, y1 - y0, t, u, y0, v - t / 2), u - w / 2, w, y0, STRIP.h * Math.max(0.7, w / STRIP.w))); }
+// any drawing of its own on a piece: `key` names it, `draw` makes it, laid from (u0, y0) over w x h; mirror: drawn half, mirrored about u0
+export function picture(P, key, draw, geo, u0, w, y0, h, { mirror = false, sky = 0.95, M = null } = {}) { const g = fit(geo, u0, w, y0, h); P.add(panelMat.build({}, key, draw, { mirror, sky }), M ? g.applyMatrix4(M) : g); }
 // wall panels, w x h in all, as boxes t deep, their faces toward -v at v; n: so many side by side, mirrored about the middle one;
 // design: the first one's composition (tex/wall-panels.js), the next ones follow; M: a matrix to place them (their own frame: u centred)
 export function wall(P, w, h, u, y, v, { ground = 'lav', t = 0.04, M = null, sky = 0.95, n = 1, design = null } = {}) {

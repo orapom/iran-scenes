@@ -1,27 +1,31 @@
 // The orosi windows' glass (how it looks, the light it passes) and the glare round them, constructed after r03, r10, r14, r15
-// and r27. r27 shows the whole row from the court, and with it that there are three designs: bays 1, 3, 5 and 7 alike, bays 2 and 6
-// alike, the middle bay its own (the way in). Each window: four door leaves over raised wooden panels (./glass-leaf.js); a transom in
-// three lights of interlocking four-lobed panes in lozenge-shaped groups; the pointed head in three lights: a great wheel, six more
+// and r27. r27 and r28 show the whole row from the court: three nets in the leaves (bays 1, 3, 5 and 7; 2 and 6; the middle bay, the
+// way in, its own), and in every bay other colours. Each window: four door leaves over raised wooden panels (./glass-leaf.js); a transom in
+// three lights of lozenge panes in lozenge-shaped groups; the pointed head in three lights: a great wheel, six more
 // round it at 0.82 m (one right over it), a six-pointed flower between every three wheels, a small barred block between every two.
-// Side by side in one atlas (u thirds). Every pane has its own tone and streaks, as old hand-made glass does (r10).
+// Side by side in one atlas (u sevenths). Every pane has its own tone and streaks, as old hand-made glass does (r10).
 import { rng } from "../../../tex.js";
 import { canvas, tex } from "./canvas.js";
 import { drawLeaf } from "./glass-leaf.js";
 import { WIN } from "../layout.js";
 import { headPts } from "../arch-profile.js";
 
-export const DESIGNS = 3;
-export const designOf = (bay) => (bay === 3 ? 2 : bay % 2);   // the design of the window in bay 0..6
-export const DESIGN_GLSL = '(bx == 3.0 ? 2.0 : mod(bx, 2.0))';  // the same, in the shaders
+export const DESIGNS = 7;
+export const designOf = (bay) => bay;           // the picture of the window in bay 0..6: every bay has its own colours (r27, r28)
+export const DESIGN_GLSL = 'bx';                // the same, in the shaders
 const TAU = Math.PI * 2;
 const C = { b: '#1a35cf', r: '#d3201c', t: '#12a596', w: '#f3e8bf', g: '#1c9a40', y: '#efb52a', v: '#4a3cc4', o: '#e5701a', c: '#2f8fe0' };
+// out, inn: the outer and the inner leaves; tr: the transom (M: the middle light's lozenges and their ground, S: the side lights'); hd: the head (c, cr
+// the middle wheel and its ring, s, sr the next six, f the flowers, k the blocks). Read off r27 and r28 from the north end to the qibla; the nets by turns as before
+const petal = (mid, side, corner, bow, sideBow, star, bg) => ({ mid, side, corner, bow, sideBow, star, bg }), penta = (mid, side, corner, bow, sideBow, endBow, p, kite) => ({ mid, side, corner, bow, sideBow, endBow, penta: p, kite });
 const SCHEME = [
-  { kind: 'petal', out: { mid: 't', side: 'r', corner: 'b', bow: 'b', sideBow: 'b', star: 'w', bg: 'v' }, inn: { mid: 'r', side: 't', corner: 'b', bow: 'b', sideBow: 'g', star: 'w', bg: 'v' },
-    tr: { M: ['r', 'b', 'w'], S: ['w', 'b', 'r'], edge: 't' }, hd: { c: 'b', cr: 'w', s: 'w', sr: 't', f: 'r', k: 'b', far: ['b', 'w'] } },
-  { kind: 'penta', out: { mid: 'b', side: 'w', corner: 'w', bow: 'b', sideBow: 'w', endBow: 'b', penta: 't', kite: 'r' }, inn: { mid: 'w', side: 'b', corner: 'b', bow: 'y', sideBow: 'b', endBow: 'w', penta: 't', kite: 'r' },
-    tr: { M: ['t', 'r', 'w'], S: ['r', 't', 'w'], edge: 'b' }, hd: { c: 'b', cr: 't', s: 'r', sr: 'b', f: 'w', k: 'r', far: ['g', 't'] } },
-  { kind: 'fields', out: { bar: 'g', dot: 'r', ground: 'y', ground2: 'y', ring: 'r', heart: 'b', loz: 'b', side: 'r' }, inn: { bar: 'v', dot: 'r', ground: 'w', ground2: 'w', ring: 'o', heart: 't', loz: 'b', side: 'y' },
-    tr: { M: ['w', 'o', 'w'], S: ['o', 'g', 'w'], edge: 'y' }, hd: { c: 'o', cr: 't', s: 'g', sr: 'r', f: 'b', k: 'w', far: ['c', 'w'] } },
+  { kind: 'petal', out: petal('t', 'r', 'b', 'b', 'b', 'w', 'v'), inn: petal('r', 't', 'b', 'b', 'g', 'w', 'v'), tr: { M: ['r', 'b', 'w'], S: ['w', 'b', 'r'], edge: 't' }, hd: { c: 'b', cr: 'w', s: 'w', sr: 't', f: 'r', k: 'b', far: ['b', 'w'] } },
+  { kind: 'penta', out: penta('y', 'g', 'g', 'b', 'w', 'b', 'y', 'b'), inn: penta('g', 'y', 'y', 'r', 'b', 'w', 'y', 'b'), tr: { M: ['y', 'r', 'w'], S: ['g', 'y', 'w'], edge: 'b' }, hd: { c: 'r', cr: 'b', s: 'r', sr: 'v', f: 'y', k: 'b', far: ['g', 'y'] } },
+  { kind: 'petal', out: petal('b', 'w', 'r', 'r', 'y', 'y', 'b'), inn: petal('w', 'b', 'r', 'g', 'b', 'y', 'r'), tr: { M: ['b', 'r', 'w'], S: ['y', 'r', 'w'], edge: 'g' }, hd: { c: 'w', cr: 'b', s: 't', sr: 'r', f: 'y', k: 'w', far: ['b', 'y'] } },
+  { kind: 'fields', out: { bar: 'g', dot: 'r', ground: 'y', ground2: 'y', ring: 'r', heart: 'b', loz: 'b', side: 'r' }, inn: { bar: 'v', dot: 'r', ground: 'w', ground2: 'w', ring: 'o', heart: 't', loz: 'b', side: 'y' }, tr: { M: ['w', 'o', 'w'], S: ['o', 'g', 'w'], edge: 'y' }, hd: { c: 'o', cr: 't', s: 'g', sr: 'r', f: 'b', k: 'w', far: ['c', 'w'] } },
+  { kind: 'petal', out: petal('y', 'g', 'b', 'r', 'r', 'w', 'b'), inn: petal('g', 'y', 'r', 'b', 'w', 'w', 'b'), tr: { M: ['g', 'r', 'y'], S: ['b', 'g', 'y'], edge: 'r' }, hd: { c: 'y', cr: 'g', s: 'b', sr: 'w', f: 'r', k: 'y', far: ['r', 'g'] } },
+  { kind: 'penta', out: penta('b', 'w', 'w', 'b', 'w', 'b', 't', 'r'), inn: penta('w', 'b', 'b', 'y', 'b', 'w', 't', 'r'), tr: { M: ['t', 'r', 'w'], S: ['r', 't', 'w'], edge: 'b' }, hd: { c: 'b', cr: 't', s: 'r', sr: 'b', f: 'w', k: 'r', far: ['g', 't'] } },
+  { kind: 'petal', out: petal('r', 'b', 'y', 'g', 't', 'y', 'g'), inn: petal('b', 'r', 'g', 'y', 'r', 'w', 'g'), tr: { M: ['r', 'g', 'w'], S: ['b', 'r', 'y'], edge: 'b' }, hd: { c: 'g', cr: 'y', s: 'y', sr: 'b', f: 'g', k: 'r', far: ['b', 'r'] } },
 ];
 export const LEAF = { y0: 0.6, y1: 1.9, share: 0.655 };   // the glass of a leaf: from, to (m), its share of the leaf's width
 export const M_FRAME = 0.075;                             // the lining's width
@@ -29,7 +33,7 @@ export const RAILS = [[1.98, 2.08], [2.5, 2.6]];         // the rails under and 
 
 export function windowTextures() {
   const PX = 180, W = Math.round(WIN.w * PX), H = Math.round(WIN.crown * PX);
-  const Z = 2.4, [cl, gl] = canvas(Math.round(DESIGNS * W * Z), Math.round(H * Z)), [cs, gs] = canvas(DESIGNS * W, H);
+  const Z = 2.0, [cl, gl] = canvas(Math.round(DESIGNS * W * Z), Math.round(H * Z)), [cs, gs] = canvas(DESIGNS * W, H);
   gl.scale(Z, Z);   // (the look is drawn finer than the light it throws)
   const HEAD = headPts(WIN.w, WIN.spring, WIN.crown, 32);
   for (const [g, look] of [[gl, true], [gs, false]]) for (let v = 0; v < DESIGNS; v++) {
@@ -79,7 +83,7 @@ export function windowTextures() {
         let k; if (midL) { const n = Math.round(i / 6), d = Math.abs(i - n * 6) + Math.abs(j); k = d <= 2 ? (n === 0 ? Q.tr.M[0] : Math.abs(n) === 1 ? (Math.abs(i) < 5 ? Q.tr.M[0] : Q.tr.M[1]) : Q.tr.M[1]) : Q.tr.M[2]; if (Math.abs(i) > 11) k = Q.tr.edge; }
         else { const d = Math.max(Math.abs(i), Math.abs(j)); k = i === 0 && j === 0 ? Q.tr.S[0] : Math.abs(i) + Math.abs(j) <= 2 ? Q.tr.S[1] : Math.abs(i) >= 5 ? Q.tr.edge : Q.tr.S[2]; }
         // the panes interlock: each edge an S-curve, so every pane is full above and below and waisted at its sides
-        g.beginPath(); const V = [[0, -1], [1, 0], [0, 1], [-1, 0]]; for (let q = 0; q < 4; q++) { const [p0, p1] = [V[q], V[(q + 1) % 4]]; for (let n = 0; n < 9; n++) { const t = n / 9, o = 0.13 * Math.sin(t * TAU) * (q % 2 ? -1 : 1), px = p0[0] + (p1[0] - p0[0]) * t, py = p0[1] + (p1[1] - p0[1]) * t; g.lineTo(x + (px + Math.sign(p0[0] + p1[0]) * o) * ex, y + (py + Math.sign(p0[1] + p1[1]) * o) * e); } } g.closePath(); finish(x, y, e, k);
+        g.beginPath(); const V = [[0, -1], [1, 0], [0, 1], [-1, 0]]; for (let q = 0; q < 4; q++) { const [p0, p1] = [V[q], V[(q + 1) % 4]]; for (let n = 0; n < 9; n++) { const t = n / 9, o = 0.055 * Math.sin(t * TAU) * (q % 2 ? -1 : 1), px = p0[0] + (p1[0] - p0[0]) * t, py = p0[1] + (p1[1] - p0[1]) * t; g.lineTo(x + (px + Math.sign(p0[0] + p1[0]) * o) * ex, y + (py + Math.sign(p0[1] + p1[1]) * o) * e); } } g.closePath(); finish(x, y, e, k);
       }
       g.restore();
     });

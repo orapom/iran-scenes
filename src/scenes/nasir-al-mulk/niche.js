@@ -20,7 +20,7 @@ export function build(ctx = {}, { M = frameMatrix(0, 0, [1, 0]), u = 0, w = HOOD
   if (open) P.add(mI, ...doorWall(u - w / 2 - 0.15, u + w / 2 + 0.15, y0, top, 0.12, { u, w: 1.04, spring: y0 + 2.16, crown: y0 + 2.42 }).map((q) => q.translate(0, 0, d)));
   else P.add(mI, box(w + 0.3, top - y0, 0.12, u, y0, d + 0.06));
   // the back in tall panels, the middle one wider; one on each side wall
-  const f0 = door ? y0 + 0.12 : y0 + 0.95, ph = spring + 0.02 - f0, n = w > 2 ? 3 : door ? 0 : 1;
+  const f0 = door ? y0 + 0.12 : y0 + 0.95, ph = (hood ? muqarnas.footOf(spring, crown) : spring) + 0.03 - f0, n = w > 2 ? 3 : door ? 0 : 1;
   if (n === 3) { const mid = Math.min(1.2, w * 0.4), sd = (w - mid) / 2; panel.wall(P, sd, ph, u - (mid + sd) / 2, f0, d - 0.04, { ground: 'gold', design: palette === 'pink' ? 5 : 2 }); panel.wall(P, sd, ph, u + (mid + sd) / 2, f0, d - 0.04, { ground: 'gold', design: palette === 'pink' ? 5 : 2 }); if (!door) panel.wall(P, mid, ph, u, f0, d - 0.04, { ground: 'lav', design: 4 }); else panel.wall(P, mid, ph - 2.02 > 0.2 ? ph - 1.95 : 0.2, u, f0 + 1.95, d - 0.04, { ground: 'rose' }); }
   else if (open) { const e = (w - 1.08) / 2; for (const q of [-1, 1]) panel.wall(P, e, ph, u + q * (w - e) / 2, f0, d - 0.04, { ground: 'gold', design: 1 }); }
   else panel.wall(P, w, ph, u, f0, d - 0.04, { ground: door ? 'gold' : 'lav' });

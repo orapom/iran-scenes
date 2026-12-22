@@ -195,3 +195,62 @@ LIB: none needed for this pass (src/explore.js readSolids(), as noted in passes 
 2026-12-22 pass9 still weak: frame time; Kufic panels and most bands unread; each window bay should have its own colours; tile walls of the north iwan repeat one pattern; muqarnas counts estimated; east hall, upper and north-east rooms bare, evenly lit and partly assumed (no photo); people's faces simple. Not COMPLETE
 2026-12-22 SUMMARY pass 9: Codex review 9 acted on: columns, glass, timber, vault tiling, piers and rugs rebuilt from the photos, stronger coloured daylight, windows lit at night, a deep phone view; visitors added; the set view draws a third fewer calls. Kufic panels left plain until read. Frame time still over budget. Not complete.
 2026-12-22 12:21:41 chain11: pass 9 finished
+2026-12-22 12:22:49 chain11: PUSHED at 12:22: fc745a5 Nasir al-Mulk Mosque (pass 9): Codex review 9 acted on: column
+2026-12-22 12:22:49 chain11: published pass 9
+2026-12-22 12:22:52 pause: chain stopped after pass 9 on the owner's request; state: 10 review - 0
+2026-12-22 12:22:56 pause: temporary files removed
+2026-12-22 13:03:29 codex review 10 ended (rc 0)
+2026-12-22 SPEED10: NOTHING published, files restored: a shader change (skip the sun's shadow lookups and shading at night, on faces turned away and where no window lies toward the sun) was built but could not be measured or picture-checked before 13:14 (machine load ~100, pages did not finish loading). Before, by day: best frame 8.3 ms (2.6 with the scene hidden), GPU 5.35/5.89 ms, 111 calls, 763k tris; costliest group: columns, ~1.4 ms. Untested patch: /private/tmp/claude-501/s/744215275657/scratchpad/speed10.patch
+2026-12-22 13:13:57 speed worker ended
+2026-12-22 13:16:59 pause: short step ended; review 10 written, speed patch kept unpublished; still paused; state: 10 pass REVIEW-10.md 1
+2026-12-22 13:18:00 chain11: starting at pass 10, step pass
+2026-12-22 13:18:02 chain11: pass 10 on cw
+2026-12-22 13:18:03 watchdog: chain11 was not running, started it
+2026-12-22 pass10 start: test tree = origin/main (95748de) + this scene in the session's scratchpad
+2026-12-22 13:30:32 pause: stopped on the owner's deadline. Pass 10 is unfinished and NOT published: its edits are in the clone's src/scenes/nasir-al-mulk*; go on from the last 'pass10' lines above (state: 10 pass REVIEW-10.md 1)
+2026-12-22 pass10 partial: snapshot ~/p/iran-scenes-work/nasir-al-mulk/pass10-partial.tgz; the test tree was /private/tmp/claude-501/s/866777498271/scratchpad/t (temporary). Unbuilt, unchecked: build and look before going on. speed10.patch is still untested.
+2026-12-22 13:59:04 pass10b worker ended
+2026-12-22 SUMMARY pass 10: rugs redrawn with a clear field, brick window recesses lit by the glass, brighter glass, softer coloured light on the columns
+2026-12-22 14:03 pass 10 PUBLISHED 0265fd6 by the orchestrating session
+2026-12-22 PASS10C: READY new column shafts (20 broad flutes, crisp knee) and palmette capitals, near + far meshes; files: columns.js, sculta/{column,column-far}{-mesh.js,.sculta}, sculta/{gen-column,gen-column-far,convert}.mjs, CHANGELOG; 669k tris by day (763k live); day, night, day-phone looked at on origin/main 88ef103; explore mode and frame time not checked
+2026-12-22 14:11:21 pass10c worker ended
+2026-12-22 14:17:39 PUBLISHED b691c32 new columns. PAUSED on the owner's deadline (14:26), nothing runs. Go on: rm PAUSED; zsh watchdog.sh -> review before pass 11 (Codex owed). Open: vault colours (muted try was too dark), night light after r39.jpg, capital teeth size, speed10.patch untested, Kufic unread, walk routes 9-25
+2026-12-22 19:03:36 chain11: starting at pass 11, step review
+2026-12-22 19:03:39 watchdog: chain11 was not running, started it
+2026-12-22 19:06:45 chain11: Claude review before pass 11 (Codex unavailable, owed) on cw
+2026-12-22 19:08:34 chain11: Claude review before pass 11 done (**SCORE:** realism 6/10, accuracy 6.5/10)
+2026-12-22 19:08:35 chain11: pass 11 on cw
+2026-12-22 19:08 pass11 start: test tree = origin/main (cfd9524) + this scene in the session's scratchpad
+2026-12-22 19:35 pass11 fix 1-6 in the test tree: portal, vestibule, door, rope bricks, deep muqarnas, north iwan's great panels, far quarter, dusky vaults, dense rugs, seven window colourings (built, looked at by day)
+2026-12-22 pass11 check: REVIEW-11's 8 findings checked against r01 r08 r10 r14 r19 r27 r28 r30 r32 r33 r35 r37 r39: all hold; KEEP list kept
+2026-12-22 pass11 fixed: portal.js (measured on r30), vestibule.js + portal-door.js (r32), ribbon.js (cut-brick ropes), deep muqarnas in clusters, tex/iwan-panels.js (north iwan), tex/strips.js, quarter-far.js, dusky middle vaults, dense rugs, seven window colourings, window colours on the night paving, portal floodlights, hall night light after r39, east hall lit by its lamps
+2026-12-22 pass11 sculta: no new relief this pass; the muqarnas facets are laid in code (sculta's booleans refuse these cells, passes 7 and 8)
+2026-12-22 pass11 inscriptions: the portal's last words read letter by letter at 5x (وصدق علي بن أبي طالب), now whole; the vestibule's basmala set, the smaller line over it not read, left out
+2026-12-22 pass11 rejected: larger capital teeth (measured on r01: same count, ours no smaller); Kufic still unread, plain
+2026-12-22 pass11 speed10.patch: used. Picture all but the same (mean 0.4 of 65535, a few edge pixels to 7 %), GPU best 3 %, p25 9 % shorter by day, none at night
+2026-12-22 pass11 frame time: OVER BUDGET: best 8.3 ms day / 7.9 night (load 60-80; page without the scene 2.8-3.6); GPU alone best 5.2-5.5
+2026-12-22 pass11 checks: 25 routes walked: 21 at once, 4 stopped (east gallery wall, hood over the lantern stair), fixed, walked again, 0 stopped; after that only the ridges' night colour and origin/main's shared files changed. Map 28/28 (north iwan caught in flight at first, lands when given time); 25 explore shots, 4 finals, no console errors
+LIB: none needed
+2026-12-22 pass11 still weak: most bands, Kufic and tablets unread; muqarnas counts and vestibule sizes estimated; south hood pale in the sun; roofs flat brown from the air at night; upper and north-east rooms assumed, evenly lit; frame time; Codex review owed. Not COMPLETE
+2026-12-22 SUMMARY pass 11: portal, vestibule and north iwan rebuilt from the photos, deep muqarnas, dusky vaults, dense rugs, every window its own colours, window light on the night court, the hall's night after a real photo. Codex: unavailable. Frame time still over budget. Not complete.
+2026-12-22 20:31:16 chain11: pass 11 finished
+2026-12-22 20:34:57 chain11: pass 11 not published: places/nasir-al-mulk/briefs/2026-12-22-TASK-pass3.md (fff9f83)
+places/nasir-al-mulk/briefs/2026-12-22-pass2-task.md (fff9f83)
+places/nasir-al-mulk/briefs/2026-12-22-pass3-task.md (fff9f83)
+2026-12-22 20:34:57 chain11: pass 11 NOT published
+2026-12-22 20:36:10 chain11: Claude review before pass 12 (Codex unavailable, owed) on cw
+2026-12-22 20:37:15 chain11: Claude review before pass 12 done (**SCORE:** realism 6/10, accuracy 7/10)
+2026-12-22 20:37:15 chain11: pass 12 on cw
+2026-12-22 pass12 start: test tree = origin/main (ff57628) + this scene (pass 11, unpublished) in the session's scratchpad
+2026-12-22 pass12 publishing: pass 11 was refused because three old briefs held the machine's home path (the publisher writes ~), so they looked like older versions; now written with ~ in the work folder and the clone
+2026-12-22 pass12 check: REVIEW-12's 8 findings checked against r11 r25 r30 r32 r34 r35 r38 r39: all hold; KEEP list kept. Finding 6 met without text: r39's nearest arch has no Kufic, its brick lozenges now stand on all arches
+2026-12-22 pass12 fixed: muqarnas-plan.js (closed folded tiers, star soffits), tex/south-tiles.js + south-iwan.js (r38), lamps and night light (r39), light.js ROOMS (daylight of portico, entrance, vestibule, upper rooms from their openings), tex/net.js + bay-vault.js (turquoise, black, buff; ribs), rugs, brick, room things, street-fittings.js, houses' doors, stained stone, portal's blind arch, visitors' dress
+2026-12-22 pass12 sources: r39 = Commons "Iran Shiraz, Iran (3507097081).jpg", CC BY 2.0 (compared, identical); row added
+2026-12-22 pass12 rejected / not done: Kufic still unread, not set; larger capital teeth stays rejected (pass 11); joined shoulders are the shared library's. No new sculta relief (facets in code)
+2026-12-22 pass12 checks: on origin/main; walking 25 routes: 24 at once, 1 not at its start in time (load 86), passed when repeated with a longer wait; map 28 areas, 3 likewise; 29 explore shots, 4 finals (repeated on origin/main c63d891), no console errors; check-places: no failure for this place
+2026-12-22 pass12 frame time: OVER BUDGET: whole frame best 9.6 ms day / 7.8 night against 9.5 / 9.5 for pass 11 in the same minutes (load 30-45): no measurable change; 113 calls, 656k triangles
+LIB: src/lib/people: seen from 2-3 m from behind, the upper arms of `shirt` and `manteau` stand off the torso with a visible seam at the shoulder, and head cloths end in a ragged edge on the back; wanted: sleeve heads that overlap the torso shell. No API change
+LIB: tools/work/publish-part.sh: the "older published version" check compares files before it writes the home path as ~, so a file whose first published version still held the full path is refused for ever after (this stopped pass 11). Wanted: apply the ~ rewrite to the file before hashing. Worked round here: the seven old briefs now hold ~ (also TASK.md, TASK-pass2.md, TASK-pass3.md in the work folder)
+2026-12-22 pass12 still weak: frame time; most bands, tablets and Kufic unread; muqarnas counts estimated; assumed rooms (upper, north-east, recesses, well, yard, porch); vestibule's mosaic band coarse; north iwan's spandrels bold gold scrolls; near figures; Codex review owed. Not COMPLETE
+2026-12-22 SUMMARY pass 12: connected muqarnas in every hood, the south iwan's tiles after the photo, white lamps in the night hall, daylight from the open side in portico, vestibule and upper rooms, turquoise star vaults, denser wine-red rugs, street fittings. Codex: unavailable. Frame time still over budget. Not complete.
+2026-12-22 21:31:58 chain11: pass 12 finished

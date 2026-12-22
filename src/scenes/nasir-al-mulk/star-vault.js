@@ -36,5 +36,5 @@ export function build(ctx = {}, { hu = 2.95, hv = 3.65, y0 = 6.35, y1 = 9.7 } = 
     for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { if (i) tris.push([q(i, j), q(i + 1, j), q(i + 1, j + 1)], [q(i, j), q(i + 1, j + 1), q(i, j + 1)]); else tris.push([q(0, 0), q(1, j), q(1, j + 1)]); }
     F.push({ kind: 'dome', seed: 7, R: r, p: [0, 8, 16, 24].map((j) => q(NR, j)), tris });
   }
-  const mesh = new Mesh(geo(F, [0, y0 - 3, 0]), tileMat.build(ctx, 'pink', 1.15)); mesh.name = 'star-vault'; mesh.receiveShadow = true; return mesh;
+  const mesh = new Mesh(geo(F, [0, y0 - 3, 0]), tileMat.build(ctx, 'star', 1.15)); mesh.name = 'star-vault'; mesh.receiveShadow = true; return mesh;
 }

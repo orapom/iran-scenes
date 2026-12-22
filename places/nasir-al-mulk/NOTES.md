@@ -35,10 +35,11 @@ scene's are at (14.45, -7.3), (14.45, -31.4), (-18.55, -31.4), (-18.55, -7.3): w
 | Windows | the whole recess: 3.06 m wide, springing 2.72, crown 4.3 m; door leaves to 1.98 m, transom 2.08–2.5 m | p02 elevation; r07, r27 |
 
 ## Vaults
-Arches along the rows: banna'i bands (black and turquoise bricks in nested lozenges on buff) with small lozenges of square
-script, whose text is not read here: they are left as plain brick panels. Middle aisle's cross arches: a floral band in
+Arches along the rows: banna'i bands (black and turquoise bricks in nested lozenges on buff). On most of them a lozenge holds square
+script, not read here; the nearest arch in r39 has none in that place, only smaller brick lozenges one in the other. The scene uses that arch's
+pattern (r39) on every arch, so no writing is left out as a blank. Middle aisle's cross arches: a floral band in
 cobalt borders. Side aisles' cross arches: buff brick with scattered black and turquoise bricks. Between arches and domes a
-net of lozenges between brick ribs (rose, blue and gold arabesque in the middle, cut-tile stars at the sides), a zigzag at
+net of lozenges between brick ribs (rose, blue and gold arabesque in the middle; at the sides, in the portico and the entrance cut-tile stars in turquoise, black and buff with a rare red speck, r11, r25, r39), a zigzag at
 the dome's foot. Middle domes: a fine rose-pink radial field, ring on ring of small blossoms under a figure of pointed leaves,
 ending in a clean round rim, no zigzag (r13, r16); the side domes' foot steps in a zigzag (r11); side domes: coursed brick (r01, r04, r05, r08,
 r11, r13, r16, r25).
@@ -61,8 +62,8 @@ r10, r11, r13). The mihrab's muqarnas: see Muqarnas.
 ## Windows
 Six side bays: four leaves, each a chain of ten-fold rosettes; a transom in three lights of curved lozenges in lozenge
 groups; the head in three lights: a great wheel, smaller wheels round it, star flowers between. The middle bay: a straight
-lattice of rectangles, octagons and crosses, green and blue-violet. Every bay has its own colours (r27); the scene has
-two and the middle bay's own (r03, r05, r10, r14, r27).
+lattice of rectangles, octagons and crosses, green and blue-violet. Every bay has its own colours (r27, r28); the scene has
+seven colourings, read off those two by eye, not pane by pane (r03, r05, r10, r14, r27).
 
 The leaf's net (r10, r15, r27): wheels at a quarter and three quarters of the leaf's height, half wheels at its sides between them; two kinds, ten-petalled
 wheels with pentagons (r10) and ten-pointed stars with drop petals (r15). In the scene the two alternate. The timber stands 5–7 cm proud of the glass (*est.*, r03, r15).
@@ -73,7 +74,8 @@ number and places in the scene are made up.
 
 ## Lamps
 Copper dishes ~0.75 m across and under 0.2 m deep, pierced and embossed rim, flat embossed underside, four thin rods to one
-point; one per bay in the side aisles, about 2.7 m up (r01, r04, r11).
+point; one per bay in the side aisles, about 2.7 m up (r01, r04, r11). Lit (r39): a white light in an opaque bowl, thrown up: the arches and vaults over it
+bright, the walls, columns and red rugs dim but readable, the middle aisle's vaults dark.
 
 ## Light
 | Fact | Value | Source |
@@ -104,10 +106,17 @@ Four-centred everywhere (r14, r23, r27): a round shoulder of 0.66 of the half-sp
 
 ## North iwan
 Opening 7.3 m, crown ~9.4 m over the court; over the square a vault with five round medallions in a cross between star ribs
-(r33), rose muqarnas over the arms (r19, r34, r35); the depths are the plan's, the heights inside *est.* from p02's section.
+(r33), rose muqarnas over the arms (r19, r34, r35); each wall below them one great framed picture: in the back arm a pointed field with a blue vase over a
+tablet, in the side arms dark floral fields (r19; the tablets not read: blank); brick ribs on every arch, the great arch's soffit in chains of
+cartouches (r19, r33); the depths are the plan's, the heights inside *est.* from p02's section.
 
 ## South iwan
-Pishtaq 10.7 x 8.7 m, arch 5.1 m wide with its crown ~7.3 m over the court, five tall panels in the recess (r38, p02).
+Pishtaq 10.7 x 8.7 m, arch 5.1 m wide with its crown ~7.3 m over the court (r38, p02). Its tiles (r38): the great spandrel pale, crowded with small roses, under fine
+blue-grey vines, a turquoise medallion of three lobes in each corner, a mauve border along the arch and the frame; the squares between the storeys blue with
+an ochre eight-lobed wreath round a small tablet; the piers beside the arch big roses on blue, the outer ones white-lined rosettes; in the recess, over a stone
+bench, three pointed panels in brick arches between brick piers (the middle one pale, with a red-framed tablet, a turquoise and three ochre shields; the side ones deep
+blue-violet with two ochre stars), over them a brick rope and a row of long rose cartouches in ochre frames. The short straight sides of the recess do not
+show in r38: tiled as the piers (assumed). The tablets are written but not read: slate, plain.
 
 ## Turrets
 The two lanterns on the south iwan: see "Fronts, niches, lanterns".
@@ -115,9 +124,10 @@ The two lanterns on the south iwan: see "Fronts, niches, lanterns".
 ## Muqarnas
 From below (r34) rings of kites and small cut-tile stars draw in to a half medallion at the front; from the side (r35) upright
 facets, flat soffits, hanging points. Every facet is edged in black, yellow and white (r34; greener in r35) round a pale ground
-with small flowers; the larger rosettes have black and white petals in two rings round a turquoise heart (r34). Scene (pass 8): tiers of
-small niches with hanging feet, 8 tiers in the iwans with 20–24 cells at the foot, 6–7 and 16 in niches and portal, 5 and 10 in the
-mihrab, halved once on the way up (*est.*, not counted; `HOODS` in `layout.js`).
+with small flowers; blocks hang in front of deep dark hollows, gathered in clusters low down (r30, r31, r35); the larger rosettes have black and white petals in two rings round a turquoise heart (r34). From the front (r30, r35, r38) every tier
+is one unbroken folded wall of nearly square upright facets, its feet over the niches of the tier below; from below (r34) the soffit under each foot is a
+rosette with small points round it. Scene (pass 12): exactly that, neighbouring facets sharing their edges; 8–9 tiers in the iwans with 16–18 cells at the foot, 7 and
+10–12 in niches and portal, 5 and 8 in the mihrab, halved once on the way up, the first tier below the arch's springing (*est.*, not counted; `HOODS` in `layout.js`).
 The star vault: five round medallions in a cross, two large kites to each corner, smaller ones between (r33).
 
 ## Tiles
@@ -137,8 +147,29 @@ it clears the askew portal. The upper rooms' fronts are from p02's elevation and
 niches, a passage behind the front) are assumed, no photo of them was found.
 
 ## Entrance
-Portal ~7 x 7.2 m, askew to the mosque (its wall at 57.2° to the hall's axis on the plan); opening ~2.9 m; a doorway in a
-carved stone frame, the door about 2 m wide (p02), a bench on each side (r30); a woven brick frame inside (r32).
+Portal ~7 x 7.2 m, askew to the mosque (its wall at 57.2° to the hall's axis on the plan); the door about 2 m wide with its frame (p02).
+Measured on r30, 173 px to the metre, the foot of the wall as zero (±5 %):
+
+| Part | Height or width |
+|---|---|
+| Stone foot | 1.27 m; the low niches' seat at 0.52 m |
+| Low niches (diamond mosaic on three faces) | arch from 2.4 to 2.77 m |
+| Square panels | 3.06–4.10 m |
+| Arched panels | 4.25–6.10 m |
+| Inscription band | 6.5–7.05 m |
+| Recess | 2.46 m wide; its arch springs at 4.6 m, crown 5.7 m: a rise of 0.45 of the span with round shoulders; the muqarnas begin at 4.0 m, below the springing |
+| Stone door frame | 1.94 m wide, 3.3 m high; the doorway level-headed, 1.4 m wide, 2.25 m high; over it a blind pointed arch to 3.06 m edged with a twisted rope, carved leaves in its corners |
+| Over the frame | five small panels, the middle one a tablet with four columns of verses (not read: blank) |
+
+The blind arch over the door is clearly pointed, its rise a little more than half its span (r30).
+
+From the wing inward: a pale strip, a rib of cut brick, the bay of niche, square and arched panel, a rib, an ochre strip (r30). The strips' chain: a
+low turquoise cartouche of roses, a small oval landscape, a tall white cartouche with a bowl of roses, about 1.24 m to a repeat (r30, r37).
+
+Vestibule (r32): toward the bay a pointed arch framed by a mosaic band (a six-lobed and a four-lobed cartouche by turns, ochre, turquoise, black and
+white, rows of black diamonds on both edges), in it a tympanum of rose and gold scrolls on blue over a flat segmental arch; buff brick inside, a
+chequered band of glazed brick under the vault; the street door's leaves of boards with three straps of domed studs and forged cartouches.
+Its sizes are *est.* from the door leaf in r32. The information board and the glass door of today are left out.
 
 ## East wing
 Eight arches like the west front's; plain brick arches, vaults of coursed brick over star-tiled lozenge nets (r24, r25); seven
@@ -176,8 +207,13 @@ Cushions, a book stand, a chest, folded rugs, a ewer and a lamp in the upper and
 ## Carved dado
 On each pier a shallow pointed niche with a flowering plant, in pale stone (r14, r38). The scene's drawing is new, one design.
 
+## Street
+A floodlight on an arm stands over each end of the portal, a cable runs from the right one down the corner; the stone foot is stained and darker at the ground; round
+iron covers lie in the paving (r30). The other cables and the covers' places are made up.
+
 ## Night floodlights
-Twelve lights on the ground, their number and places *est.*; patches of blue, green and yellow at the south iwan and coloured lanterns
+Ten lights on the ground and two on arms over the portal (r30 shows them there), the others' number and places *est.*; the paving nearly dark but for the windows'
+own colours thrown out by the lamps behind them (r27); patches of blue, green and yellow at the south iwan and coloured lanterns
 after r28; the glass glowing outward (r27).
 
 ## Inscriptions
@@ -186,14 +222,15 @@ font's, not the original hand, and its line breaks are not the building's.
 
 | Place | Text set | Read from | Not set |
 |---|---|---|---|
-| Entrance portal's band | Quran 1:1–7, then «صدق الله العلي العظيم وصدق رسوله النبي الكريم» | r30 | the words after it at the left end, not read with certainty: plain |
+| Entrance portal's band | Quran 1:1–7, then «صدق الله العلي العظيم وصدق رسوله النبي الكريم وصدق علي بن أبي طالب» | r30 (the end letter by letter at 5x: below «الكر … وصد … علي … طالب», above «ـيم … ق … بن … ابي») | – |
+| Vestibule, tablet over the inner arch | the basmala | r32 | a smaller line above it, not read with certainty: left out |
 | South iwan's band | «قال الله سبحانه و تعالى», then Quran 9:18–20 | r38 | – |
 | West front's band, part | a stretch of Quran 63:7–11, the basmala, 87:1 | r14 | the rest of the band: plain |
 
 ### The square Kufic panels of the hall (traced, not read)
 In each half of the banna'i arches a square panel holds square Kufic writing. This is its drawing, traced cell by cell from three photos of two
 arches (r03; r02 left and right), which agree; the first row runs from the panel's top corner down to the right. Nobody here has read it with
-certainty, so it is **not set** in the scene: the panel is plain glazed brick. Whoever reads it can set it from here.
+certainty, so it is **not set** in the scene: the arches there follow the one in r39 that has no writing. Whoever reads it can set it from here.
 ```
 #####.###.#.###
 #...#.#.#.#.#.#

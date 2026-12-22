@@ -27,12 +27,12 @@ export const colX = Array.from({ length: HALL.BAYS - 1 }, (_, i) => (i + 1 - HAL
 // the muqarnas hoods (muqarnas-plan.js, muqarnas.js): opening, depth, springing, crown, tiers; cells round
 // the foot, the (even) tiers where every other foot is dropped; the recess's own outline if it is not a plain box
 const SW = 5.1 / 2, SD = 2.9;   // the south iwan's five-sided recess: the same corners in south-iwan.js
-export const HOODS = {
-  arm: { w: 5.9, d: 4.1, spring: 4.6, crown: 7.5, tiers: 8, cells: 24, halve: [4] },       // over the north iwan's side arms (its back arm: the same, scaled)
-  south: { w: 5.1, d: SD, spring: 4.15, crown: 6.95, tiers: 8, cells: 20, halve: [4], wall: [[-SW, 0], [-SW, SD * 0.55], [-SW * 0.55, SD], [SW * 0.55, SD], [SW, SD * 0.55], [SW, 0]] },
-  niche: { w: 3.1, d: 1.05, spring: 2.05, crown: 3.75, tiers: 6, cells: 16, halve: [4] },  // the tall niches of the south front and the north front's lower niches
-  portal: { w: 2.9, d: 1.35, spring: 3.35, crown: 5.45, tiers: 7, cells: 16, halve: [4] },
-  mihrab: { w: 1.24, d: 0.62, spring: 1.95, crown: 2.7, tiers: 5, cells: 10 },               // the mihrab's niche in the west hall (r13)
+export const HOODS = {   // foot: where the first tier stands, below the arch's springing (r30, r35, r38)
+  arm: { w: 5.9, d: 4.1, spring: 4.6, foot: 4.5, crown: 7.5, tiers: 8, cells: 18, halve: [4], groups: 5 },       // over the north iwan's side arms (its back arm: the same, scaled)
+  south: { w: 5.1, d: SD, spring: 4.4, foot: 3.95, crown: 6.95, tiers: 9, cells: 16, halve: [4], groups: 5, wall: [[-SW, 0], [-SW, SD * 0.55], [-SW * 0.55, SD], [SW * 0.55, SD], [SW, SD * 0.55], [SW, 0]] },
+  niche: { w: 3.1, d: 1.05, spring: 2.2, foot: 1.75, crown: 3.75, tiers: 7, cells: 10, halve: [4], groups: 3 },  // the tall niches of the south front and the north front's lower niches
+  portal: { w: 2.5, d: 1.35, spring: 4.1, foot: 3.62, crown: 5.38, tiers: 7, cells: 12, halve: [4], groups: 4 },
+  mihrab: { w: 1.24, d: 0.62, spring: 1.95, crown: 2.7, tiers: 5, cells: 8, groups: 2 },               // the mihrab's niche in the west hall (r13)
 };
 // ---- the whole mosque
 const FRONT = -HALL.WALL_Y - HALL.T_WALL;                         // the hall's courtyard face, z = -7.3
@@ -44,7 +44,7 @@ export const SITE = {
   POOL: { len: 16.5, w: 4.5, rim: 0.35 },
   RANGE_H: 5.5,                                                   // the one-storey fronts' roof (6.2 m over the court to the parapet's top)
   TILE_TOP: 4.62, FRIEZE: 0.62,                                   // the tiled zone's top, the band over it (r14, elevation)
-  SI: { w: 10.7, h: 8.35, ow: 5.1, spring: 4.15, crown: 6.95, depth: 2.9 },      // the south iwan (r38, plan)
+  SI: { w: 10.7, h: 8.35, ow: 5.1, spring: 4.4, crown: 6.95, depth: 2.9 },      // the south iwan (r38, plan)
   NI: { h: 11.1, ow: 7.3, spring: 5.7, crown: 9.0, T: 1.5, sq: 5.9, arm: 4.1, backW: 5.4, back: 4.6, up: 5.94, roomD: 5.2 },  // the north iwan: its opening, front wall, the cross-shaped chamber (middle, side arms, back arm), the upper storey's floor
   EAST: { pier: 1.35, back: 5.45, wall: 0.65, hallIn: 8.1, outer: 1.2 },      // the east portico and hall, depths from the court face
   // the entrance (plan): the bay beside the hall, open to the court; the six-sided vestibule; the portal on the alley, whose

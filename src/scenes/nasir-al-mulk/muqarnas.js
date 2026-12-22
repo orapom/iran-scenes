@@ -30,3 +30,5 @@ export function fitted(ctx, { w, spring, crown, d, u = 0, M, palette = 'blue' })
   const H = HOODS.niche, g = build(ctx, { hood: 'niche', palette });
   g.traverse((m) => { if (m.isMesh) m.geometry.translate(0, -H.spring, 0).scale(w / H.w, (crown - spring) / (H.crown - H.spring), d / H.d).translate(u, spring, 0).applyMatrix4(M); }); return g;
 }
+// where such a hood's first tier stands: below the opening's springing
+export const footOf = (spring, crown) => { const H = HOODS.niche; return spring - (H.spring - H.foot) * (crown - spring) / (H.crown - H.spring); };

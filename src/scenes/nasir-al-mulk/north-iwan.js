@@ -5,7 +5,7 @@
 // round medallions, two side arms and a back arm under rose muqarnas half-vaults, a niche (mihrab) at the end.
 import { Group, Matrix4, Shape, ExtrudeGeometry } from 'three';
 import { NS } from './north-east.js';
-import { bayGeo, doorWall, archBandGeo, vaultGeo, box, Parts, frameMatrix } from './arch.js';
+import { bayGeo, doorWall, box, Parts, frameMatrix } from './arch.js';
 import { storey, crownBand, place, Y0 } from './front.js';
 import * as niche from './niche.js';
 import * as bayVault from './bay-vault.js';
@@ -13,8 +13,10 @@ import * as muqarnas from './muqarnas.js';
 import * as brick from './mat/brick.js';
 import * as brickIn from './mat/brick-in.js';
 import * as panel from './panel.js';
+import * as panelMat from './mat/panel.js';
+import { ropeArch, courses, soffit } from './ribbon.js';
+import { stripTex, STRIP } from './tex/strips.js';
 import * as starVault from './star-vault.js';
-import * as spandrel from './mat/spandrel.js';
 import * as stone from './mat/stone.js';
 import * as paving from './mat/paving.js';
 import * as roof from './mat/roof.js';
@@ -34,8 +36,8 @@ export const massGeo = (pts, y0, y1) => { const s = new Shape(); pts.forEach(([a
 
 export function build(ctx = {}) {
   const C = SITE.CY, N = SITE.NI, g = new Group(), P = new Parts(), L = C.z1 - C.z0, m = L / 2, T = N.T, M = frameMatrix(C.x0, C.z0, [-1, 0]);
-  const mB = brick.build(), mI = brickIn.build(), mS = stone.build(), mR = roof.build(), mD = woodDoorMat(), mP = spandrel.build(), mH = mP, F = Y0 + 0.02;
-  const o2 = N.ow / 2, e0 = m - o2 - 0.45, e1 = 3.95, room = { w: 3.0, spring: 2.7, crown: 4.35 }, nic = { w: 2.95, spring: 2.35, crown: 4.32, hood: true }, up = { w: 2.95, spring: 7.95, crown: 9.4 }, a = { u: m, w: N.ow, spring: N.spring, crown: N.crown };
+  const mB = brick.build(), mI = brickIn.build(), mS = stone.build(), mR = roof.build(), mD = woodDoorMat(), mH = mB, F = Y0 + 0.02;
+  const o2 = N.ow / 2, e0 = m - o2 - 0.45, e1 = 3.95, room = { w: 3.0, spring: 2.7, crown: 4.35 }, nic = { w: 2.95, spring: 2.72, crown: 4.32, hood: true }, up = { w: 2.95, spring: 7.95, crown: 9.4 }, a = { u: m, w: N.ow, spring: N.spring, crown: N.crown };
   const sides = (f) => { for (const s of [0, 1]) f((u) => (s ? L - u : u), (x, y) => (s ? [L - y, L - x] : [x, y])); };
   // ---- the screen
   sides((U, R) => {
@@ -46,32 +48,32 @@ export function build(ctx = {}) {
     P.add(lattice.build(), box(3.0, 3.6, 0.08, U(e1 / 2), N.up, 0.16));                         // the outer upper opening's window
     // the inner one: a small open gallery with a door
     const c = U((e1 + e0) / 2); P.add(mD, box(0.9, 1.95, 0.06, c, N.up, T - 0.04));
-    g.add(niche.build(ctx, { M, u: c, w: 2.95, spring: 2.35, crown: 4.32, door: true, palette: 'pink' }));
+    g.add(niche.build(ctx, { M, u: c, w: 2.95, spring: 2.72, crown: 4.32, door: true, palette: 'pink' }));
     // the open room below: its walls, back door, floor, brick vault
     const west = U(0) > 0, uc = U(1.9), D = west ? N.roomD : NS.v1 - 0.2 - T;   // (the east room is shallower: its stair runs behind it)
     P.add(mI, ...(west ? [box(0.3, N.up - F, D, uc - 1.68, F, T + D / 2)] : doorWall(0, T + D, F, N.up, 0.37, { u: (NS.d1 + NS.d2) / 2, w: NS.d2 - NS.d1, spring: F + 2.0, crown: F + 2.4 }).map((q) => q.rotateY(-Math.PI / 2).translate(0.37, 0, 0))), box(0.3, N.up - F, D, uc + 1.68, F, T + D / 2), ...(west ? [bayGeo(uc - 1.83, uc + 1.83, F, N.up, 0.3, { u: uc, w: 1.1, spring: 1.7, crown: 2.35 }).translate(0, 0, T + D)] : [bayGeo(0.07, NS.u2, F, N.up - 0.14, 0.2, { u: uc, w: 1.1, spring: 1.7, crown: 2.35 }).translate(0, 0, T + D), box(3.73 - NS.u2, N.up - 0.14 - F, 0.2, (3.73 + NS.u2) / 2, F, T + D + 0.1)]));
     P.add(mD, box(1.1, 2.4, 0.06, uc, F, T + D + (west ? 0.2 : 0.1))); P.add(mS, box(0.04, 0.95, D, U(3.42), F, T + D / 2), box(0.04, 0.95, west ? D : T + D - NS.d2, U(0.38), F, west ? T + D / 2 : (NS.d2 + T + D) / 2)); P.add(paving.build(), box(3.36, 0.2, D + T, uc, F - 0.2, (D + T) / 2));
     const at = [[C.x0 - T - D / 2, C.z0 + uc]]; g.add(bayVault.build(ctx, { at, su: D, sv: 3.06, spring: 2.8, crown: 4.95 }));
   });
-  P.add(mB, bayGeo(e0, L - e0, Y0, 9.92, T, a), archBandGeo(a, 0.16, 0.07, Y0).translate(0, 0, -0.07));
-  panel.spandrel(P, a, m - e0 - 0.06, N.spring - 0.6, 9.78, 'lav');
+  P.add(mB, bayGeo(e0, L - e0, Y0, 9.92, T, a));
+  panel.greatSpandrel(P, a, m - e0 - 0.06, N.spring - 0.6, 9.78, 2.1); ropeArch(P, a, { b: 0.16, t: 0.1, y0: Y0 });
   for (const s of [-1, 1]) { P.add(mS, box(0.45, 0.68 - Y0, 0.09, m + s * (o2 + 0.225), Y0, -0.045)); panel.strip(P, m + s * (o2 + 0.3), 0.28, 0.68, 4.98); }
   crownBand(P, 0, L, 9.9, N.h, 0.6);
   // ---- the chamber. Its square stands behind the screen, v from T to T + sq
   const v1 = T + N.sq, vm = T + N.sq / 2, A = HOODS.arm, bw = N.backW / 2, top = 9.75;
-  P.add(mH, vaultGeo(N.ow - 0.05, N.spring, N.crown - 0.04, T - 0.06, 0.12).translate(m, 0, 0.04));                                                       // the great arch's soffit
+  // the great arch's soffit and jambs: three chains of cartouches on ochre between brick edges (r33, r19)
+  courses(P, a, 0, 0.12, 0); courses(P, a, T - 0.12, T, 0); P.add(panelMat.build({}, 'strip-gold', () => stripTex('gold')), soffit(a, 0.12, T - 0.12, 0.6, STRIP.h, 3, 24, 0.02));
   for (const s of [-1, 1]) {   // the side arms: the arch into each, its tiled walls and hood
-    const X = m + s * o2, arch = bayGeo(T, v1, 0, top, 0.35, { u: vm, w: A.w - 0.5, spring: A.spring, crown: A.crown - 0.05 }).rotateY(-Math.PI / 2).translate(X + (s > 0 ? 0.35 : 0), 0, 0);
-    P.add(mP, arch); P.add(mB, archBandGeo({ u: vm, w: A.w - 0.5, spring: A.spring, crown: A.crown - 0.05 }, 0.12, 0.05, 0).rotateY(-Math.PI / 2).translate(X - s * 0.0 + (s > 0 ? 0 : 0.05), 0, 0));
+    const X = m + s * o2, q = { u: vm, w: A.w - 0.5, spring: A.spring, crown: A.crown - 0.05 }, F2 = facing(X, vm, s > 0 ? '-u' : 'u'), q0 = { ...q, u: 0 }, W = N.sq / 2;
+    P.add(mB, bayGeo(-W, W, 0, top, 0.35, q0).applyMatrix4(F2)); const R2 = new Parts(); ropeArch(R2, q0, { b: 0.14, t: 0.07, y0: 0.9 }); courses(R2, q0, 0, 0.35, 0); panel.greatSpandrel(R2, q0, W - 0.03, A.spring - 0.3, top - 0.1, 1.5); for (const [mt, l] of R2.g) P.add(mt, ...l.map((k) => k.applyMatrix4(F2)));
     const c = X + s * (0.35 + (N.arm - 0.35) / 2), w = N.arm - 0.3; P.add(mH, box(w, 4.62, 0.12, c, 0, T + 0.06), box(w, 4.62, 0.12, c, 0, v1 - 0.06), box(0.15, 5.2, N.sq, X + s * (N.arm + 0.05), 0, vm));
-    panel.wall(P, w, 3.72, 0, 0.9, -0.03, { M: facing(c, T + 0.13, 'v'), n: 3, ground: 'gold', design: 3 }); panel.wall(P, w, 3.72, 0, 0.9, -0.03, { M: facing(c, v1 - 0.13, '-v'), n: 3, ground: 'gold', design: 3 }); panel.wall(P, N.sq - 0.26, 3.72, 0, 0.9, -0.03, { M: facing(X + s * (N.arm - 0.03), vm, s > 0 ? '-u' : 'u'), n: 4, ground: 'lav', design: 2 });
+    panel.great(P, w, 3.72, 'dark', 0.9, -0.01, facing(c, T + 0.13, 'v')); panel.great(P, w, 3.72, 'dark', 0.9, -0.01, facing(c, v1 - 0.13, '-v')); panel.great(P, N.sq - 0.26, 3.72, 'dark', 0.9, -0.01, facing(X + s * (N.arm - 0.03), vm, s > 0 ? '-u' : 'u'));
     P.add(mS, box(w, 0.9, 0.06, c, 0, T + 0.14), box(w, 0.9, 0.06, c, 0, v1 - 0.14), box(0.06, 0.9, N.sq, X + s * (N.arm - 0.05), 0, vm));
     g.add(muqarnas.placed(ctx, { hood: 'arm', palette: 'pink' }, frameMatrix(C.x0 - vm, C.z0 + X + s * 0.07, [0, s])));
   }
-  P.add(mP, bayGeo(m - o2, m + o2, 0, top, 0.35, { u: m, w: N.backW - 0.3, spring: A.spring, crown: A.crown - 0.05 }).translate(0, 0, v1));
-  P.add(mB, archBandGeo({ u: m, w: N.backW - 0.3, spring: A.spring, crown: A.crown - 0.05 }, 0.12, 0.05, 0).translate(0, 0, v1 - 0.05));
-  for (const s of [-1, 1]) { P.add(mH, box(0.12, 4.62, N.back, m + s * (bw - 0.06), 0, v1 + N.back / 2)); P.add(mS, box(0.06, 0.9, N.back, m + s * (bw - 0.13), 0, v1 + N.back / 2)); panel.wall(P, N.back - 0.1, 3.72, 0, 0.9, -0.03, { M: facing(m + s * (bw - 0.13), v1 + N.back / 2, s > 0 ? '-u' : 'u'), n: 3, ground: 'gold', design: 0 }); panel.wall(P, bw - 0.95, 3.72, m + s * (bw + 0.95) / 2, 0.9, v1 + N.back - 0.03, { ground: 'lav', design: 0 }); }
-  P.add(mH, bayGeo(m - bw, m + bw, 0, 5.2, 0.2, { u: m, w: 1.5, spring: 1.9, crown: 2.8 }).translate(0, 0, v1 + N.back)); P.add(mS, box(1.9, 0.9, 0.06, m - bw + 0.95, 0, v1 + N.back - 0.02), box(1.9, 0.9, 0.06, m + bw - 0.95, 0, v1 + N.back - 0.02));
+  { const q = { u: m, w: N.backW - 0.3, spring: A.spring, crown: A.crown - 0.05 }, V1 = new Matrix4().makeTranslation(0, 0, v1), R2 = new Parts(); P.add(mB, bayGeo(m - o2, m + o2, 0, top, 0.35, q).translate(0, 0, v1)); ropeArch(R2, q, { b: 0.14, t: 0.07, y0: 0.9 }); courses(R2, q, 0, 0.35, 0); panel.greatSpandrel(R2, q, o2 - 0.03, A.spring - 0.3, top - 0.1, 1.5); for (const [mt, l] of R2.g) P.add(mt, ...l.map((k) => k.applyMatrix4(V1))); }
+  for (const s of [-1, 1]) { P.add(mH, box(0.12, 4.62, N.back, m + s * (bw - 0.06), 0, v1 + N.back / 2)); P.add(mS, box(0.06, 0.9, N.back, m + s * (bw - 0.13), 0, v1 + N.back / 2)); panel.great(P, N.back - 0.1, 3.72, 'light', 0.9, -0.01, facing(m + s * (bw - 0.13), v1 + N.back / 2, s > 0 ? '-u' : 'u')); panel.great(P, bw - 0.95, 3.72, 'light', 0.9, v1 + N.back - 0.01, new Matrix4().makeTranslation(m + s * (bw + 0.95) / 2, 0, 0)); }
+  { const q = { u: m, w: 1.5, spring: 1.9, crown: 2.8 }, R2 = new Parts(); P.add(mH, bayGeo(m - bw, m + bw, 0, 5.2, 0.2, q).translate(0, 0, v1 + N.back)); panel.spandrel(R2, q, 0.93, 1.7, 4.62, 'gold'); ropeArch(R2, q, { b: 0.09, t: 0.06, y0: 0 }); for (const [mt, l] of R2.g) P.add(mt, ...l.map((k) => k.translate(0, 0, v1 + N.back))); } P.add(mS, box(1.9, 0.9, 0.06, m - bw + 0.95, 0, v1 + N.back - 0.02), box(1.9, 0.9, 0.06, m + bw - 0.95, 0, v1 + N.back - 0.02));
   const bM = frameMatrix(C.x0 - v1 - 0.07, C.z0 + m, [-1, 0]), back = muqarnas.build(ctx, { hood: 'arm', palette: 'pink' }); back.traverse((q) => { if (q.isMesh) q.geometry.scale(N.backW / A.w, 1, (N.back + 0.1) / A.d).applyMatrix4(bM); }); g.add(back);
   g.add(niche.build(ctx, { M: frameMatrix(C.x0 - v1 - N.back - 0.05, C.z0 + m, [-1, 0]), u: 0, w: 1.5, spring: 1.9, crown: 2.78, d: 0.7, y0: 0, palette: 'pink' }));
   const star = starVault.build(ctx, { hu: N.sq / 2, hv: o2 }); star.geometry.translate(C.x0 - vm, 0, C.z0 + m); g.add(star);

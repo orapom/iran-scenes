@@ -8,6 +8,7 @@ import { woodDoorMat } from './door.js';
 import * as roof from './mat/roof.js';
 import { WELL } from './well-chamber.js';
 import * as houses from './houses.js';
+import * as quarterFar from './quarter-far.js';
 import * as alley from './mat/alley.js';
 import { ST } from './stair.js';   // (its well is left open in the flat roof)
 import { HALL, SITE } from './layout.js';
@@ -38,5 +39,5 @@ export function build(ctx = {}) {
   { const w = WELL, x = (u) => C.x1 - u, z = (v) => C.z0 - v; sh.holes.push(new Path().moveTo(x(w.u0), z(w.v0)).lineTo(x(w.u0), z(w.v1)).lineTo(x(w.u1), z(w.v1)).lineTo(x(w.u1), z(w.v0)).closePath()); }   // (the well)
   const lg = new ShapeGeometry(sh).rotateX(Math.PI / 2), ix = lg.getIndex().array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } lg.computeVertexNormals(); lg.translate(0, y0 - 0.005, 0);
   const land = new Mesh(lg, ground); land.receiveShadow = true; land.name = 'land';
-  g.add(own, land, houses.build()); g.userData = { ground: [land], portal: pc }; return g;
+  g.add(own, land, houses.build(), quarterFar.build(ctx)); g.userData = { ground: [land], portal: pc }; return g;
 }

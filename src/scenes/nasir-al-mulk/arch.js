@@ -12,6 +12,8 @@ export const meta = {
 // the outline of a pointed arch of span w (centred on u = 0) springing at `spring` with apex at `crown`, from the
 // left foot (y0) up and over to the right foot; n points per side. The four-centred head of ./arch-profile.js.
 export function archPts(w, spring, crown, y0 = 0, n = 12) { return openingPts(w, spring, crown, y0, n); }
+// a flat segmental head instead (the vestibule's inner arch, r32; the doors in the niches, r35)
+export function segPts(w, spring, crown, y0 = 0, n = 12) { const h = crown - spring, r = (w * w / 4 + h * h) / (2 * h), a = Math.asin(w / 2 / r); return [[-w / 2, y0], ...Array.from({ length: 2 * n + 1 }, (_, i) => { const t = a * (i / n - 1); return [r * Math.sin(t), crown - r + r * Math.cos(t)]; }), [w / 2, y0]]; }
 // the height of the intrados at u (|u| <= w/2)
 export function archY(u, w, spring, crown) { return headY(u, w, spring, crown); }
 
@@ -81,7 +83,7 @@ export function bayGeo(u0, u1, y0, y1, thick, a = null, n = 12) {
   const s = new Shape();
   if (!a) { s.moveTo(u0, y0); s.lineTo(u1, y0); s.lineTo(u1, y1); s.lineTo(u0, y1); s.closePath(); }
   else {
-    const pts = archPts(a.w, a.spring, a.crown, 0, n);   // left foot .. right foot
+    const pts = (a.seg ? segPts : archPts)(a.w, a.spring, a.crown, 0, n);   // left foot .. right foot
     s.moveTo(u0, y0); s.lineTo(a.u - a.w / 2, y0);
     for (const [u, y] of pts.slice(1, -1)) s.lineTo(a.u + u, Math.max(y, y0));
     s.lineTo(a.u + a.w / 2, y0); s.lineTo(u1, y0); s.lineTo(u1, y1); s.lineTo(u0, y1); s.closePath();

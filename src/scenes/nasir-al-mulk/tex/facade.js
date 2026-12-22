@@ -43,3 +43,8 @@ export function friezeTexture() {
   const W = 1.6, PX = 400, [c, g] = canvas(W * PX, Math.round(H * PX)), R = rng(89); g.scale(PX, PX); ground(g, W, R, 0.8); borders(g, W);
   g.fillStyle = 'rgba(236,228,208,0.5)'; g.fillRect(0, H / 2 - 0.004, W, 0.008); glaze(g, W, H, R); return tex(c);
 }
+// a short text in one line, W wide and at most H high, about the origin of a drawing whose y runs up (the vestibule's tablet)
+export function setWords(g, name, W, H, col = '#f4eedc') {
+  const P = GLYPHS.map((d) => new Path2D(d)), l = TEXTS[name].map((i) => WORDS[i]), sp = 22, L = l.reduce((s, x) => s + x[0] + sp, -sp), k = Math.min(W / L, H / 230) , ky = Math.min(H / 230, k * 1.5); let X = L * k / 2;
+  g.fillStyle = g.strokeStyle = col; for (const [ww, gl] of l) { X -= ww * k; for (let i = 0; i < gl.length; i += 3) { g.save(); g.translate(X + gl[i + 1] * k, -H * 0.24); g.scale(k, -ky); g.translate(0, gl[i + 2]); g.fill(P[gl[i]]); g.lineWidth = 4; g.stroke(P[gl[i]]); g.restore(); } X -= sp * k; }
+}

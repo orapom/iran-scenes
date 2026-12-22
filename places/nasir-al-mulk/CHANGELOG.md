@@ -2,6 +2,49 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 12 — connected muqarnas, the south iwan's tiles from the photo, white lamps in the hall, daylight in the side rooms (Codex: unavailable)
+- **Reviewed by:** a Claude review before the pass (`reviews/2026-12-22-REVIEW-12.md`: realism 6, accuracy 7, completeness 8). Codex: unavailable (usage
+  limit); still owed. Not reviewed since.
+- **Fixed (review 12):** 1 every hood is now one closed surface: folded tiers of nearly square facets, under every foot a sloping soffit with a cut-tile
+  rosette and six points (r34, r35), no loose blocks; 2 the south iwan's tiles drawn anew after r38: pale spandrel with fine vines and turquoise corner
+  medallions, blue squares with ochre wreaths, rose and rosette strips, three pointed panels in brick arches with a row of cartouches over them; 3 the hall's
+  lamps neutral white, one to a bowl, thrown up strongly; bowls copper (r39); 4 the upper rooms: light from their window and lamp, dark corners, soft shadows
+  under things, real rugs (they were grey: the runner's picture did not repeat), stuffed cushions, the tray clear of the floor; 5 rugs wine red, their fields
+  filled with small sprays; 7 portico, entrance and vestibule: star tiles in turquoise, black and buff, ribs that stand out, light from the open side only,
+  even brick; 8 street doors no longer flicker at the foot, stained stone, the portal's floodlights on arms, cables, iron covers; visitors in varied dress.
+- **Finding 6 (blank lozenges on the banna'i arches), solved another way:** the square Kufic is still unread, so it is not set. The nearest arch in r39 has no
+  writing there, only brick lozenges one in the other: that real pattern now stands on every arch.
+- **Facts:** the portal's blind arch is pointed (r30). r39, saved in pass 10 without its source, has its row in SOURCES.md.
+- **Not done:** the joined shoulders of finding 8: the figures belong to the shared people library (noted for it).
+- **No new sculta relief:** the muqarnas facets are laid in code, as before (sculta's booleans refuse cells that share faces).
+- **Checked:** 25 walking routes: 24 at once, one had not reached its start when the machine was slow and passed when given time; 28 map areas, three of them
+  likewise; 29 explore shots inside and out; day and night on desktop and phone; no console errors.
+- **Left:** frame time over budget (README); most bands, the tablets and the Kufic unread; muqarnas counts estimated; upper, north-east and outer east rooms assumed (no
+  photo); the vestibule's mosaic band coarser than r32; the north iwan's great spandrels still bold gold scrolls; faces and shoulders of near figures; Codex review.
+
+## 2026-12-22: pass 11 — portal, vestibule and north iwan rebuilt from the photos, deep muqarnas, the hall's night light (Codex: unavailable)
+- **Reviewed by:** a Claude review before the pass (`reviews/2026-12-22-REVIEW-11.md`: realism 6, accuracy 6.5, completeness 7.5). Codex: unavailable (usage
+  limit); still owed. Not reviewed since.
+- **Fixed (review 11):** 1 the north iwan's walls are each one great framed picture, brick ribs on every arch, the soffit in chains of cartouches; 2 muqarnas
+  with broad hanging blocks before deep dark hollows, in clusters, starting below the arch's springing; 3 the portal rebuilt to sizes measured on r30:
+  round-shouldered arch, ribs of cut brick, arched and square panels, mosaic niches, stone door frame with rope and carved corners; 4 the vestibule after
+  r32: mosaic band, blue tympanum, studded door, brick courses that follow the arches; houses, trees and ridges close the street's far end; 5 dusky, uneven
+  tiles over the middle aisle, finer ribs, a new floral band on its arches; 6 rugs with small dense flowers, finer borders and a stronger pile; 7 by night
+  the windows' colours lie on the paving, less warm fill, the portal floodlit; 8 every window bay its own colours, lozenge transoms, more yellow and green.
+- **Facts:** the portal's inscription is whole (its last words read letter by letter); the basmala over the vestibule's inner arch is set; the east hall's
+  boards show pictures (made up). The square Kufic stays plain: still unread.
+- **Also:** the hall by night after a real photo (r39); the east hall lit by its lamps; pier strips and brick ropes on every front as in r14, r30, r37; the
+  upper room's shelf niches are real recesses; paler brick; old glaze colours less bright.
+- **Rejected:** larger teeth on the capitals (left from pass 10): measured on r01 there are two to a flute, about 0.8 of a flute's
+  width high; ours have the same count and stand 1.2 high.
+- **Faster:** the sun is worked out only where a window lies toward it (the untested patch of pass 10, now measured: all but the same
+  picture, 3–9 % less GPU time by day, none at night). The frame is still over budget: best 8.3 ms by day, 7.9 at night (README).
+- **Checked:** all 25 routes walked with the real keys: 21 at once; four stopped at first (a gallery wall drawn too far in, a hood too low over the
+  lanterns' stair), put right and walked again; all 28 built map areas reached; 25 explore shots inside and out, day and night on desktop and phone,
+  no console errors.
+- **Left:** most bands and the Kufic unread; muqarnas counts estimated; the vestibule's sizes estimated; upper and north-east rooms assumed and evenly lit; the
+  frame time; the south iwan's hood is pale where the sun strikes it; Codex review.
+
 ## 2026-12-22: pass 10, columns — new shafts and capitals (Codex: unavailable)
 - **Reviewed by:** the orchestrating session before the pass (REVIEW-10, findings 1 and 2). Codex: unavailable; still owed. Not reviewed since.
 - **Fixed:** 1 the shaft's flutes are broad and rounded with a sharp groove, start upright under the teeth and bend into the twist in one

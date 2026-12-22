@@ -13,7 +13,7 @@ import { HALL, WIN, bayX } from './layout.js';
 export const meta = {
   id: 'nasir-al-mulk/orosi', name: { fa: 'ارسی‌های شیشه‌رنگی', en: 'Stained-glass orosi windows' }, kind: 'building-part',
   place: 'nasir-al-mulk', made: 'code', size: { w: 3.06, d: 0.1, h: 4.3 }, sources: ['SOURCES.md r05 r10 r12 r14 r27 r28', 'NOTES.md#windows'],
-  budget: { tris: 60, textures: 'glass atlas: look 3967x1858, light 1653x774' },
+  budget: { tris: 60, textures: 'glass atlas: look 7714x1548, light 3857x774' },
 };
 
 export function build(ctx = {}) {

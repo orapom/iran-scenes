@@ -27,7 +27,7 @@ export function build(ctx = {}) {
     // the outer side wall with the door to the stair's passage; the inner one with the door to the roof
     const pd = { u: west ? 0.76 : d - 0.76, w: 0.95, spring: y + 2.05, crown: y + 2.45 }, rd = { u: d / 2, w: 1.0, spring: y + 2.05, crown: y + 2.45 };
     P.add(mB, ...side(pd, x0 + 0.2), ...side(rd, x1)); P.add(mG, ...side(pd, x0 + 0.4), ...side(rd, x1 - 0.2));
-    P.add(woodDoorMat(), box(0.9, 2.1, 0.06, x1 - 0.62, y + 0.05, z + s * (d / 2 + 0.56))); G.add(mS, box(w - 0.1, 0.12, d, xc, y - 0.06, z + s * d / 2)); G.add(gallery.rug(), box(2.1, 0.015, 3.1, xc - 0.1, y + 0.06, z + s * d / 2));
+    P.add(woodDoorMat(), box(0.9, 2.1, 0.06, x1 - 0.62, y + 0.05, z + s * (d / 2 + 0.56))); G.add(mS, box(w - 0.1, 0.12, d, xc, y - 0.06, z + s * d / 2)); G.add(gallery.rug(), gallery.rugGeo(1.96, 3.1, xc - 0.1, y + 0.075, z + s * d / 2));
     P.add(lattice.build(), box(w - 1.1, 2.1, 0.08, xc, y + 0.2, z + s * 0.12));
     P.add(mB, box(w, 0.2, 0.3, xc, y, z + s * 0.15), box(w, h - 2.3, 0.3, xc, y + 2.3, z + s * 0.15)); for (const e of [x0 + 0.27, x1 - 0.27]) P.add(mB, box(0.54, h, 0.3, e, y, z + s * 0.15));
     P.add(mG, box(w - 0.3, 0.05, d - 0.2, xc, y + h - 0.05, z + s * d / 2)); P.add(roof.build(), box(w + 0.3, 0.12, d + 0.3, xc, y + h, z + s * d / 2)); P.add(mB, box(w + 0.4, 0.1, 0.3, xc, y + h + 0.1, z));

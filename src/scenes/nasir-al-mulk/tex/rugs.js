@@ -9,19 +9,19 @@ const TAU = Math.PI * 2;
 const NAVY = '#1b2140', CREAM = '#e2d3b0', RED = '#a3161f';
 const STYLES = [
   // field, corner ground, medallion (rim, inside), core, border, guard; med: [reach across, along, lobes, squareness (1 a lozenge, 2 an oval)]
-  { field: '#a5121f', corner: '#cdbb98', med: NAVY, inn: '#d8c9a8', core: '#9c1626', border: '#1f1f3a', guard: '#b3937a', shape: [0.50, 0.30, 12, 1.25], bay: 5 },   // r11's nearest: an open red field, a navy lozenge with a cream heart
-  { field: '#971523', corner: '#2a2440', med: '#33243a', inn: '#8f1c2a', core: '#c9a98c', border: '#5e1622', guard: '#9c7f58', shape: [0.46, 0.36, 16, 2], bay: 4 },
-  { field: '#a8101f', corner: '#d6c7a6', med: '#3a2a4c', inn: '#d6c7a6', core: '#a01a28', border: '#8a1722', guard: '#c0a684', shape: [0.45, 0.33, 16, 1.8], bay: 6 },   // r08's nearest
+  { field: '#84161f', corner: '#bba888', med: NAVY, inn: '#d8c9a8', core: '#7d1722', border: '#1f1f3a', guard: '#b3937a', shape: [0.50, 0.30, 12, 1.25], bay: 5 },   // r11's nearest: an open red field, a navy lozenge with a cream heart
+  { field: '#741722', corner: '#2a2440', med: '#33243a', inn: '#8f1c2a', core: '#c9a98c', border: '#5e1622', guard: '#9c7f58', shape: [0.46, 0.36, 16, 2], bay: 4 },
+  { field: '#86141f', corner: '#c2b192', med: '#3a2a4c', inn: '#d6c7a6', core: '#7f1a25', border: '#6a1620', guard: '#c0a684', shape: [0.45, 0.33, 16, 1.8], bay: 6 },   // r08's nearest
   { field: '#8f7a4c', corner: '#76202a', med: '#4a2438', inn: '#b8a06c', core: '#76202a', border: '#561722', guard: NAVY, shape: [0.44, 0.30, 12, 1.5], bay: 4 },      // the gold-ground one (r02, r08)
-  { field: '#7c1420', corner: '#23233f', med: null, inn: null, core: CREAM, border: NAVY, guard: '#b3937a', shape: null, bay: 5 },                                     // all over scrolls (r02's nearest)
-  { field: '#9c1a28', corner: '#a98468', med: '#2c3d5e', inn: '#c2ae88', core: '#701a26', border: '#701a26', guard: '#a98468', shape: [0.52, 0.40, 8, 1.7], bay: 5 },
+  { field: '#65141d', corner: '#23233f', med: null, inn: null, core: CREAM, border: NAVY, guard: '#b3937a', shape: null, bay: 5 },                                     // all over scrolls (r02's nearest)
+  { field: '#7c1a25', corner: '#a98468', med: '#2c3d5e', inn: '#c2ae88', core: '#701a26', border: '#701a26', guard: '#a98468', shape: [0.52, 0.40, 8, 1.7], bay: 5 },
   { field: '#23253f', corner: '#801c28', med: '#801c28', inn: '#c2ae88', core: NAVY, border: '#701a24', guard: '#b3937a', shape: [0.48, 0.32, 12, 1.4], bay: 4 },
 ];
 // a rug is a quarter drawn and mirrored: a clear field with a few long stems, scalloped corner pieces, a lobed medallion with a
 // pendant, straight guards and a border of palmettes (r08, r11, r15)
 export function rugTextures() {
   return STYLES.map((st, n) => {
-    const W = 640, H = 960, w = W / 2, h = H / 2, Z = 1.7, [c, g] = canvas(W * Z, H * Z), [qc, q] = canvas(w * Z, h * Z), R = rng(101 + n * 7); g.scale(Z, Z); q.scale(Z, Z);
+    const W = 640, H = 960, w = W / 2, h = H / 2, Z = 1.9, [c, g] = canvas(W * Z, H * Z), [qc, q] = canvas(w * Z, h * Z), R = rng(101 + n * 7); g.scale(Z, Z); q.scale(Z, Z);
     const light = ['#d8c6a0', '#c0808a', '#b8924e', '#7d8ea6', '#cfae98'], dark = ['#4a0a14', NAVY, '#3f5a44', '#6d1a22'], B = 92;   // B: the border's width
     q.lineCap = q.lineJoin = 'round';
     // a stem: a curve that winds in on itself, leaves along it in pairs, a blossom at its end and a bud or two on the way
@@ -38,27 +38,28 @@ export function rugTextures() {
     // the corner's ground with its own scrolls, then over it the field, its edge scalloped
     const fw = w - B, fh = h - B; q.fillStyle = st.corner; q.fillRect(0, 0, w, h);
     const pale = parseInt(st.corner.slice(1, 3), 16) > 140, cInk = pale ? ['#7d2a34', '#4a5a4c'] : ['#b8965a', '#8a5a5c'];
-    for (let i = 0; i < 34; i++) stem(B + R() * fw * 0.8, B + R() * fh * 0.6, R() * TAU, 34 + R() * 22, (i % 2 ? 1 : -1) * 3.2, 4.6, cInk[i % 2], pale ? ['#a02a38', '#d3b48e', '#2c3d5e'] : ['#d8c6a0', '#a8455c', '#b8924e'], 1.2);
+    for (let i = 0; i < 260; i++) stem(B + R() * fw * 0.9, B + R() * fh * 0.75, R() * TAU, 13 + R() * 9, (i % 2 ? 1 : -1) * 3.4, 2.0, cInk[i % 2], pale ? ['#a02a38', '#d3b48e', '#2c3d5e'] : ['#d8c6a0', '#a8455c', '#b8924e'], 1.2);
     if (st.shape) { ring(fw * 1.0, fh * 0.93, 2.7, st.bay * 4, 0.17); q.fillStyle = st.field; q.fill(); edge(st.med, CREAM); q.save(); q.clip(); } else { q.fillStyle = st.field; q.fillRect(B, B, w, h); q.save(); }
     // the field's stems: few and long round the medallion; over the whole of the one that has none, row on row
-    if (st.shape) { const rx = st.shape[0] * fw, ry = st.shape[1] * fh; for (let i = 0; i < 9; i++) { const a = Math.PI + (i + 0.5) / 9 * Math.PI / 2, x = w + Math.cos(a) * rx * 1.12, y = h + Math.sin(a) * ry * 1.16; stem(x, y, a + (i % 2 ? 0.5 : -0.5), 62 + R() * 40, (i % 2 ? -1 : 1) * 2.7, 6.4, inks[i % 2], [light[i % 5], dark[1], light[(i + 2) % 5]]); }
-      for (let i = 0; i < 26; i++) { const a = Math.PI + R() * Math.PI / 2, t = 0.6 + R() * 0.32; stem(w + Math.cos(a) * fw * t, h + Math.sin(a) * fh * t, R() * TAU, 22, (i % 2 ? 1 : -1) * 2.4, 3.2, inks[i % 2], [light[(i + 1) % 5], dark[0], light[i % 5]], 1); }
-    } else for (let i = 0; i < 6; i++) for (let j = 0; j < 9; j++) stem(B + 12 + i * 42 + (j % 2) * 20, B + 14 + j * 46, (i + j) * 1.3, 44, ((i + j) % 2 ? 1 : -1) * 3.6, 5.6, inks[(i + j) % 2], [light[(i * 2 + j) % 5], dark[(i + j) % 2], light[(i + j + 2) % 5]], 1.3);
+    if (st.shape) { const rx = st.shape[0] * fw, ry = st.shape[1] * fh; for (let i = 0; i < 16; i++) { const a = Math.PI + (i + 0.5) / 16 * Math.PI / 2, x = w + Math.cos(a) * rx * 1.12, y = h + Math.sin(a) * ry * 1.16; stem(x, y, a + (i % 2 ? 0.5 : -0.5), 50 + R() * 40, (i % 2 ? -1 : 1) * 3.0, 4.2, inks[i % 2], [light[i % 5], dark[1], light[(i + 2) % 5]]); }
+      // between them small sprays, row on row to the edge, close as on the real ones (r11, r39): a flower to every hand's breadth
+      for (let j = 0, i = 0; j * 15 < fh; j++) for (let k = 0; k * 16 < fw; k++, i++) { const x = B + (k + (j % 2) / 2 + (R() - 0.5) * 0.5) * 16, y = B + (j + (R() - 0.5) * 0.5) * 15; stem(x, y, R() * TAU, 11 + R() * 8, (i % 2 ? 1 : -1) * 3.0, 1.9, inks[i % 2], [light[(i + 1 + j) % 5], dark[(i + j) % 2], light[(i * 3) % 5]], 0.85); }
+    } else for (let i = 0; i < 12; i++) for (let j = 0; j < 18; j++) stem(B + 8 + i * 21 + (j % 2) * 10, B + 8 + j * 23, (i + j) * 1.3, 24, ((i + j) % 2 ? 1 : -1) * 3.8, 3.3, inks[(i + j) % 2], [light[(i * 2 + j) % 5], dark[(i + j) % 2], light[(i + j + 2) % 5]], 1.3);
     q.restore();
     // pointed leaf-shaped blossoms where the scallops meet, on the long and the short side (r08)
-    if (st.shape) for (const [x, y, a] of [[w, B + 34, 0], [B + 30, h, -Math.PI / 2], [B + fw * 0.33, B + fh * 0.42, -0.75]]) { q.save(); q.translate(x, y); q.rotate(a); for (const [k, col] of [[1, st.med], [0.82, '#b8736a'], [0.5, CREAM], [0.28, '#8f1c2a']]) { q.fillStyle = col; q.beginPath(); q.moveTo(0, 34 * k); q.bezierCurveTo(30 * k, 14 * k, 26 * k, -20 * k, 0, -24 * k); q.bezierCurveTo(-26 * k, -20 * k, -30 * k, 14 * k, 0, 34 * k); q.fill(); } q.restore(); }
+    if (st.shape) for (const [x, y, a] of [[w, B + 34, 0], [B + 30, h, -Math.PI / 2], [B + fw * 0.33, B + fh * 0.42, -0.75]]) { q.save(); q.translate(x, y); q.rotate(a); for (let k = 0; k < 9; k++) flower(q, Math.cos(k / 9 * TAU) * 15, Math.sin(k / 9 * TAU) * 13 + 1, 4, 5, light[k % 5], '#a3303a', k); for (const [k, col] of [[0.6, st.med], [0.5, '#b8736a'], [0.36, st.med], [0.2, CREAM]]) { q.fillStyle = col; q.beginPath(); q.moveTo(0, 34 * k); q.bezierCurveTo(30 * k, 14 * k, 26 * k, -20 * k, 0, -24 * k); q.bezierCurveTo(-26 * k, -20 * k, -30 * k, 14 * k, 0, 34 * k); q.fill(); } q.restore(); }
     if (st.shape) {
       const [ax, ay, lob, m] = st.shape, rx = ax * fw, ry = ay * fh;
       // the pendant, then the medallion: a dark rim full of small blossoms, a paler lobed inside, a core
-      q.save(); q.translate(w, h - ry * 1.2); for (const [k, col] of [[1, st.med], [0.72, st.inn], [0.42, st.core]]) { q.fillStyle = col; q.beginPath(); q.moveTo(0, -26 * k); q.bezierCurveTo(12 * k, -12 * k, 26 * k, -10 * k, 22 * k, 6 * k); q.bezierCurveTo(16 * k, 16 * k, 8 * k, 14 * k, 0, 24 * k); q.bezierCurveTo(-8 * k, 14 * k, -16 * k, 16 * k, -22 * k, 6 * k); q.bezierCurveTo(-26 * k, -10 * k, -12 * k, -12 * k, 0, -26 * k); q.fill(); } q.restore();
+      q.save(); q.translate(w, h - ry * 1.17); for (const [k, col] of [[0.7, st.med], [0.56, st.inn], [0.36, st.med], [0.18, st.core]]) { q.fillStyle = col; q.beginPath(); q.moveTo(0, -26 * k); q.bezierCurveTo(12 * k, -12 * k, 26 * k, -10 * k, 22 * k, 6 * k); q.bezierCurveTo(16 * k, 16 * k, 8 * k, 14 * k, 0, 24 * k); q.bezierCurveTo(-8 * k, 14 * k, -16 * k, 16 * k, -22 * k, 6 * k); q.bezierCurveTo(-26 * k, -10 * k, -12 * k, -12 * k, 0, -26 * k); q.fill(); } q.restore();
       ring(rx, ry, m, lob, 0.13); q.fillStyle = st.med; q.fill(); edge(dark[0], CREAM);
-      for (let i = 0; i <= 14; i++) { const a = Math.PI + i / 14 * Math.PI / 2, f = 0.8 / Math.pow(Math.pow(Math.abs(Math.cos(a)), m) + Math.pow(Math.abs(Math.sin(a)), m), 1 / m); flower(q, w + Math.cos(a) * rx * f, h + Math.sin(a) * ry * f, i % 2 ? 5 : 7.5, i % 2 ? 5 : 8, light[i % 5], i % 2 ? '#c79a4c' : '#a8303c', i); }
-      ring(rx, ry, m, lob, 0.13, 0.64); q.fillStyle = st.inn; q.fill(); edge(st.core, CREAM); q.save(); q.clip(); for (let i = 0; i < 16; i++) { const a = Math.PI + R() * Math.PI / 2, t = 0.3 + R() * 0.3; stem(w + Math.cos(a) * rx * t, h + Math.sin(a) * ry * t, R() * TAU, 20, i % 2 ? 3 : -3, 3.4, '#7d2a34', ['#a02a38', '#2c3d5e', '#b8924e'], 1); } q.restore();
-      ring(rx, ry, m, lob, 0.13, 0.32); q.fillStyle = st.core; q.fill(); edge(st.med, CREAM); flower(q, w, h, 15, 12, CREAM, st.med, 0.13); flower(q, w, h, 7, 8, st.med, CREAM);
+      for (const [n2, k2, r2] of [[24, 0.9, 3.6], [20, 0.78, 5], [18, 0.69, 3.2]]) for (let i = 0; i <= n2; i++) { const a = Math.PI + i / n2 * Math.PI / 2, f = k2 / Math.pow(Math.pow(Math.abs(Math.cos(a)), m) + Math.pow(Math.abs(Math.sin(a)), m), 1 / m); flower(q, w + Math.cos(a) * rx * f, h + Math.sin(a) * ry * f, i % 2 ? r2 * 0.7 : r2, i % 2 ? 5 : 8, light[i % 5], i % 2 ? '#c79a4c' : '#a8303c', i); }
+      ring(rx, ry, m, lob, 0.13, 0.64); q.fillStyle = st.inn; q.fill(); edge(st.core, CREAM); q.save(); q.clip(); for (let i = 0; i < 60; i++) { const a = Math.PI + R() * Math.PI / 2, t = 0.28 + R() * 0.36; stem(w + Math.cos(a) * rx * t, h + Math.sin(a) * ry * t, R() * TAU, 13, i % 2 ? 3 : -3, 2.2, '#7d2a34', ['#a02a38', '#2c3d5e', '#b8924e'], 1); } q.restore();
+      ring(rx, ry, m, lob, 0.13, 0.32); q.fillStyle = st.core; q.fill(); edge(st.med, CREAM); for (let i = 0; i < 12; i++) flower(q, w + Math.cos(i / 12 * TAU) * rx * 0.2, h + Math.sin(i / 12 * TAU) * ry * 0.2, 3.4, 5, i % 2 ? CREAM : '#b8924e', st.med, i); flower(q, w, h, 9, 10, CREAM, st.med, 0.13);
     }
     // a palmette of the border: a fan of narrow leaves in a pointed calyx, tendrils at its sides
     const palm = (x, y, vert, i) => {
-      q.save(); q.translate(x, y); q.rotate((vert ? Math.PI / 2 : 0) + (i % 2 ? Math.PI : 0)); const a = light[(i + n) % 5], b = dark[(i + n + 1) % 4];
+      q.save(); q.translate(x, y); q.rotate((vert ? Math.PI / 2 : 0) + (i % 2 ? Math.PI : 0)); q.scale(0.66, 0.66); const a = light[(i + n) % 5], b = dark[(i + n + 1) % 4];
       q.fillStyle = b; q.beginPath(); q.moveTo(0, -18); q.bezierCurveTo(14, -8, 15, 8, 0, 15); q.bezierCurveTo(-15, 8, -14, -8, 0, -18); q.fill(); q.strokeStyle = a; q.lineWidth = 1.6; q.stroke();
       for (let k = -3; k <= 3; k++) { q.fillStyle = k % 2 ? a : '#a3303a'; q.beginPath(); q.ellipse(k * 2.6, -2 - 3 * Math.cos(k * 0.5), 1.5, 7, k * 0.2, 0, TAU); q.fill(); }
       q.strokeStyle = a; for (const s of [-1, 1]) { q.beginPath(); q.arc(s * 17, 6, 7, 0, 4.2); q.stroke(); q.fillStyle = '#c79a4c'; q.beginPath(); q.arc(s * 17, 6, 2.4, 0, TAU); q.fill(); }
@@ -69,9 +70,9 @@ export function rugTextures() {
     strip(0, 9, dark[0]); strip(9, 14, st.guard); strip(23, 46, st.border); strip(69, 14, st.guard); strip(83, 5, dark[1]); strip(88, 4, CREAM);
     for (const vert of [false, true]) {
       const L = vert ? h : w, at = (t, o) => (vert ? [o, t] : [t, o]);
-      for (const o of [16, 76]) for (let t = 14; t < L; t += 13) { const [x, y] = at(t, o); flower(q, x, y, 3.6, 5, (t / 13 | 0) % 2 ? '#a3303a' : '#5a5a72', CREAM, t); }
-      q.strokeStyle = st.border === CREAM ? dark[2] : '#c79a4c'; q.lineWidth = 3; q.beginPath(); for (let t = 23; t <= L; t += 4) q.lineTo(...at(t, 46 + Math.sin(t / 54 * Math.PI) * 13)); q.stroke();
-      for (let t = 46, i = 0; t <= L + 20; t += 54, i++) { const [x, y] = at(t, 46); palm(x, y, vert, i); const [x2, y2] = at(t + 27, 46 + (i % 2 ? 11 : -11)); flower(q, x2, y2, 5, 6, light[(i + 2) % 5], '#6d1a22'); }
+      for (const o of [16, 76]) for (let t = 14; t < L; t += 9) { const [x, y] = at(t, o); flower(q, x, y, 2.9, 5, (t / 9 | 0) % 2 ? '#a3303a' : '#5a5a72', CREAM, t); }
+      q.strokeStyle = st.border === CREAM ? dark[2] : '#c79a4c'; q.lineWidth = 1.8; for (const ph of [0, Math.PI]) { q.beginPath(); for (let t = 23; t <= L; t += 3) q.lineTo(...at(t, 46 + Math.sin(t / 34 * Math.PI + ph) * 15)); q.stroke(); }
+      for (let t = 46, i = 0; t <= L + 20; t += 34, i++) { const [x, y] = at(t, 46); palm(x, y, vert, i); for (const e of [-1, 1]) { flower(q, ...at(t + 17, 46 + e * 14), 3.8, 6, light[(i + 2 + e) % 5], '#6d1a22'); flower(q, ...at(t + 9 * e, 46 + 17 * e), 2.4, 5, light[(i + e + 5) % 5], dark[1]); } flower(q, ...at(t + 17, 46), 3.2, 5, '#c79a4c', CREAM); }
     }
     for (const [sx, sy, dx, dy] of [[1, 1, 0, 0], [-1, 1, W, 0], [1, -1, 0, H], [-1, -1, W, H]]) { g.save(); g.translate(dx, dy); g.scale(sx, sy); g.drawImage(qc, 0, 0, w, h); g.restore(); }
     // abrash (bands of a slightly different dye), wear, the knots' grain, fringes at the ends

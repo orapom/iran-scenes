@@ -13,14 +13,19 @@ export const meta = {
 let mat = null;
 function material() {
   return mat ||= glassPatch(new MeshStandardMaterial({ map: domeBrickTexture(), roughness: 0.7 }), lightUniforms(), {
-    key: 'bayvault2', out: true, sky: 0.5, uniforms: { tNet: { value: netTexture() } }, decl: 'uniform sampler2D tNet;',
+    key: 'bayvault3', out: true, sky: 0.5, uniforms: { tNet: { value: netTexture() } }, decl: 'uniform sampler2D tNet; vec3 bTilt = vec3(0.0); float bRough = 0.8;', rough: 'roughnessFactor = bRough;', normal: 'normal = normalize(normal + bTilt);',
     // the uv carries the place on the dome: its horizontal direction, as long as the angle down from the crown
     map: `vec2 dq = vMapUv; float lon = atan(dq.y, dq.x), ph = 1.5707963 - length(dq);
       float merc = log(tan(clamp(ph, 0.0, 1.5) * 0.5 + 0.7853982)), n = 32.0 / 6.2831853, uu = lon * n, vv = (1.12 - merc) * n * 0.86, zig = abs(fract(uu) - 0.5);
       vec3 bc;
-      if (vv > zig) { vec2 cell = vec2(uu + vv, uu - vv), f = fract(cell); vec2 id = floor(cell), s4 = vec2(0.25, 0.5); float kind = mod(id.x, 2.0) + 2.0 * mod(id.y, 2.0); bc = textureGrad(tNet, vec2((f.x + kind) * 0.25, f.y * 0.5), dFdx(cell) * s4, dFdy(cell) * s4).rgb * (0.86 + 0.24 * fract(sin(dot(id, vec2(12.9, 78.2))) * 43758.5)); }
+      if (vv > zig) { vec2 cell = vec2(uu + vv, uu - vv), f = fract(cell); vec2 id = floor(cell), s4 = vec2(0.25, 0.5); float kind = mod(id.x, 2.0) + 2.0 * mod(id.y, 2.0); bc = textureGrad(tNet, vec2((f.x + kind) * 0.25, f.y * 0.5), dFdx(cell) * s4, dFdy(cell) * s4).rgb * 1.0;
+        // the ribs stand 4 cm proud: their lit and shaded edges, the shadow they throw on the tile below them; every panel its own firing and gloss
+        float hv = fract(sin(dot(id, vec2(12.9, 78.2))) * 43758.5); vec2 rb = min(f, 1.0 - f); float in_ = smoothstep(0.075, 0.095, min(rb.x, rb.y)), px = 1.0 - smoothstep(0.02, 0.2, max(fwidth(cell.x), fwidth(cell.y)));
+        bc *= mix(1.1, 0.78 + 0.3 * hv, in_); bc *= 1.0 - 0.62 * px * in_ * (1.0 - smoothstep(0.09, 0.2, min(1.0 - f.x, f.y))); bc *= 1.0 + 0.25 * px * (1.0 - in_) * (step(f.x, 0.5) - step(0.5, f.x)) * step(rb.x, rb.y);
+        bTilt = (vec3(hv, fract(hv * 7.3), fract(hv * 3.1)) - 0.5) * 0.14 * in_; bRough = mix(0.88, 0.24 + 0.2 * hv, in_); }
       else { float rr = (1.5707963 - ph) / 0.6236 * 0.47; bc = texture2D(map, vec2(cos(lon), sin(lon)) * min(rr, 0.7) + 0.5).rgb; if (zig - vv < 0.06) bc = vec3(0.07, 0.07, 0.09); }
-      diffuseColor.rgb = diffuse * bc;` });
+      // the dome is lit from the open side below: its head and its corners stand in half shade (r25)
+      diffuseColor.rgb = diffuse * bc * mix(0.62, 1.0, smoothstep(0.15, 0.9, length(dq))) * mix(0.66, 1.0, smoothstep(1.52, 1.1, length(dq)));` });
 }
 // at: [[x, z], ...] the bays' middles (world); su, sv their clear spans; spring, crown heights
 export function build(ctx = {}, { at = [[0, 0]], su = 3.5, sv = 3.5, spring = 2.8, crown = 5.0 } = {}) {

@@ -7,8 +7,8 @@ export function brickTexture(S = 1024) {
   const [c, g] = canvas(S, S), R = rng(3), bw = S / 10, bh = S / 40;
   g.fillStyle = '#d5c6aa'; g.fillRect(0, 0, S, S);
   for (let j = 0; j < 40; j++) for (let i = -1; i < 10; i++) {
-    const x = i * bw + (j % 2) * bw / 2, y = j * bh, v = 0.89 + R() * 0.14, p = R() * 13;
-    g.fillStyle = `rgb(${Math.round(232 * v)},${Math.round((206 - p) * v)},${Math.round((168 - p) * v)})`;
+    const x = i * bw + (j % 2) * bw / 2, y = j * bh, v = 0.94 + R() * 0.08 - (R() < 0.05 ? 0.12 : 0), p = R() * 7;   // even buff, a darker one now and then (r24, r25)
+    g.fillStyle = `rgb(${Math.round(236 * v)},${Math.round((216 - p) * v)},${Math.round((178 - p * 1.3) * v)})`;
     g.fillRect(x + 2, y + 2, bw - 4, bh - 3);
   }
   return tex(c);
