@@ -94,7 +94,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | ap-manuscripts.jpg | https://www.aparat.com/v/gdq82w6 | unknown (frame at 69 s of the video) | unknown, look only | manuscript room: grey iron doors with amber panes, green fan | 2026-12-22 |
 | ap-mosque-1.jpg | https://www.aparat.com/v/gdq82w6 | unknown (frame at 74 s of the video) | unknown, look only | mosque, court side: latticed three-leaf wooden doors, tiled spandrels, step | 2026-12-22 |
 | ap-mosque-2.jpg | https://www.aparat.com/v/gdq82w6 | unknown (frame at 77.5 s of the video) | unknown, look only | mosque from the north-west: three arches, plinth, five steps, plain north wall | 2026-12-22 |
-| ap-crown.jpg | https://www.aparat.com/v/GTgR4 | unknown (frame at 81 s of the video) | unknown, look only | inner dome's crown: glass scrolls round a pierced ring with a lamp in it | 2026-12-22 |
+| ap-crown.jpg | https://www.aparat.com/v/GTgR4 | unknown (frame at 81 s of the video) | unknown, look only | looking straight up: the great chandelier from below, its rings and lamp, against the dome's green glass and dark crossing ribs (not the dome's crown) | 2026-12-22 |
 | ap-tomb.jpg | https://www.aparat.com/v/GTgR4 | unknown (frame at 85 s of the video) | unknown, look only | tomb chamber: zarih, partition, side arches, green light | 2026-12-22 |
 | ap-air-027.jpg | https://www.aparat.com/v/roq79g1 | unknown (frame at 27 s of the video) | unknown, look only | drone view over the dome from the north | 2026-12-22 |
 | ap-air-052.jpg | https://www.aparat.com/v/roq79g1 | unknown (frame at 52 s of the video) | unknown, look only | drone view straight down: dome, roof plant, court | 2026-12-22 |

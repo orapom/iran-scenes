@@ -15,3 +15,13 @@ To mend, most visible first:
 9. **Museum glass** has no reflection or edge, vases are faceted; books all stand upright at one height.
 
 Not seen by me: these rooms by night, on the phone, the west stair, the manuscripts. Check them in the same round.
+
+## Added 20:50: the same rooms by night, live e4c1c01
+Mosque, library, museum and roof read well by night. To mend besides the nine points:
+10. **Seminary garden by night:** trees, beds and trunks are nearly black (trunks bluish), while the arcade behind them glows evenly without any lamp. Put the light where the photos show lamps, let it fall on the leaves.
+11. **Upper galleries by night:** at eye height the green is a flat, very strong light on every tile. Keep the front view as it is; inside let it fall off from a lamp.
+12. **Coloured fan light and vases** glow or go black without cause: check their materials by night.
+
+**Speed of e4c1c01 against fe4df85, measured in turn:** shot.mjs says 11-19 ms against 8-9, because its four frames fall while the inside is still being built.
+Settled (after 9 s) both show the same parts and hold 60 frames a second (median 16.6 ms between frames, headless, load ~27). No slowing. First step inside, live: 126 ms.
+Measure frame time only after the inside is built (`--frames 60`, or wait), otherwise the number misleads.

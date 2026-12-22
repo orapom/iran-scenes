@@ -1,7 +1,7 @@
 // What the shrine's parts share, made once per scene context: the shrine library's uniforms and environments, and the
 // place's own materials (glazed tile sheets, yellow brick, pale stone, gilded metal, roof tin, wood, ironwork). By night
 // the lamps' light on a surface is a glow of its own picture: `glow` says how much and in which colour.
-import { AdditiveBlending, Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, SpriteMaterial, Vector3 } from 'three';
+import { AdditiveBlending, Color, DoubleSide, MeshBasicMaterial, MeshStandardMaterial, SpriteMaterial, Vector2, Vector3 } from 'three';
 import { shrineShared } from '../../lib/shrine/context.js';
 import { goldMaterial } from '../../lib/shrine/gold.js';
 import { marblePaving, marbleMaterial } from '../../lib/shrine/marble.js';
@@ -19,7 +19,8 @@ import { domeSheet, glaze } from './dome-sheet.js';
 import { medallionSheet } from './medallions.js';
 import { muqSheet } from './muqarnas.js';
 import { boardSheet } from './board.js';
-import { bandBrick, fanGlass, netPlaster } from './seminary-sheets.js';
+import { bandBrick, fanGlass, fretTile, knotTile, netPlaster } from './seminary-sheets.js';
+import { fanPanel, leafPanel, mosqueTile } from './mosque-sheets.js';
 import { plasticSheet } from './canopy-curtains.js';
 import { pavingSheet, PAVE_PX } from './paving-sheet.js';
 
@@ -30,14 +31,18 @@ export function shared(ctx) {
   let C = CACHE.get(ctx); if (C) return C;
   const S = shrineShared(ctx, { sunDir: SUN_DIR, wallTop: 0.16, tile: '#7d8488', frame: '#cdb27c', floor: '#c4b096', gold: '#c99a3c', flood: '#ffd38a' });
   if (ctx.standalone && ctx.col?.sky1) Object.defineProperty(S.U.uLamp, 'value', { get: () => Math.min(1, Math.max(0, 1.05 - ctx.col.sky1.b / 0.6)), set() {} });
-  const phone = typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 600, k = phone ? 0.6 : 1, M = {}, made = [];
-  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = make(); v.name = name; Object.defineProperty(M, name, { value: v }); made.push(v); return v; }, configurable: true, enumerable: true });
+  const phone = typeof innerWidth === 'number' && Math.min(innerWidth, innerHeight) < 600, k = phone ? 0.6 : 1, M = {}, made = [], plainOf = new Map();   // plainOf: each material's own shader patch, before the sky adds its grading
+  const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = make(); v.name = name; plainOf.set(name, [v.onBeforeCompile, v.customProgramCacheKey]); Object.defineProperty(M, name, { value: v }); made.push(v); return v; }, configurable: true, enumerable: true });
   // the floodlights stand low: their light is strongest near `y0`, falls to `lo` at `y1`, and lies a little uneven
   const pool = (m, y0, y1, lo) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     { float fh = clamp((vFl.y - ${y0.toFixed(1)}) / ${(y1 - y0).toFixed(1)}, 0.0, 1.0); vec3 fv = normalize(vViewPosition); totalEmissiveRadiance *= mix(1.15, ${lo.toFixed(2)}, pow(fh, 0.8)) * (0.86 + 0.14 * sin(vFl.x * 1.05 + 0.6) * (1.0 - fh)) * (0.45 + 0.6 * clamp(dot(normal, fv), 0.0, 1.0)); }`); }; m.customProgramCacheKey = () => `alaeddin-pool-${y0}-${y1}-${lo}`; return m; };
+  const uGal = { value: new Vector2(0, 0) };
   // the upper galleries: one lamp hangs in each arch near the front; its green light is hot round it and dies into the bay
-  const bayLight = (m) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-    { float ax = abs(vFl.x), bx = ax - (ax > 6.75 ? 8.72 : 4.78); vec3 r = vec3(bx, vFl.y - 9.23, vFl.z - 11.7); float d2 = dot(r, r), f = clamp(dot(normalize(-r * vec3(ax > 0.0 ? sign(vFl.x) : 1.0, 1.0, 1.0)), normalize(inverseTransformDirection(normal, viewMatrix))), 0.0, 1.0); totalEmissiveRadiance *= (0.16 + 1.5 * (0.35 + 0.65 * f) / (1.0 + d2 * 0.55)); totalEmissiveRadiance += vec3(0.5, 1.0, 0.6) * 0.5 * emissive * exp(-d2 * 3.5); }`); }; m.customProgramCacheKey = () => 'alaeddin-bay'; return m; };
+  const bayLight = (m) => { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl; uniform vec2 uGal;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    { float ax = abs(vFl.x), bx = ax - (ax > 6.75 ? 8.72 : 4.78); vec3 r = vec3(bx, vFl.y - 9.23, vFl.z - 11.7); float d2 = dot(r, r), f = clamp(dot(normalize(-r * vec3(ax > 0.0 ? sign(vFl.x) : 1.0, 1.0, 1.0)), normalize(inverseTransformDirection(normal, viewMatrix))), 0.0, 1.0); totalEmissiveRadiance *= (0.16 + 1.5 * (0.35 + 0.65 * f) / (1.0 + d2 * 0.55)); totalEmissiveRadiance += vec3(0.5, 1.0, 0.6) * 0.5 * emissive * exp(-d2 * 3.5);
+    // for an eye inside the bay (uGal): by day the light thrown back by floor and walls, by night the lamp's true, softer falloff
+    float gz = clamp((11.9 - vFl.z) / 2.8, 0.0, 1.0), gy = clamp((vFl.y - 6.2) / 3.0, 0.0, 1.0); totalEmissiveRadiance += diffuseColor.rgb * uGal.x * (1.0 - uGal.y) * vec3(1.0, 0.94, 0.84) * mix(1.2, 0.8, gz) * mix(1.0, 0.72, gy);
+    totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.34, 1.0, 0.45) * diffuseColor.rgb * (0.16 + 4.6* (0.25 + 0.75 * f) / (1.0 + d2 * 0.85)), uGal.x * uGal.y); }`); sh.uniforms.uGal = uGal; }; m.customProgramCacheKey = () => 'alaeddin-bay'; return m; };
   // daylight dies away toward the back of a recess: from z = a (its mouth) to z = b (its back) down to `lo` (c2017-1, bl09)
   const depth = (m, [a, b, lo]) => { const f = m.onBeforeCompile, key = m.customProgramCacheKey(); m.onBeforeCompile = (sh, r) => { f.call(m, sh, r); if (!sh.vertexShader.includes('vFl')) { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFl = (modelMatrix * vec4(position, 1.0)).xyz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFl;'); }
     sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, ${lo.toFixed(2)}, smoothstep(0.0, 1.0, (${a.toFixed(1)} - vFl.z) / ${(a - b).toFixed(1)}));`); }; m.customProgramCacheKey = () => `${key}-depth-${a}-${b}-${lo}`; return m; };
@@ -81,9 +86,12 @@ export function shared(ctx) {
   // the entrance: signs and printed panels, the canopy's underside, warm under its lamps by night
   tile('sign', () => signSheet(), 0.6, { rough: 0.4, env: 0.12 }); tile('print', () => printSheet(), 0.4, { rough: 0.5, env: 0.08, two: true }); lazy('under', () => { const m = new MeshStandardMaterial({ color: '#6a5a4c', roughness: 0.8, side: DoubleSide, emissive: new Color('#ffc27a'), emissiveIntensity: 0 }); m.userData.glow = 0.5; return m; });
   // the mosque's doors, the seminary and the library
-  flat('oak', '#99643a', 0.6); flat('redDado', '#7a3a2c', 0.55); tile('netPlaster', () => netPlaster(), 0.14, { per: 0.75, two: true, rough: 0.9, env: 0.03 }); tile('bandBrick', () => bandBrick(), 0.14, { per: 0.8, rough: 0.85, env: 0.03 });
-  lazy('fanGlass', () => { const m = new MeshBasicMaterial({ map: fanGlass(), side: DoubleSide }); m.userData.basic = [new Color('#d8dcdc'), new Color('#e8c890')]; return m; }); lazy('amber', () => { const m = new MeshBasicMaterial({ color: '#e0a030', side: DoubleSide }); m.userData.basic = [new Color('#d89a30'), new Color('#c98a34')]; return m; });
-  flat('poolBlue', '#3f8fb4', 0.5); flat('water', '#2f86a8', 0.12, { metalness: 0.1, transparent: true, opacity: 0.86 }); lazy('caseGlass', () => new MeshStandardMaterial({ color: '#cfe0dc', roughness: 0.05, transparent: true, opacity: 0.1, depthWrite: false })); flat('vaseG', '#3f9a4a', 0.15, { side: DoubleSide }); flat('vaseB', '#2438b8', 0.15, { side: DoubleSide });
+  flat('oak', '#99643a', 0.6); flat('honey', '#c39b70', 0.6); tile('mosqueNavy', () => mosqueTile('navy', k), 0.3); tile('mosqueNet', () => mosqueTile('net', k), 0.3); tile('mosqueLeaf', () => leafPanel(k), 0.12, { rough: 0.62, env: 0.05 }); tile('mosqueFan', () => fanPanel(k), 0.12, { rough: 0.62, env: 0.05 });
+  tile('redBrick', () => brickSheet(256), 0.1, { rough: 0.7, env: 0.05 }); M.redBrick.color.set('#c07a68'); flat('semDoor', '#3b2419', 0.5); flat('paneDark', '#1c2226', 0.25); flat('curtainBlue', '#4c5a66', 0.95); flat('poolFloor', '#7fc4d8', 0.7); tile('fretTile', () => fretTile(), 0.14, { per: 0.42 }); tile('knotTile', () => knotTile(), 0.14); tile('netPlaster', () => netPlaster(), 0.14, { per: 1.5, two: true, rough: 0.9, env: 0.03 }); tile('bandBrick', () => bandBrick(), 0.14, { per: 0.8, rough: 0.85, env: 0.03 });
+  // coloured panes: by day bright from within and dull from the court, by night the other way round; `both`: between two lit rooms
+  const pane = (name, map, col, both) => lazy(name, () => { const m = new MeshBasicMaterial({ map: map ? map() : null, color: col, side: DoubleSide }); m.onBeforeCompile = (sh) => { sh.uniforms.uDark = S.U.uLamp; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uDark;').replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= ${both ? 'mix(vec3(0.85), vec3(0.72, 0.62, 0.48), uDark)' : 'gl_FrontFacing ? mix(vec3(0.42, 0.44, 0.46), vec3(1.0, 0.84, 0.6), uDark) : mix(vec3(1.0), vec3(0.17, 0.15, 0.13), uDark)'};`); }; m.customProgramCacheKey = () => `alaeddin-pane-${both ? 1 : 0}`; return m; });
+  let fan = null; const fanMap = () => (fan ||= fanGlass()); pane('fanGlass', fanMap, '#f2f4f4'); pane('fanIn', fanMap, '#f2f4f4', true); pane('amber', null, '#e0a030'); pane('amberIn', null, '#e0a030', true);
+  flat('poolBlue', '#2f86bc', 0.5);
   // the canopy's clear plastic curtains, lit through by the warm lamp behind them (nd15), and that lamp
   lazy('plastic', () => pool(lit(new MeshStandardMaterial({ map: plasticSheet(), roughness: 0.3, transparent: true, depthWrite: false, side: DoubleSide }), 1.5, '#ffb964'), 2.9, 0.2, 0.5)); flat('hem', '#4b4741', 0.7, { side: DoubleSide });
   lazy('lampGlow', () => new SpriteMaterial({ map: S.glow, color: '#ffb45c', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
@@ -91,7 +99,7 @@ export function shared(ctx) {
   lazy('halo', () => new MeshBasicMaterial({ map: greeting(k, true), color: '#ff2a18', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide })); lazy('tipGlow', () => new SpriteMaterial({ map: S.glow, color: '#3cff86', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
   const bulb = (name, day, night) => lazy(name, () => { const m = new MeshBasicMaterial({ color: day, toneMapped: false }); m.userData.basic = [new Color(day), new Color(night)]; return m; });
   bulb('warmLamp', '#d8d0bc', '#ffe2ae'); bulb('globe', '#e9e6de', '#fff6e2'); bulb('bulb', '#d9d6c8', '#fff3d0');  bulb('led', '#c9c4b4', '#f4f8ff'); bulb('doorway', '#22272b', '#ffe3b4'); bulb('greenLamp', '#3a5a40', '#5cff9a');
-  C = { S, M, U: S.U, phone, k,
-    setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.16 * l; if (m.name === 'lampGlow') m.opacity = 0.42 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
+  C = { S, M, plainOf, U: S.U, uGal, phone, k,
+    setLamps(l) { uGal.value.y = l; for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.16 * l; if (m.name === 'lampGlow') m.opacity = 0.42 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
   CACHE.set(ctx, C); return C;
 }

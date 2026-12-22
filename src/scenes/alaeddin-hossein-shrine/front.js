@@ -60,7 +60,7 @@ function half(M) {   // the right half, face at z = 0
   const turn = at(I.hw, 0, 0, -Math.PI / 2);   // local x runs back into the iwan (-z), its +z looks to -x
   const back = (g) => { g.rotateY(-Math.PI / 2); g.translate(I.hw, 0, -D); return g; };
   B.add(M.iwan, back(face([[0, 0], [D, 0], [D, I.spring], [0, I.spring]], [arch(w), arch(u)]))); for (const o of [w, u]) { B.add(M.mold, back(edgeAt(o, 0))); }
-  B.add(M.brick, back(reveal(arch(w), 0, -0.35, false))); const N = nicheGeometry({ w: u.w, spring: u.spring, apex: u.apex, y0: u.y0, d: 1.4 }); N.translate(u.x, 0, 0); B.add(M.iwan, back(N));
+  B.add(M.brick, back(reveal(arch(w), 0, -0.35, false))); const N = nicheGeometry({ w: u.w, spring: u.spring, apex: u.apex, y0: u.y0, d: 1.05 }); N.translate(u.x, 0, 0); B.add(M.iwan, back(N));
   { const R = new Bag(); rail(R, M, u.x, u.w, u.y0, u.y0 + 0.85, -0.08); for (const [m, L] of R.m) for (const g of L) B.add(m, back(g)); }
   B.add(M.plinth, back(box(0, D / 2 - 1.02, 0, t, 0, 0.05))); B.add(M.plinth, back(box(D / 2 + 1.02, D, 0, t, 0, 0.05)));
   // the reveal of the iwan's own arch

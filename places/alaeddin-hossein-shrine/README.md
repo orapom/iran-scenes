@@ -39,8 +39,9 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | side porticos | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches |
 | south hall | `south-hall.js` | one bay, rib, capital and fan, repeated |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
-| mosque | `mosque.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
-| seminary, library, museum | `seminary.js`, `seminary-sheets.js`, `library.js` | the shrine's own film, mh-16 |
+| mosque | `mosque.js`, `mosque-sheets.js`, `buildings.js` | mh-05, ap-mosque-1, ap-mosque-2 |
+| seminary, library, museum | `seminary.js`, `seminary-sheets.js`, `library.js`, `books-sheet.js` | the shrine's own film, mh-16 |
+| seminary's garden, its night light | `garden.js`, `garden-light.js` | ap-seminary-1, ap-seminary-2; real leaves, lamps worked out in the shader |
 | rooms known only as envelopes | `rooms.js`, `room-kit.js`, `rooms-plan.js` | light by place in the shader, no lamps |
 | clock tower | `clock-tower.js`, `board.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
 | entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
@@ -75,22 +76,13 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
-22 Dec 2026, 2560x1600 (1280x800 at DPR 2), before the speed step, load average 11-13: set view 7.4 ms by day, 8.4 at night (an
-empty frame alone takes about 2.3); tomb chamber 9.3, south hall 8.1; phone 6.5. The graphics chip's own least time: 4.5 day, 5.6 night, 5.5
-tomb, 4.9 south hall. After it the load was 90-170, so its whole frame times say nothing; the chip's least times were 4.5 by day,
-5.9 in the tomb, 4.7 in the south hall: no gain shown. The one calm comparison (load about 11) gave 7.7 ms with the engine's two dark lights
-and 7.4 without. The aim of 6 ms is not met: measure again when it is calm.
-Building the opening view takes about 0.85 s, the page 1.5-2.8 s when calm (aim 1.5). The inside is built a moment
-after the opening view (built only on entry, it stopped the first step inside for 4-10 s).
+22 Dec 2026, 22:12, a calm machine (load 3-5; from the library on 6-9), 2560x1600, 90 frames, after the inside was built; milliseconds, whole frame / the graphics
+chip's least time: day 9.8 / 5.0, night 8.4 / 4.6; phone 5.5 / 2.7 by day, 6.3 / 2.7 by night; tomb chamber 8.5 / 5.1, south hall 7.5 / 4.9, north hall
+4.3 / 2.7, mosque 5.6 / 2.8, library 6.0 / 3.4, seminary 7.3 / 3.8, gallery 7.2 / 3.2, roof 7.2 / 3.1, court 10.0 / 4.1. Page start 1.0-1.2 s (aim 1.5: met).
+The chip stays under 6 ms in every view; the whole frame does not in the opening view, the court, the tomb and most rooms: the aim of 6 ms is not met there.
 
-After the rooms of pass 3 (22 Dec, 20:20; load 38-88, three runs in turn with the version before them; not a calm machine): chip's least time by day 6.5-8.0 ms
-(before 4.6-6.9), by night 5.2-7.9 (before 6.3-7.5); whole frames 14-61 ms (before 10-79): the load hides any difference. 25,000 more
-triangles and 27 more draw calls in the opening view. Page start 1.5-4.3 s (before 1.6-2.9). The inside is built a
-part at a time: longest standstill 0.2-0.3 s at opening, 0.14-0.28 s on first going to explore.
-
-After pass 3's second step (load 100-140, four runs in turn with the version before it): the chip's least time 4.8 ms by day (one run 6.1; before 4.4-4.6), 4.5-4.8
-by night (before 4.6-4.8). Building the opening view was slower in single runs under load (court, dome and palms
-together about 0.2 s more, before the tubs were made as copies and the paving's picture smaller); measure it when calm.
+These figures are from before the mended rooms and the new garden. After them only a busy machine was to be had (load 14-32): chip's least time day 5.2-6.7,
+night 6.1-6.4, seminary 6.4, library 5.1; the opening view draws 539,000 triangles (507,000 before). Longest standstill: opening 0.28 s, first step to exploring 0.32 s.
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

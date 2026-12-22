@@ -80,6 +80,17 @@ One session makes the shared changes for all scenes. When you find a fault or a 
 site map, sky, weather, tools, pages), a tool tip or a source useful to other scenes, do not change the shared file: log one line
 starting "SHARED:" in briefs/PROGRESS.md (what, where, how to see it, how bad, suggested patch) and carry on with another part.
 
+## Pass 3, what is left (22 Dec 2026, 22:10; no time limit; this comes before "Pass 3 in detail", whose points 1-4 are done)
+1. **Measure first:** the machine is calm now (load about 5). Build, serve, run `.work/calm.sh` at once; write the figures in README. If the load is
+   over 14, do not wait for it: go on with 2 and try again between steps. Never sit in a waiting loop for more than 10 minutes.
+   Measure only after the inside is built (`--frames 60` or more), else the number misleads.
+2. **The 12 points of `reviews/2026-12-22-pass3-rooms-orchestrator.md`**, beside the photos named there; publish in two or three steps.
+3. **Written descriptions** (owner's wish): read the chapter "Written descriptions" of `docs/SOURCES.md`, then look for travellers' accounts and older
+   Persian and foreign descriptions of this shrine (its inside, mirror work, tomb, courts, earlier dome, repairs). Facts with page or link into NOTES.md
+   and SOURCES.md, the history in README. Where a text describes a room no photo shows (north hall, mosque inside), build only what it plainly says, and mark it so.
+4. Close the pass: CHANGELOG, README, PARTS, "P3 complete".
+publish-part.sh prints its help on `--help` now. Chadors and scarves are being mended in the shared library: do not wait for them.
+
 ## Pass 3 in detail (from 22 Dec 2026, 19:00; no time limit)
 First read the last 25 lines of `briefs/PROGRESS.md` and `reviews/2026-12-22-after-codex-points-codex.md`. Then, publishing each step as it passes:
 1. The canopy's clear curtains (finished: `../curtains/` beside this worktree: canopy-curtains.js and two diffs to add by hand).

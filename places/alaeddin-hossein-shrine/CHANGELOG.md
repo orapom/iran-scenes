@@ -2,6 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, the rooms mended after the orchestrator's review
+- **Reviewed by:** the orchestrator (`reviews/2026-12-22-pass3-rooms-orchestrator.md`, twelve points) and the builder beside ap-mosque-1/2, ap-seminary-1/2,
+  ap-library, ap-manuscripts, ap-museum, mh-16. **Codex:** `reviews/2026-12-22-after-codex-points-codex.md`; not run again after these changes.
+- **1, 2 Mosque:** outer arches in white scrolls on deep blue, the middle one in rings and stars on pale blue; honey-coloured walnut, fans of large and small
+  pierced flowers, two framed lattice panels a leaf (`mosque-sheets.js`). Not followed: "a solid lower part": ap-mosque-1 shows lattice in both panels.
+- **3, 4, 10 Seminary:** its own garden (`garden.js`): trees whose limbs grow out of one another, dense shrubs, a clipped bush, a vine on a pipe trellis, real
+  water in the pool; a dark fret and a pale lozenge panel by turns over the arches; doors with white panes and a curtain, brick dado; by night a bulb in
+  every vault and the floodlight at the roof's edge, their light falling on walls, trunks and leaves (`garden-light.js`).
+- **5, 11 Upper galleries:** for an eye inside, daylight thrown back by floor and walls, and by night a green light that falls off from the lamp; the front view is
+  as it was. A piece of the iwan's small niche that stood out into the inner bay is taken back.
+- **6 Plaster** even. **7 Bricks** 25 cm long in courses of 6.5 cm wherever plain brick stands. **8 Map jumps** `stair-e` and `stair-w` look up the steps.
+- **9, 12 Museum and library:** panes with edges and reflections, smooth vases of glass, books of many heights, some leaning (`books-sheet.js`); coloured panes
+  are bright from within by day and from the court by night; iron doors closed below.
+- **Found besides:** from the stairs the mosque's outside was missing and its room showed; mended.
+- **Checked:** day, night; phone for five rooms; flood fill 24 of 24 places on three floors; 45 of 45 map jumps; longest standstill 0.32 s; console clean.
+
 ## 2026-12-22: pass 3, the rooms, stairs and galleries; the review's outside points
 - **Evidence:** a third search in Persian and English: 31 new reference rows, among them the shrine's own film with published sizes and a news report of the court.
 - **Mosque built anew:** its court side has three arches, not four, with latticed doors, over five steps; rendered north wall; blind arches to the square.
