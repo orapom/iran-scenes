@@ -8,24 +8,25 @@
 import { Vector3, Color, MeshStandardMaterial, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, LinearMipmapLinearFilter } from 'three';
 import { HALL, WIN, bayX } from './layout.js';
 import { windowTextures } from './tex.js';
+import { DESIGNS, designOf } from './tex/window.js';
 
 export const meta = {
   id: 'nasir-al-mulk/light', name: { fa: 'نور: شیشه‌های رنگی، آفتاب و چراغ‌ها', en: 'Light: coloured glass, sun and lamps' },
   kind: 'material', place: 'nasir-al-mulk', made: 'code', size: null,
-  sources: ['NOTES.md#light', 'SOURCES.md r05 r06 r07 r11 r27 r28'], budget: { textures: '2 glass atlases 920x870, bounce map 252x122' },
+  sources: ['NOTES.md#light', 'SOURCES.md r05 r06 r07 r11 r27 r28'], budget: { textures: '2 glass atlases 2204x774, bounce map 287x126' },
 };
 
-// toward the sun: a winter morning soon after sunrise, ~14° up, from a little south of east (east is -z, south is -x)
-export const SUN_AZ = 0.3, SUN_EL = 0.25;
+// toward the sun: a winter morning about an hour and a half after sunrise, 16° up at bearing ~128°; the windows face
+// bearing 142° (-z), so the sun stands 14° toward the north iwan's side (-x) of their axis (NOTES.md#light)
+export const SUN_AZ = 0.24, SUN_EL = 0.28;
 export const SUN = new Vector3(-Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.cos(SUN_AZ) * Math.cos(SUN_EL)).normalize();
-// the brass lamps: one per bay down each side aisle (r11 the east aisle, r01 the west; none in the middle aisle),
-// the bowl's centre (world)
-export const LAMP_Y = 3.35;
-export const LAMPS = []; for (const x of bayX) for (const z of [-3.8, 3.8]) LAMPS.push(new Vector3(x, LAMP_Y, z));
+// the copper lamps: one per bay down each side aisle (r04, r11 the east aisle, r01 the west), the dish's centre
+export const LAMP_Y = 2.72;
+export const LAMPS = []; for (const x of bayX) for (const z of [-4.06, 4.06]) LAMPS.push(new Vector3(x, LAMP_Y, z));
 // the floor map of the pools: 10 cm cells over the hall and the window recesses
 export const BM = { x0: -HALL.END_X, x1: HALL.END_X, z0: -WIN.y, z1: HALL.WALL_Y, d: 0.1 };
 // the hall's inside (for the outdoor test): inner faces, a little slack
-const IN = { x: HALL.END_X + 0.02, z0: -WIN.y - 0.05, z1: HALL.WALL_Y + 0.02, y: 8.35 };
+const IN = { x0: -HALL.END_X - 0.41, x1: HALL.END_X + 0.66, z0: -WIN.y - 0.05, z1: HALL.WALL_Y + 0.35, y: HALL.TOP - 0.02 };
 
 export const GLASS_FN = `vec3 glassTint(vec3 p, float lodAdd) {
         float t = (uWinZ - p.z) / uSun.z;
@@ -35,9 +36,12 @@ export const GLASS_FN = `vec3 glassTint(vec3 p, float lodAdd) {
         if (bx < 0.0 || bx > 6.0) return vec3(0.0);
         vec2 uv = vec2((h.x - (bx - 3.0) * uPitch) / uWinW + 0.5, h.y / uWinCrown);
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.0);
-        uv.x = (uv.x + (bx == 3.0 ? 1.0 : 0.0)) * 0.5;               // the middle bay's design is the atlas's right half
-        float pen = 0.0045 * t + 0.004;                               // penumbra (m)
-        return textureLod(tGlass, uv, log2(max(pen * 200.0, 1.0)) + lodAdd).rgb * uGlassK;
+        uv.x = (uv.x + (bx == 3.0 ? 3.0 : mod(bx, 3.0))) * ${(1 / DESIGNS).toFixed(4)};   // the window's design (tex/window.js designOf)
+        // the sun's disc and the old, uneven glass spread each pane's light: a few panes run together on the near rugs,
+        // broad soft pools farther in (r07, r11)
+        float pen = 0.0085 * t + 0.006, lod = log2(max(pen * 180.0, 1.0)) + lodAdd; vec2 o = vec2(pen * 0.55 / (uWinW * ${DESIGNS.toFixed(1)}), pen * 0.55 / uWinCrown);
+        vec3 g = (textureLod(tGlass, uv + o, lod).rgb + textureLod(tGlass, uv + vec2(-o.x, o.y), lod).rgb + textureLod(tGlass, uv - o, lod).rgb + textureLod(tGlass, uv + vec2(o.x, -o.y), lod).rgb) * 0.25;
+        return mix(g, vec3(dot(g, vec3(0.35, 0.5, 0.15))) * vec3(1.05, 1.0, 0.86), 0.1) * uGlassK;
       }`;
 
 // the uniforms every lit material shares; made once per scene (parts built alone make their own)
@@ -65,7 +69,7 @@ export function lightUniforms(fresh = false) {
 export function glassPatch(mat, U = lightUniforms(), extra = {}) {
   const sky = (extra.sky ?? 1).toFixed(3), out = extra.out ?? 'auto';
   const outsideExpr = out === true ? '1.0' : out === false ? '0.0'
-    : `((abs(vWp.x) > ${IN.x.toFixed(2)} || vWp.z < ${IN.z0.toFixed(2)} || vWp.z > ${IN.z1.toFixed(2)} || vWp.y > ${IN.y.toFixed(2)}) ? 1.0 : 0.0)`;
+    : `((vWp.x < ${IN.x0.toFixed(2)} || vWp.x > ${IN.x1.toFixed(2)} || vWp.z < ${IN.z0.toFixed(2)} || vWp.z > ${IN.z1.toFixed(2)} || vWp.y > ${IN.y.toFixed(2)}) ? 1.0 : 0.0)`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, extra.uniforms || {});
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
@@ -92,27 +96,30 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
             // floodlights by night: warm, from low down in the courtyard, on the faces turned to it
             add += uFloodCol * uFloodK * ${sky} * exp(-max(vWp.y, 0.0) / 7.0) * (0.35 + 0.65 * clamp(0.5 - 0.5 * nw.y, 0.0, 1.0));
           } else {
-            vec3 gt = mix(vec3(1.0), glassTint(vWp, 0.0), uSunOn); reflectedLight.directDiffuse *= gt; reflectedLight.directSpecular *= gt;
+            if (reflectedLight.directDiffuse.r + reflectedLight.directSpecular.r > 1e-4) { vec3 gt = mix(vec3(1.0), glassTint(vWp, 0.0), uSunOn); reflectedLight.directDiffuse *= gt; reflectedLight.directSpecular *= gt; }
             // the pools' bounce: the floor map under this point, blurrier and weaker with height, onto downward faces;
             // the vaults (high up) get it cooler and weaker: the rugs' red is lost on the way up (r01, r13, r16)
             vec2 bu = (vWp.xz - uBM.xy) / uBM.zw;
             vec3 bounce = textureLod(tBounce, bu, clamp(log2(1.0 + vWp.y * 4.0), 0.0, 5.0)).rgb;
-            float hy = smoothstep(3.4, 6.0, vWp.y);
-            bounce = mix(bounce, vec3(dot(bounce, vec3(0.3, 0.45, 0.25))) * vec3(0.92, 0.95, 1.05), hy * 0.75) * (1.0 - 0.45 * hy);
+            float hy = smoothstep(2.6, 4.8, vWp.y);
+            bounce = mix(bounce, vec3(dot(bounce, vec3(0.3, 0.45, 0.25))) * vec3(0.88, 0.95, 1.1), hy * 0.95) * (1.0 - 0.5 * hy);
             float bw = (0.12 + 0.88 * clamp(0.3 - 0.7 * nw.y, 0.0, 1.0)) / (1.0 + 0.18 * vWp.y);
             add += bounce * bw * uBounceK;
             // the glow of the windows, from the east, cool high up
             add += mix(uFillCol, vec3(0.78, 0.84, 0.95), hy) * uFillK * (0.45 + 0.55 * max(0.0, -nw.z)) / (1.0 + 0.06 * (vWp.z + 6.0));
-            // the lamps (night): each a warm source in its bowl, unshadowed; light falls off with distance (a pool
-            // on the rugs under each, the vault above it lit pale), the bowl hides the light straight up a little
+            // the lamps (night): each a warm source in its bowl, unshadowed. The opal disc under the bowl throws most
+            // of it down in a cone (a bright pool on the rugs under each lamp, r11), a wider lobe lights the columns
+            // and walls round it, the open rim sends a pale glow up onto the vault above; little reaches the middle
+            // aisle, so the hall falls dark between the lamps
             if (uLampK > 0.0) for (int i = 0; i < ${LAMPS.length}; i++) {
               vec3 L = uLamps[i] - vWp; float d2 = dot(L, L); L *= inversesqrt(d2);
-              add += uLampCol * uLampK * (0.04 + 0.96 * max(dot(nw, L), 0.0)) / (0.15 + d2 * 2.2);
+              float cone = smoothstep(0.9, 0.985, L.y), lobe = smoothstep(0.3, 0.85, L.y), up = smoothstep(0.35, 0.95, -L.y);
+              add += uLampCol * uLampK * 0.2 * (0.075 + 2.4 * cone + 0.5 * lobe + 1.9 * up) * (0.1 + 0.9 * max(dot(nw, L), 0.0)) / (0.3 + d2 * 0.35);
             }
           }
           reflectedLight.indirectDiffuse += add * BRDF_Lambert(diffuseColor.rgb); }`);
   };
-  mat.customProgramCacheKey = () => 'nasir-glass3-' + (extra.key || '') + '-' + out + sky;
+  mat.customProgramCacheKey = () => 'nasir-glass4-' + (extra.key || '') + '-' + out + sky;
   return mat;
 }
 
@@ -127,7 +134,7 @@ export function bounceMap(glassCanvas) {
   const W = glassCanvas.width, H = glassCanvas.height, px = glassCanvas.getContext('2d').getImageData(0, 0, W, H).data;
   const nx = Math.round((BM.x1 - BM.x0) / BM.d), nz = Math.round((BM.z1 - BM.z0) / BM.d);
   const a = new Float32Array(nx * nz * 3);
-  const lin = (v) => Math.pow(v / 255, 2.2), RUG = [0.62, 0.3, 0.26];
+  const lin = (v) => Math.pow(v / 255, 2.2), RUG = [0.58, 0.44, 0.38];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const x = BM.x0 + (i + 0.5) * BM.d, z = BM.z0 + (j + 0.5) * BM.d, t = (-WIN.y - z) / SUN.z;
     if (t < 0) continue;
@@ -135,7 +142,7 @@ export function bounceMap(glassCanvas) {
     if (bx < 0 || bx > 6) continue;
     const u = (hx - (bx - 3) * HALL.PITCH) / WIN.w + 0.5, v = hy / WIN.crown;
     if (u < 0 || u > 1 || v < 0 || v > 1) continue;
-    const X = Math.min(W - 1, Math.floor((u + (bx === 3 ? 1 : 0)) * 0.5 * W)), Y = Math.min(H - 1, Math.floor((1 - v) * H)), k = (Y * W + X) * 4;
+    const X = Math.min(W - 1, Math.floor((u + designOf(bx)) / DESIGNS * W)), Y = Math.min(H - 1, Math.floor((1 - v) * H)), k = (Y * W + X) * 4;
     for (let c = 0; c < 3; c++) a[(j * nx + i) * 3 + c] = lin(px[k + c]) * RUG[c];
   }
   const blur = (r) => {   // a box blur, rows then columns

@@ -2,6 +2,35 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 5 — the measured plan, the right way round; hall, fronts and entrance rebuilt (after Codex review 5)
+- **Found while checking the review:** (1) the whole scene was a **mirror image** since run 0 (facing the windows, the qibla
+  wall must be on the right); (2) a measured plan and elevation exist (p02): columns, vaults and windows were ~35% too tall,
+  the hall's front 9 m instead of 6.2, the court 27.7 x 20 instead of 33 x 24.1, the entrance in the wrong corner, the north
+  front one storey short; (3) a 1 cm skin of brick closed every window head above 3 m
+  (in the generator since pass 3 at least, the oldest version in git). All three fixed.
+- **Fixed (review 5):** 1 glass redrawn from the photos, with full pointed heads and the middle bay's own lattice; 2 vault
+  tiling by zone, lighter, with floral middle domes, lozenge nets, banna'i bands; 3 beams kept to the openings, soft pools,
+  more daylight; 4 columns rebuilt in sculta: spiral turning upright, alternate columns mirrored, new capitals, no foot
+  plates; 5 phone view on one whole window; 6 the qibla wall tiled, with the mihrab's niche, and the north panel; 7 shallow
+  copper dish lamps lighting the vaults over them; 8 seven denser rugs, waved edges, red runners. KEEP list kept (two rows,
+  arcade rhythm, red rugs). Nothing in the review was rejected.
+- **Added:** the north front in two storeys and its cross-shaped iwan with a star vault, two open north rooms, tall
+  muqarnas niches, six-sided lanterns, the true portal, vestibule and entrance bay, the east portico and hall on their plan
+  with brick vaults, the quarter's real outlines, a site map.
+- **Checked:** walked with the real keys through every doorway (`walktest`: 10 routes, none stopped), every built area of
+  the map clicked, 20 explore shots day and night; no console errors.
+- **Reviewed by:** Codex gpt-6.3-astra, review 5 (`reviews/`), before this pass. Not reviewed since.
+- **Frame time:** about the same as the version before it under the same load; not confirmed within budget (README).
+- **Left:** upper floor, stairs, well chamber, north-east rooms, south door; finer muqarnas; the mihrab's muqarnas;
+  inscriptions once sourced; furnishings; people.
+
+## 2026-12-22: pass 4 — windows, night, muqarnas, planting (after a Claude review; Codex: unavailable)
+Written in pass 5 from the build log. Pass 4 was not published on its own (its build failed at the time).
+- **Changed:** four-centred arch profile shared by openings and glass; new window drawing; lamp pools at night; cooler
+  vaults; muqarnas hoods as sculta relief; framed vase panels; geraniums, a low strip and cypresses; roof cupolas and
+  parapets; the court seen through the open door.
+- **Reviewed by:** a Claude review (`reviews/`, REVIEW-4). Codex: unavailable.
+
 ## 2026-12-22: pass 3 — review-3 fixes, and the whole mosque roughed in and walkable
 - **Fixed (review 3, part A):** (1) vaults cooled: the glaze greyed and cooled, the bounce weakened and cooled above
   3.4–6 m, a cool fill high up, so the banna'i reads buff and blue-black; (2) the sail domes regenerated in sculta

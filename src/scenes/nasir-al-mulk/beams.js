@@ -5,16 +5,16 @@
 import { Mesh, Vector3, BufferGeometry, BufferAttribute, ShaderMaterial, AdditiveBlending, DoubleSide } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLASS_FN, SUN, lightUniforms } from './light.js';
-import { WIN, bayX } from './layout.js';
+import { HALL, WIN, bayX } from './layout.js';
 
 export const meta = {
   id: 'nasir-al-mulk/beams', name: { fa: 'پرتوهای رنگی در هوا', en: 'Coloured light beams' }, kind: 'prop', place: 'nasir-al-mulk',
-  made: 'code', size: { w: 25, d: 18, h: 4.4 }, sources: ['SOURCES.md r05 r07'], budget: { tris: 168 },
+  made: 'code', size: { w: 29, d: 12, h: 4.3 }, sources: ['SOURCES.md r05 r07'], budget: { tris: 168 },
 };
 
 export function build(ctx = {}) {
   const U = ctx.U || lightUniforms();
-  const sh = new Vector3(SUN.x, 0, SUN.z).normalize(), nrm = new Vector3(-sh.z, 0, sh.x), sheets = [], LEN = 18;
+  const sh = new Vector3(SUN.x, 0, SUN.z).normalize(), nrm = new Vector3(-sh.z, 0, sh.x), sheets = [], LEN = 12.4;
   for (const x of bayX) for (let k = 0; k < 12; k++) {
     const u = x + ((k + 0.5) / 12 - 0.5) * (WIN.w - 0.1), z = -WIN.y + 0.02, q = SUN.clone().multiplyScalar(-LEN / Math.hypot(SUN.x, SUN.z));
     const P = [[u, 0, z], [u, WIN.crown, z], [u + q.x, WIN.crown + q.y, z + q.z], [u + q.x, q.y, z + q.z]];
@@ -30,7 +30,8 @@ export function build(ctx = {}) {
         vec3 d = normalize(vWp - cameraPosition);
         float f = abs(dot(d, uN)), slant = smoothstep(0.03, 0.2, f) / max(f, 0.25);
         float t = (uWinZ - vWp.z) / uSun.z;
-        float fade = exp(-t * 0.09) * smoothstep(0.0, 0.5, vWp.y) * smoothstep(0.0, 0.8, t) * smoothstep(1.5, 5.0, distance(vWp, cameraPosition));
+        if (abs(vWp.x) > ${HALL.END_X.toFixed(2)} || vWp.y > 4.4) discard;
+        float fade = exp(-t * 0.16) * smoothstep(0.0, 0.5, vWp.y) * smoothstep(0.0, 0.8, t) * smoothstep(1.5, 5.0, distance(vWp, cameraPosition));
         gl_FragColor = vec4(glassTint(vWp, 2.5) * slant * fade * uBeamK, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

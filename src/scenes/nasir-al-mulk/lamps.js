@@ -1,48 +1,39 @@
-// The brass lamps of the prayer hall (Nasir al-Mulk, r11, r01): a deep brass bowl about 0.9 m across, a pierced band
-// with a flared rim over a shallow domed underside with a small finial, an opal glass disc in its mouth; three rods
-// from the rim meet at a ring, a long rod runs from there up to the vault. One per bay down each side aisle. By night
-// the glass glows and the hall is lit from them (../light.js, LAMPS).
-import { Group, Mesh, Vector2, Vector3, LatheGeometry, CylinderGeometry, TorusGeometry, CircleGeometry, MeshStandardMaterial, MeshBasicMaterial, Object3D } from 'three';
+// The copper lamps of the prayer hall (Nasir al-Mulk; r01, r04, r11): a wide shallow dish, 0.74 m across and only 0.17 m
+// deep, a low upright rim pierced and embossed all round, a flat underside with rings of beads and a raised boss, dark
+// with age; hung by four thin rods that run up to one point under the vault. One per bay down each side aisle. By night
+// the bulbs lie in the dish: their light goes up onto the vault, and through the piercing in small points (./light.js).
+import { Group, Mesh, Vector2, Vector3, LatheGeometry, CylinderGeometry, TorusGeometry, CircleGeometry, SphereGeometry, MeshStandardMaterial, MeshBasicMaterial, InstancedMesh, Matrix4 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { LAMPS } from './light.js';
+import { LAMPS, LAMP_Y } from './light.js';
+import { HALL } from './layout.js';
 
 export const meta = {
-  id: 'nasir-al-mulk/lamp', name: { fa: 'چراغ برنجی', en: 'Brass bowl lamp' }, kind: 'prop', place: 'nasir-al-mulk', made: 'code',
-  size: { w: 0.92, d: 0.92, h: 3.3 }, sources: ['SOURCES.md r01 r11', 'NOTES.md#lamps'], budget: { tris: 2600 },
+  id: 'nasir-al-mulk/lamp', name: { fa: 'چراغ مسی', en: 'Copper dish lamp' }, kind: 'prop', place: 'nasir-al-mulk', made: 'code',
+  size: { w: 0.78, d: 0.78, h: 2.5 }, sources: ['SOURCES.md r01 r04 r11', 'NOTES.md#lamps'], budget: { tris: 3400 },
 };
-
-// the bowl's profile (r, y) about its centre: finial, domed underside, the band, the flared rim, the inside
-const BOWL = [[0, -0.3], [0.025, -0.28], [0.03, -0.24], [0.05, -0.2], [0.16, -0.17], [0.3, -0.12], [0.4, -0.05], [0.43, 0.02],
-  [0.43, 0.16], [0.455, 0.2], [0.47, 0.23], [0.455, 0.24], [0.42, 0.21], [0.405, 0.03], [0.3, -0.06], [0, -0.1]];
+// the dish (r, y) about its rim's middle: boss, flat underside with two steps, the upright rim, its lip, the inside
+const DISH = [[0, -0.115], [0.05, -0.112], [0.085, -0.095], [0.1, -0.082], [0.2, -0.078], [0.21, -0.068], [0.31, -0.06], [0.345, -0.04], [0.36, -0.012], [0.362, 0.045], [0.378, 0.055], [0.386, 0.066], [0.37, 0.07], [0.35, 0.05], [0.33, -0.02], [0, -0.05]];
 
 export function build(ctx = {}, at = LAMPS) {
   const g = new Group(); g.name = 'lamps';
-  const brass = new MeshStandardMaterial({ color: 0xa8823f, metalness: 0.55, roughness: 0.42 });
+  const copper = new MeshStandardMaterial({ color: 0x8a5232, metalness: 0.62, roughness: 0.46 });
   const glow = new MeshBasicMaterial({ color: 0xffd9a0 });
-  const bowlG = new LatheGeometry(BOWL.map(([r, y]) => new Vector2(r, y)), 28);
-  const parts = [], glass = [], o = new Object3D();
-  const piece = (geo, arr, f) => { o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1); f(o); o.updateMatrix(); arr.push(geo.clone().applyMatrix4(o.matrix)); };
-  for (const p of at) {
-    const top = Math.abs(p.z) > 3 ? 6.55 : 7.0, ringY = p.y + 1.05;
-    piece(bowlG, parts, (o) => o.position.copy(p));
-    piece(new TorusGeometry(0.44, 0.012, 6, 28), parts, (o) => { o.position.set(p.x, p.y + 0.09, p.z); o.rotation.x = Math.PI / 2; });   // a moulding round the band
-    piece(new TorusGeometry(0.045, 0.01, 6, 14), parts, (o) => { o.position.set(p.x, ringY, p.z); o.rotation.x = Math.PI / 2; });
-    for (let k = 0; k < 3; k++) {   // rods from the rim to the ring
-      const a = k / 3 * Math.PI * 2 + 0.3, from = new Vector3(p.x + Math.cos(a) * 0.45, p.y + 0.22, p.z + Math.sin(a) * 0.45), to = new Vector3(p.x, ringY, p.z);
-      const dir = to.clone().sub(from), L = dir.length();
-      piece(new CylinderGeometry(0.007, 0.007, L, 5), parts, (o) => { o.position.copy(from).add(to).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), dir.normalize()); });
-    }
-    piece(new CylinderGeometry(0.011, 0.011, top - ringY, 6), parts, (o) => o.position.set(p.x, (top + ringY) / 2, p.z));
-    piece(new CylinderGeometry(0.06, 0.08, 0.06, 12), parts, (o) => o.position.set(p.x, top, p.z));   // the rose at the vault
-    piece(new CircleGeometry(0.39, 24), glass, (o) => { o.position.set(p.x, p.y + 0.025, p.z); o.rotation.x = Math.PI / 2; });   // the opal glass, seen from below
-    piece(new CylinderGeometry(0.433, 0.433, 0.09, 28, 1, true), glass, (o) => o.position.set(p.x, p.y + 0.1, p.z));   // light through the pierced band
-    piece(new CircleGeometry(0.4, 24), glass, (o) => { o.position.set(p.x, p.y + 0.03, p.z); o.rotation.x = -Math.PI / 2; });
+  const top = HALL.CROWN_S - LAMP_Y - 0.02, parts = [new LatheGeometry(DISH.map(([r, y]) => new Vector2(r, y)), 40)], glass = [];
+  for (const y of [-0.006, 0.04]) parts.push(new TorusGeometry(0.364, 0.006, 5, 40).rotateX(Math.PI / 2).translate(0, y, 0));
+  for (const [r, n, s] of [[0.155, 18, 0.0085], [0.262, 30, 0.0085]]) for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; parts.push(new SphereGeometry(s, 5, 4).translate(Math.cos(a) * r, r < 0.2 ? -0.08 : -0.066, Math.sin(a) * r)); }
+  for (let k = 0; k < 4; k++) {
+    const a = k / 4 * Math.PI * 2 + 0.4, from = new Vector3(Math.cos(a) * 0.36, 0.06, Math.sin(a) * 0.36), to = new Vector3(Math.cos(a) * 0.02, top, Math.sin(a) * 0.02), L = from.distanceTo(to);
+    const m = new Matrix4().lookAt(to, from, new Vector3(1, 0, 0)); parts.push(new CylinderGeometry(0.0042, 0.0042, L, 5).rotateX(Math.PI / 2).applyMatrix4(m).translate((from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2));
   }
-  const clean = (list) => list.map((x) => { const y = x.index ? x.toNonIndexed() : x; y.deleteAttribute('uv'); return y; });
-  const lamps = new Mesh(mergeGeometries(clean(parts)), brass), lit = new Mesh(mergeGeometries(clean(glass)), glow);
-  lamps.castShadow = true; lamps.name = 'lamp-brass'; lit.name = 'lamp-glass';
-  g.add(lamps, lit);
-  g.userData = { brass, glow };
-  g.traverse((m) => { if (m.isMesh) m.userData.noCollide = true; });
+  parts.push(new CylinderGeometry(0.03, 0.045, 0.05, 10).translate(0, top, 0));
+  // light: the bulbs' diffuser in the dish (seen only from above), the piercing in the rim as small points
+  glass.push(new CircleGeometry(0.32, 24).rotateX(-Math.PI / 2).translate(0, -0.015, 0));
+  for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2; glass.push(new CircleGeometry(k % 3 ? 0.0055 : 0.011, 6).rotateY(Math.PI / 2 - a).translate(Math.cos(a) * 0.3645, 0.017, Math.sin(a) * 0.3645)); }
+  const one = (list) => mergeGeometries(list.map((x) => { const y = x.index ? x.toNonIndexed() : x; y.deleteAttribute('uv'); return y; }));
+  for (const [geo, mat, name] of [[one(parts), copper, 'lamp-copper'], [one(glass), glow, 'lamp-glass']]) {
+    const im = new InstancedMesh(geo, mat, at.length); at.forEach((p, i) => im.setMatrixAt(i, new Matrix4().makeTranslation(p.x, p.y, p.z)));
+    im.name = name; im.castShadow = mat === copper; im.userData.noCollide = true; g.add(im);
+  }
+  g.userData = { brass: copper, glow };
   return g;
 }

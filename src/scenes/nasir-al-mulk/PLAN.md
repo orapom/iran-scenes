@@ -1,3 +1,6 @@
+> **Superseded (pass 5):** the sizes and the orientation below are run 0's estimates and were wrong; the measured plan is in
+> `layout.js` and `places/nasir-al-mulk/NOTES.md`. Kept for the history of the work.
+
 # Nasir al-Mulk Mosque (مسجد نصیرالملک), Shiraz: plan
 
 Built 1876–1888 (Qajar). The scene is the classic morning view inside the **west prayer hall (shabestan)**: rows of

@@ -1,0 +1,57 @@
+// The front of the Nasir al-Mulk courtyard, shared by its four sides (r14, r17, r20, r22, r23, r38; the elevation in p02):
+// a row of pointed openings between piers; each pier a strip of tile between cut-brick fillets over a carved stone dado,
+// each opening edged in brick, a framed spandrel over it; along the top a cobalt band, then plain brick and a coping.
+// Built in a local frame (u along the front, y up, v into the building; arch.js frameMatrix), as pieces for Parts.
+import { bayGeo, archBandGeo, box, Parts, frameMatrix } from './arch.js';
+import * as brick from './mat/brick.js';
+import * as spandrel from './mat/spandrel.js';
+import * as strip from './mat/strip.js';
+import * as frieze from './mat/frieze.js';
+import * as stone from './mat/stone.js';
+import { SITE } from './layout.js';
+
+export const meta = {
+  id: 'nasir-al-mulk/front', name: { fa: 'نمای رو به حیاط (سازندهٔ مشترک)', en: 'Courtyard front (shared builder)' }, kind: 'building-part',
+  place: 'nasir-al-mulk', made: 'code', size: { w: 12.4, d: 1.35, h: 6.2 }, sources: ['NOTES.md#fronts', 'SOURCES.md r14 r17 r22 r38 p02'], budget: { tris: 3000 },
+};
+export const Y0 = SITE.CY.y;                                  // the court's level
+const DADO = 0.68;                                            // the dado's top (1.03 m over the court)
+
+// one storey: bays [{ u0, u1, a: { w, spring, crown } | null }], from y0 to y1, T thick; the tiled zone from t0 to t1
+export function storey(P, bays, { y0 = Y0, y1, T, t0 = DADO, t1, dado = true, sill = null }) {
+  const mB = brick.build(), mP = spandrel.build(), mT = strip.build(), mS = stone.build();
+  for (const { u0, u1, a: q } of bays) {
+    const uc = (u0 + u1) / 2, a = q && { u: q.u ?? uc, w: q.w, spring: q.spring, crown: q.crown };
+    if (a) {
+      // the wall: its jambs from the floor (or the sill), the arch cut through
+      P.add(mB, bayGeo(u0, u1, y0, y1, T, a));
+      if (sill !== null) P.add(mB, box(a.w, sill - y0, T, a.u, y0, T / 2));
+      P.add(mP, bayGeo(a.u - a.w / 2 - 0.16, a.u + a.w / 2 + 0.16, Math.max(t0, a.spring - 0.25), t1 - 0.12, 0.03, a).translate(0, 0, -0.03));
+      P.add(mB, archBandGeo(a, 0.1, 0.055, y0).translate(0, 0, -0.055));                 // the brick edge of the opening
+      for (const [e, s] of [[u0, 1], [u1, -1]]) {
+        const j = a.u - s * (a.w / 2 + 0.13), w = Math.abs(j - e) - 0.03; if (w < 0.05) continue;
+        P.add(mT, box(w, t1 - t0 - 0.12, 0.035, e + s * (w / 2 + 0.015), t0, -0.0175));
+        P.add(mB, box(0.045, t1 - t0, 0.055, e + s * (w + 0.035), t0, -0.0275));
+        if (dado) P.add(mS, box(Math.abs(j - e) + 0.02, t0 - y0, 0.09, (e + j) / 2, y0, -0.045));
+      }
+    } else { P.add(mB, box(u1 - u0, y1 - y0, T, uc, y0, T / 2)); P.add(mT, box(u1 - u0 - 0.06, t1 - t0 - 0.12, 0.035, uc, t0, -0.0175)); if (dado) P.add(mS, box(u1 - u0, t0 - y0, 0.09, uc, y0, -0.045)); }
+  }
+  const A = bays[0].u0, B = bays[bays.length - 1].u1;
+  P.add(mB, box(B - A, 0.07, 0.06, (A + B) / 2, t1 - 0.1, -0.03));
+}
+// the band and the brick over it, up to the coping at yTop
+export function crownBand(P, u0, u1, y, yTop, T = 0.5) {
+  const c = (u0 + u1) / 2, L = u1 - u0, mB = brick.build();
+  P.add(frieze.build(), box(L, 0.66, 0.05, c, y, -0.025));
+  P.add(mB, box(L, yTop - y - 0.66, T, c, y + 0.66, T / 2), box(L, 0.07, 0.07, c, y + 0.66, -0.035), box(L + 0.06, 0.1, T + 0.24, c, yTop, T / 2 - 0.05));
+}
+// a run of box pilasters or walls placed in the front's frame, then moved to the world
+export function place(P, name, M) { const g = P.build(name); g.children.forEach((m) => m.geometry.applyMatrix4(M)); return g; }
+
+// standalone: three bays of the front
+export function build() {
+  const P = new Parts(), a = { w: 3.2, spring: 2.76, crown: 4.42 };
+  storey(P, [0, 1, 2].map((k) => ({ u0: k * 4.125, u1: (k + 1) * 4.125, a })), { y1: SITE.RANGE_H, T: 1.35, t1: SITE.TILE_TOP });
+  crownBand(P, 0, 12.375, SITE.TILE_TOP, SITE.RANGE_H + 0.35);
+  return place(P, 'front', frameMatrix(0, 0, [0, -1]));
+}

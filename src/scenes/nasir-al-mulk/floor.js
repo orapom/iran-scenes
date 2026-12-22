@@ -8,16 +8,16 @@ import { HALL, WIN, bayX } from './layout.js';
 
 export const meta = {
   id: 'nasir-al-mulk/floor', name: { fa: 'کف کاشی شبستان', en: 'Prayer hall floor' }, kind: 'building-part', place: 'nasir-al-mulk',
-  made: 'code', size: { w: 25.2, d: 12.5, h: 0.12 }, sources: ['SOURCES.md r05 r13'], budget: { tris: 400 },
+  made: 'code', size: { w: 28.7, d: 13, h: 0.12 }, sources: ['SOURCES.md r05 r13'], budget: { tris: 400 },
 };
 export function build(ctx = {}) {
   const U = ctx.U || lightUniforms(), g = new Group(); g.name = 'hall-floor';
-  const floorT = floorTexture(); floorT.repeat.set((2 * HALL.END_X) / 1.2, (HALL.WALL_Y + WIN.y + 0.4) / 1.2);
-  const floor = new Mesh(new PlaneGeometry(2 * HALL.END_X, HALL.WALL_Y + WIN.y + 0.4), glassPatch(new MeshStandardMaterial({ map: floorT, roughness: 0.3 }), U, { key: 'floor', out: false }));
-  floor.rotation.x = -Math.PI / 2; floor.position.z = (HALL.WALL_Y - WIN.y - 0.4) / 2; floor.receiveShadow = true; floor.name = 'floor';
+  const floorT = floorTexture(); floorT.repeat.set((2 * HALL.END_X) / 1.2, (2 * HALL.WALL_Y + 0.8) / 1.2);
+  const floor = new Mesh(new PlaneGeometry(2 * HALL.END_X, 2 * HALL.WALL_Y + 0.8), glassPatch(new MeshStandardMaterial({ map: floorT, roughness: 0.5 }), U, { key: 'floor', out: false }));
+  floor.rotation.x = -Math.PI / 2; floor.position.z = 0; floor.receiveShadow = true; floor.name = 'floor';
   const sills = [], woods = [];
   for (const x of bayX) {
-    sills.push(new BoxGeometry(WIN.recessW, 0.05, WIN.y - HALL.WALL_Y + 0.06).translate(x, 0.025, -(HALL.WALL_Y + WIN.y) / 2));
+    sills.push(new BoxGeometry(WIN.recessW, 0.03, HALL.T_WALL).translate(x, 0.0, -HALL.WALL_Y - HALL.T_WALL / 2));
     woods.push(new BoxGeometry(WIN.w + 0.04, 0.12, 0.1).translate(x, 0.06, -WIN.y + 0.03));
   }
   const sill = new Mesh(mergeGeometries(sills), glassPatch(new MeshStandardMaterial({ color: 0x4a4038, roughness: 0.7 }), U, { key: 'sill' }));

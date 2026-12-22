@@ -1,173 +1,138 @@
-// The orosi windows (how they look, the light they pass) and the glare round them (drawn, refs r03, r05, r10, r12, r14).
+// The orosi windows' glass (how it looks, the light it passes) and the glare round them, drawn after r03, r05, r10, r14
+// and r27. Each window: four door leaves over raised wooden panels, their glass a chain of ten-fold rosettes in small
+// panes (the middle bay: a straight lattice of rectangles, octagons and small crosses); a transom in three lights of
+// curved lozenges; the pointed head in three lights, a great wheel in the middle, smaller wheels round it, red star
+// flowers between them. Glass: cobalt, ruby, green-turquoise, cream, green, amber, in thin cames.
+// Four designs side by side in one atlas (u quarters): three colourings of the side bays, and the middle bay's own.
 import { rng } from "../../../tex.js";
-import { canvas, tex, wrap, flower } from "./canvas.js";
+import { canvas, tex } from "./canvas.js";
 import { WIN } from "../layout.js";
+import { headPts } from "../arch-profile.js";
 
-// ---- the orosi windows (refs r03, r05, r10, r12, r14). In each pointed opening a wooden frame: four door leaves, each
-// a raised wooden panel under a tall glazed panel; a transom of star-lattice panels; and the fanlight in the pointed
-// head. Two designs, side by side in one atlas: [0, 0.5) for six bays (leaves of stacked twelve-point star rosettes,
-// a fan of petal rings round a rosette in the head; leaves of plain coloured panes with a lozenge in each) and [0.5, 1) for the middle bay (leaves of eight-point stars in a
-// square lattice, a great sunburst wheel among interlocking daisies in the head). Glass red, cobalt, yellow, green,
-// clear, turquoise, orange, in thin wooden cames. 200 px/m over the opening (w x crown). Two pictures: `look` (glass
-// colours, brown wood; alpha = inside the arch) and `light` (the colour the sun comes through with: wood and wall black).
+export const DESIGNS = 4;
+export const designOf = (bay) => (bay === 3 ? 3 : bay % 3);   // the design of the window in bay 0..6 (light.js GLASS_FN does the same)
+const TAU = Math.PI * 2;
+const C = { b: '#1b3ccf', r: '#d61f1c', t: '#10a58f', w: '#f5e9b8', g: '#17993a', y: '#f2b41c', p: '#5a2fb8', o: '#ee7a12' };
+// per side design: [rosette A, rosette B] for the leaves, transom colours, head colours
+const SCHEME = [
+  { a: ['w', 'r', 'b', 't'], b: ['b', 'r', 'w', 't'], tr: ['b', 'r', 'w', 't'], hd: { c: ['b', 'w', 'b'], s: ['w', 't'], f: 'r', bg: 'b' } },
+  { a: ['r', 'b', 'w', 'r'], b: ['w', 'b', 't', 'r'], tr: ['r', 'b', 'w', 'b'], hd: { c: ['b', 'w', 't'], s: ['w', 'r'], f: 'b', bg: 't' } },
+  { a: ['y', 'g', 'w', 'b'], b: ['b', 'g', 'y', 'b'], tr: ['t', 'r', 'w', 'g'], hd: { c: ['t', 'r', 'b'], s: ['w', 'b'], f: 'r', bg: 't' } },
+];
+
 export function windowTextures() {
-  const PX = 200, W = Math.round(WIN.w * PX), H = Math.round(WIN.crown * PX);
-  const [cl, gl] = canvas(2 * W, H), [cs, gs] = canvas(2 * W, H);
-  const G = { r: '#d8162c', b: '#1c3bd0', y: '#f7bd00', g: '#18a548', w: '#f2efe2', t: '#22b3dc', o: '#f06c10', p: '#c8307a' };
-  const sp = WIN.w, hh = WIN.crown - WIN.spring, Rr = (hh * hh + sp * sp / 4) / sp, top = Math.asin(hh / Rr);
-  for (const [g, look] of [[gl, true], [gs, false]]) for (let v = 0; v < 2; v++) {
-    const R = rng(21 + v), ox = v * W;
-    const X = (u) => ox + (u + WIN.w / 2) * PX, Y = (h) => H - h * PX;
-    const WOOD = look ? '#2e1a0e' : '#000', CAME = look ? '#24140a' : '#000';
-    g.save();
-    g.beginPath(); g.moveTo(X(-sp / 2), H); g.lineTo(X(-sp / 2), Y(WIN.spring));
-    for (let i = 1; i <= 32; i++) { const t = top * i / 32; g.lineTo(X(-sp / 2 + Rr - Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-    for (let i = 31; i >= 0; i--) { const t = top * i / 32; g.lineTo(X(sp / 2 - Rr + Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-    g.lineTo(X(sp / 2), H); g.closePath(); g.clip();
-    g.fillStyle = WOOD; g.fillRect(ox, 0, W, H);
-    const poly = (pts, c) => { g.beginPath(); pts.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.fillStyle = c; g.fill(); g.strokeStyle = CAME; g.lineWidth = 1.6; g.stroke(); };
-    const disc = (x, y, r, c) => { g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fillStyle = c; g.fill(); g.strokeStyle = CAME; g.lineWidth = 1.6; g.stroke(); };
+  const PX = 180, W = Math.round(WIN.w * PX), H = Math.round(WIN.crown * PX);
+  const [cl, gl] = canvas(DESIGNS * W, H), [cs, gs] = canvas(DESIGNS * W, H);
+  const HEAD = headPts(WIN.w, WIN.spring, WIN.crown, 32);
+  for (const [g, look] of [[gl, true], [gs, false]]) for (let v = 0; v < DESIGNS; v++) {
+    const R = rng(21 + v), ox = v * W, WOOD = look ? '#4a2713' : '#000', CAME = look ? '#1a0e06' : '#000', cw = look ? 1.5 : 1.1;
+    const X = (u) => ox + (u + WIN.w / 2) * PX, Y = (h) => H - h * PX, S = PX;
+    const col = (k) => { const c = C[k]; if (!look) return c; const q = 0.88 + R() * 0.2, n = parseInt(c.slice(1), 16); return `rgb(${Math.min(255, (n >> 16) * q) | 0},${Math.min(255, (n >> 8 & 255) * q) | 0},${Math.min(255, (n & 255) * q) | 0})`; };
+    const outline = () => { g.beginPath(); g.moveTo(X(-WIN.w / 2), H); for (const [u, h] of HEAD) g.lineTo(X(u), Y(h)); g.lineTo(X(WIN.w / 2), H); g.closePath(); };
+    g.save(); outline(); g.clip(); g.fillStyle = WOOD; g.fillRect(ox, 0, W, H);
+    g.lineJoin = 'round';
+    const poly = (p, k) => { g.beginPath(); for (const [x, y] of p) g.lineTo(x, y); g.closePath(); g.fillStyle = col(k); g.fill(); g.strokeStyle = CAME; g.lineWidth = cw; g.stroke(); };
+    const rect = (x0, y0, x1, y1, k) => poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], k);
     const box = (x0, y0, x1, y1) => { g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); };
-    // a rosette: a ring of kite petals round an n-point star, a disc in the middle (r10's leaves, r03's head)
-    const rosette = (x, y, r, n, c) => {
-      disc(x, y, r, c[0]);
-      for (let k = 0; k < n; k++) { const a = k / n * 6.2832, d = Math.PI / n; poly([[x + Math.cos(a - d) * r * 0.62, y + Math.sin(a - d) * r * 0.62], [x + Math.cos(a) * r * 0.98, y + Math.sin(a) * r * 0.98], [x + Math.cos(a + d) * r * 0.62, y + Math.sin(a + d) * r * 0.62], [x + Math.cos(a) * r * 0.5, y + Math.sin(a) * r * 0.5]], k % 2 ? c[1] : c[2]); }
-      const st = []; for (let k = 0; k < 2 * n; k++) { const a = k / (2 * n) * 6.2832, rr = k % 2 ? r * 0.3 : r * 0.5; st.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); } poly(st, c[3]);
-      disc(x, y, r * 0.16, c[4]);
+    const P = (x, y, r, a) => [x + Math.cos(a) * r, y + Math.sin(a) * r];
+    // a ring of n wedges from radius r0 to r1, colours in turn
+    const wedges = (x, y, r0, r1, n, ks, rot = 0, round = 0) => { for (let i = 0; i < n; i++) { const a0 = rot + i / n * TAU, a1 = rot + (i + 1) / n * TAU, am = (a0 + a1) / 2; const p = [P(x, y, r0, a0), P(x, y, r1, a0)]; if (round) p.push(P(x, y, r1 * (1 + round), am - 0.3 * (a1 - a0) / 2), P(x, y, r1 * (1 + round), am + 0.3 * (a1 - a0) / 2)); else p.push(P(x, y, r1 * 1.004, am)); p.push(P(x, y, r1, a1), P(x, y, r0, a1)); poly(p, ks[i % ks.length]); } };
+    // a ten-fold rosette (r10): ten wedges, ten petals round them, ten small pentagons outside, pointed gaps between
+    const rosette = (x, y, r, [c0, c1, c2]) => {
+      const n = 10, d = Math.PI / n;
+      for (let i = 0; i < n; i++) { const a = i / n * TAU; poly([P(x, y, r * 0.8, a - d), P(x, y, r * 1.02, a - d * 0.42), P(x, y, r * 1.02, a + d * 0.42), P(x, y, r * 0.8, a + d), P(x, y, r * 0.66, a)], c1); }
+      for (let i = 0; i < n; i++) { const a = i / n * TAU; poly([P(x, y, r * 0.44, a - d), P(x, y, r * 0.6, a - d * 1.0), P(x, y, r * 0.8, a), P(x, y, r * 0.6, a + d), P(x, y, r * 0.44, a + d)], c2); }
+      wedges(x, y, 0, r * 0.46, n, [c0], d);
     };
-    const daisy = (x, y, r, n, c) => {
-      disc(x, y, r, c[0]);
-      for (let k = 0; k < n; k++) { const a = k / n * 6.2832; g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.58, y + Math.sin(a) * r * 0.58, r * 0.38, r * 0.15, a, 0, 6.2832); g.fillStyle = c[1]; g.fill(); g.strokeStyle = CAME; g.lineWidth = 1.2; g.stroke(); }
-      disc(x, y, r * 0.22, c[2]);
-    };
-    // ---- door leaves (0.06 m frame either side; four leaves)
-    const L0 = -WIN.w / 2 + 0.06, LW = (WIN.w - 0.12) / 4;
+
+    // ---- the door leaves
+    const m = 0.075, LW = (WIN.w - 2 * m) / 4, L0 = -WIN.w / 2 + m;
     for (let l = 0; l < 4; l++) {
-      const a = X(L0 + l * LW + 0.05), b = X(L0 + (l + 1) * LW - 0.05), y0 = Y(2.36), y1 = Y(0.66), w = b - a;
-      if (look) {   // the raised wooden panel under the glass
-        g.fillStyle = '#3a2213'; g.fillRect(a, Y(0.56), w, Y(0.12) - Y(0.56)); g.strokeStyle = '#1c0f07'; g.lineWidth = 3; g.strokeRect(a + 8, Y(0.5), w - 16, Y(0.18) - Y(0.5));
-        g.fillStyle = '#c9a46a'; g.fillRect(a + w / 2 - 3, Y(1.12), 6, 18);   // a brass handle
+      const a = X(L0 + l * LW), b = X(L0 + (l + 1) * LW), w = b - a;
+      if (look) {
+        g.fillStyle = '#6b3a1c'; g.fillRect(a + 2, Y(1.98), w - 4, Y(0.05) - Y(1.98));
+        for (let k = 0; k < 60; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '40,18,6' : '150,92,50'},0.16)`; g.fillRect(a + R() * w, Y(1.98), 1 + R() * 2, Y(0.05) - Y(1.98)); }
+        g.strokeStyle = '#31190a'; g.lineWidth = 3; g.strokeRect(a + w * 0.18, Y(0.5), w * 0.64, Y(0.14) - Y(0.5)); g.strokeStyle = 'rgba(190,130,80,0.6)'; g.lineWidth = 1.5; g.strokeRect(a + w * 0.18 + 5, Y(0.5) + 5, w * 0.64 - 10, Y(0.14) - Y(0.5) - 10);
       }
-      box(a, y0, b, y1);
-      if (v === 0) {
-        // plain coloured panes in a wooden grid (r05, r14): two across, tall rows, each pane one colour with a lozenge of
-        // another set in it; the colours run red, blue, yellow, green, with clear and turquoise between
-        const cols = 2, ph = (w / cols) * 1.35, rows = Math.ceil((y1 - y0) / ph);
-        const PAL = [[G.r, G.b], [G.b, G.r], [G.y, G.g], [G.g, G.r], [G.w, G.b], [G.t, G.y], [G.r, G.y], [G.b, G.y]];
-        for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-          const x0 = a + i * w / cols, x1 = x0 + w / cols, ya = y0 + j * ph, yb = ya + ph, [c1, c2] = PAL[(i * 3 + j * 5 + l * 2) % PAL.length];
-          poly([[x0, ya], [x1, ya], [x1, yb], [x0, yb]], c1);
-          const mx = (x0 + x1) / 2, my = (ya + yb) / 2, hx = (x1 - x0) * 0.32, hy = ph * 0.34;
-          poly([[mx, my - hy], [mx + hx, my], [mx, my + hy], [mx - hx, my]], c2);
-          g.strokeStyle = CAME; g.lineWidth = 5; g.strokeRect(x0, ya, x1 - x0, ph);
-        }
-      } else {
-        // eight-point stars in a square lattice with crosses between (r14's middle bay)
-        const s = w / 2;
-        for (let i = 0; i < 2; i++) for (let j = 0; j < Math.ceil((y1 - y0) / s) + 1; j++) {
-          const x = a + (i + 0.5) * s, y = y0 + (j + 0.5) * s;
-          poly([[x - s / 2, y - s / 2], [x + s / 2, y - s / 2], [x + s / 2, y + s / 2], [x - s / 2, y + s / 2]], [G.t, G.w, G.y][(i + j + l) % 3]);
-          const st = []; for (let k = 0; k < 16; k++) { const aa = k * Math.PI / 8 + Math.PI / 8, r2 = k % 2 ? s * 0.26 : s * 0.46; st.push([x + Math.cos(aa) * r2, y + Math.sin(aa) * r2]); }
-          poly(st, [G.r, G.b, G.g, G.r][(i + j * 2 + l) % 4]); disc(x, y, s * 0.13, G.y);
+      const gw = w * 0.66, x0 = a + (w - gw) / 2, x1 = x0 + gw, y0 = Y(1.9), y1 = Y(0.6), mx = (x0 + x1) / 2, hh = y1 - y0;
+      box(x0, y0, x1, y1);
+      if (v < 3) {
+        const sc = SCHEME[v], n = 3, st = hh / n, r = gw * 0.5;
+        const bg = sc.a[3]; g.fillStyle = col(bg); g.fillRect(x0, y0, gw, hh);
+        // the rosettes in a chain, half rosettes cut by the panel's edges between them
+        for (let j = 0; j <= n; j++) for (const s of [-1, 1]) wedges(mx + s * gw / 2, y0 + j * st, 0, r * 0.3, 10, [sc.b[1]], 0);
+        for (let j = 0; j < n; j++) rosette(mx, y0 + (j + 0.5) * st, r * 0.97, (j + l) % 2 ? sc.b : sc.a);
+      } else {   // the middle bay (r14, r27): a border of small rectangles round a lattice of octagons, squares and crosses
+        const out = l === 0 || l === 3, B = out ? 'g' : 'p', F = out ? 'w' : 'b', q = gw / 6;
+        rect(x0, y0, x1, y1, F);
+        for (let j = 0; j < 12; j++) for (const s of [0, 1]) rect(s ? x1 - q * 0.8 : x0, y0 + j * hh / 12, s ? x1 : x0 + q * 0.8, y0 + (j + 1) * hh / 12, j % 3 === 1 ? 'y' : B);
+        for (let i = 0; i < 4; i++) { rect(x0 + q * 0.8 + i * (gw - 1.6 * q) / 4, y0, x0 + q * 0.8 + (i + 1) * (gw - 1.6 * q) / 4, y0 + q * 0.7, i % 2 ? 'y' : B); rect(x0 + q * 0.8 + i * (gw - 1.6 * q) / 4, y1 - q * 0.7, x0 + q * 0.8 + (i + 1) * (gw - 1.6 * q) / 4, y1, i % 2 ? B : 'y'); }
+        for (let j = 0; j < 3; j++) {
+          const cy = y0 + (j + 0.5) * hh / 3, e = q * 1.55, o = e * 0.45;
+          poly([[mx - o, cy - e], [mx + o, cy - e], [mx + e, cy - o], [mx + e, cy + o], [mx + o, cy + e], [mx - o, cy + e], [mx - e, cy + o], [mx - e, cy - o]], j === 1 ? 'r' : out ? 'y' : 'w');
+          rect(mx - e * 0.5, cy - e * 0.5, mx + e * 0.5, cy + e * 0.5, j === 1 ? 'w' : 'r'); poly([[mx, cy - e * 0.4], [mx + e * 0.4, cy], [mx, cy + e * 0.4], [mx - e * 0.4, cy]], out ? 'g' : 'b');
+          if (j < 2) { const yy = y0 + (j + 1) * hh / 3; rect(mx - q * 1.5, yy - q * 0.28, mx + q * 1.5, yy + q * 0.28, B); rect(mx - q * 0.3, yy - q * 0.8, mx + q * 0.3, yy + q * 0.8, 'y'); }
         }
       }
       g.restore();
-      g.strokeStyle = WOOD; g.lineWidth = 9; g.strokeRect(a, y0, w, y1 - y0);
+      g.strokeStyle = look ? '#2c1608' : '#000'; g.lineWidth = 5; g.strokeRect(x0, y0, gw, hh);
+      if (look && (l === 1 || l === 2)) { g.fillStyle = '#b98a4a'; g.fillRect(l === 1 ? b - 9 : a + 5, Y(1.1), 4, 12); }
     }
-    // stiles between the leaves, rails
-    g.fillStyle = WOOD; for (let l = 0; l <= 4; l++) g.fillRect(X(L0 + l * LW) - 9, Y(2.5), 18, Y(0) - Y(2.5));
-    g.fillRect(ox, Y(2.48), W, 26); g.fillRect(ox, Y(WIN.spring + 0.04), W, 18);
-    // ---- transom (2.48 to the springing): four star-lattice panels over the leaves
-    for (let l = 0; l < 4; l++) {
-      const a = X(L0 + l * LW + 0.04), b = X(L0 + (l + 1) * LW - 0.04), y0 = Y(WIN.spring - 0.02), y1 = Y(2.5), s = (y1 - y0);
-      box(a, y0, b, y1);
-      poly([[a, y0], [b, y0], [b, y1], [a, y1]], v ? G.w : G.t);
-      const s2 = s / 2;
-      for (let jj = 0; jj < 2; jj++) for (let i = -1; i < (b - a) / s2 + 1; i++) {
-        const x = a + (i + 0.5 + (jj % 2) * 0.5) * s2, y = y0 + (jj + 0.5) * s2;
-        const st = []; for (let k = 0; k < 16; k++) { const aa = k * Math.PI / 8, r2 = k % 2 ? s2 * 0.25 : s2 * 0.5; st.push([x + Math.cos(aa) * r2, y + Math.sin(aa) * r2]); }
-        poly(st, [G.b, G.r, G.y, G.g, G.w][(i + jj * 2 + l + v) % 5]); disc(x, y, s2 * 0.13, v ? G.y : G.w);
+    g.fillStyle = look ? '#3a1d0c' : '#000'; for (let l = 0; l <= 4; l++) g.fillRect(X(L0 + l * LW) - 3, Y(1.98), 6, Y(0) - Y(1.98));
+
+    // ---- the transom, 2.08 to 2.5 m, in three lights: curved lozenges in lozenge-shaped groups of one colour (r03)
+    const mu = LW, lights = [[-WIN.w / 2 + m, -mu - 0.03], [-mu + 0.03, mu - 0.03], [mu + 0.03, WIN.w / 2 - m]];
+    const T = v < 3 ? SCHEME[v].tr : ['w', 'o', 'w', 'y'];
+    for (const [u0, u1] of lights) {
+      const x0 = X(u0), x1 = X(u1), y0 = Y(2.5), y1 = Y(2.08), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, s = (y1 - y0) / 4.4;
+      box(x0, y0, x1, y1); g.fillStyle = col(T[3]); g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      for (let i = -22; i <= 22; i++) for (let j = -7; j <= 7; j++) {
+        if ((i + j) & 1) continue; const x = cx + i * s / 2 * 1.02, y = cy + j * s / 2; if (x < x0 - s || x > x1 + s) continue;
+        const M = 8, ii = ((i + 4) % M + M) % M - 4, d = Math.abs(ii) + Math.abs(j), k = d <= 3 ? (Math.floor((i + 4) / M) % 2 ? T[1] : T[0]) : T[2];
+        const h = s * 0.5; g.beginPath(); g.moveTo(x, y - h);
+        for (const [ax, ay, bx, by] of [[0.18, -0.62, 1, 0], [0.18, 0.62, 0, 1], [-0.18, 0.62, -1, 0], [-0.18, -0.62, 0, -1]]) g.bezierCurveTo(x + ax * h * 2.2, y + ay * h, x + (ax + bx) * h * 0.72, y + (ay + by) * h * 0.55, x + bx * h * 1.02, y + by * h);
+        g.closePath(); g.fillStyle = col(k); g.fill(); g.strokeStyle = CAME; g.lineWidth = cw; g.stroke();
       }
-      g.restore(); g.strokeStyle = WOOD; g.lineWidth = 7; g.strokeRect(a, y0, b - a, y1 - y0);
+      g.restore();
     }
-    // ---- the fanlight in the head
-    const cx = X(0), cy = Y(WIN.spring);
-    box(ox, 0, ox + W, Y(WIN.spring + 0.05));
-    g.fillStyle = G.t; g.fillRect(ox, 0, W, Y(WIN.spring));
-    if (v === 0) {
-      // interlocking daisies over the whole head, then rings of petals fanning from a rosette at the bottom middle
-      const r = 0.13 * PX;
-      for (let i = -6; i <= 6; i++) for (let j = 0; j < 8; j++) {
-        const x = cx + (i + (j % 2) * 0.5) * r * 1.9, y = cy - j * r * 1.65;
-        daisy(x, y, r, 10, [[G.b, G.g, G.r][(i + j + 9) % 3], (i + j) % 2 ? G.w : G.y, G.r]);
-      }
-      const rings = [[0.78, 30, G.y, G.w], [0.62, 26, G.r, G.o], [0.48, 22, G.g, G.t], [0.34, 16, G.b, G.w], [0.2, 10, G.y, G.r]];
-      for (const [rad, n, c1, c2] of rings) {
-        disc(cx, cy, rad * PX, G.b);
-        for (let k = 0; k < n; k++) {
-          const a0 = Math.PI + k / n * Math.PI, a1 = Math.PI + (k + 1) / n * Math.PI, am = (a0 + a1) / 2, r0 = rad * PX * 0.72;
-          poly([[cx + Math.cos(a0) * r0, cy + Math.sin(a0) * r0], [cx + Math.cos(am - 0.02) * rad * PX * 0.98, cy + Math.sin(am - 0.02) * rad * PX * 0.98], [cx + Math.cos(am + 0.02) * rad * PX * 0.98, cy + Math.sin(am + 0.02) * rad * PX * 0.98], [cx + Math.cos(a1) * r0, cy + Math.sin(a1) * r0]], k % 2 ? c2 : c1);
-        }
-      }
-      rosette(cx, cy, 0.12 * PX, 8, [G.r, G.y, G.w, G.b, G.y]);
-    } else {
-      // interlocking daisies and red four-point stars between them, a great sunburst wheel in the middle (r10)
-      const r = 0.12 * PX;
-      for (let i = -7; i <= 7; i++) for (let j = 0; j < 8; j++) {
-        const x = cx + i * r * 2, y = cy - (j + 0.5) * r * 2;
-        daisy(x, y, r, 8, [G.b, (i + j) % 2 ? G.w : G.y, G.r]);
-        poly([[x + r, y - r - 9], [x + r + 9, y - r], [x + r, y - r + 9], [x + r - 9, y - r]], G.r);
-      }
-      const wy = Y(3.62), wr = 0.38 * PX;
-      disc(cx, wy, wr, G.t);
-      for (let k = 0; k < 24; k++) { const a = k / 24 * 6.2832, d = Math.PI / 24; poly([[cx + Math.cos(a - d) * wr * 0.3, wy + Math.sin(a - d) * wr * 0.3], [cx + Math.cos(a) * wr * 0.97, wy + Math.sin(a) * wr * 0.97], [cx + Math.cos(a + d) * wr * 0.3, wy + Math.sin(a + d) * wr * 0.3]], k % 2 ? G.b : G.w); }
-      rosette(cx, wy, wr * 0.38, 12, [G.y, G.r, G.o, G.b, G.w]);
-      // wooden spokes dividing the head into five sectors
-      g.strokeStyle = WOOD; g.lineWidth = 8;
-      for (let k = 1; k < 5; k++) { const a = Math.PI + k / 5 * Math.PI; g.beginPath(); g.moveTo(cx + Math.cos(a) * wr, wy + Math.sin(a) * wr * 0.2 + 0); g.lineTo(cx + Math.cos(a) * 2 * PX, cy + Math.sin(a) * 2 * PX); g.stroke(); }
-      g.beginPath(); g.arc(cx, wy, wr, 0, 6.2832); g.stroke();
-    }
+
+    // ---- the head: wheels and star flowers, two mullions
+    const sy = Y(2.6), hx = X(0), hy = Y(2.6 + 0.62), D = 0.87 * S;
+    box(ox, 0, ox + W, sy);
+    const h = v < 3 ? SCHEME[v].hd : { c: ['r', 'w', 'r'], s: ['r', 'w'], f: 'g', bg: 't' };
+    g.fillStyle = col(h.bg); g.fillRect(ox, 0, W, sy);
+    // the ground between the wheels in small panes
+    g.strokeStyle = CAME; g.lineWidth = cw; for (let i = 0; i < 48; i++) { const a = i / 48 * TAU; g.beginPath(); g.moveTo(...P(hx, hy, 0.4 * S, a)); g.lineTo(...P(hx, hy, 2 * S, a)); g.stroke(); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, [x, y] = P(hx, hy, 0.76 * S, a); wedges(x, y, 0.09 * S, 0.24 * S, 10, [v < 3 ? 'w' : 'y'], 0); wedges(x, y, 0, 0.19 * S, 10, [h.f], 0.1); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, [x, y] = P(hx, hy, 1.42 * S, a); wedges(x, y, 0, 0.3 * S, 12, [h.f], 0); }
+    const sat = (x, y) => { wedges(x, y, 0.2 * S, 0.37 * S, 20, [h.s[1]], 0, 0.02); wedges(x, y, 0.045 * S, 0.21 * S, 12, [h.s[0]], 0, 0.04); g.beginPath(); g.arc(x, y, 0.045 * S, 0, TAU); g.fillStyle = col(h.f); g.fill(); g.stroke(); };
+    for (let i = 0; i < 6; i++) sat(...P(hx, hy, D, Math.PI / 6 + i / 6 * TAU));
+    for (const s of [-1, 1]) sat(hx + s * 1.5 * S, hy);
+    wedges(hx, hy, 0.36 * S, 0.5 * S, 24, [h.c[1]], 0, 0.02); wedges(hx, hy, 0.17 * S, 0.37 * S, 24, [h.c[0], v < 3 ? h.c[0] : 'y'], 0, 0.02);
+    wedges(hx, hy, 0, 0.18 * S, 12, [h.c[2], v < 3 ? 'w' : 'y'], 0);
     g.restore();
-    // ---- the outer frame of the opening, a thick wooden lining, and old glass's unevenness
-    g.strokeStyle = WOOD; g.lineWidth = 22;
-    g.beginPath(); g.moveTo(X(-sp / 2), H); g.lineTo(X(-sp / 2), Y(WIN.spring));
-    for (let i = 1; i <= 32; i++) { const t = top * i / 32; g.lineTo(X(-sp / 2 + Rr - Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-    for (let i = 31; i >= 0; i--) { const t = top * i / 32; g.lineTo(X(sp / 2 - Rr + Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-    g.lineTo(X(sp / 2), H); g.stroke();
-    g.fillStyle = WOOD; g.fillRect(ox, Y(0.12), W, Y(0) - Y(0.12));
-    if (look) for (let k = 0; k < 4000; k++) { g.fillStyle = `rgba(255,255,255,${R() * 0.1})`; g.fillRect(ox + R() * W, R() * H, 2, 2); }
+    g.fillStyle = WOOD; for (const s of [-1, 1]) g.fillRect(X(s * mu) - 0.03 * S, 0, 0.06 * S, Y(2.05));
+    if (look) { g.fillStyle = 'rgba(200,140,90,0.35)'; for (const y of [1.99, 2.52]) g.fillRect(ox, Y(y + 0.05), W, 2); }
+    // the thick wooden lining, and the old glass's unevenness
+    g.strokeStyle = WOOD; g.lineWidth = 2 * m * S; outline(); g.stroke();
+    g.fillStyle = WOOD; g.fillRect(ox, Y(0.06), W, 0.06 * S);
+    if (look) for (let k = 0; k < 2500; k++) { g.fillStyle = `rgba(255,255,255,${R() * 0.1})`; g.fillRect(ox + R() * W, R() * H, 2, 2); }
     g.restore();
   }
-  // outside the arch: transparent in `look`
   return { look: tex(cl, true, false), light: tex(cs, true, false) };
 }
 
-// ---- the glare round a window: its pointed-arch outline, white, blurred wide, fading out at the plane's edges
-// (the plane is 4.6 x 6.6 m, the window's foot 0.85 m above its bottom edge)
+// ---- the glare round a window: its outline, white, blurred wide, nothing at the plane's edges and nothing over the
+// glass itself (the plane is 4.6 x 6 m, the window's foot 0.85 m above its bottom edge)
 export function haloTexture() {
-  const PX = 40, W = Math.round(4.6 * PX), H = Math.round(6.6 * PX), [c, g] = canvas(W, H);
-  const sp = WIN.w, hh = WIN.crown - WIN.spring, Rr = (hh * hh + sp * sp / 4) / sp, top = Math.asin(hh / Rr);
+  const PX = 40, W = Math.round(4.6 * PX), H = Math.round(6 * PX), [c, g] = canvas(W, H), HEAD = headPts(WIN.w, WIN.spring, WIN.crown, 24);
   const X = (u) => W / 2 + u * PX, Y = (h) => H - (h + 0.85) * PX;
-  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-  g.filter = 'blur(22px)'; g.fillStyle = '#fff';
-  g.beginPath(); g.moveTo(X(-sp / 2), Y(0)); g.lineTo(X(-sp / 2), Y(WIN.spring));
-  for (let i = 1; i <= 24; i++) { const t = top * i / 24; g.lineTo(X(-sp / 2 + Rr - Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-  for (let i = 23; i >= 0; i--) { const t = top * i / 24; g.lineTo(X(sp / 2 - Rr + Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-  g.lineTo(X(sp / 2), Y(0)); g.closePath(); g.fill();
-  g.filter = 'none';
-  // a fainter, wider glow round it, and nothing at the plane's edges
-  const rg = g.createRadialGradient(W / 2, Y(2.2), 10, W / 2, Y(2.2), W * 0.55);
-  rg.addColorStop(0, 'rgba(255,255,255,0.35)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
-  g.globalCompositeOperation = 'lighter'; g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  const outline = () => { g.beginPath(); g.moveTo(X(-WIN.w / 2), Y(0)); for (const [u, h] of HEAD) g.lineTo(X(u), Y(h)); g.lineTo(X(WIN.w / 2), Y(0)); g.closePath(); };
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.filter = 'blur(16px)'; g.fillStyle = '#fff'; outline(); g.fill(); g.filter = 'none';
   g.globalCompositeOperation = 'destination-in';
   const eg = g.createLinearGradient(0, 0, W, 0); eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(0.15, '#000'); eg.addColorStop(0.85, '#000'); eg.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = eg; g.fillRect(0, 0, W, H);
-  // the glow sits in front of the glass: take it off the window itself (a little blurred), so the glass keeps its colours
-  g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(6px)'; g.fillStyle = 'rgba(0,0,0,0.92)';
-  g.beginPath(); g.moveTo(X(-sp / 2), Y(0)); g.lineTo(X(-sp / 2), Y(WIN.spring));
-  for (let i = 1; i <= 24; i++) { const t = top * i / 24; g.lineTo(X(-sp / 2 + Rr - Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-  for (let i = 23; i >= 0; i--) { const t = top * i / 24; g.lineTo(X(sp / 2 - Rr + Rr * Math.cos(t)), Y(WIN.spring + Rr * Math.sin(t))); }
-  g.lineTo(X(sp / 2), Y(0)); g.closePath(); g.fill();
+  g.globalCompositeOperation = 'destination-out'; g.filter = 'blur(6px)'; g.fillStyle = 'rgba(0,0,0,0.92)'; outline(); g.fill();
   g.filter = 'none'; g.globalCompositeOperation = 'source-over';
   return tex(c, true, false);
 }

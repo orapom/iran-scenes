@@ -3,8 +3,8 @@
 - **Persian / English:** «مسجد نصیرالملک» / Nasir al-Mulk Mosque  (as in `src/places.js`)
 - **Province / country:** فارس / Fars, Iran; city of Shiraz (شیراز)
 - **Scene:** `src/scenes/nasir-al-mulk.js`, parts in `src/scenes/nasir-al-mulk/`
-- **Live:** https://orapom.github.io/iran-scenes/nasir-al-mulk/ (once published)
-- **State:** in progress (run 0, passes 1–3 done; the whole mosque roughed in and walkable; not committed yet)
+- **Live:** https://orapom.github.io/iran-scenes/nasir-al-mulk/ 
+- **State:** in progress (run 0, passes 1–5; the ground floor on its measured plan, walkable; upper floor, stairs and side rooms missing)
 
 ## What it is
 The Nasir al-Mulk Mosque is a Qajar mosque in the old Gowd-e Arabān quarter of Shiraz, built from 1876 to 1888. It is
@@ -20,53 +20,53 @@ green across the rugs and up the columns. It is still a working mosque.
 هنوز محل نماز است.
 
 ## The viewpoint and why
-Inside the west prayer hall, in the west side aisle two bays from the south end, eye at 1.55 m, looking east-north-east
-across both rows of columns to the window wall (`CAM` in `nasir-al-mulk.js`). It is the classic morning view of the
-place (r05, r06, r07): the columns, the tiled vaults, the glowing windows and the coloured pools on the rugs in one
-frame. On a phone (tall screen) the camera stands at the south end of the east aisle and looks down it, the windows on
-the left and the colonnade receding on the right, as in r11.
+Inside the west prayer hall, in the west aisle near its north end, eye at 1.55 m, looking across both rows of columns to the
+window wall and on to the tiled qibla wall (`CAM` in `nasir-al-mulk.js`). It is the classic morning view of the place (r04,
+r07, r10, r11): columns, vaults, glowing windows and coloured pools in one frame. On a phone the camera stands in the middle
+aisle and faces one whole window, a column beside it and the pools on the rugs in front (r10).
 
 ## How it is built
-Every part is its own file in `src/scenes/nasir-al-mulk/` with `meta` and a standalone `build(ctx)`; the scene file
-`src/scenes/nasir-al-mulk.js` places them, sets the light and returns `explore`.
+Every part is its own file in `src/scenes/nasir-al-mulk/` with `meta` and a standalone `build(ctx)`; the scene file places
+them, sets the light and returns `explore`. The plan's numbers are in `layout.js` (+x the qibla, -z the court).
 
 | Part | File(s) | How |
 |---|---|---|
-| plan numbers | `layout.js` | hall bays, aisles, walls, windows; `SITE` (courtyard, pool, iwans, east wing, entrance) |
-| column | `columns.js`; `sculta/gen-column.mjs` → `column.sculta` → `column-mesh.js` | sculta: twisted 12-ridge shaft, foot tongues, necking teeth, palmette capital, carved impost; instanced 12 times |
-| hall shell | `hall.js`; `sculta/gen-hall.mjs` → `hall.sculta` → `hall-mesh.js` | sculta: walls with window recesses, niches; vault mass cut by the arch tunnels and a sail dome per bay (pass 3: the side-aisle domes no longer overlap the middle row) |
-| hall floor, rugs | `floor.js`, `rugs.js` | tiles; rugs with a pile shader (knot noise, sheen) and per-rug size and tint |
-| orosi windows | `windows.js` | glass inside and out; the middle bay's lower leaves open (you can walk through), the six others shut |
-| light | `light.js` | the coloured sun through the glass (`GLASS_FN`, `glassPatch`), the bounce map, lamp term, outdoor branch (sky, sun, floodlights by night) |
-| beams, lamps | `beams.js`, `lamps.js` | sun shafts as additive sheets; deep brass bowl lamps on rods with an opal disc and a pierced glowing band |
-| materials | `mat/*.js` (`tri.js` triplanar base; brick, brick-in, haft-rangi, pink-tile, bannai, paving, roof, stone, vault, hall-wall, column-stone) | canvas textures from `tex/*.js` (no photos), triplanar in world space |
-| hall facade | `hall-facade.js` | the courtyard face: 7 tiled pointed frames, haft-rangi panels, banna'i bands, dado, frieze, parapet; roof and 21 low domes |
-| courtyard | `courtyard.js` | paving with a hole for the pool; terracotta pots round the pool, small trees at the corners (instanced) |
-| pool | `pool.js` | coping, basin, fountain bowl; the water a planar mirror (768x256) mixed with deep green by the view angle |
-| ranges | `range.js` | the one-storey ranges round the courtyard (cells or portico, tile faces, dado, vaults, roof, walk) |
-| iwan (generic) | `iwan.js`, `muqarnas.js` | pishtaq, two storeys of ghorfeh, a chamber with niches and a back door, a muqarnas hood (tiers of pointed niche cells, staggered, shelves, ridge and a closed backing shell) |
-| north iwan | `north-iwan.js` | the rose-pink iwan with its muqarnas (8 tiers) |
-| south iwan, turrets | `south-iwan.js`, `turret.js` | the lower iwan in haft-rangi with a blue muqarnas and its two turrets (arched faces, cupola, finial, lamp by night) |
-| east wing | `east-wing.js` | the portico of 8 arches and the east hall: 16 sail domes, ribs, 7 plain columns, rugs |
-| entrance | `entrance.js` | the street portal (an iwan with a blue muqarnas hood and an open door), the octagonal vestibule with its dome, the vaulted passage to the courtyard |
-| doors | `door.js` | old wooden doors (canvas texture) |
-| surroundings | `surroundings.js` | the mosque's plain outer masses, the street on the north, the land and generic houses of the quarter |
+| column | `columns.js`; `sculta/gen-column.mjs` → `column.sculta` → `column-mesh.js` | sculta: twisted flutes, upright flutes, foot, teeth, palmettes as lofts, carved impost; instanced, every other shaft mirrored; the finest relief only near the eye |
+| hall shell | `hall.js`; `sculta/gen-hall.mjs` | sculta: walls with recesses and niches; vault mass cut by four-centred tunnels and a sail dome per bay |
+| hall surfaces | `mat/vault.js` + `tex/vaults.js`; `mat/hall-wall.js` + `tex/tile-wall.js` | each tiling laid by where a point is in its bay |
+| windows | `windows.js`, `tex/window.js` | the glass drawn pane by pane; four designs in one atlas, which also colours the sun |
+| light, beams | `light.js`, `beams.js` | sun through the glass, bounce map, lamps, outdoor light |
+| rugs, lamps, floor | `rugs.js` + `tex/rugs.js`, `lamps.js`, `floor.js` | seven rugs, a runner; copper dishes; blue tiles |
+| courtyard fronts | `front.js` (shared), `hall-facade.js`, `niche.js`, `mat/spandrel.js`, `mat/strip.js`, `mat/frieze.js`, `mat/haft-rangi.js`, `mat/pink-tile.js` | arches, spandrels, pier strips, band, dado, coping |
+| south iwan, lanterns | `south-iwan.js`, `turret.js` | pishtaq, five-sided recess, side niches |
+| north front and iwan | `north-iwan.js` | two storeys, the cross-shaped chamber, star vault (`tex/facade.js`) |
+| muqarnas | `muqarnas.js`; `sculta/gen-muqarnas.mjs` (arm, south, niche, portal); `mat/muqarnas.js` | sculta tiers of cells |
+| east wing, brick vaults | `east-wing.js`, `bay-vault.js` | portico, hall with 7 columns |
+| entrance | `entrance.js` | portal, vestibule, bay |
+| upper rooms (outside only) | `upper-rooms.js`, `mat/lattice.js` | |
+| courtyard, pool, plants | `courtyard.js`, `pool.js`, `plants/*.js` | |
+| roofs, surroundings | `roof-cupolas.js`, `surroundings.js`, `quarter-data.js` | the quarter's true outlines (OpenStreetMap), heights assumed |
+| site map | `sitemap.js` | |
 
 ## Parts (REVIEW-3 part B checklist)
 | Part | File | Inside | Outside | Walkable | Status |
 |---|---|---|---|---|---|
-| Street front, entrance portal | `entrance.js`, `surroundings.js` | – | yes (muqarnas hood, tile panels, door) | yes, from the street | roughed in; tile panels generic, no inscription |
-| Entrance vestibule (hashti), passage | `entrance.js` | yes (octagon, dome, passage vault, dado) | roof | yes | roughed in; plain detail |
-| Courtyard paving, pool, plants | `courtyard.js`, `pool.js` | – | yes (mirror water, fountain bowl, pots, trees) | yes (not into the water) | built; plant species not identified |
-| North (summer) iwan, muqarnas, ghorfeh | `north-iwan.js`, `iwan.js`, `muqarnas.js` | chamber yes; ghorfeh faces only | yes | chamber yes; upper ghorfeh no (no stairs) | roughed in; muqarnas is code, not sculta, and still too regular |
-| Turrets | `turret.js` (on the south iwan) | – | yes | no | built; review said "above the north iwan": rejected, they are on the south iwan (r23, r26, r38) |
-| South iwan, side arcades | `south-iwan.js`, `range.js` | yes | yes | yes | roughed in |
-| Winter (west) prayer hall | `hall.js`, `columns.js`, `windows.js`, `rugs.js`, `lamps.js`, `beams.js`, `floor.js` | yes | `hall-facade.js` (facade, roof, domes) | yes (through the open middle door) | built, keep improving |
-| East portico and hall | `east-wing.js` | yes | yes | yes | roughed in; columns generic, domes float a little above the arches |
-| Two-storey arcades, rooms round the court, stairs | `range.js`, `iwan.js` | cells only | yes | ground floor only | missing: upper storeys, stairs, rooms behind |
-| Roofs | all parts | – | yes | no (one height field: roofs over rooms cannot be walked) | flyable only |
-| Doors, ceilings, furnishings everywhere | various | partial | partial | – | partial |
-| Explore: walk, collide, fly | `nasir-al-mulk.js` (`explore`) | – | – | yes (0.1 m grid) | done; stairs and roofs missing |
+| Street front, entrance portal | `entrance.js`, `surroundings.js` | – | yes | yes, from the alley | built on the plan; tile panels generic, no inscription |
+| Vestibule (hashti), entrance bay | `entrance.js` | yes | roof | yes | built; plain brick detail, no furnishing |
+| Courtyard, pool, plants | `courtyard.js`, `pool.js`, `plants/` | – | yes | yes (not into the water) | built; plants simple |
+| North iwan: arch, cross-shaped chamber, muqarnas, mihrab niche | `north-iwan.js`, `muqarnas.js` | yes | yes | yes | built; muqarnas cells still too regular, star vault simplified |
+| North front, two open ground-floor rooms | `north-iwan.js` | yes (bare) | yes | yes | built |
+| North front, upper rooms and galleries | `north-iwan.js`, `upper-rooms.js` | **no** | yes | no | missing inside |
+| South iwan, its niches | `south-iwan.js`, `niche.js` | yes | yes | yes | built; doors shut |
+| Lanterns (on the south iwan) | `turret.js` | open lantern | yes | no | built; stair missing |
+| Winter (west) prayer hall | `hall.js` and its parts | yes | yes | yes (middle door) | built; mihrab muqarnas, the shelves and other furnishings missing |
+| East portico | `east-wing.js` | yes | yes | yes | built |
+| East prayer hall | `east-wing.js` | yes | yes | yes (two doors) | built plainly; windows, side recesses, exhibits missing |
+| South door's vestibule (portico's south bay) | `east-wing.js` | bay only | no | no | missing: its door, the way out |
+| Stairs (by the entrance, north-east, to the lanterns) | – | no | – | no | missing (on the site map) |
+| Rooms north-east of the iwan, well chamber | – | no | massed | no | missing (on the site map) |
+| Roofs | `hall-facade.js`, `east-wing.js`, `roof-cupolas.js` | – | yes | no | seen flying only |
+| Site map | `sitemap.js` | – | – | – | current |
 
 ## Day and night
 Day: a winter morning soon after sunrise (`?time=08:30`); the hall dim, the windows the brightest thing, the coloured
@@ -78,22 +78,21 @@ the turret lamps lit, the water darker.
 `today` only.
 
 ## Known gaps
-- The muqarnas hoods are code-built pointed niche cells, regular and too evenly coloured; the real hoods (r19, r34,
-  r35) are deeper, with more varied cell shapes. Not yet sculta relief.
-- Upper storeys, stairs and the rooms behind the ranges are missing; roofs can only be flown over (the explorer's one
-  height field cannot walk a roof over a room).
-- The east wing, the south buildings and the east hall cast no sun shadow (the low 14° sun would shade the hall's
-  glass); a stated compromise.
-- Inscriptions: none modelled; all bands plain (NOTES.md).
-- The middle domes of the hall have a ring of painted cells and star ribs, not sculta relief.
-- Night inside is still fairly even; lamp pools are weak.
-- The surroundings (houses, street) are generic blocks.
-- Banna'i is one texture per surface kind; the pots and trees are generic.
+- The upper floor, the three stairs, the well chamber, the rooms north-east of the iwan: not built (greyed on the site map).
+- Muqarnas: real relief, but one kind of cell in even tiers; the real hoods (r34, r35) mix stars, kites and hanging points.
+- No inscriptions: the bands carry scrollwork, the banna'i lozenges are plain (NOTES.md#inscriptions).
+- The mihrab has a plain tiled niche, not its muqarnas (r13). The upright flutes meet the spiral with a visible change of
+  shade. No people. No furnishings except rugs and lamps.
+- The star vault, the outdoor tile panels and the floral vault tiles are in the right places and colours but are generic
+  drawings, not the real panels. Only three colourings for the six side windows.
+- The plan was read from a small published picture (±0.15 m); domes' crowns, the upper storeys' insides and the
+  neighbours' heights are estimates.
 
 ## Frame time
-Measured with `?debug=1` at 2560x1600, but on a heavily loaded machine (load average 70–90 from other jobs): opening
-view day 9–25 ms, night ~11 ms; courtyard 7–34 ms; inside the iwans and halls 4–10 ms. Not a clean number; re-measure on
-a quiet machine. From inside the hall at the set view the rest of the mosque is not drawn (layer 0 off).
+Not confirmed within the ~6 ms budget. Measured on 22 Dec 2026 at 2560x1600 on a machine loaded by other jobs (load
+18–60), so only the comparison means anything: this version's opening view at best 10–14 ms, the version live before it
+11–14 ms in the same minutes; with the scene hidden 2–3 ms. 958 k triangles before the relief's level of detail. Phone view
+4–5 ms. Re-measure on a quiet machine.
 
 ## History of the place
 The mosque was built in Shiraz between 1876 and 1888, in the Qajar period, by order of a local notable of the city,

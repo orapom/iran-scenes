@@ -1,34 +1,50 @@
-// The plan of the west prayer hall (shabestan), shared by the sculta generators and the scene. Metres, estimated from
-// the reference photos (visitors and carpets for scale; see PLAN.md). Frame of the generators: x along the hall
-// (north +), y across it (east +, the courtyard), z up; in three.js that is (x, z, -y), so the windows face -z.
+// The plan of the Nasir al-Mulk Mosque, shared by the sculta generators and the scene (metres). From the published
+// measured ground plan and west elevation (SOURCES.md p02), scaled by the courtyard's 33 m (26.3 px/m), checked against
+// the mosque's outline and court in OpenStreetMap and the proportions in the photos (NOTES.md#plan).
+// World: the origin is the west hall's centre on its floor; +x runs along the hall and the court toward the qibla
+// (the "south" iwan, true bearing 232°), -x toward the "north" iwan and the entrance, -z from the hall into the court
+// (true bearing 142°, south-east: toward the winter sunrise), y up. (Up to pass 4 the plan was mirrored.)
+// Frame of the hall's generators: x the same, y = -z, z up.
 export const HALL = {
-  BAYS: 7, PITCH: 3.6,         // seven bays along the hall, column centre to centre
-  ROWS: 2.0,                   // the two rows of six columns at y = ±2.0 (the middle aisle 4.0 m between centres)
-  WALL_Y: 5.6,                 // inner faces of the side walls (side aisles 3.6 m from column centre to wall)
-  END_X: 12.6,                 // inner faces of the end walls
-  SPR: 3.64,                   // the arches spring from the columns' imposts at this height
-  IMP: 0.66,                   // impost block, square
-  T_WALL: 1.25,                // wall thickness (the courtyard wall holds ~0.9 m deep window recesses, r05, r14)
+  BAYS: 7, PITCH: 4.1,         // seven bays along the hall, column centre to centre
+  ROWS: 2.05,                  // the two rows of six columns at z = ±2.05: square bays
+  WALL_Y: 5.7,                 // inner faces of the side walls
+  END_X: 14.35,                // inner faces of the end walls (28.7 m)
+  SPR: 2.9,                    // the arches spring from the columns' imposts at this height
+  IMP: 0.74,                   // impost block, square: also the width of the arches
+  T_WALL: 1.6,                 // the courtyard wall's piers (1.6 m deep on the plan)
+  T_BACK: 0.75,                // the west wall
+  T_S: 0.9, T_N: 0.42,         // the south (qibla) wall; the north wall, shared with the entrance bay
+  RISE: 1.52,                  // the arches' rise over the springing (four-centred, clear span 3.36 m)
+  CROWN_M: 5.2, CROWN_S: 5.14, // the crowns of the middle and side domes
+  TOP: 5.62,                   // the mass over the vaults ends here (the roof)
 };
-// the seven orosi windows on the east side, one per bay: glass opening (w, springing, crown) and its deep recess
-export const WIN = { w: 2.3, spring: 3.05, crown: 4.35, recessW: 2.66, recessSpring: 3.25, recessCrown: 4.85, y: HALL.WALL_Y + 0.9 };
+// the seven orosi windows on the courtyard side, one per bay, filling the whole pointed recess (r05, r10, r14)
+export const WIN = { w: 3.06, spring: 2.72, crown: 4.3, recessW: 3.03, recessSpring: 2.71, recessCrown: 4.28, y: HALL.WALL_Y + 1.12 };
 export const bayX = Array.from({ length: HALL.BAYS }, (_, i) => (i + 0.5 - HALL.BAYS / 2) * HALL.PITCH);
 export const colX = Array.from({ length: HALL.BAYS - 1 }, (_, i) => (i + 1 - HALL.BAYS / 2) * HALL.PITCH);
 
-// ---- the whole mosque (world metres: x north, -z east, y up; the hall's centre at 0). From the published plan
-// (SOURCES.md p01: a rectangle stretched east-west, the west hall, the courtyard and the east wing side by side, the
-// north iwan block and the entrance group beyond the north side), scaled by the hall's 7 bays, and from the photos
-// (r14, r17, r20, r22, r23, r36, r38). See NOTES.md#site.
-const OUT_X = HALL.END_X + HALL.T_WALL, OUT_Z = HALL.WALL_Y + HALL.T_WALL;   // the hall's outer faces: x ±13.85, z +-6.85
+// the muqarnas hoods (sculta/gen-muqarnas.mjs, muqarnas.js): opening, depth, springing, crown, tiers
+export const HOODS = {
+  arm: { w: 5.9, d: 4.1, spring: 4.6, crown: 7.5, tiers: 8 },       // over the north iwan's side arms (its back arm: the same, scaled)
+  south: { w: 5.1, d: 2.9, spring: 4.15, crown: 6.95, tiers: 7 },
+  niche: { w: 3.1, d: 1.05, spring: 2.05, crown: 3.75, tiers: 5 },  // the tall niches of the south front and the north front's lower niches
+  portal: { w: 2.9, d: 1.35, spring: 3.35, crown: 5.45, tiers: 6 },
+};
+// ---- the whole mosque
+const FRONT = -HALL.WALL_Y - HALL.T_WALL;                         // the hall's courtyard face, z = -7.3
+const X0 = -18.55, X1 = 14.45;                                    // the court's north and south ends (33 m)
 export const SITE = {
-  OUT_X, OUT_Z,
-  CY: { x0: -OUT_X, x1: OUT_X, z0: -OUT_Z - 20, z1: -OUT_Z, y: -0.35, zc: -OUT_Z - 10 },   // the courtyard, 27.7 x 20 m, 0.35 m below the floors
-  PLINTH: 0.9,                                                                         // the raised walk along each range
-  POOL: { len: 16.5, w: 4.5, rim: 0.3 },                                               // the pool, 16.5 x 4.5 m (NOTES.md#pool)
-  RANGE_H: 7.2,                                                                         // the one-storey ranges round the court
-  HALL_H: 8.4,                                                                          // the west hall's roof
-  NI: { w: 14, h: 11.6, depth: 7, ow: 7.6, spring: 5.2, crown: 8.6 },                    // north iwan: pishtaq width, height, iwan depth, opening
-  SI: { w: 10.5, h: 12.2, depth: 3.2, ow: 4.6, spring: 4.4, crown: 7.2 },                // south iwan (with the two turrets)
-  EAST: { portico: 6.0, hallIn: 7.5, wall: 0.9, arches: 8, cols: 7 },                  // east portico (8 arches, 6 m deep) and the east hall (7 columns)
-  ENTRY: { x: 32.6, zc: -25.35, hashtiX: 27.9, hashtiR: 3.1, corrZ: -25.35, corrW: 2.1 },  // the street portal (north), the octagonal vestibule, the passage
+  FRONT,
+  CY: { x0: X0, x1: X1, xc: (X0 + X1) / 2, z0: FRONT - 24.1, z1: FRONT, zc: FRONT - 12.05, y: -0.35 },
+  PLINTH: 0.55,                                                   // the single stone step along each side
+  POOL: { len: 16.5, w: 4.5, rim: 0.35 },
+  RANGE_H: 5.5,                                                   // the one-storey fronts' roof (6.2 m over the court to the parapet's top)
+  TILE_TOP: 4.62, FRIEZE: 0.62,                                   // the tiled zone's top, the band over it (r14, elevation)
+  SI: { w: 10.7, h: 8.35, ow: 5.1, spring: 4.15, crown: 6.95, depth: 2.9 },      // the south iwan (r38, plan)
+  NI: { h: 11.1, ow: 7.3, spring: 5.7, crown: 9.0, T: 1.5, sq: 5.9, arm: 4.1, backW: 5.4, back: 4.6, up: 5.94, roomD: 5.2 },  // the north iwan: its opening, front wall, the cross-shaped chamber (middle, side arms, back arm), the upper storey's floor
+  EAST: { pier: 1.35, back: 5.45, wall: 0.65, hallIn: 8.1, outer: 1.2 },      // the east portico and hall, depths from the court face
+  // the entrance (plan): the bay beside the hall, open to the court; the six-sided vestibule; the portal on the alley, whose
+  // line runs askew: `n` is the portal's outward normal (x, z)
+  ENTRY: { x0: -18.43, x1: -14.77, z1: FRONT + 5.5, hashti: [-17.0, 0.75], R: 2.0, n: [-0.841, 0.541], w: 7.0, h: 6.9 },
 };

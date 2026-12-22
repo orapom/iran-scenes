@@ -8,7 +8,7 @@ export const meta = {
   place: 'nasir-al-mulk', made: 'code', size: null, sources: ['NOTES.md#light'], budget: {},
 };
 
-// tex: a repeating texture; s: metres per repeat; o: { color, roughness, metalness, sky, out, key, tint (a shader
+// tex: a repeating texture; s: metres per repeat (o.sy: metres per repeat up the walls, if not s); o: { color, roughness, metalness, sky, out, key, tint (a shader
 // expression on c, the sampled colour, run after sampling), vertexColors }
 export function triMat(tex, s, o = {}) {
   const m = new MeshStandardMaterial({ map: tex, color: new Color(o.color ?? 0xffffff), roughness: o.roughness ?? 0.85, metalness: o.metalness ?? 0, vertexColors: !!o.vertexColors });
@@ -16,9 +16,10 @@ export function triMat(tex, s, o = {}) {
     key: 'tri-' + (o.key || ''), sky: o.sky ?? 1, out: o.out ?? 'auto', uniforms: o.uniforms, decl: o.decl,
     map: `#include <map_fragment>
       { vec3 wn = normalize(vWn); vec3 w = pow(abs(wn), vec3(6.0)); w /= w.x + w.y + w.z;
-        vec3 c = texture2D(map, vWp.zy / ${s.toFixed(3)}).rgb * w.x + texture2D(map, vWp.xz / ${s.toFixed(3)}).rgb * w.y + texture2D(map, vWp.xy / ${s.toFixed(3)}).rgb * w.z;
+        vec2 sc = vec2(${s.toFixed(3)}, ${(o.sy ?? s).toFixed(3)});
+        vec3 c = texture2D(map, vec2(vWp.z, vWp.y) / sc).rgb * w.x + texture2D(map, vWp.xz / ${s.toFixed(3)}).rgb * w.y + texture2D(map, vec2(vWp.x, vWp.y) / sc).rgb * w.z;
         ${o.tint || ''}
-        diffuseColor.rgb = diffuse * c${o.vertexColors ? ' * vColor' : ''}; }`,
+        diffuseColor.rgb = diffuse * c; }`,   // (vertex colours, if any, are multiplied in after this by three.js)
   });
 }
 export function build() { return null; }

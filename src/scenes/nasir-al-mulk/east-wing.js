@@ -1,75 +1,72 @@
-// The east side of the Nasir al-Mulk courtyard: the portico (a 6 m deep iwan-gallery opening onto the court through
-// eight pointed arches, r17, r24, r25; NOTES.md#east-wing) and behind it the east prayer hall: one row of seven plain
-// stone columns down its middle, pointed arches and a shallow dome over each of its 16 bays, brick and banna'i
-// (now partly a museum; NOTES.md#east-wing). Its floors 0.35 m over the court.
-import { Group, Mesh, InstancedMesh, Matrix4, LatheGeometry, Vector2, SphereGeometry, PlaneGeometry, MeshStandardMaterial } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import * as range from './range.js';
-import { bayGeo, vaultGeo, box, Parts, frameMatrix } from './arch.js';
+// The east side of the Nasir al-Mulk courtyard (r17, r24, r25; plan and views in p02): the portico, eight open pointed
+// arches like the hall's front opposite, 5.5 m deep, a brick vault over each bay; behind it the east prayer hall, 33 m
+// long and 8.1 m wide, sixteen square bays on one row of seven plain round columns, lit through small round-headed doors
+// from the portico. The portico's south bay is walled off as the south door's vestibule. Now partly a museum.
+import { Group, InstancedMesh, Matrix4, LatheGeometry, Vector2 } from 'three';
+import { bayGeo, box, Parts, frameMatrix } from './arch.js';
+import { storey, crownBand, place, Y0 } from './front.js';
+import * as bayVault from './bay-vault.js';
 import * as brickIn from './mat/brick-in.js';
-import * as bannai from './mat/bannai.js';
+import * as brick from './mat/brick.js';
 import * as stone from './mat/stone.js';
+import * as paving from './mat/paving.js';
 import * as roof from './mat/roof.js';
-import { glassPatch, lightUniforms } from './light.js';
-import { rugTextures } from './tex.js';
+import { cupolaGeo } from './roof-cupolas.js';
+import { woodDoorMat } from './door.js';
 import { SITE } from './layout.js';
 
 export const meta = {
   id: 'nasir-al-mulk/east-wing', name: { fa: 'ایوان و شبستان شرقی', en: 'East portico and east prayer hall' }, kind: 'building',
-  place: 'nasir-al-mulk', made: 'code', size: { w: 27.7, d: 14.4, h: 8.0 },
-  sources: ['NOTES.md#east-wing', 'SOURCES.md p01 r17 r24 r25'], budget: { tris: 30000 },
+  place: 'nasir-al-mulk', made: 'code', size: { w: 33, d: 15.4, h: 6.2 },
+  sources: ['NOTES.md#east-wing', 'SOURCES.md r17 r24 r25 p02'], budget: { tris: 40000 },
 };
-
 export function build(ctx = {}) {
-  const E = SITE.EAST, g = new Group(); g.name = 'east-wing';
-  const L = 2 * SITE.OUT_X, z0 = SITE.CY.z0;   // the portico's face (z = -26.85)
-  const front = 0.8, back = 0.9, depth = E.portico - front - back;
-  // the portico: eight arches, u from x = +OUT_X toward -x
-  const por = range.build(ctx, { x: SITE.OUT_X, z: z0, dd: [0, -1], bays: Array(E.arches).fill(L / E.arches), pier: 0.95, spring: 3.3, crown: 5.3,
-    depth, front, back, portico: true, h: SITE.RANGE_H });
-  por.name = 'east-portico'; g.add(por);
-  // the east hall behind it: inside from v = E.portico to E.portico + hallIn, x inside the end walls
-  const P = new Parts(), mI = brickIn.build(), mK = bannai.build(), mS = stone.build(), mR = roof.build();
-  const M = frameMatrix(SITE.OUT_X, z0, [0, -1]);
-  const v0 = E.portico, v1 = v0 + E.hallIn, vc = (v0 + v1) / 2, end = 0.9, Li = L - 2 * end, pitch = Li / (E.cols + 1), SPR = 3.3;
-  P.add(mI, box(end, SITE.RANGE_H, E.hallIn, end / 2, 0, vc), box(end, SITE.RANGE_H, E.hallIn, L - end / 2, 0, vc));   // end walls
-  P.add(mI, box(L, SITE.RANGE_H, E.wall, L / 2, 0, v1 + E.wall / 2));                                                // the outer (east) wall
-  for (let k = 0; k <= E.cols; k++) {
-    const uc = end + pitch * (k + 0.5);
-    // the arches across the hall at each column and the domes over the bays on each side of the row
-    for (const [a, b] of [[v0, vc], [vc, v1]]) {
-      P.add(mK, sail(uc, (a + b) / 2, pitch - 0.5, b - a - 0.5, SPR, 1.7));
-    }
+  const C = SITE.CY, E = SITE.EAST, g = new Group(); g.name = 'east-wing';
+  const M = frameMatrix(C.x1, C.z0, [0, -1]), L = C.x1 - C.x0, N = 8, pw = L / N, H = SITE.RANGE_H, SPR = 2.76, CR = 4.4, F = Y0 + 0.02;
+  const P = new Parts(), mB = brick.build(), mI = brickIn.build(), mS = stone.build(), mR = roof.build(), mD = woodDoorMat();
+  storey(P, Array.from({ length: N }, (_, i) => ({ u0: i * pw, u1: (i + 1) * pw, a: { w: 3.2, spring: SPR, crown: CR } })), { y1: SITE.TILE_TOP + 0.02, T: E.pier, t1: SITE.TILE_TOP });
+  crownBand(P, 0, L, SITE.TILE_TOP, H + 0.35);
+  // ---- a wall across (its own u = v of the front) at u, from v0 to v1, with an arch or a doorway
+  const across = (u, v0, v1, t, a, mat, y0 = F, y1 = H) => { const w = bayGeo(v0, v1, y0, y1, t, a).rotateY(-Math.PI / 2).translate(u + t / 2, 0, 0); P.add(mat, w); };
+  // the portico: brick arches from each pier to the back wall, dadoes, the back wall with its doors
+  const b0 = E.back, b1 = E.back + E.wall, h1 = b1 + E.hallIn, vm = (E.pier + b0) / 2;
+  for (let i = 1; i < N; i++) {
+    across(i * pw, E.pier, b0, 0.62, i === 1 ? null : { u: vm, w: b0 - E.pier - 0.7, spring: SPR, crown: CR }, mI);
+    P.add(mS, box(0.92, 1.0, E.pier - 0.02, i * pw, F, E.pier / 2), box(0.68, 1.0, 0.37, i * pw, F, b0 - 0.17), box(0.68, 1.0, 0.37, i * pw, F, E.pier + 0.17));
   }
-  for (let k = 1; k <= E.cols; k++) {   // ribs across at each column, and along the row between columns
-    const u = end + pitch * k;
-    P.add(mI, vaultGeo(E.hallIn / 2 - 0.25, SPR, SPR + 1.25, 0.5, 0.35).translate(0, 0, -0.25).rotateY(Math.PI / 2).translate(u, 0, v0 + E.hallIn / 4 + 0.06));
-    P.add(mI, vaultGeo(E.hallIn / 2 - 0.25, SPR, SPR + 1.25, 0.5, 0.35).translate(0, 0, -0.25).rotateY(Math.PI / 2).translate(u, 0, v1 - E.hallIn / 4 - 0.06));
+  for (const u of [0.02, L - 0.02]) across(u, 0, h1, 0.5, null, mI);
+  for (let i = 0; i < N; i++) {
+    const c = (i + 0.5) * pw, open = i === 3 || i === 5;
+    P.add(mI, bayGeo(i * pw, (i + 1) * pw, F, H, E.wall, { u: c, w: 1.25, spring: 1.75, crown: 2.45 }).translate(0, 0, b0));
+    P.add(mS, box((pw - 1.35) / 2, 1.0, 0.05, i * pw + (pw - 1.35) / 4, F, b0 - 0.02), box((pw - 1.35) / 2, 1.0, 0.05, (i + 1) * pw - (pw - 1.35) / 4, F, b0 - 0.02));
+    if (!open) P.add(mD, bayGeo(c - 0.62, c + 0.62, F, 2.42, 0.07).translate(0, 0, b0 + 0.42));
+    else P.add(mD, box(0.06, 2.2, 0.6, c - 0.6, F, b1 + 0.25), box(0.06, 2.2, 0.6, c + 0.6, F, b1 + 0.25));   // the leaves stand open
   }
-  P.add(mI, box(Li, 0.6, 0.5, L / 2, SPR + 1.3, vc));
-  P.add(mI, box(L, SITE.RANGE_H - (SPR + 1.9), E.hallIn, L / 2, SPR + 1.9, vc));        // over the vaults
-  P.add(mR, box(L, 0.08, E.hallIn + E.wall, L / 2, SITE.RANGE_H - 0.06, vc + E.wall / 2));
-  P.add(mS, box(L, 0.35, E.hallIn, L / 2, -0.35, vc));                                   // the floor
-  P.add(mI, box(L + 0.2, 0.7, 0.35, L / 2, SITE.RANGE_H, v1 + E.wall - 0.17));           // the parapet over the street side
-  const hall = P.build('east-hall');
-  // the seven columns: plain round stone shafts on square bases, a simple bell capital and a square abacus (NOTES.md#east-wing)
-  const colG = new LatheGeometry([[0, 0], [0.34, 0], [0.34, 0.25], [0.29, 0.3], [0.25, 0.42], [0.23, 2.7], [0.27, 2.85], [0.33, 3.0], [0.36, 3.05], [0.36, 3.3], [0, 3.3]].map(([r, y]) => new Vector2(r, y)), 16);
-  const cols = new InstancedMesh(colG, mS, E.cols);
-  for (let k = 1; k <= E.cols; k++) cols.setMatrixAt(k - 1, new Matrix4().makeTranslation(end + pitch * k, 0, vc));
-  cols.castShadow = cols.receiveShadow = true; cols.name = 'east-columns';
-  hall.add(cols);
-  // two long rugs down the hall, one each side of the row
-  const rt = rugTextures()[1], rug = new Mesh(mergeGeometries([vc - 1.85, vc + 1.85].map((v) => new PlaneGeometry(Li - 1, 2.6).rotateX(-Math.PI / 2).translate(L / 2, 0.012, v))),
-    glassPatch(new MeshStandardMaterial({ map: rt, roughness: 0.95 }), lightUniforms(), { key: 'erug', out: true, sky: 0.25 }));
-  rug.userData.noCollide = true; rug.receiveShadow = true; hall.add(rug);
-  hall.traverse((m) => { if (m.isInstancedMesh) m.applyMatrix4(M); else if (m.isMesh) m.geometry.applyMatrix4(M); });
-  g.add(hall);
-  g.userData = { floorMat: mS, portico: por, hall };
+  // ---- the hall: wall shell, arches along the row and across it, small windows high in the east wall
+  const pc = b1 + E.hallIn / 2, hb = E.hallIn / 2;
+  P.add(mI, box(L, H - F, 0.5, L / 2, F, h1 + 0.25)); P.add(mB, box(L, H + 0.35 - Y0, 0.4, L / 2, Y0, h1 + 0.7));
+  for (let i = 0; i < N; i++) {
+    P.add(mI, bayGeo(i * pw, (i + 1) * pw, SPR, H, 0.56, { u: (i + 0.5) * pw, w: pw - 0.6, spring: SPR, crown: CR }).translate(0, 0, pc - 0.28));
+    P.add(mS, box(pw - 0.6, 0.95, 0.06, (i + 0.5) * pw, F, h1 - 0.02));
+  }
+  for (let i = 1; i < N; i++) for (const s of [-1, 1]) {
+    const m = pc + s * hb / 2;
+    across(i * pw, Math.min(pc, pc + s * hb), Math.max(pc, pc + s * hb), 0.56, { u: m, w: hb - 0.62, spring: SPR, crown: CR }, mI, SPR);
+    P.add(mI, box(0.56, SPR - F, 0.32, i * pw, F, pc + s * (hb - 0.15)));                 // the pilasters the arches land on
+  }
+  const col = new LatheGeometry([[0, 0], [0.33, 0], [0.33, 0.12], [0.28, 0.2], [0.25, 0.3], [0.24, 2.25], [0.27, 2.3], [0.25, 2.36], [0.28, 2.5], [0.36, 2.74], [0.36, 2.78], [0, 2.78]].map(([r, y]) => new Vector2(r, y)), 24);
+  const cols = new InstancedMesh(col, mS, N - 1);
+  for (let i = 1; i < N; i++) { cols.setMatrixAt(i - 1, new Matrix4().makeTranslation(i * pw, F, pc)); P.add(mS, box(0.62, SPR - F - 2.76, 0.62, i * pw, F + 2.76, pc)); }
+  cols.applyMatrix4(M); cols.castShadow = cols.receiveShadow = true; cols.name = 'east-columns';
+  // ---- floors, the mass over the vaults' edges, the roof
+  P.add(paving.build(), box(L, 0.3, h1, L / 2, F - 0.3, h1 / 2));
+  P.add(mR, box(L, 0.1, h1 + 0.9, L / 2, H - 0.02, (h1 + 0.9) / 2));
+  for (let i = 0; i < N; i++) for (const [v, r] of [[vm, 1.35], [pc - hb / 2, 1.35], [pc + hb / 2, 1.35]]) P.add(mR, cupolaGeo((i + 0.5) * pw, H + 0.06, v, r, 0.38));
+  P.add(mB, box(0.35, 0.35, h1 + 0.9, 0.17, H, (h1 + 0.9) / 2), box(0.35, 0.35, h1 + 0.9, L - 0.17, H, (h1 + 0.9) / 2));
+  g.add(place(P, 'east-body', M), cols);
+  const xs = Array.from({ length: N }, (_, i) => C.x1 - (i + 0.5) * pw);
+  g.add(bayVault.build(ctx, { at: xs.map((x) => [x, C.z0 - vm]), su: pw - 0.6, sv: b0 - E.pier, spring: SPR + 0.05, crown: 5.05 }));
+  g.add(bayVault.build(ctx, { at: xs.flatMap((x) => [-1, 1].map((s) => [x, C.z0 - pc - s * hb / 2])), su: pw - 0.5, sv: hb - 0.3, spring: SPR + 0.05, crown: 5.05 }));
+  g.userData = { portico: [C.x1 - 5.5 * pw, C.z0 - vm], hall: [-2, C.z0 - pc] };
   return g;
-}
-
-// a sail dome over a bay (u, v centre; span su x sv), springing at s, rising r: an ellipsoid cap
-function sail(u, v, su, sv, s, r) {
-  const R = Math.hypot(su, sv) / 2;
-  return new SphereGeometry(R, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(su / 2 / R * 1.2, r / R, sv / 2 / R * 1.2).rotateX(Math.PI).scale(1, -1, 1).translate(u, s, v);
 }

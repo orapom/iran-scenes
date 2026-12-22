@@ -3,7 +3,7 @@
 // mirroring the iwans and the hall's windows (r14, r17, r20, r23, r28, r36, r38); a small fountain bowl at its middle
 // (r20, r38). The water is a planar mirror (drawn only when it is in view: the visitor is outside the hall), mixed
 // with the water's own green-grey by the angle of view.
-import { Group, Mesh, PlaneGeometry, CylinderGeometry, Color, Matrix4 } from 'three';
+import { Group, Mesh, PlaneGeometry, CylinderGeometry, MeshBasicMaterial, Color } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { box, Parts } from './arch.js';
 import * as stone from './mat/stone.js';
@@ -15,18 +15,18 @@ export const meta = {
   budget: { tris: 300, passes: '1 mirror render (512 px) when outside' },
 };
 
-export const WATER_Y = SITE.CY.y - 0.1;
+export const WATER_Y = SITE.CY.y + 0.16;   // near the kerb's brim (r14, r38)
 
 export function build(ctx = {}) {
-  const { len, w, rim } = SITE.POOL, cx = 0, cz = SITE.CY.zc, y0 = SITE.CY.y, g = new Group(); g.name = 'pool';
+  const { len, w, rim } = SITE.POOL, cx = SITE.CY.xc, cz = SITE.CY.zc, y0 = SITE.CY.y, g = new Group(); g.name = 'pool';
   const P = new Parts(), mS = stone.build();
   // the coping (5 cm proud of the paving) and the basin's walls and floor
-  P.add(mS, box(len + 2 * rim, 0.1, rim, cx, y0 - 0.05, cz - w / 2 - rim / 2), box(len + 2 * rim, 0.1, rim, cx, y0 - 0.05, cz + w / 2 + rim / 2));
-  P.add(mS, box(rim, 0.1, w, cx - len / 2 - rim / 2, y0 - 0.05, cz), box(rim, 0.1, w, cx + len / 2 + rim / 2, y0 - 0.05, cz));
+  P.add(mS, box(len + 2 * rim, 0.36, rim, cx, y0 - 0.05, cz - w / 2 - rim / 2), box(len + 2 * rim, 0.36, rim, cx, y0 - 0.05, cz + w / 2 + rim / 2));
+  P.add(mS, box(rim, 0.36, w, cx - len / 2 - rim / 2, y0 - 0.05, cz), box(rim, 0.36, w, cx + len / 2 + rim / 2, y0 - 0.05, cz));
   for (const s of [-1, 1]) { P.add(mS, box(len, 0.8, 0.05, cx, y0 - 0.85, cz + s * (w / 2 - 0.025)), box(0.05, 0.8, w, cx + s * (len / 2 - 0.025), y0 - 0.85, cz)); }
   P.add(mS, box(len, 0.05, w, cx, y0 - 0.9, cz));
   // the fountain: a low round bowl on a stem in the middle, its jet a thin rod of water
-  P.add(mS, new CylinderGeometry(0.14, 0.2, 0.5, 14).translate(cx, y0 - 0.4, cz), new CylinderGeometry(0.42, 0.26, 0.14, 18).translate(cx, y0 - 0.08, cz));
+  P.add(mS, new CylinderGeometry(0.14, 0.2, 0.5, 14).translate(cx, y0 - 0.15, cz), new CylinderGeometry(0.42, 0.26, 0.14, 18).translate(cx, y0 + 0.2, cz));
   const body = P.build('pool-stone'); body.children[0].name = 'pool-stone';
   g.add(body);
   // the water: a mirror (half resolution of a 1024 target), tinted green-grey, more mirror at a grazing view
@@ -47,6 +47,8 @@ export function build(ctx = {}) {
   water.material.uniforms.uNight = { value: 0 };
   water.rotation.x = -Math.PI / 2; water.position.set(cx, WATER_Y, cz); water.name = 'water'; water.userData.noCollide = true;
   g.add(water);
+  // nobody walks into the water: an unseen block over the basin, for explore mode only
+  const keep = new Mesh(box(len + rim, 1.6, w + rim, cx, y0, cz), new MeshBasicMaterial({ visible: false })); keep.name = 'pool-keep-out'; g.add(keep);
   // the jet: a thin bright column, rising 0.5 m
   const jet = new Mesh(new CylinderGeometry(0.012, 0.02, 0.5, 6).translate(cx, y0 + 0.2, cz), water.material.clone());
   jet.visible = false;

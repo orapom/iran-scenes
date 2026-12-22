@@ -1,7 +1,8 @@
-// Shapes shared by the Nasir al-Mulk parts: the two-centred pointed arch of Shiraz Qajar building, walls with arched
+// Shapes shared by the Nasir al-Mulk parts: the four-centred pointed arch of Shiraz Qajar building, walls with arched
 // openings (extruded), arched tunnels and vaults, boxes, and a merge that keeps a mesh per material.
 import { Shape, Path, ExtrudeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, Mesh, Group, Vector2, Vector3, Matrix4, LatheGeometry, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { openingPts, headY } from './arch-profile.js';
 
 export const meta = {
   id: 'nasir-al-mulk/arch', name: { fa: 'قوس جناغی', en: 'Pointed arch (shared shapes)' }, kind: 'building-part',
@@ -9,20 +10,10 @@ export const meta = {
 };
 
 // the outline of a pointed arch of span w (centred on u = 0) springing at `spring` with apex at `crown`, from the
-// left foot (y0) up and over to the right foot; n points per side
-export function archPts(w, spring, crown, y0 = 0, n = 12) {
-  const h = Math.max(crown - spring, w * 0.5 + 1e-3), R = (h * h + w * w / 4) / w, top = Math.asin(Math.min(1, h / R)), pts = [[-w / 2, y0], [-w / 2, spring]];
-  for (let i = 1; i < n; i++) { const t = top * i / n; pts.push([-w / 2 + R - R * Math.cos(t), spring + R * Math.sin(t)]); }
-  pts.push([0, spring + h]);
-  for (let i = n - 1; i >= 1; i--) { const t = top * i / n; pts.push([w / 2 - R + R * Math.cos(t), spring + R * Math.sin(t)]); }
-  pts.push([w / 2, spring], [w / 2, y0]);
-  return pts;
-}
+// left foot (y0) up and over to the right foot; n points per side. The four-centred head of ./arch-profile.js.
+export function archPts(w, spring, crown, y0 = 0, n = 12) { return openingPts(w, spring, crown, y0, n); }
 // the height of the intrados at u (|u| <= w/2)
-export function archY(u, w, spring, crown) {
-  const h = Math.max(crown - spring, w * 0.5 + 1e-3), R = (h * h + w * w / 4) / w, c = u < 0 ? -w / 2 + R : w / 2 - R, d = u - c;
-  return spring + Math.sqrt(Math.max(R * R - d * d, 0));
-}
+export function archY(u, w, spring, crown) { return headY(u, w, spring, crown); }
 
 // a wall in its own plane: u along it (0..len), y up (0..h), extruded `thick` toward +z (local). Openings:
 // [{ u (centre), w, spring, crown, y0 = 0 }] pointed arches; [{ u, w, y0, y1, rect: true }] rectangles.

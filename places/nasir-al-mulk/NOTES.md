@@ -1,69 +1,130 @@
 # Notes: measured facts and proportions
 
-Each fact with its source. Sizes marked *est.* are scaled from visitors (1.6–1.8 m) and rugs in the photos, ±10%
-(no measured plan was found). The scene's numbers live in `src/scenes/nasir-al-mulk/layout.js` and
+Each fact with its source. Sizes marked *est.* are scaled from the photos, ±10%. The scene's numbers live in `src/scenes/nasir-al-mulk/layout.js` and
 `src/scenes/nasir-al-mulk/sculta/gen-column.mjs`.
+
+## Plan
+From pass 5 the scene follows a **measured ground plan and west elevation** (p02 in SOURCES.md), scaled by the courtyard's
+33 m (26.3 px/m on the enlarged plan, ±0.15 m), checked against OpenStreetMap's outline and court and against the photos.
+It replaces the estimates of passes 0–4, which were wrong in several ways (see CHANGELOG, pass 5).
+
+| Fact | Value | Source |
+|---|---|---|
+| Orientation | the long axis lies at bearings 52° / 232°; the qibla end ("south") is at 232°, the hall's windows face 142° (south-east) | o01; p02's compass; r10, r11 (the windows are on the left as one faces the qibla wall) |
+| Courtyard | 33 x 24.1 m ("33 in 25 meters") | p02 text and plan; o01 (32.6 x 24 m) |
+| Pool | 16.5 x 4.5 m water, on the court's axis and middle | Beytoote; p02 plan (17.2 x 5.2 m over the kerb) |
+| West hall | 28.7 x 11.4 m inside ("almost 13 in 28.5 m" with its walls); 7 x 3 square bays of 4.1 m; courtyard piers 1.6 m deep | p02 |
+| West front | eight equal openings under one band, 6.2 m high over the court, 33 m long; the eighth (north) is the way in | p02 elevation; r14, r17, r22 |
+| East side | portico of 8 arches, 5.5 m deep; hall 33 x 8.1 m, 16 bays, 7 plain columns; the portico's south bay is walled off as the south door's vestibule | p02 |
+| North side | one front 24.1 m wide, 11.5 m high, two storeys: iwan opening 7.3 m; a cross-shaped chamber (square ~7.3 x 5.9 m, side arms 4.1 m, back arm 5.4 x 4.6 m); a niche and an open room on each side | p02 plan, elevation, photo |
+| South side | shallow: iwan opening 5.1 m, five-sided recess 2.9 m deep; pishtaq 10.7 m wide, 8.7 m high; on each side a tall niche (3.1 m) and a narrow one | p02; r38 (its widths and heights scaled by the side ranges' 5.9 m) |
+| Entrance | at the north-west corner beside the west hall: portal askew on the alley, six-sided vestibule, a 120° turn, a vaulted bay open to the court | p02 |
+
+## Site map
+Origin (the hall's middle, floor level) 29.608655 N, 52.548302 E; the scene's -z at bearing 142°. With these OpenStreetMap's
+four court corners (relation 2982490, inner ring) fall at (14.2, -7.8), (14.4, -31.6), (-18.4, -31.3), (-18.3, -6.9) m; the
+scene's are at (14.45, -7.3), (14.45, -31.4), (-18.55, -31.4), (-18.55, -7.3): within 0.6 m. Height above sea level about
+1500 m (rounded, not measured).
 
 ## The hall
 | Fact | Value | Source |
 |---|---|---|
-| The hall | the west prayer hall (shabestan) on the courtyard's west side, with the spiral columns and the orosi windows; sources differ on whether it is called the winter or the summer hall | r14 (Commons title says "winter prayer hall"), fa Wikipedia |
-| Columns | 12 monolithic stone columns, two rows of 6 (often said to stand for the twelve Imams) | r01, r02, r08; fa Wikipedia |
-| Bays | 7 along the hall, one window each on the courtyard side | r07, r14 |
-| Aisles | 3: middle 4.0 m between column centres; side aisles 3.6 m from column centre to wall (*est.*) | r01, r08 |
-| Bay pitch | 3.6 m column centre to centre; hall 25.2 m inside (*est.*) | r02, r08 |
-| Arches | pointed, two-centred, rise ~0.66–0.7 of the span, springing at ~3.64 m from the imposts (*est.*) | r01, r11, r13 |
-| Vaults | a dome over each bay; over the middle aisle shallow domes on pendentives with rose-pink floral roundels; side-aisle vaults faced with banna'i lozenges (cobalt, black, turquoise on buff) | r05, r11, r13, r16 |
-| Crowns | ~7.25 m (middle), ~6.85 m (sides) (*est.*) | r13, r16 |
-| Walls | buff brick; a plain grey stone dado (~0.75 m) flush with the wall; shallow tiled pointed niches on the west wall; a tall tiled niche at each end of the middle aisle | r01, r05, r08, r13 |
-| Window recesses | deep pointed brick recesses (~0.9 m) between thick piers, the orosi set at the back | r05, r07, r14 |
-| Windows (orosi) | opening ~2.3 m wide, springing ~3.05 m, crown ~4.35 m (*est.*); four door leaves with raised wooden panels below, a transom row, a lattice fanlight with petal rings round a rosette; glass mostly plain coloured panes (red, cobalt, yellow, green, clear, turquoise) in a wooden grid, the middle bay a star lattice | r03, r05, r10, r14 |
-| Floor | glazed tiles, blue-teal to turquoise, ~30 cm; nearly wall to wall red rugs with small dense field patterns and medallions, runners along the column rows | r05, r07, r11, r13, r15 |
-| Lamps | brass bowl lamps on long rods/chains hanging in the east aisle | r11 |
+| Columns | 12 of one stone each, two rows of 6; **2.9 m to the springing, 0.54 m across** (5.1–5.4 diameters in r01, r04, r11) | r01, r04, r08, r11; p02 |
+| Arches | four-centred, rise about half the clear span (1.52 m over 3.36 m); they spring at 2.9 m | r08, r14 |
+| Crowns | arches 4.4 m, domes ~5.2 m (*est.*: the roof is at 5.6 m by the elevation) | p02, r13, r16 |
+| Windows | the whole recess: 3.06 m wide, springing 2.72, crown 4.3 m; door leaves to 1.98 m, transom 2.08–2.5 m | p02 elevation; r07, r27 |
 
-## The column
+## Vaults
+Arches along the rows: banna'i bands (black and turquoise bricks in nested lozenges on buff) with small lozenges of square
+script, whose text is not read here: they are left as plain brick panels. Middle aisle's cross arches: a floral band in
+cobalt borders. Side aisles' cross arches: buff brick with scattered black and turquoise bricks. Between arches and domes a
+net of lozenges between brick ribs (rose, blue and gold arabesque in the middle, cut-tile stars at the sides), a zigzag at
+the dome's foot. Middle domes: ring after ring of small floral medallions; side domes: coursed brick (r01, r04, r05, r08,
+r11, r13, r16, r25).
+
+## Walls
+West and north walls buff brick over a grey stone dado (~1 m), a narrow pointed tile panel in each west bay, a framed panel
+at the end of the middle aisle in the north; the south (qibla) wall tiled all over, with the mihrab's niche (p02; r01, r08,
+r10, r11, r13). The mihrab's own muqarnas (r13) is not modelled yet.
+
+## Columns
 | Fact | Value | Source |
 |---|---|---|
-| Stone | pale cream-grey, fine-grained limestone; warm only where the sun hits | r01, r06, r08 |
-| Shaft | ~0.50 m over the ridges; 12 rounded ridges with narrow sharp grooves, steep twist (~40° off horizontal) | r06 |
-| Foot | plinth, torus; the flutes end in round-topped tongues | r06 |
-| Necking | a ring of hanging pointed teeth, a band and a torus | r03 |
-| Capital | flaring bell under palmettes of finger-like leaves, tips curling out | r01, r03 |
-| Impost | square, ~0.66 m; a carved block (row of small palmettes, a scrolling stem) about half as tall as wide, a thin cornice | r01, r03 |
+| Stone | pale cream-grey, granular | r01, r04, r06, r08 |
+| Shaft | 18 rounded flutes (*counted from the visible third, ±2*), a spiral ~42° off the horizontal; near the top they turn upright with a clear bend and run straight ~0.2 m; every other column turns the other way | r01, r06, r11; p02 |
+| Foot | no plate: the flutes end in a ring of round lobes on the floor | r06, r08, r11 |
+| Necking | a ring of hanging pointed teeth (~26), a torus | r03, r04 |
+| Capital | a bell going from round to square with 8 palmettes: a pointed ribbed middle leaf, two round-tipped fingers on each side | r01, r03, r04 |
+| Impost | 0.74 m square: a row of small palmettes, a scrolling stem with flowers over it, a thin cornice | r01, r04, r11 |
+
+## Windows
+Six side bays: four leaves, each a chain of ten-fold rosettes; a transom in three lights of curved lozenges in lozenge
+groups; the head in three lights: a great wheel, smaller wheels round it, star flowers between. The middle bay: a straight
+lattice of rectangles, octagons and crosses, green and blue-violet. Every bay has its own colours (r27); the scene has
+three colourings and the middle bay's own (r03, r05, r10, r14, r27).
+
+## Lamps
+Copper dishes ~0.75 m across and under 0.2 m deep, pierced and embossed rim, flat embossed underside, four thin rods to one
+point; one per bay in the side aisles, about 2.7 m up (r01, r04, r11).
 
 ## Light
 | Fact | Value | Source |
 |---|---|---|
-| Morning light | the hall faces the courtyard to the east: low morning sun through the glass throws long parallel coloured streaks across the rugs and up the columns; the interior away from the light is dim | r05, r06, r07, r11 |
-| Beams | visible shafts in the dusty air | r05, r07 |
-| Night | lamps lit, glass dark, neutral-warm light | Commons night photo in SOURCES.md |
+| Sun | a December morning ~08:30: 16° up, bearing 128° (computed for Shiraz, 22 Dec 08:30: 17.1° and 130.8°), so 14° toward the north iwan's side of the windows' axis; its pools fall in the hall and on the qibla wall, as in r11 | solar geometry; r11 |
+| Pools | a few panes run together near the glass, broad soft patches farther in; the hall round them is light enough to read the vaults | r04, r07, r11 |
+| Night | lamps inside, the glass glowing outward; the court's fronts lit from below, a coloured light in each lantern | r27, r28, r29 |
+
+## Fronts, niches, lanterns
+Tiled zone to 4.97 m over the court, the cobalt band 0.66 m, brick and coping over it; carved stone dado ~1.03 m on the
+piers (r14, elevation). Lanterns: six-sided, 2.3 m across, round-headed openings, tiled corner shafts, flat pyramid roof, a
+pear-shaped finial with an open hand (r23, r26, r38).
+
+## Site
+See Plan and Site map above. The alley (Nasir-ol-Molk Alley, off Lotf Ali Khan Zand street) reaches the portal from the
+north-east (o01). The neighbours' outlines are OpenStreetMap's; their heights (3.4–7.7 m) are assumed. The shrine beside the
+mosque is not part of it: outline from o01, its dome's existence from p02's isometric, its size and height assumed.
+
+## Pool
+16.5 x 4.5 m (Beytoote), a broad low stone kerb ~0.3 m over the paving, water near the brim, a small bowl in the middle (r14, r23, r38).
+
+## Planting
+Potted geraniums along the pool (r23, r27, r36), a low succulent strip on the hall's side (r14, r38), small clipped conifers
+in pots (r17, r19, r27; species not identified).
+
+## Arches
+Four-centred everywhere (r14, r23, r27): a round shoulder of 0.66 of the half-span, then a nearly straight flank (fitted by eye).
+
+## North iwan
+Opening 7.3 m, crown ~9.4 m over the court; over the square a vault with five round medallions in a cross between star ribs
+(r33), rose muqarnas over the arms (r19, r34, r35); the depths are the plan's, the heights inside *est.* from p02's section.
+
+## South iwan
+Pishtaq 10.7 x 8.7 m, arch 5.1 m wide with its crown ~7.3 m over the court, five tall panels in the recess (r38, p02).
+
+## Turrets
+The two lanterns on the south iwan: see "Fronts, niches, lanterns".
+
+## Muqarnas
+Tiers of concave cells stepping in toward the crown, the cells of one tier over the points of the next; rose, gold, cream and
+blue tiles with turquoise and gold edges (r19, r23, r30, r31, r34, r35, r37). The count and shapes of the cells are not measured.
+
+## Entrance
+Portal ~7 x 7.2 m, askew to the mosque (its wall at 57.2° to the hall's axis on the plan); opening ~2.9 m; a doorway in a
+carved stone frame, the door about 2 m wide (p02), a bench on each side (r30); a woven brick frame inside (r32).
+
+## East wing
+Eight arches like the west front's; plain brick arches, vaults of coursed brick over star-tiled lozenge nets (r24, r25); seven
+plain round columns, small round-headed doors (p02). Column profile *est.*
+
+## Roofs
+Low cupolas over the bays of the halls (p02's isometric), mud-straw plaster assumed.
 
 ## Inscriptions
-No inscription is modelled. The square knots inside the banna'i lozenges are geometric meanders (a spiral and a
-cross-knot), not letters; no text is written anywhere in the scene. Any calligraphic band in the hall stays a plain
-band until its text is confirmed from a source and recorded here.
-
-## The whole mosque (pass 3)
-The scene's frame: x north, -z east, y up; the hall's floor at y = 0, the courtyard 0.35 m lower. Numbers in
-`src/scenes/nasir-al-mulk/layout.js` (`SITE`, `ENTRY`, `NI`, `SI`, `EAST`).
-
-| Fact | Value | Source |
-|---|---|---|
-| Site | site ~2980 m², built ~2212 m²; built 1293–1305 AH (1876–1888) | Wikishia (SOURCES.md, other sources) |
-| Plan | a rectangle stretched east-west: the west hall, the courtyard, the east portico and hall; the north iwan block beyond the courtyard's north side; the entrance group at the north-east | p01 (IUST plan) |
-| Entrance | the portal faces north onto the street (Lotf Ali Khan Zand street); a vestibule (hashti) and a passage lead to the courtyard | p01 («درِ ورودی آن رو به شمال مسجد»), r30, r31, r32 |
-| Courtyard | ~27.7 m N-S (the hall's length) x ~20 m E-W (*est.* from p01, scaled by the hall) ; stone paving, 0.35 m below the halls' floors | p01, r17, r20, r36 |
-| Pool | 16.5 x 4.5 m, on the N-S axis, coping just above the paving, water near the brim, a small fountain bowl in the middle | Beytoote; r17, r20, r38 |
-| Pots | many terracotta pots ringing the pool, small clipped trees at the corners (species not identified, so generic) | r18, r28, r29 |
-| North iwan | the tallest part; ~8 m opening, «طاق مروارید» (pearl vault), a muqarnas hood of five «کاسه» tiers in rose-pink tile, two storeys of small rooms (ghorfeh) each side; scene: 14 m wide, 11.6 m high, opening 7.6 m, springing 5.2 m, crown 8.6 m, 7 m deep | Beytoote; r19, r34, r35, r37 |
-| South iwan | built for symmetry with the north one; a lower pishtaq with a door to the turrets; two turrets (goldasteh) with arched faces and cupolas stand on it (not on the north iwan); scene: 10.5 m wide, 12.2 m high, opening 4.6 m, 3.2 m deep | Beytoote; r23, r26, r38 |
-| East wing | a portico of 8 arches (~6 m deep) in front of the east hall (~7–8 m deep inside) with 7 plain columns on its centre line | Wikishia; r24, r25; p01 |
-| Hall facade | the west hall's courtyard face: seven pointed tiled frames with the orosi, haft-rangi panels, banna'i bands, a stone dado, a parapet; the roof with low domes over the bays | r14, r22, r27, r28 |
-| Side ranges | one-storey ranges round the courtyard: pointed arches over a stone dado, tiled faces | r21, r24, r25, r36 |
-| Night outside | the facades floodlit from below, the turret lamps lit | r27, r28, r29 |
-
-## Inscriptions (pass 3)
 Still none modelled. The sources describe calligraphic bands on the iwans and the portal but none of the texts found
 was tied to a definite place on the building, except one: a Saadi couplet cut on a stone in the north corridor, quoted
 by Beytoote: «غرض نقشی است کز ما بازماند / که هستی را نمی‌بینم بقایی / مگر صاحبدلی روزی به رحمت / کند در حق
 استادان دعایی». The stone is not modelled yet (its place and size are not known); every band stays plain.
+
+Pass 5: on the building the cobalt bands along the top of the four fronts and of the portal, panels in the iwans, the
+square lozenges in the banna'i and a panel over the door are inscriptions (r14, r19, r26, r30, r32). None of their texts has
+been established from a source, so the bands carry scrollwork, never letters or imitation letters, and the lozenges are plain.
