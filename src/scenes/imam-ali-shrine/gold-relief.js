@@ -36,7 +36,7 @@ export function goldRelief(S) {
 // cobalt enamel with gold scrolls, 0.5 m a repeat; the band of staggered cartouches (3.2 x 0.95 m); the lattice windows
 export function enamels() {
   const tex = (c) => { const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t; };
-  const mat = (t) => new MeshStandardMaterial({ map: t, roughness: 0.28, metalness: 0, emissive: '#ffcf8a', emissiveMap: t, emissiveIntensity: 0 });
+  const mat = (t) => new MeshStandardMaterial({ map: t, roughness: 0.28, metalness: 0, emissive: '#ffeed2', emissiveMap: t, emissiveIntensity: 0 });
   const scroll = tex(islimi(256, { ground: '#2b3f98', line: '#e0bd62', cols: ['#e8d9a8', '#e0bd62', '#5f8fd0'], heart: '#1f2f74' }));
   const W = 3.2, H = 0.95, P = tilePainter({ W: 1024, H: 304, w: W, h: H }); P.fill(P.rect(0, 0, W, H), '#d2a950');
   for (let r = 0; r < 2; r++) for (let i = -1; i < 3; i++) { const x = (i + (r ? 0.5 : 0)) * W / 2 + 0.05, y = 0.05 + r * 0.44, w = W / 2 - 0.1, h = 0.41; arab(P, P.rect(x, y, x + w, y + h), { ground: '#263c98', line: '#d9c79a', line2: '#7f93cf', cols: ['#e8e0c8', '#d9b45e', '#e8e0c8'], rep: 0.2, weight: 1.3, grid: false, pts: [[x + 0.16, y], [x + w - 0.16, y], [x + w, y + h / 2], [x + w - 0.16, y + h], [x + 0.16, y + h], [x, y + h / 2]] }); }

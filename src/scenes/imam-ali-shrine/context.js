@@ -4,7 +4,7 @@
 import { MeshStandardMaterial, Color, DoubleSide, Vector3, CanvasTexture, SRGBColorSpace } from 'three';
 import { rng } from '../../tex.js';
 import { shrineShared } from '../../lib/shrine/context.js';
-import { goldPlates, goldMaterial } from '../../lib/shrine/gold.js';
+import { goldMaterial } from '../../lib/shrine/gold.js';
 import { marblePaving, marbleMaterial } from '../../lib/shrine/marble.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
 import { mirrorMaterial } from '../../lib/shrine/mirror.js';
@@ -19,7 +19,7 @@ export const SUN_DIR = new Vector3(0.55, 0.62, 0.3).normalize();
 
 export function shared(ctx) {
   let C = CACHE.get(ctx); if (C) return C;
-  const S = shrineShared(ctx, { sunDir: SUN_DIR, wallTop: 0.24, tile: '#2a2a3c', frame: '#b49250', floor: '#a49c8e', gold: '#c99a3c', flood: '#ffe6a6', sky: [[0.92, 1.02, 1.2], [0.2, 0.36, 0.86]], floorVary: 0.6 });
+  const S = shrineShared(ctx, { sunDir: SUN_DIR, wallTop: 0.24, tile: '#2a2a3c', frame: '#b49250', floor: '#a49c8e', gold: '#c99a3c', flood: '#ffe6a6', sky: [[1.0, 1.0, 1.08], [0.31, 0.39, 0.72]], floorVary: 0.6 });
   // a part shown alone (the part viewer) has no scene to set the lamps: read day or night from the palette it is given
   if (ctx.standalone && ctx.col?.sky1) Object.defineProperty(S.U.uLamp, 'value', { get: () => Math.min(1, Math.max(0, 1.05 - ctx.col.sky1.b / 0.6)), set() {} });
   const key = ctx.renderer;
@@ -37,13 +37,12 @@ export function shared(ctx) {
   tiled('niche', 'niche', 0.75, { per: 2 }); lazy('nicheAO', () => { const m = M.niche.clone(); m.vertexColors = true; m.side = DoubleSide; m.userData.glow = 0.75; return m; });
   tiled('low', 'plaster', 0.7, { per: 1.9, rough: 0.6, env: 0.2 });
   // the gold: plates on the dome and minaret shafts (courses of gilded tiles, the "bricks" of the photos b05)
-  const plates = goldPlates(key, { rows: 18, cols: 11, seed: 1401, seam: 0.3, vary: 0.3, jit: 0.01, nails: false }), net = goldPlates(key, { rows: 14, cols: 14, seed: 1403, seam: 0.4, vary: 0.22, net: true, jit: 0.012 });
-  const square = () => goldPlates(key, { rows: 10, cols: 10, seed: 1405, bond: false, seam: 0.2, vary: 0.12, jit: 0.006, nails: false });   // the flat front: square sheets 0.42 m a side (a13)
-  lazy('goldDome', () => goldMaterial(S, plates, { rep: [1, 1], color: 0xf6c26e, rough: 0.17, env: 1.35, flood: 1.0, envNight: 0.8, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.2, fade: 0.6, spots: [12, 16.5, 1.5, 7.5], key: 'dome' }));
-  lazy('goldWall', () => goldMaterial(S, square(), { world: 4.2, color: 0xf6c67c, rough: 0.12, env: 1.3, normal: 1, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }));
-  lazy('goldShaft', () => goldMaterial(S, net, { rep: [1, 1], color: 0xf3cc7c, rough: 0.13, env: 1.45, normal: 0.8, flood: 0.95, envNight: 0.8, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.22, fade: 0.7, spots: [3, 3.0, 6, 5.5], key: 'shaft' }));
-  lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xeeb24c, rough: 0.1, env: 1.5, envNight: 1.1, flood: 0.55, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); m.vertexColors = true; m.side = DoubleSide; return m; });
-  lazy('goldTrim', () => goldMaterial(S, null, { color: 0xe9bf74, rough: 0.26, env: 1.15, flood: 0.55, envNight: 0.9, sheen: 1.0, key: 'trim' }));
+  // (sheets drawn one by one in the shader, no two alike, joints hair-thin: e15, e20, a13)
+  lazy('goldDome', () => goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.02, pillow: 0.014, tone: 0.13, joint: 0.005, seam: 0.42 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 1.0, envNight: 0.8, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.2, fade: 0.6, spots: [12, 16.5, 1.5, 7.5], key: 'dome' }));
+  lazy('goldWall', () => goldMaterial(S, null, { world: 1, sheets: { w: 0.52, h: 0.36, tilt: 0.028, pillow: 0.022, tone: 0.16, joint: 0.004, seam: 0.3 }, color: 0xffd282, rough: 0.16, env: 1.0, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }));
+  lazy('goldShaft', () => goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt: 0.011, pillow: 0.008, tone: 0.1, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.2, env: 1.05, flood: 0.95, envNight: 0.8, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.22, fade: 0.7, spots: [3, 3.0, 6, 5.5], key: 'shaft' }));
+  lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xfcb850, rough: 0.13, env: 1.35, envNight: 0.7, flood: 0.34, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); m.vertexColors = true; m.side = DoubleSide; return m; });
+  lazy('goldTrim', () => goldMaterial(S, null, { color: 0xfcc872, rough: 0.24, env: 1.05, flood: 0.55, envNight: 0.9, sheen: 1.0, key: 'trim' }));
   // gold inside the rooms: lit by their own lamps, the same by day and night
   lazy('goldIn', () => new MeshStandardMaterial({ color: new Color('#eec25c'), metalness: 1, roughness: 0.22, envMap: S.env.room, envMapIntensity: 1.5 }));
   lazy('marble', () => marbleMaterial(S, marblePaving(key, { size: 768, panel: 7.2, slab: [1.2, 0.6], strip: 0.3, base: [0.88, 0.87, 0.84], dark: [0.38, 0.36, 0.36] }), { rough: 0.4, env: 0.6, envNight: 1.2, lamps: { at: umbrellaSpots(), color: '#eaf2ff', k: 0.5, base: 0.24, reach: 11 } }));
@@ -51,7 +50,7 @@ export function shared(ctx) {
 // the roofs: square tan paving bricks, stained and mended; the courtyard's stonework: pale marble slabs with grey veins;
   // the platform's wall: green-grey marble slabs (a08, n13)
   const slabs = (n, m, cols, rust, joint, seed, o) => { const t = stone(512, n, seed, cols, rust, joint, o); t.repeat.set(1 / m, 1 / m); return t; };
-  lazy('roof', () => new MeshStandardMaterial({ map: slabs(12, 6, ['#a3947b', '#b3a48a', '#beb097'], '#8d7b60', '#857760', 621), roughness: 0.95 }));
+  lazy('roof', () => new MeshStandardMaterial({ map: slabs(12, 6, ['#aaa59a', '#b9b4a9', '#c6c1b6'], '#8f887b', '#8f897e', 621), roughness: 0.95 }));
   lazy('outer', () => { const P = sheet().outer(), t = P.texture(true); return new MeshStandardMaterial({ map: t, roughness: 0.9 }); });
   tiled('portal', 'portal', 0.35); tiled('passage', 'passage', 0.55);
   lazy('brick', () => new MeshStandardMaterial({ color: new Color('#a98260'), roughness: 0.95 }));
@@ -62,13 +61,14 @@ export function shared(ctx) {
   // varnished honey-brown timber with its grain (c10, c08)
   lazy('wood', () => { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d'), R = rng(640); g.fillStyle = '#9c5d2e'; g.fillRect(0, 0, 256, 512); for (let i = 0; i < 260; i++) { const x = R() * 256, w = 0.6 + R() * 2.6; g.strokeStyle = R() < 0.6 ? `rgba(84,42,16,${0.1 + R() * 0.25})` : `rgba(206,146,84,${0.08 + R() * 0.2})`; g.lineWidth = w; g.beginPath(); for (let y = 0; y <= 512; y += 64) g.lineTo(x + Math.sin(y * 6.283 / 512 + x) * 3, y); g.stroke(); } for (const x of [0, 128]) { g.fillStyle = 'rgba(50,24,8,0.5)'; g.fillRect(x, 0, 2, 512); } const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.anisotropy = 4; return new MeshStandardMaterial({ map: t, roughness: 0.4 }); });
   lazy('glass', () => new MeshStandardMaterial({ color: new Color('#26313a'), roughness: 0.15, metalness: 0.4 }));
+  lazy('iron', () => new MeshStandardMaterial({ color: new Color('#4a4e55'), roughness: 0.45, metalness: 0.5 }));
   lazy('silver', () => { const m = new MeshStandardMaterial({ color: new Color('#d8dade'), metalness: 1, roughness: 0.24, envMap: S.env.room, envMapIntensity: 1.1 }); return m; });
-  // mirror work: small triangles of silvered glass that flash by turns, under a net of painted cames (d02, d08, d11); the tomb
-  // chamber's has none, only glass; `mirrorMuq` carries baked occlusion for cornices
-  const silver = { tint: '#f3f3f1', tilt: 0.6, env: 2.1, low: 0.6, glow: 0.07 };
-  lazy('mirror', () => mirrorMaterial(S, { ...silver, glass: 0.075, frame: 0.82, frameW: 0.009, frameCol: '#7b8496', glint: 0.8 }));
-  lazy('mirrorBlue', () => mirrorMaterial(S, { ...silver, tint: '#f1ebdc', glass: 0.07, glow: 0.12, frame: 0.7, frameW: 0.01, frameCol: '#c3cad8', env: 2.3, glint: 1.1, flash: 1.2 }));
-  lazy('mirrorGold', () => mirrorMaterial(S, { ...silver, glass: 0.085, frame: 1.05, frameW: 0.012, frameCol: '#b58f48', glint: 0.9 }));
+  // mirror work: small triangles of silvered glass that flash by turns, between strapwork of painted lines: stars, hexagons, triangles
+  // (d02); finer and paler in the tomb chamber (d08, d11); `mirrorMuq` carries baked occlusion for cornices
+  const silver = { tint: '#f6eee0', tilt: 0.6, env: 2.1, low: 0.6, glow: 0.07 };
+  lazy('mirror', () => mirrorMaterial(S, { ...silver, low: 0.5, hexTone: 0.74, glass: 0.05, strap: 0.66, frameW: 0.009, frameCol: '#1d2d70', glint: 0.8 }));
+  lazy('mirrorBlue', () => mirrorMaterial(S, { ...silver, tint: '#ece4d0', low: 0.42, glass: 0.042, glow: 0.14, strap: 0.5, hexTone: 0.88, frameW: 0.009, frameCol: '#a3a9b6', env: 2.7, glint: 1.1, flash: 1.3 }));
+  lazy('mirrorGold', () => mirrorMaterial(S, { ...silver, low: 0.35, glass: 0.055, strap: 0.8, frameW: 0.012, frameCol: '#a9823e', glint: 0.9 }));
   lazy('mirrorMuq', () => { const m = mirrorMaterial(S, { ...silver, glass: 0.05, env: 2.4, glint: 1.2 }); m.vertexColors = true; m.side = DoubleSide; return m; });
   // bright chased silver of the zarih, polished
   lazy('silverIn', () => new MeshStandardMaterial({ color: new Color('#e9e4d6'), metalness: 1, roughness: 0.17, envMap: S.env.room, envMapIntensity: 1.9 }));

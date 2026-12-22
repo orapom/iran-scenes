@@ -2,7 +2,8 @@
 // scale. It opens on the classic raised view from the clock tower's side, dead on to the gold iwan between its two gold
 // minarets with the gold dome behind (photo a08); from there one can walk or fly through the courtyard, up to the
 // platform, through the iwan, round the riwaqs and into the tomb chamber. Visitors are small and modest; no holy person
-// is shown, and no inscription is written that is not confirmed (plain scrolls stand in the bands).
+// is shown, and no inscription is written that is not confirmed (Quran 62:9 on the minarets and the two lines on the clock tower
+// are, see NOTES.md; plain scrolls stand in the other bands).
 // This file only assembles the parts of ./imam-ali-shrine/parts.js; the plan and its sources are in PLAN.md there.
 import { BoxGeometry, Color, DirectionalLight, DoubleSide, FogExp2, Group, MathUtils, Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, Vector3 } from 'three';
 import { partsQuery, resolveParts, buildParts, checkParts, stage, partsPanel } from '../parts.js';
@@ -71,7 +72,7 @@ function build(ctx) {
       if (!done && (look || ++frames > 6)) ensure();
       const on = near(); for (const o of inside) o.visible = on;
       { const d = on && deep(); if (P.rawda) P.rawda.visible = d; if (P.zarih) P.zarih.visible = d; if (P['north-halls']) for (const o of P['north-halls'].userData.inside) o.visible = eye.z < -20 && eye.y < 14; }
-      { const r = P.riwaq?.getObjectByName('riwaq-reflection'), e = eye, inR = e.y < 9 && e.x > -17 && e.x < 20 && Math.abs(e.z) < 19, core = e.y < 11 && Math.max(Math.abs(e.x), Math.abs(e.z)) < 9; if (r) r.visible = inR && !core; for (const o of fine) o.visible = deep(); for (const g of P.visitors?.userData.outside || []) g.visible = !core; }   // the floor's mirror image only for one who stands on it; from the tomb chamber the courts are out of sight
+      { const r = P.riwaq?.getObjectByName('riwaq-reflection'), e = eye, inR = e.y < 9 && e.x > -17 && e.x < 20 && Math.abs(e.z) < 19, core = e.y < 11 && Math.max(Math.abs(e.x), Math.abs(e.z)) < 9; if (r) r.visible = inR && !core; for (const o of fine) o.visible = deep(); for (const g of P.visitors?.userData.outside || []) g.visible = !core; for (const k of ['city', 'canopies', 'sahn-fatimah', 'side-halls', 'gate-outer', 'block', 'pigeons', 'mosque', 'roofs']) if (P[k]) P[k].visible = !core; if (inR && e.x < 15) for (const k of ['city', 'canopies', 'sahn-fatimah', 'pigeons', 'roofs']) if (P[k]) P[k].visible = false; }   // the floor's mirror image only for one who stands on it; from the tomb chamber the courts are out of sight
       for (const o of mosqueIn) o.visible = indoors() > 0;
       { const want = Math.max(indoors(), 0.75 * C.U.uLamp.value, 0.22), k = adapt < 0 || look ? want : adapt + (want - adapt) * Math.min(1, dt * 2.5); if (Math.abs(k - adapt) > 0.004) C.adapt(adapt = k); }   // the eye grows used to the lamplight as one walks in
       hooks.update(t, dt, cam);

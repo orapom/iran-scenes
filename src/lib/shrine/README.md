@@ -16,6 +16,8 @@ no image files, no photos. First used by `imam-ali-shrine`; written so other shr
 | `ornament.js` | `arab`, `band`, `shamsa`, `vase`, `brickEdge`, `girih` on a `tilePainter`; `islimi(px, colours)` | fine mirrored arabesque at true scale, medallions, vase panels, guard borders, brick-edged arches |
 | `muqarnas.js` | `muqarnasHood({ W, D, zs, zt, start, tiers, cell })` | a light hood in code, for middle distances |
 | `scallops.js` | `scallops({ lines, ys, counts, seg, rim, dark })`, `corniceLines(...)` | muqarnas as corbelled tiers of scoops for any plan: a gilded hood, a tiled cornice, mirror glass over a door |
+| `cups.js` | `cups({ lines, ys, counts, bulge, band, dark })` | muqarnas as staggered nets of hanging cups that swell forward: a gilded hood seen from below, mirrored corner fans |
+| `naskh.js` | `script(g, text, x, y, w, h, { fill, stretch })` | sets a confirmed text in a box of a canvas (Amiri Bold, OFL, cut to the letters used: cut it again for a new text) |
 | `sculta-mesh.js`, `sculta/convert.mjs` | sculta `.glb` → a compact module with baked occlusion → geometry | hoods seen close (imam-ali-shrine/sculta) |
 | `textures.js` | data textures, normal maps from heights, noise, a cache per renderer | helpers |
 
@@ -30,3 +32,4 @@ NOTES.md); until then a band carries scrolls.
 - 22 Dec 2026: first version, with `imam-ali-shrine`.
 - 2026-12-22 (imam-ali-shrine, pass 1): new `ornament.js`. New options, all off by default, so nothing changes for present users: `mirrorMaterial` `girih` (six-pointed stars, metres apart) and `blue`; `goldMaterial` `spots` ([count, height, reach, strength]) and `fade`; `archAt` / `archPts` last argument `pow` (2.3 as before; lower is sharper).
 - 2026-12-22 (imam-ali-shrine, pass 2): new `scallops.js`. New options, all off by default: `shrineEnvironments` `sky`, `floorVary`; `goldPlates` `jit` (each plate's own tilt; 0.006 for flat fronts, more turns them into a checkerboard), `nails`; `marbleMaterial` `lamps` and the new `poolLight()` (mast lamps on a floor by night); `mirrorMaterial` `glass` with `frame`, `frameW`, `frameCol`, `glint`, `flash`, `low`, `glow` (silvered glass that flashes as one moves). `imam-reza-shrine` and `akbarieh-garden` compared before and after, day and night: unchanged.
+- 2026-12-22 (imam-ali-shrine, pass 3): new `cups.js` and `naskh.js`. New options, all off by default: `goldMaterial` `sheets` (polished sheets drawn in the shader, no two alike, joints that thin out with distance; pass `null` for the texture); `mirrorMaterial` `strap`, `hexTone` (with `glass`: strapwork of stars, hexagons and triangles); `nicheGeometry` `pow` (2.3 as before). The shaders for the earlier options were compared as text before and after: the same.

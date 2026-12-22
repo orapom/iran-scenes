@@ -50,7 +50,7 @@ export const MOSQUE = { x0: -44.2, x1: -16.7, z0: -20.0, z1: 20.0, h: 12.0 };
 // the gates (p01): the great iwans in the middle of the south and north sides stand on the shrine's own axis
 export const GATES = {
   saa: { side: 'e', at: -0.3, w: 7.4, h: 13.0, open: 5.0, apex: 10.6, door: [3.6, 4.6] },
-  muslim: { side: 'e', at: -8.4, w: 5.2, open: 3.3, door: [3.3, 4.0] },
+  muslim: { side: 'e', at: -8.4, w: 5.2, open: 3.3, door: [3.3, 4.0], portal: 4.4 },   // its street portal is narrow, a tiled frame in the brick (c15)
   ulama: { side: 'n', at: 0.2, w: 7.6, h: 12.9, open: 5.2, apex: 10.6, door: [3.0, 4.2], closed: true },
   tusi: { side: 'n', at: 12.2, w: 5.4, open: 3.3, door: [3.3, 4.0], hall: 18.5 },
   qibla: { side: 's', at: 0.2, w: 7.6, h: 12.9, open: 5.2, apex: 10.6, door: [3.48, 4.3] },

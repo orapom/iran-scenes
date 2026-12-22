@@ -67,6 +67,11 @@ export function goldPlates(key, o = {}) {
 //   floodY: Vector3(base height, fade height, facing weight), floodDir (the side the lamps stand on), normal (scale),
 //   spots ([count, height, reach, strength]): lamps standing in a ring at the foot of a dome or shaft: a pool of light over
 //   each, fading upward (`fade`: how fast the whole wash fades with height, exponent, default 1),
+//   sheets ({ w, h, tilt, pillow, tone, joint, seam, bond, net, per }): polished sheets drawn in the shader instead of a plate texture
+//     (tex = null), no two alike: w x h metres each, turned by up to `tilt` and swollen by `pillow` (radians), so each mirrors
+//     something else and shades across itself; `tone`: how much paler or deeper by turns; `joint`: width of the seam in metres and
+//     `seam` its darkness, thinned out with distance so that a far wall shows no grid; `net`: lozenges; `per`: metres one uv unit
+//     spans (for `rep` geometries); `bond`: courses in brick bond,
 //   facets (mirror-mosaic facet size in metres: the gilding broken into glints), key (shader cache key).
 export function goldMaterial(S, tex, o = {}) {
   const m = new MeshStandardMaterial({
@@ -79,13 +84,13 @@ export function goldMaterial(S, tex, o = {}) {
   const fy = o.floodY ?? new Vector3(0, 30, 0.6), fd = (o.floodDir ?? new Vector3(0, 0.3, 1)).clone().normalize();
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, { uLamp: S.U.uLamp, uFlood: S.U.uFlood, uFloodY: { value: fy }, uFloodDir: { value: fd }, uRep: { value: new Vector2(rep[0], rep[1]) } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_INSTANCING\nvWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#endif\nvWn = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn; varying vec2 vGu;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvGu = uv; vWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_INSTANCING\nvWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#endif\nvWn = normalize(mat3(modelMatrix) * objectNormal);');
     const uvCode = world
       ? `vec3 aw = abs(vWn); vec2 gUv = ((aw.x > aw.y && aw.x > aw.z) ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy)) / ${world.toFixed(3)};`
       : 'vec2 gUv = vMapUv * uRep;';
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uFlood, uFloodY, uFloodDir; uniform vec2 uRep; varying vec3 vWp; varying vec3 vWn; vec3 gFac = vec3(0.5);')
-      .replace('#include <map_fragment>', m.map ? `${uvCode} vec4 gT = texture2D(map, gUv); diffuseColor.rgb *= gT.rgb;` : 'vec4 gT = vec4(1.0, 1.0, 1.0, 0.2); vec2 gUv = vec2(0.0);')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uFlood, uFloodY, uFloodDir; uniform vec2 uRep; varying vec3 vWp; varying vec3 vWn; varying vec2 vGu; vec3 gFac = vec3(0.5);')
+      .replace('#include <map_fragment>', m.map ? `${uvCode} vec4 gT = texture2D(map, gUv); diffuseColor.rgb *= gT.rgb;` : o.sheets ? sheetCode(o.sheets, world ? uvCode.replace(`/ ${world.toFixed(3)}`, '') : `vec2 gUv = vGu * vec2(${(o.sheets.per ?? 1).toFixed(3)});`) : 'vec4 gT = vec4(1.0, 1.0, 1.0, 0.2); vec2 gUv = vec2(0.0);')
       .replace('#include <color_fragment>', `#include <color_fragment>
         ${o.facets ? `{
           vec3 aw2 = abs(normalize(vWn));
@@ -96,7 +101,7 @@ export function goldMaterial(S, tex, o = {}) {
           gFac = mix(vec3(0.5), gFac, fk);
           diffuseColor.rgb *= 0.84 + 0.32 * gFac.z;
         }` : ''}`)
-      .replace('#include <normal_fragment_maps>', (m.normalMap ? `{ vec3 mapN = texture2D(normalMap, gUv).xyz * 2.0 - 1.0; mapN.xy *= normalScale; ${world ? 'mat3 gTbn = getTangentFrame(-vViewPosition, normal, gUv); normal = normalize(gTbn * mapN);' : 'normal = normalize(tbn * mapN);'} }` : '')
+      .replace('#include <normal_fragment_maps>', (o.sheets ? `{ vec3 pw = gTilt; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }` : '') + (m.normalMap ? `{ vec3 mapN = texture2D(normalMap, gUv).xyz * 2.0 - 1.0; mapN.xy *= normalScale; ${world ? 'mat3 gTbn = getTangentFrame(-vViewPosition, normal, gUv); normal = normalize(gTbn * mapN);' : 'normal = normalize(tbn * mapN);'} }` : '')
         + (o.facets ? `{ vec3 pw = (gFac - 0.5) * 0.34; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }` : ''))
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * (0.5 + 1.7 * gT.a);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -111,9 +116,22 @@ export function goldMaterial(S, tex, o = {}) {
             totalEmissiveRadiance += uLamp * ${o.spots[3].toFixed(2)} * uFlood * diffuseColor.rgb * sa * exp(-sy * sy * (sy < 0.0 ? 6.0 : 1.0)); }` : ''}
         }`);
   };
-  m.customProgramCacheKey = () => `shrine-gold-${o.sheen ?? 0}-${o.pools ?? 0}-${o.spots ?? 0}-${o.fade ?? 1}-${o.flood ?? 1}-${o.upMin ?? 0}-` + (o.key || 'g') + (world ? 'w' : 'u') + (o.facets ? 'f' : '');
+  m.customProgramCacheKey = () => `shrine-gold-${o.sheen ?? 0}-${o.pools ?? 0}-${o.spots ?? 0}-${o.fade ?? 1}-${o.flood ?? 1}-${o.upMin ?? 0}-` + (o.key || 'g') + (world ? 'w' : 'u') + (o.facets ? 'f' : '') + (o.sheets ? JSON.stringify(o.sheets) : '');
   return m;
 }
+
+// one polished sheet after another: its own turn, swell, tone and polish, a hair-thin joint round it
+const sheetCode = (q, uvCode) => { const f = (v) => v.toFixed(4); return `${uvCode} vec4 gT; vec3 gTilt; {
+  vec2 sp = gUv / vec2(${f(q.w ?? 0.42)}, ${f(q.h ?? q.w ?? 0.42)}); ${q.net ? 'sp = vec2(sp.x + sp.y, sp.x - sp.y);' : ''} ${q.bond ? 'sp.x += 0.5 * mod(floor(sp.y), 2.0);' : ''}
+  vec2 si = floor(sp), sf = sp - si, sw = max(fwidth(gUv / vec2(${f(q.w ?? 0.42)}, ${f(q.h ?? q.w ?? 0.42)})), vec2(1e-5)); float far = max(sw.x, sw.y), sk = 1.0 - smoothstep(0.25, 0.9, far);
+  vec3 sh1 = fract(sin(vec3(dot(si, vec2(12.99, 78.23)), dot(si, vec2(39.35, 11.13)), dot(si, vec2(73.1, 27.9)))) * 43758.55);
+  vec2 sd = min(sf, 1.0 - sf) * vec2(${f(q.w ?? 0.42)}, ${f(q.h ?? q.w ?? 0.42)}); float jd = min(sd.x, sd.y), jp = far * ${f(Math.min(q.w ?? 0.42, q.h ?? q.w ?? 0.42))}, jw = ${f(q.joint ?? 0.004)};
+  float jo = (1.0 - smoothstep(jw * 0.5, jw * 0.5 + max(jp, 0.0015), jd)) * clamp(jw * 1.6 / max(jp, 1e-4), 0.0, 1.0);
+  float tn = mix(1.0, 1.0 - ${f(q.tone ?? 0.16)} + ${f(q.tone ?? 0.16)} * sh1.z, sk);
+  gT = vec4(vec3(tn) * mix(vec3(1.0), vec3(1.0, 0.96, 0.86), sh1.x * sk * ${f(Math.min(1, (q.tone ?? 0.16) * 3))}) * (1.0 - ${f(q.seam ?? 0.35)} * jo), 0.12 + 0.16 * sh1.y * sk + 0.3 * jo);
+  vec3 wn = normalize(vWn), ta = normalize(abs(wn.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : cross(vec3(0.0, 1.0, 0.0), wn)), tb = cross(wn, ta); vec2 sq = (sh1.xy - 0.5) * 2.0 * ${f(q.tilt ?? 0.02)} + (sf - 0.5) * 2.0 * ${f(q.pillow ?? 0.02)} * (0.5 + sh1.z);
+  gTilt = (ta * sq.x + tb * sq.y) * sk; }
+  diffuseColor.rgb *= gT.rgb;`; };
 
 // the material alone (part viewer): the dome gold
 export function build(ctx) {

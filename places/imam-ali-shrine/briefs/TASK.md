@@ -48,3 +48,8 @@ Fix the reviews' findings first, worst first; say why if you reject one.
 - There are six passes, not four, so that at least four have both a Codex and a Fable review. Every pass still covers every part.
   Pass 5: whatever the reviews still find wrong, worst first, inside as much as outside. Pass 6: last faults, speed on desktop
   and phone, the site map, and complete records.
+- Pass 3 and later also act on `reviews/2026-12-22-after-pass2-orchestrator.md`. Its settled facts (pale clock dials) win over an outside review.
+- Pass 3 runs without Codex (owner's choice, 22 Dec 2026); Codex reviews again from pass 4. There are now seven passes:
+  passes 5 and 6 fix whatever the reviews still find wrong, worst first; pass 7 has the closing aims listed above for pass 6.
+- Shared code outside `src/lib/shrine/` (engine, explore, site map, sky, people, tools): do not fix it here. Write a line starting
+  `SHARED:` in PROGRESS.md (what, where, how bad, suggested patch); the orchestrator passes it on. Carry on with another part.

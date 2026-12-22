@@ -10,6 +10,9 @@
 //     small triangles of silvered glass, each flashing or dark by its own tilt as one moves, and never finer than a few
 //     pixels, so a far wall still glitters; `frame`: the net of six-pointed stars drawn over them in thin painted cames;
 //     `glint`, `flash`: how many and how bright the flashes are; `low`: the dimmest glass; `glow`: a steady share of light
+//   const m = mirrorMaterial(S, { glass: 0.06, strap: 0.62, frameCol: '#27408c' });   strapwork (Najaf's riwaqs, d02): hexagons, six-pointed
+//     stars and small triangles edged in thin painted lines, `strap` metres from star to star, the bands between them set with
+//     bright teeth of glass; stars are cut as raised points, hexagons filled with small dim facets; `frameW`: the lines' width
 import { MeshStandardMaterial, Color } from 'three';
 import { shrineShared } from './context.js';
 
@@ -39,12 +42,23 @@ export function mirrorMaterial(S, o = {}) {
             float fw = length(fwidth(p)), lv = max(0.0, floor(log2(max(fw * 3.5 / ${o.glass.toFixed(4)}, 1.0)))), fs = ${o.glass.toFixed(4)} * exp2(lv);
             vec2 fp = p / fs, fi = floor(fp), ff = fp - fi; float dg = mod(fi.x + fi.y, 2.0); float half_ = dg < 0.5 ? step(ff.x, ff.y) : step(1.0, ff.x + ff.y);
             vec3 id = vec3(fi + 0.5, half_ * 7.0 + lv * 13.0);
+            ${o.strap ? `vec2 kp = p / ${o.strap.toFixed(3)}; const vec2 ks = vec2(1.0, 1.7320508); vec2 ka = mod(kp, ks) - ks * 0.5, kb = mod(kp + ks * 0.5, ks) - ks * 0.5; bool k1 = dot(ka, ka) < dot(kb, kb); vec2 kq = k1 ? ka : kb;
+            vec2 kid = floor((k1 ? kp : kp + ks * 0.5) / ks) * 2.0 + (k1 ? 0.0 : 1.0);
+            float kan = atan(kq.y, kq.x), kr = length(kq), kr6 = floor(kan / 1.0471976 + 0.5), kf = kan - kr6 * 1.0471976; vec2 kv = kr * vec2(cos(kf), abs(sin(kf)));
+            // the star: from a notch toward the neighbour (r .2) to a tip between two neighbours (r .36); the hexagon half way to it; the triangle between three
+            vec2 sA = vec2(0.2, 0.0), sE = normalize(0.36 * vec2(0.8660254, 0.5) - sA); float sStar = dot(kv - sA, vec2(sE.y, -sE.x));
+            vec2 hx = kv - vec2(0.5, 0.0); float sHex = max(abs(hx.x), abs(hx.x) * 0.5 + abs(hx.y) * 0.8660254) - 0.165;
+            vec2 tr = kv - vec2(0.5, 0.2886751); float sTri = max(-tr.y, max(tr.x * 0.8660254 + tr.y * 0.5, -tr.x * 0.8660254 + tr.y * 0.5)) - 0.04;
+            float kReg = sStar < 0.0 ? 1.0 : (sHex < 0.0 ? 2.0 : (sTri < 0.0 ? 3.0 : 0.0)), kEdge = min(abs(sStar), min(abs(sHex), abs(sTri)));
+            float kgp = length(fwidth(kp)), kk = 1.0 - smoothstep(0.05, 0.25, kgp); if (kReg == 1.0 || kReg == 3.0) id = mix(id, vec3(kid * 3.0 + (kReg == 3.0 ? 40.0 : 0.0), kr6 + (kf > 0.0 ? 9.0 : 0.0) + 0.5), step(0.4, kk));` : ''}
             mFac = fract(sin(vec3(dot(id, vec3(12.99, 78.23, 3.71)), dot(id, vec3(39.35, 11.13, 7.13)), dot(id, vec3(73.1, 27.9, 1.93)))) * 43758.55);
             vec3 vw = normalize(cameraPosition - vWp); float sw = fract(mFac.x * 7.0 + dot(vw, vec3(2.3, 3.1, 2.7)) * (1.0 + mFac.y));
             mGlint = smoothstep(${(1 - 0.16 * (o.glint ?? 1)).toFixed(3)}, 1.0, sw) * (0.4 + 0.6 * mFac.z);
             // tone: facet by facet, and broad slow changes of light over the wall; some glass leans to blue, some to warm
             float br = 0.5 + 0.5 * sin(p.x * 1.7 + 2.0 * sin(p.y * 0.9)) * sin(p.y * 1.3 + 1.6 * sin(p.x * 0.7));
             diffuseColor.rgb *= mix(${(o.low ?? 0.5).toFixed(2)}, 1.05, mFac.z) * mix(0.72, 1.12, br) * (1.0 - 0.45 * step(mFac.y, 0.1)) * mix(vec3(0.90, 0.97, 1.10), vec3(1.08, 1.0, 0.86), mFac.x);
+            ${o.strap ? `diffuseColor.rgb *= mix(1.0, kReg < 0.5 ? 1.22 : (kReg < 1.5 ? 1.1 : (kReg < 2.5 ? ${(o.hexTone ?? 0.62).toFixed(2)} : 0.4)), kk);
+            mLine = (1.0 - smoothstep(${(o.frameW ?? 0.012).toFixed(3)}, ${(o.frameW ?? 0.012).toFixed(3)} + kgp * 1.2, kEdge)) * (1.0 - smoothstep(0.04, 0.2, kgp));` : ''}
             ${gold ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${gold.r.toFixed(3)}, ${gold.g.toFixed(3)}, ${gold.b.toFixed(3)}), step(0.8, mFac.y) * 0.75);` : ''}
             ${o.frame ? `vec2 hp = p / ${o.frame.toFixed(3)}; const vec2 hs = vec2(1.0, 1.7320508); vec2 ha = mod(hp, hs) - hs * 0.5, hb = mod(hp + hs * 0.5, hs) - hs * 0.5, hq = dot(ha, ha) < dot(hb, hb) ? ha : hb;
             float an = atan(hq.y, hq.x), rr = length(hq), af = abs(mod(an, 1.0471976) - 0.5235988); vec2 sp = rr * vec2(cos(af), sin(af)), tA = vec2(0.27, 0.0), tB = 0.46 * vec2(0.8660254, 0.5), te = normalize(tB - tA);
@@ -92,7 +106,7 @@ export function mirrorMaterial(S, o = {}) {
         outgoingLight = mix(outgoingLight, uPlaster * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + 0.18 * vec3(0.9)) , mLine * 0.85);
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}` : ''}`;
+  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}-${o.strap ?? 0}-${o.hexTone ?? 0}` : ''}`;
   return m;
 }
 

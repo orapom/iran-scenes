@@ -35,9 +35,9 @@ export function build(ctx) {
   const bm = new Mesh(bulb, M.goldDome); bm.castShadow = true; bm.name = 'bulb'; g.add(bm);
   // the enamel band
   const [b0, b1] = DOME.band, P = tilePainter({ W: 2048, H: 468, w: 6.4, h: 1.46 });
-  bandOf(P, P.rect(0, 0, 6.4, 1.46), { ground: '#262a78', line: '#d3a850', line2: '#7d7fb8', cols: ['#d3a850', '#e4cf9a', '#d3a850'], rep: 0.64, weight: 1.35, guard: 0.13, gcol: '#c9a04a', gdot: '#262a78', grid: false });
-  const bt = P.texture(true); bt.repeat.set(8, 1);
-  const blue = new MeshStandardMaterial({ map: bt, roughness: 0.3, metalness: 0.05, emissive: '#ffcf8a', emissiveMap: bt, emissiveIntensity: 0 });
+  bandOf(P, P.rect(0, 0, 6.4, 1.46), { ground: '#2a3f9c', line: '#e2bd66', line2: '#8fa0d8', cols: ['#d3a850', '#e4cf9a', '#d3a850'], rep: 0.64, weight: 1.35, guard: 0.13, gcol: '#c9a04a', gdot: '#2a3f9c', grid: false });
+  for (const y of [0.13, 1.29]) P.fill(P.rect(0, y, 6.4, y + 0.05), '#3aa6b4'); const bt = P.texture(true); bt.repeat.set(8, 1);
+  const blue = new MeshStandardMaterial({ map: bt, roughness: 0.3, metalness: 0.05, emissive: '#ffeed2', emissiveMap: bt, emissiveIntensity: 0 });
   const band = new Mesh(new CylinderGeometry(DOME.drumR + 0.02, DOME.drumR + 0.02, b1 - b0, 96, 1, true), blue); band.position.y = (b0 + b1) / 2; g.add(band);
   for (const y of [b0, b1]) { const t = new Mesh(new TorusGeometry(DOME.drumR + 0.03, 0.05, 6, 96), M.goldTrim); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
   // the drum: gilded, with 12 arched windows (a dark lattice, lit from inside by night) in deep reveals
@@ -68,6 +68,6 @@ export function build(ctx) {
   const l0 = new Color('#6b675c'), l1 = new Color('#ffe9b8');
   // night: the drum's windows green from the lamps inside (a08, n13), the band lit with the gold
   const lit = new Color('#4fae62'), dark = new Color('#1d2421');
-  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.3 * k; lamp.color.copy(l0).lerp(l1, k).multiplyScalar(1 + 1.6 * k); };
+  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.5 * k; lamp.color.copy(l0).lerp(l1, k).multiplyScalar(1 + 1.6 * k); };
   return g;
 }

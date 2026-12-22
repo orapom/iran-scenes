@@ -1,16 +1,18 @@
 // The clock tower over Bab al-Sa'a (ALMERJA-C, HAYD p.4, IMAMALI p.24; photos b10, c01, e04, n03): about 14 m over the
 // second storey (top 26.3 m over the courtyard); a square shaft dressed in blue haft-rang tile with tall pointed
-// panels and a band of white thuluth (unconfirmed: plain), a gallery on tiled muqarnas with a gilt railing and lanterns at
+// panels of interlaced brick arches (e05), over them on each side a line of the testimony in gold (e04, e05, c01), a gallery on tiled muqarnas with a gilt railing and lanterns at
 // the corners, the clock stage with a dial on each of its four sides (e15: black Roman numerals on pale segments, a pale heart, in a black
 // ring and a frame of cream brick), a
 // second muqarnas cornice, and on the square roof eight gilded columns carrying a gilded dome over the bells, with a finial.
 // Built about its own axis at the origin, y from the courtyard floor; placed over the gate on the east side.
 import { Group, Mesh, BoxGeometry, CylinderGeometry, LatheGeometry, Vector2, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace, CircleGeometry, InstancedMesh, Object3D, MeshBasicMaterial, ConeGeometry, DoubleSide } from 'three';
 import { archHeads } from './minaret.js';
+import { ribbon } from './arcade.js';
 import { CLOCK, GATES, COURT } from './plan.js';
 import { shared } from './context.js';
 import { tilePainter, tileMaterial, TILE } from '../../lib/shrine/tiles.js';
-import { arab, band, shamsa } from '../../lib/shrine/ornament.js';
+import { arab, band, shamsa, shamsaPts, brickEdge } from '../../lib/shrine/ornament.js';
+import { script } from '../../lib/shrine/naskh.js';
 import { archPts } from '../../lib/shrine/arch.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { scallops, corniceLines } from '../../lib/shrine/scallops.js';
@@ -24,25 +26,27 @@ export const meta = {
 };
 
 function faceTexture() {
-  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
-  // after e15: a black disc, twelve pale segments with a black numeral standing in each, a pale heart cut by thin black arms
-  const disc = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(256, 256, r, 0, 7); g.fill(); }; disc(254, '#17181b'); disc(238, '#dcdce0'); g.strokeStyle = '#17181b'; g.lineWidth = 5; g.beginPath(); g.arc(256, 256, 226, 0, 7); g.stroke();
-  g.fillStyle = '#17181b'; g.font = 'bold 104px serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), K = '#121316', L = '#dcdde3'; g.scale(2, 2);
+  // after e15, e04: a broad black ring with a pale minute track in it; twelve heavy black numerals that nearly fill a pale ring; a second
+  // black ring; a pale heart with a thin S-shaped tracery
+  const disc = (r, col) => { g.fillStyle = col; g.beginPath(); g.arc(256, 256, r, 0, 7); g.fill(); }; disc(255, K); disc(216, L);
+  g.fillStyle = L; for (let i = 0; i < 60; i++) { g.save(); g.translate(256, 256); g.rotate(i / 60 * Math.PI * 2 + 0.052); g.fillRect(-7.5, -241, 15, 13); g.restore(); }
+  g.fillStyle = K; g.font = '900 118px "Times New Roman", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.strokeStyle = K; g.lineWidth = 5;
   const R = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; g.save(); g.translate(256 + Math.cos(a) * 175, 256 + Math.sin(a) * 175); g.rotate(a + Math.PI / 2); g.scale(0.56, 1); g.fillText(R[i], 0, 0); g.restore(); }
-  for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2; g.save(); g.translate(256 + Math.cos(a) * 232, 256 + Math.sin(a) * 232); g.rotate(a); g.fillRect(-7, i % 5 ? -1.5 : -4, 14, i % 5 ? 3 : 8); g.restore(); }
-  g.lineWidth = 13; g.beginPath(); g.arc(256, 256, 124, 0, 7); g.stroke(); g.lineWidth = 5; for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * 6.2832; g.beginPath(); g.moveTo(256 + Math.cos(a) * 34, 256 + Math.sin(a) * 34); g.lineTo(256 + Math.cos(a) * 124, 256 + Math.sin(a) * 124); g.stroke(); } disc(36, '#17181b');
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2, m = g.measureText(R[i]), w = Math.min(0.72, 84 / m.width); g.save(); g.translate(256 + Math.cos(a) * 168, 256 + Math.sin(a) * 168); g.rotate(a + Math.PI / 2); g.scale(w, 1.12); g.fillText(R[i], 0, 39); g.strokeText(R[i], 0, 39); g.restore(); }
+  disc(126, K); disc(112, L); g.lineWidth = 5; g.save(); g.beginPath(); g.arc(256, 256, 112, 0, 7); g.clip(); for (const s of [-1, 1]) for (const o of [0, 1]) { g.beginPath(); g.arc(256 + (o ? s * 92 : s * 30), 256 + (o ? -s * 60 : s * 92), 92, 0, 7); g.stroke(); } g.restore(); disc(15, K);
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
 // one tile of the cornices' little niches (e05): a cobalt pointed arch in a turquoise and cream frame
 function nicheTile() {
-  const P = tilePainter({ W: 128, H: 160, w: 0.8, h: 1 }); P.fill(P.rect(0, 0, 0.8, 1), '#2f9aa8'); const A = archPts(0.08, 0.72, 0.06, 0.5, 0.93, 8); P.fill(P.rect(0, 0, 0.8, 1), '#24306e', A); P.outline(A, '#e8e2d0', 0.05);
-  P.star(0.4, 0.45, 0.17, 6, '#e8e2d0', '#d3a040'); const t = P.texture(); t.anisotropy = 8; return t;
+  const P = tilePainter({ W: 256, H: 256, w: 1, h: 1 }), W = '#e8e2d0', T = '#246f79', N = '#1f2660'; P.fill(P.rect(0, 0, 1, 1), T); const A = archPts(0.1, 0.9, 0.0, 0.5, 0.94, 10, 1.9);
+  P.fill(P.rect(0, 0, 1, 1), N, A); P.outline(A, '#14151c', 0.06); P.outline(A, W, 0.03); const M = shamsaPts(0.5, 0.42, 0.24, 0.27, 6, 0.2); P.fill(P.rect(0, 0, 1, 1), T, M); P.outline(M, W, 0.022); const I = shamsaPts(0.5, 0.42, 0.13, 0.17, 4, 0.2); P.fill(P.rect(0, 0, 1, 1), W, I);
+  P.star(0.5, 0.42, 0.08, 5, '#d3932f', '#8f3f38'); for (const x of [0.2, 0.8]) P.star(x, 0.2, 0.06, 6, W, '#8f3f38'); const t = P.texture(); t.anisotropy = 8; return t;
 }
 // tiers of tiled scoops climbing outward round a square shaft from width w0 to w1, with a fringe of white drops at the lip (c01)
-function squareMuqarnas(w0, w1, y0, y1, n, tiers = 4) {
-  const out = (w1 - w0) / 2, h = w0 / 2, L = corniceLines(-h, h, y0, y1, out, tiers, true), one = scallops({ ...L, counts: Array.from({ length: tiers }, (_, k) => n + k), seg: 4, rim: 0.012, dark: 0.45, shade: 1 }).translate(0, 0, h);
+function squareMuqarnas(w0, w1, y0, y1, counts, tiers = counts.length) {
+  const out = (w1 - w0) / 2, h = w0 / 2, L = corniceLines(-h, h, y0, y1, out, tiers, true), one = scallops({ ...L, counts, seg: 5, rim: 0.012, dark: 0.4, shade: 0.95 }).translate(0, 0, h);
   return mergeGeometries([0, 1, 2, 3].map((s) => one.clone().rotateY(s * Math.PI / 2)));
 }
 function drops(w, y, n) { const L = []; for (let s = 0; s < 4; s++) for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n - 0.5) * w; L.push(new ConeGeometry(0.03, 0.13, 5).rotateX(Math.PI).toNonIndexed().translate(t, y, w / 2 - 0.02).rotateY(s * Math.PI / 2)); } return mergeGeometries(L); }
@@ -58,22 +62,30 @@ export function build(ctx) {
   // placed over the gate's pishtaq, set back from the courtyard face by half the arcade's depth
   g.position.set(COURT.x1 + CLOCK.w / 2 + 0.6, 0, g0.at);
   const w = CLOCK.w, [s0, s1] = CLOCK.shaft, [f0, f1] = CLOCK.faces;
-  // the tile of the shaft (e05, b10, c01): four tall cobalt arches a side, white and turquoise lozenges between their
-  // crossing heads, a band of scrolls (its text is not confirmed), then the clock stage: scrolls round the dial's ring
-  const H = f1 - s0, P = tilePainter({ W: 1024, H: Math.round(1024 * H / w), w, h: H, seed: 333 }), C = { cream: '#e8e2d0', gold: '#d3a040', brick: '#d9c79c' }, R = P.rect; P.fill(R(0, 0, w, H), C.cream);
-  arab(P, R(0, 0, w, s1 - s0), { ground: C.cream, line: '#2b3a78', cols: [TILE.turq, C.gold, TILE.turq], rep: 0.3, cx: w / 2 });
-  for (let i = 0; i < 8; i++) { const x = (i - 0.5) * w / 8; P.outline(archPts(x, x + w / 4, 0, 0.9, 1.9, 10), i % 2 ? '#2f9aa8' : C.gold, 0.03); }
-  for (let i = 0; i < 4; i++) { const x = i * w / 4, A = archPts(x + 0.05, x + w / 4 - 0.05, 0, 0.5, 1.75, 10); arab(P, R(x, 0, x + w / 4, 1.8), { ground: '#24306e', line: C.gold, line2: '#d9d4e4', cols: [C.cream, TILE.turqL, C.gold], rep: 0.5, pts: A, cx: x + w / 8 }); P.outline(A, C.brick, 0.05); shamsa(P, x + w / 4, 1.6, 0.17, 0.3, { ground: TILE.turq, line: C.cream, edge: C.gold, rep: 0.3 }); }
-  band(P, R(0, 2.0, w, 2.55), { ground: '#24306e', line: C.gold, guard: 0.06, rep: 0.36 }); arab(P, R(0, f0 - s0, w, H), { ground: '#2b3f80', line: C.cream, cols: [TILE.turqL, C.gold, C.cream], rep: 0.36, cx: w / 2 });
-  { const y = (f0 + f1) / 2 - s0; for (const [q, c] of [[1.2, C.gold], [1.17, C.brick], [1.02, '#24306e'], [0.93, C.gold]]) P.fill(R(0, 0, w, H), c, Array.from({ length: 40 }, (_, i) => [w / 2 + Math.cos(i / 40 * 6.2832) * q, y + Math.sin(i / 40 * 6.2832) * q])); for (const x of [0.08, w - 0.08]) P.fill(R(x - 0.05, f0 - s0, x + 0.05, H), TILE.turq); }
-  const tile = tileMaterial(S, P.texture(), P.normalTexture(1.5), { rough: 0.32 });
-  tile.emissive.set('#d8e4ff'); tile.emissiveMap = tile.map; tile.emissiveIntensity = 0;
+  // the tile of the shaft, read off e05 (dead on): arches of cream brick between black and white lines, springing from feet a metre
+  // apart and reaching over two bays, so that they cross: cobalt under the small arches, white kites with a turquoise heart
+  // between the crossings, turquoise lozenges over them; then the line of writing in a cobalt cartouche on turquoise. The
+  // clock stage over it: cobalt scrolls with turquoise corners round the dial's brick ring (e15), in frames of brick.
+  const H = f1 - s0, C = { cream: '#ece6d6', gold: '#e0a93a', brick: '#d8c49c', navy: '#1f2463', turq: '#207f86', ink: '#17181f' }, TXT = ['أَشْهَدُ أَنَّ عَلِيًّا وَلِيُّ اللَّهِ', 'أَشْهَدُ أَنَّ عَلِيًّا حُجَّةُ اللَّهِ'], phone = Math.min(innerWidth, innerHeight) < 600;
+  const sheet = (text) => { const P = tilePainter({ W: phone ? 768 : 1536, H: Math.round((phone ? 768 : 1536) * H / w), w, h: H, seed: 333 }), R = P.rect, F = w / 4, T0 = CLOCK.balcony - 0.72 - s0, t0 = T0 - 0.6, ap = t0 - 0.12, sp = ap - 2.6, X0 = P.X, Y0 = P.Y;
+    P.fill(R(0, 0, w, H), C.cream); arab(P, R(0, 0, w, t0), { ground: C.cream, line: C.gold, line2: '#2f3a78', cols: [C.turq, C.navy, C.gold], rep: 0.36, cx: w / 2, weight: 0.8, grid: false });
+    for (let i = -1; i < 5; i++) { const x = i * F, L = [[x + F / 2, ap - 0.02], [x + F * 0.9, ap - 0.33], [x + F / 2, ap - 0.68], [x + F * 0.1, ap - 0.33]].map(([a, b]) => [a + F / 2, b + 0.06]); P.fill(R(0, 0, w, t0), C.turq, L); arab(P, R(0, 0, w, t0), { ground: C.turq, line: C.cream, cols: [C.gold, C.navy, C.cream], rep: 0.3, weight: 0.8, pts: L, grid: false }); P.fill(R(0, 0, w, t0), C.cream, shamsaPts(x + F, ap - 0.29, 0.1, 0.16, 4, 0.2)); P.star(x + F, ap - 0.29, 0.06, 4, C.gold, '#8f3f38');
+      const S = archPts(x, x + F, sp, sp + 1.0, ap - 0.8, 10); arab(P, R(x, 0, x + F, t0), { ground: C.navy, line: '#d9c58a', line2: C.turq, cols: [C.cream, C.turq, C.cream], heart: '#8f3f38', rep: 0.52, cx: x + F / 2, weight: 0.75, pts: S, grid: false }); P.fill(R(0, 0, w, t0), C.turq, shamsaPts(x + F, ap - 1.05, 0.15, 0.26, 6, 0.2)); P.star(x + F, ap - 1.03, 0.09, 7, C.cream, '#8f3f38'); }
+    for (let i = -2; i < 5; i++) { const A = archPts(i * F, (i + 2) * F, sp, sp + 0.6, ap, 26, 2.3); P.outline(A, C.ink, 0.15); P.outline(A, C.cream, 0.125); brickEdge(P, A, 0.095, [C.brick, C.ink]); brickEdge(P, A, 0.085, [C.brick, '#c9b288']); }
+    const brick = (a, b, v) => { for (let x = v ? a.y0 : a.x0; x < (v ? a.y1 : a.x1); x += 0.12) P.fill(v ? R(a.x0, x + 0.006, a.x1, x + 0.114) : R(x + 0.006, a.y0, x + 0.114, a.y1), b); }; const frame = (y0, y1) => { P.fill(R(0, y0, w, y0 + 0.08), C.ink); P.fill(R(0, y1 - 0.08, w, y1), C.ink); brick(R(0, y0 + 0.01, w, y0 + 0.07), C.brick); brick(R(0, y1 - 0.07, w, y1 - 0.01), C.brick); };
+    P.fill(R(0, t0, w, T0 + 0.1), C.turq); arab(P, R(0, t0, w, T0), { ground: C.turq, line: C.navy, cols: [C.cream, C.gold, C.cream], heart: '#8f3f38', rep: 0.27, weight: 0.8, grid: false }); { const y = (t0 + T0) / 2, hh = 0.2, a = 0.52, b = w - 0.52, K = [[a, y], [a + 0.09, y + hh * 0.55], [a + 0.24, y + hh], [b - 0.24, y + hh], [b - 0.09, y + hh * 0.55], [b, y], [b - 0.09, y - hh * 0.55], [b - 0.24, y - hh], [a + 0.24, y - hh], [a + 0.09, y - hh * 0.55]]; P.fill(R(0, t0, w, T0), C.navy, K); P.outline(K, C.gold, 0.02); script(P.g, text, X0(a + 0.2), Y0(y + 0.175), X0(b - a - 0.4), Y0(0) - Y0(0.35), { fill: '#f2c766', stretch: 1.6 }); } frame(t0 - 0.04, T0 + 0.04);
+    const q0 = f0 - s0 + 0.35; band(P, R(0, f0 - s0 - 0.2, w, q0), { ground: C.navy, guard: 0.05, rep: 0.27, gcol: C.brick }); arab(P, R(0, q0, w, H), { ground: C.navy, line: '#d9c56a', line2: C.cream, cols: [C.cream, C.turq, C.cream], heart: '#8f3f38', rep: 0.62, cx: w / 2, weight: 0.8, grid: false });
+    const yc = (q0 + H - 0.1) / 2; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const cx = w / 2 + sx * w / 2, cy = sy < 0 ? q0 : H; P.fill(R(0, q0, w, H), C.turq, [[cx, cy], [cx - sx * 1.05, cy], [cx - sx * 0.8, cy - sy * 0.22], [cx - sx * 0.42, cy - sy * 0.36], [cx - sx * 0.24, cy - sy * 0.8], [cx, cy - sy * 1.0]]); P.star(cx - sx * 0.28, cy - sy * 0.26, 0.14, 8, C.gold, '#8f3f38'); }
+    for (const [q, c] of [[1.24, C.turq], [1.2, C.ink], [1.18, C.brick], [1.03, C.ink]]) P.fill(R(0, 0, w, H), c, Array.from({ length: 48 }, (_, i) => [w / 2 + Math.cos(i / 48 * 6.2832) * q, yc + Math.sin(i / 48 * 6.2832) * q])); P.g.strokeStyle = C.ink; P.g.lineWidth = 2; for (let i = 0; i < 56; i++) { const a = i / 56 * 6.2832; P.g.beginPath(); P.g.moveTo(X0(w / 2 + Math.cos(a) * 1.04), Y0(yc + Math.sin(a) * 1.04)); P.g.lineTo(X0(w / 2 + Math.cos(a) * 1.17), Y0(yc + Math.sin(a) * 1.17)); P.g.stroke(); }
+    for (const x of [0, w - 0.09]) { P.fill(R(x, 0, x + 0.09, H), C.ink); brick(R(x + 0.01, 0, x + 0.08, H), C.brick, true); }
+    const m = tileMaterial(S, P.texture(), P.normalTexture(1.2), { rough: 0.32 }); m.emissive.set('#d8e4ff'); m.emissiveMap = m.map; m.emissiveIntensity = 0; return m; };
+  const dialY = s0 + (f0 - s0 + 0.35 + H - 0.1) / 2, tiles = TXT.map(sheet);   // the two lines stand on neighbouring sides by turns (c01, e04); which pair faces the court: grade D
   const box = (x, y0, y1) => { const b = new BoxGeometry(x, y1 - y0, x); b.translate(0, (y0 + y1) / 2, 0); const uv = b.attributes.uv, p = b.attributes.position; for (let i = 0; i < uv.count; i++) uv.setY(i, (p.getY(i) - s0) / (f1 - s0)); return b; };
-  const shaft = new Mesh(box(w, s0, f1), tile); shaft.castShadow = true; g.add(shaft);
+  const shaft = new Mesh(box(w, s0, f1), [tiles[0], tiles[0], tiles[0], tiles[0], tiles[1], tiles[1]]); shaft.castShadow = true; g.add(shaft);
   // the gallery: corbelled slab, gilt railing, four lanterns
   const gal = new Mesh(new BoxGeometry(w + 1.3, 0.12, w + 1.3), M.stone); gal.position.y = CLOCK.balcony; gal.castShadow = true; g.add(gal);
-  const nm = nicheMaterial(ctx);
-  g.add(new Mesh(squareMuqarnas(w, w + 1.25, CLOCK.balcony - 0.95, CLOCK.balcony - 0.06, 11), nm), new Mesh(squareMuqarnas(w, w + 1.4, f1 - 0.15, CLOCK.cornice - 0.06, 11), nm), new Mesh(mergeGeometries([drops(w + 1.3, CLOCK.balcony - 0.1, 34), drops(w + 1.5, CLOCK.cornice - 0.12, 36)]), M.plaster));
+  const nm = nicheMaterial(ctx), beadM = new MeshBasicMaterial({ color: '#cfccc2', toneMapped: false });   // rows of small bulbs hang from both eaves (e05, n03)
+  g.add(new Mesh(squareMuqarnas(w, w + 1.25, CLOCK.balcony - 0.72, CLOCK.balcony - 0.06, [6, 13, 14]), nm), new Mesh(squareMuqarnas(w, w + 1.4, f1 - 0.1, CLOCK.cornice - 0.06, [7, 14, 15, 16]), nm), new Mesh(mergeGeometries([drops(w + 1.3, CLOCK.balcony - 0.1, 34), drops(w + 1.5, CLOCK.cornice - 0.12, 36)]), beadM));
   { const cap = new Mesh(new BoxGeometry(w + 1.5, 0.14, w + 1.5), M.stone); cap.position.y = CLOCK.cornice; cap.castShadow = true; g.add(cap); }
   const rail = new InstancedMesh(new CylinderGeometry(0.025, 0.025, 0.9, 5), M.goldTrim, 48), d = new Object3D(); let n = 0;
   for (let s = 0; s < 4; s++) for (let i = 0; i < 12; i++) { const t = (i / 12 - 0.5) * (w + 1.3), h = (w + 1.3) / 2; const [x, z] = [[t, h], [h, -t], [-t, -h], [-h, t]][s]; d.position.set(x, CLOCK.balcony + 0.62, z); d.updateMatrix(); rail.setMatrixAt(n++, d.matrix); }
@@ -83,23 +95,26 @@ export function build(ctx) {
   { const h = (w + 1.3) / 2, bars = [0.5, 1.06].flatMap((y) => [0, 1, 2, 3].map((q) => new CylinderGeometry(0.02, 0.02, w + 1.3, 5).rotateZ(Math.PI / 2).toNonIndexed().translate(0, CLOCK.balcony + y, h).rotateY(q * Math.PI / 2))); g.add(new Mesh(mergeGeometries(bars), M.goldTrim)); }
   // on the roof: horn loudspeakers at two corners, floodlights on short posts at each (c01)
   { const grey = new MeshStandardMaterial({ color: '#5d6468', roughness: 0.6, metalness: 0.3 }), L = []; for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = Math.atan2(x, z); L.push(new CylinderGeometry(0.03, 0.03, 0.9, 5).toNonIndexed().translate(x * 2.25, l0y + 0.45, z * 2.25), new BoxGeometry(0.42, 0.32, 0.14).toNonIndexed().rotateX(0.5).rotateY(a).translate(x * 2.3, l0y + 0.95, z * 2.3), new BoxGeometry(0.55, 0.7, 0.4).toNonIndexed().rotateY(a).translate(x * 2.0, l0y + 0.4, z * 2.0)); } g.add(new Mesh(mergeGeometries(L), grey)); }
+  const tubeM = new MeshBasicMaterial({ color: '#b9a572', toneMapped: false, side: DoubleSide });
   // the clock faces: one on each side
-  const fm = new MeshStandardMaterial({ map: faceTexture(), roughness: 0.4, emissive: new Color('#38ff74'), emissiveIntensity: 0 });
+  const ft = faceTexture(), fm = new MeshStandardMaterial({ map: ft, emissiveMap: ft, roughness: 0.4, emissive: new Color('#38ff74'), emissiveIntensity: 0 });
   const hands = new MeshStandardMaterial({ color: '#141518', roughness: 0.5 });
-  const fg = new CircleGeometry(0.8, 40);
+  const fg = new CircleGeometry(0.98, 56);
   for (let s = 0; s < 4; s++) {
     const side = new Group(); side.rotation.y = s * Math.PI / 2; g.add(side);
-    const y = (f0 + f1) / 2, z = w / 2 + 0.02;
+    const y = dialY, z = w / 2 + 0.02;
     const f = new Mesh(fg, fm); f.position.set(0, y, z); side.add(f);
-    const ring = new Mesh(new CylinderGeometry(0.88, 0.88, 0.08, 40, 1, true), M.goldTrim); ring.rotation.x = Math.PI / 2; ring.position.set(0, y, z); side.add(ring);
-    for (const [len, ang] of [[0.42, 0.7], [0.64, 2.6]]) { const h = new Mesh(new BoxGeometry(0.05, len, 0.02), hands); h.geometry.translate(0, len / 2 - 0.05, 0); h.position.set(0, y, z + 0.03); h.rotation.z = -ang; side.add(h); }
+    const ring = new Mesh(new CylinderGeometry(1.0, 1.0, 0.07, 56, 1, true), hands); ring.rotation.x = Math.PI / 2; ring.position.set(0, y, z); side.add(ring);
+    for (const [len, ang] of [[0.55, 0.7], [0.82, 2.6]]) { const h = new Mesh(new BoxGeometry(0.055, len, 0.02), hands); h.geometry.translate(0, len / 2 - 0.05, 0); h.position.set(0, y, z + 0.03); h.rotation.z = -ang; side.add(h); }
   }
+  // by night green tubes outline the arches between them (n03)
+  { const L = [], W = 2 * Math.sin(Math.PI / 8) * 1.4 - 0.2, A = archPts(-W / 2, W / 2, 0, 1.2, CLOCK.lantern[1] - CLOCK.lantern[0] - 0.15, 7); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; L.push(ribbon(A, 0.04, 1.31).rotateY(a).translate(0, CLOCK.lantern[0], 0)); } const m = new Mesh(mergeGeometries(L), tubeM); m.userData.noCollide = true; g.add(m); }
   // eight gilded columns and the dome over the bells
   const [l0, l1] = CLOCK.lantern;
   for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2, c = new Mesh(new CylinderGeometry(0.09, 0.11, l1 - l0, 8), M.goldTrim); c.position.set(Math.cos(a) * 1.4, (l0 + l1) / 2, Math.sin(a) * 1.4); g.add(c); }
   const ring = new Mesh(new CylinderGeometry(1.62, 1.62, 0.3, 24), M.goldTrim); ring.position.y = l1 + 0.1; g.add(ring);
   { const h = new Mesh(archHeads(1.42, l1 - 1.0, l1 + 0.02, 8).rotateY(Math.PI / 8), M.goldTrim); h.material.side = DoubleSide; g.add(h); const par = new Mesh(new CylinderGeometry(1.45, 1.45, 0.45, 8, 1, true).rotateY(Math.PI / 8).translate(0, l0 + 0.22, 0), M.goldTrim); g.add(par); }
-  const prof = [[1.6, 0], [1.66, 0.3], [1.62, 0.65], [1.45, 1.05], [1.12, 1.45], [0.68, 1.8], [0.28, 2.05], [0, 2.15]].map(([r, y]) => new Vector2(r, y));
+  const prof = [[1.6, 0], [1.64, 0.3], [1.58, 0.7], [1.42, 1.1], [1.17, 1.46], [0.86, 1.77], [0.56, 2.0], [0.32, 2.18], [0.16, 2.36], [0.07, 2.6], [0.001, 2.75]].map(([r, y]) => new Vector2(r, y));
   const dome = new Mesh(new LatheGeometry(prof, 32), M.goldDome); dome.position.y = l1 + 0.3; dome.castShadow = true; g.add(dome);
   const bell = new Mesh(new CylinderGeometry(0.3, 0.45, 0.6, 12), new MeshStandardMaterial({ color: '#6b5a3a', metalness: 0.8, roughness: 0.4 })); bell.position.y = l0 + 1.2; g.add(bell);
   const fin = new Mesh(new CylinderGeometry(0.03, 0.06, CLOCK.top - CLOCK.dome - 0.3, 8), M.goldTrim); fin.position.y = (CLOCK.dome + 0.3 + CLOCK.top) / 2; g.add(fin);
@@ -107,7 +122,7 @@ export function build(ctx) {
   const lampM = new MeshBasicMaterial({ color: '#3a3226', toneMapped: false });
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const l = new Mesh(new BoxGeometry(0.35, 0.3, 0.35), lampM); l.position.set(x * 1.85, l0 + 0.2, z * 1.85); g.add(l); }
   // night: the faces lit green (n03), the bell lantern glowing green-white
-  const gr = new Color('#2dff6a'), dk = new Color('#3a3226');
-  root.userData.applyColors = () => { const k = U.uLamp.value; fm.emissiveIntensity = 0.7 * k; tile.emissiveIntensity = nm.emissiveIntensity = 0.2 * k; lampM.color.copy(dk).lerp(gr, k); };
+  const td = new Color('#b9a572'), bd = new Color('#cfccc2'), bn = new Color('#d6d2ff'), gr = new Color('#2dff6a'), dk = new Color('#3a3226');
+  root.userData.applyColors = () => { const k = U.uLamp.value; fm.emissiveIntensity = 1.0 * k; tubeM.color.copy(td).lerp(gr, k); tiles[0].emissiveIntensity = tiles[1].emissiveIntensity = nm.emissiveIntensity = 0.16 * k; lampM.color.copy(dk).lerp(gr, k); beadM.color.copy(bd).lerp(bn, k).multiplyScalar(1 + 0.8 * k); };
   return root;
 }

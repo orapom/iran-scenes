@@ -19,8 +19,8 @@ export const meta = {
 // strings of cut drops, bright with the lamps behind them: vertical rows of beads with sparks
 function strings() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'), R = rng(9); g.fillStyle = '#b8955c'; g.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 512; y += 16) for (let x = 0; x < 512; x += 10) { const v = R(), o = (y / 16) % 2 * 5; g.fillStyle = v < 0.2 ? '#6e4c20' : v < 0.55 ? '#d8b878' : v < 0.85 ? '#ffe9ba' : '#ffffff'; g.beginPath(); g.ellipse(x + o + 5, y + 8, 3 + v * 1.4, 6.5, 0, 0, 7); g.fill(); }
-  for (let y = 0; y < 512; y += 64) { g.fillStyle = 'rgba(80,50,15,0.35)'; g.fillRect(0, y, 512, 7); } for (let i = 0; i < 170; i++) { g.fillStyle = '#fffdf4'; g.beginPath(); g.arc(R() * 512, R() * 512, 2.5 + R() * 3.5, 0, 7); g.fill(); }
+  for (let x = 0; x < 512; x += 9) { const o = R() * 14; for (let y = -14; y < 526; y += 13) { const v = R(); g.fillStyle = v < 0.22 ? '#94713a' : v < 0.55 ? '#e2c68c' : v < 0.85 ? '#fff0cc' : '#ffffff'; g.beginPath(); g.ellipse(x + 4.5, y + o, 2.2 + v * 1.6, 7, 0, 0, 7); g.fill(); } }   // upright strands of drops (d11)
+  for (let i = 0; i < 170; i++) { g.fillStyle = '#fffdf4'; g.beginPath(); g.arc(R() * 512, R() * 512, 2.5 + R() * 3.5, 0, 7); g.fill(); }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(5, 3); t.anisotropy = 8; return t;
 }
 const arm = (a, pts, r) => { const f = ([x, y]) => new Vector3(Math.cos(a) * x, y, Math.sin(a) * x), c = pts.length === 3 ? new QuadraticBezierCurve3(...pts.map(f)) : new CubicBezierCurve3(...pts.map(f)); return new TubeGeometry(c, 9, r, 5, false); };

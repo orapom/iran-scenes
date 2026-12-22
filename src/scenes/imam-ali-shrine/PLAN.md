@@ -68,9 +68,9 @@ the arcades is 4.2 m (C). The street outside is 0.6 m higher (B, TM p.87).
 On p01 the great iwans in the middle of the north and south sides stand on the tomb chamber's axis (x ≈ 0.2). Bab
 al-Qibla is the southern one. Bab al-Tusi opens 12 m east of the northern one, on the axis of the street; the northern
 iwan leads to a domed hall (closed here). Bab al-Sa'a is at z −0.3, Bab Muslim one bay north of it, Bab al-Faraj at
-z 33.3 on the west side.
+z 33.3 on the west side. A side gate stands on the axis of the arcade bay it runs through: Bab Muslim at z −6.7, Bab al-Faraj at 33.6.
 ## The clock tower
-Over Bab al-Sa'a: tiled shaft, gallery at 15.4, faces 15.6–18.5, cornice, eight columns, dome to 24.0 (b10).
+Over Bab al-Sa'a: tiled shaft (its arches 1 m apart, its line of writing at 14.1-14.7: e05), gallery at 15.4, faces 15.6–18.5, cornice, eight columns, dome to 24.0 (b10).
 ## The shrine block
 North and south faces: a great iwan 6.6 m wide on the axis, three bays to its east and four to its west (to the
 west arcade), the bay on each side of it a doorway (p01: passages at x −5.9 and 6.5). East wings: narrow, wide, narrow.
@@ -85,7 +85,7 @@ minaret spacing hangs 2 m before the minarets. It is a printed cover on a scaffo
 its edge, the scaffold behind it and the ropes, a08 its legs. The section p01 (one plane, middle 13.6 m, arch 8.2 m of
 23.7 m = 0.35) and a13 (November 2026, cover gone) agree with each other and with the shrine's figure, and are followed.
 Face, band at 6.4–7.35 m, hood from 7.5 m (corners) to the arch (p01, a13). `hood.js` makes the hood: nine tiers of
-scoops about 0.68 m wide (C: a13).
+hanging cups about 0.68 m wide that swell toward the court (C: a13).
 ## Minarets
 See rows 18–20. Foot: an eight-sided marble drum to 2.4 m (a08).
 ## The dome
@@ -101,11 +101,11 @@ the outer wall at z −68.6. Heights, doorways between them and finish: D.
 Two ducts at z ±6.2 west of the dome with branches (C, b07); units and skylights placed by eye (D).
 ## Sahn Fatimah
 Read off the aerial b07 at 0.546 m a pixel (C): 142 m wide, front at x −97, terrace court 82 m, sunken court 34 m wide.
-Levels from c02, c03 (D). `plan.js` `SF`. Outside only; west of x −285 not built.
+Levels from c02, c03 (D); the sunken court's paving stands a hand over the street plane, not below it (D). `plan.js` `SF`. Outside only; west of x −285 not built.
 ## The riwaqs
-Floor at the courtyard's level (D: five steps down from the iwan); marble to 2.2 m (B), vaults from 7.35 m (D).
+Floor at the courtyard's level (D: five steps down from the iwan); marble to 2.2 m (B) with cartouches let into it (e08), vaults from 7.35 m (D).
 ## The tomb chamber
-A square with a recess 5.0 m wide on each side, squinches from 5.3 m, the ring at 10.9–11.7 m, drum, dome.
+A square with a recess 5.0 m wide on each side, its arch four-centred, springing 5.5, apex 7.75 (D: d08, d11), squinches from 5.5 m, the ring at 10.9–11.7 m, drum, dome.
 ## The zarih
 See rows 27–28; crown courses proportioned from d13, e23 (C).
 ## Umbrellas

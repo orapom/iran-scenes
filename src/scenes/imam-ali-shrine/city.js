@@ -18,7 +18,7 @@ export const meta = {
 // three kinds of front, 16 x 13 m a sheet: rendered flats with small windows and air conditioners; concrete hotels with bands
 // of glass and balconies; brick with tall paired windows; streaked and patched
 function facade(kind, night) {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = rng(5 + kind * 17), r = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); }; r(night ? '#000' : ['#cbbfa9', '#bdbab2', '#b08d6d'][kind], 0, 0, 256, 256);
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = rng(5 + kind * 17), r = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); }; r(night ? '#000' : ['#cbbfa9', '#bdbab2', '#9c6a55'][kind], 0, 0, 256, 256);
   if (!night && kind === 2) for (let y = 0; y < 256; y += 5) r('rgba(70,45,30,0.16)', 0, y, 256, 1);
   if (!night) for (let i = 0; i < 40; i++) r(`rgba(${R() < 0.5 ? '70,60,48' : '235,228,212'},${0.04 + R() * 0.08})`, R() * 256, R() * 256, 4 + R() * 40, 10 + R() * 70);
   const lit = () => (R() < 0.18 ? (R() < 0.7 ? '#e8b46a' : '#cfe0ff') : '#000');
@@ -58,7 +58,7 @@ export function build(ctx) {
   const near = list.filter(([x, z]) => Math.hypot(x, z) < 320), T = new InstancedMesh(new BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#cfc8ba', roughness: 0.8 }), near.length); near.forEach(([x, z, w, h, l, k], i) => { d.position.set(x + w * (k - 0.5) * 0.5, 0.5 + h, z + l * ((k * 7) % 1 - 0.5) * 0.5); d.scale.set(1.5 + k * 2, 1.2 + k * 1.4, 2); d.updateMatrix(); T.setMatrixAt(i, d.matrix); }); g.add(T);
   // a set-back top storey on the tall ones, steel masts, and the tower crane over a half-built hotel to the west-north-west (a08)
   { const T2 = near.filter((b) => b[3] > 18), m = new InstancedMesh(box, mats[1], T2.length); T2.forEach(([x, z, w, h, l], i) => { d.position.set(x, 0.5 + h, z); d.scale.set(w * 0.62, 3.2, l * 0.7); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }); g.add(m);
-    const steel = [], S = (x, y, z, w, h, l) => steel.push(new BoxGeometry(w, h, l).translate(x, y, z)); near.filter((b) => b[5] > 0.93).forEach(([x, z, , h]) => { S(x, h + 6, z, 0.25, 11, 0.25); S(x, h + 9, z, 1.6, 0.1, 0.1); });
+    const steel = [], S = (x, y, z, w, h, l) => steel.push(new BoxGeometry(w, h, l).translate(x, y, z)); near.filter((b) => b[5] > 0.9).forEach(([x, z, , h, , k]) => { const t = 7 + (k * 37 % 1) * 16; S(x, h + t / 2, z, 0.22, t, 0.22); S(x, h + t * 0.8, z, 1.6, 0.1, 0.1); S(x, h + t * 0.93, z, 0.1, 0.1, 1.2); });   // masts of 7 to 23 m (b10)
     const cx = -150, cz = -105; for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) S(cx + a, 22, cz + b, 0.22, 43, 0.22); for (let y = 2; y < 43; y += 2.2) { S(cx, y, cz - 0.8, 1.6, 0.14, 0.14); S(cx, y, cz + 0.8, 1.6, 0.14, 0.14); S(cx - 0.8, y, cz, 0.14, 0.14, 1.6); S(cx + 0.8, y, cz, 0.14, 0.14, 1.6); } S(cx, 44, cz + 12, 0.9, 0.9, 46); S(cx, 48, cz, 0.3, 8, 0.3); S(cx, 43, cz - 9, 1.6, 1.8, 3); S(cx, 32, cz + 26, 0.08, 23, 0.08);
     g.add(new Mesh(mergeGeometries(steel), new MeshStandardMaterial({ color: '#8f8a80', roughness: 0.7 }))); }
   g.traverse((o) => { o.userData.noCollide = true; });

@@ -1,9 +1,10 @@
 // The two tiled halls at the north and south ends of the platform before the gold iwan (p01, a07, n13, a02): low
 // buildings 4.6 m high from the shrine's corners to the platform's east edge, where one leaves one's shoes; dressed in
 // blue and turquoise tile panels between narrow strips over a dado of green marble, a cobalt band under the eave, and a
-// roof terrace with a marble balustrade. The way up to the platform runs through them: a doorway on the courtyard,
+// roof terrace with a low railing of dark metal panels between stone posts (a08). The way up to the platform runs through them: a doorway on the courtyard,
 // five steps, and a doorway on the platform.
-import { Group, CylinderGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Color, Mesh } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Group, BoxGeometry, CylinderGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Color, Mesh } from 'three';
 import { SIDE, PLATFORM } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, boxGeometry, meshesOf } from './arcade.js';
@@ -27,11 +28,11 @@ function sheet(px) {
   for (let i = 0; i < 5; i++) { const v = P.R() * 24; fill(rect(i + 0.01, 0, i + 0.99, 1.25), `rgb(${160 + v},${164 + v},${136 + v})`); }
   fill(rect(0, 1.25, w, h), '#c9b98a');
   for (const [x0, x1] of [[0.5, 2.25], [3.0, 4.75]]) { const m = (x0 + x1) / 2, r = rect(x0, 1.4, x1, 3.3);   // teal squares round a many-petalled rosette (a08), a girih border
-    girih(P, rect(x0, 1.36, x1, 3.36), { ground: '#1f3560', line: '#d9d0b4', star: '#2f8f98', rep: 0.22 }); arab(P, rect(x0 + 0.2, r.y0 + 0.16, x1 - 0.2, r.y1 - 0.14), { ground: '#1f7a86', line: '#e2dcc6', cols: ['#d8ac48', '#e2dcc6', '#23386f'], rep: 0.45 }); shamsa(P, m, 2.36, 0.42, 0.5, { ground: '#23386f', line: '#d8ac48', edge: '#e2dcc6', n: 12, rep: 0.4, core: '#8f3f38' }); }
+    girih(P, rect(x0, 1.36, x1, 3.36), { ground: '#1f3560', line: '#d9d0b4', star: '#2f8f98', rep: 0.22 }); arab(P, rect(x0 + 0.2, r.y0 + 0.16, x1 - 0.2, r.y1 - 0.14), { ground: '#1d5f6b', line: '#e2dcc6', line2: '#3c8a90', cols: ['#d8ac48', '#e2dcc6', '#23386f'], rep: 0.5, weight: 0.8 }); shamsa(P, m, 2.36, 0.56, 0.62, { ground: '#e2dcc6', line: '#1d5f6b', edge: '#1b2350', n: 16, rep: 0.3 }); shamsa(P, m, 2.36, 0.44, 0.49, { ground: '#1b2350', line: '#8fa0d0', edge: '#e2dcc6', n: 12, rep: 0.36, core: '#2a4a96' }); }
   for (const [x0, x1] of [[0.05, 0.4], [2.35, 2.9], [4.85, 5]]) arab(P, rect(x0, 1.36, x1, 3.36), { ground: '#22315e', line: '#e2dcc6', cols: ['#2f9aa8', '#d8ac48', '#2f9aa8'], rep: 0.3 });
   band(P, rect(0, 3.42, w, 3.95), { ground: '#1b2350', guard: 0.06, rep: 0.36, weight: 1.6 });
   // behind the cornice of real scoops (below) the wall is plain
-  fill(rect(0, 3.95, w, 4.4), '#1b2350');
+  fill(rect(0, 3.95, w, 4.4), '#1b2350'); band(P, rect(0, 3.93, w, 4.2), { ground: '#22408c', guard: 0.03, rep: 0.2, weight: 1.3 });
   fill(rect(0, 4.38, w, h), '#cbbf9f');
   return P;
 }
@@ -68,18 +69,19 @@ export function build(ctx) {
     acc.wood.push(boxGeometry(x1 - 3.45, x1 - 3.38, 0, 2.2, s > 0 ? zi + 0.35 : -zi - 0.9, s > 0 ? zi + 0.9 : -zi - 0.35));
     // the roof with its eave, the balustrade's rails, the light under the eave
     acc.roof.push(boxGeometry(x0, x1 + 0.35, h - 0.25, h, s > 0 ? zi - 0.35 : -zo - 0.35, s > 0 ? zo + 0.35 : -zi + 0.35));
-    const za = s * (zi - 0.15), zb = s * (zo + 0.15), rr = (p0, p1) => { for (const [ya, yb, t] of [[h + 0.86, h + 0.98, 0.11], [h, h + 0.1, 0.12]]) acc.rail.push(boxGeometry(Math.min(p0[0], p1[0]) - t, Math.max(p0[0], p1[0]) + t, ya, yb, Math.min(p0[1], p1[1]) - t, Math.max(p0[1], p1[1]) + t)); };
+    const za = s * (zi - 0.15), zb = s * (zo + 0.15), rr = (p0, p1) => { for (const [ya, yb, t] of [[h + 0.62, h + 0.7, 0.07], [h, h + 0.12, 0.1]]) acc.rail.push(boxGeometry(Math.min(p0[0], p1[0]) - t, Math.max(p0[0], p1[0]) + t, ya, yb, Math.min(p0[1], p1[1]) - t, Math.max(p0[1], p1[1]) + t)); };
     rr([x0, za], [x1 + 0.15, za]); rr([x0, zb], [x1 + 0.15, zb]); rr([x1 + 0.15, za], [x1 + 0.15, zb]);
     acc.led.push(boxGeometry(x0 + 0.2, x1 + 0.3, h - 0.32, h - 0.26, s * (zo + 0.28) - 0.03, s * (zo + 0.28) + 0.03), boxGeometry(x1 + 0.25, x1 + 0.31, h - 0.32, h - 0.26, Math.min(za, zb), Math.max(za, zb)));
   }
   const led = new MeshBasicMaterial({ color: '#cfccc0', toneMapped: false });
   const meshes = meshesOf(acc, { tile, plaster: I.plaster, roof: M.roof, floor: M.marble, steps: M.stone, wood: M.wood, rail: M.stone, led, cornice: nm, dado: M.greenStone }, { shadow: ['tile', 'roof', 'rail'], name: 'side' });
   root.add(...Object.values(meshes));
-  // the balusters, turned
-  const at = [], step = 0.27;
-  for (const s of [-1, 1]) { const za = s * (zi - 0.15), zb = s * (zo + 0.15); for (let x = x0 + 0.2; x < x1; x += step) at.push([x, za], [x, zb]); for (let z = Math.min(za, zb); z < Math.max(za, zb); z += step) at.push([x1 + 0.15, z]); }
-  const bal = new InstancedMesh(new CylinderGeometry(0.055, 0.075, 0.78, 6), M.stone, at.length), d = new Object3D();
-  at.forEach(([x, z], i) => { d.position.set(x, h + 0.48, z); d.updateMatrix(); bal.setMatrixAt(i, d.matrix); }); root.add(bal);
+  // stone posts with small knobs, 1.55 m apart, and between them panels of thin dark bars
+  const at = [], bars = [], step = 1.55, thin = 0.13;
+  for (const s of [-1, 1]) { const za = s * (zi - 0.15), zb = s * (zo + 0.15); for (let x = x0 + 0.2; x < x1; x += step) at.push([x, za], [x, zb]); for (let z = Math.min(za, zb); z < Math.max(za, zb) + 0.1; z += Math.abs(zb - za) / 4) at.push([x1 + 0.15, z]); for (let x = x0 + 0.1; x < x1 + 0.1; x += thin) bars.push([x, za], [x, zb]); for (let z = Math.min(za, zb) + 0.1; z < Math.max(za, zb); z += thin) bars.push([x1 + 0.15, z]); }
+  const bal = new InstancedMesh(mergeGeometries([new BoxGeometry(0.18, 0.86, 0.18).toNonIndexed(), new CylinderGeometry(0.03, 0.09, 0.16, 8).toNonIndexed().translate(0, 0.5, 0)]), M.stone, at.length), d = new Object3D();
+  at.forEach(([x, z], i) => { d.position.set(x, h + 0.43, z); d.updateMatrix(); bal.setMatrixAt(i, d.matrix); }); root.add(bal);
+  { const b = new InstancedMesh(new BoxGeometry(0.035, 0.5, 0.035), M.iron, bars.length); bars.forEach(([x, z], i) => { d.position.set(x, h + 0.37, z); d.updateMatrix(); b.setMatrixAt(i, d.matrix); }); root.add(b); const mid = []; for (const s of [-1, 1]) { const za = s * (zi - 0.15), zb = s * (zo + 0.15); mid.push(boxGeometry(x0, x1 + 0.15, h + 0.42, h + 0.46, za - 0.02, za + 0.02), boxGeometry(x0, x1 + 0.15, h + 0.42, h + 0.46, zb - 0.02, zb + 0.02), boxGeometry(x1 + 0.13, x1 + 0.17, h + 0.42, h + 0.46, Math.min(za, zb), Math.max(za, zb))); } root.add(new Mesh(mergeGeometries(mid), M.iron)); }
   meshes.steps.userData.noCollide = true;   // walked on, not walked into
   root.userData.floors = [meshes.floor, meshes.steps];
   const on = new Color('#eef4ff'), off = new Color('#cfccc0');

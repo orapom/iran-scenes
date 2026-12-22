@@ -6,7 +6,7 @@
 // eastern riwaq under a pointed tympanum; on either side of the arch gilded blind panels, latticed windows and doors.
 // Built in the front's own frame (x along the front toward north, the face at z = 0, the iwan running back into -z)
 // and turned onto the shrine's east face. The minarets are minaret.js, the tiled wings beyond them block.js.
-import { Group, Mesh, MeshStandardMaterial, Color, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, TubeGeometry, CatmullRomCurve3, Vector3, SphereGeometry, InstancedMesh, Object3D, CylinderGeometry } from 'three';
+import { Group, Mesh, MeshStandardMaterial, Color, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, TubeGeometry, CatmullRomCurve3, Vector3, SphereGeometry, InstancedMesh, Object3D } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { FRONT, IWAN, PLATFORM, MINARET, RIWAQ } from './plan.js';
 import { shared } from './context.js';
@@ -14,6 +14,7 @@ import { faceGeometry, boxGeometry, ribbon, doorPts } from './arcade.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import * as hoodPart from './hood.js';
 import * as minaret from './minaret.js';
+import { chandelier } from './chandelier.js';
 import { goldRelief, enamels } from './gold-relief.js';
 import { shamsaPts } from '../../lib/shrine/ornament.js';
 
@@ -38,7 +39,7 @@ export function build(ctx) {
   const root = new Group(); root.name = 'front';
   const g = new Group(); g.rotation.y = Math.PI / 2; g.position.set(FRONT.x, 0, 0); root.add(g);
   const D = FRONT.x - FRONT.back, DW = FRONT.x - 17.8, y0 = PLATFORM.h, hw = IWAN.w / 2, sp = IWAN.spring, ap = IWAN.apex, G = FRONT.gold, H = FRONT.h, m = FRONT.mid, mh = FRONT.midH;
-  const gold = [], trim = [], enamel = [], band = [], soffit = [], dark = [], wood = [], doors = [], diaper = [], pot = [], pw = IWAN.pow;
+  const gold = [], trim = [], enamel = [], band = [], soffit = [], dark = [], wood = [], doors = [], diaper = [], pot = [], leafS = [], pw = IWAN.pow;
   const metres = (k) => (x, y) => [x / k, y / k];
   const bandUv = (x, y) => [x / 3.2, (y - 6.4) / 0.95];
   // ---- the face, with the iwan and the side doors and windows cut through it
@@ -85,15 +86,19 @@ export function build(ctx) {
   // the niche of the vase of gold flowers (TM p.91; a13): a cusped frame in worked gold over the band
   { const A = archPts(-0.62, 0.62, 7.6, 9.1, 9.75, 10, 1.7), B = archPts(-0.95, 0.95, 7.45, 9.35, 10.15, 10, 1.7); trim.push(ribbon([...A, A[0]], 0.07, tz + 0.06), ribbon([...B, B[0]], 0.1, tz + 0.05)); diaper.push(faceGeometry(B, [A], tz + 0.01, metres(0.25))); }
   for (const s of [-1, 1]) { for (const [x, y, r] of [[2.2, 8.3, 0.24], [3.3, 8.3, 0.2], [2.7, 5.3, 0.3], [2.7, 3.2, 0.3]]) medallion(enamel, trim, s * x, y, r, tz); diaper.push(faceGeometry(rectPts(s * 3.95 - 0.12, s * 3.95 + 0.12, y0, 7.4), [], tz, metres(0.25))); }
+  // the strip of worked gold under the eave (its writing cannot be read on any photo: plain leaf-work) with a fillet above and
+  // below, and the hollow moulding with a row of small crests that carries the eave (a13)
+  for (const [a, b, y] of [[-m + 0.15, m - 0.15, mh - 1.42], [-G + 0.1, -m - 0.1, H - 1.02], [m + 0.1, G - 0.1, H - 1.02]]) { const h = a < -m || b > m ? 0.34 : 0.56; leafS.push(faceGeometry(rectPts(a, b, y, y + h), [], 0.03, metres(0.56))); trim.push(boxGeometry(a, b, y - 0.05, y, 0, 0.06), boxGeometry(a, b, y + h, y + h + 0.05, 0, 0.06)); for (let i = 0; i < 4; i++) trim.push(boxGeometry(a, b, y + h + 0.07 + i * 0.05, y + h + 0.12 + i * 0.05, 0, 0.05 + 0.05 * i * i / 2)); }
+  { const net2 = (a, b, y0, y1) => diaper.push(faceGeometry(rectPts(a, b, y0, y1), [], 0.02, metres(0.25))); net2(-m + 0.15, m - 0.15, 14.0 + 0.02, 14.14); for (const s of [-1, 1]) net2(Math.min(s * 4.3, s * 6.7), Math.max(s * 4.3, s * 6.7), 11.62, 11.78); }
   g.add(hoodPart.build(ctx));   // nine tiers of scoops (hood.js)
   // the twisted cable along the arch
-  const cable = archPts(-hw - 0.12, hw + 0.12, y0, sp, ap + 0.14, 24, pw).map(([x, y]) => new Vector3(x, y, 0.1)), curve = new CatmullRomCurve3(cable, false, 'catmullrom', 0.02), tube = new TubeGeometry(curve, 760, 0.115, 7, false);
-  { const p = tube.attributes.position, n = tube.attributes.normal; for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / 8), k = i % 8, w = 0.028 * Math.sin(ring * 1.5 + k / 7 * Math.PI * 2); p.setXYZ(i, p.getX(i) + n.getX(i) * w, p.getY(i) + n.getY(i) * w, p.getZ(i) + n.getZ(i) * w); } tube.computeVertexNormals(); }
+  const cable = archPts(-hw - 0.12, hw + 0.12, y0, sp, ap + 0.14, 24, pw).map(([x, y]) => new Vector3(x, y, 0.1)), curve = new CatmullRomCurve3(cable, false, 'catmullrom', 0.02), tube = new TubeGeometry(curve, 760, 0.085, 7, false);
+  { const p = tube.attributes.position, n = tube.attributes.normal; for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / 8), k = i % 8, w = 0.02 * Math.sin(ring * 1.5 + k / 7 * Math.PI * 2); p.setXYZ(i, p.getX(i) + n.getX(i) * w, p.getY(i) + n.getY(i) * w, p.getZ(i) + n.getZ(i) * w); } tube.computeVertexNormals(); }
   const cab = new Mesh(tube, M.goldTrim); cab.name = 'cable'; cab.userData.noCollide = true; g.add(cab);
   // ---- the way in: the doors stand open in the thickness of the wall, the passage lined with mirror work
   const len = FRONT.back - RIWAQ.x1, pass = new Mesh(nicheGeometry({ w: 2.8, y0: 0, spring: y0 + 4.4 - 2.8 * 0.42, apex: y0 + 4.4, d: len + 0.02, back: false }).translate(0, 0, -D), M.mirrorGold); g.add(pass);
   for (const s of [-1, 1]) doors.push(boxGeometry(s * 1.2 - 0.04, s * 1.2 + 0.04, y0, y0 + 2.95, -D - 1.25, -D - 0.06));
-  const floor = new Mesh(boxGeometry(-hw, hw, 0, y0, -D - (len - 2.25), 0), M.marble); floor.receiveShadow = true; floor.name = 'iwan-floor'; floor.userData.noCollide = true; g.add(floor);
+  const floor = new Mesh(boxGeometry(-hw, hw, 0, y0 + 0.004, -D - (len - 2.25), 0), M.greenStone); floor.receiveShadow = true; floor.name = 'iwan-floor'; floor.userData.noCollide = true; g.add(floor);
   const stripM = new MeshBasicMaterial({ color: '#dedbd0', toneMapped: false });
   // ---- meshes
   const strip = (list) => mergeGeometries(list.map((x) => { for (const a of Object.keys(x.attributes)) if (!['position', 'normal', 'uv'].includes(a)) x.deleteAttribute(a); return x.index ? x.toNonIndexed() : x; }));
@@ -101,7 +106,7 @@ export function build(ctx) {
   const stx = soffitTex(), Q = goldRelief(S), E = enamels();
   const soffitM = new MeshStandardMaterial({ map: stx, roughness: 0.4, metalness: 0.3, emissive: '#ffcf8a', emissiveMap: stx, emissiveIntensity: 0.15 });
   const face = add(gold, M.goldWall, 'gold', true); add(trim, M.goldTrim, 'trim'); add(enamel, E.scroll, 'enamel'); add(band, E.band, 'band'); add(soffit, soffitM, 'soffit', true);
-  add(diaper, Q.diaper, 'diaper'); add(pot, Q.pot, 'vase'); add(dark, E.lattice, 'windows'); add(wood, Q.leaf, 'side-doors');
+  add(diaper, Q.diaper, 'diaper'); add(pot, Q.pot, 'vase'); add(leafS, Q.leaf, 'eave-strip'); add(dark, E.lattice, 'windows'); add(wood, Q.leaf, 'side-doors');
   { const d = add(doors, Q.leaf, 'doors'), uv = d.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.6, uv.getY(i) / 0.6); }
   const roof = new Mesh(mergeGeometries([boxGeometry(-m, m, mh - 0.2, mh, -DW, 0), boxGeometry(-G, -m, H - 0.2, H, -DW, 0), boxGeometry(m, G, H - 0.2, H, -DW, 0)]), M.roof); roof.castShadow = true; g.add(roof);
   // the masonry behind the plates: it stops the light, and is what one would meet behind them
@@ -109,11 +114,10 @@ export function build(ctx) {
   for (const s of [-1, 1]) core.push(boxGeometry(s < 0 ? -G + 0.05 : hw + 0.06, s < 0 ? -hw - 0.06 : G - 0.05, 0, H - 0.25, -DW + 0.05, -0.4), boxGeometry(s < 0 ? -hw - 0.05 : 1.45, s < 0 ? -1.45 : hw + 0.05, 0, 5.6, -D - len + 0.05, -D - 0.05));
   const mass = new Mesh(mergeGeometries(core), M.brick); mass.name = 'core'; mass.castShadow = true; g.add(mass);
   // the chandelier of the iwan (e12) and the string of lamps between the minarets (a01, n13)
-  const drops = [], d = new Object3D(); for (let t = 0; t < 4; t++) for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, r = 0.95 - t * 0.2; drops.push([Math.cos(a) * r, 8.6 + t * 0.4, -D * 0.5 + Math.sin(a) * r]); }
+  const drops = [], d = new Object3D(); { const c = chandelier(M, 'small', 2.2); c.position.set(0, 12.6, -D * 0.5); c.scale.set(1.25, 1.1, 1.25); g.add(c); }
   { const tube = []; for (const t of [-1, 1]) tube.push(boxGeometry(t * 8.45 - 1.1, t * 8.45 + 1.1, H - 0.6, H - 0.55, 1.0, 1.06)); const m = new Mesh(mergeGeometries(tube), stripM); m.userData.noCollide = true; g.add(m); }   // the light strips under the lower eaves (a13)
   const S0 = drops.length; for (let i = 1; i < 60; i++) { const t = i / 60 * 2 - 1; drops.push([t * MINARET.z, MINARET.flange - 1.6 * (1 - t * t), 0]); }
   const lampM = new MeshBasicMaterial({ color: '#e8e4d8', toneMapped: false }), L = new InstancedMesh(new SphereGeometry(0.07, 6, 4), lampM, drops.length); drops.forEach((p, i) => { d.position.set(...p); d.updateMatrix(); L.setMatrixAt(i, d.matrix); }); L.frustumCulled = false; L.userData.noCollide = true; g.add(L); void S0;
-  const chain = new Mesh(new CylinderGeometry(0.02, 0.02, 3.2, 5).translate(0, 11.4, -D * 0.5), M.goldTrim); chain.userData.noCollide = true; g.add(chain);
   const mins = [-1, 1].map((s) => { const q = minaret.build(ctx); q.position.set(s * MINARET.z, 0, MINARET.x - FRONT.x); g.add(q); return q; });
   root.userData.floors = [floor];
   const c0 = new Color('#d8d6cc'), c1 = new Color('#fff3d2');

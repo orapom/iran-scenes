@@ -34,7 +34,7 @@ export const rectPts = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y
 // the springing, the pointed vault over them (its section the arch itself, running back), and the back wall closing
 // it. Opening from y0. uv = metres (u across / along, v up). Returns a non-indexed geometry with normals.
 export function nicheGeometry(o) {
-  const w = o.w, hw = w / 2, s = o.spring, a = o.apex, d = o.d, y0 = o.y0 ?? 0, n = o.n ?? 10, back = o.back !== false;
+  const w = o.w, hw = w / 2, s = o.spring, a = o.apex, d = o.d, y0 = o.y0 ?? 0, n = o.n ?? 10, back = o.back !== false, pow = o.pow ?? 2.3;
   const P = [], N = [], U = [];
   const quad = (p0, p1, p2, p3, nn, uv) => {   // wound to face its own normal
     const a = p1.map((v, i) => v - p0[i]), b = p2.map((v, i) => v - p0[i]), m = Array.isArray(nn[0]) ? nn[0] : nn, f = (a[1] * b[2] - a[2] * b[1]) * m[0] + (a[2] * b[0] - a[0] * b[2]) * m[1] + (a[0] * b[1] - a[1] * b[0]) * m[2];
@@ -44,8 +44,8 @@ export function nicheGeometry(o) {
   quad([hw, y0, -d], [hw, y0, 0], [hw, s, 0], [hw, s, -d], [-1, 0, 0], [[d, y0], [0, y0], [0, s], [d, s]]);
   // the vault: strips along the arch, running back from the face to the back wall
   const pts = [];
-  for (let i = 0; i <= n; i++) { const y = s + (a - s) * Math.pow(i / n, 0.8); pts.push([-archAt(hw, s, a, y), y]); }
-  for (let i = n - 1; i >= 0; i--) { const y = s + (a - s) * Math.pow(i / n, 0.8); pts.push([archAt(hw, s, a, y), y]); }
+  for (let i = 0; i <= n; i++) { const y = s + (a - s) * Math.pow(i / n, 0.8); pts.push([-archAt(hw, s, a, y, pow), y]); }
+  for (let i = n - 1; i >= 0; i--) { const y = s + (a - s) * Math.pow(i / n, 0.8); pts.push([archAt(hw, s, a, y, pow), y]); }
   let arc = 0;
   for (let i = 0; i < pts.length - 1; i++) {
     const [x0, ya] = pts[i], [x1, yb] = pts[i + 1], L = Math.hypot(x1 - x0, yb - ya);
@@ -57,7 +57,7 @@ export function nicheGeometry(o) {
   }
   // back wall (the opening's shape)
   if (back) {
-    const shape = archPts(-hw, hw, y0, s, a, n);
+    const shape = archPts(-hw, hw, y0, s, a, n, pow);
     const cx = 0, cy = (y0 + s) / 2;
     for (let i = 0; i < shape.length; i++) {
       const p = shape[i], q = shape[(i + 1) % shape.length];

@@ -30,3 +30,25 @@ P1 complete
 11:24 P2 still over budget under load 70-110: set 12.4 ms, court 7.9, riwaq 13.2, tomb chamber 9.8, air 7.6; build 2.5-3.0 s; set view back from 0.96 M to 0.65 M triangles
 11:24 P2 not committed; to publish: src/lib/shrine/ (scallops.js new; env.js, gold.js, marble.js, mirror.js, README.md) before or with the scene; src/scenes/imam-ali-shrine.js, src/scenes/imam-ali-shrine/, places/imam-ali-shrine/
 P2 complete
+11:28 P2 PUBLISHED ba2018f Imam Ali Shrine, Najaf (pass 2): every part improved after two
+11:28 P2 finished
+11:40 PAUSED by the owner after the pass 3 reviews, before its build; to go on: tmux new-session -d -s ali-night 'zsh .work/imam-ali-shrine/run-night.sh'
+12:07 RESUMED by the owner: pass 3 from its reviews
+12:33 owner: pass 3 starts without Codex, Codex from pass 4; seven passes
+12:33 P3 Codex: unavailable, still owed
+12:33 P3 reviews: codex  | fable **SCORE: realism 4/10, accuracy 6/10**
+12:34 P3 Codex: unavailable, still owed
+12:34 P3 reviews: codex  | fable **SCORE: realism 4/10, accuracy 6/10**
+12:35 usage service unreadable: went by the stored value (26 % / 38 %)
+12:36 P3 start: read brief, guide, Fable review (Codex unavailable), orchestrator review after pass 2, code
+12:39 P3 looked at the before frames beside a13 e20 e15 e12 d11 d08 d02 e24 a08 a02 a11 a01 b10 c01 e04 n03. Found: the hood's cups bulge toward the court (ours are hollowed the other way); d08 does show the blue rosette on the corner walls (kept, drawn right); e24's gold posts stand in the foreground, not at the zarih; d11 solves the great chandelier to about 6.4-12.5 m high
+12:46 P3 built: library cups.js (hanging cups), sheets of gold and girih strapwork of mirror in the shader, naskh.js (Amiri subset); hood as in a13; next: minaret corbel and band text, clock tower after e05/e15/c01, side halls, carpets, tomb chamber, riwaqs, south face, roofs, night
+12:50 P3 built: minaret corbel and verse band, clock tower's tile after e05 with its two lines, dials, eaves, cupola; front's eave strip, thinner cable, crystal chandelier; next: side halls, carpets, tomb chamber, riwaqs, south face, roofs, city
+12:51 P3 built: side halls, carpets, tomb chamber (four-centred arches, shield, rosette, fans, chandelier at d11's height), riwaqs (strapwork, cartouches, bases), south face after a11, roofs, masts; looked at 8 views day and night; next: small faults, then gates, halls, mosque, Sahn Fatimah
+12:55 P3 looked at all 16 views before/after side by side, desktop and phone; 30 of 30 waypoints ok; fixing night hollows of the hood, brown enamel at night, iwan floor
+13:01 P3 all gates, halls, rooms and Sahn Fatimah looked at beside c02 c10 c11 c15: Bab Muslim's street portal stood 1.7 m beside its passage (fixed, narrow as c15), Sahn Fatimah's paving lay under the street plane (fixed); records next
+13:03 P3 checks: 30 of 30 waypoints ok, full site builds, check-places 0 failures, no script errors (one 404 in every shot, as before this pass, not traced), the library's earlier options give the same shaders as before
+13:03 P3 GPU time at load 9-12: set 4.5 ms, iwan 6.3, court 4.3, tomb chamber 6.1, riwaq 8.4 (over budget); start-up about 3 s (over budget): for pass 4
+13:03 P3 not committed; to publish: src/lib/shrine/ (cups.js, naskh.js new; arch.js, gold.js, mirror.js, README.md) before or with the scene; src/scenes/imam-ali-shrine.js, src/scenes/imam-ali-shrine/, places/imam-ali-shrine/
+P3 complete
+13:09 usage service unreadable: went by the stored value (26 % / 38 %)

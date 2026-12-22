@@ -8,8 +8,9 @@ import { Group, Mesh, Matrix4, Vector3, CylinderGeometry, ConeGeometry, BoxGeome
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BLOCK, RAWDA, RIWAQ, FRONT, WALL_H, COURT, DOME } from './plan.js';
 import { shared } from './context.js';
-import { bayGeometries, boxGeometry, faceGeometry, meshesOf, gather, ribbon, doorPts, foldedVault, twisted } from './arcade.js';
+import { bayGeometries, boxGeometry, faceGeometry, meshesOf, gather, ribbon, doorPts, twisted } from './arcade.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
+import { hoodGeometry } from './hood.js';
 import { IWAN_W, IWAN_AT, facade } from './entries.js';
 
 export const meta = {
@@ -22,9 +23,9 @@ export const meta = {
 
 // the great side iwan in its bay's frame: a tall pointed recess with a wooden screen wall and a doorway at its back
 function greatIwan(depth) {
-  const hw = IWAN_W / 2, o = 2.25, sp = 6.9, ap = 9.6, d = 2.6, G = { front: [], niche: [], floor: [], roof: [], wood: [], plaster: [], panel: [], led: [], glass: [], upBack: [], cable: [] }, D = doorPts(2.6, 3.6);
+  const hw = IWAN_W / 2, o = 2.25, sp = 6.9, ap = 9.6, d = 2.6, G = { front: [], hood: [], niche: [], floor: [], roof: [], wood: [], plaster: [], panel: [], led: [], glass: [], upBack: [], cable: [] }, D = doorPts(2.6, 3.6);
   G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [archPts(-o, o, 0, sp, ap, 16)], 0, (x, y) => [x / hw * 0.5 + 0.5, y / WALL_H]));
-  G.niche.push(foldedVault({ w: o * 2, spring: sp, apex: ap, d, n: 20, m: 6, fold: 0.1 })); G.upBack.push(faceGeometry(archPts(-o, o, 4.6, sp, ap, 16), [], -d, (x, y) => [x / 5 + 0.5, (y - 4.6) / 5]));
+  G.niche.push(nicheGeometry({ w: o * 2, spring: sp, apex: sp + 0.01, d, back: false })); G.hood.push(hoodGeometry({ w: o * 2, depth: d, spring: sp, apex: ap, hood: sp - 0.3, tiers: 6, cell: 0.58, top: 0.42, pow: 2.3, scoops: true, rim: 0.04, dark: 0.35, shade: 0.9 }));   // a half-dome of tiled scoops (a11) G.upBack.push(faceGeometry(archPts(-o, o, 4.6, sp, ap, 16), [], -d, (x, y) => [x / 5 + 0.5, (y - 4.6) / 5]));
   G.cable.push(twisted(archPts(-o - 0.12, o + 0.12, 0.1, sp, ap + 0.14, 16), 0.13));
   G.wood.push(faceGeometry(rectPts(-o, o, 0, 4.62), [D], -d + 0.02));
   for (const y of [0.05, 3.75, 4.55]) G.wood.push(boxGeometry(-o, o, y, y + 0.1, -d, -d + 0.1));
@@ -51,7 +52,7 @@ export function build(ctx) {
   const hole = Array.from({ length: 48 }, (_, i) => [Math.cos(i / 48 * Math.PI * 2) * 8.0, Math.sin(i / 48 * Math.PI * 2) * 8.0]);
   (acc.roof ||= []).push(faceGeometry(rectPts(BLOCK.x0 - 0.5, BLOCK.x1, -BLOCK.z1 + 0.05, -BLOCK.z0 - 0.05), [hole], 12.0).rotateX(-Math.PI / 2));
   const led = new MeshBasicMaterial({ color: new Color('#cfd8c8'), toneMapped: false });
-  const mats = { cable: new MeshStandardMaterial({ color: '#2f9aa8', roughness: 0.3 }), passage: M.passage, stoneIn: M.stone, front: M.block, niche: M.niche, panel: M.panel, low: M.low, panelLow: M.panelLow, upBack: M.upBack, lowBack: M.lowBack, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, dark: M.darkStone, led, rail: M.stone, deck: M.stone };
+  const mats = { cable: new MeshStandardMaterial({ color: '#2f9aa8', roughness: 0.3 }), passage: M.passage, stoneIn: M.stone, front: M.block, niche: M.niche, hood: M.nicheAO, panel: M.panel, low: M.low, panelLow: M.panelLow, upBack: M.upBack, lowBack: M.lowBack, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, dark: M.darkStone, led, rail: M.stone, deck: M.stone };
   const meshes = meshesOf(acc, mats, { name: 'block' });
   root.add(...Object.values(meshes));
   // the kiosks: small octagonal lanterns with gilded tent roofs round the dome (b10)

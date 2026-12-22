@@ -1,6 +1,6 @@
 // The courtyard floor (p01, TM p.82, a02, a04, a07, a08): polished pale marble in 7.2 m squares parted by dark strips,
 // most of it under machine-woven carpets: blue floral fields in red borders over the east court with a red aisle on the
-// iwan's axis, red ones with round medallions over the north and south courts, a white marble walk left bare along the
+// iwan's axis, muted red ones over the north and south courts (a08), each strip a little different and worn, a white marble walk left bare along the
 // arcades; the platform before the gold iwan, 1 m up, with its low wall, silver railing and green-gold carpets; and the
 // ground outside the arcades (the street 0.6 m above the courtyard, TM p.87).
 import { Group, Mesh, PlaneGeometry, CylinderGeometry, InstancedMesh, Object3D, MeshStandardMaterial, Color } from 'three';
@@ -51,10 +51,13 @@ export function build(ctx) {
   // ---- the carpets
   const phone = Math.min(innerWidth, innerHeight) < 600, px = phone ? 512 : 1024, mats = [], PL = poolLight(S, { at: umbrellaSpots(), color: '#eef3ff', k: 0.55, base: 0.12, reach: 11 });   // the lamps on the umbrellas' masts (a08)
   const rug = (field, border, medal, geos, name) => { const t = carpet(px, field, border, medal), m = new MeshStandardMaterial({ map: t, roughness: 0.95, emissive: '#ffcf8a', emissiveMap: t, emissiveIntensity: 0 }), q = new Mesh(mergeGeometries(geos), m); mats.push(m);
-    m.onBeforeCompile = (sh) => { sh.uniforms.uLampP = PL.uniform; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMw = (modelMatrix * vec4(transformed, 1.0)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;\n' + PL.head).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * poolAt(vMw);'); }; m.customProgramCacheKey = () => 'court-rug'; q.receiveShadow = true; q.userData.noCollide = true; q.name = name; root.add(q); };
+    m.onBeforeCompile = (sh) => { sh.uniforms.uLampP = PL.uniform; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMw = (modelMatrix * vec4(transformed, 1.0)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;\n' + PL.head).replace('#include <map_fragment>', `#include <map_fragment>
+      { vec2 ri = floor(vMapUv); vec3 rh = fract(sin(vec3(dot(ri, vec2(12.99, 78.23)), dot(ri, vec2(39.35, 11.13)), dot(ri, vec2(73.1, 27.9)))) * 43758.55); float wear = 0.5 + 0.5 * sin(vMw.x * 0.9 + 2.0 * sin(vMw.y * 0.35)) * sin(vMw.y * 0.7 + 1.4 * sin(vMw.x * 0.5));
+        diffuseColor.rgb *= 1.0 + 0.3 * rh.x; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.95, 1.12), rh.y * 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))) * vec3(1.1, 1.04, 0.96), 0.12 + 0.22 * wear * rh.z); }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * poolAt(vMw);'); }; m.customProgramCacheKey = () => 'court-rug'; q.receiveShadow = true; q.userData.noCollide = true; q.name = name; root.add(q); };
   const e0 = P.x1 + 1.6, e1 = C.x1 - 3.4, zs = -SIDE.out + 0.5, ze = SIDE.out - 0.5, a = 3.0;
-  rug('#4f7d99', '#a33c37', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
-  rug('#9a3a42', '#7d2a32', '#bfa98c', [laid(e0, e1, -a, a, 3, 2, 0.012), laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2.9, 4.05, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2.9, 4.05, 0.012)], 'carpets-red');
+  rug('#4a6f95', '#8f3f3f', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
+  rug('#93393a', '#74292d', null, [laid(e0, e1, -a, a, 1.5, 1, 0.012)], 'carpets-runner');   // the red way on the axis, a fine all-over pattern (a01)
+  rug('#a04a4a', '#6b4450', '#8a6070', [laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2, 3, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2, 3, 0.012)], 'carpets-red');
   rug('#7d7a48', '#7d5a5c', '#a9955a', [laid(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, 2, 3, P.h + 0.012)], 'carpets-platform');
   root.userData.floors = [floor, street, top, sides, wall];
   root.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.05 * U.uLamp.value; };

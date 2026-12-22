@@ -31,7 +31,7 @@ The plan, the 33 graded measurements and how the heights were settled: `src/scen
 | the shrine's faces and roof | `block.js` | blind arched panels, great side iwans, kiosks |
 | side halls | `side-halls.js` | tiled halls with the steps to the platform |
 | al-Ra's mosque | `mosque.js` | outside, and the hall on 24 columns inside |
-| gold iwan and front | `front.js`, `hood.js`, `gold-relief.js` (embossed gold, enamel) | plates in the shader; the nine-tier hood in code from the shared `scallops.js` (`sculta/` holds pass 1's hood, no longer used) |
+| gold iwan and front | `front.js`, `hood.js`, `gold-relief.js` (embossed gold, enamel) | plates in the shader; the nine-tier hood in code from the shared `cups.js` (`sculta/` holds pass 1's hood, no longer used) |
 | minarets, dome | `minaret.js`, `dome.js` | lathes from measured profiles |
 | riwaqs | `riwaq.js` | marble, mirror mosaic, star vaults |
 | tomb chamber | `rawda.js` | recesses, squinches, drum, inner dome |
@@ -50,16 +50,16 @@ By day the sun of Najaf with shadows over the court. By night warm floodlight on
 
 ## Known gaps
 Part by part, each against its photo: the last column of `PARTS.md`. The largest:
-- Every inscription band carries scrolls: no text is confirmed word for word yet, though in reality the bands are what the eye sees first on the tile.
+- Inscriptions: only Quran 62:9 on the minarets and two lines on the clock tower are written (NOTES.md), in a naskh where the real ones are thuluth. All other bands carry scrolls, though in reality they are what the eye sees first on the tile.
 - The tile sheets have the right scale and colours, but each bay repeats one design; in reality panels differ.
-- Mirror work: the cornices are raised muqarnas; the squinches and vaults are still smooth or simply folded (d11, e01).
+- Mirror work: walls in strapwork, cornices and corner fans raised; the riwaqs' vaults are still simply folded (d05, e01).
 - Al-Ra's mosque, the northern halls, the rooms and the shoe rooms are known inside from the plan only: their finish, heights and some doorways are guesses (grade D), kept plain.
 - Not built: the north-western offices, the north-eastern yards, Sahn Fatimah's rooms, cellars and western part, the real streets around, the umbrellas' open position. The upper rooms have no stair and are reached by flying.
 - The forward gold block with the wide arch in a07, a08 and n13 is not built on purpose: it is a printed cover of October 2023 on a scaffold.
 - On a phone the opening frame does not hold the sun or the moon.
 
 ## Frame time
-Over budget, and not settled: every run so far was on a shared machine under heavy load. After pass 2 (22 Dec 2026, load average about 70-110, 2560 × 1600, day, lower quartile of 40 frames): set view 12.4 ms, court 7.9, riwaq 13.2, tomb chamber 9.8, from the air 7.6; scene build 2.5-3.0 s against a start-up budget of 1.5 s. Draw calls and triangles do not depend on the load: set view 287 calls and 0.65 M triangles (pass 1: 327 and 0.60 M), court 312 and 0.80 M, riwaq 417 and 1.64 M (its floor's mirror image draws the hall twice), tomb chamber 365 and 1.39 M. The insides are built after the first frames; the riwaqs' cornices, shafts and chandeliers are drawn only from near by, their mirror image only for one who stands in them. Measure on a quiet machine.
+After pass 3 (22 Dec 2026, 2560 × 1600, day; load average about 9-12, so still not a quiet machine). GPU time, least / median of 40 frames, with draw calls and triangles: set view 4.2 / 4.5 ms (306, 0.69 M); before the iwan 4.6 / 6.3 (308, 1.02 M); court 4.2 / 4.3 (330, 0.84 M); tomb chamber 5.8 / 6.1 (296, 1.26 M); riwaq 5.9 / 8.4 (405, 1.61 M: its floor's mirror image draws the hall twice). The whole frame as the shot tool times it is longer on this machine: 11 ms in the set view, 13-23 ms inside. So the riwaqs are over the 6 ms budget, and the start-up is too: about 3 s against 1.5 s. After pass 2, for comparison: set view 0.65 M triangles, riwaq 1.64 M, tomb chamber 1.39 M. The insides are built after the first frames; from the tomb chamber the city, roofs and outer faces are not drawn, from the riwaqs neither the city nor the roofs.
 
 ## History of the place
 In 786 the Abbasid caliph Harun al-Rashid built the first structure over the grave of Imam Ali, with a green dome ([English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine)). The caliph al-Mutawakkil flooded the site in 850; the Hamdanid ruler Abu'l-Hayja rebuilt it with a large dome in 923, and the Buyid emir 'Adud al-Dawla enlarged it in 979–980 (same source). A fire destroyed the shrine in 1354, and it was rebuilt around 1358 under the Jalayirids (same source). In 1623 Shah Abbas I began a rebuilding, which his grandson Shah Safi finished in 1632 with a new dome, a larger courtyard and service buildings; the article's infobox gives 1621–1630 (same source). Nader Shah gilded the dome and minarets in 1742 or 1743 (the article gives both), and in 1745 the iwan was rebuilt as a gilded muqarnas of nine tiers (same source). In the 19th century the Ottoman sultan Abdülaziz rebuilt two portals (1863), and Naser al-Din Shah repaired the dome (1886) and gilded the Clock Portal (1888) (same source). The article gives the dome 42 m and the minarets 38 m; the drawings and photos do not bear this out (PLAN.md). The present zarih was set up in 1942 (UNESCO, *Najaf, the Gate of Wisdom*, 2014, p. 95). The gilding of the dome was renewed in 2016 and that of the iwan in December 2026 (NOTES.md). The Sahn Fatimah expansion on the west opened fully in December 2025 (tejaratnews.com, listed in SOURCES.md).

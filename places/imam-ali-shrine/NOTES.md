@@ -40,12 +40,16 @@ the point are reversed in it: "15.18" is 18.15) · **ALMERJA-D** https://www.alm
 - Riwaqs: white veined marble, mirror work (d05, e08); shafts of honey-veined onyx in clusters of three, leaf capitals (d02).
 - Clock dials: pale segments with black Roman numerals, a black ring, a frame of cream brick (e15, c01).
 - Tomb chamber's green chandeliers: a bronze dish, dark green arms, tall flared cups of lime glass, about four tiers (d11).
+- Mirror strapwork (d02): stars, hexagons and small triangles in thin dark blue lines, the bands between them set with bright teeth of glass; about 0.66 m from star to star (D).
+- Clock tower's shaft (e05, scaled by its 4.1 m): brick arches springing 1 m apart and reaching over two bays, a line of writing 0.55 m high above them, six wide niches a side in the lowest tier of the cornice.
+- Great chandelier (solved from d11, camera about 7.5 m from the axis): foot about 6.4 m, widest at about 8 m, 4.2 m across, neck about 12.7 m (C).
+- Riwaq walls (e08): marble with a moulded ledge and long cartouches let into it, no continuous band.
 - Green onyx slabs with raised hexagon mouldings on the dado; carpets grey-blue in d11, bare onyx floor in d08.
 - Zarih: chased silver, turned silver knobs, green light behind, gold crown (d11, d13, e23, e24).
 
 ## Gold iwan {#gold-iwan}
 The front in a07, a08 and n13 (October 2023) is a printed cover on a scaffold, not the building: use p01 and a13 (PLAN.md).
-Hood: see PLAN.md and `hood.js`; photo a13 shows the staggered lips and scoops. Its sheets are about 0.42 m a side (a13).
+Hood: see PLAN.md and `hood.js`; seen from below (a13) each cell is a cup whose edge, a bright half-round band, swells toward the court; it is dark inside, and pairs of ribs run down between the cups. Its sheets are about 0.42 m a side (a13).
 A bare-looking flagpole of about 5 m stands on the roof behind the front (a08).
 
 ## Site map {#site-map}
@@ -53,9 +57,15 @@ Scene −z points to 358.4° (OpenStreetMap ways 1058116519 and 1058164337, ODbL
 are read from p01 and the satellite image to about 2 m.
 
 ## Inscriptions {#inscriptions}
-None is drawn. Known but not confirmed word for word: Surat al-Fath on the dome's band (IMAMALI p.28), Surat al-Jumu'a
-on the minarets (HAYD p.3), suras on the courtyard's upper band (HAYD p.3), a Persian poem in the gold iwan (HAYD p.3),
-verses in the drum (TM p.95). Confirmed, but too small to show: «يَدُ اللَّهِ فَوْقَ أَيْدِيهِمْ» (Quran 48:10) on the
-dome's finial (ALMERJA-D). Every band therefore carries scrolls without letters.
-The cobalt frieze over the riwaqs' capitals carries Divine Names in white: photo d02 clearly shows «السَّلام» and «العزيز»
-on two neighbouring faces. The order and the other names are not known yet, so the frieze is still drawn without them.
+Two are drawn, in a naskh (Amiri Bold, OFL, `src/lib/shrine/naskh.js`); the real ones are thuluth, so the shapes of the letters are ours.
+
+| Where | Text drawn | Read on | Text checked against | What is ours |
+|---|---|---|---|---|
+| Minarets' blue band | Quran 62:9, «يا أيها الذين آمنوا إذا نودي للصلاة من يوم الجمعة فاسعوا إلى ذكر الله وذروا البيع ذلكم خير لكم إن كنتم تعلمون» | e15: «قال تعالى يا أيها الذ…», «آمنوا إذا نودي», «للصلاة من», «يوم»; HAYD p.3 names the sura | https://api.alquran.cloud/v1/ayah/62:9/quran-simple | the verse goes once round in two rows, few vowel marks, the same on both minarets. In reality the lines interlace, begin «قال تعالى» and go on: e20 shows words of 62:10 («الصلاة فانتشروا», «الأرض وابتغوا»), not drawn |
+| Clock tower, under the gallery | «أشهد أن عليا ولي الله» and «أشهد أن عليا حجة الله» | e05 (the first, dead on), e04, c01, b10 (both, on neighbouring sides) | the photos themselves, all four agree | which pair of sides faces the court (grade D): the two lines stand by turns, as c01 and e04 show from two corners |
+
+None of the others is drawn. Known but not confirmed word for word: Surat al-Fath on the dome's band (IMAMALI p.28), suras on the
+courtyard's upper band (HAYD p.3), a Persian poem in the gold iwan (HAYD p.3), verses in the drum (TM p.95). Confirmed, but too small
+to show: «يَدُ اللَّهِ فَوْقَ أَيْدِيهِمْ» (Quran 48:10) on the dome's finial (ALMERJA-D). These bands carry scrolls without letters.
+The cobalt imposts over the riwaqs' capitals carry Divine Names in white: photo d02 clearly shows «السَّلام» and «العزيز»
+on two neighbouring faces. The order and the other names are not known yet, so they are still drawn without them.

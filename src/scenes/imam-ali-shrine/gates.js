@@ -14,6 +14,7 @@ import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { tilePainter, TILE } from '../../lib/shrine/tiles.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
 import { arab, band, shamsa, vase } from '../../lib/shrine/ornament.js';
+import { chandelier } from './chandelier.js';
 import { hoodGeometry } from './hood.js';
 
 export const meta = {
@@ -50,11 +51,11 @@ function windowWall(G, o, top, z, dw, dh) {
 }
 
 export function gateGeometries(g) {
-  const hw = g.w / 2, o = g.open / 2, spring = g.apex - 2.7, depth = g.closed ? 2.95 : ARC_D, G = { face: [], niche: [], hood: [], panel: [], plaster: [], floor: [], roof: [], led: [], dark: [], wood: [], cable: [], glass: [], outer: [], passage: [] }, d = 2.7, [dw, dh] = g.door;
+  const hw = g.w / 2, o = g.open / 2, spring = g.apex - 2.7, depth = g.closed ? 2.95 : ARC_D, G = { face: [], niche: [], hood: [], panel: [], plaster: [], floor: [], roof: [], led: [], dark: [], wood: [], cable: [], glass: [], outer: [], passage: [], rug: [], beads: [] }, d = 2.7, [dw, dh] = g.door;
   G.face.push(faceGeometry(rectPts(-hw, hw, 0, g.h), [archPts(-o, o, 0, spring, g.apex, 16)], 0, (x, y) => [x / g.w + 0.5, y / g.h]));
   const st = spring - 0.5;
   G.niche.push(nicheGeometry({ w: g.open, spring: spring + 0.25, apex: spring + 0.26, d, back: false }));
-  G.hood.push(hoodGeometry({ w: g.open, depth: d, spring, apex: g.apex, hood: st, tiers: 6, cell: 0.62, top: 0.45, pow: 2.3, rim: 0.04, dark: 0.35, shade: 0.9 }));
+  G.hood.push(hoodGeometry({ w: g.open, depth: d, spring, apex: g.apex, hood: st, tiers: 6, cell: 0.62, top: 0.45, pow: 2.3, scoops: true, rim: 0.04, dark: 0.35, shade: 0.9 }));
   const D = doorPts(dw, dh), W = archPts(-0.95, 0.95, dh + 0.5, dh + 1.7, dh + 2.4, 8);
   if (g.closed) windowWall(G, o, st + 0.05, -d, dw, dh);
   else G.niche.push(faceGeometry(rectPts(-o, o, 0, st + 0.05), [D, W], -d));
@@ -66,6 +67,11 @@ export function gateGeometries(g) {
     G.floor.push(boxGeometry(-dw / 2, dw / 2, -0.02, 0.02, -depth, -d));
     for (const s of [-1, 1]) G.wood.push(boxGeometry(s * dw / 2 - 0.06, s * dw / 2 + 0.06, 0, dh - dw * 0.42, -d - dw / 2, -d - 0.03));
   }
+  // the lower walls of the iwan carry the great vase panels over dark red marble (c10): one on each side, a narrow one either side of the door
+  if (!g.closed) { const pan = (a, b, geo) => { const uv = geo.attributes.uv; void a; void b; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 0.985 * 4 / 5.2); G.passage.push(geo); }, U = (a, b) => (x, y) => [(x - a) / (b - a), y / 4];
+    for (const s of [-1, 1]) { pan(0, 0, faceGeometry(rectPts(0, d, 0, 4), [], 0, U(0, d)).rotateY(-s * Math.PI / 2).translate(s * (o - 0.03), 0, s > 0 ? -d : 0)); const a = s * (dw / 2 + 0.13), b = s * o; pan(0, 0, faceGeometry(rectPts(Math.min(a, b), Math.max(a, b), 0, 4), [], -d + 0.03, U(Math.min(a, b), Math.max(a, b)))); }
+    G.rug.push(faceGeometry(rectPts(-dw / 2 + 0.35, dw / 2 - 0.35, 0.4, depth - 0.4), [], 0.03, (x, y) => [(x + dw / 2 - 0.35) / (dw - 0.7), y / 4]).rotateX(-Math.PI / 2)); { const p = G.rug[G.rug.length - 1].attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0.03); }   // the red runner through the passage
+    for (const s of [-1, 1]) { const a = s * (dw / 2 + 0.13), b = s * o; G.beads.push(ribbon([[Math.min(a, b), 4.06], [Math.max(a, b), 4.06]], 0.05, -d + 0.05), ribbon([[0, 4.06], [d, 4.06]], 0.05, 0).rotateY(-s * Math.PI / 2).translate(s * (o - 0.06), 0, s > 0 ? -d : 0)); } }
   G.floor.push(boxGeometry(-o, o, -0.02, 0.02, -d, 0));
   G.roof.push(boxGeometry(-hw, hw, WALL_H - 0.3, WALL_H, -depth, 0), boxGeometry(-hw, hw, g.h - 0.2, g.h, -0.9, 0.1), boxGeometry(-hw, -hw + 0.1, WALL_H, g.h, -0.9, 0), boxGeometry(hw - 0.1, hw, WALL_H, g.h, -0.9, 0), boxGeometry(-hw, hw, WALL_H, g.h, -0.92, -0.86));
   if (!g.closed) G.outer.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H - 0.3), [D], -depth, (x, y) => [x / 5.25, y / WALL_H], true));
@@ -75,7 +81,7 @@ export function gateGeometries(g) {
 }
 
 export function build(ctx) {
-  const { M, S, U } = shared(ctx);
+  const { M, S, U, I } = shared(ctx);
   const root = new Group(); root.name = 'gates';
   const phone = Math.min(innerWidth, innerHeight) < 600;
   const cable = new MeshStandardMaterial({ color: '#2f9aa8', roughness: 0.3 });
@@ -88,15 +94,16 @@ export function build(ctx) {
     const P = paintGate(g, phone ? 512 : 1024);
     const face = tileMaterial(S, P.texture(), null, { rough: 0.4, env: 0.35 });
     face.emissive.set('#ffcf8a'); face.emissiveMap = face.map; face.emissiveIntensity = 0;
-    const mats = { face, niche: M.niche, hood: M.nicheAO, cable, wood: M.wood, outer: M.outer, passage: M.passage, plaster: M.plaster, floor: M.marble, roof: M.roof, led: ledM, dark: M.darkStone, glass: M.glass };
+    const mats = { face, niche: M.niche, hood: M.nicheAO, cable, wood: M.wood, outer: M.outer, passage: M.passage, plaster: M.plaster, floor: M.marble, roof: M.roof, led: ledM, dark: M.darkStone, glass: M.glass, rug: I.rug, beads: ledM };
     const grp = new Group(); grp.name = 'gate-' + name; grp.matrixAutoUpdate = false; grp.matrix.copy(m);
     for (const [k, list] of Object.entries(G)) {
       if (!list.length) continue;
       const geo = mergeGeometries(list.map((x) => { if (x.attributes.color && k !== 'hood') x.deleteAttribute('color'); return x.index ? x.toNonIndexed() : x; }));
       const mesh = new Mesh(geo, mats[k]); mesh.castShadow = k === 'face' || k === 'roof'; mesh.receiveShadow = true;
-      if (k === 'led') mesh.userData.noCollide = true;
+      if (k === 'led' || k === 'rug' || k === 'beads') mesh.userData.noCollide = true;
       grp.add(mesh);
     }
+    if (!g.closed) { const c = chandelier(M, 'small', 0.35); c.scale.setScalar(0.55); c.position.set(0, g.door[1] - 0.05, -5.6); c.updateMatrix(); grp.add(c); }   // a small crystal chandelier in the vault (c10)
     grp.userData.face = face;
     root.add(grp);
   }

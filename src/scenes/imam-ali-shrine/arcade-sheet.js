@@ -92,19 +92,21 @@ export function paintLowBack(px = 512) {
   return P;
 }
 // a blind arched panel of the shrine's faces (a11, a07, a02): a girih border, yellow scrolls under a pointed arch with a
-// lobed head, two vases and a small red-framed window in the middle
+// white drop under its point, two pots of flowers and a small timber window in the middle
 export function paintPanel(px = 512, low = false) {
   const P = tilePainter({ W: px, H: Math.round(px * 1.15), w: 3.8, h: 4.4, seed: 79 }), { rect } = P;
   arab(P, rect(0, 0, 3.8, 4.4), { ground: low ? '#5c6c98' : '#77706a', line: CREAM, cols: [OCHRE, '#7fb0b4', CREAM], rep: 0.24 });
   const inner = archPts(0.34, 3.46, 0.3, 2.5, 4.0, 14);
-  arab(P, rect(0.34, 0.3, 3.46, 4.0), { ground: low ? '#a09c86' : '#b39a56', line: low ? '#2f3f70' : '#2c3350', cols: [CREAM, '#4d8f98', low ? OCHRE : '#5d8a6a'], rep: 0.28, pts: inner });
+  arab(P, rect(0.34, 0.3, 3.46, 4.0), { ground: low ? '#a3a190' : '#c2a043', line: low ? '#2f3f70' : '#2c3350', cols: [CREAM, '#4d8f98', low ? OCHRE : '#5d8a6a'], rep: 0.28, pts: inner });
   brickEdge(P, inner, 0.1, ['#d9bd84', INK]);
-  // a02, a11: no great vases; a narrow border of turquoise inside the arch, one tall lobed medallion over a latticed window of blue tile
+  // a11: a narrow border of turquoise inside the arch; under its point a tall white drop with a turquoise heart; below it a small
+  // window of brown timber lattice in a red-brown pointed frame, between two slender pots of flowers
   P.outline(archPts(0.52, 3.28, 0.42, 2.42, 3.8, 14), low ? '#8fa6b8' : '#4d8f98', 0.05);
-  for (const s of [-1, 1]) shamsa(P, 1.9 + s * 0.86, 1.75, 0.22, 0.52, { ground: BAND, line: OCHRE, edge: CREAM, rep: 0.22 });
-  shamsa(P, 1.9, 3.12, 0.36, 0.42, { ground: BAND, line: CREAM, edge: OCHRE, rep: 0.22, core: '#4d8f98' });
-  const w = archPts(1.5, 2.3, 0.75, 1.95, 2.5, 8); P.outline(archPts(1.4, 2.4, 0.66, 2.0, 2.66, 8), CREAM, 0.05); P.fill(rect(1.4, 0.7, 2.4, 2.6), '#22336a', w);
-  { const { g, X, Y } = P; g.save(); g.beginPath(); w.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.clip(); g.strokeStyle = '#6fa0c4'; g.lineWidth = Math.max(1, X(0.016)); for (let i = -14; i < 24; i++) for (const s of [-1, 1]) { g.beginPath(); g.moveTo(X(1.5 + i * 0.1), Y(0.7)); g.lineTo(X(1.5 + i * 0.1 + s * 1.9), Y(2.6)); g.stroke(); } g.restore(); }
+  const drop = (cy, k) => [[0, 0.62], [0.14, 0.4], [0.3, 0.16], [0.32, -0.08], [0.2, -0.34], [0, -0.5]].flatMap(([x, y]) => [[x * k, y * k]]).reduce((L, p, i, A) => (L.push([1.9 + p[0], cy + p[1]]), i === A.length - 1 ? [...L, ...A.slice(1, -1).reverse().map(([x, y]) => [1.9 - x, cy + y])] : L), []);
+  arab(P, rect(1, 2.2, 2.8, 4), { ground: CREAM, line: '#7d8f9c', cols: [OCHRE, '#4d8f98', '#a8686a'], rep: 0.16, pts: drop(2.92, 1), grid: false }); P.outline(drop(2.92, 1), INK, 0.03); arab(P, rect(1, 2.2, 2.8, 4), { ground: '#2f7f8a', line: CREAM, rep: 0.14, pts: drop(2.92, 0.5), grid: false });
+  for (const s of [-1, 1]) { panelPot(P, 1.9 + s * 0.98, 0.62, 1.3); shamsa(P, 1.9 + s * 0.92, 2.42, 0.15, 0.24, { ground: BAND, line: OCHRE, edge: CREAM, rep: 0.2 }); }
+  const w = archPts(1.62, 2.18, 0.95, 1.75, 2.12, 8); P.outline(w, '#8f4a34', 0.16); P.outline(archPts(1.52, 2.28, 0.85, 1.8, 2.25, 8), CREAM, 0.03); P.fill(rect(1.4, 0.7, 2.4, 2.6), '#33241a', w);
+  { const { g, X, Y } = P; g.save(); g.beginPath(); w.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); g.clip(); g.strokeStyle = '#a8693c'; g.lineWidth = Math.max(1, X(0.02)); for (let i = 0; i <= 6; i++) { g.beginPath(); g.moveTo(X(1.62 + i * 0.0933), Y(0.9)); g.lineTo(X(1.62 + i * 0.0933), Y(2.2)); g.stroke(); } for (let j = 0; j <= 12; j++) { g.beginPath(); g.moveTo(X(1.6), Y(0.95 + j * 0.1)); g.lineTo(X(2.2), Y(0.95 + j * 0.1)); g.stroke(); } g.restore(); }
   age(P, [4.4]);
   return P;
 }
