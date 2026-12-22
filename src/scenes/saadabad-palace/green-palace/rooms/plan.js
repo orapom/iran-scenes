@@ -15,7 +15,7 @@ export const MIR = { x0: -3.5, x1: 3.5, z0: -10.2, z1: 1.55, corn: 4.62, spring:
 export const SIDE_DOORS = { a: -0.4, b: -8.28, w: 1.3, h: 2.95 };
 export const NICHE = { half: 1.95, spring: 3.7, crown: 5.15, deep: 1.0 };                                 // the great window's recess, behind its curtains
 export const HEARTH_Z = -4.3;
-export const LAMP = [0, 3.72, -4.3], HALL_LAMP = [0, 4.0, 7.9];
+export const LAMP = [0, 4.0, -4.3], HALL_LAMP = [0, 4.0, 7.9];
 export const BOX = { hall: [-HALL.x, HALL.x, LAND.z0, HALL.z1], mirror: [MIR.x0, MIR.x1, MIR.z0, MIR.z1] };
 // [what, x, z, turn, half width, half depth]: the furniture of the mirror hall (145, 154, 157, 037), also what stops the walker
 const P = Math.PI;
@@ -25,4 +25,4 @@ export const MIRROR_PIECES = [
     ['corner', s * 2.75, -9.93, 0, 0.55, 0.26], ['commode', s * 3.2, -2.05, -s * P / 2, 0.75, 0.3], ['tripod', s * 2.45, -7.05, 0, 0.3, 0.3]]),
   ['bust', -1.95, -9.05, 0.25, 0.35, 0.35], ['jar', 1.62, -9.0, 0, 0.25, 0.25],
 ];
-export const MIRROR_OPEN = false;                                                                         // the mirror hall's leaves stand open once it is built
+export const MIRROR_OPEN = true;                                                                          // the mirror hall's leaves stand open once it is built

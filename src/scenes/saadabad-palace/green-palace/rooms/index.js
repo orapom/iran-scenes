@@ -2,7 +2,8 @@
 import { eye, day } from './materials.js';
 import { halos as sprites } from '../../white-palace/rooms/furnish.js';
 import * as hall from './entrance-hall.js';
+import * as mirror from './mirror-hall.js';
 
 export const light = { eye, day };
 const one = (id, make, halos) => ({ id, make() { const g = make(); g.add(sprites(halos())); return g; } });
-export const ROOMS = [one('hall', hall.hall, hall.halos)];
+export const ROOMS = [one('hall', hall.hall, hall.halos), one('mirror', mirror.hall, mirror.halos)];

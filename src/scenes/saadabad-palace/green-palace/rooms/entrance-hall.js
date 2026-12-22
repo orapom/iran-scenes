@@ -69,7 +69,8 @@ export function hall() {
   // ---- cornice and ceiling
   { const y0 = H.corn, y1 = H.ceil, o = H.in, z0 = ZF, z1 = H.z1; S.paint(WHITE); cove(A.paint(0xffffff), -X, X, z0, z1, [[0.012, y0 - 0.14], [0.05, y0]], 3, 0.5); cove(A, -X, X, z0, z1, [[0.05, y0], [0.07, y0 + 0.24], [0.13, y0 + 0.46], [0.24, y0 + 0.66], [0.38, y0 + 0.81], [0.5, y0 + 0.9]], 1, 2.3); cove(A, -X, X, z0, z1, [[0.5, y0 + 0.9], [0.52, y1 - 0.06], [o + 0.05, y1 - 0.03]], 0, 0.6); S.quad([-X + o, y1, z0 + o], [X - o, y1, z0 + o], [X - o, y1, z1 - o], [-X + o, y1, z1 - o]); }
   columns(B, H.z0); stair(B); rails(B); put(B, ...HALL_LAMP, 0.2, (Q) => brassLustre(Q, H.ceil - HALL_LAMP[1]));
-  if (!MIRROR_OPEN) for (const k of [-1, 1]) put(B, k * DOOR.w / 2, 0, LAND.z0 - 0.06, k > 0 ? Math.PI : 0, (Q) => leaf(Q, DOOR.w / 2 - 0.003, DOOR.h));
+  // the mirror hall's leaves, folded back along the reveal (121, 182), or shut
+  for (const k of [-1, 1]) put(B, k * (DOOR.w / 2 - (MIRROR_OPEN ? 0.03 : 0)), 0, LAND.z0 - 0.05, MIRROR_OPEN ? 1.5708 : k > 0 ? Math.PI : 0, (Q) => leaf(Q, DOOR.w / 2 - 0.003, DOOR.h));
   const g = new Group(); g.name = 'green-palace-entrance-hall'; g.add(...meshes(B, M, 'gp-hall')); return g;
 }
 export function build() { return hall(); }

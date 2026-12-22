@@ -1,5 +1,14 @@
 # Orchestrator review notes (newest first)
 
+## 2026-12-22 12:46: Green Palace outside (pass 7) and its entrance hall
+Judged from the worker's own frames (p7/r/k.jpg, p8/r/), not yet beside every photo. Check each against the photos first.
+1. Night outside: the walls are nearly black with a flat olive tint; the stone cannot be read. Find a night photo of the Green Palace
+   (refs/night, refs/green-palace, or search); light it as that shows. With no such photo, moderate lamplight falling off from
+   the terrace lamps and moonlight, neutral stone colours, and say so in NOTES.md.
+2. The two marble lions (140, 116) read as smooth toys: mane, paws, face. A Blender-sculpted mesh with baked normals suits them.
+3. MaterialCraft now works on both accounts: try the Khamseh stone and the green marble dado with it, against 023, 126, 141; keep
+   whichever stands closer to the photos, at no extra frame cost.
+
 ## 2026-12-22 08:50: after passes 2 to 5 (White Palace outside, ground floor, upper hall, family and ceremonies halls)
 Looked at pass 5's frames (.work/saadabad-palace/p5/: open-day, open-night, day/170, day/125, day/172, night/099) beside the photos;
 pass 4's rooms were not looked at. All four passes' publishes (c78456b, ea0c08f, 52777f4, 7f6e04e, bc1a420) are on origin/main. Rooms, doors and

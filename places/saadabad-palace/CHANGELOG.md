@@ -7,8 +7,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   carved balustrades (guards of the ancient reliefs in linked ovals, rosettes, lotus); white marble columns with vine-carved shafts at the stair head; lilac walls in fields
   bordered with cut silver and sea green, their feet running down with the stair; the waved dark silver arches, the shell cove, gilt sconces with ribbon bows, the cartel
   clock, the brass and crystal chandelier; the landing with its two arched mirrors. Loaded only as one comes near; from the terrace it is seen through the door and the lattice.
-- **Reviewed by:** Codex: unavailable. Own check beside green-palace-099, 119, 130, 182 through their solved cameras, day and night, desktop and phone; walked with the keys.
-- **Left:** the rooms behind the hall's three closed doors; the debris of 2026 in some of the photos is not shown (the hall is as in 2024-25).
+- **Added:** the mirror hall behind it, 7 x 11.75 m, through the landing's open door: walls and groined vault covered in cut-mirror work (dado of medallions and little columns,
+  star, fret and lozenge panels, banded pilasters, a cornice hung with prisms, a star round the chandelier), two fireplaces with rose tiles, the garden window in taupe silk under its
+  arched silver head, the crystal basket chandelier, gilt armchairs and settee in flowered tapestry, commodes with turquoise bowls, corner cabinets, bust, jar, the great carpet.
+- **Reviewed by:** Codex: unavailable. The mirror hall beside green-palace-121, 145, 150, 154, 194, the hall beside green-palace-099, 119, 130, 182 through their solved cameras, day and night, desktop and phone; walked with the keys.
+- **Left:** the rooms behind the landing's two side doors and the mirror hall's four; the carpet's woven text (not legible, not invented); the debris of 2026 in some of the photos is not shown (the hall is as in 2024-25).
 
 ## 2026-12-22: pass 7, the White Palace's games room and service corridor; the Green Palace outside
 - **Added:** the games room, 6.2 x 9.6 m, entered from the south alcove: mahogany panelling in gilt lines, the billiard table with balls and cues, the glazed

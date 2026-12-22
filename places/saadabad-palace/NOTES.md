@@ -248,7 +248,10 @@ Check: the mirror hall's far side doors come out at z -7.4 to -9.2, and the logg
 | Main floor | +2.08, the loggias' level | C | the solution (2.06); pass 7 |
 | Columns | a pair in the middle, one at each wall; 2.42 m high, shafts 0.22 thick | C | 130, 158 |
 | Landing | 2.95 m deep; door to the mirror hall 1.46 × 2.92; its ceiling +6.03 is a guess (D) | C / D | 130, 158, 182 |
-| Mirror hall | 7.0 × 11.75 m; cornice +6.70, vault's crown +8.80; carpet 70 m² by its label | C | 121, 145, 150, 154, 194 |
+| Mirror hall | 7.0 × 11.75 m; cornice +6.70, vault's crown +8.80; carpet 70 m² by its label (drawn 6.4 × 10.9 m) | C | 121, 145, 150, 154, 194 |
+| Mirror hall, vault | a long barrel springing 4.9 m above the floor to 6.72, crossed by a wider one 7.2 m across, centred on the fireplaces (z -4.3) | C | 145, 154, 194 |
+| Mirror hall, openings | side doors 1.3 × 2.95 m at z -0.4 and -8.28; window niche 3.9 m wide, crown 5.15; how deep the niche is (1.0 m) is a guess (D) | C / D | 121, 145, 154 |
+| Mirror hall, furniture | mantel 1.35 m high; seats, tables and bowls at usual sizes, placed by the solved cameras ±0.2 m | C / D | 145, 154 |
 
 ## Other buildings
 
