@@ -257,6 +257,14 @@ Check: the mirror hall's far side doors come out at z -7.4 to -9.2, and the logg
 | its windows | left free in the solution: z 3.92 and 7.52, x 4.54, 9.15 and 12.69; from outside 3.84, 7.62, 4.61, 9.1 and 12.68 (used). Head of the drapery 4.19, tails to 2.69, 2.4 m wide | C | the same; pass 7 |
 | its doors | from the landing (z 3.3, as solved for the hall); two in the inner wall at x 12.82 and about 5.5; 1.5 m wide is a guess from the 2.0 m of the casing | C / D | 159, 197, 199 |
 | its furniture | placed by the solved cameras ± 0.3 m, as it stood in May 2018 | C | 197, 199, 159 |
+| Khatam room | x 4.32 to 9.44, z -5.65 to 1.82: 5.1 × 7.5 m; cornice 4.40 above the main floor, ceiling about 5.7 (D) | C / D | solved from 051 (10.7 px rms on 2197), 096 (3.8 on 720), 100 (5.0 on 1440), 160 (7.0 on 1600) |
+| its scale | the photos alone, scaled by the loggia's glazed doors, gave 5.4 × 7.9 m; the length was then held at 7.5 m, all that fits between the loggia's back wall and the reception room: sizes ± 6 % | C | pass 9b |
+| its place | its door opens on the mirror hall (096), at that hall's south-west front door (z -0.4); garden window at x 6.89 (the loggia's door outside: 7.4), side windows at z -3.64 and -0.60 (outside: -3.95 and -1.3) | C | 096, 051, 100; pass 7 |
+| open question | its side wall comes out 2.3 m inside the loggia's back wall (x 11.8 in pass 7): the wall is thicker there, or the loggia deeper, than drawn. Not settled; the curtains hide it | gap | – |
+| its openings | seen from inside, going round from the mirror hall's door: hall wall with three panels; garden window between two gold panels; side wall with a narrow panel, window, ochre panel, window, olive panel; then a draped niche, the fireplace under a panel, a door | C | 051, 096, 100, 160 |
+| its heights | dado 0.93, panels 0.98 to 4.28, pelmets' head 3.87, tails to 2.51 | C | the same |
+| its furniture | placed by the solved cameras ± 0.3 m as in 051 | C | 051; 100 for the low and the shaped table |
+| its inlay | the small pattern (six-pointed stars in hexagons, about 1.5 cm apart) is the usual one of the craft, not read off a photo: none is close enough | D | – |
 
 ## Other buildings
 

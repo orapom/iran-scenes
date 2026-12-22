@@ -5,7 +5,7 @@
 - **Scene:** `src/scenes/saadabad-palace.js`, parts in `src/scenes/saadabad-palace/`
 - **Live:** https://orapom.github.io/iran-scenes/saadabad-palace/
 - **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; inside, every room that has been photographed can be
-  walked, but for the basement museum. The Green Palace stands with its terrace and pool, and its entrance hall, mirror hall and reception room can be walked; its other rooms come next. The other buildings are still marked flat on the ground
+  walked, but for the basement museum. The Green Palace stands with its terrace and pool, and its entrance hall, mirror hall, reception room and khatam room can be walked; its other rooms come next. The other buildings are still marked flat on the ground
 
 ## What it is
 A royal summer estate of about 110 hectares on the foothills of the Alborz, with the Darband river running through a
@@ -52,14 +52,14 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | furniture and lamps | `rooms/furnish.js`, `pieces.js`, `rooms/props/*` | chandeliers, sconces, mirrors, seats, tables, piano, cabinets, bronzes, carpet, each a file |
 | bronze boots | `boots-statue.js` | a solid field meshed at build |
 | trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `pine.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `night-lamps.js` (where the lamps stand and their light), `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
-| Green Palace, inside | `green-palace/interior.js`, `green-palace/rooms/*` (`entrance-hall.js`, `stair.js`, `hall-columns.js`, `mirror-hall.js`, `mirror-drapery.js`, `mirror-furniture.js`, `lights.js`, `materials.js`) | fetched near the door; entrance hall and stair, mirror hall, reception room (`reception.js`, `reception-drapery.js`) |
+| Green Palace, inside | `green-palace/interior.js`, `green-palace/rooms/*` (`entrance-hall.js`, `stair.js`, `hall-columns.js`, `mirror-hall.js`, `mirror-drapery.js`, `mirror-furniture.js`, `lights.js`, `materials.js`) | fetched near the door; entrance hall and stair, mirror hall, reception room (`reception.js`, `reception-drapery.js`), khatam room (`khatam-*.js`) |
 | site map | `sitemap.js` | OpenStreetMap and the solved plan, four floors |
 | roads and paths | `paths.js` | ribbons on the ground, widths by class |
 | footprints | `footprints.js` | the 59 buildings not built yet, flat on their pads |
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the Green Palace's other rooms (khatam room, dining room, bedroom and bath, small dark-papered room, basement) and the garden on its axis (the White Palace's music room, king's bedroom and basement plan have never been photographed: closed), the other palaces, and the
+Next, in this order: the Green Palace's other rooms (dining room, bedroom and bath, small dark-papered room, basement) and the garden on its axis (the White Palace's music room, king's bedroom and basement plan have never been photographed: closed), the other palaces, and the
 grounds last.
 
 ## Day and night
@@ -98,6 +98,9 @@ damage are kept because they show how walls and ceilings are made.
 Pass 3, same kind of load (95-125): opening view 7.2 ms at best, 8.6 median by day; 9.2 and 11.8 by night; inside the hall 5.3-8.9 by day and
 6.1-15.7 by night; stair 4.1-8.4; loading the rooms takes ~0.3-0.4 s once, on approach. Start-up 0.7-1.5 s, the scene's own build 0.33 s calm, 0.55 busy. The palace costs ~1 ms, the trees ~2.5. Over the 6 ms aim: measure
 on a quiet machine first; if it stays, thin the far trees.
+
+Pass 9b (1280×800 at double density, load 90-115, too busy for exact numbers; in brackets the version live before it, in the same runs): opening view 10.2-14.8 ms (8.3-14.9), Green Palace's entrance front 8.5-12.0 (9.2-11.7),
+mirror hall with the khatam room's door open 6.7-7.1 (6.3-18.9), khatam room 5.5-8.5 ms.
 
 Pass 8 (load 10-42; in brackets the version live before it, in the same runs): opening view 8.0-9.8 ms (7.9-13.0), Green Palace's entrance front 8.3-9.9 (8.3-10.4), garden front 6.3-8.7 (6.2-9.1), from the air 7.1-9.4 (6.7-8.6);
 mirror hall towards the window 5.4 ms, towards the door 7.6 ms (the terrace is seen through it); reception room 4.9-6.5 ms.

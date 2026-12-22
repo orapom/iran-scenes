@@ -2,11 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9b, the Green Palace's khatam room
+- **Added:** the khatam room, 5.1 x 7.5 m, through the mirror hall's south-west front door, which now stands open: a dado of star fields in khatam, eight tall panels worked like carpets
+  (two gold ones with a blue medallion, a narrow chain at each side of the corner, ochre with blue medallions, olive with a long lozenge, two on the mirror hall's wall), one more over the white fireplace
+  with rose tiles; blue velvet under khatam pelmets; the pale blue and white plaster frieze and laced ceiling; the bronze chandelier of winged figures; desk, fan-backed chair, armchair,
+  trestle, shaped, low and eight-sided tables, bookstand, vase in khatam; three cabinets with bronzes; the dark carpet. The inlay is true small stars and triangles, drawn at their real size, readable from close up.
+- **Changed:** site map, walking floor and walls for the new room. Two earlier notes set right: green-palace-192 shows the dining room; Codex is installed, only not on PATH.
+- **Reviewed by:** Codex: reviewed (`reviews/2026-12-22-codex.md`, the opening view at the White Palace, not this room). Own check of the room beside green-palace-051, 096, 100, 160 through their solved cameras, day and night, desktop and phone; walked with the keys, collision, map jump, console.
+- **Left:** see PARTS.md for what is plain or left out; the chandelier's figures and the frieze's groups are simplified; the room's side wall and the loggia behind it do not agree by about 2 m (NOTES.md).
+
 ## 2026-12-22: pass 9a, the Green Palace's stone readable at night
 - **Changed:** outside at night the walls were nearly black under a flat olive tint. The terrace's four lanterns and the loggias' lamps now light the stone by distance and by its slope, so blocks,
   veins, carving and corners read; a faint, nearly neutral light of moon and sky does the sides no lamp reaches; the eave keeps the lanterns off the roof. The white marble lions and reliefs, which had
   been left dark, are lit from where they really stand. Only `green-palace/stone.js`; the daylight is unchanged.
-- **Reviewed by:** Codex: unavailable (not installed here). Own check, before and after from the same six cameras (front, terrace, oblique, garden side, close, phone) by night and by day, dusk, and the opening view at night beside the live one.
+- **Reviewed by:** Codex: not run in this pass (this entry first said it was not installed; it is, only not on PATH: `tools/work/codex-review.sh` finds it). Own check, before and after from the same six cameras (front, terrace, oblique, garden side, close, phone) by night and by day, dusk, and the opening view at night beside the live one.
 - **Left:** no night photo of this palace was found, so its night light is an assumption (NOTES.md); the windows are black at night, and so is the pool's water; the lanterns cast no shadows.
 
 ## 2026-12-22: pass 8, inside the Green Palace
@@ -82,7 +91,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   roof lantern (pass 3 had put them off it); the stair's treads are 0.30 m; the vestibule is deeper. The "north annex" is the reception
   hall's outer end: narrower, with windows on three sides. The north side's windows follow the rooms behind them. The west recess is 1.35 m deep.
 - The site map shows the four rooms and leads into them; the games room and the corridor are on it, greyed.
-- **Reviewed by:** Codex: unavailable (not installed here). Own check beside white-palace-083, 095, 096, 133, 138, 142, 145, 178, 213.
+- **Reviewed by:** Codex: not run (wrongly noted as not installed; it is, only not on PATH). Own check beside white-palace-083, 095, 096, 133, 138, 142, 145, 178, 213.
 - **Left:** games room, service corridor, the south-east corner room (never photographed), basement, the whole first floor; finer bronzes,
   porcelain and gilt mounts; the carpets' true drawing.
 

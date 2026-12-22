@@ -1,14 +1,14 @@
 // The mirror hall (green-palace-121, 133, 135, 136, 144, 145, 150, 154, 190, 194): 7 x 11.75 m on the palace's axis, every wall and the vault covered with cut-mirror work: a dado of
 // little pictures and medallions, tall panels of bevelled stars, frets and lozenges between banded pilasters, two fireplaces with rose tiles under great scrolled fields, a cornice hung
 // with a row of prisms; a groined vault crossed by a wider one over the fireplaces, with a twelve-pointed star round the chandelier; the arched garden window in taupe silk.
-// The four side doors are shut (their rooms are not built). The patterns are drawn after the photographs, field by field, but simplified; the carpet's woven text is left out.
+// Of the four side doors the one to the khatam room stands open; the others are shut (their rooms are not built). The patterns are drawn after the photographs, field by field, but simplified; the carpet's woven text is left out.
 import { Group } from 'three';
 import { bench, meshes, put } from '../../white-palace/rooms/props/kit.js';
 import { bracket } from '../../white-palace/rooms/props/lustres.js';
 import { figureLight, clock } from '../../white-palace/rooms/props/commodes.js';
 import { rug, lay } from '../../white-palace/rooms/props/carpets.js';
 import { env, goods, muv } from './materials.js';
-import { MIR as R, SIDE_DOORS as SD, NICHE, HEARTH_Z, LAMP, DOOR, MIRROR_PIECES } from './plan.js';
+import { MIR as R, SIDE_DOORS as SD, NICHE, HEARTH_Z, LAMP, DOOR, MIRROR_PIECES, KHATAM_OPEN, KH } from './plan.js';
 import { cell, run } from './kit.js';
 import { leaf, casing } from './white-door.js';
 import { basketLustre } from './lights.js';
@@ -53,7 +53,7 @@ export function hall() {
   for (const s of [-1, 1]) { const at = (u, v, d) => [s * (X - d), v, s * u], Z = (a, b) => (s > 0 ? [a, b] : [-b, -a]), doors = [SD.a, SD.b]; let z = R.z1; for (const c of doors) { ground(S, at, ...Z(c + SD.w / 2, z), 0, R.corn + 0.24); ground(S, at, ...Z(c - SD.w / 2, c + SD.w / 2), SD.h, R.corn + 0.24); z = c - SD.w / 2; } ground(S, at, ...Z(R.z0, z), 0, R.corn + 0.24);
     for (const [a, b] of [[SD.a + DW / 2, R.z1], [HEARTH_Z + 1.2, SD.a - DW / 2], [SD.b + DW / 2, HEARTH_Z - 1.2], [R.z0, SD.b - DW / 2]]) dado(S, at, ...Z(a, b)); panel(S, at, 'medal', ...Z(SD.a + DW / 2 + 0.08, R.z1 - 0.06)); panel(S, at, 'star', ...Z(-2.72, -1.36)); panel(S, at, 'star', ...Z(-7.3, -5.9)); panel(S, at, 'loz', ...Z(R.z0 + 0.1, SD.b - DW / 2 - 0.06)); for (const q of [-2.95, -5.65]) pilaster(S, at, s * q, 0.26);
     { const [a, b] = Z(HEARTH_Z - 1.12, HEARTH_Z + 1.12); cell(S, at, 'bloom', a, b, 1.42, R.corn - 0.2, 0.04); for (const u of [a, b]) run(S, at, 'stud', u, 1.38, u, R.corn - 0.16, 0.1, 0.32, 0.07); }
-    for (const c of doors) { const o = (u, v, d) => at(u + s * c, v, d); cell(S, o, 'over', -DW / 2, DW / 2, SD.h + 0.16, R.corn - 0.18, 0.03); casing(B, o, SD.w, SD.h, { T: 0.16 }); for (const k of [-1, 1]) { const p = o(k * (SD.w / 2), 0, -0.1); put(B, ...p, (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, SD.w / 2 - 0.004, SD.h - 0.01)); } }
+    for (const c of doors) { const o = (u, v, d) => at(u + s * c, v, d); cell(S, o, 'over', -DW / 2, DW / 2, SD.h + 0.16, R.corn - 0.18, 0.03); const open = KHATAM_OPEN && s > 0 && c === SD.a; casing(B, o, SD.w, SD.h, { T: open ? KH.x0 - X : 0.16 }); if (open) { for (const k of [-1, 1]) put(B, X + 0.1, 0, c + k * (SD.w / 2 - 0.035), 0, (Q) => leaf(Q, SD.w / 2 - 0.004, SD.h - 0.01)); B.parquet.paint(0x9c6a3a).quad([X, 0, c + SD.w / 2], [KH.x0, 0, c + SD.w / 2], [KH.x0, 0, c - SD.w / 2], [X, 0, c - SD.w / 2], [[X, c + SD.w / 2], [KH.x0, c + SD.w / 2], [KH.x0, c - SD.w / 2], [X, c - SD.w / 2]]); continue; } for (const k of [-1, 1]) { const p = o(k * (SD.w / 2), 0, -0.1); put(B, ...p, (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, SD.w / 2 - 0.004, SD.h - 0.01)); } }
     const h = (u, v, d) => at(u + s * HEARTH_Z, v, d); hearth(B, h); for (const k of [-1, 1]) put(B, s * (X - 0.2), 1.352, HEARTH_Z + k * 0.78, -s * 1.5708 + k * 0.3, (Q) => figureLight(Q, 5, 1.05)); put(B, s * (X - 0.2), 1.352, HEARTH_Z, -s * 1.5708, clock, 1.1);
     cornice(S, at, ...Z(R.z0, R.z1));
     // the lunette under the cross vault

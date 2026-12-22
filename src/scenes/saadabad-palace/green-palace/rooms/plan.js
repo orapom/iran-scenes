@@ -38,3 +38,14 @@ export const REC_PIECES = [
   ['arm', 9.15, 7.75, P, 0.34, 0.36], ['arm', 8.15, 7.7, P, 0.34, 0.36], ['blue', 12.95, 4.75, -P / 2, 0.36, 0.36], ['blue', 12.8, 6.45, -P / 2 - 0.12, 0.36, 0.36], ['drum', 10.2, 3.7, 0, 0.25, 0.25], ['drum', 9.72, 7.85, 0, 0.25, 0.25], ['drum', 12.72, 3.4, 0, 0.25, 0.25],
   ['vitrine', 14.8, 5.73, -P / 2, 0.6, 0.24], ['desk', 14.45, 2.95, -P / 2, 0.68, 0.5], ['piano', 13.55, 7.75, -P / 2 - 0.35, 0.8, 1.0], ['blackVase', 10.2, 2.43, 0, 0.7, 0.3], ['blackClock', 10.9, 8.9, P, 0.7, 0.3], ['portrait', 6.9, 9.04, P, 0.97, 0.12],
 ];
+// The khatam room, south-west of the mirror hall. Solved in pass 9b from four photographs (green-palace-051, 096, 100, 160; 3.8-10.7 px rms on 720-2197 px), its garden and entrance walls held between the
+// loggia's back wall (../plan.js LOG.z) and the reception room. Seen from inside: the garden window's wall at z0, the two side windows at x1, the mirror hall's door at x0, fireplace and door at z1.
+export const KH = { x0: 4.32, x1: 9.44, z0: -5.65, z1: 1.82, dado: 0.93, corn: 4.4, ceil: 5.72, in: 0.62, pel: 0.93, head: 3.87, tail: 2.51, p0: 0.98, p1: 4.28, lamp: [6.88, 3.2, -1.92] };
+export const KH_WIN = { garden: 6.89, side: [-3.64, -0.6], half: 0.68, top: 3.5 }, KH_NICHE = 8.27, KH_DOOR = { c: 5.17, w: 1.2, h: 2.95 }, KH_HEARTH = 6.62;
+export const KH_PANELS = { garden: [[4.54, 5.92], [7.91, 9.32]], side: [[-5.44, -4.75], [-2.69, -1.62], [0.41, 1.64]], hall: [[-2.47, -1.5], [-4.59, -2.69], [-5.52, -4.75]], hearth: [5.98, 7.36] };
+export const KHATAM_OPEN = true;                                                                         // its door to the mirror hall stands open
+// [what, x, z, turn, half width, half depth]: arranged as in 051; the low table as in 100, the shaped table by the fireplace as in 100
+export const KH_PIECES = [
+  ['desk', 6.68, -3.72, 0, 0.78, 0.46], ['fan', 6.62, -4.6, 0, 0.26, 0.26], ['trestle', 4.92, -3.35, P / 2 + 0.04, 0.75, 0.3], ['low', 5.75, -2.02, 0.05, 0.54, 0.33], ['oct', 6.9, -1.68, 0.2, 0.36, 0.36], ['arm', 7.68, -1.62, -1.0, 0.3, 0.3],
+  ['phono', 8.42, -4.3, -0.25, 0.34, 0.25], ['stand', 8.28, -5.2, 0.12, 0.28, 0.28], ['corner', 4.86, -5.12, 0.785, 0.46, 0.24], ['corner', 9.0, -5.2, -0.785, 0.46, 0.24], ['cabinet', 9.17, -2.14, -P / 2, 0.54, 0.24], ['vase', 9.12, 1.02, 0, 0.22, 0.22], ['big', 6.75, 0.62, 0, 0.74, 0.47], ['clockTable', 4.72, -1.95, P / 2, 0.34, 0.25],
+];

@@ -252,3 +252,15 @@ PASS 8 DONE
 - 15:29 no night photo of the Green Palace: refs/night shows the White Palace and the walks only, green-palace is all by day, two web searches found none. Plan: moonlight + terrace lamps in stone.js. 'Before' frames in p9/b, p9/bd
 - 15:31 stone.js: lanterns with slope and falloff + neutral moon/sky light, second round being looked at (p9/a)
 - 15:38 checked: six night views before/after, dusk, phone, opening view as live, no errors; by day only the trees' leaves differ (wind). Codex: not installed. Frame times beside live at 2560x1600 noisy (load 13-40) but level: quietest round new 8.5/9.0/8.2/8.7 ms (opening/front/oblique/close), live 8.8/9.5/8.8/8.9. Interleaved, 200 frames each at load ~100: median new 46.9/37.0/36.3, live 49.3/38.4/36.5 (front/oblique/close): no extra cost. Publishing.
+- 15:43 PUBLISHED ac98932 (from a worktree holding only this job's files; the untracked painting-museum note and the edit to the pass-n task were left out). 15:46 the live page checked by night: new light shown, no errors. Own server (8245) stopped, own worktree removed. These last lines go out with the next publish.
+- Where to go on: black windows and black pool water at night; lanterns cast no shadows; the dark-side dado leans to teal. Frames: .work p9/a (after), p9/b (before); cameras p9/views.sh.
+PASS 9a DONE
+
+# Pass 9b (khatam room)
+- 16:06 started. Room placed: south-west of the mirror hall (096 looks through its door into the mirror hall), one window to the garden loggia, two to the side loggia, door and fireplace towards the reception room.
+- 16:20 all parts written (khatam-inlay, -panels, -drapery, -furniture, -lustre, -ceiling, -room); first renders beside 051, 096, 100, 160
+- 16:25 room stands where the photos have it (100, 160 pair up); now colours: khatam, blue and gold too light and too strong
+- 16:28 second and third rounds: colours, chandelier figures, table tops, clock; walked with the keys in and out, collision and map jump right, console clean; next: frame times, a search for the unseen wall, records
+- 16:29 two web searches for the room's unseen wall and the door beside the fireplace: nothing new, no image saved
+- 16:30 frame times beside live (three runs by turns, load 90-115): opening 14.8/10.2/12.0 new, 9.5/14.9/8.3 live; mirror hall 7.1/7.1/6.7, live 18.9/7.3/6.3; khatam room 8.5/7.3/5.5. Noise is larger than any difference
+- the 16:08 outside review looks at the White Palace's opening view; the orchestrator has checked it and put it in order: taken up after the room's publish
