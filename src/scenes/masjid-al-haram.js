@@ -6,7 +6,7 @@
 // the arcades warm gold, the minarets' balconies green, the gold of the kiswa's belt and door curtain catches the
 // light. The site is laid out in its own frame (plan.js) and turned to the compass; parts live in ./masjid-al-haram/.
 // Holy place: shown as it is; visitors only as small modest figures with no faces; no readable writing anywhere.
-import { Group, Vector3, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Color, PerspectiveCamera } from 'three';
+import { Group, Vector3, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Color, PerspectiveCamera, Quaternion } from 'three';
 import { lampsOn } from '../lib/sky.js';
 import { ROT, CAM_LOCAL, COURT, BEARING_X } from './masjid-al-haram/plan.js';
 import { materials } from './masjid-al-haram/mats.js';
@@ -14,6 +14,7 @@ import { build as kaaba } from './masjid-al-haram/kaaba.js';
 import { build as hijr } from './masjid-al-haram/hijr.js';
 import { build as maqam } from './masjid-al-haram/maqam.js';
 import { build as mataf } from './masjid-al-haram/mataf.js';
+import { unseen } from './masjid-al-haram/unseen.js';
 import { build as ottoman } from './masjid-al-haram/ottoman.js';
 import { build as ring, G0, ROOF } from './masjid-al-haram/ring.js';
 import { build as minarets } from './masjid-al-haram/minarets.js';
@@ -55,9 +56,11 @@ function build(ctx) {
   const P = pilgrims(M, { count: 20000, still });
   root.add(P.group);
   const NEAR = tawafNear(ctx); root.add(NEAR);
-  const camLocal = new Vector3(), UPY = new Vector3(0, 1, 0), eye = new Vector3(...CAM_LOCAL.pos);
+  const camLocal = new Vector3(), UPY = new Vector3(0, 1, 0), eye = toWorld(CAM_LOCAL.pos);
   // update() is given the set view's camera; explore mode moves it afterwards, so read the eye at draw time (a frame late)
-  P.group.children[1].onBeforeRender = (r, s, c) => { eye.copy(c.position); };
+  let setView = false; const setPos = new Vector3(), setQ = new Quaternion();
+  P.group.children[1].onBeforeRender = (r, s, c) => { eye.copy(c.position); setView = eye.distanceTo(setPos) < 1.5 && c.quaternion.angleTo(setQ) < 0.3; };
+  const hide = unseen(root);
   // first-floor and roof people need their own heights: a second still set lifted onto those floors
   const upper = [];
   for (const f of frames(G0 + 2, 1.4)) if (rr() < 0.45) upper.push([f.x + f.nx * rr() * 6, f.z + f.nz * rr() * 6, f.ry + Math.PI + (rr() - 0.5), 0]);
@@ -88,6 +91,7 @@ function build(ctx) {
       camLocal.copy(eye).applyAxisAngle(UPY, -ROT);
       const near = NEAR.userData.update(t, dt, camLocal);
       for (const sct of SEC) sct.update?.(t, dt, camLocal);
+      hide(setView);
       P.U.uHide.value = near ? NEAR.userData.radius - 0.5 : 0; for (const q of [P, P1, P2]) { q.U.uCam.value.set(camLocal.x, camLocal.z); q.update(t); }
       // ?mahcam=x,y,z,lx,ly,lz (local frame): a debug view for close checks of single parts
       const dc = /[?&]mahcam=([-\d.,]+)/.exec(location.search);
@@ -107,6 +111,7 @@ function build(ctx) {
         camera.position.addScaledVector(back, 4); camera.position.y += 11;
         camera.lookAt(CAM.look.x, CAM.look.y + 12, CAM.look.z);
       }
+      setPos.copy(camera.position); setQ.copy(camera.quaternion);
     },
     applyColors(col, night, sky) {
       const lamp = sky ? lampsOn(sky) : MathUtils.smoothstep(night, 0.3, 1.0);

@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: third pass, part 3: lighter opening view
+- **Changed:** `unseen.js`: 55 meshes that the opening picture cannot show (the Mas'a behind the camera, far facades, the
+  arcade's vaults) are left out until a visitor turns or steps: 2.35 -> 1.91 M triangles, 328 -> 292 draw calls.
+- **Checked:** the picture is the same to the pixel (day, night, phone); everything is back after a turn; 111 map jumps.
+- **Reviewed by:** orchestrator. Codex: unavailable until 08:36.
+- **Left:** frame time on a quiet machine (most of it is spent on vertices: the pilgrims first).
+
 ## 2026-12-22: third pass, part 2: the name of God on the arches, a darker night
 - **Changed:** the roundels between the arches carry «الله» as the photo arcades-05 shows (`sacred-name.js`), gold on white
   marble on the expansion, white on red stone on the Ottoman arcade; the night sky nearly black over the floodlit court, as
