@@ -3,8 +3,8 @@
 - **Persian / English:** «باغ شازده» / Shazdeh Garden (as in `src/places.js`); province «کرمان» / Kerman, city «ماهان» / Mahan
 - **Province / country:** Kerman, Iran
 - **Scene:** `src/scenes/shazdeh-garden.js`, parts in `src/scenes/shazdeh-garden/`
-- **Live:** not yet published (waiting for review)
-- **State:** first full build (2026-12-22): day and night, desktop and phone; Codex and orchestrator reviews to come.
+- **Live:** https://orapom.github.io/iran-scenes/shazdeh-garden/
+- **State:** second pass (2026-12-22): the garden rebuilt on its true plan; walkable and flyable. See CHANGELOG.md.
 
 ## What it is
 Shazdeh Garden, near Mahan in Kerman province, is a Qajar-period terraced garden on a slope at the foot of the Jupar
@@ -16,8 +16,8 @@ pools, cascades and fountains between them. It is one of the Persian Gardens on 
 از باغ‌های ایرانی در فهرست میراث جهانی یونسکو است.
 
 ## The viewpoint and why
-The classic photo (r01, r02): from the gate's raised garden porch at the lower NE end, ~3.5 m over the forecourt,
-looking up the central axis (bearing ~214°) over the big pool with its five jets, the chain of cascades and basins
+The classic photo (r01, r02, r09): from the gate at the lower NE end, 4 m over the forecourt (solved from r01, NOTES.md),
+looking up the central axis (bearing ~215°) over the big pool with its five jets, the chain of cascades and basins
 between rubble-stone terrace walls, the flower beds and the rows of tall planes and elms, to the cream two-storey
 pavilion at the top with the bare Jupar range behind. Most photos of the garden are taken from here; it shows all of
 its parts at once.
@@ -28,33 +28,36 @@ its parts at once.
 ## How it is built
 | Part | File(s) | How |
 |---|---|---|
-| plan | `src/scenes/shazdeh-garden/layout.js` | the measured plan: 12 terrace walls ~25.5 m apart, 1.3 m each (15.6 m rise), channel, pools, walks, camera |
-| site map | `sitemap.js` | The map for the page's «نقشه» panel (`src/lib/sitemap/`): built: the forecourt, the big pool's bay, terraces 1–10, the channel and cascades, the tree rows and side gardens, the upper pool's terrace, the pavilion (outside); not built yet: the pavilion's rooms and upper hall, its roofs and kiosks, the gatehouse, the pool before the gate, the parking. Explore mode comes with it (walk the terraces, posts keep you out of the water and the tree trunks; fly). |
-| terraces | `terraces.js` | ground strips per bay (paving, beds, soil), cobble walls with copings, steps both sides, channel rims, basins, hedges, flower cards, terracotta pots; night glow from lamps |
-| water | `water.js` | one shader for channel, basins and pools: ripples, jet rings, reflections traced to the tree walls and the pavilion, sun glint, foam; cascade sheets; jets |
-| pavilion | `pavilion.js` | central block (10.7 × 9.6 m) with the orsi, balconies and door, moulded arches, brick copings, crest; wings to 53 m with alcoves, kiosks, balustrades; lit glass and floodlit plaster at night |
-| mountains | `mountains.js`, `dem.js` | the Jupar range from SRTM (150 m grid, 30 × 33 km), rock/fan/snow by height and slope, fine relief in the normal, own distance haze |
-| trees | `trees.js`, `planting.js` | instanced card crowns (planes, elms, pines, cypresses, the dead tree behind the pavilion), wind, crown normals; a gap opens in the leaves on the line to the drawn sun or moon so it is always seen |
-| textures | `tex.js` | all generated in code: plaster, cobbles, paving, stone, soil, flowers, noise |
-| people | `src/lib/people.js` | 34 visitors on the walks and stairs, city wardrobe |
-| scene | `src/scenes/shazdeh-garden.js` | camera, sun light with a shadow map from the real sun, sky heading 214°, day/night colours |
+| plan | `layout.js` | the measured plan (NOTES.md, "Plan"): 11 walls, bays of 23–33 m, channel, pools, steps, ramps, court, camera |
+| shared light and stone | `context.js`, `geo.js`, `tex.js` | the light of the moment, the stonework's materials with their night lamps, geometry helpers, all textures drawn in code |
+| terraces | `terraces.js` | field-stone walls, brick steps, ramps, side walls, hedges, paving, beds' edging, pools' rims, the court |
+| water | `water.js` | channel, big pool with its shallow sheet, upper pool (reflections traced to the tree walls), cascades in separate streams over dark brick |
+| fountains | `jets.js` | five uneven jets in each pool, low ones in the channel: stem, falling drops, splash |
+| flowers, pots | `beds.js`, `pots.js` | a different planting on each terrace; ~150 pots |
+| lamps | `lamps.js` | lights on the side walls, lantern posts |
+| trees | `trees.js`, `planting.js` | leafy cores with a shell of leaf sprays; planes, cypresses, elms, poplars, fruit trees, the dead tree; ~700 trees and shrubs, floodlights baked per spray |
+| outer wall and desert | `boundary.js` | mud-plastered wall with bastions, the curved back wall, the gravel outside |
+| pavilion | `pavilion.js` | central block with the orsi, balconies and door; wings with alcoves, domes, balustrades; lit at night |
+| mountains | `mountains.js`, `dem.js` | the Jupar range from SRTM: 150 m grid, 50 m over the axis |
+| site map | `sitemap.js` | areas from `layout.js`, roads and footways from OpenStreetMap; `built` flags kept current |
+| people | `src/lib/people.js` | visitors on the walks and the court, city wardrobe |
+| scene | `src/scenes/shazdeh-garden.js` | assembles the parts; camera, sun light and shadows, explore mode |
 
 ## Day and night
-Day: the shared real sky; the sun light comes from the real sun's direction (shadows redrawn when it moves), the drawn
-sun is eased into the frame by `src/lib/sky.js`. Night (r25, r26): floodlit pavilion with its coloured orsi glass lit
-from inside, lamps at each cascade and basin, glowing jets, lower crowns uplit near the axis, tops dark, visitors as
-silhouettes.
+Day: the shared real sky; the sun light comes from the real sun's direction (shadows redrawn when it moves). The strip of
+sky over the axis is only ~12° wide, so the drawn sun and moon are kept within it (their height stays real). Night
+(r25–r28, r42): warm lamps along the side walls, cascades lit from their feet, a few trees floodlit green or amber,
+visitors as silhouettes, the pavilion lit.
 
 ## Eras
 `today` only.
 
 ## Known gaps
-- Site map (22 Dec 2026): the gatehouse (its outline on the map is approximate) and the pavilion's inside are not built; the scene's terrace walls are evenly spaced where OSM's steps are not (NOTES.md, "Site map").
-- The trees are card crowns; up close they read flatter than real planes, and the leaf colour is even.
-- The pool jets are thin smooth columns; real ones break into spray at the top.
-- The forecourt in front of the camera (gate porch, its own small pool) is simplified.
-- The pavilion's decoration (tile panels, painted ceilings, window joinery) is generalised; no inscriptions are shown
-  (none confirmed).
+- Not built: the pavilion's rooms and upper hall, the gatehouse and the rooms along the front wall, the bath and service
+  buildings at the upper corners, the pool and walk before the gate, the parking (all greyed on the site map).
+- The pavilion's outside is still the first pass's: its far doorways, loggias and side stairs are missing (r37, r40).
+- Up close leaves and flowers are cards; shrubs in pots are simple.
+- No inscriptions are shown (none confirmed).
 - `src/places.js` puts the garden ~2.5 km south of its true position (see NOTES.md); not changed here.
 
 ## Frame time

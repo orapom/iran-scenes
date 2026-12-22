@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass, the garden on its true plan
+- **Changed:** the plan measured again from the survey drawing (r46) against OSM: 11 walls in uneven bays (the first pass
+  had 12, evenly spaced), channel at full width without basins, the big pool's raised basin in its shallow sheet, steps
+  with ramps beside them, side walls with clipped hedges, the court behind its low wall. New: field-stone walls, brick
+  steps, cascades in separate streams over dark brick, uneven fountains with falling drops, beds and pots after the
+  photos, all trees (leafy cores with leaf sprays; planes, cypresses, groves, the dead tree), garden wall and desert
+  outside, wall lamps, tree floodlights, 50 m elevation data over the axis. The camera solved from r01. The sun and the
+  moon stand in the strip of sky over the axis. One thing per file with `meta`. The site map redrawn from the plan.
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex.md`, of the version before: realism 5, accuracy 6; its findings 1
+  and 3–8 are worked in here, 2, the pavilion, is next); own comparison with r01, r04, r09, r14, r28, r44.
+- **Left:** the pavilion's outside in full and its rooms, the gatehouse, the front rooms, the corner buildings.
+
 ## 2026-12-22: site map and explore mode
 - **Changed:** explore mode (walk up the terraces from the forecourt to the pavilion's porch, posts round the pools,
   basins and channel and at every tree trunk; fly over) and the site map (`src/scenes/shazdeh-garden/sitemap.js`, a

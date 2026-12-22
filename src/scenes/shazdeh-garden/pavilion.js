@@ -13,7 +13,8 @@ import {
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { plasterTextures, KAH_M } from './tex.js';
-import { PAV, TOP } from './layout.js';
+import { PAV, COURT } from "./layout.js";
+const TOP = COURT.y;
 
 const box = (xa, xb, ya, yb, za, zb) => { const g = new BoxGeometry(xb - xa, yb - ya, za - zb); g.translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2); return g.toNonIndexed(); };
 // a round-headed opening, w wide, its sill at y0 and its crown at apex

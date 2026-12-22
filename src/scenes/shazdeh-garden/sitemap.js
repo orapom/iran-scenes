@@ -5,6 +5,23 @@
 // of the OSM channel gives `north` (214.97°: the camera looks up the garden to the SW) and the pools' centres the
 // origin (NOTES.md, "Site map": the scene's pools and pavilion sit within ~5 m of the OSM ones along the axis).
 // Update the `built` flags every pass, in the same commit as the scene.
+import { WALLS, NB, X, bay, sideX, BIG, UP, COURT, FRONT, PAV } from './layout.js';
+const rect = (xa, xb, za, zb) => [[xa, za], [xb, za], [xb, zb], [xa, zb]], fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const area = (id, faN, en, kind, part, poly, goto, more) => ({ id, name: { fa: faN, en }, kind, floor: 'garden', built: true, part: 'shazdeh-garden/' + part, poly, goto, ...more });
+const built = [
+  area('forecourt', 'میانسرای پشت سردر', 'Forecourt inside the gate', 'garden', 'terraces', rect(-X.side, X.side, FRONT, WALLS[0]), { pos: [7.6, null, -10], yaw: 0.2, pitch: 0.05 }, { label: [0, -4] }),
+  area('pool-bay', 'سکوی حوض بزرگ', 'Terrace of the big pool', 'terrace', 'terraces', rect(-sideX(1), sideX(1), WALLS[0], WALLS[1]), { pos: [-15.4, null, -30.5], yaw: -0.8, pitch: -0.05 }, { label: [0, -51.5] }),
+  area('big-pool', 'حوض بزرگ پایین', 'Lower big pool', 'water', 'water', rect(-BIG.out.hw, BIG.out.hw, BIG.out.z0, BIG.out.z1), { pos: [-14.8, null, -39], yaw: -1.5708, pitch: -0.12 }),
+  ...WALLS.slice(1, NB - 1).map((z, i) => { const [a, b] = bay(i + 2); return area('terrace-' + (i + 1), 'سکوی ' + fa(i + 1), 'Terrace ' + (i + 1), 'terrace', 'terraces', rect(-X.side, X.side, a, b), { pos: [8, null, a - 5], yaw: 0.12, pitch: 0.06 }, { label: [6.5, (a + b) / 2] }); }),
+  area('channel', 'جوی و آبشارها', 'Channel and cascades', 'water', 'water', rect(-X.water, X.water, BIG.out.z1, UP.z0), { pos: [3.2, null, -155], yaw: 0.25, pitch: -0.2 }, { nolabel: true }),
+  ...[[-1, 'left', 'چپ'], [1, 'right', 'راست']].flatMap(([s, en, f]) => [
+    area('trees-' + en, 'ردیف درختان ' + f, 'Tree rows, ' + en, 'garden', 'trees', rect(s * X.side, s * 25, -6, -288), { pos: [s * 12, null, s < 0 ? -112 : -200], yaw: 0, pitch: 0.25 }, { label: [s * 18, -110] }),
+    area('orchard-' + en, 'باغ میوهٔ ' + f, 'Fruit grove, ' + en, 'garden', 'trees', rect(s * 25, s * X.edge, 6, -308), { pos: [s * 30.8, null, -120], yaw: 0, pitch: 0.05 }, { label: [s * 42, -160] })]),
+  area('upper-terrace', 'سکوی حوض بالا', 'Terrace of the upper pool', 'terrace', 'terraces', rect(-sideX(NB), sideX(NB), WALLS[NB - 1], COURT.z), { pos: [15.5, null, -291], yaw: 0.4, pitch: 0.08 }, { label: [0, -311] }),
+  area('upper-pool', 'حوض بالا', 'Upper pool', 'water', 'water', rect(-UP.hw, UP.hw, UP.z0, UP.z1), { pos: [-15, null, -300], yaw: -1.1, pitch: 0.05 }),
+  area('court', 'میدان جلوی عمارت', 'Court before the pavilion', 'court', 'terraces', rect(-32, 32, COURT.z, PAV.z), { pos: [14, null, -317.5], yaw: 0.9, pitch: 0.1 }, { label: [20, -318] }),
+  area('pavilion', 'عمارت (نمای بیرون)', 'Pavilion (outside)', 'building', 'pavilion', rect(-26.6, 26.6, PAV.z - 2.6, PAV.z - 12.6), { pos: [0, null, -319.3], yaw: 0, pitch: 0.38 }, { label: [0, PAV.z - 7] }),
+];
 export const sitemap = {
   meta: { id: 'shazdeh-garden/sitemap', name: { fa: 'نقشهٔ باغ شازده', en: 'Site map of Shazdeh Garden' }, kind: 'sitemap', place: 'shazdeh-garden', made: 'code',
     sources: ['OpenStreetMap (ODbL): relation 7680243 (the garden), ways 429009949, 479883187, 430107236, 479880200, relation 7680237, ways 23061121, 430107469 and the footways and steps', 'src/scenes/shazdeh-garden/layout.js (the built plan)', 'places/shazdeh-garden/NOTES.md#site-map'] },
@@ -18,44 +35,13 @@ export const sitemap = {
   ],
   areas: [
     // ---- built
-    { id: 'forecourt', name: { fa: 'میانسرای پشت سردر', en: 'Forecourt inside the gate' }, kind: 'garden', floor: 'garden', built: true, part: 'shazdeh-garden/terraces',
-      poly: [[-12.8, 0], [12.8, 0], [12.8, -20], [-12.8, -20]], goto: { pos: [0, null, -5], yaw: 0, pitch: 0.05 } },
-    { id: 'pool-bay', name: { fa: 'سکوی حوض بزرگ', en: 'Bay of the big pool' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces',
-      poly: [[-12.8, -20], [12.8, -20], [12.8, -45], [-12.8, -45]], label: [0, -40.5], goto: { pos: [-10.3, null, -24], yaw: -0.55, pitch: -0.05 } },
-    { id: 'big-pool', name: { fa: 'حوض بزرگ پایین', en: 'Lower big pool' }, kind: 'water', floor: 'garden', built: true, part: 'shazdeh-garden/water',
-      poly: [[-9, -22.8], [9, -22.8], [9, -35.2], [-9, -35.2]], goto: { pos: [-10.3, null, -29], yaw: -1.5708, pitch: -0.12 } },
-    { id: 'terrace-1', name: { fa: 'سکوی ۱', en: 'Terrace 1' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -45], [10.6, -45], [10.6, -70.5], [-10.6, -70.5]], label: [6.5, -57.75], goto: { pos: [5.6, null, -48], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-2', name: { fa: 'سکوی ۲', en: 'Terrace 2' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -70.5], [10.6, -70.5], [10.6, -96], [-10.6, -96]], label: [6.5, -83.25], goto: { pos: [5.6, null, -73.5], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-3', name: { fa: 'سکوی ۳', en: 'Terrace 3' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -96], [10.6, -96], [10.6, -121.5], [-10.6, -121.5]], label: [6.5, -108.75], goto: { pos: [5.6, null, -99], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-4', name: { fa: 'سکوی ۴', en: 'Terrace 4' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -121.5], [10.6, -121.5], [10.6, -147], [-10.6, -147]], label: [6.5, -134.25], goto: { pos: [5.6, null, -124.5], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-5', name: { fa: 'سکوی ۵', en: 'Terrace 5' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -147], [10.6, -147], [10.6, -172.5], [-10.6, -172.5]], label: [6.5, -159.75], goto: { pos: [5.6, null, -150], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-6', name: { fa: 'سکوی ۶', en: 'Terrace 6' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -172.5], [10.6, -172.5], [10.6, -198], [-10.6, -198]], label: [6.5, -185.25], goto: { pos: [5.6, null, -175.5], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-7', name: { fa: 'سکوی ۷', en: 'Terrace 7' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -198], [10.6, -198], [10.6, -223.5], [-10.6, -223.5]], label: [6.5, -210.75], goto: { pos: [5.6, null, -201], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-8', name: { fa: 'سکوی ۸', en: 'Terrace 8' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -223.5], [10.6, -223.5], [10.6, -249], [-10.6, -249]], label: [6.5, -236.25], goto: { pos: [5.6, null, -226.5], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-9', name: { fa: 'سکوی ۹', en: 'Terrace 9' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -249], [10.6, -249], [10.6, -274.5], [-10.6, -274.5]], label: [6.5, -261.75], goto: { pos: [5.6, null, -252], yaw: 0, pitch: 0.06 } },
-    { id: 'terrace-10', name: { fa: 'سکوی ۱۰', en: 'Terrace 10' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces', poly: [[-10.6, -274.5], [10.6, -274.5], [10.6, -300], [-10.6, -300]], label: [6.5, -287.25], goto: { pos: [5.6, null, -277.5], yaw: 0, pitch: 0.06 } },
-    { id: 'channel', name: { fa: 'جوی و آبشارها', en: 'Channel and cascades' }, kind: 'water', floor: 'garden', built: true, part: 'shazdeh-garden/water', nolabel: true,
-      poly: [[-1.55, -35.2], [1.55, -35.2], [1.55, -303.5], [-1.55, -303.5]], goto: { pos: [3.4, null, -160], yaw: 0.25, pitch: -0.2 } },
-    { id: 'trees-left', name: { fa: 'ردیف درختان چپ', en: 'Tree rows, left' }, kind: 'garden', floor: 'garden', built: true, part: 'shazdeh-garden/trees',
-      poly: [[-10.6, -20], [-20, -20], [-20, -300], [-10.6, -300]], label: [-15.3, -110], goto: { pos: [-11.6, null, -110], yaw: 0, pitch: 0.25 } },
-    { id: 'trees-right', name: { fa: 'ردیف درختان راست', en: 'Tree rows, right' }, kind: 'garden', floor: 'garden', built: true, part: 'shazdeh-garden/trees',
-      poly: [[10.6, -20], [20, -20], [20, -300], [10.6, -300]], label: [15.3, -110], goto: { pos: [11.6, null, -200], yaw: 0, pitch: 0.25 } },
-    { id: 'orchard-left', name: { fa: 'باغ کناری چپ', en: 'Side garden, left' }, kind: 'garden', floor: 'garden', built: true, part: 'shazdeh-garden/trees',
-      poly: [[-20, -20], [-56, -20], [-56, -300], [-20, -300]], label: [-38, -160], goto: { pos: [0, 45, -60], yaw: -0.6, pitch: -0.35, fly: true } },
-    { id: 'orchard-right', name: { fa: 'باغ کناری راست', en: 'Side garden, right' }, kind: 'garden', floor: 'garden', built: true, part: 'shazdeh-garden/trees',
-      poly: [[20, -20], [56, -20], [56, -300], [20, -300]], label: [38, -160], goto: { pos: [0, 45, -60], yaw: 0.6, pitch: -0.35, fly: true } },
-    { id: 'upper-terrace', name: { fa: 'سکوی حوض بالا', en: 'Terrace of the upper pool' }, kind: 'terrace', floor: 'garden', built: true, part: 'shazdeh-garden/terraces',
-      poly: [[-26, -300], [26, -300], [26, -326], [-26, -326]], label: [17, -320], goto: { pos: [11.5, null, -303], yaw: 0.35, pitch: 0.1 } },
-    { id: 'upper-pool', name: { fa: 'حوض بالا', en: 'Upper pool' }, kind: 'water', floor: 'garden', built: true, part: 'shazdeh-garden/water',
-      poly: [[-9.5, -303.5], [9.5, -303.5], [9.5, -316.5], [-9.5, -316.5]], goto: { pos: [-10.4, null, -306], yaw: -0.9, pitch: 0.08 } },
-    { id: 'pavilion', name: { fa: 'عمارت (نمای بیرون)', en: 'Pavilion (outside)' }, kind: 'building', floor: 'garden', built: true, part: 'shazdeh-garden/pavilion',
-      poly: [[-26, -326], [26, -326], [26, -339], [-26, -339]], label: [0, -332.5], goto: { pos: [0, null, -319.5], yaw: 0, pitch: 0.38 } },
+    ...built,
     // ---- not built yet
     { id: 'pavilion-rooms', name: { fa: 'اتاق‌های عمارت', en: 'Pavilion rooms' }, kind: 'room', floor: 'garden', built: false, coords: 'latlon', nolabel: true, poly: [[30.022915,57.2809534],[30.0229812,57.281007],[30.0228671,57.281187],[30.0229076,57.2812198],[30.0228545,57.2813035],[30.0228141,57.2812708],[30.0227043,57.2814439],[30.0226381,57.2813903]] },
     { id: 'pavilion-upper', name: { fa: 'تالار و اتاق‌های بالا', en: 'Upper hall and rooms' }, kind: 'room', floor: 'upper', built: false, coords: 'latlon', poly: [[30.022915,57.2809534],[30.0229812,57.281007],[30.0228671,57.281187],[30.0229076,57.2812198],[30.0228545,57.2813035],[30.0228141,57.2812708],[30.0227043,57.2814439],[30.0226381,57.2813903]] },
-    { id: 'pavilion-roof', name: { fa: 'بام و کلاه‌فرنگی‌ها', en: 'Roofs and kiosks' }, kind: 'roof', floor: 'upper', built: false, poly: [[-26, -330], [-11, -330], [-11, -338], [-26, -338]], label: [-18.5, -334] },
-    { id: 'gatehouse', name: { fa: 'سردر (اندازه تقریبی)', en: 'Gatehouse (outline approximate)' }, kind: 'gate', floor: 'garden', built: false, poly: [[-11, 0], [11, 0], [11, 12], [-11, 12]] },
-    { id: 'gatehouse-upper', name: { fa: 'بالاخانهٔ سردر', en: 'Gatehouse upper rooms' }, kind: 'room', floor: 'upper', built: false, poly: [[-11, 0], [11, 0], [11, 12], [-11, 12]] },
+    { id: 'pavilion-roof', name: { fa: 'بام و کلاه‌فرنگی‌ها', en: 'Roofs and kiosks' }, kind: 'roof', floor: 'upper', built: false, poly: [[-26, -324], [-11, -324], [-11, -334], [-26, -334]], label: [-18.5, -329] },
+    { id: 'gatehouse', name: { fa: 'سردر (اندازه تقریبی)', en: 'Gatehouse (outline approximate)' }, kind: 'gate', floor: 'garden', built: false, poly: [[-10.8, 2.7], [10.8, 2.7], [10.8, 18.7], [-10.8, 18.7]] },
+    { id: 'gatehouse-upper', name: { fa: 'بالاخانهٔ سردر', en: 'Gatehouse upper rooms' }, kind: 'room', floor: 'upper', built: false, poly: [[-10.8, 2.7], [10.8, 2.7], [10.8, 18.7], [-10.8, 18.7]] },
     { id: 'osm-479880200', name: { fa: 'حوض جلوی سردر', en: 'Pool before the gate' }, kind: 'water', floor: 'garden', built: false, coords: 'latlon', poly: [[30.02548,57.2834529],[30.0254043,57.2833918],[30.0254777,57.2832704],[30.0255534,57.2833316]] },
     { id: 'osm-7680237', name: { fa: 'پارکینگ', en: 'Parking' }, kind: 'area', floor: 'garden', built: false, coords: 'latlon', poly: [[30.0256793,57.2827746],[30.0257078,57.2827272],[30.0266877,57.2835133],[30.0264951,57.2838336],[30.0258485,57.2833149]] },
   ],

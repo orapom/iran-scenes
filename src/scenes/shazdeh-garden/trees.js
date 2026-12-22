@@ -1,333 +1,215 @@
-// Adapted from the Dowlatabad scene's trees (themselves from Golestan) for Shazdeh Garden; adds a bare dead tree (the
-// tall one behind the pavilion, r35) and the night's uplights on the crowns along the axis (green, r26, r31). Kinds: the old Eldar pines (tall bare trunks, leaning
-// and kinked, carrying a few flat-topped pads of needles high up, with sky through them), the dark Italian and Arizona
-// cypresses (dense narrow spires), and broadleaf shrubs and small trees (pomegranates, the clipped hedges). Each crown is
-// many clumps of three crossed cards (drawn needle tufts or leaves), lit as part of the crown (normal out from its
-// middle, a little up), darker deep inside and underneath, swaying with the wind. Instanced: wood, leaves, needles.
+// The trees of Shazdeh Garden (r01-r04, r14, r22, r23, r44, r48): the old oriental planes in rows either side of the
+// axis, 25-30 m high, their leaves hanging down almost to the hedges; big dark cypresses between them, conical, brownish
+// green; elms and poplars behind; the fruit trees of the groves (pomegranate, walnut, almond); the tall dead tree behind
+// the pavilion. Each crown is a dark leafy core (a lumpy solid, so nothing far behind has to be drawn through it) with a
+// shell of leaf sprays standing out from it, lit by the crown's own normal, let through a little when the sun is behind,
+// swaying in the wind. By night a few trees near the axis are lit from their feet, green-white or amber (r25, r26, r31).
+// One instanced draw each for the cores, the leaves, the needles and the wood.
 import {
-  CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
+  CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh, IcosahedronGeometry,
+  InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter, Group, RepeatWrapping,
 } from 'three';
 import { rng } from '../../tex.js';
+import { hedgeTexture } from './tex.js';
+import { shared } from './context.js';
+import { plantingList } from './planting.js';
+import { CAM } from './layout.js';
 
-// crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
-const SHAPE = {
-  chenar: { rx: 0.44, ry: 0.42, cy: 0.6, n: 80, cs: 0.14, limbs: 6, bark: [0.58, 0.56, 0.48] },
-  elm: { rx: 0.36, ry: 0.4, cy: 0.56, n: 36, cs: 0.2, limbs: 4, bark: [0.4, 0.37, 0.33] },
-  pine: { rx: 0.2, ry: 0.42, cy: 0.55, n: 30, cs: 0.17, limbs: 0, bark: [0.35, 0.3, 0.26] },
-  walnut: { rx: 0.42, ry: 0.3, cy: 0.62, n: 46, cs: 0.2, limbs: 5, bark: [0.55, 0.53, 0.49] },
-  oak: { rx: 0.36, ry: 0.32, cy: 0.62, n: 42, cs: 0.19, limbs: 5, bark: [0.36, 0.33, 0.29] },
-  beech: { rx: 0.34, ry: 0.36, cy: 0.6, n: 44, cs: 0.18, limbs: 4, bark: [0.52, 0.52, 0.5] },
-  beech2: { rx: 0.32, ry: 0.38, cy: 0.6, n: 42, cs: 0.18, limbs: 4, bark: [0.5, 0.5, 0.48] },
-  hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.45, 0.45, 0.43] },
-  alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.3, 0.29, 0.28] },
-  poplar: { rx: 0.11, ry: 0.44, cy: 0.54, n: 34, cs: 0.1, limbs: 0, bark: [0.55, 0.55, 0.5] },
-  bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.3, 0.27, 0.22] },
+export const meta = {
+  id: 'shazdeh-garden/trees', name: { fa: 'درختان باغ', en: 'Trees of the garden' }, kind: 'tree', place: 'shazdeh-garden', made: 'code',
+  size: { w: 125, d: 375, h: 45 }, sources: ['places/shazdeh-garden/NOTES.md#planting'], budget: { tris: 700000 },
 };
 
-function leafTexture() {
-  // plane-tree foliage: twigs, then broad five-lobed leaves in clusters with gaps between them, each leaf its own tone
-  // (near-white; the instance colour gives the green), a darker vein and a lighter, sunlit upper lobe
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(911);
-  g.strokeStyle = 'rgba(60,50,38,1)'; g.lineWidth = 2;
-  const centres = [];
-  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + r() * 0.6, d = S * (0.16 + r() * 0.2); centres.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d]); }
-  centres.push([S / 2, S / 2]);
-  for (const [x, y] of centres) { g.beginPath(); g.moveTo(S / 2, S / 2); g.lineTo(x, y); g.stroke(); }
-  const leafShape = (len) => {
-    g.beginPath();
-    for (let i = 0; i <= 40; i++) {
-      const t = i / 40 * Math.PI * 2, lobes = 0.62 + 0.38 * Math.pow(Math.abs(Math.cos(t * 2.5)), 0.6);
-      const rr = len * lobes * (t > Math.PI * 1.25 && t < Math.PI * 1.75 ? 0.6 : 1);
-      g.lineTo(Math.cos(t) * rr, Math.sin(t) * rr);
+function sprayTexture(needle) {
+  // a leafy spray: twigs with plane leaves (five-lobed, ~15 cm on a 2 m spray), or the cypress's feathery scale sprays;
+  // near white-green, the instance colour gives the hue
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(needle ? 915 : 911);
+  const T = [];
+  for (let k = 0; k < (needle ? 44 : 15); k++) { const a = k * 2.4 + r() * 0.5, d = Math.sqrt((k + 0.4) / (needle ? 44 : 15)) * S * 0.4; T.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, a]); }
+  g.strokeStyle = 'rgb(52,44,32)'; g.lineWidth = 2.4;
+  for (const [x, y] of T) { g.beginPath(); g.moveTo(S / 2, S / 2); g.quadraticCurveTo((x + S / 2) / 2 + 12, (y + S / 2) / 2 - 12, x, y); g.stroke(); }
+  if (needle) {
+    for (let pass = 0; pass < 2; pass++) for (const [x, y] of T) for (let k = 0; k < 26; k++) {
+      const a = r() * 6.28, len = 16 + r() * 22, L = (pass ? 120 : 62) + r() * 95, ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len;
+      if (Math.hypot(ex - S / 2, ey - S / 2) > S * 0.49) continue;
+      g.strokeStyle = `rgb(${Math.round(L * 0.92)},${Math.round(L)},${Math.round(L * 0.75)})`; g.lineWidth = 2.6 + r() * 2.4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke();
+      for (let q = 0; q < 3; q++) { const f = 0.35 + q * 0.25, b = a + (q % 2 ? 0.7 : -0.7), px = x + (ex - x) * f, py = y + (ey - y) * f; g.lineWidth = 1.8; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(b) * len * 0.35, py + Math.sin(b) * len * 0.35); g.stroke(); }
     }
-    g.closePath();
-  };
-  for (const [cx, cy] of centres) {
-    const n = 16 + Math.floor(r() * 10);
-    for (let k = 0; k < n; k++) {
-      const a = r() * Math.PI * 2, d = Math.pow(r(), 0.8) * S * 0.13, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
-      if (x < 14 || y < 14 || x > S - 14 || y > S - 14) continue;
-      const L = 120 + r() * 135, len = 9 + r() * 7;
-      g.save(); g.translate(x, y); g.rotate(r() * 6.28); g.scale(1, 0.75 + r() * 0.25);
-      g.fillStyle = `rgb(${Math.round(L * 0.9)},${Math.round(L)},${Math.round(L * 0.72)})`; leafShape(len); g.fill();
-      g.fillStyle = 'rgba(255,255,240,.12)'; g.beginPath(); g.arc(-len * 0.2, -len * 0.25, len * 0.5, 0, 6.28); g.fill();
-      g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.beginPath(); for (let v = 0; v < 5; v++) { const t = -Math.PI / 2 + (v - 2) * 0.7; g.moveTo(0, len * 0.4); g.lineTo(Math.cos(t) * len * 0.8, Math.sin(t) * len * 0.8); } g.stroke();
+  } else {
+    const leaf = (len) => { g.beginPath(); for (let i = 0; i <= 50; i++) { const t = i / 50 * 6.2832, lob = 0.5 + 0.5 * Math.pow(Math.abs(Math.cos((t - 1.5708) * 2.5)), 0.55), back = 1 - 0.35 * Math.max(0, -Math.sin(t)); g.lineTo(Math.cos(t) * len * lob * back, Math.sin(t) * len * lob * back); } g.closePath(); };
+    for (let pass = 0; pass < 3; pass++) for (const [cx, cy] of T) for (let k = 0; k < 9; k++) {
+      const a = r() * 6.28, d = Math.sqrt(r()) * S * 0.115, x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d, len = 13 + r() * 11;
+      if (Math.hypot(x - S / 2, y - S / 2) > S * 0.5 - len) continue;
+      const L = 78 + pass * 42 + r() * 70, yl = r() * 0.12;
+      g.save(); g.translate(x, y); g.rotate(3.14 + (r() - 0.5) * 2.4); g.scale(1, 0.6 + r() * 0.4);
+      g.fillStyle = `rgb(${Math.round(L * (0.86 + yl))},${Math.round(L)},${Math.round(L * 0.66)})`; leaf(len); g.fill();
+      g.strokeStyle = 'rgba(20,26,8,.3)'; g.lineWidth = 1; g.beginPath(); for (let v = -1; v <= 1; v++) { g.moveTo(0, 0); g.lineTo(Math.sin(v * 0.9) * len * 0.8, Math.cos(v * 0.9) * len * 0.8); } g.stroke();
       g.restore();
     }
   }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;
 }
-
 function barkTexture() {
-  // plane bark: flakes peeling off in patches, cream and pale olive under grey-brown, mottled like camouflage
+  // plane bark: flakes peeling in patches, cream and pale olive under grey-brown (r22, r56); tiles across
   const W = 128, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = rng(913);
-  g.fillStyle = '#8a8574'; g.fillRect(0, 0, W, H);
-  const cols = ['#d8d2b8', '#c9c39a', '#a7a184', '#6f6a58', '#b8ad8c', '#e2ddc8', '#7d7a62'];
-  for (let k = 0; k < 420; k++) {
-    const x = r() * W, y = r() * H, rw = 4 + r() * 16, rh = 6 + r() * 26;
-    g.fillStyle = cols[Math.floor(r() * cols.length)]; g.globalAlpha = 0.5 + r() * 0.5;
-    g.beginPath(); for (let i = 0; i < 9; i++) { const t = i / 9 * 6.28, q = 0.7 + r() * 0.5; g.lineTo(x + Math.cos(t) * rw * q, y + Math.sin(t) * rh * q); } g.closePath(); g.fill();
-    if (x + rw > W) { g.save(); g.translate(-W, 0); g.fill(); g.restore(); }
+  g.fillStyle = '#9a8f7c'; g.fillRect(0, 0, W, H);
+  const cols = ['#cbbfa2', '#b9ab8c', '#94886f', '#786b57', '#a89a7d', '#d2c8ae', '#857a62'];
+  for (let k = 0; k < 520; k++) {
+    const x = r() * W, y = r() * H, rw = 3 + r() * 13, rh = 5 + r() * 22, col = cols[Math.floor(r() * cols.length)], q = Array.from({ length: 9 }, () => 0.7 + r() * 0.5); g.globalAlpha = 0.4 + r() * 0.5;
+    for (const ox of [0, W, -W]) { g.fillStyle = col; g.beginPath(); q.forEach((f, i) => { const t = i / 9 * 6.28; g.lineTo(x + ox + Math.cos(t) * rw * f, y + Math.sin(t) * rh * f); }); g.closePath(); g.fill(); }
   }
-  g.globalAlpha = 1;
-  for (let k = 0; k < 60; k++) { g.fillStyle = 'rgba(40,36,28,.18)'; g.fillRect(r() * W, r() * H, 1, 10 + r() * 50); }
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(1, 3); return t;
+  g.globalAlpha = 1; for (let k = 0; k < 120; k++) { g.fillStyle = 'rgba(48,40,30,.28)'; g.fillRect(r() * W, r() * H, 1 + r(), 8 + r() * 46); }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(1, 3); t.anisotropy = 4; return t;
 }
-
-function needleTexture() {
-  // pine needles: dense tufts of long thin needles radiating from twig tips, in pale greys (the instance colour gives
-  // the green), with gaps between tufts; the cypress uses it too (its sprays read the same at this distance)
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), r = rng(915);
-  g.lineCap = 'round';
-  const tufts = [];
-  for (let k = 0; k < 34; k++) { const a = r() * 6.28, d = Math.pow(r(), 0.6) * S * 0.38; tufts.push([S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d]); }
-  g.strokeStyle = 'rgba(70,55,40,1)'; g.lineWidth = 2.2;
-  for (const [x, y] of tufts) { g.beginPath(); g.moveTo(S / 2 + (x - S / 2) * 0.4, S / 2 + (y - S / 2) * 0.4); g.lineTo(x, y); g.stroke(); }
-  for (const [x, y] of tufts) {
-    const n = 34 + Math.floor(r() * 16);
-    for (let k = 0; k < n; k++) {
-      const a = r() * 6.28, len = 10 + r() * 14, L = 110 + r() * 110;
-      const ex = x + Math.cos(a) * len, ey = y + Math.sin(a) * len * 0.85;
-      if (ex < 4 || ey < 4 || ex > S - 4 || ey > S - 4) continue;
-      g.strokeStyle = `rgb(${Math.round(L * 0.85)},${Math.round(L)},${Math.round(L * 0.8)})`; g.lineWidth = 1.1 + r() * 0.7;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke();
-    }
-  }
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;
-}
-
-function pineBark() {
-  // Eldar pine bark: grey-brown, in long plates split by dark fissures, warmer and smoother high up
-  const W = 128, H = 512, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), r = rng(917);
-  g.fillStyle = '#6e6258'; g.fillRect(0, 0, W, H);
-  for (let k = 0; k < 260; k++) {
-    const x = r() * W, y = r() * H, w = 6 + r() * 16, h = 14 + r() * 40, L = 85 + r() * 60;
-    g.fillStyle = `rgb(${Math.round(L * 1.08)},${Math.round(L * 0.96)},${Math.round(L * 0.86)})`; g.fillRect(x, y, w, h); if (x + w > W) g.fillRect(x - W, y, w, h);
-  }
-  for (let k = 0; k < 70; k++) { g.fillStyle = 'rgba(30,24,20,.55)'; const x = r() * W; g.fillRect(x, r() * H, 1.5 + r() * 2, 20 + r() * 80); }
-  for (let k = 0; k < 120; k++) { g.fillStyle = 'rgba(35,28,22,.4)'; g.fillRect(r() * W, r() * H, 6 + r() * 14, 1.5); }
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.repeat.set(1, 3); return t;
-}
-
-// three crossed unit cards through the middle
-function clumpGeometry() {
-  const p = [], uv = [], n = [], idx = [];
-  const cards = [[0, 0], [Math.PI / 3, 0.35], [-Math.PI / 3, -0.35]];
-  cards.forEach(([a, tilt], k) => {
+// one spray: two cards crossed at ~70 degrees, facing +z, a little cupped
+function sprayGeometry() {
+  const p = [], uv = [], idx = [];
+  [[-0.6, 0.1], [0.62, -0.12]].forEach(([a, tilt], k) => {
     const ca = Math.cos(a), sa = Math.sin(a), b = k * 4;
-    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
-      const x = u - 0.5, y = v - 0.5;
-      p.push(x * ca, y * Math.cos(tilt), x * sa + y * Math.sin(tilt)); uv.push(u, v); n.push(-sa, 0, ca);
-    }
+    for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const x = u - 0.5, y = v - 0.5; p.push(x * ca, y, x * sa + y * tilt); uv.push(u, v); }
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
   });
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(p, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-  g.setAttribute('normal', new Float32BufferAttribute(n, 3)); g.setIndex(idx); return g;
+  g.setAttribute('normal', new Float32BufferAttribute(p.map((_, i) => (i % 3 === 2 ? 1 : 0)), 3)); g.setIndex(idx); return g;
 }
 
-export function trees3d(patchMist = () => {}) {
-  const uniforms = { uTime: { value: 0 }, uLamp: { value: 0 }, uUpCol: { value: new Color(0.55, 0.85, 0.3) }, uHole: { value: new Vector3(0, -1, 0) }, uHoleCos: { value: 0.99915 } };
-  const mkLeaf = (map) => { const leafMat = new MeshStandardMaterial({ map, alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide, roughness: 0.85, metalness: 0 });
-  leafMat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; uniform vec3 uHole; uniform float uHoleCos; attribute vec3 aCenter; attribute vec4 aWind; varying vec3 vWt; varying float vBase;')
-      // the crown's own normal: out from its middle, a little up
-      .replace('#include <defaultnormal_vertex>', `
-        vec3 cwp = (instanceMatrix * vec4(position, 1.0)).xyz;
-        vec3 nW = normalize(normalize(cwp - aCenter) + vec3(0.0, 0.45, 0.0));
-        vec3 transformedNormal = normalize(mat3(viewMatrix) * nW);`)
-      .replace('#include <project_vertex>', `
-        vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0);
-        float hk = clamp((mvPosition.y - aWind.x) / aWind.y, 0.0, 1.2);
-        float gust = 0.6 + 0.4 * sin(uTime * 0.31 + aWind.z * 0.7);
-        vec2 lean = vec2(sin(uTime * 0.9 + aWind.z) * 0.6 + sin(uTime * 2.3 + aWind.z * 3.1) * 0.15, sin(uTime * 0.7 + aWind.z * 1.7) * 0.25);
-        mvPosition.xz += lean * hk * hk * aWind.y * 0.012 * gust;
-        mvPosition.xyz += vec3(sin(uTime * 3.7 + aWind.w * 40.0), sin(uTime * 4.3 + aWind.w * 23.0) * 0.6, cos(uTime * 3.1 + aWind.w * 31.0)) * 0.05 * hk * gust;
-        vWt = mvPosition.xyz; vBase = aWind.x;
-        mvPosition = modelViewMatrix * mvPosition;
-        gl_Position = projectionMatrix * mvPosition;`);   // no gap cut toward the sun or moon: the crowns hide them, as real ones do
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
-      .replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uUpCol; uniform vec3 uHole; uniform float uHoleCos; varying vec3 vWt; varying float vBase;')
+const WIND = `
+  float hk = clamp((mvPosition.y - aWind.x) / aWind.y, 0.0, 1.2), gust = 0.6 + 0.4 * sin(uTime * 0.31 + aWind.z * 0.7);
+  vec2 lean = vec2(sin(uTime * 0.9 + aWind.z) * 0.6 + sin(uTime * 2.3 + aWind.z * 3.1) * 0.15, sin(uTime * 0.7 + aWind.z * 1.7) * 0.25);
+  mvPosition.xz += lean * hk * hk * aWind.y * 0.008 * gust;`;
 
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        if (uLamp > 0.001) {
-          float hb = max(vWt.y - vBase, 0.0), ax = abs(vWt.x);
-          float up = exp(-hb / 3.2) * smoothstep(17.0, 12.0, ax);
-          totalEmissiveRadiance += uLamp * uUpCol * diffuseColor.rgb * up * 0.8;
-        }`);
+export function build(ctx, list = plantingList()) {
+  const S = shared(ctx), group = new Group(), r = rng(931), R = (a, b) => a + r() * (b - a);
+  const U = { uTime: { value: 0 }, uLamp: S.U.uLamp, uSunDir: S.uSunDir, uSunCol: S.uSunCol, uThru: { value: 1 } };
+  const foliage = (map, key, core) => {
+    const m = new MeshLambertMaterial(core ? { map } : { map, alphaTest: 0.42, side: DoubleSide });
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+          uniform float uTime; ${core ? '' : 'attribute vec3 aN;'} attribute vec4 aWind; attribute vec3 aGlow; varying vec3 vGlow, vNw; ${core ? 'varying vec3 vCp;' : ''}`)
+        .replace('#include <defaultnormal_vertex>', core ? `vNw = normalize(mat3(instanceMatrix) * objectNormal); vec3 transformedNormal = normalize(mat3(viewMatrix) * vNw);`
+          : `vNw = aN; vec3 transformedNormal = normalize(mat3(viewMatrix) * normalize(aN + mat3(instanceMatrix) * vec3(position.xy * 0.9, 0.0) / length(instanceMatrix[0].xyz)));`)
+        .replace('#include <project_vertex>', `
+          vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); ${WIND}
+          ${core ? 'vCp = vec3(atan(position.x, position.z) * length(instanceMatrix[0].xyz), mvPosition.y, 0.0);' : 'mvPosition.xyz += vec3(sin(uTime * 3.1 + aWind.w * 40.0), sin(uTime * 3.7 + aWind.w * 23.0) * 0.6, cos(uTime * 2.7 + aWind.w * 31.0)) * 0.035 * hk * gust;'}
+          vGlow = aGlow; mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+          uniform float uLamp, uThru; uniform vec3 uSunDir, uSunCol; varying vec3 vGlow, vNw; ${core ? 'varying vec3 vCp;' : ''}`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          totalEmissiveRadiance += diffuseColor.rgb * (uLamp * vGlow ${core ? '' : '+ uThru * uSunCol * vec3(1.05, 1.0, 0.45) * (0.12 + 0.42 * max(0.0, -dot(normalize(vNw), uSunDir)))'});`);
+      if (core) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.2 + 2.6 * dot(texture2D(map, vCp.xy / 2.0).rgb, vec3(0.35, 0.5, 0.15));');
+      else sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+    };
+    m.customProgramCacheKey = () => 'shz-fol-' + key; return m;
   };
-  return leafMat; };
-  const leafMat = mkLeaf(leafTexture()), needleMat = mkLeaf(needleTexture());
-  leafMat.customProgramCacheKey = () => 'shz-leaf'; needleMat.customProgramCacheKey = () => 'shz-needle';
-  patchMist(leafMat, { key: 'leaf3d' });
-  const woodMat = new MeshStandardMaterial({ map: pineBark(), roughness: 0.95, metalness: 0 });
+  const leafMat = foliage(sprayTexture(false), 'leaf'), needleMat = foliage(sprayTexture(true), 'needle'), coreMat = foliage(hedgeTexture(256, 77), 'core', true);
+  const woodMat = new MeshStandardMaterial({ map: barkTexture(), roughness: 0.95, metalness: 0 });
   woodMat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uUpCol; uniform vec3 uHole; uniform float uHoleCos; varying vec3 vWw;')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uLamp * uUpCol * diffuseColor.rgb * 0.35 * smoothstep(19.0, 12.5, abs(vWw.x)) * exp(-max(vWw.y - 0.0, 0.0) / 30.0);');
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aWind; varying vec3 vWw;')
-      .replace('#include <project_vertex>', `
-        vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0);
-        float hk = clamp((mvPosition.y - aWind.x) / aWind.y, 0.0, 1.2);
-        float gust = 0.6 + 0.4 * sin(uTime * 0.31 + aWind.z * 0.7);
-        vec2 lean = vec2(sin(uTime * 0.9 + aWind.z) * 0.6 + sin(uTime * 2.3 + aWind.z * 3.1) * 0.15, sin(uTime * 0.7 + aWind.z * 1.7) * 0.25);
-        mvPosition.xz += lean * hk * hk * aWind.y * 0.012 * gust;
-        vWw = mvPosition.xyz;
-        mvPosition = modelViewMatrix * mvPosition;
-        gl_Position = projectionMatrix * mvPosition;`);
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aWind; attribute vec3 aGlow; varying vec3 vGlow;')
+      .replace('#include <project_vertex>', `vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0); ${WIND} vGlow = aGlow; mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; varying vec3 vGlow;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uLamp * vGlow;');
   };
-  woodMat.customProgramCacheKey = () => 'shz-wood';
-  patchMist(woodMat, { key: 'wood3d' });
+  woodMat.customProgramCacheKey = () => 'shz-wood2';
 
-  // plant([{kind, x, y, z, h, tint [r,g,b]}], lightDir): lightDir is the sun's direction (to the sun), for the crowns' shading
-  function plant(scene, list, lightDir, seed = 931) {
-    const r = rng(seed), R = (a, b) => a + r() * (b - a);
-    const leaves = [], wood = [];
-    const up = new Vector3(0, 1, 0), q = new Quaternion(), d = new Vector3();
-    // the Eldar pine: a kinked, leaning bare trunk; a few branches high up end in flat pads of needles
-    const eldar = (t) => {
-      const h = t.h, wind = [t.y, h, r() * 6.28], bark = [0.62, 0.56, 0.5];
-      const lx = t.lean ? t.lean[0] : R(-0.08, 0.08), lz = t.lean ? t.lean[1] : R(-0.08, 0.08), segs = 6, tr = Math.max(0.16, h * 0.0125) * (t.girth || 1);
-      const pts = [new Vector3(t.x, t.y - 0.5, t.z)];
-      let ox = 0, oz = 0;
-      for (let k = 1; k <= segs; k++) {
-        const f = k / segs; ox += R(-0.35, 0.35) * f; oz += R(-0.25, 0.25) * f;
-        pts.push(new Vector3(t.x + lx * h * Math.pow(f, 1.3) + ox, t.y + h * 0.8 * f, t.z + lz * h * Math.pow(f, 1.3) + oz));
+  // ------------------------------------------------------------------ the crowns
+  const leaves = [], cores = [], wood = [], up = new Vector3(0, 1, 0), d = new Vector3(), q = new Quaternion(), q2 = new Quaternion(), Z = new Vector3(0, 0, 1);
+  // the glow on a point from the tree's own floodlight (t.lamp: [x, y, z, r, g, b, reach])
+  const glow = (t, x, y, z, nx, ny, nz) => {
+    const L = t.lamp; if (!L) return [0, 0, 0];
+    const a = L[0] - x, b = L[1] - y, c = L[2] - z, dd = Math.hypot(a, b, c), f = Math.max(0, 0.25 + 0.75 * (a * nx + b * ny + c * nz) / dd) * Math.pow(L[6] / (L[6] + dd), 2) * 3.2 * Math.min(1, dd / 1.5);
+    return [L[3] * f, L[4] * f, L[5] * f];
+  };
+  const crown = (t, C, rx, ry, n, size, { cone = false, needle = false, dark = 0.5, lobes = 1 } = {}) => {
+    const wind = [t.y, t.h, t.x * 0.7 + t.z * 0.3], tv = R(0.86, 1.12), L = [];
+    if (cone) { for (let k = 0; k < 4; k++) L.push([0, 0, 0, 1]); } else for (let k = 0; k < lobes; k++) { const a = k * 2.4 + r() * 0.8, f = lobes === 1 ? 0 : k / (lobes - 1); L.push([Math.cos(a) * 0.34, (f - 0.5) * 1.15, Math.sin(a) * 0.34, R(0.5, 0.64) * (1 - 0.25 * Math.abs(f - 0.45))]); }
+    // the cores
+    const coreAt = (x, y, z, sx, sy, k) => cores.push({ x, y, z, sx, sy, rot: r() * 6.28, c: t.tint.map((v) => v * k * tv), g: glow(t, x, y - sy * 0.5, z, Math.sign(-t.x) * 0.8, -0.3, 0.3).map((v) => v * 0.22), wind });
+    if (cone) { const m = 5; for (let k = 0; k < m; k++) { const f = (k + 0.35) / m; coreAt(C.x, C.y - ry + 2 * ry * f, C.z, rx * coneR(f) * 0.86, ry / m * 1.55, dark); } }
+    else for (const l of L) coreAt(C.x + l[0] * rx, C.y + l[1] * ry, C.z + l[2] * rx, rx * l[3] * 0.86, ry * l[3] * 0.86, dark);
+    for (let k = 0; k < n; k++) {
+      let x, y, z, nx, ny, nz, ao;
+      if (cone) {
+        const f = 0.98 * (1 - Math.sqrt(1 - (k + r()) / n * 0.985)), a = k * 2.39996 + r() * 0.5, rr = coneR(f) * (0.93 + 0.1 * Math.sin(a * 3 + f * 17)) * R(0.9, 1.06);
+        x = C.x + Math.cos(a) * rr * rx; z = C.z + Math.sin(a) * rr * rx; y = C.y - ry + 2 * ry * f; nx = Math.cos(a); nz = Math.sin(a); ny = 0.35; ao = (0.6 + 0.5 * r()) * (0.75 + 0.25 * Math.sin(a * 3 + f * 17));
+      } else {
+        const l = L[k % L.length], m0 = Math.ceil(n / L.length), i0 = Math.floor(k / L.length), cy = 1 - 2 * (i0 + r()) / m0, a = i0 * 2.39996 + k % L.length + r() * 0.5, s = Math.sqrt(1 - cy * cy), rr = l[3] * R(0.88, 1.12);
+        const ux = l[0] + Math.cos(a) * s * rr, uy = l[1] + cy * rr, uz = l[2] + Math.sin(a) * s * rr;
+        let hid = 0; for (const o of L) if (o !== l && Math.hypot(ux - o[0], uy - o[1], uz - o[2]) < o[3] * 0.82) hid = 1;   // inside another lobe
+        if (hid) { if (r() < 0.85) continue; }
+        x = C.x + ux * rx; y = C.y + uy * ry; z = C.z + uz * rx; const m = Math.hypot(ux * 0.6 + Math.cos(a) * s, uy * 0.6 + cy, uz * 0.6 + Math.sin(a) * s) || 1;
+        nx = (ux * 0.6 + Math.cos(a) * s) / m; ny = (uy * 0.6 + cy) / m; nz = (uz * 0.6 + Math.sin(a) * s) / m; const out = Math.hypot(ux, uz) + 0.25 * uy; ao = (0.5 + 0.5 * smooth(-0.95, 0.55, ny)) * (0.55 + 0.45 * smooth(0.45, 1.0, out)) * R(0.75, 1.25) * 1.12;
       }
-      for (let k = 0; k < segs; k++) wood.push({ a: pts[k], b: pts[k + 1].clone().addScaledVector(d.subVectors(pts[k + 1], pts[k]).normalize(), 0.15), r0: tr * (1 - 0.45 * k / segs) * (k ? 1 : 1.12), r1: 0, wind, col: bark });
-      const pads = [], top = pts[segs], nb = (t.branches || 6) + Math.floor(r() * 3), side = t.side || 0;
-      for (let b = 0; b < nb; b++) {
-        const f0 = R(0.55, 0.95), k0 = Math.min(segs - 1, Math.floor(f0 * segs)), st = pts[k0].clone().lerp(pts[k0 + 1], f0 * segs - k0);
-        let a = r() * 6.28; if (side && r() < 0.6) a = (side > 0 ? 0 : Math.PI) + R(-0.9, 0.9);
-        const out = R(1.6, h * 0.24) * (t.wk || 1), upv = R(0.6, h * 0.14) + (1 - f0) * h * 0.18;
-        const end = st.clone().add(new Vector3(Math.cos(a) * out, upv, Math.sin(a) * out));
-        const mid = st.clone().lerp(end, 0.5).add(new Vector3(0, -R(0, 0.6), 0));
-        wood.push({ a: st, b: mid, r0: tr * 0.42, r1: 0, wind, col: bark }, { a: mid, b: end, r0: tr * 0.28, r1: 0, wind, col: bark });
-        pads.push({ c: end, rx: R(1.4, 2.6) * (t.pad || 1), ry: R(0.45, 0.8) * (t.pad || 1) });
-      }
-      pads.push({ c: top.clone().add(new Vector3(0, 0.6, 0)), rx: R(1.8, 2.8) * (t.pad || 1), ry: R(0.7, 1.1) * (t.pad || 1) });
-      for (const pd of pads) {
-        const n = Math.round(pd.rx * pd.rx * 4.2 + 7);
-        for (let k = 0; k < n; k++) {
-          let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
-          if (y < -0.3) y = -0.3 + (y + 0.3) * 0.3;
-          if (y > 0.5) y = 0.5 + (y - 0.5) * 0.5;
-          const p = new Vector3(pd.c.x + x * pd.rx, pd.c.y + y * pd.ry, pd.c.z + z * pd.rx);
-          d.set(x, y * 1.2 + 0.35, z).normalize();
-          const lit = Math.max(0, d.dot(lightDir)), low = 0.55 + 0.45 * (y * 0.5 + 0.5);
-          const k2 = low * (0.62 + 0.5 * lit) * R(0.8, 1.15);
-          q.setFromAxisAngle(up, r() * 6.28);
-          leaves.push({ p, s: R(1.35, 2.0), q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: pd.c, wind: [...wind, r()], needle: true });
-        }
-      }
-    };
-    // the cypress: a dense spire, flame-shaped, of many small clumps round a hidden stem
-    const cypress = (t) => {
-      const h = t.h, wind = [t.y, h, r() * 6.28], rb = h * 0.1 * (t.wk || 1);
-      wood.push({ a: new Vector3(t.x, t.y - 0.3, t.z), b: new Vector3(t.x, t.y + h * 0.9, t.z), r0: rb * 0.18, r1: 0, wind, col: [0.35, 0.3, 0.25] });
-      const N = Math.round(h * 10 * (t.wk || 1));
-      for (let k = 0; k < N; k++) {
-        const f = 0.03 + 0.97 * Math.pow(r(), 0.85), rad = rb * Math.min(1, (f + 0.06) / 0.28) * Math.pow(1 - f, 0.75) * 1.15;
-        const a = r() * 6.28, dd = rad * Math.sqrt(R(0.35, 1));
-        const p = new Vector3(t.x + Math.cos(a) * dd, t.y + h * f, t.z + Math.sin(a) * dd);
-        d.set(Math.cos(a), 0.35, Math.sin(a)).normalize();
-        const lit = Math.max(0, d.dot(lightDir)), k2 = (0.5 + 0.5 * dd / Math.max(0.1, rad)) * (0.6 + 0.55 * lit) * R(0.8, 1.12);
-        q.setFromAxisAngle(up, r() * 6.28);
-        leaves.push({ p, s: Math.max(0.55, rad * 0.9) * R(0.75, 1.1), q: q.clone(), c: [t.tint[0] * k2, t.tint[1] * k2, t.tint[2] * k2], center: new Vector3(t.x, t.y + h * f, t.z), wind: [...wind, r()], needle: true });
-      }
-    };
-    // a dead tree: a tall trunk forking into bare limbs, three orders of branches, no leaves (r35, r01)
-    const dead = (t) => {
-      const h = t.h, wind = [t.y, h, r() * 6.28], bark = [0.42, 0.38, 0.34];
-      const grow = (a, dir, len, rad, depth) => {
-        const b = a.clone().addScaledVector(dir, len);
-        wood.push({ a, b, r0: rad, r1: 0, wind, col: bark });
-        if (depth === 0) return;
-        const n = depth === 3 ? 3 : 2 + Math.floor(r() * 2);
-        for (let k = 0; k < n; k++) {
-          const nd = dir.clone().add(new Vector3(R(-0.8, 0.8), R(0.1, 0.6), R(-0.8, 0.8))).normalize();
-          grow(b.clone(), nd, len * R(0.55, 0.75), rad * 0.62, depth - 1);
-        }
-      };
-      grow(new Vector3(t.x, t.y - 0.5, t.z), new Vector3(R(-0.05, 0.05), 1, R(-0.05, 0.05)).normalize(), h * 0.45, Math.max(0.3, h * 0.022), 3);
-    };
-    for (const t of list) {
-      if (t.kind === 'dead') { dead(t); continue; }
-      if (t.kind === 'eldar') { eldar(t); continue; }
-      if (t.kind === 'cypress') { cypress(t); continue; }
-      const S = SHAPE[t.kind] || SHAPE.beech, h = t.h, ph = r() * 6.28;
-      const C = new Vector3(t.x, t.y + h * S.cy, t.z), rx = S.rx * h * (t.wk || 1), ry = S.ry * h;
-      const wind = [t.y, h, ph];
-      const nl = t.kind === 'bush' ? 1 : t.kind === 'poplar' || t.kind === 'pine' ? 3 : 4 + Math.floor(r() * 3);
-      const lobes = [];
-      for (let k = 0; k < nl; k++) {
-        const col = !S.limbs, a = r() * 6.28, d = nl === 1 ? 0 : col ? R(0.1, 0.3) : R(0.35, 0.62), up = nl === 1 ? 0 : col ? (k / (nl - 1) - 0.5) * 1.1 : R(-0.35, 0.55);
-        lobes.push({ x: Math.cos(a) * d, y: up, z: Math.sin(a) * d, s: nl === 1 ? 1 : col ? R(0.55, 0.7) : R(0.45, 0.62) });
-      }
-      // trunk: up to the crown's middle, leaning a little
-      if (t.kind !== 'bush') {
-        const tr = Math.max(0.12, h * (t.kind === 'poplar' ? 0.016 : 0.018)), top = new Vector3(t.x + R(-0.4, 0.4), C.y, t.z + R(-0.4, 0.4));
-        wood.push({ a: new Vector3(t.x, t.y - 0.5, t.z), b: top, r0: tr, r1: tr * 0.45, wind, col: t.bark || S.bark });
-        // the big limbs run out to the lobes of the crown, then a few smaller ones
-        if (S.limbs) for (const lb of lobes) {
-          const y0 = t.y + h * R(0.32, S.cy - 0.05);
-          wood.push({ a: new Vector3(top.x * 0.5 + t.x * 0.5, y0, top.z * 0.5 + t.z * 0.5), b: new Vector3(C.x + lb.x * rx * 0.8, C.y + lb.y * ry * 0.8, C.z + lb.z * rx * 0.8), r0: tr * 0.55, r1: tr * 0.15, wind, col: S.bark });
-        }
-        for (let k = 0; k < S.limbs - lobes.length; k++) {
-          const ang = r() * 6.28, y0 = t.y + h * R(0.4, S.cy), out = R(0.3, 0.5);
-          wood.push({ a: new Vector3(t.x, y0, t.z), b: new Vector3(t.x + Math.cos(ang) * rx * out, C.y + ry * R(-0.1, 0.3), t.z + Math.sin(ang) * rx * out), r0: tr * 0.35, r1: tr * 0.1, wind, col: S.bark });
-        }
-      }
-      // clumps: gathered in a few sub-crowns (the big limbs' own masses) so the crown has lobes and sky holes; mostly
-      // near each lobe's surface, a few inside; poplar a tall column
-      const tv = t.kind === 'bush' ? 1 : R(0.82, 1.15), hue = R(-0.04, 0.04);
-      for (let k = 0, N = Math.round(S.n * 1.7); k < N; k++) {
-        const lb = lobes[k % nl];
-        let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
-        const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.55, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
-        if (y < -0.55) y = -0.55 + (y + 0.55) * 0.3;   // the underside is flatter
-        x = lb.x + x * lb.s; y = lb.y + y * lb.s; z = lb.z + z * lb.s;
-        const p = new Vector3(C.x + x * rx, C.y + y * ry, C.z + z * rx);
-        // shade: deep and low is dark, the lit side bright
-        d.set(x, y * 0.8 + 0.25, z).normalize();
-        const rad = Math.hypot(x, y, z);
-        const lit = Math.max(0, d.dot(lightDir)), ao = 0.35 + 0.65 * Math.min(1, rad), low = 0.6 + 0.4 * (y * 0.5 + 0.5);
-        const k2 = ao * low * (0.66 + 0.42 * lit) * R(0.78, 1.15) * tv;
-        const s = h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === 'poplar' ? 1.6 : 1) * (nl > 1 ? 0.85 : 1);
-        q.setFromAxisAngle(up, r() * 6.28);
-        const fl = t.flowers && r() < 0.4, pink = t.flowers === 'pink';
-        const yl = R(-0.03, 0.05) + hue;
-        leaves.push({ p, s: fl ? s * 0.6 : s, q: q.clone(), c: fl ? (pink ? [0.95 * k2, 0.45 * k2, 0.6 * k2] : [0.85 * k2, 0.1 * k2, 0.08 * k2]) : [(t.tint[0] + yl) * k2 * 1.1, t.tint[1] * k2 * 1.1, (t.tint[2] - yl * 0.5) * k2 * 1.05], center: C, wind: [...wind, r()] });
-      }
+      d.set(nx, ny * 0.5 + 0.12, nz).normalize(); q.setFromUnitVectors(Z, d); q2.setFromAxisAngle(Z, needle ? R(-0.5, 0.5) : R(-0.9, 0.9)); q.multiply(q2); q2.setFromAxisAngle(up, R(-0.6, 0.6)); q.multiply(q2);
+      const l = Math.hypot(nx, ny + 0.25, nz), yl = R(-0.05, 0.10);
+      leaves.push({ x, y, z, s: size * R(0.75, 1.25), q: q.clone(), n: [nx / l, (ny + 0.25) / l, nz / l], needle, c: [t.tint[0] * ao * tv * (1 + yl * 1.6), t.tint[1] * ao * tv * (1 + yl * 0.4), t.tint[2] * ao * tv], g: glow(t, x, y, z, nx, ny, nz), wind: [...wind, r()] });
     }
-    // leaves and needles: one instanced draw each
-    const o = new Object3D(), col = new Color(), meshes = {};
-    for (const [L0, mat] of [[leaves.filter((l) => !l.needle), leafMat], [leaves.filter((l) => l.needle), needleMat]]) {
-      if (!L0.length) continue;
-      const lg = clumpGeometry(), lm = new InstancedMesh(lg, mat, L0.length);
-      const cen = new Float32Array(L0.length * 3), wnd = new Float32Array(L0.length * 4);
-      L0.forEach((L, i) => {
-        o.position.copy(L.p); o.quaternion.copy(L.q); o.scale.setScalar(L.s); o.updateMatrix(); lm.setMatrixAt(i, o.matrix); lm.setColorAt(i, col.setRGB(...L.c));
-        cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
-      });
-      lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
-      lm.frustumCulled = false; lm.castShadow = true; lm.receiveShadow = true; scene.add(lm); meshes[mat === leafMat ? 'broad' : 'needle'] = lm;
+  };
+  const coneR = (f) => Math.min(1, 0.62 + f * 2.6) * Math.pow(1 - f, 0.72) * 1.12;
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const limb = (t, a, b, r0, taper, col) => wood.push({ a, b, r0, taper, col, g: glow(t, (a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2, Math.sign(-t.x), -0.2, 0.2).map((v) => v * 0.8), wind: [t.y, t.h, t.x * 0.7 + t.z * 0.3, 0] });
+  const V = (x, y, z) => new Vector3(x, y, z);
+  for (const t of list) {
+    const h = t.h, near = Math.hypot(t.x - CAM.x, t.z - CAM.z), q0 = t.detail ?? (near < 75 ? 1 : near < 140 ? 0.62 : 0.36), sz = Math.sqrt(1 / q0), w = t.w || 1;
+    if (t.kind === 'dead') { dead(t); continue; }
+    if (t.kind === 'cypress') {
+      limb(t, V(t.x, t.y - 0.4, t.z), V(t.x, t.y + h * 0.8, t.z), h * 0.014, 0.4, [0.42, 0.36, 0.3]);
+      crown(t, V(t.x, t.y + h * 0.5 + 0.5, t.z), h * 0.15 * w, h * 0.5 - 0.3, Math.round(h * 24 * w * q0), 1.75 * sz, { cone: true, needle: true, dark: 0.62 }); continue;
     }
-    // wood
-    const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
-    // taper: the top ring is narrower, set per instance by scaling → use a cone ratio in the geometry and the instance's r0
-    const pa = wg.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0.5) { pa.setX(i, pa.getX(i) * 0.88); pa.setZ(i, pa.getZ(i) * 0.88); }
-    wg.computeVertexNormals();
-    const wm = new InstancedMesh(wg, woodMat, wood.length), ww = new Float32Array(wood.length * 4);
-    wood.forEach((w, i) => {
-      d.subVectors(w.b, w.a); const len = d.length(); d.normalize();
-      o.position.copy(w.a); o.quaternion.setFromUnitVectors(up, d); o.scale.set(w.r0, len, w.r0); o.updateMatrix(); wm.setMatrixAt(i, o.matrix);
-      wm.setColorAt(i, col.setRGB(...w.col)); ww.set([...w.wind, 0], i * 4);
-    });
-    wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4));
-    wm.frustumCulled = false; wm.castShadow = true; wm.receiveShadow = true; scene.add(wm);
-    return { leaves: leaves.length, wood: wood.length, meshes };
+    if (t.kind === 'poplar') {
+      limb(t, V(t.x, t.y - 0.4, t.z), V(t.x, t.y + h * 0.8, t.z), h * 0.011, 0.4, [0.8, 0.78, 0.7]);
+      crown(t, V(t.x, t.y + h * 0.55, t.z), h * 0.085 * w, h * 0.45, Math.round(h * 7 * q0), 1.6 * sz, { lobes: 5, dark: 0.5 }); continue;
+    }
+    if (t.kind === 'fruit' || t.kind === 'bush') {
+      const b = t.kind === 'bush'; if (!b) limb(t, V(t.x, t.y - 0.2, t.z), V(t.x + R(-0.3, 0.3), t.y + h * 0.5, t.z + R(-0.3, 0.3)), 0.12, 0.6, [0.55, 0.48, 0.4]);
+      crown(t, V(t.x, t.y + h * (b ? 0.45 : 0.6), t.z), h * 0.5 * w, h * (b ? 0.5 : 0.42), Math.round((b ? 34 : 105) * (t.detail ?? 0.7)), (b ? 0.8 * h / 1.6 : 1.25), { lobes: b ? 1 : 4, dark: b ? 0.5 : 0.4 }); continue;
+    }
+    // planes and elms: a stout flecked trunk forking into big limbs; the crown a tall mass of lobes down to `foot`
+    const foot = t.foot ?? 3, elm = t.kind === 'elm', tr = h * (elm ? 0.014 : 0.0175), lean = V(R(-0.5, 0.5), 0, R(-0.5, 0.5)), bark = elm ? [0.5, 0.44, 0.37] : [1.0, 0.94, 0.82];
+    const fork = h * R(0.26, 0.36), F = V(t.x + lean.x, t.y + fork, t.z + lean.z);
+    limb(t, V(t.x, t.y - 0.4, t.z), F, tr, 0.74, bark); limb(t, V(t.x, t.y - 0.4, t.z), V(t.x + lean.x * 0.12, t.y + 1.1, t.z + lean.z * 0.12), tr * 1.35, 0.72, bark);
+    for (let k = 0; k < 4; k++) { const a = k * 1.7 + r(), m = V(F.x + Math.cos(a) * h * 0.07, t.y + h * R(0.48, 0.6), F.z + Math.sin(a) * h * 0.07); limb(t, F.clone(), m, tr * 0.62, 0.7, bark); limb(t, m, V(m.x + Math.cos(a) * h * 0.07, m.y + h * 0.2, m.z + Math.sin(a) * h * 0.07), tr * 0.42, 0.4, bark); }
+    const ry = (h - foot) / 2, rx = (elm ? 0.19 : 0.225) * h * w;
+    crown(t, V(t.x, t.y + foot + ry, t.z), rx, ry, Math.round(h * 27 * q0 * w), 2.1 * sz, { lobes: 7, dark: 0.6 });
   }
-  return { uniforms, leafMat, needleMat, woodMat, plant };
+  // the dead tree: a tall bare trunk forking into pale limbs, four orders of branches (r35)
+  function dead(t) {
+    const grow = (a, dir, len, rad, depth) => {
+      const b = a.clone().addScaledVector(dir, len), m = a.clone().lerp(b, 0.5).add(V(R(-0.06, 0.06) * len, 0, R(-0.06, 0.06) * len)), col = [0.86, 0.8, 0.72];
+      limb(t, a, m, rad, 0.86, col); limb(t, m, b, rad * 0.86, 0.8, col); if (!depth) return;
+      const n = depth > 3 ? 3 : 2 + (r() < 0.6 ? 1 : 0), a0 = r() * 6.28;
+      for (let k = 0; k < n; k++) { const a1 = a0 + k * 6.28 / n + R(-0.4, 0.4), sp = R(0.45, 0.95); grow(b.clone(), dir.clone().multiplyScalar(0.8).add(V(Math.cos(a1) * sp, R(-0.05, 0.25), Math.sin(a1) * sp)).normalize(), len * R(0.55, 0.8), rad * 0.6, depth - 1); }
+    };
+    grow(V(t.x, t.y - 0.4, t.z), V(0.02, 1, 0).normalize(), t.h * 0.42, t.h * 0.019, 5);
+  }
+
+  // ------------------------------------------------------------------ the draws, nearest first (what is hidden is skipped)
+  const o = new Object3D(), col = new Color(), near = (a, b) => (a.x - CAM.x) ** 2 + (a.z - CAM.z) ** 2 - (b.x - CAM.x) ** 2 - (b.z - CAM.z) ** 2;
+  const draw = (g, mat, L, set, extra) => {
+    if (!L.length) return null; const m = new InstancedMesh(g, mat, L.length), gl = new Float32Array(L.length * 3), wd = new Float32Array(L.length * 4), nn = extra && new Float32Array(L.length * 3);
+    L.forEach((e, i) => { set(e); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.setRGB(...(e.c || e.col))); gl.set(e.g, i * 3); wd.set(e.wind, i * 4); if (nn) nn.set(e.n, i * 3); });
+    g.setAttribute('aGlow', new InstancedBufferAttribute(gl, 3)); g.setAttribute('aWind', new InstancedBufferAttribute(wd, 4)); if (nn) g.setAttribute('aN', new InstancedBufferAttribute(nn, 3));
+    m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.userData.noCollide = true; group.add(m); return m;
+  };
+  const cg = new IcosahedronGeometry(1, 2); { const p = cg.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = 0.94 + 0.09 * Math.sin(x * 5 + y * 3) * Math.cos(z * 4.4 - y * 4); p.setXYZ(i, x * f, y * f, z * f); } cg.computeVertexNormals(); }
+  const place = (e) => { o.position.set(e.x, e.y, e.z); o.quaternion.copy(e.q); o.scale.setScalar(e.s); };
+  cores.sort(near); leaves.sort(near);
+  draw(cg, coreMat, cores, (e) => { o.position.set(e.x, e.y, e.z); o.rotation.set(0, e.rot, 0); o.scale.set(e.sx, e.sy, e.sx); }).renderOrder = -2;
+  const wg = new CylinderGeometry(1, 1, 1, 9, 1, true); wg.translate(0, 0.5, 0);
+  for (const [lo, hi, taper] of [[0.78, 9, 0.84], [0.65, 0.78, 0.72], [0, 0.65, 0.42]]) {
+    const g = wg.clone(), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.5) { p.setX(i, p.getX(i) * taper); p.setZ(i, p.getZ(i) * taper); } g.computeVertexNormals();
+    draw(g, woodMat, wood.filter((e) => e.taper >= lo && e.taper < hi), (e) => { d.subVectors(e.b, e.a); const len = d.length(); o.position.copy(e.a); o.quaternion.setFromUnitVectors(up, d.normalize()); o.scale.set(e.r0, len * 1.02, e.r0); });
+  }
+  for (const [mat, L] of [[leafMat, leaves.filter((e) => !e.needle)], [needleMat, leaves.filter((e) => e.needle)]]) {
+    const m = draw(sprayGeometry(), mat, L, place, true); if (!m) continue;
+    // only the sprays near the set view throw their own dappled shade; further off the cores' shadows do
+    const all = L.length, few = L.filter((e) => Math.hypot(e.x - CAM.x, e.z - CAM.z) < 85).length;
+    m.onBeforeShadow = () => { m.count = few; }; m.onAfterShadow = () => { m.count = all; };
+  }
+  group.userData.counts = { leaves: leaves.length, cores: cores.length, wood: wood.length };
+  group.userData.update = (t) => { U.uTime.value = t; };
+  group.userData.applyColors = (c2, night) => { U.uThru.value = 1 - night; };
+  return group;
 }
