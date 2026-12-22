@@ -18,6 +18,7 @@ import { rng, noise2, fbm, moonTextures, cloudTexture, glowTexture } from './tex
 import { birdMesh } from './bird.js';
 import { nightSky } from './sky.js';
 import { behind, sceneSkyRadius } from './lib/sky/behind.js';
+import { warmUp } from './warm.js';
 
 // The two palettes. Scenes read these as `col.*` (three.js Colors) and get `night` easing 0 (day) → 1 (night).
 export const PALETTES = {
@@ -101,7 +102,8 @@ export function mount(host, sceneDef, opts = {}) {
   // ------------------------------------------------------------------ the place
   const eras = Array.isArray(sceneDef.eras) && sceneDef.eras.length ? sceneDef.eras.slice() : null;
   const era = eras ? (eras.includes(opts.era) ? opts.era : eras[0]) : undefined;
-  const place = sceneDef.build({ scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
+  let warm = null;   // ctx.warm(object): a promise, kept once a part made later has its shaders (show it then, and nothing stops)
+  const place = sceneDef.build({ warm: (o) => (warm ? warm.ahead(o) : Promise.resolve()), scene, camera, col, rng, noise2, fbm, STILL, renderer, era, lights: { hemi, back, key } });
   skyDist.value = sceneSkyRadius(scene) * 0.98;   // a scene's own depth-writing sky sphere: the bodies just in front of it
   const camBase = place.camera.pos, lookBase = place.camera.look; camera.fov = place.camera.fov || 42;
   const band = Object.assign({ yMin: 15, yMax: 32, zMin: -80, zMax: -25 }, place.flock);
@@ -351,19 +353,23 @@ export function mount(host, sceneDef, opts = {}) {
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   scene.traverse((o) => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'bumpMap', 'aoMap', 'emissiveMap', 'metalnessMap']) { const tx = m[k]; if (tx && tx.anisotropy < aniso) { tx.anisotropy = aniso; tx.needsUpdate = true; } } });
 
+  // three.js draws the shadow map before it counts the lights, so the first frame made the shadow shaders for no lights and
+  // the next shadow (often the first step into explore mode) made them all again: count the lights first
+  renderer.compile({ traverse() {}, traverseVisible() {} }, camera, scene);
+  if (place.warm !== false && opts.warm !== false) warm = warmUp({ renderer, scene, camera });   // shaders of what is not drawn yet, ahead of need (warm.js)
   ready = true;
   resize();
   requestAnimationFrame(() => { cv.style.opacity = '1'; });
   kick();
 
   const api = {
-    canvas: cv, renderer, sky, eras, era, clock: ext?.clock || null, skyState: ext?.state || null,
+    canvas: cv, renderer, sky, eras, era, warm, clock: ext?.clock || null, skyState: ext?.state || null,
     setTheme: (th) => setTheme(th, false),
     setPace(ms) { pace = ms || 0; kick(); },   // draw at most every `ms` milliseconds (0: every frame), e.g. behind the full site map
     setZoom(z, sx = W / 2, sy = H / 2) { zm.tz = 1; zm.tx = zm.ty = 0; zoomAt(z, sx, sy); zm.z = zm.tz; zm.x = zm.tx; zm.y = zm.ty; },
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {
-      dead = true; if (raf) cancelAnimationFrame(raf); ro.disconnect(); ext?.dispose();
+      dead = true; warm?.stop(); if (raf) cancelAnimationFrame(raf); ro.disconnect(); ext?.dispose();
       removeEventListener('pointermove', onMove); document.removeEventListener('mouseleave', onLeave); document.removeEventListener('visibilitychange', onVis);
       removeEventListener('pointermove', onDrag); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onUp); removeEventListener('keydown', onKey);
       for (const g of ['gesturestart', 'gesturechange']) document.removeEventListener(g, noGesture);

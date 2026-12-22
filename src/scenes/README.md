@@ -52,6 +52,7 @@ export default {
 - `rng(seed)`, `noise2(seed, period)`, `fbm(...)`: seeded noise from `src/tex.js`.
 - `STILL`: true for reduced motion (one frame is drawn).
 - `era`: the state to build, for a scene that exports `eras` (see above); otherwise undefined.
+- `warm(object)`: a promise for a part made later, see "No stops" below.
 
 `build` returns:
 
@@ -72,6 +73,21 @@ view, and aim your own sun/moon light from the same side so shadows agree.
 Budget: a frame under ~6 ms on an Apple M3 Pro at 2560×1600 (measure with `?debug=1` and `__view.frame()`); start-up
 work under ~1.5 s; no image files unless they are clearly better than procedural ones (then < 1.5 MB per scene,
 WebP/JPEG, under `site/textures/<id>/`, and made by you, never copied photos).
+
+### No stops (22 Dec 2026)
+The page used to stand still for up to 2.5 s when something was first drawn: the first step into explore mode, the first
+look inside, the first evening. The engine now makes the shaders of everything that is in the scene but not drawn yet (a
+hidden inside, night lamps, what is behind the camera) ahead of need, a little in each frame, from a second after the
+opening (`src/warm.js`). A scene need do nothing, but it can help or spoil it:
+- **Build the inside early and hide it** (`visible = false`), a few frames after the start, not at the first step in.
+- A part that is only built when one comes near: add it hidden and show it when its shaders are ready:
+  `part.visible = false; root.add(part); ctx.warm(part).then(() => { part.visible = true; });`
+- **Never switch a light's `visible` or `castShadow`** once the scene runs: every lit shader is then made anew. Keep the
+  light and set its `intensity` to 0.
+- A material that gets a texture after it was built needs `material.needsUpdate = true`, hidden or not.
+- `warm: false` in what `build` returns turns it off; `object.userData.noWarm = true` leaves out an object and all in it.
+- Check: `node tools/check-freeze.mjs <base url> <ids>` prints the longest frame of each first time, and what it was spent on;
+  `__view.warm.info()` (`?debug=1`) tells what was made and what is left.
 
 ## Explore mode (walk around)
 
