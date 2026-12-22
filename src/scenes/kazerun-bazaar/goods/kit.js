@@ -22,7 +22,8 @@ export function turned(B, m, x, y, z, prof, col, n = 16) { B.of(m).lathe(x, y, z
 const loose = (l, i, s) => [1, 2, 3].map((k) => { const v = Math.sin(l * 12.9 + i * 78.2 + (s + 2) * 37.7 + k * 4.1) * 43758.5453; return v - Math.floor(v); });
 export function shelves(B, side, levels, put, { y0 = 0.45, dy = 0.42, depth = 0.34, col = [0.6, 0.6, 0.58], from = -0.7, to = -3.9, step = 0.34 } = {}) {
   for (let l = 0; l < levels; l++) {
-    const y = y0 + l * dy;
+    const y = y0 + l * dy, dim = [[0.5, 0.5], [0.5, 0.5], [1, 0.5], [1, 0.5]], F = side * 1.19;
+    if (side) { const v = [[F, y - 0.026, from], [F, y - 0.026, to], [F, y - 0.026 - dy * 0.6, to], [F, y - 0.026 - dy * 0.6, from]]; B.of('shade').quad(...(side < 0 ? v : [v[1], v[0], v[3], v[2]]), { uv: dim }); } else B.of('shade').quad([1.15, y - 0.026, -4.19], [-1.15, y - 0.026, -4.19], [-1.15, y - 0.026 - dy * 0.6, -4.19], [1.15, y - 0.026 - dy * 0.6, -4.19], { uv: dim });   // the dark under each board
     if (side) { const x = side * (1.2 - depth / 2); box(B, 'paint', x, y - 0.025, (from + to) / 2, depth, 0.025, from - to, col); for (let z = from - step / 2, i = 0; z > to; z -= step, i++) { const [a, b, c] = loose(l, i, side); if (a > 0.035) put(x - side * b * 0.03, y, z + (c - 0.5) * step * 0.22, step, (side < 0 ? Math.PI / 2 : -Math.PI / 2) + (a - 0.5) * 0.22, l); } }
     else { const z = -4.2 + depth / 2; box(B, 'paint', 0, y - 0.025, z, 2.3, 0.025, depth, col); for (let x = -1.15 + step / 2, i = 0; x < 1.15; x += step, i++) { const [a, b, c] = loose(l, i, 0); if (a > 0.035) put(x + (c - 0.5) * step * 0.18, y, z + b * 0.03, step, (a - 0.5) * 0.2, l); } }
   }
@@ -37,8 +38,8 @@ export function sack(B, x, y, z, s, col, fill) {
   if (fill) heap(B, x, y + 0.47 * s, z, 0.26 * s, 0.18 * s, fill);
 }
 // a hanging piece of clothing or cloth seen from both sides: width, length, how much it widens below; full before the shop, plainer behind
-export function garment(B, x, y, z, yaw, w, len, col, { flare = 1.15, sleeves = true, pat = 0 } = {}) {
-  const b = B.of(pat ? 'print' : 'cloth'), c = Math.cos(yaw), s = Math.sin(yaw), o = at(z), ph = x * 7 + y * 3 + z * 5, near = z > -0.5, P = (k, h, f) => [x + k * c + f * s, y + h, z - k * s + f * c];
+export function garment(B, x, y, z, yaw, w, len, col, { flare = 1.15, sleeves = true, pat = 0, light, near = z > -0.5 } = {}) {
+  const b = B.of(pat ? 'print' : 'cloth'), c = Math.cos(yaw), s = Math.sin(yaw), o = light || at(z), ph = x * 7 + y * 3 + z * 5, P = (k, h, f) => [x + k * c + f * s, y + h, z - k * s + f * c];
   if (!sleeves) { b.sheet(near ? 12 : 6, near ? 6 : 3, (u, v) => { const f = 0.028 * Math.sin(u * 15 + ph) * (0.35 + v) + 0.012 * Math.sin(u * 34 + ph * 2 + v * 2); return { p: P((u - 0.5) * w * (0.86 + (flare - 0.86) * v), -v * len - 0.035 * Math.abs(Math.sin(u * 12.6 + ph)) * (1 - v), f), uv: pat ? cell(pat, u, v) : [u * w, v * len], ...o }; }, { col, flip: true }); return; }
   // body: sloping shoulders, a neck cut out, drawn in at the waist, folds that deepen downwards
   const half = (v) => w * 0.5 * (v < 0.06 ? 0.8 + v * 1.2 : v < 0.45 ? 0.87 - 0.13 * (v - 0.06) / 0.39 : 0.74 + (flare * 0.92 - 0.74) * ((v - 0.45) / 0.55) ** 0.9);

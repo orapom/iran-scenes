@@ -36,12 +36,15 @@ export function folk(ctx, shops, old, camera) {
   }
   if (old) still.push(...bathers(), ...travellers());
   const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 2, lod: { near: ctx.quality === 'low' ? 5 : 8, far: 26 } };
+  let tick = 0;
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
   return {
     groups: [A.group, B.group], A, B,
     update(t, dt, cam) {
-      const people = A.people; if (!ctx.STILL) for (let i = 0; i < people.length; i++) {
-        const p = people[i], w = W[i]; if (!w) continue; const ex = p.x - cam.x, ez = p.z - cam.z, near = Math.hypot(ex, ez); if (near < 1.1 && cam.y < 3) { const k = (1.1 - near) * Math.min(1, dt * 4) / Math.max(0.05, near); p.x += ex * k; p.z += ez * k; } const g = w.q.project(p.x, p.z);
+      const people = A.people; tick++; if (!ctx.STILL) for (let i = 0; i < people.length; i++) {
+        const p = people[i], w = W[i]; if (!w) continue;
+        if (i % 8 === tick % 8) { w.px = w.pz = 0; for (const L of [people, B.people]) for (const o2 of L) { const ax = p.x - o2.x, az = p.z - o2.z, a = ax * ax + az * az; if (o2 !== p && a < 0.5 && a > 1e-6) { const l = Math.sqrt(a); w.px += ax / l * (0.75 - l); w.pz += az / l * (0.75 - l); } } }   // nobody walks through another
+        if (w.px || w.pz) { const e = Math.min(1, dt * 2.2); p.x += w.px * e; p.z += w.pz * e; } const ex = p.x - cam.x, ez = p.z - cam.z, near = Math.hypot(ex, ez); if (near < 1.1 && cam.y < 3) { const k = (1.1 - near) * Math.min(1, dt * 4) / Math.max(0.05, near); p.x += ex * k; p.z += ez * k; } const g = w.q.project(p.x, p.z);
         if (g.s > w.q.len - 1.2) w.dir = -1; else if (g.s < 1.2) w.dir = 1;
         const d = w.q.dir(g.s), t0 = Math.abs(w.t) * w.dir, off = Math.max(-0.5, Math.min(0.5, (t0 - g.t) * 0.5)), dx = d[0] * w.dir - d[1] * off, dz = d[1] * w.dir + d[0] * off, want = Math.atan2(dx, dz); let e = want - p.rot; e = Math.atan2(Math.sin(e), Math.cos(e)); p.rot += Math.max(-1.6 * dt, Math.min(1.6 * dt, e));
       }

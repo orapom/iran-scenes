@@ -64,6 +64,9 @@ function* textures() {   // a yield after each sheet, so that the page goes on m
     else { const t = (a - b + 1) / 2, e = (a + b - 1) * 0.707; red = e < -0.02 + 0.15 * Math.pow(Math.abs(Math.sin(t * Math.PI * 3)), 0.6) * Math.sin(Math.PI * Math.min(1, t * 1.02)) && !(e < -0.5 && t > 0.4); }   // each tile parted corner to corner by three lobes
     let c = red ? (kind === 'petal' ? [146, 84, 84] : [160, 126, 127]) : [203, 195, 182]; c = mix3(c, [178, 164, 154], 0.1 + 0.42 * smooth(0.42, 0.66, wear)); const k = 0.9 + 0.1 * id - 0.06 * g, j = Math.min(a, b, 1 - a, 1 - b); if (j < 0.018) return [138, 128, 116, 0]; return [c[0] * k, c[1] * k, c[2] * k, 0.5 + 0.05 * g];
   }, kind === 'petal' ? 1.2 : 1.6, 1.2);
+  yield; T.ogee = draw((u, v, x, y) => {   // maroon and cream tiles in waving columns (com-kazerunhistoricalbazaar)
+    const c0 = u * 8, r0 = v * 8, a = c0 + 0.26 * Math.sin(r0 * 6.2832), k = (Math.floor(a + 8) + Math.floor(r0)) % 2, g = n256(x, y), s = f(n8, u, v), jn = Math.min(Math.abs((u * 4) % 1 - 0.5), Math.abs((v * 4) % 1 - 0.5)); let c = k ? [134, 88, 88] : [212, 205, 192]; c = mix3(c, [150, 138, 122], 0.28 * smooth(0.45, 0.75, s) + 0.1 * g); if (jn > 0.492) c = mix3(c, [96, 86, 76], 0.6); return [...c, jn > 0.492 ? 0 : 0.5 + 0.06 * g];
+  }, 1.8, 1.4);
   yield; T.petal = tile('petal'); yield; T.scallop = tile('scallop');
   yield; T.shutter = draw((u, v) => { const r = v * 16 - Math.floor(v * 16), h = Math.pow(Math.sin(r * Math.PI), 0.6), w = f(n8, u, v, 8, 5), g = f(n64, u, v * 0.2, 64, 2), k = 0.72 + 0.28 * h, rust = smooth(0.66, 0.8, w * 0.7 + g * 0.3); const c = mix3([222, 222, 216], [150, 112, 82], rust * 0.7); return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1.28, 2.4);
   yield; T.sheet = draw((u, v) => { const h = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 13), a = f(n8, u, v, 8, 5), s = f(n64, u, v * 0.12, 64, 3); let c = mix3([176, 180, 172], [196, 190, 170], a); c = mix3(c, [128, 98, 74], 0.75 * smooth(0.56, 0.74, a * 0.55 + s * 0.45)); const k = 0.82 + 0.18 * h; return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1, 3);
@@ -158,7 +161,7 @@ export function* matsBySteps(ctx) {
   const M = {
     white: std(T.white), lime: std(T.white, { roughness: 0.6 }, false, null, null, 'lime'), old: std(T.old, {}, false, 0.58, '0.845', 'wall'), crust: std(T.old, {}, false, 0.58, null, 'foot'), webWhite: std(T.white, { side: DoubleSide }, true), webOld: std(T.old, { side: DoubleSide }, true, 0.58, '0.865'),
     limed: std(T.white, {}, false, 0.9, null, 'wall'), paver: std(T.paver, { roughness: 0.6 }, false, null, null, 'floor'), poster: std({ map: posterSheet(), normalMap: null }, { roughness: 0.8 }), felt: std({ map: feltSheet(), normalMap: null }, { roughness: 1, side: DoubleSide, alphaTest: 0.5 }), print: std({ map: printSheet(), normalMap: null }, { roughness: 0.95, side: DoubleSide }),
-    terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), scallop: std(T.scallop, { roughness: 0.78 }, false, null, null, 'floor'),
+    terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), ogee: std(T.ogee, { roughness: 0.62 }), scallop: std(T.scallop, { roughness: 0.78 }, false, null, null, 'floor'),
     shutter: std(T.shutter, { roughness: 0.55, metalness: 0.25 }, false, null, null, 'foot'), pack: std({ map: packSheet(), normalMap: null }, { roughness: 0.8 }), sign: std(T.sign, { roughness: 0.5 }), sheet: std(T.sheet, { roughness: 0.6, metalness: 0.3, side: DoubleSide }), wood: std(T.wood, { roughness: 0.8 }), mat: std(T.mat, { side: DoubleSide, alphaTest: 0.5 }),
     stone: std(T.stone, {}, false, null, null, 'stone'), brick: std(T.brick), earth: lam(T.earth, {}, 0.33), asphalt: lam(T.asphalt), grass: lam(T.grass), house: lam(T.render, {}, 0.62), cloth: std(T.weave, { roughness: 0.95, side: DoubleSide }), metal: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.55, map: T.brush.map, normalMap: T.brush.normalMap, normalScale: new Vector2(0.5, 0.5) })), paint: patch(new MeshStandardMaterial({ map: T.used.map, vertexColors: true, roughness: 0.6 })), grain: std(T.grain, { roughness: 0.95 }),
     shade: new MeshBasicMaterial({ map: T.spot, transparent: true, depthWrite: false, blending: MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),   // the soft dark under things that stand on the ground
@@ -169,7 +172,7 @@ export function* matsBySteps(ctx) {
   for (const k of ['cloth', 'print', 'paint', 'pack', 'sign', 'shutter']) M[k].userData.dull = 0.24;
   M.sill = M.stone; M.lawn = M.grass; M.walk = M.paver; M.eye = new MeshBasicMaterial({ color: '#e9f0f2', side: DoubleSide });   // sill: stone that is walked on; eye: the glass in a dome
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
-  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'spill']) M[k].userData.noShadow = true;
+  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'ogee', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'spill']) M[k].userData.noShadow = true;
   const env = envOf(ctx.renderer); if (env) { M.metal.envMap = envOf(ctx.renderer, true); M.metal.metalness = 0.95; M.metal.roughness = 0.27; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
   cache.set(ctx.scene, M); return M;
 }

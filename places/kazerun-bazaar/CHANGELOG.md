@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: fifteenth pass, the white vault in use
+- **Changed:** the white vault of the main lane as `com-kazerunhistoricalbazaar` shows such a lane at work: the yellow board of welcome (its words read off the photo), dresses hung before the piers, wall clocks, blank boards, a stove pipe,
+  suitcases, a motorcycle, maroon and cream tiles in waving columns, most shops open; a soft dark under every shelf; daylight under the roofs less yellow; walkers no longer pass through one another or through those who stand.
+- **Reviewed by:** the builder; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** GPU best / median: white vault 4.5 / 6.6 and 5.2 / 9.1 ms, spice lane 5.7 / 7.5, opening view 5.3 / 6.5.
+- **Left:** people (shared library), rounder cars, the phone's opening view, seminary hall and prayer hall without photos, visible lamps at the mosque by night.
+
 ## 2026-12-23: fourteenth pass, the opening view and the street
 - **Changed:** the opening view from nearer the mouth, as `koj-3` and `ava-6` were taken; the closed shop and its broken pier right of the mouth stand forward at an angle (read off the photos, about 24 degrees), the pots, cartons and burners crowded
   before them; pack donkeys and camels in the 1920s, in the caravanserai's court, before the coffee-shop and by the coppersmiths' mouth, with straw and dung (their number and places inferred; the animals are those of the Bishapur scene);

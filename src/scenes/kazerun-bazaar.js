@@ -8,6 +8,7 @@ import { matsBySteps, LIGHT as light } from './kazerun-bazaar/mats.js';
 import { LANES, setEra, fronts, SQ, ROUND } from './kazerun-bazaar/layout.js';
 import { vaultLane, portal } from './kazerun-bazaar/vault.js';
 import { shedLane, boardLane, matLane } from './kazerun-bazaar/shed.js';
+import { vaultLife, lifeMat } from './kazerun-bazaar/vault-life.js';
 import { timberLane } from './kazerun-bazaar/timber.js';
 import { shop, laneFloor, laneLight, joints } from './kazerun-bazaar/shops.js';
 import { square, wares, mouth } from './kazerun-bazaar/square.js';
@@ -47,6 +48,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
       vaultLane(B, l, roof, { r, wires: !old });
       for (const [s, e] of [[0, -1], [q.len, 1]]) { const p = q.at(s, 0); if (['main-4', 'abafath-2'].includes(l.id) && e > 0 || l.id === 'east-1' && e < 0) continue; const h = l.w / 2 + 0.7, d = q.dir(s), a = [p[0] - d[1] * h * -e + d[0] * e * 0.02, p[1] + d[0] * h * -e + d[1] * e * 0.02], b = [p[0] + d[1] * h * -e + d[0] * e * 0.02, p[1] - d[0] * h * -e + d[1] * e * 0.02]; portal(B, b, a, roof, l.w, old ? 4.5 : 5.2, { sky: 0.55, th: 0.3 }); }
     } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else if (l.id === 'abafath') timberLane(B, l); else shedLane(B, l, { r });
+    if (!old && l.id === 'main-2') { lifeMat(M); vaultLife(B, l); }
     B.meshes(M, g); g.name = l.id; lanes.add(g); yield;
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
@@ -65,7 +67,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   sun.castShadow = true; sun.shadow.mapSize.set(SM, SM); Object.assign(sun.shadow.camera, { left: -RAD, right: RAD, top: RAD, bottom: -RAD, near: 20, far: 260 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; scene.add(sun, sun.target);
   const follow = (p) => { mid.set(p.x, 0, p.z); sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 140); aimed.copy(dir); renderer.shadowMap.needsUpdate = true; };
   GD.place(VIEW.pos); T.userData.place(VIEW.pos); follow(VIEW.pos);
-  const seen = new Vector3().copy(VIEW.pos), C = { skyDay: new Color('#cfdcf0'), gDay: new Color('#b5a68e'), skyN: new Color('#2a3b60'), gN: new Color('#2a2620'), haze: new Color('#b9c3cc'), sunDay: new Color('#fff1da'), sunLow: new Color('#ffb066'), moon: new Color('#a9bce0'), glow0: new Color('#77736a'), glow1: new Color('#fff0cf'), oil: new Color('#ffcb93'), tube: new Color('#ffeeda'), eye: new Color('#eef3f2'), bounce: new Color(0.62, 0.59, 0.53) };
+  const seen = new Vector3().copy(VIEW.pos), C = { skyDay: new Color('#cfdcf0'), gDay: new Color('#b5a68e'), skyN: new Color('#2a3b60'), gN: new Color('#2a2620'), haze: new Color('#b9c3cc'), sunDay: new Color('#fff1da'), sunLow: new Color('#ffb066'), moon: new Color('#a9bce0'), glow0: new Color('#77736a'), glow1: new Color('#fff0cf'), oil: new Color('#ffcb93'), tube: new Color('#ffeeda'), eye: new Color('#eef3f2'), bounce: new Color(0.62, 0.605, 0.575) };
   LIGHT.uLampCol.value.copy(old ? C.oil : C.tube);
   if (/[?&]debug=1/.test(location.search)) window.__kz = { t: tick, ms: Math.round(performance.now() - t0), open: open.length, shops: F.length, sun, root, people, M, LIGHT, info: renderer.info };
 
@@ -94,6 +96,6 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   };
 }
 // what is walked on in a group: its floor meshes
-const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt', 'sill', 'lawn', 'walk'].includes(m.name)) L.push(m); }); return L; };
+const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'ogee', 'earth', 'asphalt', 'sill', 'lawn', 'walk'].includes(m.name)) L.push(m); }); return L; };
 
 export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], shared: [], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build: steps };

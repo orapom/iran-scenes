@@ -16,7 +16,7 @@ export const meta = {
 };
 const SHUT = ['#c9ccc6', '#8f9b9f', '#b9b7a6', '#7f8d92', '#d8d6cc', '#a9b3ab'].map(hex), SIGN = ['#1f4e8c', '#b3282d', '#e9b52c', '#f0eee6', '#1d7a4a', '#2a2a2e'].map(hex), PLAS = ['#f3efe4', '#e8e2d2', '#dcd6c6', '#efe9dc', '#cfd8d6'].map(hex), SOIL = ['#cdbfa9', '#bfae97', '#c9b5a4', '#d6cbb8', '#b3a694'].map(hex);
 
-export const isOpen = (f) => f.depth > 0 && ((f.seed * 7919) % 100) / 100 < (f.lane === 'square' ? 0.72 : f.lane === 'main-2' ? 0.45 : f.lane.startsWith('east') ? 0.55 : 0.72);
+export const isOpen = (f) => f.depth > 0 && ((f.seed * 7919) % 100) / 100 < (f.lane === 'square' ? 0.72 : f.lane === 'main-2' ? 0.8 : f.lane.startsWith('east') ? 0.55 : 0.72);
 
 // sizes of one front by the roof over its lane
 export function dims(roof) {
@@ -77,8 +77,8 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
 // the floor of a lane, its tiles laid along it, a drain cover here and there
 const FLOOR = { vault: 'terrazzo', vaultOld: 'scallop', shed: 'paver', boards: 'petal' };
 export function laneFloor(B, lane, roof, old, light) {
-  const q = lane.path, L = q.len, hw = lane.w / 2 + 0.05, n = Math.ceil(L / 1.5), k = B.of(old ? 'earth' : lane.id === 'main-1' || lane.id === 'south' ? 'petal' : FLOOR[roof]);
-  for (let i = 0; i < n; i++) { const a = i * L / n, b = (i + 1) * L / n, A = q.at(a, -hw), C = q.at(a, hw), D = q.at(b, hw), E = q.at(b, -hw), la = light(a), lb = light(b); k.quad([A[0], 0, A[1]], [C[0], 0, C[1]], [D[0], 0, D[1]], [E[0], 0, E[1]], { uv: [[0, a], [hw * 2, a], [hw * 2, b], [0, b]], sky: [la, la, lb, lb], lamp: 0.55, col: !old && roof === 'vault' ? [1.32, 1.24, 1.06] : [1, 1, 1] }); }
+  const q = lane.path, L = q.len, hw = lane.w / 2 + 0.05, n = Math.ceil(L / 1.5), k = B.of(old ? 'earth' : lane.id === 'main-2' ? 'ogee' : lane.id === 'main-1' || lane.id === 'south' ? 'petal' : FLOOR[roof]);
+  for (let i = 0; i < n; i++) { const a = i * L / n, b = (i + 1) * L / n, A = q.at(a, -hw), C = q.at(a, hw), D = q.at(b, hw), E = q.at(b, -hw), la = light(a), lb = light(b); k.quad([A[0], 0, A[1]], [C[0], 0, C[1]], [D[0], 0, D[1]], [E[0], 0, E[1]], { uv: [[0, a], [hw * 2, a], [hw * 2, b], [0, b]], sky: [la, la, lb, lb], lamp: 0.55, col: !old && roof === 'vault' && lane.id !== 'main-2' ? [1.32, 1.24, 1.06] : [1, 1, 1] }); }
   if (!old) for (let s = 4; s < L - 1; s += 9) { const c = q.at(s, 0.1), d = q.dir(s); B.of('paint').box(c[0], 0.001, c[1], 0.62, 0.008, 0.62, { yaw: Math.atan2(d[0], d[1]), col: [0.12, 0.13, 0.13], sky: light(s), lamp: 0.4 }); }
 }
 // where one lane runs on into the next at an angle: the wall and the floor between their ends

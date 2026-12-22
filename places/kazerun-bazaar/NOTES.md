@@ -143,3 +143,7 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
   big faded picture boards on the roof, an ogee gate under an unfinished steel frame. Before the gates tables of herbs and fruit under parasols, a dense crowd, mostly women in black chadors; a queue of yellow taxis and white saloons at the kerb.
 - Monument (`com-shohada-square-of-kazerun-10`): three cream slabs seen round an open steel shaft, unequal in height, widening to a slanted shoulder, a half-round opening beside the inner edge; a ribbon about 1 m broad winds about two and a half
   times round them and ends in a flame above their tops. All sizes by eye against the lamp mast and the trees; a slab hidden behind the shaft cannot be ruled out.
+
+## The board under the white vault
+- `com-kazerunhistoricalbazaar` (16 Jun 2024) shows, under the crown of a white vaulted lane, a yellow board in a black frame reading «بازار مصلائی» in dark red and «خوش‌آمدید» in black (read off the photo). The lane is laid with
+  maroon and cream tiles in waving columns. The photo does not say which lane it is; it is taken here for the white vault of the main lane, INFERRED.

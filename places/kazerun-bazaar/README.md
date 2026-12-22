@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, fourteenth pass
+- **State:** built, fifteenth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -16,7 +16,7 @@ bazaar in two, probably in the 20th century (no date found).
 
 ## The viewpoint and why
 From the coppersmiths' square into the vaulted mouth of the main lane, looking north-west at eye height: the view of `koj-3` and `ava-6`,
-a little further back so that the wall's top and the sky show. The same camera serves both eras.
+a step further back so that the wall's top and a strip of sky show. The same camera serves both eras.
 
 ## How it is built
 | Part | File(s) | How |
@@ -54,6 +54,9 @@ a little further back so that the wall's top and the sky show. The same camera s
 | mosque of the 1920s | `town-mosque.js` | 1920s only, inferred, turned to the qibla |
 | where the three stand | `old-town.js` | inferred |
 | bath, inside and out | `bath.js` | 1920s only; the rows of domes from a written account, the rest inferred |
+| the white vault in use: yellow board, hung dresses, clocks, suitcases | `vault-life.js` | after `com-kazerunhistoricalbazaar`; that it shows this lane is inferred |
+| rough timber roof of one lane | `timber.js` | after `negah-4`; the lane is inferred |
+| pack donkeys and camels, 1920s | `pack-animals.js` | the Bishapur scene's animals; number and places inferred |
 | plastered wall with pointed openings | `arcade.js` | used by the three |
 | plain, mountains, outer town | `land.js`, `dem.js` | SRTM heights |
 | palms and bitter oranges | `trees.js` | code |
