@@ -39,28 +39,36 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | lanterns, north annex | `lanterns.js`, `annex.js` | instanced ironwork; the annex from two photos |
 | forecourt, garden, pool | `forecourt.js`, `garden-pool.js` | asphalt, paving, lawn, corner steps, north flight |
 | its materials | `stone.js` | one shader in metres with joints, stains and the night wash; no image files |
+| inside: loading, plan, light | `interior.js`, `rooms/plan.js`, `rooms/light.js`, `rooms/index-light.js` | the rooms are fetched within 24 m of the entrance; each lights its own surfaces from its lamps and windows |
+| vestibule, entrance hall, main stair | `rooms/vestibule.js`, `hall-shell.js`, `hall-ceiling.js`, `marble-column.js`, `stair-hall.js`, `joinery.js` | solved from photos (NOTES.md); walkable up to the first floor's gallery |
+| plaster relief | `rooms/relief.js` | coffers, roundels, bands drawn in canvas as one height map |
+| furniture and lamps | `rooms/furnish.js`, `pieces.js`, `rooms/props/*` | chandeliers, sconces, mirrors, seats, tables, piano, cabinets, bronzes, carpet, each a file |
 | bronze boots | `boots-statue.js` | a solid field meshed at build |
-| trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `foliage.js`), `lamp-post.js`, `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
+| trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
 | site map | `sitemap.js` | OpenStreetMap and the solved plan, four floors |
 | roads and paths | `paths.js` | ribbons on the ground, widths by class |
 | footprints | `footprints.js` | the 59 buildings not built yet, flat on their pads |
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the White Palace inside, floor by floor and room by room, the Green Palace, the other palaces, and the
+Next, in this order: the other rooms of the White Palace, floor by floor, the Green Palace, the other palaces, and the
 grounds last.
 
 ## Day and night
 At dusk the lanterns, the cast-iron lamps and a warm floodlight from below come on, the loggia and porch brightest, the
 windows dark, as in an old dusk photo (white-palace-051) and three stills of night concerts (night-003 to 005, their
-coloured stage light left out). Visitors are there by day only.
+coloured stage light left out). Visitors are there by day only. Inside, the lamps burn day and night, as the photos show
+them; by day the entrance and the stair's window add their light.
 
 ## Eras
 `today` only. The state shown is the one before the blast of 17 March 2026, which most photos show; the photos of the
 damage are kept because they show how walls and ceilings are made.
 
 ## Known gaps
-- The White Palace cannot be entered yet; behind the glass there are only drawn curtains.
+- Of the White Palace's inside, the vestibule, the entrance hall and the main stair are built; the doors to every other room are
+  closed. Hall and stair are solved to ~0.1-0.3 m; the vestibule's width and height and the stair window's size are estimates.
+- In the hall the group of three portrait busts is left out, the small bronzes are simplified, the museum's ropes and boards are
+  not shown; the tapestry over the stair carries a carpet pattern instead of its own flowers.
 - Its west side is known from one slanting photo: two windows a floor at each end are set, the recess between is plain.
   The walled court west of it is known only from above and is not built.
 - No measured drawing of any palace was found; sizes come from solved photos (about ±2 % between photos, scale from OpenStreetMap).
@@ -72,7 +80,8 @@ damage are kept because they show how walls and ceilings are made.
 ## Frame time
 2560 × 1600, median of 24 frames, 22 Dec 2026, on a machine very busy with other work (load average 70-100): opening view
 7.2-7.6 ms by day, ~7.6 by night; garden front 7.2-9, porch 5.9-7.3, from the air 5.7-6.8, in the wood 5.7-7.3; phone 4-5.
-Start-up 0.7-1.1 s, the scene's own build 0.33 s calm, 0.55 busy. The palace costs ~1 ms, the trees ~2.5. Over the 6 ms aim: measure
+Pass 3, same kind of load (95-125): opening view 7.2 ms at best, 8.6 median by day; 9.2 and 11.8 by night; inside the hall 5.3-8.9 by day and
+6.1-15.7 by night; stair 4.1-8.4; loading the rooms takes ~0.3-0.4 s once, on approach. Start-up 0.7-1.5 s, the scene's own build 0.33 s calm, 0.55 busy. The palace costs ~1 ms, the trees ~2.5. Over the 6 ms aim: measure
 on a quiet machine first; if it stays, thin the far trees.
 
 ## History of the place

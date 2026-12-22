@@ -19,6 +19,7 @@ import { BOUNDARY } from './saadabad-palace/layout.js';
 import { dirOf } from './saadabad-palace/frame.js';
 import { U as PALACE } from './saadabad-palace/white-palace/stone.js';
 import { FLOOR_Y, toSite as palaceXZ } from './saadabad-palace/white-palace/plan.js';
+import { BOUNDS as INSIDE } from './saadabad-palace/white-palace/interior.js';
 import { lampsOn } from '../lib/sky.js';
 import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
@@ -110,16 +111,22 @@ function build(ctx) {
   const cpos = new Vector3(...CAM.pos), clook = new Vector3(...CAM.look);
   const skyDome = scene.children.find((o) => o.isMesh && o.renderOrder === -10);
   const vm = new Vector3(); let free = null;   // free: a debug camera in the palace's frame [x, y, z, lookx, looky, lookz, fov]
+  // the eye as it was last drawn: the engine sets its camera back to the set view before every update, and explore mode (or the
+  // debug camera) moves it afterwards, so the levels of detail, the shadows and the rooms follow this one instead
+  const seen = camera.clone(); seen.position.copy(cpos); seen.lookAt(clook); const was = scene.onBeforeRender;
+  scene.onBeforeRender = (r, sc, c, ...a) => { was?.call(scene, r, sc, c, ...a); if (c === camera) { seen.position.copy(c.position); seen.quaternion.copy(c.quaternion); seen.updateMatrixWorld(); } };
+  const PARK = ['wood', 'spruce', 'terrain', 'paths', 'footprints', 'water', 'visitors', 'lamp-post', 'boots-statue', 'wp-pool']; let indoors = false;   // left undrawn while the walker is inside and cannot see out
   function update(t, dt, cam) {
-    for (const u of hooks) if (u.update?.(t, dt, cam)) renderer.shadowMap.needsUpdate = true;   // true: something that throws a shadow has changed
-    if (free) { const [x, y, z, a, b, c, f] = free, e = palaceXZ(x, z), l = palaceXZ(a, c); cam.position.set(e[0], y + FLOOR_Y, e[1]); cam.lookAt(l[0], b + FLOOR_Y, l[1]); if (f) { cam.fov = f; cam.updateProjectionMatrix(); } if (skyDome) skyDome.position.copy(cam.position); moveShadow(cam); return; }
-    moveShadow(cam);
+    moveShadow(seen);
+    const shut = !!P['wp-interior']?.userData.shut(seen); if (shut !== indoors) { indoors = shut; for (const id of PARK) if (P[id]) P[id].visible = !shut; if (!shut) renderer.shadowMap.needsUpdate = true; }
+    for (const u of hooks) if (u.update?.(t, dt, seen)) renderer.shadowMap.needsUpdate = true;   // true: something that throws a shadow has changed
+    if (free) { const [x, y, z, a, b, c, f] = free, e = palaceXZ(x, z), l = palaceXZ(a, c); cam.position.set(e[0], y + FLOOR_Y, e[1]); cam.lookAt(l[0], b + FLOOR_Y, l[1]); if (f) { cam.fov = f; cam.updateProjectionMatrix(); } if (skyDome) skyDome.position.copy(cam.position); return; }
     if (cam.aspect < 0.8) { cam.position.set(...PHONE.pos); cam.lookAt(vm.set(...PHONE.look)); if (skyDome) skyDome.position.copy(cam.position); }
   }
 
   const ms = Math.round(performance.now() - t0);
   if (DEBUG) {
-    window.__sad = { free: (c) => { free = c; }, times, ms, scene, renderer, parts: P, sun, groundY,
+    window.__sad = { ready: () => P['wp-interior']?.userData.load(), free: (c) => { free = c; }, times, ms, scene, renderer, parts: P, sun, groundY,
       boxes: async () => { const { Box3 } = await import('three'); const o = {}; for (const id of want) { const b = new Box3().setFromObject(P[id]); o[id] = { centre: b.getCenter(new Vector3()).toArray().map(Math.round), size: b.getSize(new Vector3()).toArray().map(Math.round) }; } return o; },
       tris: () => renderer.info.render.triangles, calls: () => renderer.info.render.calls };
     console.log('saadabad-palace build', ms, 'ms', times);
@@ -138,8 +145,13 @@ function build(ctx) {
       bounds: BOUNDARY.map(([x, z]) => [x, z]),
       ground: [terrainNear, P.footprints, ...want.flatMap((id) => P[id]?.userData.ground || [])].filter(Boolean),
       solids: () => [P['wp-walls'], P['wp-basement'], P['wp-porch'], P['wp-loggia'], P['wp-door'], P['wp-annex'], ...want.flatMap((id) => P[id]?.userData.solids || [])].filter(Boolean),
-      posts: P.wood?.userData.posts || [],
+      posts: want.flatMap((id) => P[id]?.userData.posts || []),
       eye: EYE, step: 0.5, head: 2.0, cell: 0.35,
+      // inside the White Palace: the ground floor with the main stair, and the first floor's gallery
+      levels: P['wp-interior'] ? [
+        { id: 'in', bounds: INSIDE, cell: 0.08, ground: () => [P['wp-interior'].userData.walk().floor, ...(P['wp-porch']?.userData.ground || [])], solids: () => [P['wp-interior'].userData.walk().walls], posts: [] },
+        { id: 'f1', bounds: INSIDE, cell: 0.08, ground: () => [P['wp-interior'].userData.walk().upper], solids: () => [P['wp-interior'].userData.walk().wallsUp], posts: [] },
+      ] : [],
       fly: { maxY: 320, up: 30 },
       debug: DEBUG,
     },

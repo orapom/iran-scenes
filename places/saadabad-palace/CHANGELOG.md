@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, into the White Palace: vestibule, entrance hall, main stair
+- **Added:** the middle of the ground floor, inside, walkable from the porch's open doors: the vestibule; the entrance hall with its four
+  onyx columns, plaster ceiling (coffers, roundels, long panels, medallion beams), painted doors and pilasters, two column alcoves,
+  marble floor, Kashan carpet, chandelier, sconces, eight mirrors, seats, tables, piano, cabinets, bronzes; the main stair with its return
+  flights, balustrade and the gallery at the first floor. Every room is lit by its own lamps and windows, day and night. The rooms
+  load when the visitor is near; the park is left undrawn while it cannot be seen. The site map shows them and leads into them.
+- **Fixed from the review of 05:50:** the piers' pilasters and the wing strips are real relief; the wall's joints and streaks fade with distance;
+  the great spruce at the right of the opening view, conifers and a grass bank behind the corner; darker boots; soft lamp halos
+  with pools of light. The ground north-west of the palace rises gently instead of in a 13 m step. In explore mode the trees' detail and the
+  shadows now follow the walker (they followed the opening view's camera).
+- **Reviewed by:** Codex: unavailable. Own check beside white-palace-058, 085, 092, 148, 167, 208, 212, 264.
+- **Left:** every other room of the palace (their doors are closed); the portrait busts (left out on purpose); a true tapestry on the
+  stair; finer bronzes; the stair window's size and the west side's outside, which no photo shows.
+
 ## 2026-12-22: pass 2, the White Palace outside
 - **Added:** the White Palace, outside, all sides, at true scale: plan and heights measured anew from six solved photos;
   stone walls with their strips and grooves, basement, 52 windows, the three arched windows, iron rails, eave, green roof

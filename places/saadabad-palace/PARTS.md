@@ -7,8 +7,8 @@ the loading scheme are in its `PLAN.md`; sizes and their grades are in `NOTES.md
   image can count for several parts. 1110 images in all.
 - **Drawings**: no measured plan or elevation of the palaces was found; "OSM outline" is only a roof outline.
 - **Tool** is provisional; the orchestrator confirms it before pass 2. MaterialCraft rows need the orchestrator.
-- **State**: – not started; else what stands, and what is still open. White Palace outside and the boots: pass 2.
-- First plantings in `grounds/`: `wood.js` (planes and conifers, density only), `lamp-post.js` (6 posts by the palace), `visitors.js`.
+- **State**: – not started; else what stands, and what is still open. White Palace outside and the boots: pass 2; its vestibule, entrance hall and main stair: pass 3.
+- First plantings in `grounds/`: `spruce.js` (the great spruce of 167), `wood.js` (planes and conifers, density only), `lamp-post.js` (6 posts by the palace), `visitors.js`.
 - Rooms no photo shows stay behind closed doors; nothing is invented.
 
 ## 1. White Palace, outside (کاخ سفید، کاخ ملت)
@@ -35,6 +35,7 @@ the loading scheme are in its `PLAN.md`; sizes and their grades are in `NOTES.md
 | `white-palace/annex.js` | ساختمان کوتاه شمالی / north annex with its canopy | ~10.9 × 5.4 m | 2 | none | code | built; plan ±1 m |
 | `white-palace/forecourt.js`, `levels.js` | محوطه / forecourt, paving, corner steps, north flight, lawn | 90 × 84 m | 20 | satellite | code | built |
 | `white-palace/garden-pool.js` | حوض گرد / round garden pool | ~6.5 m | 4 | satellite | code | built |
+| `white-palace/interior.js`, `rooms/plan.js`, `rooms/light.js`, `rooms/relief.js` | درون کاخ: بارگذاری، نقشه، نور / inside: loading, plan, light, relief patterns | – | 34 | solved from photos | code | built |
 | – | حیاط و دیوار غربی / west court and its wall | ~13 m deep | 0 | satellite | not built: seen only from above | – |
 
 ## 2. White Palace, inside
@@ -43,9 +44,9 @@ Every room: walls, ceiling, floor, openings, chimneypiece, lights, furniture, ca
 
 | Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
 |---|---|---|---|---|---|---|
-| `white-palace/rooms/hall-ground.js` | سرسرای اول / entrance hall | h 6 m, carpet 51 m² | 23 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
-| `white-palace/rooms/vestibule.js` | پیش‌ورودی / vestibule | – | 4 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
-| `white-palace/rooms/stair-hall.js` | پلکان اصلی / main stair | – | 13 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/hall-shell.js`, `hall-ceiling.js`, `joinery.js`, `props/*`, `pieces.js` | سرسرای اول / entrance hall | 16.8 x 16.8 x 6 m; two alcoves 7.9 x 5 m | 23 | none | code: one light shader a room, relief drawn in canvas | built and checked (092, 058, 212, 085); the group of three portrait busts is left out, the bronzes are simplified, ropes and boards left out; the alcoves' side doors partly read from video |
+| `white-palace/rooms/vestibule.js` | پیش‌ورودی / vestibule | 4.9 x 6.2 x 5.3 m | 4 | none | code: one light shader a room, relief drawn in canvas | built and checked (208, 205); width and height ±0.4 m |
+| `white-palace/rooms/stair-hall.js` | پلکان اصلی / main stair | 23 + 17 risers of 0.165 m; 9.8 x 8 x 13.4 m | 13 | none | code: one light shader a room, relief drawn in canvas | built and checked (148, 092, 058); window size and ceiling height are estimates; a carpet pattern stands in for the tapestry |
 | `white-palace/rooms/waiting-great.js` | تالار انتظار بزرگ / great waiting hall | carpet 98 m² | 13 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
 | `white-palace/rooms/reception-small.js` | تالار پذیرایی کوچک / small reception hall | carpet 86 m² | 18 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
 | `white-palace/rooms/office.js` | دفتر کار / the Shah's office | carpet 74 m² | 19 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
@@ -61,8 +62,8 @@ Every room: walls, ceiling, floor, openings, chimneypiece, lights, furniture, ca
 | `white-palace/rooms/baths.js` | حمام و رختکن / bathrooms, dressing rooms | – | 0 | none | none until seen: closed doors | – |
 | `white-palace/rooms/corridors.js` | راهروها / corridors, lift, winding stair | – | 7 | none | code | – |
 | `white-palace/rooms/nations-art.js` | موزهٔ هنر ملل / museum in the basement | – | 3 | none | code; exhibits Blender | – |
-| `white-palace/chandelier-*.js` | لوسترها / chandeliers: crystal (108 arms), bronze ring, painted metal | – | 50 | none | Blender: organic arms and drops, 3 LODs | – |
-| `white-palace/column-marble.js` | ستون مرمر / marble columns of both halls | ~5-6 m | 22 | none | sculta; MaterialCraft marble | – |
+| `white-palace/chandelier-*.js` | لوسترها / chandeliers: crystal (108 arms), bronze ring, painted metal | – | 50 | none | Blender: organic arms and drops, 3 LODs | the entrance hall's, the stair's and the small ones built in code (`rooms/props/chandelier.js`); the others not yet |
+| `white-palace/rooms/marble-column.js` | ستون مرمر / marble columns of both halls | 0.86 x 5.66 m | 22 | none | code: one light shader a room, relief drawn in canvas | the entrance hall's built; the upper hall's not yet |
 | `white-palace/paintings.js` | نقاشی‌های شاهنامه / four lantern canvases | 7 × 2.80 m | 12 | none | code: painted in canvas 2D from looking | – |
 
 ## 3. Forecourt

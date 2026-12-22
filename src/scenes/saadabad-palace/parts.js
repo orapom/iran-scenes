@@ -12,6 +12,7 @@ import * as boots from './boots-statue.js';
 import * as lamps from './grounds/lamp-post.js';
 import * as visitors from './grounds/visitors.js';
 import * as wood from './grounds/wood.js';
+import * as spruce from './grounds/spruce.js';
 import * as wpWalls from './white-palace/walls.js';
 import * as wpWindow from './white-palace/window.js';
 import * as wpArchedWindow from './white-palace/arched-window.js';
@@ -25,6 +26,7 @@ import * as wpLoggia from './white-palace/loggia.js';
 import * as wpStair from './white-palace/stair.js';
 import * as wpLanterns from './white-palace/lanterns.js';
 import * as wpAnnex from './white-palace/annex.js';
+import * as wpInterior from './white-palace/interior.js';
 import * as wpForecourt from './white-palace/forecourt.js';
 import * as wpGardenPool from './white-palace/garden-pool.js';
 
@@ -54,6 +56,7 @@ const WHITE_PALACE = [
   row(wpStair, { centre: [7, -1, 9], size: [63, 6, 65] }, ['wp-forecourt'], { about: { fa: 'پلکان ورودی با ۲۸ پله و پلکان باغ با ۲۴ پله، با دیوارهای کناری.', en: 'The entrance stair of 28 risers and the garden stair of 24, with their cheek walls.' } }),
   row(wpLanterns, { centre: [3, 9, 6], size: [43, 12, 42] }, ['wp-walls'], { about: { fa: 'فانوس‌های آهنی دیواری و آویز.', en: 'The wrought-iron wall and hanging lanterns.' } }),
   row(wpAnnex, { centre: [10, 3, -29], size: [14, 14, 10] }, ['wp-walls'], { about: { fa: 'ساختمان کوتاه ضلع شمالی با سایه‌بان فلزی.', en: 'The low block on the north side with its steel canopy.' } }),
+  row(wpInterior, { centre: [-3, 7, -5], size: [40, 14, 36] }, ['wp-walls'], { about: { fa: 'درون کاخ سفید: پیش‌ورودی، سرسرای اول با دو ایوانچهٔ ستون‌دار و پلکان اصلی، با اثاث و چراغ‌هایشان؛ نزدیک که شوید بار می‌شود.', en: 'Inside the White Palace: the vestibule, the entrance hall with its two column alcoves and the main stair, furnished and lit; it loads as you come near.' } }),
   row(wpForecourt, { centre: [8, -1, 8], size: [114, 7, 110] }, [], { about: { fa: 'آسفالت جلوی کاخ، سنگ‌فرش پای پله‌ها و چمن باغ.', en: 'The asphalt forecourt, the paving at the foot of the stairs and the garden\'s lawn.' } }),
   row(wpGardenPool, { centre: [-16, -2, 37], size: [8, 1, 8] }, ['wp-forecourt'], { about: { fa: 'حوض گرد آبی جلوی ایوان باغ.', en: 'The round blue pool before the garden loggia.' } }),
 ];
@@ -75,6 +78,7 @@ export const PARTS = [
   row(boots, { centre: [24, -2, 20], size: [2, 3, 2] }, ['wp-forecourt'], { about: { fa: 'چکمه‌های برنزی کنار پلکان ورودی، بازماندهٔ تندیسی بزرگ.', en: 'The bronze boots by the entrance stair, all that is left of a great statue.' } }),
   row(lamps, { centre: [11, -1, 18], size: [81, 5, 85] }, ['wp-forecourt'], { about: { fa: 'چراغ‌های چدنی کنار کاخ سفید.', en: 'The cast-iron lamps by the White Palace.' } }),
   row(visitors, { centre: [13, 0, 18], size: [71, 6, 44] }, ['wp-forecourt'], { about: { fa: 'بازدیدکنندگان روز، از کتابخانهٔ مردم.', en: 'The day visitors, from the people library.' } }),
+  row(spruce, { centre: [44, 5, 19], size: [10, 17, 10] }, ['wp-forecourt'], { about: { fa: 'کاج نوئل بزرگ جنوب‌شرقی محوطه، که شاخه‌هایش به قاب عکس می‌آید.', en: 'The great spruce south-east of the forecourt, whose branches hang into the photo.' } }),
   row(wood, { centre: [30, 60, -300], size: [930, 170, 1190] }, ['terrain'], { about: { fa: 'درختان چنار و سوزنی‌برگ باغ، کاشت نخست: تراکم از تصویر ماهواره‌ای.', en: 'The plane trees and conifers of the park, a first planting: the density from the satellite.' } }),
 ];
 export const SOURCES = [PLAN, NOTES];

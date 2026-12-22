@@ -37,14 +37,14 @@ function boot(k) {
     for (let q = 0; q < 8; q++) for (const b of [1, 2, 4]) if (!(q & b) && (v[q] < 0) !== (v[q | b] < 0)) { const t = v[q] / (v[q] - v[q | b]); x += (q & 1) + (b === 1 ? t : 0); y += ((q >> 1) & 1) + (b === 2 ? t : 0); z += (q >> 2) + (b === 4 ? t : 0); c++; }
     const p = [X0 + (i + x / c) * h, Y0 + (j + y / c) * h, Z0 + (l + z / c) * h], G = g(...p), L = Math.hypot(...G) || 1; vid[id(i, j, l)] = P.length / 3; P.push(...p); N.push(G[0] / L, G[1] / L, G[2] / L);
     // polish: the toes and insteps rubbed to gold, edges a little; the rest nearly black with greenish runs
-    const rub = Math.min(1, Math.max(0, (p[0] - 0.02) * 2.4) * Math.max(0, 1 - Math.max(0, p[1] - 0.3) * 5)) * (0.55 + 0.6 * n(p[0] * 22, p[2] * 22 + p[1] * 9)), w = 0.7 + 0.5 * n(Math.atan2(p[2], p[0]) * 9 + 4, p[1] * 2.2), a = [0.085 * w, 0.078 * w, 0.066 * w], b = [0.27, 0.205, 0.11]; C.push(...a.map((s, q) => s + (b[q] - s) * Math.min(1, rub)));
+    const rub = Math.min(1, Math.max(0, (p[0] - 0.02) * 2.4) * Math.max(0, 1 - Math.max(0, p[1] - 0.3) * 5)) * (0.3 + 0.55 * n(p[0] * 22, p[2] * 22 + p[1] * 9)), w = 0.7 + 0.5 * n(Math.atan2(p[2], p[0]) * 9 + 4, p[1] * 2.2), a = [0.030 * w, 0.031 * w, 0.030 * w], b = [0.21, 0.155, 0.075]; C.push(...a.map((s, q) => s + (b[q] - s) * Math.min(1, rub)));
   }
   for (let l = 1; l < nz - 1; l++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const a = V[id(i, j, l)] < 0;
     for (const [e, q] of [[id(i + 1, j, l), [[0, 0, 0], [0, -1, 0], [0, -1, -1], [0, 0, -1]]], [id(i, j + 1, l), [[0, 0, 0], [0, 0, -1], [-1, 0, -1], [-1, 0, 0]]], [id(i, j, l + 1), [[0, 0, 0], [-1, 0, 0], [-1, -1, 0], [0, -1, 0]]]]) { if ((V[e] < 0) === a) continue; const f = q.map(([u, v, w]) => vid[id(i + u, j + v, l + w)]); if (f.some((s) => s < 0)) continue; if (a) I.push(f[0], f[1], f[2], f[0], f[2], f[3]); else I.push(f[0], f[2], f[1], f[0], f[3], f[2]); } }
   const G = new BufferGeometry(); G.setAttribute('position', new Float32BufferAttribute(P, 3)); G.setAttribute('normal', new Float32BufferAttribute(N, 3)); G.setAttribute('color', new Float32BufferAttribute(C, 3)); G.setIndex(I); return G;
 }
 export function build() {
-  const g = placed('boots-statue'), s = new Group(), m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.3, side: 2 });
+  const g = placed('boots-statue'), s = new Group(), m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.12, side: 2 });
   for (const [k, z, turn] of [[0.3, -0.38, 0.3], [2.1, 0.38, -0.55]]) { const b = new Mesh(boot(k), m); b.position.set(0, 0, z); b.rotation.y = turn; b.castShadow = b.receiveShadow = true; b.name = `boot-${k}`; s.add(b); }
   s.position.set(BOOTS.x, G_EAST + 0.02, BOOTS.z); s.rotation.y = -BOOTS.face; g.add(s); g.userData.solids = [s];
   g.userData.applyColors = () => { m.emissive.copy(U.uFlood.value).multiplyScalar(0.012 * U.uNight.value); };   // the front's floodlight on the bronze

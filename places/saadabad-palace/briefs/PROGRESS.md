@@ -53,3 +53,27 @@ DONE
 - 05:23 DuckDuckGo answers again: 12 new images, 5 kept (white-palace-261..265). 264 shows the NORTH side for the first time (window row on both floors, ground almost at floor level, annex under a steel canopy). My fetch overwrote ten video stills (237-248) because the tool numbered by count; re-cut the same frames from the videos in .work, tool fixed.
 - 05:38 White Palace exterior built from the solved plan: src/scenes/saadabad-palace/white-palace/ (walls, basement, windows, arched windows, rails, eave, roof with lantern, porch, loggia with 12 columns, doors, both stairs, lanterns, north annex, forecourt, garden pool, night wash), ground re-levelled round it (levels.js), a first planting of the park (grounds/wood.js, two LODs). First frames beside 167, 166, 161: outlines agree. Decision: the sky's `exact` places (the view looks NNW; a sun turned into the frame would light the entrance from behind all day).
 - 05:49 checked: day, dusk, night, desktop, phone, DPR 1; console clean; walked with the keys from the drive up all 28 risers into the porch, up the garden stair into the loggia, up the north flight; map opens (89 areas, check() finds nothing). Frame 7.2-7.6 ms at load average 70-100 (whole palace ~1 ms, trees ~2.5). Boots, lamps, visitors, first planting added because the solved opening view shows them. MaterialCraft tools not in this session: stone made in code.
+- 05:51 PUBLISHED c78456b; the live page opens and draws the same frame, console clean. Test server stopped, test worktree removed.
+
+## What still differs from the photos (white-palace-167, 166)
+1. The stone is cleaner and evener than the real one: less rain staining under the eave and on the cheek walls.
+2. The boots are smoother: the diagonal folds of the breeches and the foot plates are weak; toes a little too even.
+3. The great spruce at the right of 167 is left out of the opening frame (it hid the front); planes stand there instead.
+4. The bank behind the north-east corner is still steeper than in 131; the ground there is eased elevation data.
+5. The rails' scrolls and the lamps' feet are simplified.
+
+## For the orchestrator
+- `sky: { exact: true }` breaks the "sun and moon in the frame" rule on purpose: this view looks NNW (README). Say so if the rule must win.
+- Frame time ~7.5 ms at load average 70-100: over the 6 ms aim, under the 10 ms limit. Needs a measurement on a quiet machine.
+- `grounds/plane-tree.js`, `conifer.js`, `foliage.js` are ready to become a shared tree library.
+- MaterialCraft tools were not in this session; the palace's stone is a shader in code. No Codex review yet: run one before pass 3.
+- Next: the White Palace inside. The outer doors, window openings and the porch and loggia walls already have their true openings; the
+  room plans must be solved first from the 360-degree panoramas (white-palace-033, 036, 127, 148, 151, 154-157).
+PASS 2 DONE
+
+# Pass 3
+- 05:52 started (no earlier pass 3 work in this log; Codex: unavailable). Read the notes; the review of 05:50 goes first.
+- 05:59 review fixes: pier pilasters and wing strips as real relief, joints and streaks faded at a distance, boots near-black with worn toes (gold kept faint: boots-statue-002, 003 show it), the great spruce at the frame's right and a conifer group with a grass bank behind the corner, soft lamp halos with light pools; north side looked at from the photo's distance.
+- 06:14 plan of the entrance hall solved: 092, 058, 212, 253 in one bundle (3-7 px rms, 253 worse), scale from the panel's 6 m ceiling; the stair from the 270-degree panorama 148 (14-16 balusters fit a 0.32 m tread to 1 cm); video frames (ppz7t22 1:06, 1:52, 10:26-10:30; h39e16n 0:58-1:45; p059tlo 47:06) settle what stands where. The hall is a square of ~16.8 m with four free columns and coffers 4 x 4; stair west, vestibule east, a column alcove north and south. NOTES pass 1 said "4 columns in antis pairs": wrong, there are four free ones and two in each alcove.
+- 06:32 first rooms stand and match 092 closely at the first try: vestibule, entrance hall, alcoves, ceiling, columns, main stair, furniture (all code, in white-palace/rooms/, loaded on approach; 480k triangles, 5-10 ms inside under load). Found and fixed a pass 2 fault: in explore mode the trees' detail, the shadows and now the rooms followed the set view's camera, not the walker. Next: tone, marble, carpet, seats, lamps' glow.
+- 06:51 checked: hall beside 092 and 058, south alcove beside 212, stair beside 148, corner beside 085; day, night, desktop, phone, DPR 1; no page errors. Walked with the keys from the forecourt through the doors, the hall, the north alcove, up the lower flight, the landing, the north flight, the gallery and down the south flight (floors 'g', 'in', 'f1' join). Map: check() finds nothing, all six inner areas jump to their floor. Frames (load average ~95-125): hall 5.3-8.9 ms day, stair 4.1-6.1, opening view 7.2 best, 8.6 median. Nine stills added to refs (266-274). README, PARTS, NOTES, PLAN, CHANGELOG, sitemap updated.

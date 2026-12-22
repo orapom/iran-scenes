@@ -22,7 +22,7 @@ export const meta = {
 };
 
 const C = {
-  park: new Color(0x6a6f4c), litter: new Color(0x80705a), lawn: new Color(0x66723f), city: new Color(0x9b958a),
+  park: new Color(0x6a6f4c), litter: new Color(0x80705a), lawn: new Color(0x5f7434), city: new Color(0x9b958a),
   slope: new Color(0xa08c6c), rock: new Color(0x8a8378), snow: new Color(0xeef0f2), pad: new Color(0x8d8678), bed: new Color(0x6d675a),
 };
 const tmp = new Color();
@@ -31,6 +31,7 @@ function colourAt(x, z, y, slope, inPark, parkEdge) {
   if (inPark) {
     tmp.copy(C.park).lerp(C.litter, 0.35 + 0.3 * Math.sin(x * 0.031 + z * 0.017) * Math.sin(z * 0.023 - x * 0.011));
     const [u, v] = toLocal(x, z), l = Math.max(0, 1 - Math.max(0, Math.abs(u + 6 + (v - 50) * 0.12) - 15) / 5) * (v > 44 && v < 135 ? 1 : 0); if (l) tmp.lerp(C.lawn, 0.9 * l);   // the lawn below the White Palace's garden
+    const n = Math.min(1, Math.max(0, (-32 - v) / 4)) * Math.min(1, Math.max(0, (v + 125) / 40)) * Math.min(1, Math.max(0, (u + 70) / 20)) * Math.min(1, Math.max(0, (95 - u) / 25)); if (n) tmp.lerp(C.lawn, 0.92 * n);   // the grass bank north-east of the palace (131, 167)
     const p = padAt(x, z); if (p && p.w > 0.5) tmp.lerp(C.pad, 0.6);
     const r = riverDist(x, z); if (r < 3) tmp.lerp(C.bed, 1 - r / 3);
   } else {

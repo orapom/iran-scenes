@@ -33,6 +33,8 @@ export function capGround(X, Z, h) {
   const s = sm(AREA.z1 - 1, AREA.z1 + 6, z) * (1 - sm(110, 140, z)) * sm(-60, -35, x) * (1 - sm(50, 75, x)), e = sm(AREA.x1 - 1, AREA.x1 + 6, x) * (1 - sm(95, 125, x)) * sm(-45, -25, z) * (1 - sm(50, 75, z));
   // north-east of the stair a low grass bank climbs gently along the drive (131, 167), not the data's 10 m of tree tops
   const b = (1 - sm(AREA.z0 - 6, AREA.z0 + 1, z)) * sm(-150, -115, z) * sm(8, 24, x) * (1 - sm(80, 110, x)), cb = FLOOR_Y + G_EAST + 0.11 * Math.max(0, AREA.z0 + 4 - z); if (b > 0 && h > cb) h = mix(h, cb, b);
+  // north-west of it the lawn rises just as gently from the ground floor's level (264), where the data climbs 13 m in 20
+  const nw = (1 - sm(AREA.z0 - 6, AREA.z0 + 1, z)) * sm(-150, -115, z) * sm(-85, -50, x) * (1 - sm(8, 24, x)), cn = FLOOR_Y + NORTH + 0.09 * Math.max(0, AREA.z0 + 4 - z); if (nw > 0 && h > cn) h = mix(h, cn, nw);
   const cs = FLOOR_Y + G_GARDEN - 0.028 * Math.max(0, z - 52), ce = FLOOR_Y + G_EAST - 0.012 * (x - AREA.x1);
   if (s > 0 && h > cs) h = mix(h, cs, s); if (e > 0 && h > ce) h = mix(h, ce, e); return h;
 }

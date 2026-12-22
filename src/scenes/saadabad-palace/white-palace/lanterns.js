@@ -1,10 +1,9 @@
 // The palace's wrought-iron lanterns: four-sided, tapering glass boxes under a small roof with scrolls below. On crook
 // brackets on the porch's two middle piers and beside the garden loggia, on long rods in the porch and both loggia
 // floors, and small ones on the back walls (white-palace-117, 166, 168, 206, 245). Lit from dusk.
-import { InstancedMesh, Matrix4, Sprite, SpriteMaterial, AdditiveBlending } from 'three';
+import { InstancedMesh, Matrix4, Sprite, SpriteMaterial, AdditiveBlending, DataTexture, LinearFilter } from 'three';
 import { Soup } from './geo.js';
 import { materials, U } from './stone.js';
-import { glowTexture } from '../../../tex.js';
 import { placed, XC, ZC, PIERS, PORCH_BACK, PORCH_DOORS, LOG, LOG_AXIS, GZ, UPPER } from './plan.js';
 
 export const meta = {
@@ -12,6 +11,13 @@ export const meta = {
   kind: 'prop', place: 'saadabad-palace', made: 'code', size: { w: 26, d: 32, h: 13 },
   sources: ['places/saadabad-palace/refs/white-palace (117, 166, 168, 206, 207, 245)'], budget: { tris: 16000 },
 };
+// a lamp's halo: bright at the glass, falling off fast and to nothing at the edge (tex.js's is a flat disc)
+let GLOW = null;
+export function softGlow() {
+  if (GLOW) return GLOW; const S = 128, d = new Uint8Array(S * S * 4);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const r = Math.hypot(x + 0.5 - S / 2, y + 0.5 - S / 2) / (S / 2), e = Math.max(0, 1 - r), v = 255 * Math.min(1, (0.05 / (0.05 + r * r)) * e * e), i = (y * S + x) * 4; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  GLOW = new DataTexture(d, S, S); GLOW.magFilter = GLOW.minFilter = LinearFilter; GLOW.needsUpdate = true; return GLOW;
+}
 // a lantern whose glass is centred at the origin, 0.95 m high in all; iron and glass apart
 function lanternSoups() {
   const I = new Soup(), G = new Soup(), b = 0.11, t = 0.18, h = 0.2, ring = (r, y, w = 0.022) => { I.box(-r - w / 2, y - w / 2, -r - w / 2, r + w / 2, y + w / 2, -r + w / 2); I.box(-r - w / 2, y - w / 2, r - w / 2, r + w / 2, y + w / 2, r + w / 2); I.box(-r - w / 2, y - w / 2, -r, -r + w / 2, y + w / 2, r); I.box(r - w / 2, y - w / 2, -r, r + w / 2, y + w / 2, r); };
@@ -37,7 +43,7 @@ export function build() {
   const L = lanternSoups(), m = new Matrix4(); R.ao = 1;
   for (const [s, mat, n] of [[L.I, M.iron, 'iron'], [L.G, M.lamp, 'glass']]) { const I = new InstancedMesh(s.geometry(), mat, at.length); at.forEach(([x, y, z, q], i) => { m.makeScale(q, q, q); m.setPosition(x, y, z); I.setMatrixAt(i, m); }); I.name = `wp-lantern-${n}`; I.userData.noCollide = true; I.computeBoundingSphere(); g.add(I); }
   const rods = R.mesh(M.iron, 'wp-lantern-brackets'); rods.userData.noCollide = true; g.add(rods);
-  const mat = new SpriteMaterial({ map: glowTexture(), color: 0xffc884, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }), glows = at.map(([x, y, z, q]) => { const s = new Sprite(mat); s.position.set(x, y, z); s.scale.setScalar(1.7 * q); s.visible = false; g.add(s); return s; });
-  g.userData.applyColors = () => { const n = U.uNight.value; mat.opacity = 0.5 * n; for (const s of glows) s.visible = n > 0.02; };
+  const mat = new SpriteMaterial({ map: softGlow(), color: 0xffc884, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }), glows = at.map(([x, y, z, q]) => { const s = new Sprite(mat); s.position.set(x, y, z); s.scale.setScalar(1.8 * q); s.visible = false; g.add(s); return s; });
+  g.userData.applyColors = () => { const n = U.uNight.value; mat.opacity = 0.55 * n; for (const s of glows) s.visible = n > 0.02; };
   return g;
 }

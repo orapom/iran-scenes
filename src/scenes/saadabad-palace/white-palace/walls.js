@@ -6,7 +6,7 @@
 import { Shape, Path, ShapeGeometry } from 'three';
 import { Soup } from './geo.js';
 import { materials } from './stone.js';
-import { placed, OUTLINE, XW, XC, XB, XR, ZN, ZS, ZC0, ZC1, ZR0, ZR1, GZ, GX0, GX1, GZW, LEDGE, LEDGE_H, SOFFIT, BOX, UP, LOW, WING_S, WING_N, GARDEN_WIN, RETURN_WIN, ARCHES, ARCH_SILL, SPRING, LOG } from './plan.js';
+import { placed, OUTLINE, ZC, XW, XC, XB, XR, ZN, ZS, ZC0, ZC1, ZR0, ZR1, GZ, GX0, GX1, GZW, LEDGE, LEDGE_H, SOFFIT, BOX, UP, LOW, WING_S, WING_N, GARDEN_WIN, RETURN_WIN, ARCHES, ARCH_SILL, SPRING, LOG } from './plan.js';
 
 export const meta = {
   id: 'saadabad-palace/white-palace-walls', name: { fa: 'دیوارهای کاخ سفید', en: 'White Palace: walls' },
@@ -15,6 +15,8 @@ export const meta = {
 };
 
 export const REVEAL = 0.24;
+// the main stair's tall window in the west recess, seen only from inside (white-palace-014, 092, 149): its size is a guess (D)
+export const STAIR_WIN = { half: 2.2, sill: 4.5, head: 11.1 };
 // the north side's windows, metres from the north-west corner (white-palace-264)
 export const NORTH_X = [2.15, 5.0, 7.7, 10.2, 13.0, 27.3, 30.1, 32.9, 35.7, 38.3].map((d) => XB + d);
 export const ANNEX = { x0: -6.2, x1: 4.7, d: 5.4 };
@@ -47,7 +49,7 @@ export function build() {
   s.wall([GX0, GZ], [GX1, GZ], y0, y1, [...pan, { u0: LOG.x0 - GX0, u1: LOG.x1 - GX0, v0: y0, v1: LOG.open1 }, { u0: LOG.x0 - GX0, u1: LOG.x1 - GX0, v0: LOG.open1 + 0.82, v1: LOG.open2 }]);
   for (const h of pan) s.quad([GX0 + h.u0, h.v0, GZ - 0.13], [GX0 + h.u1, h.v0, GZ - 0.13], [GX0 + h.u1, h.v1, GZ - 0.13], [GX0 + h.u0, h.v1, GZ - 0.13]);
   // the north and west sides
-  face([XW, ZN], [XB, ZN], [0, -1]); face([XB, ZN], [XB, ZR0], [-1, 0]); s.wall([XB, ZR0], [XR, ZR0], y0, y1); s.wall([XR, ZR0], [XR, ZR1], y0, y1); s.wall([XR, ZR1], [XB, ZR1], y0, y1); face([XB, ZR1], [XB, GZW], [-1, 0]);
+  face([XW, ZN], [XB, ZN], [0, -1]); face([XB, ZN], [XB, ZR0], [-1, 0]); s.wall([XB, ZR0], [XR, ZR0], y0, y1); s.wall([XR, ZR0], [XR, ZR1], y0, y1, [{ u0: ZC - STAIR_WIN.half - ZR0, u1: ZC + STAIR_WIN.half - ZR0, v0: STAIR_WIN.sill, v1: STAIR_WIN.head, reveal: 0.3 }]); s.wall([XR, ZR1], [XB, ZR1], y0, y1); face([XB, ZR1], [XB, GZW], [-1, 0]);
   // the centre bay's box above the porch: its face with the three arched openings
   const sh = new Shape([[ZC1, BOX], [ZC0, BOX], [ZC0, y1], [ZC1, y1]].map(([z, y]) => ({ x: -z, y })));
   for (const a of ARCHES) { const h = new Path(), c = -a.c; h.moveTo(c - a.r, ARCH_SILL); h.lineTo(c - a.r, SPRING); h.absarc(c, SPRING, a.r, Math.PI, 0, true); h.lineTo(c + a.r, ARCH_SILL); h.closePath(); sh.holes.push(h); }
@@ -59,8 +61,8 @@ export function build() {
   }
   s.ao = 1; g.add(s.mesh(M.white, 'wp-walls'));
 
-  // pilaster strips on the entrance wings: 1.05 m wide, 12 cm proud, each with a lower narrow slip down both sides
-  const t = new Soup(), strip = (z, w = 1.05) => { t.box(XW - 0.02, y0, z - w / 2, XW + 0.12, 12.95, z + w / 2, 'xy'); t.box(XW - 0.02, y0, z - w / 2 - 0.13, XW + 0.055, 12.72, z + w / 2 + 0.13, 'xy'); };
+  // pilaster strips on the entrance wings: 1.05 m wide, 20 cm proud, each with a lower narrow slip down both sides
+  const t = new Soup(), strip = (z, w = 1.05) => { t.box(XW - 0.02, y0, z - w / 2, XW + 0.2, 12.95, z + w / 2, 'xy'); t.ao = 0.7; t.box(XW - 0.02, y0, z - w / 2 - 0.13, XW + 0.085, 12.72, z + w / 2 + 0.13, 'xy'); t.ao = 1; };
   for (const W of [WING_S, WING_N]) for (let i = 0; i < 3; i++) strip((W[i] + W[i + 1]) / 2);
   strip(ZS - 0.42, 0.62); strip(ZN + 0.42, 0.62); strip(ZC1 + 0.16, 0.2); strip(ZC0 - 0.16, 0.2);
   g.add(t.mesh(M.white, 'wp-strips'));

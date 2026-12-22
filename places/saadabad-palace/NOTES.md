@@ -102,11 +102,28 @@ the satellite. The Fine Arts Museum stands outside the outline OSM draws, across
 ### White Palace rooms
 
 Heights and carpets are from the museum's panels (A). No room size is published; a carpet's area is the least the
-room can be. Room plans will be solved from the 360° panoramas (white-palace-018, 033, 036, 127, 147, 148, 151, 154-157) in step 2.
+room can be. The other rooms' plans are still to be solved from the 360° panoramas (white-palace-018, 033, 036, 127, 151, 154-157).
+
+**The middle of the ground floor, solved in pass 3** (`src/scenes/saadabad-palace/white-palace/rooms/plan.js`):
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| How | 092, 058, 212 and 253 solved together (cameras and room by least squares; 7, 3.4, 3.6 and 17 px rms on 1,500 px), the scale from the panel's 6 m ceiling | C | as named |
+| Entrance hall | a square: 2 x 8.43 ± 0.12 m by 16.7 ± 0.2 m, wall 5.66 m to the beams | C | the same |
+| Columns | four free ones, 3.70 ± 0.07 m from the west wall and 9.28 ± 0.18 m apart, ±4.54 m from the axis, ~0.86 m thick; two slimmer ones on 0.52 m plinths in each alcove's mouth (pass 1 counted the four wrongly) | C | the same; 171, 211; ppz7t22 1:52 |
+| Alcoves | north and south, mouths 6.44 m wide, 4.98 m high; 5.0 ± 0.4 m deep, 7.9 m wide; the south one ends in a four-leaf glazed door, the north one in a two-leaf door between sconces | C | 212, 272-274 |
+| West wall | the stair's opening 2.80 m wide, 5.6 m high; doors 1.8 x 3.28 m | C | 092, 058 |
+| Ceiling | beams on the columns; 4 x 4 coffers in the middle, fluted roundels in its corners; five long panels in each side bay, one ringed panel in each corner bay | A (count) | 209-211, 266-269 |
+| Carpet | 5.7 x 8.95 m (51 m² by the panel, the half width measured) | A / C | 182; 058 |
+| Main stair | 23 risers to the landing (counted), landing at 3.78 ± 0.09 m: 0.165 m a riser; treads 0.335 m; return flights of ~17 risers with one baluster a step (14-16 seen), treads 0.32 ± 0.01 m; gallery 6.6 m, its slab ~0.74 m | C | 092 (count), 058, 148 (a 270° panorama: the balusters fit an even spacing best at that width) |
+| Stair hall | 8.0 m wide, landing ~2.4 m deep, ceiling ~13.4 m | C / D | 148 |
+| Stair window | seen only from inside: ~4.4 m wide, from ~0.7 m over the landing to ~11 m | D | 092, 149 |
+| Vestibule | ~4.9 m deep, ~6.2 m wide, ~5.3 m high | D | what is left between hall and porch; 208, 205 |
+| Where it all lies | the stair hall ends at the west recess, the vestibule at the porch wall: the hall's west wall at x = −9.5 in the palace's frame (± 0.6 m). The lantern over the upper hall lies ~1.5 m west of the lower hall's middle: open question for the first floor | C | sum of the lengths above |
 
 | Floor | Room (fa / en) | Known sizes | What is in it |
 |---|---|---|---|
-| ground | سرسرای اول / first (entrance) hall | ceiling 6 m; carpet 51 m² | 4 round marble columns, coffered plaster ceiling with roundels, crystal chandelier, stair with green or black runner, bevelled marble wall slabs, carved piano, showcases |
+| ground | سرسرای اول / first (entrance) hall | ceiling 6 m; carpet 51 m² | 6 round marble columns seen at once (4 free, 2 to an alcove), coffered plaster ceiling with roundels, crystal chandelier, stair with green or black runner, bevelled marble wall slabs, carved piano, showcases |
 | ground | ورودی / vestibule | | blue-and-cream panels, glazed inner doors, marble consoles |
 | ground | تالار انتظار بزرگ / great waiting hall | carpet 98 m²; tapestry 4.90 × 4.43 m | coffered plaster ceiling, fabric walls, floral pelmets, star-pattern parquet, chimneypiece, piano |
 | ground | تالار پذیرایی کوچک / small reception hall | carpet 86 m²; for fewer than 20 guests | the long table, tusk-and-gong centrepiece, yellow fabric, relief cornice |

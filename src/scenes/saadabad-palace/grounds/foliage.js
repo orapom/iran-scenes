@@ -20,6 +20,10 @@ function sprayTexture(kind, S = 256) {
       x.fillStyle = `rgb(${(196 * g) | 0},${(214 * g) | 0},${(150 * g) | 0})`; x.beginPath();
       for (let k = 0; k <= 10; k++) { const t = -2.3 + (k / 10) * 4.6, R = k % 2 ? s * 0.55 : s * (1.15 - Math.abs(t) * 0.16); x[k ? 'lineTo' : 'moveTo'](Math.sin(t) * R, -Math.cos(t) * R); } x.lineTo(0, s * 0.5); x.closePath(); x.fill(); x.restore();
     }
+  } else if (kind === 'spruce') {   // a twig like a bottle brush with its side twigs, needles thick and short, tips paler
+    x.lineCap = 'round'; const twig = (x0, y0, a, L, w, nl) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L; x.strokeStyle = '#6a553c'; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+      const n = Math.round(L / 2.1); for (let i = 0; i <= n; i++) for (const s of [-1, 1]) { const t = i / n, b = a + s * (0.55 + r() * 0.6), l = nl * (0.75 + r() * 0.5) * (1 - 0.35 * t), g = (0.42 + r() * 0.4) * (0.85 + 0.35 * t); x.strokeStyle = `rgb(${(158 * g) | 0},${(172 * g) | 0},${(104 * g) | 0})`; x.lineWidth = 2; x.beginPath(); x.moveTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t); x.lineTo(x0 + (x1 - x0) * t + Math.cos(b) * l, y0 + (y1 - y0) * t + Math.sin(b) * l); x.stroke(); } };
+    for (let i = 0; i < 8; i++) for (const s of [-1, 1]) { const t = 0.05 + i * 0.105 + r() * 0.04; twig(S * (0.02 + 0.9 * t), S / 2, s * (0.6 + r() * 0.35), S * 0.42 * (1 - t * 0.8), 1.6, S * 0.05); } twig(S * 0.02, S / 2, 0, S * 0.9, 3, S * 0.055);
   } else {
     x.lineCap = 'round'; const twig = (x0, y0, a, L, w) => { const x1 = x0 + Math.cos(a) * L, y1 = y0 + Math.sin(a) * L; x.strokeStyle = '#5a4c3a'; x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
       for (let t = 0.08; t < 1; t += 0.035) for (const s of [-1, 1]) { const b = a + s * (0.7 + r() * 0.35), l = S * 0.03 * (0.8 + r() * 0.6), g = 0.55 + r() * 0.45; x.strokeStyle = `rgb(${(172 * g) | 0},${(196 * g) | 0},${(164 * g) | 0})`; x.lineWidth = 2.4; x.beginPath(); x.moveTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t); x.lineTo(x0 + (x1 - x0) * t + Math.cos(b) * l, y0 + (y1 - y0) * t + Math.sin(b) * l); x.stroke(); } };

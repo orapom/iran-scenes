@@ -1,7 +1,7 @@
 // The site map of the Saadabad complex (src/lib/sitemap/README.md): the whole park from gate to gate, true north up,
 // every building, road, path, pool and the river from OpenStreetMap (layout.js; ODbL), the White Palace from its solved
 // plan (white-palace/plan.js) floor by floor. Rooms are drawn only where a photo fixes their place (the hall behind the
-// three arched windows, the halls on the axis); the others are named in one area each floor until their plan is solved.
+// three arched windows) or their plan is solved (white-palace/rooms/plan.js); the others are named in one area each floor.
 // Update the `built` flags every pass, in the same commit as the scene.
 import { BOUNDARY, BUILDINGS, PATHS, RIVER, POOLS, POINTS, ORIGIN } from './layout.js';
 import { DATUM } from './dem.js';
@@ -10,6 +10,7 @@ import { AREA } from './white-palace/levels.js';
 import { ANNEX } from './white-palace/walls.js';
 import { POOL } from './white-palace/garden-pool.js';
 import { BOOTS } from './boots-statue.js';
+import { H as HALL, HX, ALC, V as VEST, ST, LAND_X, LAND_Y, GAL_X, GAL_Y } from './white-palace/rooms/plan.js';
 
 const r2 = (p) => p.map((v) => +v.toFixed(2)), L = (pts) => pts.map(([x, z]) => r2(toSite(x, z)));   // from the palace's frame
 const rect = (x0, x1, z0, z1) => L([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
@@ -27,6 +28,8 @@ const NAMES = {
   weapons: ['موزهٔ سلاح‌های دربار', 'Royal Weapons Museum'], 'albums-documents': ['موزهٔ آلبوم‌ها و اسناد', 'Albums and Documents Museum'], behzad: ['موزهٔ بهزاد', 'Behzad Museum'], 'lasting-faces': ['چهره‌های ماندگار', 'Enduring Faces'],
   farshchian: ['موزهٔ فرشچیان', 'Farshchian Museum'], 'billiard-hall': ['سالن بیلیارد', 'Billiard hall'], costume: ['موزهٔ پوشاک سلطنتی', 'Royal Costume Museum'], kitchen: ['آشپزخانهٔ سلطنتی', 'Royal Kitchen'], 'attar-iwan': ['ایوان عطار (صحنهٔ روباز)', 'Attar iwan (open-air stage)'],
 };
+const at = (x, y, z) => { const [a, b] = toSite(x, z); return [+a.toFixed(2), +(y + FLOOR_Y).toFixed(2), +b.toFixed(2)]; };
+const inn = (x, z, bearing, pitch = 0.05) => ({ pos: at(x, 1.6, z), yaw: face(bearing), pitch, level: 'in' });   // inside, on explore's level of the palace's rooms
 const N = (fa, en) => ({ fa, en });
 const E = EAST_STAIR, G = GARDEN_STAIR, eo = E.o0 + E.nU * E.treadU, go_ = G.o0 + G.nU * G.treadU;
 const stairE = L([[E.start, ZC - 9.2], [eo, ZC - 9.2], [eo, ZC - 14], [eo + 6, ZC - 13.4], [eo + 6, ZC + 13.4], [eo, ZC + 14], [eo, ZC + 9.2], [E.start, ZC + 9.2]]);
@@ -44,11 +47,15 @@ const palace = [
   { id: 'wp-annex', name: N('ساختمان کوتاه شمالی', 'North annex'), kind: 'building', floor: 'g', built: true, part: 'saadabad-palace/white-palace-annex', poly: rect(ANNEX.x0, ANNEX.x1, ZN - ANNEX.d, ZN), goto: go(18, -36, 262, 0.12) },
   { id: 'boots', name: N('چکمه‌های برنزی', 'Bronze boots'), kind: 'area', floor: 'g', built: true, part: 'saadabad-palace/boots-statue', poly: ring(BOOTS.x, BOOTS.z, 1.1, 12), goto: go(33.5, 15, 320, 0.02) },
   { id: 'archer', name: N('تندیس کمانگیر', 'The archer statue'), kind: 'area', floor: 'g', built: false, poly: ring(48.6, -4.9, 2, 12) },
-  // inside: nothing built yet
+  // inside: the middle of the ground floor is built, the rooms round it not yet
   { id: 'wp-basement', name: N('زیرزمین: موزهٔ هنر ملل و اتاق‌های خدماتی', 'Basement: museum of nations\' art, service rooms'), kind: 'building', floor: 'b', built: false, poly: L(OUTLINE) },
-  { id: 'wp-vestibule', name: N('پیش‌ورودی', 'Vestibule'), kind: 'room', floor: 'g', built: false, poly: rect(8.5, PORCH_BACK, ZC - 4, ZC + 4) },
-  { id: 'wp-hall', name: N('سرسرای اول و پلکان اصلی (جای تقریبی)', 'First hall and main stair (place approximate)'), kind: 'hall', floor: 'g', built: false, poly: rect(-11, 8.5, ZC - 6, ZC + 6) },
-  { id: 'wp-ground-rooms', name: N('تالار انتظار بزرگ، پذیرایی کوچک، دفتر کار، انتظار کوچک، بازی (نقشه هنوز حل نشده)', 'Great waiting hall, small reception hall, office, small waiting hall, games room (plan not solved yet)'), kind: 'room', floor: 'g', built: false, nolabel: true, poly: rect(XR, 17, 4, 15) },
+  { id: 'wp-vestibule', name: N('پیش‌ورودی', 'Vestibule'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-vestibule', poly: rect(VEST.x0, PORCH_BACK, ZC - VEST.half, ZC + VEST.half), goto: inn(11.4, ZC - 1.5, 262, 0.05) },
+  { id: 'wp-hall', name: N('سرسرای اول', 'Entrance hall'), kind: 'hall', floor: 'g', built: true, part: 'saadabad-palace/white-palace-hall', poly: rect(HALL.x0, HALL.x1, HALL.z0, HALL.z1), label: toSite(HX, ZC + 5.6), goto: inn(3.45, ZC, 289.5, 0.09) },
+  { id: 'wp-alcove-n', name: N('ایوانچهٔ شمالی سرسرا', 'North alcove of the hall'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-hall', nolabel: true, poly: rect(HX - ALC.half, HX + ALC.half, HALL.z0 - ALC.wall - ALC.depth, HALL.z0), goto: inn(HX, HALL.z0 + 3, 19.5, 0.1) },
+  { id: 'wp-alcove-s', name: N('ایوانچهٔ جنوبی سرسرا', 'South alcove of the hall'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-hall', nolabel: true, poly: rect(HX - ALC.half, HX + ALC.half, HALL.z1, HALL.z1 + ALC.wall + ALC.depth), goto: inn(HX, HALL.z1 - 3, 199.5, 0.1) },
+  { id: 'wp-main-stair', name: N('پلکان اصلی', 'Main stair'), kind: 'stair', floor: 'g', built: true, part: 'saadabad-palace/white-palace-main-stair', poly: rect(ST.x0, HALL.x0, ZC - ST.half, ZC + ST.half), goto: { ...inn(LAND_X - 0.75, ZC - 1, 100, -0.12), pos: at(LAND_X - 0.75, LAND_Y + 1.6, ZC - 1) } },
+  { id: 'wp-gallery', name: N('سر پلکان، طبقهٔ اول', 'Head of the main stair'), kind: 'hall', floor: 'f1', built: true, part: 'saadabad-palace/white-palace-main-stair', poly: rect(GAL_X, HALL.x0, ZC - ST.half, ZC + ST.half), goto: { pos: at(-10.6, GAL_Y + 1.6, ZC), yaw: face(289.5), pitch: -0.1, level: 'f1' } },
+  { id: 'wp-ground-rooms', name: N('تالار انتظار بزرگ، پذیرایی کوچک، دفتر کار، انتظار کوچک، بازی (نقشه هنوز حل نشده)', 'Great waiting hall, small reception hall, office, small waiting hall, games room (plan not solved yet)'), kind: 'room', floor: 'g', built: false, nolabel: true, poly: L([[XR, 8.2], [17, 8.2], [17, 15], [XR, 15]]) },
   { id: 'wp-ceremonies', name: N('تالار تشریفات', 'Ceremonies hall'), kind: 'hall', floor: 'f1', built: false, poly: rect(12.5, XC - 0.6, ZC0 + 0.6, ZC1 - 0.6) },
   { id: 'wp-upper-hall', name: N('سرسرای دوم، زیر نورگیر', 'Upper hall, under the lantern'), kind: 'hall', floor: 'f1', built: false, poly: rect(LOG_AXIS - 5, LOG_AXIS + 5, -11.7, -2.7) },
   { id: 'wp-upper-rooms', name: N('سفره‌خانه، موسیقی، نشیمن، خوابگاه‌ها (نقشه هنوز حل نشده)', 'State dining hall, music room, sitting hall, bedrooms (plan not solved yet)'), kind: 'building', floor: 'f1', built: false, poly: L(OUTLINE), label: toSite(-14, -22) },
@@ -64,7 +71,7 @@ export const sitemap = {
   meta: { id: 'saadabad-palace/sitemap', name: { fa: 'نقشهٔ مجموعهٔ سعدآباد', en: 'Site map of the Saadabad complex' }, kind: 'sitemap', place: 'saadabad-palace', made: 'code',
     sources: ['src/scenes/saadabad-palace/layout.js (OpenStreetMap, ODbL)', 'places/saadabad-palace/NOTES.md#white-palace', 'places/saadabad-palace/refs/site-map'] },
   origin: { lat: ORIGIN.lat, lon: ORIGIN.lon, alt: DATUM }, north: 0, miniSpan: 150, startFloor: 'g',
-  floors: [{ id: 'b', name: N('زیرزمین کاخ سفید', 'White Palace basement'), z: -2.8 }, { id: 'g', name: N('باغ و همکف', 'Grounds and ground floor'), z: FLOOR_Y }, { id: 'f1', name: N('طبقهٔ اول کاخ سفید', 'White Palace first floor'), z: FLOOR_Y + UPPER }, { id: 'roof', name: N('بام', 'Roof'), z: FLOOR_Y + 15 }],
+  floors: [{ id: 'b', name: N('زیرزمین کاخ سفید', 'White Palace basement'), z: -2.8 }, { id: 'g', name: N('باغ و همکف', 'Grounds and ground floor'), z: FLOOR_Y }, { id: 'f1', name: N('طبقهٔ اول کاخ سفید', 'White Palace first floor'), z: FLOOR_Y + GAL_Y }, { id: 'roof', name: N('بام', 'Roof'), z: FLOOR_Y + 15 }],
   areas: [
     { id: 'park', name: N('باغ سعدآباد', 'Saadabad park'), kind: 'park', floor: 'g', built: true, part: 'saadabad-palace/wood', nolabel: true, poly: BOUNDARY, goto: go(47, 12, 300, 0.12) },
     ...pools, ...others, ...gates, ...palace,

@@ -4,8 +4,8 @@
 import { InstancedMesh, Matrix4 } from 'three';
 import { Soup, wallAt } from './geo.js';
 import { materials } from './stone.js';
-import { placed, UP, LOW } from './plan.js';
-import { WINDOWS } from './walls.js';
+import { placed, UP, LOW, XR, ZC } from './plan.js';
+import { WINDOWS, STAIR_WIN } from './walls.js';
 
 export const meta = {
   id: 'saadabad-palace/white-palace-window', name: { fa: 'پنجره‌های کاخ سفید', en: 'White Palace: windows' },
@@ -39,5 +39,9 @@ export function build() {
       I.computeBoundingSphere(); g.add(I);
     }
   }
+  // the stair's window: three lights, each in three heights
+  const F = new Soup(), G = new Soup(), at = wallAt([XR, ZC], [-1, 0]), { half: h, sill, head } = STAIR_WIN, us = [-h, -0.73, 0.73, h], vs = [sill, sill + 1.62, head - 1.68, head]; F.ao = 0.85; G.ao = 0.7; G.pane(at, -h, h, sill, head, -0.26);
+  for (const [i, u] of us.entries()) F.slab(at, u - (i ? 0.07 : 0), u + (i < 3 ? 0.07 : 0), sill, head, -0.28, -0.17); for (const [i, v] of vs.entries()) F.slab(at, -h, h, v - (i ? 0.07 : 0), v + (i < 3 ? 0.07 : 0), -0.28, -0.18);
+  g.add(F.mesh(M.paint, 'wp-stair-window'), G.mesh(M.glass, 'wp-stair-window-glass', false));
   return g;
 }

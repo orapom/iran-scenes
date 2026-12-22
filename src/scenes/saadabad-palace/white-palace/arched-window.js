@@ -30,15 +30,15 @@ export function build() {
     }
     for (const u of [-m + mw / 2, m - mw / 2 - 0.055]) { F.slab(at, u, u + 0.055, ARCH_SILL + 0.12, SPRING - 0.2, d0, d1 - 0.03); F.slab(at, u, u + 0.055, SPRING + 0.03, topAt(u, r - fr), d0, d1 - 0.03); }
     // the archivolt: three stepped rings
-    for (const [a, b, d] of [[0.02, 0.17, 0.05], [0.17, 0.31, 0.085], [0.31, 0.44, 0.12]]) arc(r + a, r + b, 0, d, 0, Math.PI, T);
+    for (const [a, b, d] of [[0.02, 0.17, 0.06], [0.17, 0.31, 0.11], [0.31, 0.44, 0.16]]) arc(r + a, r + b, 0, d, 0, Math.PI, T);
     // the ribbed band under the sill, and the sill
     const n = Math.round((r * 2) / 0.145); for (let i = 0; i < n; i++) { const u = -r + (i + 0.5) * ((2 * r) / n), q = r / n * 0.62; T.slab(at, u - q, u + q, BOX, ARCH_SILL - 0.13, -0.01, 0.055); T.slab(at, u - q * 0.55, u + q * 0.55, BOX, ARCH_SILL - 0.13, 0.055, 0.075); }
     T.slab(at, -r - 0.03, r + 0.03, ARCH_SILL - 0.13, ARCH_SILL - 0.02, -0.42, 0.13);
   }
   // the fluted caps between the arches, on the piers' pilaster faces, and those faces themselves above the porch
   for (const [a, b] of PIERS) {
-    const at = wallAt([XC, ZC + (a + b) / 2], [1, 0]), h = (b - a) / 2; T.slab(at, -h, h, BOX, SPRING - 0.38, 0, 0.04); T.slab(at, -h, h, SPRING + 0.0, SPRING + 0.09, 0, 0.1);
-    for (let i = 0; i < 6; i++) { const u = -h + 0.1 + (i * (2 * h - 0.2)) / 5; T.slab(at, u - 0.05, u + 0.05, SPRING - 0.34, SPRING, 0, 0.085); }
+    const at = wallAt([XC, ZC + (a + b) / 2], [1, 0]), h = (b - a) / 2; /* the pier's face runs on up as a raised pilaster with a slip each side (117, 167) */ T.slab(at, -h - 0.1, h + 0.1, BOX, SPRING - 0.3, -0.01, 0.06); T.slab(at, -h, h, BOX, SPRING - 0.38, 0.06, 0.15); T.slab(at, -h, h, SPRING - 0.38, SPRING, 0, 0.12); T.slab(at, -h, h, SPRING + 0.0, SPRING + 0.09, 0, 0.21);
+    for (let i = 0; i < 6; i++) { const u = -h + 0.1 + (i * (2 * h - 0.2)) / 5; T.slab(at, u - 0.05, u + 0.05, SPRING - 0.34, SPRING, 0.12, 0.185); }
   }
   g.add(F.mesh(M.paint, 'wp-arch-frames'), G.mesh(M.glass, 'wp-arch-glass', false), T.mesh(M.trim, 'wp-archivolts')); return g;
 }

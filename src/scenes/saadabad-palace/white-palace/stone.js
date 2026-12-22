@@ -67,8 +67,9 @@ const FLOOD = 'washK = (0.22 + 0.78 * exp(-max(vLp.y - 1.0, 0.0) / 8.5)) * (0.82
 const WHITE = (strength) => `
   vec2 b = blocks(p, vec2(1.32, 0.64), 0.006, 0.0);
   float st = texture2D(uN, vec2(p.x * 0.31, p.y * 0.012)).b, eave = smoothstep(3.2, 0.0, 14.6 - vLp.y), foot = smoothstep(1.4, 0.0, vLp.y + 0.6);
-  c *= 0.965 + 0.05 * (b.x - 0.5) + 0.09 * (n1 - 0.5) + 0.05 * (n2 - 0.5) + 0.035 * (n3 - 0.5);
-  float dirt = smoothstep(0.52, 0.78, st) * (0.35 + 0.65 * eave + 0.5 * foot) * ${strength.toFixed(2)};
+  float nearK = 1.0 - smoothstep(9.0, 26.0, length(vViewPosition)); b.y *= 0.22 + 0.5 * nearK;   // the joints are hair lines: gone at the opening view's distance (167)
+  c *= 0.975 + 0.022 * (b.x - 0.5) + 0.07 * (n1 - 0.5) + 0.045 * (n2 - 0.5) + 0.035 * (n3 - 0.5);
+  float dirt = smoothstep(0.52, 0.78, st) * (0.10 + 0.9 * eave * eave + 0.45 * foot) * ${strength.toFixed(2)};
   c = mix(c, c * vec3(0.80, 0.75, 0.66), dirt * 0.55);
   c = mix(c, c * vec3(0.72, 0.69, 0.64), b.y * 0.55);
   c *= 1.0 - 0.10 * smoothstep(1.1, 0.0, 14.6 - vLp.y) * step(vLp.y, 14.61);
@@ -78,7 +79,7 @@ let M = null;
 export function materials() {
   if (M) return M; U.uN.value = noiseTex();
   M = {
-    white: mk({ color: 0xf4efe5, roughness: 0.78 }, WHITE(1)),
+    white: mk({ color: 0xf7f1e6, roughness: 0.78 }, WHITE(1)),
     // the frieze's fine grooves are geometry; mouldings and coping of the same stone, without joints
     trim: mk({ color: 0xf1ebe0, roughness: 0.78 }, `c *= 0.96 + 0.10 * (n1 - 0.5) + 0.06 * (n2 - 0.5) + 0.04 * (n3 - 0.5);
   float st = texture2D(uN, vec2(p.x * 0.4, p.y * 0.05)).b; c = mix(c, c * vec3(0.72, 0.68, 0.60), smoothstep(0.55, 0.8, st) * 0.35); bumpH = n3 * 0.002; ${FLOOD}`),

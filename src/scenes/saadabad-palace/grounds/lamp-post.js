@@ -2,12 +2,12 @@
 // collar, a tapering shaft with a winding of small gilt leaves, a ring of leaves under a hat, a milk-glass bowl hanging
 // between two arms (white-palace-131, 167; lamps-furniture-001 ff). ~4 m (a child beside one in 131; 166 against the front).
 // Places: 167 and 166 by their solved cameras; the rest along the drive as spaced in the photos.
-import { InstancedMesh, Matrix4, Sprite, SpriteMaterial, AdditiveBlending } from 'three';
+import { InstancedMesh, Matrix4, Sprite, SpriteMaterial, AdditiveBlending, Mesh, PlaneGeometry, MeshBasicMaterial } from 'three';
 import { Soup } from '../white-palace/geo.js';
 import { materials, U } from '../white-palace/stone.js';
 import { placed } from '../white-palace/plan.js';
 import { localLevel } from '../white-palace/levels.js';
-import { glowTexture } from '../../../tex.js';
+import { softGlow } from '../white-palace/lanterns.js';
 
 export const meta = {
   id: 'saadabad-palace/lamp-post', name: { fa: 'چراغ پایه‌دار چدنی', en: 'Cast-iron lamp post' },
@@ -30,6 +30,9 @@ export function lampSoups() {
 export function build(ctx) {
   const M = materials(), g = placed('lamp-post'), S = lampSoups(), at = ctx?.standalone ? [[0, 0, 0]] : LAMPS.map(([x, z]) => [x, localLevel(x, z), z]), m = new Matrix4();
   for (const [k, mat] of [['I', M.iron], ['G', M.lamp], ['Au', M.gilt]]) { const q = new InstancedMesh(S[k].geometry(), mat, at.length); at.forEach((p, i) => { m.makeRotationY(i * 0.9 + 1.2); m.setPosition(...p); q.setMatrixAt(i, m); }); q.castShadow = true; q.name = `lamp-${k}`; q.computeBoundingSphere(); g.add(q); }
-  const mat = new SpriteMaterial({ map: glowTexture(), color: 0xffd9a0, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }), sp = at.map(([x, y, z]) => { const s = new Sprite(mat); s.position.set(x, y + 3.2, z); s.scale.setScalar(1.7); s.visible = false; g.add(s); return s; });
-  g.userData.applyColors = () => { const n = U.uNight.value; mat.opacity = 0.4 * n; for (const s of sp) s.visible = n > 0.02; }; g.userData.solids = [g]; return g;
+  const mat = new SpriteMaterial({ map: softGlow(), color: 0xffd9a0, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }), sp = at.map(([x, y, z]) => { const s = new Sprite(mat); s.position.set(x, y + 3.2, z); s.scale.setScalar(2.0); s.visible = false; g.add(s); return s; });
+  // the pool of light each throws on the paving
+  const pm = new MeshBasicMaterial({ map: softGlow(), color: 0xd8a868, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), pg = new PlaneGeometry(13, 13).rotateX(-Math.PI / 2);
+  for (const [x, y, z] of at) { const p = new Mesh(pg, pm); p.position.set(x, y + 0.045, z); p.userData.noCollide = true; p.visible = false; g.add(p); sp.push(p); }
+  g.userData.applyColors = () => { const n = U.uNight.value; mat.opacity = 0.6 * n; pm.opacity = 0.2 * n; for (const s of sp) s.visible = n > 0.02; }; g.userData.solids = [g]; return g;
 }

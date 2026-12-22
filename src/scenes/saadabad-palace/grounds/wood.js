@@ -20,7 +20,7 @@ export const meta = {
 const NEAR = 60, CELL = 8.5;
 // trees set by hand round the palace: [x, z (building frame), kind, height]; the spruces before the forecourt (167, satellite),
 // the big evergreen by the stair's north end (084, 113, 131)
-const SET = [[33.5, -25.5, 'evergreen', 8], [51.5, 1.5, 'conifer', 11], [66, 6, 'conifer', 15], [64, -6, 'conifer', 12], [43, 35, 'conifer', 14], [50, 34, 'plane', 22], [35.5, 41, 'plane', 21], [14.5, 43, 'plane', 24], [40, 45, 'plane', 22], [-26, 30, 'conifer', 9], [12, 33, 'evergreen', 5], [-30, 20, 'plane', 23], [-31, 40, 'plane', 24]];
+const SET = [[33.5, -25.5, 'evergreen', 8], [66, 6, 'conifer', 15], [64, -6, 'conifer', 12], [43, 35, 'conifer', 14], [50, 34, 'plane', 22], [35.5, 41, 'plane', 21], [14.5, 43, 'plane', 24], [40, 45, 'plane', 22], [27, -40, 'conifer', 15], [20, -44, 'conifer', 17], [33, -47, 'conifer', 16], [13, -47, 'conifer', 14], [40, -44, 'conifer', 13], [26, -53, 'conifer', 18], [38, -55, 'conifer', 17], [17, -56, 'conifer', 16], [46, -50, 'conifer', 15], [51, -57, 'conifer', 16], [-26, 30, 'conifer', 9], [12, 33, 'evergreen', 5], [-30, 20, 'plane', 23], [-31, 40, 'plane', 24]];
 // open ground round the palace, in its own frame
 function open(x, z) {
   if (x > -28 && x < 21 && z > 14 && z < 50) return true;                     // the garden's lawn
