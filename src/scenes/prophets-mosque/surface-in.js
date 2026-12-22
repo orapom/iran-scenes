@@ -88,7 +88,7 @@ export function surfaceIn(U) {
           vec3 au = vec3(0.44, 0.33, 0.085); c = vec3(0.72, 0.685, 0.60) * (0.95 + 0.08 * gr); c = mix(c, vec3(0.36, 0.17, 0.11), (1.0 - smoothstep(0.0, aw, max(abs(q.x) - 0.19, abs(abs(q.y) - 0.21) - 0.045))) * 0.85);
           c = mix(c, au, clamp(1.0 - smoothstep(0.024, 0.024 + aw, abs(d)) + 1.0 - smoothstep(0.011, 0.011 + aw, abs(d + 0.075)), 0.0, 1.0)); c = mix(c, au * 1.3, 1.0 - smoothstep(0.24, 0.24 + aw, r)); c = mix(c, vec3(0.02, 0.018, 0.016), 1.0 - smoothstep(0.17, 0.17 + aw, r)); spec = 0.35; }
         else if (k == 18) { float s = pow(abs(sin(p.x * 60.0) * sin(p.y * 45.0)), 3.0); c = vec3(0.85, 0.82, 0.72) * (0.7 + s); em = 0.55; }
-        else if (k == 19) { c = vec3(0.34, 0.125, 0.075) * (0.9 + 0.2 * gr); }
+        else if (k == 19) { c = vec3(0.27, 0.098, 0.062) * (0.9 + 0.2 * gr); }
         else if (k == 20) { c = vec3(0.02, 0.022, 0.02); }
         else if (k == 22) { vec2 q = p * 5.0; vec2 f = abs(fract(vec2(q.x + q.y, q.x - q.y) * 0.5) - 0.5); float a = fwidth(q.x) * 0.5; float b = smoothstep(0.30 - a, 0.30 + a, max(f.x, f.y)); c = mix(vec3(0.05, 0.035, 0.02), vec3(0.58, 0.40, 0.15), b); met = 0.4; }
         else if (k == 23) { vec2 f = abs(fract(p * 3.2) - 0.5); float bar = step(0.40, max(f.x, f.y)); c = mix(vec3(0.80, 0.80, 0.72), vec3(0.16, 0.12, 0.08), bar); c = mix(c, vec3(0.16, 0.34, 0.50), step(f.x + f.y, 0.2)); em = mix(0.75, 0.35, uNight); }

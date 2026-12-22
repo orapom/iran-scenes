@@ -105,3 +105,10 @@ barriers green (#2a9a72). Night: warm white floodlight on walls and minarets, gr
 Scene metres are true metres east and south of the pin 24.4672 N, 39.6111 E (alt. ~600 m); north is up (0 deg). Outline, domes,
 minarets, pavilions: OSM ways as in "Plan". Old hall: p2-pln01. Sliding domes, inner courts, gates: air04, to 2-3 m. The basement,
 the car park and the cemetery are drawn as rough extents, marked not built.
+
+## Inner court and carpets {#inner-court}
+From p2-sah06 (heights against people, to about 0.5 m): the old hall's court front is red-washed, on red columns with gilt
+capitals; every few bays one is faced white with a text panel; finialled posts and a stepped crest stand on top. The umbrella
+columns there are white and slimmer than those outside, with four small gilt lanterns. Carpets inside are red. Outside
+(p2-sah01, 04, 05) they are brown-olive with dark blue borders, about 5.7 by 3.7 m, in blocks with marble aisles; which part of
+the courts they cover changes from day to day, so their extent here is an estimate.

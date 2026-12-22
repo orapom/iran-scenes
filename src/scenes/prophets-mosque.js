@@ -23,6 +23,9 @@ import { roof } from './prophets-mosque/roof.js';
 import { lamps } from './prophets-mosque/lamps.js';
 import { lampGlow } from './prophets-mosque/lamp-glow.js';
 import { umbrellas } from './prophets-mosque/umbrellas.js';
+import { courtMast } from './prophets-mosque/court-mast.js';
+import { courtFront } from './prophets-mosque/court-front.js';
+import { carpets } from './prophets-mosque/carpets.js';
 import { barriers } from './prophets-mosque/barriers.js';
 import { life } from './prophets-mosque/life.js';
 import { CAM as C0, HEADING, YARD, OTT } from './prophets-mosque/plan.js';
@@ -63,8 +66,8 @@ function build(ctx) {
   scene.environment = env.day;
 
   const F = facade(U.mat), GD = greenDome(U.mat), WD = whiteDome(U.mat), RF = roof(U.mat), MN = minarets(U.mat), WG = saudiWalls(U.mat), SR = saudiRoof(U.mat), IN = inside(U);
-  const CT = city(U.mat), LP = lamps(U.mat), UM = umbrellas(U), UC = umbrellas(U, COURT_UMB.map(([x, z]) => [x, z, 0.66, 0.72])), BR = barriers(U.mat);
-  scene.add(lampGlow(U), F, GD, WD, RF, WG, SR, IN, LP, BR, UM, UC, ...MN, ...CT);
+  const CT = city(U.mat), LP = lamps(U.mat), UM = umbrellas(U), UC = umbrellas(U, COURT_UMB.map(([x, z]) => [x, z, 0.66, 0.72]), courtMast()), BR = barriers(U.mat), CF = courtFront(U.mat), RG = carpets(U.mat);
+  scene.add(lampGlow(U), F, GD, WD, RF, WG, SR, IN, LP, BR, UM, UC, CF, RG, ...MN, ...CT);
   const FL = floor(renderer, U, (sc) => { const L = []; sc.traverse((o) => { if (o.isSprite || o.isBatchedMesh || o.userData.noReflect) L.push(o); }); return L; });
   scene.add(FL.mesh);
   const LF = life(scene, CAM.pos, ctx.STILL);
@@ -88,7 +91,7 @@ function build(ctx) {
 
   // from the ground south of the hall its walls hide the roofs, the inner courts and the far walls: they leave layer 0 (not
   // `visible`: explore mode still reads them for its floors)
-  const behind = [SR, UC, ...RF.children.filter((m) => m.isInstancedMesh), ...WG.children.filter((m) => /^[new]\d/.test(m.name))]; let south = null;
+  const behind = [SR, UC, CF, ...RF.children.filter((m) => m.isInstancedMesh), ...WG.children.filter((m) => /^[new]\d/.test(m.name))]; let south = null;
   const cull = (p) => { const h = p.y < 5 && p.z > OTT.zS + 4 && p.x > -190 && p.x < 200; if (h === south) return; south = h; for (const o of behind) o.traverse((m) => { if (h) m.layers.disable(0); else m.layers.enable(0); }); renderer.shadowMap.needsUpdate = true; };
   // explore mode moves the camera after update(): what is drawn inside follows the eye that is really used
   const prevB = scene.onBeforeRender;

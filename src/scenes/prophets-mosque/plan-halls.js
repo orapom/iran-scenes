@@ -15,9 +15,9 @@ export const DOMES = (() => {
   return D;
 })();
 // [x0, x1, z0 (south), z1 (north)]
-export const COURTS = [[-22.8, 25.2, -75.5, -111.5], [-22.8, 25.2, -129.5, -165.5]];
+export const COURTS = [[-22.8, 25.2, -73.4, -111.5], [-22.8, 25.2, -129.5, -165.5]];
 export const FIRST = { x0: -58.8, x1: 61.2, z1: -213.5 };   // the first enlargement, inside the U of the second
-export const COURT_UMB = COURTS.flatMap(([x0, , z0]) => [0, 1, 2].flatMap((i) => [0, 1].map((j) => [x0 + 8 + 16 * i, z0 - 9 - 18 * j])));
+export const COURT_UMB = COURTS.flatMap(([x0, , , z1]) => [0, 1, 2].flatMap((i) => [0, 1].map((j) => [x0 + 8 + 16 * i, z1 + 27 - 18 * j])));
 
 export function inPoly(x, z, P = SAUDI) { let c = false; for (let a = 0, b = P.length - 1; a < P.length; b = a++) if ((P[a][1] > z) !== (P[b][1] > z) && x < P[b][0] + (P[a][0] - P[b][0]) * (z - P[b][1]) / (P[a][1] - P[b][1])) c = !c; return c; }
 export const inDome = (x, z, m = 9) => DOMES.some(([a, b]) => Math.abs(x - a) < m && Math.abs(z - b) < m);

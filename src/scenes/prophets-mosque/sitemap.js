@@ -33,6 +33,9 @@ const areas = [
   A('chamber', 'حجرهٔ شریفه (ضریح از بیرون)', 'The noble chamber (its screen, from outside)', 'room', 'chamber', rect(27.4, 42, -33, -54.9), [34.7, -26.2], 0, 0.06, { fill: '#3f6f3c', label: [34.7, -44] }),
   A('east-aisle', 'راهرو خاوری', 'East aisle', 'hall', 'old-hall', rect(42.8, x1, -28.6, z1), [45.6, -58], 0, 0.06, { nolabel: true }),
   ...GATES.map((g) => A('gate-' + g.id, g.name.fa, g.name.en, 'gate', 'old-hall', g.side === 'w' ? rect(OTT.x0, x0, g.z + g.w / 2, g.z - g.w / 2) : rect(x1, OTT.x1, g.z + g.w / 2, g.z - g.w / 2), [g.side === 'w' ? OTT.x0 - 9 : OTT.x1 + 9, g.z], g.side === 'w' ? -E : E, 0.12)),
+  A('court-front', 'نمای سرخ رو به صحن', 'The red front to the court', 'wall', 'court-front', rect(-25, 27, -72.7, -73.6), [2, -90], Math.PI, 0.14, { nolabel: true, h: 13 }),
+  A('west-carpets', 'فرش‌های صحن باختری', 'Carpets of the west court', 'area', 'carpets', rect(-172, -80, 16, -46), [-126, 20], 0, -0.05, { nolabel: true }),
+  A('east-carpets', 'فرش‌های صحن خاوری', 'Carpets of the east court', 'area', 'carpets', rect(86, 178, 16, -46), [132, 20], 0, -0.05, { nolabel: true }),
   // the Saudi enlargements
   A('second-enlargement', 'شبستان گسترش دوم سعودی', 'Second Saudi enlargement', 'building', 'halls', SAUDI, [-108, -170], 0.3, 0.12, { h: SAUDI_H, label: [-110, -170] }),
   A('first-enlargement', 'شبستان گسترش نخست سعودی', 'First Saudi enlargement', 'hall', 'halls', rect(FIRST.x0, FIRST.x1, -76, FIRST.z1), [4, -190], 0, 0.12, { label: [2, -192] }),

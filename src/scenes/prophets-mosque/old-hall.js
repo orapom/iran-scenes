@@ -51,7 +51,8 @@ function arch(kind) {
 export function oldHall(U) {
   const m = surfaceIn(U), g = new Group(), o = new Object3D(), put = (geo, L) => { const im = new InstancedMesh(geo, m, L.length); L.forEach(([x, y, z, a, sx, sy, sz], i) => { o.position.set(x, y, z); o.rotation.y = a; o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); g.add(im); return im; };
   const P = COLUMNS.map((q) => ({ ...q, x: q.p[0], z: q.p[1] }));
-  put(column(false), P.filter((q) => !inRawdah(q.x, q.z)).map((q) => [q.x, 0, q.z, 0, 1, 1, 1])); put(column(true), P.filter((q) => inRawdah(q.x, q.z)).map((q) => [q.x, 0, q.z, 0, 1, 1, 1]));
+  const redCol = column(false); { const a = redCol.attributes.aK.array; for (let i = 0; i < a.length; i++) if (a[i] === I.ROSE || a[i] === I.PINK) a[i] = I.REDARC; }
+  put(redCol, P.filter((q) => q.r === 9).map((q) => [q.x, 0, q.z, 0, 1, 1, 1])); put(column(false), P.filter((q) => q.r !== 9 && !inRawdah(q.x, q.z)).map((q) => [q.x, 0, q.z, 0, 1, 1, 1])); put(column(true), P.filter((q) => inRawdah(q.x, q.z)).map((q) => [q.x, 0, q.z, 0, 1, 1, 1]));
   // the arches: from each column to the next in its row, and to the next row
   const A = [], RED = [], get = (r, c) => c >= 0 && P.find((q) => q.r === r && q.c === c), link = (a, b, L) => { const w = Math.hypot(b.x - a.x, b.z - a.z); if (w > 3 && w < 8) L.push([(a.x + b.x) / 2, SPR, (a.z + b.z) / 2, Math.atan2(-(b.z - a.z), b.x - a.x), w, Math.min(w, 5), 1]); };
   for (const q of P) { const e = get(q.r, q.c + 1); if (e) link(q, e, q.r === 9 ? RED : A); const n = get(q.r + 1, q.c); if (n) link(q, n, A); }
@@ -71,7 +72,7 @@ export function oldHall(U) {
   for (const px of [541, 737]) { const [x, z] = PX(px, 254); G.push(box(0.8, 1.5, 0.8, x, 5.0, z, I.PINK), box(0.96, 0.14, 0.96, x, 5.68, z, I.GOLD)); }
   // over the arcade to the court
   G.push(box(x1 - x0, 11.9 - 8.7, 0.6, (x0 + x1) / 2, 10.3, -72.3, I.REDARC), box(x1 - x0, 0.2, 0.9, (x0 + x1) / 2, 9.2, -72.3, I.STONE), box(8.4, 3.2, 0.6, x0 + 3, 7.3, -72.3, I.REDARC), box(x1 - X, 3.2, 0.6, (x1 + X) / 2, 7.3, -72.3, I.REDARC));
-  const fl = new PlaneGeometry(94.4, 53); fl.rotateX(-Math.PI / 2); const floor = new Mesh(at(tag(fl, I.OLDFLOOR), 2.95, 0.03, -48.9), m); g.add(floor, new Mesh(merge(G), m));
+  const fl = new PlaneGeometry(94.4, 51); fl.rotateX(-Math.PI / 2); const floor = new Mesh(at(tag(fl, I.OLDFLOOR), 2.95, 0.03, -47.9), m); g.add(floor, new Mesh(merge(G), m));
   // small hanging lights
   const lamp = merge([lathe([[0.01, 2.6], [0.03, 2.58], [0.03, 0.7], [0.45, 0.6], [0.5, 0.45], [0.2, 0.4]], 12, I.GOLD), lathe([[0.42, 0.44], [0.4, 0.1], [0.25, -0.1], [0.02, -0.16]], 12, I.CRYSTAL), lathe([[0.05, -0.12], [0.08, -0.2], [0.02, -0.34]], 8, I.GOLD)]);
   put(lamp, BAYS.filter((b) => (b.i + b.c) % 2 === 0).map((b) => [b.x, 5.0, b.z, 0, 1.25, 1.25, 1.25]));

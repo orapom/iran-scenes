@@ -29,6 +29,7 @@ for the part viewer:
 | materials | `surface.js` (outside), `surface-in.js` (inside), `noise.js` | one shader each, a kind per vertex; outside with floodlight by tier at night, inside lamp-lit day and night |
 | shared shapes | `kit.js` | corbels, parapets, rails, merlons, finials |
 | south front, old walls | `facade.js` | 25-bay portico, two-plane upper wall, side walls with the old gates |
+| inner court | `court-front.js`, `court-mast.js`, `carpets.js` | the red arcade front, the slim white umbrella columns, the carpets in and outside the courts |
 | roofs | `roof.js`, `saudi-roof.js` | small domes over the old hall's bays; prayer deck, 27 sliding domes, court parapets |
 | domes | `green-dome.js`, `white-dome.js` | traced profiles, seamed lead, windows, gilded finials |
 | minarets | `minaret-raisiyya.js`, `minaret-salam.js`, `minaret-saudi.js`, `minarets.js` | three drawings, placed ten times |
@@ -56,7 +57,7 @@ the evening.
 - No inscriptions (none verified): bands that carry texts in truth are plain scrolls.
 - The first (1951-55) enlargement is drawn with the second one's columns and arches; its own differ.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.
-- The upper rooms, stairs, minaret interiors, basement and service rooms are not built; no carpets in the courts.
+- The upper rooms, stairs, minaret interiors, basement and service rooms are not built.
 - The eastern aisle of the old hall has a flat coffered ceiling where the real one has domes.
 - The far city is plain blocks with window patterns, not the real hotels.
 - The people come close when you walk; the opening view keeps them small and far off.

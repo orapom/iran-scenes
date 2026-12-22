@@ -54,6 +54,8 @@ export const K = {
   GREENTILE: 34, // glazed green tile with gold scrolls (no text)
   CRIMSON: 35,  // the deep red band with gold scrolls (no text)
   CITY: 36,     // the streets and yards of the city, seen from the air
+  REDWASH: 37,  // the red lime-wash of the old hall's court front
+  CARPET: 38,   // the courts' carpets, one to a plane (uv): red in the inner courts, brown-olive outside
 };
 
 export function surface(U, opts = {}) {
@@ -263,6 +265,18 @@ export function surface(U, opts = {}) {
             c = mix(k == 34 ? vec3(0.035, 0.17, 0.075) : vec3(0.19, 0.035, 0.028), vec3(0.62, 0.45, 0.16), g1 * 0.55); gRough = 0.28;
           }
           else if (k == 36) { c = vec3(0.40, 0.34, 0.27) * (0.8 + 0.35 * broad); vec2 st = abs(fract(vW.xz / vec2(90.0, 70.0) + 0.13 * broad) - 0.5); c = mix(c, vec3(0.20, 0.195, 0.19), step(0.42, max(st.x, st.y)) * 0.8); gRough = 0.95; gEmit = uLamp * c * vec3(1.0, 0.72, 0.42) * 0.28; }
+          else if (k == 37) { c = vec3(0.285, 0.092, 0.058) * (0.86 + 0.2 * broad) * (0.94 + 0.1 * grain); gRough = 0.85; }
+          else if (k == 38) {
+            // a field of small flowers with a medallion, a dark figured border between two light lines (p2-sah04)
+            vec2 q = (vUv0 - 0.5) * vec2(5.7, 3.7), e = vec2(2.85, 1.85) - abs(q); float b = min(e.x, e.y), aw = max(fwidth(b), length(fwidth(q)) * 0.6) + 0.004, red = step(-30.0, vW.x) * step(vW.x, 30.0) * step(vW.z, -60.0), far = clamp(1.5 - aw * 18.0, 0.0, 1.0);
+            vec3 f0 = mix(vec3(0.155, 0.12, 0.075), vec3(0.27, 0.022, 0.026), red), f1 = mix(vec3(0.33, 0.27, 0.18), vec3(0.40, 0.20, 0.12), red), nv = mix(vec3(0.030, 0.038, 0.062), vec3(0.075, 0.012, 0.024), red);
+            vec2 w = q * 13.0; float fl = sin(w.x + 1.6 * sin(w.y * 1.3)) * sin(w.y + 1.6 * sin(w.x * 1.1)), fig = 0.75 * smoothstep(0.5, 0.75, fl) - 0.45 * smoothstep(0.5, 0.8, -fl);
+            c = mix(f0, f1, max(fig, 0.0) * 0.8 * far + 0.10 * (1.0 - far)); c = mix(c, nv, max(-fig, 0.0) * 0.9 * far);
+            float md = length(q * vec2(0.72, 1.0)) + 0.07 * sin(atan(q.y, q.x) * 8.0); c = mix(c, nv * 1.5, (smoothstep(0.62, 0.6, md) - smoothstep(0.52, 0.5, md)) * 0.9); c = mix(c, mix(f1, nv, 0.25 + 0.5 * step(0.0, sin(md * 40.0))), smoothstep(0.42, 0.4, md) * 0.6 * far);
+            float bd = 1.0 - smoothstep(0.46, 0.46 + aw, b); vec2 t = q * 15.0; vec3 bc = mix(nv, f1, smoothstep(0.2, 0.5, sin(t.x + 1.4 * sin(t.y)) * sin(t.y + 1.4 * sin(t.x))) * 0.75 * far + 0.14 * (1.0 - far)); c = mix(c, bc, bd);
+            c = mix(c, f1 * 1.15, (1.0 - smoothstep(0.022, 0.022 + aw, abs(b - 0.46)) + 1.0 - smoothstep(0.018, 0.018 + aw, abs(b - 0.12))) * 0.8); c = mix(c, nv, 1.0 - smoothstep(0.05, 0.05 + aw, b));
+            c *= 0.9 + 0.2 * grain; gRough = 0.97;
+          }
           c *= foot;
           diffuseColor.rgb = c;
           // night (night01, night04, night06, night08): the court's lamps wash the front softly from in front, brightest at
@@ -273,6 +287,7 @@ export function surface(U, opts = {}) {
           if (k == 9 || k == 23 || k == 24) wash = 0.16;
           if (k == 4 || k == 33) wash = 0.22;
           if (k == 34 || k == 35) wash = 0.6;
+          if (k == 37) wash = 0.5; if (k == 38) wash = 0.42;
           if (k == 3 || k == 27) { wash = 0.42 * (0.6 + 0.4 * clamp(-n.x * 0.5 + n.z * 0.6 + 0.3, 0.0, 1.0)); wc = vec3(1.5, 1.0, 0.8); }
           if (k == 5) wash = 0.24;
           if (k == 14) wash = 0.18;

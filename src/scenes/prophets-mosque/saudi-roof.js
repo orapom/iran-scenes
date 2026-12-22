@@ -27,7 +27,7 @@ export function saudiRoof(mat) {
   const deck = new Mesh(d, mat); g.add(deck);
   const wall = (ax, az, bx, bz, h, t = 0.5, y = SDECK) => G.push(box(Math.abs(bx - ax) + t, h, Math.abs(bz - az) + t, (ax + bx) / 2, y + h / 2, (az + bz) / 2, K.CREAM), box(Math.abs(bx - ax) + t + 0.24, 0.16, Math.abs(bz - az) + t + 0.24, (ax + bx) / 2, y + h, (az + bz) / 2, K.CREAM));
   wall(FIRST.x0, -73, FIRST.x0, FIRST.z1, 1.7); wall(FIRST.x1, -73, FIRST.x1, FIRST.z1, 1.7); wall(FIRST.x0, FIRST.z1, FIRST.x1, FIRST.z1, 1.7);
-  for (const [x0, x1, z0, z1] of COURTS) { wall(x0, z0, x1, z0, 0.9); wall(x0, z1, x1, z1, 0.9); wall(x0, z0, x0, z1, 0.9); wall(x1, z0, x1, z1, 0.9); }
+  for (const [x0, x1, z0, z1] of COURTS) { if (z0 < -80) wall(x0, z0, x1, z0, 0.9); wall(x0, z1, x1, z1, 0.9); wall(x0, z0, x0, z1, 0.9); wall(x1, z0, x1, z1, 0.9); }
   for (const [a, b] of [[-57, -44], [46.4, 59.4]]) for (let z = -78; z > -210; z -= 3) G.push(box(b - a, 0.5, 0.9, (a + b) / 2, SDECK + 0.25, z, K.ROOF));
   // the lit stairheads and plant rooms at the first enlargement's north end (air04)
   for (const [x, z, w, dd, h] of [[-40, -199, 14, 8, 3.4], [49, -199, 14, 8, 3.4], [4.2, -205, 20, 11, 2.6]]) G.push(box(w, h, dd, x, SDECK + h / 2, z, K.CREAM), box(w + 0.4, 0.2, dd + 0.4, x, SDECK + h, z, K.CREAM));

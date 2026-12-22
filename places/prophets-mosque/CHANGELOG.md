@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the red court front and the carpets
+- **Changed:** the old hall's red front to the southern inner court (arcade on red columns, bosses, cornice, finials, crest,
+  two white bays), with the court brought up to it; the inner courts' own slim white umbrella columns; red carpets in the
+  inner courts, brown-olive ones in rows under the umbrellas either side of the old hall. All on the site map.
+- **Reviewed by:** worker's comparison with p2-sah01 to p2-sah06.
+- **Left:** see README, known gaps; the panels over the white bays carry texts in truth and are plain here.
+
 ## 2026-12-22: the night closer to the photos
 - **Changed:** the folded umbrellas cream with fine gilt lines, lit from their lanterns (they were dark); the south wall paler
   and brighter; the minarets' upper tiers brighter and whiter.

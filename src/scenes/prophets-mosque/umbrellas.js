@@ -23,7 +23,7 @@ function mast() {
 // the hub on top of the mast, above the membrane when open; it rises with the folding crown
 const hub = (y) => at(lathe([[0.75, 0], [0.55, 0.12], [0.3, 0.5], [0.14, 0.62], [0.2, 0.8], [0.1, 0.98], [0.14, 1.1], [0.0, 1.6]], 12, K.GOLD), 0, y, 0);
 
-export function umbrellas(U, list = UMBRELLAS) {
+export function umbrellas(U, list = UMBRELLAS, post = null) {   // post: another column, in true metres
   const n = list.length, o = new Object3D(), G = new Group();
   const bend = (key, extra = '') => {
     const m = surface(U, { key }), prev = m.onBeforeCompile;
@@ -42,11 +42,11 @@ export function umbrellas(U, list = UMBRELLAS) {
   };
   const sheet = tag(new PlaneGeometry(1, 1, 64, 9), K.FABRIC); sheet.translate(0.5, 0.5, 0);
   { const u = sheet.attributes.uv, p = sheet.attributes.position; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i), p.getY(i)); }
-  const can = new InstancedMesh(sheet, bend('canopy'), n), mm = new InstancedMesh(mast(), U.mat, n), hb = new InstancedMesh(hub(0), U.mat, n);
+  const can = new InstancedMesh(sheet, bend('canopy'), n), mm = new InstancedMesh(post || mast(), U.mat, n), hb = new InstancedMesh(hub(0), U.mat, n);
   const dm = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   dm.onBeforeCompile = (sh) => { sh.uniforms.uOpen = U.uOpen; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + UMB_GLSL).replace('#include <begin_vertex>', 'vec3 transformed = umb(uv, uOpen);'); };
   can.customDepthMaterial = dm;
-  list.forEach(([x, z, s = 1, sy = 1], i) => { o.position.set(x, 0, z); o.scale.set(s, sy, s); o.updateMatrix(); mm.setMatrixAt(i, o.matrix); can.setMatrixAt(i, o.matrix); });
+  list.forEach(([x, z, s = 1, sy = 1], i) => { o.position.set(x, 0, z); o.scale.set(s, sy, s); o.updateMatrix(); can.setMatrixAt(i, o.matrix); if (post) { o.scale.set(1, 1, 1); o.updateMatrix(); } mm.setMatrixAt(i, o.matrix); });
   for (const m of [mm, can, hb]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; G.add(m); }
   can.userData.noReflect = true;
   let last = -1;
