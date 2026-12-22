@@ -41,7 +41,8 @@ const OWN_SKY = new Set([]);
 const ownSky = q.get('sky') === '1' ? false : own.own || OWN_SKY.has(id) || q.get('sky') === '0';   // ?sky=1: the real sky even for those
 if (!ownSky) { theme = themeOf(clock.get()); applyTheme(theme); }
 
-const ERA_NAME = { today: { fa: 'امروز', en: 'Today' }, complete: { fa: 'کامل', en: 'Complete' } };
+// a scene may name its own eras: `eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }` beside `eras`
+const ERA_NAME = { today: { fa: 'امروز', en: 'Today' }, complete: { fa: 'کامل', en: 'Complete' }, ...(await LOADERS[id]()).default.eraNames };
 const ui = document.createElement('div'); ui.className = 'ui';
 let paintEra = () => {};
 if (embed) document.body.classList.add('embed');

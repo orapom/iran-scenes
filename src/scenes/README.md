@@ -30,6 +30,7 @@ export default {
   state; keep the camera, sky and landscape the same in both, and share terrain and materials (put each state's
   buildings in its own file).
 - The page shows a switch «امروز / Today» · «کامل / Complete» beside the theme button only for scenes with `eras`.
+  Other names (22 Dec 2026): `eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }` beside `eras`; keep them as short.
   Switching remounts the scene with the other state (a new WebGL context, cross-faded; the old one is destroyed), keeps
   the theme, and sets `?era=complete` in the address without reloading. Test a state directly with
   `/<id>/?era=complete&debug=1`; `window.__setEra('today')` switches from the console with `?debug=1`.
