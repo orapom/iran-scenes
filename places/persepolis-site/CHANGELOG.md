@@ -5,6 +5,13 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: the site map made honest
+- Compared with the satellite picture, OpenStreetMap and the excavation report's plan of the whole terrace: the map grows from 144 to 183 areas, 101 of them built.
+- Taken back to "not built yet", because only a stand-in is there: the court between the gate and the Apadana, the Apadana's east court, the north-west quarter, the Apadana's four towers and southern storerooms.
+- NOTES.md lists what is in the real place and not here yet. Nothing that stood in the versions of 20 and 22 December is lost.
+- Reviewed by the orchestrator (map opened on desktop and phone, no errors). Codex: unavailable.
+- Left: build what is missing, first the garrison quarters and the Hall of Thirty-two Columns.
+
 ## 2026-12-23: the tombs' worn panels, their rock and their night
 - **Changed:** the carved panels carry the crust of the photographs, grey, lime, orange and near-black in falling streaks; the bearers, the king, the
   fire altar and the frame are worn figure by figure after the photographs, edges rounded, the relief a third lower in patches (only stone taken

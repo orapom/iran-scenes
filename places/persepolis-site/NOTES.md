@@ -237,3 +237,23 @@ court floor | 21, sun | 173 165 161 | 1.11 | 0.95
 
 Rendered now: back wall 191 157 128 (1.54, 0.64); foot 163 158 149 (1.07, 0.88); masses 165 139 112 and 167 142 117 (1.45, 0.64); right wall 89 75 61 and left 77 64 51 (1.48, 0.62); panel 198 166 139 (1.47, 0.68); floor 164 147 130.
 Before this pass: back wall 185 168 143 (1.24, 0.70); masses 158 141 120 (1.28, 0.70); right wall 99 87 71 (1.33, 0.64).
+
+## In the real place, not here yet
+Counted on 23 Dec 2026 on the satellite picture (zoom 18 and 20, turned to the terrace's axes), OpenStreetMap and the excavation report's plan of the
+whole terrace (fig. 21, the pocket plan) laid over the scene. Each has its outline in `sitemap.js` with `built: false`; the list shrinks as they are built.
+
+Where | What | Source, measure
+---|---|---
+Terrace, east | rooms east of the Unfinished Gate (25 x 50 m); the Hall of Thirty-two Columns (4 x 8, 21 x 34 m inside) and its portico (2 x 8); the lane south of it; the garrison's row of rooms (22 x 101 m) with their long corridor | fig. 21 (broken lines: seen, not dug by that expedition); the satellite shows them as restored footings
+Terrace, north | the great bastion (28 x 24 m, two inner corridors and a stair); store rooms along the wall in three groups; the way below them; traces of walls in the north-west; the north wall in nine set-backs, two of them round the bastion | fig. 21, satellite
+Terrace, east edge | seven towers about 19 x 19 m under mounds, one dug; curtain walls 10 m thick; the garrison's house by the Treasury's street; the moat and its retaining wall; the dry-stone wall at the mountain's foot | the report, pages 206-211, figs 21, 82
+Terrace, courts | the court between the gate and the Apadana, the Apadana's east court, the north-west quarter: a stand-in ground until rebuilt; the rows of found stones, the wooden and paved ways | satellite, photographs
+Apadana | its four towers' inner rooms and stairs; the southern storerooms (some 20 rooms); the two small porches at the terrace's edge | fig. 21
+Terrace, south | the south wall's nine steps; the columned pavilion at the south-western corner (4 x 4); the fortification's inner wall south of the Treasury; today's southern way in | fig. 21, satellite
+Smaller things | the griffin capitals, the shelter over the Tachara's reliefs, the rock-cut cistern, open drains, ropes, signs, keepers' huts | satellite, photographs
+South today | the walled garden and its pool, the grove, the long office building and its neighbours, the car shed, the yard, the roads, the excavated ruins of the plain | satellite, OpenStreetMap
+West today | the tent city of 1971 (a round centre of 30 m radius, five avenues, about fifty round frames), its pine woods, the hotel and garden, the visitors' tent roof, the ticket office, the car park, the stand of the evening show, the road along the wall | satellite, OpenStreetMap
+Mountain | the fortification wall over the ridge | satellite, fig. 21, the report's page 62
+
+Flagged built before, taken back because a stand-in is not built: the two courts, the north-west quarter, the Apadana's four towers and southern storerooms. The
+terrace, the northern shelter and the Apadana's west forecourt say in their names what is only partly there. Nothing that stood in the versions of 20 and 22 December is lost.
