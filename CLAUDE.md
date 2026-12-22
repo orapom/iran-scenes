@@ -137,6 +137,17 @@ Delete what you no longer need without being asked: at the end of every pass, be
 - Only what your own session made. Look before you delete; not sure whose it is or whether it is needed: leave it and ask. Remove a worktree
   with `git worktree remove` (no --force while it holds unsaved work).
 
+### Is anything missing? Check against the real place, not against your own list (owner, 23 Dec 2026)
+A shrine went through five passes and several reviews while whole courts, car parks and the buildings round them were missing: its map listed
+only what had been built, an almost empty court was flagged `built`, and the reviews compared only what stood there with photos.
+- Now, and at the start of every pass: go over the satellite picture and OSM of the whole place, the plans, and photos and videos of every side,
+  and write down everything that is really there (courts, buildings, rooms, gates, streets, walls, basins, fountains, furniture, trees). For the
+  complete era, do the same with the excavation plans and descriptions.
+- Everything on that list goes into `sitemap.js`; `built: true` only when it is really built, outside and, where one can enter, inside. Paving
+  with a few trees, an empty shell or a plain box is not built. What is only partly there says so in its name.
+- Also compare with your own earlier versions (`git log`, older frames): nothing that was once there may have been lost unnoticed.
+- Every review answers first: what is in the real place and not in the scene? A large missing part comes before polishing a finished one.
+
 ### Go easy on the machine (owner, 23 Dec 2026)
 About ten sessions share one computer (11 cores, 18 GB of memory). Slower is fine, blocking the others is not.
 - Blender: always `nice -n 15 .../Blender -t 4 -b ...` (4 of the 11 cores, and others go first). Other long jobs (Sculta, builds of
