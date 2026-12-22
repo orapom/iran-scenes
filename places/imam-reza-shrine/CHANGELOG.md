@@ -4,6 +4,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 14
+- **Changed, from the reviews of pass 12:** the iwans' spandrels carry arabesque scrolls, mirrored about the arch and
+  different from iwan to iwan, instead of a grid of rosettes (`kit/scrolls.js`; photos emam-reza-2020, jom6, qud3); the
+  Azadi gold iwan has one arched panel each side of its door with a square of flowers over it, wider side panels, a white
+  scroll band and a larger roundel (emam-reza-2020); the Goharshad dome's outline is read off photo air5: fuller
+  shoulders, a short point; the outer brick walls are calmer.
+- **Night:** the walls' light falls off with height and differs from bay to bay, the sky fill is weaker, the paving has
+  uneven pools of light, the turquoise domes are darker (c5, qud1, the 2022 night photo).
+- **Reviewed by:** Codex and Opus (the two `2026-12-22-whole-pass12` files), before these changes.
+- **Left:** tiled vaults look flat; the Khomeini hall's gold facets and tiered chandeliers; the Jomhouri flower stands
+  and rugs; the ribs of the gold vault are lighter and thinner than in the photo; relief on the zarih.
+
 ## 2026-12-22: pass 13
 - **Changed, from the two reviews of pass 12:** the halls' mirror work is written anew: ordered square glass pyramids
   that reflect the red floor, the walls and the ten nearest chandeliers (`kit/aine.js`, photo cei1); the Jomhouri

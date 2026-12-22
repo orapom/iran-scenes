@@ -104,7 +104,7 @@ function build(ctx) {
       const lamp = K.S.setNight(n, sky) ?? K.U.uLamp.value, k = K.U.uLamp.value; void lamp; hooks.applyColors(col, n, sky); K.S.dress(root, n); K.night(k); lightStrings.setNight(k); roofLamps.setNight(k); fountain.setNight(k);
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.4 * (1 - n)).lerp(C.hazeNight, 0.7 * n); scene.fog.color.copy(C.haze);
       sun.color.copy(C.sunDay).lerp(C.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.3, n);
-      lights.hemi.color.copy(C.skyDay).lerp(C.skyNight, k); lights.hemi.groundColor.copy(C.gDay).lerp(C.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.55, 0.85, k); lights.back.intensity = 0; lights.key.intensity = 0;
+      lights.hemi.color.copy(C.skyDay).lerp(C.skyNight, k); lights.hemi.groundColor.copy(C.gDay).lerp(C.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.55, 0.55, k); lights.back.intensity = 0; lights.key.intensity = 0;
     },
     explore: {
       cell: matchMedia('(pointer: coarse)').matches ? 0.4 : 0.25, bounds: BOUNDS,

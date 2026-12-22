@@ -3,6 +3,7 @@
 // a rope moulding round the arch, tall panels or slim niches up the sides, a pale stone dado.
 // The inscription bands stay scrollwork until their texts are confirmed (project rule).
 import { archPts, painter, persianArch, rectPts } from '../paint.js'; import { mats } from './mats.js';
+import { SCROLL, scrolls } from './scrolls.js';
 export const meta = {
   id: 'imam-reza-shrine/pishtaq-tile', name: { fa: 'کاشی پیش‌طاق', en: 'Pishtaq tilework' }, kind: 'material', place: 'imam-reza-shrine', made: 'code',
   sources: ['src/scenes/imam-reza-shrine/PLAN.md#iwans'],
@@ -25,7 +26,7 @@ export function sheet(K, look, I, { aw, sp, rise }) {
     // the long frieze panel over the arch, in its own frame
     p.arabesque(rectPts(-x1 + 0.15, x1 - 0.15, y1 - fh, y1 - 0.12), { bg: L.frieze, S: fh * 0.5, style: 1, borderCol: L.rim, bw: 0.08 });
     // the spandrels
-    const s1 = Math.min(x1 - 0.12, aw / 2 + Math.max(0.5, (x1 - aw / 2) * 0.35)), y2 = y1 - fh - 0.2; p.arabesque(rectPts(-s1, s1, sp - 0.4, y2), { bg: L.span, S: 0.8, style: 3, borderCol: L.rim, bw: 0.07 });
+    const s1 = Math.min(x1 - 0.12, aw / 2 + Math.max(0.5, (x1 - aw / 2) * 0.35)), y2 = y1 - fh - 0.2; scrolls(p, -s1, s1, sp - 0.4, y2, { bg: L.span, seed: Math.round(w * 7 + h), ...(SCROLL[look] || SCROLL.tile) }); p.stroke(rectPts(-s1, s1, sp - 0.4, y2), L.rim, 0.07, 0.7);
     // the sides: framed panels one over the other, or slim dark niches between them (the gold iwans)
     const c = (aw / 2 + 0.3 + x1) / 2, hw = Math.max(0.3, (x1 - aw / 2 - 0.3) / 2 - 0.08); for (const s of [-1, 1]) for (let y = D + 0.15, j = 0; y < y1 - fh - 0.6; j++) { const slim = false, e = Math.min(y + (slim ? 3 : 2.2), y1 - fh - 0.2), q = rectPts(s * c - hw, s * c + hw, y, e - 0.12); if (Math.abs(s * c) + 0.1 < s1 && y > sp - 0.6) break; p.arabesque(q, { bg: L.panel[slim ? 1 : 0], v: 0, S: Math.min(0.5, hw), style: 0, borderCol: L.rim, bw: 0.05 }); const a = archPts(s * c - hw * 0.55, s * c + hw * 0.55, y + 0.15, e - 0.45 - hw * 0.5, 8, 0.2); if (slim) { p.fill(a, '#141a2c', 0.4, 0.3, 0.3); p.stroke(a, L.rim, 0.06, 0.7); } y = e; }
     // the gold iwans: four slim niches up each side, shorter the higher they stand (photo emam-reza-2020)

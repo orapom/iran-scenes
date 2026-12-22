@@ -38,7 +38,7 @@ minarets, pools, carpets, approaches) and `outlines.js` (OpenStreetMap outlines)
 | Outer domes | `kit/dome.js` |
 | Buildings, roofs, approaches, city | `fabric.js` |
 | Pilgrims in the courts and halls | `pilgrims.js` (people from `src/lib/people.js`) |
-| Materials: tile, mirror work, mosaic, chased metal, paving, roofs | `kit/mats.js`, `kit/aine.js`, `kit/mosaic.js`, `kit/chased.js`, `gold-plate.js` |
+| Materials: tile, mirror work, mosaic, chased metal, paving, roofs | `kit/mats.js`, `kit/aine.js`, `kit/mosaic.js`, `kit/chased.js`, `kit/scrolls.js`, `gold-plate.js` |
 | Small meshes left out from the air | `kit/far-cull.js` |
 | Site map | `sitemap.js` (made from `plan.js`) |
 
