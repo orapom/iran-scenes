@@ -18,6 +18,8 @@ import { completeCity } from './bishapur/city/complete.js';
 import { free } from './bishapur/city/plan.js';
 import { townPlaster } from './bishapur/city/plaster-material.js';
 import { flames, lampPicker, uLampOn, litByLamps } from './bishapur/city/lamplight.js';
+import { oilLamps } from './bishapur/city/oil-lamp.js';
+import { uMove } from './bishapur/city/animal.js';
 import { STATE } from './bishapur/outline.js';
 import { temple } from './bishapur/temple.js';
 import { palace } from './bishapur/palace.js';
@@ -52,7 +54,8 @@ function build(ctx) {
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
-  const colStone = stoneMat(stone, '#f3e6d0', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true, bounce: true });
+  // (complete: freshly dressed stone: a fine close grain, none of the ruin's pits and runs)
+  const colStone = stoneMat(stone, '#f3e6d0', { ...(whole ? { scale: 2.7, amp: 0.3, bump: 0.22 } : { scale: 1.1, amp: 0.65 }), roughness: 0.9, vertexColors: true, bounce: true });
   const colBase = ashlarMat(stone, noise, whole ? 0.15 : 1);
   // (the temple's blocks carry their own tones in vertex colours)
   const ashlar = stoneMat(stone, '#f2f0eb', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
@@ -90,10 +93,11 @@ function build(ctx) {
     for (let i = 0; i < 30; i++) lampsAt.push([560 + rnd() * 140, -460 + rnd() * 120]);   // N of the river
     for (let i = 0; i < 10; i++) lampsAt.push([370 + rnd() * 60, -350 + rnd() * 40]);     // museum, ticket office
   }
-  const lamps = new InstancedMesh(lampG, lampM, lampsAt.length), o = new Object3D();
-  lampsAt.forEach(([x, z, y, k], i) => { o.position.set(x, y ?? groundY(x, z) + 3 + rnd() * 3, z); o.scale.setScalar((k ?? 0.5) * 2); o.updateMatrix(); lamps.setMatrixAt(i, o.matrix); });
+  const LI = whole ? CITY.userData.lights : null, wayOut = (i) => { const [x, z] = lampsAt[i], l = LI[i]; return Math.atan2(l[0] - x, l[2] - z); };
+  const lamps = whole ? oilLamps(lampsAt.map(([x, z, y, k], i) => [x, y, z, k, wayOut(i)])) : new InstancedMesh(lampG, lampM, lampsAt.length), o = new Object3D();
+  if (!whole) lampsAt.forEach(([x, z, y, k], i) => { o.position.set(x, y ?? groundY(x, z) + 3 + rnd() * 3, z); o.scale.setScalar((k ?? 0.5) * 2); o.updateMatrix(); lamps.setMatrixAt(i, o.matrix); });
   scene.add(lamps);
-  const FLAMES = whole ? flames(lampsAt.map(([x, z, y, k]) => [x, y, z, k])) : null, pickLamps = whole ? lampPicker(CITY.userData.lights) : null; if (whole) scene.add(FLAMES);
+  const FLAMES = whole ? flames(lampsAt.map(([x, z, y, k], i) => { const a = wayOut(i); return [x + Math.sin(a) * k * 1.3, y - k * 0.72, z + Math.cos(a) * k * 1.3, k]; })) : null, pickLamps = whole ? lampPicker(CITY.userData.lights) : null; if (whole) scene.add(FLAMES);
 
   // sunlight with shadows, drawn once, fitted round the columns and the near ruins
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -146,7 +150,7 @@ function build(ctx) {
     update(t, dt, camera) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
-      if (whole) { CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
+      if (whole) { if (!ctx.STILL) uMove.value = t; CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
       if (dp < 150) aimSun(1); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },

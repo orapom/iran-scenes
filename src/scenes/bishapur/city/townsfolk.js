@@ -1,49 +1,72 @@
-// The people of the complete city, from the shared people library: men in a sleeved tunic to the knee over loose trousers, some with a
-// round felt cap; older men in a long robe and cloak; women in a mantle drawn over the head; children in tunics. The nearest thing the
-// library has to the belted knee-length tunic over loose trousers and the women's tunic and veil of the time; still missing: the belt and
-// the full bushy hair (NOTES.md, "People and animals"). Who stands where is made up. By night only a few remain, by the lamps.
+// The people of the complete city, from the shared people library: men and boys in a sleeved tunic to the knee over loose trousers, belted, most
+// bareheaded with bushy hair, some in a felt cap; women in a long sleeved tunic to the ankle, some girdled below the bust, their hair
+// bound (the veil belonged to noblewomen and court musicians: NOTES.md, "People and animals"). Hair, caps and belts are sasanian-dress.js. Who stands where is
+// made up. By night only a few remain, by the lamps.
+import { DoubleSide } from 'three';
+// opened in the complete state: the library is fetched along with the scene, so the people come soon after the first frame
+if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search)) import('../../../lib/people.js').catch(() => {});
+import { attire } from './sasanian-dress.js';
+import { hideMat, shadeHue } from './animal.js';
+import { rng } from './plan.js';
 export const meta = {
   id: 'bishapur/city-townsfolk', name: { fa: 'مردم شهر، حدود ۲۷۰ میلادی (بازسازی)', en: 'Townsfolk, about 270 AD (reconstruction)' },
   kind: 'person', place: 'bishapur', made: 'code',
-  size: { w: 60, d: 45, h: 1.75 }, sources: ['places/bishapur/NOTES.md#people-and-animals'], budget: { tris: 120000 },
+  size: { w: 60, d: 45, h: 1.75 }, sources: ['places/bishapur/NOTES.md#people-and-animals'], budget: { tris: 150000 },
 };
-const LEATHER = ['#4a3222', '#5a3e2a', '#38271b'], WOOL = ['#cfc3a8', '#bda98a', '#a58c6a', '#d8ceb8'], TUNIC = [...WOOL, '#7a5346', '#85684f', '#6d675c', '#9a8357', '#6e6a57', '#c2b295'], TROUSER = ['#8f7a5c', '#a99676', '#6e5a44', '#7c6a55', '#b9a98a', '#5b5148'];
-const MANTLE = ['#cdb68e', '#7d5a4d', '#a08a5e', '#a39273', '#9a8570', '#cdc4b0', '#75604f'];
-export const PALETTE = {
-  skin: ['#d6a786', '#cc9a78', '#c08b69', '#b07a5a', '#a87350'], hair: ['#15110e', '#1c1511', '#241a13'], grey: ['#8d8882', '#a9a49d', '#c4c0ba'],
-  mix: { kameez: 0.5, robe: 0.08, chador: 0.27, boyLong: 0.08, girlChador: 0.07 }, poses: { walk: 0.6, stand: 0.4 }, groups: { pair: 0.25 },
-  colors: {
-    kameez: { top: TUNIC, bottom: TROUSER, acc2: ['#5a4632', '#3d3026', '#8a765a', '#6b3a2a'], shoe: LEATHER },
-    robe: { top: WOOL, acc: ['#614b40', '#54493f', '#75694f', '#57524a'], acc2: ['#5a4632', '#8a765a'], shoe: LEATHER },
-    chador: { top: MANTLE, shoe: LEATHER }, girlChador: { top: ['#a89a7e'], pattern: ['#a89a7e'], motif: ['#a89a7e'], shoe: LEATHER },
-    boyLong: { top: ['#cfc3a8', '#85684f', '#9a8357', '#8a7a64'], bottom: TROUSER, shoe: LEATHER },
-  },
-};
+const LEATHER = ['#4a3222', '#5a3e2a', '#38271b'], TUNIC = ['#cfc3a8', '#bda98a', '#a58c6a', '#d8ceb8', '#8c6352', '#9a7a58', '#7f7a6a', '#b39d6c', '#7c7a60', '#c2b295', '#7e8080'], TROUSER = ['#8f7a5c', '#a99676', '#7e6a50', '#8c7a63', '#b9a98a', '#6b6055'];
+const GOWN = ['#cdb68e', '#94695a', '#baa57a', '#a39273', '#b7a184', '#d6ccb6', '#8a7a86', '#8e8d88'], HAIR = ['#33251b', '#3d2c1f', '#4a3524', '#2c211a'], GREY = ['#8d8882', '#a9a49d'], FELT = ['#8a6f4e', '#6a5540', '#a08c6c', '#5a4636'], BELT = ['#5a3a26', '#74463a', '#c9b48a', '#5e6066', '#8a6a34'];
+export const PALETTE = { skin: ['#d6a786', '#cc9a78', '#c08b69', '#b07a5a', '#a87350'], hair: HAIR, grey: GREY, mix: { kameez: 1 }, poses: { stand: 1 }, colors: { kameez: { top: TUNIC, bottom: TROUSER, shoe: LEATHER }, thobe: { top: GOWN, shoe: LEATHER } } };
 const turn = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
-// points: [x, z, looks at x, z, outfit, pose, body, top colour]; night: those who stay by the lamps
+const SKULL = { man: 0.118, woman: 0.112, boy: 0.105, girl: 0.105 }, STAND = {};
+// one person: kind m(an), o(ld man), w(oman), b(oy), g(irl)
+function one(R, kind, at, top) {
+  const P = (a) => a[Math.floor(R() * a.length)], woman = kind === 'w' || kind === 'g', hair = kind === 'o' ? P(GREY) : P(HAIR), cap = kind === 'm' && R() < 0.3 || kind === 'o' && R() < 0.5 ? P(FELT) : null;
+  return { p: { ...at, outfit: woman ? 'thobe' : 'kameez', body: { m: 'man', o: 'man', w: 'woman', b: 'boy', g: 'girl' }[kind], colors: { hair, acc2: hair, top: top || P(woman ? GOWN : TUNIC), beard: kind === 'm' || kind === 'o' ? 0.55 + R() * 0.45 : 0, hairAmt: 1 } }, w: { hair, cap, belt: woman && R() < 0.4 ? null : P(BELT) } };
+}
+// points: [x, z, looks at x, z, kind, pose, colour of the tunic, stays by night]
 const SQUARE = [
-  [-4.6, -5.9, -3.7, -5.4, 'kameez', 'stand', 'man', '#7a5346', 1], [-3.7, -5.3, -4.6, -5.9, 'kameez', 'stand', 'man', '#cfc3a8', 1], [-4.3, -4.8, -4.2, -5.7, 'robe', 'stand', 'oldman', 0, 1],
-  [-0.9, -15.0, -3.5, -14.6, 'kameez', 'stand', 'man', '#9a8357', 1], [-2.6, -13.4, -0.9, -15.0, 'chador', 'stand', 'woman', '#7d5a4d', 0], [-3.1, -12.7, -1.2, -13.6, 'girlChador', 'stand', 'girl', 0, 0],
-  [0.6, -10.2, -3, -9, 'robe', 'sitCross', 'oldman', 0, 1], [-0.1, -11.4, 0.6, -10.2, 'kameez', 'sitCross', 'man', '#6e6a57', 1],
-  [-6.9, -11.6, -5.4, -11.2, 'chador', 'stand', 'woman', '#c9bb9c', 0], [-6.6, -10.4, -5.4, -11.2, 'chador', 'stand', 'woman', '#a39273', 0],
-  [3.1, -6.9, 5.2, -7.6, 'kameez', 'stand', 'man', '#a58c6a', 0], [9.0, -7.4, 6.4, -5.4, 'kameez', 'stand', 'man', '#6d675c', 1], [10.9, -2.2, 8.2, -2.6, 'chador', 'stand', 'woman', '#a08a5e', 0],
-  [9.6, -1.4, 11.0, -2.3, 'kameez', 'stand', 'man', '#cfc3a8', 0], [-2.7, -3.9, 1.2, 1.2, 'kameez', 'stand', 'man', '#85684f', 0], [-3.4, -3.4, 1.2, 1.2, 'boyLong', 'stand', 'boy', 0, 0],
-  [12.2, 3.6, 9.6, 3.2, 'robe', 'stand', 'oldman', 0, 0], [-1.6, -17.4, -4, -17, 'kameez', 'lean0', 'man', 0, 0],
+  [-4.6, -5.9, -3.7, -5.4, 'm', 'stand', '#94695a', 1], [-3.7, -5.3, -4.6, -5.9, 'm', 'stand', '#cfc3a8', 1], [-4.3, -4.8, -4.2, -5.7, 'o', 'stand', '#a58c6a', 1],
+  [-0.9, -15.0, -3.5, -14.6, 'm', 'stand', '#b39d6c', 1], [-2.6, -13.4, -0.9, -15.0, 'w', 'stand', '#94695a', 0], [-3.1, -12.7, -1.2, -13.6, 'g', 'stand', '#cdb68e', 0],
+  [0.6, -10.2, -3, -9, 'o', 'sitCross', '#c2b295', 1], [-0.1, -11.4, 0.6, -10.2, 'm', 'sitCross', '#7c7a60', 1],
+  [-6.9, -11.6, -5.4, -11.2, 'w', 'stand', '#d6ccb6', 0], [-6.6, -10.4, -5.4, -11.2, 'w', 'stand', '#8e8d88', 0],
+  [3.1, -6.9, 5.2, -7.6, 'm', 'stand', '#a58c6a', 0], [9.0, -7.4, 6.4, -5.4, 'm', 'stand', '#7f7a6a', 1], [10.9, -2.2, 8.2, -2.6, 'w', 'stand', '#baa57a', 0],
+  [9.6, -1.4, 11.0, -2.3, 'm', 'stand', '#cfc3a8', 0], [-2.7, -3.9, 1.2, 1.2, 'm', 'stand', '#9a7a58', 0], [-3.4, -3.4, 1.2, 1.2, 'b', 'stand', '#cfc3a8', 0],
+  [12.2, 3.6, 9.6, 3.2, 'o', 'stand', '#bda98a', 0], [-1.6, -17.4, -4, -17, 'm', 'stand', '#7e8080', 0],
 ];
+const inside = (P, x, z) => { let on = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [c, d] = P[j]; if (b > z !== d > z && x < (c - a) * (z - b) / (d - b) + a) on = !on; } return on; };
 // walkers: [the ground they keep to (world), how many, seed, which way (turn about y)]
 export async function townsfolk(ground, streets, still) {
-  const { makePeople } = await import('../../../lib/people.js');
+  const { makePeople, geometryFor } = await import('../../../lib/people.js');
+  const wool = hideMat(); wool.side = DoubleSide;
   const o = { palette: PALETTE, ground, still, lod: { near: 11, far: 34 } }, crowds = [];
-  const pts = SQUARE.map(([x, z, tx, tz, outfit, pose, body, top, night]) => ({ x, z, rot: turn(x, z, tx, tz), outfit, pose: pose === 'lean0' ? 'stand' : pose, body, night, ...(top ? { colors: { top } } : {}) }));
-  const add = (c, night, at) => { c.group.traverse((m) => { m.userData.noCollide = true; }); crowds.push({ c, night, at }); };
-  add(makePeople({ ...o, seed: 5, points: pts.filter((p) => p.night).map((p) => ({ ...p, y: ground(p.x, p.z) })) }), true, null);
-  add(makePeople({ ...o, seed: 8, points: pts.filter((p) => !p.night).map((p) => ({ ...p, y: ground(p.x, p.z) })) }), false, null);
-  for (const [poly, count, seed, flow] of streets) { const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cz = poly.reduce((s, p) => s + p[1], 0) / poly.length, r = Math.max(...poly.map((p) => Math.hypot(p[0] - cx, p[1] - cz))); add(makePeople({ ...o, count, seed, area: { poly }, flow, poses: { walk: 0.8, stand: 0.2 } }), false, [cx, cz, r + 130]); }
-  let night = 0;
-  return {
-    groups: crowds.map((c) => c.c.group),
-    update(t, dt, cam) { for (const { c, night: n, at } of crowds) { const on = (n || night < 0.6) && (!at || Math.hypot(cam.position.x - at[0], cam.position.z - at[1]) < at[2]); c.group.visible = on; if (on) c.update(t, dt, cam); } },
-    applyColors(col, k) { night = k; for (const { c } of crowds) { c.applyColors(col, k); c.setFill(0.06 * k, 0.048 * k, 0.04 * k); } },
+  // how far a pose moves the head and the waist from where they are standing
+  const head = (body, outfit, pose) => { const g = geometryFor(body, outfit, pose, 'near'), p = g.attributes.position, s = g.attributes.aSlot; let x = 0, z = 0, n = 0; for (let i = 0; i < p.count; i++) if (s.getX(i) > 10.5) { x += p.getX(i); z += p.getZ(i); n++; } return [x / n, g.userData.height - SKULL[body], z / n]; };
+  const add = (L, seed, night, at, poly) => {
+    const c = makePeople({ ...o, seed, points: L.map((e) => e.p) });
+    for (const e of L) { const { body, outfit, pose } = e.p; if (/^sit/.test(pose)) { const a = (STAND[body] ||= head(body, outfit, 'stand')), b = head(body, outfit, pose); e.w.headOff = e.w.waistOff = b.map((v, i) => v - a[i]); e.w.belt = null; } }
+    const done = new Set(); c.group.traverse((m) => { m.userData.noCollide = true; if (m.isMesh && m.material?.isMeshStandardMaterial && !done.has(m.material)) { done.add(m.material); shadeHue(m.material); } }); if (!done.has(c.material)) shadeHue(c.material);
+    const d = attire(c.people, L.map((e) => e.w), wool); d.group.traverse((m) => { m.userData.noCollide = true; }); if (!poly) for (const g of [c.group, d.group]) g.traverse((m) => { if (m.isMesh && m.name !== 'people-shadows') m.castShadow = true; });   // (those who stand: the shadow map is drawn once)
+    crowds.push({ c, d, night, at, poly });
   };
+  const R = rng(270), sq = SQUARE.map(([x, z, tx, tz, k, pose, top, night]) => ({ ...one(R, k, { x, z, y: ground(x, z), rot: turn(x, z, tx, tz), pose }, top), night }));
+  add(sq.filter((p) => p.night), 5, true, null); add(sq.filter((p) => !p.night), 8, false, null);
+  for (const [poly, count, seed, flow] of streets) {
+    const r = rng(seed), xs = poly.map((p) => p[0]), zs = poly.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), L = [];
+    while (L.length < count) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inside(poly, x, z)) continue; const rot = flow + (r() < 0.5 ? Math.PI : 0) + (r() - 0.5) * 0.24, speed = 0.95 + r() * 0.35, pair = r() < 0.4, kind = () => { const q = r(); return q < 0.56 ? 'm' : q < 0.66 ? 'o' : 'w'; };
+      for (const side of pair ? [-0.34, 0.34] : [0]) { const px = x + side * Math.cos(rot), pz = z - side * Math.sin(rot); L.push(one(r, side > 0 && r() < 0.3 ? (r() < 0.5 ? 'b' : 'g') : kind(), { x: px, z: pz, rot, pose: 'walk', speed, phase: r() * 6.28 })); } }
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; add(L, seed, false, [cx, cz, Math.hypot(x1 - x0, z1 - z0) / 2 + 130], poly);
+  }
+  let night = 0;
+  const api = {
+    groups: crowds.flatMap((c) => [c.c.group, c.d.group]),
+    update(t, dt, cam) { for (const { c, d, night: n, at, poly } of crowds) { const on = !!(n || night < 0.6) && (!at || Math.hypot(cam.position.x - at[0], cam.position.z - at[1]) < at[2]); if (!poly && on !== c.group.visible) api.onchange?.(); c.group.visible = d.group.visible = on; if (!on) continue;
+      if (poly && !still) for (const r of c.people) { const f = r.home ??= r.rot; if (!inside(poly, r.x + Math.sin(r.rot) * 1.5, r.z + Math.cos(r.rot) * 1.5)) r.rot += (r.side ??= r.phase > 3.14 ? 1 : -1) * 1.4 * Math.min(dt, 0.1); else { const e = Math.atan2(Math.sin(2 * (f - r.rot)), Math.cos(2 * (f - r.rot))) / 2; r.rot += e * Math.min(1, dt * 0.5); } }   // turns back at the street's end, else keeps to its line
+      c.update(t, dt, cam); if (poly && !still) d.update(t); } },
+    applyColors(col, k) { night = k; for (const { c } of crowds) { c.applyColors(col, k); c.setFill(0.02 * k, 0.016 * k, 0.013 * k); } },
+  };
+  return api;
 }
-export async function build() { const { makePeople } = await import('../../../lib/people.js'); return makePeople({ palette: PALETTE, seed: 5, points: ['kameez', 'robe', 'chadorWhite', 'kameez', 'boyLong', 'girlChador'].map((outfit, i) => ({ x: i * 0.9 - 2.25, y: 0, z: 0, rot: 0, outfit, pose: i === 3 ? 'walk' : 'stand' })) }).group; }
+export async function build() {
+  const { makePeople } = await import('../../../lib/people.js'), R = rng(3), L = ['m', 'o', 'w', 'm', 'b', 'w'].map((k, i) => one(R, k, { x: i * 0.9 - 2.25, y: 0, z: 0, rot: 0, pose: 'stand' }));
+  const c = makePeople({ palette: PALETTE, seed: 5, points: L.map((e) => e.p) }), m = hideMat(); m.side = DoubleSide; c.group.add(attire(c.people, L.map((e) => e.w), m).group); return c.group;
+}

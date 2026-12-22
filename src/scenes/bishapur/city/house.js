@@ -23,7 +23,7 @@ export function house(G, p, y, near, out) {
   G.frame(u0, v0, 0, y);
   const t = 0.7, ti = 0.5, m = Math.min(w, d), iwanOn = m > 16 && R() < 0.45, H = (iwanOn ? 4.0 : 3.35) + R() * 0.3 - (p.view ? 0.1 : 0), PA = 0.45, F = -1.1;
   const wave = far && p.eye < 260 ? 0.07 + p.eye * 0.0003 : 0;   // seen from the columns, the far houses' wall tops dip and swell too (beyond, it would be less than a pixel)
-  const sides = [0, 1, 2, 3].filter((i) => p.st[i]), door = sides[Math.floor(R() * sides.length)] ?? 0, roofC = col.map((c, i) => c * [0.88, 0.85, 0.8][i]), dim = 0.5, floorC = [0.78, 0.7, 0.58];
+  const sides = [0, 1, 2, 3].filter((i) => p.st[i]), door = sides[Math.floor(R() * sides.length)] ?? 0, roofC = [0.8, 0.7, 0.56].map((c, i) => (c * 0.62 + col[i] * 0.3) * (0.86 + ((p.seed >> 5) % 97) / 97 * 0.26)), dim = 0.5, floorC = [0.78, 0.7, 0.58];
   const wins = (len, seed) => { const o = []; for (let s = 2.6 + seed; s < len - 2; s += 3.4 + R() * 1.6) if (R() < 0.42) o.push({ at: s, w: 0.45, sill: 2.15, head: 2.75 }); return o; };
   // sides: 0 at u0, 1 at v0, 2 at u1, 3 at v1. The street door, off centre
   const len = (i) => (i % 2 ? w : d);
@@ -32,7 +32,7 @@ export function house(G, p, y, near, out) {
   // what gives a street front its shape (assumed, after the façades of the time): rounded corners, a low bench or a plinth along
   // the foot, on some shallow piers with a band under the parapet, on others a frame round the door. st: 0 plain, 1 piers, 2 frame
   const Z = rng(p.seed + 77), style = Math.floor(Z() * 3), bench = Z() < 0.45, close = near || p.eye < 95, open = [0, 1, 2, 3].map((i) => (close ? openRun(p, i) : null));
-  const front = (i, s0, s1, y0, y1, k, c, o = '') => { if (s1 - s0 < 0.05) return; const U = i % 2, f = i < 2 ? 0 : (U ? d : w), a = i < 2 ? f - k : f - 0.02, b = i < 2 ? f + 0.02 : f + k; U ? G.box(s0, y0, a, s1, y1, b, c, o) : G.box(a, y0, s0, b, y1, s1, c, o); };
+  const front = (i, s0, s1, y0, y1, k, c, o = '') => { if (s1 - s0 < 0.05) return; const U = i % 2, f = i < 2 ? 0 : (U ? d : w), a = i < 2 ? f - k : f - 0.02, b = i < 2 ? f + 0.02 : f + k; const sf = k > 0.2 ? null : [i === 0 ? -1 : i === 2 ? 1 : 0, 0, i === 1 ? -1 : i === 3 ? 1 : 0]; U ? G.box(s0, y0, a, s1, y1, b, c, o, sf) : G.box(a, y0, s0, b, y1, s1, c, o, sf); };
   const dress = (i, dAt, dw, dh) => {
     const [A, L] = open[i], foot = bench ? [0.4, 0.34] : [0.32, 0.07], c1 = col.map((v) => v * 0.97), has = dAt !== null;
     for (const [a, b] of has ? [[A + 0.3, dAt - dw / 2 - 0.35], [dAt + dw / 2 + 0.35, L - 0.3]] : [[A + 0.3, L - 0.3]]) front(i, a, b, F, foot[0], foot[1], c1);
@@ -85,7 +85,7 @@ export function house(G, p, y, near, out) {
     W('a', a0, a1, b0, b0 + s, i ? win((a0 + a1) / 2) : [{ at: a0 + 1.6, w: 0.95, head: H + 2, sill: H + 0.01 }], '0'); W('a', a0, a1, b1 - s, b1, i ? [{ at: a0 + 1.6, w: 0.95, head: H + 2, sill: H + 0.01 }] : win((a0 + a1) / 2), '1');
     W('b', b0 + s, b1 - s, a0, a0 + s, win((b0 + b1) / 2), '0'); W('b', b0 + s, b1 - s, a1 - s, a1, win((b0 + b1) / 2), '1'); G.flat(a0 + s, b0 + s, a1 - s, b1 - s, h2, roofC); if (near) G.flat(a0 + s, b0 + s, a1 - s, b1 - s, h2 - 0.2, WOOD, false);
   }
-  if (cw > 4.5 && cd > 4.5 && R() < 0.62) { const x = c0[0] + cw * (0.35 + R() * 0.3), z = c0[1] + cd * (0.35 + R() * 0.3); out.trees.push([u0 + x, y, v0 + z, 3.2 + R() * 1.7, 1.3 + R() * 0.6, R() < 0.72 ? 0 : 1]); }
+  if (cw > 4.5 && cd > 4.5 && R() < 0.62) { const x = c0[0] + cw * (0.35 + R() * 0.3), z = c0[1] + cd * (0.35 + R() * 0.3); out.trees.push([u0 + x, y, v0 + z, 3.2 + R() * 1.7, 1.3 + R() * 0.6, R() < 0.72 ? 0 : 1]); if (Z() < 0.24 && !p.view) { const Hp = 7 + Z() * 3; out.trees.push([u0 + c0[0] + 0.9, y, v0 + c1[1] - 0.9, Hp, Hp, 2]); } }
   lampAt(door, doorAt);
 
   function lampAt(i, s) { const g = 0.12, q = s + 1.05; out.lamps.push(i === 0 ? [u0 - g, y + 2, v0 + q, -1, 0] : i === 1 ? [u0 + q, y + 2, v0 - g, 0, -1] : i === 2 ? [u1 + g, y + 2, v0 + q, 1, 0] : [u0 + q, y + 2, v1 + g, 0, 1]); }

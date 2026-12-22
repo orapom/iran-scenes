@@ -19,6 +19,7 @@ import { inStreet } from './dig.js';
 import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH, PPATCH, FINE } from './site.js';
 import { DEM } from './dem.js';
 import { STATE, inCity } from './outline.js';
+import { DONKEYS, CAMELS, WELL } from './city/plan.js';
 import { uLamp, uLampOn, lampGLSL } from './city/lamplight.js';
 
 export const LEAFLIT = { value: new Color(0, 0, 0) };   // the light inside the crowns: through the leaves and off the ground, set by day and night
@@ -130,6 +131,10 @@ function grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
 const v3 = (a) => `vec3(${a.map((v) => v.toFixed(4)).join(', ')})`;
 // the complete city's square: the ways people walk, from the W street past the columns' N side and across in front of them
 const WALKS = [[-26, 1, -9, -5], [-9, -5, 4, -8.5], [4, -8.5, 16, -8], [-9, -5, -6, 6], [-6, 6, 2, 15], [-9, -5, -11, -18]];
+const STRAW = `
+        // short straws lying about, one a cell of 17 cm at most, two lays; averaged out once thinner than a pixel
+        float strawF(vec2 p, float dens, float px) { float s = 0.0; for (int k = 0; k < 2; k++) { vec2 q = p / 0.17 + float(k) * vec2(0.47, 0.53), i = floor(q); float h = hash2(i + float(k) * 7.3); if (h < dens) { float a = h / dens * 6.2832, c = cos(a), e = sin(a); vec2 d = fract(q) - 0.5; d = vec2(c * d.x + e * d.y, c * d.y - e * d.x); s = max(s, (1.0 - smoothstep(0.007, 0.014 + px, abs(d.y + 0.35 * d.x * d.x))) * (1.0 - smoothstep(0.12 + 0.24 * fract(h * 91.7), 0.16 + 0.24 * fract(h * 91.7), abs(d.x))) * (0.45 + 0.55 * fract(h * 37.1))); } } return mix(s, dens * 0.03, smoothstep(0.08, 0.3, px)); }
+        `;
 function terrainMaterial(groundTex, noise) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
   if (STATE.complete) mat.userData.shade = { value: new Color(1, 1, 1) };
@@ -146,7 +151,7 @@ function terrainMaterial(groundTex, noise) {
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        float tH;${STATE.complete ? '\n' + lampGLSL + '\nuniform vec3 uShade; float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
+        float tH;${STATE.complete ? '\n' + lampGLSL + '\nuniform vec3 uShade;' + STRAW + 'float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
       .replace('#include <map_fragment>', `
         vec3 nW0 = normalize(vNW);
         float rock = vRock.x;
@@ -170,9 +175,18 @@ ${STATE.complete ? `
             ground *= mix(vec3(1.0), vec3(1.0, 0.95, 0.9) * (0.8 + 0.5 * w1.r), 1.0 - smoothstep(60.0, 110.0, dc));
             if (dc < 34.0) { float wd = 1e3; ${WALKS.map((q) => `wd = min(wd, segD(vW.xz, vec4(${q.map((v) => v.toFixed(1)).join()})));`).join(' ')}
               float wk = (1.0 - smoothstep(0.2, 2.2, wd + (w1.g - 0.5) * 2.2 + (gn.r - 0.5) * 1.6)) * (1.0 - smoothstep(24.0, 34.0, dc));
-              ground = mix(ground, vCol * vec3(1.2, 1.16, 1.12) * (0.88 + 0.25 * gA.r), wk * 0.75); } }` : ''}
+              ground = mix(ground, vCol * vec3(1.2, 1.16, 1.12) * (0.88 + 0.25 * gA.r), wk * 0.75);
+              // worn grooves beside the walking lines, broken off here and there
+              float gr = exp(-pow((wd - 0.75 + (w1.b - 0.5) * 0.5) / 0.09, 2.0)) * smoothstep(0.42, 0.62, gn.b + w1.r * 0.3) * (1.0 - smoothstep(20.0, 30.0, dc)); ground *= 1.0 - 0.2 * gr; tH -= 0.02 * gr; }
+            if (dc < 62.0) { // where the animals stand: trampled straw and dung; a few straws everywhere; wet earth round the well
+              float hy = 0.0, spx = gpx * 15.3; ${[...DONKEYS, ...CAMELS].map(([x, z]) => `hy = max(hy, 1.0 - smoothstep(0.3, 2.7, length(vW.xz - vec2(${x.toFixed(1)}, ${z.toFixed(1)})) + (w1.a - 0.5) * 2.4 + (gn.r - 0.5) * 1.2));`).join(' ')}
+              vec2 wl = vW.xz - vec2(${WELL[0].toFixed(1)}, ${WELL[1].toFixed(1)}); float wet = 1.0 - smoothstep(1.0, 2.5, length(wl) + (gn.r - 0.5) * 1.5 + (w1.g - 0.5) * 1.4);
+              ground *= mix(vec3(1.0), vec3(0.5, 0.47, 0.45), wet * 0.85); ground = mix(ground, vCol * vec3(0.95, 0.86, 0.66) * (0.7 + 0.4 * gA.r), hy * 0.5);
+              float sw = strawF(vW.xz, 0.02 + 0.05 * smoothstep(0.5, 0.8, w1.b) + 0.7 * hy, spx) * (1.0 - wet); ground = mix(ground, vCol * vec3(2.3, 2.0, 1.35), sw * 0.8); tH += 0.004 * sw;
+              vec2 dq = vW.xz / 0.3, di = floor(dq); float dh = hash2(di + 3.7), dp = 0.003 + 0.34 * hy, dr = dh < dp ? 1.0 - smoothstep(0.05, 0.17 + gpx * 4.0, length(fract(dq) - 0.3 - 0.4 * vec2(hash1(dh * 91.0), hash1(dh * 57.0))) + (gA.g - 0.5) * 0.06) : 0.0;
+              ground = mix(ground, vec3(0.14, 0.1, 0.055), dr * 0.75); tH += 0.012 * dr; } }` : ''}
           vec2 pq = abs(vW.xz - vec2(510.0, -172.0)) - vec2(78.0, 66.0); float offPal = smoothstep(-6.0, 10.0, max(pq.x, pq.y));   // 0 on the palace quarter's ground, walked on and flown over
-          tH += (1.0 - rock) * fade * (gA.r * ${STATE.complete ? '0.018' : '0.06'}) * mix(0.12, 1.0, offPal);
+          tH += (1.0 - rock) * fade * (gA.r * ${STATE.complete ? '0.009' : '0.06'}) * mix(0.12, 1.0, offPal);
           // beyond the tufts and stones near the camera: the field seen from afar is flecked with dark shrubs and
           // pale rubble (b010); one dot per 2.6 m cell at most, averaged out once a dot is smaller than a pixel
           float sp = smoothstep(22.0, 55.0, vDist) * (1.0 - smoothstep(900.0, 1600.0, vDist));
@@ -289,7 +303,7 @@ ${STATE.complete ? `
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c4' : '');
+  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c7' : '');
   return mat;
 }
 

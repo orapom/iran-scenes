@@ -4,6 +4,7 @@ import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Mesh, 
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { crownGeo } from '../landscape.js';
 import { rng } from './plan.js';
+import { palmGeo } from './palm.js';
 export const meta = {
   id: 'bishapur/garden-trees', name: { fa: 'درختان باغ‌های شهر', en: 'Garden trees' },
   kind: 'tree', place: 'bishapur', made: 'code',
@@ -11,7 +12,7 @@ export const meta = {
 };
 const tint = (g, r, k, b) => { const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = k; c[i * 3 + 2] = b; } g.setAttribute('color', new Float32BufferAttribute(c, 3)); return g; };
 let SET = null;
-// unit trees: 1 high, crown radius 1 (scaled to each tree). [fruit near, fruit far, cypress near, cypress far]
+// unit trees: 1 high, crown radius 1 (scaled to each tree). [fruit near, fruit far, cypress near, cypress far, date palm near, far]
 export function treeSet() {
   if (SET) return SET;
   const trunk = (r, h) => { let g = new CylinderGeometry(r * 0.7, r, h, 5, 1); g.translate(0, h / 2, 0); g.deleteAttribute('uv'); g = g.toNonIndexed(); return tint(g, 1.9, 1.15, 1.7); };
@@ -31,13 +32,15 @@ export function treeSet() {
     if (tufts) { const l = leaves(tufts), p = l.attributes.position; for (let i = 0; i < p.count; i++) { const y = Math.max(0.05, Math.min(0.99, (p.getY(i) - 0.28) / 0.76)), f = Math.pow(Math.sin(Math.PI * Math.min(1, 0.13 + 0.87 * Math.pow(y, 0.62))), 0.8) * 0.5 / Math.max(0.25, Math.sqrt(Math.max(0, 1 - (2 * y - 1) ** 2))), [bx, bz] = bend(y); p.setXYZ(i, p.getX(i) * f + bx, 0.05 + y * 0.95, p.getZ(i) * f + bz); } parts.push(l); }
     return mergeGeometries(parts);
   };
-  return (SET = [fruit(7, 2), fruit(3, 0), cyp(12, 20, 900), cyp(7, 11, 0)]);
+  return (SET = [fruit(7, 2), fruit(3, 0), cyp(12, 20, 900), cyp(7, 11, 0), palmGeo(true), palmGeo(false)]);
 }
-const COL = [new Color(0.23, 0.29, 0.11), new Color(0.25, 0.31, 0.15)], O = new Object3D(), CL = new Color();
+// the palms' fronds are drawn leaflet by leaflet: no torn edge and no leaf pattern over them
+let PM = null; const palmMat = (mat) => (PM ||= mat.userData.whole?.() || mat);
+const COL = [new Color(0.23, 0.29, 0.11), new Color(0.25, 0.31, 0.15), new Color(0.25, 0.3, 0.15)], O = new Object3D(), CL = new Color();
 // list: [u, y, v, height, radius, kind] in the city's frame
 export function plant(list, mat, near) {
   const G = new Group(), S = treeSet();
-  for (const k of [0, 1]) { const L = list.filter((t) => t[5] === k); if (!L.length) continue; const im = new InstancedMesh(S[k * 2 + (near ? 0 : 1)], mat, L.length); L.forEach(([u, y, v, h, r], i) => { const j = Math.abs(Math.sin(u * 12.9 + v * 78.2) * 43758.5) % 1, H = k ? h * 1.7 : h; O.position.set(u, y - 0.05, v); O.rotation.set(0, j * 6.28, 0); O.scale.set(r, H, r); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i, CL.copy(COL[k]).multiplyScalar(0.8 + j * 0.55)); }); im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); im.userData.noCollide = true; G.add(im); }
+  for (const k of [0, 1, 2]) { const L = list.filter((t) => t[5] === k); if (!L.length) continue; const im = new InstancedMesh(S[k * 2 + (near ? 0 : 1)], k === 2 ? palmMat(mat) : mat, L.length); L.forEach(([u, y, v, h, r], i) => { const j = Math.abs(Math.sin(u * 12.9 + v * 78.2) * 43758.5) % 1, H = k === 1 ? h * 1.7 : h; O.position.set(u, y - 0.05, v); O.rotation.set(0, j * 6.28, 0); O.scale.set(r, H, r); O.updateMatrix(); im.setMatrixAt(i, O.matrix); im.setColorAt(i, CL.copy(COL[k]).multiplyScalar(0.8 + j * 0.55)); }); im.castShadow = true; im.receiveShadow = true; im.computeBoundingSphere(); im.userData.noCollide = true; G.add(im); }
   return G;
 }
 export function build(ctx = {}) { const m = ctx.mat || new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }); return plant([[-1.4, 0, 0, 3.6, 1.5, 0], [1.6, 0, 0, 2.7, 1.3, 1]], m, true); }

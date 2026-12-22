@@ -4,7 +4,7 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 
 export class Geo {
-  constructor() { this.P = []; this.N = []; this.C = []; this.H = []; this.frame(0, 0, 0, 0); }
+  constructor() { this.tint = null; this.P = []; this.N = []; this.C = []; this.H = []; this.frame(0, 0, 0, 0); }
   frame(u, v, phi, y) { this.u = u; this.v = v; this.c = Math.cos(phi); this.s = Math.sin(phi); this.y = y; return this; }
   // corners in the frame, turned to face n (its rough direction); col: one colour or one per corner
   quad(p, q, r, t, n, col) {
@@ -14,14 +14,18 @@ export class Geo {
     let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; const l = Math.hypot(nx, ny, nz); if (l < 1e-9) return; nx /= l; ny /= l; nz /= l;
     const back = nx * n[0] + ny * n[1] + nz * n[2] < 0; if (back) { nx = -nx; ny = -ny; nz = -nz; }
     const one = typeof col[0] === 'number', V = [p, q, r, t], ix = back ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3], wx = nx * this.c - nz * this.s, wz = nx * this.s + nz * this.c;
-    for (const i of ix) { const e = V[i], k = one ? col : col[i]; this.P.push(this.u + e[0] * this.c - e[2] * this.s, this.y + e[1], this.v + e[0] * this.s + e[2] * this.c); this.N.push(wx, ny, wz); this.C.push(k[0], k[1], k[2]); this.H.push(e[1]); }
+    for (const i of ix) { const e = V[i], f = this.tint ? this.tint(e[0], e[1], e[2], n) : 1, k0 = one ? col : col[i], k = f === 1 ? k0 : [k0[0] * f, k0[1] * f, k0[2] * f]; this.P.push(this.u + e[0] * this.c - e[2] * this.s, this.y + e[1], this.v + e[0] * this.s + e[2] * this.c); this.N.push(wx, ny, wz); this.C.push(k[0], k[1], k[2]); this.H.push(e[1]); }
   }
   // a level rectangle at height y, seen from above (up) or below
   flat(a0, b0, a1, b1, y, col, up = true) { this.quad([a0, y, b0], [a1, y, b0], [a1, y, b1], [a0, y, b1], [0, up ? 1 : -1, 0], col); }
-  box(a0, y0, b0, a1, y1, b1, col, o = '') {
+  // soft: '[na, 0, nb]' the way the wall behind it faces: a shallow pier's or band's narrow sides take their light from it (drawn with their own, the
+  // shadow map let the sun in along them as thin bright bars)
+  box(a0, y0, b0, a1, y1, b1, col, o = '', soft = null) {
+    const n0 = this.N.length;
     if (!o.includes('t')) this.flat(a0, b0, a1, b1, y1, col); if (o.includes('b')) this.flat(a0, b0, a1, b1, y0, col, false);
     this.quad([a0, y0, b0], [a1, y0, b0], [a1, y1, b0], [a0, y1, b0], [0, 0, -1], col); this.quad([a0, y0, b1], [a1, y0, b1], [a1, y1, b1], [a0, y1, b1], [0, 0, 1], col);
     this.quad([a0, y0, b0], [a0, y0, b1], [a0, y1, b1], [a0, y1, b0], [-1, 0, 0], col); this.quad([a1, y0, b0], [a1, y0, b1], [a1, y1, b1], [a1, y1, b0], [1, 0, 0], col);
+    if (soft) { const x = soft[0] * this.c - soft[2] * this.s, z = soft[0] * this.s + soft[2] * this.c; for (let i = n0; i < this.N.length; i += 3) if (Math.abs(this.N[i + 1]) < 0.5) { this.N[i] = x; this.N[i + 2] = z; } }
   }
   // a wall along `ax` ('a' or 'b') from s0 to s1, its faces at c0 and c1, from y0 to y1. o: { ops: openings { at, w, sill, head,
   // arch (K: its segments), niche: depth (one face only: side 0 or 1), slit }, col, in0, in1: how light each face is, faces: '01', far, ends, notop,

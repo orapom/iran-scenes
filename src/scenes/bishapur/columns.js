@@ -144,9 +144,9 @@ function shaft(drums, seed, kink, open, hc, losses = [], bands = []) {
       const low = W * Math.max(0, 1 - Y / 1.2);
       const pale = W * Math.max(0, fbm3(ux * 1.6 + off, Y * 0.45, uz * 1.6 - off, 3) - 0.52) * 3;   // fresh pale breaks in big patches
       const streak = W * Math.max(0, vnoise(ux * 7 - off, Y * 0.12, uz * 7) - 0.62) * 2.6;           // dark vertical streaks (rain runs)
-      let k = (1.12 + 0.12 * pale) * (1 - 0.18 * streak) * (1 - 0.45 * crk) - 0.42 * Math.min(1, d / 0.035) - 0.2 * low - (e < 0.008 ? 0.14 : 0);
-      const pore = W * Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9 * (0.25 + 0.75 * W);   // dark pores and holes
-      k *= 1 - Math.min(0.4, pore);
+      let k = (1.12 + 0.12 * pale) * (1 - 0.18 * streak) * (1 - 0.45 * crk * W) - 0.42 * Math.min(1, d / 0.035) - 0.2 * low - (e < 0.008 ? 0.14 : 0);
+      const pore = W * Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9 * W;   // dark pores and holes
+      k *= 1 - Math.min(0.4, pore); if (W < 1 && (di > 0 && y < 0.004 || !top && y > L - 0.004)) k *= 0.8;   // (whole: the drums' fine joints)
       // big zones: ochre-orange (iron-stained, the sunlit faces of b041, b070) and cool grey (lichen crust) along the shaft
       const ochre = W * Math.max(0, fbm3(ux * 1.1 + off, Y * 0.32, uz * 1.1 + off, 3) - 0.45) * 2.4, greyZ = W * Math.max(0, fbm3(ux * 1.3 - off, Y * 0.4 + 7, uz * 1.3, 3) - 0.55) * 2.6;
       const R0 = k * (1 - crust * 0.2 + stain * 0.08 + ochre * 0.08 - greyZ * 0.16), G0 = k * (1 - crust * 0.13 - stain * 0.04 - ochre * 0.03 - greyZ * 0.1), B0 = k * (1 + crust * 0.04 + pale * 0.05 - stain * 0.2 - low * 0.08 - 0.02 - ochre * 0.1 - greyZ * 0.01);

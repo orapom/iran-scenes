@@ -7,17 +7,30 @@ import { Geo } from './geo.js';
 import { uLampOn } from './lamplight.js';
 
 let SH = null; const shade = () => { if (SH) return SH; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(0.5, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (SH = new CanvasTexture(c)); };
-// hide and wool: the light of the shade in the hue the walls round them have (plaster-material.js), not the sky's blue
-export function hideMat() {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
-  m.onBeforeCompile = (sh) => { sh.uniforms.uNt = uLampOn; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNt;')
+// the light of the shade in the hue the walls round them have (plaster-material.js), not the sky's blue: for hide and wool, and laid
+// over the shared people's own materials (townsfolk.js)
+export function shadeHue(m, lift = 1) {
+  const base = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { base?.call(m, sh, r); sh.uniforms.uNt = uLampOn; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uNt;')
     .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      { vec3 lw = vec3(0.3, 0.6, 0.1), al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, lw)); reflectedLight.indirectDiffuse = dot(reflectedLight.indirectDiffuse, lw) * al * mix(vec3(1.3, 1.17, 0.98), vec3(6.6, 7.4, 9.6), uNt); reflectedLight.directSpecular *= 0.3; reflectedLight.indirectSpecular *= 0.3; }`); };
-  m.customProgramCacheKey = () => 'bsp-hide'; return m;
+      { vec3 lw = vec3(0.3, 0.6, 0.1), al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, lw)); reflectedLight.indirectDiffuse = dot(reflectedLight.indirectDiffuse, lw) * al * mix(vec3(1.3, 1.17, 0.98) * ${lift.toFixed(2)}, vec3(6.6, 7.4, 9.6), uNt); reflectedLight.directSpecular *= 0.3; reflectedLight.indirectSpecular *= 0.3; }`); };
+  m.customProgramCacheKey = () => key + '-shade' + lift; return m;
+}
+export const uMove = { value: 0 };   // seconds, for the animals' small movements (0: still)
+// move: GLSL that shifts `transformed` (metres, in the animal's own frame) by its phase aPh; hides only
+export function hideMat(move = '') {
+  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  if (move) { m.onBeforeCompile = (sh) => { sh.uniforms.uMove = uMove; sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+    uniform float uMove; float gBell(float x, float w) { return exp(-x * x / (w * w)); }
+    void turnX(inout vec3 p, vec2 c, float a) { float k = cos(a), s = sin(a); vec2 d = p.yz - c; p.yz = c + vec2(k * d.x - s * d.y, s * d.x + k * d.y); }
+    void turnY(inout vec3 p, float z, float a) { float k = cos(a), s = sin(a), d = p.z - z; p = vec3(k * p.x + s * d, p.y, z - s * p.x + k * d); }`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+    { float ph = 0.0;\n#ifdef USE_INSTANCING\n ph = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z * 2.3;\n#endif\n float t = uMove + ph * 3.0; ${move} }`); }; m.customProgramCacheKey = () => 'bsp-hide-' + move.length; }
+  return shadeHue(m);
 }
 // at: [[x, y, z, turn about y, scale, loaded 0|1, tone]]. Returns a group: userData.near(camera) picks the level, ready: when the meshes are there
 export function herd(A, at, NEAR = 24) {
-  const root = new Group(), mat = hideMat(), o = new Object3D(), c = new Color(); root.name = A.near; const sets = [];
+  const root = new Group(), mat = hideMat(A.move), o = new Object3D(), c = new Color(); root.name = A.near; const sets = [];
   const sh = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: shade(), transparent: true, depthWrite: false, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), at.length); sh.name = A.near + '-shade';
   at.forEach(([x, y, z, r, s], i) => { o.position.set(x, y + 0.015, z); o.rotation.set(0, r, 0); o.scale.set(A.foot[0] * s, 1, A.foot[1] * s); o.updateMatrix(); sh.setMatrixAt(i, o.matrix); }); root.add(sh);
   root.userData.ready = loadAnimals().then(() => {

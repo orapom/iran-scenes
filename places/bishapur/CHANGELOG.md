@@ -4,6 +4,23 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state of the columns and the city, pass 4
+- **Dress** (complete; new `city/sasanian-dress.js`, `city/townsfolk.js` rewritten): men and boys in belted knee-length tunics, the belt's ribbon tied in a bow, bushy hair to the neck, some in felt caps;
+  women in a long sleeved tunic, some girdled below the bust, hair bound at the nape. Before, the women wore a covering mantle: Encyclopaedia Iranica gives the veil to noblewomen and court
+  musicians only. Laid over the shared library's figures as extra pieces. In the shade their cloth no longer turns blue, and those who stand in the square cast shadows.
+- **Animals move** (`city/animal.js`, `donkey.js`, `camel.js`): donkeys nod, flick their ears and switch their tails; camels look about and chew. They still do not walk.
+- **Gardens and date palms** (new `city/palm.js`; `garden.js`, `house.js`, `plan.js`, `trees.js`): more plots are gardens and their trees are larger, as the medieval account sets the houses among gardens. The palms are assumed.
+- **Ground of the square** (`landscape.js`): straw and dung where the animals stand, wet earth round the well, worn grooves by the walking lines; its embossed grain halved.
+- **Rooms and shade** (`city/vaulted-row.js`, new `city/contact-shade.js`): the vaulted rooms darken towards the back; soft shade at the feet of walls and platform and under the mats.
+- **Columns, whole:** fine-grained stone with thin drum joints; the ruin's dark pits and drips still marked the undamaged shafts.
+- **Oil lamps** (new `city/oil-lamp.js`): a clay bowl on a wooden bracket instead of a red ball. Assumed.
+- **Mended:** the band on the wall cut the hung cloths in two; thin bright bars beside shallow piers; chequered camel's bales. Roofs are earth coloured.
+- **Today's state:** same triangles; one frame differs from the one before no more than two shots of one build do.
+- Tested: 31 of 31 vaulted rooms and 19 of 20 houses reached on foot, 41 of 41 map jumps in both states; console clean; complete by day and night on desktop and phone, today by day and night on desktop.
+- **Reviewed by:** Codex: unavailable (not installed where this ran; its limit was last reported until 28 Dec). The builder's own look: `reviews/2026-12-22-self-complete-city-4.md`.
+- **Left:** faces, hands and hair doll-like from 1-2 m; animals and people in the square stay in their places; long blank house walls along the streets; far houses plain. Other parts: the ruins' rubble (city), mountains (landscape).
+- **Frame time:** over the budget. GPU, set view, least of 40 frames: complete 10.8 -> 11.6 ms; triangles 3.34 -> 3.73 million; start-up 2.1-2.8 s.
+
 ## 2026-12-22: the complete state of the columns and the city, pass 3
 - **People** (complete; new `city/townsfolk.js`): 18 round the square, talking, selling, at the well, looking up at the statue, and 80 on the two main streets, most of them walking. From the shared people
   library, in the clothes nearest to the time that it has; no belts and no bushy hair yet. By night only a few men stay in the square.

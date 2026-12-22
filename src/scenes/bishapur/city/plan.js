@@ -26,6 +26,9 @@ const OPEN = STREET.map(([x, z]) => uv(x, z)), CU = uv(CAM.x, CAM.z);
 export const ROYAL = [430, 66, 668, 236];
 const taken = (u, v) => rowDist(u, v) < 3.2 || inPoly(OPEN, u, v) || Math.hypot(u - CU[0], v - CU[1]) < 11 || (u > ROYAL[0] && u < ROYAL[2] && v > ROYAL[1] && v < ROYAL[3]);
 
+// the animals of the square (complete.js): [x, z, turn (compass bearing they face), size, loaded, tone]; the well: x, z, bearing
+export const DONKEYS = [[-1.4, -7.3, 200, 1, 1, 1], [-6.6, -7.4, 60, 0.96, 0, 0.85], [11.7, -0.2, 330, 1.02, 1, 1.12], [-21.5, 9.5, 20, 0.98, 1, 0.95], [-2.0, -30.5, 170, 1, 1, 1.05]], CAMELS = [[5.6, -6.6, 255, 1, 1, 1], [26.2, -40.2, 250, 0.96, 0, 0.88], [22.5, -44.5, 340, 1, 1, 1.08]];
+export const WELL = [-5.4, -11.2, 150];
 // ---- the plots of one block; st: which of its sides (u0, v0, u1, v1) lie on a street or lane
 function split(r, st, R, max, out) {
   const w = r[2] - r[0], d = r[3] - r[1], big = Math.max(w, d);
@@ -55,7 +58,7 @@ export function chunks() {
       const far = Math.hypot(cu, cv), g = R(), brg = Math.atan2(cv - CU[1], cu - CU[0]) / D2R;
       // houses lie scattered among gardens (the medieval account): more gardens towards the walls. view: in the line from the
       // columns to the palace and the gorge the houses keep to one storey
-      plots.push({ r: p.r, st: p.st, kind: g < Math.min(0.42, 0.1 + far / 1500) ? 'garden' : 'house', seed: Math.floor(R() * 1e9), view: far < 230 && (brg > 5 && brg < 30 || far < 34 && brg > -8 && brg < 62), eye: Math.hypot(cu - CU[0], cv - CU[1]) });
+      plots.push({ r: p.r, st: p.st, kind: g < Math.min(0.55, 0.14 + far / 900) ? 'garden' : 'house', seed: Math.floor(R() * 1e9), view: far < 230 && (brg > 5 && brg < 30 || far < 34 && brg > -8 && brg < 62), eye: Math.hypot(cu - CU[0], cv - CU[1]) });
     }
     if (plots.length) out.push({ id, box, plots });
   }

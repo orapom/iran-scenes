@@ -149,6 +149,7 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 | Gates | four are named; one in the NE rampart, one SW | Wikipedia, A; b061, OpenStreetMap, B; the SE and NW places and every gate's form D |
 | Vaulted rows | today's dug rooms (see City ruins), roofed at 3.3 m, parapet to 3.7 m, vault springing 1.75 m | plan B; heights D |
 | Houses | scattered in the middle of gardens (medieval account) | Iran Gazetteer (Istakhri), A |
+| Date palms | among the gardens' trees; no source read here names them for Bishapur itself | D |
 | House type | rooms round a court, flat roof, some with an iwan; 1 storey ~3.4-4.3 m, some with an upper room | D; the published city view b003 was looked at only |
 | Left out | the first two rooms of the inner SW row (they would hide the monument from the set view) | scene choice |
 
@@ -164,12 +165,13 @@ Complete state only (pass 3). What stands where is made up (D).
 | Men's dress | loose trousers, boots, a knee-length tunic bound with a belt | https://en.wikipedia.org/wiki/Sasanian_dress (search summary), A |
 | Belt | ribbons tied in a bow in front | https://www.iranicaonline.org/articles/belts/belts-ii-in-the-parthian-and-sasanian-periods/ (search summary), A |
 | Women's dress | tunic and veil, a mantle; few pictures of women survive, mostly noblewomen and court musicians | Encyclopaedia Iranica, Clothing (search summary), A |
+| Women's tunic | long; sleeveless and girdled below the bust, or long-sleeved and unbelted; the tunic with a veil only for noblewomen, court musicians and dancers; seen in Bishapur's own mosaics | https://www.iranicaonline.org/?p=9800 (search summary), A; the scene also girdles sleeved ones, D |
 | Camel | one-humped camels appear in Persia from the Sasanian period | https://www.iranicaonline.org/articles/camel-sotor (search summary), A |
 | Sizes in the scene | donkey 1.05 m at the withers; camel 1.85 m at the shoulder, 2.1 m at the hump | ordinary sizes of the animals, D |
 
-- **How far the scene follows this:** the shared people library has no Sasanian dress. Used: its long loose shirt over trousers with a round cap, its long robe and cloak, and for women a plain
-  mantle drawn over the head and body, all in undyed wool, madder, ochre and brown. Wrong or missing: no belts, no bushy hair, the mantle covers more than the veil of the pictures, the cloak hangs like a later one.
-- **Well and trough, cloth over the parapets, dyed awnings, mats on the roofs, pack animals:** D; nothing of the kind has been published from the square.
+- **How far the scene follows this** (pass 4): tunics, trousers and long gowns come from the shared people library; hair, caps, belts and bows are laid over them (`city/sasanian-dress.js`). The
+  hair takes its form from the king's statue (b065, b092), shorter and plainer (D); caps, colours and who wears what are D. Boots are shown as plain shoes. No woman in the scene wears the veil.
+- **Well and trough, cloth over the parapets, dyed awnings, mats on the roofs, pack animals, straw and dung, oil lamps on brackets:** D; nothing of the kind has been published from the square.
 - **House fronts** (rounded corners, benches or plinths, shallow piers, a frame round the door): D.
 
 ## The king's statue

@@ -399,6 +399,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Wikipedia: Temple of Anahita, Bishapur | https://en.wikipedia.org/wiki/Temple_of_Anahita,_Bishapur | court size and depth, dry masonry |
 | Livius: Bishapur, Temple of Anahita | https://www.livius.org/articles/place/bishapur/bishapur-temple/ | the court open to the sky, the water channels round it, the double-bull capitals (complete state) |
 | Encyclopaedia Iranica: Bīšāpūr | https://www.iranicaonline.org/articles/bisapur | the excavators' reading of a roof on beams over the bull capitals (not followed, see NOTES.md) |
+| Encyclopaedia Iranica: Clothing (Sasanian period) | https://www.iranicaonline.org/?p=9800 | women's long tunic and who wore the veil, with Bishapur's mosaics as evidence (found 2026-12-22, read as a search summary) |
 | Published palace plan (f266) | see its row above | the corridor ring between the double walls and the stair at right angles to the SE side (temple pass 4) |
 | Wikipedia: Valerian Palace | https://en.wikipedia.org/wiki/Valerian_Palace | distance from the hall |
 | Livius: Bishapur palace | https://www.livius.org/articles/place/bishapur/bishapur-palace/ | the hall's proposed dome |

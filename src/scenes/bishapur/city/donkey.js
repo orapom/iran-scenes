@@ -29,5 +29,10 @@ export function load(G, on, lv) {
     for (const z of [-0.25, 0.05]) G.box(Math.min(s * 0.22, s * 0.43), 0.94, z - 0.012, Math.max(s * 0.22, s * 0.43), 0.965, z + 0.012, ROPE, 'b');
   }
 }
-export const DONKEY = { near: 'donkey', far: 'donkeyFar', paint, load, foot: [0.75, 1.9] };
+// it nods and looks aside, flicks its ears, switches its tail
+const move = `float nk = smoothstep(0.42, 0.74, transformed.z) * smoothstep(0.7, 0.95, transformed.y), sd = transformed.x > 0.0 ? 1.0 : -1.0;
+  if (transformed.y > 1.35 && transformed.z > 0.6) turnX(transformed, vec2(1.35, 0.71), smoothstep(1.35, 1.45, transformed.y) * (0.45 * gBell(fract(t * 0.13 + sd * 0.21) - 0.5, 0.035) - 0.3 * gBell(fract(t * 0.071 + sd * 0.1) - 0.5, 0.06)));
+  if (nk > 0.0) { turnX(transformed, vec2(0.95, 0.42), -nk * (0.03 * sin(t * 0.6) + 0.17 * smoothstep(0.35, 0.9, sin(t * 0.19)))); turnY(transformed, 0.42, 0.17 * nk * sin(t * 0.23 + 0.7)); }
+  if (transformed.z < -0.55 && transformed.y < 0.94) transformed.x += 0.24 * (0.94 - transformed.y) * sin(t * 3.1) * smoothstep(0.1, 0.8, sin(t * 0.47));`;
+export const DONKEY = { near: 'donkey', far: 'donkeyFar', paint, load, move, foot: [0.75, 1.9] };
 export function build() { return herd(DONKEY, [[-0.8, 0, 0, 0, 1, 1], [0.8, 0, 0, 0.3, 0.96, 0, 0.9]]); }

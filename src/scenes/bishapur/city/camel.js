@@ -24,10 +24,15 @@ export function load(G, on, lv) {
   pad(G, -0.5, 0.36, (z) => { const h = Math.exp(-(((z + 0.06) / 0.3) ** 2)); return [1.36, 0.315 - 0.02 * h, 0.36 + 0.375 * h]; }, 0.36, [0.19, 0.205, 0.245], [0.62, 0.52, 0.36], lv ? 5 : 12, lv ? 6 : 14);
   const n = lv ? 7 : 18, m = lv ? 4 : 14; for (const s of [-1, 1]) {
     const pt = (i, j) => { const u = Math.sin((i / m - 0.5) * Math.PI), r = 0.235 * Math.pow(1 - Math.min(1, Math.abs(u)) ** 4, 0.4) * (1 - (Math.abs(Math.abs(u) - 0.36) < 0.12 && !lv ? 0.1 : 0)), t = j / n * 6.2832; return [s * 0.5 + r * 0.82 * Math.cos(t), 1.36 + r * 1.2 * Math.sin(t) - 0.03 * (1 - u * u), -0.07 + u * 0.56]; };
-    for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const t = (j + 0.5) / n * 6.2832, u = (i + 0.5) / m * 2 - 1; G.quad(pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), [Math.cos(t), Math.sin(t), u * 0.4], BALE.map((v) => v * (s > 0 ? 1 : 0.86) * (0.9 + 0.1 * Math.sin(j * 1.7 + i)))); }
+    for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const t = (j + 0.5) / n * 6.2832, u = (i + 0.5) / m * 2 - 1; G.quad(pt(i, j), pt(i, j + 1), pt(i + 1, j + 1), pt(i + 1, j), [Math.cos(t), Math.sin(t), u * 0.4], BALE.map((v) => v * (s > 0 ? 1 : 0.86) * (0.93 + 0.07 * Math.sin(i * 1.9 + s)))); }
     if (!lv) for (const z of [-0.3, 0.17]) { G.frame(0, 0, 0, 0); for (let j = 0; j < 12; j++) { const a = j / 12 * 6.2832, b = (j + 1) / 12 * 6.2832, P = (t, e) => [s * 0.5 + 0.2 * Math.cos(t), 1.34 + 0.29 * Math.sin(t), z + e]; G.quad(P(a, -0.014), P(b, -0.014), P(b, 0.014), P(a, 0.014), [Math.cos((a + b) / 2), Math.sin((a + b) / 2), 0], ROPE); } }
   }
   for (const z of [-0.3, 0.17]) for (const s of [-1, 1]) G.quad([0, 2.0 - (z > 0 ? 0.13 : 0.12), z - 0.015], [s * 0.42, 1.6, z - 0.015], [s * 0.42, 1.6, z + 0.015], [0, 2.0 - (z > 0 ? 0.13 : 0.12), z + 0.015], [s * 0.6, 1, 0], ROPE);
 }
-export const CAMEL = { near: 'camel', far: 'camelFar', paint, load, foot: [1.1, 2.9] };
+// it looks about slowly, chews, swings its tail
+const move = `float nk = smoothstep(0.66, 1.5, transformed.z), lk = sin(t * 0.21) + 0.6 * sin(t * 0.37 + 1.3);
+  if (transformed.z > 1.62) transformed.x += 0.012 * smoothstep(2.09, 2.02, transformed.y) * sin(t * 4.4) * smoothstep(-0.1, 0.4, sin(t * 0.31));
+  if (nk > 0.0) { turnX(transformed, vec2(1.42, 0.66), 0.045 * nk * sin(t * 0.27 + 2.0)); turnY(transformed, 0.66, 0.16 * nk * nk * lk); }
+  if (transformed.z < -0.76 && transformed.y < 1.52) transformed.x += 0.13 * (1.5 - transformed.y) * sin(t * 1.5) * smoothstep(0.0, 0.7, sin(t * 0.43));`;
+export const CAMEL = { near: 'camel', far: 'camelFar', paint, load, move, foot: [1.1, 2.9] };
 export function build() { return herd(CAMEL, [[-1.2, 0, 0, 0, 1, 1], [1.2, 0, 0, 0.2, 0.97, 0, 0.88]]); }
