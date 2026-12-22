@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 4, the whole village on its true plan, walkable
+- **Changed:** everything rebuilt; the earlier layout had been invented. Ground from elevation data; streets, stepped lanes
+  and bridges from OpenStreetMap; 270 houses at the places and sizes of their real roofs (126 more placed by eye or
+  estimated); about 1000 trees where crowns stand. The cones are one fused rock made from a distance field, with
+  niches for 476 doors and windows. Houses have real reveals, balconies, shops and yard walls. New: the walled stream and bridges, lanes with steps, poles and wires,
+  parked cars, villagers, a furnished home in the rock to walk into, explore mode (walk and fly), and the site map.
+  The viewpoint is solved from c66.jpg: across the stream, lower and wider than before.
+- **Reviewed by:** Codex: unavailable (usage limit; asked on 22 Dec, the next pass must try again). Own review against c66, a-22, a-2, a-4, a-12,
+  a-28, mn-2831650, night-commons. The eight points of the 20 Dec review were taken up in the rebuild.
+- **Left:** see "Known gaps" in README.md.
+
 ## 2026-12-22: place folder
 - **Changed:** places/kandovan/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

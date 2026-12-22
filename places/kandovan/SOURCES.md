@@ -219,3 +219,6 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Wikipedia: Kandovan, Osku | https://en.wikipedia.org/wiki/Kandovan,_Osku | rock type, census figures, origin account (README history) |
 | History Hit: Kandovan Village | https://www.historyhit.com/locations/kandovan-village/ | usual dating, late 13th or early 14th century (README history) |
 | Wikimedia Commons category Kandovan | https://commons.wikimedia.org/wiki/Category:Kandovan | the c01–c92 photos (pass 1) |
+| OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/way/250996733 (and ways 250996736, 373591323-4, 592461470-592461616, 940751687-940751885) | the streets, 14 stepped lanes, bridges, car parks and 78 building outlines; 26 used as houses (`plan.js`); drafted with `tools/sitemap-from-osm.mjs` on 2026-12-22 |
+| Satellite imagery, zoom 18 (World Imagery tiles; for looking and measuring only, not kept in the repo) | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | roof places and sizes, tree crowns, the belt of rock, the stream, extra lanes, what covers the ground; seen 2026-12-22 |
+| SRTM 1 arc-second, tile N37E046 (public domain) | https://s3.amazonaws.com/elevation-tiles-prod/skadi/N37/N37E046.hgt.gz | all ground heights (`dem.js`) |

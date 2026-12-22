@@ -126,14 +126,14 @@ export function trees3d(patchMist = (m) => m) {
       if (t.kind === 'poplar') {
         const nL = 5 + Math.floor(r() * 3);
         for (let k = 0; k < nL; k++) {
-          const v = k / (nL - 1), yy = t.y + h * (0.22 + 0.74 * v), rr = rx * (0.55 + 0.75 * Math.sin(Math.PI * Math.min(1, 0.15 + v * 0.95))) * (v > 0.85 ? 0.6 : 1);
+          const v = k / (nL - 1), yy = t.y + h * (0.2 + 0.76 * v), rr = rx * (0.62 + 0.62 * Math.sin(Math.PI * Math.min(1, 0.3 + v * 0.72))) * (v > 0.85 ? 0.6 : 1);
           lobes.push({ c: new Vector3(t.x + R(-0.25, 0.25) * rx, yy, t.z + R(-0.25, 0.25) * rx), r: Math.max(0.5, rr), ry: h * 0.12 });
         }
       } else {
-        const nL = 3 + Math.floor(r() * 4);
+        const nL = 4 + Math.floor(r() * 4);
         for (let k = 0; k < nL; k++) {
-          const a = (k / nL) * 6.28 + R(-0.5, 0.5), out = k === 0 ? 0 : R(0.35, 0.65);
-          const lr = (k === 0 ? R(0.5, 0.65) : R(0.38, 0.55)) * rx;
+          const a = (k / nL) * 6.28 + R(-0.5, 0.5), out = k === 0 ? 0 : R(0.4, 0.78);
+          const lr = (k === 0 ? R(0.5, 0.65) : R(0.34, 0.58)) * rx;
           lobes.push({ c: new Vector3(C.x + Math.cos(a) * rx * out, C.y + ry * (k === 0 ? R(0.1, 0.4) : R(-0.4, 0.35)), C.z + Math.sin(a) * rx * out), r: lr, ry: lr * (t.kind === 'willow' ? 1.05 : 0.85) });
         }
         if (t.kind !== 'bush') for (const L of lobes) {   // a limb to each lobe
@@ -141,7 +141,7 @@ export function trees3d(patchMist = (m) => m) {
           wood.push({ a: new Vector3(t.x, t.y + h * R(0.3, 0.45), t.z), b: L.c.clone().add(new Vector3(0, -L.ry * 0.2, 0)), r0: tr * 0.5, r1: tr * 0.15, wind, col: S.bark });
         }
       }
-      const nPer = Math.round(S.n * (t.kind === 'poplar' ? 2.2 : 2.8) / lobes.length);
+      const lite = t.lite || 1, nPer = Math.max(3, Math.round(S.n * (t.kind === 'poplar' ? 2.2 : 2.8) * lite / lobes.length)), grow = Math.pow(lite, -0.42);
       for (const L of lobes) for (let k = 0; k < nPer; k++) {
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
         const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.45, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
@@ -151,7 +151,7 @@ export function trees3d(patchMist = (m) => m) {
         d.subVectors(p, C).normalize(); d.y = d.y * 0.8 + 0.25; d.normalize();
         const lit = Math.max(0, d.dot(lightDir)), ao = 0.45 + 0.55 * sh, low = 0.7 + 0.3 * MathUtils.clamp((p.y - t.y) / (h * 0.9), 0, 1);
         const k2 = ao * low * (0.75 + 0.45 * lit) * R(0.82, 1.14);
-        const s = h * S.cs * (t.kind === 'poplar' ? 2.1 : 1.35) * R(0.7, 1.2);
+        const s = h * S.cs * (t.kind === 'poplar' ? 2.1 : 1.35) * R(0.7, 1.2) * grow;
         q.setFromAxisAngle(up, r() * 6.28);
         leaves.push({ p, s, sy: t.kind === 'willow' ? R(1.4, 2.0) : t.kind === 'poplar' ? R(1.2, 1.6) : 1, q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: C, wind: [...wind, r()] });
       }
@@ -164,7 +164,7 @@ export function trees3d(patchMist = (m) => m) {
       cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
     });
     lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
-    lm.frustumCulled = false; scene.add(lm);
+    lm.computeBoundingSphere(); scene.add(lm);
     // wood
     const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
     // taper: the top ring is narrower, set per instance by scaling → use a cone ratio in the geometry and the instance's r0
@@ -177,7 +177,7 @@ export function trees3d(patchMist = (m) => m) {
       wm.setColorAt(i, col.setRGB(...w.col)); ww.set([...w.wind, 0], i * 4);
     });
     wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4));
-    wm.frustumCulled = false; scene.add(wm);
+    wm.computeBoundingSphere(); scene.add(wm);
     return { leaves: leaves.length, wood: wood.length };
   }
   return { uniforms, leafMat, woodMat, plant };
