@@ -6,6 +6,7 @@ export const meta = {
   size: { w: 2.6, d: 5, h: 2.6 }, sources: ['places/kazerun-bazaar/NOTES.md#trades'], budget: { tris: 26000 },
 };
 const GOLD = [0.95, 0.58, 0.1], FELT = [[0.16, 0.012, 0.03], [0.02, 0.035, 0.12], [0.62, 0.57, 0.48]], FRAME = [0.32, 0.22, 0.1];
+export const boxes = () => [[-0.97, -0.42, 0.7, 0.6], [0.97, -0.42, 0.7, 0.6]];
 export function stock(B, r) {
   const f = FELT[Math.floor(r() * 3)], g = B.of('metal'), c = B.of('cloth'), p = B.of('paint'), G = (z) => ({ col: GOLD, ...at(z), lamp: 1.9 });
   // a chain hung in a curve, with a pendant

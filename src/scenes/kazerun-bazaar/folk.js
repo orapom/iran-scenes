@@ -1,6 +1,7 @@
 // The people of the bazaar: shopkeepers in their shops, shoppers walking the lanes (steered along them here), a few standing
 // about the square: the potseller on his stool and the woman at his wares (koj-3). In the 1920s robes, caps and chadors.
 import { bathers } from './bath.js';
+import { travellers } from './serai.js';
 import { makePeople } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
@@ -27,7 +28,7 @@ export function folk(ctx, shops, old, camera) {
   const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };
   put(-1.55, 1.0, 2.7, { pose: 'stand', outfit: 'chador' }); put(1.62, 0.95, 0.5, { pose: 'sitLedge', y: 0.46, outfit: old ? 'robe' : 'shirt', body: 'oldman', colors: old ? undefined : { top: '#a9bdd6', bottom: '#25272b' } });
   put(6.4, 6.5, 2.2, { pose: 'stand', outfit: old ? 'robe' : 'shirt' }); put(7.1, 6.1, -0.9, { pose: 'stand', outfit: old ? 'robe' : 'jacket' }); put(-5.6, 7.2, 1.2, { pose: 'walk', outfit: old ? 'robe' : 'manteau' });
-  if (old) still.push(...bathers());
+  if (old) still.push(...bathers(), ...travellers());
   const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 1, lod: { near: ctx.quality === 'low' ? 5 : 8, far: 26 } };
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
   return {

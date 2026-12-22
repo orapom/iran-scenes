@@ -9,11 +9,12 @@ export const meta = {
 const ease = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const TOP = (d) => 0.93 - 0.05 * ease(0.7, 1.5, d) - 0.13 * ease(1.3, 2.12, d) - 0.05 * ease(-1.7, -2.12, d), HALF = (d) => 0.835 * (1 - 0.13 * (Math.abs(d) / 2.12) ** 7), WHEELS = [-1.28, 1.27];
 export function car(B, x, z, yaw, col, { lamp = 0.3 } = {}) {
-  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, d) => [x + a * c + d * s, y - 0.05, z - a * s + d * c], p = B.of('paint'), g = B.of('metal'), BK = [0.022, 0.022, 0.024], GL = [0.025, 0.035, 0.04], o = { col, lamp }, k = { col: BK, lamp }, gl = { col: GL, lamp: 0.15 };
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, d) => [x + a * c + d * s, y - 0.05, z - a * s + d * c], p = B.of('body'), g = B.of('metal'), BK = [0.022, 0.022, 0.024], GL = [0.025, 0.035, 0.04], o = { col, lamp }, k = { col: BK, lamp }, gl = { col: GL, lamp: 0.15 };
   const face = (e, v, m) => p.quad(...(e > 0 ? v : [...v].reverse()), m), bx = (a, y, d, w, h, l, m, b = p) => b.box(...P(a, y, d), w, h, l, { yaw, ...m });
   // the lower body: one smooth skin over each side, from the sill round the shoulder to the middle of the bonnet and boot
   for (const e of [-1, 1]) p.sheet(24, 7, (u, v) => { const d = -2.12 + 4.24 * u, w = HALF(d), t = TOP(d), q = [[0.94, 0.25], [0.985, 0.4], [1, 0.56], [0.985, 0.72], [0.955, t - 0.045], [0.9, t - 0.008], [0.5, t + 0.012], [0, t + 0.018]][Math.round(v * 7)]; return { p: P(e * w * q[0], q[1], d), uv: [d, v], lamp }; }, { col, flip: e > 0 });
   for (const f of [-1, 1]) { const d = f * 2.12, w = HALF(d), t = TOP(d); face(f, [P(-w * 0.94, 0.25, d), P(w * 0.94, 0.25, d), P(w * 0.94, t, d), P(-w * 0.94, t, d)], o); bx(0, 0.29, f * 2.13, 1.52, 0.25, 0.17, k); }   // ends and black bumpers
+  bx(0, 0.24, 0, 1.54, 0.05, 4.1, k); { const q = (e, f) => { const v = P(e * 1.15, 0, f * 2.45); return [v[0], 0.014, v[2]]; }; B.of('shade').quad(q(-1, 1), q(1, 1), q(1, -1), q(-1, -1), { uv: [[0, 0], [1, 0], [1, 1], [0, 1]] }); }   // the floor pan, the soft dark under it
   // the cabin: body-coloured shell, glass set in it
   const S = (e, d, y, q = 0) => P(e * (0.775 - (y - 0.9) * 0.41 + q), y, d), roof = (d) => 1.385 + 0.025 * Math.sin((d + 0.98) / 1.12 * Math.PI);
   for (const e of [-1, 1]) {
@@ -25,7 +26,7 @@ export function car(B, x, z, yaw, col, { lamp = 0.3 } = {}) {
     for (const d of WHEELS) {
       const disc = (r, a, m, b = p, n = 18, from = 0, to = 6.2832) => { for (let i = 0; i < n; i++) { const q = (j) => { const t = from + (to - from) * j / n; return P(e * a, 0.31 + Math.sin(t) * r, d - Math.cos(t) * r); }, v = [P(e * a, 0.31, d), q(i), q(i + 1), P(e * a, 0.31, d)]; if (e < 0) v.reverse(); b.quad(...v, m); } };
       disc(0.375, 0.843, k, p, 14, 0, Math.PI); disc(0.3, 0.858, { col: [0.03, 0.03, 0.03], lamp }); disc(0.205, 0.864, { col: [0.42, 0.42, 0.41], lamp }, g); disc(0.07, 0.87, { col: [0.12, 0.12, 0.12], lamp }, p, 8);
-      for (let i = 0; i < 6; i++) { const t = i * 1.047; bx(e * 0.862, 0.31 + Math.sin(t) * 0.14 - 0.02, d + Math.cos(t) * 0.14, 0.014, 0.04, 0.045, { col: [0.05, 0.05, 0.05], lamp }); }
+      for (let i = 0; i < 8; i++) { const t = i * 0.7854; bx(e * 0.862, 0.31 + Math.sin(t) * 0.14 - 0.02, d + Math.cos(t) * 0.14, 0.005, 0.03, 0.03, { col: [0.07, 0.07, 0.07], lamp }); }
       p.sheet(16, 1, (u, v) => ({ p: P(e * (0.858 - v * 0.2), 0.31 + Math.sin(u * 6.2832) * 0.3, d + Math.cos(u * 6.2832) * 0.3), uv: [u, v], lamp }), { col: [0.03, 0.03, 0.03], flip: e > 0 });
     }
     bx(e * 0.53, 0.59, 2.1, 0.36, 0.14, 0.06, { col: [0.75, 0.78, 0.78], lamp: 0.6 }); bx(e * 0.755, 0.6, 2.06, 0.1, 0.12, 0.08, { col: [0.75, 0.32, 0.04], lamp: 0.5 }); bx(e * 0.6, 0.64, -2.1, 0.34, 0.17, 0.06, { col: [0.36, 0.012, 0.012], lamp: 0.6 });

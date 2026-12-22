@@ -50,20 +50,30 @@ Today: grocers and spice sellers, clothes, shoes, cloth, gold, pots and burners 
 smiths' row and the felt makers' lane are silent (local news 2016; photos). Shopkeepers hung a cloth over the shop front at the noon call.
 
 ## What the writers saw
+Titles and authors: SOURCES.md.
 | Writer, visit | Seen | Kind |
 |---|---|---|
-| Buckingham, 2-4 Nov 1816 (vol. ii, pp. 63-75) | ruined walls, more empty houses than lived-in ones; about a mile long; five mosques, five caravanserais, seven domed tombs, two small baths; houses of unhewn stone in mortar, plastered with lime, some of raw brick; matted sheds where travellers smoke; the governor's house with two square wind towers | seen by the writer |
-| Binning, 1850-51 (vol. i, pp. 176-177, 192-193) | houses mostly of limestone, many date palms, a poor bazaar with little beyond daily needs; the tomb of Hamza the chief of two or three, with domes like stucco pineapples | seen by the writer |
-| Curzon, 1889-90 (vol. ii, pp. 205-207) | palms, oranges; 2,000-2,500 people; shoes of cotton and hide; walls pulled down at the end of the 18th century | seen; the history is hearsay |
-| Norden, 1920s, book 1928 (pp. 126-137) | about ten thousand people; narrow winding streets from a market square in the middle; on one side of it a stone caravanserai with a coffee-shop, its roof on stone columns; near it the two-storey telegraph station; from the square the bazaar street "starts its twisting, turning way" (p. 127) lined with open shops; minarets; small domes in rows on the flat roofs of the baths; many shoemakers: white twilled canvas, a leather strip up the heel, flat soles; saddlers; butchers with water trickling over the meat under green branches | seen by the writer |
+| a traveller, 2-4 Nov 1816 (vol. ii, pp. 63-75) | ruined walls, more empty houses than lived-in ones; about a mile long; five mosques, five caravanserais, seven domed tombs, two small baths; houses of unhewn stone in mortar, plastered with lime, some of raw brick; matted sheds where travellers smoke; the governor's house with two square wind towers | seen by the writer |
+| a traveller, 1850-51 (vol. i, pp. 176-177, 192-193) | houses mostly of limestone, many date palms, a poor bazaar with little beyond daily needs; the tomb of Hamza the chief of two or three, with domes like stucco pineapples | seen by the writer |
+| a traveller, 1889-90 (vol. ii, pp. 205-207) | palms, oranges; 2,000-2,500 people; shoes of cotton and hide; walls pulled down at the end of the 18th century | seen; the history is hearsay |
+| a traveller of the 1920s, book 1928 (pp. 126-137) | about ten thousand people; narrow winding streets from a market square in the middle; on one side of it a stone caravanserai with a coffee-shop, its roof on stone columns; near it the two-storey telegraph station; from the square the bazaar street "starts its twisting, turning way" (p. 127) lined with open shops; minarets; small domes in rows on the flat roofs of the baths; many shoemakers: white twilled canvas, a leather strip up the heel, flat soles; saddlers; butchers with water trickling over the meat under green branches | seen by the writer |
 
-A Persian retelling of Norden adds blue-tiled basins at the butchers'; the English text (p. 136) has none, so none are built.
+A Persian retelling of the 1928 book adds blue-tiled basins at the butchers'; the English text (p. 136) has none, so none are built.
 
 ## The old bazaar (era `complete`)
-Shown as it may have looked about 1927, Norden's time (inference D unless said): the same lanes, since the image shows them bending as he says;
-no wide streets, squares of beaten earth; plaster on stone (Buckingham, Binning); pointed vaults on ribs as they still stand; elsewhere poles and
-mats (Buckingham's matted sheds) in place of today's metal sheds; open shops with wooden shutters. The caravanserai, the baths and the minarets
+Shown as it may have looked about 1927, the last writer's time (inference D unless said): the same lanes, since the image shows them bending as he says;
+no wide streets, squares of beaten earth; plaster on stone (1816, 1850); pointed vaults on ribs as they still stand; elsewhere poles and
+mats (the matted sheds of 1816) in place of today's metal sheds; open shops with wooden shutters. The caravanserai, the baths and the minarets
 stood somewhere here, but **where, and their plans, are not known**: they are simple types from the descriptions.
+
+### Built by inference (grade D)
+| Built | Size | Known | Inferred |
+|---|---|---|---|
+| Caravanserai | 36 x 34 m, 5.2 m high | stone, on one side of the market square, a coffee-shop before it with its roof on stone columns | the place, court, well, rooms and what is in them |
+| Bath | 22 x 16 m, 24 domes | rows of small domes on a flat roof | the place and the whole inside: vestibule, cold hall, bent passage, hot hall, tank |
+| Mosque of the 1920s | 22 x 20 m, minarets 14 m | that the town had minarets | everything else; turned to 237 degrees |
+| Prayer hall of the Shohada mosque | 24.6 x 14 m | a pale roof on the qibla side of the court (satellite image) | the inside |
+| Goldsmiths' windows | 0.8 m wide each side of the door | that goldsmiths trade in the bazaar | the windows and their goods |
 
 ## Inscriptions
 None. The shop signs are left blank: the texts in the photos are names of people and firms.

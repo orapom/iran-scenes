@@ -52,7 +52,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
-  const T = trees(M, spots); lap('trees'); yield; const GD = goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open), people = folk(ctx, open, old, VIEW.pos);
+  const T = trees(M, spots); lap('trees'); yield; const GD = goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open, old), people = folk(ctx, open, old, VIEW.pos);
   root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O); if (Mq) root.add(Mq); if (New.length) root.add(...New); scene.add(root, ...people.groups);
 
   lap('people'); yield;
@@ -91,6 +91,6 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   };
 }
 // what is walked on in a group: its floor meshes
-const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt', 'sill'].includes(m.name)) L.push(m); }); return L; };
+const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt', 'sill', 'lawn', 'walk'].includes(m.name)) L.push(m); }); return L; };
 
 export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], shared: [], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build: steps };

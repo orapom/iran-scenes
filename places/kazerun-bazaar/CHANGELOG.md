@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: eighth pass, the review's findings; the caravanserai and mosque of the 1920s
+- **Fixed after the review:** the garden can be walked in and is on the map; the monument's steps are about 3.9 m in radius (were 6.3), estimated from the photo; thinner, closer light strings;
+  kerb of upright tiles, wall of slabs; tree crowns of leafy twigs; transformers between pairs of poles; a raised pavement; car paint without stains, cars with a floor; goods kept off the next shop's pier;
+  counters stop the visitor; dried herbs and jars; the prayer hall's floor without a gap; lime plaster and dressed stone in the 1920s in place of one rubble sheet; darker copper; README and NOTES corrected.
+- **Added (inferred, NOTES.md):** the caravanserai's sixteen furnished rooms, gate, well and coffee-shop with samovars, water pipes and guests; the 1920s mosque's prayer room, and the mosque turned to the qibla.
+- **Reviewed by:** an independent Opus 5.6 review of passes five to seven, 6 / 10 (`reviews/2026-12-23-opus-pass7.md`); this pass by the builder only. Codex: unavailable.
+- **Frame time:** GPU at best 3.8 ms in the opening view, 3.5 ms in Shohada Square, 5.1 ms in the shoe shops' lane (machine heavily loaded); the 1920s not measured again.
+- **Left:** garments' hems seen close; a drawn mihrab for the prayer hall; animals in the court; a way up to the raised round is its lawn side only.
+
 ## 2026-12-23: seventh pass, the 1920s from inside
 - **Added:** the bath can be entered: vestibule, cold hall with benches, mats, clothes and a pool, bent passage, hot hall with a warm slab, basins and a tank, all
   under small domes with glass eyes. The writer of the 1920s gives only the rows of domes on the roof; **everything inside is inferred**.

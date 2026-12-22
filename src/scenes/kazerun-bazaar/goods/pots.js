@@ -6,7 +6,7 @@ export const meta = {
   id: 'kazerun-bazaar/pots', name: { fa: 'دیگ و سینی و اجاق', en: 'Cauldrons, trays and burners' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
   size: { w: 2.6, d: 5, h: 2.6 }, sources: ['places/kazerun-bazaar/NOTES.md#trades'], budget: { tris: 16000 },
 };
-const ALU = [0.56, 0.565, 0.57], COPPER = [0.5, 0.17, 0.075], TIN = [0.42, 0.41, 0.385], IRON = [0.022, 0.022, 0.024], BOX = cols('#b98d5c', '#c9a071', '#5f9a3c', '#d8d2c4');
+const ALU = [0.56, 0.565, 0.57], COPPER = [0.36, 0.14, 0.07], TIN = [0.42, 0.41, 0.385], IRON = [0.022, 0.022, 0.024], BOX = cols('#b98d5c', '#c9a071', '#5f9a3c', '#d8d2c4');
 
 export function pot(B, x, y, z, r, h, c = ALU, lid = true) {   // a belly, a wide rim, a flat domed lid
   if (y === 0 && z > -0.25) ground(B, x, z, r * 1.5);

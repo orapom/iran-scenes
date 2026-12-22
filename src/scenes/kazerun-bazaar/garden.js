@@ -10,39 +10,40 @@ import { tower } from './tower.js';
 
 export const meta = {
   id: 'kazerun-bazaar/garden', name: { fa: 'باغچهٔ میدان شهدا', en: 'Garden of Shohada Square' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
-  size: { w: 78, d: 60, h: 21 }, sources: ['places/kazerun-bazaar/NOTES.md#shohada-square-and-its-garden'], budget: { tris: 26000 },
+  size: { w: 78, d: 60, h: 21 }, sources: ['places/kazerun-bazaar/NOTES.md#shohada-square-and-its-garden'], budget: { tris: 32000 },
 };
 const EDGE = [[-158.6, 78], [-166, 87], [-175, 97], [-178, 107], [-176, 113], [-168, 117], [-155, 120], [-140, 120], [-125, 117], [-110, 111], [-101, 104], [-100, 98], [-108, 88], [-125.4, 78]].map(([e, n]) => [e, -n]);
-const [X, Z] = ROUND.c, R = 16.6, STONE = { col: [0.86, 0.79, 0.69], lamp: 0.4 }, WALK = { col: [0.95, 0.88, 0.78], lamp: 0.4 }, YEL = [0.72, 0.64, 0.04], BLU = [0.1, 0.27, 0.46], LAWN = [1, 1, 1];
+const [X, Z] = ROUND.c, R = 16.6, STONE = { col: [0.86, 0.79, 0.69], lamp: 0.4 }, WALK = { col: [0.95, 0.88, 0.78], lamp: 0.4 }, YEL = [0.72, 0.64, 0.04], BLU = [0.1, 0.27, 0.46], LAWN = [1.06, 0.96, 0.8], JOINT = { col: [0.2, 0.18, 0.15], lamp: 0.3 };
 const rise = (x, z) => { const t = Math.min(1, Math.max(0, (Math.hypot(x - X, z - Z) - R) / 24)); return 0.96 - 0.6 * t * t * (3 - 2 * t); };
 // [east, north, kind, scale]
 export const GARDEN_TREES = [[-153, 83, 1.1], [-150, 88, 1], [-131, 87, 1.05], [-128.5, 81, 0.95], [-152, 71, 1.1], [-128.5, 72, 0.9], [-172, 107, 0.95], [-164, 97, 1.1], [-160, 114, 0.9], [-150, 116, 1], [-152, 102, 0.95], [-133, 103, 1.1], [-128, 114, 0.95], [-121, 94, 1], [-109, 97, 1], [-107, 107, 0.85], [-136, 47, 0.5], [-133, 40, 0.42]].map(([e, n, s]) => [e, -n, 'broad', s]);
 export const gardenPosts = [];
 
 export function garden(B) {
-  const k = B.of('paint'), w = B.of('white'), pv = B.of('paver'), N = 72, P = (a, r, y) => [X + Math.cos(a) * r, y, Z + Math.sin(a) * r]; gardenPosts.length = 0;
+  const k = B.of('paint'), w = B.of('white'), pv = B.of('walk'), N = 72, P = (a, r, y) => [X + Math.cos(a) * r, y, Z + Math.sin(a) * r]; gardenPosts.length = 0;
   for (let i = 0; i < N; i++) {   // a: 0 east, growing towards the south
-    const b = i / N * 6.2832, a = (i + 1) / N * 6.2832, south = b < Math.PI + 0.02 || b > 6.2, ring = (m, r0, y0, r1, y1, o) => B.of(m).quad(P(a, r0, y0), P(b, r0, y0), P(b, r1, y1), P(a, r1, y1), m === 'grass' ? { ...o, uv: [P(a, r0, 0), P(b, r0, 0), P(b, r1, 0), P(a, r1, 0)].map((q) => [q[0], q[2]]) } : o);
+    const b = i / N * 6.2832, a = (i + 1) / N * 6.2832, south = b < Math.PI + 0.02 || b > 6.2, ring = (m, r0, y0, r1, y1, o) => B.of(m).quad(P(a, r0, y0), P(b, r0, y0), P(b, r1, y1), P(a, r1, y1), m === 'lawn' ? { ...o, uv: [P(a, r0, 0), P(b, r0, 0), P(b, r1, 0), P(a, r1, 0)].map((q) => [q[0], q[2]]) } : o);
     if (south) {
       const c = b < 1.05 ? (i % 2 ? YEL : BLU) : YEL, o = (q, t = 1) => ({ ...STONE, col: STONE.col.map((v) => v * q * t) }), j = 0.94 + ((i * 7) % 5) * 0.025;
-      ring('paint', R, -0.05, R, 0.4, { col: c.map((v) => v * j), lamp: 0.4 }); ring('white', R, 0.4, R - 0.6, 0.4, o(1)); ring('white', R - 0.6, 0.4, R - 0.6, 0.88, o(0.96, j)); ring('white', R - 0.52, 0.88, R - 0.52, 0.96, o(1.04)); ring('white', R - 0.52, 0.96, R - 1.05, 0.96, o(1.04));
+      ring('paint', R - 0.012, -0.05, R - 0.012, 0.4, JOINT); const bit = (r0, y0, y1, n, gap, m, q) => { for (let h = 0; h < n; h++) { const f = b + (a - b) * h / n + gap / r0, t = b + (a - b) * (h + 1) / n, v = 0.88 + ((i * 11 + h * 7) % 9) * 0.025; B.of(m).quad(P(t, r0, y0), P(f, r0, y0), P(f, r0, y1), P(t, r0, y1), q(h, v)); } };
+      bit(R, -0.05, 0.385, 5, 0.014, 'paint', (h, v) => ({ col: (b < 1.05 ? ((i * 5 + h) % 2 ? YEL : BLU) : YEL).map((x) => x * v), lamp: 0.4 })); void c; ring('white', R, 0.4, R - 0.6, 0.4, o(1)); ring('paint', R - 0.612, 0.4, R - 0.612, 0.88, JOINT); bit(R - 0.6, 0.4, 0.88, 2, 0.012, 'white', (h, v) => o(0.96, v)); ring('white', R - 0.52, 0.88, R - 0.52, 0.96, o(1.04)); ring('white', R - 0.52, 0.96, R - 1.05, 0.96, o(1.04));
     }
-    ring('grass', south ? R - 1.05 : R, 0.96, 11, 1.02, { col: LAWN, lamp: 0.3 }); ring('grass', 11, 1.02, 6, 1.1, { col: LAWN, lamp: 0.4 });
+    ring('lawn', south ? R - 1.05 : R, 0.96, 11, 1.02, { col: LAWN, lamp: 0.3 }); ring('lawn', 11, 1.02, 3.6, 1.1, { col: LAWN, lamp: 0.4 });
   }
-  w.lathe(X, 1.0, Z, [[6.3, 0], [6.3, 0.42], [5.2, 0.42], [5.2, 0.8], [4, 0.8], [4, 1.1], [0.01, 1.1]], 48, STONE); tower(B, X, Z, 2.1);
+  w.lathe(X, 1.0, Z, [[3.9, 0], [3.9, 0.4], [3.3, 0.4], [3.3, 0.78], [0.01, 0.78]], 48, STONE); tower(B, X, Z, 1.78);
   for (const deg of [138, 107, 80, 45, 14]) {   // stone walks from the steps out towards the wall
-    const a = deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], s = [-d[1], d[0]], at = (r, t, y) => [X + d[0] * r + s[0] * t, y, Z + d[1] * r + s[1] * t], y0 = 1.17, y1 = 1.07;
-    w.quad(at(6, -0.4, y0), at(13.4, -0.4, y1), at(13.4, 0.4, y1), at(6, 0.4, y0), WALK); w.quad(at(6, 0.4, 1), at(6, 0.4, y0), at(13.4, 0.4, y1), at(13.4, 0.4, 0.95), WALK); w.quad(at(13.4, -0.4, 0.95), at(13.4, -0.4, y1), at(6, -0.4, y0), at(6, -0.4, 1), WALK); w.quad(at(13.4, 0.4, 0.95), at(13.4, 0.4, y1), at(13.4, -0.4, y1), at(13.4, -0.4, 0.95), WALK);
+    const a = deg * Math.PI / 180, d = [Math.cos(a), Math.sin(a)], s = [-d[1], d[0]], at = (r, t, y) => [X + d[0] * r + s[0] * t, y, Z + d[1] * r + s[1] * t], y0 = 1.4, y1 = 1.07;
+    w.quad(at(3.85, -0.4, y0), at(13.4, -0.4, y1), at(13.4, 0.4, y1), at(3.85, 0.4, y0), WALK); w.quad(at(3.85, 0.4, 1), at(3.85, 0.4, y0), at(13.4, 0.4, y1), at(13.4, 0.4, 0.95), WALK); w.quad(at(13.4, -0.4, 0.95), at(13.4, -0.4, y1), at(3.85, -0.4, y0), at(3.85, -0.4, 1), WALK); w.quad(at(13.4, 0.4, 0.95), at(13.4, 0.4, y1), at(13.4, -0.4, y1), at(13.4, -0.4, 0.95), WALK);
   }
-  for (let i = 0; i < 22; i++) {   // strings of small lamps from the monument's head to the lawn's edge
-    const a = 0.1 + i / 22 * 6.2832, e = [X + Math.cos(a) * 14.6, 1.15, Z + Math.sin(a) * 14.6], h = [X + Math.cos(a) * 0.5, 13.6, Z + Math.sin(a) * 0.5], n = 18, q = (t) => [h[0] + (e[0] - h[0]) * t, h[1] + (e[1] - h[1]) * t - 1.1 * Math.sin(t * Math.PI), h[2] + (e[2] - h[2]) * t];
-    for (let j = 0; j < n; j++) { const p = q(j / n); k.bar(p, q((j + 1) / n), 0.012, { col: [0.05, 0.05, 0.05] }); if (j) B.of('glow').box(p[0], p[1] - 0.05, p[2], 0.045, 0.06, 0.045, { col: [1, 0.95, 0.8], skip: '' }); }
+  for (let i = 0; i < 40; i++) {   // strings of small lamps from the monument's head to the lawn's edge
+    const a = 0.1 + i / 40 * 6.2832, e = [X + Math.cos(a) * 14.6, 1.15, Z + Math.sin(a) * 14.6], h = [X + Math.cos(a) * 0.5, 13.6, Z + Math.sin(a) * 0.5], n = 13, q = (t) => [h[0] + (e[0] - h[0]) * t, h[1] + (e[1] - h[1]) * t - 1.1 * Math.sin(t * Math.PI), h[2] + (e[2] - h[2]) * t];
+    for (let j = 0; j < n; j++) { const p = q(j / n); k.bar(p, q((j + 1) / n), 0.006, { col: [0.3, 0.3, 0.3] }); if (j) B.of('glow').box(p[0], p[1] - 0.05, p[2], 0.04, 0.055, 0.04, { col: [1.9, 1.85, 1.7], skip: '' }); }
   }
   // the garden: rings between the round and its outline
   const L = []; EDGE.forEach((a, i) => { const b = EDGE[i + 1]; if (!b) { L.push(a); return; } const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3)); for (let j = 0; j < n; j++) L.push([a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]); });
   const inner = L.map(([x, z]) => { const l = Math.hypot(x - X, z - Z); return [X + (x - X) / l * R, Z + (z - Z) / l * R]; }), at = (i, t) => { const x = inner[i][0] + (L[i][0] - inner[i][0]) * t, z = inner[i][1] + (L[i][1] - inner[i][1]) * t; return [x, rise(x, z), z]; };
   for (let i = 0; i < L.length - 1; i++) {
-    for (let j = 0; j < 8; j++) B.of('grass').quad(at(i, j / 8), at(i + 1, j / 8), at(i + 1, (j + 1) / 8), at(i, (j + 1) / 8), { col: LAWN, lamp: 0.25, uv: [at(i, j / 8), at(i + 1, j / 8), at(i + 1, (j + 1) / 8), at(i, (j + 1) / 8)].map((q) => [q[0], q[2]]) });
+    for (let j = 0; j < 8; j++) B.of('lawn').quad(at(i, j / 8), at(i + 1, j / 8), at(i + 1, (j + 1) / 8), at(i, (j + 1) / 8), { col: LAWN.map((v, q) => v * (0.94 + 0.1 * Math.sin(i * 1.7 + j * 2.3) * (q ? 1 : 0.4))), lamp: 0.25, uv: [at(i, j / 8), at(i + 1, j / 8), at(i + 1, (j + 1) / 8), at(i, (j + 1) / 8)].map((q) => [q[0], q[2]]) });
     const a = L[i], b = L[i + 1], ya = rise(...a) + 0.05, yb = rise(...b) + 0.05; k.quad([b[0], -0.05, b[1]], [a[0], -0.05, a[1]], [a[0], ya, a[1]], [b[0], yb, b[1]], { col: i % 4 === 3 ? BLU : YEL, lamp: 0.3 });
     const u = (p, y) => { const l = Math.hypot(p[0] - X, p[1] - Z); return [p[0] - (p[0] - X) / l * 0.35, y, p[1] - (p[1] - Z) / l * 0.35]; }; w.quad([b[0], yb, b[1]], [a[0], ya, a[1]], u(a, ya), u(b, yb), STONE);
   }

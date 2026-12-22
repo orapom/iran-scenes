@@ -19,7 +19,7 @@ export function stock(B, r) {
   for (const x of [-0.98, 0.98]) for (let l = 0; l < 3; l++) { box(B, 'paint', x, 0, 0.18 + (2 - l) * 0.24, 0.6, 0.16 + l * 0.2, 0.24, [0.75, 0.75, 0.73]); for (const e of [-0.17, 0.12]) { const c = pick(r, C); shoe(B, x + e - 0.05, 0.16 + l * 0.2, 0.18 + (2 - l) * 0.24, 0, c); shoe(B, x + e + 0.05, 0.16 + l * 0.2, 0.18 + (2 - l) * 0.24, 0, c); } }
   for (let i = 0; i < 5; i++) for (let j = 0; j < 7 - (i * 3) % 4; j++) pack(B, -0.6 + i * 0.3, 0.16 + j * 0.12, -3.6, 0.28, 0.115, 0.17, 4 + Math.floor(r() * 12));
   for (const s of [-1, 1]) {   // slippers and sandals hung on white boards at the jambs (ava-1)
-    box(B, 'paint', s * 1.4, 0.75, 0.1, 0.62, 1.7, 0.03, [0.82, 0.82, 0.8]); for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) { const c = pick(r, C), x = s * 1.4 + (i - 1) * 0.2, y = 0.84 + j * 0.33; for (const e of [-1, 1]) slipper(B, x + e * 0.047, y, 0.13, e, c, (i + j) % 3); }
+    box(B, 'paint', s * 1.19, 0.75, 0.1, 0.4, 1.7, 0.03, [0.82, 0.82, 0.8]); for (let j = 0; j < 5; j++) for (let i = 0; i < 2; i++) { const c = pick(r, C), x = s * 1.19 + (i - 0.5) * 0.19, y = 0.84 + j * 0.33; for (const e of [-1, 1]) slipper(B, x + e * 0.047, y, 0.13, e, c, (i + j) % 3); }
   }
   for (let i = 0; i < 9; i++) { const c = pick(r, C), x = -0.96 + i * 0.24; for (const e of [-1, 1]) slipper(B, x + e * 0.045, 2.08 - (i % 3) * 0.05, -0.02, e, c, i % 3); B.of('paint').bar([x, 2.6, -0.02], [x, 2.3, -0.02], 0.006, { col: [0.1, 0.1, 0.1], ...at(-0.1) }); }
   attic(B, r, { y: 2.42, k: [4, 7, 12, 1, 15] });

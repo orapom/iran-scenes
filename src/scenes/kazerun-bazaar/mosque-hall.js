@@ -29,7 +29,7 @@ export function hall(B, { end, front, rear, h, bays }) {
   // columns: eight, stone-faced to 2 m, a turquoise ring over it
   for (let i = 1; i < bays; i++) for (let j = 1; j < 3; j++) { const x = -X + bw * i, z = z0 - (z0 - z1) * j / 3, s = day(z); w.box(x, 0, z, 0.62, 2, 0.62, { ...L, sky: s, col: STONE }); p.box(x, 2, z, 0.65, 0.06, 0.65, { ...L, col: [0.03, 0.32, 0.36] }); w.box(x, 2.06, z, 0.54, H - 2.4, 0.54, { ...L, sky: s, col: WHITE }); w.box(x, H - 0.5, z, 0.74, 0.16, 0.74, { ...L, sky: s, col: WHITE, skip: '' }); }
   // floor at the doors, then carpets: rows of 1.22 m, a niche for each worshipper
-  T.quad([-X, 0.03, z0 + 0.5], [X, 0.03, z0 + 0.5], [X, 0.03, z0 - 1.7], [-X, 0.03, z0 - 1.7], { ...L, sky: 0.5 });
+  T.quad([-X, 0.03, z0 + 0.5], [X, 0.03, z0 + 0.5], [X, 0.03, z1 + Math.floor((z0 - 1.75 - z1) / 1.22) * 1.22], [-X, 0.03, z1 + Math.floor((z0 - 1.75 - z1) / 1.22) * 1.22], { ...L, sky: 0.5 });
   const ROW = 1.22, n = Math.floor((z0 - 1.75 - z1) / ROW), flat = (x0, x1, za, zb, y, col, sky) => C.quad([x0, y, za], [x1, y, za], [x1, y, zb], [x0, y, zb], { ...L, sky, col });
   for (let j = 0; j < n; j++) {
     const a = z1 + (j + 1) * ROW, b = a - ROW, s = day(a); flat(-X, X, a, b, 0.045, [0.26, 0.028, 0.03], s); flat(-X, X, a, a - 0.09, 0.049, [0.03, 0.035, 0.11], s); flat(-X, X, a - 0.11, a - 0.13, 0.049, [0.62, 0.52, 0.34], s);
@@ -45,7 +45,7 @@ export function hall(B, { end, front, rear, h, bays }) {
   // the minbar at its right: five steps, sides, a seat with a back
   const mx = 2.6, BR = { col: [0.62, 0.42, 0.28], ...L }; for (let i = 0; i < 5; i++) D.box(mx, 0.05, z1 + 0.75 + (4 - i) * 0.3, 0.86, 0.26 * (i + 1), 0.3, BR); D.box(mx, 0.05, z1 + 0.35, 0.86, 1.56, 0.5, BR); D.box(mx, 1.6, z1 + 0.12, 0.86, 1.05, 0.06, BR);
   for (const e of [-1, 1]) { p.bar([mx + e * 0.45, 0.95, z1 + 2.05], [mx + e * 0.45, 2.3, z1 + 0.6], 0.06, { col: [0.2, 0.09, 0.04], ...L }); p.bar([mx + e * 0.45, 0.05, z1 + 2.05], [mx + e * 0.45, 0.95, z1 + 2.05], 0.07, { col: [0.2, 0.09, 0.04], ...L }); p.bar([mx + e * 0.45, 1.6, z1 + 0.6], [mx + e * 0.45, 2.3, z1 + 0.6], 0.06, { col: [0.2, 0.09, 0.04], ...L }); }
-  // book shelves and boxes of clay tablets along the side walls, shoe racks at the door, wall fans, a clock
+  // book shelves along the side walls, shoe racks at the door
   for (const e of [-1, 1]) for (const f of [0.35, 0.72]) { const z = z0 + (z1 - z0) * f, x = e * (X - 0.17); for (const y of [0.05, 0.55, 1.05, 1.5]) D.box(x, y, z, 0.32, 0.035, 1.5, BR); for (const q of [-0.75, 0.75]) D.box(x, 0.05, z + q, 0.32, 1.48, 0.035, BR); for (const y of [0.09, 0.59, 1.09]) for (let i = 0; i < 22; i++) { const t = (i * 0.618) % 1; if (t > 0.9) continue; p.box(x + e * 0.03, y, z - 0.68 + i * 0.063, 0.2, 0.25 + t * 0.12, 0.05, { ...L, col: [[0.03, 0.13, 0.07], [0.2, 0.03, 0.03], [0.03, 0.05, 0.16], [0.36, 0.27, 0.12]][i % 4] }); } }
   for (const x of [-X + bw, X - bw]) { for (const y of [0.12, 0.45, 0.78, 1.11]) { M.box(x, y, z0 - 0.35, 1.7, 0.025, 0.32, { ...L, col: [0.5, 0.5, 0.5] }); for (let i = 0; i < 9; i++) if ((i * 7 + Math.round(y * 9)) % 4) p.box(x - 0.76 + i * 0.19, y + 0.025, z0 - 0.35, 0.09, 0.07, 0.26, { ...L, col: [[0.02, 0.02, 0.02], [0.1, 0.05, 0.03], [0.2, 0.2, 0.21]][i % 3] }); } for (const q of [-0.86, 0.86]) M.box(x + q, 0.03, z0 - 0.35, 0.03, 1.2, 0.32, { ...L, col: [0.5, 0.5, 0.5] }); }
   for (let i = 0; i < bays; i++) for (const j of [0.5, 1.5, 2.5]) {   // a fan or a tube in each bay

@@ -8,6 +8,7 @@ export const meta = {
 };
 const S = cols('#efe9d8', '#d94a3a', '#e9c23c', '#3f8f4a', '#f4f0e4', '#e9e2cc'), FILL = cols('#4f5f2a', '#8a6a3a', '#c79a4a', '#6b3a22', '#d8c48e', '#7a2f1c'), PACK = cols('#c7332c', '#e8b93a', '#2f7fb5', '#f1efe7', '#3f9a55', '#d9742c'), BLUE = [0.02, 0.07, 0.36];
 const JAR = [[0.02, 0], [0.13, 0], [0.2, 0.14], [0.22, 0.3], [0.16, 0.46], [0.1, 0.5], [0.12, 0.55], [0.1, 0.55]];
+export const boxes = (old) => (old ? [] : [[0.47, -0.75, 0.74, 0.5]]);   // [x, z, w, d]: what a visitor walks round
 export function drum(B, x, z, c, fill) { turned(B, 'paint', x, 0, z, [[0.01, 0], [0.25, 0], [0.255, 0.22], [0.265, 0.24], [0.255, 0.26], [0.255, 0.56], [0.275, 0.58], [0.27, 0.6], [0.24, 0.6]], c, 20); heap(B, x, 0.57, z, 0.25, 0.09, fill, 20); }
 export function stock(B, r, old = false) {
   if (old) { for (let i = 0; i < 3; i++) sack(B, -0.95 + i * 0.95, 0, 0.42, 0.85, [0.5, 0.4, 0.27], pick(r, FILL)); }
@@ -24,8 +25,8 @@ export function stock(B, r, old = false) {
     attic(B, r, { y: 2.6, side: false, k: [4, 5, 8, 9, 1] });
   }
   if (!old) {   // the counter: a steel top with three open trays of nuts and seeds under a rim, a digital scale beside them
-    box(B, 'paint', 0.3, FLOOR, -0.75, 1.0, 0.74, 0.5, [0.72, 0.72, 0.69]); box(B, 'metal', 0.3, 0.9, -0.75, 1.04, 0.03, 0.54, [0.62, 0.62, 0.61]);
-    for (let i = 0; i < 2; i++) tray(B, -0.02 + i * 0.32, 0.93, -0.72, 0.3, 0.4, 0.09, [0.66, 0.66, 0.65], FILL[(i * 2 + 1) % 6], 0.05); scale(B, 0.66, 0.93, -0.74);
+    box(B, 'paint', 0.47, FLOOR, -0.75, 0.74, 0.74, 0.5, [0.72, 0.72, 0.69]); box(B, 'metal', 0.47, 0.9, -0.75, 0.78, 0.03, 0.54, [0.62, 0.62, 0.61]);
+    for (let i = 0; i < 2; i++) tray(B, 0.2 + i * 0.22, 0.93, -0.72, 0.21, 0.4, 0.09, [0.66, 0.66, 0.65], FILL[(i * 2 + 1) % 6], 0.05); scale(B, 0.7, 0.93, -0.74);
   } else tray(B, 0.55, 0, 1.0, 0.7, 0.5, 0.18, [0.33, 0.22, 0.13], [0.16, 0.07, 0.03], 0.12);
 }
 export const build = viewer(stock);

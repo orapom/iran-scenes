@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, fourth pass
+- **State:** built, eighth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -44,7 +44,9 @@ a little further back so that the wall's top and the sky show. The same camera s
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
-| caravanserai, mosque | `old-town.js` | 1920s only, inferred |
+| caravanserai with its coffee-shop | `serai.js` | 1920s only; stone building, coffee-shop and columns from a written account, the rest inferred |
+| mosque of the 1920s | `town-mosque.js` | 1920s only, inferred, turned to the qibla |
+| where the three stand | `old-town.js` | inferred |
 | bath, inside and out | `bath.js` | 1920s only; the rows of domes from a written account, the rest inferred |
 | plastered wall with pointed openings | `arcade.js` | used by the three |
 | plain, mountains, outer town | `land.js`, `dem.js` | SRTM heights |
@@ -58,14 +60,14 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 
 ## Eras
 - `today`: from photos and the satellite image.
-- `complete`: the bazaar about 1927, after one traveller's account (Norden 1928, pp. 126-137). Documented: a market square with a caravanserai whose
+- `complete`: the bazaar about 1927, after one traveller's account (a book of 1928, NOTES.md). Documented: a market square with a caravanserai whose
   coffee-shop roof stands on stone columns, a twisting bazaar street of open shops, little domes on the bath's roof, minarets, no wide streets.
   Inferred: where these buildings stood and their plans, the mats over the lanes, which lanes were vaulted, the goods in each shop.
 
 ## Known gaps
 - Level streets (the real town falls about 2 % to the south-west). No measured plan was found.
 - The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square and the Shah Hamzeh lane: places inferred.
-- In the 1920s state nearly all shops can only be seen from the lane: the goods on their ledges block the way in. Today about 360 can be entered.
+- Of the shop fronts, 296 of 559 can be entered today and 368 of 590 in the 1920s; the others are shuttered or their goods leave no way in.
 - Not built yet: the Abafath shrine and the Shah Hamzeh shrine (greyed on the map): no photo or description of either was found, and the place of the second is unproven.
 - The seminary: no photo of its walls was found, so arcades, windows and heights are inferred; its rooms and domed hall are not built inside.
 - The garden of Shohada Square: outline, walks and plots from the satellite image; benches, trees, shelters, poles and bus are placed after the photos, not surveyed; the trees' species is not known.
@@ -73,16 +75,16 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - The Shohada mosque: its sizes are estimated from three photos; the lettering of its bands is not confirmed, so scrolls stand there; the court is
   known only from the satellite image and what shows through its lattices, the inside of its prayer hall is inferred, and the door stands open for the visitor. When the photos
   were taken it was unfinished; whether the minarets have been finished since is not known. Its muqarnas is simpler than the real one.
-- The Haj Taj mosque's front is inferred and its inside is not built; nor is the inside of the 1920s bath.
-- The inside and the place of the 1920s bath are inferred (`bath.js`), and it is not on the site map, which shows today.
+- The Haj Taj mosque's front is inferred and its inside is not built.
+- The 1920s caravanserai, bath and mosque: their places, plans and insides are inferred (`serai.js`, `bath.js`, `town-mosque.js`), and they are not on the site map, which shows today. No animals stand in the caravanserai's court yet.
 - The goldsmiths' windows are inferred. Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.
 - Shop signs, roof boards and the monument's ribbon are blank: the real ones carry names of people and firms.
 
 ## Frame time
-GPU 4.5-4.7 ms at best, 5.6-8.5 ms median over three runs at 2560×1600 (M3 Pro, `?debug=1`, 22 Dec 2026, set view, day; machine loaded). Start-up about 2 s, of which the scene about 1 s.
+GPU at 2560×1600 (M3 Pro, `?debug=1`, 23 Dec 2026, day), best / median, on a heavily loaded machine: set view 3.8 / 8.2 ms, Shohada Square 3.5 / 3.8, the shoe shops' lane 5.1 / 7.8; the 1920s, measured one pass earlier: square 6.4 / 14.1, inside the bath 6.9 / 18.8, over the budget. To be measured again when the machine is quiet. Start-up about 2 s, of which the scene about 1 s.
 
 ## History of the place
-Travellers of the 19th century found a half-ruined town (Buckingham 1816); Binning (1850) mentions a poor bazaar; in the 1920s Norden walked
+Travellers of the 19th century found a half-ruined town (1816); another (1850) mentions a poor bazaar; in the 1920s a writer walked
 a winding bazaar street with givehs, saddles and butchers' stalls. We found no building date. Sources and pages: NOTES.md and SOURCES.md.
 
 ## Files here
