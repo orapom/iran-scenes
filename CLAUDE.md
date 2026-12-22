@@ -53,6 +53,14 @@ scene needs more: pull origin/main first; keep its API backward compatible (add 
 every scene that uses it, day and night, before publishing; note the change in the library's README (a dated line);
 publish it as its own commit so other sessions can pull it; never leave a scene depending on an unpublished library.
 
+### One coordinator for everything shared (owner, 22 Dec 2026, binding on every session)
+The orchestrator session ("Iran-scenes") does the shared work once, for all scenes. While you work, tell it (SendMessage
+to that session) when you find: a bug that other scenes have too, or that sits in shared code (`src/lib/`, engine,
+explore mode, site map, sky, weather, `tools/`, the pages); an idea about which tool to use where; a new source worth
+searching; anything else others would gain from. Say what, where (file, scene, how to see it), how bad, and your
+suggestion or patch. It fixes and publishes it, and tells the sessions concerned. Don't make the same shared fix in
+parallel: if it blocks you, say so and go on with another part. Your own scene's files stay yours.
+
 ### One thing per file, each with metadata (owner's rule, 22 Dec 2026)
 - Every distinct thing gets its own file: each building or major part (iwan, dome, minaret, fountain, gate, tower),
   statue, relief, plant or tree type, prop type, and material. A file past ~400 lines is split.
