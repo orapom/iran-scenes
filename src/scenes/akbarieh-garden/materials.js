@@ -195,6 +195,15 @@ function soilSample(u, v, { large, fine, grit }) {
   ];
 }
 
+// Narrow pine boards laid in a herringbone, as on the gallery's ceiling (lastsecond-17).
+function boardSample(u, v, { large, fine, grit }) {
+  const band = Math.floor(u * 4), f = fract(u * 4), way = band % 2 ? 1 : -1;
+  const line = fract((v * 16 + way * f * 4 + 16)), id = hash(Math.floor((v * 16 + way * f * 4 + 16)) % 16, band);
+  const joint = line < 0.05 || f < 0.02;
+  const grain = Math.sin((v * 160 - way * f * 34 + fine * 2.4) * Math.PI * 0.7) * 0.5 + 0.5;
+  return [joint ? [70, 44, 24] : [190, 132, 78], (0.78 + 0.28 * id) * (0.9 + 0.1 * grain) + large * 0.08 + grit * 0.03, joint ? 0 : 0.22 + grain * 0.03, 0.62 + 0.1 * fine];
+}
+
 function plain(color, smoothness, stretch = 1) {
   const base = rgb(color);
   return (u, v, { large, fine, grit }) => {
@@ -330,6 +339,7 @@ export function materials({ noise2, rng }) {
   const soil = mapped('Dry irrigated garden soil', soilSample, 3.6, 256);
   const bark = mapped('Fissured pine bark', barkSample, 1.45, 192);
   const wood = mapped('Oiled dark door wood', plain(0x634031, 0.69, 1), 1.45, 128);
+  const boards = mapped('Herringbone pine boards', boardSample, 1.6, 256);
   const rail = solid('Painted blue-grey steel lattice', 0x557d96, { roughness: 0.57, metalness: 0.18, side: DoubleSide });
   const sprig = solid('Dry green stems and small leaves', 0x6f7e56, { side: DoubleSide });
   const litter = solid('Dry pine needles on soil', 0xe4d1ad, { side: DoubleSide });
@@ -342,5 +352,5 @@ export function materials({ noise2, rng }) {
     emissive: new Color([0xffc674, 0xee442b, 0x69b9de, 0x6fa674][i]), emissiveIntensity: 0, roughness: 0.32,
   }));
   const frieze = friezeMaterial();
-  return { frieze, brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
+  return { boards, frieze, brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
 }

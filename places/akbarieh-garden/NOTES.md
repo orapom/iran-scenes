@@ -45,3 +45,19 @@ are what the code builds.
 | Paving | pink-beige river cobbles, cream coping | `gardesh-03.jpg`; build log 2026-12-15 (pass 1) |
 | Pines | fissured grey-brown bark, clipped box and needle foliage | `tripyar-11.jpg`, `amordad-00.jpg`; build log 2026-12-15 (pass 1) |
 | Near and back-court pines, distant ridge | positions and heights judged by eye only (not measured) | `tripyar-11.jpg`, `itto-13.jpg` |
+
+## The ceremonial building inside
+Read from the World Heritage nomination file (pp. 299-305, figs. 2-281, 2-285, 2-291 to 2-299) and photos; no measured
+interior plan has been found. Grades: B from the plan, C from photos, D estimated.
+
+| Fact | Value | Grade, source |
+|---|---|---|
+| Plan scale | figs. 2-281 / 2-285: about 4.95 px per metre at 400 %, from the 217 x 90 m plot; the printed scale bar reads half | B |
+| Entrance | two symmetrical roofed stairs left and right of the landing, each ending at a door to the interior | nomination p. 303, `ifilm-11.jpg` |
+| Stairs (scene) | 12 risers of 0.20 m, half landing at 3.15 m behind the lattice, 9 of 0.21 m to the floor at 5.04 m | D, fitted to the front's openings |
+| Vestibules | two, with domed muqarnas ceilings, opening into the Mirror Hall's side walls | nomination p. 304, `persiantrips-05.jpg` |
+| Gallery ends | raised by two steps, over the stairs; herringbone board ceiling | C, `lastsecond-17.jpg` |
+| Mirror Hall | stated area 22 m2; ceiling lattice about 21 x 12 squares (1.75 : 1). Scene: ceiling 6.5 x 3.6 m, floor 7.5 x 4.6 m, height 4.86 m | C/D, nomination p. 299, `gardesh-04.jpg` |
+| Domed room | square, on the axis behind the hall; octagonal opening, lantern with small amber windows. Scene 4.8 m | C/D, `gardesh-02.jpg`, `tripyar-05.jpg` |
+| Lantern | about 21.5 m south of the basin's centre (scene 20.4 m) | B, fig. 2-281 |
+| Ground-floor middle room | about 20 m2, a star-shaped basin in a brick floor, lattice window to the landing (not built) | nomination p. 300, `lastsecond-14.jpg`, `lastsecond-20.jpg` |

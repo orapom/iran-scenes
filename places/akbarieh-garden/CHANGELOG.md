@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the ceremonial building inside: stairs, gallery, Mirror Hall, domed room
+- **Changed:** the doorway and "ground-floor hall" of the pass before were invented and are gone. In their place, after
+  the photos and the nomination file's description: two windows with a framed notice at the back of the entrance vault,
+  a brick arch and a roofed stair on each side of its landing, half landings lit through the blue lattice, two
+  vestibules with muqarnas domes, the gallery's herringbone board ceiling and raised ends, the Mirror Hall, and the
+  room under the roof lantern (muqarnas, net-vaulted dome, octagonal opening). The lantern moved south over that room.
+  Explore mode has a second floor (`upper`); the hall's door opens as you come near. New files, one per part, with
+  `meta`; the rooms are lit in the shader (no real lights) and drawn only when a visitor is near.
+  The pass of earlier the same day (open pines, dense beds, mirroring pool, pointed wing niches, visitors, explore mode)
+  had no entry here.
+- **Reviewed by:** Codex: unavailable (usage limit); own check against the photos.
+- **Left:** the site map (`sitemap.js`); the garden beyond the court (217 x 90 m: avenue, middle basin, plots, walls,
+  north gate); the ground-floor basin room, the wings' rooms, the back court and stables; from the opening view: brick
+  too pink and contrasty, dark flat pines over the roof, thin bloom in the beds, low hedges, cut bough ends at the edges.
+
 ## 2026-12-22: place folder
 - **Changed:** places/akbarieh-garden/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

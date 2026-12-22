@@ -119,3 +119,5 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Hamshahri Online news item 62640 | https://www.hamshahrionline.ir/news/62640 | place data and date (cited in the place-data log) |
 | World Heritage nomination file, "The Persian Garden" (figs. 2-281, 2-284, 2-285, 2-288/289, p. 298, p. 447) | unknown | garden plot 217 × 90 m, basin, walk and front sizes; brick and plaster |
 | Field-survey plan, "2025 field survey Fig. 1" (`stewardship-plan.jpg`) | unknown | garden layout, axis and basin positions |
+| World Heritage nomination file, pp. 291-305 (figs. 2-281 to 2-299) | unknown | the interior's description, garden and building plan |
+| OpenStreetMap, way 240605761 (ODbL 1.0) | https://www.openstreetmap.org/way/240605761 | the plot's outline and bearing (axis about 6 degrees off north-south) |
