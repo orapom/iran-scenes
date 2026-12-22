@@ -4,6 +4,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { planters, plots, bedCenter, bedWidth, basinPosts } from './courtyard-layout.js';
+import { build as oranges } from './parts/orange-tree.js';
 import { rng } from '../../tex.js';
 
 // A spray of glossy citrus leaves with a more sunlit upper surface. The cutouts
@@ -22,7 +23,7 @@ function sprayTexture() {
 }
 
 export function garden(root,M) {
-  const r=rng(8422), posts=[], soil=[], border=[], trunks=[], bark=[], colors=[], uv=[], xyz=[], idx=[];
+  const r=rng(8422), posts=[], soil=[], border=[], trunks=[], orchard=[], colors=[], uv=[], xyz=[], idx=[];
   function box(list,x,y,z,w,h,d) {
     list.push(new BoxGeometry(w,h,d).translate(x,y,z));
   }
@@ -45,19 +46,20 @@ export function garden(root,M) {
     idx.push(i,i+1,i+2,i,i+2,i+3);
   }
 
-  function tree(x,z,h,kind='citrus') {
-    const spire=kind==='cypress', citrus=kind==='citrus';
-    const col=new Color(spire?0x38553a:citrus?0x74913b:0x607739).multiplyScalar(.73+.48*r());
-    const R=h*(spire?.115:citrus?.44:.32), Y=h*(spire?.42:citrus?.335:.296);
-    // Citrus (refs 105, 111): slim grey-brown trunks, the crown set a little
-    // lower than the other kinds. The random sequence is unchanged.
-    const base=h-Y-(citrus?.08*h:0), radius=(citrus?.014:.025)*h, wood=citrus?bark:trunks;
+  // The orange trees are their own part (parts/orange-tree.js); the numbers the old crowns drew are passed over, so that every other
+  // plant stays as it was.
+  function citrus(x,z,h) { orchard.push({x,z,h:4.15+.5*(h-3.84)}); for(let j=0;j<138;j++) r(); }
+  function tree(x,z,h,kind) {
+    const spire=kind==='cypress';
+    const col=new Color(spire?0x38553a:0x607739).multiplyScalar(.73+.48*r());
+    const R=h*(spire?.115:.32), Y=h*(spire?.42:.296);
+    const base=h-Y, radius=.025*h;
     posts.push([x,z,radius]);
-    const lean=(r()-.5)*.09*h, fork=citrus?h*.24:h*.31;
-    rod([x,0,z],[x+lean,base,z],radius,wood);
+    const lean=(r()-.5)*.09*h, fork=h*.31;
+    rod([x,0,z],[x+lean,base,z],radius);
     for(let j=0;j<4;j++){
       const a=j*1.57+r()*.3;
-      rod([x+lean*fork/base,fork,z],[x+Math.sin(a)*R*.69,base,z+Math.cos(a)*R*.69],radius*.57,wood);
+      rod([x+lean*fork/base,fork,z],[x+Math.sin(a)*R*.69,base,z+Math.cos(a)*R*.69],radius*.57);
     }
     // Rotate each spray independently of the planting grid.
     const twist=r()*Math.PI;
@@ -107,7 +109,7 @@ export function garden(root,M) {
         if(rows===3&&j===1&&i>0&&i<6) continue;
         const px=s*(bedCenter+bedWidth*((i+.5)/7-.5)+.64*(r()-.5));
         const pz=-east-depth*(j+.5)/rows+.53*(r()-.5);
-        tree(px,pz,3.84+r()*1.94);
+        citrus(px,pz,3.84+r()*1.94);
       }
       hedge(s*(bedCenter-bedWidth/2+.54),-(west+east)/2,0,depth-1.2,.46);
     }
@@ -177,9 +179,10 @@ export function garden(root,M) {
   mat.name='Citrus foliage';
   const crown=new Mesh(geo,mat); crown.name='Orchard and street planting'; crown.castShadow=crown.receiveShadow=true;
   root.add(crown);
-  for(const [list,surface] of [[trunks,'wood'],[bark,'bark'],[soil,'turf'],[border,'limestone']]){
+  for(const [list,surface] of [[trunks,'wood'],[soil,'turf'],[border,'limestone']]){
     const o=new Mesh(mergeGeometries(list),M[surface]); o.castShadow=o.receiveShadow=true;
     o.name=surface+' - garden'; root.add(o);
   }
+  const orange=oranges(null,orchard,M.bark); root.add(orange); posts.push(...orange.userData.posts);
   return posts;
 }

@@ -54,3 +54,10 @@ Measured on Commons photos against the 4 m step of the openings (Arg-e_karim_kha
 | Square holes between two pointed openings | three, 1.0 m apart, about 0.13 m | commons File:Arg-e_karim_khan.jpg, File:161-Shiraz_(16286834492).jpg, File:Arg-e_Karimkhan_04.JPG |
 | Support under each opening | 0.43 m wide, 0.22 m high, tapering, top 0.25 m under the sill | the same three |
 | Spouts on each tower | two, one beside each adjoining wall, 2.0 m under the openings' sills (about 11.1 m up), about 0.9 m long | Commons photos of the south-east tower from the south-east (both seen), File:Arg-e_Karim_Khan_(Shiraz,_Iran)_(28615252815).jpg (height). The other towers show one in each photo; two are assumed |
+
+## Orange trees and court paving
+| Fact | Value | Source |
+|---|---|---|
+| Orange trees | crowns 3-4 m across, bottom about 1.6-2 m up (a standing man's head), 4-5 m high; two to four stems from a fork below 1 m | photos along the channel and before the west talar, against the people in them (inventory r0140, r0102, r0124) |
+| Flags of the forecourts | courses along the wing, 0.6-1.15 m deep, flags 0.75-1.6 m long, joints 1-4 cm with grass | photos of the wing fronts, against the 2.9 m door bay (inventory r0103, r0132) and from the gate (r0149) |
+| Walks beside the channel | two courses of long flags | r0140 |

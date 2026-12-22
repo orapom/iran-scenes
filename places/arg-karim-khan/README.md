@@ -41,6 +41,8 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 | assembly | `src/scenes/arg-karim-khan/assembly.js` | Unpacks `model.js` and batches the parts by finish; tower brick courses follow the tilt. |
 | brick, stone, plaster, water | `src/scenes/arg-karim-khan/surfaces.js` | Procedural canvas textures and shader changes: brick and ashlar masonry, weathering, limewash, painted bath ceiling, lattice; night floodlights worked out per fragment; water with sky reflection (Fresnel), scrolling ripple normals and the stone bottom near the rims. |
 | courtyard garden | `src/scenes/arg-karim-khan/garden.js`, `courtyard-layout.js` | Channel (3.90 m), basin, side pools, citrus plots and pots, laid out from the courtyard survey; collision discs for walking. |
+| orange trees | `parts/orange-tree.js` | 242 trees in rows: slanting stems from a low fork, crowns 3-3.8 m across that start above a walker's head. |
+| court paving | `parts/court-flags.js`, `materials/worn-flag.js` | Every flag is its own worn stone of 0.6-1.6 m, in courses along each wing and walk, with earth and grass in the joints. |
 | tower footing pit | `src/scenes/arg-karim-khan/footing-layout.js` | The crescent pit, retaining wall, coping and steps at the foot of the southeast tower, traced from overhead and street photos. |
 | tile panel over the gate | `src/scenes/arg-karim-khan/mural.js` | Procedural canvas drawing of the panel (Rostam and the White Div). |
 | the plan of the wings | `wing-layout.js` | Bays, rooms, corner halls and the east range, read from the conservation study's Figure 4; the generator, the runtime parts and the site map all use it. |
@@ -74,7 +76,6 @@ From the review (`reviews/2026-12-21-astra-review.md`), the 22 Dec changelog ent
 - No city around the fort: the aerial view shows a 1400 m paving plane, and fog washes out the fort from far away.
 - Night lighting of the outer walls is even and one orange colour (the court's follows a dusk photo).
 - Brickwork and stone of the outer walls are too regular; the tower ornament bands read as dark printed bricks rather than relief.
-- Courtyard trees are too large and dense: they hide the wings from most of the garden walks. Forecourt flags are too regular.
 - The north-east tower (neither plan draws a way in), the bath's furnace, the small upper rooms over the entrances with their own small
   stairs, and the stair in the north-east corner of the gate range are not built (grey on the site map). The other towers' finish, windows
   and use inside are undocumented: plain plaster. Their three storeys rest on one uncited sentence of an encyclopaedia. The corner halls and east rooms have the plan's shape but plain plaster: no photo of them was found.

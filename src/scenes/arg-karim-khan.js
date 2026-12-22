@@ -30,6 +30,7 @@ import { build as spandrelTiles } from './arg-karim-khan/parts/spandrel-tiles.js
 import { build as lamps } from './arg-karim-khan/parts/court-lamps.js';
 import { build as tableau } from './arg-karim-khan/parts/court-tableau.js';
 import { build as towerInside } from './arg-karim-khan/parts/tower-inside.js';
+import { build as courtFlags } from './arg-karim-khan/parts/court-flags.js';
 import { TOWERS, CENTRE } from './arg-karim-khan/tower-layout.js';
 import { FLOOR } from './arg-karim-khan/wing-layout.js';
 import { partHooks } from '../lib/part.js';
@@ -74,6 +75,9 @@ export default {
     const trench=new Path().moveTo(cutout[0][0],-cutout[0][1]);
     for(const [x,z] of cutout.slice(1)) trench.lineTo(x,-z);
     square.holes.push(trench.closePath());
+    // the court has its own flags
+    square.holes.push(new Path().moveTo(-36.4,-46.8).lineTo(-36.4,46.8).lineTo(36.4,46.8).lineTo(36.4,-46.8).closePath());
+    const flags=courtFlags(ctx,true,M); root.add(flags);
     const g=new ShapeGeometry(square).rotateX(-Math.PI/2);
     const uv=g.attributes.uv;
     for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)/4,uv.getY(i)/4);
@@ -91,7 +95,8 @@ export default {
     // last, so leaves and rooms hidden behind the walls fail the depth test
     // before shading. Opaque only: the picture is unchanged.
     for(const o of root.children) if(['brick','tower','ashlar','limestone','lime','chalk','Square'].includes(o.name)) o.renderOrder=-1;
-    root.getObjectByName('Orchard and street planting').renderOrder=1;
+    for(const k of ['Orchard and street planting','Orange trees']) root.getObjectByName(k).renderOrder=1;
+    for(const o of flags.children) o.renderOrder=-1;
     const surround=new Mesh(new PlaneGeometry(1400,1400).rotateX(-Math.PI/2),M.paving);
     const tex=surround.geometry.attributes.uv;
     for(let i=0;i<tex.count;i++) tex.setXY(i,350*tex.getX(i),350*tex.getY(i));
@@ -111,7 +116,7 @@ export default {
       sky:{ndc:[-.84,.74]},
       flock:{yMin:26,yMax:38,zMin:7,zMax:35},
       explore:{
-        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('stair'),root.getObjectByName('bathfloor'),root.getObjectByName('warmfloor'),root.getObjectByName('footbed'),...Object.keys(TOWERS).map(k=>storey(k,0))].filter(Boolean),solids:()=>solids,posts,
+        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,...flags.userData.ground,root.getObjectByName('floor'),root.getObjectByName('stair'),root.getObjectByName('bathfloor'),root.getObjectByName('warmfloor'),root.getObjectByName('footbed'),...Object.keys(TOWERS).map(k=>storey(k,0))].filter(Boolean),solids:()=>solids,posts,
         // the roofs and the walk behind the breastwork, joined to the ground floor by the stairs beside the three talars and those in the towers
         levelId:'g',levels:[{id:'roof',ground:[...['roof','brick','stair','wallstair','tower'].map(k=>root.getObjectByName(k)),...Object.keys(TOWERS).map(k=>storey(k,2))],solids:()=>[...solids,...shut.map(s=>s[3]),root.getObjectByName('Brick parapet')],posts:[]},
           // the two upper storeys of each tower that can be entered
