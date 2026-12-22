@@ -4,18 +4,19 @@
 import { MeshStandardMaterial } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
 import { brickTexture } from '../tex.js';
-import { qiblaTexture, panelGridTexture } from '../tex/tile-wall.js';
+import { qiblaWallTexture, Q } from '../tex/qibla-wall.js';
+import { wallPanel } from '../tex/panels.js';
 import { HALL, WIN } from '../layout.js';
 
 export const meta = {
   id: 'nasir-al-mulk/mat-hall-wall', name: { fa: 'دیوار شبستان', en: 'Prayer hall walls' }, kind: 'material', place: 'nasir-al-mulk',
-  made: 'code', size: null, sources: ['SOURCES.md r01 r04 r05 r08 r10 r11 r13 p02', 'NOTES.md#hall'], budget: { textures: '3 canvases, 660 to 1024 px' },
+  made: 'code', size: null, sources: ['SOURCES.md r01 r04 r05 r08 r10 r11 r13 p02', 'NOTES.md#hall'], budget: { textures: '4 canvases, 110 to 1140 px' },
 };
 export function build(ctx = {}) {
   const brick = brickTexture();
   return glassPatch(new MeshStandardMaterial({ map: brick, vertexColors: true, roughness: 0.8 }), ctx.U || lightUniforms(), {
-    key: 'wall2', uniforms: { tQ: { value: qiblaTexture() }, tN: { value: panelGridTexture() } }, sky: 0.8,
-    decl: `uniform sampler2D tQ, tN;
+    key: 'wall3', uniforms: { tQ: { value: qiblaWallTexture() }, tN: { value: wallPanel(2.6, 2.9, 'lav', 190) }, tP: { value: wallPanel(0.42, 1.0, 'gold', 420) }, tW: { value: wallPanel(0.88, 2.2, 'cobalt', 260) } }, sky: 0.8,
+    decl: `uniform sampler2D tQ, tN, tP, tW;
       // a pointed head's height at u (half width w): 1 in the middle, 0 at the jambs
       float headAt(float u, float w) { float q = clamp(1.0 - abs(u) / w, 0.0, 1.0); return q < 0.18 ? sqrt(q / 0.18) * 0.5 : 0.5 + 0.5 * (q - 0.18) / 0.82; }
       // a tile border by the distance inside its edge: cream, cobalt with gold dots, cream, turquoise
@@ -27,18 +28,15 @@ export function build(ctx = {}) {
         wc = vec3(0.5, 0.47, 0.41) * blk * (0.92 + 0.16 * texture2D(map, wq * 1.7).r);
         if (vWp.y > dA0 - 0.04) wc *= 0.72;
       } else if (X < ${(-HALL.END_X + 0.02).toFixed(2)} && X > ${(-HALL.END_X - 0.7).toFixed(2)} && abs(vWp.z) < ${(HALL.WALL_Y + 0.02).toFixed(2)}) {     // the qibla wall
-        float az = abs(vWp.z), zc = az < ${HALL.ROWS.toFixed(2)} ? 0.0 : ${((HALL.WALL_Y + HALL.ROWS + HALL.IMP / 2) / 2).toFixed(3)}, u = az - zc;
-        wc = texture2D(tQ, vWp.zy / 1.2).rgb;
-        float e = min(1.42 - abs(u), 2.72 + 1.42 * headAt(u, 1.42) - vWp.y);
-        vec4 b = band(e, vWp.y + u); if (b.a > 0.0 && X < ${(-HALL.END_X - 0.05).toFixed(2)}) wc = b.rgb;
-        if (zc == 0.0 && X > ${(-HALL.END_X - 0.2).toFixed(2)}) { float m = max(abs(vWp.z) - 0.62, vWp.y - 1.95 - 0.75 * headAt(vWp.z, 0.62)); b = band(m, vWp.y); if (b.a > 0.0) wc = b.rgb; }
-        if (X < ${(-HALL.END_X - 0.2).toFixed(2)}) wc = texture2D(tQ, vec2(vWp.z, vWp.y) / 0.6).rgb * 0.9;
+        vec2 g = vec2(dFdx(vWp.z), dFdy(vWp.z)) / ${Q.w.toFixed(3)}, h = vec2(dFdx(vWp.y), dFdy(vWp.y)) / ${(Q.y1 - Q.y0).toFixed(3)};
+        wc = textureGrad(tQ, vec2(abs(vWp.z) / ${Q.w.toFixed(3)}, (vWp.y - ${Q.y0.toFixed(3)}) / ${(Q.y1 - Q.y0).toFixed(3)}), vec2(g.x, h.x), vec2(g.y, h.y)).rgb;
+        if (wn.x < 0.5) wc = vec3(0.10, 0.40, 0.43);                                         // the arches' reveals: plain turquoise
+        if (X < ${(-HALL.END_X - 0.14).toFixed(2)}) wc = texture2D(tP, vec2((wn.x > 0.5 ? vWp.z + 0.62 : vWp.x - ${HALL.END_X.toFixed(2)}) / 0.4133, (vWp.y - 0.98) / 0.99)).rgb;   // the mihrab's niche, tall narrow panels
       } else if (vWp.z > ${(HALL.WALL_Y + 0.15).toFixed(2)} && vWp.z < ${(HALL.WALL_Y + 0.4).toFixed(2)}) {                                    // the west wall's panels
         float dx = mod(vWp.x + ${(3.5 * HALL.PITCH).toFixed(3)}, ${HALL.PITCH.toFixed(3)}) - ${(HALL.PITCH / 2).toFixed(3)}, e = min(min(0.44 - abs(dx), vWp.y - 1.12), 2.95 + 0.45 * headAt(dx, 0.44) - vWp.y);
-        if (e > 0.0) { vec4 b = band(e * 1.25, vWp.y); wc = b.a > 0.0 ? b.rgb : texture2D(tQ, vec2(dx, vWp.y) / 0.9 + 0.5).rgb; }
+        if (e > 0.0) { vec4 b = band(e * 1.25, vWp.y); wc = b.a > 0.0 ? b.rgb : texture2D(tW, vec2(dx / 0.88 + 0.5, (vWp.y - 1.12) / 2.3)).rgb; }
       } else if (X > ${(HALL.END_X + 0.03).toFixed(2)} && X < ${(HALL.END_X + 0.12).toFixed(2)} && abs(vWp.z) < 1.31) {  // the north wall's panel
-        float e = min(min(1.3 - abs(vWp.z), vWp.y - 0.98), 2.6 + 1.3 * headAt(vWp.z, 1.3) - vWp.y); vec4 b = band(e, vWp.y + vWp.z);
-        wc = b.a > 0.0 ? b.rgb : texture2D(tN, vec2(vWp.z / 0.57 + 0.5, (vWp.y - 1.14) / 0.74)).rgb;
+        wc = texture2D(tN, vec2(vWp.z / 2.6 + 0.5, (vWp.y - 0.98) / 2.95)).rgb;
       }
       diffuseColor.rgb = diffuse * wc;`,
   });

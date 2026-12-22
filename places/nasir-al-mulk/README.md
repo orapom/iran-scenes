@@ -4,7 +4,7 @@
 - **Province / country:** فارس / Fars, Iran; city of Shiraz (شیراز)
 - **Scene:** `src/scenes/nasir-al-mulk.js`, parts in `src/scenes/nasir-al-mulk/`
 - **Live:** https://orapom.github.io/iran-scenes/nasir-al-mulk/ 
-- **State:** in progress (run 0, passes 1–5; the ground floor on its measured plan, walkable; upper floor, stairs and side rooms missing)
+- **State:** in progress (run 0, passes 1–6; the ground floor and the north-west upper floor walkable; the other upper rooms, two stairs and the side rooms missing)
 
 ## What it is
 The Nasir al-Mulk Mosque is a Qajar mosque in the old Gowd-e Arabān quarter of Shiraz, built from 1876 to 1888. It is
@@ -37,13 +37,16 @@ them, sets the light and returns `explore`. The plan's numbers are in `layout.js
 | windows | `windows.js`, `tex/window.js` | the glass drawn pane by pane; four designs in one atlas, which also colours the sun |
 | light, beams | `light.js`, `beams.js` | sun through the glass, bounce map, lamps, outdoor light |
 | rugs, lamps, floor | `rugs.js` + `tex/rugs.js`, `lamps.js`, `floor.js` | seven rugs, a runner; copper dishes; blue tiles |
-| courtyard fronts | `front.js` (shared), `hall-facade.js`, `niche.js`, `mat/spandrel.js`, `mat/strip.js`, `mat/frieze.js`, `mat/haft-rangi.js`, `mat/pink-tile.js` | arches, spandrels, pier strips, band, dado, coping |
+| courtyard fronts | `front.js` (shared), `hall-facade.js`, `niche.js` | arches, pier strips, band, dado, coping |
+| tile panels | `panel.js`, `mat/panel.js`; drawings `tex/panels.js`, `tex/facade.js`, `tex/qibla-wall.js` with the kit `tex/arabesque.js` | each spandrel, strip, niche wall and square drawn at its true size |
 | south iwan, lanterns | `south-iwan.js`, `turret.js` | pishtaq, five-sided recess, side niches |
-| north front and iwan | `north-iwan.js` | two storeys, the cross-shaped chamber, star vault (`tex/facade.js`) |
-| muqarnas | `muqarnas.js`; `sculta/gen-muqarnas.mjs` (arm, south, niche, portal); `mat/muqarnas.js` | sculta tiers of cells |
+| north front and iwan | `north-iwan.js` | two storeys, the cross-shaped chamber |
+| star vault | `star-vault.js`, `facets.js`, `mat/facet-tile.js` | closed facets and five concave medallions |
+| muqarnas | `muqarnas-plan.js` → `sculta/gen-muqarnas.mjs` (arm, south, niche, portal, mihrab) → `muqarnas.js`, `facets.js`, `mat/facet-tile.js` | one star-and-kite plan, cut in sculta; every facet its own bordered tile |
 | east wing, brick vaults | `east-wing.js`, `bay-vault.js` | portico, hall with 7 columns |
 | entrance | `entrance.js` | portal, vestibule, bay |
-| upper rooms (outside only) | `upper-rooms.js`, `mat/lattice.js` | |
+| stair, upper rooms | `stair.js`, `upper-rooms.js`, `mat/lattice.js` | walkable on the north-west (explore level `u`) |
+| furnishings | `hall-furnishings.js`, `east-exhibits.js` | |
 | courtyard, pool, plants | `courtyard.js`, `pool.js`, `plants/*.js` | |
 | roofs, surroundings | `roof-cupolas.js`, `surroundings.js`, `quarter-data.js` | the quarter's true outlines (OpenStreetMap), heights assumed |
 | site map | `sitemap.js` | |
@@ -51,48 +54,51 @@ them, sets the light and returns `explore`. The plan's numbers are in `layout.js
 ## Parts (REVIEW-3 part B checklist)
 | Part | File | Inside | Outside | Walkable | Status |
 |---|---|---|---|---|---|
-| Street front, entrance portal | `entrance.js`, `surroundings.js` | – | yes | yes, from the alley | built on the plan; tile panels generic, no inscription |
+| Street front, entrance portal | `entrance.js`, `surroundings.js` | – | yes | yes, from the alley | built on the plan; no inscription; plain houses round it |
 | Vestibule (hashti), entrance bay | `entrance.js` | yes | roof | yes | built; plain brick detail, no furnishing |
 | Courtyard, pool, plants | `courtyard.js`, `pool.js`, `plants/` | – | yes | yes (not into the water) | built; plants simple |
-| North iwan: arch, cross-shaped chamber, muqarnas, mihrab niche | `north-iwan.js`, `muqarnas.js` | yes | yes | yes | built; muqarnas cells still too regular, star vault simplified |
+| North iwan: arch, cross-shaped chamber, muqarnas, star vault, mihrab niche | `north-iwan.js`, `muqarnas.js`, `star-vault.js` | yes | yes | yes | built; the real cell counts are not measured |
 | North front, two open ground-floor rooms | `north-iwan.js` | yes (bare) | yes | yes | built |
-| North front, upper rooms and galleries | `north-iwan.js`, `upper-rooms.js` | **no** | yes | no | missing inside |
+| North front, north-west upper room and gallery; room over the entrance | `north-iwan.js`, `upper-rooms.js` | yes (their inside is assumed) | yes | yes, by the stair | built plainly |
+| North front, north-east upper room and gallery; east upper room | `north-iwan.js`, `upper-rooms.js` | **no** | yes | no | missing inside |
 | South iwan, its niches | `south-iwan.js`, `niche.js` | yes | yes | yes | built; doors shut |
 | Lanterns (on the south iwan) | `turret.js` | open lantern | yes | no | built; stair missing |
-| Winter (west) prayer hall | `hall.js` and its parts | yes | yes | yes (middle door) | built; mihrab muqarnas, the shelves and other furnishings missing |
+| Winter (west) prayer hall | `hall.js` and its parts | yes | yes | yes (middle door) | built, with the mihrab's muqarnas, bookcases, chairs and book stands |
 | East portico | `east-wing.js` | yes | yes | yes | built |
-| East prayer hall | `east-wing.js` | yes | yes | yes (two doors) | built plainly; windows, side recesses, exhibits missing |
-| South door's vestibule (portico's south bay) | `east-wing.js` | bay only | no | no | missing: its door, the way out |
-| Stairs (by the entrance, north-east, to the lanterns) | – | no | – | no | missing (on the site map) |
+| East prayer hall | `east-wing.js` | yes | yes | yes (two doors) | built, with stands, plants, pendant lamps; side recesses missing |
+| South door's vestibule (portico's south bay) | `east-wing.js` | yes | no | yes | built; its outer door is shut, the lane outside missing |
+| Stair by the entrance | `stair.js` | yes | yes | yes, up and down | built (steps estimated) |
+| Stairs north-east and to the lanterns | – | no | – | no | missing (on the site map) |
 | Rooms north-east of the iwan, well chamber | – | no | massed | no | missing (on the site map) |
-| Roofs | `hall-facade.js`, `east-wing.js`, `roof-cupolas.js` | – | yes | no | seen flying only |
+| Roofs | `hall-facade.js`, `east-wing.js`, `roof-cupolas.js` | – | yes | the west hall's roof | the others seen flying only |
 | Site map | `sitemap.js` | – | – | – | current |
 
 ## Day and night
 Day: a winter morning soon after sunrise (`?time=08:30`); the hall dim, the windows the brightest thing, the coloured
 sun the only strong light inside; outside, the courtyard in low sun, the pool mirroring the iwans. Night: inside the
-glass nearly black and the lamps lit (steeper falloff, a pierced glowing band); outside the facades floodlit from below,
+glass nearly black, the copper lamps lit, brightest on the vaults over them, the middle aisle in a softer warm light (no photo of the hall at night was found: the level is a judgement); outside the facades floodlit from below,
 the turret lamps lit, the water darker.
 
 ## Eras
 `today` only.
 
 ## Known gaps
-- The upper floor, the three stairs, the well chamber, the rooms north-east of the iwan: not built (greyed on the site map).
-- Muqarnas: real relief, but one kind of cell in even tiers; the real hoods (r34, r35) mix stars, kites and hanging points.
-- No inscriptions: the bands carry scrollwork, the banna'i lozenges are plain (NOTES.md#inscriptions).
-- The mihrab has a plain tiled niche, not its muqarnas (r13). The upright flutes meet the spiral with a visible change of
-  shade. No people. No furnishings except rugs and lamps.
-- The star vault, the outdoor tile panels and the floral vault tiles are in the right places and colours but are generic
-  drawings, not the real panels. Only three colourings for the six side windows.
-- The plan was read from a small published picture (±0.15 m); domes' crowns, the upper storeys' insides and the
-  neighbours' heights are estimates.
+- Not built (greyed on the site map): the north-east stair and upper rooms, the east upper room inside, the stair to the
+  lanterns, the well chamber, the rooms north-east of the iwan. The lane outside the south door.
+- Muqarnas: a true star-and-kite plan, but the counts of tiers and cells are estimates; its flat soffits are simpler than the
+  slightly tilted ones of r34.
+- Tile panels: in the right places, layouts and colours, but drawn anew, not copies of the real panels; the same vase panel
+  comes back often. Vault tiles over the middle aisle are still generic. Only three colourings for the six side windows.
+- No inscriptions: the bands carry scrollwork, the banna'i lozenges are plain (NOTES.md#inscriptions). No people.
+- The stair's steps, the upper rooms' insides, the domes' crowns and the neighbours' heights are estimates; the houses round
+  the mosque are plain blocks. The plan was read from a small published picture (±0.15 m).
+- In r11 coloured light reaches the arches; here it stops at the capitals, as the sun stands at 16°, and below ~15° the east range as
+  modelled shades the windows.
 
 ## Frame time
-Not confirmed within the ~6 ms budget. Measured on 22 Dec 2026 at 2560x1600 on a machine loaded by other jobs (load
-18–60), so only the comparison means anything: this version's opening view at best 10–14 ms, the version live before it
-11–14 ms in the same minutes; with the scene hidden 2–3 ms. 958 k triangles before the relief's level of detail. Phone view
-4–5 ms. Re-measure on a quiet machine.
+**Over the ~6 ms budget.** 22 Dec 2026, 2560x1600, a machine shared with other jobs. In the quietest minutes (load about 4)
+the opening view took 7.5–10 ms by day and 6.4–10 ms at night, of which 2–3 ms is the empty frame; under heavy load 8–14 ms.
+Phone view 3.6–3.8 ms. 878 k triangles, 144 draw calls; the twelve columns cost about 2 ms: a lighter far column is the next saving.
 
 ## History of the place
 The mosque was built in Shiraz between 1876 and 1888, in the Qajar period, by order of a local notable of the city,

@@ -8,12 +8,14 @@ import { HALL, bayX } from './layout.js';
 
 export const meta = {
   id: 'nasir-al-mulk/rugs', name: { fa: 'فرش‌های شبستان', en: 'Prayer hall rugs' }, kind: 'prop', place: 'nasir-al-mulk', made: 'code',
-  size: { w: 3.95, d: 2.9, h: 0.012 }, sources: ['SOURCES.md r01 r04 r07 r08 r11 r15'], budget: { tris: 4200, textures: '7 canvases 640x960 + runner' },
+  size: { w: 3.95, d: 2.9, h: 0.012 }, sources: ['SOURCES.md r01 r04 r07 r08 r11 r15'], budget: { tris: 4200, textures: '7 canvases 896x1344 + runner' },
 };
 const PILE = `#include <map_fragment>
   { // the knots: a fine grain that fades out where a pixel covers many knots; a sheen across the pile
     vec2 kq = vWp.xz * 320.0; float fw = clamp(length(fwidth(kq)) * 0.5, 0.0, 1.0), n = fract(sin(dot(floor(kq), vec2(12.9898, 78.233))) * 43758.5453);
     diffuseColor.rgb *= mix(0.86 + 0.24 * n, 1.0, fw) * uTint;
+    vec2 br = vWp.xz * vec2(1.7, 2.3); float bn = sin(br.x * 1.9 + sin(br.y * 2.1) * 1.3) * sin(br.y * 1.7 + sin(br.x * 1.3) * 1.6);   // the pile lies this way and that
+    diffuseColor.rgb *= 1.0 + 0.07 * bn + 0.05 * sin(vWp.x * 780.0) * (1.0 - smoothstep(0.2, 1.2, fwidth(vWp.x * 780.0)));
     diffuseColor.rgb *= 0.9 + 0.16 * (1.0 - abs(normalize(cameraPosition - vWp).y)); }`;
 const rnd = (k) => { const v = Math.sin(k * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 

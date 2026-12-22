@@ -8,7 +8,7 @@
 // bay, the vestibule and the portal into the alley, and flies over it all.
 // One thing per file in ./nasir-al-mulk/ (each with `meta` and a `build`); materials in mat/, textures in tex/. The plan is
 // a measured one (layout.js; +x is the qibla, -z the court); facts in places/nasir-al-mulk/NOTES.md, the parts in its README.md.
-import { Vector3, Color, DirectionalLight, Group, Fog, PCFSoftShadowMap, MathUtils } from 'three';
+import { Vector3, Color, DirectionalLight, Group, Fog, PCFSoftShadowMap, MathUtils, Mesh, PlaneGeometry, MeshBasicMaterial } from 'three';
 import { HALL, WIN, SITE } from './nasir-al-mulk/layout.js';
 import { SUN, lightUniforms } from './nasir-al-mulk/light.js';
 import * as hall from './nasir-al-mulk/hall.js';
@@ -25,6 +25,10 @@ import * as northIwan from './nasir-al-mulk/north-iwan.js';
 import * as southIwan from './nasir-al-mulk/south-iwan.js';
 import * as eastWing from './nasir-al-mulk/east-wing.js';
 import * as entrance from './nasir-al-mulk/entrance.js';
+import * as stair from './nasir-al-mulk/stair.js';
+import * as exhibits from './nasir-al-mulk/east-exhibits.js';
+import * as furnishings from './nasir-al-mulk/hall-furnishings.js';
+import * as roofMat from './nasir-al-mulk/mat/roof.js';
 import * as upperRooms from './nasir-al-mulk/upper-rooms.js';
 import * as surroundings from './nasir-al-mulk/surroundings.js';
 import * as stoneMat from './nasir-al-mulk/mat/stone.js';
@@ -46,15 +50,15 @@ function build(ctx) {
   // ---- the prayer hall (the opening view)
   const IN = new Group(); IN.name = 'prayer-hall'; scene.add(IN);
   const hallG = hall.build(pctx), colG = columns.build(pctx), floorG = floor.build(pctx), rugG = rugs.build(pctx);
-  const winG = windows.build(pctx), beamM = beams.build(pctx), lampG = lamps.build(pctx);
-  IN.add(hallG, colG, floorG, rugG, winG, beamM, lampG);
+  const winG = windows.build(pctx), beamM = beams.build(pctx), lampG = lamps.build(pctx), furnG = furnishings.build(pctx);
+  IN.add(furnG, hallG, colG, floorG, rugG, winG, beamM, lampG);
   const { inMat, outMat, haloMat, halo } = winG.userData;
 
   // ---- the rest of the mosque and round it
   const OUT = new Group(); OUT.name = 'mosque'; scene.add(OUT);
   const facade = hallFacade.build(pctx), court = courtyard.build(pctx), poolG = pool.build(pctx), upper = upperRooms.build(pctx);
-  const north = northIwan.build(pctx), south = southIwan.build(pctx), east = eastWing.build(pctx), entry = entrance.build(pctx), round = surroundings.build(pctx);
-  OUT.add(facade, court, poolG, upper, north, south, east, entry, round);
+  const north = northIwan.build(pctx), south = southIwan.build(pctx), east = eastWing.build(pctx), entry = entrance.build(pctx), round = surroundings.build(pctx), stairG = stair.build(pctx), show = exhibits.build(pctx);
+  OUT.add(stairG, show, facade, court, poolG, upper, north, south, east, entry, round);
   // ---- the sun: one directional light, its shadows drawn once, fitted round the whole site
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const sun = new DirectionalLight(0xfff1dc, 9);
@@ -78,10 +82,17 @@ function build(ctx) {
   // every stone and slab floor of the iwans, east wing and entrance (shared materials, mat/stone.js, mat/paving.js)
   const stoneM = stoneMat.underfoot(), pavingM = pavingMat.build(), floors = [floorG.getObjectByName('floor'), floorG.getObjectByName('sills'), court.userData.ground, ...round.userData.ground];
   OUT.traverse((m) => { if (m.isMesh && (m.material === stoneM || m.material === pavingM)) floors.push(m); });
+  floors.push(stairG.userData.ground);
+  // the upper floor: the stair again, its passage, the rooms and gallery on the north-west, the prayer hall's roof
+  const roofM = roofMat.build(), upperFloors = [stairG.userData.ground, ...upper.userData.ground]; facade.traverse((m) => { if (m.isMesh && m.material === roofM) upperFloors.push(m); });
+  // far under the upper floor a sheet seen only by the explorer's height map: without it the great roof triangles, whose
+  // middles lie over no floor, would count as low ground and lift the rooms under them
+  const sunk = new Mesh(new PlaneGeometry(60, 40).rotateX(-Math.PI / 2).translate(-6, -20, -3), new MeshBasicMaterial()); sunk.layers.disableAll(); sunk.name = 'upper-floor-base'; scene.add(sunk); upperFloors.push(sunk);
   const explore = {
     bounds: [[-46, 16], [19, 16], [19, -50], [-46, -50]],
     ground: floors.filter(Boolean),
     solids: () => [IN, OUT],
+    levels: [{ id: 'u', ground: upperFloors, solids: () => [IN, OUT], bounds: [[-27, 7], [16, 7], [16, -16], [-27, -16]] }],
     eye: 1.6, step: 0.42, head: 2.0, radius: 0.3, cell: 0.12,
     fly: { maxY: 48, up: 14 },
     debug: /[?&]debug=1/.test(location.search),
@@ -93,7 +104,7 @@ function build(ctx) {
 
   // the light from above inside is the dimmer one (the vaults); from below a neutral grey-buff (the rugs' red is
   // carried by the bounce map only where the pools are, light.js)
-  const C = { skyDay: new Color('#b9bcc0'), gDay: new Color('#b3a08c'), skyNight: new Color('#6c7080'), gNight: new Color('#4a4440') };
+  const C = { skyDay: new Color('#b9bcc0'), gDay: new Color('#b3a08c'), skyNight: new Color('#8a8078'), gNight: new Color('#7a6450') };
   const phoneView = { pos: PHONE.pos, look: PHONE.look };
   let beamK = 0, night = 0;
   if (camQ) { const v = camQ.split(',').map(Number); phoneView.pos = new Vector3(v[0], v[1], v[2]); phoneView.look = new Vector3(v[3], v[4], v[5]); }
@@ -128,24 +139,25 @@ function build(ctx) {
       U.uSunOn.value = n > 0.98 ? 0 : 1;
       // the glass is the brightest thing, the coloured sun the only hard light; the hall round it stands in soft daylight
       // from the windows and the rugs, light enough to read the vaults (r04, r07, r11)
-      sun.intensity = 32 * day; U.uGlassK.value = 1; U.uBounceK.value = 14 * day; U.uFillK.value = 0.55 * day;
+      sun.intensity = 40 * day; U.uGlassK.value = 1; U.uBounceK.value = 14 * day; U.uFillK.value = 0.55 * day;
       inMat.color.setRGB(1, 1, 1).multiplyScalar(MathUtils.lerp(2.6, 0.03, n));
       haloMat.opacity = 0.14 * day; beamK = 0.0015 * day;
       // outside: the sun scaled to the same exposure, the sky by day; by night floodlights and a little moonlight,
       // the hall's glass glowing from the lamps behind it (r27, r28, r29), the turrets lit in colour (r28)
       U.uOutSun.value = 0.1; U.uSkyK.value = MathUtils.lerp(1.6, 0.06, n); U.uSkyCol.value.set(n > 0.5 ? '#8090b8' : '#c8d4e4');
       U.uFloodK.value = 1.15 * lamp;
-      outMat.emissive.setRGB(1, 0.85, 0.7).multiplyScalar(0.9 * lamp); outMat.color.setRGB(0.42, 0.36, 0.32).multiplyScalar(1 - 0.7 * lamp);
+      outMat.emissive.setRGB(1, 0.85, 0.7).multiplyScalar(0.9 * lamp); outMat.color.setScalar(1 - 0.75 * lamp);
       for (const l of turretLamps) l.visible = lamp > 0.3;
       poolG.userData.water.material.uniforms.uDeep.value.setRGB(0.16, 0.22, 0.17).multiplyScalar(1 - 0.85 * n);
       const { hemi, back, key } = lights;
       hemi.color.copy(C.skyDay).lerp(C.skyNight, n); hemi.groundColor.copy(C.gDay).lerp(C.gNight, n);
-      hemi.intensity = MathUtils.lerp(0.72, 0.19, n);
-      back.intensity = 0; key.intensity = 0;
+      hemi.intensity = MathUtils.lerp(0.72, 0.62, n);
+      back.intensity = 0; key.intensity = 0; back.visible = key.visible = false;   // (unlit lights still cost every pixel)
       // the lamps: warm, mostly up onto the vault over each, falling off (light.js); points of light through the pierced rim
-      U.uLampK.value = 9 * lamp;
-      lampG.userData.brass.emissive.setRGB(0.4, 0.2, 0.08).multiplyScalar(0.12 * lamp);
-      lampG.userData.glow.color.setRGB(1, 0.82, 0.55).multiplyScalar(0.15 + 3 * lamp);
+      U.uLampK.value = 15 * lamp;
+      lampG.userData.brass.emissive.setRGB(0.4, 0.2, 0.08).multiplyScalar(0.5 * lamp);
+      show.userData.bulb.color.setRGB(1, 0.8, 0.5).multiplyScalar(0.8 + 4 * lamp);
+      lampG.userData.glow.color.setRGB(1, 0.82, 0.55).multiplyScalar(0.15 + 7 * lamp);
     },
   };
 }

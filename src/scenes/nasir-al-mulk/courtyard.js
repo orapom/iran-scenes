@@ -1,11 +1,11 @@
 // The courtyard of the Nasir al-Mulk Mosque (33 x 24.1 m, NOTES.md#site): paved in large pale limestone slabs, 0.35 m
 // below the floors of the hall and the ranges round it (a stone walk along each side, r14, r24); round the pool a low
-// planted strip, potted geraniums and a few small clipped cypresses (./plants/, NOTES.md#planting).
+// planted strip, potted geraniums and a few clipped round shrubs (./plants/, NOTES.md#planting).
 import { Mesh, Group, Shape, Path, ShapeGeometry } from 'three';
 import * as paving from './mat/paving.js';
 import * as geranium from './plants/geranium.js';
 import * as hedge from './plants/hedge.js';
-import * as cypress from './plants/cypress.js';
+import * as shrub from './plants/shrub.js';
 import { SITE } from './layout.js';
 
 export const meta = {
@@ -23,7 +23,7 @@ export function build(ctx = {}) {
   const pave = new Mesh(pg, paving.build()); pave.receiveShadow = true; pave.name = 'paving';
   g.add(pave);
   // the planting (r14, r17, r23, r27, r28): on the hall's side of the pool a low planted strip along its rim; on the
-  // other side and round the ends rows of potted geraniums; two small clipped cypresses in big pots by the strip and
+  // other side and round the ends rows of potted geraniums; two clipped shrubs in tall pots by the strip and
   // one at each corner of the pool's surround
   const rimZ = Pl.w / 2 + Pl.rim;
   g.add(hedge.build(ctx, { x0: X - Pl.len / 2, x1: X + Pl.len / 2, z: C.zc + rimZ + 0.3, y: C.y, w: 0.45 }));
@@ -31,7 +31,7 @@ export function build(ctx = {}) {
   for (let k = 0; k < 26; k++) ger.push([X - Pl.len / 2 + 0.3 + k * (Pl.len - 0.6) / 25, C.y, C.zc - rimZ - 0.26, 0.95 + (k % 3) * 0.05]);
   for (const sx of [-1, 1]) for (let k = 0; k < 9; k++) ger.push([X + sx * (Pl.len / 2 + Pl.rim + 0.26), C.y, C.zc - rimZ + 0.1 + k * (2 * rimZ - 0.2) / 8, 1]);
   g.add(geranium.build(ctx, ger));
-  g.add(cypress.build(ctx, [[X - 2.6, C.y, C.zc + rimZ + 0.95, 0.9], [X + 3.4, C.y, C.zc + rimZ + 0.95, 0.95],
+  g.add(shrub.build(ctx, [[X - 2.6, C.y, C.zc + rimZ + 0.95, 0.9], [X + 3.4, C.y, C.zc + rimZ + 0.95, 0.95],
     ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => [X + sx * (Pl.len / 2 + 1.1), C.y, C.zc + sz * (rimZ + 0.9), 1.05]))]));
   g.userData.ground = pave;
   return g;

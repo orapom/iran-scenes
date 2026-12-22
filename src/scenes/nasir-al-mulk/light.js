@@ -16,7 +16,8 @@ export const meta = {
   sources: ['NOTES.md#light', 'SOURCES.md r05 r06 r07 r11 r27 r28'], budget: { textures: '2 glass atlases 2204x774, bounce map 287x126' },
 };
 
-// toward the sun: a winter morning about an hour and a half after sunrise, 16° up at bearing ~128°; the windows face
+// toward the sun: a winter morning about an hour and a half after sunrise, 16° up at bearing ~128° (lower than 15° the east range, 6.2 m high across
+// the court, still shades the windows); the windows face
 // bearing 142° (-z), so the sun stands 14° toward the north iwan's side (-x) of their axis (NOTES.md#light)
 export const SUN_AZ = 0.24, SUN_EL = 0.28;
 export const SUN = new Vector3(-Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SUN_EL), -Math.cos(SUN_AZ) * Math.cos(SUN_EL)).normalize();
@@ -39,9 +40,9 @@ export const GLASS_FN = `vec3 glassTint(vec3 p, float lodAdd) {
         uv.x = (uv.x + (bx == 3.0 ? 3.0 : mod(bx, 3.0))) * ${(1 / DESIGNS).toFixed(4)};   // the window's design (tex/window.js designOf)
         // the sun's disc and the old, uneven glass spread each pane's light: a few panes run together on the near rugs,
         // broad soft pools farther in (r07, r11)
-        float pen = 0.0085 * t + 0.006, lod = log2(max(pen * 180.0, 1.0)) + lodAdd; vec2 o = vec2(pen * 0.55 / (uWinW * ${DESIGNS.toFixed(1)}), pen * 0.55 / uWinCrown);
+        float pen = 0.0042 * t + 0.004, lod = log2(max(pen * 180.0, 1.0)) + lodAdd; vec2 o = vec2(pen * 0.55 / (uWinW * ${DESIGNS.toFixed(1)}), pen * 0.55 / uWinCrown);
         vec3 g = (textureLod(tGlass, uv + o, lod).rgb + textureLod(tGlass, uv + vec2(-o.x, o.y), lod).rgb + textureLod(tGlass, uv - o, lod).rgb + textureLod(tGlass, uv + vec2(o.x, -o.y), lod).rgb) * 0.25;
-        return mix(g, vec3(dot(g, vec3(0.35, 0.5, 0.15))) * vec3(1.05, 1.0, 0.86), 0.1) * uGlassK;
+        float gy = dot(g, vec3(0.35, 0.5, 0.15)); return max(mix(vec3(gy), g, 1.22), 0.0) * uGlassK;   // the colours stay deep (r07, r11)
       }`;
 
 // the uniforms every lit material shares; made once per scene (parts built alone make their own)
@@ -65,20 +66,20 @@ export function lightUniforms(fresh = false) {
 
 // patch a MeshStandardMaterial: inside the hall the glass-lit sun, the pools' bounce, the window fill and the lamps;
 // outside the plain sun (scaled), the sky and the floodlights. opts: { key, uniforms, decl, map, sky (0..1, how open
-// to the sky the surfaces are), out: 'auto' | true | false }
+// to the sky the surfaces are), out: 'auto' | true | false, vdecl, vmain (vertex shader: declarations, body) }
 export function glassPatch(mat, U = lightUniforms(), extra = {}) {
   const sky = (extra.sky ?? 1).toFixed(3), out = extra.out ?? 'auto';
   const outsideExpr = out === true ? '1.0' : out === false ? '0.0'
     : `((vWp.x < ${IN.x0.toFixed(2)} || vWp.x > ${IN.x1.toFixed(2)} || vWp.z < ${IN.z0.toFixed(2)} || vWp.z > ${IN.z1.toFixed(2)} || vWp.y > ${IN.y.toFixed(2)}) ? 1.0 : 0.0)`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U, extra.uniforms || {});
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vWp; varying vec3 vWn; ${extra.vdecl || ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
         { vec4 wq = vec4(transformed, 1.0);
           #ifdef USE_INSTANCING
             wq = instanceMatrix * wq;
           #endif
-          vWp = (modelMatrix * wq).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal); }`);
+          vWp = (modelMatrix * wq).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal); ${extra.vmain || ''} }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn; uniform vec3 uSun; uniform float uWinZ, uWinW, uWinCrown, uPitch, uSunOn, uGlassK, uBounceK, uFillK, uLampK;
       uniform vec3 uFillCol, uLampCol; uniform vec3 uLamps[${LAMPS.length}]; uniform sampler2D tGlass, tBounce; uniform vec4 uBM;
@@ -93,6 +94,7 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
           if (outside > 0.5) {
             reflectedLight.directDiffuse *= uOutSun; reflectedLight.directSpecular *= uOutSun;
             add += uSkyCol * uSkyK * ${sky} * (0.55 + 0.45 * nw.y);
+            add += vec3(0.98, 0.86, 0.70) * uSkyK * ${sky} * 0.42 * clamp(0.5 - 0.6 * nw.y, 0.0, 1.0);   // the paving's light, up onto soffits and vaults
             // floodlights by night: warm, from low down in the courtyard, on the faces turned to it
             add += uFloodCol * uFloodK * ${sky} * exp(-max(vWp.y, 0.0) / 7.0) * (0.35 + 0.65 * clamp(0.5 - 0.5 * nw.y, 0.0, 1.0));
           } else {
@@ -111,15 +113,17 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
             // of it down in a cone (a bright pool on the rugs under each lamp, r11), a wider lobe lights the columns
             // and walls round it, the open rim sends a pale glow up onto the vault above; little reaches the middle
             // aisle, so the hall falls dark between the lamps
-            if (uLampK > 0.0) for (int i = 0; i < ${LAMPS.length}; i++) {
-              vec3 L = uLamps[i] - vWp; float d2 = dot(L, L); L *= inversesqrt(d2);
+            // (only the six lamps of this bay and its neighbours: the others are too far to count)
+            if (uLampK > 0.0) { int b0 = int(clamp(floor(vWp.x / uPitch + 3.5), 1.0, 5.0)) * 2 - 2;
+            for (int i = 0; i < 6; i++) {
+              vec3 L = uLamps[b0 + i] - vWp; float d2 = dot(L, L); L *= inversesqrt(d2);
               float cone = smoothstep(0.9, 0.985, L.y), lobe = smoothstep(0.3, 0.85, L.y), up = smoothstep(0.35, 0.95, -L.y);
-              add += uLampCol * uLampK * 0.2 * (0.075 + 2.4 * cone + 0.5 * lobe + 1.9 * up) * (0.1 + 0.9 * max(dot(nw, L), 0.0)) / (0.3 + d2 * 0.35);
-            }
+              add += uLampCol * uLampK * 0.2 * (0.22 + 2.4 * cone + 0.5 * lobe + 1.9 * up) * (0.1 + 0.9 * max(dot(nw, L), 0.0)) / (0.3 + d2 * 0.35);
+            } }
           }
           reflectedLight.indirectDiffuse += add * BRDF_Lambert(diffuseColor.rgb); }`);
   };
-  mat.customProgramCacheKey = () => 'nasir-glass4-' + (extra.key || '') + '-' + out + sky;
+  mat.customProgramCacheKey = () => 'nasir-glass7-' + (extra.key || '') + '-' + out + sky;
   return mat;
 }
 

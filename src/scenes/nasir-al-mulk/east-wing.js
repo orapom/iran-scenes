@@ -31,10 +31,12 @@ export function build(ctx = {}) {
   // the portico: brick arches from each pier to the back wall, dadoes, the back wall with its doors
   const b0 = E.back, b1 = E.back + E.wall, h1 = b1 + E.hallIn, vm = (E.pier + b0) / 2;
   for (let i = 1; i < N; i++) {
-    across(i * pw, E.pier, b0, 0.62, i === 1 ? null : { u: vm, w: b0 - E.pier - 0.7, spring: SPR, crown: CR }, mI);
+    across(i * pw, E.pier, b0, 0.62, i === 1 ? { u: vm, w: 1.3, spring: 1.95, crown: 2.7 } : { u: vm, w: b0 - E.pier - 0.7, spring: SPR, crown: CR }, mI);
     P.add(mS, box(0.92, 1.0, E.pier - 0.02, i * pw, F, E.pier / 2), box(0.68, 1.0, 0.37, i * pw, F, b0 - 0.17), box(0.68, 1.0, 0.37, i * pw, F, E.pier + 0.17));
   }
   for (const u of [0.02, L - 0.02]) across(u, 0, h1, 0.5, null, mI);
+  // the south door's vestibule, the portico's first bay (plan): its door, shut, in a stone frame, a bench along the front
+  P.add(mS, box(0.1, 2.75, 2.0, 0.3, F, vm)); P.add(mD, box(0.08, 2.35, 1.5, 0.35, F, vm)); P.add(mS, box(pw - 1.2, 0.45, 0.42, pw / 2 + 0.1, F, b0 - 0.24)); P.add(mI, box(3.3, 0.95, 0.35, pw / 2, F, E.pier - 0.2), box(3.3, CR + 0.1 - F, 0.12, pw / 2, F, E.pier - 0.1));
   for (let i = 0; i < N; i++) {
     const c = (i + 0.5) * pw, open = i === 3 || i === 5;
     P.add(mI, bayGeo(i * pw, (i + 1) * pw, F, H, E.wall, { u: c, w: 1.25, spring: 1.75, crown: 2.45 }).translate(0, 0, b0));

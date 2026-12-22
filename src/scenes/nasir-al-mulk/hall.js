@@ -5,6 +5,8 @@ import { Group, Mesh } from 'three';
 import { scultaGeometry } from './sculta/load.js';
 import * as vaultMat from './mat/vault.js';
 import * as wallMat from './mat/hall-wall.js';
+import * as muqarnas from './muqarnas.js';
+import { frameMatrix } from './arch.js';
 import { HALL } from './layout.js';
 
 export const meta = {
@@ -20,6 +22,6 @@ export function build(ctx = {}) {
   const walls = new Mesh(scultaGeometry('walls', 'box', { m: 1, aoMin: 0.4 }), wallMat.build(ctx));
   vault.name = 'vault'; walls.name = 'walls';
   vault.castShadow = vault.receiveShadow = walls.castShadow = walls.receiveShadow = true;
-  g.add(vault, walls);
+  g.add(vault, walls, muqarnas.placed(ctx, { hood: 'mihrab', palette: 'blue' }, frameMatrix(HALL.END_X + 0.01, 0, [1, 0])));   // the mihrab's muqarnas (r13)
   return g;
 }

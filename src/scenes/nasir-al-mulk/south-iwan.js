@@ -2,17 +2,15 @@
 // the south iwan, 10.7 m wide and 8.7 m high, its polygonal recess lined with five tall tile panels under a deep muqarnas
 // hood, on each side a niche with a small door, a square tile panel and an open niche above, two lanterns (goldasteh) on
 // its corners; and beside it, on each side, a tall muqarnas niche and a narrow one with a door. Shallow: a screen facing the court.
-import { Group } from 'three';
+import { Group, Matrix4 } from 'three';
 import { bayGeo, archBandGeo, box, Parts, frameMatrix } from './arch.js';
 import { storey, crownBand, place, Y0 } from './front.js';
 import * as niche from './niche.js';
 import * as muqarnas from './muqarnas.js';
 import * as turret from './turret.js';
 import * as brick from './mat/brick.js';
-import * as haft from './mat/haft-rangi.js';
+import * as panel from './panel.js';
 import * as spandrel from './mat/spandrel.js';
-import * as strip from './mat/strip.js';
-import * as pink from './mat/pink-tile.js';
 import * as stone from './mat/stone.js';
 import * as roof from './mat/roof.js';
 import { HOODS, SITE } from './layout.js';
@@ -24,8 +22,8 @@ export const meta = {
 };
 export function build(ctx = {}) {
   const C = SITE.CY, S = SITE.SI, g = new Group(), P = new Parts(), L = C.z1 - C.z0, m = L / 2, T = 1.3, H = SITE.RANGE_H;
-  const M = frameMatrix(C.x1, C.z1, [1, 0]), mB = brick.build(), mH = haft.build(), mP = spandrel.build(), mT = strip.build(), mS = stone.build(), mR = roof.build();
-  const w2 = S.w / 2, o2 = S.ow / 2, big = { w: 3.1, spring: 2.05, crown: 3.75 }, small = { w: 1.35, spring: 1.75, crown: 2.7 };
+  const M = frameMatrix(C.x1, C.z1, [1, 0]), mB = brick.build(), mP = spandrel.build(), mH = mP, mS = stone.build(), mR = roof.build();
+  const w2 = S.w / 2, o2 = S.ow / 2, big = { w: 3.1, spring: 2.05, crown: 3.75, hood: true }, small = { w: 1.35, spring: 1.75, crown: 2.7, hood: true };
   // ---- the wings: from each corner a narrow niche, then the tall one
   for (const s of [0, 1]) {
     const U = (u) => (s ? L - u : u), bay = (a, b, q, u) => { const [u0, u1] = [U(a), U(b)].sort((x, y) => x - y); return { u0, u1, a: { ...q, u: U(u) } }; };
@@ -36,19 +34,20 @@ export function build(ctx = {}) {
   }
   // ---- the pishtaq, standing 0.12 m before the wings
   const F = frameMatrix(C.x1 - 0.12, C.z1 - m, [1, 0]), Q = new Parts(), a = { u: 0, w: S.ow, spring: S.spring, crown: S.crown }, D = S.depth, top = 7.26;
-  Q.add(mB, bayGeo(-o2 - 0.5, o2 + 0.5, Y0, top + 0.02, T + 0.12, a), archBandGeo(a, 0.13, 0.06, Y0).translate(0, 0, -0.06));
-  Q.add(mP, bayGeo(-o2 - 0.32, o2 + 0.32, S.spring - 0.4, top - 0.12, 0.03, a).translate(0, 0, -0.03));
+  for (const s of [-1, 1]) Q.add(mB, box(0.4, top + 0.02 - Y0, T, s * (o2 + 0.3), Y0, T / 2 + 0.12), box(0.12, S.spring - Y0, T, s * (o2 + 0.06), Y0, T / 2 + 0.12));   // (thin before the hood, the piers deep)
+  Q.add(mB, bayGeo(-o2 - 0.5, o2 + 0.5, Y0, top + 0.02, 0.12, a), archBandGeo(a, 0.13, 0.06, Y0).translate(0, 0, -0.06));
+  panel.spandrel(Q, a, o2 + 0.32, S.spring - 0.4, top - 0.12, 'lav');
   const nu = (o2 + 0.5 + w2 - 0.45) / 2, up = { w: 1.4, spring: 6.0, crown: 6.95 };
   for (const s of [-1, 1]) {
     const [u0, u1] = [s * (o2 + 0.5), s * w2].sort((x, y) => x - y), c = s * nu;
-    Q.add(mB, bayGeo(u0, u1, Y0, 4.84, T + 0.12, { ...small, u: c }), bayGeo(u0, u1, 4.84, top + 0.02, T + 0.12, { ...up, u: c }));
+    Q.add(mB, bayGeo(u0, u1, Y0, 4.84, 0.12, { ...small, u: c }), box(u1 - u0, 1.9, T, c, 2.94, 0.12 + T / 2),  bayGeo(u0, u1, 4.84, top + 0.02, T + 0.12, { ...up, u: c }));
     Q.add(mB, archBandGeo({ ...small, u: c }, 0.09, 0.055, Y0).translate(0, 0, -0.055), archBandGeo({ ...up, u: c }, 0.09, 0.055, 4.84).translate(0, 0, -0.055), box(1.75, 0.09, 0.14, c, 4.78, -0.07));
-    Q.add(mP, bayGeo(c - 0.87, c + 0.87, 1.6, 3.1, 0.03, { ...small, u: c }).translate(0, 0, -0.03), bayGeo(c - 0.87, c + 0.87, 5.8, top - 0.12, 0.03, { ...up, u: c }).translate(0, 0, -0.03));
-    Q.add(pink.build(), box(1.35, 1.35, 0.04, c, 3.28, -0.02));                              // the square panel between the storeys
+    panel.spandrel(Q, { ...small, u: c }, 0.87, 1.6, 3.1, 'gold'); panel.spandrel(Q, { ...up, u: c }, 0.87, 5.8, top - 0.12, 'gold');
+    panel.square(Q, 1.35, 1.35, c, 3.28, 'gold');                              // the square panel between the storeys
     Q.add(mB, box(1.5, 0.06, 0.055, c, 3.2, -0.027), box(1.5, 0.06, 0.055, c, 4.66, -0.027));
-    for (const e of [s * (w2 - 0.23), s * (o2 + 0.33)]) { Q.add(mT, box(0.36, top - 0.8, 0.045, e, 0.68, -0.022)); for (const t of [-1, 1]) Q.add(mB, box(0.045, top - 0.8, 0.065, e + t * 0.205, 0.68, -0.032)); Q.add(mS, box(0.56, 0.68 - Y0, 0.1, e, Y0, -0.05)); }
+    for (const e of [s * (w2 - 0.23), s * (o2 + 0.33)]) { panel.strip(Q, e, 0.36, 0.68, top - 0.12, 0.045); for (const t of [-1, 1]) Q.add(mB, box(0.045, top - 0.8, 0.065, e + t * 0.205, 0.68, -0.032)); Q.add(mS, box(0.56, 0.68 - Y0, 0.1, e, Y0, -0.05)); }
     // the upper niche: a small room's open front
-    Q.add(mH, box(1.8, 2.4, 0.1, c, 4.84, T + 0.05)); Q.add(mS, box(1.4, 0.06, T, c, 4.84, T / 2));
+    Q.add(mH, box(1.8, 2.4, 0.1, c, 4.84, T + 0.08)); panel.wall(Q, 1.4, 2.1, c, 4.9, T); Q.add(mS, box(1.4, 0.06, T, c, 4.84, T / 2));
     g.add(niche.build(ctx, { M: F, u: c, ...small, d: 0.8, door: true }));
   }
   crownBand(Q, -w2, w2, top, S.h, 0.6);
@@ -58,7 +57,7 @@ export function build(ctx = {}) {
     const [ua, va] = pts[i], [ub, vb] = pts[i + 1], len = Math.hypot(ub - ua, vb - va), rot = -Math.atan2(vb - va, ub - ua);
     const put = (geo) => geo.rotateY(rot).translate((ua + ub) / 2, 0, (va + vb) / 2);
     Q.add(mH, put(box(len + 0.1, S.spring + 0.3 - Y0, 0.16, 0, Y0, 0.08))); Q.add(mS, put(box(len, 0.95, 0.12, 0, Y0, 0)));
-    if (len > 1.5) { const q = { u: 0, w: Math.min(1.5, len * 0.8), spring: 2.0, crown: 2.85 }; Q.add(mB, put(archBandGeo(q, 0.07, 0.06, 0.62).translate(0, 0, -0.06))); }
+    panel.wall(Q, len - 0.04, S.spring + 0.04 - (Y0 + 0.95), 0, Y0 + 0.95, -0.05, { ground: i % 2 ? 'gold' : i === 2 ? 'lav' : 'rose', M: new Matrix4().makeRotationY(rot).setPosition((ua + ub) / 2, 0, (va + vb) / 2) });
   }
   Q.add(stone.underfoot(), box(S.ow, 0.06, D, 0, Y0, D / 2));
   // behind and above: the block's body, its back to the street

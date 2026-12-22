@@ -40,7 +40,10 @@ export function build(ctx = {}) {
   const inside = new Mesh(mergeGeometries(panes(false).map((p, i) => p.translate(bayX[i], 0, -WIN.y + 0.01))), inMat);
   inside.name = 'orosi-inside';
   // outside: the same frames seen from the courtyard, lit by the sun; their glass glows at night
-  const outMat = glassPatch(new MeshStandardMaterial({ map: W.look, emissiveMap: W.light, emissive: new Color(0, 0, 0), alphaTest: 0.5, roughness: 0.55, color: new Color(0.42, 0.36, 0.32) }), U, { key: 'orosi-out', out: true });
+  const outMat = glassPatch(new MeshStandardMaterial({ map: W.look, emissiveMap: W.light, emissive: new Color(0, 0, 0), alphaTest: 0.5, roughness: 0.55, color: new Color(1, 1, 1) }), U, { key: 'orosi-out2', out: true, uniforms: { tLightO: { value: W.light } }, decl: 'uniform sampler2D tLightO;',
+    map: `vec4 lk = texture2D(map, vMapUv); vec3 lo = texture2D(tLightO, vMapUv).rgb; float gl = smoothstep(0.05, 0.3, max(lo.r, max(lo.g, lo.b)));
+      vec3 wood = vec3(0.50, 0.19, 0.055) * (0.55 + 3.2 * dot(lk.rgb, vec3(0.4, 0.4, 0.2)) * (1.0 - gl) + 0.25 * gl);
+      diffuseColor.rgb = diffuse * mix(wood, lo * 0.045 + 0.008, gl); diffuseColor.a = lk.a;` });
   const outside = new Mesh(mergeGeometries(panes(true).map((p, i) => p.rotateY(Math.PI).translate(bayX[i], 0, -WIN.y - 0.03))), outMat);
   outside.name = 'orosi-outside'; outside.receiveShadow = true;
   // the open leaves: each half of the doorway's glass on its hinge at the jamb, turned 70° into the hall

@@ -63,7 +63,8 @@ export class Parts {
   build(name, { cast = true, receive = true } = {}) {
     const grp = new Group(); grp.name = name;
     for (const [mat, list] of this.g) {
-      for (const g of list) { for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k); if (!g.attributes.normal) g.computeVertexNormals(); }
+      // (the uvs are kept only for the drawn panels, ./panel.js)
+      for (const g of list) { for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal' && !(k === 'uv' && mat.userData.panel)) g.deleteAttribute(k); if (!g.attributes.normal) g.computeVertexNormals(); }
       const m = new Mesh(mergeGeometries(list), mat); m.castShadow = cast; m.receiveShadow = receive; grp.add(m);
     }
     return grp;
@@ -86,6 +87,12 @@ export function bayGeo(u0, u1, y0, y1, thick, a = null, n = 12) {
     s.lineTo(a.u + a.w / 2, y0); s.lineTo(u1, y0); s.lineTo(u1, y1); s.lineTo(u0, y1); s.closePath();
   }
   return new ExtrudeGeometry(s, { depth: thick, bevelEnabled: false, curveSegments: 1 });
+}
+// the same wall with a doorway, in three pieces (jamb, head, jamb), so that no triangle reaches from the floor over the
+// opening: the explorer reads each triangle's whole height as solid (src/explore.js)
+export function doorWall(u0, u1, y0, y1, thick, a) {
+  const l = a.u - a.w / 2, r = a.u + a.w / 2, m = thick / 2;
+  return [box(l - u0, y1 - y0, thick, (u0 + l) / 2, y0, m), box(u1 - r, y1 - y0, thick, (u1 + r) / 2, y0, m), bayGeo(l - 0.002, r + 0.002, a.spring, y1, thick, a)];
 }
 // the band round an arch: between the arch (w, spring, crown) and the same arch grown by b, from y0 up, `thick` deep
 export function archBandGeo(a, b, thick, y0 = 0, n = 14) {

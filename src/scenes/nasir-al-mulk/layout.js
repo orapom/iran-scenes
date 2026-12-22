@@ -24,12 +24,15 @@ export const WIN = { w: 3.06, spring: 2.72, crown: 4.3, recessW: 3.03, recessSpr
 export const bayX = Array.from({ length: HALL.BAYS }, (_, i) => (i + 0.5 - HALL.BAYS / 2) * HALL.PITCH);
 export const colX = Array.from({ length: HALL.BAYS - 1 }, (_, i) => (i + 1 - HALL.BAYS / 2) * HALL.PITCH);
 
-// the muqarnas hoods (sculta/gen-muqarnas.mjs, muqarnas.js): opening, depth, springing, crown, tiers
+// the muqarnas hoods (muqarnas-plan.js, sculta/gen-muqarnas.mjs, muqarnas.js): opening, depth, springing, crown, tiers; cells round
+// the foot, the rings where every other point is dropped; the recess's own outline if it is not a plain box
+const SW = 5.1 / 2, SD = 2.9;   // the south iwan's five-sided recess: the same corners in south-iwan.js
 export const HOODS = {
-  arm: { w: 5.9, d: 4.1, spring: 4.6, crown: 7.5, tiers: 8 },       // over the north iwan's side arms (its back arm: the same, scaled)
-  south: { w: 5.1, d: 2.9, spring: 4.15, crown: 6.95, tiers: 7 },
-  niche: { w: 3.1, d: 1.05, spring: 2.05, crown: 3.75, tiers: 5 },  // the tall niches of the south front and the north front's lower niches
-  portal: { w: 2.9, d: 1.35, spring: 3.35, crown: 5.45, tiers: 6 },
+  arm: { w: 5.9, d: 4.1, spring: 4.6, crown: 7.5, tiers: 9, cells: 24, halve: [6] },       // over the north iwan's side arms (its back arm: the same, scaled)
+  south: { w: 5.1, d: SD, spring: 4.15, crown: 6.95, tiers: 9, cells: 20, halve: [6], wall: [[-SW, 0], [-SW, SD * 0.55], [-SW * 0.55, SD], [SW * 0.55, SD], [SW, SD * 0.55], [SW, 0]] },
+  niche: { w: 3.1, d: 1.05, spring: 2.05, crown: 3.75, tiers: 7, cells: 12, halve: [4] },  // the tall niches of the south front and the north front's lower niches
+  portal: { w: 2.9, d: 1.35, spring: 3.35, crown: 5.45, tiers: 7, cells: 12, halve: [4] },
+  mihrab: { w: 1.24, d: 0.62, spring: 1.95, crown: 2.7, tiers: 5, cells: 8 },               // the mihrab's niche in the west hall (r13)
 };
 // ---- the whole mosque
 const FRONT = -HALL.WALL_Y - HALL.T_WALL;                         // the hall's courtyard face, z = -7.3

@@ -8,14 +8,13 @@ import { glassPatch, lightUniforms } from './light.js';
 import * as brick from './mat/brick.js';
 import * as bannai from './mat/bannai.js';
 import * as haft from './mat/spandrel.js';
-import * as stone from './mat/stone.js';
 
 export const meta = {
   id: 'nasir-al-mulk/turret', name: { fa: 'گلدسته', en: 'Lantern (goldasteh)' }, kind: 'building-part', place: 'nasir-al-mulk', made: 'code',
   size: { w: 2.7, d: 2.7, h: 4.9 }, sources: ['SOURCES.md r23 r26 r38', 'NOTES.md#turrets'], budget: { tris: 3000 },
 };
 export function build(ctx = {}, at = { x: 0, y: 0, z: 0 }) {
-  const P = new Parts(), mB = brick.build(), mK = bannai.build(), mS = stone.build(), R = 1.12, ap = R * Math.cos(Math.PI / 6), W = R;   // R: corner radius; the side is as long
+  const P = new Parts(), mB = brick.build(), mK = bannai.build(), R = 1.12, ap = R * Math.cos(Math.PI / 6), W = R;   // R: corner radius; the side is as long
   P.add(mK, new CylinderGeometry(R + 0.1, R + 0.1, 0.5, 6).translate(0, 0.25, 0)); P.add(mB, new CylinderGeometry(R + 0.16, R + 0.16, 0.08, 6).translate(0, 0.52, 0));
   for (let k = 0; k < 6; k++) {
     const a = (k + 0.5) / 6 * Math.PI * 2, face = bayGeo(-W / 2, W / 2, 0, 2.05, 0.2, { u: 0, w: 0.72, spring: 1.2, crown: 1.56 }).translate(0, 0.56, -ap);
@@ -24,9 +23,9 @@ export function build(ctx = {}, at = { x: 0, y: 0, z: 0 }) {
   }
   for (const [r, y, h] of [[R + 0.12, 2.6, 0.12], [R + 0.2, 2.72, 0.12], [R + 0.3, 2.84, 0.1]]) P.add(haft.build(), new CylinderGeometry(r, r - 0.07, h, 6).translate(0, y + h / 2, 0));
   P.add(mB, new CylinderGeometry(R + 0.36, R + 0.46, 0.07, 6).translate(0, 2.97, 0), new ConeGeometry(R + 0.4, 0.36, 6).translate(0, 3.18, 0));
-  P.add(mS, new LatheGeometry([[0.0, 0], [0.13, 0], [0.12, 0.12], [0.24, 0.3], [0.31, 0.5], [0.27, 0.72], [0.14, 0.92], [0.04, 1.06], [0.0, 1.08]].map(([r, y]) => new Vector2(r, y)), 20).translate(0, 3.26, 0));
   const g = P.build('turret');
-  const metal = glassPatch(new MeshStandardMaterial({ color: 0x8a7250, metalness: 0.5, roughness: 0.5 }), lightUniforms(), { key: 'finial', out: true });
+  const metal = glassPatch(new MeshStandardMaterial({ color: 0xc79a3c, metalness: 0.55, roughness: 0.38 }), lightUniforms(), { key: 'finial', out: true });
+  g.add(new Mesh(new LatheGeometry([[0.0, 0], [0.13, 0], [0.12, 0.12], [0.24, 0.3], [0.31, 0.5], [0.27, 0.72], [0.14, 0.92], [0.04, 1.06], [0.0, 1.08]].map(([r, y]) => new Vector2(r, y)), 20).translate(0, 3.26, 0), metal));   // the gilt finial (r23)
   g.add(new Mesh(new SphereGeometry(0.075, 10, 8).translate(0, 4.52, 0), metal), new Mesh(new CylinderGeometry(0.014, 0.014, 0.4, 6).translate(0, 4.5, 0), metal), new Mesh(box(0.1, 0.11, 0.02, 0, 4.68, 0), metal));
   for (let k = 0; k < 5; k++) g.add(new Mesh(new CylinderGeometry(0.008, 0.01, 0.13, 5).rotateZ((k - 2) * -0.16).translate((k - 2) * 0.028, 4.84 - Math.abs(k - 2) * 0.012, 0), metal));
   // the light in it by night (r28)

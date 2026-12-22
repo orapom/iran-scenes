@@ -4,8 +4,7 @@
 // Built in a local frame (u along the front, y up, v into the building; arch.js frameMatrix), as pieces for Parts.
 import { bayGeo, archBandGeo, box, Parts, frameMatrix } from './arch.js';
 import * as brick from './mat/brick.js';
-import * as spandrel from './mat/spandrel.js';
-import * as strip from './mat/strip.js';
+import * as panel from './panel.js';
 import * as frieze from './mat/frieze.js';
 import * as stone from './mat/stone.js';
 import { SITE } from './layout.js';
@@ -19,22 +18,25 @@ const DADO = 0.68;                                            // the dado's top 
 
 // one storey: bays [{ u0, u1, a: { w, spring, crown } | null }], from y0 to y1, T thick; the tiled zone from t0 to t1
 export function storey(P, bays, { y0 = Y0, y1, T, t0 = DADO, t1, dado = true, sill = null }) {
-  const mB = brick.build(), mP = spandrel.build(), mT = strip.build(), mS = stone.build();
-  for (const { u0, u1, a: q } of bays) {
+  const mB = brick.build(), mS = stone.build();
+  for (const [i, { u0, u1, a: q }] of bays.entries()) {
     const uc = (u0 + u1) / 2, a = q && { u: q.u ?? uc, w: q.w, spring: q.spring, crown: q.crown };
     if (a) {
       // the wall: its jambs from the floor (or the sill), the arch cut through
-      P.add(mB, bayGeo(u0, u1, y0, y1, T, a));
+      if (!q.hood) P.add(mB, bayGeo(u0, u1, y0, y1, T, a));
+      else {   // before a muqarnas niche: a thin front, the piers' mass on both sides of the hood
+        P.add(mB, bayGeo(u0, u1, y0, y1, 0.1, a)); for (const [p, r] of [[u0, a.u - a.w / 2 - 0.1], [a.u + a.w / 2 + 0.1, u1]]) if (r - p > 0.02) P.add(mB, box(r - p, y1 - y0, T - 0.1, (p + r) / 2, y0, 0.1 + (T - 0.1) / 2));
+      }
       if (sill !== null) P.add(mB, box(a.w, sill - y0, T, a.u, y0, T / 2));
-      P.add(mP, bayGeo(a.u - a.w / 2 - 0.16, a.u + a.w / 2 + 0.16, Math.max(t0, a.spring - 0.25), t1 - 0.12, 0.03, a).translate(0, 0, -0.03));
+      panel.spandrel(P, a, a.w / 2 + 0.16, Math.max(t0, a.spring - 0.25), t1 - 0.12, i % 2 ? 'gold' : 'lav');   // the grounds alternate (r14)
       P.add(mB, archBandGeo(a, 0.1, 0.055, y0).translate(0, 0, -0.055));                 // the brick edge of the opening
       for (const [e, s] of [[u0, 1], [u1, -1]]) {
         const j = a.u - s * (a.w / 2 + 0.13), w = Math.abs(j - e) - 0.03; if (w < 0.05) continue;
-        P.add(mT, box(w, t1 - t0 - 0.12, 0.035, e + s * (w / 2 + 0.015), t0, -0.0175));
+        panel.strip(P, e + s * (w / 2 + 0.015), w, t0, t1 - 0.12);
         P.add(mB, box(0.045, t1 - t0, 0.055, e + s * (w + 0.035), t0, -0.0275));
         if (dado) P.add(mS, box(Math.abs(j - e) + 0.02, t0 - y0, 0.09, (e + j) / 2, y0, -0.045));
       }
-    } else { P.add(mB, box(u1 - u0, y1 - y0, T, uc, y0, T / 2)); P.add(mT, box(u1 - u0 - 0.06, t1 - t0 - 0.12, 0.035, uc, t0, -0.0175)); if (dado) P.add(mS, box(u1 - u0, t0 - y0, 0.09, uc, y0, -0.045)); }
+    } else { P.add(mB, box(u1 - u0, y1 - y0, T, uc, y0, T / 2)); panel.strip(P, uc, u1 - u0 - 0.06, t0, t1 - 0.12); if (dado) P.add(mS, box(u1 - u0, t0 - y0, 0.09, uc, y0, -0.045)); }
   }
   const A = bays[0].u0, B = bays[bays.length - 1].u1;
   P.add(mB, box(B - A, 0.07, 0.06, (A + B) / 2, t1 - 0.1, -0.03));

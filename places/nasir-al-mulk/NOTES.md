@@ -45,7 +45,7 @@ r11, r13, r16, r25).
 ## Walls
 West and north walls buff brick over a grey stone dado (~1 m), a narrow pointed tile panel in each west bay, a framed panel
 at the end of the middle aisle in the north; the south (qibla) wall tiled all over, with the mihrab's niche (p02; r01, r08,
-r10, r11, r13). The mihrab's own muqarnas (r13) is not modelled yet.
+r10, r11, r13). The mihrab's muqarnas: see Muqarnas.
 
 ## Columns
 | Fact | Value | Source |
@@ -88,8 +88,8 @@ mosque is not part of it: outline from o01, its dome's existence from p02's isom
 16.5 x 4.5 m (Beytoote), a broad low stone kerb ~0.3 m over the paving, water near the brim, a small bowl in the middle (r14, r23, r38).
 
 ## Planting
-Potted geraniums along the pool (r23, r27, r36), a low succulent strip on the hall's side (r14, r38), small clipped conifers
-in pots (r17, r19, r27; species not identified).
+Potted geraniums along the pool (r23, r27, r36), a low succulent strip on the hall's side (r14, r38), round clipped
+evergreen shrubs in tall pots (r17, r27; species not identified; up to pass 5 wrongly modelled as cones).
 
 ## Arches
 Four-centred everywhere (r14, r23, r27): a round shoulder of 0.66 of the half-span, then a nearly straight flank (fitted by eye).
@@ -105,8 +105,23 @@ Pishtaq 10.7 x 8.7 m, arch 5.1 m wide with its crown ~7.3 m over the court, five
 The two lanterns on the south iwan: see "Fronts, niches, lanterns".
 
 ## Muqarnas
-Tiers of concave cells stepping in toward the crown, the cells of one tier over the points of the next; rose, gold, cream and
-blue tiles with turquoise and gold edges (r19, r23, r30, r31, r34, r35, r37). The count and shapes of the cells are not measured.
+From below (r34) rings of kites and small cut-tile stars draw in to a half medallion at the front; from the side (r35) upright
+facets, flat soffits, hanging points. Every facet is edged in black, yellow and white (r34; greener in r35) round a pale ground
+with small flowers; the star facets are black and white round turquoise. Scene: 9 tiers and 20–24 cells round the foot in the
+iwans, 7 and 12 in niches and portal, 5 and 8 in the mihrab, every other point dropped once on the way up (*est.*, not counted).
+The star vault: five round medallions in a cross, two large kites to each corner, smaller ones between (r33).
+
+## Tiles
+Spandrels: pale lavender-blue and gold grounds that alternate, blue and rose scrolls, a cream and turquoise brick edge on the
+arch (r14, r23). Pier strips: a chain of pointed medallions (r14, r38). Niche and recess walls: tall panels, a cream eight-sided
+cartouche with a vase of flowers (r35, r37). Square panels between the storeys of the south iwan's sides (r23; there with writing).
+Orosi from outside by day: orange-brown wooden lattice, the glass nearly black behind it (r14). Lantern finials gilt (r23).
+The qibla wall: a framed panel on each pier, blind arches in nested borders, the mihrab in a niche with muqarnas (r13).
+
+## Stairs
+Place of the stair by the entrance: p02's plan. Its form is an **estimate**: two flights, 24 steps of 26 cm, 1.2 m wide, set where
+it clears the askew portal. The upper rooms' fronts are from p02's elevation and photo; their insides (plain brick, shelf
+niches, a passage behind the front) are assumed, no photo of them was found.
 
 ## Entrance
 Portal ~7 x 7.2 m, askew to the mosque (its wall at 57.2° to the hall's axis on the plan); opening ~2.9 m; a doorway in a
@@ -114,7 +129,8 @@ carved stone frame, the door about 2 m wide (p02), a bench on each side (r30); a
 
 ## East wing
 Eight arches like the west front's; plain brick arches, vaults of coursed brick over star-tiled lozenge nets (r24, r25); seven
-plain round columns, small round-headed doors (p02). Column profile *est.*
+plain round columns, small round-headed doors (p02). Column profile *est.* Now partly an exhibition: arched wooden stands,
+planters, three-globe pendant lamps, a short wooden stair at the outer wall (p02's photo; their number and places *est.*).
 
 ## Roofs
 Low cupolas over the bays of the halls (p02's isometric), mud-straw plaster assumed.

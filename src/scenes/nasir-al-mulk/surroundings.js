@@ -8,6 +8,7 @@ import * as brick from './mat/brick.js';
 import * as roof from './mat/roof.js';
 import { glassPatch, lightUniforms } from './light.js';
 import { BLOCKS } from './quarter-data.js';
+import { ST } from './stair.js';   // (its well is left open in the flat roof)
 import { HALL, SITE } from './layout.js';
 
 export const meta = {
@@ -26,7 +27,7 @@ export function build(ctx = {}) {
   const wall = ([ax, az], [bx, bz], h, t = 0.5) => { const l = Math.hypot(bx - ax, bz - az); return box(l, h - y0, t, 0, y0, -t / 2).rotateY(-Math.atan2(bz - az, bx - ax)).translate((ax + bx) / 2, 0, (az + bz) / 2); };
   const A = [-HALL.END_X - 0.3, HALL.WALL_Y + HALL.T_BACK], B = e(-5.9), D = [-26.2, C.z1];
   P.add(mB, wall(B, A, H + 0.35), wall(e(-3.5), B, H + 0.35), wall(D, e(3.5), H + 0.35));
-  P.add(mR, prism([A, B, e(-3.3), [e(-3.3)[0] + 0.9, e(-3.3)[1] - 0.6], [e(3.3)[0] + 0.9, e(3.3)[1] - 0.6], e(3.4), D, [-HALL.END_X - 0.3, C.z1]], H - 0.02, H + 0.08));
+  P.add(mR, prism([A, B, e(-3.3), [e(-3.3)[0] + 0.9, e(-3.3)[1] - 0.6], [e(3.3)[0] + 0.9, e(3.3)[1] - 0.6], e(3.4), D, [ST.x0 - 0.3, C.z1], [ST.x0 - 0.3, ST.z1 + 0.3], [ST.x1 + 0.35, ST.z1 + 0.3], [ST.x1 + 0.35, C.z1], [-HALL.END_X - 0.3, C.z1]], H - 0.02, H + 0.08));
   const own = P.build('mosque-back');
   // ---- the land, with holes under the court (the pool's mirror looks up from under it) and none under the rooms
   const sh = new Shape().moveTo(-100, -95).lineTo(95, -95).lineTo(95, 70).lineTo(-100, 70).closePath();

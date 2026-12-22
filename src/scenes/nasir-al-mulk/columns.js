@@ -2,6 +2,7 @@
 // steep spiral that turns upright under a ring of hanging teeth, a bell with eight palmettes, a carved square impost),
 // instanced in two rows of six. The spiral turns the other way in every other column (r08; the survey paper p02 says so).
 import { Group, InstancedMesh, Matrix4 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { scultaGeometry } from './sculta/load.js';
 import * as stone from './mat/column-stone.js';
 import { HALL, colX } from './layout.js';
@@ -39,12 +40,12 @@ export function build(ctx = {}, at = null) {
     list.forEach(([x, z], i) => im.setMatrixAt(i, new Matrix4().makeTranslation(x, 0, z)));
     im.castShadow = im.receiveShadow = true; im.name = 'column-' + name; g.add(im);
   };
-  for (const part of ['shaft', 'upright', 'foot', 'neck', 'bell', 'leaves', 'impost', 'relief']) {
-    const square = part === 'impost' || part === 'relief';
-    const geo = scultaGeometry(part, square ? 'box' : 'cyl', { m: 0.8, k: 2, aoMin: part === 'shaft' ? 0.5 : 0.42, aoPow: 1.0 });
-    if (/shaft|upright|foot/.test(part)) groove(geo);
-    if (part === 'shaft') { mk(geo, pos.filter((p) => !p[2]), part); mk(mirrored(geo), pos.filter((p) => p[2]), part + '-mirrored'); } else mk(geo, pos, part);
-  }
+  // the spiral, the steps in which it dies away and the upright flutes: one mesh, and its mirror image for every other column
+  const cyl = (part) => { const q = scultaGeometry(part, 'cyl', { m: 0.8, k: 2, aoMin: part === 'shaft' ? 0.5 : 0.42, aoPow: 1.0 }); if (/shaft|upright|bend|foot/.test(part)) groove(q); return q; };
+  const fluted = mergeGeometries(['shaft', 'upright', ...Array.from({ length: 8 }, (_, i) => 'bend' + i)].map(cyl));
+  mk(fluted, pos.filter((p) => !p[2]), 'shaft'); mk(mirrored(fluted), pos.filter((p) => p[2]), 'shaft-mirrored');
+  mk(mergeGeometries(['foot', 'neck', 'bell', 'leaves'].map(cyl)), pos, 'capital');
+  for (const part of ['impost', 'relief']) mk(scultaGeometry(part, 'box', { m: 0.8, k: 2, aoMin: 0.42, aoPow: 1.0 }), pos, part);
   // the finest carving (the impost's relief) is drawn only on the columns near the eye: it is under a pixel beyond
   const fine = g.getObjectByName('column-relief'), near = 13; let last = '';
   g.userData.lod = (eye) => {

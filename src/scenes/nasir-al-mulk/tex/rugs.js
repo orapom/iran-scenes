@@ -18,28 +18,28 @@ const STYLES = [
 ];
 export function rugTextures() {
   return STYLES.map((st, n) => {
-    const W = 640, H = 960, w = W / 2, h = H / 2, [c, g] = canvas(W, H), [qc, q] = canvas(w, h), R = rng(101 + n * 7);
+    const W = 640, H = 960, w = W / 2, h = H / 2, Z = 1.4, [c, g] = canvas(W * Z, H * Z), [qc, q] = canvas(w * Z, h * Z), R = rng(101 + n * 7); g.scale(Z, Z); q.scale(Z, Z);
     const light = [CREAM, '#cf6f78', '#c79a4c', '#7f97a8', '#e9c7b8'], dark = ['#4a0a14', NAVY, '#3f5a44', '#6d1a22'];
     q.lineCap = 'round';
     const sprays = (N, x0, y0, x1, y1) => {   // short curling stems, each with leaves and a flower or two
       for (let k = 0; k < N; k++) {
-        const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), a = R() * TAU, L = 14 + R() * 22, s = R() < 0.5 ? 1 : -1;
-        q.strokeStyle = dark[k % 4]; q.lineWidth = 1.5; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + Math.cos(a) * L * 0.6 + Math.cos(a + 1.57) * s * 9, y + Math.sin(a) * L * 0.6 + Math.sin(a + 1.57) * s * 9, x + Math.cos(a) * L, y + Math.sin(a) * L); q.stroke();
-        for (let i = 0; i < 3; i++) { q.fillStyle = [dark[2], '#7f97a8', '#c79a4c'][i]; q.beginPath(); q.ellipse(x + Math.cos(a) * L * (0.3 + i * 0.2) + 3 * s, y + Math.sin(a) * L * (0.3 + i * 0.2), 4, 1.7, a + s * 0.8, 0, TAU); q.fill(); }
-        flower(q, x + Math.cos(a) * L, y + Math.sin(a) * L, 3 + R() * 4.5, 5 + (k % 3), light[k % 5], k % 2 ? '#c79a4c' : dark[k % 4], R() * 6);
+        const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), a = R() * TAU, L = 9 + R() * 14, s = R() < 0.5 ? 1 : -1;
+        q.strokeStyle = dark[k % 4]; q.lineWidth = 1.1; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + Math.cos(a) * L * 0.6 + Math.cos(a + 1.57) * s * 9, y + Math.sin(a) * L * 0.6 + Math.sin(a + 1.57) * s * 9, x + Math.cos(a) * L, y + Math.sin(a) * L); q.stroke();
+        for (let i = 0; i < 3; i++) { q.fillStyle = [dark[2], '#7f97a8', '#c79a4c'][i]; q.beginPath(); q.ellipse(x + Math.cos(a) * L * (0.3 + i * 0.2) + 2.4 * s, y + Math.sin(a) * L * (0.3 + i * 0.2), 2.9, 1.2, a + s * 0.8, 0, TAU); q.fill(); }
+        flower(q, x + Math.cos(a) * L, y + Math.sin(a) * L, 2.2 + R() * 3, 5 + (k % 3), light[k % 5], k % 2 ? '#c79a4c' : dark[k % 4], R() * 6);
       }
     };
     const B = 92;                                           // the border's width
-    q.fillStyle = st.field; q.fillRect(0, 0, w, h); sprays(340 * st.dens, B, B, w, h);
+    q.fillStyle = st.field; q.fillRect(0, 0, w, h); sprays(820 * st.dens, B, B, w, h);
     // a lobed edge between two points round a centre, in polar form about (cx, cy)
     const lobes = (cx, cy, rx, ry, k, amp, cl, line) => { q.beginPath(); for (let i = 0; i <= 200; i++) { const a = i / 200 * TAU, f = 1 - amp * Math.abs(Math.sin(k / 2 * a)) - amp * 0.4 * Math.abs(Math.sin(k * a)); q.lineTo(cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f); } q.closePath(); q.fillStyle = cl; q.fill(); q.strokeStyle = line; q.lineWidth = 3; q.stroke(); };
     if (st.kind !== 'allover') {
       lobes(B, B, w * 0.52, h * 0.5, 12, 0.2, st.corner, st.core);                     // the corner piece
-      q.save(); q.beginPath(); q.ellipse(B, B, w * 0.4, h * 0.38, 0, 0, TAU); q.clip(); sprays(110, B, B, w * 0.75, h * 0.7); q.restore();
+      q.save(); q.beginPath(); q.ellipse(B, B, w * 0.4, h * 0.38, 0, 0, TAU); q.clip(); sprays(260, B, B, w * 0.75, h * 0.7); q.restore();
       const mx = w * (st.kind === 'lozenge' ? 0.56 : 0.5), my = h * (st.kind === 'lozenge' ? 0.4 : 0.44);
       const med = (k, cl, ln) => { if (st.kind === 'lozenge') { q.beginPath(); const S = 7; for (let i = 0; i <= S; i++) { const t = i / S; q.lineTo(w - mx * k * (1 - t), h - my * k * t + (i < S ? 0 : 0)); if (i < S) q.lineTo(w - mx * k * (1 - (i + 1) / S), h - my * k * t); } q.lineTo(w, h); q.closePath(); q.fillStyle = cl; q.fill(); q.strokeStyle = ln; q.lineWidth = 3; q.stroke(); } else lobes(w, h, mx * k, my * k, st.kind === 'star' ? 8 : 16, st.kind === 'star' ? 0.3 : 0.13, cl, ln); };
-      med(1, st.med, st.core); q.save(); q.globalAlpha = 0.95; sprays(70, w * 0.5, h * 0.6, w, h); q.restore();
-      med(0.72, st.field, CREAM); sprays(36, w * 0.68, h * 0.72, w, h); med(0.4, st.core, st.med); med(0.2, st.med, st.field);
+      med(1, st.med, st.core); q.save(); q.globalAlpha = 0.95; sprays(180, w * 0.5, h * 0.6, w, h); q.restore();
+      med(0.72, st.field, CREAM); sprays(90, w * 0.68, h * 0.72, w, h); med(0.4, st.core, st.med); med(0.2, st.med, st.field);
       flower(q, w, h - my * 1.22, 24, 9, st.med, st.core); q.fillStyle = st.med; q.beginPath(); q.moveTo(w - 13, h - my * 1.02); q.lineTo(w, h - my * 1.45); q.lineTo(w + 13, h - my * 1.02); q.fill();   // the pendant
       flower(q, w, h - my * 1.2, 15, 8, st.core, st.med);
     } else for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) flower(q, B + 20 + i * 52 + (j % 2) * 26, B + 24 + j * 56, 15, 8, light[(i + j) % 5], dark[(i * 2 + j) % 4], i);
@@ -60,7 +60,7 @@ export function rugTextures() {
       q.strokeStyle = st.border === CREAM ? dark[2] : '#c79a4c'; q.lineWidth = 3; q.beginPath(); for (let t = 23; t <= L; t += 4) q.lineTo(...at(t, 46 + Math.sin(t / 54 * Math.PI) * 13)); q.stroke();
       for (let t = 46, i = 0; t <= L + 20; t += 54, i++) { const [x, y] = at(t, 46); palm(x, y, vert, i); const [x2, y2] = at(t + 27, 46 + (i % 2 ? 11 : -11)); flower(q, x2, y2, 5, 6, light[(i + 2) % 5], '#6d1a22'); }
     }
-    for (const [sx, sy, dx, dy] of [[1, 1, 0, 0], [-1, 1, W, 0], [1, -1, 0, H], [-1, -1, W, H]]) { g.save(); g.translate(dx, dy); g.scale(sx, sy); g.drawImage(qc, 0, 0); g.restore(); }
+    for (const [sx, sy, dx, dy] of [[1, 1, 0, 0], [-1, 1, W, 0], [1, -1, 0, H], [-1, -1, W, H]]) { g.save(); g.translate(dx, dy); g.scale(sx, sy); g.drawImage(qc, 0, 0, w, h); g.restore(); }
     // abrash (bands of a slightly different dye), wear, the knots' grain, fringes at the ends
     for (let k = 0; k < 9; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,220,190' : '30,0,10'},${0.03 + R() * 0.05})`; g.fillRect(0, R() * H, W, 20 + R() * 90); }
     for (let k = 0; k < 8000; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,235,220'},${R() * 0.1})`; g.fillRect(R() * W, R() * H, 2, 2); }

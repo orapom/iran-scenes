@@ -2,6 +2,24 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 6 — true muqarnas, drawn tile panels, night, plants; the first upper floor (Codex: unavailable)
+- **Reviewed by:** a Claude review before the pass (`reviews/`, REVIEW-6: realism 5, accuracy 6, completeness 5). Codex: unavailable
+  (usage limit); still owed. Not reviewed since.
+- **Fixed (review 6):** 1 one star-and-kite muqarnas plan, cut in sculta, each facet its own bordered tile (iwans, portal, niches,
+  mihrab); 2 a drawn panel for every spandrel, strip, niche wall and square, a new band; 3 brighter night, all columns and domes
+  readable; 4 the qibla wall as one drawing with nested borders, a muqarnas mihrab; 5 leaf-card geraniums, round shrubs instead of
+  cones; 6 sharper, deeper colour pools; 7 star vault of closed facets with five concave medallions; 8 broader, flatter palmettes,
+  flutes that bend into the upright, finer rugs. Also: orosi from outside as dark glass behind orange lattice, gilt finials, two
+  wrong captions in SOURCES.md. KEEP list kept.
+- **Rejected:** only part of 6, light on the arches: a sun low enough for it is hidden behind the east range.
+- **Added:** the stair by the entrance (walked up and down), the passage, the room over the entrance, the north-west upper room and
+  gallery, the west hall's roof underfoot, the south door's vestibule; furnishings in both halls. Site map updated.
+- **Checked:** 14 routes walked with the real keys, none stopped; all 18 built map areas reached; 25 explore shots, day and night,
+  desktop and phone; no console errors.
+- **Frame time:** over budget: 6.4–10 ms at the opening view in the quietest minutes (README).
+- **Left:** north-east stair and upper rooms, lantern stair, well chamber, north-east rooms, the lane at the south door, sourced
+  inscriptions, people, the quarter's houses; a lighter far column.
+
 ## 2026-12-22: pass 5 — the measured plan, the right way round; hall, fronts and entrance rebuilt (after Codex review 5)
 - **Found while checking the review:** (1) the whole scene was a **mirror image** since run 0 (facing the windows, the qibla
   wall must be on the right); (2) a measured plan and elevation exist (p02): columns, vaults and windows were ~35% too tall,
