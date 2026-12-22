@@ -5,6 +5,15 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: worn carving loses stone instead of gaining it
+- **Changed:** where the reliefs of the Tachara, Hadish, Hundred Columns, Tripylon and Treasury are broken today, the patch only
+  takes stone away. Before, it also raised the bare wall beside a figure, so damage looked like a lump stuck on the carving.
+- **Reviewed by:** the orchestrator, before and after, by day at the Tripylon, Hadish, Treasury and Tachara (no console errors);
+  the Hundred Columns only from afar, its broken carving not seen close. It answers a finding of the outside review of the rounder figures (reliefs-round: "clearly better"). Whole-place
+  Codex reviews of the Tripylon and of the Treasury and Harem were made the same hour; their findings are the next pass's list.
+- **Left:** varied edges, eyes, fingers, layered folds, the beasts' anatomy; the Treasury's walls are too round on top and
+  its column bases too few; the as-built rooms need doors with depth and shade under the ceilings; the rock tombs.
+
 ## 2026-12-22: rounder relief figures that take the light in the shade
 - **Changed:** the standing figures of the Tachara, Hadish, Hundred Columns, Tripylon and Treasury swell from their outline inward
   instead of lying on the wall as flat plates; and carved work in the shade is lit from the open sky above and to one side, so

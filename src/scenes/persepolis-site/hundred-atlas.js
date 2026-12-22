@@ -98,7 +98,7 @@ function losses(F, G) {
   const gone = (cx, cy, rx, ry, floor, jag = 0.5) => {
     for (let y = Math.max(0, (cy - ry * 1.6) * PPM | 0); y < Math.min(H, (cy + ry * 1.6) * PPM); y++) for (let x = Math.max(0, (cx - rx * 1.6) * PPM | 0); x < Math.min(W, (cx + rx * 1.6) * PPM); x++) {
       const u = x / PPM, v = y / PPM, d = Math.hypot((u - cx) / rx, (v - cy) / ry) + (vn(u * 9, v * 9, cx * 7) - 0.5) * jag + (vn(u * 34, v * 34, cy) - 0.5) * 0.18; if (d > 1) continue;
-      const q = y * W + x, bed = floor + 0.007 * vn(u * 5, v * 5, 3.3) + 0.0035 * vn(u * 17, v * 17, 1.3); if (F[q] > bed || d < 0.93) { F[q] = Math.min(Math.max(F[q], bed * 0.5), bed); G[q] = 255; } } };
+      const q = y * W + x, bed = Math.max(0, floor * 0.5 - 0.004 + 0.009 * vn(u * 6, v * 6, 3.3) + 0.005 * vn(u * 19, v * 19, 1.3)); if (F[q] > bed || d < 0.93) { F[q] = Math.min(F[q], bed); G[q] = 255; } } };
   const Q = (p, x, y, rx, ry, fl = 0.005, j) => gone(PANEL[p][0] + x, PANEL[p][1] - y, rx, ry, fl, j);
   // the plates: the audience's lower half eaten away along the foot, the second row of guards shattered in its middle; the king's face hacked in the south
   Q('aud', 0.5, 5.35, 0.5, 0.2, 0.006, 0.8); Q('aud', 2.6, 5.4, 0.55, 0.28, 0.006, 0.8); Q('aud', 1.5, 1.6, 0.35, 0.42, 0.008, 0.8); Q('aud', 2.7, 1.35, 0.3, 0.4, 0.008, 0.8); Q('aud', 1.0, 0.2, 0.7, 0.14); Q('aud', 0.15, 2.9, 0.16, 0.5); Q('aud', 3.1, 4.6, 0.14, 0.4);
