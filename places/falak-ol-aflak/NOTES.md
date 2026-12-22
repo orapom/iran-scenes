@@ -35,39 +35,53 @@ text has been recorded for this place; the plaque above the gate stays a plain p
 | Night colours | walls #823e0a to #974808; hot spots #f2d543; crowns #4b1b06 | build log 15 Dec: sampled from itto-night-view-falakol-aflaak-castle-khoramabad.jpg |
 | Plan of the hill top and castle | taken from the aerial photos | build log 15 Dec: refs3/a35-1.jpg and itto-falakolaflak-shapurkhast-citadel.jpg |
 
-## Sizes used in the scene (code, after the photos)
+## The plan
+Source: the measured ground plan in a Persian journal paper on the castle, fig. 5 (24 numbered rooms),
+https://ensani.ir/fa/article/download/598989 . Read at 7.0 pixels to the metre.
 
 | Fact | Value | Source |
 |---|---|---|
-| Hill top above the park | 32 m | code (`G0`) |
-| Plateau | rounded rectangle, centre (-6, -26), half-sizes 64 × 24 m, corner radius 14 m | code |
-| Big corner tower | lower tier r 10.8 → 10.15 m over 10.2 m, a recessed course 0.3 m deep at 3.6–4.15 m; upper tier r 8.1 → 6.4 m (top/foot 0.79), kept at 8.1 m on its right flank (the straight return); total height 25 m | itto-ghaleye-falakolaflak-khoramabad (upper tier 250 / 310 px = 0.80, right edge vertical); itto-night-view (dark course on the skirt) |
-| Slim tall tower (left) | r 5.7 → 4.25 m (top/foot 0.75), h 25 m | itto-ghaleye: 145 / 195 px = 0.74 |
-| Far left tower | r 4.7 → 3.6 m, h 18 m | taper as the slim tower |
-| Big round tower right of the gate | r 8.5 → 6.7 m, h 17.5 m; crown about 8 m below the big tower's | itto-ghaleye: crown at y 260 vs 115 px; itto-falak-ol-aflak-citadel-2019 (taper ~0.79) |
-| NE corner tower | r 6.2 → 4.9 m, h 16 m | code |
-| Gate block | 6.9 m wide, 16.6 m high, 0.8 m proud of the curtain, butting into the right tower; window panel 4.7 m wide at 8.4–14.4 m with two latticed windows 1.3 × 3.1 m and two pointed hoods; portal 3.5 m wide, 5.95 m high, arched door 2.5 × 5.1 m, carved pediment | itto-ghaleye (90 px vs the tower's 240 px for ~17 m = ~6.4 m); itto-falak-ol-aflak-citadel-2019 (layout) |
-| Curtain walls | 16–22 m high on a stone footing 3.2–7 m | code |
-| Merlons | 0.78 m wide, 0.6 m gap, 1.08–1.30 m high, round-headed | itto-falak-ol-aflak-citadel-2019 |
-| Brick | course 7.5 cm (brick and joint), face 24 cm; deep levelling joint every 14 courses; courses wander ±8 cm; a few irregular broad dark bands (no fixed period); square-edged restoration patches | `textures.js`; pb-111040043, itto-night-view |
-| Rubble stone | angular stones in rough rows; a broken, wavy brick levelling course every 2 m | `textures.js`; itto-night-view |
-| Ramp retaining wall | about 153 m long, 2.8–3.4 m above the slope; buff limestone blocks 0.25–0.35 m high, 0.4–0.9 m long | code; `textures.js` |
-| Lanterns | every 15 m on the ramp, every 17 m along the park path | code |
-| Castle colour, lit drum by day | ours (115, 87, 60) sRGB vs photo (127, 95, 63); was (93, 67, 31) | itto-ghaleye-falakolaflak-khoramabad, region 600–780 × 150–320 px |
-| Landing before the gate | x 9–38 m, z −3 to 7.5 m, at the hill top level; block retaining wall with a 0.85 m parapet | itto-falakolaflak-shapurkhast-citadel (aerial) |
-| Night uplights | a ring round each drum's foot (about one per 2.3 m) and along the big tower's step; cool-white bollards along the road | a35-2 (aerial night) |
+| Scale check | courts 22.5 × 31 m and 21 × 29 m come out right; the mapped outline fits at a scale of 1.0006, 0.7–4 m off | the paper's plan; OpenStreetMap relation 9202596 |
+| Towers | eight; tower n's centre and radii in `plan.js` (great tower 8: r 9.35 m at the foot, 5.15 m under the merlons) | the plan; itto-ghaleye; itto-falakolaflak-shapurkhast-citadel |
+| Rooms | `rooms-plan.js`: 37 rooms and the openings between them | the plan |
+| Set camera | eye 17 m below the first court, pitch 6.9°, 23° vertical field, 93 m from the great tower | solved from itto-ghaleye; towers within 3 px |
+
+## Heights
+Metres over the first court's paving (the scene: +19 m).
+
+| Fact | Value | Source |
+|---|---|---|
+| Gate sill / arch top | −4.6 / −2.0 | itto-ghaleye, itto-falak-ol-aflak-citadel-2019 |
+| Second court / its room floors | +1.9 / +2.6 | wm022, wm031 (steps counted) |
+| Low roof / main roof | +4.6 / +6.5 | the aerial photo's camera solved against the plan |
+| Great tower | foot −9.7, step −1.1, merlon tops +7.6 | itto-ghaleye |
+| Merlons | about 0.75 m wide, 0.4 m gap, 1.15 m high, about 300 | itto-ghaleye, the count in Persian Wikipedia |
+| Stone foot of the walls | about 5.5 m | itto-ghaleye |
+
+## The gate
+A bay 4.4 m wide; pointed hood over the arch, a tile medallion above it whose drawing is not legible in any photo (left
+plain), two latticed windows at +0.7 to +3.3 m. Source: itto-ghaleye, itto-falak-ol-aflak-citadel-2019.
+
+## The courts
+Paving of cut stone with brick bands; a raised stone pool in each; a long covered drain before the first court's high
+front, which has tall windows in shallow blind arches and rain pipes; corner gateways with stairs rising straight behind
+the north-east one. Uplights at the foot of the fronts and white floods on the eaves by night. Source: wm022, wm031, wm065.
+
+## The rooms
+Bare brick barrel vaults on transverse arches, wide halls with a line of pillars and two vaults, timber lattices in the
+windows, glass cases of the museum. Springing about 2.2 m, crown about 3.4 m. Source: wm027, wm066 and the plan.
+
+## The passages
+Lobby (hashti) with a low vault, ramp of about 1:7 into the first court, corridor and lane to the second court, stair 15
+of the plan to the roof. Source: the plan; wm027. The well: 2.75 m square, 41 m deep (the paper).
 
 ## Site map
 The map is `src/scenes/falak-ol-aflak/sitemap.js` (format: `src/lib/sitemap/README.md`). Fit of the scene to the earth:
 
 | Item | Value | Source |
 |---|---|---|
-| True outline | about 92 m (NW–SE) × 87 m, two courts 19.2 × 31 m and 22.5 × 30 m on the NW–SE axis | OpenStreetMap relation 9202596 (measured from its ways) |
-| Scene frame | `north` 174° (the set camera looks a little east of south), origin 33.483938 N, 48.353191 E, alt 1190 m, scale 1 | least-squares fit (rotation and shift, true scale) of the scene's five towers to the OSM outline's towers: great tower ↔ the north tower, slim ↔ the NE tower, far left ↔ the E tower, right ↔ the W tower, back ↔ the WSW tower |
-| Fit residuals | 8 m (the round tower by the gate), 19 m (great tower), 25 m (slim), 29 m (far left), 39 m (back) | the same fit |
-| Set camera on the earth | about 33.48512 N, 48.35252 E: north-west of the castle by the main street and the foot of the footpath up the hill | scene (22, 5, 108) through the fit |
-| Park level | ~1190 m; hill top ~1209 m (SRTM 30 m; the scene puts the courts 32 m above the park) | SRTM via opentopodata |
+| Fit | `north` 165° (the set camera looks south-south-east), origin 33.484066 N, 48.353094 E, alt 1190 m, scale 1 | rigid fit of the plan's two courts (8 corners) to OpenStreetMap's ways 662019237 and 662025734 |
+| Residuals | 1.1–3.1 m at the corners | the same fit |
+| Park level | ~1190 m; hill top ~1209 m, as in the scene (19 m) | SRTM 30 m via opentopodata |
 
-The scene's castle is broader than the real one (its front, far left tower to back tower, spans ~140 m against ~87 m),
-so the map shows both: the scene's towers and walls (built, outside only) and the true plan with its courts (not built
-yet). A later pass that builds the inside should move the towers to the true plan.
+The map draws the castle from the scene's own plan, so both agree.

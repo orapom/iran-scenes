@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the castle rebuilt at its true plan, outside and inside
+- **Changed:** a measured plan was found, and the old castle proved about 1.6 times too broad with five of its eight
+  towers. Rebuilt from the plan: hill, road, retaining wall, eight towers, walls, merlons, gate; the set view solved
+  from the classic photo. New: the lobby, the ramp, both courts, 37 halls and rooms with their vaults, the corridor, the
+  stairs, the roofs, museum cases, the park's fence, the courts' night lamps. Explore mode reaches every room and the
+  roofs on foot (flood-fill test; no way through the walls found). The site map is drawn from the same plan, with every
+  room named. Old `castle.js` and `trees3d.js` removed.
+- **Reviewed by:** own review against itto-ghaleye, itto-night-view, the aerial photo and the Commons interiors, day and
+  night, desktop and phone. Codex: unavailable (usage limit); the next pass must try again.
+- **Left:** see README, "Known gaps": rooms in four towers, the well's shaft, door leaves, people, richer brick mouldings
+  in the courts, a more varied slope.
+
 ## 2026-12-22: the site map in three dimensions
 - **Changed:** `sitemap.js` only: the hill in 3D with contour lines, sampled from the scene's own ground (`src/scenes/falak-ol-aflak/relief.js`, cut off at the hill top), the towers, walls and gate at the heights in NOTES.md; the castle's true plan as a ghost.
 - **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not

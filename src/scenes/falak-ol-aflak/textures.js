@@ -58,7 +58,7 @@ export function brickTextures(S = 512) {
   // per brick: colour and depth, by row and by a running offset
   const bw = 0.24 * px;                            // brick face length (24 cm)
   // restoration patches: square-edged areas of newer, paler and crisper brick (cells of ~0.9 x 0.6 m, merged in runs)
-  const patchAt = (x, y) => { const cx = Math.floor(x / (0.9 * px)), cy = Math.floor(y / (0.6 * px)); const q = Math.sin(cx * 41.3 + cy * 17.9 + Math.floor(cx / 3) * 5.1) * 9173.1; return (q - Math.floor(q)) < 0.1; };
+  const patchAt = (x, y) => { const cx = Math.floor(x / (0.9 * px)), cy = Math.floor(y / (0.6 * px)); const q = Math.sin(cx * 41.3 + cy * 17.9 + Math.floor(cx / 3) * 5.1) * 9173.1; return (q - Math.floor(q)) < 0.025; };
   for (let y = 0; y < S; y++) {
     for (let x = 0; x < S; x++) {
       const i = y * S + x, u = x / S, v = y / S;
@@ -85,7 +85,7 @@ export function brickTextures(S = 512) {
       if (joint) {   // mortar: paler and greyer when full, dark where washed out
         const m = 0.84 + (grain - 0.5) * 0.2, d = 1 - wash * 0.35; R0 = 0.68 * m * d; G0 = 0.585 * m * d; B0 = 0.46 * m * d; hh = 0.25 - wash * 0.2; k = 1;
       }
-      if (band && fy < 0.45 && !restored) { R0 *= 0.8; G0 *= 0.77; B0 *= 0.74; hh = 0.1; }  // the deeper levelling joint
+      if (band && fy < 0.45 && !restored) { R0 *= 0.9; G0 *= 0.88; B0 *= 0.86; hh = 0.18; }  // the deeper levelling joint
       alb[i * 3] = R0 * k; alb[i * 3 + 1] = G0 * k; alb[i * 3 + 2] = B0 * k; h[i] = hh;
       rough[i] = joint ? 0.98 : 0.86 + (grain - 0.5) * 0.1;
     }
@@ -136,7 +136,7 @@ export function stoneTextures(S = 512) {
       h[i] = 0.3 + Math.min(1, dome * 2.2) * 0.45; rough[i] = 0.88;
     }
   };
-  const SC = [[0.64, 0.54, 0.41], [0.67, 0.57, 0.44], [0.62, 0.54, 0.43], [0.66, 0.55, 0.41], [0.6, 0.53, 0.43], [0.58, 0.52, 0.43], [0.7, 0.6, 0.47]];
+  const SC = [[0.66, 0.575, 0.465], [0.7, 0.61, 0.49], [0.61, 0.54, 0.45], [0.64, 0.55, 0.43], [0.57, 0.515, 0.44], [0.54, 0.48, 0.41], [0.73, 0.645, 0.53]];
   for (let band = 0; band < Math.ceil(S / levelEvery); band++) {
     const yb = band * levelEvery;
     // the brick levelling course (3 courses of brick)
@@ -154,7 +154,7 @@ export function stoneTextures(S = 512) {
       const rowH = (0.18 + r() * 0.16) * px;
       for (let x = r() * 20; x < S + 20;) {
         const rx = (0.12 + r() * 0.22) * px, ry = Math.min(rowH * 0.5, rx * (0.5 + r() * 0.4));
-        stone(x + rx, y + rowH * 0.5 + (r() - 0.5) * 6, rx, ry, SC[Math.floor(r() * SC.length)].map((c) => c * (0.92 + r() * 0.16)));
+        stone(x + rx, y + rowH * 0.5 + (r() - 0.5) * 6, rx, ry, ((k, t) => SC[k].map((c) => c * t))(Math.floor(r() * SC.length), 0.9 + r() * 0.2));
         x += rx * 2 + 4 + r() * 9;
       }
       y += rowH + 2;
@@ -330,4 +330,50 @@ export function blockTextures(S = 512) {
     alb[i * 3] *= k; alb[i * 3 + 1] *= k; alb[i * 3 + 2] *= k * 0.98;
   }
   return out(alb, h, rough, S, S, 4);
+}
+
+// the paving of the courts, halls and roofs: square bricks a quarter of a metre wide in a sandy joint, each a little
+// different in tone and worn at the edges. One tile = 2 m x 2 m; near white, the vertex colour gives the hue.
+export function paverTextures(S = 512) {
+  const r = rng(901), n1 = noise2(902, 16), n2 = noise2(903, 128), P = S / 8, J = 2.4, tone = Array.from({ length: 64 }, () => 0.8 + r() * 0.22);
+  const h = new Float32Array(S * S), alb = new Float32Array(S * S * 3), rough = new Float32Array(S * S).fill(0.92);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const i = y * S + x, w = (fbm(n1, x / S * 8, y / S * 8, 2) - 0.5) * 3, bx = Math.floor(x / P), by = Math.floor(y / P), ex = Math.min(x - bx * P, (bx + 1) * P - x) + w, ey = Math.min(y - by * P, (by + 1) * P - y) - w;
+    const e = Math.min(ex, ey), g = fbm(n2, x / S * 64, y / S * 64, 3), b = fbm(n1, x / S * 4, y / S * 4, 3), k = e < J ? 0.6 : tone[by * 8 + bx] * (0.9 + (g - 0.5) * 0.3 + (b - 0.5) * 0.2);
+    alb[i * 3] = k; alb[i * 3 + 1] = k * 0.985; alb[i * 3 + 2] = k * 0.96; h[i] = Math.min(1, Math.max(0, (e - J) / 5)) * 0.6 + g * 0.2;
+  }
+  return out(alb, h, rough, S, S, 2.5);
+}
+// a window's pane: a close timber lattice, brown on what lies behind it (white: the colour is the material's)
+export function latticeTexture() {
+  const c = canvasOf(256, 384), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 384);
+  for (let k = 0; k <= 8; k++) { g.fillStyle = '#3a2413'; g.fillRect(k * 31 - 1, 0, 11, 384); g.fillStyle = 'rgba(255,220,170,.2)'; g.fillRect(k * 31 - 1, 0, 2, 384); }
+  for (let k = 0; k <= 13; k++) { g.fillStyle = '#412916'; g.fillRect(0, k * 29 - 1, 256, 10); g.fillStyle = 'rgba(255,220,170,.22)'; g.fillRect(0, k * 29 - 1, 256, 2); }
+  g.fillStyle = '#331f10'; for (const [x, y, w, h] of [[0, 0, 12, 384], [244, 0, 12, 384], [0, 370, 256, 14]]) g.fillRect(x, y, w, h);
+  return toTex(c, true, ClampToEdgeWrapping);
+}
+
+// the brickwork seen from close by, in the courts and rooms: courses of 7.7 cm in a pale recessed joint, every brick its
+// own tone from buff to brown, chipped at the arrises. One tile = 2 m x 2 m.
+export function courseTextures(S = 1024) {
+  const n1 = noise2(1002, 16), n2 = noise2(1003, 256), n3 = noise2(1004, 64), h = new Float32Array(S * S), alb = new Float32Array(S * S * 3), rough = new Float32Array(S * S);
+  const NC = 26, NB = 9, cH = S / NC, bW = S / NB, hs = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); };
+  for (let y = 0; y < S; y++) {
+    const row = Math.floor(y / cH);
+    for (let x = 0; x < S; x++) {
+      const i = y * S + x, g = n2(x / S * 256, y / S * 256), m = fbm(n3, x / S * 32, y / S * 32, 3), w = (m - 0.5) * 7;
+      const off = (row % 2) * 0.5 * bW + (hs(row, 3) - 0.5) * 12, xx = (x + off + S) % S, bi = Math.floor(xx / bW) % NB, ex = Math.min(xx % bW, bW - xx % bW) + w, ey = Math.min(y - row * cH, (row + 1) * cH - y) + w * 0.7;
+      const e = Math.min(ex, ey), t = hs(bi + 1, row + 1), u = hs(bi + 7, row + 5), big = fbm(n1, x / S * 4, y / S * 4, 3);
+      if (e < 5.5) { const k = 0.86 + (g - 0.5) * 0.2 + (big - 0.5) * 0.15; alb[i * 3] = 0.72 * k; alb[i * 3 + 1] = 0.63 * k; alb[i * 3 + 2] = 0.52 * k; h[i] = 0.1 + g * 0.08; rough[i] = 0.97; continue; }
+      const k = (0.82 + t * 0.26) * (0.94 + (g - 0.5) * 0.22 + (m - 0.5) * 0.22) * (0.92 + big * 0.16), dk = u < 0.12 ? 0.8 : 1;
+      alb[i * 3] = 0.76 * k * dk; alb[i * 3 + 1] = (0.595 + (u - 0.5) * 0.05) * k * dk; alb[i * 3 + 2] = (0.445 + (u - 0.5) * 0.07) * k * dk; h[i] = 0.35 + Math.min(1, (e - 5.5) / 6) * 0.4 + g * 0.1 + (t - 0.5) * 0.1; rough[i] = 0.9;
+    }
+  }
+  return out(alb, h, rough, S, S, 3);
+}
+// the town's blocks: rows of windows in plain render, one cell = 3.2 m x 3.2 m
+export function townTexture() {
+  const c = canvasOf(128, 128), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128); g.fillStyle = 'rgba(90,85,80,.35)'; g.fillRect(0, 120, 128, 4);
+  g.fillStyle = '#e8e4dc'; g.fillRect(30, 34, 68, 60); g.fillStyle = '#4a5560'; g.fillRect(34, 38, 60, 52); g.fillStyle = '#e8e4dc'; g.fillRect(62, 38, 4, 52); g.fillStyle = 'rgba(180,200,215,.35)'; g.fillRect(34, 38, 28, 22); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(30, 94, 68, 5);
+  return toTex(c, true);
 }

@@ -4,7 +4,7 @@
 - **Province / country:** «لرستان» / Lorestan, Iran
 - **Scene:** `src/scenes/falak-ol-aflak.js`, parts in `src/scenes/falak-ol-aflak/`
 - **Live:** https://orapom.github.io/iran-scenes/falak-ol-aflak/
-- **State:** built (one pass committed, `15d02aa`, 2026-12-15); a refine round and a `complete` era are briefed but not started
+- **State:** built at its true plan, outside and inside, walkable (22 Dec 2026); a `complete` era is briefed but not started
 
 ## What it is
 Falak-ol-Aflak is the fortress of brick and rubble stone on a steep rocky hill in the middle of Khorramabad. Its round
@@ -18,29 +18,39 @@ rebuilding and 20th-century restoration. Today it holds museums.
 موزه برپاست.
 
 ## The viewpoint and why
-The camera stands in the park below the entrance side, at (22, 5, 108), looking up at (13, 29, 0) with a vertical field
-of view of 38° (x along the entrance front, z toward the town, y up, park level y = 0, metres). This is the classic spot
-most photos use: the best day reference, `itto-ghaleye-falakolaflak-khoramabad.jpg`, and the Commons photo
-`wm-960px-Falakolaflak.jpg` are taken from here. From left to right the frame shows the long receding wall to a small
-far tower, the tall slim tower, the great two-tiered corner tower in the middle, the lower curtain, the gate block with
-its two tall latticed windows and arched door, and the big round tower on the right. Below: the grey rock slope with
-ivy, shrubs and flower beds, the diagonal retaining wall of the ramp to the gate, a pale conglomerate knob with a small
-cave, and pines and cypresses at the park's edge. Beyond: two hazy rings of Zagros ridges and the town's blocks at the
-sides. The plan of the castle was taken from aerial photos (`refs3/a35-1.jpg`, `itto-falakolaflak-shapurkhast-citadel.jpg`).
-The best night reference is `itto-night-view-falakol-aflaak-castle-khoramabad.jpg`. The outside review kept "the uphill
-viewpoint" as right.
+The camera stands in the park below the entrance side, at (1, 2, 99.3), looking up at (3.2, 18.6, 0) with a vertical
+field of view of 30° (phones: 32°, a little higher). The place was solved from the best day reference, `itto-ghaleye`,
+against the measured plan: tower edges within 3 px, the eye 17 m below the first court, 93 m from the great tower. The
+frame is a little wider than the photo, for the sun and the moon. From left to right: the long receding wall, the tall
+slim tower 7, the great two-tiered corner tower 8, the lower curtain, the gate with its two tall latticed windows, and
+the round tower 1. Below: planted slopes, the long retaining wall of the road, a pale rock with a small cave, pines, and
+the park's fence with its brick piers and lanterns. The best night reference is `itto-night-view`.
 
 ## How it is built
-| Part | File(s) | How |
+Everything is placed from one measured plan (`plan.js`; NOTES.md, "The plan"). x, z in the scene's metres, y up, the park
+at 0, the first court at 19 m. The inside is made only when explore mode or the site map first asks for it, and is hidden
+while the camera is down in the park, so the opening view does not pay for it.
+
+| Part | File | What |
 |---|---|---|
-| camera, hill, layout, lights | `src/scenes/falak-ol-aflak.js` | Camera; analytic hill (`hillAt`, `heightAt`): a plateau 32 m above the park, a rounded rectangle falling to the park with fbm roughness; the castle plan (5 towers, 7 walls); the ramp's retaining wall and lanterns; terrain grid with vertex colours by zone; rock, plant and lantern placement; baked sun shadows and night lamp light; materials with a weathering shader; far ridges and town blocks; `applyColors` for day and night. |
-| castle | `src/scenes/falak-ol-aflak/castle.js` | `buildCastle(plan)`: tapered drums (the corner tower in two tiers with a step), curtain walls, gate block, corbel course, parapet, walkway, irregular round-headed merlons, floodlight brackets, opening decals from an atlas, the floodlight list and an `inside()` test for the shadow bake. Rubble stone below, brick above. |
-| textures | `src/scenes/falak-ol-aflak/textures.js` | Canvas textures drawn at start-up (albedo, normal, roughness): brick with levelling joints and dark bands, rubble stone with brick courses, hill rock, ground, the openings atlas, the ramp's block masonry. `glowSprite()` is exported but unused. |
-| plants | `src/scenes/falak-ol-aflak/veg.js` | Every plant as textured cards merged into one mesh, plus a mesh of trunks and stems: ivy mats and curtains, creeping junipers, shrubs (some flowering), grass tufts, Eldar pines, cypresses, broadleaf trees. Wind sway, night lamp light. Cards built only inside the desktop or phone view. |
-| rocks | `src/scenes/falak-ol-aflak/rocks.js` | `angularRock()`: lumpy icosahedron cut by planes into flat fractured faces and bedded ledges; optional cave (the conglomerate knob). |
-| geometry helper | `src/scenes/falak-ol-aflak/geo.js` | `Geo`: quads, boxes and grids with vertex colour, merged into one geometry per material. |
-| site map | `src/scenes/falak-ol-aflak/sitemap.js` | The map of the place for the page's «نقشه» panel (`src/lib/sitemap/`): three levels (park and town, hill top, ramparts); built: the park, the slope, the ramp, the road, the landing, the gate, the five towers and the outer walls (outside); not built yet: the true plan's halls and rooms, both courts, the roofs and rampart walks. Explore mode (walk the park, the slope, the ramp, the landing; fly) comes with it. Fit to the earth in NOTES.md. |
-| old trees | `src/scenes/falak-ol-aflak/trees3d.js` | Instanced crossed-card trees from pass 1; not imported any more (replaced by `veg.js`). Dead code. |
+| scene | `src/scenes/falak-ol-aflak.js` | camera, terrain mesh and colours, road, retaining walls, planting, lanterns, floodlights baked per vertex, ridges, town, explore mode |
+| plan | `plan.js` | the measured plan: eight towers, walls, outline, road, heights |
+| hill | `land.js` | the ground: a smooth surface through measured heights, the road's bed, the yard, zones |
+| towers and walls | `shell.js` | battered towers, walls, ~300 round-headed merlons, windows, the gate's opening |
+| gate front | `gate.js` | pilasters, pointed hoods, two latticed windows, a plain tile medallion (nothing written: not legible) |
+| courts | `courts.js` | paving, two pools, drains, the four fronts of each court, corner gateways, pipes, benches, steps |
+| rooms | `rooms-plan.js`, `rooms.js` | 37 halls, rooms and anterooms with brick vaults on arches, pillars, doors, latticed windows; own baked light |
+| ways through | `passages.js` | the lobby behind the gate, the ramp with its balustrade, the open passage, the vaulted corridor, the stairs to the west hall and to the roof |
+| roofs | `roofs.js` | two roof levels, steps between them, vents over the rooms, the hut over the stair |
+| museum cases | `cases.js` | glass cases with plain clay jars and bowls (types, not real pieces) |
+| inside | `inside.js` | puts courts, rooms, ways and roofs together with materials and night lamps; the old pine of the second court |
+| park fence | `fence.js` | brick piers, iron railings, lanterns |
+| rocks, plants | `rocks.js`, `veg.js` | cut and bedded rock; ivy, junipers, shrubs, grass, pines, cypresses, broadleaf trees |
+| helpers | `geo.js`, `panel.js`, `part.js`, `textures.js` | geometry store, walls with arched holes, a part shown alone, all textures drawn in code |
+| site map | `sitemap.js`, `relief.js` | two floors (park to halls; roofs), every room named, drawn from the same plan |
+
+On foot: the park → the road up → the yard → the gate → the lobby → the ramp → the first court → the portal's stair → the
+west hall → the second court and its rooms → the lane → the stair to the roof. A flood-fill test reaches every room.
 
 ## Day and night
 By day a hard key light from the left and the viewer's side (key 3.1, hemisphere 0.75), with sun shadows baked into
@@ -55,28 +65,20 @@ full use with old Khorramabad low around it) has a brief in `briefs/2026-12-15-f
 not been started; no reconstruction evidence has been collected yet.
 
 ## Known gaps
-The refine round of 22 Dec 2026 (`briefs/2026-12-22-progress-refine.md`) handled the seven points of the outside review
-(`reviews/2026-12-16-codex-codex.md`) and the four of the orchestrator review
-(`reviews/2026-12-19-orchestrator-orchestrator-review-19-dec-fresh-frames-.md`). Still left:
-- Site map (22 Dec 2026): the inside is not built (courts, halls, rooms, roofs, rampart walks: on the map, greyed); the scene's castle is broader than the true plan (NOTES.md, "Site map"), so its towers sit 8–39 m from the real ones.
-- The brick still shows a faint diagonal hatching at middle distance (the wandering courses alias); no single eroded
-  bricks or mortar loss in 3D.
-- The landing's retaining wall and the road's parapet read stronger than in itto-ghaleye, where plants hide most of them.
-- The slope's ivy is cards over a green ground colour: close up the leaf mats still read as stamps; the beds of red
-  barberry are one long band on the upper left.
-- The sun is clear, the reference sky overcast; front faces are evenly lit (little sun and shade contrast).
-- At night the uplight rings sit behind the shrubs and read as glow, not as lamps; the lower slope is dim (as in the
-  night photos, though the orchestrator asked for more there).
-- Left over from pass 2: the town barely visible; the park foreground of the photo (gate piers, railings, kiosk) and the
-  river not modelled; ridges smooth without rock bands.
-- The damage of March 2026 (see History) is not shown, and no decision about it is recorded.
+- Not built, on the map in grey: the rooms in towers 1, 4, 6 and 8, the well's shaft (41 m deep); the museum's real pieces.
+- Room heights and the vaults' springing are read from interior photos, not from a section (none found).
+- The fronts of the courts have fewer brick mouldings than the photos; the doors have no leaves (openings stand clear).
+- No people yet, in the courts or the park. The town is plain blocks; the river is not modelled.
+- The slope under the great tower is more evenly green than the photo's yellow-green and rust; the pale rock is smooth.
+- The damage of March 2026 (see History) is not shown: the scene is the castle as in the photos up to 2025.
+- The site map's roof is one flat shape per level.
 
 ## Frame time
-Refine round, 22 Dec 2026, headless preview at 2560×1600 (not the reference laptop), lowest of four runs of 60 frames
-while other workers loaded the machine (load average about 25): day 4.6 ms, night 4.7 ms; phone 2.1 ms; start-up about
-1.3–1.6 s (scene build about 0.9 s: textures 358 ms, castle bake 200 ms); 83k plant cards, 435k triangles. Pass 2 was
-day 6.33 ms, night 4.97 ms. Not yet measured on the M3 Pro the 6 ms budget refers to. `?debug=1` exposes
-`window.__falak` with build timings and counts.
+22 Dec 2026, headless Chrome at 2560×1600 on a busy machine (load 6–70), best tenth of 60 frames, measured in turn with
+the version live before it: this one 4.4–6.7 ms (once 11–12 ms in a load peak), the old one 4.6–8.3 ms. So it costs no
+more than before, but the 6 ms budget still wants a quiet measurement. Start-up 1.6–1.9 s (scene build 1.2 s), over the
+1.5 s aim. The inside builds in about 0.5 s the first time it is asked for. 464k triangles, 42k plant cards in the
+opening view. `?debug=1` exposes `window.__falak` with build timings and counts.
 
 ## History of the place
 The fortress stands on a hill in the centre of Khorramabad and is dated to the Sasanian period (224–651); it is also

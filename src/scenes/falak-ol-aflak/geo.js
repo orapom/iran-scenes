@@ -1,6 +1,6 @@
 // (copied from Kandovan, after Masuleh) A small geometry writer: quads, boxes and subdivided grids in a local frame
 // with per-vertex colour and any extra per-vertex attributes, all into one merged BufferGeometry per material.
-import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Vector3 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Vector3, Vector2, ShapeUtils } from 'three';
 
 export class Geo {
   constructor(extra = {}) { this.p = []; this.n = []; this.uv = []; this.c = []; this.idx = []; this.extra = {}; for (const k in extra) this.extra[k] = { size: extra[k], a: [] }; this.vc = 0; }
@@ -53,3 +53,13 @@ export class Geo {
   }
 }
 export const V = (x, y, z) => new Vector3(x, y, z);
+
+// a flat polygon (scene points [x, z]) at height y, facing up (or down), its holes cut out; y may be a function (x, z)
+export function flatPoly(G, pts, y, { holes = [], col = [1, 1, 1], tile = 4, down = false } = {}) {
+  const v2 = (P) => P.map(([x, z]) => new Vector2(x, z)), A = v2(pts), H = holes.map(v2);
+  if (ShapeUtils.isClockWise(A)) A.reverse(); for (const h of H) if (!ShapeUtils.isClockWise(h)) h.reverse();
+  const all = [...A, ...H.flat()], F = ShapeUtils.triangulateShape(A, H), b = G.vc;
+  for (const p of all) { const c = typeof col === 'function' ? col(p.x, p.y) : col; G.p.push(p.x, typeof y === 'function' ? y(p.x, p.y) : y, p.y); G.n.push(0, down ? -1 : 1, 0); G.uv.push(p.x / tile, p.y / tile); G.c.push(...c); for (const k in G.extra) for (let i = 0; i < G.extra[k].size; i++) G.extra[k].a.push(0); }
+  for (const [i, j, k] of F) { if (down) G.idx.push(b + i, b + j, b + k); else G.idx.push(b + i, b + k, b + j); }
+  G.vc += all.length;
+}

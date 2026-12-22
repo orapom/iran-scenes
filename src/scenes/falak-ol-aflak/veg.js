@@ -67,8 +67,8 @@ function atlas() {
     for (let s = 0; s < opts.stems; s++) branch(x + 128 + R(-20, 20), y + 250, -Math.PI / 2 + R(-opts.fan, opts.fan), R(170, 235), 3, 2);
     g.restore();
   };
-  spray(CELLS.juniper, [66, 98, 76], { step: 5, spread: 1.0, needle: 17, nw: 3.4, fork: 0.5, stems: 7, fan: 0.6 });
-  spray(CELLS.cypress, [52, 78, 50], { step: 5, spread: 0.7, needle: 11, nw: 3.2, fork: 0.45, stems: 6, fan: 0.45 });
+  spray(CELLS.juniper, [78, 100, 56], { step: 5, spread: 1.0, needle: 17, nw: 3.4, fork: 0.5, stems: 7, fan: 0.6 });
+  spray(CELLS.cypress, [60, 78, 42], { step: 5, spread: 0.7, needle: 11, nw: 3.2, fork: 0.45, stems: 6, fan: 0.45 });
   { // pine branch plate: a branch from the left edge with dense needle tufts, as a pine limb seen from below
     const [x, y] = clip(CELLS.pine);
     for (let b = 0; b < 3; b++) {
@@ -78,7 +78,7 @@ function atlas() {
         const t = i / 26 + R(0, 0.03), px = x + 2 + 238 * t, py = y0 + (y1 - y0) * t;
         for (let n = 0; n < 22; n++) {   // a tuft of long needles
           const a = r() * 6.28, l = R(16, 34) * (1 - t * 0.3);
-          g.strokeStyle = rgb([44, 70, 40], R(0.7, 1.4)); g.lineWidth = 1.6;
+          g.strokeStyle = rgb([58, 78, 40], R(0.65, 1.45)); g.lineWidth = 1.6;
           g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l * 0.8); g.stroke();
         }
       }
@@ -172,13 +172,13 @@ export function vegetation({ seed = 1301 } = {}) {
   }
   // ivy hanging on a wall face: a curtain of cards from the top down, face normal f (outward), along t
   function ivyCurtain(top, f, t, width, drop, col) {
-    const n = Math.max(1, Math.round(width / 0.7));
+    const n = Math.max(1, Math.round(width / 0.42));
     for (let i = 0; i < n; i++) {
       const along = (i / n - 0.5) * width, len = drop * R(0.4, 1.0) * (1 - Math.pow(Math.abs(i / n - 0.5) * 2, 2) * 0.7);
-      for (let y = 0; y < len; y += R(0.45, 0.7)) {
+      for (let y = 0; y < len; y += R(0.26, 0.42)) {
         const c = new Vector3(top.x + t.x * (along + R(-0.2, 0.2)) + f.x * R(0.05, 0.25), top.y - y - 0.2, top.z + t.z * (along + R(-0.2, 0.2)) + f.z * R(0.05, 0.25));
         const s = R(0.5, 0.85);
-        const nn = new Vector3(f.x, 0.3, f.z).normalize();
+        const nn = new Vector3(f.x + R(-0.5, 0.5), R(0, 0.8), f.z + R(-0.4, 0.4)).normalize();
         card(c, new Vector3(t.x, 0, t.z).multiplyScalar(s * 0.5), new Vector3(f.x * 0.1, -1, f.z * 0.1).normalize().multiplyScalar(-s * 0.5), nn, CELLS.ivy, mulc(col, R(0.75, 1.1) * (1 - y / (len + 2) * 0.25)), 0.08, 0.12, r() * 6.28);
       }
     }
@@ -255,24 +255,15 @@ export function vegetation({ seed = 1301 } = {}) {
       const a = r() * 6.28, l = R(0.5, 1.3);
       stick(new Vector3(x, yy, z), new Vector3(x + Math.cos(a) * l, yy - R(0, 0.3), z + Math.sin(a) * l), 0.035, 0.01, bark, 3);
     }
-    const v = new Vector3();
-    for (let yy = y + crownBase; yy < y + h; yy += R(0.6, 0.95)) {
-      const t = (yy - y - crownBase) / (h - crownBase), rad = R0 * Math.pow(1 - t, 0.8) * R(0.8, 1.15) + 0.3, nl = 3 + Math.round(rad * 1.4);
+    // each limb is two crossed cards of needles along it, swept up toward its tip, a tuft of the same at the end
+    for (let yy = y + crownBase; yy < y + h; yy += h * R(0.034, 0.05)) {
+      const t = (yy - y - crownBase) / (h - crownBase), rad = R0 * Math.pow(1 - t, 0.75) * R(0.8, 1.15) * Math.min(1, 0.62 + t * 3) + 0.22, nl = 5 + Math.round(rad * 1.5);
       for (let i = 0; i < nl; i++) {
-        const a = i / nl * 6.28 + R(-0.4, 0.4), L = rad * R(0.75, 1.05), out = new Vector3(Math.cos(a), 0, Math.sin(a));
-        if (L > 0.9) stick(new Vector3(x, yy, z), new Vector3(x + out.x * L * 0.8, yy - L * 0.08, z + out.z * L * 0.8), 0.04 + 0.02 * (1 - t), 0.012, bark, 3);
-        const nc = 1 + Math.round(L * 1.1);
-        for (let c = 0; c < nc; c++) {
-          const f = (c + 0.6) / nc, s = R(0.9, 1.4) * (0.6 + 0.5 * (1 - t)) * Math.min(1.6, 0.6 + L * 0.35);
-          rndDir(v);
-          const p = new Vector3(x + out.x * L * f + v.x * 0.25, yy - L * f * 0.1 + v.y * 0.15 + s * 0.1, z + out.z * L * f + v.z * 0.25);
-          const nn = new Vector3().subVectors(p, centre).normalize().add(new Vector3(0, 0.4, 0)).normalize();
-          const lit = Math.max(0, nn.dot(lightDir)), k = (0.62 + 0.38 * f) * (0.78 + 0.38 * lit) * (0.85 + 0.2 * t) * R(0.88, 1.1);
-          const aa = r() * 3.14;
-          for (const da of [0, 1.57]) card(p, new Vector3(Math.cos(aa + da), R(-0.15, 0.15), Math.sin(aa + da)).normalize().multiplyScalar(s * 0.5), new Vector3(R(-0.2, 0.2), 1, R(-0.2, 0.2)).normalize().multiplyScalar(s * 0.42), nn, r() < 0.6 ? CELLS.cypress : CELLS.juniper, mulc(col, k), 0.2 * (0.3 + t), 0.45 * (0.3 + t), ph);
-          // and one flat plate under it, so the whorl reads as a layer from below
-          card(p, new Vector3(Math.cos(aa), 0, Math.sin(aa)).multiplyScalar(s * 0.55), new Vector3(-Math.sin(aa), R(-0.1, 0.1), Math.cos(aa)).multiplyScalar(s * 0.5), nn, CELLS.cypress, mulc(col, k * 0.8), 0.2 * (0.3 + t), 0.45 * (0.3 + t), ph);
-        }
+        const a = i / nl * 6.28 + R(-0.5, 0.5), L = rad * R(0.7, 1.1), rise = R(0.05, 0.4) + t * 0.5, out = new Vector3(Math.cos(a), rise, Math.sin(a)).normalize(), side = new Vector3(-Math.sin(a), 0, Math.cos(a)), up = new Vector3().crossVectors(side, out);
+        if (up.y < 0) up.negate();
+        const mid = new Vector3(x, yy, z).addScaledVector(out, L * 0.52), nn = new Vector3(Math.cos(a) * 0.8, 0.9, Math.sin(a) * 0.8).normalize(), nb = new Vector3(Math.cos(a) * 0.4, 0.2, Math.sin(a) * 0.4).normalize();
+        const lit = Math.max(0, nn.dot(lightDir)), k = (0.74 + 0.42 * lit) * (0.8 + 0.28 * t) * R(0.85, 1.15), c0 = mulc(col, k * 0.5), c1 = mulc(col, k * 1.12), w = Math.min(0.75, 0.32 + L * 0.2);
+        for (const q of [up.clone().addScaledVector(side, 0.35), side.clone().addScaledVector(up, 0.45)]) card(mid, out.clone().multiplyScalar(L * 0.54), q.normalize().multiplyScalar(w), [nb, nn, nn, nb], CELLS.pine, [c0, c1, c1, c0], 0.1 + 0.2 * t, 0.2 + 0.3 * t, ph);
       }
     }
   }
