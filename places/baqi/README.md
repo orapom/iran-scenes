@@ -25,9 +25,8 @@ small, but the old tombs would be 300 m away from the present one. Which camera 
 
 ## How it is built
 All in code, in `src/scenes/baqi/`: `plan.js` (coordinates, levels, cameras), `terrain.js`, `soil.js` (materials), `paths.js`,
-`wall-today.js`, `graves-today.js` (near and far shapes by 45 m chunks), `imams-enclosure.js` (also the other kerbed graves),
-`mosque-today.js` (the mosque scene's minarets and Green Dome, without the fine joints), `city-today.js` (hotels, hills, the paved
-court and umbrellas), `life.js` (visitors, pigeons), `sitemap.js`.
+`wall-today.js`, `graves-today.js` (three levels of detail by 45 m chunks), `imams-enclosure.js` (also the other kerbed graves),
+`life.js` (visitors, pigeons), `sitemap.js`. Round it: the real mosque, courts and city, see the next section.
 Later parts: PLAN.md, section 5.
 
 Rules for the build: exact and respectful; visitors only as small, modest figures far off, from `src/lib/people.js`, with no
@@ -50,19 +49,34 @@ Only `today` exists so far, so the scene has no era switch yet. Planned: the sam
 | Other tombs | their forms, from photos | places of the daughters, wives, Aqil, Malik, Ibrahim, Halimah, Uthman | most sizes; places of the House of Sorrow, Isma'il, the aunts |
 | Wall | height, material, four gates | north side, main gate in the west | south line |
 
+## One scene with the mosque
+Al-Baqi and the Prophet's Mosque adjoin, so they are one world at one scale (owner's decision, 22 Dec 2026), built by
+`src/scenes/medina/` for both addresses; only the opening view differs. This place leads its records; the mosque keeps its own notes
+and sources. Plan and load order: `src/scenes/medina/PLAN.md`.
+
+| File in `src/scenes/medina/` | What |
+|---|---|
+| `world.js` | puts the world together: updates, colours, walking |
+| `mosque.js`, `baqi.js` | the two halves: what is built when, and drawn from where |
+| `views.js` | the two opening views |
+| `light.js` | one sun, environment, fog; the shadow box that follows the eye |
+| `city-plan.js` | one list of buildings, OpenStreetMap first; none overlap, none stand in Al-Baqi |
+| `court-plan.js` | the marble's edge, the walking bounds, the umbrellas, the yard south-west of Al-Baqi |
+| `hills.js`, `sitemap.js` | the western hills; the joined map |
+
+One walks from the court through the west gate to the Imams' graves and back; flying crosses along the whole west wall.
+
 ## Known gaps
-- Today: the hotels are plain blocks (those north and west of the mosque are placed by estimate), the umbrellas are simple
-  sheets, the ground levels are estimates, Malik and Nafi's grave is not built. Walking was checked by placing the visitor at
-  eight spots, not by walking between them.
+- Today: the hotels are plain blocks, the ground levels and the gate's width (8.6 m) are estimates, Malik and Nafi's grave is not
+  built, the yard south-west of the wall is bare paving. The last Codex review is not worked in yet. When you walk, visitors come close.
 - No measured plan or published dimension of the old tombs was found; the size of Uthman's tomb is open (11 to 18 m).
 - No photo of the inside of any tomb. Ground levels are estimates.
 - Two library photographs (about 1907 and 1916) could not be opened by script: look at them by hand.
 - Only one night photo. The graves of the Prophet's aunts and Umm al-Banin are not located.
 
 ## Frame time
-At 2560x1600, on a loaded machine (load about 80-115), so not settled: day 6.8 ms, night 8.4 ms; phone 4.5 and 5.0 ms. The GPU's own
-time by day was 4.2 ms at least, 4.3-4.8 median, measured before the last changes to the enclosures and the ground at night;
-visitors and pigeons added about 0.1 ms to it. Start-up 0.9-1.3 s (one run 2.8 s). 1.25 M triangles, 139 draw calls.
+GPU's own least time at 2560x1600, measured in turn with the version live before the merge: day 4.8 ms (live 4.7), night 4.7 ms
+(live 4.5). 1.47 M triangles, 147 draw calls. Headless page start 1.6-3.0 s on a loaded machine, so start-up is not settled.
 
 ## History of the place
 The cemetery's land was set aside for burials after the Prophet's arrival in Medina in 622; Ruqayyah, his daughter, was
@@ -77,4 +91,4 @@ The graves have stood open and unmarked since (`src/places.js`).
 ## Files here
 - `SOURCES.md`: every reference image (42). `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs baqi`).
 - `NOTES.md`: measured facts and proportions with their sources.
-- `CHANGELOG.md`: one entry per round of work. `briefs/`: the task brief of 2026-12-15. `reviews/`: none yet.
+- `CHANGELOG.md`: one entry per round of work. `briefs/`: the task brief of 2026-12-15. `reviews/`: the plan's review and the Codex review of 22 Dec 2026 (`2026-12-22-codex.md`).

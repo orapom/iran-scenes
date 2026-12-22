@@ -29,3 +29,76 @@
 - 14:09 DONE
 - 14:13 orchestrator: al-Abbas's bed moved to its true (south) side, frames and map looked at; GPU 4.2 ms least (day and night) on a loaded machine; publishing `today`
 - 14:13 GO ON FROM HERE (only when the owner says so): Codex review of today; one camera for both eras; hotels, umbrellas, stones and rubble close up; then `complete` (about 1910), the Imams' tomb first, with `eras` switched on
+- 14:20 orchestrator: today published (b563e3b), respectful Persian name published (6c38f5f); all workers and servers stopped
+
+# Next task (owner's decision, 22 Dec 2026, 14:22): one scene with the Prophet's Mosque
+- 14:22 noted only, nothing started. Replaces the earlier "go on from here". Begin only when the owner says so.
+- The mosque and Al-Baqi adjoin, so they become ONE scene, owned by this session; origin and axes are already the same.
+  1. One world: the full mosque and courts, the plaza between, all of Al-Baqi; one ground, one site map, one explore area. Each
+     building once: `baqi/mosque-today.js` gives way to the real mosque, with light levels far off and the far half loaded on approach.
+  2. Suggested: both addresses and both pins stay, as two opening views. Nothing live goes until the merged scene is at least as
+     good as both, day and night, desktop and phone.
+  3. `today` for the whole. `complete` (about 1910) needs the Ottoman mosque and town around the domes, never today's extension;
+     if that mosque is not built yet, the label says so.
+  4. One places/ folder leads, the other points to it; NOTES and SOURCES merged with no row lost. Shared code for one scene behind
+     two addresses: ask the orchestrator.
+- Order: Codex review of both live scenes; a merge plan with the frame budget (Al-Baqi alone draws 1.25 M triangles); then the merge.
+- 15:34 step 4: brief and both scenes read; live baseline built to dist-live; writing src/scenes/medina/
+- 15:36 world.js and its modules written, all pages build; plan checks: 268 buildings, 0 overlaps, 0 in Al-Baqi; 86 umbrellas, 0 in Al-Baqi; map check clean. Now first frames
+- 15:42 both views run, console clean (day). GPU least at 2560x1600, machine load ~100: mosque 5.21 ms, 639 k tris; Al-Baqi 6.69 ms, 2.15 M tris (live now 4.82, 1.40 M)
+- 15:45 night fill fixed; walked with real keys through the gate in steps, both ways: g -> baqi at x 253, back to g at x 234; phones run, console clean
+- 15:46 flown over the west wall from Al-Baqi to the court (baqi -> g); per-part triangles measured; servers on 8225 and 8226 stopped
+
+## Step 4, state at the stop (15:46): not finished, nothing committed or published
+**Works** (seen in frames in .work/medina/shots/): one world, `src/scenes/medina/` (`world.js`, `mosque.js`, `baqi.js`, `views.js`, `light.js`,
+`city-plan.js`, `court-plan.js`, `hills.js`, `sitemap.js`, PLAN.md); `baqi.js` and `prophets-mosque.js` are thin. All 36 pages build.
+Both views day and night at 1280x800, and day on a phone, console clean. One mosque, one city list (268 boxes, 0 overlaps, 0 in Al-Baqi),
+86 umbrellas (0 in Al-Baqi), marble cut at Al-Baqi's wall, one sun, environment and fog; Al-Baqi's stone has its own fill (FILL in soil.js, envMapIntensity).
+Walked with real keys x 234 -> 253 and back at z 3; flown from Al-Baqi to the court. Joined map: the library's check finds nothing.
+**Changed outside medina/**: `prophets-mosque/` city.js, floor.js (outline, mirror switch), sitemap.js, new osm.js (one pavilion at 54, 40 was
+tagged as an 18 m block); `baqi/` soil.js, terrain.js, wall-today.js (deeper foot). Deleted: `baqi/mosque-today.js`, `baqi/city-today.js`.
+
+**Numbers** (GPU least of 40 frames, 2560x1600, machine load 85-125, so rough):
+| View | New | Live | Limit (live + 0.5) |
+|---|---|---|---|
+| mosque day / night | 5.21 / 5.60 ms, 639 k tris | 5.3 (brief; not measured again) | 5.8 |
+| Al-Baqi day / night | 6.69 / 6.62 ms, 2.15 M tris | 4.82 / 4.41 ms, 1.40 M (same run) | 5.3 / 4.9: **over** |
+Al-Baqi's night was timed before the last fill fix. Page start-up 1.5-3.0 s on the loaded machine, live 2.0 s; not judged.
+Triangles in the Al-Baqi view: Al-Baqi's half 1190 k, umbrellas 192 k, eight Saudi minarets 137 k, Saudi walls 126 k, Saudi roof 114 k, inside.js 90 k,
+Green Dome or neighbour (child 12) 84 k. GPU time per part was too noisy to use.
+
+**Broken or worse than live**
+- Al-Baqi's opening view is about 1.9-2.2 ms of GPU time over live: must not be published so.
+- At the gate the south pier or bays leave an open gap on the right as one comes in, marble shows beside the path, and the path's round end lies on
+  the marble. A visitor can stand within a step of the walker there.
+- Umbrellas look brown from above by day (air.jpg); not checked whether live does too.
+- tools/walk-explore.mjs cannot search across two floors (it reads one grid): use .work/medina/gate.mjs.
+
+**Not done**: night on phones; the hitch when Al-Baqi's late parts load in the mosque view (not measured); dynamic import of either half (all is in one
+bundle); thinned far graves; a crowd at the gate; walk on to the Imams' graves; clicking every map area; the map's floor marker while on level `baqi`
+(it is no floor of the map); the ground of the notch south-west of Al-Baqi is bare city ground; Codex findings (no new review files were
+there at 15:32); README of both places; names of the deleted files still stand in baqi/PLAN.md and may in the READMEs.
+
+**Next step**: (1) Al-Baqi's budget: thin the graves' far level, light umbrellas, Saudi roof and dome from there, find what inside.js still draws; measure
+on a quiet machine against live. (2) The gate. (3) Late-load hitch and dynamic import. (4) Map clicks, reviews, READMEs, final frames.
+STOPPED
+- 15:47 orchestrator: Codex reviews of both live scenes are in reviews/2026-12-22-codex.md of each place, not worked in yet; nothing published of the merge; snapshot committed locally; start with the 'Next step' above, only when the owner says so
+
+# Step 4, round 2, part A
+- 16:05 brief read; live baseline of both scenes being built from origin/main
+- 16:09 quiet machine, interleaved: Al-Baqi day live 4.49, new 6.61 ms; graves 1.25, umbrellas 0.6, roof 0.35, Saudi walls 0.3, minarets 0.25
+- 16:15 Al-Baqi day 4.92 against live 4.47 (interleaved, same run): 3 grave levels, light umbrellas and roof domes far off, stone without environment; umbrellas near-white from above; now walk, map, hitch
+- 16:19 map: 132 built areas, 119 on foot all free, 13 in the air, 9 real clicks land exactly; walked (200,40) -> gate -> Imams' graves (281,26) and back with real keys
+- 16:25 late load in the mosque view: graves were 117 ms in one frame, now slices of at most 20 ms; no frame over 40 ms beyond live's own two at the start
+- 16:25 final frames of both views, day and night, desktop and phone, with gate-in, gate-back, imams and air, in .work/medina/shots/; console clean; records written; check-places clean; servers stopped; nothing committed or published
+
+| GPU least ms, in turn with live in one run | New | Live |
+|---|---|---|
+| Al-Baqi day / night | 4.79 / 4.74 | 4.65 / 4.46 |
+| mosque day / night | 5.77 / 5.70 | 5.79 / 5.76 |
+
+Kept: the mosque's and Al-Baqi's cull() still reads the eye as the frame is drawn, because on the flights to and from the set view update() gets the set
+view. Known and left: three meta warnings (parts in medina/ belong to one of the two places); visitors come close when one walks; all in one bundle;
+page start 1.6-3.0 s headless on a loaded machine, not settled. Codex findings: Part B.
+For publishing: both scenes go together, with src/scenes/medina/, and baqi/mosque-today.js and baqi/city-today.js are deleted.
+PART A DONE

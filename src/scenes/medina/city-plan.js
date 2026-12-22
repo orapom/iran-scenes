@@ -1,0 +1,44 @@
+// The buildings round the mosque and Al-Baqi, one list for both views: OpenStreetMap's footprints (as upright boxes), the
+// estimates of baqi/PLAN.md only where OSM has nothing, then a made-up ring for the skyline. No two overlap: a later box is
+// cut back from an earlier one or left out; none reaches into Al-Baqi. Box: [x, z, width, depth, height].
+import { OSM } from '../prophets-mosque/osm.js';
+import { OUTLINE, inside } from '../baqi/plan.js';
+import { rng } from '../../tex.js';
+export const meta = {
+  id: 'medina/city-plan', name: { fa: 'نقشهٔ شهر پیرامون', en: 'Plan of the city around' }, kind: 'building', place: 'prophets-mosque', made: 'code',
+  size: { w: 1900, d: 1900, h: 70 }, sources: ['places/prophets-mosque/SOURCES.md#other-sources', 'src/scenes/baqi/PLAN.md#25-ground-and-grave-fields'], budget: { tris: 6000 },
+};
+// read from satellite and photos for Al-Baqi's first version
+const ESTIMATES = [[334, 220, 58, 28, 42], [387, 220, 28, 28, 44], [432, 220, 56, 30, 42], [492, 222, 38, 34, 40], [523, 240, 34, 34, 42], [259, 265, 66, 24, 46], [325, 280, 48, 46, 48], [570, 292, 40, 40, 50]];
+
+// does the box touch Al-Baqi? (its rim and middle every 4 m, and the outline's corners)
+export function inBaqi([x, z, w, d], m = 1) {
+  const a = w / 2 + m, b = d / 2 + m; if (x + a < 241 || OUTLINE.some(([u, v]) => Math.abs(u - x) < a && Math.abs(v - z) < b)) return x + a >= 241;
+  const nx = Math.ceil(a / 2), nz = Math.ceil(b / 2);
+  for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (inside(x - a + 2 * a * i / nx, z - b + 2 * b * j / nz)) return true;
+  return false;
+}
+const over = (p, q) => [(p[2] + q[2]) / 2 - Math.abs(p[0] - q[0]), (p[3] + q[3]) / 2 - Math.abs(p[1] - q[1])];
+// add b to the list, cut back where it meets what stands there (at most to 60 % of its width), else not at all
+function add(L, b, cut = true) {
+  b = [...b];
+  for (let n = 0; n < 6; n++) {
+    const q = L.find((o) => { const [u, v] = over(b, o); return u > 0.01 && v > 0.01; }); if (!q) break;
+    if (!cut) return; const [u, v] = over(b, q), k = u < v ? 0 : 1, t = Math.min(u, v) + 0.5, s = Math.sign(b[k] - q[k]) || 1; b[k + 2] -= t; b[k] += s * t / 2;
+  }
+  if (L.some((o) => { const [u, v] = over(b, o); return u > 0.01 && v > 0.01; })) return;
+  return b;
+}
+export const BLOCKS = (() => {
+  const L = [], put = (list, cut) => { for (const o of list) { const b = add(L, o, cut); if (b && b[2] > o[2] * 0.6 && b[3] > o[3] * 0.6 && !inBaqi(b)) L.push(b.slice(0, 5)); } };
+  // OSM also tags the domes and the pulpit as buildings: nothing inside the mosque's own outline is a city block. Small ones
+  // first, so that a wide podium gives way to the hotels that stand on it.
+  const city = OSM.filter((b) => b[5] === 'city' && !(b[0] > -205 && b[0] < 220 && b[1] > -310 && b[1] < -10));
+  put([...city].sort((a, b) => b[4] - a[4] || a[2] * a[3] - b[2] * b[3]), true); put(ESTIMATES, false);
+  const r = rng(431), ring = [];   // blocks beyond 480 m (none nearer than the OSM ones)
+  for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 520 + r() * 420; ring.push([Math.sin(a) * d, -Math.cos(a) * d, 30 + r() * 40, 25 + r() * 35, 20 + r() * 40 * (d < 700 ? 1.2 : 0.8)]); }
+  put(ring, true); return L;
+})();
+
+import { InstancedMesh, BoxGeometry, MeshStandardMaterial, Matrix4 } from 'three';
+export function build() { const im = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0xcabfae }), BLOCKS.length), m = new Matrix4(); BLOCKS.forEach(([x, z, w, d, h], i) => im.setMatrixAt(i, m.makeScale(w, h, d).setPosition(x, h / 2, z))); return im; }

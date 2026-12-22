@@ -1,6 +1,6 @@
 // The cemetery's materials, drawn in the shader from world position so nothing tiles: the tan to reddish soil with its grit
 // and trodden patches, the grey block paving, the pale stone of kerbs and wall, the dark basalt.
-import { MeshStandardMaterial, Mesh, PlaneGeometry } from 'three';
+import { MeshLambertMaterial, Mesh, PlaneGeometry } from 'three';
 export const meta = {
   id: 'baqi/soil', name: { fa: 'خاک و سنگ بقیع', en: 'Soil and stone' }, kind: 'material', place: 'baqi', made: 'code', size: { w: 20, d: 20, h: 0 },
   sources: ['src/scenes/baqi/PLAN.md#25-ground-and-grave-fields'], budget: { tris: 2 },
@@ -27,17 +27,21 @@ const CODE = {
   basalt: `float a = vn(vWp.xz * 5.0 + vWp.y * 7.0), g = vn(vWp.xz * 38.0 + vWp.y * 31.0);
     diffuseColor.rgb *= (0.7 + 0.6 * a) * (1.0 + (g - 0.5) * 0.5 * fade(38.0));`,
 };
+// the even light of the sky on dull stone and earth, by day and (faint, with the town's) by night: cheaper than the
+// environment map the polished marble needs, whose shader parts are left out here
+export const FILL = { value: 0 };
 export function material(kind, opt = {}, U = null, edge = false) {
-  const m = new MeshStandardMaterial({ roughness: 0.96, ...opt });
+  const m = new MeshLambertMaterial(opt);
   m.onBeforeCompile = (s) => {
-    if (U) Object.assign(s.uniforms, { uLamp: U.uLamp });
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', '').replace('#include <envmap_fragment>', '');
+    s.uniforms.uFill = FILL; if (U) Object.assign(s.uniforms, { uLamp: U.uLamp });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 wq = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         wq = instanceMatrix * wq;
       #endif
       vWp = (modelMatrix * wq).xyz;`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + (U ? 'uniform float uLamp;\n' : '') + N).replace('#include <map_fragment>', `#include <map_fragment>\n{ ${CODE[kind]} }`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uFill;\n' + (U ? 'uniform float uLamp;\n' : '') + N).replace('#include <map_fragment>', `#include <map_fragment>\n{ ${CODE[kind]} }`);
     // warm light spilling from the arcade over the ground beside it (aEdge: metres to the wall, on the terrain only)
     if (edge) {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aEdge; varying float vEdge;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvEdge = aEdge;');
@@ -47,11 +51,13 @@ export function material(kind, opt = {}, U = null, edge = false) {
     // the lamps at the foot of the arcade wash the stone from below
     if (U) s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.42) * uLamp * (0.10 + 0.5 * pow(0.5 + 0.5 * cos((vWp.x + vWp.z) * 0.37), 3.0));`);
+    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.03, 1.0, 0.98) * uFill * (0.75 + 0.25 * dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));`);
   };
   m.customProgramCacheKey = () => 'baqi-' + kind + (U ? 'L' : '') + (edge ? 'E' : ''); return m;
 }
 export function shared(ctx) {
-  return ctx.baqi || (ctx.baqi = (() => { const U = { uLamp: { value: 0 } }; return { U, soil: material('soil'), land: material('soil', {}, U, true), paving: material('paving', { roughness: 0.85 }),
+  return ctx.baqi || (ctx.baqi = (() => { const U = { uLamp: { value: 0 } }; return { U, soil: material('soil'), land: material('soil', {}, U, true), paving: material('paving'),
     kerb: material('stone', { color: '#d6c3a6' }), wall: material('stone', { color: '#d2b9a6' }, U), basalt: material('basalt', { color: '#6b625a' }), rubble: material('basalt', { color: '#7d7268', flatShading: true }), mortar: material('stone', { color: '#8d7b66' }) }; })());
 }
 export function build(ctx) { const m = new Mesh(new PlaneGeometry(20, 20).rotateX(-Math.PI / 2), shared(ctx).soil); m.receiveShadow = true; return m; }

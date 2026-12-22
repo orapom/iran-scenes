@@ -19,6 +19,8 @@ function dome() {
   G.push(at(lathe([[R + 0.35, 0], [R + 0.35, 0.25], ...Array.from({ length: 9 }, (_, i) => { const t = i / 8 * Math.PI / 2; return [R * Math.cos(t), 0.25 + 3.1 * Math.sin(t)]; })], 40, K.WHITE), 0, 3.1, 0), at(finial(1.1), 0, 6.4, 0));
   return merge(G);
 }
+// from afar: the box with one dark strip a side, and the dome
+function domeFar() { const R = 7.35, G = [box(18.2, 3.2, 18.2, 0, 1.6, 0, K.CREAM), box(18.7, 0.3, 18.7, 0, 3.1, 0, K.CREAM), box(16, 0.7, 18.3, 0, 1.35, 0, K.SHADE), box(18.3, 0.7, 16, 0, 1.35, 0, K.SHADE)]; G.push(lathe([[R + 0.35, 3.1], [R + 0.35, 3.35], ...Array.from({ length: 5 }, (_, i) => { const t = i / 4 * Math.PI / 2; return [R * Math.cos(t), 3.35 + 3.1 * Math.sin(t)]; })], 20, K.WHITE)); return merge(G); }
 export function saudiRoof(mat) {
   const g = new Group(), o = new Object3D(), sh = new Shape(SAUDI.map(([x, z]) => ({ x, y: -z }))), G = [];
   for (const [x0, x1, z0, z1] of COURTS) sh.holes.push(new Path([[x0, -z0], [x1, -z0], [x1, -z1], [x0, -z1]].map(([x, y]) => ({ x, y }))));
@@ -32,9 +34,9 @@ export function saudiRoof(mat) {
   // the lit stairheads and plant rooms at the first enlargement's north end (air04)
   for (const [x, z, w, dd, h] of [[-40, -199, 14, 8, 3.4], [49, -199, 14, 8, 3.4], [4.2, -205, 20, 11, 2.6]]) G.push(box(w, h, dd, x, SDECK + h / 2, z, K.CREAM), box(w + 0.4, 0.2, dd + 0.4, x, SDECK + h, z, K.CREAM));
   g.add(new Mesh(merge(G), mat));
-  const im = new InstancedMesh(dome(), mat, DOMES.length); DOMES.forEach(([x, z], i) => { o.position.set(x, SDECK, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); g.add(im);
+  const im = new InstancedMesh(dome(), mat, DOMES.length), lo = new InstancedMesh(domeFar(), mat, DOMES.length); DOMES.forEach(([x, z], i) => { o.position.set(x, SDECK, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); lo.setMatrixAt(i, o.matrix); }); g.add(im);
   g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-  g.userData.deck = deck; return g;
+  g.userData.deck = deck; g.userData.domes = im; lo.userData.noCollide = true; g.userData.far = lo; return g;
 }
 
 // alone

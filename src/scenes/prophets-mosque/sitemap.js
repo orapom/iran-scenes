@@ -4,7 +4,7 @@
 // Update the `built` flags every pass, in the same commit as the scene.
 import { SAUDI, SAUDI_H, OTT, UPPER, GREEN, WHITE, MINARETS, HALL, GATES, UMBRELLAS, YARD } from './plan.js';
 import { DOMES, COURTS, FIRST, SGATES, GAP } from './plan-halls.js';
-import { OSM } from './city.js';
+import { OSM } from './osm.js';
 
 const rect = (a, b, c, d) => [[a, c], [b, c], [b, d], [a, d]], fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const ring = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * Math.PI * 2) * r, z + Math.sin(i / n * Math.PI * 2) * r]);
@@ -54,7 +54,7 @@ const areas = [
   NO('basement', 'زیرزمین و تأسیسات', 'Basement and services', 'area', SAUDI, 'b', { label: [0, -190] }),
   NO('parking', 'پارکینگ زیر صحن', 'Car park under the courts', 'area', rect(-260, 280, 100, -14), 'b'),
   NO('library', 'اتاق‌های کنار دیوار باختری', 'Rooms by the west wall', 'room', rect(OTT.x0 + 0.9, x0 - 1, -34.6, -67.4), 'g', { nolabel: true }),
-  NO('baqi', 'گورستان بقیع', "Al-Baqi cemetery", 'area', rect(236, 350, 50, -95)),
+  NO('baqi', 'جنت‌البقیع', "Al-Baqi cemetery", 'area', rect(236, 350, 50, -95)),
 ];
 const S = (id, f, en, line, width) => ({ id, name: { fa: f, en }, kind: 'path', floor: 'g', line, width });
 export const sitemap = {

@@ -1,6 +1,6 @@
 // The paved ways: grey blocks laid on the ground along the centre lines of plan.js, edged with pale stone kerbs.
 import { BufferGeometry, Float32BufferAttribute, Mesh, Group, InstancedMesh, BoxGeometry, Matrix4, Quaternion, Vector3 } from 'three';
-import { PATHS, height, pathDist, inside, IMAMS } from './plan.js';
+import { PATHS, GATE, height, pathDist, inside, IMAMS } from './plan.js';
 import { shared } from './soil.js';
 export const meta = {
   id: 'baqi/paths', name: { fa: 'راه‌های سنگ‌فرش', en: 'The paved paths' }, kind: 'building-part', place: 'baqi', made: 'code', size: { w: 570, d: 400, h: 6 },
@@ -8,7 +8,7 @@ export const meta = {
 };
 export function build(ctx) {
   const M = shared(ctx), V = [], I = [], K = [], y = (x, z) => height(x, z) + 0.05;
-  const kerb = (x, z, a) => { if (pathDist(x, z) > -0.03 && inside(x, z) && Math.hypot(x - IMAMS.x, z - IMAMS.z) > 7.6) K.push([x, z, a]); };
+  const kerb = (x, z, a) => { if (x > GATE.x + 5 && pathDist(x, z) > -0.03 && inside(x, z) && Math.hypot(x - IMAMS.x, z - IMAMS.z) > 7.6) K.push([x, z, a]); };
   for (const { w, p } of PATHS) {
     const r = w / 2;
     p.forEach(([x, z], i) => {
@@ -21,6 +21,10 @@ export function build(ctx) {
       for (let t = 0.4; t < L; t += 0.8) for (const q of [-r, r]) kerb(a + ux * t - uz * q, b + uz * t + ux * q, -Math.atan2(uz, ux));
     });
   }
+  // at the gate the paving fills the opening and ends on a stone sill, flush with the court's marble
+  const x0 = GATE.x - 0.3; for (let i = 0; i < V.length; i += 3) if (V[i] < x0) V[i] = x0;
+  { const s = V.length / 3; for (const x of [x0, x0 + 2.5, x0 + 5]) for (const e of [-1, 1]) V.push(x, y(x, GATE.z), GATE.z + e * GATE.half); I.push(s, s + 1, s + 2, s + 1, s + 3, s + 2, s + 2, s + 3, s + 4, s + 3, s + 5, s + 4); }
+  const sill = new Mesh(new BoxGeometry(0.7, 0.2, GATE.half * 2).translate(GATE.x - 0.05, -0.035, GATE.z), M.kerb); sill.receiveShadow = true;
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(V, 3));
   // every face up, whichever way its strip ran
   for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if ((V[b + 2] - V[a + 2]) * (V[c] - V[a]) - (V[b] - V[a]) * (V[c + 2] - V[a + 2]) < 0) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; }
@@ -29,5 +33,5 @@ export function build(ctx) {
   const k = new InstancedMesh(new BoxGeometry(0.79, 0.5, 0.2), M.kerb, K.length), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0), one = new Vector3(1, 1, 1);
   K.forEach(([x, z, a], i) => k.setMatrixAt(i, m.compose(new Vector3(x, height(x, z) + 0.05, z), q.setFromAxisAngle(up, a), one)));
   k.receiveShadow = k.castShadow = true;
-  const G = new Group(); G.add(pave, k); G.userData.pave = pave; return G;
+  const G = new Group(); G.add(pave, k, sill); G.userData.pave = pave; return G;
 }

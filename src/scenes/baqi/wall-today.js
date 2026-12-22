@@ -9,7 +9,7 @@ export const meta = {
   sources: ['src/scenes/baqi/PLAN.md#21-outline-wall-gates'], budget: { tris: 110000 },
 };
 const B = 4.3, box = (w, h, d, x, y, z) => new BoxGeometry(w, h, d).translate(x, y, z).toNonIndexed();
-const frame = () => [box(B, 4, 0.7, 0, -1, 0), box(B, 0.14, 0.86, 0, 1.03, 0), box(0.62, 4.2, 0.9, -B / 2 + 0.05, 3.1, 0), box(B, 0.75, 0.62, 0, 4.67, 0), box(B, 0.16, 0.86, 0, 5.1, 0)];
+const frame = () => [box(B, 8, 0.7, 0, -3, 0), box(B, 0.14, 0.86, 0, 1.03, 0), box(0.62, 4.2, 0.9, -B / 2 + 0.05, 3.1, 0), box(B, 0.75, 0.62, 0, 4.67, 0), box(B, 0.16, 0.86, 0, 5.1, 0)];
 function lattice() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.strokeStyle = '#fff'; g.lineWidth = 11;
   g.beginPath(); for (const [a, b, d, e] of [[0, 0, 128, 128], [128, 0, 0, 128]]) { g.moveTo(a, b); g.lineTo(d, e); } g.stroke(); g.lineWidth = 8; g.strokeRect(34, 34, 60, 60);
@@ -21,7 +21,7 @@ export function build(ctx) {
     const q = OUTLINE[(i + 1) % OUTLINE.length], len = Math.hypot(q[0] - p[0], q[1] - p[1]), k = Math.max(1, Math.round(len / B));
     for (let j = 0; j < k; j++, n++) {
       const t = (j + 0.5) / k, x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t;
-      if (Math.hypot(x - GATE.x, z - GATE.z) < GATE.half) continue;
+      if (Math.hypot(x - GATE.x, z - GATE.z) < GATE.half + 1) continue;
       const m = new Matrix4().compose(new Vector3(x, height(x, z), z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.atan2(q[1] - p[1], q[0] - p[0])), new Vector3(len / k / B, 1, 1));
       (n % 4 === 3 ? A : R).push(m); if (n % 4 === 3) L.push(m);
     }
@@ -35,6 +35,6 @@ export function build(ctx) {
   G.add(inst(mergeGeometries([...frame(), box(0.16, 3.2, 0.4, -0.7, 2.7, 0), box(0.16, 3.2, 0.4, 0.7, 2.7, 0)]), M.wall, R), inst(mergeGeometries([...frame(), arch.index ? arch.toNonIndexed() : arch]), M.wall, A),
     inst(new PlaneGeometry(3.7, 3.2).translate(0, 2.7, 0), bars, [...R, ...A]), inst(new SphereGeometry(0.2, 10, 8).translate(-B / 2, 5.4, 0), glow, L));
   // the gate: two taller piers either side of the opening
-  const piers = [-1, 1].map((e) => new Matrix4().makeTranslation(GATE.x, 0, GATE.z + e * (GATE.half + 0.2))); G.add(inst(new BoxGeometry(1.6, 7, 1.6).translate(0, 2.4, 0), M.wall, piers));
+  const piers = [-1, 1].map((e) => new Matrix4().makeTranslation(GATE.x, 0, GATE.z + e * (GATE.half + 0.55))); G.add(inst(new BoxGeometry(1.6, 7, 1.6).translate(0, 2.4, 0), M.wall, piers));
   G.userData.applyColors = (col, night) => { glow.emissiveIntensity = 5 * M.U.uLamp.value; }; return G;
 }

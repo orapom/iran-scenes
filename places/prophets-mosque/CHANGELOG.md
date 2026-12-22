@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: one world with Al-Baqi
+- **Changed:** `src/scenes/medina/` builds the mosque, the courts, the city and Al-Baqi once, for both addresses. The real mosque and
+  umbrellas stand beyond Al-Baqi in place of stand-ins; one light; one city list without overlaps (the pavilion at (54, 40) is no longer
+  an 18 m block); the marble stops at Al-Baqi's wall; paving in the bare yard south-west of it; the west gate closed on both sides, with a
+  sill; umbrella fabric near-white from above and below (it was brown from above); a walk through the gate to the Imams' graves;
+  one map. Al-Baqi's night a little lighter. Far graves, umbrellas and roof domes in light versions.
+- **Reviewed by:** the worker's own look at frames beside the live ones. Codex reviewed both live scenes before the merge
+  (`reviews/2026-12-22-codex.md`); its findings are not worked in yet.
+- **Left:** the Codex findings; loading the halves separately (all is one bundle); the rest under README, known gaps.
+
 ## 2026-12-22: the better version put back
 - **Changed:** a publish at 08:49 (`9c184e3`) had replaced the scene by its first version by mistake; the version of 08:45
   (`7ced4e4`: both halls inside, the Saudi walls and roof, the courts, the site map) is live again. Al-Baqi's view of the

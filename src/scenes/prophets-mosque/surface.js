@@ -188,7 +188,7 @@ export function surface(U, opts = {}) {
             dia = max(dia, 1.0 - smoothstep(0.9, 1.0 + fu, d2.x / 0.2 + d2.y / 0.032));
             float rim = 1.0 - smoothstep(0.004, 0.006 + fwidth(v), min(abs(v - 0.955), abs(v - 0.985)));
             float arm = 1.0 - smoothstep(0.02, 0.03 + fwidth(vUv0.x * 16.0), abs(fract(vUv0.x * 16.0 + 0.5) - 0.5));
-            c = vec3(0.62, 0.54, 0.43) * (0.93 + 0.1 * grain);
+            c = vec3(0.80, 0.775, 0.725) * (0.93 + 0.1 * grain);
             vec3 blue = vec3(0.13, 0.17, 0.26);
             c = mix(c, blue, clamp(ln * 0.55 + rim * 0.6, 0.0, 1.0)); c = mix(c, blue * 1.25, dia * 0.85);
             c = mix(c, c * 0.72, arm * 0.35 * uOpen0); gRough = 0.9;
@@ -201,7 +201,7 @@ export function surface(U, opts = {}) {
             cf = mix(cf, vec3(0.62, 0.42, 0.16), gb); c = mix(cf, c, smoothstep(0.0, 0.6, uOpen0));
             gEmit = uLamp * c * vec3(1.0, 0.95, 0.84) * (0.24 + 0.55 * exp(-v * 4.0));
             // sunlight through the membrane, seen from under it
-            gEmit += (1.0 - uNight) * uOpen0 * c * vec3(1.0, 0.86, 0.68) * 0.22;
+            gEmit += (1.0 - uNight) * uOpen0 * c * vec3(1.0, 0.95, 0.86) * 0.32;
           } else if (k == 17) {
             c = vec3(0.78, 0.76, 0.72); gRough = 0.4; gMetal = 0.6;
           } else if (k == 18) {

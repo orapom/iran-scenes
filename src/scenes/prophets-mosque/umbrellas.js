@@ -23,7 +23,10 @@ function mast() {
 // the hub on top of the mast, above the membrane when open; it rises with the folding crown
 const hub = (y) => at(lathe([[0.75, 0], [0.55, 0.12], [0.3, 0.5], [0.14, 0.62], [0.2, 0.8], [0.1, 0.98], [0.14, 1.1], [0.0, 1.6]], 12, K.GOLD), 0, y, 0);
 
-export function umbrellas(U, list = UMBRELLAS, post = null) {   // post: another column, in true metres
+// from afar: the shaft, the capital and the block, no lanterns' frames
+export function mastFar() { return merge([drum(0.95, 0.6, 0, 1.0, 8, K.GRANITE, Math.PI / 8), drum(0.54, 0.54, 1.0, 5.6, 8, K.GRANITE, Math.PI / 8), drum(0.5, 0.9, 5.6, 6.9, 8, K.ARAB, Math.PI / 8), drum(0.92, 0.92, 6.9, 7.6, 8, K.SLATE, Math.PI / 8), drum(0.8, 1.1, 7.9, 9.3, 8, K.LANTERN, Math.PI / 8), drum(1.36, 0.5, 9.35, 9.8, 8, K.GOLD, Math.PI / 8)]); }
+
+export function umbrellas(U, list = UMBRELLAS, post = null, fine = [64, 9]) {   // post: another column, in true metres
   const n = list.length, o = new Object3D(), G = new Group();
   const bend = (key, extra = '') => {
     const m = surface(U, { key }), prev = m.onBeforeCompile;
@@ -32,7 +35,7 @@ export function umbrellas(U, list = UMBRELLAS, post = null) {   // post: another
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + UMB_GLSL)
         .replace('#include <beginnormal_vertex>', `
           vec3 P0 = umb(uv, uOpen), Pu = umb(uv + vec2(0.003, 0.0), uOpen), Pv = umb(uv + vec2(0.0, 0.012), uOpen);
-          vec3 objectNormal = normalize(cross(Pv - P0, Pu - P0) + vec3(0.0, 1e-6, 0.0));`)
+          vec3 objectNormal = normalize(cross(Pu - P0, Pv - P0) + vec3(0.0, 1e-6, 0.0));`)
         .replace('vK = aK; vUv0 = uv; vObj = position;', 'vK = aK; vUv0 = uv; vObj = P0;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed = P0;')
         .replace('vec4 wq = modelMatrix * instanceMatrix * vec4(position, 1.0);', 'vec4 wq = modelMatrix * instanceMatrix * vec4(P0, 1.0);')
@@ -40,7 +43,7 @@ export function umbrellas(U, list = UMBRELLAS, post = null) {   // post: another
     };
     m.side = 2; return m;
   };
-  const sheet = tag(new PlaneGeometry(1, 1, 64, 9), K.FABRIC); sheet.translate(0.5, 0.5, 0);
+  const sheet = tag(new PlaneGeometry(1, 1, ...fine), K.FABRIC); sheet.translate(0.5, 0.5, 0);
   { const u = sheet.attributes.uv, p = sheet.attributes.position; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i), p.getY(i)); }
   const can = new InstancedMesh(sheet, bend('canopy'), n), mm = new InstancedMesh(post || mast(), U.mat, n), hb = new InstancedMesh(hub(0), U.mat, n);
   const dm = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });

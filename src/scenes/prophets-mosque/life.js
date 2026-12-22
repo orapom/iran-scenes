@@ -51,6 +51,7 @@ export function life(scene, cam, still) {
   birds.group.userData.noReflect = true; scene.add(birds.group);
   const all = [...crowds, birds];
   return {
+    groups: all.map((a) => a.group),
     update(t, dt, camera) { for (const a of all) a.update(t, dt, camera); },
     applyColors(col, night) { for (const a of all) a.applyColors(col, night); },
   };

@@ -20,6 +20,9 @@ Camera (6, 1.6, 82) → (6, 17.5, −30), fov 46°. On a portrait phone the view
 lens, aimed between the White Dome and the main minaret, as the upright photos (`tasnim15`, `tasnim17`) frame it.
 
 ## How it is built
+The mosque and Al-Baqi are one world, put together in `src/scenes/medina/`: see "One scene with the mosque" in
+`places/baqi/README.md`, which leads its records. The mosque's own parts, in `src/scenes/prophets-mosque/`:
+
 The whole precinct at true scale on the OSM plan (NOTES.md#plan), one thing per file, each with `meta` and a `build`
 for the part viewer:
 
@@ -37,10 +40,10 @@ for the part viewer:
 | old hall inside | `old-hall.js`, `qibla-wall.js`, `mihrab.js`, `minbar.js`, `chamber.js`, `muezzin-platform.js` | columns, painted domes, passages, qibla wall, Rawdah; the chamber's screen from outside only |
 | Saudi halls inside | `hall-bay.js`, `halls.js`, `inside.js` | ~2300 columns, ablaq arches, coffers, dome wells, chandeliers; near bays fine, far ones simple, only those in view |
 | court | `floor.js`, `lamps.js`, `lamp-glow.js`, `umbrellas.js`, `umbrella-shape.js`, `barriers.js` | reflecting marble in panels, lamps, umbrellas that fold at dusk, barriers |
-| city | `city.js` | OSM hotel footprints and a ring of blocks; courtyard pavilions |
+| city | `city.js`, `osm.js`, `../medina/city-plan.js` | OSM hotel footprints and a ring of blocks, none overlapping; courtyard pavilions |
 | visitors and pigeons | `life.js` | shared libraries; small, far, no faces |
 
-Walkable: the whole precinct, through every gate into both halls, the courts and the old hall; the roof is a floor of
+Walkable: the whole precinct, on through the gate into Al-Baqi, through every gate into both halls, the courts and the old hall; the roof is a floor of
 its own. Walls, columns, screens and furniture stop you; the chamber cannot be entered.
 
 ## Day and night
@@ -54,6 +57,7 @@ the evening.
 `today` only.
 
 ## Known gaps
+- The last Codex review (`reviews/2026-12-22-codex.md`) is not worked in yet.
 - No inscriptions (none verified): bands that carry texts in truth are plain scrolls.
 - The first (1951-55) enlargement is drawn with the second one's columns and arches; its own differ.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.
@@ -63,9 +67,9 @@ the evening.
 - The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time
-Opening view, 2560x1600 on a shared M3 Pro, 605,000 triangles: at best 7.0 ms by day and 7.7 ms by night, medians 8-9 ms by day
-when the GPU was fairly free and far more when it was not. That is over the 6 ms budget; the reflecting floor is about
-1.5 ms of it. Inside the halls 0.6-1.0 M triangles. Start-up 0.65-1.0 s.
+Opening view, GPU's own least time at 2560x1600, measured in turn with the version live before the merge: day 5.8 ms (live 5.8), night
+5.7 ms (live 5.8); 640,000 triangles. Al-Baqi's graves are made after the first frame in slices of at most 20 ms.
+Inside the halls 0.6-1.0 M triangles (measured before the merge).
 
 ## History of the place
 The Prophet built the mosque in 622 after his arrival in Medina ([Wikipedia: Prophet's Mosque](https://en.wikipedia.org/wiki/Prophet%27s_Mosque)). The Umayyad caliph al-Walid I rebuilt and enlarged it in 706–707, taking in the Prophet's house, and four corner towers, the first minarets, were added then (same source). In 1279 the Mamluk sultan Qalawun put a wooden dome over the Prophet's tomb ([Wikipedia: Green Dome](https://en.wikipedia.org/wiki/Green_Dome)); Sultan Qaitbay renovated the mosque from 1474, replaced the wooden dome with a stone one in 1476 and, after a fire in 1481, rebuilt it again with the south-eastern main minaret (same sources). The present dome was built in 1818 under the Ottoman sultan Mahmud II and first painted green in 1837 (Wikipedia: Green Dome). Sultan Abdulmejid I rebuilt the mosque over thirteen years from 1849 (Wikipedia: Prophet's Mosque). The Saudi enlargements began in 1951; the largest, from 1985 to 1994, added six minarets about 104 m tall, bringing the total to ten, and in 2010 250 retractable umbrellas were set up over about 143,000 m² of the outer courtyards (same source).

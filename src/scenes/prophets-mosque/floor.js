@@ -4,7 +4,7 @@
 // in its middle), a row of plain bordered panels, a second medallion row, a row of great panels of hexagons with rose
 // centres, and again. Placed from the aerial photos (NOTES.md#floor). The marble mirrors what stands on it: a planar
 // reflection, drawn out toward the viewer as polish does, faint by day, strong at night, with pools of lamplight.
-import { MeshStandardMaterial, PlaneGeometry, Vector2, Vector3 } from 'three';
+import { MeshStandardMaterial, PlaneGeometry, Shape, ShapeGeometry, Vector2, Vector3 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { YARD, LAMPS, OTT } from './plan.js';
 
@@ -13,20 +13,20 @@ export const meta = {
   size: { w: 700, d: 650, h: 0 }, sources: ['places/prophets-mosque/NOTES.md#floor'], budget: { tris: 2 },
 };
 
-export function floor(renderer, U, skip = () => []) {
+export function floor(renderer, U, skip = () => [], outline = null) {   // outline: [x, z] of the paving's edge, else the whole yard
   const size = renderer.getDrawingBufferSize(new Vector2()), res = 0.3;
   const w = YARD.x1 - YARD.x0, l = YARD.z1 - YARD.z0;
-  const refl = new Reflector(new PlaneGeometry(w, l), { textureWidth: 512, textureHeight: 512, clipBias: 0.002, multisample: 0 });
+  const refl = new Reflector(outline ? new ShapeGeometry(new Shape(outline.map(([x, z]) => new Vector2(x - (YARD.x0 + YARD.x1) / 2, (YARD.z0 + YARD.z1) / 2 - z)))) : new PlaneGeometry(w, l), { textureWidth: 512, textureHeight: 512, clipBias: 0.002, multisample: 0 });
   const tm = refl.material.uniforms.textureMatrix.value, rt = refl.getRenderTarget();
   refl.material.dispose();
-  const lamps = LAMPS.map(([x, z]) => new Vector3(x, z, 0));
+  const uMir = { value: 1 }, lamps = LAMPS.map(([x, z]) => new Vector3(x, z, 0));
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { tRefl: { value: rt.texture }, uTM: { value: tm }, uNight: U.uNight, uLamp: U.uLamp, tNoise: { value: U.noise }, uLamps: { value: lamps } });
+    Object.assign(sh.uniforms, { tRefl: { value: rt.texture }, uTM: { value: tm }, uNight: U.uNight, uLamp: U.uLamp, tNoise: { value: U.noise }, uLamps: { value: lamps }, uMir });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTM; varying vec4 vRUv; varying vec3 vWq;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRUv = uTM * vec4(position, 1.0); vWq = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D tRefl, tNoise; uniform float uNight, uLamp; uniform vec3 uLamps[${lamps.length}];
+      uniform sampler2D tRefl, tNoise; uniform float uNight, uLamp, uMir; uniform vec3 uLamps[${lamps.length}];
       varying vec4 vRUv; varying vec3 vWq; float gR;
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float ln(float d, float w){ float a = fwidth(d) * 0.8; return (1.0 - smoothstep(w - a * 0.5, w + a, abs(d))) * min(1.0, (w * 2.5) / (w * 1.5 + a)); }
@@ -94,7 +94,7 @@ export function floor(renderer, U, skip = () => []) {
         for (int i = -2; i <= 2; i++) { float f = (float(i) + dz) / 2.0, w = exp(-f * f * 2.2); rc += w * min(texture2DProj(tRefl, ruv + vec4(0.0, f * sp, 0.0, 0.0)).rgb, vec3(4.0)); ws += w; }
         rc /= ws;
         float k = mix(0.6, 1.0, uNight) * (1.0 - smoothstep(0.30, 0.62, gR) * 0.6);
-        float amt = clamp(k * (0.05 + fres * 0.95), 0.0, 0.8);
+        float amt = uMir * clamp(k * (0.05 + fres * 0.95), 0.0, 0.8);
         diffuseColor.rgb *= 1.0 - amt;
         totalEmissiveRadiance += rc * amt * mix(0.85, 1.0, uNight);
         // night: pools of warm light under the lamp columns and the floodlit front's spill
@@ -111,12 +111,13 @@ export function floor(renderer, U, skip = () => []) {
   refl.receiveShadow = true;
   const before = refl.onBeforeRender;
   refl.onBeforeRender = function (r, scene, camera) {
+    if (!uMir.value) return;   // switched off by the scene (nobody near the marble)
     const hidden = skip(scene).filter((o) => o.visible); for (const o of hidden) o.visible = false;
     before.call(this, r, scene, camera);
     for (const o of hidden) o.visible = true;
   };
   return {
-    mesh: refl,
+    mesh: refl, mirror(on) { uMir.value = on ? 1 : 0; },
     update() {
       renderer.getDrawingBufferSize(size);
       const W = Math.max(256, Math.round(size.x * res)), H = Math.max(256, Math.round(size.y * res));
