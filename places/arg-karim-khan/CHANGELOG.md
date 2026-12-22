@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 06
+- Changed: carved stone dado slabs along the courtyard fronts
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-06.md
+
 ## 2026-12-22: build step 05
 - Changed: windows and doors on the real plan: star lattices, clear sashes, door bays with steps and handrails
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

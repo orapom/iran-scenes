@@ -73,7 +73,6 @@ export function interiors(kit) {
     // Rooms, passages and talar share one floor; each door bay climbs to it by steps inside its own opening.
     b('floor',0,(.75+back)/2,.02,2*L,back-.75,Z-.02);
     b('floor',0,.39,.02,2*m,.72,Z-.02);
-    b('stone',0,0,0,2*m-.02,.08,Z-.02);
     b('roof',0,D/2,8.65,2*m,D,.2);
     // The lintel on the columns: a plastered soffit; its face is brick (north, south) or red-brown timber (west).
     b('lime',0,.45,LINTEL,2*h0,.88,.5);
@@ -112,7 +111,6 @@ export function interiors(kit) {
       const K=kind==='wide'?'Wide':'Door';
       for(const t of ['pier','jamb','head','back']) p(t+K,u,0,0,0,k);
       b('courtBrick',u,.62,0,2*half-.1,.7,8.6);
-      b('stone',u,0,0,2*half,.08,Z-.02);
     }
     // Wide rooms alternate with narrow entrance passages, with through doors
     // placed on a common axis parallel to the court.
@@ -121,11 +119,9 @@ export function interiors(kit) {
       const K=kind==='wide'?'Wide':'Door', cell=2*half, n=cell/5.3, w=(kind==='wide'?WIDE:DOOR).w*k;
       for(const t of ['pier','jamb','head','back']) p(t+K,u,0,0,0,k);
       if(kind==='wide'){
-        b('stone',u,0,0,cell,.08,Z-.02);
         b('floor',u,.53,.02,w,.46,Z-.02);
       }else{
         for(const t of [-1,1]) {
-          b('stone',u+t*(cell+w)/4,0,0,(cell-w)/2,.08,Z-.02);
           b('lime',u+t*(w/2-.04),.85,0,.12,1.3,3.96);
         }
         // four risers of 27.5 cm inside the opening, the lowest just out of the wall line (r0479, r0110)
