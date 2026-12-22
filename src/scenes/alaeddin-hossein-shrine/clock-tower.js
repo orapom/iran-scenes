@@ -1,18 +1,20 @@
-// The clock tower in the court's south-west (photos c2017-3, bl07, nd17, nd20): a white base, a cream shaft of four storeys
-// whose paired arches are closed by pierced green screens set back in the wall, in frames of star tile and yellow brick;
-// a turquoise tile strip, a black clock with a white dial on every side, and the louvred brown room under a wide roof.
-import { Bag, arch, box, face, quads, reveal } from './kit.js';
+// The clock tower in the court's south-west (photos c2017-3, bl07, nd17, nd20, mh-01, mh-16, ap-tower): a white base, a shaft
+// of four storeys in smooth, nearly white render, its paired arches closed by pierced green screens set back in the wall. Only
+// the south face, to the square, has frames of patterned tile and a turquoise strip; the north and east faces are plain, a thin
+// brick edge round each arch and a row of rose dentils under the clock. The west face is on no photo: taken as plain (D).
+import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 import { edge, hline, line } from './facade.js';
 import { CLOCK } from './plan.js';
 import { BASE } from './rooms-plan.js';
 import { shared } from './context.js';
 import { canvas, tex } from './sheets.js';
+import { rng } from '../../tex.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/clock-tower', name: { fa: 'برج ساعت', en: 'The clock tower' },
   kind: 'building', place: 'alaeddin-hossein-shrine', made: 'code',
   size: { w: 11.5, d: 7.6, h: 23.1 },
-  sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#round-the-court', 'reference photos c2017-3, bl07, nd17 (SOURCES.md)'],
+  sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#round-the-court', 'reference photos c2017-3, bl07, nd17, mh-01, mh-16, ap-tower (SOURCES.md)'],
   budget: { tris: 16000 },
 };
 const place = (B, S, ry, x, z) => { for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(ry).translate(x, 0, z)); };
@@ -21,6 +23,11 @@ export const SCREEN = [0.19, 0.329];
 export function towerSheet(kind) {
   if (kind === 'pierced') { const W = 128, H = 222, [c, g] = canvas(W, H); g.fillStyle = '#4fa585'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; const hole = (x, y, r) => { for (const X of [x - W, x, x + W]) for (const Y of [y - H, y, y + H]) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2; g.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } g.fill(); } }; for (const [x, y] of [[0, 0], [W / 2, H / 2]]) { hole(x, y, 40); hole(x, y + H / 3, 15); hole(x, y - H / 3, 15); } return tex(c); }
   if (kind === 'dial') { const [c, g] = canvas(256, 256); g.fillStyle = '#17181a'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.fillStyle = '#efede4'; g.beginPath(); g.arc(0, 0, 112, 0, 7); g.fill(); g.fillStyle = '#1c1c1e'; for (let i = 0; i < 60; i++) { g.save(); g.rotate(i / 60 * Math.PI * 2); const m = i % 5 === 0; g.fillRect(m ? -6 : -1.5, -102, m ? 12 : 3, m ? 27 : 8); g.restore(); } for (const [a, l, w] of [[1.0, 56, 13], [2.7, 88, 8]]) { g.save(); g.rotate(a); g.fillRect(-w / 2, -l, w, l + 16); g.restore(); } g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill(); return tex(c, false); }
+  if (kind === 'render') {   // smooth pale render, 4 m a repeat: faint clouds, thin rain streaks, no joints
+    const N = 512, [c, g] = canvas(N, N), R = rng(88); g.fillStyle = '#f3efe4'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 90; i++) { const x = R() * N, y = R() * N, r = 30 + R() * 80, q = R() < 0.5 ? '255,255,250' : '196,186,166'; for (const X of [x - N, x, x + N]) for (const Y of [y - N, y, y + N]) { const G = g.createRadialGradient(X, Y, 0, X, Y, r); G.addColorStop(0, `rgba(${q},0.09)`); G.addColorStop(1, `rgba(${q},0)`); g.fillStyle = G; g.fillRect(X - r, Y - r, 2 * r, 2 * r); } }
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(150,138,116,${0.02 + R() * 0.05})`; g.fillRect(R() * N, 0, 0.7 + R() * 2, N); }
+    for (let i = 0; i < 5000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(120,108,90,0.07)' : 'rgba(255,255,255,0.12)'; g.fillRect(R() * N, R() * N, 1.4, 1.4); } return tex(c); }
   const S = 256, [c, g] = canvas(S, S);   // one repeat 0.4 m
   if (kind === 'stars') { g.fillStyle = '#3a2524'; g.fillRect(0, 0, S, S); for (const [x, y] of [[0, 0], [S, 0], [0, S], [S, S], [S / 2, S / 2]]) { for (let i = 0; i < 12; i++) { g.save(); g.translate(x, y); g.rotate(i / 12 * Math.PI * 2); g.strokeStyle = '#d9d2bd'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -30); g.lineTo(13, -62); g.lineTo(0, -88); g.lineTo(-13, -62); g.closePath(); g.stroke(); g.fillStyle = '#dca23a'; g.beginPath(); g.moveTo(-9, -34); g.lineTo(0, -66); g.lineTo(9, -34); g.fill(); g.restore(); } g.fillStyle = '#57a78c'; g.beginPath(); g.arc(x, y, 31, 0, 7); g.fill(); } return tex(c); }
   g.fillStyle = '#ece6da'; g.fillRect(0, 0, S, S); const n = 6, q = S / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + (j % 2) / 2 + 0.25) * q, y = (j + 0.5) * q, k = (i * 3 + j * 5) % 16; g.fillStyle = k === 0 ? '#5fae96' : k === 7 ? '#a04e30' : '#2b2224'; g.beginPath(); for (let a = 0; a < 6; a++) g.lineTo(x + Math.cos(a / 6 * 6.283) * q * 0.47, y + Math.sin(a / 6 * 6.283) * q * 0.47); g.fill(); } return tex(c);
@@ -29,19 +36,19 @@ export function clockTower(B, M) {
   const Q = CLOCK, w = (Q.x1 - Q.x0) / 2, cx = (Q.x0 + Q.x1) / 2, cz = (Q.z0 + Q.z1) / 2, b = Q.base, h = Q.h;
   // the base: rendered in white, a red and white dentil band, black stone below, small arched windows
   // (hollow: its walls 0.4 m thick; toward the court a white door, mh-16; the room behind it is in rooms.js)
-  { const dx = BASE.door, dw = 0.55, W4 = [[b.x0, b.x1, b.z1 - 0.3, b.z1, 0], [b.x0, b.x0 + 0.3, b.z0, b.z1, 0], [b.x1 - 0.3, b.x1, b.z0, b.z1, 0], [b.x0, dx - dw, b.z0, b.z0 + 0.3, 0], [dx + dw, b.x1, b.z0, b.z0 + 0.3, 0], [dx - dw, dx + dw, b.z0, b.z0 + 0.3, 2.5]]; for (const [x0, x1, z0, z1, y] of W4) B.add(M.render, box(x0, x1, y, b.h, z0, z1)); { const e = 0.06; for (const [x0, x1, z0, z1] of [[b.x0 - e, cx - w + 0.5, b.z0 - e, b.z1 + e], [cx + w - 0.5, b.x1 + e, b.z0 - e, b.z1 + e], [cx - w + 0.5, cx + w - 0.5, b.z0 - e, cz - w + 0.5], [cx - w + 0.5, cx + w - 0.5, cz + w - 0.5, b.z1 + e]]) if (z1 > z0 && x1 > x0) B.add(M.render, box(x0, x1, b.h - 0.12, b.h + 0.05, z0, z1)); }   // the flat roof of the base, open under the shaft
-    const belt = (m, e, y0, y1, t) => { for (const [x0, x1, z0, z1] of [[b.x0 - e, b.x1 + e, b.z1 - t, b.z1 + e], [b.x0 - e, b.x0 + t, b.z0 - e, b.z1 + e], [b.x1 - t, b.x1 + e, b.z0 - e, b.z1 + e], [b.x0 - e, dx - dw - 0.12, b.z0 - e, b.z0 + t], [dx + dw + 0.12, b.x1 + e, b.z0 - e, b.z0 + t]]) B.add(m, box(x0, x1, y0, y1, z0, z1)); }; belt(M.basalt, 0.05, 0, 1.75, 0.02); belt(M.render, 0.09, 1.75, 1.85, 0.02);
+  { const dx = BASE.door, dw = 0.55, W4 = [[b.x0, b.x1, b.z1 - 0.3, b.z1, 0], [b.x0, b.x0 + 0.3, b.z0, b.z1, 0], [b.x1 - 0.3, b.x1, b.z0, b.z1, 0], [b.x0, dx - dw, b.z0, b.z0 + 0.3, 0], [dx + dw, b.x1, b.z0, b.z0 + 0.3, 0], [dx - dw, dx + dw, b.z0, b.z0 + 0.3, 2.5]]; for (const [x0, x1, z0, z1, y] of W4) B.add(M.towerBase, box(x0, x1, y, b.h, z0, z1)); { const e = 0.06; for (const [x0, x1, z0, z1] of [[b.x0 - e, cx - w + 0.5, b.z0 - e, b.z1 + e], [cx + w - 0.5, b.x1 + e, b.z0 - e, b.z1 + e], [cx - w + 0.5, cx + w - 0.5, b.z0 - e, cz - w + 0.5], [cx - w + 0.5, cx + w - 0.5, cz + w - 0.5, b.z1 + e]]) if (z1 > z0 && x1 > x0) B.add(M.towerBase, box(x0, x1, b.h - 0.12, b.h + 0.05, z0, z1)); }   // the flat roof of the base, open under the shaft
+    const belt = (m, e, y0, y1, t) => { for (const [x0, x1, z0, z1] of [[b.x0 - e, b.x1 + e, b.z1 - t, b.z1 + e], [b.x0 - e, b.x0 + t, b.z0 - e, b.z1 + e], [b.x1 - t, b.x1 + e, b.z0 - e, b.z1 + e], [b.x0 - e, dx - dw - 0.12, b.z0 - e, b.z0 + t], [dx + dw + 0.12, b.x1 + e, b.z0 - e, b.z0 + t]]) B.add(m, box(x0, x1, y0, y1, z0, z1)); }; belt(M.basalt, 0.05, 0, 1.75, 0.02); belt(M.towerBase, 0.09, 1.75, 1.85, 0.02);
     for (const s of [-1, 1]) B.add(M.cabin, box(dx + s * (dw + 0.06) - 0.06, dx + s * (dw + 0.06) + 0.06, 0, 2.56, b.z0 - 0.06, b.z0 + 0.3)); B.add(M.cabin, box(dx - dw - 0.12, dx + dw + 0.12, 2.46, 2.58, b.z0 - 0.06, b.z0 + 0.3)); B.add(M.cabin, box(dx - dw, dx - dw + 0.05, 0.05, 2.4, b.z0 + 0.32, b.z0 + 1.36)); } 
   for (let x = b.x0 + 0.2; x < b.x1; x += 0.52) B.add(M.rose, box(x, x + 0.26, b.h - 0.85, b.h - 0.45, b.z1, b.z1 + 0.03)); for (let z = b.z0 + 0.2; z < b.z1; z += 0.52) B.add(M.rose, box(b.x1, b.x1 + 0.03, b.h - 0.85, b.h - 0.45, z, z + 0.26));
   for (const [x, ry, z] of [[-22.2, 0, b.z1], [b.x1, Math.PI / 2, 29]]) { const S = new Bag(), o = { x: 0, w: 1.15, y0: 2.1, spring: 2.95, apex: 3.6 }; S.add(M.glass, face(arch(o)).translate(0, 0, 0.02)); S.add(M.concrete, box(-0.7, 0.7, 1.95, 2.08, 0, 0.12)); for (const k of [-0.29, 0, 0.29]) S.add(M.cabin, box(k - 0.015, k + 0.015, 2.1, 3.4, 0.02, 0.05)); S.add(M.cabin, box(-0.57, 0.57, 2.7, 2.74, 0.02, 0.05)); place(B, S, ry, x, z); }
   // the shaft, its walls really open behind the screens; inside it is dark
   { const e = w - 0.5; for (let s = 0; s < 4; s++) B.add(M.shade, face([[-e, b.h], [e, b.h], [e, h], [-e, h]]).translate(0, 0, e).rotateY(s * Math.PI / 2).translate(cx, 0, cz)); } B.add(M.cream, box(Q.x0 - 0.3, Q.x1 + 0.3, h, h + 0.12, Q.z0 - 0.3, Q.z1 + 0.3)); B.add(M.cream, box(Q.x0 - 0.16, Q.x1 + 0.16, h - 0.1, h, Q.z0 - 0.16, Q.z1 + 0.16));
-  for (let s = 0; s < 4; s++) { const S = new Bag(), side = s % 2, A = [], fw = side ? 1.2 : 1.62, F = 0.09;
-    for (let i = 0; i < 4; i++) { const y = 5.75 + i * 2.85, two = [-1, 1].map((k) => ({ x: k * (side ? 0.5 : 0.7), w: side ? 0.58 : 0.86, y0: y + 0.12, spring: y + 1.3, apex: y + 1.92 })); A.push(...two); const tile = i % 2 ? M.starTile2 : M.hexTile;
-      S.add(tile, face([[-fw, y - 0.05], [fw, y - 0.05], [fw, y + 2.35], [-fw, y + 2.35]], two.map((o) => arch(o))).translate(0, 0, 0.03)); hline(S, M, -fw - F, fw + F, y - 0.05 - F, y - 0.05, 0.08); hline(S, M, -fw - F, fw + F, y + 2.35, y + 2.35 + F, 0.08); line(S, M, -fw - F, -fw, y - 0.05, y + 2.35); line(S, M, fw, fw + F, y - 0.05, y + 2.35);
-      for (const o of two) { edge(S, M, o); S.add(M.cream, reveal(arch(o), 0.03, -0.3)); for (const z of [-0.13, -0.17]) S.add(M.pierced, face(arch(o), [], { u0: o.x, su: SCREEN[0], sv: SCREEN[1] }).translate(0, 0, z)); } }
+  for (let s = 0; s < 4; s++) { const S = new Bag(), side = s !== 0, A = [], fw = 1.62, F = 0.09;
+    for (let i = 0; i < 4; i++) { const y = 5.75 + i * 2.85, two = [-1, 1].map((k) => ({ x: k * (side ? 0.74 : 0.7), w: 0.86, y0: y + 0.12, spring: y + 1.3, apex: y + 1.92 })); A.push(...two); const tile = i % 2 ? M.starTile2 : M.hexTile;
+      if (!side) { S.add(tile, face([[-fw, y - 0.05], [fw, y - 0.05], [fw, y + 2.35], [-fw, y + 2.35]], two.map((o) => arch(o))).translate(0, 0, 0.03)); hline(S, M, -fw - F, fw + F, y - 0.05 - F, y - 0.05, 0.08); hline(S, M, -fw - F, fw + F, y + 2.35, y + 2.35 + F, 0.08); line(S, M, -fw - F, -fw, y - 0.05, y + 2.35); line(S, M, fw, fw + F, y - 0.05, y + 2.35); }
+      for (const o of two) { if (side) { S.add(M.mold, moulding(arch(o), 0.09, 0.035)); S.add(M.mold, box(o.x - 0.52, o.x + 0.52, o.y0 - 0.09, o.y0, 0, 0.035)); } else edge(S, M, o); S.add(M.cream, reveal(arch(o), 0.03, -0.3)); for (const z of [-0.13, -0.17]) S.add(M.pierced, face(arch(o), [], { u0: o.x, su: SCREEN[0], sv: SCREEN[1] }).translate(0, 0, z)); } }
     S.add(M.cream, face([[-w, b.h], [w, b.h], [w, h], [-w, h]], A.map((o) => arch(o))));
-    if (side) for (let x = -1.35; x < 1.3; x += 0.36) S.add(M.rose, box(x, x + 0.17, 17.2, 17.62, 0, 0.03)); else { S.add(M.clockBand, box(-1.62, 1.62, 17.08, 17.7, 0, 0.03)); for (const [p, q, t, v] of [[-1.67, 1.67, 17.03, 17.08], [-1.67, 1.67, 17.7, 17.75], [-1.67, -1.62, 17.03, 17.75], [1.62, 1.67, 17.03, 17.75]]) S.add(M.cream, box(p, q, t, v, 0, 0.05)); }
+    if (side) for (let i = 0; i < 8; i++) { const x = -1.75 + i * 0.5; S.add(M.rose, box(x - 0.1, x + 0.1, 17.05, 17.65, 0, 0.02)); } else { S.add(M.clockBand, box(-1.62, 1.62, 17.08, 17.7, 0, 0.03)); for (const [p, q, t, v] of [[-1.67, 1.67, 17.03, 17.08], [-1.67, 1.67, 17.7, 17.75], [-1.67, -1.62, 17.03, 17.75], [1.62, 1.67, 17.03, 17.75]]) S.add(M.cream, box(p, q, t, v, 0, 0.05)); }
     S.add(M.dark, box(-0.68, 0.68, 17.95, 19.31, 0, 0.05)); S.add(M.dial, face([[-0.64, 17.99], [0.64, 17.99], [0.64, 19.27], [-0.64, 19.27]], [], { u0: -0.64, v0: 17.99, su: 1.28, sv: 1.28 }).translate(0, 0, 0.06)); for (const [p, q, t, v] of [[-0.74, 0.74, 17.89, 17.95], [-0.74, 0.74, 19.31, 19.37], [-0.74, -0.68, 17.89, 19.37], [0.68, 0.74, 17.89, 19.37]]) S.add(M.cream, box(p, q, t, v, 0, 0.09));
     place(B, S, s * Math.PI / 2, cx + Math.sin(s * Math.PI / 2) * w, cz + Math.cos(s * Math.PI / 2) * w); }
   // the board on the base (board.js)

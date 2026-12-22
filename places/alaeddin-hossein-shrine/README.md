@@ -88,8 +88,8 @@ night 6.1-6.4, seminary 6.4, library 5.1; the opening view draws 539,000 triangl
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for
 the end of the work. A traveller of 1816 called it the finest building in Shiraz: a brass-caged tomb hung with silver offerings, blue carpets
 of Yazd, dark marble dadoes, spiral columns, painted flowers and many windows of coloured glass, and no word of mirrors. An earthquake in 1280 AH broke the
-dome; it was rebuilt (1304 AH by one report). A drawing of about 1896 shows the two-storey front and a pear-shaped dome, but no minarets yet. The mirror work
-came in the 20th century. The dome was taken down again about 1950 and replaced in 1952 by the present one on a light iron frame, with the same pattern.
+dome; it was rebuilt (1304 AH by one report). A drawing of about 1896 shows the two-storey front and a pear-shaped dome, but no minarets yet. The first mirror work
+is dated 1309 solar (about 1930; caption of ap-hall-2). The dome was taken down again about 1950 and replaced in 1952 by the present one on a light iron frame, with the same pattern.
 The great halls behind were begun in 1999. National heritage no. 307 (1937).
 Sources and open questions: NOTES.md, "Dates" and "Written descriptions".
 

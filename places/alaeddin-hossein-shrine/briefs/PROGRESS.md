@@ -89,3 +89,6 @@ P1 complete
 22:39 SHARED: a scene that clones a material after the first frames gets the sky's grading twice (shader error 'uSkyGrade: redefinition'): the clone copies the patched onBeforeCompile. Worked round here by keeping each material's own patch (context.js plainOf); worth a line in src/scenes/README.md
 22:43 P3 closing: opening view day and night, desktop and phone looked at again, console clean (load 47-80, no frame time worth keeping). Next pass (4): 31 medallions, names in the panels, each field's own tile drawing, zarih relief; then 5: whole frame under 6 ms (day 9.8 calm)
 P3 complete
+22:44 orchestrator: live f10570c seen, nine rooms and the front by day and night, no errors: the 12 points are done and good. Slow whole-frame times now are the machine's load (chip least 4.8-5.8 ms).
+P3 complete
+22:49 P4 start: brief, guide, notes, the review before pass 4 and the scene's code read; Codex: unavailable

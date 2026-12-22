@@ -78,7 +78,7 @@ wall D. A tall slab at the north-east corner, x 22.8, z -86.7, about 26 m (C, D 
 
 ## Round the court
 Mosque: OSM way 974580102 and the solved photo c2015-masjed: x 10.5-29, z 21.8-36.3, eave 6.4 (B, C). West wall four
-tiled arches with wooden screens; the other walls D. Clock tower (smooth cream render, dark tile round each pair of windows, a blue sign box on the base: bl07): x -30.2 to -25.6, z 27.4-32, body 19.6, roof 22.5
+tiled arches with wooden screens; the other walls D. Clock tower (smooth, nearly white render; dark tile round each pair of windows on the south face only; a blue sign box on the base: bl07): x -30.2 to -25.6, z 27.4-32, body 19.6, roof 22.5
 (C, three photos agree within 0.6 m); base x -31 to -19.6, 5.4 high (C, its depth D). Seminary: x -63 to -34, z -20.5
 to 24.4, garden court inside (B), height 5.6 (D), wall bays D. East building: outline B, all else D.
 

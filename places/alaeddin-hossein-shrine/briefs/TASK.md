@@ -80,6 +80,16 @@ One session makes the shared changes for all scenes. When you find a fault or a 
 site map, sky, weather, tools, pages), a tool tip or a source useful to other scenes, do not change the shared file: log one line
 starting "SHARED:" in briefs/PROGRESS.md (what, where, how to see it, how bad, suggested patch) and carry on with another part.
 
+## Pass 4 (from 22 Dec 2026, 22:45; no time limit; pass 3 is closed)
+Publish each step as it passes. Order:
+1. The new review named in your prompt: its worst points first, each beside its photo.
+2. The front's 31 medallions and the names in the panels: letters only where a photo shows them legibly, with the photo in NOTES.md; else plain.
+3. Each field's own tile drawing on the front and the sides, instead of one pattern repeated; the relief of the zarih.
+4. Search once more, other words and other sites, for the north hall, the mosque inside, the clock tower inside and the seminary's cells
+   (they are the only rooms still bare or shut). Nothing found: leave them as they are and say so.
+Do not slow the front view: calm figures of 22 Dec were day 9.8 ms and night 8.4 ms (chip least 5.0 and 4.6). Pass 5 brings the whole frame under 6 ms.
+Never sit in a waiting loop for more than 10 minutes.
+
 ## Pass 3, what is left (22 Dec 2026, 22:10; no time limit; this comes before "Pass 3 in detail", whose points 1-4 are done)
 1. **Measure first:** the machine is calm now (load about 5). Build, serve, run `.work/calm.sh` at once; write the figures in README. If the load is
    over 14, do not wait for it: go on with 2 and try again between steps. Never sit in a waiting loop for more than 10 minutes.

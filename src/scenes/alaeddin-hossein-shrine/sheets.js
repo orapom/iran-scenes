@@ -54,6 +54,8 @@ export function shaftSheet(px = 256) {
 export function insideSheet(kind, px = 512) {
   const P = tilePainter({ W: px, H: px, w: 1.2, h: 1.2, seed: 21 }), r = P.rect(0, 0, 1.2, 1.2);
   if (kind === 'porch') { girih(P, r, { ground: '#4b506a', line: '#7d8088', star: '#a3a89c', rep: 0.12, w: 0.012 }); P.tileGrid(r, 0.2); }
+  // the great iwan's walls: a fine net in white on silver grey, small dark stars and turquoise hearts (c2017-1, mh-04, bl09)
+  if (kind === 'silver') { girih(P, r, { ground: '#8b91a0', line: '#e9e6da', star: '#46567e', rep: 0.15, w: 0.02 }); P.tileGrid(r, 0.2); }
   if (kind === 'deep') arab(P, r, { ground: '#1f3a5a', line: '#c9b98a', line2: '#3d7f94', cols: ['#d8a640', '#efe9da', '#9c4a3a'], rep: 0.6 });
   if (kind === 'vault') { arab(P, r, { ground: '#2a7a96', line: '#1d2c5c', cols: ['#efe9da', '#e0b24a', '#9c4a5a'], rep: 0.6 }); shamsa(P, 0.6, 0.6, 0.27, 0.27, { ground: '#d8b04a', line: '#34305e', cols: ['#34305e'], edge: '#efe9da', n: 12, rep: 0.3 }); shamsa(P, 0.6, 0.6, 0.13, 0.13, { ground: '#34305e', edge: '#efe9da', n: 12, rep: 0.2 }); }
   if (kind === 'drumlet') arab(P, r, { ground: '#c9c4a6', line: '#27378c', line2: '#5f8f78', cols: ['#2f7f94', '#8d4a5c', '#d8a640'], rep: 0.6 });

@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 4, first step: tower, minarets, iwan, lamp strings
+- **Reviewed by:** a review by Claude (`reviews/2026-12-22-before-pass4-claude.md`) and the builder beside the photos named here. **Codex: unavailable.**
+- **1, 2 Clock tower:** tile frames and turquoise strip on the south face only; the other faces plain, thin brick edges round the arches, rose dentils under the
+  clock (mh-01, mh-16, ap-tower); smooth, nearly white render without joints on shaft and base (bl07, nd17).
+- **3 Minarets:** the muqarnas built again as round-headed niches in three rings, gold and white flowers on navy on their backs (c2015-minaret, c2018).
+- **8** Their shafts are lit warm by night up to the balcony (bl02, nd15, c2018).
+- **4 Great iwan:** its walls in a silvery net, with the light the paving throws back by day (c2017-1, mh-04, bl09).
+- **9 Lamp strings over the court** from the eave to poles at the fence, as in 2025 (mh-01, mh-05, mh-16, bl09).
+- **Checked:** day, night, desktop and phone; console clean.
+
 ## 2026-12-22: pass 3 closed: written descriptions, calm frame times
 - **Written descriptions:** an eyewitness account of 1816, read in the original; a drawing of about 1896; two Persian articles that report the older books
   (NOTES.md "Written descriptions", SOURCES.md; history in README). They describe earlier states: no mirror work in 1816, no minarets in 1896. None describes the

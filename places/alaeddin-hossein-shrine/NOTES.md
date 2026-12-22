@@ -32,6 +32,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | 13 | Distance between the axes | 28.1 m | B | satellite, outline |
 | 14 | Height | 30.0 m to the finial, balcony at 23.1 m | C | court2007, c2015-masjed |
 | 15 | Shaft | 2.64 m across at the foot, 2.48 at the top; 14 yellow lozenges round | C | c2015-minaret |
+| 15a | Muqarnas under the balcony | three rings of round-headed niches, about 14, 14 and 24 round (from the angle between neighbours), gold and white flowers on navy by turns, turquoise ribs | C | c2015-minaret, c2018 |
 | 16 | Balcony | twelve columns, eave 5.1 m across | C | c2015-minaret |
 
 ## Dome
@@ -125,7 +126,9 @@ The observatory (a brick drum with a steel dome) is on no picture that shows whe
 
 ## Court
 The court: pale honey travertine in slabs, polished (bl05). The square: slabs about 0.8-2.4 m long and 0.8-1.2 m deep (D: judged against the people in nd22), no two alike, in buff with muted grey and pink ones, close joints, paler diagonal strips (bl07, nd22, bl08). Two white entrance cabins with a canopy between them (bl07): a low gable, ridge along the way in; the women's door left with a slanting grille and the sign over it, the men's open doorway right; windows behind diagonal bars; printed panels on stands, their wording not legible except in part and changed from photo to photo, so plain bands stand for it (bl07, bl08, nd22). Heights and depths of the roofs are estimates (D).
-Clock tower: the arches are closed by green screens pierced with round openings, about four and a half across an arch (c2017-3); frames of twelve-pointed star tile and of white hexagon tile by turns, edged in yellow brick (c2017-3); the brown room on top has level boards between corner and middle posts and leans outward (nd17, bl07).
+Clock tower: smooth, nearly white render without joints (bl07, nd17, mh-16). The arches are closed by green screens pierced with round openings, about four and a half across an arch (c2017-3). Frames of twelve-pointed star tile and of white hexagon tile by turns, edged in yellow brick, and a turquoise strip under the clock: on the **south face only** (c2017-3, bl07). The north and east faces are plain: the same arches with a thin brick edge, eight rose dentils under the clock (mh-01, mh-16, ap-tower). The west face is on no photo: taken as plain (D); the brown room on top has level boards between corner and middle posts and leans outward (nd17, bl07).
+
+Strings of lamps over the court, in 2025: about twelve lines from the front's eave southward, a bulb every metre or so (mh-01, mh-05, mh-16, bl09; by night bl02, nd15); older photos (bl07, c2017-1) have none; the height and place of their south ends D.
 
 ## Planting
 Young date palms in grey tubs (about 1 m high and 1.4 m across the rim, garlands hanging round them in relief: bl07, bl08; palm crowns about as high as the tub, upright and thin), bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
