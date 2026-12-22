@@ -13,6 +13,10 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Added:** the sixth room, the queen's bedroom, 8.2 x 10.4 m over the office, with its passage from the upper hall's north-west corner door (now open): pale woven
   walls over a white embossed band, three windows in fringed curtains, the embroidered bed under its corona, two blue-green commodes with gilt looking glasses,
   the skirted dressing table, blue-green seats, the red-topped desk, a carpet of 65 m².
+- **Fixed (review notes of 08:50), the opening view:** the great spruce built again with close-set hanging twigs, darker, its crown clear of the stair;
+  tall bare-trunked pines on the bank behind the north corner; the forecourt's asphalt pale and warm; the boots one dark patina; the view tilted
+  up 2.5 degrees, as in the photo, and the phone's view brought onto the paving. At night the floodlight falls off towards the eave, the post lamps and porch
+  lanterns light the ground, walls and branches near them, some windows glow behind their curtains, the flower bed's kerb no longer shines.
 - Three more windows in the north side's upper row, over the reception hall's outer end. The site map shows the three rooms and leads into them.
 - **Reviewed by:** Codex: unavailable. Own check beside white-palace-114, 124, 162, 177 and the stills 278-284 (dining hall); 087, 097, 156, 164, 173 (resting room); 073, 074, 151, 174 (queen's bedroom).
 - **Left:** music room (its place is not known), king's bedroom, baths; the games room, corridor, corner room and basement; the hall's area (294 m² solved, 220 m²

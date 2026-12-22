@@ -250,6 +250,9 @@ vertical shift (the uprights stand straight), 5.5 px rms on 1,400 px. The scene 
 |---|---|---|---|
 | Roads | main road two lanes with a white double line, asphalt, clipped hedges, plane rows both sides | A (seen) | roads-paths-016, 039; trees-021 |
 | River | natural boulders between rubble-stone walls ~3 m high in the south, open earth banks in the north | C | stream-bridges-002; video stills p059tlo 8:30, f050q88 2:02 |
+| Forecourt | asphalt, pale warm grey, nearly the tone of the stone paving beside it (sunlit: ~0.9 of the steps' treads) | C | white-palace-082, 084, 167 |
+| Trees behind the north corner | tall pines with bare trunks for about half their height, dark broken crowns; the exact places are not surveyed | A (seen) | white-palace-082, 167 |
+| Floodlight | the garden front has been floodlit from below, nearly evenly up to the eave; no night photo of the entrance front was found, which windows are lit there is a guess | A / D | white-palace-051; night-004, 005 |
 | Lamps | ornate cast-iron posts by the palaces and main road; tall plain green or turquoise poles on the paths | A (seen) | lamps-furniture-005, 015 |
 | Trees named from close photos | oriental plane (*Platanus orientalis*, the mass), horse chestnut (*Aesculus*), maple (*Acer*), cedar (*Cedrus*), spruce (*Picea*), pine (*Pinus*), cypress, magnolia, firethorn (*Pyracantha*) | A (genus) | trees-003, 004, 021, 023, 030, 036, 039 |
 

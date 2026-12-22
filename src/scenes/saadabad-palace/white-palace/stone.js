@@ -6,6 +6,7 @@
 // At night the floodlights' wash is added from the parts' baked `wash` value (night.js sets the uniforms).
 import { MeshStandardMaterial, DataTexture, RGBAFormat, RepeatWrapping, LinearMipmapLinearFilter, LinearFilter, Color, DoubleSide } from 'three';
 import { noise2, fbm } from '../../../tex.js';
+import { GLOW_LOCAL } from '../grounds/night-lamps.js';
 
 export const meta = {
   id: 'saadabad-palace/white-palace-stone', name: { fa: 'سنگ سفید و دیگر مواد کاخ سفید', en: 'White stone and the palace\'s other materials' },
@@ -47,14 +48,14 @@ vM = uv; vLit = aLit; vLp = transformed;
 #ifdef USE_INSTANCING
 vLp = (instanceMatrix * vec4(transformed, 1.0)).xyz;
 #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + GLOW_LOCAL)
       .replace('#include <color_fragment>', `#include <color_fragment>\n{ vec2 p = vM; vec3 c = diffuseColor.rgb; float n1 = texture2D(uN, p * 0.021).r, n2 = texture2D(uN, p * 0.11).g, n3 = texture2D(uN, p * 0.73).b;\n${body}\ndiffuseColor.rgb = c; }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (extra.rough || ''))
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * faceDirection;
   vec3 gr = sign(det) * (dFdx(bumpH) * r1 + dFdy(bumpH) * r2); normal = normalize(abs(det) * normal - gr * 0.8); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-if (uNight > 0.001) totalEmissiveRadiance += diffuseColor.rgb * uFlood * (vLit.y * washK * uNight);
+if (uNight > 0.001) totalEmissiveRadiance += diffuseColor.rgb * uNight * (uFlood * (vLit.y * washK) + vec3(1.0, 0.74, 0.42) * (0.75 * vLit.x * lampGlow(vLp)));
 ${extra.emis || ''}`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vLit.x;');
   };
@@ -63,7 +64,7 @@ ${extra.emis || ''}`)
 };
 
 // the floodlights stand low before each front: brightest a few metres up, fading to the eave
-const FLOOD = 'washK = (0.22 + 0.78 * exp(-max(vLp.y - 1.0, 0.0) / 8.5)) * (0.82 + 0.36 * texture2D(uN, vec2(p.x * 0.05, 0.3)).r);';
+const FLOOD = 'washK = (0.13 + 0.66 * exp(-max(vLp.y - 1.0, 0.0) / 6.0)) * (0.82 + 0.36 * texture2D(uN, vec2(p.x * 0.05, 0.3)).r);';
 const WHITE = (strength) => `
   vec2 b = blocks(p, vec2(1.32, 0.64), 0.006, 0.0);
   float st = texture2D(uN, vec2(p.x * 0.31, p.y * 0.012)).b, eave = smoothstep(3.2, 0.0, 14.6 - vLp.y), foot = smoothstep(1.4, 0.0, vLp.y + 0.6);
@@ -97,9 +98,9 @@ export function materials() {
   vec3 tread = c * (0.98 + 0.18 * (n2 - 0.5) + 0.16 * (n3 - 0.5)), ris = c * vec3(0.80, 0.775, 0.725) * (0.80 + 0.42 * run) * (0.82 + 0.38 * run2) * (0.95 + 0.10 * b.x);
   c = mix(ris, tread, up); c = mix(c, c * 0.45, b.y * 0.7); bumpH = n3 * 0.003; washK = 0.5;`),
     paving: mk({ color: 0xa9a396, roughness: 0.88 }, `vec2 b = blocks(p, vec2(1.25, 0.78), 0.010, 0.4); c *= 0.86 + 0.18 * b.x + 0.22 * (n1 - 0.5) + 0.2 * (n2 - 0.5) + 0.12 * (n3 - 0.5); c = mix(c, c * 0.5, b.y * 0.8); bumpH = n3 * 0.003 - b.y * 0.004; washK = 0.35;`),
-    asphalt: mk({ color: 0x7b7a76, roughness: 0.95 }, `float g1 = texture2D(uN, p * 2.7).a, g2 = texture2D(uN, p * 1.13).a; c *= 0.88 + 0.55 * (n1 - 0.5) + 0.42 * (n2 - 0.5) + 0.26 * (n3 - 0.5) + 0.42 * (g1 - 0.5) * (0.4 + g2);
+    asphalt: mk({ color: 0xaca69a, roughness: 0.95 }, `float g1 = texture2D(uN, p * 2.7).a, g2 = texture2D(uN, p * 1.13).a; c *= 0.92 + 0.26 * (n1 - 0.5) + 0.24 * (n2 - 0.5) + 0.20 * (n3 - 0.5) + 0.42 * (g1 - 0.5) * (0.4 + g2);
   vec2 q = p + vec2(n2, n3) * 1.4; float cr = abs(texture2D(uN, q * 0.045).g - 0.5), w = max(fwidth(cr), 1e-4); c = mix(c, c * 0.45, (1.0 - smoothstep(0.0025, 0.0025 + w, cr)) * min(1.0, 0.004 / w) * smoothstep(0.45, 0.6, n1));
-  c = mix(c, vec3(0.56, 0.52, 0.44), smoothstep(0.62, 0.8, n1 * 0.6 + n2 * 0.4) * 0.35); bumpH = g1 * 0.003; washK = 0.30;`),
+  c = mix(c, vec3(0.60, 0.545, 0.45), smoothstep(0.58, 0.76, n1 * 0.6 + n2 * 0.4) * 0.35); bumpH = g1 * 0.003; washK = 0.30;`),
     lawn: mk({ color: 0x6d7b42, roughness: 0.98 }, `float g1 = texture2D(uN, p * vec2(3.1, 1.7)).a, g2 = texture2D(uN, p * 0.61).b; c *= 0.72 + 0.5 * (n1 - 0.5) + 0.5 * (n2 - 0.5) + 0.35 * (n3 - 0.5) + 0.5 * g1 * g2 + 0.12;
   c = mix(c, vec3(0.30, 0.245, 0.13), smoothstep(0.62, 0.78, n2 * 0.6 + n1 * 0.4) * 0.6); bumpH = g1 * 0.012; washK = 0.22;`),
     plaster: mk({ color: 0xf0eadd, roughness: 0.88 }, `c *= 0.97 + 0.06 * (n1 - 0.5) + 0.04 * (n2 - 0.5); bumpH = n3 * 0.001; washK = 1.0;`),
@@ -118,8 +119,11 @@ export function materials() {
   // a pane with drawn curtains behind it: grey-white folds in shadow, the sky mirrored more at a slant
   const sky = `{ vec3 V = normalize(vViewPosition); float f = pow(1.0 - clamp(abs(dot(V, normal)), 0.0, 1.0), 3.0); vec3 R = reflect(-V, normal); float up = (viewMatrix[0].y * R.x + viewMatrix[1].y * R.y + viewMatrix[2].y * R.z);
     totalEmissiveRadiance += mix(uSkyC, vec3(dot(uSkyC, vec3(0.33))), 0.55) * (0.035 + 0.42 * f) * smoothstep(-0.25, 0.35, (vec4(R, 0.0) * viewMatrix).y); }`;
+  // after dark a lamp stands behind some of the curtains: which rooms are lit is not known, so few, and dim
+  const WARM = `if (uNight > 0.001) { vec2 cell = floor(vec2(vLp.x * 0.33 + 0.2, (vLp.z - 1.03) / 3.07)); float on = step(0.60, h11(cell + 7.0 * step(5.5, vLp.y))); if (vLp.x > 20.0 && vLp.y > 6.5) on = 1.0;
+    totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.66, 0.34) * (uNight * on * (0.55 + 0.45 * smoothstep(3.0, 0.0, abs(fract(vLp.y / 6.9) * 6.9 - 2.4)))) * 1.7; }`;
   M.glass = mk({ color: 0x7d8288, roughness: 0.25 }, `float w = fwidth(p.x) * 7.0; float f = 0.5 + 0.5 * sin(p.x * 27.0 + 7.0 * texture2D(uN, vec2(p.x * 0.35, p.y * 0.006)).g); f = mix(f, 0.5, clamp(w, 0.0, 1.0));
-  c *= (0.34 + 0.60 * f * f) * (0.75 + 0.3 * n2); c = mix(vec3(0.012, 0.014, 0.018), c, 0.62); washK = 0.0;`, { emis: sky });
+  c *= (0.34 + 0.60 * f * f) * (0.75 + 0.3 * n2); c = mix(vec3(0.012, 0.014, 0.018), c, 0.62); washK = 0.0;`, { emis: sky + WARM });
   M.dark = mk({ color: 0x15181c, roughness: 0.2 }, 'washK = 0.0;', { emis: sky });
   M.wire = mk({ color: 0x4a4c4c, roughness: 0.6 }, `vec2 q = vec2(p.x + p.y * 0.62, p.x - p.y * 0.62) / 0.115; vec2 w = max(fwidth(q), vec2(1e-4)), d = abs(fract(q) - 0.5); vec2 g = (1.0 - smoothstep(vec2(0.055), 0.055 + w, 0.5 - d)) * min(vec2(1.0), 0.11 / w + 0.06); float a = max(g.x, g.y); c = mix(vec3(0.028, 0.03, 0.032), vec3(0.44, 0.43, 0.40), a); washK = 0.3;`);
   // the folding iron grilles before the doors: pairs of flat uprights joined by bands of crossed links (white-palace-168)

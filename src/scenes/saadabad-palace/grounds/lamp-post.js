@@ -2,19 +2,19 @@
 // collar, a tapering shaft with a winding of small gilt leaves, a ring of leaves under a hat, a milk-glass bowl hanging
 // between two arms (white-palace-131, 167; lamps-furniture-001 ff). ~4 m (a child beside one in 131; 166 against the front).
 // Places: 167 and 166 by their solved cameras; the rest along the drive as spaced in the photos.
-import { InstancedMesh, Matrix4, Sprite, SpriteMaterial, AdditiveBlending, Mesh, PlaneGeometry, MeshBasicMaterial } from 'three';
+import { InstancedMesh, Matrix4, Sprite, SpriteMaterial, AdditiveBlending } from 'three';
 import { Soup } from '../white-palace/geo.js';
 import { materials, U } from '../white-palace/stone.js';
 import { placed } from '../white-palace/plan.js';
 import { localLevel } from '../white-palace/levels.js';
 import { softGlow } from '../white-palace/lanterns.js';
+import { LAMPS } from './night-lamps.js';
 
 export const meta = {
   id: 'saadabad-palace/lamp-post', name: { fa: 'چراغ پایه‌دار چدنی', en: 'Cast-iron lamp post' },
   kind: 'prop', place: 'saadabad-palace', made: 'code', size: { w: 0.72, d: 0.72, h: 4.05 },
   sources: ['places/saadabad-palace/refs/white-palace (131, 166, 167)', 'places/saadabad-palace/refs/lamps-furniture'], budget: { tris: 3600 },
 };
-export const LAMPS = [[46.8, 8.6], [46.5, -21], [43, 29], [-2.4, 46.5], [-13.7, 45.6], [15.6, 46]];   // building frame
 export function lampSoups() {
   const I = new Soup(), G = new Soup(), Au = new Soup(), s = 20;
   I.box(-0.27, 0, -0.27, 0.27, 0.12, 0.27, 'y'); I.lathe(0, 0, [[0.24, 0.12], [0.25, 0.2], [0.2, 0.26], [0.235, 0.36], [0.215, 0.5], [0.15, 0.58], [0.11, 0.62], [0.14, 0.66], [0.14, 0.7], [0.105, 0.74], [0.135, 0.85], [0.135, 0.95], [0.1, 1.02], [0.12, 1.06], [0.12, 1.1], [0.082, 1.16], [0.058, 2.78], [0.09, 2.81], [0.09, 2.85], [0.05, 2.88], [0.035, 2.95]], s);
@@ -31,8 +31,5 @@ export function build(ctx) {
   const M = materials(), g = placed('lamp-post'), S = lampSoups(), at = ctx?.standalone ? [[0, 0, 0]] : LAMPS.map(([x, z]) => [x, localLevel(x, z), z]), m = new Matrix4();
   for (const [k, mat] of [['I', M.iron], ['G', M.lamp], ['Au', M.gilt]]) { const q = new InstancedMesh(S[k].geometry(), mat, at.length); at.forEach((p, i) => { m.makeRotationY(i * 0.9 + 1.2); m.setPosition(...p); q.setMatrixAt(i, m); }); q.castShadow = true; q.name = `lamp-${k}`; q.computeBoundingSphere(); g.add(q); }
   const mat = new SpriteMaterial({ map: softGlow(), color: 0xffd9a0, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 }), sp = at.map(([x, y, z]) => { const s = new Sprite(mat); s.position.set(x, y + 3.2, z); s.scale.setScalar(2.0); s.visible = false; g.add(s); return s; });
-  // the pool of light each throws on the paving
-  const pm = new MeshBasicMaterial({ map: softGlow(), color: 0xd8a868, blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }), pg = new PlaneGeometry(13, 13).rotateX(-Math.PI / 2);
-  for (const [x, y, z] of at) { const p = new Mesh(pg, pm); p.position.set(x, y + 0.045, z); p.userData.noCollide = true; p.visible = false; g.add(p); sp.push(p); }
-  g.userData.applyColors = () => { const n = U.uNight.value; mat.opacity = 0.6 * n; pm.opacity = 0.2 * n; for (const s of sp) s.visible = n > 0.02; }; g.userData.solids = [g]; return g;
+  g.userData.applyColors = () => { const n = U.uNight.value; mat.opacity = 0.6 * n; for (const s of sp) s.visible = n > 0.02; }; g.userData.solids = [g]; return g;
 }

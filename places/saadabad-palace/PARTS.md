@@ -8,7 +8,7 @@ the loading scheme are in its `PLAN.md`; sizes and their grades are in `NOTES.md
 - **Drawings**: no measured plan or elevation of the palaces was found; "OSM outline" is only a roof outline.
 - **Tool** is provisional; the orchestrator confirms it before pass 2. MaterialCraft rows need the orchestrator.
 - **State**: – not started; else what stands, and what is still open. White Palace outside and the boots: pass 2; its vestibule, entrance hall and main stair: pass 3; the great waiting hall, small reception hall, office and small waiting hall: pass 4.
-- First plantings in `grounds/`: `spruce.js` (the great spruce of 167), `wood.js` (planes and conifers, density only), `lamp-post.js` (6 posts by the palace), `visitors.js`.
+- First plantings in `grounds/`: `spruce.js` (the great spruce of 167), `pine.js` (the pines on the bank north-east of the palace: 082, 167), `wood.js` (planes and conifers, density only), `night-lamps.js` (where the lamps stand and the light they throw), `lamp-post.js` (6 posts by the palace), `visitors.js`.
 - Rooms no photo shows stay behind closed doors; nothing is invented.
 
 ## 1. White Palace, outside (کاخ سفید، کاخ ملت)

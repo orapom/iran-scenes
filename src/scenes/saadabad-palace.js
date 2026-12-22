@@ -29,12 +29,12 @@ import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, parts
 // the front with its three arched windows, the great stair and the bronze boots by the stair's south cheek wall. The
 // lens is a little wider than the photo's 30°, so the boots stay clear of the edge. Checked again once the front stands
 const EYE = 1.6;
-const CAM_XZ = palaceXZ(54, 19), AIM = { bearing: 329, up: 9.5 };
+const CAM_XZ = palaceXZ(54, 19), AIM = { bearing: 329, up: 12 };
 const from = (x, z) => [x, groundY(x, z) + EYE, z];
 const toward = (p, deg, up) => { const d = dirOf(deg, up); return [p[0] + d[0] * 40, p[1] + d[1] * 40, p[2] + d[2] * 40]; };
 const CAM = { pos: from(...CAM_XZ), look: toward(from(...CAM_XZ), AIM.bearing, AIM.up), fov: 34 };
 // a phone: the same line of sight, a little further back
-const PH = palaceXZ(60, 27), PHONE = { pos: from(...PH), look: toward(from(...PH), 331, AIM.up - 1) };
+const PH = palaceXZ(58, 25), PHONE = { pos: from(...PH), look: toward(from(...PH), 331, AIM.up - 1) };
 // the sun of a spring late morning (bearing 165°, 40° up) where there is no real sky (old pages, the viewer)
 const SUN = new Vector3(...dirOf(165, 40));
 // explore: the start points (PLAN.md#explore-and-fly)
