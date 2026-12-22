@@ -21,6 +21,7 @@ import { makeLights, lightUniforms, patchNight } from './naqsh-e-rostam/light.js
 import { grass, shrubs, rubble, farTrees } from './naqsh-e-rostam/plants.js';
 import { crowd } from './naqsh-e-rostam/crowd.js';
 import { fittings } from './naqsh-e-rostam/fittings.js';
+import { fireAltars } from './naqsh-e-rostam/fire-altars.js';
 import { insides } from './naqsh-e-rostam/inside.js';
 import { precinct } from './naqsh-e-rostam/precinct.js';
 import { CAM as C0, KABA, TOMBS } from './naqsh-e-rostam/site.js';
@@ -51,6 +52,7 @@ function build(ctx) {
   const rockM = rockMaterial(rock, U), rockMesh = (g) => { bakeNight(g, L); const m = new Mesh(g, rockM); m.castShadow = m.receiveShadow = true; scene.add(m); return m; };
   const SOLID = CL.sheets.map(rockMesh); SOLID.push(rockMesh(CL.collars)); mark('bake');
   let hill; { const g = hillMesh(); g.setAttribute('nightL', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3)); const m = new Mesh(g, rockM); m.receiveShadow = true; scene.add(m); hill = m; }
+  const FA = fireAltars(LD.groundY, rockMaterial(rock, U, ['0.7', '0.19']), rockMaterial(dressed, U, ['0.5', '0.21'])); scene.add(FA.group); SOLID.push(FA.solid);
   const gg = groundMesh(LD);
   { const p = gg.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / 2.6; uv[i * 2 + 1] = p.getZ(i) / 2.6; } gg.setAttribute('uv', new Float32BufferAttribute(uv, 2)); }
   const groundM = new MeshStandardMaterial({ vertexColors: true, roughness: 0.96, metalness: 0, map: gravel.map, normalMap: gravel.normalMap });
@@ -72,7 +74,7 @@ function build(ctx) {
 
   const TB = tombs(era, dressed, U, patch); scene.add(TB.group); SOLID.push(TB.group); mark('tombs');
   if (today) { const RL = reliefs(dressed, patch); scene.add(RL.group); SOLID.push(RL.group); } mark('reliefs');
-  const KB = kaba(era, LD.groundY, dressed, patch), FLOOR = [ground, hill, KB]; scene.add(KB); if (today) { const p = pit(LD.groundY, patch); scene.add(p); FLOOR.push(p); } mark('kaba');
+  const KB = kaba(era, LD.groundY, dressed, patch), FLOOR = [ground, hill, KB, FA.floor]; scene.add(KB); if (today) { const p = pit(LD.groundY, patch); scene.add(p); FLOOR.push(p); } mark('kaba');
   const GR = grass(LD.groundY); scene.add(GR.mesh);
   scene.add(rubble(LD.groundY, patch), shrubs(LD.groundY), farTrees(LD.groundY, patch));
   const PP = crowd(era, LD.groundY, CAM.pos, ctx.STILL); scene.add(PP.group);
@@ -82,7 +84,9 @@ function build(ctx) {
   mark('life');
 
   // bake the night floods into every static lit mesh that asked for it
-  if (today) { scene.updateMatrixWorld(true); scene.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material && o.material.userData && o.material.userData.bakeNight) { if (o.geometry.userData.baked) o.geometry = o.geometry.clone(); bakeNight(o.geometry, L, o.matrixWorld, o.material.userData.foot); o.geometry.userData.baked = true; } }); }
+  const bake = (root) => { if (!today) return; root.updateMatrixWorld(true); root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material && o.material.userData && o.material.userData.bakeNight) { if (o.geometry.userData.baked) o.geometry = o.geometry.clone(); bakeNight(o.geometry, L, o.matrixWorld, o.material.userData.foot); o.geometry.userData.baked = true; } }); };
+  scene.updateMatrixWorld(true); bake(scene);
+  const later = KB.userData.later, rest = () => { const f = later.shift(); if (!f) return false; bake(f()); renderer.shadowMap.needsUpdate = true; return true; };
   mark('bake2');
   // sunlight with shadows, drawn once, fitted round the cliff and the plaza
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
@@ -107,11 +111,11 @@ function build(ctx) {
     flock: { yMin: 50, yMax: 85, zMin: 10, zMax: 80 },
     // walk the whole site, climb the bank and the hill, go down to the tower, into the tombs; fly to 150 m
     explore: {
-      bounds: [[-262, -8], [-262, 205], [262, 205], [262, -150], [120, -230], [-262, -230]], cell: 0.14, levelId: 'g', levels: IN.levels,
-      ground: () => { walking = true; IN.all(); return FLOOR; }, solids: () => SOLID, fly: { maxY: 150, up: 14 }, debug: /[?&]debug=1/.test(location.search),
+      bounds: [[-285, -100], [-285, 205], [262, 205], [262, -150], [120, -230], [-285, -230]], cell: 0.14, levelId: 'g', levels: IN.levels,
+      ground: () => { walking = true; while (rest()); IN.all(); return FLOOR; }, solids: () => SOLID, fly: { maxY: 150, up: 14 }, debug: /[?&]debug=1/.test(location.search),
     },
     update(t, dt, camera) {
-      if (++frames > 4) IN.step();
+      if (++frames > 4 && !rest()) IN.step();
       const nr = walking ? 0.12 : 0.5; if (camera.near !== nr) { camera.near = nr; camera.updateProjectionMatrix(); }
       GR.uniforms.uTime.value = t; PP.update(t, dt, camera); if (PR) PR.update(t);
       if (window.__nr) window.__nr.camera = camera;

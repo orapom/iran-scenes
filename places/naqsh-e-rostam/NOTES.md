@@ -80,7 +80,15 @@ All from the excavation report (Persepolis III, text and plates 37-39, 47, 54, 6
 - **Ka'ba chamber:** 3.72 x 3.74 x 5.54 high, door 0.87 x 1.75, walls 1.54 to 1.62 thick, smoke-blackened.
 - **Estimates of ours:** the door wall's thickness (1.1), the vault spacing (4.9 and 3.5), the block courses in the chamber.
 
+## Fire altars
+From the excavation report (Persepolis III, chapter on the site and its monuments, fig. 3 A): at the foot of the west slope
+of the hill, in a north-south line about 0.80 m apart on a levelled ledge with three steps at its south end. South altar 1.70 x
+1.50, about 1.75 high; north altar 1.35 x 1.30, about 1.55 high. Corner three-quarter columns on square blocks, arches between
+them, a cornice of two bands, five merlons a side, a basin about 0.40 square and 0.15 deep. Age in doubt, so they
+stand in both eras. The outcrop's outline and the exact spot are our estimate.
+
 ## Site map
 Origin 29.989018 N, 52.874333 E, the scene's -z at 342 degrees. The foot of the cliff, tombs, reliefs and the Ka'ba use the
 scene's own fitted plan (see Plan). From OpenStreetMap: fence, road, parking, ticket building, cistern. The fire
-altars' spot is approximate (about 150 m north-north-west of the cliff's west end, from the report's air view).
+altars' spot is approximate. The Sasanian wall's line is read off the report's air map (fig. 4): 4.26 pixels a metre on our
+copy, turned 2.6 degrees, set on the Ka'ba.

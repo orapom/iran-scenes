@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 8, the two fire altars
+- **Changed:** the pair of rock-cut altars on their ledge at the hill's west foot, with steps you can climb; the cliff's west
+  end now sinks into the slope and the ground runs on past it; the old wall's line added to the site map (unbuilt); the
+  Ka'ba's two hidden faces are made after the scene has opened, for a shorter start.
+- **Reviewed by:** Codex: unavailable (usage limit); the next pass must try again. Own check against `web_Persepolis-Naqsh-e-Rostam-Sassanian-fire-altars-tb0506181674` and the report.
+- **Left:** see "Known gaps" in README.md. Next: the cistern, the Sasanian wall, the Elamite relief, finer reliefs.
+
 ## 2026-12-22: pass 7, walkable, with the insides of the tombs and the Ka'ba
 - **Changed:** explore mode over the whole site (plaza, banks, hill, west crag, down the new stair into the pit); the four
   tombs' vestibules, vaults, cists and lids and the Ka'ba's chamber from the report's measurements, lit from the door by

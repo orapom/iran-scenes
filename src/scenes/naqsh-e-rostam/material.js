@@ -40,7 +40,7 @@ export function rockMaterial(rock, U, scale = ['0.26', '0.047']) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         reflectedLight.directDiffuse += diffuseColor.rgb * vNL * uNight;`);
   };
-  m.customProgramCacheKey = () => 'nr-rock-baked';
+  m.customProgramCacheKey = () => 'nr-rock-baked' + scale;
   return m;
 }
 // the same rock from inside a room cut in it: no sun or sky, only the light baked per vertex into `inL` (carve.js), the

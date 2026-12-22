@@ -7,6 +7,7 @@ import { TOMBS, PANELS, KABA } from './site.js';
 import { PLAN, inTomb } from './tomb-interior.js';
 import { placeCuts } from './rock.js';
 import { PAVE } from './ground.js';
+import { ALTARS } from './fire-altars.js';
 import { ZB } from './tomb.js';
 
 placeCuts();
@@ -32,7 +33,8 @@ const tombs = TOMBS.flatMap((T) => {
   ];
 });
 const k = KABA, hs = k.side / 2, py = -k.pit.depth;
-const LL = 'latlon';
+const LL = 'latlon', ALT = at(ALTARS.s + 1.5, ALTARS.n + 5.2), ALTAR_POLY = strip(ALTARS.s - 3, ALTARS.s + 3, ALTARS.n + 1.5, ALTARS.n - 2, 6);
+const WALL = [[-87.3, 80.1], [-65.4, 70.9], [-53.4, 76.2], [-45.3, 72.3], [-26.2, 79.7], [-12.2, 76.7], [6.8, 81.7], [11.4, 79.2], [34.9, 80.5], [67.0, 87.2], [71.4, 81.1], [97.3, 82.3], [100.0, 89.2], [108.0, 85.4], [134.0, 88.9], [139.6, 81.6], [137.2, 55.8], [148.8, 53.0]];   // the old wall's line from the report's air map (fig. 4)
 export const sitemap = {
   meta: { id: 'naqsh-e-rostam/sitemap', name: { fa: 'نقشهٔ محوطه', en: 'Site map' }, kind: 'sitemap', place: 'naqsh-e-rostam', made: 'code', sources: ['NOTES.md#site-map'] },
   origin: { lat: 29.989018, lon: 52.874333, alt: 1625 }, north: 342, miniSpan: 150, startFloor: 'g',
@@ -54,8 +56,9 @@ export const sitemap = {
     { id: 'kaba-chamber', name: { fa: 'اتاق درون برج', en: 'Chamber' }, kind: 'room', floor: 'kaba', built: true, part: 'naqsh-e-rostam/kaba-chamber', poly: rect(k.x - 1.86, k.z - 1.87, k.x + 1.86, k.z + 1.87), goto: { pos: [k.x + 0.5, py + 6.02, k.z + 0.9], yaw: 0.2, pitch: 0.05, level: 'kaba' } },
     // not built yet
     { id: 'cistern', name: { fa: 'آب‌انبار سنگی', en: 'Rock-cut cistern' }, kind: 'water', floor: 'g', built: false, coords: LL, poly: [[29.98856, 52.8732122], [29.9885469, 52.8732151], [29.988554, 52.8732571], [29.9885671, 52.8732542]] },
-    { id: 'fire-altars', name: { fa: 'دو آتشدان سنگی', en: 'The two fire altars' }, kind: 'building', floor: 'g', built: false, poly: rect(-262, -108, -256, -103) },
+    { id: 'fire-altars', name: { fa: 'دو آتشدان سنگی', en: 'The two fire altars' }, kind: 'building', floor: 'g', built: true, part: 'naqsh-e-rostam/fire-altars', poly: ALTAR_POLY, goto: { pos: [ALT.x, null, ALT.z], yaw: ALT.r + 0.35, pitch: 0.02 } },
     { id: 'elamite', name: { fa: 'نگارهٔ ایلامی', en: 'Elamite relief' }, kind: 'wall', floor: 'g', built: false, nolabel: true, poly: strip(-203, -196, 4.6, 3.4, 4) },
+    { id: 'sasanian-wall', name: { fa: 'باروی ساسانی', en: 'Sasanian wall' }, kind: 'wall', floor: 'g', built: false, poly: WALL.concat(WALL.slice().reverse().map(([x, z]) => [x + 0.3, z + 2.4])) },
     { id: 'tickets', name: { fa: 'ساختمان بلیت', en: 'Ticket building' }, kind: 'building', floor: 'g', built: false, coords: LL, poly: [[29.9877982, 52.8752511], [29.9877246, 52.8752822], [29.9877738, 52.8754422], [29.9878474, 52.8754111]] },
     { id: 'parking', name: { fa: 'پارکینگ', en: 'Car park' }, kind: 'area', floor: 'g', built: false, coords: LL, poly: [[29.9867731, 52.8761724], [29.9876679, 52.8756793], [29.9872504, 52.8742182]] },
   ],

@@ -56,7 +56,7 @@ const G = {
 export function groundMesh(GR) {
   const { era, groundY } = GR, today = era === 'today', w = K.pit.w / 2, d = K.pit.d / 2;
   const add = (a, ...v) => [...new Set([...a, ...v])].sort((p, q) => p - q);
-  const xs = add(axis(-760, 900, -214, 212, 2.3, 15), K.x - w - 0.02, K.x - w, K.x + w, K.x + w + 0.02, PAVE.x0, PAVE.x0 - 0.05, PAVE.x1, PAVE.x1 + 0.05), zs = add(axis(-620, 900, -34, 204, 2.3, 16), K.z - d - 0.02, K.z - d, K.z + d, K.z + d + 0.02, PAVE.z0, PAVE.z0 - 0.05, PAVE.z1, PAVE.z1 + 0.05);
+  const xs = add(axis(-760, 900, -292, 212, 2.3, 15), K.x - w - 0.02, K.x - w, K.x + w, K.x + w + 0.02, PAVE.x0, PAVE.x0 - 0.05, PAVE.x1, PAVE.x1 + 0.05), zs = add(axis(-620, 900, -34, 204, 2.3, 16), K.z - d - 0.02, K.z - d, K.z + d, K.z + d + 0.02, PAVE.z0, PAVE.z0 - 0.05, PAVE.z1, PAVE.z1 + 0.05);
   const HIDE = -99;
   return gridGeo(xs, zs, (x, z) => {
     const p = near(x, z); if (p.d < -10) return [x, HIDE, z, 0, 0, 0];

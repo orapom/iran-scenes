@@ -45,7 +45,7 @@ export function ridge(s) {   // the crest in knobs and blocks 3-7 m wide
   const q = Math.round(s * 16); let h = TOP.get(q); if (h !== undefined) return h;
   const u = s / 5.8 + fbm(nC, s * 0.05, 1.3, 2) * 2, k = Math.floor(u), f = u - k, b = sm(0.78, 1, f), big = Math.min(1, crest(s) / 30);
   let notch = 0; for (const j of J) { const d = Math.abs(s - jx(j, 42)), w = j[4] * 1.15; if (d < w) notch = Math.max(notch, Math.sqrt(1 - d / w) * Math.min(6, j[3] * 0.8)); }
-  h = crest(s) + (lerp(hash(k, 1, 5), hash(k + 1, 1, 5), b) * 3.4 + Math.sqrt(Math.max(0, 1 - Math.pow(2 * f - 1, 4))) * 1.3 + (fbm(nD, s * 0.6, 1.7, 3) - 0.5) * 1.8 + (hash(Math.floor(s / 1.9), 9, 2) > 0.36 ? 0.8 : 0) - notch) * big;
+  h = crest(s) + (lerp(hash(k, 1, 5), hash(k + 1, 1, 5), b) * 3.4 + Math.sqrt(Math.max(0, 1 - Math.pow(2 * f - 1, 4))) * 1.3 + (fbm(nD, s * 0.6, 1.7, 3) - 0.5) * 1.8 + (hash(Math.floor(s / 1.9), 9, 2) > 0.36 ? 0.8 : 0) - notch) * big; h = lerp(0.7, h, sm(-328, -304, s));   // the west end sinks into the slope
   TOP.set(q, h); return h;
 }
 

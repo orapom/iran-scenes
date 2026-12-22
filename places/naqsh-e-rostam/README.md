@@ -40,6 +40,7 @@ camera steps right and in and frames Artaxerxes I and Darius I with the reliefs 
 | Inside the tombs | `tomb-interior.js` (tools: `carve.js`) | porch floor, way in, vestibule, vaults, cists and lids of all four; light worked out once from the door |
 | Inside the Ka'ba | `kaba-chamber.js` | the one chamber, course by course |
 | Building the insides late, explore's floors | `inside.js` | one room per frame after the opening; shown from the first step into explore mode |
+| The two fire altars | `fire-altars.js` | both altars on their outcrop at the west foot of the hill |
 | Rock, outside and inside | `material.js` | limestone in world space; pick-marked rock for the rooms |
 | Site map | `sitemap.js` | the whole place, floor by floor, with what is not built yet |
 | night lights | `light.js` | floods out in the plaza, baked per vertex; torches and a fire in 400 BC |
@@ -79,8 +80,8 @@ gate towers only.
 ## Known gaps
 - No inscriptions carved as text (Darius I's DNa and DNb, Shapur I's and Kartir's on the Ka'ba); plain bands stand in.
 - Reliefs and the tombs' upper scenes are simplified figures; the Elamite relief under Bahram II's is missing.
-- The Sasanian enclosure wall and its semicircular towers, the rock-cut cistern, the two fire altars and the ticket
-  building are not built.
+- The Sasanian enclosure wall and its semicircular towers, the rock-cut cistern, the car park and the ticket
+  building are not built (all on the site map).
 - Inside: the slight skew of the vestibules of Artaxerxes I and Darius II, the rough unfinished north-east end of Darius
   I's vestibule and the drainage channels are left out or only hinted; how today's lids lie is approximate.
 - The cliff is a height field along its foot, so there are no true overhangs.
@@ -89,6 +90,10 @@ gate towers only.
 ## Frame time
 Not yet measured on an idle machine. Best of 6 frames at 2560×1600 on 2026-12-22 while other work loaded it heavily: today day
 7.9 ms, today night 8.5 ms, complete day 7.2 ms, complete night 7.2 ms; phone about 4.7 ms. About 1.08 M triangles. Budget 6 ms.
+
+After passes 7 and 8 the best of 6 was 7.8 ms (today, day) with other work running; later readings (13 to 27 ms, machine load above
+100) say nothing about the scene. Rooms are not drawn from the set view. Building the scene takes about 2.1 s on the loaded
+machine, over the 1.5 s aim. Measure both again on an idle machine.
 
 ## History of the place
 Naqsh-e Rostam lies on the southern face of Hosein Kuh, north of Marvdasht, about 6 km north-west of Persepolis

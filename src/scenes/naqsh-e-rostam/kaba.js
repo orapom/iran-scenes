@@ -130,9 +130,11 @@ export function kaba(era, groundY, dressed, patch) {
   const kinds = [['south', 0], ['east', Math.PI / 2], ['north', Math.PI], ['west', -Math.PI / 2]];
   const stone = patch(new MeshStandardMaterial({ map: dressed.map, normalMap: dressed.normalMap, color: 0xe6dccb, roughness: 0.9 }), 'kbase');
   const tower = new Group(); tower.position.y = K.base; grp.add(tower);
-  kinds.forEach(([kind, a], n) => {
+  grp.userData.later = [];   // the two faces away from the set view, made after the scene has opened
+  kinds.forEach(([kind, a], n) => { const make = () => {
     const F = face(kind, era, 4100 + n * 17), m = faceMesh(F, patch, today && kind === 'north');
-    m.rotation.y = a; m.position.set(Math.sin(a) * HS, 0, Math.cos(a) * HS); m.castShadow = m.receiveShadow = true; tower.add(m);
+    m.rotation.y = a; m.position.set(Math.sin(a) * HS, 0, Math.cos(a) * HS); m.castShadow = m.receiveShadow = true; tower.add(m); return m; };
+    if (n < 2) make(); else grp.userData.later.push(make);
   });
   // the roof: four great slabs in a low pyramid
   const roof = new Mesh(new CylinderGeometry(0.01, (S + 0.5) * Math.SQRT1_2, 0.25, 4, 1), stone); roof.rotation.y = Math.PI / 4; roof.position.y = H + 0.125; tower.add(roof);
@@ -161,4 +163,4 @@ export function kaba(era, groundY, dressed, patch) {
   }
   return grp;
 }
-export const build = (ctx = {}) => { const g = new Group(), t = kaba(ctx.era || 'today', () => 0, dressedDetail(512), (m) => m); t.position.set(0, 0, 0); g.add(t); return g; };
+export const build = (ctx = {}) => { const g = new Group(), t = kaba(ctx.era || 'today', () => 0, dressedDetail(512), (m) => m); t.position.set(0, 0, 0); for (const f of t.userData.later) f(); g.add(t); return g; };
