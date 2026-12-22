@@ -5,6 +5,15 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: rounder relief figures that take the light in the shade
+- **Changed:** the standing figures of the Tachara, Hadish, Hundred Columns, Tripylon and Treasury swell from their outline inward
+  instead of lying on the wall as flat plates; and carved work in the shade is lit from the open sky above and to one side, so
+  folds, beards and beasts can be read there. The beasts' own form and the Apadana's reliefs are as they were.
+- **Reviewed by:** the orchestrator, before and after: Tripylon, Hadish and Treasury by day; the Tachara, the Hundred Columns, the
+  complete Tripylon and Hadish and the Tripylon by night looked at after (no console errors). Codex: unavailable (usage limit).
+- **Left:** the figures' drawing itself (robes' folds, nobles turning to each other), the Hadish's and Tripylon's beasts, frame
+  time on a quiet machine, the rest of fix pass 2 and the rock tombs.
+
 ## 2026-12-22: the reliefs near the visitor come first
 - **Changed:** the carved figures of six buildings are worked out in the background by shared workers, in the order asked for, the
   Apadana's always first. Now the building nearest the visitor goes first, looked at again before each job. At the Tripylon, on a

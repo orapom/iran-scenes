@@ -101,7 +101,13 @@ export function taLight(m, { roof = false } = {}) {
         reflectedLight.directDiffuse *= sh; reflectedLight.directSpecular *= sh;
         reflectedLight.indirectDiffuse *= sk; reflectedLight.indirectSpecular *= sk;
         // the sunlit ground's and walls' bounce on faces turned from the sun, by day; the moonlit sky by night
-        reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(0.17, 0.15, 0.125) * (0.7 + 0.3 * (1.0 - abs(taN.y))), vec3(0.03, 0.036, 0.05), clamp(taNight, 0.0, 1.0)) * sk * (sk != 1.0 ? 2.1 : 1.0); }`)
+        reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(0.17, 0.15, 0.125) * (0.7 + 0.3 * (1.0 - abs(taN.y))), vec3(0.03, 0.036, 0.05), clamp(taNight, 0.0, 1.0)) * sk * (sk != 1.0 ? 2.1 : 1.0);
+        #ifdef RELIEF
+          // carved work in the shade: the open sky lies above and to one side, so a rounded body still turns from light to dark
+          { vec3 nW = normalize((vec4(normal, 0.0) * viewMatrix).xyz) - taN; float fm = dot(nW, normalize(vec3(0.0, 0.75, 0.0) + normalize(vT) * 0.65));
+            reflectedLight.indirectDiffuse *= clamp(1.0 + 1.5 * fm, 0.5, 1.4); }
+        #endif
+      }`)
       // the lamps and fires last, after the shared materials' night cooling
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
       if (taNight > 0.001) reflectedLight.directDiffuse += material.diffuseColor * taLamps(vWp, normalize((vec4(normal, 0.0) * viewMatrix).xyz)) * taNight;`);

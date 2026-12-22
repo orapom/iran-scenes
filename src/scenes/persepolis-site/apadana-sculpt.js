@@ -131,7 +131,22 @@ function workerMain(headLib) {
         out[j * nx + i] = a;
       }
     }
+    if (job.full && ny > nx * 1.4) fuller(out, nx, ny, st);   // standing figures only: a beast's body would swell over the face laid on it
     return out;
+  }
+  // a body's fullness: the whole silhouette swells from its outline inward (a quarter round over R, then level), so a figure
+  // turns to the light as a carved body does and does not lie on the wall as a cut-out plate. The carved strokes ride on it.
+  function fuller(h, nx, ny, st) {
+    const n = nx * ny, d = new Float32Array(n), far = 1e6, D = Math.SQRT2;
+    for (let i = 0; i < n; i++) { const x = i % nx; d[i] = h[i] > 0 && x && x < nx - 1 && i >= nx && i < n - nx ? far : 0; }
+    for (let i = nx + 1; i < n - nx; i++) if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - nx] + 1, d[i - nx - 1] + D, d[i - nx + 1] + D);
+    for (let i = n - nx - 2; i > nx; i--) if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + nx] + 1, d[i + nx + 1] + D, d[i + nx - 1] + D);
+    const R = 0.11 * Math.min(nx, ny), amp = Math.min(0.03, R * st * 0.2), k = Math.max(1, Math.round(R * 0.16)), t = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const q = 1 - Math.min(1, d[i] / R); d[i] = d[i] ? amp * Math.sqrt(1 - q * q) : 0; }
+    // the ridge along the middle of a limb smoothed away
+    const box = (a, b, step, len, rows, rs) => { for (let j = 0; j < rows; j++) { let sum = 0; const o = j * rs; for (let i = -k; i < len; i++) { if (i + k < len) sum += a[o + (i + k) * step]; if (i - k - 1 >= 0) sum -= a[o + (i - k - 1) * step]; if (i >= 0) b[o + i * step] = sum / (2 * k + 1); } } };
+    for (let m = 0; m < 2; m++) { box(d, t, 1, nx, ny, nx); box(t, d, nx, ny, nx, 1); }
+    for (let i = 0; i < n; i++) if (h[i] > 0) h[i] += d[i];
   }
   function mesh(job) {
     // strokes finer than the cells would alias into dashes: those come from the atlas in the shader instead
@@ -293,7 +308,7 @@ function run(job, pri, cancelled, set) {
 // solids -> height map over the figure's box at st metres a texel: { h (Float32, metres), nx, ny, o: [x0, y0] }
 export function sculptHeight(sol, st, set) {
   const [x0, y0, x1, y1] = sol.box, nx = Math.ceil((x1 - x0) / st), ny = Math.ceil((y1 - y0) / st);
-  return run({ kind: 'height', L: sol.L, S: sol.S, F: [], o: [x0, y0], st, nx, ny }, 0, null, set).then((d) => ({ h: d.h, nx, ny, o: [x0, y0], st, ms: d.ms }));
+  return run({ kind: 'height', L: sol.L, S: sol.S, F: [], o: [x0, y0], st, nx, ny, full: set !== 'apadana' }, 0, null, set).then((d) => ({ h: d.h, nx, ny, o: [x0, y0], st, ms: d.ms }));
 }
 // strokes this wide and wider are cut in the mesh, finer ones go to the detail map
 export const CUT = 0.003;
