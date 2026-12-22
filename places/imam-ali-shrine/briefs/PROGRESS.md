@@ -69,3 +69,17 @@ P3 complete
 16:45 round two PUBLISHED 11940be, seen on the live page; round three running until 16:51: builders p (minarets' gold), q (zarih rails, riwaq doorway)
 16:57 round three PUBLISHED 8407f7c (live inside 5773dad) and seen on the live page. STOPPED: no runner, server or schedule is on. Next: the 'Left' lists of the sixth and seventh short passes in CHANGELOG.md, Codex points of 2026-12-22-short6-codex.md, then pass 4 from new before frames when the owner says so (command in the 13:21 line; use a free port). Tools of this hour: .work/imam-ali-shrine/short/hour/run.sh <job> <minutes>, check.sh <round>.
 16:58 20 more minutes until 17:24 (passed on by the orchestrator): round four, builders r (courtyard bays), s (tomb chamber), t (clock tower, minarets)
+17:16 round four PUBLISHED 7c8091d (live inside cfd9524), tomb chamber seen on the live page. GPU median, load 10: set 4.53, iwan 4.47, tomb chamber 4.30 ms (line added to CHANGELOG.md after the publish: goes out with the next one). STOPPED: no runner, server or schedule is on. Next: the 'Left' list of the eighth short pass in CHANGELOG.md, then pass 4 (Codex and Fable reviews first) when the owner says so.
+19:03 CONTINUED (owner, 18:57, no deadline): passes 4 to 7 with Opus 5.6 reviews, Codex only when it answers at once; builds on origin/main in wt/
+19:09 P4 Codex: unavailable
+19:09 P4 reviews: codex  | opus **SCORE: realism 5/10, accuracy 6.5/10**
+19:10 P4 started: review read (opus only), order: gold, tomb chamber, zarih, riwaq, block, night, clock, tents, visitors, roofs
+19:10 P4 port 8391 was taken by another session (its server left alone): the scene's scripts and server now use 8397
+19:14 P4 inscriptions read: tomb chamber bands E 76:1-, N 76:15-31, W 24:35-37 (d08, d11, d13), ring 78:8- (d09); S wall unread, stays plain
+19:35 P4 written: gold, eaves, hood, tomb verses, mirror stars and ribs, zarih, riwaq ribs, clock tower +2.2 m, umbrellas, block corners and bays, roofs, city, night glints, carpets, crowd; checking views
+20:00 P4 views day, night, desktop, phone looked at; now walk, GPU, records
+20:13 P4 checks: 30 waypoints ok, no script errors, check-places 0 failures; GPU least at load 60-85: set 4.9, iwan 4.6, tomb chamber 5.2, riwaq 5.6 ms; start-up still over budget
+20:13 P4 not committed; to publish: src/lib/shrine/ (naskh.js, README.md) before or with the scene; src/scenes/imam-ali-shrine.js, src/scenes/imam-ali-shrine/ (new: verse-bands.js, tomb-texts.js, mirror-ribs.js), places/imam-ali-shrine/
+P4 complete
+20:38 P4 MERGED: src/lib/shrine/naskh.js was edited from 4d0be01; newer live changes kept. Your own copy is still the old one: take the live file before you go on.
+20:38 P4 finished

@@ -69,10 +69,10 @@ function cap(last, y0, y1, P, C) {
 // upright ribs standing on the middle of the lip and running up the dark hollow, a flat star of soffit under the lips' meeting.
 // The middle of a cell stands over the meeting of two cells below. Where two plan lines run together the wall is plain.
 function niches(lines, ys, counts) {
-  const P = [], C = [], SEG = 8, LIP = 0.17, OUT = 0.06, tri = (a, b, c) => { for (const q of [a, b, c]) { P.push(q[0], q[1], q[2]); C.push(q[3], q[3], q[3]); } }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+  const P = [], C = [], SEG = 8, LIP = 0.19, OUT = 0.06, tri = (a, b, c) => { for (const q of [a, b, c]) { P.push(q[0], q[1], q[2]); C.push(q[3], q[3], q[3]); } }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
   // the back wall between the two wings of tiers (a13): flat courses that step up and narrow as the tiers close in, each with a ledge at
   // its foot and thin raised lines that meet in low points. Half widths by course, metres.
-  const FLAT = [3.2, 2.8, 2.1, 1.5, 0.6];
+  const FLAT = [3.75, 3.05, 2.4, 1.75, 1.1, 0.45];
   for (let k = 0; k < counts.length; k++) {
     const row = (i) => {
       const w = (t, o, y, c) => { const [x, z] = lines[k](t); return [x, y, z + o, c]; }, T = (x) => (i + x) / n, Y = (h) => y0 + (y1 - y0) * h, E = [0, 0.05, 0.12, 0.25, 0.5, 0.75, 0.88, 0.95, 1], A = [0.5, 0.56, 0.64, 0.76, 0.94, 0.76, 0.64, 0.56, 0.5], N2 = E.length - 1;
@@ -99,6 +99,8 @@ function niches(lines, ys, counts) {
         prev = s;
       }
       if (at(0, 0, 0, y0, 1)[4] < 1) continue;   // no ribs on the plain wall
+      // where the lips of two cells meet, a small flat star of soffit ties them to the ribs of the cell above: so the rims read as one net (a13)
+      for (const e of i === n - 1 ? [-1, 1] : [-1]) { const o = at(e, 1, 0.02, y0 - 0.012, 1), p = (j) => { const a = j * Math.PI / 8, r = j % 2 ? 0.1 : 0.165; return [o[0] + Math.cos(a) * r, o[1], Math.min(-0.02, o[2] + Math.sin(a) * r), 0.5 + 0.3 * (j % 4 < 2)]; }; for (let j = 0; j < 16; j++) tri([o[0], o[1] + 0.03, o[2], 0.3], p(j), p(j + 1)); }
       for (const r of [-1, 1]) {   // the pair of ribs: a square foot on the lip, then a thin blade up the hollow, leaning apart
         const col = [[y0 - 0.02, 0.085, 0.13, 0], [yl + 0.03, 0.085, 0.13, 0], [yl + 0.03, 0.085, 0.07, 0.05], [yl + (y1 - yl) * 0.45, 0.11, 0.06, 0.45], [yl + (y1 - yl) * 0.85, 0.2, 0.05, 0.85]].map(([y, c, d, h], m) => { const w = m < 2 ? 0.065 : 0.03, u = hol(0, h), k2 = m < 2 ? 1 : 0.62 - 0.4 * h; return [at(r * c - w, u, -0.02, y, k2 * 0.4), at(r * c - w, u, d, y, k2), at(r * c + w, u, d, y, k2), at(r * c + w, u, -0.02, y, k2 * 0.4)]; });
         for (let m = 0; m < 4; m++) for (let f = 0; f < 3; f++) quad(col[m][f], col[m][f + 1], col[m + 1][f + 1], col[m + 1][f]);

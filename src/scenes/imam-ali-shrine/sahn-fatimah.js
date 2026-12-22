@@ -20,6 +20,7 @@ export const meta = {
   budget: { tris: 60000 },
 };
 
+const bayPick = (b) => ({ front: b.front, niche: b.niche, panel: b.panel, panelLow: b.panelLow });
 export function build(ctx) {
   const { M } = shared(ctx), root = new Group(), acc = {}; root.name = 'sahn-fatimah'; const F = SF, at = (x, y, z, ry) => new Matrix4().makeRotationY(ry).setPosition(x, y, z), put = (k, g, m) => (acc[k] ||= []).push(m ? g.applyMatrix4(m) : g);
   // the front toward the old shrine's west (facing west, c03) and its back toward the shrine (facing east)
@@ -37,6 +38,9 @@ export function build(ctx) {
     put('rail', boxGeometry(F.x0, F.front - 4, F.terrace + 0.95, F.terrace + 1.05, s * (F.pool + 0.2) - 0.05, s * (F.pool + 0.2) + 0.05)); for (let x = F.x0; x < F.front - 4; x += 2.7) put('rail', boxGeometry(x - 0.05, x + 0.05, F.terrace, F.terrace + 1, s * (F.pool + 0.2) - 0.05, s * (F.pool + 0.2) + 0.05));
   }
   put('floor', boxGeometry(F.x0, F.front, F.floor - 0.1, F.floor + 0.05, -F.pool - 4, F.pool + 4)); for (let i = 0; i < 4; i++) put('stone', boxGeometry(F.front - 6 + i * 0.5, F.front, F.floor + i * 0.12, F.floor + 0.17 + i * 0.12, -F.pool, F.pool)); put('roof', boxGeometry(F.front - 0.0, F.front + 0.6, 0, F.top, -F.z, F.z));
+  // the wing that crosses the court and parts it in two, two storeys of arches on either face (b08; its place and depth are read off that
+  // slanting view only: grade C)
+  { const xa = -206, xb = -196, w = 2 * F.court / 13; for (let i = 0; i < 13; i++) for (const [x, ry] of [[xb, Math.PI / 2], [xa, -Math.PI / 2]]) gather(acc, bayPick(bayGeometries(w, 'blind', 3)), at(x, F.terrace - 6, -F.court + (i + 0.5) * w, ry)); put('roof', boxGeometry(xa, xb, F.terrace + 6, F.terrace + 6.35, -F.court, F.court)); }
   const out = meshesOf(acc, { front: M.fatimah, niche: M.niche, panel: M.panelLow, panelLow: M.panelLow, gate: M.portal, wood: M.wood, stone: M.stone, roof: M.roof, dark: M.darkStone, rail: M.darkStone, floor: M.marble, outer: M.outer, band: M.fatimah }, { name: 'fatimah', shadow: [] }); root.add(...Object.values(out));
   // the pool (c02): a lobed basin of stone with dark water
   { const x = -122, P = shamsaPts(0, 0, 5.2, 4.2, 4, 0.2), rim = new Mesh(faceGeometry([...P].reverse(), [P.map(([a, b]) => [a * 0.88, b * 0.88])], 0).rotateX(-Math.PI / 2).translate(x, F.floor + 0.32, 0), M.stone), water = new Mesh(faceGeometry([...P].reverse(), [], 0).rotateX(-Math.PI / 2).translate(x, F.floor + 0.12, 0), new MeshStandardMaterial({ color: '#23343a', roughness: 0.08, metalness: 0.3 })); root.add(rim, water); void CylinderGeometry; }

@@ -63,14 +63,14 @@ export function build(ctx) {
       { vec2 ri = floor(vMapUv); vec3 rh = fract(sin(vec3(dot(ri, vec2(12.99, 78.23)), dot(ri, vec2(39.35, 11.13)), dot(ri, vec2(73.1, 27.9)))) * 43758.55); float wear = 0.5 + 0.5 * sin(vMw.x * 0.9 + 2.0 * sin(vMw.y * 0.35)) * sin(vMw.y * 0.7 + 1.4 * sin(vMw.x * 0.5));
         vec2 rf = fract(vMapUv), re = min(rf, 1.0 - rf), rw = max(fwidth(vMapUv), vec2(1e-5)); float seam = 1.0 - min(smoothstep(0.004, 0.004 + rw.x + 0.003, re.x), smoothstep(0.003, 0.003 + rw.y + 0.002, re.y)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.075, 0.12), 0.75 * seam);   // the bound edges where two carpets meet (a02)
         diffuseColor.rgb *= 1.0 + 0.3 * rh.x; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.95, 1.12), rh.y * 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))) * vec3(1.1, 1.04, 0.96), 0.12 + 0.22 * wear * rh.z); }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * poolAt(vMw);'); }; m.customProgramCacheKey = () => 'court-rug'; q.receiveShadow = true; q.userData.noCollide = true; q.name = name; root.add(q); };
-  const e0 = P.x1 + 1.6, e1 = C.x1 - 3.4, zs = -SIDE.out + 0.5, ze = SIDE.out - 0.5, a = 3.0;
-  rug('#667c86', '#93504c', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
+  const e0 = P.x1 + 1.6, e1 = C.x1 - 3.4, zs = -SIDE.out + 0.5, ze = SIDE.out - 0.5, a = 3.0, zb = C.z0 + 4.2, zt = C.z1 - 4.2, rx = e0 - 1.2;   // a02: blue from wall to wall in the east court, the red ones beside the shrine only
+  rug('#8099a6', '#8f5450', null, [laid(e0, e1, zb, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, zt, 4.2, 2.8, 0.012)], 'carpets-blue');
   rug('#93393a', '#74292d', null, [laid(e0, e1, -a, a, 1.5, 1, 0.012)], 'carpets-runner');   // the red way on the axis, a fine all-over pattern (a01)
-  rug('#a04a4a', '#6b4450', '#8a6070', [laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2, 3, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2, 3, 0.012)], 'carpets-red');
+  rug('#a04a4a', '#6b4450', '#8a6070', [laid(-22, rx, C.z0 + 4.2, BLOCK.z0 - 2.6, 2, 3, 0.012), laid(-22, rx, BLOCK.z1 + 2.6, C.z1 - 4.2, 2, 3, 0.012)], 'carpets-red');
   rug('#7d7a48', '#7d5a5c', '#a9955a', [laid(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, 2, 3, P.h + 0.012)], 'carpets-platform');
   // the carpets' thickness: a bound edge, 2 cm high, round each field of them
   { const T = [], edge = (x0, x1, z0, z1, y) => { for (const [a, b, c, d] of [[x0 - 0.02, x1 + 0.02, z0 - 0.02, z0], [x0 - 0.02, x1 + 0.02, z1, z1 + 0.02], [x0 - 0.02, x0, z0, z1], [x1, x1 + 0.02, z0, z1]]) T.push(boxGeometry(a, b, y, y + 0.02, c, d)); };
-    edge(e0, e1, zs, ze, 0); edge(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 0); edge(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 0); edge(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, P.h);
+    edge(e0, e1, zb, zt, 0); edge(-22, rx, C.z0 + 4.2, BLOCK.z0 - 2.6, 0); edge(-22, rx, BLOCK.z1 + 2.6, C.z1 - 4.2, 0); void zs; void ze; edge(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, P.h);
     const q = new Mesh(mergeGeometries(T), new MeshStandardMaterial({ color: '#4a2f33', roughness: 0.95 })); q.name = 'carpet-edges'; q.receiveShadow = true; q.userData.noCollide = true; root.add(q); }
   root.userData.floors = [floor, street, top, sides, wall];
   root.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.05 * U.uLamp.value; };

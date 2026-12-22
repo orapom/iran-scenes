@@ -12,6 +12,7 @@ import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 import { sharedFor } from './arcade-sheet.js';
 import { umbrellaSpots } from './umbrella-spots.js';
 import { interior, stone } from './interior-sheet.js';
+import { verseBands } from './verse-bands.js';
 
 const CACHE = new WeakMap();
 
@@ -24,11 +25,11 @@ export function gilt(m, { n = 12, y = 0, reach = 3, k = 1, sharp = 3, lift = 0, 
   m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     { float ly = (vWp.y - ${f(y)}) / ${f(reach)}, lj = smoothstep(0.28, 0.4, gT.a), lp = mix(clamp((gT.a - 0.12) / 0.16, 0.0, 1.0), -0.6, lj);
       float ls = pow(max(0.5 + 0.5 * cos((atan(vWn.z, vWn.x) + ${f(turn)}) * ${f(n)}), 1e-4), ${f(sharp)} * (1.0 - 0.6 * clamp(ly, 0.0, 1.0)));
-      totalEmissiveRadiance += uLamp * ${f(k)} * vec3(1.0, 0.64, 0.17) * gT.rgb * ls * exp(-ly * ly * (ly < 0.0 ? 5.0 : 1.0)) * (0.65 + 0.7 * lp);
+      totalEmissiveRadiance += uLamp * ${f(k)} * vec3(1.0, 0.64, 0.17) * gT.rgb * ls * exp(-ly * ly * (ly < 0.0 ? 5.0 : 1.0)) * (0.86 + 0.28 * lp);
       ${y2 ? `{ float l2 = max(vWp.y - ${f(y2)}, 0.0); totalEmissiveRadiance += uLamp * ${f(k * 0.8)} * vec3(1.0, 0.64, 0.17) * gT.rgb * step(${f(y2)}, vWp.y) * exp(-l2 * l2 * 0.35) * (0.3 + 0.7 * pow(max(0.5 + 0.5 * cos(atan(vWn.z, vWn.x) * 6.0 - 1.9), 1e-4), 2.0)); }` : ''}
       vec3 lr = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
-      totalEmissiveRadiance += (1.0 - uLamp) * ${f(lift)} * diffuseColor.rgb * vec3(0.95, 0.93, 0.88) * smoothstep(-0.16, 0.06, lr.y) * (1.0 - smoothstep(0.14, 0.36, lr.y)) * (0.75 + 0.5 * lp); }`); };
-  m.customProgramCacheKey = () => id + '-gilt-' + [n, y, reach, k, sharp, lift, turn, y2, key].join();
+      totalEmissiveRadiance += (1.0 - uLamp) * ${f(lift)} * diffuseColor.rgb * vec3(0.95, 0.93, 0.88) * smoothstep(-0.16, 0.06, lr.y) * (1.0 - smoothstep(0.14, 0.36, lr.y)) * (0.9 + 0.2 * lp); }`); };
+  m.customProgramCacheKey = () => id + '-gilt2-' + [n, y, reach, k, sharp, lift, turn, y2, key].join();
   return m;
 }
 
@@ -38,12 +39,22 @@ export function gilt(m, { n = 12, y = 0, reach = 3, k = 1, sharp = 3, lift = 0, 
 export function burnish(m, { k = 1, deep = 1.5, gain = 1, night = 0.6, red = 0, pale = '' } = {}) {
   const f = (v) => v.toFixed(3), was = m.onBeforeCompile, id = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float bl = max(dot(outgoingLight, vec3(0.3, 0.59, 0.11)), 0.0), bc = ${f(gain)} * 0.45 * pow(bl / 0.45, ${f(deep)});
-      vec3 bt = mix(vec3(1.75, ${f(0.68 - 0.2 * red)}, 0.03), vec3(1.42, 0.92, 0.2), smoothstep(0.03, 0.5, bc)); bt = mix(bt, vec3(1.12, 1.0, 0.62), smoothstep(0.7, 2.2, bc));
+      vec3 bt = mix(vec3(1.62, ${f(0.8 - 0.32 * red)}, 0.04), vec3(1.42, 0.92, 0.17), smoothstep(0.03, 0.5, bc)); bt = mix(bt, vec3(1.12, 1.0, 0.62), smoothstep(0.7, 2.2, bc));
       vec3 bo = bt * bc; ${pale ? `bo = mix(bo, vec3(0.86, 1.03, 1.12) * mix(bl * 0.6, 0.3, 0.6), ${pale});` : ''}
       outgoingLight = mix(outgoingLight, bo, ${f(k)} * mix(1.0, ${f(night)}, uLamp)); }
     #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => id() + '-burn-' + [k, deep, gain, night, red, pale].join();
   return m;
+}
+
+// Polished metal under the lamps of the rooms: what it mirrors is taken with more contrast, so hollows go dark and edges shine (d13, e23).
+// gold: warmer and deeper in the hollows; silver: neutral, a little blue in the dark
+export function polish(m, { deep = 1.6, gain = 1.05, at = 0.42, silver = false } = {}) {
+  const f = (v) => v.toFixed(3), was = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { was.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float pl = max(dot(outgoingLight, vec3(0.3, 0.59, 0.11)), 1e-4), pc = ${f(gain)} * ${f(at)} * pow(pl / ${f(at)}, ${f(deep)});
+      ${silver ? 'vec3 pt = mix(vec3(0.86, 0.97, 1.16), vec3(1.02, 1.0, 0.96), smoothstep(0.05, 0.6, pc)); outgoingLight = mix(outgoingLight * pc / pl, pt * pc, 0.75);' : 'vec3 pt = mix(vec3(1.7, 0.78, 0.06), vec3(1.4, 0.93, 0.22), smoothstep(0.03, 0.45, pc)); outgoingLight = mix(pt, vec3(1.12, 1.0, 0.66), smoothstep(0.7, 2.0, pc)) * pc;'} }
+    #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => key + '-polish' + [deep, gain, at, silver].join(); return m;
 }
 
 // By night the iwan's hood is lit by its chandelier (hung near the mouth, front.js): it falls off with distance, and the lips and
@@ -76,7 +87,7 @@ export const SUN_DIR = new Vector3(0.55, 0.62, 0.3).normalize();
 // the shafts' gold: plates laid as a net; satin rather than mirror, for a sharper polish draws the arcades of the reflected
 // court as fine upright stripes
 // By day the front's deep gold (a13): silver-grey where the plates mirror the open sky, amber toward the foot and the front beside them.
-const SKYWARD = '(0.9 * smoothstep(0.12, 0.6, inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix).y) * smoothstep(5.0, 15.0, vWp.y) * smoothstep(-0.35, 0.45, vWn.x) * (1.0 - 0.75 * smoothstep(0.35, 0.95, -vWn.z * sign(vWp.z)) * smoothstep(19.0, 13.0, vWp.y)))';
+const SKYWARD = '(0.38 * smoothstep(0.12, 0.6, inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix).y) * smoothstep(5.0, 15.0, vWp.y) * smoothstep(-0.35, 0.45, vWn.x) * (1.0 - 0.75 * smoothstep(0.35, 0.95, -vWn.z * sign(vWp.z)) * smoothstep(19.0, 13.0, vWp.y)))';
 // Seen from afar by day the plates run together, and the shaft takes the dome's paler gold (b05, a14); from near it stays as it is.
 const fromAfar = (m) => {
   const was = m.onBeforeCompile, id = m.customProgramCacheKey.bind(m);
@@ -84,7 +95,7 @@ const fromAfar = (m) => {
     #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => id() + '-afar'; return m;
 };
-export const shaftGold = (S, tilt = 0.02) => fromAfar(burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt, pillow: 0.012, tone: 0.12, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.34, env: 1.05, flood: 0.34, envNight: 0.5, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.35, fade: 0.7, key: 'shaft' }), { n: 3, y: 3.4, reach: 5.5, k: 3.8, sharp: 6, lift: 0.3, y2: 22.8 }), { k: 0.92, deep: 1.55, gain: 0.7, night: 0, red: 0.25, pale: SKYWARD }));
+export const shaftGold = (S, tilt = 0.005) => fromAfar(burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt, pillow: 0.005, tone: 0.05, joint: 0.003, seam: 0.32 }, color: 0xffd386, rough: 0.34, env: 1.05, flood: 0.34, envNight: 0.5, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.35, fade: 0.7, key: 'shaft' }), { n: 3, y: 3.4, reach: 5.5, k: 3.8, sharp: 6, lift: 0.3, y2: 22.8 }), { k: 0.92, deep: 1.55, gain: 0.7, night: 0, red: 0.25, pale: SKYWARD }));
 
 export function shared(ctx) {
   let C = CACHE.get(ctx); if (C) return C;
@@ -102,13 +113,13 @@ export function shared(ctx) {
     m.emissive = new Color('#ffe0ae'); m.emissiveMap = t; m.emissiveIntensity = 0; m.userData.glow = glow;
     return m;
   });
-  tiled('bay', 'bay', 0.14); tiled('block', 'block', 0.3); tiled('fatimah', 'fatimah', 0.3); tiled('panel', 'panel', 0.3); tiled('panelLow', 'panelLow', 0.3); tiled('upBack', 'upBack', 0.5); tiled('lowBack', 'lowBack', 0.45, { rough: 0.6, env: 0.2 });
+  tiled('bay', 'bay', 0.14); tiled('block', 'block', 0.3); tiled('faces', 'faces', 0.3); tiled('corner', 'corner', 0.3); tiled('panelPale', 'panelPale', 0.3); tiled('fatimah', 'fatimah', 0.3); tiled('panel', 'panel', 0.3); tiled('panelLow', 'panelLow', 0.3); tiled('upBack', 'upBack', 0.5); tiled('lowBack', 'lowBack', 0.45, { rough: 0.6, env: 0.2 });
   tiled('niche', 'niche', 0.45, { per: 2 }); lazy('nicheAO', () => { const m = M.niche.clone(); m.vertexColors = true; m.side = DoubleSide; m.userData.glow = 0.45; return m; });
   tiled('low', 'plaster', 0.7, { per: 1.9, rough: 0.6, env: 0.2 });
   // the gold: plates on the dome and minaret shafts (courses of gilded tiles, the "bricks" of the photos b05)
   // (sheets drawn one by one in the shader, no two alike, joints hair-thin: e15, e20, a13)
-  lazy('goldDome', () => burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.034, pillow: 0.018, tone: 0.14, joint: 0.005, seam: 0.42 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 0.32, envNight: 0.5, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.3, fade: 0.6, key: 'dome' }), { n: 12, y: 16.3, reach: 2.8, k: 5.0, sharp: 4.5, lift: 0.62 }), { k: 0.6, deep: 1.3, gain: 1, night: 0 }));
-  lazy('goldWall', () => goldMaterial(S, null, { world: 1, sheets: { w: 0.52, h: 0.36, tilt: 0.028, pillow: 0.022, tone: 0.16, joint: 0.004, seam: 0.3 }, color: 0xffd282, rough: 0.16, env: 1.0, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }));
+  lazy('goldDome', () => burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.008, pillow: 0.006, tone: 0.07, joint: 0.004, seam: 0.4 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 0.32, envNight: 0.5, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.3, fade: 0.6, key: 'dome' }), { n: 12, y: 16.3, reach: 2.8, k: 5.0, sharp: 4.5, lift: 0.62 }), { k: 0.6, deep: 1.3, gain: 1, night: 0 }));
+  lazy('goldWall', () => goldMaterial(S, null, { world: 1, sheets: { w: 0.52, h: 0.36, tilt: 0.008, pillow: 0.007, tone: 0.06, joint: 0.003, seam: 0.28 }, color: 0xffd282, rough: 0.16, env: 1.0, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }));
   lazy('goldShaft', () => shaftGold(S));
   lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xfcb850, rough: 0.13, env: 1.35, envNight: 0.6, flood: 0.26, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); burnish(byChandelier(m), { deep: 1.55, gain: 1.1, night: 0.45 }); m.vertexColors = true; m.side = DoubleSide; return m; });
   // the cups and plates under the minarets' galleries: the hood's polish, over the roofs instead of down in the iwan (e15, e20)
@@ -117,13 +128,13 @@ export function shared(ctx) {
   // the rope along the iwan's arch: dark copper gold with sharp glints (a13)
   lazy('goldRope', () => burnish(goldMaterial(S, null, { color: 0xf0a860, rough: 0.12, env: 1.1, flood: 0.3, envNight: 0.7, sheen: 1.2, key: 'rope' }), { deep: 1.9, gain: 0.8, red: 1 }));
   // gold inside the rooms: lit by their own lamps, the same by day and night
-  lazy('goldIn', () => new MeshStandardMaterial({ color: new Color('#eec25c'), metalness: 1, roughness: 0.22, envMap: S.env.room, envMapIntensity: 1.5 }));
+  lazy('goldIn', () => polish(new MeshStandardMaterial({ color: new Color('#f0c868'), metalness: 1, roughness: 0.18, envMap: S.env.room, envMapIntensity: 1.6 })));
   lazy('marble', () => marbleMaterial(S, marblePaving(key, { size: 768, panel: 7.2, slab: [1.2, 0.6], strip: 0.3, base: [0.88, 0.87, 0.84], dark: [0.38, 0.36, 0.36] }), { rough: 0.4, env: 0.6, envNight: 1.2, lamps: { at: umbrellaSpots(), color: '#eaf2ff', k: 0.5, base: 0.24, reach: 11 } }));
   lazy('plaster', () => { const m = new MeshStandardMaterial({ color: new Color('#e2dccd'), roughness: 0.85, emissive: new Color('#ffdca6'), emissiveIntensity: 0, side: DoubleSide }); m.userData.glow = 0.3; return m; });
 // the roofs: square tan paving bricks, stained and mended; the courtyard's stonework: pale marble slabs with grey veins;
   // the platform's wall: green-grey marble slabs (a08, n13)
   const slabs = (n, m, cols, rust, joint, seed, o) => { const t = stone(512, n, seed, cols, rust, joint, o); t.repeat.set(1 / m, 1 / m); return t; };
-  lazy('roof', () => new MeshStandardMaterial({ map: slabs(12, 6, ['#aaa59a', '#b9b4a9', '#c6c1b6'], '#8f887b', '#8f897e', 621), roughness: 0.95 }));
+  lazy('roof', () => new MeshStandardMaterial({ map: slabs(12, 6, ['#b8ab94', '#c8bca6', '#d6ccb8'], '#9a8d78', '#a09582', 621), roughness: 0.95 }));
   lazy('outer', () => { const P = sheet().outer(), t = P.texture(true); return new MeshStandardMaterial({ map: t, roughness: 0.9 }); });
   tiled('portal', 'portal', 0.35); tiled('passage', 'passage', 0.55);
   lazy('brick', () => new MeshStandardMaterial({ color: new Color('#a98260'), roughness: 0.95 }));
@@ -140,21 +151,25 @@ export function shared(ctx) {
   // (d02); finer and paler in the tomb chamber (d08, d11); `mirrorMuq` carries baked occlusion for cornices
   const silver = { tint: '#f0dcb8', tilt: 0.75, env: 2.0, low: 0.5, glow: 0.05, depth: 0.62 };
   lazy('mirror', () => mirrorMaterial(S, { ...silver, hexTone: 0.7, glass: 0.03, strap: 0.4, frameW: 0.011, frameCol: '#1a2a62', glint: 0.8, flash: 1.3 }));
-  lazy('mirrorBlue', () => chamberShade(tombLight(fields(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', depth: 0.7, glass: 0.075, tilt: 1.3, low: 0.35, env: 2.5, glint: 1.0, flash: 1.9 }))), 0.42));
+  lazy('mirrorBlue', () => chamberShade(tombLight(fields(mirrorMaterial(S, { ...silver, tint: '#ebeef4', depth: 0.3, salt: 0.25, glass: 0.055, tilt: 1.0, low: 0.6, env: 2.3, glint: 0.8, flash: 1.5 }))), 0.42));
   lazy('mirrorGold', () => mirrorMaterial(S, { ...silver, tint: '#f0d5a0', low: 0.4, glass: 0.034, strap: 0.46, frameW: 0.012, frameCol: '#80602c', glint: 0.9, flash: 1.3 }));
   lazy('mirrorFloor', () => mirrorMaterial(S, { ...silver, low: 0.4, glass: 0.06, depth: 0.6, glint: 0.8 }));   // the riwaqs' walls as the floor mirrors them: no strapwork
   lazy('mirrorMuq', () => { const m = mirrorMaterial(S, { ...silver, glass: 0.05, env: 2.4, glint: 1.2 }); m.vertexColors = true; m.side = DoubleSide; return m; });
-  // the glass of the walls in lozenge fields 0.5 m across, each laid its own way, in larger or smaller pieces, and each turned
-  // to another part of the room, so one field shines beside a dark one (d08, d11, d13)
+  // the glass of the walls as d11 and d13 show it from near: rows of eight-rayed stars 0.3 m apart, each ray two long facets that meet in
+  // a raised ridge, so one side of it shines and the other is dim; small pieces in straight courses between them. Broad fields differ a little.
   function fields(m) {
     const lib = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { lib(sh, r); const f0 = sh.fragmentShader; sh.fragmentShader = f0
-      .replace('vec2 fp = p / fs, fi', `vec2 pd = vec2(p.x + p.y, p.x - p.y) * 1.4142, pi_ = floor(pd), pf = abs(pd - pi_ - 0.5); vec3 ph = fract(sin(vec3(dot(pi_, vec2(12.99, 78.23)), dot(pi_, vec2(39.35, 11.13)), dot(pi_, vec2(73.1, 27.9)))) * 43758.55);
-            float pa = floor(ph.x * 6.0) * 0.5236, pfar = 1.0 - smoothstep(0.1, 0.4, fw * 2.0); fTone = mix(1.0, (0.5 + 1.0 * ph.y * ph.y) * (1.0 - 0.6 * smoothstep(0.475, 0.49, max(pf.x, pf.y))), pfar);
-            vec2 fp = mat2(cos(pa), sin(pa), -sin(pa), cos(pa)) * p / fs * (ph.z < 0.4 ? 1.0 : (ph.z < 0.8 ? 1.5 : 2.2)), fi`)
+      .replace('vec2 fp = p / fs, fi', `vec2 sc = p / 0.3, si = floor(sc), sq = sc - si - 0.5; float sa = atan(sq.y, sq.x), sk = floor(sa / 0.7853982 + 0.5), sd = sa - sk * 0.7853982, sr = length(sq), long_ = mod(sk, 2.0) < 0.5 ? 0.49 : 0.42,
+            sIn = 1.0 - smoothstep(0.0, 0.004 + fw * 3.0, sr - mix(long_, 0.17, abs(sd) / 0.3927)), sNear = 1.0 - smoothstep(0.02, 0.09, fw); float sSide = sd < 0.0 ? -1.0 : 1.0; vec2 sDir = vec2(-sin(sk * 0.7853982), cos(sk * 0.7853982)) * sSide;
+            vec3 sh3 = fract(sin(vec3(dot(si, vec2(12.99, 78.23)), dot(si, vec2(39.35, 11.13)) + sk * 3.1 + sSide, dot(si, vec2(73.1, 27.9)) + sk)) * 43758.55);
+            vec2 fp = p / fs, fi`)
+      .replace('vec3 vw = normalize(cameraPosition', `{ vec3 d3 = (aw.x > aw.y && aw.x > aw.z) ? vec3(0.0, sDir.y, sDir.x) : (aw.y > aw.z ? vec3(sDir.x, 0.0, sDir.y) : vec3(sDir.x, sDir.y, 0.0)); float sm = sIn * sNear;
+              mFac = mix(mFac, vec3(0.5) + 0.26 * d3 + 0.3 * (sh3 - 0.5), sm); fTone = mix(1.0, (sSide > 0.0 ? 1.12 : 0.74) * (0.88 + 0.24 * sh3.y) * (1.0 - 0.45 * smoothstep(0.012, 0.0, abs(sr * sin(sd)))), sm) * (0.86 + 0.28 * sin(p.x * 0.9 + 1.7 * sin(p.y * 0.7)) * sin(p.y * 1.1)); }
+            vec3 vw = normalize(cameraPosition`)
       .replace('float mLine = 0.0;', 'float mLine = 0.0; float fTone = 1.0;')
       .replace('#include <opaque_fragment>', 'outgoingLight *= fTone;\n#include <opaque_fragment>'); };
-    m.customProgramCacheKey = () => key + '-fields'; return m;
+    m.customProgramCacheKey = () => key + '-fields2'; return m;
   }
   // the tomb chamber's own light on its glass (d08, d11): cool silver, piece by piece turning to warm gold toward the great
   // chandelier; the lunettes at the back of the recesses bright and white; the recesses' soffits darker
@@ -162,26 +177,29 @@ export function shared(ctx) {
     const lib = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { lib(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `float tOut = max(abs(vWp.x), abs(vWp.z)), tRec = step(6.56, tOut) * step(vWp.y, 7.9), tLun = step(8.1, tOut) * smoothstep(3.7, 4.3, vWp.y) * step(vWp.y, 7.9);
         { vec3 tl = vec3(0.0, 9.5, 0.0) - vWp; float tw = (1.0 - tRec) * smoothstep(12.0, 5.5, length(tl)) * (0.45 + 0.55 * abs(dot(normalize(vWn), normalize(tl))));
-          diffuseColor.rgb *= mix(vec3(1.22, 1.22, 1.24), vec3(1.55, 1.08, 0.56), smoothstep(0.35, 0.75, tw * 0.9 + (mFac.y - 0.5) * 0.7)) * (1.0 + 0.5 * tw) * mix(1.0, 0.85, tRec * (1.0 - tLun)); }
+          diffuseColor.rgb *= mix(vec3(1.22, 1.22, 1.24), vec3(1.42, 1.12, 0.74), smoothstep(0.35, 0.8, tw * 0.9 + (mFac.y - 0.5) * 0.7)) * (1.0 + 0.5 * tw) * mix(1.0, 0.85, tRec * (1.0 - tLun)); }
         #include <normal_fragment_maps>`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += (vec3(0.72, 0.89, 1.16) * tLun * (0.16 + 1.7 * mFac.z * mFac.z * mFac.z + 3.2 * smoothstep(0.88, 0.98, mFac.x)) * (1.0 - 0.2 * mLine) + vec3(0.62, 0.66, 0.72) * tRec * (1.0 - tLun) * step(3.0, vWp.y) * (0.05 + 0.5 * mFac.z * mFac.z * mFac.z) * (1.0 - 0.8 * mLine)) * envMapIntensity * 0.85;'); };
-    m.customProgramCacheKey = () => key + '-tomb'; return m;
+    m.customProgramCacheKey = () => key + '-tomb2'; return m;
   }
-  lazy('mirrorTombMuq', () => { const m = tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', glass: 0.07, tilt: 1.2, env: 2.4, glint: 1.2 })); m.vertexColors = true; m.side = DoubleSide; return chamberShade(m, 0.5); });
+  lazy('mirrorTombMuq', () => { const m = tombLight(mirrorMaterial(S, { ...silver, tint: '#ebeef4', depth: 0.35, low: 0.55, glass: 0.055, tilt: 0.9, env: 2.4, glint: 1.0 })); m.vertexColors = true; m.side = DoubleSide; return chamberShade(m, 0.5); });
   // the broad bands round the recesses and over the dado (d08, d11): white on dark cobalt between thin white lines; their verses are not
   // confirmed word for word, so bold close scrolls without letters stand in their place; and the brighter blue of the lunettes' shields
   const lampTile = (w, h, px, draw, glow) => { const P = tilePainter({ W: px, H: Math.round(px * h / w), w, h, seed: 641 }); draw(P); const map = P.texture(true); return new MeshStandardMaterial({ map, emissiveMap: map, emissive: new Color('#fff3e0'), emissiveIntensity: glow, roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.36 }); };
   lazy('tombBand', () => lampTile(3.2, 0.98, 1024, (P) => { arab(P, P.rect(0, 0, 3.2, 0.98), { ground: '#18225f', line: '#eef0f6', line2: '#a9b6e0', cols: ['#f4f4f2', '#c3cdec', '#f4f4f2'], heart: '#18225f', rep: 0.52, weight: 1.8, grid: false }); for (const y of [0, 0.93]) { P.fill(P.rect(0, y, 3.2, y + 0.05), '#26337e'); P.fill(P.rect(0, y ? y - 0.016 : 0.05, 3.2, y ? y : 0.066), '#e9ebf2'); } }, 0.55));
+  // the same bands with their verses (verse-bands.js)
+  lazy('tombVerse', () => { const map = verseBands(ctx).sheet; return new MeshStandardMaterial({ map, emissiveMap: map, emissive: new Color('#fff3e0'), emissiveIntensity: 0.55, roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.36 }); });
+  lazy('tombRing', () => { const map = verseBands(ctx).ring; return new MeshStandardMaterial({ map, emissiveMap: map, emissive: new Color('#fff3e0'), emissiveIntensity: 0.55, roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.36, side: 1 }); });
   lazy('tombShield', () => lampTile(2, 2, 512, (P) => arab(P, P.rect(0, 0, 2, 2), { ground: '#1b3fd2', line: '#b9c8ff', line2: '#4f70e6', cols: ['#e6ecff', '#6f8cf0', '#d8c48a'], heart: '#1b3fd2', rep: 0.66, weight: 0.8, grid: false }), 0.75));
   // bright chased silver of the zarih, polished
-  lazy('silverIn', () => new MeshStandardMaterial({ color: new Color('#e9e4d6'), metalness: 1, roughness: 0.17, envMap: S.env.room, envMapIntensity: 1.9 }));
+  lazy('silverIn', () => polish(new MeshStandardMaterial({ color: new Color('#e6e6e4'), metalness: 1, roughness: 0.16, envMap: S.env.room, envMapIntensity: 1.8 }), { silver: true, deep: 1.5 }));
   // walls and roofs are single sheets here: let both their faces cast, so no sun leaks into the rooms behind them
-  for (const n of ['roof', 'bay', 'block', 'brick', 'goldWall', 'plaster', 'niche', 'low', 'stone']) M[n].shadowSide = DoubleSide;
+  for (const n of ['roof', 'bay', 'block', 'faces', 'corner', 'brick', 'goldWall', 'plaster', 'niche', 'low', 'stone']) M[n].shadowSide = DoubleSide;
   // night: every courtyard material with a glow follows the lamps
-  const lampUp = (k) => { for (const n of ['bay', 'block', 'fatimah', 'panel', 'panelLow', 'upBack', 'lowBack', 'niche', 'nicheAO', 'low', 'plaster', 'stone', 'greenStone', 'portal', 'passage']) { const d = Object.getOwnPropertyDescriptor(M, n); if (d && 'value' in d && d.value.userData.glow) d.value.emissiveIntensity = Math.max(n === 'plaster' ? 0.14 : 0, d.value.userData.glow * k); } };
+  const lampUp = (k) => { for (const n of ['bay', 'block', 'faces', 'corner', 'panelPale', 'fatimah', 'panel', 'panelLow', 'upBack', 'lowBack', 'niche', 'nicheAO', 'low', 'plaster', 'stone', 'greenStone', 'portal', 'passage']) { const d = Object.getOwnPropertyDescriptor(M, n); if (d && 'value' in d && d.value.userData.glow) d.value.emissiveIntensity = Math.max(n === 'plaster' ? 0.14 : 0, d.value.userData.glow * k); } };
   // the inside is lit by lamps, the court by the sun: seen from outside by day the rooms must look dark, as to the eye or
   // a camera set for daylight; `adapt(k)`: 1 for an eye inside (or by night), down to 0.25 for one in the sun
-  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorFloor', 'mirrorMuq', 'mirrorTombMuq', 'tombBand', 'tombShield', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
+  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorFloor', 'mirrorMuq', 'mirrorTombMuq', 'tombBand', 'tombVerse', 'tombRing', 'tombShield', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
   C = { adapt, S, M, U: S.U, I: interior(S, Math.min(innerWidth, innerHeight) < 600), lampUp };
   CACHE.set(ctx, C);
   return C;

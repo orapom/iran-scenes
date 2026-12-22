@@ -81,6 +81,12 @@ export function build(ctx) {
     for (const t of [0, Math.PI]) { for (let i = 0; i < n; i++) trim.push(leaf().rotateY(t).translate(a + (i + 0.5) * (b - a) / n, y + h, out)); for (const x of [a, b]) for (let i = 0; i < k; i++) trim.push(leaf().rotateY(t + Math.PI / 2).translate(x, y + h, (i + 0.5) * out / k)); }
   };
   eave(-m - 0.2, m + 0.2, mh - 0.55, 1.7, 0.4); eave(-G + 0.1, -m - 0.25, H - 0.5, 1.2, 0.35, true); eave(m + 0.25, G - 0.1, H - 0.5, 1.2, 0.35, true);
+  // the eave runs on down either side of the raised middle to the lower ones (a13): an upright board standing out from the wall, a
+  // long cartouche on each face, an edge moulding and the same crest along it
+  for (const s of [-1, 1]) { const x = s * (m + 0.22), a = H - 0.5, b = mh - 0.53, out = 1.35;
+    for (const t of [-1, 1]) { const q = faceGeometry(rectPts(0, out, a, b), [], 0, (u, v) => [u / out, (v - a) / (b - a)]); soffit.push(q.rotateY(t * Math.PI / 2).translate(x + t * 0.036, 0, t > 0 ? out : 0)); }
+    trim.push(boxGeometry(x - 0.07, x + 0.07, a, b, out - 0.02, out + 0.05), boxGeometry(x - 0.034, x + 0.034, a, b, 0, out));
+    const n = Math.round((b - a) / 0.17); for (const t of [0, Math.PI]) for (let i = 0; i < n; i++) trim.push(leaf().rotateY(t).rotateZ(Math.PI / 2).rotateY(Math.PI / 2).translate(x, a + (i + 0.5) * (b - a) / n, out + 0.05)); }
   // ---- the iwan: gilded side walls and back wall, the enamel band running on round it, the doorway and tympanum
   const back = rectPts(-1.25, 1.25, y0, y0 + 3.0), tym = archPts(-1.75, 1.75, y0, 5.0, 6.2, 12, 1.8);
   for (const s of [-1, 1]) {
@@ -137,7 +143,7 @@ export function build(ctx) {
   const mins = [-1, 1].map((s) => { const q = minaret.build(ctx); q.position.set(s * MINARET.z, 0, MINARET.x - FRONT.x); g.add(q); return q; });
   root.userData.floors = [floor];
   const c0 = new Color('#d8d6cc'), c1 = new Color('#fff3d2');
-  root.userData.applyColors = (...a) => { const k = U.uLamp.value; lampM.color.copy(c0).lerp(c1, k).multiplyScalar(1 + k); stripM.color.copy(lampM.color); for (const e of Object.values(E)) e.emissiveIntensity = 0.3 * k; soffitM.emissiveIntensity = 0.24 + 0.12 * k; for (const q of mins) q.userData.applyColors(...a); };
+  root.userData.applyColors = (...a) => { const k = U.uLamp.value; lampM.color.copy(c0).lerp(c1, k).multiplyScalar(1 + k); stripM.color.copy(lampM.color); for (const e of Object.values(E)) e.emissiveIntensity = (e === E.band ? 0.2 : 0.08) + 0.3 * k; soffitM.emissiveIntensity = 0.24 + 0.12 * k; for (const q of mins) q.userData.applyColors(...a); };
   void face;
   return root;
 }
@@ -155,19 +161,19 @@ function farGold(mat) {
       // the joints: thin, the upright ones fainter, each course and each sheet showing its own more or less
       vec2 jc = floor(q + 0.5), jr = fract(sin(vec2(dot(vec2(jc.x, c.y), vec2(41.3, 17.7)), dot(vec2(floor(c.x / 3.0), jc.y), vec2(27.1, 61.9)))) * 43758.55);
       float jl = max((1.0 - smoothstep(0.002, 0.002 + px.x, e.x)) * 0.45 * jr.x, (1.0 - smoothstep(0.002, 0.002 + px.y, e.y)) * (0.25 + 0.75 * jr.y));
-      vec2 wv = (c + 0.5) * vec2(0.42, 0.28);   // sheet by sheet
+      vec2 wv = gUv;   // the reflection runs on from sheet to sheet, only broken a hair at the joints (a13)
       float wave = 0.5 + 0.25 * sin(wv.x * 1.3 + 1.7 * sin(wv.y * 0.55)) + 0.25 * sin(wv.y * 1.9 + 1.3 * sin(wv.x * 0.8));
       float inside = max(1.0 - smoothstep(${f(FRONT.x - 0.6)}, ${f(FRONT.x - 0.1)}, vWp.x), step(abs(vWn.x), 0.5) * step(az, 5.0)), top = az < ${f(FRONT.mid)} ? ${f(FRONT.midH - 0.55)} : ${f(FRONT.h - 0.5)};
       float fold = max(max(exp(-abs(az - 4.62) * 3.0), exp(-abs(az - 6.37) * 3.0)), exp(-abs(az - 9.68) * 3.0));
       fold = max(fold, max(exp(-max(top - vWp.y, 0.0) * 0.9), vWp.y < 6.4 ? exp(-(6.4 - vWp.y) * 1.6) : 0.0));
       fold = max(fold * (1.0 - inside), inside * 0.75);
-      float pale = clamp((1.0 - fold) * (0.4 + 0.6 * wave) * mix(0.4, 1.0, smoothstep(2.0, 11.0, vWp.y)) + 0.07 * (rn.x - 0.5), 0.0, 1.0);
-      diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.52, 0.33, 0.12), vec3(0.95, 1.2, 1.9), pale) * (0.975 + 0.05 * rn.y) * (1.0 - 0.17 * jl), fd); gSky = fd * pale * pale * (1.0 - uLamp); gPale = up2 * (1.0 - inside) * smoothstep(0.15, 0.7, pale + 0.1 * (rn.z - 0.5)) * (1.0 - uLamp) * (0.92 - 0.35 * jl);
+      float pale = clamp((1.0 - fold) * (0.4 + 0.6 * wave) * mix(0.4, 1.0, smoothstep(2.0, 11.0, vWp.y)) + 0.025 * (rn.x - 0.5), 0.0, 1.0);
+      diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.52, 0.33, 0.12), vec3(0.95, 1.2, 1.9), pale) * (0.985 + 0.03 * rn.y) * (1.0 - 0.17 * jl), fd); gSky = fd * pale * pale * (1.0 - uLamp) * (0.2 + 0.8 * step(0.5, abs(vWn.x))); gPale = up2 * (0.25 + 0.75 * step(0.5, abs(vWn.x))) * (1.0 - inside) * smoothstep(0.15, 0.7, pale + 0.035 * (rn.z - 0.5)) * (1.0 - uLamp) * (0.92 - 0.35 * jl);
       // night: the floodlights at the foot of the piers and under the eaves throw pools; the gold between them stays dark (n02, a08)
       float up = max(vWp.y - 1.0, 0.0), pool = 1.7 * exp(-(az - 8.0) * (az - 8.0) * 0.9) * exp(-up * 0.3) + 1.5 * exp(-(az - 5.5) * (az - 5.5) * 1.6) * exp(-up * 0.2) + 0.9 * exp(-max(top - vWp.y, 0.0) * 0.55) * (0.55 + 0.45 * cos(az * 2.1));
       diffuseColor.rgb *= mix(1.0, 0.24 + mix(pool, 0.45 * exp(-abs(vWp.y - 9.0) * 0.25), inside), uLamp);
-      gTilt.y += fd * (0.10 * pale + 0.03 * (rn.z - 0.5)); gTilt.z += fd * 0.03 * (rn.x - 0.5); }`); };
-  mat.customProgramCacheKey = () => key.call(mat) + '-far9';
+      gTilt.y += fd * (0.10 * pale + 0.008 * (rn.z - 0.5)); gTilt.z += fd * 0.008 * (rn.x - 0.5); }`); };
+  mat.customProgramCacheKey = () => key.call(mat) + '-far11';
 }
 
 // one leaf of the eaves' crest (a13): a small pierced pointed leaf on a stem, its foot at the origin

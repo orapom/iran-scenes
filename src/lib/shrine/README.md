@@ -36,3 +36,4 @@ NOTES.md); until then a band carries scrolls.
 - 2026-12-22 (alaeddin-hossein-shrine, pass 2): new option `mirrorMaterial` `salt` (default 0.45, as before): how dark the dark tenth of the glass is, for walls whose painted pattern should read; a `map` on the material multiplies the glass. Nothing changes for present users.
 - 2026-12-22 (imam-ali-shrine, short pass): new option `mirrorMaterial` `depth` (off by default): dark gaps between the bright pieces of glass.
 - 2026-12-22 (bayn-al-haramayn, inside): new option of `script()` in `naskh.js`: `font` ({ family, ok }), another cut of the font that a scene brings with its own texts. Nothing changes without it.
+- 2026-12-22 (imam-ali-shrine, pass 4): `naskh.js` cut again with the letters of Quran 24:35-37, 76:1-31, 78:1-40 and two Divine Names (55 KB, 3 KB more); the code and every earlier text are the same.

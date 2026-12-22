@@ -2,8 +2,8 @@
 // scale. It opens on the classic raised view from the clock tower's side, dead on to the gold iwan between its two gold
 // minarets with the gold dome behind (photo a08); from there one can walk or fly through the courtyard, up to the
 // platform, through the iwan, round the riwaqs and into the tomb chamber. Visitors are small and modest; no holy person
-// is shown, and no inscription is written that is not confirmed (Quran 62:9 on the minarets and the two lines on the clock tower
-// are, see NOTES.md; plain scrolls stand in the other bands).
+// is shown, and no inscription is written that is not confirmed (written are Quran 62:9 on the minarets, two
+// lines on the clock tower and the verses of the tomb chamber's bands, see NOTES.md; plain scrolls stand in the others).
 // This file only assembles the parts of ./imam-ali-shrine/parts.js; the plan and its sources are in PLAN.md there.
 import { BoxGeometry, Color, DirectionalLight, DoubleSide, FogExp2, Group, MathUtils, Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, Vector3 } from 'three';
 import { partsQuery, resolveParts, buildParts, checkParts, stage, partsPanel } from '../parts.js';

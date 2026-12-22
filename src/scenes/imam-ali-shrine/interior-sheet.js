@@ -1,13 +1,14 @@
 // The materials of the shrine's inside, from the close photos d08-d13, e01, e02, e08: green onyx slabs on the floor
-// and dado, the blue mosaic tile of the drum and the inner dome, the cobalt bands with white scrolls (the bands carry
-// verses in reality; none is confirmed word for word, so no letters are drawn), the white veined marble of the riwaqs,
+// and dado, the blue mosaic tile of the drum and the inner dome, the cobalt bands with white scrolls (plain ones; those
+// with confirmed verses are verse-bands.js), the white veined marble of the riwaqs,
 // and the Persian carpets. Rooms are lit by their own lamps day and night, so these materials carry that light.
 import { MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace, RepeatWrapping } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
 import { tilePainter, TILE } from '../../lib/shrine/tiles.js';
-import { islimi, arab, band as bandOf } from '../../lib/shrine/ornament.js';
+import { islimi, arab, band as bandOf, shamsaPts } from '../../lib/shrine/ornament.js';
 import { marblePaving } from '../../lib/shrine/marble.js';
 import { dataTex } from '../../lib/shrine/textures.js';
+import { script } from '../../lib/shrine/naskh.js';
 
 export const meta = {
   id: 'imam-ali-shrine/interior-materials', name: { fa: 'مصالح درون حرم', en: 'Materials of the interior' },
@@ -54,10 +55,10 @@ export function interior(S, phone) {
     if (o.grad) { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWy = (modelMatrix * vec4(transformed, 1.0)).y;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat gr = mix(${o.grad[2].toFixed(2)}, ${o.grad[3].toFixed(2)}, smoothstep(${o.grad[0].toFixed(2)}, ${o.grad[1].toFixed(2)}, abs(vWy))) * (0.6 + 0.4 * smoothstep(0.0, 0.35, abs(vWy))); totalEmissiveRadiance *= gr;`); }; m.customProgramCacheKey = () => 'lit-' + o.grad.join(); }
     return m; };
   const tile = (seed, f, w = 2, h = 2, px = 512) => { const P = tilePainter({ W: px * q, H: px * q * h / w, w, h, seed }); f(P); return P.texture(true); };
-  lazy('onyx', () => { const t = stone(512 * q, 4, 611, ['#5b6848', '#76845a', '#959f73', '#b3b78f'], '#a4602c', '#525e42', { flow: 1.5, vein: 1, freq: 1.8 }); t.repeat.set(1 / 2.4, 1 / 2.4); return lit(t, 0.4, { rough: 0.1, env: 1.3 }); });
+  lazy('onyx', () => { const t = stone(512 * q, 4, 611, ['#5f7440', '#7d9450', '#9fb06a', '#c2c896'], '#a4602c', '#525e42', { flow: 1.5, vein: 1, freq: 1.8 }); t.repeat.set(1 / 2.4, 1 / 2.4); return lit(t, 0.4, { rough: 0.1, env: 1.3 }); });
   // the dado (d08, d09, d11): upright slabs of dark and lighter green onyx, rust-veined, within raised mouldings of `onyxL`
-  lazy('onyxD', () => { const t = stone(512 * q, 3, 619, ['#3d4a34', '#546246', '#6f7c58', '#929b74'], '#9a6a3c', '#20281c', { flow: 1.5, vein: 0.9, freq: 2.1 }); t.repeat.set(0.42, 0.42); return lit(t, 0.42, { rough: 0.1, env: 1.3, grad: [0, 2.4, 0.5, 1.05] }); });
-  lazy('onyxL', () => { const t = stone(256 * q, 2, 623, ['#586448', '#76805c', '#949b74'], '#8a5a30', '#5c6748', { flow: 1.5, vein: 0.6, freq: 2 }); t.repeat.set(0.6, 0.6); return lit(t, 0.45, { rough: 0.12, env: 1.3, grad: [0, 2.4, 0.55, 1.05] }); });
+  lazy('onyxD', () => { const t = stone(512 * q, 3, 619, ['#4c5f34', '#66803f', '#87a052', '#b3bf80'], '#a4602c', '#2c3a20', { flow: 1.5, vein: 0.9, freq: 2.1 }); t.repeat.set(0.42, 0.42); return lit(t, 0.5, { rough: 0.1, env: 1.3, grad: [0, 2.4, 0.6, 1.05] }); });
+  lazy('onyxL', () => { const t = stone(256 * q, 2, 623, ['#6d7f48', '#8f9f62', '#b0b883'], '#9a6230', '#5c6748', { flow: 1.5, vein: 0.6, freq: 2 }); t.repeat.set(0.6, 0.6); return lit(t, 0.45, { rough: 0.12, env: 1.3, grad: [0, 2.4, 0.55, 1.05] }); });
   lazy('white', () => { const t = stone(512 * q, 4, 612, ['#c4bcae', '#dad4c9', '#ebe7df'], '#a06f38', '#b3a893', { vein: 0.75, flow: 1.8 }); t.repeat.set(1 / 4.4, 1 / 4.4); return lit(t, 0.27, { rough: 0.12, env: 1.4, grad: [0, 2.3, 0.4, 1.1] }); });
   // the clustered shafts of the riwaqs: honey onyx, strong rust veins (d02)
   lazy('shaft', () => { const t = stone(512 * q, 2, 624, ['#a08c70', '#c8b89c', '#e4dccb'], '#8a4c18', '#bfae90', { vein: 1, flow: 1.9, freq: 1.3 }); t.repeat.set(1, 1.6); return lit(t, 0.24, { rough: 0.1, env: 1.5, grad: [0, 3.2, 0.45, 1.15] }); });
@@ -67,7 +68,10 @@ export function interior(S, phone) {
   lazy('band', () => lit(tile(613, (P) => plainBand(P, 2, 0.5), 2, 0.5, 1024), 0.55));
   // the ring under the drum: the same cobalt with a chain of small yellow cartouches along each edge (d11)
   lazy('ring', () => lit(tile(625, (P) => { plainBand(P, 2, 0.8); for (const y of [0.1, 0.7]) for (let i = 0; i < 4; i++) { const x = 0.25 + i * 0.5, A = Array.from({ length: 28 }, (_, k) => { const a = k / 28 * 6.2832; return [x + Math.sign(Math.cos(a)) * 0.1 + Math.cos(a) * 0.06, y + Math.sin(a) * 0.05]; }); P.fill(P.rect(0, 0, 2, 0.8), '#d8a93a', A); P.outline(A, '#f0e4b8', 0.01); } }, 2, 0.8, 1024), 0.55));
-  lazy('dome', () => lit(tile(614, (P) => arab(P, P.rect(0, 0, 2, 2), { ground: '#25408a', line: '#d0ac4a', line2: '#4a78b0', cols: ['#e8dfc4', '#d8b04a', TILE.turqL], rep: 1.0, weight: 0.8, grid: false }), 2, 2, 1024), 0.6, { rough: 0.35, side: 1 }));
+  // the inner dome (d11, d13): close cobalt arabesque of thin gold and white stems, with fields of turquoise that end in points, one over
+  // the joint of two below
+  lazy('dome', () => lit(tile(614, (P) => { arab(P, P.rect(0, 0, 2, 2), { ground: '#22397e', line: '#c8b27a', line2: '#4a78b0', cols: ['#e8dfc4', '#d8b04a', TILE.turqL], rep: 0.4, weight: 0.6, grid: false });
+    for (const [x, y] of [[1, 1], [0, 0], [2, 0], [0, 2], [2, 2]]) { const A = shamsaPts(x, y, 0.33, 0.52, 8, 0.12), B = shamsaPts(x, y, 0.14, 0.22, 6, 0.16); arab(P, P.rect(0, 0, 2, 2), { ground: '#2a7f98', line: '#cfdcd4', line2: '#1f6384', cols: ['#e8dfc4', '#22397e', '#d8b04a'], rep: 0.33, weight: 0.6, pts: A, grid: false }); P.outline(A, '#e0cf94', 0.014); arab(P, P.rect(0, 0, 2, 2), { ground: '#22397e', line: '#d8b04a', cols: ['#e8dfc4', '#2c8b9b', '#d8b04a'], rep: 0.25, weight: 0.7, pts: B, grid: false }); P.outline(B, '#e0cf94', 0.01); } }, 2, 2, 1024), 0.6, { rough: 0.35, side: 1 }));
   lazy('drum', () => lit(tile(615, (P) => { P.fill(P.rect(0, 0, 1, 3.5), '#2f8f9e'); P.fill(P.rect(0.05, 0.06, 0.95, 3.44), '#d8b45a'); arab(P, P.rect(0.09, 0.11, 0.91, 3.39), { ground: '#22345f', line: '#d2ab4c', cols: ['#d8a83c', '#e8dfc4', TILE.turq], rep: 0.46, grid: false }); }, 1, 3.5, 384), 0.6, { rough: 0.35 }));
   // the cartouche in the lunettes: cobalt with a gold edge and gold scrolls (d11); the medallion on the corner walls: rings of
   // small cobalt tiles turned about a star, set in the glass (d08)
@@ -81,6 +85,8 @@ export function interior(S, phone) {
   // the imposts over the riwaqs' capitals (d02): cobalt with white and gold scrolls between turquoise borders; each face bears a Divine
   // Name in reality, of which only two are known, so none is written
   lazy('frieze', () => lit(tile(627, (P) => { arab(P, P.rect(0, 0, 0.92, 0.4), { ground: '#1f2c9c', line: '#e8e6dc', line2: '#d79a3a', cols: ['#e8e6dc', '#e0a040', '#3f6fc0'], heart: '#1f2c9c', rep: 0.3, weight: 0.7, grid: false }); for (const y of [0, 0.35]) arab(P, P.rect(0, y, 0.92, y + 0.05), { ground: '#2f9ab0', line: '#e8e6dc', cols: ['#d79a3a', '#e8e6dc', '#1f2c9c'], rep: 0.075, grid: false }); }, 0.92, 0.4, 512), 0.5));
+  // two of the imposts' Names, on neighbouring faces of one pier, as d02 shows them: «السلام» and «العزيز», white in a lobed cartouche
+  lazy('names', () => lit(tile(629, (P) => { arab(P, P.rect(0, 0, 1.84, 0.4), { ground: '#1f2c9c', line: '#e8e6dc', line2: '#d79a3a', cols: ['#e8e6dc', '#e0a040', '#3f6fc0'], heart: '#1f2c9c', rep: 0.3, weight: 0.55, grid: false }); ['السلام', 'العزيز'].forEach((t, i) => { const c = 0.46 + i * 0.92, A = Array.from({ length: 60 }, (_, k) => { const a = k / 60 * 6.2832, q = 1 + 0.07 * Math.cos(a * 8); return [c + Math.cos(a) * 0.27 * q, 0.2 + Math.sin(a) * 0.145 * q]; }); P.fill(P.rect(0, 0, 1.84, 0.4), '#1b2790', A); P.outline(A, '#e0a040', 0.008); script(P.g, t, P.X(c - 0.21), P.Y(0.31), P.X(0.42), P.Y(0) - P.Y(0.22), { fill: '#f4f3ee', stretch: 1.5 }); }); for (const y of [0, 0.35]) arab(P, P.rect(0, y, 1.84, y + 0.05), { ground: '#2f9ab0', line: '#e8e6dc', cols: ['#d79a3a', '#e8e6dc', '#1f2c9c'], rep: 0.075, grid: false }); }, 1.84, 0.4, 1024), 0.5));
   // the long cartouches let into the marble (e08): navy with pale scrolls (their greetings are not drawn) in a teal border
   lazy('plaque', () => lit(tile(628, (P) => { P.fill(P.rect(0, 0, 2.4, 0.5), '#1f6f72'); arab(P, P.rect(0, 0, 2.4, 0.5), { ground: '#1f6f72', line: '#cfe0d2', cols: ['#d79a3a', '#cfe0d2', '#1c2650'], rep: 0.12, grid: false }); const A = [[0.12, 0.25], [0.2, 0.36], [0.34, 0.42], [2.06, 0.42], [2.2, 0.36], [2.28, 0.25], [2.2, 0.14], [2.06, 0.08], [0.34, 0.08], [0.2, 0.14]]; arab(P, P.rect(0, 0, 2.4, 0.5), { ground: '#1c2650', line: '#d9d8d0', line2: '#4a5a94', cols: ['#d9d8d0', '#6f80b8', '#d9d8d0'], rep: 0.24, weight: 0.9, pts: A, grid: false }); P.outline(A, '#e8e2d0', 0.02); }, 2.4, 0.5, 768), 0.5));
   // the riwaqs' floor (d05): white slabs parted by black inlay lines into squares of 3.6 m, highly polished

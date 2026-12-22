@@ -75,7 +75,7 @@ export function gateGeometries(g) {
   G.floor.push(boxGeometry(-o, o, -0.02, 0.02, -d, 0));
   G.roof.push(boxGeometry(-hw, hw, WALL_H - 0.3, WALL_H, -depth, -0.06), boxGeometry(-hw, hw, g.h - 0.2, g.h, -0.9, 0.1), boxGeometry(-hw, -hw + 0.1, WALL_H, g.h, -0.9, 0), boxGeometry(hw - 0.1, hw, WALL_H, g.h, -0.9, 0), boxGeometry(-hw, hw, WALL_H, g.h, -0.92, -0.86));
   if (!g.closed) G.outer.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H - 0.3), [D], -depth, (x, y) => [x / 5.25, y / WALL_H], true));
-  G.led.push(ribbon(archPts(-o - 0.34, o + 0.34, 1.0, spring, g.apex + 0.36, 16).slice(1, -1), 0.08, 0.04));
+  G.led.push(ribbon(archPts(-o - 0.34, o + 0.34, 1.0, spring, g.apex + 0.36, 16).slice(1, -1), 0.15, 0.04));
   G.cable.push(twisted(archPts(-o - 0.1, o + 0.1, 0.1, spring, g.apex + 0.12, 16), 0.12));
   return G;
 }

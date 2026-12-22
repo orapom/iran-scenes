@@ -57,7 +57,8 @@ export const GATES = {
   faraj: { side: 'w', at: 33.3, w: 5.1, open: 3.2, door: [3.2, 4.3] },
 };
 // the clock tower over Bab al-Sa'a: 14 m above the second storey (B), its stages traced from b10
-export const CLOCK = { w: 4.1, shaft: [12.3, 15.4], balcony: 15.4, faces: [15.6, 18.5], cornice: 19.5, lantern: [19.6, 21.6], dome: 24.0, top: 26.3 };
+// 5 m of shaft show under the gallery on b10 (scaled by the tower's 4.1 m sides), so the 14 m are read to the dome's top, not the finial's
+export const CLOCK = { w: 4.1, shaft: [12.3, 17.6], balcony: 17.6, faces: [17.8, 20.7], cornice: 21.7, lantern: [21.8, 23.8], dome: 26.2, top: 28.5 };
 
 // the northern halls on p01 (north-halls.js): x0, x1 and z0, z1
 export const HALLS = {

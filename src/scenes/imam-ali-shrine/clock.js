@@ -1,11 +1,11 @@
 // The clock tower over Bab al-Sa'a (ALMERJA-C, HAYD p.4, IMAMALI p.24; photos b10, c01, e04, n03): about 14 m over the
-// second storey (top 26.3 m over the courtyard); a square shaft dressed in blue haft-rang tile with tall pointed
+// second storey to the dome's top (26.2 m; the finial ends 28.5 m over the courtyard); a square shaft dressed in blue haft-rang tile with tall pointed
 // panels of interlaced brick arches (e05), over them on each side a line of the testimony in gold (e04, e05, c01), a gallery on tiled muqarnas with a gilt railing and lanterns at
 // the corners, the clock stage with a dial on each of its four sides (e15: black Roman numerals on pale segments, a pale heart, in a black
 // ring and a frame of cream brick), a
 // second muqarnas cornice, and on the square roof eight gilded piers with round-headed openings carrying a gilded dome over the bells, with a finial.
 // Built about its own axis at the origin, y from the courtyard floor; placed over the gate on the east side.
-import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, Vector2, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace, CircleGeometry, MeshBasicMaterial, ConeGeometry, DoubleSide, BufferGeometry, Float32BufferAttribute } from 'three';
+import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, Vector2, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace, CircleGeometry, MeshBasicMaterial, ConeGeometry, TubeGeometry, CatmullRomCurve3, Vector3, DoubleSide, BufferGeometry, Float32BufferAttribute } from 'three';
 import { ribbon } from './arcade.js';
 import { CLOCK, GATES, COURT } from './plan.js';
 import { shared } from './context.js';
@@ -18,7 +18,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 export const meta = {
   id: 'imam-ali-shrine/clock-tower', name: { fa: 'برج ساعت', en: 'The clock tower' },
   kind: 'building-part', place: 'imam-ali-shrine', made: 'code',
-  size: { w: 5.6, d: 5.6, h: 14 },
+  size: { w: 5.6, d: 5.6, h: 16.2 },
   sources: ['src/scenes/imam-ali-shrine/PLAN.md#the-clock-tower', 'reference photos c01, b02, n03 (SOURCES.md)'],
   budget: { tris: 20000 },
 };
@@ -108,8 +108,8 @@ export function build(ctx) {
   const sheet = (text) => { const P = tilePainter({ W: phone ? 768 : 1536, H: Math.round((phone ? 768 : 1536) * H / w), w, h: H, seed: 333 }), R = P.rect, F = w / 4, T0 = CLOCK.balcony - 0.72 - s0, t0 = T0 - 0.6, ap = t0 - 0.12, sp = ap - 2.6, X0 = P.X, Y0 = P.Y;
     P.fill(R(0, 0, w, H), C.cream); arab(P, R(0, 0, w, t0), { ground: C.cream, line: C.gold, line2: '#2f3a78', cols: [C.turq, C.navy, C.gold], rep: 0.36, cx: w / 2, weight: 0.8, grid: false });
     for (let i = -1; i < 5; i++) { const x = i * F, L = [[x + F / 2, ap - 0.02], [x + F * 0.9, ap - 0.33], [x + F / 2, ap - 0.68], [x + F * 0.1, ap - 0.33]].map(([a, b]) => [a + F / 2, b + 0.06]); P.fill(R(0, 0, w, t0), C.turq, L); arab(P, R(0, 0, w, t0), { ground: C.turq, line: C.cream, cols: [C.gold, C.navy, C.cream], rep: 0.3, weight: 0.8, pts: L, grid: false }); P.fill(R(0, 0, w, t0), C.cream, shamsaPts(x + F, ap - 0.29, 0.1, 0.16, 4, 0.2)); P.star(x + F, ap - 0.29, 0.06, 4, C.gold, '#8f3f38');
-      const S = archPts(x, x + F, sp, sp + 1.0, ap - 0.8, 10); arab(P, R(x, 0, x + F, t0), { ground: C.navy, line: '#d9c58a', line2: C.turq, cols: [C.cream, C.turq, C.cream], heart: '#8f3f38', rep: 0.52, cx: x + F / 2, weight: 0.75, pts: S, grid: false }); P.fill(R(0, 0, w, t0), C.turq, shamsaPts(x + F, ap - 1.05, 0.15, 0.26, 6, 0.2)); P.star(x + F, ap - 1.03, 0.09, 7, C.cream, '#8f3f38'); }
-    for (let i = -2; i < 5; i++) { const A = archPts(i * F, (i + 2) * F, sp, sp + 0.6, ap, 26, 2.3); P.outline(A, C.ink, 0.15); P.outline(A, C.cream, 0.125); brickEdge(P, A, 0.095, [C.brick, C.ink]); brickEdge(P, A, 0.085, [C.brick, '#c9b288']); }
+      const S = archPts(x, x + F, 0.12, sp + 1.0, ap - 0.8, 10); arab(P, R(x, 0, x + F, t0), { ground: C.navy, line: '#d9c58a', line2: C.turq, cols: [C.cream, C.turq, C.cream], heart: '#8f3f38', rep: 0.52, cx: x + F / 2, weight: 0.75, pts: S, grid: false }); P.fill(R(0, 0, w, t0), C.turq, shamsaPts(x + F, ap - 1.05, 0.15, 0.26, 6, 0.2)); P.star(x + F, ap - 1.03, 0.09, 7, C.cream, '#8f3f38'); }
+    for (let i = -2; i < 5; i++) { const A = archPts(i * F, (i + 2) * F, 0.12, sp + 0.6, ap, 26, 2.3); P.outline(A, C.ink, 0.15); P.outline(A, C.cream, 0.125); brickEdge(P, A, 0.095, [C.brick, C.ink]); brickEdge(P, A, 0.085, [C.brick, '#c9b288']); }
     const brick = (a, b, v) => { for (let x = v ? a.y0 : a.x0; x < (v ? a.y1 : a.x1); x += 0.12) P.fill(v ? R(a.x0, x + 0.006, a.x1, x + 0.114) : R(x + 0.006, a.y0, x + 0.114, a.y1), b); }; const frame = (y0, y1) => { P.fill(R(0, y0, w, y0 + 0.08), C.ink); P.fill(R(0, y1 - 0.08, w, y1), C.ink); brick(R(0, y0 + 0.01, w, y0 + 0.07), C.brick); brick(R(0, y1 - 0.07, w, y1 - 0.01), C.brick); };
     P.fill(R(0, t0, w, T0 + 0.1), C.turq); arab(P, R(0, t0, w, T0), { ground: C.turq, line: C.navy, cols: [C.cream, C.gold, C.cream], heart: '#8f3f38', rep: 0.27, weight: 0.8, grid: false }); { const y = (t0 + T0) / 2, hh = 0.2, a = 0.52, b = w - 0.52, K = [[a, y], [a + 0.09, y + hh * 0.55], [a + 0.24, y + hh], [b - 0.24, y + hh], [b - 0.09, y + hh * 0.55], [b, y], [b - 0.09, y - hh * 0.55], [b - 0.24, y - hh], [a + 0.24, y - hh], [a + 0.09, y - hh * 0.55]]; P.fill(R(0, t0, w, T0), C.navy, K); P.outline(K, C.gold, 0.02); script(P.g, text, X0(a + 0.2), Y0(y + 0.175), X0(b - a - 0.4), Y0(0) - Y0(0.35), { fill: '#f2c766', stretch: 1.6 }); } frame(t0 - 0.04, T0 + 0.04);
     const q0 = f0 - s0 + 0.35; band(P, R(0, f0 - s0 - 0.2, w, q0), { ground: C.navy, guard: 0.05, rep: 0.27, gcol: C.brick }); arab(P, R(0, q0, w, H), { ground: C.navy, line: '#d9c56a', line2: C.cream, cols: [C.cream, C.turq, C.cream], heart: '#8f3f38', rep: 0.62, cx: w / 2, weight: 0.8, grid: false });
@@ -159,7 +159,10 @@ export function build(ctx) {
   const dome = new Mesh(new LatheGeometry(prof, 32), M.goldDome); dome.position.y = l1 + 0.3; dome.castShadow = true; g.add(dome);
   const bell = new Mesh(new CylinderGeometry(0.3, 0.45, 0.6, 12), new MeshStandardMaterial({ color: '#6b5a3a', metalness: 0.8, roughness: 0.4 })); bell.position.y = l0 + 1.2; g.add(bell);
 // the finial (c01): a collar, a flattened ball, a long neck with a small knob and the spike
-  { const f0 = l1 + 3.0, k = CLOCK.top - f0, fin = new Mesh(new LatheGeometry([[0.14, 0], [0.07, 0.07], [0.1, 0.13], [0.06, 0.19], [0.17, 0.25], [0.21, 0.31], [0.17, 0.37], [0.06, 0.43], [0.05, 0.49], [0.1, 0.53], [0.05, 0.57], [0.035, 0.68], [0.06, 0.71], [0.025, 0.74], [0.001, 1]].map(([r, y]) => new Vector2(r, f0 + y * k)), 14), M.goldTrim); g.add(fin); }
+  { const f0 = l1 + 3.0, k = CLOCK.top - f0, fin = new Mesh(new LatheGeometry([[0.14, 0], [0.07, 0.07], [0.1, 0.13], [0.06, 0.19], [0.17, 0.25], [0.21, 0.31], [0.17, 0.37], [0.06, 0.43], [0.05, 0.49], [0.1, 0.53], [0.05, 0.57], [0.035, 0.62], [0.03, 0.72], [0.001, 0.725]].map(([r, y]) => new Vector2(r, f0 + y * k)), 14), M.goldTrim); g.add(fin);
+    // at its top the word «الله» cut in open metal (c01 shows it plainly), and under the ball a cluster of white bulbs on short arms
+    const y0 = f0 + 0.68 * k, u = 0.32 * k, bar = (P, r = 0.022) => new TubeGeometry(new CatmullRomCurve3(P.map(([a, b]) => new Vector3(0, y0 + b * u, a * u))), 14, r, 5, false), word = new Mesh(mergeGeometries([bar([[0, 0], [0.01, 0.5], [0, 1]]), bar([[0, 0.24], [-0.14, 0.18], [-0.27, 0.26], [-0.3, 0.45], [-0.34, 0.78]]), bar([[-0.15, 0.2], [-0.14, 0.45], [-0.17, 0.7]]), bar([[0, 0.24], [0.14, 0.32], [0.22, 0.56], [0.3, 0.28], [0.38, 0.12], [0.44, 0.34]], 0.017)]), M.goldTrim); word.name = 'finial-word'; g.add(word);
+    const B = [], A = []; for (let i = 0; i < 26; i++) { const a = i * 2.39996, e = ((i + 0.5) / 26 - 0.5) * 1.5, r = 0.36, c = Math.cos(e) * r; B.push(new SphereGeometry(0.036, 7, 5).translate(Math.cos(a) * c, f0 + 0.17 * k + Math.sin(e) * r * 0.55, Math.sin(a) * c)); A.push(new CylinderGeometry(0.008, 0.008, r * 0.8, 4).translate(0, r * 0.5, 0).rotateZ(-Math.PI / 2 + e * 0.5).rotateY(-a).translate(0, f0 + 0.17 * k, 0)); } g.add(new Mesh(mergeGeometries(B), beadM), new Mesh(mergeGeometries(A), slabM)); }
   // lamps on the four corners of the roof and in the lantern (n01, n03)
   const lampM = new MeshBasicMaterial({ color: '#3a3226', toneMapped: false });
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const l = new Mesh(new BoxGeometry(0.35, 0.3, 0.35), lampM); l.position.set(x * 1.85, l0 + 0.2, z * 1.85); g.add(l); }

@@ -56,7 +56,7 @@ So the CAD heights are used, and the 17 / 38 / 42 m are recorded in NOTES.md as 
 | 29 | Platform | to x 30.5, 1.0 high, 30.4 between the halls | B | p01; HAYD 33 long, "20 wide" not found on p01 |
 | 30 | Side halls | 12.7 × 5.5, 4.6 high | B | p01 |
 | 31 | Umbrellas | 4 + 4 at 18 spacing, z ±31, 18.6 high | C | b07, a08, satellite |
-| 32 | Clock tower | 4.1 square, top 26.3 | B / C | ALMERJA-C (14 above the 2nd storey); b10 |
+| 32 | Clock tower | 4.1 square, dome's top 26.2, finial's tip 28.5 | B / C | ALMERJA-C (14 above the 2nd storey); b10 |
 | 33 | Doors | Qibla 3.48 × 4.30, Faraj 3.20 × 4.30, Muslim 3.30 × 4.00 | B | IMAMALI |
 
 ## The courtyard
@@ -70,10 +70,12 @@ al-Qibla is the southern one. Bab al-Tusi opens 12 m east of the northern one, o
 iwan leads to a domed hall (closed here). Bab al-Sa'a is at z −0.3, Bab Muslim one bay north of it, Bab al-Faraj at
 z 33.3 on the west side. A side gate stands on the axis of the arcade bay it runs through: Bab Muslim at z −6.7, Bab al-Faraj at 33.6.
 ## The clock tower
-Over Bab al-Sa'a: tiled shaft (its arches 1 m apart, its line of writing at 14.1-14.7: e05), gallery at 15.4, faces 15.6–18.5, cornice, eight columns, dome to 24.0 (b10).
+Over Bab al-Sa'a: tiled shaft (its arches 1 m apart, its line of writing just under the gallery: e05), gallery at 17.6, faces 17.8–20.7, cornice at 21.7, eight columns, dome to 26.2, finial to 28.5 (b10, scaled by the tower's own
+width seen cornerwise, 5.8 m: at least 5 m of shaft between the arcade's roof and the gallery; until pass 4 the gallery stood at 15.4).
 ## The shrine block
 North and south faces: a great iwan 6.6 m wide on the axis, three bays to its east and four to its west (to the
-west arcade), the bay on each side of it a doorway (p01: passages at x −5.9 and 6.5). East wings: narrow, wide, narrow.
+west arcade), the bay on each side of it a doorway (p01: passages at x −5.9 and 6.5; a11 shows the large striped doorway one or two bays nearer the south-east corner: not settled).
+Both east corners are cut off at 45°, about 1.2 m wide (a07, a11, n13; width C). East wings: narrow, wide, narrow.
 ## The platform
 The low wall and silver railing on the east edge (B, IMAMALI: 0.90 and 0.75 m; the wall
 is drawn 0.55 m over the platform from a08).

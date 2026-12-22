@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 4 of 7
+- **Inscriptions of the tomb chamber**, read on d08, d09, d11 and d13 and checked against the Quran's text: 76:1-31 over the east and north walls, 24:35-37 on the west wall, 78:1-40 round the ring under the drum; «السلام» and «العزيز» on one impost of the riwaq (d02); «الله» on the clock tower's finial (c01). What was read, what is ours, and which wall stays without letters because no photo shows it: `NOTES.md#inscriptions`.
+- **Gold:** sheets nearly even with hairline joints, on the dome, the minarets and the front; the eave runs on down both sides of the raised middle; plain rows like a pyramid under the hood; shafts no longer white from the court.
+- **Inside:** mirror walls in rows of raised stars with ribs, half the contrast; zarih with real metal contrast, three mouldings to each arch, flat flowers, urns, one rounded onyx foot; riwaqs with blind arches in further patterns and ribbed vaults; lighter onyx, twisted colonnettes, inner dome with turquoise fields.
+- **Outside:** the shrine's east corners cut off with stacked panels; three designs of bay; striped doorways; clock tower 2.2 m higher (b10), new finial; umbrellas redrawn; blue carpets over the whole east court; many more visitors, half of them men, many in white; warmer roofs and town; palms and the Najaf sea in the west; a cross wing in Sahn Fatimah.
+- **Night:** stars and rings of light on the finials, great iwans outlined in white, weaker green washes.
+- **Reviewed by:** Opus 5.6 (`reviews/2026-12-22-pass4-opus.md`). **Codex: unavailable.** The orchestrator's points after pass 3 were done in the short passes; its speed point is still open for the start-up.
+- **The review's findings:** 3, 4, 7, 9, 11, 12, 14 and 16 done. In part: 1 (the tomb chamber; the dome's band, the cornices and the courts are not confirmed word for word), 2 (glass and ribs, the squinches keep their form), 5 and 6 (tiers and mouldings; vines are still scrolls, bands without letters), 8 (ribs and side arches; the halls keep the plan's width), 10 (three designs and not four; the doorway stays where p01 has it, though a11 shows it nearer the corner), 13 (raised by 2.2 m; one photo), 15 (carpets, crowd and dress; the people library's faces and hands unchanged). The canopies east of the enclosure were built already.
+- **Checks:** all 30 waypoints reached on foot; set view, iwan, court, tomb chamber day and night, the other views by day, phone day and night; no script errors. GPU at 2560x1600, machine load 60-85, least value now / the live version before, measured in turn: set view 4.9 / 4.6 ms, before the iwan 4.6 / 4.4, tomb chamber 5.2 / 4.4, riwaq 5.6 / 5.8. The medians swing up to twice as high at this load. Triangles went up: set view 0.75 to 0.89 million, riwaq 0.97 to 1.15.
+- **Left:** start-up (6 to 9 s at this load, the live version the same; budget 1.5 s) and GPU on a quiet machine; the inscriptions named above, in thuluth; grapes and leaves on the zarih; squinches as kites; the riwaqs' thick piers; the striped doorway's place; the clock tower's height by a second photo; Bab al-Tusi and Bab al-Faraj were only walked through, not compared, in this pass.
+
 ## 2026-12-22, eighth short pass after pass 3 (9 minutes, three builders)
 - Courtyard: spandrels in three colourings after a02 (white, cobalt, ochre; the order is read on the north side and carried on
   round the others), narrow panels in grey-blue knots on cream, a quieter band between the storeys, upright window bars (c12).
@@ -12,7 +23,8 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   Minarets: shafts as bright as the dome from afar, corbel cups with sharp ribs (e20).
 - Reviewed by the orchestrator beside the frames of the passes before: eighteen views, day and night, desktop and phone; all 30
   waypoints reached on foot.
-- Left: GPU times on a quiet machine; the soffits of the tomb chamber's recesses are flat (d11: deep star facets) and the glass
+- GPU at 2560x1600, machine load about 10 (median): set view 4.5 ms, before the iwan 4.5, tomb chamber 4.3.
+- Left: the soffits of the tomb chamber's recesses are flat (d11: deep star facets) and the glass
   near the eye reads as grey triangles; the order of the spandrels on the south, east and west sides; narrower corbel cups;
   a second bell in the clock tower (c01); inscriptions not yet confirmed.
 

@@ -54,3 +54,18 @@ Fix the reviews' findings first, worst first; say why if you reject one.
 - Shared code outside `src/lib/shrine/` (engine, explore, site map, sky, people, tools): do not fix it here. Write a line starting
   `SHARED:` in PROGRESS.md (what, where, how bad, suggested patch); the orchestrator passes it on. Carry on with another part.
 - Pass 4 and later also act on `reviews/2026-12-22-after-pass3-orchestrator.md`. `src/lib/shrine/mirror.js` now also has `salt` from another scene: keep it.
+
+## From pass 4 on (added 22 Dec 2026, evening; wins over anything above that differs)
+- Reviews: `reviews/<date>-pass<n>-opus.md` (Opus 5.6) and, when Codex answered at once, `-codex.md`. No Fable any more. A missing
+  Codex review is noted as "Codex: unavailable" in the CHANGELOG.
+- Build only with `.work/imam-ali-shrine/b.sh`: it takes this scene's files from the main clone and everything shared from
+  origin/main in our own worktree `.work/imam-ali-shrine/wt/`. The main clone's engine, explore mode, sky and pages are older than
+  the site: read shared code in `wt/`. New there: `src/warm.js` prepares hidden parts ahead of need; parts made late call `ctx.warm()`
+  (`wt/src/scenes/README.md`), and `wt/tools/check-freeze.mjs` measures the longest frame.
+- Port 8391, not 8225 (other sessions use that). Stop your server when you end, by its process id.
+- Thirteen sessions share this Mac: ONE browser at a time (no parallel shots), no sub-workers. Disk is short: delete your trial
+  pictures and step copies when a part is done; keep only what the notes name.
+- Start pass 4 from the "Left" lists of the eight short passes in CHANGELOG.md and `reviews/2026-12-22-short6-codex.md`. Keep what
+  those passes won (gold with grey-blue sky sheets, the zarih's green light, spandrels in three colourings, light by place in the
+  tomb chamber): compare against `passes/4/before/`.
+- GPU budget 6 ms: the set view, before the iwan and the tomb chamber stood at 4.3-4.5 ms at machine load 10.

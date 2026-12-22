@@ -2,7 +2,7 @@
 // courtyard, the packed low old town of tan brick and render on the north, east and south, hotels of 8 to 12 storeys
 // here and there, water tanks on the roofs, and on the west the long tiled wall of the Sahn Fatimah expansion with its
 // upper court (its mass only: the expansion itself is for a later stage). A backdrop: the streets are not the real ones.
-import { Group, Mesh, PlaneGeometry, BoxGeometry, InstancedMesh, Object3D, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace } from 'three';
+import { Group, Mesh, PlaneGeometry, BoxGeometry, InstancedMesh, Object3D, MeshStandardMaterial, MeshBasicMaterial, Color, CanvasTexture, SRGBColorSpace } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
 import { shared } from './context.js';
@@ -21,7 +21,7 @@ const FRONTS = [[[5, 0.42, 0.42, 0.3, 'w'], [4, 0.6, 0.62, 0.14, 'b'], [6, 0.3, 
   [[8, 0.86, 0.46, 0.3, 'g'], [5, 0.74, 0.7, 0.12, 'b'], [10, 0.62, 0.8, 0.1, 'w'], [4, 0.7, 0.5, 0.26, 'p']],
   [[5, 0.52, 0.58, 0.2, 'p'], [6, 0.44, 0.6, 0.2, 'w'], [3, 0.7, 0.6, 0.14, 'b'], [7, 0.34, 0.4, 0.34, 'x']]];
 // dusty grey-beige render, grey concrete, dull brick (b10, a08)
-const WALL = [['#c3beb3', '#b5afa3', '#cbc8c0', '#aaa59b'], ['#b5b5b1', '#c2beb5', '#a2a4a4', '#b3ada2'], ['#8f7a70', '#a5998b', '#84716a', '#9c9186']];
+const WALL = [['#cbb798', '#bfa988', '#d1c2a6', '#b39d7e'], ['#b9b3a6', '#c6bca9', '#a8a59e', '#b8ac98'], ['#a88668', '#b59a7a', '#9a7a60', '#ad9474']];
 // dust in the air, thicker with distance than the scene's own fog, which is thin for the shrine's sake
 const dusty = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', `#include <fog_fragment>
   #ifdef USE_FOG
@@ -47,7 +47,7 @@ function facade(kind, night) {
 
 export function build(ctx) {
   const { U } = shared(ctx), g = new Group(), R = rng(1202), d = new Object3D(), list = [], c = new Color(); g.name = 'city';
-  const ground = new Mesh(new PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#a09a8e', roughness: 1 })); ground.material.onBeforeCompile = dusty;
+  const ground = new Mesh(new PlaneGeometry(6000, 6000).rotateX(-Math.PI / 2).translate(0, 0.5, 0), new MeshStandardMaterial({ color: '#ab9d84', roughness: 1 })); ground.material.onBeforeCompile = dusty;
   { // leave out the shrine's own ground: four strips round it
     const S = [[-3000, -140, -3000, 3000], [160, 3000, -3000, 3000], [-140, 160, -3000, -150], [-140, 160, 150, 3000]];
     ground.geometry = mergeGeometries(S.map(([a, b, e, f]) => new PlaneGeometry(b - a, f - e).rotateX(-Math.PI / 2).translate((a + b) / 2, 0.55, (e + f) / 2)));
@@ -70,10 +70,10 @@ export function build(ctx) {
       #endif`);
   };
   const kindOf = ([, , , h, , k]) => (h > 13 ? (k < 0.62 ? 1 : k < 0.9 ? 0 : 2) : k < 0.68 ? 0 : k < 0.86 ? 2 : 1);
-  mats.forEach((mat, q) => { const L = list.filter((b) => kindOf(b) === q), B = new InstancedMesh(box, mat, L.length); L.forEach(([x, z, w, h, l, k], i) => { d.position.set(x, 0.5, z); d.scale.set(w, h, l); d.updateMatrix(); B.setMatrixAt(i, d.matrix); B.setColorAt(i, c.set(['#eceae5', '#d6d2ca', '#f2f2f0', '#c8c2b8', '#dcd5c8', '#c9ccca', '#e6e0d8'][Math.floor((k * 53) % 1 * 7)]).multiplyScalar(0.9 + 0.3 * ((k * 17) % 1))); }); g.add(B); });
+  mats.forEach((mat, q) => { const L = list.filter((b) => kindOf(b) === q), B = new InstancedMesh(box, mat, L.length); L.forEach(([x, z, w, h, l, k], i) => { d.position.set(x, 0.5, z); d.scale.set(w, h, l); d.updateMatrix(); B.setMatrixAt(i, d.matrix); B.setColorAt(i, c.set(['#eee8dc', '#dccfb8', '#f2eee6', '#cfc0a8', '#e0d2ba', '#cccac4', '#eadfcc'][Math.floor((k * 53) % 1 * 7)]).multiplyScalar(0.9 + 0.3 * ((k * 17) % 1))); }); g.add(B); });
   // on the near roofs, all one instanced box: parapets, stair heads, one to four water tanks, sheds, and balconies up the fronts (b10, a08)
   const near = list.filter(([x, z]) => Math.hypot(x, z) < 320), bits = [], put = (x, y, z, w, h, l, col) => bits.push([x, y, z, w, h, l, col]);
-  for (const [x, z, w, h, l, k] of near) { const f = (n) => (k * n) % 1, y = 0.5 + h, wall = ['#c6c1b6', '#b5b0a6', '#d0cdc6'][Math.floor(f(31) * 3)], close = Math.hypot(x, z) < 230;
+  for (const [x, z, w, h, l, k] of near) { const f = (n) => (k * n) % 1, y = 0.5 + h, wall = ['#cbbda3', '#bcab90', '#d6ccba'][Math.floor(f(31) * 3)], close = Math.hypot(x, z) < 230;
     if (close && f(19) < 0.75) { const p = 0.5 + f(23) * 0.8; for (const s of [-1, 1]) { put(x + s * (w / 2 - 0.12), y, z, 0.26, p, l, wall); put(x, y, z + s * (l / 2 - 0.12), w, p, 0.26, wall); } }
     if (h < 15) put(x + w * (f(7) - 0.5) * 0.5, y, z + l * (f(11) - 0.5) * 0.5, 2.4 + f(13) * 2, 2.1 + f(17) * 0.8, 2.6 + f(5) * 2, wall);
     for (let i = 0, n = 1 + Math.floor(f(41) * 4); i < n; i++) put(x + w * (f(43 + i) - 0.5) * 0.75, y + (h < 15 ? 0.5 : 0.2), z + l * (f(59 + i * 3) - 0.5) * 0.8, 1.1, 1.2 + f(67) * 0.5, 1.1, ['#e8e8e4', '#a9b0b2', '#3f5a70', '#d9d6cc'][Math.floor(f(71 + i) * 4)]);
@@ -84,7 +84,10 @@ export function build(ctx) {
     const steel = [], S = (x, y, z, w, h, l) => steel.push(new BoxGeometry(w, h, l).translate(x, y, z)); near.filter((b) => b[5] > 0.9).forEach(([x, z, , h, , k]) => { const t = 7 + (k * 37 % 1) * 16; S(x, h + t / 2, z, 0.22, t, 0.22); S(x, h + t * 0.8, z, 1.6, 0.1, 0.1); S(x, h + t * 0.93, z, 0.1, 0.1, 1.2); });   // masts of 7 to 23 m (b10)
     const cx = -150, cz = -105; for (const [a, b] of [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]]) S(cx + a, 22, cz + b, 0.22, 43, 0.22); for (let y = 2; y < 43; y += 2.2) { S(cx, y, cz - 0.8, 1.6, 0.14, 0.14); S(cx, y, cz + 0.8, 1.6, 0.14, 0.14); S(cx - 0.8, y, cz, 0.14, 0.14, 1.6); S(cx + 0.8, y, cz, 0.14, 0.14, 1.6); } S(cx, 44, cz + 12, 0.9, 0.9, 46); S(cx, 48, cz, 0.3, 8, 0.3); S(cx, 43, cz - 9, 1.6, 1.8, 3); S(cx, 32, cz + 26, 0.08, 23, 0.08);
     g.add(new Mesh(mergeGeometries(steel), new MeshStandardMaterial({ color: '#8f8a80', roughness: 0.7 }))); }
+  // west of the town the belt of palms along the low ground and the pale water of the Najaf sea to the horizon (b08, b03): far flat
+  // bands in the colours the haze leaves them; how far off each begins is read on b08 only (grade D)
+  const far = [['#8d9384', '#0c1014', -2100, -1500, 7], ['#b9c3c8', '#12171f', -3700, -2100, 5]].map(([day, night, x0, x1, y]) => { const m = new Mesh(new PlaneGeometry(x1 - x0, 5200).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y, 300), new MeshBasicMaterial({ color: day, fog: false })); m.userData.tones = [new Color(day), new Color(night)]; g.add(m); return m; });
   g.traverse((o) => { o.userData.noCollide = true; });
-  g.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.75 * U.uLamp.value; };
+  g.userData.applyColors = (col, n = 0) => { for (const m of mats) m.emissiveIntensity = 0.75 * U.uLamp.value; for (const m of far) { m.visible = n < 0.6; m.material.color.copy(m.userData.tones[0]).lerp(m.userData.tones[1], n); if (col?.sky3) m.material.color.lerp(col.sky3, 0.68 - 0.3 * n); } };
   return g;
 }

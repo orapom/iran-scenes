@@ -26,7 +26,7 @@ the point are reversed in it: "15.18" is 18.15) · **ALMERJA-D** https://www.alm
 | Riwaqs | 30 × 31 m; marble to 2.20 m, then mirror work | HAYD p.2; IMAMALI p.11 | yes |
 | Tomb chamber | 13 m a side; 19.88 × 19.72 m outside | HAYD p.1; p02 | yes |
 | Zarih | 6.35 × 5.10 × 4 m, 17 windows and a door, 1942 | TM p.95 | yes |
-| Clock tower | about 14 m over the second storey; 8 gilded columns, 4 faces | ALMERJA-C | yes |
+| Clock tower | about 14 m over the second storey; 8 gilded columns, 4 faces | ALMERJA-C | yes, read to the dome's top (26.2 m): b10, scaled by the tower's 4.1 m sides, shows 5 m of shaft under the gallery, 4.4 m from there to the upper cornice and 6.7 m on to the finial's tip |
 | Qibla | bearing 201.8° | computed | people praying |
 
 ## Materials {#materials}
@@ -57,15 +57,26 @@ Scene −z points to 358.4° (OpenStreetMap ways 1058116519 and 1058164337, ODbL
 are read from p01 and the satellite image to about 2 m.
 
 ## Inscriptions {#inscriptions}
-Two are drawn, in a naskh (Amiri Bold, OFL, `src/lib/shrine/naskh.js`); the real ones are thuluth, so the shapes of the letters are ours.
+These are drawn, in a naskh (Amiri Bold, OFL, `src/lib/shrine/naskh.js`); the real ones are thuluth, so the shapes of the letters are ours.
 
 | Where | Text drawn | Read on | Text checked against | What is ours |
 |---|---|---|---|---|
 | Minarets' blue band | Quran 62:9, «يا أيها الذين آمنوا إذا نودي للصلاة من يوم الجمعة فاسعوا إلى ذكر الله وذروا البيع ذلكم خير لكم إن كنتم تعلمون» | e15: «قال تعالى يا أيها الذ…», «آمنوا إذا نودي», «للصلاة من», «يوم»; HAYD p.3 names the sura | https://api.alquran.cloud/v1/ayah/62:9/quran-simple | the verse goes once round in two rows, few vowel marks, the same on both minarets. In reality the lines interlace, begin «قال تعالى» and go on: e20 shows words of 62:10 («الصلاة فانتشروا», «الأرض وابتغوا»), not drawn |
 | Clock tower, under the gallery | «أشهد أن عليا ولي الله» and «أشهد أن عليا حجة الله» | e05 (the first, dead on), e04, c01, b10 (both, on neighbouring sides) | the photos themselves, all four agree | which pair of sides faces the court (grade D): the two lines stand by turns, as c01 and e04 show from two corners |
+| Tomb chamber, east wall | Quran 76:1-14: right end to «من نطفة أمشاج», arch «نبتليه …» to 76:12, left end 76:13-14 | d11 and d13, right arch: «خلقنا الإنسان من نطفة أمشاج» at the leg's foot, «نبتليه فجعلناه سميعا بصيرا إنا هديناه السبيل» up the leg | Tanzil "Simple" as served by https://api.alquran.cloud/v1/surah/76/quran-simple | where the arch hands over to the left end (after 76:12) |
+| Tomb chamber, north wall | Quran 76:15-31: right end to «إذا رأيتهم», arch «حسبتهم لؤلؤا منثورا …» to 76:30, left end 76:31 | d08: «كأسا كان مزاجها … عينا فيها تسمى سلسبيلا ويطوف عليهم ولدان مخلدون إذا رأيتهم» and «لؤلؤا منثورا» up the leg; d13: «إلا أن يشاء الله إن الله كان عليما حكيما» down the other leg | the same | the first words of the right end |
+| Tomb chamber, west wall | Quran 24:35 to «أذن الله أن» on the arch, «ترفع ويذكر … لا تلهيهم تجارة» (24:36-37) on the left end | d08: «فيها مصباح المصباح في زجاجة الزجاجة كأنها كوكب دري يوقد من شجرة مباركة زيتونة» from the arch's point down the left leg, «ترفع ويذكر فيها اسمه يسبح له فيها بالغدو والآصال رجال لا تلهيهم تجارة» along the dado; d11: the left leg | https://api.alquran.cloud/v1/ayah/24:35/quran-simple (and 36, 37) | nothing is written on the right leg and right end: what stands there before «الله نور» cannot be read |
+| Ring under the drum | Quran 78:1-40, once round | d09: 78:8 «وخلقناكم أزواجا» to about 78:20, over the north-west corner | https://api.alquran.cloud/v1/surah/78/quran-simple | that the sura goes once round, and so its start a little north of east |
+| Two imposts of the riwaq | «السلام», «العزيز» | d02, on neighbouring faces | the photo itself | which pier (grade D) |
+| Clock tower's finial | «الله» in open metal | c01, at full size | the photo itself | - |
+
+Which wall is which follows from the zarih: its long sides run east-west (p01) and show five windows, so d08 and d09 look from the
+south-east corner, d13 from the south-west one and d11 from the south; the text then runs on without a break from the east wall to the north
+one, as the sura does. (All four photos would also fit the room turned half round; grade C.) The south wall is on no photo: its bands carry scrolls.
+On the bands the letters stand in two rows, three words above three; the real lines interlace more freely.
 
 None of the others is drawn. Known but not confirmed word for word: Surat al-Fath on the dome's band (IMAMALI p.28), suras on the
 courtyard's upper band (HAYD p.3), a Persian poem in the gold iwan (HAYD p.3), verses in the drum (TM p.95). Confirmed, but too small
 to show: «يَدُ اللَّهِ فَوْقَ أَيْدِيهِمْ» (Quran 48:10) on the dome's finial (ALMERJA-D). These bands carry scrolls without letters.
 The cobalt imposts over the riwaqs' capitals carry Divine Names in white: photo d02 clearly shows «السَّلام» and «العزيز»
-on two neighbouring faces. The order and the other names are not known yet, so they are still drawn without them.
+on two neighbouring faces. The order and the other names are not known yet: these two stand on one pier, the others are still drawn without them.

@@ -7,10 +7,10 @@
 // gold crown (e23): a flat band, a hollow vine frieze, a second band with a row of sunflowers, great swelling gadroons, a row
 // of leaves, a last band, a pierced edge and lidded knops. Its bands carry verses in reality; none is copied: scrolls
 // stand in their place. The door, with its four small panes, is the end bay of the west side.
-import { Group, Mesh, BufferGeometry, Float32BufferAttribute, InstancedMesh, LOD, OctahedronGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, Color, LatheGeometry, Vector2, Vector3, BoxGeometry, TorusGeometry } from 'three';
+import { Group, Mesh, BufferGeometry, Float32BufferAttribute, InstancedMesh, LOD, OctahedronGeometry, Object3D, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, Color, LatheGeometry, Vector2, Vector3, BoxGeometry, TorusGeometry, TubeGeometry, CatmullRomCurve3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ZARIH } from './plan.js';
-import { shared } from './context.js';
+import { shared, polish } from './context.js';
 import { faceGeometry, boxGeometry, meshesOf, ribbon } from './arcade.js';
 import { rectPts, archPts } from '../../lib/shrine/arch.js';
 import { islimi } from '../../lib/shrine/ornament.js';
@@ -27,7 +27,7 @@ export const meta = {
 
 // chased metal: vine scrolls, leaves and bosses beaten up from the sheet: a height field as normal map, dark in the hollows
 const greys = (px, o) => { const c = islimi(px, { ground: '#161616', line: '#cfcfcf', line2: '#6a6a6a', cols: ['#ffffff', '#b8b8b8', '#ffffff'], heart: '#3a3a3a', weight: 1.7, ...o }), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return (u, v) => d[(Math.min(c.height - 1, Math.floor((1 - v) * c.height)) * c.width + Math.min(c.width - 1, Math.floor(u * c.width))) * 4] / 255; };
-const metal = (S, tex, color, o = {}) => { const m = new MeshStandardMaterial({ color, map: tex.map, normalMap: tex.normalMap, metalness: 1, roughness: o.rough ?? 0.24, envMap: S.env.room, envMapIntensity: o.env ?? 1.8, emissive: color, emissiveMap: tex.map, emissiveIntensity: o.glow ?? 0.1 }); m.normalScale.set(0.9, 0.9); return m; };
+const metal = (S, tex, color, o = {}) => { const m = new MeshStandardMaterial({ color, map: tex.map, normalMap: tex.normalMap, metalness: 1, roughness: o.rough ?? 0.24, envMap: S.env.room, envMapIntensity: o.env ?? 1.8, emissive: color, emissiveMap: tex.map, emissiveIntensity: o.glow ?? 0.1 }); m.normalScale.set(o.deep ?? 1.3, o.deep ?? 1.3); return polish(m, { silver: !!o.silver, deep: o.silver ? 1.15 : 1.3, gain: o.gain ?? 1.15 }); };
 const painted = (S, w, h, draw, rx = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; t.repeat.set(rx, 1); return new MeshStandardMaterial({ map: t, roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.4 }); };
 
 // a many-lobed pointed arch (nine lobes, d08, e24), from the springing up to its point: outline of an opening `w` wide
@@ -54,13 +54,13 @@ function run(prof, hx, hz, len = 1) {
 export function build(ctx) {
   const { M, S, I } = shared(ctx), root = new Group(); root.name = 'zarih';
   const hx = ZARIH.x / 2 - 0.12, hz = ZARIH.z / 2 - 0.12, Y0 = 0.28, FOOT = 0.46, TOP = 2.42;
-  const vines = relief(S, 256, 256, greys(256), 2.6, 0.42), band = relief(S, 256, 128, greys(256, { weight: 1.2 }), 2.0, 0.35), rope = relief(S, 128, 128, (u, v) => { const a = ((u + v) % 1 + 1) % 1, d = Math.hypot(((u * 2) % 1) - 0.5, ((v * 2) % 1) - 0.5); return Math.max(Math.pow(Math.sin(a * Math.PI), 0.7) * 0.6, 1 - d * 2.6); }, 3, 0.5);
-  const chasedS = metal(S, vines, '#f1f1f0', { env: 2.5, glow: 0.16 }), chasedG = metal(S, vines, '#f2cb62', { env: 1.8 }), bandG = metal(S, band, '#f3ce68', { env: 1.8, rough: 0.2 }), vineG = metal(S, rope, '#f2cb62', { env: 1.8 });
+  const vines = relief(S, 256, 256, greys(256), 3.0, 0.5), band = relief(S, 256, 128, greys(256, { weight: 1.2 }), 2.4, 0.5), rope = relief(S, 128, 128, (u, v) => { const a = ((u + v) % 1 + 1) % 1, d = Math.hypot(((u * 2) % 1) - 0.5, ((v * 2) % 1) - 0.5); return Math.max(Math.pow(Math.sin(a * Math.PI), 0.7) * 0.6, 1 - d * 2.6); }, 3, 0.5);
+  const chasedS = metal(S, vines, '#eceef2', { env: 2.6, glow: 0.05, silver: true, gain: 1.1 }), chasedG = metal(S, vines, '#f2cb62', { env: 1.8 }), bandG = metal(S, band, '#f3ce68', { env: 1.8, rough: 0.2 }), vineG = metal(S, rope, '#f2cb62', { env: 1.8 });
   // pale enamel: white ground, roundels and long cartouches edged in cobalt, blue scrolls in them (d08), 0.9 m a repeat
   const enamel = painted(S, 512, 96, (g) => { g.fillStyle = '#e8ebef'; g.fillRect(0, 0, 512, 96); const sc = g.createPattern(islimi(40, { ground: '#e9ebf1', line: '#24409c', line2: '#9fb0da', cols: ['#24409c', '#5f78c4', '#24409c'], heart: '#e9ebf1', weight: 0.9 }), 'repeat'); g.strokeStyle = '#33479a'; g.lineWidth = 4; for (const [x, rx] of [[48, 34], [256, 150], [464, 34]]) { g.beginPath(); if (rx < 40) g.arc(x, 48, 34, 0, 7); else { g.moveTo(x - rx, 48); g.lineTo(x - rx + 26, 14); g.lineTo(x + rx - 26, 14); g.lineTo(x + rx, 48); g.lineTo(x + rx - 26, 82); g.lineTo(x - rx + 26, 82); g.closePath(); } g.fillStyle = sc; g.fill(); g.stroke(); } });
   const acc = { foot: [], panel: [], back: [], trim: [], gold: [], enamel: [], bar: [], fillet: [], cavetto: [], plate2: [], plate: [], hbar: [] };
-  // the marble foot, wider than the grille (p02: 7.36 x 6.15 m)
-  acc.foot.push(run([[0.5, 0], [0.5, 0.022], [0.31, 0.03], [0.335, 0.08], [0.33, 0.13], [0.29, 0.175], [0.23, 0.195], [0.2, 0.235], [0.13, 0.26], [0.1, Y0], [-0.4, Y0]], hx, hz, 1));
+  // the onyx foot, one low rounded moulding (d08, d11); on p02 it measures 7.36 x 6.15 m, a hand's breadth more than here
+  acc.foot.push(run([[0.32, 0], [0.345, 0.045], [0.35, 0.1], [0.325, 0.155], [0.27, 0.195], [0.2, 0.215], [0.165, 0.235], [0.14, 0.262], [0.1, Y0], [-0.4, Y0]], hx, hz, 1));
   acc.panel.push(run([[0.12, Y0], [0.12, Y0 + 0.1], [0.05, FOOT - 0.02], [0, FOOT]], hx, hz, 0.2));
   const knobs = [], knobEnds = [], cols = [], caps = [], bosses = [], palms = [], gads = [], leaves = [], o = new Object3D();
   const side = (n, hw, t, nn, at) => {
@@ -69,7 +69,8 @@ export function build(ctx) {
       const cx = -bw + (i + 0.5) * w, ow = w - 0.21, eL = i ? 0 : 0.07, eR = i < n - 1 ? 0 : 0.07, A = cusped(ow, FOOT + 0.06, 1.6, 2.2).map(([x, y]) => [x + cx, y]);
       const isDoor = nn[0] === -1 && i === n - 1;
       acc.panel.push(faceGeometry(rectPts(cx - w / 2 - eL, cx + w / 2 + eR, FOOT, TOP), [A], 0, (x, y) => [x / 0.23, y / 0.23]).applyMatrix4(m));
-      acc.trim.push(ribbon([...A], 0.022, 0.03).applyMatrix4(m), ribbon(A.map(([x, y]) => [cx + (x - cx) * 1.13, y > 1.6 ? 1.6 + (y - 1.6) * 1.1 : y]), 0.012, 0.018).applyMatrix4(m));
+      // the arch's three mouldings, one behind the other (d13)
+      for (const [k, r, z] of [[1, 0.013, 0.012], [1.065, 0.014, 0.03], [1.135, 0.012, 0.022]]) acc.trim.push(new TubeGeometry(new CatmullRomCurve3(A.filter(([, y]) => y > 1.55).map(([x, y]) => new Vector3(cx + (x - cx) * k, y > 1.6 ? 1.6 + (y - 1.6) * (1 + (k - 1) * 0.75) : y, z)), false, 'catmullrom', 0.01), 54, r, 3, false).toNonIndexed().applyMatrix4(m));
       // the green light behind, brighter above
       for (const [b0, b1] of [[FOOT, 0.95], [0.95, 1.25], [1.25, 1.55], [1.55, TOP]]) acc.back.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, b0, b1), [], -0.2).applyMatrix4(m));
       // the grille: turned knobs on a lattice of bars
@@ -109,7 +110,7 @@ export function build(ctx) {
   const green = new MeshBasicMaterial({ color: '#17a35c', toneMapped: false });
   const barM = new MeshStandardMaterial({ color: '#77797a', metalness: 1, roughness: 0.3, envMap: S.env.room, envMapIntensity: 0.9 });   // the lattice behind the knobs, in their shade
   const railM = new MeshStandardMaterial({ color: '#ecebe6', metalness: 1, roughness: 0.22, envMap: S.env.room, envMapIntensity: 1.6 });   // the level rails, silver like the knobs they join (d13)
-  const knobM = new MeshStandardMaterial({ color: '#f3f2ee', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.7, vertexColors: true });
+  const knobM = new MeshStandardMaterial({ color: '#dcdedf', metalness: 1, roughness: 0.18, envMap: S.env.room, envMapIntensity: 1.6, vertexColors: true }); polish(knobM, { silver: true, deep: 1.5 }); polish(railM, { silver: true, deep: 1.4 });
   for (const g of acc.plate) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.14, uv.getY(i) / 0.23); }
   const out = meshesOf(acc, { foot: I.onyxL, panel: chasedS, plate: chasedS, back: green, trim: M.silverIn, gold: bandG, plate2: bandG, cavetto: chasedG, fillet: M.goldIn, enamel, bar: barM, hbar: railM }, { shadow: [], noCollide: [], name: 'zarih' });
   root.add(...Object.values(out));
@@ -135,9 +136,14 @@ export function build(ctx) {
   { const at = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.01), 0, sz * (hz + 0.01)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); at.push(o.matrix.clone()); }   // the gold corner columns, wound with vines
     const g = L([[0.05, 0.5], [0.05, TOP - 0.05]], 20), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.5, uv.getY(i) * 9); inst(g, chasedG, at); inst(L([[0.09, FOOT], [0.09, 0.5], [0.055, 0.54], [0.07, 0.56], [0.05, 0.58], [0.05, TOP - 0.1], [0.075, TOP - 0.06], [0.075, TOP]], 16).scale(0.98, 1, 0.98), M.goldIn, at); }
   inst(new SphereGeometry(0.03, 10, 6).scale(0.8, 1.15, 0.45), M.goldIn, bosses);
-  { const g = new SphereGeometry(0.178, 12, 8, 0, Math.PI, 0.25, Math.PI - 0.5).scale(1, 0.72, 0.72), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.2, uv.getY(i)); inst(g, chasedG, gads); inst(new TorusGeometry(0.128, 0.014, 4, 10, Math.PI).rotateZ(-Math.PI / 2).rotateY(Math.PI / 2).translate(0.18, 0, 0), M.goldIn, gads); inst(new SphereGeometry(0.07, 6, 5, 0, Math.PI).scale(0.95, 0.85, 0.6), M.goldIn, leaves); }
-  { const sun = Array.from({ length: 40 }, (_, i) => { const a = -i / 40 * 6.2832, r = i % 2 ? 0.078 : 0.104; return [Math.cos(a) * r, Math.sin(a) * r]; }); inst(mergeGeometries([faceGeometry(sun, [], 0.03), new SphereGeometry(0.048, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0, 0.03)]), M.goldIn, caps); }   // sunflower rosettes (e23)
-  inst(new LatheGeometry([[0.045, 0], [0.028, 0.02], [0.024, 0.05], [0.05, 0.13], [0.058, 0.15], [0.05, 0.165], [0.03, 0.19], [0.018, 0.2], [0.026, 0.215], [0.001, 0.25]].map(([r, y]) => new Vector2(r, y)), 8), M.goldIn, palms);
+  { const g = new SphereGeometry(0.17, 12, 8, 0, Math.PI, 0.25, Math.PI - 0.5).scale(1, 0.72, 0.72), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.2, uv.getY(i)); inst(g, chasedG, gads); inst(new TorusGeometry(0.128, 0.024, 6, 12, Math.PI).rotateZ(-Math.PI / 2).rotateY(Math.PI / 2).translate(0.18, 0, 0), M.goldIn, gads); { const l = new SphereGeometry(0.075, 8, 8, 0, Math.PI).scale(1, 1, 0.5), p = l.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 0.075; p.setX(i, p.getX(i) * (y > 0 ? 1 : 1 - 0.75 * y * y)); p.setZ(i, p.getZ(i) * (1 - 0.35 * Math.exp(-((p.getX(i) / 0.02) ** 2)))); } l.computeVertexNormals(); inst(l, M.goldIn, leaves); }   /* broad leaves with a hollow midrib */ }
+  { // flat flowers 0.17 m across: two rings of petals, each petal a ridge, round a low seeded heart
+    const petal = (n, r0, r1, z, w) => { const P = []; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, q = (b, r, h) => [Math.cos(a + b) * r, Math.sin(a + b) * r, h], A = q(0, r0, z + 0.012), B = q(-w, (r0 + r1) * 0.55, z), C = q(0, r1, z + 0.004), D = q(w, (r0 + r1) * 0.55, z), M2 = q(0, (r0 + r1) * 0.55, z + 0.016); for (const t of [[A, B, M2], [B, C, M2], [C, D, M2], [D, A, M2]]) for (const p of t) P.push(...p); } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.computeVertexNormals(); return g; };
+    const heart = new SphereGeometry(0.036, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().rotateX(Math.PI / 2).scale(1, 1, 0.45).translate(0, 0, 0.03), disc = new CylinderGeometry(0.088, 0.092, 0.012, 16).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0, 0.004);
+    inst(mergeGeometries([disc, petal(12, 0.034, 0.093, 0.01, 0.23), petal(8, 0.024, 0.062, 0.022, 0.3), heart]), M.goldIn, caps); }   // sunflower rosettes (e23)
+  // the knops: fluted urns with a lid and a small ball (e23), and between them on the edge a fan of five leaves
+  { const u = L([[0.036, 0], [0.036, 0.015], [0.022, 0.03], [0.026, 0.05], [0.05, 0.13], [0.056, 0.145]], 14); flute(u, 7, 0.22); inst(mergeGeometries([u.toNonIndexed(), L([[0.06, 0.143], [0.062, 0.158], [0.05, 0.17], [0.03, 0.19], [0.018, 0.2], [0.026, 0.216], [0.012, 0.24], [0.001, 0.256]], 7).toNonIndexed()]), M.goldIn, palms);
+    const F = []; for (let i = -2; i <= 2; i++) { const a = i * 0.52, l = 0.085 - Math.abs(i) * 0.012, q = [[0, 0], [-0.017, l * 0.55], [0, l], [0.017, l * 0.55]].map(([x, y]) => [x * Math.cos(a) + y * Math.sin(a) + 0.1, y * Math.cos(a) - x * Math.sin(a)]); F.push(faceGeometry(q.reverse(), [], 0.03)); } inst(mergeGeometries(F), M.goldIn, palms); }
   const corners = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.13), 3.2, sz * (hz + 0.13)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); corners.push(o.matrix.clone()); }
   inst(new LatheGeometry([[0.08, 0], [0.04, 0.08], [0.11, 0.18], [0.12, 0.24], [0.05, 0.34], [0.03, 0.45], [0.001, 0.52]].map(([r, y]) => new Vector2(r, y)), 12), M.goldIn, corners);
   // the box within, under its cover, hardly seen through the grille
