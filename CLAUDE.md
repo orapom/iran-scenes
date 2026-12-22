@@ -137,6 +137,12 @@ Delete what you no longer need without being asked: at the end of every pass, be
 - Only what your own session made. Look before you delete; not sure whose it is or whether it is needed: leave it and ask. Remove a worktree
   with `git worktree remove` (no --force while it holds unsaved work).
 
+### Go easy on the machine (owner, 23 Dec 2026)
+About ten sessions share one computer (11 cores, 18 GB of memory). Slower is fine, blocking the others is not.
+- Blender: always `nice -n 15 .../Blender -t 4 -b ...` (4 of the 11 cores, and others go first). Other long jobs (Sculta, builds of
+  data, image work, whole-site builds): `nice -n 15` too.
+- One test browser at a time per session, closed as soon as the pictures are taken. Never `nice` a run that measures frame times.
+
 ### A site map in every scene (owner, 22 Dec 2026, binding on every session)
 Every scene has a geographically accurate map of the whole place, inside and outside, floor by floor: every building,
 room, court, garden, stair and street, north up, from OSM/plans/satellite (sources in SOURCES.md). Click a built part to
