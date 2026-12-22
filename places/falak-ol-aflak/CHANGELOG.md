@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the site map in three dimensions
+- **Changed:** `sitemap.js` only: the hill in 3D with contour lines, sampled from the scene's own ground (`src/scenes/falak-ol-aflak/relief.js`, cut off at the hill top), the towers, walls and gate at the heights in NOTES.md; the castle's true plan as a ghost.
+- **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not
+  the scene).
+- **Left:** the hill behind the castle beyond the scene's walking ground takes the nearest height.
+
 ## 2026-12-22: site map and explore mode
 - **Changed:** the scene opts into explore mode (walk the park, the slope, the ramp, the landing before the gate and the
   road round the bastion; fly over; the walls and towers stand as cliffs) and has a site map

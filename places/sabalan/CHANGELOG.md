@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the site map in three dimensions
+- **Changed:** `sitemap.js` only: the land in 3D with contour lines, sampled once from the scene's own height function (`src/scenes/sabalan/relief.js`), the tents and the ravine wall at their heights; the full map opens looking south to the massif.
+- **Reviewed by:** own check, day and night, desktop and phone, five or more parts clicked. Codex: not asked (the map, not
+  the scene).
+- **Left:** the massif is the scene's miniature, much nearer than in life.
+
 ## 2026-12-22: place folder
 - **Changed:** places/sabalan/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none
