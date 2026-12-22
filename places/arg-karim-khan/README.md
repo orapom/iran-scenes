@@ -24,6 +24,8 @@ The camera eye is 3.15 m high. The pass-1 brief and the review (`reviews/2026-12
 1.7 m so the lean reads better. That change was made in pass 1, but pass 1 was not kept. On a narrow (phone) screen
 the camera turns to look at the tower.
 
+Pictures of the place are only looked at; the town's outlines and streets are map data © OpenStreetMap contributors (ODbL 1.0).
+
 Other views, set with `?view=`: `gate` (the entrance façade and the tile panel), `garden` (the courtyard along the
 channel), `footing` (the exposed foundation pit at the foot of the leaning tower), `aerial`, and the interiors `rooms`
 (a west residential suite), `bath` (the octagonal changing room) and `warm` (the four-column hot room). The scene also
@@ -36,7 +38,7 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 
 | Part | File(s) | How |
 |---|---|---|
-| scene, views, lights, night | `src/scenes/arg-karim-khan.js` | Camera views; a 1400 m paving plane around it; one 4096² shadow map rendered once; day/night colours and light levels. |
+| scene, views, lights, night | `src/scenes/arg-karim-khan.js` | Camera views; one 4096² shadow map rendered once; day/night colours and light levels. |
 | walls, towers, iwans, roofs, rooms, hammam | `src/scenes/arg-karim-khan/sculta/build.mjs`, `interiors.mjs`, `hammam.mjs`, `roofs.mjs`, `square.mjs`, `water.mjs`, `pack.mjs` → `citadel.sculta`, `model.js` | Geometry written as Sculta source from the published dimensions, then packed into `model.js` for the browser. The southeast tower is tilted 5.1°. Rebuild with `node src/scenes/arg-karim-khan/sculta/build.mjs`. |
 | assembly | `src/scenes/arg-karim-khan/assembly.js` | Unpacks `model.js` and batches the parts by finish; tower brick courses follow the tilt. |
 | brick, stone, plaster, water | `src/scenes/arg-karim-khan/surfaces.js` | Procedural canvas textures and shader changes: brick and ashlar masonry, weathering, limewash, painted bath ceiling, lattice; night floodlights worked out per fragment; water with sky reflection (Fresnel), scrolling ripple normals and the stone bottom near the rims. |
@@ -60,7 +62,13 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 | gate range | `parts/gate-door.js`, `hashti-dome.js`, `gate-plaque.js` | Studded leaves, the rib net under the closed dome, the star-shaped plaque (text not confirmed: plain field). |
 | bath | `parts/bath-column.js`, `bath-relief.js`, `bath-bands.js`, `materials/bath-ceiling.js`, `bath-paint.js`, `bath-marble.js` | Twisted columns with muqarnas capitals, the deer and tree reliefs in the bench niches, the net of diamond bands with flower lozenges, palmettes and ewers in the warm room, arabesque domes, veined marble. |
 | lamps | `parts/court-lamps.js`, `materials/night-glow.js` | Floodlights at the pier feet and lamps in the rooms, worked out per pixel. |
-| site map | `sitemap.js`, `sitemap-around.js` | Every tower, room, hall, court, pool and roof, on five floors; the town from OpenStreetMap. |
+| the town's layout | `town-layout.js`, `sitemap-around.js` | Streets, storeys, the round island, cars and trees of the north street; outlines from OpenStreetMap. The boulevard on the south side runs in a tunnel under the square and is not drawn on the ground. |
+| the nearest buildings | `parts/town-near.js` (all in one mesh), `town-north-row.js`, `town-municipality.js`, `town-justice.js`, `facade-kit.js`, `materials/town-wall.js` | North row from photo 020, the municipality and the justice building from a photo each. No signs or writing. |
+| the roundabout | `parts/town-roundabout.js` | Hedge edge, cobbled ring, four lawns with low palms, a two-level basin and a two-tiered fountain, lit yellow by night; the paving over the tunnel and its mouth. |
+| the rest of the town | `parts/town-buildings.js`, `materials/town-facade.js`, `parts/town-streets.js` | Plain blocks out to the haze; streets with kerbs, pavements and lane marks; a few lit windows at night. |
+| town trees, lamps, cars | `parts/town-trees.js`, `parts/town-lamps.js`, `parts/town-cars.js` | Leafy trees within 40 m of the walk, simple ones beyond; lamp posts, glowing points by night; 110 parked saloons without marks. |
+| what is drawn | `view-cull.js` | Big meshes sorted into 15 m cells; only the cells in the frame are drawn, less what the 12 m walls hide and what is deep inside the rooms. |
+| site map | `sitemap.js`, `sitemap-around.js` | Every tower, room, hall, court, pool and roof, on five floors, with heights; the town as the scene has it. |
 | interior ornament | `src/scenes/arg-karim-khan/ornament.js` | Canvas textures: orosi sashes, painted plaster, cartouches, flower bouquets, ceilings, rugs, garlands. |
 | scene notes | `src/scenes/arg-karim-khan/README.md` | Dimensions, sources, view and explore parameters. |
 
@@ -77,7 +85,9 @@ reworked them (warm white, varied fixtures, own lights on the gate and tile pane
 From the review (`reviews/2026-12-21-astra-review.md`), the 22 Dec changelog entry and the pass-1 report:
 - Tile panel over the gate still looks cartoon-like.
 - The southeast tower's lean is hard to read from the default camera (eye 3.15 m, not ~1.7 m).
-- No city around the fort: the aerial view shows a 1400 m paving plane, and fog washes out the fort from far away.
+- The town: storeys and fronts are judged except for the buildings named above; beyond them plain blocks. The two gardens south-west are trees on bare
+  ground (grey on the site map). The mountains north of the city are not built.
+- The drone photo (`refs/drone-soraya.jpg`) shows other beds along the north wall and on the front lawns than those built.
 - Night lighting of the outer walls is even and one orange colour (the court's follows a dusk photo).
 - Brickwork and stone of the outer walls are too regular; the tower ornament bands read as dark printed bricks rather than relief.
 - The north-east tower (neither plan draws a way in), the bath's furnace, the small upper rooms over the entrances with their own small
@@ -85,11 +95,11 @@ From the review (`reviews/2026-12-21-astra-review.md`), the 22 Dec changelog ent
   and use inside are undocumented: plain plaster. Their three storeys rest on one uncited sentence of an encyclopaedia. The corner halls and east rooms have the plan's shape but plain plaster: no photo of them was found.
 - The plaque over the inner gate has no text until a legible photo is found.
 - `/favicon.ico` 404 on every scene (the site template declares no icon; fix belongs in `tools/build.mjs`).
-- The reference photos of the building's inner parts (inventory) are not listed in `SOURCES.md` yet; those of the square are.
 
 ## Frame time
-GPU time at 2560×1600, minimum / median of 40 frames, day and night within 0.1 ms, 22 Dec 2026 (build step 14): street 4.1 / 4.2 ms, garden
-4.6 / 4.7, rooms 4.6 / 4.8, aerial 4.9 / 5.0, display room 3.6 / 3.7, north forecourt 4.2 / 4.3. About 1.07 million triangles.
+GPU time at 2560×1600, least of 30 frames, 22 Dec 2026 (build steps 23 and 24; the machine was busy, load 30-100, so the medians mean little): street 3.2-3.4 ms,
+gate 3.4-4.1, footing 3.5, garden 5.0-5.2, rooms 4.5-4.9, aerial 4.9-5.7, bath 2.7, warm room 3.4. Day and night within 0.4 ms. The whole scene has about
+1.5 million triangles; 0.1 to 1.2 million are drawn, by view.
 
 ## History of the place
 Karim Khan Zand made Shiraz his capital. He had the Arg built in 1766–1767 as his residence and the

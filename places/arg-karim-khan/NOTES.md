@@ -72,3 +72,14 @@ Measured on Commons photos against the 4 m step of the openings (Arg-e_karim_kha
 | Lanterns | about 3.7 m high, two lanterns 0.76 m apart, every 12 m or so | commons-051 (twice the height of the people near it), commons-003 |
 | Stone seats | blocks about 0.5 x 0.5 x 0.45 m, in pairs, beside the kerbs | commons-049, commons-017 (beside the bin) |
 | People in view | 5 to 15 on the east side of the square by day | commons-051, commons-071, commons-020, commons-021 |
+
+## The town around
+| Fact | Value | Source |
+|---|---|---|
+| Boulevard on the south side | in a tunnel (`tunnel=yes`, `layer=-1`) from the roundabout, about 390 m south-east | OpenStreetMap ways 28367058, 28367075 |
+| Camera of photo 020 | x 4, z 78, eye 1.7 m, looking 24.6° from +x (north) toward -z (west), focal length 1453 px at 1800 px width | solved from the north-east tower's edge and height |
+| North row, by that camera | shops 5.8 m; awning from 4.0 m to 5.5 m; brown brick block 14.9 m, its left edge at z 72 (OpenStreetMap: 69) | photo 020 |
+| North street, by the drone photo | road 12.6 m between kerbs, three lanes; a row of parked cars at the far kerb, about 24 from tower to tower; trees on both pavements; ten beds along the wall | `refs/drone-soraya.jpg`, 10.4 px/m after enlarging, the towers' centres as marks |
+| Round island | about 41 m across; hedge edge, ring walk, lawns, basin about 16 m | OpenStreetMap way 464941173; proportions from `refs/commons-roundabout-night.jpg` |
+| Municipality | two storeys on a dark plinth, bowed entrance in the inner corner; height 9.6 m is judged from its doors | `refs/commons-municipality.jpg`; OpenStreetMap way 449163609 |
+| Justice building | three storeys, four-column porch, two forward end wings; height 11.6 m is judged from the people | `refs/commons-justice.jpg`; OpenStreetMap way 464899235 |

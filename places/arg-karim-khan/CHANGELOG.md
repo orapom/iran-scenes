@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 25
+- Changed: site map with heights and the town as built, two new places; the records brought up to date
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-25.md
+
 ## 2026-12-22: build step 24
 - Changed: the nearest town from photos: municipality, justice building, shops, the roundabout with its fountain; the boulevard in its tunnel
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

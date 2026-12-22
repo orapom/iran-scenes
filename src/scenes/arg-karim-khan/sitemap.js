@@ -10,6 +10,10 @@ import { stand } from './parts/tower-inside.js';
 import { plots, channel, sidePool, bedCenter, bedWidth } from './courtyard-layout.js';
 import { cutout } from './footing-layout.js';
 import { around, streets } from './sitemap-around.js';
+import { ISLAND, LINES, MAPPED, STOREY, WALK } from './town-layout.js';
+import { ROW } from './parts/town-north-row.js';
+import { ID as MUNICIPALITY, TOP as MUNICIPALITY_TOP } from './parts/town-municipality.js';
+import { ID as JUSTICE, TOP as JUSTICE_TOP } from './parts/town-justice.js';
 
 const D = Math.PI / 180, r2 = (v) => +v.toFixed(2);
 const rect = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map((p) => p.map(r2));
@@ -43,7 +47,7 @@ for (const [id, fa, en, x, z, yaw, dx, dz] of [['ne', 'برج شمال شرقی'
 }
 add('wall-east', 'دیوار شرقی', 'East wall', 'wall', 'g', rect(-39.8, 39.8, 59.4, 62.4), go(-22, 74, 0, 10), { nolabel: true });
 add('wall-west', 'دیوار غربی', 'West wall', 'wall', 'g', rect(-39.8, 39.8, -62.4, -59.4), go(0, -72, 180, 14), { nolabel: true });
-add('wall-north', 'دیوار شمالی', 'North wall', 'wall', 'g', rect(43.8, 46.8, -55.2, 55.2), go(56, 0, 90, 14), { nolabel: true });
+add('wall-north', 'دیوار شمالی', 'North wall', 'wall', 'g', rect(43.8, 46.8, -55.2, 55.2), go(58.4, 3.6, 90, 14), { nolabel: true });
 add('wall-south', 'دیوار جنوبی', 'South wall', 'wall', 'g', rect(-46.8, -43.8, -55.2, 55.2), go(-58, 0, -90, 14), { nolabel: true });
 
 // ---- the gate range
@@ -106,6 +110,28 @@ add('windcatcher', 'بادگیر', 'Windcatcher', 'tower', 'roof', rect(2.26, 8.
 for (const [id, fa, en, poly, x, z, yaw] of [['west', 'غربی', 'west', rect(-39.8, 39.8, -62, -59.4), 12, -60.7, 90], ['north', 'شمالی', 'north', rect(43.8, 46.3, -55, 55), 45, 10, 0], ['south', 'جنوبی', 'south', rect(-46.3, -43.8, -55, 55), -45, 10, 0], ['east', 'شرقی', 'east', rect(-39.8, 39.8, 59.4, 62), 18, 60.7, 90]])
   add(`walk-${id}`, `راه باروی ${fa}`, `Wall-walk, ${en} side`, 'path', 'roof', poly, roofGo(x, z, yaw, 0), { nolabel: true });
 
+// ---- heights for the map's model, from the scene itself (sculta/build.mjs, wing-layout.js, tower-layout.js): [what, wall height, more]
+const HIGH = [[/^tower-..$/, 15], [/^tower-.*room/, 4, { base: .1 }], [/^tower-.*top/, 1.2, { base: 4 }], [/^wall-/, 12], [/^gate$/, 5.6], [/^hashti$/, 6, { roof: 'dome' }], [/^east-room/, 6.4], [/^corner-(ne|nw|se)|-hall$/, 6.6], [/^talar-/, 7, { base: 1.1 }], [/^shahneshin-/, 6, { base: 1.1 }],
+  [/-room-\d|-entry-\d$/, 6.6, { base: 1.1, roof: 'vault' }], [/-upper$/, 2.8], [/^closet/, 3], [/^stair-/, 8], [/^bath-(sarbineh|warm)$/, 3.6, { roof: 'dome' }], [/^bath-/, 3], [/^roof-/, .4], [/^windcatcher$/, 5.6], [/^walk-/, .3], [/^(plaza|approach|footing|court)/, .1], [/^(channel|basin|pool)/, .25], [/^garden-/, .25, { detail: { trees: 26, treeH: 4.4 } }]];
+for (const a of areas) { const r = HIGH.find(([t]) => t.test(a.id)); if (r) Object.assign(a, { h: r[1] }, r[2]); }
+
+// ---- the town: what the scene has of it. One stands before a near building; to a farther one one flies up and looks down on it.
+const BOUND = { x: [-76, 75], z: [-88, 105] }, clamp = (v, [a, b]) => Math.min(b, Math.max(a, v)), towards = (x, z, X, Z) => Math.atan2(x - X, z - Z) / D;
+const level = new Map(MAPPED.map((b) => [b.id, b.levels]));
+const heightOf = (id) => (id === MUNICIPALITY ? MUNICIPALITY_TOP : id === JUSTICE ? JUSTICE_TOP : ROW[id]?.h ?? (level.get(id) ?? 1) * STOREY);
+const town = around.map((a) => {
+  const X = a.poly.reduce((s, p) => s + p[0], 0) / a.poly.length, Z = a.poly.reduce((s, p) => s + p[1], 0) / a.poly.length;
+  if (a.id === 'osm-464941173') return { ...a, built: true, h: .4, part: 'arg-karim-khan/town-roundabout', goto: go(-75.5, -62, towards(-75.5, -62, ISLAND.x, ISLAND.z), 0) };
+  if (a.kind !== 'building') return a;   // the two gardens have trees only: not built yet
+  const x = clamp(X, BOUND.x), z = clamp(Z, BOUND.z), near = Math.hypot(X - x, Z - z) < 48, part = a.id === MUNICIPALITY ? 'town-municipality' : a.id === JUSTICE ? 'town-justice' : a.id in ROW ? 'town-north-row' : 'town-buildings';
+  const sx = X > 76 ? 61.5 : x;   // before the north row one stands on the wall's side of the street
+  return { ...a, built: true, h: heightOf(a.id), roof: 'flat', part: `arg-karim-khan/${part}`, goto: near ? go(sx, z, towards(sx, z, X, Z), 8) : above(r2(x), 34, r2(z), towards(x, z, X, Z), -14) };
+});
+add('fountain', 'فوارهٔ میدان شهرداری', 'Fountain of the roundabout', 'water', 'g', circle(ISLAND.x, ISLAND.z, 8.1), go(-75.5, -66, towards(-75.5, -66, ISLAND.x, ISLAND.z), 0), { part: 'arg-karim-khan/town-roundabout', h: .6, base: .4 });
+add('tunnel-walk', 'سنگ‌فرش روی زیرگذر', 'Paving over the underpass', 'path', 'g', rect(...WALK.x, ...WALK.z), go(-75.5, 20, 90, 0), { part: 'arg-karim-khan/town-roundabout', h: .1 });
+// The boulevard's underpass (tunnel=yes in OpenStreetMap) is no way on foot: it is left off the map's paths.
+const ground = streets.filter((s, i) => !['osm-28367058', 'osm-28367075'].includes(s.id)).map((s, i) => ({ ...s, width: 2 * LINES[i].half }));
+
 // A click on water, a wall or a tower takes one to stand before it; everything else lands inside the area.
 export const sitemap = {
   meta: { id: 'arg-karim-khan/sitemap', name: { fa: 'نقشهٔ ارگ کریم‌خان', en: 'Site map of the Arg of Karim Khan' }, kind: 'sitemap', place: 'arg-karim-khan', made: 'code',
@@ -115,7 +141,7 @@ export const sitemap = {
   floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }, { id: 'upper', name: { fa: 'اتاق‌های بالا', en: 'Upper rooms' }, z: 4.4 }, { id: 'tower1', name: { fa: 'اشکوب دوم برج‌ها', en: 'Towers, second storey' }, z: 5.1 }, { id: 'roof', name: { fa: 'بام و بارو', en: 'Roofs and ramparts' }, z: 8.85 }, { id: 'tower2', name: { fa: 'اشکوب سوم برج‌ها', en: 'Towers, third storey' }, z: 9.1 }],
   startFloor: 'g',
   miniSpan: 90,
-  areas: [...areas, ...around],
-  paths: streets,
+  areas: [...areas, ...town],
+  paths: ground,
   sources: ['OpenStreetMap contributors, ODbL 1.0', 'Conservation study of the citadel, Figure 4', 'Plan of the citadel and hammam, 1:500'],
 };

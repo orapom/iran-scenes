@@ -13,7 +13,7 @@ The model uses the published dimensions for the main enclosure and photographic 
 
 - [Encyclopaedia Iranica, architectural description and dimensions](https://www.iranicaonline.org/articles/arg-e-karim-khan/)
 - [International Journal of Civil Engineering, structural measurements and plan](https://doi.org/10.1007/s40999-016-0086-2)
-- [OpenStreetMap, mapped outline](https://www.openstreetmap.org/relation/1082541)
+- [OpenStreetMap, mapped outline, streets and buildings around](https://www.openstreetmap.org/relation/1082541): map data © OpenStreetMap contributors, ODbL 1.0
 - [Survey of the courtyard landscape, modern field measurements and plan](https://nbsh.basu.ac.ir/article_3527.html)
 - [Street-level photograph of the settled tower and lower masonry](https://blog.quintinlake.com/2010/08/08/arg-of-karim-khan-photographs-of-iranian-architecture-part-1/)
 - [Drone photograph, courtyard and roofs](https://soraya.news/fa/news-details/120429/)
@@ -39,7 +39,7 @@ The two published plans fix the main room adjacencies and the southeast placemen
 
 The channel uses the surveyed 3.90 m width and 1.40 m side walks. The stepped forecourts between the orchard beds and façades follow the modern plan and overhead photographs. Pot count and fountain flow are visual estimates. A separate water feature in the southwest service court, roof covers, and the exposed northeast lightwell follow the photographic footprint. The colors of the roofs and water vary across the references.
 
-The leaning southeast tower has a curved opening in the plaza to show the exposed foundation, rubble retaining masonry, and stone steps. The plan profile is traced proportionally from the overhead image. The depth, the steps and the weathered brick patches are estimates from photographs. Streets and crossing marks are simplified. In the hammam, large stone flags and procedural painted dome bands follow the surviving surfaces in the interior photographs. The pigment tones and lost infill remain interpretive.
+The leaning southeast tower has a curved opening in the plaza to show the exposed foundation, rubble retaining masonry, and stone steps. The plan profile is traced proportionally from the overhead image. The depth, the steps and the weathered brick patches are estimates from photographs. The town around follows OpenStreetMap's outlines and photos of its nearest buildings (see `places/arg-karim-khan/README.md`). In the hammam, large stone flags and procedural painted dome bands follow the surviving surfaces in the interior photographs. The pigment tones and lost infill remain interpretive.
 
 The original Sculta geometry is `sculta/citadel.sculta`. The build script writes the Sculta source and the packed browser geometry from the same dimensions.
 
