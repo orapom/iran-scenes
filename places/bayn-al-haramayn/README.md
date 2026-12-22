@@ -36,7 +36,7 @@ At night: green ribs, cold white masts, gold lit from below, green windows, al-A
 Both insides (courts, halls, tomb chambers); the Qur'an bands (a plain flower vine stands in until each text is read and sourced); three gate signs; the sides away from the plaza, Tall al-Zaynabiyya and the Camp are simplified or assumed; long shadows and reflections of people. See CHANGELOG.md.
 
 ## Frame time
-GPU, median, at 2560x1600: 5.5 ms by day, 6.2-6.8 ms at night (22 Dec 2026, on a very busy machine; to be measured again).
+GPU, median, at 2560x1600: 5.2 ms by day, 5.7-7.8 ms at night (22 Dec 2026, on a very busy machine; to be measured again).
 
 ## History of the place
 Dated and sourced in NOTES.md, under the plaza.

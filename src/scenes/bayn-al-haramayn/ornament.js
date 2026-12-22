@@ -1,6 +1,6 @@
 // The dark green marble ornament on the plaza's middle axis: three green strips between bands of pink-beige and white marble, crossing in a small
 // interlace half way (p10d), and every 28.9 m a large nested lozenge (seven on the satellite picture; form from p45 and p12d).
-import { CanvasTexture, Mesh, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three';
+import { BufferGeometry, CanvasTexture, Float32BufferAttribute, Mesh, PlaneGeometry, RepeatWrapping, SRGBColorSpace } from 'three';
 import { materials } from './mats.js';
 import { ORNAMENT as O, RY, uv } from './plaza-plan.js';
 
@@ -32,8 +32,17 @@ function draw() {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = RepeatWrapping; t.anisotropy = 16; return t;
 }
 
+// the solid inside of the pattern once more, without its soft edge: it is drawn before the floor, and hides from it (and from the soft-edged
+// sheet) every pixel it covers, so the costly marble is worked out once there and not three times
+function inner(L, M, t) {
+  const P = [], N = [], U = [], O2 = O.big / 2, W = O.step, run = [[0, 0], [2, -1.95], [9.2, -1.95], [11.2, 0], [9.2, 1.95], [2, 1.95]], r = 4.2, dia = [[W / 2 - r, 0], [W / 2, -r], [W / 2 + r, 0], [W / 2, r]];
+  for (let i = 0; i < O.n; i++) for (const f of [run, run.map(([a, b]) => [W - a, -b]), dia]) for (let k = 1; k < f.length - 1; k++) for (const [a, b] of [f[0], f[k + 1], f[k]]) { P.push(i * W + a - L / 2, 0.002, b); N.push(0, 1, 0); U.push((i * W + a) / L, 0.5 - b / (2 * O2)); }
+  const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3)).setAttribute('normal', new Float32BufferAttribute(N, 3)).setAttribute('uv', new Float32BufferAttribute(U, 2));
+  M.ornamentIn.map = t; M.ornamentIn.needsUpdate = true; const m = new Mesh(g, M.ornamentIn); m.name = 'ornament-inside'; m.renderOrder = 4; m.receiveShadow = true; m.userData.noCollide = true; return m;
+}
+
 export function build(ctx) {
   const { M } = materials(ctx), t = draw(), L = O.n * O.step; t.repeat.set(O.n, 1); M.ornament.map = t; M.ornament.needsUpdate = true;
   const m = new Mesh(new PlaneGeometry(L, O.big).rotateX(-Math.PI / 2), M.ornament), [x, z] = uv(O.first + (O.n - 1) * O.step / 2, 0);
-  m.position.set(x, 0.012, z); m.rotation.y = RY; m.receiveShadow = true; m.name = 'ornament'; m.userData.noCollide = true; return m;
+  m.position.set(x, 0.012, z); m.rotation.y = RY; m.receiveShadow = true; m.add(inner(L, M, t)); m.name = 'ornament'; m.userData.noCollide = true; return m;
 }

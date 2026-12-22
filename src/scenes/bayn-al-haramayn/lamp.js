@@ -23,7 +23,7 @@ export function build(ctx) {
   inst(new CylinderGeometry(0.035, 0.05, h, 8).translate(0, h / 2, 0), M.iron, globes, 'globe-posts', false);
   inst(new SphereGeometry(0.17, 14, 10).translate(0, h + 0.12, 0), M.lamp, globes, 'globes', false);
   const pts = (list, y, mat, name) => { const p = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(list.flatMap(([x, z]) => [x, y, z]), 3)), mat); p.name = name; p.userData.noCollide = true; g.add(p); };
-  pts(masts, H + 0.1, M.halo, 'mast-halos'); pts(masts, H - 1, M.haze, 'mast-haze'); pts(globes, h + 0.12, M.haloWarm, 'globe-halos'); pts(PALM_GLOW(), 6.5, M.haloGreen, 'palm-glow');
+  pts(masts, H + 0.1, M.halo, 'mast-halos'); pts(globes, h + 0.12, M.haloWarm, 'globe-halos');
   // lace of small lamps hanging along each row from mast to mast (p02); the strings across the plaza of p06 are festive and left out
   const W = [], B = [], U = line(u0, u1, ROWS.masts), pt = (a, b, sag, y, t) => { const u = a[0] + (b[0] - a[0]) * t, d = a[1] + (b[1] - a[1]) * t, [x, z] = uv(u, d); return [x, y - sag * 4 * t * (1 - t), z]; };
   const wire = (a, b, sag, y, n, bulbs) => { for (let i = 0; i < n; i++) W.push(...pt(a, b, sag, y, i / n), ...pt(a, b, sag, y, (i + 1) / n)); for (let i = 1; i < bulbs; i++) B.push(...pt(a, b, sag, y - 0.12, i / bulbs)); };
@@ -33,5 +33,3 @@ export function build(ctx) {
   const bulbs = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(B, 3)), M.bulb); bulbs.name = 'bulbs'; bulbs.userData.noCollide = true; g.add(bulbs);
   g.userData.posts = masts.map(([x, z]) => [x, z, 0.28]); return g;
 }
-// soft green air round the floodlit palms and ribs
-const PALM_GLOW = () => [1, -1].flatMap((s) => line(HALLS[0].u0, HALLS[0].u1, 12).map((u) => uv(u, s * 21)));

@@ -47,6 +47,8 @@ export function workshop() {
   return { make, setNight: (k) => { for (const [m, g, d] of all) m.emissiveIntensity = d + (g - d) * k; } };
 }
 
+// white lamps pale a tile's colour by the share k (appended to an uplit expression)
+const PALE = (k) => `; totalEmissiveRadiance = mix(totalEmissiveRadiance, vec3(0.98, 1.0, 1.06) * dot(totalEmissiveRadiance, vec3(0.4, 0.5, 0.35)), ${k.toFixed(2)})`;
 let DONE;
 export function frontMaterials() {
   if (DONE) return DONE; const { make, setNight } = workshop();
@@ -86,14 +88,15 @@ export function frontMaterials() {
       x.fillStyle = '#fffdf2'; for (const X of [90, 256, 422]) x.fillRect(X - 46, 40, 92, 14); }), 1, 1, { roughness: 0.8, dayGlow: 0.16 }, 0.95),
   };
   // night light by height (ho135): the recesses are lit white from their sills, the stone warm from the ground
-  uplit(M.floral, 'front-tile', 'mix(vec3(1.0), mix(vec3(2.6, 2.7, 2.9), vec3(0.75, 0.85, 1.05), smoothstep(4.8, 8.3, y)), step(4.6, y))');
-  uplit(M.stone, 'front-stone', 'mix(vec3(1.75, 1.7, 1.6), vec3(0.85, 0.85, 0.82), smoothstep(0.0, 9.0, y))'); uplit(M.trim, 'front-trim', 'mix(vec3(1.9, 1.85, 1.7), vec3(1.15, 1.15, 1.1), smoothstep(0.0, 9.0, y))');
-  uplit(M.turq, 'front-turq', 'mix(vec3(1.8, 1.65, 1.6), vec3(1.2, 1.05, 1.25), smoothstep(0.0, 10.0, y))');
+  uplit(M.floral, 'front-tile', 'mix(vec3(1.0), mix(vec3(3.8, 3.8, 3.9), vec3(1.7, 1.8, 2.0), smoothstep(4.8, 8.3, y)), step(4.6, y))' + PALE(0.3));
+  uplit(M.stone, 'front-stone', '(mix(vec3(2.9, 2.85, 2.75), vec3(1.65, 1.68, 1.7), smoothstep(0.0, 4.5, y)) + vec3(1.25, 1.3, 1.4) * smoothstep(7.4, 8.9, y))'); uplit(M.trim, 'front-trim', '(mix(vec3(2.7, 2.65, 2.5), vec3(1.8, 1.85, 1.9), smoothstep(0.0, 4.5, y)) + vec3(0.9, 0.95, 1.05) * smoothstep(7.2, 8.8, y))');
+  uplit(M.turq, 'front-turq', 'mix(vec3(2.5, 2.4, 2.4), vec3(1.6, 1.55, 1.75), smoothstep(0.0, 10.0, y))');
   M.field = M.turq; M.cable = M.trim; M.strip2 = M.strip;
   M.muq = make(M.floral.map.image, 1, 1, { vertexColors: true, side: DoubleSide }, 1.0, '#eef4ff'); uplit(M.muq, 'front-muq', 'mix(vec3(2.6, 2.8, 3.0), vec3(1.1, 1.25, 1.4), smoothstep(6.0, 9.0, y))');
+  uplit(M.band, 'front-band', '(vec3(1.35) + vec3(1.5, 1.5, 1.6) * (1.0 - smoothstep(8.9, 9.25, y)) * step(8.8, y))' + PALE(0.45)); uplit(M.cornice, 'front-cornice', 'vec3(2.0, 2.05, 2.2)'); uplit(M.strip, 'front-strip', 'mix(vec3(2.6), vec3(1.5), smoothstep(0.0, 8.0, y))');      // the light line under the cornice washes the band (p04, ho135)
   M.gold = make(sheet(8, 8, (x) => { x.fillStyle = '#c9952f'; x.fillRect(0, 0, 8, 8); }), 1, 1, { roughness: 0.35, metalness: 0.45 }, 0.6);
   M.roomWall = make(sheet(64, 64, (x) => { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#8a7a62'); g.addColorStop(1, '#4e4438'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }), 4, 4, { roughness: 0.9 }, 0.8);
-  M.hood = make(floral('#46536f', '#c8bb92', '#6f9a9c', '#efebe2', '#9a5a3c').getContext('2d').canvas, 0.8, 0.8, {}, 2.6, '#eaf2ff'); uplit(M.hood, 'front-hood', 'mix(vec3(1.5), vec3(0.7), smoothstep(7.2, 8.5, y))');
+  M.hood = make(floral('#46536f', '#c8bb92', '#6f9a9c', '#efebe2', '#9a5a3c').getContext('2d').canvas, 0.8, 0.8, {}, 2.6, '#eaf2ff'); uplit(M.hood, 'front-hood', 'mix(vec3(3.4), vec3(2.1), smoothstep(7.2, 8.5, y))' + PALE(0.55));
   M.hall = make(sheet(512, 512, (x, w, h) => {      // back of an open room: blue tile over a pale dado, a bright arch, a row of ceiling lamps
     x.fillStyle = '#dcd6c8'; x.fillRect(0, 0, w, h); x.fillStyle = '#33487e'; x.fillRect(0, 90, w, 250); for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) { scroll(x, 28 + i * 57, 122 + j * 60, 25, 1 + i, i % 2 ? 1 : -1, '#dfe2ea', '#7fa8b8', '#efebe2', '#b8923f'); }
     x.fillStyle = '#e9e4d6'; x.fillRect(170, 150, 172, 362); x.fillStyle = '#5a7a8c'; x.beginPath(); x.moveTo(186, 512); x.lineTo(186, 230); x.quadraticCurveTo(190, 180, 256, 162); x.quadraticCurveTo(322, 180, 326, 230); x.lineTo(326, 512); x.fill(); x.fillStyle = '#c9c0ae'; x.fillRect(0, 340, 170, 172); x.fillRect(342, 340, 170, 172); x.fillStyle = '#ffffff'; for (let i = 0; i < 6; i++) x.fillRect(24 + i * 82, 40, 54, 12); }), 1, 1, { roughness: 0.7, dayGlow: 0.14 }, 1.0);

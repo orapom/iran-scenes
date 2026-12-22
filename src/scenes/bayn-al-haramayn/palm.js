@@ -41,7 +41,7 @@ export function build(ctx) {
   }
   const im = (geo, mat, list, name, set, sh = true) => { const m = new InstancedMesh(geo, mat, list.length); list.forEach((q, i) => { set(q, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.name = name; m.castShadow = sh; m.receiveShadow = true; m.userData.noCollide = true; g.add(m); };
   const put = ([p, tilt, yaw, L]) => { o.position.set(...p); o.rotation.set(tilt, yaw, 0, 'YXZ'); o.scale.set(L * 1.12, L, L); };
-  im(frond(), M.frond, green, 'fronds', (q, i, m) => { put(q); m.setColorAt(i, c.setRGB(1.32, 1.34, 1.2).lerp(new Color(2.0, 1.66, 1.2), (q[4] < 0.25 ? 0.5 : 0.12) + 0.3 * q[5].old * r()).multiplyScalar(R(0.78, 1.08) * (0.66 + 0.45 * q[4]))); });
+  im(frond(), M.frond, green, 'fronds', (q, i, m) => { put(q); m.setColorAt(i, c.setRGB(1.46, 1.64, 1.26).lerp(new Color(2.05, 1.84, 1.24), (q[4] < 0.25 ? 0.5 : 0.12) + 0.3 * q[5].old * r()).multiplyScalar(R(0.78, 1.08) * (0.66 + 0.45 * q[4]))); });
   im(frond(3, 0.45), M.dryFrond, dry, 'dry-fronds', (q, i, m) => { put(q); m.setColorAt(i, c.setRGB(1.9, 1.45, 0.98).multiplyScalar(R(0.6, 1))); }, false);
   im(new CylinderGeometry(0.25, 0.2, 0.47, 9, 1, true).translate(0, 0.235, 0), M.trunk, rings, 'trunks', ([x, y, z, i, k]) => { o.position.set(x, y - (i ? 0 : 0.12), z); o.rotation.set(0, i * 1.7, 0); o.scale.set(k, 1, k); });
   im(new CylinderGeometry(0.02, 0.11, 0.9, 5, 1, true).translate(0, -0.45, 0), M.fruit, stalks, 'fruit', ([p, a], i, m) => { o.position.set(p[0] + 0.55 * Math.cos(a), p[1], p[2] + 0.55 * Math.sin(a)); o.rotation.set(0.3 * Math.sin(a), 0, -0.3 * Math.cos(a)); o.scale.setScalar(R(0.7, 1.1)); m.setColorAt(i, c.copy(FRUIT).multiplyScalar(R(0.7, 1))); }, false);

@@ -21,8 +21,8 @@ export function platesMaterial(ctx, key = 'plain', { lamps = [], shade = [], net
       float nv = clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), y = vWp.y, lit = ${lamps.length ? '0.55' : '1.0'}, sh = 1.0;
       ${lamps.map(([y0, reach, k]) => `lit += ${f(k)} * exp(-max(y - ${f(y0)}, 0.0) / ${f(reach)}) * step(${f(y0 - 0.05)}, y);`).join('\n')}
       ${shade.map(([a, b]) => `sh *= 1.0 - 0.6 * smoothstep(${f(a)}, ${f(b)}, y) * step(y, ${f(b)});`).join('\n')}
-      vec3 W = normalize(vWn); float round_ = 0.62 + 0.38 * smoothstep(0.05, 0.75, nv), side = 0.82 + 0.26 * sin(atan(W.z, W.x) * 2.0 + 0.6);
-      totalEmissiveRadiance *= lit * sh * round_ * side; totalEmissiveRadiance += totalEmissiveRadiance * vec3(0.1, 0.42, 0.5) * clamp(lit - 0.6, 0.0, 1.2); }
+      vec3 W = normalize(vWn); float round_ = 0.4 + 0.66 * smoothstep(0.05, 0.85, nv), side = 0.82 + 0.26 * sin(atan(W.z, W.x) * 2.0 + 0.6);
+      totalEmissiveRadiance *= lit * sh * round_ * side; totalEmissiveRadiance += totalEmissiveRadiance * vec3(0.1, 0.42, 0.5) * clamp(lit - 0.6, 0.0, 1.2); totalEmissiveRadiance += totalEmissiveRadiance * vec3(0.6, 0.85, 1.2) * pow(nv, 6.0); }
       #include <lights_fragment_begin>`);
   };
   m.customProgramCacheKey = () => was + key;

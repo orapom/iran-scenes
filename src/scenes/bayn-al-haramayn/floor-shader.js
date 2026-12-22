@@ -33,7 +33,7 @@ vec3 mirrored(vec2 q, vec3 V) {                      // what the floor mirrors a
 }
 vec3 pools(vec2 q) {                                 // the light on the floor at night
   vec3 e = vec3(0.0); float du = mod(q.x - ${f(HALLS[0].u0)} + ${f(P / 2)}, ${f(P)}) - ${f(P / 2)}, on = smoothstep(-100.0, -84.0, q.x) * (1.0 - smoothstep(68.0, 86.0, q.x));
-  for (int s = -1; s <= 1; s += 2) for (int k = -1; k <= 1; k++) { vec2 r = vec2(du - float(k) * ${f(P)}, q.y - float(s) * 14.5); float a = 1.0 + dot(r, r) / 30.0; e += vec3(0.80, 0.90, 1.0) * 0.95 / (a * a) * on; }
+  for (int s = -1; s <= 1; s += 2) for (int k = 0; k <= 1; k++) { vec2 r = vec2(du - float(k) * (du < 0.0 ? -1.0 : 1.0) * ${f(P)}, q.y - float(s) * 14.5); float a = 1.0 + dot(r, r) / 30.0; e += vec3(0.80, 0.90, 1.0) * 0.95 / (a * a) * on; }
   e += vec3(0.04, 0.50, 0.16) * exp(-pow((abs(q.y) - 18.5) / 4.0, 2.0)) * on * 0.7;
   e += vec3(0.9, 0.88, 0.78) * 0.4 * exp(-pow((abs(q.y) - 29.0) / 5.0, 2.0)) * on;
   e += vec3(1.0, 0.78, 0.50) * 0.7 * exp(-max(0.0, q.x + 110.0) / 9.0) + vec3(0.35, 0.8, 0.75) * 0.5 * exp(-max(0.0, 99.0 - q.x) / 7.0);
@@ -55,7 +55,7 @@ const SLABS = `{
     diffuseColor.rgb *= 0.98 + 0.28 * (n - 0.43) * near * smoothstep(0.06, 0.03, far);
   #endif
   { float c0 = clamp(normalize(cameraPosition - vW).y, 0.0, 1.0); diffuseColor.rgb *= 1.0 - (1.0 - uN) * 0.85 * (0.035 + 0.75 * pow(1.0 - c0, 5.0)); }
-  diffuseColor.rgb *= 1.0 - mix(0.55, 0.38, uN) * j; bhTilt = (vec2(vn(q * 3.1), vn(q * 3.1 + 40.0)) - 0.5) * mix(0.010, 0.0035, uN) * near; bhWear = (0.62 + 0.5 * dirt) * (1.0 - j) * mix(1.0, 0.86 + 0.2 * t, near);
+  diffuseColor.rgb *= 1.0 - mix(0.55, 0.38, uN) * j; if (uN < 0.99) bhTilt = (vec2(vn(q * 3.1), vn(q * 3.1 + 40.0)) - 0.5) * 0.010 * (1.0 - uN) * near; bhWear = (0.62 + 0.5 * dirt) * (1.0 - j) * mix(1.0, 0.86 + 0.2 * t, near);
 }`;
 const LIGHT = `{
   vec2 q = vec2(${f(AXIS.c)} * (vW.x - ${f(AXIS.O[0])}) - ${f(AXIS.s)} * (vW.z - ${f(AXIS.O[1])}), -${f(AXIS.s)} * (vW.x - ${f(AXIS.O[0])}) - ${f(AXIS.c)} * (vW.z - ${f(AXIS.O[1])}));

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: night light, night cost and landing after a flight
+- **Changed:** white wash on the Husayn front and gold with highlights, so the shrine is the brightest part of the night view; green ribs calmer; palms lighter by day; cheaper floor and mast glow at night; the hollow strip behind the fronts, domes and minarets closed to walkers.
+- **Reviewed by:** orchestrator: day and night, desktop and phone, the far side, walking. The builder tested 32 landings on both shrines, all good. Codex: not run again since the first version; due at the start of the next pass.
+- **Left:** GPU median at 2560x1600: day 5.2 ms; night 5.7-5.8 ms in the builders' runs, 7.8 ms in the last check under very heavy load (least 5.5): measure on an idle machine. From a roof one leaves only by flying; while flying one can sink through the thin roof (both in the shared explore engine). The rest as below; next: the insides.
+
 ## 2026-12-22: first published version
 - **Changed:** al-Abbas west front with four gates, both outlines all round with every gate, clock towers, muqarnas gate vaults, night light of both shrines; plaza: slim stalls, fuller palms, white marble, the big screen (blank); pilgrims and pigeons from the shared libraries; the invented town replaced by blocks between the real streets; walking and flying with solids; site map. Three gate signs, spelled as on photos ho135, ho115 and p01. The letter-like tile band replaced by a flower vine.
 - **Reviewed by:** Codex (gpt-6.3-astra, at the start of the round: realism 5/10, accuracy 7/10, `reviews/2026-12-22-codex.md`; its points were worked on, not yet scored again); orchestrator: day and night, desktop and phone, walking, flying, site map, console clean.

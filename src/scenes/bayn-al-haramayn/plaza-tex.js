@@ -11,7 +11,7 @@ export function frondTexture() {
     x.fillStyle = g; x.beginPath(); x.moveTo(W / 2, y + w * 0.6); x.quadraticCurveTo(W / 2 + s * L * 0.55, y - up * 0.42 + w * 0.7, W / 2 + s * L, Math.max(2, y - up)); x.quadraticCurveTo(W / 2 + s * L * 0.5, y - up * 0.55 - w * 0.5, W / 2, y - w * 0.6); x.fill();
   }
   const g = x.createLinearGradient(0, H, 0, 0); g.addColorStop(0, '#b79f6a'); g.addColorStop(1, '#a9a574'); x.fillStyle = g; x.beginPath(); x.moveTo(W / 2 - 8, H); x.lineTo(W / 2 + 8, H); x.lineTo(W / 2 + 1.5, 0); x.lineTo(W / 2 - 1.5, 0); x.fill();
-  x.globalCompositeOperation = 'source-atop'; const sh = x.createLinearGradient(0, H, 0, 0); sh.addColorStop(0, 'rgba(24,24,14,0.82)'); sh.addColorStop(0.3, 'rgba(28,30,18,0.5)'); sh.addColorStop(0.75, 'rgba(30,32,20,0)'); x.fillStyle = sh; x.fillRect(0, 0, W, H);      // the shade inside the crown
+  x.globalCompositeOperation = 'source-atop'; const sh = x.createLinearGradient(0, H, 0, 0); sh.addColorStop(0, 'rgba(26,30,16,0.74)'); sh.addColorStop(0.3, 'rgba(32,38,20,0.38)'); sh.addColorStop(0.75, 'rgba(30,32,20,0)'); x.fillStyle = sh; x.fillRect(0, 0, W, H);      // the shade inside the crown
   // fill the clear pixels with leaf colour, so that small mip levels do not turn dark at the edges
   const d = x.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) if (d.data[i + 3] < 8) { d.data[i] = 104; d.data[i + 1] = 106; d.data[i + 2] = 78; d.data[i + 3] = 1; } x.putImageData(d, 0, 0);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
@@ -20,7 +20,7 @@ export function frondTexture() {
 // the upper ribs: LED strips wound round a grey pole (p02), as slanting light dashes; lit = the same dashes on black, for the night
 export function wrapTexture(lit) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d'); x.fillStyle = lit ? '#1f5a38' : '#9c9276'; x.fillRect(0, 0, 512, 64);
-  for (let i = -1; i < 9; i++) { x.fillStyle = lit ? '#ffffff' : '#bcb394'; x.beginPath(); x.moveTo(i * 64 + 6, 0); x.lineTo(i * 64 + 30, 0); x.lineTo(i * 64 + 58, 64); x.lineTo(i * 64 + 34, 64); x.fill(); }
+  for (let i = -1; i < 9; i++) { x.fillStyle = lit ? '#e2f4e8' : '#bcb394'; x.beginPath(); x.moveTo(i * 64 + 6, 0); x.lineTo(i * 64 + 30, 0); x.lineTo(i * 64 + 58, 64); x.lineTo(i * 64 + 34, 64); x.fill(); }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(5, 1); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
 // a clump of small leaves for the shrubs; white-grey, tinted per shrub

@@ -20,7 +20,7 @@ const LAMPS = {};
 export function lampMaterial(key = 'tip', day = '#caa04a', night = '#ffb060', gain = 3) { if (!LAMPS[key]) { const m = LAMPS[key] = new MeshBasicMaterial({ color: day }), a = new Color(day), b = new Color(night).multiplyScalar(gain); onNight('lamp-' + key, (k) => m.color.copy(a).lerp(b, k)); } return LAMPS[key]; }
 
 // the profile: a straight drum, a slight swell above the springing, then a curve to the point
-function profile(D) {
+export function profile(D) {
   if (D.curve) {      // measured radii, smoothed
     const C = new SplineCurve(D.curve.map(([d, r]) => new Vector2(r, D.top - d)).reverse()).getPoints(64); C[C.length - 1].x = 0.02;
     return [new Vector2(D.r * D.drumR, D.spring - 0.1), new Vector2(D.r * D.drumR + 0.08, D.spring - 0.1), ...C];

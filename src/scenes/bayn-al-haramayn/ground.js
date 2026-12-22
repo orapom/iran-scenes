@@ -16,6 +16,7 @@ export function build(ctx) {
   const land = add(new CircleGeometry(2500, 96).rotateX(-Math.PI / 2).translate(0, -0.15, 0), M.land, 'land');
   add(mergeGeometries(STREETS.map((s) => ribbon(s.p, s.w || STREET_W[s.kind] || 5, -0.04))), M.street, 'streets');
   const plaza = add(flat(PLAZA.p, 0), M.plaza, 'plaza');
+  plaza.renderOrder = 5;      // after every other solid thing: what stands on the floor hides it before its costly material runs
   g.userData.floors = [land, plaza];
   return g;
 }

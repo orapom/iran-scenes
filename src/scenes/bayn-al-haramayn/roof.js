@@ -13,6 +13,12 @@ export const meta = {
 // a dome on a low drum, r = 1, h = 1
 const domeGeo = (n, bulb) => { const P = [new Vector2(0.86, 0), new Vector2(0.86, 0.16)]; for (let i = 0; i <= 12; i++) { const a = -0.35 * bulb + (Math.PI / 2 + 0.35 * bulb) * i / 12; P.push(new Vector2(Math.max(0.001, Math.cos(a)), 0.16 + 0.84 * (Math.sin(a) + Math.sin(0.35 * bulb)) / (1 + Math.sin(0.35 * bulb)))); } return new LatheGeometry(P, n); };
 
+// where the roof's domes and tents stand: [x, z, radius], for roof-solids.js
+export function places() {
+  const C = Math.cos(R.turn), S = Math.sin(R.turn), at = ([x, y]) => { const a = (x - R.from[0]) * R.m, b = (y - R.from[1]) * R.m; return [R.to[0] + a * C - b * S, R.to[1] + a * S + b * C]; };
+  return [...R.large.map((q) => [...at(q), R.largeR]), ...R.small.map((q) => [...at(q), R.smallR]), ...R.tents.map((q) => [...at(q), (q[2] ?? R.tent) / 2])];
+}
+
 export function build(ctx) {
   const { M } = materials(ctx), g = new Group(), o = new Object3D(), Y = ABBAS.court.roofH, C = Math.cos(R.turn), S = Math.sin(R.turn); g.name = 'abbas-roof';
   const at = ([x, y]) => { const a = (x - R.from[0]) * R.m, b = (y - R.from[1]) * R.m; return [R.to[0] + a * C - b * S, R.to[1] + a * S + b * C]; };
