@@ -32,6 +32,7 @@ Real-looking, real-time 3D scenes of Iran: at least one place for each of the 31
 | ✓ | Bushehr | The sunken liner Raffaello, in the Persian Gulf off Bushehr |
 | ✓ | Sea of Oman | A sinking aircraft carrier (imaginary: it never happened) |
 | ✓ | Mecca (Saudi Arabia) | Masjid al-Haram and the Kaaba, inside and out |
+| ✓ | Fars | Old Bazaar of Kazerun, today and as inferred for the 1920s |
 | … | 12 more | see `src/places.js` |
 
 Everything is three.js and code: no photos, no models, every texture is drawn in a canvas at start-up.

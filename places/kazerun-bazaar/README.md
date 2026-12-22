@@ -1,0 +1,70 @@
+# «بازار قدیم کازرون» — Old Bazaar of Kazerun
+
+- **Persian / English:** «بازار قدیم کازرون» / Old Bazaar of Kazerun
+- **Province / country:** Fars, Iran
+- **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
+- **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
+- **State:** built, first pass
+
+## What it is
+Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
+A few stretches of pointed vaults in stone and gypsum still stand; sheet metal on trusses roofs the rest. Abu Ishaq Street cut the
+bazaar in two, probably in the 20th century (no date found).
+
+چند راستهٔ سرپوشیده در دل کازرون با مغازه‌های کوچک: بقالی، ادویه، پوشاک، کفش، پارچه، طلا، دیگ و اجاق. چند تکه از طاق‌های جناغی سنگ و گچ
+هنوز ایستاده و باقی راسته‌ها سقف فلزی دارد. خیابان ابواسحاق، گویا در سدهٔ بیستم، بازار را دو پاره کرد.
+
+## The viewpoint and why
+From the coppersmiths' square into the vaulted mouth of the main lane, looking north-west at eye height: the view of `koj-3` and `ava-6`,
+a little further back so that the wall's top and the sky show. The same camera serves both eras.
+
+## How it is built
+| Part | File(s) | How |
+|---|---|---|
+| plan of lanes, squares, streets | `layout.js` | traced on the satellite image |
+| mesh building, materials, reflections | `geo.js`, `mats.js`, `env.js` | drawn in code; baked shares of daylight and lamp light |
+| vaults with light holes | `vault.js` | ribs, piers, webs from the section in NOTES.md |
+| metal, board and mat roofs | `shed.js` | code |
+| shops and lane floors | `shops.js` | one per bay, about 620 (bays laid out along the lanes, not a survey) |
+| goods of the trades | `goods/*.js` | instanced round the visitor |
+| coppersmiths' square, motorcycle | `square.js`, `motorbike.js` | after `koj-3` |
+| streets, Shohada Square, cars | `streets.js`, `car.js` | today only |
+| monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
+| bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
+| houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
+| caravanserai, bath, mosque | `old-town.js` | 1920s only, inferred |
+| plain, mountains, outer town | `land.js`, `dem.js` | SRTM heights |
+| palms and bitter oranges | `trees.js` | code |
+| people | `folk.js` | `src/lib/people.js`, steered along the lanes |
+| visitor's unseen obstacles, site map | `colliders.js`, `sitemap.js` | |
+
+## Day and night
+By day the lanes live on light from the gaps, the vaults' round holes and the shops' own lamps. At night bulbs hang in the vaults, tubes under
+the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo of the lanes was found, so the night is inferred.
+
+## Eras
+- `today`: from photos and the satellite image.
+- `complete`: the bazaar about 1927, after one traveller's account (Norden 1928, pp. 126-137). Documented: a market square with a caravanserai whose
+  coffee-shop roof stands on stone columns, a twisting bazaar street of open shops, little domes on the bath's roof, minarets, no wide streets.
+  Inferred: where these buildings stood and their plans, the mats over the lanes, which lanes were vaulted, the goods in each shop.
+
+## Known gaps
+- Level streets (the real town falls about 2 % to the south-west). No measured plan was found.
+- The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square and the Shah Hamzeh lane: places inferred.
+- In the 1920s state nearly all shops can only be seen from the lane: the goods on their ledges block the way in. Today about 360 can be entered.
+- Not built yet: the Abafath shrine, the tiled Shohada mosque, the Shah Hamzeh shrine, the seminary (greyed on the map).
+- The Haj Taj mosque's front is inferred and its inside is not built; nor is the inside of the 1920s bath.
+- Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.
+- Shop signs, roof boards and the monument's ribbon are blank: the real ones carry names of people and firms.
+
+## Frame time
+GPU 5.0 ms median (min 3.7) at 2560×1600 (M3 Pro, `?debug=1`, 22 Dec 2026, set view, day; machine loaded). Start-up 1.6 s, of which the scene about 1 s.
+
+## History of the place
+Travellers of the 19th century found a half-ruined town (Buckingham 1816); Binning (1850) mentions a poor bazaar; in the 1920s Norden walked
+a winding bazaar street with givehs, saddles and butchers' stalls. We found no building date. Sources and pages: NOTES.md and SOURCES.md.
+
+## Files here
+- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs kazerun-bazaar`).
+- `NOTES.md`: measured facts and proportions with their sources.
+- `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

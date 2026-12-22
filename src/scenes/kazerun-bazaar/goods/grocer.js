@@ -1,0 +1,20 @@
+// A grocer: rice in white and coloured sacks to the ceiling, dried herbs and pulses in blue drums, jars and oil on the
+// shelves, a scale on the counter (ava-1). In the 1920s: sacks, clay jars, baskets of dates.
+import { viewer, box, turned, shelves, sack, pick, cols, FLOOR, tray } from './kit.js';
+export const meta = {
+  id: 'kazerun-bazaar/grocer', name: { fa: 'بقالی', en: 'Grocer' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
+  size: { w: 2.6, d: 5, h: 2.6 }, sources: ['places/kazerun-bazaar/NOTES.md#trades'], budget: { tris: 16000 },
+};
+const S = cols('#efe9d8', '#d94a3a', '#e9c23c', '#3f8f4a', '#f4f0e4', '#e9e2cc'), FILL = cols('#4f5f2a', '#8a6a3a', '#c79a4a', '#6b3a22', '#d8c48e', '#7a2f1c'), PACK = cols('#c7332c', '#e8b93a', '#2f7fb5', '#f1efe7', '#3f9a55', '#d9742c'), BLUE = [0.02, 0.07, 0.36];
+const JAR = [[0.02, 0], [0.13, 0], [0.2, 0.14], [0.22, 0.3], [0.16, 0.46], [0.1, 0.5], [0.12, 0.55], [0.1, 0.55]];
+export function drum(B, x, z, c, fill) { turned(B, 'paint', x, 0, z, [[0.01, 0], [0.25, 0], [0.255, 0.22], [0.265, 0.24], [0.255, 0.26], [0.255, 0.56], [0.275, 0.58], [0.27, 0.6], [0.24, 0.6]], c, 20); turned(B, 'cloth', x, 0, z, [[0.25, 0.57], [0.15, 0.62], [0.005, 0.66]], fill, 16); }
+export function stock(B, r, old = false) {
+  if (old) { for (let i = 0; i < 3; i++) sack(B, -0.95 + i * 0.95, 0, 0.42, 0.85, [0.5, 0.4, 0.27], pick(r, FILL)); }
+  else { drum(B, -0.98, 0.3, BLUE, FILL[0]); drum(B, -0.98, 0.86, BLUE, FILL[0]); drum(B, -0.42, 0.34, BLUE, pick(r, FILL)); drum(B, 1.0, 0.35, [0.7, 0.72, 0.8], pick(r, FILL)); }
+  for (let l = 0; l < 5; l++) for (let i = 0; i < 6; i++) { const z = -1 - i * 0.5; if (old && l > 2) continue; const c = old ? [0.52, 0.42, 0.29] : pick(r, S); B.of('cloth').box(-0.92, FLOOR + l * 0.2, z, 0.56, 0.17, 0.46, { yaw: (r() - 0.5) * 0.14, col: c, sky: 0.24, lamp: 1.1 }); }
+  shelves(B, 1, 5, (x, y, z, w, yaw) => { if (old) { if (r() < 0.6) turned(B, 'old', x, y, z, JAR.map(([a, b]) => [a * 0.6, b * 0.6]), [0.62, 0.45, 0.3], 14); return; } const k = r(); if (k < 0.45) for (let i = 0; i < 3; i++) turned(B, 'paint', x, y, z + (i - 1) * 0.11, [[0.01, 0], [0.04, 0], [0.042, 0.16], [0.016, 0.21], [0.016, 0.26], [0.002, 0.26]], k < 0.2 ? [0.75, 0.52, 0.05] : pick(r, PACK), 8); else box(B, 'paint', x, y, z, 0.3, 0.18 + r() * 0.14, 0.22, pick(r, PACK), yaw); }, { col: old ? [0.3, 0.2, 0.13] : undefined });
+  shelves(B, 0, 5, (x, y, z) => { if (old) sack(B, x, y, z, 0.35, [0.5, 0.4, 0.27], null); else box(B, 'paint', x, y, z, 0.28, 0.2 + r() * 0.12, 0.2, pick(r, PACK)); }, { col: old ? [0.3, 0.2, 0.13] : undefined });
+  if (!old) { box(B, 'paint', 0.35, FLOOR, -0.75, 0.9, 0.82, 0.5, [0.75, 0.75, 0.72]); box(B, 'metal', 0.35, 0.98, -0.75, 0.36, 0.1, 0.3, [0.6, 0.6, 0.6]); } else tray(B, 0.55, 0, 1.0, 0.7, 0.5, 0.18, [0.33, 0.22, 0.13], [0.16, 0.07, 0.03], 0.12);
+  void turned;
+}
+export const build = viewer(stock);

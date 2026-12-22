@@ -1,0 +1,44 @@
+// The people of the bazaar: shopkeepers in their shops, shoppers walking the lanes (steered along them here), a few standing
+// about the square: the potseller on his stool and the woman at his wares (koj-3). In the 1920s robes, caps and chadors.
+import { makePeople } from '../../lib/people.js';
+import { LANES } from './layout.js';
+import { mouth } from './square.js';
+import { rng } from '../../tex.js';
+
+export const meta = {
+  id: 'kazerun-bazaar/people', name: { fa: 'مردم بازار', en: 'People of the bazaar' }, kind: 'person', place: 'kazerun-bazaar', made: 'code',
+  size: { w: 28, d: 18, h: 1.8 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 200000 },
+};
+const TODAY = { chador: 0.27, manteau: 0.24, shirt: 0.24, tshirt: 0.09, jacket: 0.06, boy: 0.04, girlScarf: 0, robe: 0.01 }, OLD = { robe: 0.5, chador: 0.2, boyLong: 0.08, coat: 0.12 };
+const pickMix = (r, m) => { let k = r() * Object.values(m).reduce((a, b) => a + b, 0); for (const [n, w] of Object.entries(m)) { k -= w; if (k <= 0) return n; } return 'shirt'; };
+
+export function folk(ctx, shops, old, camera) {
+  const r = rng(old ? 31 : 30), mix = old ? OLD : TODAY, walk = [], still = [], W = [], yawTo = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]);
+  for (const l of LANES) {
+    const q = l.path, n = Math.round(q.len / 4.6);
+    for (let i = 0; i < n; i++) { const s = 1 + r() * (q.len - 2), dir = r() < 0.5 ? 1 : -1, t = dir * (0.3 + r() * (l.w / 2 - 1.15)), p = q.at(s, t), d = q.dir(s); walk.push({ x: p[0], y: 0, z: p[1], rot: Math.atan2(d[0] * dir, d[1] * dir), pose: 'walk', outfit: pickMix(r, mix) }); W.push({ q, t, dir }); }
+  }
+  for (const s of shops) {   // the shopkeeper; now and then someone looking at the goods
+    const f = s.f, P = (a, b) => [f.x + f.R[0] * a - f.out[0] * b, f.z + f.R[1] * a - f.out[1] * b], k = r();
+    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, 1.75 + r() * 0.7); still.push({ x: p[0], y: s.sill, z: p[1], rot: s.yaw + (r() - 0.5), pose: r() < 0.15 ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
+    if (r() < 0.22) { const p = P((r() - 0.5) * 0.7, -1.25); if (s.f.lane !== 'square') still.push({ x: p[0], y: 0, z: p[1], rot: s.yaw + Math.PI + (r() - 0.5) * 0.6, pose: 'stand', outfit: pickMix(r, mix) }); }
+  }
+  const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };
+  put(-1.55, 1.0, 2.7, { pose: 'stand', outfit: 'chador' }); put(1.62, 0.95, 0.5, { pose: 'sitLedge', y: 0.46, outfit: old ? 'robe' : 'shirt', body: 'oldman', colors: old ? undefined : { top: '#a9bdd6', bottom: '#25272b' } });
+  put(6.4, 6.5, 2.2, { pose: 'stand', outfit: old ? 'robe' : 'shirt' }); put(7.1, 6.1, -0.9, { pose: 'stand', outfit: old ? 'robe' : 'jacket' }); put(-5.6, 7.2, 1.2, { pose: 'walk', outfit: old ? 'robe' : 'manteau' });
+  const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 1, lod: { near: ctx.quality === 'low' ? 5 : 8, far: 26 } };
+  const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
+  return {
+    groups: [A.group, B.group], A, B,
+    update(t, dt, cam) {
+      const people = A.people; if (!ctx.STILL) for (let i = 0; i < people.length; i++) {
+        const p = people[i], w = W[i]; if (!w) continue; const g = w.q.project(p.x, p.z);
+        if (g.s > w.q.len - 1.2) w.dir = -1; else if (g.s < 1.2) w.dir = 1;
+        const d = w.q.dir(g.s), t0 = Math.abs(w.t) * w.dir, off = Math.max(-0.5, Math.min(0.5, (t0 - g.t) * 0.5)), dx = d[0] * w.dir - d[1] * off, dz = d[1] * w.dir + d[0] * off, want = Math.atan2(dx, dz); let e = want - p.rot; e = Math.atan2(Math.sin(e), Math.cos(e)); p.rot += Math.max(-1.6 * dt, Math.min(1.6 * dt, e));
+      }
+      A.update(t, dt, cam); B.update(t, dt, cam);
+    },
+    applyColors(col, night, lamps) { A.applyColors(col, night); B.applyColors(col, night); const k = 0.1 + 0.34 * lamps; for (const c of [A, B]) c.setFill(0.55 * k, 0.47 * k, 0.36 * k); },
+  };
+}
+export function build(ctx) { const c = makePeople({ count: 24, area: { x: [-12, 12], z: [-7, 7] }, palette: 'city', seed: 3, still: true }); c.group.userData.update = (t, dt, cam) => c.update(t, dt, cam); void ctx; return c.group; }

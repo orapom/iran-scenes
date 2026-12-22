@@ -1,0 +1,110 @@
+// The materials of the bazaar, all drawn here: whitewash, old stained plaster, terrazzo bricks, patterned floor tiles, roller
+// shutters, corrugated sheet, wood, rubble stone, earth, asphalt, cloth, metal. Every one takes the two baked lights of
+// geo.js: the share of open sky (so roofed lanes are dim) and the lamps (a term of their own, by night and in the shops).
+import { MeshStandardMaterial, MeshLambertMaterial, MeshBasicMaterial, MeshDepthMaterial, RGBADepthPacking, CanvasTexture, RepeatWrapping, SRGBColorSpace, DoubleSide, Color, MultiplyBlending, AdditiveBlending } from 'three';
+import { rng, noise2, fbm } from '../../tex.js';
+import { envOf } from './env.js';
+
+export const meta = {
+  id: 'kazerun-bazaar/materials', name: { fa: 'مصالح بازار', en: 'Materials of the bazaar' }, kind: 'material', place: 'kazerun-bazaar', made: 'code',
+  sources: ['places/kazerun-bazaar/NOTES.md#vaulted-lanes'],
+};
+
+const S = 512;
+// px(u, v, x, y) -> [r, g, b (0..255), height 0..1]; size: metres the picture covers
+function draw(px, size, bump = 2, rough) {
+  const a = new Uint8ClampedArray(S * S * 4), h = new Float32Array(S * S), nm = new Uint8ClampedArray(S * S * 4);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = px(x / S, y / S, x, y), i = y * S + x; a[i * 4] = c[0]; a[i * 4 + 1] = c[1]; a[i * 4 + 2] = c[2]; a[i * 4 + 3] = c[4] ?? 255; h[i] = c[3] ?? 0; }
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const X = (k) => (k + S) % S, i = y * S + x, dx = (h[y * S + X(x + 1)] - h[y * S + X(x - 1)]) * bump, dy = (h[X(y + 1) * S + x] - h[X(y - 1) * S + x]) * bump, l = Math.hypot(dx, dy, 1);
+    nm[i * 4] = (-dx / l * 0.5 + 0.5) * 255; nm[i * 4 + 1] = (dy / l * 0.5 + 0.5) * 255; nm[i * 4 + 2] = (1 / l * 0.5 + 0.5) * 255; nm[i * 4 + 3] = 255;
+  }
+  const T = (d, srgb) => { const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').putImageData(new ImageData(d, S, S), 0, 0); const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(1 / size, 1 / size); t.anisotropy = 8; if (srgb) t.colorSpace = SRGBColorSpace; return t; };
+  return { map: T(a, true), normalMap: bump ? T(nm) : null, rough };
+}
+const mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)], sat = (x) => Math.min(1, Math.max(0, x)), smooth = (a, b, x) => { const t = sat((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+function textures() {
+  // the noise fields are drawn once and looked up (drawing them anew for each texture took seconds)
+  const field = (seed, k, o) => { const n = noise2(seed, k), a = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) a[y * S + x] = fbm(n, x / S * k, y / S * k, o); return a; };
+  const F8 = field(5, 8, 5), F16 = field(7, 16, 4), F64 = field(9, 64, 2), W = 1024, n8 = 0, n16 = 1, n64 = 2, n256f = 3, FS = [F8, F16, F64], w = new Float32Array(256 * 256), rr = rng(11); for (let i = 0; i < w.length; i++) w[i] = rr();
+  const n256 = (x, y) => w[((Math.floor(y) & 255) << 8) | (Math.floor(x) & 255)], at = (a, u, v) => a[((Math.floor(v * S) + W) % S) * S + ((Math.floor(u * S) + W) % S)], f = (n, u, v) => at(FS[n] || F64, u, v); void n256f;
+  const T = {};
+  T.white = draw((u, v) => { const a = f(n8, u, v, 8, 5), g = n256(u * 256, v * 256), w = f(n16, u, v, 16, 4), c = mix3([248, 248, 245], [238, 237, 232], smooth(0.4, 0.75, a)); const k = 1 - 0.03 * g; return [c[0] * k, c[1] * k, c[2] * k, w * 0.7 + g * 0.08]; }, 3.2, 3);
+  T.old = draw((u, v) => {   // old gypsum plaster: pale and grey, stained in streaks, broken here and there to the brown coat below (koj-3)
+    const a = f(n8, u, v), b = at(F16, u + 0.3, v), g = n256(u * 256, v * 256), st = at(F16, u + 0.41, v * 0.25), big = at(F8, u + 0.6, v + 0.2);
+    let c = mix3([222, 219, 210], [200, 196, 186], smooth(0.35, 0.7, a)); c = mix3(c, [158, 154, 146], 0.55 * smooth(0.5, 0.78, st)); const hole = 0;
+    const crack = smooth(0.006, 0, Math.abs(a - 0.52)) * 0.6; const k = (1 - 0.05 * g) * (1 - crack * 0.35); return [c[0] * k, c[1] * k, c[2] * k, 0.6 - hole * 0.22 + b * 0.25 + g * 0.05 - crack * 0.15, 128 + 127 * sat((big * 0.55 + b * 0.45 - 0.25) * 2)];
+  }, 4.6, 2.6);
+  T.render = draw((u, v) => { const a = f(n8, u, v), b = at(F16, u + 0.2, v), g = n256(u * 256, v * 256), k = 0.97 + 0.04 * g, c = mix3([226, 220, 208], [196, 188, 172], smooth(0.35, 0.7, a * 0.6 + b * 0.4)); return [c[0] * k, c[1] * k, c[2] * k, 0]; }, 9, 0);
+  T.terrazzo = draw((u, v, x, y) => {   // small pale bricks, 200 x 67 mm, black and brown grains (com-kazerun-bazaar-5)
+    const row = Math.floor(v * 24), U = u * 8 + (row % 2) * 0.5, bu = U - Math.floor(U), bv = v * 24 - row, j = Math.min(Math.min(bu, 1 - bu) * 3, Math.min(bv, 1 - bv)), id = n256(Math.floor(U) % 8 * 7 + 3, row * 5 + 1);
+    const g = n256(x * 1.7, y * 1.7), wear = f(n8, u, v, 8, 3); let c = mix3([208, 197, 168], [192, 179, 150], id); if (g > 0.83) c = mix3(c, [60, 52, 42], 0.7); c = mix3(c, [142, 130, 104], 0.4 * smooth(0.45, 0.7, wear)); if (j < 0.09) c = [112, 104, 86];
+    return [...c, j < 0.09 ? 0 : 0.5];
+  }, 1.6, 1.4);
+  const tile = (kind) => draw((u, v) => {   // 300 mm maroon and cream tiles: petals (com-kazerun-bazaar-1) or scallops (koj-3, negah-8)
+    const N = 4, tu = u * N, tv = v * N, a = tu - Math.floor(tu), b = tv - Math.floor(tv), id = n256(Math.floor(tu) * 3 + 1, Math.floor(tv) * 5 + 2), g = n256(u * 256, v * 256), wear = f(n8, u, v, 8, 5); let red;
+    if (kind === 'petal') { const p = (x, y) => Math.hypot(x, y) < 1 && Math.hypot(x - 1, y - 1) < 1; const flip = (Math.floor(tu) + Math.floor(tv)) % 2; red = flip ? p(a, b) && Math.abs(a - b) < 0.86 && Math.hypot(a, b) > 0.32 && Math.hypot(1 - a, 1 - b) > 0.32 : p(1 - a, b) && Math.hypot(1 - a, b) > 0.32 && Math.hypot(a, 1 - b) > 0.32; }
+    else { const lobe = Math.abs(Math.sin((a + 0.12) * Math.PI * 2)), y = b - 0.5 - 0.13 * Math.sin((a + 0.12) * Math.PI * 2); red = Math.abs(y) < 0.17 + 0.1 * Math.pow(lobe, 0.6); }
+    let c = red ? (kind === 'petal' ? [146, 84, 84] : [156, 108, 106]) : [208, 200, 187]; c = mix3(c, [178, 164, 154], 0.1 + 0.42 * smooth(0.42, 0.66, wear)); const k = 0.9 + 0.1 * id - 0.06 * g, j = Math.min(a, b, 1 - a, 1 - b); if (j < 0.018) return [138, 128, 116, 0]; return [c[0] * k, c[1] * k, c[2] * k, 0.5 + 0.05 * g];
+  }, 1.2, 1.2);
+  T.petal = tile('petal'); T.scallop = tile('scallop');
+  T.shutter = draw((u, v) => { const r = v * 16 - Math.floor(v * 16), h = Math.pow(Math.sin(r * Math.PI), 0.6), w = f(n8, u, v, 8, 5), g = f(n64, u, v * 0.2, 64, 2), k = 0.72 + 0.28 * h, rust = smooth(0.66, 0.8, w * 0.7 + g * 0.3); const c = mix3([222, 222, 216], [150, 112, 82], rust * 0.7); return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1.28, 2.4);
+  T.sheet = draw((u, v) => { const h = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 13), a = f(n8, u, v, 8, 5), s = f(n64, u, v * 0.12, 64, 3); let c = mix3([176, 180, 172], [196, 190, 170], a); c = mix3(c, [128, 98, 74], 0.75 * smooth(0.56, 0.74, a * 0.55 + s * 0.45)); const k = 0.82 + 0.18 * h; return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1, 3);
+  T.wood = draw((u, v) => { const b = Math.floor(u * 6), e = u * 6 - b, id = n256(b * 3 + 1, 7), g = at(F64, u, v * 0.06), k = (0.72 + 0.4 * g) * (0.85 + 0.3 * id); if (e < 0.03) return [38, 28, 20, 0]; return [150 * k, 112 * k, 76 * k, 0.5 + g * 0.3]; }, 1.2, 1.8);
+  T.mat = draw((u, v) => { const N = 48, a = Math.floor(u * N), b = Math.floor(v * N), w = (a + Math.floor(b / 2)) % 4 < 2, e = w ? v * N - b : u * N - a, id = n256(a % 64, b % 64), hole = f(n16, u, v, 16, 3) > 0.7; const k = (0.7 + 0.5 * Math.sin(e * Math.PI)) * (0.7 + 0.4 * id); return [158 * k, 134 * k, 92 * k, e, hole ? 0 : 255]; }, 1.6, 1.5);
+  T.stone = draw((() => {   // unhewn stone in mortar
+    const r = rng(31), C = []; for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) C.push([(i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.5) / 6, (j + 0.5 + (r() - 0.5) * 0.4) / 8, r()]);
+    return (u, v) => { let d1 = 9, d2 = 9, id = 0; for (const c of C) { let du = Math.abs(u - c[0]); du = Math.min(du, Math.abs(1 - du)); let dv = Math.abs(v - c[1]); dv = Math.min(dv, 1 - dv); const d = Math.hypot(du * 6, dv * 8); if (d < d1) { d2 = d1; d1 = d; id = c[2]; } else if (d < d2) d2 = d; } const e = smooth(0.04, 0.2, d2 - d1), g = f(n64, u, v, 64, 3), c = mix3([176, 160, 132], mix3([164, 150, 128], [138, 122, 100], id), e), k = 0.8 + 0.35 * g; return [c[0] * k, c[1] * k, c[2] * k, e * 0.7 + g * 0.3]; };
+  })(), 2, 5);
+  T.earth = draw((u, v) => { const a = f(n8, u, v, 8, 6), g = n256(u * 256, v * 256), p = f(n64, u, v, 64, 2); let c = mix3([186, 164, 130], [154, 132, 102], a); if (p > 0.72) c = mix3(c, [120, 108, 90], 0.6); const k = 0.94 + 0.1 * g; return [c[0] * k, c[1] * k, c[2] * k, a * 0.6 + p * 0.5]; }, 5, 3);
+  T.asphalt = draw((u, v) => { const g = n256(u * 256, v * 256), a = f(n8, u, v, 8, 5), k = 84 + 24 * g + 12 * (a - 0.5); return [k, k * 0.99, k * 0.97, g]; }, 4, 1);
+  T.weave = draw((u, v) => { const a = Math.sin(u * 402) * Math.sin(v * 402), g = f(n16, u, v, 16, 3), k = 226 + 14 * a + 20 * (g - 0.5); return [k, k, k, a * 0.5 + 0.5]; }, 0.6, 0.8);
+  const plain = (fn) => { const c = document.createElement('canvas'), n = 64; c.width = c.height = n; const x = c.getContext('2d'), im = x.createImageData(n, n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = fn((i + 0.5) / n, 1 - (j + 0.5) / n) * 255; im.data.set([k, k, k, 255], (j * n + i) * 4); } x.putImageData(im, 0, 0); return new CanvasTexture(c); };
+  T.spot = plain((u, v) => { const q = Math.hypot(u - 0.5, v - 0.5) * 2; return 1 - 0.62 * smooth(1, 0.45, q); });
+  T.fall = plain((u, v) => smooth(0, 0.3, u) * smooth(1, 0.7, u) * smooth(1, 0, v) * smooth(0, 0.04, v));
+  return T;
+}
+
+export const LIGHT = { uLamp: { value: 0 }, uLampCol: { value: new Color('#ffd9a0') }, uShop: { value: 0.35 }, uBounce: { value: new Color(0.5, 0.48, 0.44) } };   // uBounce: daylight thrown about under the roofs, the same from all sides   // uShop: shop lights by day
+const cache = new WeakMap();
+function patch(m, hole, fine, worn) {   // fine: the map's mean brightness, for grain seen close to
+  if (fine) m.userData.fine = fine;
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, LIGHT);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 aLight; varying vec2 vLit;${hole ? ' attribute vec2 aHole; varying vec2 vHole;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvLit = aLight;${hole ? ' vHole = aHole;' : ''}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vLit; uniform float uLamp, uShop; uniform vec3 uLampCol, uBounce;${hole ? ' varying vec2 vHole;' : ''}`)
+      .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${hole ? 'if (dot(vHole, vHole) < 0.078) discard;' : ''}`)
+      .replace('#include <map_fragment>', `#include <map_fragment>\n${fine ? `diffuseColor.rgb *= mix(1.0, texture2D(map, vMapUv * 5.3 + 0.37).g / ${fine.toFixed(2)}, 0.26);` : ''}${worn ? `
+        float dm = texture2D(map, vMapUv * 0.37 + 0.13).a * 0.55 + texture2D(map, vMapUv.yx * 0.83 + 0.41).a * 0.45, lost = smoothstep(${worn}, ${worn} + 0.012, dm), rim = smoothstep(${worn} - 0.02, ${worn}, dm) - lost;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vColor.rgb * vec3(0.34, 0.27, 0.19) * (0.75 + 0.5 * dm), lost * 0.85) * (1.0 - 0.3 * rim);` : ''}`)
+      .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= vLit.x; reflectedLight.indirectSpecular *= vLit.x;
+        reflectedLight.indirectDiffuse += material.diffuseColor * uBounce * smoothstep(0.0, 0.5, vLit.x) * (1.0 - vLit.x);
+        reflectedLight.indirectDiffuse += material.diffuseColor * uLampCol * vLit.y * (uLamp + uShop * step(1.0, vLit.y)) * (0.78 + 0.34 * dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));   // the lamps hang overhead`);
+  };
+  m.customProgramCacheKey = () => `kz${hole ? 'h' : ''}${fine || ''}${worn || ''}`; return m;
+}
+export function mats(ctx) {
+  if (cache.has(ctx.scene)) return cache.get(ctx.scene);
+  const T = textures(), std = (t, o = {}, hole, fine, worn) => patch(new MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: 0.92, vertexColors: true, ...o }), hole, fine, worn), lam = (t, o = {}, fine) => patch(new MeshLambertMaterial({ ...(t ? { map: t.map } : {}), vertexColors: true, ...o }), false, fine);
+  const depth = new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide });
+  depth.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aHole; varying vec2 vHole;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHole = aHole;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHole;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (dot(vHole, vHole) < 0.078) discard;');
+  };
+  const M = {
+    white: std(T.white), old: std(T.old, {}, false, 0.58, '0.845'), webWhite: std(T.white, { side: DoubleSide }, true), webOld: std(T.old, { side: DoubleSide }, true, 0.58, '0.865'),
+    terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), scallop: std(T.scallop, { roughness: 0.7 }),
+    shutter: std(T.shutter, { roughness: 0.55, metalness: 0.25 }), sheet: std(T.sheet, { roughness: 0.6, metalness: 0.3, side: DoubleSide }), wood: std(T.wood, { roughness: 0.8 }), mat: std(T.mat, { side: DoubleSide, alphaTest: 0.5 }),
+    stone: std(T.stone), earth: lam(T.earth, {}, 0.33), asphalt: lam(T.asphalt), house: lam(T.render, {}, 0.62), cloth: std(T.weave, { roughness: 0.95, side: DoubleSide }), metal: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.55 })), paint: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })),
+    shade: new MeshBasicMaterial({ map: T.spot, transparent: true, depthWrite: false, blending: MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),   // the soft dark under things that stand on the ground
+    spill: new MeshBasicMaterial({ map: T.fall, color: '#000', transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),   // shop light on the paving at night
+    leaf: lam(null, { side: DoubleSide }),
+    glow: new MeshBasicMaterial({ color: '#6b675f' }), tube: new MeshBasicMaterial({ color: '#fff6e2' }),   // lane lamps (applyColors lights them), shop tubes
+  };
+  for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
+  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'earth', 'asphalt', 'shade', 'spill']) M[k].userData.noShadow = true;
+  const env = envOf(ctx.renderer); if (env) { M.metal.envMap = env; M.metal.metalness = 0.9; M.metal.roughness = 0.33; for (const k of ['terrazzo', 'petal']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
+  cache.set(ctx.scene, M); return M;
+}
+export function build(ctx) { return mats(ctx).old; }

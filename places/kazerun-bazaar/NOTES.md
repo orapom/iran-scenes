@@ -1,0 +1,71 @@
+# Notes: measured facts and proportions
+
+Grades: **A** published measure, **B** measured on the satellite image, **C** measured from a photo, **D** our inference (to be checked).
+No measured plan or section of this bazaar was found; every size below is ours unless the source column says otherwise.
+
+## Frame
+Scene x = east, z = south (−z north), metres, true size. Origin 29.6182 N, 51.6555 E on the satellite image (B). Ground 850 m above
+sea level (SRTM). The town falls about 2 % to the south-west (SRTM); the scene's streets are level (known gap).
+
+## Plan
+Points are [east, north] in metres from the origin; the same numbers are in `src/scenes/kazerun-bazaar/layout.js`.
+
+| Fact | Value | Source |
+|---|---|---|
+| Bazar-e Now (Moin, now Imam Khomeini) | (−62, 103) to (128, 265), 250 m, roof about 6 m wide; goes on beyond Abu Ishaq street to the seminary | B; name: local news 2016 |
+| Lane from the square, middle | (−66, 92) to (−22, 43), 66 m | B; its name is not known to us |
+| Main winding lane, the square to the coppersmiths | (−82, 72) … (2, 6) … (5, −22) … (53, −54), about 200 m | B; the 28 m between (2, 6) and (5, −22) do not show on the image: D |
+| Western lane beside Abuzar street | (−113, 35) to (−43, −29), 95 m | B |
+| Broad cross roof to Abuzar street | (−56, −45) to (−24, −29), about 9 m wide outside | B |
+| Southern lane | (−25, −33) to (16, −76), 59 m | B |
+| Link between the southern and main lanes | (−11, −47) to (4, −24), narrow | B |
+| Abafath lane | (68, −2) to (61, −32), on to the coppersmiths' square | B; name from the street and shrine: local news, OSM |
+| Coppersmiths' square | about 500 m², rectangular, long axis east-west | A: local news 2016. Placed at (62, −58), 28 × 18 m on the open space of the image: B/D |
+| Short vaulted lane at the square's north-west corner; small old vaulted lane at its south-east corner towards Shah Hamzeh; lane from its north-east corner to the shrine and mosque | as said | local news 2016 |
+| Eastern roofed lane | (115, −66) to (158, −30) | B. **That this is the Shah Hamzeh lane, and where the dyers' square lies, is D** |
+| Abu Ishaq street cut the bazaar in two; before it the bazaar ran unbroken | date not found | local news 2016; travel site |
+| Hazrati street and the rebuilt shrine took the start of the Shah Hamzeh lane | date not found | local news 2016 |
+
+## Vaulted lanes
+| Fact | Value | Source |
+|---|---|---|
+| Plan | a pier each side, a pointed rib from pier to pier, a smooth web between ribs, a shop in each bay | C `com-kazerun-bazaar-5`, `negah-6` |
+| Height at the crown / clear width | 1.17 (whitewashed lane), 0.98 (old lane) | C `com-kazerun-bazaar-5`, `negah-6` |
+| Springing / clear width | about 0.75 (white), 0.47 (old) | C, same |
+| Clear width | 3.9 m white, 4.4 m old, taking a shutter as 2.3 m high | C |
+| Bay | about 2.9 m | C |
+| Light holes (khorak) | one round hole in the crown of each web, about 0.55 m across | C `com-kazerun-bazaar-2`, `-6`; name: local news 2016 |
+| Sills before the shops | 0.2-0.3 m high, stone or tile | C `com-kazerun-bazaar-5`, `negah-7` |
+| Materials | stone and gypsum, whitewashed or bare and stained | local news 2016; photos |
+| Floors | small pale terrazzo bricks; maroon and cream patterned tiles in the old lanes and the coppersmiths' square | C `com-kazerun-bazaar-5`, `negah-6`, `koj-3` |
+
+## Sheds
+Plastered shop walls about 4.5 m high, an open band of light, then a gable of corrugated sheet on light steel or timber trusses, ridge
+about 6.6 m (C `negah-4`, `ava-1`).
+
+## Trades
+Today: grocers and spice sellers, clothes, shoes, cloth, gold, pots and burners at the coppersmiths' square; one felt workshop is left; the
+smiths' row and the felt makers' lane are silent (local news 2016; photos). Shopkeepers hung a cloth over the shop front at the noon call.
+
+## What the writers saw
+| Writer, visit | Seen | Kind |
+|---|---|---|
+| Buckingham, 2-4 Nov 1816 (vol. ii, pp. 63-75) | ruined walls, more empty houses than lived-in ones; about a mile long; five mosques, five caravanserais, seven domed tombs, two small baths; houses of unhewn stone in mortar, plastered with lime, some of raw brick; matted sheds where travellers smoke; the governor's house with two square wind towers | seen by the writer |
+| Binning, 1850-51 (vol. i, pp. 176-177, 192-193) | houses mostly of limestone, many date palms, a poor bazaar with little beyond daily needs; the tomb of Hamza the chief of two or three, with domes like stucco pineapples | seen by the writer |
+| Curzon, 1889-90 (vol. ii, pp. 205-207) | palms, oranges; 2,000-2,500 people; shoes of cotton and hide; walls pulled down at the end of the 18th century | seen; the history is hearsay |
+| Norden, 1920s, book 1928 (pp. 126-137) | about ten thousand people; narrow winding streets from a market square in the middle; on one side of it a stone caravanserai with a coffee-shop, its roof on stone columns; near it the two-storey telegraph station; from the square the bazaar street "starts its twisting, turning way" (p. 127) lined with open shops; minarets; small domes in rows on the flat roofs of the baths; many shoemakers: white twilled canvas, a leather strip up the heel, flat soles; saddlers; butchers with water trickling over the meat under green branches | seen by the writer |
+
+A Persian retelling of Norden adds blue-tiled basins at the butchers'; the English text (p. 136) has none, so none are built.
+
+## The old bazaar (era `complete`)
+Shown as it may have looked about 1927, Norden's time (inference D unless said): the same lanes, since the image shows them bending as he says;
+no wide streets, squares of beaten earth; plaster on stone (Buckingham, Binning); pointed vaults on ribs as they still stand; elsewhere poles and
+mats (Buckingham's matted sheds) in place of today's metal sheds; open shops with wooden shutters. The caravanserai, the baths and the minarets
+stood somewhere here, but **where, and their plans, are not known**: they are simple types from the descriptions.
+
+## Inscriptions
+None. The shop signs are left blank: the texts in the photos are names of people and firms.
+
+## Not found yet
+A measured plan; a photo older than the 1920s inside the bazaar; the year Abu Ishaq street was cut; names and places of the caravanserais and baths;
+night photos inside the lanes.

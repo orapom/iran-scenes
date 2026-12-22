@@ -1,0 +1,176 @@
+// The plan of the bazaar: every lane, square and street, in metres (NOTES.md#plan). Written as [east, north] from the
+// origin 29.6182 N, 51.6555 E as traced on the satellite image, and turned here into the scene's x = east, z = -north.
+// `roof` is today's; the 1920s state (`old`) has vaults where vaults still stand and poles and mats elsewhere.
+const P = (pts) => pts.map(([e, n]) => [e, -n]);
+
+// the coppersmiths' square: middle, half sizes, long axis u (north-east), across v (south-east)
+const uu = [0.76, 0.65], ul = Math.hypot(...uu), U = [uu[0] / ul, uu[1] / ul], V = [U[1], -U[0]];
+export const SQ = { c: [62, -58], a: 14, b: 9, mouth: -4, east: 8 };
+export const sq = (u, v) => [SQ.c[0] + U[0] * u + V[0] * v, -(SQ.c[1] + U[1] * u + V[1] * v)];   // -> scene [x, z]
+const en = (u, v) => { const p = sq(u, v); return [p[0], -p[1]]; };
+
+const M = SQ.mouth, E = SQ.east;
+// id, points, clear width, roof: vault (whitewashed), vaultOld (bare plaster), shed (metal gable), boards (timber), open
+export const LANES = [
+  { id: 'now', pts: [[-62, 103], [128, 265.5]], w: 5.4, roof: 'shed', trades: ['grocer', 'clothes', 'shoes', 'cloth', 'spices', 'clothes'] },
+  { id: 'now-north', pts: [[143, 284.5], [182, 320]], w: 4.8, roof: 'shed', trades: ['cloth', 'grocer', 'clothes'] },
+  { id: 'middle', pts: [[-66, 92], [-22, 43]], w: 5, roof: 'shed', trades: ['gold', 'gold', 'clothes', 'gold', 'shoes'] },
+  { id: 'main-1', pts: [[-82, 72], [-35, 34], [-10, 20], [2, 6]], w: 4.8, roof: 'shed', trades: ['shoes', 'clothes', 'cloth', 'shoes', 'spices'] },
+  { id: 'main-2', pts: [[2, 6], [-1, -6], [5, -22]], w: 3.9, roof: 'vault', trades: ['shoes', 'clothes', 'cloth'] },
+  { id: 'main-3', pts: [[5, -22], [41, -40.5]], w: 4.8, roof: 'shed', trades: ['cloth', 'spices', 'pots', 'clothes'] },
+  { id: 'main-4', pts: [[41, -40.5], [47.5, -47], en(M, -9)], w: 4.2, roof: 'vaultOld', trades: ['pots', 'pots', 'spices'] },
+  { id: 'west', pts: [[-113, 35], [-50, -22], [-40, -31]], w: 5, roof: 'shed', trades: ['clothes', 'cloth', 'shoes', 'grocer'] },
+  { id: 'cross', pts: [[-57, -45.5], [-24, -28.5]], w: 7, roof: 'shed', trades: ['grocer', 'spices', 'grocer'] },
+  { id: 'south', pts: [[-25, -32.5], [16, -76]], w: 4.4, roof: 'shed', trades: ['grocer', 'cloth', 'clothes', 'spices'] },
+  { id: 'link', pts: [[-12.6, -45.5], [3.4, -24.4]], w: 3.6, roof: 'vaultOld', trades: ['felt', 'felt', 'cloth'] },
+  { id: 'abafath', pts: [[68, -2], [61, -30]], w: 4.8, roof: 'shed', trades: ['pots', 'spices', 'cloth'] },
+  { id: 'abafath-2', pts: [[61, -30], en(10.5, -13), en(10.5, -9)], w: 4, roof: 'vaultOld', trades: ['pots', 'pots'] },
+  { id: 'east-1', pts: [en(E, 9), [82, -70], [93, -75], [102, -73.5]], w: 3.9, roof: 'vaultOld', trades: ['spices', 'pots', 'cloth'] },
+  { id: 'east-2', pts: [[114.5, -65.5], [136, -48]], w: 4, roof: 'boards', trades: ['cloth', 'clothes', 'shoes'] },
+  { id: 'east-3', pts: [[136, -48], [158, -30]], w: 3.9, roof: 'vault', trades: ['clothes', 'shoes', 'cloth'] },
+].map((l) => ({ ...l, pts: P(l.pts) }));
+// before Abu Ishaq Street was cut the bazaar ran on without a break (local news 2016): the stretch now under the street
+const LINK = { id: 'now-link', pts: P([[128, 265.5], [143, 284.5]]), w: 5, roof: 'shed', trades: ['cloth', 'grocer', 'shoes'], old: true };
+export function setEra(old) { const i = LANES.indexOf(LINK); if (old && i < 0) LANES.push(LINK); if (!old && i >= 0) LANES.splice(i, 1); }
+
+// unroofed lanes between the houses
+export const ALLEYS = [
+  { id: 'alley-middle', pts: [[-22, 43], [-13, 55], [2, 73], [15, 60], [17, 50], [32, 34], [54, 18]], w: 3.6 },
+  { id: 'alley-shrine', pts: [en(14, -4), [84, -38], [98, -27], [122, -5]], w: 4.4 },
+  { id: 'alley-abafath', pts: [en(-14, 3), [31, -84], [-1, -115]], w: 6 },
+  { id: 'alley-south', pts: [[16, -76], [25, -90]], w: 3.4 },
+  { id: 'alley-abafath-north', pts: [[68, -2], [66, 12], [60, 17]], w: 4.4 },
+  { id: 'alley-east', pts: [[158, -30], [168, -18]], w: 4 },
+  { id: 'alley-dyers', pts: [[112, -76], [140, -103], [207, -186]], w: 5 },
+  { id: 'alley-seminary', pts: [[182, 320], [192, 306], [206, 292], [226, 290], [252, 314]], w: 7 },
+  { id: 'alley-north', pts: [[54, 18], [58, 50], [66, 100], [92, 142]], w: 6 },
+  { id: 'alley-park', pts: [[54, 18], [84, 24], [100, 14], [122, -5], [150, -8], [205, -38], [252, -110]], w: 7 },
+].map((l) => ({ ...l, pts: P(l.pts) }));
+
+// today's wide streets (they cut the old town in the 20th century); none of them in the old state
+export const STREETS = [
+  { id: 'abu-ishaq', name: { fa: 'خیابان ابواسحاق', en: 'Abu Ishaq Street' }, pts: [[40, 384], [95, 325], [250, 185], [398, 26]], w: 22 },
+  { id: 'abuzar', name: { fa: 'خیابان ابوذر', en: 'Abuzar Street' }, pts: [[-132, 48], [-120, 26], [-5, -122], [130, -290]], w: 19 },
+  { id: 'shohada-north', name: { fa: 'خیابان شهدای شمالی', en: 'North Shohada Street' }, pts: [[-96, 118], [-40, 172], [55, 266], [95, 325], [160, 400]], w: 20 },
+  { id: 'hazrati', name: { fa: 'خیابان حضرتی', en: 'Hazrati Street' }, pts: [[398, 26], [330, -60], [215, -190], [150, -232], [60, -300]], w: 20 },
+  { id: 'west-street', name: { fa: 'خیابان سلمان فارسی', en: 'Salman Farsi Street' }, pts: [[-175, 134], [-300, 262]], w: 20 },
+  { id: 'south-west', name: { fa: 'خیابان شهدای جنوبی', en: 'South Shohada Street' }, pts: [[-178, 82], [-330, -20]], w: 20 },
+].map((s) => ({ ...s, pts: P(s.pts) }));
+
+// open places. `today`/`old`: in which state it is there
+export const PLACES = [
+  { id: 'coppersmiths', name: { fa: 'میدان مسگرها', en: "Coppersmiths' Square" }, poly: [sq(-14, -9), sq(14, -9), sq(14, 9), sq(-14, 9)], both: true },
+  { id: 'dyers', name: { fa: 'میدان رنگرزی (جای آن حدسی است)', en: "Dyers' Square (its place is inferred)" }, poly: P([[102, -80], [114, -80], [117, -63], [103, -65]]), both: true },
+  { id: 'shohada', name: { fa: 'میدان شهدا (سر خیرات)', en: 'Shohada (Kheyrat) Square' }, poly: P([[-178, 134], [-120, 146], [-74, 140], [-66, 110], [-60, 98], [-84, 73], [-116, 38], [-135, 40], [-180, 84]]), both: true },
+  { id: 'parking', name: { fa: 'پارکینگ', en: 'Car park' }, poly: P([[142, 238], [164.5, 218.5], [185, 243], [192, 237], [170.5, 212.5], [146, 184], [118, 208]]), both: false },
+];
+export const ROUND = { c: [-142, -92], r: 27 };   // the planted island of the square (scene x, z)
+
+export const DEPTH = 4.4;          // how deep the shops go behind the lane
+export const OLD_SQUARE = { x: -118, z: -92 };
+
+const seg2 = (px, pz, a, b) => {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz, t = Math.min(1, Math.max(0, ((px - a[0]) * dx + (pz - a[1]) * dz) / L));
+  return Math.hypot(px - a[0] - dx * t, pz - a[1] - dz * t);
+};
+const bb = (pts) => (pts.bb ||= [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))]);
+export const distTo = (pts, x, z) => { const q = bb(pts), X = Math.max(q[0] - x, 0, x - q[2]), Z = Math.max(q[1] - z, 0, z - q[3]); if (X > 14 || Z > 14) return Math.max(X, Z); let d = 1e9; for (let i = 1; i < pts.length; i++) d = Math.min(d, seg2(x, z, pts[i - 1], pts[i])); return d; };
+export const inside = (poly, x, z) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > z) !== (b[1] > z) && x < ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1]) + a[0]) c = !c; }
+  return c;
+};
+
+// A lane as a map (s along, t to the right) -> scene x, z, its corners mitred over 1.6 m.
+export function path(pts) {
+  const L = [0], D = [];
+  for (let i = 1; i < pts.length; i++) { const dx = pts[i][0] - pts[i - 1][0], dz = pts[i][1] - pts[i - 1][1], l = Math.hypot(dx, dz); D.push([dx / l, dz / l]); L.push(L[i - 1] + l); }
+  const len = L[L.length - 1];
+  const dir = (s) => {
+    let k = 0; while (k < D.length - 1 && s > L[k + 1]) k++;
+    let [x, z] = D[k]; const near = (j, d) => { const w = 0.5 * (1 - d / 1.6), n = D[j]; x = x * (1 - w) + n[0] * w; z = z * (1 - w) + n[1] * w; };
+    if (k > 0 && s - L[k] < 1.6) near(k - 1, s - L[k]); else if (k < D.length - 1 && L[k + 1] - s < 1.6) near(k + 1, L[k + 1] - s);
+    const l = Math.hypot(x, z); return [x / l, z / l];
+  };
+  const at = (s, t = 0) => {
+    let k = 0; while (k < D.length - 1 && s > L[k + 1]) k++;
+    const [dx, dz] = dir(s), u = s - L[k]; return [pts[k][0] + D[k][0] * u - dz * t, pts[k][1] + D[k][1] * u + dx * t];
+  };
+  // s and signed t of a point
+  const project = (x, z) => {
+    let best = [1e9, 0, 0];
+    for (let k = 0; k < D.length; k++) {
+      const px = x - pts[k][0], pz = z - pts[k][1], u = Math.min(L[k + 1] - L[k], Math.max(0, px * D[k][0] + pz * D[k][1])), qx = px - D[k][0] * u, qz = pz - D[k][1] * u, d = Math.hypot(qx, qz);
+      if (d < best[0]) best = [d, L[k] + u, -qx * D[k][1] + qz * D[k][0]];
+    }
+    return { d: best[0], s: best[1], t: best[2] };
+  };
+  return { len, at, dir, project, corners: L.slice(1, -1) };
+}
+for (const l of [...LANES, LINK, ...ALLEYS, ...STREETS]) l.path = path(l.pts);
+
+// is a spot free of every way and square? `pad`: metres kept clear round them; `skip`: a lane that does not count
+export function free(x, z, pad, old, skip) {
+  for (const l of LANES) if (l !== skip && distTo(l.pts, x, z) < l.w / 2 + pad) return false;
+  for (const a of ALLEYS) if (distTo(a.pts, x, z) < a.w / 2 + Math.min(pad, 0.3)) return false;
+  if (!old) for (const s of STREETS) if (distTo(s.pts, x, z) < s.w / 2 + Math.min(pad, 0.3)) return false;
+  for (const p of PLACES) if ((p.both || !old) && inside(p.poly, x, z)) return false;
+  return true;
+}
+
+const inWay = (x, z, l, old) => {   // is a point of a wall line in the mouth of another way?
+  for (const o of LANES) {
+    if (o === l || distTo(o.pts, x, z) >= o.w / 2 - 0.1) continue;
+    const g = o.path.project(x, z); if (g.s > 0.05 && g.s < o.path.len - 0.05) return true;   // beyond a lane's end only if it comes in from the side
+    if ([o.pts[0], o.pts[o.pts.length - 1]].some((e) => { const p = l.path.project(e[0], e[1]); return Math.abs(p.t) > l.w * 0.3 && p.d < l.w / 2 + 2.4; })) return true;
+  }
+  for (const o of ALLEYS) if (distTo(o.pts, x, z) < o.w / 2 - 0.1) return true;
+  if (!old) for (const o of STREETS) if (distTo(o.pts, x, z) < o.w / 2) return true;
+  return PLACES.some((p) => (p.both || !old) && inside(p.poly, x, z));
+};
+// The shop fronts: both sides of every lane cut into the same bays (a vault's ribs need them opposite each other).
+//   { lane, i, side, s0, s1, a, b: wall ends left and right as seen from the lane, x, z: middle, out: towards the lane, w, depth, open, trade, seed }
+// open: no wall there, another way comes in. depth 0: a wall without a shop.
+export const bays = (l) => { const n = Math.max(1, Math.round(l.path.len / 2.95)); return { n, p: l.path.len / n }; };
+export function front(a, b, more) {   // from the two wall ends, left to right as seen from the lane
+  const w = Math.hypot(b[0] - a[0], b[1] - a[1]), R = [(b[0] - a[0]) / w, (b[1] - a[1]) / w];
+  return { a, b, w, R, out: [-R[1], R[0]], x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, ...more };
+}
+// a shop that would stand in one built before it (another lane's, the square's) gives way
+export function clearOf(F, before = []) {
+  const box = (f) => [f.x - f.out[0] * f.depth / 2, f.z - f.out[1] * f.depth / 2], ext = (h, v) => h.w / 2 * Math.abs(h.R[0] * v[0] + h.R[1] * v[1]) + h.depth / 2 * Math.abs(h.out[0] * v[0] + h.out[1] * v[1]), all = before.filter((g) => g.depth);
+  for (const f of F) {
+    if (!f.depth) continue; const A = box(f);
+    for (const g of all) { if (g.lane === f.lane && g.lane !== 'street' && g.side === f.side) continue; const B = box(g), dx = A[0] - B[0], dz = A[1] - B[1]; if (Math.hypot(dx, dz) > 6.5) continue; if ([f.R, f.out, g.R, g.out].every((v) => Math.abs(dx * v[0] + dz * v[1]) < ext(f, v) + ext(g, v) - 0.06)) { f.depth = 0; break; } }
+    if (f.depth) all.push(f);
+  }
+  return F;
+}
+export function fronts(old) {
+  const F = [];
+  LANES.forEach((l, li) => {
+    const q = l.path, hw = l.w / 2, { n, p } = bays(l);
+    for (const side of [-1, 1]) for (let i = 0; i < n; i++) {
+      const s0 = i * p, s1 = s0 + p, e0 = q.at(s0, side * hw), e1 = q.at(s1, side * hw), seed = li * 977 + (side + 1) * 311 + i * 37;
+      // facing the shop on the right-hand side (+t) the lane runs on to one's left
+      const f = front(side > 0 ? e1 : e0, side > 0 ? e0 : e1, { lane: l.id, i, side, s0, s1, seed, trade: l.trades[(i * 5 + (side > 0 ? 2 : 0) + ((seed * 13) % 7)) % l.trades.length] });
+      const hit = [0.2, 0.5, 0.8].filter((k) => inWay(e0[0] + (e1[0] - e0[0]) * k, e0[1] + (e1[1] - e0[1]) * k, l, old)).length;
+      f.open = hit >= 1; let depth = 0;
+      for (const k of [1.2, 2.2, 3.2, DEPTH]) { if (![-0.42, 0, 0.42].every((u) => free(f.x + f.R[0] * f.w * u - f.out[0] * k, f.z + f.R[1] * f.w * u - f.out[1] * k, 0.25, old, l))) break; depth = k; }
+      f.depth = f.open || f.w < 1.9 || depth < 2 ? 0 : depth; F.push(f);
+    }
+  });
+  clearOf(F, squareFronts()); return F;
+}
+// the shops round the coppersmiths' square: straight fronts between the mouths of the lanes
+export function squareFronts() {
+  const R = [], side = (a, b, gaps) => {   // a, b: left to right as seen from the square
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]; let s = 0;
+    for (const g of [...gaps, [L, L]]) { if (g[0] - s > 0.4) { const n = Math.max(1, Math.round((g[0] - s) / 3.1)), p = (g[0] - s) / n; for (let i = 0; i < n; i++) R.push(front(at(s + i * p), at(s + (i + 1) * p), { lane: 'square', side: 1, i, depth: p > 1.9 ? 3.2 : 0, trade: 'pots', seed: Math.round(s * 31 + i * 57 + a[0] * 7) })); } s = g[1]; }
+  };
+  side(sq(-14, -9), sq(14, -9), [[14 + M - 2.8, 14 + M + 2.8], [14 + 10.5 - 2.6, 14 + 10.5 + 2.6]]);   // north-west: two vaulted mouths
+  side(sq(14, 9), sq(-14, 9), [[14 - E - 2.6, 14 - E + 2.6]]);                                           // south-east: the old vaulted lane
+  side(sq(14, -9), sq(14, 9), [[2.4, 7.6]]);                                                              // north-east: to the shrine and the mosque
+  side(sq(-14, 9), sq(-14, -9), [[2.6, 18]]);                                                             // south-west: to Abafath street; the small mosque
+  return R;
+}

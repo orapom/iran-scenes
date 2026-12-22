@@ -1,0 +1,33 @@
+// Date palms (many in the 1850s, NOTES.md; still in the courts) and bitter oranges, instanced: full ones near, light ones far.
+import { InstancedMesh, Matrix4, Quaternion, Vector3, Group, Color } from 'three';
+import { Buf } from './geo.js';
+import { mats } from './mats.js';
+import { rng } from '../../tex.js';
+export const meta = {
+  id: 'kazerun-bazaar/trees', name: { fa: 'نخل و نارنج', en: 'Date palm and bitter orange' }, kind: 'tree', place: 'kazerun-bazaar', made: 'code',
+  size: { w: 7, d: 7, h: 11 }, sources: ['places/kazerun-bazaar/NOTES.md#what-the-writers-saw'], budget: { tris: 6000 },
+};
+export function palm(b, near, r = rng(2)) {
+  const H = 8.2, n = near ? 34 : 18, T = near ? 26 : 5;
+  b.lathe(0, -0.2, 0, Array.from({ length: T + 1 }, (_, i) => [0.24 - 0.05 * i / T + (near ? (i % 2) * 0.03 : 0) + (i > T - 2 ? 0.08 : 0), H * i / T]), near ? 10 : 6, { col: [0.2, 0.14, 0.09] });
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.4, up = 1.25 - 1.75 * i / n, L = 2.9 + r() * 0.7, c = i > n * 0.86 ? [0.24, 0.18, 0.08] : [0.085 + r() * 0.03, 0.15 + r() * 0.04, 0.05], P = (s) => { const e = up - s * 1.25, k = L * s * (0.72 + 0.28 * Math.cos(e)); return [Math.cos(a) * k * Math.max(0.25, Math.cos(up * 0.75)), H + 0.05 + L * (Math.sin(up) * s - 0.62 * s * s), Math.sin(a) * k * Math.max(0.25, Math.cos(up * 0.75))]; };
+    const m = near ? 13 : 4; let p = P(0);
+    for (let j = 1; j <= m; j++) { const q = P(j / m), w = (near ? 0.62 : 0.4) * Math.sin(Math.min(1, 0.18 + j / m) * 2.9), sx = -Math.sin(a), sz = Math.cos(a); if (near) b.bar(p, q, 0.03, { col: [0.16, 0.17, 0.07] });
+      for (const e of [-1, 1]) for (let k = 0; k < (near ? 2 : 1); k++) { const f = k * 0.5, A = [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f], wd = near ? 0.055 : 0.5, D = [(q[0] - p[0]) * wd * m / 5, (q[1] - p[1]) * wd * m / 5, (q[2] - p[2]) * wd * m / 5], tip = [A[0] + e * sx * w + (q[0] - p[0]) * 1.3, A[1] - 0.12 * w + (q[1] - p[1]) * 1.3 + 0.1, A[2] + e * sz * w + (q[2] - p[2]) * 1.3]; b.quad(A, [A[0] + D[0], A[1] + D[1], A[2] + D[2]], [tip[0] + D[0] * 0.3, tip[1], tip[2] + D[2] * 0.3], tip, { col: c }); } p = q; }
+  }
+}
+export function orange(b, near, r = rng(3)) {
+  b.lathe(0, -0.2, 0, [[0.13, 0], [0.1, 0.9], [0.09, 1.9]], 7, { col: [0.13, 0.1, 0.07] }); const n = near ? 900 : 130, s = near ? 0.17 : 0.42;
+  for (let i = 0; i < n; i++) { const a = r() * 6.283, e = Math.acos(2 * r() - 1), k = 1.35 * (0.72 + 0.28 * r()) * (1 + 0.12 * Math.sin(a * 5)), x = Math.sin(e) * Math.cos(a) * k, y = 2.75 + Math.cos(e) * k * 0.95, z = Math.sin(e) * Math.sin(a) * k, u = r() * 6.283, v = r() * 1.6 - 0.5, c = (0.55 + 0.5 * (y - 1.5) / 2.4) * (0.8 + r() * 0.4), U = [Math.cos(u) * s, Math.sin(v) * s * 0.6, Math.sin(u) * s], V = [-Math.sin(u) * s * 0.5, Math.cos(v) * s * 0.5, Math.cos(u) * s * 0.5]; b.quad([x, y, z], [x + U[0], y + U[1], z + U[2]], [x + U[0] + V[0], y + U[1] + V[1], z + U[2] + V[2]], [x + V[0], y + V[1], z + V[2]], { col: near && i % 45 === 0 ? [0.8, 0.27, 0.02] : [0.05 * c, 0.115 * c, 0.03 * c] }); }
+}
+export function trees(M, list) {
+  const g = new Group(), sets = {}; g.name = 'trees';
+  for (const [k, f] of [['palm', palm], ['orange', orange]]) {
+    const L = list.filter((t) => t[2] === k).map(([x, z, , s], i) => [x, z, new Matrix4().compose(new Vector3(x, 0, z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), i * 2.1), new Vector3(s, s, s))]);
+    sets[k] = { L, m: [true, false].map((near) => { const b = new Buf(); f(b, near); const m = new InstancedMesh(b.geometry(), M.leaf, near ? Math.min(14, L.length) : L.length); m.frustumCulled = false; m.castShadow = near; m.count = 0; m.userData.noCollide = true; m.name = `${k} ${near ? 'near' : 'far'}`; g.add(m); return m; }) };
+  }
+  g.userData.place = (cam) => { for (const { L, m } of Object.values(sets)) { const d = L.map((t) => [Math.hypot(t[0] - cam.x, t[1] - cam.z), t[2]]).sort((a, b) => a[0] - b[0]), c = [0, 0]; for (const [q, x] of d) { const k = q < 45 && c[0] < m[0].instanceMatrix.count ? 0 : 1; m[k].setMatrixAt(c[k]++, x); } m.forEach((x, k) => { x.count = c[k]; x.instanceMatrix.needsUpdate = true; }); } };
+  void Color; return g;
+}
+export function build(ctx) { const M = mats(ctx), g = trees(M, [[-3, 0, 'palm', 1], [3, 0, 'orange', 1]]); g.userData.place({ x: 0, z: 5 }); return g; }

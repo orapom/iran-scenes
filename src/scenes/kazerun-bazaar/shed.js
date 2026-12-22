@@ -1,0 +1,55 @@
+// The roofs over the lanes that lost their vaults: light steel trusses and purlins under a gable of corrugated sheet, with
+// a band of daylight left open over the shop walls (negah-4, ava-1); flat boards on beams for one stretch; and, for the
+// 1920s, poles with mats laid across (matted sheds were seen in 1816, NOTES.md; its use over the lanes is inferred).
+import { Group } from 'three';
+import { Bufs } from './geo.js';
+import { mats } from './mats.js';
+import { LANES } from './layout.js';
+import { rng } from '../../tex.js';
+
+export const meta = {
+  id: 'kazerun-bazaar/shed', name: { fa: 'سقف فلزی راسته', en: 'Sheet-metal roof of a lane' }, kind: 'building-part', place: 'kazerun-bazaar', made: 'code',
+  size: { w: 6, d: 40, h: 6.8 }, sources: ['places/kazerun-bazaar/NOTES.md#sheds'], budget: { tris: 9000 },
+};
+export const WALL = { shed: 4.5, boards: 4.1, mats: 3.5 };
+const RUST = [0.13, 0.075, 0.05], STEEL = [0.16, 0.17, 0.17], POLE = [0.62, 0.55, 0.45];
+
+export function shedLane(B, lane, { r = rng(3) } = {}) {
+  const q = lane.path, L = q.len, hw = lane.w / 2 + 0.55, E = 5.05, RY = 5.05 + 0.3 * lane.w, n = Math.round(L / 3.1), p = L / n;
+  const P = (s, t, y) => { const a = q.at(s, t); return [a[0], y, a[1]]; }, roof = B.of('sheet'), w = B.of('paint'), g = B.of('glow');
+  for (let i = 0; i < n; i++) for (const side of [-1, 1]) {   // the sheets, a clear one now and then
+    const a = i * p, b = a + p, c = [0.92, 0.95, 1][i % 3], col = r() < 0.09 ? [1.25, 1.3, 1.25] : [c, c, c], o = { col, sky: 0.5, lamp: 0.24, uv: [[a, 0], [b, 0], [b, hw], [a, hw]] };
+    const k = [P(a, side * (hw + 0.25), E - 0.05), P(b, side * (hw + 0.25), E - 0.05), P(b, 0, RY), P(a, 0, RY)]; if (side < 0) k.reverse(), o.uv.reverse(); roof.quad(...k, o);
+  }
+  for (let i = 0; i <= n; i++) {
+    const s = Math.min(L - 0.05, Math.max(0.05, i * p)), c = i % 4 ? STEEL : RUST, o = { col: c, sky: 0.5, lamp: 0.3 }, b = (t0, y0, t1, y1, k = 0.05) => w.bar(P(s, t0, y0), P(s, t1, y1), k, o), h = RY - E;
+    b(-hw, E, hw, E, 0.06); b(-hw, E, 0, RY - 0.05, 0.06); b(hw, E, 0, RY - 0.05, 0.06); b(0, E, 0, RY - 0.05);
+    b(-hw / 2, E, -hw / 2, E + h / 2); b(hw / 2, E, hw / 2, E + h / 2); b(-hw / 2, E + h / 2, 0, E); b(hw / 2, E + h / 2, 0, E);
+    for (const side of [-1, 1]) w.bar(P(s, side * (hw - 0.45), 4.3), P(s, side * (hw - 0.45), E), 0.08, o);
+    if (i < n) {
+      const s1 = (i + 1) * p; for (const [t, y] of [[-hw * 0.95, E + 0.06], [-hw * 0.5, E + h / 2 + 0.02], [0, RY - 0.03], [hw * 0.5, E + h / 2 + 0.02], [hw * 0.95, E + 0.06]]) w.bar(P(s, t, y), P(Math.min(L, s1), t, y), 0.05, o);
+      if (i % 2 === 0) { const m = s + p * 0.5; g.bar(P(m - 0.6, 0.2, E - 0.12), P(m + 0.6, 0.2, E - 0.12), 0.045, { col: [1, 1, 1] }); w.bar(P(m - 0.64, 0.2, E - 0.06), P(m + 0.64, 0.2, E - 0.06), 0.07, { col: [0.7, 0.7, 0.68], sky: 0.5 }); }
+      if (r() < 0.5) { let a = P(s, -hw + 0.6, 4.7); for (let k = 1; k <= 4; k++) { const v = k / 4, e = P(s + p * v, -hw + 0.6 + v * hw, 4.7 - 0.9 * v * (1 - v)); w.bar(a, e, 0.016, { col: [0.02, 0.02, 0.02], sky: 0.4 }); a = e; } }
+    }
+  }
+}
+export function boardLane(B, lane) {
+  const q = lane.path, L = q.len, hw = lane.w / 2 + 0.4, Y = 4.3, w = B.of('wood');
+  const P = (s, t, y) => { const a = q.at(Math.min(L, s), t); return [a[0], y, a[1]]; };
+  for (let s = 0.2; s < L; s += 1.15) w.bar(P(s, -hw, Y), P(s, hw, Y), 0.14, { col: [0.75, 0.72, 0.7], sky: 0.35, lamp: 0.3 });
+  for (let s = 0; s < L; s += 0.31) { if (s % 4.65 < 0.3) continue; const a = P(s, -hw, Y + 0.08), b = P(s + 0.27, -hw, Y + 0.08), c = P(s + 0.27, hw, Y + 0.08), d = P(s, hw, Y + 0.08); w.quad(a, b, c, d, { col: [0.7, 0.68, 0.66], sky: 0.35, lamp: 0.26 }); const u = (k) => [k[0], k[1] + 0.03, k[2]]; w.quad(u(d), u(c), u(b), u(a), { col: [1, 0.97, 0.93], sky: 1 }); }
+  const g = B.of('glow'); for (let s = 3; s < L; s += 6) g.bar(P(s - 0.6, 0, Y - 0.16), P(s + 0.6, 0, Y - 0.16), 0.045, { col: [1, 1, 1] });
+}
+export function matLane(B, lane, { r = rng(3) } = {}) {
+  const q = lane.path, L = q.len, hw = lane.w / 2 + 0.5, Y = 3.75, w = B.of('wood'), m = B.of('mat');
+  const P = (s, t, y) => { const a = q.at(Math.min(L, Math.max(0, s)), t); return [a[0], y, a[1]]; };
+  for (let s = 0.4; s < L; s += 0.8 + r() * 0.5) { const y = Y + (r() - 0.5) * 0.12, k = r() * 0.3; w.bar(P(s, -hw - k, y), P(s + (r() - 0.5) * 0.4, hw + r() * 0.4, y + (r() - 0.5) * 0.12), 0.09 + r() * 0.05, { col: POLE, sky: 0.4, lamp: 0.2 }); }
+  for (let s = 0; s < L; s += 1.75) {   // mats, lapped, askew, some gone
+    if (r() < 0.13) continue; const e = Math.min(L, s + 1.95), y = Y + 0.09 + r() * 0.05, a = -hw + r() * 0.3, b = hw - r() * 0.5, d = (r() - 0.5) * 0.3;
+    m.sheet(4, 5, (u, v) => { const t = a + (b - a) * v; return { p: P(s + (e - s) * u + d * v, t, y + 0.05 * Math.sin(u * 6 + v * 9 + s) - 0.07 * Math.sin(v * Math.PI)), uv: [s + u * 2, v * hw * 2], sky: 0.55, lamp: 0.18 }; }, { col: [1, 0.96, 0.88], flip: true });
+  }
+}
+export function build(ctx) {
+  const g = new Group(), B = new Bufs(), l = LANES.find((x) => x.id === 'main-3');
+  shedLane(B, l); B.meshes(mats(ctx), g); g.position.set(-23, 0, -31); const o = new Group(); o.add(g); return o;
+}

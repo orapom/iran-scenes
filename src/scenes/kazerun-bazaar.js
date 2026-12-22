@@ -1,0 +1,89 @@
+// The old bazaar of Kazerun, Fars: the whole bazaar as it stands (roofed lanes with their shops, the last pointed vaults, the
+// coppersmiths' square) and, as the era `complete`, as it may have looked in the 1920s, before the wide streets cut it.
+// The set view is koj-3's: from the coppersmiths' square into the vaulted mouth of the main lane. The plan is in
+// ./kazerun-bazaar/layout.js, one thing per file beside it; this file only assembles and lights them.
+import { Vector3, Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap } from 'three';
+import { Bufs } from './kazerun-bazaar/geo.js';
+import { mats, LIGHT } from './kazerun-bazaar/mats.js';
+import { LANES, setEra, fronts, SQ, ROUND } from './kazerun-bazaar/layout.js';
+import { vaultLane, portal } from './kazerun-bazaar/vault.js';
+import { shedLane, boardLane, matLane } from './kazerun-bazaar/shed.js';
+import { shop, laneFloor, laneLight, joints } from './kazerun-bazaar/shops.js';
+import { square, wares, mouth } from './kazerun-bazaar/square.js';
+import { streets, posts } from './kazerun-bazaar/streets.js';
+import { houses, trees as treeSpots } from './kazerun-bazaar/blocks.js';
+import { oldTown } from './kazerun-bazaar/old-town.js';
+import { land } from './kazerun-bazaar/land.js';
+import { trees } from './kazerun-bazaar/trees.js';
+import { goods } from './kazerun-bazaar/goods/index.js';
+import { folk } from './kazerun-bazaar/folk.js';
+import { goodsBoxes } from './kazerun-bazaar/colliders.js';
+import { lampsOn } from '../lib/sky.js';
+
+const at = (x, y, z) => { const p = mouth(x, z); return new Vector3(p[0], y, p[1]); };
+const VIEW = { pos: at(1.5, 1.68, 10.6), look: at(0.75, 1.95, 0), fov: 47 };
+const HEAD = (Math.atan2(VIEW.look.x - VIEW.pos.x, -(VIEW.look.z - VIEW.pos.z)) * 180 / Math.PI + 360) % 360;
+
+function build(ctx) {
+  const t0 = performance.now(), { scene, renderer, lights } = ctx, old = ctx.era === 'complete', root = new Group(), tick = {}, lap = (n) => { tick[n] = Math.round(performance.now() - t0); }, M = mats(ctx); lap('mats');
+  setEra(old);
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0001); ctx.camera.near = 0.12; ctx.camera.far = 40000;
+  // the lanes, each its own group so that what is out of sight is not drawn
+  const F = fronts(old), open = [], lanes = new Group(); lanes.name = 'lanes';
+  for (const l of LANES) {
+    const B = new Bufs(), roof = !old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats', light = laneLight(roof, l.path.len), r = ctx.rng(l.id.length * 31 + l.pts.length), g = new Group(), q = l.path;
+    for (const f of F) if (f.lane === l.id) { const o = shop(B, f, roof, { old, sky: light((f.s0 + f.s1) / 2) }); if (o) open.push(o); }
+    laneFloor(B, l, roof, old, light);
+    if (roof.startsWith('vault')) {
+      vaultLane(B, l, roof, { r, wires: !old });
+      for (const [s, e] of [[0, -1], [q.len, 1]]) { const p = q.at(s, 0); if (['main-4', 'abafath-2'].includes(l.id) && e > 0 || l.id === 'east-1' && e < 0) continue; const h = l.w / 2 + 0.7, d = q.dir(s), a = [p[0] - d[1] * h * -e + d[0] * e * 0.02, p[1] + d[0] * h * -e + d[1] * e * 0.02], b = [p[0] + d[1] * h * -e + d[0] * e * 0.02, p[1] - d[0] * h * -e + d[1] * e * 0.02]; portal(B, b, a, roof, l.w, old ? 4.5 : 5.2, { sky: 0.55, th: 0.3 }); }
+    } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else shedLane(B, l, { r });
+    B.meshes(M, g); g.name = l.id; lanes.add(g);
+  }
+  lap('lanes'); const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
+  const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG);
+  lap('streets'); const H = houses(M, old); lap('houses'); const L = land(M, old); lap('land'); const W = wares(M, old), O = old ? oldTown(M) : null;
+  if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
+  const spots = [...treeSpots]; if (!old) for (let i = 0; i < 7; i++) { const a = i * 0.898, k = ROUND.r * 0.4; spots.push([ROUND.c[0] + Math.cos(a) * k, ROUND.c[1] + Math.sin(a) * k, 'orange', 1.9]); }
+  const T = trees(M, spots); lap('trees'); const GD = goods(M, open, old); lap('goods'); const box = goodsBoxes(open), people = folk(ctx, open, old, VIEW.pos);
+  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O); scene.add(root, ...people.groups);
+
+  lap('people');
+  // the sun, its shadows drawn round the visitor and only when they have moved
+  const RAD = 46, SM = ctx.quality === 'low' || matchMedia('(pointer: coarse)').matches ? 2048 : 4096, sun = new DirectionalLight(0xffffff, 3), dir = new Vector3(0.4, 0.8, 0.45).normalize(), mid = new Vector3(1e9, 0, 0), tmp = new Vector3(), aimed = new Vector3();
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  sun.castShadow = true; sun.shadow.mapSize.set(SM, SM); Object.assign(sun.shadow.camera, { left: -RAD, right: RAD, top: RAD, bottom: -RAD, near: 20, far: 260 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; scene.add(sun, sun.target);
+  const follow = (p) => { mid.set(p.x, 0, p.z); sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 140); aimed.copy(dir); renderer.shadowMap.needsUpdate = true; };
+  GD.place(VIEW.pos); T.userData.place(VIEW.pos); follow(VIEW.pos);
+  const seen = new Vector3().copy(VIEW.pos), C = { skyDay: new Color('#cfdcf0'), gDay: new Color('#b5a68e'), skyN: new Color('#2a3b60'), gN: new Color('#2a2620'), haze: new Color('#b9c3cc'), sunDay: new Color('#fff1da'), sunLow: new Color('#ffb066'), moon: new Color('#a9bce0'), glow0: new Color('#77736a'), glow1: new Color('#fff0cf'), oil: new Color('#ffcb93'), tube: new Color('#ffeeda'), bounce: new Color(0.62, 0.59, 0.53) };
+  LIGHT.uLampCol.value.copy(old ? C.oil : C.tube);
+  if (/[?&]debug=1/.test(location.search)) window.__kz = { t: tick, ms: Math.round(performance.now() - t0), open: open.length, shops: F.length, sun, root, people, M, LIGHT, info: renderer.info };
+
+  return {
+    camera: VIEW, sky: { heading: HEAD, exact: true }, flock: { yMin: 16, yMax: 34, zMin: -90, zMax: -30 },
+    explore: {
+      bounds: [[-196, -186], [60, -335], [200, -335], [205, 140], [60, 175], [-40, 130], [-196, 40]], ground: [L.children[0], ...[lanes, SG, TG, H].flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
+      solids: () => [lanes, SG, TG, H, W, box, O].filter(Boolean), posts: [...(old ? [] : posts), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
+    },
+    update(t, dt, camera) {
+      const p = camera.position; people.update(t, dt, camera); GD.place(p);
+      if (seen.distanceToSquared(p) > 64) { seen.copy(p); T.userData.place(p); }
+      if (Math.hypot(p.x - mid.x, p.z - mid.z) > 9 || dir.angleTo(aimed) > 0.012) follow(p);
+    },
+    applyColors(col, night, sky) {
+      const lamps = sky ? lampsOn(sky) : night, alt = sky ? sky.sunAlt : 50 - 80 * night;
+      if (sky) { tmp.copy(alt > -4 ? sky.realSunDir : sky.realMoonDir); if (tmp.y < 0.17) { tmp.y = 0.17; tmp.normalize(); } dir.copy(tmp); }
+      const day = MathUtils.smoothstep(alt, -5, 12), low = 1 - MathUtils.smoothstep(alt, 2, 24);
+      sun.color.copy(C.sunDay).lerp(C.sunLow, low * 0.8).lerp(C.moon, 1 - MathUtils.smoothstep(alt, -6, -2)); sun.intensity = MathUtils.lerp(0.22, 3.7 - 1.3 * low, day);
+      const { hemi, back, key } = lights; hemi.color.copy(C.skyN).lerp(C.skyDay, day); hemi.groundColor.copy(C.gN).lerp(C.gDay, day); hemi.intensity = MathUtils.lerp(0.75, 2.5, day); back.intensity = 0; key.intensity = 0;
+      LIGHT.uLamp.value = lamps * (old ? 0.6 : 1.2); LIGHT.uBounce.value.copy(C.bounce).multiplyScalar(0.02 + 0.98 * day); M.metal.envMapIntensity = 0.12 + 0.88 * day; for (const k of ['terrazzo', 'petal']) M[k].envMapIntensity = 0.04 + 0.26 * day;
+      LIGHT.uShop.value = (old ? 0.12 : 0.62) * (1 - lamps); M.glow.color.copy(C.glow0).lerp(old ? C.oil : C.glow1, lamps); M.spill.color.copy(old ? C.oil : C.tube).multiplyScalar(lamps * (old ? 0.1 : 0.2));
+      scene.fog.color.copy(col.sky3).lerp(C.haze, 0.35 * day); scene.fog.density = MathUtils.lerp(0.00009, 0.00005, day);
+      people.applyColors(col, night, lamps); void SQ;
+    },
+  };
+}
+// what is walked on in a group: its floor meshes
+const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt'].includes(m.name)) L.push(m); }); return L; };
+
+export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build };
