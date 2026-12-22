@@ -480,6 +480,10 @@ explore: {
   `src/pages/scene.js`). A scene may choose its own fair-weather sky: `sky: { clouds: '<weather>' }`.
 - Haze and aerial perspective (`scene.fog`), contact shading and AO, reflections on water and polished stone, wind
   in plants: chapter 12's fourth pass.
+- **Named moments**: `sky: { moments: [{ id, fa, en, date, time }] }` beside `build` gives buttons in the time bar's
+  calendar (a solstice sunrise, an equinox, a feast night); see [sky/README.md](../src/lib/sky/README.md).
+- **Light leaking into a dark room**: a seam of a few centimetres where two walls meet can be narrower than a
+  shadow-map texel, so the sun comes through. Run each wall on about 25 cm past its corner, inside the masonry.
 
 ---
 
