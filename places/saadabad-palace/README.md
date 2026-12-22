@@ -4,8 +4,8 @@
 - **Province / country:** Tehran, Iran (Tajrish, north Tehran)
 - **Scene:** `src/scenes/saadabad-palace.js`, parts in `src/scenes/saadabad-palace/`
 - **Live:** https://orapom.github.io/iran-scenes/saadabad-palace/
-- **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; inside, the ground
-  floor's hall, stair and four great rooms can be walked. Its other rooms and every other building are still to come (marked flat on the ground, and hatched on the site map)
+- **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; inside, every room that has been photographed can be
+  walked, but for the basement museum. The Green Palace stands outside, with its terrace and pool; its rooms come next. The other buildings are still marked flat on the ground
 
 ## What it is
 A royal summer estate of about 110 hectares on the foothills of the Alborz, with the Darband river running through a
@@ -97,6 +97,9 @@ damage are kept because they show how walls and ceilings are made.
 Pass 3, same kind of load (95-125): opening view 7.2 ms at best, 8.6 median by day; 9.2 and 11.8 by night; inside the hall 5.3-8.9 by day and
 6.1-15.7 by night; stair 4.1-8.4; loading the rooms takes ~0.3-0.4 s once, on approach. Start-up 0.7-1.5 s, the scene's own build 0.33 s calm, 0.55 busy. The palace costs ~1 ms, the trees ~2.5. Over the 6 ms aim: measure
 on a quiet machine first; if it stays, thin the far trees.
+
+Pass 7 (load 15-72; in brackets the version live before it, in the same runs): opening view 8.3-14.8 ms (8.4-13.9), games room 4.7-11.8, service corridor 5.2-10.7, Green Palace's entrance
+front 9.0-15.9 (7.7-11.2, an empty plot then), its corner 7.7-10.5, garden front 6.7-9.6, from the air 7.9-12.4. Over the 6 ms aim on this busy machine; most of it is the trees.
 
 Pass 6 (load 12-124): opening view 7.8-13.6 ms by day, 11.4 by night (the version live before it, in the same runs, 8.5-11.3 and 12.4-15.1); ceremonies hall
 6.1-7.9, upper hall 6.2-12.3, state dining hall 7.8-8.1, resting room 5.7-7.4, queen's bedroom 5.0-9.7; from the air 7.5-14.5. Still over the 6 ms aim.

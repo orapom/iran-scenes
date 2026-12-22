@@ -197,3 +197,20 @@ PASS 6 DONE
 - 11:51 Green Palace solved (p7/green.py: eight photos with OSM's outline, 1.4-8 px rms on ~1000 px): entrance front 31.5 m, centre bay 14.2 m standing 2.2 m forward, side 20.9 m, garden bay 9.1 m, walls 9.15-9.45 m, green dado 2.08 m; windows, portal, three side arches and two garden arches a corner. 059 is stretched 1.28 upwards: only its widths were used. The corner loggias are L-shaped round an inner corner at about (11.8, -6.2).
 - 12:01 Green Palace exterior written (green-palace/: plan, stone, kit, walls, window, portal, reliefs, lions, loggia, eave-roof, terrace, index, building) and first rendered from the solved cameras of 012, 165, 118, 162: every line falls on the photos'. Fixing stone tone, curtains, terrace edge.
 - 12:11 Green Palace outside checked beside 012, 165, 118, 162, 021, 020, 120, 086 through solved cameras; day, night, phone, air; walls, lobby and pool stop the walker; six map jumps land; console clean. Frames DPR 2, load 29-72, new / live (empty plot): entrance front 9.0-15.9 / 7.7-11.2, corner 7.7-10.5 / 6.3-8.5, garden 6.7-9.6 / 6.2-8.2, air 7.9-12.4 / 6.6-9.5; opening view 9.1-13.7 / 8.4-12.1 (nothing of the palace is drawn there: noise).
+- 12:12 PUBLISHED cdda539 Saadabad Palace: the Green Palace outside, its terrace and poo
+- 12:13 live page checked day and night at the Green Palace: loads and draws, no errors.
+
+## What still differs from the photos after pass 7
+1. Green Palace: the stone's joints read a little stronger and its veins finer than in 012 and 120; carving (surrounds, capitals, frieze) is simplified to scrolls and mouldings; relief figures and lions are plain.
+2. Green Palace: north-east side mirrored from the south-west one (no photo); no night photo, so the lamps' light is a guess; the pool's place is ±1.5 m; the portal's cartouche is left plain (not legible).
+3. Green Palace: no rooms yet (dark behind the door), no parterre, spruces, pedestal or flags on the garden's axis, no visitors.
+4. Games room: ceiling, curtains and the east and south walls were never shown: plain. The glass of the bookcase does not mirror the window; the inlay of the black cabinets is a scatter, not figures.
+5. Corridor and lobby: lengths ±0.9 m; the back stair ends at a wall; the floor's rose marble is paler than in 291.
+
+## For the orchestrator
+- Codex: unavailable by the brief. Run one before pass 8, on the Green Palace first.
+- White Palace: the music room, king's bedroom, baths and south-east corner room have no photo; the basement museum has three that do not say where in the basement it lies. They stay closed.
+- white-palace-031 (a stair with wood and white balusters over a large hall with paintings) may show the Fine Arts Museum, not the White Palace's basement: compare it when that museum is built.
+- Two windows were set in the White Palace's west front from inside views (lift lobby, upper back stair), with their twins by symmetry (grade D).
+- Frames: Green Palace 1-3 ms more than the empty plot was, all measured at load 15-72. Measure on a quiet machine.
+- Next: the Green Palace's rooms, the entrance hall and stair first (110, 156, 099, 158, 182, 195, 196, 224); mirror hall behind the great garden window; then the garden's axis.
