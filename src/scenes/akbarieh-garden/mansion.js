@@ -1,9 +1,9 @@
 import {
-  CanvasTexture, CylinderGeometry, DoubleSide, Group, LatheGeometry, Matrix4, RepeatWrapping,
-  Vector2, Vector3, MeshStandardMaterial,
+  CanvasTexture, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, LatheGeometry, Matrix4, RepeatWrapping,
+  Shape, Vector2, Vector3, MeshStandardMaterial,
 } from 'three';
 import { arch, Masonry, rectangle, tubeBetween } from './geometry.js';
-import { FRONT, HALL, LANTERN_Z, PLATFORM, STAIR } from './plan.js';
+import { BLOCK, FRONT, HALL, houseGroup, inHouse, K, LANTERN_Z, PLATFORM, STAIR, TURN, WING } from './plan.js';
 
 export { FRONT };
 const TOP = 10.65;
@@ -25,8 +25,8 @@ function voussoirs(b, mat, outline, x, spring, z, depth = 0.17) {
       const l = Math.hypot(a - x, (y - spring) * 1.3);
       return [a + (a - x) / l * t, y + (y - spring) / l * t * 1.5];
     };
-    b.face(mat.stone, [p, q, offset(q, depth), offset(p, depth)], [], z, 0xf4ede3);
-    const inset = (a, c) => [a[0] * 0.943 + c[0] * 0.057, a[1] * 0.943 + c[1] * 0.057];
+    b.face(mat.plaster, [p, q, offset(q, depth), offset(p, depth)], [], z, 0xfffaf0);
+    const inset = (a, c) => [a[0] * 0.87 + c[0] * 0.13, a[1] * 0.87 + c[1] * 0.13];
     const a = inset(p, q), c = inset(q, p);
     b.face(mat.brick, [a, c, offset(c, depth), offset(a, depth)], [], z + 0.003, j % 3 === 0 ? 0xe4d4c1 : 0xf7eddf);
   }
@@ -57,10 +57,11 @@ function latticeMaterial(m) {
   const mask = new CanvasTexture(c);
   mask.wrapS = mask.wrapT = RepeatWrapping;
   mask.repeat.set(2.6, 2.6);
-  return new MeshStandardMaterial({
+  const iron = new MeshStandardMaterial({
     name: 'Perforated balcony ironwork', color: 0x5b6d76, metalness: 0.1,
     roughness: 0.63, alphaMap: mask, alphaTest: 0.36, side: DoubleSide,
   });
+  iron.userData.ownUV = true; return iron;
 }
 
 function balconyRail(b, m, lattice, center, width, y, z, height) {
@@ -72,9 +73,9 @@ function balconyRail(b, m, lattice, center, width, y, z, height) {
   }
 }
 
-export function sash(b, m, x, y, w, h, z, colored = false, curved = true, lit = false) {
+export function sash(b, m, x, y, w, h, z, colored = false, curved = true, lit = false, arc = 0.27) {
   const frame = 0.073 + 0.013 * w;
-  const head = curved ? w * 0.27 : 0;
+  const head = curved ? w * arc : 0;
   const spring = y + h - head;
   const opening = curved ? arch(x, y, w, spring, head) : rectangle(x, y, w, h);
   b.face(m.dark, opening, [], z);
@@ -144,7 +145,7 @@ function chandelier(b, m, x, y, z, width, bulbs) {
   for (let j = 0; j < bulbs; j++) {
     const a = Math.PI * 2 * j / bulbs;
     const end = [x + width * Math.cos(a) / 2, y + 0.06, z + width * Math.sin(a) / 2];
-    b.add(tubeBetween(new CylinderGeometry(0.022, 0.022, 1, 5), [x, y - 0.07, z], end), m.rail);
+    b.add(tubeBetween(new CylinderGeometry(0.014, 0.014, 1, 5), [x, y - 0.07, z], end), m.rail);
     b.add(new LatheGeometry([new Vector2(0.024, 0), new Vector2(0.055, 0.063), new Vector2(0.043, 0.135)], 8)
       .translate(end[0], end[1], end[2]), m.fixture);
   }
@@ -163,13 +164,13 @@ export function cornice(b, m, width, y, z) {
 // The glazed middle door of the Mirror Hall: coloured lights over and beside a way
 // through, whose leaves (their own mesh) swing open as a visitor comes near.
 function hallDoor(b, m, leaves, z) {
-  sash(b, m, 0, BALCONY + 2.02, 2.72, 0.94, z, 'amber');
+  sash(b, m, 0, BALCONY + 2.3, 2.72, 0.7, z, 'amber', true, false, 0.225);
   for (const s of [-1, 1]) {
-    sash(b, m, s * 0.94, BALCONY + 0.62, 0.82, 1.38, z, 'amber', false);
+    sash(b, m, s * 0.94, BALCONY + 0.62, 0.82, 1.66, z, 'amber', false);
     b.box(m.wood, s * 0.94, BALCONY + 0.31, z + 0.02, 0.82, 0.62, 0.1);
     b.box(m.wood, s * 0.94, BALCONY + 0.31, z + 0.075, 0.6, 0.4, 0.02, 0xb6a48f);
-    b.box(m.wood, s * 0.52, BALCONY + 1.01, z + 0.03, 0.06, 2.02, 0.12);
-    const leaf = new Masonry(leaves.group(s));
+    b.box(m.wood, s * 0.52, BALCONY + 1.15, z + 0.03, 0.06, 2.3, 0.12);
+    const leaf = new Masonry(leaves.group(s), K);
     const x = -s * 0.245;
     for (const e of [-1, 1]) leaf.box(m.wood, x + e * 0.205, 1.0, 0, 0.07, 1.98, 0.05);
     for (const y of [0.05, 0.62, 1.08, 1.53, 1.96]) leaf.box(m.wood, x, y, 0, 0.48, 0.07, 0.05);
@@ -203,7 +204,7 @@ function centralFront(b, m, lattice, leaves) {
   const merged = [
     [-4.15, BALCONY], ...crown(second), ...crown(middle), ...crown(third), [4.15, BALCONY],
   ];
-  b.face(m.brick, rectangle(0, 0, 16.6, TOP), [...openings[0], openings[1][0], merged, openings[1][4]], z);
+  b.face(m.brick, rectangle(0, 0, 16.0, TOP), [...openings[0], openings[1][0], merged, openings[1][4]], z);
   for (let i = 0; i < lower.length; i++) {
     const a = lower[i];
     const shape = openings[0][i];
@@ -274,8 +275,16 @@ function centralFront(b, m, lattice, leaves) {
   }
   b.box(m.stone, 0, BALCONY - 0.04, z - (wall + deep) / 2, PLATFORM.x0 * 2 + 0.7, 0.08, deep - wall + 0.02, 0xb4a691);
   for (const s of [-1, 1]) b.box(m.plaster, s * 7.24, (BALCONY + ceiling) / 2, z - (wall + deep) / 2, 0.06, ceiling - BALCONY, deep - wall, 0xb7ad9f);
-  const way = arch(0, BALCONY + 0.002, 1.02, BALCONY + 2.02, 0.02);
-  b.face(m.galleryVault, rectangle(0, BALCONY, 15.3, ceiling - BALCONY), [way], z - deep, 0xe2ddd1);
+  const way = arch(0, BALCONY + 0.002, 1.02, BALCONY + 2.3, 0.02);
+  // The outer doors stand in tall pointed niches whose heads are ribbed like shells (itto-04, other-01).
+  const shells = [-6.13, 6.13].map((x) => arch(x, BALCONY + 0.2, 1.5, BALCONY + 2.55, 1.0, true, 16));
+  b.face(m.galleryVault, rectangle(0, BALCONY, 15.3, ceiling - BALCONY), [way, ...shells], z - deep, 0xe2ddd1);
+  for (const n of shells) {
+    const x = (n[0][0] + n[1][0]) / 2, y0 = BALCONY + 2.55, zb = z - deep - 0.2;
+    recess(b, n, m.galleryVault, z - deep, 0.2, m.galleryVault, 0xb5a995, [], 0xd6cdbf);
+    for (let j = 3; j < n.length - 1; j += 2) b.add(tubeBetween(new CylinderGeometry(0.014, 0.014, 1, 5), [x + (n[j][0] - x) * 0.8, y0 + (n[j][1] - y0) * 0.8, zb + 0.03], [x + (n[j][0] - x) * 0.97, y0 + (n[j][1] - y0) * 0.96, zb + 0.14]), m.plaster, true, 0xc9bda9);
+    for (let j = 2; j < n.length - 1; j++) b.add(tubeBetween(new CylinderGeometry(0.035, 0.035, 1, 5), [...n[j], z - deep + 0.02], [...n[j + 1], z - deep + 0.02]), m.plaster, true, 0xbfb29e);
+  }
   // Moulded plaster frieze along the back wall, under the vault springing.
   b.face(m.frieze, rectangle(0, 8.15, 7.6, 0.56), [], z - deep + 0.05);
   b.box(m.plaster, 0, 8.13, z - deep + 0.05, 7.6, 0.06, 0.1, 0xc9c1b3);
@@ -299,19 +308,22 @@ function centralFront(b, m, lattice, leaves) {
     voussoirs(b, m, shape, a.x, a.spring, z + 0.029, 0.15);
     balconyRail(b, m, lattice, a.x, a.w, BALCONY + 0.022, z - 0.07, 0.79);
     const inner = arch(a.x, BALCONY + 0.27, a.w * 0.83, 6.88, a.w * 0.19, i !== 2);
-    b.face(m.galleryVault, inner.map(([x, y]) => [a.x + (x - a.x) * 1.13, BALCONY + (y - BALCONY) * 1.18]), i === 2 ? [arch(0, BALCONY + 0.325, 1.02, BALCONY + 2.02, 0.02)] : [], z - 2.62, 0xa89784);
+    if (i !== 0 && i !== 4) b.face(m.galleryVault, inner.map(([x, y]) => [a.x + (x - a.x) * 1.13, BALCONY + (y - BALCONY) * 1.18]), i === 2 ? [arch(0, BALCONY + 0.325, 1.02, BALCONY + 2.3, 0.02)] : [], z - 2.62, 0xa89784);
     if (i === 2) hallDoor(b, m, leaves, z - 2.59);
-    else if (i === 0 || i === 4) door(b, m, a.x, BALCONY + 0.22, 1.28, 2.8, z - 2.59);
+    else if (i === 0 || i === 4) door(b, m, a.x, BALCONY + 0.47, 1.28, 2.45, z - deep - 0.17);
     else door(b, m, Math.sign(a.x) * HALL.door.x, BALCONY + 0.02, 0.9, 2.36, z - 2.59);
   }
-  b.box(m.brick, 0, BALCONY - 0.07, z + 0.038, 16.6, 0.095, 0.18, 0xc3a78e);
+  // a thin raised frame round the head of each outer arch and a course over the middle three (other-01)
+  for (const s of [-1, 1]) { for (const e of [-1, 1]) b.box(m.brick, s * 6.13 + e * 1.42, 7.55, z + 0.02, 0.09, 4.8, 0.05, 0xe9d3b8); b.box(m.brick, s * 6.13, 9.96, z + 0.02, 2.93, 0.09, 0.05, 0xe9d3b8); }
+  b.box(m.brick, 0, 9.98, z + 0.02, 8.7, 0.08, 0.05, 0xe9d3b8);
+  b.box(m.brick, 0, BALCONY - 0.07, z + 0.038, 16.0, 0.095, 0.18, 0xc3a78e);
   // Engaged round columns of shaped brick on the two broad piers.
   for (const x of [-4.6, 4.6]) {
     b.add(new CylinderGeometry(0.19, 0.2, 3.62, 14, 1, false, -Math.PI / 2, Math.PI).translate(x, 7.08, z), m.brick, true, 0xf0dcc0);
     b.box(m.stone, x, 8.97, z + 0.06, 0.5, 0.14, 0.26, 0xd8cab5);
     b.box(m.brick, x, 5.2, z + 0.06, 0.46, 0.22, 0.24, 0xcfb89c);
   }
-  for (const x of [-7.88, 7.88]) b.box(m.brick, x, 7.88, z + 0.028, 0.44, 4.47, 0.095, 0xf2d9bd);
+  for (const x of [-7.7, 7.7]) b.box(m.brick, x, 7.88, z + 0.028, 0.44, 4.47, 0.095, 0xf2d9bd);
   for (const x of [-6.1, 0, 6.1]) chandelier(b, m, x, x === 0 ? 8.62 : 8.42, z - 1.51, x === 0 ? 1.1 : 0.48, x === 0 ? 8 : 5);
   b.box(m.stone, 2.61, 2.5, z + 0.039, 0.39, 0.24, 0.057, 0x565042);
   b.box(m.clay, 0, TOP - 0.12, z - 3.92, 16.59, 0.24, 8.15);
@@ -326,22 +338,22 @@ function centralFront(b, m, lattice, leaves) {
   cornice(b, m, 16.6, TOP, 0);
   for (const s of [-1, 1]) {
     b.transform.makeRotationY(s * Math.PI / 2).setPosition(s * 8.3, 0, 0);
-    b.face(m.brick, rectangle(s * 7.4 - s * z, 0, 14.9, TOP), [], 0, 0xdcc8ae);
+    b.face(m.brick, rectangle(s * 8.6 - s * z, 0, 12.4, TOP), [], 0, 0xdcc8ae);
   }
   b.transform.identity();
-  cornice(b, m, 16.6, TOP, z);
+  cornice(b, m, 16.0, TOP, z);
 }
 
 function returnBay(b, m, lattice, width) {
   const upper = arch(0, BALCONY, width - 0.59, 8.65, 0.71);
   const lower = arch(0, 0.055, width - 0.71, 3.58, 0.64);
-  b.face(m.brick, rectangle(0, 0, width, TOP - 0.65), [upper, lower], 0);
-  recess(b, upper, m.galleryVault, 0, 1.91, m.galleryVault, 0xb7a99a);
-  recess(b, lower, m.brick, 0, 2.25, m.warmVault, 0x8d8177);
-  door(b, m, 0, BALCONY + 0.16, 1.19, 2.63, -1.875);
-  b.face(m.dark, arch(0, 0.07, 1.35, 2.54, 0.42), [], -2.23);
+  b.face(m.brick, rectangle(0, 0, width, TOP), [upper, lower], 0);
+  recess(b, upper, m.galleryVault, 0, 1.12, m.galleryVault, 0xb7a99a);
+  recess(b, lower, m.brick, 0, 1.3, m.warmVault, 0x8d8177);
+  door(b, m, 0, BALCONY + 0.16, 1.19, 2.63, -1.085);
+  b.face(m.dark, arch(0, 0.07, 1.35, 2.54, 0.42), [], -1.28);
   balconyRail(b, m, lattice, 0, width - 0.56, BALCONY + 0.018, -0.045, 0.78);
-  cornice(b, m, width, TOP - 0.65, 0);
+  cornice(b, m, width, TOP, 0);
 }
 
 function wing(b, m, side, width) {
@@ -354,7 +366,7 @@ function wing(b, m, side, width) {
     arch(x, 0.12, 1.86, 3.12, 0.2, false),
     arch(x, 5.17, 1.89, 7.5, 1.45, true),
   ]);
-  const small = [-4.73, -1.95].map(x => here(x)).flatMap(x => [rectangle(x, 1.43, 0.84, 1.08), rectangle(x, 6.06, 0.78, 1.15)]);
+  const small = [-4.6, -2.04].map(x => here(x)).flatMap(x => [rectangle(x, 1.43, 0.9, 1.2), rectangle(x, 6.12, 0.9, 1.3)]);
   const woodDoor = rectangle(here(-3.32), 4.94, 0.94, 2.52);
   b.face(m.bond, rectangle(0, 0, width, height), [...tall, ...small, woodDoor], 0);
   for (const [i, hole] of tall.entries()) {
@@ -377,23 +389,11 @@ function wing(b, m, side, width) {
   }
   for (const hole of small) {
     recess(b, hole, m.brick, 0, 0.27, m.dark);
-    sash(b, m, (hole[0][0] + hole[1][0]) / 2, hole[0][1] + 0.035, 0.77, 0.99, -0.233, false, false, hole[0][1] < 2);
+    sash(b, m, (hole[0][0] + hole[1][0]) / 2, hole[0][1] + 0.035, 0.83, 1.12, -0.233, false, false, hole[0][1] < 2);
   }
   recess(b, woodDoor, m.brick, 0, 0.28, m.dark);
   door(b, m, here(-3.32), 4.97, 0.87, 2.44, -0.257);
-  const x = here(-3.32), y = 7.84;
-  b.face(m.brick, [[x - 0.84, y], [x + 0.84, y], [x, y + 1.24]], [], 0.09, 0xede0d1);
-  b.face(m.dark, [[x - 0.66, y + 0.14], [x + 0.66, y + 0.14], [x, y + 1.05]], [], 0.105);
-  b.face(m.brick, [[x - 0.43, y + 0.23], [x + 0.43, y + 0.23], [x, y + 0.89]], [], 0.12);
-  b.face(m.dark, [[x - 0.26, y + 0.31], [x + 0.26, y + 0.31], [x, y + 0.69]], [], 0.135);
-  for (const sign of [-1, 1]) {
-    for (let i = 0; i < 11; i++) {
-      const a = Math.PI * (0.86 + i * 0.116);
-      const d = Math.PI * 0.12 + a;
-      const point = (t, r) => [x + sign * (1.05 + Math.cos(t) * r), y + 0.32 + Math.sin(t) * r, 0.096];
-      b.quad(m.stone, point(a, 0.266), point(d, 0.266), point(d, 0.302), point(a, 0.302), 0xc5aa8a);
-    }
-  }
+  horned(b, m, here(-3.32), 7.95, 1.62, 1.2);
   const pilasters = [here(-5.37), here(-0.6), here(2.32), here(5.3)];
   for (const p of pilasters) {
     b.box(m.brick, p, 5, 0.03, 0.3, 9.93, 0.09, 0xeadac8);
@@ -406,32 +406,59 @@ function wing(b, m, side, width) {
     b.box(m.brick, (x0 + x1) / 2, y1, d / 2, Math.abs(x1 - x0), t, d, 0xf2e2cc);
     for (const x of [x0, x1]) b.box(m.brick, x, (y0 + y1) / 2, d / 2, t, y1 - y0, d, 0xf2e2cc);
   };
-  for (const x of [-4.73, -1.95]) {
-    for (const [y0, y1] of [[0.75, 4.35], [5.45, 9.3]]) strip(here(x - 0.78), here(x + 0.78), y0, y1);
-  }
-  for (const y of [0.42, 4.7, 5.12, 9.56]) b.box(m.brick, 0, y, 0.02, width, 0.07, 0.05, 0xe7d3ba);
+  for (const [y0, y1] of [[0.75, 4.35], [5.45, 9.45]]) strip(here(-5.2), here(-1.44), y0, y1);
+  for (const y of [4.7, 5.12, 9.56]) b.box(m.brick, 0, y, 0.02, width, 0.07, 0.05, 0xe7d3ba);
   b.box(m.brick, 0, 4.88, 0.022, width, 0.105, 0.15, 0xccb69f);
-  b.box(m.clay, 0, height - 0.14, -3.34, width, 0.27, 6.9);
+  // the mass behind the front, under its flat roof
+  b.box(m.mud, 0, height / 2 - 0.1, -(WING.deep + 0.9) / 2, width, height - 0.2, WING.deep - 0.9, 0xf0dcc4);
+  b.box(m.clay, 0, height - 0.14, -WING.deep / 2, width, 0.27, WING.deep);
   cornice(b, m, width, height, 0);
 }
 
-// The end bay stands forward of the wing like a short tower: a tall recessed
-// panel of patterned brick with a small window high up and a door below.
-function endBay(b, m, side) {
-  const w = 3.5, h = 10.55, front = 0.85;
-  b.box(m.brick, 0, h / 2, (front - 0.15 - 3.2) / 2, w, h, 3.2 + front - 0.15, 0xd7c0a3);
-  b.face(m.bond, rectangle(0, 0.5, w - 0.8, h - 1.25), [], front - 0.148);
-  for (const s of [-1, 1]) b.box(m.brick, s * (w / 2 - 0.2), h / 2, front - 0.075, 0.4, h, 0.15, 0xe6d2b8);
-  b.box(m.brick, 0, 0.25, front - 0.075, w - 0.8, 0.5, 0.15, 0x9f8a76);
-  b.box(m.brick, 0, h - 0.375, front - 0.075, w - 0.8, 0.75, 0.15, 0xe6d2b8);
-  const win = rectangle(0, 7.7, 0.82, 1.05);
-  b.face(m.dark, win, [], front - 0.146);
-  sash(b, m, 0, 7.72, 0.76, 1.0, front - 0.14, false, false, true);
-  const gate = arch(0, 0.5, 1.15, 2.6, 0.32);
-  b.face(m.dark, gate, [], front - 0.146);
-  door(b, m, 0, 0.52, 1.05, 2.35, front - 0.14);
-  for (let i = 0; i < 5; i++) b.box(m.brick, 0, 4.3 + i * 0.5, front - 0.12, 1.6 - i * 0.22, 0.07, 0.06, 0xf0dfc8);
-  cornice(b, m, w, h, front);
+// The triangle over the wing doors and on the end blocks: brick mouldings one inside the other, with a scroll curling up
+// from each foot (other-01, itto-04).
+function horned(b, m, x, y, w, h, scrolls = true) {
+  const tri = (k, z, mat, tint) => { const q = h * (1 - k) * 0.36; b.face(mat, [[x - w / 2 * k, y + q], [x + w / 2 * k, y + q], [x, y + q + h * k]], [], z, tint); };
+  tri(1, 0.09, m.brick, 0xf0e0cd); tri(0.84, 0.098, m.clay, 0x4a3a30); tri(0.62, 0.106, m.brick, 0xf6e8d6); tri(0.4, 0.114, m.clay, 0x3a2d26);
+  const edge = [[x - w / 2, y], [x + w / 2, y], [x, y + h]];
+  edge.forEach((p, i) => b.add(tubeBetween(new CylinderGeometry(0.05, 0.05, 1, 6), [...p, 0.06], [...edge[(i + 1) % 3], 0.06]), m.brick, true, 0xe2ccb2));
+  if (scrolls) for (const s of [-1, 1]) {
+    const at = (k) => { const a = (225 + 235 * k) * Math.PI / 180, r = 0.34 - 0.2 * k; return [x + s * (w / 2 + 0.3 + Math.cos(a) * r), y + 0.2 + Math.sin(a) * r, 0.05]; };
+    for (let i = 0; i < 14; i++) b.add(tubeBetween(new CylinderGeometry(0.042, 0.042, 1, 6), at(i / 14), at((i + 1) / 14)), m.brick, true, 0xe2ccb2);
+  }
+}
+
+// The end block closes the court on each side, square to the garden (plan; itto-04): on its garden face a tall sunk
+// panel with a pointed head, the triangle and a small window, and a second window below; on the face to the court two
+// narrow sunk panels over a white door; a pale plastered foot.
+function endBlock(b, m, side) {
+  const { x0, x1, z0, z1, h } = BLOCK, w = x1 - x0, d = z1 - WING.end[1] + 0.3, sunk = 0.14;
+  b.box(m.brick, side * (x0 + x1) / 2, h / 2, (z0 + z1) / 2 - sunk / 2, w - 2 * sunk, h, z1 - z0 - sunk, 0xe6d2b8);
+  const front = (width, panels, fill) => {
+    b.face(m.brick, rectangle(0, 0, width, h), panels, 0);
+    for (const p of panels) { recess(b, p, m.brick, 0, sunk - 0.01, null, 0xd8c3a8); b.face(m.bond, p, [], -sunk + 0.012); }
+    fill(-sunk + 0.02);
+    b.box(m.stone, 0, 0.45, 0.015, width + 0.03, 0.9, 0.05, 0xb9ab98); b.box(m.brick, 0, 4.98, 0.02, width, 0.1, 0.1, 0xe3cfb4);
+    cornice(b, m, width, h, 0);
+  };
+  const pane = (x, y, z, pw = 0.86, ph = 1.15, lit = false) => { b.face(m.dark, rectangle(x, y - 0.04, pw + 0.08, ph + 0.08), [], z); sash(b, m, x, y, pw, ph, z + 0.005, false, false, lit); b.box(m.stone, x, y - 0.06, z + 0.06, pw + 0.16, 0.06, 0.14, 0xc9b9a4); };
+  b.transform.makeTranslation(side * (x0 + x1) / 2, 0, z1);
+  front(w, [arch(0, 5.5, 2.35, 8.5, 0.85, true), rectangle(0, 1.35, 2.35, 3.1)], (z) => {
+    pane(0, 6.75, z, 0.9, 1.25, true); pane(0, 2.0, z, 0.8, 1.05);
+    b.transform.multiply(new Matrix4().makeTranslation(0, 0, z - 0.06)); horned(b, m, 0, 8.28, 0.95, 0.7, false); b.transform.multiply(new Matrix4().makeTranslation(0, 0, 0.06 - z));
+    b.box(m.brick, 0, 5.42, 0.04, 2.6, 0.12, 0.16, 0xd6bfa2);
+  });
+  // toward the court: local x runs along the depth, `g` points to the garden
+  b.transform.makeRotationY(-side * Math.PI / 2).setPosition(side * x0, 0, z1 - d / 2);
+  const g = side;
+  front(d, [rectangle(g * 0.75, 5.5, 1.05, 3.9), rectangle(-g * 0.75, 5.5, 1.05, 3.9)], (z) => {
+    pane(-g * 0.75, 6.75, z, 0.78, 1.25);
+    b.face(m.plaster, rectangle(-g * 0.72, 0.1, 1.12, 2.95), [], 0.045, 0xe9e2d5); door(b, m, -g * 0.72, 0.12, 0.92, 2.6, 0.05);
+  });
+  b.transform.identity();
+  for (const s of [1]) { b.transform.makeRotationY(side * Math.PI / 2).setPosition(side * x1, 0, (z0 + z1) / 2); b.face(m.brick, rectangle(0, 0, z1 - z0, h), [], 0, 0xe0cbb0); cornice(b, m, z1 - z0, h, 0); void s; }
+  b.transform.identity();
+  b.box(m.clay, side * (x0 + x1) / 2, h - 0.12, (z0 + z1) / 2, w, 0.2, z1 - z0, 0xe0c9ac);
 }
 
 function lantern(b, m) {
@@ -453,71 +480,49 @@ function lantern(b, m) {
 }
 
 export function mansion(m) {
-  const group = new Group();
+  const group = houseGroup(new Group());
   group.name = 'Garden elevation of the mansion';
-  const b = new Masonry(group);
+  const b = new Masonry(group, K);
   const lattice = latticeMaterial(m);
   const doors = [];
   centralFront(b, m, lattice, { group(s) {
     const leaf = new Group();
-    leaf.position.set(s * 0.49, BALCONY, FRONT - 2.61);
+    leaf.position.set(s * 0.49, BALCONY, FRONT - 2.61); leaf.scale.y = 1.14;
     leaf.name = 'Mirror Hall door leaf';
     group.add(leaf); doors.push([leaf, s]);
     return leaf;
   } });
   for (const side of [-1, 1]) {
-    const a = side * -0.67;
-    b.transform = new Matrix4().makeRotationY(a).setPosition(side * 9.43, 0, FRONT + 0.9);
-    returnBay(b, m, lattice, 2.94);
-    b.transform.makeRotationY(side * -0.079).setPosition(side * 16.16, 0, FRONT + 2.27);
-    wing(b, m, side, 11.14);
-    const wingFrame = b.transform.clone();
-    b.transform = wingFrame.clone().multiply(new Matrix4().makeTranslation(side * 7.32, 0, 0));
-    endBay(b, m, side);
-    b.transform = wingFrame;
-  }
-  b.transform.identity();
-  // The centre block's front turns into the angled returns on rounded corners
-  // of shaped brick, with the cornice wrapping round them (itto-13).
-  for (const side of [-1, 1]) {
-    const x = side * 8.0, z = FRONT - 0.42;
-    b.add(new CylinderGeometry(0.5, 0.5, TOP - 0.35, 20, 1, false, side > 0 ? 0 : -Math.PI / 2, Math.PI / 2 + 0.66)
-      .rotateY(side > 0 ? 0 : -0.66).translate(x, (TOP - 0.35) / 2, z), m.brick, true, 0xe2ccb0);
-    b.add(new CylinderGeometry(0.66, 0.66, 0.2, 20, 1, false, side > 0 ? 0 : -Math.PI / 2, Math.PI / 2 + 0.66)
-      .rotateY(side > 0 ? 0 : -0.66).translate(x, TOP - 0.1, z), m.stone, true, 0xd6caba);
-    b.add(new CylinderGeometry(0.58, 0.58, 0.24, 20, 1, false, side > 0 ? 0 : -Math.PI / 2, Math.PI / 2 + 0.66)
-      .rotateY(side > 0 ? 0 : -0.66).translate(x, TOP - 0.3, z), m.brick, true, 0xdac1a1);
-    b.add(new CylinderGeometry(0.56, 0.56, 0.12, 20, 1, false, side > 0 ? 0 : -Math.PI / 2, Math.PI / 2 + 0.66)
-      .rotateY(side > 0 ? 0 : -0.66).translate(x, BALCONY - 0.07, z), m.brick, true, 0xc3a78e);
-  }
-  // The core of the two wings; the centre block's own rooms stand between them.
-  const coreZ = FRONT - 8.4, coreD = 8.6;
-  for (const s of [-1, 1]) b.box(m.clay, s * (8.2 + 19.75) / 2, 4.52, coreZ, 19.75 - 8.2, 9.04, coreD);
-  for (const [x, z, high] of [[-28.8, FRONT + 3.3, 5.84]]) {
-    b.transform.makeTranslation(x, 0, z);
-    const openings = [-2.55, 0, 2.55].map(x => arch(x, 0.10, 1.54, 2.28, 0.54, true));
-    b.face(m.clay, rectangle(0, 0, 8.3, high), openings, 0);
-    for (const [i, opening] of openings.entries()) {
-      const x = (i - 1) * 2.55;
-      recess(b, opening, m.plaster, 0, 0.48, m.plaster, 0xb39c83);
-      door(b, m, x, 0.12, 1.1, 2.35, -0.425);
-      b.box(m.brick, x - 1.03, 2.09, 0.027, 0.18, 4.18, 0.14, 0xe0cab0);
+    // The front turns back on a rounded brick corner into a narrow bay; from its far edge the wing comes forward again
+    // at about 40 degrees, to the end block (plan; other-01, img-09).
+    b.transform = new Matrix4().makeRotationY(side * TURN.a).setPosition(side * TURN.at[0], 0, TURN.at[1]);
+    returnBay(b, m, lattice, TURN.w);
+    b.transform.makeRotationY(-side * WING.a).setPosition(side * WING.at[0], 0, WING.at[1]);
+    wing(b, m, side, WING.w);
+    if (side < 0) { b.box(m.rail, -3.6, WING.h + 0.32, 0.05, 0.3, 0.2, 0.2, 0x8e9496); b.box(m.eaveLight, -3.6, WING.h + 0.32, 0.16, 0.24, 0.14, 0.03); }
+    b.transform.identity();
+    endBlock(b, m, side);
+    const { cx, r, a } = TURN, from = side > 0 ? 0 : -a;
+    for (const [R, y, h, mat, tint] of [[r, TOP / 2, TOP, m.brick, 0xf2dfc6], [r + 0.23, TOP - 0.055, 0.083, m.stone, 0xd6caba], [r + 0.15, TOP - 0.137, 0.088, m.clay, 0x9f8c7b], [r + 0.16, TOP - 0.223, 0.087, m.brick, 0xdac1a1], [r + 0.13, BALCONY - 0.07, 0.095, m.brick, 0xc3a78e]]) {
+      b.add(new CylinderGeometry(R, R, h, 14, 1, mat === m.brick && R === r, from, a).translate(side * cx, y, FRONT - r), mat, true, tint);
     }
-    b.box(m.clay, 0, high - 0.19, -2.53, 8.3, 0.38, 5.2);
-    cornice(b, m, 8.3, high, 0);
+    // the mass between the middle block and the wing
+    const c = Math.cos(WING.a), q = Math.sin(WING.a), [ex, ez] = TURN.end, out = [[8.2, FRONT - 3.6], [ex - 0.7, ez - 1.25], [ex + 0.05, ez - 0.12], [ex + q * WING.deep, ez - c * WING.deep], [8.2, FRONT - 14.85]];
+    const shape = new Shape(out.map(([x, z]) => ({ x: side * x, y: -z })));
+    b.add(new ExtrudeGeometry(shape, { depth: TOP - 0.45, bevelEnabled: false }).rotateX(-Math.PI / 2), m.mud, true, 0xf0dcc4);
   }
   b.transform.identity();
-  for (const [x, base, z] of [[-6.87, TOP, FRONT - 1.3], [4.39, TOP, FRONT - 2.2], [-17.25, 10.02, FRONT + 0.48]]) {
+  for (const [x, base, z] of [[-6.87, TOP, FRONT - 1.3], [4.39, TOP, FRONT - 2.2], [-16.6, 10.02, FRONT + 0.2]]) {
     b.box(m.brick, x, base + 0.12, z, 0.28, 0.26, 0.24, 0xbbab9a);
     b.box(m.stone, x, base + 0.245, z, 0.34, 0.07, 0.31, 0xa49a8a);
   }
-  b.box(m.rail, -20.94, 9.84, FRONT + 2.72, 0.23, 0.14, 0.185, 0x8e9496);
-  b.box(m.eaveLight, -20.94, 9.823, FRONT + 2.82, 0.16, 0.084, 0.032);
   lantern(b, m);
   b.finish();
   // The hall door opens as a visitor comes near it, from either side.
   let swing = 0;
-  group.userData.update = (t, dt, eye) => {
+  const at = new Vector3();
+  group.userData.update = (t, dt, world) => {
+    const eye = inHouse(world, at);
     const near = Math.abs(eye.x) < 2.6 && Math.abs(eye.z - FRONT + 2.6) < 3.4 && Math.abs(eye.y - BALCONY - 1.6) < 2;
     const want = near ? 1 : 0;
     if (Math.abs(want - swing) < 0.002) return;

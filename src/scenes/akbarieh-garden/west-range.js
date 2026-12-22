@@ -47,7 +47,7 @@ export function westRange(m) {
   const group = new Group(), walk = new Group(), walls = new Group(), b = new Masonry(group);
   group.name = 'West range'; walk.name = 'West range floors'; walls.name = 'West range walls';
   const { front, back, top } = W, mid = (front + back) / 2, dz = front - back, end = W.gate.x;
-  arcade(b, m, W.x0, S.x0, 8, 2);
+  arcade(b, m, W.x0, S.x0, 13, 2);
   arcade(b, m, S.x1, end, 3, 3);
   // terrace paving; the bay behind the stair's head runs back between the two blocks
   const deck = (x0, x1, z0, z1) => { b.box(m.path, (x0 + x1) / 2, top - 0.06, (z0 + z1) / 2, x1 - x0, 0.12, z0 - z1, 0xe2d2ba); box(walk, x0, x1, 0, top, z1, z0); };
@@ -97,7 +97,7 @@ export function westRange(m) {
   };
   const window = (x, y, w, h, lit) => { const o = arch(x, y, w, y + h - w * 0.36, w * 0.36, false, 12); recess(b, o, m.plaster, back, 0.3, null, 0xf3ece0); sash(b, m, x, y, w, h, back - 0.29, false, true, lit); b.box(m.stone, x, y - 0.04, back + 0.03, w + 0.16, 0.08, 0.14, 0xd9ccb8); return o; };
   const F = W.far, N = W.near, holes = [];
-  for (const x of [28.5, 32, 35.5]) holes.push(window(x, top + 0.95, 0.75, 1.15, false));
+  for (const x of [20.6, 24.4, 28.2, 32, 35.6]) holes.push(window(x, top + 0.95, 0.75, 1.15, false));
   block(F.x0, F.x1, F.h, holes);
   b.box(m.brick, (F.x0 + F.x1) / 2, 6.1, back + 0.02, F.x1 - F.x0, 0.08, 0.08, 0xdcc6a8);
   // the long range: at the entrance court a glazed door or window below and an arched window above in every bay

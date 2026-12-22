@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the mansion at its true size and plan; the low east range
+- **Changed:** the mansion was about 1.29 times too large and its wings nearly flat. It now has the plan's size (front
+  12.9 m, 8.3 m high), deep turning bays, wings that come forward at about 40 degrees and square end blocks, inside and
+  outside, with its stairs, rooms, colliders and the site map; the west side moved back onto the plan.
+- **Opening view:** the whole hollow front in frame; finer and yellower brick, a large zigzag in the panels, paler
+  cobbles, ribbed pointed niches at the gallery's outer doors, pines with needles at the right size.
+- **Added:** the low east range with its pierced parapet (`east-range.js`).
+- **Reviewed by:** Codex (gpt-6.3-astra) before the change, this was its first point; own check against the photos; both
+  stairs, the upper rooms, the walls and the ways round walked.
+- **Left:** the lantern stands about 3.7 m too far north against the plan; the basin room; the rooms in the wings; the
+  museum rooms; the old east quarter and the stables.
+
 ## 2026-12-22: the rear court with its horseshoe pool; gallery plaster, railings and night light
 - **Added:** the court behind the mansion, walkable: the blue-rimmed horseshoe pool that mirrors its trees, the island of
   old mulberries, the pollarded trunk at the corner, two pine beds, blind-arched white walls, the two low blocks behind

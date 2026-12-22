@@ -8,6 +8,7 @@ import { hedges } from './hedge.js';
 import { gate } from './north-gate.js';
 import { pondWater } from './pond.js';
 import { rearCourt } from './rear-court.js';
+import { eastRange } from './east-range.js';
 import { westRange } from './west-range.js';
 import { entranceCourt } from './entrance-court.js';
 import { NEAR_TREES } from './planting.js';
@@ -45,7 +46,7 @@ export function gardenBeyond(ctx, m, clock) {
   });
   // the old trunks at the lip of the court, and the pines of the rear court's two beds, whose crowns show over the roof
   NEAR_TREES.forEach(([x, z, h, w], i) => { if (i !== 0 && i !== 7) { slim.push([x, level(z) - 0.05, z, h / 20]); posts.push([x, z, w]); } });
-  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const x = s * (20.5 + (i % 2) * 7.5 + r() * 1.5), z = -43 - i * 3.6 - r() * 2; pine.push([Math.max(-26.2, x), -0.1, z, 0.98 + r() * 0.2, 95]); posts.push([Math.max(-26.2, x), z, 0.45]); }
+  for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const x = s * (20.5 + (i % 2) * 7.5 + r() * 1.5), z = -45 - i * 3.6 - r() * 2; pine.push([Math.max(-26.2, x), -0.1, z, 0.68 + r() * 0.14, 95]); posts.push([Math.max(-26.2, x), z, 0.45]); }
   // the plots, in rows along the slope (stewardship-plan.jpg)
   const places = { pine, slimPine: slim };
   for (const p of PLOTS) {
@@ -59,8 +60,8 @@ export function gardenBeyond(ctx, m, clock) {
   }
   // the west side: the range with its terrace, and the entrance court
   const glass = m.solid('Avenue lamp glass', 0xd8d8d0, { emissive: 0xffe6bb, emissiveIntensity: 0 });
-  const range = westRange(m), entrance = entranceCourt(m, { rng, clock, lampGlass: glass });
-  group.add(range.group, entrance.group); posts.push(...entrance.posts);
+  const range = westRange(m), east = eastRange(m), entrance = entranceCourt(m, { rng, clock, lampGlass: glass });
+  group.add(range.group, east.group, entrance.group); posts.push(...entrance.posts);
   const rear = rearCourt(m, { rng, clock });
   group.add(rear.group, rear.pond); posts.push(...rear.posts);
   for (const part of [entrance, rear]) for (const [k, l] of Object.entries(part.trees)) (places[k] ||= []).push(...l);
@@ -79,7 +80,7 @@ export function gardenBeyond(ctx, m, clock) {
   b.finish(false);
 
   return {
-    group, posts, lamps, walks: [land.walk, entrance.walk, range.walk, rear.walk].map((g) => { group.add(g); return g; }), solids: [land.walls, portal.walls, range.walls, entrance.walls, rear.walls].map((g) => { group.add(g); return g; }),
+    group, posts, lamps, walks: [land.walk, entrance.walk, range.walk, rear.walk].map((g) => { group.add(g); return g; }), solids: [land.walls, portal.walls, range.walls, east.walls, entrance.walls, rear.walls].map((g) => { group.add(g); return g; }),
     update(t, eye) {
       trees.userData.lod(eye);
       pond.material.uniforms.uTime.value = t;

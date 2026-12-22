@@ -32,17 +32,18 @@ const paint = (g, color, k = 1) => {
 // leaf cards: crossed quads at p, lit as part of the round crown they stand on, darker inside it
 export function cards(list, planes) {
   const pos = [], nor = [], uv = [], col = [], idx = [], c = new Color(), n = new Vector3(), q = new Vector3(), a = new Vector3(), b = new Vector3();
-  for (const [p, size, spin, tone, out, shade, flat = 0.8] of list) {
+  for (const [p, size, spin, tone, out, shade, flat = 0.8, tile = -1] of list) {
     c.set(tone).multiplyScalar(shade);
     for (let k = 0; k < planes; k++) {
       const t = spin + k * Math.PI / planes, tilt = (k % 2 ? 0.35 : -0.3);
       a.set(Math.cos(t), 0.12 * Math.sin(spin * 5), Math.sin(t)).multiplyScalar(size / 2);
       b.set(-Math.sin(t) * tilt, 1, Math.cos(t) * tilt).normalize().multiplyScalar(size / 2 * flat);
-      const at = pos.length / 3;
+      if (tile >= 0) { const w = spin * 7.3 + k, x = Math.cos(w), y = Math.sin(w); q.copy(a); a.multiplyScalar(x).addScaledVector(b, y); b.multiplyScalar(x).addScaledVector(q, -y); }   // needles: each card turned its own way
+      const at = pos.length / 3, tu = tile >= 0 ? ((tile + k) % 4) % 2 / 2 : 0, tv = tile >= 0 ? Math.floor(((tile + k) % 4) / 2) / 2 : 0, ts = tile >= 0 ? 0.5 : 1;
       for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
         q.copy(p).addScaledVector(a, u).addScaledVector(b, v); pos.push(q.x, q.y, q.z);
         n.copy(out).addScaledVector(a, u * 0.6 / size).addScaledVector(b, v * 0.6 / size).normalize(); nor.push(n.x, n.y, n.z);
-        uv.push((u + 1) / 2, (v + 1) / 2); col.push(c.r, c.g, c.b);
+        uv.push(tu + (u + 1) / 2 * ts, tv + (v + 1) / 2 * ts); col.push(c.r, c.g, c.b);
       }
       idx.push(at, at + 1, at + 2, at, at + 2, at + 3);
     }
@@ -65,18 +66,22 @@ function pineForm(r, seed, narrow = 1) {
   const bole = (t) => new Vector3(lean * t * t + Math.sin(t * 5 + turn) * 0.22 * t, h * t, Math.cos(t * 4 + turn) * 0.25 * t);
   limb(wood, Array.from({ length: 9 }, (_, i) => bole(i / 8)), rad, 0.04, 9, 0xcabfb6);
   limb(wood, [new Vector3(0, -0.35, 0), new Vector3(0, 0.45, 0)], rad * 1.35, rad * 0.98, 9, 0xbab0a6);
-  const tones = [0x7f9070, 0x768868, 0x87976f, 0x6f8263, 0x7b8c6c], count = 32;
+  // lobes of foliage at the ends of crooked limbs, lit on top and dark below, with sky between them (itto-04, itto-13)
+  const tones = [0x8b9672, 0x7f8b68, 0x969f78, 0x74805f, 0x9aa27c], count = 25;
   for (let i = 0; i < count; i++) {
-    const t = 0.46 + 0.52 * ((i + r() * 0.8) / count), at = bole(t), phi = i * 2.4 + turn + r() * 0.6;
-    const reach = (1.2 + 2.5 * Math.sin(Math.min(1, (t - 0.38) * 1.75) * Math.PI) ** 0.8) * (0.6 + r() * 0.55) * narrow;
-    const end = at.clone().add(new Vector3(Math.cos(phi) * reach, 0.25 + r() * 0.9 - (t < 0.6 ? 0.7 : 0), Math.sin(phi) * reach)), mid = at.clone().lerp(end, 0.55); mid.y -= 0.18;
-    limb(wood, [at, mid, end], 0.028 + 0.05 * (1 - t), 0.012, 4, 0xa8917e);
-    const tufts = 10 + Math.floor(r() * 4);
-    for (let k = 0; k < tufts; k++) {
-      const s = 0.35 + 0.7 * (k + r()) / tufts, p = at.clone().lerp(end, s).add(new Vector3((r() - 0.5) * 1.1, (r() - 0.55) * 1.5, (r() - 0.5) * 1.1));
-      const out = p.clone().sub(bole(Math.max(0.3, t - 0.12))).normalize().add(new Vector3(0, 0.55, 0)).normalize(), shade = 0.62 + 0.42 * Math.min(1, s) + (r() - 0.5) * 0.12, tone = tones[Math.floor(r() * 5)];
-      near.push([p, 0.95 + r() * 0.5, r() * 6.3, tone, out, shade * 1.75, 0.95]);
-      if (k % 3 === 0) far.push([p, 1.85 + r() * 0.5, r() * 6.3, tone, out, shade * 1.75, 0.95]);
+    const t = 0.5 + 0.49 * ((i + r() * 0.8) / count), at = bole(t), phi = i * 2.4 + turn + r() * 0.8;
+    const reach = (0.7 + 2.9 * Math.sin(Math.min(1, (t - 0.4) * 1.55) * Math.PI) ** 0.7) * (0.55 + r() * 0.65) * narrow;
+    const end = at.clone().add(new Vector3(Math.cos(phi) * reach, 0.5 + r() * 1.2 - (t < 0.6 ? 0.6 : 0), Math.sin(phi) * reach)), mid = at.clone().lerp(end, 0.5); mid.y -= 0.3 * r(); mid.x += (r() - 0.5) * 0.5;
+    limb(wood, [at, mid, end], 0.03 + 0.05 * (1 - t), 0.012, 4, 0xa8917e);
+    for (const [centre, R] of reach > 1.6 ? [[end, 0.8 + r() * 0.5], [mid.clone().add(new Vector3((r() - 0.5) * 0.8, 0.45, (r() - 0.5) * 0.8)), 0.6 + r() * 0.4]] : [[end, 0.7 + r() * 0.4]]) {
+      const tone = tones[Math.floor(r() * 5)], n = Math.round(15 * R);
+      for (let k = 0; k < n; k++) {
+        const u = r() * 2 - 0.85, a = r() * 6.283, q = Math.sqrt(Math.max(0, 1 - Math.min(1, u * u))), d = R * (0.45 + 0.6 * r() ** 0.6);
+        const off = new Vector3(Math.cos(a) * q * d, u * d * 0.62, Math.sin(a) * q * d), p = centre.clone().add(off), out = off.clone().normalize().add(new Vector3(0, 0.45, 0)).normalize();
+        const shade = 0.5 + 0.48 * Math.min(1, Math.max(0, (u + 0.75) / 1.6)) + (r() - 0.5) * 0.14;
+        near.push([p, 0.72 + r() * 0.4, r() * 6.3, tone, out, shade * 1.65, 1, k % 4]);
+        if (k % 3 === 0) far.push([p, 1.25 + r() * 0.4, r() * 6.3, tone, out, shade * 1.65, 1, k % 4]);
+      }
     }
   }
   return { wood: mergeGeometries(wood), near: cards(near, 3), far: cards(far, 2) };
@@ -123,7 +128,7 @@ let kept = null;
 function materials(m, rng, clock) {
   if (kept?.clock === clock) return kept;
   const r = rng(6603), needle = windMaterial(distantNeedles(r), clock, 0xe6ead8, 0.004, true), leaf = windMaterial(leafTexture(r), clock, 0xf0f3e4, 0.008, true);
-  needle.vertexColors = leaf.vertexColors = true; needle.alphaTest = 0.36; leaf.alphaTest = 0.3;
+  needle.vertexColors = leaf.vertexColors = true; needle.alphaTest = 0.45; leaf.alphaTest = 0.3;
   return kept = { clock, needle, leaf, bark: m.bark };
 }
 

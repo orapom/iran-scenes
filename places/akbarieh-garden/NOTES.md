@@ -14,8 +14,7 @@ are what the code builds.
 | Location | lat 32.853, lon 59.2281 | `src/places.js` |
 | Date built | about 1780–1880 (approximate), late Zand to Qajar; sources disagree | `src/places.js`; https://en.wikipedia.org/wiki/Akbarieh_Garden (1880) |
 | Roof | one low octagonal lantern, no stack of domes | build log 2026-12-15 (pass 1): `tripyar-11.jpg`, plans |
-| Centre block width | ~16.7 m on the plan (140/753 of plan width); scene 16.60 m | plan + `other-01.jpg`; build log 2026-12-15 (pass 1) |
-| Centre block height to cornice | scene 10.65 m, derived from width and photo aspect | build log 2026-12-15 (pass 1) |
+| Centre block | corrected 22 Dec 2026: 12.9 m wide, 8.3 m high (first read as 16.6 x 10.65 m). The metres of the rows below are in those older *house units*; one unit = 0.777 m | "The mansion's true size and plan" |
 | Width : height of straight front | photo 575:370 = 1.554; scene 1.559 | `other-01.jpg`; build log 2026-12-15 (pass 1) |
 | Upper arcade height / roof height | photo 193/370 = 0.522; scene 0.527 | `other-01.jpg`; build log 2026-12-15 (pass 1) |
 | Centre upper arch span / front width | photo 137/575 = 0.238 (scene 3.95 m) | `other-01.jpg`; build log 2026-12-15 (pass 1) |
@@ -46,7 +45,25 @@ are what the code builds.
 | Pines | fissured grey-brown bark, clipped box and needle foliage | `tripyar-11.jpg`, `amordad-00.jpg`; build log 2026-12-15 (pass 1) |
 | Near and back-court pines, distant ridge | positions and heights judged by eye only (not measured) | `tripyar-11.jpg`, `itto-13.jpg` |
 
+## The mansion's true size and plan
+Until 22 Dec 2026 the mansion stood about 1.29 times too large, with nearly flat wings. Four things agree on the smaller size:
+the plan at 4.95 px per metre (front about 12.9 m); the camera solved from `other-01.jpg`; the people beside the front in
+`img-09.jpg` and `lastsecond-07.jpg` (roof edge about 8.3 m); the stated 22 m2 of the Mirror Hall (21 m2 after the
+correction). `plan.js` keeps the building's own units and sets it at true size: K = 0.777 m per unit, about the front.
+
+| Fact | Value | Grade, source |
+|---|---|---|
+| Front | 12.9 x 8.3 m, rounded corners | B, plan; C, `other-01.jpg` |
+| Turning bays | the wall turns back about 50 degrees on each side, one open bay a floor, 1.1-1.3 units deep | B/C, plan, `itto-04.jpg` |
+| Wings | 8.7 m long, coming forward again at about 40 degrees; two tall niches and a panel with door, windows and a brick triangle | B/C, plan, `itto-04.jpg`, `other-01.jpg` |
+| End blocks | square to the axis, x 14.5 to 17.8 m, front at z -16.8; the upper window stands in a tall pointed panel | B/C, plan, `itto-04.jpg` |
+| Low east range | clay-plastered, blind arches, one door with steps, parapet of pierced brick lozenges; 15.2 m built (depth D) | C, `itto-04.jpg` |
+| Brick | courses of about 6.7 cm; zigzag panels of bricks 25 x 6.3 cm | D, from the photos |
+| Open | the plan puts the lantern 21.6 m south of the basin's centre; the scene now has it at about 17.9 m | B |
+
 ## The ceremonial building inside
+Lengths in this table are in house units (x 0.777 = metres).
+
 Read from the World Heritage nomination file (pp. 299-305, figs. 2-281, 2-285, 2-291 to 2-299) and photos; no measured
 interior plan has been found. Grades: B from the plan, C from photos, D estimated.
 
@@ -54,12 +71,12 @@ interior plan has been found. Grades: B from the plan, C from photos, D estimate
 |---|---|---|
 | Plan scale | figs. 2-281 / 2-285: about 4.95 px per metre at 400 %, from the 217 x 90 m plot; the printed scale bar reads half | B |
 | Entrance | two symmetrical roofed stairs left and right of the landing, each ending at a door to the interior | nomination p. 303, `ifilm-11.jpg` |
-| Stairs (scene) | 12 risers of 0.20 m, half landing at 3.15 m behind the lattice, 9 of 0.21 m to the floor at 5.04 m | D, fitted to the front's openings |
+| Stairs (scene) | 11 risers of 0.20, half landing at 2.95 behind the lattice, 10 of 0.21 to the floor at 5.04 (3.92 m) | D, fitted to the front's openings |
 | Vestibules | two, with domed muqarnas ceilings, opening into the Mirror Hall's side walls | nomination p. 304, `persiantrips-05.jpg` |
 | Gallery ends | raised by two steps, over the stairs; herringbone board ceiling | C, `lastsecond-17.jpg` |
 | Mirror Hall | stated area 22 m2; ceiling lattice about 21 x 12 squares (1.75 : 1). Scene: ceiling 6.5 x 3.6 m, floor 7.5 x 4.6 m, height 4.86 m | C/D, nomination p. 299, `gardesh-04.jpg` |
 | Domed room | square, on the axis behind the hall; octagonal opening, lantern with small amber windows. Scene 4.8 m | C/D, `gardesh-02.jpg`, `tripyar-05.jpg` |
-| Lantern | about 21.5 m south of the basin's centre (scene 20.4 m) | B, fig. 2-281 |
+| Lantern | about 21.5 m south of the basin's centre (scene about 17.9 m, open) | B, fig. 2-281 |
 | Ground-floor middle room | about 20 m2, a star-shaped basin in a brick floor, lattice window to the landing (not built) | nomination p. 300, `lastsecond-14.jpg`, `lastsecond-20.jpg` |
 
 ## Site map

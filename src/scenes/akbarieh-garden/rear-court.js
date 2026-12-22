@@ -5,6 +5,7 @@ import { CylinderGeometry, Group, Matrix4 } from 'three';
 import { arch, Masonry, rectangle, tubeBetween } from './geometry.js';
 import { REAR as R, WALL } from './layout.js';
 import { door, FRONT, recess } from './mansion.js';
+import { fromHouse } from './plan.js';
 import { kit } from './kit.js';
 import { pondWater } from './pond.js';
 import { box } from './colliders.js';
@@ -79,7 +80,7 @@ export function rearCourt(m, { rng }) {
   run(19.9, -31, 26, -31);
   // the two low blocks behind the mansion (plan)
   for (const [x0, x1, z1] of [[-15.6, -4.6, -43.8], [5.2, 13.8, -43.2]]) {
-    const z0 = FRONT - 14.85, c = (x0 + x1) / 2, w = x1 - x0, h = 4.6, n = Math.round(w / 2.9), at = Array.from({ length: n }, (_, i) => (i + 0.5) * w / n - w / 2), holes = at.map((x) => arch(x, 0.05, 1.3, 2.0, 0.6, true, 14));
+    const z0 = fromHouse(0, FRONT - 14.85)[1], c = (x0 + x1) / 2, w = x1 - x0, h = 4.6, n = Math.round(w / 2.9), at = Array.from({ length: n }, (_, i) => (i + 0.5) * w / n - w / 2), holes = at.map((x) => arch(x, 0.05, 1.3, 2.0, 0.6, true, 14));
     b.transform.makeRotationY(Math.PI).setPosition(c, 0, z1);
     b.face(m.plaster, rectangle(0, 0, w, h), holes, 0, 0xefe6d6); holes.forEach((q, i) => { recess(b, q, m.plaster, 0, 0.4, m.plaster, 0xd9d0c0); door(b, m, at[i], 0.06, 1.1, 2.2, -0.36); });
     b.box(m.brick, 0, h - 0.1, 0.05, w + 0.1, 0.2, 0.14, 0xdcc6a8); b.transform.identity();

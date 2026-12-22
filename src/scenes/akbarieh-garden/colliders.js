@@ -1,7 +1,7 @@
 // What explore mode walks on and is stopped by: plain boxes on a layer no camera draws (the front's own triangles
 // would block its arches), the ground floor with the stairs, and the upper floor of the ceremonial building.
 import { BoxGeometry, Group, Matrix4, Mesh, MeshBasicMaterial } from 'three';
-import { DOME, FLOOR, FRONT as F, HALL, PLATFORM, STAIR as S, VESTIBULE as V } from './plan.js';
+import { BLOCK, DOME, FLOOR, fromHouse, FRONT as F, HALL, houseGroup, K, PLATFORM, STAIR as S, TURN, VESTIBULE as V, WING } from './plan.js';
 
 const hidden = new MeshBasicMaterial();
 export function box(parent, x0, x1, y0, y1, z0, z1, matrix = null) {
@@ -13,19 +13,21 @@ export function box(parent, x0, x1, y0, y1, z0, z1, matrix = null) {
 }
 
 export function mansionColliders() {
-  const walk = new Group(), walls = new Group(), walkUp = new Group(), wallsUp = new Group();
+  const [walk, walls, walkUp, wallsUp] = [0, 0, 0, 0].map(() => houseGroup(new Group()));
   walk.name = 'Explore floors'; walls.name = 'Explore colliders'; walkUp.name = 'Explore upper floor'; wallsUp.name = 'Explore upper colliders';
   for (let n = 0; n < 5; n++) box(walk, -1.62, 1.62, 0, 0.15 * (n + 1), F + 0.62 - n * 0.31 - 0.19, F + 0.62 - n * 0.31 + 0.19);
   box(walk, -1.97, 1.97, 0, S.landing, F - 0.6, S.back);
   // the ground floor: the front's piers, the angled returns, the wings and their end bays
-  for (const [x0, x1] of [[-8.5, -7.22], [-5.06, -1.95], [1.95, 5.06], [7.22, 8.5]]) box(walls, x0, x1, 0, 3, F - 0.6, F);
+  for (const [x0, x1] of [[-8.3, -7.22], [-5.06, -1.95], [1.95, 5.06], [7.22, 8.3]]) box(walls, x0, x1, 0, 3, F - 0.6, F);
   for (const s of [-1, 1]) {
     for (const x of [6.14 - 1.12, 6.14 + 1.12]) box(walls, s * x - 0.05, s * x + 0.05, 0, 2.9, F - 0.5, F);
     box(walls, s * 5.02, s * 7.26, 0, 2.9, F - 0.75, F - 0.6);
-    box(walls, -1.6, 1.6, 0, 4, -0.5, 0, new Matrix4().makeRotationY(s * -0.67).setPosition(s * 9.43, 0, F + 0.9));
-    const wing = new Matrix4().makeRotationY(s * -0.079).setPosition(s * 16.16, 0, F + 2.27);
+    box(walls, -1.5, 1.5, 0, 4, -0.5, 0, new Matrix4().makeRotationY(s * TURN.a).setPosition(s * TURN.at[0], 0, TURN.at[1]));
+    const wing = new Matrix4().makeRotationY(-s * WING.a).setPosition(s * WING.at[0], 0, WING.at[1]);
     box(walls, -5.65, 5.65, 0, 4, -0.5, 0, wing);
-    box(walls, s * 5.5, s * 9.1, 0, 4, -2.7, 0.7, wing);
+    box(walls, -5.6, 5.6, 0, 4, -WING.deep - 0.2, -WING.deep, wing);
+    box(walls, s * BLOCK.x0, s * BLOCK.x1, 0, 4, BLOCK.z0, BLOCK.z1);
+    box(walls, s * 8.2, s * 8.5, 0, 4, F - 14.85, F - 7);
     // the stairs: the flights and half landings are walked on (from either floor), their walls stop you
     for (const g of [walk, walkUp]) {
       if (g === walk) for (let i = 0; i < S.count; i++) box(g, s * (S.x0 + S.run * i), s * (S.x0 + S.run * (i + 1) + 0.02), 0, S.landing + S.rise * (i + 1), S.z0, S.z1);
@@ -54,8 +56,7 @@ export function mansionColliders() {
   }
   box(walls, -5.5, 5.5, 0, 5, S.back, S.back - 0.3);
   // the back and the sides of the mansion, met from the rear court
-  box(walls, -20, 20, 0, 4, F - 15, F - 12.6); for (const s of [-1, 1]) box(walls, s * 19.6, s * 20, 0, 4, F - 13, F - 4);
-  for (const [x, z] of [[-28.8, F + 3.3]]) box(walls, x - 4.3, x + 4.3, 0, 4, z - 0.6, z);
+  box(walls, -8.3, 8.3, 0, 4, F - 15, F - 14.6);
   box(walkUp, -7.65, 7.65, FLOOR - 0.1, FLOOR, F - 0.05, F - 2.65);
   box(walkUp, -HALL.x, HALL.x, FLOOR - 0.1, FLOOR, F - 2.6, DOME.z0);
   box(walkUp, -DOME.x, DOME.x, FLOOR - 0.1, FLOOR, DOME.z0 + 0.05, DOME.z1);
@@ -65,7 +66,7 @@ export function mansionColliders() {
   box(wallsUp, -1.03, 1.03, FLOOR, FLOOR + 1.1, zc - 0.48, zc + 0.48); box(wallsUp, -0.48, 0.48, FLOOR, FLOOR + 1.1, zc - 0.9, zc + 0.9);
   const t = (HALL.z0 + HALL.z1) / 2 - 0.9;
   box(wallsUp, -3.2, -1.8, FLOOR, FLOOR + 0.9, t - 0.4, t + 1.0);
-  const posts = [[-2.22, F - 0.28, 0.25], [2.22, F - 0.28, 0.25]];
+  const posts = [-2.22, 2.22].map((x) => [...fromHouse(x, F - 0.28), 0.25 * K]);
   return { walk, walls, walkUp, wallsUp, postsUp: posts,
-    boundsUp: [[-7.7, F], [7.7, F], [7.7, DOME.z1 - 0.3], [-7.7, DOME.z1 - 0.3]] };
+    boundsUp: [[-7.7, F], [7.7, F], [7.7, DOME.z1 - 0.3], [-7.7, DOME.z1 - 0.3]].map(([x, z]) => fromHouse(x, z)) };
 }

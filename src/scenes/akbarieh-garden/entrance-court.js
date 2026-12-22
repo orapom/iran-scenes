@@ -20,11 +20,11 @@ export const meta = {
 const Y = W.court.y;
 // beds: outline, the soil's height, and which flowers
 const BEDS = [
-  { p: [[49.2, 4.6], [48.6, -11.4], [67.3, -11.4], [79.4, 2.2], [79.4, 4.6]], y: Y, band: 1.5 },
-  { p: [[70.5, -17.6], [84.2, -17.6], [84.2, -6.2]], y: Y, band: 1.2 },
-  { p: [[51.3, -18.6], [61.8, -18.6], [61.8, -17.0], [51.3, -17.0]], y: Y, band: 9 },
-  { p: [[27.6, -15.6], [36.4, -15.6], [36.4, -14.0], [27.6, -14.0]], y: 0, band: 9 },
-  { p: [[38.0, -15.0], [44.6, -15.0], [44.6, -13.4], [38.0, -13.4]], y: 0, band: 9 },
+  { p: [[49.2, 6.3], [48.6, -9.7], [67.3, -9.7], [79.4, 3.9], [79.4, 6.3]], y: Y, band: 1.5 },
+  { p: [[70.5, -15.9], [84.2, -15.9], [84.2, -4.5]], y: Y, band: 1.2 },
+  { p: [[51.3, -16.9], [61.8, -16.9], [61.8, -15.3], [51.3, -15.3]], y: Y, band: 9 },
+  { p: [[27.6, -13.9], [36.4, -13.9], [36.4, -12.3], [27.6, -12.3]], y: 0, band: 9 },
+  { p: [[38.0, -13.3], [44.6, -13.3], [44.6, -11.7], [38.0, -11.7]], y: 0, band: 9 },
 ];
 const inside = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
 const rim = (p, x, z) => Math.min(...p.map(([a, b], i) => { const [c, d] = p[(i + 1) % p.length], t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / ((c - a) ** 2 + (d - b) ** 2))); return Math.hypot(x - a - t * (c - a), z - b - t * (d - b)); }));
@@ -37,7 +37,7 @@ export function entranceCourt(m, { rng, clock, lampGlass }) {
   g.box(m.cobble, (G.x + 91) / 2, Y - 0.12, (W.back + C.north) / 2, 91 - G.x, 0.24, C.north - W.back, 0xf2ece4);
   for (let i = 0; i < 2; i++) { g.box(m.brick, G.x + 0.2 + i * 0.4, (-0.14 * (i + 1) + Y) / 2, (G.z0 + G.z1) / 2, 0.4, -0.14 * (i + 1) - Y, G.z1 - G.z0, 0xe4d2b8); }
   // the flagged walk through the court to the gateway, in two bands
-  for (let x = G.x + 1.1; x < 69; x += 0.92) for (const z of [-15.6, -14.68, -13.76, -12.84]) g.box(m.path, x + r() * 0.02, Y + 0.012, z, 0.88 + r() * 0.03, 0.03, 0.88, r() > 0.7 ? 0xcfc4b2 : 0xe9dfcd);
+  for (let x = G.x + 1.1; x < 69; x += 0.92) for (const z of [-13.9, -12.98, -12.06, -11.14]) g.box(m.path, x + r() * 0.02, Y + 0.012, z, 0.88 + r() * 0.03, 0.03, 0.88, r() > 0.7 ? 0xcfc4b2 : 0xe9dfcd);
   // beds
   for (const q of BEDS) {
     for (let i = 0; i < q.p.length; i++) {
@@ -84,7 +84,7 @@ export function entranceCourt(m, { rng, clock, lampGlass }) {
   wall(WALL.west + 0.28, 87.2, C.north, C.north + t);
   // the rooms on both sides of the west gate: low plastered fronts with arched doors (plan; no photograph found)
   const P = W.portal;
-  for (const [z0, z1, doors] of [[W.back, P.z - 2.6, [-19.6, -16, -12.4, -8.4]], [P.z + 2.6, C.north, [3.6]]]) {
+  for (const [z0, z1, doors] of [[W.back, P.z - 2.6, [-17.9, -14.3, -10.7, -6.7]], [P.z + 2.6, C.north, [5.3]]]) {
     b.transform.makeRotationY(-Math.PI / 2).setPosition(P.x, Y, 0);
     const L = z1 - z0, holes = doors.map((z) => arch(z, 0.02, 1.3, 1.95, 0.5, false, 12));
     b.face(m.plaster, [[z0, 0], [z1, 0], [z1, 3.7], [z0, 3.7]], holes, 0, 0xe9dcc6);
@@ -96,12 +96,12 @@ export function entranceCourt(m, { rng, clock, lampGlass }) {
   }
   // white urns with green tufts by the niches and doors (itto-09)
   const urn = [[0.02, 0], [0.16, 0.02], [0.07, 0.12], [0.08, 0.24], [0.22, 0.36], [0.26, 0.5], [0.29, 0.52], [0.24, 0.52], [0.02, 0.48]].map(([x, y]) => new Vector2(x, y)), pots = [];
-  for (const [x, y, z] of [[45.5, 0, -18.4], [38.0, W.stair.land, -17.3], ...[0, 2, 4, 6, 8, 10].map((i) => [W.gate.x + 1.6 + i * 3.33 + 0.9, Y, W.back + 0.55])]) {
+  for (const [x, y, z] of [[45.5, 0, -16.7], [38.0, W.stair.land, -15.6], ...[0, 2, 4, 6, 8, 10].map((i) => [W.gate.x + 1.6 + i * 3.33 + 0.9, Y, W.back + 0.55])]) {
     b.add(new LatheGeometry(urn, 16).translate(x, y, z), m.gateSteel); pots.push([x, y + 0.42, z]); if (y < 0.5) posts.push([x, z, 0.3]);
   }
   const green = new InstancedMesh(clump, leaf, pots.length); pots.forEach(([x, y, z], i) => { o.position.set(x, y, z); o.scale.setScalar(1.15); o.rotation.set(0, i, 0); o.updateMatrix(); green.setMatrixAt(i, o.matrix); green.setColorAt(i, c.set(0x7f9a4e)); });
   green.computeBoundingSphere(); green.layers.set(1); group.add(green);
-  for (const [x, z] of [[48.0, -12.3], [58, -12.3], [68, -12.6], [80.6, -4.4], [37, -12.6]]) {
+  for (const [x, z] of [[48.0, -10.6], [58, -10.6], [68, -10.9], [80.6, -2.7], [37, -10.9]]) {
     const y = x < G.x ? 0 : Y;
     b.add(new CylinderGeometry(0.03, 0.045, 2.6, 8).translate(x, y + 1.3, z), m.rail, true, 0xd8d8d8); b.add(new SphereGeometry(0.15, 14, 10).translate(x, y + 2.72, z), lampGlass);
     lamps.push(new Vector3(x, y + 2.7, z - 0.5)); posts.push([x, z, 0.12]);
@@ -110,9 +110,9 @@ export function entranceCourt(m, { rng, clock, lampGlass }) {
   const gate = portal(m, { open: [0, 1.35] }); gate.name = 'West gate'; gate.rotation.y = -Math.PI / 2; gate.position.set(P.x + 1.2, Y, P.z); group.add(gate);
   box(walls, P.x - 0.1, P.x + 2.5, -0.6, 3, P.z - 2.6, P.z - 1.75); box(walls, P.x - 0.1, P.x + 2.5, -0.6, 3, P.z + 1.75, P.z + 2.6); box(walls, P.x + 1.1, P.x + 1.3, -0.6, 3, P.z - 1.75, P.z);
   const trees = {
-    arborvitae: [[50.4, -9.6], [53.2, -9.9], [56.1, -9.5], [58.9, -9.8], [51.5, -6.8], [55, -6.6]].map(([x, z]) => [x, Y, z, 0.88 + r() * 0.25]),
-    pine: [[43.6, -9.2], [41.2, -6.6], [35.4, -7.4], [62.5, -5.2]].map(([x, z]) => [x, x < G.x ? -0.05 : Y, z, 0.9 + r() * 0.12]),
-    apricot: [[66, -7], [70, -2.5], [74.5, 1.5], [62, 1.2], [80.5, -14.5]].map(([x, z]) => [x, Y, z, 0.95 + r() * 0.2]),
+    arborvitae: [[50.4, -7.9], [53.2, -8.2], [56.1, -7.8], [58.9, -8.1], [51.5, -5.1], [55, -4.9]].map(([x, z]) => [x, Y, z, 0.88 + r() * 0.25]),
+    pine: [[43.6, -7.5], [41.2, -4.9], [35.4, -5.7], [62.5, -3.5]].map(([x, z]) => [x, x < G.x ? -0.05 : Y, z, 0.9 + r() * 0.12]),
+    apricot: [[66, -5.3], [70, -0.8], [74.5, 3.2], [62, 2.9], [80.5, -12.8]].map(([x, z]) => [x, Y, z, 0.95 + r() * 0.2]),
   };
   for (const [k, l] of Object.entries(trees)) for (const [x, , z] of l) posts.push([x, z, k === 'arborvitae' ? 1.0 : 0.4]);
   return { group, walk, walls, posts, lamps, trees };

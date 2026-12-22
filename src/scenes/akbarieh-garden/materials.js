@@ -67,25 +67,25 @@ function bricks(herringbone, soft = 0) {
   return (u, v, { large, fine, grit }) => {
     let x, y, id;
     if (herringbone) {
-      const p = (u + v) * 24, q = (v - u) * 24;
+      const p = (u + v) * 32, q = (v - u) * 32;
       const i = Math.floor(p), j = Math.floor(q);
-      const step = ((i + j) % 6 + 6) % 6;
-      if (step < 3) {
-        x = (fract(p) + step) / 3;
+      const step = ((i + j) % 8 + 8) % 8;
+      if (step < 4) {
+        x = (fract(p) + step) / 4;
         y = fract(q);
-        id = hash((i - step) % 24, j % 24);
+        id = hash((i - step) % 32, ((j % 32) + 32) % 32);
       } else {
-        x = (fract(q) + step - 3) / 3;
+        x = (fract(q) + step - 4) / 4;
         y = fract(p);
-        id = hash(i % 24, (j - step + 3) % 24);
+        id = hash(i % 32, (((j - step + 4) % 32) + 32) % 32);
       }
     } else {
-      const course = v * 32 + (fine - 0.5) * 0.035;
+      const course = v * 38 + (fine - 0.5) * 0.035;   // 6.7 cm a course
       const row = Math.floor(course);
       const stretcher = u * 12 + (row % 2) * 0.5 + (fine - 0.5) * 0.031;
       x = fract(stretcher);
       y = fract(course);
-      id = hash(Math.floor(stretcher) % 12, row % 32);
+      id = hash(Math.floor(stretcher) % 12, row % 38);
     }
     const edge = Math.min(Math.min(x, 1 - x) * 2.7, Math.min(y, 1 - y));
     const width = (0.1 + grit * 0.03 + (fine - 0.5) * 0.04) * (1 - soft * 0.4);
@@ -93,7 +93,7 @@ function bricks(herringbone, soft = 0) {
     const pick = KILN[Math.floor(id * 9.999)];
     const second = KILN[Math.floor(fract(id * 7.31) * 9.999)];
     const mix = fract(id * 13.7) * 0.35;
-    const mean = [220, 183, 139];
+    const mean = [224, 183, 126];
     const face = [0, 1, 2].map(k => (pick[k] * (1 - mix) + second[k] * mix) * (1 - soft) + mean[k] * soft);
     // Worn, chipped arrises: the face rolls off towards the joint.
     const arris = clamp((edge - width) / 0.12);
@@ -141,10 +141,10 @@ function cobbles(u, v, { large, fine, grit }) {
   const edge = clamp(boundary * 5.5);
   const dome = Math.sqrt(clamp(1 - distance / (radius * radius * 1.3)));
   const pebble = boundary > 0;
-  const stone = PEBBLES[Math.floor(fract(tone * 17.3) * 9.999)];
+  const stone = PEBBLES[Math.floor(fract(tone * 17.3) * 9.999)].map((q, k) => q * 0.5 + [212, 200, 180][k] * 0.5);   // dusty and sun-bleached (itto-04)
   const speck = fine > 0.7 ? 0.92 : 1;
   return [
-    pebble ? stone : [150, 144, 133],
+    pebble ? stone : [172, 162, 145],
     pebble ? (0.82 + 0.28 * dome) * (0.92 + 0.14 * large) * speck + grit * 0.06 : 0.86 + 0.12 * fine + grit * 0.08,
     pebble ? 0.08 + 0.3 * edge ** 0.6 * dome + fine * 0.03 : 0.02 + fine * 0.05 + grit * 0.03,
     pebble ? 0.74 + 0.2 * (1 - dome) + 0.06 * tone : 0.98,
@@ -237,7 +237,8 @@ function groundWash(material) {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
           vec3 q = groundPosition;
-          float facade = exp(-max(q.z + 22.3 - 1.6 * smoothstep(9.0, 12.0, abs(q.x)), 0.0) * 0.42);
+          float ax = abs(q.x), wall = ax < 6.4 ? -23.0 : ax < 7.9 ? -23.0 - (ax - 6.4) * 1.23 : ax < 14.5 ? -24.85 + (ax - 7.9) * 0.84 : -16.8;
+          float facade = exp(-max(q.z - wall - 0.6, 0.0) * 0.42);
           float pools = 0.6 + 0.4 * pow(0.5 + 0.5 * cos(q.x * 0.78 + 0.4), 2.0);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.45) * akbWash * 0.55 * facade * pools;
         }`);
@@ -258,8 +259,8 @@ function wallWeather(material) {
         {
           vec3 q = masonryPosition;
           float pools = 0.55 + 0.45 * pow(0.5 + 0.5 * cos(q.x * 0.78 + 0.4), 2.0);
-          float rise = exp(-max(q.y, 0.0) * 0.21) * (0.75 + 0.25 * smoothstep(9.0, 10.4, q.y));
-          float front = smoothstep(-16.5, -19.5, q.z);
+          float rise = exp(-max(q.y, 0.0) * 0.27) * (0.75 + 0.25 * smoothstep(7.0, 8.1, q.y));
+          float front = smoothstep(-14.0, -16.5, q.z);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.8, 0.55) * akbWash * pools * rise * front;
         }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -268,8 +269,8 @@ function wallWeather(material) {
         float damp = 1.0 - smoothstep(0.12, 0.58 + 0.44 * streak, p.y);
         float kiln = 0.96 + 0.055 * sin(p.x * 1.47 + p.y * 2.3 + p.z) + 0.035 * cos(p.y * 3.9 - p.x * 0.9);
         float streaks = 0.5 + 0.5 * sin(p.x * 23.0 + sin(p.x * 3.1 + p.z) * 2.0) * sin(p.x * 7.3 - p.z * 4.1);
-        float wash = smoothstep(9.4 - 2.6 * streaks, 10.1, p.y) * (0.5 + 0.5 * streaks);
-        float drip = smoothstep(0.62, 0.95, streaks) * smoothstep(3.0, 7.5, p.y) * 0.35;
+        float wash = smoothstep(7.2 - 2.0 * streaks, 7.9, p.y) * (0.5 + 0.5 * streaks);
+        float drip = smoothstep(0.62, 0.95, streaks) * smoothstep(2.4, 5.8, p.y) * 0.35;
         vec3 soot = vec3(0.70, 0.64, 0.58);
         diffuseColor.rgb *= kiln * mix(vec3(1.0), vec3(0.47, 0.43, 0.40), damp * 0.87);
         diffuseColor.rgb *= mix(vec3(1.0), soot, clamp(wash * 0.55 + drip * 0.4, 0.0, 0.6));
@@ -321,9 +322,9 @@ export function materials({ noise2, rng }) {
     name, color, vertexColors: true, roughness: 0.85, ...extra,
   });
   const relief = { normalScale: new Vector2(0.8, 0.8) };
-  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false, 0.45), 2.56, 512, relief));
+  const brick = wallWeather(mapped('Buff fired stretcher brick', bricks(false, 0.58), 2.56, 512, relief));
   const bond = wallWeather(mapped('Interlocking diagonal brick panels', bricks(true, 0.68), 2.85, 512, relief));
-  const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(0.8, 0.8) }));
+  const cobble = groundWash(mapped('Rounded river cobbles and recessed joints', cobbles, 1.85, 512, { normalScale: new Vector2(0.55, 0.55) }));
   const stone = mapped('Buff limestone coping', plain(0xc6b7a1, 0.81, 0.23), 1.7, 128);
   const liner = mapped('Blue painted plaster at the wet line', plain(0x2a8fc2, 0.73, 0.16), 1.5, 128);
   const path = mapped('Pale walkway flagstone', plain(0xbdb3a3, 0.78, 0.12), 2, 128);
@@ -353,6 +354,6 @@ export function materials({ noise2, rng }) {
   const glass = [0x37261d, 0x5a2518, 0x243c42, 0x303e2e].map((color, i) => solid('Colored sash glass', color, {
     emissive: new Color([0xffc674, 0xee442b, 0x69b9de, 0x6fa674][i]), emissiveIntensity: 0, roughness: 0.32,
   }));
-  const frieze = friezeMaterial();
+  const frieze = friezeMaterial(); frieze.userData.ownUV = true;
   return { boards, frieze, brick, bond, cobble, stone, liner, path, plaster, coolVault, warmVault, wingVault, galleryVault, clay, soil, bark, wood, rail, sprig, litter, dark, glass, plainGlass, warmGlass, solid };
 }

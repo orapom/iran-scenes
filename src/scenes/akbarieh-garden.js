@@ -27,10 +27,10 @@ function build(ctx) {
   const courtyard = court(material, rng);
   // Keep the sun and moon clear: drop needle tufts lying on the line of sight to
   // the sky body from the landscape and portrait stops.
-  const view = { pos: new Vector3(0, 3.42, 2.8), look: new Vector3(0, 3.98, FRONT), fov: 59 };
+  const view = { pos: new Vector3(0, 3.42, 2.8), look: new Vector3(0, 3.45, FRONT), fov: 47 };
   const skyNdc = [-0.17, 0.78];
   // (the sun, then the moon, as the shared sky places them in each frame)
-  const rays = [[1.6, 0, view.fov, [[0.15, 0.805], [-0.38, 0.857]]], [375 / 812, 11.5, view.fov * 1.3, [[0.37, 0.75], [-0.48, 0.85]]]].flatMap(([aspect, back, fov, spots]) => {
+  const rays = [[1.6, 0, view.fov, [[0.197, 0.776], [-0.505, 0.82]]], [375 / 812, 11.5, view.fov * 1.3, [[0.33, 0.805], [-0.335, 0.815]]]].flatMap(([aspect, back, fov, spots]) => {
     const probe = new PerspectiveCamera(fov, aspect, 0.2, 1000);
     probe.position.copy(view.pos);
     probe.lookAt(view.look);
@@ -58,9 +58,9 @@ function build(ctx) {
     lod: { near: 18, far: 45 },
     points: [
       { x: -3.6, y: 0, z: -20.4, rot: 0.4, pose: 'stand' }, { x: -3.0, y: 0, z: -20.1, rot: -2.4, pose: 'stand' },
-      { x: 4.4, y: 0, z: -21.2, rot: 2.9, pose: 'phone' }, { x: 1.9, y: 0.6, z: -23.9, rot: 0.1, pose: 'stand' },
-      { x: -9.6, y: 0, z: -14.6, rot: 1.2, pose: 'walk' }, { x: 10.8, y: 0, z: -12.2, rot: -2.0, pose: 'walk' },
-      { x: 9.9, y: 0, z: -20.6, rot: 3.0, pose: 'stand' }, { x: -12.4, y: 0.46, z: -19.4, rot: 0, pose: 'sitLedge' },
+      { x: 4.4, y: 0, z: -21.2, rot: 2.9, pose: 'phone' }, { x: 1.05, y: 0.583, z: -23.7, rot: 0.1, pose: 'stand' },
+      { x: -9.6, y: 0, z: -14.6, rot: 1.2, pose: 'walk' }, { x: 9.3, y: 0, z: -15.4, rot: -2.0, pose: 'walk' },
+      { x: 9.9, y: 0, z: -20.6, rot: 3.0, pose: 'stand' }, { x: -10.8, y: 0.46, z: -20.65, rot: 0, pose: 'sitLedge' },
     ],
   });
   scene.add(visitors.group);
@@ -93,8 +93,8 @@ function build(ctx) {
   // Gallery bulbs, the warm side reveals, and light falling beneath the two
   // globes at the courtyard threshold.
   const lamps = [
-    [0.07, 7.62, FRONT - 0.9, 0xf4eee0, 17, 14],
-    [0, 2.99, FRONT - 0.67, 0xe8eef6, 9, 8],
+    [0.05, 5.92, FRONT - 0.7, 0xf4eee0, 10, 11],
+    [0, 2.32, FRONT - 0.52, 0xe8eef6, 5.5, 6.5],
     ...courtyard.lampPositions.slice(0, 2).map(([x, y, z]) => [x, y - 0.11, z, 0xffeacc, 12, 7]),
   ].map(([x, y, z, color, intensity, range]) => {
     const lamp = new PointLight(color, 0, range, 2);

@@ -177,7 +177,7 @@ export function court(m, rng) {
     b.add(new CylinderGeometry(0.125, 0.125, 0.03, 12).translate(x, y + 0.2, z), m.dark, true, 0xb0b0b0);
     b.add(new CylinderGeometry(0.105, 0.105, 0.02, 12).translate(x, y + 0.195, z), m.soil);
   };
-  for (const x of [-1.73, 1.73]) pot(x, 0.1, -22.91);
+  for (const x of [-1.5, 1.5]) pot(x, 0, -22.6);
   for (const [x, z] of RIM_POTS) pot(x, WATER_LEVEL + 0.065, z);
 
   const globeMat = m.solid('Frosted path lamp glass', 0xc5c8c0, { emissive: 0xffe8bf, emissiveIntensity: 0 });
@@ -185,8 +185,8 @@ export function court(m, rng) {
   for (const [x, z, h] of [[-3.28, -3.76, 1.47], [3.36, -3.88, 1.50], [-3.18, 7.94, 1.42], [3.3, 8.82, 1.44], [-3.36, 19.7, 1.35], [3.38, 22.8, 1.37]]) {
     lampPositions.push(globe(b, { rail: m.rail, window: globeMat }, x, APPROACH_Y, z, h));
   }
-  bench(b, m, -13.04, -19.55);
-  bench(b, m, 13.38, -19.29);
+  bench(b, m, -11.2, -20.75);
+  bench(b, m, 11.3, -20.7);
   b.finish(false);
   return { group: a, globeMat, lampPositions };
 }

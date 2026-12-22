@@ -3,6 +3,7 @@
 // the rooms cost no real lights.
 import { Color, DoubleSide, MeshStandardMaterial, Vector3 } from 'three';
 import { materials } from './materials.js';
+import { FRONT, K } from './plan.js';
 import { shrineShared } from '../../lib/shrine/context.js';
 import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 
@@ -16,7 +17,7 @@ export function kit(ctx) {
     m.gateSteel = m.solid('White gate steel', 0xe8e6e0, { roughness: 0.5 });
     m.channel = m.solid('Slow water in the channels', 0x2e3a2c, { roughness: 0.12, metalness: 0.1 });
     // sun-bleached mud brick and beaten earth: the clay, paler and greyer (itto-09)
-    m.mud = m.clay.clone(); m.mud.name = 'Mud-brick garden walls'; m.mud.color.setRGB(1.62, 1.98, 2.55);
+    m.mud = m.clay.clone(); m.mud.name = 'Mud-brick garden walls'; m.mud.color.setRGB(1.6, 2.1, 2.95);
     m.earth = m.soil.clone(); m.earth.name = 'Dusty orchard soil'; m.earth.color.setRGB(1.5, 1.75, 2.1);
     KITS.set(ctx, k = { m, S: null });
     Object.defineProperty(k, 'mirrors', { get() { return shrineShared(ctx, { tile: '#4b5148', floor: '#8c7a66' }); } });
@@ -26,8 +27,9 @@ export function kit(ctx) {
 
 // One room's light. `lamp`: the chandelier; `win`: the middle of the windows, `dir`: the way their light falls.
 export function roomLight({ lamp, win, dir = [0, 0, -1], day = 1, glow = 0.24 }) {
+  const at = ([x, y, z]) => new Vector3(x * K, y * K, FRONT + (z - FRONT) * K);   // the rooms are given in house units
   const u = {
-    rLamp: { value: new Vector3(...lamp) }, rWin: { value: new Vector3(...win) }, rDir: { value: new Vector3(...dir).normalize() },
+    rLamp: { value: at(lamp) }, rWin: { value: at(win) }, rDir: { value: new Vector3(...dir).normalize() },
     rLampI: { value: 0.35 }, rDay: { value: day }, rGlow: { value: glow }, rLampCol: { value: new Color(0xffd9a0) },
   };
   return {

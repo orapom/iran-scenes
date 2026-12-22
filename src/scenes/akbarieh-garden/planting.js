@@ -52,33 +52,33 @@ export function leafTexture(r) {
   return map;
 }
 
-// Pine tufts seen at 30-60 m: a few separate brush clumps of needles at the ends of
-// thin twigs, with plenty of sky between the clumps (img-05, image-search-02).
+// Pine tufts seen at 20-80 m: four different ragged sprays in one square, each of many small brushes of fine needles
+// along forked twigs, so that no two cards show the same outline (itto-04, img-05).
 export function distantNeedles(r) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 512;
+  const canvas = document.createElement('canvas'), S = 1024, H = S / 2;
+  canvas.width = canvas.height = S;
   const ctx = canvas.getContext('2d');
-  // a flat, ragged spray: thin twigs running out both ways, small star-shaped brushes of needles all along them
-  const brushes = [];
-  for (let i = 0; i < 46; i++) {
-    const a = r() * Math.PI * 2, d = r() ** 0.62;
-    brushes.push([256 + Math.cos(a) * d * 205, 268 + Math.sin(a) * d * 128 - (1 - d) * 30, d]);
-  }
-  ctx.strokeStyle = 'rgb(104,86,70)'; ctx.lineWidth = 2.6;
-  for (let i = 0; i < brushes.length; i += 3) {
-    const [x, y] = brushes[i];
-    ctx.beginPath(); ctx.moveTo(256, 300); ctx.quadraticCurveTo((256 + x) / 2, (300 + y) / 2 + 18, x, y); ctx.stroke();
-  }
-  brushes.sort((a, b) => a[2] - b[2]);
-  for (const [x, y, d] of brushes) {
-    const size = 34 + r() * 16, lead = Math.atan2(y - 330, x - 256);
-    for (let n = 0; n < 40; n++) {
-      const a = lead + (r() - 0.5) * 4.2, l = size * (0.65 + r() * 0.5), tint = (100 + r() * 62 + d * 26 + (n > 28 ? 26 : 0)) | 0;
-      ctx.strokeStyle = `rgb(${tint * 0.88 | 0},${tint},${tint * 0.76 | 0})`;
-      ctx.lineWidth = 1.5 + r() * 0.7;
-      const ex = x + Math.cos(a) * l, ey = y + Math.sin(a) * l;
-      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo((x + ex) / 2, (y + ey) / 2 - l * 0.08, ex, ey + l * 0.08); ctx.stroke();
+  for (let tile = 0; tile < 4; tile++) {
+    const ox = (tile % 2) * H, oy = Math.floor(tile / 2) * H;
+    ctx.save(); ctx.beginPath(); ctx.rect(ox + 3, oy + 3, H - 6, H - 6); ctx.clip();
+    const brushes = [];
+    for (let t = 0; t < 9; t++) {
+      const a = t * 0.7 + tile + r() * 0.5, len = 110 + r() * 95, bend = (r() - 0.5) * 0.9;
+      let x = ox + H / 2, y = oy + H / 2;
+      ctx.strokeStyle = 'rgb(112,96,78)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(x, y);
+      for (let k = 1; k <= 7; k++) {
+        const d = a + bend * k / 7; x += Math.cos(d) * len / 7; y += Math.sin(d) * len / 7; ctx.lineTo(x, y);
+        if (k > 1) brushes.push([x + (r() - 0.5) * 26, y + (r() - 0.5) * 26, d, k / 7]);
+      }
+      ctx.stroke();
     }
+    brushes.sort((p, q) => p[3] - q[3]);
+    for (const [x, y, lead, d] of brushes) for (let n = 0; n < 34; n++) {
+      const a = lead + (r() - 0.5) * 3.4, l = 24 + r() * 26, tint = (96 + r() * 66 + d * 30) | 0;
+      ctx.strokeStyle = `rgb(${tint * 0.95 | 0},${tint},${tint * 0.84 | 0})`; ctx.lineWidth = 1.5 + r() * 0.8;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke();
+    }
+    ctx.restore();
   }
   const map = new CanvasTexture(canvas);
   map.colorSpace = SRGBColorSpace;
@@ -302,7 +302,6 @@ function bedPlanting(b, m, r, bed, leaves, flowers) {
         bed.z + Math.sin(a) * bed.rz * v, w, w, r() * 6.28, tones[Math.floor(r() * tones.length)], (r() - 0.5) * 0.9]);
     }
   }
-  // A few taller stems of a second plant break the dome.
   if (bed.shrub) {   // an upright shrub on a few stems in each side bed (gardesh-03, itto-04)
     // a round, loose crown on a few bare stems, uneven at its edge (itto-04)
     const top = 1.28, R = 0.52;
@@ -310,17 +309,6 @@ function bedPlanting(b, m, r, bed, leaves, flowers) {
     for (let i = 0; i < 420; i++) {
       const u = r() * 2 - 1, a = r() * Math.PI * 2, q = Math.sqrt(1 - u * u), lump = 0.86 + 0.17 * Math.sin(a * 3 + u * 4 + bed.x) + 0.1 * Math.sin(a * 7 - u * 5), d = R * lump * (0.55 + 0.5 * r() ** 0.5), size = 0.12 + r() * 0.13;
       leaves.push([bed.x + Math.cos(a) * q * d, top + u * d * 1.05, bed.z + Math.sin(a) * q * d, size, size, r() * 6.28, greens[Math.floor(r() * 5)], (r() - 0.5) * 1.6]);
-    }
-  }
-  for (let i = 0; i < 1 + bed.rx * 0.3; i++) {
-    const a = r() * Math.PI * 2, v = Math.sqrt(r()) * 0.8;
-    const x = bed.x + Math.cos(a) * bed.rx * v, z = bed.z + Math.sin(a) * bed.rz * v;
-    const hgt = bed.height + 0.25 + r() * 0.35;
-    const tip = [x + (r() - 0.5) * 0.25, 0.05 + hgt, z + (r() - 0.5) * 0.25];
-    b.add(tubeBetween(new CylinderGeometry(0.003, 0.006, 1, 4), [x, 0.05, z], tip), m.sprig);
-    for (let k = 0; k < 5; k++) {
-      const size = 0.1 + r() * 0.08;
-      leaves.push([tip[0] + (r() - 0.5) * 0.12, 0.05 + hgt * (0.5 + k * 0.1), tip[2] + (r() - 0.5) * 0.12, size, size, r() * 6.28, 0x6e8c4a, (r() - 0.5)]);
     }
   }
 }
@@ -397,7 +385,7 @@ export function planting(m, rng, clear, clock = { value: 0 }) {
   }
   const bedLeaves = [];
   for (const bed of BEDS) bedPlanting(b, m, r, bed, bedLeaves, flowers);
-  for (const x of [-1.73, 1.73]) geranium(bedLeaves, flowers, r, x, 0.3, -22.91);
+  for (const x of [-1.5, 1.5]) geranium(bedLeaves, flowers, r, x, 0.2, -22.6);
   for (const [x, z] of RIM_POTS) geranium(bedLeaves, flowers, r, x, WATER_LEVEL + 0.2, z);
   litter(b, m, r);
   b.finish();
@@ -406,7 +394,7 @@ export function planting(m, rng, clear, clock = { value: 0 }) {
   placeFoliage(group, shoot, needles, crowns, true);
   const blades = crossing();
   const spray = windMaterial(distantNeedles(r), clock, 0xdce3d7, 0.046, true);
-  spray.alphaTest = 0.36; spray.color.multiplyScalar(1.7);
+  spray.alphaTest = 0.45; spray.color.multiplyScalar(1.7);
   placeFoliage(group, blades, spray, belt, false);
   const deciduous = windMaterial(leafTexture(r), clock, 0xffffff, 0.060);
   placeFoliage(group, blades, deciduous, bedLeaves, true);

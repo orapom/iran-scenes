@@ -19,10 +19,10 @@ holds museums.
 
 ## The viewpoint and why
 The camera stands on the garden's long axis about 25.8 m north of the mansion's garden front, looking south: position
-(0, 3.42, 2.8), target (0, 3.98, −23), vertical field of view 59° (`src/scenes/akbarieh-garden.js`; the front is at
+(0, 3.42, 2.8), target (0, 3.45, −23), vertical field of view 47° (`src/scenes/akbarieh-garden.js`; the front is at
 z = −23, `FRONT` in `mansion.js`). The eye is 3.42 m above the forecourt. In frame: the paved approach between pine
 trunks and clipped hedges, three low brick risers, the forecourt with its beds and the lobed basin, and the whole
-straight front with its angled returns and both wings with their two niche pairs; pines of the back court and a hazy
+front with its turning bays, both wings and the edges of the end blocks; pines of the back court and a hazy
 ridge show over the roof.
 
 This is the classic photo stop, between the elevated axial view `tripyar-11.jpg` (pines, roof lantern, ridge) and the
@@ -36,7 +36,8 @@ up to 11.5 m along its view direction so trunks and hedges frame the front, afte
 |---|---|---|
 | camera, light, night | `src/scenes/akbarieh-garden.js` | Camera and portrait step-back; one shadow-casting sun (2048² PCF map, rendered once, refreshed only when the sun returns after night); 4 night point lamps (gallery chandelier, lower central reveal, two forecourt globes); day/night colours, fog, emissive levels; blue-hour sky tint; needle tufts on the line to the sun/moon removed at build time. |
 | geometry helpers | `src/scenes/akbarieh-garden/geometry.js` | `Masonry`: boxes, faces with holes and quads per material with metre-scaled UVs and vertex tints, merged into one mesh per material; `rectangle`, `arch` (round or pointed), `tubeBetween`. |
-| mansion | `src/scenes/akbarieh-garden/mansion.js` | Centre block 16.6 × 10.65 m: 5 upper and 3 lower arched openings, brick voussoirs, one continuous 2.65 m-deep upper gallery on round brick columns with a plaster frieze and pointed inner surrounds, mullioned sash windows with coloured glass, pierced blue-grey balcony ironwork, chandeliers; angled return bays; rounded brick corners (r 0.5 m); two 11.14 m wings with two pointed upper niches and two round-headed lower recesses each; projecting end bays; low side buildings; octagonal roof lantern. |
+| mansion | `src/scenes/akbarieh-garden/mansion.js` | At true size since 22 Dec 2026 (`plan.js`, 1 unit = 0.777 m): centre block 12.9 × 8.3 m: 5 upper and 3 lower arched openings, brick voussoirs, one continuous 2.65 m-deep upper gallery on round brick columns with a plaster frieze and pointed inner surrounds, mullioned sash windows with coloured glass, pierced blue-grey balcony ironwork, chandeliers; deep turning bays; rounded brick corners; two 8.7 m wings coming forward at 40° with two pointed upper niches and two round-headed lower recesses each; square end blocks; octagonal roof lantern. |
+| low east range | `akbarieh-garden/east-range.js` | Clay-plastered blind arches, a door with steps, a pierced lozenge parapet; it stops a visitor. |
 | court and ridge | `src/scenes/akbarieh-garden/court.js` | Ground, 4.1 m paved approach with brick edges, three brick risers and a ramp, six elliptical beds with on-edge brick curbs, the lobed basin outline with coping and liner, nozzle, 8 black pots, 6 caged globe lamps, 2 benches; a vertex-coloured distant ridge strip 455–629 m away. |
 | materials | `src/scenes/akbarieh-garden/materials.js` | Procedural textures made in the browser (colour, normal, roughness from one height field): stretcher brick in 10 kiln colours with recessed pale mortar, herringbone panels, river cobbles in bowed rows, pine bark, soil, plaster; shader patches `wallWeather` (damp base, soot, drips, night up-wash) and `groundWash` (night light on the cobbles). |
 | planting | `src/scenes/akbarieh-garden/planting.js` | Pines with tapered trunks, tube branches and instanced needle cards (true 3-D needle shoots on the two framing pines); the two framing pines; mixed flower beds, geraniums in the pots, fallen needles; wind sway in the vertex shader. All plants on layer 1 so the basin mirror skips them. |
