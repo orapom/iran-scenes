@@ -2,7 +2,7 @@
 # codex-review.sh <id...>: an outside review by Codex, read-only (it cannot change anything). Builds the scenes, takes
 # fresh frames (each era in $ERAS, default "today"; day/night; desktop/phone) into .work/codex/, asks for a scored list
 # of findings against the reference photos in places/<id>/refs/, and saves the answer as
-# places/<id>/reviews/<date>-codex.md. Settings: CODEX_BIN (default: codex on PATH, else the newest standalone install), CODEX_MODEL (default: Codex's own),
+# places/<id>/reviews/<date>-codex.md. Settings: CODEX_BIN (default: codex on PATH, else the newest standalone install), CODEX_MODEL (default: gpt-6.3-astra, the owner's rule),
 # PORT (default: a free one), ERAS, NOWAIT=1 (give up at Codex's usage limit instead of waiting: use it inside a worker).
 # Every run has its own build folder and port, and stops if the build, the server or a frame fails: a review must never
 # judge another run's build or missing pictures.
@@ -30,7 +30,7 @@ KEEP: up to 3 things that must not be changed.
 P
   rm -f $S.md   # a stale review from an earlier run must never count as this one
   for n in {1..40}; do   # an empty answer is a failure, whatever the exit code; a usage limit is waited out
-    $X exec ${CODEX_MODEL:+-m} $CODEX_MODEL -C $R -s read-only -c approval_policy='"never"' -c web_search='"live"' -o $S.md $imgs - < $S.prompt > $S.log 2>&1
+    $X exec -m ${CODEX_MODEL:-gpt-6.3-astra} -C $R -s read-only -c approval_policy='"never"' -c web_search='"live"' -o $S.md $imgs - < $S.prompt > $S.log 2>&1
     [[ -s $S.md ]] && break; rm -f $S.md
     grep -qi "usage limit" $S.log || break
     [ "$NOWAIT" ] && { echo "$(date '+%H:%M') $id: Codex is at its usage limit (NOWAIT)"; break; }
