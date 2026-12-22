@@ -2,13 +2,13 @@
 // opening view), hides them again from far off, keeps their light going (the eye, the daylight), and gives explore mode
 // what it walks on: plain floors, steps and walls taken from rooms/plan.js, never drawn (they sit on a layer the camera does not see).
 // Built so far: vestibule, entrance hall with its two alcoves, main stair up to the first floor's gallery; round the hall the great waiting
-// hall, the small reception hall, the office and the small waiting hall; on the first floor the upper hall (rooms/upper/, loaded on the way up). Each room
+// hall, the small reception hall, the office with the service corridor behind it, the small waiting hall and the games room; on the first floor the upper hall (rooms/upper/, loaded on the way up). Each room
 // is drawn only while the eye could see into it.
 import { MeshBasicMaterial, Vector3 } from 'three';
 import { placed, toLocal, toSite, FLOOR_Y, ZC, PORCH_BACK } from './plan.js';
 import { materials } from './stone.js';
-import { H, HX, ALC, V, ST, RISE, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, DOORS, AX, UP, FAM, CER, DIN, RST, PAS, QBR, PASN, DOORS_UP } from './rooms/plan.js';
-import { GREAT_PIECES, RECEP_PIECES, OFFICE_PIECES, WAIT_PIECES } from './rooms/pieces-rooms.js';
+import { H, HX, ALC, V, ST, RISE, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, GMS, COR, LOB, DOORS, AX, UP, FAM, CER, DIN, RST, PAS, QBR, PASN, DOORS_UP } from './rooms/plan.js';
+import { GAMES_PIECES, LOBBY_PIECES, GREAT_PIECES, RECEP_PIECES, OFFICE_PIECES, WAIT_PIECES } from './rooms/pieces-rooms.js';
 import { PIECES } from './rooms/pieces.js';
 import { HALL_PIECES, FAMILY_PIECES, CEREMONY_PIECES, DINING_PIECES, RESTING_PIECES, QUEEN_PIECES } from './rooms/upper/pieces.js';
 import { Soup } from './geo.js';
@@ -21,15 +21,15 @@ export const meta = {
 const NEAR = 24, LAYER = 30;
 const flat = new MeshBasicMaterial({ color: 0x888888 });
 // [x0, x1, z0, z1, solid pieces...]: a footprint of the palace for explore's bounds, in the site frame
-export const BOUNDS = [[21.2, RECEP.z0 - 0.6], [21.2, WAIT.z1 + 0.5], [ST.x0 - 0.2, WAIT.z1 + 0.5], [ST.x0 - 0.2, RECEP.z0 - 0.6]].map(([x, z]) => toSite(x, z));
+export const BOUNDS = [[21.2, RECEP.z0 - 0.6], [21.2, WAIT.z1 + 0.5], [LOB.x0 - 0.2, WAIT.z1 + 0.5], [LOB.x0 - 0.2, RECEP.z0 - 0.6]].map(([x, z]) => toSite(x, z));
 // which room of the four is the eye in
-const BOX = { great: GREAT, recep: RECEP, office: OFFICE, wait: WAIT }, inBox = (R, x, z, m = 0.35) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
+const BOX = { great: GREAT, recep: RECEP, office: OFFICE, wait: WAIT, games: GMS, corridor: COR, lobby: LOB }, inBox = (R, x, z, m = 0.35) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
 export const roomAt = (x, z, y) => (y > -0.5 && y < 6.2 ? Object.keys(BOX).find((k) => inBox(BOX[k], x, z)) || null : null);
 // ... and on the first floor: UPROOMS lists what is built there (id: its box, its furniture)
 const UPROOMS = { hall: [UP, HALL_PIECES], family: [FAM, FAMILY_PIECES], ceremonies: [CER, CEREMONY_PIECES], dining: [DIN, DINING_PIECES], passage: [PAS, []], resting: [RST, RESTING_PIECES], passageN: [PASN, []], queen: [QBR, QUEEN_PIECES] }, UPTOP = { hall: UP.well.ceil };
 export const upAt = (x, z, y) => (y > GAL_Y - 0.4 ? Object.keys(UPROOMS).find((k) => inBox(UPROOMS[k][0], x, z) && y < GAL_Y + (UPTOP[k] || UPROOMS[k][0].ceil)) || null : null);
 const SEENUP = { hall: ['hall', 'family', 'ceremonies', 'dining', 'passage', 'resting', 'passageN', 'queen'], passageN: ['passageN', 'hall', 'queen'], queen: ['queen', 'passageN', 'hall'], passage: ['passage', 'hall', 'resting'], resting: ['resting', 'passage', 'hall'], dining: ['dining', 'hall'], family: ['family', 'hall'], ceremonies: ['ceremonies', 'hall'] };
-const SEEN = { great: ['great', 'recep', 'office'], recep: ['recep', 'great', 'office', 'wait'], office: ['office', 'recep', 'great'], wait: ['wait', 'recep'] };
+const SEEN = { great: ['great', 'recep', 'office'], recep: ['recep', 'great', 'office', 'wait'], office: ['office', 'recep', 'great', 'corridor'], wait: ['wait', 'recep'], games: ['games'], corridor: ['corridor', 'office'], lobby: ['corridor'] };
 
 function walk(pieces) {
   const f = new Soup(), up = new Soup(), w = new Soup(), wu = new Soup(), Q = (s, x0, x1, z0, z1, y) => s.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
@@ -37,13 +37,13 @@ function walk(pieces) {
   // a wall along x (axis 'z': it faces north or south) or z at `at`, open at its doors
   const line = (axis, at, from, to, doors, S = w, y0 = -0.5, y1 = 4) => { let a = Math.min(from, to); const b = Math.max(from, to), W = (p, q) => q > p && (axis === 'z' ? wall(S, [p, at], [q, at], y0, y1) : wall(S, [at, p], [at, q], y0, y1)); for (const D of [...doors].sort((p, q) => p.c - q.c)) { W(a, D.c - D.w / 2); a = D.c + D.w / 2; } W(a, b); };
   // the four rooms: floors, walls, the doorways' depth, the leaves standing open, the furniture
-  for (const [R, N, S, WW, E, P] of [[GREAT, [], [], [DOORS.great, DOORS.greatRecep], [], GREAT_PIECES], [RECEP, [], [DOORS.recep], [DOORS.officeRecep], [DOORS.greatRecep], RECEP_PIECES], [OFFICE, [], [], [], [DOORS.office, DOORS.officeRecep], OFFICE_PIECES], [WAIT, [DOORS.wait], [], [], [], WAIT_PIECES]]) {
+  for (const [R, N, S, WW, E, P] of [[GREAT, [], [], [DOORS.great, DOORS.greatRecep], [], GREAT_PIECES], [RECEP, [], [DOORS.recep], [DOORS.officeRecep], [DOORS.greatRecep], RECEP_PIECES], [OFFICE, [], [], [], [DOORS.office, DOORS.officeRecep], OFFICE_PIECES], [WAIT, [DOORS.wait], [], [], [], WAIT_PIECES], [GMS, [], [], [], [DOORS.games], GAMES_PIECES], [COR, [], [], [DOORS.lobby], [DOORS.corridor], []], [LOB, [], [], [], [DOORS.lobby], LOBBY_PIECES]]) {
     Q(f, R.x0, R.x1, R.z0, R.z1, 0); line('z', R.z0, R.x0, R.x1, N); line('z', R.z1, R.x0, R.x1, S); line('x', R.x0, R.z0, R.z1, WW); line('x', R.x1, R.z0, R.z1, E);
     for (const [, x, z, , a, b] of P) { const c = [[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]]; for (let i = 0; i < 4; i++) wall(w, c[i], c[(i + 1) % 4], 0, 1.2); } }
   for (const D of Object.values(DOORS)) { const a = Math.min(D.a, D.b), b = Math.max(D.a, D.b), h = D.w / 2; if (D.axis === 'x') { Q(f, a, b, D.c - h, D.c + h, 0); for (const q of [-h, h]) wall(w, [a, D.c + q], [b, D.c + q]); } else { Q(f, D.c - h, D.c + h, a, b, 0); for (const q of [-h, h]) wall(w, [D.c + q, a], [D.c + q, b]); } }
   Q(f, H.x0, H.x1, H.z0, H.z1, 0); Q(f, H.x1, V.x0, ZC - H.eDoor, ZC + H.eDoor, 0); Q(f, V.x0, PORCH_BACK + 0.05, ZC - V.half, ZC + V.half, 0);
   for (const k of [-1, 1]) { const z = k > 0 ? H.z1 : H.z0, e = z + k * (ALC.wall + ALC.depth); Q(f, HX - ALC.half, HX + ALC.half, Math.min(z, e), Math.max(z, e), 0);
-    const m = H.mouth, zi = z + k * ALC.wall, hf = ALC.half; wall(w, [H.x0, z], [HX - m, z]); wall(w, [HX + m, z], [H.x1, z]); for (const q of [-1, 1]) { wall(w, [HX + q * m, z], [HX + q * m, zi]); wall(w, [HX + q * m, zi], [HX + q * hf, zi]); line('x', HX + q * hf, zi, e, k > 0 ? [] : [q > 0 ? DOORS.great : DOORS.office]); const c = HX + q * ALC.colU, d = z + k * ALC.colD, r = 0.55; wall(w, [c - r, d - r], [c + r, d - r]); wall(w, [c + r, d - r], [c + r, d + r]); wall(w, [c - r, d + r], [c + r, d + r]); wall(w, [c - r, d - r], [c - r, d + r]); } line('z', e, HX - hf, HX + hf, [k > 0 ? { ...DOORS.wait, w: 1.84 } : DOORS.recep]);
+    const m = H.mouth, zi = z + k * ALC.wall, hf = ALC.half; wall(w, [H.x0, z], [HX - m, z]); wall(w, [HX + m, z], [H.x1, z]); for (const q of [-1, 1]) { wall(w, [HX + q * m, z], [HX + q * m, zi]); wall(w, [HX + q * m, zi], [HX + q * hf, zi]); line('x', HX + q * hf, zi, e, k > 0 ? (q > 0 ? [] : [DOORS.games]) : q > 0 ? [DOORS.great] : [DOORS.office, DOORS.corridor]); const c = HX + q * ALC.colU, d = z + k * ALC.colD, r = 0.55; wall(w, [c - r, d - r], [c + r, d - r]); wall(w, [c + r, d - r], [c + r, d + r]); wall(w, [c - r, d + r], [c + r, d + r]); wall(w, [c - r, d - r], [c - r, d + r]); } line('z', e, HX - hf, HX + hf, [k > 0 ? { ...DOORS.wait, w: 1.84 } : DOORS.recep]);
     wall(w, [H.x0, ZC + k * H.stair], [H.x0, z]); wall(w, [H.x1, ZC + k * H.eDoor], [H.x1, z]); wall(w, [H.x1, ZC + k * H.eDoor], [V.x0, ZC + k * H.eDoor]); wall(w, [V.x0, ZC + k * H.eDoor], [V.x0, ZC + k * V.half]); wall(w, [V.x0, ZC + k * V.half], [V.x1, ZC + k * V.half]); wall(w, [V.x1, ZC + k * V.half], [V.x1, ZC + k * 1.06]); wall(w, [V.x1, ZC + k * 1.06], [PORCH_BACK + 0.02, ZC + k * 1.06]); wall(w, [PORCH_BACK + 0.02, ZC + k * 1.06], [PORCH_BACK + 0.02, ZC + k * 8.1]); }
   for (const x of H.colX) for (const z of H.colZ) { const r = H.colR + 0.16; wall(w, [x - r, z], [x + r, z]); wall(w, [x, z - r], [x, z + r]); wall(w, [x - r * 0.7, z - r * 0.7], [x + r * 0.7, z + r * 0.7]); wall(w, [x + r * 0.7, z - r * 0.7], [x - r * 0.7, z + r * 0.7]); }
   for (const [, x, z, , hz, hx] of pieces) { const a = hz, b = hx; const P = [[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]]; for (let i = 0; i < 4; i++) wall(w, P[i], P[(i + 1) % 4], 0, 1.2); }
@@ -79,7 +79,7 @@ export function build(env) {
   g.userData.update = (t, dt, cam) => { const d = near(cam); if (d < NEAR) load(); if (!rooms) return; const on = d < NEAR + 4; if (rooms.visible !== on) { rooms.visible = on; dark.visible = !on; } light.eye.value.copy(eye); light.eyeUp.value.set(eye.x, eye.y - GAL_Y, eye.z);
     const inStair = eye.x > ST.x0 && eye.x < H.x0 && Math.abs(eye.z - ZC) < ST.half, u = upAt(eye.x, eye.z, eye.y); if (u || (inStair && eye.y > 2.4 && eye.y < ST.ceil)) loadUp();
     for (const k in over) over[k].visible = u ? SEENUP[u].includes(k) && !((k === 'resting' || k === 'queen') && u === 'hall' && eye.x > -3.6) && !(k === 'hall' && u === 'resting' && (eye.x < -11.6 || eye.z > 14)) && !(k === 'hall' && u === 'queen' && eye.x < -12) : inStair && (k === 'hall' || k === 'ceremonies') && eye.y > LAND_Y + 2; if (u !== wasUp) { wasUp = u; for (const o of rooms.children) if (!/^stair/.test(o.name) && !Object.values(extra).includes(o) && !Object.values(over).includes(o)) o.visible = !u; }
-    const at = roomAt(eye.x, eye.z, eye.y), hall = !at && eye.x > ST.x0 && eye.x < PORCH_BACK && eye.z > H.z0 - 6 && eye.z < H.z1 + 6 && eye.y < H.ceil; for (const k in extra) extra[k].visible = at ? SEEN[at].includes(k) : hall && !(k === 'great' && eye.x > AX + 4 && eye.z > H.z0) && !(k === 'office' && eye.x < AX - 4 && eye.z > H.z0); };
+    const at = roomAt(eye.x, eye.z, eye.y), hall = !at && eye.x > ST.x0 && eye.x < PORCH_BACK && eye.z > H.z0 - 6 && eye.z < H.z1 + 6 && eye.y < H.ceil; for (const k in extra) extra[k].visible = at ? SEEN[at].includes(k) : hall && !(k === 'great' && eye.x > AX + 4 && eye.z > H.z0) && !(k === 'office' && eye.x < AX - 4 && eye.z > H.z0) && !(k === 'games' && eye.z < H.z1 - 1.5) && !(k === 'corridor' && eye.z > H.z0 + 1.5); };
   g.userData.applyColors = (col, night, sky) => { const v = sky?.sunAlt != null ? Math.min(1, Math.max(0, (sky.sunAlt + 5) / 14)) : 1 - night; g.userData.day = v; if (light) light.day.value = v; };
   if (env?.standalone) load();
   // explore's walking shapes, made on first use

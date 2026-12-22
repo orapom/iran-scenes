@@ -66,7 +66,7 @@ gives the reasons; the orchestrator confirms before pass 2).
    `rooms/light.js` lights each room by itself (add a `roomEnv` a room). A new room: its box, windows and doors in `rooms/plan.js`, a file
    like `rooms/office.js` from `room-shell.js`, `surfaces.js` and the props, its furniture in `pieces-rooms.js`, a line in `ROOMS` (index.js) and
    `BOX` / `SEEN` / `walk()` (interior.js). Pass 5: upper hall, family sitting hall, ceremonies hall (`rooms/upper/`, built at y = 0 and lifted by GAL_Y; add a room to
-   `UPPER`, `UPROOMS`, `SEENUP`). Pass 6: state dining hall (`rooms/upper/dining*.js`). Pass 6 also: resting room and passage (`resting.js`). And the queen's bedroom with its passage (`queen.js`). The music room has no photo (030 and 057 are the Green Palace's reception room) and stays closed. Next: the ground floor's games room and corridor.
+   `UPPER`, `UPROOMS`, `SEENUP`). Pass 6: state dining hall (`rooms/upper/dining*.js`). Pass 6 also: resting room and passage (`resting.js`). And the queen's bedroom with its passage (`queen.js`). The music room has no photo (030 and 057 are the Green Palace's reception room) and stays closed. Pass 7: the ground floor's games room and service corridor (`rooms/games*.js`, `corridor.js`). With that every room that was ever photographed is built, but for the basement museum, whose place in the basement is unknown. Next: the Green Palace.
 9. One file per room (NOTES.md#white-palace-rooms: names, floor, carpet areas and heights from the museum's own panels):
    ground floor (hall, great waiting hall, small reception hall, the Shah's office, small waiting hall, games room), the
    stair hall, first floor (upper hall with its lantern, state dining hall, ceremonies hall, music room, family sitting

@@ -2,12 +2,14 @@
 // between two doors (west), the wide opening to the vestibule (east), the alcoves' framed mouths (north and south), their green
 // panelled walls with a door to the next room, and the polished marble floor (white-palace-014, 058, 092, 212, 253; the walk-
 // throughs at ppz7t22 10:26, h39e16n 1:44). The north alcove opens on three sides (ppz7t22 2:06-3:36): ahead the small reception hall, east the great
-// waiting hall, west the office; the service corridor's door beside it stays closed, as does the games room's.
+// waiting hall, west the office and beside it the service corridor. The south alcove is its mirror image (ppz7t22 9:11-9:40): west the games room, open;
+// the other three side doors, to rooms nobody has shown, stay closed.
 import { wallAt } from '../geo.js';
 import { Room } from './soup.js';
 import { H, HX, ALC, V, DOORS, CORRIDOR } from './plan.js';
 import { ZC } from '../plan.js';
 import { C, door, pilaster, skirting, panelling, frame } from './joinery.js';
+import { leaves } from './room-shell.js';
 import { hallEnv, roomMaterials } from './index-light.js';
 
 export const meta = {
@@ -16,7 +18,7 @@ export const meta = {
   sources: ['places/saadabad-palace/NOTES.md#white-palace-rooms', 'places/saadabad-palace/refs/white-palace (014, 058, 092, 144, 212, 253)'], budget: { tris: 14000 },
 };
 export function hallShell(M) {
-  const s = new Room(), f = new Room(), g = new Room(); g.paint(0xe4e2d8); g.wash = -1.1; const t = H.top + 0.02, half = 8.4, out = [];
+  const s = new Room(), f = new Room(), g = new Room(), lv = new Room(); g.paint(0xe4e2d8); g.wash = -1.1; const t = H.top + 0.02, half = 8.4, out = [];
   // the four walls, each in its own frame (u to the right seen from inside)
   const W = wallAt([H.x0, ZC], [1, 0]), E = wallAt([H.x1, ZC], [-1, 0]), N = wallAt([HX, H.z0], [0, 1]), S = wallAt([HX, H.z1], [0, -1]);
   const wall = (at, holes) => { s.paint(C.wall); const us = [-half, half, ...holes.flatMap((h) => [h[0], h[1]])].sort((a, b) => a - b); for (let i = 0; i < us.length - 1; i++) { const m = (us[i] + us[i + 1]) / 2, h = holes.find((q) => m > q[0] && m < q[1]), v = h ? h[2] : 0; if (us[i + 1] - us[i] > 1e-4 && v < t) s.pane(at, us[i], us[i + 1], v, t, 0); } };
@@ -52,16 +54,18 @@ export function hallShell(M) {
     } else {       // north: a two-leaf door between two broad fields with sconces (walk-through ppz7t22 10:28)
       const a = 0.88; P(end, -hf, -a); P(end, a, hf); P(end, -a, a, 3.28); gate(end, a * 2, 3.28); panelling(s, end, [-hf, -a - 0.14], vs); panelling(s, end, [a + 0.14, hf], vs); panelling(s, end, [-a - 0.14, a + 0.14], [3.44, 4.12, top - 0.42]); skirting(s, end, -hf, hf, [[-a - 0.14, a + 0.14]], 0.3);
     }
-    // the side walls: the south alcove has the games room's door in the west one; the north alcove the corridor's and the office's west, the great waiting hall's east
+    // the side walls: two doors in each; the north alcove the corridor's and the office's west, the great waiting hall's east
     const cz = zi + (k * ALC.depth) / 2, side = (at, u, ds) => { let p = -hd; const cut = []; for (const [c, w2, h2, open] of ds) { const q = w2 / 2; P(at, p, c - q); P(at, c - q, c + q, h2); if (c - q - 0.14 - p > 0.3) panelling(s, at, [p, c - q - 0.14], vs); if (h2 < 3.9) panelling(s, at, [c - q - 0.14, c + q + 0.14], [h2 + 0.16, 4.12, top - 0.42]); const f = (a, v, d) => at(c + a, v, d); open ? gate(f, w2, h2) : door(s, f, w2, h2); cut.push([c - q - 0.14, c + q + 0.14]); p = c + q; } P(at, p, hd); const e = p + (ds.length ? 0.14 : 0); panelling(s, at, ds.length ? [e, hd] : [-hd, 0, hd], vs); skirting(s, at, -hd, hd, cut, 0.3); };
-    if (k > 0) { side(l, 0, [[0.6, 1.44, 3.1, false]]); side(r, 0, []); }
-    else { side(l, 0, [[cz - CORRIDOR.c, CORRIDOR.w, CORRIDOR.h, false], [cz - DOORS.office.c, DOORS.office.w, DOORS.office.h, true]].sort((p, q) => p[0] - q[0])); side(r, 0, [[DOORS.great.c - cz, DOORS.great.w, DOORS.great.h, true]]); }
+    // the leaves of the games room's and the corridor's doors stand open into the alcove (242, 277)
+    const swing = (D) => leaves(s, lv, { at: wallAt([D.a, D.c], [1, 0]), ry: Math.PI / 2 }, 0, D.w, D.h, { ang: 1.5, back: -0.03, st: { col: 0x93a1a9, line: 0xdcd096, deep: C.vgreen, fill: C.vgreen } });
+    if (k > 0) { const G = DOORS.games, m = 2 * ZC - CORRIDOR.c; swing(G); side(l, 0, [[cz - G.c, G.w, G.h, true], [cz - m, CORRIDOR.w, CORRIDOR.h, false]]); side(r, 0, [[m - cz, CORRIDOR.w, CORRIDOR.h, false], [G.c - cz, G.w, G.h, false]]); }
+    else { swing(DOORS.corridor); side(l, 0, [[cz - CORRIDOR.c, CORRIDOR.w, CORRIDOR.h, true], [cz - DOORS.office.c, DOORS.office.w, DOORS.office.h, true]].sort((p, q) => p[0] - q[0])); side(r, 0, [[DOORS.great.c - cz, DOORS.great.w, DOORS.great.h, true]]); }
     // a plain ceiling on a cove, the floor
     s.paint(0xe9e6da); const X0 = HX - hf, X1 = HX + hf, za = Math.min(zi, ze), zb = Math.max(zi, ze), q = 0.24, cy = H.ceil + 0.06; s.quad([X0 + q, cy, za + q], [X1 - q, cy, za + q], [X1 - q, cy, zb - q], [X0 + q, cy, zb - q]);
     const cv = [[X0, za], [X1, za], [X1, zb], [X0, zb]], ci = [[X0 + q, za + q], [X1 - q, za + q], [X1 - q, zb - q], [X0 + q, zb - q]]; s.ao = 0.85; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; s.quad([cv[i][0], top, cv[i][1]], [cv[j][0], top, cv[j][1]], [ci[j][0], cy, ci[j][1]], [ci[i][0], cy, ci[i][1]]); } s.ao = 1;
     f.paint(0xdbcfb0); const fz = [z0, ze].sort((a, b) => a - b), Q = (x0, x1, a, b) => f.quad([x0, 0, b], [x1, 0, b], [x1, 0, a], [x0, 0, a], [[x0, b], [x1, b], [x1, a], [x0, a]]); if (k > 0) { Q(HX - m, HX + m, z0, zi); Q(X0, X1, zi, ze); } else { Q(HX - m, HX + m, zi, z0); Q(X0, X1, ze, zi); }
   }
   f.quad([H.x0, 0, H.z1], [V.x0, 0, H.z1], [V.x0, 0, H.z0], [H.x0, 0, H.z0], [[H.x0, H.z1], [V.x0, H.z1], [V.x0, H.z0], [H.x0, H.z0]]);
-  out.push(s.mesh(M.paint, 'hall-walls'), f.mesh(M.floor, 'hall-floor'), g.mesh(M.glow, 'hall-door-glass')); return out;
+  out.push(s.mesh(M.paint, 'hall-walls'), lv.mesh(M.paint, 'hall-leaf-lines'), f.mesh(M.floor, 'hall-floor'), g.mesh(M.glow, 'hall-door-glass')); return out;
 }
 export function build() { const M = roomMaterials(hallEnv()); const g = hallShell(M)[0]; return g; }

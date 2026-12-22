@@ -43,8 +43,19 @@ export const DOORS = {
   greatRecep: { c: -25.14, w: 1.8, h: 3.3, axis: 'x', a: RECEP.x1, b: GREAT.x0 },
   wait: { c: AX, w: 3.68, h: 4.23, axis: 'z', a: SE, b: WAIT.z0 },                                // four glazed leaves, the middle two open
 };
-export const CORRIDOR = { c: -15.75, w: 1.3, h: 3.1 };                                            // the service corridor's door (closed: not built)
+export const CORRIDOR = { c: -15.75, w: 1.3, h: 3.1 };                                            // the service corridor's door in the alcove; its mirror image in the south alcove is closed
 export const GAMES = { c: 10.65, w: 1.5, h: 3.1 };                                                // the painted doors at both ends of the small waiting hall (closed)
+// the games room, under the resting room: five frames of three walk-throughs solved together (3-6 px rms); its door mirrors the office's, 0.2 m further south (the jamb must leave the whole bookcase in view). The service corridor
+// behind the office: two frames (4-6 px), slid 2 m west (2 sigma) so that its glass door faces the office's middle window, as the video shows; the lift lobby at its end
+export const GMS = { x0: -13.28, x1: -7.08, z0: 5.86, z1: 15.5, top: 5.2, ceil: 5.9, wins: [AX - 3 * 3.044, AX - 2 * 3.044], shelf: [9.49, 12.37], dado: 1.04 };
+export const COR = { x0: -15.1, x1: -6.92, z0: -16.4, z1: -14.75, top: 4.2, ceil: 4.3 };
+export const LOB = { x0: -21.5, x1: -15.4, z0: -16.6, z1: -14.55, top: 3.9, ceil: 3.95, stair: [-17.6, -16.25] };
+Object.assign(DOORS, {
+  games: { c: 6.82, w: 1.56, h: 3.1, axis: 'x', a: AX - ALC.half, b: GMS.x1 },
+  corridor: { c: CORRIDOR.c, w: CORRIDOR.w, h: CORRIDOR.h, axis: 'x', a: AX - ALC.half, b: COR.x1 },
+  lobby: { c: -15.62, w: 1.12, h: 2.65, axis: 'x', a: COR.x0, b: LOB.x1 },
+});
+export const GLASSDOOR = { c: -11.0, w: 1.5, h: 2.75 };                                            // the glass door from the corridor into the office (closed)
 
 // ---- the first floor (NOTES.md#white-palace-first-floor), heights above its own floor (GAL_Y). The upper hall («سرسرای دوم»): 170, 100, 099 and 048
 // solved together (2-3 px rms; scale from the hall's columns, which stand over the ones below); its lantern's well with the four canvases; the family

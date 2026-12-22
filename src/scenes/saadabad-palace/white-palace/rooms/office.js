@@ -7,7 +7,7 @@ import { Group } from 'three';
 import { Room } from './soup.js';
 import { roomEnv } from './light.js';
 import { surfaces } from './surfaces.js';
-import { OFFICE as R, DOORS, WINS } from './plan.js';
+import { OFFICE as R, DOORS, WINS, GLASSDOOR } from './plan.js';
 import { sides, shift, wall, dado, casing, leaves, cornice, cove, ceiling, floorPane, field, free, GILT } from './room-shell.js';
 import { bench, meshes, put } from './props/kit.js';
 import { rug, lay } from './props/carpets.js';
@@ -38,13 +38,14 @@ const DRAW = {
 const box = (B, h) => { const g = B.gilt; g.paint(0x8a6a30).lathe(0, 0, [[0.09, h], [0.11, h + 0.03], [0.1, h + 0.07], [0.07, h + 0.09], [0, h + 0.1]], 14); };
 export function room() {
   const M = surfaces(env(), { carpet: rug('office') }), g = new Group(), s = new Room(), l = new Room(), c = new Room(), f = new Room(), p = new Room(), o = new Room(), B = bench(), W = sides(R); g.name = 'office';
-  const hole = (side, D) => { const u = side.U(D.c); return { u0: u - D.w / 2, u1: u + D.w / 2, h: D.h }; }, H = { N: [], S: [], E: [hole(W.E, DOORS.office), hole(W.E, DOORS.officeRecep)], W: [] }, v0 = 1.08, v1 = R.top - 0.52, T = R.top;
+  const hole = (side, D) => { const u = side.U(D.c); return { u0: u - D.w / 2, u1: u + D.w / 2, h: D.h }; }, H = { N: [], S: [hole(W.S, GLASSDOOR)], E: [hole(W.E, DOORS.office), hole(W.E, DOORS.officeRecep)], W: [] }, v0 = 1.08, v1 = R.top - 0.52, T = R.top;
   // the boiserie: white ground, silk fields framed in white and gilt; [u0, u1] of each field, narrow ones between broad
   const silk = (at, u0, u1, a = v0, b = v1) => { if (u1 - u0 < 0.12) return; c.paint(SILK).pane(at, u0, u1, a, b, 0.012); field(s, l, at, u0 - 0.055, u1 + 0.055, a - 0.055, b + 0.055, { w: 0.05, d: 0.03, hex: GILT.col, line: GILT.line, d0: 0.004 }); };
   const run = (side, a, b) => { const L = b - a; if (L < 0.7) { silk(side.at, a + 0.12, b - 0.12); return; } const n = Math.max(1, Math.round(L / 2.7)), nar = 0.34, gap = 0.17, w = (L - 2 * gap - (n - 1) * (nar + 2 * gap)) / n; for (let i = 0; i < n; i++) { const u = a + gap + i * (w + nar + 2 * gap); silk(side.at, u, u + w); if (i < n - 1) silk(side.at, u + w + gap, u + w + gap + nar); } };
   for (const k of ['N', 'S', 'E', 'W']) { wall(s, GILT.col, W[k], 0, T, H[k]); dado(s, l, W[k], H[k], 0.92, GILT, 1.1); for (const [a, b] of free(W[k], H[k], 0.17)) if (k !== 'N') run(W[k], a, b); for (const q of H[k]) silk(W[k].at, q.u0 - 0.02, q.u1 + 0.02, q.h + 0.32, v1); }
   for (const [a, b] of [[-1.72, -1.22], [1.22, 1.72]]) silk(W.N.at, a + 0.06, b - 0.06);
   for (const D of [DOORS.office, DOORS.officeRecep]) { const u = W.E.U(D.c); casing(s, l, shift(W.E.at, u), D.w, D.h, { T: D.a - D.b, st: GILT }); if (D === DOORS.office) leaves(s, l, W.E, u, D.w, D.h, { ang: 1.54, back: D.a - D.b - 0.03, st: GILT }); f.paint(0x8a5c34).quad([D.b, 0.003, D.c + D.w / 2], [D.a, 0.003, D.c + D.w / 2], [D.a, 0.003, D.c - D.w / 2], [D.b, 0.003, D.c - D.w / 2]); }
+  casing(s, l, shift(W.S.at, W.S.U(GLASSDOOR.c)), GLASSDOOR.w, GLASSDOOR.h, { T: 0.2, st: GILT });
   cornice(p, R, [['swag', 1.45, [[0.02, T - 0.44], [0.03, T + 0.04], [0.08, T + 0.1]], 0xe6dcc8], ['cove', 0.9, cove(0.08, T + 0.1, 0.92, R.ceil, 6), 0xead8c8]]); ceiling(s, o, R, 0.91, 0xe8d5c8, { corner: 1.45, rose: [[CX, LZ, 0.85, 1.1]], rhex: 0xe8dcc6 });
   floorPane(f, R, 0x8a5c34); lay(B, 'office', CX, (R.z0 + R.z1) / 2);
   const dress = { w: 1.08, top: 5.0, tie: 1.2, hex: 0x706f5c, trim: 0x4c5440, gather: 0.34, pel: { h: 0.5, h2: 0.48, wave: WAVE.office }, pm: 'silk' }; for (const x of WINS.office) put(B, x, 0, R.z0, 0, (Q) => curtain(Q, dress));

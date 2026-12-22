@@ -58,7 +58,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the White Palace's games room, corridor and basement (its music room and king's bedroom have never been photographed: closed), floor by floor, the Green Palace, the other palaces, and the
+Next, in this order: the Green Palace, outside and then inside (the White Palace's music room, king's bedroom and basement plan have never been photographed: closed), the other palaces, and the
 grounds last.
 
 ## Day and night
@@ -73,8 +73,8 @@ damage are kept because they show how walls and ceilings are made.
 
 ## Known gaps
 - Of the White Palace's inside, the vestibule, the entrance hall, the main stair, the great waiting hall, the small reception hall, the
-  office, the small waiting hall and, upstairs, the upper hall, the family sitting hall, the ceremonies hall, the state dining hall, the resting room and the queen's bedroom are built; the games room, the
-  service corridor, the south-east corner room, the basement and the first floor's other rooms are not, and their doors are closed. Walls and windows are solved to ~0.1-0.4 m; loose furniture stands within ~0.6 m, and
+  office, the small waiting hall and, upstairs, the upper hall, the family sitting hall, the ceremonies hall, the state dining hall, the resting room and the queen's bedroom, and on the ground floor the games
+  room and the service corridor with the lift lobby, are built; the south-east corner room, the back stairs, the basement and the first floor's other rooms are not, and their doors are closed. Walls and windows are solved to ~0.1-0.4 m; loose furniture stands within ~0.6 m, and
   was moved between one photo and the next. The vestibule's size and the stair window's are estimates.
 - In the four rooms the pictures, tapestries and carpets have the real ones' size, place, plan and colours but their own drawing; portrait
   busts are left out; porcelain, bronzes and gilt mounts are simplified.

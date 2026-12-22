@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 7, the White Palace's games room and service corridor
+- **Added:** the games room, 6.2 x 9.6 m, entered from the south alcove: mahogany panelling in gilt lines, the billiard table with balls and cues, the glazed
+  bookcase, two black inlaid cabinets with their porcelain elephants, the cue stand, scoreboard, chess table, globe, green lamps, basket parquet.
+- **Added:** the service corridor west of the north alcove with the glass door into the office, and the lift lobby at its end: rose and pale marble in diamonds, brass
+  wall lights, the mahogany console under the window, the lift, the foot of the back stair behind its chain.
+- **Fixed:** the south alcove's side walls have two doors each, as filmed (there was one, in the wrong place); two windows of the west front stand where the rooms inside show them.
+- **Reviewed by:** Codex: unavailable. Own check beside white-palace-202, 219, 242, 288-295, day and night, desktop and phone; walked with the keys.
+- **Left in the White Palace:** the rooms nobody has photographed (music room, king's bedroom, baths, south-east corner), the back stairs, and the basement museum
+  (three photos that do not show where in the basement it lies).
+
 ## 2026-12-22: pass 6, the White Palace's state dining hall, resting room and queen's bedroom
 - **Added:** the fourth room of the first floor, 24.3 x 12.1 m along the north side, furnished and lit, day and night, entered from the upper hall
   through its north door, which now stands open: sage panelling with gilt lines, twelve windows in peach drapery, three chandeliers of 108

@@ -22,7 +22,8 @@ export const STAIR_WIN = { half: 2.2, sill: 4.5, head: 11.1 };
 export const NORTH_X = [-19.8, -17.0, -14.25, -11.3, -8.35, 3.8, 6.78, 9.75, 12.73, 15.7];
 export const NORTH_UP = [-5.55, -2.59, 0.37];                        // above the annex only: three more of the state dining hall's eight (white-palace-036, 177)
 export const ANNEX = { x0: -7.2, x1: 2.02, d: 3.95, win: 2.96 };     // the outer end of the small reception hall; win: its windows' spacing
-export const WEST_Z = [ZN + 2.4, ZN + 8.2, GZW - 2.4, GZW - 7.4];
+// the lift lobby's window (from inside, p059tlo 41:35) and, upstairs, the one over the back stair (57VgO 30:27), each with its twin on the other floor and side (D)
+export const WEST_Z = [ZN + 2.4, -15.6, GZW - 2.4, GZW - 7.4, 3.75];
 // every window of the building: { at: [x, z], n: [nx, nz], row: 'up' | 'low', w }
 export const WINDOWS = [];
 for (const [row] of [['up'], ['low']]) {

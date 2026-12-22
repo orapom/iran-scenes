@@ -10,7 +10,7 @@ import { AREA } from './white-palace/levels.js';
 import { ANNEX } from './white-palace/walls.js';
 import { POOL } from './white-palace/garden-pool.js';
 import { BOOTS } from './boots-statue.js';
-import { H as HALL, HX, ALC, V as VEST, ST, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, AX, UP, FAM, CER, DIN, RST, QBR } from './white-palace/rooms/plan.js';
+import { H as HALL, HX, ALC, V as VEST, ST, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, GMS, COR, LOB, AX, UP, FAM, CER, DIN, RST, QBR } from './white-palace/rooms/plan.js';
 
 const r2 = (p) => p.map((v) => +v.toFixed(2)), L = (pts) => pts.map(([x, z]) => r2(toSite(x, z)));   // from the palace's frame
 const rect = (x0, x1, z0, z1) => L([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]);
@@ -48,7 +48,7 @@ const palace = [
   { id: 'wp-annex', name: N('بیرون‌زدگی شمالی (سرِ تالار پذیرایی)', 'North projection (the reception hall\'s end)'), kind: 'building', floor: 'g', built: true, part: 'saadabad-palace/white-palace-annex', poly: rect(ANNEX.x0, ANNEX.x1, ZN - ANNEX.d, ZN), goto: go(18, -36, 262, 0.12) },
   { id: 'boots', name: N('چکمه‌های برنزی', 'Bronze boots'), kind: 'area', floor: 'g', built: true, part: 'saadabad-palace/boots-statue', poly: ring(BOOTS.x, BOOTS.z, 1.1, 12), goto: go(33.5, 15, 320, 0.02) },
   { id: 'archer', name: N('تندیس کمانگیر', 'The archer statue'), kind: 'area', floor: 'g', built: false, poly: ring(48.6, -4.9, 2, 12) },
-  // inside: the middle of the ground floor and four rooms round it are built; the games room, the corridor and the south-east corner not yet
+  // inside: the middle of the ground floor, the rooms round it, the games room and the service corridor are built; the south-east corner and the south corridor not (no photo)
   { id: 'wp-basement', name: N('زیرزمین: موزهٔ هنر ملل و اتاق‌های خدماتی', 'Basement: museum of nations\' art, service rooms'), kind: 'building', floor: 'b', built: false, poly: L(OUTLINE) },
   { id: 'wp-vestibule', name: N('پیش‌ورودی', 'Vestibule'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-vestibule', poly: rect(VEST.x0, PORCH_BACK, ZC - VEST.half, ZC + VEST.half), goto: inn(11.4, ZC - 1.5, 262, 0.05) },
   { id: 'wp-hall', name: N('سرسرای اول', 'Entrance hall'), kind: 'hall', floor: 'g', built: true, part: 'saadabad-palace/white-palace-hall', poly: rect(HALL.x0, HALL.x1, HALL.z0, HALL.z1), label: toSite(HX, ZC + 5.6), goto: inn(3.45, ZC, 289.5, 0.09) },
@@ -60,8 +60,9 @@ const palace = [
   { id: 'wp-small-reception', name: N('تالار پذیرایی کوچک', 'Small reception hall'), kind: 'hall', floor: 'g', built: true, part: 'saadabad-palace/white-palace-small-reception-hall', poly: rect(RECEP.x0, RECEP.x1, RECEP.z0, RECEP.z1), goto: inn(AX + 0.1, -21.2, 19.5, 0.03) },
   { id: 'wp-office', name: N('دفتر کار', 'Office'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-office', poly: rect(OFFICE.x0, OFFICE.x1, OFFICE.z0, OFFICE.z1), goto: inn(-11.0, -17.5, 19.5, 0.05) },
   { id: 'wp-small-waiting', name: N('اتاق انتظار کوچک', 'Small waiting hall'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-small-waiting-hall', poly: rect(WAIT.x0, WAIT.x1, WAIT.z0, WAIT.z1), goto: inn(AX - 0.3, 9.0, 190, 0.06) },
-  { id: 'wp-corridor', name: N('راهروی خدمات', 'Service corridor'), kind: 'room', floor: 'g', built: false, poly: rect(-19.5, AX - ALC.half - 0.4, -16.4, -15.0) },
-  { id: 'wp-games', name: N('اتاق بازی (اندازه هنوز معلوم نیست)', 'Games room (its size is not known yet)'), kind: 'room', floor: 'g', built: false, poly: rect(-16, WAIT.x0 - 0.4, 6.5, 15.5) },
+  { id: 'wp-corridor', name: N('راهروی خدمات', 'Service corridor'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-service-corridor', poly: rect(COR.x0, COR.x1, COR.z0, COR.z1), goto: inn(-7.3, -15.58, 289.5, -0.04) },
+  { id: 'wp-lift-lobby', name: N('سرسرای آسانسور', 'Lift lobby'), kind: 'room', floor: 'g', built: true, nolabel: true, part: 'saadabad-palace/white-palace-service-corridor', poly: rect(LOB.x0, LOB.x1, LOB.z0, LOB.z1), goto: inn(-16.2, -15.6, 289.5, 0) },
+  { id: 'wp-games', name: N('اتاق بازی', 'Games room'), kind: 'room', floor: 'g', built: true, part: 'saadabad-palace/white-palace-games-room', poly: rect(GMS.x0, GMS.x1, GMS.z0, GMS.z1), goto: inn(-7.7, 6.9, 246, -0.03) },
   { id: 'wp-ceremonies', name: N('تالار تشریفات', 'Ceremonies hall'), kind: 'hall', floor: 'f1', built: true, part: 'saadabad-palace/white-palace-ceremonies-hall', poly: rect(CER.x0, CER.x1, CER.z0, CER.z1), goto: up(CER.x0 + 1.3, ZC, 109.5, 0.08) },
   { id: 'wp-queen', name: N('خوابگاه ملکه', "Queen's bedroom"), kind: 'room', floor: 'f1', built: true, part: 'saadabad-palace/white-palace-queens-bedroom', poly: rect(QBR.x0, QBR.x1, QBR.z0, QBR.z1), goto: up(-9.9, -17.3, 19.5 - 24, 0.04) },
   { id: 'wp-resting', name: N('اتاق استراحت نیمروزی', 'Resting room'), kind: 'room', floor: 'f1', built: true, part: 'saadabad-palace/white-palace-resting-room', poly: rect(RST.x0, RST.x1, RST.z0, RST.z1), goto: up(-8.6, 6.7, 199.5 + 14, 0.05) },

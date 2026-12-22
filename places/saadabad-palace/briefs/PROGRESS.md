@@ -184,3 +184,11 @@ PASS 5 DONE
 - Next: the games room (lead in PARTS.md: under the resting room; test it on 202, 219, 242), the corridor, the basement; then the Green Palace.
 - Frames are over 6 ms on this busy machine (load 12-124); the upper hall read 7.7-12.3 against 6.6-7.2 live. Measure on a quiet one.
 - A flat footprint mark of a building not built yet lies on the forecourt north-east of the stair, at about (42, -22) of the palace's frame: check on the satellite that it is real.
+- 11:27 PUBLISHED cbf62cd (records). Live page checked day and night: no errors. Own server stopped, own worktree removed.
+PASS 6 DONE
+
+# Pass 7
+- 11:31 started; no earlier pass 7 work in this log.
+- 11:35 games room SOLVED (p7/games.py: five video frames, 3-6 px rms, west wall comes out at x -13.25): it is the room under the resting room, 6.2 x 9.64 m, but its door is the south alcove's western one at z 6.62 (the mirror of the office's), not the painted door. Independent check: the white window mirrored in the bookcase's left door leads back to x -8.3..-8.5; the loggia's door stands at -8.68. The south alcove therefore has two doors in each side wall, as the north one (ppz7t22 9:39); pass 3 had one, misplaced.
+- 11:36 north service corridor solved (p7/cor.py, 4-6 px) and set by the office's middle window: 1.65 m wide, glass door to the office at x -10.2..-11.8, end door at -15.1, a lift lobby beyond with a window in the west wall and a marble stair behind a chain. Building both now: rooms/{games,games-billiards,games-things,corridor}.js.
+- 11:48 games room, corridor and lobby checked beside 202, 219, 242, 288-295, day, night, phone; keys: alcove -> games room and back, alcove -> corridor -> lobby and back, glass door, chain and table stop; map jumps land; console clean. Frames DPR 2, load 15-55, new / live at the same spots: games 5.2-11.8 / 5.1-9.5, corridor 5.2-10.7 / 5.3-10.5, hall 5.8-11.7 / 6.4-10.9, opening 8.3-14.8 / 9.5-13.9: no difference beyond the noise.

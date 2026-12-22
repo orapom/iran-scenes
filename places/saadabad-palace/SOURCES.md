@@ -1143,6 +1143,14 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | white-palace/white-palace-285.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | upper hall's south-west corner: the open door, cream passage with a marble floor and a wall light, radiator beside (video still at 7:58) | 2026-12-22 |
 | white-palace/white-palace-286.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | passage before the resting room: panelled dado, the room's windows beyond (video still at 8:07) | 2026-12-22 |
 | white-palace/white-palace-287.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | way out of the resting room's passage: white door, service corridor with a chequered floor and a window (video still at 8:47) | 2026-12-22 |
+| white-palace/white-palace-288.jpg | https://www.aparat.com/v/57VgO | unknown | unknown (video still, reference only) | games room from its door: billiard table, bookcase with the window mirrored in its left door, elephant cabinet, chess table (video still at 30:43) | 2026-12-22 |
+| white-palace/white-palace-289.jpg | https://www.aparat.com/v/57VgO | unknown | unknown (video still, reference only) | games room: the long green lamp, a second elephant cabinet, wall light and drum stool at the far left, fringed lamp (video still at 30:45) | 2026-12-22 |
+| white-palace/white-palace-290.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | games room: cue stand with the yellow vase, scoreboard on the north wall, globe, bookcase (video still at 9:31) | 2026-12-22 |
+| white-palace/white-palace-291.jpg | https://www.aparat.com/v/p059tlo | unknown | unknown (video still, reference only) | service corridor from the alcove: panelled dado, diamond floor, piers, end door (video still at 41:08) | 2026-12-22 |
+| white-palace/white-palace-292.jpg | https://www.aparat.com/v/p059tlo | unknown | unknown (video still, reference only) | service corridor: the glass door into the office at the right, the lobby beyond (video still at 41:13) | 2026-12-22 |
+| white-palace/white-palace-293.jpg | https://www.aparat.com/v/p059tlo | unknown | unknown (video still, reference only) | lift lobby: window, mahogany console, lift door, chain before the stair (video still at 41:38) | 2026-12-22 |
+| white-palace/white-palace-294.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | lift lobby from beside the back stair: floor of veined and rust-stained marble slabs, white radiator cover, console (video still at 4:07) | 2026-12-22 |
+| white-palace/white-palace-295.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | south alcove: two closed doors in its east side wall (video still at 9:39) | 2026-12-22 |
 
 ## Other sources
 | Source | URL | What it gave |

@@ -1,7 +1,7 @@
 // Where the furniture of the four rooms round the hall stands: [what, x, z, turn, half size along x, along z]; read by the rooms, which draw it, and by
 // ../interior.js, which keeps the walker off it. Read from the photographs through their solved cameras (+-0.3 m for what stands by a wall or window,
 // +-0.6 m for loose chairs: they are moved about between one photograph and the next).
-import { GREAT as G, RECEP as R, OFFICE as O, WAIT as A, AX, DOORS } from './plan.js';
+import { GMS, LOB, GREAT as G, RECEP as R, OFFICE as O, WAIT as A, AX, DOORS } from './plan.js';
 const Pi = Math.PI, E = Pi / 2, W = -Pi / 2;          // looking along +x (east), -x (west)
 export const GREAT_PIECES = [
   ['hearth', 9.9, G.z1, Pi, 1.1, 0.5],
@@ -33,3 +33,9 @@ export const WAIT_PIECES = [
   ['settee', AX, 14.25, Pi, 0.8, 0.35], ['oval', AX, 12.35, 0, 0.86, 0.42], ...chairs.flatMap(([d, z, t]) => [['arm', AX + d, z, Pi + t, 0.34, 0.34], ['arm', AX - d, z, Pi - t, 0.34, 0.34]]),
   ['roll', A.x1 - 0.42, 10.65, W, 0.4, 0.68], ['cab', A.x1, 13.35, W, 0.5, 0.75], ['cab', A.x0, 13.35, E, 0.5, 0.75], ['shelf', AX - 3.05, A.z1 - 0.26, Pi, 0.75, 0.28], ['shelf', AX + 3.05, A.z1 - 0.26, Pi, 0.75, 0.28], ['ped', AX - 1.52, A.z1 - 0.35, 0, 0.17, 0.17], ['ped', AX + 1.52, A.z1 - 0.35, 0, 0.17, 0.17], ['green', AX - 1.5, 14.4, 0, 0.27, 0.27], ['green', AX + 1.5, 14.4, 0, 0.27, 0.27], ['black', A.x0 + 0.35, 12.0, 0, 0.18, 0.18],
 ];
+const sh = GMS.shelf;
+export const GAMES_PIECES = [
+  ['billiard', -11.0, 10.8, 0, 1.12, 1.98], ['shelf', GMS.x0, (sh[0] + sh[1]) / 2, E, 0.5, (sh[1] - sh[0]) / 2], ['blackcab', GMS.x0, 8.17, E, 0.55, 0.45], ['blackcab', GMS.x0, 13.95, E, 0.55, 0.45], ['drum', -12.85, 12.95, 0, 0.2, 0.2],
+  ['globe', -12.72, 9.08, 0.4, 0.24, 0.24], ['xstool', -12.05, 8.05, E, 0.28, 0.36], ['tulip', -11.35, 7.35, 0, 0.32, 0.32], ['cues', -9.3, GMS.z0, 0, 0.36, 0.62], ['chess', -8.15, 8.25, 0.06, 0.55, 0.45],
+];
+export const LOBBY_PIECES = [['console', LOB.x0, -15.58, E, 0.62, 0.98]];

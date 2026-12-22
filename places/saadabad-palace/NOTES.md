@@ -134,6 +134,12 @@ px, horizon in the middle): each gives its camera and the room's corners, window
 | The "north annex" | is this hall's outer end: windows on three sides, 9.2 m wide, 3.95 m out (the satellite gave 10.9 x 5.4 ± 1) | C | 095, 145, 155, 264 |
 | What adjoins what | north alcove: end door = reception hall; east side = great waiting hall; west side = office (beside the end wall) and service corridor (nearer the hall) | A (seen) | ppz7t22 2:06-3:38: 275, 276, 277 |
 | Stair, read again | treads 0.30 m in the lower flight (pass 3: 0.335), landing 2.5 m deep with the curtain; hall and stair then fit if the west recess is 1.35 m deep, not OSM's 2.25 (± 1 m) | C | 148 at 0.18° a px |
+| Games room | under the resting room and given its box (6.2 x 9.64 m); five frames of three walk-throughs then agree to 3-6 px rms with a west wall at x = −13.25 ± 0.15 | C | 202, 219, 242, 288, 289, 290 |
+| what confirms it | the white window mirrored in the bookcase's left door leads back, by the mirror's angle, to x ≈ −8.3..−8.5 on the south wall; the loggia's door is at −8.68 | C | 288, 289 |
+| its door | in the south alcove's west wall, z ≈ 6.0-7.6: the mirror of the office's (6.62), and the south jamb must stand at 7.55 or more for the whole bookcase to be seen; the south alcove has two doors in each side wall, like the north one (pass 3 had one, at 4.7: wrong) | C / A | the same; 295 |
+| its furniture | bookcase z 9.49-12.37 ± 0.25, 2.61 m high, its counter at 1.11; dado 1.04 m; black cabinet 0.88 x 1.39 m at z 8.17; table 2.1 m wide (2.18 ± 0.06 solved), its north end at z 8.84 ± 0.18, its length not seen (3.9 m, a full-size table) | C / D | the same |
+| Service corridor | 1.65 ± 0.13 m wide, dado 0.92 m; glass door to the office x −10.2..−11.8, end door at −15.1 (± 0.9 m: the free solution stood 2 m further east; slid so that the glass door faces the office's middle window as the video shows, which also puts the camera at the alcove's door) | C | 291, 292 (4-6 px) |
+| Lift lobby | to the west outer wall (−21.5); console, window over it, lift door on the north side, marble stair nearer the corridor; width and ceiling estimated. Its window in the west front stands at z ≈ −15.6, that of the upper back stair at ≈ 3.75: both set in the west wall, with their twins on the other floor (D) | C / D | 189, 293, 294; 57VgO 30:27 |
 | Rooms' ceilings | flat at ~6.1-6.25 m over a cove of ~0.8 m | C | 154, 145 |
 
 | Floor | Room (fa / en) | Known sizes | What is in it |
