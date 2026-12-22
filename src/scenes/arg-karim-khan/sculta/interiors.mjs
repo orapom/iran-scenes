@@ -63,13 +63,15 @@ export function interiors(kit) {
   for(const [name,A] of [['Door',DOOR],['Wide',WIDE]]){
     const q=A.w+.46, hole=profile(arch(A.w,-.1,A.spring,A.rise),-.6,1.7);
     part('pier'+name,'courtBrick',cut(box(A.cell,.24,8.65,0,.12),box(q,1,8.9,0,.2,3.42)));
-    part('jamb'+name,'courtBrick',cut(box(A.cell,1.04,5.1,0,.58),hole));
-    part('head'+name,'courtChevron',cut(box(q+.1,1.04,2.78,0,.58,6.49),hole));
-    part('back'+name,'courtBrick',cut(box(A.cell,.86,3.55,0,.67,6.875),hole));
+    part('jamb'+name,'courtBrick',cut(box(A.cell,.44,5.1,0,.28),hole));
+    part('head'+name,'courtChevron',cut(box(q+.1,.44,2.78,0,.28,6.49),hole));
+    part('back'+name,'courtBrick',cut(box(A.cell,.26,3.55,0,.37,6.875),hole));
+    // the plastered reveal and inner face of the room behind (r0255)
+    part('reveal'+name,'lime',cut(box(A.cell,.6,8.65,0,.8),hole));
   }
   function palace(F,wing,D,side){
     const west=side==='west', north=side==='north', plaster='lime'+(west?'West':north?'North':'South');
-    const {b,p,sub}=F, {talar:h0,L,bays,blind,end}=wing, Z=FLOOR, up=Z-.57;
+    const {b,p,sub}=F, {talar:h0,L,bays,blind,end}=wing, Z=FLOOR;
     const back=west?8.85:7.4, rear=back-.34, m=h0+.85, A=wing.alcove, a=(A+h0)/2, aw=h0-A;
     // Rooms, passages and talar share one floor; each door bay climbs to it by steps inside its own opening.
     b('floor',0,(.75+back)/2,.02,2*L,back-.75,Z-.02);
@@ -92,15 +94,11 @@ export function interiors(kit) {
       b('eavesWood',s*a,5.06,Z,.98,.09,2.12);
       for(const j of [-1,1]) for(let k=0;k<2;k++) b('glass',s*a+j*.2,5.0,2.2+.4*k,.34,.03,.34);
       b(plaster,s*(A+.12),6.3,Z,.2,1.6,7.4);
-      const c=s*(L+m)/2, e=end[s], rooms=s*(e+m)/2, long=e-m;
+      const c=s*(L+m)/2, e=end[s];
       if(D>back) b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
       b('roof',c,D/2,8.65,L-m,D,.2);
       b('lime',c,back-.16,Z,L-m,.32,7.55);
       for(const x of [e+.18,L-.18]) b('lime',s*x,(back+1.1)/2,Z,.36,back-1.1,7.55);
-      b('stone',rooms,rear,Z,long,.07,1.02);
-      b('garland',rooms,rear-.01,Z+1.02,long,.08,.13);
-      b('chalk',rooms,rear-.04,4.61,long,.19,.14);
-      b('gilt',rooms,rear-.01,7.12,long,.09,.93);
     }
     // Beyond the last room the front is blind to the corner.
     for(const {u,kind,k,half} of blind){
@@ -112,8 +110,8 @@ export function interiors(kit) {
     // placed on a common axis parallel to the court.
     const vaultY=(rear+1.1)/2, vaultD=rear-1.1;
     for(const {u,s,j,kind,k,half} of bays){
-      const K=kind==='wide'?'Wide':'Door', cell=2*half, n=cell/5.3, w=(kind==='wide'?WIDE:DOOR).w*k;
-      for(const t of ['pier','jamb','head','back']) p(t+K,u,0,0,0,k);
+      const K=kind==='wide'?'Wide':'Door', w=(kind==='wide'?WIDE:DOOR).w*k;
+      for(const t of ['pier','jamb','head','back','reveal']) p(t+K,u,0,0,0,k);
       if(kind==='wide'){
         b('floor',u,.53,.02,w,.46,Z-.02);
       }else{
@@ -124,19 +122,13 @@ export function interiors(kit) {
         for(let i=0;i<3;i++) b('floor',u,(.75-.24+.33*i)/2,0,w-.16,.99-.33*i,.275*(i+1));
         b('lime',u,.82,3.9,w,1.44,.1);
       }
-      p('painting',u,rear-.014,4.92,0,.84*n,1,.7);
-      p('vault',u,vaultY,6.56,0,cell/4.2,vaultD,1.03);
-      for(const t of [-1,1]) {
-        const v=vaultY+t*vaultD*.29;
-        p('vault',u,v,6.28,0,cell/4.2,.31,1.04);
-        p('ivory',u,v-.15,6.27,0,cell/4.2);
-        for(let i=-2;i<=2;i++) p('pendant',u+i*.64*n,v,7.49-.285*Math.abs(i),0,.82*n,.92,1.15);
-        b('gilt',u+t*1.75*n,rear-.056,1.77+up,.43*n,.12,4.8);
+      // the wall toward the talar side, plain, with a low door on the rooms' common axis; vaults, niches, doors and
+      // ceilings are runtime parts (parts/room-vault.js, room-walls.js, room-door.js, passage-ceiling.js)
+      if(j>0) {
+        const x=u-s*half, d0=vaultY-.62, d1=vaultY+.62;
+        b('lime',x,(1.1+d0)/2,Z,.46,d0-1.1,7.41); b('lime',x,(d1+rear)/2,Z,.46,rear-d1,7.41); b('lime',x,vaultY,Z+2.2,.46,1.24,5.21);
       }
-      // Painted vault soffit and the upper blind panel opposite each window.
-      b('gilt',u,vaultY,8.21,cell,vaultD,.17);
-      p('ivory',u,rear-.042,5.97,0,.63*n,1,.59);
-      if(j>0) door(sub(u-s*half,vaultY,90),0,0,vaultD+.05);
+      if(kind==='door') b('lime',u,vaultY,4.25,2*half-.4,vaultD+.1,.12);
       if(kind==='wide') b('rug',u,vaultY,Z+.005,3.4,4.28,.024);
     }
     // The front arch of the shahneshin; the recess and its muqarnas are a runtime part (parts/shahneshin.js).

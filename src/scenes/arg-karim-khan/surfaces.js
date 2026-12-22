@@ -190,9 +190,9 @@ export function surfaces(night) {
   M.courtInfill=courtInfill(M.courtBrick);
   // The same plasters for the runtime relief, which carries its own shading in vertex colours.
   for(const k of ['limeNorth','limeSouth','limeWest','lime']) M[k+'Relief']=mat({map:M[k].map,color:M[k].color,vertexColors:true});
-  for (const [k,m] of Object.entries(M)){
+  const finish=(k,m)=>{
     m.name=k;
-    if(['sash','sky','glass','water','foliage','turf','sheet','asphalt'].includes(k)) continue;
+    if(['sash','sky','glass','water','foliage','turf','sheet','asphalt'].includes(k)) return m;
     m.customProgramCacheKey=()=>k==='brick'||k==='tower'?k:/^(lime|chalk)/.test(k)&&k!=='limestone'?'site plaster':'site finish';
     m.onBeforeCompile=s=>{
       s.uniforms.argNight=night;
@@ -295,6 +295,10 @@ export function surfaces(night) {
         }
       `);
     };
-  }
+    return m;
+  };
+  for(const [k,m] of Object.entries(M)) finish(k,m);
+  // For runtime parts with their own maps: the same weathering, room light and night light as the model's finishes.
+  M.finish=finish;
   return M;
 }

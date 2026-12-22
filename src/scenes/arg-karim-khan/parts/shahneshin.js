@@ -14,9 +14,14 @@ export const meta = {
 };
 const TIERS = [[4.78, 1, 13], [5.22, .985, 12], [5.62, .92, 11], [5.98, .81, 9], [6.3, .655, 7], [6.6, .45, 5]];   // foot height, radius (inside the front arch), cells
 
-export function shahneshinGeometry({ half = 1.89, depth = 1.6, floor = 1.1 } = {}) {
-  const N = 156, pos = [], uv = [];
-  const at = (f, k, y) => { const a = Math.PI * f; return [-half * k * Math.cos(a), y, -depth * k * Math.sin(a)]; };
+// `y0`, `top`: foot and crown of the dome; `box`: spread the lower tiers into the corners of a square bay; `walls`: the
+// five walls below. The room vaults use it without walls (parts/room-vault.js).
+export function shahneshinGeometry({ half = 1.89, depth = 1.6, floor = 1.1, y0 = 4.78, top = 6.9, box = false, walls = true } = {}) {
+  const N = 156, pos = [], uv = [], fit = (y) => y0 + (y - 4.78) * (top - y0) / 2.12;
+  const at = (f, k, y) => {
+    const a = Math.PI * f, e = box ? Math.max(.3, Math.min(1, .3 + (y - 4.7) * .42)) : 1, c = Math.cos(a), s = Math.abs(Math.sin(a));
+    return [-half * k * Math.sign(c) * Math.pow(Math.abs(c), e), y > 4.5 ? fit(y) : y, -depth * k * Math.pow(s, e)];
+  };
   const quad = (a, b, c, d) => { for (const p of [a, b, c, a, c, d]) { pos.push(...p); uv.push(p[0] / 1.2, p[1] / 1.2); } };
   // distance from a cell's edge, 0 at the edge and 1 in its middle
   const cell = (f, n) => 1 - Math.abs(((f * n) % 1) * 2 - 1);
@@ -29,6 +34,7 @@ export function shahneshinGeometry({ half = 1.89, depth = 1.6, floor = 1.1 } = {
     };
   });
   for (const p of prof) for (let i = 0; i < N; i++) { const f0 = i / N, f1 = (i + 1) / N, A = p(f0), B = p(f1); for (let j = 0; j < A.length - 1; j++) quad(at(f0, ...A[j]), at(f1, ...B[j]), at(f1, ...B[j + 1]), at(f0, ...A[j + 1])); }
+  if (!walls) { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.computeVertexNormals(); return g; }
   // the five walls below
   const corner = Array.from({ length: 6 }, (_, i) => at(i / 5, 1, 0)), extra = [];
   for (let i = 0; i < 5; i++) {
