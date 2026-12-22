@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 22a
+- Changed: the town around: mapped streets with kerbs, plain paler buildings and street trees in place of the empty plain
+- Reviewed by: the orchestrator, against the reference photos. Codex: not reviewed yet.
+- Details and what is left: briefs/step-22a.md
+
 ## 2026-12-22: build step 21
 - Changed: the square planted with pansies, marigolds, red shrubs, hedges and broader trees, roses on the lanterns
 - Reviewed by: the orchestrator, against the reference photos. Codex: its 22 Dec review of the earlier version asked for the larger paving, the full pit and the planting.

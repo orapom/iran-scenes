@@ -36,6 +36,9 @@ import { build as furniture } from './arg-karim-khan/parts/square-furniture.js';
 import { build as squarePlanting } from './arg-karim-khan/parts/square-planting.js';
 import { build as squarePeople } from './arg-karim-khan/parts/square-people.js';
 import { LANTERNS, SEATS, BINS, BOLLARDS } from './arg-karim-khan/square-layout.js';
+import { build as townBuildings } from './arg-karim-khan/parts/town-buildings.js';
+import { build as townStreets } from './arg-karim-khan/parts/town-streets.js';
+import { build as townTrees } from './arg-karim-khan/parts/town-trees.js';
 import { build as courtFlags } from './arg-karim-khan/parts/court-flags.js';
 import { TOWERS, CENTRE } from './arg-karim-khan/tower-layout.js';
 import { FLOOR } from './arg-karim-khan/wing-layout.js';
@@ -93,10 +96,11 @@ export default {
     for(const o of root.children) if(['brick','tower','ashlar','limestone','lime','chalk'].includes(o.name)) o.renderOrder=-1;
     for(const k of ['Orchard and street planting','Orange trees']) root.getObjectByName(k).renderOrder=1;
     for(const o of [...flags.children,...plaza.children]) o.renderOrder=-1;
-    const surround=new Mesh(new PlaneGeometry(1400,1400).rotateX(-Math.PI/2),M.paving);
+    const surround=new Mesh(new PlaneGeometry(200,232).rotateX(-Math.PI/2),M.paving);
     const tex=surround.geometry.attributes.uv;
-    for(let i=0;i<tex.count;i++) tex.setXY(i,350*tex.getX(i),350*tex.getY(i));
+    for(let i=0;i<tex.count;i++) tex.setXY(i,50*tex.getX(i),58*tex.getY(i));
     surround.position.y=-1.3; scene.add(surround);
+    root.add(townBuildings(ctx),townStreets(ctx),townTrees(ctx));   // beyond the paved square
     const cold=new Color(0x8ca6d7);
     ctx.camera.near=.12; ctx.camera.far=2000; ctx.camera.updateProjectionMatrix();
     scene.fog.near=90; scene.fog.far=530;
