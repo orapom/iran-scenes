@@ -56,7 +56,7 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 ## Expansion
 | Fact | Value | Source |
 |---|---|---|
-| Ring round the arcade | 34 m deep, floors at 0, 13.2 and 23.4 m, roof 30.6 m, bays 9.2 m | measured on f04-807942, g02-466514, g01-776144 |
+| Ring round the arcade | 34 m deep, floors at 0, 13.2 and 23.4 m, roof 30.6 m, about 40 bays of 13.85 m | measured on f04-807942, g02-466514, g01-776144 |
 
 ## Minarets
 | Fact | Value | Source |
@@ -68,12 +68,15 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 |---|---|---|
 | Clock tower | 601 m to the tip, clock faces 43 m | [Wikipedia: Abraj Al Bait](https://en.wikipedia.org/wiki/Abraj_Al_Bait) |
 
+The rest of the city, its mapped parts and the hills' elevation data: [notes/city.md](notes/city.md). The arcades, the Hijr's
+wall, the mataf floor and the Maqam as rebuilt on 22 Dec 2026: [notes/arcades.md](notes/arcades.md).
+
 ## Pilgrims
 | Fact | Value | Source |
 |---|---|---|
 | Direction | anticlockwise round the Kaaba | universal practice; every long exposure in SOURCES.md |
 | Dress | men in ihram (two white cloths) or white robes; women in black abayas or white | f04-418111, f07-162692 |
-| Numbers in the scene | 20,000 cheap figures in lanes + 260 in the Hijr + people on the floors; within 13 m of a walking visitor, 520 library people | scene |
+| Numbers, mix and flow in the scene | [notes/crowd.md](notes/crowd.md) | photos named there |
 
 ## Sections
 The measurements of the halls, gates and plazas, Mas'a and the Kaaba's body and interior, each with its source:

@@ -1,75 +1,96 @@
-// The pilgrims round a visitor who walks on the mataf: real people from the shared library (src/lib/people.js, the
-// `haram` palette: men in ihram, women in black abayas or white) in a bubble about the visitor, circling the Kaaba
-// anticlockwise along the same rounded lanes as the far crowd (pilgrims.js HULL), at a walking pace. The far crowd's
-// cheap figures are hidden inside the bubble (pilgrims.js uHide). When someone drifts out of the bubble, they step back
-// in at its far side, so the bubble stays full wherever the visitor goes. Off (hidden, free) from the set view and
-// when flying: it wakes only while the eye is low over the mataf.
-import { Group, Vector3 } from 'three';
-import { makePeople } from '../../lib/people.js';
-import { rng } from '../../tex.js';
-import { HULL } from './pilgrims.js';
-import { MAQAM, COURT } from './plan.js';
+// The pilgrims round a visitor who walks on the mataf: the very same people the far crowd is made of (pilgrims.js), each
+// at the same spot, in the same dress and stride, drawn with the shared library's full figures within arm's reach and
+// its lighter ones to 12.5 m, where the far crowd takes over: nobody appears, vanishes or changes at the hand-over.
+// Here they also mind one another: whoever would touch a neighbour or come within 0.6 m of the visitor's eye steps
+// aside and falls back into their lane. Only people in the picture are drawn. Off when the eye is high or away.
+import { Group, Mesh, Vector3 } from 'three';
+import { geometryFor } from '../../lib/people.js';
+import { live, build as crowd } from './pilgrims.js';
+import { hullR, pathAt } from './crowd/paths.js';
+import { instanced, shadeGeometry } from './crowd/tiers.js';
+import { personMaterial, shadowMaterial } from './crowd/material.js';
 
 export const meta = {
   id: 'masjid-al-haram/tawaf-near', name: { fa: 'طواف‌کنندگانِ نزدیک', en: 'Pilgrims near the visitor' }, kind: 'person', place: 'masjid-al-haram', made: 'code',
-  size: { w: 28, d: 28, h: 1.75 }, sources: ['places/masjid-al-haram/NOTES.md#pilgrims'], budget: { tris: 1500000 },
+  size: { w: 26, d: 26, h: 1.8 }, sources: ['places/masjid-al-haram/notes/crowd.md'], budget: { tris: 900000 },
 };
+const FULL = 3.1, MAX = 1600, GAP = 0.46, EYE = 0.92;   // metres: full figures within, people at most, between two, from the eye (a body is ~0.3 deep)
 
-const P = HULL.p;
-// the lane level: 0 on the hull round the Kaaba and the Hijr, metres outward beyond it (as pilgrims.js lays its lanes)
-function hullR(x, z) {
-  const dz = z - HULL.cz, d = Math.hypot(x, dz) || 1e-6, ux = x / d, uz = dz / d;
-  const h = Math.pow(Math.pow(Math.abs(ux) / HULL.ax, P) + Math.pow(Math.abs(uz) / HULL.az, P), -1 / P);
-  return d - h;
-}
-// the anticlockwise heading (rotation about y, local frame) along the lane through (x, z)
-function laneRot(x, z) {
-  const dz = z - HULL.cz;
-  const gx = Math.sign(x) * Math.pow(Math.abs(x) / HULL.ax, P - 1) / HULL.ax, gz = Math.sign(dz) * Math.pow(Math.abs(dz) / HULL.az, P - 1) / HULL.az;
-  return Math.atan2(gz, -gx);   // the outward normal turned a quarter: east of the Kaaba walks north
-}
-
-export function build(ctx = {}, { count = 520, radius = 13, seed = 31 } = {}) {
-  const G = new Group(); G.name = 'tawaf-near';
-  const r = rng(seed), maxR = COURT.hx - HULL.ax - 4;
-  // a spot in the bubble round (cx, cz), denser near the Kaaba (as the far crowd), never in the hull or the Maqam
-  const spot = (cx, cz, far) => {
-    for (let i = 0; i < 40; i++) {
-      const a = r() * Math.PI * 2, d = far ? radius * (0.8 + 0.2 * r()) : radius * Math.sqrt(r());
-      const x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, R = hullR(x, z);
-      if (R < 0.25 || R > maxR || Math.hypot(x - MAQAM.x, z - MAQAM.z) < 1.5) continue;
-      if (r() > Math.pow(Math.max(0.2, R) / maxR, -0.45) * 0.18) continue;   // the far crowd's density, R^-0.44
-      return [x, z];
-    }
-    return null;
+export function build(ctx = {}, { radius = 13 } = {}) {
+  const G = new Group(); G.name = 'tawaf-near'; G.visible = false;
+  const S = live.set || crowd(ctx.M || ctx, { count: 20000 }).set, HID = radius - 0.5;
+  const U = { ...S.U, uHid: { value: HID } }, mats = [personMaterial(U, true, true), personMaterial(U, true, false)];
+  const off = new Float32Array(S.count * 2), full = new Uint8Array(S.count), used = new Int32Array(S.count).fill(-9);
+  const id = new Int32Array(MAX), px = new Float32Array(MAX), pz = new Float32Array(MAX), qx = new Float32Array(MAX), qz = new Float32Array(MAX), free = new Uint8Array(MAX), link = new Int32Array(MAX);
+  const CN = 48, grid = new Int32Array(CN * CN), v = [0, 0], meshes = new Map();
+  const names = S.people.map((p) => { const k = `${p.body}|${p.outfit}|${p.pose === 'stand' ? 'walk' : p.pose}`; return ['near|' + k, 'far|' + k]; });
+  let made = 0;
+  const meshOf = (key) => {   // a full figure takes some milliseconds to make: at most one a frame, the lighter one stands in
+    let m = meshes.get(key); if (m) return m; const [lod, b, o, p] = key.split('|');
+    if (lod === 'near' && made > 0) return null; made++;
+    m = new Mesh(instanced(geometryFor(b, o, p, lod), lod === 'near' ? 90 : 700), mats[lod === 'near' ? 0 : 1]); m.name = key; m.frustumCulled = false; m.receiveShadow = true; m.userData = { n: 0, cap: lod === 'near' ? 90 : 700 }; G.add(m); meshes.set(key, m); return m;
   };
-  const pts = [];
-  for (let i = 0; i < count; i++) { const s = spot(0, 0, false) || [0, -40]; pts.push({ x: s[0], y: 0, z: s[1] }); }
-  const crowd = makePeople({ points: pts, palette: 'haram', poses: { walk: 1 }, seed, area: { center: [0, 0], r: 5000 }, minGap: 0.55, lod: { near: 6, far: 16 }, shadow: true });
-  for (const p of crowd.people) if (p.walking) { p.rot = laneRot(p.x, p.z); p.speed *= 0.75; }
-  G.add(crowd.group); G.visible = false;
-  const camL = new Vector3(), fake = { position: camL };
-  let on = false;
+  const shade = new Mesh(instanced(shadeGeometry(), MAX), shadowMaterial(U, true)); shade.frustumCulled = false; shade.receiveShadow = true; shade.renderOrder = 1; shade.name = 'shade'; G.add(shade);
+  const eye = new Vector3(); let on = false, frame = 0, last = 0;
+
+  function gather(t) {
+    let n = 0; const D = S.D, r2 = HID * HID;
+    for (const g of S.groups) {
+      pathAt(v, D, S.at(g.mid), t); if (Math.hypot(v[0] - eye.x, v[1] - eye.z) > HID + g.r) continue;
+      for (const i of g.ids) { const o = S.at(i); pathAt(v, D, o, t); if ((v[0] - eye.x) ** 2 + (v[1] - eye.z) ** 2 > r2 || n >= MAX) continue; id[n] = i; px[n] = v[0]; pz[n] = v[1]; free[n] = D[o + 23] > 0.5 ? 0 : 1; if (used[i] !== frame - 1) { off[i * 2] = off[i * 2 + 1] = 0; full[i] = 0; } used[i] = frame; n++; }
+    }
+    return n;
+  }
+  // one round of minding each other: the wanted places are pushed apart, near the eye most of all, none at the edge
+  function mind(n, dt) {
+    const back = Math.exp(-dt * 0.8), most = 1.1 * dt, C = (CN / (2 * HID + 2)), cell = (a, c) => Math.min(CN - 1, Math.max(0, Math.floor((a - c + HID + 1) * C)));
+    grid.fill(-1);
+    for (let k = 0; k < n; k++) { const i = id[k]; off[i * 2] *= back; off[i * 2 + 1] *= back; qx[k] = px[k] + off[i * 2]; qz[k] = pz[k] + off[i * 2 + 1]; const c = cell(qz[k], eye.z) * CN + cell(qx[k], eye.x); link[k] = grid[c]; grid[c] = k; }
+    for (let k = 0; k < n; k++) {
+      if (!free[k]) continue; const i = id[k], cx = cell(qx[k], eye.x), cz = cell(qz[k], eye.z); let mx = 0, mz = 0;
+      for (let a = Math.max(0, cz - 1); a <= Math.min(CN - 1, cz + 1); a++) for (let b = Math.max(0, cx - 1); b <= Math.min(CN - 1, cx + 1); b++) for (let j = grid[a * CN + b]; j >= 0; j = link[j]) {
+        if (j === k) continue; const dx = qx[k] - qx[j], dz = qz[k] - qz[j], d = Math.hypot(dx, dz); if (d >= GAP) continue;
+        const w = ((GAP - d) * (free[j] ? 0.5 : 1)) / Math.max(d, 0.02); mx += dx * w; mz += dz * w;
+      }
+      let s = Math.hypot(mx, mz); if (s > most) { mx *= most / s; mz *= most / s; }
+      let x = qx[k] + mx, z = qz[k] + mz; const ex = x - eye.x, ez = z - eye.z, d = Math.hypot(ex, ez);
+      if (d < EYE && eye.y < 2.6) { const p = Math.min(EYE - d, d < 0.62 ? 9 : 3 * dt) / Math.max(d, 0.02); x += ex * p; z += ez * p; }
+      const far = Math.hypot(px[k] - eye.x, pz[k] - eye.z), w = 1 - Math.min(1, Math.max(0, (far - 9) / (HID - 9.2)));
+      s = Math.hypot(x - px[k], z - pz[k]); const lim = 1.3 * w, c = s > lim ? lim / Math.max(s, 1e-4) : 1;
+      off[i * 2] = (x - px[k]) * c; off[i * 2 + 1] = (z - pz[k]) * c;
+    }
+  }
+  function draw(n) {
+    for (const m of meshes.values()) m.userData.n = 0;
+    const sa = shade.geometry.attributes.aI.array; let sn = 0; made = 0;
+    for (let k = 0; k < n; k++) {
+      const i = id[k], ox = off[i * 2], oz = off[i * 2 + 1], x = px[k] + ox, z = pz[k] + oz, d = Math.hypot(x - eye.x, z - eye.z, eye.y - 1);
+      if (!free[k] && eye.y < 2.6 && Math.hypot(x - eye.x, z - eye.z) < 0.62) continue;   // the visitor stands where a still person stood
+      if (!S.inView(x, z, 0.3)) continue;
+      full[i] = d < FULL + (full[i] ? 0.5 : 0) ? 1 : 0;
+      let m = full[i] ? meshOf(names[i][0]) : null; if (!m || m.userData.n >= m.userData.cap) m = meshOf(names[i][1]);
+      if (m.userData.n < m.userData.cap) { const a = m.geometry.attributes.aI.array, o = m.userData.n++ * 3; a[o] = i; a[o + 1] = ox; a[o + 2] = oz; }
+      const o = sn++ * 3; sa[o] = i; sa[o + 1] = ox; sa[o + 2] = oz;
+    }
+    const put = (m, c) => { m.geometry.instanceCount = c; m.visible = c > 0; if (c) { const a = m.geometry.attributes.aI; a.clearUpdateRanges(); a.addUpdateRange(0, c * 3); a.needsUpdate = true; } };
+    for (const m of meshes.values()) put(m, m.userData.n);
+    put(shade, sn);
+  }
   G.userData = {
-    crowd, radius,
-    // camLocal: the eye in the site's local frame; returns whether the bubble is on
+    radius, crowd: { people: S.people, applyColors() {}, setFill() {} },   // their light is the far crowd's (crowd/material.js)
+    // camLocal: the eye in the site's local frame; returns whether these people are on
     update(t, dt, camLocal) {
-      const want = camLocal.y < 8 && hullR(camLocal.x, camLocal.z) < maxR + 2;
-      if (want && !on) {   // wake: gather everyone round the visitor
-        for (const p of crowd.people) { const s = spot(camLocal.x, camLocal.z, false); if (s) { p.x = s[0]; p.z = s[1]; if (p.walking) p.rot = laneRot(p.x, p.z); } }
-      }
-      on = want; G.visible = on;
-      if (!on) return false;
-      camL.copy(camLocal);
-      crowd.update(t, dt, fake);
-      for (const p of crowd.people) {
-        if (Math.hypot(p.x - camLocal.x, p.z - camLocal.z) > radius || hullR(p.x, p.z) < 0.15) {
-          const s = spot(camLocal.x, camLocal.z, true); if (s) { p.x = s[0]; p.z = s[1]; }
-        }
-        if (p.walking) p.rot = laneRot(p.x, p.z) + (p.drift ?? (p.drift = (r() - 0.5) * 0.15));
-      }
-      return true;
+      const want = camLocal.y < 8 && camLocal.y > -1 && hullR(camLocal.x, camLocal.z) < 62;
+      if (!want) { on = G.visible = false; return false; }
+      const jump = !on || eye.distanceToSquared(camLocal) > 9; eye.copy(camLocal); on = G.visible = true; frame++;
+      U.uTime.value = t; U.uCam.value.set(eye.x, eye.z);
+      const n = last = gather(t);
+      if (jump) for (let k = 0; k < 14; k++) mind(n, 0.12); else mind(n, Math.min(dt, 0.1));
+      draw(n); return true;
     },
+    // for checks: the nearest anyone stands to the eye, and how many pairs stand closer than 0.3 m
+    check() { let eyeGap = 1e9, close = 0; for (let k = 0; k < last; k++) { const i = id[k], x = px[k] + off[i * 2], z = pz[k] + off[i * 2 + 1]; const e = Math.hypot(x - eye.x, z - eye.z); if (free[k] || e > 0.62) eyeGap = Math.min(eyeGap, e); for (let j = 0; j < k; j++) { const h = id[j]; if (Math.hypot(px[j] + off[h * 2] - x, pz[j] + off[h * 2 + 1] - z) < 0.3) close++; } } return { people: last, eyeGap, close }; },
+    stats() { let tris = 0, people = 0, near = 0; if (on) for (const [k, m] of meshes) { const c = m.geometry.instanceCount * m.visible; people += c; if (k.startsWith('near')) near += c; tris += (m.geometry.index.count / 3) * c; } return { tris, people, near }; },
   };
   return G;
 }

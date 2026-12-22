@@ -11,7 +11,6 @@ import { build as fan } from './mist-fan.js';
 import { build as barrier } from './barrier.js';
 import { build as wc } from './wc-block.js';
 import { build as ablution } from './ablution.js';
-import { build as edge } from './edge-buildings.js';
 import { build as people } from './people.js';
 import { siteMats } from './materials.js';
 import { inside, onPlaza } from './bounds.js';
@@ -31,17 +30,17 @@ const CORE = [[-240, -40], [-240, 45], [-205, 85], [-130, 90], [-85, 130], [30, 
 export function build(env = {}) {
   const group = new Group(); group.name = 'gates'; const ctx = { M: siteMats(env) };
   const old = facadeOld(ctx), neu = facadeNew(ctx), g1 = gateBlock(ctx, { at: GATES_OLD, kind: OLD_GATE }), g2 = gateBlock(ctx, { at: GATE_NEW, kind: NEW_GATE });
-  const P = plaza(ctx), W = wc(ctx), A = ablution(ctx), M = mast(ctx), F = fan(ctx), B = barrier(ctx), E = edge(ctx), H = people(ctx);
+  const P = plaza(ctx), W = wc(ctx), A = ablution(ctx), M = mast(ctx), F = fan(ctx), B = barrier(ctx), H = people(ctx);
   const onIt = new Group(); onIt.name = 'plaza-things'; onIt.add(P, W, A, M, F, B, H);
   group.add(...P.userData.ground);   // the paving stays shown: explore mode reads the ground when it starts, from inside
-  group.add(old, neu, g1, g2, E, onIt);
+  group.add(old, neu, g1, g2, onIt);
   // from inside the ring only wall tops and towers show over the roofs: what faces outward low on the walls is not drawn
-  const low = []; for (const [g, keep] of [[old, /crest|wall/], [neu, /crest|wall|arch-bay|^bridge:/], [E, /edge/], [g1, /:(stone|trim)$/], [g2, /:(stone|trim|lattice|grille)$/]]) g.traverse((m) => { if (m.isMesh && !keep.test(m.name)) low.push(m); });
+  const low = []; for (const [g, keep] of [[old, /crest|wall/], [neu, /crest|wall|arch-bay|^bridge:/], [g1, /:(stone|trim)$/], [g2, /:(stone|trim|lattice|grille)$/]]) g.traverse((m) => { if (m.isMesh && !keep.test(m.name)) low.push(m); });
   group.updateMatrixWorld(true); group.traverse((m) => { m.matrixAutoUpdate = false; });   // nothing here moves but the people, who move in their own data
   let was = null;
   return {
     group, levels: [], ground: P.userData.ground,
-    solids: [old.userData.solid, neu.userData.solid, g1, g2, W, A, F, B, M, E],
+    solids: [old.userData.solid, neu.userData.solid, g1, g2, W, A, F, B, M],
     update(t, dt, e) {
       const out = e.y > 34 || !inside(CORE, e.x, e.z); onIt.visible = out; if (out !== was) { was = out; for (const m of low) m.visible = out; } if (!out) return;
       const onFoot = e.y < 14 && onPlaza(e.x, e.z), near = e.y < 60; F.visible = near; B.visible = near; H.userData.update(t, dt, e, onFoot);

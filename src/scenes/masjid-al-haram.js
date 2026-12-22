@@ -115,6 +115,7 @@ function build(ctx) {
       NEAR.userData.crowd.applyColors(col, night); NEAR.userData.crowd.setFill?.(0.55 * lamp, 0.53 * lamp, 0.5 * lamp);
       MN.userData.green.emissiveIntensity = 1.4 * lamp;
       C.userData.face.emissiveIntensity = 0.9 * lamp;
+      if (sky && sky.minutes !== C.userData.min) C.userData.setTime(C.userData.min = sky.minutes);   // the clock follows the time bar
       R.userData.glow.material.opacity = 0.9 * lamp;
       Q.userData.caseMat.emissiveIntensity = 0.4 * lamp;
       C2.haze.copy(col.sky3).lerp(C2.hazeDay, 0.35 * (1 - night)).lerp(C2.hazeNight, night * 0.5);

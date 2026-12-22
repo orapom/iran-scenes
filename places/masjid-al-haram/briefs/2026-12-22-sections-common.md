@@ -16,9 +16,9 @@ already added to the scene by sections.js. Fill it in.
 
 ## The frame (plan.js)
 Metres. The Kaaba's centre at the origin on the mataf floor (y = 0). Local +x is the normal of the Kaaba's door face
-(bearing 50 degrees, north-east); local +z the normal of its south-east face (bearing 140). The scene turns the site
-by ROT = 40 degrees about y into the world (x east, -z north). Work in the local frame. To place something known by
-compass bearing b and distance d from the Kaaba: local x = d cos(b - 50 deg), local z = d sin(b - 50 deg).
+(bearing 56 degrees, north-east); local +z the normal of its south-east face (bearing 146). The scene turns the site
+by ROT = 34 degrees about y into the world (x east, -z north). Work in the local frame. To place something known by
+compass bearing b and distance d from the Kaaba: local x = d cos(b - 56 deg), local z = d sin(b - 56 deg).
 The real layout must come from a plan, OpenStreetMap outlines (`way["building"]` and `amenity=place_of_worship` round
 21.4225 N, 39.8262 E; Overpass API), satellite views and aerial photos, measured against the Kaaba (12.86 x 11.03 m).
 Record every source.

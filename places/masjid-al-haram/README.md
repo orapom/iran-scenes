@@ -29,11 +29,11 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 | plan | `plan.js`, `path.js` | measured sizes; the court outline grown outward for each ring, frames along it |
 | materials | `mats.js`, `tex.js` | marble, kiswa weave, gold, brass, glass; procedural textures; night lamp uniform |
 | Kaaba | `kaaba.js` | kiswa with belt, panels, roundels, door curtain (ornament only, no text), Black Stone frame, shadharwan, roof, mizab |
-| Hijr Ismail | `hijr.js` | the low marble wall, its curve from plan.js |
+| Hijr Ismail | `hijr.js`, `hijr-lantern.js` | the low marble wall with its panels and coping, three brass lanterns |
 | Maqam Ibrahim | `maqam.js` | gilt case on its marble pedestal |
-| mataf | `mataf.js` | polished marble floor shader, floodlit at night; brass lamp posts |
-| Ottoman arcade | `ottoman.js` | instanced arches, columns and small domes along the court |
-| mataf expansion | `ring.js` | storeys of arches, balustrades, light masts |
+| mataf | `mataf.js` | white slabs laid in rings round the Kaaba, pools of light at night |
+| Ottoman arcade | `ottoman.js`, `ottoman-parts.js` | warm brick and stone, marble columns, pointed arches, roundels, merlons, pointed white domes |
+| mataf expansion | `ring.js`, `gallery.js`, `floodlights.js`, `rail-people.js`, shared `arcade-*.js` | about 40 broad arches with two galleries behind each, carved walls, glazed rails, roof edge with its lamps ([notes](notes/arcades.md)) |
 | the halls | `halls/` | older halls, King Fahd and third expansions on the surveyed outlines: columns, arches, ceilings, domes, carpets, lamps, escalators, first floor and roof ([notes](notes/halls.md)) |
 | gates and plazas | `gates/` | outer walls, five monumental gates, stair towers, bridges, west and north plazas, near buildings ([notes](notes/gates.md)) |
 | the Mas'a | `masa/` | Safa, Marwa and the halls between them on three floors, the green stretch, escalators, roof and domes ([notes](notes/masa.md)) |
@@ -41,9 +41,8 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 | site map | `sitemap.js` | the whole mosque floor by floor, drawn from the same surveyed outlines as the scene; 111 places to jump to |
 | section contract | `sections.js` | what each section returns; its floors joined into explore mode's `levels` |
 | minarets | `minarets.js` | the gate minarets with balconies lit green at night |
-| city | `city.js` | the clock-tower complex, hotel towers, blocks, mountains; windows lit at night |
-| far pilgrims | `pilgrims.js` | 20,000 cheap instanced figures circling in lanes (shader), people standing in the Hijr and on the floors |
-| near pilgrims | `tawaf-near.js` | while a visitor walks on the mataf: 520 people from `src/lib/people.js` (`haram` palette: ihram, abayas) round them, circling anticlockwise; the far figures are hidden inside that bubble |
+| city | `city.js`, `city/` | the clock-tower complex from 162 mapped parts with working clocks, near hotels, 1,600 mapped houses (some 7,700 more invented along mapped streets), hills from SRTM elevation data ([notes](notes/city.md)) |
+| pilgrims | `pilgrims.js`, `tawaf-near.js`, `crowd/` | one crowd at every distance, moved by one path in the shader: people of `src/lib/people.js` near the eye, lighter figures of the same persons beyond, so nobody changes at the hand-over ([notes](notes/crowd.md)) |
 
 Explore (`explore` in the scene): the whole site on foot (about 37 ha on the ground floor, all of it connected: mataf, halls,
 Mas'a, all five gates and both plazas), the first floor (13.2 m), the Mas'a's floors and the roof (23.4 m) by the
@@ -59,13 +58,17 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 ## Known gaps
 - One floor level: in reality the halls' ground floor and the plazas lie 6-7 m above the mataf; here all are at 0.
 - Kiswa, Quran bands and gate plaques carry ornament or stay plain, not text (needs verified text).
-- The set view's arches still look like dark openings by day and evenly lit panels at night (Codex, 22 Dec); the Hijr's
-  wall lanterns are missing; the far crowd is crude; the city is boxy and the mountains faceted.
+- The pilgrims' faces and hair look modelled at arm's length; no umbrellas, wheelchairs or children; the figures at the
+  galleries' rails are plain up close.
+- The lower balcony (6.5 m) is seen, not walkable; the roof edge stands out less than the real 3-5 m; the real Mas'a side
+  has no Ottoman arcade.
 - The third expansion's upper block, mezzanines and the plaza east of the Mas'a are not built.
 - Each section's own gaps are listed in `notes/`.
 - Frame time over budget (see below).
 
 ## Frame time
+After pass 3 (new crowd, arcades and city) not yet measured on a quiet machine; the figures below are from before it.
+
 22 Dec 2026, 2560x1600, `__view.frame()`, least / lower quarter of 40 frames, shared machine (load 20): set view 7.7 / 8.1 ms
 (2.0 M triangles, 255 calls), west plaza 6.2 / 7.6, King Fahd hall 7.0 / 7.4, Mas'a 7.8 / 8.8, mataf among the pilgrims
 8.7 / 10.0 (4.2 M). Over the 6 ms budget.

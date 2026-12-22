@@ -36,7 +36,7 @@ export const OTTO = { depth: 9.6, bay: 4.6, h: 8.4, archTop: 6.9 };
 // from the gates down to the mataf, [x, z] at the court's edge; each about 14 m wide.
 export const PASSAGES = [[-74, -4], [-59, -61], [1, -76], [59, -60], [75, 0], [-58, 57], [0, 74]];
 // The mataf expansion building round it (2013-2020): three storeys of tall arches and the roof with its light masts.
-export const RING = { gap: 2.0, depth: 34, floors: [0, 13.2, 23.4], roof: 30.6, bay: 9.2 };
+export const RING = { gap: 2.0, depth: 34, floors: [0, 13.2, 23.4], roof: 30.6, bay: 13.85 };
 
 // The camera: on the expansion's roof terrace on the north-east side, looking across the mataf at the door face,
 // as most photos of the Kaaba from above are taken. Local coordinates.

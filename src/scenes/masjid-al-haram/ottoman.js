@@ -1,15 +1,21 @@
-// The Ottoman arcade (riwaq) round the mataf, as restored after the mataf expansion: one storey of pointed arches on
-// slender marble columns, two rows deep, each square bay under its own small white dome with a gilded finial, the
-// stone a warm cream with darker voussoirs; inside, the deep shade by day and lanterns and warm light at night
-// (g02-466514, f04-417630, h01-555897, g01-776144). Built as instanced modules along the court's outline (path.js).
-import { Group, InstancedMesh, Object3D, Shape, ExtrudeGeometry, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, Vector2, PlaneGeometry } from 'three';
-import { OTTO, PASSAGES } from './plan.js';
-import { frames } from './path.js';
+// The Ottoman arcade (riwaq) round the mataf as it stands since it was put back after the mataf's enlargement (2016): two
+// bays deep and open on both sides, pointed arches of ochre and tan stone with a voussoir ring, on slender marble columns
+// with flared capitals that stand on granite pedestals; at every third column a stone pier that rises through the wall; roundels
+// between the arches, a cresting of trefoil merlons, and over every bay a shallow pointed dome of pale plaster with a small
+// finial. Steel ties run from capital to capital; inside, white vaults and rings of lamps (arcades-01 to -09).
+import { Color, ExtrudeGeometry, Group, Mesh, Object3D, Shape } from 'three';
+import { OTTO } from './plan.js';
+import { bake, bays, instances, perimeter, section, sweep } from './arcade-path.js';
+import { archCurve, archFaces, archRing, archSoffit, merge } from './arcade-geo.js';
+import { build as arcadeMats } from './arcade-mats.js';
+import { column, disc, dome, finial, lamp, merlons, pedestal, pier, pierFoot, tie, vault } from './ottoman-parts.js';
 
 export const meta = {
   id: 'masjid-al-haram/ottoman-arcade', name: { fa: 'رواق عثمانی', en: 'The Ottoman arcade' }, kind: 'building', place: 'masjid-al-haram', made: 'code',
-  size: { w: 131, d: 183, h: 11.2 }, sources: ['places/masjid-al-haram/NOTES.md#ottoman-arcade'], budget: { tris: 120000 },
+  size: { w: 160, d: 162, h: 12.6 }, sources: ['places/masjid-al-haram/notes/arcades.md#ottoman-arcade'], budget: { tris: 330000 },
 };
+// heights since the columns were set on pedestals: springing, arch crown, top of the wall (then merlons and domes)
+export const RIWAQ = { spring: 5.45, crown: 8.15, top: 9.7 };
 
 // a wall panel one bay wide with a pointed arch through it (springing at `spring`, apex at `top`), `t` thick
 export function archPanel(bay, h, spring, top, pier, t, y0 = 0) {
@@ -32,41 +38,35 @@ export function placeAll(meshes, F, fn) {
 }
 
 export function build(M) {
-  const G = new Group(); G.name = 'ottoman-arcade';
-  const { depth: D, bay, h: H, archTop } = OTTO;
-  const F = frames(0, bay), n = F.length;
-  const inst = (geo, mat, shadow = true) => { const m = new InstancedMesh(geo, mat, n); m.castShadow = shadow; m.receiveShadow = true; G.add(m); return m; };
-  // local module: x along the arcade, +z outward (away from the Kaaba), the court face at z = 0
-  const front = archPanel(bay + 0.02, H - 0.9, 4.3, archTop, 0.42, 0.7); front.translate(0, 0, 0.35);
-  const mid = archPanel(bay + 0.02, H - 0.9, 4.3, archTop, 0.42, 0.6); mid.translate(0, 0, D / 2);
-  const back = new PlaneGeometry(bay + 0.02, H - 0.9); back.translate(0, (H - 0.9) / 2, D - 0.1); back.rotateY(0); back.scale(1, 1, 1);
-  const backM = new PlaneGeometry(bay + 0.02, H - 0.9); backM.rotateY(Math.PI); backM.translate(0, (H - 0.9) / 2, D - 0.1);
-  const roof = new BoxGeometry(bay + 0.05, 0.9, D); roof.translate(0, H - 0.45, D / 2);
-  const cornice = new BoxGeometry(bay + 0.05, 0.28, 0.5); cornice.translate(0, H - 0.75, -0.05);
-  const col = new CylinderGeometry(0.2, 0.24, 4.3, 10); col.translate(-bay / 2, 2.15, 0.35);
-  const colM = new CylinderGeometry(0.2, 0.24, 4.3, 10); colM.translate(-bay / 2, 2.15, D / 2);
-  const cap = new BoxGeometry(0.62, 0.35, 0.62); cap.translate(-bay / 2, 4.42, 0.35);
-  // the domes: a low drum and a dome over each of the two bays across the depth
-  const domeProf = [[1.95, 0], [1.95, 0.45], [1.9, 0.6], [1.7, 1.15], [1.35, 1.6], [0.85, 1.92], [0.3, 2.06], [0, 2.08]].map(([r, y]) => new Vector2(r, y));
-  const domeA = new LatheGeometry(domeProf, 16); domeA.translate(0, H, D * 0.27);
-  const domeB = new LatheGeometry(domeProf, 16); domeB.translate(0, H, D * 0.75);
-  const finA = new CylinderGeometry(0.03, 0.06, 0.7, 5); finA.translate(0, H + 2.4, D * 0.27);
-  const finB = new CylinderGeometry(0.03, 0.06, 0.7, 5); finB.translate(0, H + 2.4, D * 0.75);
-  const ball = new SphereGeometry(0.1, 6, 4); ball.translate(0, H + 2.3, D * 0.27);
-  const lantern = new CylinderGeometry(0.22, 0.16, 0.55, 6); lantern.translate(0, 4.6, 1.6);
-  const ms = [
-    inst(front, M.stone), inst(mid, M.stone), inst(back, M.stone, false), inst(backM, M.opening, false), inst(roof, M.stone), inst(cornice, M.stoneDark),
-    inst(col, M.marble), inst(colM, M.marble), inst(cap, M.stoneDark),
-    inst(domeA, M.plaster), inst(domeB, M.plaster), inst(finA, M.gold, false), inst(finB, M.gold, false), inst(ball, M.gold, false),
-    inst(lantern, M.lampGlow, false),
-  ];
-  // the arches' soffits and the bays' ceilings: plaster under the roof
-  const ceil = new PlaneGeometry(bay, D); ceil.rotateX(Math.PI / 2); ceil.translate(0, H - 0.91, D / 2);
-  ms.push(inst(ceil, M.plaster, false));
-  placeAll(ms, F);
-  // the back wall is open where the gates' ways come in
-  const shut = F.filter((f) => !PASSAGES.some(([x, z]) => Math.hypot(f.x - x, f.z - z) < 7));
-  for (const m of [ms[2], ms[3]]) m.count = shut.length; placeAll([ms[2], ms[3]], shut);
-  G.userData.frames = F;
+  const G = new Group(); G.name = 'ottoman-arcade'; const A = arcadeMats(M), { spring: S, crown: C, top: T } = RIWAQ;
+  // the number of bays is a multiple of three, so that a pier comes at every third column all the way round
+  const n = Math.round(perimeter(0) / OTTO.bay / 3) * 3, step = perimeter(0) / n, B = bays(0, step), D = OTTO.depth, Z = [0.42, D / 2, D - 0.42], cross = (Z[1] - Z[0]);
+  const ks = Array.from({ length: n }, (_, k) => k), add = (geo, mat, list, o) => { const m = instances(geo, mat, list, o); G.add(m); return m; };
+  const spans = (z) => ks.map((k) => { const f = B.span(k, z); f.sx = f.len / step; return f; }), posts = (z) => ks.map((k) => B.post(k, z));
+  const across = [0, 1].flatMap((r) => ks.map((k) => { const a = B.at(k, Z[r]), b = B.at(k, Z[r + 1]); return { k, x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, ry: Math.atan2(b[0] - a[0], b[1] - a[1]) + Math.PI / 2, sx: cross / step }; }));
+  const rows = Z.flatMap(spans), all = [...rows, ...across];
+  // ---- the arches of the three rows, and those across from row to row
+  const cv = archCurve(step / 2 - 0.42, S, C, 9), t = 0.34;
+  const wall = merge([archFaces(step, S, T, cv, -t, t), archSoffit(cv, S, -t, t)]);
+  add(wall, A.brick, all, { name: 'arches' });
+  add(archRing(cv, 0.42, -t, 0.05, t), A.voussoir, all, { cast: false, name: 'voussoirs' });
+  // ---- columns and piers; the marbles differ from shaft to shaft
+  const P = Z.flatMap(posts), pr = P.filter((p) => p.k % 3 === 0), co = P.filter((p) => p.k % 3);
+  const cols = add(column(S), A.column, co, { name: 'columns' }), tones = ['#f0ede6', '#dcdad5', '#c9c7c2', '#e8dfcf', '#b4b1ad', '#f3f1ec'].map((c) => new Color(c));
+  co.forEach((p, i) => cols.setColorAt(i, tones[(p.k * 7 + i * 3) % tones.length]));
+  { const m = new Mesh(merge([...bake(pedestal(), co), ...bake(pierFoot(), pr)]), A.granite); m.name = 'pedestals'; m.castShadow = m.receiveShadow = true; G.add(m); } add(pier(T + 0.12), A.brick, pr, { name: 'piers' });
+  // ---- the wall's string course, the roof round the domes, the merlons to the court and to the back
+  G.add(((m) => { m.name = 'string-course'; return m; })(instances(sweep(0, section(-0.04, 0.36, T - 0.02, T + 0.14), section(D - 0.36, D + 0.04, T - 0.02, T + 0.14)), A.voussoir, [{ x: 0, z: 0, ry: 0 }])));
+  G.add(instances(sweep(0, section(0.3, D - 0.3, T - 0.25, T + 0.02)), A.vault, [{ x: 0, z: 0, ry: 0 }], { name: 'roof' }));
+  add(merlons(step).translate(0, T + 0.12, 0), A.crest, [...spans(0.16), ...spans(D - 0.16)], { name: 'merlons' });
+  // ---- over every bay a dome; under it the vault and a ring of lamps
+  const mid = [(Z[0] + Z[1]) / 2, (Z[1] + Z[2]) / 2].flatMap(spans), r = step / 2 - 0.1;
+  add(dome(r).translate(0, T, 0), A.dome, mid.map((f) => ({ ...f, sx: 1 })), { name: 'domes' });
+  add(vault(step + 0.05, cross + 0.05, S + 0.25, T - 0.3), A.vault, mid, { cast: false, name: 'vaults' });
+  const L = lamp(3), at = mid.map((f) => ({ ...f, y: 5.9, sx: 1 })); add(merge([L.metal, finial().scale(0.65, 0.75, 0.65).translate(0, T + r * 0.9 - 5.9, 0)]), M.brass, at, { cast: false, name: 'lamp-rings-and-finials' }); add(L.glass, A.lamp, at, { cast: false, name: 'lamp-glasses' });
+  add(tie(step, S + 0.02), A.tie, all, { cast: false, name: 'ties' });
+  // ---- the roundels between the arches (ornament only)
+  add(disc(0.44).translate(0, C + 0.12, -t - 0.1), A.roundelO, posts(Z[0]).filter((p) => p.k % 3), { cast: false, name: 'roundels' });
+  G.userData.bays = B;
   return G;
 }

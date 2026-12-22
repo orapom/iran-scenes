@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: third pass: pilgrims, arcades, city
+- **Changed:** the pilgrims (`crowd/`): real figures at every distance, irregular flow, shadows, prayer at the Hijr and in the
+  court. The mataf expansion with 40 broad arches and lit galleries in depth, the Ottoman arcade in brick and marble with
+  pointed white domes, the Hijr's wall and lanterns, the mataf's slabs, the Maqam. The city: clock-tower complex from mapped
+  parts with clocks that follow the time bar, near hotels, houses, hills from SRTM. `gates/edge-buildings.js` removed
+  (replaced by `city/`).
+- **Checked:** set view day and night, desktop and phone; inside the galleries, the mataf, the west plaza; the ground floor
+  is still one connected walk (all 12 places); no page errors.
+- **Reviewed by:** answers reviews/2026-12-22-codex.md, points 1, 3, 4, 5, 7 and 8; orchestrator.
+- **Left:** frame time on a quiet machine; a second Codex review; README "Known gaps".
+
 ## 2026-12-22: second pass, part 4: the site map
 - **Changed:** `sitemap.js`: ground floor, first floor and roof, gates, plazas, minarets, stairs, near buildings and streets,
   north up, from the outlines the scene is built from (OpenStreetMap).
