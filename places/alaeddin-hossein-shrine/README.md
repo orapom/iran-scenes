@@ -85,7 +85,8 @@ after the opening view (built only on entry, it stopped the first step inside fo
 
 After the rooms of pass 3 (22 Dec, 20:20; load 38-88, three runs in turn with the version before them; not a calm machine): chip's least time by day 6.5-8.0 ms
 (before 4.6-6.9), by night 5.2-7.9 (before 6.3-7.5); whole frames 14-61 ms (before 10-79): the load hides any difference. 25,000 more
-triangles and 27 more draw calls in the opening view. Page start 1.5-4.3 s (before 1.6-2.9).
+triangles and 27 more draw calls in the opening view. Page start 1.5-4.3 s (before 1.6-2.9). The inside is built a
+part at a time: longest standstill 0.2-0.3 s at opening, 0.14-0.28 s on first going to explore.
 
 After pass 3's second step (load 100-140, four runs in turn with the version before it): the chip's least time 4.8 ms by day (one run 6.1; before 4.4-4.6), 4.5-4.8
 by night (before 4.6-4.8). Building the opening view was slower in single runs under load (court, dome and palms

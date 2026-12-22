@@ -1,6 +1,6 @@
 // The stairs behind the front porch (grade D: only their doors are on a photo, the two small arched ones at the back of the
 // porch's inner bays, c2017-1): one on each side, two lanes round a thin wall, 24 risers of 26 cm from the porch to the galleries;
-// the east one goes on by 23 more to a hatch on the roof. Plain plaster, stone treads, a lamp at every landing: nothing invented.
+// the east one goes on by 24 more to a hatch on the roof. Plain plaster, stone treads, a lamp at every landing: nothing invented.
 import { Group, SphereGeometry } from 'three';
 import { Bag, arch, box, face, mirrorX, quads } from './kit.js';
 import { shared } from './context.js';

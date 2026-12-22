@@ -12,7 +12,8 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Codex review of 16:58** (`reviews/2026-12-22-after-codex-points-codex.md`): 1 night: galleries and stair light (the chandelier was done before); 2 palms: upright young
   fronds, dense uneven crowns, scaly trunks; 3 depth: real galleries, recesses darken inward by day; 5 muqarnas as hollow cells, no cyan; 6 paving one calm buff,
   granular, without veins; 8 the board carries the words of c2017-3; facts: medallions, eleven with the words read, the others plain. 4 was done before. 7 (chadors) not taken: they are the shared library's.
-- **Orchestrator's reviews:** no open point left from the four files; what they asked of this pass is above.
+- **Orchestrator's reviews** (three files, read again): one point is open, speed (after pass 1, point 7): no calm measurement was possible. The others were done in earlier steps, the north hall's now.
+- **Opening:** the inside is now built a part at a time, a few frames apart (`tools/check-freeze.mjs`: longest frame 0.7 s before this, 0.2-0.3 s after, load 73-82; first step to exploring 0.14-0.28 s, first evening under 0.12 s).
 - **Changed besides:** southern corner rooms 2 m shorter (their outline was a guess) to make room for the stairs; tower 4.85 m square as published; edges of the
   side galleries' doors had a leg missing (`facade.js`).
 - **Checked:** day and night, desktop and phone; flood fill from the square reaches all 24 named places on three floors; key-press walk to the roof and back, twice; every map jump lands; console clean.
