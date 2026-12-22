@@ -1,0 +1,44 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: place folder
+- **Changed:** places/soltaniyeh/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** the refine round and the `complete` era below; the photo URLs in SOURCES.md.
+
+## 2026-12-16: refine round asked (not done)
+- **Changed:** nothing in the scene. The outside review (realism 5/10, accuracy 6/10, 7 points) and the orchestrator's
+  check were added to the brief as a refine round; no log or commit followed.
+- **Reviewed by:** Codex (`reviews/2026-12-16-codex-codex.md`); orchestrator (`briefs/2026-12-16-later.md`: points 1, 3
+  and 7 confirmed on r17).
+- **Left:** all 7 points: central blind arch and slots, deep gallery reveals and sill panels, slimmer ribbed shafts,
+  varied night lighting with scaffold shadows, smaller medallion motifs and blue cornice tile, quieter foreground on
+  phones, a thin mast in place of the finial. Keep the ladder curve, the scaffold ring and the sun and moon in frame.
+
+## 2026-12-15: second era `complete` asked (not done)
+- **Changed:** nothing. A brief (`briefs/2026-12-15-soltaniyeh-eras-task.md`) asks for the place about AD 1313: full
+  minarets, complete dome and tile, whole galleries, the citadel walls and the Ilkhanid complex. No log, no code.
+- **Reviewed by:** none
+- **Left:** the whole era, with its evidence in SOURCES.md.
+
+## 2026-12-15: review round, dome rebuilt and night relit (`172ea2d`)
+- **Changed:** after the "not accepted yet" review: dome measured off r17 and rebuilt pointed (63 % of the octagon's
+  width); minarets at measured heights, two ruined stubs; two-tier eroded muqarnas cornice and a deep gallery
+  corridor; weathered brick; sun moved to the front-left; dressed-stone wall with field stones, wispy grass, flowers,
+  shrubs, building sunk 7 m; irregular trees and the town; camera 140 m off at fov 23; night lit from inside the
+  gallery arches with lamp pools and a dim blue dome. Committed with pass 1 and 2 as `172ea2d` "Dome of Soltaniyeh:
+  turquoise ogival dome, ruined minarets, tiled galleries, dry meadow, lit arches at night". Frame (headless): day
+  7.5 ms, night 8.4 ms at 2560×1600; phone 4.1 / 4.8 ms.
+- **Reviewed by:** orchestrator (`reviews/2026-12-16-orchestrator-review-not-accepted-yet-fix-these-log-in.md`, the
+  review this round answers; it reached the brief on 2026-12-15). Log: `briefs/2026-12-15-progress-before-refine.md`.
+- **Left:** brick a little pink; portal hidden by grass; few stones on the wall top; night dome too cyan.
+
+## 2026-12-15: new place, passes 1 and 2
+- **Changed:** first scene: building, dome, minarets, scaffolding, land and trees; 18 reference photos from other
+  sources added to the Commons set; pass 2: blind arches on the south annex, thinner grass, the stone wall moved to
+  frame the bottom of the view, shrubs, courses in the dome glaze. Frame: day 5.5 ms, night 5.7 ms at 2560×1600.
+  Not committed separately (part of `172ea2d`).
+- **Reviewed by:** none in this pass. Log: `briefs/2026-12-15-progress-pass1.md`; brief `briefs/2026-12-16-task.md`.
+- **Left:** dome too round; grass a flat mat; shallow blind arches and uniform brick; no pollarded trees or walkway;
+  even night floodlight.

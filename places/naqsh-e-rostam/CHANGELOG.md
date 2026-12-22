@@ -1,0 +1,61 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: place folder
+- **Changed:** places/naqsh-e-rostam/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** everything under "Known gaps" in README.md. No scene files have uncommitted changes; the working copy of
+  `src/places.js` (edited by other work) has lost `built: true` on this place's line, which HEAD still has.
+
+## 2026-12-20: pass 5, a taller Ka'ba-ye Zartosht and dry orange-brown ground (c564282)
+- **Changed:** the Ka'ba rebuilt as a 12.5 m tower on a 1.62 m three-step base (14.12 m) on its 7.3 m square, pit floor
+  3.0 m down, turned 15° off face-on, windows re-set, door sill at 6 m, 30-step stair as solid blocks (top 4 gone today).
+  Measured in the frame before (0.96:1) and after (1.11:1, main face 1.5:1). Ground: one dry orange-brown earth, paler
+  plaza, gravel walks; a gravel-texture bug fixed (the base albedo line sat inside a comment, which made the "ripples").
+  Brief: `briefs/2026-12-20-task.md` (round 3, 20:55); log `briefs/2026-12-20-progress.md`.
+- **Reviewed by:** orchestrator (brief round 3, 20:55: the Ka'ba was still a low cube). No outside review after this pass.
+- **Left:** the Ka'ba still reads near-square from 135 m; blind windows read as small holes; stair out of sight; terrace
+  walk barely shows; complete night 12.1 ms in a single run, over budget.
+
+## 2026-12-20: pass 4, round 2 of the rebuild (in 4a62684)
+- **Changed:** Ka'ba windows in black limestone, stair 19 broken steps, pit railing; twice the varnish streaks and an
+  orange-brown lower 30 m on the cliff; plaza grey-beige, slope orange-brown; tombs ×1.05 with the portico back wall in
+  deep shade; low grey-green shrubs. Log `briefs/2026-12-20-progress-r4.md`.
+- **Reviewed by:** orchestrator (brief round 2, 20:25, from its day frame); Codex `reviews/2026-12-20-codex-5.md`
+  (20:32: realism 5, accuracy 5).
+- **Left:** the Ka'ba kept at survey size and still near-square in frame (fixed in pass 5); phone view leaves the Ka'ba
+  out; tufts read as dots in rows; hard dark bands at night under the bedding lips.
+
+## 2026-12-20: pass 3, owner rebuild (4a62684)
+- **Changed:** after the owner's "differs a lot, everything about it": the cliff rewritten as one continuous leaning
+  wall in honey-ochre with varnish streaks, bedding and a broken crest levelled to 52–58 m; Xerxes on the lower return;
+  facades and reliefs tinted to the rock; orange-brown slope, gravel plaza and walks, wire fence; the camera moved to the
+  entrance terrace (18, 11.5, 182) so all four tombs and the Ka'ba show; night floods baked per vertex (12.3 → about
+  10 ms); shrub blobs removed; reference list and notes written. Commit 4a62684 (with pass 4) also set `built: true` in
+  `src/places.js`. Log `briefs/2026-12-20-progress-r3.md`.
+- **Reviewed by:** owner and orchestrator (brief section "OWNER 20 Dec 15:45", from three contact sheets); Codex
+  `reviews/2026-12-20-codex-4.md` (20:20: realism 5, accuracy 6; says the second joust tier under Artaxerxes I is
+  invented).
+- **Left:** heightfield cliff with no overhangs; portico recesses lit too evenly; Ka'ba close to cubic; people simple;
+  dark bands at night.
+
+## 2026-12-20: pass 2, fix round after the outside review (d37363e)
+- **Changed:** the cliff rebuilt from 10 photographed rock masses with the deep cleft and the diagonal fracture; each tomb
+  on its own cut depth with a broken rim; Shapur I's triumph recarved at the photographed scale and moved to x 27.5;
+  Ka'ba windows as stepped stone-backed recesses; night a continuous amber wash; foreground a dusty mound with a path;
+  complete-era wall moved onto the report's Wall III line with square towers; phone framing tightened. First commit of
+  all nine files. Log `briefs/2026-12-20-progress-r2.md`.
+- **Reviewed by:** Codex `reviews/2026-12-20-codex-codex.md` and `reviews/2026-12-20-codex-2.md` (14:59, the eight
+  points fixed in this pass); Codex `reviews/2026-12-20-codex-3.md` (15:30, after the commit: realism 5, accuracy 5.5).
+- **Left:** soft cliff skin; simplified Sasanian figures; pit grade hardly visible; the complete wall reads as a band
+  across the foreground; night over 10 ms under load.
+
+## 2026-12-20: pass 1, new place (not committed on its own)
+- **Changed:** 140 reference photos collected (134 not from Commons) plus the excavation report; heightfield cliff, four
+  tombs from one carved field at the fig. 32 sizes, seven Sasanian panels, Ka'ba and pit, plaza, people, signs, awnings,
+  scaffold; both eras (complete: 400 BC, mud wall, camp fire, torches); shape, parts, texture and light passes; start-up
+  cut by blurring only above 4 px (tomb field 695 → 140 ms); 0.99M triangles. Brief `briefs/2026-12-20-task.md`; log
+  `briefs/2026-12-20-progress-r1.md`.
+- **Reviewed by:** Codex `reviews/2026-12-20-codex.md` (14:48: realism 4, accuracy 5).
+- **Left:** draped cliff skin, rounded crest, tiling gravel, low day contrast, plain people.

@@ -1,27 +1,118 @@
-# Persepolis (whole site): changelog
+# Changelog
 
-## 2026-12-22: the complete Apadana
-- Added: the Apadana as built, from the same geometry as today: the hall's plastered walls, four towers, the south
-  storerooms, six doorways with stone jambs, lintels and open timber doors, cedar beams, joists and an earth roof with
-  merlon parapets and a glazed frieze; all 72 columns whole with double-bull and lion-griffin capitals; the stairways'
-  reliefs whole and crisp, every merlon, no shelter; a paved platform and red plaster floor; 14 braziers at night.
-  Today's Apadana is unchanged (A/B against the previous build). Choices and their grades: PLAN.md, "Complete Apadana".
-- Reviewed: by the orchestrator (today beside complete from the same cameras, day and night). Codex: unavailable (usage
-  limit); the next pass must try again.
-- Missing: light inside the hall is an approximation (no column shadows); the capitals' animals are coarse beside the
-  gate's colossi; the walls are plain plaster (no niches, windows or relief); the stair's central panel keeps the guards
-  and there is no paint; joist ends show as light teeth on the walls; frame time to measure again on an idle machine.
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-## 2026-12-22: the Gate of All Nations' colossi, bodies and wings (both eras)
-- Added: new bodies for the west bulls and the east man-bulls, shared by today and complete: deep chest and shoulder,
-  full belly, rump, legs with knees and big hooves, rows of locks; each colossus carved out of the jamb's block with
-  contact shadows; the man-bulls' wings as long overlapping feathers with covert feathers over the shoulder, meshed finer
-  near the camera; revised heads for the complete state. Today's breaks follow the photos (the west faces sheared back,
-  the flanks broken). Complete night: moonlight on the walls, torches with about 1 m of flame, glow round every fire.
-- Reviewed: by the orchestrator against the photos from their standpoints. Codex: unavailable (usage limit); review queued.
-- Missing: the bulls' legs are still shorter and thicker than in the photos; the stone is darker and browner than the
-  warm cream of the photos; the complete west bulls' faces read soft and toy-like and they still stand on plinths apart
-  from the doorway; locks read as lumps from 12 to 70 m; the figures arrive a few seconds later (about twice the build time).
+Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
+build logs.
 
-## 2026-12-21: complete state of the west front, Great Stairway and Gate of All Nations (4e76f30)
-- Added: the «امروز | کامل» switch; whole parapets and steps; the roofed gate hall, doors, frieze; heads of the colossi.
+## 2026-12-22: the complete Apadana (not committed yet)
+- **Changed:** brief `TASK-complete-apadana.md` (complete state of the Apadana from the same geometry as today). Era
+  threaded through every Apadana part (`apadana*.js`); new `apadana-hall.js` (5.32 m plastered walls, four towers 3 m
+  over the roof, the south storerooms' block, six doorways with stone jambs, lintels, sills, cornices and open timber
+  doors, cedar beams in the saddles, joists, planks, earth roof with merlon parapets, glazed frieze) and
+  `apadana-capital.js` (double bulls and horned lion-griffins sculpted in the gate's workers). All 72 columns whole and
+  instanced near/mid/far; stairways' reliefs whole and crisp, every merlon, no shelter; platform paved, the hall's
+  floor and inner walls red plaster; the roof's shade inside worked out from the plan in the shader; 14 braziers by
+  night (1/r² to ≈ 24 m). Today unchanged (mean pixel difference 0.000 at the east court, east stair and in the hall).
+  Choices and grades: `src/scenes/persepolis-site/PLAN.md#complete-apadana`; NOTES and SOURCES updated.
+  Frame time at 1280 × 800, dpr 2, on a heavily loaded machine (load 40-85): complete Apadana adds ≈ 0.7-1.4 ms at
+  the default view (today's ≈ 0.4-0.5); in the hall 9.0 ms complete vs 8.6 today; first load as today's (3-8 s
+  under load).
+- **Reviewed by:** none yet.
+- **Left:** interior light is an analytic approximation (no shadow map over the Apadana); capitals coarse beside the
+  gate's colossi and the walls plain; the central panel stays the guards and no paint traces; ends of the joists show
+  as light teeth on the walls; frame times to measure again on an idle machine.
+
+## 2026-12-22: place folder
+- **Changed:** places/persepolis-site/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+  NOTES.md copies the measurements from `src/scenes/persepolis-site/PLAN.md`, which stays where it is.
+- **Reviewed by:** none
+- **Left:** most reference photos have no recorded page URL (see SOURCES.md).
+
+## 2026-12-22: the colossi's bodies, wings and jamb bond (work in progress, not committed yet)
+- **Changed:** brief `briefs/2026-12-21-task-complete-bulls2.md`, from a separate body study
+  (`briefs/2026-12-21-astra-bulls2-task.md`, `-last.md`). Started 00:30: baseline complete 8.7 / 8.6 ms, today
+  7.5 / 7.2 ms (desktop 1280 × 800 at device pixel ratio 2). By 00:47 the study was ported: new
+  `gate-bull-body.js`, `gate-manbull-body.js`, `gate-bull-surface.js`, revised head modules; the worker skips solids
+  that cannot change the field and adds per-vertex occlusion for contact shadows (`gate-figures.js`,
+  `gate-sculpt.js`, `gate-stone.js` changed in the working tree). Near man-bull mesh 1.8 s, bull 0.9 s. The log stops
+  there.
+- **Reviewed by:** none yet; the brief answers the outside review `reviews/2026-12-21-outside-complete3-astra.md`.
+- **Left:** finish and check both eras against the photos, measure cost, commit; the complete Apadana
+  (`briefs/2026-12-21-task-complete-apadana.md`) is briefed, not started.
+
+## 2026-12-21: the complete state of the west front, stair and gate (`4e76f30`)
+- **Changed:** complete west (01:49-11:13): the era threaded through every part; whole courses and merlon parapets,
+  sharp steps, `complete-gate.js` (crisp jambs, lintels and cornices, plastered walls with niches, roof, doors, glazed
+  frieze, braziers), `complete-parapet.js`; today kept pixel-identical to the live site. Complete west 2 (11:17-11:40):
+  the "black stripes" traced to real self-shadow and lit with sky and plain fill; plaster with batter, plinth and worn
+  arrises; `complete-light.js` with 15 torches and moonlight. Complete bulls (13:10-14:40): the bull and man-bull heads
+  of a separate head study ported (`gate-bull-head.js`, `gate-manbull-head.js`, `gate-head-carving.js`), a 2 cm head
+  mesh within 12 m, fresh polished stone in the complete state. Briefs `2026-12-20-task-complete-west.md`,
+  `2026-12-21-task-complete-west2.md`, `2026-12-21-task-complete-bulls.md`, `2026-12-21-astra-bulls-task.md`; log
+  `2026-12-21-progress-complete.md`.
+- **Reviewed by:** outside review `reviews/2026-12-21-outside-complete3-astra.md` (heads and colossi).
+- **Left:** colossi carved out of the jamb mass, thicker bodies, real wings; torch glow; complete Apadana.
+
+## 2026-12-21: Apadana reliefs measured from scans, carved heads (`0bd39bb`)
+- **Changed:** pass 5 (01:17-01:53): 3D scans measured (look only): relief depth ~2 cm, passes 3-4 found 4-5× too
+  deep. Pass 5b (10:52-11:11): open hands with bowls, cloth, sleeve folds, domed curls. Pass 5c (11:12-12:12): a
+  separate head study (`briefs/2026-12-21-astra-head-task.md`) ported as every figure's head (`apadana-head.js`),
+  varied curls, lost noses. Briefs `2026-12-20-task-part3-apadana-p5.md`, `2026-12-21-task-part3-apadana-p5b.md`,
+  `-p5c.md`; log `2026-12-21-progress-apadana.md`.
+- **Reviewed by:** outside review `reviews/2026-12-21-outside-5c-astra.md`.
+- **Left:** figures too widely spaced, short-tunic guards' legs wrong, heads cleaner than the stone, stone colour too
+  even.
+
+## 2026-12-20: Apadana relief figures sculpted (`0048e93`)
+- **Changed:** pass 4 (21:47-22:48): `apadana-figures.js`, `apadana-sculpt.js`: figures as meshes within 2.2 m,
+  built in Web Workers with a priority queue; no frame over 50 ms on the walk. Brief
+  `2026-12-20-task-part3-apadana-p4.md`.
+- **Reviewed by:** none
+- **Left:** relief depth and heads (pass 5).
+
+## 2026-12-20: Apadana reliefs carved deeper, capitals carved (`2bbcacc`)
+- **Changed:** pass 3 (21:26-21:43): the relief atlas without blur, the 23 delegations in order, a near 1.2 cm
+  window, self-shadow; capitals with leaf rows and break planes. Brief `2026-12-20-task-part3-apadana-p3.md`.
+- **Reviewed by:** none
+- **Left:** sculpted figures (pass 4).
+
+## 2026-12-20: the Apadana (`d23a8b7`)
+- **Changed:** pass 1 (20:02-20:42): facts first (`PLAN.md` Part 3), then `apadana*.js`: platform, east and north
+  stairways with a relief atlas, the column field as it stands, walks, rails and floodlights, as registry parts.
+  Pass 2 (20:43-21:19): photos solved from their own standpoints, heights per standing column, composite capitals,
+  `apadana-earth.js`, each delegation drawn apart, floodlights reaching the capitals. Briefs
+  `2026-12-20-task-part3-apadana.md`, `-p2.md`; log `2026-12-21-progress-apadana.md`.
+- **Reviewed by:** none
+- **Left:** relief depth and crispness, carved capitals.
+
+## 2026-12-20: Gate of All Nations: worn jambs, the default view solved from the photo (`db5cf3f`)
+- **Changed:** gate pass 3 (15:06-15:30): `gate-ruin.js`, rounded bulls, jambs' outer halves lower, footings with
+  relief. Pass 4 (15:32-15:52): the east lintel kept (four photos show it standing), jambs rebuilt as eroded meshes,
+  sheared faces as leaning planes; stopped at a usage limit. Pass 4b (20:01-20:22): gate lamps' night colour, gate
+  cost 0.5 ms, a joint camera solve on lv-1 (rms 7.7 px vs 54.2) and the default camera moved to tx −100.2, tz +40.6.
+  Briefs `2026-12-20-task-part2-pass3.md`, `-pass4.md`, `-pass4b.md`; log `2026-12-20-progress-gate.md`.
+- **Reviewed by:** none
+- **Left:** desktop frame 6.6 ms day / 7.1-7.2 night, over budget after the camera move.
+
+## 2026-12-20: each part viewable on its own (`4df9af4`)
+- **Changed:** parts (15:18-15:32): a part contract (`src/parts.js`, `persepolis-site/parts.js`), `?part=`,
+  `?parts=1`, each part's cost measured; default view unchanged. Brief `2026-12-20-task-parts.md`; log
+  `2026-12-20-progress-parts.md`.
+- **Reviewed by:** none
+- **Left:** —
+
+## 2026-12-20: the west front, the Great Stairway and the Gate of All Nations (`208e295`)
+- **Changed:** part 1 (11:59-14:08, passes 1-5): `PLAN.md`; the frame, procedural masonry as a power diagram, the
+  stairway with every step, the terrace wall, ground and plaza from the satellite, Kuh-e Rahmat from SRTM data
+  (`dem.js`), camera solved from lv-1, visitors, night floodlights baked into textures (night 7.2-8.3 → 5.7-6.1 ms).
+  Gate pass 1 (13:57-14:43): `gate.js`, `gate-sculpt.js` (signed-distance solids, marching cubes in workers),
+  `gate-figures.js`, `gate-stone.js`, `gate-column.js`, `gate-ground.js`. Explore mode (14:17-14:44): `src/explore.js`,
+  `src/pages/explore-ui.js`. Gate pass 2 (14:45-15:03): colossi carved from the jambs' courses, column heights from
+  satellite shadows. Briefs `2026-12-20-task.md`, `-task-part1-pass2…5.md`, `-task-part2-gate.md`,
+  `-task-part2-bulls.md`, `-task-explore.md`; logs `2026-12-20-progress.md`, `-progress-gate.md`,
+  `-progress-explore.md`.
+- **Reviewed by:** Codex, `reviews/2026-12-20-codex.md` (pass 1, realism 3/10, accuracy 4/10),
+  `2026-12-20-codex-2.md` (4/4), `2026-12-20-codex-3.md` (4/5), `2026-12-20-codex-4.md` (4.5/5),
+  `2026-12-20-codex-codex.md` (4/5); all asked first for the missing Gate of All Nations, which the gate passes added.
+- **Left:** gate ruin detail, the camera standpoint, frame time.

@@ -1,0 +1,14 @@
+<!-- Codex review, from the work folder (persepolis-site/CODEX.md), file date 2026-12-20 -->
+
+**SCORE: Realism 4/10. Accuracy 5/10.** The four requested attachments were missing. Scores apply to the saved Persepolis captures `def-d.jpg`, `def-n.jpg`, `ph-d-i.jpg`, and `ph-n-i.jpg`. I reviewed daytime, nighttime, and close-up photos in `refs/` and `refs/gate/`. The `persepolis-site-eras/` directory was absent.
+
+1. **The Gate of All Nations is absent from the desktop skyline.** `lv2-persepolis_stairs_all_nations1.jpg` and `lv-night-10250.jpg` show the ruined piers and standing columns above the stair terrace. Match their position and visible height from the plaza using `lv-persepolis-goan-western-entrance.jpg` for the pier profiles. **High confidence.**
+2. **The central retaining wall reads as a flat grid of cloudy trapezoids.** `lv-persepolis-terrace-stones.jpg` shows large, mostly square-jointed blocks with chipped edges, recessed seams, and localized gray and ochre weathering. Model the deepest joints and broken edges, and confine staining to individual stone faces. **High confidence.**
+3. **The near stair parapet looks stamped.** Across the phone frames, the stepped caps repeat with nearly identical edges and heights. `cm-dblstair.jpg` shows recessed vertical slots, broken corners, and interrupted profiles. Model the slots and vary damage to match the photographed stones. **High confidence.**
+4. **The phone composition cuts off the stair’s destination.** The flight exits right while paving fills the lower third. `lv2-persepolis_stairs_all_nations2.jpg` shows how the flight leads toward the gate. Move the camera back and aim along the ascent so its foot and landing read together. Leave margin for the shared-engine sun and moon, neither of which is visible in the saved day and night frames. **High confidence.**
+5. **Night lighting flattens the wall and stairs into one orange band.** `lv-night-10250.jpg` shows concentrated amber pools and dark breaks at the flights. Reduce the broad wash and aim tighter floods across the stair stone so the treads and landings separate at phone size. **Medium confidence.**
+6. **The desktop ridge reads as a smear behind the terrace.** `lv-persepolis-terrace-northwestern-corner.jpg` shows distinct rocky ledges and a broken crest. Shape the largest ledges into the terrain and vary the exposed rock texture. **Medium confidence.**
+
+**FACTS:** The saved plaza views omit the gate silhouette. `plan-en.png` places the propylon directly behind the Great Staircase, and `lv2-persepolis_stairs_all_nations1.jpg` shows it above the terrace.
+
+**KEEP:** The paired shallow stair flights, the timber tread covers, and the paved approach bordered by gravel.

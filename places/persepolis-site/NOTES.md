@@ -1,0 +1,165 @@
+# Notes: measured facts and proportions
+
+Each fact with its source. Inscriptions: the exact text and where it was confirmed (never invented).
+
+The master list stays in `src/scenes/persepolis-site/PLAN.md` (every number with its grade); this table copies it
+and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A** measured and published (mostly the
+1953 excavation report, see SOURCES.md "Other sources"), **B** measured here from satellite imagery or a scaled plan
+(about ±1 m), **C** read from photos (±10-20 %), **D** an estimate standing in. For the complete state: **M** measured,
+**T** excavated trace, **A** analogy (low where marked). "The report" below is the 1953 excavation report.
+
+## Frame and datum
+
+| Fact | Value | Source |
+|---|---|---|
+| Turn of the terrace axes | 21° west of true north | the report (all buildings 19-21° off the cardinal points); satellite 21 ± 1° (B) |
+| Report datum | ±0 = the Great Stairway's bottom landing, 11.71 m below the top landing; report height h = site y (h − 11.71) | the report (A) |
+| Place (`src/places.js`) | lat 29.9349, lon 52.8899; Fars, Marvdasht county | `src/places.js` |
+
+## Terrace
+
+| Fact | Value | Source |
+|---|---|---|
+| Sides | W ≈ 455 m, N ≈ 300, E ≈ 430, S ≈ 290; central N-S axis 428 m, E-W 300 m | the report (A) |
+| Main part of the west facade | ≈ 375 m straight; the ends and the N and S faces run irregularly | the report (A) |
+| West front outline (terrace frame, outer wall face) | listed point by point in `PLAN.md` "The terrace" (NW tip (9.4, −106.5) … stair niche at tx −7.6 … bastion west of the Apadana at tx −23.6 … SW corner (−10, 345)) | satellite (B) |
+| North, south and east faces | massing lines only; east edge against the mountain at tx ≈ 275-285 | estimate (D) |
+| Plain at the stairway | one riser below the bottom landing: y ≈ −11.82 | the report (A) |
+| Terrace west of the Apadana, the Tachara, Palace H | 14-15 m above datum (y ≈ +2.3 … +3.3; model +2.6) | the report (A) |
+| North-west terrace top | never fully levelled: rock outcrops, unexcavated earth, ≈ 0 … +3 m | the report (A, text), heights D |
+| Masonry | grey limestone, polygonal or staggered blocks fitted without mortar; top course once tied by iron dovetail clamps in lead (gone, hourglass sockets remain) | the report (A) |
+| Courses and blocks | courses 0.6-1.6 m high, blocks 1-4 m long | photos (C) |
+| Foundation-inscription stone (S face) | 7.20 × 2.05 m | the report (A) |
+| Old mud-brick fortification | gone; at most low mounds on the N and E | the report (A) |
+| Model outline (measured in the model) | W 451.5, N 288, S 285, E 385 m (E 10 % short of 430, still a massing line) | build log 2026-12-20 (`briefs/2026-12-20-progress.md`) |
+
+## Great Stairway
+
+| Fact | Value | Source |
+|---|---|---|
+| Flights | two divergent lower flights of 63 steps, then two converging upper flights of 48 | the report (A) |
+| Flight width | ca 6.90 m | the report (A) |
+| Riser | 11.71 / 111 = 0.1055 m | the report (A) |
+| Tread | ca 0.38 m (model 0.378 nosing to nosing) | the report (A) |
+| Lower flight | run 62 × 0.38 = 23.56 m, rise 6.65 m | derived from the report (A) |
+| Upper flight | run 47 × 0.38 = 17.86 m, rise 5.06 m | derived from the report (A) |
+| Niche | 73.5 m (N-S) × 15.2 m (E-W) | satellite 73 ± 1 × 15.2 ± 0.5 (B) |
+| Bands | lower flights in the outer (west) band, upper flights in the inner band | satellite shadow wedge (B) |
+| Bottom landing | 12.6 × 7.6 m at y −11.71 | derived: 73.5 − 2 × 6.9 − 2 × 23.56 (B) |
+| Intermediate landings | 6.9 × 15.2 m at y −5.06 | flight width; satellite 6-7 m (B) |
+| Top landing | 24.0 × 6.9 m at y 0 | derived: 73.5 − 2 × 6.9 − 2 × 17.86; satellite 26 ± 2 (B) |
+| Layout along tz | landing −36.75…−29.85, lower flight −29.85…−6.30, bottom landing −6.30…+6.30, mirror north; upper flights −29.85…−11.99 and +11.99…+29.85, top landing −11.99…+11.99 | the report + satellite (A, B) |
+| Layout along tx | outer face −7.60, lower flight −6.90…0.00, inner parapet 0.00…0.70, upper flight 0.70…7.60, niche back wall 7.60 | satellite (B) |
+| Outer parapet (lower flights) | 0.70 m thick, top 1.0 m over the nosings where whole; ≈ 0.3 m where the restored merlons sit (the steps show between them); unrestored 0.5-0.9 m | band widths (B); photo `cm-dblstair.jpg` (C) |
+| Inner parapet (upper flights) | 0.70 m thick, ≈ 0.9 m high where whole; mostly broken to 0.2-0.5 m | photos (C) |
+| Merlons | 0.82 wide × 1.05 high × 0.52 thick, square-shouldered (46 % upright body, then three steps) | photos (C) |
+| Pivot sockets | three pairs of round depressions on the top landing | the report (A) |
+| Today | timber covers over the treads, a timber deck on the bottom landing, steel posts with rope, a steel rail along the niche top | photos (C) |
+
+## Ground and setting
+
+| Fact | Value | Source |
+|---|---|---|
+| Paved square in front of the stair | tx −46…−7.6, tz −38…33 | satellite, ±3 m (B) |
+| Paved entrance walk | tx −175…−46, tz −7…13 (20 m wide) | satellite (B) |
+| Gravel | forecourt tz −70…62; band along the front tx −140…−46, tz −220…260 | satellite (B) |
+| Paving units | rows 1.1 m deep, slabs 1.8-3.0 m in running bond, joints 1-2 cm | photos (C), build log 2026-12-20 pass 3 |
+| Pines | start ~150 m out along the avenue; none on the gravel | satellite, photos (B, C) |
+| Kuh-e Rahmat along the stair's axis | rise starts ~400 m east of the top landing; +16 m at 400 m, +103 at 800, +132 at 1.2 km, +176 at 1.6 km, +357 at 2 km, ~+500 on the ridge 2.4-2.8 km out; highest in the grid ~+679 m | SRTM 1 arc-second, ±15 m (`dem.js`, 2255 points on a 100 × 125 m grid) |
+| Ridge from the default view | ~10-11° above the eye | derived from the elevation data |
+| Marvdasht | 9-13 km to the south-west | maps |
+| Night lighting today | warm sodium orange, an even wash with darker bands, no black gaps; lamps at the wall foot and on masts round the plaza | the one night photo `lv-night-10250.jpg` (C), build log 2026-12-20 pass 3-4 |
+
+## Gate of All Nations
+
+| Fact | Value | Source |
+|---|---|---|
+| Room | 24.75 m square inside, four columns; walls 4.9 m | the report (A) |
+| West face | ≈ 13 m east of the niche back wall (west face tx ≈ 20, centre ≈ tx 37) | satellite (B); the report's 1:600 reconstructed plan draws a 35 m forecourt, taken as a schema |
+| Jambs on the satellite | tx 20.3-26.3 and 51-56 (model 21.6-26.5 with the bulls to 20.0; 51.25-56.15) | satellite (B) |
+| W and E doorways | 3.825 m between the plinths, jamb faces 4.5 m apart | the report (A) |
+| S doorway | 5.125 m wide | the report (A) |
+| Sill to lintel | 11.77 m; lintel 1.75 m deep; cornice to ~15.4 m | the report (A) |
+| Jambs | ~1.75 m wide, 6.5 m deep, projecting ~1.6 m beyond the wall | the report (A) |
+| Bull plinths | 1.47 × 1.47 m, centres ±2.64 m from the axis | the report's west doorway elevation 1:100, read at 55.9 px/m (A) |
+| Bulls | 5.5 m hoof to horn tip, 5.15 m to the poll, ~1.9-2.0 m wide; horns 2.3 m apart (reconstruction) | the report (A) |
+| Bull details | forelegs 0.48-0.50 m wide, 0.84 m apart; knee at 1.2 m; hoof 0.3 m; belly 1.9 m and back 3.38 m above the plinth; chest 1.72 m wide; broken top 5.0-5.4 m; body 0.57 m proud of the passage face, forepart 1.6 m proud of the west face | photos with the plinth as scale (C), build log 2026-12-20 gate pass 2 |
+| Man-bulls | crown 1.0 × 0.9 m; beard 0.74 m wide, down to 2.85 m | photos (C) |
+| Man-bull crown height | crown tops at 0.82 of the lintel's height in the model, 0.83 in photo `cm-gate-front.jpg` | build log 2026-12-21 (`briefs/2026-12-21-progress-complete.md`, complete west 2) |
+| Course joints in the jambs | 1.13, 2.25, 3.38, 4.48, 5.61 m above the plinth | photos (C) |
+| Columns | 16.66 m whole; ±4.3 m from the room centre (8.6 m apart); base plinth 1.9 m, bell 0.97 m high (1.88 → 1.58 m across), torus 1.42 m; shaft ~1.30 m with 48 flutes | the report (A) |
+| Columns today | SE re-erected whole (16.66 m, double bulls on top); NW to 15.6 m; SW to 14.86 m; NE a base only | the report (A); satellite shadows 175 / 164 / 155 px (B) |
+| West jambs today | broken at ~9.5-11.7 m, passage halves higher than the outer halves | satellite, photos (B, C) |
+| East doorway today | the lintel stands, a cornice block on its north jamb, a fallen double-bull capital on its south end | several photos from east, south and at night (C), build log 2026-12-20 gate pass 4 |
+| Bench | 0.52 × 0.52 m along the inner walls | the report (A) |
+| Tank | ~6 × 5.6 m (satellite 5.8 × 5.4), rim 1.94 m, ~24 m E and 21 m S of the room centre | the report, satellite (A, B) |
+| Avenue east | low niched walls ~9.4 m apart | satellite (B) |
+
+## Apadana
+
+| Fact | Value | Source |
+|---|---|---|
+| Centre (terrace frame) | tx 47.4, tz 123.0 | column shadows fitted to the 8.65 m grid, ±1.5 m (B) |
+| Hall | 60.50 m square inside, 6 × 6 columns | the report, Apadana chapter (A) |
+| Hall walls | mud brick, 5.32 m thick (gone; low kerbed beds today) | the report (A) |
+| Column interval | 8.65 m, hall and porticoes on one grid; hall columns at ±4.325, ±12.975, ±21.625 | the report (A) |
+| Porticoes | north, east, west, each 2 rows × 6; rows at ±44.1 and ±52.75 m from the centre | the report (A), satellite (B) |
+| South side | storerooms between the two southern towers | the report (A) |
+| Corner towers | four, ≈ 20 m square; today mounds of mud-brick debris | plan (A), size (B) |
+| Platform | 2.60 m above the north and east courtyards; edge ±55.5 m from the centre (≈ 111 m square without stairs) | the report (A); satellite (B) |
+| Levels | floor y +2.6; north and east courtyards y 0 | the report (A) |
+| Column heights | hall 19.26, north portico 19.105, east 19.27, west 19.22 m | the report, table of column heights (A) |
+| Hall column parts | base 1.555, shaft 9.865, drooping leaves 1.165, rising leaves 1.445, volute block ≈ 3.13, double-bull impost ≈ 2.10 m | the report (A) |
+| North portico column | bell base 1.49, shaft 9.665, then drooping 1.225, rising 1.505, volutes 3.12, bulls 2.10 m | the report (A) |
+| East / west portico columns | bell base 1.515 / 1.49, plain shaft 15.655 / 15.63 m, impost ≈ 2.1 m (horned lion-griffins east, double bulls west) | the report (A) |
+| Shafts | 48 flutes (one eastern column 52); foot ≈ 1.5-1.6 m across | the report (A, flutes); photos (C, diameter) |
+| Standing today | 13 columns (the same as in 1840; 20 in 1619) and a short shaft (≈ 4 m) | the report (A) |
+| Which stand | north portico outer col 3; hall H(1,1), H(3,2), H(4,4); west portico outer rows 1, 5, 6, inner row 3; east portico outer rows 1, 3, 4, inner rows 2, 3; short shaft at west inner row 6 | the report's footnotes (A), one satellite shadow each (B) |
+| Heights solved from photos | N:o:3 17.9, H:1:1 17.3, H:3:2 17.6, H:4:4 15.9, W:i:6 9.2 m | five photos from their solved standpoints (B/C), build log 2026-12-20 Apadana pass 2 |
+| Stairways | north and east, each four flights of 31 steps (rise 2.60 / 31 = 0.084 m) | the report (A) |
+| Stair front | east 27.24 + 27.155 + 27.31 = 81.705 m; north 27.22 + 27.20 + 27.25 = 81.67 m | the report's stairway table (A) |
+| Flights | tread 0.40 m, run 12.0 m, width 6.3 m, parapets 0.7 m | photos, step count, satellite (C) |
+| Parapets | four-stepped merlons with a rectangular recess on each face | the report (A) |
+| Reliefs | 23 tribute delegations, guards, dignitaries, horses and chariots in three registers framed by twelve-petalled rosette bands; lion-bull combat in the end triangles; three inscription panels (centre blank; Old Persian on the south wing, Elamite and Babylonian on the north wing of the east stair) | the report (A) |
+| Central panel | the original audience scene was taken out in antiquity; a panel of guards facing the centre in its place | the report, museum (A) |
+| North stairway | same plan, reliefs badly weathered and mutilated, fragments put back | the report (A) |
+| Relief figures | 0.92 m tall in 1 m registers | photos (C) |
+| Relief depth | body ~2.0 cm proud on a 0.92 m figure (0.021 H): cut straight down half the depth, then rounded over 0.03 H (passes 3-4 had 8.5-12 cm, 4-5× too deep) | 3D scans, measured only (C), build log 2026-12-21 Apadana pass 5 |
+| Relief head | head = 0.157 H; eye 0.20 of the head's height long; beard 5 rows of curls; hair bunch 8 rows (7 courses at the nape in the head study); fluted hat 9 flutes | 3D scans and photos (C) |
+| Doorways | north portico to hall two; east and west one each, 5.25 / 5.37 m; south two | the report (A) |
+| East stair shelter | modern steel space frame ≈ 88 × 16.7 m, underside ≈ 6.6-7 m over the landing | satellite (B), photos (C) |
+| Today's surface | gravel; kerbed beds on the walls' lines; fallen drums, capital and impost pieces; boardwalks, rope rails, signs | photos (C) |
+
+## Complete state (west front, stair, gate)
+
+| Fact | Value | Source |
+|---|---|---|
+| Terrace wall and stair | today's courses whole; 2 × (63 + 48) sharp steps; parapets whole | M (today's courses), T |
+| Terrace parapet | stepped four-tier merlons on every built edge (not against the mountain), ≈ 0.95 m pitch | T (fallen merlons at the wall foot, restored ones by the stair), A (spacing) |
+| Gate walls | mud brick to the roof at 17.8 m; outside 1.6 m bays, every other a 0.45 m niche, from the plinth to 15.4 m; no windows | T (footings, niches, plan), A (height) |
+| Gate roof | beams in the double bulls' saddles, joists, planks at 16.9 m, earth to 17.8 m; parapet 0.95 m with 1.35 m merlons | M (column height 16.66 m), A |
+| Plaster | lime-white outside, red ochre over white inside the hall | T/A, low: museum analyses of painted Persepolis plaster, find-spots unknown |
+| Batter | outer faces lean in 1.2 % (0.21 m over 17.8 m) | A, low |
+| Socle | stone socle 0.62 m, 8 cm proud; plaster thickened 5 cm to 1.3 m | T, A |
+| South doorway | lintel at 8.2 m | A, low (height not preserved) |
+| Glazed frieze | rosettes on turquoise in 33 cm bricks, 8 courses | A, low: by analogy with the glazed bricks of Susa |
+| Avenue walls | to 6.2 m | A, low |
+| Night | 8 bronze braziers; 15 torches on 2.5 m poles, light reaching ~16 m | A, low |
+
+## Complete state (Apadana)
+
+| Fact | Value | Source |
+|---|---|---|
+| Columns | 72 whole: 36 hall, 3 × 12 portico, at the report's heights | M (report table) |
+| Impost | 2.1 m; saddle 1.04 m above the impost's foot; bulls on hall, north and west, lion-griffins east | M (height), A, low (griffins' place) |
+| Beam top | highest hall saddle + 1.0 m ≈ 21.76 m above the court; roof top + 1.5 m ≈ 23.26 m | A |
+| Towers | roof + 3 m; to 55.2 m from the centre | A, low |
+| Doorways | N 2 × 4.6 m at ±8.65; E/W 5.3 m; S 2 × 2.6 m; lintel 10.6 m above the floor (S 6 m); jambs 1.1 m, lintel 1.2 m deep | M (widths, report), A, low (heights) |
+| Floor | 2.6 m above the courts; the hall's floor red plaster, the rest stone slabs on a 4 m grid | M (level), T/A (finish) |
+| Night | 14 braziers, light to ≈ 24 m (1/r²) | A, low |
+| Grades and reasoning | `src/scenes/persepolis-site/PLAN.md#complete-apadana` | — |
+
+## Inscriptions
+
+No inscription text is used. The gate's inscription panels and the Apadana's panels are drawn as rows of unreadable
+cuneiform-like signs (or left blank, as the Apadana's central panel is); no text is confirmed here.

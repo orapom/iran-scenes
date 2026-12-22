@@ -1,0 +1,108 @@
+# Sources
+
+One row per reference image, written when the image is saved (never afterwards from memory). Unknown → `unknown`.
+The photos themselves live in `refs/` (git-ignored); `node tools/fetch-refs.mjs <id>` downloads them again from the
+image URL column. Elevation data, plans and published reconstructions are listed under "Other sources".
+
+| File | Page URL | Image URL | Author / licence | What it shows | Date found |
+|---|---|---|---|---|---|
+| r01.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r02.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r03.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r04.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r05.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r06.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r07.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r08.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r09.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r10.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r12.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r14.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r17.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r18.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r19.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r20.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r21.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r22.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r23.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r24.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r25.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r26.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r27.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r28.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r29.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r30.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r31.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r32.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r33.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r34.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r35.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r36.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r37.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r38.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r39.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r40.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r41.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r42.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r44.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r45.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r46.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r47.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r48.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r49.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r50.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| web/f70.jpg | unknown | https://live.staticflickr.com/7395/16195410968_63e0b6d5f8.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f71.jpg | unknown | https://live.staticflickr.com/8819/17089936051_f36c3442e3.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f72.jpg | unknown | https://live.staticflickr.com/1927/31042674458_f3053712e9.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f73.jpg | unknown | https://live.staticflickr.com/6/10103493_9734f7151c.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f74.jpg | unknown | https://live.staticflickr.com/5498/11725312644_af5f93b898.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f76.jpg | unknown | https://live.staticflickr.com/7542/15939079160_a8dfdffc3f.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f77.jpg | unknown | https://live.staticflickr.com/4587/38702259584_7bf39a7a7e.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f80.jpg | unknown | https://live.staticflickr.com/4242/35197670705_677eec7a95.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f81.jpg | unknown | https://live.staticflickr.com/4693/27633131679_7d67b8b04e.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f82.jpg | unknown | https://live.staticflickr.com/4590/38702250624_fbbe2032e7.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f84.jpg | unknown | https://live.staticflickr.com/4595/38702275244_ac2e39f4df.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/f85.jpg | unknown | https://live.staticflickr.com/4599/27633130759_9d9b5bfb97.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w01.jpg | unknown | https://media.mehrnews.com/d/2016/03/11/3/2025285.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w02.jpg | unknown | https://media.mehrnews.com/d/2016/12/28/3/2319986.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w07.jpg | unknown | https://media.mehrnews.com/d/2020/11/05/1/3594820.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w08.jpg | unknown | https://media.mehrnews.com/d/2020/11/05/2/3594820.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w10.jpg | unknown | https://media.mehrnews.com/d/2020/11/05/4/3594820.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w11.jpg | unknown | https://media.mehrnews.com/d/2022/03/31/3/4106247.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w12.jpg | unknown | https://media.mehrnews.com/d/2022/03/31/3/4106249.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w18.jpg | unknown | https://media.mehrnews.com/d/2026/12/15/2/6301582.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w19.jpg | unknown | https://cdn.asriran.com/files/fa/news/1404/2/4/2147160_400.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w21.jpg | unknown | https://www.asriran.com/media/9980c7fdZTp3ZWJwfGY6L2ZpbGVzL2ZhL25ld3MvMTQwNC8yLzQvMjE0NzEyOV8yNzUuanBnfGZ1aToyMDQyODk1fGw6ZmF8djoxfHc6MzAw.webp | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w22.jpg | unknown | https://www.livius.org/storage/21000/conversions/thumbnail_choga_zanbil_arch-gallery.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w23.jpg | unknown | https://www.livius.org/storage/21006/conversions/thumbnail_choga_zanbil_gargoil-gallery.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w24.jpg | unknown | https://www.livius.org/storage/21020/conversions/thumbnail_chogha_zanbil_entrance1-gallery.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w25.jpg | unknown | https://www.livius.org/storage/21022/conversions/thumbnail_chogha_zanbil_entrance2-gallery.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w26.jpg | unknown | https://www.livius.org/storage/21034/conversions/thumbnail_chogha_zanbil_postgate1-gallery.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w27.jpg | unknown | https://www.livius.org/storage/21038/conversions/thumbnail_chogha_zanbil_wall_w_drain-gallery.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w30.jpg | unknown | https://media.mehrnews.com/d/2022/03/31/3/4106248.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w31.jpg | unknown | https://media.mehrnews.com/d/2022/03/31/3/4106251.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w32.jpg | unknown | https://media.mehrnews.com/d/2022/03/31/3/4106252.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w35.jpg | unknown | https://jearldmoldenhauer.com/wp-content/gallery/tchogha-zanbil/Zanbil-3.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w36.jpg | unknown | https://jearldmoldenhauer.com/wp-content/gallery/tchogha-zanbil/Zanbil-5.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w37.jpg | unknown | https://jearldmoldenhauer.com/wp-content/gallery/tchogha-zanbil/Zanbil-6.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w38.jpg | unknown | https://jearldmoldenhauer.com/wp-content/gallery/tchogha-zanbil/Zanbil-7.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w39.jpg | unknown | https://jearldmoldenhauer.com/wp-content/gallery/tchogha-zanbil/Zanbil-8.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w40.jpg | unknown | https://jearldmoldenhauer.com/wp-content/gallery/tchogha-zanbil/Zanbil-9.jpg | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w41.jpg | unknown | https://traveldojo.b-cdn.net/wikimedia/1573/1573881.webp | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+| web/w42.jpg | unknown | https://traveldojo.b-cdn.net/wikimedia/1620/1620102.webp | unknown | URL from the worker's notes line that names this file | 2026-12-15 |
+
+87 images (39 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
+
+## Other sources
+| Source | URL | What it gave |
+|---|---|---|
+| Wikipedia, "Chogha Zanbil" | https://en.wikipedia.org/wiki/Chogha_Zanbil | history: date, builder, base 105.2 m, ~53 m / 24.75 m height, inscribed bricks, excavations, 1979 listing |
+| Persian Wikipedia, «چغازنبیل» | https://fa.wikipedia.org/wiki/%DA%86%D8%BA%D8%A7%D8%B2%D9%86%D8%A8%DB%8C%D9%84 | history: builder, about 1250 BC, first Iranian World Heritage site (1979) |
+| UNESCO World Heritage List, Tchogha Zanbil | https://whc.unesco.org/en/list/113 | date of the builder's reign (cited in the map-point/date research) |
+| Commons category Chogha_Zanbil | https://commons.wikimedia.org/wiki/Category:Chogha_Zanbil | the r* reference photos |
+| Plan of the ziggurat (Commons, not saved locally as r43) | https://upload.wikimedia.org/wikipedia/commons/e/e5/Ziggurat_D%C5%ABr_Untash.png | plan; listed in the pass-1 photo list, not used for the geometry |
+| Model of the ziggurat (Commons, not saved locally as r13) | https://upload.wikimedia.org/wikipedia/commons/6/6b/Chogha_Zanbil%2C_Ziggurat_%28model%29.jpg | a model; listed in the pass-1 photo list |
+| Elevation data | none | no elevation data or plan drawing was used; sizes come from the brief and photo proportions |

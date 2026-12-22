@@ -70,7 +70,16 @@ Add `?debug=1` to a scene page to get `window.__view.frame()` (one frame, ms) in
 - `src/places.js`: every place: names in Persian and English, province and county, map pin, age, reference photos.
 - `src/map/`: the projection, province and sea shapes, the islands of the Persian Gulf (`tools/make-map.mjs`), and
   the countries around Iran, loaded when one zooms out (`tools/make-region.mjs`);
-  `tools/check-places.mjs` checks every pin against its province or country.
+  `tools/check-pins.mjs` checks every pin against its province or country.
+- `places/<id>/`: everything about a place that is not code: what it is, the viewpoint, how it is built, reference
+  photo sources, measured facts, changelog, reviews and briefs. The standard: [places/README.md](places/README.md);
+  `tools/check-places.mjs` checks it, `tools/fetch-refs.mjs <id>` downloads a place's reference photos (never committed).
+- `tools/work/`: the scripts and the common brief used to build and review scenes with agent workers.
+
+## Contributing
+
+To add a place or refine one, see [CONTRIBUTING.md](CONTRIBUTING.md): fork, branch, the `places/<id>/` folder
+standard, build and check day and night on desktop and phone, the review, the changelog entry and the pull request.
 - `src/view.js`: the public entry; `LOADERS` lists the built scenes.
 - `src/pages/`, `site/`: the map and the scene pages.
 

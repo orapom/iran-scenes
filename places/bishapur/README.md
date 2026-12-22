@@ -1,0 +1,106 @@
+# «بیشاپور» — Bishapur
+
+- **Persian / English:** «بیشاپور» / Bishapur (city and county «کازرون» / Kazerun, province «فارس» / Fars; as in `src/places.js`)
+- **Province / country:** Fars, Iran
+- **Scene:** `src/scenes/bishapur.js`, parts in `src/scenes/bishapur/`
+- **Live:** https://orapom.github.io/iran-scenes/bishapur/
+- **State:** built (era `today`); refined part by part: landscape, columns and city done (5 passes each), the Temple of
+  Anahita in progress (pass 2), the palace quarter and the `complete` era not started.
+
+## What it is
+The ruined Sasanian city of Bishapur, about 15 km west of Kazerun, at the mouth of the Tang-e Chogan gorge on the
+Shapur river. It was founded by the Sasanian king Shapur I in the 3rd century AD (about 266) after his victories over
+Rome, laid out on a grid of streets, and is part of the UNESCO World Heritage property "Sassanid Archaeological
+Landscape of Fars Region". The scene shows the two votive columns at the crossing of the main streets, the excavated
+rubble rooms round them, the palace quarter with the Temple of Anahita half a kilometre away, and the gorge between
+its two folded limestone mountains.
+
+بیشاپور شهر ویران‌شدهٔ دورهٔ ساسانی در حدود ۱۵ کیلومتری غرب کازرون است، در دهانهٔ تنگ چوگان و کنار رود شاپور.
+این شهر را شاپور یکم ساسانی در سدهٔ ۳ میلادی (حدود سال ۲۶۶) پس از پیروزی‌هایش بر روم بنیاد نهاد و با خیابان‌های
+شطرنجی ساخت؛ بیشاپور بخشی از پروندهٔ جهانی «منظر باستان‌شناختی ساسانی منطقهٔ فارس» در یونسکو است. صحنه دو ستون
+یادمانی سر چهارراه خیابان‌های اصلی، اتاق‌های لاشه‌سنگی کاوش‌شده پیرامون آن‌ها، بخش کاخ‌ها با معبد آناهیتا در نیم
+کیلومتری، و تنگه میان دو کوه آهکی چین‌خورده را نشان می‌دهد.
+
+## The viewpoint and why
+The camera stands on a ruin mound 20 m west of the two columns (bearing 277° from them), eye 4.0 m over the columns'
+ground, looking ENE (heading 81°, pitch +2.5°, horizontal field of view 63°). This is the view most photos share; it
+was fitted on reference photo `b010` (see SOURCES.md) by laying the elevation data's skyline over it, so the gorge's V,
+the SE mountain's prow and both ridges line up. The columns sit right of centre, the palace quarter ~500 m out (Temple
+of Anahita, cruciform hall, the mosaic court's shed roof, north rampart), and Tang-e Chogan left of centre. The camera
+was moved from 15 to 20 m once the columns were measured at ~8.6 m, so they do not fill the frame. On a phone
+(portrait) the view turns to heading 92° and rises slightly, so the columns, the prow and the sun stay in frame.
+
+## How it is built
+| Part | File(s) | How |
+|---|---|---|
+| scene, lights, camera | `src/scenes/bishapur.js` | builds the parts in order, one shadow-casting sun drawn once (4096 map round the columns), fog, day/night colour blend, wind and the phone turn; `?debug=1` exposes `window.__bsp` (build timings, triangle count) |
+| site frame and ground height | `src/scenes/bishapur/site.js`, `dem.js` | origin between the columns, metres; `groundY()` from a 60 m elevation grid (171 × 171, bilinear), the NE mountain reshaped (gorge end lifted 46 m), tilted rock beds, the city field, ruin mounds, the river cut, the temple pit |
+| excavations | `src/scenes/bishapur/dig.js` | the street polygon and seven room blocks dug ~1.4 m below the field round the columns |
+| terrain, river, plants | `src/scenes/bishapur/landscape.js` | nested terrain rings (1.5 m near grid, two 5 m crag grids, 10 m mid ring, 40 m far ring) with one terrain shader (field, paths, buff limestone beds, ledges, gullies, shrub dots); river ribbon; instanced grass, weeds, flowers, stones, konar, almond, plane, willow, tamarisk and orchard trees |
+| textures | `src/scenes/bishapur/tex.js`, `city-tex.js` | limestone, ground, noise and leaf textures, and the rubble-masonry texture, all drawn in code |
+| stone material | `src/scenes/bishapur/mats.js` | triplanar stone material with a warm ground-bounce term |
+| votive columns | `src/scenes/bishapur/columns.js` | platform, stepped bases of separate weathered blocks, six displaced lathe drums per shaft, broken chunks, grass at the foot |
+| carved stone | `src/scenes/bishapur/sculta/` (`gen-cols.mjs`, `cols.sculta`, `gen-temple.mjs`, `temple.sculta`, `convert.mjs`, `load.js`, `mesh.js`, `temple-mesh.js`) | capitals, attic bases, the temple's door frames and bull capital modelled with a headless CSG modeller, baked AO, packed into JS modules |
+| city ruins | `src/scenes/bishapur/city.js` | near walls stone by stone (mortar core, face stones, broken tops, talus) in three detail levels; far ruin field on the 35°-turned street grid; the vault; the north rampart with half-round towers |
+| Temple of Anahita | `src/scenes/bishapur/temple.js` and one file per part in `temple/`: `plan.js` (measures, both states), `geom.js` (block layer), `court-walls.js`, `corridor.js` (vaulted ring), `outer-walls.js`, `wall-tops.js`, `floor.js` (and the complete state's pool), `stair.js`, `carved.js` (sculta door frames, capitals, stumps), `outside.js`, `plants.js` | the sunken court laid course by course, the SW gable (broken today, whole in the complete state), four doors into the vaulted corridor ring, the stair, wall tops, paths and plants; walkable |
+| palace quarter | `src/scenes/bishapur/palace.js` | still blocking: the cruciform hall, ambulatory walls, the mosaic court's shed roof, Valerian's palace, the museum |
+
+## Day and night
+Day: a spring-morning sun (bearing ~102°, ~17.5° up) over the SE mountain, side- and back-lighting the columns.
+Night: the moon at the same spot with cold light from the same side, no floodlights on the ruins, and ~110 warm village
+lights (along the road E and SE, N of the river, at the museum). No reference photo of the ruins at night was found
+(the nearest is one at dusk), so the night is not from photos.
+
+## Eras
+`today` and `complete` (`?era=complete`, ~270, the reign of Shapur I). So far only the Temple of Anahita changes
+between them: whole walls and gables with intact double-bull capitals and a flooded court (evidence in SOURCES.md,
+reasoning in NOTES.md). The columns, city and palace stay as today in both states until their own passes.
+
+## Known gaps
+- Landscape: the NE rock still soft and in full shade (needs real overhang geometry); the SE mountain too pale and even,
+  its bands regular in places; gullies evenly spaced; the middle field a flat olive-khaki plane.
+- Columns: the S capital's broken top too flat and tall close up; step and platform faces softly mottled instead of
+  sharp spalls; the lower step read 2.75 × 0.55 m in the last pass against 2.6 × 0.5 m in the code.
+- City: walls round the street too low and set back (`b041` shows 2-3 m walls at the street edge); the vault's end wall
+  too neat; the street floor too even.
+- Temple of Anahita (pass 4): terrain cut round the stair coarse, rubble neck boxy, blocks too regular; wall tops not walkable.
+- Palace quarter still blocking masses (its ambulatory wall floats over the temple pit); era `complete` only for the temple.
+- Night: the columns are lost against the mountain, especially on the phone (outside review, medium confidence).
+- Frame time well over the 6 ms budget (below).
+
+## Frame time
+Measured headless at 2560×1600 on the work machine (not the M3 Pro of the budget), often under load from other
+processes:
+- Blocking (20 Dec): day 4.6-5.2 ms, night 4.8 ms, start-up ~760 ms.
+- Lowest after the landscape was detailed (landscape pass 2, 20 Dec): day 7.83 ms, night 8.42 ms, phone 6.6 ms,
+  start-up 1.17 s.
+- Latest (anahita-temple pass 2, 22 Dec, load average 5-10): day 15.0 ms, night 14.8 ms, phone 8.4 ms, start-up
+  1.74-1.78 s. The landscape (terrain shader, grass) is most of the cost; the temple ~0.2 ms.
+A measurement on a quiet machine is still needed.
+
+## History of the place
+Bishapur was founded in AD 266 on the orders of Shapur I (r. 241-272), the second Sasanian king, to mark his victories
+over Rome, including the capture of the emperor Valerian after the battle of Edessa
+([Wikipedia: Bishapur](https://en.wikipedia.org/wiki/Bishapur)). The city was laid out on a rectangular grid of
+streets, with two main streets crossing near the centre and ending at gates; tradition holds that Roman prisoners
+helped build it ([Wikipedia](https://en.wikipedia.org/wiki/Bishapur)). The two votive columns at the crossing carry
+the foundation inscription in Parthian and Middle Persian, dated to AD 266
+([Iran Gazetteer: Bishapur](https://irangazetteer.humspace.ucla.edu/catalogue/bishapur-%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1/)).
+The palace quarter holds a cruciform hall of about 781 m², an iwan with mosaic floors, and the sunken, mortarless
+stone court usually called the Temple of Anahita
+([Temple of Anahita, Bishapur](https://en.wikipedia.org/wiki/Temple_of_Anahita,_Bishapur);
+[Livius: Bishapur palace](https://www.livius.org/articles/place/bishapur/bishapur-palace/)); a building some 150 m
+from the hall is known as Valerian's palace ([Wikipedia: Valerian Palace](https://en.wikipedia.org/wiki/Valerian_Palace)).
+In the gorge of Tang-e Chogan beside the city, Sasanian kings carved rock reliefs of triumph and investiture.
+The city fell to the Arab conquest in the 7th century, declined in the 8th-9th centuries as people moved to Kazerun,
+was partly revived under the Buyids, and was razed around 1101
+([Wikipedia](https://en.wikipedia.org/wiki/Bishapur); [Persian Wikipedia: بیشاپور](https://fa.wikipedia.org/wiki/%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1)).
+Excavations began in 1935 and resumed in the late 1960s; only a small part of the city has been uncovered
+([Wikipedia](https://en.wikipedia.org/wiki/Bishapur)). It was listed as a national monument in 1931 and inscribed by
+UNESCO in 2018 within the [Sassanid Archaeological Landscape of Fars Region](https://whc.unesco.org/en/list/1568).
+Photos: [Commons category Bishapur](https://commons.wikimedia.org/wiki/Category:Bishapur).
+
+## Files here
+- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs bishapur`).
+- `NOTES.md`: measured facts and proportions with their sources.
+- `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

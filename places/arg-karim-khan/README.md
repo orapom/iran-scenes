@@ -1,0 +1,100 @@
+# «ارگ کریم‌خان» — Arg of Karim Khan
+
+- **Persian / English:** «ارگ کریم‌خان» / Arg of Karim Khan (as in `src/places.js`)
+- **Province / country:** Fars (فارس), Shiraz, Iran
+- **Scene:** `src/scenes/arg-karim-khan.js`, parts in `src/scenes/arg-karim-khan/`
+- **Live:** https://orapom.github.io/iran-scenes/arg-karim-khan/
+- **State:** built
+
+## What it is
+The Arg of Karim Khan is the brick citadel that Karim Khan Zand built in 1766–1767 in Shiraz, the Zand capital, as his
+fortified residence and the seat of his rule. Four high walls joined by four round corner towers enclose a courtyard
+garden with a long water channel, citrus plots, columned iwans and a private bathhouse. The southeast tower leans, and
+that tower is the best-known image of the fort. It is now a museum and one of the landmarks of Shiraz.
+
+ارگ کریم‌خان دژ آجری‌ای است که کریم‌خان زند در سال‌های ۱۷۶۶ تا ۱۷۶۷ میلادی در شیراز، پایتخت زندیان، به‌عنوان
+اقامتگاه و مقر فرمانروایی خود ساخت. چهار دیوار بلند با چهار برج گرد در گوشه‌ها حیاطی را در بر می‌گیرند که باغی با
+جوی آب بلند، باغچه‌های نارنج، ایوان‌های ستون‌دار و حمامی خصوصی دارد. برج جنوب‌شرقی کج شده و شناخته‌شده‌ترین نمای ارگ
+است. ارگ امروز موزه است و از نمادهای شهر شیراز به شمار می‌آید.
+
+## The viewpoint and why
+The default view (`street`) stands on the plaza southeast of the fort and looks at the leaning southeast tower and the
+walls on either side of it. This is the view most photos of the fort show, and the lean is what the place is known for.
+The camera eye is 3.15 m high. The pass-1 brief and the review (`reviews/2026-12-21-astra-review.md`) asked for about
+1.7 m so the lean reads better. That change was made in pass 1, but pass 1 was not kept. On a narrow (phone) screen
+the camera turns to look at the tower.
+
+Other views, set with `?view=`: `gate` (the entrance façade and the tile panel), `garden` (the courtyard along the
+channel), `footing` (the exposed foundation pit at the foot of the leaning tower), `aerial`, and the interiors `rooms`
+(a west residential suite), `bath` (the octagonal changing room) and `warm` (the four-column hot room). The scene also
+supports walking and flying (`explore`). The photo sources behind these views are listed in
+`src/scenes/arg-karim-khan/README.md` (Commons Category:Karim_Khan_Citadel, a street photo of the settled tower,
+drone and aerial views, plans). No reference photos have been saved in `refs/` yet (see `SOURCES.md`).
+
+## How it is built
+Axes: metres, +x north along the entrance face, +z east (scene file); Sculta uses +x north, +y west, Z up.
+
+| Part | File(s) | How |
+|---|---|---|
+| scene, views, lights, night | `src/scenes/arg-karim-khan.js` | Camera views; the plaza as one shape with holes for the sunken bath and the tower footing; a 1400 m paving plane around it; one 4096² shadow map rendered once; day/night colours and light levels. |
+| walls, towers, iwans, roofs, rooms, hammam | `src/scenes/arg-karim-khan/sculta/build.mjs`, `interiors.mjs`, `hammam.mjs`, `roofs.mjs`, `footing.mjs`, `square.mjs`, `water.mjs`, `pack.mjs` → `citadel.sculta`, `model.js` | Geometry written as Sculta source from the published dimensions, then packed into `model.js` for the browser. The southeast tower is tilted 5.1°. Rebuild with `node src/scenes/arg-karim-khan/sculta/build.mjs`. |
+| assembly | `src/scenes/arg-karim-khan/assembly.js` | Unpacks `model.js` and batches the parts by finish; tower brick courses follow the tilt. |
+| brick, stone, plaster, water | `src/scenes/arg-karim-khan/surfaces.js` | Procedural canvas textures and shader changes: brick and ashlar masonry, weathering, limewash, painted bath ceiling, lattice; night floodlights worked out per fragment; water with sky reflection (Fresnel), scrolling ripple normals and the stone bottom near the rims. |
+| courtyard garden | `src/scenes/arg-karim-khan/garden.js`, `courtyard-layout.js` | Channel (3.90 m), basin, side pools, citrus plots and pots, laid out from the courtyard survey; collision discs for walking. |
+| tower footing pit | `src/scenes/arg-karim-khan/footing-layout.js` | The crescent pit, retaining wall, coping and steps at the foot of the southeast tower, traced from overhead and street photos. |
+| tile panel over the gate | `src/scenes/arg-karim-khan/mural.js` | Procedural canvas drawing of the panel (Rostam and the White Div). |
+| interior ornament | `src/scenes/arg-karim-khan/ornament.js` | Canvas textures: orosi sashes, painted plaster, cartouches, flower bouquets, ceilings, rugs, garlands. |
+| scene notes | `src/scenes/arg-karim-khan/README.md` | Dimensions, sources, view and explore parameters. |
+
+## Day and night
+At night the key light turns cold and dim, the sky and hemisphere light drop, the orosi glass glows warm, the water's
+sky reflection darkens, and the walls are lit by floodlights from the ground worked out in the shader (fixed 7.4 m
+spacing, sodium-orange colour). The review found these pools too even and too orange compared with night photos. Pass 1
+reworked them (warm white, varied fixtures, own lights on the gate and tile panel), but that work was not kept.
+
+## Eras
+`today` only (the restored fort as it stands now, with the modern courtyard garden).
+
+## Known gaps
+From the review (`reviews/2026-12-21-astra-review.md`), the 22 Dec changelog entry and the pass-1 report:
+- Tile panel over the gate still looks cartoon-like.
+- The southeast tower's lean is hard to read from the default camera (eye 3.15 m, not ~1.7 m).
+- No city around the fort: the aerial view shows a 1400 m paving plane, and fog washes out the fort from far away.
+- Night lighting is even and one orange colour.
+- Brickwork and stone are too regular; the tower ornament bands read as dark printed bricks rather than relief.
+- Courtyard trees are too large and regular.
+- The scene README gives the fort's east axis as about 142° true. Pass 1 fitted the mapped outline and found 129.6°.
+  That correction was in the discarded pass, so the scene README still says 142°.
+- `/favicon.ico` 404 on every scene (the site template declares no icon; fix belongs in `tools/build.mjs`).
+- No reference photos saved in `refs/` / `SOURCES.md` yet.
+
+## Frame time
+Not measured on an idle machine yet. Recorded so far:
+- Before pass 1 (21 Dec, pass-1 brief): about 9 ms at 2560×1600 on the street and garden views (budget ~6 ms).
+- 22 Dec changelog entry: about 7–9 ms, measured on a loaded machine.
+- Pass 1's readings (4.2–6.5 ms per view, loaded machine) were for the discarded version and do not apply.
+
+## History of the place
+Karim Khan Zand made Shiraz his capital. He had the Arg built in 1766–1767 as his residence and the
+military centre of the dynasty, beside a large square laid out after the example of Isfahan's Naqsh-e Jahan Square
+([Wikipedia](https://en.wikipedia.org/wiki/Arg_of_Karim_Khan)). The fort combines military and residential
+architecture: high brick walls and four round corner towers outside, and inside a garden courtyard, columned halls,
+painted rooms and a private bathhouse for the royal household
+([Encyclopaedia Iranica](https://www.iranicaonline.org/articles/arg-e-karim-khan/);
+[Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان)). After Agha Mohammad Khan Qajar took Shiraz he had many
+Zand buildings pulled down, but the Arg was spared and became the seat of the governors of Fars
+([Wikipedia](https://en.wikipedia.org/wiki/Arg_of_Karim_Khan)). The tile panel over the entrance, showing Rostam
+fighting the White Div, dates from the Qajar period
+([Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان)). From 1310 SH (about 1931) the Arg was used as a
+police prison. In 1350 SH (about 1971) it was handed to the culture and arts department of Fars. It was registered as a
+national monument in 1351 SH (1972), number 918 ([Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان)).
+One of the towers leans, an effect put down to the ground settling
+([Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان)). The fort has since been restored and is run as a
+museum by Iran's cultural heritage organisation
+([Wikipedia](https://en.wikipedia.org/wiki/Arg_of_Karim_Khan);
+[Commons category](https://commons.wikimedia.org/wiki/Category:Karim_Khan_Citadel)).
+
+## Files here
+- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs arg-karim-khan`).
+- `NOTES.md`: measured facts and proportions with their sources.
+- `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

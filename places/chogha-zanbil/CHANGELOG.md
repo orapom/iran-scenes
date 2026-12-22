@@ -1,0 +1,48 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: place folder
+- **Changed:** places/chogha-zanbil/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** the refine round and the `complete` era (see below); fill page URLs, authors and licences for the r* rows
+  in SOURCES.md.
+
+## 2026-12-16: outside review; refine round briefed (no code change)
+- **Changed:** nothing in the scene. An outside review scored the committed state realism 5.5/10, accuracy 6.5/10,
+  with seven findings, one fact and three keep points. A refine round was briefed: check each point against the named
+  photos (CONFIRMED / REJECTED), fix the confirmed ones worst first, keep the keep points, at most 10 ms at 2560×1600.
+- **Reviewed by:** Codex (`reviews/2026-12-16-codex-codex.md`); orchestrator note "not checked against the photos yet"
+  (`briefs/2026-12-16-later.md`); brief in `briefs/2026-12-16-task.md`.
+- **Left:** the refine round has not been carried out; the scene files are unchanged since 1da139c.
+
+## 2026-12-15: 1da139c ragged brick tiers, temple corner and mud core, ruins in the foreground, wall lamps at night (pass 2)
+- **Changed:** after the review of pass 1: stages measured from r27 (tops 6.8 / 12.4 / 17.2 / 20.6 m) standing in
+  ragged stretches; upper temple corner to 26.6 m at top left; gullied mud crest; stairway up stage 2; instanced rubble
+  heaps and half-buried stumps; the low outer wall at the foot; brick shader with original vs repaired patches,
+  per-brick tone, rounded edges, damp feet with salt, putlog holes; one lamp per stage-1 panel with 1/r² falloff;
+  new `ground.js` (cracked clay, grit, runnels, ruts, footpath, clumped tufts, shrubs, pebbles); foreground ruin walls;
+  desktop camera 235 m fov 26, phone 178 m fov 38. Then upper tiers eroded more, brick warmer (`#bb8052`), ground warm
+  tan, smoother shrubs, warm brown night ground. Committed with the loader, `built: true` and the README row (pass 1
+  was never committed on its own). Headless 2560×1600: day 7.3–9.7 ms, night 8.0–9.5 ms.
+- **Reviewed by:** orchestrator review of pass 1 (`reviews/2026-12-16-orchestrator-review-not-accepted-yet-fix-these-log-in.md`;
+  file date 16 Dec, written before pass 2); build log `briefs/2026-12-15-progress-before-refine.md`.
+- **Left:** wall tops too boxy, temple corner steps down too evenly, brick courses only tone at this distance, no glazed
+  bulls or gate guardhouses; over the frame budget.
+
+## 2026-12-15: complete era briefed (not built)
+- **Changed:** nothing in the scene. A brief for a `complete` state about 1250 BC (five stages, about 52 m, temple on
+  top, glazed brick, bulls at the gates, processional way).
+- **Reviewed by:** none (`briefs/2026-12-15-chogha-zanbil-eras-task.md`)
+- **Left:** all of it; the job was never run and the scene has no `eras`.
+
+## 2026-12-15: first build (pass 1, not committed on its own)
+- **Changed:** 32 Commons and 38 other reference photos gathered; `ziggurat.js`, `textures.js`, `shade.js`, `noise.js`
+  and the scene written: paved court, dusty plain, cracked crust, enclosure wall stumps, temple foundations, round altar,
+  16k dry grass tufts in the wind, thorn trees, date palms, shadow-mapped sun, floodlights at night; then the camera moved
+  to the corner view inside the enclosure (f70, r07, f80), its own phone view. The first worker stopped on a network
+  error and was resumed. Headless 2560×1600: day 4.0–4.5 ms, night 5.8 ms, phone 2.5–2.9 ms.
+- **Reviewed by:** orchestrator: not accepted, six points (stages, ruin, brick, ground, phone, night)
+  (`reviews/2026-12-16-orchestrator-review-not-accepted-yet-fix-these-log-in.md`); log `briefs/2026-12-15-progress-pass1.md`.
+- **Left:** a low dome with two tiers, clean box walls, blurry ground with spike artefacts, half-empty phone frame,
+  even floodlight; all taken up in pass 2.

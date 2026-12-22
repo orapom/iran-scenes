@@ -1,0 +1,15 @@
+# saadabad-palace: progress log
+
+Pass 1 (evidence and plan; ground only). Times are the real clock (`date +%H:%M`), 22 Dec 2026.
+
+- 02:31 started: read brief-common, origin/main CLAUDE.md, docs/site.md §8, persepolis-site (PLAN.md, parts.js, fly.js, dem.js), explore.js and the scene/parts contracts; places/saadabad-palace/ made from the template.
+- 02:40 image search: Bing returns unrelated results to scripts; switched to DuckDuckGo images (page URL + image URL per result). Tools in .work/saadabad-palace/: fetch-imgs.mjs (search + download + log row at once), commons.mjs (Commons with author/licence), refs.py (rm/mv/describe/add, keeps refs/ and the logs in step), sheet.py (contact sheets).
+- 02:45 OpenStreetMap: Overpass (main server busy; kumi mirror) bbox 35.806-35.832 N, 51.412-51.438 E, 19,394 elements → .work/saadabad-palace/osm/bbox-all.json. The complex is way 175818336; 23 named palace/museum buildings found.
+- 02:47 elevation: Copernicus GLO-30 DSM tile N35 E051 (30 m) and SRTM 1" (skadi tile) → .work/saadabad-palace/dem/.
+- 02:45 six helpers started in parallel for the evidence (A White Palace + boots + Arash statue; B Green Palace + Ahmad Shahi + «کاخ موزه سعدآباد»; C nine museums; D eight museums + other buildings + official list; E grounds, aerial, night; F literature, plans, measurements). Shared brief: .work/saadabad-palace/AGENT-BRIEF.md.
+- 03:05 satellite mosaic (Esri World Imagery z18, 0.48 m/px, 140 tiles, looked at only, never shipped) → .work/saadabad-palace/sat/; plan overlay with OSM + 10 m contours → .work/saadabad-palace/sheets/plan-*.jpg. White Palace: the stair runs down the ESE side (face normal ~114°), the bronze boots (OSM artwork node) 26 m east of it; a round pool and lawn on the SSW side.
+- 03:15 DEM checks: Copernicus GLO-30 vs SRTM 1" agree within 0-11 m over the complex (mean of 9 points ~3 m); two OSM spot heights near Sarband (1820, 1860) are 25-28 m above both (OSM's values unsourced). Copernicus kept; roofs and single trees taken off by a 90 m grey-scale opening (gen/ground-data.py).
+- 03:25 ground generator src/scenes/saadabad-palace/gen/ground-data.py → dem.js (NEAR 15 m, 111x129, dm; FAR 150 m, 101x111, m) and layout.js (outline, 60 footprints with pads, 70 paths, 12 river ways, 7 pools, 10 points, 12 tree rows).
+- 03:40 scene files: frame.js, height.js, ground-material.js, terrain.js, paths.js, footprints.js, water.js, parts.js, saadabad-palace.js (explore over the whole outline). Built (OUT=dist-saadabad-palace BUILD_EXTRA=saadabad-palace), served on 8245.
+- 02:59 shots: day 5.0 ms, night 6.0 ms, phone 3.4 ms (preview machine, 2560x1600 / phone dpr 2), start-up 1.44-1.6 s; console clean but the usual favicon 404. Part viewer ?part=footprints,paths,water reads as a plan of the complex.
+- 03:23 resumed (single worker, no helpers). 553 refs in 27 folders, every one with a recorded source; 428 more unlogged candidates left by the helpers, each with its page + image URL in a manifest, pooled, looked at and sorted now (duplicates by perceptual hash dropped). From here on every time is the real clock.

@@ -10,6 +10,7 @@ T=$(mktemp -d)/pp; cd $R; git fetch -q origin; git worktree add -q --detach $T o
 trap 'cd $R; git worktree remove --force $T 2>/dev/null; rmdir $L 2>/dev/null' EXIT
 for f in src/scenes/$id.js src/scenes/$id places/$id "$@"; do [ -e $R/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $R/$f $T/$(dirname $f)/; done
 rm -rf $T/places/$id/refs
+grep -rl "$HOME" $T/places/$id $T/src/scenes/$id* 2>/dev/null | while read f; do sed -i "" "s#$HOME#~#g" "$f"; done   # no machine paths in the public repo
 python3 - $T $R $id <<'PY' || exit 1
 import sys,re; T,R,i=sys.argv[1:]
 p=T+'/src/places.js'; s=open(p).read()

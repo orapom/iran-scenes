@@ -1,0 +1,15 @@
+<!-- Codex review, from the work folder (tomb-of-ferdowsi/CODEX.md), file date 2026-12-20 -->
+
+**SCORE — Tomb of Ferdowsi:** realism 5/10, accuracy 4/10.
+
+1. **Missing statue.** The pale slab on the right-hand pond plinth is bare in all four frames. The photos show Ferdowsi seated facing the tomb, with a turban, carved robe folds and an open book across his lap. Restore the full white stone figure at the photographed scale and orientation. **High.** [r050.jpg](places/tomb-of-ferdowsi/refs/r050.jpg), [r312.jpg](places/tomb-of-ferdowsi/refs/r312.jpg)
+2. **Blank terrace wall.** Below the tomb at desktop left, continuous masonry replaces the broad stair, sloped cheek walls and low rectangular openings visible from the pond. Rebuild that terrace profile and align the stair with the façade. **High.** [r033.jpg](places/tomb-of-ferdowsi/refs/r033.jpg)
+3. **Phone framing.** Both portraits cut off most of the tomb and give too much space to sky and paving. The portrait reference retains the entire crown, façade and stairs. Pull the phone camera back and aim left until the tomb and statue both read, with the sun or moon fully visible. **High.** [s143.jpg](places/tomb-of-ferdowsi/refs/txt/ser/s143.jpg)
+4. **Garden depth.** Center-right, evenly spaced trunks expose a flat horizon behind boxy hedges. The poolside view shows overlapping mature crowns, irregular trunks and flowerbeds. Layer trees behind the hedge, vary branching and break up the hedge surface with foliage. **High.** [r050.jpg](places/tomb-of-ferdowsi/refs/r050.jpg), [r094.jpg](places/tomb-of-ferdowsi/refs/r094.jpg)
+5. **Stonework.** The tomb reads as evenly jointed pastel blocks with shallow ornament. The close-ups show pale veined stone, deep inscription surrounds and projecting carved capitals. Reduce block-to-block contrast and model those profiles to cast distinct shadows. **High.** [r203.jpg](places/tomb-of-ferdowsi/refs/r203.jpg), [r096.jpg](places/tomb-of-ferdowsi/refs/r096.jpg)
+6. **Pond details.** The phone foreground has a bulky square corner, and the jet reads as a rigid spike. The references show clipped corners, a short bubbling jet and tight lily clusters. Match the coping profile, add splash ripples and group smaller pads. **High.** [r034.jpg](places/tomb-of-ferdowsi/refs/r034.jpg), [r079.jpg](places/tomb-of-ferdowsi/refs/r079.jpg)
+7. **Lighting and fixture.** The central capped lantern differs from the photographed flared fixture. At night the right-hand pond loses its focal point. Match the fixture silhouette and light the restored statue directionally so its folds and reflection read against dark water. **High.** [r033.jpg](places/tomb-of-ferdowsi/refs/r033.jpg), [s240.jpg](places/tomb-of-ferdowsi/refs/txt/ser/s240.jpg)
+
+**FACTS:** The seated statue, terrace stair and low openings are absent from the shown reconstruction. The prominent poolside lantern has the wrong profile. [r033.jpg](places/tomb-of-ferdowsi/refs/r033.jpg)
+
+**KEEP:** The tomb’s stepped crown, the foreground pond reflections, and the fully visible sun and moon.

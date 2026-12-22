@@ -1,0 +1,369 @@
+# Sources
+
+One row per reference image, written when the image is saved (never afterwards from memory). Unknown → `unknown`.
+The photos themselves live in `refs/` (git-ignored); `node tools/fetch-refs.mjs <id>` downloads them again from the
+image URL column. Elevation data, plans and published reconstructions are listed under "Other sources".
+
+| File | Page URL | Image URL | Author / licence | What it shows | Date found |
+|---|---|---|---|---|---|
+| r01.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r02.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r03.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r04.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r05.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r06.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r07.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r08.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r09.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r10.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r12.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r13.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r14.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r17.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r18.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r19.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r20.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r21.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r22.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r23.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r24.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r25.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r26.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island red soil.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r27.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island coast.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r28.jpg | unknown | unknown | unknown | Wikimedia Commons file «Color mountains in Hormuz island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r29.jpg | unknown | unknown | unknown | Wikimedia Commons file «Mountains of Hormuz Island, Iran.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r30.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r31.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island2.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r32.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island6.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r33.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r34.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island2.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r35.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island3.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r36.jpg | unknown | unknown | unknown | Wikimedia Commons file «Picture 2 - Hormuz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r37.jpg | unknown | unknown | unknown | Wikimedia Commons file «Picture 8 - Hormuz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r38.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz-island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r39.jpg | unknown | unknown | unknown | Wikimedia Commons file «City of Hormuz.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r40.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island, the port.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r41.jpg | unknown | unknown | unknown | Wikimedia Commons file «Harahormoz.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r42.jpg | unknown | unknown | unknown | Wikimedia Commons file «Rock formations on Hormuz island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r43.jpg | unknown | unknown | unknown | Wikimedia Commons file «نمك كوه Salt Mountain - panoramio.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r44.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island beach.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r45.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz sea side.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r46.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island view.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r47.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz .Island 02.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r48.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz .Island 06.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r49.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz .Island 07.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r50.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island 20170411 04.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r51.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island 20170411 07.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r52.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island 20170411 08.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r53.jpg | unknown | unknown | unknown | Wikimedia Commons file «Persian Gulf Near Hormuz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r54.jpg | unknown | unknown | unknown | Wikimedia Commons file «Beach of the Sculpture valley in Hormoz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r55.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz Island , Hormuz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r56.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island 20170411 10.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r57.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island 13970104 14.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r58.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r59.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island5.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| r60.jpg | unknown | unknown | unknown | Wikimedia Commons file «Sunrise in Hormoz Island - panoramio.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheet2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetb0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetb1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetb2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetb3.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetb4.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetc0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetc1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| sheetc2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs2/sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs2/sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs2/sheet2.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs2/sheet3.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs2/sheet4.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs2/sheet5.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs2/x01.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/03/22/BknjJlda9Wg/BknjJlda9Wg_0_0_1000_563_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x02.png | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/10/B1vYAdLhWe/B1vYAdLhWe_0_0_1536_1024_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x03.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/Bkef4QxCnZl/Bkef4QxCnZl_0_0_1000_563_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x04.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/ByzfNXlChbe/ByzfNXlChbe_38_138_796_448_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x05.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/SJGVml02be/SJGVml02be_0_30_1001_563_0_large.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x06.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/SJWGN7lChZg/SJWGN7lChZg_1_0_1000_562_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x07.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Hormuz-Island-Iran-Colorful-Sunset.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x08.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Hormuz-Island-Nature.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x09.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Hormuz-Island-Soil.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x10.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Rainbow-Island-Lake.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x100.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/24%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x101.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/3%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x102.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/4%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map-1.webp | unknown | unknown | 2026-12-15 |
+| refs2/x103.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/5%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x104.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/7%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x105.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/ساحل-سرخ-هرمز-neshan.webp | unknown | unknown | 2026-12-15 |
+| refs2/x11.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Rainbow-Island-Sunset.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x12.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/hormuz-island.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x13.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/rainbow-island-market.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x14.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/rainbow-valley-hormuz-island.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x15.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/red-beach-hormuz-island.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x16.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/red-beach-rainbow-island.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x17.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg5FoGNp4UXaVCp5C3NbUVpXAqA5bYLBnngzGLHSgacUbGXi6kLNWknMiPexnaeSV8NUz9QJfOWt7jcEdouqJDlChV7k9Z3dOleUUFkFd0VFAg5feNLoibr7kjne1Bb4xHjHc3SIuZyJvJd2tXmllEnOYajCZTev1p10xaU6taJ__Ve3MjdzmzN_40hdJM/s1200/Another%20red%20sand%20beach%20on%20the%20Hormuz%20Island,%20Iran%20(1).jpeg | unknown | unknown | 2026-12-15 |
+| refs2/x18.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6nm6b0hpJAOWGz7WQRMti3vwMNSbdFbtEWZJQySXqnE6O56wxbF08nMeyaMlHI9mq1zjdk6XUJP051N2Ay1R0K6tIEd5_2qNxDQAEGezm-9MBC5QnXslcDfkeQpeUC21BEUyjDIua0a4QNSl-KnfWMITUU2-TJNNPJZS-e0-OTZeKPTW3yP3FJhIyrwQ/s1031/hormoz_qeshm_353627054_930533561513998_5332270695154424218_n%20(1).jpeg | unknown | unknown | 2026-12-15 |
+| refs2/x19.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwasv5_sI-ks7APKK67UGYbLfp8eVu4zPvZBvUUfy6zQzrU3GsagRNKF_CSFkuH8SgOSnSPZzUB1qMGPtcgSsgJALvkA-j27QNR5ep7sxLkus8hDOoF5gCn_O7RFXf0Ux0jEqgEKXFSF_spNhkJdmHo2B782lvYp0LC58OK9v6YiFPk8-HxCZQJn4Y6NE/s1350/The%20Red%20Beach%20How%20Geological%20Processes%20Shaped%20This%20Natural%20Wonder.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x20.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-pbx3QW3EkR3zhKrrT9Yzf7q0tAaM3s_BW-O2qiS_O0LE_YibRgADdZ8Urcg9fDT5rY7JSXIsAh_Fgp-rWFsG4YZY_4zprlukTKFcXgZ1gFYju3FgenhWU7OwmG3RCRVja_Z5R8b9pfW0hdGxtbbvWFkeMVHxmqXJ8APVUloFlr3xJaWAuOdA5VsO-bc/s1199/Iron-rich%20minerals%20in%20the%20area%20responsible%20for%20red%20color%20of%20the%20sands..webp | unknown | unknown | 2026-12-15 |
+| refs2/x21.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhHhFFiSRFCpEeX7TQdDahK_OgoXhymFg-TpBsOr_120izoAUdvcuyqUQWjNUcRmQG5E48ExdZ6lsxauMF9_z9ZhzxS4EsBRhhjpnWbP38RXFjdFDRPyxxuX-lxsQ6SGcKbNY7O2eDdI_EcsJO763Z0MrPaOEe1Pjd20FmBD4il_soDBW3usdwxUgT4nIU/s1200/qeshm.webp | unknown | unknown | 2026-12-15 |
+| refs2/x22.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi09LIdGaEtAXcdMZCCxD1IQjFl6sJzvnrnMAxBxqUXfkfYfzrmHVV8sP0NCh2j4Xm9uvdeujGWkw2gSTzJfg7sHxeCfq052ZY7CWk0CI5ZrqeWcr6maY4tBRcRhTTWOYpdVBjzojbZLcdwalixHRMlmhwLA32ygjwIbL66yFO0dH3iclJiQGhL7X5pdKw/s1600/The%20Red%20Beach-%20How%20Geological%20Processes%20Shaped%20This%20Natural%20Wonderv%20(1).webp | unknown | unknown | 2026-12-15 |
+| refs2/x23.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjSyCKShrNsYT2gjJRvgSFZtia_7GFCtuET0vcqQ25KTfRCb2iSMKTmgJOsiv59xX2vqIqLw4BUVbdp8jKwxx31QQddc4kI8vpAJtZBt9IegdFPZPKjSOLuB1WkORHl6V13G3YPCpWkavRaTpIoUuPN0RmI5Auoj6B9Y_JcOtg0gXwr8NzupggVQ7XRfGA/s1200/The%20Red%20Beach-%20How%20Geological%20Processes%20Shaped%20This%20Natural%20Wonder.webp | unknown | unknown | 2026-12-15 |
+| refs2/x24.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-001.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x25.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-1-1.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x26.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-4.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x27.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-7.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x28.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/12/Hormuz-Island-2.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x29.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/12/Hormuz-Island-3.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x30.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/12/Hormuz-Island-4.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x32.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2019/06/Hormuz-Island-Iran.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x33.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2025/12/Discover-Hormuz-Island.jpg | unknown | unknown | 2026-12-15 |
+| refs2/x34.jpg | unknown | https://itto.org/iran/image-bin/colorful-shores-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x35.jpg | unknown | https://itto.org/iran/image-bin/colorful-shores-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x36.jpg | unknown | https://itto.org/iran/image-bin/darreye-sokout-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x37.jpg | unknown | https://itto.org/iran/image-bin/gheshm-island-hormozgan.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x38.jpg | unknown | https://itto.org/iran/image-bin/hormouz-red-beach-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x39.jpg | unknown | https://itto.org/iran/image-bin/hormouz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x40.jpg | unknown | https://itto.org/iran/image-bin/hormoz-island-rainbow-valley.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x41.jpg | unknown | https://itto.org/iran/image-bin/hormoz-island-south-of-iran.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x42.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach-2019.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x43.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach-2021.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x44.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x45.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x46.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-silver-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x47.jpg | unknown | https://itto.org/iran/image-bin/hormuz-island-rainbow-valley.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x48.jpg | unknown | https://itto.org/iran/image-bin/hormuz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x49.jpg | unknown | https://itto.org/iran/image-bin/hormuz-red-silver-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x50.jpg | unknown | https://itto.org/iran/image-bin/hurmuz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x51.jpg | unknown | https://itto.org/iran/image-bin/hurmuz-red-silver-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x52.jpg | unknown | https://itto.org/iran/image-bin/portuguese-castle-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x53.jpg | unknown | https://itto.org/iran/image-bin/rainbow-mountain-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x54.jpg | unknown | https://itto.org/iran/image-bin/rainbow-mountains-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x55.jpg | unknown | https://itto.org/iran/image-bin/rainbow-mountains-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x56.jpg | unknown | https://itto.org/iran/image-bin/rainbow-soil-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x57.jpg | unknown | https://itto.org/iran/image-bin/rainbow-valley-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x58.jpg | unknown | https://itto.org/iran/image-bin/rainbow-valley-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x59.jpg | unknown | https://itto.org/iran/image-bin/red-beach-hormuz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x60.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2018.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x61.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x62.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2021.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x63.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2022.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x64.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x65.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-island-2019.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x66.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-island-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x67.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x68.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-persian-gulf.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x69.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x70.jpg | unknown | https://itto.org/iran/image-bin/sahel-sorkh-hormoz-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x71.jpg | unknown | https://itto.org/iran/image-bin/sahel-sorkh-hormoz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x72.jpg | unknown | https://itto.org/iran/image-bin/silver-and-red-beach-of-hormuz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x73.jpg | unknown | https://itto.org/iran/image-bin/valley-of-the-statues-in-hormuz-island-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x75.jpg | unknown | https://www.itto.org/iran/image-bin/hormoz-red-beach-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs2/x76.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%A7%D9%84%D9%87%D9%87-%D9%86%D9%85%DA%A9-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x77.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87-%D8%B3%D8%A7%D8%AD%D9%84%DB%8C-%D8%AC%D8%B2%DB%8C%D8%B1%D9%87-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x78.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%AC%D8%A7%D8%AF%D9%87-%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x79.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%AC%D9%86%DA%AF%D9%84-%D8%AD%D8%B1%D8%A7-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x80.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%AF%D8%B1%D9%87-%D8%B1%D9%86%DA%AF%DB%8C%D9%86-%DA%A9%D9%85%D8%A7%D9%86-Instagram.webp | unknown | unknown | 2026-12-15 |
+| refs2/x81.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x82.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B210-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x83.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B214-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x84.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B216-Google-map-1.webp | unknown | unknown | 2026-12-15 |
+| refs2/x85.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B222-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x86.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B26-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x87.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B27-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x88.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D9%86%DA%AF-%D9%85%D8%B1%D8%BA%D8%A7%D9%86-Balad.webp | unknown | unknown | 2026-12-15 |
+| refs2/x89.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D9%86%D9%82%D8%B1%D9%87-%D8%A7%DB%8C-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x90.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D9%82%D9%84%D8%B9%D9%87-%D9%BE%D8%B1%D8%AA%D8%BA%D8%A7%D9%84%DB%8C_%D9%87%D8%A7-Wikipedia.webp | unknown | unknown | 2026-12-15 |
+| refs2/x91.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/12%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x92.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/16%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x93.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/18%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x94.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/2%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87-%D8%B3%D8%A7%D8%AD%D9%84%DB%8C-%D8%AC%D8%B2%DB%8C%D8%B1%D9%87-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x95.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/2%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x96.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/20%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x97.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/21%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x98.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/22%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs2/x99.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/23%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/dl/n01.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n02.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n03.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n04.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n05.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n06.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n07.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n08.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n09.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n10.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n12.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n13.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n14.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n17.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n18.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n19.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n20.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n21.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n22.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n27.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n28.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n31.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n34.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n40.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n43.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/n47.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/sheet0.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs3/dl/sheet1.jpg | unknown | unknown | unknown | contact sheet or comparison made by the worker from the photos in this folder | 2026-12-15 |
+| refs3/dl/xs0.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/xs1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/xs2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/xs3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/dl/xs4.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n01.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n02.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n03.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n04.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n05.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n06.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n07.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n08.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n09.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n10.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n11.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n12.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n13.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n14.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n15.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n17.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n18.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n19.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n20.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n21.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n22.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n27.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n28.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n31.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n34.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n40.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n43.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/n47.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/r16.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| refs3/r45.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormoz sea side.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| refs3/r54.jpg | unknown | unknown | unknown | Wikimedia Commons file «Beach of the Sculpture valley in Hormoz Island.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| refs3/r59.jpg | unknown | unknown | unknown | Wikimedia Commons file «Hormuz Island5.jpg» (from the worker's index; page URL not recorded) | 2026-12-15 |
+| refs3/x01.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/03/22/BknjJlda9Wg/BknjJlda9Wg_0_0_1000_563_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x02.png | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/10/B1vYAdLhWe/B1vYAdLhWe_0_0_1536_1024_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x03.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/Bkef4QxCnZl/Bkef4QxCnZl_0_0_1000_563_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x04.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/ByzfNXlChbe/ByzfNXlChbe_38_138_796_448_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x05.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/SJGVml02be/SJGVml02be_0_30_1001_563_0_large.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x06.jpg | unknown | https://ynet-pic1.yit.co.il/picserver6/crop_images/2026/04/16/SJWGN7lChZg/SJWGN7lChZg_1_0_1000_562_0_x-large.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x07.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Hormuz-Island-Iran-Colorful-Sunset.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x08.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Hormuz-Island-Nature.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x09.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Hormuz-Island-Soil.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x10.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Rainbow-Island-Lake.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x100.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/24%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x101.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/3%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x102.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/4%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map-1.webp | unknown | unknown | 2026-12-15 |
+| refs3/x103.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/5%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x104.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/7%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x105.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/ساحل-سرخ-هرمز-neshan.webp | unknown | unknown | 2026-12-15 |
+| refs3/x11.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/Rainbow-Island-Sunset.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x12.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/hormuz-island.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x13.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/rainbow-island-market.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x14.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/rainbow-valley-hormuz-island.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x15.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/red-beach-hormuz-island.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x16.jpg | unknown | https://www.globotreks.com/wp-content/uploads/2022/10/red-beach-rainbow-island.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x17.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg5FoGNp4UXaVCp5C3NbUVpXAqA5bYLBnngzGLHSgacUbGXi6kLNWknMiPexnaeSV8NUz9QJfOWt7jcEdouqJDlChV7k9Z3dOleUUFkFd0VFAg5feNLoibr7kjne1Bb4xHjHc3SIuZyJvJd2tXmllEnOYajCZTev1p10xaU6taJ__Ve3MjdzmzN_40hdJM/s1200/Another%20red%20sand%20beach%20on%20the%20Hormuz%20Island,%20Iran%20(1).jpeg | unknown | unknown | 2026-12-15 |
+| refs3/x18.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg6nm6b0hpJAOWGz7WQRMti3vwMNSbdFbtEWZJQySXqnE6O56wxbF08nMeyaMlHI9mq1zjdk6XUJP051N2Ay1R0K6tIEd5_2qNxDQAEGezm-9MBC5QnXslcDfkeQpeUC21BEUyjDIua0a4QNSl-KnfWMITUU2-TJNNPJZS-e0-OTZeKPTW3yP3FJhIyrwQ/s1031/hormoz_qeshm_353627054_930533561513998_5332270695154424218_n%20(1).jpeg | unknown | unknown | 2026-12-15 |
+| refs3/x19.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwasv5_sI-ks7APKK67UGYbLfp8eVu4zPvZBvUUfy6zQzrU3GsagRNKF_CSFkuH8SgOSnSPZzUB1qMGPtcgSsgJALvkA-j27QNR5ep7sxLkus8hDOoF5gCn_O7RFXf0Ux0jEqgEKXFSF_spNhkJdmHo2B782lvYp0LC58OK9v6YiFPk8-HxCZQJn4Y6NE/s1350/The%20Red%20Beach%20How%20Geological%20Processes%20Shaped%20This%20Natural%20Wonder.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x20.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh-pbx3QW3EkR3zhKrrT9Yzf7q0tAaM3s_BW-O2qiS_O0LE_YibRgADdZ8Urcg9fDT5rY7JSXIsAh_Fgp-rWFsG4YZY_4zprlukTKFcXgZ1gFYju3FgenhWU7OwmG3RCRVja_Z5R8b9pfW0hdGxtbbvWFkeMVHxmqXJ8APVUloFlr3xJaWAuOdA5VsO-bc/s1199/Iron-rich%20minerals%20in%20the%20area%20responsible%20for%20red%20color%20of%20the%20sands..webp | unknown | unknown | 2026-12-15 |
+| refs3/x21.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhHhFFiSRFCpEeX7TQdDahK_OgoXhymFg-TpBsOr_120izoAUdvcuyqUQWjNUcRmQG5E48ExdZ6lsxauMF9_z9ZhzxS4EsBRhhjpnWbP38RXFjdFDRPyxxuX-lxsQ6SGcKbNY7O2eDdI_EcsJO763Z0MrPaOEe1Pjd20FmBD4il_soDBW3usdwxUgT4nIU/s1200/qeshm.webp | unknown | unknown | 2026-12-15 |
+| refs3/x22.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEi09LIdGaEtAXcdMZCCxD1IQjFl6sJzvnrnMAxBxqUXfkfYfzrmHVV8sP0NCh2j4Xm9uvdeujGWkw2gSTzJfg7sHxeCfq052ZY7CWk0CI5ZrqeWcr6maY4tBRcRhTTWOYpdVBjzojbZLcdwalixHRMlmhwLA32ygjwIbL66yFO0dH3iclJiQGhL7X5pdKw/s1600/The%20Red%20Beach-%20How%20Geological%20Processes%20Shaped%20This%20Natural%20Wonderv%20(1).webp | unknown | unknown | 2026-12-15 |
+| refs3/x23.jpg | unknown | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjSyCKShrNsYT2gjJRvgSFZtia_7GFCtuET0vcqQ25KTfRCb2iSMKTmgJOsiv59xX2vqIqLw4BUVbdp8jKwxx31QQddc4kI8vpAJtZBt9IegdFPZPKjSOLuB1WkORHl6V13G3YPCpWkavRaTpIoUuPN0RmI5Auoj6B9Y_JcOtg0gXwr8NzupggVQ7XRfGA/s1200/The%20Red%20Beach-%20How%20Geological%20Processes%20Shaped%20This%20Natural%20Wonder.webp | unknown | unknown | 2026-12-15 |
+| refs3/x24.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-001.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x25.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-1-1.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x26.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-4.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x27.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/01/Hormuz-Island-–-The-Rainbow-Island-in-the-South-of-Iran-7.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x28.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/12/Hormuz-Island-2.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x29.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/12/Hormuz-Island-3.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x30.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2023/12/Hormuz-Island-4.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x32.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2019/06/Hormuz-Island-Iran.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x33.jpg | unknown | https://surfiran.com/mag/wp-content/uploads/2025/12/Discover-Hormuz-Island.jpg | unknown | unknown | 2026-12-15 |
+| refs3/x34.jpg | unknown | https://itto.org/iran/image-bin/colorful-shores-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x35.jpg | unknown | https://itto.org/iran/image-bin/colorful-shores-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x36.jpg | unknown | https://itto.org/iran/image-bin/darreye-sokout-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x37.jpg | unknown | https://itto.org/iran/image-bin/gheshm-island-hormozgan.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x38.jpg | unknown | https://itto.org/iran/image-bin/hormouz-red-beach-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x39.jpg | unknown | https://itto.org/iran/image-bin/hormouz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x40.jpg | unknown | https://itto.org/iran/image-bin/hormoz-island-rainbow-valley.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x41.jpg | unknown | https://itto.org/iran/image-bin/hormoz-island-south-of-iran.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x42.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach-2019.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x43.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach-2021.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x44.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x45.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x46.jpg | unknown | https://itto.org/iran/image-bin/hormoz-red-silver-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x47.jpg | unknown | https://itto.org/iran/image-bin/hormuz-island-rainbow-valley.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x48.jpg | unknown | https://itto.org/iran/image-bin/hormuz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x49.jpg | unknown | https://itto.org/iran/image-bin/hormuz-red-silver-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x50.jpg | unknown | https://itto.org/iran/image-bin/hurmuz-red-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x51.jpg | unknown | https://itto.org/iran/image-bin/hurmuz-red-silver-beach.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x52.jpg | unknown | https://itto.org/iran/image-bin/portuguese-castle-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x53.jpg | unknown | https://itto.org/iran/image-bin/rainbow-mountain-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x54.jpg | unknown | https://itto.org/iran/image-bin/rainbow-mountains-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x55.jpg | unknown | https://itto.org/iran/image-bin/rainbow-mountains-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x56.jpg | unknown | https://itto.org/iran/image-bin/rainbow-soil-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x57.jpg | unknown | https://itto.org/iran/image-bin/rainbow-valley-hormoz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x58.jpg | unknown | https://itto.org/iran/image-bin/rainbow-valley-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x59.jpg | unknown | https://itto.org/iran/image-bin/red-beach-hormuz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x60.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2018.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x61.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x62.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2021.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x63.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2022.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x64.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x65.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-island-2019.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x66.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-island-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x67.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-island.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x68.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz-persian-gulf.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x69.jpg | unknown | https://itto.org/iran/image-bin/red-beach-of-hormuz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x70.jpg | unknown | https://itto.org/iran/image-bin/sahel-sorkh-hormoz-2020.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x71.jpg | unknown | https://itto.org/iran/image-bin/sahel-sorkh-hormoz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x72.jpg | unknown | https://itto.org/iran/image-bin/silver-and-red-beach-of-hormuz.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x73.jpg | unknown | https://itto.org/iran/image-bin/valley-of-the-statues-in-hormuz-island-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x75.jpg | unknown | https://www.itto.org/iran/image-bin/hormoz-red-beach-2024.jpg?fillit=1100x700 | unknown | unknown | 2026-12-15 |
+| refs3/x76.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%A7%D9%84%D9%87%D9%87-%D9%86%D9%85%DA%A9-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x77.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87-%D8%B3%D8%A7%D8%AD%D9%84%DB%8C-%D8%AC%D8%B2%DB%8C%D8%B1%D9%87-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x78.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%AC%D8%A7%D8%AF%D9%87-%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x79.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%AC%D9%86%DA%AF%D9%84-%D8%AD%D8%B1%D8%A7-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x80.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%AF%D8%B1%D9%87-%D8%B1%D9%86%DA%AF%DB%8C%D9%86-%DA%A9%D9%85%D8%A7%D9%86-Instagram.webp | unknown | unknown | 2026-12-15 |
+| refs3/x81.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x82.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B210-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x83.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B214-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x84.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B216-Google-map-1.webp | unknown | unknown | 2026-12-15 |
+| refs3/x85.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B222-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x86.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B26-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x87.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B27-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x88.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D9%86%DA%AF-%D9%85%D8%B1%D8%BA%D8%A7%D9%86-Balad.webp | unknown | unknown | 2026-12-15 |
+| refs3/x89.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D8%B3%D8%A7%D8%AD%D9%84-%D9%86%D9%82%D8%B1%D9%87-%D8%A7%DB%8C-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x90.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/%D9%82%D9%84%D8%B9%D9%87-%D9%BE%D8%B1%D8%AA%D8%BA%D8%A7%D9%84%DB%8C_%D9%87%D8%A7-Wikipedia.webp | unknown | unknown | 2026-12-15 |
+| refs3/x91.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/12%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x92.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/16%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x93.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/18%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x94.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/2%D8%A8%D8%A7%D8%B2%D8%A7%D8%B1%DA%86%D9%87-%D8%B3%D8%A7%D8%AD%D9%84%DB%8C-%D8%AC%D8%B2%DB%8C%D8%B1%D9%87-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x95.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/2%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x96.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/20%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x97.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/21%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x98.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/22%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+| refs3/x99.jpg | unknown | https://cdn.alibaba.ir/ostorage/alibaba-mag/wp-content/uploads/2025/01/23%D8%B3%D8%A7%D8%AD%D9%84-%D8%B3%D8%B1%D8%AE-%D9%87%D8%B1%D9%85%D8%B2-Google-map.webp | unknown | unknown | 2026-12-15 |
+
+352 images (206 with a recorded URL), copied from the work folder on 2026-12-21; "date found" is the file date of the saved copy.
+
+## Other sources
+| Source | URL | What it gave |
+|---|---|---|
+| Wikipedia, «Hormuz Island» | https://en.wikipedia.org/wiki/Hormuz_Island | History, area, population, ochre, salt diapir (README history) |
+| Persian Wikipedia, «جزیره هرمز» | https://fa.wikipedia.org/wiki/جزیره_هرمز | Portuguese fort, the 1622 siege, «گلک» (README history) |
+| Wikimedia Commons category «Hormuz Island» | https://commons.wikimedia.org/wiki/Category:Hormuz_Island | The pass 1 reference photos (r-files) |

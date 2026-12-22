@@ -1,0 +1,122 @@
+# «تخت جمشید، همهٔ محوطه» — Persepolis, the whole site
+
+- **Persian / English:** «تخت جمشید، همهٔ محوطه» / Persepolis, the whole site (as in `src/places.js`)
+- **Province / country:** Fars (فارس), Marvdasht county, Iran
+- **Scene:** `src/scenes/persepolis-site.js`, parts in `src/scenes/persepolis-site/`
+- **Live:** https://orapom.github.io/iran-scenes/persepolis-site/
+- **State:** built (west front, Great Stairway, Gate of All Nations, Apadana, ground); more parts planned
+
+## What it is
+Persepolis, the ceremonial capital of the Achaemenid kings, on its stone terrace at the foot of Kuh-e Rahmat in the
+plain of Marvdasht. This scene is the one in the project that is not a single fixed frame: it is a true-scale 3D model
+of the whole terrace, built part by part at the real positions, that can be walked through and flown over. Built so
+far: the terrace's west front, the Great Stairway, the Gate of All Nations, the Apadana with its relief stairways and
+standing columns, and the plain and mountain around them, in two eras (today's ruin and as built).
+
+تخت جمشید، پایتخت آیینی شاهان هخامنشی، بر صفهٔ سنگی خود در دامنهٔ کوه رحمت و در دشت مرودشت است. این صحنه برخلاف
+صحنه‌های دیگر یک نمای ثابت نیست: مدلی سه‌بعدی به اندازهٔ واقعی از همهٔ صفه است که بخش به بخش و در جای درست خود ساخته
+می‌شود و می‌توان در آن راه رفت یا بر فرازش پرواز کرد. تاکنون نمای غربی صفه، پلکان بزرگ، دروازهٔ ملل، کاخ آپادانا با
+پلکان‌های نقش‌دار و ستون‌های برپا، و دشت و کوه پیرامون ساخته شده‌اند، در دو دوره: ویرانهٔ امروز و بنای کامل.
+
+## The viewpoint and why
+Default view (desktop): the standpoint of the reference photo `lv-persepolis-stairs-of-all-nations-1.jpg` ("lv-1",
+SOURCES.md), solved from that photo by fitting all its features at once (jambs, column tops, niche corner, the
+flights' parapet line; rms 7.7 px against 54 px for the earlier guess). It is on the gravel about 92 m out from the
+front and 41 m south of the stair's axis (terrace frame tx −100.2, tz +40.6), eye 1.6 m above the plain, looking 16.7°
+north of the axis toward the gate, tilted 7° up, vertical lens 25.1° (the photo's 39° horizontal at 16:10). The wall
+sits low and wide under a big sky, the gate on the skyline over the stair with its columns standing clear between the
+jambs. This is the classic first view of the site from the approach; the Apadana is hidden behind the front from here.
+
+Phone (aspect < 0.8): the same line of sight 40 m nearer (tx −62, tz +32), vertical lens 54.6°.
+
+Explore mode (`?explore=1` or the page button): walk at eye height from the plain up the stair to the gate and the
+Apadana, or fly up to 75 m over the site. `?part=<id>` shows one part alone in an orbit viewer; `?parts=1` lists them.
+
+## How it is built
+Frame (`frame.js`): metres, +x east, +y up, −z north, origin on the Great Stairway's top landing; each part is laid
+out in the terrace's own axes (turned 21° west of north) and rotated into the site frame. The scene builds from a
+registry of parts (`parts.js`, `apadana.js`, the generic `src/parts.js`).
+
+| Part | File(s) | How |
+|---|---|---|
+| frame, outline, stair constants | `src/scenes/persepolis-site/frame.js` | site and terrace frames, `toSite()` / `toTerrace()`, terrace outline, `topH` heights |
+| parts registry | `src/scenes/persepolis-site/parts.js`, `apadana.js` | each part with its measured bounds, needs, sources and frame cost |
+| stone | `stone.js`, `geo.js` | procedural masonry as a power diagram (polygonal blocks in rough courses, a pattern per wall plane), patina, lichen, broken arrises; night floodlight wash baked once into three textures |
+| Great Stairway | `stair.js`, `complete-parapet.js` | 2 × (63 + 48) steps, landings, parapets as their own course, merlons; near steps and far ramps; today's timber covers |
+| terrace front | `terrace.js` | the retaining wall round the whole outline, broken top courses, clamp sockets |
+| ground and mountain | `ground.js`, `dem.js` | plain, fields, road, paved plaza and walk, gravel forecourt; Kuh-e Rahmat from SRTM elevation data with a rock shader |
+| trees, furniture, town, people | `trees.js`, `trees3d.js`, `furniture.js`, `town.js`, `people.js` | pines and cypresses, shelter and signs, Marvdasht in the haze, instanced visitors (today only) |
+| lamps | `parts.js`, `complete-light.js` | floodlights and 17 masts today; torches and braziers in the complete state |
+| Gate of All Nations | `gate.js`, `gate-ruin.js`, `gate-stone.js`, `gate-column.js`, `gate-ground.js` | eroded jamb courses, columns with 48 flutes, footings and boardwalk; near/far LOD |
+| gate colossi | `gate-sculpt.js`, `gate-figures.js`, `gate-bull-head.js`, `gate-manbull-head.js`, `gate-head-carving.js` (and, not committed yet, `gate-bull-body.js`, `gate-manbull-body.js`, `gate-bull-surface.js`) | bulls and winged man-bulls as signed-distance solids meshed by marching cubes in Web Workers; course joints cut through the bodies |
+| gate, complete | `complete-gate.js` | crisp jambs, lintels and cornices, plastered mud-brick walls with niches, roof, doors, glazed frieze |
+| Apadana platform | `apadana-platform.js`, `apadana-earth.js`, `apadana-plan.js` | platform walls, kerbed wall beds, gravel and fallen blocks; every shared measurement |
+| Apadana stairways and reliefs | `apadana-stair.js`, `apadana-relief.js`, `apadana-figures.js`, `apadana-sculpt.js`, `apadana-head.js`, `apadana-stone.js` | 4 × 31 steps per stairway; reliefs as a height atlas, with sculpted figure meshes near the eye (LOD down to 2.4 mm head cells); the steel shelter |
+| Apadana columns | `apadana-column.js` | bases, the 13 standing columns and a short shaft, carved composite capitals, fallen pieces |
+| Apadana ground | `apadana-ground.js` | rails, walks, signs, 16 floodlights |
+| debug camera | `fly.js` | `?fly=1` free camera |
+| scene entry | `src/scenes/persepolis-site.js` | camera, light, sky, eras, explore bounds, label |
+
+Measurements: `NOTES.md` here (copied from `src/scenes/persepolis-site/PLAN.md`, the master list).
+
+## Day and night
+Day: a winter afternoon, sun at bearing 220°, 32° up; a 4096² shadow map centred on the front.
+Night: the moon high in the south-east. Today the west front and stair are washed in warm sodium orange from
+floodlights at the wall foot and lamps on 17 masts round the plaza, matched to the one real night photo found
+(`lv-night-10250.jpg`: an even wash with darker bands); the gate and the Apadana columns are floodlit from below. The
+Apadana's night has no night photo to check against.
+
+## Eras
+`today` / `complete` (the era switch or `?era=complete`), same camera for both.
+- **today:** the ruin as it stands, with timber step covers, paving, rails, lamps and visitors.
+- **complete (as built):** so far the west front, the Great Stairway and the Gate of All Nations: whole courses and
+  merlon parapets, sharp steps, the roofed gate hall with plastered mud-brick walls, timber ceiling, open doors, a glazed
+  frieze, whole colossi with heads, torches and braziers at night. Evidence: the 1953 excavation report's plans and
+  elevations (measured), excavated traces (footings, pivot stones, fallen merlons), and analogy for the rest (painted
+  plaster analyses, the glazed bricks of Susa); each choice and its grade is in NOTES.md "Complete state" and
+  `PLAN.md` "Complete west". The Apadana's complete state is briefed but not built.
+
+## Known gaps
+- Frame time over budget at the desktop default view (see below), mostly the mountain's shader.
+- Colossi (both eras): stand like free statues on narrow plinths instead of carved from the jamb's block; bodies thin,
+  legs short, man-bull wings a fan of ribs; complete faces are interpretations (bull's jaw boxy, man-bull's ears too
+  wide). A rebuild of bodies, wings and jamb bond is in progress, not committed.
+- Complete state: torches are small cones without glow, their light ignores occlusion; plaster colours and batter low
+  confidence; no people.
+- Apadana: complete state not built; relief heads cleaner and more even than the stone; stone an even beige-grey where
+  photos show near-black polished faces; capitals' volutes read as round bosses.
+- Gate today: stone more evenly tan than the photos' grey skin with orange breaks; man-bull fronts too blocky.
+- Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show;
+  too much block contrast on the wall; no rubble on the plaza; stars where the night photo's sky is black.
+- Terrace east edge is a massing line, 10 % short; the north-west quarter, the Hundred-Column Hall, Tachara, Hadish,
+  Tripylon, Treasury and the tombs are not built yet.
+
+## Frame time
+From the build logs (`?debug=1`):
+- Desktop default view, 2560 × 1600: day 6.6 ms, night 7.1-7.2 ms (20 Dec 2026, after the camera moved); with the
+  Apadana built 6.9 ms (6.7 without), 21 Dec 2026, machine under load.
+- Phone 375 × 812 at device pixel ratio 2: day 3.1-3.7 ms, night 3.4-3.6 ms.
+- Complete state, headless, median: complete 4.2 day / 4.7 night, today 4.1 / 4.4 (21 Dec 2026).
+- Per part, alone, 1280 × 800 at device pixel ratio 2: ground 7.4 ms, front 1.4, stair 1.0, trees 1.0, columns 0.9,
+  gate 0.7, others ≤ 0.5 (20 Dec 2026).
+- First load (local): 2.1-2.2 s to the view; the relief meshes arrive ~4.5 s later from background workers.
+
+## History of the place
+Persepolis (Persian Takht-e Jamshid, "Throne of Jamshid", after the mythical king it was later credited to) was
+founded by the Achaemenid king Darius I; building of the broad stairway began around 519 BC, and the earliest remains
+date to about 515 BC ([Wikipedia](https://en.wikipedia.org/wiki/Persepolis)). The Apadana, the great audience hall,
+was begun by Darius and completed by his son Xerxes I ([Wikipedia](https://en.wikipedia.org/wiki/Apadana)). Xerxes I
+also built the Gate of All Nations at the head of the Great Stairway; its name comes from his inscription in the gate,
+known as XPa ([Wikipedia](https://en.wikipedia.org/wiki/Gate_of_All_Nations)). The city was taken by the army of
+Alexander the Great in 330 BC and its timber parts were soon destroyed by fire
+([Wikipedia](https://en.wikipedia.org/wiki/Persepolis)). Of the Apadana's columns, 20 still stood in 1619 and 13 by
+1840, as today (the 1953 excavation report, SOURCES.md). The first scientific excavations began in 1930 and ran for
+eight seasons; their report is the main source of this scene's measurements. Persepolis was inscribed as a UNESCO
+World Heritage Site in 1979 ([UNESCO](https://whc.unesco.org/en/list/114),
+[Wikipedia](https://en.wikipedia.org/wiki/Persepolis)). More: [Persian Wikipedia](https://fa.wikipedia.org/wiki/تخت_جمشید),
+[Commons category](https://commons.wikimedia.org/wiki/Category:Persepolis).
+
+## Files here
+- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs persepolis-site`).
+- `NOTES.md`: measured facts and proportions with their sources (the master list is `src/scenes/persepolis-site/PLAN.md`).
+- `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

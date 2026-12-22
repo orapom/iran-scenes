@@ -2,3 +2,10 @@ node_modules/
 dist/
 dist-*/
 .DS_Store
+
+# reference photos stay local (the repo is public); SOURCES.md is the record
+places/*/refs/*
+!places/*/refs/README.md
+
+# scratch for the work tools (shots, prompts, queue, run output): never committed
+.work/

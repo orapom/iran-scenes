@@ -1,0 +1,92 @@
+# Notes: measured facts and proportions
+
+Each fact with its source. Inscriptions: the exact text and where it was confirmed (never invented).
+Photo names (`b010`, `f272` …) are rows in SOURCES.md (`raw/<name>.jpg`). "Build log" means the logs in `briefs/` and
+the later passes' logs (dates given). Positions in the scene are metres from the columns: x east, y up, z south.
+
+## Place and site plan
+| Fact | Value | Source |
+|---|---|---|
+| Pin in `src/places.js` | 29.7773 N, 51.5705 E; founded 266 (approximate), Sasanian | `src/places.js` |
+| Origin (ground between the two columns) | 29.778252 N, 51.570787 E | OpenStreetMap node "Double Commemorative Columns" (build log 2026-12-20) |
+| Ground height at the columns | 807 m above sea level | SRTM 1 arc-second elevation, public terrain tiles z13 (build log 2026-12-20) |
+| Temple of Anahita position | 29.78001 N, 51.575713 E; in the scene x 476, z -196 | OpenStreetMap; Persian Wikipedia map 29.7800352, 51.5756922 |
+| Cruciform (audience) hall position | 29.779829 N, 51.57616 E; scene x 519, z -176 | OpenStreetMap; Persian Wikipedia 29.7797989, 51.5761536 |
+| Mosaic iwan position | 29.780015 N, 51.57647 E; scene x 549, z -196 | OpenStreetMap; Persian Wikipedia 29.7800506, 51.5764530 |
+| Valerian palace position | 29.779989 N, 51.577201 E; scene x 620, z -193 | OpenStreetMap; Persian Wikipedia 29.7801225, 51.5771611 |
+| Tang-e Chogan reliefs | 29.7799-29.7823 N, 51.5806-51.5818 E (6 relief points); scene ~x 948, z -284 | OpenStreetMap |
+| Columns to the Temple of Anahita | 525 m stated; 514 m from the map positions | https://en.wikipedia.org/wiki/Bishapur ; OpenStreetMap |
+| City area and shape | ~200 ha; a rhombus ~1.6 × 1.1 km | https://en.wikipedia.org/wiki/Bishapur ; satellite image |
+| City setting | at Tang-e Chogan and the Shapur river, 15 km W of Kazerun | https://fa.wikipedia.org/wiki/%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1 |
+| Street grid turn | ~35° (streets at bearings ~55° and ~145°) | measured on satellite image z18 (build log 2026-12-20) |
+| Shapur river from the temple | 250 m | English and Persian Wikipedia |
+| River in the scene | bed ~4.5 m below the field, 30-60 m wide | satellite image; `site.js` |
+| Elevation grid in the scene | 60 m spacing, 171 × 171 points, decimetres | `src/scenes/bishapur/dem.js` (from SRTM) |
+
+## Camera and skyline
+| Fact | Value | Source |
+|---|---|---|
+| Camera | x -19.85, z -2.44, eye 4.0 m; heading 81°, pitch +2.5°, horizontal fov 63° | elevation skyline laid over photo b010 (build log 2026-12-20) |
+| Camera distance | 20 m (15 m until columns pass 1): in b010 shaft + capital fill 0.45 of the frame height | b010 (columns pass 1, 2026-12-20) |
+| Phone heading | 92° | `src/scenes/bishapur.js` |
+| Sun / moon | bearing ~102°, ~17.5° up (spring morning ~7:40); b010 itself is in evening light | build log 2026-12-20 (plan) |
+| Gorge bearing from the columns | 68-80° | elevation skyline |
+| NE mountain skyline | max ~10.8° at bearing 50°; gorge end ~9.1-9.3° at 60-66°, dropping to ~3.5° at 70° | elevation data; b010 traced |
+| NE gorge-end lift in the scene | +46 m (the 30 m data fills the steep cliff, ~1-2° too low) | landscape pass 3 (2026-12-20), fitted to b010 within ~0.5° |
+| SE mountain skyline | max ~12.4° at bearing 100° | elevation data |
+| Rock beds | SE dip 32° towards azimuth 185°; NE dip 30° towards 345°; big bed period 34 m | estimated from b023, b031, f178, b085 (`site.js`) |
+
+## Votive columns
+| Fact | Value | Source |
+|---|---|---|
+| Shaft diameter | 0.70 m at the foot, 0.60 m at the top | https://en.wikipedia.org/wiki/Bishapur ; Persian Wikipedia |
+| Shaft length | 6.2 m = 8.9 foot diameters (b106); 8.6 (b023); ~10 (b041, wide-angle) | measured on the photos against the 0.70 m foot (2026-12-20) |
+| Drums | six per shaft: N 1.32/1.18/1.05/1.0/0.95/0.7 m, S 1.25/1.1/1.2/0.9/1.05/0.7 m | columns pass 1 (2026-12-20), b106, b023 |
+| Capital | 0.74 m high; N capital 0.94 m across, abacus 0.86 m, 0.135 m thick; S capital a broken block 0.76 × 0.74 × 0.64 m | b106, b023, b041, b132, f020 (columns passes 1-5) |
+| Attic base | plinth slab 1.3 × 0.29 m plus mouldings, 0.51 m in all | b041 (columns pass 5) |
+| Upper step | 1.95 m square, 0.47 m high | b106, b041 (read 1.8 m in pass 2, 2.0 m in pass 5) |
+| Lower step | 2.6 m square, 0.5 m high (pass 5 read 2.75 × 0.55 m; not yet changed) | b106, b041 |
+| Platform | one under both, 0.27 m high, ~7.0 × 3.3 m | b106, b041, b070 |
+| Column centres | 3.2 m apart on a SW-NE line; lower steps 0.6 m apart, upper 1.25 m | b106, b041 |
+| Total height | ~8.6 m (sum of the above); one article gives ~9 m; Wikipedia's "37 m" is a typo | https://www.kavehfarrokh.com/arthurian-legends-and-iran-europe-links/the-ancient-sassanian-city-of-bishapur |
+| Date | AD 266, from the inscription (year 24 of Shapur I) | https://irangazetteer.humspace.ucla.edu/catalogue/bishapur-%D8%A8%DB%8C%D8%B4%D8%A7%D9%BE%D9%88%D8%B1/ |
+| Inscription | Parthian and Middle Persian; text not reproduced in the scene (no band carved) | https://en.wikipedia.org/wiki/Bishapur |
+| Mean colours in b010 (sRGB) | shafts lit 177,142,102, shade 107,89,68; column base 109,94,74 | measured on b010 (columns pass 3) |
+
+## City ruins
+| Fact | Value | Source |
+|---|---|---|
+| Excavated rooms round the columns | narrow parallel rooms ~2-2.5 m wide inside, 6-8 m long, long axes at bearing ~60-70°, walls ~0.9-1 m | satellite z18 with a 5 m grid; b010 (city pass 1, 2026-12-21) |
+| Near wall heights | 1.5-2.6 m; thickness 0.9-1.4 m | b041, b049, b057, b010 |
+| Field over the dug floors | ~1.4 m higher (wall 2.2 m from the floor, grass at 0.6-0.8 of its height) | b041, b023 (city pass 2) |
+| Vault | barrel, 2 m span, springing 1.2 m, ~6.5 m long; door sill 0.55 m, head 1.6 m, width ~0.75 m | b041, b023, scaled from the 0.70 m column foot |
+| Rubble walls | pale limestone rubble 0.10-0.6 m in rough courses in gypsum-and-earth mortar | b049, b057, f279, b041 |
+| North rampart | half-round towers ~7-8 m across every ~11-12 m | satellite z18; b021, f182 |
+
+## Palace quarter and Temple of Anahita
+| Fact | Value | Source |
+|---|---|---|
+| Temple court | ~14 m square, floor ~6 m below the ground | https://en.wikipedia.org/wiki/Temple_of_Anahita,_Bishapur ; Persian Wikipedia |
+| Temple pit | 27 × 23 × 7 m dug | https://en.wikipedia.org/wiki/Bishapur ; Persian Wikipedia |
+| Temple masonry | dry ashlar, no mortar, double walls | English and Persian Wikipedia |
+| Temple outer square | ~18-20 m | satellite z18 |
+| Temple court walls | shoulder ~7.0 m over the court floor (15 courses of ~0.47 m); courses 0.45-0.55 m of blocks 0.6-1.6 m | f272 (visitor 1.7 m ≈ 3.5 courses), f104 (anahita-temple pass 1, 2026-12-21) |
+| Temple gable | one, in the SW wall: 8 courses over the shoulder, ~9 m wide at its foot, ~2 m at the top | f272, f340, b078 (inside), b009, f203 (outside) |
+| Temple outer walls | ~3.6-4 m (8 courses) over the walk beside them | f244 (visitor at the foot), b009 |
+| Temple doors | opening ~1.1 × 2.5 m, jamb surround ~0.35 m, moulded cornice ~2.4 m long | f104, f272, b088 |
+| Temple stair trench | 14 steps of 0.243 m down to a door into the corridors | f038, f111 (anahita-temple pass 1) |
+| Temple double walls (pass 4) | inner skin 1.0 m, corridor 1.1 m wide, outer skin 1.1 m; corridor floor 0.3 m over the court, barrel vault r 0.55 m, crown ~3.4 m | f266 (scale bar), b088, f104 |
+| Temple SW gable from inside (pass 4) | five stepped courses of ~0.55 m over the shoulder, top ~5-5.7 m wide; two capital stumps ~0.6 m wide, ~1.4 m apart, ~0.9-1 m tall | b081, b078 |
+| Temple stair (pass 4) | 13 risers of ~0.24 m, 0.3 m treads, 1.15 m wide, ~2.6 m NE of the SE side's centre, at right angles to it, under its own vault | f266, f038, f111 |
+| Temple complete state (~270) | walls whole to the shoulder (~7 m) with a coping; both gables whole, each with an intact double-bull capital; the court held water (channels and drains found; Livius); open to the sky, as Livius and Wikipedia read it (Iranica gives the excavators' roof on beams, not followed) | Livius, Wikipedia, Iranica (SOURCES.md) |
+| Cruciform hall | 781 m², ~23 m high originally; north iwan 9 × 7 m | https://en.wikipedia.org/wiki/Bishapur ; Persian Wikipedia |
+| Hall dome | ~20 m across proposed by the excavators, doubted | https://www.livius.org/articles/place/bishapur/bishapur-palace/ |
+| Mosaic court | 23 × 20 m; shed roof ~25 × 8 m | English and Persian Wikipedia; satellite |
+| Valerian palace | ~150 m from the hall | https://en.wikipedia.org/wiki/Valerian_Palace |
+
+## Colours
+| Fact | Value | Source |
+|---|---|---|
+| Mean colours in b010 (sRGB) | NE rock 99,88,81; SE rock 103,93,83; mid field 78,69,54; mountain foot 106,90,76 | measured on b010 (landscape pass 5) |
+| Stone base colours in the scene | columns `#ecdcbf`, bases `#ddd3bf`, far rubble `#b3a78f`, ashlar `#f2f0eb`, gypsum plaster `#e4ddcd` | tuned to b023, b049, b042, b014 (`bishapur.js`) |
+| Haze | day `#b6c2ce`, night `#141b2a` | `bishapur.js` |

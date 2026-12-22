@@ -1,0 +1,16 @@
+# Build log: PROGRESS-pass1.log (last written 2026-12-15)
+
+Copied as it was from the work folder; each line starts with the clock time the worker logged.
+
+```text
+20:27 started; read TASK, brief, engine, tex, scene contract
+20:34 refs: 246 Flickr photos (non-Commons) + 15 from Iranian travel/news sites (kojaro, digikala mag, tasnim) incl. 2 site plans, aerials, 1 night (ground uplights on Anahita temple ruins). 0 from Commons so far
+20:34 classic view chosen: east shore looking WNW across lake to scaffolded Ilkhanid west iwan, Zendan cone left behind (best day ref fl/6330882153, also 2180368767, 4163316895, 2914849392, 2595313694; night ref 3395468508). Measured from 6330882153: far shore at 57% from top; right iwan pier w:h 1:2 (60x123 px), left block 60x93, scaffold steps down to the right over 2x pier width; colonnade stubs ~1/6 pier height; Zendan cone 100x35 px left at horizon; lake 80x100 m (plan), iwan ~70 m W / 30 m N of lake centre; oval wall ~380x300 m, 38 round towers. Colours: lake deep blue to teal, travertine rim pale grey-beige, ruins buff-ochre rubble, hills dry khaki-gold with green low.
+20:51 built first version: polar terrain (fixed reversed winding), Reflector lake, ruins (iwan piers, scaffold, portico stumps, compound, ring wall+38 towers), Zendan, grass, shore slabs; frame 6.1 ms day (preview machine), startup ~0.8-3 s (cold)
+20:51 compared with 6330882153/2180368767, 10 biggest differences (worst first): 1 pier faces crumpled diagonal facets; 2 iwan too far behind shore, stumps scattered on a bare platform instead of a line at the shore; 3 Zendan too wide/pale; 4 far ranges too tall and faceted; 5 haze band white; 6 foreground grass too tall/dense; 7 lake too pale/sky-white; 8 stone too orange/brick pattern too strong at distance; 9 spiky crowns on stump tops; 10 big pale shore slabs in the foreground. Fixed 1-8 so far (rewrote crumble, moved iwan to 19 m behind shore, portico on a line 5.5 m off the water, Zendan r0 175 m darker, ranges 150-480 m smoother, haze k 8e-5, grass sparse 0.3-0.6 m, lake teal/cobalt, distance-faded mortar contrast)
+20:53 fixed 9-10 (stump tops less spiky, shore slabs smaller); then ruins: smoothed normals + projection on the flat face normal (no facets, no swirls), rougher portico stumps, some gone to heaps; phone view aimed higher (fov 44); ring wall raised a little
+20:53 final check desktop+phone, day+night, sun/moon fully in frame on both, no console errors (only the favicon 404). Frame (preview machine, 2560x1600, 20 frames): day 5.2 ms, night 6.3 ms; phone 2.5/3.1 ms. Start-up 0.8-1.4 s
+20:53 matched refs: fl/6330882153 (best day, classic view), 2180368767, 4163316895, 2914849392, 2595313694, 48802257612; plans 3504168338 + 4374827871; night 3395468508 (ground uplights). Sources: 246 Flickr + 15 Iranian travel/news sites, 0 Commons
+20:53 still differs: stone still a little too uniform and clean compared with the real rubble; ring wall and its towers barely read from this low view; distant ranges smooth and grey, without the real ridges' detail; foreground grass tufts look alike; sun disc and glare large (engine); night lamp positions are guessed (only the Anahita temple's uplights are confirmed by a photo); the iwan's height (~16 m) comes from the photo's proportions, not a survey
+DONE
+```

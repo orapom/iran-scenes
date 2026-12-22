@@ -1,0 +1,40 @@
+# «نام فارسی» — English name
+
+<!-- Copy this folder to places/<id>/ and fill every section. Names of people and companies never appear here. -->
+
+- **Persian / English:** «…» / …  (as in `src/places.js`)
+- **Province / country:** …
+- **Scene:** `src/scenes/<id>.js`, parts in `src/scenes/<id>/`
+- **Live:** https://orapom.github.io/iran-scenes/<id>/
+- **State:** built / in progress / not started
+
+## What it is
+One paragraph in English and one in Persian: what the place is and why it matters.
+
+## The viewpoint and why
+Where the camera stands, what it looks at, which reference photos show the same view, and why this view.
+
+## How it is built
+| Part | File(s) | How |
+|---|---|---|
+| terrain / ground | `src/scenes/<id>/…` | … |
+
+## Day and night
+What changes at night (real lighting from night photos).
+
+## Eras
+`today` only, or `today` / `complete`; for a reconstruction, the evidence for each era (listed in SOURCES.md).
+
+## Known gaps
+What still differs from the photos.
+
+## Frame time
+Measured ms (machine, resolution, `?debug=1`), start-up ms.
+
+## History of the place
+A short history with sources (links).
+
+## Files here
+- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs <id>`).
+- `NOTES.md`: measured facts and proportions with their sources.
+- `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

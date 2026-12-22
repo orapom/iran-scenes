@@ -1,0 +1,102 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
+(+03:30), from the build logs.
+
+## 2026-12-22: Temple of Anahita, pass 4 (both states, walkable)
+- **Changed:** `temple.js` split into one file per thing under `src/scenes/bishapur/temple/` (plan, geom, court-walls,
+  corridor, outer-walls, wall-tops, floor, stair, carved, outside, plants), each with `meta` and a `build(ctx)` that
+  works alone. Built inside as well as out: the vaulted corridor ring between the double walls (inner skin 1.0 m,
+  corridor 1.1 m, outer skin 1.1 m, barrel vault crown ~3.4 m) reached through the four court doors with deep lit
+  reveals; the stair from the outer walk down 13 steps under its own vault, at right angles to the SE side (f266);
+  the SW gable re-laid from b081 (five stepped courses, two broken capital stumps on top), its SE half falling to a
+  narrow pale rubble neck (b009); wall tops with a broken top course, loose stones, tufts and capers; the S-corner
+  piers; the outer path and fallen blocks. The scene is walkable and flyable (explore: court, doors, corridor, stair
+  passage; the far corridor hides beyond 90 m). Two states from one geometry, `?era=complete` (~270, the reign of
+  Shapur I): whole walls to the shoulder with a coping, both gables whole with intact double-bull capitals (new sculta
+  model `bullWhole`), the court flooded as a pool; the other parts of the scene stay as today in both states.
+  Measured (load average 42-73, so high): day 12.8 ms, night 12.4 ms, phone 8.6 ms; complete day 14.7 ms, phone 7.7 ms;
+  the temple costs ~0.3-0.9 ms (216k triangles); start-up 1.8-2.1 s (mostly the landscape); console clean.
+- **Reviewed by:** own strict review (`SELF-REVIEW.md` in the work folder; temple realism 6, accuracy 5). Codex:
+  unavailable (usage limit); the next pass must try again.
+- **Left:** the terrain cut round the stair trench and pit edges is coarse; the rubble neck still boxy and too even
+  against b009; block sizes and tones still too regular against b081; the wall tops can be flown over but not walked;
+  the palace quarter's ambulatory wall floats over the temple pit and blocks the stair top in explore (palace pass);
+  the water inlet/aqueduct of the complete state is not built (no evidence of its form found); the roof question
+  (open court vs beams on the bull capitals) is decided as open, see NOTES.md.
+
+## 2026-12-22: place folder
+- **Changed:** `places/bishapur/` made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** see the entries below.
+
+## 2026-12-22: Temple of Anahita, pass 2 (work in progress, not committed yet)
+- **Changed:** (00:29-00:38, in the working tree only: `temple.js` and the ashlar colour in `bishapur.js`) block faces
+  bulged and worn round at the arrises, some upper blocks spalled, uneven joints; paler cream-grey tones with water
+  streaks, a greyer top and a damp foot; the door passages given lit stone reveals; 20 hanging caper clumps; flat
+  paving with a dark gap round the field and stained slabs; a pale trodden path round the outer walls with 15 fallen
+  blocks; the rubble mass and the bull capital on the broken gable made larger. Measured day 15.0 ms, night 14.8 ms,
+  phone 8.4 ms (load average 5-10), start-up 1.74-1.78 s.
+- **Reviewed by:** Codex review of the pass-1 state (`reviews/2026-12-21-codex-codex.md`, the work folder's copy,
+  realism 5, accuracy 5); the pass's own review was waiting on a usage limit and wrote no findings.
+- **Left:** upper courses too even (real ones smaller and wandering); the SW gable's court face too pyramidal with a
+  narrow top; wall tops too clean (real: rough rubble and broken blocks with grass), capital reads as a lump.
+
+## 2026-12-21: Temple of Anahita, pass 1 (4e8c516)
+- **Changed:** `temple.js` rewritten: the sunken court laid course by course (~2600 chamfered blocks), one stepped
+  gable on the SW wall with its SE half broken to a rubble core and the worn double-bull capital on top; four doors
+  with monolithic jambs, lintel and moulded cornice (sculta: `gen-temple.mjs`, `temple.sculta`, `temple-mesh.js`);
+  bench, raised paving band; outer walls 3.8 m over a walk; a 14-step stair trench to a corridor door; capers and
+  tufts; a fine ground patch in `landscape.js` for the pit. Measured day 13.3 ms, night 15.2 ms (load average 18-22).
+- **Reviewed by:** Codex (`reviews/2026-12-21-codex-3.md`, realism 5, accuracy 6; no finding about the temple)
+- **Left:** blocks too regular and crisp; court proportions, flat door passages, small capers; the walk plain ground.
+
+## 2026-12-21: city, passes 1-5 (56a8b2f, 023730e, 1adeac5, 826115c, 451b56f, 23a5b31)
+- **Changed:** pass 1 (56a8b2f): near walls built stone by stone with a mortar core and the drawn rubble texture
+  (`city-tex.js`), room blocks from the satellite, the vault, talus, the far walls half buried. Pass 2 (023730e): new
+  `dig.js` (rooms and street dug ~1.4 m below the field), paler mortar, thicker leaning walls. Pass 3: a first run
+  stopped after its baseline (pushed as 1adeac5); rerun (826115c): angular rubble texture, a new S block holding the
+  vault, plants on walls, breaches, the rampart in breached runs with slumped towers. Pass 4 (451b56f): stones cut by
+  fracture planes in three detail levels, slumped talus, a convex street polygon, the vault as a lumpy shell. Pass 5
+  (23a5b31): dressed courses low and rubble above, U-breaks, the vault door moved, rubble stumps, grass in joints.
+  Last measured day 15.5 ms, night 18.1 ms under load.
+- **Reviewed by:** Codex (`reviews/2026-12-21-codex.md`, 01:45, realism 5, accuracy 5;
+  `reviews/2026-12-21-codex-2.md`, 01:51, realism 4, accuracy 4, used from pass 3 on)
+- **Left:** walls round the street too low and set back (b041); the vault's end wall too neat; the street floor too
+  even; far 20-triangle stones to merge or cull.
+
+## 2026-12-20: votive columns, passes 1-5 (974f56c, fa209a9, 1a0d838, b865344, 223ac7c)
+- **Changed:** pass 1: shafts measured at 6.2 m in six drums, centres 3.2 m, the whole ~8.6 m; the camera moved from
+  15 to 20 m; bases rebuilt as courses of separate weathered blocks; the sculta pipeline for capitals and bases. Pass 2:
+  lobed N capital, open joints at only 2-3 places, platform sunk. Pass 3: the warm ground bounce light on the columns.
+  Pass 4: one noise field per shaft, welded drums, grass tufts at the foot, uneven blocks. Pass 5: the S capital as a
+  broken block on a bell, the 1.3 m plinth slab, ochre and grey zones, cracks. Measured day 10.2 ms, night 11.0 ms.
+- **Reviewed by:** Codex (`reviews/2026-12-20-codex-6.md` to `-codex-10.md`, 22:07-22:31, realism 4, accuracy 4)
+- **Left:** the S capital's top too flat and tall; step faces softly mottled; lower step 2.75 × 0.55 m read against
+  2.6 × 0.5 m in the code.
+
+## 2026-12-20: landscape, passes 1-5 (fd617ae, e9279cc, 7291891, b8c0166, 9a50a0c)
+- **Changed:** pass 1 (fd617ae, which also carried the first blocking, `built: true` and the loader): terrain shader
+  with tilted beds, scarps and gullies on the elevation data, khaki ground with paths, grass, weeds, flowers, stones,
+  konar, almond, river and orchard trees. Pass 2: NE mountain reshaped, scarp bands, tufts in patches, scrub at the
+  gorge mouth. Pass 3: beds bunch and pinch out, the NE gorge end lifted 46 m (skyline within ~0.5° of b010), river
+  groves. Pass 4: two 5 m crag grids on the visible faces, rock albedo raised after measuring, shrub cushions. Pass 5:
+  NE crag as bedded rock with risers and clefts, warmer lighter rock, SE ledges broken, foot scrub. Lowest frame time
+  in pass 2: day 7.83 ms, night 8.42 ms.
+- **Reviewed by:** Codex (`reviews/2026-12-20-codex-2.md` to `-codex-5.md`, 20:53-21:19, realism 3-4, accuracy 3-4)
+- **Left:** NE rock soft and in full shade; SE mountain too pale and even; even gully spacing; flat middle field.
+
+## 2026-12-20: data and blocking (run 0)
+- **Changed:** 379 reference photos collected (image search and a photo site), satellite, elevation and open map data;
+  the plan with the camera fitted on b010; five parts planned (landscape, columns, city, anahita-temple, palace); every
+  monument blocked at true size; era `today` only. Measured day 4.6-5.2 ms, night 4.8 ms, start-up ~760 ms. Its own
+  commit was rejected on push; the content went out in fd617ae.
+- **Reviewed by:** Codex (`reviews/2026-12-20-codex.md`, 20:34, realism 3, accuracy 4)
+- **Left:** mountains smooth, walls plain boxes, no ground detail (taken up by the passes above); the `complete` era
+  deferred.
+
+## 2026-12-15: first brief
+- **Changed:** nothing built; the first brief (`briefs/2026-12-15-task.md`) asked for the scene in both eras.
+- **Reviewed by:** none
+- **Left:** everything (done from 20 Dec, above).

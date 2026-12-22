@@ -1,0 +1,15 @@
+<!-- Codex review, from the work folder (dasht-e-barm/CODEX.md), file date 2026-12-20 -->
+
+**SCORE — Dasht-e Barm:** realism 5.5/10, accuracy 6/10.
+
+1. **The ridge reads as a smooth wall.** Between the desktop oaks and at the phone’s right edge, pale mottling substitutes for rock relief. The reference shows stepped ledges, darker gullies and a broken crest. Model those features into the ridge and use the gaps beside the phone oak to show them. **Confidence: medium.** [refs/a/050](places/dasht-e-barm/refs/a/050)
+2. **The meadow loses depth behind the foreground oaks.** Tall vegetation gives way abruptly to a flat yellow-green strip with thin orange streaks. The flowering reference shows broad, irregular red patches continuing between and behind the trunks. Carry broken drifts into the middle distance and taper their detail gradually. **Confidence: high.** [refs/a/046](places/dasht-e-barm/refs/a/046)
+3. **The oak trunks look striped and stamped.** The central phone trunk and both large desktop trunks have sharp cream-and-black bands. The close-up shows dark, fissured bark, an uneven fork and a broad, irregular base. Lower the bark contrast and vary the fissures, fork shapes and root flare. **Confidence: high.** [refs/a/038](places/dasht-e-barm/refs/a/038)
+4. **The ground looks graded.** The pale tracks across the middle and lower left have smooth edges and few embedded stones. The reference shows rough, stony openings with grass interrupting their edges. Break the strips into irregular gravel and soil patches and embed angular stones at varied depths. **Confidence: medium.** [refs/a/067](places/dasht-e-barm/refs/a/067)
+5. **The foreground poppies repeat flat silhouettes.** This is clearest along the phone’s lower edge. The close-up shows cupped, overlapping petals, black centers and nodding buds. Vary bloom angles, petal folds and opening stages. **Confidence: high.** [refs/a/052](places/dasht-e-barm/refs/a/052)
+6. **The sunlit canopy edge looks like confetti.** The large oak’s left rim breaks into similarly bright, star-shaped flecks. The close-up shows elongated, toothed leaves with visibly different upper and lower surfaces. Use that outline and vary leaf angle and underside brightness. **Confidence: high.** [refs/a/009](places/dasht-e-barm/refs/a/009)
+7. **The night meadow reads like blue-tinted daylight.** Both frames retain bright open ground and hard shadow patches. The off-site night reference shows foliage rim light against a subdued ground plane. Reduce ground brightness and shadow contrast while preserving the phone oak’s outline. **Confidence: medium.** [refs/b/055](places/dasht-e-barm/refs/b/055)
+
+**FACTS:** None found. The photos do not establish the exact viewpoint. Reference folders found were `refs/a` and `refs/b`. No `dasht-e-barm-eras` folder was present.
+
+**KEEP:** The fully visible sun and moon, the single prominent oak in portrait, and the red poppies in the immediate foreground.

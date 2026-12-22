@@ -1,0 +1,27 @@
+# Changelog
+
+One entry per round of work, newest first. Add the entry in the same commit as the code change.
+
+## 2026-12-22: place folder
+- **Changed:** places/sabalan/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
+- **Reviewed by:** none
+- **Left:** no reference image URLs were recorded (SOURCES.md rows say `unknown`); the refine round below.
+
+## 2026-12-16: outside review and a refine round briefed (not run)
+- **Changed:** no code. Outside review: realism 5/10, accuracy 4/10, eight points (rock figures, summit and snow,
+  camp, single foothill ridge, creek, night phone frame, flower heights, flock). Orchestrator check: points 1 and 3
+  fair; point 2 partly wrong, keep the two right-hand crowns and only roughen the summit and snow
+  (`briefs/2026-12-16-later.md`). A refine round was added to the brief (`briefs/2026-12-16-task.md`): check each point
+  on photos, fix the confirmed ones, frame ≤ 10 ms at 2560 × 1600.
+- **Reviewed by:** Codex (`reviews/2026-12-16-codex-codex.md`), orchestrator (`briefs/2026-12-16-later.md`)
+- **Left:** the whole refine round; no log of it exists and no later commit touches the scene.
+
+## 2026-12-15: snowy twin massif, nomad tents and flower pasture (96e9708)
+- **Changed:** a new scene (commit shared with a Hormuz change). 81 reference photos, none from Commons; skyline
+  measured on `cdn_041`; all 11 scene files added. Fixed in order after comparing with the photos: snow "flames" and
+  missing ribs, jagged foothills, grey patches on the lower massif, brown boulders (now grey andesite), the stream
+  reading as a road (cut at 235 m), tents too small, buttercups too dense, rock figures off frame, ribs like a barcode
+  (fanned round the summits), night door glow too strong. Frame 8.7-10.5 ms day, 9.0 ms night at 2560 × 1600.
+- **Reviewed by:** none before the commit (log `briefs/2026-12-15-progress-before-refine.md`)
+- **Left:** even summit texture, too little haze on the lower flanks, generic rock figures, plain tent felt, even far
+  pasture, no people or dogs, twin summits cut on the phone, frame time over budget.

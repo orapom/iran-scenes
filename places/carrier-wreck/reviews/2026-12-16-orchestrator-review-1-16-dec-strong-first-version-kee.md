@@ -1,0 +1,12 @@
+<!-- Orchestrator review: a section of carrier-wreck/TASK.md (file date 2026-12-20) -->
+
+# REVIEW 1 (16 Dec): strong first version. Keep the composition, list, smoke, fire reflections, night mood and frame cost. One refine round before it goes online:
+First read CODEX.md (outside review; check each point against a photo, log CONFIRMED or REJECTED, fix the confirmed ones). The orchestrator's own points, worst first:
+1. The fire in the torn hole has a round edge of radial spikes like a cut-out sticker. Show the hole itself: torn, bent-out plates, dark decks and frames inside, flame coming from within and licking up the hull, soot above it.
+2. Under water: the sunk bow is a flat dark wedge, not joined to the ship above, the light shafts are short broken smears, the waterline is a thick grey ribbon, and most of it is empty. Copy what worked in raffaello-wreck (pass 3: thin bright meniscus edge to edge, broad soft shafts fading at both ends; read src/scenes/raffaello-wreck/water.js, do not edit it). Give the sunk hull light, plating, red bottom paint, air streaming off it, and it must line up with the part above.
+3. "Planes falling, in the sea and on deck" is the owner's main wish: at any moment at least 3 to 4 aircraft besides the parked ones must be clearly readable: one sliding, one tipping over the edge, one in the air, one half-sunk with splash and foam. Now only one falls, and it looks like a paper dart standing on its nose. Vary pose, and show wings, canopy, gear, shadow.
+4. The stern is a flat box: model the real one (transom openings, the overhanging round-down, the platform below, propellers and shafts, rudders in correct pairs). The hull side needs the real flare, sponsons and the edge lift with real depth, not painted rectangles with soft corners.
+5. At night the hull and island are flat even brown-orange: light must come from the fires, fall off, flicker and leave deep shadow; moonlight cool on the other edges. The smoke near the fire is greenish: make it orange to black.
+6. Where the hull enters the sea there must be foam, swirl and spray; burning fuel should drift on the water as patches, not as one straight line along the hull.
+7. Day: the deck and island are too clean: soot, scorched areas, debris, foam, tilted vehicles; the deck's markings (angled deck, catapults) readable without any numbers or letters.
+Still: no name, number, flag, people. Phone: show the whole raised half and the island with sky above. DONE when compared again.

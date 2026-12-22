@@ -1,0 +1,15 @@
+<!-- Codex review, from the work folder (raffaello-wreck/CODEX.md), file date 2026-12-16 -->
+
+**SCORE:** Wreck of the Raffaello, Bushehr — realism **5/10**, accuracy **5/10**.
+
+1. **Underwater visibility.** The daytime frames show the full wreck, distant sand ripples, and long shafts through clear green water. `ft_rafaello.jpg` and `ko_w2.jpg` show nearby steel against blue-green haze that rapidly swallows detail. Fade the far hull and seabed into haze, and shorten and soften the shafts. **High confidence.**
+2. **Deck openings.** Across the center and lower right, repeated black rectangles make the decks read like a building façade. `wp_infobox.jpg` and `tgol07.jpg` show narrow grouped cabin windows and wider openings concentrated around the rounded stern. Match those proportions on surviving panels and give the openings recessed edges. **High confidence.**
+3. **Corrosion and growth.** The near hull and upper rim carry evenly spread streaks and repeated pale lumps. `ft_rafaello.jpg` shows rough crust concentrated on broken edges, with torn plate and irregular growth. Put visible relief along damaged seams and vary the size and density of the growth. **High confidence.**
+4. **Phone framing.** Both portrait frames cut through the near end at right, obscuring the ship’s outline. `tgol07.jpg` shows the rounded stern and stepped decks in one silhouette. Pull the phone camera back and re-aim to give the near end a clear right margin. **High confidence.**
+5. **Night readability.** The near decks and sand merge into similar dark green on the phone. `tab_wreck.jpg` shows a dark blue field with a localized green-lit edge. Let the sand fall darker and retain a faint edge on the nearest deck. **Medium confidence.**
+6. **Surface marker.** The prominent horizon buoy reads as a pale tower. `mr_Raffaello-mare_sopra_il_relitto_01_2008-2.jpg` shows a pale float under a dark open frame and compact head. Match that silhouette and contrast. **High confidence for the photographed marker.**
+7. **Fish.** Identical bright yellow tails repeat across the foreground and midwater. `ko_w2.jpg` shows subdued fish silhouettes beside the hull. Reduce the bright foreground repeats and let distant fish lose contrast. **Medium confidence.**
+
+**FACTS:** The site account accompanying the January 2008 surface photo reports roughly 7 m of water over the wreck. The desktop framing makes the far structure appear almost flush with the surface. The current clearance, seabed orientation, and survival of both funnel caps remain unverified. The local night reference, `kj2.jpg`, shows the intact liners in port. [Site account and surface photograph](https://www.michelangelo-raffaello.com/en/service-of-raffaello/) · [Local reference set](<work/raffaello-wreck/refs>)
+
+**KEEP:** Fully framed sun and moon, the split-level viewpoint, and the funnels’ distinctive lattice-and-cap profile.
