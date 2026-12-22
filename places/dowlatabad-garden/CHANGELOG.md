@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: rebuilt on the true plan, inside and out, with a site map
+- **Changed:** the pavilion's proportions were wrong and are now those of the plan and photos (front 12.6 m, not 17;
+  roof 8.5 m, not 10.6; tower 21.5 m behind the front, not 7); long pool 205 × 5.8 m; view bearing 131.5°. New orsi with
+  timber lattice, windcatcher vents with crosspieces, roof lantern, lime edge lines, alabaster dado, arcaded wings,
+  garden walls and the round watchtower, new pines, cypresses and hedges, night light after w47. Inside: hall with
+  karbandi dome, three shahneshins, corridors, corner rooms, two stairs, the upper floor, the chamber under the
+  windcatcher. Site map of the whole place from OpenStreetMap. Walked with the keyboard: pool walk to hall, both stairs
+  to the upper loggias; every built area's standing point on the map tested.
+- **Frame:** 2560×1600 on a heavily loaded machine: 9.8 ms day and 10.4 ms night at best, level with the version it replaces when
+  the two were run in turn; phone 7.7 / 5.7 ms; start-up about 0.65 s. Still over the 6 ms aim.
+- **Reviewed by:** self-review against w01, c36, c37, c34, w22, w47, w20, w05. Codex: unavailable (usage limit).
+- **Left:** back rooms, outer garden, entrance court and side rooms, lit niches of the chamber.
+
 ## 2026-12-22: place folder
 - **Changed:** places/dowlatabad-garden/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

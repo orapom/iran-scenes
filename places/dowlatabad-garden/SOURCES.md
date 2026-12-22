@@ -97,3 +97,6 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Persian Wikipedia, «باغ دولت‌آباد» | https://fa.wikipedia.org/wiki/باغ_دولت‌آباد | 1125 AH date, ~70,000 m² area, parts of the garden, national listing no. 774 |
 | UNESCO World Heritage, "The Persian Garden" | https://whc.unesco.org/en/list/1372/ | the World Heritage property the garden belongs to (2011) |
 | Wikimedia Commons category | https://commons.wikimedia.org/wiki/Category:Dowlatabad_Garden | source of the c01–c37 photos (file-to-page mapping not recorded) |
+| OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/way/440601777 (also ways 440601775, 440601776, 440601778, 474167378, 474168733, 592848985 to 592849008, 168679645) | plan of the garden: pool, pavilion, tower, buildings, walls, walks, bearing |
+| Paper on nine-part kiosks, p. 7 | https://ensani.ir/fa/article/download/368638 | small plan of the pavilion: hall, shahneshins, corridors, corner rooms, stairs, chamber |
+| Kojaro travel page | https://www.kojaro.com/attraction/8567-باغ-دولت-اباد/ | rooms of the pavilion, the water's course, garden and pool sizes |

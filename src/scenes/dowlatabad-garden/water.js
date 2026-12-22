@@ -76,7 +76,7 @@ export function pool(renderer, noiseTex, sunDir, { w, l, cx, cz, y, step, first 
   u.tNoise.value = noiseTex; u.uSunDir.value = sunDir;
   u.uPosts.value.set(step, first); u.uHalf.value.set(w / 2, l / 2); u.uMid.value.set(cx, y, cz);
   const rt = mesh.getRenderTarget();
-  const C = { floorDay: new Color('#8e9068'), floorNight: new Color('#0b100c'), deepDay: new Color('#3d4a32'), deepNight: new Color('#030605') };
+  const C = { floorDay: new Color('#8e9068'), floorNight: new Color('#1c4a40'), deepDay: new Color('#3d4a32'), deepNight: new Color('#0a201c') };
   return {
     mesh,
     update(t) {

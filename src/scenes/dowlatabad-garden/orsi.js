@@ -1,137 +1,107 @@
-// The orsi of the hashti pavilion: the great sash window in the middle arch of the south front (refs c37 frontal,
-// w22 close, w47 night). A blunt pointed (four-centred) arch 6.1 m wide, springing at 6.6 m with its apex at 8.9 m
-// (c37, measured on the 17 m face); inside it a timber frame: a moulded arch band, an inner pointed arch, two
-// mullions running the full height, a transom at 4.4 m with a strip of small panels over it; above the transom three
-// lights of girih (eight-point star) lattice with coloured glass behind; below it three sashes of the same lattice in
-// framed panels (w22). By day the glass is near black behind dark brown wood; by night it glows warm, the upper lights
-// in muted red, blue and amber rosettes, the lower ones amber (w47).
-// Local frame: u along the face (x), y up, w out of the face; the pavilion places the group on the front face.
-import {
-  Shape, ShapeGeometry, ExtrudeGeometry, BoxGeometry, Float32BufferAttribute, Mesh, Group, MeshStandardMaterial,
-  CanvasTexture, SRGBColorSpace, DoubleSide,
-} from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+// The orsis of the hashti pavilion: the great sash windows at the ends of the three shahneshins, 4.5 m wide under a
+// blunt pointed arch to 7.4 m. Outside (w22, c34): a frame of weathered timber, two mullions, a rail at half height of the
+// upper lights, an inner pointed arch with a strip of lattice round it, a band of small panels at the transom, three
+// framed sashes below, all filled with fine star lattice, dark behind by day. Inside (w09, w12, w49): the same window as
+// coloured glass: great wheels ringed with amber, red six-petalled flowers and cobalt squares above, a border of
+// red rosettes on white, small red wheels on cobalt below. By night the upper lights glow outward (w47).
+import { ShapeGeometry, ExtrudeGeometry, Float32BufferAttribute, Mesh, Group, MeshStandardMaterial, MeshBasicMaterial, CanvasTexture, SRGBColorSpace, BackSide, Color } from 'three';
 import { rng } from '../../tex.js';
+import { OR } from './layout.js';
+import { persianArch, archY, shapeOf, box, merge } from './geom.js';
+import { litPatch } from './kahgel.js';
+import { shared } from './context.js';
 
 export const meta = {
-  id: 'dowlatabad-garden/orsi', name: { fa: 'ارسی تالار هشتی', en: 'The orsi (sash window) of the pavilion' },
-  kind: 'building-part', place: 'dowlatabad-garden', made: 'code',
-  size: { w: 6.1, d: 0.3, h: 8.9 },
-  sources: ['refs c37 (frontal, measured), w22 (close, the frame and lattice), w47 (night glow)'],
-  budget: { tris: 3000 },
+  id: 'dowlatabad-garden/orsi', name: { fa: 'ارسی شاه‌نشین', en: 'Orsi (sash window) of a shahneshin' }, kind: 'building-part', place: 'dowlatabad-garden', made: 'code',
+  size: { w: 4.5, d: 0.3, h: 6.6 }, sources: ['refs w22, c34 (outside), w09, w12, w49 (inside), w47 (night)', 'places/dowlatabad-garden/NOTES.md'], budget: { tris: 4000 },
 };
+const { w: W, base: B, spring: SP, apex: AP, transom: TR } = OR, H = AP - B, M = W * 0.173, PX = 200;
+const SASH = [[-W / 2 + 0.1, -M - 0.05], [-M + 0.05, M - 0.05], [M + 0.05, W / 2 - 0.1]];
+const X = (u) => (u + W / 2) * PX, Y = (y) => (AP - y) * PX;
+const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(W * PX); c.height = Math.round(H * PX); return c; };
+const tex = (c) => { const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
 
-export const ORSI = { w: 6.1, base: 0.35, spring: 6.6, apex: 8.9, transom: 4.4, glassW: -0.6 };
-
-// a blunt pointed arch: two elliptic arcs, vertical at the springing, meeting in a point at the apex; points run
-// clockwise like archPts in pavilion.js: up the left jamb, over, down the right jamb
-export function persianArch(xa, xb, yb, spring, rise, seg = 14, k = 0.22) {
-  const w = xb - xa, a = (0.5 + k) * w;
-  const ct = (0.5 * w - a) / a, st = Math.sqrt(1 - ct * ct), b = rise / st, th = Math.acos(ct);
-  const pts = [[xa, yb], [xa, spring]];
-  for (let i = 1; i <= seg; i++) { const t = Math.PI + (th - Math.PI) * i / seg; pts.push([xa + a + a * Math.cos(t), spring + b * Math.sin(t)]); }
-  for (let i = seg - 1; i >= 1; i--) { const t = Math.PI + (th - Math.PI) * i / seg; pts.push([xb - a - a * Math.cos(t), spring + b * Math.sin(t)]); }
-  pts.push([xb, spring], [xb, yb]);
-  return pts;
-}
-
-// the y of the arch's intrados at u (for clipping the lattice and fitting the frame)
-function archY(u, W, spring, rise, k = 0.22) {
-  const a = (0.5 + k) * W, x = W / 2 - Math.abs(u);           // distance in from the jamb
-  const ct = (x - a) / a, st = Math.sqrt(Math.max(0, 1 - ct * ct)), th0 = Math.acos((0.5 * W - a) / a);
-  return spring + rise / Math.sin(th0) * st;
-}
-
-// the lattice: one canvas for the day colour (wood over dark glass) and one for the night glow
-function latticeTextures(W, H) {
-  const PX = 150, CW = Math.round(W * PX), CH = Math.round(H * PX);
-  const mk = () => { const c = document.createElement('canvas'); c.width = CW; c.height = CH; return c; };
-  const ca = mk(), cg = mk(), a = ca.getContext('2d'), g = cg.getContext('2d'), r = rng(718);
-  const X = (u) => (u + W / 2) * PX, Y = (y) => (H - y) * PX;
-  // glass: day near black with a tint; night the glow colours (muted, w47)
-  const dayGlass = ['#1d0f0b', '#0e1018', '#231a0d', '#0f140f', '#1a1714'];
-  const upGlow = ['#c8402c', '#3a5ccc', '#e0a038', '#d06a2c', '#e8c070', '#4a8a50'];
-  const loGlow = ['#d89040', '#c87a34', '#e0a850', '#b85a30'];
-  a.fillStyle = '#16100c'; a.fillRect(0, 0, CW, CH); g.fillStyle = '#000'; g.fillRect(0, 0, CW, CH);
-  const T = ORSI.transom - ORSI.base;
-  // glass cells: a grid of 0.3 m, each cell's colour by its star; upper lights get rosettes of colour
-  const S = 0.3;
-  for (let y = 0; y < H; y += S / 2) for (let u = -W / 2; u < W / 2; u += S / 2) {
-    const up = y > T, ci = Math.floor((u + W / 2) / S), cj = Math.floor(y / S);
-    const ring = (ci + cj) % 3;
-    a.fillStyle = dayGlass[(ci * 7 + cj * 3) % dayGlass.length]; a.fillRect(X(u), Y(y + S / 2), S / 2 * PX + 1, S / 2 * PX + 1);
-    const L = up ? upGlow[(ring * 2 + (cj % 2)) % upGlow.length] : loGlow[(ci + cj) % loGlow.length];
-    g.globalAlpha = 0.55 + r() * 0.35; g.fillStyle = L; g.fillRect(X(u), Y(y + S / 2), S / 2 * PX + 1, S / 2 * PX + 1);
+function glassCanvas() {
+  const c = mk(), g = c.getContext('2d'), r = rng(49), disc = (u, y, d, col) => { g.fillStyle = col; g.beginPath(); g.arc(X(u), Y(y), d * PX, 0, 6.29); g.fill(); };
+  const red = ['#e01c1c', '#c81420', '#f03a24'], blue = ['#1420c8', '#2030e0', '#1a50d8'], pale = ['#bcd8d8', '#e8f0ec', '#8fb8a8'], amb = ['#f0941c', '#f8b430', '#f8e040'], grn = ['#4a8a68', '#2a7a50'];
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  const lead = (w = 0.008) => { g.strokeStyle = '#070504'; g.lineWidth = w * PX; };
+  const wheel = (u, y, R, n, cols, rim) => {   // wedges round a hub inside a ring of beads
+    if (rim) { const m = Math.round(n * 1.7), a0 = r(); for (let k = 0; k < m; k++) { const a = (k + a0) / m * 6.2832, b = (k + 1 + a0) / m * 6.2832; g.fillStyle = pick(rim); g.beginPath(); g.arc(X(u), Y(y), R * PX, a, b); g.arc(X(u), Y(y), R * 0.72 * PX, b, a, true); g.closePath(); g.fill(); lead(); g.stroke(); } }
+    const q = rim ? R * 0.72 : R; for (let k = 0; k < n; k++) { const a = k / n * 6.2832, b = (k + 1) / n * 6.2832; g.fillStyle = pick(cols[k % cols.length]); g.beginPath(); g.moveTo(X(u), Y(y)); g.arc(X(u), Y(y), q * PX, a, b); g.closePath(); g.fill(); lead(); g.stroke(); }
+  };
+  const flower = (u, y, R, col) => { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + Math.PI / 6; wheel(u + Math.cos(a) * R * 0.62, y + Math.sin(a) * R * 0.62, R * 0.36, 6, [col]); } disc(u, y, R * 0.3, pick(red)); lead(); g.beginPath(); g.arc(X(u), Y(y), R * 0.3 * PX, 0, 6.29); g.stroke(); };
+  g.fillStyle = '#100a07'; g.fillRect(0, 0, c.width, c.height);
+  const arch = (ins, foot) => { const p = persianArch(-W / 2 + ins, W / 2 - ins, foot, SP, AP - SP - ins * 0.8, 16); g.beginPath(); p.forEach(([u, y], i) => (i ? g.lineTo(X(u), Y(y)) : g.moveTo(X(u), Y(y)))); g.closePath(); };
+  // the border of the upper lights: red rosettes on white, green between
+  const rosette = (u, y) => { disc(u, y, 0.105, '#e8ead8'); wheel(u, y, 0.085, 8, [red, pale]); disc(u, y, 0.028, '#7a0c14'); };
+  g.save(); arch(0.12, TR + 0.1); g.clip(); g.fillStyle = '#6a8a5a'; g.fillRect(0, 0, c.width, c.height);
+  for (let u = -W / 2 + 0.24; u < W / 2 - 0.1; u += 0.224) rosette(u, TR + 0.24);
+  for (let y = TR + 0.46; y < SP; y += 0.22) for (const s of [-1, 1]) rosette(s * (W / 2 - 0.24), y);
+  for (let u = -W / 2 + 0.24; u < W / 2 - 0.2; u += 0.13) rosette(u, archY(u, W, SP, AP - SP) - 0.24 - Math.abs(u) * 0.03);
+  g.restore();
+  // the field: wheels in columns, flowers between them, cobalt squares in the gaps
+  g.save(); arch(0.36, TR + 0.36); g.clip(); g.fillStyle = '#1622c4'; g.fillRect(0, 0, c.width, c.height);
+  const DX = 0.62, DY = 0.49;
+  for (let j = -1; j < 9; j++) for (let i = -4; i <= 4; i++) { const u = i * DX, y = TR + 0.4 + j * DY; if ((i + j) % 2) { g.fillStyle = pick(blue); g.fillRect(X(u - 0.1), Y(y + 0.1), 0.2 * PX, 0.2 * PX); lead(); g.strokeRect(X(u - 0.1), Y(y + 0.1), 0.2 * PX, 0.2 * PX); flower(u, y, 0.29, r() < 0.7 ? red : grn.concat(pale)); } }
+  for (let j = -1; j < 9; j++) for (let i = -4; i <= 4; i++) if (!((i + j) % 2)) wheel(i * DX, TR + 0.4 + j * DY, 0.34, 12, [red, blue, pale], j % 4 ? amb : [amb[2], pale[1]]);
+  g.restore();
+  // the sashes: small red wheels on cobalt, a border of cobalt squares on orange
+  for (const [a, b] of SASH) {
+    const u0 = a + 0.12, u1 = b - 0.12, y0 = B + 0.16, y1 = TR - 0.12; g.fillStyle = '#b8642a'; g.fillRect(X(u0), Y(y1), (u1 - u0) * PX, (y1 - y0) * PX);
+    const n = Math.round((u1 - u0) / 0.09), m = Math.round((y1 - y0) / 0.09); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (!i || !j || i === n - 1 || j === m - 1) { g.fillStyle = pick(blue); g.fillRect(X(u0 + (i + 0.18) * (u1 - u0) / n), Y(y0 + (j + 0.82) * (y1 - y0) / m), 0.055 * PX, 0.055 * PX); }
+    const A = u0 + 0.12, C = u1 - 0.12, D = y0 + 0.12, E = y1 - 0.12; g.save(); g.beginPath(); g.rect(X(A), Y(E), (C - A) * PX, (E - D) * PX); g.clip(); g.fillStyle = '#1c22b4'; g.fillRect(0, 0, c.width, c.height);
+    const s = (C - A) / 3; for (let j = -1; j < 12; j++) for (let i = -1; i < 5; i++) { const u = A + (i + 0.5) * s, y = D + (j + 0.5) * s; disc(u + s / 2, y + s / 2, 0.035, '#f0d848'); if ((i + j) % 2) wheel(u, y, s * 0.42, 8, [red, amb.slice(0, 1).concat(red)], [pale[1], amb[2], grn[0]]); else flower(u, y, s * 0.4, blue.concat(red)); }
+    g.restore();
   }
-  g.globalAlpha = 1;
-  // the girih: in every 0.3 m cell an eight-point star (two squares) and the lines joining stars across the cells
-  const line = (ctx, w) => { ctx.lineWidth = w; ctx.lineJoin = 'miter'; };
-  for (const [ctx, col, lw] of [[a, '#4a3020', 0.024], [g, '#000', 0.03]]) {
-    ctx.strokeStyle = col; line(ctx, lw * PX);
-    for (let cy = S / 2; cy < H + S; cy += S) for (let cu = -W / 2 + S / 2; cu < W / 2 + S; cu += S) {
-      const R = S * 0.33, ri = R * 0.55;
-      ctx.beginPath();
-      for (let k = 0; k <= 16; k++) { const t = k * Math.PI / 8 + Math.PI / 8, rr = k % 2 ? ri : R; const px = X(cu + Math.cos(t) * rr), py = Y(cy + Math.sin(t) * rr); k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-      ctx.stroke();
-      // the four arms out to the cell's edges (the strapwork between the stars)
-      for (let k = 0; k < 4; k++) { const t = k * Math.PI / 2 + Math.PI / 4; ctx.beginPath(); ctx.moveTo(X(cu + Math.cos(t) * R * 1.05), Y(cy + Math.sin(t) * R * 1.05)); ctx.lineTo(X(cu + Math.cos(t) * S * 0.7071), Y(cy + Math.sin(t) * S * 0.7071)); ctx.stroke(); }
-    }
+  return c;
+}
+function latticeCanvas() {
+  const c = mk(), g = c.getContext('2d'), r = rng(22); g.fillStyle = '#120c08'; g.fillRect(0, 0, c.width, c.height);
+  const star = (u, y, S, lw) => {   // a square of strapwork: an eight-point star, its points run on to the corners and sides
+    g.lineWidth = lw * PX; const q = (a, R) => [X(u + Math.cos(a) * R), Y(y + Math.sin(a) * R)];
+    g.beginPath(); for (let k = 0; k <= 16; k++) g[k ? 'lineTo' : 'moveTo'](...q(k * Math.PI / 8, S * (k % 2 ? 0.17 : 0.3))); g.stroke();
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, e = S * (k % 2 ? 0.7 : 0.5); g.beginPath(); g.moveTo(...q(a, S * 0.3)); g.lineTo(...q(a - 0.16, S * 0.42)); g.lineTo(...q(a, e)); g.lineTo(...q(a + 0.16, S * 0.42)); g.closePath(); g.stroke(); g.beginPath(); g.moveTo(...q(a + 0.16, S * 0.42)); g.lineTo(...q(a + Math.PI / 4 - 0.16, S * 0.42)); g.stroke(); }
+    g.strokeRect(X(u - S / 2), Y(y + S / 2), S * PX, S * PX);
+  };
+  for (const [col, lw] of [['#2c1d12', 0.03], ['#80603f', 0.0165]]) {
+    g.strokeStyle = col;
+    for (let i = -5; i <= 5; i++) for (let j = 0; j < 9; j++) star(i * 0.44, TR + 0.55 + j * 0.44, 0.44, lw);
+    for (const [a, b] of SASH) for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) { const S = (b - a - 0.4) / 2; star(a + 0.2 + (i + 0.5) * S, B + 0.42 + (j + 0.5) * S, S, lw * 0.85); }
+    // the fine strips: round the inner arch, at the transom, round the sashes
+    g.lineWidth = lw * PX * 0.8; for (let u = -W / 2; u < W / 2; u += 0.07) for (const y of [TR + 0.08, ...[0, 1, 2, 3, 4].map((k) => B + 0.14 + k * 0.07), TR - 0.2]) { g.beginPath(); g.moveTo(X(u), Y(y)); g.lineTo(X(u + 0.07), Y(y + 0.16)); g.moveTo(X(u + 0.07), Y(y)); g.lineTo(X(u), Y(y + 0.16)); g.stroke(); }
   }
-  // wear: the wood a little paler and dusty in streaks
-  for (let k = 0; k < 500; k++) { a.fillStyle = `rgba(${r() < 0.5 ? '170,130,90' : '10,6,4'},${0.04 + r() * 0.05})`; a.fillRect(r() * CW, r() * CH, 1 + r() * 2, 5 + r() * 30); }
-  const tex = (c) => { const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t; };
-  return { map: tex(ca), glow: tex(cg) };
+  for (let k = 0; k < 400; k++) { g.fillStyle = `rgba(${r() < 0.5 ? '190,150,105' : '10,6,4'},${0.04 + r() * 0.05})`; g.fillRect(r() * c.width, r() * c.height, 1 + r() * 2, 5 + r() * 30); }
+  return c;
 }
-
-const box = (xa, xb, ya, yb, za, zb) => { const g = new BoxGeometry(xb - xa, yb - ya, zb - za); g.translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2); return g.toNonIndexed(); };
-// a band of timber following an arch outline (outer pts, inset by t), w from w0 to w1
-function archBand(W, spring, rise, base, t, w0, w1, inset = 0) {
-  const o = persianArch(-W / 2 + inset, W / 2 - inset, base, spring, rise - inset * 0.4, 16);
-  const i = persianArch(-W / 2 + inset + t, W / 2 - inset - t, base, spring, rise - inset * 0.4 - t * 0.85, 16);
-  const s = new Shape(); o.forEach(([x, y], k) => (k ? s.lineTo(x, y) : s.moveTo(x, y)));
-  // close along the inner outline backwards so the band is a horseshoe strip
-  for (let k = i.length - 1; k >= 0; k--) s.lineTo(i[k][0], i[k][1]);
-  s.closePath();
-  const g = new ExtrudeGeometry(s, { depth: w1 - w0, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, w0);
-  return g.toNonIndexed();
-}
-
-export function build({ U, litPatch } = {}) {
-  const { w: W, base, spring, apex, transom: TR, glassW } = ORSI, rise = apex - spring, H = apex - base;
-  const G = new Group();
-  // ---- the glazed lattice: one shape the size of the arch, its uv over the canvases
-  const tx = latticeTextures(W, H);
-  const pts = persianArch(-W / 2, W / 2, base, spring, rise);
-  const sh = new Shape(); pts.forEach(([x, y], k) => (k ? sh.lineTo(x, y) : sh.moveTo(x, y))); sh.closePath();
-  const sg = new ShapeGeometry(sh).toNonIndexed(), p = sg.attributes.position, uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + W / 2) / W; uv[i * 2 + 1] = (p.getY(i) - base) / H; }
-  sg.setAttribute('uv', new Float32BufferAttribute(uv, 2)); sg.translate(0, 0, glassW);
-  const glassMat = new MeshStandardMaterial({ map: tx.map, emissiveMap: tx.glow, emissive: 0xffffff, emissiveIntensity: 0.0, roughness: 0.3, metalness: 0.0, side: DoubleSide });   // seen from the talar too
-  const glass = new Mesh(sg, glassMat); glass.receiveShadow = true; G.add(glass);
-
-  // ---- the timber: arch band, inner arch, mullions, transom and its strip of little panels, the sash frames
-  const wf = glassW + 0.005, wt = glassW + 0.13, parts = [];
-  parts.push(archBand(W, spring, rise, base, 0.2, wf, wt + 0.04));                 // the outer moulded band
-  parts.push(archBand(W, spring, rise, TR + 0.4, 0.09, wf, wt, 0.55));              // the inner pointed arch
-  const m1 = -W / 6, m2 = W / 6;
-  for (const m of [m1, m2]) parts.push(box(m - 0.07, m + 0.07, base, archY(m, W, spring, rise) - 0.05, wf, wt));
-  parts.push(box(-W / 2 + 0.1, W / 2 - 0.1, TR - 0.08, TR + 0.08, wf, wt + 0.02));                  // the transom
-  parts.push(box(-W / 2 + 0.1, W / 2 - 0.1, TR + 0.36, TR + 0.44, wf, wt));                         // the strip's top rail
-  for (let u = -W / 2 + 0.2; u < W / 2 - 0.15; u += 0.32) parts.push(box(u - 0.025, u + 0.025, TR + 0.08, TR + 0.36, wf, wt - 0.03));
-  // the lower sashes: each a frame with a middle rail; the bottom rail and a sill
-  for (const [u0, u1] of [[-W / 2 + 0.1, m1 - 0.07], [m1 + 0.07, m2 - 0.07], [m2 + 0.07, W / 2 - 0.1]]) {
-    const t = 0.08;
-    parts.push(box(u0, u0 + t, base, TR, wf, wt - 0.02), box(u1 - t, u1, base, TR, wf, wt - 0.02));
-    parts.push(box(u0, u1, base + 0.55, base + 0.65, wf, wt - 0.02), box(u0, u1, 2.35, 2.43, wf, wt - 0.03));
-    parts.push(box(u0 + 0.12, u1 - 0.12, base + 0.15, base + 0.5, wf, wf + 0.05));                   // the solid kick panel
+const band = (ins, t, foot, w0, w1) => {   // a strip of timber along the arch
+  const mkp = (d) => persianArch(-W / 2 + d, W / 2 - d, foot, SP, AP - SP - d * 0.8, 14), s = shapeOf([...mkp(ins), ...mkp(ins + t).reverse()]);
+  const g = new ExtrudeGeometry(s, { depth: w1 - w0, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, w0); const q = g.toNonIndexed(); q.deleteAttribute('uv'); return q;
+};
+function timber() {
+  const P = [], a = -0.36, f = -0.24, rail = (y, h, d = 0) => P.push(box(-W / 2 + 0.05, W / 2 - 0.05, y - h / 2, y + h / 2, a, f + d));
+  P.push(band(0, 0.13, B, a, f + 0.03), band(0.33, 0.07, TR + 0.3, a, f), box(-W / 2 + 0.33, W / 2 - 0.33, TR + 0.27, TR + 0.34, a, f));
+  rail(TR, 0.12, 0.03); rail(TR + 0.27, 0.05); rail(B + 0.05, 0.12, 0.04);
+  for (const m of [-M, M]) P.push(box(m - 0.055, m + 0.055, B, archY(m, W, SP, AP - SP) - 0.06, a, f + 0.02));
+  const y2 = 5.15; P.push(box(-W / 2 + 0.1, W / 2 - 0.1, y2 - 0.035, y2 + 0.035, a, f + 0.01));
+  for (const [u, v] of SASH) {   // each sash: a frame, an inner frame, a cross rail
+    for (const [q0, q1, y0, y1] of [[u, u + 0.09, B, TR], [v - 0.09, v, B, TR], [u, v, B + 0.08, B + 0.17], [u, v, TR - 0.12, TR - 0.05], [u + 0.17, u + 0.21, B + 0.17, TR - 0.1], [v - 0.21, v - 0.17, B + 0.17, TR - 0.1], [u + 0.09, v - 0.09, B + 0.36, B + 0.4], [u + 0.09, v - 0.09, TR - 0.3, TR - 0.26], [u + 0.17, v - 0.17, (B + TR) / 2 - 0.02, (B + TR) / 2 + 0.02]]) P.push(box(q0, q1, y0, y1, a, f - 0.02));
   }
-  // the upper lights' vertical bars between the mullions and the arch (two in each light)
-  for (const u of [-W / 2 + W / 9 * 0.5 + W / 18, 0 - W / 18, W / 18, W / 2 - W / 9 * 0.5 - W / 18]) parts.push(box(u - 0.03, u + 0.03, TR + 0.44, archY(u, W, spring, rise) - 0.1, wf, wt - 0.05));
-  parts.push(box(-W / 2 - 0.05, W / 2 + 0.05, base - 0.05, base + 0.04, wf, wt + 0.08));             // the sill
-  const wood = new MeshStandardMaterial({ color: 0x3e2717, roughness: 0.75, metalness: 0 });
-  if (litPatch) litPatch(wood, U, 'orsi-wood', 0.5);
-  const tg = mergeGeometries(parts.map((g) => { if (g.attributes.uv) g.deleteAttribute('uv'); return g; }));
-  const timber = new Mesh(tg, wood); timber.castShadow = timber.receiveShadow = true; G.add(timber);
-  return { group: G, glassMat, pts };
+  return merge(P);
 }
-export { archY };
+export function build(ctx) {
+  const { U } = shared(ctx), glassT = tex(glassCanvas()), latT = tex(latticeCanvas());
+  const face = new ShapeGeometry(shapeOf(persianArch(-W / 2, W / 2, B, SP, AP - SP, 14))), p = face.attributes.position, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + W / 2) / W; uv[i * 2 + 1] = (p.getY(i) - B) / H; }
+  face.setAttribute('uv', new Float32BufferAttribute(uv, 2)); face.translate(0, 0, -0.33);
+  const outMat = new MeshStandardMaterial({ map: latT, emissiveMap: glassT, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.7 });
+  // by night the glass glows from the lamps inside: strong above, faint through the sashes (w47)
+  outMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `vec4 eC = texture2D(emissiveMap, vEmissiveMapUv); float latW = smoothstep(0.05, 0.13, diffuseColor.r + diffuseColor.g);
+    totalEmissiveRadiance *= eC.rgb * mix(0.05, 1.0, smoothstep(${((TR - B) / H - 0.01).toFixed(3)}, ${((TR - B) / H + 0.02).toFixed(3)}, vEmissiveMapUv.y)) * (1.0 - 0.8 * latW);`); };
+  const inMat = new MeshBasicMaterial({ map: glassT, side: BackSide });
+  const wood = new MeshStandardMaterial({ color: 0x6b4d31, roughness: 0.8 }); litPatch(wood, U, 'orsi-wood', 0.45);
+  const tg = timber(), day = new Color(1.25, 1.2, 1.15), nightC = new Color(0.1, 0.09, 0.09), G = new Group();
+  const make = () => { const g = new Group(), t = new Mesh(tg, wood); t.castShadow = t.receiveShadow = true; const o = new Mesh(face, outMat); o.castShadow = o.receiveShadow = true; g.add(t, o, new Mesh(face, inMat)); return g; };
+  G.add(make()); G.userData.applyColors = (col, night) => { outMat.emissiveIntensity = 0.75 * U.uLamp.value; inMat.color.copy(day).lerp(nightC, night); };
+  G.make = make; G.glass = glassT; return G;
+}

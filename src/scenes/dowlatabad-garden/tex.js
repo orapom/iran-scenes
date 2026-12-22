@@ -40,7 +40,7 @@ export function kahgelTextures(S = 512, seed = 401) {
     const broad = fbm(nA, u * 16, v * 16, 4), mid = fbm(nB, u * 64, v * 64, 3), fine = fbm(nC, u * 128, v * 128, 2), patch = fbm(nD, u * 8, v * 8, 3);
     // trowel strokes: soft sweeping ridges
     const tr = Math.sin((u * 9 + broad * 2.2) * 6.283 + v * 4) * 0.5 + 0.5;
-    let L = 0.93 + (broad - 0.5) * 0.16 + (mid - 0.5) * 0.08 + (fine - 0.5) * 0.06;
+    let L = 0.93 + (broad - 0.5) * 0.1 + (mid - 0.5) * 0.06 + (fine - 0.5) * 0.05;
     const rep = patch > 0.6 ? Math.min(1, (patch - 0.6) * 8) : 0;   // repaired patches: a touch pinker and smoother
     let R = 0.80 * L, G = 0.645 * L, B = 0.475 * L;
     R += rep * 0.025; G -= rep * 0.006; B -= rep * 0.012;
