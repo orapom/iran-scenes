@@ -21,7 +21,7 @@ export function build(M, bay) {
     eye.setFromMatrixPosition(cam.matrixWorld); G.worldToLocal(eye); const t = performance.now() / 1000; if (t - last < 0.2) return; last = t;
     parts.forEach((L, i) => {
       const on = eye.y < 22 && L.some((p, j) => j % 9 === 0 && Math.hypot(p[0] - eye.x, p[1] - eye.z) < NEAR); let S = sets[i];
-      if (on && !S) { S = sets[i] = pilgrims(M, { count: 0, still: L }); S.group.position.y = MEZZ; G.add(S.group); }
+      if (on && !S) { S = sets[i] = pilgrims(M, { count: 0, still: L, close: true, levels: [11, 30, 60] }); S.group.position.y = MEZZ; G.add(S.group); }
       if (S) { S.group.visible = on; if (on) { S.U.uCam.value.set(eye.x, eye.z); S.update(t); } }
     });
   };

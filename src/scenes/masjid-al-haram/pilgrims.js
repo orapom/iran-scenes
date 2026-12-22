@@ -19,11 +19,11 @@ export const meta = {
 // the mataf's crowd, for tawaf-near.js
 export const live = { set: null };
 
-export function build(M, { count = 20000, still = [], levels } = {}) {
+export function build(M, { count = 20000, still = [], levels, close } = {}) {
   const r = rng(1404 + still.length); let people;
   if (count > 0) people = [...tawaf(r, count / 20000), ...walls(r), ...hijr(r), ...court(r), ...given(r, still.filter(([x, z]) => !inHijr(x, z, -2)), 0.35)];
   else people = given(r, still);
-  const S = crowdSet(M, people, { levels, wall: count > 0 ? [KAABA.dx / 2 - 0.15, KAABA.dz / 2 - 0.15, KAABA.h - 0.4] : null });
+  const S = crowdSet(M, people, { levels, close, wall: count > 0 ? [KAABA.dx / 2 - 0.15, KAABA.dz / 2 - 0.15, KAABA.h - 0.4] : null });
   if (count > 0) live.set = S;
   return { group: S.group, U: S.U, update: S.update, set: S };
 }

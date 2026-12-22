@@ -38,7 +38,7 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 | gates and plazas | `gates/` | outer walls, five monumental gates, stair towers, bridges, west and north plazas, near buildings ([notes](notes/gates.md)) |
 | the Mas'a | `masa/` | Safa, Marwa and the halls between them on three floors, the green stretch, escalators, roof and domes ([notes](notes/masa.md)) |
 | Kaaba, close and inside | `kaaba-inside/` | granite, Black Stone frame, kiswa, door curtain, gold door, roof; the room with its three columns, lamps, stair ([notes](notes/kaaba-inside.md)) |
-| site map | `sitemap.js` | the whole mosque floor by floor, drawn from the same surveyed outlines as the scene; 111 places to jump to |
+| site map | `sitemap.js` | the whole mosque floor by floor, drawn from the same surveyed outlines as the scene; 112 places to jump to |
 | roundels | `sacred-name.js` | «الله» on both arcades, a fixed outline |
 | section contract | `sections.js` | what each section returns; its floors joined into explore mode's `levels` |
 | minarets | `minarets.js` | the gate minarets with balconies lit green at night |
@@ -46,7 +46,7 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 | pilgrims | `pilgrims.js`, `tawaf-near.js`, `crowd/` | one crowd at every distance, moved by one path in the shader: people of `src/lib/people.js` near the eye, lighter figures of the same persons beyond, so nobody changes at the hand-over ([notes](notes/crowd.md), [second pass](notes/crowd2.md)) |
 
 Explore (`explore` in the scene): the whole site on foot (about 37 ha on the ground floor, all of it connected: mataf, halls,
-Mas'a, all five gates and both plazas), the first floor (13.2 m), the Mas'a's floors and the roof (23.4 m) by the
+Mas'a, all five gates and both plazas), the lower balcony round the mataf (6.5 m, from the map), the first floor (13.2 m), the Mas'a's floors and the roof (23.4 m) by the
 escalators; flying up to 140 m. The insides are made as a visitor comes near.
 
 ## Day and night
@@ -60,7 +60,7 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 - One floor level: in reality the halls' ground floor and the plazas lie 6-7 m above the mataf; here all are at 0.
 - The roundels carry the name of God (read on a photo); the kiswa carries its real words, each with a source and a photo ([notes/kiswa.md](notes/kiswa.md); Quran text: Tanzil Project, https://tanzil.net, CC BY 3.0; letter shapes drawn from the font Layla Thuluth 2.0, OFL 1.1). Still ornament: its dedication fields (they name a ruler), one line of the curtain, the gold door; the Quran bands and gate plaques of the building. The hand is a plain bold naskh, not the cloth's stacked thuluth.
 - The pilgrims' faces and hair look modelled at arm's length; no umbrellas, bags, wheelchairs or children.
-- The lower balcony (6.5 m) is seen, not walkable; the roof edge (3.5 m) is an estimate; the real Mas'a side
+- The lower balcony (6.5 m) is reached from the map or by flying: its real stairs are not known; the roof edge (3.5 m) is an estimate; the real Mas'a side
   has no Ottoman arcade.
 - The third expansion's upper block, mezzanines and the plaza east of the Mas'a are not built.
 - Each section's own gaps are listed in `notes/`.

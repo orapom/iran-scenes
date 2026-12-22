@@ -11,7 +11,7 @@ export const meta = {
   id: 'masjid-al-haram/ring-gallery', name: { fa: 'ژرفای شبستان‌های پشت مطاف', en: 'The depth of the galleries behind the mataf' }, kind: 'building-part', place: 'masjid-al-haram', made: 'code',
   size: { w: 169, d: 171, h: 23 }, sources: ['places/masjid-al-haram/notes/fronts.md#depth'], budget: { tris: 280 },
 };
-export const MEZZ = 6.5;   // the lower balcony's floor (seen in arcades-23; not walkable)
+export const MEZZ = 6.5;   // the lower balcony's floor (seen in arcades-23; walked on: halls/index.js, level 'm')
 const F1 = RING.floors[1].toFixed(1), F0 = MEZZ.toFixed(1);
 
 const VERT = `varying vec3 vP; varying vec3 vN; varying float vS; varying vec3 vRay; uniform mat4 uInv;
@@ -87,7 +87,8 @@ export function build(M, grow = 11.6, bay = RING.bay) {
   // halls/index.js switches `stand` off while its real interior shows: then only the part near the eye opens
   const stand = new Object3D(); stand.name = 'gallery-stand-in'; m.add(stand); m.userData.stand = stand;
   // on the lower balcony real figures stand near the eye, the same depth beginning again behind them
-  const d = new Mesh(sweep(grow, [[4.3, MEZZ], [4.3, 12.4]]), deep); d.name = 'gallery-depth-near'; d.onBeforeRender = () => { deep.uniforms.uOpen.value.set(0, 0); deep.uniforms.uInv.value.copy(mat.uniforms.uInv.value); }; m.add(d);
+  const d = new Mesh(sweep(grow, [[4.3, MEZZ], [4.3, 12.4]]), deep); d.name = 'gallery-depth-near'; d.onBeforeRender = (r, s, c) => { const y = c.matrixWorld.elements[13], up = !stand.visible && y > MEZZ + 0.8 && y < RING.floors[1] - 0.6; deep.uniforms.uOpen.value.set(up ? 60 : 0, up ? 26 : 0);   // from the balcony itself the halls behind are seen as they are
+    deep.uniforms.uInv.value.copy(mat.uniforms.uInv.value); }; m.add(d);
   m.onBeforeRender = () => { mat.uniforms.uOpen.value.set(stand.visible ? 0 : 60, 26); mat.uniforms.uInv.value.copy(m.matrixWorld).invert(); };
   return m;
 }

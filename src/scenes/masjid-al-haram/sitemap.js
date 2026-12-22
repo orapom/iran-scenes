@@ -38,6 +38,7 @@ export const sitemap = {
   north: 0,
   floors: [
     { id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 },
+    { id: 'm', name: { fa: 'ایوان پایینی', en: 'Lower balcony' }, z: 6.5 },
     { id: '1', name: { fa: 'طبقهٔ اول', en: 'First floor' }, z: 13.2 },
     { id: 'roof', name: { fa: 'بام', en: 'Roof' }, z: 23.4 },
   ],
@@ -55,6 +56,7 @@ export const sitemap = {
     { id: 'roof-north', name: { fa: 'بام توسعهٔ سوم', en: 'Roof of the third expansion' }, kind: 'roof', floor: 'roof', built: true, poly: poly(NORTH), goto: go([0, -215], [0, 0], FR, 0) },
     { id: 'expansion-ring', name: { fa: 'توسعهٔ مطاف', en: 'The mataf expansion' }, kind: 'hall', floor: 'g', built: true, nolabel: true, poly: poly(polygon(45)), goto: go([-90, 0], [0, 0]) },
     { id: 'expansion-ring-1', name: { fa: 'توسعهٔ مطاف، طبقهٔ اول', en: 'The mataf expansion, first floor' }, kind: 'hall', floor: '1', built: true, nolabel: true, poly: poly(polygon(45)), goto: go([-86, 0], [0, 0], F1, -0.1) },
+    { id: 'balcony', name: { fa: 'ایوان پایینی توسعهٔ مطاف', en: 'Lower balcony of the mataf expansion' }, kind: 'hall', floor: 'm', built: true, poly: poly(polygon(15.8)), goto: go([-83.8, 5], [0, 0], 6.5 + 1.6, -0.1), label: W([-84, 5]) },
     { id: 'ottoman-arcade', name: { fa: 'رواق عثمانی', en: 'The Ottoman arcade' }, kind: 'iwan', floor: 'g', built: true, part: 'masjid-al-haram/ottoman', poly: poly(polygon(9.6)), goto: go([-74, 6], [0, 0]), label: W([0, 76]) },
     { id: 'mataf', name: { fa: 'مطاف', en: 'The mataf' }, kind: 'court', floor: '*', built: true, poly: poly(polygon(0)), goto: go([48, 14], [0, 0], null, 0.1), label: W([-35, 20]) },
     { id: 'hijr', name: { fa: 'حجر اسماعیل', en: 'Hijr Ismail' }, kind: 'wall', floor: 'g', built: true, poly: poly([[-6.4, -8.6], ...Array.from({ length: 11 }, (_, i) => { const a = Math.PI + Math.PI * i / 10; return [6.4 * Math.cos(a), -8.6 + (HIJR.reach + HIJR.t - 2.3) * Math.sin(a)]; }), [6.4, -8.6]]), goto: go([0, -26], [0, 0], null, 0.15) },

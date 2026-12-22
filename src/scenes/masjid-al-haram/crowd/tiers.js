@@ -30,7 +30,8 @@ export function shadeGeometry() { const g = new BufferGeometry(); g.setAttribute
 // people: [{ body, outfit, pose, scale, wide, c: [8], p1: [4], path: [4], sway: [4], ao, group }]
 // levels: other distances for a small set that is only ever seen from afar; wall: [half x, half z, height] of a block at the
 // origin (the Kaaba): groups wholly behind it are not drawn
-export function crowdSet(M, people, { levels = LEVELS, wall = null } = {}) {
+// close: a small set people walk among: its nearest level takes the library's middle figures, with fine folds
+export function crowdSet(M, people, { levels = LEVELS, wall = null, close = false } = {}) {
   const n = people.length, H = Math.max(1, Math.ceil(n / PER_ROW)), W = PER_ROW * 7, D = new Float32Array(W * H * 4);
   const G = new Group(); G.name = 'pilgrims';
   const tex = new DataTexture(D, W, H, RGBAFormat, FloatType); tex.needsUpdate = true;
@@ -52,7 +53,7 @@ export function crowdSet(M, people, { levels = LEVELS, wall = null } = {}) {
     g.r += 1; g.level = -1; g.x = 0; g.z = 0;
   }
   // ---- one mesh per cut and level, made when first needed
-  const mats = [personMaterial(U, false, 0), lowMaterial(U), lowMaterial(U, true)], meshes = new Map(), figures = new Group(); figures.name = 'figures';
+  const mats = [personMaterial(U, false, close ? 1 : 0), lowMaterial(U), lowMaterial(U, true)], meshes = new Map(), figures = new Group(); figures.name = 'figures';
   const seated = (p) => (STANDING.has(p) ? (p.startsWith('haram') ? p : 'walk') : p);
   const keyOf = people.map((p) => {
     const s = STYLE[p.outfit], pose = seated(p.pose), f = /woman/.test(p.body), still = pose !== 'walk', st = still ? (s === 'abaya' ? 'abaya' : s === 'coat' ? 'abaya' : 'covered') : s, b = f ? 'woman' : 'man', far1 = st === 'cloak' ? 'robe' : st === 'coat' ? 'abaya' : st;
@@ -62,7 +63,7 @@ export function crowdSet(M, people, { levels = LEVELS, wall = null } = {}) {
   const caps = new Map(); for (const K of keyOf) for (const k of K) caps.set(k, (caps.get(k) || 0) + 1);
   const meshOf = (k) => {
     let m = meshes.get(k); if (m) return m;
-    const [q, b, s, p] = k.split('|'), g = instanced(q === 't' ? geometryFor(b, s, p, 'tiny') : lowFigure(b, s, p, +q), caps.get(k), 1);
+    const [q, b, s, p] = k.split('|'), g = instanced(q === 't' ? geometryFor(b, s, p, close ? 'mid' : 'tiny') : lowFigure(b, s, p, +q), caps.get(k), 1);
     m = new Mesh(g, mats[q === 't' ? 0 : +q === 2 ? 1 : 2]); m.name = k; m.frustumCulled = false; m.receiveShadow = true; m.userData.n = 0; m.userData.a = g.attributes.aI; figures.add(m); meshes.set(k, m); return m;
   };
   // people's shade on the floor, for everyone in view

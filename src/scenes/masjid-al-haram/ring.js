@@ -48,9 +48,9 @@ export function build(M) {
   const inner = at(0.34), fine = [[foot + 0.28, f1 - 0.2], [MEZZ - 1.5, MEZZ - 0.2]].flatMap(([a, b]) => bake(frontFrame(bay, a, b, 0), inner)); fr.geometry = merge([fr.geometry, ...fine]);
   { const m = run(A.frieze, 'frieze', [[0.325, foot + 0.52], [0.325, f1 - 0.46]]); m.castShadow = false; }
   // ---- railings: steel posts and rails with glass, on both floors and along the roof's edge
-  const RP = bays(G0, bay / 8), rp = Array.from({ length: RP.n }, (_, k) => RP.post(k, 0.45)), steel = bake(block(-0.03, 0.03, 0, 1.12, -0.03, 0.03), [f1 + 0.08, MEZZ + 0.08].flatMap((y) => rp.map((p) => ({ ...p, y }))));
-  const bars = (y) => [section(0.4, 0.5, y + 1.12, y + 1.2), section(0.42, 0.48, y + 0.16, y + 0.21)], rails = run(A.rail, 'steel', ...bars(f1), ...bars(MEZZ));
-  { const m = run(A.glass, 'rail-glass', ...[f1, MEZZ].map((y) => [[0.45, y + 0.22], [0.45, y + 1.1]])); m.castShadow = m.receiveShadow = false; m.renderOrder = 3; }
+  const RP = bays(G0, bay / 8), rp = Array.from({ length: RP.n }, (_, k) => RP.post(k, 0.45)), steel = bake(block(-0.03, 0.03, 0, 1.12, -0.03, 0.03), [f1 + 0.08, MEZZ + 0.08].flatMap((y) => rp.map((p) => ({ ...p, y }))).concat(Array.from({ length: RP.n >> 1 }, (_, k) => ({ ...RP.post(k * 2, 4.1), y: MEZZ }))));
+  const bars = (y) => [section(0.4, 0.5, y + 1.12, y + 1.2), section(0.42, 0.48, y + 0.16, y + 0.21)], rails = run(A.rail, 'steel', ...bars(f1), ...bars(MEZZ), section(4.05, 4.15, MEZZ + 1.12, MEZZ + 1.2), section(4.07, 4.13, MEZZ + 0.16, MEZZ + 0.21));
+  { const m = run(A.glass, 'rail-glass', ...[f1, MEZZ].map((y) => [[0.45, y + 0.22], [0.45, y + 1.1]]), [[4.1, MEZZ + 0.22], [4.1, MEZZ + 1.1]]); m.castShadow = m.receiveShadow = false; m.renderOrder = 3; }
   const E = edge(M, bay); G.add(E);
   // ---- the depth behind, the floodlights, the people at the railings
   const back = gallery(M, G0, bay); G.add(back); ringParts.backs = [back.userData.stand];

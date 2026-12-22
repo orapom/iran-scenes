@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: fifth pass, part 1: the lower balcony on foot
+- **Added:** the mataf expansion's lower balcony (6.5 m) is a floor of its own in explore mode and on the site map: a marble walk
+  all round behind the glass rail, a second rail toward the halls, and from it the halls' real vaults; the people on it are drawn
+  with the library's middle figures near the visitor, no longer angular.
+- **Checked:** day and night, walking and stopping at the rails, set view unchanged, map jumps, all sections still reachable,
+  no page errors.
+- **Reviewed by:** orchestrator. Codex: unavailable (usage limit until 13:36); the next part must try again.
+- **Left:** how people reach this balcony in reality (no stairs built); its rail toward the halls is assumed.
+
 ## 2026-12-22: fourth pass, parts 3 to 5: gallery fronts and hotels, halls, the hand of the kiswa
 - **Gallery fronts and hotels (review points 3, 7, 8):** the expansion's arches stand in front of deep galleries, pointed, with
   carved panels, frieze, coffers and chandeliers; rows of people at both rails, real figures near the eye; a deep roof edge; each bay

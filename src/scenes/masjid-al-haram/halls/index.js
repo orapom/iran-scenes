@@ -7,6 +7,7 @@ import { Group, InstancedMesh } from 'three';
 import { frames, polygon } from '../path.js';
 import { OTTO, RING } from '../plan.js';
 import { ringParts } from '../ring.js';
+import { MEZZ } from '../gallery.js';
 import { MAIN, NORTH, MAIN_1, NORTH_1, NORTH_UP, FAHD_WELL, FAHD_DOMES, NORTH_DOMES, SKYLIGHTS, inside, edgeDist, inset } from './outlines.js';
 import { fields, skyRect } from './field.js';
 import { build as shellOf, along } from './shell.js';
@@ -21,6 +22,8 @@ export const meta = {
   id: 'masjid-al-haram/halls', name: { fa: 'شبستان‌های توسعه‌های سعودی', en: 'Prayer halls of the Saudi expansions' }, kind: 'building', place: 'masjid-al-haram', made: 'code',
   size: { w: 505, d: 537, h: 52 }, sources: ['places/masjid-al-haram/notes/halls.md'], budget: { tris: 1000000 },
 };
+// the lower balcony between the ground and the first floor: its walkable band, metres in from the galleries' line
+const BALCONY = [0.62, 4.0];
 const G0 = OTTO.depth + RING.gap, F1 = RING.floors[1], ROOF = RING.floors[2], REACH = 60;
 
 export function build({ M, ctx }) {
@@ -38,14 +41,16 @@ export function build({ M, ctx }) {
   const rail1 = wallBoxes(polygon(G0 + 0.3), F1, 1.2, 0.3), railR = wallBoxes(polygon(G0 + 0.45), ROOF, 1.2, 0.3);
   const domesR = colliderMesh([...FAHD_DOMES.flatMap((d) => along(circle([...d, 7.4]), ROOF, 2.4, 0.3)), ...along([[-216.5, 27.5], [-199.5, 27.5], [-199.5, 56.5], [-216.5, 56.5]], ROOF, 2.4, 0.3)]);
   const rimR = colliderMesh([...along(inset(MAIN, 1.3), ROOF, 1.6, 0.3), ...along(inset(NORTH, 1.3), ROOF, 1.6, 0.3)]), masa = inset(MAIN, 1.2), rim1 = colliderMesh([...along(MAIN_1, F1, 2.4, 0.4, (i) => { const a = MAIN_1[i], b = MAIN_1[(i + 1) % MAIN_1.length], on = (p) => masa.slice(43).concat([masa[0]]).some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 0.01); return on(a) && on(b); }), ...along(NORTH_1, F1, 2.4, 0.4)]);
+  const colM = colliders(frames(G0, RING.bay).map((f) => [f.x - f.tx * RING.bay / 2 + f.nx * 0.55, MEZZ, f.z - f.tz * RING.bay / 2 + f.nz * 0.55, 1.9, 2.6, 1.2, f.ry]), 'columns-m');
+  const railM = colliderMesh([...along(polygon(G0 + 0.3), MEZZ, 1.2, 0.3), ...along(polygon(G0 + 4.2), MEZZ, 1.2, 0.3)]), floorM = mesh(flat(polygon(G0 + BALCONY[1]), [polygon(G0 + BALCONY[0])], MEZZ + 0.02), M.marble, 'balcony-floor');
   const masts = colliders(sh.mast.map(([x, z]) => [x, ROOF, z, 0.5, 3, 0.5]), 'masts');
   const wellRails = colliderMesh([...along(FAHD_WELL, F1, 1.1, 0.3), ...[...SKYLIGHTS.map((s) => skyRect(s)), ...NORTH_DOMES.map((d) => circle(d))].flatMap((w) => along(w, F1, 1.1, 0.3))]);
   const wallG = []; for (const [P, end] of [[inset(MAIN, 1.2), 43], [inset(NORTH, 1.2), 1e9]]) P.forEach((a, i) => { if (i >= end) return; const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / 2.5); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = a[0] + (b[0] - a[0]) * t, z = a[1] + (b[1] - a[1]) * t; if (!openAt(x, z)) wallG.push([x, 0, z, l / n + 0.1, 2.6, 0.3, Math.atan2(-(b[1] - a[1]), b[0] - a[0])]); } });
   const linG = colliders(wallG, 'lining-g');
   const posts = (k) => colliders(fl[k].flatMap((f) => f.posts || []), 'stair-sides-' + k), pS = posts('south'), pN = posts('north'), pF = posts('fan');
-  for (const o of [colG, linG, pS, pN, pF, col1, rail1, railR, domesR, rimR, rim1, masts, wellRails]) { o.castShadow = o.receiveShadow = false; group.add(o); }
+  for (const o of [colG, linG, pS, pN, pF, col1, rail1, railR, domesR, rimR, rim1, masts, wellRails, colM, railM]) { o.castShadow = o.receiveShadow = false; group.add(o); }
   // the floor of the third expansion, always there (the mataf's own floor plane ends before its north side)
-  const floorN = mesh(flat(inset(NORTH, 1.2), [], 0.02), M.marble, 'floor-north'); group.add(floorN);
+  const floorN = mesh(flat(inset(NORTH, 1.2), [], 0.02), M.marble, 'floor-north'); group.add(floorN, floorM);
 
   // ---- the inside, on first need
   let IN = null, PE = null, on = false, ready = false;
@@ -78,6 +83,7 @@ export function build({ M, ctx }) {
     ground: [floorN, ...fl.south.map((f) => f.ground), ...fl.fan.map((f) => f.ground)],
     solids: [colG, linG, pS, pF],
     levels: [
+      { id: 'm', y: MEZZ, name: { fa: 'ایوان پایینی', en: 'Lower balcony' }, ground: [floorM], solids: [colM, railM] },
       { id: '1', y: F1, name: { fa: 'طبقهٔ اول', en: 'First floor' }, ground: [sh.floor1, sh.floor1N, ringParts.slab1, ...fl.south.map((f) => f.ground), ...fl.fan.map((f) => f.ground), ...fl.north.map((f) => f.ground)].filter(Boolean), solids: [col1, pS, pF, pN, rail1, rim1, wellRails, sh.rails1] },
       { id: 'roof', y: ROOF, name: { fa: 'بام', en: 'Roof' }, ground: [sh.roof, sh.roofN, ...fl.north.map((f) => f.ground)], solids: [railR, pN, domesR, rimR, masts, sh.walls, sh.railsR] },
     ],
