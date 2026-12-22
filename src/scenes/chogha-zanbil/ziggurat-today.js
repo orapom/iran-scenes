@@ -1,0 +1,106 @@
+// The ziggurat of Dur-Untash as it stands today: the brick facings that stand (restored) and those that are torn, the gates
+// with their towers, the open stairs, the blocks and retaining walls on the terraces. Lengths and tops are read off the
+// classic photograph from the south corner (r51), whose camera was solved from the 7.6 m rhythm of the buttresses.
+import { Group } from 'three';
+import { Mason, M } from './mason.js';
+import { SIDES, PLINTH, BAY, S1 } from './ziggurat-measures.js';
+import { height, coreMesh } from './core-today.js';
+import { bricks } from './loose-bricks.js';
+import { masonry } from './masonry-material.js';
+import { FLAT, Footing } from './footing.js';
+
+export const meta = {
+  id: 'chogha-zanbil/ziggurat-today', name: { fa: 'زیگورات امروز', en: 'The ziggurat today' }, kind: 'building', place: 'chogha-zanbil', made: 'code',
+  size: { w: 105.2, d: 105.2, h: 24.4 }, sources: ['NOTES.md#today', 'NOTES.md#ziggurat'], budget: { tris: 220000 },
+};
+
+// a facing at distance d, broken into buttresses and recesses counted from the corner `half`; top(s) or a number
+function facing(m, d, y0, top, s0, s1, o = {}) {
+  const half = o.half ?? d, pr = o.proud ?? 0.42, t = o.t ?? 1.6, T = typeof top === 'function' ? top : () => top; let s = s1;
+  while (s > s0 + 0.02) {
+    const k = Math.floor((half - s + 1e-4) / (BAY / 2)), e = Math.max(s0, half - (k + 1) * BAY / 2), out = k % 2 === 0 ? pr : 0;
+    m.rag(e, s, y0, T, d - t, d + out, { along: 'x', piece: 1.5, amp: o.amp ?? 0.22, faces: 'EWSN', lamp: o.lamp ?? 0.9, mat: o.mat }); s = e;
+  }
+}
+const step = (...P) => (s) => { for (const [a, h] of P) if (s >= a) return h; return P[P.length - 1][1]; };   // tops from the largest s down
+
+// what stands on each side: [distance, foot, top, s0, s1, options]
+const FACES = {
+  SW: [
+    [S1.half, 1.3, step([15, 6.1], [10.2, 6.5]), 10, 49.9], [S1.half, 1.3, step([-15.4, 6.2], [-99, 4.9]), -49.9, -10],
+    [42.4, 5.4, step([35.4, 10.9], [-99, 9.5]), 33.2, 42.8], [41.8, 5.6, 9.4, 6.8, 33.4, { mat: M.torn, proud: 0.12, amp: 1.0 }], [42.2, 5.6, 9.3, 2.2, 7, {}], [42.2, 4.6, step([-12, 8.4], [-22, 7.2], [-33, 9.3], [-99, 8.7]), -42.6, -2.2, { amp: 0.6 }],
+    [40.3, 9.0, 11.2, 14, 40.7, { proud: 0.1 }], [40.3, 9.0, step([-11, 11.7], [-99, 11.4]), -40.7, -2.2, { proud: 0.12 }], [40.3, 9.0, 11.6, 2.2, 14, { proud: 0.12 }],
+    [38.6, 10.8, 12.2, 9, 31, { mat: M.torn, proud: 0.05, amp: 0.9 }],
+    [34.8, 11.2, step([22, 14.8], [14.6, 15.8], [11, 16.9], [-99, 17.8]), 1.6, 35.2], [34.8, 11.2, step([-9.8, 17.8], [-14.2, 16.1], [-21, 14.9], [-24, 13.9], [-99, 13.3]), -35.2, -1.6],
+    [25.4, 17.2, step([4.8, 19.4], [-6, 20.9], [-99, 19]), -6, 10, { proud: 0.05, amp: 0.3 }], [29, 16.4, step([-12.6, 21.4], [-17, 21.3], [-99, 20]), -20, -6.4, { proud: 0.02, t: 4.4, amp: 0.3 }], [32, 16.6, 18.5, -9.8, 6, { proud: 0.05, amp: 0.4 }],
+  ],
+  SE: [
+    [S1.half, 1.3, step([28, 5.4], [8, 6.2]), 7.8, 49.9], [S1.half, 1.3, step([-11, 6.4], [-99, 6.1]), -49.9, -7.6],
+    [40.3, 8.4, step([-14, 11.9], [-99, 11.3]), -40.7, -0.4, { proud: 0.08 }], [40.3, 8.2, 11.8, -0.4, 40.7, { proud: 0.08 }], [42.6, 8.0, 12.6, -13.4, -6.8, { proud: 0.02, t: 3 }], [42.9, 8.0, 12.5, -5.6, 0.4, { proud: 0.02, t: 3 }],
+    [34.8, 11.2, step([24, 14.1], [17.2, 14.6], [-99, 15.0]), -35.2, 35.2],
+    [27.0, 14.6, step([15, 17.6], [6, 18.0], [-16, 18.3], [-99, 17]), -21, 30, { mat: M.torn, proud: 0.3, amp: 1.4 }],
+    [30.5, 14.2, 17.0, 8.2, 10.4, { proud: 0.02 }],
+  ],
+  NW: [
+    [S1.half, 1.3, 6.1, 7.8, 49.9], [S1.half, 1.3, 6.1, -49.9, -7.8], [42.0, 5.6, 8.9, 6, 42.4, { mat: M.torn, amp: 1.1 }], [42.0, 5.6, 8.9, -42.4, -6, { mat: M.torn, amp: 1.1 }],
+    [40.3, 8.8, 10.8, -40.7, 40.7, { proud: 0.1 }], [34.8, 10.8, step([20, 13.2], [-20, 14.0], [-99, 13.4]), -35.2, 35.2],
+    [27.2, 13.8, (s) => 19.8 - Math.abs(s) * 0.05 - (Math.abs(s) > 17 ? (Math.abs(s) - 17) * 0.42 : 0), -27.4, 27.4, { proud: 0.6, amp: 0.7 }],
+  ],
+  NE: [
+    [S1.half, 1.3, step([30, 5.6], [7, 6.0]), 7.8, 49.9], [S1.half, 1.3, step([-26, 6.0], [-99, 5.2]), -49.9, -7.8], [40.3, 6.8, step([4, 9.6], [-99, 10.6]), -40.7, 40.7, { amp: 1.2 }],
+    [34.8, 10.0, step([12, 12.0], [-10, 13.6], [-99, 12.2]), -35.2, 35.2, { amp: 1.0 }],
+  ],
+};
+
+function gate(m, side) {
+  const H = S1.tower, d = S1.half, sw = side === 'SW';
+  // the towers, each of three set-backs, and the deep doorway between them, open to the sky
+  for (const g of [-1, 1]) {
+    const B = (a, b, z0, z1, h) => m.rag(Math.min(g * a, g * b), Math.max(g * a, g * b), 1.3, h, z0, z1, { along: 'x', piece: 2, amp: 0.2, lamp: 0.9 });
+    B(1.1, 1.9, 41.6, d - 0.4, H - 0.3); B(1.9, 3.1, 44, d + 0.7, H); B(3.1, 6.2, 46, d + 1.6, H); B(6.2, 10.2, 46.4, d + 1.0, H - 0.2);
+    // flanking blocks of the outer steps, and the low benches beside them
+    m.box(Math.min(g * 2.3, g * 4.4), Math.max(g * 2.3, g * 4.4), 0, 1.75, PLINTH.half - 0.3, PLINTH.half + 3.4, { lamp: 0.5 });
+    m.rag(Math.min(g * 4.4, g * 8.2), Math.max(g * 4.4, g * 8.2), 0, 1.05, PLINTH.half, PLINTH.half + 1.7, { along: 'x', amp: 0.25 });
+  }
+  m.at(0, 0, 90);   // x now runs inwards from outside: x = d
+  m.back();
+  // outer steps up to the plinth, then the stair through the doorway up to the terrace
+  flight(m, PLINTH.half + 3.2, PLINTH.half - 0.02, 0, 1.3, 2.3, 7);
+  flight(m, d - 0.2, 41.8, 1.3, 6.0, 1.12, 22);
+  if (sw) {
+    flight(m, 41.82, 36.4, 6.0, 11.3, 1.5, 22); flight(m, 34.2, 27.6, 11.4, 17.4, 1.15, 28);
+    for (const g of [-1, 1]) { const a = Math.min(g * 1.5, g * 2.2), b = Math.max(g * 1.5, g * 2.2); for (let i = 0; i < 5; i++) m.box(a, b, 5.4, 7.2 + i * 1.02, 40.4 - i, 41.4 - i, {}); m.rag(Math.min(g * 1.15, g * 2), Math.max(g * 1.15, g * 2), 11, 17.7, 27.4, 34.2, { along: 'z', amp: 0.4 }); }
+  }
+}
+// a flight going in from d0 (outer, y0) to d1 (inner, y1), half-width w about s = 0 (or s0)
+export function flight(m, d0, d1, y0, y1, w, n, s0 = 0, o = {}) {
+  m.at(s0, d0, -90); m.steps(0, d0 - d1, y0, y1, -w, w, { n, base: undefined, ...o }); m.back();
+}
+
+export function makeToday(feet, material) {
+  const m = new Mason(feet, 1250), G = new Group(); G.name = 'ziggurat-today';
+  const P = PLINTH;
+  for (const [k, deg] of Object.entries(SIDES)) {
+    m.at(0, 0, deg);
+    // the plinth's ring, worn at the edge
+    for (const [a, b] of [[-P.half, -4.4], [4.4, P.half - 0.001]]) m.rag(a, b, 0, P.top, P.half - 1.2, P.half, { along: 'x', piece: 1.8, amp: 0.22, faces: 'EWSN', lamp: 0 });
+    m.box(-4.4, 4.4, 0, P.top, P.half - 1.2, P.half + 0.6, { faces: 'SEWt' });
+    m.box(-P.half + 1.2, P.half - 1.2, 0, P.top - 0.02, 48, P.half - 1.2, { faces: 't', mat: M.pave });
+    for (const [d, y0, top, s0, s1, o] of FACES[k]) facing(m, d, y0, top, s0, s1, { half: d < 45 ? Math.min(d, 42) : 49.9, ...o });
+    gate(m, k);
+    // the five rain gutters in each side's first stage: dark slots at the foot
+    for (const s of [-38.1, -23, 23, 38.1]) m.box(s - 0.11, s + 0.11, 1.45, 1.75, S1.half + 0.02, S1.half + 0.45, { mat: M.bitumen, faces: 'S', solid: false });
+    m.back();
+  }
+  // the south-east terrace: retaining walls of plastered mud, two small open stairs, the heap of torn brick (r51)
+  m.at(0, 0, SIDES.SE);
+  m.box(-42, -39.8, 6, 9.2, 42.4, 45.4, {}); flight(m, 46.6, 41.2, 6.0, 9.2, 0.55, 15, -39.2); flight(m, 47.2, 43.6, 6.0, 8.3, 0.7, 11, -11.6);
+  m.box(-18.4, -8, 5.6, 7.6, 46.8, 47.4, { mat: M.plaster }); m.box(-8.6, -8, 5.6, 8.4, 43.4, 47.4, { mat: M.plaster }); m.box(-22, -18.4, 5.6, 7.2, 45.8, 46.4, { mat: M.plaster });
+  m.box(-14, -7.4, 8, 10.3, 43.2, 43.8, { mat: M.plaster }); for (let i = 0; i < 6; i++) m.box(-5.4 + i * 0.9, -4.5 + i * 0.9, 6, 11.0 - i * 0.55, 43.4, 44, {});
+  m.rag(11, 24, 5.6, 7.8, 44, 45, { along: 'x', amp: 0.8 }); m.rag(26, 31, 5.2, 8.0, 42.2, 43, { mat: M.plaster, amp: 0.6 }); m.back();
+  G.add(m.mesh(material, 'ziggurat-today-walls'), coreMesh(material));
+  if (feet.g) feet.g.fn(FLAT, -49.2, 49.2, -49.2, 49.2, height);
+  G.add(bricks(material)); G.userData.rough = true;
+  return G;
+}
+export function build() { return makeToday({ g: new Footing() }, masonry({ age: 1 })); }

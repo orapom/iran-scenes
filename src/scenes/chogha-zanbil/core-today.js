@@ -1,0 +1,78 @@
+// The mud-brick core of the ziggurat as it stands today: terraces of trodden mud behind the restored facings, slopes slumped
+// over them, the scarp on the south-east where the upper stage broke away, the tall stump of the upper temple's mud walls,
+// and the gullied mound behind it. A height field; heights measured in the classic photograph (NOTES.md#today).
+import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh } from 'three';
+import { simplex2, fbm2, ridged, smooth } from './noise.js';
+import { S1, SIDES } from './ziggurat-measures.js';
+import { frame } from './footing.js';
+import { masonry } from './masonry-material.js';
+
+export const meta = {
+  id: 'chogha-zanbil/core-today', name: { fa: 'هستهٔ خشتی فروریخته', en: 'Slumped mud-brick core' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
+  size: { w: 99, d: 99, h: 24.4 }, sources: ['NOTES.md#today'], budget: { tris: 90000 },
+};
+
+const n1 = simplex2(4412), n2 = simplex2(4413), n3 = simplex2(4414), n4 = simplex2(4415);
+const lerpP = (P, d) => { for (let i = 1; i < P.length; i++) if (d >= P[i][0]) { const [a, h] = P[i], [b, g] = P[i - 1]; return h + (g - h) * (d - a) / (b - a || 1); } return P[P.length - 1][1]; };
+const mix = (a, b, t) => a + (b - a) * t;
+
+// each side's profile from the outside in: [distance from the centre, height], at s along the side
+function profile(side, s) {
+  const w = fbm2(n1, s * 0.05 + side.length * 3 + side.charCodeAt(1), 3.3, 3);
+  if (side === 'SW') {
+    const mid = smooth(-13, -9, s) * smooth(14, 10, s), left = smooth(-9, -22, s), far = smooth(-14, -18, s), a = mix(6.0, 4.8, far);
+    return [[50, a - 0.3], [46, a + 0.3 + w * 0.3], [43.2, a + 1.0], [41.8, 9.2], [40.9, 9.5], [39.6, 10.9], [35.6, 11.4], [34.2, mix(mix(14.4, 17.5, mid), 12.9, left)], [29, mix(mix(16.2, 17.8, mid), 14.6, left)], [25.4, mix(mix(18.6, 18.6, mid), 17.4, left)], [24, mix(19.6, 20.6, mid) - left], [17, 21.2], [8, 22.8 + w * 0.5], [0, 23.2]];
+  }
+  if (side === 'SE') {
+    const sc = smooth(33, 28, s) * smooth(-22, -17, s), up = 1 - 0.35 * smooth(-12, 40, s), heap = Math.exp(-((s + 22) ** 2) / 40) * 1.6;   // (s = -z)
+    return [[50, 5.7], [47, 6.2 + w * 0.5], [43, 8.4 + w * 0.9 + heap], [41.6, 9.0 + heap * 0.5], [40.7, 9.2], [39.6, 11.0], [35.6, 11.5], [34.2, 14.2], [28, 14.8 + (1 - sc) * 1.5], [26.6, mix(16.8, 17.9 + w * 0.6, sc)], [20, 19.5 * up + 20 * (1 - up)], [10, 23.4 - 2.0 * smooth(-5, 36, s)], [0, 23.4 - 2.0 * smooth(-5, 36, s)]];
+  }
+  if (side === 'NW') return [[50, 5.7], [46.5, 6.1 + w * 0.4], [43, 7.4 + w], [41.5, 9.4], [39.5, 10.6], [35.6, 11.0], [34.2, 13.6], [28.6, 14.6], [26.8, 18.4 - Math.abs(s) * 0.03], [24.5, 19.6], [14, 21.6], [0, 23.0]];
+  return [[50, 5.5], [46, 6.0 + w * 0.5], [42, 7.6 + w * 1.2], [38.5, 9.8 + w], [35.6, 10.6], [33.8, 13.0], [27, 15.2 + w], [18, 19.0], [8, 22.0], [0, 22.8]];
+}
+const cache = new Map();
+const prof = (side, s) => { const k = side + Math.round(s * 4); let p = cache.get(k); if (!p) cache.set(k, p = profile(side, Math.round(s * 4) / 4)); return p; };
+
+// stairs and doorways cut into the core, in each side's frame: [side or null, d0, d1, half width, y at d1 (outer), y at d0]
+export const CUTS = [
+  { d0: 41.6, d1: 50.2, w: 1.75, y1: 1.15, y0: 5.9 },
+  { side: 'SW', d0: 36.2, d1: 41.6, w: 1.75, y1: 5.9, y0: 11.2 },
+  { side: 'SW', d0: 27.2, d1: 36.2, w: 1.6, y1: 11.2, y0: 17.3 },
+];
+
+export function height(x, z) {
+  const ax = Math.abs(x), az = Math.abs(z), d = Math.max(ax, az);
+  const wob = fbm2(n2, x * 0.06, z * 0.06, 3) * 0.5 * (d < 34 ? 1 : 0.25);
+  let h = Math.min(lerpP(prof(x > 0 ? 'SE' : 'NW', x > 0 ? -z : z), ax + wob), lerpP(prof(z > 0 ? 'SW' : 'NE', z > 0 ? x : -x), az + wob));
+  const in1 = smooth(33.5, 26, d), slope = Math.max(in1, 0.45 * smooth(49, 47, d) * smooth(41, 44, d));
+  const r = Math.hypot(x, z), g = ridged(n4, Math.atan2(z, x) * 13 + fbm2(n1, x * 0.05, z * 0.05, 2) * 0.8, r * 0.05, 3);
+  h -= slope * g * g * mix(0.45, 1.1, smooth(28, 40, d)) * smooth(3, 14, r);
+  h += in1 * (ridged(n3, x * 0.042 + 3, z * 0.042, 2) - 0.42) * 2.0 + fbm2(n2, x * 0.13, z * 0.13, 2) * 0.35 * in1 + fbm2(n1, x * 0.35, z * 0.35, 3) * 0.09 * (0.4 + slope) + fbm2(n3, x * 1.1, z * 1.1, 2) * 0.04;
+  // the stump of the upper temple: a steep block of mud wall standing over everything
+  const jag = fbm2(n2, x * 0.22, z * 0.22, 2) * 0.35, slump = 24.2 - 2.9 * smooth(-1.2, 6.5, x) - 0.6 * smooth(12, 9, z) + fbm2(n1, x * 0.2, z * 0.2, 2) * 0.35; if (x > -1.5 && x < 9 && z > 7 && z < 21) h = Math.max(h, mix(h, slump, smooth(7, 11, z) * smooth(20.5, 15, z) * smooth(9, 5, x)));   // (its far shoulder has melted into the mound)
+  const T = smooth(-9.4 + jag, -8.3 + jag, x) * smooth(1.2 + jag, -0.6 + jag, x) * smooth(9 + jag, 12, z) * smooth(22.3 + jag * 0.4, 21.7 + jag * 0.4, z);
+  if (T > 0) h = Math.max(h, mix(h, 24.35 + fbm2(n1, x * 0.4, z * 0.4, 2) * 0.25, T));
+  for (const c of CUTS) for (const k of c.side ? [c.side] : ['SW', 'SE', 'NE', 'NW']) {
+    const s = k === 'SW' ? x : k === 'SE' ? -z : k === 'NE' ? -x : z, dd = k === 'SW' ? z : k === 'SE' ? x : k === 'NE' ? -z : -x;
+    if (dd > c.d0 && dd < c.d1 && Math.abs(s) < c.w) h = Math.min(h, c.y0 + (c.y1 - c.y0) * (dd - c.d0) / (c.d1 - c.d0) - 0.25);
+  }
+  return h;
+}
+
+export function coreMesh(material, step = 0.45) {
+  const E = 49.3, n = Math.round(2 * E / step), st = 2 * E / n, N = n + 1, H = new Float32Array(N * N), P = new Float32Array(N * N * 3), Nn = new Float32Array(N * N * 3), A = new Float32Array(N * N * 4), uv = new Float32Array(N * N * 2), ix = new Uint32Array(n * n * 6);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const d = E - Math.max(Math.abs(-E + i * st), Math.abs(-E + j * st)), h = height(-E + i * st, -E + j * st); H[j * N + i] = d < 0.01 ? 0 : Math.min(h, 4.7 + d * 1.1); }
+  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const q = j * N + i, l = H[j * N + Math.max(0, i - 1)], r = H[j * N + Math.min(n, i + 1)], u = H[Math.max(0, j - 1) * N + i], d = H[Math.min(n, j + 1) * N + i];
+    const nx = (l - r) / (2 * st), nz = (u - d) / (2 * st), L = Math.hypot(nx, 1, nz), i4 = 5;
+    P[q * 3] = -E + i * st; P[q * 3 + 1] = H[q]; P[q * 3 + 2] = -E + j * st; Nn[q * 3] = nx / L; Nn[q * 3 + 1] = 1 / L; Nn[q * 3 + 2] = nz / L;
+    const g = (a, b) => H[Math.min(n, Math.max(0, b)) * N + Math.min(n, Math.max(0, a))], cav = (g(i - i4, j) + g(i + i4, j) + g(i, j - i4) + g(i, j + i4)) / 4 - H[q];   // hollows are darker
+    A[q * 4] = 14; A[q * 4 + 1] = Math.min(1, Math.max(0.5, 1 - cav * 0.28)); A[q * 4 + 2] = -99; uv[q * 2] = P[q * 3] + P[q * 3 + 2]; uv[q * 2 + 1] = P[q * 3 + 1];
+    if (i < n && j < n) { ix[k++] = q; ix[k++] = q + N; ix[k++] = q + 1; ix[k++] = q + 1; ix[k++] = q + N; ix[k++] = q + N + 1; }
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(Nn, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setAttribute('aM', new Float32BufferAttribute(A, 4)); g.setIndex(new Uint32BufferAttribute(ix, 1));
+  const m = new Mesh(g, material); m.name = 'core-today'; m.castShadow = m.receiveShadow = true; return m;
+}
+export const sideFrame = (k) => frame(0, 0, SIDES[k]);
+export function build() { return coreMesh(masonry({ age: 1 })); }
+export { S1 };

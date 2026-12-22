@@ -1,0 +1,88 @@
+// The land of Dur-Untash: the heights of the plain and the badlands towards the Dez from elevation data (dem.js), levelled
+// where the holy city stands, with the sunken courts round the ziggurat, the gullies east of the temenos and, today, the low
+// bank that is left of the outer wall. `land(x, z)` is what the visitor walks on and what the meshes are made from.
+import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, Mesh, Group } from 'three';
+import { DEM } from './dem.js';
+import { simplex2, fbm2, ridged, smooth } from './noise.js';
+import { HOLLOW, PLAIN, OUTER, TEMENOS, PADS, inside, nearest } from './plan.js';
+import { groundMaterial } from './ground-material.js';
+
+export const meta = {
+  id: 'chogha-zanbil/land', name: { fa: 'دشت و پستی‌وبلندی', en: 'The plain and the badlands' }, kind: 'terrain', place: 'chogha-zanbil', made: 'code',
+  size: { w: 7200, d: 7200, h: 86 }, sources: ['NOTES.md#terrain'], budget: { tris: 160000 },
+};
+
+let grid = null;
+function dem(x, z) {
+  if (!grid) { const b = atob(DEM.b64), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); grid = new Int16Array(a.buffer); }
+  const n = DEM.n, u = Math.min(n - 1.001, Math.max(0, (x - DEM.x0) / DEM.d)), v = Math.min(n - 1.001, Math.max(0, (z - DEM.z0) / DEM.d)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g), q = (a, b) => grid[b * n + a];
+  return ((q(i, j) * (1 - F) + q(i + 1, j) * F) * (1 - H) + (q(i, j + 1) * (1 - F) + q(i + 1, j + 1) * F) * H) / 10;
+}
+const a1 = simplex2(919), a2 = simplex2(920), a3 = simplex2(921);
+
+export function makeLand(era) {
+  const today = era !== 'complete';
+  const raw = (x, z) => {
+    const r = Math.hypot(x, z), k = smooth(230, 560, r);
+    // the plateau of the holy quarter; outwards the measured heights, cut finer than the data shows them
+    let h = PLAIN + k * (dem(x, z) * 0.92 - 0.5);
+    const wild = smooth(380, 900, r) + 0.7 * smooth(180, 300, -z - 0.15 * Math.abs(x)) * smooth(300, 60, Math.abs(x + 90));
+    if (wild > 0.01) { const g = ridged(a3, x * 0.0052, z * 0.0052, 5); h += Math.min(1.2, wild) * (g - 0.45) * 13; }
+    return h;
+  };
+  const pads = PADS.map(([x, z, r]) => [x, z, r, raw(x, z)]);
+  const land = (x, z, fine = true) => {
+    let h = raw(x, z);
+    for (const [px, pz, r, y] of pads) { const d = Math.hypot(x - px, z - pz); if (d < r * 1.7) h += (y - h) * smooth(r * 1.7, r * 0.9, d); }
+    const c = Math.max(Math.abs(x), Math.abs(z));
+    // small swells, and the diggers' low heaps on the south, over which the classic photograph looks
+    h += fbm2(a2, x * 0.012, z * 0.012, 3) * 0.55 * smooth(95, 150, c) + fbm2(a1, x * 0.05, z * 0.05, 2) * 0.16;
+    if (today) h += 0.8 * Math.exp(-(((x - 150) / 26) ** 2 + ((z - 128) / 20) ** 2)) - 0.35 * Math.exp(-(((x - 128) / 20) ** 2 + ((z - 150) / 16) ** 2));
+    if (fine) h += fbm2(a1, x * 0.31, z * 0.31, 3) * (today ? 0.075 : 0.04);
+    if (today && c > 200) {   // what is left of the outer wall and the lost stretches of the temenos: low banks
+      const o = nearest(OUTER, x, z, true); if (o.d < 16) h += Math.exp(-((o.d / 6.5) ** 2)) * (1.7 + 0.9 * fbm2(a2, o.t * 0.02, 5, 3));
+    }
+    return h;
+  };
+  return { land, raw, height: (x, z) => (inHollow(x, z) ? 0 : land(x, z)), level: (x, z) => land(x, z, false) };
+}
+const HB = [-104, 88, -88, 86];
+export const inHollow = (x, z) => x > HB[0] && x < HB[1] && z > HB[2] && z < HB[3] && inside(HOLLOW, x, z);
+
+// a square grid of the land with a hole in the middle; vertices near the courts' edge are drawn onto it, those inside sink
+function patch(L, x0, x1, z0, z1, st, hole, sink, edge) {
+  const nx = Math.round((x1 - x0) / st), nz = Math.round((z1 - z0) / st), N = nx + 1, P = new Float32Array(N * (nz + 1) * 3), ix = [];
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    let x = x0 + i * st, z = z0 + j * st, y; const q = (j * N + i) * 3;
+    if (edge && x > HB[0] - 4 && x < HB[1] + 4 && z > HB[2] - 4 && z < HB[3] + 4) { const e = nearest(HOLLOW, x, z, true); if (e.d < st * 0.62) { x = e.x; z = e.z; y = L.land(x, z); } else if (inside(HOLLOW, x, z)) y = -1.2; }
+    y ??= L.land(x, z, st < 12);
+    if (sink && (i === 0 || j === 0 || i === nx || j === nz)) y -= sink;
+    P[q] = x; P[q + 1] = y; P[q + 2] = z;
+  }
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const x = x0 + (i + 0.5) * st, z = z0 + (j + 0.5) * st; if (hole && x > hole[0] && x < hole[1] && z > hole[2] && z < hole[3]) continue;
+    const q = j * N + i; if (P[q * 3 + 1] < -1 && P[(q + 1) * 3 + 1] < -1 && P[(q + N) * 3 + 1] < -1 && P[(q + N + 1) * 3 + 1] < -1 && edge) continue;
+    ix.push(q, q + N, q + 1, q + 1, q + N, q + N + 1);
+  }
+  let g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(new Uint32BufferAttribute(ix, 1)); g.computeVertexNormals();
+  // skirts along the outer edge and the hole's edge, so that no sky shows between a fine grid and a coarse one
+  const Nn = g.attributes.normal.array, dp = [], dn = [], di = [], low = new Map(), dropped = (q) => { if (!low.has(q)) { low.set(q, N * (nz + 1) + dp.length / 3); dp.push(P[q * 3], P[q * 3 + 1] - st * 0.6, P[q * 3 + 2]); dn.push(Nn[q * 3], Nn[q * 3 + 1], Nn[q * 3 + 2]); } return low.get(q); };
+  const wall = (a, b) => { const c = dropped(a), d = dropped(b); di.push(a, b, c, b, d, c, a, c, b, b, c, d); }, at = (i, j) => j * N + i;
+  const rim = (i0, i1, j0, j1) => { for (let i = i0; i < i1; i++) { wall(at(i, j0), at(i + 1, j0)); wall(at(i, j1), at(i + 1, j1)); } for (let j = j0; j < j1; j++) { wall(at(i0, j), at(i0, j + 1)); wall(at(i1, j), at(i1, j + 1)); } };
+  rim(0, nx, 0, nz); if (hole) { const a = Math.round((hole[0] - x0) / st - 0.001), b = Math.round((hole[1] - x0) / st), c = Math.round((hole[2] - z0) / st - 0.001), d = Math.round((hole[3] - z0) / st); rim(a, b, c, d); }
+  const G = new BufferGeometry(), cat = (a, b) => { const r = new Float32Array(a.length + b.length); r.set(a); r.set(b, a.length); return r; };
+  G.setAttribute('position', new Float32BufferAttribute(cat(P, dp), 3)); G.setAttribute('normal', new Float32BufferAttribute(cat(Nn, dn), 3)); const I = new Uint32Array(ix.length + di.length); I.set(ix); I.set(di, ix.length); G.setIndex(new Uint32BufferAttribute(I, 1)); G.computeBoundingSphere(); return G;
+}
+export function* landMeshes(L, mat) {
+  const G = new Group(); G.name = 'land'; const add = (g) => { const m = new Mesh(g, mat); m.receiveShadow = true; G.add(m); return m; };
+  // (the near ground in four quarters, so that those behind the eye are not drawn)
+  for (const [a, b] of [[-240, 0], [0, 240]]) for (const [c, d] of [[-240, 0], [0, 240]]) { add(patch(L, a, b, c, d, 2.4, null, 0, true)); yield; }
+  add(patch(L, -912, 912, -912, 912, 12, [-236, 236, -236, 236], 0)); yield;
+  add(patch(L, -3600, 3600, -3600, 3600, 75, [-900, 900, -900, 900], 0));
+  // from there on the land lies flat to the edge of sight
+  const n = 48, P = [], ix = []; for (let i = 0; i <= n; i++) { const a = i / n * 6.28319, c = Math.cos(a), s = Math.sin(a), k = 3560 / Math.max(Math.abs(c), Math.abs(s)); for (const [r, y] of [[k, -46], [9000, -34], [26000, -30]]) P.push(c * r, y, s * r); if (i < n) for (const o of [0, 1]) { const q = i * 3 + o; ix.push(q, q + 3, q + 1, q + 1, q + 3, q + 4); } }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals(); add(g).frustumCulled = false;
+  return G;
+}
+export function build() { const L = makeLand('today'), it = landMeshes(L, groundMaterial({ era: 'today' })); let r; while (!(r = it.next()).done); return r.value; }
+export { TEMENOS };

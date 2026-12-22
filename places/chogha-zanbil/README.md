@@ -1,94 +1,91 @@
 # «چغازنبیل» — Chogha Zanbil
 
-- **Persian / English:** «چغازنبیل» / Chogha Zanbil (as in `src/places.js`; city «شوش» / Shush, province «خوزستان» / Khuzestan)
-- **Province / country:** Khuzestan, Iran
-- **Scene:** `src/scenes/chogha-zanbil.js`, parts in `src/scenes/chogha-zanbil/`
+- **Persian / English:** «چغازنبیل» / Chogha Zanbil, the ancient Dur-Untash (city «شوش» / Shush, province «خوزستان» / Khuzestan)
+- **Scene:** `src/scenes/chogha-zanbil.js`, parts in `src/scenes/chogha-zanbil/`; site map `src/scenes/chogha-zanbil/sitemap.js`
 - **Live:** https://orapom.github.io/iran-scenes/chogha-zanbil/
-- **State:** built (`built: true` in `src/places.js`); not accepted yet: the refine round after the 16 Dec review has not run
+- **State:** built, two eras (`today`, `complete`), walkable and flyable; pass 2 of 23 Dec 2026
 
 ## What it is
-Chogha Zanbil is the Elamite ziggurat near Shush in Khuzestan, built about 1250 BC by the Elamite king
-Untash-Napirisha as the centre of a new religious city. Its square base is about 105 m a side; it was built of
-sun-dried mud brick faced with fired brick, and less than half of its original height still stands. In 1979 it was the
-first site in Iran inscribed on the UNESCO World Heritage List. The scene shows it as it stands today, from the plain.
+Chogha Zanbil is the ziggurat and holy city that the Elamite king Untash-Napirisha founded about 1250 BC near Shush. The
+square ziggurat is about 105 m a side, of sun-dried brick faced with fired brick, and stood about 52 m high in five
+stages; about 25 m are left. Round it lay paved courts, temples, three enclosure walls, palaces with vaulted tombs and a
+reservoir. In 1979 it was the first site in Iran on the World Heritage List.
 
-چغازنبیل زیگورات ایلامی در نزدیکی شوش در استان خوزستان است که اونتاش‌ناپیریشا، شاه ایلام، حدود سال ۱۲۵۰ پیش از میلاد
-آن را در دل شهری دینی و تازه‌ساز بنا کرد. پایهٔ مربع آن حدود ۱۰۵ متر در ۱۰۵ متر است؛ هستهٔ آن از خشت است و رویهٔ آن از
-آجر پخته، و امروز کمتر از نیمی از بلندی آغازینش برجا مانده است. چغازنبیل در سال ۱۹۷۹ نخستین اثر ایران بود که در فهرست
-میراث جهانی یونسکو ثبت شد. این صحنه زیگورات را همان‌گونه که امروز هست، از دشت، نشان می‌دهد.
+چغازنبیل، شهر باستانی دورانتاش، زیگورات و شهر مقدسی است که اونتاش‌ناپیریشا، شاه ایلام، حدود ۱۲۵۰ پیش از میلاد نزدیک شوش
+ساخت. پایهٔ مربع زیگورات حدود ۱۰۵ متر است؛ هستهٔ آن خشت و رویهٔ آن آجر پخته بود و در پنج طبقه حدود ۵۲ متر بلندی داشت که
+امروز نزدیک ۲۵ متر آن مانده است. گرداگرد آن حیاط‌های آجرفرش، نیایشگاه‌ها، سه حصار، کاخ‌هایی با آرامگاه‌های طاق‌دار و یک
+آب‌انبار بود. این محوطه در سال ۱۹۷۹ نخستین اثر ایران در فهرست میراث جهانی شد.
 
 ## The viewpoint and why
-The classic corner view that most photos take (reference photos r27, r07, f70, f80): standing on the plain inside the
-enclosure, off one corner of the ziggurat, seeing two faces at once. The left face carries the round stepped altar in
-front of its gate; the restored first stage runs across the frame, the upper stages step back in ragged stretches, and
-the tall surviving corner of the upper temple stands at top left with the pale mud-brick core slumped beside it.
+The classic photograph (r51): from the south corner looking due north, the south-west face on the left and the south-east
+face on the right. The photograph was solved for its camera (NOTES.md#camera); the scene stands a little nearer on the same
+line, so that both corners fill the frame. The same camera serves both eras. The phone has the same spot with a wider lens.
 
-| View | Used when | Camera (x, y, z) | Looks at | Vertical fov | Distance from the centre |
-|---|---|---|---|---|---|
-| `wide` (desktop) | aspect ≥ 0.8 | (155, 1.7, 177) | (−4, 13.5, −2) | 26° | ~235 m |
-| `tall` (phone) | aspect < 0.8 | (118, 1.6, 135) | (−8, 14.0, −2) | 38° | ~179 m |
+| View | Used when | Camera (x, y, z) | Looks at | Vertical fov |
+|---|---|---|---|---|
+| `wide` | aspect ≥ 0.85 | (157, 3.3, 160) | (0, 13.2, 1.5) | 25.4° |
+| `tall` | aspect < 0.85 | (157, 3.3, 160) | (0, 6.5, 0.5) | fits the monument's width |
 
-A long lens on purpose: the first pass stood closer with a wide lens (145 m, fov 42), and the near first-stage walls
-dwarfed the upper tiers; from ~235 m with fov 26 the stages stack as in r27 (build log 2026-12-15). The phone has its own
-nearer, wider view and its own foreground ruins, because in the first pass half the phone frame was empty ground.
+## The two eras, and what is proven
+Frame of the scene: the ziggurat's centre at 0,0; +x south-east, +z south-west; y 0 is the paved court, the plain is ~1.6.
 
-The compass direction of the view is not recorded. A Commons photo title puts the real round altar on the
-south-western side, which would put the camera off the south corner looking north; this is inferred, not checked.
+**Today**: heights and set-backs of every face from r51 and the close photographs; the plan of the rest from the excavation's
+site plan laid over the map (near the ziggurat good to 1-2 m, by the outer wall 5-15 m).
+
+**Complete, about 1250 BC**
+
+| Thing | Standing of the evidence |
+|---|---|
+| Base 105.2 m, first stage 8 m, buttress rhythm 7.6 m, a gate with a vaulted stair in each side | measured |
+| Five stages, about 52 m, a temple on top faced with glazed brick | the excavator's reconstruction |
+| How the height is shared among stages 2-5; crenels; gutters' form | **inferred** |
+| Only the south-west side leads on above the first terrace | reported; the inner stairs circling SW → SE → NE to the top are **inferred** |
+| The plan of the top temple, its colours' arrangement, the god's image (a plain veiled shape) | **inferred**; glazed blue-green brick and plaques were found |
+| Glazed humped bull at the north-east gate; griffin pieces at others | found; pairs at all four gates are **inferred** |
+| Temples', palaces', walls' and tombs' plans | from the excavation plans (simplified); wall heights, roofs, door heights **inferred** |
+| The fourteen platforms, round altars, offering tables, water jars, reservoir with nine slots | found; heights of the finished tables and altars **inferred** |
+| Royal tombs under Palace I (vaults, stairs) | found; contents not shown |
+| Tents and reed huts of pilgrims, brick stacks and kiln, palms and gardens, clothing of the people, fire bowls | **inferred**: accounts of the site suppose huts and tents, as few houses were found |
+| Inscriptions | every 11th course is only a tone band; no text is drawn |
 
 ## How it is built
-All geometry and textures are procedural; there are no image files.
+All geometry and textures are made by code. `mason.js` is the kit: boxes, broken wall tops, steps, vaults, crenels, turned
+shapes, which also write where a visitor can stand (`footing.js`), so that walking always agrees with what is seen.
 
-| Part | File(s) | How |
-|---|---|---|
-| scene, enclosure, court, altar, lamps, light, camera | `src/scenes/chogha-zanbil.js` | Shadow map (4096², redrawn only when the light or aspect changes); one builder geometry for the inner enclosure wall (ragged stretches, gateways, breaches), the low restored outer wall at the foot, court kerb and paved ways, five temple/storeroom foundations and 13 foreground ruin walls (`RUINS`); the round altar as three brick cylinders; 72 lamp fixtures in one `InstancedMesh`; `VIEW` holds the two cameras; day/night colours. |
-| ziggurat (stages, gates, temple corner, rubble) | `src/scenes/chogha-zanbil/ziggurat.js` | `LV` stage table (base course + four stages), `TEMPLE` box; `makeLayout()` gives the mud-core height field and one erosion field per stage and side; walls built from boxes with ragged tops (columns 0.35–1.6 m wide stopping at different courses), 19 regular buttress panels per side on stage 1, irregular above; arched gate with towers mid-side; stairway up stage 2; instanced brick rubble heaps. |
-| brick and mud materials | `src/scenes/chogha-zanbil/ziggurat.js` | `brickMaterial()` patches a standard material: stretcher-bond square bricks fading by distance, original vs repaired patches, per-brick tone, a faint band every 11th course, rounded edges in the normal, rain streaks, ledge dust, damp feet with salt, putlog holes, night lamp light per pixel; `mudMesh()`/`mudMaterial()` a 340 × 340 vertex-coloured height field with gullies, mud-brick courses on cut faces and sherds. |
-| ground and plants | `src/scenes/chogha-zanbil/ground.js` | Gently rolling plain in two planes with one shader: cracked compacted clay, damp hollows, pebbles, brick grit, runnels, tyre ruts, footpath, the paved court of ~0.52 m bricks; up to 22 000 instanced dry grass tufts moving in the wind, shrubs, thorn and tamarisk trees, 9 date palms far off; pebbles and fallen bricks handed to the rubble mesh. |
-| textures | `src/scenes/chogha-zanbil/textures.js` | A tiling noise sheet and its normal map; a Voronoi crack texture for the clay crust. |
-| shared shader bits | `src/scenes/chogha-zanbil/shade.js` | Uniforms (time, night, haze), a hash, the haze that replaces three.js fog in every material, the wind. |
-| noise | `src/scenes/chogha-zanbil/noise.js` | Seeded 2D simplex noise, fbm, ridged and billow variants. |
+| Part | File |
+|---|---|
+| scene, camera, light, floors to walk on | `chogha-zanbil.js` |
+| the plan: walls, gates, ways, places of buildings | `plan.js` |
+| ziggurat today / its mud core / fallen brick | `ziggurat-today.js`, `core-today.js`, `loose-bricks.js` |
+| ziggurat complete, guardians | `ziggurat-complete.js`, `guardians.js` |
+| shared measures of both | `ziggurat-measures.js` |
+| courts, altars, platforms, reservoir; jars | `courts.js`, `vessels.js` |
+| three enclosure walls and gates | `enclosures.js` |
+| temples; palaces and tombs; their plans; walls from plans | `temples.js`, `palaces.js`, `temple-plans.js`, `palace-plans.js`, `blocks.js` |
+| tents, huts, kiln, signs | `camp.js` |
+| fire bowls, lamp housings | `fires.js` |
+| people | `folk.js` (shared library) |
+| land from elevation data; ground; scrub, stones, palms | `land.js`, `dem.js`, `ground-material.js`, `scrub.js` |
+| brick and all masonry finishes | `brick-texture.js`, `masonry-material.js` |
+| noise, textures, haze; a part by itself | `noise.js`, `textures.js`, `shade.js`, `solo.js` |
 
-With `?debug=1` the scene exposes `window.__cz` (scene, sun, layout and start-up times per step); setting
-`__cz.cam = [[x,y,z],[x,y,z]]` moves the camera for tests.
+`?debug=1` exposes `window.__cz`; `__cz.cam = [[x,y,z],[x,y,z],fov]` moves the camera for tests.
 
 ## Day and night
-- **Day:** a bright, hazy late-morning sun high on the left of the frame (light from 128° relative to the view, 46° up);
-  the left face in half-shadow, the right one lit; warm haze `#e6dccb`.
-- **Night:** the moon at the same screen point. 72 separate lamp fixtures at the foot of the walls (one per stage-1
-  panel, two before each gate) throw warm pools up the first-stage faces with quick 1/r² falloff, computed in the
-  shaders rather than as real lights; recesses, upper stages and the mud top fall dark; the ground is warm dark brown.
-  Matched to the floodlit dusk photos r18 and f71.
-
-## Eras
-`today` only. The scene has no `eras` export. A `complete` state (about 1250 BC: five stages, about 52 m by the usual
-estimate, the temple on top, glazed brick, bulls at the gates, stairs, court paving, enclosure walls, processional way)
-was briefed on 2026-12-15 (`briefs/2026-12-15-chogha-zanbil-eras-task.md`) but not built.
+- **Day**: opens at 16:20 in early April: afternoon sun from the west-south-west, the south-west face lit, the south-east in shade,
+  as in r51. The sky library turns the sun, really behind the camera, into the frame.
+- **Night, today**: broad amber floodlight on the brick terraces, the mud top and ring wall dark (r18).
+- **Night, complete**: fire bowls at gates, altars, stair doors and along the ways; the walls lit from their feet.
 
 ## Known gaps
-From the last build log (15 Dec) and the outside review of 16 Dec (`reviews/2026-12-16-codex-codex.md`; none of its
-points has been checked against the photos yet):
-- Real wall tops are more crumbled and rounded than these stepped boxes; the temple corner steps down too evenly.
-- At ~235 m the brick courses read only as tone; the inscribed-brick band is not visible.
-- No glazed bull figures or gate guardhouses.
-- Review: the lowest tier and upright blocks centre-left read as a stack of walls (r27 shows a shallower lowest tier
-  and a broad rubble shelf); night lamps read as evenly spaced cones rather than broad amber bands over several tiers
-  (r18, f71); brick joints too fine and white streaks repeated (r38, r03); the exposed core looks like loose pale sand
-  (r27, r34); foreground ruins too crisp and disconnected (r28, r36); grass tufts too even on the phone (r16, r25);
-  the phone view clips both ends of the monument (r25); the brick plinth reads as a flush strip (f70, r38).
-- The size of the inner enclosure (`ENCL` = 190 m half-width) and the court (`COURT` = 66 m) has no recorded source.
-- The code comment on `VIEW` says ~180 m for the desktop view; it is ~235 m. `uRot` in `shade.js` is unused.
-- Frame cost is over the project budget (below).
+- Palace, temple and tomb interiors carry few furnishings; the rooms inside the first stage are not cut out.
+- The mud mound today is smoother than the real gullied one; the upper south-east scarp needs its broken brick edge.
+- Clothing is the library's plain long robe, not a study of Elamite dress; no women in the complete era yet.
+- The excavation house, car park and guard buildings of today are not built.
 
 ## Frame time
-All headless at 2560×1600; the machine is not recorded.
-
-| When | Day | Night | Phone | Start-up | Source |
-|---|---|---|---|---|---|
-| 2026-12-15, pass 1 | 4.0–4.5 ms | 5.8 ms | 2.5–2.9 ms | 1.0–2.9 s | `briefs/2026-12-15-progress-pass1.md` |
-| 2026-12-15, pass 2 (committed state) | 7.3–9.7 ms | 8.0–9.5 ms | 4.6 ms | ~0.9 s | `briefs/2026-12-15-progress-before-refine.md` |
-| 2026-12-16, review shots (phone at 750×1624) | 11.4 ms | 10.95 ms | 5.5 / 5.27 ms | 840–861 ms | outside review batch log, as recorded in `docs/scenes/chogha-zanbil.md` |
-
-Not yet measured on the reference M3 Pro. The project budget is ~6 ms; the pass-2 brief allowed up to 10 ms headless.
+Headless on the shared, loaded machine at 1280×800 (23 Dec 2026): `today` 3-6 ms, `complete` 4-7 ms, up to twice that while
+other sessions render; 20-42 draw calls, 0.8-1.1 million triangles; start-up 0.5-0.7 s of building. Not yet measured at 2560×1600.
 
 ## History of the place
 Chogha Zanbil was founded about 1250 BC (the conventional date; the king's reign may fall in the 14th or 13th century

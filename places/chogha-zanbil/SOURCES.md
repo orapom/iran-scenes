@@ -54,6 +54,7 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | r48.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
 | r49.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
 | r50.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
+| r51.jpg | unknown | unknown | unknown | the classic panorama from the south corner; the scene's measured view | 2026-12-15 |
 | web/f70.jpg | unknown | https://live.staticflickr.com/7395/16195410968_63e0b6d5f8.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/f71.jpg | unknown | https://live.staticflickr.com/8819/17089936051_f36c3442e3.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
 | web/f72.jpg | unknown | https://live.staticflickr.com/1927/31042674458_f3053712e9.jpg | Flickr (author and licence on the photo page) | URL from the worker's notes line that names this file | 2026-12-15 |
@@ -103,6 +104,14 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Persian Wikipedia, «چغازنبیل» | https://fa.wikipedia.org/wiki/%DA%86%D8%BA%D8%A7%D8%B2%D9%86%D8%A8%DB%8C%D9%84 | history: builder, about 1250 BC, first Iranian World Heritage site (1979) |
 | UNESCO World Heritage List, Tchogha Zanbil | https://whc.unesco.org/en/list/113 | date of the builder's reign (cited in the map-point/date research) |
 | Commons category Chogha_Zanbil | https://commons.wikimedia.org/wiki/Category:Chogha_Zanbil | the r* reference photos |
-| Plan of the ziggurat (Commons, not saved locally as r43) | https://upload.wikimedia.org/wikipedia/commons/e/e5/Ziggurat_D%C5%ABr_Untash.png | plan; listed in the pass-1 photo list, not used for the geometry |
+| Plan of the ziggurat (Commons, not saved locally as r43) | https://upload.wikimedia.org/wikipedia/commons/e/e5/Ziggurat_D%C5%ABr_Untash.png | plan; listed in the pass-1 photo list |
 | Model of the ziggurat (Commons, not saved locally as r13) | https://upload.wikimedia.org/wikipedia/commons/6/6b/Chogha_Zanbil%2C_Ziggurat_%28model%29.jpg | a model; listed in the pass-1 photo list |
-| Elevation data | none | no elevation data or plan drawing was used; sizes come from the brief and photo proportions |
+| Site plan, corrected (CC BY-SA 3.0) | https://commons.wikimedia.org/wiki/File:Dor_ontash_map_cor.jpg | the whole plan: walls, gates, temples (2026-12-23) |
+| Site plan, first version (CC BY-SA 3.0) | https://upload.wikimedia.org/wikipedia/commons/b/b2/Dor_ontash_map.jpg | the same, for comparison (2026-12-23) |
+| Clay tower model (CC BY-SA 3.0) | https://upload.wikimedia.org/wikipedia/commons/e/e9/Maquette_ancient_iran.jpg | rounded crenels of the time (2026-12-23) |
+| Paper with plates of the excavation plans, 2025, DOI 10.22034/jspr.2025.2044570.1084 | https://www.ensani.ir/fa/article/download/610651 | plans of temples and palaces, water works (2026-12-23) |
+| Persian encyclopaedia article «چغازنبیل» | https://fa.wikifeqh.ir/چغازنبیل | rooms, courts, platforms, reservoir (2026-12-23) |
+| Persian newspaper article | https://www.hamshahrionline.ir/news/70146 | same subjects (2026-12-23) |
+| Livius, Dur-Untash (with inner court, outer court, ziggurat pages) | https://www.livius.org/articles/place/dur-untas-choga-zanbil/ | courts, gates, stairs, tombs (2026-12-23) |
+| Map data, ODbL 1.0 (outer wall way 403231761) | https://www.openstreetmap.org/way/403231761 | outer wall, palaces' corners, position (2026-12-23) |
+| Elevation: Terrarium tiles (SRTM and others), zoom 13 | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | the land over 7.2 km (2026-12-23) |

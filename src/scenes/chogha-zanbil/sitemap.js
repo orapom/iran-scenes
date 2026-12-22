@@ -1,0 +1,53 @@
+// The site map of Dur-Untash, from the same plan the scene is built from (plan.js, the temples' and palaces' plans), north up.
+import { RING, HOLLOW, TEMENOS, OUTER, RING_GATES, TEMENOS_GATES, OUTER_GATES, WAYS, TRACK, SITES, PLAIN } from './plan.js';
+import { place, frame } from './footing.js';
+import { TEMPLES } from './temples.js';
+import { PALACES, TOMBS } from './palaces.js';
+import { STAGES, PLINTH, SIDES } from './ziggurat-measures.js';
+import { ALTARS } from './courts.js';
+import { CLIMB } from './ziggurat-complete.js';
+
+const sq = (h) => [[-h, -h], [h, -h], [h, h], [-h, h]], nm = (fa, en) => ({ fa, en });
+const siteF = (k) => frame(SITES[k].at[0], SITES[k].at[1], SITES[k].rot), rect = (f, [a, b, c, d]) => [[a, b], [c, b], [c, d], [a, d]].map(([x, z]) => place(f, x, z));
+const mid = (P) => [P.reduce((s, p) => s + p[0], 0) / P.length, P.reduce((s, p) => s + p[1], 0) / P.length];
+// the way to look from p towards q, as a yaw (0 along -z, + to the left)
+const look = (p, q) => Math.atan2(-(q[0] - p[0]), -(q[1] - p[1]));
+const foot = (p, q, level = 'g') => ({ pos: [p[0], null, p[1]], yaw: look(p, q), pitch: 0.03, level });
+const A = [];
+const add = (id, name, kind, poly, o = {}) => A.push({ id, name, kind, floor: 'g', poly, built: true, ...o });
+
+add('courts', nm('حیاط‌های گرد زیگورات', 'Courts round the ziggurat'), 'court', HOLLOW, { goto: foot([40, 63], [20, 40]), h: 0.1, base: -PLAIN * 0, label: [30, 64] });
+add('ziggurat', nm('زیگورات', 'The ziggurat'), 'building', sq(PLINTH.half), { goto: foot([0, 68], [0, 40]), h: 8, detail: { parts: [{ poly: sq(PLINTH.half), base: 0, h: 1.3 }, ...STAGES.map((s) => ({ poly: sq(s.half), base: s.y0, h: s.y1 - s.y0, roof: 'flat' }))] } });
+for (const [k, deg] of Object.entries(SIDES)) { const f = frame(0, 0, deg), n = { SW: ['دروازهٔ جنوب‌باختری', 'South-west gate'], SE: ['دروازهٔ جنوب‌خاوری', 'South-east gate'], NE: ['دروازهٔ شمال‌خاوری', 'North-east gate'], NW: ['دروازهٔ شمال‌باختری', 'North-west gate'] }[k]; add(`gate-${k.toLowerCase()}`, nm(...n), 'gate', rect(f, [-10, 38.4, 10, 51.6]), { goto: foot(place(f, 0, 61), [0, 0]), h: 10 }); }
+STAGES.slice(1).forEach((s, i) => add(`terrace-${i + 1}`, nm(['ایوان یکم', 'ایوان دوم', 'ایوان سوم', 'ایوان چهارم'][i], ['First terrace', 'Second terrace', 'Third terrace', 'Fourth terrace'][i]), 'terrace', sq(STAGES[i].half), { floor: `t${i + 1}`, h: 0.2, goto: foot([i ? 0 : 6, (STAGES[i].half + s.half) / 2], [40, (STAGES[i].half + s.half) / 2], `t${i + 1}`), eras: ['complete'] }));
+add('top-temple', nm('نیایشگاه بالای زیگورات', 'The temple on top'), 'hall', sq(STAGES[4].half), { floor: 't4', h: 8, eras: ['complete'], goto: foot([-13, 0], [0, 0], 't4') });
+for (const c of CLIMB) { const H = STAGES[c.i].half; add(`stair-${c.i}`, nm(['پلکان ایوان دوم', 'پلکان ایوان سوم', 'پلکان ایوان چهارم'][c.i - 1], `Stair to terrace ${c.i + 1}`), 'stair', rect(frame(0, 0, SIDES[c.side]), [c.s - 1.1, H - 5.4, c.s + 16.2, H - 3.2]), { floor: `t${c.i}`, eras: ['complete'], goto: foot(place(frame(0, 0, SIDES[c.side]), c.s, H + 2.5), [0, 0], `t${c.i}`) }); }
+ALTARS.forEach(([x, z], i) => add(`altar-${i}`, nm('محراب گرد', 'Round altar'), 'area', Array.from({ length: 12 }, (_, k) => [x + 3.2 * Math.cos(k / 2 * 1.0472), z + 3.2 * Math.sin(k / 2 * 1.0472)]), { h: 2, goto: foot([x + 5.5, z], [x, z]), nolabel: true }));
+add('platforms', nm('چهارده سکوی قربانی', 'The fourteen platforms'), 'area', [[57, -4.6], [71.4, -4.6], [71.4, 4.6], [57, 4.6]], { h: 0.3, goto: foot([73.5, 0], [60, 0]) });
+for (const [id, plan, site, h, , fa, en] of TEMPLES) {
+  const f = siteF(site), P = plan.outer.length === 1 ? rect(f, plan.outer[0]) : rect(f, plan.outer.reduce((b, o) => [Math.min(b[0], o[0]), Math.min(b[1], o[1]), Math.max(b[2], o[2]), Math.max(b[3], o[3])], [1e9, 1e9, -1e9, -1e9])), c = plan.rooms.find((r) => r.open && r.name) || plan.rooms[0], [x0, z0, x1, z1] = c.r, p = place(f, x0 + (x1 - x0) * 0.5, z0 + (z1 - z0) * 0.86), q = place(f, (x0 + x1) / 2, z0);
+  add(id, nm(fa, en), 'building', P, { h, goto: foot(p, q) });
+  plan.rooms.forEach((r, i) => { if (r.name) { const R = rect(f, r.r), m = mid(R), w = r.r, e = place(f, (w[0] + w[2]) / 2 + (r.open ? 1.6 : 0), w[1] + (w[3] - w[1]) * 0.75); add(`${id}-${i}`, nm(r.name.fa, r.name.en), r.open ? 'court' : 'room', R, { goto: foot(e, m), nolabel: !r.open }); } });
+}
+for (const [id, plan, h, , fa, en] of PALACES) {
+  const f = siteF(id), b = plan.outer.reduce((q, o) => [Math.min(q[0], o[0]), Math.min(q[1], o[1]), Math.max(q[2], o[2]), Math.max(q[3], o[3])], [1e9, 1e9, -1e9, -1e9]), named = plan.rooms.filter((r) => r.name), c = named[0].r;
+  add(id, nm(fa, en), 'building', rect(f, b), { h, goto: foot(place(f, (c[0] + c[2]) / 2, c[1] + (c[3] - c[1]) * 0.8), place(f, (c[0] + c[2]) / 2, c[1])) });
+  named.forEach((r, i) => { const w = r.r; add(`${id}-${i}`, nm(r.name.fa, r.name.en), r.open ? 'court' : 'hall', rect(f, w), { goto: foot(place(f, (w[0] + w[2]) / 2, w[3] - 1.2), place(f, (w[0] + w[2]) / 2, w[1])), nolabel: i > 0 }); });
+}
+{ const f = siteF('palace1'); TOMBS.forEach((t, i) => { const s = t.z0 + 0.5, L = t.short ? 6.4 : 11; add(`tomb-${i}`, nm(`آرامگاه ${['یکم', 'دوم', 'سوم', 'چهارم', 'پنجم'][i]}`, `Royal tomb ${i + 1}`), 'room', rect(f, [t.x - 2.1, s, t.x + 2.1, s + L]), { floor: 'tomb', h: 4, goto: foot(place(f, t.x, s + 1.2), place(f, t.x, s + L), 'tomb') }); }); }
+{ const [x, z] = SITES.reservoir.at; add('reservoir', nm('آب‌انبار و تصفیه‌خانه', 'Reservoir and filter basin'), 'water', [[x - 12, z - 7], [x + 2.5, z - 7], [x + 2.5, z + 7], [x - 12, z + 7]], { goto: foot([x + 5, z], [x, z]), h: 1 }); }
+const gateName = { ne: ['دروازهٔ حیاط شمال‌خاوری', 'Gate of the north-east court'], royal: ['دروازهٔ شاهی', 'The Royal Gate'], e: ['درگاه خاوری', 'East postern'], sw1: ['درگاه جنوب‌باختری', 'South-west doorway'], sw2: ['درگاه دوم جنوب‌باختری', 'Second south-west doorway'], s: ['درگاه جنوبی', 'South doorway'], n: ['درگاه شمالی', 'North doorway'], 'temenos-ne': ['دروازهٔ شمال‌خاوری حصار', 'North-east gate of the temenos'], 'royal-passage': ['گذرگاه شاهی', 'The Royal Passage'], susa: ['دروازهٔ شوش', 'The Susa Gate'], 'royal-gateway': ['دروازهٔ بزرگ شهر', 'The Royal Gateway'] };
+for (const g of [...RING_GATES, ...TEMENOS_GATES, ...OUTER_GATES]) { const [x, z] = g.at, r = g.w / 2 + (g.tower || 0), l = Math.hypot(x, z), side = g.id === 'n' ? -7 : 13, out = [x + x / l * side, z + z / l * side]; add(g.id, nm(...gateName[g.id]), 'gate', [[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]].map(([a, b]) => [x + (a - x) * 0.8, z + (b - z) * 0.8]), { goto: foot(out, [x, z]), h: 7, nolabel: !g.tower }); }
+
+const shut = (l) => [...l, l[0]];
+export const sitemap = {
+  meta: { id: 'chogha-zanbil/sitemap', name: nm('نقشهٔ دورانتاش', 'Map of Dur-Untash'), kind: 'sitemap', place: 'chogha-zanbil', made: 'code', sources: ['NOTES.md#plan'] },
+  origin: { lat: 32.008992, lon: 48.521627, alt: 80 }, north: 45, miniSpan: 190, startFloor: 'g',
+  floors: [{ id: 'tomb', name: nm('آرامگاه‌ها', 'Tombs'), z: -5.6 }, { id: 'g', name: nm('زمین', 'Ground'), z: 0 }, { id: 't1', name: nm('ایوان یکم', 'Terrace 1'), z: 8 }, { id: 't2', name: nm('ایوان دوم', 'Terrace 2'), z: 19.55 }, { id: 't3', name: nm('ایوان سوم', 'Terrace 3'), z: 31.1 }, { id: 't4', name: nm('ایوان چهارم و نیایشگاه', 'Terrace 4 and the temple'), z: 42.65 }],
+  areas: A,
+  paths: [
+    { id: 'ring', name: nm('دیوار گرد حیاط‌ها', 'Ring wall'), kind: 'wall', floor: 'g', line: RING, width: 2.2, h: 5 }, { id: 'temenos', name: nm('حصار محوطهٔ مقدس', 'Wall of the holy quarter'), kind: 'wall', floor: 'g', line: shut(TEMENOS), width: 4.4, h: 7 }, { id: 'outer', name: nm('حصار بیرونی شهر', 'Outer wall of the city'), kind: 'wall', floor: 'g', line: shut(OUTER), width: 6, h: 7 },
+    ...WAYS.map((w) => ({ id: w.id, name: w.id === 'procession' ? nm('راه تشریفات', 'Processional way') : nm('راه آجرفرش', 'Paved way'), kind: 'street', floor: 'g', line: w.line, width: w.w })), { id: 'track', name: nm('مسیر بازدید امروز', 'Visitors’ path today'), kind: 'path', floor: 'g', line: TRACK, width: 2 },
+  ],
+  sources: ['Excavation site plan over a satellite picture (SOURCES.md)', 'OpenStreetMap contributors, ODbL 1.0'],
+};

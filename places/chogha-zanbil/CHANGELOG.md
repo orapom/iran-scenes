@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 1 of the new build: the whole holy city, today and about 1250 BC
+- **Changed:** built anew. The camera solved from the classic panorama and every face of the ruin set from it; a new brick;
+  the whole plan (ring wall, temenos, outer wall, temples, palaces with tombs to go down into, courts with altars and
+  platforms, reservoir) over real elevation data; the `complete` era: five stages with stairs to climb to the glazed temple,
+  guardians, fire bowls, tents and reed huts, people; walking, flying and the site map in both; night after r18.
+  The way of working: plan and walls as data, one masonry kit that writes the walkable floors too, and a headless walk
+  test without a browser that tries every stair, gate and map jump in seconds.
+- **Reviewed by:** Opus, `reviews/2026-12-23-opus-before.md` (the old scene: 4.5 / 4.5) before; the review after this pass follows with the next commit
+- **Left:** see README.md, "Known gaps".
+
 ## 2026-12-22: place folder
 - **Changed:** places/chogha-zanbil/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

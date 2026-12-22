@@ -1,0 +1,95 @@
+// What grows and lies on the plain of Dur-Untash: camel-thorn and jujube scrub in rounded green bushes, small green shoots,
+// dry tussocks (photo r51), stones and crumbs of brick near the visitor; date palms and tamarisks by the old city.
+// Everything is instanced; the small things lie in a square of tiles that follows the eye.
+import { InstancedMesh, BufferGeometry, Float32BufferAttribute, IcosahedronGeometry, MeshStandardMaterial, Object3D, Color, DoubleSide, Group, DynamicDrawUsage } from 'three';
+import { rng } from '../../tex.js';
+import { simplex2, fbm2 } from './noise.js';
+import { U, HEAD, WIND, addUniforms, hazeFrag } from './shade.js';
+import { inHollow } from './land.js';
+import { TEMENOS, OUTER, WAYS, TRACK, SITES, inside, nearest } from './plan.js';
+
+export const meta = {
+  id: 'chogha-zanbil/scrub', name: { fa: 'بوته‌ها، سنگ‌ها و نخل‌ها', en: 'Scrub, stones and palms' }, kind: 'plant', place: 'chogha-zanbil', made: 'code',
+  size: { w: 2.4, d: 2.4, h: 1.6 }, sources: ['NOTES.md#plants'], budget: { tris: 180000 },
+};
+const leafy = (key) => {
+  const m = new MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.9, side: DoubleSide });
+  m.onBeforeCompile = (sh) => { addUniforms(sh); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n uniform float uTime; ${WIND}`).replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        vec3 ip = vec3(instanceMatrix[3]); vec2 wd = windAt(ip); float k = position.y * position.y * 0.05; transformed.x += wd.x * k + sin(uTime * 4.0 + position.x * 9.0 + ip.x) * 0.006 * position.y; transformed.z += wd.y * k;
+      #endif`);
+    sh.fragmentShader = hazeFrag(sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`)
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(mix(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz, 0.55));')); };
+  m.customProgramCacheKey = () => 'cz-leaf-' + key; return m;
+};
+class Leaves { constructor() { this.p = []; this.n = []; this.c = []; }
+  tri(a, b, c, n, col) { for (const v of [a, b, c]) { this.p.push(...v); this.n.push(...n); this.c.push(...col); } }
+  geo() { const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new Float32BufferAttribute(this.c, 3)); return g; } }
+// a rounded bush of many small leaves on thin twigs, denser and darker inside
+function bush(seed, n, leaf, green) {
+  const R = rng(seed), L = new Leaves(), lobes = Array.from({ length: 9 }, () => { const a = R() * 6.28, r = R() * 0.62; return [Math.cos(a) * r, 0.32 + R() * 0.42, Math.sin(a) * r, 0.34 + R() * 0.26]; });
+  for (let i = 0; i < n; i++) {
+    const b = lobes[Math.floor(R() * 9)], u = R() * 2 - 1, a = R() * 6.28, q = Math.sqrt(1 - u * u), k = 0.72 + 0.34 * R(), x = b[0] + Math.cos(a) * q * b[3] * k, y = Math.max(0.03, b[1] + u * b[3] * k), z = b[2] + Math.sin(a) * q * b[3] * k;
+    const t = R() * 6.28, f = R() * 6.28, dx = Math.cos(t) * leaf, dz = Math.sin(t) * leaf, up = (0.3 + R()) * leaf, sh = (0.35 + 0.65 * Math.min(1, y / 0.9)) * (0.7 + 0.45 * R()) * (0.55 + 0.45 * (k - 0.72) / 0.34);
+    L.tri([x - dx, y, z - dz], [x + dx, y + up * 0.3, z + dz], [x + Math.cos(f) * leaf, y + up, z + Math.sin(f) * leaf], [Math.cos(a) * q * 0.6, 0.6 + u * 0.4, Math.sin(a) * q * 0.6], green.map((v) => v * sh));
+  }
+  for (let i = 0; i < 26; i++) { const a = R() * 6.28, r = 0.3 + R() * 0.55, h = 0.4 + R() * 0.6; L.tri([-0.012, 0, 0], [0.012, 0, 0.01], [Math.cos(a) * r, h, Math.sin(a) * r], [0, 1, 0], [0.16, 0.11, 0.07]); }
+  return L.geo();
+}
+function tuft(seed, n, h, col, spread = 0.16) {
+  const R = rng(seed), L = new Leaves();
+  for (let i = 0; i < n; i++) { const a = R() * 6.28, r = R() * spread * 0.4, b = a + (R() - 0.5), l = h * (0.5 + 0.6 * R()), o = spread * (0.5 + R()), w = 0.006 + R() * 0.006, x = Math.cos(a) * r, z = Math.sin(a) * r, s = 0.7 + 0.5 * R(), c = col.map((v) => v * s);
+    L.tri([x - Math.sin(b) * w, 0, z + Math.cos(b) * w], [x + Math.sin(b) * w, 0, z - Math.cos(b) * w], [x + Math.cos(b) * o, l, z + Math.sin(b) * o], [0, 1, 0], c); }
+  return L.geo();
+}
+// a date palm: a ringed trunk and arching fronds of narrow leaflets
+export function palm(seed) {
+  const R = rng(seed), L = new Leaves(), H = 6.5 + R() * 2, S = 9;
+  for (let j = 0; j < 14; j++) for (let i = 0; i < S; i++) { const r = (y) => 0.2 + 0.05 * ((y * 2) % 1) - 0.004 * y, y0 = H * j / 14, y1 = H * (j + 1) / 14, a = i / S * 6.28, b = (i + 1) / S * 6.28, P = (t, y, q) => [Math.cos(t) * r(q), y, Math.sin(t) * r(q)], n = [Math.cos(a), 0.1, Math.sin(a)], c = [0.27, 0.2, 0.14].map((v) => v * (0.75 + 0.3 * R())); L.tri(P(a, y0, j * 0.5), P(a, y1, j * 0.5 + 0.45), P(b, y1, j * 0.5 + 0.45), n, c); L.tri(P(a, y0, j * 0.5), P(b, y1, j * 0.5 + 0.45), P(b, y0, j * 0.5), n, c); }
+  for (let f = 0; f < 34; f++) {
+    const a = f * 2.4, el = 1.25 - f / 34 * 1.75, len = 2.7 + R() * 0.6, ca = Math.cos(a), sa = Math.sin(a), N = 15; let x = 0, y = H, e = el, px = 0, py = H;
+    for (let i = 0; i < N; i++) { const s = len / N; x += Math.cos(e) * s; y += Math.sin(e) * s; e -= 0.085 + 0.02 * i / N; const q = i / N, w = 0.42 * Math.sin(Math.PI * (0.16 + 0.8 * q)), c = [0.15, 0.2, 0.085].map((v) => v * (0.75 + 0.5 * R()) * (f > 26 ? 1.25 : 1)); if (f > 30) { c[0] = 0.34; c[1] = 0.27; c[2] = 0.16; }
+      for (const g of [-1, 1]) L.tri([ca * px, py, sa * px], [ca * x, y, sa * x], [ca * (x + 0.16) - sa * g * w, y - w * 0.45, sa * (x + 0.16) + ca * g * w], [ca * 0.2, 0.9, sa * 0.2], c); px = x; py = y; }
+  }
+  return L.geo();
+}
+const put = (g, mat, list, cast = true) => { const m = new InstancedMesh(g, mat, Math.max(1, list.length)), o = new Object3D(), c = new Color(); m.count = list.length; list.forEach(([x, y, z, s, t = 1, sy = 1], i) => { o.position.set(x, y, z); o.rotation.set(0, (x * 12.9 + z * 78.2) % 6.28, 0); o.scale.set(s, s * sy, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.setRGB(t, t, t * 0.96)); }); m.castShadow = cast; m.receiveShadow = true; m.computeBoundingSphere(); return m; };
+
+const busy = (now, x, z) => inHollow(x, z) || nearest(TEMENOS, x, z, true).d < 5 || (now ? nearest(TRACK, x, z).d < 3 : WAYS.some((w) => nearest(w.line, x, z).d < w.w / 2 + 1.5) || nearest(OUTER, x, z, true).d < 7) || Object.values(SITES).some((s) => Math.hypot(x - s.at[0], z - s.at[1]) < 12);
+
+export function makeScrub(c) {
+  const { L, era } = c, now = era === 'today', G = new Group(), R = rng(515), n1 = simplex2(616); G.name = 'scrub';
+  const green = [0.115, 0.185, 0.045], mat = leafy('a'), B = [[], []];
+  // the bushes the classic photograph shows, where they stand; then the plain's own
+  if (now) for (const [x, z, s] of [[136, 97, 2.6], [122, 118, 1.15], [104, 128, 0.55], [96, 131, 0.5], [84, 150, 0.85], [118, 113, 0.5], [149, 146, 0.42], [44, 141, 1.2], [156, 150, 0.3], [143, 156, 0.26]]) B[0].push([x, L.height(x, z) - 0.05, z, s, 1, 0.8]);
+  const N = now ? 900 : 700; for (let i = 0; i < N * 3 && B[0].length + B[1].length < N; i++) { const r = 95 + 800 * R() ** 1.6, a = R() * 6.28, x = Math.cos(a) * r, z = Math.sin(a) * r; if (fbm2(n1, x * 0.012, z * 0.012, 3) + R() * 0.5 < 0.2 || busy(now, x, z) || Math.hypot(x - 167, z - 170) < 26 || (!now && inside(TEMENOS, x, z) && R() < 0.8)) continue; B[i % 2].push([x, L.height(x, z) - 0.05, z, 0.35 + R() * R() * 1.3, 0.75 + 0.4 * R(), 0.7 + 0.3 * R()]); }
+  // near ones of many leaves, the rest of few: one mesh each, in rings
+  const far = [], near = [[], []]; B.forEach((l, k) => l.forEach((b) => (Math.hypot(b[0] - 140, b[2] - 140) < 62 ? near[k] : far).push(b)));
+  G.add(put(bush(1, 2100, 0.05, green), mat, near[0]), put(bush(2, 1500, 0.05, [0.165, 0.19, 0.075]), mat, near[1]), put(bush(3, 300, 0.12, green), mat, far, false));
+  // stones and shoots near the eye: tiles of 9 m that move with it
+  const T = 9, K = 7, SN = 60, GN = 44, small = new InstancedMesh(stone(), stoneMat(), K * K * SN), shoots = new InstancedMesh(tuft(4, 16, 0.07, [0.115, 0.165, 0.045], 0.09), mat, K * K * GN), dry = new InstancedMesh(tuft(5, 26, 0.17, [0.40, 0.31, 0.17], 0.2), mat, K * K * 8);
+  for (const m of [small, shoots, dry]) { m.instanceMatrix.setUsage(DynamicDrawUsage); m.frustumCulled = false; m.receiveShadow = true; G.add(m); } small.castShadow = true; small.setColorAt(0, new Color(1, 1, 1));
+  const o = new Object3D(), col = new Color(); let ti = 1e9, tj = 1e9;
+  const lay = (x0, z0) => {
+    let a = 0, b = 0, d = 0;
+    for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) {
+      const I = x0 + i - (K >> 1), J = z0 + j - (K >> 1), r = rng(((I * 73856093) ^ (J * 19349663)) >>> 0 || 1), cx = I * T, cz = J * T, den = 0.5 + 0.5 * fbm2(n1, cx * 0.03, cz * 0.03, 2), wet = fbm2(n1, cx * 0.02 + 9, cz * 0.02, 2);
+      if (Math.max(Math.abs(cx), Math.abs(cz)) < 46) continue;
+      const at = (n, dens, f) => { for (let k = 0; k < n; k++) { const x = cx + r() * T, z = cz + r() * T, p = r(), q = r(), u = r(); if (p > dens || busy(now, x, z)) continue; const y = L.height(x, z); o.position.set(x, y, z); f(q, u); o.updateMatrix(); } };
+      at(SN, 0.35 + den * 0.65, (q, u) => { const s = 0.018 + 0.085 * q * q * q * (now ? 1 : 0.6) + 0.02 * u; o.position.y -= s * 0.25; o.rotation.set(u * 6, q * 40, q * 9); o.scale.set(s * (1 + u * 0.7), s * (0.5 + 0.4 * u), s); o.updateMatrix(); small.setMatrixAt(a, o.matrix); const br = u < 0.3; small.setColorAt(a++, br ? col.setRGB(0.40 + 0.1 * q, 0.25, 0.165) : col.setRGB(0.36 + 0.12 * u, 0.27 + 0.08 * u, 0.195 + 0.04 * u)); });
+      at(GN, wet > 0.05 ? 0.2 + wet * 1.4 : 0.03, (q, u) => { o.rotation.set(0, u * 6.28, 0); const s = 0.45 + q * 1.0; o.scale.set(s, s, s); o.updateMatrix(); shoots.setMatrixAt(b++, o.matrix); });
+      at(8, 0.28, (q, u) => { o.rotation.set(0, u * 6.28, 0); const s = 0.4 + q * 0.8; o.scale.set(s, s, s); o.updateMatrix(); dry.setMatrixAt(d++, o.matrix); });
+    }
+    small.count = a; shoots.count = b; dry.count = d; for (const m of [small, shoots, dry]) m.instanceMatrix.needsUpdate = true; if (small.instanceColor) small.instanceColor.needsUpdate = true;
+  };
+  if (!now) {   // gardens and palms along the ways and by the reservoir
+    const P = [[], []]; for (let i = 0; i < 260; i++) { const k = i % 4, a = R() * 6.28; let x, z; if (k === 0) { x = -418 + (R() - 0.5) * 130 + 40; z = 170 + (R() - 0.5) * 160; } else if (k === 1) { const w = WAYS[0].line, t = Math.floor(R() * (w.length - 3)), u = R(); x = w[t][0] + (w[t + 1][0] - w[t][0]) * u + (R() < 0.5 ? -9 : 9); z = w[t][1] + (w[t + 1][1] - w[t][1]) * u + 9; } else { x = -150 + Math.cos(a) * 110 * Math.sqrt(R()) - 160; z = 40 + Math.sin(a) * 120 * Math.sqrt(R()); } if (busy(false, x, z)) continue; P[i % 2].push([x, L.height(x, z) - 0.1, z, 0.75 + R() * 0.5, 0.85 + 0.3 * R()]); }
+    G.add(put(palm(7), mat, P[0]), put(palm(8), mat, P[1]));
+  }
+  G.userData.update = (t, dt, cam) => { const i = Math.round(cam.position.x / T - 0.5), j = Math.round(cam.position.z / T - 0.5); if (Math.abs(i - ti) > 0 || Math.abs(j - tj) > 0) { ti = i; tj = j; const v = cam.position.y < L.height(cam.position.x, cam.position.z) + 25; small.visible = shoots.visible = dry.visible = v; if (v) lay(i, j); } };
+  return G;
+}
+function stone() { const g = new IcosahedronGeometry(1, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 0.86 + 0.2 * Math.sin(x * 4.1 + y * 2.7) * Math.cos(z * 3.3 - y * 2); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; }
+function stoneMat() { const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }); m.onBeforeCompile = (sh) => { addUniforms(sh); sh.fragmentShader = hazeFrag(sh.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`)); }; return m; }
+export function build() { const G = new Group(), mat = leafy('a'); G.add(put(bush(1, 2600, 0.045, [0.115, 0.185, 0.045]), mat, [[0, 0, 0, 1]]), put(palm(7), mat, [[4, 0, 0, 1]])); return G; }
+export { U };
