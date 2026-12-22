@@ -1,7 +1,9 @@
 // The site map: both shrines with their courts and gates, the plaza with its long roofs and gardens, the grounds and streets around, north up.
-// Outlines: OpenStreetMap (through plan-data.js); what it lacks is by eye from the satellite picture. The insides are not built yet.
+// Outlines: OpenStreetMap (through plan-data.js); what it lacks is by eye from the satellite picture. Inside the Husayn shrine (a floor of its own, 1.75 m
+// below the plaza): the roofed court, the tarma, the gold iwan and three gate passages are built; the rooms behind the iwan are not.
 import { ABBAS, ABBAS_DOME, BUILDINGS, HUSAYN, HUSAYN_DOME, ORIGIN, PLAZA, STREETS } from './plan.js';
 import { HALLS, uv } from './plaza-plan.js';
+import { BLK, FLOOR, OUT, outlineOf, toWorld, UC, way } from './husayn-inside/plan.js';
 import { pairs, unpack } from './city/mesh.js';
 import { OPEN, SHEDS, SLABS, YARDS } from './city/town-data.js';
 
@@ -35,15 +37,31 @@ const NAMED = { 1386102847: ['تل زینبیه', 'Tall al-Zaynabiyya'], 1240133
 const OPEN_NAMES = [[[-90, 160], 'زمین صحن امام حسن', 'Ground of Sahn al-Imam al-Hasan'], [[196, -160], 'زمین صحن ام‌البنین', 'Ground of Sahn Umm al-Banin'], [[152, 90], 'پیش‌فضای باب القبلهٔ حرم حضرت عباس', 'Qibla forecourt, Abbas shrine'], [[-232, 165], 'پیش‌فضای باب القبلهٔ حرم امام حسین', 'Qibla forecourt, Husayn shrine'], [[-380, 100], 'صحن عقیله', 'Sahn al-Aqila']];
 const open = [...OPEN, ...YARDS].map(pairs).map((p) => ({ p, c: mid(p) })), named = OPEN_NAMES.map(([at, fa, en], i) => { const o = open.reduce((a, b) => (Math.hypot(b.c[0] - at[0], b.c[1] - at[1]) < Math.hypot(a.c[0] - at[0], a.c[1] - at[1]) ? b : a)); return { id: `ground-${i}`, name: { fa, en }, kind: 'area', floor: 'g', poly: o.p, built: false, h: 0.1 }; });
 
+// inside the Husayn shrine: boxes and views in the building's own axes (husayn-inside/plan.js)
+const IN = 'husayn-in', ibox = (u0, u1, v0, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => toWorld(u, v)), isee = (a, b, up = 0.06) => ({ ...see(toWorld(...a), toWorld(...b), FLOOR + 1.6, up), level: IN });
+const room = (id, fa, en, kind, poly, built, go, more = {}) => ({ id, name: { fa, en }, kind, floor: IN, poly, built, h: 0.2, ...(go ? { goto: go } : {}), ...more });
+const passage = (id, fa, en) => { const w = way(id), n = w.p.length, m = w.p[0]; return room('way-' + id, `دالان ${fa}`, `Passage of ${en}`, 'hall', outlineOf(id).map(([u, v]) => toWorld(u, v)), true, isee(w.p[n - 1], m, 0.05), { part: 'bayn-al-haramayn/inside-ways', h: 6.6 }); };
+const insideHusayn = [
+  room('husayn-court', 'صحن سرپوشیدهٔ حرم امام حسین', 'Roofed courtyard, Husayn shrine', 'court', ibox(OUT.u0, OUT.u1, OUT.v0, OUT.v1), true, isee([40, 38], [-20, 36]), { part: 'bayn-al-haramayn/inside-iwans', label: toWorld(18, 38) }),
+  room('husayn-court-n', 'ضلع شمالی صحن', 'North side of the court', 'court', ibox(OUT.u0, OUT.u1, OUT.v0, BLK.v0), true, isee([36, -39.5], [-20, -38]), { part: 'bayn-al-haramayn/inside-ceiling' }),
+  room('husayn-court-e', 'ضلع شرقی صحن', 'East side of the court', 'court', ibox(BLK.u1, OUT.u1, BLK.v0, BLK.v1), true, isee([33, 22], [32, -20]), { part: 'bayn-al-haramayn/inside-ceiling' }),
+  room('husayn-court-w', 'ضلع غربی صحن', 'West side of the court', 'court', ibox(OUT.u0, BLK.u0, BLK.v0, BLK.v1), true, isee([-32.5, 22], [-32, -20]), { part: 'bayn-al-haramayn/inside-ceiling' }),
+  room('husayn-tarma', 'طارمه', 'Tarma, the pillared hall', 'iwan', ibox(BLK.u0, BLK.u1, BLK.back, BLK.v1), true, isee([14.5, 24], [-14, 22]), { part: 'bayn-al-haramayn/inside-tarma', h: 8.3 }),
+  room('husayn-gold-iwan', 'ایوان طلا', 'Gold iwan', 'iwan', ibox(UC - 3.3, UC + 3.3, BLK.back - 3.6, BLK.back), true, isee([UC, 32], [UC, 14], 0.14), { part: 'bayn-al-haramayn/inside-gold-iwan', h: 8 }),
+  passage('bab-al-shuhada', 'باب الشهدا', 'Bab al-Shuhada'), passage('bab-al-karama', 'باب الکرامه', 'Bab al-Karama'), passage('qadi-al-hajat', 'باب قاضی‌الحاجات', 'Bab Qadi al-Hajat'),
+  // not built yet: positions from NOTES.md, inside, 13
+  room('husayn-riwaq-s', 'رواق جنوبی (حبیب بن مظاهر)', 'South riwaq (Habib)', 'hall', ibox(-16.5, 16.5, 6.8, 11.8), false), room('husayn-riwaq-w', 'رواق غربی (ابراهیم مجاب)', 'West riwaq (Ibrahim al-Mujab)', 'hall', ibox(-16.5, -11.1, -25, 6.8), false), room('husayn-riwaq-e', 'رواق شرقی', 'East riwaq', 'hall', ibox(11.5, 16.5, -25, 6.8), false), room('husayn-riwaq-n', 'رواق شمالی', 'North riwaq', 'hall', ibox(-11.1, 11.5, -25, -20), false),
+];
+
 export const sitemap = {
   meta: { id: 'bayn-al-haramayn/sitemap', name: { fa: 'نقشهٔ بین‌الحرمین', en: 'Site map of Bayn al-Haramayn' }, kind: 'sitemap', place: 'bayn-al-haramayn', made: 'code', sources: ['plan-data.js', 'city/make-town.py', 'plans/PLAN.md', 'NOTES.md'] },
   origin: { lat: ORIGIN.lat, lon: ORIGIN.lon, alt: 31 }, north: 0, startFloor: 'g', miniSpan: 180,
-  floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }, { id: 'r', name: { fa: 'بام و گنبدها', en: 'Roofs and domes' }, z: 10.5 }],
+  floors: [{ id: 'husayn-in', name: { fa: 'درون حرم امام حسین', en: 'Inside the Husayn shrine' }, z: FLOOR }, { id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }, { id: 'r', name: { fa: 'بام و گنبدها', en: 'Roofs and domes' }, z: 10.5 }],
   areas: [
     { id: 'plaza', name: { fa: 'بین‌الحرمین', en: 'Bayn al-Haramayn' }, kind: 'court', floor: 'g', poly: PLAZA.p, built: true, part: 'bayn-al-haramayn/ground', h: 0.1, label: uv(0, 0), goto: see([22, -2.4], [-174, 36.8], 1.6, 0.05) },
     { id: 'husayn', name: { fa: 'حرم امام حسین', en: 'Shrine of Imam Husayn' }, kind: 'building', floor: 'g', poly: HUSAYN.p, built: true, part: 'bayn-al-haramayn/shrine-shell', h: HUSAYN.wallH, roof: 'flat', label: [hc[0], hc[1] + 38], goto: see(uv(-72, 0), HUSAYN_DOME.c, 1.6, 0.12) },
-    { id: 'husayn-court', name: { fa: 'صحن سرپوشیدهٔ حرم امام حسین', en: 'Roofed courtyard, Husayn shrine' }, kind: 'court', floor: 'g', poly: HUSAYN.court.p, built: false, h: 0.2, label: [hc[0], hc[1] - 28] },
-    { id: 'husayn-tomb', name: { fa: 'ضریح و گنبدخانهٔ امام حسین', en: 'Tomb chamber of Imam Husayn' }, kind: 'hall', floor: 'g', poly: disc(HUSAYN_DOME.c, 7.5), built: false, h: 0.4 },
+    ...insideHusayn,
+    { id: 'husayn-tomb', name: { fa: 'ضریح و گنبدخانهٔ امام حسین', en: 'Tomb chamber of Imam Husayn' }, kind: 'hall', floor: 'husayn-in', poly: disc(HUSAYN_DOME.c, 7.5), built: false, h: 0.4 },
     { id: 'abbas', name: { fa: 'حرم حضرت عباس', en: 'Shrine of al-Abbas' }, kind: 'building', floor: 'g', poly: ABBAS.p, built: true, part: 'bayn-al-haramayn/facade', h: ABBAS.wallH, roof: 'flat', label: [ac[0], ac[1] + 34], goto: see(uv(58, 0), ABBAS_DOME.c, 1.6, 0.12) },
     { id: 'abbas-court', name: { fa: 'صحن سرپوشیدهٔ حرم حضرت عباس', en: 'Roofed courtyard, Abbas shrine' }, kind: 'court', floor: 'g', poly: ABBAS.court.p, built: false, h: 0.2, label: [ac[0], ac[1] - 34] },
     { id: 'abbas-tomb', name: { fa: 'ضریح و گنبدخانهٔ حضرت عباس', en: 'Tomb chamber of al-Abbas' }, kind: 'hall', floor: 'g', poly: disc(ABBAS_DOME.c, 8.5), built: false, h: 0.4 },

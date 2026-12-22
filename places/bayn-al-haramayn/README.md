@@ -4,7 +4,7 @@
 - **Province / country:** outside Iran: Karbala, Iraq
 - **Scene:** `src/scenes/bayn-al-haramayn.js`, parts in `src/scenes/bayn-al-haramayn/`
 - **Live:** /bayn-al-haramayn/ (first version, 22 Dec 2026)
-- **State:** first version: the plaza, the outside of both shrines and the town; no insides yet
+- **State:** the plaza, the outside of both shrines, the town; inside the Husayn shrine three gate passages, the roofed court, the tarma and the gold iwan
 
 ## What it is
 The plaza between the shrines of Imam Husayn and al-Abbas in Karbala, about 378 m from dome to dome, with both shrines and the streets around them: one walkable place.
@@ -20,6 +20,7 @@ Chosen by the owner, 22 Dec 2026: eye level on the plaza, looking to the Imam Hu
 | outlines, levels | `make-plan.mjs`, `plan-data.js`, `plan.js`, `plaza-plan.js` | from OpenStreetMap and the satellite picture; assumed values are marked |
 | both shrines, outside | `facade.js`, `shrine-shell.js`, `shrine-wall.js`, `front-*.js`, `abbas-tiles.js`, `gate-sign.js`, `dome.js`, `minaret.js`, `roof.js` | bays and gates from photos on the plaza side, a simpler repeated bay elsewhere; tiles drawn in code |
 | plaza | `ground.js`, `palm.js`, `rib.js`, `lamp.js`, `canopy.js`, `rows.js` and others | seven lozenges, four palm rows, ribs, masts, stalls, two long halls |
+| inside the Husayn shrine | `husayn-inside/` (`index.js` puts it together; `plan.js`, `light.js`, `sheets.js`, `mats.js` shared; one file per part) | from photos ho01-ho15, ho78-ho101 and the map; own light, built after the first frame, drawn only where seen |
 | people, birds | `people.js`, `birds.js` | from the shared libraries |
 | town | `massing.js` and the city files | blocks between the real streets; every single house is assumed |
 | site map | `sitemap.js` | OpenStreetMap contributors, ODbL 1.0 |
@@ -33,7 +34,7 @@ At night: green ribs, cold white masts, gold lit from below, green windows, al-A
 `today` only.
 
 ## Known gaps
-Both insides (courts, halls, tomb chambers); the Qur'an bands (a plain flower vine stands in until each text is read and sourced); three gate signs; the sides away from the plaza, Tall al-Zaynabiyya and the Camp are simplified or assumed; long shadows and reflections of people. See CHANGELOG.md.
+The Husayn shrine's riwaqs and tomb chamber (its main door is closed for now), its seven other gates (closed); the whole inside of the al-Abbas shrine; the Qur'an bands (a plain flower vine stands in until each text is read and sourced); three gate signs; the sides away from the plaza, Tall al-Zaynabiyya and the Camp are simplified or assumed; long shadows and reflections of people. See CHANGELOG.md.
 
 ## Frame time
 GPU, median, at 2560x1600: 5.2 ms by day, 5.7-7.8 ms at night (22 Dec 2026, on a very busy machine; to be measured again).

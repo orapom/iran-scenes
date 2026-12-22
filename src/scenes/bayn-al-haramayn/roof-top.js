@@ -6,6 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { onNight } from './night.js';
 import { ABBAS, HUSAYN, HUSAYN_DOME } from './plan.js';
 import { frame, inset } from './wall-line.js';
+import { BLK, toLocal } from './husayn-inside/plan.js';
 
 export const meta = {
   id: 'bayn-al-haramayn/roof-top', name: { fa: 'بام دو حرم', en: 'Roofs of the two shrines' },
@@ -24,7 +25,7 @@ export function build() {
       const p = inset(S.p, () => d); let left = 0; for (let i = 0; i < p.length; i++) { const f = frame(p[i], p[(i + 1) % p.length]); for (let t = left; t < f.w; t += step) { const k = t / f.w - 0.5, x = f.x + Math.cos(f.ry) * k * f.w, z = f.z - Math.sin(f.ry) * k * f.w; if (!inside(S.court.p, x, z)) list.push([x, S.wallH, z, f.ry, 0.8 + 0.4 * ((x * 7.3) % 1 + 1) % 1]); } left = left > f.w ? left - f.w : (step - ((f.w - left) % step)) % step; }
     }
     S.court.p.forEach((a, i) => { const f = frame(a, S.court.p[(i + 1) % S.court.p.length]); wall.push([f.x, S.court.roofH, f.z, f.ry, f.w]); });
-    if (S === HUSAYN) { const c = Math.cos(turn), s = Math.sin(turn), [cx, cz] = HUSAYN_DOME.c; for (let i = -6; i <= 6; i++) for (let j = -7; j <= 7; j++) { const u = i * 7.4, v = j * 6.6 + 4, x = cx + u * c + v * s, z = cz - u * s + v * c; if (Math.hypot(u, v) < 13 || (Math.abs(u) < 17 && v > 0 && v < 28)) continue; if (![[-3, -3], [3, 3], [-3, 3], [3, -3]].every(([a, b]) => inside(S.court.p, x + a, z + b))) continue; if (S.domes.some((q) => Math.hypot(q.c[0] - x, q.c[1] - z) < q.r + 3)) continue; if (S.minarets.some((q) => Math.hypot(q.c[0] - x, q.c[1] - z) < 5)) continue; boxes.push([x, S.court.roofH, z, turn]); } }
+    if (S === HUSAYN) { const c = Math.cos(turn), s = Math.sin(turn), [cx, cz] = HUSAYN_DOME.c; for (let i = -6; i <= 6; i++) for (let j = -7; j <= 7; j++) { const u = i * 7.4, v = j * 6.6 + 4, x = cx + u * c + v * s, z = cz - u * s + v * c; { const [a, b] = toLocal(x, z); if (a > BLK.u0 - 3.4 && a < BLK.u1 + 3.4 && b > BLK.v0 - 2.6 && b < BLK.v1 + 2.6) continue; } if (Math.hypot(u, v) < 13 || (Math.abs(u) < 17 && v > 0 && v < 28)) continue; if (![[-3, -3], [3, 3], [-3, 3], [3, -3]].every(([a, b]) => inside(S.court.p, x + a, z + b))) continue; if (S.domes.some((q) => Math.hypot(q.c[0] - x, q.c[1] - z) < q.r + 3)) continue; if (S.minarets.some((q) => Math.hypot(q.c[0] - x, q.c[1] - z) < 5)) continue; boxes.push([x, S.court.roofH, z, turn]); } }
   }
   const b = (w, h, d, x, y, z) => new BoxGeometry(w, h, d).translate(x, y, z);
   inst(mergeGeometries([b(2.2, 0.6, 1.3, 0, 0.35, 0), b(0.9, 0.1, 0.9, -0.5, 0.68, 0)]), steel, units, 'units'); inst(b(6, 0.4, 0.7, 0, 0.25, 0), pale, ducts, 'ducts'); inst(b(1, 0.7, 0.25, 0, 0.35, 0), pale, wall, 'parapets');

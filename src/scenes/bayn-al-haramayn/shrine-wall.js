@@ -24,7 +24,7 @@ export function shrineWall(name, outline, gates, F, M, dress) {
   solids.push(...roofSolids(name));
   G.userData.halls = [];
   for (const { g, f } of cut) {
-    const O = g.simple ? 1 : F.proud, P = gate(g, f.w, O, M); P.position.set(f.x, 0, f.z); P.rotation.y = f.ry; G.add(P); solids.push(P.userData.solid.rotateY(f.ry).translate(f.x, 0, f.z).toNonIndexed());
+    const O = g.simple ? 1 : F.proud, P = gate(g, f.w, O, M); P.position.set(f.x, 0, f.z); P.rotation.y = f.ry; G.add(P); if (P.userData.open) (G.userData.doors ||= []).push(P.userData.open); solids.push(P.userData.solid.rotateY(f.ry).translate(f.x, 0, f.z).toNonIndexed());
     if (g.clock) { const t = clockTower(g.h, g.clock, M); t.position.set(f.x - Math.sin(f.ry) * 1.5, 0, f.z - Math.cos(f.ry) * 1.5); t.rotation.y = f.ry; G.add(t); }
     if (!g.simple) { const c = Math.cos(f.ry), s = Math.sin(f.ry), at = (x, z) => [f.x + x * c + z * s, f.z - x * s + z * c], r = g.arch[0] / 2; G.userData.halls.push([at(-r, O + 1), at(r, O + 1), at(r, O - 7), at(-r, O - 7)]); }      // floor of the open hall
   }

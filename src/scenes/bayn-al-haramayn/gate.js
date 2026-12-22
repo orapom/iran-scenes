@@ -16,7 +16,7 @@ const chandelier = (x, y, z, k = 1) => [[0.3, 0.26, 0.07, 0.42], [0.2, 0.16, 0.0
 
 // g: the gate as in plan.js; w: its width; O: how far it stands before the wall; M: the shrine's materials
 export function gate(g, w, O, M) {
-  const P = new Group(), parts = new Map(), h = g.h, iw = g.arch[0], top = g.arch[1], side = (w - iw) / 2, dh = g.open === true ? top : g.lintel ?? 3.9, deep = !g.simple, hz = O - (deep ? 7.4 : 1.7);
+  const P = new Group(), shutParts = new Map(), openParts = new Map(); let parts = new Map(); const always = parts, h = g.h, iw = g.arch[0], top = g.arch[1], side = (w - iw) / 2, dh = g.open === true ? top : g.lintel ?? 3.9, deep = !g.simple, hz = O - (deep ? 7.4 : 1.7);
   const add = (geo, mat) => { if (!parts.has(mat)) parts.set(mat, []); for (const q of Array.isArray(geo) ? geo : [geo]) { if (!mat.vertexColors) q.deleteAttribute('color'); parts.get(mat).push(q.index ? q.toNonIndexed() : q); } };
   const upright = (x, wide, y0, y1, mat, z = O + 0.05) => add(plane(wide, y1 - y0, x, (y0 + y1) / 2, z), mat);
   // the block
@@ -61,17 +61,23 @@ export function gate(g, w, O, M) {
       for (let k = 0; k < 4; k++) lamps.push(new CylinderGeometry(0.09, 0.05, 0.24, 8).translate(s * (hw / 2 - 0.22), Math.min(3.1, hh - 0.7), hz + (k + 0.5) * l / 4));
       solid.push(new BoxGeometry(0.3, 2.6, l).translate(s * (hw / 2 + 0.1), 1.3, (z0 + hz) / 2), new BoxGeometry(side, 2.6, O + 2.6).translate(s * (iw + side) / 2, 1.3, O / 2 - 1.3));
     });
-    solid.push(new BoxGeometry(hw, 2.6, 0.3).translate(0, 1.3, hz)); if (g.open === true) both((s) => solid.push(new BoxGeometry((hw - iw) / 2, 2.6, 0.2).translate(s * (hw + iw) / 4, 1.3, -2.65)));
-    add(box(hw, 0.1, l, 0, hh + 0.02, (z0 + hz) / 2), M.mirror); add(box(hw, 0.05, O - hz + 0.4, 0, 0.03, (O + hz) / 2), M.marble); add(plane(hw, hh, 0, hh / 2, hz), M.inner);
+    if (g.through) both((s) => solid.push(new BoxGeometry(hw / 2 - 1.8, 2.6, 0.3).translate(s * (hw / 4 + 0.9), 1.3, hz))); else solid.push(new BoxGeometry(hw, 2.6, 0.3).translate(0, 1.3, hz)); if (g.open === true) both((s) => solid.push(new BoxGeometry((hw - iw) / 2, 2.6, 0.2).translate(s * (hw + iw) / 4, 1.3, -2.65)));
+    add(box(hw, 0.1, l, 0, hh + 0.02, (z0 + hz) / 2), M.mirror); add(box(hw, 0.05, O - hz + 0.4, 0, 0.03, (O + hz) / 2), M.marble); if (g.through) parts = shutParts; add(plane(hw, hh, 0, hh / 2, hz), M.inner);
     const nd = Math.max(3, Math.round(hw / 3.2)), dc = hw / nd, dt = Math.min(3.4, hh * 0.82); for (let i = 0; i < nd; i++) { const x = (i - (nd - 1) / 2) * dc; add(slab(arch(new Shape(), dc * 0.82, 0, dt), [arch(new Path(), dc * 0.68, 0.001, dt - 0.25)], 0.14, hz).translate(x, 0, 0), M.trim); add(fitPlane(dc * 0.68, dt * 0.72, x, dt * 0.36, hz + 0.03), M.door); lamps.push(new CylinderGeometry(0.1, 0.05, 0.26, 8).translate(x + dc / 2, Math.min(3, hh - 0.8), hz + 0.25)); }
     if (hh > 6) { add(box(hw, 0.8, 0.14, 0, 4.3, hz + 0.06), M.band); add(box(hw, 0.6, 0.12, 0, 5.05, hz + 0.05), M.ochre); for (let i = 0; i < nd; i++) add(sheet(arch(new Shape(), dc * 0.6, 5.6, Math.min(8, hh - 0.6)), [], hz + 0.05).translate((i - (nd - 1) / 2) * dc, 0, 0), M.lattice); }
+    if (g.through) {      // a gate one can walk through: while the inside is hidden the doors above stand closed; else a tiled arch opens into the passage (husayn-inside/ways.js)
+      parts = openParts; const ow = 3.6, ot = 3.5; add(slab(rect(new Shape(), -hw / 2, hw / 2, 0, hh), [arch(new Path(), ow, 0.031, ot)], 0.12, hz - 0.12), M.inner); add(slab(arch(new Shape(), ow + 0.36, 0, ot + 0.2), [arch(new Path(), ow, 0.031, ot)], 0.1, hz), M.gold);
+      const nx = (hw + ow) / 4 + 0.1, nw = (hw - ow) / 2 - 0.5; if (nw > 0.4) both((s) => { add(slab(arch(new Shape(), nw + 0.16, 0.9, 3.4), [arch(new Path(), nw, 0.98, 3.3)], 0.06, hz).translate(s * nx, 0, 0), M.trim); add(sheet(arch(new Shape(), nw, 0.98, 3.3), [], hz + 0.03).translate(s * nx, 0, 0), M.turq); }); if (hh > 6) { add(box(hw, 0.8, 0.14, 0, 4.3, hz + 0.06), M.band); add(box(hw, 0.6, 0.12, 0, 5.05, hz + 0.05), M.ochre); }
+      parts = always;
+    }
     for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) lamps.push(...chandelier((a - 1) * hw * 0.3, hh, hz + l * (0.25 + b * 0.5), hh > 6 ? 1.5 : 1)); add(lamps, M.lamp);
   } else {      // the other sides: carved doors under a tiled lintel (assumed)
     add(fitPlane(iw * 0.62, dh, 0, dh / 2, O - 0.86), M.door); both((s) => add(box(iw * 0.19, dh, 0.16, s * iw * 0.405, dh / 2, O - 0.84), M.marble)); solid.push(new BoxGeometry(w, 2.6, O + 1).translate(0, 1.3, O / 2 - 0.9));
   }
   if (g.sign && TEXT[g.id]) { const s = gateSign(g.id, w * 0.86, 1.6); s.position.set(0, h + 1.25, O - 0.4); P.add(s); }
   if (g.sign) { const sw = w * 0.88, y = h + 0.35, H = 1.8, z = O - 0.5; add([box(sw, 0.12, 0.12, 0, y, z), box(sw, 0.12, 0.12, 0, y + H, z), box(0.12, H, 0.12, -sw / 2, y + H / 2, z), box(0.12, H, 0.12, sw / 2, y + H / 2, z), ...Array.from({ length: 11 }, (_, k) => box(0.035, H, 0.035, -sw / 2 + sw * (k + 1) / 12, y + H / 2, z - 0.05))], M.trim); }      // the sign's frame; letters: gate-sign.js
-  for (const [mat, list] of parts) { const m = new Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; P.add(m); }
+  const lay = (map, G) => { for (const [mat, list] of map) { const m = new Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; G.add(m); } return G; }; lay(always, P);
+  if (g.through) { const a = lay(shutParts, new Group()), b = lay(openParts, new Group()); b.visible = false; P.add(a, b); P.userData.open = (on) => { a.visible = !on; b.visible = on; }; }
   P.name = `gate-${g.id}`; P.userData.solid = mergeGeometries(solid); return P;
 }
 

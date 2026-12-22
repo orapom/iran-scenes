@@ -942,6 +942,23 @@ Good pages not yet used (the shrine's photo reports, https://imamhussain.org/ara
 - https://arbaeeni.com/%D8%A2%D8%B4%D9%86%D8%A7%DB%8C%DB%8C-%D8%A8%D8%A7-%D8%AD%D8%B1%D9%85-%D9%85%D8%B7%D9%87%D8%B1-%D8%A7%D9%85%D8%A7%D9%85-%D8%AD%D8%B3%DB%8C%D9%86-%D8%B9/ (guide; gave no text to a simple fetch)
 - https://holykarbala.net/v2/index.php/ar/%D8%A7%D9%84%D9%85%D9%83%D8%AA%D8%A8%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D9%84%D8%A7%D9%85%D9%8A%D8%A9/%D8%A7%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE/page/925 (Habib's tomb: read the sizes at the source)
 
+### 16. The plan used for the court (build round 7, 22 Dec 2026)
+Frame: u to the building's east, v to its south, turned 12.64 degrees from the map, origin under the gold dome; heights over the court's floor. Code: `src/scenes/bayn-al-haramayn/husayn-inside/plan.js`.
+| thing | value | grade | from |
+|---|---|---|---|
+| Court roof's outline | an exact rectangle of 86.3 x 94.8 m in this frame, u -41.2 to 45.1, v -47.4 to 47.4 | B | OSM way 988121281 |
+| Faces of the outer arcades | 2 m outside it: 90.3 x 98.8 m | assumed | then court less block and tarma = about 6000 m2, the published figure; the width of ho98 (23-27 m with people for scale, 23.4 built) |
+| Aisles' middle lines | u 33 and -33, v -39.5 and 37.5 | B | the 14 white roof domes stand in four straight lines |
+| Sanctuary block with tarma | u -21.8 to 19.3, v -29.8 to 26: 41 x 56 m (published 45 x 55) | C | the opening in the roof on ho102, 41 m wide, scaled by the minarets' distance; the aisles' middle lines |
+| Axis of iwan, minarets, Bab al-Qibla | u -1.25 | C | middle of the minarets |
+| Floor under the plaza | 1.75 m | C | about ten risers on ho143, ho140; the old text's 2.30 m would need thirteen |
+| Ceiling / tarma wall / middle block | 11.6 / 8.3 / 10.6 m | C, 10 % | ho13, ho71 (straight on), ho97 with people; the roof's height |
+| Column heads / small arches / middle arch | 5.6 / 7.0 / 8.75 m | C, 10 % | same |
+| Tarma's rhythm from the axis | middle arch 6.3 m, a pair of columns, 3 arches 2.47 m apart, a pair, 2 arches, one column | C | ho13, ho71; adds up to 17.8 m, half of the published 36 |
+| Iwan bays | about 4.7 m; platform 1.0, lower arch to 6.5, ledge 8.0, upper arch 8.2-10.7 | C | ho96, ho97 |
+| Terrace over the tarma | open towards the sanctuary's sunken roof, gilt columns, glass | C | ho13, ho71, ho94, ho99 |
+Corrects section 13: the north wall of the block is nearer the dome than drawn there (v -30, not -38), if the north aisle is centred on its three domes.
+
 ## al-Abbas shrine
 
 **State: incomplete. 114 images saved (ab01-ab121; missing numbers were rejected or failed).** What exists besides: facts from the shrine's own project pages and an

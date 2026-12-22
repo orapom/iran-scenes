@@ -55,9 +55,9 @@ export const ABBAS_MINARET = {
 export const HUSAYN_FRONT = {
   pitch: 3.93, h: H.wall, low: [2.8, 3.5], arch: [2.45, 4.75, 8.45], window: [1.0, 5.05, 7.15], strip: [0.7, 8.6], band: [8.9, 9.65], proud: 2.2,
   gates: [
-    { id: 'qadi-al-hajat', s: [-124.77, 71.74], n: [-122.46, 64.16], h: 10.9, arch: [4.6, 8.3], flat: true },      // no arch, no sign (ho51 only, GATES.md): not seen close
-    { id: 'bab-al-shuhada', s: [-118.47, 44.9], n: [-115.76, 33.53], h: H.gate, arch: [5.95, 9.15], open: 4.15, sign: true },
-    { id: 'bab-al-karama', s: [-114.05, -5.92], n: [-117.48, -15.02], h: H.gate, arch: [5.95, 9.15], open: 5, columns: true, sign: true },
+    { id: 'qadi-al-hajat', s: [-124.77, 71.74], n: [-122.46, 64.16], h: 10.9, arch: [4.6, 8.3], flat: true, through: true },      // no arch, no sign (ho51 only, GATES.md): not seen close
+    { id: 'bab-al-shuhada', s: [-118.47, 44.9], n: [-115.76, 33.53], h: H.gate, arch: [5.95, 9.15], open: 4.15, sign: true, through: true },
+    { id: 'bab-al-karama', s: [-114.05, -5.92], n: [-117.48, -15.02], h: H.gate, arch: [5.95, 9.15], open: 5, columns: true, sign: true, through: true },
   ],
 };
 // the gates of the Husayn shrine's other sides, corners from the map (C); names by place (NOTES.md, gates). No measured front: forms simple, assumed

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: inside the Husayn shrine, part one: the court
+- **Added:** passages of Bab al-Shuhada, Bab al-Karama and Qadi al-Hajat with ten steps down; the roofed court with two storeys of iwans, painted ceiling, 14 domed lanterns under the roof's white domes, chandeliers, marble floor; the sanctuary block outside, the tarma, the gold iwan with its closed door; visitors, rows at prayer, carpets; the sunken roof seen from above; site map floor "Inside the Husayn shrine".
+- **Reviewed by:** orchestrator: eye-level pictures at six stops by day, two at night, the opening view day, night and phone, console clean; the builder walked it with keys (`briefs/2026-12-22-build7-court-progress.md`). Codex: the review at the start of this round (`reviews/2026-12-22-codex-2.md`) covers the outside; the inside has not been reviewed.
+- **Left:** riwaqs, tomb chamber, zarih; the seven other gates; band texts; see the log.
+
 ## 2026-12-22: night light, night cost and landing after a flight
 - **Changed:** white wash on the Husayn front and gold with highlights, so the shrine is the brightest part of the night view; green ribs calmer; palms lighter by day; cheaper floor and mast glow at night; the hollow strip behind the fronts, domes and minarets closed to walkers.
 - **Reviewed by:** orchestrator: day and night, desktop and phone, the far side, walking. The builder tested 32 landings on both shrines, all good. Codex: not run again since the first version; due at the start of the next pass.

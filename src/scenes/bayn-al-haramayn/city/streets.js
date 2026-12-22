@@ -4,6 +4,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMateri
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { night } from '../floor-shader.js';
 import { PLAZA } from '../plan.js';
+import { pit } from '../husayn-inside/plan.js';
 import { flat } from '../shapes.js';
 import { pairs, unpack } from './mesh.js';
 import { HULL, OPEN, SLABS } from './town-data.js';
@@ -26,7 +27,7 @@ diffuseColor.rgb *= 0.93 + 0.14 * mix(th(floor(vP.xz * 45.0)), 0.5, smoothstep(0
   const slabs = unpack(SLABS).map((s) => s.p), P = [], N = [];
   for (const p of slabs) p.forEach((a, i) => { const b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / L, 0, (b[0] - a[0]) / L]; for (const [q, y] of [[a, -0.14], [b, -0.14], [b, KERB], [a, -0.14], [b, KERB], [a, KERB]]) { P.push(q[0], y, q[1]); N.push(...n); } });
   const kerb = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3)).setAttribute('normal', new Float32BufferAttribute(N, 3));
-  const road = add(flat(pairs(HULL), -0.01, [PLAZA.p]), mat('#74716b', 0, 0.75), 'asphalt'); const bare = add(mergeGeometries(OPEN.map((p) => flat(pairs(p), 0.03))), mat('#b29a78', -1, 0.03), 'bare-ground');
+  const road = add(flat(pairs(HULL), -0.01, [PLAZA.p, pit()]), mat('#74716b', 0, 0.75), 'asphalt'); const bare = add(mergeGeometries(OPEN.map((p) => flat(pairs(p), 0.03))), mat('#b29a78', -1, 0.03), 'bare-ground');
   const paved = add(mergeGeometries(slabs.map((p) => flat(p, KERB))), mat('#b9b1a3', 0, 0.34, true), 'pavements'); add(kerb, mat('#d0cabd', 0, 0.34), 'kerbs').material.side = 2;
   g.userData.tris = g.children.reduce((s, m) => s + (m.geometry.index?.count ?? m.geometry.attributes.position.count) / 3, 0); g.userData.floors = [road, bare, paved]; return g;
 }
