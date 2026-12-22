@@ -4,7 +4,7 @@
 //
 //   const tex = marblePaving(ctx.renderer, { slab: [1.2, 0.6], strip: 0.3, panel: 7.2 });
 //   const m = marbleMaterial(S, tex);   // world-mapped: one sheet spans tex.metres
-import { MeshStandardMaterial, Vector2 } from 'three';
+import { MeshStandardMaterial, Vector2, Color } from 'three';
 import { rng, noise2, fbm } from '../../tex.js';
 import { dataTex, normalBytes, cached } from './textures.js';
 import { shrineShared } from './context.js';
@@ -61,20 +61,28 @@ export function marblePaving(key, o = {}) {
 }
 
 // world-mapped (x, z) polished marble; roughness in the map's alpha
+// `lamps`: { at: [[x, z], ...], color, k, base, reach }: by night floodlights on masts light the floor in soft pools round them
+// (k: how bright under a lamp, base: everywhere, reach: metres); poolLight() gives any other floor material the same light
+export function poolLight(S, L) {
+  return { head: `uniform float uLampP; const vec3 PLC = vec3(${new Color(L.color ?? '#ffffff').toArray().map((v) => v.toFixed(3)).join(', ')}); vec3 poolAt(vec2 p) { float s = ${(L.base ?? 0).toFixed(3)}; ${L.at.map(([x, z]) => `{ vec2 d = p - vec2(${x.toFixed(2)}, ${z.toFixed(2)}); s += ${(L.k ?? 0.5).toFixed(3)} / (1.0 + dot(d, d) / ${((L.reach ?? 10) ** 2 / 4).toFixed(2)}); }`).join(' ')} return PLC * s * uLampP; }`, uniform: S.U.uLamp };
+}
 export function marbleMaterial(S, tex, o = {}) {
   const m = new MeshStandardMaterial({ map: tex.map, normalMap: tex.normalMap, roughness: o.rough ?? 0.5, metalness: 0, envMap: S.env.day, envMapIntensity: o.env ?? 0.7 });
   m.normalScale = new Vector2(0.5, 0.5);
   m.userData.shrineEnv = true; m.userData.envDay = o.env ?? 0.7; m.userData.envNight = o.envNight ?? 1.1;
   const M = tex.metres;
+  const L = o.lamps ? poolLight(S, o.lamps) : null;
   m.onBeforeCompile = (sh) => {
+    if (L) sh.uniforms.uLampP = L.uniform;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMw = (modelMatrix * vec4(transformed, 1.0)).xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;' + (L ? '\n' + L.head : ''))
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>' + (L ? '\ntotalEmissiveRadiance += diffuseColor.rgb * poolAt(vMw);' : ''))
       .replace('#include <map_fragment>', `vec2 mUv = vMw / ${M.toFixed(3)} + vec2(${(o.off?.[0] ?? 0).toFixed(3)}, ${(o.off?.[1] ?? 0).toFixed(3)}); vec4 mT = texture2D(map, mUv); diffuseColor.rgb *= mT.rgb;`)
       .replace('#include <normal_fragment_maps>', '{ vec3 mapN = texture2D(normalMap, mUv).xyz * 2.0 - 1.0; mapN.xy *= normalScale; mat3 mTbn = getTangentFrame(-vViewPosition, normal, mUv); normal = normalize(mTbn * mapN); }')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * (0.25 + 2.2 * mT.a);');
   };
-  m.customProgramCacheKey = () => 'shrine-marble-' + M;
+  m.customProgramCacheKey = () => 'shrine-marble-' + M + (L ? L.head : '');
   return m;
 }
 

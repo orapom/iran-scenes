@@ -63,8 +63,11 @@ export function build(ctx) {
   const dd = new Mesh(new CylinderGeometry(0.42, 0.42, 0.05, 24), M.goldTrim); dd.rotation.x = Math.PI / 2; disc.add(dd);
   for (let i = 0; i < 14; i++) { const ray = new Mesh(new CylinderGeometry(0.012, 0.04, 0.45, 5), M.goldTrim); const a = i / 14 * Math.PI * 2; ray.position.set(Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0); ray.rotation.z = a - Math.PI / 2; disc.add(ray); }
   fin.add(disc); g.add(fin);
+  // the floodlights that stand round the shoulder over the blue band (a08, b05), and the lamp on the finial (a08, n13)
+  const lamp = new MeshBasicMaterial({ color: '#6b675c', toneMapped: false }), LG = []; for (let i = 0; i < 24; i++) { const a = (i + 0.5) / 24 * Math.PI * 2, r = DOME.drumR + 0.42; LG.push(new CylinderGeometry(0.07, 0.09, 0.12, 6).toNonIndexed().translate(Math.cos(a) * r, b1 + 0.12, Math.sin(a) * r)); } LG.push(new CylinderGeometry(0.09, 0.09, 0.18, 8).toNonIndexed().translate(0, DOME.top + 0.05, 0)); g.add(new Mesh(mergeGeometries(LG), lamp));
+  const l0 = new Color('#6b675c'), l1 = new Color('#ffe9b8');
   // night: the drum's windows green from the lamps inside (a08, n13), the band lit with the gold
   const lit = new Color('#4fae62'), dark = new Color('#1d2421');
-  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.3 * k; };
+  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.3 * k; lamp.color.copy(l0).lerp(l1, k).multiplyScalar(1 + 1.6 * k); };
   return g;
 }

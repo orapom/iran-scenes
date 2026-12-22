@@ -6,6 +6,9 @@
 //
 //   const env = shrineEnvironments(renderer, { sunDir, wallTop: 0.2, tile: '#16233f', floor: '#9c9a94' });
 //   material.envMap = night ? env.night : env.day;
+//   sky: [horizon, zenith] as linear rgb triples: a deeper blue sky than the default, so that polished gold facing it turns
+//   silver-blue (photo a13)
+//   floorVary: 0..1, sunlit paving and dark carpets by turns on the floor round about: streaks on a gilded shaft
 //   env.room: the inside of a lamp-lit, mirror-lined room (chandeliers overhead, pale walls, a warm floor), day or night
 import { Scene, Mesh, SphereGeometry, ShaderMaterial, BackSide, PMREMGenerator, Color, Vector3 } from 'three';
 
@@ -29,7 +32,7 @@ export function shrineEnvironments(renderer, o = {}) {
           vec3 c;
           if (uNight < 0.5) {
             // a hot clear sky: deep blue overhead, milky and pale toward the horizon, brighter on the sun's side
-            c = mix(vec3(1.25, 1.27, 1.3), vec3(0.40, 0.54, 0.90), pow(clamp(y, 0.0, 1.0), 0.55));
+            c = mix(vec3(${(o.sky?.[0] ?? [1.25, 1.27, 1.3]).map((v) => v.toFixed(3)).join(', ')}), vec3(${(o.sky?.[1] ?? [0.4, 0.54, 0.9]).map((v) => v.toFixed(3)).join(', ')}), pow(clamp(y, 0.0, 1.0), 0.55));
             c *= 0.85 + 0.35 * max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(uSun.x, 0.0, uSun.z))), 0.0);
             // the arcades round the horizon: dark tile, pale frames every few degrees, other gold now and then
             float top = uWallTop + 0.025 * sin(az * 5.0) + 0.05 * smoothstep(0.75, 0.95, sin(az * 2.0 + 0.7));
@@ -38,7 +41,7 @@ export function shrineEnvironments(renderer, o = {}) {
             t = mix(t, uGold, smoothstep(0.93, 0.995, sin(az * 3.0 + 2.0)) * 0.85);
             t *= 0.75 + 0.45 * smoothstep(0.0, uWallTop, y);
             c = mix(c, t, wall);
-            if (y < -0.04) c = mix(c, uFloor, smoothstep(0.0, 0.25, -y - 0.04));
+            if (y < -0.04) c = mix(c, uFloor${o.floorVary ? ` * mix(${(1 - o.floorVary).toFixed(2)}, ${(1 + o.floorVary * 0.7).toFixed(2)}, smoothstep(-0.35, 0.55, sin(az * 3.0 + 0.4) * 0.6 + sin(az * 7.0 + 1.3) * 0.5))` : ''}, smoothstep(0.0, 0.25, -y - 0.04));
             float s = max(dot(d, uSun), 0.0);
             c += vec3(1.0, 0.95, 0.85) * (pow(s, 700.0) * 50.0 + pow(s, 18.0) * 1.1 + pow(s, 3.0) * 0.22);
           } else if (uNight > 1.5) {

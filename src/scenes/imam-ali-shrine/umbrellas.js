@@ -4,6 +4,7 @@
 // neck. Shown closed. The masts' places are measured from a08 and b07.
 import { Group, BufferGeometry, Float32BufferAttribute, LatheGeometry, Vector2, CylinderGeometry, BoxGeometry, InstancedMesh, Object3D, MeshStandardMaterial, MeshBasicMaterial, Color, CanvasTexture, SRGBColorSpace } from 'three';
 import { shared } from './context.js';
+import { umbrellaSpots } from './umbrella-spots.js';
 
 export const meta = {
   id: 'imam-ali-shrine/umbrellas', name: { fa: 'چترهای سایبان صحن', en: 'Courtyard shade umbrellas' },
@@ -13,7 +14,7 @@ export const meta = {
   budget: { tris: 20000 },
 };
 
-export const umbrellaSpots = () => [-31, 31].flatMap((z) => [-13, 5, 23, 41].map((x) => [x, z]));
+export { umbrellaSpots };
 
 // one leaf of the folded membrane: cream, chevrons of dark lines, a small blossom medallion near the middle
 function leafTexture() {

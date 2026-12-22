@@ -7,7 +7,7 @@
 //   - above, the gallery: a recess (ARC.up) lined with yellow-ground tile, a railing, a door and window at the back;
 //   - the roof over it all, and the plain outer face behind.
 // arcades.js lays the bays out along the four sides and merges them per material.
-import { Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, Matrix4, Vector3, Mesh } from 'three';
+import { Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, Matrix4, Vector3, Mesh, TubeGeometry, CatmullRomCurve3 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { ARC, ARC_D as DEPTH, WALL_H } from './plan.js';
@@ -77,7 +77,7 @@ export function panelGeometry(pts, z) {
 //   (the offices of a03, n13); 'blind': shallow tiled panels in both storeys (the shrine's own faces, a07)
 //   depth: how far back the building runs; o.door [w, h]
 export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
-  const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], panelLow: [], upBack: [], lowBack: [], plaster: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [], passage: [], stoneIn: [] };
+  const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], panelLow: [], upBack: [], lowBack: [], plaster: [], room: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [], passage: [], stoneIn: [] };
   const lw = Math.min(L.w, w - 0.9), blind = kind === 'blind', entry = kind === 'entry', gate = kind === 'door', bare = kind === 'niche';
   const low = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12), up = archPts(-lw / 2, lw / 2, y1, U.spring, U.apex, 12);
   G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [low, up], 0, (x, y) => [x / w + 0.5, y / SHEET_H]));
@@ -104,7 +104,7 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
     // the room behind: plastered, a shallow dome over the square, a carpeted floor; its door leaves stand open
     if (bare) { G.wood.push(boxGeometry(-dw, dw, 0, dh, -d - 0.1, -d - 0.04)); } else {
     const rx = hw - 0.35, rz0 = -d - T, rz1 = -depth + 0.5, rh = 4.1;
-    G.plaster.push(...roomShell(rx, rh, rz1, rz0, dw, dh));
+    G.room.push(...roomShell(rx, rh, rz1, rz0, dw, dh));
     G.floor.push(boxGeometry(-rx, rx, -0.02, 0.02, rz1, rz0), boxGeometry(-dw, dw, -0.02, 0.02, rz0, -d));
     { const r = faceGeometry(rectPts(-rx + 0.25, rx - 0.25, -rz0 + 0.3, -rz1 - 0.2), [], 0.035, (x, y) => [(x + rx) / (2 * rx), (y + rz0) / (rz0 - rz1)]).rotateX(-Math.PI / 2); G.rug.push(r); }
     for (const s of [-1, 1]) G.wood.push(boxGeometry(s * (dw + 0.02) - 0.03, s * (dw + 0.02) + 0.03, 0, dh, rz0 - 0.55, rz0));
@@ -124,7 +124,7 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
     G.rail.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.94, y1 + 1.02, -0.22, -0.12)); G.wood.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.42, y1 + 0.47, -0.2, -0.14));
     G.plaster.push(boxGeometry(-lw / 2, lw / 2, y1, y1 + 0.4, -0.24, -0.1));
     // the upper room (HAYD: 78 rooms on the upper floor): plastered, carpeted, its door ajar
-    if (o.upper !== false && !bare) { const rx = hw - 0.35, z0 = -ud - 0.35, z1 = -depth + 0.5; G.plaster.push(...roomShell(rx, 3.5, z1, z0, 0.45, 1.85).map((g) => g.translate(0, y1, 0)), boxGeometry(-0.45, 0.45, y1, y1 + 1.85, z0, -ud, true, true)); G.deck.push(boxGeometry(-rx, rx, y1 - 0.04, y1, z1, -ud));
+    if (o.upper !== false && !bare) { const rx = hw - 0.35, z0 = -ud - 0.35, z1 = -depth + 0.5; G.room.push(...roomShell(rx, 3.5, z1, z0, 0.45, 1.85).map((g) => g.translate(0, y1, 0))); G.plaster.push(boxGeometry(-0.45, 0.45, y1, y1 + 1.85, z0, -ud, true, true)); G.deck.push(boxGeometry(-rx, rx, y1 - 0.04, y1, z1, -ud));
       G.rug.push(faceGeometry(rectPts(-rx + 0.25, rx - 0.25, -z0 + 0.25, -z1 - 0.25), [], y1 + 0.02, (x, y) => [(x + rx) / (2 * rx), (y + z0) / (z0 - z1)]).rotateX(-Math.PI / 2).translate(0, 0, 0)); fixRug(G.rug[G.rug.length - 1], y1 + 0.02); G.wood.push(boxGeometry(0.4, 0.46, y1, y1 + 1.83, z0 - 0.85, z0)); }
   }
   // ---- roof, outer face, and the light strips along each arch (white, one side of the arch, n13)
@@ -134,8 +134,8 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
   return G;
 }
 
-// the uvs of a gate's passage in panels of 2.4 x 4 m (arcade-sheet.js paintPassage)
-export const passageUv = (on, g) => { if (on) { const uv = g.attributes.uv; const n = g.attributes.normal; for (let i = 0; i < uv.count; i++) n.getY(i) < -0.05 ? uv.setXY(i, uv.getX(i) / 2.4, 0.4 + 0.5 * uv.getY(i) / 6) : uv.setXY(i, uv.getX(i) / 2.4, Math.min(1, uv.getY(i) / 4)); } return g; };
+// the uvs of a gate's passage: wall panels of 2.4 x 4 m, and above them on the same sheet 1.2 m of the vault's gold net (arcade-sheet.js paintPassage)
+export const passageUv = (on, g) => { if (on) { const uv = g.attributes.uv; const n = g.attributes.normal; for (let i = 0; i < uv.count; i++) n.getY(i) < -0.05 ? uv.setXY(i, uv.getX(i) / 2.4, (4.03 + 1.14 * Math.min(1, uv.getY(i) / 6)) / 5.2) : uv.setXY(i, uv.getX(i) / 2.4, Math.min(3.98, uv.getY(i)) / 5.2); } return g; };
 // a face turned flat by rotateX keeps its plane's z as height: set the height outright
 const fixRug = (g, y) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, y); };
 
@@ -210,7 +210,7 @@ export function meshesOf(acc, mats, { shadow = ['front', 'roof'], noCollide = ['
   const out = {};
   for (const [k, list] of Object.entries(acc)) {
     if (!list.length || !mats[k]) continue;
-    const m = new Mesh(mergeGeometries(list.map((x) => { for (const a of Object.keys(x.attributes)) if (!['position', 'normal', 'uv'].includes(a)) x.deleteAttribute(a); return x.index ? x.toNonIndexed() : x; })), mats[k]);
+    const m = new Mesh(mergeGeometries(list.map((x) => { for (const a of Object.keys(x.attributes)) if (!['position', 'normal', 'uv', mats[k].vertexColors ? 'color' : 'uv'].includes(a)) x.deleteAttribute(a); return x.index ? x.toNonIndexed() : x; })), mats[k]);
     m.name = `${name}-${k}`; m.castShadow = shadow.includes(k); m.receiveShadow = k !== 'led'; if (noCollide.includes(k)) m.userData.noCollide = true;
     out[k] = m;
   }
@@ -218,3 +218,10 @@ export function meshesOf(acc, mats, { shadow = ['front', 'roof'], noCollide = ['
 }
 // gather a bay's lists into acc, moved by the matrix m
 export function gather(acc, G, m) { for (const [k, list] of Object.entries(G)) for (const g of list) (acc[k] ||= []).push(g.clone().applyMatrix4(m)); }
+
+// a cable moulding along an outline (a11): three strands twisted round one another, `r` thick, a turn every `pitch` metres
+export function twisted(pts, r = 0.12, pitch = 0.42) {
+  let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); const n = Math.round(L / 0.05), g = new TubeGeometry(new CatmullRomCurve3(pts.map(([x, y]) => new Vector3(x, y, 0.05)), false, 'catmullrom', 0.02), n, r, 12, false), p = g.attributes.position, q = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / 13), k = i % 13, w = r * 0.34 * (Math.pow(Math.abs(Math.cos(1.5 * (k / 12 * Math.PI * 2 + ring * L / n / pitch * Math.PI * 2 / 3))), 0.7) - 0.7); p.setXYZ(i, p.getX(i) + q.getX(i) * w, p.getY(i) + q.getY(i) * w, p.getZ(i) + q.getZ(i) * w); }
+  g.computeVertexNormals(); return g;
+}

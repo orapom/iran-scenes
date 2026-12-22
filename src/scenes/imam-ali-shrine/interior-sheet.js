@@ -19,10 +19,10 @@ export const meta = {
 // clouds from `cols` (dark to light) and thin branching veins in `rust`; o.flow: how far the clouds are drawn out into
 // bands, as in onyx; o.vein: how strong the veins are
 export function stone(S, n, seed, cols, rust, joint, o = {}) {
-  const r = rng(seed), A = noise2(seed + 1, 64), B = noise2(seed + 2, 64), px = new Uint8Array(S * S * 4), c = cols.map((h) => new Color(h)), ru = new Color(rust), jc = new Color(joint), flow = o.flow ?? 1.6, vk = o.vein ?? 0.6;
+  const r = rng(seed), A = noise2(seed + 1, 64), B = noise2(seed + 2, 64), px = new Uint8Array(S * S * 4), c = cols.map((h) => new Color(h)), ru = new Color(rust), jc = new Color(joint), flow = o.flow ?? 1.6, fq = o.freq ?? 1, vk = o.vein ?? 0.6;
   const T = Array.from({ length: n * n }, () => { const a = r() * Math.PI; return [r() * 60, r() * 60, 0.88 + r() * 0.2, Math.cos(a), Math.sin(a)]; }), cell = S / n;
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const i = Math.floor(x / cell), j = Math.floor(y / cell), [ox, oy, l, ca, sa] = T[j * n + i], fx = x / cell, fy = y / cell, u = (fx * ca + fy * sa) * 1.5 * flow + ox, v = (fy * ca - fx * sa) * 1.5 / flow + oy;
+    const i = Math.floor(x / cell), j = Math.floor(y / cell), [ox, oy, l, ca, sa] = T[j * n + i], fx = x / cell * fq, fy = y / cell * fq, u = (fx * ca + fy * sa) * 1.5 * flow + ox, v = (fy * ca - fx * sa) * 1.5 / flow + oy;
     const w = fbm(A, u, v, 4), q = fbm(B, u * 0.9 + w * 1.6, v * 0.9 + w * 1.2, 5), m = Math.min(0.999, Math.max(0, (q - 0.3) * 2.4)) * (c.length - 1), k = Math.floor(m), f = m - k;
     const r1 = Math.abs(fbm(B, u * 0.8 + 20, v * 0.8 + w, 4) - 0.5), r2 = Math.abs(fbm(A, u * 1.7 + 9, v * 1.7 - w, 4) - 0.5), vein = Math.min(1, Math.max(0, 1 - r1 / 0.012) + 0.5 * Math.max(0, 1 - r2 / 0.008)) * vk * Math.min(1, Math.max(0, (w - 0.42) * 7));
     const jd = Math.min(x % cell, y % cell), jn = jd < 1.5 ? 0.6 : 0, at = (y * S + x) * 4, C0 = c[k], C1 = c[Math.min(k + 1, c.length - 1)];
@@ -49,21 +49,53 @@ export function interior(S, phone) {
   const M = {}, q = phone ? 0.5 : 1;
   const lazy = (name, make) => Object.defineProperty(M, name, { get() { const v = make(); Object.defineProperty(M, name, { value: v }); return v; }, configurable: true, enumerable: true });
   // lit by the room's lamps: the map again as light, whatever the hour outside
-  const lit = (map, glow, o = {}) => { const m = new MeshStandardMaterial({ map, emissiveMap: map, emissive: new Color(o.tint ?? '#ffeccf'), emissiveIntensity: glow, roughness: o.rough ?? 0.25, metalness: o.metal ?? 0, envMap: S.env.room, envMapIntensity: (o.env ?? 0.8) * 0.45, side: o.side ?? 0 }); return m; };
+  const lit = (map, glow, o = {}) => { const m = new MeshStandardMaterial({ map, emissiveMap: map, emissive: new Color(o.tint ?? '#fff3e0'), emissiveIntensity: glow, roughness: o.rough ?? 0.25, metalness: o.metal ?? 0, envMap: S.env.room, envMapIntensity: (o.env ?? 0.8) * 0.45, side: o.side ?? 0 });
+    // the lamps hang high: [y0, y1, light at y0, light at y1], dimmer toward the floor, and darkest in the angle at its foot
+    if (o.grad) { m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWy = (modelMatrix * vec4(transformed, 1.0)).y;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vWy;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\nfloat gr = mix(${o.grad[2].toFixed(2)}, ${o.grad[3].toFixed(2)}, smoothstep(${o.grad[0].toFixed(2)}, ${o.grad[1].toFixed(2)}, abs(vWy))) * (0.6 + 0.4 * smoothstep(0.0, 0.35, abs(vWy))); totalEmissiveRadiance *= gr;`); }; m.customProgramCacheKey = () => 'lit-' + o.grad.join(); }
+    return m; };
   const tile = (seed, f, w = 2, h = 2, px = 512) => { const P = tilePainter({ W: px * q, H: px * q * h / w, w, h, seed }); f(P); return P.texture(true); };
-  lazy('onyx', () => { const t = stone(512 * q, 4, 611, ['#8b9c4c', '#a9b266', '#c4c988', '#dcdcae'], '#94602c', '#76824c', { flow: 1.25, vein: 0.7 }); t.repeat.set(1 / 2.4, 1 / 2.4); return lit(t, 0.55, { rough: 0.12, env: 1.1 }); });
-  // the dado's darker onyx, cut in lozenges between frames (d08, d09)
-  lazy('onyxD', () => { const t = stone(512 * q, 3, 619, ['#3c5228', '#577038', '#79904c', '#a0ad6c'], '#8a5a30', '#c0c090', { flow: 1.3, vein: 0.6 }); t.repeat.set(0.62, 0.62); t.rotation = Math.PI / 4; return lit(t, 0.5, { rough: 0.12, env: 1.1 }); });
-  lazy('white', () => { const t = stone(512 * q, 4, 612, ['#d9d2c4', '#e9e4d9', '#f3efe7'], '#a07c4e', '#bdb6a8', { vein: 0.55 }); t.repeat.set(1 / 3.6, 1 / 3.6); return lit(t, 0.5, { rough: 0.15, env: 0.9 }); });
-  lazy('band', () => lit(tile(613, (P) => bandOf(P, P.rect(0, 0, 2, 0.5), { ground: '#24358c', line: '#e9e6da', line2: '#8aa0dc', cols: ['#f1eee2', '#d9b45e', '#f1eee2'], rep: 0.25, weight: 1.4, guard: 0.05, gcol: '#3f9fae', gdot: '#e9e6da', grid: false }), 2, 0.5, 1024), 0.55));
-  lazy('dome', () => lit(tile(614, (P) => arab(P, P.rect(0, 0, 2, 2), { ground: '#2a4690', line: '#c9ae62', line2: '#3f8fae', cols: ['#d8b04a', TILE.white, TILE.turqL], rep: 1.0, grid: false })), 0.6, { rough: 0.35, side: 1 }));
-  lazy('drum', () => lit(tile(615, (P) => { P.fill(P.rect(0, 0, 1, 3.5), '#c9a040'); arab(P, P.rect(0.05, 0.08, 0.95, 3.42), { ground: '#22345f', line: '#d2ab4c', cols: ['#d8a83c', TILE.white, TILE.turq], rep: 0.6, grid: false }); }, 1, 3.5, 256), 0.6, { rough: 0.35 }));
+  lazy('onyx', () => { const t = stone(512 * q, 4, 611, ['#5b6848', '#76845a', '#959f73', '#b3b78f'], '#a4602c', '#525e42', { flow: 1.5, vein: 1, freq: 1.8 }); t.repeat.set(1 / 2.4, 1 / 2.4); return lit(t, 0.4, { rough: 0.1, env: 1.3 }); });
+  // the dado (d08, d09, d11): upright slabs of dark and lighter green onyx, rust-veined, within raised mouldings of `onyxL`
+  lazy('onyxD', () => { const t = stone(512 * q, 3, 619, ['#36402f', '#4a563f', '#616d50', '#7f8867'], '#9a6a3c', '#20281c', { flow: 1.5, vein: 0.9, freq: 2.1 }); t.repeat.set(0.42, 0.42); return lit(t, 0.42, { rough: 0.1, env: 1.3, grad: [0, 2.4, 0.5, 1.05] }); });
+  lazy('onyxL', () => { const t = stone(256 * q, 2, 623, ['#586448', '#76805c', '#949b74'], '#8a5a30', '#5c6748', { flow: 1.5, vein: 0.6, freq: 2 }); t.repeat.set(0.6, 0.6); return lit(t, 0.45, { rough: 0.12, env: 1.3, grad: [0, 2.4, 0.55, 1.05] }); });
+  lazy('white', () => { const t = stone(512 * q, 4, 612, ['#c4bcae', '#dad4c9', '#ebe7df'], '#a06f38', '#b3a893', { vein: 0.75, flow: 1.8 }); t.repeat.set(1 / 4.4, 1 / 4.4); return lit(t, 0.27, { rough: 0.12, env: 1.4, grad: [0, 2.3, 0.4, 1.1] }); });
+  // the clustered shafts of the riwaqs: honey onyx, strong rust veins (d02)
+  lazy('shaft', () => { const t = stone(512 * q, 2, 624, ['#a99a86', '#cdc3b3', '#e9e4da'], '#9a5a1e', '#c9b99c', { vein: 1, flow: 1.4 }); t.repeat.set(1, 1.6); return lit(t, 0.24, { rough: 0.1, env: 1.5, grad: [0, 3.2, 0.45, 1.15] }); });
+  // the cobalt bands carry verses in reality; until each is confirmed word for word they are plain cobalt with a faint blue
+  // scroll under it, between fine white and turquoise borders
+  const plainBand = (P, w, h) => { P.fill(P.rect(0, 0, w, h), '#17235e'); arab(P, P.rect(0, 0, w, h), { ground: '#17235e', line: '#33489a', line2: '#243680', cols: ['#4a62b0', '#33489a', '#3f58a8'], heart: '#17235e', rep: h * 0.55, weight: 1.1, grid: false }); for (const y of [0, h - 0.045]) { P.fill(P.rect(0, y, w, y + 0.045), '#2f8f9e'); P.fill(P.rect(0, y ? y - 0.012 : 0.045, w, y ? y : 0.057), '#e6e0cc'); } };
+  lazy('band', () => lit(tile(613, (P) => plainBand(P, 2, 0.5), 2, 0.5, 1024), 0.55));
+  // the ring under the drum: the same cobalt with a chain of small yellow cartouches along each edge (d11)
+  lazy('ring', () => lit(tile(625, (P) => { plainBand(P, 2, 0.8); for (const y of [0.1, 0.7]) for (let i = 0; i < 4; i++) { const x = 0.25 + i * 0.5, A = Array.from({ length: 28 }, (_, k) => { const a = k / 28 * 6.2832; return [x + Math.sign(Math.cos(a)) * 0.1 + Math.cos(a) * 0.06, y + Math.sin(a) * 0.05]; }); P.fill(P.rect(0, 0, 2, 0.8), '#d8a93a', A); P.outline(A, '#f0e4b8', 0.01); } }, 2, 0.8, 1024), 0.55));
+  lazy('dome', () => lit(tile(614, (P) => arab(P, P.rect(0, 0, 2, 2), { ground: '#25408a', line: '#d0ac4a', line2: '#4a78b0', cols: ['#e8dfc4', '#d8b04a', TILE.turqL], rep: 1.0, weight: 0.8, grid: false }), 2, 2, 1024), 0.6, { rough: 0.35, side: 1 }));
+  lazy('drum', () => lit(tile(615, (P) => { P.fill(P.rect(0, 0, 1, 3.5), '#2f8f9e'); P.fill(P.rect(0.05, 0.06, 0.95, 3.44), '#d8b45a'); arab(P, P.rect(0.09, 0.11, 0.91, 3.39), { ground: '#22345f', line: '#d2ab4c', cols: ['#d8a83c', '#e8dfc4', TILE.turq], rep: 0.46, grid: false }); }, 1, 3.5, 384), 0.6, { rough: 0.35 }));
+  // the cartouche in the lunettes: cobalt with a gold edge and gold scrolls (d11); the medallion on the corner walls: rings of
+  // small cobalt tiles turned about a star, set in the glass (d08)
+  lazy('cartouche', () => lit(tile(626, (P) => arab(P, P.rect(0, 0, 2, 2), { ground: '#2136a8', line: '#c9ab5a', cols: ['#d8c48a', '#3f5cc4', '#c9ab5a'], rep: 0.5, weight: 0.7, grid: false })), 0.6));
+  lazy('medallion', () => { const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.translate(256, 256);
+    const sq = (r, a, s, rot) => { g.save(); g.rotate(a); g.translate(r, 0); g.rotate(rot); g.fillStyle = '#c9ccd0'; g.fillRect(-s - 5, -s - 5, 2 * s + 10, 2 * s + 10); g.fillStyle = '#24408e'; g.fillRect(-s, -s, 2 * s, 2 * s); g.strokeStyle = '#9fb2dc'; g.lineWidth = 2.5; g.strokeRect(-s * 0.72, -s * 0.72, s * 1.44, s * 1.44); g.strokeRect(-s * 0.4, -s * 0.4, s * 0.8, s * 0.8); g.restore(); };
+    for (const [n, r, s, o] of [[6, 72, 25, 0], [12, 142, 26, 0.5], [12, 208, 24, 0]]) for (let i = 0; i < n; i++) sq(r, (i + o) / n * 6.2832, s, 0.785); g.strokeStyle = '#b9bcc2'; g.lineWidth = 4; g.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.2832, r = i % 2 ? 22 : 40; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke();
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; const m = lit(t, 0.55); m.alphaTest = 0.5; return m; });
   // the riwaqs' floor (d05): white slabs parted by black inlay lines into squares of 3.6 m, highly polished
-  lazy('floor', () => { const t = marblePaving(S, { size: phone ? 512 : 768, panel: 3.6, slab: [0.9, 0.9], strip: 0.16, base: [0.93, 0.91, 0.87], dark: [0.1, 0.1, 0.11], seed: 618 }).map.clone(); t.repeat.set(1 / 3.6, 1 / 3.6); t.needsUpdate = true; return lit(t, 0.42, { rough: 0.06, env: 1.3 }); });
+  lazy('floor', () => { const t = marblePaving(S, { size: phone ? 512 : 768, panel: 3.6, slab: [0.9, 0.9], strip: 0.16, base: [0.93, 0.91, 0.87], dark: [0.1, 0.1, 0.11], seed: 618 }).map.clone(); t.repeat.set(1 / 3.6, 1 / 3.6); t.needsUpdate = true; return lit(t, 0.2, { rough: 0.05, env: 2.0 }); });
   // dark red marble of the gates' dado (c10, c15); dark timber doors with carved panels (d09, d11)
   lazy('red', () => { const t = stone(512 * q, 3, 616, ['#4a1f1c', '#5e2a25', '#703630'], '#b08a78', '#3a1a18', { vein: 0.35 }); t.repeat.set(1 / 3, 1 / 3); return lit(t, 0.35, { rough: 0.2 }); });
-  lazy('door', () => lit(tile(617, (P) => { P.fill(P.rect(0, 0, 1.2, 3), '#7a3c16'); for (const [a, b] of [[0.12, 0.95], [1.07, 1.9], [2.02, 2.88]]) { P.fill(P.rect(0.12, a, 1.08, b), '#5a2a0e'); arab(P, P.rect(0.16, a + 0.04, 1.04, b - 0.04), { ground: '#8a4a1e', line: '#b9773a', cols: ['#c98a4a', '#a4602c', '#b9773a'], heart: '#5a2a0e', rep: 0.44, grid: false }); } }, 1.2, 3), 0.35, { rough: 0.4, env: 0.4 }));
+  lazy('door', () => lit(tile(617, (P) => { P.fill(P.rect(0, 0, 1.2, 3), '#7a3c18'); for (const [a, b] of [[0.12, 0.95], [1.07, 1.9], [2.02, 2.88]]) for (const [l, r] of [[0.1, 0.57], [0.63, 1.1]]) { P.fill(P.rect(l, a, r, b), '#4a220c'); P.fill(P.rect(l + 0.02, a + 0.02, r - 0.02, b - 0.035), '#a4602c'); arab(P, P.rect(l + 0.05, a + 0.05, r - 0.05, b - 0.05), { ground: '#8a4a1e', line: '#c08044', cols: ['#d29a5a', '#a4602c', '#c08044'], heart: '#4a220c', rep: 0.37, grid: false }); } P.fill(P.rect(0, 0, 0.012, 3), '#2a1206'); P.fill(P.rect(1.188, 0, 1.2, 3), '#2a1206'); }, 1.2, 3), 0.36, { rough: 0.35, env: 0.6 }));
+  // the tomb chamber's carpets as in d11: a grey-blue field of fine scrolls, dark brown borders
+  lazy('rugBlue', () => lit(carpet(phone ? 512 : 1024, '#6f868c', '#33282a', '#76625a'), 0.3, { rough: 0.95, env: 0 }));
   lazy('rug', () => lit(carpet(phone ? 512 : 1024, '#1d2036', '#8e2f26', '#a83a2c'), 0.3, { rough: 0.95, env: 0 }));
+  // rooms known from the plan only: bare lime plaster under their own lamps, mottled by the trowel, darker toward the floor and in the
+  // corners; it takes little of the sun, which reaches these rooms only through their doors
+  const lamplit = (t, tint, glow, o = {}) => { const m = lit(t, glow, { rough: 0.9, env: 0, side: 2, ...o }); m.color.set(tint).multiplyScalar(0.35); return m; };
+  lazy('plaster', () => { const t = stone(256, 1, 631, ['#c9bfae', '#d9d1c2', '#e6e0d4'], '#b9ad98', '#d9d1c2', { flow: 1, vein: 0.1 }); t.repeat.set(1 / 5, 1 / 5); return lamplit(t, '#ffffff', 0.42, { grad: [0.3, 3.6, 0.55, 1.05] }); });
+  lazy('ceiling', () => { const t = stone(256, 1, 632, ['#c4baa8', '#d5ccbd', '#e0d9cc'], '#b9ad98', '#d5ccbd', { flow: 1, vein: 0.1 }); t.repeat.set(1 / 5, 1 / 5); const m = lamplit(t, '#ffffff', 0.4); m.flatShading = true;
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ vec3 wn = inverseTransformDirection(normal, viewMatrix); totalEmissiveRadiance *= 0.62 + 0.5 * abs(wn.y) + 0.16 * wn.x + 0.1 * wn.z; }'); }; m.customProgramCacheKey = () => 'ali-ceiling'; return m; });   // facet by facet, so the folded vaults read
+  // buff brick in courses, as the walls beside the timber window wall of photo d01
+  lazy('brickIn', () => {   // 24 x 5.5 cm bricks, each its own tone and grain, in pale lime joints
+    const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'), R = rng(633), rows = 32, cols = 8, h = 1024 / rows, w = 1024 / cols; g.fillStyle = '#cdbfa6'; g.fillRect(0, 0, 1024, 1024);
+    for (let j = 0; j < rows; j++) for (let i = -1; i < cols; i++) { const t = rng(j * 97 + (i + cols) % cols)(), x = (i + (j % 2) / 2) * w; g.fillStyle = `rgb(${178 + t * 34 | 0},${150 + t * 32 | 0},${112 + t * 30 | 0})`; g.fillRect(x + 2.5, j * h + 3, w - 5, h - 6); }
+    for (let i = 0; i < 9000; i++) { g.fillStyle = R() < 0.5 ? 'rgba(90,62,36,0.10)' : 'rgba(240,226,200,0.10)'; g.fillRect(R() * 1024, R() * 1024, 2 + R() * 6, 1 + R() * 3); }
+    const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; t.repeat.set(1 / 2.05, 1 / 2.05); return lamplit(t, '#ffffff', 0.42, { grad: [0.3, 4.2, 0.55, 1.0] }); });
   lazy('wood', () => new MeshStandardMaterial({ color: new Color('#7a3a14'), roughness: 0.45, emissive: new Color('#7a3a14'), emissiveIntensity: 0.35 }));
   return M;
 }

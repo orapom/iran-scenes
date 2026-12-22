@@ -4,11 +4,11 @@
 // riwaq; the southern one is the Iwan of the Golden Spout, facing Bab al-Qibla) and a doorway through the bay on
 // either side of it; the east wings either side of the gold front, narrow-wide-narrow; the flat roof, its railings,
 // small domed kiosks round the dome (b09, b10) (the machines that crowd it: roofs.js).
-import { TubeGeometry, CatmullRomCurve3, Group, Mesh, Matrix4, Vector3, CylinderGeometry, ConeGeometry, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, Color, MathUtils } from 'three';
+import { Group, Mesh, Matrix4, Vector3, CylinderGeometry, ConeGeometry, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, Color, MathUtils } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { BLOCK, RAWDA, RIWAQ, FRONT, WALL_H, COURT, DOME } from './plan.js';
 import { shared } from './context.js';
-import { bayGeometries, boxGeometry, faceGeometry, meshesOf, gather, ribbon, doorPts, foldedVault } from './arcade.js';
+import { bayGeometries, boxGeometry, faceGeometry, meshesOf, gather, ribbon, doorPts, foldedVault, twisted } from './arcade.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { IWAN_W, IWAN_AT, facade } from './entries.js';
 
@@ -25,7 +25,7 @@ function greatIwan(depth) {
   const hw = IWAN_W / 2, o = 2.25, sp = 6.9, ap = 9.6, d = 2.6, G = { front: [], niche: [], floor: [], roof: [], wood: [], plaster: [], panel: [], led: [], glass: [], upBack: [], cable: [] }, D = doorPts(2.6, 3.6);
   G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [archPts(-o, o, 0, sp, ap, 16)], 0, (x, y) => [x / hw * 0.5 + 0.5, y / WALL_H]));
   G.niche.push(foldedVault({ w: o * 2, spring: sp, apex: ap, d, n: 20, m: 6, fold: 0.1 })); G.upBack.push(faceGeometry(archPts(-o, o, 4.6, sp, ap, 16), [], -d, (x, y) => [x / 5 + 0.5, (y - 4.6) / 5]));
-  G.cable.push(new TubeGeometry(new CatmullRomCurve3(archPts(-o - 0.12, o + 0.12, 0.1, sp, ap + 0.14, 16).map(([x, y]) => new Vector3(x, y, 0.05)), false, 'catmullrom', 0.02), 110, 0.12, 8, false));
+  G.cable.push(twisted(archPts(-o - 0.12, o + 0.12, 0.1, sp, ap + 0.14, 16), 0.13));
   G.wood.push(faceGeometry(rectPts(-o, o, 0, 4.62), [D], -d + 0.02));
   for (const y of [0.05, 3.75, 4.55]) G.wood.push(boxGeometry(-o, o, y, y + 0.1, -d, -d + 0.1));
   for (const x of [-o + 0.08, -1.5, 1.5, o - 0.08]) G.wood.push(boxGeometry(x - 0.06, x + 0.06, 0, 4.6, -d, -d + 0.12));

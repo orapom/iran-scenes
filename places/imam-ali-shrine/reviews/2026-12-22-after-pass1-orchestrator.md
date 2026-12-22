@@ -1,0 +1,14 @@
+<!-- Orchestrator review of the published pass 1 frames against a08, a13 and d11 -->
+Better than the first build everywhere, but still reads as a drawing, not a photo. Worst first:
+1. **Gold** (all outside views): matte mustard with brick courses. a13: a mirror-like metal; surfaces facing the sky turn pale silver-blue, folds and edges go deep amber, with sharp bright streaks down the minarets (a08). Give it a real environment to reflect (sky above, court below), low roughness, slight per-sheet tilt, thin seams instead of brick joints. Judge it beside a13 and a08.
+2. **Tomb chamber mirror work** (day-rawda): blue dots cover every wall. d11: silver and warm-gold facets with sparkle, no blue in the field; blue only in one lobed cartouche per lunette and in the navy bands. Bands in d11 are white script on navy: only text verified in NOTES.md, otherwise a plain navy band with a border, never a repeating flower chain.
+3. **Zarih** (day-zarih): d11 has slim silver columns with small gold rings and no gold corner post; remove the flat gold post with the blue lozenges. The lattice is a fine silver grid, not large pearls. The top differs between photos (d11 shows a stone-look cover with flowers): decide from the other d* photos and record which date is built.
+4. **Tomb chamber light and fittings**: flat and even. d11: a tall glowing pear-shaped chandelier, green lamps with glowing cups, bright white lunettes, darker lower walls. Dado is rectangular green onyx slabs, not diamonds. Carved wooden doors are missing. The carpet field in d11 is grey-blue, not red. Bring back visitors, not blocking the zarih.
+5. **Iwan hood**: a13 has deep dark cells with rounded lips and strong contrast; ours are shallow and evenly lit.
+6. **Night**: a08 has thin white light lines around the arcade arches, green lamps on the gallery and roof edge, bright warm spots on the drum. Ours lacks most of these, and its sky is a flat brown.
+7. **Riwaq**: cream and overexposed; needs contact shadow, stone variation and reflections.
+8. **Courtyard and platform**: too empty against a08 (rows of people praying, railings, stands); city blocks behind look like plain boxes.
+9. **Speed**: frames of 8-56 ms and start-up of about 4-6 s were measured on a loaded machine. Compare draw calls and triangles with the first build, find what pass 1 added, and do not leave it all to pass 4.
+KEEP: plan and massing, dark clock dials, south arcade tile scale, minaret collar.
+10. **Walk start on the live page** (1024x768, dawn): a visitor stands right in front of the camera and fills the view. Keep people about 2.5 m clear of the walker's start point and let them step aside. The courtyard floor is nearly black at 06:28 although the arcades and gold are lit: the lamps must light the paving and carpets too (a08).
+The site map opens and shows the plan, floors and names; the build is on the live page.

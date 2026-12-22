@@ -10,6 +10,8 @@ import { shared } from './context.js';
 import { boxGeometry, ribbon } from './arcade.js';
 import { archPts } from '../../lib/shrine/arch.js';
 import { carpet } from './interior-sheet.js';
+import { poolLight } from '../../lib/shrine/marble.js';
+import { umbrellaSpots } from './umbrella-spots.js';
 
 export const meta = {
   id: 'imam-ali-shrine/court', name: { fa: 'کف صحن و سکوی ایوان', en: 'Courtyard floor and the iwan platform' },
@@ -27,7 +29,7 @@ function laid(x0, x1, z0, z1, w, d, y) {
 }
 
 export function build(ctx) {
-  const { M, U } = shared(ctx), C = COURT, P = PLATFORM, root = new Group(); root.name = 'court';
+  const { M, U, S } = shared(ctx), C = COURT, P = PLATFORM, root = new Group(); root.name = 'court';
   const plane = (x0, x1, z0, z1, y, mat) => { const m = new Mesh(new PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y, (z0 + z1) / 2), mat); m.receiveShadow = true; return m; };
   const floor = new Group(); floor.name = 'paving';   // round the shrine block, whose own floors lie inside it
   floor.add(plane(C.x0 - 0.2, C.x1 + 0.2, C.z0 - 0.2, BLOCK.z0, 0, M.marble), plane(C.x0 - 0.2, C.x1 + 0.2, BLOCK.z1, C.z1 + 0.2, 0, M.marble), plane(BLOCK.x1, C.x1 + 0.2, BLOCK.z0, BLOCK.z1, 0, M.marble)); root.add(floor);
@@ -47,13 +49,14 @@ export function build(ctx) {
   { const n = 60, w = 2 * SIDE.in / n, list = []; for (let i = 0; i < n; i++) { const z = -SIDE.in + (i + 0.5) * w; list.push(ribbon(archPts(-w / 2 + 0.03, w / 2 - 0.03, 0.12, 0.4, 0.66, 5), 0.035, 0).rotateY(Math.PI / 2).translate(P.x1 - 0.09, y0, z)); } const a = new Mesh(mergeGeometries(list), new MeshStandardMaterial({ color: '#b9c6d8', roughness: 0.35, metalness: 0.5, side: 2 })); a.userData.noCollide = true; root.add(a); }
   const rm = new Mesh(mergeGeometries(rails), M.silver); rm.castShadow = true; root.add(posts, rm);
   // ---- the carpets
-  const phone = Math.min(innerWidth, innerHeight) < 600, px = phone ? 512 : 1024, mats = [];
-  const rug = (field, border, medal, geos, name) => { const t = carpet(px, field, border, medal), m = new MeshStandardMaterial({ map: t, roughness: 0.95, emissive: '#ffcf8a', emissiveMap: t, emissiveIntensity: 0 }), q = new Mesh(mergeGeometries(geos), m); mats.push(m); q.receiveShadow = true; q.userData.noCollide = true; q.name = name; root.add(q); };
+  const phone = Math.min(innerWidth, innerHeight) < 600, px = phone ? 512 : 1024, mats = [], PL = poolLight(S, { at: umbrellaSpots(), color: '#eef3ff', k: 0.55, base: 0.12, reach: 11 });   // the lamps on the umbrellas' masts (a08)
+  const rug = (field, border, medal, geos, name) => { const t = carpet(px, field, border, medal), m = new MeshStandardMaterial({ map: t, roughness: 0.95, emissive: '#ffcf8a', emissiveMap: t, emissiveIntensity: 0 }), q = new Mesh(mergeGeometries(geos), m); mats.push(m);
+    m.onBeforeCompile = (sh) => { sh.uniforms.uLampP = PL.uniform; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMw = (modelMatrix * vec4(transformed, 1.0)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;\n' + PL.head).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * poolAt(vMw);'); }; m.customProgramCacheKey = () => 'court-rug'; q.receiveShadow = true; q.userData.noCollide = true; q.name = name; root.add(q); };
   const e0 = P.x1 + 1.6, e1 = C.x1 - 3.4, zs = -SIDE.out + 0.5, ze = SIDE.out - 0.5, a = 3.0;
   rug('#4f7d99', '#a33c37', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
-  rug('#a83038', '#8a2229', '#c9b69a', [laid(e0, e1, -a, a, 3, 2, 0.012), laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2.9, 4.05, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2.9, 4.05, 0.012)], 'carpets-red');
+  rug('#9a3a42', '#7d2a32', '#bfa98c', [laid(e0, e1, -a, a, 3, 2, 0.012), laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2.9, 4.05, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2.9, 4.05, 0.012)], 'carpets-red');
   rug('#7d7a48', '#7d5a5c', '#a9955a', [laid(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, 2, 3, P.h + 0.012)], 'carpets-platform');
   root.userData.floors = [floor, street, top, sides, wall];
-  root.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.13 * U.uLamp.value; };
+  root.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.05 * U.uLamp.value; };
   return root;
 }

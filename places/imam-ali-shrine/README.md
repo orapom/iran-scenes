@@ -3,8 +3,8 @@
 - **Persian / English:** «حرم امام علی (ع)» / Imam Ali Shrine (as in `src/places.js`); city «نجف» / Najaf
 - **Province / country:** outside Iran: Najaf, Iraq (`IQ` in `src/places.js`)
 - **Scene:** `src/scenes/imam-ali-shrine.js`, parts in `src/scenes/imam-ali-shrine/`; shared code in `src/lib/shrine/`
-- **Live:** not yet (will be https://orapom.github.io/iran-scenes/imam-ali-shrine/)
-- **State:** pass 1 of 4 done (22 Dec 2026): the courtyard, its gates and halls and the shrine in it, outside and inside, walkable; part by part in `PARTS.md`.
+- **Live:** https://orapom.github.io/iran-scenes/imam-ali-shrine/
+- **State:** pass 2 of 6 done (22 Dec 2026): the courtyard, its gates and halls and the shrine in it, outside and inside, walkable; part by part in `PARTS.md`.
 
 ## What it is
 The shrine of Imam Ali in Najaf is one of the holiest places of Shia Islam and a major pilgrimage site for Iranians. The present building is the Safavid rebuilding begun under Shah Abbas I and finished under Shah Safi (about 1632); Nader Shah had the dome and minarets gilded. It is on the map for these ties to Iran.
@@ -31,13 +31,13 @@ The plan, the 33 graded measurements and how the heights were settled: `src/scen
 | the shrine's faces and roof | `block.js` | blind arched panels, great side iwans, kiosks |
 | side halls | `side-halls.js` | tiled halls with the steps to the platform |
 | al-Ra's mosque | `mosque.js` | outside, and the hall on 24 columns inside |
-| gold iwan and front | `front.js`, `gold-relief.js` (embossed gold, enamel), `sculta/` | plates in the shader; the nine-tier hood modelled in sculta (`sculta/gen-hood.mjs`) |
+| gold iwan and front | `front.js`, `hood.js`, `gold-relief.js` (embossed gold, enamel) | plates in the shader; the nine-tier hood in code from the shared `scallops.js` (`sculta/` holds pass 1's hood, no longer used) |
 | minarets, dome | `minaret.js`, `dome.js` | lathes from measured profiles |
 | riwaqs | `riwaq.js` | marble, mirror mosaic, star vaults |
 | tomb chamber | `rawda.js` | recesses, squinches, drum, inner dome |
 | zarih, chandeliers | `zarih.js`, `chandelier.js` | instanced knobs, mouldings run round the box |
 | Sahn Fatimah (outside only), tents over the streets | `sahn-fatimah.js`, `canopies.js` | after the aerial b07 and c02, c03 |
-| umbrellas, floodlights, pilgrims, pigeons, city | `umbrellas.js`, `lamps.js`, `visitors.js`, `pigeons.js`, `city.js` | instancing; people and birds from `src/lib/` |
+| umbrellas, furniture, floodlights, pilgrims, pigeons, city | `umbrellas.js`, `furniture.js`, `lamps.js`, `visitors.js`, `pigeons.js`, `city.js` | instancing; people and birds from `src/lib/` |
 | map | `sitemap.js` | 175 areas on three floors, 171 of them built |
 
 `parts.js` is the registry (`/imam-ali-shrine/?part=zarih`). Debug views: `?debug=1&alicam=x,y,z,lookx,looky,lookz,fov`.
@@ -52,14 +52,14 @@ By day the sun of Najaf with shadows over the court. By night warm floodlight on
 Part by part, each against its photo: the last column of `PARTS.md`. The largest:
 - Every inscription band carries scrolls: no text is confirmed word for word yet, though in reality the bands are what the eye sees first on the tile.
 - The tile sheets have the right scale and colours, but each bay repeats one design; in reality panels differ.
-- Mirror work is a pattern on smooth walls: no raised muqarnas of mirror (e01) yet.
+- Mirror work: the cornices are raised muqarnas; the squinches and vaults are still smooth or simply folded (d11, e01).
 - Al-Ra's mosque, the northern halls, the rooms and the shoe rooms are known inside from the plan only: their finish, heights and some doorways are guesses (grade D), kept plain.
 - Not built: the north-western offices, the north-eastern yards, Sahn Fatimah's rooms, cellars and western part, the real streets around, the umbrellas' open position. The upper rooms have no stair and are reached by flying.
 - The forward gold block with the wide arch in a07, a08 and n13 is not built on purpose: it is a printed cover of October 2023 on a scaffold.
 - On a phone the opening frame does not hold the sun or the moon.
 
 ## Frame time
-Over budget, and not settled: every run so far was on a shared machine under heavy load. After pass 1 (22 Dec 2026, load average about 115-130, 2560 × 1600, day, lower quartile of 40 frames): set view 9.3 ms, court 16.9, riwaq 7.8, tomb chamber 18.3, from the air 7.4; scene build 2.3-4.1 s against a start-up budget of 1.5 s. Draw calls and triangles do not depend on the load: set view 327 calls and 0.60 M triangles (stage 1: 270 and 0.43 M), tomb chamber 303 and 1.03 M. The insides are built after the first frames, or at once when one opens inside. Measure on a quiet machine; pass 4 brings it down.
+Over budget, and not settled: every run so far was on a shared machine under heavy load. After pass 2 (22 Dec 2026, load average about 70-110, 2560 × 1600, day, lower quartile of 40 frames): set view 12.4 ms, court 7.9, riwaq 13.2, tomb chamber 9.8, from the air 7.6; scene build 2.5-3.0 s against a start-up budget of 1.5 s. Draw calls and triangles do not depend on the load: set view 287 calls and 0.65 M triangles (pass 1: 327 and 0.60 M), court 312 and 0.80 M, riwaq 417 and 1.64 M (its floor's mirror image draws the hall twice), tomb chamber 365 and 1.39 M. The insides are built after the first frames; the riwaqs' cornices, shafts and chandeliers are drawn only from near by, their mirror image only for one who stands in them. Measure on a quiet machine.
 
 ## History of the place
 In 786 the Abbasid caliph Harun al-Rashid built the first structure over the grave of Imam Ali, with a green dome ([English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine)). The caliph al-Mutawakkil flooded the site in 850; the Hamdanid ruler Abu'l-Hayja rebuilt it with a large dome in 923, and the Buyid emir 'Adud al-Dawla enlarged it in 979–980 (same source). A fire destroyed the shrine in 1354, and it was rebuilt around 1358 under the Jalayirids (same source). In 1623 Shah Abbas I began a rebuilding, which his grandson Shah Safi finished in 1632 with a new dome, a larger courtyard and service buildings; the article's infobox gives 1621–1630 (same source). Nader Shah gilded the dome and minarets in 1742 or 1743 (the article gives both), and in 1745 the iwan was rebuilt as a gilded muqarnas of nine tiers (same source). In the 19th century the Ottoman sultan Abdülaziz rebuilt two portals (1863), and Naser al-Din Shah repaired the dome (1886) and gilded the Clock Portal (1888) (same source). The article gives the dome 42 m and the minarets 38 m; the drawings and photos do not bear this out (PLAN.md). The present zarih was set up in 1942 (UNESCO, *Najaf, the Gate of Wisdom*, 2014, p. 95). The gilding of the dome was renewed in 2016 and that of the iwan in December 2026 (NOTES.md). The Sahn Fatimah expansion on the west opened fully in December 2025 (tejaratnews.com, listed in SOURCES.md).

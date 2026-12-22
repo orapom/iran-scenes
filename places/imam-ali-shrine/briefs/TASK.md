@@ -42,3 +42,9 @@ Fix the reviews' findings first, worst first; say why if you reject one.
 - Commands finish in about a minute: split and run independent shots in parallel, at most three at a time.
 - src/lib/shrine/ is now also imported by the session that rebuilds the Imam Reza Shrine: keep every exported name and
   option working (add options, never rename or drop), and add a dated line to its README for each change.
+
+## Orchestrator review and two more passes (added 22 Dec 2026)
+- Pass 2 and later also act on `reviews/2026-12-22-after-pass1-orchestrator.md`; say in the CHANGELOG which points are done.
+- There are six passes, not four, so that at least four have both a Codex and a Fable review. Every pass still covers every part.
+  Pass 5: whatever the reviews still find wrong, worst first, inside as much as outside. Pass 6: last faults, speed on desktop
+  and phone, the site map, and complete records.

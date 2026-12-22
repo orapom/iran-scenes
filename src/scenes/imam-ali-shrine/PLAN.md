@@ -84,7 +84,8 @@ Which front is the real one: in a07, a08 and n13 (October 2023) a flat gold bloc
 minaret spacing hangs 2 m before the minarets. It is a printed cover on a scaffold, put up for the re-gilding: a07 shows
 its edge, the scaffold behind it and the ropes, a08 its legs. The section p01 (one plane, middle 13.6 m, arch 8.2 m of
 23.7 m = 0.35) and a13 (November 2026, cover gone) agree with each other and with the shrine's figure, and are followed.
-Face, band at 6.4–7.35 m, hood from 7.5 m (corners) to the arch (p01, a13). `sculta/gen-hood.mjs` makes the hood.
+Face, band at 6.4–7.35 m, hood from 7.5 m (corners) to the arch (p01, a13). `hood.js` makes the hood: nine tiers of
+scoops about 0.68 m wide (C: a13).
 ## Minarets
 See rows 18–20. Foot: an eight-sided marble drum to 2.4 m (a08).
 ## The dome
@@ -114,7 +115,7 @@ Warm floodlight on the gold, white light strips round the arches, lamps along th
 there, green galleries and clock faces (a08, n01, n03, n13). The red lighting of mourning days is not shown.
 ## Surroundings
 Tents over the streets north, east and south: outlines C (b07), height 11-14 m D (b10). Behind them a backdrop of generic
-old-town blocks with hotels of six to ten storeys (a08, b10).
+old-town blocks with concrete and brick hotels of 8 to 12 storeys, tanks, masts and a crane (a08, b10).
 
 ## Areas (for the map)
 `sitemap.js` holds every area as a polygon in this frame with its floor and `built` flag: 175 areas, 171 built. Not built:

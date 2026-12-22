@@ -1,18 +1,21 @@
 // The zarih: the enclosure of silver and gold round the tomb, set up in 1942 (TM p.95: 6.35 x 5.10 m, 4 m high,
-// seventeen grilled windows and a door; p01: its long sides run east-west; d08, d09, d11, d13, e23, e24): a foot of green marble, five arched
-// windows on each long side and four on each short one between silver half-columns with gilded capitals, each arch
-// cusped and filled with a grille of turned silver knobs, green light behind its upper part; chased silver spandrels, a
-// strip of pale enamel, then the gold crown: stepped mouldings, a deep vine-scroll frieze, a row of roundels, a sloping
-// second storey and a crest of palmettes. The enamels and friezes carry verses in reality; none is copied: scrolls
-// stand in their place. The door is the end bay of the west side.
-import { Group, Mesh, BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, Color, LatheGeometry, Vector2, BoxGeometry } from 'three';
+// seventeen grilled windows and a door; p01: its long sides run east-west), as it stands in the photos d08, d09, d13, e23,
+// e24 with its gold crown uncovered (in d11 and d12 a cloth hides the crown): a foot of dark green onyx; five windows on each
+// long side and four on each short one under many-lobed arches, filled with a grille of turned silver, green light behind;
+// between them slender fluted silver half-columns with gilded capitals and bases; at each corner a round gold column
+// wound with vines between two silver ones; chased silver spandrels with small gold ovals, a strip of pale enamel; then the
+// gold crown (e23): a flat band, a hollow vine frieze, a second band with a row of sunflowers, great swelling gadroons, a row
+// of leaves, a last band, a pierced edge and lidded knops. Its bands carry verses in reality; none is copied: scrolls
+// stand in their place. The door, with its four small panes, is the end bay of the west side.
+import { Group, Mesh, BufferGeometry, Float32BufferAttribute, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, CylinderGeometry, CanvasTexture, SRGBColorSpace, Color, LatheGeometry, Vector2, BoxGeometry, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ZARIH } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, boxGeometry, meshesOf, ribbon } from './arcade.js';
-import { rectPts } from '../../lib/shrine/arch.js';
-import { islimi, shamsaPts } from '../../lib/shrine/ornament.js';
+import { rectPts, archPts } from '../../lib/shrine/arch.js';
+import { islimi } from '../../lib/shrine/ornament.js';
 import { basis } from './riwaq.js';
+import { relief } from './gold-relief.js';
 
 export const meta = {
   id: 'imam-ali-shrine/zarih', name: { fa: 'ضریح', en: 'The zarih' },
@@ -22,17 +25,16 @@ export const meta = {
   budget: { tris: 170000 },
 };
 
-// chased metal: vine scrolls, leaves and bosses in relief, painted light and dark on the metal's own colour
-export function chased(w, h, base, light, dark, step) {
-  const u = islimi(step * 2, { ground: base, line: light, line2: dark, cols: [light, light, dark], heart: dark, weight: 1.35 }), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = g.createPattern(u, 'repeat'); g.fillRect(0, 0, w, h);
-  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; return t;
-}
-const metal = (S, map, o) => { const m = new MeshStandardMaterial({ map, metalness: o.metal ?? 0.85, roughness: o.rough ?? 0.3, envMap: S.env.room, envMapIntensity: o.env ?? 1.1, emissive: '#ffe2b0', emissiveMap: map, emissiveIntensity: o.glow ?? 0.22 }); return m; };
+// chased metal: vine scrolls, leaves and bosses beaten up from the sheet: a height field as normal map, dark in the hollows
+const greys = (px, o) => { const c = islimi(px, { ground: '#161616', line: '#cfcfcf', line2: '#6a6a6a', cols: ['#ffffff', '#b8b8b8', '#ffffff'], heart: '#3a3a3a', weight: 1.7, ...o }), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return (u, v) => d[(Math.min(c.height - 1, Math.floor((1 - v) * c.height)) * c.width + Math.min(c.width - 1, Math.floor(u * c.width))) * 4] / 255; };
+const metal = (S, tex, color, o = {}) => { const m = new MeshStandardMaterial({ color, map: tex.map, normalMap: tex.normalMap, metalness: 1, roughness: o.rough ?? 0.24, envMap: S.env.room, envMapIntensity: o.env ?? 1.8, emissive: color, emissiveMap: tex.map, emissiveIntensity: o.glow ?? 0.1 }); m.normalScale.set(0.9, 0.9); return m; };
+const painted = (S, w, h, draw, rx = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = 1000; t.anisotropy = 8; t.repeat.set(rx, 1); return new MeshStandardMaterial({ map: t, roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.6, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.4 }); };
 
-// a cusped arch (five lobes), from the springing up to the apex: outline points of an opening `w` wide
+// a many-lobed pointed arch (nine lobes, d08, e24), from the springing up to its point: outline of an opening `w` wide
 function cusped(w, y0, spring, apex) {
-  const hw = w / 2, P = [[-hw, y0], [-hw, spring]], n = 32;
-  for (let i = 1; i < n; i++) { const t = i / n, a = Math.PI * (1 - t), lob = 0.045 * Math.abs(Math.sin(t * Math.PI * 3.5)), x = Math.cos(a) * (hw - 0.01 + lob - 0.045), y = spring + Math.pow(Math.sin(a), 0.85) * (apex - spring) * (1 - 0.13 * (1 - Math.pow(Math.abs(Math.cos(a)), 0.6))) + lob * 0.6 + (Math.abs(t - 0.5) < 0.02 ? 0.05 : 0); P.push([x, y]); }
+  const hw = w / 2, P = [[-hw, y0], [-hw, spring]], L = 9, n = L * 6, base = archPts(-hw + 0.012, hw - 0.012, y0, spring, apex, 40).slice(1, -1), len = [0]; for (let i = 1; i < base.length; i++) len.push(len[i - 1] + Math.hypot(base[i][0] - base[i - 1][0], base[i][1] - base[i - 1][1]));
+  const T = len[len.length - 1], at = (d) => { let i = 1; while (i < len.length - 1 && len[i] < d) i++; const f = (d - len[i - 1]) / (len[i] - len[i - 1] || 1), a = base[i - 1], b = base[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, -(b[1] - a[1]) / l, (b[0] - a[0]) / l]; };
+  for (let i = 1; i < n; i++) { const t = i / n, [x, y, nx, ny] = at(t * T), lob = 0.042 * Math.sqrt(Math.abs(Math.sin(t * Math.PI * L))) - 0.03, up = Math.max(0, 1 - Math.abs(t - 0.5) * 30) * 0.035; P.push([Math.max(-hw, Math.min(hw, x + nx * lob)), Math.max(spring, y + ny * lob + up)]); }
   P.push([hw, spring], [hw, y0]); return P;
 }
 // a moulding of profile [[out, y], ...] run round the box, mitred at the corners; uv along / up the profile
@@ -52,65 +54,75 @@ function run(prof, hx, hz, len = 1) {
 export function build(ctx) {
   const { M, S, I } = shared(ctx), root = new Group(); root.name = 'zarih';
   const hx = ZARIH.x / 2 - 0.12, hz = ZARIH.z / 2 - 0.12, Y0 = 0.28, FOOT = 0.46, TOP = 2.42;
-  const silverT = chased(512, 512, '#8d8b84', '#f0eee6', '#4c4a45', 128), goldT = chased(512, 512, '#b07a20', '#ffdc86', '#6e4712', 128), enamelT = chased(512, 64, '#d9dcea', '#33479a', '#7d90cf', 32), blueT = chased(256, 256, '#22399a', '#f0ead8', '#8fa3e0', 64);
-  enamelT.repeat.set(1, 8);
-  const chasedS = metal(S, silverT, { glow: 0.2 }), chasedG = metal(S, goldT, { glow: 0.3 }), enamel = metal(S, enamelT, { metal: 0.1, glow: 0.35 }), blueE = metal(S, blueT, { metal: 0.1, glow: 0.4 });
-  const acc = { foot: [], panel: [], back: [], trim: [], gold: [], enamel: [], bar: [], fillet: [], blue: [] };
+  const vines = relief(S, 256, 256, greys(256), 2.6, 0.42), band = relief(S, 256, 128, greys(256, { weight: 1.2 }), 2.0, 0.35), rope = relief(S, 128, 128, (u, v) => { const a = ((u + v) % 1 + 1) % 1, d = Math.hypot(((u * 2) % 1) - 0.5, ((v * 2) % 1) - 0.5); return Math.max(Math.pow(Math.sin(a * Math.PI), 0.7) * 0.6, 1 - d * 2.6); }, 3, 0.5);
+  const chasedS = metal(S, vines, '#e6e0cf', { env: 1.7 }), chasedG = metal(S, vines, '#f2cb62', { env: 1.8 }), bandG = metal(S, band, '#f3ce68', { env: 1.8, rough: 0.2 }), vineG = metal(S, rope, '#f2cb62', { env: 1.8 });
+  // pale enamel: white roundels and long cartouches edged in blue on lilac, blue scrolls in them (d08), 0.9 m a repeat
+  const enamel = painted(S, 512, 96, (g) => { g.fillStyle = '#a9b4d8'; g.fillRect(0, 0, 512, 96); const sc = g.createPattern(islimi(40, { ground: '#e9ebf1', line: '#3b51a4', line2: '#9fb0da', cols: ['#3b51a4', '#6f86c8', '#3b51a4'], heart: '#e9ebf1', weight: 0.9 }), 'repeat'); g.strokeStyle = '#33479a'; g.lineWidth = 4; for (const [x, rx] of [[48, 34], [256, 150], [464, 34]]) { g.beginPath(); if (rx < 40) g.arc(x, 48, 34, 0, 7); else { g.moveTo(x - rx, 48); g.lineTo(x - rx + 26, 14); g.lineTo(x + rx - 26, 14); g.lineTo(x + rx, 48); g.lineTo(x + rx - 26, 82); g.lineTo(x - rx + 26, 82); g.closePath(); } g.fillStyle = sc; g.fill(); g.stroke(); } });
+  const acc = { foot: [], panel: [], back: [], trim: [], gold: [], enamel: [], bar: [], fillet: [], cavetto: [], plate2: [], plate: [], hbar: [] };
   // the marble foot, wider than the grille (p02: 7.36 x 6.15 m)
-  acc.foot.push(run([[0.55, 0], [0.55, 0.1], [0.45, 0.16], [0.36, Y0 - 0.06], [0.3, Y0], [-0.4, Y0]], hx, hz, 1));
-  acc.panel.push(run([[0.12, Y0], [0.12, Y0 + 0.1], [0.05, FOOT - 0.02], [0, FOOT]], hx, hz, 0.5));
-  const knobs = [], cols = [], caps = [], bosses = [], palms = [], o = new Object3D();
+  acc.foot.push(run([[0.5, 0], [0.5, 0.022], [0.31, 0.03], [0.335, 0.08], [0.33, 0.13], [0.29, 0.175], [0.23, 0.195], [0.2, 0.235], [0.13, 0.26], [0.1, Y0], [-0.4, Y0]], hx, hz, 1));
+  acc.panel.push(run([[0.12, Y0], [0.12, Y0 + 0.1], [0.05, FOOT - 0.02], [0, FOOT]], hx, hz, 0.2));
+  const knobs = [], cols = [], caps = [], bosses = [], palms = [], gads = [], leaves = [], o = new Object3D();
   const side = (n, hw, t, nn, at) => {
     const m = basis(t, nn, at), w = hw * 2 / n;
     for (let i = 0; i < n; i++) {
-      const cx = -hw + (i + 0.5) * w, ow = w - 0.34, A = cusped(ow, FOOT + 0.06, 1.62, 2.16).map(([x, y]) => [x + cx, y]);
+      const cx = -hw + (i + 0.5) * w, ow = w - 0.27, A = cusped(ow, FOOT + 0.06, 1.6, 2.2).map(([x, y]) => [x + cx, y]);
       const isDoor = nn[0] === -1 && i === n - 1;
-      acc.panel.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, FOOT, TOP), [A], 0, (x, y) => [x / 0.5, y / 0.5]).applyMatrix4(m));
-      acc.trim.push(ribbon([...A], 0.045, 0.02).applyMatrix4(m));
+      acc.panel.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, FOOT, TOP), [A], 0, (x, y) => [x / 0.23, y / 0.23]).applyMatrix4(m));
+      acc.trim.push(ribbon([...A], 0.022, 0.03).applyMatrix4(m), ribbon(A.map(([x, y]) => [cx + (x - cx) * 1.13, y > 1.6 ? 1.6 + (y - 1.6) * 1.1 : y]), 0.012, 0.018).applyMatrix4(m));
       // the green light behind, brighter above
       acc.back.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, FOOT, TOP), [], -0.09).applyMatrix4(m));
       // the grille: turned knobs on a lattice of bars
-      const step = 0.071, inside = (x, y) => { let hit = false; for (let a = 0, b = A.length - 1; a < A.length; b = a++) { const [xa, ya] = A[a], [xb, yb] = A[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) hit = !hit; } return hit; };
+      const step = 0.0655, inside = (x, y) => { let hit = false; for (let a = 0, b = A.length - 1; a < A.length; b = a++) { const [xa, ya] = A[a], [xb, yb] = A[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) hit = !hit; } return hit; };
       const nx = Math.floor(ow / step);
-      for (let a = 0; a <= nx; a++) { const x = cx - ow / 2 + (ow - nx * step) / 2 + a * step; let y1 = FOOT; for (let b = 0; b < 27; b++) { const y = FOOT + 0.08 + b * step * 0.94; if (inside(x, y)) { o.position.set(x, y, -0.03); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); knobs.push(o.matrix.clone().premultiply(m)); y1 = y; } } acc.bar.push(boxGeometry(x - 0.005, x + 0.005, FOOT, y1 + 0.02, -0.035, -0.025).applyMatrix4(m)); }
+      for (let a = 0; a <= nx; a++) { const x = cx - ow / 2 + (ow - nx * step) / 2 + a * step; let y1 = FOOT; for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; if (inside(x, y)) { o.position.set(x, y, -0.03); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); knobs.push(o.matrix.clone().premultiply(m)); y1 = y; } } acc.bar.push(boxGeometry(x - 0.006, x + 0.006, FOOT, y1 + 0.02, -0.036, -0.024).applyMatrix4(m)); }
+      for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; let l = 0; while (l < ow / 2 && inside(cx + l, y)) l += 0.02; if (l > 0.03) acc.hbar.push(boxGeometry(cx - l, cx + l, y - 0.0075, y + 0.0075, -0.034, -0.02).applyMatrix4(m)); }
       if (isDoor) { acc.trim.push(boxGeometry(cx - 0.03, cx + 0.03, FOOT, 1.65, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.6, 1.67, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.0, 1.06, -0.02, 0.03).applyMatrix4(m)); }
-      for (const s of [-1, 1]) { o.position.set(cx + s * (w / 2 - 0.2), 2.22, 0.02); o.updateMatrix(); bosses.push(o.matrix.clone().premultiply(m)); }
+      for (const s of [-1, 1]) { o.position.set(cx + s * (w / 2 - 0.19), 2.2, 0.012); o.updateMatrix(); bosses.push(o.matrix.clone().premultiply(m)); }
     }
-    for (let i = 0; i <= n; i++) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); for (const e of i === 0 || i === n ? [] : [-0.052, 0.052]) { o.position.set(-hw + i * w + e, 0, 0.045); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); } }
-    // the corner posts (e24): gold leaf-work with a long blue enamel panel, plain bright edges
-    for (const e of [-1, 1]) { const x = e * (hw - 0.07); acc.gold.push(boxGeometry(x - 0.1, x + 0.1, FOOT, TOP, -0.02, 0.05).applyMatrix4(m)); for (const k of [-1, 1]) acc.fillet.push(boxGeometry(x + k * 0.1 - 0.014, x + k * 0.1 + 0.014, FOOT, TOP, 0, 0.062).applyMatrix4(m)); acc.blue.push(faceGeometry([...shamsaPts(x, 1.35, 0.06, 0.34, 4, 0.1)].reverse(), [], 0.055, (a, b) => [a / 0.3, b / 0.3]).applyMatrix4(m)); }
-    // the crown's roundels and the crest of palmettes
-    for (let x = -hw - 0.1; x <= hw + 0.12; x += 0.27) { o.position.set(x, 3.2, 0.31); o.updateMatrix(); caps.push(o.matrix.clone().premultiply(m)); }
-    for (let x = -hw + 0.42; x <= hw - 0.4; x += 0.19) { o.position.set(x, 3.79, -0.27); o.updateMatrix(); palms.push(o.matrix.clone().premultiply(m)); }
-    // the pierced lace under the knops (e23): a row of small pointed loops
-    { const n = Math.round((hw * 2 - 0.84) / 0.095), q = (hw * 2 - 0.84) / n; for (let i = 0; i < n; i++) { const x = -hw + 0.42 + (i + 0.5) * q; acc.fillet.push(ribbon([[x - q / 2, 3.78], [x - q * 0.45, 3.84], [x, 3.91], [x + q * 0.45, 3.84], [x + q / 2, 3.78]], 0.014, -0.235).applyMatrix4(m)); } }
+    // the half-columns between the bays, one to each; over each capital a flat upright panel (d08)
+    for (let i = 1; i < n; i++) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(-hw + i * w, 0, 0.025); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(-hw + i * w - 0.06, -hw + i * w + 0.06, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
+    // the columns either side of the corner; the gold one stands on the corner itself (below)
+    for (const e of [-1, 1]) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(e * (hw - 0.075), 0, 0.025); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(e * (hw - 0.075) - 0.06, e * (hw - 0.075) + 0.06, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
+    // the crown's rows (e23), each spaced to end evenly at the corners: sunflowers, gadroons, leaves, pierced loops, knops
+    const row = (half, gap, f) => { const c = Math.max(2, Math.round(half * 2 / gap)), q = half * 2 / c; for (let i = 0; i < c; i++) f(-half + (i + 0.5) * q, q); };
+    row(hw + 0.16, 0.215, (x) => { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(x, 3.13, 0.185); o.updateMatrix(); caps.push(o.matrix.clone().premultiply(m)); });
+    row(hw + 0.07, 0.36, (x, q) => { o.position.set(x, 3.375, -0.01); o.rotation.set(-0.35, 0, 0); o.scale.set(q / 0.36, 1, 1); o.updateMatrix(); gads.push(o.matrix.clone().premultiply(m)); });
+    row(hw - 0.08, 0.15, (x, q) => { o.position.set(x, 3.585, -0.12); o.rotation.set(0.3, 0, 0.22); o.scale.set(q / 0.15, 1, 1); o.updateMatrix(); leaves.push(o.matrix.clone().premultiply(m)); });
+    row(hw - 0.14, 0.075, (x, q) => acc.fillet.push(ribbon([[x - q / 2, 3.795], [x - q * 0.45, 3.83], [x, 3.87], [x + q * 0.45, 3.83], [x + q / 2, 3.795]], 0.012, -0.135).applyMatrix4(m)));
+    row(hw - 0.15, 0.21, (x) => { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(x, 3.8, -0.17); o.updateMatrix(); palms.push(o.matrix.clone().premultiply(m)); });
   };
   side(5, hx, [1, 0], [0, 1], [0, hz]); side(5, hx, [-1, 0], [0, -1], [0, -hz]); side(4, hz, [0, -1], [1, 0], [hx, 0]); side(4, hz, [0, 1], [-1, 0], [-hx, 0]);
-  acc.enamel.push(run([[0.02, TOP], [0.03, TOP + 0.02], [0.03, TOP + 0.15], [0.02, TOP + 0.17]], hx, hz, 1.36));
-  // the crown (d13, e23): an upright band, a deep hollow frieze leaning out, a band with the roundels, then the sloping
-  // second storey: a swelling, a step, a small cornice under the palmettes; plain fillets part them
-  const frieze = (prof) => acc.gold.push(run(prof, hx, hz, 0.42)), fil = (o, y, t = 0.025) => acc.fillet.push(run([[o - 0.03, y], [o + t, y + 0.004], [o + t, y + 0.028], [o - 0.03, y + 0.034]], hx, hz, 1));
-  frieze([[0.05, 2.6], [0.05, 2.78]]); fil(0.06, 2.585); fil(0.06, 2.78, 0.04);
-  frieze([[0.08, 2.815], [0.09, 2.88], [0.14, 2.96], [0.22, 3.03], [0.3, 3.07]]); fil(0.3, 3.07, 0.035);
-  frieze([[0.29, 3.1], [0.29, 3.3]]); fil(0.3, 3.3, 0.04); frieze([[0.32, 3.334], [0.02, 3.36]]);
-  frieze([[0.0, 3.36], [0.02, 3.44], [-0.04, 3.52], [-0.14, 3.57], [-0.2, 3.58]]); fil(-0.2, 3.58); frieze([[-0.22, 3.61], [-0.26, 3.76]]); fil(-0.26, 3.76, 0.05); frieze([[-0.22, 3.79], [-0.95, 3.82]]);
-  acc.gold.push(boxGeometry(-hx - 0.28, hx + 0.28, 3.3, 3.345, -hz - 0.28, hz + 0.28));
+  acc.enamel.push(run([[0.02, TOP], [0.03, TOP + 0.02], [0.03, TOP + 0.15], [0.02, TOP + 0.17]], hx, hz, 1)); { const uv = acc.enamel[0].attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.86, (uv.getY(i) - 0.02) / 0.14); }
+  // the crown (d08, d13, e23), nearly upright: it leans out 0.2 m at the sunflowers and draws in again above them
+  const prof = (key, pts, len) => acc[key].push(run(pts, hx, hz, len)), fil = (o, y, t = 0.022) => acc.fillet.push(run([[o - 0.03, y], [o + t, y + 0.004], [o + t, y + 0.022], [o - 0.03, y + 0.028]], hx, hz, 1));
+  prof('plate2', [[0.05, 2.62], [0.055, 2.76]], 0.3); fil(0.06, 2.595); fil(0.06, 2.76);
+  prof('cavetto', [[0.06, 2.785], [0.07, 2.83], [0.1, 2.88], [0.145, 2.92], [0.18, 2.94]], 0.2); fil(0.18, 2.94, 0.026);
+  prof('plate2', [[0.185, 2.965], [0.185, 3.05]], 0.3); fil(0.185, 3.045, 0.03); prof('cavetto', [[0.17, 3.07], [0.12, 3.2], [0.1, 3.24]], 0.2);
+  prof('cavetto', [[0.08, 3.24], [0.06, 3.38], [-0.05, 3.5], [-0.07, 3.51]], 0.2); fil(-0.06, 3.51, 0.03); prof('cavetto', [[-0.09, 3.53], [-0.13, 3.63]], 0.2); fil(-0.13, 3.64, 0.03);
+  prof('plate2', [[-0.12, 3.665], [-0.12, 3.77]], 0.3); fil(-0.12, 3.775, 0.028); prof('plate2', [[-0.1, 3.8], [-0.95, 3.82]], 0.3);
   acc.gold.push(boxGeometry(-hx + 0.8, hx - 0.8, 3.8, 3.84, -hz + 0.8, hz - 0.8));
   const green = new MeshBasicMaterial({ color: '#17a35c', toneMapped: false });
-  const out = meshesOf(acc, { foot: I.onyx, panel: chasedS, back: green, trim: M.silver, gold: chasedG, fillet: M.goldIn, enamel, blue: blueE, bar: M.silver }, { shadow: [], noCollide: [], name: 'zarih' });
+  for (const g of acc.plate) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.14, uv.getY(i) / 0.23); }
+  const out = meshesOf(acc, { foot: I.onyxL, panel: chasedS, plate: chasedS, back: green, trim: M.silverIn, gold: bandG, plate2: bandG, cavetto: chasedG, fillet: M.goldIn, enamel, bar: M.silverIn, hbar: M.silverIn }, { shadow: [], noCollide: [], name: 'zarih' });
   root.add(...Object.values(out));
   { // the light behind the grille: bright green in the upper half, dark below (d11, e24)
-    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#0a2216'), b = new Color('#27d67f'), q = new Color();
-    for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 0.9) / 0.8))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
+    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#0c3a20'), b = new Color('#1fe07a'), q = new Color();
+    for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 0.7) / 1.0))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
   }
   const inst = (geo, mat, list) => { const m = new InstancedMesh(geo, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.noCollide = true; m.frustumCulled = false; root.add(m); return m; };
-  const knob = new SphereGeometry(0.0235, 5, 4); inst(knob, M.silver, knobs);
-  const col = new LatheGeometry([[0.09, 0.28], [0.09, 0.4], [0.065, 0.46], [0.055, 0.6], [0.055, 1.5], [0.05, 1.52]].map(([r, y]) => new Vector2(r, y)), 12); inst(col, M.silver, cols);
-  inst(new LatheGeometry([[0.052, 1.48], [0.062, 1.5], [0.05, 1.54], [0.074, 1.64], [0.08, 1.66], [0.046, 1.69], [0.046, 2.3], [0.066, 2.36], [0.066, 2.42]].map(([r, y]) => new Vector2(r, y)), 12), M.goldIn, cols);
-  inst(new CylinderGeometry(0.05, 0.06, 0.03, 12).rotateX(Math.PI / 2), M.goldIn, bosses);
-  { const sun = Array.from({ length: 40 }, (_, i) => { const a = -i / 40 * 6.2832, r = i % 2 ? 0.088 : 0.128; return [Math.cos(a) * r, Math.sin(a) * r]; }); inst(mergeGeometries([faceGeometry(sun, [], 0.03), new SphereGeometry(0.06, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0, 0.03)]), M.goldIn, caps); }   // sunflower rosettes (e23)
-  inst(new LatheGeometry([[0.05, 0], [0.03, 0.05], [0.075, 0.13], [0.085, 0.19], [0.03, 0.25], [0.001, 0.3]].map(([r, y]) => new Vector2(r, y)), 8), M.goldIn, palms);
-  const corners = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.24), 3.36, sz * (hz + 0.24)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); corners.push(o.matrix.clone()); }
+  const knob = new SphereGeometry(0.0195, 5, 4).scale(1.05, 0.95, 1.1); inst(knob, M.silver, knobs);
+  const L = (p, seg) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), seg), flute = (g, n, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), f = 1 - k * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * n / 2)), 4); p.setX(i, x * f); p.setZ(i, z * f); } g.computeVertexNormals(); return g; };
+  inst(flute(L([[0.05, 0.62], [0.047, 1.1], [0.044, 1.46]], 48), 12, 0.13), M.silverIn, cols);
+  inst(L([[0.075, 0.46], [0.075, 0.5], [0.06, 0.515], [0.066, 0.54], [0.05, 0.57], [0.062, 0.6], [0.05, 0.62]], 16), M.goldIn, cols);
+  inst(flute(L([[0.05, 1.45], [0.06, 1.462], [0.048, 1.48], [0.058, 1.54], [0.052, 1.55], [0.075, 1.625], [0.08, 1.63], [0.08, 1.665]], 32), 8, 0.1), M.goldIn, cols);
+  { const at = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.01), 0, sz * (hz + 0.01)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); at.push(o.matrix.clone()); }   // the gold corner columns, wound with vines
+    const g = L([[0.05, 0.5], [0.05, TOP - 0.05]], 20), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * 13); inst(g, vineG, at); inst(L([[0.09, FOOT], [0.09, 0.5], [0.055, 0.54], [0.07, 0.56], [0.05, 0.58], [0.05, TOP - 0.1], [0.075, TOP - 0.06], [0.075, TOP]], 16).scale(0.98, 1, 0.98), M.goldIn, at); }
+  inst(new SphereGeometry(0.03, 10, 6).scale(0.8, 1.15, 0.45), M.goldIn, bosses);
+  { const g = new SphereGeometry(0.178, 20, 12, 0, Math.PI, 0.25, Math.PI - 0.5).scale(1, 0.72, 0.72), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.2, uv.getY(i)); inst(g, chasedG, gads); inst(new TorusGeometry(0.128, 0.014, 5, 14, Math.PI).rotateZ(-Math.PI / 2).rotateY(Math.PI / 2).translate(0.18, 0, 0), M.goldIn, gads); inst(new SphereGeometry(0.07, 8, 7, 0, Math.PI).scale(0.95, 0.85, 0.6), M.goldIn, leaves); }
+  { const sun = Array.from({ length: 40 }, (_, i) => { const a = -i / 40 * 6.2832, r = i % 2 ? 0.078 : 0.104; return [Math.cos(a) * r, Math.sin(a) * r]; }); inst(mergeGeometries([faceGeometry(sun, [], 0.03), new SphereGeometry(0.048, 10, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().rotateX(Math.PI / 2).translate(0, 0, 0.03)]), M.goldIn, caps); }   // sunflower rosettes (e23)
+  inst(new LatheGeometry([[0.045, 0], [0.028, 0.02], [0.024, 0.05], [0.05, 0.13], [0.058, 0.15], [0.05, 0.165], [0.03, 0.19], [0.018, 0.2], [0.026, 0.215], [0.001, 0.25]].map(([r, y]) => new Vector2(r, y)), 8), M.goldIn, palms);
+  const corners = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.13), 3.2, sz * (hz + 0.13)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); corners.push(o.matrix.clone()); }
   inst(new LatheGeometry([[0.08, 0], [0.04, 0.08], [0.11, 0.18], [0.12, 0.24], [0.05, 0.34], [0.03, 0.45], [0.001, 0.52]].map(([r, y]) => new Vector2(r, y)), 12), M.goldIn, corners);
   // the box within, under its cover, hardly seen through the grille
   const box = new Mesh(new BoxGeometry(3.6, 1.5, 2.4).translate(0, 1.0, 0), new MeshStandardMaterial({ color: '#0f2f20', roughness: 0.9 })); root.add(box);

@@ -1,9 +1,11 @@
 // The tomb chamber (rawda) from inside, under the gold dome (p02, d03, d08-d14; HAYD, TM p.95): a square 13 m across
-// with an arched recess in the middle of each side, green onyx floor and dado, a cobalt band with white scrolls (the
-// verses are not confirmed word for word, so no letters), mirror mosaic above; squinches turn the square into an
-// octagon and a ring of small mirror vaults turns that into the circle; a cobalt ring 11 m up; the drum with twelve
-// arched windows between panels of blue mosaic tile; the inner dome in blue and gold mosaic, closing at 23.5 m; the
-// great crystal chandelier under it and green glass ones before the corners; carpets round the zarih (zarih.js).
+// with an arched recess in the middle of each side; green onyx floor; a dado of green onyx slabs within raised mouldings;
+// a cobalt band over it and round each recess (its verses are not confirmed word for word, so it is plain); above, walls
+// of silvered glass that flash as one moves, with a cobalt cartouche in each recess and a medallion of small cobalt tiles
+// on each corner wall; carved timber doors under a cornice of mirror muqarnas; squinches and a ring of small mirror vaults
+// turn the square into the circle; a cobalt ring with yellow cartouches 11 m up; the drum with twelve pointed timber
+// casements between blue and gold tile; the inner dome in blue and gold, closing at 23.5 m; the great chandelier under it
+// and green glass ones before the corners; the grey-blue carpets of photo d11 round the zarih (zarih.js).
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, LatheGeometry, Vector2, CylinderGeometry, MeshBasicMaterial, MeshStandardMaterial, DoubleSide, Object3D, InstancedMesh, SphereGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RAWDA, INNER, ZARIH } from './plan.js';
@@ -12,6 +14,7 @@ import { faceGeometry, boxGeometry, doorPts, meshesOf, ribbon } from './arcade.j
 import { archPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { basis } from './riwaq.js';
 import { chandelier } from './chandelier.js';
+import { scallops, corniceLines } from '../../lib/shrine/scallops.js';
 
 export const meta = {
   id: 'imam-ali-shrine/rawda', name: { fa: 'حرم مطهر', en: 'The tomb chamber (inside)' },
@@ -37,7 +40,7 @@ const grid = (nu, nv, at) => { const P = []; for (let i = 0; i < nu; i++) for (l
 export function build(ctx) {
   const { M, I } = shared(ctx), root = new Group(); root.name = 'rawda';
   const h = RAWDA.half, k = h * Math.tan(Math.PI / 8), ax = RAWDA.axisW / 2, dep = RAWDA.recess, DADO = 2.3, BAND = 2.95, sp = 5.3, ap = 8.5, top = 9.3, ring = INNER.ring - 0.75;
-  const acc = { mirror: [], gold: [], onyx: [], band: [], wood: [], trim: [], floor: [], rug: [], blue: [] }, uvB = (x, y) => [x / 1.6, (y - DADO) / (BAND - DADO)];
+  const acc = { mirror: [], muq: [], frame: [], cart: [], medal: [], door: [], gold: [], onyx: [], band: [], wood: [], trim: [], floor: [], rug: [], blue: [] }, uvB = (x, y) => [x / 1.6, (y - DADO) / (BAND - DADO)];
   for (let s = 0; s < 4; s++) {
     const a = s * Math.PI / 2, n = [-Math.round(Math.cos(a)), -Math.round(Math.sin(a))], m = basis([n[1], -n[0]], n, [-n[0] * h, -n[1] * h]);
     const put = (key, g) => acc[key].push(g.applyMatrix4(m));
@@ -48,45 +51,56 @@ export function build(ctx) {
       const x0 = t < 0 ? -h : ax + 0.94, x1 = t < 0 ? -ax - 0.94 : h;
       put('onyx', boxGeometry(x0, x1, 0, DADO, 0, 0.05)); put('band', faceGeometry([[x0, DADO], [x1, DADO], [x1, BAND], [x0, BAND]], [], 0.05, uvB));
       put('onyx', new CylinderGeometry(0.1, 0.1, BAND - 0.4, 12).toNonIndexed().translate(t * (ax + 0.98), BAND / 2, 0.12)); for (const y of [0.1, BAND - 0.12]) put('trim', boxGeometry(t * (ax + 0.98) - 0.14, t * (ax + 0.98) + 0.14, y - 0.1, y + 0.1, 0, 0.26));     // the turned onyx columns at the recess's edge
-      put('gold', faceGeometry([[t * (k + 1.0) - 0.5, 3.5], [t * (k + 1.0) + 0.5, 3.5], [t * (k + 1.0) + 0.5, 4.9], [t * (k + 1.0) - 0.5, 4.9]], [], 0.03));
+      { const c = (x0 + x1) / 2, r = 1.05; put('medal', faceGeometry([[c - r, 4.15 - r], [c + r, 4.15 - r], [c + r, 4.15 + r], [c - r, 4.15 + r]], [], 0.03, (x, y) => [(x - c) / r / 2 + 0.5, (y - 4.15) / r / 2 + 0.5])); }
+      // the mouldings of the dado: a tall frame round each length and long hexagons side by side within it (d08, d09)
+      { const a = x0 + 0.1, b = x1 - 0.1, w = (b - a) / 2; put('frame', ribbon([[a, 0.18], [b, 0.18], [b, DADO - 0.12], [a, DADO - 0.12], [a, 0.18]], 0.07, 0.085)); for (let i = 0; i < 2; i++) for (const [y0, y1] of [[0.32, 1.15], [1.23, 2.0]]) { const l = a + i * w + 0.1, r = l + w - 0.2, m = (y0 + y1) / 2; put('frame', ribbon([[l + 0.28, y0], [r - 0.28, y0], [r, m], [r - 0.28, y1], [l + 0.28, y1], [l, m], [l + 0.28, y0]], 0.055, 0.08)); } }
       // the recess's side walls: onyx below
       put('onyx', boxGeometry(t < 0 ? -ax : ax - 0.05, t < 0 ? -ax + 0.05 : ax, 0, BAND, -dep, 0));
       put('onyx', boxGeometry(t < 0 ? -ax : 1.3, t < 0 ? -1.3 : ax, 0, BAND, -dep, -dep + 0.05));
     }
     put('band', bandRibbon(archPts(-ax - 0.02, ax + 0.02, 0, sp, ap + 0.02, 14), 0.92, 0.04, 3.2));
     put('mirror', nicheGeometry({ w: ax * 2, spring: sp, apex: ap, d: dep, back: false }));
-    const D = doorPts(2.5, 3.6); put('mirror', faceGeometry(arch.map((p) => [...p]), [D], -dep));
-    put('trim', ribbon(D, 0.2, -dep + 0.07)); put('blue', faceGeometry(Array.from({ length: 24 }, (_, i) => { const b = -i / 24 * 6.283, r = 0.55 * (0.82 + 0.18 * Math.cos(b * 4)); return [Math.cos(b) * r * 1.6, 5.7 + Math.sin(b) * r]; }), [], -dep + 0.04));
+    // the back of the recess: a square-headed doorway, its two carved leaves folded back against the wall (d11), a cornice of
+    // mirror muqarnas over it from wall to wall, and the cobalt cartouche in the bright lunette
+    const D = [[-1.25, 0], [-1.25, 3.0], [1.25, 3.0], [1.25, 0]]; put('mirror', faceGeometry(arch.map((p) => [...p]), [D], -dep));
+    for (const t of [-1, 1]) { const g = boxGeometry(t > 0 ? 1.27 : -2.45, t > 0 ? 2.45 : -1.27, 0.02, 2.98, -dep + 0.05, -dep + 0.12), uv = g.attributes.uv, q = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (Math.abs(q.getX(i)) - 1.27) / 1.18, q.getY(i) / 3); put('door', g); }
+    for (const t of [-1, 1]) put('wood', boxGeometry(t * 1.25 - 0.06, t * 1.25 + 0.06, 0, 3.06, -dep, -dep + 0.16)); put('wood', boxGeometry(-ax, ax, 3.0, 3.14, -dep, -dep + 0.17));
+    put('muq', scallops({ ...corniceLines(-ax, ax, 3.14, 3.86, 0.42, 3), counts: [11, 12, 11], seg: 4, rim: 0.02, dark: 0.3, shade: 1.1 }).translate(0, 0, -dep + 0.02)); put('muq', boxGeometry(-ax, ax, 3.86, 3.92, -dep, -dep + 0.47)); { const g = acc.muq[acc.muq.length - 1]; g.setAttribute('color', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); }
+    { const c = Array.from({ length: 56 }, (_, i) => { const b = -i / 56 * 6.2832, c = Math.cos(b), n = Math.sin(b), r = 0.4 * (1 - 0.16 * Math.cos(b * 4) + 0.07 * Math.cos(b * 8)); return [Math.sign(c) * Math.pow(Math.abs(c), 0.6) * r * 1.55, 5.75 + Math.sign(n) * Math.pow(Math.abs(n), 0.6) * r]; }); put('cart', faceGeometry(c, [], -dep + 0.05, (x, y) => [x / 1.4 + 0.5, (y - 5.75) / 1.4 + 0.5])); put('trim', ribbon([...c, c[0]].reverse(), 0.035, -dep + 0.06)); }
     // the squinch over the corner: a half-vault from the arch on the octagon's side back to the corner
     const e = a + Math.PI / 4, nn = [-Math.cos(e), -Math.sin(e)], md = basis([nn[1], -nn[0]], nn, [-nn[0] * h, -nn[1] * h]), sq = archPts(-k, k, sp, sp + 0.02, ap + 0.2, 14).slice(1, -1), back = h * Math.SQRT2 - h, N = sq.length - 1;
     acc.mirror.push(grid(N, 8, (u, v) => { const i = Math.round(u * N), [x, y] = sq[i], f = 1 - 0.1 * Math.sin(v * Math.PI) * (i % 2); return [x * (1 - v), sp + (y - sp) * Math.sqrt(1 - v * v) * f, -back * v]; }).applyMatrix4(md));
     acc.mirror.push(faceGeometry([[-k, sp], ...sq, [k, sp], [k, top], [-k, top]], [], 0).applyMatrix4(md));
-    acc.band.push(bandRibbon(sq, 0.42, 0.03).applyMatrix4(md));
+    acc.trim.push(ribbon(sq, 0.05, 0.03).applyMatrix4(md));
   }
   // from the octagon to the circle: sixteen small pointed vaults of mirror facets
   const oct = (t) => { const w = Math.PI / 4, u = ((t + w / 2) % w + w) % w - w / 2; return h / Math.cos(u); }, r0 = INNER.r;
   acc.gold.push(grid(128, 8, (u, v) => { const t = u * Math.PI * 2, c = Math.abs(Math.sin(t * 8)), f = v * v * (3 - 2 * v), r = oct(t) + (r0 - oct(t)) * f + 0.42 * c * Math.sin(Math.PI * Math.min(1, v * 1.25)) * (1 - v) - 0.1 * (1 - c) * Math.sin(Math.PI * v); return [Math.cos(t) * r, top + v * (ring - top), Math.sin(t) * r]; }));
-  const M1 = meshesOf(acc, { mirror: M.mirrorBlue, gold: M.mirrorGold, onyx: I.onyxD, band: I.band, trim: M.goldIn, blue: I.drum }, { shadow: [], name: 'rawda' });
+  const M1 = meshesOf(acc, { mirror: M.mirrorBlue, gold: M.mirrorBlue, onyx: I.onyxD, frame: I.onyxL, band: I.band, trim: M.goldIn, cart: I.cartouche, medal: I.medallion, door: I.door, wood: I.wood, muq: M.mirrorMuq }, { shadow: [], name: 'rawda' });
   root.add(...Object.values(M1)); for (const m of Object.values(M1)) if (m.material.side !== DoubleSide && (m.name.endsWith('gold') || m.name.endsWith('mirror'))) m.material.side = DoubleSide;
   // ---- the ring, the drum and its windows, the inner dome
   const cyl = (y0, y1, r, mat, ru, rv = 1) => { const g = new CylinderGeometry(r, r, y1 - y0, 96, 1, true).translate(0, (y0 + y1) / 2, 0), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * ru, uv.getY(i) * rv); const m = new Mesh(g, mat.clone()); m.material.side = 1; root.add(m); return m; };
-  cyl(ring, ring + 0.85, r0, I.band, 26); cyl(ring + 0.85, INNER.drumTop, r0 + 0.12, I.drum, 24); cyl(INNER.drumTop, INNER.drumTop + 0.5, r0, I.band, 26);
+  cyl(ring, ring + 0.85, r0, I.ring, 20); cyl(ring + 0.85, INNER.drumTop, r0 + 0.12, I.drum, 24); cyl(INNER.drumTop, INNER.drumTop + 0.5, r0, I.band, 26);
   const ledge = new Mesh(mergeGeometries([ring, ring + 0.85, INNER.drumTop, INNER.drumTop + 0.5].map((y) => new CylinderGeometry(r0 - 0.03, r0 - 0.03, 0.07, 96, 1, true).translate(0, y, 0))), M.goldIn.clone()); ledge.material.side = DoubleSide; root.add(ledge);
-  const wins = [], frames = [], turq = [], panes = new MeshBasicMaterial({ color: '#ffc884', toneMapped: false }), W = archPts(-0.62, 0.62, 0, 1.75, 2.6, 8), o = new Object3D();
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; o.position.set(Math.cos(a) * r0, INNER.ring + 0.35, Math.sin(a) * r0); o.rotation.y = -Math.PI / 2 - a; o.updateMatrix(); wins.push(faceGeometry(W, [], 0.05).applyMatrix4(o.matrix)); turq.push(ribbon(archPts(-0.76, 0.76, -0.05, 1.8, 2.78, 8), 0.14, 0.1).applyMatrix4(o.matrix), ribbon(archPts(-0.86, 0.86, -0.05, 1.85, 2.92, 8), 0.05, 0.11).applyMatrix4(o.matrix)); for (const g of [ribbon([...W, W[0]], 0.2, 0.09), ribbon([[0, 0], [0, 2.5]], 0.06, 0.08), ...[0.6, 1.2, 1.8].map((y) => ribbon([[-0.6, y], [0.6, y]], 0.05, 0.08))]) frames.push(g.applyMatrix4(o.matrix)); }
+  const wins = [], frames = [], turq = [], panes = new MeshBasicMaterial({ color: '#a8743a' }), W = archPts(-0.62, 0.62, 0, 1.7, 2.65, 8, 1.7), o = new Object3D();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; o.position.set(Math.cos(a) * r0, INNER.ring + 0.62, Math.sin(a) * r0); o.rotation.y = -Math.PI / 2 - a; o.updateMatrix(); wins.push(faceGeometry(W, [], 0.05).applyMatrix4(o.matrix)); turq.push(ribbon(archPts(-0.76, 0.76, -0.05, 1.8, 2.78, 8), 0.14, 0.1).applyMatrix4(o.matrix), ribbon(archPts(-0.86, 0.86, -0.05, 1.85, 2.92, 8), 0.05, 0.11).applyMatrix4(o.matrix)); for (const g of [ribbon([...W, W[0]], 0.2, 0.09), ribbon([[0, 0], [0, 2.5]], 0.06, 0.08), ...[-0.31, 0.31].map((x) => ribbon([[x, 0], [x, 2.15]], 0.04, 0.08)), ...[0.45, 0.9, 1.35, 1.8].map((y) => ribbon([[-0.6, y], [0.6, y]], 0.04, 0.08)), boxGeometry(-0.72, 0.72, -0.42, -0.06, 0, 0.5), boxGeometry(-0.8, 0.8, -0.08, -0.02, 0, 0.58)]) frames.push(g.applyMatrix4(o.matrix)); }
   root.add(new Mesh(mergeGeometries(turq), new MeshStandardMaterial({ color: '#35a3b4', emissive: '#35a3b4', emissiveIntensity: 0.35, roughness: 0.3 })), new Mesh(mergeGeometries(wins), panes), new Mesh(mergeGeometries(frames), I.wood));
   const y0 = INNER.drumTop + 0.5, H = INNER.top - y0, prof = Array.from({ length: 25 }, (_, i) => { const t = i / 24; return new Vector2(Math.max(0.001, r0 * Math.pow(Math.cos(t * Math.PI / 2), 0.82) * (1 - 0.06 * t)), y0 + H * Math.sin(t * Math.PI / 2 * 0.98) / Math.sin(Math.PI / 2 * 0.98)); });
   const dg = new LatheGeometry(prof, 72), du = dg.attributes.uv; for (let i = 0; i < du.count; i++) du.setXY(i, du.getX(i) * 14, du.getY(i) * 6); root.add(new Mesh(dg, I.dome));
   // ---- the floor and the carpets round the zarih
   const floor = new Mesh(boxGeometry(-h - dep, h + dep, -0.05, 0.004, -h - dep, h + dep), I.onyx); root.add(floor);
-  const rugs = [], zx = ZARIH.x / 2 + 0.75, zz = ZARIH.z / 2 + 0.75; for (const s of [-1, 1]) { for (const x of [-4.2, 0, 4.2]) rugs.push([x, s * (zz + 1.5), 4.16, 3.0]); for (const z of [-1.7, 1.7]) rugs.push([s * (zx + 1.27), z, 2.5, 3.36]); }
-  const rm = new Mesh(mergeGeometries(rugs.map(([x, z, w, d]) => { const g = boxGeometry(x - w / 2, x + w / 2, 0, 0.018, z - d / 2, z + d / 2), uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) { const u = (p.getX(i) - x) / w + 0.5, v = (p.getZ(i) - z) / d + 0.5; w > d ? uv.setXY(i, v, u) : uv.setXY(i, u, v); } return g; })), I.rug); rm.userData.noCollide = true; root.add(rm);
+  const rugs = [], zx = ZARIH.x / 2 + 0.75, zz = ZARIH.z / 2 + 0.75; for (const s of [-1, 1]) { for (const x of [-4.2, 0, 4.2]) rugs.push([x, s * (zz + 1.45), 4.2, 3.3]); for (const z of [-1.7, 1.7]) rugs.push([s * (zx + 1.27), z, 2.7, 3.4]); }
+  const rm = new Mesh(mergeGeometries(rugs.map(([x, z, w, d]) => { const g = boxGeometry(x - w / 2, x + w / 2, 0, 0.018, z - d / 2, z + d / 2), uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) { const u = (p.getX(i) - x) / w + 0.5, v = (p.getZ(i) - z) / d + 0.5; w > d ? uv.setXY(i, v, u) : uv.setXY(i, u, v); } return g; })), I.rugBlue); rm.userData.noCollide = true; root.add(rm);
   // ---- the chandeliers
   const great = chandelier(M, 'great', 6.6); great.position.y = INNER.top - 0.1; root.add(great);
-  for (let s = 0; s < 4; s++) { const e = s * Math.PI / 2 + Math.PI / 4, c = chandelier(M, 'green', 1.2); c.position.set(Math.cos(e) * 6.6, 8.6, Math.sin(e) * 6.6); root.add(c); }
+  for (let s = 0; s < 4; s++) { const e = s * Math.PI / 2 + Math.PI / 4, c = chandelier(M, 'green', 1.2); c.position.set(Math.cos(e) * 6.3, 8.9, Math.sin(e) * 6.3); root.add(c); }
   // green glass bosses among the mirror work of the squinches and over the arches (d09, d11, d13)
   { const at = []; for (let s = 0; s < 8; s++) { const e = s * Math.PI / 4, r = h / Math.cos(0) - 0.02; for (const [t, y] of [[0, 9.0], [-1.7, 8.9], [1.7, 8.9]]) at.push([Math.cos(e) * r - Math.sin(e) * t, y, Math.sin(e) * r + Math.cos(e) * t, e]); }
     const b = new InstancedMesh(new SphereGeometry(0.11, 10, 6).scale(0.5, 1.35, 1), new MeshStandardMaterial({ color: '#1f9a5a', emissive: '#1fae62', emissiveIntensity: 0.8, roughness: 0.1 }), at.length); at.forEach(([x, y, z, e], i) => { o.position.set(x, y, z); o.rotation.set(0, -e, 0); o.updateMatrix(); b.setMatrixAt(i, o.matrix); }); b.userData.noCollide = true; root.add(b); }
+  // small shaded lamps on brackets either side of each recess (d08, d09)
+  { const at = []; for (let q = 0; q < 4; q++) for (const t of [-1, 1]) { const a = q * Math.PI / 2, n = [-Math.round(Math.cos(a)), -Math.round(Math.sin(a))], x = t * (ax + 1.35); at.push([n[1] * x - n[0] * (h - 0.28), 3.35, -n[0] * x - n[1] * (h - 0.28), Math.atan2(n[0], n[1])]); }
+    const put = (geo, mat) => { const b = new InstancedMesh(geo, mat, at.length); at.forEach(([x, y, z, r], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.updateMatrix(); b.setMatrixAt(i, o.matrix); }); b.userData.noCollide = true; root.add(b); };
+    put(mergeGeometries([new CylinderGeometry(0.012, 0.012, 0.28, 6).rotateX(Math.PI / 2).translate(0, -0.12, -0.14), new CylinderGeometry(0.02, 0.035, 0.14, 8).translate(0, -0.06, 0)]), M.goldIn); put(new CylinderGeometry(0.06, 0.13, 0.2, 14, 1, true).translate(0, 0.1, 0), new MeshBasicMaterial({ color: '#ffe3ac', toneMapped: false, side: DoubleSide })); }
   // the screens that part the men's side from the women's west of the zarih (d11): three white panes in steel frames
   { const f = [], w = []; for (let i = 0; i < 3; i++) { const x = -6.35 + i * 0.82; w.push(boxGeometry(x + 0.05, x + 0.75, 0.35, 1.55, -0.012, 0.012)); f.push(boxGeometry(x, x + 0.05, 0, 1.62, -0.025, 0.025), boxGeometry(x + 0.75, x + 0.8, 0, 1.62, -0.025, 0.025), boxGeometry(x, x + 0.8, 1.55, 1.62, -0.025, 0.025), boxGeometry(x, x + 0.8, 0.28, 0.35, -0.025, 0.025)); } root.add(new Mesh(mergeGeometries(w), I.white), new Mesh(mergeGeometries(f), M.silver)); }
   root.userData.floors = [floor];

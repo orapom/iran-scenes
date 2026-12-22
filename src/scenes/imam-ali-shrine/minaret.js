@@ -38,14 +38,14 @@ function muqTier(r0, r1, y0, y1, n, shift) {
 // the enamel band (e20): two rows of gold scrolls on dark blue parted by a fine line, a guard of gold knots at each edge
 // (Surat al-Jumu'a in reality: not confirmed word for word, so no letters). One sheet goes twice round.
 function bandTexture() {
-  const P = tilePainter({ W: 1024, H: 328, w: 4.27, h: 1.35 }), o = { ground: '#34487c', line: '#dfb65c', line2: '#8a7a4c', cols: ['#dfb65c', '#e8d29a', '#dfb65c'], heart: '#2a3a62', grid: false };
+  const P = tilePainter({ W: 1024, H: 328, w: 4.27, h: 1.35 }), o = { ground: '#2b5596', line: '#f0c566', line2: '#8f9a78', cols: ['#dfb65c', '#e8d29a', '#dfb65c'], heart: '#1f4584', grid: false };
   arab(P, P.rect(0, 0, 4.27, 1.35), { ...o, rep: 0.14, weight: 1.6 }); for (const [a, b] of [[0.17, 0.66], [0.7, 1.18]]) arab(P, P.rect(0, a, 4.27, b), { ...o, rep: 0.427, weight: 1.7 });
   for (const y of [0, 0.15, 0.66, 1.17, 1.32]) P.fill(P.rect(0, y, 4.27, y + 0.03), '#dfb65c'); const t = P.texture(); t.wrapS = 1000; t.repeat.set(2, 1); return t;
 }
 // the gallery's pierced panels (e20): one sheet of three: a square of girih round a star in a frame, dark blue behind gold
 function parapetTexture() {
   const P = tilePainter({ W: 768, H: 256, w: 3, h: 1 }), g = P.g; P.fill(P.rect(0, 0, 3, 1), '#e2b659');
-  for (let i = 0; i < 3; i++) { girih(P, P.rect(i + 0.07, 0.07, i + 0.93, 0.93), { ground: '#3a466c', line: '#e6bd62', star: null, rep: 0.143, w: 0.03 }); P.fill(P.rect(i + 0.2, 0.2, i + 0.8, 0.8), '#e2b659'); girih(P, P.rect(i + 0.23, 0.23, i + 0.77, 0.77), { ground: '#3a466c', line: '#e6bd62', star: null, rep: 0.27, w: 0.035 });
+  for (let i = 0; i < 3; i++) { girih(P, P.rect(i + 0.07, 0.07, i + 0.93, 0.93), { ground: '#2f5488', line: '#e6bd62', star: null, rep: 0.143, w: 0.03 }); P.fill(P.rect(i + 0.2, 0.2, i + 0.8, 0.8), '#e2b659'); girih(P, P.rect(i + 0.23, 0.23, i + 0.77, 0.77), { ground: '#2f5488', line: '#e6bd62', star: null, rep: 0.27, w: 0.035 });
     g.fillStyle = '#e8c06a'; g.strokeStyle = '#2f3b62'; g.lineWidth = 5; g.beginPath(); for (let k = 0; k <= 24; k++) { const a = k / 24 * 6.2832, r = (k % 2 ? 0.15 : 0.23) * 256; g.lineTo((i + 0.5) * 256 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.fill(); g.stroke(); g.fillStyle = '#33406a'; g.beginPath(); g.arc((i + 0.5) * 256, 128, 17, 0, 7); g.fill(); }
   const t = P.texture(); t.wrapS = 1000; t.repeat.set(4, 1); return t;
 }
@@ -58,7 +58,7 @@ export function build(ctx) {
   if (!H) { const enam = (t) => new MeshStandardMaterial({ map: t, roughness: 0.3, metalness: 0.05, emissive: '#ffcf8a', emissiveMap: t, emissiveIntensity: 0 }); H = { band: enam(bandTexture()), glow: new MeshBasicMaterial({ color: '#1c150c', side: BackSide }), panel: enam(parapetTexture()), horn: new MeshStandardMaterial({ color: '#8a7346', metalness: 0.7, roughness: 0.35, side: DoubleSide }), box: new MeshStandardMaterial({ color: '#33322f', roughness: 0.6 }), fit: new MeshBasicMaterial({ color: '#77736a', toneMapped: false }) }; SHARE.set(ctx, H); }
   const add = (geo, mat, cast) => { const m = new Mesh(geo, mat); m.castShadow = !!cast; m.receiveShadow = true; g.add(m); return m; };
   // the marble foot, eight-sided, and the shaft
-  add(mergeGeometries([new CylinderGeometry(1.72, 1.8, Q.foot - 1.15, 8), new CylinderGeometry(1.85, 1.9, 0.18, 8).translate(0, -(Q.foot - 1.15) / 2, 0), new CylinderGeometry(1.55, 1.76, 0.18, 8).translate(0, (Q.foot - 1.15) / 2, 0)]).translate(0, 1 + (Q.foot - 1.0) / 2, 0), M.stone, true);
+  add(mergeGeometries([new CylinderGeometry(1.72, 1.8, Q.foot - 1.15, 8), new CylinderGeometry(1.85, 1.9, 0.18, 8).translate(0, -(Q.foot - 1.15) / 2, 0), new CylinderGeometry(1.55, 1.76, 0.18, 8).translate(0, (Q.foot - 1.15) / 2, 0)]).translate(0, 1 + (Q.foot - 1.0) / 2, 0), M.greenStone, true);
   add(plates(lathe([[Q.r + 0.08, Q.foot], [Q.r + 0.02, Q.foot + 0.3], [Q.r, Q.foot + 0.5], [Q.r - 0.06, b0]], 56), 2, 4.2), M.goldShaft, true);
   const band = add(lathe([[Q.r, b0], [Q.r, b1]], 56), H.band); { const uv = band.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 1.0); }
   for (const y of [b0, b1]) add(lathe([[Q.r, y - 0.05], [Q.r + 0.07, y - 0.03], [Q.r + 0.07, y + 0.03], [Q.r, y + 0.05]], 56), M.goldTrim);
@@ -87,6 +87,7 @@ export function build(ctx) {
   { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), k = 1 - 0.075 * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * 11)), 6); p.setX(i, x * k); p.setZ(i, z * k); } cap.computeVertexNormals(); }
   add(cap, M.goldTrim, true);
   add(lathe([[0.05, Q.cap - 0.05], [0.2, Q.cap + 0.05], [0.24, Q.cap + 0.17], [0.07, Q.cap + 0.32], [0.05, Q.cap + 0.5], [0.15, Q.cap + 0.62], [0.05, Q.cap + 0.76], [0.03, Q.top - 0.3], [0.001, Q.top]], 14), M.goldTrim);
+  { const l = new Mesh(new CylinderGeometry(0.07, 0.07, 0.16, 8).translate(0, Q.top + 0.06, 0), H.fit); g.add(l); }   // the lamp at its tip (a08, n13)
   const warm = new Color('#ffe7b8'), night = new Color('#38ff78'), day = new Color('#1c150c');
   g.userData.applyColors = () => { const k = U.uLamp.value; H.glow.color.copy(day).lerp(night, k); H.band.emissiveIntensity = H.panel.emissiveIntensity = 0.32 * k; H.fit.color.set('#77736a').lerp(warm, k).multiplyScalar(1 + 1.5 * k); };
   return g;

@@ -22,6 +22,7 @@ import * as fatimah from './sahn-fatimah.js';
 import * as canopies from './canopies.js';
 import * as lamps from './lamps.js';
 import * as umbrellas from './umbrellas.js';
+import * as furniture from './furniture.js';
 import * as visitors from './visitors.js';
 import * as pigeons from './pigeons.js';
 
@@ -84,6 +85,9 @@ export const PARTS = [
   { meta: { id: 'umbrellas', fa: 'چترهای صحن', en: 'The courtyard umbrellas',
     about: { fa: 'چترهای بزرگ تاشوی سایبان صحن، بسته.', en: 'The great folding shade umbrellas of the courtyard, closed.' },
     place: { centre: [14, 9.3, 0], size: [57, 18.6, 65] }, needs: ['court'], sources: [`${PLAN}#umbrellas`], cost: cost(0.2) }, build: wrap(umbrellas) },
+  { meta: { id: 'furniture', fa: 'اثاث صحن', en: 'Courtyard furniture',
+    about: { fa: 'نرده‌های فلزی، پنکه‌های پایه‌دار، چترهای کوچک بسته و قفسه‌های کتاب.', en: 'Steel barriers, standing fans, small folded parasols and low bookshelves.' },
+    place: { centre: [14, 1.9, 0], size: [72, 3.9, 82] }, needs: ['court'], sources: ['places/imam-ali-shrine/SOURCES.md'], cost: cost(0.1) }, build: wrap(furniture) },
   { meta: { id: 'visitors', fa: 'زائران', en: 'Pilgrims',
     about: { fa: 'زائران در صحن و رواق‌ها، از کتابخانهٔ مردم.', en: 'Pilgrims in the courtyard and the riwaqs, from the shared people library.' },
     place: { centre: [12, 0.9, 0], size: [78, 1.8, 83] }, needs: ['court'], sources: ['src/lib/people/README.md'], cost: cost(0.4) }, build: wrap(visitors) },

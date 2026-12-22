@@ -46,6 +46,8 @@ export function build(ctx) {
   // sheet-metal shades over the north arcade's roof and along the west (a08's left edge, b10's foreground)
   const sh = new Mesh(mergeGeometries([boxGeometry(A.x0 - q + 1, A.x1 + q - 1, WALL_H + 2.6, WALL_H + 2.7, A.z0 - q + 0.6, A.z0 - 1.4), boxGeometry(A.x0 - q + 1, A.x1 + q - 1, WALL_H + 2.6, WALL_H + 2.7, A.z1 + 1.4, A.z1 + q - 0.6)].slice(0, 1)), new MeshStandardMaterial({ color: '#b9b4a8', roughness: 0.6 })); sh.castShadow = true; g.add(sh);
   const sp = []; for (let x = A.x0 - q + 1.5; x < A.x1 + q; x += 5.2) for (const z of [A.z0 - q + 1, A.z0 - 1.8]) sp.push([x, WALL_H + 1.3, z]); inst(new BoxGeometry(0.12, 2.6, 0.12), tin, sp, false);
+  // the flagpole on the gold iwan's roof, about 5 m tall (a08), kept bare
+  { const y = 15.6, p = new Mesh(mergeGeometries([new CylinderGeometry(0.03, 0.05, 5, 8).translate(0, 2.5, 0), new CylinderGeometry(0.2, 0.22, 0.3, 8).translate(0, 0.15, 0)]), tin); p.position.set(19.6, y, 0); p.castShadow = true; g.add(p); }
   g.traverse((o) => { if (o.isMesh) o.userData.noCollide = true; });
   return g;
 }

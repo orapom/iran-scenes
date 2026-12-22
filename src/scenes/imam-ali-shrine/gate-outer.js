@@ -24,7 +24,7 @@ export function outerGeometries(g) {
   G.portal.push(faceGeometry(rectPts(-W / 2, W / 2, 0, H), [archPts(-o, o, 0, sp, ap, 14, 1.9)], 0, (x, y) => [x / W + 0.5, y / H]));
   G.niche.push(foldedVault({ w: o * 2, spring: sp, apex: ap, d }));
   const win = archPts(-0.85, 0.85, dh + 0.4, dh + 1.5, dh + 2.1, 8), door = rectPts(-dw / 2, dw / 2, 0, dh - Y);
-  G.passage.push(faceGeometry(archPts(-o, o, 0, sp, ap, 14, 1.9), [door, win], -d, (x, y) => [x / 2.4 + 0.5, y < 4 ? y / 4 : 0.36 + (y - 4) / 8]));
+  G.passage.push(faceGeometry(archPts(-o, o, 0, sp, ap, 14, 1.9), [door, win], -d, (x, y) => [x / 2.4 + 0.5, y < 3.95 ? y / 5.2 : (1.5 + (y - 3.95) * 0.5) / 5.2]));
   G.wood.push(...lattice(win, -d - 0.08, 8, 7), ...[-1, 1].map((s) => boxGeometry(s * (dw / 2 + 0.05) - 0.09, s * (dw / 2 + 0.05) + 0.09, 0, dh - Y + 0.1, -d - 0.1, -d + 0.1)), boxGeometry(-dw / 2, dw / 2, dh - Y, dh - Y + 0.18, -d - 0.1, -d + 0.1));
   for (const s of [-1, 1]) G.brick.push(boxGeometry(s < 0 ? -W / 2 - 0.35 : W / 2, s < 0 ? -W / 2 : W / 2 + 0.35, 0, H + 0.3, -OUT, 0.12));
   G.brick.push(boxGeometry(-W / 2, W / 2, H, H + 0.3, -OUT, 0.12), boxGeometry(-W / 2, W / 2, 9.2, H, -OUT, -d - 0.05));

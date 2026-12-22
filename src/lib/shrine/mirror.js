@@ -6,6 +6,10 @@
 //   const m = mirrorMaterial(S, { facet: 0.035, cell: 0.42, tint: '#dfe6ee' });
 //   const m = mirrorMaterial(S, { girih: 0.5 });   real girih: six-pointed stars 0.5 m apart, the hexagons and kites
 //     between them cut into flat triangles of glass, dark cames between; `blue`: a tint for the small stars
+//   const m = mirrorMaterial(S, { glass: 0.07, frame: 0.8, frameCol: '#3a57a8' });   the brilliant kind (Najaf, d02, d08, d11):
+//     small triangles of silvered glass, each flashing or dark by its own tilt as one moves, and never finer than a few
+//     pixels, so a far wall still glitters; `frame`: the net of six-pointed stars drawn over them in thin painted cames;
+//     `glint`, `flash`: how many and how bright the flashes are; `low`: the dimmest glass; `glow`: a steady share of light
 import { MeshStandardMaterial, Color } from 'three';
 import { shrineShared } from './context.js';
 
@@ -19,19 +23,34 @@ export function mirrorMaterial(S, o = {}) {
   const m = new MeshStandardMaterial({ color: new Color(o.tint ?? '#e4e9ef'), metalness: 1, roughness: o.rough ?? 0.08, envMap: o.outdoor ? S.env.night : S.env.room, envMapIntensity: o.env ?? 1.15 });
   m.userData.shrineEnv = !!o.outdoor; m.userData.envDay = o.env ?? 1.3; m.userData.envNight = o.envNight ?? 1.3;   // indoors it keeps the room's own light, day and night
   const F = (o.facet ?? 0.035).toFixed(4), C = (o.cell ?? 0.42).toFixed(3), line = (o.line ?? 0.022).toFixed(3);
-  const plaster = new Color(o.plaster ?? '#c9c6bd'), gold = o.gold ? new Color(o.gold) : null;
+  const plaster = new Color(o.frameCol ?? o.plaster ?? '#c9c6bd'), gold = o.gold ? new Color(o.gold) : null;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uPlaster = { value: plaster }; sh.uniforms.uGlow = S.U.uGlow; sh.uniforms.uLamp = S.U.uLamp;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vWn;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz;\n#ifdef USE_INSTANCING\nvWp = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;\n#endif\nvWn = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        uniform vec3 uPlaster, uGlow; uniform float uLamp; varying vec3 vWp; varying vec3 vWn; vec3 mFac = vec3(0.5); float mLine = 0.0; float mSeam = 0.0;`)
+        uniform vec3 uPlaster, uGlow; uniform float uLamp; varying vec3 vWp; varying vec3 vWn; vec3 mFac = vec3(0.5); float mLine = 0.0; float mSeam = 0.0, mGlint = 0.0;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         {
           vec3 aw = abs(normalize(vWn));
           vec2 p = (aw.x > aw.y && aw.x > aw.z) ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
           // the plaster lines of the pattern: squares turned 45 degrees with an eight-point star at each crossing
-          ${o.girih ? `{
+          ${o.glass ? `{
+            float fw = length(fwidth(p)), lv = max(0.0, floor(log2(max(fw * 3.5 / ${o.glass.toFixed(4)}, 1.0)))), fs = ${o.glass.toFixed(4)} * exp2(lv);
+            vec2 fp = p / fs, fi = floor(fp), ff = fp - fi; float dg = mod(fi.x + fi.y, 2.0); float half_ = dg < 0.5 ? step(ff.x, ff.y) : step(1.0, ff.x + ff.y);
+            vec3 id = vec3(fi + 0.5, half_ * 7.0 + lv * 13.0);
+            mFac = fract(sin(vec3(dot(id, vec3(12.99, 78.23, 3.71)), dot(id, vec3(39.35, 11.13, 7.13)), dot(id, vec3(73.1, 27.9, 1.93)))) * 43758.55);
+            vec3 vw = normalize(cameraPosition - vWp); float sw = fract(mFac.x * 7.0 + dot(vw, vec3(2.3, 3.1, 2.7)) * (1.0 + mFac.y));
+            mGlint = smoothstep(${(1 - 0.16 * (o.glint ?? 1)).toFixed(3)}, 1.0, sw) * (0.4 + 0.6 * mFac.z);
+            // tone: facet by facet, and broad slow changes of light over the wall; some glass leans to blue, some to warm
+            float br = 0.5 + 0.5 * sin(p.x * 1.7 + 2.0 * sin(p.y * 0.9)) * sin(p.y * 1.3 + 1.6 * sin(p.x * 0.7));
+            diffuseColor.rgb *= mix(${(o.low ?? 0.5).toFixed(2)}, 1.05, mFac.z) * mix(0.72, 1.12, br) * (1.0 - 0.45 * step(mFac.y, 0.1)) * mix(vec3(0.90, 0.97, 1.10), vec3(1.08, 1.0, 0.86), mFac.x);
+            ${gold ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${gold.r.toFixed(3)}, ${gold.g.toFixed(3)}, ${gold.b.toFixed(3)}), step(0.8, mFac.y) * 0.75);` : ''}
+            ${o.frame ? `vec2 hp = p / ${o.frame.toFixed(3)}; const vec2 hs = vec2(1.0, 1.7320508); vec2 ha = mod(hp, hs) - hs * 0.5, hb = mod(hp + hs * 0.5, hs) - hs * 0.5, hq = dot(ha, ha) < dot(hb, hb) ? ha : hb;
+            float an = atan(hq.y, hq.x), rr = length(hq), af = abs(mod(an, 1.0471976) - 0.5235988); vec2 sp = rr * vec2(cos(af), sin(af)), tA = vec2(0.27, 0.0), tB = 0.46 * vec2(0.8660254, 0.5), te = normalize(tB - tA);
+            float sd = abs(dot(sp - tA, vec2(te.y, -te.x))), hx = abs(0.5 - rr * cos(mod(an + 0.5235988, 1.0471976) - 0.5235988)), inn = abs(0.155 - rr * cos(mod(an + 0.5235988, 1.0471976) - 0.5235988));
+            float gp = length(fwidth(hp)), lw = ${(o.frameW ?? 0.012).toFixed(3)}; mLine = (1.0 - smoothstep(lw, lw + gp * 1.3, min(sd, min(hx, inn)))) * (1.0 - smoothstep(0.05, 0.22, gp));` : ''}
+          }` : o.girih ? `{
             float gs = ${o.girih.toFixed(3)}; vec2 hp = p / gs; const vec2 hs = vec2(1.0, 1.7320508);
             vec2 ha = mod(hp, hs) - hs * 0.5, hb = mod(hp + hs * 0.5, hs) - hs * 0.5; bool first = dot(ha, ha) < dot(hb, hb);
             vec2 hq = first ? ha : hb; vec2 hid = floor((first ? hp : hp + hs * 0.5) / hs) * 2.0 + (first ? 0.0 : 1.0);
@@ -66,13 +85,14 @@ export function mirrorMaterial(S, o = {}) {
         }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { vec3 pw = (mFac - 0.5) * ${(o.tilt ?? 0.55).toFixed(2)}; vec3 pv = mat3(viewMatrix) * pw; normal = normalize(normal + pv - dot(pv, normal) * normal); }`)
+      .replace('#include <emissivemap_fragment>', o.glass ? `#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.97, 0.9) * mGlint * (1.0 - mLine) * ${(o.flash ?? 0.9).toFixed(2)} * envMapIntensity + diffuseColor.rgb * ${(o.glow ?? 0).toFixed(3)} * envMapIntensity;` : '#include <emissivemap_fragment>')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.85, mLine);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(metalness, 0.0, mLine);')
       .replace('#include <opaque_fragment>', `diffuseColor.rgb = mix(diffuseColor.rgb, uPlaster, mLine);
         outgoingLight = mix(outgoingLight, uPlaster * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + 0.18 * vec3(0.9)) , mLine * 0.85);
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}`;
+  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}` : ''}`;
   return m;
 }
 

@@ -12,15 +12,14 @@ import { FRONT, IWAN, PLATFORM, MINARET, RIWAQ } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, boxGeometry, ribbon, doorPts } from './arcade.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
-import { scultaGeometry } from '../../lib/shrine/sculta-mesh.js';
-import { PARTS as HOOD } from './sculta/hood-mesh.js';
+import * as hoodPart from './hood.js';
 import * as minaret from './minaret.js';
 import { goldRelief, enamels } from './gold-relief.js';
 import { shamsaPts } from '../../lib/shrine/ornament.js';
 
 export const meta = {
   id: 'imam-ali-shrine/front', name: { fa: 'ایوان طلا و نمای شرقی', en: 'The gold iwan and the east front' },
-  kind: 'building-part', place: 'imam-ali-shrine', made: 'sculta', generator: 'src/scenes/imam-ali-shrine/sculta/gen-hood.mjs',
+  kind: 'building-part', place: 'imam-ali-shrine', made: 'code',
   size: { w: 6.5, d: 28.5, h: 29.7 },
   sources: ['src/scenes/imam-ali-shrine/PLAN.md#the-gold-iwan', 'src/scenes/imam-ali-shrine/PLAN.md#minarets', 'reference photos p01, a13, a07, n13, e07, e12 (SOURCES.md)'],
   budget: { tris: 130000 },
@@ -86,8 +85,7 @@ export function build(ctx) {
   // the niche of the vase of gold flowers (TM p.91; a13): a cusped frame in worked gold over the band
   { const A = archPts(-0.62, 0.62, 7.6, 9.1, 9.75, 10, 1.7), B = archPts(-0.95, 0.95, 7.45, 9.35, 10.15, 10, 1.7); trim.push(ribbon([...A, A[0]], 0.07, tz + 0.06), ribbon([...B, B[0]], 0.1, tz + 0.05)); diaper.push(faceGeometry(B, [A], tz + 0.01, metres(0.25))); }
   for (const s of [-1, 1]) { for (const [x, y, r] of [[2.2, 8.3, 0.24], [3.3, 8.3, 0.2], [2.7, 5.3, 0.3], [2.7, 3.2, 0.3]]) medallion(enamel, trim, s * x, y, r, tz); diaper.push(faceGeometry(rectPts(s * 3.95 - 0.12, s * 3.95 + 0.12, y0, 7.4), [], tz, metres(0.25))); }
-  const hoodGeo = scultaGeometry(HOOD.hood, { aoMin: 0.05, aoPow: 2.0 });   // nine tiers, modelled in sculta (sculta/gen-hood.mjs)
-  const hood = new Mesh(hoodGeo, M.goldHood); hood.name = 'hood'; hood.receiveShadow = true; hood.userData.noCollide = true; g.add(hood);
+  g.add(hoodPart.build(ctx));   // nine tiers of scoops (hood.js)
   // the twisted cable along the arch
   const cable = archPts(-hw - 0.12, hw + 0.12, y0, sp, ap + 0.14, 24, pw).map(([x, y]) => new Vector3(x, y, 0.1)), curve = new CatmullRomCurve3(cable, false, 'catmullrom', 0.02), tube = new TubeGeometry(curve, 760, 0.115, 7, false);
   { const p = tube.attributes.position, n = tube.attributes.normal; for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / 8), k = i % 8, w = 0.028 * Math.sin(ring * 1.5 + k / 7 * Math.PI * 2); p.setXYZ(i, p.getX(i) + n.getX(i) * w, p.getY(i) + n.getY(i) * w, p.getZ(i) + n.getZ(i) * w); } tube.computeVertexNormals(); }
@@ -96,6 +94,7 @@ export function build(ctx) {
   const len = FRONT.back - RIWAQ.x1, pass = new Mesh(nicheGeometry({ w: 2.8, y0: 0, spring: y0 + 4.4 - 2.8 * 0.42, apex: y0 + 4.4, d: len + 0.02, back: false }).translate(0, 0, -D), M.mirrorGold); g.add(pass);
   for (const s of [-1, 1]) doors.push(boxGeometry(s * 1.2 - 0.04, s * 1.2 + 0.04, y0, y0 + 2.95, -D - 1.25, -D - 0.06));
   const floor = new Mesh(boxGeometry(-hw, hw, 0, y0, -D - (len - 2.25), 0), M.marble); floor.receiveShadow = true; floor.name = 'iwan-floor'; floor.userData.noCollide = true; g.add(floor);
+  const stripM = new MeshBasicMaterial({ color: '#dedbd0', toneMapped: false });
   // ---- meshes
   const strip = (list) => mergeGeometries(list.map((x) => { for (const a of Object.keys(x.attributes)) if (!['position', 'normal', 'uv'].includes(a)) x.deleteAttribute(a); return x.index ? x.toNonIndexed() : x; }));
   const add = (list, mat, name, cast = false) => { const q = new Mesh(strip(list), mat); q.name = name; q.castShadow = cast; q.receiveShadow = true; g.add(q); return q; };
@@ -111,13 +110,14 @@ export function build(ctx) {
   const mass = new Mesh(mergeGeometries(core), M.brick); mass.name = 'core'; mass.castShadow = true; g.add(mass);
   // the chandelier of the iwan (e12) and the string of lamps between the minarets (a01, n13)
   const drops = [], d = new Object3D(); for (let t = 0; t < 4; t++) for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, r = 0.95 - t * 0.2; drops.push([Math.cos(a) * r, 8.6 + t * 0.4, -D * 0.5 + Math.sin(a) * r]); }
+  { const tube = []; for (const t of [-1, 1]) tube.push(boxGeometry(t * 8.45 - 1.1, t * 8.45 + 1.1, H - 0.6, H - 0.55, 1.0, 1.06)); const m = new Mesh(mergeGeometries(tube), stripM); m.userData.noCollide = true; g.add(m); }   // the light strips under the lower eaves (a13)
   const S0 = drops.length; for (let i = 1; i < 60; i++) { const t = i / 60 * 2 - 1; drops.push([t * MINARET.z, MINARET.flange - 1.6 * (1 - t * t), 0]); }
   const lampM = new MeshBasicMaterial({ color: '#e8e4d8', toneMapped: false }), L = new InstancedMesh(new SphereGeometry(0.07, 6, 4), lampM, drops.length); drops.forEach((p, i) => { d.position.set(...p); d.updateMatrix(); L.setMatrixAt(i, d.matrix); }); L.frustumCulled = false; L.userData.noCollide = true; g.add(L); void S0;
   const chain = new Mesh(new CylinderGeometry(0.02, 0.02, 3.2, 5).translate(0, 11.4, -D * 0.5), M.goldTrim); chain.userData.noCollide = true; g.add(chain);
   const mins = [-1, 1].map((s) => { const q = minaret.build(ctx); q.position.set(s * MINARET.z, 0, MINARET.x - FRONT.x); g.add(q); return q; });
   root.userData.floors = [floor];
   const c0 = new Color('#d8d6cc'), c1 = new Color('#fff3d2');
-  root.userData.applyColors = (...a) => { const k = U.uLamp.value; lampM.color.copy(c0).lerp(c1, k).multiplyScalar(1 + k); for (const e of Object.values(E)) e.emissiveIntensity = 0.3 * k; soffitM.emissiveIntensity = 0.12 + 0.4 * k; for (const q of mins) q.userData.applyColors(...a); };
+  root.userData.applyColors = (...a) => { const k = U.uLamp.value; lampM.color.copy(c0).lerp(c1, k).multiplyScalar(1 + k); stripM.color.copy(lampM.color); for (const e of Object.values(E)) e.emissiveIntensity = 0.3 * k; soffitM.emissiveIntensity = 0.12 + 0.4 * k; for (const q of mins) q.userData.applyColors(...a); };
   void face;
   return root;
 }

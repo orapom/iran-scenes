@@ -21,12 +21,13 @@ export const meta = {
 // RGB: a tint multiplied into the gold; A: roughness. One sheet holds rows x cols plates (brick bond if `bond`).
 export function goldPlates(key, o = {}) {
   const rows = o.rows ?? 16, cols = o.cols ?? 16, S = o.size ?? 512, bond = o.bond ?? true, seed = o.seed ?? 1301;
-  const seam = o.seam ?? 1, vary = o.vary ?? 1, net = !!o.net;   // seam: how dark and deep the joints are; vary: tone from plate to plate; net: plates set as a net of lozenges
-  return cached(key, `gold-${rows}-${cols}-${S}-${bond}-${seed}-${seam}-${vary}-${net}`, () => {
+  const seam = o.seam ?? 1, vary = o.vary ?? 1, net = !!o.net, jit = o.jit ?? 0, nails = o.nails !== false;   // seam: how dark and deep the joints are; vary: tone from plate to plate; net: plates set as a net of lozenges; jit: each plate's own small tilt (0.02-0.06), so a polished wall breaks into plates that mirror different things; nails: false leaves out the nail heads
+  return cached(key, `gold-${rows}-${cols}-${S}-${bond}-${seed}-${seam}-${vary}-${net}${jit ? '-j' + jit : ''}${nails ? '' : '-n'}`, () => {
     const r = rng(seed), nA = noise2(seed + 1, 16), nB = noise2(seed + 2, 128);
     const px = new Uint8Array(S * S * 4), h = new Float32Array(S * S);
     const ch = S / rows, cw = S / cols;
-    const P = Array.from({ length: rows * (cols + 1) }, () => ({ t: 0.78 + Math.pow(r(), 0.5) * 0.22, rough: 0.12 + r() * 0.14, warm: r(), tilt: r() - 0.5 }));
+    const P = Array.from({ length: rows * (cols + 1) }, (_, id) => ({ id, t: 0.78 + Math.pow(r(), 0.5) * 0.22, rough: 0.12 + r() * 0.14, warm: r(), tilt: r() - 0.5 }));
+    const J = jit ? P.map((p, i) => { const q = rng(seed * 7 + i); return [q() - 0.5, q() - 0.5]; }) : null, own = jit ? new Uint16Array(S * S) : null;
     for (let y = 0; y < S; y++) {
       const j = Math.floor(y / ch), fy = y - j * ch, off = bond ? (j % 2) * 0.5 : 0;
       for (let x = 0; x < S; x++) {
@@ -40,7 +41,8 @@ export function goldPlates(key, o = {}) {
         const u = x / S, v = y / S, broad = fbm(nA, u * 6, v * 6, 3), fine = fbm(nB, u * 48, v * 48, 2);
         // nail heads: three along the top edge of each plate
         let nail = 0;
-        if (!net) for (const nx of [0.2, 0.5, 0.8]) { const dx = fx - nx * cw, dy = fy - Math.min(ch * 0.12, 3); const d2 = dx * dx + dy * dy; nail = Math.max(nail, Math.max(0, 1 - d2 / 2.2)); }
+        if (own) own[y * S + x] = p.id;
+        if (!net && nails) for (const nx of [0.2, 0.5, 0.8]) { const dx = fx - nx * cw, dy = fy - Math.min(ch * 0.12, 3); const d2 = dx * dx + dy * dy; nail = Math.max(nail, Math.max(0, 1 - d2 / 2.2)); }
         const tone = (1 - (1 - p.t) * vary) * (0.97 + broad * 0.05) * (1 - 0.28 * seam * (1 - m)) * (1 - nail * 0.18 * seam);
         const k = (y * S + x) * 4;
         px[k] = Math.min(255, tone * 255);
@@ -51,7 +53,9 @@ export function goldPlates(key, o = {}) {
         h[y * S + x] = m * (0.75 - (cx * cx + cy * cy) * 0.5 + p.tilt * cy * 0.25) + nail * 0.5 + (fine - 0.5) * 0.03;
       }
     }
-    return { map: dataTex(px, S, S, true), normalMap: dataTex(normalBytes(h, S, S, 0.8 * Math.min(1, seam + 0.25)), S) };
+    const nb = normalBytes(h, S, S, 0.8 * Math.min(1, seam + 0.25));
+    if (jit) for (let i = 0; i < S * S; i++) { const [a, b] = J[own[i]]; nb[i * 4] = Math.min(255, Math.max(0, nb[i * 4] + a * jit * 510)); nb[i * 4 + 1] = Math.min(255, Math.max(0, nb[i * 4 + 1] + b * jit * 510)); }
+    return { map: dataTex(px, S, S, true), normalMap: dataTex(nb, S) };
   });
 }
 

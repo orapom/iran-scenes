@@ -30,6 +30,6 @@ export function build(ctx) {
   const glow = new MeshBasicMaterial({ map: S.glow, color: '#1fdc6a', transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending });
   const wmesh = new Mesh(mergeGeometries(wash), glow); wmesh.userData.noCollide = true; g.add(wmesh);
   const off = new Color('#47463f'), white = new Color('#fff6e2'), green = new Color('#58ff9a');
-  g.userData.applyColors = () => { const k = U.uLamp.value; wm.color.copy(off).lerp(white, k).multiplyScalar(1 + k * 0.8); gm.color.copy(off).lerp(green, k).multiplyScalar(1 + k * 0.6); glow.opacity = 0.3 * k; wmesh.visible = k > 0.02; };
+  g.userData.applyColors = () => { const k = U.uLamp.value; wm.color.copy(off).lerp(white, k).multiplyScalar(1 + k * 0.8); gm.color.copy(off).lerp(green, k).multiplyScalar(1 + k * 0.6); glow.opacity = 0.42 * k; wmesh.visible = k > 0.02; };
   return g;
 }

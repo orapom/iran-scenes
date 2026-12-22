@@ -37,12 +37,16 @@ the point are reversed in it: "15.18" is 18.15) · **ALMERJA-D** https://www.alm
   lower iwans white plaster with dark medallions; upper ones ochre tile (a02, n13, x-crops of a07).
 - Shrine faces: ochre panels in mauve borders, tall turquoise strips (a07, a11).
 - Tomb chamber: green onyx floor and dado, cobalt band, mirror mosaic, blue and gold mosaic dome (d08–d13).
-- Riwaqs: white veined marble, mirror work (d05, e08).
+- Riwaqs: white veined marble, mirror work (d05, e08); shafts of honey-veined onyx in clusters of three, leaf capitals (d02).
+- Clock dials: pale segments with black Roman numerals, a black ring, a frame of cream brick (e15, c01).
+- Tomb chamber's green chandeliers: a bronze dish, dark green arms, tall flared cups of lime glass, about four tiers (d11).
+- Green onyx slabs with raised hexagon mouldings on the dado; carpets grey-blue in d11, bare onyx floor in d08.
 - Zarih: chased silver, turned silver knobs, green light behind, gold crown (d11, d13, e23, e24).
 
 ## Gold iwan {#gold-iwan}
 The front in a07, a08 and n13 (October 2023) is a printed cover on a scaffold, not the building: use p01 and a13 (PLAN.md).
-Hood: see PLAN.md and `sculta/gen-hood.mjs`; photo a13 shows the staggered lips and scoops.
+Hood: see PLAN.md and `hood.js`; photo a13 shows the staggered lips and scoops. Its sheets are about 0.42 m a side (a13).
+A bare-looking flagpole of about 5 m stands on the roof behind the front (a08).
 
 ## Site map {#site-map}
 Scene −z points to 358.4° (OpenStreetMap ways 1058116519 and 1058164337, ODbL 1.0; satellite). Outlines not built yet
@@ -53,3 +57,5 @@ None is drawn. Known but not confirmed word for word: Surat al-Fath on the dome'
 on the minarets (HAYD p.3), suras on the courtyard's upper band (HAYD p.3), a Persian poem in the gold iwan (HAYD p.3),
 verses in the drum (TM p.95). Confirmed, but too small to show: «يَدُ اللَّهِ فَوْقَ أَيْدِيهِمْ» (Quran 48:10) on the
 dome's finial (ALMERJA-D). Every band therefore carries scrolls without letters.
+The cobalt frieze over the riwaqs' capitals carries Divine Names in white: photo d02 clearly shows «السَّلام» and «العزيز»
+on two neighbouring faces. The order and the other names are not known yet, so the frieze is still drawn without them.

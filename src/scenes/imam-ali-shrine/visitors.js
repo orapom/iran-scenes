@@ -5,6 +5,7 @@
 import { Group } from 'three';
 import { makePeople } from '../../lib/people.js';
 import { COURT, PLATFORM, BLOCK, RIWAQ, RAWDA, SIDE } from './plan.js';
+import { rng } from '../../tex.js';
 import { shared } from './context.js';
 
 export const meta = {
@@ -18,14 +19,23 @@ export const meta = {
 // the qibla, as a rotation about y in the scene frame (bearing 201.8 deg; facing direction -z is north)
 export const QIBLA = Math.PI - (201.8 - 180) * Math.PI / 180;
 
+// people in loose rows across the qibla's line, some places empty
+function rows(x0, x1, z0, z1, seed, fill) {
+  const R = rng(seed), out = [], f = [Math.sin(QIBLA), Math.cos(QIBLA)], t = [f[1], -f[0]], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2;
+  for (let a = -L; a < L; a += 1.35) for (let b = -L; b < L; b += 0.85) { const x = cx + f[0] * a + t[0] * b + (R() - 0.5) * 0.18, z = cz + f[1] * a + t[1] * b + (R() - 0.5) * 0.18, k = R(); if (x < x0 || x > x1 || z < z0 || z > z1 || k > fill * (0.35 + 0.65 * Math.max(0, Math.sin(b * 0.55 + a * 0.4 + seed)))) continue; const q = R(); out.push({ x, y: 0, z, rot: QIBLA + (R() - 0.5) * 0.25, pose: q < 0.62 ? 'sitCross' : q < 0.82 ? 'prayStand' : q < 0.9 ? 'ruku' : 'sujud' }); }
+  return out;
+}
+
 export function build(ctx) {
   const { S } = shared(ctx);
   const C = COURT, P = PLATFORM;
   const ground = (x, z) => (x > P.x0 && x < P.x1 && Math.abs(z) < SIDE.in ? P.h : 0);
   const common = { palette: 'shrine', still: ctx.STILL, ground, qibla: QIBLA };
   const sets = [
-    // the east court, between the platform and the clock gate
-    makePeople({ ...common, seed: 71, count: 70, area: { x: [P.x1 + 1, C.x1 - 1.5], z: [C.z0 + 2, 21] }, poses: { walk: 0.6, stand: 0.3, prayStand: 0.1 } }),
+    // the east court, between the platform and the clock gate (kept clear of the gate's mouth, where one starts to walk)
+    makePeople({ ...common, seed: 71, count: 64, area: { poly: [[P.x1 + 1.6, C.z0 + 2], [C.x1 - 1.5, C.z0 + 2], [C.x1 - 1.5, -5], [C.x1 - 7, -5], [C.x1 - 7, 5], [C.x1 - 1.5, 5], [C.x1 - 1.5, 21], [P.x1 + 1.6, 21]] }, poses: { walk: 0.55, stand: 0.3, prayStand: 0.15 } }),
+    // sitting and praying in rows on the carpets of the south and north courts (a08, n13)
+    makePeople({ ...common, seed: 78, points: rows(-19, 13, 26.5, 34.5, 79, 0.5) }), makePeople({ ...common, seed: 80, points: rows(-19, 24, -35.5, -27, 81, 0.4) }),
     // the platform: sitting on the carpets, praying, walking to the iwan
     makePeople({ ...common, seed: 72, count: 50, area: { x: [P.x0 + 6.6, P.x1 - 1], z: [-SIDE.in + 1, SIDE.in - 1] }, poses: { sitCross: 0.45, walk: 0.3, stand: 0.15, prayStand: 0.1 } }),
     // the north and south courts
@@ -36,11 +46,12 @@ export function build(ctx) {
   ];
   // round the zarih, and in the north and south riwaqs
   const inside = [sets[4],
-    makePeople({ ...common, seed: 76, count: 14, ground: () => 0, area: { x: [-5.8, 1.5], z: [-5.8, -3.4] }, poses: { stand: 0.5, prayStand: 0.35, walk: 0.15 } }),
+    makePeople({ ...common, seed: 76, count: 16, ground: () => 0, area: { x: [-5.8, 2.5], z: [-5.8, -3.6] }, poses: { stand: 0.5, prayStand: 0.35, walk: 0.15 } }),
     makePeople({ ...common, seed: 77, count: 14, ground: () => 0, area: { x: [RIWAQ.x0 + 0.6, RAWDA.outer], z: [RAWDA.outer + 0.5, RIWAQ.z1 - 0.6] }, poses: { walk: 0.4, stand: 0.3, sitCross: 0.3 } })];
   sets.push(inside[1], inside[2]);
-  const G = new Group(); G.name = meta.id; G.userData.inside = inside.map((s) => s.group); for (const s of sets) G.add(s.group);
-  G.userData.update = (t, dt, camera) => { for (const s of sets) if (s.group.visible) s.update(t, dt, camera); };
-  G.userData.applyColors = (col, night) => { const lamp = S.U.uLamp.value; for (const s of sets) { s.applyColors(col, night); s.setFill?.(...(inside.includes(s) ? [0.42, 0.36, 0.28] : [0.5 * lamp, 0.42 * lamp, 0.32 * lamp])); } };
+  const G = new Group(); G.name = meta.id; G.userData.inside = inside.map((s) => s.group); G.userData.outside = sets.filter((s) => !inside.includes(s)).map((s) => s.group); for (const s of sets) G.add(s.group);
+  // those who walk step aside from the visitor (userData.eye, set by the scene)
+  G.userData.update = (t, dt, camera) => { const e = G.userData.eye; for (const s of sets) if (s.group.visible) { if (e && e.y < 3.5) for (const r of s.people) if (r.pose === 'walk') { const dx = r.x - e.x, dz = r.z - e.z, d = Math.hypot(dx, dz); if (d < 2.5 && d > 0.01) { const k = Math.min(1, dt * 2) * (2.5 - d) / d; r.x += dx * k; r.z += dz * k; } } s.update(t, dt, camera); } };
+  G.userData.applyColors = (col, night) => { const lamp = S.U.uLamp.value; for (const s of sets) { s.applyColors(col, night); s.setFill?.(...(inside.includes(s) ? [0.42, 0.38, 0.32] : [0.46 * lamp, 0.45 * lamp, 0.42 * lamp])); } };
   return G;
 }
