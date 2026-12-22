@@ -2,6 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9 — columns, glass, vault tiles and rugs rebuilt from the photos; people (Codex gpt-6.3-astra)
+- **Reviewed by:** Codex gpt-6.3-astra before the pass (`reviews/2026-12-22-CODEX-9.md`: realism 5.5, accuracy 7). Not reviewed since.
+- **Fixed:** 1 daylight: stronger sun, narrower penumbra, the piers and reveals lit by the glass, a less red bounce, people and columns cast
+  shadows in the pools; 2 the leaves' real nets of wheels, pentagons and stars, and timber that stands proud of the glass; 3 columns (sculta):
+  the palmettes as one crisp skin, a vase under every flute, 40 teeth, softer impost carving, granular cream-grey stone; 4 banna'i laid brick
+  by brick, finer nets, rose domes and floral arches; 5 brick piers with joints and stone skirting; 6 rugs with thickness, edges, fringes and
+  tiles showing between them; 7 glass and timber lit from inside at night; 8 the phone looks down the hall.
+- **Rejected:** the part of finding 4 and of FACTS that asks for the square Kufic: its drawing is traced in NOTES.md, but its words are not
+  read, so by the rule for holy sites the panels stay plain.
+- **Added:** visitors in the hall and the court. An invented knot pattern that looked like Kufic is gone from the banna'i elsewhere.
+- **Faster where unseen:** from the set view only what the open door shows of the court is drawn; columns behind the eye are left out.
+- **Fixed on the way:** a jump to a spot without a floor could land under the building.
+- **Checked:** 25 routes walked with the real keys, none stopped; all 28 built map areas reached; day and night, desktop and phone shots; no console errors.
+- **Left:** frame time over budget (README); the Kufic panels and most bands unread; every window bay its own colours; muqarnas counts; evidence
+  for the assumed rooms, which are bare and evenly lit; tile walls of the north iwan repeat.
+
 ## 2026-12-22: pass 8 — readable inscriptions, new muqarnas, coloured night court; the last rooms of the plan (Codex: unavailable)
 - **Reviewed by:** a Claude review before the pass (`reviews/`, REVIEW-8: realism 6, accuracy 7, completeness 7). Codex: unavailable
   (usage limit); still owed. Not reviewed since.

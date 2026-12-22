@@ -25,7 +25,7 @@ export function build(ctx = {}) {
   const inner = HALL.ROWS - h, a = HALL.ROWS + h, sc = (a + HALL.WALL_Y) / 2, sw = HALL.WALL_Y - a;
   const rM = Math.hypot(2 * hw, 2 * inner) / 2 + 0.01, rS = Math.hypot(2 * hw, sw) / 2 + 0.01, z0 = HALL.SPR - 0.1;
   return glassPatch(new MeshStandardMaterial({ map: bandTexture(), vertexColors: true, roughness: 0.5 }), U, {
-    key: 'vault8', out: false,
+    key: 'vault9', out: false,
     uniforms: { tArch: { value: archFloralTexture() }, tDots: { value: dotsTexture() }, tDomeM: { value: domeFloralTexture() }, tDomeS: { value: domeBrickTexture() }, tNet: { value: netTexture() } },
     rough: 'if (gRough > 0.0) roughnessFactor = gRough;', normal: 'normal = normalize(normal + gTilt);',
     decl: `float gRough = -1.0; vec3 gTilt = vec3(0.0); float h21(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
@@ -43,7 +43,8 @@ export function build(ctx = {}) {
           vec2 b = vec2((abs(fn.x) > 0.7 ? vWp.z : vWp.x) / 0.21, vWp.y / 0.062); b.x += 0.5 * mod(floor(b.y), 2.0); vec2 e = abs(fract(b) - 0.5), w = fwidth(b);
           c = mix(vec3(0.7, 0.58, 0.42), vec3(0.52, 0.43, 0.31), clamp(smoothstep(0.47 - w.x, 0.5, e.x) + smoothstep(0.42 - w.y, 0.5, e.y), 0.0, 1.0) * (1.0 - smoothstep(0.3, 1.0, w.y)));
         } else if (along) {                         // the arch from column to column
-          c = texture2D(map, vec2((az - ${F(HALL.ROWS)}) / ${F(HALL.IMP)} + 0.5, arcLen(abs(dx), up) / ${F(S1)})).rgb;
+          // turned so that the Kufic reads the right way round on every leg (its top toward the crown)
+          c = texture2D(map, vec2((vWp.z - sign(vWp.z) * ${F(HALL.ROWS)}) * sign(dx) / ${F(HALL.IMP)} + 0.5, arcLen(abs(dx), up) / ${F(S1)})).rgb;
         } else if (cross_) {                 // the arch across the aisle
           float w = (${F(HALL.PITCH / 2)} - abs(dx)) * sign(dx) / ${F(HALL.IMP)} + 0.5, l = side ? abs(az - ${F(sc)}) : az, s = arcLen(l, up);
           c = side ? texture2D(tDots, vec2(w, s / ${F(HALL.IMP)})).rgb : texture2D(tArch, vec2(w, s / ${F(S1)})).rgb;

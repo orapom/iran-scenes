@@ -3,11 +3,7 @@ import { rng } from "../../../tex.js";
 import { canvas, tex } from "./canvas.js";
 
 // ---- banna'i (refs r01, r03, r08): square glazed brick ends (~3 cm) in a grid, laid as big stepped lozenges (~0.6 m)
-// outlined in cobalt and black with turquoise, each holding a square-kufic knot, on the buff ground. 1.2 m per repeat.
-const KUFIC = [   // two square-kufic knots, 11 x 11 (1 = glazed)
-  ['11111111111', '10000000001', '10111111101', '10100000101', '10101110101', '10101010101', '10100010101', '10111110101', '10000000101', '11111111101', '00000000001'],
-  ['11111011111', '10001010001', '10101010101', '10100000101', '11101110111', '00001010000', '11101110111', '10100000101', '10101010101', '10001010001', '11111011111'],
-];
+// outlined in cobalt and black with turquoise, each holding nested plain lozenges, on the buff ground. 1.2 m per repeat.
 // variant 1, the side aisles' bay vaults (r05, r11): a net of cobalt lozenges outlined in black on the buff, a
 // turquoise stepped star with a white heart in each, small black crosses between.
 export function bannaiTexture(S = 1024, variant = 0) {
@@ -17,10 +13,7 @@ export function bannaiTexture(S = 1024, variant = 0) {
     const cell = (Math.floor(i / 20) + Math.floor(j / 20)) % 2;
     if (d === 10 || d === 9) return '#1d2f7a';                         // the lozenge's double outline, cobalt
     if (d === 7) return cell ? '#2a2a30' : '#2f9db3';                    // inner ring, black or turquoise
-    if (Math.abs(a) <= 5 && Math.abs(b) <= 5) {                         // the kufic knot in the middle
-      const K = KUFIC[cell], v = K[b + 5][a + 5];
-      return v === '1' ? (cell ? '#1d2f7a' : '#202026') : null;
-    }
+    if (d === 4 || d === 0) return cell ? '#1d2f7a' : '#202026';          // nested lozenges, no writing
     // between the lozenges: small stepped crosses in turquoise
     const a2 = ((i + 10) % 20) - 10, b2 = ((j + 10) % 20) - 10;
     if (Math.abs(a2) + Math.abs(b2) <= 1) return '#2f9db3';

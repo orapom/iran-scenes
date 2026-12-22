@@ -1,4 +1,4 @@
-// Banna'i glazed brick (Nasir al-Mulk): glazed brick ends in lozenges and square-kufic knots (arch frames, arcade vaults, turret shafts)
+// Banna'i glazed brick (Nasir al-Mulk): glazed brick ends in nested lozenges, no writing (arch frames, arcade vaults, turret shafts)
 import { triMat } from './tri.js';
 import { bannaiTexture } from '../tex.js';
 

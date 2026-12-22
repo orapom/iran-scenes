@@ -164,3 +164,34 @@ LIB: src/explore.js readSolids(), as noted in pass 6, still wanted: judge each t
 2026-12-22 pass8 still weak: most inscriptions unread; well chamber, yard, porch, recesses, north-east and upper rooms have only their plan measured, everything else assumed (no photo); muqarnas counts estimated; upper rooms dim; from the air at night roofs flat brown; houses' fronts made up; three window colourings; no people; frame time. Not COMPLETE
 2026-12-22 SUMMARY pass 8: niche-tier muqarnas, three real inscriptions instead of invented scroll, coloured night court, new vault tiles, windows, rugs and column stone, carved dado, houses round the mosque; the east hall's recesses, south porch, well chamber and small north-east yard built and walkable, so every room on the plan is built. Codex: unavailable. Frame time still over budget. Not complete: unread inscriptions, assumed rooms
 2026-12-22 08:37:33 chain11: pass 8 finished
+2026-12-22 08:38:14 chain11: PUSHED at 08:38: f9e59fe Nasir al-Mulk Mosque (pass 8): niche-tier muqarnas, three real
+2026-12-22 08:38:14 chain11: published pass 8
+2026-12-22 08:41:40 chain11: Codex review before pass 9 done (**SCORE: Realism 5.5/10 · Accuracy 7/10**)
+2026-12-22 08:41:40 chain11: pass 9 on cw
+2026-12-22 pass9 start: test tree = origin/main (559a3a2) + this scene in the session's scratchpad
+2026-12-22 09:05:48 chain11: pass 9 exit 1, retrying
+2026-12-22 09:10:48 chain11: pass 9 on cw
+2026-12-22 09:13:55 chain11: pass 9 exit 1, retrying
+2026-12-22 09:18:55 chain11: pass 9 on cw
+2026-12-22 09:22:06 chain11: pass 9 exit 1, retrying
+2026-12-22 09:27:06 chain11: pass 9 on cw
+2026-12-22 09:30:13 chain11: pass 9 failed 4 times (exit 1)
+2026-12-22 09:30:13 chain11: pass 9 failed: stopped
+2026-12-22 11:03:31 chain11: starting at pass 9, step pass
+2026-12-22 11:03:32 chain11: pass 9 on cw
+2026-12-22 11:03:34 watchdog: chain11 was not running, started it
+2026-12-22 11:04 pass9 resumed (after the API failures of 08:41-09:30): test tree = origin/main (3e6f338) + this scene; the interrupted attempt's edits (windows, column, vaults, rugs, light) build and are kept as the start
+2026-12-22 pass9 check: CODEX-9's 8 findings checked against r01 r02 r03 r07 r10 r11 r13 r15: all hold except the Kufic part of 4 (see rejected); KEEP list kept (column rows, pointed four-leaf bays, bowl lamps, camera)
+2026-12-22 pass9 fix 1 daylight: sun 40->62, penumbra x0.8, warm glass light on piers and reveals, bounce 45% greyed so the stone stays cream, fill 0.55->0.72; columns and people shade the pools
+2026-12-22 pass9 fix 2 glass: tex/glass-leaf.js constructs the leaves' nets (r10 pentagons, r15 petals, r14 middle bay); window-frame.js: timber 5-7 cm proud. The six side bays now alternate two designs (were three)
+2026-12-22 pass9 fix 3 columns (sculta): the interrupted attempt's palmettes were shredded (overlapping lofts of equal height) and its stone salmon: the bell is now one loft whose points follow the carving's edges (rib, rims, finger tips); vases at the foot, 40 teeth, broader bevelled impost relief; stone cream-grey. convert.mjs: finer AO grid for dense carvings (minutes instead of never)
+2026-12-22 pass9 fix 4-8: banna'i brick by brick, finer nets, rose domes; jointed piers and stone skirting; rugs with thickness, fringes, tiles between; glass and timber lit from inside at night; phone looks down the hall
+2026-12-22 pass9 rejected: the square Kufic (finding 4, FACTS): the attempt had set a tracing of it; its words are not read, so by the holy-site rule the panels are plain again and the tracing is kept in NOTES.md#inscriptions. An invented Kufic-like knot in the older banna'i texture (since pass 1) is removed too
+2026-12-22 pass9 added: visitors.js (shared people library; 9 in the hall, 14 in the court), lit through light.js glassPatch({ chain: true })
+2026-12-22 pass9 found while testing: a jump to a spot with no floor could land on the upper level's hidden base sheet, 18 m under the ground: barred over the vestibule, the alley and the court. A test helper, contrib.mjs, lists which meshes change any pixel of the set views
+2026-12-22 pass9 checks: scene on origin/main 3e6f338: walktest 25 routes, 0 stopped; maptest 28/28; shots/p9-final-{day,night}{,-phone}.jpg, 21 shots/p9-explore-*.jpg; no console errors; check-places 0 failures; builds in the clone too
+2026-12-22 pass9 frame time: OVER BUDGET: best 9.3 ms day / 9.4 night against 9.1 / 9.8 for pass 8 in the same minutes (load 50-130); draw calls 165 -> 111 (only what the open door shows; columns behind the eye left out), triangles 674k -> 763k
+LIB: none needed for this pass (src/explore.js readSolids(), as noted in passes 6 and 7, still wanted). Imports from src/lib: people.js and sitemap, both on origin/main
+2026-12-22 pass9 still weak: frame time; Kufic panels and most bands unread; each window bay should have its own colours; tile walls of the north iwan repeat one pattern; muqarnas counts estimated; east hall, upper and north-east rooms bare, evenly lit and partly assumed (no photo); people's faces simple. Not COMPLETE
+2026-12-22 SUMMARY pass 9: Codex review 9 acted on: columns, glass, timber, vault tiling, piers and rugs rebuilt from the photos, stronger coloured daylight, windows lit at night, a deep phone view; visitors added; the set view draws a third fewer calls. Kufic panels left plain until read. Frame time still over budget. Not complete.
+2026-12-22 12:21:41 chain11: pass 9 finished

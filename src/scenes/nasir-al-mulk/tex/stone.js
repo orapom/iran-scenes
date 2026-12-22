@@ -14,17 +14,18 @@ export function brickTexture(S = 1024) {
   return tex(c);
 }
 
-// ---- the columns' stone (refs r01, r03, r06, r08): a pale, fine-grained cream-grey limestone, speckled
-export function stoneTexture(S = 512) {
+// ---- the columns' stone (refs r01, r02, r03, r06, r15): a pale limestone, cream-grey with a breath of rose, coarse-grained: close to,
+// a salt-and-pepper of pale and brown grains, small pits, and the fine slanting furrows the chisel left
+export function stoneTexture(S = 1024) {
   const [c, g] = canvas(S, S), R = rng(5);
-  g.fillStyle = '#d9d8d3'; g.fillRect(0, 0, S, S);
-  for (let k = 0; k < 14000; k++) { const v = 200 + R() * 45; g.fillStyle = `rgba(${v},${v - 3 - R() * 5},${v - 10},0.35)`; g.fillRect(R() * S, R() * S, 1 + R() * 2.5, 1 + R() * 2.5); }
-  for (let k = 0; k < 2500; k++) { g.fillStyle = `rgba(120,105,95,${0.08 + R() * 0.12})`; g.fillRect(R() * S, R() * S, 1, 1); }
-  // cloudy patches, cool grey and cream, and the thin wandering veins, rust and grey, each with finer ones off it
-  for (let k = 0; k < 70; k++) { const x = R() * S, y = R() * S, r = 20 + R() * 70, t = k % 2 ? '172,166,156' : '238,230,212'; wrap(S, x, y, (X, Y) => { const q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, `rgba(${t},0.16)`); q.addColorStop(1, `rgba(${t},0)`); g.fillStyle = q; g.fillRect(X - r, Y - r, 2 * r, 2 * r); }); }
-  for (let k = 0; k < 14; k++) {
-    g.strokeStyle = `rgba(${k % 3 ? '128,122,120' : '164,128,100'},${0.07 + R() * 0.12})`; g.lineWidth = 0.8 + R() * 1.6; g.beginPath();
-    let x = R() * S, y = R() * S, a = 0.7 + R() * 0.8; g.moveTo(x, y); for (let i = 0; i < 24; i++) { a += (R() - 0.5) * 0.45; x += Math.cos(a) * 11; y += Math.sin(a) * 11; g.lineTo(x, y); } g.stroke();
+  g.fillStyle = '#d0c8bb'; g.fillRect(0, 0, S, S);
+  for (let k = 0; k < 80; k++) { const x = R() * S, y = R() * S, r = 40 + R() * 150, t = ['178,168,154', '232,224,210', '206,188,174'][k % 3]; wrap(S, x, y, (X, Y) => { const q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, `rgba(${t},0.2)`); q.addColorStop(1, `rgba(${t},0)`); g.fillStyle = q; g.fillRect(X - r, Y - r, 2 * r, 2 * r); }); }
+  for (let k = 0; k < 60000; k++) { const p = R(); g.fillStyle = p < 0.5 ? `rgba(246,240,228,${0.08 + R() * 0.2})` : p < 0.85 ? `rgba(140,126,110,${0.07 + R() * 0.18})` : `rgba(92,82,74,${0.08 + R() * 0.18})`; g.fillRect(R() * S, R() * S, 1 + R() * 2.2, 1 + R() * 2.2); }
+  g.lineWidth = 1.2; for (let k = 0; k < 2600; k++) { const x = R() * S, y = R() * S, l = 8 + R() * 22; g.strokeStyle = `rgba(${R() < 0.5 ? '250,240,222' : '110,92,74'},${0.06 + R() * 0.12})`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l * 0.6, y + l); g.stroke(); }
+  for (let k = 0; k < 150; k++) { const x = R() * S, y = R() * S, r = 1.2 + R() * 3; g.fillStyle = 'rgba(96,84,74,0.35)'; g.beginPath(); g.ellipse(x, y, r, r * 0.7, R() * 3, 0, 6.3); g.fill(); g.fillStyle = 'rgba(250,244,232,0.28)'; g.beginPath(); g.ellipse(x + r * 0.5, y + r * 0.7, r * 0.8, r * 0.35, 0.4, 0, 6.3); g.fill(); }
+  for (let k = 0; k < 12; k++) {
+    g.strokeStyle = `rgba(${k % 3 ? '140,122,104' : '170,126,96'},${0.08 + R() * 0.12})`; g.lineWidth = 1 + R() * 2.4; g.beginPath();
+    let x = R() * S, y = R() * S, a = 0.7 + R() * 0.8; g.moveTo(x, y); for (let i = 0; i < 24; i++) { a += (R() - 0.5) * 0.45; x += Math.cos(a) * 20; y += Math.sin(a) * 20; g.lineTo(x, y); } g.stroke();
   }
   return tex(c);
 }

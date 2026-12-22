@@ -5,7 +5,7 @@
 import { Mesh, Vector3, BufferGeometry, BufferAttribute, ShaderMaterial, AdditiveBlending, DoubleSide } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { SUN, lightUniforms } from './light.js';
-import { DESIGNS } from './tex/window.js';
+import { DESIGNS, DESIGN_GLSL } from './tex/window.js';
 import { HALL, WIN, bayX } from './layout.js';
 
 export const meta = {
@@ -29,7 +29,7 @@ export function build(ctx = {}) {
       // the glass's colour on the sun's ray through p, one blurred look (light.js glassTint takes four)
       vec3 glassAt(vec3 p) { vec3 h = p + uSun * ((uWinZ - p.z) / uSun.z); float bx = floor(h.x / uPitch + 3.5); vec2 uv = vec2((h.x - (bx - 3.0) * uPitch) / uWinW + 0.5, h.y / uWinCrown);
         if (bx < 0.0 || bx > 6.0 || uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return vec3(0.0);
-        return textureLod(tGlass, vec2((uv.x + (bx == 3.0 ? 3.0 : mod(bx, 3.0))) * ${(1 / DESIGNS).toFixed(4)}, uv.y), 3.5).rgb * uGlassK; }
+        return textureLod(tGlass, vec2((uv.x + ${DESIGN_GLSL}) * ${(1 / DESIGNS).toFixed(4)}, uv.y), 3.5).rgb * uGlassK; }
       void main() {
         vec3 d = normalize(vWp - cameraPosition);
         float f = abs(dot(d, uN)), slant = smoothstep(0.03, 0.2, f) / max(f, 0.25);

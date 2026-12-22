@@ -4,7 +4,7 @@
 - **Province / country:** فارس / Fars, Iran; city of Shiraz (شیراز)
 - **Scene:** `src/scenes/nasir-al-mulk.js`, parts in `src/scenes/nasir-al-mulk/`
 - **Live:** https://orapom.github.io/iran-scenes/nasir-al-mulk/ 
-- **State:** in progress (run 0, passes 1–8; every room of the plan built and walkable, three inscriptions set from readable photos; the other inscriptions unread, several rooms assumed)
+- **State:** in progress (run 0, passes 1–9; every room of the plan built and walkable, three inscriptions set from readable photos; the other inscriptions unread, several rooms assumed)
 
 ## What it is
 The Nasir al-Mulk Mosque is a Qajar mosque in the old Gowd-e Arabān quarter of Shiraz, built from 1876 to 1888. It is
@@ -23,7 +23,7 @@ green across the rugs and up the columns. It is still a working mosque.
 Inside the west prayer hall, in the west aisle near its north end, eye at 1.55 m, looking across both rows of columns to the
 window wall and on to the tiled qibla wall (`CAM` in `nasir-al-mulk.js`). It is the classic morning view of the place (r04,
 r07, r10, r11): columns, vaults, glowing windows and coloured pools in one frame. On a phone the camera stands in the middle
-aisle and faces one whole window, a column beside it and the pools on the rugs in front (r10).
+aisle and looks slantwise down the hall: one whole window, a column beside it, and past them arch after arch (r11).
 
 ## How it is built
 Every part is its own file in `src/scenes/nasir-al-mulk/` with `meta` and a standalone `build(ctx)`; the scene file places
@@ -31,12 +31,12 @@ them, sets the light and returns `explore`. The plan's numbers are in `layout.js
 
 | Part | File(s) | How |
 |---|---|---|
-| column | `columns.js`; `sculta/gen-column.mjs` → `column.sculta` → `column-mesh.js` | sculta: twisted flutes, upright flutes, foot, teeth, palmettes as lofts, carved impost; instanced, every other shaft mirrored; beyond 9 m a thinned copy (`sculta/gen-column-far.mjs` → `column-far.sculta`) |
+| column | `columns.js`, `mat/column-stone.js`; `sculta/gen-column.mjs` → `column.sculta` → `column-mesh.js` | sculta: 20 twisted flutes that turn upright, a vase under each at the foot, 40 teeth, the bell and its eight palmettes as one lofted skin, a carved impost; instanced, every other shaft mirrored; beyond 9 m (the relief 5 m) a thinned copy (`sculta/gen-column-far.mjs` → `column-far.sculta`) |
 | hall shell | `hall.js`; `sculta/gen-hall.mjs` | sculta: walls with recesses and niches; vault mass cut by four-centred tunnels and a sail dome per bay |
-| hall surfaces | `mat/vault.js` + `tex/vaults.js`; `mat/hall-wall.js` + `tex/qibla-wall.js` | each tiling laid by where a point is in its bay |
-| windows | `windows.js`, `tex/window.js` | the glass drawn pane by pane; four designs in one atlas, which also colours the sun |
+| hall surfaces | `mat/vault.js` + `tex/vaults.js` (`tex/band.js`, `tex/net.js`, `tex/dome-floral.js`, helpers `tex/vault-kit.js`); `mat/hall-wall.js` + `tex/qibla-wall.js` | each tiling laid by where a point is in its bay |
+| windows | `windows.js`, `tex/window.js`, `tex/glass-leaf.js`; timber `window-frame.js` | the glass constructed pane by pane; three designs in one atlas, which also colours the sun; the timber stands 5–7 cm proud |
 | light, beams | `light.js`, `beams.js` | sun through the glass, bounce map, lamps, outdoor light |
-| rugs, lamps, floor | `rugs.js` + `tex/rugs.js`, `lamps.js`, `floor.js` | seven rugs, a runner; copper dishes; blue tiles |
+| rugs, lamps, floor | `rugs.js` + `tex/rugs.js`, `lamps.js`, `floor.js` | seven rugs and a runner, each piece with its own edge, thickness and lie; copper dishes; blue tiles |
 | inscriptions | `tex/gen-script.py` → `tex/script-data.js`, drawn by `tex/facade.js`; placed by `panel.js`, `front.js` | the sourced texts set as outlines of an open font (Amiri Bold), two storeys, white on cobalt: the wording is the building's, the hand is not |
 | carved dado | `tex/dado.js` | the stone piers' niche and flower reliefs, as a bump drawing |
 | courtyard fronts | `front.js` (shared), `hall-facade.js`, `niche.js` | arches, pier strips, band, dado, coping |
@@ -55,6 +55,7 @@ them, sets the light and returns `explore`. The plan's numbers are in `layout.js
 | furnishings | `hall-furnishings.js`, `east-exhibits.js`, `room-things.js` | |
 | courtyard, pool, plants | `courtyard.js`, `pool.js`, `plants/*.js` | |
 | roofs, surroundings | `roof-cupolas.js`, `surroundings.js`, `houses.js`, `quarter-data.js`, `mat/alley.js` | the quarter's true outlines (OpenStreetMap); heights, doors and windows made up |
+| people | `visitors.js` (shared library `src/lib/people.js`) | nine in the hall, fourteen in the court, lit by the scene's coloured sun |
 | site map | `sitemap.js` | |
 
 ## Parts (REVIEW-3 part B checklist)
@@ -95,20 +96,22 @@ the lanterns lit red below, green under the roof and warm between (r28), the wat
 
 ## Known gaps
 - Inscriptions: only three are set (portal, south iwan, part of the west front; NOTES.md#inscriptions). The rest of the bands carry a
-  plain blossomed ground, the banna'i lozenges stay plain. The letters are a printed naskh, not the building's thuluth.
+  plain blossomed ground, the lozenge panels in the banna'i stay plain: their square Kufic
+  is traced (NOTES.md#inscriptions) but not read. The letters are a printed naskh, not the building's thuluth.
 - No photo was found of the well chamber, the small yard, the south porch, the east hall's recesses, the north-east room or the upper
   rooms: only their plan is measured. Heights, finishes and furnishings are assumed.
 - Muqarnas: tiers and cells are estimated, not counted. Tile panels, vault nets and dado reliefs are drawn anew, not copies.
-- Only three colourings for the six side windows. No people. The upper rooms are dim and evenly lit.
+- Two designs and colourings alternate in the six side windows; in the photos every bay has its own. The people are few, with simple faces, and their shoes are
+  only darkened. The upper rooms are dim and evenly lit.
 - The quarter's houses have true outlines but made-up heights and fronts. The plan was read from a small published picture (±0.15 m).
 - At night from the air the roofs are flat brown; the hall's domes hardly show.
 - The frame time is over budget (below).
 
 ## Frame time
-**Over the ~6 ms budget.** 22 Dec 2026, opening view, 2560x1600, headless, on a machine busy with other jobs. Best frame, in turn with the
-live pass-7 version: 7.0 ms by day and 7.3 ms at night (pass 7: 7.3 and 7.7), of which 2–3 ms is the empty frame. A second round, under
-heavier load, gave 9.3 and 10.3 (pass 7: 33 and 22), and medians ran from 10 to 29 ms, so the two versions cannot be told apart. 165 draw calls,
-674 k triangles. The cost lies in the pixels (coloured sunlight, vault tiling). Phone: not measured on a quiet machine.
+**Over the ~6 ms budget.** 22 Dec 2026, opening view, 2560x1600, headless, on a machine busy with other jobs, in turn with the live
+pass-8 version (machine load 50–130). Best frames 9.3 ms by day and 9.4 at night, against 9.1 and 9.8 for pass 8 in the same minutes (the
+empty frame is about 3): no faster, though the hall gained people and denser carving. 111 draw calls (were 165), 763 k triangles (were 674 k). The cost lies in the
+pixels (coloured sunlight, vault tiling). Phone: not measured on a quiet machine.
 
 ## History of the place
 The mosque was built in Shiraz between 1876 and 1888, in the Qajar period, by order of a local notable of the city,

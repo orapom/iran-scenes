@@ -26,7 +26,8 @@ for (const P of parts) for (let i = 0; i < P.idx.length; i += 3) {
   const t = [0, 1, 2].map((k) => [P.pos[P.idx[i + k] * 3], P.pos[P.idx[i + k] * 3 + 1], P.pos[P.idx[i + k] * 3 + 2]]);
   tris.push(t);
 }
-const CS = Math.min(0.5, (Number(process.argv[4]) || 1.6) / 6), grid = new Map(), key = (i, j, k) => i + ',' + j + ',' + k;
+// (a dense carving gets finer cells, or each would hold thousands of triangles)
+const CS = Math.min(0.5, (Number(process.argv[4]) || 1.6) / (tris.length > 40000 ? 24 : 6)), grid = new Map(), key = (i, j, k) => i + ',' + j + ',' + k;
 tris.forEach((t, n) => {
   const lo = [0, 1, 2].map((a) => Math.floor(Math.min(t[0][a], t[1][a], t[2][a]) / CS)), hi = [0, 1, 2].map((a) => Math.floor(Math.max(t[0][a], t[1][a], t[2][a]) / CS));
   for (let i = lo[0]; i <= hi[0]; i++) for (let j = lo[1]; j <= hi[1]; j++) for (let k = lo[2]; k <= hi[2]; k++) {

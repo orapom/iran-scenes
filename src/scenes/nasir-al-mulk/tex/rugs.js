@@ -72,13 +72,22 @@ export function rugTextures() {
   });
 }
 
-// ---- the runners along the rows of columns (r01, r08): a bright red field with a small regular net of white-dotted
-// lozenges, a narrow dark border each side. 1.05 m wide; repeats every 1.05 m (u across, v along)
+// ---- the runners along the rows of columns, one from each column to the next (r02, r15): a madder-red field in a close lozenge
+// net, a small flower in every mesh, and round it three borders, cream, navy with a zigzag, cream; fringes at the ends.
+// 0.96 x 3.05 m (u across, v along)
 export function runnerTexture() {
-  const S = 512, [c, g] = canvas(S, S), R = rng(77); g.fillStyle = '#971a28'; g.fillRect(0, 0, S, S);
-  const n = 24, s = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (i + 0.5) * s, y = (j + 0.5) * s; if ((i + j) % 2) { g.fillStyle = '#7d1019'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 7, y); g.lineTo(x, y + 9); g.lineTo(x - 7, y); g.fill(); g.fillStyle = '#c9a08e'; g.fillRect(x - 1.5, y - 1.5, 3, 3); } else { g.fillStyle = '#b85a66'; g.fillRect(x - 1, y - 4, 2, 8); g.fillRect(x - 4, y - 1, 8, 2); } }
-  for (const m of [0, 1]) for (const [x, w, cl] of [[0, 9, '#3a1018'], [9, 26, '#6d1a22'], [35, 7, CREAM], [42, 14, NAVY], [56, 5, CREAM]]) { g.fillStyle = cl; g.fillRect(m ? S - x - w : x, 0, w, S); }
-  for (const x of [22, S - 22]) for (let y = 16; y < S; y += 32) flower(g, x, y, 7, 6, '#c9a98a', '#a3303a', y);
-  for (let k = 0; k < 5000; k++) { g.fillStyle = `rgba(0,0,0,${R() * 0.12})`; g.fillRect(R() * S, R() * S, 2, 2); }
-  return tex(c);
+  const W = 420, H = 1334, [c, g] = canvas(W, H), R = rng(77), F = 22;
+  g.fillStyle = '#8e1a28'; g.fillRect(0, 0, W, H);
+  const n = 12, s = W / n; for (let j = -1; j < H / s * 2 + 1; j++) for (let i = 0; i <= n; i++) {
+    const x = (i + (j & 1) / 2) * s, y = j * s / 2; g.fillStyle = (i + (j >> 1)) % 2 ? '#a8263a' : '#7d1322'; g.beginPath(); g.moveTo(x, y - s * 0.46); g.lineTo(x + s * 0.46, y); g.lineTo(x, y + s * 0.46); g.lineTo(x - s * 0.46, y); g.fill();
+    g.strokeStyle = '#d39a92'; g.lineWidth = 1.6; g.stroke(); flower(g, x, y, 6.5, 4, '#e2c4b0', '#33243a', 0); for (const q of [-1, 1]) { g.fillStyle = '#33243a'; g.fillRect(x - 1.5, y + q * 9 - 1.5, 3, 3); }
+  }
+  let o = 0; const frame = (w, k) => { g.fillStyle = k; g.fillRect(o, F + o, w, H - 2 * F - 2 * o); g.fillRect(W - o - w, F + o, w, H - 2 * F - 2 * o); g.fillRect(o, F + o, W - 2 * o, w); g.fillRect(o, H - F - o - w, W - 2 * o, w); o += w; };
+  const chain = (w, step, f) => { const m = o - w / 2; for (let y = F + o; y < H - F - o + 1; y += step) { f(m, y, 0); f(W - m, y, 0); } for (let x = m; x < W - m + 1; x += step) { f(x, F + m, 1); f(x, H - F - m, 1); } };
+  frame(7, '#2a1020'); frame(20, CREAM); chain(20, 17, (x, y) => flower(g, x, y, 7.5, 4, '#8e1a28', '#2c3d5e', 0.78)); frame(4, '#2a1020');
+  frame(30, NAVY); chain(30, 24, (x, y, h) => { g.fillStyle = '#b8323e'; g.beginPath(); g.moveTo(x - 11, y); g.lineTo(x, y - 11); g.lineTo(x + 11, y); g.lineTo(x, y + 11); g.fill(); flower(g, x, y, 7, 6, CREAM, '#c79a4c', h); });
+  frame(4, '#2a1020'); frame(16, '#c8b08c'); chain(16, 14, (x, y) => { g.fillStyle = '#701622'; g.fillRect(x - 3, y - 3, 6, 6); }); frame(5, '#2a1020');
+  for (let k = 0; k < 9000; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,232,214'},${R() * 0.1})`; g.fillRect(R() * W, F + R() * (H - 2 * F), 2, 2); }
+  for (const y of [0, H - F]) { g.fillStyle = '#d8cbb0'; g.fillRect(0, y, W, F); g.fillStyle = 'rgba(70,50,36,0.6)'; for (let x = 0; x < W; x += 6) g.fillRect(x + R() * 2, y, 2, F); }
+  return tex(c, true, false);
 }

@@ -7,12 +7,13 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { glassPatch, lightUniforms } from './light.js';
 import { haloTexture } from './tex.js';
 import { DESIGNS, designOf } from './tex/window.js';
+import * as frame from './window-frame.js';
 import { HALL, WIN, bayX } from './layout.js';
 
 export const meta = {
   id: 'nasir-al-mulk/orosi', name: { fa: 'ارسی‌های شیشه‌رنگی', en: 'Stained-glass orosi windows' }, kind: 'building-part',
   place: 'nasir-al-mulk', made: 'code', size: { w: 3.06, d: 0.1, h: 4.3 }, sources: ['SOURCES.md r05 r10 r12 r14 r27 r28', 'NOTES.md#windows'],
-  budget: { tris: 60, textures: 'glass atlas 2204x774 (look, light)' },
+  budget: { tris: 60, textures: 'glass atlas: look 3967x1858, light 1653x774' },
 };
 
 export function build(ctx = {}) {
@@ -58,7 +59,7 @@ export function build(ctx = {}) {
   const haloMat = new MeshBasicMaterial({ map: haloTexture(), color: new Color('#ffe9d0'), transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: true });
   const halo = new Mesh(mergeGeometries(bayX.map((x) => new PlaneGeometry(4.6, 6).translate(x, 2.15, -HALL.WALL_Y + 0.04))), haloMat);
   halo.renderOrder = 2; halo.name = 'orosi-glare'; halo.userData.noCollide = true;
-  g.add(inside, outside, shut, leaves, halo);
+  g.add(inside, outside, shut, leaves, halo, frame.build(ctx));
   g.userData = { inMat, outMat, haloMat, halo };
   return g;
 }

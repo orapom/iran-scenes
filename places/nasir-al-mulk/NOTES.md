@@ -51,18 +51,25 @@ r10, r11, r13). The mihrab's muqarnas: see Muqarnas.
 ## Columns
 | Fact | Value | Source |
 |---|---|---|
-| Stone | pale cream-grey, granular | r01, r04, r06, r08 |
-| Shaft | 18 rounded flutes (*counted from the visible third, ±2*), a spiral ~42° off the horizontal; near the top they turn upright with a clear bend and run straight ~0.2 m; every other column turns the other way | r01, r06, r11; p02 |
-| Foot | no plate: the flutes end in a ring of round lobes on the floor | r06, r08, r11 |
-| Necking | a ring of hanging pointed teeth (~26), a torus | r03, r04 |
-| Capital | a bell going from round to square with 8 palmettes: a pointed ribbed middle leaf, two round-tipped fingers on each side | r01, r03, r04 |
-| Impost | 0.74 m square: a row of small palmettes, a scrolling stem with flowers over it, a thin cornice | r01, r04, r11 |
+| Stone | pale cream-grey with a breath of rose, coarse-grained, fine slanting chisel marks | r01, r02, r03, r06, r11 |
+| Shaft | 20 rounded flutes (*counted from the visible part, ±2*), a spiral ~42° off the horizontal; near the top they turn upright with a clear bend and run straight ~0.14 m; every other column turns the other way | r01, r02, r03, r11; p02 |
+| Foot | no plate: under each flute a small vase in relief, a bead over a waist over a pear, standing on the floor | r10, r15 |
+| Necking | a ring of hanging pointed teeth, two to a flute (40), bevelled; a torus over it | r01, r02, r03 |
+| Capital | a bell going from round to square with 8 palmettes: a pointed middle leaf with a rib, two round-tipped fingers on each side, all scooped hollow between thin rims that run parallel down to the torus; bare stone between palmettes | r01, r02, r03 |
+| Impost | 0.74 m square: a row of six fans a side, a waving stem with flowers and split leaves over it, a thin cornice | r01, r02 |
 
 ## Windows
 Six side bays: four leaves, each a chain of ten-fold rosettes; a transom in three lights of curved lozenges in lozenge
 groups; the head in three lights: a great wheel, smaller wheels round it, star flowers between. The middle bay: a straight
 lattice of rectangles, octagons and crosses, green and blue-violet. Every bay has its own colours (r27); the scene has
-three colourings and the middle bay's own (r03, r05, r10, r14, r27).
+two and the middle bay's own (r03, r05, r10, r14, r27).
+
+The leaf's net (r10, r15, r27): wheels at a quarter and three quarters of the leaf's height, half wheels at its sides between them; two kinds, ten-petalled
+wheels with pentagons (r10) and ten-pointed stars with drop petals (r15). In the scene the two alternate. The timber stands 5–7 cm proud of the glass (*est.*, r03, r15).
+
+## People
+Visitors stand, sit by the piers and look at the glass; women in chador or in coat and scarf, men in shirts and jackets (r01, r02, r07, r10). Their
+number and places in the scene are made up.
 
 ## Lamps
 Copper dishes ~0.75 m across and under 0.2 m deep, pierced and embossed rim, flat embossed underside, four thin rods to one
@@ -182,6 +189,28 @@ font's, not the original hand, and its line breaks are not the building's.
 | Entrance portal's band | Quran 1:1–7, then «صدق الله العلي العظيم وصدق رسوله النبي الكريم» | r30 | the words after it at the left end, not read with certainty: plain |
 | South iwan's band | «قال الله سبحانه و تعالى», then Quran 9:18–20 | r38 | – |
 | West front's band, part | a stretch of Quran 63:7–11, the basmala, 87:1 | r14 | the rest of the band: plain |
+
+### The square Kufic panels of the hall (traced, not read)
+In each half of the banna'i arches a square panel holds square Kufic writing. This is its drawing, traced cell by cell from three photos of two
+arches (r03; r02 left and right), which agree; the first row runs from the panel's top corner down to the right. Nobody here has read it with
+certainty, so it is **not set** in the scene: the panel is plain glazed brick. Whoever reads it can set it from here.
+```
+#####.###.#.###
+#...#.#.#.#.#.#
+#.#.#.#.#.#.#.#
+........#.#.#.#
+###.###.#.###.#
+#.#...........#
+###.###########
+..#............
+#####.###.#####
+#.#.#.#.#.#...#
+#####.#####.#.#
+..#.........#.#
+###########.#.#
+#.#.........#.#
+###.#######.###
+```
 
 Not read, so plain: the north front's and the east side's bands, the panels in the iwans, the square lozenges in the banna'i, the panel
 over the door (r19, r26, r32). A Saadi couplet cut on a stone in the north corridor is quoted by Beytoote: «غرض نقشی است کز ما بازماند /
