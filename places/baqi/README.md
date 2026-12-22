@@ -2,10 +2,9 @@
 
 - **Persian / English:** «قبرستان بقیع» / Al-Baqi Cemetery (as in `src/places.js`); city «مدینه» / Medina
 - **Province / country:** outside Iran; Saudi Arabia (`SA` in `src/places.js`)
-- **Scene:** `src/scenes/baqi.js` (placeholder); no parts folder `src/scenes/baqi/` yet
-- **Live:** not yet (will be https://orapom.github.io/iran-scenes/baqi/ once built)
-- **State:** not started. Only the shared placeholder scene file exists, untracked in git; `built` is not set in
-  `src/places.js`.
+- **Scene:** `src/scenes/baqi.js`, parts in `src/scenes/baqi/`, measured plan `src/scenes/baqi/PLAN.md`
+- **Live:** https://orapom.github.io/iran-scenes/baqi/
+- **State:** `today` is live in a first version (22 Dec 2026); `complete` is planned only.
 
 ## What it is
 Al-Baqi (Jannat al-Baqi) is the oldest Islamic cemetery of Medina, east of the Prophet's Mosque, in use since the first
@@ -19,43 +18,51 @@ the graves are plain and open within a walled ground.
 زمینی دیوارکشی‌شده‌اند.
 
 ## The viewpoint and why
-Not chosen yet. The brief (`briefs/2026-12-15-task.md`) asks for the classic view most photos use, the same camera in
-both states: today the plain ground with simple unmarked stones, paths and the perimeter wall, with the Prophet's
-Mosque behind; and the complete state as photographs from before 1925–26 show it. No reference photos have been
-collected yet.
-
-The placeholder camera (generic, not of the place): position (0, 2, 10), looking at (0, 4, −40), fov 42°.
+Beside Uthman's grave at (590, -46) in the mosque scene's metres, eye 1.65 m, looking west (compass 277.5, pitch +2, fov 38): the
+view of `today-wikishia-cemetery`, with grave rows in front and the Green Dome and all the minarets behind. The view planned
+in PLAN.md 4, near the Imams' enclosure, is `?cam=path`: it read worse today, with the 104 m minaret cut and the enclosure
+small, but the old tombs would be 300 m away from the present one. Which camera serves both states is still open.
 
 ## How it is built
-Nothing of the place is built. What exists:
+All in code, in `src/scenes/baqi/`: `plan.js` (coordinates, levels, cameras), `terrain.js`, `soil.js` (materials), `paths.js`,
+`wall-today.js`, `graves-today.js` (near and far shapes by 45 m chunks), `imams-enclosure.js` (also the other kerbed graves),
+`mosque-today.js` (the mosque scene's minarets and Green Dome, without the fine joints), `city-today.js` (hotels, hills, the paved
+court and umbrellas), `life.js` (visitors, pigeons), `sitemap.js`.
+Later parts: PLAN.md, section 5.
 
-| Part | File(s) | How |
-|---|---|---|
-| placeholder | `src/scenes/baqi.js` | one flat 400 × 400 m `PlaneGeometry`, `MeshStandardMaterial` `#8a7f6a`, roughness 1, under the shared sky; empty `label`, `flock`, `update` and `applyColors`; no `eras` export yet |
-| loader | `src/view.js` (`LOADERS`) | `'baqi'` entry, in the working tree only, not committed |
-
-Rules for the build (brief and repo standards for holy sites and reconstructions): exact and respectful; visitors only
-as small, modest figures far off, from `src/lib/people.js`, with no faces; no holy person depicted; inscriptions only
-as verified text or plain bands; no political banners or portraits; nothing in the scene about blame for the
-demolition, only what photographs document; shared terrain, each state's buildings in its own file.
+Rules for the build: exact and respectful; visitors only as small, modest figures far off, from `src/lib/people.js`, with no
+faces; no holy person depicted; inscriptions only as verified text or plain bands; neutral wording; shared terrain, each
+state's buildings in their own files.
 
 ## Day and night
-Only the shared sky over the flat placeholder. Planned (brief): real night lighting from night photos today; in the
-complete state oil lamps, torches and moonlight, no electric light.
+Day: a summer evening, the sun in frame about 18 deg above the horizon. Night today: floodlit minarets and lamps along the
+arcade over dark grave fields (one night photo only). Night in the old state: moonlight and a few oil lamps, a guess.
 
 ## Eras
-Planned: `today` / `complete`, same camera.
-- `today`: the cemetery as it is now.
-- `complete`: as photographs from before the demolition of 1925–26 show it: the domed tomb of the Imams and the other
-  small whitewashed domes, with the old wall. The year shown is not chosen yet; the evidence (dated photographs) is
-  still to be collected and listed in SOURCES.md.
+Only `today` exists so far, so the scene has no era switch yet. Planned: the same terrain, and one camera, for both.
+- `today`: the cemetery as it is now (photos of 2007-2021, satellite, OpenStreetMap).
+- `complete`: **about 1910 (1907-1916)**. The clearest general view, with every dome in it, is dated to the 1910s, and
+  catalogue texts describe the same buildings about 1907 and in 1916.
+
+| | Documented | Inferred | Guess |
+|---|---|---|---|
+| Imams' tomb | eight sides, turrets, drum, dome, doors, parapet; wooden boxes, mihrab, lamps; steel grille | footprint = the octagon still in the ground; all heights follow from it | vault inside, floor, lamp positions |
+| Other tombs | their forms, from photos | places of the daughters, wives, Aqil, Malik, Ibrahim, Halimah, Uthman | most sizes; places of the House of Sorrow, Isma'il, the aunts |
+| Wall | height, material, four gates | north side, main gate in the west | south line |
 
 ## Known gaps
-Everything, in both states: viewpoint, ground and graves, wall, the mosque behind, the former domes, night, the Persian
-`label`. No reference photos yet; `ref` in `src/places.js` is empty.
+- Today: the hotels are plain blocks (those north and west of the mosque are placed by estimate), the umbrellas are simple
+  sheets, the ground levels are estimates, Malik and Nafi's grave is not built. Walking was checked by placing the visitor at
+  eight spots, not by walking between them.
+- No measured plan or published dimension of the old tombs was found; the size of Uthman's tomb is open (11 to 18 m).
+- No photo of the inside of any tomb. Ground levels are estimates.
+- Two library photographs (about 1907 and 1916) could not be opened by script: look at them by hand.
+- Only one night photo. The graves of the Prophet's aunts and Umm al-Banin are not located.
 
 ## Frame time
-Not measured yet.
+At 2560x1600, on a loaded machine (load about 80-115), so not settled: day 6.8 ms, night 8.4 ms; phone 4.5 and 5.0 ms. The GPU's own
+time by day was 4.2 ms at least, 4.3-4.8 median, measured before the last changes to the enclosures and the ground at night;
+visitors and pigeons added about 0.1 ms to it. Start-up 0.9-1.3 s (one run 2.8 s). 1.25 M triangles, 139 draw calls.
 
 ## History of the place
 The cemetery's land was set aside for burials after the Prophet's arrival in Medina in 622; Ruqayyah, his daughter, was
@@ -68,6 +75,6 @@ again; the article gives 21 April 1926 for the start of the demolition, with 192
 The graves have stood open and unmarked since (`src/places.js`).
 
 ## Files here
-- `SOURCES.md`: every reference image (none yet). `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs baqi`).
+- `SOURCES.md`: every reference image (42). `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs baqi`).
 - `NOTES.md`: measured facts and proportions with their sources.
 - `CHANGELOG.md`: one entry per round of work. `briefs/`: the task brief of 2026-12-15. `reviews/`: none yet.

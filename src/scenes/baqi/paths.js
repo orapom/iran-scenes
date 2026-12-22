@@ -1,0 +1,33 @@
+// The paved ways: grey blocks laid on the ground along the centre lines of plan.js, edged with pale stone kerbs.
+import { BufferGeometry, Float32BufferAttribute, Mesh, Group, InstancedMesh, BoxGeometry, Matrix4, Quaternion, Vector3 } from 'three';
+import { PATHS, height, pathDist, inside, IMAMS } from './plan.js';
+import { shared } from './soil.js';
+export const meta = {
+  id: 'baqi/paths', name: { fa: 'راه‌های سنگ‌فرش', en: 'The paved paths' }, kind: 'building-part', place: 'baqi', made: 'code', size: { w: 570, d: 400, h: 6 },
+  sources: ['src/scenes/baqi/PLAN.md#22-paths-centre-lines-b-about-35-5-m-wide-grey-block-paving-pale-stone-kerb-about-03-m-high-c'], budget: { tris: 190000 },
+};
+export function build(ctx) {
+  const M = shared(ctx), V = [], I = [], K = [], y = (x, z) => height(x, z) + 0.05;
+  const kerb = (x, z, a) => { if (pathDist(x, z) > -0.03 && inside(x, z) && Math.hypot(x - IMAMS.x, z - IMAMS.z) > 7.6) K.push([x, z, a]); };
+  for (const { w, p } of PATHS) {
+    const r = w / 2;
+    p.forEach(([x, z], i) => {
+      const c = V.length / 3; V.push(x, y(x, z), z); for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, u = x + Math.cos(a) * r, v = z + Math.sin(a) * r; V.push(u, y(u, v), v); I.push(c, c + 1 + (k + 1) % 16, c + 1 + k); }
+      const n = Math.ceil(2 * Math.PI * r / 0.8); for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; kerb(x + Math.cos(a) * r, z + Math.sin(a) * r, -a - Math.PI / 2); }
+      if (!i) return;
+      const [a, b] = p[i - 1], L = Math.hypot(x - a, z - b), ux = (x - a) / L, uz = (z - b) / L, m = Math.ceil(L / 2.5), s = V.length / 3;
+      for (let k = 0; k <= m; k++) for (let e = -2; e <= 2; e++) { const t = k / m * L, q = e / 2 * r, u = a + ux * t - uz * q, v = b + uz * t + ux * q; V.push(u, y(u, v), v); }
+      for (let k = 0; k < m; k++) for (let e = 0; e < 4; e++) { const o = s + k * 5 + e; I.push(o, o + 5, o + 1, o + 1, o + 5, o + 6); }
+      for (let t = 0.4; t < L; t += 0.8) for (const q of [-r, r]) kerb(a + ux * t - uz * q, b + uz * t + ux * q, -Math.atan2(uz, ux));
+    });
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(V, 3));
+  // every face up, whichever way its strip ran
+  for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if ((V[b + 2] - V[a + 2]) * (V[c] - V[a]) - (V[b] - V[a]) * (V[c + 2] - V[a + 2]) < 0) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; }
+  g.setIndex(I); g.computeVertexNormals();
+  const pave = new Mesh(g, M.paving); pave.receiveShadow = true;
+  const k = new InstancedMesh(new BoxGeometry(0.79, 0.5, 0.2), M.kerb, K.length), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0), one = new Vector3(1, 1, 1);
+  K.forEach(([x, z, a], i) => k.setMatrixAt(i, m.compose(new Vector3(x, height(x, z) + 0.05, z), q.setFromAxisAngle(up, a), one)));
+  k.receiveShadow = k.castShadow = true;
+  const G = new Group(); G.add(pave, k); G.userData.pave = pave; return G;
+}

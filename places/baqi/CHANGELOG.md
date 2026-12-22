@@ -2,6 +2,32 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: step 3, fixes to today (14:09)
+- **Changed:** soil grey-brown with gravel, cracks and damp patches; mounds low, slumped and uneven, stones smaller and
+  weathered, looser rows; the mosque's joint pattern left out at this distance (it broke into dashes); neutral night ground
+  with warm light by the wall; a rugged ridge for hills; the paved court with umbrellas beyond the gate; visitors and pigeons;
+  rubble walls of squared stones, earth floors in the enclosures, a dressed kerb round Uthman's grave.
+  al-Abbas's bed moved from the north to the south end of the shared bed (it was mirrored; today-wikishia-imams and the caption
+  of today-commons-imams agree).
+- **Reviewed by:** the orchestrator (frames of steps 2 and 3 beside the photos). Codex: not run (no time).
+- **Left:** continuous walking test by hand, real hotel fronts, umbrellas in detail, Malik and Nafi's grave, stone shapes and
+  the wall's masonry close up, measured ground levels, the state `complete`.
+
+## 2026-12-22: step 2, the ground of today
+- **Changed:** first scene, state `today` only: ground, paths, arcaded wall, earth graves, the Imams' enclosure and the other
+  kerbed graves, the mosque beyond (parts of the mosque scene reused), hotels and hills, night lighting, explore mode, site map.
+  The opening view moved to Uthman's grave (590, -46), as in photo `today-wikishia-cemetery`; the PLAN.md view is `?cam=path`.
+- **Reviewed by:** none (Codex not run)
+- **Left:** visitors and pigeons, umbrellas, real hotel fronts, soil grit, walking test, the state `complete` and one camera for both.
+
+## 2026-12-22: step 1, references and the measured plan
+- **Changed:** 42 reference images with their rows in SOURCES.md; NOTES.md with facts and measurements;
+  `src/scenes/baqi/PLAN.md`: frame shared with the mosque scene, today's outline, paths and graves, the old state of about
+  1910, one camera for both eras, parts list. No scene code.
+- **Reviewed by:** the orchestrator (reviews/2026-12-22-orchestrator-plan.md), the plan and four images only; Codex: not run, no scene yet
+- **Left:** the whole scene. First: a published plan or dimensions of the old tombs, the size of Uthman's tomb, ground
+  levels, two library photographs to open by hand, a test of the opening camera. The search was cut short by a deadline.
+
 ## 2026-12-22: place folder
 - **Changed:** places/baqi/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none
