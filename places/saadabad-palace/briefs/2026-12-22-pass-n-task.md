@@ -35,6 +35,11 @@ Newest Codex review, if any: __REVIEW__ (fix its valid findings first; check eac
 - Port 8245, build folder dist-saadabad-palace, `BUILD_EXTRA=saadabad-palace`. MaterialCraft tools may or may not be available; if
   not, make the material in code.
 - You may use up to 3 helpers at once for independent parts in separate files; wait for them before ending.
+- Shared findings (a bug in src/lib, the engine, explore mode, the site map, sky, tools or pages; which tool suits which part; a good
+  new source; anything other scenes would gain from): one line each in briefs/SHARED-FINDINGS.md: time | what | file and how to see
+  it | how bad | suggested fix. The orchestrator makes shared changes; don't make them yourself, carry on with another part.
+- grounds/{plane-tree,conifer,foliage,spruce,pine}.js will become a shared tree library: keep them self-contained, each with its
+  `meta`, and don't move or rename them.
 - Log each step at once in briefs/PROGRESS.md with the real time (`date +%H:%M`), so a run cut off at a limit can be resumed.
 
 ## The end

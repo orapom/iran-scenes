@@ -8,7 +8,7 @@
 // Built so far: the ground of the whole complex and the land round it from the elevation data (the Alborz to the north,
 // the city to the south), the roads, paths and steps, the river and the pools; the White Palace outside, complete
 // (saadabad-palace/white-palace/), and inside its ground floor's hall, main stair and four great rooms and, on the first floor, its upper hall under the lantern, family, ceremonies and state dining halls, resting room and queen's bedroom; its forecourt, garden pool and
-// the bronze boots; a first planting of the park; the Green Palace outside, with its terrace and pool (saadabad-palace/green-palace/). The
+// the bronze boots; a first planting of the park; the Green Palace outside, with its terrace and pool, and inside its entrance hall (saadabad-palace/green-palace/). The
 // other buildings are still marked flat on their pads (PLAN.md gives the order).
 // The view opens where the classic photo of the White Palace is taken (PLAN.md#the-opening-view); explore mode walks
 // and flies over the whole complex. ?part=terrain (etc.) shows one part alone, ?parts=1 lists them (src/parts.js).
@@ -21,6 +21,7 @@ import { dirOf } from './saadabad-palace/frame.js';
 import { U as PALACE } from './saadabad-palace/white-palace/stone.js';
 import { FLOOR_Y, toSite as palaceXZ } from './saadabad-palace/white-palace/plan.js';
 import { BOUNDS as INSIDE } from './saadabad-palace/white-palace/interior.js';
+import { BOUNDS as GREEN_IN } from './saadabad-palace/green-palace/interior.js';
 import { lampsOn } from '../lib/sky.js';
 import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
@@ -116,10 +117,10 @@ function build(ctx) {
   // debug camera) moves it afterwards, so the levels of detail, the shadows and the rooms follow this one instead
   const seen = camera.clone(); seen.position.copy(cpos); seen.lookAt(clook); const was = scene.onBeforeRender;
   scene.onBeforeRender = (r, sc, c, ...a) => { was?.call(scene, r, sc, c, ...a); if (c === camera) { seen.position.copy(c.position); seen.quaternion.copy(c.quaternion); seen.updateMatrixWorld(); } };
-  const PARK = ['wood', 'spruce', 'terrain', 'paths', 'footprints', 'water', 'visitors', 'lamp-post', 'boots-statue', 'wp-pool', 'wp-roof']; let indoors = false;   // left undrawn while the walker is inside and cannot see out
+  const PARK = ['wood', 'spruce', 'terrain', 'paths', 'footprints', 'water', 'visitors', 'lamp-post', 'boots-statue', 'wp-pool', 'wp-roof']; let indoors = false, greenShut = false, greenOpen = false;   // left undrawn while the walker is inside and cannot see out
   function update(t, dt, cam) {
     moveShadow(seen);
-    const shut = !!P['wp-interior']?.userData.shut(seen); if (shut !== indoors) { indoors = shut; for (const id of PARK) if (P[id]) P[id].visible = !shut; if (!shut) renderer.shadowMap.needsUpdate = true; }
+    const gi = P['green-palace-interior']?.userData, gs = !!gi?.shut(seen), shut = gs || !!P['wp-interior']?.userData.shut(seen); if (gi && (gs !== greenShut || !!gi.open !== greenOpen)) { greenShut = gs; greenOpen = !!gi.open; P['green-palace']?.userData.indoors(gs, greenOpen); renderer.shadowMap.needsUpdate = true; } if (shut !== indoors) { indoors = shut; for (const id of PARK) if (P[id]) P[id].visible = !shut; if (!shut) renderer.shadowMap.needsUpdate = true; }
     for (const u of hooks) if (u.update?.(t, dt, seen)) renderer.shadowMap.needsUpdate = true;   // true: something that throws a shadow has changed
     if (free) { const [x, y, z, a, b, c, f] = free, e = palaceXZ(x, z), l = palaceXZ(a, c); cam.position.set(e[0], y + FLOOR_Y, e[1]); cam.lookAt(l[0], b + FLOOR_Y, l[1]); if (f) { cam.fov = f; cam.updateProjectionMatrix(); } if (skyDome) skyDome.position.copy(cam.position); return; }
     if (cam.aspect < 0.8) { cam.position.set(...PHONE.pos); cam.lookAt(vm.set(...PHONE.look)); if (skyDome) skyDome.position.copy(cam.position); }
@@ -148,11 +149,11 @@ function build(ctx) {
       solids: () => [P['wp-walls'], P['wp-basement'], P['wp-porch'], P['wp-loggia'], P['wp-door'], P['wp-annex'], ...want.flatMap((id) => P[id]?.userData.solids || [])].filter(Boolean),
       posts: want.flatMap((id) => P[id]?.userData.posts || []),
       eye: EYE, step: 0.5, head: 2.0, cell: 0.35,
-      // inside the White Palace: the ground floor with the main stair, and the first floor
-      levels: P['wp-interior'] ? [
+      // inside the White Palace: the ground floor with the main stair, and the first floor; inside the Green Palace: its built rooms
+      levels: [...(P['wp-interior'] ? [
         { id: 'in', bounds: INSIDE, cell: 0.08, ground: () => [P['wp-interior'].userData.walk().floor, ...(P['wp-porch']?.userData.ground || [])], solids: () => [P['wp-interior'].userData.walk().walls], posts: [] },
         { id: 'f1', bounds: INSIDE, cell: 0.08, ground: () => [P['wp-interior'].userData.walk().upper], solids: () => [P['wp-interior'].userData.walk().wallsUp], posts: [] },
-      ] : [],
+      ] : []), ...(P['green-palace-interior'] ? [{ id: 'gp', bounds: GREEN_IN, cell: 0.08, ground: () => [P['green-palace-interior'].userData.walk().floor], solids: () => [P['green-palace-interior'].userData.walk().walls], posts: [] }] : [])],
       fly: { maxY: 320, up: 30 },
       debug: DEBUG,
     },

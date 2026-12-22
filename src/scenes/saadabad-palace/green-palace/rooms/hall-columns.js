@@ -1,0 +1,26 @@
+// The stair head's columns of white Carrara marble (green-palace-107, 130, 158, 195 and the walk-through's close frames): a pair on one base under one
+// broad capital, single ones by the walls; shafts wrapped in a carved net of vines, capitals of leaves with a woman's face between garlands.
+import { solo } from '../../white-palace/rooms/props/kit.js';
+import { cellUV } from '../../white-palace/rooms/relief.js';
+import { COL } from './plan.js';
+
+export const meta = {
+  id: 'saadabad-palace/green-palace-hall-columns', name: { fa: 'ستون‌های مرمر سرپله', en: 'Green Palace: the stair head\'s marble columns' },
+  kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 0.62, d: 0.4, h: 2.42 },
+  sources: ['places/saadabad-palace/NOTES.md#green-palace-rooms', 'places/saadabad-palace/refs/green-palace (107, 130, 158, 195)'], budget: { tris: 9000 },
+};
+const HEX = 0xcfc8b8;
+export function shaft(B, x, z, k = 1) {
+  const S = B.stoneware, r = COL.r, h = COL.h; S.paint(HEX); S.lathe(x, z, [[r * 1.62, 0.1], [r * 1.72, 0.13], [r * 1.62, 0.17], [r * 1.35, 0.19], [r * 1.3, 0.22], [r * 1.48, 0.25], [r * 1.4, 0.285], [r * 1.12, 0.3], [r * 1.06, 0.34]], 22); S.lathe(x, z, [[r * 1.02, h - 0.5], [r * 1.22, h - 0.485], [r * 1.24, h - 0.46], [r * 1.02, h - 0.44]], 22);
+  const P = B.plaster.paint(0xcdc6b6), n = 24, y0 = 0.34, y1 = h - 0.5, rows = 5; for (let j = 0; j < rows; j++) for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832, q = cellUV(j % 2 ? 'blossom' : 'floret'), w = q[1][0] - q[0][0], f = ((i * 2) % n) / n, U = (t) => q[0][0] + w * t, ya = y0 + ((y1 - y0) * j) / rows, yb = y0 + ((y1 - y0) * (j + 1)) / rows, A = [Math.cos(a), 0, Math.sin(a)], C = [Math.cos(b), 0, Math.sin(b)], g = f + 2 / n; P.quad([x + C[0] * r, ya, z + C[2] * r], [x + A[0] * r, ya, z + A[2] * r], [x + A[0] * r, yb, z + A[2] * r], [x + C[0] * r, yb, z + C[2] * r], [[U(g), q[0][1]], [U(f), q[0][1]], [U(f), q[2][1]], [U(g), q[2][1]]], [C, A, A, C]); } void k; }
+// a leaf standing off a bell: foot radius r, head thrown out
+const tongue = (S, cx, cz, a, r, y, h, w, out) => { const c = Math.cos(a), s = Math.sin(a), L = (t, e, o) => { const q = r + out * t * t * (t > 0.85 ? 1.1 : 1) + o, v = y + h * (t > 0.88 ? 0.88 - (t - 0.88) : t), k = w * e * (1 - 0.5 * t ** 3); return [cx + c * q - s * k, v, cz + s * q + c * k]; }; for (let i = 0; i < 5; i++) { const t = i / 5, b = (i + 1) / 5; S.quad(L(t, 0, 0.012), L(t, -1, 0), L(b, -1, 0), L(b, 0, 0.012)); S.quad(L(t, 1, 0), L(t, 0, 0.012), L(b, 0, 0.012), L(b, 1, 0)); } };
+export function capital(B, xs, z) { const S = B.stoneware, h = COL.h, r = COL.r, y = h - 0.44, a = xs.length > 1 ? COL.pair + r : r * 1.05, cx = xs.reduce((p, q) => p + q, 0) / xs.length; S.paint(HEX);
+  for (const x of xs) { S.lathe(x, z, [[r * 0.98, y], [r * 1.05, y + 0.14], [r * 1.35, y + 0.28], [r * 1.7, y + 0.35]], 20); for (let i = 0; i < 9; i++) tongue(S, x, z, (i / 9) * 6.2832, r * 1.0, y, 0.17, 0.034, 0.055); for (let i = 0; i < 8; i++) tongue(S, x, z, ((i + 0.5) / 8) * 6.2832, r * 1.08, y + 0.09, 0.21, 0.042, 0.095); }
+  // garlands between the corner scrolls, the face in the middle, on both fronts
+  for (const s of [-1, 1]) { const d = z + s * (r * 1.62), T = (P, R, n = 7) => S.tube(P.map(([u, v, e]) => [cx + u, y + v, d + s * e]), R, n); for (const k of [-1, 1]) { T([[k * 0.05, 0.27, 0.01], [k * a * 0.6, 0.2, 0.03], [k * a * 1.05, 0.29, 0.02]], [0.02, 0.026, 0.018]); T([[k * a * 1.15, 0.34, 0.03], [k * a * 1.3, 0.33, 0.045], [k * a * 1.32, 0.27, 0.045], [k * a * 1.2, 0.26, 0.04], [k * a * 1.2, 0.3, 0.04]], 0.017); }
+    if (xs.length > 1) { for (let j = 0; j < 7; j++) for (let i = 0; i < 12; i++) { const Q = (p, q) => { const t = (p / 12) * 6.2832, f = -1.5708 + (q / 7) * 3.1416, X = Math.cos(t) * Math.cos(f), Y = Math.sin(f), Z = Math.sin(t) * Math.cos(f); return [cx + X * 0.046, y + 0.255 + Y * 0.062, d + s * 0.012 + Z * 0.045]; }; S.quad(Q(i + 1, j), Q(i, j), Q(i, j + 1), Q(i + 1, j + 1)); } T([[0, 0.262, 0.056], [0, 0.243, 0.066], [0, 0.236, 0.056]], [0.005, 0.008, 0.004], 5); for (const k of [-1, 1]) { T([[k * 0.012, 0.315, 0.03], [k * 0.05, 0.29, 0.03], [k * 0.058, 0.22, 0.02], [k * 0.075, 0.17, 0.012]], [0.012, 0.015, 0.013, 0.006]); T([[k * 0.008, 0.268, 0.052], [k * 0.028, 0.27, 0.044]], 0.0045, 4); } T([[-0.014, 0.216, 0.053], [0.014, 0.216, 0.053]], 0.005, 4); } }
+  const e = r * 1.85; S.box(cx - a - e * 0.55, h - 0.09, z - e, cx + a + e * 0.55, h - 0.045, z + e); S.box(cx - a - e * 0.68, h - 0.045, z - e * 1.08, cx + a + e * 0.68, h, z + e * 1.08); }
+export function foot(B, xs, z) { const S = B.stoneware, e = COL.r * 1.8, a = xs[0], b = xs[xs.length - 1]; S.paint(HEX).box(a - e, 0, z - e, b + e, 0.1, z + e); B.shade.at((a + b) / 2, 0, z, 0, (Q) => { Q.wash = 0.8; Q.quad([-(b - a) / 2 - 0.36, 0.012, 0.36], [(b - a) / 2 + 0.36, 0.012, 0.36], [(b - a) / 2 + 0.36, 0.012, -0.36], [-(b - a) / 2 - 0.36, 0.012, -0.36], [[0, 0], [1, 0], [1, 1], [0, 1]]); Q.wash = 1; }); }
+export function columns(B, z) { for (const xs of [[-COL.pair, COL.pair], [-COL.x], [COL.x]]) { foot(B, xs, z); for (const x of xs) shaft(B, x, z); capital(B, xs, z); } }
+export function build() { return solo((B) => columns(B, 0), 1.3); }

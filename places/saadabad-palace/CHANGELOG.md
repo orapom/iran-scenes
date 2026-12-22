@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 8, inside the Green Palace
+- **Added:** the entrance hall, walked into through the open door and the museum's glass lobby: a well 4.2 m wide and 7.4 m high; ten steps with two crimson runners between
+  carved balustrades (guards of the ancient reliefs in linked ovals, rosettes, lotus); white marble columns with vine-carved shafts at the stair head; lilac walls in fields
+  bordered with cut silver and sea green, their feet running down with the stair; the waved dark silver arches, the shell cove, gilt sconces with ribbon bows, the cartel
+  clock, the brass and crystal chandelier; the landing with its two arched mirrors. Loaded only as one comes near; from the terrace it is seen through the door and the lattice.
+- **Reviewed by:** Codex: unavailable. Own check beside green-palace-099, 119, 130, 182 through their solved cameras, day and night, desktop and phone; walked with the keys.
+- **Left:** the rooms behind the hall's three closed doors; the debris of 2026 in some of the photos is not shown (the hall is as in 2024-25).
+
 ## 2026-12-22: pass 7, the White Palace's games room and service corridor; the Green Palace outside
 - **Added:** the games room, 6.2 x 9.6 m, entered from the south alcove: mahogany panelling in gilt lines, the billiard table with balls and cues, the glazed
   bookcase, two black inlaid cabinets with their porcelain elephants, the cue stand, scoreboard, chess table, globe, green lamps, basket parquet.

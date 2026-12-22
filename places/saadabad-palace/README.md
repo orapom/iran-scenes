@@ -5,7 +5,7 @@
 - **Scene:** `src/scenes/saadabad-palace.js`, parts in `src/scenes/saadabad-palace/`
 - **Live:** https://orapom.github.io/iran-scenes/saadabad-palace/
 - **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; inside, every room that has been photographed can be
-  walked, but for the basement museum. The Green Palace stands outside, with its terrace and pool; its rooms come next. The other buildings are still marked flat on the ground
+  walked, but for the basement museum. The Green Palace stands with its terrace and pool, and its entrance hall can be walked; its other rooms come next. The other buildings are still marked flat on the ground
 
 ## What it is
 A royal summer estate of about 110 hectares on the foothills of the Alborz, with the Darband river running through a
@@ -72,7 +72,7 @@ them; by day the entrance and the stair's window add their light.
 damage are kept because they show how walls and ceilings are made.
 
 ## Known gaps
-- The Green Palace stands outside only: its rooms, and the garden on its axis, are not built; its north-east side mirrors the south-west one (no photo); no night photo of it was found, so its lamps' light is a guess.
+- Of the Green Palace's rooms only those in the table of PARTS.md marked built can be entered; the garden on its axis is not built; its north-east side mirrors the south-west one (no photo); no night photo of it was found, so its lamps' light is a guess.
 - Of the White Palace's inside, the vestibule, the entrance hall, the main stair, the great waiting hall, the small reception hall, the
   office, the small waiting hall and, upstairs, the upper hall, the family sitting hall, the ceremonies hall, the state dining hall, the resting room and the queen's bedroom, and on the ground floor the games
   room and the service corridor with the lift lobby, are built; the south-east corner room, the back stairs, the basement and the first floor's other rooms are not, and their doors are closed. Walls and windows are solved to ~0.1-0.4 m; loose furniture stands within ~0.6 m, and

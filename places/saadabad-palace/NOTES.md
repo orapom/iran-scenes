@@ -223,7 +223,7 @@ vertical shift (the uprights stand straight), 5.5 px rms on 1,400 px. The scene 
 | Pool | two photos put its middle 24.8 m from the building's (r ~3.3 m); OSM 22 m (r 2.75) | C / B | 012, 185; OSM |
 | North-east side | never photographed close: built as the mirror of the south-west one | gap | – |
 | Window reveals | walls ~1 m thick | C | green-palace-137, video still 24:08 |
-| Entrance stair | 9 risers inside the hall | C | green-palace-110, 156 |
+| Entrance stair | 10 risers inside the hall (corrected in pass 8: counted in 099; the lowest is hidden in 110, 156) | C | green-palace-099 |
 | Stone | from Khamseh (Zanjan): pink and light brown spots, green veins; dado of plain green marble | A | sadmu/182 |
 | Reliefs and columns | two high reliefs and the 4 stair-head columns in white Carrara marble | A | sadmu/182 |
 | Structure | brick walls on stone foundations, timber roof under sheet metal of ~10 t | A | sadmu/182 |
@@ -233,6 +233,22 @@ vertical shift (the uprights stand straight), 5.5 px rms on 1,400 px. The scene 
 | Rooms, ground floor | entrance hall and stair, reception (waiting) room, khatam room, mirror hall, dining room, bedroom, bathroom, small dark-papered room | A | sadmu/182; photos |
 | Rooms, basement | reception hall with white columns, red dining hall, two bedrooms with baths | A | sadmu/182; video stills |
 | State | badly damaged by a blast on 17 March 2026: windows, mirror work, cornices, lath ceilings | A | kojaro.com/news/308653-saadabad-damage-war |
+
+## Green Palace rooms
+
+No drawing is published. In pass 8 eleven photos were solved together (green-palace-099, 111, 119, 130, 158, 182 for the entrance hall; 121, 145, 150, 154, 194 for the mirror
+hall), 1-4 px rms on 720-1280 px (158: 9 px on 1600); 130 and 158 were keystone-corrected and needed a shifted lens. The scale is the lattice over the door, measured from outside.
+Heights from the paving before the entrance; z along the axis, the entrance front at +12.6, the garden front at -11.4. Lengths along the axis ±0.35 m, widths and heights ±0.1 m.
+Check: the mirror hall's far side doors come out at z -7.4 to -9.2, and the loggias' outside doors, measured alone in pass 7, at -8.4.
+
+| What | Value | How sure | Source |
+|---|---|---|---|
+| Entrance hall | 4.16 m wide, z 11.3 to the columns at 5.1; floor +0.33 (two steps up from the paving), cornice from 6.72, flat ceiling 7.77 | C | 119, 130, 158, 182 |
+| Stair | 10 risers of 0.175 m, treads 0.33; two runners 1.07 m wide, bare middle 0.92 | C | 099, 182 |
+| Main floor | +2.08, the loggias' level | C | the solution (2.06); pass 7 |
+| Columns | a pair in the middle, one at each wall; 2.42 m high, shafts 0.22 thick | C | 130, 158 |
+| Landing | 2.95 m deep; door to the mirror hall 1.46 × 2.92; its ceiling +6.03 is a guess (D) | C / D | 130, 158, 182 |
+| Mirror hall | 7.0 × 11.75 m; cornice +6.70, vault's crown +8.80; carpet 70 m² by its label | C | 121, 145, 150, 154, 194 |
 
 ## Other buildings
 

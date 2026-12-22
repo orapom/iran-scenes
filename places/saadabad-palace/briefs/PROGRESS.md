@@ -214,3 +214,11 @@ PASS 6 DONE
 - Two windows were set in the White Palace's west front from inside views (lift lobby, upper back stair), with their twins by symmetry (grade D).
 - Frames: Green Palace 1-3 ms more than the empty plot was, all measured at load 15-72. Measure on a quiet machine.
 - Next: the Green Palace's rooms, the entrance hall and stair first (110, 156, 099, 158, 182, 195, 196, 224); mirror hall behind the great garden window; then the garden's axis.
+- 12:14 PUBLISHED a301395 (records). Own server stopped, own worktree removed.
+PASS 7 DONE
+
+# Pass 8
+- 12:14 started; no earlier pass 8 work in this log. Orchestrator notes: none newer than 08:50 (all done in pass 6). Next in the plan: the Green Palace's rooms, entrance hall and stair first.
+- 12:24 entrance hall and mirror hall SOLVED together (.work p8/hall4.py: eleven photos, 158, 130, 182, 099, 119, 111, 150, 194, 145, 154, 121; 1-4 px rms, 158 9 px on 1600; two of them shift-corrected). Scale from the lattice over the door (known from outside). In the building's frame: hall floor y 0.33 (riser 0.175 x 10: ten risers, not nine: 099), main floor 2.08 = the loggia's; stair well 2 x 2.08 m wide, treads 0.33, columns z 5.1, x 0.13 and 1.80, 2.42 m high; landing back wall z 2.15; flat ceiling 7.77, cornice from 6.72. Mirror hall 7.0 x 11.75 m (z 1.55 to -10.2), cornice from 6.70. Independent check: its window-end side doors come out at z -7.4..-9.2; the loggia's wide door outside stands at -8.4.
+- 12:32 rooms/stair.js (stair, carved balustrade) and rooms/lamps.js→lights.js (sconce, two chandeliers) written, not built yet; next: the hall's walls and wiring
+- 12:43 ENTRANCE HALL built and checked: beside 099, 119, 130, 182 (solved cameras), night, phone; keys: terrace -> stair -> landing and back out, no errors; frames as live (opening 9.3-9.7 ms, live 10.3-10.9 at 10:30), hall 2-4 ms. Publishing.

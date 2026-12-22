@@ -11,6 +11,7 @@ import { ANNEX } from './white-palace/walls.js';
 import { POOL } from './white-palace/garden-pool.js';
 import { BOOTS } from './boots-statue.js';
 import * as GP from './green-palace/plan.js';
+import * as GR from './green-palace/rooms/plan.js';
 import { H as HALL, HX, ALC, V as VEST, ST, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, GMS, COR, LOB, AX, UP, FAM, CER, DIN, RST, QBR } from './white-palace/rooms/plan.js';
 
 const r2 = (p) => p.map((v) => +v.toFixed(2)), L = (pts) => pts.map(([x, z]) => r2(toSite(x, z)));   // from the palace's frame
@@ -74,14 +75,17 @@ const palace = [
   { id: 'wp-loggia-upper', name: N('ایوان باغ، بالا', 'Garden loggia, upper'), kind: 'iwan', floor: 'f1', built: true, part: 'saadabad-palace/white-palace-loggia', poly: rect(LOG.x0, LOG.x1, LOG.back, GZ), goto: fly(LOG_AXIS + 6, UPPER + 3, GZ + 12, 5, -0.05) },
   { id: 'wp-roof', name: N('بام سبز و نورگیر', 'Green roof and lantern'), kind: 'roof', floor: 'roof', built: true, part: 'saadabad-palace/white-palace-roof', poly: L(OUTLINE), goto: fly(46, 34, 40, 315, -0.42) },
 ];
-// the Green Palace: outside built in pass 7; its rooms not yet (their plan is still to be solved)
+// the Green Palace: outside built in pass 7, its entrance hall in pass 8; the other rooms not yet (their plan is still to be solved, but for the mirror hall)
 const gat = (x, y, z) => { const [a, b] = GP.toSite(x, z); return [a, GP.FLOOR_Y + y, b]; }, gface = (x, z, tx, tz) => { const [a, b] = GP.toSite(x, z), [c, d] = GP.toSite(tx, tz); return Math.atan2(-(c - a), -(d - b)); }, gpoly = (P) => P.map(([x, z]) => GP.toSite(x, z));
 const grect = (x0, x1, z0, z1) => gpoly([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]), PART = 'saadabad-palace/green-palace';
+const gin = (x, y, z, tx, tz, pitch) => ({ pos: gat(x, y + 1.6, z), yaw: gface(x, z, tx, tz), pitch, level: 'gp' });
 const green = [
   { id: 'gp-terrace', name: N('محوطهٔ کاخ سبز', 'Green Palace terrace'), kind: 'court', floor: 'g', built: true, nolabel: true, part: PART, poly: grect(GP.AREA.x0, GP.AREA.x1, GP.AREA.z0, GP.AREA.z1), goto: { pos: gat(28, 1.65, 16), yaw: gface(28, 16, 4, 0), pitch: 0.1 } },
   { id: 'green-palace', name: N('کاخ سبز (شهوند)، بیرون', 'Green Palace (Shahvand), outside'), kind: 'building', floor: 'g', built: true, part: PART, poly: gpoly(GP.OUTLINE), goto: { pos: gat(-5, 1.65, 29.4), yaw: gface(-5, 29.4, 1, 12), pitch: 0.12 } },
   { id: 'gp-portal', name: N('سردر و نقش‌برجسته‌ها', 'Portal and reliefs'), kind: 'gate', floor: 'g', built: true, nolabel: true, part: PART, poly: grect(-GP.XB, GP.XB, GP.ZB, GP.ZB + 1.7), goto: { pos: gat(3, 1.65, 19.5), yaw: gface(3, 19.5, 0, 12.6), pitch: 0.3 } },
   ...[[1, 'gp-loggia-sw', 'ایوان جنوب‌غربی', 'South-west loggia'], [-1, 'gp-loggia-ne', 'ایوان شمال‌شرقی', 'North-east loggia']].map(([m, id, fa, en]) => ({ id, name: N(fa, en), kind: 'iwan', floor: 'g', built: true, nolabel: true, part: PART, poly: gpoly([[m * GP.HL, GP.ZS], [m * GP.HL, GP.ZG], [m * GP.LOG.bay, GP.ZG], [m * GP.LOG.bay, GP.LOG.z], [m * GP.LOG.x, GP.LOG.z], [m * GP.LOG.x, GP.ZS]]), goto: { pos: gat(m * (m > 0 ? 24 : 19.5), 1.2, -19), yaw: gface(m * (m > 0 ? 24 : 19.5), -19, m * 12, -7), pitch: 0.2 } })),
+  { id: 'gp-hall', name: N('سرسرای ورودی کاخ سبز', 'Green Palace: entrance hall'), kind: 'hall', floor: 'g', built: true, part: 'saadabad-palace/green-palace-entrance-hall', poly: grect(-GR.HALL.x, GR.HALL.x, GR.LAND.z0, GR.HALL.z1), goto: gin(0, GR.F + GR.HALL.y, 10.4, 0, 3, 0.3) },
+  { id: 'gp-mirror-hall', name: N('تالار آینه (هنوز ساخته نشده)', 'Mirror hall (not built yet)'), kind: 'hall', floor: 'g', built: GR.MIRROR_OPEN, poly: grect(GR.MIR.x0, GR.MIR.x1, GR.MIR.z0, GR.MIR.z1) },
   { id: 'gp-pool', name: N('حوض گرد', 'Round pool'), kind: 'water', floor: 'g', built: true, nolabel: true, part: PART, poly: Array.from({ length: 20 }, (_, i) => GP.toSite(GP.POOL.x + Math.cos(i * 0.31416) * GP.POOL.r, GP.POOL.z + Math.sin(i * 0.31416) * GP.POOL.r)), goto: { pos: gat(-7, 1.65, 30), yaw: gface(-7, 30, 0, 14), pitch: 0 } },
 ];
 const others = BUILDINGS.filter((b) => b.key !== 'white-palace' && b.key !== 'green-palace').map((b) => { const n = NAMES[b.key]; return { id: b.key || `osm-${b.osm}`, name: n ? N(n[0], n[1]) : N('ساختمان بی‌نام در نقشه', 'Building without a name on the map'), kind: 'building', floor: 'g', built: false, nolabel: !n, poly: b.poly }; });

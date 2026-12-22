@@ -1,0 +1,8 @@
+// The Green Palace's built rooms together: loaded by ../interior.js when the visitor comes near the door. Each room is a file of its own, made one a frame.
+import { eye, day } from './materials.js';
+import { halos as sprites } from '../../white-palace/rooms/furnish.js';
+import * as hall from './entrance-hall.js';
+
+export const light = { eye, day };
+const one = (id, make, halos) => ({ id, make() { const g = make(); g.add(sprites(halos())); return g; } });
+export const ROOMS = [one('hall', hall.hall, hall.halos)];
