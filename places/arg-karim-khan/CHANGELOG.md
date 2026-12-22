@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 12b
+- Changed: stair to the roof, walkable roofs and wall-walk
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-12b.md
+
 ## 2026-12-22: build step 12a
 - Changed: corner halls, east rooms and both small courts opened
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

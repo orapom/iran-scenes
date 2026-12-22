@@ -96,7 +96,9 @@ export default {
       sky:{ndc:[-.84,.74]},
       flock:{yMin:26,yMax:38,zMin:7,zMax:35},
       explore:{
-        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('bathfloor'),root.getObjectByName('footbed')].filter(Boolean),solids:()=>solids,posts,
+        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('stair'),root.getObjectByName('bathfloor'),root.getObjectByName('footbed')].filter(Boolean),solids:()=>solids,posts,
+        // the roofs and the walk behind the breastwork, joined to the ground floor by the stair behind the west talar
+        levelId:'g',levels:[{id:'roof',ground:['roof','brick','stair','wallstair'].map(k=>root.getObjectByName(k)),solids:()=>[...solids,root.getObjectByName('Brick parapet')],posts:[]}],
         fly:{maxY:175,up:38},cell:.11, debug:params.has('debug')
       },
       update(t,dt,cam){

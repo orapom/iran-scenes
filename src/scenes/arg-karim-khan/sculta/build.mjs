@@ -45,14 +45,17 @@ part('tooth','brick',profile(tooth,-.19,.19)+' | cut('+box(.092,.55,.068,0,0,.11
 const bay=4;
 part('parapet','brick',cut(box(bay,.45,1.33),profile(arch(.415,.45,.74,.305,0,4),-.35,.35),
   ...[-1.92,-.76,1.02].map(x=>box(.095,.6,.135,x,0,.69))));
-function wall(d,L,angle,entry=false){
+// `steps`: where the steps from the roof reach the walk. The wall is cut into blocks there so that explore mode, which
+// judges a face by its middle, sees the low riser at the steps and not the height of the whole face.
+function wall(d,L,angle,steps,entry=false){
   const a=angle*Math.PI/180;
   const at=(x,y)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)];
   const run=(m,x,y,z,w,t,h)=>block(m,...at(x,-d+y),z,w,t,h,angle);
   const leaves=entry?pair(s=>[s*(L+1.26)/2,L-1.26]):[[0,L*2]];
   for(const [x,w] of leaves) {
     run('ashlar',x,1.46,-.08,w,3.08,2.52);
-    run('brick',x,1.5,2.44,w,3,7.93);
+    const cuts=[x-w/2,...[steps-1.1,steps+1.1].filter(c=>c>x-w/2&&c<x+w/2),x+w/2];
+    for(let i=1;i<cuts.length;i++) run('brick',(cuts[i-1]+cuts[i])/2,1.5,2.44,cuts[i]-cuts[i-1],3,7.93);
     run('trim',x,1.4,2.41,w,3,.09);
   }
   if(entry) run('brick',0,1.5,3.14,2.52,3,7.23);
@@ -64,10 +67,10 @@ function wall(d,L,angle,entry=false){
     for(let k=-2;k<=2;k++) put('tooth',...at(x+k*pitch/5,-d+.22),11.70,angle);
   }
 }
-wall(62.4,46,0,true);
-wall(62.4,46,180);
-wall(46.8,62,90);
-wall(46.8,62,-90);
+wall(62.4,46,0,20,true);
+wall(62.4,46,180,-13);
+wall(46.8,62,90,-12);
+wall(46.8,62,-90,-12);
 
 // East doorway, stone tympanum and tile recess. The tunnel continues into the east range.
 part('portal','limestone',box(3.36,.33,5.035)+' | cut('+profile(arch(2.55,-.1,3.15,1.39),-.25,.25)+')');

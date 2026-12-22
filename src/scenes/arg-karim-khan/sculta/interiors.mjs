@@ -99,13 +99,13 @@ export function interiors(kit) {
     // Rooms, passages and talar share one floor; each door bay climbs to it by steps inside its own opening.
     b('floor',0,(.75+back)/2,.02,2*L,back-.75,Z-.02);
     b('floor',0,.39,.02,2*m,.72,Z-.02);
-    b('roof',0,D/2,8.65,2*m,D,.2);
+    if(!west) b('roof',0,D/2,8.65,2*m,D,.2);
     // The lintel on the columns: a plastered soffit; its face is brick (north, south) or red-brown timber (west).
     b('lime',0,.45,LINTEL,2*h0,.88,.5);
     b(west?'eavesWood':'courtBrick',0,.005,LINTEL+.01,2*h0,.03,.6);
     // The wooden eaves and the brick parapet above them run level over the talar and the wings; both are runtime
     // parts (parts/eaves.js, parts/brick-parapet.js).
-    b('sand',0,D/2,8.49,2*m,D,.17);
+    b('sand',0,Math.min(D,7.9)/2,8.49,2*m,Math.min(D,7.9),.17);
     for(const s of [-1,1]){
       // The iwan has doorways in both returns.
       const first=bays.find(x=>x.s===s&&x.j===0), lo=Math.abs(first.u)-first.half;
@@ -118,9 +118,10 @@ export function interiors(kit) {
       for(const j of [-1,1]) for(let k=0;k<2;k++) b('glass',s*a+j*.2,5.0,2.2+.4*k,.34,.03,.34);
       b(plaster,s*(A+.12),6.3,Z,.2,1.6,7.4);
       const c=s*(L+m)/2, e=end[s];
-      if(D>back) b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
-      b('roof',c,D/2,8.65,L-m,D,.2);
-      b('lime',c,back-.16,Z,L-m,.32,7.55);
+      const stair=west&&s===1;      // the roof stair behind the first room north of the west talar
+      if(D>back) stair?b('brick',(9.3+L)/2,(D+back)/2,0,L-9.3,D-back,8.65):b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
+      if(!stair) b('roof',c,D/2,8.65,L-m,D,.2);
+      pierced(F,'lime',c,back-.16,0,L-m,.32,Z,8.65,stair?[1.1,2.15]:null,8.3-c);
       const hall=HALLS[side][s];
       for(const [x,hole] of [[e+.18,hall.e],[L-.18,hall.l]]) pierced(F,'lime',s*x,(back+1.1)/2,90,back-1.1,.36,Z,8.65,hole,4-(back+1.1)/2);
       b('lime',s*(e+L)/2,(back+1.1)/2,8.5,L-e,back-1.1,.14);
@@ -168,7 +169,27 @@ export function interiors(kit) {
     // The front arch of the shahneshin; the recess and its muqarnas are a runtime part (parts/shahneshin.js).
     p(west?'alcoveWest':'alcove'+(north?'North':'South'),0,5.39,0);
     b(plaster,0,6.41,6.98,2*A+.2,2.6,1.53);
-    if(west) b('brick',0,10.25,0,2*m,4.7,8.51);
+    if(west) roofStair(F,L,D,m);
+    // From the roof up to the walk behind the breastwork of the outer wall.
+    for(let i=0;i<5;i++) b('wallstair',west?13:12,(D-1.5+.3*i+D)/2,8.7,1.6,1.5-.3*i,.15+.253*(i+1));
+  }
+  // The stair to the roof (Fig. 4 shows stairs beside each shahneshin; the 1:500 plan too): two flights of fourteen risers
+  // in the thickness behind the west talar, coming out on the roof under an open hatch with low walls.
+  function roofStair({b},L,D,m){
+    const Z=FLOOR,r=(8.85-Z)/28,g=.27,A=[8.95,10.05],B=[10.25,11.45],mid=7.7-14*g;
+    b('brick',(2.75-m)/2,10.25,0,2.75+m,4.7,8.51); b('brick',(2.75+9.3)/2,12.1,0,6.55,1,8.51); b('brick',(2.7+m)/2,8.4,0,m-2.8,1,8.51);
+    b('floor',(mid+9.3)/2,9.45,.02,9.3-mid,1.2,Z-.02);
+    b('lime',(2.75+9.3)/2,11.53,Z,6.55,.16,7.41); b('lime',2.8,10.2,Z,.1,2.6,7.41); b('lime',9.25,9.45,Z,.1,1.2,7.41); b('lime',(m+2.75)/2,8.92,Z,m-2.75,.06,7.41);
+    b('lime',(mid+9.3)/2,10.15,Z,9.3-mid,.2,7.41); b('lime',8.5,10.85,Z,1.6,1.2,7.41);
+    for(let i=0;i<14;i++) b('stair',7.7-g*(i+.5),(A[0]+A[1])/2,Z-.02,g,A[1]-A[0],r*(i+1)+.02);
+    b('stair',(2.85+mid)/2,(A[0]+B[1])/2,Z,mid-2.85,B[1]-A[0],14*r);
+    for(let i=0;i<14;i++) b('stair',mid+g*(i+.5),(B[0]+B[1])/2,Z,g,B[1]-B[0],r*(15+i));
+    // the roof round the hatch
+    const h0=4.3,h1=7.7;
+    b('roof',(h0-L)/2,D/2,8.65,L+h0,D,.2); b('roof',(h1+L)/2,D/2,8.65,L-h1,D,.2);
+    b('roof',(h0+h1)/2,B[0]/2,8.65,h1-h0,B[0],.2); b('roof',(h0+h1)/2,(B[1]+D)/2,8.65,h1-h0,D-B[1],.2);
+    for(const v of [B[0]-.09,B[1]+.09]) b('brick',(h0+h1)/2-.09,v,8.85,h1-h0+.18,.18,.9);
+    b('brick',h0-.09,(B[0]+B[1])/2,8.85,.18,1.2,.9);
   }
   palace(frame(0,46.8,0),WINGS.west,12.6,'west');
   palace(frame(-36.4,0,90),WINGS.south,7.4,'south');
@@ -224,6 +245,7 @@ export function interiors(kit) {
   chamber(east,-26.1,-16.5,1.1,12.6,.05,[{side:'u0',at:6.1,size:[1.4,2.3]},{side:'u1',at:6.1,size:[1.4,2.3]}]);
   chamber(east,-16.5,-6.85,1.1,12.6,.05,[{side:'u0',at:6.1,size:[1.4,2.3]}]);
   b('roof',-16.4,.55,8.65,19.4,1.1,.2);
+  b('roof',-6.58,6.3,8.65,.58,12.6,.2);
   for(const t of [-1,1]) { b('limestone',-11,6.3+t*1.15,.05,5.1,.2,.24); b('limestone',-11+t*2.45,6.3,.05,.2,2.1,.24); }
   b('pool',-11,6.3,.05,4.7,2.1,.1);
   for(const [u,v,w,d] of [[-30.1,1.31,8,2.62],[-30.1,11.08,8,3.04]]){
@@ -234,6 +256,8 @@ export function interiors(kit) {
   b('brick',-35.25,3.29,0,2.3,4.38,8.65); b('brick',-35.25,9.65,0,2.3,5.9,8.65); b('brick',-35.25,6.09,FLOOR+2.2,2.3,1.24,8.65-FLOOR-2.2);
   for(let i=0;i<4;i++) b('floor',-34.02-(2.35-.36*i)/2-.36*i+0,6.09,0,2.35-.36*i,1.24,.275*(i+1));
   b('roof',-35.25,6.3,8.65,2.3,12.6,.2);
+  // a small brick drip edge round the court; it also lets explore mode find the roof right at the walls' faces
+  for(const u of [-26.02-.12,-34.18+.12]) b('roof',u,6.09,8.65,.3,7.1,.2);
   for(const t of [-1,1]){
     b('sand',-30.1+t*4.1,6.09,8.83,.22,7.34,.48);
     b('sand',-30.1,6.09+t*3.57,8.83,8,.22,.48);
@@ -241,6 +265,7 @@ export function interiors(kit) {
   b('stone',-30.1,6.09,.001,4.4,4.36,.18);
   b('turf',-30.1,6.09,.181,3.96,3.9,.024);
   b('brick',6.95,6.85,0,1.3,11.5,8.65);
+  for(let i=0;i<5;i++) b('wallstair',-20,(11.1+.3*i+12.6)/2,8.7,1.6,1.5-.3*i,.15+.253*(i+1));
   // Corner halls (Fig. 4), plain plaster: nothing is known of their finish. The north-west one joins both wings.
   const plan=frame(0,0,0);
   chamber(plan,36.4,43.8,46.8,59.4,FLOOR,[{side:'u0',at:50.8,size:[2.4,3.4]},{side:'v0',at:40.4,size:[2.4,3.4]}]);

@@ -6,7 +6,7 @@ export function roofs({part,put,block,box}) {
     // u along eaves, v up the pitch.
     const xy=(u,v)=>across?[x-v,y+u]:[x+u,y+v];
     const pitch=.072, angle=Math.atan(pitch)*180/Math.PI, slope=Math.hypot(1,pitch);
-    const h=10.46;
+    const h=11.2;   // clear of a head: one can walk under them
     const beam=(name,u,z,width,height)=>block(name,...xy(u,0),z,
       across?d*slope:width,across?width:d*slope,height,across?[0,angle,0]:[angle,0,0]);
     for(const t of [-1,1]) {
@@ -44,13 +44,13 @@ export function roofs({part,put,block,box}) {
 
   // Short edge walls around the gate vault, bath skylights and service yards.
   for(const x of [-36.37,-6.4,6.34,16.1,36.38])
-    block('sand',x,-53.1,8.84,.24,12.6,.49);
-  block('sand',-21.4,-56.78,8.84,29.7,.27,.58);
+    block('sand',x,-53.1,8.84,.24,12.6,.4);
+  block('sand',-21.4,-56.78,8.84,29.7,.27,.42);
   block('sand',12.84,-56.78,8.84,12.55,.26,.38);
   for(const s of [-1,1]) {
-    block('sand',s*36.47,53.1,8.64,.28,12.6,.7);
+    block('sand',s*36.47,53.1,8.64,.28,12.6,.5);
     for(const side of [-1,1])
-      block('sand',s*40.1,side*46.75,8.62,7.42,.24,.72);
+      block('sand',s*40.1,side*46.75,8.62,7.42,.24,.52);
   }
   // Low square vents with a stone head and shaded throat.
   part('vent','sand',box(.99,.99,.48)+' | cut('+box(.63,.63,.54,0,0,.32)+')');

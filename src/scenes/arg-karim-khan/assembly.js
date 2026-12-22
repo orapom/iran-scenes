@@ -75,7 +75,7 @@ export function assembly(root,M) {
     geo.setIndex(idx);
     const m=new Mesh(geo,M[finish]); m.name=finish;
     m.castShadow=m.receiveShadow=true; root.add(m);
-    if(!['water','turf','roof','floor','bathfloor','rug','pool','footbed'].includes(finish)) solids.push(m);
+    if(!['water','turf','roof','floor','stair','wallstair','bathfloor','rug','pool','footbed'].includes(finish)) solids.push(m);
   }
   return solids;
 }
