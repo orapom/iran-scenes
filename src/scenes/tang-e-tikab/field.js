@@ -1,0 +1,223 @@
+// The gorge as one solid: density(x, y, z) > 0 in the rock and the ground, < 0 in the air, about metres from the surface.
+// The land's height comes from break lines read off the satellite picture and the solved photos (site.js), the far land
+// from the elevation model (dem.js); on it lie the limestone's beds, blocks, cracks, flutes and pits, and the caves are
+// cut out of it. The mesh is baked from this (bake/bake-rock.mjs); in the page it answers "how high is the ground here"
+// and "is this rock".
+import { DEM } from './dem.js';
+import { HOLES } from './holes.js';
+import { vn3, fbm3, worley, h01, smooth, lerp } from './noise.js';
+import { FLOOR, S_LINES, N_LINES, MOUTH, HALL, SIDE, TWIN, CAFE_Y, PLAZA, plazaY, ROAD, LAWN, LAWN_Y, TERRACE, TERRACE_Y, RED_PAD, RED_Y, WALK, WALK_W, POOL, BASIN, CHANNEL, COURT, courtY, GRAVEL, POCKETS, CRACK, TUNNEL, onSteps, stepsY } from './site.js';
+
+// ---- the elevation model, bicubic (Catmull-Rom)
+const D16 = (() => { const s = atob(DEM.b64), a = new Int16Array(s.length / 2); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i * 2) | (s.charCodeAt(i * 2 + 1) << 8); return a; })();
+const cr = (a, b, c, d, t) => b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+export function dem(x, z) {
+  const u = Math.min(DEM.nx - 1.001, Math.max(0, (x - DEM.x0) / DEM.cell)), v = Math.min(DEM.nz - 1.001, Math.max(0, (z - DEM.z0) / DEM.cell)), i = u | 0, j = v | 0, r = [];
+  for (let b = -1; b < 3; b++) { const J = Math.min(DEM.nz - 1, Math.max(0, j + b)) * DEM.nx, g = (a) => D16[J + Math.min(DEM.nx - 1, Math.max(0, i + a))]; r.push(cr(g(-1), g(0), g(1), g(2), u - i)); }
+  return cr(r[0], r[1], r[2], r[3], v - j) / 10;
+}
+
+// ---- polygons and lines in plan
+export function inPoly(P, x, z) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[i], b = P[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+export function polyDist(P, x, z) { let m = 1e9; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[j], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); m = Math.min(m, Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz)); } return inPoly(P, x, z) ? -m : m; }
+// nearest point on an open line: { d (signed: + on the south side of a line running east), s: segment + part, y (third value, interpolated) }
+export function onLine(L, x, z, o = {}) {
+  let m = 1e18;
+  for (let i = 0; i < L.length - 1; i++) {
+    const a = L[i], b = L[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))), ex = x - a[0] - t * dx, ez = z - a[1] - t * dz, q = ex * ex + ez * ez;
+    if (q < m) { m = q; o.s = i + t; o.y = a[2] + (b[2] - a[2]) * t; o.d = Math.sign(dx * (z - a[1]) - dz * (x - a[0])) || 1; o.px = a[0] + t * dx; o.pz = a[1] + t * dz; }
+  }
+  o.d *= Math.sqrt(m); return o;
+}
+
+export function floorY(x, z) { let w = 0, s = 0; for (const p of FLOOR) { const dx = x - p[0], dz = z - p[1], q = dx * dx + dz * dz + 6, k = 1 / (q * q); w += k; s += k * p[2]; } return s / w; }
+// paved and planted levels: the ground just under what is laid on it (undefined: open ground)
+const o1 = {};
+export function padY(x, z) {
+  const e = x > 34 && x < 50 && z > 3 && z < 18 ? onSteps(x, z) : null; if (e) return stepsY(e[0]) - 0.6;
+  if (x > 20 && x < 64 && z < -3 && z > -23) { const v = onLine(GRAVEL, x, z, o1); if (Math.abs(v.d) < 1.35 && polyDist(PLAZA, x, z) > 0.2) return v.y; }
+  if (polyDist(PLAZA, x, z) < 0.9) return plazaY(x, z) - 0.15;
+  if (polyDist(LAWN, x, z) < -1) return LAWN_Y - 0.12; if (polyDist(TERRACE, x, z) < -1) return TERRACE_Y - 0.12; if (polyDist(RED_PAD, x, z) < -1) return RED_Y - 0.12;
+  const w = onLine(WALK, x, z, o1); if (Math.abs(w.d) < WALK_W / 2 + 1.5) return w.y - 1.25;
+  const h = onLine(CHANNEL, x, z, o1); if (Math.abs(h.d) < 1.7) return h.y - 0.5;
+  const r = onLine(ROAD, x, z, o1); if (Math.abs(r.d) < 3.4) return r.y - 0.15;
+  const q = Math.hypot(x - POOL.x, z - POOL.z); if (q < POOL.r) return POOL.y - 1; if (q < POOL.ring + 1.2) return POOL.y - 0.12;
+  if (Math.hypot(x - BASIN.x, z - BASIN.z) < BASIN.r + 0.1) return BASIN.y - 1; if (polyDist(COURT, x, z) < 1.2) return courtY(x, z) - 0.12;
+}
+
+// the open ground, laid back beside the sunken pool ring and court
+function eased(x, z) { let y = floorY(x, z); if (x < -60 && z > 30) { const { a, b, w, y0, y1 } = TUNNEL, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, s = (x - a[0]) * ux + (z - a[1]) * uz, d = Math.abs(-(x - a[0]) * uz + (z - a[1]) * ux); y = lerp(y, y0 + (y1 - y0) * s / l - (d < w / 2 + 0.3 ? 0.25 : 0.03), smooth(w / 2 + 6, w / 2 + 1.2, d) * smooth(-13, -8, s) * smooth(l + 9, l + 5, s)); }   // the grove meets the tunnel's paving level
+  if (x < -8 && x > -90) { y = Math.min(y, POOL.y + 0.1 + 0.55 * Math.max(0, Math.hypot(x - POOL.x, z - POOL.z) - POOL.ring - 1.2)); y = Math.min(y, courtY(x, z) + 0.1 + 0.55 * Math.max(0, polyDist(COURT, x, z) - 1.2)); y = Math.min(y, BASIN.y - 0.05 + 0.5 * Math.max(0, Math.hypot(x - BASIN.x, z - BASIN.z) - BASIN.r - 1.6)); } return y; }
+
+// ---- the beds. A slope across tilted beds breaks into ledges: the height is drawn to the tops of the beds, with a short riser between, and
+// the ledges' edges jump at the joints. Returns how much higher or lower the ledge lies than the plain slope.
+export function ledge(x, y, z, T, L) {
+  const b = -0.242 * x + 0.94 * y + 0.242 * z + 0.55 * T * vn3(x * 0.4 / T, 4, z * 0.4 / T), s1 = 0.707 * (x + z) / L + 0.35 * vn3(x * 0.9 / L, 1, z * 0.9 / L), s2 = 0.707 * (x - z) / (L * 0.6) + 0.35 * vn3(x * 0.9 / L, 8, z * 0.9 / L);
+  const t = b / T + 0.8 * h01(Math.floor(s1 + 0.5 * Math.floor(s2)), Math.floor(s2), 41), f = t - Math.floor(t);
+  return (smooth(0.7, 0.97, f) - f + 0.35) * T / 0.94;
+}
+// hollows in the rock floor by the opening view where earth has gathered and herbs grow: 0 .. 1
+export function pocket(x, z) {
+  let m = 0; for (const [a, b, l, w] of POCKETS) { const dx = x - a, dz = z - b, u = (dx + dz) * 0.7071 / l, v = (dx - dz) * 0.7071 / w; if (u * u + v * v < 3) m = Math.max(m, smooth(1.15, 0.6, Math.sqrt(u * u + v * v) + 0.28 * vn3(x * 3.1, 2, z * 3.1))); } return m;
+}
+const pocketDeep = (x, z) => (x > 24 && x < 34 && z > -52 && z < -42 ? 0.2 * pocket(x, z) : 0);
+
+// ---- the two walls between their break lines
+const oS = [{}, {}, {}, {}], oN = [{}, {}, {}, {}, {}];
+function wall(lines, sign, o, x, z) {
+  const top = lines.length - 1; for (let i = 0; i <= top; i++) { onLine(lines[i].pts, x, z, o[i]); o[i].d *= sign; }
+  if (o[0].d < 0) return null;
+  let i = top; while (i && o[i].d < 0) i--;
+  const hi = (k) => (k ? o[k].y : floorY(o[0].px, o[0].pz) + 0.1);
+  if (i === top) return dem(x, z) + (o[i].y - dem(o[i].px, o[i].pz)) * Math.exp(-o[i].d / 45);
+  const t = o[i].d / (o[i].d - o[i + 1].d + 1e-6); return lerp(hi(i), hi(i + 1), t);
+}
+const C = { H: 0, k: 1, rock: 0, rough: 1, tufa: 0, dS: 0, dN: 0 };
+function height(x, z, c) {
+  const S = wall(S_LINES, 1, oS, x, z), N = wall(N_LINES, -1, oN, x, z);
+  let h; if (S !== null && N !== null) h = oS[0].d > oN[0].d ? S : N; else if (S !== null) h = S; else if (N !== null) h = N; else h = padY(x, z) ?? eased(x, z);
+  const far = Math.max(smooth(-172, -188, x), smooth(240, 275, x), smooth(120, 190, z));
+  if (far > 0) h = lerp(h, dem(x, z), far);
+  let lip = 0;   // the lip before the big cave runs level into its floor
+  if (x > 8 && x < 42 && z > -58 && z < -24) { const [u, q] = mouthUV(x, z); lip = smooth(-8, -2.5, q) * smooth(3.5, 1.5, q) * smooth(-15, -11, u) * smooth(20, 15, u); if (lip > 0) h = lerp(h, 46.4 + 0.045 * Math.max(0, u) - 0.2 * Math.max(0, -q - 0.8), lip); }
+  if (c) {
+    c.dS = oS[0].d; c.dN = oN[0].d; c.rock = Math.max(smooth(-0.3, 1.2, c.dS), smooth(-0.2, 1.5, c.dN));
+    // the bare apron under the big cave is a worn slab; the cliffs are broken
+    const apron = smooth(-6, 6, x) * smooth(66, 56, x) * (oN[0].d > 0 ? 1 : 0) * smooth(6, 2.5, oN[2].d); c.rough = 1 - 0.68 * apron - 0.28 * smooth(-14, 2, x) * smooth(74, 58, x) * smooth(-1, 1, oN[2].d) * smooth(6, -4, oN[4].d);
+    c.tufa = S !== null ? smooth(30, 38, x) * smooth(84, 70, x) * smooth(0.5, -2.5, oS[1].d) + 0.45 * smooth(-10, 20, x) * smooth(40, 30, x) * smooth(0.5, -2, oS[1].d) : 0;
+    if (N !== null) c.tufa = Math.max(c.tufa, 1.25 * smooth(-64, -56, x) * smooth(-34, -40, x) * smooth(3, 0, oN[1].d), 0.5 * smooth(-95, -80, x) * smooth(-18, -28, x) * smooth(1, -2, oN[1].d));
+    if (far > 0.5) c.rock = Math.max(c.rock, smooth(16, 26, h));
+    c.rough = lerp(c.rough, 0.3, lip);
+    if (c.rock > 0.3) { const w = smooth(0.3, 1, c.rock), g = smooth(0.35, 0.7, c.rough); h += w * (g > 0 ? g * 0.8 * ledge(x, h, z, 1.75, 5) : 0) + w * (1 - g) * lerp(0.7, 0.42, lip) * ledge(x, h, z, 0.4, 2.2) - pocketDeep(x, z); }
+  }
+  return h;
+}
+export const baseHeight = (x, z) => height(x, z, null);
+export const surface = (x, z, c) => { c.H = height(x, z, c); return c; };   // height and rock, without the slope
+export function column(x, z, c = { ...C }) {
+  const e = 0.45; c.H = height(x, z, c);
+  const gx = (height(x + e, z) - height(x - e, z)) / (2 * e), gz = (height(x, z + e) - height(x, z - e)) / (2 * e);
+  c.gx = gx; c.gz = gz; c.k = 1 / Math.sqrt(1 + Math.min(30, gx * gx + gz * gz)); return c;
+}
+
+// ---- the caves: how far inside the hollow (metres; < 0 in the rock)
+export const mouthUV = (x, z) => { const dx = x - MOUTH.c[0], dz = z - MOUTH.c[2]; return [dx * MOUTH.u[0] + dz * MOUTH.u[1], dx * MOUTH.n[0] + dz * MOUTH.n[1]]; };
+export function caveFloor(u, q, x, z) { return 46.25 + 0.6 * smooth(0, 7, q) + 0.045 * Math.max(0, u) * smooth(6, 0, q) + 1.5 * smooth(0.4, -1.2, q) + 0.35 * smooth(6, 12, q) + 0.035 * Math.max(0, q - 14) + 0.35 * vn3(x * 0.35, 3, z * 0.35) * smooth(2, 9, q) + 0.05 * vn3(x * 1.3, 5, z * 1.3) + (q < 9 ? 0.42 * smooth(9, 5, q) * ledge(x, 46.8, z, 0.3, 1.7) - pocketDeep(x, z) : 0); }
+function tube(T, u, q, y) {
+  let i = 0; while (i < T.length - 2 && q > T[i + 1][1]) i++;
+  const a = T[i], b = T[i + 1], t = Math.min(1, Math.max(0, (q - a[1]) / (b[1] - a[1]))), s = t * t * (3 - 2 * t), hw = lerp(a[3], b[3], s), hh = lerp(a[4], b[4], s), du = (u - lerp(a[0], b[0], s)) / hw, dy = (y - lerp(a[2], b[2], s)) / hh, r = Math.sqrt(du * du + dy * dy);
+  let d = (1 - r) * Math.min(hw, hh); const over = Math.max(a[1] - q, q - T[T.length - 1][1]); if (over > 0) d = Math.min(d, 1.2 - over); return d;
+}
+// drip stone hanging from the roof in curtains: [u, q, how far down from y 62, radius] from one end to the other
+const DRIPS = [[[5.6, 3.4, 8.4, 1.5], [4.6, 5.4, 6.9, 1.1], [3.2, 6.6, 7.6, 0.9]], [[7.6, 4.4, 5.8, 1.3], [9.4, 3, 4.4, 1]], [[1.8, 3.8, 6.4, 1.1], [-0.6, 4.8, 7.2, 0.8], [-2.4, 6.4, 5.6, 0.8]]];
+function drip(u, q, y) {
+  let m = 9; for (const L of DRIPS) for (let i = 0; i < L.length - 1; i++) {
+    const a = L[i], b = L[i + 1], ex = b[0] - a[0], ez = b[1] - a[1], t = Math.min(1, Math.max(0, ((u - a[0]) * ex + (q - a[1]) * ez) / (ex * ex + ez * ez))), l = lerp(a[2], b[2], t) - 1.5 * Math.sin(Math.PI * t) + 0.8 * vn3(u * 1.7, i, q * 1.7), r = lerp(a[3], b[3], t) * (1 - 0.35 * Math.sin(Math.PI * t));
+    const h = (62 - y) / l, e = Math.hypot(u - a[0] - t * ex, q - a[1] - t * ez); m = Math.min(m, h < 1 ? e - r * Math.sqrt(1 - h) * (0.9 + 0.35 * vn3(u * 2.1, y * 0.35, q * 2.1)) : Math.hypot(e, (h - 1) * l) + 0.05);
+  } return m;
+}
+export function bigCave(x, y, z) {
+  const [u, q] = mouthUV(x, z); if (u < -24 || u > 22 || q < -9 || q > 95 || y < 45 || y > 64) return -9;
+  let a = Math.max(tube(HALL, u, q, y - 0.16 * (u + 2) * smooth(16, 0, q)), tube(SIDE, u, q, y));
+  // the great hood over the mouth, higher to the east
+  { const du = (u - 4.6) / 16.2, dq = (q + 1) / 6.2, dy = (y - 51.5 - 0.22 * u) / 10.4; a = Math.max(a, (1 - Math.sqrt(du * du + dq * dq + dy * dy)) * 6); }
+  // the mass of drip stone hanging from the roof, and a rib between the two halls
+  if (q < 10 && y > 52) a = Math.min(a, drip(u, q, y));
+  { const m = Math.hypot((u + 6.6 + 0.25 * (y - 50)) / 1.1, (q - 13) / 5.5); a = Math.min(a, (m - 1) * 1.1); }
+  if (a > -3 && a < 4) {   // broken walls: swells, blocks a metre or two across, chips; by the mouth's west jamb deeper, with one long crack
+    const J = smooth(-8, -12, u) * smooth(14, 8, q), c1 = worley(x / 2.3, (y + 0.4 * (z - x)) / 1.7, z / 2.3, 5), g = (0.5 - c1.id) * lerp(0.65, 1.25, J) + 0.35 * Math.exp(-(c1.edge * c1.edge) / 0.004) * (0.35 + J), c2 = worley(x / 0.8, (y + 0.4 * (z - x)) / 0.6, z / 0.8, 6);
+    a += lerp(0.6, 1.1, Math.max(J, smooth(3, -2, q))) * vn3(x * 0.27, y * 0.3, z * 0.27) + 0.3 * vn3(x * 0.8, y * 0.9, z * 0.8) + g + (0.5 - c2.id) * lerp(0.2, 0.42, J) + 0.2 * Math.abs(vn3(u * 1.1, y * 0.14, q * 0.5)) * smooth(-2, 6, q);
+  }
+  // the small window through the west wall
+  { const t = Math.min(1, Math.max(0, (u + 19.5) / 9)), e = Math.hypot(q - lerp(-4.5, 3.2, t), (y - 50.1 - 0.35 * t) * 1.45); if (u > -20 && u < -10) a = Math.max(a, 0.75 + 0.5 * t - e); }
+  return Math.min(a, (y - caveFloor(u, q, x, z)) * 0.95);
+}
+const SLITS = [[[2.6, -1, 1.75], [3.7, 6, 1.4], [5.4, 11.8, 0.4]], [[-4.2, -1, 2.5], [-3.2, 6.5, 1.9], [-1.4, 12.4, 0.95], [-0.2, 14.4, 0.25]]];
+export const twinUV = (x, z) => { const dx = x - TWIN.c[0], dz = z - TWIN.c[2]; return [dx * TWIN.u[0] + dz * TWIN.u[1], dx * TWIN.n[0] + dz * TWIN.n[1]]; };
+export function twinCave(x, y, z) {
+  const [a, q] = twinUV(x, z); if (a < -15 || a > 15 || q < -8 || q > 24 || y < CAFE_Y - 1 || y > 55) return -9;
+  const h = y - CAFE_Y; let d = -9;
+  for (const S of SLITS) for (let i = 0; i < S.length - 1; i++) {
+    const p = S[i], r = S[i + 1], ex = r[0] - p[0], ey = r[1] - p[1], t = Math.min(1, Math.max(0, ((a - p[0]) * ex + (h - p[1]) * ey) / (ex * ex + ey * ey))), w = lerp(p[2], r[2], t);
+    d = Math.max(d, w - Math.hypot(a - p[0] - t * ex, h - p[1] - t * ey));
+  }
+  d = Math.min(d + 0.05 * Math.max(0, q), 11 - q, q + 8);
+  d = Math.max(d, (1 - Math.hypot((a + 0.5) / 10.5, (h - 2) / 7.8, (q - 11.5) / 7.6)) * 7, (1 - Math.hypot((a - 9.5) / 4.2, (h - 1.2) / 3.4, (q - 13) / 4)) * 3.4);
+  // the pillar between the slits goes back a few metres
+  const c1 = worley(x / 1.5, y / 1.6, z / 1.5, 8); d += (0.5 - c1.id) * 0.6 * smooth(0.2, 2, h) + 0.4 * fbm3(x * 0.5, y * 0.4, z * 0.5, 3) + 0.3 * Math.abs(vn3(a * 1.2, y * 0.15, q * 0.8));
+  return Math.min(d, (h + 0.35) * 0.95);   // the cement floor lies a hand and more above the rock
+}
+
+// ---- fallen blocks at the lip and on the apron: [x, z, y of the middle, half sizes, turn, tilt]
+// the two big mounds of tufa the waterfall runs over are part of the rock; the loose blocks are boulders.js
+export const BLOCKS = [[-48.6, -14.6, 27.4, 4.6, 3.7, 2.7, 0.12, 0.05], [-41.6, -12.8, 26.2, 2.6, 2.2, 1.8, 0.7, -0.1]];
+export const BOULDERS = [[25.4, -44.5, 46.62, 0.8, 0.55, 0.68, 2.5, 0.03], [24.6, -46.5, 46.85, 0.62, 0.36, 0.46, 2.42, 0.1], [24.4, -42.7, 45.75, 0.6, 0.42, 0.5, 1.3, 0.12], [18.6, -36.7, 46.05, 1.3, 0.55, 0.85, 0.9, 0.05], [16.9, -34.6, 46.2, 1.1, 0.75, 0.75, 1.7, 0.2], [60, -26.6, 36.6, 1.2, 0.8, 1.0, 0.4, 0.1]];
+function blocks(x, y, z) {
+  let m = -9;
+  for (let i = 0; i < BLOCKS.length; i++) {
+    const b = BLOCKS[i], dx = x - b[0], dy = y - b[2], dz = z - b[1]; if (dx * dx + dy * dy + dz * dz > (b[3] + 1.4) * (b[3] + 1.4) + b[4] * b[4] + b[5] * b[5]) continue;
+    const c = Math.cos(b[6]), s = Math.sin(b[6]), lx = dx * c - dz * s, lz = dx * s + dz * c, ly = dy - lx * b[7], w = 0.12 * vn3(x * 1.4 + i * 7, y * 1.4, z * 1.4) + 0.07 * vn3(x * 3.1, y * 3.1 + i, z * 3.1);
+    const R = 0.12, qx = Math.abs(lx + ly * 0.22) - b[3] + R, qy = Math.abs(ly + lz * 0.12) - b[4] + R, qz = Math.abs(lz - ly * 0.16) - b[5] + R, cut = (Math.abs(lx) / b[3] + Math.abs(ly) / b[4] + Math.abs(lz) / b[5] - 2.35) * 0.45;
+    m = Math.max(m, -Math.max(Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(0, Math.max(qx, qy, qz)) - R, cut) + w);
+  }
+  // under the ledge the water falls from: a deep hollow, open to the south
+  if (m > -3) { const dx = (x + 48.4) / 3.5, dy = (y - 27.3) / 2.9, dz = (z + 11.6) / 3.4; m = Math.min(m, (Math.sqrt(dx * dx + dy * dy + dz * dz) - 1) * 2.8 + 0.5 * vn3(x * 0.9, y * 0.35, z * 0.9)); }
+  return m;
+}
+
+// ---- the rock's own relief (added to the density near the surface)
+// one course of the broken beds: which block a point is in (id, id2), how high in its bed (f, 0 at the bottom), how far from a joint (metres)
+const bk = { id: 0, id2: 0, f: 0, j: 0 };
+function blocksOf(b, s1, s2, T, L, salt) {
+  let t = b / T; t += 0.28 * Math.sin(t * 2.1 + salt); const i = Math.floor(t), u = s1 / L + 7 * h01(i, salt, 1), v = s2 / (L * 0.7) + 7 * h01(i, salt, 2), a = Math.floor(u), c = Math.floor(v), fu = u - a, fv = v - c;
+  bk.f = t - i; bk.id = h01(i * 7 + salt, a, c); bk.id2 = h01(i, a + salt, c + 90); bk.j = Math.min(fu, 1 - fu, 0.7 * fv, 0.7 * (1 - fv)) * L; return bk;
+}
+function relief(c, x, y, z) {
+  const w = 0.6 * vn3(x * 0.13, y * 0.13, z * 0.13) + 0.16 * vn3(x * 0.6, y * 0.6, z * 0.6), b = -0.242 * x + 0.94 * y + 0.242 * z + w, w2 = 0.5 * vn3(x * 0.31, y * 0.31, z * 0.31 + 9), s1 = 0.707 * (x + z) + w2, s2 = 0.707 * (x - z) * 0.94 + y * 0.34 - w2;   // in the beds: across, along strike, down the dip
+  const big = fbm3(x * 0.085, y * 0.1, z * 0.085, 2), patch = smooth(-0.35, 0.3, vn3(x * 0.06, y * 0.09 + 7, z * 0.06)), kr = lerp(0.09, 0.45 + 0.55 * patch, smooth(0.32, 1, c.rough)) * (1 - 0.6 * Math.min(1, c.tufa)) * (1 - 0.65 * smooth(-20, -45, x) * smooth(50, 64, z));
+  let r = big * lerp(0.22, 2.1, c.rough);
+  // beds broken into blocks: each juts out or stands back, is undercut at its foot (the dark line under every ledge), worn at its top; some joints gape
+  blocksOf(b, s1, s2, 1.75, 4.4, 3); r += kr * ((bk.id - 0.5) * 1.75 - 0.75 * smooth(0.3, 0.02, bk.f) * (bk.id2 > 0.3 ? 1 : 0.3) - 0.3 * smooth(0.78, 1, bk.f) - (bk.id2 > 0.45 ? 0.55 : 0.12) * smooth(0.24, 0.02, bk.j));
+  blocksOf(b, s1, s2, 0.62, 1.55, 11); r += lerp(0.5, 1, kr) * lerp(0.22, 1, smooth(0.32, 1, c.rough)) * ((bk.id - 0.5) * 0.55 - 0.24 * smooth(0.3, 0, bk.f) - 0.1 * smooth(0.75, 1, bk.f) - (bk.id2 > 0.5 ? 0.16 : 0) * smooth(0.12, 0, bk.j));
+  const fine = smooth(30, 16, Math.hypot(x - 30, z + 48)); if (fine > 0) { blocksOf(b, s1, s2, 0.2, 0.7, 23); r += fine * ((bk.id - 0.5) * 0.15 - 0.06 * smooth(0.35, 0, bk.f)); }
+  // solution pits
+  if (c.rough > 0.5) { const q = worley(x / 1.9, y / 1.9, z / 1.9, 77), pr = Math.hypot(q.dx, q.dy, q.dz); if (q.id > 0.66) r -= 0.5 * c.rough * smooth(0.3, 0.12, pr) * (0.3 + q.id2); }
+  r += 0.12 * fbm3(x * 1.7, y * 2.2, z * 1.7, 2);
+  if (c.tufa > 0.01) {   // curtains and flutes of drip stone down the foot of the cliffs
+    const a = x * 0.92 - z * 0.39, sag = a + 0.5 * vn3(a * 0.4, y * 0.16, 3), f1 = 1 - Math.abs(vn3(sag * 0.95, y * 0.07, 1.5)) * 1.9, f2 = 1 - Math.abs(vn3(sag * 2.6, y * 0.12, 9.5)) * 1.9, B = vn3(sag * 0.24, y * 0.09, 21);
+    r += c.tufa * (B * 1.25 + f1 * 0.7 + f2 * 0.24 - 0.35);
+  }
+  return r;
+}
+function named(x, y, z) { let m = -9; for (const h of HOLES) { const dx = (x - h[0]) / h[3], dy = (y - h[1]) / h[4], dz = (z - h[2]) / h[3], q = dx * dx + dy * dy + dz * dz; if (q < 4) m = Math.max(m, (1 - Math.sqrt(q)) * h[4]); } return m > -8 ? m + 0.3 * vn3(x * 0.8, y * 0.8, z * 0.8) : m; }
+
+export function density(c, x, y, z) {
+  let d = (c.H - y) * c.k;
+  if (d > 6.5) d = 6.5; else if (d < -4.5) { return Math.max(d, blocks(x, y, z)); } else if (c.rock > 0.001) {
+    d += c.rock * relief(c, x, y, z);
+    if (d > 0 && y > c.H + 0.25 && c.k > 0.45) d = Math.min(d, (c.H - y + 0.75) * c.k + c.rock * relief(c, x, y - 0.75, z) + 0.12);   // nothing stands on thin air above an open slope
+    // the thick brow that hangs over the big mouth, higher to the east
+    if (y > 54 && y < 72 && x > 2 && x < 48 && z < -20 && z > -66) { const [u, q] = mouthUV(x, z), e = (y - 62.6 - 0.2 * u - 1.2 * vn3(u * 0.25, 3, 1)) / 2.7; if (q < 5) d += 2.3 * Math.exp(-e * e) * smooth(-19, -11, u) * smooth(20, 11, u) * smooth(5, 1, q); }
+  }
+  if (c.rock < 1) d += (1 - c.rock) * 0.05 * vn3(x * 0.4, 2, z * 0.4);
+  const a = Math.max(bigCave(x, y, z), twinCave(x, y, z), named(x, y, z)); if (a > -8) d = Math.min(d, -a);
+  if (x > 3 && x < 19 && z > -43 && z < -24 && y > 46 && y < 60) { const e = (x - CRACK.p[0]) * CRACK.n[0] + (y - CRACK.p[1]) * CRACK.n[1] + (z - CRACK.p[2]) * CRACK.n[2] + 0.16 * vn3(x * 0.9, y * 0.9, z * 0.9); d -= 1.5 * smooth(59.5, 57, y) * Math.exp(-(e * e) / 0.045); }   // the long crack up the west jamb
+  return Math.max(d, blocks(x, y, z));
+}
+
+// ---- for the page: the ground under a walker, memoised on a grid and read between its points
+const G = 0.25, memo = new Map(), col = { ...C };
+const inBig = (x, z) => { const [u, q] = mouthUV(x, z); return q > -4 && bigCave(x, caveFloor(u, q, x, z) + 1.2, z) > 0 ? caveFloor(u, q, x, z) : null; };
+const inTwin = (x, z) => (twinCave(x, CAFE_Y + 1.2, z) > 0 ? CAFE_Y : null);
+export const caveAt = (x, z) => inBig(x, z) ?? inTwin(x, z);
+function groundRaw(x, z) {
+  const cv = caveAt(x, z); column(x, z, col);
+  let y = cv !== null ? cv + 1 : col.H + (col.rock > 0 ? 2.4 / Math.max(0.35, col.k) : 0.4), st = 0.3; const stop = col.H - 9;
+  if (cv === null && col.rock <= 0) { let nb = false; for (const b of BLOCKS) if (Math.hypot(x - b[0], z - b[1]) < b[3] + b[5]) { nb = true; y = Math.max(y, b[2] + b[4] + 1.5); } if (!nb) return col.H; }
+  let p = density(col, x, y, z); if (p > 0) while (p > 0 && y < stop + 24) { y += 0.6; p = density(col, x, y, z); }
+  for (;;) { const n = density(col, x, y - st, z); if (n > 0) { return y - st * (p / (p - n)); } p = n; y -= st; st = Math.min(0.9, Math.max(0.15, -n * 0.6)); if (y < stop) return y; }
+}
+function node(i, j) { const k = i * 65536 + j; let v = memo.get(k); if (v === undefined) { if (memo.size > 400000) memo.clear(); v = groundRaw(i * G, j * G); memo.set(k, v); } return v; }
+export function groundY(x, z) { const u = x / G, v = z / G, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return lerp(lerp(node(i, j), node(i + 1, j), a), lerp(node(i, j + 1), node(i + 1, j + 1), a), b); }
+// rock in the way of a body standing at height h
+export function rockAt(x, z, h) { for (const b of BOULDERS) if (Math.hypot(x - b[0], z - b[1]) < (b[3] + b[5]) * 0.5) return true; column(x, z, col); return density(col, x, h + 0.95, z) > 0 || density(col, x, h + 1.6, z) > 0; }

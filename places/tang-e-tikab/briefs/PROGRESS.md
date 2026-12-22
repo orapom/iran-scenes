@@ -1,0 +1,59 @@
+21:45 read the brief, guide, notes, research
+21:49 looked at all photos; solved 6 cameras together with the satellite points (scipy, DEM ridge as horizon): opening eye (32.6, 48.6, -52.8), heading 180.8, pitch -4.6; residuals mostly 0-5 px, ridge of photo 5 +-20 px
+21:58 rock field, bake, first materials; first build
+22:17 all structures, plants, town, life, night written; first whole build
+22:25 ORCHESTRATOR (read this, act on it in your passes; seen in shots/cmp.jpg and day.jpg). The layout is right. Worst first:
+  1. South wall: thin parallel lines like wood grain or contour lines run over everything. The photo has none: it has broken, blocky ledges 0.5-3 m
+     thick, rough and pitted, pale grey on top, ochre and black only at the overhangs near the foot. Remove the lines, break the beds into blocks.
+  2. Near rock and the jamb look like smooth clay with drawn cracks. The photo: hard, gritty, finely pitted, small sharp steps, lichen specks, dirt in hollows.
+     The jamb is dark, craggy, with a big vertical crack, not a smooth flat face.
+  3. The two cave slits are too bright and too wide: nearly black in the photo, taller than wide, a flowing pillar between.
+  4. Trees hang without trunks and look like mops. Pepper trees need a visible dark leaning trunk, open branching, light feathery grey-green crowns. The
+     grove towards the mast must be dense and continuous: it hides the ground in the photo.
+  5. Greens are too saturated, cabins too orange (photo: dull brown logs, mossy pale roof, brown-red tin roof), grass tufts 2x too big and too yellow.
+  6. The round-leaved plant in front reads as a pond plant: use low rosettes and small ragged herbs in the cracks.
+  7. The two fallen blocks at the right front are the photo's landmark: real angular blocks of 2 m and 1.5 m. The dark pit in the middle is not in the photo.
+  8. The far ridge shows a green rim: it must be all blue-grey haze.
+22:26 whole scene runs: GPU 7.2 ms, start 1.1-1.4 s on a busy machine (load 12)
+22:36 pass 1 (shape): bake light rays moved off the wall (black smears gone), foot of the cliffs closed, blocks as their own meshes, sitemap (check clean), forecourt
+22:47 pass 2 (parts): slot floor, walk edges, windows, paving; bake 34 s, 331 k triangles, 1.8 MB before base64
+23:05 walk lowered under the bridge (deck a floor of its own), wide steps to the coffee house, gravel path; ways checked with the scene's own ground
+23:24 pass 3 (texture) and pass 4 (light and life): rock textures (grain, beds), ochre by the caves, wet tufa, streaks, grass near the walker, tunnel light, night lamps
+23:24 shape table (scene points through the solved cameras) written to NOTES.md "Scene against the photos": 17 items, 4-19 px at 14 mm, 6-9 px mast at 48 mm; worst: bridge 92 px (5 m along)
+23:24 ten worst differences seen beside tange-tikab-of-kazerun-1.jpg (and -3, -6, tikab-cave-of-kazerun-2), and what was done:
+  1. black smears on the south wall: light rays of the bake started inside the wall; fixed
+  2. south wall smooth and lumpy: beds, blocks and joints deeper, bed texture along the dip; fixed, joints still softer than in the photo
+  3. twin cave too wide and too far east: narrowed, moved 2.5 m west; fixed
+  4. white gaps at the cliff foot and in the slot: fixed
+  5. fallen blocks were mounds: now separate flat-faced blocks; fixed
+  6. slab in front bare: carpets of herbs and fewer, smaller tufts; fixed, its fissures still too even
+  7. trees like umbrellas: more limbs, shorter sprays, soft edges; better, still too even close by
+  8. cliff foot by the caves too pale: ochre and streaks; fixed, the photo is darker still
+  9. grove too thin by the walk: more and bigger trees; better, the photo is denser
+  10. walk too high under the bridge: lowered 2 m after the 48 mm photo; fixed
+23:24 shared code, for the coordinator: bird library lacks rock nuthatch, red-tailed wheatear, laughing dove; tools/work/shot.mjs prints start-up times that depend on the machine's load (1.0 s to 4.5 s for the same build here)
+23:39 walked with real keys: gate → tunnel (in two legs; one run stalled at (-111, 70) while the machine's load was 50) → pool → bridge → paved way → plaza → metal stair → big cave; paved way → wide steps → twin cave; the walk under the bridge
+23:39 last measures (load 27-67): day 5.7-6.4 ms GPU, night 7.2 ms (over the 6 ms goal), start 1.0-1.5 s, 2.4 s and more under load; console clean; check-places clean; site map check clean
+23:39 Codex: unavailable (not installed). No commit, no push. Server stopped.
+DONE (first version)
+00:06 FIXES ROUND started (briefs/2026-12-23-fixes.md): read review, brief, code, photo 1 beside day.jpg
+00:06-00:41 part A: the four blockers; the rock's relief and both rock textures written anew, seven bakes, each set beside tange-tikab-of-kazerun-1.jpg at full size; far ridges,
+  coffee-house floor, dark-rock glitter, drip stones, lamps in view only, people's light, the court's lamp
+00:42 first copy to ../partA/ (before the last checks)
+00:47-01:38 part B: waterfall, cave from below, trees and grove, cameras and hood, statues, cabins, town, the tunnel's edge. Parts A and B were worked on together from 00:44,
+  because the rock is baked once for both; the copy in ../partA/ was therefore renewed at the end and holds part B as well
+CAMERAS: the 48 mm photo solved again: it stands on our stair at (52, -33); the slope and the stair stay. The west hall's mouth raised to about 59 m, so photo -3 looks out as it should.
+RAY TEST (last bake, 01:30; the scene's own meshes):
+  - straight down every 1 m over the whole bounds: 38 402 points, 0 without a surface (the first version: 216 of 39 026)
+  - caves every 0.5 m, 7 427 points with a hollow: a floor at all but 4. Those 4 lie at the foot of a wall, (-32,-96) (-31,-106) (-28,-103.5) (15.5,-64), where the mesh is rock and the
+    formula still says air. 23 more points at the walls are solid in the mesh too.
+  - roof: 1 149 points have none; they are the lip under the open sky (1 048) and the strip where the hood ends (101; the hill's plain height, before the hood is cut, stands higher there)
+  - 240 rays in all directions from each of 15 points inside both caves (bake of 01:01): open sky only in the directions of the mouths; one ray met a back face, 90 m off outside the mouth
+WALKED with real keys (01:22): gate to pool in one run (124 m, no stop at (-111, 70) any more), plaza to twin cave, metal stair to big cave (59 m), lip to west hall. By the
+  walking grid only: the narrow slot from end to end. After that only the land sheet at the foot of the walls, lamps, tree detail and draw order changed.
+CHECKS: day and night, desktop and phone, no console errors; site map check clean; check-places 0 failures, 0 warnings
+GPU (least; load 31-64): opening day 6.3-6.4, night 7.6-7.7, tunnel 6.8 ms. NOT REACHED for certain: night under 6-7 ms. Frames with the scene hidden read 5-8 ms at the middle,
+  so a quiet machine must decide.
+Codex: unavailable (not installed). No commit, no push. Server on 8402 stopped.
+PART A READY
+DONE

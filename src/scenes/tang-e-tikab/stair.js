@@ -1,0 +1,31 @@
+// The metal stair from the plaza to the big cave, set up in 2017: painted white by the time of the photos, open treads, tube
+// rails, on posts standing on the rock (tikab-cave-of-kazerun-2.jpg, nc-big-cave-people-stair.jpg).
+import { Group } from 'three';
+import { Kit, plain, along, lengthOf, groundY } from './kit.js';
+import { STAIR, STAIR_W } from './site.js';
+
+export const meta = {
+  id: 'tang-e-tikab/stair', name: { fa: 'پلکان فلزی غار', en: 'Metal stair to the cave' }, kind: 'building-part', place: 'tang-e-tikab', made: 'code',
+  size: { w: 27, d: 25, h: 14 }, sources: ['places/tang-e-tikab/NOTES.md#plan', 'places/tang-e-tikab/NOTES.md#built-things'], budget: { tris: 14000 },
+};
+const L = lengthOf(STAIR), LAND = 1.5;
+// each flight climbs between two short landings
+export function stairY(s) { let a = 0; for (let i = 1; i < STAIR.length; i++) { const l = Math.hypot(STAIR[i][0] - STAIR[i - 1][0], STAIR[i][1] - STAIR[i - 1][1]); if (s <= a + l || i === STAIR.length - 1) { const t = Math.min(1, Math.max(0, (s - a - LAND / 2) / (l - LAND))), h = STAIR[i][2] - STAIR[i - 1][2], n = Math.round(h / 0.19); return STAIR[i - 1][2] + h * Math.min(1, Math.ceil(t * n) / n); } a += l; } }
+export function build(ctx) {
+  const k = new Kit(), rail = '#dcd9cf', dir = (s) => along(STAIR, Math.min(L - 0.001, Math.max(0.001, s)));
+  let last = -1, y0 = 0;
+  for (let s = 0; s <= L; s += 0.02) { // treads: one plate for each height
+    const y = stairY(s); if (Math.abs(y - y0) < 1e-4 && s + 0.02 <= L) continue; if (last >= 0) { const m = (last + s) / 2, q = dir(m), len = s - last; k.of(0).color('#3f5a4c'); if (len < 0.8) k.box(q[0], y0 - 0.02, q[1], STAIR_W, 0.04, len + 0.05, Math.atan2(q[3], q[4])); else for (let c = 0; c < 4; c++) { const p = dir(last + len * (c + 0.5) / 4); k.box(p[0], y0 - 0.02, p[1], STAIR_W, 0.04, len / 4 + 0.35, Math.atan2(p[3], p[4])); } }
+    last = s; y0 = y;
+  }
+  const sm = (s) => { let y = 0; for (const d of [-0.5, -0.25, 0, 0.25, 0.5]) y += stairY(Math.min(L, Math.max(0, s + d))); return y / 5; };
+  const n = Math.round(L / 1.45), at = (s, d) => { const q = dir(s); return [q[0] - q[4] * d, q[1] + q[3] * d]; };
+  for (const e of [-1, 1]) {
+    const d = e * STAIR_W / 2; k.color(rail); const pts = Array.from({ length: n + 1 }, (_, i) => [L * i / n, sm(L * i / n)]);
+    for (const [h, r] of [[1.02, 0.03], [0.68, 0.018], [0.38, 0.018]]) k.tube(pts.map(([s, y]) => { const p = at(s, d); return [p[0], y + h, p[1], r]; }), 6);
+    k.tube(pts.map(([s, y]) => { const p = at(s, d); return [p[0], y - 0.1, p[1], 0.075]; }), 6);
+    for (const [s, y] of pts) { const p = at(s, d); k.tube([[p[0], y - 0.1, p[1], 0.026], [p[0], y + 1.02, p[1], 0.026]], 6); }
+    for (let i = 1; i < n; i += 3) { const p = at(L * i / n, d), y = sm(L * i / n), g = groundY(p[0], p[1]); if (y - g > 0.25) k.tube([[p[0], g - 0.4, p[1], 0.07], [p[0], y - 0.1, p[1], 0.07]], 6); }
+  }
+  const g = new Group(); g.add(k.mesh(plain(ctx), 'stair')); return g;
+}

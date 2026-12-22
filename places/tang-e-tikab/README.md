@@ -1,0 +1,97 @@
+# «تنگ تیکاب» — Tang-e Tikab
+
+- **Persian / English:** «تنگ تیکاب» / Tang-e Tikab; the park in it is «پارک کوهستانی طالقانی» / Taleghani Park
+- **Province / country:** Fars, Kazerun
+- **Scene:** `src/scenes/tang-e-tikab.js`, parts in `src/scenes/tang-e-tikab/`
+- **Live:** https://orapom.github.io/iran-scenes/tang-e-tikab/ (once published)
+- **State:** first version, corrected after an outside review (23 December 2026)
+
+## What it is
+A short limestone gorge in the mountain above Kazerun, with a park of 1997 at its mouth: a grove, a round pool, a pumped
+waterfall, a stepped walk, and two great caves facing each other across a paved plaza. The big one (Tikab cave, national
+list no. 9827, registered in 2003 with the shelters round it) was lived in, by local accounts, in the late Old Stone Age and
+the Neolithic; the twin-mouthed one opposite has been used as a coffee house.
+
+درهٔ کوتاه و سنگی تنگ تیکاب در کوه بالای شهر کازرون است و پارک طالقانی (گشایش ۱۳۷۶) در دهانهٔ آن جا دارد: باغ درختان، حوض گرد،
+آبشار ساختگی، راه پلکانی و دو غار بزرگ روبه‌روی هم. غار تیکاب با پناهگاه‌های پیرامونش به شمارهٔ ۹۸۲۷ در فهرست آثار ملی ثبت شده
+است و به گفتهٔ منابع محلی در پایان پارینه‌سنگی و در نوسنگی جای زندگی بوده؛ غار دودهانهٔ روبه‌رو قهوه‌خانه بوده است.
+
+## The viewpoint and why
+We stand at the lip of the big cave at eye height, as in `tange-tikab-of-kazerun-1.jpg` (22 March 2024): the worn slab with its
+fallen blocks in front, the plaza, the two log cabins under the twin cave, the long south wall slanting down to the plain, the
+turquoise mast, the town and the blue ridge 11 km off, the cave's west jamb on the right. The photo is 102° wide; ours is 56° high
+(80° wide on a 16:10 screen), turned 8° further right to keep the jamb. A phone looks 17° further left, so the twin cave and the
+plaza stay in. The camera comes from six photos solved together (NOTES.md, "Photos solved").
+
+## How it is built
+All parts are in `src/scenes/tang-e-tikab/`, listed in `parts.js` in the order they are built.
+
+| Part | File(s) | How |
+|---|---|---|
+| plan in numbers, heights | `site.js` | metres east and south of 29.6353 N, 51.6770 E; y = m above sea level − 900 |
+| the solid gorge | `field.js`, `noise.js`, `holes.js`, `dem.js` | one density function: walls between break lines, beds, blocks, joints, pits, tufa, caves, single holes |
+| rock | `rock.js`, `rock-data.js`, made by `bake/bake-rock.mjs` | the field meshed ahead of time (surface nets, simplified, light and shelter baked), about 345 000 triangles in 16 m chunks; loose pieces are removed over all chunks together |
+| rock and other materials | `rock-material.js`, `rock-texture.js`, `stone-material.js`, `water-material.js`, `foliage.js`, `light.js`, `kit.js` | textures drawn by the graphics card or on a canvas at the start; no picture files |
+| fallen blocks, loose stones | `boulders.js`, `rocks.js` | the two landmark blocks each cut by their own planes |
+| valley floor and mountain; plain and ridges; town | `land.js`; `far.js`, `far-dem.js`; `town.js`, `town-data.js` | elevation tiles; OpenStreetMap streets, invented houses |
+| plaza, terraces, court; walls; forecourt | `plaza.js`; `walls.js`; `forecourt.js` | |
+| walk, bridge, metal stair, wide steps | `walk.js`, `bridge.js`, `stair.js`, `steps.js` | |
+| cabins, grill, discs, mast, lamps | `cabin.js`, `cabin-green.js`, `cabin-red.js`, `oven.js`, `discs.js`, `mast.js`, `lamps.js` | |
+| pool, basin, channel; waterfall; geese pool | `pool.js`; `fall-water.js`; `cave-pool.js` | |
+| statues | `statues.js` | wild goat, two wild sheep, deer, pelicans, flamingos, cranes, crocodile |
+| gate, tunnel of lights, kiosk | `gate.js`, `light-tunnel.js`, `kiosk.js` | |
+| coffee house in the twin cave | `twin-cave.js` | |
+| trees and shrubs | `tree-*.js`, `shrub-almond.js`, `tree-kit.js`, `plant-parts.js`, `grove.js` | eight kinds, three levels of detail |
+| grass and herbs of the ledges | `herbs.js`, `grass.js` | places baked with the rock; the apron, the hollows by the lip and the waterfall's ledges set in the page |
+| people and birds | `life.js` | shared libraries |
+| lamps' light | `night.js` | sixteen lamps lit in the shaders, only those whose light can reach something in view; the blue beam over the court |
+| site map | `sitemap.js` | |
+
+`grove.js`, `life.js` and `night.js` carry no `meta`: they only place other parts (trees, people and birds, lamps).
+
+To rebuild the rock after changing `site.js`, `field.js` or `noise.js`: `node bake/holes.mjs`, then
+`MESHOPT=<folder with node_modules/meshoptimizer> node bake/bake-rock.mjs` (one to two minutes). `bake/make-dem.py` and
+`bake/make-town.mjs` make the elevation and town modules.
+
+## Day and night
+Season: late March after rain, 2024 or later (the animal statues date from 2022). By day a broken grey-white sky. By night the lamps of
+the night photos: a warm wash on the waterfall's cliff, white from the high mast, red and yellow lanterns by the cabins, blue,
+violet, red and yellow light in the coffee house, blue at the geese pool, one colour in the tunnel that changes slowly.
+
+## Eras
+`today` only.
+
+## Known gaps
+Seen in photos, but simplified or missing: the railings beside the walk, benches, bins, cars, the café chairs of 2025, flowers in the
+round planters, the small caves high in the north wall, writing on walls. The leaves are cards, too even close by.
+
+Inferred:
+- the big cave past about 25 m (its published depth is 96 m; no plan exists), and where the small window opens;
+- the back of the coffee-house hall;
+- the place of the geese pool;
+- the rock face of the narrow slot (seen only from above), and its end: we close it with a bend at x 214, where the real gorge goes on
+  ("Upstream valley" on the map);
+- the crocodile among the pool's statues: read from its shape in one photo;
+- the heights of the south rim, 10-30 m over the 30 m elevation samples, taken from two photos.
+
+Guessed: the kinds of the weeping tree (probably pepper tree), the grey-leaved and the yellow tree; the shape of the houses in the town.
+Not built yet, grey on the map: the upstream valley, the ruined enclosure on the hill (probably Qal'eh Dokhtar), Salman Park.
+Left out: the brown roof at (33, 3) that only the satellite picture shows.
+
+## Frame time
+Measured 23 Dec 2026 headless on an Apple laptop shared with many other builds (load average 31-64), 2560×1600, the graphics card's own
+time, least of 110 frames in turn with frames in which the whole scene was hidden: opening view 6.3-6.4 ms by day, 7.6-7.7 ms by night, tunnel of
+lights 6.8 ms (8.0 in the first version). The hidden frames themselves read 2 ms at best and 5-8 ms at the middle, so other programs' work is in
+these numbers; the 6 ms goal is **not shown to be met**, by night it probably is not. To be measured again on a quiet machine. Dearest: the
+grove (1.3-2.3 ms) and the rock's surface (1-2 ms). The page starts in 1.3-2.5 s here, more under heavy load. The rock is a 2.5 MB script,
+about 1.7 MB packed.
+
+## History of the place
+- Used in the late Old Stone Age and the Neolithic by local accounts; no excavation report was found (research.md, "Archaeology").
+- Travellers of 1802-1890 describe Kazerun and its springs, but none of those read names this gorge (research.md, section 1).
+- 1376 (1997): the park, by the plaque on its gate. 2003: the cave is registered. 2017: the metal stair. 2022: the statues.
+
+## Files here
+- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs tang-e-tikab`).
+- `NOTES.md`: measured facts with their sources. `research.md`: written sources in full.
+- `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

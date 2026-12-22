@@ -1,0 +1,39 @@
+// The gorge's rock: both walls, the apron, the big cave, the twin cave, the slot and the fallen blocks in one solid,
+// meshed ahead of time from field.js (bake/bake-rock.mjs) and unpacked here, chunk by chunk.
+import { Group, Mesh, BufferGeometry, BufferAttribute, InterleavedBuffer, InterleavedBufferAttribute, Sphere, Vector3 } from 'three';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { DATA, TABLE, PLANTS, Q, OFF, CHUNK } from './rock-data.js';
+import { build as rockMaterial } from './rock-material.js';
+
+export const meta = {
+  id: 'tang-e-tikab/rock', name: { fa: 'سنگ تنگ', en: 'The gorge rock' }, kind: 'terrain', place: 'tang-e-tikab', made: 'code',
+  size: { w: 370.6, d: 226.7, h: 132.4 }, sources: ['places/tang-e-tikab/NOTES.md#plan', 'places/tang-e-tikab/NOTES.md#photos-solved', 'places/tang-e-tikab/NOTES.md#rock'],
+  budget: { tris: 420000 },
+};
+await MeshoptDecoder.ready;
+const bytes = (b64) => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(b64); const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < a.length; i++) a[i] = s.charCodeAt(i); return a; };
+
+export function build(ctx) {
+  const g = new Group(), mat = rockMaterial(ctx), D = bytes(DATA); let o = 0;
+  for (const [x, z, nv, ni, bv, bi] of TABLE) {
+    const V = new Uint8Array(nv * 12), I = new Uint8Array(ni * 4);
+    MeshoptDecoder.decodeVertexBuffer(V, nv, 12, D.subarray(o, o + bv)); o += bv; MeshoptDecoder.decodeIndexBuffer(I, ni, 4, D.subarray(o, o + bi)); o += bi;
+    const s = new Int16Array(V.buffer), P = new Float32Array(nv * 3), geo = new BufferGeometry(); let lo = 1e9, hi = -1e9;
+    for (let i = 0; i < nv; i++) { P[i * 3] = (s[i * 6] + 32768) / Q + OFF[0] - x - CHUNK / 2; const y = P[i * 3 + 1] = (s[i * 6 + 1] + 32768) / Q + OFF[1]; P[i * 3 + 2] = (s[i * 6 + 2] + 32768) / Q + OFF[2] - z - CHUNK / 2; if (y < lo) lo = y; if (y > hi) hi = y; }
+    const ib8 = new InterleavedBuffer(V, 12), is8 = new InterleavedBuffer(new Int8Array(V.buffer), 12);
+    geo.setAttribute('position', new BufferAttribute(P, 3)); geo.setAttribute('normal', new InterleavedBufferAttribute(is8, 3, 8, true));
+    geo.setAttribute('aSky', new InterleavedBufferAttribute(ib8, 2, 6, true)); geo.setAttribute('aUp', new InterleavedBufferAttribute(ib8, 1, 11, true));
+    geo.setIndex(new BufferAttribute(nv < 65536 ? Uint16Array.from(new Uint32Array(I.buffer)) : new Uint32Array(I.buffer), 1));
+    geo.boundingSphere = new Sphere(new Vector3(0, (lo + hi) / 2, 0), Math.hypot(CHUNK * 0.75, (hi - lo) / 2));
+    const m = new Mesh(geo, mat); m.position.set(x + CHUNK / 2, 0, z + CHUNK / 2);   // at its middle, so near ones are drawn first
+    m.castShadow = m.receiveShadow = true; m.userData.chunk = [x, z]; g.add(m);
+  }
+  return g;
+}
+
+// the wild plants' places on it: [x, y, z, kind 0 grass 1 herb 2 cushion, chance 0..1]
+export function plantPlaces() {
+  const B = bytes(PLANTS), v = new DataView(B.buffer), out = [];
+  for (let i = 0; i < B.length; i += 8) out.push([(v.getInt16(i, true) + 32768) / Q + OFF[0], (v.getInt16(i + 2, true) + 32768) / Q + OFF[1], (v.getInt16(i + 4, true) + 32768) / Q + OFF[2], B[i + 6], B[i + 7] / 255]);
+  return out;
+}
