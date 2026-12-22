@@ -12,3 +12,11 @@ different reviewers and mostly for whole scenes: read them as a hint only.
 | 23 Dec 2026 | Commons' original file, the wall laid flat with a homography | Shrine of Sayyid Ala al-Din Husayn | 33 names and a whole band of text read; tile fields measured | inscriptions, tiles, reliefs |
 | 23 Dec 2026 | A 360-degree picture's equirectangular preview as a survey | the same shrine's tomb chamber | the room's plan corrected from one picture and one known height | rooms without a plan |
 | 22 Dec 2026 | Statue sculpted in Blender by script, exported as a mesh | Tomb of Ferdowsi | a likeness that code shapes had not reached | figures, reliefs, organic shapes |
+
+## Number the real place first, then build (23 Dec 2026, from the Alaeddin Hossein shrine)
+Five passes missed whole courts because the list of parts came from articles and photos, and photos show the front.
+- Before building (and once now for scenes under way): number every court, building, street and open ground inside the place and about 100 m
+  round it on the satellite picture and OSM; one row each in the parts list and on the map, "unknown" allowed. It takes a few minutes.
+- Show the numbered picture to the owner in the next report with one question: what is missing? Go on building meanwhile.
+- The first review of a scene reviews the list against the satellite picture, OSM and a wide search, not the frames; repeat it each pass.
+- Give a missing part its own row in SCORES.csv with 0 / 0, so that the scores show the gap instead of hiding it.
