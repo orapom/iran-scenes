@@ -16,13 +16,23 @@ the photos, not measurements of the real place.
 | Yardang length | several kilometres | IUCN page above |
 | World Heritage | inscribed 17 July 2016, criteria (vii) (viii), ref. 1505; 2,278,012 ha, buffer 1,794,137 ha | https://en.wikipedia.org/wiki/Lut_Desert; IUCN page above |
 | Hottest surface | 70.7 °C land-surface temperature, 2005, MODIS on Aqua | https://en.wikipedia.org/wiki/Lut_Desert |
-| Near kalut heights in the scene | left 26 m, right 38 m; generated 10–34 m, up to ~50 m for the biggest 15% | estimated from photos; brief: "tens of metres high" |
-| Kalut plan in the scene | half-width 8–46 m, length 1.5–8.5 × width; tail ~18% of width | estimated from photos (castle heads, tapering tails) |
-| Row spacing in the scene | ~125 m across the wind, ±35 m | chosen to match photos of corridors; not measured |
-| Kalut axis in the scene | wind from the NNW, axis angles ±0.07 rad | general geology of the Lut yardangs; medium certainty (no source gives the direction) |
-| Apron height | 15–35% of the kalut's height | estimated from photos |
-| Benches per wall | 1–4 | estimated from photos |
-| Colours (picked by eye from the reference photos) | sand #cfa985, pale sand #dbb790, rock #bd8c68, pink rock #c4937a, ochre #c39457, dark rock #8f6448, clay #c9ae94, far mountains #857f8a | `src/scenes/lut-kaluts/land.js`; medium certainty |
-| Vegetation | almost none: an occasional tamarisk or saxaul; the scene has 5 tamarisk clumps 70–330 m away | brief of 15/16 Dec (`briefs/2026-12-16-task.md`) |
 | Sun / moon | NDC (−0.8, 0.76); sun #ffe9cf at 3.6, moon #a4b8e6 at 1.25 | scene choice, tuned by eye |
-| Eye height / fov | 1.7 m, pitch 4.2° up, fov 42°; phone pan 17° right | `src/scenes/lut-kaluts.js` |
+
+## The plan
+Frame: metres; (0, 0) = the viewpoint, 30.80661 N 57.77786 E (floor 325.5 m, SRTM); -z = bearing 157 deg. The map pin is
+the middle of the whole field, ~50 km away; geotagged photos show the visited kaluts at 30.787-30.810 N, 57.769-57.785 E.
+
+| Fact | Value | Source |
+|---|---|---|
+| Axis of the ridges | bearing 153-157 deg | satellite picture, SRTM hillshade |
+| Corridor at the viewpoint | 25-40 m of sand between the ramps, floor level within ~5 m for 700 m | satellite picture, SRTM |
+| Ground north of it | falls 22 m in 160 m | SRTM |
+| Traced ground | 2.8 x 4.3 km | `src/scenes/lut-kaluts/gen/plan.py` |
+| Ruined caravanserai (not built yet) | 30.8288 N 57.7820 E = scene (-1325, 2110) | photo geotags |
+
+## The castles
+112: 30 outlined by hand on the 0.5 m picture, 82 found from their shadows (grade C). Height = shadow length x 1.6, set
+against SRTM (great right castle ~28 m over its floor) and n32 (tower ~22 m, from the people beside it). Backs of the 82 are estimated (D).
+
+## Colours
+By eye from n03, n05, n28, n30, c21, w5: sand floor grey-brown, firm silt paler, walls tan with thin pale seams.

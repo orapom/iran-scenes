@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the true plan
+- **Changed:** the invented layout replaced by the real one round 30.80661 N 57.77786 E: 2.8 x 4.3 km traced from satellite
+  pictures on SRTM heights, 112 castles with overhanging bedded walls, silt ramps with ledges, grey-brown rippled floors,
+  salt, real land to 9 km and the real skyline. The opening view is still the low corridor view, now of a real corridor.
+  Walk and fly over the whole traced ground at true scale (no more shrunken distance). 50 new photos with URLs.
+- **Reviewed by:** Codex: unavailable (usage limit); own comparison with n28, n30, n32, c21, w5.
+- **Left:** site map; caravanserai inside and out; road surface, cars, stones; tamarisks (the old simple ones taken out);
+  frame cost, above all when flying; pass cut short by a usage limit, so the nine-part comparison was not done.
+
 ## 2026-12-22: the real sky in the desert's own look
 - **Changed:** `lut-kaluts` out of `OWN_SKY`: it gets the time bar and the real sun, moon and phase, keeping its own
   look through a new shared option `sky: { keep: true }` (`src/lib/sky.js`, `sky/atmosphere.js`, `sky/stars.js`):

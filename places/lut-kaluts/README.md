@@ -4,7 +4,7 @@
 - **Province / country:** Kerman («کرمان»), Iran
 - **Scene:** `src/scenes/lut-kaluts.js`, parts in `src/scenes/lut-kaluts/`
 - **Live:** https://orapom.github.io/iran-scenes/lut-kaluts/
-- **State:** built (one pass, 15 Dec 2026; the refine round briefed on 16 Dec has not been carried out)
+- **State:** built; on its true plan since 22 Dec 2026
 
 ## What it is
 The Kaluts are the giant wind-carved ridges (yardangs) in the west of the Lut desert (Dasht-e Lut), north-east of
@@ -17,27 +17,21 @@ between them. They are the best-known landform of the Lut Desert World Heritage 
 و لایه‌لایه، و دالان‌هایی هموار از ماسه و رس ترک‌خورده در میانشان. کلوت‌ها شناخته‌شده‌ترین پدیدهٔ اثر جهانی بیابان لوت (۲۰۱۶) هستند.
 
 ## The viewpoint and why
-The camera stands on the sand floor of a corridor between two rows of kaluts, eye height 1.7 m, looking down-wind
-(the kaluts' blunt heads face the camera), pitched up 4.2°, fov 42°. On the left a big castle-headed kalut in its own
-shadow; on the right a taller one lit by the low sun, with broken blocks in front of it; a lone stack down the
-corridor; more rows of kaluts running to a flat horizon under a faint hazy range. On narrow (portrait, aspect < 0.8)
-screens the view turns 17° right so the lit kalut fills the frame rather than empty floor.
-This is the classic low view most photos use (the brief asked for it). The low sun stands in frame, upper left
-(NDC −0.8, 0.76), for the long shadows seen in nearly every photo. Reference photos: `refs/c1.jpg`–`c28.jpg` (Commons
-sets "Shahdad Kalouts 2019", "Kaluts, Kerman Province", "Kalout, Dasht-e-Lut 2015") and `refs/web/w1.jpg`–`w6.jpg`
-(a geoheritage page and a travel site); their URLs were not recorded (see SOURCES.md).
+We stand on the sand floor of a real corridor between two rows of kaluts, 30.80661 N 57.77786 E, by the road from Shahdad,
+where most photos are taken; eye 1.7 m, looking SSE (157 deg) down the wind, fov 42. Phones turn 13 deg left, to the big castle.
 
 ## How it is built
-| Part | File(s) | How |
-|---|---|---|
-| scene, camera, sun/moon, light colours | `src/scenes/lut-kaluts.js` | Camera and phone pan; one shadow-casting directional light aimed from the sun's screen position (unprojected through a probe camera) so shadows agree with the drawn sun; 4096² PCF-soft shadow map over ±470 m, rendered only when aspect or fov changes; FogExp2; day/night light colours; flock area. |
-| kalut layout and heightfield | `src/scenes/lut-kaluts/kaluts.js` | Each kalut a signed-distance plan (blunt head, straight sides, tapering tail) with noise wobble, buttresses, alcoves and vertical flutes; stepped benches, crusted gullied tops, concave silt aprons; noise "scours" break long bodies into blocks. Ten hand-placed near kaluts, then rows across the wind every ~125 m (±35 m) to 7 km, keeping the corridor open. Beyond 380 m the world is miniaturised so far rows keep their angular size inside the far plane. |
-| land mesh and material | `src/scenes/lut-kaluts/land.js` | Polar grid, 780 segments over ±50°, dense rings (~1 m) from 60 to 450 m. `MeshStandardMaterial` patched in `onBeforeCompile`: colour and bump from world position (no UVs): layered tan/ochre/pink beds, streaks, crusted tops, aprons, rippled floor, cracked-clay plates, grit, faint tyre tracks, haze to the horizon. |
-| detail textures | `src/scenes/lut-kaluts/textures.js` | Canvas/data textures made at start-up: a tiling detail sheet with its normal map, and a cracked-clay sheet. |
-| shrubs | `src/scenes/lut-kaluts/shrubs.js` | Five far tamarisk clumps (instanced lumpy blobs). |
-| noise | `src/scenes/lut-kaluts/noise.js` | Seeded 2D simplex noise and fractal sums. |
+All files in `src/scenes/lut-kaluts/`.
 
-No sculpted meshes, imported models or images.
+| Part | File | How |
+|---|---|---|
+| true plan | `plan.js`, `plan-data.js` (made by `gen/plan.py`, `gen/ring.py`) | traced outlines + SRTM |
+| land | `ground.js`, `terrain.js` | heights; tiles by distance out to 9 km |
+| castles | `castle.js`, `castles.js` | 112 walls that can overhang, finer as you come near |
+| road line | `road-line.js` | the Shahdad - Nehbandan road's true line (bank only, no asphalt yet) |
+| material | `material.js`, `textures.js`, `noise.js` | silt beds, sand ripples, salt |
+| ranges | `ranges.js` | the real skyline out to 140 km |
+| visitors | `visitors.js` | shared people library |
 
 ## Day and night
 The real sky (`src/lib/sky.js`) with the time bar, in the scene's own look: the scene returns `sky: { keep: true,
@@ -54,27 +48,12 @@ Night lighting was not matched to night photos (the local photo set reaches twil
 `today` only.
 
 ## Known gaps
-From the pass-1 build log:
-- Walls smoother and more regular than the real ones; no overhangs or caves (one heightfield cannot make them); benches
-  fade at distance.
-- Tops a little too rounded.
-- Far mountains very faint, not matched to a real profile.
-- With the sun in frame the left kalut stays in its own shadow.
-- Shrubs are simple blobs.
-- Night costs ~2 ms more than day, not explained.
-
-From the outside review of 16 Dec (`reviews/2026-12-16-codex-codex.md`; not yet checked against the photos, not acted
-on): the desktop view reads as one broad canyon rather than parallel receding corridors; cliff faces look moulded,
-lacking deep clefts, undercuts and debris; the foreground is one even sheet of ripples; on the night phone frame the
-right bluff and its outcrops merge; the day phone view cuts the sequence of landforms short; daylight flattens the
-colour difference between warm walls and darker, cooler floors. Keep: the sun and moon fully in frame, the bare
-central sightline.
+No site map yet; the caravanserai, the road's asphalt, cars and loose stones are not built; ledge faces on the land show
+regular lines up close; the backs of the castles found from shadows are estimated; the frame is over the 6 ms budget.
 
 ## Frame time
-Measured in pass 1 (15 Dec 2026), headless, with the scene's own logging; machine and resolution not recorded:
-desktop day 7.2–8.1 ms, desktop night 9.9–10.3 ms, phone 5–6 ms (Damavand day measured 8.1–9.3 ms in the same setup).
-Start-up ~0.75 s of scene work (1.1–1.9 s headless page load). Not measured yet on the M3 Pro at 2560×1600.
-`?debug=1` prints the start-up breakdown and exposes `window.__lut`.
+22 Dec 2026, headless, 2560x1600, other workers running: day ~11 ms, night ~17 ms (heavier load), phone 5-6 ms; flying
+over the field 32 ms or more (measured under load, to be cut). Scene start-up 0.6-0.9 s.
 
 ## History of the place
 The Lut (Dasht-e Lut, "plain of emptiness") is a basin of about 51,800 km² in south-east Iran, one of the hottest

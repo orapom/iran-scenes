@@ -1,106 +1,95 @@
-// The Kaluts (کلوت‌ها) of the Lut desert near Shahdad, Kerman: wind-carved yardangs. We stand low on the sand floor
-// of a corridor between two rows of them, looking down-wind: on the left a big castle-headed kalut in its own shadow,
-// on the right a taller one lit by the low sun, both fluted and layered in tan, ochre and pinkish beds on ramps of
-// fallen silt; a lone stack in the corridor, and more rows of them running to a flat horizon under the hazy
-// mountains. By night the moon lights the same faces from the same side, under the Lut's dark, starry sky.
+// The Kaluts (کلوت‌ها) of the Lut desert by the Shahdad - Nehbandan road, Kerman: wind-carved yardangs on their true
+// plan. We stand on the sand floor of a corridor between two rows of them (30.80661 N 57.77786 E), looking down the wind
+// to the SSE: castles of layered silt on wide ramps left and right, the great ones closing the view. The whole ground
+// round it, 2.8 x 4.3 km, is traced from satellite pictures and stands on elevation data (lut-kaluts/plan.js, ground.js),
+// with real land out to 9 km and the real skyline of the Kerman ranges; explore mode walks and flies over all of it.
 // Modules live in ./lut-kaluts/.
 import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap, PerspectiveCamera } from 'three';
-import { makeLand } from './lut-kaluts/kaluts.js';
-import { landMaterial, landMesh, U } from './lut-kaluts/land.js';
-import { detailTextures, crackTexture } from './lut-kaluts/textures.js';
-import { shrubs } from './lut-kaluts/shrubs.js';
+import { makePlan } from './lut-kaluts/plan.js';
+import { makeGround } from './lut-kaluts/ground.js';
+import { road } from './lut-kaluts/road-line.js';
+import { makeTerrain } from './lut-kaluts/terrain.js';
+import { makeCastles } from './lut-kaluts/castles.js';
+import { landMaterial, U } from './lut-kaluts/material.js';
+import { makeRanges } from './lut-kaluts/ranges.js';
 import { visitors } from './lut-kaluts/visitors.js';
 
 const SUN_NDC = [-0.8, 0.76];
 
 function build(ctx) {
-  const { scene, lights, renderer } = ctx;
-  const dbg = /[?&]debug=1/.test(location.search);
-  const t0 = performance.now(), times = {};
+  const { scene, lights, renderer, camera } = ctx;
+  const dbg = /[?&]debug=1/.test(location.search), t0 = performance.now(), times = {};
   const T = (k, f) => { const a = performance.now(), r = f(); times[k] = Math.round(performance.now() - a); return r; };
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
-  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0009);
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0002);
+  camera.near = 0.25; camera.far = 16000; camera.updateProjectionMatrix();
 
-  const tex = T('tex', () => ({ ...detailTextures(), crack: crackTexture() }));
-  const L = T('layout', () => makeLand());
-  const land = T('land', () => landMesh(L, landMaterial(tex)));
-  scene.add(land, T('shrubs', () => shrubs(L)));
-  // the rest of the circle, coarser, for walking and flying (explore mode): four sectors, so the ones out of view are culled
-  const DEG = Math.PI / 180, mat = land.material;
-  const around = T('around', () => [[49.5, 115], [115, 180], [180, 245], [245, 310.5]].map(([a, b]) => landMesh(L, mat, { az0: a * DEG, az1: b * DEG, nA: 220, coarse: true, sink: 0.04 })));
-  scene.add(...around);
-  const people = T('people', () => visitors(L, ctx));
-  scene.add(people.group);
+  const phone = Math.min(innerWidth, innerHeight) < 600, aspect = innerWidth / Math.max(1, innerHeight), narrow = aspect < 0.8;
+  const P = T('plan', makePlan), ground = makeGround(P);
+  road.setLevels((x, z) => P.base(x, z));
+  const mat = landMaterial(), land = makeTerrain(ground, mat, { split: phone ? 1.5 : 1.9 }), castles = makeCastles(P, ground, mat, { phone }), ranges = makeRanges();
+  // narrow (phone) screens turn a little toward the big left castle, so it fills the frame rather than the empty floor
+  const pan = (narrow ? -13 : 1.5) * Math.PI / 180, eyeY = ground(0, 0) + 1.7;
+  const camPos = new Vector3(0, eyeY, 0), camLook = new Vector3(Math.sin(pan) * 100, eyeY + Math.tan(6.2 * Math.PI / 180) * 100, -Math.cos(pan) * 100);
+  scene.add(ranges.group, land.group, castles.group);
+  T('castles', () => castles.start(camPos, (k) => k.cz < 40 && Math.abs(Math.atan2(k.cx, -k.cz)) < 1.0));
+  T('land', () => { const c = new PerspectiveCamera((narrow ? 1.3 : 1) * 42, aspect, 0.25, 16000); c.position.copy(camPos); c.lookAt(camLook); land.update(c, 0, true); });
+  const people = T('people', () => visitors({ land: ground }, ctx)); scene.add(people.group);
 
-  // narrow (phone) screens turn right toward the tall lit kalut, so a kalut fills the frame rather than empty floor
-  const narrow = (innerWidth / Math.max(1, innerHeight)) < 0.8, pan = narrow ? 17 * Math.PI / 180 : 0;
-  const camPos = new Vector3(0, 1.7, 0), camLook = new Vector3(Math.sin(pan) * 100, 1.7 + Math.tan(4.2 * Math.PI / 180) * 100, -Math.cos(pan) * 100);
-
-  // the sun (and by night the moon) stands where the engine draws it, so the shadows agree with it; it is low, as in
-  // the photos everybody takes here, so the kaluts throw long shadows across the floor
-  const sun = new DirectionalLight(0xffffff, 3);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2;
-  const sc = sun.shadow.camera; sc.left = -470; sc.right = 470; sc.top = 470; sc.bottom = -470; sc.near = 1; sc.far = 1600;
-  sun.target.position.set(0, 0, -340);
-  scene.add(sun, sun.target);
-  const probe = new PerspectiveCamera(), tmpV = new Vector3();
-  let aimed = '', real = false, skyS = null;
-  const lastDir = new Vector3();
-  function aimSun(camera) {
-    // the real sky (src/lib/sky.js) aims this light from the drawn sun or moon each frame: redraw the shadows when it moves
-    if (real) {
-      // no sun and no moon up: the light stands in for the starlit sky overhead, never from under the ground
-      if (skyS && skyS.sunAlt < -4 && skyS.moonAlt < 1) sun.position.copy(sun.target.position).addScaledVector(tmpV.set(-0.15, 1, 0.25).normalize(), 700);
-      const d = tmpV.copy(sun.position).sub(sun.target.position).normalize();
-      if (d.distanceToSquared(lastDir) > 1e-7) { lastDir.copy(d); sun.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
-      return;
-    }
-    const k = camera.aspect.toFixed(3) + camera.fov;
-    if (k === aimed) return; aimed = k;
-    probe.fov = camera.fov; probe.aspect = camera.aspect; probe.near = 0.1; probe.far = 2000; probe.updateProjectionMatrix();
-    probe.position.copy(camPos); probe.lookAt(camLook); probe.updateMatrixWorld();
-    const dir = new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(probe).sub(probe.position).normalize();
-    sun.position.copy(sun.target.position).addScaledVector(dir, 700);
-    sun.updateMatrixWorld(); sun.target.updateMatrixWorld();
-    renderer.shadowMap.needsUpdate = true;
+  // the key light: the real sky aims it from the drawn sun or moon; its shadows cover the ground round the eye
+  const sun = new DirectionalLight(0xffffff, 3), HALF = 330;
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12; sun.shadow.radius = 2;
+  Object.assign(sun.shadow.camera, { left: -HALF, right: HALF, top: HALF, bottom: -HALF, near: 1, far: 2400 });
+  sun.target.position.set(0, 0, -270); sun.position.set(-300, 400, -270); scene.add(sun, sun.target);
+  const tmp = new Vector3(), lastDir = new Vector3(), probe = new PerspectiveCamera();
+  let real = false, skyS = null, stale = true, aimed = '';
+  function aim(cam) {
+    const set = Math.hypot(cam.position.x, cam.position.z) < 2 && Math.abs(cam.position.y - eyeY) < 1;
+    const tx = set ? 0 : Math.round(cam.position.x / 40) * 40, tz = set ? -270 : Math.round(cam.position.z / 40) * 40;
+    const moved = tx !== sun.target.position.x || tz !== sun.target.position.z;
+    if (!real) {
+      const k = cam.aspect.toFixed(3) + cam.fov; if (k !== aimed && set) { aimed = k; probe.fov = cam.fov; probe.aspect = cam.aspect; probe.updateProjectionMatrix(); probe.position.copy(camPos); probe.lookAt(camLook); probe.updateMatrixWorld(); lastDir.set(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(probe).sub(probe.position).normalize(); stale = true; }
+      tmp.copy(lastDir);
+    } else if (skyS && skyS.sunAlt < -4 && skyS.moonAlt < 1) tmp.set(-0.15, 1, 0.25).normalize();   // starlight from overhead
+    else tmp.copy(sun.position).sub(sun.target.position).normalize();
+    if (moved) sun.target.position.set(tx, 0, tz);
+    sun.position.copy(sun.target.position).addScaledVector(tmp, 1100);
+    if (moved || stale || tmp.distanceToSquared(lastDir) > 2e-6) { lastDir.copy(tmp); stale = false; sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
   }
 
-  const P = {
-    sunDay: new Color('#ffe9cf'), moon: new Color('#a4b8e6'),
-    skyDay: new Color('#c3d6ee'), gDay: new Color('#b98f6a'), skyNight: new Color('#3f5a8c'), gNight: new Color('#100d0c'),
+  // the land follows the eye that is really drawn: explore mode moves the camera after update(), so this runs at the draw
+  scene.onBeforeRender = (r, sc, cam) => {
+    if (cam !== camera) return;
+    if (land.update(cam, 5)) stale = true; if (castles.follow(cam.position)) stale = true;
+    aim(cam); ranges.update(cam); ranges.group.updateMatrixWorld();
   };
-  const hz = new Color();
-  if (dbg) { window.__lut = { scene, L, land, sun, times }; console.log('lut-kaluts start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times)); }
+
+  const C = { sunDay: new Color('#fff0dc'), moon: new Color('#b4c4e8'), skyDay: new Color('#bcd0ea'), gDay: new Color('#94806f'), skyNight: new Color('#4a608c'), gNight: new Color('#17131a') }, hz = new Color(), dust = new Color('#d5cabd');
+  if (dbg) { window.__lut = { scene, P, ground, land, castles, sun, times }; console.log('lut-kaluts start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times), JSON.stringify(land.stats()), castles.tris()); }
 
   return {
     camera: { pos: camPos, look: camLook, fov: 42 },
-    // the real sky keeps this scene's own look (keep: its navy night, dense stars, Milky Way, pale sun glow); the view
-    // looks down-wind to the SSE along the corridor (docs/scenes/lut-kaluts.md), and the sky aims `sun` from the real sun or moon
+    // the real sky in this scene's own look (keep: its navy night, dense stars, Milky Way, pale sun glow)
     sky: { ndc: SUN_NDC, keep: true, heading: 157, light: sun },
-    flock: { yMin: 24, yMax: 44, zMin: -160, zMax: -90 },
-    // explore mode (src/explore.js): walk the corridors and round the feet of the kaluts within ~360 m (true scale), or
-    // fly over them; the walls stop a walker (climb them by flying)
+    flock: { yMin: 34, yMax: 60, zMin: -160, zMax: -90 },
+    // explore mode (src/explore.js): walk the floors and ramps at true scale over the whole traced ground, fly over it
     explore: {
-      bounds: Array.from({ length: 32 }, (_, i) => [Math.sin(i / 32 * Math.PI * 2) * 360, -Math.cos(i / 32 * Math.PI * 2) * 360]),
-      ground: [land, ...around], eye: 1.6, step: 0.5, head: 2.0, cell: 0.2,
-      fly: { maxY: 160, up: 25 },
-      debug: dbg,
+      bounds: [[1040, -1540], [1040, 2640], [-1640, 2640], [-1640, -1540]],
+      terrain: { height: (x, z) => Math.max(ground(x, z), castles.top(x, z)), blocked: () => false },
+      eye: 1.6, step: 0.55, fly: { maxY: 420, up: 22, speed: 22 }, debug: dbg,
     },
-    update(t, dt, camera) { U.uTime.value = t; aimSun(camera); people.update(t, dt, camera); },
+    update(t, dt, cam) {
+      U.uTime.value = t; people.update(t, dt, cam);
+    },
     applyColors(col, night, sky) {
-      real = !!sky; skyS = sky; people.applyColors(col, night);
-      U.uNight.value = night;
-      hz.copy(col.sky3).lerp(col.sky2, 0.25).lerp(new Color('#d9cbb8'), 0.25 * (1 - night)); U.uHaze.value.copy(hz);
-      U.uHazeK.value = MathUtils.lerp(0.00085, 0.0014, night);
-      const { hemi, back, key } = lights;
-      // with the real sky: the sun fades as it sets, the moon lights the land by its phase and height (a little starlight
-      // stays on a moonless night); without it (?sky=0), the old fixed day and moonlit night
-      const sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? 0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6) : 1;
-      sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(3.6 * sunK, 1.25 * moonK, night);
-      hemi.color.copy(P.skyDay).lerp(P.skyNight, night); hemi.groundColor.copy(P.gDay).lerp(P.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.15, 1.15, night);   // moon- and starlit faces stay readable (w2)
-      back.intensity = MathUtils.lerp(0.25, 0.12, night); key.intensity = 0;
+      real = !!sky; skyS = sky; people.applyColors(col, night); U.uNight.value = night;
+      hz.copy(col.sky3).lerp(col.sky2, 0.3).lerp(dust, 0.22 * (1 - night)); U.uHaze.value.copy(hz); U.uHazeK.value = MathUtils.lerp(0.00016, 0.00022, night);
+      ranges.colors(hz, col.sky2, night);
+      const { hemi, back, key } = lights, sunK = sky ? MathUtils.smoothstep(sky.sunAlt, -2, 4) : 1, moonK = sky ? 0.35 + 0.65 * Math.min(1, sky.moonlight * 1.6) : 1;
+      sun.color.copy(C.sunDay).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7 * sunK, 1.5 * moonK, night);
+      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.0, 1.25, night);
+      back.intensity = MathUtils.lerp(0.18, 0.1, night); // the bright sky behind us and the lit floor shape the shaded faces a little
+      key.position.set(60, 55, 120); key.color.copy(hemi.color); key.intensity = MathUtils.lerp(0.55 * sunK, 0.16, night);
     },
   };
 }
