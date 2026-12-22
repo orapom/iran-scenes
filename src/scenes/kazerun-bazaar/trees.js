@@ -19,8 +19,12 @@ export function palm(b, near, r = rng(2)) {
   }
 }
 export function orange(b, near, r = rng(3)) {
-  b.lathe(0, -0.2, 0, [[0.13, 0], [0.1, 0.9], [0.09, 1.9]], 7, { col: [0.13, 0.1, 0.07] }); const n = near ? 900 : 130, s = near ? 0.17 : 0.42;
-  for (let i = 0; i < n; i++) { const a = r() * 6.283, e = Math.acos(2 * r() - 1), k = 1.35 * (0.72 + 0.28 * r()) * (1 + 0.12 * Math.sin(a * 5)), x = Math.sin(e) * Math.cos(a) * k, y = 2.75 + Math.cos(e) * k * 0.95, z = Math.sin(e) * Math.sin(a) * k, u = r() * 6.283, v = r() * 1.6 - 0.5, c = (0.55 + 0.5 * (y - 1.5) / 2.4) * (0.8 + r() * 0.4), U = [Math.cos(u) * s, Math.sin(v) * s * 0.6, Math.sin(u) * s], V = [-Math.sin(u) * s * 0.5, Math.cos(v) * s * 0.5, Math.cos(u) * s * 0.5]; b.quad([x, y, z], [x + U[0], y + U[1], z + U[2]], [x + U[0] + V[0], y + U[1] + V[1], z + U[2] + V[2]], [x + V[0], y + V[1], z + V[2]], { col: near && i % 45 === 0 ? [0.8, 0.27, 0.02] : [0.05 * c, 0.115 * c, 0.03 * c] }); }
+  b.lathe(0, -0.2, 0, [[0.13, 0], [0.1, 0.9], [0.09, 1.9]], 7, { col: [0.13, 0.1, 0.07] }); const n = near ? 2600 : 260, s = near ? 0.085 : 0.3, H = Array.from({ length: 26 }, () => { const a = r() * 6.283, e = Math.acos(1.7 * r() - 0.8), k = 0.55 + 0.6 * r(); return [Math.sin(e) * Math.cos(a) * k, 2.75 + Math.cos(e) * k * 0.95, Math.sin(e) * Math.sin(a) * k, 0.3 + 0.28 * r()]; });
+  if (near) for (const h of H) { const k = 1.5 + 0.9 * r(), m = [h[0] * 0.45, k + (h[1] - k) * 0.62 + 0.1, h[2] * 0.45]; b.bar([0, k, 0], m, 0.04, { col: [0.12, 0.09, 0.06] }); b.bar(m, [h[0] * 0.95, h[1], h[2] * 0.95], 0.02, { col: [0.12, 0.09, 0.06] }); }
+  for (let i = 0; i < n; i++) {   // small leaves in clumps at the ends of the twigs, gaps of sky between them
+    const h = H[i % 26], a = r() * 6.283, e = Math.acos(2 * r() - 1), k = h[3] * (0.5 + 0.5 * r()), x = h[0] + Math.sin(e) * Math.cos(a) * k, y = h[1] + Math.cos(e) * k * 0.8, z = h[2] + Math.sin(e) * Math.sin(a) * k, u = r() * 6.283, v = r() * 1.5 - 0.9, c = (0.5 + 0.45 * (y - 1.5) / 2.4 + 0.25 * Math.cos(e)) * (0.75 + r() * 0.5), U = [Math.cos(u) * Math.cos(v) * s, Math.sin(v) * s, Math.sin(u) * Math.cos(v) * s], V = [-Math.sin(u) * s * 0.42, 0, Math.cos(u) * s * 0.42], fr = near && i % 90 === 0;
+    b.quad([x - U[0], y - U[1], z - U[2]], [x + V[0], y + s * 0.12, z + V[2]], [x + U[0], y + U[1], z + U[2]], [x - V[0], y + s * 0.12, z - V[2]], { col: fr ? [0.8, 0.27, 0.02] : [0.05 * c, 0.115 * c, 0.03 * c] });
+  }
 }
 export function trees(M, list) {
   const g = new Group(), sets = {}; g.name = 'trees';

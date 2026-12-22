@@ -5,7 +5,7 @@ import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
 import { rng } from '../../tex.js';
-import { SQ, sq, squareFronts } from './layout.js';
+import { SQ, sq, squareFronts, TURN } from './layout.js';
 import { shop } from './shops.js';
 import { portal, curve } from './vault.js';
 import { stack, burner, dish, pot } from './goods/pots.js';
@@ -32,6 +32,7 @@ export function square(B, old) {
   portal(B, sq(SQ.mouth - 2.8, -SQ.b), sq(SQ.mouth + 2.8, -SQ.b), rf, 4.2, top); portal(B, sq(10.5 - 2.6, -SQ.b), sq(10.5 + 2.6, -SQ.b), rf, 4, top); portal(B, sq(SQ.east + 2.6, SQ.b), sq(SQ.east - 2.6, SQ.b), rf, 3.9, top);
   for (const s of squareFronts()) coping(B, [s.x - s.R[0] * s.w / 2, s.z - s.R[1] * s.w / 2], [s.x + s.R[0] * s.w / 2, s.z + s.R[1] * s.w / 2], top);
   coping(B, sq(SQ.mouth - 2.8, -SQ.b), sq(SQ.mouth + 2.8, -SQ.b), top); coping(B, sq(10.5 - 2.6, -SQ.b), sq(10.5 + 2.6, -SQ.b), top); coping(B, sq(SQ.east + 2.6, SQ.b), sq(SQ.east - 2.6, SQ.b), top);
+  for (const s of squareFronts()) if (s.was) { const y = (a, b, h) => [a[0] + (b[0] - a[0]) * h, a[1] + (b[1] - a[1]) * h], p = s.b, q = s.was, o = { col: [0.95, 0.93, 0.9], sky: [0.5, 0.5, 0.9, 0.9], lamp: 0.4 }; void y; B.of('old').quad([p[0], 0, p[1]], [q[0], 0, q[1]], [q[0], top, q[1]], [p[0], top, p[1]], o); B.of('old').quad([s.a[0], top - 0.1, s.a[1]], [p[0], top - 0.1, p[1]], [q[0], top - 0.1, q[1]], [q[0], top - 0.1, q[1]], { ...o, sky: 1 }); coping(B, p, q, top); }   // back to the old line
   mosqueFront(B); return open;
 }
 function mosqueFront(B) {   // along the south-west side, north of the street to Abafath
@@ -46,22 +47,29 @@ function mosqueFront(B) {   // along the south-west side, north of the street to
 }
 
 // what stands on the pavement by the mouth, in the mouth's own frame (x right, z towards the viewer), after koj-3
+// a place by the turned wall right of the mouth: x along it, z out of it
+export const T = (x, z) => { const c = Math.cos(TURN), s = Math.sin(TURN); return [2.8 + (x - 2.8) * c - z * s, (x - 2.8) * s + z * c]; };
+export function turned(B, draw) {   // draws as for the straight wall, then turns what was drawn
+  const n = new Map(); for (const k of ['crust', 'paint', 'pack', 'metal', 'shade', 'cloth', 'sign', 'old']) n.set(k, B.of(k).count); draw(); const c = Math.cos(TURN), s = Math.sin(TURN);
+  for (const [k, i0] of n) { const b = B.of(k); for (let i = i0; i < b.count; i++) { const x = b.p[i * 3] - 2.8, z = b.p[i * 3 + 2], nx = b.n[i * 3], nz = b.n[i * 3 + 2]; b.p[i * 3] = 2.8 + x * c - z * s; b.p[i * 3 + 2] = x * s + z * c; b.n[i * 3] = nx * c - nz * s; b.n[i * 3 + 2] = nx * s + nz * c; } }
+}
 export function wares(M, old) {
   const g = new Group(), B = new Bufs(), r = rng(21), ALU = [0.68, 0.685, 0.69], CO = [0.5, 0.17, 0.075], TIN = [0.42, 0.41, 0.385], c = old ? CO : ALU, c2 = old ? TIN : ALU;
   pot(B, 2.95, 0, 1.75, 0.46, 0.44, c, true); pot(B, 2.93, 0.47, 1.75, 0.34, 0.34, c2, true); pot(B, 2.75, 0, 1.0, 0.31, 0.32, c2); pot(B, 2.76, 0.34, 1.0, 0.26, 0.28, c); pot(B, 2.75, 0.64, 1.0, 0.19, 0.2, c2);
   stack(B, 2.25, 0.55, 0.22, 5, r, 0, c); stack(B, 1.85, 0.28, 0.16, 5, r, 0, c2); stack(B, 2.2, 1.35, 0.19, 2, r, 0, c); pot(B, 1.95, 0, 0.9, 0.15, 0.17, c2);
-  dish(B, 3.75, 0.36, 0.42, 0.38, 0.3, 0, c2);
+  { const [x, z] = T(3.75, 0.36); dish(B, x, z, 0.42, 0.38, 0.3, 0, c2); }
   if (!old) {
-    burner(B, 3.35, 2.65, 0.25, 0.95); burner(B, 3.95, 3.35, 0.1, 1.15); burner(B, 5.0, 2.25, -0.3, 0.85, 0.5); burner(B, 5.02, 2.2, 0.3, 0.8, 0.78);
+    burner(B, 3.35, 2.65, 0.25, 0.95); burner(B, 3.95, 3.35, 0.1, 1.15); burner(B, 4.72, 2.95, -0.3, 0.85, 0.5); burner(B, 4.74, 2.9, 0.3, 0.8, 0.78); burner(B, 4.9, 2.92, 0.5, 0.75, 1.02); burner(B, 5.45, 3.5, -0.4, 0.95); burner(B, 5.42, 3.52, 0.2, 0.85, 0.4);
     for (const y of [0, 0.34]) burner(B, 0.62, 2.0, 0.35, 0.8, y, [0.02, 0.045, 0.22]); B.of('metal').box(0.62, 0.52, 2.0, 0.42, 0.05, 0.42, { yaw: 0.35, col: ALU, sky: 0.85, lamp: 0.4 });
-    const O = { sky: 0.85, lamp: 0.4 }; pack(B, 3.95, 0, 0.95, 0.5, 0.3, 0.36, 2, { yaw: 0.15, ...O }); pack(B, 3.9, 0.3, 0.95, 0.46, 0.27, 0.36, 0, { yaw: 0.05, ...O }); pack(B, 4.35, 0, 0.85, 0.42, 0.42, 0.36, 1, { yaw: -0.12, ...O }); pack(B, 2.78, 0.86, 1.02, 0.1, 0.32, 0.1, 4, { yaw: 0.3, ...O }); ground(B, 4.1, 0.9, 0.55); barrow(B, 5.05, 2.35);
+    const O = { sky: 0.85, lamp: 0.4 }; turned(B, () => { pack(B, 3.95, 0, 0.95, 0.5, 0.3, 0.36, 2, { yaw: 0.15, ...O }); pack(B, 3.9, 0.3, 0.95, 0.46, 0.27, 0.36, 0, { yaw: 0.05, ...O }); pack(B, 4.35, 0, 0.85, 0.42, 0.42, 0.36, 1, { yaw: -0.12, ...O }); pack(B, 2.78, 0.86, 1.02, 0.1, 0.32, 0.1, 4, { yaw: 0.3, ...O }); ground(B, 4.1, 0.9, 0.55); pack(B, 4.75, 0, 0.7, 0.5, 0.4, 0.4, 0, { yaw: 0.2, ...O }); pack(B, 4.72, 0.4, 0.7, 0.44, 0.3, 0.36, 2, { yaw: -0.1, ...O }); pack(B, 4.2, 0.42, 0.82, 0.42, 0.26, 0.34, 0, { yaw: 0.22, ...O }); }); barrow(B, 4.76, 3.05);
+    pot(B, 3.35, 0, 1.75, 0.24, 0.26, c2, true); pot(B, 3.36, 0.27, 1.74, 0.17, 0.2, c); pot(B, 2.35, 0, 2.05, 0.2, 0.2, c2); pot(B, 2.34, 0.21, 2.05, 0.15, 0.16, c2); stack(B, 1.5, 0.75, 0.13, 6, r, 0, c2);
     for (let i = 0; i < 5; i++) B.of('cloth').lathe(0.0 + r() * 0.35, 0, 1.5 + r() * 0.4, [[0.1, 0], [0.17, 0.08], [0.16, 0.2], [0.07, 0.3], [0.02, 0.33]], 9, { col: [0.86, 0.87, 0.88], sky: 0.8, lamp: 0.4 });   // clear plastic bags
   }
   box(B, 'wood', 1.62, 0, 0.78, 0.36, 0.44, 0.34, [0.6, 0.48, 0.36], 0.4);   // the stool
-  const big = old ? CO : ALU; B.of('metal').lathe(4.9, 0, 4.4, [[0.02, 0.02], [0.4, 0], [0.62, 0.08], [0.78, 0.3], [0.86, 0.36], [0.87, 0.38], [0.76, 0.31], [0.6, 0.11], [0.4, 0.04], [0.004, 0.04]], 36, { col: big, sky: 0.9, lamp: 0.4 });
+  const big = old ? CO : ALU; B.of('metal').lathe(4.9, 0, 4.4, [[0.02, 0.02], [0.4, 0], [0.62, 0.08], [0.78, 0.3], [0.86, 0.36], [0.87, 0.38], [0.76, 0.31], [0.6, 0.11], [0.4, 0.04], [0.004, 0.04]], 48, { col: big, sky: 0.9, lamp: 0.4 });
   for (let i = 0; i < 4; i++) { stack(B, -2.6 - i * 0.42, 0.45 + (i % 2) * 0.3, 0.2, 1 + i % 3, r, 0, i % 2 ? c : c2); }
   ground(B, 4.9, 4.4, 1.0); if (!old) ground(B, -4.1, 1.9, 1.0);
-  if (!old) brokenPier(B, 5.65, 0.74, 4.78); dress(B, old); if (!old) moto.draw(B, -4.1, 1.9, 1.35);
+  if (!old) turned(B, () => brokenPier(B, 5.45, 0.74, 4.78)); dress(B, old); if (!old) moto.draw(B, -4.1, 1.9, 1.35);
   B.meshes(M, g); const o = mouth(0, 0); g.position.set(o[0], 0, o[1]); g.rotation.y = yawOut(); g.name = 'wares'; return g;
 }
 // a builder's barrow used as a stand for burners (koj-3)

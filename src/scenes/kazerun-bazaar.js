@@ -23,12 +23,14 @@ import { STREET_TREES } from './kazerun-bazaar/square-street.js';
 import { marketAt } from './kazerun-bazaar/market.js';
 import { shrineAt } from './kazerun-bazaar/mir-abdollah.js';
 import { seminaryAt } from './kazerun-bazaar/seminary.js';
+import { packAnimals, animalPosts } from './kazerun-bazaar/pack-animals.js';
+import { uMove } from './bishapur/city/animal.js';
 import { folk } from './kazerun-bazaar/folk.js';
 import { goodsBoxes } from './kazerun-bazaar/colliders.js';
 import { lampsOn } from '../lib/sky.js';
 
 const at = (x, y, z) => { const p = mouth(x, z); return new Vector3(p[0], y, p[1]); };
-const VIEW = { pos: at(1.5, 1.68, 10.6), look: at(0.75, 1.95, 0), fov: 47 };
+const VIEW = { pos: at(1.75, 1.66, 8.3), look: at(0.95, 1.5, 0), fov: 50 };
 const HEAD = (Math.atan2(VIEW.look.x - VIEW.pos.x, -(VIEW.look.z - VIEW.pos.z)) * 180 / Math.PI + 360) % 360;
 
 function* steps(ctx) {   // stops at each yield, so that another era can be built while the visitor walks on
@@ -49,12 +51,12 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   }
   lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
   const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG);
-  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M)];
+  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, PA = old ? packAnimals(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M)];
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots, ...(old ? [] : [...GARDEN_TREES, ...STREET_TREES])];
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
   const T = trees(M, spots); lap('trees'); yield; const GD = goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open, old), people = folk(ctx, open, old, VIEW.pos);
-  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O); if (Mq) root.add(Mq); if (New.length) root.add(...New); scene.add(root, ...people.groups);
+  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O, PA); if (Mq) root.add(Mq); if (New.length) root.add(...New); scene.add(root, ...people.groups);
 
   lap('people'); yield;
   // the sun, its shadows drawn round the visitor and only when they have moved
@@ -71,10 +73,10 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
     camera: VIEW, sky: { heading: HEAD, exact: true }, flock: { yMin: 16, yMax: 34, zMin: -90, zMax: -30 },
     explore: {
       bounds: [[-240, -186], [60, -345], [262, -345], [262, -270], [205, -200], [205, 140], [60, 175], [-40, 130], [-240, 30]], ground: [L.children[0], ...[lanes, SG, TG, H, O, Mq, ...New].filter(Boolean).flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
-      solids: () => [lanes, SG, TG, H, W, box, O, Mq, ...New].filter(Boolean), posts: [...(old ? [] : posts), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
+      solids: () => [lanes, SG, TG, H, W, box, O, Mq, ...New].filter(Boolean), posts: [...(old ? animalPosts() : posts), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
     },
     update(t, dt, camera) {
-      const p = camera.position; people.update(t, dt, camera); GD.place(p); if (Mq) Mq.userData.place(p); New[0]?.userData.place(p);
+      const p = camera.position; people.update(t, dt, camera); GD.place(p); if (PA) { PA.userData.near(camera); if (!ctx.STILL) uMove.value = t; } if (Mq) Mq.userData.place(p); New[0]?.userData.place(p);
       if (seen.distanceToSquared(p) > 64) { seen.copy(p); T.userData.place(p); }
       if (Math.hypot(p.x - mid.x, p.z - mid.z) > 9 || dir.angleTo(aimed) > 0.012) follow(p);
     },

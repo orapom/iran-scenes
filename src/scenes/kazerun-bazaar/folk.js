@@ -31,7 +31,7 @@ export function folk(ctx, shops, old, camera) {
   put(6.4, 6.5, 2.2, { pose: 'stand', outfit: old ? 'robe' : 'shirt' }); put(7.1, 6.1, -0.9, { pose: 'stand', outfit: old ? 'robe' : 'jacket' }); put(-5.6, 7.2, 1.2, { pose: 'walk', outfit: old ? 'robe' : 'manteau' });
   if (!old) for (const [x, z, yaw] of stalls) {   // the seller at the back, women and men at the table (negah-2)
     const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b) => [x + a * c + b * s, z - a * s + b * c], add = (a, b, turn, outfit) => { const p = P(a, b); still.push({ x: p[0], y: 0.12, z: p[1], rot: yaw + turn, pose: 'stand', outfit }); };
-    for (let i = 0; i < 5; i++) add(-3.4 + r() * 6.8, 1.9 + r() * 1.1, r() * 6.28, r() < 0.62 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
+    for (let i = 0; i < 8; i++) add(-4.2 + r() * 8.4, 1.8 + r() * 1.9, r() * 6.28, r() < 0.62 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
     add(0.55, -0.85, 0.1, 'shirt'); for (let i = 0, n = 2 + Math.floor(r() * 3); i < n; i++) add(-1.1 + i * 0.72 + r() * 0.2, 0.95 + r() * 0.25, Math.PI + (r() - 0.5) * 0.9, r() < 0.6 ? 'chador' : r() < 0.5 ? 'manteau' : 'shirt');
   }
   if (old) still.push(...bathers(), ...travellers());

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: fourteenth pass, the opening view and the street
+- **Changed:** the opening view from nearer the mouth, as `koj-3` and `ava-6` were taken; the closed shop and its broken pier right of the mouth stand forward at an angle (read off the photos, about 24 degrees), the pots, cartons and burners crowded
+  before them; pack donkeys and camels in the 1920s, in the caravanserai's court, before the coffee-shop and by the coppersmiths' mouth, with straw and dung (their number and places inferred; the animals are those of the Bishapur scene);
+  more taxis with their checked band, motorcycles at the kerb, more people before the gates; small trees with fine leaves in clumps.
+- **Reviewed by:** the builder, against the findings of the scoring of the twelfth pass; the next independent scoring follows. Codex: unavailable.
+- **Frame time:** GPU best / median on a busy machine: opening view 5.8 / 7.9, spice lane 5.4 / 7.5, street 6.0 / 9.7, caravanserai 3.0 / 4.5.
+- **Left:** people (shared library), rounder cars, the phone's opening view shows little of the wares, fuller shelves, visible lamps at the mosque by night.
+
 ## 2026-12-23: thirteenth pass, after the second part-by-part scores
 - **Changed:** the rough timber roof of `negah-4` (crooked poles, close battens, patched sheet, stumps of the lost vault) over the lane by the Abafath shrine, by inference; true hollow niches with white kites in the mosque's muqarnas; whiter shop
   light that thins towards the floor; cloth, signs and plastics a quarter less bright; clothes without gaps at the sleeves; drums heaped with grain; more people before the gates; cars before the fruit market; dado, zigzag, puddles and

@@ -5,6 +5,7 @@ import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { car, COLS } from './car.js';
 import { mats } from './mats.js';
+import { draw as moto } from './motorbike.js';
 
 export const meta = {
   id: 'kazerun-bazaar/square-street', name: { fa: 'ایستگاه، تیر برق و اتوبوس میدان', en: 'Shelters, power poles and bus of the square' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
@@ -36,7 +37,7 @@ export function pole(B, x, z, yaw, kind) {   // concrete, square, tapering, 10.5
   return [-1, 0, 1].map((a) => P(a, 10.36, 0.16));
 }
 export function bus(B, x, z, yaw) {   // a yellow-green town bus, 11.4 m, doors on its right; +z of its own frame is the front
-  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c], k = B.of('body'), G = { col: [0.5, 0.62, 0.06], lamp: 0.4 }, D = { col: [0.035, 0.045, 0.05], lamp: 0.15 }, bx = (a, y, b, w, h, d, o) => { const q = P(a, 0, b); k.box(q[0], y, q[2], w, h, d, { yaw, ...o }); };
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c], k = B.of('body'), G = { col: [0.46, 0.57, 0.07], lamp: 0.2 }, D = { col: [0.035, 0.045, 0.05], lamp: 0.15 }, bx = (a, y, b, w, h, d, o) => { const q = P(a, 0, b); k.box(q[0], y, q[2], w, h, d, { yaw, ...o }); };
   bx(0, 0.36, 0, 2.44, 0.94, 11.4, G); bx(0, 1.3, 0, 2.36, 1.05, 11.3, D); bx(0, 2.35, 0, 2.46, 0.42, 11.4, G); bx(0, 2.77, 0, 2.2, 0.12, 10.9, { ...G, col: [0.55, 0.66, 0.14] }); bx(0, 0.3, 0, 2.3, 0.1, 11.2, { col: [0.05, 0.05, 0.05] });
   for (const e of [-1, 1]) { for (let i = 0; i <= 8; i++) bx(e * 1.185, 1.3, -5.6 + i * 1.4, 0.06, 1.05, 0.12, G); bx(e * 1.2, 1.76, 0, 0.02, 0.04, 11, { col: [0.08, 0.08, 0.08] }); for (const b of [-3.3, 3.2]) { for (const [r, t, col] of [[0.5, 0.3, [0.025, 0.025, 0.025]], [0.27, 0.32, [0.35, 0.35, 0.34]]]) { const n = 18; for (let i = 0; i < n; i++) { const a0 = i / n * 6.283, a1 = (i + 1) / n * 6.283, w = (a, q) => P(e * (0.95 + t), 0.5 + Math.sin(a) * q, b + Math.cos(a) * q), v = [w(a0, 0), w(a0, r), w(a1, r), w(a1, 0)]; if (e > 0) v.reverse(); k.quad(...v, { col, lamp: 0.2 }); const u = [P(e * (0.95 + t), 0.5 + Math.sin(a0) * r, b + Math.cos(a0) * r), P(e * 0.9, 0.5 + Math.sin(a0) * r, b + Math.cos(a0) * r), P(e * 0.9, 0.5 + Math.sin(a1) * r, b + Math.cos(a1) * r), P(e * (0.95 + t), 0.5 + Math.sin(a1) * r, b + Math.cos(a1) * r)]; if (e < 0) u.reverse(); k.quad(...u, { col, lamp: 0.2 }); } } } }
   for (const b of [4.3, 0.2]) { bx(-1.22, 0.42, b, 0.03, 1.95, 1.15, D); for (const d of [-0.58, 0, 0.58]) bx(-1.24, 0.42, b + d, 0.03, 1.95, 0.05, { col: [0.3, 0.32, 0.3] }); }
@@ -55,7 +56,8 @@ export function squareStreet(B) {
   streetPosts.length = 0; pavement(B); const S = (e, t, col) => { const p = on(e, t, 5.2); shelter(B, p[0], p[1], turn(e), col); }; S(E1, 0.3, [0.5, 0.17, 0.05]); S(E1, 0.75, [0.5, 0.52, 0.53]);
   const W = [[E1, 0.52, 1], [E2, 0.12, 0], [E2, 0.42, 1], [E2, 0.78, 0]].map(([e, t, kind]) => { const p = on(e, t, 4.4); return pole(B, p[0], p[1], turn(e) + (kind ? 0 : 0), kind); });
   for (let i = 1; i < W.length; i++) for (let a = 0; a < 3; a++) { const p = W[i - 1][a], q = W[i][a], n = 10; let o = p; for (let j = 1; j <= n; j++) { const t = j / n, m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - 0.45 * Math.sin(t * Math.PI), p[2] + (q[2] - p[2]) * t]; B.of('paint').bar(o, m, 0.022, { col: [0.04, 0.04, 0.04] }); o = m; } }
-  for (const [e, t, out, i] of [[E1, 0.12, 8, 1], [E1, 0.27, 8.1, 0], [E1, 0.43, 7.9, 1], [E1, 0.6, 8, 3], [E1, 0.78, 8.1, 1], [E2, 0.06, 8, 0], [E2, 0.2, 8.1, 1], [E2, 0.34, 8, 6], [E1, 0.36, 11.2, 1], [E2, 0.12, 11.4, 5]]) { const q = on(e, t, out); car(B, q[0], q[1], Math.atan2(-e.d[0], -e.d[1]), COLS[i]); for (const k of [-1.2, 1.2]) streetPosts.push([q[0] + e.d[0] * k, q[1] + e.d[1] * k, 1]); }   // the queue of taxis
+  for (const [e, t, out, i] of [[E1, 0.12, 8, 1], [E1, 0.27, 8.1, 0], [E1, 0.43, 7.9, 1], [E1, 0.6, 8, 3], [E1, 0.78, 8.1, 1], [E2, 0.06, 8, 0], [E2, 0.2, 8.1, 1], [E2, 0.34, 8, 6], [E1, 0.36, 11.2, 1], [E2, 0.12, 11.4, 5], [E1, 0.08, 11.3, 0], [E1, 0.9, 11.2, 2], [E2, 0.32, 11.3, 1], [E2, 0.9, 8, 1]]) { const q = on(e, t, out); car(B, q[0], q[1], Math.atan2(-e.d[0], -e.d[1]), COLS[i]); for (const k of [-1.2, 1.2]) streetPosts.push([q[0] + e.d[0] * k, q[1] + e.d[1] * k, 1]); }   // the queue of taxis
+  for (const [e, t, out, a] of [[E1, 0.2, 6.2, 0.3], [E1, 0.52, 6.1, -0.2], [E1, 0.55, 6.25, -0.35], [E2, 0.27, 6.2, 0.2], [E2, 0.45, 6.1, 0.1]]) { const q = on(e, t, out); moto(B, q[0], q[1], turn(e) + a, { col: [[0.3, 0.02, 0.02], [0.02, 0.02, 0.025], [0.03, 0.12, 0.3]][Math.round(t * 20) % 3] }); streetPosts.push([q[0], q[1], 0.45]); }   // motorcycles at the kerb
   const p = on(E2, 0.62, 9.5); bus(B, p[0], p[1], Math.atan2(-E2.d[0], -E2.d[1]));
 }
 export function build(ctx) { const B = new Bufs(); shelter(B, -7, 0, 0, [0.5, 0.17, 0.05]); pole(B, 0, 0, 0, 1); bus(B, 5, 0, 0); return B.meshes(mats(ctx), new Group()); }

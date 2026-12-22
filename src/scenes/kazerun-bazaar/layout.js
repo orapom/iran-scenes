@@ -165,6 +165,7 @@ export function fronts(old) {
   clearOf(F, squareFronts()); return F;
 }
 // the shops round the coppersmiths' square: straight fronts between the mouths of the lanes
+export const TURN = 0.42;
 export function squareFronts() {
   const R = [], side = (a, b, gaps) => {   // a, b: left to right as seen from the square
     const L = Math.hypot(b[0] - a[0], b[1] - a[1]), at = (s) => [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L]; let s = 0;
@@ -174,5 +175,7 @@ export function squareFronts() {
   side(sq(14, 9), sq(-14, 9), [[14 - E - 2.6, 14 - E + 2.6]]);                                           // south-east: the old vaulted lane
   side(sq(14, -9), sq(14, 9), [[2.4, 7.6]]);                                                              // north-east: to the shrine and the mosque
   side(sq(-14, 9), sq(-14, -9), [[2.6, 18]]);                                                             // south-west: to Abafath street; the small mosque
-  return R;
+  // right of the north-west mouth the wall comes forward to meet one (koj-3, ava-6); the angle is read off the photos
+  const i = R.findIndex((f) => Math.hypot(f.a[0] - sq(M + 2.8, -9)[0], f.a[1] - sq(M + 2.8, -9)[1]) < 0.05), f = R[i], c = Math.cos(TURN), s = Math.sin(TURN), b = [f.a[0] + (f.R[0] * c + f.out[0] * s) * f.w, f.a[1] + (f.R[1] * c + f.out[1] * s) * f.w];
+  R[i] = { ...front(f.a, b, { lane: f.lane, side: f.side, i: f.i, depth: f.depth, trade: f.trade, seed: f.seed }), was: f.b }; return R;
 }
