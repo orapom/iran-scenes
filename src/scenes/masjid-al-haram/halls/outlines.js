@@ -33,6 +33,18 @@ export const STAIRS_NORTH = [[62.1, -225.4, 69.0, -246.3], [-59, -226.3, -65.0, 
 // doors on the court between the two buildings (the main building's north door, and the third expansion's across from it)
 export const PORCHES = [[-115, 110, 15], [-114, -117, 15], [115, -113, 15], [-257, -6, 16], [2, -377, 24]];
 export const DOORS = [[1, -172, 5], [2, -196, 5]];
+// From outside, the halls show only through those openings: the test of what (x, z) can see through them, or null where the
+// eye is inside, or by the Mas'a (east), whose long side is open to the halls. `any` is false when no opening is near.
+export function through(x, z) {
+  if (x > 95 || inside(MAIN, x, z) || inside(NORTH, x, z)) return null;
+  const O = [...PORCHES, ...DOORS].map(([a, b, r]) => ({ a, b, r, d: Math.hypot(a - x, b - z) })).filter((o) => o.d < 75);
+  const f = (px, pz, m = 6) => O.some(({ a, b, r, d }) => {
+    if (Math.hypot(px - a, pz - b) < r + m || d < r + 2) return true;
+    const ux = (a - x) / d, uz = (b - z) / d, al = (px - x) * ux + (pz - z) * uz; if (al < d * 0.6) return false;
+    return Math.abs((px - x) * uz - (pz - z) * ux) < (r * 0.75 + 1) * al / Math.max(1, d - r * 0.6) + m;   // the opening's shadow, widening with distance
+  });
+  f.any = O.length > 0; return f;
+}
 
 // how far explore mode may go: round the whole mosque, a little outside its walls
 export const SITE_BOUNDS = [[166, -80], [135, -150], [245, -285], [250, -318], [222, -335], [175, -335], [125, -362], [122, -384], [90, -390], [-90, -391], [-120, -385], [-118, -362], [-165, -340], [-200, -325], [-215, -340], [-245, -318], [-245, -290], [-140, -150], [-150, -108], [-212, -108], [-275, -60], [-275, 45], [-215, 100], [-140, 100], [-105, 140], [-52, 162], [45, 160], [70, 108], [128, -5]];

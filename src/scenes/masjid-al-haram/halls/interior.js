@@ -5,7 +5,7 @@
 import { Group, BufferGeometry, Float32BufferAttribute, PlaneGeometry, Matrix4, Vector3 } from 'three';
 import { frames, polygon } from '../path.js';
 import { OTTO, RING } from '../plan.js';
-import { MAIN, NORTH, MAIN_1, NORTH_1, FAN, FAHD_X, FAHD_WELL, FAHD_DOMES, STAIRS_S, STAIRS_N, STAIRS_NORTH, SKYLIGHTS, NORTH_DOMES, PORCHES, DOORS, inside, inset, edgeDist } from './outlines.js';
+import { MAIN, NORTH, MAIN_1, NORTH_1, FAN, FAHD_X, FAHD_WELL, FAHD_DOMES, STAIRS_S, STAIRS_N, STAIRS_NORTH, SKYLIGHTS, NORTH_DOMES, PORCHES, DOORS, inside, through, inset, edgeDist } from './outlines.js';
 import { fields, hallAt, floorFree, skyRect, FAHD, FIRST, NORTH_GRID } from './field.js';
 import { parts, STYLE, STOREY } from './arcade.js';
 import { parts as northParts, LINTEL } from './arcade-north.js';
@@ -133,7 +133,7 @@ export function build({ M }) {
   const last = { x: 1e9, z: 1e9, s: -1, hx: 0, hz: 1, c: -2 }, look = new Vector3(0, 0, -1), view = { hx: 0, hz: 1, c: -2 };
   G.getObjectByName('floor-g').frustumCulled = false; G.getObjectByName('floor-g').onBeforeRender = (rr, sc, cam) => { if (!cam.isPerspectiveCamera) return; look.set(0, 0, -1).transformDirection(cam.matrixWorld).transformDirection(inv.copy(G.matrixWorld).invert()); const l = Math.hypot(look.x, look.z); if (l < 0.75) { view.c = -2; return; } view.hx = look.x / l; view.hz = look.z / l; view.c = Math.cos(Math.min(3.1, Math.atan(Math.tan(cam.fov / 114.59) * Math.max(1, cam.aspect)) / l + 0.42)); };
   function gather(x, z, s, turned) {
-    const { hx, hz, c: cone } = view, seen = (a, b, d) => d < 13 || (a - x) * hx + (b - z) * hz > d * cone - 7;
+    const { hx, hz, c: cone } = view, gap = through(x, z), seen = (a, b, d) => (!gap || gap(a, b)) && (d < 13 || (a - x) * hx + (b - z) * hz > d * cone - 7);
     for (const k in pools) if (!turned || k !== 'carpet') pools[k].begin();
     const o = pools, wells = Math.hypot(Math.max(0, Math.abs(x + 171) - 9), Math.max(0, Math.abs(z + 4) - 30)) < 40 || z < -200;
     for (let t = 0; t < 2; t++) {
@@ -149,7 +149,7 @@ export function build({ M }) {
       for (const b of B) { const d = Math.hypot(b[0] - x, b[1] - z); if (d < (t === s ? 40 : 14) && seen(b[0], b[1], d)) o['cof_' + b[5]].push(b[0], top, b[1], b[2], b[3], k, b[4]); }
       for (const c of CK) if (Math.hypot(c[0] - x, c[1] - z) < 60) { o.ckF.push(c[0], top, c[1], c[2], 1, k, 1); o.ckB.push(c[0], top, c[1], c[2], 1, k, 1); }
       for (const [lx, lz, kind, c] of L) { const d = Math.hypot(lx - x, lz - z); if (d > (kind === 'fan' ? 50 : far) || !seen(lx, lz, d)) continue; if (kind === 'fan') { o.fan.push(lx, top, lz, h2(lx, lz) * 6, 1, 1, 1); continue; } const v = kind === 'ch' ? Math.max(0.7, k * 0.95) : kind === 'oc' ? k * 1.1 : c * k; const f = d > 34 ? 'f' : ''; o[kind + 'B' + f].push(lx, top, lz, 0, c, v, c); o[kind + 'G' + f].push(lx, top, lz, 0, c, v, c); if (d < 110) o.halo.push(lx, top - (kind === 'ch' ? 4.1 : kind === 'oc' ? 3.8 : 4.5) * v, lz, 0, (kind === 'la' ? 1.1 : 2.6) * c, 1, (kind === 'la' ? 1.1 : 2.6) * c * (kind === 'ch' ? 0.02 : 0.8)); }
-      if (!turned) eachSlot(x, z, t === s ? 62 : 34, t, near, ([cx, cz, ry]) => o.carpet.push(cx, y + 0.035, cz, ry));
+      if (!turned) eachSlot(x, z, t === s ? 62 : 34, t, near, ([cx, cz, ry]) => (!gap || gap(cx, cz, 3)) && o.carpet.push(cx, y + 0.035, cz, ry));
     }
     for (const [lx, ly, lz, c] of BIG) if (Math.hypot(lx - x, lz - z) < 150) { const q = lz < -150 ? 'oc' : 'ch'; o[q + 'B'].push(lx, ly, lz, 0, c, 2, c); o[q + 'G'].push(lx, ly, lz, 0, c, 2, c); o.halo.push(lx, ly - 8.2, lz, 0, 2.6 * c, 1, 2.6 * c * (q === 'oc' ? 0.8 : 0.02)); }
     const y = STOREYS[s].y;

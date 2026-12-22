@@ -8,7 +8,7 @@ import { frames, polygon } from '../path.js';
 import { OTTO, RING } from '../plan.js';
 import { ringParts } from '../ring.js';
 import { MEZZ } from '../gallery.js';
-import { MAIN, NORTH, MAIN_1, NORTH_1, NORTH_UP, FAHD_WELL, FAHD_DOMES, NORTH_DOMES, SKYLIGHTS, inside, edgeDist, inset } from './outlines.js';
+import { MAIN, NORTH, MAIN_1, NORTH_1, NORTH_UP, FAHD_WELL, FAHD_DOMES, NORTH_DOMES, SKYLIGHTS, inside, edgeDist, inset, through } from './outlines.js';
 import { fields, skyRect } from './field.js';
 import { build as shellOf, along } from './shell.js';
 import { build as interiorOf, circle, openAt } from './interior.js';
@@ -75,6 +75,7 @@ export function build({ M, ctx }) {
     const s = e.y > F1 - 0.6 ? 1 : 0;
     if (inside(MAIN, e.x, e.z)) return inside(courtEdge, e.x, e.z) ? -1 : s;
     if (inside(NORTH, e.x, e.z)) return s;
+    if (through(e.x, e.z)?.any === false) return -1;   // outside, with no open gate near
     return e.y < 14 && Math.min(edgeDist(MAIN, e.x, e.z), edgeDist(NORTH, e.x, e.z)) < REACH ? s : -1;
   }
   let lamp = 0, start = null;

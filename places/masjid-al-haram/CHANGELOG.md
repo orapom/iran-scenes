@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: sixth pass, part 1: the halls no longer drawn behind the outer walls
+- **Faster outside:** from the plazas only what the open gates show of the halls is drawn (`through()` in `halls/outlines.js`), and
+  nothing of them where no gate is near. Least frame at 1600x1000, busy machine: south-west plaza 21 to 13 ms, south 13 to 9 ms;
+  before the King Fahd gate it stays about 13 ms. Pictures from nine places outside: the same but for the people walking.
+- **Measured at 2560x1600 before this:** set view 8.4 ms by day, 8.7 by night; halls 7.7, Mas'a 11.6, mataf 13.0.
+- **Left:** the target is 6 ms; the third expansion's upper block inside.
+
 ## 2026-12-22: fifth pass, part 3: the minarets, the roof edge's shade, a denser tawaf
 - **Reviewed by:** the orchestrator against g02-129226, arcades-02 and f07-489253, on points 2, 5 and 6 of `reviews/2026-12-22-codex-3.md`.
 - **Fixed (point 5):** the grey marble of minarets and outer walls is a neutral grey with finer contrast, no longer blue; the corbels
