@@ -1,0 +1,51 @@
+// What stands along the bazaar's front on Shohada Square: bus shelters of bent steel, one orange, one grey, concrete power
+// poles with crossarms, insulators and transformers, their cables, a town bus (com-shohada-square-of-kazerun-1, -2). Bills and
+// adverts on the real ones are left as plain paper. Their places along the pavement are after the photos, not surveyed.
+import { Group } from 'three';
+import { Bufs } from './geo.js';
+import { mats } from './mats.js';
+
+export const meta = {
+  id: 'kazerun-bazaar/square-street', name: { fa: 'ایستگاه، تیر برق و اتوبوس میدان', en: 'Shelters, power poles and bus of the square' }, kind: 'prop', place: 'kazerun-bazaar', made: 'code',
+  size: { w: 60, d: 50, h: 11 }, sources: ['places/kazerun-bazaar/SOURCES.md'], budget: { tris: 14000 },
+};
+export const streetPosts = [];
+// the pavement line of the bazaar's front, two stretches [from, to] with the way out to the square
+const E1 = { a: [-60, -98], b: [-84, -73] }, E2 = { a: [-84, -73], b: [-116, -38] };
+for (const e of [E1, E2]) { const L = Math.hypot(e.b[0] - e.a[0], e.b[1] - e.a[1]); e.d = [(e.b[0] - e.a[0]) / L, (e.b[1] - e.a[1]) / L]; e.n = [-e.d[1], e.d[0]]; if (e.n[0] * (-142 - e.a[0]) + e.n[1] * (-78 - e.a[1]) < 0) e.n = [e.d[1], -e.d[0]]; e.L = L; }
+const on = (e, t, out) => [e.a[0] + e.d[0] * e.L * t + e.n[0] * out, e.a[1] + e.d[1] * e.L * t + e.n[1] * out], turn = (e) => Math.atan2(e.n[0], e.n[1]);
+export const STREET_TREES = [[...on(E1, 0.98, 3.6), 'broad', 0.85], [...on(E2, 0.3, 3.4), 'broad', 0.95], [...on(E2, 0.52, 3.4), 'broad', 0.8], [...on(E1, 0.06, 3.6), 'broad', 0.75]];
+
+export function shelter(B, x, z, yaw, col) {   // open to the front (+z of its own frame), 8.4 m long: a bent tube frame, a back wall with bills, a bench
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c], k = B.of('paint'), o = { col, lamp: 0.45 }, dark = { col: [0.12, 0.12, 0.12], lamp: 0.3, sky: 0.5 }, hw = 4.2;
+  const prof = [[-hw, 0], [-hw + 0.1, 0.9], [-hw + 0.45, 1.75], [-hw + 1.05, 2.3], [-hw + 1.8, 2.5], [hw - 1.8, 2.5], [hw - 1.05, 2.3], [hw - 0.45, 1.75], [hw - 0.1, 0.9], [hw, 0]];
+  for (const d of [0.75, -0.55]) for (let i = 1; i < prof.length; i++) k.bar(P(prof[i - 1][0], prof[i - 1][1], d), P(prof[i][0], prof[i][1], d), 0.17, o);
+  for (let i = 1; i < prof.length; i++) { const [a, b] = [prof[i - 1], prof[i]], q = [P(a[0], a[1] + 0.05, 0.75), P(b[0], b[1] + 0.05, 0.75), P(b[0], b[1] + 0.05, -0.55), P(a[0], a[1] + 0.05, -0.55)]; if (i < 2 || i > prof.length - 2) continue; B.of('sheet').quad(...q, { col: [0.75, 0.74, 0.72], lamp: 0.2 }); B.of('sheet').quad(...[...q].reverse(), { col: [0.5, 0.5, 0.5], sky: 0.4, lamp: 0.5 }); }
+  const b0 = P(0, 0, -0.5); B.of('white').box(b0[0], 0.25, b0[2], hw * 2 - 2.2, 1.75, 0.06, { yaw, col: [0.55, 0.53, 0.48], sky: 0.6, lamp: 0.5 });
+  for (let i = 0; i < 26; i++) { const u = -2.9 + (i * 0.618 % 1) * 5.7, y = 0.55 + (i * 0.37 % 1) * 1.05, q = P(u, 0, -0.455 + (i % 3) * 0.003), h = 0.2 + (i % 4) * 0.06; k.box(q[0], y, q[2], h * 0.72, h, 0.006, { yaw, col: [[0.75, 0.74, 0.7], [0.62, 0.6, 0.5], [0.5, 0.56, 0.6], [0.66, 0.5, 0.42]][i % 4], sky: 0.6, lamp: 0.5 }); }
+  const s0 = P(0, 0, -0.18); B.of('metal').box(s0[0], 0.43, s0[2], 4.6, 0.05, 0.42, { yaw, col: [0.55, 0.55, 0.55], sky: 0.6, lamp: 0.4 }); for (const u of [-2, 0, 2]) { const q = P(u, 0, -0.18); k.box(q[0], 0, q[2], 0.06, 0.43, 0.36, { yaw, ...dark }); }
+  for (const u of [-hw, -2, 0, 2, hw]) { const q = P(u, 0, u === hw || u === -hw ? 0.75 : -0.4); streetPosts.push([q[0], q[2], 0.25]); }
+}
+export function pole(B, x, z, yaw, kind) {   // concrete, square, tapering, 10.5 m
+  const k = B.of('paint'), c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b = 0) => [x + a * c + b * s, y, z - a * s + b * c], CON = { col: [0.52, 0.49, 0.43], lamp: 0.3 }, ST = { col: [0.1, 0.09, 0.08], lamp: 0.2 }, n = 5;
+  for (let i = 0; i < n; i++) { const w = 0.34 - i * 0.032; k.box(x, i * 2.1, z, w, 2.1, w * 0.85, { yaw, ...CON }); } streetPosts.push([x, z, 0.3]);
+  for (const y of [10.1, ...(kind ? [8.3] : [])]) { k.bar(P(-1.1, y, 0.16), P(1.1, y, 0.16), 0.09, ST); k.bar(P(-0.7, y, 0.16), P(0, y - 0.55, 0.16), 0.05, ST); k.bar(P(0.7, y, 0.16), P(0, y - 0.55, 0.16), 0.05, ST); for (const a of [-1, 0, 1]) { const q = P(a, 0, 0.16); k.lathe(q[0], y + 0.05, q[2], [[0.03, 0], [0.075, 0.06], [0.04, 0.09], [0.075, 0.14], [0.04, 0.17], [0.06, 0.22], [0.01, 0.27]], 8, { col: [0.12, 0.05, 0.03] }); } }
+  if (kind) { const t = P(0, 0, 0.75); k.box(t[0], 5.6, t[2], 1.25, 1.1, 0.75, { yaw, col: [0.36, 0.4, 0.4], lamp: 0.3 }); for (let i = 0; i < 9; i++) { const f = P(-0.56 + i * 0.14, 0, 1.17); k.box(f[0], 5.7, f[2], 0.02, 0.85, 0.12, { yaw, col: [0.3, 0.34, 0.34], lamp: 0.3 }); } for (const a of [-0.4, 0, 0.4]) { const q = P(a, 0, 0.75); k.lathe(q[0], 6.7, q[2], [[0.05, 0], [0.09, 0.08], [0.05, 0.13], [0.08, 0.2], [0.02, 0.32]], 8, { col: [0.13, 0.06, 0.04] }); let p = [q[0], 7, q[2]]; const e = P(a * 2.4, 8.35, 0.16); for (let j = 1; j <= 6; j++) { const v = j / 6, m = [q[0] + (e[0] - q[0]) * v, 7 + (e[1] - 7) * v - 0.22 * Math.sin(v * Math.PI), q[2] + (e[2] - q[2]) * v]; k.bar(p, m, 0.02, ST); p = m; } } k.bar(P(-0.7, 5.55, 0.1), P(-0.7, 5.55, 1.2), 0.1, ST); k.bar(P(0.7, 5.55, 0.1), P(0.7, 5.55, 1.2), 0.1, ST); }
+  else { k.bar(P(0, 7.2, 0.1), P(0, 7.9, 1.7), 0.06, ST); const q = P(0, 0, 1.95); k.box(q[0], 7.85, q[2], 0.24, 0.12, 0.55, { yaw, col: [0.4, 0.4, 0.4] }); B.of('glow').box(q[0], 7.82, q[2], 0.18, 0.03, 0.42, { yaw, col: [1, 0.8, 0.5], skip: '' }); }
+  return [-1, 0, 1].map((a) => P(a, 10.36, 0.16));
+}
+export function bus(B, x, z, yaw) {   // a yellow-green town bus, 11.4 m, doors on its right; +z of its own frame is the front
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, y, b) => [x + a * c + b * s, y, z - a * s + b * c], k = B.of('paint'), G = { col: [0.5, 0.62, 0.06], lamp: 0.4 }, D = { col: [0.035, 0.045, 0.05], lamp: 0.15 }, bx = (a, y, b, w, h, d, o) => { const q = P(a, 0, b); k.box(q[0], y, q[2], w, h, d, { yaw, ...o }); };
+  bx(0, 0.36, 0, 2.44, 0.94, 11.4, G); bx(0, 1.3, 0, 2.36, 1.05, 11.3, D); bx(0, 2.35, 0, 2.46, 0.42, 11.4, G); bx(0, 2.77, 0, 2.2, 0.12, 10.9, { ...G, col: [0.55, 0.66, 0.14] }); bx(0, 0.3, 0, 2.3, 0.1, 11.2, { col: [0.05, 0.05, 0.05] });
+  for (const e of [-1, 1]) { for (let i = 0; i <= 8; i++) bx(e * 1.185, 1.3, -5.6 + i * 1.4, 0.06, 1.05, 0.12, G); bx(e * 1.2, 1.76, 0, 0.02, 0.04, 11, { col: [0.08, 0.08, 0.08] }); for (const b of [-3.3, 3.2]) { for (const [r, t, col] of [[0.5, 0.3, [0.025, 0.025, 0.025]], [0.27, 0.32, [0.35, 0.35, 0.34]]]) { const n = 18; for (let i = 0; i < n; i++) { const a0 = i / n * 6.283, a1 = (i + 1) / n * 6.283, w = (a, q) => P(e * (0.95 + t), 0.5 + Math.sin(a) * q, b + Math.cos(a) * q), v = [w(a0, 0), w(a0, r), w(a1, r), w(a1, 0)]; if (e > 0) v.reverse(); k.quad(...v, { col, lamp: 0.2 }); const u = [P(e * (0.95 + t), 0.5 + Math.sin(a0) * r, b + Math.cos(a0) * r), P(e * 0.9, 0.5 + Math.sin(a0) * r, b + Math.cos(a0) * r), P(e * 0.9, 0.5 + Math.sin(a1) * r, b + Math.cos(a1) * r), P(e * (0.95 + t), 0.5 + Math.sin(a1) * r, b + Math.cos(a1) * r)]; if (e < 0) u.reverse(); k.quad(...u, { col, lamp: 0.2 }); } } } }
+  for (const b of [4.3, 0.2]) { bx(-1.22, 0.42, b, 0.03, 1.95, 1.15, D); for (const d of [-0.58, 0, 0.58]) bx(-1.24, 0.42, b + d, 0.03, 1.95, 0.05, { col: [0.3, 0.32, 0.3] }); }
+  bx(0, 0.4, 5.72, 2.4, 0.3, 0.1, { col: [0.1, 0.1, 0.1] }); bx(0, 1.25, 5.68, 2.2, 1.15, 0.05, D); bx(0, 2.42, 5.71, 1.6, 0.27, 0.03, { col: [0.02, 0.02, 0.02] }); for (const a of [-0.95, 0.95]) { bx(a, 0.82, 5.71, 0.34, 0.2, 0.05, { col: [0.8, 0.8, 0.75], lamp: 0.6 }); bx(a, 0.85, -5.71, 0.28, 0.3, 0.05, { col: [0.45, 0.02, 0.02], lamp: 0.5 }); } bx(0, 1.4, -5.67, 1.9, 0.9, 0.05, D); bx(0, 0.4, -5.72, 2.4, 0.3, 0.1, { col: [0.1, 0.1, 0.1] });
+  for (const b of [-4.5, -2.2, 0, 2.2, 4.5]) { const q = P(0, 0, b); streetPosts.push([q[0], q[2], 1.35]); }
+}
+export function squareStreet(B) {
+  streetPosts.length = 0; const S = (e, t, col) => { const p = on(e, t, 5.2); shelter(B, p[0], p[1], turn(e), col); }; S(E1, 0.3, [0.5, 0.17, 0.05]); S(E1, 0.75, [0.5, 0.52, 0.53]);
+  const W = [[E1, 0.52, 1], [E2, 0.12, 0], [E2, 0.42, 1], [E2, 0.78, 0]].map(([e, t, kind]) => { const p = on(e, t, 4.4); return pole(B, p[0], p[1], turn(e) + (kind ? 0 : 0), kind); });
+  for (let i = 1; i < W.length; i++) for (let a = 0; a < 3; a++) { const p = W[i - 1][a], q = W[i][a], n = 10; let o = p; for (let j = 1; j <= n; j++) { const t = j / n, m = [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t - 0.45 * Math.sin(t * Math.PI), p[2] + (q[2] - p[2]) * t]; B.of('paint').bar(o, m, 0.022, { col: [0.04, 0.04, 0.04] }); o = m; } }
+  const p = on(E2, 0.62, 9.5); bus(B, p[0], p[1], Math.atan2(-E2.d[0], -E2.d[1]));
+}
+export function build(ctx) { const B = new Bufs(); shelter(B, -7, 0, 0, [0.5, 0.17, 0.05]); pole(B, 0, 0, 0, 1); bus(B, 5, 0, 0); return B.meshes(mats(ctx), new Group()); }

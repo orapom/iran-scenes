@@ -33,6 +33,10 @@ a little further back so that the wall's top and the sky show. The same camera s
 | wear, cables and fittings of its walls | `square-walls.js` | after `koj-3`, `ava-6` |
 | cartons and packets | `packs.js` | drawn, no lettering |
 | streets, Shohada Square, cars | `streets.js`, `car.js` | today only |
+| garden of the square, green island, lantern | `garden.js` | today only, after `com-shohada-square-of-kazerun-10` and the satellite image; benches and trees placed after the photo |
+| shelters, power poles, bus | `square-street.js` | today only, after `com-shohada-square-of-kazerun-1`, `-2`; their places inferred |
+| broad evergreen of the square | `broad-tree.js` | after the same photos; species not known |
+| prayer hall of the Shohada mosque | `mosque-hall.js` | today only, inferred: roof and place from the satellite image, inside after such halls in general |
 | Shohada mosque of the bazaar, its tiles | `mosque.js`, `mosque-tiles.js` | today only, after `com-shohada-bazaar-mosque-of-kazerun-1..3`; court and rear partly inferred |
 | Sang-farsh fruit and vegetable market | `market.js` | today only, after `com-sang-farsh-fruit-and-vegetable-market`, `com-view-of-kazerun-18`; stalls inferred |
 | shrine of Sayyed Mir Abdollah | `mir-abdollah.js` | today only, outside only, after `com-view-of-kazerun-18` |
@@ -62,10 +66,10 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - In the 1920s state nearly all shops can only be seen from the lane: the goods on their ledges block the way in. Today about 360 can be entered.
 - Not built yet: the Abafath shrine and the Shah Hamzeh shrine (greyed on the map): no photo or description of either was found, and the place of the second is unproven.
 - The seminary: no photo of its walls was found, so arcades, windows and heights are inferred; its rooms and domed hall are not built inside.
-- The garden of Shohada Square: outline from the satellite image; the places of its trees are inferred, benches and paths are missing.
+- The garden of Shohada Square: outline, walks and plots from the satellite image; benches, trees, shelters, poles and bus are placed after the photos, not surveyed; the trees' species is not known.
 - The shrine of Sayyed Mir Abdollah: its inside, and the foot of its front, were not seen; only the outside is built.
 - The Shohada mosque: its sizes are estimated from three photos; the lettering of its bands is not confirmed, so scrolls stand there; the court is
-  known only from what shows through its lattices, its prayer hall is closed off, and one door leaf stands open for the visitor. When the photos
+  known only from the satellite image and what shows through its lattices, the inside of its prayer hall is inferred, and the door stands open for the visitor. When the photos
   were taken it was unfinished; whether the minarets have been finished since is not known. Its muqarnas is simpler than the real one.
 - The Haj Taj mosque's front is inferred and its inside is not built; nor is the inside of the 1920s bath.
 - Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.

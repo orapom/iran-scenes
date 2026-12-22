@@ -2,11 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: fifth pass, the garden of Shohada Square and the mosque's court and hall
+- **Added:** the garden (`garden.js`): stone wall set back behind the painted kerb, lawn, stone walks, plots, benches, strings of lamps from the monument, the green
+  island with lantern and chained bollards; bus shelters, power poles with transformers, a town bus (`square-street.js`); a broad evergreen tree (`broad-tree.js`).
+- **Added, inferred:** the prayer hall of the Shohada mosque (`mosque-hall.js`), walk in; it has its own place on the site map.
+- **Corrected:** the mosque's court is open and deeper and holds a round basin (satellite image). Before, the hall was a closed dark wall.
+- **Changed:** the cars have rounded bodies, set-in glass and real wheels; triangles in the meshes are shaded rightly (wheels were black).
+- **Reviewed by:** builder only, against the photos and the satellite image. Codex: unavailable.
+- **Left:** wear on the goods; the species of the square's trees; the insides of the seminary, the shrine and the Haj Taj mosque; the lettering of the mosque.
+
 ## 2026-12-22: ready for switching eras without a stop
 - **Changed:** the build runs in steps (`steps()` in `kazerun-bazaar.js`, `matsBySteps()` in `mats.js`); each era has its own lamp state, so both can be alive at once; the drawn
   sheets are shared by the eras. Nothing looks different.
 - **Reviewed by:** builder only: pictures day and night, both eras; `tools/check-era-switch.mjs`.
-- **Left:** hand the steps to the engine (`build` as the generator itself) once the engine that takes them is live.
+- **Done since:** the engine takes the steps. `tools/check-era-switch.mjs`, 23 Dec, on a busy machine: longest stop 0.8 s at the first switch, 0.05 to 0.5 s after it (1.2 to 2.4 s before).
 
 ## 2026-12-22: fourth pass, Shohada Square set right, three neighbours
 - **Corrected:** the Shohada mosque stood about 30 m too far north and turned wrongly; it, the round island, the garden north of it, the edge of the square and the

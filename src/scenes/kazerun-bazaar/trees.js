@@ -3,6 +3,7 @@ import { InstancedMesh, Matrix4, Quaternion, Vector3, Group, Color } from 'three
 import { Buf } from './geo.js';
 import { mats } from './mats.js';
 import { rng } from '../../tex.js';
+import { broad } from './broad-tree.js';
 export const meta = {
   id: 'kazerun-bazaar/trees', name: { fa: 'نخل و نارنج', en: 'Date palm and bitter orange' }, kind: 'tree', place: 'kazerun-bazaar', made: 'code',
   size: { w: 7, d: 7, h: 11 }, sources: ['places/kazerun-bazaar/NOTES.md#what-the-writers-saw'], budget: { tris: 6000 },
@@ -23,9 +24,9 @@ export function orange(b, near, r = rng(3)) {
 }
 export function trees(M, list) {
   const g = new Group(), sets = {}; g.name = 'trees';
-  for (const [k, f] of [['palm', palm], ['orange', orange]]) {
+  for (const [k, f] of [['palm', palm], ['orange', orange], ['broad', broad]]) {
     const L = list.filter((t) => t[2] === k).map(([x, z, , s], i) => [x, z, new Matrix4().compose(new Vector3(x, 0, z), new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), i * 2.1), new Vector3(s, s, s))]);
-    sets[k] = { L, m: [true, false].map((near) => { const b = new Buf(); f(b, near); const m = new InstancedMesh(b.geometry(), M.leaf, near ? Math.min(14, L.length) : L.length); m.frustumCulled = false; m.castShadow = near; m.count = 0; m.userData.noCollide = true; m.name = `${k} ${near ? 'near' : 'far'}`; g.add(m); return m; }) };
+    sets[k] = { L, m: [true, false].map((near) => { const b = new Buf(); f(b, near); const m = new InstancedMesh(b.geometry(), M.leaf, Math.max(1, near ? Math.min(14, L.length) : L.length)); m.frustumCulled = false; m.castShadow = near; m.count = 0; m.userData.noCollide = true; m.name = `${k} ${near ? 'near' : 'far'}`; g.add(m); return m; }) };
   }
   g.userData.place = (cam) => { for (const { L, m } of Object.values(sets)) { const d = L.map((t) => [Math.hypot(t[0] - cam.x, t[1] - cam.z), t[2]]).sort((a, b) => a[0] - b[0]), c = [0, 0]; for (const [q, x] of d) { const k = q < 45 && c[0] < m[0].instanceMatrix.count ? 0 : 1; m[k].setMatrixAt(c[k]++, x); } m.forEach((x, k) => { x.count = c[k]; x.instanceMatrix.needsUpdate = true; }); } };
   void Color; return g;

@@ -72,6 +72,12 @@ None. The shop signs are left blank: the texts in the photos are names of people
 A measured plan; a photo older than the 1920s inside the bazaar; the year Abu Ishaq street was cut; names and places of the caravanserais and baths;
 night photos inside the lanes.
 
+## Shohada Square and its garden
+Round island 33 m across, a garden widening north of it to about 78 m, reddish and buff walks and three paved plots, a small green triangle in the roadway to the
+south: traced on the satellite image (B). Kerb about 0.4 m in yellow and blue tile, a white stone wall set back behind it, benches of white blocks, strings of lamps,
+a brown floodlight mast (`com-shohada-square-of-kazerun-10`); bent steel shelters, one orange, one grey, concrete poles with transformers, a yellow-green bus (`-1`, `-2`); a black
+lantern and chained bollards (`com-sang-farsh-fruit-and-vegetable-market`). Sizes estimated from the photos; how many trees and benches stand where is not surveyed.
+
 ## Shohada mosque
 
 On the south-west side of Shohada Square, its front from about (-193, 80) to (-178, 57), looking north-east by east. **Corrected in the fourth pass:** until then it stood some
@@ -84,6 +90,8 @@ On the south-west side of Shohada Square, its front from about (-193, 80) to (-1
 | Wings | tall bay 4.0 x 8.1 m with one lattice window, low bay 4.6 x 6.1 m with two | photo 1, estimate |
 | Foot | white marble under the portal (1.25 m), dark stone with pale engraved panels under the wings (1.1 m) | photo 1 |
 | Tiles | navy lettered band round the portal, turquoise spandrels, cream glazed-brick edges, a twisted turquoise rope round the arches, white vases at the foot of the bands; wings in a pale ten-pointed star net with turquoise and orange | photos 1-3 |
+| Court | buff paving about 15 m deep behind the gallery, lower than its neighbours (their shadows fall into it); a pale round basin about 4.5 m across, a little south-west of the middle | satellite image (B) |
+| Prayer hall | a pale flat roof south-west of the court, on the side of the qibla (front looks 57° east of north, so the hall faces 237°); 24 x 14 m taken. Inside not known: columns, mihrab, minbar and carpets are inferred (D) | satellite image (B) |
 | Muqarnas | navy and white cells in turquoise ribs, a star at the crown | photos 2, 3 |
 | Doors | turquoise steel, two leaves, star lattice above, a panel below; a smaller door in the left side wall (the one in the right wall is inferred, not seen) | photos 2, 3 |
 | Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays; taken as 14.2 m and 16.6 m high | photo 1, estimate |

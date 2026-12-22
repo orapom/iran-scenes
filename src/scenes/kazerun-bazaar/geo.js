@@ -11,7 +11,9 @@ export class Buf {
   // corners anticlockwise seen from the front; uv: [[u, v] x4] in metres; sky, lamp: a number or one per corner
   quad(a, b, c, d, { uv, col = [1, 1, 1], sky = 1, lamp = 0 } = {}) {
     let ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2]; const vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
-    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
+    if (l < 1e-9) { const e = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f = [d[0] - b[0], d[1] - b[1], d[2] - b[2]]; nx = e[1] * f[2] - e[2] * f[1]; ny = e[2] * f[0] - e[0] * f[2]; nz = e[0] * f[1] - e[1] * f[0]; l = Math.hypot(nx, ny, nz) || 1; }   // two corners in one: by its diagonals
+    nx /= l; ny /= l; nz /= l;
     if (!uv) { const U = Math.hypot(ux, uy, uz), W = Math.hypot(vx, vy, vz), o = (a[0] * 0.7 + a[2] * 0.9) % 7; uv = [[o, a[1]], [o + U, a[1]], [o + U, a[1] + W], [o, a[1] + W]]; }
     const S = (k) => (sky.length ? sky[k] : sky), Q = (k) => (lamp.length ? lamp[k] : lamp), i = this.count;
     [a, b, c, d].forEach((q, k) => this.v(q[0], q[1], q[2], nx, ny, nz, uv[k][0], uv[k][1], col, S(k), Q(k)));

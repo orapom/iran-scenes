@@ -68,6 +68,7 @@ function* textures() {   // a yield after each sheet, so that the page goes on m
   })(), 2, 5);
   yield; T.earth = draw((u, v) => { const a = f(n8, u, v, 8, 6), g = n256(u * 256, v * 256), p = f(n64, u, v, 64, 2); let c = mix3([186, 164, 130], [154, 132, 102], a); if (p > 0.72) c = mix3(c, [120, 108, 90], 0.6); const k = 0.94 + 0.1 * g; return [c[0] * k, c[1] * k, c[2] * k, a * 0.6 + p * 0.5]; }, 5, 3);
   yield; T.asphalt = draw((u, v) => { const g = n256(u * 256, v * 256), a = f(n8, u, v, 8, 5), k = 84 + 24 * g + 12 * (a - 0.5); return [k, k * 0.99, k * 0.97, g]; }, 4, 1);
+  yield; T.grass = draw((u, v, x, y) => { const a = f(n8, u, v), b = at(F16, u + 0.3, v), g = n256(x * 0.9, y * 0.5), s = at(F64, u * 2, v), dry = smooth(0.5, 0.72, a * 0.6 + b * 0.4); let c = mix3([92, 116, 48], [142, 134, 74], dry * 0.8); c = mix3(c, [128, 108, 78], 0.7 * smooth(0.68, 0.78, b)); const k = 0.62 + 0.42 * g + 0.3 * (s - 0.5); return [c[0] * k, c[1] * k, c[2] * k, g]; }, 3.4, 2);   // lawn, dry in patches
   yield; T.weave = draw((u, v) => { const a = Math.sin(u * 402) * Math.sin(v * 402), g = f(n16, u, v, 16, 3), k = 226 + 14 * a + 20 * (g - 0.5); return [k, k, k, a * 0.5 + 0.5]; }, 0.6, 0.8);
   yield; T.brush = draw((u, v) => { const ring = at(F64, 0.3, v * 0.7), d = f(n16, u, v), s = at(F64, u, v * 0.1), k = 0.92 + 0.07 * ring + 0.02 * s - 0.02 * smooth(0.45, 0.75, d); const c = 235 * Math.min(1, k); return [c, c, c * 0.99, d * 0.22 + ring * 0.12]; }, 0.7, 1.1);   // spun and knocked about: rings, dents, dull patches
   yield; T.sign = draw((u, v) => { const a = f(n8, u, v), s = at(F64, u, v * 0.08), k = 0.86 + 0.18 * a - 0.3 * smooth(0.55, 0.75, s) * 0.8; let c = [250 * k, 248 * k, 242 * k]; c = mix3(c, [120, 84, 58], 0.8 * smooth(0.66, 0.74, a * 0.6 + s * 0.4)); return [...c, 0.5]; }, 2.6, 0);
@@ -133,14 +134,14 @@ export function* matsBySteps(ctx) {
     limed: std(T.white, {}, false, 0.9, null, 'wall'), paver: std(T.paver, { roughness: 0.6 }, false, null, null, 'floor'), print: std({ map: printSheet(), normalMap: null }, { roughness: 0.95, side: DoubleSide }),
     terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), scallop: std(T.scallop, { roughness: 0.78 }, false, null, null, 'floor'),
     shutter: std(T.shutter, { roughness: 0.55, metalness: 0.25 }, false, null, null, 'foot'), pack: std({ map: packSheet(), normalMap: null }, { roughness: 0.8 }), sign: std(T.sign, { roughness: 0.5 }), sheet: std(T.sheet, { roughness: 0.6, metalness: 0.3, side: DoubleSide }), wood: std(T.wood, { roughness: 0.8 }), mat: std(T.mat, { side: DoubleSide, alphaTest: 0.5 }),
-    stone: std(T.stone), earth: lam(T.earth, {}, 0.33), asphalt: lam(T.asphalt), house: lam(T.render, {}, 0.62), cloth: std(T.weave, { roughness: 0.95, side: DoubleSide }), metal: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.55, map: T.brush.map, normalMap: T.brush.normalMap, normalScale: new Vector2(0.5, 0.5) })), paint: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })),
+    stone: std(T.stone), earth: lam(T.earth, {}, 0.33), asphalt: lam(T.asphalt), grass: lam(T.grass), house: lam(T.render, {}, 0.62), cloth: std(T.weave, { roughness: 0.95, side: DoubleSide }), metal: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.55, map: T.brush.map, normalMap: T.brush.normalMap, normalScale: new Vector2(0.5, 0.5) })), paint: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.6 })),
     shade: new MeshBasicMaterial({ map: T.spot, transparent: true, depthWrite: false, blending: MultiplyBlending, premultipliedAlpha: true, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),   // the soft dark under things that stand on the ground
     spill: new MeshBasicMaterial({ map: T.fall, color: '#000', transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }),   // shop light on the paving at night
     leaf: lam(null, { side: DoubleSide }),
     glow: new MeshBasicMaterial({ color: '#6b675f' }), tube: new MeshBasicMaterial({ color: '#fff6e2' }),   // lane lamps (applyColors lights them), shop tubes
   };
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
-  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'paver', 'earth', 'asphalt', 'shade', 'spill']) M[k].userData.noShadow = true;
+  for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'spill']) M[k].userData.noShadow = true;
   const env = envOf(ctx.renderer); if (env) { M.metal.envMap = env; M.metal.metalness = 0.9; M.metal.roughness = 0.33; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
   cache.set(ctx.scene, M); return M;
 }

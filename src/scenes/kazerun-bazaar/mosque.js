@@ -1,22 +1,24 @@
 // The Shohada mosque of the bazaar on the west side of Shohada square, as it stands: unfinished (com-shohada-bazaar-mosque-of-
 // kazerun-1, -2, -3). A tiled portal with a muqarnas hood, two tiled wings with lattice windows, bare yellow brick behind them, the
 // stumps of two minarets in steel and brick. Through the lattices the photos show the brick gallery and, across a court, a tiled
-// front with arches; what lies further in is not known and is only closed off here.
+// front with arches. On the satellite
+// image the buff court holds a pale round basin and runs back to a pale roof on the side of the qibla: the prayer hall (mosque-hall.js).
 import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
 import { Q, mosqueMats } from './mosque-tiles.js';
+import { hall } from './mosque-hall.js';
 import { archAt } from '../../lib/shrine/arch.js';
 
 export const meta = {
   id: 'kazerun-bazaar/shohada-mosque', name: { fa: 'مسجد شهدای بازار', en: 'Shohada mosque of the bazaar' }, kind: 'building', place: 'kazerun-bazaar', made: 'code',
-  size: { w: 24.6, d: 26, h: 17 }, sources: ['places/kazerun-bazaar/NOTES.md#shohada-mosque'], budget: { tris: 60000 },
+  size: { w: 24.6, d: 34.6, h: 17 }, sources: ['places/kazerun-bazaar/NOTES.md#shohada-mosque'], budget: { tris: 60000 },
 };
 // middle of the front on the ground and where it looks (+z of its own frame), from the plan
-export const MOSQUE = { x: -185, z: -68.2, yaw: Math.atan2(0.835, -0.55), w: 24.6, d: 26 };
+export const MOSQUE = { x: -185, z: -68.2, yaw: Math.atan2(0.835, -0.55), w: 24.6, d: 34.6 };
 export const inMosque = (x, z, pad = 0) => { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw), dx = x - MOSQUE.x, dz = z - MOSQUE.z, a = dx * c - dz * s, b = dx * s + dz * c; return Math.abs(a) < MOSQUE.w / 2 + pad && b < 9 + pad && b > -MOSQUE.d - pad; };
 
-const CREAM = [0.8, 0.73, 0.42], TURQ = [0.02, 0.3, 0.36], STEEL = [0.09, 0.045, 0.035], MARB = [0.86, 0.85, 0.83], WZ = -0.35, BACK = -5.6, FAR = -19, half = Q.pw / 2, end = half + Q.tall + Q.low;
+const CREAM = [0.8, 0.73, 0.42], TURQ = [0.02, 0.3, 0.36], STEEL = [0.09, 0.045, 0.035], MARB = [0.86, 0.85, 0.83], WZ = -0.35, BACK = -5.6, FAR = -20.4, REAR = -34.4, half = Q.pw / 2, end = half + Q.tall + Q.low;
 
 export function mosque(B) {
   const F = B.of('mq-front'), W = B.of('mq-wing'), I = B.of('mq-iwan'), C = B.of('mq-cell'), K = B.of('mq-brick'), N = B.of('mq-net'), p = B.of('paint'), w = B.of('white'), T = B.of('terrazzo');
@@ -53,7 +55,7 @@ export function mosque(B) {
   const dado = (P, x0, x1) => w.quad(P(x0, Q.floor, 0.03), P(x1, Q.floor, 0.03), P(x1, Q.dado, 0.03), P(x0, Q.dado, 0.03), { col: MARB, ...ins }); dado(back, -Q.hw, -D.hw); dado(back, D.hw, Q.hw); for (const P of [sideL, sideR]) { dado(P, -Q.d / 2, -S.hw); dado(P, S.hw, Q.d / 2); }
   moulding(back, D, Q.floor, 0.055, [0.03, 0.42, 0.46], 0.0, 40); reveal(p, back, D, Q.floor, 0, -0.35, { col: TURQ, ...ins });
   for (const P of [sideL, sideR]) { moulding(P, S, Q.floor, 0.04, [0.03, 0.42, 0.46], 0, 50); reveal(p, P, S, Q.floor, 0, -0.14, { col: TURQ, ...ins }); leaf(P, S, 1, -0.1); leaf(P, S, -1, -0.1); }
-  leaf(back, D, -1, -0.18); { const c = Math.cos(1.4), s = Math.sin(1.4); leaf((x, y, z = 0) => back(D.hw - (D.hw - x) * c, y, -0.18 - (D.hw - x) * s + z), D, 1, 0); }   // one leaf stands open for the visitor (shut in the photos)
+  for (const e of [-1, 1]) { const c = Math.cos(1.52), s = Math.sin(1.52); leaf((x, y, z = 0) => back(e * (D.hw - (D.hw - e * x) * c), y, -0.18 - (D.hw - e * x) * s + z), D, e, 0); }   // both leaves stand open for the visitor (shut in the photos)
   function leaf(P, a, e, z) {   // half a door: frame, panel below, lattice above
     const X = (y) => Math.max(0.02, archAt(a.hw, a.spring, a.apex, y) - 0.03), k = { col: TURQ, sky: 0.7, lamp: 0.6 }, f = 0.075, y0 = Q.floor + 0.02, ym = y0 + (a.apex > 3 ? 0.75 : 0.62), n = 12, Y = [ym, ...Array.from({ length: n + 1 }, (_, i) => Math.max(ym, a.spring + (a.apex - 0.05 - a.spring) * (i / n) ** 0.8))];
     const bar = (x0, y, x1, y1, t = f) => p.bar(P(e * x0, y, z), P(e * x1, y1, z), t, k), two = (v, b, o) => { b.quad(...v, o); };
@@ -76,17 +78,18 @@ export function mosque(B) {
     const g = { sky: 0.42, lamp: 0.3 }, zi = -0.35; for (const [x0, x1, top, a] of [[0, Q.tall, Q.th, Q.win], [Q.tall, mid, Q.lh, Q.small[0]], [mid, Q.tall + Q.low, Q.lh, Q.small[1]]]) holed(K, (x, y) => P(x, y, zi), (x, y) => [x, y], x0, x1, Q.base, top - 0.4, a, g, -e); q(K, [P(Q.tall + Q.low, 0, zi), P(0, 0, zi), P(0, Q.base, zi), P(Q.tall + Q.low, Q.base, zi)], g);
     for (const [x0, x1, top] of [[0, Q.tall, Q.th - 0.4], [Q.tall, Q.tall + Q.low, Q.lh - 0.4]]) { const n = Math.round((x1 - x0) / 0.8), d = (x1 - x0) / n; for (let i = 0; i < n; i++) { const a = x0 + i * d; K.sheet(6, 1, (u, v) => ({ p: P(a + u * d, top - 0.06 + 0.1 * Math.sin(u * Math.PI), v * (BACK - WZ)), uv: [v * 5.2, u * d], sky: 0.4, lamp: 0.3 }), {}); p.bar(P(a, top - 0.08, 0), P(a, top - 0.08, BACK - WZ), 0.12, { col: STEEL, sky: 0.45, lamp: 0.2 }); } q(w, [P(x0, top + 0.12, 0), P(x1, top + 0.12, 0), P(x1, top + 0.12, BACK - WZ), P(x0, top + 0.12, BACK - WZ)], { col: [0.5, 0.48, 0.44] }); q(K, [P(x1, top - 2, BACK - WZ), P(x0, top - 2, BACK - WZ), P(x0, top + 0.4, BACK - WZ), P(x1, top + 0.4, BACK - WZ)], { sky: 0.6, lamp: 0.3 }); }
     q(K, [P(Q.tall, Q.lh - 0.4, 0), P(Q.tall, Q.lh - 0.4, BACK - WZ), P(Q.tall, Q.th, BACK - WZ), P(Q.tall, Q.th, 0)], { lamp: 0.3 });
-    q(K, [[e * end, 0, WZ], [e * end, 0, -26], [e * end, Q.lh, -26], [e * end, Q.lh, WZ]], { lamp: 0.25 }); q(K, [[e * (end - 0.3), 0, -26], [e * (end - 0.3), 0, WZ - 0.35], [e * (end - 0.3), Q.lh, WZ - 0.35], [e * (end - 0.3), Q.lh, -26]], { sky: 0.8, lamp: 0.25 });
-    q(K, [[e * (end - 0.3), Q.lh, BACK], [e * end, Q.lh, BACK], [e * end, Q.lh, -26], [e * (end - 0.3), Q.lh, -26]], {}); p.box(e * (half + Q.tall / 2), Q.th, WZ - 0.12, Q.tall, 0.06, 0.36, { col: CREAM }); p.box(e * (half + Q.tall + Q.low / 2), Q.lh, WZ - 0.12, Q.low, 0.06, 0.36, { col: CREAM });
+    q(K, [[e * end, 0, WZ], [e * end, 0, REAR], [e * end, Q.lh, REAR], [e * end, Q.lh, WZ]], { lamp: 0.25 }); q(K, [[e * (end - 0.3), 0, REAR], [e * (end - 0.3), 0, WZ - 0.35], [e * (end - 0.3), Q.lh, WZ - 0.35], [e * (end - 0.3), Q.lh, REAR]], { sky: 0.8, lamp: 0.25 });
+    q(K, [[e * (end - 0.3), Q.lh, BACK], [e * end, Q.lh, BACK], [e * end, Q.lh, REAR], [e * (end - 0.3), Q.lh, REAR]], {}); p.box(e * (half + Q.tall / 2), Q.th, WZ - 0.12, Q.tall, 0.06, 0.36, { col: CREAM }); p.box(e * (half + Q.tall + Q.low / 2), Q.lh, WZ - 0.12, Q.low, 0.06, 0.36, { col: CREAM });
     minaret(e * (half + 2.0), -3.4, e < 0 ? 14.2 : 16.6);
   }
   // the gallery's court side: brick with wide pointed openings (one is seen through the right-hand window); the court; the tiled front across it
   const O = [-9.6, -5.6, 0, 5.6, 9.6], hw = [1.3, 1.5, 1.5, 1.5, 1.3]; O.forEach((x, i) => { const x0 = i ? (O[i - 1] + x) / 2 : -end + 0.3, x1 = i < 4 ? (O[i + 1] + x) / 2 : end - 0.3, a = { x, hw: hw[i], spring: 2.5, apex: 4.0 }, o = { sky: 0.55, lamp: 0.3 }; holed(K, (u, y) => [u, y, BACK], (u, y) => [u, y], x0, x1, 0, 5.7, a, o); holed(K, (u, y) => [u, y, BACK - 0.35], (u, y) => [u, y], x0, x1, 0, 5.7, a, { sky: 0.9, lamp: 0.3 }, -1); reveal(K, (u, y, z) => [u, y, BACK + z], a, 0, 0, -0.35, o); }); K.quad([-end + 0.3, 5.7, BACK], [end - 0.3, 5.7, BACK], [end - 0.3, 5.7, BACK - 0.35], [-end + 0.3, 5.7, BACK - 0.35], {});
   K.quad([-half, 5.7, -2.95], [half, 5.7, -2.95], [half, 5.7, BACK], [-half, 5.7, BACK], { sky: 0.45, lamp: 0.3 }); for (const e of [-1, 1]) K.quad([e * half, 5.7, -2.95], [e * half, 5.7, BACK], [e * half, Q.th - 0.3, BACK], [e * half, Q.th - 0.3, -2.95], { sky: 0.6, lamp: 0.3 });   // over the way behind the portal
   T.quad([-end, 0.02, WZ - 0.35], [end, 0.02, WZ - 0.35], [end, 0.02, BACK - 0.35], [-end, 0.02, BACK - 0.35], { sky: 0.5, lamp: 0.35 }); T.quad([-end, 0.02, BACK - 0.35], [end, 0.02, BACK - 0.35], [end, 0.02, FAR], [-end, 0.02, FAR], { sky: 0.95, lamp: 0.35 });
-  const half2 = (Q.low) / 2, m0 = (Q.small[0].x + Q.small[1].x) / 2; for (let i = 0; i < 5; i++) { const x0 = -end + 0.3 + i * (2 * end - 0.6) / 5, wd = (2 * end - 0.6) / 5, a = { ...Q.small[0] }, sx = wd / (m0 - Q.tall), P = (x, y, z = 0) => [x0 + (x - Q.tall) * sx, y, FAR + z]; void half2; holed(W, P, (x, y) => [x / (Q.tall + Q.low), y / Q.th], Q.tall, m0, 0, Q.lh, { ...a }, { sky: 0.9, lamp: 0.4 }); net((x, y) => P(x, y, -0.2), a, 0, [0.74, 0.7, 0.6], { sky: 0.8, lamp: 0.4 }); reveal(p, P, a, 0, 0, -0.5, { col: [0.36, 0.43, 0.45], sky: 0.6, lamp: 0.3 }); }
-  p.quad([-end + 0.3, 0, FAR - 0.5], [end - 0.3, 0, FAR - 0.5], [end - 0.3, Q.lh, FAR - 0.5], [-end + 0.3, Q.lh, FAR - 0.5], { col: [0.03, 0.028, 0.025], sky: 0.4 });   // not known beyond: closed, dark
-  w.quad([-end, Q.lh, FAR], [end, Q.lh, FAR], [end, Q.lh, -26], [-end, Q.lh, -26], { col: [0.55, 0.52, 0.47] }); K.quad([end, 0, -26], [-end, 0, -26], [-end, Q.lh, -26], [end, Q.lh, -26], {});
+  const m0 = (Q.small[0].x + Q.small[1].x) / 2; for (let i = 0; i < 5; i++) { const x0 = -end + 0.3 + i * (2 * end - 0.6) / 5, wd = (2 * end - 0.6) / 5, a = { ...Q.small[0] }, sx = wd / (m0 - Q.tall), P = (x, y, z = 0) => [x0 + (x - Q.tall) * sx, y, FAR + z]; holed(W, P, (x, y) => [x / (Q.tall + Q.low), y / Q.th], Q.tall, m0, 0, Q.lh, { ...a }, { sky: 0.9, lamp: 0.4 }); if (i !== 2) net((x, y) => P(x, y, -0.2), a, 0, [0.74, 0.7, 0.6], { sky: 0.8, lamp: 0.4 }); reveal(p, P, a, 0, 0, -0.5, { col: [0.36, 0.43, 0.45], sky: 0.6, lamp: 0.3 }); }
+  hall(B, { end, front: FAR, rear: REAR, h: Q.lh, bays: 5 });
+  // the basin: a low round rim of pale stone, blue inside
+  const px = -1.35, pz = -12.9, U = { col: [0.62, 0.59, 0.52], lamp: 0.3 }; p.lathe(px, 0.02, pz, [[2.35, 0], [2.35, 0.42], [2.0, 0.42], [2.0, 0.28]], 40, U); for (let i = 0; i < 40; i++) { const a = i / 40 * 6.2832, b = (i + 1) / 40 * 6.2832; B.of('metal').quad([px + Math.cos(b) * 2, 0.31, pz + Math.sin(b) * 2], [px + Math.cos(a) * 2, 0.31, pz + Math.sin(a) * 2], [px, 0.31, pz], [px, 0.31, pz], { col: [0.05, 0.2, 0.23], lamp: 0.2 }); }
   B.of('scallop').quad([-end - 1, 0.0, 9], [end + 1, 0.0, 9], [end + 1, 0.0, WZ], [-end - 1, 0.0, WZ], { lamp: 0.5 });   // the paving before it
 
   for (let i = 0; i < 4; i++) p.box(5.2, 0.42 + (i > 1 ? 0.12 + (i - 2) * 0.17 : 0), 7.6 + (i > 1 ? 0.24 : (i - 0.5) * 0.2), 2.4, i > 1 ? 0.13 : 0.04, i > 1 ? 0.04 : 0.17, { col: [0.85, 0.6, 0.01], lamp: 0.4, skip: '' }); for (const e of [-1, 1]) p.box(5.2 + e * 1.05, 0, 7.65, 0.06, 0.88, 0.42, { col: [0.7, 0.48, 0.01], lamp: 0.4 });   // the yellow bench of photo 1
