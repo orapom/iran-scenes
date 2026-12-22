@@ -1,5 +1,4 @@
-// What else lies on the Lar plain: grey boulders half sunk in the turf, round cushions of thorny milk-vetch (gavan,
-// some in pink flower), and a flock of sheep grazing far off on the left, drifting slowly as they eat.
+// What else is on the Lar plain: grey boulders half sunk in the turf, and a flock of sheep grazing far off on the left, drifting slowly as they eat.
 import { IcosahedronGeometry, SphereGeometry, BoxGeometry, BufferGeometry, Float32BufferAttribute, InstancedMesh, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, MathUtils, Group } from 'three';
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng } from '../../tex.js';
@@ -8,7 +7,7 @@ import { addUniforms, hazeFrag } from './shade.js';
 
 const DEG = Math.PI / 180;
 
-function hazed(m, desat = 0.4) {
+export function hazed(m, desat = 0.4) {
   m.onBeforeCompile = (sh) => {
     addUniforms(sh);
     sh.fragmentShader = hazeFrag(sh.fragmentShader).replace('#include <color_fragment>', `#include <color_fragment>
@@ -129,29 +128,6 @@ export function rocks(L, tex) {
     im.setMatrixAt(im.count, o.matrix); im.setColorAt(im.count, c.copy(cols[Math.floor(r() * cols.length)]).multiplyScalar(0.85 + r() * 0.3)); im.count++;
   }
   return group;
-}
-
-export function cushions(L) {
-  // a cushion is a mound of small grey-green leaves, its pink flowers scattered over it (r3.jpg), not a painted pad:
-  // each vertex gets its own leafy shade, and the flowering ones only a speckle of pink
-  const g = lumpy(3, 9, 0.22, 0.6), vr = rng(919), va = [];
-  for (let i = 0; i < g.attributes.position.count; i++) { const k = vr(); va.push(...(k < 0.18 ? [1.5, 0.85, 1.25] : k < 0.4 ? [0.65, 0.68, 0.6] : [0.85 + vr() * 0.3, 0.9 + vr() * 0.25, 0.8 + vr() * 0.2])); }
-  g.setAttribute('color', new Float32BufferAttribute(va, 3));
-  const m = hazed(new MeshLambertMaterial({ vertexColors: true }));
-  const N = 520, mesh = new InstancedMesh(g, m, N), o = new Object3D(), c = new Color(), r = rng(909);
-  const base = [new Color('#6f7a52'), new Color('#7f8660'), new Color('#5d6a43')], pink = new Color('#a06088'), dry = new Color('#9a9068');
-  let n = 0;
-  for (let t = 0; t < N * 6 && n < N; t++) {
-    const rr = 7 + Math.pow(r(), 1.3) * 260, az = (-58 + r() * 116) * DEG;
-    const x = Math.sin(az) * rr, z = -Math.cos(az) * rr, info = {}, y = L.land(x, z, info);
-    if (info.rd < info.rw * 0.5 + 2 || r() > 0.35 + 0.65 * (1 - L.flowers(x, z))) continue; // they grow where flowers don't
-    const s = 0.22 + r() * 0.3;
-    o.position.set(x, y - s * 0.12, z); o.rotation.set(0, r() * 6.3, 0); o.scale.set(s * (1 + r() * 0.4), s, s * (1 + r() * 0.4)); o.updateMatrix();
-    c.copy(base[Math.floor(r() * 3)]); const k = r(); if (k < 0.34) c.lerp(pink, 0.22 + r() * 0.25); else if (k < 0.5) c.lerp(dry, 0.6);
-    mesh.setMatrixAt(n, o.matrix); mesh.setColorAt(n, c.multiplyScalar(0.85 + r() * 0.3)); n++;
-  }
-  mesh.count = n;
-  return mesh;
 }
 
 // a sheep: woolly body, dark head and legs (vertex colours), about 1.3 m long

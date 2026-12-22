@@ -4,9 +4,7 @@
 - **Province / country:** «مازندران» / Mazandaran, Iran
 - **Scene:** `src/scenes/damavand.js`, parts in `src/scenes/damavand/`
 - **Live:** https://orapom.github.io/iran-scenes/damavand/
-- **State:** built. The live site shows pass 2 (commit `07b61c1`, 2026-12-15). A pass 3 sits in the working tree, not
-  committed, because the sun and moon fall outside the phone frame. A refine round was briefed on 2026-12-16 but has
-  no log, so as far as recorded it has not run.
+- **State:** built; walkable and flyable at true scale (pass of 2026-12-22).
 
 ## What it is
 Mount Damavand is the lone, nearly symmetrical stratovolcano of the central Alborz, the highest peak in Iran and the
@@ -20,63 +18,49 @@ winding across the middle distance, brown volcanic boulders, pink-flowering thor
 قهوه‌ای، بوته‌های خاردار گل‌صورتی و گلهٔ گوسفند.
 
 ## The viewpoint and why
-The camera stands at eye height (1.65 m) on a 3.6 m knoll on the Lar plain, looking straight along −z, slightly
-upward, with a 40° field of view; the code calls this direction east-north-east up the Lar valley. The summit stands
-11° right of the view axis. On portrait screens the camera turns up to 6.5° to the right, towards the cone. This is
-the classic view from the plain north of the mountain: the cone rises alone over a flowering meadow with the river in
-front, as in the Commons photos of the Lar plain (`refs/r1.jpg`, `r2.jpg`) and the pass-3 match photos (day
-`refs/refs3/fl_fl1_16.jpg`, night `refs/refs3/ph_twan7_884221.jpg`). The exact real-world camera spot has never been
-fixed; the outside review of 2026-12-16 says it "remains unverified".
+The camera stands 1.65 m above the Lar plain at 35.90132° N, 51.99058° E, 2,506 m above the sea, on the terrace over
+the Delichai river a little way from the Lar dam, looking north-east (bearing 50°) with a 40° field of view. The summit is 12.3 km
+away, 11° right of the axis and 14° up. The spot was found on 2026-12-22 by fitting the skyline of `refs/r1.jpg` to
+the elevation data (it matches within about 0.4°); `refs/refs3/fl_fl1_13.jpg` is taken from nearly the same place. On
+portrait screens the camera turns up to 10° to the right, towards the cone.
 
 ## How it is built
+Everything is at true scale and in its true place: metres, the viewpoint at the origin, −z along bearing 50°, y = height
+above the sea − 2,500 m. The land is real elevation data; what the data is too coarse to hold is added by rule.
+
 | Part | File(s) | How |
 |---|---|---|
-| entry, lights, sun, river mirror, portrait pan | `src/scenes/damavand.js` | sun at `SUN_NDC`, shading light `LIGHT` (az −62°, el 34°), river mirror render every 4 s, own glare sprite on the engine's sun, lights per theme, pan for narrow screens |
-| land and foothills | `src/scenes/damavand/terrain.js` (`makeLand`, `landMaterial`, `landMesh`) | one polar grid round the camera (880 × 450, ±62°, 1.5–1,150 m); simplex noise foothills with limestone cliff bands, hummocks, far Alborz with tilted coloured strata; per-pixel detail at three scales |
-| erosion | `src/scenes/damavand/erosion.js` | droplet erosion run once at start-up: 30,000 drops on a 354 × 190 raster of 6 m cells carve gullies and lay scree fans |
-| the cone | `src/scenes/damavand/terrain.js` (`damavandMesh`, `coneMaterial`) | a second polar grid round the summit (440 × 210); profile `(1 − u)^1.75`; snowfields, tongues, lava ribs and rock colours drawn per pixel; small crater |
-| baked shadows | `src/scenes/damavand/terrain.js` (`bakeSun`) | rays marched towards the fixed sun from the grid vertices at start-up |
-| noise | `src/scenes/damavand/noise.js` | seeded 2D simplex and fractal sums |
-| detail textures | `src/scenes/damavand/textures.js` | a 512² tiling noise sheet and a normal map made at start-up (no photos) |
-| haze and wind | `src/scenes/damavand/shade.js` | shared uniforms, aerial-perspective haze, the wind for grass and flowers |
-| grass | `src/scenes/damavand/grass.js` | 36,000 instanced tufts of 8 curved blades, 1.6–95 m |
-| flowers | `src/scenes/damavand/flowers.js` | 6,000 instanced flowers (red, yellow, purple, white, in drifts) and 30,000 buttercup clumps |
-| river | `src/scenes/damavand/water.js` | a ribbon along the river path with a shader: planar reflection, ripples fading with distance, pebbly bed, night glow |
-| boulders, cushions, sheep | `src/scenes/damavand/props.js` | fractured-icosahedron boulders (5 shapes), 520 thorn cushions, 34 grazing sheep |
+| entry, lights, camera, explore | `src/scenes/damavand.js` | light from the shared sky's real sun or moon; own glare sprite; walk, climb and fly over 18 × 25 km |
+| elevation data | `damavand/data/dem.js`, `decode.js` | 19 × 27 km at 36 m and 90 × 90 km at 250 m, packed (591 KB); made by `damavand/dem/make.py` |
+| rivers, roads, paths, lakes | `damavand/data/lines.js`, `waters.js` | real lines (OpenStreetMap, © OpenStreetMap contributors, ODbL) |
+| heights | `damavand/heights.js` | made on the graphics card in three nested squares (44 m, 10 m and 1.5 m a texel, the finest following the visitor): the data's smooth curve, gullies down the real slopes, the volcano's ribs, river beds, road treads; read back for walking |
+| mesh | `damavand/land.js` | a quadtree of one instanced grid, squares doubling with distance, gliding into each other |
+| what it is made of | `damavand/material.js` | per pixel by height, slope, hollows and place: meadow, pasture, rock bands, the Delichai bluffs, western limestone, volcanic scree, snow in the gullies, sulphur, roads, water |
+| shadows | `damavand/shadow.js` | marched over the heights toward the sun or moon, again when it has turned 1.5° |
+| grass, flowers | `damavand/grass.js`, `flowers.js` | instanced tufts, poppies and others in drifts, buttercups |
+| cushion plants | `damavand/cushions.js` | gavan and thyme: domes of separate leaf sprays |
+| boulders, sheep | `damavand/props.js` | fractured blocks; 34 grazing sheep |
+| textures, noise, haze, wind | `damavand/textures.js`, `noise.js`, `shade.js` | made at start-up (no photos) |
 
 ## Day and night
-The shared engine's day/night switch. At night the land is desaturated towards blue-grey, the snow keeps a faint
-moonlit glow, the river carries the night sky's glow and the flowers stay faintly visible (pass 3, compared with the
-night match photo of the cone under the Milky Way). Light intensities day → night: sun 3.6 → 1.35, hemisphere
-1.05 → 0.62, back 0.55 → 0.25. There are no artificial lights in this view.
+The shared sky (`src/lib/sky.js`) with its real sun and moon; the land's shadows follow them. At night colours fade
+toward blue-grey, the meadow most, the snow least. No artificial lights in this view.
 
 ## Eras
 `today` only (a natural place).
 
 ## Known gaps
-- Phone: the sun and the moon fall outside the frame (pass 3; blocks publishing it), and the cone's right shoulder runs
-  out of the portrait frame (outside review).
-- Outside review of 2026-12-16, seven points not yet checked against the photos: summit and snow too even; foothills
-  end in near-vertical faces and the snowy spire on the left is too dominant; river a clean-edged blue ribbon; flowers
-  repetitive and flat; night on the phone too blue-black; sheep identical ovals in a line.
-- From the pass-3 log: no cumulus round the summit; a fine stipple on the cone's lower flanks; snow layout plausible
-  for June but not a copy of the real gullies; foothills hide more of the cone's foot than in the photos; the sun on the
-  left is a lighting choice (it would not stand north of an ENE view); foothills rounder than the real cliffed ridge;
-  river one channel, not braided, no cut banks; the left Alborz peak is coarse; the Milky Way fainter than in the
-  long-exposure photo; near grass blades a little long; no tracks or bare-soil paths.
-- Not yet to the repo standard for nature scenes: the terrain is procedural, shaped by eye to the photos, not from
-  elevation data; the sky is the engine's, not `src/lib/sky.js`; sheep and birds are not from `src/lib/`; plant
-  species are not named with sources.
-- None of the 198 reference images has a recorded URL (see `SOURCES.md`).
-- Frame cost is over the ~6 ms budget (below).
-- Stale comments: `terrain.js` line 3 (cone size and angle), `props.js` line 1 ("grey boulders"), `flowers.js` line 1.
+- Grass, flowers and stones stand only round the opening viewpoint; elsewhere the ground is painted.
+- Huts, camps, the dam and the crater's fumaroles are not built yet.
+- The elevation data smooths cliffs and narrow gorges; the crags of the western ranges are rounder than in the photos.
+- The snow is a rule (height, hollows, aspect) for June, not a copy of one year's snow.
+- Sheep are simple and not from a shared library.
+- None of the 198 older reference images has a recorded URL (see `SOURCES.md`).
 
 ## Frame time
-Measured headless at 2560 × 1600, 120 frames (machine not named in the logs):
-- Pass 3 (working tree), "machine fairly quiet": day 8.4 ms, night 9.0 ms; phone 4.7–4.8 ms; start-up 1.61–1.63 s.
-- Pass 2 (live), interleaved with the committed version under the same load: day 7.7–7.9 ms, night 8.4–9.2 ms;
-  phone 6.4–7.9 ms; start-up 1.5–1.6 s.
-Not yet measured on the reference M3 Pro.
+2026-12-22, headless at 2560 × 1600 on a busy machine (load 20–30, not the budget's conditions), alternating with the
+version it replaced: new 18–28 ms, old 20–22 ms; phone 6–7 ms; start-up 1.0–2.0 s against 3.5–4.1 s. The earlier version measured 8.4 / 9.0 ms day /
+night on a quiet machine. Still to be measured quiet.
 
 ## History of the place
 Damavand is a stratovolcano in the central Alborz, about 5,610 m high by the figure the English Wikipedia uses (the

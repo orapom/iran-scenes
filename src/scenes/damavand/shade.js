@@ -9,6 +9,8 @@ export const U = {
   uHazeK: { value: 0.0011 },       // haze per unit of distance
   // the sun: high on the left of the view (we look east-north-east), raking across the cone and the hills
   uSunDir: { value: new Vector3(0.29, 0.82, -0.5).normalize() },  // the light we shade with (set by the scene)
+  uSkyHi: { value: new Color('#3f74b8') }, uSkyLo: { value: new Color('#b9cfe4') }, uSunCol: { value: new Color(1, 1, 1) },   // the sky the water mirrors
+  uSnow: { value: 4300 },          // the altitude the snow breaks up at (June)
   uSunSeen: { value: new Vector3(0, 0.3, -1).normalize() },         // where the disc is drawn on screen (set by the scene)
 };
 

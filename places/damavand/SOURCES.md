@@ -214,4 +214,5 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Wikipedia (fa): قله دماوند | https://fa.wikipedia.org/wiki/قله_دماوند | height and prominence as given there, Zahhak and Arash legends, national natural monument and heritage listing dates |
 | Wikipedia (en): Lar National Park | https://en.wikipedia.org/wiki/Lar_National_Park | park area, protection dates, Lar dam inside the park |
 | Wikimedia Commons category | https://commons.wikimedia.org/wiki/Category:Mount_Damavand | the `ref` in `src/places.js`; source of `refs/r1.jpg`–`r8.jpg` (individual file URLs not recorded) |
-| Elevation data | none | not used: the terrain is procedural, shaped by eye to the photos |
+| SRTM 1 arc-second elevation (public domain), as packaged in the skadi tiles | https://elevation-tiles-prod.s3.amazonaws.com/skadi/ (tiles N35E051, N35E052, N36E051, N36E052) | all the land's heights (2026-12-22) |
+| OpenStreetMap, © OpenStreetMap contributors, ODbL 1.0 | https://www.openstreetmap.org/ (way ids are kept in `src/scenes/damavand/data/lines.js`) | rivers, streams, roads, paths, the Lar reservoir, huts, camps and peak names (2026-12-22) |

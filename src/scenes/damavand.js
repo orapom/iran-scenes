@@ -2,21 +2,27 @@
 // foothills, a meadow of mixed green, yellow-green and dry grass with drifts of flowers under the camera, the Lar river
 // mirroring the sky and its banks, sheep grazing far off. The camera never moves far, so all the detail is spent on
 // that one view. Modules live in ./damavand/.
-import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PerspectiveCamera, WebGLRenderTarget, HalfFloatType, LinearFilter, Matrix4, AdditiveBlending, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace } from 'three';
+import { Group, Vector3, Color, DirectionalLight, FogExp2, MathUtils, PerspectiveCamera, AdditiveBlending, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace } from 'three';
 import { U } from './damavand/shade.js';
 import { detailTextures } from './damavand/textures.js';
-import { makeLand, landMaterial, landMesh, backLandMesh, damavandMesh, KNOLL } from './damavand/terrain.js';
+import { FRAME } from './damavand/data/dem.js';
+import { makeLines } from './damavand/waters.js';
+import { makeHeights } from './damavand/heights.js';
+import { makeShadows } from './damavand/shadow.js';
+import { landMesh } from './damavand/land.js';
+import { landMaterial, yellowAt } from './damavand/material.js';
+import { simplex2, fbm2 } from './damavand/noise.js';
 import { grassField } from './damavand/grass.js';
 import { flowerField } from './damavand/flowers.js';
-import { riverMesh } from './damavand/water.js';
-import { rocks, cushions, sheep } from './damavand/props.js';
+import { cushions } from './damavand/cushions.js';
+import { rocks, sheep } from './damavand/props.js';
 
 // We look east-north-east up the Lar valley. The sun stands high on the left, in clear sky (the engine's few clouds
 // start on the right and drift right); the light we shade with comes from the same side, lower and further round, so
 // it rakes across the cone and the hills and every rib, gully and cliff throws a shadow to the right.
 const SUN_NDC = [-0.8, 0.86];
 const LIGHT = { az: -62, el: 34 };
-const CAM = { pos: new Vector3(0, KNOLL + 1.65, 0), look: new Vector3(0, KNOLL + 4.3, -100), fov: 40 };
+const CAM = { pos: new Vector3(0, 1.65, 0), look: new Vector3(0, 4.3, -100), fov: 40 };
 
 // the sun's glare: bright right at the disc's rim (the disc covers the inner 22%), dropping steeply, then a faint bloom
 function glareTexture() {
@@ -33,7 +39,8 @@ function glareTexture() {
 
 function build(ctx) {
   const { scene, lights, renderer } = ctx;
-  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0009); // main.js recolours it each frame; our shaders use their own haze
+  ctx.camera.near = 0.3; ctx.camera.far = 90000; ctx.camera.updateProjectionMatrix();
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 1e-5); // main.js recolours it each frame; our shaders use their own haze
 
   // the sun's direction as the engine will draw it (desktop framing), and the light we shade with (same side)
   const sc = new PerspectiveCamera(CAM.fov, 1.6, 0.1, 2000); sc.position.copy(CAM.pos); sc.lookAt(CAM.look); sc.updateMatrixWorld();
@@ -42,38 +49,31 @@ function build(ctx) {
   U.uSunDir.value.set(Math.sin(la) * Math.cos(le), Math.sin(le), -Math.cos(la) * Math.cos(le));
   U.uSunSeen.value.copy(sunSeen);
 
-  const tex = detailTextures();
-  const L = makeLand();
-  const mat = landMaterial(tex);
-  const land = landMesh(L, mat), back = backLandMesh(L, mat), cone = damavandMesh(tex);
-  scene.add(land, back, cone);
+  const small = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 500;
+  const tex = detailTextures(), lines = makeLines();
+  const H = makeHeights(renderer, lines, small); H.follow(0, 0);
+  const shadows = makeShadows(renderer, H, small), mat = landMaterial(H, shadows, tex, small ? 40 : 48), land = landMesh(H, mat, small);
+  const Y0 = H.height(0, 0); CAM.pos.set(0, Y0 + 1.65, 0); CAM.look.set(0, Y0 + 4.3, -100);
+  scene.add(land.mesh);
+  // what the plants ask of the land: its height, and how far the water is
+  const nF = simplex2(77), L = {
+    land(x, z, o) { if (o) { const w = lines.near(x, z); o.rd = w.d; o.rw = w.hw * 2; o.rl = w.y; } return H.height(x, z); },
+    river: { dist: (x, z) => lines.near(x, z).d, width: (x, z) => lines.near(x, z).hw * 2 },
+    flowers: (x, z) => MathUtils.clamp((fbm2(nF, x * 0.012, z * 0.012, 3) + 0.12) * 2.2, 0, 1), yellow: yellowAt(tex),
+  };
   const grass = grassField(L), flowers = flowerField(L);
   grass.renderOrder = -1; for (const f of flowers.children) f.renderOrder = -1; // drawn first, so the ground under them is skipped by the depth test
-  scene.add(grass, flowers);
-  const river = riverMesh(L, tex), herd = sheep(L);
-  const stones = rocks(L, tex);
-  scene.add(river.mesh, stones, cushions(L), herd.mesh);
-  if (/[?&]debug=1/.test(location.search)) window.__dmv = { scene, grass, flowers, L };
-
-  // the river's mirror: the scene seen from below the water plane, drawn into a small texture now and then (the view
-  // hardly changes), which the water samples where each reflected ray would land
-  const rt = new WebGLRenderTarget(1024, 320, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: true });
-  const mcam = new PerspectiveCamera(30, 1, 1, 3000), mvp = new Matrix4();
-  let lastNight = -1, lastT = -99; const lastP = new Vector3();
-  river.reflect(rt.texture, mvp);
-  function drawMirror(camera) {
-    const lv = river.level;
-    mcam.position.set(camera.position.x, 2 * lv - camera.position.y, camera.position.z);
-    // aimed a little upward (the reflected rays leave the water at 2-15° above the horizon), wide enough sideways to
-    // cover the whole river in frame
-    mcam.fov = 34; mcam.aspect = 5.2; mcam.updateProjectionMatrix();
-    mcam.lookAt(mcam.position.x, mcam.position.y + Math.tan(8 * Math.PI / 180) * 100, mcam.position.z - 100);
-    mcam.updateMatrixWorld();
-    mvp.multiplyMatrices(mcam.projectionMatrix, mcam.matrixWorldInverse);
-    river.mesh.visible = false;
-    renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, mcam); renderer.setRenderTarget(null);
-    river.mesh.visible = true;
-  }
+  const herd = sheep(L), stones = rocks(L, tex);
+  scene.add(grass, flowers, stones, cushions(L, new Group()), herd.mesh);
+  if (/[?&]debug=1/.test(location.search)) { window.__dmv = { ctx, scene, grass, flowers, L, H, land, tiles: 0 }; console.log('damavand land', Math.round(H.ms()), 'ms'); }
+  // the land's squares are chosen for the camera that draws them (explore mode moves it after update)
+  if (window.__dmv) Object.assign(window.__dmv, { U, shadows, mat });
+  scene.onBeforeRender = (r, s, cam) => {
+    if (!cam.isPerspectiveCamera) return;
+    if (H.follow(cam.position.x, cam.position.z)) land.moved();
+    shadows.turn(U.uSunDir.value);   // (here, not in applyColors: the first frame's drawing is held back)
+    const n = land.select(cam); if (window.__dmv) window.__dmv.tiles = n;
+  };
 
   // the engine's sun glare is added after tone mapping and burns a flat white plate several degrees wide in this clear
   // mountain sky: tone its two glow sprites down (only their tint; the engine still places and fades them)
@@ -96,17 +96,14 @@ function build(ctx) {
 
   return {
     camera: { pos: CAM.pos.clone(), look: CAM.look.clone(), fov: CAM.fov },
-    sky: { ndc: SUN_NDC },
+    sky: { ndc: SUN_NDC, heading: FRAME.heading },
     flock: { yMin: 12, yMax: 34, zMin: -140, zMax: -75 },
-    // walk the Lar plain from the viewpoint: down to the river (it is shallow: one wades), over the meadow and up the
-    // foothills, about 600 m round; fly over it (the cone and the far Alborz stay a backdrop: they are drawn
-    // miniaturised, see terrain.js)
+    // walk, climb and fly at true scale: the Lar plain, the hills, the whole mountain to its crater
     explore: {
-      bounds: Array.from({ length: 32 }, (_, i) => { const a = i / 32 * Math.PI * 2, r = 600; return [Math.sin(a) * r, -Math.cos(a) * r]; }),
-      ground: [land, back],
-      solids: () => [stones],
-      step: 0.6, cell: 0.25,
-      fly: { maxY: 140, up: 25 },
+      bounds: [[-8000, -19700], [10600, -19700], [10600, 6000], [-8000, 6000]],
+      terrain: { height: H.height, blocked: (x, z, h) => h < H.lake.y + 0.02 },
+      step: 0.75,
+      fly: { maxY: 4300, up: 30, speed: 60 },
       debug: /[?&]debug=1/.test(location.search),
     },
     update(t, dt, camera) {
@@ -115,30 +112,20 @@ function build(ctx) {
       // narrow (phone) screens: turn a little toward the cone so its summit stays on screen
       const pan = MathUtils.clamp((1.05 - camera.aspect) / 0.6, 0, 1) * 10 * Math.PI / 180;
       if (pan > 0) camera.rotateY(-pan);
-      // redraw the mirror when the light changes (day/night easing) and every few seconds for the drifting clouds
-      const nt = U.uNight.value;
-      camera.updateMatrixWorld();
-      // (and when the eye has moved: walking or flying in explore mode; the explorer sets the camera after this)
-      if (Math.abs(nt - lastNight) > 0.004 || t - lastT > 4 || t < lastT || (camera.position.distanceToSquared(lastP) > 0.25 && t - lastT > 0.1)) { drawMirror(camera); lastNight = nt; lastT = t; lastP.copy(camera.position); }
     },
     applyColors(col, night, sky) {
       // the light from the real sun (or the moon at night), as the shared sky places it, so the shading keeps its true
       // side and height; never lower than 14° (a raking light that low would black out the plain); the baked shadows
-      // are worked out again when it has turned more than 4°
+      // are worked out again when it has turned more than 1.5°
       if (sky && sky.realSunDir) {
         lt.copy(sky.sunAlt > -4 ? sky.realSunDir : sky.realMoonDir);
         if (lt.y < 0.24) { const h = Math.hypot(lt.x, lt.z) || 1; lt.x *= 0.97 / h; lt.z *= 0.97 / h; lt.y = 0.24; lt.normalize(); }
-        if (lt.angleTo(U.uSunDir.value) > 4 * Math.PI / 180) {
-          const t0 = performance.now();
-          U.uSunDir.value.copy(lt); sun.position.copy(lt).multiplyScalar(100);
-          land.geometry.userData.rebake(); cone.geometry.userData.rebake();
-          if (window.__dmv) window.__dmv.bakeMs = performance.now() - t0;
-        }
+        U.uSunDir.value.copy(lt); sun.position.copy(lt).multiplyScalar(100);
         U.uSunSeen.value.copy(sky.sunAlt > -4 ? sky.sunDir : sky.moonDir);
       }
-      U.uNight.value = night; river.colors(col); glare.material.opacity = 1 - night;
+      U.uNight.value = night; U.uSkyHi.value.copy(col.sky1); U.uSkyLo.value.copy(col.sky3); glare.material.opacity = 1 - night;
       hz.copy(col.sky3).lerp(col.sky2, 0.3); U.uHaze.value.copy(hz);
-      U.uHazeK.value = MathUtils.lerp(0.00068, 0.0006, night); // the clear air of a 2,500 m plateau
+      U.uHazeK.value = MathUtils.lerp(2.7e-5, 2e-5, night); // the clear air of a 2,500 m plateau, per metre
       const { hemi, back, key } = lights;
       sun.color.copy(day.sun).lerp(day.moon, night); sun.intensity = MathUtils.lerp(3.6, 1.6, night);
       hemi.color.copy(day.skyDay).lerp(day.skyNight, night); hemi.groundColor.copy(day.gDay).lerp(day.gNight, night);

@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the real mountain, at true scale
+- **Changed:** the miniature, invented land is replaced by the real one from elevation data: Damavand 12.3 km away with
+  its own ridges and gullies, the real hills between, the Delichai and its bluffs, the Lar reservoir, the Alborz to the
+  horizon; the viewpoint is now a real spot. Rivers, roads and paths at their mapped places. Explore mode walks, climbs
+  and flies over 18 × 25 km up to the summit (it was a 600 m plain with a painted mountain). Snow lies in the real
+  gullies. Buttercups with cupped, tilted flowers and leaves, thinner drifts, gaps in the grass, leafy cushion plants,
+  a quieter night meadow.
+- **Reviewed by:** Codex: unavailable (at its usage limit); the older Codex review's points and the photos were used.
+- **Left:** plants round the visitor away from the viewpoint; site map; huts, dam, crater; crags too round.
+
 ## 2026-12-22: place folder
 - **Changed:** `places/damavand/` made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

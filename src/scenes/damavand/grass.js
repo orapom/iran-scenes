@@ -74,7 +74,7 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.25, 1.12, 0.6), smoothstep(0.75, 1.0, vT) * vR * 0.5); // sun-dried tips
     diffuseColor.rgb *= 1.0 - 0.1 * smoothstep(40.0, 90.0, vDist);       // far tufts merge into the turf colour
     float lum = dot(diffuseColor.rgb, vec3(0.3, 0.55, 0.15));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.88, 0.95, 1.06), 0.28 * uNight);`);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * vec3(0.88, 0.95, 1.06), 0.55 * uNight);`);
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
     inner(sh);
@@ -85,7 +85,7 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
   const mesh = new InstancedMesh(geo, m, count), o = new Object3D(), c = new Color(), r = rng(91);
   // Lar meadow turf is not one green: fresh green in the damp hollows, yellow-green on the swells, dry straw-coloured
   // patches where the soil is thin, all in broad soft-edged drifts (two noise fields), plus tuft-to-tuft variety
-  const greens = ['#4f6c2a', '#5a7430', '#46622a', '#62783a', '#557035', '#6b7a3c', '#4b6630'].map((h) => new Color(h));
+  const greens = ['#566a30', '#5f7236', '#4e612e', '#697640', '#5b6c3a', '#727a42', '#525f34'].map((h) => new Color(h));
   const yelGreen = [new Color('#7f8a3a'), new Color('#8d8c42'), new Color('#76843c')];
   const straw = [new Color('#a89b62'), new Color('#9a8c58'), new Color('#b3a56e')];
   const nW = simplex2(717), nD = simplex2(733);
@@ -97,6 +97,7 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     const info = {}; const y = L.land(x, z, info, false, true);
     const gap = info.rd - info.rw * 0.5 - 4.5;
     if (gap < 0) continue;                                       // not in the river nor on its gravel bars
+    const thin = MathUtils.clamp((fbm2(nD, x * 0.16 + 9, z * 0.16, 2) - 0.1) * 4, 0, 1); if (r() < thin * 0.75) continue;   // gaps, where stones and soil show
     const bank = 0.4 + 0.6 * Math.min(1, gap / 8);               // close-cropped by the water
     const s = 0.75 + r() * 0.55;
     const fade = 1 - 0.8 * Math.pow(MathUtils.smoothstep(rr, r1 * 0.45, r1), 1.2); // shorter toward the edge: no rim

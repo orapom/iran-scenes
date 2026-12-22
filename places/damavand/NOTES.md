@@ -18,9 +18,11 @@ real-world measurement. Build logs are in `briefs/`.
 | Photo colours, by eye (sRGB) | upper rock #5b5560–#6e6468; lower apron #a08878–#b79a84; snow #f4f6fa sun / #c9d3e4 shade; plain turf #5f8a2e–#7a9a35; buttercup wash #c9c62e; hill grass #6e8a45; limestone cliffs #8d8a86; sky zenith #3f6fb5, horizon #bcd0e6 | build log 2026-12-15 (pass 3, 19:41): sampled from the match photos |
 | Night photo colours, by eye | sky #1b2740; snow #8f9db8; land nearly black-green | build log 2026-12-15 (pass 3, 19:41): `refs3/ph_twan7_884221.jpg` |
 | Photo colours, patch means (sRGB) | turf #656B46 (hazy day); buttercup field #6F7221; clear sky #357CC6–#698DC1; cut earth bank #847669; boulders in evening light #513925; cone rock in shade #4D5460 | build log 2026-12-15 (pass 3, 19:58): measured from the match photos |
-| Camera (code) | eye 1.65 m on a 3.6 m knoll; looks at (0, knoll + 4.3, −100); fov 40°; portrait pan up to 6.5° | `src/scenes/damavand.js`, `terrain.js`; real spot not verified |
-| Summit placement (code) | 11° right of the view axis, 720 units away, 160 units high; cone base radius 480 units | `src/scenes/damavand/terrain.js` `PEAK` |
-| Cone profile (code) | `(1 − u)^1.75`, ~30° under the summit; crater ~2 units deep, radius ~6.5 (size not measured) | `src/scenes/damavand/terrain.js` |
-| Sun on screen (code) | ndc [−0.8, 0.86] (pass 3); [−0.3, 0.88] (pass 2, live); [0.7, 0.8] (pass 1) | `src/scenes/damavand.js`; build logs 2026-12-15 |
-| Haze (code) | 0.00068 per unit by day, 0.0006 at night | `src/scenes/damavand.js` |
-| Counts (code) | grass 36,000 tufts; flowers 6,000; buttercup clumps 30,000; thorn cushions 520; sheep 34; boulders 5 shapes × up to 150 | `src/scenes/damavand/grass.js`, `flowers.js`, `props.js` |
+| Viewpoint | 35.901317 N, 51.990576 E, 2,506 m, bearing 50° | skyline of `refs/r1.jpg` fitted to the elevation data, 2026-12-22 (error ~7 px, 0.4°) |
+| Summit from the viewpoint | 12.3 km, 10.9° right of the axis, ~14° up; the data's highest cell 5,597 m | elevation data |
+| Lar reservoir's surface | 2,479 m (the median height of its mapped shore) | elevation data, OpenStreetMap way 205608156 |
+| Delichai | passes ~190 m in front of the viewpoint, 20 m below; 2,547 → 2,478 m over the mapped reach | OpenStreetMap way 316529257, elevation data |
+| Third camp hut (بارگاه سوم) | 4,240 m, on the south route | OpenStreetMap way 307642862, elevation data |
+| Snow (June photos) | whole above ~4,800 m, tongues in the gullies to ~3,900–4,200 m | `refs/r1.jpg`, `refs/refs3/fl_fl1_13.jpg` |
+| Haze (code) | 0.000027 per metre by day, 0.00002 at night | `src/scenes/damavand.js` |
+| Counts (code) | grass up to 36,000 tufts; flowers 3,200; buttercup clumps 20,000; cushions up to 690; sheep 34; boulders 5 shapes × up to 150 | `src/scenes/damavand/` |
