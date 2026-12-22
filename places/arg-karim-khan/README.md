@@ -27,7 +27,7 @@ the camera turns to look at the tower.
 Other views, set with `?view=`: `gate` (the entrance façade and the tile panel), `garden` (the courtyard along the
 channel), `footing` (the exposed foundation pit at the foot of the leaning tower), `aerial`, and the interiors `rooms`
 (a west residential suite), `bath` (the octagonal changing room) and `warm` (the four-column hot room). The scene also
-supports walking and flying (`explore`): every room, hall and court, and by a stair behind the west talar the roofs and the wall-walk. The photo sources behind these views are listed in
+supports walking and flying (`explore`): every room, hall and court, by six stairs beside the talars the roofs and the wall-walk, and three of the four towers up to their lookouts. The photo sources behind these views are listed in
 `src/scenes/arg-karim-khan/README.md` (Commons Category:Karim_Khan_Citadel, a street photo of the settled tower,
 drone and aerial views, plans). No reference photos have been saved in `refs/` yet (see `SOURCES.md`).
 
@@ -44,6 +44,8 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 | tower footing pit | `src/scenes/arg-karim-khan/footing-layout.js` | The crescent pit, retaining wall, coping and steps at the foot of the southeast tower, traced from overhead and street photos. |
 | tile panel over the gate | `src/scenes/arg-karim-khan/mural.js` | Procedural canvas drawing of the panel (Rostam and the White Div). |
 | the plan of the wings | `wing-layout.js` | Bays, rooms, corner halls and the east range, read from the conservation study's Figure 4; the generator, the runtime parts and the site map all use it. |
+| towers inside | `tower-layout.js`, `parts/tower-inside.js` | A round room of 5 m on each of three storeys, a winding stair, the short ways in from the corner halls (north-west, south-west, south-east); six levels of explore mode. |
+| roof stairs | `sculta/interiors.mjs` (`roofStairs`, `wallStair`) | One on each side of every shahneshin: in the thickness behind the west talar, inside the outer wall behind the north and south ones. |
 | eaves, parapet | `parts/eaves.js`, `parts/brick-parapet.js` | Carved wooden eaves and the lozenge brick parapet, level round all four ranges. |
 | talars | `parts/talar-column.js`, `muqarnas-capital.js`, `talar-walls.js`, `muqarnas-cornice.js`, `shahneshin.js` | Stone columns (N, S), spiral wooden columns (W), plasterwork, plank ceilings, tiered half domes; each talar in its own state. |
 | windows, doors, dado | `parts/wide-window.js`, `door-bay.js`, `orosi-inside.js`, `carved-dado.js`, `step-rail.js`, `rolled-awning.js`, `spandrel-tiles.js` | Lattice and clear windows, entrance bays with steps, coloured glass seen from inside, carved slabs, awnings, tiled spandrels. |
@@ -51,7 +53,7 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 | gate range | `parts/gate-door.js`, `hashti-dome.js`, `gate-plaque.js` | Studded leaves, the rib net under the closed dome, the star-shaped plaque (text not confirmed: plain field). |
 | bath | `parts/bath-column.js`, `bath-relief.js`, `materials/bath-ceiling.js` | Twisted columns with muqarnas capitals, deer relief, niche hoods, arabesque domes. |
 | lamps | `parts/court-lamps.js`, `materials/night-glow.js` | Floodlights at the pier feet and lamps in the rooms, worked out per pixel. |
-| site map | `sitemap.js`, `sitemap-around.js` | Every tower, room, hall, court, pool and roof, on three floors; the town from OpenStreetMap. |
+| site map | `sitemap.js`, `sitemap-around.js` | Every tower, room, hall, court, pool and roof, on five floors; the town from OpenStreetMap. |
 | interior ornament | `src/scenes/arg-karim-khan/ornament.js` | Canvas textures: orosi sashes, painted plaster, cartouches, flower bouquets, ceilings, rugs, garlands. |
 | scene notes | `src/scenes/arg-karim-khan/README.md` | Dimensions, sources, view and explore parameters. |
 
@@ -72,8 +74,9 @@ From the review (`reviews/2026-12-21-astra-review.md`), the 22 Dec changelog ent
 - Night lighting of the outer walls is even and one orange colour (the court's follows a dusk photo).
 - Brickwork and stone of the outer walls are too regular; the tower ornament bands read as dark printed bricks rather than relief.
 - Courtyard trees are too large and dense: they hide the wings from most of the garden walks. Forecourt flags are too regular.
-- Tower interiors, the bath's furnace, the small upper rooms over the entrances and five of the six roof stairs are not built (grey on
-  the site map). The corner halls and east rooms have the plan's shape but plain plaster: no photo of them was found.
+- The north-east tower (neither plan draws a way in), the bath's furnace, the small upper rooms over the entrances with their own small
+  stairs, and the stair in the north-east corner of the gate range are not built (grey on the site map). The other towers' finish, windows
+  and use inside are undocumented: plain plaster. Their three storeys rest on one uncited sentence of an encyclopaedia. The corner halls and east rooms have the plan's shape but plain plaster: no photo of them was found.
 - The plaque over the inner gate has no text until a legible photo is found.
 - `/favicon.ico` 404 on every scene (the site template declares no icon; fix belongs in `tools/build.mjs`).
 - No reference photos saved in `refs/` / `SOURCES.md` yet.

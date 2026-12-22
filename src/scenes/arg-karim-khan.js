@@ -28,6 +28,8 @@ import { build as awnings } from './arg-karim-khan/parts/rolled-awning.js';
 import { build as spandrelTiles } from './arg-karim-khan/parts/spandrel-tiles.js';
 import { build as lamps } from './arg-karim-khan/parts/court-lamps.js';
 import { build as tableau } from './arg-karim-khan/parts/court-tableau.js';
+import { build as towerInside } from './arg-karim-khan/parts/tower-inside.js';
+import { TOWERS, CENTRE } from './arg-karim-khan/tower-layout.js';
 import { FLOOR } from './arg-karim-khan/wing-layout.js';
 import { partHooks } from '../lib/part.js';
 
@@ -63,6 +65,8 @@ export default {
     root.add(bathColumns(ctx,BATH_COLUMNS,M),bathRelief(ctx,true,M));
     const leaves=gateLeaves(ctx,true); root.add(leaves); solids.push(leaves);
     for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
+    const towers=towerInside(ctx,true); root.add(towers); const shut=Object.values(towers.userData.solids); solids.push(...shut.map(s=>s[0]));
+    const storey=(k,i)=>towers.userData.floors[k][i];
     // Keep the plaza clear above the sunken bath and the exposed tower footing.
     const square=new Shape().moveTo(-100,-116).lineTo(-100,116).lineTo(100,116).lineTo(100,-116).closePath();
     square.holes.push(new Path().moveTo(-36.4,-59.4).lineTo(-7.6,-59.4).lineTo(-7.6,-46.8).lineTo(-36.4,-46.8).closePath());
@@ -106,9 +110,12 @@ export default {
       sky:{ndc:[-.84,.74]},
       flock:{yMin:26,yMax:38,zMin:7,zMax:35},
       explore:{
-        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('stair'),root.getObjectByName('bathfloor'),root.getObjectByName('footbed')].filter(Boolean),solids:()=>solids,posts,
-        // the roofs and the walk behind the breastwork, joined to the ground floor by the stair behind the west talar
-        levelId:'g',levels:[{id:'roof',ground:['roof','brick','stair','wallstair'].map(k=>root.getObjectByName(k)),solids:()=>[...solids,root.getObjectByName('Brick parapet')],posts:[]}],
+        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('stair'),root.getObjectByName('bathfloor'),root.getObjectByName('footbed'),...Object.keys(TOWERS).map(k=>storey(k,0))].filter(Boolean),solids:()=>solids,posts,
+        // the roofs and the walk behind the breastwork, joined to the ground floor by the stairs beside the three talars and those in the towers
+        levelId:'g',levels:[{id:'roof',ground:[...['roof','brick','stair','wallstair','tower'].map(k=>root.getObjectByName(k)),...Object.keys(TOWERS).map(k=>storey(k,2))],solids:()=>[...solids,...shut.map(s=>s[3]),root.getObjectByName('Brick parapet')],posts:[]},
+          // the two upper storeys of each tower that can be entered
+          ...Object.entries(TOWERS).flatMap(([k,t])=>[1,2].map(i=>({id:k+i,ground:[storey(k,i-1),storey(k,i)],solids:()=>[towers.userData.solids[k][i]],posts:[],
+            bounds:[[-3.6,-3.6],[3.6,-3.6],[3.6,3.6],[-3.6,3.6]].map(([x,z])=>[t.x*CENTRE[0]+x,-t.y*CENTRE[1]+z])})))],
         fly:{maxY:175,up:38},cell:.11, debug:params.has('debug')
       },
       update(t,dt,cam){

@@ -20,7 +20,7 @@ export function assembly(root,M) {
   for(const [name,{mesh,surface,instances}] of Object.entries(parts)){
     const {xyz,normals,index}=stream[mesh];
     const {pos,nor,uv,idx}=batches[surface]??={pos:[],nor:[],uv:[],idx:[]};
-    const radial=['base','crown','drum','capVault'].includes(name), repeat=name==='base'?9:6;
+    const radial=/^(base|crown|drum|capVault)/.test(name), repeat=name.startsWith('base')?9:6;
     for(const placement of instances){
       const [px,py,pz,,,,,sx,sy,sz]=placement, first=pos.length/3;
       rot.fromArray(placement,3).normalize();
@@ -46,7 +46,7 @@ export function assembly(root,M) {
         else if(surface==='gilt') uv.push((Math.abs(normal.x)>.65?a.z+pz:a.x+px)/1.42,(Math.abs(normal.y)>.65?a.z+pz:a.y+py)/1.42);
         else if(Math.abs(normal.y)>.76) uv.push((a.x+px)/4,(a.z+pz)/4);
         else if(name==='retainingWall') uv.push(1.95*Math.atan2(a.z+pz-FOOTING_CENTER[1],FOOTING_CENTER[0]-a.x-px),(a.y+py)/4);
-        else if(radial) uv.push(repeat*(.5+Math.atan2(x,z)/(2*Math.PI)),y/(name==='drum'?13.13:4));
+        else if(radial) uv.push(repeat*(.5+Math.atan2(x,z)/(2*Math.PI)),y/(name.startsWith('drum')?13.13:4));
         else uv.push((Math.abs(normal.x)>.65?a.z+pz:a.x+px)/4,(a.y+py)/4);
       }
       for(let i=0;i<index.length;i+=3){

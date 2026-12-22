@@ -2,6 +2,7 @@
 // building. On the east side u increases to the south (right on the plan).
 import { hammam } from './hammam.mjs';
 import { WINGS, EAST, HALLS, WIDE, DOOR, FLOOR, LINTEL, TALAR } from '../wing-layout.js';
+import { TOWERS, NE_HALL, CENTRE, CLOSET, PASS, WALLSTAIR, wayAngle } from '../tower-layout.js';
 
 export function interiors(kit) {
   const {part,put,block,box,cut,profile,lathe,range,arch,turn}=kit;
@@ -60,13 +61,14 @@ export function interiors(kit) {
   }
 
   // A wall `len` long and `t` thick, middle at (u,v), with one opening [width, height] at `at` along it; r turns it.
-  function pierced(f,finish,u,v,r,len,t,z,top,hole,at=0){
+  function pierced(f,finish,u,v,r,len,t,z,top,hole,at=0,frame=true){
     const g=f.sub(u,v,r);
     if(!hole) return g.b(finish,0,0,z,len,t,top-z);
     const [w,h]=hole, l=at-w/2+len/2, q=len/2-at-w/2;
     if(l>.02) g.b(finish,-len/2+l/2,0,z,l,t,top-z);
     if(q>.02) g.b(finish,len/2-q/2,0,z,q,t,top-z);
     g.b(finish,at,0,z+h,w,t,top-z-h);
+    if(!frame) return;
     for(const s of [-1,1]) g.b('wood',at+s*(w/2-.03),0,z,.06,t+.04,h);
     g.b('wood',at,0,z+h-.06,w,t+.04,.06);
   }
@@ -74,9 +76,9 @@ export function interiors(kit) {
   function chamber(f,u0,u1,v0,v1,z,holes=[],roof=true){
     const t=.24,top=8.52,U=(u0+u1)/2,V=(v0+v1)/2,w=u1-u0,d=v1-v0,on=k=>holes.find(h=>h.side===k)||{};
     f.b('floor',U,V,.02,w,d,Math.max(.03,z-.02));
-    pierced(f,'lime',U,v0+t/2,0,w,t,z,top,on('v0').size,(on('v0').at??U)-U);
+    pierced(f,'lime',U,v0+t/2,0,w,t,z,top,on('v0').size,(on('v0').at??U)-U,!on('v0').bare);
     pierced(f,'lime',U,v1-t/2,0,w,t,z,top,on('v1').size,(on('v1').at??U)-U);
-    pierced(f,'lime',u0+t/2,V,90,d-2*t,t,z,top,on('u0').size,(on('u0').at??V)-V);
+    pierced(f,'lime',u0+t/2,V,90,d-2*t,t,z,top,on('u0').size,(on('u0').at??V)-V,!on('u0').bare);
     pierced(f,'lime',u1-t/2,V,90,d-2*t,t,z,top,on('u1').size,(on('u1').at??V)-V);
     f.b('lime',U,V,top,w,d,.12);
     f.b('chalk',U,v0+t+.03,z+2.5,w-2*t,.06,.07); f.b('chalk',U,v1-t-.03,z+2.5,w-2*t,.06,.07);
@@ -118,10 +120,9 @@ export function interiors(kit) {
       for(const j of [-1,1]) for(let k=0;k<2;k++) b('glass',s*a+j*.2,5.0,2.2+.4*k,.34,.03,.34);
       b(plaster,s*(A+.12),6.3,Z,.2,1.6,7.4);
       const c=s*(L+m)/2, e=end[s];
-      const stair=west&&s===1;      // the roof stair behind the first room north of the west talar
-      if(D>back) stair?b('brick',(9.3+L)/2,(D+back)/2,0,L-9.3,D-back,8.65):b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
-      if(!stair) b('roof',c,D/2,8.65,L-m,D,.2);
-      pierced(F,'lime',c,back-.16,0,L-m,.32,Z,8.65,stair?[1.1,2.15]:null,8.3-c);
+      const stair=true;      // a roof stair opens at the back of the first passage on each side (Fig. 4)
+      if(west) b('brick',s*(9.3+L)/2,(D+back)/2,0,L-9.3,D-back,8.65); else b('roof',c,D/2,8.65,L-m,D,.2);
+      pierced(F,'lime',c,back-.16,0,L-m,.32,Z,8.65,[1.1,2.15],s*(west?8.3:WALLSTAIR.door)-c);
       const hall=HALLS[side][s];
       for(const [x,hole] of [[e+.18,hall.e],[L-.18,hall.l]]) pierced(F,'lime',s*x,(back+1.1)/2,90,back-1.1,.36,Z,8.65,hole,4-(back+1.1)/2);
       b('lime',s*(e+L)/2,(back+1.1)/2,8.5,L-e,back-1.1,.14);
@@ -169,15 +170,18 @@ export function interiors(kit) {
     // The front arch of the shahneshin; the recess and its muqarnas are a runtime part (parts/shahneshin.js).
     p(west?'alcoveWest':'alcove'+(north?'North':'South'),0,5.39,0);
     b(plaster,0,6.41,6.98,2*A+.2,2.6,1.53);
-    if(west) roofStair(F,L,D,m);
+    if(west) roofStairs(F,L,D,m); else for(const s of [1,-1]) wallStair(F,s);
     // From the roof up to the walk behind the breastwork of the outer wall.
     for(let i=0;i<5;i++) b('wallstair',west?13:12,(D-1.5+.3*i+D)/2,8.7,1.6,1.5-.3*i,.15+.253*(i+1));
   }
-  // The stair to the roof (Fig. 4 shows stairs beside each shahneshin; the 1:500 plan too): two flights of fourteen risers
-  // in the thickness behind the west talar, coming out on the roof under an open hatch with low walls.
-  function roofStair({b},L,D,m){
+  // The stairs to the roof (Fig. 4 shows one on each side of every shahneshin; the 1:500 plan too): two flights of fourteen
+  // risers in the thickness behind the west talar, coming out on the roof under an open hatch with low walls.
+  function roofStairs({b:wide},L,D,m){
+   wide('brick',0,10.25,0,5.5,4.7,8.51);
+   for(const s of [1,-1]){
+    const b=(k,u,...q)=>wide(k,s*u,...q);
     const Z=FLOOR,r=(8.85-Z)/28,g=.27,A=[8.95,10.05],B=[10.25,11.45],mid=7.7-14*g;
-    b('brick',(2.75-m)/2,10.25,0,2.75+m,4.7,8.51); b('brick',(2.75+9.3)/2,12.1,0,6.55,1,8.51); b('brick',(2.7+m)/2,8.4,0,m-2.8,1,8.51);
+    b('brick',(2.75+9.3)/2,12.1,0,6.55,1,8.51); b('brick',(2.7+m)/2,8.4,0,m-2.8,1,8.51);
     b('floor',(mid+9.3)/2,9.45,.02,9.3-mid,1.2,Z-.02);
     b('lime',(2.75+9.3)/2,11.53,Z,6.55,.16,7.41); b('lime',2.8,10.2,Z,.1,2.6,7.41); b('lime',9.25,9.45,Z,.1,1.2,7.41); b('lime',(m+2.75)/2,8.92,Z,m-2.75,.06,7.41);
     b('lime',(mid+9.3)/2,10.15,Z,9.3-mid,.2,7.41); b('lime',8.5,10.85,Z,1.6,1.2,7.41);
@@ -186,10 +190,30 @@ export function interiors(kit) {
     for(let i=0;i<14;i++) b('stair',mid+g*(i+.5),(B[0]+B[1])/2,Z,g,B[1]-B[0],r*(15+i));
     // the roof round the hatch
     const h0=4.3,h1=7.7;
-    b('roof',(h0-L)/2,D/2,8.65,L+h0,D,.2); b('roof',(h1+L)/2,D/2,8.65,L-h1,D,.2);
+    b('roof',h0/2,D/2,8.65,h0,D,.2); b('roof',(h1+L)/2,D/2,8.65,L-h1,D,.2);
     b('roof',(h0+h1)/2,B[0]/2,8.65,h1-h0,B[0],.2); b('roof',(h0+h1)/2,(B[1]+D)/2,8.65,h1-h0,D-B[1],.2);
     for(const v of [B[0]-.09,B[1]+.09]) b('brick',(h0+h1)/2-.09,v,8.85,h1-h0+.18,.18,.9);
     b('brick',h0-.09,(B[0]+B[1])/2,8.85,.18,1.2,.9);
+   }
+  }
+  // Behind the north and south talars the plans draw the same stair along the outer wall. The model's ranges are 1.3 m
+  // shallower than the plan's, so it stands wholly in the wall's thickness: a small lobby behind the passage, up along the outer
+  // lane, back along the inner one, and out through a gap in the wall's inner face onto the roof.
+  function wallStair({b:wide},s){
+    const b=(k,u,...q)=>wide(k,s*u,...q), Z=FLOOR,r=(8.85-Z)/28,g=.27,{u0,u1,start:S}=WALLSTAIR,mid=S-14*g,U=(u0+u1)/2,W=u1-u0,h0=4.3;
+    b('floor',(S+u1)/2,8.5,.02,u1-S,2.25,Z-.02);
+    for(let i=0;i<14;i++) b('stair',S-g*(i+.5),9.12,Z-.02,g,1.02,r*(i+1)+.02);
+    b('stair',(u0+mid)/2,8.55,Z,mid-u0,2.2,14*r);
+    for(let i=0;i<14;i++) b('stair',mid+g*(i+.5),8.0,Z,g,1.0,r*(15+i));
+    // the skins: outer, both ends, the inner face with the door from the passage, the wall between the flights
+    b('lime',U,9.63,Z,W,.05,7.4); for(const u of [u0+.03,u1-.03]) b('lime',u,8.55,Z,.06,2.2,7.4);
+    b('brick',(u0+S)/2,7.45,0,S-u0,.1,9.75); b('lime',(u0+S)/2,7.52,Z,S-u0,.04,7.5);
+    b('lime',(S+u1)/2,7.45,Z+2.15,u1-S,.1,5.35); for(const [p,q] of [[S,WALLSTAIR.door-.55],[WALLSTAIR.door+.55,u1]]) if(q-p>.02) b('lime',(p+q)/2,7.45,Z,q-p,.1,2.2);
+    b('lime',(mid+S)/2,8.56,Z,S-mid,.12,7.4); b('lime',(S+u1)/2,8.5,4.2,u1-S,2.2,.1);
+    // the walk behind the breastwork goes on above the outer lane; the hatch over the inner one is open to the sky
+    b('brick',U,9.09,8.4,W,1.18,1.97); b('brick',(u0+h0)/2,8.0,8.65,h0-u0,1.2,1.72);
+    b('roof',(S+u1)/2,7.95,8.65,u1-S,1.1,.2);
+    b('brick',(h0+u1)/2,8.56,10.3,u1-h0,.12,.6); for(const u of [h0-.06,u1+.06]) b('brick',u,7.95,10.3,.12,1.1,.6);
   }
   palace(frame(0,46.8,0),WINGS.west,12.6,'west');
   palace(frame(-36.4,0,90),WINGS.south,7.4,'south');
@@ -268,15 +292,32 @@ export function interiors(kit) {
   for(let i=0;i<5;i++) b('wallstair',-20,(11.1+.3*i+12.6)/2,8.7,1.6,1.5-.3*i,.15+.253*(i+1));
   // Corner halls (Fig. 4), plain plaster: nothing is known of their finish. The north-west one joins both wings.
   const plan=frame(0,0,0);
-  chamber(plan,36.4,43.8,46.8,59.4,FLOOR,[{side:'u0',at:50.8,size:[2.4,3.4]},{side:'v0',at:40.4,size:[2.4,3.4]}]);
-  chamber(plan,36.4,43.8,-59.4,-46.8,FLOOR,[{side:'v1',at:40.4,size:[1.24,2.2]},{side:'u0',at:-52.89,size:[1.24,2.2]}]);
-  chamber(plan,-43.8,-36.4,-59.4,-46.8,FLOOR,[{side:'v1',at:-40.4,size:[1.24,2.2]}]);
-  // the towers' drums bulge into these corners: a slanted wall in front of each, where the plan shows the way into the tower
-  for(const [x,y] of [[1,1],[1,-1],[-1,-1]]) block('lime',x*40.87,y*56.47,FLOOR,8.4,.2,7.45,x*y>0?135:45);
+  // They end where the plan has them end, well short of the towers; the ways into the towers run through the mass between
+  // (tower-layout.js). Offsets there count from the tower's centre toward the court.
+  const [CX,CY]=CENTRE, f=v=>+v.toFixed(4);
+  // (cut right down through the mass: the floors are runtime parts, and a face under a floor would stop the walker)
+  function mass(k,finish,top,extra=null,cuts=[]){
+    const t=TOWERS[k],[ha,hc]=t.hall,A=8.8,C=14,at=(a,c)=>[-t.x*a,-t.y*c];
+    const slab=(a0,a1,c0,c1,z0,z1)=>box(a1-a0,c1-c0,z1-z0,...at((a0+a1)/2,(c0+c1)/2),(z0+z1)/2);
+    const prism=(p,z0,z1)=>`extrude2d([${(t.x*t.y<0?[...p].reverse():p).map(q=>'('+at(...q).map(f).join(',')+')').join(',')}],${z0},${z1})`;
+    const solid='union(['+[slab(1,A,1,hc,-.05,top),slab(1,ha,hc-.05,C,-.05,top),...(extra?[prism(extra,-.05,top)]:[])].join(',')+'])';
+    part('corner'+k,finish,cut(solid,`cyl(2.55,${t.z+9.2},segs=48,at=(0,0,${(t.z+8.8)/2}))`,box(t.to,2*PASS.half,t.z+PASS.h+.2,t.to/2,0,(t.z+PASS.h-.2)/2)+' | rot(0,0,'+f(wayAngle(t)*180/Math.PI)+')',...cuts.map(q=>slab(...q))));
+    put('corner'+k,t.x*CX,t.y*CY);
+  }
+  mass('nw','lime',8.5,null,[[...CLOSET.a,...CLOSET.c,-.2,FLOOR+2.6],[...CLOSET.door,CLOSET.c[0]+.5,4.3,-.2,FLOOR+2.2]]);
+  mass('sw','brick',8.62);
+  { const [a,c]=TOWERS.se.hall; mass('se','lime',8.5,[[a-.1,c-.1],[a+2,c-.1],[a-.1,c+2]]); }
+  const far=(k)=>[CX-TOWERS[k].hall[0],CY-TOWERS[k].hall[1]], mainRoof=(x,y)=>block('roof',x*40.1,y*53.1,8.65,7.4,12.6,.2);
+  mainRoof(1,1); mainRoof(1,-1); mainRoof(-1,-1);
+  chamber(plan,36.4,far('nw')[0],46.8,far('nw')[1],FLOOR,[{side:'u0',at:50.8,size:[2.4,3.4]},{side:'v0',at:40.4,size:[2.4,3.4]},{side:'v1',at:CX-4.2,size:[1.4,2.2]}],false);
+  const NX=CX-NE_HALL[0],NY=CY-NE_HALL[1];
+  chamber(plan,36.4,NX,-NY,-46.8,FLOOR,[{side:'v1',at:40.4,size:[1.24,2.2]},{side:'u0',at:-52.89,size:[1.24,2.2]}],false);
+  block('brick',(NX+43.8)/2,-(46.8+NY)/2,0,43.8-NX,NY-46.8,8.6); block('brick',40.1,-(NY+59.4)/2,0,7.4,59.4-NY,8.6);
+  const [SX,SY]=far('se');
+  chamber(plan,-SX,-36.4,-SY,-46.8,FLOOR,[{side:'v1',at:-40.4,size:[1.24,2.2]},{side:'v0',at:-SX+.8,size:[1.6,2.6],bare:true},{side:'u0',at:-SY+.8,size:[1.6,2.6],bare:true}],false);
   // The southwest service court is visible between the roof and the outer wall in the overhead photograph. A door with
-  // steps joins it to the south wing's last hall.
-  for(const sign of [-1,1]) block('brick',-40.1+sign*3.44,53.1,0,.52,12.6,8.64);
-  block('brick',-40.1,59.14,0,6.36,.52,8.64);
+  // steps joins it to the south wing's last hall; its outer walls are the mass round the tower's way in (mass('sw')).
+  block('brick',-36.66,53.1,0,.52,12.6,8.64);
   pierced(plan,'brick',-40.1,47.06,0,6.36,.52,FLOOR,8.64,[1.24,2.2],-.3); 
   for(const t of [-1,1]) block('brick',-40.4+t*1.91+(t>0?.15:-.13),47.06,0,t>0?2.86:2.26,.52,FLOOR);
   for(let i=0;i<4;i++) block('floor',-40.4,46.8+(1.6-.36*i)/2,0,1.24,1.6-.36*i,.275*(i+1));

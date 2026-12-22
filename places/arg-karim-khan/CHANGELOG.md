@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 15
+- Changed: towers built inside with winding stairs and lookouts, five more roof stairs, corner halls to the plan
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-15.md
+
 ## 2026-12-22: build step 13r
 - Changed: display figures redone with hands, beards, wound caps and cut robes
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

@@ -20,4 +20,4 @@ No reference images were saved for this place yet.
 | Architectural plan of the citadel and hammam (Commons, 1:500) | https://commons.wikimedia.org/wiki/File:پلان_حمام_کریم_خان.jpg | Room layout and the southeast hammam |
 | Conservation study, Figure 4 ground plan | https://journal.richt.ir/kcr/files/site1/user_files_2cf6e2/zoromoto-A-10-149-2-081f61b.pdf#page=5 | Ground plan and wall-painting samples |
 | Wikipedia, "Arg of Karim Khan" | https://en.wikipedia.org/wiki/Arg_of_Karim_Khan | History, dates, land area, tower height |
-| Persian Wikipedia, «ارگ کریم‌خان» | https://fa.wikipedia.org/wiki/ارگ_کریم‌خان | History: prison use, handover, registration no. 918, tile panel subject, hammam |
+| Persian Wikipedia, «ارگ کریم‌خان» | https://fa.wikipedia.org/wiki/ارگ_کریم‌خان | History: prison use, handover, registration no. 918, tile panel subject, hammam; the towers' three storeys and winding stairs (no citation there) |

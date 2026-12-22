@@ -1,4 +1,4 @@
-import { planters, plots, bedCenter, bedWidth, sidePool, channel } from '../courtyard-layout.js';
+import { planters, plots, bedCenter, bedWidth, sidePool, channel, serviceBasin } from '../courtyard-layout.js';
 
 // Dimensions and proportions from the courtyard survey (figs. 1–2).
 // North is +x. The three pools have their long sides parallel to each iwan.
@@ -44,7 +44,7 @@ export function waterworks({part,put,block,lathe,list}) {
     block('pool',x,-20.0525,.037,.2,26.105,.028);
     tank(x,-34.72,1.93,3.23,.068);
   }
-  tank(-40.1,53.1,4.1,7.6,.26,.08);
+  tank(...serviceBasin,.26,.08);
 
   // The stone surround joins the channel and the rectangular western
   // basin as a single T. Its upper edge has a half-round stone roll.

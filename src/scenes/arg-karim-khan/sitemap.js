@@ -5,6 +5,8 @@
 // is a rectangle. The scene's -z axis (nominal west) points to 309.7 degrees.
 // Update the `built` flags every pass, in the same commit as the scene.
 import { WINGS, HALLS, TALAR } from './wing-layout.js';
+import { TOWERS, CENTRE, CLOSET, NE_HALL, ROOM, WALLSTAIR, wayAngle } from './tower-layout.js';
+import { stand } from './parts/tower-inside.js';
 import { plots, channel, sidePool, bedCenter, bedWidth } from './courtyard-layout.js';
 import { cutout } from './footing-layout.js';
 import { around, streets } from './sitemap-around.js';
@@ -33,7 +35,10 @@ add('footing', 'پی نمایان برج جنوب شرقی', 'Exposed footing of
 for (const [id, fa, en, x, z, yaw, dx, dz] of [['ne', 'برج شمال شرقی', 'North-east tower', 45.2, 60.8, -8, -3, 19], ['nw', 'برج شمال غربی', 'North-west tower', 45.2, -60.8, 172, 8, -13],
   ['sw', 'برج جنوب غربی', 'South-west tower', -45.2, -60.8, -135, -13, -13], ['se', 'برج کج جنوب شرقی', 'Leaning south-east tower', -45.2, 60.8, 10, 4, 22]]) {
   add(`tower-${id}`, fa, en, 'tower', ['g', 'roof'], circle(x, z, 6), go(x + dx, z + dz, yaw, 16, { level: 'g' }), { part: 'arg-karim-khan' });
-  add(`tower-${id}-inside`, `درون ${fa}`, `Inside the ${en.toLowerCase()}`, 'room', 'g', circle(x, z, 2.7, 16), null, { nolabel: true });
+  // the round room on each storey and the lookout; the plans draw no way into the north-east tower
+  const T=TOWERS[id], up=[['g','همکف','ground floor'],['tower1','اشکوب دوم','second storey'],['tower2','اشکوب سوم','third storey']];
+  up.forEach(([floor,ffa,fen],i)=>{ const p=T&&stand(id,i), w=T&&(wayAngle(T)*180/Math.PI); add(`tower-${id}-room${i+1}`,`درون ${fa}، ${ffa}`,`Inside the ${en.toLowerCase()}, ${fen}`,'room',floor,circle(x,z,ROOM,20),p?go(p[0],p[1],w+(i?60:90),2,{level:i?id+i:'g'}):null,{nolabel:true,...(T?{part:'arg-karim-khan/tower-inside'}:{})}); });
+  { const p=T&&stand(id,3); add(`tower-${id}-top`,`بالای ${fa}`,`Lookout on the ${en.toLowerCase()}`,'terrace','roof',circle(x,z,4.9),p?go(p[0],p[1],yaw,-2,{level:'roof'}):null,{nolabel:true}); }
 }
 add('wall-east', 'دیوار شرقی', 'East wall', 'wall', 'g', rect(-39.8, 39.8, 59.4, 62.4), go(-22, 74, 0, 10), { nolabel: true });
 add('wall-west', 'دیوار غربی', 'West wall', 'wall', 'g', rect(-39.8, 39.8, -62.4, -59.4), go(0, -72, 180, 14), { nolabel: true });
@@ -71,14 +76,16 @@ for (const [k, w] of Object.entries(WINGS)) {
     const [sf, se] = SIDE[k][s], e = w.end[s] + .36, u = s * (e + w.L) / 2;
     add(`${k}-${se}-hall`, `تالار گوشهٔ ${sf} بال ${FA[k]}`, `Corner hall, ${EN[k]} wing, ${se} end`, 'hall', 'g', cell(k, s * e, s * (w.L - .36), 1.1, back - .34), HALLS[k][s] ? go(...P(u, 4), look + 90, 2) : null);
   }
-  // the pairs of stairs beside each shahneshin on the plan; one is built
-  for (const s of [1, -1]) { const [sf, se] = SIDE[k][s], v0 = k === 'west' ? 8.95 : 7.4, built = k === 'west' && s === 1; add(`stair-${k}-${se}`, `پلکان بام ${sf} تالار ${FA[k]}`, `Roof stair, ${EN[k]} talar, ${se} side`, 'stair', built ? ['g', 'roof'] : 'g', cell(k, s * 2.85, s * (built ? 9.2 : 7.2), v0, v0 + 2.5), built ? go(8.5, -56.25, 90, 14, { level: 'g' }) : null, { nolabel: true }); }
+  // the pairs of stairs beside each shahneshin on the plan
+  for (const s of [1, -1]) { const [sf, se] = SIDE[k][s], W = WALLSTAIR, wst = k === 'west'; add(`stair-${k}-${se}`, `پلکان بام ${sf} تالار ${FA[k]}`, `Roof stair, ${EN[k]} talar, ${se} side`, 'stair', ['g', 'roof'], wst ? cell(k, s * 2.85, s * 9.2, 8.95, 11.45) : cell(k, s * W.u0, s * W.u1, 7.4, 9.65), go(...(wst ? P(s * 8.5, 9.45) : P(s * 7.55, 8.95)), look + s * 90, 14, { level: 'g' }), { nolabel: true }); }
 }
-add('corner-nw', 'اتاق گوشهٔ شمال غربی', 'North-west corner room', 'room', 'g', [[36.4, -46.8], [43.8, -46.8], [43.8, -53.5], [37.9, -59.4], [36.4, -59.4]], go(40, -48.6, 0, 3));
-add('corner-ne', 'اتاق گوشهٔ شمال شرقی', 'North-east corner room', 'room', 'g', [[36.4, 46.8], [43.8, 46.8], [43.8, 53.5], [37.9, 59.4], [36.4, 59.4]], go(40, 48.6, 180, 3));
-add('corner-se', 'اتاق گوشهٔ جنوب شرقی', 'South-east corner room', 'room', 'g', [[-36.4, 46.8], [-43.8, 46.8], [-43.8, 53.5], [-37.9, 59.4], [-36.4, 59.4]], go(-40, 48.6, 180, 3));
-add('court-sw', 'حیاط خدمات جنوب غربی', 'South-west service court', 'court', 'g', rect(-43.3, -36.9, -58.9, -47.3), go(-40.2, -48.5, 0, 2));
-add('basin-sw', 'حوض حیاط جنوب غربی', 'Basin of the service court', 'water', 'g', rect(-42.1, -38.1, -56.9, -49.3), go(-40.2, -48.5, 0, -12), { nolabel: true });
+const inner = (k) => [CENTRE[0] - TOWERS[k].hall[0], CENTRE[1] - TOWERS[k].hall[1]], [NWX, NWZ] = inner('nw'), [SWX, SWZ] = inner('sw'), [SEX, SEZ] = inner('se');
+add('corner-nw', 'اتاق گوشهٔ شمال غربی', 'North-west corner room', 'room', 'g', rect(36.4, NWX, -NWZ, -46.8), go(40, -48.6, 0, 3));
+add('corner-ne', 'اتاق گوشهٔ شمال شرقی', 'North-east corner room', 'room', 'g', rect(36.4, CENTRE[0] - NE_HALL[0], 46.8, CENTRE[1] - NE_HALL[1]), go(40, 48.6, 180, 3));
+add('corner-se', 'اتاق گوشهٔ جنوب شرقی', 'South-east corner room', 'room', 'g', [[-36.4, 46.8], [-SEX, 46.8], [-SEX, SEZ - 1.9], [-SEX + 1.9, SEZ], [-36.4, SEZ]], go(-40, 48.6, 180, 3));
+add('closet-nw', 'پستوی برج شمال غربی', 'Closet on the way into the north-west tower', 'room', 'g', rect(CENTRE[0] - CLOSET.a[1], CENTRE[0] - CLOSET.a[0], CLOSET.c[0] - CENTRE[1], CLOSET.c[1] - CENTRE[1]), go(CENTRE[0] - 4.4, CLOSET.c[0] + .9 - CENTRE[1], -45, 0), { nolabel: true });
+add('court-sw', 'حیاط خدمات جنوب غربی', 'South-west service court', 'court', 'g', rect(-SWX, -36.9, -SWZ, -47.3), go(-40.2, -48.5, 0, 2));
+add('basin-sw', 'حوض حیاط جنوب غربی', 'Basin of the service court', 'water', 'g', rect(-42.15, -38.05, -56.1, -49.1), go(-40.2, -48.5, 0, -12), { nolabel: true });
 
 // ---- the bath
 add('bath-entry', 'ورودی گرمابه', 'Bath entrance and stair', 'stair', 'g', [[-34.2, 46.8], [-36, 46.8], [-36, 49.3], [-33.6, 51.6], [-32.3, 50.3], [-34.2, 48.4]], go(-35.1, 47.3, 180, -4));
@@ -104,7 +111,7 @@ export const sitemap = {
     sources: ['OpenStreetMap (ODbL): relation 1082541, way 68810561', 'conservation study, Figure 4 ground plan', '1:500 plan of the citadel and hammam'] },
   origin: { lat: 29.617603, lon: 52.54471, alt: 1490 },
   north: 309.74,
-  floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }, { id: 'upper', name: { fa: 'اتاق‌های بالا', en: 'Upper rooms' }, z: 4.4 }, { id: 'roof', name: { fa: 'بام و بارو', en: 'Roofs and ramparts' }, z: 8.85 }],
+  floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }, { id: 'upper', name: { fa: 'اتاق‌های بالا', en: 'Upper rooms' }, z: 4.4 }, { id: 'tower1', name: { fa: 'اشکوب دوم برج‌ها', en: 'Towers, second storey' }, z: 5.1 }, { id: 'roof', name: { fa: 'بام و بارو', en: 'Roofs and ramparts' }, z: 8.85 }, { id: 'tower2', name: { fa: 'اشکوب سوم برج‌ها', en: 'Towers, third storey' }, z: 9.1 }],
   startFloor: 'g',
   miniSpan: 90,
   areas: [...areas, ...around],

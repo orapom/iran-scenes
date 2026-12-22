@@ -25,6 +25,8 @@ export function planters(visit) {
 
 // Rims are lower than a walking step. Fill the wet area with overlapping
 // collision discs, tapering the ends to leave the side paths passable.
+// the service court's basin: middle (plan axes) and size
+export const serviceBasin=[-40.1,52.6,4.1,7];
 export function basinPosts(posts) {
   const { east,west,width,basinWidth,basinDepth }=channel;
   const row=(x,y,w,d)=>{
@@ -39,7 +41,7 @@ export function basinPosts(posts) {
   };
   row(0,(east+west)/2,width,west-east);
   row(0,west+basinDepth/2,basinWidth,basinDepth);
-  row(-40.1,53.1,4.1,7.6);
+  row(...serviceBasin);
   for(const s of [-1,1]){
     row(s*sidePool,-34.72,1.93,3.23);
     row(s*sidePool,0,4.6,7.94);

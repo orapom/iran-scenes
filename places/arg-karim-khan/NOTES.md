@@ -32,3 +32,16 @@ Inscriptions: none recorded yet. The star-shaped plaque over the inner gate carr
 Fitted to the centres of the four towers of OpenStreetMap way 68810561: residuals 1.8, 3.3, 3.5 and 2.0 m, because the real outline is a
 slight trapezoid (tower to tower 122.4–125.8 × 93.3–97.7 m) and the scene's a rectangle (121.6 × 90.4 m). Streets in the scene (north, west)
 fall within a few metres of the mapped ones. The altitude, 1490 m, is approximate.
+
+## Towers inside and roof stairs
+Read from the conservation study's Figure 4 (3.17 px/m) and checked on the 1:500 plan; offsets run from the tower's centre toward the court.
+
+| Fact | Value | Source |
+|---|---|---|
+| Round room in each tower | 4.9-5.2 m across (north-west 5.1, south-west 4.9, south-east 4.9, north-east 5.1) | Figure 4; the 1:500 plan agrees |
+| Corner of the hall or court beside it | north-west 2.6 m (north-south) and 4.2 m (east-west); south-west 3.0 and 4.2; south-east 2.8 and 2.65; north-east 1.9 and 5.7 | Figure 4. The model uses 2.7 and 3.35 in the south-west, to leave a walk round the basin |
+| Ways in | about 1.0-1.4 m wide, slanting: north-west through a closet of 1.8 x 3.5 m, south-west from the service court, south-east through the hall's corner; none drawn in the north-east | Figure 4; the 1:500 plan shows only the north-west one |
+| Storeys | three, joined by winding stairs, with a guards' room and an arms room on each | Persian Wikipedia, a paragraph without a citation. The plans show one round room, so one room is built |
+| Storey heights | 4.0 m (floors at 1.1, 5.1, 9.1, top at 13.1 m) | inferred: the tower's height shared out |
+| Roof stairs | one on each side of every shahneshin, two flights, 4.9 x 2.1 m, from 3.15 to 8.05 m off the axis | Figure 4 |
+| Risers | 28 of 27.7 cm (roof stairs), 15-19 of 26-27 cm (towers) | inferred from the heights |

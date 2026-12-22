@@ -5,6 +5,7 @@
 // their upper niches (r0468, r0254).
 import { Group, Mesh } from 'three';
 import { FLOOR } from '../wing-layout.js';
+import { WALLSTAIR } from '../tower-layout.js';
 import { limePlaster } from '../materials/lime-plaster.js';
 import { arabesque } from '../materials/arabesque-paint.js';
 import { roomBays, RIB } from './room-vault.js';
@@ -56,8 +57,8 @@ export function build(ctx, wings = null, M = {}) {
       }
       // the back wall
       const m = basis({ o: pt(b.u, v1), a: r.a, n: r.n }), g = [], W = 2 * half;
-      const stair = k === 'west' && b.s > 0 && b.j === 0 && wing.talar;      // the way to the roof stair opens here (X .9, 1.1 m wide)
-      dado.push(...(stair ? [[-half, .33], [1.47, half]] : [[-half, half]]).map(([p, q]) => bar(p, FLOOR, q, FLOOR + (wide ? 1.12 : .85), .02, .03).applyMatrix4(m)));
+      const stair = !wide && b.j === 0 && wing.talar, sx = b.s * (k === 'west' ? .9 : WALLSTAIR.door - Math.abs(b.u));      // the way to the roof stair opens here, 1.1 m wide
+      dado.push(...(stair ? [[-half, sx - .57], [sx + .57, half]].filter(([p, q]) => q - p > .02) : [[-half, half]]).map(([p, q]) => bar(p, FLOOR, q, FLOOR + (wide ? 1.12 : .85), .02, .03).applyMatrix4(m)));
       if (wide) {
         g.push(bar(-half, SHELF, half, SHELF + .07, .09, .1), bar(-half, SHELF - .06, half, SHELF, .045, .06));
         for (const c of [-1, 0, 1]) {
@@ -67,8 +68,8 @@ export function build(ctx, wings = null, M = {}) {
         if (painted) for (const c of [-.5, .5]) pics.push(bar(c * W / 1.575 - .2, 4.0, c * W / 1.575 + .2, 4.9, .008, .004).applyMatrix4(m));
       } else {
         const c = corniceGeometry(W, { y0: 3.86, y1: CEILING - .005, out: .24, pitch: .3, coarse: true }); g.push(c.small, c.big, bar(-half, 3.72, half, 3.78, .04, .05));
-        g.push(archFrame({ w: .52, spring: 3.05, rise: .3 }, 0, .05, FLOOR + .86, .06, .07).translate(stair ? -.62 : 0, 0, 0), archFrame({ w: .95, spring: 3.2, rise: .4 }, 0, .05, FLOOR + .86, .035, .05).translate(stair ? -.62 : 0, 0, 0));
-        for (const e of stair ? [-1] : [-1, 1]) g.push(archFrame({ w: .5, spring: 2.62, rise: .22 }, 0, .04, 2.16, .05, .06).translate(e * half * .7, 0, 0));
+        g.push(archFrame({ w: .52, spring: 3.05, rise: .3 }, 0, .05, FLOOR + .86, .06, .07).translate(stair ? -.62 * b.s : 0, 0, 0), archFrame({ w: .95, spring: 3.2, rise: .4 }, 0, .05, FLOOR + .86, .035, .05).translate(stair ? -.62 * b.s : 0, 0, 0));
+        for (const e of stair ? [-b.s] : [-1, 1]) g.push(archFrame({ w: .5, spring: 2.62, rise: .22 }, 0, .04, 2.16, .05, .06).translate(e * half * .7, 0, 0));
       }
       plaster.push(...g.map((q) => shadeRelief(q).applyMatrix4(m)));
     }
