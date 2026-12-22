@@ -24,4 +24,6 @@ Five passes missed whole courts because the list of parts came from articles and
 - "Simplified", "nominal" or "slightly" in the notes is a gap: it goes under Known gaps and into the report to the owner, never gets a tick. A number
   without a source is marked "guess" until it is measured. A site map that misses its scene by metres is a finding, not a remainder. (The Arg's
   crooked outline was known from its first version and slipped through all three.)
+- A separate read-only auditor, told not to trust the scene's own lists and given the satellite picture, OSM, the published plans and the code, found
+  more at Bishapur in about 10 minutes than five passes of comparing photos (among it a river drawn up to 335 m off).
 - Give a missing part its own row in SCORES.csv with 0 / 0, so that the scores show the gap instead of hiding it.
