@@ -505,6 +505,8 @@ explore: {
   explore mode builds its grid on first enter only.
 - **Cheap tricks that keep the look**: instancing, baked AO and night washes, merged static geometry, shaders for wind
   and water, textures at 1024 on phones, shadows only from what casts visible ones.
+- **Matt things need no physical material**: `MeshLambertMaterial` for bare ground, clods, scrub and far leaves or flowers saved about
+  1 ms of GPU time in the saffron field (22 Dec 2026). Not for stone, tile, metal, wet or polished things seen near.
 - **If the budget bites**, simplify what is far or hidden, never the subject.
 - Also check at device pixel ratio 1 (plain 1280×800 and 1920×1080): no sparkling, speckled or grainy leaves, grass or
   far detail.
