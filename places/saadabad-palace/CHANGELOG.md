@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9, the two marble lions
+- **Changed:** the lions beside the portal sculpted anew: turned heads with brow, eyes, muzzle and nose, 220 single locks in the mane, paws with toes, the tail over the haunch, a thin marble slab under each. Made by script (`green-palace/blender/`), shipped
+  as a packed mesh of 18,000 triangles (245 KB, fetched only near the palace); before, they were worked out in the browser, which also stopped the picture for about 0.3 s.
+- **Reviewed by:** own check beside green-palace-109, 116, 140 (by eye), day and night, console clean.
+- **Left:** the face is plainer than the real one; the mane reaches less far down the chest.
+
 ## 2026-12-22: pass 9, the Green Palace's mirror bedroom and the small room before it
 - **Added:** through the landing's left-hand door, now open: the small dark-papered room (paisley paper in white panelling, crystal dome, crimson runners, marquetry cabinet, coats in a glass case, a look into the marble bathroom) and
   behind it the mirror bedroom, 7.5 x 6.9 m: walls, reveals and ceiling in cut mirror with lobed and oval medallions, broken straps over the mirrored fireplace, six rows of hanging prisms round the ceiling, the bed's niche with its three
