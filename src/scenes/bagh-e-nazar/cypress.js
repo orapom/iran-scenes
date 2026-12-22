@@ -11,14 +11,14 @@ export const meta = {
   id: 'bagh-e-nazar/cypress', name: { fa: 'سرو', en: 'Cypress' }, kind: 'tree', place: 'bagh-e-nazar', made: 'code',
   size: { w: 4.6, d: 4.6, h: 14 }, sources: ['places/bagh-e-nazar/NOTES.md#sizes'], budget: { tris: 165000 },
 };
-function tree(seed, { h, w, bare, rag, dry }) {
+function tree(seed, { h, w, bare, rag, dry, fine = 1 }) {
   const r = rng(seed), arms = [], prof = (t) => Math.pow(Math.sin(Math.PI * Math.min(1, 0.16 + t * 0.86)), 0.75) * (1 - t * 0.62) * 1.18;
   // branches: each a plume rising from the trunk to the outline
   const N = 120; for (let i = 0; i < N; i++) { const t = Math.pow((i + r()) / N, 0.92), a = i * 2.4 + r(), R = w * prof(t) * (1 - rag * 0.5 + rag * r() * 1.25), y = bare + (h - bare) * t; arms.push({ t, a, R: Math.max(0.12, R), y, l: 0.7 + 0.9 * (1 - t) + rag * r() * 0.8, k: 0.75 + r() * 0.5, dry: r() < dry }); }
-  const lods = [[26000, 1.12, 9], [8000, 1.8, 7], [1700, 3.4, 5], [420, 5.8, 4]].map(([count, k, sides], L) => {
+  const lods = [[26000 * fine, 1.12 / Math.sqrt(fine), 9], [8000, 1.8, 7], [1700, 3.4, 5], [420, 5.8, 4]].map(([count, k, sides], L) => {
     const q = rng(seed + 3), C = new Crown('blade'), W = new Mould(), out = new Vector3(), p = new Vector3(), d = new Vector3();
     // the closed body behind the plumes, lumpy as they are
-    const body = [0.105, 0.125, 0.08]; body.flat = 1; C.skin((a, e, o) => { const t = Math.min(0.97, e), R = w * prof(t) * (0.7 + 0.13 * Math.sin(a * 3 + e * 11 + seed) + 0.09 * Math.sin(a * 5 - e * 23)) * (e < 0.02 ? 0.15 : 1); o.set(Math.cos(a) * R, bare + 0.15 + (h - bare) * 0.985 * e, Math.sin(a) * R); }, body, q, L > 1 ? 8 : 14, L > 1 ? 10 : 26);
+    const body = [0.105, 0.125, 0.08]; body.flat = 1; C.skin((a, e, o) => { const t = Math.min(0.97, e), R = w * prof(t) * (0.7 + 0.13 * Math.sin(a * 3 + e * 11 + seed) + 0.09 * Math.sin(a * 5 - e * 23)) * (e < 0.02 ? 0.15 : 1); o.set(Math.cos(a) * R, bare + 0.15 + (h - bare) * 0.985 * e, Math.sin(a) * R); }, body, q, L > 1 ? 8 : 14, L > 1 ? 10 : 26, true);
     const sum = arms.reduce((s, b) => s + b.R * b.l + 0.25, 0);
     for (const b of arms) {
       const n = Math.max(1, Math.round(count * (b.R * b.l + 0.25) / sum)), ca = Math.cos(b.a), sa = Math.sin(b.a);
@@ -29,10 +29,10 @@ function tree(seed, { h, w, bare, rag, dry }) {
       }
     }
     W.tube([[0, -0.15, 0, 0.3 * w / 2], [0.02, 0.4, 0, 0.21 * w / 2], [0.05, h * 0.3, 0.03, 0.17 * w / 2], [0, h * 0.75, 0, 0.05]], sides, '#ffffff'); if (L < 2) for (const b of arms) if (b.y < h * 0.5 && b.a % 3 < 1.4) W.tube([[0, b.y - 0.5, 0, 0.05], [Math.cos(b.a) * b.R * 0.7, b.y + 0.2, Math.sin(b.a) * b.R * 0.7, 0.02]], 4, '#d8c8b8');
-    return { leaf: C.geometry(), wood: W.geometry() };
+    return { leaf: C.geometry(), fill: C.inner?.geometry(), wood: W.geometry() };
   });
   return { lods, r: h * 0.52, y: h / 2, foot: 0.32 * w / 2 };
 }
-export const kinds = () => [tree(501, { h: 13.2, w: 1.75, bare: 1.7, rag: 0.62, dry: 0.12 }), tree(517, { h: 13.8, w: 1.6, bare: 1.9, rag: 0.7, dry: 0.15 }), tree(533, { h: 12, w: 1.75, bare: 0.9, rag: 0.3, dry: 0.05 })];
-export const looks = { leaf: { gloss: 0.02, through: 0.25, under: 0.1 }, bark: 'cypress', sway: 0.07, flutter: 0.004, dist: [26, 42, 80] };
+export const kinds = () => [tree(501, { h: 13.2, w: 1.75, bare: 1.7, rag: 0.62, dry: 0.12, fine: 0.85 }), tree(517, { h: 13.8, w: 1.6, bare: 1.9, rag: 0.7, dry: 0.15, fine: 0.85 }), tree(533, { h: 12, w: 1.75, bare: 0.9, rag: 0.3, dry: 0.05, fine: 0.45 })];
+export const looks = { leaf: { cut: 0.12, gloss: 0.02, through: 0.25, under: 0.1 }, bark: 'cypress', sway: 0.07, flutter: 0.004, dist: [26, 42, 80] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(), looks }); }

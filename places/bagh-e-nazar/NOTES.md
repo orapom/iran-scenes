@@ -109,6 +109,8 @@ A deed of 1207 AH (1792-93) endowed it (quoted in fa.wikipedia): an active man a
 | Statue | globe 0.32 m across, shoulders 0.82 m, belt at 1.42 m, tunic's hem at 1.03 m of 2.6 m | C, shapur-2 (1110 px = 2.6 m) |
 | Mansion's front | 1 m = 37 px at the door (2.1 m = 78 px): upper windows 0.9 x 1.9 m, blind arch 3.6 m wide | C, kitlv-81838 |
 | Mansion's upper windows | eight certain; the ninth (px 918-952) is behind palms, inferred by symmetry (D). Five (px 352, 500, 574, 624, 673) are closed by pale grey-brown mats; the one at px 416 is behind a palm and left dark | C, kitlv-81838 |
+| Palms before the mansion | sixteen trunks at px 30, 107, 152, 208, 421, 463, 481, 725, 783, 838, 897, 931, 965, 1050, 1155 and 1207 of 1280; with a trunk of 0.42 m and a lens of 1813 px (37 px = 1 m at 49 m) they stand 11 to 46 m from the camera; checked on the trunk at px 783, whose foot (y 905, horizon 776) gives 34 m against 32 m by its width. One top is seen (px 1050, y 420): about 9 m high; the trunk at px 725 reaches above 14 m | C, kitlv-81838; heights of the others D |
+| Roses | in the beds by the pool, some standing above the lantana, pink, red, salmon and yellow | C, commons-14 |
 | Mansion's arches | the great blind arch's point at about 3.7 m (px 731, foot 866); the right-hand open bay about 1.6 m wide, point at 3.55 m, centre px 880 | C, kitlv-81838 |
 | Cypress pair | width about a third of the height (280 of 870 px) | C, commons-30 |
 | Statue's hair | to each side a mass 0.2 m wide and 0.22 m high of waved locks ending in rolled curls, 1.93 to 2.16 m above the soles | C, shapur-2 (427 px = 1 m) |

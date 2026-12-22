@@ -18,3 +18,17 @@ DONE
 23:03 step 2 done: findings 3 to 10 and the small ones; least GPU ms before/now, turn about: set 5.72/5.43, night 5.73/5.53, 1891 5.74/5.45, avenue 5.64/5.58, gate 6.21-6.28/5.94-6.25; console clean, walks and check-places pass; README, NOTES, CHANGELOG written; frozen copy in pub2; server stopped
 For the coordinator (shared code): the site map is prepared once per page, so it cannot follow a change of state made in the page; an optional era on areas would help every place with two states
 DONE
+23:08 round 3 started: read the task, the notes and the log
+23:10 cause of the bare shells found: the filling stood out by up to 14 % (a flag that every array answers) and jumped over the folds; now a mesh of its own, well inside, cut leaf by leaf, casting no shadow; crowns of 1891 as separate boughs, rounder oranges, palms measured on the print
+23:11 round 1 of pictures: crowns with gaps and boughs in both states, 16 palms by the print; next: density, sun patches, night, lantern, cost
+23:20 rounds 2 and 3: moonlight, lantern, water of the channel, phone; the machine is very busy (load 90-120), so times are taken turn about with the published version
+23:27 cost: least GPU ms was 7.4 in 1891, 6.8 today; leaves of three finenesses, nearer first level: now about 5.7 and 6.2; still trimming
+23:30 cost settled, turn about with the published version (published/now, least): 1891 5.30/5.48, today 5.43/5.66, gate 6.01/6.03; round 4 of pictures
+23:32 round 4 seen: kite-shaped leaves in the second level, crowns too open from the air, oranges black at night: all three taken up
+23:35 rounds 5 and 6: crowns closed from the air again, true leaf shape at 10-16 m, a clipped bush taken off the avenue's middle; last trims
+23:37 round 7: loose large leaves at crown rims pulled in; all set views seen, both states; looking at the roses
+23:38 roses made (rose.js); pine and cypress fillings cut and shrunk like the others
+23:46 roses rounder; leaf shader lightened; writing the records while times are taken
+00:00 round 3 done: findings 1 to 5 and the roses; least GPU ms published/now, turn about: set 5.29/5.89, night 5.46/5.99, 1891 5.24/5.50, 1891 night 5.19/5.53, avenue 5.71/5.85, gate 5.95/5.93 and 6.18/6.23; start-up as before; console clean, change of state, two walks and check-places pass; both new parts seen in the parts viewer; frozen copy in pub3; servers stopped
+For the coordinator (shared): the parts page stops with an error (nothing is listed) in a build made with PARTS_WARN=1, because of a part without a meta (saadabad-palace/green-palace/rooms/lower/red-stair.js); seen in the published version's code too. Either give that file its meta or let src/pages/parts.js skip such entries
+DONE

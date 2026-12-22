@@ -4,7 +4,7 @@
 - **Province:** Fars, Kazerun. Not the garden of the same name in Shiraz.
 - **Scene:** `src/scenes/bagh-e-nazar.js`, parts in `src/scenes/bagh-e-nazar/`
 - **Live:** https://orapom.github.io/iran-scenes/bagh-e-nazar/
-- **State:** third round (22 December 2026)
+- **State:** fourth round (22 December 2026)
 
 ## What it is
 A garden of bitter oranges in the town of Kazerun, by most accounts laid out in 1150 AH (1737-38) by the town's Afsharid governor along two crossing
@@ -28,17 +28,17 @@ Frame: metres, origin in the pool, x south-east, z south-west; the plan is `layo
 | Part | File(s) | How |
 |---|---|---|
 | plan | `layout.js`, `plan-trees.js`, `streets.js` | paths, pools, buildings; 848 trees read from the crowns in the aerial; OpenStreetMap streets |
-| trees | `orange.js`, `bakraei.js`, `cypress.js`, `pine.js`, `eucalyptus.js`, `broadleaf.js`, `palm.js`, `pomegranate.js` | leaves of real geometry (`leaf.js`): citrus and broadleaf crowns closed to a clear edge, leaves in tufts over a filling drawn as leaves in shade; 2-3 forms a species, 3-4 levels of detail; plot crowns widened until they nearly touch, as in the aerial, drawn and shaded by `forest.js`, placed by `planting.js` |
+| trees | `orange.js`, `bakraei.js`, `cypress.js`, `pine.js`, `eucalyptus.js`, `broadleaf.js`, `palm.js`, `pomegranate.js` | leaves of real geometry (`leaf.js`): citrus and broadleaf crowns of leaves in tufts to a clear edge; well inside them a filling, a mesh of its own, cut leaf by leaf at its rim, in gaps and before the eye, casting no shadow, so that light comes through; the oranges of 1891 of 15-19 separate boughs; round fruit of varied colour; 2-3 forms a species, 3-5 levels of detail; plot crowns widened until they nearly touch, as in the aerial, drawn and shaded by `forest.js`, placed by `planting.js` |
 | season | `forest.js` | from the sky's date: orange fruit November to mid-March, green August to October, blossom from 18 March to the end of April |
 | ground, grass, litter | `ground.js`, `grass.js` | shader from noise and a map of the crowns' shade, worn earth in patches; tufts (thick within 8 m, only on the side you look to) and fallen leaves round the visitor |
 | paving | `paving.js` | the three slab patterns, each slab 0.5 m, pink slabs and edge rows, a wet patch by the pool |
 | star pool, statue pool | `pool.js`, `statue-pool.js`, `water.js` | true mirror over murky water (off from the air) |
 | statue of Shapur | `statue.js`, `statue-form.js` | soft-joined round forms meshed by surface nets (the head on a finer net), measured on shapur-2: waved locks ending in rolled curls, lidded eyes, curled beard, ribbed globe; made in short steps after the opening |
 | painted wall | `mural.js` | two drawn textures, simplified: hills, bridge, ruin, stone king, cobbles, columns; the black panel's relief |
-| beds, lamps, benches, bins | `beds.js`, `lamps.js`, `lamps-plan.js`, `furniture.js` | lantana, zinnia-like heads and dark shrubs; globes, lanterns, the mast |
+| beds, lamps, benches, bins | `beds.js`, `rose.js`, `lamps.js`, `lamps-plan.js`, `furniture.js` | lantana, zinnia-like heads, roses on tall canes and dark shrubs; globes, lanterns, the mast |
 | service building, playground, walls | `building.js`, `playground.js`, `walls.js` | |
 | town, mountains | `town.js`, `mountains.js`, `dem.js` | low houses along the real streets; SRTM land, 240 m cells |
-| 1891 | `old-garden.js`, `mansion.js`, `old-land.js` | see Eras |
+| 1891 | `old-garden.js`, `mansion.js`, `old-land.js`, `lantern.js` | see Eras |
 | people, birds | `life.js` | the shared libraries |
 | site map | `sitemap.js` | |
 | shared | `context.js`, `tex.js`, `geom.js`, `states.js` | |
@@ -46,13 +46,13 @@ Frame: metres, origin in the pool, x south-east, z south-west; the plan is `layo
 ## Day and night
 By day the sun is where the sky puts it and casts leaf shadows over the paving. At night the globes and lanterns light warm patches (some lamps are out),
 the mast lights the pool round, windows of the town glow. No night photo of the garden was found: the night is inferred from the lamps that stand there.
-In 1891 there is only the moon and two oil lamps at the mansion's door.
+In 1891 there is only the moon, two oil lamps at the mansion's door and two small lanterns (invented, see Eras); by moonlight alone colours are paler.
 
 ## Eras
 **Today**, from photos of 3 September 2024 and the aerial view. Inferred or simplified:
 - which species each plot tree is (a guess from how dark its crown looks); trees near the pool follow the photos;
 - the secondary paths, joined up from pale spots in the aerial; the exact places of lamps, benches and bins;
-- the roses are not modelled; the playground set is a plain one (only its place and colours are known);
+- the roses: that they stand in the beds by the pool is seen (commons-14); their sorts, number and exact places are guesses; the playground set is a plain one (only its place and colours are known);
 - the service building's inside is unknown, so its doors are shut;
 - the painted wall is simplified: the stone king at its left, the bridge, the ruin, the columns and the black panel's rider with standing people are
   there because the photos show them, but only in the rough; their faces and dress, and how many people stand in the panel, cannot be made out and are guesses;
@@ -60,36 +60,35 @@ In 1891 there is only the moon and two oil lamps at the mansion's door.
 
 **Complete**, about 1891, from two prints published that year (kitlv-81838, -81839) and the travellers' words in NOTES.md. Seen in the prints: the
 thick old oranges, the cobbled walk, the platform with white stones, the white doorway at the avenue's end, date palms, pomegranates, the
-mansion's front. Inferred: that the prints show this garden (likely, not certain); the mansion's place (its direction from the ridge behind it, see NOTES.md; grade C), its sides and back; bakraei set in rows in the
+mansion's front. Invented: the two oil lanterns on the ground, by the man at the crossing and by those sitting before the mansion (the prints show daylight only). Inferred: that the prints show this garden (likely, not certain); the mansion's place (its direction from the ridge behind it, see NOTES.md; grade C), its sides and back; bakraei set in rows in the
 plots; the water channel; the height of the earthen wall; the second doorway; the land outside and the old town far off. The inside of the
 mansion is unknown, so its doors are shut. The cistern (1892-93) came later and is left out. The mules of the print are left out: the library has none.
 
 ## Known gaps
 - From the air the wood is closed but lighter in colour than in the aerial view; far crowns have large leaves when you fly low over them.
-- Near the eye leaves are six-cornered (those within 0.7 m are taken away); bark is drawn, not modelled; under some crowns the filling shows.
+- Near the eye leaves are six-cornered (those within 0.7 m are taken away); bark is drawn, not modelled; under a crown the drawn leaves of the filling can be made out.
 - Plot trees are widened by 1.2 to 1.4 to close the crowns: their true widths are not known one by one.
-- The mansion's ninth upper window is a guess by symmetry, and the mat in the second is inferred. Its photo spot shows fewer and shorter palms than the print.
+- The mansion's ninth upper window is a guess by symmetry, and the mat in the second is inferred. The sixteen palms before it stand where the print's trunks fall; their distances come from the trunks' widths (about 15 % either way), and the tops of most lie outside the print, so their heights are guesses within 9-15 m.
 - The statue's hands and belts are softer than the real ones; the statue pool's size is an estimate (D).
 - The site map is drawn once when the page opens: it does not change when the state is switched in the page, and in 1891 it still shows today's paths and buildings.
 - The pool jets are off, as in the photos. Bulbuls and doves are not in the bird library: its city set is used.
 - No night photo; no measured plan.
 
 ## Frame time
-2560×1600, 22 December 2026, GPU ms, on a machine very busy with other work (load 20 to 55, which lifts every reading): the least of 80 frames, measured turn about with
-the version before this round to have a fair comparison (before → now):
+2560×1600, 22 December 2026, GPU ms, on a machine busy with other work (load 10 to 80, which lifts every reading): the least of 80 frames, measured turn about with
+the version before this round (before → now):
 
 | View | Before | Now |
 |---|---|---|
-| Set view, day | 5.72 | 5.43 |
-| Set view, night | 5.73 | 5.53 |
-| Set view, 1891, day | 5.74 | 5.45 |
-| Avenue | 5.64 | 5.58 |
-| Inside the street gate | 6.21, 6.28 | 5.94, 6.25 |
-| From the air | 4.90 | 4.90 |
+| Set view, day | 5.29 | 5.89 |
+| Set view, night | 5.46 | 5.99 |
+| Set view, 1891, day | 5.24 | 5.50 |
+| Set view, 1891, night | 5.19 | 5.53 |
+| Avenue | 5.71 | 5.85 |
+| Inside the street gate | 5.95, 6.18 | 5.93, 6.23 |
 
-By the street gate it stands at the budget, at times just over. Medians under that load were 6.3 to 9.3. Single runs of `tools/work/shot.mjs --gpu` gave up to 7.2 as the least at the worst
-moments. A phone: 2.2 to 2.4 least. Page start-up 1.3-1.9 s today and 0.9-1.1 s in 1891 (so today's is at times over the 1.5 s aim on the busy machine); the scene's own build 0.8-1.0 s and 0.5-0.6 s.
-The statue is made in short steps in the first seconds after the opening.
+Today's opening view has little room left, and the gate stands at the budget. Medians under that load were 5.6 to 8.5. From the air: 5.8 least in a single run at high load. A phone: 2.5 least.
+Page start-up, three runs each: 1.1 s today, as before, and 0.75 s in 1891 (0.78 before); the scene's own build 0.8 s and 0.4 s. The statue is made in short steps in the first seconds after the opening.
 
 ## History of the place
 - 1150 AH (1737-38): founded, by most accounts; the word Nazar counts to 1150 (fa.wikipedia; news report of 2018).

@@ -15,6 +15,8 @@ import { TREES } from './plan-trees.js';
 import { palms } from './old-land.js';
 import { CROSS, HOUSE_PATH, avenueX, MANSION as M, OUTLINE, PRINT, crossZ, distToLine, inside, oldPath } from './layout.js';
 
+// the sixteen palms of the print kitlv-81838: [px across the picture, metres from the camera (by the trunk's width), form, size] (NOTES.md)
+const PALMS = [[30, 29, 1, 1], [107, 34, 0, 1], [152, 38, 1, 1.02], [208, 12.7, 1, 1.05], [421, 27, 0, 1.04], [463, 46, 1, 1.03], [481, 34, 1, 1], [725, 41, 1, 1.05], [783, 32, 0, 1.03], [838, 31, 0, 1.08], [897, 21, 1, 1.02], [931, 42, 0, 1], [965, 19, 1, 1.05], [1050, 32, 2, 0.84], [1155, 11, 1, 1.08], [1207, 29, 1, 1]];
 export function oldTrees() {
   const r = rng(1306), o = [], k = [], p = [], d = [], far = (x) => (x < 0 ? 0 : 0) + Math.max(0, x) * 0.0755, ax = (z) => (z < 0 ? 0 : far(z)), cross = (x, z) => Math.hypot(x - CROSS.x, z - CROSS.z) < 6.6;
   for (const s of [-1, 1]) { for (let z = -87 + r(); z < 138; z += 4.1 + r() * 0.7) { const x = ax(z) + s * (3.75 + r() * 0.4) + (s > 0 ? 0.25 : 0); if (!cross(x, z) && Math.abs(z - crossZ(x)) > 3) o.push({ x, z, s: 0.88 + r() * 0.26 }); } for (let x = -60; x < 68; x += 4.1 + r() * 0.7) { const z = crossZ(x) + s * (3.4 + r() * 0.4); if (!cross(x, z) && Math.abs(x - ax(z)) > 3.2) o.push({ x, z, s: 0.85 + r() * 0.25 }); } }
@@ -23,7 +25,7 @@ export function oldTrees() {
     seen = (x, z) => { const t = (z - PRINT[1]) / (M.z - PRINT[1]); return t > -0.05 && t < 1 && Math.abs(x - (PRINT[0] + (M.x - 1 - PRINT[0]) * t)) < 2.2 + 5 * t; };
   for (let gx = -76; gx < 100; gx += 5.6) for (let gz = -88; gz < 144; gz += 5.6) { const x = gx + (r() - 0.5) * 1.6 + (Math.round(gz / 5.6) % 2) * 2.8, z = gz + (r() - 0.5) * 1.6; if (!inside(x * 1.03, z * 1.02, OUTLINE) || oldPath(x, z) < 3.4 || o.some((t) => Math.hypot(t.x - x, t.z - z) < 4) || hall(x, z, 2.5) || front(x, z)) continue; if (r() < 0.07) d.push({ x, z, s: 0.8 + r() * 0.3 }); else if (r() < 0.12) p.push({ x, z, s: 0.8 + r() * 0.4 }); else if (r() < 0.95) k.push({ x, z, s: 1.0 + r() * 0.4 }); }
   // the grove before the mansion: the palms of the print, pomegranates between them
-  for (const [x, z] of [[15, -20], [11.4, -9], [8.6, -7.5], [5.6, -10], [3.9, -8], [-3.2, -8], [-4.9, -9.5], [-6.4, -12], [-7, -8.6], [-9.8, -10.5], [-9.4, -20], [-11.6, -7], [12.8, -16], [-14, -15], [7.4, -23]]) d.push({ x: M.x + x, z: M.z + z, s: 0.88 + r() * 0.24 });
+  for (const [px, D, kind, s] of PALMS) { const [dx, dz] = [M.x - PRINT[0], M.z - PRINT[1]], l = Math.hypot(dx, dz), e = (px - 640) / 1813 * D; d.push({ x: PRINT[0] + (dx * D - dz * e) / l, z: PRINT[1] + (dz * D + dx * e) / l, s, kind }); }
   for (let i = 0; i < 210; i++) { const x = M.x - 16.5 + r() * 33, z = M.z - 50 + r() * 47; if (distToLine(x, z, HOUSE_PATH) > 4 && !seen(x, z) && !(z < 71 && Math.abs(x - 43) < 8) && !p.concat(d).some((t) => Math.hypot(t.x - x, t.z - z) < 2.5)) p.push({ x, z, s: 0.85 + r() * 0.4 }); }
   // the two old oranges the photographer stood under: their leaves are the print's upper frame
   o.push({ x: PRINT[0] - 2.9, z: PRINT[1] + 0.5, s: 1.22, kind: 2 }, { x: PRINT[0] + 5.4, z: PRINT[1] + 1.2, s: 1.24, kind: 0 });
@@ -32,7 +34,7 @@ export function oldTrees() {
 export function plant(F, era) {
   const S = F.S, crown = (L, w) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1) }); };
   if (era === 'complete') {
-    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: orange.looks }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
+    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, shade: 0.4 } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }
   // the plots' crowns nearly touch, as the aerial shows; the avenue rows and the trees about the pool keep the size the photos give them

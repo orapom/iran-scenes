@@ -12,7 +12,7 @@ export function shared(ctx) {
   const phone = typeof innerWidth !== 'undefined' && Math.min(innerWidth, innerHeight) < 600;
   const S = {
     phone, era: ctx.era || 'today', still: !!ctx.STILL, eye: new Vector3(0, 1.55, -18.5), lamps: [], crowns: [],
-    U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uLeaves: { value: leafage() }, uWind: { value: ctx.STILL ? 0 : 1 } },
+    U: { uTime: { value: 0 }, uNight: { value: 0 }, uLamp: { value: 0 }, uPlan: { value: null }, uPlanAt: { value: new Vector4(MAP.x0, MAP.z0, 1 / MAP.w, 1 / MAP.h) }, uShadow: { value: new Vector3(0, 0, 46) }, uGlowCol: { value: new Color(1.0, 0.72, 0.4) }, uSky: { value: new Color('#8fb4dc') }, uNoise: { value: null }, uLeaves: { value: leafage() }, uWind: { value: ctx.STILL ? 0 : 1 }, uPale: { value: ctx.era === 'complete' ? 0.5 : 0 } },
   };
   S.U.uNoise.value = noise(); S.plan = document.createElement('canvas'); S.plan.width = 512; S.plan.height = 576; S.planTex = new CanvasTexture(S.plan); S.planTex.flipY = false; S.planTex.minFilter = LinearFilter; S.planTex.generateMipmaps = false; S.U.uPlan.value = S.planTex;
   S.drawPlan = () => drawPlan(S); made.set(k, S); return S;
@@ -37,7 +37,7 @@ function leafage() {
   for (let i = 0; i < 900; i++) { const x = r() * N, y = r() * N, a = r() * 6.3, l = 17 + 9 * r(), v = Math.round(20 + 200 * Math.pow(i / 900, 1.3) * (0.5 + 0.7 * r())); for (const o of [0, -N, N]) for (const e of [0, -N, N]) { if (Math.abs(x + o - N / 2) > N / 2 + 30 || Math.abs(y + e - N / 2) > N / 2 + 30) continue; g.save(); g.translate(x + o, y + e); g.rotate(a); g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.moveTo(-l, 0); g.quadraticCurveTo(0, -l * 0.95, l, 0); g.quadraticCurveTo(0, l * 0.95, -l, 0); g.fill(); g.strokeStyle = `rgba(0,0,0,.35)`; g.lineWidth = 1.5; g.stroke(); g.restore(); } }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = 1008; t.generateMipmaps = true; t.anisotropy = 4; return t;
 }
-const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp; uniform sampler2D uPlan, uNoise, uLeaves; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
+const HEAD = `varying vec3 vWp; uniform float uTime, uNight, uLamp, uPale; uniform sampler2D uPlan, uNoise, uLeaves; uniform vec4 uPlanAt; uniform vec3 uShadow, uGlowCol, uSky;
 vec4 planAt(vec3 p) { return texture2D(uPlan, (p.xz - uPlanAt.xy) * uPlanAt.zw); }
 `;
 // opts: key (its own program), sway (0..1: metres of lean at 10 m), flutter (leaves), leaf {gloss, through, under}, map (GLSL run after the
@@ -63,16 +63,19 @@ export function dress(S, m, { key, sway = 0, flutter = 0, leaf = null, map = '',
         ${leaf ? '// leaves about to touch the eye are taken away\n if (dot(mvPosition.xyz, mvPosition.xyz) < 0.5) gl_Position = vec4(0.0, 0.0, 2.0, 1.0);' : ''}`);
     let f = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vUv2;\n${HEAD}${head}`);
     f = f.replace('#include <color_fragment>', `#include <color_fragment>\n${leaf ? `
-        if (vUv2.x > 1.5) { vec3 fn = abs(cross(dFdx(vWp), dFdy(vWp))); vec2 lq = fn.y > max(fn.x, fn.z) ? vWp.xz : fn.x > fn.z ? vWp.zy : vWp.xy; diffuseColor.rgb *= mix(0.22, 1.5, texture2D(uLeaves, lq * 0.8).r); }
+        ${leaf.cut ? `{ vec3 fn = abs(cross(dFdx(vWp), dFdy(vWp))); vec2 lq = fn.y > max(fn.x, fn.z) ? vWp.xz : fn.x > fn.z ? vWp.zy : vWp.xy; diffuseColor.rgb *= mix(0.22, 1.5, texture2D(uLeaves, lq * 0.8).r);
+        { // the filling is cut leaf by leaf: at its rim, where a crown has gaps, and before the eye, so it never shows an edge of its own
+          float away = smoothstep(14.0, 60.0, length(vViewPosition)), gz = abs(dot(normalize(vNormal), normalize(vViewPosition))), hole = texture2D(uNoise, lq * 0.31 + vWp.y * 0.07).r;
+          if (texture2D(uLeaves, lq * 0.8).r < 0.85 * (1.0 - smoothstep(0.15, mix(0.62, 0.36, away), gz)) + ${leaf.cut.toFixed(2)} * smoothstep(0.42, 0.6, hole) * (1.0 - away) + 1.2 * (1.0 - smoothstep(1.1, 2.4, length(vViewPosition)))) discard; } }` : ''}
         { float rib = smoothstep(0.16, 0.02, abs(vUv2.x)) * smoothstep(0.5, 0.05, fwidth(vUv2.x)); diffuseColor.rgb *= 1.0 + 0.35 * rib;
-          if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.4))) * vec3(1.05, 1.25, 0.7), ${(leaf.under ?? 0.4).toFixed(2)}) * 1.2; }` : ''}\n${map}`);
+          if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.4))) * vec3(1.05, 1.25, 0.7), ${(leaf.under ?? 0.4).toFixed(2)}) * 1.2; }` : ''}\n${map}\n// by moonlight alone the eye sees little colour\ndiffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.35, 0.5, 0.15))), uNight * uPale);`);
     if (leaf) {
       f = f.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
         .replace('#include <lights_lambert_pars_fragment>', `varying vec3 vViewPosition; struct LambertMaterial { vec3 diffuseColor; float specularStrength; };
           void RE_Direct_Lambert(const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in LambertMaterial material, inout ReflectedLight reflectedLight) {
             float d = dot(geometryNormal, directLight.direction), nl = saturate(d * 0.85 + 0.15);
             float thru = ${(leaf.through ?? 0.5).toFixed(2)} * pow(saturate(dot(-geometryViewDir, directLight.direction) * 0.5 + 0.5), 2.0) * saturate(0.55 - d * 0.6);
-            reflectedLight.directDiffuse += (nl * directLight.color * material.diffuseColor + thru * directLight.color * material.diffuseColor * vec3(1.9, 1.75, 0.45)) * RECIPROCAL_PI;
+            reflectedLight.directDiffuse += (nl * directLight.color * material.diffuseColor + thru * directLight.color * material.diffuseColor * mix(vec3(1.9, 1.75, 0.45), vec3(0.9, 1.0, 0.9), min(1.0, uNight * uPale * 2.0))) * RECIPROCAL_PI;
             vec3 hv = normalize(directLight.direction + geometryViewDir);
             reflectedLight.directDiffuse += directLight.color * pow(saturate(dot(geometryNormal, hv)), 26.0) * saturate(d + 0.1) * step(vUv2.x, 1.5) * ${(leaf.gloss ?? 0.1).toFixed(3)} * exp(-length(vViewPosition) * 0.03);
           }

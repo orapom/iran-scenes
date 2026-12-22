@@ -1,7 +1,7 @@
 // The site map of the garden (src/lib/sitemap/README.md): its outline and the streets from OpenStreetMap (ODbL), the rest from the
 // aerial view through layout.js. What stood only in 1891 is drawn as it stood when the page opens in that state; in today's it is a flat outline on
 // the ground (the shared map is drawn once, when the page opens, so switching the state in the page does not redraw it).
-import { BARE, BEDS, BUILDING, CROSS, DISCS, MANSION, MURAL, OUTLINE, PATHS, PLAY, PLAZA, POOL_OUTER, SPOOL, STATUE } from './layout.js';
+import { BARE, BEDS, BUILDING, CROSS, DISCS, MANSION, MURAL, OUTLINE, PATHS, PLAY, PLAZA, POOL_OUTER, SPOOL, STATUE, PRINT } from './layout.js';
 import { STREETS } from './streets.js';
 import { arc } from './geom.js';
 
@@ -32,7 +32,7 @@ export const sitemap = {
     ...(was ? [
       A('mansion', 'کوشک (۱۲۷۰ خورشیدی، ویران‌شده)', 'Mansion (1891 state; pulled down)', 'building', 'mansion', HOUSE, [45, 99], Math.PI, { h: 8.4, roof: 'flat', ...old }),
       { id: 'mansion-inside', name: { fa: 'درون کوشک', en: 'Inside the mansion' }, kind: 'room', floor: 'garden', built: false, poly: rect(MANSION.x - 8, MANSION.x + 8, MANSION.z + 1, MANSION.z + MANSION.d - 1), h: 3.6, nolabel: true },
-      A('print-spot', 'جای دوربین عکس کوشک', 'Where the mansion was photographed', 'area', 'mansion', arc(1.6, 0, 360, 16).slice(0, -1).map(([a, b]) => [a + 44, b + 65]), [44, 65], Math.PI, { nolabel: true, ...old }),
+      A('print-spot', 'جای احتمالی دوربین در عکس کوشک', 'Where the print was probably taken from', 'area', 'mansion', arc(1.6, 0, 360, 16).slice(0, -1).map(([a, b]) => [a + PRINT[0], b + PRINT[1]]), [PRINT[0], PRINT[1]], Math.PI + 0.071, { nolabel: true, ...old }),
     ] : [A('mansion', 'جای کوشک (۱۲۷۰ خورشیدی، ویران‌شده)', 'Outline of the mansion (1891; pulled down)', 'area', 'mansion', HOUSE, [45, 99], Math.PI, { h: 0.12, nolabel: true, ...old })]),
     A('platform', 'سکوی چهارراه (۱۲۷۰ خورشیدی)', 'Platform of the crossing (1891 state)', 'court', 'old-garden', rect(CROSS.x - 3.6, CROSS.x + 3.6, CROSS.z - 3.2, CROSS.z + 3.2), [2.3, 34], Math.PI, { ...old, nolabel: true }),
     { id: 'cistern', name: { fa: 'آب‌انبار (ویران‌شده در ۱۳۵۴، جای تقریبی)', en: 'Cistern (pulled down 1975; place approximate)' }, kind: 'building', floor: 'garden', built: false, poly: rect(-22, -12, -89, -79), h: 4 },

@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22 (4): light through the crowns, moonlight in 1891, palms, roses
+- **Changed:** no bare crown shells: the filling stood out of the leaves by up to 14 % and bridged the folds; it is now a mesh of its own well inside, cut leaf by
+  leaf at its rim, in gaps and within about 2 m of the eye (pines, cypresses, eucalypts and clipped bushes too), and casts no shadow, so sun patches fall on crowns and ground. The oranges of
+  1891 are made of separate boughs with sky between them and leaves lit from behind. Night in 1891: stronger, paler moonlight on path, channel and crowns; the
+  channel's water gives back the sky; two small oil lanterns (invented). Sixteen palms before the mansion, placed trunk by trunk from the print. Round oranges with a stalk's dimple, from yellow-green to
+  deep orange. Rounder leaves near, truer ones at 10 to 16 m. Rose bushes in the beds by the pool. A clipped bush that stood in the middle of the avenue near the gate is gone.
+- **Checked:** both states by day and night, desktop, phone (today by day, 1891 by day and night), about 35 pictures beside the photos, the change of state (check-era-switch), two walks of 18 m (from the
+  gate down the avenue; to the mansion), the console; GPU and start-up times turn about with the version before (README).
+- **Reviewed by:** independent Opus reviewer (reviews/2026-12-23-opus-review.md: publish; its finding 1, the map's print spot, and the spot's name done here, findings 2 to 10 open); Codex: unavailable
+- **Left:** findings 2 to 10 of the review; today's opening view costs 0.5 ms more than before (5.9 of 6); the path of 1891 is still shadier than in the print; the pine behind the left cypress is thin; far crowns
+  have large leaves from the air; the print's dark upper frame of leaves is thinner here; mules; a night photo; the inside of the service building; a site map that follows the state (shared code).
+
 ## 2026-12-22 (3): crowns, statue, wall, lawn
 - **Changed:** citrus and broadleaf crowns rebuilt: dense to a clear edge, leaves in tufts, no black ball and no leaves loose in the sky; plot crowns widened so
   that from the air they nearly touch; leaves within 0.7 m of the eye are taken away; cheaper far levels pay for it. Cypresses slimmer and solid. The
