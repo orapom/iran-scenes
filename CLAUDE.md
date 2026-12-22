@@ -142,6 +142,8 @@ About ten sessions share one computer (11 cores, 18 GB of memory). Slower is fin
 - Blender: always `nice -n 15 .../Blender -t 4 -b ...` (4 of the 11 cores, and others go first). Other long jobs (Sculta, builds of
   data, image work, whole-site builds): `nice -n 15` too.
 - One test browser at a time per session, closed as soon as the pictures are taken. Never `nice` a run that measures frame times.
+- At most 3 test browsers are open at once over all sessions: `tools/work/browser-cap.cjs` makes Playwright's launch wait for a place (it
+  says so on stderr; let it wait, don't open one another way). After an `npm install` run `node tools/work/browser-cap.cjs install`.
 
 ### A site map in every scene (owner, 22 Dec 2026, binding on every session)
 Every scene has a geographically accurate map of the whole place, inside and outside, floor by floor: every building,
