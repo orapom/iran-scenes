@@ -2,9 +2,9 @@
 // over each pier, white with a green one here and there, that wash down the tile by night; two lamp heads on the roof
 // corners. The gold carries its own wash (goldMaterial), the iwans theirs (arcades.js), the umbrellas' masts their own.
 // The green washes are soft patches of light laid on the wall below their lamps.
-import { Group, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Color, Mesh, PlaneGeometry, AdditiveBlending } from 'three';
+import { Vector3, Group, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Color, Mesh, PlaneGeometry, AdditiveBlending, DoubleSide, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { WALL_H, sideFrame } from './plan.js';
+import { WALL_H, DOME, MINARET, sideFrame } from './plan.js';
 import { allBays } from './arcades.js';
 import { bayMatrix } from './arcade.js';
 import { shared } from './context.js';
@@ -19,17 +19,28 @@ export const meta = {
 
 export function build(ctx) {
   const { U, S } = shared(ctx), g = new Group(); g.name = 'lamps';
-  const d = new Object3D(), W = [], G = [], wash = [];
+  const d = new Object3D(), W = [], G = [], wash = [], pools = [], P = [], PC = [];
+  const halo = (x, y, z, c, k) => { P.push(x, y, z); const q = new Color(c).multiplyScalar(k); PC.push(q.r, q.g, q.b); }, v = new Vector3();
   allBays().forEach((b, i) => {
     const m = bayMatrix(sideFrame(b.side), b.run - b.w / 2), green = i % 3 === 1;
     for (let k = -1; k <= 1; k++) { d.position.set(k * 0.34, WALL_H + 0.12, 0.28); d.rotation.set(0.5, 0, 0); d.updateMatrix(); (green ? G : W).push(d.matrix.clone().premultiply(m)); }
-    if (green) wash.push(new PlaneGeometry(2.6, 5.5).translate(0, WALL_H - 2.6, 0.06).applyMatrix4(m));
+    wash.push(new PlaneGeometry(green ? 5.4 : 3.2, green ? 8.5 : 5).translate(0, WALL_H - (green ? 2.6 : 1.6), 0.06).applyMatrix4(m));
+    // the white light the lamps throw on the paving before the arcades (a08, n02)
+    pools.push(new PlaneGeometry(8.5, 7).rotateX(-Math.PI / 2).translate(0, 0.07, 3.2).applyMatrix4(m));
+    if (i % 4 === 0) for (const k of [-0.9, 0.9]) { v.set(k, WALL_H + 0.7, -0.6).applyMatrix4(m); halo(v.x, v.y, v.z, '#ffb452', 0.6); } else { v.set(0, WALL_H + 0.15, 0.5).applyMatrix4(m); halo(v.x, v.y, v.z, green ? '#2cff7c' : '#fff0d0', 0.4); }
   });
   const box = new BoxGeometry(0.28, 0.16, 0.2), wm = new MeshBasicMaterial({ color: '#444', toneMapped: false }), gm = wm.clone();
   for (const [list, mat] of [[W, wm], [G, gm]]) { const m = new InstancedMesh(box, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.noCollide = true; g.add(m); }
   const glow = new MeshBasicMaterial({ map: S.glow, color: '#1fdc6a', transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending });
   const wmesh = new Mesh(mergeGeometries(wash), glow); wmesh.userData.noCollide = true; g.add(wmesh);
+  const white0 = new MeshBasicMaterial({ map: S.glow, color: '#dfeaff', transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, side: DoubleSide });
+  const pmesh = new Mesh(mergeGeometries(pools), white0); pmesh.userData.noCollide = true; g.add(pmesh);
+  // the glare of the lamps themselves: round the dome's shoulder, at the minarets' feet, along the coping (a08)
+  for (let i = 0; i < DOME.windows; i++) { const a = i / DOME.windows * Math.PI * 2; halo(Math.cos(a) * 8.75, DOME.base + 0.35, Math.sin(a) * 8.75, '#ffc861', 0.5); }
+  for (const s of [-1, 1]) { halo(MINARET.x + 1.7, 3.2, s * MINARET.z, '#ffd27a', 0.45); }
+  const pg = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3)).setAttribute('color', new Float32BufferAttribute(PC, 3));
+  const haloM = new PointsMaterial({ map: S.glow, size: 1.7, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending }), halos = new Points(pg, haloM); halos.userData.noCollide = true; g.add(halos);
   const off = new Color('#47463f'), white = new Color('#fff6e2'), green = new Color('#58ff9a');
-  g.userData.applyColors = () => { const k = U.uLamp.value; wm.color.copy(off).lerp(white, k).multiplyScalar(1 + k * 0.8); gm.color.copy(off).lerp(green, k).multiplyScalar(1 + k * 0.6); glow.opacity = 0.42 * k; wmesh.visible = k > 0.02; };
+  g.userData.applyColors = () => { const k = U.uLamp.value; wm.color.copy(off).lerp(white, k).multiplyScalar(1 + k * 0.8); gm.color.copy(off).lerp(green, k).multiplyScalar(1 + k * 0.6); glow.opacity = 0.42 * k; white0.opacity = 0.34 * k; haloM.opacity = k; wmesh.visible = pmesh.visible = halos.visible = k > 0.02; };
   return g;
 }

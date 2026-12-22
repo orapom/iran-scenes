@@ -6,7 +6,8 @@ import { rng } from '../../tex.js';
 import { shrineShared } from '../../lib/shrine/context.js';
 import { goldMaterial } from '../../lib/shrine/gold.js';
 import { marblePaving, marbleMaterial } from '../../lib/shrine/marble.js';
-import { tileMaterial } from '../../lib/shrine/tiles.js';
+import { tileMaterial, tilePainter } from '../../lib/shrine/tiles.js';
+import { arab } from '../../lib/shrine/ornament.js';
 import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 import { sharedFor } from './arcade-sheet.js';
 import { umbrellaSpots } from './umbrella-spots.js';
@@ -77,12 +78,17 @@ export function shared(ctx) {
     const lib = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = (sh, r) => { lib(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `float tOut = max(abs(vWp.x), abs(vWp.z)), tRec = step(6.56, tOut) * step(vWp.y, 7.9), tLun = step(8.1, tOut) * smoothstep(3.7, 4.3, vWp.y) * step(vWp.y, 7.9);
         { vec3 tl = vec3(0.0, 9.5, 0.0) - vWp; float tw = (1.0 - tRec) * smoothstep(12.0, 5.5, length(tl)) * (0.45 + 0.55 * abs(dot(normalize(vWn), normalize(tl))));
-          diffuseColor.rgb *= mix(vec3(1.22, 1.22, 1.24), vec3(1.55, 1.08, 0.56), smoothstep(0.35, 0.75, tw * 0.9 + (mFac.y - 0.5) * 0.7)) * (1.0 + 0.5 * tw) * mix(1.0, 0.6, tRec * (1.0 - tLun)); }
+          diffuseColor.rgb *= mix(vec3(1.22, 1.22, 1.24), vec3(1.55, 1.08, 0.56), smoothstep(0.35, 0.75, tw * 0.9 + (mFac.y - 0.5) * 0.7)) * (1.0 + 0.5 * tw) * mix(1.0, 0.85, tRec * (1.0 - tLun)); }
         #include <normal_fragment_maps>`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.74, 0.89, 1.12) * tLun * (0.1 + 1.5 * mFac.z * mFac.z) * (1.0 - 0.85 * mLine) * envMapIntensity * 0.85;'); };
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += (vec3(0.72, 0.89, 1.16) * tLun * (0.22 + 1.0 * mFac.z * mFac.z + 3.2 * smoothstep(0.88, 0.98, mFac.x)) * (1.0 - 0.2 * mLine) + vec3(0.62, 0.66, 0.72) * tRec * (1.0 - tLun) * step(3.0, vWp.y) * (0.05 + 0.5 * mFac.z * mFac.z * mFac.z) * (1.0 - 0.8 * mLine)) * envMapIntensity * 0.85;'); };
     m.customProgramCacheKey = () => key + '-tomb'; return m;
   }
   lazy('mirrorTombMuq', () => { const m = tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', glass: 0.05, env: 2.4, glint: 1.2 })); m.vertexColors = true; m.side = DoubleSide; return m; });
+  // the broad bands round the recesses and over the dado (d08, d11): white on dark cobalt between thin white lines; their verses are not
+  // confirmed word for word, so bold close scrolls without letters stand in their place; and the brighter blue of the lunettes' shields
+  const lampTile = (w, h, px, draw, glow) => { const P = tilePainter({ W: px, H: Math.round(px * h / w), w, h, seed: 641 }); draw(P); const map = P.texture(true); return new MeshStandardMaterial({ map, emissiveMap: map, emissive: new Color('#fff3e0'), emissiveIntensity: glow, roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.36 }); };
+  lazy('tombBand', () => lampTile(3.2, 0.98, 1024, (P) => { arab(P, P.rect(0, 0, 3.2, 0.98), { ground: '#18225f', line: '#eef0f6', line2: '#a9b6e0', cols: ['#f4f4f2', '#c3cdec', '#f4f4f2'], heart: '#18225f', rep: 0.52, weight: 1.8, grid: false }); for (const y of [0, 0.93]) { P.fill(P.rect(0, y, 3.2, y + 0.05), '#26337e'); P.fill(P.rect(0, y ? y - 0.016 : 0.05, 3.2, y ? y : 0.066), '#e9ebf2'); } }, 0.55));
+  lazy('tombShield', () => lampTile(2, 2, 512, (P) => arab(P, P.rect(0, 0, 2, 2), { ground: '#1b3fd2', line: '#b9c8ff', line2: '#4f70e6', cols: ['#e6ecff', '#6f8cf0', '#d8c48a'], heart: '#1b3fd2', rep: 0.66, weight: 0.8, grid: false }), 0.75));
   // bright chased silver of the zarih, polished
   lazy('silverIn', () => new MeshStandardMaterial({ color: new Color('#e9e4d6'), metalness: 1, roughness: 0.17, envMap: S.env.room, envMapIntensity: 1.9 }));
   // walls and roofs are single sheets here: let both their faces cast, so no sun leaks into the rooms behind them
@@ -91,7 +97,7 @@ export function shared(ctx) {
   const lampUp = (k) => { for (const n of ['bay', 'block', 'fatimah', 'panel', 'panelLow', 'upBack', 'lowBack', 'niche', 'nicheAO', 'low', 'plaster', 'stone', 'greenStone', 'portal', 'passage']) { const d = Object.getOwnPropertyDescriptor(M, n); if (d && 'value' in d && d.value.userData.glow) d.value.emissiveIntensity = Math.max(n === 'plaster' ? 0.14 : 0, d.value.userData.glow * k); } };
   // the inside is lit by lamps, the court by the sun: seen from outside by day the rooms must look dark, as to the eye or
   // a camera set for daylight; `adapt(k)`: 1 for an eye inside (or by night), down to 0.25 for one in the sun
-  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorFloor', 'mirrorMuq', 'mirrorTombMuq', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
+  const base = new Map(), adapt = (k) => { const list = [...Object.getOwnPropertyNames(C.I).map((n) => Object.getOwnPropertyDescriptor(C.I, n)), ...['mirror', 'mirrorGold', 'mirrorBlue', 'mirrorFloor', 'mirrorMuq', 'mirrorTombMuq', 'tombBand', 'tombShield', 'silverIn', 'goldIn'].map((n) => Object.getOwnPropertyDescriptor(M, n))]; for (const d of list) { const m = d && d.value; if (!m || !m.isMaterial) continue; if (!base.has(m)) base.set(m, [m.emissiveIntensity, m.envMapIntensity]); const [e, v] = base.get(m); m.emissiveIntensity = e * k; m.envMapIntensity = v * k; } };
   C = { adapt, S, M, U: S.U, I: interior(S, Math.min(innerWidth, innerHeight) < 600), lampUp };
   CACHE.set(ctx, C);
   return C;

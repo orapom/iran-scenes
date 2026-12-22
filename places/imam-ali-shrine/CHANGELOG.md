@@ -2,6 +2,25 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, fourth short pass after pass 3 (25 minutes)
+- Dome: fuller shoulders and a shorter tip, from a08 and b10 (16.6 m across and 32.65 m high as before). Minarets: three
+  tiers of deep pointed cups under the galleries (e15). City: lower, grey-beige, dusty with distance.
+- Tomb chamber: silver posts of the zarih thicker and brighter, openings a little wider (5 and 4 bays, 17 windows and the
+  door, as before), arches in white on cobalt, shield cartouches in brighter lunettes, drum windows dark at night.
+- Night: pools of light on the front, white light on the paving, green wash on the galleries. Roofs: irregular groups of
+  machines, ducts, huts, patches.
+- Reviewed by Codex (`reviews/2026-12-22-short4-codex.md`, its first review of this place) and Fable
+  (`reviews/2026-12-22-short4-fable.md`), both of the state before this pass, and by the orchestrator: eleven views, day and
+  night, desktop and phone; all 30 waypoints reached on foot.
+- Not followed: Fable's coved hood for the zarih (d11 shows a cloth over it; d13 and e23 show the gold crown) and its count
+  of bays (it saw two sides from the corner).
+- GPU time of the state before this pass, 2560x1600, load 9-14: set view 4.7 ms, riwaq 6.1, tomb chamber 8.6, before the iwan
+  11.2 (budget 6).
+- Left: the dome's dark level belt and the dome and minarets evenly orange at night (context.js: flood, envNight; numbers in
+  the build notes); tile walls evenly lit at night; the hood's cups (Codex 4); turned bars of the zarih; larger strapwork in the
+  riwaq; the clock cornices' depth; the cost of the iwan view and the tomb chamber; one large hotel at the left of the set view;
+  DOME.tip in plan.js is out of date (28.56, now 28.11).
+
 ## 2026-12-22, third short pass after pass 3 (20 minutes)
 - Gates and roofs: the flicker of tile and stone under the clock tower is gone (the roof slab ended in the plane of the
   tiles); the courtyard floodlights sit on steel shelves; the tents have gores, seams, edge cables, masts and caps.

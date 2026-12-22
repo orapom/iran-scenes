@@ -2,7 +2,7 @@
 // seventeen grilled windows and a door; p01: its long sides run east-west), as it stands in the photos d08, d09, d13, e23,
 // e24 with its gold crown uncovered (in d11 and d12 a cloth hides the crown): a foot of dark green onyx; five windows on each
 // long side and four on each short one under many-lobed arches, filled with a grille of turned silver, green light behind;
-// between them slender fluted silver half-columns with gilded capitals and bases; at each corner a round gold column
+// between them stout fluted silver half-columns with gilded capitals and bases; at each corner a round gold column
 // wound with vines between two silver ones; chased silver spandrels with small gold ovals, a strip of pale enamel; then the
 // gold crown (e23): a flat band, a hollow vine frieze, a second band with a row of sunflowers, great swelling gadroons, a row
 // of leaves, a last band, a pierced edge and lidded knops. Its bands carry verses in reality; none is copied: scrolls
@@ -55,7 +55,7 @@ export function build(ctx) {
   const { M, S, I } = shared(ctx), root = new Group(); root.name = 'zarih';
   const hx = ZARIH.x / 2 - 0.12, hz = ZARIH.z / 2 - 0.12, Y0 = 0.28, FOOT = 0.46, TOP = 2.42;
   const vines = relief(S, 256, 256, greys(256), 2.6, 0.42), band = relief(S, 256, 128, greys(256, { weight: 1.2 }), 2.0, 0.35), rope = relief(S, 128, 128, (u, v) => { const a = ((u + v) % 1 + 1) % 1, d = Math.hypot(((u * 2) % 1) - 0.5, ((v * 2) % 1) - 0.5); return Math.max(Math.pow(Math.sin(a * Math.PI), 0.7) * 0.6, 1 - d * 2.6); }, 3, 0.5);
-  const chasedS = metal(S, vines, '#e6e0cf', { env: 1.7 }), chasedG = metal(S, vines, '#f2cb62', { env: 1.8 }), bandG = metal(S, band, '#f3ce68', { env: 1.8, rough: 0.2 }), vineG = metal(S, rope, '#f2cb62', { env: 1.8 });
+  const chasedS = metal(S, vines, '#f1f1f0', { env: 2.5, glow: 0.16 }), chasedG = metal(S, vines, '#f2cb62', { env: 1.8 }), bandG = metal(S, band, '#f3ce68', { env: 1.8, rough: 0.2 }), vineG = metal(S, rope, '#f2cb62', { env: 1.8 });
   // pale enamel: white ground, roundels and long cartouches edged in cobalt, blue scrolls in them (d08), 0.9 m a repeat
   const enamel = painted(S, 512, 96, (g) => { g.fillStyle = '#e8ebef'; g.fillRect(0, 0, 512, 96); const sc = g.createPattern(islimi(40, { ground: '#e9ebf1', line: '#24409c', line2: '#9fb0da', cols: ['#24409c', '#5f78c4', '#24409c'], heart: '#e9ebf1', weight: 0.9 }), 'repeat'); g.strokeStyle = '#33479a'; g.lineWidth = 4; for (const [x, rx] of [[48, 34], [256, 150], [464, 34]]) { g.beginPath(); if (rx < 40) g.arc(x, 48, 34, 0, 7); else { g.moveTo(x - rx, 48); g.lineTo(x - rx + 26, 14); g.lineTo(x + rx - 26, 14); g.lineTo(x + rx, 48); g.lineTo(x + rx - 26, 82); g.lineTo(x - rx + 26, 82); g.closePath(); } g.fillStyle = sc; g.fill(); g.stroke(); } });
   const acc = { foot: [], panel: [], back: [], trim: [], gold: [], enamel: [], bar: [], fillet: [], cavetto: [], plate2: [], plate: [], hbar: [] };
@@ -64,11 +64,11 @@ export function build(ctx) {
   acc.panel.push(run([[0.12, Y0], [0.12, Y0 + 0.1], [0.05, FOOT - 0.02], [0, FOOT]], hx, hz, 0.2));
   const knobs = [], knobEnds = [], cols = [], caps = [], bosses = [], palms = [], gads = [], leaves = [], o = new Object3D();
   const side = (n, hw, t, nn, at) => {
-    const m = basis(t, nn, at), w = hw * 2 / n;
+    const m = basis(t, nn, at), bw = hw - 0.07, w = bw * 2 / n;   // the bays stand clear of the corner's three columns
     for (let i = 0; i < n; i++) {
-      const cx = -hw + (i + 0.5) * w, ow = w - 0.27, A = cusped(ow, FOOT + 0.06, 1.6, 2.2).map(([x, y]) => [x + cx, y]);
+      const cx = -bw + (i + 0.5) * w, ow = w - 0.21, eL = i ? 0 : 0.07, eR = i < n - 1 ? 0 : 0.07, A = cusped(ow, FOOT + 0.06, 1.6, 2.2).map(([x, y]) => [x + cx, y]);
       const isDoor = nn[0] === -1 && i === n - 1;
-      acc.panel.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, FOOT, TOP), [A], 0, (x, y) => [x / 0.23, y / 0.23]).applyMatrix4(m));
+      acc.panel.push(faceGeometry(rectPts(cx - w / 2 - eL, cx + w / 2 + eR, FOOT, TOP), [A], 0, (x, y) => [x / 0.23, y / 0.23]).applyMatrix4(m));
       acc.trim.push(ribbon([...A], 0.022, 0.03).applyMatrix4(m), ribbon(A.map(([x, y]) => [cx + (x - cx) * 1.13, y > 1.6 ? 1.6 + (y - 1.6) * 1.1 : y]), 0.012, 0.018).applyMatrix4(m));
       // the green light behind, brighter above
       acc.back.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, FOOT, TOP), [], -0.09).applyMatrix4(m));
@@ -76,15 +76,15 @@ export function build(ctx) {
       const step = 0.0655, inside = (x, y) => { let hit = false; for (let a = 0, b = A.length - 1; a < A.length; b = a++) { const [xa, ya] = A[a], [xb, yb] = A[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) hit = !hit; } return hit; };
       const nx = Math.floor(ow / step);
       for (let a = 0; a <= nx; a++) { const x = cx - ow / 2 + (ow - nx * step) / 2 + a * step; let y1 = FOOT; for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; if (inside(x, y)) { o.position.set(x, y, -0.03); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); knobs.push(o.matrix.clone().premultiply(m)); y1 = y; } } acc.bar.push(boxGeometry(x - 0.006, x + 0.006, FOOT, y1 + 0.02, -0.036, -0.024).applyMatrix4(m)); }
-      for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; let l = 0; while (l < ow / 2 && inside(cx + l, y)) l += 0.02; if (l > 0.03) acc.hbar.push(boxGeometry(cx - l, cx + l, y - 0.0075, y + 0.0075, -0.034, -0.02).applyMatrix4(m)); }
+      for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; let l = 0; while (l < ow / 2 && inside(cx + l, y)) l += 0.02; if (l > 0.03) acc.hbar.push(boxGeometry(cx - l, cx + l, y - 0.0095, y + 0.0095, -0.034, -0.02).applyMatrix4(m)); }
       if (isDoor) { acc.trim.push(boxGeometry(cx - 0.03, cx + 0.03, FOOT, 1.65, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.6, 1.67, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.0, 1.06, -0.02, 0.03).applyMatrix4(m)); }
-      for (const s of [-1, 1]) { o.position.set(cx + s * (w / 2 - 0.19), 2.2, 0.012); o.updateMatrix(); bosses.push(o.matrix.clone().premultiply(m)); }
+      for (const s of [-1, 1]) { o.position.set(cx + s * (w / 2 - 0.2), 2.24, 0.012); o.updateMatrix(); bosses.push(o.matrix.clone().premultiply(m)); }
     }
     knobEnds.push([knobs.length, nn, nn[0] ? hx : hz]);
     // the half-columns between the bays, one to each; over each capital a flat upright panel (d08)
-    for (let i = 1; i < n; i++) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(-hw + i * w, 0, 0.025); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(-hw + i * w - 0.06, -hw + i * w + 0.06, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
+    for (let i = 1; i < n; i++) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(-bw + i * w, 0, 0.03); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(-bw + i * w - 0.08, -bw + i * w + 0.08, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
     // the columns either side of the corner; the gold one stands on the corner itself (below)
-    for (const e of [-1, 1]) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(e * (hw - 0.075), 0, 0.025); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(e * (hw - 0.075) - 0.06, e * (hw - 0.075) + 0.06, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
+    for (const e of [-1, 1]) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(e * (hw - 0.1), 0, 0.03); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(e * (hw - 0.1) - 0.075, e * (hw - 0.1) + 0.075, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
     // the crown's rows (e23), each spaced to end evenly at the corners: sunflowers, gadroons, leaves, pierced loops, knops
     const row = (half, gap, f) => { const c = Math.max(2, Math.round(half * 2 / gap)), q = half * 2 / c; for (let i = 0; i < c; i++) f(-half + (i + 0.5) * q, q); };
     row(hw + 0.16, 0.215, (x) => { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(x, 3.13, 0.185); o.updateMatrix(); caps.push(o.matrix.clone().premultiply(m)); });
@@ -97,6 +97,7 @@ export function build(ctx) {
   acc.enamel.push(run([[0.02, TOP], [0.03, TOP + 0.02], [0.03, TOP + 0.15], [0.02, TOP + 0.17]], hx, hz, 1)); { const uv = acc.enamel[0].attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.86, (uv.getY(i) - 0.02) / 0.14); }
   // the crown (d08, d13, e23), nearly upright: it leans out 0.2 m at the sunflowers and draws in again above them
   const prof = (key, pts, len) => acc[key].push(run(pts, hx, hz, len)), fil = (o, y, t = 0.022) => acc.fillet.push(run([[o - 0.03, y], [o + t, y + 0.004], [o + t, y + 0.022], [o - 0.03, y + 0.028]], hx, hz, 1));
+  prof('plate2', [[-0.06, TOP - 0.004], [0.03, TOP - 0.004]], 0.3); prof('plate2', [[-0.06, 2.588], [0.06, 2.588]], 0.3);   // soffits: no slit between the silver, the enamel and the crown
   prof('plate2', [[0.05, 2.62], [0.055, 2.76]], 0.3); fil(0.06, 2.595); fil(0.06, 2.76);
   prof('cavetto', [[0.06, 2.785], [0.07, 2.83], [0.1, 2.88], [0.145, 2.92], [0.18, 2.94]], 0.2); fil(0.18, 2.94, 0.026);
   prof('plate2', [[0.185, 2.965], [0.185, 3.05]], 0.3); fil(0.185, 3.045, 0.03); prof('cavetto', [[0.17, 3.07], [0.12, 3.2], [0.1, 3.24]], 0.2);
@@ -108,20 +109,21 @@ export function build(ctx) {
   const out = meshesOf(acc, { foot: I.onyxL, panel: chasedS, plate: chasedS, back: green, trim: M.silverIn, gold: bandG, plate2: bandG, cavetto: chasedG, fillet: M.goldIn, enamel, bar: M.silverIn, hbar: M.silverIn }, { shadow: [], noCollide: [], name: 'zarih' });
   root.add(...Object.values(out));
   { // the light behind the grille: bright green in the upper half, dark below (d11, e24)
-    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#0c3a20'), b = new Color('#1fe07a'), q = new Color();
-    for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 0.7) / 1.0))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
+    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#04170d'), b = new Color('#10b455'), q = new Color();
+    for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 1.0) / 0.7))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
   }
   const inst = (geo, mat, list) => { const m = new InstancedMesh(geo, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.noCollide = true; m.frustumCulled = false; root.add(m); return m; };
   // the knobs side by side, only the sides that face the eye (the light behind hides the others): round ones near, eight-faced from 3 m
-  { const near = new SphereGeometry(0.0195, 5, 4).scale(1.05, 0.95, 1.1), far = new OctahedronGeometry(0.0215).scale(1.05, 0.95, 1.1); far.setAttribute('normal', far.attributes.position.clone()); far.normalizeNormals();
+  { const near = new SphereGeometry(0.0235, 6, 4).scale(1.05, 0.95, 1.1), far = new OctahedronGeometry(0.026).scale(1.05, 0.95, 1.1); far.setAttribute('normal', far.attributes.position.clone()); far.normalizeNormals();
     const l = new LOD(), eye = new Vector3(), S4 = []; let i0 = 0;
     for (const [i1, ax, at] of knobEnds) { const list = knobs.slice(i0, i1), two = [near, far].map((g) => { const m = inst(g, M.silver, list); l.add(m); return m; }); S4.push([two, ax, at]); i0 = i1; }
     l.update = (cam) => { l.worldToLocal(eye.setFromMatrixPosition(cam.matrixWorld)); const dx = Math.max(0, Math.abs(eye.x) - hx), dz = Math.max(0, Math.abs(eye.z) - hz), n = Math.hypot(dx, dz) < 3; for (const [[a, b], [nx, nz], at] of S4) { const on = eye.x * nx + eye.z * nz > at - 0.1; a.visible = on && n; b.visible = on && !n; } };
     root.add(l); }
+  const post = new MeshStandardMaterial({ color: '#cfcdc8', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.6 });   // silver a shade deeper than the grille (d08, d11)
   const L = (p, seg) => new LatheGeometry(p.map(([r, y]) => new Vector2(r, y)), seg), flute = (g, n, k) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), f = 1 - k * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * n / 2)), 4); p.setX(i, x * f); p.setZ(i, z * f); } g.computeVertexNormals(); return g; };
-  inst(flute(L([[0.05, 0.62], [0.047, 1.1], [0.044, 1.46]], 48), 12, 0.13), M.silverIn, cols);
-  inst(L([[0.075, 0.46], [0.075, 0.5], [0.06, 0.515], [0.066, 0.54], [0.05, 0.57], [0.062, 0.6], [0.05, 0.62]], 16), M.goldIn, cols);
-  inst(flute(L([[0.05, 1.45], [0.06, 1.462], [0.048, 1.48], [0.058, 1.54], [0.052, 1.55], [0.075, 1.625], [0.08, 1.63], [0.08, 1.665]], 32), 8, 0.1), M.goldIn, cols);
+  inst(flute(L([[0.074, 0.62], [0.071, 1.1], [0.067, 1.46]], 48), 12, 0.22), post, cols);
+  inst(L([[0.095, 0.46], [0.095, 0.5], [0.082, 0.515], [0.09, 0.54], [0.074, 0.57], [0.086, 0.6], [0.074, 0.62]], 16), M.goldIn, cols);
+  inst(flute(L([[0.07, 1.45], [0.082, 1.462], [0.069, 1.48], [0.08, 1.54], [0.074, 1.55], [0.096, 1.625], [0.1, 1.63], [0.1, 1.665]], 32), 8, 0.1), M.goldIn, cols);
   { const at = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) { o.position.set(sx * (hx + 0.01), 0, sz * (hz + 0.01)); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); at.push(o.matrix.clone()); }   // the gold corner columns, wound with vines
     const g = L([[0.05, 0.5], [0.05, TOP - 0.05]], 20), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 1.5, uv.getY(i) * 9); inst(g, chasedG, at); inst(L([[0.09, FOOT], [0.09, 0.5], [0.055, 0.54], [0.07, 0.56], [0.05, 0.58], [0.05, TOP - 0.1], [0.075, TOP - 0.06], [0.075, TOP]], 16).scale(0.98, 1, 0.98), M.goldIn, at); }
   inst(new SphereGeometry(0.03, 10, 6).scale(0.8, 1.15, 0.45), M.goldIn, bosses);

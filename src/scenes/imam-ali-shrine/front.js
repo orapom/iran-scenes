@@ -148,8 +148,11 @@ function farGold(mat) {
       fold = max(fold * (1.0 - inside), inside * 0.75);
       float pale = clamp((1.0 - fold) * (0.4 + 0.6 * wave) * mix(0.4, 1.0, smoothstep(2.0, 11.0, vWp.y)) + 0.16 * (rn.x - 0.5), 0.0, 1.0);
       diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.52, 0.33, 0.12), vec3(0.95, 1.2, 1.9), pale) * (0.95 + 0.1 * rn.y) * (1.0 - 0.17 * jl), fd); gSky = fd * pale * pale * (1.0 - uLamp);
+      // night: the floodlights at the foot of the piers and under the eaves throw pools; the gold between them stays dark (n02, a08)
+      float up = max(vWp.y - 1.0, 0.0), pool = 1.7 * exp(-(az - 8.0) * (az - 8.0) * 0.9) * exp(-up * 0.3) + 1.5 * exp(-(az - 5.5) * (az - 5.5) * 1.6) * exp(-up * 0.2) + 0.9 * exp(-max(top - vWp.y, 0.0) * 0.55) * (0.55 + 0.45 * cos(az * 2.1));
+      diffuseColor.rgb *= mix(1.0, 0.24 + mix(pool, 0.45 * exp(-abs(vWp.y - 9.0) * 0.25), inside), uLamp);
       gTilt.y += fd * (0.10 * pale + 0.05 * (rn.z - 0.5)); gTilt.z += fd * 0.05 * (rn.x - 0.5); }`); };
-  mat.customProgramCacheKey = () => key.call(mat) + '-far4';
+  mat.customProgramCacheKey = () => key.call(mat) + '-far5';
 }
 
 // one leaf of the eaves' crest (a13): a small pierced pointed leaf on a stem, its foot at the origin

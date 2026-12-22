@@ -25,18 +25,23 @@ const lathe = (pts, seg = 48) => new LatheGeometry(pts.map(([r, y]) => new Vecto
 // uv of a lathe in sheets of plates: `u` sheets round, `v` metres a sheet high
 const plates = (geo, u, v) => { const uv = geo.attributes.uv, p = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * u, p.getY(i) / v); return geo; };
 
-// a tier of muqarnas in flat plates (e15, e20): a ring of 2n square plates standing in a slight zigzag, and from their top edge
-// ribs that flare out at once with pointed hollows between them that follow later; both end on the zigzag of the next tier's
-// plates, half a cell on, so the tiers step into each other without a gap
+// a tier of muqarnas (e15, a13): a ring of 2n square plates in a slight zigzag, and over them n deep cups with pointed mouths.
+// Between the cups stand ribs that curve out early and spread into the plate over them; the hollow goes back behind the plates
+// and comes forward only at its point. Everything ends on the zigzag of the next tier, half a cell on, so no gap is left.
 function muqTier(r0, r1, y0, y1, n, odd) {
-  const P = [], C = [], K = 5, Z = 0.014, ym = y0 + (y1 - y0) * 0.5, at = (j, r, y) => { const a = j / n * Math.PI; return [Math.cos(a) * r, y, Math.sin(a) * r]; };
-  const quad = (a, b, c, d, ka, kb, kc, kd) => { P.push(...a, ...b, ...c, ...a, ...c, ...d); for (const k of [ka, kb, kc, ka, kc, kd]) C.push(k, k, k); }, rib = (j) => (j + odd) % 2 === 0;
-  const pt = (j, t) => { const z = rib(j) ? Z : -Z, f = rib(j) ? Math.pow(t, 1.15) : Math.pow(t, 5); return at(j, r0 + z + (r1 - r0 - 2 * z) * f, ym + (y1 - ym) * t); }, tone = (j, t) => rib(j) ? 0.95 : 0.16 + 0.74 * t * t * t;
-  for (let j = 0; j < 2 * n; j++) {
-    const z = rib(j) ? Z : -Z, k = rib(j) ? 1 : 0.86; quad(at(j, r0 + z, y0), at(j + 1, r0 - z, y0), at(j + 1, r0 - z, ym), at(j, r0 + z, ym), k, k, k, k);
-    for (let i = 0; i < K; i++) { const t = i / K, u = (i + 1) / K; quad(pt(j, t), pt(j + 1, t), pt(j + 1, u), pt(j, u), tone(j, t), tone(j + 1, t), tone(j + 1, u), tone(j, u)); }
+  const Z = 0.02, NU = 12, NT = 8, ym = y0 + (y1 - y0) * 0.44, deep = (r1 - r0) * 0.42, geos = [];
+  const grid = (nu, nt, f) => { const P = [], C = [], I = []; for (let t = 0; t <= nt; t++) for (let u = 0; u <= nu; u++) { const [a, r, y, k] = f(u / nu, t / nt); P.push(Math.cos(a) * r, y, Math.sin(a) * r); C.push(k, k, k); if (u < nu && t < nt) { const q = t * (nu + 1) + u, w = q + nu + 1; I.push(q, w, q + 1, q + 1, w, w + 1); } }
+    const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals(); geos.push(g); };
+  const zig = (u) => Z * (2 * Math.abs(u) - 1);   // u: -1 and 1 at the ribs, 0 in the middle of the cup
+  for (let c = 0; c < n; c++) {
+    const at = (u) => (2 * c + odd + 1 + u) / n * Math.PI;
+    for (const s of [-1, 0]) grid(1, 1, (u, t) => [at(s + u), r0 + zig(s + u), y0 + (ym - y0) * t, s ? 1 : 0.74]);
+    const mouth = (u) => 1 - 0.62 * Math.pow(Math.abs(u), 1.4), top = (u) => r1 - zig(u);
+    grid(NU, NT, (q, v) => { const u = q * 2 - 1, m = Math.abs(u), w = 1 - m * m, r = r0 + zig(u);   // the hollow, up to its mouth
+      return [at(u), r + (top(u) - r) * Math.pow(v, 1.3 + 2.2 * w) - deep * Math.sin(Math.PI * Math.pow(v, 0.8)) * w, ym + (y1 - ym) * mouth(u) * v, 1 - w * 0.75 * (1 - v * v * v)]; });
+    grid(NU, 1, (q, t) => { const u = q * 2 - 1; return [at(u), top(u) + 0.006, ym + (y1 - ym) * (mouth(u) + (1 - mouth(u)) * t), 1]; });   // the plate between the mouths
   }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.computeVertexNormals(); return g;
+  return mergeGeometries(geos);
 }
 // the enamel band (e15, e20): cobalt with fine gold scrolls, a guard of gold knots at each edge, and on it in gold, in two rows, the
 // verse of the call to Friday prayer, Quran 62:9, read on e15 (NOTES.md#inscriptions; the shaping of the letters is ours: a

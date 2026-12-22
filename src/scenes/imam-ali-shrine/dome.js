@@ -4,7 +4,7 @@
 // round its foot a band of blue enamel 1.46 m high (Surat al-Fath in gold: the verses are not confirmed word for word,
 // so the band carries scrolls and no letters); under it the drum with 12 arched, latticed windows, gilded; the finial:
 // a gilded rod with orbs and a rayed disc of 14 rays. Built about the tomb chamber's axis (x = z = 0).
-import { Group, Mesh, LatheGeometry, CylinderGeometry, Vector2, MeshStandardMaterial, Color, MeshBasicMaterial, DoubleSide, TorusGeometry, Object3D } from 'three';
+import { Group, Mesh, LatheGeometry, CylinderGeometry, Vector2, MeshStandardMaterial, Color, MeshBasicMaterial, DoubleSide, TorusGeometry, Object3D, SplineCurve } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DOME } from './plan.js';
 import { shared } from './context.js';
@@ -21,9 +21,14 @@ export const meta = {
   budget: { tris: 30000 },
 };
 
-// the bulb's profile (height over the band's top, radius), traced from the photo b10 with a long lens (26.9 px/m)
-const TRACE = [[0, 7.98], [0.6, 8.14], [1.2, 8.26], [1.75, 8.3], [2.3, 8.27], [2.9, 8.16], [3.5, 7.95], [4.1, 7.64], [4.7, 7.27], [5.35, 6.84], [5.87, 6.5], [6.39, 6.15], [6.91, 5.79], [7.43, 5.41], [7.96, 5.0], [8.48, 4.56], [9.0, 4.08], [9.52, 3.55], [10.04, 2.97], [10.56, 2.36], [11.08, 1.74], [11.6, 1.12], [12.1, 0.55], [12.45, 0.2], [12.6, 0.02]];
-export const bulbProfile = () => TRACE.map(([y, r]) => [r, DOME.base + y]);
+// the bulb's profile, as [drop below the tip, radius], both over the greatest radius: the mean of the outlines measured on b10 (long
+// lens) and a08 (raised, in front), which differ by 0.03 at most: a full round shoulder, near straight sides, a short blunt tip
+const OUTLINE = [[0, 0.004], [0.012, 0.03], [0.05, 0.082], [0.1, 0.143], [0.2, 0.264], [0.3, 0.385], [0.4, 0.5], [0.5, 0.606], [0.6, 0.699], [0.7, 0.785], [0.8, 0.861], [0.9, 0.918], [1.0, 0.957], [1.1, 0.984], [1.2, 0.997], [1.28, 1.0], [1.4, 0.988], [1.494, 0.964]];
+const FLAT = 0.98;   // tip to band, over the radius: 1.48 on b10 and 1.45 on a08, both read at the band's sides
+export const TIP = DOME.base + 1.494 * FLAT * DOME.rMax;   // 28.11 m; the finial takes the rest, so the top stays where NOTES.md puts it
+const CURVE = new SplineCurve(OUTLINE.map(([d, r]) => new Vector2(r * DOME.rMax, TIP - d * FLAT * DOME.rMax)).reverse());
+// [radius, height] from the band up, evenly spaced along the curve so that the plates keep one size
+export const bulbProfile = () => CURVE.getSpacedPoints(48).map((p) => [p.x, p.y]);
 
 export function build(ctx) {
   const { M, U } = shared(ctx);
@@ -31,7 +36,7 @@ export function build(ctx) {
   const prof = bulbProfile();
   const bulb = new LatheGeometry(prof.map(([r, y]) => new Vector2(Math.max(0.001, r), y)), 96);
   // plates: about 0.42 m square on the bulb at its widest (photo b05: ~120 courses round), uv in sheets of 14
-  const uv = bulb.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * Math.PI * DOME.rMax / 5.9, uv.getY(i) * 17.6 / 5.9);
+  const uv = bulb.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * Math.PI * DOME.rMax / 5.9, uv.getY(i) * CURVE.getLength() / 5.9);
   const bm = new Mesh(bulb, M.goldDome); bm.castShadow = true; bm.name = 'bulb'; g.add(bm);
   // the enamel band
   const [b0, b1] = DOME.band, P = tilePainter({ W: 2048, H: 468, w: 6.4, h: 1.46 });
@@ -56,7 +61,7 @@ export function build(ctx) {
   }
   g.add(new Mesh(mergeGeometries(wins), glass), new Mesh(mergeGeometries(frames), M.goldTrim));
   // the finial: rod, three orbs, and the rayed disc (ALMERJA-D: 14 rays)
-  const fin = new Group(); fin.position.y = DOME.tip - 0.1; fin.scale.setScalar((DOME.top - DOME.tip + 0.1) / 3.2);
+  const fin = new Group(); fin.position.y = TIP - 0.1; fin.scale.setScalar((DOME.top - TIP + 0.1) / 3.2);
   const rod = new Mesh(new CylinderGeometry(0.05, 0.09, 3.0, 10), M.goldTrim); rod.position.y = 1.5; fin.add(rod);
   for (const [y, r] of [[0.3, 0.32], [0.9, 0.24], [1.45, 0.18]]) { const o = new Mesh(new LatheGeometry([new Vector2(0.001, -r), new Vector2(r * 0.8, -r * 0.6), new Vector2(r, 0), new Vector2(r * 0.8, r * 0.6), new Vector2(0.001, r)], 16), M.goldTrim); o.position.y = y; fin.add(o); }
   const disc = new Group(); disc.position.y = 2.55;
