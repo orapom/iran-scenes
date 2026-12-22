@@ -24,7 +24,7 @@ KEEP: up to 3 things that must not be changed.
 P
   rm -f $S.md   # a stale review from an earlier run must never count as this one
   for n in {1..40}; do   # an empty answer is a failure, whatever the exit code; a usage limit is waited out
-    $X exec ${CODEX_MODEL:+-m $CODEX_MODEL} -C $R -s read-only -c approval_policy='"never"' -c web_search='"live"' -o $S.md $imgs - < $S.prompt > $S.log 2>&1
+    $X exec ${CODEX_MODEL:+-m} $CODEX_MODEL -C $R -s read-only -c approval_policy='"never"' -c web_search='"live"' -o $S.md $imgs - < $S.prompt > $S.log 2>&1
     [[ -s $S.md ]] && break; rm -f $S.md
     grep -qi "usage limit" $S.log || break
     echo "$(date '+%H:%M') $id waiting: Codex usage limit"; sleep 900
