@@ -30,8 +30,8 @@ import * as roofWell from './bayn-al-haramayn/husayn-inside/roof-well.js';
 import { inside } from './bayn-al-haramayn/husayn-inside/index.js';
 import { FLY, barriers } from './bayn-al-haramayn/barriers.js';
 
-// a phone held upright: a wider lens, so that the ribs on both sides, the gate, both minarets and the dome are in it, looking a little higher
-const TALL = { look: [-174, 17, 33], fov: 44 };
+// a phone held upright: a wider lens, but close on the gate, both minarets and the dome, which fill its width; looking level, so that the sky takes a third
+const TALL = { look: [-174, -1, 39], fov: 33 };
 
 function build(ctx) {
   const { scene, renderer, camera, lights } = ctx, DEBUG = new URLSearchParams(location.search).get('debug') === '1';

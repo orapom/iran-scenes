@@ -34,7 +34,7 @@ vec3 mirrored(vec2 q, vec3 V) {                      // what the floor mirrors a
 vec3 pools(vec2 q) {                                 // the light on the floor at night
   vec3 e = vec3(0.0); float du = mod(q.x - ${f(HALLS[0].u0)} + ${f(P / 2)}, ${f(P)}) - ${f(P / 2)}, on = smoothstep(-100.0, -84.0, q.x) * (1.0 - smoothstep(68.0, 86.0, q.x));
   for (int s = -1; s <= 1; s += 2) for (int k = 0; k <= 1; k++) { vec2 r = vec2(du - float(k) * (du < 0.0 ? -1.0 : 1.0) * ${f(P)}, q.y - float(s) * 14.5); float a = 1.0 + dot(r, r) / 30.0; e += vec3(0.80, 0.90, 1.0) * 0.95 / (a * a) * on; }
-  e += vec3(0.04, 0.50, 0.16) * exp(-pow((abs(q.y) - 18.5) / 4.0, 2.0)) * on * 0.7;
+  e += vec3(0.05, 0.62, 0.24) * exp(-pow(max(18.5 - abs(q.y), 0.0) / 5.5, 2.0)) * exp(-max(abs(q.y) - 18.5, 0.0) / 5.0) * on * (0.72 + 0.34 * cos(q.x * 0.8267));      // green spilling from the ribs, one pool every second rib
   e += vec3(0.9, 0.88, 0.78) * 0.4 * exp(-pow((abs(q.y) - 29.0) / 5.0, 2.0)) * on;
   e += vec3(1.0, 0.78, 0.50) * 0.7 * exp(-max(0.0, q.x + 110.0) / 9.0) + vec3(0.35, 0.8, 0.75) * 0.5 * exp(-max(0.0, 99.0 - q.x) / 7.0);
   return e + vec3(0.25, 0.27, 0.30);

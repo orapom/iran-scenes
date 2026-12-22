@@ -12,6 +12,8 @@ export function arch(P, w, y0, y1) {      // a softly pointed arch
 export const lowArch = (P, w, y0, y1) => { const r = w / 2, h = y1 - y0; P.moveTo(-r, y0); P.lineTo(r, y0); P.bezierCurveTo(r, y0 + h * 0.62, r * 0.5, y1 - w * 0.05, 0, y1); P.bezierCurveTo(-r * 0.5, y1 - w * 0.05, -r, y0 + h * 0.62, -r, y0); P.closePath(); return P; };
 export const rect = (P, x0, x1, y0, y1) => { P.moveTo(x0, y0); P.lineTo(x1, y0); P.lineTo(x1, y1); P.lineTo(x0, y1); P.closePath(); return P; };
 export const flatArch = (P, w, y1, c = 0.55) => { const r = w / 2; P.moveTo(-r, 0); P.lineTo(r, 0); P.lineTo(r, y1 - c); P.quadraticCurveTo(r, y1, r - c, y1); P.lineTo(-r + c, y1); P.quadraticCurveTo(-r, y1, -r, y1 - c); P.closePath(); return P; };
+// the ground-floor openings of the Husayn front: shoulders rounded in, a small step, and a flat head (p04)
+export const stepArch = (P, w, y1, c = 0.44, d = 0.24) => { const r = w / 2; P.moveTo(-r, 0); P.lineTo(r, 0); P.lineTo(r, y1 - d - c); P.quadraticCurveTo(r, y1 - d, r - c, y1 - d); P.lineTo(r - c, y1); P.lineTo(c - r, y1); P.lineTo(c - r, y1 - d); P.quadraticCurveTo(-r, y1 - d, -r, y1 - d - c); P.closePath(); return P; };
 export const hole = (P, w, y0, y1, flat) => (flat ? rect(P, -w / 2, w / 2, y0 + 0.001, y1) : arch(P, w, y0, y1));
 export const slab = (s, holes, depth, z = 0, seg = 9) => { s.holes = holes; return new ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: seg }).translate(0, 0, z); };
 export const sheet = (s, holes, z) => { s.holes = holes; return new ShapeGeometry(s, 12).translate(0, 0, z); };

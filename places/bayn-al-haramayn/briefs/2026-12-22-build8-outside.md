@@ -8,3 +8,7 @@ Rules of `2026-12-22-build7-common.md` hold, but your files are the outside ones
 6. Numbers on the mast plates only as read on photos. Pedestrians' contact, long shadows and soft reflections: use what `src/lib/people` offers by then; do not copy the library.
 7. Phone: less empty sky, the shrine larger. The sun stays at its true position (owner's decision).
 The opening view stays within 6 ms GPU at 2560x1600, day and night.
+
+Added 22 Dec, 20:39: the inside is live (72952b2). The gate passages and the court exist now: keep them working (walk Bab al-Shuhada in and out after your changes). The last full log of the outside: `2026-12-22-build6-front-progress.md` and
+`2026-12-22-build6-plaza-progress.md`. Confirmed verse texts and a font cut are in `husayn-inside/verses.js`; the parapet's text is not confirmed. Log: `../build/PROGRESS7-outside.md`.
+From the orchestrator, 20:50: close each browser right after its batch of shots; the Mac's swap is nearly full, 8-9 GB of disk are free.

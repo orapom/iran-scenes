@@ -17,10 +17,11 @@ export function frondTexture() {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
-// the upper ribs: LED strips wound round a grey pole (p02), as slanting light dashes; lit = the same dashes on black, for the night
+// the upper ribs: LED strips wound round a grey pole (p02), as slanting light dashes; lit = four rows of bright green-white points on dark, for the night
 export function wrapTexture(lit) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 64; const x = c.getContext('2d'); x.fillStyle = lit ? '#1f5a38' : '#9c9276'; x.fillRect(0, 0, 512, 64);
-  for (let i = -1; i < 9; i++) { x.fillStyle = lit ? '#e2f4e8' : '#bcb394'; x.beginPath(); x.moveTo(i * 64 + 6, 0); x.lineTo(i * 64 + 30, 0); x.lineTo(i * 64 + 58, 64); x.lineTo(i * 64 + 34, 64); x.fill(); }
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.fillStyle = lit ? '#0c3a1f' : '#9c9276'; x.fillRect(0, 0, 512, 128);
+  if (lit) for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) { const X = i * 64 + (j % 2) * 32, Y = 16 + j * 32, g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#ffffff'); g.addColorStop(0.34, '#dcffe8'); g.addColorStop(0.55, 'rgba(70,235,130,0.75)'); g.addColorStop(1, 'rgba(20,120,60,0)'); x.save(); x.translate(X, Y); x.scale(34, 15); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); }      // rows of small lamps (p32, p37)
+  else  for (let i = -1; i < 9; i++) { x.fillStyle = '#bcb394'; x.beginPath(); x.moveTo(i * 64 + 6, 0); x.lineTo(i * 64 + 30, 0); x.lineTo(i * 64 + 58, 128); x.lineTo(i * 64 + 34, 128); x.fill(); }
   const t = new CanvasTexture(c); t.wrapS = t.wrapT = RepeatWrapping; t.repeat.set(5, 1); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
 // a clump of small leaves for the shrubs; white-grey, tinted per shrub

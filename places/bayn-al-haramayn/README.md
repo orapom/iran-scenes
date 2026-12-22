@@ -19,6 +19,7 @@ Chosen by the owner, 22 Dec 2026: eye level on the plaza, looking to the Imam Hu
 |---|---|---|
 | outlines, levels | `make-plan.mjs`, `plan-data.js`, `plan.js`, `plaza-plan.js` | from OpenStreetMap and the satellite picture; assumed values are marked |
 | both shrines, outside | `facade.js`, `shrine-shell.js`, `shrine-wall.js`, `front-*.js`, `abbas-tiles.js`, `gate-sign.js`, `dome.js`, `minaret.js`, `roof.js` | bays and gates from photos on the plaza side, a simpler repeated bay elsewhere; tiles drawn in code |
+| Husayn front, second pass | `shuhada.js`, `niche.js`, `husayn-tiles.js`, `flag.js`, `mast-sign.js` | the face of Bab al-Shuhada, a bay's recess, their tiles, the red flag, the masts' number plates |
 | plaza | `ground.js`, `palm.js`, `rib.js`, `lamp.js`, `canopy.js`, `rows.js` and others | seven lozenges, four palm rows, ribs, masts, stalls, two long halls |
 | inside the Husayn shrine | `husayn-inside/` (`index.js` puts it together; `plan.js`, `light.js`, `sheets.js`, `mats.js` shared; one file per part) | from photos ho01-ho15, ho78-ho101 and the map; own light, built after the first frame, drawn only where seen |
 | people, birds | `people.js`, `birds.js` | from the shared libraries |
@@ -37,7 +38,7 @@ At night: green ribs, cold white masts, gold lit from below, green windows, al-A
 In the Husayn shrine: its seven other gates (closed), al-Madhbah's room, true forms of the north and east sides (plain, assumed); the whole inside of the al-Abbas shrine; the Qur'an bands (a plain flower vine stands in until each text is read and sourced); three gate signs; the sides away from the plaza, Tall al-Zaynabiyya and the Camp are simplified or assumed; long shadows and reflections of people. See CHANGELOG.md.
 
 ## Frame time
-GPU, median, at 2560x1600: 5.2 ms by day, 5.7-7.8 ms at night (22 Dec 2026, on a very busy machine; to be measured again).
+GPU at 2560x1600, last build, least of the frames: 5.3 ms by day, 5.4-5.5 ms at night; medians 7.1 ms and more under heavy load, so the 6 ms limit is not proven by the median (22 Dec 2026; to be measured on an idle machine).
 
 ## History of the place
 Dated and sourced in NOTES.md, under the plaza.

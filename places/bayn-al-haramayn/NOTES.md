@@ -300,7 +300,7 @@ inference). Inside, 12 × (1.30 + 1.25) = 30.6 m: exact. Do not use:
 (ALM-112822), so the old would be 25 m and the minarets 33 m. Datum not stated; perhaps the roof or another level.
 Solved from photos in section 10: 25 m and 33 m fit, 37 m does not.
 
-#### Flag
+#### Flag {#flag}
 | Fact | Value | Grade | Source |
 |---|---|---|---|
 | When | red ten months of the year; black in Muharram and Safar | A | BOOK p.11 item 25 |
@@ -309,7 +309,8 @@ Solved from photos in section 10: 25 m and 33 m fit, 37 m does not.
 | Shrine's emblem | at the flag's edge | A | IH-46203 |
 | Changing ceremony, evening before 1 Muharram | reports of 26 June 2025, 15-16 June 2026 | A | IH-46246, IH-51749, IH-51729 |
 
-Red flag's size and text: not found. By this calendar the flag in December 2026 should be red: red in ho50 (May 2026); no December photo seen.
+Red flag's text, read 22 Dec 2026 on enlarged crops: «يا حسين» in white. p02 (day) shows «يـ» and «ـسين» with the fold between them, p04 (night) «يا حـ»; together the whole, in the same angular hand as the
+black flag, which ho110 shows entire. In ho110 the line reads from the free end towards the pole, in p02 from the pole towards the free end: so each face reads properly (grade C). Its size: not found, taken as the black one's. By this calendar the flag in December 2026 should be red: red in ho50 (May 2026); no December photo seen.
 
 ### 2. The new, larger dome: made, NOT mounted as of October 2026
 - Plan: a third shell over the two existing ones, which stay (YJC, KHABAR). Reason: tall buildings hid the dome (BOOK p.120).
@@ -514,6 +515,10 @@ OpenStreetMap (B); the number of arches: ho51, checked on ho68; the two pitches 
 
 South and north of this the wall turns into the rounded corners with the same bays.
 
+**The parapet band between Bab al-Shuhada and the big screen, read on p04 (3900 px, enlarged, 22 Dec 2026; grade C):** Surat al-Fajr. Right to left it can be followed from 89:11 «الذين طغوا في البلاد» through «فصب عليهم ربك سوط عذاب»,
+«فأما الإنسان إذا ما ابتلاه», «كلا بل لا تكرمون اليتيم», «وجيء يومئذ بجهنم» to 89:30 «وادخلي جنتي», then «صدق الله العلي العظيم» at the corner of the gate. **Not confirmed whole:** the beginning (89:1-10 by inference) is hidden by the screen,
+no second source, spelling not compared letter by letter. So the scene keeps the flowering stem. To settle it: a photo of the band north of the screen. The band on the gate block itself is another text, not read.
+
 **The standard bay**, read on ho135, scaled by the 3.94 m pitch (C, ±10 %):
 | Part | Size | Colour / material |
 |---|---|---|
@@ -525,6 +530,9 @@ South and north of this the wall turns into the rounded corners with the same ba
 | Inscription band | 8.9-9.65 m | white script on cobalt |
 | Cornice | 9.65-10.3 m | small grey-brown muqarnas |
 | Portal: block / arch / sign | top 11.5 m / 5.6 wide, apex 9.2 m / about 10 × 1.8 m on a frame | turquoise and navy tile, yellow-black chevrons; green letters |
+
+**The bay again, on p04 at 128 px a metre (C):** recess 2.3 wide, 4.4 to 8.45 m; stone surround 2.85 wide, 0.5 m lower than the recess, about 0.3 m proud; three-sided inside: slanting cheeks (ochre head, navy field, medallion and vase), window 0.9 wide,
+5.3-7.4 m, over a square panel with a rosette; stalactite head from about 7.4 m. Ground opening 2.8 wide, rounded shoulders, a small step, flat head at 3.4 m. By day (p02) the pierced doors of bays a1, a2 are dark red-brown; at night gold light stands behind them.
 
 ### Layout, materials, night, inscriptions
 Layout: the sanctuary carries the dome with a minaret on each side; the new courtyards lie outside the old enclosure on
@@ -1558,6 +1566,15 @@ New dome reported installed 17 Dec 2024 (https://shiawaves.com/english/news/isla
 
 ### Lead for husayn-in
 Old and recent zarih photos: http://commons.wikishia.net/w/images/e/e5/صورة_قديمة.jpg and http://commons.wikishia.net/w/images/9/96/مرقد_الإمام_الحسين.jpg
+
+### Number plates of the masts {#mast-plates}
+Read on enlarged crops, 22 Dec 2026 (C). White frame, left half green with European figures, right half blue with Arabic ones, the same on both faces, on the side of the mast towards the axis, about 6.4 m up (height by eye).
+| Row | Read | Not read |
+|---|---|---|
+| South, from the Husayn end eastwards | 51 (p02 dim, p37), 52-55 (p45), 57 (p32) | 56, 58 |
+| North, from the Husayn end eastwards | 66, 65, 64, 63 (p02), 61 (p24, p39), 60 (p32) | 62, 59 |
+
+57 and 60 face each other in p32, 51 and 66 are the first at the Husayn end: so 51-66, **eight masts a side**, about 21.7 m apart on the 152 m of the rows (round 2 measured about 23 m; an earlier build had nine at 19 m).
 
 ### Side rows, close (p24, p37, p39 opened, 14:12)
 - **Fans**: large round white caged fans, one on each rib's stem, facing the plaza (p24, p45). Whether they spray mist is not seen.

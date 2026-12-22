@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the outside, second pass
+- **Added:** the face of Bab al-Shuhada (piers of medallion strips with hollow niches, field set back, deep stalactite half-vault, glass, ochre band, name band «باب الشهداء», light canopy before it, a view through the hall when the passage is not drawn); recesses of the front with stone surrounds, slanting tiled cheeks, rosette panels and stalactite heads; pierced doors, a stair, blank boards and blue lockers that make the bays differ; «يا حسين» on the red flag, both faces; mast numbers where a photo shows them.
+- **Changed:** gold domes laid in level courses of plates, each its own tone, the Husayn dome's top darker; palms with upright young and hanging straw-coloured old fronds, uneven crowns and heights; ribs as rows of light points, green light on leaves and marble; the parapet's flower band finer; eight masts a side, not nine; phone view closer and lower.
+- **Reviewed by:** orchestrator: day and night, desktop and phone, the gate close up, walking out through all three open gates, two landings, console clean. GPU at 2560x1600 against the live version in turn, three rounds each on a busy machine: least 5.1-5.7 ms by day (live 4.9-5.0), 5.6-5.9 at night (live 5.3-6.1); medians 6.9-10.2 (live 5.0-11.7), to be measured on an idle machine. Codex: not run on the result yet.
+- **Left:** the parapet's verses (89:11-30 read on p04, the beginning hidden: NOTES.md, front); four mast numbers; long shadows, reflections and drape of people (people library); night GPU time close to its limit, to be measured on an idle machine.
+
 ## 2026-12-22: inside the Husayn shrine, part two: the sanctuary
 - **Added:** the gold door stands open; passage, south, west, east and north riwaqs, the hall north of the chamber, the tomb chamber with its four onyx piers and the mirror dome, the zarih of Imam Husayn with twenty windows, the zarihs of Habib and Ibrahim al-Mujab, the martyrs' grille, screens, chandeliers, visitors; four confirmed verses; al-Madhbah's window on the tarma; every room on the site map.
 - **Changed:** the tarma is 7 m deep and the minarets' feet are half-round piers, as on photo hi09; its map jump looks along the columns; the tile sheets are painted in small steps (longest 31 ms, 150-300 before).

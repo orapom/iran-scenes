@@ -27,7 +27,7 @@ export function build(ctx) {
   add(place(drum(0.42, 0.3, 0)), M.canopy, 'fans', true, fans);
   add(place(mergeGeometries([drum(0.37, 0.02, 0.15), ...[0, 1, 2, 3].map((k) => new BoxGeometry(0.72, 0.015, 0.02).rotateZ(k * Math.PI / 4).translate(0, 0, 0.17)).map((b) => b)])), M.grille, 'fan-grilles', false, fans);
   // a soft green glow along the strips
-  const X = [], v = new Vector3(), UP = new Vector3(0, 1, 0); for (const [[x, z], ry] of list) for (let i = 0; i < 9; i++) { all.getPointAt(0.52 + 0.48 * i / 8, v).applyAxisAngle(UP, ry); X.push(x + v.x, v.y, z + v.z); }
+  const X = [], v = new Vector3(), UP = new Vector3(0, 1, 0); for (const [[x, z], ry] of list) for (let i = 0; i < 10; i++) { all.getPointAt(0.52 + 0.47 * i / 9, v).applyAxisAngle(UP, ry); X.push(x + v.x, v.y, z + v.z); }
   const dots = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(X, 3)), M.ledGlow); dots.name = 'rib-glow'; dots.userData.noCollide = true; g.add(dots);
   g.userData.posts = list.map(([[x, z]]) => [x, z, 0.2]); return g;
 }

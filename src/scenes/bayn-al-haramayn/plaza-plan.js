@@ -19,7 +19,7 @@ export const HALLS = [{ d: 29.8, w: 8.6 }, { d: -28.6, w: 8.4 }].map((h) => ({ .
 export const ORNAMENT = { w: 4.6, step: 28.9, first: -91, n: 7, big: 9.6 };      // B: seven, 28.9 m apart; width C (p10d); big D (p45)
 export const PAVING = { panel: 2.4, slab: [0.6, 0.3] };                          // C: p10d
 export const OPEN = 16.6;                                                       // B: half the open paving
-export const ROWS = { ribs: 3.8, rib: 17.9, masts: 19, mast: 19.2, mastH: 13, globe: 17.2, globeEvery: 4.8, globeH: 2.5, fence: 17.2, stone: 16.4, stoneEvery: 9.6 };      // D: p10, p24, p39, p45
+export const ROWS = { ribs: 3.8, rib: 17.9, masts: 21.7, mast: 19.2, mastH: 13, globe: 17.2, globeEvery: 4.8, globeH: 2.5, fence: 17.2, stone: 16.4, stoneEvery: 9.6 };      // D: p10, p24, p39, p45; masts: eight a side, from their number plates (NOTES.md, mast plates)
 // the movable things on the open floor, read by eye from p02 (D): light awnings just inside the rib rows, u of each and its state; more towards the Husayn
 // front, few near the opening view; a timber kiosk on the south side; the big screen near the front
 export const STALLS = [

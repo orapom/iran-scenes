@@ -89,7 +89,7 @@ export function frontMaterials() {
   };
   // night light by height (ho135): the recesses are lit white from their sills, the stone warm from the ground
   uplit(M.floral, 'front-tile', 'mix(vec3(1.0), mix(vec3(3.8, 3.8, 3.9), vec3(1.7, 1.8, 2.0), smoothstep(4.8, 8.3, y)), step(4.6, y))' + PALE(0.3));
-  uplit(M.stone, 'front-stone', '(mix(vec3(2.9, 2.85, 2.75), vec3(1.65, 1.68, 1.7), smoothstep(0.0, 4.5, y)) + vec3(1.25, 1.3, 1.4) * smoothstep(7.4, 8.9, y))'); uplit(M.trim, 'front-trim', '(mix(vec3(2.7, 2.65, 2.5), vec3(1.8, 1.85, 1.9), smoothstep(0.0, 4.5, y)) + vec3(0.9, 0.95, 1.05) * smoothstep(7.2, 8.8, y))');
+  uplit(M.stone, 'front-stone', '0.8 * (mix(vec3(2.9, 2.85, 2.75), vec3(1.65, 1.68, 1.7), smoothstep(0.0, 4.5, y)) + vec3(1.25, 1.3, 1.4) * smoothstep(7.4, 8.9, y))'); uplit(M.trim, 'front-trim', '(mix(vec3(2.7, 2.65, 2.5), vec3(1.8, 1.85, 1.9), smoothstep(0.0, 4.5, y)) + vec3(0.9, 0.95, 1.05) * smoothstep(7.2, 8.8, y))');
   uplit(M.turq, 'front-turq', 'mix(vec3(2.5, 2.4, 2.4), vec3(1.6, 1.55, 1.75), smoothstep(0.0, 10.0, y))');
   M.field = M.turq; M.cable = M.trim; M.strip2 = M.strip;
   M.muq = make(M.floral.map.image, 1, 1, { vertexColors: true, side: DoubleSide }, 1.0, '#eef4ff'); uplit(M.muq, 'front-muq', 'mix(vec3(2.6, 2.8, 3.0), vec3(1.1, 1.25, 1.4), smoothstep(6.0, 9.0, y))');

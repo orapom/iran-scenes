@@ -1,8 +1,9 @@
 // The plaza's lamps: tall grey masts with four flat floodlights (p02, p24, p39), and the low globes on the garden fence (p39, p45). Their glow at night is
-// additive points; no real lights. The number signs are plain plates.
+// additive points; no real lights. The number plates: mast-sign.js.
 import { BoxGeometry, BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, InstancedMesh, LineSegments, Matrix4, Points, SphereGeometry, TorusGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { materials } from './mats.js';
+import { mastSigns } from './mast-sign.js';
 import { HALLS, ROWS, RY, line, uv } from './plaza-plan.js';
 
 export const meta = {
@@ -19,7 +20,7 @@ export function build(ctx) {
   const heads = (w, t, l) => mergeGeometries([1, -1].flatMap((k) => [pan(w, t, l, k, true), pan(w, t, l, k * 1.6, false)])).rotateY(0.25).translate(0, H, 0);
   inst(mergeGeometries([new CylinderGeometry(0.07, 0.13, H, 12).translate(0, H / 2, 0), new CylinderGeometry(0.2, 0.24, 0.35, 12).translate(0, 0.17, 0), ring.rotateY(0.25).translate(0, H - 0.05, 0), new BoxGeometry(1.2, 0.04, 0.04).rotateY(0.25).translate(0, H - 0.05, 0), heads(0.34, 0.07, 0.95), new BoxGeometry(0.16, 0.24, 0.12).translate(0, 4.6, 0.12)]), M.post, masts, 'masts');
   inst(heads(0.29, 0.02, 0.85).translate(0, -0.05, 0.02), M.mastLamp, masts, 'mast-lights', false);
-  const turn = (geo) => geo.rotateY(Math.PI / 2 + RY); inst(turn(new BoxGeometry(0.98, 0.5, 0.02).translate(-0.17, 6.4, 0.09)), M.canopy, masts, 'sign-rims', false); inst(turn(new BoxGeometry(0.5, 0.44, 0.05).translate(-0.4, 6.4, 0.09)), M.signGreen, masts, 'signs-a', false); inst(turn(new BoxGeometry(0.42, 0.44, 0.05).translate(0.06, 6.4, 0.09)), M.signBlue, masts, 'signs-b', false);
+  { const n = masts.length / 2; g.add(mastSigns(masts.map(([x, z], i) => (i < n ? [x, z, 1, 66 - i] : [x, z, -1, 51 + i - n])), RY, 6.4)); }      // side +1 is north; both rows are laid out from the Husayn end
   inst(new CylinderGeometry(0.035, 0.05, h, 8).translate(0, h / 2, 0), M.iron, globes, 'globe-posts', false);
   inst(new SphereGeometry(0.17, 14, 10).translate(0, h + 0.12, 0), M.lamp, globes, 'globes', false);
   const pts = (list, y, mat, name) => { const p = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(list.flatMap(([x, z]) => [x, y, z]), 3)), mat); p.name = name; p.userData.noCollide = true; g.add(p); };
