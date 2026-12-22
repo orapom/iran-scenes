@@ -64,7 +64,7 @@ function build(ctx) {
   // the engine's few clouds float 55-125 m up, here in front of a 300 m mountain, where they showed as white patches
   // on its face: lift them over its crest into the sky
   scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
-  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana'))]) if (P[id]) scene.add(P[id]);
+  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara'))]) if (P[id]) scene.add(P[id]);
   const crowd = P.people?.userData;
 
   // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
@@ -183,10 +183,10 @@ function build(ctx) {
     // it; the grid is laid in the terrace frame. The ground is read from the land, the front and the stair; the gate,
     // the furniture and the trees count as solids as they stand when exploring starts; the lamp masts are posts.
     explore: {
-      bounds: [[-118, -108], [128, -108], [128, 186], [-118, 186]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
+      bounds: [[-118, -108], [128, -108], [128, 249], [-118, 249]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
       turn: TURN, eye: 1.6, step: 0.5, head: 2.0,
-      ground: [land, front, stair, P['apadana-platform'], ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
-      solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter')].filter(Boolean),
+      ground: [land, front, stair, P['apadana-platform'], P['tachara-ground'], P['tachara-platform'], P['tachara-stair'], ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
+      solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall']].filter(Boolean),
       posts: MASTS.map(([x, z]) => { const p = toSite(x, 0, z); return [p.x, p.z, 0.25]; }),
       fly: { maxY: ST.yPlain + 75, up: 18 },
       debug: q.get('debug') === '1',

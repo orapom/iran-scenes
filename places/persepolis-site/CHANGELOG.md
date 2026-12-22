@@ -5,6 +5,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the Tachara, today and complete
+- **Added:** the palace at its measured plan (29.0 x 41.7 m): the platform, the southern double stair and the western stair
+  with their reliefs, 29 stone doorways and windows with carved jambs, the two tall antae, the court. As built also the
+  plastered walls, 28 wooden columns, beams, roof, doors and red floor. Walkable, and on the site map. Measures and their
+  grades: PLAN.md, "Part 4".
+- **Reviewed by:** Codex (gpt-6.3-astra) at the start, on the empty spot; the orchestrator against the photos at the end.
+  Codex: unavailable for the built palace.
+- **Left:** inscriptions left plain; the beasts and faces are simple close up; losses follow the photos in kind, not stone by
+  stone; the as-built roof, brackets and wall colour are of low confidence; the guards at the stair's foot and visitors.
+
 ## 2026-12-22: fix pass 1, the gate's colossi and the complete Apadana
 - **Changed:** the colossi rebuilt on measured sections (long slim legs with square knees, the body at its true length,
   the upright broken faces, new complete heads, the wing's fan), locks and feathers drawn in the shader and crisp to ~70 m,
@@ -14,7 +24,7 @@ build logs.
 - **Reviewed by:** Codex (gpt-6.3-astra) before the pass, on the versions 18955de and 2f0a109; the orchestrator after it,
   against the photos.
 - **Left:** the ruined flanks of the bulls are plainer than the photos and the great wing's fan is still small; the complete
-  gate and Apadana are too dark at night, and the Apadana costs 2-3 times its day frame there; the towers' stairs; the stair's
+  gate and Apadana are too dark at night (and today's gate jambs came up dark after switching the era at night), and the Apadana costs 2-3 times its day frame there; the towers' stairs; the stair's
   centre still shows guards; frame times to measure on an idle machine.
 
 ## 2026-12-22: the site map

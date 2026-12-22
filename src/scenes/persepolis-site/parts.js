@@ -25,6 +25,7 @@ import { town } from './town.js';
 import { people } from './people.js';
 import { gate } from './gate.js';
 import { APADANA_PARTS } from './apadana.js';
+import { TACHARA_PARTS } from './tachara.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md';
 const MEASURED = '2026-12-20';
@@ -135,6 +136,8 @@ export const PARTS = [
 
 // part 3: the Apadana's parts (apadana.js), after the gate
 PARTS.push(...APADANA_PARTS);
+// part 4: the Tachara's parts (tachara.js)
+PARTS.push(...TACHARA_PARTS);
 
 // the whole scene (no ?part), for the list's footer: frame ms at the default view, day, measured as the parts' costs
 export const WHOLE = { ms: 6.4, how: 'the default view, day, 1280x800 dpr 2, preview machine', date: MEASURED };
