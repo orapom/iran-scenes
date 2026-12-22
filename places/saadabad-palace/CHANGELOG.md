@@ -8,7 +8,9 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   with rose tiles; blue velvet under khatam pelmets; the pale blue and white plaster frieze and laced ceiling; the bronze chandelier of winged figures; desk, fan-backed chair, armchair,
   trestle, shaped, low and eight-sided tables, bookstand, vase in khatam; three cabinets with bronzes; the dark carpet. The inlay is true small stars and triangles, drawn at their real size, readable from close up.
 - **Changed:** site map, walking floor and walls for the new room. Two earlier notes set right: green-palace-192 shows the dining room; Codex is installed, only not on PATH.
-- **Reviewed by:** Codex: reviewed (`reviews/2026-12-22-codex.md`, the opening view at the White Palace, not this room). Own check of the room beside green-palace-051, 096, 100, 160 through their solved cameras, day and night, desktop and phone; walked with the keys, collision, map jump, console.
+- **Changed, after the review:** the entrance stair's risers darker under a pale worn edge on every tread (white-palace-082, 167); the White Palace's curtains paler and not all alike (117, 167); the bronze boots' toes rubbed
+  bright, deeper folds in the breeches, a little light on them at night (boots-statue-018).
+- **Reviewed by:** Codex: reviewed (`reviews/2026-12-22-codex.md`, the opening view at the White Palace, not this room). Of its findings 2, 3 and 6 are taken up above; 4 (three hanging porch lanterns missing) does not hold: they hang there as in 117, hidden by the piers from the opening view; 8 not taken; 1, 5 and 7 stay for the next pass (whiter floodlight, the spruce's comb-like twigs, the paved apron before the stair). Own check of the room beside green-palace-051, 096, 100, 160 through their solved cameras, day and night, desktop and phone; walked with the keys, collision, map jump, console.
 - **Left:** see PARTS.md for what is plain or left out; the chandelier's figures and the frieze's groups are simplified; the room's side wall and the loggia behind it do not agree by about 2 m (NOTES.md).
 
 ## 2026-12-22: pass 9a, the Green Palace's stone readable at night

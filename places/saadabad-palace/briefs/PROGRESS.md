@@ -264,3 +264,10 @@ PASS 9a DONE
 - 16:29 two web searches for the room's unseen wall and the door beside the fireplace: nothing new, no image saved
 - 16:30 frame times beside live (three runs by turns, load 90-115): opening 14.8/10.2/12.0 new, 9.5/14.9/8.3 live; mirror hall 7.1/7.1/6.7, live 18.9/7.3/6.3; khatam room 8.5/7.3/5.5. Noise is larger than any difference
 - the 16:08 outside review looks at the White Palace's opening view; the orchestrator has checked it and put it in order: taken up after the room's publish
+- 16:36 PUBLISHED cb50e12 the khatam room; now the review's small findings (porch lanterns, step risers, curtains, boots)
+- 16:45 review's points taken up: 2 (risers dark under pale tread edges), 3 (curtains paler, unlike each other), 6 (boots). Point 4 does not hold: the three hanging lanterns are there (front view beside 117), the piers hide them from the opening view. 1, 5, 7 left for the next pass, 8 not taken. Seen day and night at the opening, from the front and by the boots; no errors. The marble lions were not started (after 16:35)
+
+## Next pass: where to go on (after 9b)
+- Khatam room: finer chandelier figures and frieze groups; the carpet is darker and bolder than in 051; the panels' single flowers; the easel's frame and the picture by the desk; settle the 2 m between its side wall and the loggia's back wall (NOTES.md).
+- Cameras: .work/saadabad-palace/p9b/kh.py (results kh.json), go.sh, cam.py, pair.py; walking test w9b.mjs, opening and boots op9b.mjs; a worktree at .work/saadabad-palace/wt and the server on 8245 are needed.
+- Then: the two marble lions; the dining room (green-palace-192 shows it, and one more photo); the review's points 1, 5, 7.

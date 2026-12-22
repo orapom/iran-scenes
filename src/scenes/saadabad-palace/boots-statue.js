@@ -1,5 +1,5 @@
 // The bronze boots by the entrance stair's south cheek wall: all that is left of a great standing statue, cut off above the
-// knees; one dark patina from top to toe, folds in the breeches, creases at the ankles (boots-statue-002, 015, 018, 027, 030).
+// knees; a dark patina, the toes rubbed bright, folds in the breeches, creases at the ankles (boots-statue-002, 015, 018, 027, 030).
 // ~2.6 m high, against visitors in 002 and the wall in white-palace-167; their place from 167's solved camera. Modelled as
 // a solid (rounded cones joined smoothly, folds as displacement) and meshed here with surface nets.
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group } from 'three';
@@ -24,7 +24,7 @@ function sdf(x, y, z, k) {
   shaft = smin(shaft, foot, 0.1); shaft += 0.010 * Math.sin(y * 46 + 1.7 * Math.sin(ang + k)) * bump(y, 0.32, 0.62) + 0.004 * (n(ang * 5 + 9, y * 14) - 0.5);
   // the breeches: wider, hanging a little over the boot's top edge
   let br = cone(x, y, z, [0.015, 1.66], [0.05, 1.95], 0.27, 0.33, 0.94); br = smin(br, cone(x, y, z, [0.05, 1.95], [0.05, 2.9], 0.33, 0.49, 0.88), 0.1); br = Math.max(br, 1.58 - y);
-  br += 0.022 * Math.sin(y * 11 + 2.2 * Math.sin(ang * 1.0 + k * 2) + 3 * n(ang * 1.3 + 5, y * 1.5)) * (0.35 + 0.65 * bump(y, 1.6, 2.5)) + 0.012 * Math.sin(ang * 7 + 3 * n(ang + 3, y * 2)) * Math.min(1, Math.max(0, (y - 1.9) / 0.5));
+  br += 0.034 * Math.sin(y * 11 + 2.2 * Math.sin(ang * 1.0 + k * 2) + 3 * n(ang * 1.3 + 5, y * 1.5)) * (0.35 + 0.65 * bump(y, 1.6, 2.5)) + 0.012 * Math.sin(ang * 7 + 3 * n(ang + 3, y * 2)) * Math.min(1, Math.max(0, (y - 1.9) / 0.5));
   let d = Math.min(shaft, br); d = Math.max(d, y - 2.6 - 0.05 * Math.sin(ang * 2 + k)); d = Math.max(d, -Math.max(br + 0.085, 2.4 - y));       // cut above the knee, hollow inside
   const sole = Math.max(Math.hypot((x - 0.27) / 0.58, z / (0.195 - 0.025 * Math.cos((x - 0.1) * 6))) - 1, 0) * 0.15 + Math.max(y - 0.055, 0) * 1; d = Math.min(Math.max(d, 0.03 - y), Math.max(sole - 0.004, -1)); return d;
 }
@@ -36,8 +36,8 @@ function boot(k) {
     let m = 0, x = 0, y = 0, z = 0, c = 0; const v = []; for (let q = 0; q < 8; q++) { const a = V[id(i + (q & 1), j + ((q >> 1) & 1), l + (q >> 2))]; v.push(a); if (a < 0) m |= 1 << q; } if (!m || m === 255) continue;
     for (let q = 0; q < 8; q++) for (const b of [1, 2, 4]) if (!(q & b) && (v[q] < 0) !== (v[q | b] < 0)) { const t = v[q] / (v[q] - v[q | b]); x += (q & 1) + (b === 1 ? t : 0); y += ((q >> 1) & 1) + (b === 2 ? t : 0); z += (q >> 2) + (b === 4 ? t : 0); c++; }
     const p = [X0 + (i + x / c) * h, Y0 + (j + y / c) * h, Z0 + (l + z / c) * h], G = g(...p), L = Math.hypot(...G) || 1; vid[id(i, j, l)] = P.length / 3; P.push(...p); N.push(G[0] / L, G[1] / L, G[2] / L);
-    // polish: one near-black patina (167); the toes and insteps only a shade browner; elsewhere with greenish runs
-    const rub = Math.min(1, Math.max(0, (p[0] - 0.02) * 2.4) * Math.max(0, 1 - Math.max(0, p[1] - 0.3) * 5)) * (0.3 + 0.55 * n(p[0] * 22, p[2] * 22 + p[1] * 9)) * 0.16, w = 0.7 + 0.5 * n(Math.atan2(p[2], p[0]) * 9 + 4, p[1] * 2.2), a = [0.030 * w, 0.031 * w, 0.030 * w], b = [0.21, 0.155, 0.075]; C.push(...a.map((s, q) => s + (b[q] - s) * Math.min(1, rub)));
+    // polish: a dark patina, nearly black from afar (167); toes and insteps rubbed bright by hands (018)
+    const rub = Math.min(1, Math.max(0, (p[0] - 0.02) * 2.4) * Math.max(0, 1 - Math.max(0, p[1] - 0.3) * 5)) * (0.1 + 1.0 * n(p[0] * 15, p[2] * 15 + p[1] * 8)) * Math.min(1, Math.max(0, (p[1] - 0.05) * 14)), w = 0.7 + 0.5 * n(Math.atan2(p[2], p[0]) * 9 + 4, p[1] * 2.2), a = [0.052 * w, 0.050 * w, 0.045 * w], b = [0.30, 0.205, 0.10]; C.push(...a.map((s, q) => s + (b[q] - s) * Math.min(1, rub)));
   }
   for (let l = 1; l < nz - 1; l++) for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) { const a = V[id(i, j, l)] < 0;
     for (const [e, q] of [[id(i + 1, j, l), [[0, 0, 0], [0, -1, 0], [0, -1, -1], [0, 0, -1]]], [id(i, j + 1, l), [[0, 0, 0], [0, 0, -1], [-1, 0, -1], [-1, 0, 0]]], [id(i, j, l + 1), [[0, 0, 0], [-1, 0, 0], [-1, -1, 0], [0, -1, 0]]]]) { if ((V[e] < 0) === a) continue; const f = q.map(([u, v, w]) => vid[id(i + u, j + v, l + w)]); if (f.some((s) => s < 0)) continue; if (a) I.push(f[0], f[1], f[2], f[0], f[2], f[3]); else I.push(f[0], f[2], f[1], f[0], f[3], f[2]); } }
@@ -47,6 +47,6 @@ export function build() {
   const g = placed('boots-statue'), s = new Group(), m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0.12, side: 2 });
   for (const [k, z, turn] of [[0.3, -0.38, 0.3], [2.1, 0.38, -0.55]]) { const b = new Mesh(boot(k), m); b.position.set(0, 0, z); b.rotation.y = turn; b.castShadow = b.receiveShadow = true; b.name = `boot-${k}`; s.add(b); }
   s.position.set(BOOTS.x, G_EAST + 0.02, BOOTS.z); s.rotation.y = -BOOTS.face; g.add(s); g.userData.solids = [s];
-  g.userData.applyColors = () => { m.emissive.copy(U.uFlood.value).multiplyScalar(0.012 * U.uNight.value); };   // the front's floodlight on the bronze
+  g.userData.applyColors = () => { m.emissive.copy(U.uFlood.value).multiplyScalar(0.03 * U.uNight.value); };   // the front's floodlight on the bronze
   return g;
 }

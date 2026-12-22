@@ -97,7 +97,8 @@ export function materials() {
     // treads pale and worn, risers dark with brown runs (white-palace-168, 082): the face's own direction tells them apart
     step: mk({ color: 0xc0bab0, roughness: 0.86 }, `float up = step(0.5, abs(normalize(cross(dFdx(vLp), dFdy(vLp))).y)); vec2 b = blocks(vec2(p.x, floor(vLp.y * 12.44 + 0.5) + 0.5), vec2(1.55, 1.0), 0.009, 0.5);
   float run = texture2D(uN, vec2(p.x * 1.3, floor(vLp.y * 6.2) * 0.137)).b, run2 = texture2D(uN, vec2(p.x * 0.23, floor(vLp.y * 6.2) * 0.31)).g;
-  vec3 tread = c * (0.98 + 0.18 * (n2 - 0.5) + 0.16 * (n3 - 0.5)), ris = c * vec3(0.80, 0.775, 0.725) * (0.80 + 0.42 * run) * (0.82 + 0.38 * run2) * (0.95 + 0.10 * b.x);
+  vec3 tread = c * (1.05 + 0.18 * (n2 - 0.5) + 0.16 * (n3 - 0.5)), ris = c * vec3(0.50, 0.475, 0.435) * (0.80 + 0.42 * run) * (0.82 + 0.38 * run2) * (0.95 + 0.10 * b.x);
+  float e = -vLp.y / (vLp.z > 20.0 ? 0.155 : 0.160714), ew = fwidth(e), nose = (1.0 - smoothstep(0.20, 0.26 + ew, fract(e + 0.001))) * (1.0 - smoothstep(0.35, 1.1, ew)); ris = mix(ris, tread * 0.96, max(nose, 0.23 * smoothstep(0.35, 1.1, ew)));   // the treads' worn edge, a pale line over every riser (082, 167)
   c = mix(ris, tread, up); c = mix(c, c * 0.45, b.y * 0.7); bumpH = n3 * 0.003; washK = 0.5;`),
     paving: mk({ color: 0xa9a396, roughness: 0.88 }, `vec2 b = blocks(p, vec2(1.25, 0.78), 0.010, 0.4); c *= 0.86 + 0.18 * b.x + 0.22 * (n1 - 0.5) + 0.2 * (n2 - 0.5) + 0.12 * (n3 - 0.5); c = mix(c, c * 0.5, b.y * 0.8); bumpH = n3 * 0.003 - b.y * 0.004; washK = 0.35;`),
     asphalt: mk({ color: 0xaca69a, roughness: 0.95 }, `float g1 = texture2D(uN, p * 2.7).a, g2 = texture2D(uN, p * 1.13).a; c *= 0.92 + 0.26 * (n1 - 0.5) + 0.24 * (n2 - 0.5) + 0.20 * (n3 - 0.5) + 0.42 * (g1 - 0.5) * (0.4 + g2);
@@ -125,7 +126,7 @@ export function materials() {
   const WARM = `if (uNight > 0.001) { vec2 cell = floor(vec2(vLp.x * 0.33 + 0.2, (vLp.z - 1.03) / 3.07)); float on = step(0.60, h11(cell + 7.0 * step(5.5, vLp.y))); if (vLp.x > 20.0 && vLp.y > 6.5) on = 1.0;
     totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.66, 0.34) * (uNight * on * (0.55 + 0.45 * smoothstep(3.0, 0.0, abs(fract(vLp.y / 6.9) * 6.9 - 2.4)))) * 1.7; }`;
   M.glass = mk({ color: 0x7d8288, roughness: 0.25 }, `float w = fwidth(p.x) * 7.0; float f = 0.5 + 0.5 * sin(p.x * 27.0 + 7.0 * texture2D(uN, vec2(p.x * 0.35, p.y * 0.006)).g); f = mix(f, 0.5, clamp(w, 0.0, 1.0));
-  c *= (0.34 + 0.60 * f * f) * (0.75 + 0.3 * n2); c = mix(vec3(0.012, 0.014, 0.018), c, 0.62); washK = 0.0;`, { emis: sky + WARM });
+  float r2 = h11(floor(vec2(vLp.x * 0.33 + 0.2, (vLp.z - 1.03) / 3.07)) + 3.0 * step(5.5, vLp.y)); c *= (0.62 + 0.62 * f * f) * (0.8 + 0.3 * n2); c = mix(vec3(0.012, 0.014, 0.018), c, 0.50 + 0.40 * r2); washK = 0.0;`, { emis: sky + WARM });
   M.dark = mk({ color: 0x15181c, roughness: 0.2 }, 'washK = 0.0;', { emis: sky });
   M.wire = mk({ color: 0x4a4c4c, roughness: 0.6 }, `vec2 q = vec2(p.x + p.y * 0.62, p.x - p.y * 0.62) / 0.115; vec2 w = max(fwidth(q), vec2(1e-4)), d = abs(fract(q) - 0.5); vec2 g = (1.0 - smoothstep(vec2(0.055), 0.055 + w, 0.5 - d)) * min(vec2(1.0), 0.11 / w + 0.06); float a = max(g.x, g.y); c = mix(vec3(0.028, 0.03, 0.032), vec3(0.44, 0.43, 0.40), a); washK = 0.3;`);
   // the folding iron grilles before the doors: pairs of flat uprights joined by bands of crossed links (white-palace-168)
