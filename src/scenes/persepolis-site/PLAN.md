@@ -565,3 +565,58 @@ frame time. Each piece adds 0.5-2.4 ms in its nearest view, all together about 2
 
 **Left out, for the next pass**: the garrison's quarters, the eastern fortification and the pavilion below palace H; the museum's real room divisions and what its cases hold; its small annexe in the west, the modern shelters over the west wing; the southern court's stone drains, the brick sills, door leaves, the pedestals of the lost statues in the northern court; the benches along the great hall's
 walls; the second flight of the northern stair and the roofs as places to walk; the masons' marks; the reliefs' faces, hands and weapons, softer and deeper; the king's garment patterns; visitors.
+
+## Part 9: the tombs on the mountain
+
+Status 22 Dec 2026, pass 1: the two finished tombs above the terrace, their courts, chambers, platform and buildings, the unfinished tomb 500 m south, the slope they are cut in and the ways up, in both states (`tomb*.js`, listed in `tombs.js`,
+registered in `parts.js`). Each tomb has its own frame: u along the facade to the viewer's right, y up from the portico's floor, w out of the mountain, origin in the middle of the portico's back wall. **M** measured in the published survey of the royal
+tombs (its text; figs 31, 32, 36, 37, 38 at 1:100, 1:40, 1:20; plates 63-79; page scans of the 1970 publication), **T** a trace on the satellite, the elevation data or a photo, **A** analogy or estimate. Reference images: records-tombs.md in the work
+folder. Every line of the plans in coordinates: `tomb-plan.js`.
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Places | north: portico's middle at tx 358.8, tz 123.8; south: 438.3, 489.4; unfinished: 70.3, 809.5 | T: satellite turned to the terrace axes; ±1.5 m (the pictures lean) |
+| Facing | north 41 degrees west of south, south 15 degrees south of west | M, text; high. Unfinished: about south-east by the quarry's walls on the satellite (T); the survey says about south-south-east |
+| Levels | north: floor 32 m over the Hundred Columns' floor, the platform's top 7 m lower | M, text; high. South: 32 m, T from the elevation data, ±5 m. Unfinished: quarry floor about 2.5 m over the model's plain, T, low |
+| Palace front | north 20.17 m wide, antae 1.71 x 1.38 m; south 19.80 m, antae 1.46 x 1.30 m | M; high |
+| Height | 7.75 m to the fillet's top; columns 6.16 m, entablature 1.59 m | M for the northern tomb; the southern is given the same |
+| Columns | four, 3.40 m apart; two-stepped plinth, torus, plain shaft, double bulls carrying a beam's end | M, figs 32, 36, 38; high. The shaft's girth 0.49 to 0.385 m |
+| Entablature | three beams, dentils 0.19 m wide 0.11 m apart, a band, eighteen lions, the fillet; 0.385 m deeper at its top than at its foot | M, fig. 32 (the oldest tomb), fig. 38 C; high |
+| Upper register | 10.9 x 8.5 m, set back 1.06 m from the fillet's edge | M: the oldest tomb's size, checked on plate 63 (10.93 x 8.4 m); the setback from the text; high |
+| Its figures | king 2.7 m on three steps of 0.18 m; bearers 1.36 m, 0.545 m apart; rails at 1.51-1.91 and 3.39-3.96 m; frame's figures 1.6 m in three storeys | T: plate 63 and photographs, scaled by the columns; ±5 cm |
+| Doorway | opening 1.5 x 1.6 m under a sham door 1.88 m high; cornice of twenty-four flutes; three rows of rosettes (north) | M; high |
+| Northern chamber | vestibule 4.33 x 2.70 m, 3.39 m high; vault 4.25 m deep, its floor 1.33 m up; graves 2.90 x 1.20 x 1.40 m and 2.47 x 1.19 x 1.26 m | M; high |
+| Southern chambers | vestibule 13.05 x 2.65 m, 3 m high, askew; three vaults 3 m deep; six graves about 2.15 x 1.0 x 1.0 m | M; high |
+| Cut | north about 37 m long, 20-22 m wide; an upper floor 16.4 m deep, a step of 5.4 m, the lower court | M (about 40 x 20 m, text), T (satellite; the step on a photograph, people for scale, ±0.4 m). South: 28.5 m, upper floor 8.2 m, step 4.7 m, T |
+| Platform | about 32 x 15 m on top; four walls of rough stone, 12.6 m high in all | M (top, text), T (walls' lines, satellite; heights, photograph). The survey counts "apparently five steps": the lowest is not seen now |
+| Buildings | mud brick, 13.4 x 25.2 m (north), 15.4 x 34.4 m (south) | T: satellite, ±1 m; rooms simplified |
+| Land | `tomb-dem.js`: SRTM and ASTER, 40 m apart, tied to the terrace's edge, the platform and each facade's top | T; ±5 m between those |
+| Ways up | the paths drawn on the open map | T; the flight of steps out of the street is this model's own (A): its street lies about 3 m below the slope's foot |
+
+**What the carvings show** (survey, text and plates): thirty bearers in the dress of their nations, twenty-eight between the throne's legs and two outside them, arms linked; the king with his bow, one hand raised, before the fire on its altar; the winged ring with its
+figure; the moon, the crescent under the orb. On the left frame the bearer of the king's spear, the bearer of his axe and bow case, a guard; on the right three courtiers mourning, a sleeve to the mouth; on the side walls three pairs of guards (left) and of
+mourners (right); on the portico's side walls three pairs of guards each. The palmette between the lions is the northern tomb's only. The southern tomb's rails carry short labels naming the nations in three languages: left plain here until each is confirmed.
+
+**Today** follows the plates and photographs: on the northern tomb the lower bearers' faces and hands chiselled off, the altar's shaft worn, the left anta mended with new slabs; on the southern the great cleft with its lost patches (wing, bow, steps, bearers 5-7, 19-20,
+both rails), two columns broken. Small flakes, stains and veins are in kind and density, not one by one (A). The iron grilles stand open here so that a visitor can go in; in reality they are shut.
+
+**As built**, how sure each choice is:
+
+| Choice | Grade and evidence |
+|---|---|
+| Creamy white rock | T: the survey on this cliff's stone when newly cut |
+| Colour on the carvings, brown-red and blue, thin | T that such colours were used (traces at the oldest tomb), A, low, for which figure had which |
+| Stone door leaves, here open | T: fragments before the southern tomb; their panels A |
+| Lids on every grave | T (the lids lie there); how the dead were laid in them is not known |
+| Masonry stairs beside the courts | A, low |
+| Buildings 4.2 m high, plastered, flat roofs; what they were for | A, low; the survey only thinks of rites |
+| Braziers | A, low |
+| The unfinished tomb | the same in both states: it was never finished |
+
+**The land round it**: `fitLand()` (in `tomb-land.js`, called in the scene file) takes the site's own land and the terrace's eastern top down under this part's. The old mountain foot behind the terrace lay about 12 m too low.
+
+**Explore**: three more floors: `tombs` (the slope, courts, platform), `crypts` (porticoes and chambers: rock hangs over them), `quarry` (the plain from the terrace's south-western corner to the unfinished tomb). The vaults' floors are over a step high: seen from
+the vestibule, not entered.
+
+**Files**: `tomb-plan.js`, `tomb-dem.js`, `tomb-land.js`, `tomb-stone.js` (the Tachara's shader under each tomb's own light and shadow, the mountain's looks), `tomb-figures.js`, `tomb-atlas.js` (16 x 8.6 m of relief for each tomb), `tomb-face.js`, `tomb-door.js`, `tomb-crypt.js`,
+`tomb-court.js`, `tomb-platform.js`, `tomb-quarry.js`, `tomb-fittings.js`, `tombs.js`.

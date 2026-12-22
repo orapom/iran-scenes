@@ -30,6 +30,7 @@ import { HUNDRED_PARTS } from './hundred.js';
 import { HADISH_PARTS } from './hadish.js';
 import { TRIPYLON_PARTS } from './tripylon.js';
 import { TREASURY_PARTS } from './treasury.js';
+import { TOMB_PARTS } from './tombs.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md';
 const MEASURED = '2026-12-20';
@@ -150,6 +151,8 @@ PARTS.push(...HADISH_PARTS);
 PARTS.push(...TRIPYLON_PARTS);
 // part 8: the Treasury and the Harem, with the museum (treasury.js)
 PARTS.push(...TREASURY_PARTS);
+// part 9: the tombs on the mountain (tombs.js)
+PARTS.push(...TOMB_PARTS);
 
 // the whole scene (no ?part), for the list's footer: frame ms at the default view, day, measured as the parts' costs
 export const WHOLE = { ms: 6.4, how: 'the default view, day, 1280x800 dpr 2, preview machine', date: MEASURED };

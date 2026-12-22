@@ -88,8 +88,9 @@ Apadana's night has no night photo to check against.
 - Gate today: stone more evenly tan than the photos' grey skin with orange breaks; man-bull fronts too blocky.
 - Against lv-1: the mountain stands higher and browner behind the gate; tall black lamp masts the photo does not show;
   too much block contrast on the wall; no rubble on the plaza; stars where the night photo's sky is black.
-- Terrace east edge is a massing line, 10 % short; the north-west quarter, the Hundred-Column Hall, Tachara, Hadish,
-  Tripylon, Treasury and the tombs are not built yet.
+- Not built yet: the north and east fortifications, the garrison quarters, the rock-cut cistern, the ruins south of the terrace.
+- Tombs (first step): thin gaps of light at two joints of the northern one; cliff walls too grey and even beside the photos'
+  orange breaks; a faint repeat in the rock's texture close up.
 
 ## Frame time
 From the build logs (`?debug=1`):

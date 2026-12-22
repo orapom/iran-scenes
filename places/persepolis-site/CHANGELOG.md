@@ -5,6 +5,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the tombs on the mountain, first step
+- **Added:** the whole royal burial ground above and beside the terrace, today and complete, at its measured plan, size and height:
+  the two finished rock-cut tombs (cross-shaped front with columns, lion frieze, throne bearers, king, fire and winged figure; door,
+  vaulted chambers and cists inside; courts, stairs, platform and mud-brick building) and the unfinished third tomb with its quarry
+  blocks on the plain to the south. All can be walked, flown and entered; the map has them on their own floors.
+- **Reviewed by:** the orchestrator, beside photographs of the same views, by day and at night, both states (no console errors).
+  Codex: not run on this step.
+- **Left:** thin gaps of light at two joints of the northern tomb, warmer and more broken cliff walls, the damage of the carved
+  registers figure by figure, frame time on a quiet machine. The place's second step is under way.
+
 ## 2026-12-22: the same flames in the Tachara, the Hadish and the Hundred Columns
 - **Changed:** their as-built braziers burn with the flames of `fire.js` too, at each bowl's own size. Four braziers of the Hadish's hall and six of the
   Hundred Columns' stood inside columns, so their fire was never seen and their light fell on the floor alone: they now stand

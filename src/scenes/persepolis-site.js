@@ -24,6 +24,7 @@ import { levelTerrace } from './persepolis-site/hundred-ground.js';
 import { sinkTerrace } from './persepolis-site/hadish-south.js';
 import { sinkTripylon } from './persepolis-site/tripylon-ground.js';
 import { sinkTreasury } from './persepolis-site/treasury-ground.js';
+import { fitLand } from './persepolis-site/tomb-land.js';
 import { partsQuery, resolveParts, buildParts, checkParts, placeOf, stage, partsPanel } from '../parts.js';
 
 // the sun: a winter afternoon, bearing 220°, 32° up (from the site, as a direction toward it)
@@ -69,11 +70,12 @@ function build(ctx) {
   if (B.out.front && B.out['hadish-south']) sinkTerrace(B.out.front);   // south of the Hadish the terrace itself lies 9 m lower
   if (B.out.front && B.out['tripylon-ground']) sinkTripylon(B.out.front, B.out['hundred-ground'], env.era === 'complete');   // and under the Tripylon's court and eastern way
   if (B.out['treasury-ground']) sinkTreasury(B.out.front, [B.out['hundred-ground'], B.out['tripylon-ground'], B.out['hadish-south']]);   // and in the whole south-east, where the Treasury and the harem lie 3 m lower
+  if (B.out['tomb-land']) fitLand(B.out.ground, B.out.front);   // the mountain's foot at the tombs has its own finer land: the site's goes under it
   const P = B.out, land = P.ground, front = P.front, stair = P.stair, pines = P.trees;
   // the engine's few clouds float 55-125 m up, here in front of a 300 m mountain, where they showed as white patches
   // on its face: lift them over its crest into the sky
   scene.children.forEach((o) => { if (o.isSprite) o.position.y += 330; });
-  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara') || k.startsWith('hundred') || k.startsWith('hadish') || k.startsWith('tripylon') || k.startsWith('treasury'))]) if (P[id]) scene.add(P[id]);
+  for (const id of ['ground', 'front', 'stair', 'trees', 'furniture', 'town', 'gate', 'people', ...PARTS.map((p) => p.meta.id).filter((k) => k.startsWith('apadana') || k.startsWith('tachara') || k.startsWith('hundred') || k.startsWith('hadish') || k.startsWith('tripylon') || k.startsWith('treasury') || k.startsWith('tomb'))]) if (P[id]) scene.add(P[id]);
   const crowd = P.people?.userData;
 
   // ------------------------------------------------------------------ light: the sun (or moon) with shadows over the front
@@ -182,6 +184,8 @@ function build(ctx) {
     if (nb !== lastNight) { lastNight = nb; aimKey(nb ? MOON : SUN); }
   }
 
+  // what one walks on at the tombs, and what stops one: from the parts' own lists
+  const TB = (k) => ['N', 'S'].flatMap((id) => { const c = P['tomb-crypt']?.userData.of?.[id]?.userData, f = P['tomb-court']?.userData.of?.[id]?.userData; return k === 'floor' ? [...(f?.floor || []), ...(id === 'N' ? P['tomb-platform']?.userData.floor || [] : [])] : k === 'crypt' ? [c?.floor, c?.sill] : k === 'cryptWall' ? [c?.solid] : []; }).filter(Boolean);
   const ms = Math.round(performance.now() - t0);
   if (DEBUG) { window.__pss = { times, ms, scene, stair, front, land, renderer, parts: P }; console.log('persepolis-site build', ms, 'ms', times); }
   return {
@@ -195,10 +199,18 @@ function build(ctx) {
     explore: {
       bounds: [[-118, -108], [128, -108], [128, -20], [230, -20], [230, 198], [270, 198], [270, 346], [-9, 346], [-9, 322], [-118, 322]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
       turn: TURN, eye: 1.6, step: 0.5, head: 2.0,
-      ground: [land, front, stair, P['apadana-platform'], P['tachara-ground'], P['tachara-platform'], P['tachara-stair'], P['hundred-ground'], P['hundred-road']?.getObjectByName('hundred-road-surface'), ...['hadish-ground', 'hadish-platform', 'hadish-stair', 'hadish-eaststair', 'hadish-south', 'hadish-g', 'hadish-h', 'hadish-d', 'tripylon-ground', 'tripylon-platform', 'tripylon-stair', 'tripylon-south', 'treasury-ground'].map((k) => P[k]), P['treasury-museum']?.userData.floor, scene.getObjectByName('treasury-ramp'), ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
+      ground: [land, front, stair, P['apadana-platform'], P['tachara-ground'], P['tachara-platform'], P['tachara-stair'], P['hundred-ground'], P['hundred-road']?.getObjectByName('hundred-road-surface'), ...['hadish-ground', 'hadish-platform', 'hadish-stair', 'hadish-eaststair', 'hadish-south', 'hadish-g', 'hadish-h', 'hadish-d', 'tripylon-ground', 'tripylon-platform', 'tripylon-stair', 'tripylon-south', 'treasury-ground'].map((k) => P[k]), P['treasury-museum']?.userData.floor, P['tomb-platform']?.userData.way, scene.getObjectByName('treasury-ramp'), ...['apadana-east-stair-local', 'apadana-north-stair-local'].map((k) => scene.getObjectByName(k))].filter(Boolean),
       solids: () => [scene.getObjectByName('gate'), scene.getObjectByName('furniture'), pines, scene.getObjectByName('apadana-columns'), scene.getObjectByName('apadana-ground'), scene.getObjectByName('apadana-shelter'), P['tachara-frames'], P['tachara-hall'], P['hundred-walls'], P['hundred-frames'], P['hundred-columns']?.userData.solid, P['hundred-bulls'], P['hundred-hall'], P['hundred-road'], P['hundred-gate'], P['hadish-frames'], P['hadish-columns'], P['hadish-hall'], P['hadish-g'], P['hadish-h'], P['hadish-d'], P['tripylon-frames'], P['tripylon-columns'], P['tripylon-hall'], P['tripylon-shelter'], P['treasury-walls'], P['treasury-columns'], P['treasury-relief'], P['treasury-frames'], P['treasury-museum'], P['treasury-hall'], P['treasury-ground']].filter(Boolean),
+      // the tombs on the mountain are a floor of their own (the slope behind the terrace, reached by the street south of the Hall of a Hundred Columns), their chambers another, the plain from
+      // the terrace's south-western corner to the unfinished tomb a third
+      levels: P['tomb-land'] ? [
+        { id: 'tombs', cell: 0.14, bounds: [[262.5, 44], [452, 44], [456, 548], [262.5, 548], [262.5, 347], [271.2, 347], [271.2, 206.5], [262.5, 206.5]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }),
+          ground: [P['tomb-land'].userData.ground, ...TB('floor'), scene.getObjectByName('treasury-streets'), P['tomb-platform']?.userData.way].filter(Boolean), solids: () => [P['tomb-face'], P['tomb-door'], P['tomb-platform'], P['tomb-fittings'], scene.getObjectByName('treasury-east-wall'), ...TB('block')].filter(Boolean) },
+        { id: 'crypts', cell: 0.1, bounds: [[348, 100], [452, 100], [452, 505], [348, 505]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }), ground: TB('crypt'), solids: () => TB('cryptWall') },
+        { id: 'quarry', cell: 0.15, bounds: [[-60, 314], [-20, 314], [-16, 420], [20, 560], [60, 700], [150, 740], [150, 905], [10, 905], [-36, 700], [-56, 470]].map(([tx, tz]) => { const p = toSite(tx, 0, tz); return [p.x, p.z]; }), ground: [land, P['tomb-land'].userData.ground, ...(P['tomb-quarry']?.userData.floor || [])], solids: () => [P['tomb-quarry']].filter(Boolean) },
+      ] : [],
       posts: MASTS.map(([x, z]) => { const p = toSite(x, 0, z); return [p.x, p.z, 0.25]; }),
-      fly: { maxY: ST.yPlain + 75, up: 18 },
+      fly: { maxY: ST.yPlain + 110, up: 18 },
       debug: q.get('debug') === '1',
     },
   };
