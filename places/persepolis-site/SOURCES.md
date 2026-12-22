@@ -151,3 +151,14 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Griffin capital at Persepolis (university page) | https://web.stanford.edu/group/archaeolog/cgi-bin/archaeolog/2008/10/21/achaemenid-persian-griffin-capital-at-persepolis/ | the horned lion-griffin impost; its place in the building open |
 | Excavation pages and guide (institute) | https://isac.uchicago.edu/sites/default/files/uploads/shared/docs/oic21.pdf | the Apadana's plan, towers and doorways |
 | Art history pages on Persepolis (look only) | https://smarthistory.org/?p=10628 | reconstructions of the hall and porticoes |
+
+## Site map
+For `src/scenes/persepolis-site/sitemap.js`; the fit and what is drawn from what: NOTES.md, "Site map". All fetched 2026-12-22.
+
+| Source | URL | What it gave |
+|---|---|---|
+| OpenStreetMap contributors, ODbL 1.0: ways 95531795 (terrace), 95531814 (Hall of a Hundred Columns), 95531793 (Tripylon), 95531822 (Tachara), 95531811 (Palace G; named otherwise there), 95531809 (Hadish), 95531800 (Palace H; named otherwise there), 95531815 (Harem), 95531805 (museum), 95531781 (Treasury), 95531787 (garrison quarters), 435001961 (Unfinished Gate), 1274042324 (Army Road, its east end), 381502517 (shelter roofs), 95531791 (north tomb), 630479661 (south tomb, place only), 304030905, 381502497, 381502499, 632117040, 304030907 (visitor buildings, ticket office, hotel); for the fit: 95531785 (Great Stairway), 95531813 (gate), 95531802 (Apadana) | https://www.openstreetmap.org/way/95531795 (and so on, by id) | the outlines of the terrace and of what is not built yet; the corners the scene is fitted to |
+| OpenStreetMap contributors, ODbL 1.0: ways 27923085, 80772913, 381502522, 381502527, 381502540, 381502545, 381502554, 381502565, 381502568, 381502570, 381502579, 381502580, 381502589, 381502595, 381502603, 381502612, 381502616, 381502635, 402016164, 435002295, 435002297, 435002298, 531427600, 531427601; node 5968508778 (the griffin capitals' board) | https://www.openstreetmap.org/ | paths, steps, the car park; the griffin capitals' place |
+| Satellite imagery (tile service, zoom 18, 0.52 m per pixel), looked at and traced only | https://server.arcgisonline.com/ | the rooms along Army Road, the double wall, the north and east fortifications, the hundred-column portico and court, the Hall of Thirty-two Columns, Palace D, the rooms by the Tripylon and north of the Harem, the cistern, the south and the unfinished tombs, the ruins on the southern plain, two shelters (±2 m) |
+| Excavation report (1953) and `src/scenes/persepolis-site/PLAN.md` | see "Other sources" | the plan of the built parts, the platforms' levels |
+| SRTM 1 arc-second (public domain), as sampled in `dem.js` | see "Other sources" | the heights of the plain and of the tombs' ledges |

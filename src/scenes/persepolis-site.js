@@ -199,4 +199,5 @@ export default {
   label: { province: 'فارس', city: 'مرودشت', place: 'تخت جمشید، همهٔ محوطه' },
   eras: ['today', 'complete'],
   build,
+  sitemap: () => import('./persepolis-site/sitemap.js'),
 };

@@ -5,7 +5,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
-## 2026-12-22: the complete Apadana (not committed yet)
+## 2026-12-22: the site map
+- **Added:** `sitemap.js`: the whole site north up, on four floors (plain, terrace, palace platforms, mountain tombs), every
+  building at its outline, built parts clickable. Sources and the fit to the earth: NOTES.md, "Site map".
+- **Reviewed by:** the orchestrator. Codex: unavailable.
+- **Left:** the scene's north-west tip and south-west corner are 24-34 m off the true outline (massing); low confidence for the
+  Hall of Thirty-two Columns, Palace D and the eastern fortifications; the map shows today's things in the complete state too.
+
+## 2026-12-22: the complete Apadana (2f0a109)
 - **Changed:** brief `TASK-complete-apadana.md` (complete state of the Apadana from the same geometry as today). Era
   threaded through every Apadana part (`apadana*.js`); new `apadana-hall.js` (5.32 m plastered walls, four towers 3 m
   over the roof, the south storerooms' block, six doorways with stone jambs, lintels, sills, cornices and open timber
@@ -18,10 +25,21 @@ build logs.
   Frame time at 1280 × 800, dpr 2, on a heavily loaded machine (load 40-85): complete Apadana adds ≈ 0.7-1.4 ms at
   the default view (today's ≈ 0.4-0.5); in the hall 9.0 ms complete vs 8.6 today; first load as today's (3-8 s
   under load).
-- **Reviewed by:** none yet.
+- **Reviewed by:** the orchestrator; outside review after publishing.
 - **Left:** interior light is an analytic approximation (no shadow map over the Apadana); capitals coarse beside the
   gate's colossi and the walls plain; the central panel stays the guards and no paint traces; ends of the joists show
   as light teeth on the walls; frame times to measure again on an idle machine.
+
+## 2026-12-22: the Gate of All Nations' colossi, bodies and wings (both eras)
+- Added: new bodies for the west bulls and the east man-bulls, shared by today and complete: deep chest and shoulder,
+  full belly, rump, legs with knees and big hooves, rows of locks; each colossus carved out of the jamb's block with
+  contact shadows; the man-bulls' wings as long overlapping feathers with covert feathers over the shoulder, meshed finer
+  near the camera; revised heads for the complete state. Today's breaks follow the photos (the west faces sheared back,
+  the flanks broken). Complete night: moonlight on the walls, torches with about 1 m of flame, glow round every fire.
+- Reviewed: by the orchestrator against the photos from their standpoints. Codex: unavailable (usage limit); review queued.
+- Missing: the bulls' legs are still shorter and thicker than in the photos; the stone is darker and browner than the
+  warm cream of the photos; the complete west bulls' faces read soft and toy-like and they still stand on plinths apart
+  from the doorway; locks read as lumps from 12 to 70 m; the figures arrive a few seconds later (about twice the build time).
 
 ## 2026-12-22: place folder
 - **Changed:** places/persepolis-site/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).

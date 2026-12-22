@@ -163,3 +163,48 @@ and adds the facts logged in the build logs (`briefs/*progress*`). Grades: **A**
 
 No inscription text is used. The gate's inscription panels and the Apadana's panels are drawn as rows of unreadable
 cuneiform-like signs (or left blank, as the Apadana's central panel is); no text is confirmed here.
+
+## Site map
+
+`src/scenes/persepolis-site/sitemap.js` (format: `src/lib/sitemap/README.md`). It shows what stands **today**; the
+map library has no era of its own, so the complete state (`?era=complete`) uses the same map: its walls stand on the
+same plan, but the modern things on the map (the plaza's paving and shelter, the shelter roofs, the visitor buildings)
+are not there.
+
+**The fit to the earth.** The scene's frame against OpenStreetMap: a least-squares turn and shift (no scaling) over
+11 corners. Result: scene (0, 0, 0), the Great Stairway's top landing, is at **29.936032 N, 52.888705 E**, and the
+scene's -z axis points **1.13° east of north**. The scene turns the terrace 21° west of its -z axis; the real walls,
+on OpenStreetMap and on the satellite, lean 19-20° west of north (fit: 19.87°), so -z has to point east of north by the
+difference. Height: the plain is 1622 m above sea level in the elevation data and lies 11.8 m below the origin, so the
+origin is at 1634 m (B).
+
+| Corner | Terrace frame (tx, tz) | Scene minus OpenStreetMap: east, north (m) | Distance (m) |
+|---|---|---|---|
+| Gate, NW / SW / SE / NE | (21.6, ∓17.3) … (56.2, ±17.3) | −0.6, −3.4 / −0.7, −3.7 / 1.6, −3.2 / 1.8, −2.9 | 3.5 / 3.8 / 3.5 / 3.4 |
+| Stair niche, back wall S / N | (7.6, ±36.75) | 2.0, −2.7 / 0.2, −0.3 | 3.4 / 0.4 |
+| West bastion, NW / its step / SW | (−23.6, 56.5) / (−10.6, 56.5) / (−23.6, 187.5) | −2.0, 4.0 / −3.3, 3.8 / 0.1, 4.7 | 4.5 / 5.0 / 4.7 |
+| Apadana platform, NE / SE | (102.9, 67.5) / (102.9, 178.5) | −0.4, 3.0 / 1.1, 0.6 | 3.0 / 1.3 |
+| *not in the fit:* wall return north of the stair | (−7.6, −66.5) | 0.2, −1.4 | 1.4 |
+| *not in the fit:* west front's step in the south | (−19.6, 274.5) | −3.4, 4.6 | 5.7 |
+| *not in the fit:* NW tip | (9.4, −106.5) | 8.8, 22.1 | 23.8 |
+| *not in the fit:* SW corner | (−10, 345) | 2.2, −34.4 | 34.4 |
+
+Signs checked: on the map the Great Stairway is in the north-west of the terrace, the mountain in the east. The last two
+rows compare different things as much as they measure an error: the scene's outline is massing at the NW tip and
+runs further south at the SW corner than OpenStreetMap's stepped corner. The map draws the real outline; the scene's
+wants correcting when those edges are built.
+
+**What is drawn from what.** Built parts: the scene's own plan (`frame.js`, `gate.js`, `apadana-plan.js`), in scene
+metres. Everything else: OpenStreetMap's outlines, or traced from the satellite (±2 m) where it has none (SOURCES.md, "Site
+map"). Good agreement: the hall's walls, the gate and the stair lie on the satellite's within the residuals above.
+
+**Floors.** Plain −11.8, terrace 0, palace platforms 3.3 (they are 2.6-3.3; the top of the range, so that the rough
+north-west ground, up to 2.2, still counts as the terrace), mountain tombs 47 (the south tomb's place in the elevation
+data, 59 m above the plain, ±15 m; the north tomb's is ~25 m above it and the unfinished tomb's about at the plain).
+The main buildings are listed on every floor so each floor shows the whole place; rooms only on their own.
+
+**Sure and less sure.** Built true: the west front, stair, gate, the first 62 m of Army Road, the courts, the Apadana,
+and, as ground only, the whole terrace and the mountain slope (north, east and south walls of the terrace are massing).
+Low confidence: which room of the garrison quarters is the Hall of Thirty-two Columns; the extent of Palace D and of the
+eastern fortifications; the names and edges of the ruins on the southern plain (only the outlines are certain); the
+mountain's edge on the map is a frame, not a boundary.
