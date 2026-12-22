@@ -22,6 +22,8 @@ import { build as hashtiRibs } from './arg-karim-khan/parts/hashti-dome.js';
 import { build as gateLeaves } from './arg-karim-khan/parts/gate-door.js';
 import { build as gatePlaque } from './arg-karim-khan/parts/gate-plaque.js';
 import { RANGES, basis } from './arg-karim-khan/parts/ranges.js';
+import { build as bathColumns, BATH_COLUMNS } from './arg-karim-khan/parts/bath-column.js';
+import { build as bathRelief } from './arg-karim-khan/parts/bath-relief.js';
 import { partHooks } from '../lib/part.js';
 
 const views={
@@ -49,6 +51,7 @@ export default {
     const solids=assembly(root,M);
     root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS),orosiInside(ctx,WINGS),
       hashtiRibs(ctx,[0,6.05,53.1]),gatePlaque(ctx,basis(RANGES.east,0,3.52,-.3)));
+    root.add(bathColumns(ctx,BATH_COLUMNS,M),bathRelief(ctx,true,M));
     const leaves=gateLeaves(ctx,true); root.add(leaves); solids.push(leaves);
     for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
     // Keep the plaza clear above the sunken bath and the exposed tower footing.
@@ -65,6 +68,7 @@ export default {
     // The low rims are within a single step. Keep feet out of the basins
     // while allowing the rest of the paving to be explored.
     posts.push([-30.7,53.2,1.28]);
+    for(const [x,z] of BATH_COLUMNS) posts.push([x,z,.3]);
     for(const {m} of talarColumns()) posts.push([m.elements[12],m.elements[14],.42]);
     for(const x of [-10.12,-18.48]) for(const z of [52.47,53.025,53.58]) posts.push([x,z,.9]);
     // Draw the large occluders (walls, towers, paving) first and the leaf cards

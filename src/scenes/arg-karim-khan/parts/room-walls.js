@@ -50,7 +50,7 @@ export function build(ctx, wings = null, M = {}) {
             if (painted && i < ribs.length - 1) pics.push(archSheet(arch, .075, SHELF + .5 + .3 * (i % 2), .006, (px, y) => [px / 1.2 + i * .37, y / 1.2]).translate(c, 0, 0).applyMatrix4(m));
           });
         } else {
-          const c = corniceGeometry(D, { y0: 3.86, y1: CEILING - .005, out: .24, pitch: .3 }); put(c.small, c.big, bar(-D / 2, 3.72, D / 2, 3.78, .04, .05), ...runs.map(([p, q]) => bar(p, 3.06, q, 3.1, .03, .04)));
+          const c = corniceGeometry(D, { y0: 3.86, y1: CEILING - .005, out: .24, pitch: .3, coarse: true }); put(c.small, c.big, bar(-D / 2, 3.72, D / 2, 3.78, .04, .05), ...runs.map(([p, q]) => bar(p, 3.06, q, 3.1, .03, .04)));
         }
         plaster.push(...g.map((q) => shadeRelief(q).applyMatrix4(m)));
       }
@@ -65,7 +65,7 @@ export function build(ctx, wings = null, M = {}) {
         }
         if (painted) for (const c of [-.5, .5]) pics.push(bar(c * W / 1.575 - .2, 4.0, c * W / 1.575 + .2, 4.9, .008, .004).applyMatrix4(m));
       } else {
-        const c = corniceGeometry(W, { y0: 3.86, y1: CEILING - .005, out: .24, pitch: .3 }); g.push(c.small, c.big, bar(-half, 3.72, half, 3.78, .04, .05));
+        const c = corniceGeometry(W, { y0: 3.86, y1: CEILING - .005, out: .24, pitch: .3, coarse: true }); g.push(c.small, c.big, bar(-half, 3.72, half, 3.78, .04, .05));
         g.push(archFrame({ w: .52, spring: 3.05, rise: .3 }, 0, .05, FLOOR + .86, .06, .07), archFrame({ w: .95, spring: 3.2, rise: .4 }, 0, .05, FLOOR + .86, .035, .05));
         for (const e of [-1, 1]) g.push(archFrame({ w: .5, spring: 2.62, rise: .22 }, 0, .04, 2.16, .05, .06).translate(e * half * .7, 0, 0));
       }

@@ -8,6 +8,7 @@ import { limewash } from './materials/limewash.js';
 import { limePlaster } from './materials/lime-plaster.js';
 import { dadoStone } from './materials/dado-stone.js';
 import { courtBrick, courtInfill } from './materials/court-brick.js';
+import { bathCeiling } from './materials/bath-ceiling.js';
 import { brickGrid } from './materials/brick-grid.js';
 import { eavesTimber } from './materials/eaves-wood.js';
 
@@ -99,48 +100,6 @@ function lattice() {
   return texture(g);
 }
 
-function bathCeiling(){
-  const g=limewash(), r=rng(594);
-  g.translate(256,256);
-  const indigo='#46494acb', ochre='#7859499e';
-  function border(radius, points, color, width){
-    g.beginPath();
-    for(let k=0;k<points;k++){
-      const a=k*2*Math.PI/points;
-      const d=radius+(k%2===0?0:-radius*.12);
-      g.lineTo(d*Math.cos(a),d*Math.sin(a));
-    }
-    g.closePath(); g.lineWidth=width; g.strokeStyle=color; g.stroke();
-  }
-  for (const [radius,color] of [[44,indigo],[51,ochre],[66,indigo],[116,indigo],[127,ochre],[153,indigo],[164,indigo],[213,ochre],[228,indigo]]) {
-    border(radius,32,color,1.4);
-  }
-  for(let j=0;j<32;j++){
-    g.rotate(Math.PI/16);
-    for(const [d,size,c] of [[57,2.9,indigo],[136,4,ochre],[219,4.1,indigo]]){
-      g.fillStyle=c;
-      g.beginPath(); g.moveTo(d-size,0); g.lineTo(d,size*.87); g.lineTo(d+size,0); g.lineTo(d,-size*.87); g.fill();
-    }
-    if(j%2!==0) continue;
-    g.lineWidth=1.7; g.strokeStyle=indigo;
-    g.beginPath(); g.moveTo(64,0); g.bezierCurveTo(82,-19,110,-13,115,0); g.bezierCurveTo(110,13,82,19,64,0); g.stroke();
-    for(const sign of [-1,1]){
-      g.save(); g.scale(1,sign);
-      g.beginPath(); g.moveTo(72,0); g.bezierCurveTo(83,17,101,6,101,3);
-      g.moveTo(160,0); g.bezierCurveTo(177,24,190,11,204,0);
-      g.moveTo(177,5); g.bezierCurveTo(186,24,193,22,199,14);
-      g.stroke(); g.restore();
-    }
-  }
-  // Lightly abrade the ornament, exposing warm plaster through the painted lines.
-  for(let i=0;i<1550;i++){
-    const shade=176+Math.floor(37*r());
-    g.fillStyle=`rgba(${shade},${shade-9},${shade-25},${.09+.11*r()})`;
-    g.fillRect(512*r()-256,512*r()-256,.4+4*r(),.4+1.8*r());
-  }
-  return texture(g);
-}
-
 function fluting(){
   const g=canvas(256,512);
   for(let j=-30;j<20;j++) for(let x=0;x<16;x++){
@@ -174,7 +133,7 @@ export function surfaces(night) {
     floor:mat({...paving,color:0xe5d2b4}), bathfloor:mat(masonry('flagstone')), lime:limePlaster(), limeDado:limePlaster(texture(limewash([190,182,160],1.1))), limeSouth:limePlaster(texture(limewash([252,249,241],.25))), limeNorth:limePlaster(texture(limewash([246,234,210],.45))), limeWest:limePlaster(texture(limewash([242,234,217],.6))), chalk:mat({map:lime}),
     bouquet:mat({map:art.bouquet}), cartouche:mat({map:art.cartouche,color:0xe7e1d7}), garland:mat({map:art.garland}), rug:mat({map:art.rug}),
     sash:mat({map:art.sash,emissive:0xffffff,emissiveMap:art.sash}),
-    gilt:mat({map:art.gilt}), cedar:mat({map:planks()}), arabesque:mat({map:bathCeiling()}),
+    gilt:mat({map:art.gilt}), cedar:mat({map:planks()}), arabesque:bathCeiling(),
     sky:mat({emissive:0xfff4da}), fluted:mat({map:fluting()}),
     stone:dadoStone(), courtBrick:courtBrick(), courtChevron:courtBrick(true), brickGrid:brickGrid(), pool:mat({map:landscape(true),color:0x43544a,roughness:.24}),
     brick:mat(brick), tower:mat(masonry('tower')), ashlar:mat(masonry('ashlar')), paving:mat(paving),

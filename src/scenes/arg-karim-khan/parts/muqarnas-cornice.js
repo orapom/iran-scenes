@@ -12,8 +12,8 @@ export const meta = {
   budget: { tris: 9000 },
 };
 // one row of cells on a wall `len` long: from (y0, out0) to (y1, out1); `dent` deep; pointed: the cells' feet drop to a tip
-function row(len, count, y0, y1, out0, out1, dent, pointed) {
-  const pos = [], uv = [], idx = [], NS = 8, NT = 6, w = len / count;
+function row(len, count, y0, y1, out0, out1, dent, pointed, NS = 8, NT = 6) {
+  const pos = [], uv = [], idx = [], w = len / count;
   for (let c = 0; c < count; c++) {
     const base = pos.length / 3, mid = -len / 2 + (c + .5) * w;
     for (let j = 0; j <= NT; j++) for (let i = 0; i <= NS; i++) {
@@ -28,10 +28,11 @@ function row(len, count, y0, y1, out0, out1, dent, pointed) {
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return g.toNonIndexed();
 }
+// `coarse`: a sixth of the triangles, for the small cornices of the passages
 // geometry on a wall of length len standing in the plane z = 0; y0..y1 its height, out how far it reaches
-export function corniceGeometry(len, { y0 = 7.28, y1 = 8.34, out = .85, pitch = .6 } = {}) {
+export function corniceGeometry(len, { y0 = 7.28, y1 = 8.34, out = .85, pitch = .6, coarse = false } = {}) {
   const n = Math.max(3, Math.round(len / pitch)), ys = y0 + (y1 - y0) * .3;
-  return { small: row(len, n * 2, y0, ys, .0, .12, .05, true), big: row(len, n, ys - .02, y1, .1, out, .15, false) };
+  return { small: row(len, n * 2, y0, ys, .0, .12, .05, true, coarse ? 2 : 8, coarse ? 2 : 6), big: row(len, n, ys - .02, y1, .1, out, .15, false, coarse ? 4 : 8, coarse ? 3 : 6) };
 }
 export function build(ctx) {
   const g = corniceGeometry(5, { y0: 0, y1: 1.06 }), root = new Group(), m = new Mesh(merge([g.small, g.big]), limePlaster());

@@ -53,14 +53,17 @@ export function hammam({part,lathe,box,lintel},east) {
   lintel('benchFoot','stone',.8,.15);
   // Painted dome shells rise to a light well. The roof lanterns outside
   // have a separate profile from these internal vaults.
-  const shell=lathe([[1,-.22],[.99,.04],[.93,.3],[.82,.53],[.68,.72],[.48,.88],[.22,.983],
-    [.14,1],[.14,1.12],[.31,1.12],[.76,.86],[1.07,.34],[1.08,-.22],[1,-.22]],32);
+  const shell=lathe([[1,-.22],[.99,.04],[.93,.3],[.82,.53],[.68,.72],[.48,.88],[.31,.955],
+    [.29,.98],[.29,1.12],[.4,1.12],[.76,.86],[1.07,.34],[1.08,-.22],[1,-.22]],32);
   part('dome','arabesque',shell,28);
   part('sail','arabesque',shell+' | intersect('+box(1.46,1.46,2,0,0,.56)+')',28);
-  part('oculus','sky',lathe([[0,0],[.15,0],[.15,.03],[0,.03]],32));
+  // An octagonal glazed well (r0013): a flat plaster ring cuts the round opening to eight sides.
+  part('oculus','sky',lathe([[0,0],[.3,0],[.3,.03],[0,.03]],32));
+  part('well','lime',lathe([[.25,0],[.32,0],[.32,.05],[.25,.05],[.25,0]],8));
   function dome(f,x,y,z,w,d,h){
     f.p(f===east?'sail':'dome',x,y,z,0,w,d,h);
     f.p('oculus',x,y,z+h*1.08,0,w,d);
+    f.p('well',x,y,z+h*.965,22.5,(w+d)/2,(w+d)/2,h);
   }
   function bow(f,x,y,z,w,depth,h) {
     f.p('vault',x,y,z,0,w/4.2,depth,h/1.72);
@@ -91,7 +94,6 @@ export function hammam({part,lathe,box,lintel},east) {
       side.b('garland',0,R-.09,F+2.21,1.78,.08,.12);
     } else {
       wall(side.sub(0,R+.065),W+.03);
-      side.p('panel',0,R-.05,F+1.18,0,.85,1,.86);
     }
     if(i%2) side.p('border',0,R-.05,F+2.71,0,W/4.2,1,.73);
   }
@@ -99,12 +101,7 @@ export function hammam({part,lathe,box,lintel},east) {
   // Garmkhaneh. Stone pillars carry a grid of nine vaulted bays, a
   // brighter central dome, and two rectangular washing basins.
   const X=[8.15,11.65,16.95,20.45],Y=[1.57,4.35,8.1,10.88];
-  part('shaft','fluted',lathe([[0,0],[.23,0],[.26,.09],[.24,.23],[.195,.31],[.17,1.88],[.23,2.02],[0,2.02]],28),35);
-  part('capital','stone',lathe([[0,0],[.195,0],[.234,.04],[.25,.12],[.29,.16],[.3,.21],[.335,.26],[.37,.335],[0,.335]],8));
-  for(const x of X.slice(1,3)) for(const y of Y.slice(1,3)){
-    p('shaft',x,y,F);
-    p('capital',x,y,F+1.91,22.5);
-  }
+  // The four columns are a runtime part (parts/bath-column.js).
   // Three short flights rise to the warm reservoir. The shallow recess
   // beyond the last riser and the water level are inferred from the photo.
   function reservoir(f,w){
