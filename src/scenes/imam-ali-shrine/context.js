@@ -32,6 +32,30 @@ export function gilt(m, { n = 12, y = 0, reach = 3, k = 1, sharp = 3, lift = 0, 
   return m;
 }
 
+// Gold that mirrors gold: light thrown from sheet to sheet is coloured again each time, so the hollows go deep red-brown, the
+// middle amber, and only the direct glints stay pale and bright (a13). `k`: how much, `deep`: contrast, `gain`: brightness, `night`: how
+// much of it is left under the floodlights; `pale`: a shader name (0..1) for sheets that mirror the open sky instead: blue-grey.
+export function burnish(m, { k = 1, deep = 1.5, gain = 1, night = 0.6, red = 0, pale = '' } = {}) {
+  const f = (v) => v.toFixed(3), was = m.onBeforeCompile, id = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float bl = max(dot(outgoingLight, vec3(0.3, 0.59, 0.11)), 0.0), bc = ${f(gain)} * 0.45 * pow(bl / 0.45, ${f(deep)});
+      vec3 bt = mix(vec3(1.75, ${f(0.68 - 0.2 * red)}, 0.03), vec3(1.42, 0.92, 0.2), smoothstep(0.03, 0.5, bc)); bt = mix(bt, vec3(1.12, 1.0, 0.62), smoothstep(0.7, 2.2, bc));
+      vec3 bo = bt * bc; ${pale ? `bo = mix(bo, vec3(0.86, 1.03, 1.12) * mix(bl * 0.6, 0.3, 0.6), ${pale});` : ''}
+      outgoingLight = mix(outgoingLight, bo, ${f(k)} * mix(1.0, ${f(night)}, uLamp)); }
+    #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => id() + '-burn-' + [k, deep, gain, night, red, pale].join();
+  return m;
+}
+
+// By night the iwan's hood is lit by its chandelier (hung near the mouth, front.js): it falls off with distance, and the lips and
+// ribs that mirror it flash (n13, e12).
+export function byChandelier(m) {
+  const was = m.onBeforeCompile, id = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    { vec3 cl = vec3(21.4, 10.6, 0.0) - vWp; float cd = length(cl); cl /= cd; vec3 cr = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix), cn = inverseTransformDirection(normal, viewMatrix);
+      totalEmissiveRadiance += uLamp * vec3(1.0, 0.8, 0.5) * diffuseColor.rgb * (1.0 * max(dot(cn, cl), 0.0) + 5.0 * pow(max(dot(cr, cl), 0.0), 14.0)) / (1.0 + 0.12 * cd * cd); }`); };
+  m.customProgramCacheKey = () => id() + '-chand'; return m;
+}
+
 // the camera looks west at the gold iwan; the morning sun stands behind it over the courtyard's east side
 export const SUN_DIR = new Vector3(0.55, 0.62, 0.3).normalize();
 
@@ -63,10 +87,12 @@ export function shared(ctx) {
   lazy('goldDome', () => gilt(goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.034, pillow: 0.018, tone: 0.14, joint: 0.005, seam: 0.42 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 0.32, envNight: 0.5, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.3, fade: 0.6, key: 'dome' }), { n: 12, y: 16.3, reach: 2.8, k: 5.0, sharp: 4.5, lift: 0.62 }));
   lazy('goldWall', () => goldMaterial(S, null, { world: 1, sheets: { w: 0.52, h: 0.36, tilt: 0.028, pillow: 0.022, tone: 0.16, joint: 0.004, seam: 0.3 }, color: 0xffd282, rough: 0.16, env: 1.0, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }));
   lazy('goldShaft', () => shaftGold(S));
-  lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xfcb850, rough: 0.13, env: 1.35, envNight: 0.6, flood: 0.26, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); m.vertexColors = true; m.side = DoubleSide; return m; });
+  lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xfcb850, rough: 0.13, env: 1.35, envNight: 0.6, flood: 0.26, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); burnish(byChandelier(m), { deep: 1.55, gain: 1.1, night: 0.45 }); m.vertexColors = true; m.side = DoubleSide; return m; });
   // the cups and plates under the minarets' galleries: the hood's polish, over the roofs instead of down in the iwan (e15, e20)
   lazy('goldCorbel', () => { const m = gilt(goldMaterial(S, null, { color: 0xffc866, rough: 0.2, env: 1.2, envNight: 0.6, flood: 0.3, sheen: 1.0, key: 'corbel' }), { k: 0, lift: 0.32, key: 'corbel' }); m.vertexColors = true; m.side = DoubleSide; return m; });
-  lazy('goldTrim', () => goldMaterial(S, null, { color: 0xfcc872, rough: 0.24, env: 1.05, flood: 0.34, envNight: 0.7, sheen: 1.0, key: 'trim' }));
+  lazy('goldTrim', () => burnish(goldMaterial(S, null, { color: 0xfcc872, rough: 0.2, env: 1.05, flood: 0.34, envNight: 0.7, sheen: 1.0, key: 'trim' }), { k: 0.75, deep: 1.25, night: 0.4 }));
+  // the rope along the iwan's arch: dark copper gold with sharp glints (a13)
+  lazy('goldRope', () => burnish(goldMaterial(S, null, { color: 0xf0a860, rough: 0.12, env: 1.1, flood: 0.3, envNight: 0.7, sheen: 1.2, key: 'rope' }), { deep: 1.9, gain: 0.8, red: 1 }));
   // gold inside the rooms: lit by their own lamps, the same by day and night
   lazy('goldIn', () => new MeshStandardMaterial({ color: new Color('#eec25c'), metalness: 1, roughness: 0.22, envMap: S.env.room, envMapIntensity: 1.5 }));
   lazy('marble', () => marbleMaterial(S, marblePaving(key, { size: 768, panel: 7.2, slab: [1.2, 0.6], strip: 0.3, base: [0.88, 0.87, 0.84], dark: [0.38, 0.36, 0.36] }), { rough: 0.4, env: 0.6, envNight: 1.2, lamps: { at: umbrellaSpots(), color: '#eaf2ff', k: 0.5, base: 0.24, reach: 11 } }));

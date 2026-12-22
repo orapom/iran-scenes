@@ -31,8 +31,16 @@ function laid(x0, x1, z0, z1, w, d, y) {
 export function build(ctx) {
   const { M, U, S } = shared(ctx), C = COURT, P = PLATFORM, root = new Group(); root.name = 'court';
   const plane = (x0, x1, z0, z1, y, mat) => { const m = new Mesh(new PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y, (z0 + z1) / 2), mat); m.receiveShadow = true; return m; };
+  // the paving's wear: over the repeating slabs, broad paths where feet have dulled and greyed the marble, cleaner polished patches
+  // between them, and rain stains, none of them repeating
+  const paving = M.marble.clone(), lib = M.marble.onBeforeCompile;
+  paving.onBeforeCompile = function (sh, r) { lib.call(this, sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCw;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvCw = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vCw;\nfloat cWear;').replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q = vCw; q += 1.7 * vec2(sin(q.y * 0.31 + 1.3), sin(q.x * 0.27)); float a = sin(q.x * 0.43 + 1.1 * sin(q.y * 0.21)) * sin(q.y * 0.37 + 0.8 * sin(q.x * 0.33)), b = sin(q.x * 1.7 + 2.0 * sin(q.y * 1.1)) * sin(q.y * 1.9 + 1.6 * sin(q.x * 0.8)); cWear = 0.5 + 0.36 * a + 0.14 * b;
+        diffuseColor.rgb *= mix(vec3(1.05), vec3(0.85, 0.835, 0.8), smoothstep(0.3, 0.85, cWear)); }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * mix(0.62, 1.35, cWear), 0.05, 1.0);'); };
+  paving.customProgramCacheKey = () => 'court-paving' + M.marble.customProgramCacheKey();
   const floor = new Group(); floor.name = 'paving';   // round the shrine block, whose own floors lie inside it
-  floor.add(plane(C.x0 - 0.2, C.x1 + 0.2, C.z0 - 0.2, BLOCK.z0, 0, M.marble), plane(C.x0 - 0.2, C.x1 + 0.2, BLOCK.z1, C.z1 + 0.2, 0, M.marble), plane(BLOCK.x1, C.x1 + 0.2, BLOCK.z0, BLOCK.z1, 0, M.marble)); root.add(floor);
+  floor.add(plane(C.x0 - 0.2, C.x1 + 0.2, C.z0 - 0.2, BLOCK.z0, 0, paving), plane(C.x0 - 0.2, C.x1 + 0.2, BLOCK.z1, C.z1 + 0.2, 0, paving), plane(BLOCK.x1, C.x1 + 0.2, BLOCK.z0, BLOCK.z1, 0, paving)); root.add(floor);
   // the street outside, 0.6 m up
   const W = ARC_D, st = new MeshStandardMaterial({ color: new Color('#b9b1a2'), roughness: 0.95 }), street = new Group(); street.name = 'street';
   // (round the northern halls and al-Ra's mosque, whose floors lie at the courtyard's level)
@@ -53,12 +61,17 @@ export function build(ctx) {
   const rug = (field, border, medal, geos, name) => { const t = carpet(px, field, border, medal), m = new MeshStandardMaterial({ map: t, roughness: 0.95, emissive: '#ffcf8a', emissiveMap: t, emissiveIntensity: 0 }), q = new Mesh(mergeGeometries(geos), m); mats.push(m);
     m.onBeforeCompile = (sh) => { sh.uniforms.uLampP = PL.uniform; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMw = (modelMatrix * vec4(transformed, 1.0)).xz;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vMw;\n' + PL.head).replace('#include <map_fragment>', `#include <map_fragment>
       { vec2 ri = floor(vMapUv); vec3 rh = fract(sin(vec3(dot(ri, vec2(12.99, 78.23)), dot(ri, vec2(39.35, 11.13)), dot(ri, vec2(73.1, 27.9)))) * 43758.55); float wear = 0.5 + 0.5 * sin(vMw.x * 0.9 + 2.0 * sin(vMw.y * 0.35)) * sin(vMw.y * 0.7 + 1.4 * sin(vMw.x * 0.5));
+        vec2 rf = fract(vMapUv), re = min(rf, 1.0 - rf), rw = max(fwidth(vMapUv), vec2(1e-5)); float seam = 1.0 - min(smoothstep(0.004, 0.004 + rw.x + 0.003, re.x), smoothstep(0.003, 0.003 + rw.y + 0.002, re.y)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.075, 0.12), 0.75 * seam);   // the bound edges where two carpets meet (a02)
         diffuseColor.rgb *= 1.0 + 0.3 * rh.x; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.95, 1.12), rh.y * 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.33))) * vec3(1.1, 1.04, 0.96), 0.12 + 0.22 * wear * rh.z); }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * poolAt(vMw);'); }; m.customProgramCacheKey = () => 'court-rug'; q.receiveShadow = true; q.userData.noCollide = true; q.name = name; root.add(q); };
   const e0 = P.x1 + 1.6, e1 = C.x1 - 3.4, zs = -SIDE.out + 0.5, ze = SIDE.out - 0.5, a = 3.0;
-  rug('#4a6f95', '#8f3f3f', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
+  rug('#667c86', '#93504c', null, [laid(e0, e1, zs, -a, 4.2, 2.8, 0.012), laid(e0, e1, a, ze, 4.2, 2.8, 0.012)], 'carpets-blue');
   rug('#93393a', '#74292d', null, [laid(e0, e1, -a, a, 1.5, 1, 0.012)], 'carpets-runner');   // the red way on the axis, a fine all-over pattern (a01)
   rug('#a04a4a', '#6b4450', '#8a6070', [laid(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 2, 3, 0.012), laid(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 2, 3, 0.012)], 'carpets-red');
   rug('#7d7a48', '#7d5a5c', '#a9955a', [laid(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, 2, 3, P.h + 0.012)], 'carpets-platform');
+  // the carpets' thickness: a bound edge, 2 cm high, round each field of them
+  { const T = [], edge = (x0, x1, z0, z1, y) => { for (const [a, b, c, d] of [[x0 - 0.02, x1 + 0.02, z0 - 0.02, z0], [x0 - 0.02, x1 + 0.02, z1, z1 + 0.02], [x0 - 0.02, x0, z0, z1], [x1, x1 + 0.02, z0, z1]]) T.push(boxGeometry(a, b, y, y + 0.02, c, d)); };
+    edge(e0, e1, zs, ze, 0); edge(-22, 46, C.z0 + 4.2, BLOCK.z0 - 4.6, 0); edge(-22, 46, BLOCK.z1 + 4.6, C.z1 - 4.2, 0); edge(P.x0 + 6.2, P.x1 - 0.5, -SIDE.in + 0.2, SIDE.in - 0.2, P.h);
+    const q = new Mesh(mergeGeometries(T), new MeshStandardMaterial({ color: '#4a2f33', roughness: 0.95 })); q.name = 'carpet-edges'; q.receiveShadow = true; q.userData.noCollide = true; root.add(q); }
   root.userData.floors = [floor, street, top, sides, wall];
   root.userData.applyColors = () => { for (const m of mats) m.emissiveIntensity = 0.05 * U.uLamp.value; };
   return root;

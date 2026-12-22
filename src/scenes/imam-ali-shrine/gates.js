@@ -9,8 +9,7 @@ import { Group, Mesh, MeshBasicMaterial, Color, Matrix4, Vector3, TubeGeometry, 
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GATES, ARC_D, WALL_H, sideFrame, gateRun } from './plan.js';
 import { shared } from './context.js';
-import { faceGeometry, boxGeometry, ribbon, doorPts, passageUv, lattice, twisted, bayMatrix } from './arcade.js';
-import { allBays } from './arcades.js';
+import { faceGeometry, boxGeometry, ribbon, doorPts, passageUv, lattice, twisted } from './arcade.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { tilePainter, TILE } from '../../lib/shrine/tiles.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
@@ -108,9 +107,6 @@ export function build(ctx) {
     grp.userData.face = face;
     root.add(grp);
   }
-  // the steel shelves that carry the floodlights of lamps.js, three to a shelf, on two brackets let into the wall
-  { const L = []; for (const b of allBays()) { const m = bayMatrix(sideFrame(b.side), b.run - b.w / 2); for (const q of [boxGeometry(-0.54, 0.54, WALL_H - 0.04, WALL_H + 0.012, 0, 0.43), ...[-1, 1].map((s) => boxGeometry(s * 0.36 - 0.025, s * 0.36 + 0.025, WALL_H - 0.26, WALL_H - 0.04, 0, 0.36))]) L.push(q.applyMatrix4(m)); }
-    const q = new Mesh(mergeGeometries(L), new MeshStandardMaterial({ color: '#6b6a64', roughness: 0.6, metalness: 0.4 })); q.name = 'lamp-shelves'; q.userData.noCollide = true; root.add(q); }
   const green = new Color('#ffeccb'), day = new Color('#c8c4b6');
   root.userData.applyColors = () => {
     const lamp = U.uLamp.value;

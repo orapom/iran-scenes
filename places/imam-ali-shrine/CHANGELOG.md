@@ -2,6 +2,21 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, sixth short pass after pass 3 (15 minutes, three builders)
+- Gold iwan from near, after a13: deep glossy gold in the hood, pale blue-grey sheets towards the sky, a dark copper rope;
+  the hood's cap in zigzag courses; the back wall in rising courses round a tall panel with a vase of flowers; twelve boards
+  of thin cartouches under the eave; two gaps between hood and arch closed.
+- Courtyard on foot, after c12, c08, a02: ground iwans in thin glazed brick with dark ribs and medallions, turned wooden
+  rails on the galleries, timber doors, honey screens, veined marble dado, worn paving, carpets with edges; by night each
+  bay lit by its own lamp, carpets and tents darker.
+- Speed: near figures go to the light model sooner, and from inside the rooms the outside that no door shows is not drawn:
+  platform 1.42 to 1.00 million triangles, before the iwan 1.08 to 0.76, riwaq 1.01 to 0.85, tomb chamber 0.74 to 0.55.
+- The flicker on the gold front's parapet is gone; the floodlight shelves moved to lamps.js.
+- Reviewed by the orchestrator against a13: sixteen views, day and night, desktop and phone; all 30 waypoints reached on foot. Codex
+  review of the state before this pass: `reviews/2026-12-22-short6-codex.md`.
+- Left: GPU times on a quiet machine; the minarets paler than the front; from (0,-14) in the north riwaq looking north-west the hiding
+  changes a few pixels, not explained; every bay's spandrels alike (a02: they differ); inscriptions not yet confirmed.
+
 ## 2026-12-22, fifth short pass after pass 3 (17 minutes, three builders)
 - Night: each floodlight its own pale pool on the dome and the minarets, darker gold between, lit finials, tiles less evenly
   lit. Day: the dome's dark belt is gone, plates vary more; flat plates on the ring over the minarets' cups.

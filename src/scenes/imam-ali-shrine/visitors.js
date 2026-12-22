@@ -30,7 +30,7 @@ export function build(ctx) {
   const { S } = shared(ctx);
   const C = COURT, P = PLATFORM;
   const ground = (x, z) => (x > P.x0 && x < P.x1 && Math.abs(z) < SIDE.in ? P.h : 0);
-  const common = { palette: 'shrine', still: ctx.STILL, ground, qibla: QIBLA };
+  const common = { palette: 'shrine', lod: { near: 6, far: 30 }, still: ctx.STILL, ground, qibla: QIBLA };
   const sets = [
     // the east court, between the platform and the clock gate (kept clear of the gate's mouth, where one starts to walk)
     makePeople({ ...common, seed: 71, count: 64, area: { poly: [[P.x1 + 1.6, C.z0 + 2], [C.x1 - 1.5, C.z0 + 2], [C.x1 - 1.5, -5], [C.x1 - 7, -5], [C.x1 - 7, 5], [C.x1 - 1.5, 5], [C.x1 - 1.5, 21], [P.x1 + 1.6, 21]] }, poses: { walk: 0.55, stand: 0.3, prayStand: 0.15 } }),

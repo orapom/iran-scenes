@@ -10,7 +10,8 @@ import { partsQuery, resolveParts, buildParts, checkParts, stage, partsPanel } f
 import { partHooks } from '../lib/part.js';
 import { PARTS } from './imam-ali-shrine/parts.js';
 import { shared, SUN_DIR } from './imam-ali-shrine/context.js';
-import { COURT, BLOCK, TURN, VIEW, ARC_D, RAWDA } from './imam-ali-shrine/plan.js';
+import { COURT, BLOCK, TURN, VIEW, ARC_D, RAWDA, RIWAQ } from './imam-ali-shrine/plan.js';
+import { ENTRIES } from './imam-ali-shrine/entries.js';
 
 function build(ctx) {
   const t0 = performance.now(), { scene, renderer, camera, lights } = ctx, q = new URLSearchParams(location.search), DEBUG = q.get('debug') === '1';
@@ -23,6 +24,8 @@ function build(ctx) {
   const LATER = ['north-halls', 'mosque-in', 'riwaq', 'rawda', 'zarih'], first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id));
   const B = buildParts(PARTS, { ctx }, ALONE ? sel.want : first), P = B.out; for (const o of Object.values(P)) root.add(o);
   const hooks = partHooks(root), H = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdbf9f'), skyNight: new Color('#8a806c'), gNight: new Color('#5a4630'), hazeDay: new Color('#dcd6c8'), hazeNight: new Color('#10141f') };
+  // the roof slabs of the gold front end in the very plane of its sheets, and the two flicker there at night: draw them in a little
+  P.front?.traverse((o) => { if (o.isMesh && o.material === C.M.roof) { o.position.z = -0.03; o.scale.x = 0.997; } });
   const night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); };
 
   if (ALONE) {
@@ -45,11 +48,22 @@ function build(ctx) {
   const inside = [...(P.visitors?.userData.inside || [])], eye = new Vector3(...VIEW.pos); if (P.visitors) P.visitors.userData.eye = eye;
   const speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
+  const COURTS = ['arcades', 'gates', 'clock', 'lamps', 'umbrellas', 'furniture'];
   let adapt = -1, done = false, frames = 0; const mosqueIn = [], fine = [];   // fine: the riwaqs' cornices, shafts and chandeliers, too small to see from across the court
   const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } inside.push(P.riwaq, P.rawda, P.zarih); fine.push(...(P.riwaq?.userData.fine || [])); mosqueIn.push(...(P['mosque-in'] ? [P['mosque-in']] : [])); adapt = -1; renderer.shadowMap.needsUpdate = true; };
   const indoors = () => { const e = eye, B = BLOCK; if (e.y > 11) return 0; if (e.x > B.x0 && e.x < 17.6 && Math.abs(e.z) < 19.5) return 1; if (e.x < B.x0 && e.x > -44.2 && Math.abs(e.z) < 20) return 1; if (e.z < COURT.z0 - 3 && e.z > -68) return 1; if (e.y < 4.4 && e.x > 17.8 && e.x < 30.2 && Math.abs(e.z) > 15.4 && Math.abs(e.z) < 20.5) return 1; if (e.x > COURT.x1 + 2.8 || e.x < COURT.x0 - 2.8 || e.z > COURT.z1 + 2.8) return e.x < COURT.x1 + 8 && e.z < COURT.z1 + 8 ? 1 : 0; return e.x > 17.6 && e.x < 20 && Math.abs(e.z) < 2 ? 0.5 : 0; };
   const near = () => { const e = eye, B = BLOCK; return e.x > B.x0 - 1 && e.x < 58 && Math.abs(e.z) < 34 && e.y < 26; }, deep = () => eye.x < 34 && Math.abs(eye.z) < 30 && eye.y < 14;   // deep: near enough to see past the riwaq
-  const look = q.get('alicam')?.split(',').map(Number);     // ?alicam=x,y,z,lx,ly,lz[,fov]: a debug view of any spot
+  // can the eye look out (or in) through the doorways in a row? walls: [distance along the axis, half width, centres]; each
+  // opening leaves a fan of directions, and only where the fans of all walls between eye and far side overlap is there a view
+  const fan = (a, o, walls, sign = 1) => {
+    let list = [[-1e9, 1e9]];
+    for (const [d, h, at] of walls) { const k = (d - a) * sign; if (k < 0.4) continue; const next = []; for (const c of at) { const p = (c - h - 0.3 - o) / k, q = (c + h + 0.3 - o) / k; for (const [l, m] of list) if (Math.max(l, p) < Math.min(m, q)) next.push([Math.max(l, p), Math.min(m, q)]); } list = next; }
+    return list.length > 0;
+  };
+  const T0 = RAWDA.half + RAWDA.recess, T1 = RAWDA.outer, tomb = [[T0, 1.25, [0]], [T1, 1.25, [0]]];
+  const views = (core) => { const e = eye, t = core ? tomb : []; return { door: fan(e.x, e.z, [...t, [RIWAQ.x1, 1.4, [0]]]), east: fan(e.x, e.z, [...t, [RIWAQ.x1, 1.4, [0]], [BLOCK.x1, 1.4, [0]]]), side: fan(-e.z, e.x, [...t, [-RIWAQ.z0, 1.3, ENTRIES], [-BLOCK.z0, 1.3, ENTRIES]]) || fan(e.z, e.x, [...t, [RIWAQ.z1, 1.3, ENTRIES], [BLOCK.z1, 1.3, ENTRIES]]), west: !core && fan(-e.x, e.z, [[-RIWAQ.x0, 1.25, [0]], [-BLOCK.x0, 1.25, [0]]]) }; };
+  let shut = false, stale = false;   // shut: no doorway shows the courts; stale: the sun's shadows were drawn without them
+  const look = q.get('alicam')?.split(',').map(Number); if (DEBUG && look) window.__set = (v) => v.forEach((x, i) => { look[i] = x; });     // ?alicam=x,y,z,lx,ly,lz[,fov]: a debug view of any spot
 
   if (DEBUG) { window.__ali = { scene, P, times: B.times, buildMs: Math.round(performance.now() - t0), sun, eye, C, info: renderer.info }; console.log('imam-ali-shrine build', window.__ali.buildMs, 'ms', JSON.stringify(B.times)); }
   // for the walking grid only: ground under everything (also under walls and piers), so roofs are never taken for floors
@@ -73,17 +87,27 @@ function build(ctx) {
       const on = near(); for (const o of inside) o.visible = on;
       { const d = on && deep(); if (P.rawda) P.rawda.visible = d; if (P.zarih) P.zarih.visible = d; if (P['north-halls']) for (const o of P['north-halls'].userData.inside) o.visible = eye.z < -20 && eye.y < 14; }
       { const r = P.riwaq?.getObjectByName('riwaq-reflection'), e = eye, inR = e.y < 9 && e.x > -17 && e.x < 20 && Math.abs(e.z) < 19, core = e.y < 11 && Math.max(Math.abs(e.x), Math.abs(e.z)) < 9; if (r) r.visible = inR && !core; for (const o of fine) o.visible = deep(); for (const g of P.visitors?.userData.outside || []) g.visible = !core; for (const k of ['city', 'canopies', 'sahn-fatimah', 'side-halls', 'gate-outer', 'block', 'pigeons', 'mosque', 'roofs']) if (P[k]) P[k].visible = !core; if (inR && e.x < 15) for (const k of ['city', 'canopies', 'sahn-fatimah', 'pigeons', 'roofs']) if (P[k]) P[k].visible = false; }   // the floor's mirror image only for one who stands on it; from the tomb chamber the courts are out of sight
+      {   // well inside, what no doorway shows is not drawn: the courts, and the gold front and the dome above
+        const e = eye, inR = e.y < 9 && e.x > RIWAQ.x0 && e.x < RIWAQ.x1 && e.z > RIWAQ.z0 && e.z < RIWAQ.z1, core = e.y < 11 && Math.max(Math.abs(e.x), Math.abs(e.z)) < 9, v = inR || core ? views(core) : null;
+        shut = !!v && !v.east && !v.side && !v.west;
+        for (const k of COURTS) if (P[k]) P[k].visible = !shut; if (shut) for (const k of ['side-halls', 'gate-outer', 'mosque', 'roofs']) if (P[k]) P[k].visible = false;
+        for (const g of P.visitors?.userData.outside || []) g.visible = !shut && (!core || v.east || v.side);
+        if (P.dome) P.dome.visible = !v; if (P.front) P.front.visible = !v || v.door;
+        if (stale && !shut) { stale = false; renderer.shadowMap.needsUpdate = true; }
+      }
       for (const o of mosqueIn) o.visible = indoors() > 0;
       { const want = Math.max(indoors(), 0.75 * C.U.uLamp.value, 0.22), k = adapt < 0 || look ? want : adapt + (want - adapt) * Math.min(1, dt * 2.5); if (Math.abs(k - adapt) > 0.004) C.adapt(adapt = k); }   // the eye grows used to the lamplight as one walks in
       hooks.update(t, dt, cam);
       if (!sun.position.equals(last)) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; }
+      if (shut && renderer.shadowMap.needsUpdate) stale = true;
     },
     applyColors(col, n, sky) {
       night(col, n, sky);
+      for (const [id, k] of [['court', 0.5], ['canopies', 0.3]]) { const seen = new Set(); P[id]?.traverse((o) => { const m = o.material; if (m?.emissiveMap || (id === 'canopies' && m?.emissive)) if (!seen.has(m)) { seen.add(m); m.emissiveIntensity *= k; } }); }   // carpets and tents get only what spills from the floodlit walls (n02, a08)
       const k = C.U.uLamp.value;
       haze.copy(col.sky3).lerp(H.hazeDay, 0.4 * (1 - n)).lerp(H.hazeNight, 0.6 * n); scene.fog.color.copy(haze);
       sun.color.copy(H.sunDay).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.3, 0.22, n);
-      lights.hemi.color.copy(H.skyDay).lerp(H.skyNight, k); lights.hemi.groundColor.copy(H.gDay).lerp(H.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.15, 0.95, k);
+      lights.hemi.color.copy(H.skyDay).lerp(H.skyNight, k); lights.hemi.groundColor.copy(H.gDay).lerp(H.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.15, 0.5, k);
       lights.back.intensity = 0; lights.key.intensity = 0;
     },
     explore: {

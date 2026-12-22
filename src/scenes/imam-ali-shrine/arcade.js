@@ -11,7 +11,7 @@ import { Shape, Path, ShapeGeometry, BoxGeometry, BufferGeometry, Float32BufferA
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { ARC, ARC_D as DEPTH, WALL_H } from './plan.js';
-import { SHEET_W, SHEET_H } from './arcade-sheet.js';
+import { SHEET_W, SHEET_H, LOW_W, LOW_H, LOW_V, LOW_ARC } from './arcade-sheet.js';
 
 const toShape = (pts, Cls = Shape) => { const s = new Cls(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y))); s.closePath(); return s; };
 
@@ -77,13 +77,13 @@ export function panelGeometry(pts, z) {
 //   (the offices of a03, n13); 'blind': shallow tiled panels in both storeys (the shrine's own faces, a07)
 //   depth: how far back the building runs; o.door [w, h]
 export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
-  const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], panelLow: [], upBack: [], lowBack: [], plaster: [], room: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [], passage: [], stoneIn: [] };
+  const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], panelLow: [], upBack: [], lowBack: [], plaster: [], room: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [], screen: [], passage: [], stoneIn: [] };
   const lw = Math.min(L.w, w - 0.9), blind = kind === 'blind', entry = kind === 'entry', gate = kind === 'door', bare = kind === 'niche';
   const low = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12), up = archPts(-lw / 2, lw / 2, y1, U.spring, U.apex, 12);
   G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [low, up], 0, (x, y) => [x / w + 0.5, y / SHEET_H]));
   // ---- the ground storey
   const d = blind ? 0.55 : L.d, T = 0.4, backArch = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12);
-  if (blind || gate || entry) G.niche.push(nicheGeometry({ w: lw, spring: L.spring, apex: L.apex, d, back: false })); else G.low.push(foldedVault({ w: lw, spring: L.spring, apex: L.apex, d }));
+  if (blind || gate || entry) G.niche.push(nicheGeometry({ w: lw, spring: L.spring, apex: L.apex, d, back: false })); else G.low.push(lowUv(foldedVault({ w: lw, spring: L.spring, apex: L.apex, d }), L.spring, d));
   G.floor.push(boxGeometry(-lw / 2, lw / 2, -0.02, 0.02, -d, 0));
   if (blind) G.panelLow.push(panelGeometry(backArch, -d));
   else if (entry || gate) {
@@ -96,10 +96,11 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
     const dw = 0.55, dh = 2.15, win = archPts(-0.62, 0.62, 2.45, 3.25, 3.75, 6), door = rectPts(-dw, dw, 0, dh);
     G.lowBack.push(faceGeometry(backArch, [door, win], -d, (x, y) => [x / 3.8 + 0.5, y / 4.95]));
     G.plaster.push(boxGeometry(-dw, dw, 0, dh, -d - T, -d, true, true));
+    for (const s of [-1, 1]) G.wood.push(boxGeometry(s * (dw + 0.05) - 0.06, s * (dw + 0.05) + 0.06, 0, dh + 0.1, -d - 0.05, -d + 0.05)); G.wood.push(boxGeometry(-dw, dw, dh, dh + 0.1, -d - 0.05, -d + 0.05));
     G.glass.push(faceGeometry(win, [], -d - 0.1)); G.wood.push(...lattice(win, -d - 0.04, 4, 3));
     if (kind === 'screen') {
       // the arch closed by a wooden screen: a fan of boards over glazed panes, one door open
-      G.wood.push(...screen(lw, L.spring - 0.55, L.spring, L.apex));
+      G.screen.push(...screen(lw, L.spring - 0.55, L.spring, L.apex)); G.wood.push(...fanRibs(lw, L.spring - 0.55, L.spring, L.apex));
     }
     // the room behind: plastered, a shallow dome over the square, a carpeted floor; its door leaves stand open
     if (bare) { G.wood.push(boxGeometry(-dw, dw, 0, dh, -d - 0.1, -d - 0.04)); } else {
@@ -121,19 +122,24 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
     const win = archPts(-0.55, 0.55, y1 + 2.15, y1 + 2.95, y1 + 3.4, 6), ud0 = rectPts(-0.45, 0.45, y1 - 0.01, y1 + 1.85);
     G.upBack.push(faceGeometry(upBack, [win, ud0], -ud, (x, y) => [x / 3.8 + 0.5, (y - y1) / 4.2]));
     G.wood.push(...lattice(win, -ud - 0.1, 9, 7)); for (const s of [-1, 1]) G.wood.push(boxGeometry(s * 0.48 - 0.05, s * 0.48 + 0.05, y1, y1 + 1.93, -ud - 0.12, -ud + 0.04)); G.wood.push(boxGeometry(-0.53, 0.53, y1 + 1.85, y1 + 1.95, -ud - 0.12, -ud + 0.04));
-    G.rail.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.94, y1 + 1.02, -0.22, -0.12)); G.wood.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.42, y1 + 0.47, -0.2, -0.14));
-    G.plaster.push(boxGeometry(-lw / 2, lw / 2, y1, y1 + 0.4, -0.24, -0.1));
+    G.wood.push(boxGeometry(-lw / 2, lw / 2, y1 + 0.94, y1 + 1.02, -0.22, -0.12), boxGeometry(-lw / 2, lw / 2, y1 + 0.1, y1 + 0.16, -0.21, -0.13));
+    G.plaster.push(boxGeometry(-lw / 2, lw / 2, y1, y1 + 0.1, -0.24, -0.02));
     // the upper room (HAYD: 78 rooms on the upper floor): plastered, carpeted, its door ajar
     if (o.upper !== false && !bare) { const rx = hw - 0.35, z0 = -ud - 0.35, z1 = -depth + 0.5; G.room.push(...roomShell(rx, 3.5, z1, z0, 0.45, 1.85).map((g) => g.translate(0, y1, 0))); G.plaster.push(boxGeometry(-0.45, 0.45, y1, y1 + 1.85, z0, -ud, true, true)); G.deck.push(boxGeometry(-rx, rx, y1 - 0.04, y1, z1, -ud));
       G.rug.push(faceGeometry(rectPts(-rx + 0.25, rx - 0.25, -z0 + 0.25, -z1 - 0.25), [], y1 + 0.02, (x, y) => [(x + rx) / (2 * rx), (y + z0) / (z0 - z1)]).rotateX(-Math.PI / 2).translate(0, 0, 0)); fixRug(G.rug[G.rug.length - 1], y1 + 0.02); G.wood.push(boxGeometry(0.4, 0.46, y1, y1 + 1.83, z0 - 0.85, z0)); }
   }
+  if (!shut) { G.wood.push(boxGeometry(-0.012, 0.012, U.apex - 0.42, U.apex - 0.05, -0.62, -0.596)); G.led.push(boxGeometry(-0.13, 0.13, U.apex - 0.47, U.apex - 0.42, -0.74, -0.48)); }   // its lamp, hung under the vault's point (c08)
   // ---- roof, outer face, and the light strips along each arch (white, one side of the arch, n13)
   if (!o.noRoof) G.roof.push(boxGeometry(-hw, hw, WALL_H - 0.3, WALL_H, -depth, 0.12));
   if (!entry && !blind && !o.noOuter) G.outer.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H - 0.3), gate ? [doorPts(...(o.door || [2.8, 4.0]))] : [], -depth, (x, y) => [x / w + 0.5, y / WALL_H], true));
-  for (const [y0, sp, ap] of [[0.9, L.spring, L.apex], [y1 + 0.5, U.spring, U.apex]]) G.led.push(ribbon(archPts(-lw / 2 - 0.05, lw / 2 + 0.05, y0, sp, ap + 0.05, 14).slice(1, -1), 0.07, 0.05));
+  for (const [y0, sp, ap] of [[0.9, L.spring, L.apex], [y1 + 0.5, U.spring, U.apex]]) G.led.push(ribbon(archPts(-lw / 2 - 0.05, lw / 2 + 0.05, y0, sp, ap + 0.05, 14).slice(1, -1), 0.05, 0.05));
   return G;
 }
 
+// an iwan's lining on its own sheet (arcade-sheet.js paintPlaster): the side walls at its left, the vault laid flat beside them.
+// The sheet's material repeats every 1.9, so a place on the sheet (0..1) is given times 1.9
+const lowUv = (g, spring, d) => { const p = g.attributes.position, uv = g.attributes.uv; let L = 0, first = -1; for (let i = 0; i < p.count; i += 3) { if (Math.min(p.getY(i), p.getY(i + 1), p.getY(i + 2)) < spring - 0.5) { if (first < 0) first = i; } else for (let k = 0; k < 3; k++) L = Math.max(L, uv.getX(i + k)); }
+  for (let i = 0; i < p.count; i++) i >= first ? uv.setXY(i, uv.getX(i) / LOW_W * 1.9, uv.getY(i) / LOW_H * 1.9) : uv.setXY(i, (LOW_V + 0.03 + uv.getX(i) / L * LOW_ARC) / LOW_W * 1.9, (0.02 + uv.getY(i) / d * (LOW_H - 0.04)) / LOW_H * 1.9); return g; };
 // the uvs of a gate's passage: wall panels of 2.4 x 4 m, and above them on the same sheet 1.2 m of the vault's gold net (arcade-sheet.js paintPassage)
 export const passageUv = (on, g) => { if (on) { const uv = g.attributes.uv; const n = g.attributes.normal; for (let i = 0; i < uv.count; i++) n.getY(i) < -0.05 ? uv.setXY(i, uv.getX(i) / 2.4, (4.03 + 1.14 * Math.min(1, uv.getY(i) / 6)) / 5.2) : uv.setXY(i, uv.getX(i) / 2.4, Math.min(3.98, uv.getY(i)) / 5.2); } return g; };
 // a face turned flat by rotateX keeps its plane's z as height: set the height outright
@@ -161,7 +167,7 @@ export function lattice(pts, z, nx, ny) {
 
 // the wood-and-glass screen of a closed arch: posts, rails, and the fan of boards under the arch
 function screen(w, rail, spring, apex) {
-  const out = [], hw = w / 2 - 0.02, z = -0.35, c = [0, rail];
+  const out = [], hw = w / 2 - 0.02, z = -0.14, c = [0, rail];
   out.push(boxGeometry(-hw, hw, rail - 0.12, rail + 0.12, z - 0.05, z + 0.05), boxGeometry(-hw, -0.62, 0, 0.7, z - 0.03, z + 0.02), boxGeometry(0.62, hw, 0, 0.7, z - 0.03, z + 0.02));   // its middle leaf stands open
   for (let i = 0; i <= 4; i++) { const x = -hw + 0.06 + i * (2 * hw - 0.12) / 4; if (i !== 2) out.push(boxGeometry(x - 0.06, x + 0.06, 0, rail, z - 0.05, z + 0.05)); }
   for (const s of [-1, 1]) out.push(boxGeometry(s < 0 ? -hw : 0.62, s < 0 ? -0.62 : hw, 1.75, 1.83, z - 0.03, z + 0.03), boxGeometry(s * 0.62 - 0.05, s * 0.62 + 0.05, 0, rail, z - 0.05, z + 0.05));
@@ -171,6 +177,12 @@ function screen(w, rail, spring, apex) {
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(12), 2)); g.computeVertexNormals(); out.push(g);
   }
   return out;
+}
+
+// the dark joints of the fan (a02) and the frame along the arch
+function fanRibs(w, rail, spring, apex) {
+  const hw = w / 2 - 0.02, pts = archPts(-hw, hw, rail, spring, apex - 0.03, 10), out = [ribbon(pts, 0.12, -0.06)], half = archPts(-hw * 0.3, hw * 0.3, rail, rail + 0.3, rail + 0.62, 6);
+  for (let i = 1; i < pts.length - 1; i++) out.push(ribbon([[0, rail + 0.12], pts[i]], 0.028, -0.045)); out.push(ribbon(half, 0.05, -0.04)); return out;
 }
 
 // a room seen from inside: three walls, the front wall with its door, and a shallow domed ceiling

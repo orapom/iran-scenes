@@ -18,7 +18,7 @@ export const meta = {
   sources: ['places/imam-ali-shrine/NOTES.md#materials', 'reference photos e05, e06, c08, c12, a02, a07, a11, n13 (SOURCES.md)'],
 };
 
-const TAN = '#ab946a', OCHRE = '#b8964a', CREAM = '#ddd3b8', GREY = '#7d8a8c', INK = '#26304e', STRIP = '#33828c', BAND = '#2c3568';
+const TAN = '#ab946a', OCHRE = '#b5a074', CREAM = '#ddd3b8', GREY = '#7d8a8c', INK = '#26304e', STRIP = '#33828c', BAND = '#2c3568';
 
 // the painted front of a bay: x from 0 to SHEET_W (bay centre at SHEET_W / 2), y from 0 to SHEET_H. Read off a02, a11, a07:
 // scrolls repeat every 0.4-0.5 m; each arch has an edge of glazed brick in two colours; `block`: the shrine's own faces
@@ -27,12 +27,12 @@ export function paintBay(px = 1024, block = false, grey = false) {
   const P = tilePainter({ W: px, H: Math.round(px * H / W), w: W, h: H, seed: block ? 57 : 41 }), { rect, fill } = P;
   fill(rect(0, 0, W, H), TAN);
   // the marble dado, slab by slab
-  for (let x = 0; x < W - 0.01; x += W / 5) { const v = 196 + Math.round(P.R() * 26); fill(rect(x + 0.006, 0, x + W / 5 - 0.006, ARC.dado - 0.03), `rgb(${v},${v - 5},${v - 16})`); }
+  dado(P, 0, W, 5);
   const storey = (o, y0, y1, ground, line, cols) => {
     const fw = W / 2 - pil - 0.03, a = (g) => archPts(cx - o.w / 2 - g, cx + o.w / 2 + g, y0, o.spring, o.apex + g * 1.1, 16);
-    arab(P, rect(cx - fw, y0, cx + fw, y1), { ground, line, cols, rep: 0.27, weight: 0.95 });
+    arab(P, rect(cx - fw, y0, cx + fw, y1), { ground, line, cols, rep: 0.46, weight: 0.8 });
     for (const r of [rect(cx - fw, y0, cx - fw + 0.12, y1), rect(cx + fw - 0.12, y0, cx + fw, y1), rect(cx - fw, y1 - 0.12, cx + fw, y1)]) band(P, r, { ground: INK, line: OCHRE, line2: '#6d7ea6', guard: 0.03, rep: 0.12, gcol: CREAM, grid: false });
-    P.outline(a(0.22), OCHRE, 0.05); brickEdge(P, a(0.12), 0.13, block ? ['#c9803a', '#35548c'] : ['#d9bd84', INK]); P.outline(a(0.04), CREAM, 0.03);
+    P.outline(a(0.22), OCHRE, 0.05); brickEdge(P, a(0.12), block ? 0.13 : 0.1, block ? ['#c9803a', '#35548c'] : ['#d8c6a0', '#8d7452']); P.outline(a(0.04), CREAM, 0.03);
     for (const s of [-1, 1]) shamsa(P, cx + s * (fw - 0.52), y1 - 0.5, 0.2, 0.24, { ground: s ? BAND : INK, line: OCHRE, edge: CREAM, rep: 0.2 });   // the roundel of each spandrel
   };
   storey(L, ARC.dado, ARC.band[0] - 0.06, grey ? '#7f8c9c' : block ? '#b5a06a' : '#d6ccb2', INK, [TILE.turq, OCHRE, TILE.green]);
@@ -41,14 +41,14 @@ export function paintBay(px = 1024, block = false, grey = false) {
   for (const x0 of [0, W - pil]) for (const [a, b] of [[ARC.dado + 0.05, ARC.band[0] - 0.12], [ARC.band[1] + 0.1, ARC.frieze[0] - 0.12]]) {
     fill(rect(x0, a - 0.05, x0 + pil, b + 0.05), OCHRE);
     const r = x0 ? rect(x0 + 0.05, a, W, b) : rect(0, a, pil - 0.05, b), n = 3, dy = (b - a) / n;
-    for (let i = 0; i < n; i++) arab(P, rect(r.x0, a + i * dy + 0.03, r.x1, a + (i + 1) * dy - 0.03), { ground: block ? STRIP : i === 1 ? GREY : '#3f5d74', line: CREAM, cols: [TILE.turqL, OCHRE, TILE.white], rep: 0.2, cx: x0 ? W : 0, weight: 0.95 });
+    for (let i = 0; i < n; i++) arab(P, rect(r.x0, a + i * dy + 0.03, r.x1, a + (i + 1) * dy - 0.03), { ground: block ? STRIP : i === 1 ? '#8b8f86' : '#66757f', line: CREAM, cols: [TILE.turqL, OCHRE, TILE.white], rep: 0.2, cx: x0 ? W : 0, weight: 0.95 });
   }
   // the strip between the storeys and the crowning band: cobalt with white two-line scrolls, no letters
   band(P, rect(0, ARC.band[0], W, ARC.band[1]), { ground: '#2c3658', guard: 0.06, rep: 0.22 });
   band(P, rect(0, ARC.frieze[0], W, ARC.frieze[1]), { ground: BAND, guard: 0.09, rep: 0.3, weight: 1.35 });
   arab(P, rect(0, ARC.frieze[1], W, H - 0.2), { ground: CREAM, line: TILE.cobalt, rep: 0.35, cy: ARC.frieze[1] });
   fill(rect(0, H - 0.2, W, H), '#a08a62');
-  age(P, [ARC.dado, ARC.band[1], ARC.frieze[0]]);
+  age(P, [ARC.band[0], ARC.frieze[0]]);
   return P;
 }
 
@@ -57,38 +57,72 @@ function age(P, ledges) {
   const { g, X, Y } = P, W = P.cv.width, H = P.cv.height, R = P.R; g.save(); g.globalCompositeOperation = 'multiply';
   for (let i = 0; i < 26; i++) { const x = R() * W, y = R() * H, r = W * (0.08 + R() * 0.2), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(190,176,150,${0.18 + R() * 0.2})`); q.addColorStop(1, 'rgba(190,176,150,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
   for (const m of ledges) { const y = Y(m), h = Y(0) - Y(0.55), q = g.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, 'rgba(120,108,92,0.55)'); q.addColorStop(1, 'rgba(120,108,92,0)'); g.fillStyle = q; g.fillRect(0, y, W, h); for (let i = 0; i < 30; i++) { const x = R() * W, l = h * (0.6 + R() * 2.4), s = g.createLinearGradient(0, y, 0, y + l); s.addColorStop(0, `rgba(128,114,94,${0.12 + R() * 0.22})`); s.addColorStop(1, 'rgba(128,114,94,0)'); g.fillStyle = s; g.fillRect(x, y, 2 + R() * 9, l); } }
-  { const y = Y(0.5), q = g.createLinearGradient(0, y, 0, Y(0)); q.addColorStop(0, 'rgba(140,128,110,0)'); q.addColorStop(1, 'rgba(140,128,110,0.6)'); g.fillStyle = q; g.fillRect(0, y, W, Y(0) - y); } g.restore(); void X;
+  { const y = Y(0.5), q = g.createLinearGradient(0, y, 0, Y(0)); q.addColorStop(0, 'rgba(140,128,110,0)'); q.addColorStop(1, 'rgba(170,160,144,0.45)'); g.fillStyle = q; g.fillRect(0, y, W, Y(0) - y); } g.restore(); void X;
 }
 // the galleries' lining: ochre ground, dark scrolls, repeating every 2 m (c08)
 export function paintNiche(px = 512) {
   const P = tilePainter({ W: px, H: px, w: 2, h: 2, seed: 77 });
-  arab(P, P.rect(0, 0, 2, 2), { ground: '#b18c42', line: '#2b2f45', cols: [CREAM, '#4d8f98', '#34508a'], rep: 0.25, weight: 1.0 });
+  arab(P, P.rect(0, 0, 2, 2), { ground: '#b18c42', line: '#2b2f45', cols: [CREAM, '#4d8f98', '#34508a'], rep: 0.44, weight: 0.85 });
   return P;
 }
 // the gallery's back wall (c08, a07): one picture round the lattice window and the small door, 3.8 x 4.2 m
 export function paintUpBack(px = 512) {
   const P = tilePainter({ W: px, H: Math.round(px * 4.2 / 3.8), w: 3.8, h: 4.2, seed: 80 }), { rect } = P, cx = 1.9;
-  arab(P, rect(0, 0, 3.8, 4.2), { ground: '#b18c42', line: '#2b2f45', cols: [CREAM, '#4d8f98', '#34508a'], rep: 0.25 });
+  arab(P, rect(0, 0, 3.8, 4.2), { ground: '#b18c42', line: '#2b2f45', cols: [CREAM, '#4d8f98', '#34508a'], rep: 0.44, weight: 0.85 });
   const A = archPts(0.85, 2.95, 0, 2.7, 3.75, 12); arab(P, rect(0.85, 0, 2.95, 3.75), { ground: '#2f3a5c', line: '#d2ab52', cols: [CREAM, '#4d8f98', '#a8686a'], rep: 0.24, pts: A }); brickEdge(P, A, 0.11, ['#d9bd84', INK]);
   for (const s of [-1, 1]) { shamsa(P, cx + s * 1.42, 1.9, 0.26, 0.5, { ground: INK, line: '#d2ab52', edge: CREAM, rep: 0.3 }); P.fill(rect(cx + s * 1.42 - 0.02, 0.3, cx + s * 1.42 + 0.02, 1.3), CREAM); }
   band(P, rect(0, 0, 3.8, 0.34), { guard: 0.05, rep: 0.24 });
   return P;
 }
-// the ground-storey iwans' lining: white plaster under a net of thin black ribs (c12, a02), repeating every 1.9 m
-export function paintPlaster(px = 512) {
-  const P = tilePainter({ W: px, H: px, w: 1.9, h: 1.9, seed: 78 }), { g, X, Y } = P;
-  P.fill(P.rect(0, 0, 1.9, 1.9), '#ddd9cd'); g.strokeStyle = '#3c4246'; g.lineWidth = Math.max(1, X(0.018));
-  for (let i = -2; i < 4; i++) for (const s of [-1, 1]) { g.beginPath(); for (let k = 0; k <= 20; k++) { const t = k / 20; g.lineTo(X(0.95 * i + s * 0.95 * t + 0.08 * Math.sin(t * 6.283)), Y(1.9 * t)); } g.stroke(); }
-  for (const [x, y] of [[0, 0.95], [1.9, 0.95], [0.95, 0], [0.95, 1.9]]) shamsa(P, x, y, 0.13, 0.2, { ground: '#3e5358', line: '#d8d2c0', edge: '#3c4246', rep: 0.16 });
-  return P;
+// white glazed brick in thin courses (c12, a02): a joint every 6.5 cm, each course a little different
+function courses(P, r, pts) {
+  const { g, X, Y } = P; g.save(); g.beginPath(); if (pts) pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); else g.rect(X(r.x0), Y(r.y1), X(r.x1) - X(r.x0), Y(r.y0) - Y(r.y1)); g.clip();
+  for (let y = r.y0, j = 0; y < r.y1; y += 0.065, j++) { const v = 214 + Math.round(P.R() * 18); g.fillStyle = `rgb(${v},${v - 5},${v - 18})`; g.fillRect(X(r.x0), Y(y + 0.065), X(r.x1) - X(r.x0), Y(0) - Y(0.065) + 1); g.fillStyle = '#a39c8c'; g.fillRect(X(r.x0), Y(y + 0.012), X(r.x1) - X(r.x0), Math.max(1, Y(0) - Y(0.012))); g.fillStyle = 'rgba(150,142,126,0.7)'; for (let x = r.x0 + (j % 2) * 0.13; x < r.x1; x += 0.26) g.fillRect(X(x), Y(y + 0.065), Math.max(1, X(0.008) - X(0)), Y(0) - Y(0.065)); }
+  g.restore();
 }
-// the ground iwan's back wall (c12): white, tall lobed medallions of dark teal between black ribs, the door's frame
-export function paintLowBack(px = 512) {
-  const P = tilePainter({ W: px, H: Math.round(px * 4.95 / 3.8), w: 3.8, h: 4.95, seed: 81 }), { g, X, Y, rect } = P, cx = 1.9;
-  P.fill(rect(0, 0, 3.8, 4.95), '#ddd9cd'); for (let x = 0; x < 3.8; x += 0.76) P.fill(rect(x + 0.006, 0, x + 0.754, ARC.dado), '#e9e6dd'); P.fill(rect(0, ARC.dado, 3.8, ARC.dado + 0.06), INK);
-  g.strokeStyle = '#3c4246'; g.lineWidth = Math.max(1, X(0.018)); for (const s of [-1, 1]) for (const k of [0.75, 1.55]) { g.beginPath(); g.moveTo(X(cx + s * k), Y(1.06)); g.lineTo(X(cx + s * k), Y(3.0)); g.quadraticCurveTo(X(cx + s * k), Y(4.0), X(cx + s * (k - 0.75)), Y(4.7)); g.stroke(); }
-  for (const s of [-1, 1]) { shamsa(P, cx + s * 1.15, 2.25, 0.24, 0.55, { ground: '#36555c', line: '#c9b98a', edge: '#3c4246', rep: 0.24, core: '#8f3f38' }); shamsa(P, cx + s * 1.15, 3.35, 0.16, 0.24, { ground: '#36555c', line: '#c9b98a', edge: '#3c4246', rep: 0.2 }); }
-  P.outline(archPts(1.18, 2.62, 0, 3.25, 3.95, 10), INK, 0.1); P.outline(archPts(1.13, 2.67, 0, 3.25, 4.0, 10), OCHRE, 0.04);
+// the drop medallion of c12: a tall pointed one between two small cartouches, joined by a stem
+function drop(P, x, y, k = 1) {
+  const o = { ground: '#3d534f', line: '#b9a878', cols: ['#b9a878', '#6f8f8c', '#d8d2c0'], edge: '#2c3a3c' };
+  P.fill(P.rect(x - 0.012 * k, y - 0.8 * k, x + 0.012 * k, y + 0.8 * k), '#3d534f'); shamsa(P, x, y, 0.23 * k, 0.38 * k, { ...o, rep: 0.2 * k, core: '#8d7d4e' });
+  for (const s of [-1, 1]) shamsa(P, x, y + s * 0.78 * k, 0.17 * k, 0.1 * k, { ...o, rep: 0.14 * k, n: 6 });
+}
+// a soft shade over part of a sheet, from one point of it to another ([x, y] in parts of the rectangle, how dark)
+function shade(P, r, [[ax, ay, a], [bx, by, b]]) {
+  const { g, X, Y } = P, x = (t) => X(r.x0 + (r.x1 - r.x0) * t), y = (t) => Y(r.y0 + (r.y1 - r.y0) * t), q = g.createLinearGradient(x(ax), y(ay), x(bx), y(by)); q.addColorStop(0, `rgba(58,50,44,${a})`); q.addColorStop(1, `rgba(58,50,44,${b})`); g.fillStyle = q; g.fillRect(x(0), y(1), x(1) - x(0), y(0) - y(1));
+}
+// the net of a vault (c12): dark ribs in lozenges, in each a smaller white lozenge in a dark line and a little medallion
+function ribNet(P, r, sx, sy, pts) {
+  const { g, X, Y } = P, dia = (cx, cy, k) => [[cx - sx / 2 * k, cy], [cx, cy + sy / 2 * k], [cx + sx / 2 * k, cy], [cx, cy - sy / 2 * k]];
+  g.save(); g.beginPath(); if (pts) pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); else g.rect(X(r.x0), Y(r.y1), X(r.x1) - X(r.x0), Y(r.y0) - Y(r.y1)); g.clip(); courses(P, r);
+  const x0 = (r.x0 + r.x1) / 2, n = Math.ceil((r.x1 - r.x0) / sx) + 1, m = Math.ceil((r.y1 - r.y0) / sy) + 1;
+  for (let i = -n; i <= n; i++) for (let j = -1; j <= m; j++) for (const h of [0, 0.5]) { const cx = x0 + (i + h) * sx, cy = r.y0 + (j + h) * sy; if (cx < r.x0 - sx || cx > r.x1 + sx) continue; P.outline(dia(cx, cy, 1), '#33403f', 0.055); P.outline(dia(cx, cy, 0.72), '#6d716a', 0.022); P.outline(dia(cx, cy, 0.52), '#a39c8c', 0.016); shamsa(P, cx, cy, sx * 0.12, sy * 0.12, { ground: '#3d534f', line: '#b9a878', cols: ['#b9a878', '#6f8f8c', CREAM], edge: '#33403f', rep: 0.14, n: 6 }); }
+  g.restore();
+}
+// the marble at an iwan's foot: white slabs, a thin grey vein or two, a moulded upper edge
+function dado(P, x0, x1, n) {
+  const { g, X, Y } = P; for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + 1) / n, v = 222 + Math.round(P.R() * 14); P.fill(P.rect(a, 0, b, ARC.dado), '#a9a59b'); P.fill(P.rect(a + 0.006, 0, b - 0.006, ARC.dado), `rgb(${v},${v - 3},${v - 9})`);
+    g.save(); g.beginPath(); g.rect(X(a), Y(ARC.dado), X(b) - X(a), Y(0) - Y(ARC.dado)); g.clip(); for (let k = 0; k < 3; k++) { let x = a + P.R() * (b - a), y = 0; const d = P.R() - 0.5; g.strokeStyle = `rgba(120,118,116,${0.06 + P.R() * 0.12})`; g.lineWidth = Math.max(1, X(0.006 + P.R() * 0.012) - X(0)); g.beginPath(); g.moveTo(X(x), Y(y)); while (y < ARC.dado) { y += 0.07; x += d * 0.09 + (P.R() - 0.5) * 0.06; g.lineTo(X(x), Y(y)); } g.stroke(); } g.restore(); }
+  P.fill(P.rect(x0, ARC.dado - 0.05, x1, ARC.dado - 0.035), '#a9a59b');
+}
+// the ground-storey iwans' lining (c12, a02), one sheet of LOW_W x LOW_H metres: at its left a side wall (2.3 m deep, 3.3 m
+// high: marble, yellow courses, white glazed brick in a dark pointed frame with the drop medallion), then the vault laid flat
+export const LOW_W = 7.6, LOW_H = 3.36, LOW_V = 2.44, LOW_ARC = 5.1;
+export function paintPlaster(px = 2048) {
+  const P = tilePainter({ W: px, H: Math.round(px * LOW_H / LOW_W), w: LOW_W, h: LOW_H, seed: 78 }), { rect } = P;
+  courses(P, rect(0, 0, 2.4, LOW_H)); dado(P, 0, 2.36, 3); P.fill(rect(0, ARC.dado, 2.36, ARC.dado + 0.14), '#c2ab78');
+  { const a = archPts(0.16, 2.14, ARC.dado + 0.14, 2.45, 3.22, 12); P.outline(a, '#33403f', 0.06); drop(P, 1.15, 2.12, 1.05); }
+  ribNet(P, rect(LOW_V, 0, LOW_W, LOW_H), LOW_ARC / 6, LOW_H / 2);
+  shade(P, rect(0, 0, 2.42, LOW_H), [[0.35, 0, 0], [1, 0, 0.42]]); shade(P, rect(LOW_V, 0, LOW_W, LOW_H), [[0, 0.1, 0], [0, 1, 0.45]]); return P;   // the daylight fades toward the back
+}
+// the ground iwan's back wall (c12): white courses, the vault's net above, three dark pointed frames, the drop medallions
+export function paintLowBack(px = 1024) {
+  const P = tilePainter({ W: px, H: Math.round(px * 4.95 / 3.8), w: 3.8, h: 4.95, seed: 81 }), { rect } = P, cx = 1.9, D = ARC.dado;
+  ribNet(P, rect(0, 2.6, 3.8, 4.95), 0.76, 0.94);
+  for (const s of [-1, 1]) { const a = archPts(cx + s * 1.45 - 0.5, cx + s * 1.45 + 0.5, D, 2.75, 3.6, 10); courses(P, rect(cx + s * 1.45 - 0.5, D, cx + s * 1.45 + 0.5, 3.65), a); P.outline(a, '#33403f', 0.07); drop(P, cx + s * 1.4, 2.2, 0.88); }
+  { const a = archPts(cx - 0.95, cx + 0.95, D, 3.25, 4.42, 12); courses(P, rect(cx - 0.95, D, cx + 0.95, 4.45), a); P.outline(a, '#33403f', 0.07); }
+  P.fill(rect(0, D, 3.8, D + 0.14), '#c2ab78'); dado(P, 0, 3.8, 6);
+  P.outline(archPts(1.2, 2.6, 2.36, 3.25, 3.9, 10), '#2f6f74', 0.07);
+  shade(P, rect(0, 0, 3.8, 4.95), [[0, 0.35, 0], [0, 1, 0.4]]); for (const e of [[[0.24, 0, 0], [0, 0, 0.36]], [[0.76, 0, 0], [1, 0, 0.36]]]) shade(P, rect(0, 0, 3.8, 4.95), e);
   return P;
 }
 // a blind arched panel of the shrine's faces (a11, a07, a02): a girih border, yellow scrolls under a pointed arch with a
@@ -151,7 +185,7 @@ const CACHE = new WeakMap();
 export function sharedFor(ctx) {
   let c = CACHE.get(ctx); if (c) return c;
   const phone = Math.min(innerWidth, innerHeight) < 600, memo = (f) => { let v; return () => (v ||= f()); };
-  c = { fatimah: memo(() => paintBay(phone ? 512 : 768, true, true)), bay: memo(() => paintBay(phone ? 768 : 1536)), block: memo(() => paintBay(phone ? 768 : 1536, true)), niche: memo(() => paintNiche(phone ? 256 : 512)), plaster: memo(() => paintPlaster(phone ? 256 : 512)), panel: memo(() => paintPanel(phone ? 512 : 1024)), panelLow: memo(() => paintPanel(phone ? 512 : 1024, true)), upBack: memo(() => paintUpBack(phone ? 512 : 1024)), outer: memo(() => paintOuter(phone ? 256 : 512)), portal: memo(() => paintPortal(phone ? 512 : 1024)), passage: memo(() => paintPassage(phone ? 512 : 1024)), lowBack: memo(() => paintLowBack(phone ? 512 : 1024)) };
+  c = { fatimah: memo(() => paintBay(phone ? 512 : 768, true, true)), bay: memo(() => paintBay(phone ? 768 : 1536)), block: memo(() => paintBay(phone ? 768 : 1536, true)), niche: memo(() => paintNiche(phone ? 256 : 512)), plaster: memo(() => paintPlaster(phone ? 1024 : 2048)), panel: memo(() => paintPanel(phone ? 512 : 1024)), panelLow: memo(() => paintPanel(phone ? 512 : 1024, true)), upBack: memo(() => paintUpBack(phone ? 512 : 1024)), outer: memo(() => paintOuter(phone ? 256 : 512)), portal: memo(() => paintPortal(phone ? 512 : 1024)), passage: memo(() => paintPassage(phone ? 512 : 1024)), lowBack: memo(() => paintLowBack(phone ? 512 : 1024)) };
   CACHE.set(ctx, c);
   return c;
 }

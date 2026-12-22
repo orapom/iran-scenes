@@ -40,17 +40,25 @@ export function build(ctx) {
   }
   // the four corners of the building, between the last bays of two sides (rooms on p01, closed here)
   const K = COURT, Q = ARC_D; for (const [x0, z0] of [[K.x0 - Q, K.z0 - Q], [K.x1, K.z0 - Q], [K.x0 - Q, K.z1], [K.x1, K.z1]]) { acc.outer.push(((b) => { const uv = b.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 5.25, uv.getY(i) / WALL_H); return b; })(boxGeometry(x0, x0 + Q, 0, WALL_H - 0.3, z0, z0 + Q))); acc.roof.push(boxGeometry(x0, x0 + Q, WALL_H - 0.3, WALL_H, z0, z0 + Q)); }
+  // by night each bay is lit by its own lamps: the strip round the lower arch (whitest near it, dark at the foot), the lamp hung in
+  // the gallery (a warm pool under the vault, the corners dark), in place of an even glow (n13)
+  const lampLit = (src, tint, y, up, down, floor, k) => { const m = src.clone(); m.emissive = new Color(tint); m.userData.glow = src.userData.glow; const lib = src.onBeforeCompile;
+    m.onBeforeCompile = function (sh, r) { lib.call(this, sh, r); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLy;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvLy = (modelMatrix * vec4(transformed, 1.0)).y;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vLy;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float q = vLy - ${y.toFixed(2)}; q /= q > 0.0 ? ${up.toFixed(2)} : ${down.toFixed(2)}; totalEmissiveRadiance *= ${floor.toFixed(2)} + ${k.toFixed(2)} * exp(-q * q); }`); };
+    m.customProgramCacheKey = () => 'arcade-lamp-' + [y, up, down, floor, k]; lit.push(m); return m; };
+  const lit = [], low = lampLit(M.low, '#fff0d6', 4.1, 1.2, 1.5, 0.2, 1.25), lowBack = lampLit(M.lowBack, '#fff0d6', 3.7, 1.3, 1.5, 0.16, 0.95), upBack = lampLit(M.upBack, '#ffd596', 8.9, 1.0, 1.7, 0.14, 1.35), niche = lampLit(M.niche, '#ffd596', 9.4, 1.4, 1.5, 0.12, 1.5);
+  const honey = M.wood.clone(); honey.color.setRGB(1.9, 1.95, 1.2);   // the closed bays' screens: bright varnished timber (a02, n13)
   const led = new MeshBasicMaterial({ color: new Color('#cfd8c8'), toneMapped: false });
-  const meshes = meshesOf(acc, { front: M.bay, niche: M.niche, low: M.low, panelLow: M.panelLow, upBack: M.upBack, lowBack: M.lowBack, plaster: M.plaster, room: I.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, outer: M.outer, passage: M.passage, stoneIn: I.white, led, dark: M.darkStone, rail: M.stone, deck: M.stone, rug: I.rug }, { name: 'arcade', shadow: ['front', 'roof', 'niche', 'low', 'upBack', 'lowBack', 'plaster', 'outer', 'deck'] });
+  const meshes = meshesOf(acc, { front: M.bay, niche, low, screen: honey, panelLow: M.panelLow, upBack, lowBack, plaster: M.plaster, room: I.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, outer: M.outer, passage: M.passage, stoneIn: I.white, led, dark: M.darkStone, rail: M.stone, deck: M.stone, rug: I.rug }, { name: 'arcade', shadow: ['front', 'roof', 'niche', 'low', 'upBack', 'lowBack', 'plaster', 'outer', 'deck'] });
   root.add(...Object.values(meshes));
   // the galleries' railings: turned wooden balusters (c08)
-  { const at = [], n = 15; for (const b of allBays()) { const m = bayMatrix(sideFrame(b.side), b.run), lw = Math.min(ARC.low.w, b.w - 0.9); for (let i = 0; i < n; i++) at.push(new Matrix4().makeTranslation((i / (n - 1) - 0.5) * (lw - 0.16), ARC.band[1] + 0.45, -0.17).premultiply(m)); }
-    const bal = new InstancedMesh(new LatheGeometry([[0.035, 0], [0.018, 0.08], [0.034, 0.2], [0.018, 0.33], [0.03, 0.42], [0.03, 0.5]].map(([r, y]) => new Vector2(r, y)), 5), M.wood, at.length); at.forEach((x, i) => bal.setMatrixAt(i, x)); bal.userData.noCollide = true; bal.name = 'balusters'; root.add(bal); }
+  { const at = [], n = 15; for (const b of allBays()) { const m = bayMatrix(sideFrame(b.side), b.run), lw = Math.min(ARC.low.w, b.w - 0.9); for (let i = 0; i < n; i++) at.push(new Matrix4().makeTranslation((i / (n - 1) - 0.5) * (lw - 0.16), ARC.band[1] + 0.15, -0.17).premultiply(m)); }
+    const bal = new InstancedMesh(new LatheGeometry([[0.035, 0], [0.018, 0.08], [0.034, 0.2], [0.018, 0.33], [0.03, 0.42], [0.03, 0.5]].map(([r, y]) => new Vector2(r, y * 1.6)), 5), M.wood, at.length); at.forEach((x, i) => bal.setMatrixAt(i, x)); bal.userData.noCollide = true; bal.name = 'balusters'; root.add(bal); }
   root.userData.floors = [meshes.floor];
   // night: the iwans lit warm from inside, the rooms' lamps on, the white light strips round the arches (n13, a08)
-  const warm = new Color('#ffeccb'), day = new Color('#c8c4b6');
+  const warm = new Color('#ffeccb'), day = new Color('#a8a292');
   root.userData.applyColors = () => {
-    const lamp = U.uLamp.value; lampUp(lamp);
+    const lamp = U.uLamp.value; lampUp(lamp); for (const m of lit) m.emissiveIntensity = m.userData.glow * lamp;
     led.color.copy(day).lerp(warm, lamp).multiplyScalar(MathUtils.lerp(0.85, 1.7, lamp));
   };
   return root;

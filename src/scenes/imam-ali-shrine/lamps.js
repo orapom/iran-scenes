@@ -2,11 +2,11 @@
 // over each pier, white with a green one here and there, that wash down the tile by night; two lamp heads on the roof
 // corners. The gold carries its own wash (goldMaterial), the iwans theirs (arcades.js), the umbrellas' masts their own.
 // The green washes are soft patches of light laid on the wall below their lamps.
-import { Vector3, Group, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, Color, Mesh, PlaneGeometry, AdditiveBlending, DoubleSide, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute } from 'three';
+import { Vector3, Group, BoxGeometry, InstancedMesh, Object3D, MeshBasicMaterial, MeshStandardMaterial, Color, Mesh, PlaneGeometry, AdditiveBlending, DoubleSide, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { WALL_H, DOME, MINARET, sideFrame } from './plan.js';
 import { allBays } from './arcades.js';
-import { bayMatrix } from './arcade.js';
+import { bayMatrix, boxGeometry } from './arcade.js';
 import { shared } from './context.js';
 
 export const meta = {
@@ -29,6 +29,9 @@ export function build(ctx) {
     pools.push(new PlaneGeometry(8.5, 7).rotateX(-Math.PI / 2).translate(0, 0.07, 3.2).applyMatrix4(m));
     if (i % 4 === 0) for (const k of [-0.9, 0.9]) { v.set(k, WALL_H + 0.7, -0.6).applyMatrix4(m); halo(v.x, v.y, v.z, '#ffb452', 0.6); } else { v.set(0, WALL_H + 0.15, 0.5).applyMatrix4(m); halo(v.x, v.y, v.z, green ? '#2cff7c' : '#fff0d0', 0.4); }
   });
+  // the steel shelves that carry the floodlights, three to a shelf, on two brackets let into the wall
+  { const L = []; for (const b of allBays()) { const m = bayMatrix(sideFrame(b.side), b.run - b.w / 2); for (const q of [boxGeometry(-0.54, 0.54, WALL_H - 0.04, WALL_H + 0.012, 0, 0.43), ...[-1, 1].map((s) => boxGeometry(s * 0.36 - 0.025, s * 0.36 + 0.025, WALL_H - 0.26, WALL_H - 0.04, 0, 0.36))]) L.push(q.applyMatrix4(m)); }
+    const q = new Mesh(mergeGeometries(L), new MeshStandardMaterial({ color: '#6b6a64', roughness: 0.6, metalness: 0.4 })); q.name = 'lamp-shelves'; q.userData.noCollide = true; g.add(q); }
   const box = new BoxGeometry(0.28, 0.16, 0.2), wm = new MeshBasicMaterial({ color: '#444', toneMapped: false }), gm = wm.clone();
   for (const [list, mat] of [[W, wm], [G, gm]]) { const m = new InstancedMesh(box, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.noCollide = true; g.add(m); }
   const glow = new MeshBasicMaterial({ map: S.glow, color: '#1fdc6a', transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending });
