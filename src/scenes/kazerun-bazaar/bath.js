@@ -4,6 +4,7 @@
 import { Group } from 'three';
 import { Bufs, hex } from './geo.js';
 import { mats } from './mats.js';
+import { room } from './soft.js';
 import { arcade, flat } from './arcade.js';
 import { shoe } from './goods/kit.js';
 export const meta = {
@@ -18,11 +19,11 @@ const COLD = { sky: 0.34, lamp: 1.12 }, HOT = { sky: 0.24, lamp: 1.02 }, LIME = 
 // one bay of the roof from below: a shallow dome on four corners, a glass eye at its crown; big: a high dome on a ring, seven eyes
 function bay(B, x, z, big, o) {
   const r0 = big ? 1.5 : 0.17, side = (u) => { const t = (u * 4) % 4, k = Math.floor(t), q = (t - k) * 2 - 1; return [[1, q], [-q, 1], [-1, -q], [q, -1]][k]; };
-  B.of('old').sheet(32, 6, (u, v) => { const [a, b] = side(u), ex = a * HX, ez = b * HZ, l = Math.hypot(ex, ez), r = l + (r0 - l) * v, px = ex / l * r, pz = ez / l * r; return { p: [x + px, sail(r), z + pz], uv: [px, pz], ...o }; }, { col: LIME });
+  B.of('lime').sheet(32, 6, (u, v) => { const [a, b] = side(u), ex = a * HX, ez = b * HZ, l = Math.hypot(ex, ez), r = l + (r0 - l) * v, px = ex / l * r, pz = ez / l * r; return { p: [x + px, sail(r), z + pz], uv: [px, pz], ...o }; }, { col: LIME });
   const y = sail(r0), eye = (cx, cy, cz, q) => B.of('eye').sheet(10, 1, (u, v) => { const a = u * 6.2832; return { p: [cx + Math.cos(a) * q * (1 - v), cy, cz + Math.sin(a) * q * (1 - v)], uv: [0, 0], sky: 1, lamp: 0 }; }, { col: [1, 1, 1] });
   if (!big) { eye(x, y + 0.01, z, 0.18); return; }
   const prof = [[1.5, 0], [1.56, 0.06], [1.5, 0.12], [1.46, 0.5], [1.3, 0.95], [1.0, 1.4], [0.6, 1.72], [0.2, 1.88]], n = prof.length - 1;
-  B.of('old').sheet(32, n, (u, v) => { const [r, h] = prof[Math.round(v * n)], a = u * 6.2832; return { p: [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], uv: [u * 9, h], ...o }; }, { col: LIME });
+  B.of('lime').sheet(32, n, (u, v) => { const [r, h] = prof[Math.round(v * n)], a = u * 6.2832; return { p: [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], uv: [u * 9, h], ...o }; }, { col: LIME });
   eye(x, y + 1.885, z, 0.2); for (let i = 0; i < 6; i++) { const a = i * 1.0472; eye(x + Math.cos(a) * 0.72, y + 1.6, z + Math.sin(a) * 0.72, 0.09); }
 }
 function column(B, x, z, O) { const o = { ...O, col: [0.8, 0.74, 0.64] }; B.of('white').box(x, FL, z, 0.52, 0.22, 0.52, o); B.of('white').lathe(x, FL + 0.22, z, [[0.2, 0], [0.19, 0.8], [0.175, 1.6], [0.25, 1.78], [0.27, 1.84]], 14, o); B.of('white').box(x, SPRING - 0.11, z, 0.58, 0.13, 0.58, o); }
@@ -30,7 +31,7 @@ const water = (B, x, z, w, d, y, o) => flat(B, 'metal', x - w / 2, z - d / 2, x 
 function lamp(B, x, y, z, top) { B.of('wood').bar([x, y + 0.12, z], [x, top, z], 0.012, { col: [0.1, 0.09, 0.08], sky: 0.3, lamp: 1 }); B.of('glow').lathe(x, y, z, [[0.004, 0], [0.05, 0.03], [0.06, 0.1], [0.03, 0.16]], 10, { col: [1, 1, 1] }); }
 
 export function bath(B) {
-  const W = { inSky: COLD.sky, inLamp: COLD.lamp }, IN = { ...COLD, inSky: COLD.sky, inLamp: COLD.lamp }, WARM = { ...HOT, inSky: COLD.sky, inLamp: COLD.lamp }, H = 3.3, door = (u) => [u, 0.8, 2.05, 0.5];
+  const W = { inMat: 'lime', inSky: COLD.sky, inLamp: COLD.lamp }, IN = { mat: 'lime', ...COLD, inSky: COLD.sky, inLamp: COLD.lamp }, WARM = { mat: 'lime', ...HOT, inSky: COLD.sky, inLamp: COLD.lamp }, H = 3.3, door = (u) => [u, 0.8, 2.05, 0.5];
   // outside: four closed walls and one door
   arcade(B, [-11, 8], [11, 8], 3.6, 0.8, [[5.54, 0.84, 2.05, 0.75]], W); arcade(B, [11, 8], [11, -8], 3.6, 0.8, [], W); arcade(B, [11, -8], [-11, -8], 3.6, 0.8, [], W); arcade(B, [-11, -8], [-11, 8], 3.6, 0.8, [], W);
   // inside: the wall along the front rooms, the wall between the halls, the ends of the passage
@@ -45,6 +46,7 @@ export function bath(B) {
   B.of('wood').box(-4.66, FL, 6.5, 0.06, 2.6, 1.3, { col: [0.5, 0.4, 0.3], ...COLD });
   for (const x of [-7.28, -3.64]) for (const z of [-4, 0]) column(B, x, z, COLD); for (const x of [3.64, 7.28]) for (const z of [-4, 0]) column(B, x, z, HOT);
   // the cold hall: benches with mats, bundles of clothes, shoes below, loincloths on a line, a pool under the big dome
+  room(B, -10.2, 0, -7.2, 3.7, FL + 0.01, 0, 0.8); room(B, 0.9, 10.2, -7.2, 3.7, FL + 0.01, 0, 0.8); room(B, -10.2, 10.2, 4.3, 7.2, FL + 0.01, 0, 0.6);
   const bench = (x0, z0, x1, z1, h, o, mat) => { B.of('white').box((x0 + x1) / 2, FL, (z0 + z1) / 2, x1 - x0, h, z1 - z0, { col: BUFF, ...o }); if (mat) flat(B, 'mat', x0 + 0.08, z0 + 0.08, x1 - 0.08, z1 - 0.08, FL + h + 0.012, o); };
   bench(-10.2, -7.2, -8.9, 2.2, 0.42, COLD, true); bench(-8.9, -7.2, -1.6, -5.9, 0.42, COLD, true); bench(-1.6, -7.2, -0.3, 2.2, 0.42, COLD, true);
   const DYE = ['#7a2420', '#27406b', '#8d6a3a', '#3c4a2c', '#5b3a52', '#b9ab8d'].map(hex), set = [[-9.75, -5.2], [-9.75, -3.1], [-9.75, -0.4], [-9.75, 1.3], [-7.2, -6.8], [-4.4, -6.8], [-0.75, -4.3], [-0.75, -1.2], [-0.75, 0.9]];

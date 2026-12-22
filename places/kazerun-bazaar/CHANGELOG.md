@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: tenth pass, after the first part-by-part scores
+- **Changed:** the felt workshop as `ava-4` and `koj-4` show it (round and square felts with toothed edges, rugs laid out in dyed wool on a striped sheet); spun metal with its own reflections, by day and under lamps;
+  bolts of cloth with one pattern each and a rolled end; goods on shelves no longer in ruled rows; plaster with fewer, larger losses and few cracks; the old vaults dark in their depth, as in `koj-3`;
+  rubble limestone in rough courses, beaten earth without flecks, smooth lime plaster in the 1920s bath and mosque; bedding rolls and a hollow trough in the caravanserai; the gap under the mosque's ceiling closed.
+- **Reviewed by:** an independent Opus 5.6 review of the ninth pass, scored part by part (`reviews/2026-12-23-opus-scores.md`, `SCORES.csv`; whole: today 5 / 5.5, 1920s 5 / 4.5); this pass checked by the builder. Codex: unavailable.
+- **Frame time:** GPU best / median: opening view 4.3 / 8.7 ms, felt workshop 4.4 / 6.5, 1920s square 3.9 / 4.5, bath 3.3 / 4.3.
+- **Left:** muqarnas in deep clusters, the monument's ribbon and flame, awnings and stalls before the bazaar, more goods in the lanes, people (shared library), night lighting of the mosque.
+
 ## 2026-12-23: ninth pass, the seminary's hall, a tiled mihrab
 - **Added:** the hall under the seminary's dome, open from the court and on the map (inside inferred, NOTES.md); a mihrab of painted tile in the Shohada mosque's prayer hall (scrolls, no lettering, inferred);
   soft shade in the corners and under the columns of both; garments cut finer.

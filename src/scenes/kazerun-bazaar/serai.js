@@ -37,7 +37,7 @@ function rooms(B, W, C, D, H) {
   L.forEach(([P, yaw], n) => {
     const at = (a, b) => { const p = P(a, b); return [p[0], p[1]]; }, kind = [0, 1, 0, 2, 1, 3][n % 6], [cx, cz] = at(0, 2.7), size = yaw ? [2.2, 2.9] : [2.9, 2.2];
     if (kind === 0) {   // travellers: a mat, bedding rolled along the back wall, saddlebags, a hearth with its kettle
-      flat(B, 'mat', cx - size[0] / 2, cz - size[1] / 2, cx + size[0] / 2, cz + size[1] / 2, 0.03, IN); for (const a of [-0.8, 0.25]) { const p = at(a, 3.35); bag(B, p[0], 0.03, p[1], 0.85, 0.3, 0.36, yaw, DYE[(n + (a > 0 ? 1 : 0)) % 5], DYE[(n + 2) % 5]); }
+      flat(B, 'mat', cx - size[0] / 2, cz - size[1] / 2, cx + size[0] / 2, cz + size[1] / 2, 0.03, IN); for (const a of [-0.8, 0.25]) { const p = at(a, 3.35); roll(B, p[0], 0.03, p[1], 0.92, 0.16, yaw, DYE[(n + (a > 0 ? 1 : 0)) % 5], DYE[(n + 2) % 5]); }
       const h = at(0.95, 1.1); B.of('stone').lathe(h[0], 0, h[1], [[0.26, 0], [0.26, 0.12], [0.18, 0.12], [0.16, 0.05], [0.004, 0.05]], 10, { col: [0.5, 0.46, 0.42], ...IN }); teapot(B, h[0], 0.12, h[1], IN, [0.1, 0.09, 0.085]);
     } else if (kind === 1) {   // a store: sacks open and tied
       for (let i = 0; i < 5; i++) { const p = at(-1.1 + (i % 3) * 0.62, 3.2 - (i > 2 ? 0.7 : 0)); sack(B, p[0], 0, p[1], 0.95 + r() * 0.2, JUTE, GRAINS[i % 3]); }
@@ -49,7 +49,18 @@ function rooms(B, W, C, D, H) {
   // the gate's two leaves, open; the frame, rope and pail over the well; a trough by it
   for (const e of [-1, 1]) { B.of('wood').box(e * 1.36, 0.02, 11.3, 0.08, 3.1, 1.45, { col: [0.5, 0.38, 0.27], sky: 0.4, lamp: 0.6 }); for (let i = 0; i < 4; i++) B.of('metal').box(e * 1.31, 0.4 + i * 0.75, 11.3, 0.03, 0.06, 1.4, { col: [0.2, 0.18, 0.16], sky: 0.4, lamp: 0.5 }); }
   const o = { col: [0.55, 0.42, 0.3], sky: 0.9, lamp: 0.25 }; for (const e of [-1, 1]) B.of('wood').bar([e * 0.98, 0.6, -2], [e * 0.98, 2.1, -2], 0.11, o); B.of('wood').bar([-1.25, 2.05, -2], [1.25, 2.05, -2], 0.13, o); B.of('cloth').bar([0.1, 2, -2], [0.1, 0.95, -2], 0.02, { ...o, col: JUTE }); B.of('cloth').lathe(0.1, 0.68, -2, [[0.09, 0], [0.13, 0.26], [0.11, 0.24], [0.004, 0.1]], 10, { ...o, col: [0.22, 0.13, 0.08] });
-  B.of('stone').box(3.1, 0, -2, 0.65, 0.5, 2.2, { col: [0.95, 0.91, 0.84], sky: 0.9, lamp: 0.25 });
+  trough(B, 3.1, -2, 0.75, 2.2, { col: [0.95, 0.91, 0.84], sky: 0.9, lamp: 0.25 });
+}
+// a hollow trough of rough stone with water in it
+function trough(B, x, z, w, d, o) {
+  const t = 0.13, h = 0.52, s = B.of('stone'); for (const e of [-1, 1]) { s.box(x + e * (w - t) / 2, 0, z, t, h, d, o); s.box(x, 0, z + e * (d - t) / 2, w - 2 * t, h, t, o); }
+  B.of('paint').quad([x - w / 2 + t, 0.36, z + d / 2 - t], [x + w / 2 - t, 0.36, z + d / 2 - t], [x + w / 2 - t, 0.36, z - d / 2 + t], [x - w / 2 + t, 0.36, z - d / 2 + t], { ...o, col: [0.05, 0.075, 0.07] });
+}
+// bedding rolled up and tied twice: l long, r its radius; the layers show at the ends
+function roll(B, x, y, z, l, r, yaw, col, tie) {
+  const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, h, d) => [x + a * c + d * s, y + r + h, z - a * s + d * c], b = B.of('cloth');
+  b.sheet(14, 18, (u, v) => { const t = v * 6.2832, e = Math.abs(u * 2 - 1), q = Math.min(Math.abs(e - 0.5) / 0.07, 1), k = r * (0.86 + 0.14 * q) * (1 + 0.04 * Math.sin(t * 3 + u * 9)) * (e > 0.98 ? 0.93 : 1); return { p: P((u - 0.5) * l, Math.max(-r * 0.9, Math.cos(t) * k), Math.sin(t) * k * 1.12), uv: [u * l, v * r * 6], ...IN, col: q < 0.35 ? tie : col }; }, { col, flip: true });
+  for (const e of [-1, 1]) for (let i = 0; i < 5; i++) { const R0 = r * (0.95 - i * 0.19), R1 = R0 - r * 0.19; b.sheet(16, 1, (u, v) => { const t = e * u * 6.2832, k = v ? R1 : R0; return { p: P(e * (l / 2 - 0.01 * (i % 2)), Math.max(-r * 0.9, Math.cos(t) * k), Math.sin(t) * k * 1.12), uv: [u, v], ...IN, col: (i % 2 ? col : tie).map((q) => q * (i % 2 ? 0.6 : 0.9)) }; }, { flip: true }); }
 }
 export function serai(B) {   // 36 x 34: rooms behind pointed arches round a court with a well; before it the coffee-shop's porch
   const W = 18, D = 13, C = 11.5, H = 4.6; const row = (L, n, h = 1.35) => Array.from({ length: n }, (_, i) => [(i + 0.5) * L / n, h, 2, 1.3]);

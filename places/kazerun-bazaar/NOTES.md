@@ -48,6 +48,8 @@ piers and stood before the doors (`ava-1`). Which shop has a cooler, a sign or a
 ## Trades
 Today: grocers and spice sellers, clothes, shoes, cloth, gold, pots and burners at the coppersmiths' square; one felt workshop is left; the
 smiths' row and the felt makers' lane are silent (local news 2016; photos). Shopkeepers hung a cloth over the shop front at the noon call.
+The felt workshop (`ava-4`, `koj-4`): round felts of about 0.8-1 m with dark or pale toothed edges and rosettes in red, orange and brown cover the walls; on the floor a
+striped plastic sheet with rugs laid out in dyed wool, heaps of wool, a blue cooler on a crate, two men seated at the back. For the 1920s the same trade is inferred, with a reed mat in place of the sheet.
 
 ## What the writers saw
 Titles and authors: SOURCES.md.

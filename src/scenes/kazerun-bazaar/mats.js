@@ -6,6 +6,7 @@ import { rng, noise2, fbm } from '../../tex.js';
 import { envOf } from './env.js';
 import { sheet as packSheet } from './packs.js';
 import { sheet as printSheet } from './fabrics.js';
+import { sheet as feltSheet } from './felts.js';
 
 export const meta = {
   id: 'kazerun-bazaar/materials', name: { fa: 'مصالح بازار', en: 'Materials of the bazaar' }, kind: 'material', place: 'kazerun-bazaar', made: 'code',
@@ -62,11 +63,16 @@ function* textures() {   // a yield after each sheet, so that the page goes on m
   yield; T.sheet = draw((u, v) => { const h = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 13), a = f(n8, u, v, 8, 5), s = f(n64, u, v * 0.12, 64, 3); let c = mix3([176, 180, 172], [196, 190, 170], a); c = mix3(c, [128, 98, 74], 0.75 * smooth(0.56, 0.74, a * 0.55 + s * 0.45)); const k = 0.82 + 0.18 * h; return [c[0] * k, c[1] * k, c[2] * k, h]; }, 1, 3);
   yield; T.wood = draw((u, v) => { const b = Math.floor(u * 6), e = u * 6 - b, id = n256(b * 3 + 1, 7), g = at(F64, u, v * 0.06), k = (0.72 + 0.4 * g) * (0.85 + 0.3 * id); if (e < 0.03) return [38, 28, 20, 0]; return [150 * k, 112 * k, 76 * k, 0.5 + g * 0.3]; }, 1.2, 1.8);
   yield; T.mat = draw((u, v) => { const N = 48, a = Math.floor(u * N), b = Math.floor(v * N), w = (a + Math.floor(b / 2)) % 4 < 2, e = w ? v * N - b : u * N - a, id = n256(a % 64, b % 64), hole = f(n16, u, v, 16, 3) > 0.7; const k = (0.7 + 0.5 * Math.sin(e * Math.PI)) * (0.7 + 0.4 * id); return [158 * k, 134 * k, 92 * k, e, hole ? 0 : 255]; }, 1.6, 1.5);
-  yield; T.stone = draw((() => {   // unhewn stone in mortar
-    const r = rng(31), C = []; for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) C.push([(i + 0.5 + (j % 2) * 0.5 + (r() - 0.5) * 0.5) / 6, (j + 0.5 + (r() - 0.5) * 0.4) / 8, r()]);
-    return (u, v) => { let d1 = 9, d2 = 9, id = 0; for (const c of C) { let du = Math.abs(u - c[0]); du = Math.min(du, Math.abs(1 - du)); let dv = Math.abs(v - c[1]); dv = Math.min(dv, 1 - dv); const d = Math.hypot(du * 6, dv * 8); if (d < d1) { d2 = d1; d1 = d; id = c[2]; } else if (d < d2) d2 = d; } const e = smooth(0.04, 0.2, d2 - d1), g = f(n64, u, v, 64, 3), c = mix3([176, 160, 132], mix3([164, 150, 128], [138, 122, 100], id), e), k = 0.8 + 0.35 * g; return [c[0] * k, c[1] * k, c[2] * k, e * 0.7 + g * 0.3]; };
-  })(), 2, 5);
-  yield; T.earth = draw((u, v) => { const a = f(n8, u, v, 8, 6), g = n256(u * 256, v * 256), p = f(n64, u, v, 64, 2); let c = mix3([186, 164, 130], [154, 132, 102], a); if (p > 0.72) c = mix3(c, [120, 108, 90], 0.6); const k = 0.94 + 0.1 * g; return [c[0] * k, c[1] * k, c[2] * k, a * 0.6 + p * 0.5]; }, 5, 3);
+  yield; T.stone = draw((() => {   // roughly squared limestone in uneven courses, small stones wedged between, mortar smeared over the joints
+    const r = rng(31), ROWS = []; let y = 0; while (y < 0.95) { let h = 0.055 + r() * 0.055; if (y + h > 0.94) h = 1 - y; const X = [], x0 = r(); let x = 0; while (x < 0.999) { let l = r() < 0.2 ? 0.025 + r() * 0.03 : 0.07 + r() * 0.12; if (x + l > 0.95) l = 1 - x; X.push([x, l, r(), 0.1 + r() * 0.25, (r() - 0.5) * 0.016]); x += l; } ROWS.push([y, h, x0, X]); y += h; }
+    return (u, v) => {
+      const a = f(n8, u, v), b = at(F16, u + 0.37, v), g = f(n64, u, v, 64, 3), q = n256(u * 256, v * 256), V = ((v + (b - 0.5) * 0.045) % 1 + 1) % 1, U0 = u + (at(F16, u, v + 0.41) - 0.5) * 0.05;
+      const R = ROWS.find((k) => V < k[0] + k[1]) || ROWS[ROWS.length - 1], U = ((U0 + R[2]) % 1 + 1) % 1, k = R[3].find((c) => U < c[0] + c[1]) || R[3][R[3].length - 1], du = Math.min(U - k[0], k[0] + k[1] - U), dv = Math.min(V - R[0], R[0] + R[1] - V) + k[4] * (U - k[0] - k[1] / 2) / k[1];
+      const c0 = 0.022, d = du < c0 && dv < c0 ? c0 - Math.hypot(c0 - du, c0 - dv) : Math.min(du, dv), e = smooth(0.002 + 0.006 * a, 0.011 + 0.008 * b, d), stone = mix3(mix3([188, 176, 152], [150, 138, 118], k[2]), [170, 146, 112], k[3] * a), m = 0.78 + 0.3 * g + 0.1 * (q - 0.5);
+      const c = mix3([174, 160, 134], stone, e * (0.75 + 0.25 * smooth(0.35, 0.6, b))), dark = 1 - 0.32 * Math.exp(-(((d - 0.006) / 0.004) ** 2)) * smooth(0.3, 0.6, a); return [c[0] * m * dark, c[1] * m * dark, c[2] * m * dark, e * (0.55 + 0.25 * k[2]) + g * 0.35]; };
+  })(), 2.8, 5);
+  const id2 = (u, v) => n256(u * 512 + 11, v * 512 + 5);
+  yield; T.earth = draw((u, v) => { const a = f(n8, u, v, 8, 6), g = n256(u * 256, v * 256), p = f(n64, u, v, 64, 2); const q = at(F16, u + 0.21, v), t = at(F8, u + 0.5, v + 0.31); let c = mix3([190, 168, 134], [158, 136, 106], a); c = mix3(c, [134, 116, 92], 0.4 * smooth(0.55, 0.75, t)); c = mix3(c, [204, 184, 150], 0.35 * smooth(0.55, 0.72, q)); if (g > 0.93) c = mix3(c, id2(u, v) > 0.5 ? [112, 102, 88] : [214, 200, 174], 0.45); const k = 0.9 + 0.09 * g + 0.12 * p; return [c[0] * k, c[1] * k, c[2] * k, a * 0.6 + p * 0.5]; }, 5, 3);
   yield; T.asphalt = draw((u, v) => { const g = n256(u * 256, v * 256), a = f(n8, u, v, 8, 5), k = 84 + 24 * g + 12 * (a - 0.5); return [k, k * 0.99, k * 0.97, g]; }, 4, 1);
   yield; T.grass = draw((u, v, x, y) => { const a = f(n8, u, v), b = at(F16, u + 0.3, v), g = n256(x * 0.9, y * 0.5), s = at(F64, u * 2, v), dry = smooth(0.5, 0.72, a * 0.6 + b * 0.4); let c = mix3([92, 116, 48], [142, 134, 74], dry * 0.8); c = mix3(c, [128, 108, 78], 0.7 * smooth(0.68, 0.78, b)); const k = 0.62 + 0.42 * g + 0.3 * (s - 0.5); return [c[0] * k, c[1] * k, c[2] * k, g]; }, 3.4, 2);   // lawn, dry in patches
   yield; T.used = draw((u, v) => { const a = f(n8, u, v), b = at(F16, u + 0.27, v), g = n256(u * 256, v * 256), s = at(F64, u * 0.12, v), t = at(F64, u + 0.5, v * 0.1), k = 1 - 0.07 * smooth(0.4, 0.75, a) - 0.045 * smooth(0.5, 0.8, b) - 0.05 * smooth(0.72, 0.8, s) - 0.02 * g + 0 * t, c = 253 * k; return [c, c * (0.985 + 0.015 * k), c * (0.94 + 0.06 * k), 0]; }, 1.7, 0);   // handled paint and plastic: dust, scuffs, fine scratches
@@ -99,8 +105,9 @@ const cache = new WeakMap(), WEAR = { value: null };
 const EXTRA = {
   wall: `{ vec3 w1 = texture2D(tWear, vMapUv * 1.53).rgb, w2 = texture2D(tWear, vMapUv * 0.31 + 0.2).rgb, w3 = texture2D(tWear, vMapUv * 0.23 + 0.7).rgb;
     float rep = smoothstep(0.63, 0.64, w3.g); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.4, 0.395, 0.38) * (0.8 + 0.4 * w1.g), rep * 0.75);   // patched with cement
-    diffuseColor.rgb *= 1.0 - 0.5 * w1.r * smoothstep(0.5, 0.62, w2.g);
+    diffuseColor.rgb *= 1.0 - 0.42 * w1.r * smoothstep(0.57, 0.66, w2.g);
     float foot = smoothstep(1.15, 0.05, vWy + (w1.g - 0.5) * 1.5) , damp = smoothstep(0.32, 0.0, vWy + (w1.b - 0.5) * 0.4); diffuseColor.rgb *= mix(vec3(1.0), vec3(0.66, 0.6, 0.52), foot * 0.75) * (1.0 - 0.35 * damp); }`,
+  lime: `{ float n = texture2D(tWear, vMapUv * 0.5).g, m = texture2D(tWear, vMapUv * 0.17 + 0.4).g; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.7, 0.63, 0.53), smoothstep(1.3, 0.0, vWy + (n - 0.5) * 1.8) * 0.75) * (0.84 + 0.3 * m) * (1.0 - 0.14 * smoothstep(0.55, 0.7, n)); }`,
   foot: `{ vec3 w1 = texture2D(tWear, vMapUv * 0.9).rgb; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.6, 0.53, 0.44), smoothstep(1.7, 0.1, vWy + (w1.b - 0.5) * 2.0) * 0.7) * (1.0 - 0.25 * smoothstep(0.5, 0.7, w1.b)); }`,
   floor: `{ vec2 cl = floor(vMapUv * 4.0); float h = fract(sin(dot(cl, vec2(12.9898, 78.233))) * 43758.5453); vec3 w1 = texture2D(tWear, vMapUv * 0.11).rgb, w2 = texture2D(tWear, vMapUv * 0.63 + 0.3).rgb; vec3 dust = vec3(0.37, 0.33, 0.28);
     diffuseColor.rgb *= 0.84 + 0.24 * h; if (h > 0.982) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.245, 0.225) * (0.7 + 0.6 * w2.g), 0.9);   // a tile gone, filled with cement
@@ -110,19 +117,20 @@ const EXTRA = {
 };
 export function patch(m, hole, fine, worn, extra) {   // fine: the map's mean brightness, for grain seen close to
   if (fine) m.userData.fine = fine;
+  const met = m.metalness > 0.5;   // spun metal shows lamps as streaks, not as a glow
   const own = LIGHT; m.onBeforeCompile = (s) => {   // own: the shader is compiled later, when another era may be under way
     Object.assign(s.uniforms, own); if (extra) s.uniforms.tWear = WEAR;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 aLight; varying vec2 vLit;${extra ? ' varying float vWy;' : ''}${hole ? ' attribute vec2 aHole; varying vec2 vHole;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvLit = aLight;${extra ? ' vWy = (modelMatrix * vec4(transformed, 1.0)).y;' : ''}${hole ? ' vHole = aHole;' : ''}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vLit; uniform float uLamp, uShop; uniform vec3 uLampCol, uBounce;${extra ? ' varying float vWy; uniform sampler2D tWear;' : ''}${hole ? ' varying vec2 vHole;' : ''}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n${hole ? 'if (dot(vHole, vHole) < 0.078) discard;' : ''}`)
       .replace('#include <map_fragment>', `#include <map_fragment>\n${fine ? `diffuseColor.rgb *= mix(1.0, texture2D(map, vMapUv * 5.3 + 0.37).g / ${fine.toFixed(2)}, 0.26);` : ''}${worn ? `
-        float dm = texture2D(map, vMapUv * 0.37 + 0.13).a * 0.55 + texture2D(map, vMapUv.yx * 0.83 + 0.41).a * 0.45, lost = smoothstep(${worn}, ${worn} + 0.012, dm), rim = smoothstep(${worn} - 0.02, ${worn}, dm) - lost;
+        float dm = texture2D(map, vMapUv * 0.23 + 0.13).a * 0.62 + texture2D(map, vMapUv.yx * 0.71 + 0.41).a * 0.3 + texture2D(map, vMapUv * 2.3).a * 0.08, lost = smoothstep(${worn}, ${worn} + 0.012, dm), rim = smoothstep(${worn} - 0.02, ${worn}, dm) - lost;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.27, 0.19) * (0.75 + 0.5 * dm), lost * 0.85) * (1.0 - 0.3 * rim);` : ''}\n${extra ? EXTRA[extra] : ''}`)
       .replace('#include <aomap_fragment>', `reflectedLight.indirectDiffuse *= vLit.x; reflectedLight.indirectSpecular *= vLit.x;
         reflectedLight.indirectDiffuse += material.diffuseColor * uBounce * smoothstep(0.0, 0.5, vLit.x) * (1.0 - vLit.x);
-        reflectedLight.indirectDiffuse += material.diffuseColor * uLampCol * vLit.y * (uLamp + uShop * step(1.0, vLit.y)) * (0.78 + 0.34 * dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));   // the lamps hang overhead`);
+        reflectedLight.indirectDiffuse += material.diffuseColor * uLampCol * vLit.y * (uLamp + uShop * step(1.0, vLit.y)) * (0.78 + 0.34 * dot(normal, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz))${met ? ' * (0.4 + 0.8 * smoothstep(0.17, 0.03, abs(normal.x - 0.42)) + 0.55 * smoothstep(0.1, 0.02, abs(normal.x + 0.55)) + 0.3 * smoothstep(0.35, 0.9, normal.y))' : ''};   // the lamps hang overhead`);
   };
-  m.customProgramCacheKey = () => `kz${hole ? 'h' : ''}${fine || ''}${worn || ''}${extra || ''}`; return m;
+  m.customProgramCacheKey = () => `kz${met ? 'm' : ''}${hole ? 'h' : ''}${fine || ''}${worn || ''}${extra || ''}`; return m;
 }
 export function mats(ctx) { const g = matsBySteps(ctx); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 export function* matsBySteps(ctx) {
@@ -134,8 +142,8 @@ export function* matsBySteps(ctx) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHole;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (dot(vHole, vHole) < 0.078) discard;');
   };
   const M = {
-    white: std(T.white), old: std(T.old, {}, false, 0.58, '0.845', 'wall'), crust: std(T.old, {}, false, 0.58, null, 'foot'), webWhite: std(T.white, { side: DoubleSide }, true), webOld: std(T.old, { side: DoubleSide }, true, 0.58, '0.865'),
-    limed: std(T.white, {}, false, 0.9, null, 'wall'), paver: std(T.paver, { roughness: 0.6 }, false, null, null, 'floor'), print: std({ map: printSheet(), normalMap: null }, { roughness: 0.95, side: DoubleSide }),
+    white: std(T.white), lime: std(T.white, { roughness: 0.6 }, false, null, null, 'lime'), old: std(T.old, {}, false, 0.58, '0.845', 'wall'), crust: std(T.old, {}, false, 0.58, null, 'foot'), webWhite: std(T.white, { side: DoubleSide }, true), webOld: std(T.old, { side: DoubleSide }, true, 0.58, '0.865'),
+    limed: std(T.white, {}, false, 0.9, null, 'wall'), paver: std(T.paver, { roughness: 0.6 }, false, null, null, 'floor'), felt: std({ map: feltSheet(), normalMap: null }, { roughness: 1, side: DoubleSide, alphaTest: 0.5 }), print: std({ map: printSheet(), normalMap: null }, { roughness: 0.95, side: DoubleSide }),
     terrazzo: std(T.terrazzo, { roughness: 0.42 }), petal: std(T.petal, { roughness: 0.6 }), scallop: std(T.scallop, { roughness: 0.78 }, false, null, null, 'floor'),
     shutter: std(T.shutter, { roughness: 0.55, metalness: 0.25 }, false, null, null, 'foot'), pack: std({ map: packSheet(), normalMap: null }, { roughness: 0.8 }), sign: std(T.sign, { roughness: 0.5 }), sheet: std(T.sheet, { roughness: 0.6, metalness: 0.3, side: DoubleSide }), wood: std(T.wood, { roughness: 0.8 }), mat: std(T.mat, { side: DoubleSide, alphaTest: 0.5 }),
     stone: std(T.stone), earth: lam(T.earth, {}, 0.33), asphalt: lam(T.asphalt), grass: lam(T.grass), house: lam(T.render, {}, 0.62), cloth: std(T.weave, { roughness: 0.95, side: DoubleSide }), metal: patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.32, metalness: 0.55, map: T.brush.map, normalMap: T.brush.normalMap, normalScale: new Vector2(0.5, 0.5) })), paint: patch(new MeshStandardMaterial({ map: T.used.map, vertexColors: true, roughness: 0.6 })), grain: std(T.grain, { roughness: 0.95 }),
@@ -147,7 +155,7 @@ export function* matsBySteps(ctx) {
   M.sill = M.stone; M.lawn = M.grass; M.walk = M.paver; M.eye = new MeshBasicMaterial({ color: '#e9f0f2', side: DoubleSide });   // sill: stone that is walked on; eye: the glass in a dome
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
   for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'spill']) M[k].userData.noShadow = true;
-  const env = envOf(ctx.renderer); if (env) { M.metal.envMap = env; M.metal.metalness = 0.9; M.metal.roughness = 0.33; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
+  const env = envOf(ctx.renderer); if (env) { M.metal.envMap = envOf(ctx.renderer, true); M.metal.metalness = 0.95; M.metal.roughness = 0.27; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }
   cache.set(ctx.scene, M); return M;
 }
 export function build(ctx) { return mats(ctx).old; }

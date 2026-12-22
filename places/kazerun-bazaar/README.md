@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, ninth pass
+- **State:** built, tenth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -42,6 +42,7 @@ a little further back so that the wall's top and the sky show. The same camera s
 | shrine of Sayyed Mir Abdollah | `mir-abdollah.js` | today only, outside only, after `com-view-of-kazerun-18` |
 | seminary | `seminary.js` | today only; plan, court, pool and dome from the satellite image, elevations inferred |
 | hall under the seminary's dome | `seminary-hall.js` | today only; the inside is inferred |
+| patterns of the felts | `felts.js` | code, drawn after `ava-4` and `koj-4` |
 | dome from the inside, soft shade in corners | `cupola.js`, `soft.js` | shared by the rooms of this scene |
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |

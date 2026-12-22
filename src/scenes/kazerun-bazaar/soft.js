@@ -16,7 +16,7 @@ export function room(B, x0, x1, z0, z1, y0, y1, deep = 0.7) {
     const b = C[(i + 1) % 4], n = IN[i], p = IN[(i + 3) % 4], l = [n[0] * deep, 0, n[1] * deep];
     edge(B, [a[0], y0 + e, a[1]], [b[0], y0 + e, b[1]], l); edge(B, [a[0], y0, a[1]], [b[0], y0, b[1]], [0, deep * 0.7, 0]);
     if (y1) { edge(B, [a[0], y1 - e, a[1]], [b[0], y1 - e, b[1]], l); edge(B, [a[0], y1, a[1]], [b[0], y1, b[1]], [0, -deep, 0]); }
-    const h = y1 || y0 + 4; edge(B, [a[0], y0, a[1]], [a[0], h, a[1]], l); edge(B, [a[0], y0, a[1]], [a[0], h, a[1]], [p[0] * deep, 0, p[1] * deep]);
+    const h = y1 || y0 + 2.6; edge(B, [a[0], y0, a[1]], [a[0], h, a[1]], l); edge(B, [a[0], y0, a[1]], [a[0], h, a[1]], [p[0] * deep, 0, p[1] * deep]);
   });
 }
 export function build(ctx) { const B = new Bufs(); under(B, 0, 0.01, 0, 1.2, 1.2); room(B, -2, 2, -2, 2, 0, 3); return B.meshes(mats(ctx), new Group()); }

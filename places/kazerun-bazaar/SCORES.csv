@@ -1,0 +1,20 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T01:20,129b852,9,after,whole,today,5,5.5,75,claude-opus-5-6,none,code,0,mannequin people and repeated goods in even light
+2026-12-23T01:20,129b852,9,after,entrance-front,today,6,6.5,90,claude-opus-5-6,none,code,0,printed-looking plaster patches and a lane too bright inside
+2026-12-23T01:20,129b852,9,after,vaulted-lanes,today,5.5,6,85,claude-opus-5-6,none,code,0,wear reads as camouflage and the white lane is too clean
+2026-12-23T01:20,129b852,9,after,metal-roofed-lanes,today,5.5,6,80,claude-opus-5-6,none,code,0,one bay repeated and little clutter
+2026-12-23T01:20,129b852,9,after,shops-and-goods,today,5,5.5,70,claude-opus-5-6,none,code,0,goods in perfect rows and pots like white plaster
+2026-12-23T01:20,129b852,9,after,people,today,4,5,60,claude-opus-5-6,none,code,0,smooth mannequins with cap hair and stiff arms
+2026-12-23T01:20,129b852,9,after,shohada-square-garden,today,5,5.5,80,claude-opus-5-6,none,code,0,monument ribbon and flame have the wrong shape
+2026-12-23T01:20,129b852,9,after,square-street,today,4.5,5,60,claude-opus-5-6,none,code,0,blank boards and empty street without awnings
+2026-12-23T01:20,129b852,9,after,shohada-mosque-outside,today,6,6,80,claude-opus-5-6,none,code,0,muqarnas is level rows of shells
+2026-12-23T01:20,129b852,9,after,shohada-mosque-hall,today,5,4,70,claude-opus-5-6,none,code,0,inside inferred and evenly lit
+2026-12-23T01:20,129b852,9,after,seminary,today,4,4,55,claude-opus-5-6,none,code,0,flat brown walls with inferred elevations
+2026-12-23T01:20,129b852,9,after,seminary-hall,today,4.5,3.5,65,claude-opus-5-6,none,code,0,blank recesses and block furniture without evidence
+2026-12-23T01:20,129b852,9,after,whole,complete,5,4.5,65,claude-opus-5-6,none,code,0,same plaster and earth everywhere
+2026-12-23T01:20,129b852,9,after,market-square,complete,5,4.5,65,claude-opus-5-6,none,code,0,empty square on one speckled ground sheet
+2026-12-23T01:20,129b852,9,after,lanes,complete,5,4.5,75,claude-opus-5-6,none,code,0,walls too straight and tidy
+2026-12-23T01:20,129b852,9,after,shops-and-goods,complete,4.5,4.5,65,claude-opus-5-6,none,code,0,identical jars and pots in rows
+2026-12-23T01:20,129b852,9,after,bath,complete,4.5,4,70,claude-opus-5-6,none,code,0,street plaster inside and nothing wet
+2026-12-23T01:20,129b852,9,after,caravanserai,complete,4.5,4.5,65,claude-opus-5-6,none,code,0,repeated stone pattern and a bare court
+2026-12-23T01:20,129b852,9,after,mosque,complete,3.5,3,45,claude-opus-5-6,none,code,0,sky gap between wall and ceiling in a blank room

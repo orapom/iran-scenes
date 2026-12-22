@@ -14,7 +14,7 @@ export const meta = {
 
 export const STYLE = {
   vault: { spring: 2.85, rise: 1.65, pier: 0.5, out: 0.28, drop: 0.27, dark: 1, wall: 'white', web: 'webWhite', col: [1.22, 1.23, 1.23], lit: 0.8 },
-  vaultOld: { spring: 2.05, rise: 2.25, pier: 0.5, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.28 },
+  vaultOld: { spring: 2.05, rise: 2.25, pier: 0.5, out: 0.32, drop: 0.32, dark: 0.66, wall: 'old', web: 'webOld', col: [1, 0.99, 0.97], lit: 0.28, deep: true },
 };
 // the pointed section, x -1..1 -> 0..1
 export const curve = (x) => { const a = Math.min(1, Math.abs(x)); return 0.62 * Math.sqrt(1 - a * a) + 0.38 * (1 - a); };
@@ -22,7 +22,7 @@ const soft = (x, v) => { const e = 0.34 * Math.sin(v * Math.PI), a = Math.abs(x)
 const NX = 9, XS = Array.from({ length: NX + 1 }, (_, i) => Math.sin(i / NX * Math.PI / 2));   // finer towards the springing
 
 // daylight inside, by the way to the nearer open end
-export const dim = (st, s, len) => st.lit * (0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
+export const dim = (st, s, len) => st.lit * (st.deep ? 0.36 + 1.1 * Math.exp(-Math.min(s, len - s) / 2.6) : 0.62 + 0.75 * Math.exp(-Math.min(s, len - s) / 4));
 
 export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
   const st = STYLE[roof], q = lane.path, hw = lane.w / 2, { n, p } = bays(lane), web = B.of(st.web), W = B.of(st.wall), col = st.col, L = q.len;
