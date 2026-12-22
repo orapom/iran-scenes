@@ -30,22 +30,22 @@ export function citrus(seed, p) {
     const mine = list.filter((f) => { const b = Math.atan2(f.c.z, f.c.x) - a; return Math.cos(b) > (stems > 1 ? 0.35 : -2); }).slice(0, stems > 1 ? 5 : 11);
     for (const f of mine) { const m = top.clone().lerp(f.c, 0.5); m.y += 0.18; limbs.push({ l: 1, pts: [[top.x, top.y - 0.05, top.z, thick * (boughs ? 0.42 : 0.55)], [m.x, m.y, m.z, thick * (boughs ? 0.22 : 0.34)], [f.c.x, f.c.y, f.c.z, thick * (boughs ? 0.03 : 0.1)]] }); }
   }
-  const lods = [[10400, 1.2, 'oval', 8], [3900, 1.5, 'skew', 6], [900, 2.7, 'diamond', 4], [225, 4.5, 'diamond', 3], [115, 6.2, 'diamond', 3]].map(([count, k, shape, sides], step) => {
-    const L = Math.min(step, 3), q = rng(seed + 9), C = new Crown(shape), g = [0.9, 0.95, 1.1, 1.2][L] * dark;
-    shell(C, env, { count: count * Math.min(more, [1.25, 2.3, 9, 9][L]), per: [7, 6, 4, 3][L], len: leaf * k, wid: leaf * 0.52 * k * (L > 1 ? 1.25 : 1), hang: 0.45, col: col(warm, dark, L > 1 ? 0 : 0.009), bend: [0.42, 0.5, 0.65, 0.75][L], under: [1500, 800, 0, 0][L] * more, loose: boughs ? 0.16 : 0.11, fill: [0.72, 0.75, 0.86, 0.93][L], dark: [0.062 * g, 0.112 * g, 0.036 * g], seg: [30, 22, 12, 8][L], spread: leaf * k * 1.3, shoots: [0.035, 0.03, 0, 0][L] }, q);
+  const lods = [[10400, 1.2, 'oval', 8], [3900, 1.5, 'plain', 6], [900, 2.7, 'diamond', 4], [225, 4.5, 'diamond', 3], [260, 3.8, 'diamond', 3]].map(([count, k, shape, sides], step) => {
+    const L = Math.min(step, 3), last = step === 4, q = rng(seed + 9), C = new Crown(shape), g = [0.9, 0.95, 1.1, last ? 0.78 : 1.2][L] * dark;
+    shell(C, env, { count: count * Math.min(more, [1.25, 2.3, 9, 9][L]), per: [7, 6, 4, 3][L], len: leaf * k, wid: leaf * 0.52 * k * (L > 1 ? 1.25 : 1), hang: 0.45, col: col(warm, dark * (last ? 0.84 : 1), L > 1 ? 0 : 0.009), bend: [0.42, 0.5, 0.65, 0.75][L], under: [900, 700, 0, 0][L] * more, loose: boughs ? 0.16 : 0.11, fill: [boughs ? 0.74 : 0.82, 0.78, 0.86, last ? 1 : 0.93][L], dark: [0.062 * g, 0.112 * g, 0.036 * g], seg: [30, 22, 12, 8][L], spread: leaf * k * 1.3, shoots: [0.035, 0.03, 0, 0][L] }, q);
     const W = new Mould(); for (const b of limbs) if (b.l === 0 || L < 2) W.tube(L > 1 ? [b.pts[0], b.pts[3]] : b.pts, sides, '#ffffff');
     const F = new Mould(), B = new Mould(); if (L < 3) for (let i = 0; i < fruit; i++) {
       const t = around(Math.floor(q() * fruit), fruit, q); if (t.y > 0.6) t.y *= 0.3; t.normalize(); const c = t.clone().multiplyScalar(env.at(t) * (0.99 + q() * 0.05)).add(mid), s = 0.036 + q() * 0.008; if (c.y < bare * 0.8) continue;
-      F.lathe(c.x, c.z, L > 1 ? [[0.001, -s], [s, 0], [0.001, s]] : ball(s, L ? 4 : 8), tint(q), [16, 8, 5][L], { y: c.y - 0.05 });
+      F.lathe(c.x, c.z, L > 1 ? [[0.001, -s], [s, 0], [0.001, s]] : ball(s, L ? 4 : 7), tint(q), [12, 7, 5][L], { y: c.y - 0.05 });
       for (let k = 0; k < 4; k++) { const x = c.x + (q() - 0.5) * 0.14, y = c.y + (q() - 0.5) * 0.14, z = c.z + (q() - 0.5) * 0.14, a = q() * 6.28, u = new Vector3(Math.cos(a), 0.3, Math.sin(a)).normalize(), v = new Vector3(0, 1, 0).addScaledVector(u, -u.y).normalize(), n = new Vector3().crossVectors(u, v), at = (g, d, k) => { const t = Math.cos(g) * d, h = Math.sin(g) * d; return [x + u.x * t + v.x * h + n.x * k, y + u.y * t + v.y * h + n.y * k, z + u.z * t + v.z * h + n.z * k]; };
         for (let p = 0; p < 5; p++) { const g = p * 1.257; B.quad(at(g, 0.002, 0), at(g - 0.36, 0.011, 0.004), at(g, 0.019, 0.007), at(g + 0.36, 0.011, 0.004), [0.8, 0.78, 0.7]); } }
     }
     return { leaf: C.geometry(), fill: C.inner?.geometry(), wood: W.geometry(), fruit: L < 3 ? F.geometry() : null, bloom: L < 3 ? B.geometry() : null };
   });
-  return { lods, r: Math.max(w, h * 0.55), y: h / 2, foot: thick * (stems > 1 ? 2.4 : 1.5) };
+  return { lods, w, r: Math.max(w, h * 0.55), y: h / 2, foot: thick * (stems > 1 ? 2.4 : 1.5) };
 }
 export const kinds = (era) => (era === 'complete'
-  ? [citrus(31, { h: 7.4, w: 3.85, bare: 1.8, stems: 1, thick: 0.24, warm: 1.3, dark: 1.25, boughs: 17 }), citrus(47, { h: 6.6, w: 3.5, bare: 1.7, stems: 2, thick: 0.19, warm: 1.5, dark: 1.3, boughs: 15 }), citrus(83, { h: 7.9, w: 4.1, bare: 1.9, stems: 1, thick: 0.27, warm: 1.2, dark: 1.2, boughs: 19 })]
+  ? [citrus(31, { h: 7.4, w: 3.85, bare: 1.8, stems: 1, thick: 0.24, warm: 1.1, dark: 1, boughs: 17 }), citrus(47, { h: 6.6, w: 3.5, bare: 1.7, stems: 2, thick: 0.19, warm: 1.2, dark: 1.05, boughs: 15 }), citrus(83, { h: 7.9, w: 4.1, bare: 1.9, stems: 1, thick: 0.27, warm: 1, dark: 0.96, boughs: 19 })]
   : [citrus(11, { h: 4.9, w: 2.05, bare: 1.35, stems: 4, thick: 0.075, warm: 1 }), citrus(23, { h: 5.3, w: 2.2, bare: 1.5, stems: 3, thick: 0.095, warm: 0.75, dark: 0.95 }), citrus(37, { h: 4.5, w: 1.95, bare: 1.25, stems: 5, thick: 0.065, warm: 1.25, dark: 1.08 })]);
-export const looks = { leaf: { gloss: 0.27, through: 0.4, under: 0.45 }, bark: 'orange', sway: 0.05, flutter: 0.008, dist: [8.5, 16, 38, 60] };
+export const looks = { leaf: { gloss: 0.13, through: 0.4, under: 0.45, cut: 0.3 }, bark: 'orange', sway: 0.05, flutter: 0.008, dist: [8, 16, 38, 60] };
 export function build(ctx) { return treePart(shared(ctx), { kinds: kinds(ctx.era), looks }); }

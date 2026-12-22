@@ -32,3 +32,10 @@ DONE
 00:00 round 3 done: findings 1 to 5 and the roses; least GPU ms published/now, turn about: set 5.29/5.89, night 5.46/5.99, 1891 5.24/5.50, 1891 night 5.19/5.53, avenue 5.71/5.85, gate 5.95/5.93 and 6.18/6.23; start-up as before; console clean, change of state, two walks and check-places pass; both new parts seen in the parts viewer; frozen copy in pub3; servers stopped
 For the coordinator (shared): the parts page stops with an error (nothing is listed) in a build made with PARTS_WARN=1, because of a part without a meta (saadabad-palace/green-palace/rooms/lower/red-stair.js); seen in the published version's code too. Either give that file its meta or let src/pages/parts.js skip such entries
 DONE
+00:14 round 4 started: read the task, the review, the notes
+00:16 statue frame measured again on shapur-1, -2, -3 (common vanishing point, -2 is a zoom from -3's spot): 1.87 m wide, opening 1.0, its front level with the figure; relief read enlarged from shapur-1
+00:22 all nine findings written once (relief traced from the photo, frame, leaf shine, far levels, beds in three levels, pines, palms with stubs, branch over the print's camera); one look into the shadow map for leaves, fillings drawn first: to be measured
+00:28 rounds 1 to 3 of pictures: frame and relief beside the photos, crowns denser without bare shells, far wood closed and dark from the air; trees beside the picture no longer drawn; set view about 5.4 ms
+00:43 rounds 4 and 5: 1891 by day and night, the branch over the print's camera, palms; cost: farthest leaves fewer from the ground, beds with a fourth level, far fillings last: gate 5.6 (published 6.4 in the same minutes)
+01:05 round 4 done: findings 2 to 10; least GPU ms before/now: set 5.87/5.56, night 6.23/5.70, 1891 5.62/4.97, 1891 night 5.69/5.13, avenue 5.94/5.46, gate 6.15/5.85, air 4.65/5.25 (load up to 85); change of state, two walks, console and check-places pass; frozen copy in pub4; servers stopped
+DONE

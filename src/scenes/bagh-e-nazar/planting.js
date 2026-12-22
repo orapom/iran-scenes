@@ -3,6 +3,7 @@
 // the mansion (NOTES.md). How the plots were set out is not known: the rows are inferred.
 import { rng } from '../../tex.js';
 import * as orange from './orange.js';
+import * as bough from './bough.js';
 import * as bakraei from './bakraei.js';
 import * as cypress from './cypress.js';
 import * as pine from './pine.js';
@@ -34,7 +35,8 @@ export function oldTrees() {
 export function plant(F, era) {
   const S = F.S, crown = (L, w) => { for (const t of L) S.crowns.push({ x: t.x, z: t.z, r: w * t.s * (t.w || 1) }); };
   if (era === 'complete') {
-    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, shade: 0.4 } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
+    const T = oldTrees(); F.add({ kinds: orange.kinds(era), looks: { ...orange.looks, leaf: { ...orange.looks.leaf, through: 0.28, cut: 0.45 }, shade: 0.4 } }, T.o, 1); F.add({ kinds: bakraei.kinds(), looks: bakraei.looks }, T.k, 2); F.add({ kinds: pomegranate.kinds(), looks: pomegranate.looks }, T.p, 3); F.add({ kinds: palm.kinds(era), looks: palm.looks }, [...T.d, ...palms()], 4);
+    F.add({ kinds: bough.kinds(), looks: bough.looks }, [{ x: PRINT[0], z: PRINT[1], s: 1, y: 0, rot: 0, straight: true }], 5);
     crown(T.o, 3); crown(T.k, 2); crown(T.p, 1.4); return;
   }
   // the plots' crowns nearly touch, as the aerial shows; the avenue rows and the trees about the pool keep the size the photos give them

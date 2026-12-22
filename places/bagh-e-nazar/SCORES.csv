@@ -1,0 +1,29 @@
+time,commit,pass,when,part,era,realism,accuracy,built_pct,reviewer,method,tool,minutes,worst
+2026-12-23T01:19,1f75923,4,before,plaza-pool,today,5.5,6.5,90,claude-opus-5-6,none,,,pine and distant orange leaves far too large
+2026-12-23T01:19,1f75923,4,before,orange-avenue,today,6,6.5,90,claude-opus-5-6,none,,,leaves fold into star shapes and some turn white
+2026-12-23T01:19,1f75923,4,before,beds,today,5,5.5,80,claude-opus-5-6,none,,,shrub leaves are large angular shards
+2026-12-23T01:19,1f75923,4,before,lawn-trees,today,5,5,75,claude-opus-5-6,none,,,pines carry very large bamboo-like leaves
+2026-12-23T01:19,1f75923,4,before,service-building,today,5,5,65,claude-opus-5-6,none,,,blank portal with two black doors and no ramp or yellow handrail
+2026-12-23T01:19,1f75923,4,before,playground,today,4.5,5,70,claude-opus-5-6,none,,,plain tube toys on a flat dark sheet
+2026-12-23T01:19,1f75923,4,before,statue-pool,today,5.5,5,80,claude-opus-5-6,none,,,frame about 2.7 m wide instead of 1.87 m and a deep box
+2026-12-23T01:19,1f75923,4,before,painted-wall,today,4,4.5,65,claude-opus-5-6,none,,,relief is a toy horse with loose bars and a row of equal figures
+2026-12-23T01:19,1f75923,4,before,aerial,today,5,6.5,85,claude-opus-5-6,none,,,pine leaves look metres long from above
+2026-12-23T01:19,1f75923,4,before,avenue-1891,complete,6,6,80,claude-opus-5-6,none,,,oranges hang in the air without a twig
+2026-12-23T01:19,1f75923,4,before,mansion-1891,complete,5,6,55,claude-opus-5-6,none,,,no dark leaf curtain above and floating oranges in the print view
+2026-12-23T01:19,1f75923,4,before,whole-today,today,5,5.5,75,claude-opus-5-6,none,,,oversized leaves and the wrong statue frame and relief
+2026-12-23T01:19,1f75923,4,before,whole-1891,complete,5.5,6,70,claude-opus-5-6,none,,,print view lacks its leaf frame and oranges float
+2026-12-23T01:19,1f75923,4,before,whole,today,5,5.5,75,claude-opus-5-6,none,,,oversized leaves and the wrong statue frame and relief
+2026-12-23T01:19,pass 4,4,after,plaza-pool,today,5.5,6.5,90,claude-opus-5-6,refine,code,,ball-shaped cores show inside the orange crowns behind the pool
+2026-12-23T01:19,pass 4,4,after,orange-avenue,today,6,6.5,90,claude-opus-5-6,refine,code,,leaves fold into star shapes and the trunks are plain V forks
+2026-12-23T01:19,pass 4,4,after,beds,today,5.5,5.5,80,claude-opus-5-6,refine,code,,no zinnias or tall mixed stems and wide bare soil at the kerb
+2026-12-23T01:19,pass 4,4,after,lawn-trees,today,5,5,75,claude-opus-5-6,refine,code,,pines carry broad willow-like leaves instead of needle tufts
+2026-12-23T01:19,pass 4,4,after,service-building,today,5,5,65,claude-opus-5-6,none,,,blank portal with two black doors and no ramp or yellow handrail
+2026-12-23T01:19,pass 4,4,after,playground,today,4.5,5,70,claude-opus-5-6,none,,,plain tube toys on a flat dark sheet
+2026-12-23T01:19,pass 4,4,after,statue-pool,today,6,7,85,claude-opus-5-6,refine,code,,smooth round-shouldered figure and rocks without sharp edges
+2026-12-23T01:19,pass 4,4,after,painted-wall,today,5,6,75,claude-opus-5-6,refine,code,,relief figures are padded tubes without faces or dress
+2026-12-23T01:19,pass 4,4,after,aerial,today,5.5,6.5,85,claude-opus-5-6,refine,code,,green balls with a few oversized leaves on them
+2026-12-23T01:19,pass 4,4,after,avenue-1891,complete,5.5,6,80,claude-opus-5-6,refine,code,,dark solid balls inside the crowns beyond the platform
+2026-12-23T01:19,pass 4,4,after,mansion-1891,complete,5.5,6.5,60,claude-opus-5-6,refine,code,,round arch instead of pointed and no mules before the door
+2026-12-23T01:19,pass 4,4,after,whole-today,today,5.5,6,80,claude-opus-5-6,refine,code,,tree crowns: cores and wrong pine foliage
+2026-12-23T01:19,pass 4,4,after,whole-1891,complete,5.5,6,70,claude-opus-5-6,refine,code,,tree crowns and the mansion's flat front
+2026-12-23T01:19,pass 4,4,after,whole,today,5.5,6,75,claude-opus-5-6,refine,code,53,tree crowns: cores and wrong pine foliage

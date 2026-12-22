@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: relief and frame from the photos, denser oranges, dark wood from the air
+- **Changed:** findings 2 to 10 of the review of 23 December. The black panel's relief traced figure by figure from the enlarged photo. The statue's frame measured again: 1.87 m wide, not 2.6, its
+  front level with the figure, its blocks narrower too. Night in 1891 paler, no longer teal. Leaves of the oranges shine softly green, not white. From the air the wood is dark and
+  fine-grained: smaller leaves on the farthest trees, closed darker fillings, darker ground. Beds near by: small leaves, flat round flower heads, nothing within 1 m of the eye. The framing oranges denser (filling closer to
+  the edge, fewer holes), still cut leaf by leaf at the rim. In 1891 darker crowns, a low branch over the print's camera (`bough.js`), palm trunks pale and rough with cut stubs. Pines with twice the
+  tufts and shorter needles. Cypress leaves had been cut and darkened by mistake like a filling: now whole, paler and finer near by.
+- **Checked:** both states by day and night, desktop, phone (both states by day), about 35 pictures beside the photos and prints, from the air, the change of state (check-era-switch: no errors), two walks of 19 m, the console;
+  times turn about with the version before: about half a millisecond less in the set views, 0.6 more from the air (README).
+- **Reviewed by:** an independent Opus reviewer, blind, against the version before (reviews/2026-12-23-opus-pass4.md, SCORES.csv): better, whole 5.5/6 against 5/5.5; worse in one thing, the fillings show as balls inside some crowns
+- **Left:** the review's findings 1 to 8, first the ball-shaped fillings in the crowns, the pines and the cypresses; the relief is smoother than real carving, its faces are guesses; leaves within 2 m show their six corners; from the air lawns show between crowns where the aerial view is closed; by day the avenue of 1891 is still
+  brighter than the print; the tall wood of commons-45 is still thinner here (the number of tall trees is the plan's); mules; a night photo; the inside of the service building; a site map that follows the state (shared code).
+
 ## 2026-12-22 (4): light through the crowns, moonlight in 1891, palms, roses
 - **Changed:** no bare crown shells: the filling stood out of the leaves by up to 14 % and bridged the folds; it is now a mesh of its own well inside, cut leaf by
   leaf at its rim, in gaps and within about 2 m of the eye (pines, cypresses, eucalypts and clipped bushes too), and casts no shadow, so sun patches fall on crowns and ground. The oranges of

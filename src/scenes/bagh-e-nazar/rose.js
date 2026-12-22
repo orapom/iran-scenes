@@ -30,5 +30,5 @@ function bush(seed, far) {
   }
   return { leaf: C.geometry(), wood: W.geometry() };
 }
-export const kind = () => ({ lods: [bush(71, false), bush(71, true)], r: 1.1, y: 0.8, foot: 0.3 });
-export function build(ctx) { return treePart(shared(ctx), { kinds: [kind()], looks: { leaf: { gloss: 0.06, through: 0.45, under: 0.15 }, bark: 'orange', sway: 0.9, flutter: 0.004, dist: [9] } }); }
+export const kind = () => { const near = bush(71, false); return { lods: [near, near, bush(71, true)], r: 1.1, y: 0.8, foot: 0.3 }; };
+export function build(ctx) { return treePart(shared(ctx), { kinds: [kind()], looks: { leaf: { gloss: 0.06, through: 0.45, under: 0.15 }, bark: 'orange', sway: 0.9, flutter: 0.004, dist: [5, 9] } }); }

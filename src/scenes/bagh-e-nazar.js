@@ -36,7 +36,7 @@ function build(ctx) {
     if (Math.abs(x - at.x) + Math.abs(z - at.z) < 10 && was.distanceTo(dir) < 0.006 && !S.shadowDirty) return; S.shadowDirty = false;
     if (Math.abs(x - at.x) + Math.abs(z - at.z) >= 10) at.set(x, 0, z); was.copy(dir); sun.target.position.copy(at); sun.position.copy(at).addScaledVector(dir, 130); sun.target.updateMatrixWorld(); S.U.uShadow.value.set(at.x, at.z, R); F.shadows(at.x, at.z, R); renderer.shadowMap.needsUpdate = true;
   };
-  const C = { day: new Color('#fff0d8'), moon: new Color('#8ea6d6'), sky: new Color('#bcd2ee'), skyN: new Color('#25304a'), ground: new Color('#8d8a62'), groundN: new Color('#0d0d10'), haze: new Color('#d5dbe0') };
+  const C = { day: new Color('#fff0d8'), moon: new Color(old ? '#b6bccb' : '#8ea6d6'), sky: new Color('#bcd2ee'), skyN: new Color(old ? '#2b2f39' : '#25304a'), ground: new Color('#8d8a62'), groundN: new Color('#0d0d10'), haze: new Color('#d5dbe0') };
   lap('done'); if (/[?&]debug=1/.test(location.search)) window.__nazar = { ms, S, F, st, P, B, sun };
   return {
     camera: { pos: new Vector3(CAM.x, CAM.y, CAM.z), look: new Vector3(0.1, CAM.y + 4.3, CAM.z + 20), fov: 50 },
@@ -55,8 +55,8 @@ function build(ctx) {
     applyColors(col, night, sky) {
       const U = S.U, moon = sky?.moonlight ?? 0.6; season(S, sky?.date); U.uNight.value = night; U.uLamp.value = MathUtils.smoothstep(night, 0.25, 0.8); U.uSky.value.copy(col.sky2);
       scene.fog.color.copy(col.sky3).lerp(C.haze, 0.3 * (1 - night)); scene.fog.density = 0.00014 + 0.0002 * night;
-      sun.color.copy(C.day).lerp(C.moon, night); sun.intensity = MathUtils.lerp(4.3, 0.15 + (old ? 4.2 : 0.6) * moon, night);
-      const { hemi, back, key } = lights; hemi.color.copy(C.sky).lerp(C.skyN, night); hemi.groundColor.copy(C.ground).lerp(C.groundN, night); hemi.intensity = MathUtils.lerp(old ? 2.0 : 2.15, old ? 9 : 0.8, night); back.intensity = key.intensity = 0;
+      sun.color.copy(C.day).lerp(C.moon, night); sun.intensity = MathUtils.lerp(4.3, 0.15 + (old ? 3.9 : 0.6) * moon, night);
+      const { hemi, back, key } = lights; hemi.color.copy(C.sky).lerp(C.skyN, night); hemi.groundColor.copy(C.ground).lerp(C.groundN, night); hemi.intensity = MathUtils.lerp(old ? 1.75 : 2.15, old ? 9 : 0.8, night); back.intensity = key.intensity = 0;
       for (const h of hooks) h.applyColors(col, night, sky); P.applyColors(col, night); const l = U.uLamp.value * (old ? 0.12 : 0.5); P.setFill(0.5 * l, 0.4 * l, 0.28 * l); B.applyColors(col, night);
     },
   };

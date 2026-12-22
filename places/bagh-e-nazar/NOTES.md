@@ -38,7 +38,7 @@ along the avenue to the north-east, +z to the south-west, +x south-east. True no
 | Cypresses at the pool | 13-15 m, pair behind the pool | C, commons-28 |
 | Pines, eucalyptus, others | 12-18 m | C |
 | Lamps | globe on a white post 3 m; grey four-sided lantern on a post 3.5 m; a floodlight mast about 14 m by the pool; street arm lamps 6 m | C, commons-01, -03, -21 |
-| Statue of Shapur | figure about 2.6 m, on two concrete steps, in a concrete frame about 4.6 m high and 2.6 m wide, splayed inside | C, shapur-1..-4 |
+| Statue of Shapur | figure about 2.6 m, on two concrete steps, in a concrete frame about 4.6 m high and 1.87 m wide (not 2.6 m, as first written), splayed inside; see "The statue's frame" | C, shapur-1..-3 |
 
 ## Plants
 Bitter orange (nearly all of the avenue rows); bakraei, a local citrus hybrid; pomegranate; date palm (written sources,
@@ -114,6 +114,26 @@ A deed of 1207 AH (1792-93) endowed it (quoted in fa.wikipedia): an active man a
 | Mansion's arches | the great blind arch's point at about 3.7 m (px 731, foot 866); the right-hand open bay about 1.6 m wide, point at 3.55 m, centre px 880 | C, kitlv-81838 |
 | Cypress pair | width about a third of the height (280 of 870 px) | C, commons-30 |
 | Statue's hair | to each side a mass 0.2 m wide and 0.22 m high of waved locks ending in rolled curls, 1.93 to 2.16 m above the soles | C, shapur-2 (427 px = 1 m) |
+
+## The statue's frame, measured again (23 Dec 2026; C, shapur-1, -2, -3)
+Scale: the figure from the soles to the top of the globe = 2.6 m (itself C, so all sizes share its error). shapur-2 is an enlargement from the same spot as shapur-3: the ratios of
+blocks, frame and figure agree within 1 to 2 %. The receding edges of the blocks give the camera's line of sight about 1.6 m to the right of the statue's middle, the eye 0.4 m above its soles;
+the frame's foot on the lower block's top shows that its front stands level with the figure, a little behind its middle, so the two may be compared without correction.
+| Thing | Pixels | Value |
+|---|---|---|
+| Frame, outside width | 782 in shapur-2 (figure 1110), 486 to 500 in shapur-3 (figure 692) | 1.83 to 1.89 m, taken as 1.87 |
+| Opening | 422 in shapur-2 | 1.0 m wide, 2.85 m from the soles to its top |
+| Frame, height | shapur-3 | top 3.26 m above the soles; the splay 0.42 m wide on all three sides, hardly 0.1 m deep, a flat lip of 0.05 m; the whole about 0.5 m thick |
+| Upper block | 550 in shapur-2, nearer than the figure by about 0.65 m | 1.2 m wide, 0.5 m high |
+| Lower block | 841, nearer by about 0.95 m | 1.77 m wide, 0.5 m high |
+| Slab in the water | 717 in shapur-3 | about 2.3 m wide |
+| Check from another side | shapur-1: figure 167 px, frame's front about 105 px | 1.6 m, seen aslant: agrees with 1.87, not with 2.6 |
+
+## The relief on the black panel (C, shapur-1 enlarged ten times)
+Figures fill about 85 % of the black field's height. From the left: a man at the horse's flank in a knee-long tunic, his arm laid on it; a rider with a great ribbed globe on his crown, pleated ribbons
+streaming behind him, one arm bent, one to the reins; the horse's neck, bowed head and forelegs, one lifted; a man bending or kneeling before it with both arms held out; behind him a bearded man in a
+tall hat; at the right a man with a pointed crown and a raised open hand, a cloak over his shoulders; above the horse a winged figure with a ring; rocks along the foot.
+Faces, dress in small and what the tree hides at the right edge cannot be made out. Whom it shows is not known from any source read.
 
 ### Site map
 Scene (0, 0, 0) = 29.617256 N, 51.644833 E, 830 m; -z looks to bearing 52.

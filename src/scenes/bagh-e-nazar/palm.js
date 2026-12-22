@@ -9,13 +9,16 @@ import { shared } from './context.js';
 
 export const meta = {
   id: 'bagh-e-nazar/palm', name: { fa: 'نخل خرما', en: 'Date palm' }, kind: 'tree', place: 'bagh-e-nazar', made: 'code',
-  size: { w: 7, d: 7, h: 13 }, sources: ['places/bagh-e-nazar/NOTES.md#the-mansion-kushk-photographed-for-a-print-of-1891-kitlv-81838'], budget: { tris: 30000 },
+  size: { w: 7, d: 7, h: 13 }, sources: ['places/bagh-e-nazar/NOTES.md#the-mansion-kushk-photographed-for-a-print-of-1891-kitlv-81838'], budget: { tris: 32000 },
 };
 function tree(seed, h) {
   const r = rng(seed), bow = [(r() - 0.5) * 0.9, (r() - 0.5) * 0.9], at = (t) => [bow[0] * t * t, h * t, bow[1] * t * t], N = 58, fr = Array.from({ length: N }, (_, i) => ({ a: i * 2.39996, e: 1.35 - 2.1 * Math.pow(i / N, 1.15) + (r() - 0.5) * 0.2, l: 3.3 + r() * 0.8, dead: i > N - 7 }));
   const lods = [[46, 12], [22, 8], [9, 5], [4, 4]].map(([leaves, sides], L) => {
-    const C = new Crown('blade'), W = new Mould(), q = rng(seed + 1), P = []; const rings = L ? 6 : Math.round(h / 0.17);
-    for (let j = 0; j <= rings; j++) { const t = j / rings, [x, y, z] = at(t); P.push([x, y - (j ? 0 : 0.2), z, (0.23 - 0.05 * t) * (L ? 1 : j % 2 ? 1.14 : 0.92) * (j < 2 ? 1.2 : 1)]); } W.tube(P, sides, '#ffffff');
+    const C = new Crown('blade'), W = new Mould(), q = rng(seed + 1), P = []; const rings = L ? 6 : Math.round(h / 0.17), R = (t) => 0.225 - 0.05 * t;
+    for (let j = 0; j <= rings; j++) { const t = Math.min(1, Math.max(0, (j + (L || !j || j === rings ? 0 : (q() - 0.5) * 0.6)) / rings)), [x, y, z] = at(t); P.push([x, y - (j ? 0 : 0.2), z, R(t) * (L ? 1 : (j % 2 ? 1.05 : 0.97) + (q() - 0.5) * 0.08) * (j < 2 ? 1.2 : 1)]); } W.tube(P, sides, '#ffffff');
+    // the cut stubs of old fronds, in a rough spiral, standing out of the trunk by a few centimetres, some broken off
+    if (!L) for (let i = 0; i < h * 30; i++) { const t = (i + q()) / (h * 30) * 0.97, a = i * 2.39996 + (q() - 0.5) * 0.5, [x, y, z] = at(t), r0 = R(t) * 0.98, o = 0.02 + q() * 0.045, w = 0.07 + q() * 0.035, hh = 0.09 + q() * 0.07, tilt = (q() - 0.5) * 0.05, k = 0.86 + q() * 0.22, c = (g) => [k * g * 1.1, k * g * 1.02, k * g * 0.9], pt = (s, e, d) => [x + Math.cos(a) * (r0 + d) - Math.sin(a) * s, y + e + tilt * Math.sign(s), z + Math.sin(a) * (r0 + d) + Math.cos(a) * s]; if (q() < 0.12) continue;
+      W.quad(pt(w * 0.7, 0, 0), pt(-w * 0.7, 0, 0), pt(-w, hh, o), pt(w, hh, o), c(0.95)).quad(pt(w, hh, o), pt(-w, hh, o), pt(-w * 0.8, hh + 0.02, -0.02), pt(w * 0.8, hh + 0.02, -0.02), c(1)); }
     const top = new Vector3(...at(1)), p = new Vector3(), d = new Vector3(), s = new Vector3(), up = new Vector3(), last = new Vector3();
     if (L < 2) W.lathe(top.x, top.z, [[0.2, -0.5], [0.34, -0.1], [0.28, 0.35], [0.05, 0.7]], '#a8845a', 9, { y: top.y });
     for (const f of fr) {

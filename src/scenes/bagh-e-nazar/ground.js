@@ -28,7 +28,7 @@ export function build(ctx) {
       vec3 col = mix(grass, mix(earth, litter, smoothstep(0.35, 0.7, shade + (c.r - 0.5) * 0.7)), worn * ${old ? '0.7' : '0.88'});
       col = mix(col, earth * vec3(1.15, 1.02, 0.9), smoothstep(0.35, 0.75, vKind.x + (c.r - 0.5) * 0.7));
       col = mix(vec3(0.46, 0.385, 0.29) * (0.8 + 0.4 * b.r), col, smoothstep(0.3, 0.7, vKind.y));
-      float far = smoothstep(uShadow.z * 0.72, uShadow.z * 0.98, distance(q, uShadow.xy)); col *= 1.0 - far * 0.62 * smoothstep(0.1, 0.8, shade + (c.a - 0.5) * 0.5) * (1.0 - uNight);
+      float far = smoothstep(uShadow.z * 0.72, uShadow.z * 0.98, distance(q, uShadow.xy)); col *= 1.0 - far * 0.8 * smoothstep(0.1, 0.8, shade + (c.a - 0.5) * 0.5) * (1.0 - uNight);
       diffuseColor.rgb = col; }` });
   const m = new Mesh(g, mat); m.receiveShadow = true; m.name = 'lawn'; G.add(m);
   // the land outside, out to the plain

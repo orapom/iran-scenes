@@ -14,14 +14,19 @@ export const meta = {
   id: 'bagh-e-nazar/beds', name: { fa: 'باغچه‌های گل دور حوض', en: 'Flower beds round the pool' }, kind: 'plant', place: 'bagh-e-nazar', made: 'code',
   size: { w: 29, d: 29, h: 1.3 }, sources: ['places/bagh-e-nazar/NOTES.md#plants'], budget: { tris: 420000 },
 };
-// one bush: w wide, h high; flowers: colours of its heads
-function bush(seed, { w, h, count, len, wid, hue, flowers = [], heads = 0, round = false }, far) {
-  if (far) { count /= 4.5; len *= 1.9; wid *= 2.3; heads = Math.round(heads * 0.6); }
-  const r = rng(seed), C = new Crown('diamond'), list = round ? [{ c: new Vector3(0, h * 0.48, 0), r: new Vector3(w, h * 0.52, w) }] : Array.from({ length: 9 }, () => { const a = r() * 6.28, d = Math.sqrt(r()) * w * 0.8, s = 0.24 + r() * 0.16; return { c: new Vector3(Math.cos(a) * d, h * (0.35 + r() * 0.45), Math.sin(a) * d), r: new Vector3(s, s * 1.2, s) }; });
+// one bush: w wide, h high; flowers: colours of its heads. step 0: seen from a step away, every leaf small and rounded, the heads flat rounds of small
+// flowers, paler in their middle; 1: from five metres; 2: from eleven; 3: from afar
+function bush(seed, { w, h, count, len, wid, hue, flowers = [], heads = 0, round = false }, step) {
+  const far = step > 1; if (step === 0) { count *= round ? 1 : 1.8; len *= 0.66; wid *= 0.68; } else if (step === 1) { count *= round ? 0.6 : 0.85; len *= round ? 1.25 : 0.92; wid *= round ? 1.3 : 1.05; } else { count /= 4.5; len *= 1.9; wid *= 2.3; heads = Math.round(heads * 0.6); if (step === 3) { count /= 2; len *= 1.8; wid *= 1.8; heads = Math.round(heads * 0.7); } }
+  const r = rng(seed), C = new Crown(step ? 'diamond' : 'plain'), list = round ? [{ c: new Vector3(0, h * 0.48, 0), r: new Vector3(w, h * 0.52, w) }] : Array.from({ length: 9 }, () => { const a = r() * 6.28, d = Math.sqrt(r()) * w * 0.8, s = 0.24 + r() * 0.16; return { c: new Vector3(Math.cos(a) * d, h * (0.35 + r() * 0.45), Math.sin(a) * d), r: new Vector3(s, s * 1.2, s) }; });
   if (round) C.core(list[0].c, list[0].r.clone().multiplyScalar(0.8), [0.05, 0.1, 0.025], r, 12, true);
   puffs(C, list, new Vector3(0, h * 0.25, 0), { count, len, wid, hang: -0.1, bend: round ? 0.75 : 0.6, open: round ? 0 : 0.35, col: (q, k) => { const l = (0.3 + 0.7 * k) * (0.75 + 0.5 * q()); return [hue[0] * l, hue[1] * l, hue[2] * l]; } }, r);
   if (!round) for (let i = 0; i < count / 6; i++) { const a = r() * 6.28, d = r() * w; C.leaf(new Vector3(Math.cos(a) * d, r() * h * 0.6, Math.sin(a) * d), new Vector3(r() - 0.5, r() - 0.2, r() - 0.5), new Vector3(Math.cos(a), 0.4, Math.sin(a)), len, wid, [hue[0] * 0.35, hue[1] * 0.35, hue[2] * 0.35], 0.6); }
-  for (let i = 0; i < heads; i++) { const f = list[Math.floor(r() * list.length)], t = around(Math.floor(r() * 24), 24, r); t.y = Math.abs(t.y) + 0.25; t.normalize(); const c = t.clone().multiply(f.r).multiplyScalar(1.12).add(f.c), k = new Color(flowers[Math.floor(r() * flowers.length)]), big = r() < 0.25 ? 1.7 : 1; for (let j = 0; j < (far ? 3 : 8); j++) { const a = j * 2.4, e = 0.4 + (j % 3) * 0.35, d = new Vector3(Math.cos(a) * e + t.x * 0.6, 0.45 + t.y * 0.4, Math.sin(a) * e + t.z * 0.6); C.leaf(c, d, t, (far ? 0.055 : 0.034) * big, (far ? 0.055 : 0.026) * big, [k.r * (0.8 + r() * 0.3), k.g * (0.7 + r() * 0.5), k.b], 0.7); } }
+  const u = new Vector3(), v = new Vector3(), d = new Vector3(), p = new Vector3(), spot = rng(seed + 1);
+  for (let i = 0; i < heads; i++) {
+    const f = list[Math.floor(spot() * list.length)], t = around(Math.floor(spot() * 24), 24, spot); t.y = Math.abs(t.y) + 0.25; t.normalize(); const c = t.clone().multiply(f.r).multiplyScalar(1.12).add(f.c), k = new Color(flowers[Math.floor(spot() * flowers.length)]), big = spot() < 0.25 ? 1.5 : 1, tone = (q, y) => [Math.min(1, k.r * q + y), Math.min(1, k.g * q + y * 0.75), k.b * q]; t.y += 0.5; t.normalize(); u.set(-t.z, 0, t.x).normalize(); v.crossVectors(t, u);
+    for (const [m, R, lift, s, y] of far ? [[3, 0, 0, 0.05, 0]] : step ? [[5, 0.002, 0, 0.026, 0], [1, -0.012, 0.004, 0.024, 0.16]] : [[8, 0.007, 0, 0.0165, 0], [5, 0.001, 0.004, 0.0125, 0.12]]) for (let j = 0; j < m; j++) { const a = j / m * 6.283 + i; d.copy(u).multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); p.copy(c).addScaledVector(d, R * big).addScaledVector(t, lift * big); d.addScaledVector(t, far ? 0.5 : 0.12); C.leaf(p, d, t, s * big, s * big * (far ? 1 : 1.05), tone(0.82 + 0.3 * r(), y), 0.7, 0, far ? 'diamond' : 'petal'); }
+  }
   return { leaf: C.geometry(), fill: C.inner?.geometry() };
 }
 export function build(ctx) {
@@ -38,8 +43,8 @@ export function build(ctx) {
 }
 const lant = ['#d9481c', '#e2622a', '#d83a5e', '#e79bb0', '#efb52a', '#c92f2a', '#e7704f'], K0 = { w: 0.55, h: 1.25, count: 620, len: 0.085, wid: 0.045, hue: [0.105, 0.2, 0.04], flowers: lant, heads: 22 };
 const SORTS = [[11, K0], [23, { ...K0, h: 1.4, heads: 16, hue: [0.125, 0.215, 0.05] }], [37, { ...K0, w: 0.5, h: 1.15, heads: 24, len: 0.1, wid: 0.035, flowers: ['#e2401c', '#d21f4a', '#ef8f1f', '#d94f8a', '#f0c02c'] }], [41, { w: 0.62, h: 1.2, count: 1100, len: 0.075, wid: 0.036, hue: [0.06, 0.125, 0.035] }], [53, { w: 1.05, h: 1.75, count: 5200, len: 0.05, wid: 0.028, hue: [0.12, 0.22, 0.04], round: true }]];
-export const kinds = () => [...SORTS.map(([n, o]) => { const near = bush(n, o), far = bush(n, o, true); return { lods: [near, far], r: o.w * 1.3, y: o.h / 2, foot: o.w * 0.62 }; }), rose()];
-export const looks = { leaf: { gloss: 0.04, through: 0.5, under: 0.15 }, bark: 'orange', sway: 0.9, flutter: 0.004, dist: [11] };
+export const kinds = () => [...SORTS.map(([n, o]) => { return { lods: [0, 1, 2, 3].map((k) => bush(n, o, k)), r: o.w * 1.3, y: o.h / 2, foot: o.w * 0.62 }; }), rose()];
+export const looks = { leaf: { gloss: 0.04, through: 0.5, under: 0.15, near: 1 }, bark: 'orange', sway: 0.9, flutter: 0.004, dist: [4.5, 11, 34] };
 // where the bushes stand: thick in the beds, the clipped ones along the building path
 export function places() {
   const r = rng(304), P = [];
