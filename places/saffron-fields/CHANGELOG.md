@@ -8,7 +8,8 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   the leathery clay, cracks only in patches, two scales mixed so no tile shows; straws and fallen tepals (`litter.js`). Planting: bunches
   of 4-15 flowers leaning out from one foot, with gaps. Earth banks between the plots to the far end (`banks.js`), a dirt track beside
   the field, drawn flowers thinning out into the painted violet. Night: pale petal edges, lighter shadows.
-- **Reviewed by:** by eye against refs 14, 16, 19, 04, 05, 13, 03, 09, 01; it follows `reviews/2026-12-22-codex.md` (the version before). No new Codex review.
+- **Reviewed by:** by eye against refs 14, 16, 19, 04, 05, 13, 03, 09, 01; it follows `reviews/2026-12-22-codex.md` (the version before). Codex (gpt-6.3-astra) reviewed this version after it went live,
+  `reviews/2026-12-22-codex-2.md`: realism 5 (was 4), accuracy 6.
 - **Frame:** GPU 7.0-7.4 ms least, 8.7-8.9 median; the version before, in the same run, 6.7-6.8 and 8.6-9.4 (busy machine). 2.1 M triangles.
 - **Left:** squatting pickers (finding 4, waiting for the shared pose); GPU still 0.2-0.7 ms over by the least value; see `briefs/PROGRESS.md`.
 

@@ -63,4 +63,14 @@ Next:
 4. Pickers squatting, patterned clothes, white sacks; neighbouring plots, pond, the other tracks; the track from the map's lines.
 5. A new outside review of this version.
 
+## Orchestrator, 15:51: pass 2 is live (70d8d8c); stopped until the owner says go on
+Checked on the live site: day, night, walking; no console errors. Next pass, from `reviews/2026-12-22-codex-2.md`:
+1. Pickers: `squatPick` and `kneelPick`, checked shirts and patterned scarves are promised for the people library; then one picker nearer, turned
+   three-quarters to the camera, visible on the phone too.
+2. Planting: dense runs, picked-over stretches with leaves only, gaps (refs 01, 09); more leaf tufts, uneven (ref 13).
+3. Soil: no ripples or sheen, half-buried clods (refs 14, 19), first on the phone. The big clods on the earth bank are pale flat chips when walking.
+4. Petals: broader, rounder, more translucent. Night: a little more separation on the phone.
+5. Frame time on a quiet machine, aim 6 ms; lighter refilling while walking.
+The shared explore camera fix is live too; `scene.onBeforeRender` still works with it and can go in a later pass.
+
 DONE
