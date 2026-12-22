@@ -15,12 +15,33 @@ import { interior, stone } from './interior-sheet.js';
 
 const CACHE = new WeakMap();
 
+// the gilding's own light, laid over the library's gold. By night: a ring of `n` floodlights at height `y` (n02, a08), over
+// each a pool of yellow-white that dies away over `reach` metres, taken up more by one plate than the next. By day: the
+// dome and the shafts stand clear of the arcades, so what they mirror at eye level is pale roofs and haze and no dark
+// wall (b10, a14): `lift` fills in the level belt which the courtyard's environment would draw there.
+export function gilt(m, { n = 12, y = 0, reach = 3, k = 1, sharp = 3, lift = 0, turn = 0, y2 = 0, key }) {
+  const f = (v) => v.toFixed(3), was = m.onBeforeCompile, id = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    { float ly = (vWp.y - ${f(y)}) / ${f(reach)}, lj = smoothstep(0.28, 0.4, gT.a), lp = mix(clamp((gT.a - 0.12) / 0.16, 0.0, 1.0), -0.6, lj);
+      float ls = pow(max(0.5 + 0.5 * cos((atan(vWn.z, vWn.x) + ${f(turn)}) * ${f(n)}), 1e-4), ${f(sharp)} * (1.0 - 0.6 * clamp(ly, 0.0, 1.0)));
+      totalEmissiveRadiance += uLamp * ${f(k)} * vec3(1.0, 0.64, 0.17) * gT.rgb * ls * exp(-ly * ly * (ly < 0.0 ? 5.0 : 1.0)) * (0.65 + 0.7 * lp);
+      ${y2 ? `{ float l2 = max(vWp.y - ${f(y2)}, 0.0); totalEmissiveRadiance += uLamp * ${f(k * 0.8)} * vec3(1.0, 0.64, 0.17) * gT.rgb * step(${f(y2)}, vWp.y) * exp(-l2 * l2 * 0.35) * (0.3 + 0.7 * pow(max(0.5 + 0.5 * cos(atan(vWn.z, vWn.x) * 6.0 - 1.9), 1e-4), 2.0)); }` : ''}
+      vec3 lr = inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix);
+      totalEmissiveRadiance += (1.0 - uLamp) * ${f(lift)} * diffuseColor.rgb * vec3(0.95, 0.93, 0.88) * smoothstep(-0.16, 0.06, lr.y) * (1.0 - smoothstep(0.14, 0.36, lr.y)) * (0.75 + 0.5 * lp); }`); };
+  m.customProgramCacheKey = () => id + '-gilt-' + [n, y, reach, k, sharp, lift, turn, y2, key].join();
+  return m;
+}
+
 // the camera looks west at the gold iwan; the morning sun stands behind it over the courtyard's east side
 export const SUN_DIR = new Vector3(0.55, 0.62, 0.3).normalize();
 
+// the shafts' gold: plates laid as a net; satin rather than mirror, for a sharper polish draws the arcades of the reflected
+// court as fine upright stripes
+export const shaftGold = (S, tilt = 0.02) => gilt(goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt, pillow: 0.012, tone: 0.12, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.34, env: 1.05, flood: 0.34, envNight: 0.5, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.35, fade: 0.7, key: 'shaft' }), { n: 3, y: 3.4, reach: 5.5, k: 3.8, sharp: 6, lift: 0.3, y2: 22.8 });
+
 export function shared(ctx) {
   let C = CACHE.get(ctx); if (C) return C;
-  const S = shrineShared(ctx, { sunDir: SUN_DIR, wallTop: 0.24, tile: '#2a2a3c', frame: '#b49250', floor: '#a49c8e', gold: '#c99a3c', flood: '#ffe6a6', sky: [[1.0, 1.0, 1.08], [0.31, 0.39, 0.72]], floorVary: 0.6 });
+  const S = shrineShared(ctx, { sunDir: SUN_DIR, wallTop: 0.24, tile: '#2a2a3c', frame: '#b49250', floor: '#a49c8e', gold: '#c99a3c', flood: '#ffe8b4', sky: [[1.0, 1.0, 1.08], [0.31, 0.39, 0.72]], floorVary: 0.6 });
   // a part shown alone (the part viewer) has no scene to set the lamps: read day or night from the palette it is given
   if (ctx.standalone && ctx.col?.sky1) Object.defineProperty(S.U.uLamp, 'value', { get: () => Math.min(1, Math.max(0, 1.05 - ctx.col.sky1.b / 0.6)), set() {} });
   const key = ctx.renderer;
@@ -34,16 +55,18 @@ export function shared(ctx) {
     m.emissive = new Color('#ffe0ae'); m.emissiveMap = t; m.emissiveIntensity = 0; m.userData.glow = glow;
     return m;
   });
-  tiled('bay', 'bay', 0.22); tiled('block', 'block', 0.3); tiled('fatimah', 'fatimah', 0.3); tiled('panel', 'panel', 0.3); tiled('panelLow', 'panelLow', 0.3); tiled('upBack', 'upBack', 0.8); tiled('lowBack', 'lowBack', 0.7, { rough: 0.6, env: 0.2 });
-  tiled('niche', 'niche', 0.75, { per: 2 }); lazy('nicheAO', () => { const m = M.niche.clone(); m.vertexColors = true; m.side = DoubleSide; m.userData.glow = 0.75; return m; });
+  tiled('bay', 'bay', 0.14); tiled('block', 'block', 0.3); tiled('fatimah', 'fatimah', 0.3); tiled('panel', 'panel', 0.3); tiled('panelLow', 'panelLow', 0.3); tiled('upBack', 'upBack', 0.5); tiled('lowBack', 'lowBack', 0.45, { rough: 0.6, env: 0.2 });
+  tiled('niche', 'niche', 0.45, { per: 2 }); lazy('nicheAO', () => { const m = M.niche.clone(); m.vertexColors = true; m.side = DoubleSide; m.userData.glow = 0.45; return m; });
   tiled('low', 'plaster', 0.7, { per: 1.9, rough: 0.6, env: 0.2 });
   // the gold: plates on the dome and minaret shafts (courses of gilded tiles, the "bricks" of the photos b05)
   // (sheets drawn one by one in the shader, no two alike, joints hair-thin: e15, e20, a13)
-  lazy('goldDome', () => goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.02, pillow: 0.014, tone: 0.13, joint: 0.005, seam: 0.42 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 1.0, envNight: 0.8, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.2, fade: 0.6, spots: [12, 16.5, 1.5, 7.5], key: 'dome' }));
+  lazy('goldDome', () => gilt(goldMaterial(S, null, { sheets: { w: 0.55, h: 0.33, per: 5.9, bond: true, tilt: 0.034, pillow: 0.018, tone: 0.14, joint: 0.005, seam: 0.42 }, color: 0xffca68, rough: 0.2, env: 1.08, flood: 0.32, envNight: 0.5, sheen: 0.8, floodY: new Vector3(14.5, 13, 0.4), upMin: 0.3, fade: 0.6, key: 'dome' }), { n: 12, y: 16.3, reach: 2.8, k: 5.0, sharp: 4.5, lift: 0.62 }));
   lazy('goldWall', () => goldMaterial(S, null, { world: 1, sheets: { w: 0.52, h: 0.36, tilt: 0.028, pillow: 0.022, tone: 0.16, joint: 0.004, seam: 0.3 }, color: 0xffd282, rough: 0.16, env: 1.0, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }));
-  lazy('goldShaft', () => goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt: 0.011, pillow: 0.008, tone: 0.1, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.2, env: 1.05, flood: 0.95, envNight: 0.8, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.22, fade: 0.7, spots: [3, 3.0, 6, 5.5], key: 'shaft' }));
-  lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xfcb850, rough: 0.13, env: 1.35, envNight: 0.7, flood: 0.34, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); m.vertexColors = true; m.side = DoubleSide; return m; });
-  lazy('goldTrim', () => goldMaterial(S, null, { color: 0xfcc872, rough: 0.24, env: 1.05, flood: 0.55, envNight: 0.9, sheen: 1.0, key: 'trim' }));
+  lazy('goldShaft', () => shaftGold(S));
+  lazy('goldHood', () => { const m = goldMaterial(S, null, { color: 0xfcb850, rough: 0.13, env: 1.35, envNight: 0.6, flood: 0.26, sheen: 1.0, floodY: new Vector3(7, 9, 0.2), key: 'hood' }); m.vertexColors = true; m.side = DoubleSide; return m; });
+  // the cups and plates under the minarets' galleries: the hood's polish, over the roofs instead of down in the iwan (e15, e20)
+  lazy('goldCorbel', () => { const m = gilt(goldMaterial(S, null, { color: 0xffc866, rough: 0.2, env: 1.2, envNight: 0.6, flood: 0.3, sheen: 1.0, key: 'corbel' }), { k: 0, lift: 0.32, key: 'corbel' }); m.vertexColors = true; m.side = DoubleSide; return m; });
+  lazy('goldTrim', () => goldMaterial(S, null, { color: 0xfcc872, rough: 0.24, env: 1.05, flood: 0.34, envNight: 0.7, sheen: 1.0, key: 'trim' }));
   // gold inside the rooms: lit by their own lamps, the same by day and night
   lazy('goldIn', () => new MeshStandardMaterial({ color: new Color('#eec25c'), metalness: 1, roughness: 0.22, envMap: S.env.room, envMapIntensity: 1.5 }));
   lazy('marble', () => marbleMaterial(S, marblePaving(key, { size: 768, panel: 7.2, slab: [1.2, 0.6], strip: 0.3, base: [0.88, 0.87, 0.84], dark: [0.38, 0.36, 0.36] }), { rough: 0.4, env: 0.6, envNight: 1.2, lamps: { at: umbrellaSpots(), color: '#eaf2ff', k: 0.5, base: 0.24, reach: 11 } }));

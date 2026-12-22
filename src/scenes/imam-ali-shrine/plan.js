@@ -39,7 +39,7 @@ export const SIDE = { x0: 17.8, x1: 30.5, in: 15.2, out: 20.7, h: 4.6 };
 export const MINARET = { x: 22.4, z: 11.85, r: 1.36, foot: 2.4, band: [17.0, 18.35], corbel: 19.75, panel: 21.3, open: 22.4, flange: 22.85, upper: 26.0, cap: 28.0, top: 29.7, rUp: 1.04, rGal: 2.0 };
 
 // the dome (A: 16.6 m across; 18.15 m from the foot of its blue band to the finial's top; profile traced from b10)
-export const DOME = { rMax: 8.3, drumR: 8.12, drum: [11.6, 14.5], band: [14.5, 15.96], base: 15.96, tip: 28.56, top: 32.65, windows: 12, win: { w: 2.1, sill: 11.9, h: 2.45 } };
+export const DOME = { rMax: 8.3, drumR: 8.12, drum: [11.6, 14.5], band: [14.5, 15.96], base: 15.96, tip: 28.11, top: 32.65, windows: 12, win: { w: 2.1, sill: 11.9, h: 2.45 } };
 // inside (p02): the drum from 11.61 m, windows 3.5 m high, the inner dome closing at 23.5 m, 13 m across
 export const INNER = { ring: 11.61, drumTop: 15.1, top: 23.5, r: 6.5 };
 export const ZARIH = { x: 6.35, z: 5.10, h: 4.0 };       // B: 6.35 long (east-west, p01) x 5.10 x 4 m high

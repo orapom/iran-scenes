@@ -63,3 +63,5 @@ P3 complete
 14:03 20 more minutes until 14:26 (passed on by the orchestrator): third short pass, builders e (parapet, gold front, tents) and f (riwaq shafts, lunettes)
 14:20 third short pass PUBLISHED f6762af (live inside a86189e) and seen on the live page. STOPPED: no runner, server or schedule is on. Pass 4 starts from new before frames when the owner says so (command in the 13:21 line).
 15:35 work until 15:55 (passed on by the orchestrator): fourth short pass, builders g (dome, city, corbel) and h (zarih, tomb chamber); Fable review short/rev/fable.md, Codex running
+15:49 fourth short pass PUBLISHED baf8fad (live inside 70d8d8c) and seen on the live page. STOPPED: no runner, server or schedule is on. Next: the 'Left' list of that CHANGELOG entry (night values in briefs/2026-12-22-short4-build.md), then pass 4 from new before frames when the owner says so (command in the 13:21 line; ports 8225-8247 may be taken by other sessions, use a free one).
+16:05 one hour until 17:04 (passed on by the orchestrator): round one, builders j (gold, night), k (iwan hood, cost), l (zarih, riwaq, cost), jobs and notes in .work/imam-ali-shrine/short/hour/

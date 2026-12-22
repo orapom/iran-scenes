@@ -71,15 +71,17 @@ export function build(ctx) {
       acc.panel.push(faceGeometry(rectPts(cx - w / 2 - eL, cx + w / 2 + eR, FOOT, TOP), [A], 0, (x, y) => [x / 0.23, y / 0.23]).applyMatrix4(m));
       acc.trim.push(ribbon([...A], 0.022, 0.03).applyMatrix4(m), ribbon(A.map(([x, y]) => [cx + (x - cx) * 1.13, y > 1.6 ? 1.6 + (y - 1.6) * 1.1 : y]), 0.012, 0.018).applyMatrix4(m));
       // the green light behind, brighter above
-      acc.back.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, FOOT, TOP), [], -0.09).applyMatrix4(m));
+      for (const [b0, b1] of [[FOOT, 0.95], [0.95, 1.25], [1.25, 1.55], [1.55, TOP]]) acc.back.push(faceGeometry(rectPts(cx - w / 2, cx + w / 2, b0, b1), [], -0.2).applyMatrix4(m));
       // the grille: turned knobs on a lattice of bars
       const step = 0.0655, inside = (x, y) => { let hit = false; for (let a = 0, b = A.length - 1; a < A.length; b = a++) { const [xa, ya] = A[a], [xb, yb] = A[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) hit = !hit; } return hit; };
       const nx = Math.floor(ow / step);
-      for (let a = 0; a <= nx; a++) { const x = cx - ow / 2 + (ow - nx * step) / 2 + a * step; let y1 = FOOT; for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; if (inside(x, y)) { o.position.set(x, y, -0.03); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); knobs.push(o.matrix.clone().premultiply(m)); y1 = y; } } acc.bar.push(boxGeometry(x - 0.006, x + 0.006, FOOT, y1 + 0.02, -0.036, -0.024).applyMatrix4(m)); }
-      for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; let l = 0; while (l < ow / 2 && inside(cx + l, y)) l += 0.02; if (l > 0.03) acc.hbar.push(boxGeometry(cx - l, cx + l, y - 0.0095, y + 0.0095, -0.034, -0.02).applyMatrix4(m)); }
+      for (let a = 0; a <= nx; a++) { const x = cx - ow / 2 + (ow - nx * step) / 2 + a * step; let y1 = FOOT; for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; if (inside(x, y)) { o.position.set(x, y, -0.03); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); knobs.push(o.matrix.clone().premultiply(m)); y1 = y; } } acc.bar.push(boxGeometry(x - 0.005, x + 0.005, FOOT, y1 + 0.02, -0.036, -0.024).applyMatrix4(m)); }
+      for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; let l = 0; while (l < ow / 2 && inside(cx + l, y)) l += 0.02; if (l > 0.03) acc.hbar.push(boxGeometry(cx - l, cx + l, y - 0.0065, y + 0.0065, -0.04, -0.026).applyMatrix4(m)); }
       if (isDoor) { acc.trim.push(boxGeometry(cx - 0.03, cx + 0.03, FOOT, 1.65, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.6, 1.67, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.0, 1.06, -0.02, 0.03).applyMatrix4(m)); }
       for (const s of [-1, 1]) { o.position.set(cx + s * (w / 2 - 0.2), 2.24, 0.012); o.updateMatrix(); bosses.push(o.matrix.clone().premultiply(m)); }
     }
+    // the recess closed at its two ends and its sill
+    acc.back.push(boxGeometry(-bw - 0.01, -bw + 0.01, FOOT, TOP, -0.2, -0.004).applyMatrix4(m), boxGeometry(bw - 0.01, bw + 0.01, FOOT, TOP, -0.2, -0.004).applyMatrix4(m), boxGeometry(-bw, bw, FOOT - 0.02, FOOT + 0.01, -0.2, -0.004).applyMatrix4(m));
     knobEnds.push([knobs.length, nn, nn[0] ? hx : hz]);
     // the half-columns between the bays, one to each; over each capital a flat upright panel (d08)
     for (let i = 1; i < n; i++) { o.scale.set(1, 1, 1); o.rotation.set(0, 0, 0); o.position.set(-bw + i * w, 0, 0.03); o.updateMatrix(); cols.push(o.matrix.clone().premultiply(m)); acc.plate.push(boxGeometry(-bw + i * w - 0.08, -bw + i * w + 0.08, 1.66, TOP, 0, 0.055).applyMatrix4(m)); }
@@ -105,18 +107,23 @@ export function build(ctx) {
   prof('plate2', [[-0.12, 3.665], [-0.12, 3.77]], 0.3); fil(-0.12, 3.775, 0.028); prof('plate2', [[-0.1, 3.8], [-0.95, 3.82]], 0.3);
   acc.gold.push(boxGeometry(-hx + 0.8, hx - 0.8, 3.8, 3.84, -hz + 0.8, hz - 0.8));
   const green = new MeshBasicMaterial({ color: '#17a35c', toneMapped: false });
+  const barM = new MeshStandardMaterial({ color: '#77797a', metalness: 1, roughness: 0.3, envMap: S.env.room, envMapIntensity: 0.9 });   // the lattice behind the knobs, in their shade
+  const knobM = new MeshStandardMaterial({ color: '#f3f2ee', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.7, vertexColors: true });
   for (const g of acc.plate) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.14, uv.getY(i) / 0.23); }
-  const out = meshesOf(acc, { foot: I.onyxL, panel: chasedS, plate: chasedS, back: green, trim: M.silverIn, gold: bandG, plate2: bandG, cavetto: chasedG, fillet: M.goldIn, enamel, bar: M.silverIn, hbar: M.silverIn }, { shadow: [], noCollide: [], name: 'zarih' });
+  const out = meshesOf(acc, { foot: I.onyxL, panel: chasedS, plate: chasedS, back: green, trim: M.silverIn, gold: bandG, plate2: bandG, cavetto: chasedG, fillet: M.goldIn, enamel, bar: barM, hbar: barM }, { shadow: [], noCollide: [], name: 'zarih' });
   root.add(...Object.values(out));
   { // the light behind the grille: bright green in the upper half, dark below (d11, e24)
-    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#04170d'), b = new Color('#10b455'), q = new Color();
-    for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 1.0) / 0.7))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
+    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#020b06'), b = new Color('#06b84e'), q = new Color();
+    for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 0.9) / 0.65))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
   }
   const inst = (geo, mat, list) => { const m = new InstancedMesh(geo, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.noCollide = true; m.frustumCulled = false; root.add(m); return m; };
   // the knobs side by side, only the sides that face the eye (the light behind hides the others): round ones near, eight-faced from 3 m
-  { const near = new SphereGeometry(0.0235, 6, 4).scale(1.05, 0.95, 1.1), far = new OctahedronGeometry(0.026).scale(1.05, 0.95, 1.1); far.setAttribute('normal', far.attributes.position.clone()); far.normalizeNormals();
+  { // near: the half of a turned spindle that faces the eye, from one crossbar to the next, a round knob between two collars (d13)
+    const near = new LatheGeometry([[0.008, -0.031], [0.013, -0.024], [0.01, -0.019], [0.0225, -0.008], [0.0225, 0.008], [0.01, 0.019], [0.013, 0.024], [0.008, 0.031]].map(([r, y]) => new Vector2(r, y)), 4, -Math.PI / 2, Math.PI), far = new OctahedronGeometry(0.026).scale(1.05, 0.95, 1.1); far.setAttribute('normal', far.attributes.position.clone()); far.normalizeNormals();
+    // each turns dark where it curves away into the grille
+    for (const g of [near, far]) { const n = g.attributes.normal, c = new Float32Array(n.count * 3); for (let i = 0; i < n.count; i++) c.fill(0.22 + 0.78 * Math.max(0, Math.min(1, n.getZ(i) * 0.85 + n.getY(i) * 0.35)), i * 3, i * 3 + 3); g.setAttribute('color', new Float32BufferAttribute(c, 3)); }
     const l = new LOD(), eye = new Vector3(), S4 = []; let i0 = 0;
-    for (const [i1, ax, at] of knobEnds) { const list = knobs.slice(i0, i1), two = [near, far].map((g) => { const m = inst(g, M.silver, list); l.add(m); return m; }); S4.push([two, ax, at]); i0 = i1; }
+    for (const [i1, ax, at] of knobEnds) { const list = knobs.slice(i0, i1), two = [near, far].map((g) => { const m = inst(g, knobM, list); l.add(m); return m; }); S4.push([two, ax, at]); i0 = i1; }
     l.update = (cam) => { l.worldToLocal(eye.setFromMatrixPosition(cam.matrixWorld)); const dx = Math.max(0, Math.abs(eye.x) - hx), dz = Math.max(0, Math.abs(eye.z) - hz), n = Math.hypot(dx, dz) < 3; for (const [[a, b], [nx, nz], at] of S4) { const on = eye.x * nx + eye.z * nz > at - 0.1; a.visible = on && n; b.visible = on && !n; } };
     root.add(l); }
   const post = new MeshStandardMaterial({ color: '#cfcdc8', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.6 });   // silver a shade deeper than the grille (d08, d11)

@@ -1,5 +1,5 @@
-// The worked gold and enamel of the iwan's front, from a13, e07, e12, d14: plates embossed with a net of lozenges and
-// bosses (the pilasters between the panels), cobalt enamel with fine gold scrolls (cartouches, corner pieces, lattice
+// The worked gold and enamel of the iwan's front, from a13, e07, e12, d14: plates embossed with a net of pointed
+// cells between wavy lines (the pilasters between the panels), cobalt enamel with fine gold scrolls (cartouches, corner pieces, lattice
 // windows), and gold leaf-work in relief (the niche of the vase, the doors). Drawn as height fields and small sheets.
 import { MeshStandardMaterial, CanvasTexture, SRGBColorSpace, RepeatWrapping, Vector3 } from 'three';
 import { dataTex, normalBytes } from '../../lib/shrine/textures.js';
@@ -25,8 +25,8 @@ const fromCanvas = (c) => { const d = c.getContext('2d').getImageData(0, 0, c.wi
 
 export function goldRelief(S) {
   const o = { color: 0xf0cc84, rough: 0.28, env: 1.15, flood: 0.75, envNight: 1.0, sheen: 1.4, floodY: new Vector3(1, 17, 0.5), upMin: 0.35 };
-  // the lozenge net: 0.25 m a repeat; ridges on both diagonals, a boss in every lozenge
-  const net = relief(S, 128, 128, (u, v) => { const a = Math.abs(((u + v) % 1) - 0.5) * 2, b = Math.abs(((u - v + 1) % 1) - 0.5) * 2, r = Math.max(Math.pow(a, 9), Math.pow(b, 9)); let bo = 0; for (const [x, y] of [[0.5, 0.0], [0, 0.5], [1, 0.5], [0.5, 1]]) bo = Math.max(bo, 1 - Math.hypot(u - x, v - y) / 0.16); return Math.min(1, 0.25 + 0.75 * r + 0.6 * Math.max(0, bo)); });
+  // the net of the pilasters (a13): raised wavy lines that lean together and part by turns, plain pointed cells between them; 0.25 m a repeat
+  const net = relief(S, 128, 128, (u, v) => { const c = 0.235 * Math.cos(v * Math.PI * 2), sl = Math.hypot(1, 0.235 * 6.283 * Math.sin(v * Math.PI * 2)), near = (x) => { const d = Math.abs(((u - x) % 1 + 1.5) % 1 - 0.5); return d / sl; }, d = Math.min(near(0.25 + c), near(0.75 - c)); return 0.42 + 0.58 * Math.sqrt(Math.max(0, 1 - (d / 0.045) ** 2)); });
   const leaf = relief(S, 256, 256, fromCanvas(islimi(256, { ground: '#282828', line: '#d8d8d8', line2: '#777777', cols: ['#ffffff', '#bbbbbb', '#ffffff'], heart: '#444444', weight: 1.5 })), 2.6, 0.55);
   const P = tilePainter({ W: 256, H: 384, w: 1, h: 1.5 }); P.fill(P.rect(0, 0, 1, 1.5), '#3a3a3a'); vase(P, 0.5, 0.08, 1.36, { col: '#e8e8e8', cols: ['#ffffff', '#cccccc', '#f0f0f0'], stem: '#a8a8a8' });
   const pot = relief(S, 256, 384, fromCanvas(P.cv), 2.6, 0.6);

@@ -66,10 +66,13 @@ function corniceTile() {
 // tier's line, early at its edges (the ribs), late in its middle (the pointed hollow); counts: cells a side in each tier
 function squareMuqarnas(w0, w1, y0, y1, counts) {
   const n = counts.length, out = (w1 - w0) / 2 / n, dy = (y1 - y0) / n, XS = [-1, -0.5, 0, 0.5, 1], HS = [0, 0.3, 0.55, 0.8, 1], pos = [], col = [], uv = [];
-  counts.forEach((c, k) => { const q = w0 / 2 + out * k, at = (i, a, h) => { const s = 0.12 + 0.7 * (1 - Math.abs(a) ** 1.3), f = Math.max(0, (h - s) / (1 - s)) ** 1.4, z = q + out * f, t = (i + (a + 1) / 2) / c * 2 - 1, ao = 0.82 - 0.72 * h * (1 - f * 0.35) * (1 - 0.35 * Math.abs(a)); return [t * z, y0 + dy * (k + h), z, ao, (a + 1) / 2, h]; };
+  counts.forEach((c, k) => { const q = w0 / 2 + out * k, at = (i, a, h) => { const s = 0.12 + 0.7 * (1 - Math.abs(a) ** 1.3), f = Math.max(0, (h - s) / (1 - s)) ** 1.4, z = q + out * f - (k ? 0.75 * out * (1 - f) * (1 - a * a) : 0), t = (i + (a + 1) / 2) / c * 2 - 1, ao = 0.82 - 0.72 * h * (1 - f * 0.35) * (1 - 0.35 * Math.abs(a)); return [t * z, y0 + dy * (k + h), z, ao, (a + 1) / 2, h]; };
     for (let i = 0; i < c; i++) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const A = at(i, XS[a], HS[b]), B = at(i, XS[a + 1], HS[b]), D = at(i, XS[a + 1], HS[b + 1]), E = at(i, XS[a], HS[b + 1]); for (const p of [A, B, D, A, D, E]) { pos.push(p[0], p[1], p[2]); col.push(p[3], p[3], p[3]); uv.push(p[4], p[5]); } } });
   const one = new BufferGeometry(); one.setAttribute('position', new Float32BufferAttribute(pos, 3)); one.setAttribute('color', new Float32BufferAttribute(col, 3)); one.setAttribute('uv', new Float32BufferAttribute(uv, 2)); one.computeVertexNormals();
-  return mergeGeometries([0, 1, 2, 3].map((s) => one.clone().rotateY(s * Math.PI / 2)));
+  // the points that hang where two cells of a tier meet (e04)
+  const pts = []; counts.forEach((c, k) => { if (!k) return; const z = w0 / 2 + out * k, h = dy * 0.5; for (let i = 0; i <= c; i++) { const g = new ConeGeometry(0.034, h, 4).rotateX(Math.PI).toNonIndexed().translate((i / c * 2 - 1) * z, y0 + dy * k - h * 0.4, z - 0.005), n = g.attributes.position.count; g.setAttribute('color', new Float32BufferAttribute(new Float32Array(n * 3).fill(0.75), 3)); const u = g.attributes.uv; for (let j = 0; j < n; j++) u.setXY(j, 0.5, 0.62); pts.push(g); } });
+  const all = mergeGeometries([one, ...pts]);
+  return mergeGeometries([0, 1, 2, 3].map((s) => all.clone().rotateY(s * Math.PI / 2)));
 }
 function drops(w, y, n) { const L = []; for (let s = 0; s < 4; s++) for (let i = 0; i < n; i++) { const t = ((i + 0.5) / n - 0.5) * w; L.push(new ConeGeometry(0.017, 0.11, 4).rotateX(Math.PI).toNonIndexed().translate(t, y, w / 2 - 0.02).rotateY(s * Math.PI / 2)); } return mergeGeometries(L); }
 
@@ -108,7 +111,7 @@ export function build(ctx) {
   const slabM = new MeshStandardMaterial({ color: '#8a8475', roughness: 0.9 }), gal = new Mesh(new BoxGeometry(w + 1.3, 0.12, w + 1.3), slabM); gal.position.y = CLOCK.balcony; gal.castShadow = true; g.add(gal);
   const ct = corniceTile(), nm = tileMaterial(S, ct, null, { rough: 0.6 }), beadM = new MeshBasicMaterial({ color: '#cfccc2', toneMapped: false });   // rows of small bulbs hang from both eaves (e05, n03)
   nm.emissive.set('#d8e4ff'); nm.emissiveMap = ct; nm.emissiveIntensity = 0; nm.vertexColors = true; nm.side = DoubleSide;
-  g.add(new Mesh(squareMuqarnas(w, w + 1.25, CLOCK.balcony - 0.72, CLOCK.balcony - 0.06, [18, 19, 20, 21]), nm), new Mesh(squareMuqarnas(w, w + 1.4, f1 - 0.1, CLOCK.cornice - 0.06, [17, 18, 19, 20, 21, 22]), nm), new Mesh(mergeGeometries([drops(w + 1.3, CLOCK.balcony - 0.1, 64), drops(w + 1.5, CLOCK.cornice - 0.12, 68)]), beadM));
+  g.add(new Mesh(squareMuqarnas(w, w + 1.25, CLOCK.balcony - 0.72, CLOCK.balcony - 0.06, [6, 11, 12, 13]), nm), new Mesh(squareMuqarnas(w, w + 1.4, f1 - 0.1, CLOCK.cornice - 0.06, [6, 11, 12, 13, 14]), nm), new Mesh(mergeGeometries([drops(w + 1.3, CLOCK.balcony - 0.1, 64), drops(w + 1.5, CLOCK.cornice - 0.12, 68)]), beadM));
   { const cap = new Mesh(new BoxGeometry(w + 1.5, 0.14, w + 1.5), slabM); cap.position.y = CLOCK.cornice; cap.castShadow = true; g.add(cap); }
   const rail = new InstancedMesh(new CylinderGeometry(0.025, 0.025, 0.9, 5), M.goldTrim, 48), d = new Object3D(); let n = 0;
   for (let s = 0; s < 4; s++) for (let i = 0; i < 12; i++) { const t = (i / 12 - 0.5) * (w + 1.3), h = (w + 1.3) / 2; const [x, z] = [[t, h], [h, -t], [-t, -h], [-h, t]][s]; d.position.set(x, CLOCK.balcony + 0.62, z); d.updateMatrix(); rail.setMatrixAt(n++, d.matrix); }

@@ -49,7 +49,7 @@ the point are reversed in it: "15.18" is 18.15) · **ALMERJA-D** https://www.alm
 
 ## Gold iwan {#gold-iwan}
 The front in a07, a08 and n13 (October 2023) is a printed cover on a scaffold, not the building: use p01 and a13 (PLAN.md).
-Hood: see PLAN.md and `hood.js`; seen from below (a13) each cell is a cup whose edge, a bright half-round band, swells toward the court; it is dark inside, and pairs of ribs run down between the cups. Its sheets are about 0.42 m a side (a13).
+Hood: see PLAN.md and `hood.js`; seen from below (a13) each cell is scooped back into the hood: its edge, a bright band, lies furthest back in the middle and comes forward at both ends; it is dark inside, and a pair of ribs stands on the middle of each edge (read again on 22 Dec 2026; the first reading had the cells bulging out). Its sheets are about 0.42 m a side (a13).
 A bare-looking flagpole of about 5 m stands on the roof behind the front (a08).
 
 ## Site map {#site-map}

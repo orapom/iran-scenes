@@ -3,7 +3,7 @@
 // mirror mosaic on walls, arches and star vaults, white marble piers under the transverse arches, crystal chandeliers.
 // Ways in: from the gold iwan down five steps, three from each of the north and south courts, and the tomb chamber's
 // doors on its east, north and south (its west door is closed by a silver grille). The floor is the courtyard's level.
-import { LatheGeometry, Vector2, InstancedMesh, CylinderGeometry, MeshBasicMaterial, Frustum, Sphere, Group, Mesh, Matrix4, Vector3, DoubleSide, BufferGeometry, Float32BufferAttribute } from 'three';
+import { ShaderChunk, LatheGeometry, Vector2, InstancedMesh, CylinderGeometry, MeshBasicMaterial, Frustum, Sphere, Group, Mesh, Matrix4, Vector3, DoubleSide, BufferGeometry, Float32BufferAttribute } from 'three';
 import { RIWAQ, RAWDA, FRONT, PLATFORM } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, boxGeometry, doorPts, meshesOf, ribbon } from './arcade.js';
@@ -35,6 +35,14 @@ export function starVault(x0, x1, z0, z1, y, rise, n = 14) {
 const flute = (g) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); if (y < 2.84 || y > 3.36) continue; const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), t = y < 3.07 ? (y - 2.84) / 0.23 : (y - 3.07) / 0.27, k = 1 - 0.14 * t * Math.pow(Math.abs(Math.sin(a * 5 + (y < 3.07 ? 0 : Math.PI / 2))), 0.6); p.setX(i, x * k); p.setZ(i, z * k); } g.computeVertexNormals(); return g; };
 export const basis = (t, n, o) => new Matrix4().makeBasis(new Vector3(t[0], 0, t[1]), new Vector3(0, 1, 0), new Vector3(n[0], 0, n[1])).setPosition(o[0], 0, o[1]);
 
+// a material of the closed rooms: neither sun nor moon reaches it, so their light and its shadow are not worked out at all
+const LAMPS_ONLY = ShaderChunk.lights_fragment_begin.replace('#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )', '#if 0');
+export function indoor(m) {
+  if (!m?.isMeshStandardMaterial || m.userData.indoor) return m; m.userData.indoor = true;
+  const own = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { own.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', LAMPS_ONLY); };
+  m.customProgramCacheKey = () => `${key}-indoor`; return m;
+}
 // the marble of the walls without the sun: no window opens on it, only the lamps light it; it follows the base stone's brightness
 function lampLit(base) {
   const m = base.clone(), own = base.onBeforeCompile, key = base.customProgramCacheKey();
@@ -87,13 +95,13 @@ function lampMirror(S, base, o, gain) {
   m.onBeforeCompile = (sh, r) => { lib(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 rw = abs(vWp.xz);
         float rl = min(min(min(length(rw - vec2(12.0, 0.0)), length(rw - vec2(0.0, 12.6))), min(length(rw - vec2(12.0, 6.5)), length(rw - vec2(6.5, 12.6)))), length(rw - vec2(12.0, 12.6)));
         float rk = smoothstep(5.6, 1.8, length(vec2(rl, vWp.y - 6.8)));
-        diffuseColor.rgb *= mix(vec3(1.0, 1.02, 1.06), vec3(1.5, 1.12, 0.68), smoothstep(0.3, 0.8, rk + (mFac.y - 0.5) * 0.7)) * (0.9 + 0.7 * rk); }
+        diffuseColor.rgb *= mix(vec3(1.0, 1.02, 1.06), vec3(1.3, 1.1, 0.84), smoothstep(0.3, 0.8, rk + (mFac.y - 0.5) * 0.7)) * (0.9 + 0.7 * rk); }
       #include <normal_fragment_maps>`); };
   m.customProgramCacheKey = () => key + '-riwaq'; return m;
 }
 
 export function build(ctx) {
-  const { M, I, S } = shared(ctx), glass = lampMirror(S, M.mirror, { hexTone: 0.85, glass: 0.03, strap: 0.4, frameW: 0.008, frameCol: '#1a2038' }, 1.25), cut = lampMirror(S, M.mirrorMuq, { glass: 0.05 }, 1.0), low = [], root = new Group(); root.name = 'riwaq'; cut.vertexColors = true; cut.side = DoubleSide;
+  const { M, I, S } = shared(ctx), glass = lampMirror(S, M.mirror, { hexTone: 0.8, low: 0.62, glass: 0.05, strap: 0.84, frameW: 0.01, frameCol: '#525b74', depth: 0.28, tilt: 0.95, glint: 1.1 }, 0.92), vaultGlass = lampMirror(S, M.mirrorGold, { hexTone: 0.84, glass: 0.06, strap: 0.84, frameW: 0.009, low: 0.6, frameCol: '#69718a', depth: 0.25, tint: '#eceef0', glint: 0.9, flash: 1.4 }, 0.85), cut = lampMirror(S, M.mirrorMuq, { glass: 0.05 }, 1.0), low = [], root = new Group(); root.name = 'riwaq'; cut.vertexColors = true; cut.side = DoubleSide;
   const R = RIWAQ, q = RAWDA.outer, acc = { mirror: [], vault: [], white: [], band: [], floor: [], pier: [], wood: [], silver: [], steps: [], door: [], frieze: [] }, shafts = [], walls = [];
   const uvB = (x, y) => [x / 1.6, (y - DADO) / (BAND - DADO)];
   // a wall from a to b along its own x, doorways [centre, width, height] cut through every layer
@@ -141,7 +149,7 @@ export function build(ctx) {
   for (const x of [-9.6, -3.35, 3.35, 9.6]) { across(x, R.z0, x, -q); across(x, q, x, R.z1); }
   // five steps down from the gold iwan's level, inside the thickness of the front
   const x1 = FRONT.back - 0.02; for (let i = 0; i < 5; i++) acc.steps.push(boxGeometry(R.x1 + i * 0.45 - (i ? 0 : 0.45), R.x1 + (i + 1) * 0.45 + (i === 4 ? x1 - R.x1 - 2.25 : 0), 0, (i + 1) * 0.2, -1.4, 1.4));
-  const out = meshesOf(acc, { mirror: glass, vault: M.mirrorGold, ...Object.fromEntries(walls.map((_, i) => [`muq${i}`, cut])), white: lampLit(I.white), band: I.plaque, floor: I.floor, pier: I.white, wood: I.wood, door: I.door, frieze: I.frieze, silver: M.silver, steps: I.white }, { shadow: [], noCollide: ['vault', ...walls.map((_, i) => `muq${i}`)], name: 'riwaq' });
+  const out = meshesOf(acc, { mirror: glass, vault: vaultGlass, ...Object.fromEntries(walls.map((_, i) => [`muq${i}`, cut])), white: lampLit(I.white), band: I.plaque, floor: I.floor, pier: I.white, wood: I.wood, door: I.door, frieze: I.frieze, silver: M.silver, steps: I.white }, { shadow: [], noCollide: ['vault', ...walls.map((_, i) => `muq${i}`)], name: 'riwaq' });
   root.add(...Object.values(out)); { const uv = out.frieze.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.92 + 0.5, (uv.getY(i) - 3.52) / 0.4); }
   const muqs = walls.map((_, i) => out[`muq${i}`]), muqG = new Group(); muqG.name = 'riwaq-muq'; muqG.add(...muqs); root.add(muqG);
   const S3 = shaftSet(shafts, I.shaft, walls, muqs); root.add(S3.group);
@@ -151,6 +159,7 @@ export function build(ctx) {
     F.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix(0.95, 0.62, pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.5));\n#include <opaque_fragment>'); }; F.customProgramCacheKey = () => 'riwaq-floor'; }
   root.userData.fine = root.children.filter((o) => o === muqG || o.name === 'riwaq-shafts' || o.name?.includes('chandelier'));
   out.steps.userData.noCollide = out.floor.userData.noCollide = true;   // walked on, not walked into
+  for (const m of [glass, vaultGlass, cut, out.white.material]) indoor(m);
   root.userData.floors = [out.floor, out.steps]; void Mesh;
   return root;
 }

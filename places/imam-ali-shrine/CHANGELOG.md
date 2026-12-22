@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, fifth short pass after pass 3 (17 minutes, three builders)
+- Night: each floodlight its own pale pool on the dome and the minarets, darker gold between, lit finials, tiles less evenly
+  lit. Day: the dome's dark belt is gone, plates vary more; flat plates on the ring over the minarets' cups.
+- Iwan hood: cells scooped back into the hood with the pair of ribs on the middle of each lip, read again on a13 (they
+  bulged the other way before); nine tiers as before; finer sheet joints; the pilasters' net of wavy lines.
+- Zarih: turned bars and knobs before a deep recess lit from within. Riwaq: larger strapwork, silver vaults. Clock tower:
+  staggered deeper cells, six wide niches in the lowest tier.
+- Speed: closed rooms no longer work out the sun. GPU, least value, loaded machine: tomb chamber 4.7-4.9 ms, riwaq 5.1, before
+  the iwan 4.9, set view 4.5 (budget 6); the 11 ms before the iwan noted below was not seen again.
+- Reviewed by the orchestrator against a13, n02, d13, d02: fourteen views, day and night, desktop and phone; all 30 waypoints
+  reached on foot.
+- Left: the hood's and front's gold is matt and tan from near (a13: deep, glossy, dark between); the cap's zigzag rows; the
+  riwaq's bands of teeth and gold-edged panels (d02); the near figures' triangles; the zarih's door panels.
+
 ## 2026-12-22, fourth short pass after pass 3 (25 minutes)
 - Dome: fuller shoulders and a shorter tip, from a08 and b10 (16.6 m across and 32.65 m high as before). Minarets: three
   tiers of deep pointed cups under the galleries (e15). City: lower, grey-beige, dusty with distance.

@@ -3,11 +3,10 @@
 // 17 m a band of blue enamel with Quran 62:9 in gold (e15); three tiers of gilded muqarnas and a plain gold ring; the gallery (e20): twelve pierced girih
 // panels, slim posts with cusped arches under a flat eave with a fringe, horn loudspeakers, lamps (lit green by night); a gilded shaft 2.1 m across, a ribbed melon cap and a finial,
 // 29.7 m to its top. Built about its own axis at the origin, y from the courtyard floor; front.js places the two.
-import { Group, Mesh, LatheGeometry, CylinderGeometry, Vector2, MeshStandardMaterial, Color, MeshBasicMaterial, InstancedMesh, Object3D, BufferGeometry, Float32BufferAttribute, BackSide, ConeGeometry, BoxGeometry, DoubleSide, Vector3 } from 'three';
+import { Group, Mesh, LatheGeometry, CylinderGeometry, Vector2, MeshStandardMaterial, Color, MeshBasicMaterial, InstancedMesh, Object3D, BufferGeometry, Float32BufferAttribute, BackSide, ConeGeometry, BoxGeometry, DoubleSide } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MINARET } from './plan.js';
-import { shared } from './context.js';
-import { goldMaterial } from '../../lib/shrine/gold.js';
+import { shared, shaftGold } from './context.js';
 import { archPts } from '../../lib/shrine/arch.js';
 import { tilePainter } from '../../lib/shrine/tiles.js';
 import { arab, girih } from '../../lib/shrine/ornament.js';
@@ -43,6 +42,17 @@ function muqTier(r0, r1, y0, y1, n, odd) {
   }
   return mergeGeometries(geos);
 }
+// the ring over the cups (e15, e20): n flat upright plates set edge to edge, each turned a hair its own way, so that one is
+// pale beside a deep one
+function ringPlates(r, y0, y1, n) {
+  const P = [], N = [], C = [], gap = 0.0025, rnd = (i, k) => { const x = Math.sin(i * 12.99 + k * 78.23) * 43758.55; return x - Math.floor(x); };
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2, b = (i + 1) / n * Math.PI * 2, e = gap / r, m = (a + b) / 2 + (rnd(i, 1) - 0.5) * 0.12, t = (rnd(i, 2) - 0.5) * 0.12, c = 0.78 + 0.22 * rnd(i, 3);
+    const v = (q, y) => [Math.cos(q) * r, y, Math.sin(q) * r], A = v(a + e, y0), B = v(b - e, y0), D = v(a + e, y1), E = v(b - e, y1);
+    for (const p of [A, D, B, B, D, E]) { P.push(...p); N.push(Math.cos(m) * Math.cos(t), Math.sin(t), Math.sin(m) * Math.cos(t)); C.push(c, c, c); }
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); return g;
+}
 // the enamel band (e15, e20): cobalt with fine gold scrolls, a guard of gold knots at each edge, and on it in gold, in two rows, the
 // verse of the call to Friday prayer, Quran 62:9, read on e15 (NOTES.md#inscriptions; the shaping of the letters is ours: a
 // naskh for the real thuluth, and the verse once round). The sheet goes once round.
@@ -61,14 +71,12 @@ function parapetTexture() {
   const t = P.texture(); t.wrapS = 1000; t.repeat.set(4, 1); return t;
 }
 const SHARE = new WeakMap();
-// the shaft's gold: satin, not mirror: a sharper polish drew the arcades of the reflected court as fine upright stripes
-const shaftGold = (S) => goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt: 0.011, pillow: 0.008, tone: 0.1, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.46, env: 1.05, flood: 0.95, envNight: 0.8, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.22, fade: 0.7, spots: [3, 3.0, 6, 5.5], key: 'shaft' });
 
 export function build(ctx) {
   const { M, U, S } = shared(ctx), Q = MINARET, [b0, b1] = Q.band;
   const g = new Group(); g.name = 'minaret';
   let H = SHARE.get(ctx);
-  if (!H) { const enam = (t) => new MeshStandardMaterial({ map: t, roughness: 0.3, metalness: 0.05, emissive: '#ffeed2', emissiveMap: t, emissiveIntensity: 0 }); H = { shaft: shaftGold(S), band: enam(bandTexture()), glow: new MeshBasicMaterial({ color: '#1c150c', side: BackSide }), panel: enam(parapetTexture()), horn: new MeshStandardMaterial({ color: '#8a7346', metalness: 0.7, roughness: 0.35, side: DoubleSide }), box: new MeshStandardMaterial({ color: '#33322f', roughness: 0.6 }), fit: new MeshBasicMaterial({ color: '#77736a', toneMapped: false }) }; SHARE.set(ctx, H); }
+  if (!H) { const enam = (t) => new MeshStandardMaterial({ map: t, roughness: 0.3, metalness: 0.05, emissive: '#ffeed2', emissiveMap: t, emissiveIntensity: 0 }); H = { shaft: shaftGold(S), upper: shaftGold(S, 0.008), band: enam(bandTexture()), glow: new MeshBasicMaterial({ color: '#1c150c', side: BackSide }), panel: enam(parapetTexture()), horn: new MeshStandardMaterial({ color: '#8a7346', metalness: 0.7, roughness: 0.35, side: DoubleSide }), box: new MeshStandardMaterial({ color: '#33322f', roughness: 0.6 }), fit: new MeshBasicMaterial({ color: '#77736a', toneMapped: false }) }; SHARE.set(ctx, H); }
   const add = (geo, mat, cast) => { const m = new Mesh(geo, mat); m.castShadow = !!cast; m.receiveShadow = true; g.add(m); return m; };
   // the marble foot, eight-sided, and the shaft
   add(mergeGeometries([new CylinderGeometry(1.72, 1.8, Q.foot - 1.15, 8), new CylinderGeometry(1.85, 1.9, 0.18, 8).translate(0, -(Q.foot - 1.15) / 2, 0), new CylinderGeometry(1.55, 1.76, 0.18, 8).translate(0, (Q.foot - 1.15) / 2, 0)]).translate(0, 1 + (Q.foot - 1.0) / 2, 0), M.greenStone, true);
@@ -77,8 +85,8 @@ export function build(ctx) {
   for (const y of [b0, b1]) add(lathe([[Q.r, y - 0.05], [Q.r + 0.07, y - 0.03], [Q.r + 0.07, y + 0.03], [Q.r, y + 0.05]], 56), M.goldTrim);
   // three tiers of muqarnas out to a plain gold ring, over it the parapet of twelve pierced panels between posts (e20)
   const h = (Q.corbel - b1 - 0.22) / 3, R = [Q.r + 0.02, Q.r + 0.17, Q.r + 0.37, Q.rGal - 0.05], yp = Q.corbel + 0.55, N = 12;
-  add(mergeGeometries([0, 1, 2].map((k) => muqTier(R[k], R[k + 1], b1 + 0.22 + k * h, b1 + 0.22 + (k + 1) * h, 14, k % 2))), M.goldHood, true); add(lathe([[Q.r + 0.02, b1 + 0.05], [Q.r + 0.02, b1 + 0.22]], 48), M.goldTrim);
-  add(plates(lathe([[Q.rGal - 0.08, Q.corbel], [Q.rGal + 0.05, Q.corbel + 0.03], [Q.rGal + 0.05, Q.corbel + 0.4], [Q.rGal + 0.09, Q.corbel + 0.44], [Q.rGal + 0.09, Q.corbel + 0.5], [Q.rGal, yp]], 48), 3, 4.2), M.goldTrim, true);
+  add(mergeGeometries([0, 1, 2].map((k) => muqTier(R[k], R[k + 1], b1 + 0.22 + k * h, b1 + 0.22 + (k + 1) * h, 14, k % 2))), M.goldCorbel, true); add(lathe([[Q.r - 0.01, b1 + 0.05], [Q.r - 0.01, b1 + 0.23]], 48), M.goldTrim); add(ringPlates(Q.r + 0.02, b1 + 0.05, b1 + 0.22, 28), M.goldCorbel);
+  add(plates(lathe([[Q.rGal - 0.08, Q.corbel], [Q.rGal + 0.05, Q.corbel + 0.02], [Q.rGal + 0.05, Q.corbel + 0.05], [Q.rGal + 0.02, Q.corbel + 0.05], [Q.rGal + 0.02, Q.corbel + 0.42], [Q.rGal + 0.09, Q.corbel + 0.44], [Q.rGal + 0.09, Q.corbel + 0.5], [Q.rGal, yp]], 48), 3, 4.2), M.goldTrim, true); add(ringPlates(Q.rGal + 0.05, Q.corbel + 0.055, Q.corbel + 0.415, 36), M.goldCorbel);
   add(new CylinderGeometry(Q.rGal, Q.rGal, Q.panel - yp, 48, 1, true).translate(0, (Q.panel + yp) / 2, 0), H.panel, true);
   add(lathe([[Q.rGal, Q.panel - 0.03], [Q.rGal + 0.06, Q.panel - 0.02], [Q.rGal + 0.06, Q.panel + 0.04], [Q.rGal - 0.16, Q.panel + 0.04], [Q.rGal - 0.16, Q.corbel + 0.5]], 48), M.goldTrim);
   const ds = new Object3D(), inst = (geo, mat, list) => { const m = new InstancedMesh(geo, mat, list.length); list.forEach(([a, r, y, rx = 0], i) => { ds.position.set(Math.cos(a) * r, y, Math.sin(a) * r); ds.rotation.set(rx, Math.PI / 2 - a, 0, 'YXZ'); ds.updateMatrix(); m.setMatrixAt(i, ds.matrix); }); g.add(m); return m; }, around = (n, f, o = 0) => Array.from({ length: n }, (_, i) => f((i + o) / n * Math.PI * 2));
@@ -95,7 +103,7 @@ export function build(ctx) {
   add(new CylinderGeometry(Q.rGal - 0.3, Q.rGal - 0.3, Q.open - Q.panel + 0.1, 24, 1, true).translate(0, (Q.panel + Q.open) / 2, 0), H.glow);
   add(new CylinderGeometry(0.7, 0.7, Q.open - Q.panel + 0.2, 16).translate(0, (Q.panel + Q.open) / 2, 0), M.goldTrim);
   // the upper shaft, the ribbed cap (22 ribs) and the finial
-  add(plates(lathe([[Q.rUp + 0.05, Q.flange], [Q.rUp, Q.flange + 0.15], [Q.rUp - 0.02, Q.upper - 0.1], [Q.rUp + 0.05, Q.upper]], 48), 1.5, 4.2), H.shaft, true);
+  add(plates(lathe([[Q.rUp + 0.05, Q.flange], [Q.rUp, Q.flange + 0.15], [Q.rUp - 0.02, Q.upper - 0.1], [Q.rUp + 0.05, Q.upper]], 48), 1.5, 4.2), H.upper, true);
   const ch = Q.cap - Q.upper, cap = lathe([[1.08, 0], [1.2, 0.12], [1.24, 0.35], [1.17, 0.68], [0.98, 1.02], [0.68, 1.36], [0.36, 1.64], [0.14, 1.85], [0.06, 2.0]].map(([r, y]) => [r, Q.upper + y / 2 * ch]), 176);
   { const p = cap.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), k = 1 - 0.075 * Math.pow(Math.abs(Math.cos(Math.atan2(z, x) * 11)), 6); p.setX(i, x * k); p.setZ(i, z * k); } cap.computeVertexNormals(); }
   add(cap, M.goldTrim, true);

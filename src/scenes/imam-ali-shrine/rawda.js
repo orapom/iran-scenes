@@ -12,7 +12,7 @@ import { RAWDA, INNER, ZARIH } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, boxGeometry, doorPts, meshesOf, ribbon } from './arcade.js';
 import { archPts, nicheGeometry } from '../../lib/shrine/arch.js';
-import { basis } from './riwaq.js';
+import { basis, indoor } from './riwaq.js';
 import { chandelier } from './chandelier.js';
 import { hoodGeometry } from './hood.js';
 import { scallops, corniceLines } from '../../lib/shrine/scallops.js';
@@ -113,6 +113,7 @@ export function build(ctx) {
     put(mergeGeometries([new CylinderGeometry(0.012, 0.012, 0.28, 6).rotateX(Math.PI / 2).translate(0, -0.12, -0.14), new CylinderGeometry(0.02, 0.035, 0.14, 8).translate(0, -0.06, 0)]), M.goldIn); put(new CylinderGeometry(0.06, 0.13, 0.2, 14, 1, true).translate(0, 0.1, 0), new MeshBasicMaterial({ color: '#ffe3ac', toneMapped: false, side: DoubleSide })); }
   // the screens that part the men's side from the women's west of the zarih (d11): three white panes in steel frames
   { const f = [], w = []; for (let i = 0; i < 3; i++) { const x = -6.35 + i * 0.82; w.push(boxGeometry(x + 0.05, x + 0.75, 0.35, 1.55, -0.012, 0.012)); f.push(boxGeometry(x, x + 0.05, 0, 1.62, -0.025, 0.025), boxGeometry(x + 0.75, x + 0.8, 0, 1.62, -0.025, 0.025), boxGeometry(x, x + 0.8, 1.55, 1.62, -0.025, 0.025), boxGeometry(x, x + 0.8, 0.28, 0.35, -0.025, 0.025)); } root.add(new Mesh(mergeGeometries(w), I.white), new Mesh(mergeGeometries(f), M.silver)); }
+  root.traverse((x) => { if (x.isMesh && x.material !== M.silver && x !== rm) indoor(x.material); });   // no sun in here: the drum's windows only glow
   root.userData.floors = [floor];
   return root;
 }

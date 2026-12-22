@@ -36,8 +36,9 @@ export function build(ctx) {
   const white0 = new MeshBasicMaterial({ map: S.glow, color: '#dfeaff', transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, side: DoubleSide });
   const pmesh = new Mesh(mergeGeometries(pools), white0); pmesh.userData.noCollide = true; g.add(pmesh);
   // the glare of the lamps themselves: round the dome's shoulder, at the minarets' feet, along the coping (a08)
-  for (let i = 0; i < DOME.windows; i++) { const a = i / DOME.windows * Math.PI * 2; halo(Math.cos(a) * 8.75, DOME.base + 0.35, Math.sin(a) * 8.75, '#ffc861', 0.5); }
-  for (const s of [-1, 1]) { halo(MINARET.x + 1.7, 3.2, s * MINARET.z, '#ffd27a', 0.45); }
+  for (let i = 0; i < DOME.windows; i++) { const a = i / DOME.windows * Math.PI * 2; halo(Math.cos(a) * 8.75, DOME.base + 0.35, Math.sin(a) * 8.75, '#ffcf70', 0.8); }
+  for (const s of [-1, 1]) { halo(MINARET.x + 1.7, 3.2, s * MINARET.z, '#ffd27a', 0.45); halo(MINARET.x, MINARET.top + 0.1, s * MINARET.z, '#ffd080', 0.65); }   // and the lamp on each finial (a08, n02)
+  halo(0, DOME.top + 0.1, 0, '#ffd080', 0.65);
   const pg = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3)).setAttribute('color', new Float32BufferAttribute(PC, 3));
   const haloM = new PointsMaterial({ map: S.glow, size: 1.7, vertexColors: true, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending }), halos = new Points(pg, haloM); halos.userData.noCollide = true; g.add(halos);
   const off = new Color('#47463f'), white = new Color('#fff6e2'), green = new Color('#58ff9a');

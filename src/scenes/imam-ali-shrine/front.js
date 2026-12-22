@@ -55,7 +55,7 @@ export function build(ctx) {
       const P = archPts(x - w / 2, x + w / 2, a, b - w * 0.36, b - 0.12, 10, 1.7); trim.push(ribbon([...P, P[0]], 0.045, 0.035), ribbon([[x - w / 2, a], [x - w / 2, b], [x + w / 2, b], [x + w / 2, a], [x - w / 2, a]], 0.05, 0.03));
       for (const t of [-1, 1]) enamel.push(faceGeometry([[x + t * w * 0.46, b - 0.06], [x + t * w * 0.2, b - 0.06], [x + t * w * 0.46, b - w * 0.2]].sort((p, q) => t * (p[0] - q[0])), [], 0.03, metres(0.5)));
     }
-    // the pilasters between them: plates embossed with a net of lozenges
+    // the pilasters between them: plates embossed with a net of wavy lines (gold-relief.js)
     for (const [x, w] of [[4.62, 0.36], [6.37, 0.5], [9.68, 0.42]]) for (const [a, b] of [[y0, 6.28], [7.47, 11.6]]) { diaper.push(faceGeometry(rectPts(s * x - w / 2, s * x + w / 2, a, b), [], 0.02, metres(0.25))); for (const t of [-1, 1]) trim.push(ribbon([[s * x + t * w / 2, a], [s * x + t * w / 2, b]], 0.035, 0.035)); }
     { const a = s * 4.45, b = s * 6.6; trim.push(ribbon([[a, 11.8], [a, mh - 0.7], [b, mh - 0.7], [b, 11.8], [a, 11.8]], 0.05, 0.03)); }   // a plain framed panel over them (a13)
     medallion(enamel, trim, s * winAt, 10.72, 0.5, 0.05); medallion(enamel, trim, s * winAt, 3.6, 0.0, 0.05);
@@ -87,12 +87,12 @@ export function build(ctx) {
   trim.push(ribbon(tym, 0.16, tz + 0.04), boxGeometry(-1.75, 1.75, y0 + 3.0, y0 + 3.14, -D, -D + 0.12)); for (const s of [-1, 1]) trim.push(boxGeometry(s * 1.32 - 0.08, s * 1.32 + 0.08, y0, y0 + 3.05, -D, -D + 0.1));
   // the niche of the vase of gold flowers (TM p.91; a13): a cusped frame in worked gold over the band
   { const A = archPts(-0.62, 0.62, 7.6, 9.1, 9.75, 10, 1.7), B = archPts(-0.95, 0.95, 7.45, 9.35, 10.15, 10, 1.7); trim.push(ribbon([...A, A[0]], 0.07, tz + 0.06), ribbon([...B, B[0]], 0.1, tz + 0.05)); diaper.push(faceGeometry(B, [A], tz + 0.01, metres(0.25))); }
-  for (const s of [-1, 1]) { for (const [x, y, r] of [[2.2, 8.3, 0.24], [3.3, 8.3, 0.2], [2.7, 5.3, 0.3], [2.7, 3.2, 0.3]]) medallion(enamel, trim, s * x, y, r, tz); diaper.push(faceGeometry(rectPts(s * 3.95 - 0.12, s * 3.95 + 0.12, y0, 7.4), [], tz, metres(0.25))); }
+  for (const s of [-1, 1]) { for (const [x, y, r] of [[1.56, 8.05, 0.21], [2.7, 5.3, 0.3], [2.7, 3.2, 0.3]]) medallion(enamel, trim, s * x, y, r, tz); diaper.push(faceGeometry(rectPts(s * 3.95 - 0.12, s * 3.95 + 0.12, y0, 7.4), [], tz, metres(0.25))); }
   // the strip of worked gold under the eave (its writing cannot be read on any photo: plain leaf-work) with a fillet above and
   // below, and the hollow moulding with a row of small crests that carries the eave (a13)
   for (const [a, b, y] of [[-m + 0.15, m - 0.15, mh - 1.42], [-G + 0.1, -m - 0.1, H - 1.02], [m + 0.1, G - 0.1, H - 1.02]]) { const h = a < -m || b > m ? 0.34 : 0.56; leafS.push(faceGeometry(rectPts(a, b, y, y + h), [], 0.03, metres(0.56))); trim.push(boxGeometry(a, b, y - 0.05, y, 0, 0.06), boxGeometry(a, b, y + h, y + h + 0.05, 0, 0.06)); for (let i = 0; i < 4; i++) trim.push(boxGeometry(a, b, y + h + 0.07 + i * 0.05, y + h + 0.12 + i * 0.05, 0, 0.05 + 0.05 * i * i / 2)); }
   { const net2 = (a, b, y0, y1) => diaper.push(faceGeometry(rectPts(a, b, y0, y1), [], 0.02, metres(0.25))); net2(-m + 0.15, m - 0.15, 14.0 + 0.02, 14.14); for (const s of [-1, 1]) net2(Math.min(s * 4.3, s * 6.7), Math.max(s * 4.3, s * 6.7), 11.62, 11.78); }
-  g.add(hoodPart.build(ctx));   // nine tiers of scoops (hood.js)
+  g.add(hoodPart.build(ctx));   // nine tiers of hollow cells (hood.js)
   // the twisted cable along the arch
   const cable = archPts(-hw - 0.12, hw + 0.12, y0, sp, ap + 0.14, 24, pw).map(([x, y]) => new Vector3(x, y, 0.1)), curve = new CatmullRomCurve3(cable, false, 'catmullrom', 0.02), tube = new TubeGeometry(curve, 760, 0.085, 7, false);
   { const p = tube.attributes.position, n = tube.attributes.normal; for (let i = 0; i < p.count; i++) { const ring = Math.floor(i / 8), k = i % 8, w = 0.02 * Math.sin(ring * 1.5 + k / 7 * Math.PI * 2); p.setXYZ(i, p.getX(i) + n.getX(i) * w, p.getY(i) + n.getY(i) * w, p.getZ(i) + n.getZ(i) * w); } tube.computeVertexNormals(); }
@@ -108,7 +108,7 @@ export function build(ctx) {
   const stx = soffitTex(), Q = goldRelief(S), E = enamels();
   const soffitM = new MeshStandardMaterial({ map: stx, roughness: 0.4, metalness: 0.3, emissive: '#ffcf8a', emissiveMap: stx, emissiveIntensity: 0.15 });
   // the front's sheets (a13): thin, regular, nearly flat, satin, so the wall lies calm and pale with hair-thin joints
-  const wall = goldMaterial(S, null, { world: 1, sheets: { w: 0.42, h: 0.28, tilt: 0.004, pillow: 0.004, tone: 0.035, joint: 0.003, seam: 0.45 }, color: 0xffcf7e, rough: 0.3, env: 1.05, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }); wall.shadowSide = DoubleSide; farGold(wall);
+  const wall = goldMaterial(S, null, { world: 1, sheets: { w: 0.42, h: 0.28, tilt: 0.004, pillow: 0.004, tone: 0.03, joint: 0.002, seam: 0.18 }, color: 0xffcf7e, rough: 0.3, env: 1.05, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }); wall.shadowSide = DoubleSide; farGold(wall);
   const face = add(gold, wall, 'gold', true); add(trim, M.goldTrim, 'trim'); add(enamel, E.scroll, 'enamel'); add(band, E.band, 'band'); add(soffit, soffitM, 'soffit', true);
   add(diaper, Q.diaper, 'diaper'); add(pot, Q.pot, 'vase'); add(leafS, Q.leaf, 'eave-strip'); add(dark, E.lattice, 'windows'); add(wood, Q.leaf, 'side-doors');
   { const d = add(doors, Q.leaf, 'doors'), uv = d.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.6, uv.getY(i) / 0.6); }
@@ -140,19 +140,21 @@ function farGold(mat) {
     { float fd = mix(0.15, 1.0, smoothstep(24.0, 42.0, length(vViewPosition))) * (1.0 - 0.5 * uLamp), az = abs(vWp.z);
       vec2 q = gUv / vec2(0.42, 0.28), c = floor(q), e = min(fract(q), 1.0 - fract(q)) * vec2(0.42, 0.28), px = fwidth(gUv);
       vec3 rn = fract(sin(vec3(dot(c, vec2(12.99, 78.23)), dot(c, vec2(39.35, 11.13)), dot(c, vec2(73.1, 27.9)))) * 43758.55);
-      float jl = max(1.0 - smoothstep(0.004, 0.004 + px.x, e.x), 1.0 - smoothstep(0.004, 0.004 + px.y, e.y));
+      // the joints: thin, the upright ones fainter, each course and each sheet showing its own more or less
+      vec2 jc = floor(q + 0.5), jr = fract(sin(vec2(dot(vec2(jc.x, c.y), vec2(41.3, 17.7)), dot(vec2(floor(c.x / 3.0), jc.y), vec2(27.1, 61.9)))) * 43758.55);
+      float jl = max((1.0 - smoothstep(0.002, 0.002 + px.x, e.x)) * 0.45 * jr.x, (1.0 - smoothstep(0.002, 0.002 + px.y, e.y)) * (0.25 + 0.75 * jr.y));
       float wave = 0.5 + 0.25 * sin(gUv.x * 1.3 + 1.7 * sin(gUv.y * 0.55)) + 0.25 * sin(gUv.y * 1.9 + 1.3 * sin(gUv.x * 0.8));
       float inside = 1.0 - smoothstep(${f(FRONT.x - 0.6)}, ${f(FRONT.x - 0.1)}, vWp.x), top = az < ${f(FRONT.mid)} ? ${f(FRONT.midH - 0.55)} : ${f(FRONT.h - 0.5)};
       float fold = max(max(exp(-abs(az - 4.62) * 3.0), exp(-abs(az - 6.37) * 3.0)), exp(-abs(az - 9.68) * 3.0));
       fold = max(fold, max(exp(-max(top - vWp.y, 0.0) * 0.9), vWp.y < 6.4 ? exp(-(6.4 - vWp.y) * 1.6) : 0.0));
       fold = max(fold * (1.0 - inside), inside * 0.75);
-      float pale = clamp((1.0 - fold) * (0.4 + 0.6 * wave) * mix(0.4, 1.0, smoothstep(2.0, 11.0, vWp.y)) + 0.16 * (rn.x - 0.5), 0.0, 1.0);
-      diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.52, 0.33, 0.12), vec3(0.95, 1.2, 1.9), pale) * (0.95 + 0.1 * rn.y) * (1.0 - 0.17 * jl), fd); gSky = fd * pale * pale * (1.0 - uLamp);
+      float pale = clamp((1.0 - fold) * (0.4 + 0.6 * wave) * mix(0.4, 1.0, smoothstep(2.0, 11.0, vWp.y)) + 0.07 * (rn.x - 0.5), 0.0, 1.0);
+      diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.52, 0.33, 0.12), vec3(0.95, 1.2, 1.9), pale) * (0.975 + 0.05 * rn.y) * (1.0 - 0.17 * jl), fd); gSky = fd * pale * pale * (1.0 - uLamp);
       // night: the floodlights at the foot of the piers and under the eaves throw pools; the gold between them stays dark (n02, a08)
       float up = max(vWp.y - 1.0, 0.0), pool = 1.7 * exp(-(az - 8.0) * (az - 8.0) * 0.9) * exp(-up * 0.3) + 1.5 * exp(-(az - 5.5) * (az - 5.5) * 1.6) * exp(-up * 0.2) + 0.9 * exp(-max(top - vWp.y, 0.0) * 0.55) * (0.55 + 0.45 * cos(az * 2.1));
       diffuseColor.rgb *= mix(1.0, 0.24 + mix(pool, 0.45 * exp(-abs(vWp.y - 9.0) * 0.25), inside), uLamp);
-      gTilt.y += fd * (0.10 * pale + 0.05 * (rn.z - 0.5)); gTilt.z += fd * 0.05 * (rn.x - 0.5); }`); };
-  mat.customProgramCacheKey = () => key.call(mat) + '-far5';
+      gTilt.y += fd * (0.10 * pale + 0.03 * (rn.z - 0.5)); gTilt.z += fd * 0.03 * (rn.x - 0.5); }`); };
+  mat.customProgramCacheKey = () => key.call(mat) + '-far6';
 }
 
 // one leaf of the eaves' crest (a13): a small pierced pointed leaf on a stem, its foot at the origin

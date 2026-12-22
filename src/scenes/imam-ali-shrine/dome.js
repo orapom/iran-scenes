@@ -73,6 +73,6 @@ export function build(ctx) {
   const l0 = new Color('#6b675c'), l1 = new Color('#ffe9b8');
   // night: the drum's windows green from the lamps inside (a08, n13), the band lit with the gold
   const lit = new Color('#4fae62'), dark = new Color('#1d2421');
-  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.5 * k; lamp.color.copy(l0).lerp(l1, k).multiplyScalar(1 + 1.6 * k); };
+  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.5); blue.emissiveIntensity = 0.5 * k; lamp.color.copy(l0).lerp(l1, k).multiplyScalar(1 + 1.6 * k); };
   return g;
 }
