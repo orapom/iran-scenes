@@ -47,7 +47,7 @@ export function dress(mesh, { body, pose, top = PLAIN, bottom = PLAIN, ink = ['#
     const slot = C.aSlot[i * 2]; if (!cloth(slot)) continue; p.fromArray(C.position, i * 3); const e = sum.get(id[i]), leg = e[3] === SW.THIGH || e[3] === SW.SHIN, arm = !leg && Math.min(e[1], e[2]) < e[0];
     const m = (leg ? legs[e[4] > 0 ? 0 : 1] : arm ? arms[e[1] < e[2] ? 0 : 1] : trunk)(p), s = leg || arm ? m.s : m.s - 0.2 * T, a = Math.atan2(m.x, m.z), w = (k, l, q) => vnoise(Math.cos(a) * k + 9 + q, Math.sin(a) * k + s * l + seed * 3, 91) - 0.5;
     let out;   // how far the cloth stands off: bagging, and creases bunched where a limb bends
-    if (arm) { const el = Math.exp(-(((s - b.upper) / 0.07) ** 2)); out = 0.007 + 0.006 * smooth(b.upper, b.upper + b.fore, s) + 0.007 * el * Math.sin(s * 150 + a * 1.5) + 0.016 * w(1.5, 16, 3); out *= smooth(0, 0.09, s); }
+    if (arm) { const el = Math.exp(-(((s - b.upper) / 0.07) ** 2)); out = 0.007 + 0.006 * smooth(b.upper, b.upper + b.fore, s) + 0.006 * el * Math.sin(s * 75 + a * 1.5) + 0.016 * w(1.5, 16, 3); out *= smooth(0, 0.09, s); }
     else if (leg) { const kn = Math.exp(-(((s - b.thigh) / 0.1) ** 2)); out = 0.009 + 0.005 * smooth(b.thigh, b.thigh + b.shin, s) - 0.011 * kn + 0.02 * w(1.6, 11, 5) * (1 - 0.6 * kn); if (slot !== SLOT.BOTTOM) out += 0.008; out *= smooth(-0.02, 0.08, s); }
     else { const t = s / T; out = (0.011 + 0.03 * w(1.8, 7, 7) + 0.012 * smooth(0.5, 0.1, t)) * (1 - smooth(0.7, 0.9, t)) * (slot === SLOT.BOTTOM ? 0.3 : 1); }
     p.addScaledVector(m.dir, out * loose); if (p.y < 0.012) p.y = 0.012; p.toArray(C.position, i * 3); C.aFeat[i * 3] = m.x; C.aFeat[i * 3 + 1] = s; C.aFeat[i * 3 + 2] = m.z;
@@ -58,12 +58,15 @@ export function dress(mesh, { body, pose, top = PLAIN, bottom = PLAIN, ink = ['#
 
   const m = peopleMaterial(false, uniforms, { folds: true }), lib = m.onBeforeCompile, hex = (h) => { const v = parseInt(h.slice(1), 16); return new Vector3(((v >> 16) / 255) ** 2.2, ((v >> 8 & 255) / 255) ** 2.2, ((v & 255) / 255) ** 2.2); };
   const U = { uKind: { value: new Vector3(top, bottom, dust) }, uInk: { value: hex(ink[0]) }, uInk2: { value: hex(ink[1]) }, uInk3: { value: hex(ink[2] || ink[1]) }, uLimb: { value: new Vector3(b.thigh, b.thigh + b.shin, b.upper + b.fore) } };
-  m.name = 'work-clothes'; m.customProgramCacheKey = () => 'saffron-clothes';
+  m.name = 'work-clothes'; m.sheen = 0;   // cotton, not velvet: the sheen drew bright specks along every outline
+  m.customProgramCacheKey = () => 'saffron-clothes';
   m.onBeforeCompile = (s) => {
     lib(s); Object.assign(s.uniforms, U);
     const end = 'diffuseColor.rgb = alb * mix(1.0, vMisc.y, 0.9);'; if (!s.fragmentShader.includes(end)) return;   // the library changed: plain clothes
     // the library's fine folds run round the upright axis of someone standing: here round each limb and the bent trunk
-    s.fragmentShader = s.fragmentShader.replaceAll('foldH(vObj', 'foldH(vCl').replaceAll('dFdx(vObj)', 'dFdx(vCl)').replaceAll('dFdy(vObj)', 'dFdy(vCl)').replace('smoothstep(1.3, 1.45, vObj.y)', '0.35').replace('vec3 alb = vCol;', 'vec3 alb = vCol; vCl = vec3(vFeat.x, 0.86 + 0.75 * (vFeat.y > 4.0 ? vFeat.y - 5.0 : vFeat.y > 1.0 ? vFeat.y - 2.0 : vFeat.y), vFeat.z);')
+    s.fragmentShader = s.fragmentShader.replaceAll('foldH(vObj', 'foldH(vCl').replaceAll('dFdx(vObj)', 'dFdx(vCl)').replaceAll('dFdy(vObj)', 'dFdy(vCl)').replace('smoothstep(1.3, 1.45, vObj.y)', '0.35')
+      // no folds where a surface turns away or its own coordinates jump (at an elbow): there they made specks
+      .replace('normal = normalize(abs(det) * normal + clamp(g, -abs(det), abs(det)));', 'float jump = length(fwidth(vCl)) / (length(fwidth(vViewPosition)) + 1e-6), keep = smoothstep(0.12, 0.45, abs(dot(normal, normalize(vViewPosition)))) * (1.0 - smoothstep(1.6, 2.4, jump)); normal = normalize(abs(det) * normal + keep * clamp(g, -0.7 * abs(det), 0.7 * abs(det)));').replace('vec3 alb = vCol;', 'vec3 alb = vCol; vCl = vec3(vFeat.x, 0.86 + 0.75 * (vFeat.y > 4.0 ? vFeat.y - 5.0 : vFeat.y > 1.0 ? vFeat.y - 2.0 : vFeat.y), vFeat.z);')
       .replace('vec3 printColor(', `vec3 vCl; uniform vec3 uKind, uInk, uInk2, uInk3, uLimb;
       float cn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(hsh(i), hsh(i+vec2(1,0)), f.x), mix(hsh(i+vec2(0,1)), hsh(i+vec2(1,1)), f.x), f.y); }
       float band(float x, float at, float w){ float e = fwidth(x) + 1e-4, d = abs(fract(x - at + 0.5) - 0.5); return (1.0 - smoothstep(w - e, w + e, d)) * min(1.0, w / e); }
@@ -77,8 +80,8 @@ export function dress(mesh, { body, pose, top = PLAIN, bottom = PLAIN, ink = ['#
           float y = arm ? s - uLimb.z + 0.09 : s - 0.27; c = mix(c, uInk, 1.0 - smoothstep(0.026, 0.03, abs(y - (arm ? 0.0 : 0.075)))); c = mix(c, uInk2, 1.0 - smoothstep(0.026, 0.03, abs(y - (arm ? -0.07 : 0.0)))); c = mix(c, uInk, arm ? 0.0 : 1.0 - smoothstep(0.026, 0.03, abs(y + 0.075)));
           c *= 0.86 + 0.14 * sin(a * round * 60.0) * (1.0 - smoothstep(0.2, 1.0, fwidth(a) * round * 60.0));   // knitted ribs
         } else if (kind > 2.5 && kind < 3.5) {   // small flowers strewn over it
-          vec2 r = vec2(a * round * 2.4, s / lenU * 2.4), i = floor(r), h = vec2(hsh(i), hsh(i + 7.3)), l = fract(r) - 0.5 - (h - 0.5) * 0.4; float e = length(l), n = atan(l.y, l.x), w = fwidth(r.y) + 0.02, m = 1.0 - smoothstep(-w, w, e - 0.23 - 0.08 * cos(5.0 * n + h.x * 6.0));
-          i.x = mod(i.x, floor(round * 2.4)); c = mix(c, h.x > 0.45 ? uInk2 : uInk, 0.85 * m * step(0.12, h.y)); c = mix(c, uInk3, 0.8 * (1.0 - smoothstep(0.05, 0.05 + w, e)) * m);
+          vec2 r = vec2(a * floor(round * 4.0), s / lenU * 4.0), i = floor(r), h = vec2(hsh(i), hsh(i + 7.3)), l = fract(r) - 0.5 - (h - 0.5) * 0.4; float e = length(l), n = atan(l.y, l.x), w = fwidth(r.y) + 0.02, m = 1.0 - smoothstep(-w, w, e - 0.20 - 0.05 * cos(5.0 * n + h.x * 6.0));
+          c = mix(c, mix(c, h.x > 0.45 ? uInk2 : uInk, 0.55), m * step(0.3, h.y)); c = mix(c, uInk3, 0.4 * (1.0 - smoothstep(0.05, 0.05 + w, e)) * m);
         } else if (kind > 3.5) {   // quilted: slanting seams both ways, sunk
           vec2 r = vec2(q.x * 0.5 + q.y * 0.5, q.x * 0.5 - q.y * 0.5); vec2 e = abs(fract(r) - 0.5); c *= 0.94 + 0.12 * smoothstep(0.5, 0.2, max(e.x, e.y)); c *= 1.0 - 0.3 * max(band(r.x, 0.0, 0.022), band(r.y, 0.0, 0.022));
         }

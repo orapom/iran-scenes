@@ -10,7 +10,7 @@ export const meta = {
   id: 'saffron-fields/tilth', name: { fa: 'کلوخ‌های شخم', en: 'Broken tilth' }, kind: 'terrain', place: 'saffron-fields',
   made: 'code', size: { w: 20, d: 20, h: 0.06 }, sources: ['NOTES.md'], budget: { tris: 420000 },
 };
-const LONG = 0.5, KINDS = 5, NEAR = [1.7, 4.3, 9.6];
+const LONG = 0.5, KINDS = 5, NEAR = [1.6, 4.0, 8.6];
 const balls = []; const ball = (d, s) => (balls[d * 8 + s] ??= clodGeometry(d, s));
 // the clods of one patch: x across the furrow (0 its middle), z along it, radius; big ones first, each beside the others
 function lay(kind) {
@@ -28,10 +28,10 @@ function patch(kind, lod) {
   const P = [], N = [], C = [], ix = [], q = new Vector3();
   for (const c of lay(kind)) {
     const d = lod === 0 ? (c.r > 0.028 ? 2 : c.r > 0.0095 ? 1 : 0) : lod === 1 ? (c.r > 0.02 ? 1 : 0) : 0; if (c.r < [0, 0.0085, 0.0125][lod]) continue;
-    const g = ball(d, Math.floor(c.s * 6)), p = g.attributes.position, n = g.attributes.normal, o = P.length / 3, t = c.a * 6.283, cs = Math.cos(t), sn = Math.sin(t), sx = c.r * (0.85 + 0.35 * c.s), sy = c.r * (0.62 + 0.3 * c.a), sz = c.r * (1.2 - 0.35 * c.s), lift = sy * (0.3 - 0.5 * c.s), tilt = (c.s - 0.5) * 0.9;
+    const g = ball(d, Math.floor(c.s * 6)), p = g.attributes.position, n = g.attributes.normal, o = P.length / 3, t = c.a * 6.283, cs = Math.cos(t), sn = Math.sin(t), sx = c.r * (0.85 + 0.35 * c.s), sy = c.r * (0.75 + 0.25 * c.a), sz = c.r * (1.2 - 0.35 * c.s), lift = sy * (0.3 - 0.5 * c.s), tilt = (c.s - 0.5) * 0.5;
     for (let i = 0; i < p.count; i++) {
       // broken, not worn round
-      const j = c.r > 0.006 ? 0.84 + 0.32 * hash(i, Math.floor(c.s * 1e4), 750) : 1; let x = p.getX(i) * sx * j, y = p.getY(i) * sy * j, z = p.getZ(i) * sz * j; y += x * tilt; P.push(c.x + x * cs - z * sn, y + lift, c.z + x * sn + z * cs);
+      const j = c.r > 0.006 ? 0.9 + 0.2 * hash(i, Math.floor(c.s * 1e4), 750) : 1; let x = p.getX(i) * sx * j, y = p.getY(i) * sy * j, z = p.getZ(i) * sz * j; y += x * tilt; P.push(c.x + x * cs - z * sn, y + lift, c.z + x * sn + z * cs);
       q.set(n.getX(i) / sx, n.getY(i) / sy, n.getZ(i) / sz).normalize(); N.push(q.x * cs - q.z * sn, q.y, q.x * sn + q.z * cs);
       C.push(smooth(-0.6, 0.75, (y + lift) / sy), c.s, c.a);   // how far out of the ground, and two numbers of the clod's own
     }

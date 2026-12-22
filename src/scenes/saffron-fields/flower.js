@@ -1,6 +1,6 @@
 // The saffron crocus (Crocus sativus) at true size: six obovate tepals, three red stigmas, three yellow anthers, a pale
 // tube out of the soil and a few thin leaves. Four levels of detail and several stages: bud, half open, open, spent (`open` below 0).
-import { MeshStandardMaterial, DoubleSide, Mesh, Group, Color } from 'three';
+import { MeshStandardMaterial, MeshLambertMaterial, DoubleSide, Mesh, Group, Color } from 'three';
 import { U, Geo, hash, smooth } from './shade.js';
 
 export const meta = {
@@ -43,7 +43,7 @@ export function flowerGeometry(open, seed, lod) {
     if (r(95) < 0.7) for (let k = 0; k < 3; k++) { const b = r(100 + k) * TAU, l = 0.035 + 0.035 * r(110 + k); g.grid(1, 1, (u, v) => ({ p: [Math.cos(b) * (0.004 + 0.022 * v) + (u - 0.5) * 0.003 * (1 - v), -0.003 + l * v, Math.sin(b) * (0.004 + 0.022 * v)], c: LEAF })); }
     return g.done();
   }
-  const sides = lod ? 3 : 5, seg = lod ? 3 : 6;
+  const sides = lod ? 3 : 4, seg = lod ? 3 : 5;
   g.tube([[0, -0.012, 0, 0.0021], [0, H * 0.55, 0, 0.0021], [0, H + 0.003, 0, 0.0034]], lod ? 4 : 8, (v) => mix(TUBE, TUBE2, smooth(0.1, 0.75, v) * (0.35 + 0.65 * r(97))));
   for (let k = 0; k < 3; k++) {
     // stigma: thin from the throat, then out between two tepals, curling and widening only at the end to a trumpet
@@ -55,7 +55,7 @@ export function flowerGeometry(open, seed, lod) {
     const b = (k / 3) * TAU + 0.52 + TAU / 6, x = Math.cos(b), z = Math.sin(b), s = 0.003 + 0.0045 * Math.min(1, open);
     g.tube([[x * 0.0015, H, z * 0.0015, 0.0005], [x * s, H + 0.009, z * s, 0.0006], [x * s * 1.1, H + 0.0105, z * s * 1.1, 0.0019], [x * s * 1.6, H + 0.021, z * s * 1.6, 0.0018], [x * s * 1.8, H + 0.0245, z * s * 1.8, 0.0003]], sides, (v) => (v < 0.3 ? mix(TUBE, YEL, 0.4) : YEL));
   }
-  const nl = Math.floor(3 + r(90) * 6);   // leaves: 3-8, thin, up to the flower's height, a white line along each
+  const nl = Math.floor(1 + r(90) * 4);   // leaves of its own: 1-4 (the tufts are leaves.js), thin, up to the flower's height, a white line along each
   for (let k = 0; k < nl; k++) {
     const az = r(100 + k) * TAU, L = 0.035 + 0.055 * r(110 + k), bend = 0.15 + 0.7 * r(120 + k) ** 2, ca = Math.cos(az), sa = Math.sin(az), fa = az + (r(130 + k) - 0.5) * 2, cf = Math.cos(fa), sf = Math.sin(fa);
     g.grid(lod ? 1 : 2, lod ? 3 : 6, (uu, v) => {
@@ -71,7 +71,7 @@ export const VARIANTS = [[0.03, 3], [0.3, 11], [0.55, 23], [0.76, 83], [0.88, 37
 
 // far: without the veins and threads, which nobody sees from more than 4.6 m
 export function flowerMaterial(far = false) {
-  const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.86, metalness: 0 });
+  const m = far ? new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }) : new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.86, metalness: 0 });   // earth and far petals have no shine: the plain matt model does
   m.name = 'saffron-flower' + (far ? '-far' : ''); if (far) m.defines = { ...m.defines, FAR: '' };
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -101,7 +101,7 @@ export function flowerMaterial(far = false) {
         #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, petal, pet);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.75, 0.80, 0.62), leaf * mix(1.0 - smoothstep(0.12, 0.3, abs(up)), 0.12, smoothstep(0.25, 0.8, fwidth(up))) * 0.7);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.40, 0.42) * (0.34 + 2.1 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), 0.88 * uNight);   // little colour by moonlight`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.455, 0.53) * (0.34 + 2.1 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), 0.88 * uNight);   // little colour by moonlight`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #ifndef FAR
         {   // the skin between the veins stands up a little, so light runs along the tepal in soft threads
@@ -112,9 +112,9 @@ export function flowerMaterial(far = false) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 sv = normalize((viewMatrix * vec4(uSun, 0.0)).xyz);
         float thru = max(dot(-normal, sv) * 0.85 + 0.15, 0.0) * max(pet, 0.4), thin = pet > 0.5 ? 0.45 + 0.55 * vp : 1.0;
-        reflectedLight.directDiffuse += uSunCol * mix(diffuseColor.rgb, vec3(0.42, 0.30, 0.95), 0.40 * pet * (1.0 - uNight)) * thru * thin * mix(mix(vec3(0.27, 0.29, 0.36), vec3(0.30, 0.31, 0.38), pet), vec3(0.2), uNight);
+        reflectedLight.directDiffuse += uSunCol * mix(diffuseColor.rgb, vec3(0.42, 0.30, 0.95), 0.40 * pet * (1.0 - uNight)) * thru * thin * mix(mix(vec3(0.27, 0.29, 0.36), vec3(0.30, 0.31, 0.38), pet), vec3(0.34), uNight);
         float edge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * pet;
-        reflectedLight.directDiffuse += uSunCol * uNight * vec3(0.05, 0.052, 0.06) * (edge + 0.5 * smoothstep(0.8, 1.0, max(abs(up), vp)) * pet)   // moonlit rim
+        reflectedLight.directDiffuse += uSunCol * uNight * vec3(0.10, 0.104, 0.115) * (edge + 0.5 * smoothstep(0.8, 1.0, max(abs(up), vp)) * pet)   // moonlit rim
           + uSunCol * (1.0 - uNight) * vec3(0.07, 0.06, 0.09) * pet * (0.25 + thru) * hem;   // and by day the rim, where the tepal is thinnest, lit through`);
   };
   return m;

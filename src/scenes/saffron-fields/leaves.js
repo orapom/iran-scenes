@@ -10,7 +10,7 @@ export const meta = {
 };
 const lin = (h) => { const c = new Color(h); return [c.r, c.g, c.b]; };
 const FOOT = lin('#c4c8a4'), DARK = lin('#2f4f28'), LIGHT = lin('#557338');
-const BLADES = [20, 13, 5], SEG = [5, 3, 2], WIDE = [0.0013, 0.0017, 0.004];
+const BLADES = [20, 13, 5], SEG = [5, 3, 1], WIDE = [0.0013, 0.0017, 0.0042];
 
 // lod 0 near, 1 middle, 2 far (fewer, wider blades)
 // upright: as they stand among flowers (photo 13), some as high as the flowers

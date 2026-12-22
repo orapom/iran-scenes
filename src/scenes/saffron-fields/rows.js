@@ -14,15 +14,15 @@ export const meta = {
   id: 'saffron-fields/rows', name: { fa: 'ردیف‌های زعفران', en: 'Saffron rows' }, kind: 'plant', place: 'saffron-fields',
   made: 'code', size: { w: 78, d: 285, h: 0.12 }, sources: ['NOTES.md'], budget: { tris: 1800000 },
 };
-const CORE = 9, HOP = 2.4, NEAR = 1.1, MIDDLE = 2.1, LIGHT = 4.2, FAR = 54, STEP = 0.17;
+const CORE = 9, HOP = 2.4, NEAR = 1.0, MIDDLE = 1.9, LIGHT = 4.0, FAR = 54, STEP = 0.17;
 export function build({ land = () => 0 } = {}) {
   const group = new Group(), mat = flowerMaterial(), matFar = flowerMaterial(true), caps = [400, 2600, 8000, 14000, 2600], leafCaps = [300, 1600, 6000, 1600], o = new Object3D(), tilt = new Quaternion(), ax = new Vector3(), UP = new Vector3(0, 1, 0), c = new Color(), sets = [];
   group.name = 'saffron-rows';
   for (let l = 0; l < 5; l++) sets.push(VARIANTS.map(([open, s]) => {
-    const m = new InstancedMesh(flowerGeometry(open, s, Math.min(3, l)), l > 2 ? matFar : mat, caps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-flower-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 2; group.add(m); return m;
+    const m = new InstancedMesh(flowerGeometry(open, s, Math.min(3, l)), l > 1 ? matFar : mat, caps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-flower-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 2; group.add(m); return m;
   }));
   const tufts = [0, 1, 2, 3].map((l) => TUFTS.map(([s, up]) => {
-    const m = new InstancedMesh(leafGeometry(s, Math.min(2, l), up), l > 1 ? matFar : mat, leafCaps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-leaves-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 2; group.add(m); return m;
+    const m = new InstancedMesh(leafGeometry(s, Math.min(2, l), up), l > 1 ? matFar : mat, leafCaps[l]); m.count = 0; m.frustumCulled = false; m.name = 'saffron-leaves-' + l; m.setColorAt(0, c.set('#fff')); m.castShadow = l < 2; m.receiveShadow = l < 1; group.add(m); return m;
   }));
   const at = new Vector3(1e9, 0, 0), dir = new Vector3(), last = new Vector3(), hub = new Vector3(1e9, 0, 0);
 
@@ -44,12 +44,12 @@ export function build({ land = () => 0 } = {}) {
       if ((done ? h0 > 0.52 + 0.42 * patch : run < 0.41 - 0.34 * patch || h0 > 0.95) && !WORK.has(r * 65536 + k)) continue;
       if (dd > 26 + 28 * hash(r, k, 5)) continue;   // the drawn plants thin out into the painted rows, no line between
       const weak = 1 - smooth(0, 0.16, run - 0.41 + 0.34 * patch);   // a run thins out towards its ends
-      const thin = dd < 9 ? 1 : 1 - 0.93 * smooth(3.2, 18, dd), n0 = hash(r, k, 2), num = done ? (n0 < 0.05 ? 1 + Math.floor(n0 * 40) : 0) : WORK.has(r * 65536 + k) ? 9 : weak > 0.55 * n0 + 0.35 || n0 < 0.08 ? 1 + Math.floor(hash(r, k, 6) * 4) : 5 + Math.floor(n0 ** 1.7 * (3.5 + 8 * patch));
+      const thin = dd < 9 ? 1 : 1 - 0.93 * smooth(3.1, 17, dd), n0 = hash(r, k, 2), num = done ? (n0 < 0.05 ? 1 + Math.floor(n0 * 40) : 0) : WORK.has(r * 65536 + k) ? 9 : weak > 0.55 * n0 + 0.35 || n0 < 0.08 ? 1 + Math.floor(hash(r, k, 6) * 4) : 5 + Math.floor(n0 ** 1.7 * (3.5 + 8 * patch));
       const wob = (hash(r, k, 4) - 0.5) * 0.03 + (vnoise(r * 7.3, bz * 0.7, 12) - 0.5) * 0.045, foot = 0.010 + 0.0125 * Math.sqrt(num), mz = bz + (hash(r, k, 3) - 0.5) * 0.13, age = hash(r, k, 11), turn = 1.42 + 0.9 * (hash(r, k, 12) - 0.5), long = 1.05 + 0.65 * hash(r, k, 13), bow = 0.26 * hash(r, k, 14) ** 2, bowTo = hash(r, k, 15) * 6.283, ground = dd < 3 || !num ? 0 : land(bx + wob, mz) + soilHeight(bx + wob, mz);   // from 3 m on a clump's flowers share one height of the ground   // rows are never ruled
       if (all && dd < 24) add(bx + wob, mz, done ? 0.035 : 0.03 + foot * 0.8, 0.09, done ? 0.5 : num > 3 ? 0.85 : 0.55);
       // leaves: tufts of 20 blades; one to three of them, upright, in and round about half of the clumps in flower
       const leafy = done || hash(r, k, 17) < 0.35 + 0.35 * smooth(0.35, 0.7, vnoise(bx * 0.9, bz * 0.9, 24)), keep = dd < 8 ? 1 : 1 - 0.72 * smooth(7, 32, dd), many = done ? (dd < 12 ? 3 : 1) : !leafy ? 0 : dd > 7 ? 1 : num > 8 ? 3 : 2;
-      for (let q = 0; q < many; q++) if (hash(r, k, 170 + q) < (done || dd < 7 ? 1 : 0.6) * keep) {
+      for (let q = 0; q < many; q++) if (hash(r, k, 170 + q) < (dd < 7 ? 1 : done ? 0.85 : 0.5) * keep) {
         const l = !core ? 2 : dd < 1.9 ? 0 : dd < 6 ? 1 : 3, a = hash(r, k, 180 + q), b = hash(r, k, 190 + q), v = (a < 0.5 ? 0 : 1) + (done ? 0 : 2), m = tufts[l][v], i = nt[l][v]; if (i >= leafCaps[l]) continue;
         const side = done ? 0.04 : 0.07, x = bx + wob + (b - 0.5) * side, z = mz + (done ? 0.055 * q : (q - (many - 1) / 2) * 0.05) + (a - 0.5) * 0.05, s = done ? 0.85 + 0.5 * b : 0.72 + 0.4 * b;
         o.position.set(x, land(x, z) + soilHeight(x, z) + 0.018, z); o.rotation.set(0, a * 40, 0); const wide = 1 + 0.6 * (1 - keep); o.scale.set(s * wide, s, s * wide); o.updateMatrix(); m.setMatrixAt(i, o.matrix);

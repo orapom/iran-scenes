@@ -161,3 +161,18 @@ For the people library, besides the list under part A:
 Go on with: B6 to B8 when told.
 
 DONE-B5
+
+## Pass 5, part B6-B8 with C1-C4, 20:36 to 21:00
+Done: C1 to C4, B6, B7, B8. Not committed, not published. New: `scrub.js`. Changed: `soil.js`, `tilth.js`, `clothes.js`, `flower.js`, `leaves.js`, `rows.js`, `heap.js`, `bucket.js`, `litter.js`, `plan.js`, `banks.js`,
+`around.js`, `hills.js`, `pickers.js`, `sitemap.js`, `src/scenes/saffron-fields.js`.
+Of the older item 6, done: tracks with ruts, stubble, the stubble field walkable. Not done: the pond (200 m and more outside the walk), the green plot (thin on foot), trees in the orchard.
+Seen: set view and phone by day and night; walking on the track, in the stubble, by the banks and the pickers, by day, and on the track and in the stubble by night; flying; back to the set view.
+No console errors. After the last trim (leaves, two coarser grids) only the set view by day was looked at.
+Numbers: GPU least 6.02, 5.99, 5.95 ms against 7.14, 7.18, 7.21 live; at the 10th percentile 6.1-6.3 against 7.4-7.8 (400 frames each, bursts in turn, load 43). `check.sh`, before the last trim, single runs, load 35-50: 9.11 and
+9.31 new, 9.15 and 7.48 live: too noisy to judge by. The sky and engine alone take 1.4-1.5 ms of the frame. Laying out the plants: median 4.1-4.4 ms against 4.3-5.3 live; a full refill still 20-46 ms.
+What made the speed: `MeshLambertMaterial` for soil, clods, land, scrub, far flowers and far leaves (about 1 ms); the rest from triangles.
+What was wrong in C2: the library's cloth sheen, and fine folds where a surface turns away or its coordinates jump at an elbow. `clothes.js` now has no sheen and fades the folds there.
+For shared code: 1. `foldH` in the people library needs the same two guards. 2. A scene of matt ground gains about 1 ms from the plain matt model: worth telling the other field and desert scenes.
+Go on with: an outside review; then trees in the orchard, the green plot, the pond.
+
+DONE

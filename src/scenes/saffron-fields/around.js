@@ -13,6 +13,9 @@ export const AREA = { x: 0, z: -100, size: 1200 };
 const TONE = { 'strip-n1': [0.20, 0.205, 0.085], 'strip-n2': [0.43, 0.335, 0.205], 'strip-n3': [0.29, 0.20, 0.125], 'strip-s1': [0.36, 0.27, 0.165], 'strip-s2': [0.29, 0.20, 0.125], 'strip-e1': [0.43, 0.335, 0.205], 'green-s': [0.17, 0.19, 0.075], orchard: [0.31, 0.25, 0.14], pond: [0.10, 0.14, 0.13] };
 export const EARTH = [0.40, 0.30, 0.19];
 export const outline = (id) => { const a = sitemap.areas.find((q) => q.id === id); return ptsToScene(sitemap, a, a.poly); };
+// which mapped plot a point lies in
+const rings = {}; const inRing = (p, x, z) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
+export const areaAt = (x, z) => Object.keys(TONE).find((id) => inRing(rings[id] ??= outline(id), x, z)) || null;
 export function aroundTexture(px = 1536) {
   const c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'), k = px / AREA.size;
   const css = (t) => `rgb(${t.map((v) => Math.round(255 * Math.sqrt(v))).join(',')})`;   // square roots: finer steps in the dark tones

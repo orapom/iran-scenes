@@ -2,6 +2,7 @@
 import { Group, InstancedMesh, Object3D, Color, MeshStandardMaterial, DoubleSide } from 'three';
 import { Geo, hash, smooth } from './shade.js';
 import { soilHeight } from './soil.js';
+import { planted } from './plan.js';
 
 export const meta = {
   id: 'saffron-fields/litter', name: { fa: 'کاه و گلبرگ ریخته', en: 'Straw and fallen tepals' }, kind: 'prop', place: 'saffron-fields',
@@ -22,7 +23,7 @@ export function build({ land = () => 0 } = {}) {
     let ns = 0, np = 0; const i0 = Math.floor((cx - R) / CELL), j0 = Math.floor((cz - R) / CELL), n = Math.ceil(2 * R / CELL);
     for (let i = i0; i <= i0 + n; i++) for (let j = j0; j <= j0 + n; j++) for (let q = 0; q < 3; q++) {
       const h = hash(i, j, 200 + q), bunch = hash(i >> 2, j >> 2, 210); if (h > 0.2 + 0.5 * bunch * bunch) continue;
-      const x = (i + hash(i, j, 220 + q)) * CELL, z = (j + hash(i, j, 230 + q)) * CELL, a = hash(i, j, 240 + q), b = hash(i, j, 250 + q), leaf = q === 0 && a < 0.09;
+      const x = (i + hash(i, j, 220 + q)) * CELL, z = (j + hash(i, j, 230 + q)) * CELL, a = hash(i, j, 240 + q), b = hash(i, j, 250 + q), leaf = q === 0 && a < 0.09 && planted(x, z);   // fallen tepals only among the crop
       if ((x - cx) ** 2 + (z - cz) ** 2 > R * R) continue;
       const m = leaf ? petals : straws, k = leaf ? np : ns; if (k >= m.instanceMatrix.count) continue;
       const s = leaf ? 0.036 + 0.01 * b : 0.025 + 0.085 * b * b;

@@ -16,7 +16,7 @@ export function build({ seed = 1, count = 80, at = (a, b) => [0.12 * Math.sqrt(a
     o.position.set(...at(hash(i, seed, 1), hash(i, seed, 2), i)); o.rotation.set(hash(i, seed, 4) * 6, hash(i, seed, 5) * 6, 1.2); o.scale.setScalar(0.85); o.updateMatrix();
     const k = 0.75 + 0.45 * hash(i, seed, 6); c.setRGB(k, k * 0.95, k); for (const m of ms) { m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); }
   }
-  ms[0].visible = false; for (const m of ms) { m.castShadow = true; g.add(m); }
+  ms[0].visible = false; for (const m of ms) { g.add(m); }
   g.userData.update = (t, dt, cam) => { if (!cam) return; const near = g.getWorldPosition(w).distanceTo(cam.position) < NEAR; ms[0].visible = near; ms[1].visible = !near; };
   return g;
 }

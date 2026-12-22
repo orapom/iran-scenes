@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 5, part B6-B8, dry light earth, the land round the field, a readable night, 6 ms
+- **Changed:** soil: dry, light and matt, the clods the same warm brown as the ground with paler tops, rounder and crumbly instead of faceted. Clothes: the bright specks along
+  the outlines gone, the flower prints much smaller and quieter. Middle distance: earth banks of uneven width and height with heaps thrown up on them, plot edges no longer ruled, rows thick and thin
+  in the far plots, deeper violet there; dry grass, low scrub and weeds on banks and verges, stubble and short green in rows on the neighbouring plots (`scrub.js`); eleven more pickers
+  far off; the track beside the field with real ruts, a crown and verges. The walk now reaches the stubble field beside the track, `built` on the map with a `goto`. Night: neutral
+  moonlight, pale rims on petals, lighter earth, rows readable far out, the leaf strip no longer black. Speed: earth, land and far plants use the plain matt light model, and fewer triangles.
+- **Reviewed by:** by eye against refs 01, 08-10, 12, 14, 19; it follows the check of B1-B5 (C1 to C4 in the brief) and points 7 and 8 of `reviews/2026-12-22-opus.md`. No outside review of this version yet.
+- **Frame:** GPU 6.02, 5.99 and 5.95 ms least; the live version, in short bursts in turn with it, 7.14, 7.18 and 7.21. Median 7.1-9.9 against 8.7-11.9 (busy machine). 1.8 M triangles (was 2.2).
+- **Left:** orchard without trees, green plot and pond not right on foot (still "not built"); a small step in tone where the fine soil ends, 28 m off, outside the field; the picking hand pinches nothing.
+
 ## 2026-12-22: pass 5, part B1-B5, broken tilth, closed rows with leaves, deeper violet, one bag, real work clothes
 - **Changed:** soil: real clods of 2 to 10 cm, angular, half sunk, packed between the rows with crumbs in the gaps (`tilth.js`), on a rougher ground
   whose dune-like swells are flattened; crust with cracks only here and there; more straw. Rows: nearly closed ribbons of clumps with a few breaks, little sideways scatter;

@@ -1,5 +1,5 @@
 // The map of the field and its neighbours: outlines traced by eye from satellite imagery (zoom 17, about 1 m a pixel).
-// Only the saffron field is built; what the neighbouring plots grow is read from their look on the image.
+// The saffron field and the stubble field beside it are built; what the neighbouring plots grow is read from their look on the image.
 export const sitemap = {
   meta: { id: 'saffron-fields/sitemap', name: { fa: 'نقشهٔ مزرعه', en: 'Map of the field' }, kind: 'sitemap', place: 'saffron-fields', made: 'code', sources: ['SOURCES.md'] },
   origin: { lat: 35.19, lon: 59.1617, alt: 1217 },
@@ -16,7 +16,7 @@ export const sitemap = {
       poly: [[35.19008, 59.1559], [35.19246, 59.16211], [35.19175, 59.16248], [35.18933, 59.15611]] },
     { id: 'strip-n3', name: { fa: 'زمین شخم‌خورده', en: 'Ploughed field' }, kind: 'park', floor: 'g', built: false, h: 0.1, detail: { trees: false },
       poly: [[35.19206, 59.1559], [35.19381, 59.16141], [35.19268, 59.16179], [35.19052, 59.1559]] },
-    { id: 'strip-s1', name: { fa: 'کشتزار نواری', en: 'Strip field' }, kind: 'park', floor: 'g', built: false, h: 0.1, detail: { trees: false },
+    { id: 'strip-s1', name: { fa: 'کشتزار نواری', en: 'Strip field' }, kind: 'park', floor: 'g', built: true, h: 0.1, detail: { trees: false }, goto: { pos: [92, null, 20], yaw: 0.2, pitch: -0.2 },
       poly: [[35.18871, 59.16061], [35.19025, 59.16425], [35.18994, 59.16446], [35.18796, 59.1612]] },
     { id: 'strip-s2', name: { fa: 'زمین شخم‌خوردهٔ جنوبی', en: 'Southern ploughed field' }, kind: 'park', floor: 'g', built: false, h: 0.1, detail: { trees: false },
       poly: [[35.1888, 59.16275], [35.1899, 59.16446], [35.18941, 59.16476], [35.18822, 59.16329]] },
