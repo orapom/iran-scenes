@@ -1,0 +1,24 @@
+// The pickers: five people from the shared people library, sitting down among the rows or bent over them, each with a bucket.
+import { Group } from 'three';
+import { makePeople } from '../../lib/people.js';
+import { soilHeight } from './soil.js';
+import { build as bucket } from './bucket.js';
+
+export const meta = {
+  id: 'saffron-fields/pickers', name: { fa: 'گل‌چین‌ها', en: 'Pickers' }, kind: 'person', place: 'saffron-fields',
+  made: 'code', size: { w: 14, d: 16, h: 1.75 }, sources: ['NOTES.md'], budget: { tris: 120000 },
+};
+const P = [
+  { x: 3.4, z: -9.5, rot: 2.6, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#7d3f4e', acc: '#d9c9a0' } },
+  { x: 5.6, z: -12.5, rot: -2.4, pose: 'ruku', outfit: 'shirt', body: 'man', colors: { top: '#6d7f92' } },
+  { x: -5.2, z: -14, rot: 0.7, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#39566b', acc: '#b8564a' } },
+  { x: 1.0, z: -17, rot: 3.0, pose: 'sitCross', outfit: 'manteau', body: 'woman', colors: { top: '#4f6b4a', acc: '#e2ddd0' } },
+  { x: -8.4, z: -25, rot: 1.9, pose: 'ruku', outfit: 'jacket', body: 'man' },
+];
+export function build({ land = () => 0, camera, still } = {}) {
+  const group = new Group(), y = (x, z) => land(x, z) + soilHeight(x, z) + 0.02;
+  const crowd = makePeople({ points: P.map((p) => ({ ...p, y: y(p.x, p.z) })), palette: 'village', seed: 12, ground: y, camera, still, move: false });
+  group.add(crowd.group);
+  P.forEach((p, i) => { const b = bucket({ seed: i + 1, color: ['#d8452f', '#e6e4dc', '#c9527e', '#2f74b8', '#e6e4dc'][i] }), x = p.x + Math.sin(p.rot) * 0.55 + 0.32, z = p.z + Math.cos(p.rot) * 0.55; b.position.set(x, y(x, z), z); group.add(b); });
+  group.userData.crowd = crowd; return group;
+}

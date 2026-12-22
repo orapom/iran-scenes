@@ -1,0 +1,50 @@
+// The land from the elevation data (dem.js): the plain round the field, its neighbouring plots, and the bare dry hills
+// 5-7 km off. Nothing is raised or added; only colour (soil, stubble, violet rows too far to draw) is painted on.
+import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
+import { demAt } from './dem.js';
+import { FIELD, SKEW } from './plan.js';
+import { U, smooth, vnoise } from './shade.js';
+
+export const meta = {
+  id: 'saffron-fields/hills', name: { fa: 'دشت و تپه‌ها', en: 'Plain and hills' }, kind: 'terrain', place: 'saffron-fields',
+  made: 'code', size: { w: 16000, d: 12000, h: 563 }, sources: ['SOURCES.md', 'NOTES.md'], budget: { tris: 100000 },
+};
+const base = demAt(0, 0);
+export const land = (x, z) => demAt(x, z) - base;
+
+export function build() {
+  const n = 110, side = 2 * n + 1, P = [], C = [], ix = [];
+  const off = (i, max) => { const t = i / n, a = Math.abs(t); return Math.sign(t) * (a * 60 + (max - 60) * a ** 3); };
+  for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
+    const x = off(i, 7950), z = j < 0 ? off(j, 8950) : off(j, 2950), y = land(x, z), d = Math.hypot(x, z);
+    P.push(x, y - 0.03, z);
+    const e = 60, s = Math.hypot(land(x + e, z) - land(x - e, z), land(x, z + e) - land(x, z - e)) / (2 * e), h = smooth(0.05, 0.3, s) * smooth(1500, 4000, d), q = 0.9 + 0.2 * vnoise(x / 300, z / 300, 21);
+    C.push((0.40 - 0.10 * h) * q, (0.295 - 0.08 * h) * q, (0.195 - 0.05 * h) * q);
+  }
+  for (let j = 0; j < side - 1; j++) for (let i = 0; i < side - 1; i++) { const a = j * side + i; ix.push(a, a + side, a + 1, a + 1, a + side, a + side + 1); }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setIndex(ix); g.computeVertexNormals();
+  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 1 }); m.name = 'plain-and-hills';
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uNight = U.uNight; s.uniforms.uSoil = U.uSoil;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vW; uniform float uNight; uniform vec3 uSoil;
+      float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if (max(abs(vW.x - uSoil.x), abs(vW.z - uSoil.y)) < uSoil.z) discard;   // the fine soil lies here
+        float xs = vW.x + ${SKEW.k} * (${SKEW.z0}.0 - vW.z), dist = length(vW - cameraPosition), flatK = 1.0 - smoothstep(1800.0, 3500.0, length(vW.xz));
+        diffuseColor.rgb *= 0.86 + 0.18 * vn(vW.xz * 1.7) + 0.12 * vn(vW.xz * 0.13);
+        vec2 strip = vec2(floor((xs + 13.0 * h2(vec2(floor(vW.z / 260.0), 3.0))) / 78.0), floor(vW.z / 260.0)); float kind = h2(strip);
+        vec3 plotCol = kind < 0.4 ? vec3(0.42, 0.33, 0.20) : kind < 0.75 ? vec3(0.27, 0.185, 0.115) : vec3(0.17, 0.19, 0.075);
+        bool inF = xs > ${FIELD.x[0]}.0 && xs < ${FIELD.x[1]}.0 && vW.z > ${FIELD.z[0]}.0 && vW.z < ${FIELD.z[1]}.0;
+        if (!inF) diffuseColor.rgb = mix(diffuseColor.rgb, plotCol * (0.8 + 0.4 * vn(vW.xz * vec2(0.9, 0.12))), 0.75 * flatK);
+        else {
+          float w = fwidth(xs) / 0.25, row = mix(smoothstep(0.1, 0.8, 0.5 + 0.5 * cos(xs * 25.1327)), 0.5, clamp(w * 1.5, 0.0, 1.0));
+          float cover = row * smoothstep(0.15, 0.6, vn(vW.xz * 0.5) * 0.6 + vn(vW.xz * 0.12) * 0.4);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.11, 0.50), min(0.92, 0.3 + cover * 1.5) * smoothstep(20.0, 42.0, dist));
+        }
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 1.1) * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.75 * uNight);`);
+  };
+  const mesh = new Mesh(g, m); mesh.name = 'land'; mesh.receiveShadow = false; return mesh;
+}

@@ -9,6 +9,7 @@ import { withExplore } from './explore.js';
 
 // One line per built scene. Each loads only when asked for, so pages stay small.
 export const LOADERS = {
+  'saffron-fields': () => import('./scenes/saffron-fields.js'),
   'alaeddin-hossein-shrine': () => import('./scenes/alaeddin-hossein-shrine.js'),
   'saadabad-palace': () => import('./scenes/saadabad-palace.js'),
   'imam-ali-shrine': () => import('./scenes/imam-ali-shrine.js'),

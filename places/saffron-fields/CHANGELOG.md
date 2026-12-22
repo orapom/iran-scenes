@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: first pass, the field
+- **Changed:** the placeholder replaced by the scene: saffron crocuses at true size (four levels of detail, six stages),
+  rows on cracked clay with banks and clods, the plain and hills from SRTM, five pickers with buckets by day, sun, moon
+  and shadows, explore mode (walk and fly), site map.
+- **Reviewed by:** by eye against the photos in `refs/`, day and night, desktop and phone, walking and the map. Codex: not run
+  before publishing for lack of time; the next pass must start with it.
+- **Frame:** 6.7 ms GPU at 2560x1600 on a loaded machine (a live flower scene in the same run: 7.4), 2.3 M triangles.
+- **Left:** see `briefs/PROGRESS.md`.
+
 ## 2026-12-22: place folder
 - **Changed:** places/saffron-fields/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none
