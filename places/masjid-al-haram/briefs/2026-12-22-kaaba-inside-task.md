@@ -13,3 +13,6 @@ Build the inside of the Kaaba and the Kaaba's close detail, with great care and 
   the door (the explore fly mode can pass a doorway); keep it hidden until the eye is within 8 m of the door.
 - Budget: +0.2 ms in the set view; +1.0 ms inside.
 DONE when the Kaaba holds up when walked round at arm's length and the interior can be seen, by day and night.
+
+Seen by the orchestrator (fix in kaaba.js): in low sun the kiswa's lit face turns pale grey-white with big diamonds; the
+real cloth stays black with a faint tone-on-tone jacquard. Lower its sheen/specular, and check all four faces in day and night.

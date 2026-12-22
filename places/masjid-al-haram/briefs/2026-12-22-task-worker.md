@@ -1,5 +1,5 @@
 # New place: masjid-al-haram
-Read ~/p/iran-scenes-work/brief-common.md first and follow it exactly. You build the scene **masjid-al-haram** in ~/p/iran-scenes.
+Read ~/p/iran-scenes-work/brief-common.md first and follow it exactly. You build the scene **masjid-al-haram** in /Users/moparo/p/iran-scenes.
 Your id: masjid-al-haram, port 8222, build folder dist-masjid-al-haram. Your files: src/scenes/masjid-al-haram.js and src/scenes/masjid-al-haram/.
 This is a NEW place: replace the placeholder src/scenes/masjid-al-haram.js entirely (keep the export shape from src/scenes/README.md; fill `label` with the Persian names from src/places.js). Build with OUT=dist-masjid-al-haram BUILD_EXTRA=masjid-al-haram node tools/build.mjs masjid-al-haram (the loader is already in src/view.js; do not edit view.js or places.js). Choose the classic viewpoint most photos use. Check day and night, desktop and phone, no console errors, frame cost. Do not commit.
 

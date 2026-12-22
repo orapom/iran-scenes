@@ -63,3 +63,7 @@ Check day and night, the set view (it must not get worse), and your section from
 ## Publishing
 Do NOT commit, push or publish. When your section is built and checked, write DONE with a short summary (what is
 built, files, tris, frame cost measured, what is left). The scene's session reviews it, integrates and publishes.
+
+## People
+Away from tawaf use the shared library with `palette: 'haramHalls'` (ihram over both shoulders, robes, abayas; walking,
+standing, praying, sitting). `palette: 'haram'` (right shoulder bare) is for the mataf only.

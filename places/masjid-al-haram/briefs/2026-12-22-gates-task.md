@@ -9,3 +9,6 @@ lamp posts, fountains/drinking points, walkways, the clock-tower complex's base 
 - People on the plazas from src/lib/people.js (palette 'haram'), walking to and from the gates, few and cheap.
 - Budget: +0.8 ms in the set view (most of this is seen far off from there), +1.5 ms on a plaza.
 DONE when a visitor can walk out of a gate across a plaza and see the facades and minarets right, by day and night.
+
+Seen by the orchestrator (fix in minarets.js): from the mataf the minarets show gaps of sky between the shaft and the
+balcony tiers (the tiers float); every shaft must be one closed, continuous body from base to finial, checked against photos.
