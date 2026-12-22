@@ -11,7 +11,7 @@ export const meta = {
   size: { w: 3, d: 3, h: 28 }, sources: ['places/masjid-al-haram/notes/gates.md#plazas'], budget: { tris: 500 },
 };
 // the plan maps the western masts only; those on the north plazas and the south are placed from the photos' spacing
-export const PLACES = [...MASTS, [-300, 60], [-250, 120], [-205, 140], [-110, 160], [60, -430], [-55, -430], [-160, -385], [165, -385], [5, -480], [-240, -400], [250, -405]];
+export const PLACES = [...MASTS, [-300, 60], [-250, 120], [-205, 140], [-110, 160], [60, -430], [-55, -430], [-160, -385], [165, -385], [5, -480], [-240, -400], [250, -405], [232, -52], [262, 40], [318, 10], [300, -112], [318, -190], [172, 88], [118, 140], [5, 168]];
 export const H = 28;
 
 export function build(ctx, { at = ctx.M ? PLACES : [[0, 0]] } = {}) {

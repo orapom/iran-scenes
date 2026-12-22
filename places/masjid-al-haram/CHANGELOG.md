@@ -2,13 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: sixth pass, part 3: the east plaza
+- **New:** the plaza east of the Mas'a and the strip south of Safa: paving to its edge, pilgrims, carpets in rows with their barriers,
+  light masts; both can be walked from the west plaza to the Marwa side, and are on the site map.
+- **Fixed:** the washrooms on its far side and the wheelchair office stood as apartment blocks of ten storeys; they are low marble
+  blocks now. The plazas' paving is less glossy: a warm streak of light lay on it by day.
+- **Reviewed by:** the orchestrator against masa-25, masa-26, gates-28, city-09 and the map. Codex: unavailable (usage limit).
+- **Checked:** 118 of 118 map jumps; all sections and the new plaza reachable on foot; day and night, desktop and phone; no page errors.
+- **Left:** frame time toward 6 ms; the third expansion's mezzanines; the footbridges over the east plaza.
+
 ## 2026-12-22: sixth pass, part 2: the third expansion's upper hall
 - **New:** the upper block over the first floor can be entered: columns, arches, coffered ceiling, lamps, carpets and people as on the
   floors below, latticed windows, balustrades round the wells, the domes and skylights seen from within, five doors to the
   terrace, two escalators up from the first floor; on the site map with its stairs. What is surveyed and what is estimated:
   `notes/halls.md`, "Upper block".
 - **Better:** the railings round the halls' escalators are bars and posts, no longer solid boards.
-- **Reviewed by:** the orchestrator against halls-06, -58, -59, -66, -67, -70 and h02-362518.
+- **Reviewed by:** the orchestrator against halls-06, -58, -59, -66, -67, -70 and h02-362518. Codex: unavailable (usage limit), 22 Dec 2026 19:29.
 - **Checked:** both escalators up, one down, and the door out and in with real key presses; 115 of 115 map jumps; every section
   reachable on foot; day and night, desktop and phone; no page errors.
 - **Left:** frame time toward 6 ms (the upper hall costs as much as the floors below); mezzanines; the plaza east of the Mas'a.

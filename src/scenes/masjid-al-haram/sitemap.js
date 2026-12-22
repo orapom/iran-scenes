@@ -4,7 +4,7 @@
 import { ROT, KAABA, HIJR, MAQAM } from './plan.js';
 import { polygon } from './path.js';
 import { MAIN, NORTH, STAIRS_S, STAIRS_N, STAIRS_NORTH, STAIRS_UP, NORTH_UP, FAHD_DOMES, NORTH_DOMES } from './halls/outlines.js';
-import { PLAZA_WEST, PLAZA_NORTH, BUILDINGS, CRESCENT, ABLUTION, WC, BRIDGES } from './gates/survey.js';
+import { PLAZA_WEST, PLAZA_NORTH, PLAZA_EAST, OFFICES, BUILDINGS, CRESCENT, ABLUTION, WC, BRIDGES } from './gates/survey.js';
 import { GATES_OLD, GATE_NEW } from './gates/index.js';
 import { LOW, HIGH } from './minarets.js';
 import { RING as MASA, toSite, SAFA, MARWA, GREEN, HALLS as WAYS, LIFTS } from './masa/survey.js';
@@ -46,6 +46,7 @@ export const sitemap = {
   areas: [
     // plazas
     { id: 'plaza-west', name: { fa: 'میدان غربی', en: 'West plaza' }, kind: 'area', floor: 'g', built: true, poly: poly(PLAZA_WEST), goto: go([-300, 20], [-257, -5], null, 0.2), label: W([-290, 60]) },
+    { id: 'plaza-east', name: { fa: 'میدان شرقی', en: 'East plaza' }, kind: 'area', floor: 'g', built: true, poly: poly(PLAZA_EAST), goto: go([292, -40], [200, -50], null, 0.15), label: W([285, -20]) },
     ...PLAZA_NORTH.map((P, i) => ({ id: `plaza-north-${i + 1}`, name: { fa: 'میدان شمالی', en: 'North plaza' }, kind: 'area', floor: 'g', built: true, poly: poly(P), nolabel: i > 0, goto: go([2, -425], [2, -370], null, 0.25) })),
     // the mosque
     { id: 'halls-old', name: { fa: 'تالارهای مسجد و توسعهٔ ملک فهد', en: 'The older halls and the King Fahd expansion' }, kind: 'hall', floor: 'g', built: true, poly: poly(MAIN), goto: go([-200, -4], [-150, -4]), label: W([-172, 4]) },
@@ -87,6 +88,7 @@ export const sitemap = {
     ...ABLUTION.map((p, i) => ({ id: `ablution-${i + 1}`, name: { fa: 'وضوخانه', en: 'Ablution ring' }, kind: 'water', floor: 'g', built: true, nolabel: true, poly: disc(p, 10, 8), goto: go([p[0] + 16, p[1]], p) })),
     ...WC.map((P, i) => cap(`wc-${i + 1}`, { name: { fa: 'سرویس بهداشتی', en: 'Washrooms' }, nolabel: true, built: true, poly: poly(P), goto: see(P, 30, 14) })),
     cap('crescent', { name: { fa: 'ساختمان هلالی شمال', en: 'The crescent building' }, built: true, poly: poly(CRESCENT), goto: see(CRESCENT, 90) }),
+    ...OFFICES.map((P, i) => cap(`office-${i + 1}`, { name: { fa: 'دفتر ویلچر', en: 'Wheelchair office' }, nolabel: true, built: true, poly: poly(P), goto: see(P, 30, 14) })),
     ...BUILDINGS.map(([id, , , P]) => cap(`building-${id}`, { name: NAMES[id] ? { fa: NAMES[id][0], en: NAMES[id][1] } : { fa: 'ساختمان', en: 'Building' }, nolabel: !NAMES[id] || id === 457669755 || id === 457669759, built: true, poly: poly(P), goto: see(P, 150, 60) })),
   ],
   paths: STREETS.map(([n, P], i) => ({ id: `street-${i + 1}`, name: { fa: STREET_FA[n], en: n }, kind: 'street', floor: 'g', line: poly(P) })),

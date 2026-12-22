@@ -60,9 +60,15 @@ grilles; gilded doors (gates-06, 08, 09, 25, 27). Plaza: near-white marble in lo
 - **No giant umbrellas.** The task asks for the plazas' big umbrella canopies. Large folding umbrellas were announced for the north
   plaza in 2014-2016 (https://saudigazette.com.sa/article/150690 , https://gulfbusiness.com/?p=81897), but no photo found of
   Mecca's plazas shows them standing, and OSM maps none; the many pictures a search returns are of Medina. Left out, as reality wins.
+- **East plaza** (22 Dec 2026): from the third expansion's east side along the Mas'a to Safa, and the strip south of it to the west
+  plaza (`PLAZA_EAST` in survey.js). Inner line: the Mas'a's and the old walls as surveyed. Outer line: palace (way 142133166),
+  the washrooms (way 620457249, 128 x 43 m) and the wheelchair office (way 663593022), and between them along the mapped
+  footways, so estimated there. Both blocks take the washroom blocks' 8.5 m and dress (gates-28); no photo of these two was found.
+  People praying before the Mas'a's wall: masa-26; the carpets' and the masts' places are ours. Footbridges 631115012-14 and
+  941118088 are left out.
 - Light masts: 16 mapped in OSM on the west side; 11 more on the north and south are placed by eye (`mast.js`). Height 28 m from
   gates-02 against the wall.
-- Washroom blocks: 18 outlines from OSM; 8.5 m high from the person beside the block in gates-28 (OSM says 2.5 m, too low for that photo).
+- Washroom blocks: 18 outlines from OSM; (19 with the one on the east) 8.5 m high from the person beside the block in gates-28 (OSM says 2.5 m, too low for that photo).
 - Ablution rings: 7 octagons from OSM (outer radius 10 m, inner wall 2.5 m high as mapped); taps and seats are a plain guess.
 - Carpets in rows round the Kaaba: gates-07, 14, 31; which parts of the plaza they cover changes by the day, so the fields are our choice.
 - Mist fans and plastic barriers: gates-07, 08, 12, 26; their places are ours.

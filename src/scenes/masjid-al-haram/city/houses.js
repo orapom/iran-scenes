@@ -9,6 +9,7 @@ import { cityMaterial, LIGHT } from './material.js';
 import { L } from './textures.js';
 import { CityKit, orient, offset } from './kit.js';
 import { BOXES, SHAPES } from './blocks.js';
+import { BOUNDS, inside } from '../gates/bounds.js';
 import { ints, heightAt } from './land.js';
 import { tower } from './towers.js';
 
@@ -38,7 +39,7 @@ function front(r, h) { return h > 38 ? ['west', 'fins', 'strip', 'beige'][r() * 
 
 export function build(ctx) {
   const mat = cityMaterial(ctx), g = new Group(), r = rng(515), B = ints(BOXES), S = [], N = [], FAR = [], o = new Object3D(); g.name = 'houses';
-  const put = (x, z, w, d, h, a, y, sink, st) => { const R = Math.hypot(x, z); (R < 560 ? block(N, x, z, 1000, () => []) : block(R < 1500 ? S : FAR, x, z, 1500, () => [])).push({ x, z, w, d, h, a, y, sink, st, seed: r(), lit: r() < 0.12 ? 0.02 : 0.1 + r() * 0.28, c: TINTS[r() * TINTS.length | 0], v: 0.78 + r() * 0.3 }); };
+  const put = (x, z, w, d, h, a, y, sink, st) => { const R = Math.hypot(x, z); (inside(BOUNDS, x, z) ? [] : R < 560 ? block(N, x, z, 1000, () => []) : block(R < 1500 ? S : FAR, x, z, 1500, () => [])).push({ x, z, w, d, h, a, y, sink, st, seed: r(), lit: r() < 0.12 ? 0.02 : 0.1 + r() * 0.28, c: TINTS[r() * TINTS.length | 0], v: 0.78 + r() * 0.3 }); };
   for (let i = 0; i < B.length; i += 6) {
     const x = B[i] / 5, z = B[i + 1] / 5, w = B[i + 2] / 10, d = B[i + 3] / 10, h = B[i + 4] / 10, a = B[i + 5] / 1e4, c = Math.cos(a), s = Math.sin(a); let lo = 1e9; const mid = heightAt(x, z);
     for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) lo = Math.min(lo, heightAt(x + (c * p * w - s * q * d) / 2, z + (s * p * w + c * q * d) / 2)); lo -= 2.5;
@@ -54,8 +55,8 @@ export function build(ctx) {
   // the mapped outlines
   const K = [], P = ints(SHAPES);
   for (let i = 0; i < P.length;) {
-    const n = P[i], h = P[i + 1] / 10, known = P[i + 2]; let p = []; for (let j = 0; j < n; j++) p.push([P[i + 3 + j * 2] / 10, P[i + 4 + j * 2] / 10]); i += 3 + n * 2; p = orient(p);
-    const cx = p.reduce((a, q) => a + q[0], 0) / n, cz = p.reduce((a, q) => a + q[1], 0) / n, k = block(K, cx, cz, 1500, () => new CityKit()), R = Math.hypot(cx, cz), G = p.map((q) => heightAt(...q)), lo = Math.min(...G) - 2.5, y1 = Math.max(...G) * 0.5 + (lo + 2.5) * 0.5 + h, c = '#' + col2(TINTS[r() * TINTS.length | 0], 0.8 + r() * 0.25);
+    const n = P[i], known = P[i + 2], P0 = P[i + 1] / 10; let p = []; for (let j = 0; j < n; j++) p.push([P[i + 3 + j * 2] / 10, P[i + 4 + j * 2] / 10]); i += 3 + n * 2; p = orient(p);
+    const cx = p.reduce((a, q) => a + q[0], 0) / n, cz = p.reduce((a, q) => a + q[1], 0) / n, h = Math.hypot(cx - 376, cz - 180) < 34 ? 8.5 : P0, k = inside(BOUNDS, cx, cz) ? new CityKit() : block(K, cx, cz, 1500, () => new CityKit()), R = Math.hypot(cx, cz), G = p.map((q) => heightAt(...q)), lo = Math.min(...G) - 2.5, y1 = Math.max(...G) * 0.5 + (lo + 2.5) * 0.5 + h, c = '#' + col2(TINTS[r() * TINTS.length | 0], 0.8 + r() * 0.25);
     k.seed(r()); const A = Math.abs(p.reduce((a, q, j) => { const b = p[(j + 1) % n]; return a + q[0] * b[1] - b[0] * q[1]; }, 0)) / 2;
     if (cx > 280 && cx < 460 && cz < -250 && cz > -520 && A > 8000) { k.set('beige', 'street', 0.15); const q = offset(p, -1.6); k.walls(q, 0, 23.5, '#e9e2d4', 3.4).roof(q, 23.5, '#ddd6c8'); continue; }   // behind the crescent's front, which gates/ draws
     if (known && Math.abs(h - 145) < 1) { twin(k, p, lo, y1); continue; }

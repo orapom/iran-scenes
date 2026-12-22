@@ -113,7 +113,7 @@ export function gateMaterials(ctx) {
     g.lineWidth = 16; g.strokeStyle = '#8d6f30'; g.strokeRect(8, 8, w - 16, h - 16);
   }), roughness: 0.4, metalness: 0.45, envMapIntensity: 0.9 }, [0.6, 0.55, 0.42]);
   // the balcony glazing and roofs' green is minarets.js's; the plaza: white marble, wet-looking where polished
-  mk('paving', { map: rep(M.marbleTex.map.clone(), 1 / MARBLE_M), normalMap: rep(M.marbleTex.normalMap.clone(), 1 / MARBLE_M), color: 0xf3f3f0, roughness: 0.3, envMapIntensity: 0.4 }, [0.42, 0.42, 0.41]);
+  mk('paving', { map: rep(M.marbleTex.map.clone(), 1 / MARBLE_M), normalMap: rep(M.marbleTex.normalMap.clone(), 1 / MARBLE_M), color: 0xf3f3f0, roughness: 0.52, envMapIntensity: 0.4 }, [0.42, 0.42, 0.41]);
   // prayer carpets for the plazas: dark green-grey with a fine pattern and pale edge (gates-14, 31); u, v 0..1 a 1.2 x 1.2 m place
   mk('carpet', { map: canvas(256, 256, (g, s) => { const r = rng(5); g.fillStyle = '#4a5652'; g.fillRect(0, 0, s, s); for (let i = 0; i < 5200; i++) { g.fillStyle = r() < 0.5 ? '#38433f' : '#66736e'; g.fillRect(r() * s, r() * s, 3, 2); } g.strokeStyle = '#6d7871'; g.lineWidth = 3; g.strokeRect(14, 14, s - 28, s - 28); g.beginPath(); g.moveTo(40, s - 30); g.lineTo(40, 110); g.quadraticCurveTo(s / 2, 20, s - 40, 110); g.lineTo(s - 40, s - 30); g.stroke(); }), roughness: 0.95, envMapIntensity: 0 }, [0.36, 0.36, 0.36]);
   // hotel fronts on the plazas' edge: storeys of windows in pairs under little arches, 3.4 m a storey and bay; some lit

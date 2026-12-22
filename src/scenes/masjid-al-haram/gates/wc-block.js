@@ -2,14 +2,14 @@
 // black plinth, a thin gilt line, square carved screens, doorways in a row. Their number signs are left off.
 import { Group } from 'three';
 import { Kit, onWall, cells } from './kit.js';
-import { WC } from './survey.js';
+import { WC, OFFICES } from './survey.js';
 import { gateMaterials, hookNight } from './materials.js';
 
 export const meta = {
   id: 'masjid-al-haram/wc-block', name: { fa: 'ورودی سرویس‌های زیرزمینی', en: 'Washroom entrance block' }, kind: 'building', place: 'masjid-al-haram', made: 'code',
   size: { w: 23, d: 23, h: 8.5 }, sources: ['places/masjid-al-haram/notes/gates.md#plazas'], budget: { tris: 6000 },
 };
-export function build(ctx, { at = ctx.M ? WC : [[[-11, -11], [11, -11], [11, 11], [-11, 11]]] } = {}) {
+export function build(ctx, { at = ctx.M ? [...WC, ...OFFICES] : [[[-11, -11], [11, -11], [11, 11], [-11, 11]]] } = {}) {
   const mats = gateMaterials(ctx), G = new Group(), k = new Kit(), wc = { ...mats, slab: mats.paving }, H = 8.5; G.name = 'wc-blocks';
   for (const p of at) {
     const area = p.reduce((a, q, i) => { const r = p[(i + 1) % p.length]; return a + q[0] * r[1] - r[0] * q[1]; }, 0), path = area > 0 ? [...p].reverse() : p, o = { closed: true };

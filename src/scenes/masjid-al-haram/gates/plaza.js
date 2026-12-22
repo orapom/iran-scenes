@@ -1,8 +1,8 @@
-// The plazas west and north of the mosque: white marble paving to the surveyed outline, and the fields of prayer carpets laid
+// The plazas west, north and east of the mosque: white marble paving to the surveyed outline, and the fields of prayer carpets laid
 // in rows round the Kaaba, as the photos show them between prayers (gates-07, 14, 31).
 import { Group, Mesh, Shape, ShapeGeometry, Float32BufferAttribute, Matrix4 } from 'three';
 import { Kit, onWall } from './kit.js';
-import { PLAZA_WEST, PLAZA_NORTH, MASTS } from './survey.js';
+import { PLAZA_WEST, PLAZA_NORTH, PLAZA_EAST, MASTS } from './survey.js';
 import { free } from './bounds.js';
 import { gateMaterials, hookNight } from './materials.js';
 
@@ -11,13 +11,13 @@ export const meta = {
   size: { w: 801, d: 810, h: 0.1 }, sources: ['places/masjid-al-haram/notes/gates.md#plazas'], budget: { tris: 12000 },
 };
 // carpet fields: [radius from, to, bearing in the local frame from, to (degrees, 180 = -x, 270 = -z)]
-export const FIELDS = [[287, 322, 171, 178], [286, 330, 186, 196], [286, 318, 200, 210], [398, 438, 262, 269], [398, 438, 272, 279], [400, 436, 246, 253], [400, 436, 288, 295]];
+export const FIELDS = [[287, 322, 171, 178], [286, 330, 186, 196], [286, 318, 200, 210], [398, 438, 262, 269], [398, 438, 272, 279], [400, 436, 246, 253], [400, 436, 288, 295], [222, 262, -13, 3], [262, 292, -20, -13], [236, 262, 6, 14]];
 const NEAR = (x, z) => MASTS.some(([a, b]) => Math.hypot(a - x, b - z) < 2.5);
 
 export function build(ctx) {
   const mats = gateMaterials(ctx), G = new Group(); G.name = 'plaza'; G.userData.ground = [];
   // the squares, and the floor of the King Abdullah gate's porch, which lies past the mataf floor's own reach
-  for (const P of [PLAZA_WEST, ...PLAZA_NORTH, [[-14, -384.5], [18, -384.5], [18, -364], [-14, -364]]]) {
+  for (const P of [PLAZA_WEST, PLAZA_EAST, ...PLAZA_NORTH, [[-14, -384.5], [18, -384.5], [18, -364], [-14, -364]]]) {
     const s = new Shape(); P.forEach(([x, z], i) => (i ? s.lineTo(x, -z) : s.moveTo(x, -z)));
     const g = new ShapeGeometry(s); g.setAttribute('color', new Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3)); g.rotateX(-Math.PI / 2);
     const m = new Mesh(g, mats.paving); m.position.y = P.length === 4 ? 0.012 : 0.02; m.receiveShadow = true; m.name = 'paving'; G.add(m); G.userData.ground.push(m);

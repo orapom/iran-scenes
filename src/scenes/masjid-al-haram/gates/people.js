@@ -12,10 +12,10 @@ export const meta = {
   size: { w: 76, d: 76, h: 1.75 }, sources: ['places/masjid-al-haram/notes/gates.md#people'], budget: { tris: 400000 },
 };
 // the main gates' thresholds: people walk toward or away from the nearest
-export const GATES = [[-266, -5.5], [-120, 116], [-119, -121], [120, -119], [2, -384], [-190, -245], [172, -211]];
+export const GATES = [[-266, -5.5], [-120, 116], [-119, -121], [120, -119], [2, -384], [-190, -245], [172, -211], [262, -138], [282, -187], [138, 97], [158, 62], [292, -128]];
 const nearest = (x, z) => GATES.reduce((a, g) => (Math.hypot(g[0] - x, g[1] - z) < Math.hypot(a[0] - x, a[1] - z) ? g : a));
 
-export function build(ctx, { count = 110, radius = 38, far = 2600 } = {}) {
+export function build(ctx, { count = 110, radius = 38, far = 3400 } = {}) {
   const G = new Group(), r = rng(612), M = siteMats(ctx); G.name = 'plaza-people';
   const still = [];
   for (let i = 0; still.length < far && i < far * 20; i++) {
