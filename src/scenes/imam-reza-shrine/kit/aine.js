@@ -34,7 +34,7 @@ export function aine(S, kind) {
         { vec4 t = texture2D(map, vMapUv); paint = smoothstep(0.3, 0.6, t.a);
           vec3 aw = abs(normalize(vWn)); vec2 p = aw.x > aw.y && aw.x > aw.z ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
           float d = distance(vWp, cameraPosition), sz = 0.06 * exp2(max(0.0, ceil(log2(d / 6.0))));
-          vec2 g = vec2(p.x + p.y * 0.577, p.y * 1.1547) / sz, id = floor(g), f = fract(g); float up = step(1.0, f.x + f.y); vec3 key = vec3(id, up + sz * 7.0);
+          vec2 g = vec2(p.x - p.y * 0.577, p.y * 1.1547) / sz, id = floor(g), f = fract(g); float up = step(1.0, f.x + f.y); vec3 key = vec3(id, up + sz * 7.0);
           fac = fract(sin(vec3(dot(key, vec3(12.99, 78.23, 37.7)), dot(key, vec3(39.35, 11.13, 83.1)), dot(key, vec3(73.1, 27.9, 51.7)))) * 43758.55);
           vec3 b = up > 0.5 ? vec3(1.0 - f.x, 1.0 - f.y, f.x + f.y - 1.0) : vec3(f, 1.0 - f.x - f.y); edge = 1.0 - smoothstep(0.03, 0.10, min(b.x, min(b.y, b.z)));
           // regular three-sided pyramids: each triangle is cut in three from its middle and every cut leans its own way

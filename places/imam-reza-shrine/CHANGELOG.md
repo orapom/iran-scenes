@@ -7,7 +7,8 @@ the files each commit adds. The scene had no uncommitted changes when this folde
 ## 2026-12-22: star ribs under the domes
 - **Changed:** raised star ribs (rasmi-bandi, `kit/ribs.js`) under the domes and vaulted bays: turquoise edged in lapis
   in the tiled halls (photo cei4), gilt in the mirror halls (cei2); the tile on the corners under the domes no longer
-  stretched. The tomb chamber's own ceiling is left without them.
+  stretched. The tomb chamber's own ceiling is left without them. The mirror pieces were cut askew by a sign error in
+  their grid; they are now true three-sided pyramids, as in photo cei1.
 - **Reviewed by:** next review pass.
 - **Left:** see Known gaps in README.md.
 
