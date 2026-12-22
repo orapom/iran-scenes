@@ -1,0 +1,11 @@
+// The White Palace's first floor: its rooms, each made when its turn comes, all lifted to the floor of the stair's gallery. Loaded by ../../interior.js once the visitor
+// is on the way up. Built so far: see UPPER.
+import { Group } from 'three';
+import { GAL_Y } from '../plan.js';
+import { halos } from '../furnish.js';
+import * as hall from './hall.js';
+import * as family from './family.js';
+import * as ceremonies from './ceremonies.js';
+
+const one = (id, m) => ({ id, make() { const g = m.room(); g.add(halos(m.halos())); g.position.y = GAL_Y; const o = new Group(); o.name = g.name; o.add(g); return o; } });
+export const UPPER = [one('hall', hall), one('family', family), one('ceremonies', ceremonies)];

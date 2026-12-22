@@ -104,3 +104,28 @@ PASS 3 DONE
 - 07:15 written so far: rooms/plan.js (new axis, four rooms, doors), relief.js (4 patterns), surfaces.js, room-shell.js, props/{curtains,pictures,carpets,armchairs,commodes,lustres,dining-set,hearth}.js; next: the four room files, hall-shell doors, index/interior/walk. Test tree: .work/saadabad-palace/wt (origin/main; mk.sh copies and builds, port 8245).
 - 07:19 first frames of the four rooms beside 142, 096, 145, 083: walls, windows, doors, cornice lines fall on the photos' at once. Too bright and too saturated, carpets too coarse, chandeliers 0.4-0.75 m too high: fixing.
 - 07:21 second round compared (178, 138, 095, 213, 064, 133). Fixing: wood's blue haze, damask pattern, pelmets' cloth, carpet and tapestry saturation, half of the coffer beams lit from the wrong side, door leaves over the pier glass, console legs, painted figures.
+- 07:31 checked: day and night, 2560x1600 and phone, all sixteen new parts alone, walked by keys hall -> alcoves -> four rooms and between them, stair, out to the porch; the map's jumps land where they should; no page errors. PUBLISHED 52777f4.
+- 07:33 the live page loads the four rooms and jumps into the office, no page errors. Test server stopped, test worktree removed.
+
+## What still differs from the photos after pass 4
+1. Carpets, pictures and tapestries have the real ones' size, place, plan and colours, not their drawing; the great tapestry reads as brush strokes.
+2. Furniture is right in kind and place but plain close up: gilt mounts, bronzes, porcelain, the writing desk's things; loose seats within ~0.6 m.
+3. Great waiting hall: no portrait busts, tea service or flowers; the chintz's flowers are smaller and more regular than the real cloth's.
+4. Office: the green silk's figure is slimmer, the frieze's gilding harder than the real thin leaf; the south wall is plain.
+5. Reception hall: gilt service, cabinets' marquetry and the tall wall lights simplified. Small waiting hall: spinet and side chairs left out.
+
+## For the orchestrator
+- Codex is not installed on this machine's path: the review was not run. Run one before pass 5.
+- Pass 3's hall stood 1.5 m off the palace's axis; moved. It rests on the four solved rooms, the loggia and the lantern. OSM's west recess
+  (2.25 m) had to become 1.35 m for the stair to fit: a photo of the west side would settle it.
+- Frames at load 15-45: rooms 4.4-5.7 ms by day, 4.3-8.1 by night; north alcove 8.2; opening view 6.7-8.1. Night and the alcove are over the 6 ms aim.
+- Next: the first floor, the upper hall first (panoramas 018, 036, 127, 151, 156 are 270-degree strips; the solver is .work/saadabad-palace/p4/sol4.py).
+PASS 4 DONE
+
+# Pass 5
+- 07:34 started; no earlier pass 5 work in this log. ORCHESTRATOR.md has only the notes of 05:50 (done in pass 3); Codex: unavailable. Next step of the plan: the first floor, the upper hall first.
+- 07:37 upper hall solved (p5/hall.py: 170, 100, 099, 048 in one bundle, 2-3 px rms): a square of the same size as the hall below, columns over the columns; scale from those columns gives doors that fit the stair gallery's (1.7 x 3.4 m) and a lantern ceiling at ~12 m, which is the panel's figure. West wall: the two doors to the stair's gallery; south opening: the family sitting hall; the canvases come out at ~7.7 x 3.4 m with frame (panel: 7 x 2.80).
+- 07:40 family sitting hall solved (p5/rooms.py, 1.6-6.4 px): 8.4 m wide, z 2.6-15.5, cornice at 5.3; its three windows are the upper loggia's. Ceremonies hall solved (p5/cer.py; the panorama 018 is a strip of ~232 degrees with its horizon at row ~566 of 1000; ~2 px, photo 125 7 px): W wall x 7.0-7.3 behind a passage ~1.4 m deep (the jambs in 018), 16.4 m between the side doors' walls, cornice at 6.17.
+- Decisions: the first floor's rooms go in rooms/upper/, built at y = 0 and lifted by GAL_Y as a group, with their own eye uniform; the southern of the two doors to the gallery stands open (closed in the photos) so that one can walk in; all other doors stay closed.
+- 07:50 Upper hall built and wired (rooms/upper/: hall-shell, hall-ceiling, teal-door, ring-chandelier, carved-black, cabinets, elephant, plain-mirror, canvases, stuffs, pieces, hall, index); compared with 170/100/099/048 through the solved cameras: walls, well, doors and chandelier fall within a few pixels. CORRECTION: it is the SOUTHERN stair door that stands open, the northern is closed. Not published: its S and E openings still look into unbuilt rooms; family hall next.
+- 08:03 Family hall and ceremonies hall built (rooms/upper/family*, chintz-seats, ceremonies*). Both first solutions had cameras outside the room; held to the doorway / inside the room and solved again: hearth z 9.15 (was 8.08), door 11.2 (was 10.71), ceremonies W wall 7.3 (was 7.0). Checked beside 089/086/172 and 125/127/159, day and night, phone, console clean; keys: gallery -> open door -> upper hall -> both halls, closed N door stops; map jumps land. Frames 2560x1600 at load 8-38: upper hall 7.9-9.4 ms, family 7.2-8.4, ceremonies 7.6-8.5, opening 7.3-13.5 (live version side by side 13.3: no change), air 6.4-10.4; stair looking east 11.7-13.5 (live 12.3), over the limit. DPR 1: rooms 3.1-4.2.

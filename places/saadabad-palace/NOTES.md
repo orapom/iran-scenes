@@ -102,7 +102,7 @@ the satellite. The Fine Arts Museum stands outside the outline OSM draws, across
 ### White Palace rooms
 
 Heights and carpets are from the museum's panels (A). No room size is published; a carpet's area is the least the
-room can be. The first floor's rooms are still to be solved from the 270° panoramas (white-palace-018, 036, 127, 151, 156).
+room can be. The first floor's three solved rooms are under [White Palace first floor](#white-palace-first-floor); 036, 151 and 156 are still to be solved.
 
 **The middle of the ground floor, solved in pass 3** (`src/scenes/saadabad-palace/white-palace/rooms/plan.js`):
 
@@ -154,6 +154,23 @@ px, horizon in the middle): each gives its camera and the room's corners, window
 | first | استراحت نیمروزی / resting room | carpet 55 m² | yellow damask, day bed under drapery, ship model |
 | first | خوابگاه / queen's bedroom | carpet 65 m² | embroidered canopy bed, dressing table, teal commodes (the visitors' route shows it between the two floors) |
 | basement | موزهٔ هنر ملل / museum of nations' art | | white low rooms, arched openings, polished stone floor |
+
+### White Palace first floor
+
+Solved in pass 5 (`rooms/plan.js`: `UP`, `FAM`, `CER`, `DOORS_UP`), heights from the first floor's own floor, 6.60 m over the ground floor's.
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Upper hall, how | 170, 100, 099 and 048 in one solution (1.8-2.9 px rms on 1,500 px); the scale from the columns, taken to stand over the hall's below | C | as named |
+| Upper hall | half sides 8.28 ± 0.10 and 8.04 ± 0.11 m; cornice 6.32 ± 0.08 m, column tops 6.64 ± 0.06 m | C | the same |
+| its well | opening ±3.87 x ±3.8 m; canvases from 6.7 to 10.07 ± 0.13 m; windows 10.36 to 11.41 ± 0.15 m, 2.55 m apart; ceiling 11.76 ± 0.18 m (the panel's hall is ~12 m high) | C / A | the same |
+| its doors | to the stair at ±2.68-2.85 m, 1.7 x 3.4 m; two wide openings 2.92 x 3.2 m (family hall) and 2.94 x 3.35 m (ceremonies hall); corner doors at ±6.48 m | C | the same |
+| Lantern, inside and out | the inside puts its windows at 17.0-18.0 m over the site's zero, the outside solution at 18.8-20.0: 1.7 m apart, **not resolved**; the outside is left as it was | D | 099; 166, 118 |
+| Family sitting hall | its three windows are the loggia's upper doors (3.044 m apart: the scale); 8.36 ± 0.08 m wide, cornice at 5.24 ± 0.06 m; hearth's middle at z = 9.20 ± 0.10, door in the west wall at z = 11.23 ± 0.10, 1.80 x 3.54 m | C | 089 and 086 (2.5 px each), 172 (7.5 px) |
+| its cameras | must have stood in the doorway (no jamb is in the frame), so they were held to z ≈ 2.4; left free, the solution set them 1-3 m back and gave the hearth at 8.08 and the door at 10.71 | – | the same |
+| Ceremonies hall | from the hall's east side to the portico front: west wall x = 7.3 (7.30 ± 0.31 free, 7.69 ± 0.25 with camera 125 held inside the room), half length 8.11 ± 0.13 m, cornice 6.17-6.39 ± 0.17 m; door bays at x ≈ 14.25, doors ~1.6 x 3.45 m; windows 4.83 ± 0.05 m apart; three lamps 3.75 m apart, 2.8 m clear | C / D | 125 (7.9 px); 018, a strip of ~232°, ~2-3 px on most points, two left out as misread |
+| Carpets | 64, 48 and 143 m² by the panels; laid here 9.45 x 6.8, 8.4 x 6.5 and 12.4 x 11.6 m | A / C | panels; 170, 089, 127 |
+| Canvases | four scenes: an archer and a rider on a black horse; a king in rose on a white horse after onagers; a horseman and a white elephant; an archer on horseback and a lion | A (seen) | 048, 099, 100, 126 |
 
 ### The boots and the archer
 

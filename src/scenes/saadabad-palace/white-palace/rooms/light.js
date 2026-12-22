@@ -12,13 +12,13 @@ export const meta = {
   kind: 'material', place: 'saadabad-palace', made: 'code', sources: ['places/saadabad-palace/refs/white-palace (014, 053, 058, 085, 092, 093, 148, 171, 253)'],
 };
 export const NL = 16, ND = 3;
-export const eye = { value: new Vector3() }, day = { value: 1 };                   // the eye in the palace's frame; daylight 0-1
+export const eye = { value: new Vector3() }, eyeUp = { value: new Vector3() }, day = { value: 1 };                   // the eye in the palace's frame; daylight 0-1; eyeUp: the eye above the first floor, whose rooms are built at y = 0 and lifted as a group
 const LAMP = new Color(1.0, 0.86, 0.69), SKY = new Color(0.86, 0.94, 1.08);
 // lamps: [x, y, z, strength]; days: the same, for windows; box: [x0, y0, z0, x1, y1, z1]; amb: the light thrown back by the room
-export function roomEnv({ lamps = [], days = [], box, amb = 0xffffff, ambK = 0.3, dayAmb = 0.12, wall = 0xaab6c6, ceil = 0xe8e2d6 }) {
+export function roomEnv({ lamps = [], days = [], box, amb = 0xffffff, ambK = 0.3, dayAmb = 0.12, wall = 0xaab6c6, ceil = 0xe8e2d6, up = false }) {
   const fill = (a, n) => Array.from({ length: n }, (_, i) => new Vector4(...(a[i] || [0, -99, 0, 0])));
   return { uL: { value: fill(lamps, NL) }, uD: { value: fill(days, ND) }, uB0: { value: new Vector3(...box.slice(0, 3)) }, uB1: { value: new Vector3(...box.slice(3)) },
-    uAmb: { value: new Color(amb).multiplyScalar(ambK) }, uDayAmb: { value: dayAmb }, uWallC: { value: new Color(wall) }, uCeilC: { value: new Color(ceil) }, uN: U.uN, uEye: eye, uDay: day, uLamp: { value: LAMP }, uSky: { value: SKY }, uR: { value: null }, uCarpet: { value: null } };
+    uAmb: { value: new Color(amb).multiplyScalar(ambK) }, uDayAmb: { value: dayAmb }, uWallC: { value: new Color(wall) }, uCeilC: { value: new Color(ceil) }, uN: U.uN, uEye: up ? eyeUp : eye, uDay: day, uLamp: { value: LAMP }, uSky: { value: SKY }, uR: { value: null }, uCarpet: { value: null } };
 }
 const FRAG = `varying vec2 vM; varying vec2 vLit; varying vec3 vP; varying vec3 vNl;
 uniform sampler2D uN, uR, uCarpet; uniform vec4 uL[${NL}], uD[${ND}]; uniform vec3 uB0, uB1, uAmb, uWallC, uCeilC, uEye, uLamp, uSky; uniform float uDay, uDayAmb;

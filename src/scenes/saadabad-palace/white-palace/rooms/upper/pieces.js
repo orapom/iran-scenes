@@ -1,0 +1,26 @@
+// Where the furniture of the first floor's rooms stands: [what, x, z, turn, half size along x, along z]; read by the rooms, which draw it, and by ../../interior.js, which keeps
+// the walker off it. The upper hall from 170 and 126 through the solved cameras (+-0.3 m by the walls, +-0.5 m on the carpet).
+import { UP as R, AX, FAM as F, CER as C } from '../plan.js';
+import { ZC } from '../../plan.js';
+const Pi = Math.PI, E = Pi / 2, W = -Pi / 2, both = (f) => [-1, 1].flatMap((k) => f(k));       // k = +1: the south side
+export const HALL_PIECES = [
+  ['centre', AX, ZC, 0, 0.78, 0.78], ...both((k) => [
+    ['settee', AX + 0.7, ZC + k * 2.75, k > 0 ? Pi : 0, 1.05, 0.45], ['tub', AX - 1.75, ZC + k * 2.5, (k > 0 ? Pi : 0) + k * 0.75, 0.42, 0.42], ['pearl', AX + 3.05, ZC + k * 1.6, 0, 0.75, 0.4],
+    ['small', AX - 4.55, ZC + k * 1.7, 0, 0.27, 0.27], ['side', AX - 5.1, ZC + k * 2.55, E, 0.28, 0.28],
+    ['sec', R.x0, ZC + k * 4.66, E, 0.42, 0.36]]),
+  ['elephant', R.x0, ZC, E, 0.46, 0.72], ...both((k) => [['case', AX + k * 2.62, R.z1, Pi, 0.67, 0.38], ['case', AX + k * 2.62, R.z0, 0, 0.67, 0.38], ['case', R.x1, ZC + k * 2.62, W, 0.38, 0.67]]),
+];
+// the family's hall, from 086, 089 and 172 (which differ in small things: the sofas, tables and chairs as in 172, the bookcase as in 086)
+export const FAMILY_PIECES = [
+  ['hearth', F.x1, F.hearth, W, 0.42, 1.36], ['sofa', -0.2, 9.5, W, 0.5, 1.12], ['sofa', -5.0, 9.4, E, 0.5, 1.12], ['low', -1.4, 9.35, E, 0.36, 0.64], ['low', -3.75, 9.25, E, 0.36, 0.64], ['arm', -0.95, 12.0, Pi + 0.55, 0.45, 0.45], ['arm', -4.25, 12.05, Pi - 0.55, 0.45, 0.45],
+  ['slip', -1.2, 6.75, -0.75, 0.34, 0.42], ['slip', -3.8, 6.7, 0.75, 0.34, 0.42], ['chess', AX + 0.1, 5.9, 0, 0.42, 0.42], ['table', AX, 13.5, 0, 0.5, 0.5], ['vit', AX, F.z1 - 0.42, Pi, 0.68, 0.45], ['screen0', -0.15, 14.2, Pi - 0.2, 0.62, 0.22], ['screen1', -5.0, 14.2, Pi + 0.2, 0.62, 0.22],
+  ['side', -0.3, 7.95, 0, 0.32, 0.32], ['side', -4.9, 7.85, 0, 0.32, 0.32], ['books', F.x0, 7.1, E, 0.56, 1.2], ['roll', F.x0 + 0.35, 9.3, E, 0.42, 0.7], ['roll', F.x1 - 0.35, 12.7, W, 0.42, 0.7], ['desk', F.x1, 6.3, W, 0.5, 0.7], ['chair', F.x1 - 0.95, 6.3, E, 0.3, 0.3],
+];
+// the ceremonies hall, from 018, 125 and 127: two russet groups by the inner walls, two in tapestry before the windows, rows of pale chairs along the west wall
+export const CEREMONY_PIECES = [
+  ['centre', 12.4, ZC, E, 0.42, 0.75], ...both((k) => [
+    ['rsofa', 10.55, ZC + k * 6.0, k > 0 ? Pi : 0, 1.0, 0.45], ['rchair', 12.0, ZC + k * 4.7, W + k * 0.25, 0.42, 0.42], ['rchair', 8.95, ZC + k * 4.4, E - k * 0.3, 0.42, 0.42], ['rtable', 10.5, ZC + k * 4.75, 0, 0.55, 0.32],
+    ['chest', 9.7, k > 0 ? C.z1 : C.z0, k > 0 ? Pi : 0, 0.75, 0.55], ['lamptable', C.doorC - 2.2, ZC + k * 7.85, 0, 0.3, 0.3], ['lamptable', C.doorC + 2.2, ZC + k * 7.85, 0, 0.3, 0.3], ['case', 17.7, k > 0 ? C.z1 : C.z0, k > 0 ? Pi : 0, 0.68, 0.45],
+    ['osofa', 18.9, ZC + k * 4.7, W, 0.42, 0.8], ['otable', 17.4, ZC + k * 4.7, 0, 0.36, 0.62], ...[[-1.25, 0.15], [1.25, Pi - 0.15]].map(([d, t]) => ['ochair', 17.45, ZC + k * 4.7 + d, t, 0.32, 0.32]), ['ochair', 16.1, ZC + k * 5.2, E, 0.32, 0.32], ['ochair', 16.1, ZC + k * 4.2, E, 0.32, 0.32],
+    ['vit', C.x1, ZC + k * 2.55, W, 0.38, 0.32], ['corner', C.x1, ZC + k * 7.4, W, 0.5, 0.62], ...[2.75, 3.4, 4.05, 4.7, 5.35, 6.0, 6.65].map((d) => ['pale', C.x0 + 0.36, ZC + k * d, E, 0.3, 0.3])]),
+];

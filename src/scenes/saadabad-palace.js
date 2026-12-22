@@ -7,7 +7,7 @@
 //
 // Built so far: the ground of the whole complex and the land round it from the elevation data (the Alborz to the north,
 // the city to the south), the roads, paths and steps, the river and the pools; the White Palace outside, complete
-// (saadabad-palace/white-palace/), and inside its ground floor's hall, main stair and four great rooms; its forecourt, garden pool and
+// (saadabad-palace/white-palace/), and inside its ground floor's hall, main stair and four great rooms and, on the first floor, its upper hall under the lantern; its forecourt, garden pool and
 // the bronze boots; a first planting of the park. The
 // other buildings are still marked flat on their pads (PLAN.md gives the order).
 // The view opens where the classic photo of the White Palace is taken (PLAN.md#the-opening-view); explore mode walks
@@ -116,7 +116,7 @@ function build(ctx) {
   // debug camera) moves it afterwards, so the levels of detail, the shadows and the rooms follow this one instead
   const seen = camera.clone(); seen.position.copy(cpos); seen.lookAt(clook); const was = scene.onBeforeRender;
   scene.onBeforeRender = (r, sc, c, ...a) => { was?.call(scene, r, sc, c, ...a); if (c === camera) { seen.position.copy(c.position); seen.quaternion.copy(c.quaternion); seen.updateMatrixWorld(); } };
-  const PARK = ['wood', 'spruce', 'terrain', 'paths', 'footprints', 'water', 'visitors', 'lamp-post', 'boots-statue', 'wp-pool']; let indoors = false;   // left undrawn while the walker is inside and cannot see out
+  const PARK = ['wood', 'spruce', 'terrain', 'paths', 'footprints', 'water', 'visitors', 'lamp-post', 'boots-statue', 'wp-pool', 'wp-roof']; let indoors = false;   // left undrawn while the walker is inside and cannot see out
   function update(t, dt, cam) {
     moveShadow(seen);
     const shut = !!P['wp-interior']?.userData.shut(seen); if (shut !== indoors) { indoors = shut; for (const id of PARK) if (P[id]) P[id].visible = !shut; if (!shut) renderer.shadowMap.needsUpdate = true; }
@@ -148,7 +148,7 @@ function build(ctx) {
       solids: () => [P['wp-walls'], P['wp-basement'], P['wp-porch'], P['wp-loggia'], P['wp-door'], P['wp-annex'], ...want.flatMap((id) => P[id]?.userData.solids || [])].filter(Boolean),
       posts: want.flatMap((id) => P[id]?.userData.posts || []),
       eye: EYE, step: 0.5, head: 2.0, cell: 0.35,
-      // inside the White Palace: the ground floor with the main stair, and the first floor's gallery
+      // inside the White Palace: the ground floor with the main stair, and the first floor
       levels: P['wp-interior'] ? [
         { id: 'in', bounds: INSIDE, cell: 0.08, ground: () => [P['wp-interior'].userData.walk().floor, ...(P['wp-porch']?.userData.ground || [])], solids: () => [P['wp-interior'].userData.walk().walls], posts: [] },
         { id: 'f1', bounds: INSIDE, cell: 0.08, ground: () => [P['wp-interior'].userData.walk().upper], solids: () => [P['wp-interior'].userData.walk().wallsUp], posts: [] },

@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 5, the White Palace's upper hall, family hall and ceremonies hall
+- **Added:** the first three rooms of the first floor, furnished and lit, day and night, walked into from the head of the main stair. The upper hall:
+  honey marble columns and floor, cream and sage walls, teal doors, the lantern with its four painted canvases and pointed windows, the gilt ring
+  chandelier, carved black furniture, inlaid tables. The family hall: blue-grey walls, chintz curtains and seats, marble chimneypiece, basket
+  chandelier. The ceremonies hall: green damask, arched gilt doorways, gilt relief, three crystal chandeliers, russet and tapestry suites.
+- The southern of the two doors at the stair's head stands open. The site map shows the three rooms and leads into them. The first floor is
+  fetched only once a visitor is on the stair, and only the rooms the eye can reach are drawn.
+- **Reviewed by:** Codex: unavailable. Own check beside white-palace-170, 100, 099, 048 (upper hall), 089, 086, 172 (family), 125, 127, 159 (ceremonies).
+- **Left:** state dining hall, music room, resting room, bedrooms, baths; the games room, corridor, corner room and basement; the lantern's height, 1.7 m
+  apart inside and out; finer painting of the canvases, porcelain and gilt mounts; mirrors do not reflect.
+
 ## 2026-12-22: pass 4, four rooms round the White Palace's hall
 - **Added:** the great waiting hall (chimneypiece, coffered ceiling, chintz curtains at nine windows, grand piano), the small reception hall (the
   long table laid for eighteen, tusks and gong, sideboards), the office (green damask in gilt boiserie, gilt frieze, writing desk) and the small

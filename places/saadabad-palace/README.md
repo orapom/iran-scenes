@@ -41,6 +41,8 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | its materials | `stone.js` | one shader in metres with joints, stains and the night wash; no image files |
 | inside: loading, plan, light | `interior.js`, `rooms/plan.js`, `rooms/light.js`, `rooms/index-light.js` | the rooms are fetched within 24 m of the entrance; each lights its own surfaces from its lamps and windows |
 | vestibule, entrance hall, main stair | `rooms/vestibule.js`, `hall-shell.js`, `hall-ceiling.js`, `marble-column.js`, `stair-hall.js`, `joinery.js` | solved from photos (NOTES.md); walkable up to the first floor's gallery |
+| first floor: upper hall | `rooms/upper/hall.js`, `hall-shell.js`, `hall-ceiling.js`, `teal-door.js`, `canvases.js`, `ring-chandelier.js`, `carved-black.js`, `cabinets.js`, `elephant.js`, `plain-mirror.js` | fetched on the way up the stair; the square hall under the lantern with its four painted canvases |
+| first floor: family hall, ceremonies hall | `rooms/upper/family.js`, `family-props.js`, `chintz-seats.js`; `ceremonies.js`, `ceremonies-shell.js`; both use `stuffs.js`, `pieces.js` | entered through the upper hall's south and east openings |
 | plaster relief | `rooms/relief.js` | coffers, roundels, bands drawn in canvas as one height map |
 | the four rooms round the hall | `rooms/great.js`, `recep.js`, `office.js`, `wait.js`, `pieces-rooms.js` | great waiting hall, small reception hall, office, small waiting hall: solved from the museum's panoramas (NOTES.md), each drawn only while the eye can see into it |
 | what the rooms share | `rooms/room-shell.js`, `surfaces.js`, `props/{curtains,carpets,pictures,armchairs,commodes,lustres,dining-set,hearth}.js` | walls, dados, doors, cornices; silk, chintz, parquet, gilt plaster; furniture. Carpets, pictures and tapestries are drawn anew in code |
@@ -53,7 +55,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the White Palace's first floor (upper hall first), its games room, corridor and basement, floor by floor, the Green Palace, the other palaces, and the
+Next, in this order: the rest of the White Palace's first floor (state dining hall first), its games room, corridor and basement, floor by floor, the Green Palace, the other palaces, and the
 grounds last.
 
 ## Day and night
@@ -68,11 +70,13 @@ damage are kept because they show how walls and ceilings are made.
 
 ## Known gaps
 - Of the White Palace's inside, the vestibule, the entrance hall, the main stair, the great waiting hall, the small reception hall, the
-  office and the small waiting hall are built; the games room, the service corridor, the south-east corner room, the basement and the first
-  floor are not, and their doors are closed. Walls and windows are solved to ~0.1-0.4 m; loose furniture stands within ~0.6 m, and
+  office, the small waiting hall and, upstairs, the upper hall, the family sitting hall and the ceremonies hall are built; the games room, the
+  service corridor, the south-east corner room, the basement and the first floor's other rooms are not, and their doors are closed. Walls and windows are solved to ~0.1-0.4 m; loose furniture stands within ~0.6 m, and
   was moved between one photo and the next. The vestibule's size and the stair window's are estimates.
 - In the four rooms the pictures, tapestries and carpets have the real ones' size, place, plan and colours but their own drawing; portrait
   busts are left out; porcelain, bronzes and gilt mounts are simplified.
+- The lantern's windows are ~1.7 m higher outside than the inside photos say; not resolved. The upper rooms' furniture was moved between
+  photos: it stands within ~0.5 m of one of them. The four canvases show the real scenes in a plainer hand.
 - In the hall the group of three portrait busts is left out, the small bronzes are simplified, the museum's ropes and boards are
   not shown; the tapestry over the stair carries a carpet pattern instead of its own flowers.
 - Its west side is known from one slanting photo: two windows a floor at each end are set, the recess between is plain.

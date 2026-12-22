@@ -5,7 +5,7 @@
 // the museum panel's 6 m ceiling); the four rooms from the museum's panoramas 033, 154, 155, 157 (strips of 270 degrees) with 142, 095, 145,
 // 096, 178, against the outer windows' known spacing (1-4 px rms); the stair from the panorama 148; what adjoins what from three walk-through
 // videos. All of them, the garden loggia and the roof lantern lie on one axis, x = AX. No plan of the palace is published.
-import { ZC, PORCH_BACK } from '../plan.js';
+import { ZC, PORCH_BACK, XC } from '../plan.js';
 
 export const AX = -2.59;                              // the axis of the garden loggia, the small rooms, the hall and the lantern
 export const H = {                                    // the entrance hall: a square of ~16.8 m
@@ -45,3 +45,20 @@ export const DOORS = {
 };
 export const CORRIDOR = { c: -15.75, w: 1.3, h: 3.1 };                                            // the service corridor's door (closed: not built)
 export const GAMES = { c: 10.65, w: 1.5, h: 3.1 };                                                // the painted doors at both ends of the small waiting hall (closed)
+
+// ---- the first floor (NOTES.md#white-palace-first-floor), heights above its own floor (GAL_Y). The upper hall («سرسرای دوم»): 170, 100, 099 and 048
+// solved together (2-3 px rms; scale from the hall's columns, which stand over the ones below); its lantern's well with the four canvases; the family
+// sitting hall: 089, 172, 086 against the loggia's windows (1.6-6 px); the ceremonies hall: the panorama 018 and 125 against the arched windows (2-7 px).
+export const UP = {
+  x0: AX - 8.2, x1: AX + 8.2, z0: ZC - 8.2, z1: ZC + 8.2, top: 6.3, ceil: 6.86, half: 8.2, colX: H.colX, colZ: H.colZ, colR: 0.43, colTop: 6.62,
+  pilU: 4.65, pil: 0.5,                               // the capitals under the beams' ends, over a pair of narrow fields
+  well: { hx: 3.87, hz: 3.8, y0: 6.62, p0: 6.76, p1: 10.02, w0: 10.36, w1: 11.41, dw: 2.55, ceil: 11.95 },     // the opening, the canvases, the clerestory, the lantern's ceiling
+  corner: { u: 6.48, w: 1.16, h: 2.9 },               // the doors in the corner bays of the north and south walls (closed: not built behind)
+};
+export const FAM = { x0: AX - 4.19, x1: AX + 4.19, z0: 2.6, z1: 15.5, top: 5.3, ceil: 6.15, doorC: 11.2, doorW: 1.76, doorH: 3.5, hearth: 9.15, wins: [AX - 3.044, AX, AX + 3.044] };
+export const CER = { x0: 7.3, x1: XC - 0.5, z0: ZC - 8.2, z1: ZC + 8.2, top: 6.17, ceil: 7.05, doorC: 14.25, doorW: 1.62, doorH: 3.42, wins: [ZC - 4.86, ZC, ZC + 4.86], ret: 19.62 };
+export const DOORS_UP = {
+  stair: { c: ZC + 2.85, w: 1.7, h: 3.4, axis: 'x', a: H.x0, b: UP.x0 },                         // from the gallery (its southern door; the northern one is closed)
+  family: { c: AX, w: 2.92, h: 3.2, axis: 'z', a: UP.z1, b: FAM.z0 },
+  ceremonies: { c: ZC, w: 2.94, h: 3.35, axis: 'x', a: UP.x1, b: CER.x0 },
+};

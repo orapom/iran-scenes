@@ -2,34 +2,40 @@
 // opening view), hides them again from far off, keeps their light going (the eye, the daylight), and gives explore mode
 // what it walks on: plain floors, steps and walls taken from rooms/plan.js, never drawn (they sit on a layer the camera does not see).
 // Built so far: vestibule, entrance hall with its two alcoves, main stair up to the first floor's gallery; round the hall the great waiting
-// hall, the small reception hall, the office and the small waiting hall. Each room is drawn only while the eye could see into it.
+// hall, the small reception hall, the office and the small waiting hall; on the first floor the upper hall (rooms/upper/, loaded on the way up). Each room
+// is drawn only while the eye could see into it.
 import { MeshBasicMaterial, Vector3 } from 'three';
 import { placed, toLocal, toSite, FLOOR_Y, ZC, PORCH_BACK } from './plan.js';
 import { materials } from './stone.js';
-import { H, HX, ALC, V, ST, RISE, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, DOORS, AX } from './rooms/plan.js';
+import { H, HX, ALC, V, ST, RISE, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, DOORS, AX, UP, FAM, CER, DOORS_UP } from './rooms/plan.js';
 import { GREAT_PIECES, RECEP_PIECES, OFFICE_PIECES, WAIT_PIECES } from './rooms/pieces-rooms.js';
 import { PIECES } from './rooms/pieces.js';
+import { HALL_PIECES, FAMILY_PIECES, CEREMONY_PIECES } from './rooms/upper/pieces.js';
 import { Soup } from './geo.js';
 
 export const meta = {
   id: 'saadabad-palace/white-palace-interior', name: { fa: 'درون کاخ سفید', en: 'White Palace: inside' },
-  kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 38, d: 46.4, h: 13.4 },
+  kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 41, d: 46.4, h: 18.6 },
   sources: ['places/saadabad-palace/NOTES.md#white-palace-rooms', 'places/saadabad-palace/refs/white-palace (014, 033, 058, 092, 095, 096, 142, 148, 154, 155, 157, 208, 212, 253)'], budget: { tris: 1400000 },
 };
 const NEAR = 24, LAYER = 30;
 const flat = new MeshBasicMaterial({ color: 0x888888 });
 // [x0, x1, z0, z1, solid pieces...]: a footprint of the palace for explore's bounds, in the site frame
-export const BOUNDS = [[18, RECEP.z0 - 0.6], [18, WAIT.z1 + 0.5], [ST.x0 - 0.2, WAIT.z1 + 0.5], [ST.x0 - 0.2, RECEP.z0 - 0.6]].map(([x, z]) => toSite(x, z));
+export const BOUNDS = [[21.2, RECEP.z0 - 0.6], [21.2, WAIT.z1 + 0.5], [ST.x0 - 0.2, WAIT.z1 + 0.5], [ST.x0 - 0.2, RECEP.z0 - 0.6]].map(([x, z]) => toSite(x, z));
 // which room of the four is the eye in
 const BOX = { great: GREAT, recep: RECEP, office: OFFICE, wait: WAIT }, inBox = (R, x, z, m = 0.35) => x > R.x0 - m && x < R.x1 + m && z > R.z0 - m && z < R.z1 + m;
 export const roomAt = (x, z, y) => (y > -0.5 && y < 6.2 ? Object.keys(BOX).find((k) => inBox(BOX[k], x, z)) || null : null);
+// ... and on the first floor: UPROOMS lists what is built there (id: its box, its furniture)
+const UPROOMS = { hall: [UP, HALL_PIECES], family: [FAM, FAMILY_PIECES], ceremonies: [CER, CEREMONY_PIECES] }, UPTOP = { hall: UP.well.ceil };
+export const upAt = (x, z, y) => (y > GAL_Y - 0.4 ? Object.keys(UPROOMS).find((k) => inBox(UPROOMS[k][0], x, z) && y < GAL_Y + (UPTOP[k] || UPROOMS[k][0].ceil)) || null : null);
+const SEENUP = { hall: ['hall', 'family', 'ceremonies'], family: ['family', 'hall'], ceremonies: ['ceremonies', 'hall'] };
 const SEEN = { great: ['great', 'recep', 'office'], recep: ['recep', 'great', 'office', 'wait'], office: ['office', 'recep', 'great'], wait: ['wait', 'recep'] };
 
 function walk(pieces) {
   const f = new Soup(), up = new Soup(), w = new Soup(), wu = new Soup(), Q = (s, x0, x1, z0, z1, y) => s.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0]);
   const wall = (s, a, b, y0 = -0.5, y1 = 4) => s.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]);
   // a wall along x (axis 'z': it faces north or south) or z at `at`, open at its doors
-  const line = (axis, at, from, to, doors) => { let a = Math.min(from, to); const b = Math.max(from, to), W = (p, q) => q > p && (axis === 'z' ? wall(w, [p, at], [q, at]) : wall(w, [at, p], [at, q])); for (const D of [...doors].sort((p, q) => p.c - q.c)) { W(a, D.c - D.w / 2); a = D.c + D.w / 2; } W(a, b); };
+  const line = (axis, at, from, to, doors, S = w, y0 = -0.5, y1 = 4) => { let a = Math.min(from, to); const b = Math.max(from, to), W = (p, q) => q > p && (axis === 'z' ? wall(S, [p, at], [q, at], y0, y1) : wall(S, [at, p], [at, q], y0, y1)); for (const D of [...doors].sort((p, q) => p.c - q.c)) { W(a, D.c - D.w / 2); a = D.c + D.w / 2; } W(a, b); };
   // the four rooms: floors, walls, the doorways' depth, the leaves standing open, the furniture
   for (const [R, N, S, WW, E, P] of [[GREAT, [], [], [DOORS.great, DOORS.greatRecep], [], GREAT_PIECES], [RECEP, [], [DOORS.recep], [DOORS.officeRecep], [DOORS.greatRecep], RECEP_PIECES], [OFFICE, [], [], [], [DOORS.office, DOORS.officeRecep], OFFICE_PIECES], [WAIT, [DOORS.wait], [], [], [], WAIT_PIECES]]) {
     Q(f, R.x0, R.x1, R.z0, R.z1, 0); line('z', R.z0, R.x0, R.x1, N); line('z', R.z1, R.x0, R.x1, S); line('x', R.x0, R.z0, R.z1, WW); line('x', R.x1, R.z0, R.z1, E);
@@ -47,22 +53,32 @@ function walk(pieces) {
   Q(up, GAL_X, H.x0, ZC - ST.half, ZC + ST.half, GAL_Y);
   for (const s of [w, wu]) { const lo = LAND_Y - 1, hi = GAL_Y + 3; for (const k of [-1, 1]) { const z = ZC + k * (ST.w + 0.13); wall(s, [LAND_X - 0.13, z], [GAL_X, z], s === w ? -0.5 : lo, hi); if (s === w) wall(s, [GAL_X, z], [H.x0, z], -0.5, hi); wall(s, [ST.x0, ZC + k * ST.half], [H.x0, ZC + k * ST.half], lo, hi); } wall(s, [ST.x0 + 0.25, ZC - ST.half], [ST.x0 + 0.25, ZC + ST.half], lo, hi); }
   { const x = LAND_X - 1.05; for (const s of [w, wu]) { wall(s, [x - 0.2, ZC], [x + 0.2, ZC], LAND_Y, LAND_Y + 1.7); wall(s, [x, ZC - 0.2], [x, ZC + 0.2], LAND_Y, LAND_Y + 1.7); } }
-  wall(wu, [GAL_X + 0.1, ZC - ST.w - 0.13], [GAL_X + 0.1, ZC + ST.w + 0.13], GAL_Y, GAL_Y + 3); wall(wu, [H.x0 - 0.05, ZC - ST.half], [H.x0 - 0.05, ZC + ST.half], GAL_Y, GAL_Y + 3);
+  wall(wu, [GAL_X + 0.1, ZC - ST.w - 0.13], [GAL_X + 0.1, ZC + ST.w + 0.13], GAL_Y, GAL_Y + 3); 
+  // the first floor's rooms: floors, walls open at the doors that lead to a built room, columns, furniture
+  { const y = GAL_Y, y1 = y + 3, D = DOORS_UP, has = (k) => k in UPROOMS, ln = (ax, at, a, b, ds) => line(ax, at, a, b, ds, wu, y, y1); ln('x', H.x0 - 0.05, ZC - ST.half, ZC + ST.half, [D.stair]);
+    const doors = { hall: { N: [], S: has('family') ? [D.family] : [], W: [D.stair], E: has('ceremonies') ? [D.ceremonies] : [] }, family: { N: [D.family], S: [], W: [], E: [] }, ceremonies: { N: [], S: [], W: [D.ceremonies], E: [] } };
+    for (const k in UPROOMS) { const [r, P] = UPROOMS[k], d = doors[k]; Q(up, r.x0, r.x1, r.z0, r.z1, y); ln('z', r.z0, r.x0, r.x1, d.N); ln('z', r.z1, r.x0, r.x1, d.S); ln('x', r.x0, r.z0, r.z1, d.W); ln('x', r.x1, r.z0, r.z1, d.E); for (const [, x, z, , a, b] of P) { const c = [[x - a, z - b], [x + a, z - b], [x + a, z + b], [x - a, z + b]]; for (let i = 0; i < 4; i++) wall(wu, c[i], c[(i + 1) % 4], y, y + 1.2); } }
+    for (const [k, d] of Object.entries(D)) { if (k !== 'stair' && !has(k)) continue; const h = d.w / 2; if (d.axis === 'x') { Q(up, d.a - 0.06, d.b, d.c - h, d.c + h, y); for (const q of [-h, h]) wall(wu, [d.a - 0.05, d.c + q], [d.b, d.c + q], y, y1); } else { Q(up, d.c - h, d.c + h, d.a, d.b, y); for (const q of [-h, h]) wall(wu, [d.c + q, d.a], [d.c + q, d.b], y, y1); } }
+    for (const x of UP.colX) for (const z of UP.colZ) { const r = UP.colR + 0.16; for (const [a, b] of [[1, 0], [0, 1], [0.7, 0.7], [0.7, -0.7]]) wall(wu, [x - r * a, z - r * b], [x + r * a, z + r * b], y, y1); } }
   const mk = (s, n) => { const m = s.mesh(flat, n, false); m.layers.set(LAYER); m.castShadow = false; return m; }; return { floor: mk(f, 'wp-in-floor'), upper: mk(up, 'wp-in-upper'), walls: mk(w, 'wp-in-walls'), wallsUp: mk(wu, 'wp-in-walls-upper') };
 }
 
 export function build(env) {
-  const g = placed('white-palace-interior'), M = materials(), eye = new Vector3(); let W = null, rooms = null, light = null, loading = null; const extra = {};
+  const g = placed('white-palace-interior'), M = materials(), eye = new Vector3(); let W = null, rooms = null, light = null, loading = null, upper = null, lift = null; const extra = {}, over = {};
   // until the rooms are there, the open leaves of the entrance show only the dark inside
   const plug = new Soup(); plug.quad([PORCH_BACK - 0.5, 0, ZC + 1.2], [PORCH_BACK - 0.5, 0, ZC - 1.2], [PORCH_BACK - 0.5, 3, ZC - 1.2], [PORCH_BACK - 0.5, 3, ZC + 1.2]); const dark = plug.mesh(M.dark, 'wp-in-dark', false); g.add(dark);
   const load = () => loading ||= import('./rooms/index.js').then((m) => { light = m.light; light.day.value = g.userData.day ?? 1; rooms = m.rooms(); g.add(rooms); dark.visible = false; g.userData.built = rooms;
     return m.ROOMS.reduce((p, r) => p.then(() => new Promise((ok) => setTimeout(() => { extra[r.id] = r.make(); extra[r.id].visible = false; rooms.add(extra[r.id]); ok(); }, 30))), Promise.resolve()); });
-  const near = (cam) => { const [x, z] = toLocal(cam.position.x, cam.position.z), y = cam.position.y - FLOOR_Y; eye.set(x, y, z); if (roomAt(x, z, y)) return 0; return x > ST.x0 && x < PORCH_BACK && z > H.z0 - 6 && z < H.z1 + 6 && y > -1 && y < 14 ? 0 : Math.hypot(Math.max(0, x - PORCH_BACK, PORCH_BACK - 12 - x), z - ZC, y - 1.6); };
-  g.userData.load = load;
+  // the first floor's rooms, once the visitor is on the stair (or put there by the map)
+  const loadUp = () => lift ||= load().then(() => import('./rooms/upper/index.js')).then((m) => m.UPPER.reduce((p, r) => p.then(() => new Promise((ok) => setTimeout(() => { over[r.id] = r.make(); over[r.id].visible = false; rooms.add(over[r.id]); ok(); }, 30))), Promise.resolve())).then(() => { upper = true; });
+  const near = (cam) => { const [x, z] = toLocal(cam.position.x, cam.position.z), y = cam.position.y - FLOOR_Y; eye.set(x, y, z); if (roomAt(x, z, y) || upAt(x, z, y)) return 0; return x > ST.x0 && x < PORCH_BACK && z > H.z0 - 6 && z < H.z1 + 6 && y > -1 && y < 14 ? 0 : Math.hypot(Math.max(0, x - PORCH_BACK, PORCH_BACK - 12 - x), z - ZC, y - 1.6); };
+  g.userData.load = () => load().then(loadUp); g.userData.over = over;
   // is the eye under the roof with the open entrance out of its view? (the scene then leaves the park undrawn)
-  const dir = new Vector3(); g.userData.shut = (cam) => { if (!rooms) return false; const [x, z] = toLocal(cam.position.x, cam.position.z), y = cam.position.y - FLOOR_Y; if (roomAt(x, z, y)) return true; if (!(x > ST.x0 && x < V.x0 && z > H.z0 - 5.4 && z < H.z1 + 5.4 && y > 0 && y < ST.ceil) || (x > H.x0 && y > H.ceil)) return false; if (y > GAL_Y + 0.8) return true;
+  let wasUp = null; const dir = new Vector3(); g.userData.shut = (cam) => { if (!rooms) return false; const [x, z] = toLocal(cam.position.x, cam.position.z), y = cam.position.y - FLOOR_Y; if (roomAt(x, z, y) || upAt(x, z, y)) return true; if (!(x > ST.x0 && x < V.x0 && z > H.z0 - 5.4 && z < H.z1 + 5.4 && y > 0 && y < ST.ceil) || (x > H.x0 && y > H.ceil)) return false; if (y > GAL_Y + 0.8) return true;
     cam.getWorldDirection(dir); const [dx, dz] = toLocal(dir.x, dir.z), a = PORCH_BACK - x, b = ZC - z, L = Math.hypot(a, b); return (dx * a + dz * b) / L < 0.25; };
-  g.userData.update = (t, dt, cam) => { const d = near(cam); if (d < NEAR) load(); if (!rooms) return; const on = d < NEAR + 4; if (rooms.visible !== on) { rooms.visible = on; dark.visible = !on; } light.eye.value.copy(eye);
+  g.userData.update = (t, dt, cam) => { const d = near(cam); if (d < NEAR) load(); if (!rooms) return; const on = d < NEAR + 4; if (rooms.visible !== on) { rooms.visible = on; dark.visible = !on; } light.eye.value.copy(eye); light.eyeUp.value.set(eye.x, eye.y - GAL_Y, eye.z);
+    const inStair = eye.x > ST.x0 && eye.x < H.x0 && Math.abs(eye.z - ZC) < ST.half, u = upAt(eye.x, eye.z, eye.y); if (u || (inStair && eye.y > 2.4 && eye.y < ST.ceil)) loadUp();
+    for (const k in over) over[k].visible = u ? SEENUP[u].includes(k) : inStair && (k === 'hall' ? eye.y > LAND_Y + 2 : k === 'ceremonies' && eye.y > GAL_Y + 0.8); if (u !== wasUp) { wasUp = u; for (const o of rooms.children) if (!/^stair/.test(o.name) && !Object.values(extra).includes(o) && !Object.values(over).includes(o)) o.visible = !u; }
     const at = roomAt(eye.x, eye.z, eye.y), hall = !at && eye.x > ST.x0 && eye.x < PORCH_BACK && eye.z > H.z0 - 6 && eye.z < H.z1 + 6 && eye.y < H.ceil; for (const k in extra) extra[k].visible = at ? SEEN[at].includes(k) : hall && !(k === 'great' && eye.x > AX + 4 && eye.z > H.z0) && !(k === 'office' && eye.x < AX - 4 && eye.z > H.z0); };
   g.userData.applyColors = (col, night, sky) => { const v = sky?.sunAlt != null ? Math.min(1, Math.max(0, (sky.sunAlt + 5) / 14)) : 1 - night; g.userData.day = v; if (light) light.day.value = v; };
   if (env?.standalone) load();

@@ -4,7 +4,7 @@
 import { Group } from 'three';
 import { roomMaterials, hallEnv, vestEnv, stairEnv } from './index-light.js';
 import { Room } from './soup.js';
-import { eye, day } from './light.js';
+import { eye, eyeUp, day } from './light.js';
 import { H, ALC, HX } from './plan.js';
 import { hallShell } from './hall-shell.js';
 import { hallCeiling } from './hall-ceiling.js';
@@ -17,7 +17,7 @@ import * as recep from './recep.js';
 import * as office from './office.js';
 import * as wait from './wait.js';
 
-export const light = { eye, day };
+export const light = { eye, eyeUp, day };
 export function rooms() {
   const g = new Group(), Mh = roomMaterials(hallEnv()), Mv = roomMaterials(vestEnv()), Ms = roomMaterials(stairEnv()); g.name = 'white-palace-rooms-built';
   const c = new Room(); for (const x of H.colX) for (const z of H.colZ) column(c, x, z, H.colR, H.top);

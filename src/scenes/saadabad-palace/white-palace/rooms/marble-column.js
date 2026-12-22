@@ -10,7 +10,7 @@ export const meta = {
   kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 1.35, d: 1.35, h: 5.66 },
   sources: ['places/saadabad-palace/NOTES.md#white-palace-rooms', 'places/saadabad-palace/refs/white-palace (092, 093, 171, 253)'], budget: { tris: 5200 },
 };
-export function column(s, x, z, r, top, plinth = 0) {
+export function column(s, x, z, r, top, plinth = 0, cap = 0xf2efe8) {
   const n = 18, seg = n * 3, y0 = plinth + 0.36, y1 = top - 0.34;
   s.paint(0xffffff);
   if (plinth) { const q = r + 0.24; s.box(x - q, 0, z - q, x + q, plinth - 0.05, z + q, 'yY'); s.box(x - q - 0.03, plinth - 0.05, z - q - 0.03, x + q + 0.03, plinth, z + q + 0.03); }
@@ -23,7 +23,7 @@ export function column(s, x, z, r, top, plinth = 0) {
   // the head: scallops closing the staves, a ring, an ovolo, the abacus
   const h = rr(y1); for (let k = 0; k < n; k++) { const t = ((k + 0.5) / n) * 6.28318, w = (Math.PI * h) / n * 0.92; for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI, e = ((i + 1) / 6) * Math.PI, P = (g, o) => { const u = Math.cos(g) * w / h, v = Math.sin(g) * 0.05, q = h + o; return [x + Math.cos(t + u) * q, y1 - 0.02 + v, z + Math.sin(t + u) * q]; }, nn = [Math.cos(t), 0.4, Math.sin(t)]; s.tri([x + Math.cos(t) * (h + 0.03), y1 - 0.02, z + Math.sin(t) * (h + 0.03)], P(e, 0.03), P(a, 0.03), [0, y1], [0.02, y1], [0.04, y1], nn); } }
   s.lathe(x, z, [[h - 0.005, y1 - 0.06], [h + 0.008, y1 + 0.03], [h + 0.015, y1 + 0.06], [h + 0.05, y1 + 0.075], [h + 0.055, y1 + 0.105], [h + 0.02, y1 + 0.12], [h + 0.02, y1 + 0.14], [h + 0.1 * R, y1 + 0.2], [h + 0.125 * R, y1 + 0.24]], 40);
-  s.paint(0xf2efe8); const q = r + 0.14; s.box(x - q, y1 + 0.24, z - q, x + q, top, z + q, 'Y');
+  s.paint(cap); const q = r + 0.14; s.box(x - q, y1 + 0.24, z - q, x + q, top, z + q, 'Y');
 }
 export function build() {
   const s = new Room(), M = roomMaterials(roomEnv({ box: [-4, 0, -4, 4, 6, 4], lamps: [[2, 3.5, 3, 9], [-3, 2, 2, 3]], ambK: 0.4 })); column(s, 0, 0, H.colR, H.top); return s.mesh(M.onyx, 'marble-column');
