@@ -195,9 +195,8 @@ export function mats(ctx) {
     get brick() { return flat('brick', '#cdbb9b', 0.9, 0.5); }, get roof() { return std('roof', { color: '#b5aa96', roughness: 0.95 }); }, get plaster() { return flat('plaster', '#d9d2c2', 0.85, 0.45); },
     get stone() { return lazy('stone', () => K.lit(new MeshStandardMaterial({ color: '#c9c5bb', roughness: 0.5 }), 0.22)); }, get dado() { return lazy('dado', () => K.lit(new MeshStandardMaterial({ color: '#b58a5a', roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.4 }), 1.1)); },
     get mirror() { return lazy('mirror', () => aine(S, 'wall')); },
-    // carved white stucco ceilings (the Imam Khomeini hall)
-    get stuccoIn() { return lazy('stuccoIn', () => { const m = K.chased('gold').clone(); m.color.set('#efe9da'); m.metalness = 0; m.roughness = 0.8; m.emissive.set('#000000'); m.emissiveMap = null; return K.lit(m, 0.42, true); }); },
     get goldSmooth() { return lazy('goldSmooth', () => { const m = goldMaterial(S, plates(), { world: 3.2, key: 'irs-smooth' }); m.side = DoubleSide; m.normalScale?.set(0.12, 0.12); return m; }); },
+    get goldSheets() { return lazy('goldSheets', () => { const m = goldMaterial(S, plates(), { world: 9, key: 'irs-sheets', even: 0.75 }); m.side = DoubleSide; m.normalScale?.set(0.06, 0.06); return m; }); },   // the broad sheets of the Quds pavilion's dome (qud3)
     get gold() { return lazy('gold', () => { const m = goldMaterial(S, plates(), { world: 2.4, key: 'irs' }); m.side = DoubleSide; return m; }); },
     get goldIn() { return std('goldIn', { color: '#f0c060', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.6 }); }, get silver() { return std('silver', { color: '#d5d8da', metalness: 1, roughness: 0.25, envMap: S.env.room, envMapIntensity: 1.2 }); },
     get domeFoot() { return lazy('domeFoot', () => K.lit(new MeshStandardMaterial({ map: zigzag(wrap), roughness: 0.35 }), 0.3)); },

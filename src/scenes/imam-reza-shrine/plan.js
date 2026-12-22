@@ -57,13 +57,13 @@ export const HALLS = [
   { id: 'khomeini', fa: 'رواق امام خمینی', en: 'Imam Khomeini Portico', rect: r(-115.5, -46, -202, -88.5), h: 11, ceil: 'flat', rich: 1, bay: 18.7 },
 ];
 export const hallOf = (id) => HALLS.find((h) => h.id === id);
-// doors: on a wall line. ax 'x': the wall runs along x at this z; ax 'z': along z at this x
+// doors: on a wall line (far: seen from right across the court in front). ax 'x': the wall runs along x at this z; ax 'z': along z at this x
 export const DOORS = [
   { x: -14, z: -22.5, ax: 'x', w: 2.4, h: 4 }, { x: -14, z: -38.5, ax: 'x', w: 2.4, h: 4 }, { x: -22, z: -30.5, ax: 'z', w: 2.4, h: 4 }, { x: -6, z: -30.5, ax: 'z', w: 2.4, h: 4 },
-  { x: -22, z: -14, ax: 'z', w: 2.6, h: 4 }, { x: -26, z: -14, ax: 'z', w: 2.6, h: 4 }, { x: -32, z: -21, ax: 'x', w: 3, h: 4.4 }, { x: -38, z: -29, ax: 'z', w: 3, h: 4.4 }, { x: -52, z: -23.5, ax: 'z', w: 3, h: 4.4 },
+  { x: -22, z: -14, ax: 'z', w: 2.6, h: 4 }, { x: -26, z: -14, ax: 'z', w: 2.6, h: 4 }, { x: -32, z: -21, ax: 'x', w: 3, h: 4.4 }, { x: -38, z: -29, ax: 'z', w: 3, h: 4.4 }, { x: -52, z: -23.5, ax: 'z', w: 3, h: 4.4, far: true },
   { x: -4, z: -46, ax: 'z', w: 3, h: 4.4 }, { x: -0.4, z: -38.5, ax: 'x', w: 2.6, h: 4 }, { x: 2, z: -30, ax: 'z', w: 2.6, h: 4 }, { x: 14, z: -48, ax: 'z', w: 4, h: 4.4 },
   { x: 1, z: -60, ax: 'x', w: 3, h: 4.4 }, { x: 15.9, z: -9, ax: 'x', w: 3.6, h: 3.8 }, { x: 32, z: -38.5, ax: 'x', w: 6, h: 4.6 }, { x: 50, z: -28, ax: 'z', w: 4, h: 4.4 }, { x: 87, z: -26, ax: 'z', w: 4, h: 4.4 },
-  { x: 1, z: -138.5, ax: 'x', w: 8, h: 10 }, { x: -9, z: -148, ax: 'z', w: 4, h: 5 }, { x: 11, z: -148, ax: 'z', w: 4, h: 5 },
+  { x: 1, z: -138.5, ax: 'x', w: 8, h: 10, far: true }, { x: -9, z: -148, ax: 'z', w: 4, h: 5 }, { x: 11, z: -148, ax: 'z', w: 4, h: 5 },
   { x: -46, z: -145, ax: 'z', w: 5, h: 5 }, { x: -46, z: -187.5, ax: 'z', w: 4, h: 5 }, { x: -46, z: -96.5, ax: 'z', w: 4, h: 5 }, { x: -112, z: -88.5, ax: 'x', w: 5, h: 5 }, { x: 28, z: -160, ax: 'x', w: 3, h: 4 },
 ];
 export const TOMB = { x: -14, z: -30.5 };

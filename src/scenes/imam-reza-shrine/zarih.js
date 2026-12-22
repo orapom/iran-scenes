@@ -2,7 +2,7 @@
 // windows for the Fourteen Infallibles, a stepped gilt cornice with rosettes, a crown of gold vases and domed corner
 // columns. The tomb inside is only a covered shape in a green glow; the zarih's inscription bands stay chased scrollwork
 // until each text is sourced.
-import { CanvasTexture, CylinderGeometry, DoubleSide, Group, LatheGeometry, MeshStandardMaterial, RepeatWrapping, SphereGeometry, Vector2 } from 'three';
+import { CanvasTexture, CylinderGeometry, DoubleSide, Group, LatheGeometry, MeshStandardMaterial, RepeatWrapping, SphereGeometry, SRGBColorSpace, Vector2 } from 'three';
 import { mats } from './kit/mats.js';
 import { bins, box, plate, reveal } from './kit/geo.js';
 import { archPts, normalCanvas } from './paint.js';
@@ -17,11 +17,16 @@ function lattice() { // silver balls joined by turned bars, open between them: c
   for (const x of [64, 192]) for (const y of [64, 192]) { let r = g.createRadialGradient(x - 14, y - 16, 2, x, y, 45); r.addColorStop(0, '#ffffff'); r.addColorStop(0.6, '#c3c7cb'); r.addColorStop(1, '#6f7378'); g.fillStyle = r; g.beginPath(); g.arc(x, y, 43, 0, 7); g.fill(); r = q.createRadialGradient(x, y, 2, x, y, 43); r.addColorStop(0, '#fff'); r.addColorStop(0.7, '#c0c0c0'); r.addColorStop(1, '#707070'); q.fillStyle = r; q.beginPath(); q.arc(x, y, 43, 0, 7); q.fill(); }
   const T = (k) => { const t = new CanvasTexture(k); t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t; }; return [T(c), T(normalCanvas(h, 3))];
 }
+function drape() { // the covering's hanging folds: light on their backs, dark between, a paler hem
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); for (let x = 0; x < 256; x++) { const t = 0.5 + 0.5 * Math.sin(x * 0.245 + Math.sin(x * 0.06) * 1.6); g.fillStyle = `rgb(${8 + t * 20 | 0},${48 + t * 78 | 0},${28 + t * 42 | 0})`; g.fillRect(x, 0, 1, 128); } g.fillStyle = 'rgba(190,220,150,0.55)'; g.fillRect(0, 112, 256, 5); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
+}
 const lathe = (p, n) => new LatheGeometry(p.map(([a, b]) => new Vector2(a, b)), n), metre = (g) => { const P = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < P.count; i++) u.setXY(i, (P.getX(i) + P.getZ(i)) / 1.2, P.getY(i) / 1.2); return g; };
 export function build(ctx) {
   const K = mats(ctx), B = bins(), { w, d, h } = ZARIH, G = new Group(), [map, nrm] = lattice(); G.name = meta.id;
   const silver = K.chased('silver'), gold = K.chased('gold'), net = new MeshStandardMaterial({ map, normalMap: nrm, alphaTest: 0.5, side: DoubleSide, metalness: 1, roughness: 0.25, envMap: K.S.env.room, envMapIntensity: 1.6, color: '#eef0f3' });
-  const glow = new MeshStandardMaterial({ color: '#0c3a22', emissive: '#1fae5c', emissiveIntensity: 0.75, roughness: 0.9 }), cloth = new MeshStandardMaterial({ color: '#0f5a34', emissive: '#0f6d3c', emissiveIntensity: 0.6, roughness: 0.8 });
+  const glow = new MeshStandardMaterial({ color: '#0c3a22', emissive: '#1fae5c', emissiveIntensity: 0.75, roughness: 0.9 }), cloth = new MeshStandardMaterial({ map: drape(), roughness: 0.75, emissive: '#2fd27a', emissiveIntensity: 0.42, side: DoubleSide }); cloth.emissiveMap = cloth.map;
+  // the far side seen through the lattice: chased panels sunk in the green light (photo zar5, from inside)
+  const deep = K.memo('zarih-deep', () => { const m = gold.clone(); m.color.set('#1d6b40'); m.emissive.set('#0c6a35'); m.emissiveIntensity = 0.35; m.emissiveMap = null; return m; });
   B.add(K.dadoIn, box(-w / 2 - 0.24, w / 2 + 0.24, 0, 0.32, -d / 2 - 0.24, d / 2 + 0.24)); B.add(gold, metre(box(-w / 2 - 0.12, w / 2 + 0.12, 0.32, 0.5, -d / 2 - 0.12, d / 2 + 0.12)));
   const y0 = 0.5, y1 = 2.62, sp = 1.85, vase = lathe([[0.02, 0], [0.07, 0.02], [0.035, 0.07], [0.09, 0.15], [0.105, 0.22], [0.05, 0.31], [0.04, 0.36], [0.075, 0.4], [0.02, 0.44], [0.001, 0.5]], 12);
   // three windows on each short side, four on each long side: fourteen
@@ -40,6 +45,6 @@ export function build(ctx) {
     for (let i = 0; i < n * 4; i++) B.add(K.goldIn, at(new SphereGeometry(0.06, 10, 7).scale(1, 1, 0.55), -len / 2 + (i + 0.5) * b / 4, y1 + 0.76, 0.19)); for (let i = 0; i <= n * 3; i++) B.add(K.goldIn, at(vase.clone().scale(0.8, 0.8, 0.8), -len / 2 + i * b / 3, h + 0.04, 0.12));
   }
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const c = [x * w / 2, 0, z * d / 2]; B.add(gold, new CylinderGeometry(0.13, 0.13, y1 - y0, 20).translate(c[0], (y1 + y0) / 2, c[2])); B.add(K.goldIn, lathe([[0.17, y0], [0.17, y0 + 0.08], [0.13, y0 + 0.14]], 20).translate(...c), lathe([[0.13, y1 - 0.16], [0.18, y1 - 0.06], [0.18, y1]], 20).translate(...c), lathe([[0.2, h], [0.24, h + 0.05], [0.12, h + 0.14], [0.26, h + 0.34], [0.27, h + 0.46], [0.16, h + 0.62], [0.05, h + 0.74], [0.04, h + 0.84], [0.001, h + 0.95]], 20).translate(...c)); }
-  B.add(K.goldIn, box(-w / 2, w / 2, h - 0.06, h, -d / 2, d / 2), lathe([[1.5, h], [1.42, h + 0.16], [1.0, h + 0.3], [0.4, h + 0.38], [0.001, h + 0.4]], 32)); B.add(cloth, box(-0.62, 0.62, 0.5, 1.45, -1.2, 1.2)); B.add(glow, box(-w / 2 + 0.2, w / 2 - 0.2, 0.33, 0.52, -d / 2 + 0.2, d / 2 - 0.2), box(-w / 2 + 0.2, w / 2 - 0.2, h - 0.35, h - 0.3, -d / 2 + 0.2, d / 2 - 0.2));
+  B.add(K.goldIn, box(-w / 2, w / 2, h - 0.06, h, -d / 2, d / 2), lathe([[1.5, h], [1.42, h + 0.16], [1.0, h + 0.3], [0.4, h + 0.38], [0.001, h + 0.4]], 32)); B.add(cloth, box(-0.62, 0.62, 0.5, 1.4, -1.2, 1.2), lathe([[0.001, 0.16], [0.6, 0.12], [0.86, 0]], 4).rotateY(Math.PI / 4).scale(1, 1, 1.9).translate(0, 1.4, 0)); for (const s of [-1, 1]) B.add(deep, metre(box(s * 0.7, s * 0.72, 1.5, h - 0.4, -d / 2 + 0.3, d / 2 - 0.3))); B.add(glow, box(-w / 2 + 0.2, w / 2 - 0.2, 0.33, 0.52, -d / 2 + 0.2, d / 2 - 0.2), box(-w / 2 + 0.2, w / 2 - 0.2, h - 0.35, h - 0.3, -d / 2 + 0.2, d / 2 - 0.2));
   G.add(...B.mesh('zarih').children); G.position.set(TOMB.x, 0, TOMB.z); return G;
 }

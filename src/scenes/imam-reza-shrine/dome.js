@@ -46,8 +46,10 @@ export function build(ctx) {
     // the bulb, measured off c2 (radius, height above its foot)
     // (round 7) re-measured on c2 (x230-610): with R the widest radius, r/R = 1.0 at 0.15 of the bulb's height, 0.98
     // at 0.42, 0.92 at 0.6, 0.75 at 0.79, 0.49 at 0.93, then a short point: fuller shoulders than a hemisphere
+    // (round 8) c7, taken from far off, and c14: the crown runs up in two near-straight slopes to a clear point; from
+    // close by (c2) that point hides behind the shoulder and the dome looks rounder than it is
     const RW = r + 0.2, prof = [[r + 0.05, YB], [r + 0.18, YB + 0.5], [RW, YB + 1.5], [r + 0.18, YB + 3.0], [RW * 0.98, YB + 4.2], [RW * 0.955, YB + 5.1], [RW * 0.92, YB + 6.0],
-      [RW * 0.865, YB + 7.0], [RW * 0.75, YB + 7.9], [RW * 0.62, YB + 8.7], [RW * 0.49, YB + 9.3], [RW * 0.3, YB + 9.72], [RW * 0.14, YB + 9.92], [0.2, YB + 10.02], [0, YB + 10.1]];
+      [RW * 0.86, YB + 6.9], [RW * 0.76, YB + 7.7], [RW * 0.63, YB + 8.45], [RW * 0.48, YB + 9.1], [RW * 0.33, YB + 9.6], [RW * 0.18, YB + 10.0], [RW * 0.08, YB + 10.22], [0.2, YB + 10.4], [0, YB + 10.45]];
     const dome = new Mesh(lathe(prof, 128), plates); dome.position.set(x, 0, z); dome.castShadow = true; G.add(dome);
     // the inscription girdle on the drum's top, a plain upright band
     const circB = 2 * Math.PI * (r + 0.04);
@@ -60,17 +62,17 @@ export function build(ctx) {
     const fin = [];
     fin.push(lathe([[r + 0.04, YB - 0.12], [r + 0.3, YB - 0.05], [r + 0.34, YB + 0.08], [r + 0.12, YB + 0.18]], 128).toNonIndexed());
     fin.push(lathe([[r + 0.04, YG - 0.1], [r + 0.16, YG - 0.04], [r + 0.16, YG + 0.04], [r + 0.04, YG + 0.1]], 128).toNonIndexed());
-    const F0 = YB + 9.85 - 35.75;
-    const fl = lathe([[0.5, 35.75], [0.55, 36.0], [0.3, 36.3], [0.18, 36.5], [0.42, 36.85], [0.42, 37.1], [0.15, 37.45], [0.3, 37.7], [0.3, 37.95], [0.08, 38.2], [0.05, 38.7], [0, 38.9]].map(([a, b]) => [a, b + F0]), 24);
+    const F0 = YB + 10.1 - 35.75, FT = 40.8;   // FT: the finial's tip before F0
+    const fl = lathe([[0.5, 35.75], [0.55, 36.0], [0.3, 36.3], [0.18, 36.5], [0.42, 36.85], [0.42, 37.1], [0.15, 37.45], [0.3, 37.7], [0.3, 37.95], [0.08, 38.2], [0.05, 38.7], [0, 38.9]].map(([a, b]) => [a, 35.75 + (b - 35.75) * 1.6 + F0]), 24)   /* c7: the stacked finial stands about a third of the drum's width */;
     fin.push(fl.toNonIndexed());
     const fm = new Mesh(mergeGeometries(fin), goldMaterial(U, null, env, { key: 'gold-fin', rough: 0.14, flood: 1.3, floodY: new Vector3(20, 18, 0.5) })); fm.position.set(x, 0, z); G.add(fm);
-    G.userData.finTop = new Vector3(x, 38.9 + F0, z);
+    G.userData.finTop = new Vector3(x, FT + F0, z);
     // the flagpole and its flag (dark, plain), stirring a little in the wind
     const pole = new Mesh(new CylinderGeometry(0.06, 0.08, 6.5, 6), new MeshStandardMaterial({ color: 0x6d6a62, roughness: 0.5, metalness: 0.6 }));
-    pole.position.set(x + 0.15, 38.6 + F0 + 3.2, z); G.add(pole);
+    pole.position.set(x + 0.15, FT - 0.3 + F0 + 3.2, z); G.add(pole);
     const flagG = new PlaneGeometry(2.6, 1.6, 14, 6); flagG.translate(1.3, 0, 0);
     const flag = new Mesh(flagG, new MeshStandardMaterial({ color: 0x18181a, roughness: 0.9, side: DoubleSide }));
-    flag.position.set(x + 0.2, 44.0 + F0, z); flag.rotation.y = -0.5; G.add(flag);
+    flag.position.set(x + 0.2, FT + 5.1 + F0, z); flag.rotation.y = -0.5; G.add(flag);
     G.userData.flag = flag; G.userData.flagBase = Float32Array.from(flagG.attributes.position.array);
     // the drum's base: a plain mass on the roofs
     const base = new Mesh(mergeGeometries([box(x - r - 1, x + r + 1, 10.5, 12.0, z - r - 1, z - r + 0.4), box(x - r - 1, x + r + 1, 10.5, 12.0, z + r - 0.4, z + r + 1), box(x - r - 1, x - r + 0.4, 10.5, 12.0, z - r + 0.4, z + r - 0.4), box(x + r - 0.4, x + r + 1, 10.5, 12.0, z - r + 0.4, z + r - 0.4)]), new MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.85 })); G.add(base);

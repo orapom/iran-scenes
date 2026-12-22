@@ -36,7 +36,9 @@ Goharshad pair 41 m (published 43 with finial). Jomhouri pair and Razavi's six C
 ## Halls {#halls}
 Rooms round the tomb: positions from the domes seen on the imagery and published lists of which hall adjoins which (C);
 wall lines, doors and heights D. Tomb chamber about 10.5 m square inside, inner dome 18.8 m high (A).
-Imam Khomeini portico 69.5 × 113.5 m, 24 tent-roofed cells (B).
+Imam Khomeini portico 69.5 × 113.5 m, 24 tent-roofed cells (B). Its roof inside after photo cei2: folded mirror
+facets edged in lapis, an eight-sided skylight over each bay, mirrored pillars; springing 4.6 m, arches 10.4 m and
+skylight 14.2 m are estimates (D).
 ## Zarih {#zarih}
 3.73 × 4.78 m, 3.96 m high, fourteen windows (A).
 ## Buildings {#buildings}

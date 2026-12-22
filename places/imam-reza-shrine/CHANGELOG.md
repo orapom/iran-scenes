@@ -4,6 +4,20 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 6
+- **Changed:** the Imam Khomeini hall's roof rebuilt from its photo (cei2, which pass 5 had overlooked): folded mirror
+  vaults edged in lapis and gilt, skylights, mirrored pillars that flare into the vault (`kit/mirror-vault.js`; the
+  cream ceiling is gone). A ribbed half-vault with a sunburst crown in the Azadi gold iwan and the new courts' iwans
+  (`kit/star-hood.js`, photos itto 2020 and jom5). Troughs, taps, star tile and warm lamps in the Quds pavilion
+  (`kit/sabil.js`, qud1), broad gold sheets on its dome. Mirror work in finer pieces, the scattered flowers gone, lapis
+  bunches in the arches' corners and framed fields above (cei1). Glass arms on the chandeliers. The zarih seen into:
+  green light, a draped covering (zar5). The gold dome's crown runs to a clearer point under a taller finial (c7, c14).
+  The city closes up to the precinct, in joined street fronts, with lamp-lit roads by night (air5, air6). From the Azadi
+  and Goharshad courts the halls now show through their doors, where the sky used to.
+- **Reviewed by:** Codex gpt-6.3-astra (`reviews/2026-12-22-whole-pass6-codex.md`), before these changes.
+- **Left:** of its findings: people close up (shared library), more directional night light on the arcades, deeper relief
+  on the zarih. The hall's heights and its pillars' feet are estimates: the photo shows only the roof.
+
 ## 2026-12-22: pass 5
 - **Changed:** the Jomhouri court has its own small tiled water pavilion (`kit/kiosk-jomhouri.js`, photo jom6) and
   medallion rugs (jom3); the Quds pavilion's piers slimmer and pale (qud0, qud3); mirror work darker between brighter
@@ -12,7 +26,7 @@ the files each commit adds. The scene had no uncommitted changes when this folde
   domes and minarets on the 3D site map.
 - **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass5-fable.md`). Codex: unavailable (usage limit); tried again in the next entry.
 - **Left:** the pavilion's lettered band and the lettering on the turquoise domes stay plain (texts not confirmed); no
-  photo found of the Abbasi iwan's front or the Khomeini hall, so their colours are estimated; faces seen very close.
+  photo found of the Abbasi iwan's front, so its colours are estimated; faces seen very close.
 
 ## 2026-12-22: star ribs under the domes
 - **Changed:** raised star ribs (rasmi-bandi, `kit/ribs.js`) under the domes and vaulted bays: turquoise edged in lapis

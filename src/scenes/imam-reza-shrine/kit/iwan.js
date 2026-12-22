@@ -5,6 +5,8 @@ import { ConeGeometry, CylinderGeometry, Group, MeshStandardMaterial, SphereGeom
 import { muqarnasHood } from '../../../lib/shrine/muqarnas.js';
 import { mats } from './mats.js';
 import { bins, box, deep, planarUV, plate, reveal } from './geo.js';
+import { starHood, sunMaterial } from './star-hood.js';
+import { ribMaterial } from './ribs.js';
 import { minaretInto } from './tower.js';
 import { sheet } from './pishtaq.js';
 import { goldSheet } from './gold-recess.js';
@@ -27,9 +29,11 @@ export function iwan(ctx, I) {
   const door = open ? archPts(-pw / 2, pw / 2, 0, ph * 0.72, 8, 0.15) : null;
   if (look === 'gold') { const one = (x0, x1, pts) => planarUV(plate(rectPts(x0, x1, 0, st + 0.3), pts || [], 0), x0, x1 - x0, st + 0.3), sd = goldSheet(K, rd + F, st + 0.3, null); B.add(goldSheet(K, aw, st + 0.3, [pw, ph]), one(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd)); B.add(sd, one(-F, rd).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), one(-rd, F).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0)); }
   else B.add(bay, wall(-aw / 2, aw / 2, door && [door]).translate(0, 0, -rd), wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
-  const hood = muqarnasHood({ W: aw, D: rd + F - 0.1, zs: sp, zt: apex + 0.02, start: st, tiers: Math.max(5, Math.round((apex - st) / 0.85)), cell: Math.max(0.8, aw / 11) }); hood.translate(0, 0, F - 0.05);
+  // the gold iwan and the new courts' have a ribbed half-vault (photos), the others stalactites
+  const star = look === 'gold' || look === 'pale' ? starHood({ W: aw, D: rd + F - 0.1, st, sp, rise: rise + 0.02 }) : null; if (star) { const put = (g) => g.translate(0, 0, F - 0.05), gold = look === 'gold'; B.add(ribMaterial(K, gold), put(star.ribs)); B.add(sunMaterial(K, gold), put(star.sun), put(star.stars)); }
+  const hood = star ? star.skin : muqarnasHood({ W: aw, D: rd + F - 0.1, zs: sp, zt: apex + 0.02, start: st, tiers: Math.max(5, Math.round((apex - st) / 0.85)), cell: Math.max(0.8, aw / 11) }); hood.translate(0, 0, F - 0.05);
   const hm = K['hood-' + look] ||= look === 'gold' ? Object.assign(K.goldIn.clone(), { vertexColors: true, side: 2 }) : K.lit(new MeshStandardMaterial({ map: K.hoodTile(look), roughness: 0.45, vertexColors: true, side: 2 }), 0.55);
-  { const P = hood.attributes.position, U = hood.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i) * 0.7) / 1.6, (P.getY(i) + P.getZ(i) * 0.4) / 1.6); }
+  if (!star) { const P = hood.attributes.position, U = hood.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i) * 0.7) / 1.6, (P.getY(i) + P.getZ(i) * 0.4) / 1.6); }
   G.userData.hood = [hood, hm];
   // the way through: jambs, ceiling, floor lamps' light on plain plaster, and a framed arch on the far side
   if (open) {

@@ -7,7 +7,7 @@
 // hero parts of the Enghelab front are one file each, the rest is built from the plan by the kits in ./kit/.
 import { BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, FogExp2, Group, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, Vector3 } from 'three';
 import { partHooks } from '../lib/part.js';
-import { BOUNDS, COURTS, HALLS, MINARETS, NORTH, VIEW } from './imam-reza-shrine/plan.js';
+import { BOUNDS, COURTS, DOORS, HALLS, MINARETS, NORTH, VIEW } from './imam-reza-shrine/plan.js';
 import { mats } from './imam-reza-shrine/kit/mats.js';
 import { courtyard } from './imam-reza-shrine/kit/court.js';
 import { hall } from './imam-reza-shrine/kit/hall.js';
@@ -39,6 +39,10 @@ const HERO = { arcades, sillPlants, tombWindow, portal, iwan, lamps, goldDome, l
 // a copy that shares geometry and materials (userData holds live objects, so it is set aside while three clones)
 function twin(o) { const keep = []; o.traverse((c) => { keep.push([c, c.userData]); c.userData = {}; }); const t = o.clone(); for (const [c, u] of keep) c.userData = u; return t; }
 
+// each hall's doors to the open: seen through from the court in front, so the hall is drawn from further off there
+const onWall = (d, { rect: R }) => (d.ax === 'z' ? (Math.abs(d.x - R.x0) < 0.3 || Math.abs(d.x - R.x1) < 0.3) && d.z > R.z0 && d.z < R.z1 : (Math.abs(d.z - R.z0) < 0.3 || Math.abs(d.z - R.z1) < 0.3) && d.x > R.x0 && d.x < R.x1);
+const GATES = HALLS.map((H) => DOORS.filter((d) => onWall(d, H) && HALLS.filter((o) => onWall(d, o)).length === 1).map((d) => ({ ...d, out: d.ax === 'z' ? Math.sign(d.x - (H.rect.x0 + H.rect.x1) / 2) : Math.sign(d.z - (H.rect.z0 + H.rect.z1) / 2) })));
+const through = (i, e) => e.y < 14 && GATES[i].some((d) => { const a = (d.ax === 'z' ? e.x - d.x : e.z - d.z) * d.out, b = Math.abs(d.ax === 'z' ? e.z - d.z : e.x - d.x); return a > 0 && a < (d.far ? 80 : 20) && b < a * 0.6 + d.w; });
 const HULL = { x0: -52, x1: 87, z0: -60, z1: -9 };      // the halls round the tomb, seen through one another's doors
 
 function build(ctx) {
@@ -77,7 +81,7 @@ function build(ctx) {
       // what is drawn: from the ground, the court the eye is in and its neighbours; from the air, all outsides, no insides
       const up = eye.y > 13, high = eye.y > 40, inEn = dist(COURTS[0].rect, eye) < 1; hero.visible = up || dist(COURTS[0].rect, eye) < 45; for (const k of ['visitors', 'pigeons', 'sillPlants', 'carpets', 'tombWindow']) P[k].visible = !high; P.floor.userData.mirror = inEn && eye.y < 12;
       courts.forEach((o, i) => { o.visible = up || dist(COURTS[i].rect, eye) < (inEn ? 1 : 42); });
-      halls.forEach((o, i) => { const d = dist(HALLS[i].rect, eye), near = d < 14 && eye.y < 14, shell = d < 42 && eye.y < 14 && dist(HULL, eye) < 14; for (const c of o.children) c.visible = near || (shell && c.isGroup) || (up && c === o.userData.top); });
+      halls.forEach((o, i) => { const d = dist(HALLS[i].rect, eye), near = (d < 14 && eye.y < 14) || through(i, eye), shell = d < 42 && eye.y < 14 && dist(HULL, eye) < 14; for (const c of o.children) c.visible = near || (shell && c.isGroup) || (up && c === o.userData.top); });
       // inside a hall, away from its doors to the open, nothing of the outside is drawn but the courts next door
       const indoors = eye.y < 12 && HALLS.some((h) => dist(h.rect, eye) === 0); if (indoors) { nearLamps(eye); hero.visible = dist(COURTS[0].rect, eye) < 16; courts.forEach((o, i) => { o.visible = dist(COURTS[i].rect, eye) < 16; }); }
       for (const o of [P.goldDome, P.minaret, P.lantern, P.roofRooms, P.domes, P.fabric.userData.city, ...towers]) o.visible = !indoors;

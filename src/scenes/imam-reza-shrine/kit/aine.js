@@ -9,7 +9,7 @@ export const meta = {
   id: 'imam-reza-shrine/mirror-work', name: { fa: 'آینه‌کاری رواق‌ها', en: 'Mirror work of the halls' }, kind: 'material', place: 'imam-reza-shrine', made: 'code',
   sources: ['src/scenes/imam-reza-shrine/PLAN.md#materials'],
 };
-// the painted layer: `W` metres square; kind 'wall' (a net of plaster lines with small lapis flowers) or 'vault' (gilt star ribs)
+// the painted layer: `W` metres square; kind 'wall' (a net of plaster lines; the lapis flowers stand only in the arches' corners, hall.js, as in photo cei1) or 'vault' (gilt star ribs)
 export function sheet(kind) {
   const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const a = c.getContext('2d'), k = N / 4;
   const star = (x, y, R, q, n, col, w) => { a.beginPath(); for (let i = 0; i < n * 2; i++) { const t = i * Math.PI / n, r = i % 2 ? R * q : R; a.lineTo((x + Math.cos(t) * r) * k, (y + Math.sin(t) * r) * k); } a.closePath(); if (w) { a.strokeStyle = col; a.lineWidth = w; a.stroke(); } else { a.fillStyle = col; a.fill(); } };
@@ -17,7 +17,6 @@ export function sheet(kind) {
   const S = kind === 'vault' ? 2 : 1;
   for (let i = 0; i <= 4 / S; i++) for (let j = 0; j <= 4 / S; j++) { const x = i * S, y = j * S; star(x, y, S * 0.5, 0.765, 8, kind === 'vault' ? '#c9a14e' : '#b9b6a8', kind === 'vault' ? 9 : 4); star(x + S / 2, y + S / 2, S * 0.208, 0.6, 4, kind === 'vault' ? '#c9a14e' : '#b9b6a8', 3); }
   if (kind === 'vault') for (const [x, y] of [[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]]) { star(x, y, 0.42, 0.72, 8, '#1d3478'); flower(x, y, 0.24, '#7fa9d8'); star(x, y, 0.42, 0.72, 8, '#d9b264', 7); }
-  else for (const [x, y] of [[0, 0], [4, 0], [0, 4], [4, 4], [2, 2], [2, 0], [0, 2], [2, 4], [4, 2]]) flower(x, y, 0.17, '#2a2f8c');
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; t.repeat.set(1, 1); return t;
 }
 export function aine(S, kind) {
@@ -33,7 +32,7 @@ export function aine(S, kind) {
       .replace('#include <map_fragment>', `
         { vec4 t = texture2D(map, vMapUv); paint = smoothstep(0.3, 0.6, t.a);
           vec3 aw = abs(normalize(vWn)); vec2 p = aw.x > aw.y && aw.x > aw.z ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
-          float d = distance(vWp, cameraPosition), sz = 0.06 * exp2(max(0.0, ceil(log2(d / 6.0))));
+          float d = distance(vWp, cameraPosition), sz = 0.06 * exp2(max(0.0, ceil(log2(d / 11.0))));
           vec2 g = vec2(p.x - p.y * 0.577, p.y * 1.1547) / sz, id = floor(g), f = fract(g); float up = step(1.0, f.x + f.y); vec3 key = vec3(id, up + sz * 7.0);
           fac = fract(sin(vec3(dot(key, vec3(12.99, 78.23, 37.7)), dot(key, vec3(39.35, 11.13, 83.1)), dot(key, vec3(73.1, 27.9, 51.7)))) * 43758.55);
           vec3 b = up > 0.5 ? vec3(1.0 - f.x, 1.0 - f.y, f.x + f.y - 1.0) : vec3(f, 1.0 - f.x - f.y); edge = 1.0 - smoothstep(0.03, 0.10, min(b.x, min(b.y, b.z)));
@@ -42,7 +41,7 @@ export function aine(S, kind) {
           fac = fract(fac + bi * vec3(0.37, 0.61, 0.23)); vec3 v = normalize(cameraPosition - vWp); vec3 Nw = normalize(vWn); if (dot(Nw, v) < 0.0) Nw = -Nw; vec3 rv = reflect(-v, Nw); float hot = 0.0;
           for (int i = 0; i < 6; i++) { vec3 L = uNear[i] - vWp; float dl = length(L); L /= dl; hot += (0.75 * pow(max(dot(rv, L), 0.0), 6.0) + 0.5 * max(dot(Nw, L), 0.0) / (1.0 + 0.12 * dl * dl) * 6.0) / (1.0 + 0.012 * dl * dl); } hot = min(hot, 1.6);
           glint = smoothstep(0.965 - 0.2 * hot, 1.0, fract(fac.x * 11.0 + dot(v, (fac - 0.5) * 9.0)));
-          diffuseColor.rgb *= vec3(0.98, 0.98, 0.93) * (0.07 + 0.34 * fac.z * fac.z) * (0.5 + 1.35 * hot); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.25); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
+          diffuseColor.rgb *= vec3(0.98, 0.98, 0.93) * (0.07 + 0.34 * fac.z * fac.z) * (0.5 + 1.35 * hot); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.18); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.55, max(paint, edge * 0.5));')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - max(paint * 0.8, edge * 0.5));')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 pv = mat3(viewMatrix) * (lean * 0.62 * (1.0 - paint)); normal = normalize(normal + pv - dot(pv, normal) * normal); }')

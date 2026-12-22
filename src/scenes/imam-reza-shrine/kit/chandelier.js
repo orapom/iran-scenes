@@ -1,11 +1,11 @@
 // A crystal chandelier: three gilt rings on a stem with candle lamps, curtains of cut-glass strands swagged between the
 // rings and a drop below. Three geometries (metal, lamps, crystal), instanced by the halls; about 2.4 m wide at scale 1.
-import { AdditiveBlending, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, LinearMipmapLinearFilter, Matrix4, MeshStandardMaterial, Points, PointsMaterial, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
+import { AdditiveBlending, BufferGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, LinearMipmapLinearFilter, Matrix4, MeshStandardMaterial, Points, PointsMaterial, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
 import { mats } from './mats.js';
 import { merge } from './geo.js';
 export const meta = {
   id: 'imam-reza-shrine/chandelier', name: { fa: 'چلچراغ بلور', en: 'Crystal chandelier' }, kind: 'prop', place: 'imam-reza-shrine', made: 'code',
-  size: { w: 2.5, d: 2.5, h: 3.4 }, sources: ['src/scenes/imam-reza-shrine/PLAN.md#materials'], budget: { tris: 5200 },
+  size: { w: 2.5, d: 2.5, h: 3.4 }, sources: ['src/scenes/imam-reza-shrine/PLAN.md#materials'], budget: { tris: 7000 },
 };
 let GEO = null, MAT = null, HALO = null;
 // where the chandeliers hang, for the mirror work: the six nearest the eye light it (aine.js)
@@ -25,6 +25,9 @@ function geometry() {
     for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = Math.cos(a) * (r + 0.07), z = Math.sin(a) * (r + 0.07); m.push(new CylinderGeometry(0.05, 0.02, 0.05, 6).translate(x, y + 0.03, z)); l.push(new CylinderGeometry(0.004, 0.026, 0.17, 5).translate(x, y + 0.14, z)); }
     net([[r * 0.55, y - 0.34], [r * 0.82, y - 0.25], [r * 0.97, y - 0.03]], n * 2); net([[r * 0.98, y], [r * 0.7, y + 0.22], [r * 0.42, y + 0.5]], n);
   }
+  for (let i = 0; i < 12; i++) { // glass arms that curve out and up to a cup, a candle and a drop (cei1, cei2)
+    const a = i * Math.PI / 6 + 0.13, c = Math.cos(a), s = Math.sin(a), P = [[0.7, 0.12], [1.05, -0.12], [1.42, -0.06], [1.62, 0.26]].map(([r, y]) => new Vector3(c * r, y, s * r)), t = new TubeGeometry(new CatmullRomCurve3(P), 8, 0.014, 5), [x, , z] = [c * 1.62, 0, s * 1.62], cup = new CylinderGeometry(0.075, 0.02, 0.07, 8).translate(x, 0.3, z), drop = new ConeGeometry(0.03, 0.2, 5).rotateX(Math.PI).translate(x, 0.1, z);
+    for (const g of [t, cup, drop]) { const u = g.attributes.uv; for (let q = 0; q < u.count; q++) u.setXY(q, 0.115, 0.94); k.push(g); } l.push(new CylinderGeometry(0.004, 0.03, 0.2, 6).translate(x, 0.43, z)); }
   net([[0.05, -0.72], [0.4, -0.55], [0.64, -0.36]], 10); m.push(new SphereGeometry(0.07, 8, 6).translate(0, -0.78, 0));
   return (GEO = [merge(m), merge(l), merge(k)]);
 }
