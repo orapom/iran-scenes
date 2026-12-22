@@ -208,3 +208,32 @@ and, as ground only, the whole terrace and the mountain slope (north, east and s
 Low confidence: which room of the garrison quarters is the Hall of Thirty-two Columns; the extent of Palace D and of the
 eastern fortifications; the names and edges of the ruins on the southern plain (only the outlines are certain); the
 mountain's edge on the map is a frame, not a boundary.
+
+## Tombs: colours of the rock
+Median sRGB of a patch in each photograph (refs/tombs/cm/), and the same patch of the rendered front (view Nfront, day, after tone mapping). r/g and b/g are ratios of the linear values.
+
+what | photograph, light | sRGB | r/g | b/g
+---|---|---|---|---
+front's back wall | 21, sun | 193 164 135 | 1.42 | 0.65
+ | 02, sun, over-exposed | 227 202 177 | 1.29 | 0.75
+ | 24, shade | 157 137 113 | 1.35 | 0.65
+ | 03, cloud | 170 140 115 | 1.53 | 0.65
+ | 05, cloud | 145 125 110 | 1.39 | 0.75
+grey-blue band at the foot | 21, sun behind glass | 153 148 138 | 1.08 | 0.86
+ | 05, cloud | 103 106 106 | 0.94 | 1.00
+the masses over the front | 21, sun | 163 135 114 (left), 156 129 110 (right) | 1.51 | 0.69
+ | 24, shade | 147 127 103 | 1.38 | 0.63
+ | 02, sun | 175 156 137 | 1.29 | 0.75
+walls of the cut | 33, sun | 181 154 126 | 1.43 | 0.64
+ | 21, shade | 81 65 54 (right), 91 76 63 (left) | 1.55 | 0.67
+ | 05, cloud, wet black | 54 46 37 | 1.42 | 0.62
+orange run | 33, sun | 178 139 101 | 1.72 | 0.50
+raw rock under the ledge | 49 | 161 129 85 | 1.63 | 0.40
+rust, southern tomb | 14 | 93 72 48 | 1.76 | 0.41
+fresh break | 49 | 181 159 128 | 1.33 | 0.62
+carved panel | 21, sun | 183 161 143 | 1.33 | 0.77
+ | 25, sun, bright | 196 183 170 | 1.16 | 0.85
+court floor | 21, sun | 173 165 161 | 1.11 | 0.95
+
+Rendered now: back wall 191 157 128 (1.54, 0.64); foot 163 158 149 (1.07, 0.88); masses 165 139 112 and 167 142 117 (1.45, 0.64); right wall 89 75 61 and left 77 64 51 (1.48, 0.62); panel 198 166 139 (1.47, 0.68); floor 164 147 130.
+Before this pass: back wall 185 168 143 (1.24, 0.70); masses 158 141 120 (1.28, 0.70); right wall 99 87 71 (1.33, 0.64).

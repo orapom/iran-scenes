@@ -18,6 +18,13 @@ const SIZE = 2048, FAR = 420;               // the depth range is the shared sha
 const empty = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); empty.needsUpdate = true;
 const f = (x) => Number(x).toFixed(4), f3 = (x) => Number(x).toFixed(3), swap = (s, a, b) => { if (!s.includes(a)) throw new Error('tomb-stone: the shared light has changed its shape: ' + a.slice(0, 40)); return s.replace(a, b); };
 
+// the lamps and fires cast no shadow of their own: what stands between them and the front is worked out here. The fillet's ledge keeps the light from below off the foot of the carved register; each column
+// throws its shade on the wall behind it
+const SHADE = /* glsl */`
+  float tbShade(vec3 p, vec3 q) { float s = 1.0;
+    if (p.y > 7.7 && q.y < 7.7 && q.z > 1.5) { float t = (1.395 - p.z) / (q.z - p.z); s = mix(0.22, 1.0, smoothstep(7.4, 8.5, mix(p.y, q.y, t))); }
+    if (p.y < 6.2 && p.z < 0.6 && q.z > 0.6) for (int i = 0; i < 4; i++) { vec2 c = vec2(-5.1 + 3.4 * float(i), 0.03) - p.xz, e = q.xz - p.xz; if (dot(c, c) < 0.12) continue; float h = clamp(dot(c, e) / dot(e, e), 0.0, 1.0), w = 0.23 + 0.12 * smoothstep(0.7, 0.35, mix(p.y, q.y, h)); s *= smoothstep(w - 0.1, w + 0.07, length(c - e * h)); }
+    return s; }`;
 // what reaches a point (tomb frame p: u, y, w): in the portico a little less than under the open sky; in the chambers what comes in by the door, dying away (the eye used to the dark, not absolute light)
 const SKY = (id) => `
       if (p.z < -0.05 && p.y < 4.2 && abs(p.x) < 8.6 && p.z > -9.0) { float dd = length(vec3(p.x * 0.8, (p.y - 0.8) * 0.7, p.z + 0.7)); return 0.2 + 0.72 * exp(-dd * ${id === 'N' ? '0.36' : '0.3'}); }
@@ -59,6 +66,8 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
       s = swap(s, `return vec3(P.x * ${Math.cos(TURN).toFixed(6)} - P.z * ${Math.sin(TURN).toFixed(6)} - ${f3(HC.cx)}, P.y - ${f3(yH)}, P.x * ${Math.sin(TURN).toFixed(6)} + P.z * ${Math.cos(TURN).toFixed(6)} - ${f3(HC.cz)});`,
         `vec3 D = P - vec3(${f(c0.x)}, ${f(c0.y)}, ${f(c0.z)}); return vec3(D.x * ${C.toFixed(6)} - D.z * ${S.toFixed(6)}, D.y, D.x * ${S.toFixed(6)} + D.z * ${C.toFixed(6)});`);
       s = swap(s, 'P + N * 0.056', `P + N * ${f3(half / SIZE * 3.4)}`); s = swap(s, 't = 0.0002441;', `t = ${(1 / SIZE).toFixed(7)};`); s = swap(s, 'q.xy * 4096.0', `q.xy * ${SIZE.toFixed(1)}`);
+      s = swap(s, '(r2 * 0.03 + 1.0)', '(r2 * 0.35 + 1.0)');   // the floodlights die away faster than the palaces' (night photographs)
+      if (id !== 'U') { s = swap(s, 'vec3 taLamps(vec3 P, vec3 N) {', SHADE + '\n  vec3 taLamps(vec3 P, vec3 N) { vec3 p0 = taLoc(P);'); s = swap(s, 'float nl = max(dot(N, l), 0.0);', 'float nl = max(dot(N, l), 0.0); if (nl > 0.0 && p0.z < 1.4 && p0.z > -0.6) nl *= tbShade(p0, taLoc(L.xyz));'); }
       const i = s.indexOf('vec3 p = taLoc(P);'), j = s.indexOf('#endif', i); if (i < 0 || j < 0) throw new Error('tomb-stone: the shared sky has changed its shape');
       sh.fragmentShader = s.slice(0, i) + 'vec3 p = taLoc(P);' + SKY(id) + '\n    ' + s.slice(j);
     };
@@ -75,7 +84,7 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
   return {
     u, id,
     // look: which of tomb-rock.js' faces (front, cut, quarry, crypt), or an object with its numbers changed
-    stone: (o = {}) => { const m = here(HALL.adopt(taStone(o)), 's'), look = typeof o.look === 'object' ? o.look : { kind: o.look || 'front', ...(o.relief ? { runs: 0.8 } : {}), band: id === 'N' ? 0.85 : 0 }; if (o.fresh) { m.color.setRGB(3.7, 3.25, 2.62); m.userData.fresh = 1; } else m.color.setRGB(...(o.tint || (look.kind === 'front' || look.kind === 'crypt' ? [0.94, 1, 1.2] : [0.97, 1, 1.09]))); /* measured against the photographs, after tone mapping */ return rock(m, { fresh: !!o.fresh, relief: !!o.relief, tag: (o.fresh ? 'f' : 't' + JSON.stringify(look)) + (o.relief ? 'r' : ''), look }); },
+    stone: (o = {}) => { const m = here(HALL.adopt(taStone(o)), 's'), look = typeof o.look === 'object' ? o.look : { kind: o.look || 'front', ...(o.relief ? { runs: 0.8, veins: 0.3 } : {}), crust: id === 'N' ? 1 : 0.25, crusted: id === 'U' ? 0.35 : id === 'S' ? 0.8 : 1, band: id === 'N' ? 0.85 : 0 }; if (o.fresh) { m.color.setRGB(3.7, 3.25, 2.62); m.userData.fresh = 1; } else m.color.setRGB(...(o.tint || (look.kind === 'front' || look.kind === 'crypt' ? [0.94, 1, 1.2] : [0.97, 1, 1.09]))); /* measured against the photographs, after tone mapping */ return rock(m, { fresh: !!o.fresh, relief: !!o.relief, tag: (o.fresh ? 'f' : 't' + JSON.stringify(look)) + (o.relief ? 'r' : ''), look }); },
     ground: (mode, p) => here(HALL.adopt(taLight(gateGroundMaterial(mode, p), { roof: true })), 'g'),
     lit: (m, o) => here(HALL.adopt(taLight(m, { roof: true, ...o })), 'l'),
     casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; addCaster(casters, m); } }); return o; },

@@ -5,6 +5,16 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-23: the tombs' worn panels, their rock and their night
+- **Changed:** the carved panels carry the crust of the photographs, grey, lime, orange and near-black in falling streaks; the bearers, the king, the
+  fire altar and the frame are worn figure by figure after the photographs, edges rounded, the relief a third lower in patches (only stone taken
+  away; the complete state stays whole). The even ripple on the cliffs, the side blocks and the quarry's blocks is gone. Today's lamps stand at the
+  walls' feet, less orange, their light dying away upward; the fires of the complete state make pools with dark between them, and ledge and columns throw shade.
+- **Reviewed by:** the orchestrator, before, after and photograph from the same standpoints, both states, day and night; the era-switch check
+  passes, no console errors.
+- **Left:** the side blocks' lower edges are a smooth wavy line where the photographs show broken steps; the bearers' poses are alike; the grey
+  repair slabs beside the portico and the pale veins of the southern cut are missing or weak; no night photograph of the tombs was found, so the lamps' places are our inference.
+
 ## 2026-12-23: what stands far off is drawn lighter
 - **Changed:** `far.js`: heavy meshes get up to three lighter shapes, made in a worker while the visitor moves about and used only where the
   difference is under a pixel; what is itself under a pixel is left out. Triangles a frame, before / after: unfinished tomb looking back

@@ -1,9 +1,9 @@
 // The looks of the mountain's rock at the tombs, today (part 9): what tomb-stone.js lays over the shared stone. Colours sampled from eight photographs in sun, shade and under cloud (records-tombs.md, "Colours"):
 //   front   the dressed front, warm tan to orange, a pale blue-grey band at its foot on the northern tomb, where the earth once lay
-//   relief  the carved panel: pale pinkish tan, blue-grey on what stands out, runs of black, rust and lime from the slab over it
-//   cut     the walls of the cut and the two masses over the front: hewn with the pick, long flaked ridges lying nearly level that swing slowly up and down; a grey-brown to near-black skin, rain's runs from the
+//   relief  the carved panel: pale pinkish tan under a crust of grey, lime and orange drawn out downward, near-black where water runs longest; it goes on, thinner, over the beam below
+//   cut     the walls of the cut and the two masses over the front: weathered hollows of all sizes, the pick's slanting flakes left only in patches; a grey-brown to near-black skin, rain's runs from the
 //           top edge down, uneven in width and length, tan and rust between them, orange where the rock has broken; a few joints with rounded lips, fewer thin veins, some of them rusty
-//   quarry  tool-dressed faces: rows of slanting strokes over level beds
+//   quarry  level beds and broken faces, short strokes of the tool in patches
 //   crypt   the chambers: pale, hewn, black with soot in the vaults
 // Nothing repeats: each reading of the shared noise picture slides to another place of it from patch to patch (TN below), so its tile is never seen side by side with itself.
 const swap = (s, a, b) => { if (!s.includes(a)) throw new Error('tomb-rock: the shared stone has changed its shape: ' + a.slice(0, 50)); return s.replace(a, b); };
@@ -17,14 +17,18 @@ const FREE = /* glsl */`
       float hh(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`;
 // the heights of the hewn faces, 0..1
 const HEWN = /* glsl */`
-      // the pick's flaked ridges: long, lying nearly level; q already bent by the slow swing
-      float hewn(vec2 q) { float n = 1.0 - smoothstep(0.02, 0.07, gF); vec4 a = TN(q * vec2(0.42, 1.15), 1.15), b = TN(q * vec2(1.05, 3.1) + 0.37, 3.1), c9 = TN(q * vec2(0.17, 0.31) + 0.7, 0.31); float t = b.r + 0.25 * (a.b - 0.5); t = smoothstep(0.18, 0.62, t) * (1.0 - 0.45 * smoothstep(0.6, 0.95, t)); return clamp(0.5 + 0.38 * (a.g - 0.5) + 0.3 * (c9.b - 0.5) + n * (0.42 * (t - 0.55) + 0.2 * (b.b - 0.5)), 0.0, 1.0); }
-      // the slow swing of the strokes' lie, a few degrees up and down over metres
-      vec2 bend(vec2 p) { vec4 w = textureLod(nTex, p * 0.031 + 0.17, 4.6), v = textureLod(nTex, p * 0.13 + 0.4, 4.6); return p + vec2(0.0, (w.r - 0.5) * 4.0 + (v.r - 0.5) * 0.7); }`;
+      // the same without its finest grain: slopes made from it stay hollows and edges, not a maze of hairs
+      vec4 TS(vec2 p, float s, float lo) { float L = max(log2(max(gF * s * 256.0, 1e-3)), lo), k = s < 0.25 ? gK.x : gK.y, i = floor(k), f = smoothstep(0.3, 0.7, k - i); return mix(textureLod(nTex, p + kOff(i), L), textureLod(nTex, p + kOff(i + 1.0), L), f); }
+      // weathered, not combed: hollows of a hand to an arm, and only here and there a patch where the pick's slanting flakes still show, each patch with its own lie
+      float hewn(vec2 q) { float n = 1.0 - smoothstep(0.02, 0.07, gF); vec4 m = TS(q * vec2(0.13, 0.11) + 0.7, 0.13, 3.5), a = TS(q * vec2(0.55, 0.5), 0.55, 1.0); vec2 e = m.r > 0.5 ? vec2(q.x + 0.5 * q.y, q.y - 0.5 * q.x) : vec2(q.x - 0.3 * q.y, q.y + 0.3 * q.x);
+        vec4 b = TS(e * vec2(0.8, 1.5) + 0.37, 1.6, 2.0), b2 = TS(q * 1.3 + 0.07, 1.3, 1.6), p = TS(q * 3.3 + 0.11, 3.3, 2.6); float t = smoothstep(0.2, 0.6, b.r), sw = smoothstep(0.005, 0.06, abs(m.r - 0.5)), on = smoothstep(0.5, 0.68, m.b);
+        return clamp(0.5 + 0.5 * (a.g - 0.5) + 0.3 * (m.g - 0.5) + n * (sw * (0.06 + 0.24 * on) * (t - 0.55) + 0.24 * (b2.g - 0.5) + 0.1 * (p.r - 0.5)), 0.0, 1.0); }
+      vec2 bend(vec2 p) { return p; }`;
 const TOOLED = /* glsl */`
-      // rows of strokes a hand's breadth high, each row's slant its own, over level beds
-      float hewn(vec2 q) { float row = q.y / 0.17 + 0.5 * (TN(q * vec2(0.4, 0.3), 0.4).r - 0.5), i = floor(row), s = 0.75 + (hh(vec2(i, 3.0)) - 0.5) * 0.7, x = (q.x + s * (row - i) * 0.17) / 0.034 + hh(vec2(i, 1.0)) * 9.0, c = abs(fract(x) - 0.5) * 2.0, n = 1.0 - smoothstep(0.008, 0.02, gF); vec4 a = TN(q * vec2(0.5, 1.9), 1.9), b = TN(q * vec2(0.13, 1.1) + 0.3, 1.1);
-        float on = smoothstep(0.35, 0.6, a.b); return 0.35 * a.g + 0.35 * b.r + 0.3 * mix(0.5, c * smoothstep(0.0, 0.12, row - i) * smoothstep(1.0, 0.85, row - i), n * on); }
+      // level beds, broken faces; in patches short strokes of the tool, rows, slants and spaces all uneven
+      float hewn(vec2 q) { vec4 w = TN(q * vec2(0.9, 0.7) + 0.2, 0.9), a = TN(q * vec2(0.5, 1.2), 1.2), b = TN(q * vec2(0.13, 0.9) + 0.3, 0.9), p = TN(q * 3.1 + 0.6, 3.1); float n = 1.0 - smoothstep(0.008, 0.02, gF);
+        float row = q.y / 0.21 + 2.2 * (w.r - 0.5), i = floor(row), s = 0.8 + (hh(vec2(i, 3.0)) - 0.5) * 1.3, x = (q.x + s * (row - i) * 0.19 + 0.12 * (w.g - 0.5)) / (0.04 + 0.03 * hh(vec2(i, 5.0))) + hh(vec2(i, 1.0)) * 9.0, k = hh(vec2(floor(x), i)), c = smoothstep(0.0, 0.5, abs(fract(x) - 0.5));
+        float on = smoothstep(0.56, 0.72, TN(q * vec2(0.31, 0.37) + 0.8, 0.37).b) * step(0.35, k); return 0.34 * a.g + 0.3 * b.r + 0.16 * w.b + 0.12 * p.g + 0.12 * mix(0.6, c, n * on * smoothstep(0.0, 0.2, row - i) * smoothstep(1.0, 0.75, row - i)); }
       vec2 bend(vec2 p) { return p + vec2(0.0, 0.12 * (TN(p * 0.17, 0.17).r - 0.5)); }`;
 // joints and veins share one pattern of great broken blocks: x how far to the nearest joint, y the joint's own number, z the block's
 const BLOCKS = /* glsl */`
@@ -64,6 +68,9 @@ const LOOK = /* glsl */`
           rough = 0.95;
         #else
           float lum = dot(c, vec3(0.34, 0.4, 0.26)) / 0.57, v = mix(1.0, lum, 0.85) * (0.93 + 0.14 * m3.g), car = 0.0;
+          #ifdef RELIEF
+            v = mix(1.0, lum, 0.5) * (0.88 + 0.24 * m3.g);
+          #endif
           vec3 k = mix(vec3(0.52, 0.375, 0.25), vec3(0.525, 0.345, 0.205), smoothstep(0.35, 0.68, m1.b * 0.6 + m2.r * 0.4)); k = mix(k, vec3(0.44, 0.345, 0.245), 0.7 * smoothstep(0.45, 0.7, m1.g * 0.5 + m2.g * 0.5));
           #ifdef RELIEF
             car = 1.0; { float hi = smoothstep(0.012, 0.05, texture2D(rTex, vUv).r * 0.125); k = mix(vec3(0.555, 0.43, 0.315), vec3(0.54, 0.375, 0.24), smoothstep(0.4, 0.65, m1.b * 0.5 + m2.r * 0.5)); k = mix(k, vec3(0.4, 0.365, 0.31), (0.25 + 0.5 * hi) * smoothstep(0.42, 0.6, m2.g * 0.6 + m3.r * 0.4)); }
@@ -73,6 +80,17 @@ const LOOK = /* glsl */`
           c *= 0.95 + 0.1 * TN(vec2(rp.x * 0.02, rp.y * 0.4 + 0.25 * m2.b), 0.4).r;
           float dry = smoothstep(6.55, 6.1, tq.y) * step(tq.z, 1.7) * step(-0.6, tq.y), dp = tq.y > 7.72 ? 16.3 - tq.y : 7.78 - tq.y; vec3 rn = runs(rp.x + 3.0 * step(tq.y, 7.72), rp.y, max(dp, 0.0)) * up * (1.0 - dry) * RUNK; rn.x *= mix(0.75, 1.0, smoothstep(-2.5, 1.0, tq.x));
           c = mix(c, vec3(0.45, 0.25, 0.12) * v, 0.55 * rn.y); c = mix(c, vec3(0.085, 0.072, 0.06) * (0.7 + 0.5 * v), 0.8 * rn.x); c = mix(c, vec3(0.62, 0.55, 0.46) * v, 0.55 * rn.z * (1.0 - 0.7 * rn.x));
+          if (tq.y > 6.0 && tq.y < 16.4 && tq.z < 3.0 && tq.z > -0.6) { // the crust on the carving (photographs 25, 05): grey, lime and orange lying in patches drawn out downward, near-black where water stands or runs longest, all of it worn through again on what stands out
+              vec4 c1 = TN(rp * vec2(0.19, 0.036) + 0.15, 0.19), c2 = TN(rp * vec2(0.62, 0.12) + 0.55, 0.62), c3 = TN(rp * vec2(1.9, 0.9) + 0.35, 1.9), c4 = TN(rp * vec2(6.1, 5.3) + 0.35, 6.1); vec2 q = vec2(tq.x, tq.y - 7.78);
+              vec3 bare = c; float hi = 0.0; 
+              #ifdef RELIEF
+                hi = smoothstep(0.006, 0.04, texture2D(rTex, vUv).r * 0.125);
+              #endif
+              float ed = 0.3 * (c3.r - 0.5) + 0.16 * (c4.g - 0.5), low = smoothstep(4.0, 2.8, q.y) * step(0.0, q.y);
+              c = mix(c, vec3(0.36, 0.34, 0.305) * v, (0.55 + 0.15 * low) * smoothstep(0.4, 0.62, c1.g * 0.55 + c2.r * 0.45 + ed + 0.06 * low)); c = mix(c, vec3(0.57, 0.325, 0.18) * v, 0.5 * smoothstep(0.5, 0.68, c1.b * 0.5 + c2.g * 0.5 + ed));
+              c = mix(c, vec3(0.7, 0.63, 0.535) * v, 0.6 * smoothstep(0.48, 0.7, c1.r * 0.4 + c2.b * 0.6 + ed) * (0.55 + 0.45 * c3.g)); c = mix(c, vec3(0.66, 0.61, 0.53) * v, 0.4 * low * smoothstep(0.58, 0.7, c3.b * 0.7 + c4.r * 0.3));
+              vec2 l1 = (q - vec2(-2.4, 0.7)) * vec2(0.5, 0.9); float wet = CRUST * (0.17 * exp(-dot(l1, l1)) + 0.2 * smoothstep(0.5, 0.05, abs(q.x + 0.35 + 0.5 * (c3.g - 0.5))) * smoothstep(5.0, 7.8, q.y) + 0.16 * smoothstep(0.45, 0.05, abs(q.x - 3.5)) * smoothstep(3.6, 6.6, q.y));
+              c = mix(c, vec3(0.11, 0.1, 0.088) * (0.7 + 0.6 * c4.b), 0.78 * smoothstep(0.56, 0.74, c1.a * 0.3 + c2.a * 0.4 + c3.b * 0.3 + 0.5 * ed + wet)); c = mix(c, vec3(0.54, 0.45, 0.345) * v, 0.3 * hi * smoothstep(0.4, 0.6, c3.a)); c = mix(bare, c, CRUSTK * (tq.y > 7.72 ? step(abs(tq.x), 5.62) : 0.6 * smoothstep(6.05, 6.4, tq.y))); }
           // a vein or two, hair thin
           { vec2 w = (textureLod(nTex, rp * 0.06 + 0.7, 4.3).rg - 0.5) * 2.4 + (m2.rg - 0.5) * 0.4 + (m3.rb - 0.5) * 0.14; vec3 q = cleft((rp + w) * vec2(0.17, 0.12) + uSeed * 1.7); float ds = q.x / 0.29, vw = 0.003 + 0.009 * m3.r; c = mix(c, (fract(q.y * 71.0) < 0.4 ? vec3(0.4, 0.2, 0.1) : vec3(0.6, 0.5, 0.37)) * v, 0.5 * step(q.y, VEINS) * min(1.0, vw * 2.0 / max(gF, 1e-4)) * (1.0 - smoothstep(vw, vw + gF, ds)) * smoothstep(0.42, 0.56, m2.g)); }
           // damp black under the beams, where the water creeps back
@@ -90,7 +108,7 @@ const LOOK = /* glsl */`
           c = mix(c, mix(vec3(0.555, 0.475, 0.38), vec3(0.5, 0.405, 0.3), 0.7 * smoothstep(0.4, 0.65, k1.g)) * (0.92 + 0.16 * k2.r) * (0.94 + 0.12 * d.r) * (1.0 - 0.45 * cr * (1.0 - smoothstep(0.02, 0.08, gF))), fl * 0.88); } } }`;
 
 // f: the fragment source; kind; edge: GLSL for the height of the rock's top edge over the point; runs, dark (side walls), joints, veins (shares of the blocks' edges), cells (blocks a metre), tone (between blocks), band
-export function rockLook(f, kind, { edge = '16.0', runs = 1, dark = 1, joints = 0.2, veins = 0.06, cells = [0.17, 0.26], tone = 0.1, band = 0, axes }) {
+export function rockLook(f, kind, { edge = '16.0', runs = 1, dark = 1, joints = 0.2, veins = 0.06, cells = [0.17, 0.26], tone = 0.1, band = 0, crust = 0, crusted = 0, axes }) {
   const n = (x) => Number(x).toFixed(3), hew = kind === 'cut' || kind === 'quarry';
   f = swap(f, 'float gF; vec4 TN(vec2 p, float s) { return textureLod(nTex, p, log2(max(gF * s * 256.0, 1e-3))); }', 'float gF, gH = 0.5, gCr = 0.0;' + FREE + (hew ? (kind === 'cut' ? HEWN : TOOLED) : '') + '\nvec3 taLoc(vec3 P);' + BLOCKS + RUNS);
   if (hew) f = between(f, 'float pick(vec2 p) {', '* n; }', 'float pick(vec2 p) { return gH; }');
@@ -98,8 +116,9 @@ export function rockLook(f, kind, { edge = '16.0', runs = 1, dark = 1, joints = 
   f = swap(f, 'gF = max(length(fwidth(vWp)), 1e-4);', `gF = max(length(fwidth(vWp)), 1e-4);
       { vec2 q0 = vec2(dot(vWp, T0), dot(vWp, B0)); gK = vec2(textureLod(nTex, q0 * 0.0037 + 0.21, 3.5).r * 9.0, textureLod(nTex, q0 * 0.043 + 0.63, 4.5).g * 6.0 + textureLod(nTex, q0 * 0.0091 + 0.4, 4.0).r * 9.0); }${hew ? `
       vec2 hq = bend(vec2(dot(vWp, T0), dot(vWp, B0))); float he = max(0.009, gF * 0.9); gH = hewn(hq); vec2 hg = (vec2(hewn(hq + vec2(he, 0.0)), hewn(hq + vec2(0.0, he))) - gH) / he;` : ''}`);
-  f = swap(f, 'diffuseColor.rgb *= c;', LOOK.replaceAll('EDGE', edge).replaceAll('RUNK', n(runs)).replaceAll('DARK', n(dark)).replaceAll('JOINTS', n(joints)).replaceAll('VEINS', n(veins)).replaceAll('CELLS', `vec2(${n(cells[0])}, ${n(cells[1])})`).replaceAll('TONE', n(tone)).replace('#ifdef BAND', band ? '#if 1' : '#if 0').replaceAll('BAND', n(band)) + '\n diffuseColor.rgb *= c;');
-  if (hew) f = between(f, 'float h0 = pick(gp);', 'g += (vec2(b.r, b.g) - 0.5) * 0.025;', `g += hg * ${kind === 'cut' ? '0.036' : '0.02'} * (1.0 - smoothstep(0.03, 0.12, gF)) * (1.0 - 0.7 * smoothstep(0.85, 0.97, Ng.y)); g += (vec2(fi.r, fi.b) - 0.5) * 0.4 * (1.0 - smoothstep(0.0012, 0.006, gF)); { vec4 j9 = TN(gp * 0.33 + 0.2, 0.33); g += (j9.rg - 0.5) * 0.3; }`);
+  f = swap(f, 'diffuseColor.rgb *= c;', LOOK.replaceAll('EDGE', edge).replaceAll('RUNK', n(runs)).replaceAll('DARK', n(dark)).replaceAll('JOINTS', n(joints)).replaceAll('VEINS', n(veins)).replaceAll('CELLS', `vec2(${n(cells[0])}, ${n(cells[1])})`).replaceAll('TONE', n(tone)).replaceAll('CRUSTK', n(crusted)).replaceAll('CRUST', n(crust)).replace('#ifdef BAND', band ? '#if 1' : '#if 0').replaceAll('BAND', n(band)) + '\n diffuseColor.rgb *= c;');
+  if (hew) f = between(f, 'float h0 = pick(gp);', 'g += (vec2(b.r, b.g) - 0.5) * 0.025;', `g += hg * ${kind === 'cut' ? '0.036' : '0.02'} * (1.0 - smoothstep(0.03, 0.12, gF)) * (1.0 - 0.85 * smoothstep(0.8, 0.97, Ng.y)); g += (vec2(fi.r, fi.b) - 0.5) * 0.4 * (1.0 - smoothstep(0.0012, 0.006, gF)); { vec4 j9 = TN(gp * 0.33 + 0.2, 0.33); g += (j9.rg - 0.5) * 0.3 * (1.0 - 0.85 * smoothstep(0.8, 0.97, Ng.y)); }`);
+  else f = swap(f, '(0.004 + 0.02 * rg) * nr;', '(0.004 + 0.02 * rg) * nr * (1.0 - 0.8 * smoothstep(0.8, 0.97, Ng.y));');
   return `#define LOOK_${kind.toUpperCase()}\n` + f;
 }
 export const meta = {

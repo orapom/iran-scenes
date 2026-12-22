@@ -35,7 +35,7 @@ export function tombQuarry(era = 'today') {
   // the stretch of rough wall low on the left of its mouth (plate 77)
   bk.at((s, y, d) => [-13.2 + s * 0.93 - d * 0.36, y, 19.5 + s * 0.36 + d * 0.93]); for (let y = 0; y < 5; y++) for (let s = 0; s < 6.2;) { const l = 0.6 + r() * 0.7; if (y < 4 || r() > 0.4) bk.rock(s, s + l - 0.03, 6.1 + y * 0.55, 6.1 + (y + 1) * 0.55 - 0.03, 0, 0.8, { id: r(), fin: 1.05, amp: 0.09, wear: 0.07, step: 0.35, seed: s + y * 5 }); s += l; }
   const S = R.stone({ seed: 8.8, look: { kind: 'quarry', runs: 0.7, dark: 0.6, joints: 0.05, veins: 0.04, cells: [0.3, 0.4], tone: 0.12 } }), M = (q, n) => { const o = new Mesh(q.build(), S); o.name = n; R.casts(o); R.hook(o, (a, s, cam) => { if (!atlas.started && nearTomb(cam, 'U', 90)) atlas.start(); }); g.add(o); return o; };
-  const m1 = M(b, 'tomb-U-face'), m2 = M(k, 'tomb-U-rock'), m3 = M(fl, 'tomb-U-floor'), m4 = M(bk, 'tomb-U-blocks'), rel = new Mesh(rp.build(), R.stone({ seed: 8.8, relief: atlas, look: { kind: 'front', runs: 0.3 }, tint: [0.72, 0.8, 0.97] })); rel.name = 'tomb-U-carving'; R.casts(rel); R.hook(rel); g.add(rel); void m1; void m2; void m4; void TOMB;
+  const m1 = M(b, 'tomb-U-face'), m2 = M(k, 'tomb-U-rock'), m3 = M(fl, 'tomb-U-floor'), m4 = M(bk, 'tomb-U-blocks'), rel = new Mesh(rp.build(), R.stone({ seed: 8.8, relief: atlas, look: { kind: 'front', runs: 0.3, crusted: 0.32 }, tint: [0.72, 0.8, 0.97] })); rel.name = 'tomb-U-carving'; R.casts(rel); R.hook(rel); g.add(rel); void m1; void m2; void m4; void TOMB;
   site.userData.floor = [m3]; site.userData.atlas = atlas; site.userData.tris = b.tris + k.tris + bk.tris; return site;
 }
 // a flat many-cornered face at x = X, looking to +x, cut into triangles from its middle line
