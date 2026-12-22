@@ -70,6 +70,7 @@ function build(ctx) {
   let look = q.get('cam')?.split(',').map(Number);      // ?cam=x,y,z,tx,ty,tz[,fov]: a debug view of any spot
   const dist = (R, e) => Math.hypot(Math.max(R.x0 - e.x, 0, e.x - R.x1), Math.max(R.z0 - e.z, 0, e.z - R.z1));
   const base = new Mesh(new PlaneGeometry(560, 660).rotateX(-Math.PI / 2).translate(-4, -7, -87), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
+  const ROOFS = new Set([K.roofing, K.roofMetal, K.roof, K.brick, K.plaster, K.sheet, K.stone]);
   const showAll = () => { hero.visible = P.zarih.visible = true; for (const o of [...courts, ...halls]) { o.visible = true; for (const c of o.children) c.visible = true; } return true; };
   const C = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdc2ac'), skyNight: new Color('#5d6478'), gNight: new Color('#5a4630'), hazeDay: new Color('#d3dde8'), hazeNight: new Color('#121a2a'), haze: new Color() };
   if (DEBUG) { window.__irs = { look: (a) => { look = a; }, scene, P, T, sun, eye, K, courts, halls, info: renderer.info, buildMs: Math.round(performance.now() - t0) }; console.log('imam-reza-shrine build', window.__irs.buildMs, 'ms', JSON.stringify(T)); }
@@ -83,7 +84,7 @@ function build(ctx) {
       // what is drawn: from the ground, the court the eye is in and its neighbours; from the air, all outsides, no insides
       const up = eye.y > 13, high = eye.y > 40, inEn = dist(COURTS[0].rect, eye) < 1; hero.visible = up || dist(COURTS[0].rect, eye) < 45; for (const k of ['visitors', 'pigeons', 'sillPlants', 'carpets', 'tombWindow']) P[k].visible = !high; P.floor.userData.mirror = inEn && eye.y < 12;
       courts.forEach((o, i) => { o.visible = up || dist(COURTS[i].rect, eye) < (inEn ? 1 : 42); });
-      halls.forEach((o, i) => { const d = dist(HALLS[i].rect, eye), near = (d < 14 && eye.y < 14) || through(i, eye), shell = d < 42 && eye.y < 14 && dist(HULL, eye) < 14; for (const c of o.children) c.visible = near || (shell && c.isGroup) || (up && c === o.userData.top); });
+      halls.forEach((o, i) => { const d = dist(HALLS[i].rect, eye), near = (d < 14 && eye.y < 14) || through(i, eye), shell = d < 42 && eye.y < 14 && dist(HULL, eye) < 14; for (const c of o.children) c.visible = near || (shell && c.isGroup) || (up && c === o.userData.top); const over = eye.y > 22; if (o.userData.over !== over && o.userData.top) { o.userData.over = over; for (const c of o.userData.top.children) c.visible = !over || ROOFS.has(c.material); } });   // from above only the roofs' skins, not the ceilings under them
       // inside a hall, away from its doors to the open, nothing of the outside is drawn but the courts next door
       const indoors = eye.y < 12 && HALLS.some((h) => dist(h.rect, eye) === 0); if (indoors) { nearLamps(eye); hero.visible = dist(COURTS[0].rect, eye) < 16; courts.forEach((o, i) => { o.visible = dist(COURTS[i].rect, eye) < 16; }); }
       for (const o of [P.goldDome, P.minaret, P.lantern, P.roofRooms, P.domes, P.fabric.userData.city, ...towers]) o.visible = !indoors;

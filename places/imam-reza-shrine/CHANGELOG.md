@@ -4,6 +4,14 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 8 (short)
+- **Changed:** the roofs from the air (photo air5): a coped edge round every building, sheds of sheet metal, brick stair
+  heads and ducts, the pale metal covers on the porticos west of the gold dome (`kit/roof-works.js`); the flat roofs no
+  longer look like boards. From above, the halls' ceilings under their roofs are no longer drawn.
+- **Reviewed by:** checked against the photos only. Codex: unavailable (usage limit).
+- **Left:** a Codex look at passes 7 and 8; where the sheds and stair heads stand away from the dome is plausible, not
+  mapped; what pass 7 left.
+
 ## 2026-12-22: pass 7
 - **Changed:** the Quds pavilion's piers slim down to the ground, so its troughs show, and its dome is smooth sheet gold
   (qud0, qud3); the lapis medallion on the gold iwan's back wall (itto 2020). By night: floodlights on the new courts'
