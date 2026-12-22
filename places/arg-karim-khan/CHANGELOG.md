@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 10
+- Changed: entrance hall dome with its rib net, studded gate leaves and the east range's gridded brick bays
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-10.md
+
 ## 2026-12-22: build step 09c
 - Changed: passage ceilings with painted medallions
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

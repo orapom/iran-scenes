@@ -1,7 +1,7 @@
 // Local range coordinates: u along the facade, v from the garden into the
 // building. On the east side u increases to the south (right on the plan).
 import { hammam } from './hammam.mjs';
-import { WINGS, WIDE, DOOR, FLOOR, LINTEL, TALAR } from '../wing-layout.js';
+import { WINGS, EAST, WIDE, DOOR, FLOOR, LINTEL, TALAR } from '../wing-layout.js';
 
 export function interiors(kit) {
   const {part,put,block,box,cut,profile,lathe,range,arch,turn}=kit;
@@ -23,7 +23,7 @@ export function interiors(kit) {
   for(const [name,w] of [['West',WINGS.west.alcove],['North',WINGS.north.alcove],['South',WINGS.south.alcove]])
     part('alcove'+name,'lime'+name,cut(box(2*w+.02,.59,2.29,0,0,5.855),profile(arch(2*w,-.1,4.75,2.2),-.6,.6)));
   lintel('vault','lime',4.2,1.72);
-  lintel('gateHead','brick',3.8,2.04);
+  lintel('gateHead','hashtiBrick',3.8,2.04);
   // Thin painted archivolts follow both slopes of the pointed head.
   function edging(name,finish,w,h,th){
     const arc=(width,rise)=>arch(width,-.1,0,rise).slice(1,-1);
@@ -146,49 +146,43 @@ export function interiors(kit) {
   for(let i=0;i<8;i++){
     const side=sub(0,6.3,45*i);
     if(i%4===0){
-      for(const t of [-1,1]) side.b('brick',t*1.86,R+.58,0,1.19,1.18,5.72);
-      side.b('brick',0,R+.58,3.14,2.54,1.18,2.58);
+      const thick=i===4?.84:1.18;   // on the court side the blind arch's infill stands in front
+      for(const t of [-1,1]) side.b('hashtiBrick',t*1.86,R-.01+thick/2,0,1.19,thick,5.72);
+      side.b('hashtiBrick',0,R-.01+thick/2,3.14,2.54,thick,2.58);
       for(const t of [-1,1]) side.b('limestone',t*1.34,R-.04,0,.13,.17,3.12);
     }else{
-      side.b('brick',0,R+.76,0,W+.25,.38,5.72);
+      side.b('hashtiBrick',0,R+.76,0,W+.25,.38,5.72);
       side.b('ashlar',0,R+.37,.01,W,.43,.43);
-      for(const t of [-1,1]) side.b('brick',t*(W+3.8)/4,R+.26,0,(W-3.8)/2+.14,.66,3.69);
+      for(const t of [-1,1]) side.b('hashtiBrick',t*(W+3.8)/4,R+.26,0,(W-3.8)/2+.14,.66,3.69);
       side.p('gateHead',0,R+.28,3.68,0,1,.61);
-      side.p('border',0,R-.034,3.68,0,.9,1,1.19);
-      for(const t of [-1,1]) side.b('trim',t*1.926,R-.054,.02,.118,.168,3.67);
+      for(const t of [-1,1]) side.b('hashtiBrick',t*1.926,R-.054,.02,.118,.168,3.67);
     }
-    side.b('brick',0,R+.3,5.72,W+.3,.61,1.14);
-    side.b('trim',0,R,5.84,W,.25,.26);
+    side.b('hashtiBrick',0,R+.3,5.72,W+.3,.61,1.14);
+    side.b('hashtiBrick',0,R,5.84,W,.25,.26);
   }
-  part('capVault','brick',lathe([[5.08,0],[4.87,.54],[4.21,1.33],[3.34,2],[2.26,2.53],
-    [.79,2.92],[.53,3],[.53,3.39],[1.48,3.26],[3.56,2.51],[4.8,1.68],[5.43,.64],[5.68,0],[5.08,0]],32),24);
+  // A closed egg-shaped brick shell; its plaster rib net is a runtime part (parts/hashti-dome.js, r0469).
+  part('capVault','hashtiBrick',lathe([[5.08,0],[4.87,.54],[4.21,1.33],[3.34,2],[2.26,2.53],
+    [.79,2.92],[0,3],[0,3.39],[1.48,3.26],[3.56,2.51],[4.8,1.68],[5.43,.64],[5.68,0],[5.08,0]],32),24);
   p('capVault',0,6.3,6.05);
-  b('sky',0,6.3,9.4,1.06,1.06,.03);
   part('gateRoof','roof',cut(box(12.6,12.6,.2),lathe([[0,-.1],[3.11,-.1],[3.11,.4],[0,.4]],32)));
   p('gateRoof',0,6.3,8.65);
-  for(const s of [-1,1]){
-    for(let j=0;j<6;j++){
-      const x=s*(6.3+(j+.5)*30.1/6);
-      if(s===1&&j===5) continue;
-      p('bay',x,0,0,0,30.1/28.8); p('spandrel',x,0,0,0,30.1/28.8);
-      b('courtInfill',x,.89,0,5.02,.4,8.58);
-    }
-    b('courtInfill',s*4.1,.33,0,4.43,.65,8.64);
-    b('brick',s*4.1,12.22,0,4.43,.76,8.64);
-    b('courtInfill',s*2.07,.76,0,.4,.44,8.64);
+  // The court face: blind bays in the rhythm of the wings; the arches nearest the gate are filled with gridded brick
+  // above a plain lower part (r0328). The inner gate is a low door in the middle bay.
+  const {half:gw,h:gh}=EAST.gate;
+  for(const {u,s,j,k,kind,half} of EAST.bays){
+    if(s===1&&j===7) continue;
+    const K=kind==='wide'?'Wide':'Door';
+    for(const t of ['pier','jamb','head','back']) p(t+K,u,0,0,0,k);
+    const w=2*half-.1;
+    if(j===0){
+      for(const t of [-1,1]) b('courtBrick',t*(gw+w/2)/2,.67,0,w/2-gw,.74,4.25);
+      b('courtBrick',0,.67,gh,2*gw,.74,4.25-gh);
+    }else b(j===1?'courtBrick':'courtInfill',u,.67,0,w,.74,j===1?4.25:8.6);
+    if(j<2) { b('brickGrid',u,.7,4.25,w,.74,4.35); b('courtBrick',u,.5,4.2,(kind==='wide'?WIDE:DOOR).w*k,.52,.1); }
   }
-  b('courtInfill',0,.31,3.14,3.8,.69,5.5);
-  // The inward-facing portal reads as three blind arches above a
-  // much smaller open doorway seen at the head of the watercourse.
-  part('gateSpandrel','courtBrick',cut(box(12.6,.22,8.36),
-    ...[-1,0,1].map(i=>profile(arch(i?3.29:3.85,i?.5:-.1,5.33,1.99,4.02*i),-.19,.19))));
-  p('gateSpandrel',0,-.143);
-  for(const t of [-1,1]){
-    b('limestone',t*1.77,-.22,.02,.25,.4,3.13);
-    b('wood',t*1.615,-.18,.02,.11,.31,3.1);
-  }
-  b('limestone',0,-.22,3.12,3.78,.39,.26);
-  b('wood',0,-.25,3.03,3.26,.21,.11);
+  for(const s of [-1,1]) b('brick',s*4.1,12.22,0,4.43,.76,8.64);
+  for(const t of [-1,1]) b('wood',t*(gw-.05),.62,.02,.1,.72,gh-.02);
+  b('wood',0,.6,gh-.12,2*gw+.5,.78,.2);
   b('brick',0,12.25,3.14,3.8,.7,5.5);
   // A tree rises through a small open court in the northeast range.
   for(const [u,v,w,d] of [[-16.2,6.3,19.8,12.6],[-35.25,6.3,2.3,12.6],

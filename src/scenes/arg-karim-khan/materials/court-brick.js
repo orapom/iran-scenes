@@ -70,7 +70,7 @@ export function courtBrick(chevron = false) {
 // The infill of the east range's blind arches (finish `courtInfill`): the same brick, only a little darker in its
 // recess (r0328).
 export function courtInfill(brick) {
-  return new MeshStandardMaterial({ roughness: 1, map: brick.map, normalMap: brick.normalMap, color: 0xe8dff4 });
+  return new MeshStandardMaterial({ roughness: 1, map: brick.map, normalMap: brick.normalMap, color: 0xf0e6d8 });
 }
 
 export function build() { return courtBrick(false); }

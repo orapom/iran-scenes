@@ -5,7 +5,7 @@ import { Group, Mesh, BoxGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { rng } from '../../../tex.js';
 import { dadoSlab, slabUV } from '../materials/dado-slab.js';
-import { WIDE, DOOR, FLOOR } from '../wing-layout.js';
+import { WIDE, DOOR, FLOOR, EAST } from '../wing-layout.js';
 import { RANGES, basis } from './ranges.js';
 
 export const meta = {
@@ -20,13 +20,16 @@ const wide = (u, half, k) => { const w = WIDE.w * k, side = w * .285; return [[u
 
 // slabs of one range: [u0, u1, kind, out]; pier halves of neighbouring bays are joined into one slab
 function slabs(wing) {
-  const list = [], piers = [];
+  const list = [], piers = [], gate = wing.gate?.half;
   const { talar: h, column: c } = wing, first = Math.min(...wing.bays.map((b) => Math.abs(b.u) - DOOR.w * b.k / 2));
-  for (const s of [-1, 1]) { list.push([s * c - .42, s * c + .42, 'plain', .05]); const a = s * (c + .42), b = s * h; list.push([Math.min(a, b), Math.max(a, b), 'lozenge', 0]); piers.push([Math.min(s * h, s * first), Math.max(s * h, s * first)]); }
-  list.push([-c + .42, 0, 'boteh', 0], [0, c - .42, 'boteh', 0]);
-  for (const b of [...wing.bays, ...wing.blind]) {
+  if (!gate) for (const s of [-1, 1]) { list.push([s * c - .42, s * c + .42, 'plain', .05]); const a = s * (c + .42), b = s * h; list.push([Math.min(a, b), Math.max(a, b), 'lozenge', 0]); piers.push([Math.min(s * h, s * first), Math.max(s * h, s * first)]); }
+  if (!gate) list.push([-c + .42, 0, 'boteh', 0], [0, c - .42, 'boteh', 0]);
+  for (const b of [...wing.bays, ...(wing.blind || [])]) {
+    // the east range: slabs beside the inner gate, none in the bath's own bay
+    if (gate && b.s > 0 && b.j === 7) continue;
+    if (gate && b.j === 0) { const w = WIDE.w * b.k / 2; list.push([-w, -gate, 'lozenge', 0], [gate, w, 'lozenge', 0]); piers.push([-b.half, -w], [w, b.half]); continue; }
     if (b.kind === 'wide') for (const [a, z, k] of wide(b.u, b.half, b.k)) k === 'pier' ? piers.push([a, z]) : list.push([a, z, k, 0]);
-    else { const w = DOOR.w * b.k / 2; if (b.s !== undefined && b.j === undefined) list.push([b.u - w, b.u, 'lozenge', 0], [b.u, b.u + w, 'lozenge', 0]);
+    else { const w = DOOR.w * b.k / 2; if (gate || (b.s !== undefined && b.j === undefined)) list.push([b.u - w, b.u, 'lozenge', 0], [b.u, b.u + w, 'lozenge', 0]);
       piers.push([b.u - b.half, b.u - w], [b.u + w, b.u + b.half]); }
   }
   piers.sort((p, q) => p[0] - q[0]);
@@ -49,10 +52,10 @@ export function build(ctx, wings = null) {
     geos.push(g.applyMatrix4(basis(range, (u0 + u1) / 2, (y0 + y1) / 2)));
   };
   if (alone) { const o = { o: [0, 0, 0], a: [1, 0, 0], n: [0, 0, 1] }; for (const [a, b, k] of wide(0, 2.65, 1)) add(o, a, b, 0, FLOOR, k === 'pier' ? 'arch' : k, 0); }
-  else for (const [k, wing] of Object.entries(wings)) {
-    const range = RANGES[k], h = wing.talar;
-    for (const [a, b, kind, out] of slabs(wing)) add(range, a, b, 0, Math.abs(a + b) / 2 < h ? FLOOR - .13 : FLOOR, kind, out);
-    const n = 5; for (let i = 0; i < n; i++) add(range, -h + 2 * h * i / n, -h + 2 * h * (i + 1) / n, FLOOR - .13, FLOOR + .006, 'plain', .06);
+  else for (const [k, wing] of Object.entries({ ...wings, east: EAST })) {
+    const range = RANGES[k], h = wing.talar || 0;
+    for (const [a, b, kind, out] of slabs(wing)) add(range, a, b, 0, h && Math.abs(a + b) / 2 < h ? FLOOR - .13 : FLOOR, kind, out);
+    const n = h ? 5 : 0; for (let i = 0; i < n; i++) add(range, -h + 2 * h * i / n, -h + 2 * h * (i + 1) / n, FLOOR - .13, FLOOR + .006, 'plain', .06);
   }
   const root = new Group(); root.name = 'Carved dado';
   const m = new Mesh(mergeGeometries(geos), mat); m.name = 'dado slabs'; m.castShadow = m.receiveShadow = true; root.add(m);

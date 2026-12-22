@@ -32,6 +32,14 @@ export const WINGS = {
   west: range(5.1, 2.14, 2.8, 7.4, 4.45, 36.4, 5, 6, -1),
 };
 
+// The east range keeps the same rhythm of blind bays, starting from a wide one round the inner gate (r0101, r0328);
+// the last bay on the south (+u) side holds the bath door and is built with the bath.
+export const EAST = (() => {
+  const k = 36.4 / 34.55, bays = [];
+  for (let j = 0; j < 8; j++) for (const s of j ? [1, -1] : [1]) bays.push({ u: s * j * 4.65 * k, s, j, k, kind: j % 2 ? 'door' : 'wide', half: (j % 2 ? DOOR : WIDE).cell / 2 * k });
+  return { L: 36.4, k, bays, gate: { half: 1.25, h: 2.75 } };
+})();
+
 // height of the arch head above a point x from its middle (the same curve as arch() in sculta/build.mjs)
 export function archPoints({ w, spring, rise }, inset = 0, n = 14) {
   const out = [];

@@ -18,6 +18,10 @@ import { build as roomVaults } from './arg-karim-khan/parts/room-vault.js';
 import { build as roomWalls } from './arg-karim-khan/parts/room-walls.js';
 import { build as roomDoors } from './arg-karim-khan/parts/room-door.js';
 import { build as passageCeilings } from './arg-karim-khan/parts/passage-ceiling.js';
+import { build as hashtiRibs } from './arg-karim-khan/parts/hashti-dome.js';
+import { build as gateLeaves } from './arg-karim-khan/parts/gate-door.js';
+import { build as gatePlaque } from './arg-karim-khan/parts/gate-plaque.js';
+import { RANGES, basis } from './arg-karim-khan/parts/ranges.js';
 import { partHooks } from '../lib/part.js';
 
 const views={
@@ -43,7 +47,9 @@ export default {
     const root=new Group(); root.name='Arg-e Karim Khan'; scene.add(root);
     const night={value:0}, M=surfaces(night);
     const solids=assembly(root,M);
-    root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS),orosiInside(ctx,WINGS));
+    root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS),orosiInside(ctx,WINGS),
+      hashtiRibs(ctx,[0,6.05,53.1]),gatePlaque(ctx,basis(RANGES.east,0,3.52,-.3)));
+    const leaves=gateLeaves(ctx,true); root.add(leaves); solids.push(leaves);
     for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
     // Keep the plaza clear above the sunken bath and the exposed tower footing.
     const square=new Shape().moveTo(-100,-116).lineTo(-100,116).lineTo(100,116).lineTo(100,-116).closePath();

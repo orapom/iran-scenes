@@ -8,6 +8,7 @@ import { limewash } from './materials/limewash.js';
 import { limePlaster } from './materials/lime-plaster.js';
 import { dadoStone } from './materials/dado-stone.js';
 import { courtBrick, courtInfill } from './materials/court-brick.js';
+import { brickGrid } from './materials/brick-grid.js';
 import { eavesTimber } from './materials/eaves-wood.js';
 
 // Citrus bark: dark grey-brown with fine vertical fissures and paler patches.
@@ -175,7 +176,7 @@ export function surfaces(night) {
     sash:mat({map:art.sash,emissive:0xffffff,emissiveMap:art.sash}),
     gilt:mat({map:art.gilt}), cedar:mat({map:planks()}), arabesque:mat({map:bathCeiling()}),
     sky:mat({emissive:0xfff4da}), fluted:mat({map:fluting()}),
-    stone:dadoStone(), courtBrick:courtBrick(), courtChevron:courtBrick(true), pool:mat({map:landscape(true),color:0x43544a,roughness:.24}),
+    stone:dadoStone(), courtBrick:courtBrick(), courtChevron:courtBrick(true), brickGrid:brickGrid(), pool:mat({map:landscape(true),color:0x43544a,roughness:.24}),
     brick:mat(brick), tower:mat(masonry('tower')), ashlar:mat(masonry('ashlar')), paving:mat(paving),
     roof:mat({...paving,color:0xdbc39f}), trim:mat({...brick,color:0xe5d1b7}),
     footstone:mat(masonry('rubble')), footbed:mat({...paving,color:0xc5b69d}),
@@ -188,6 +189,7 @@ export function surfaces(night) {
     turf:mat({map:landscape(false),color:0x728c3e})
   };
   M.courtInfill=courtInfill(M.courtBrick);
+  M.hashtiBrick=mat({map:M.courtBrick.map,normalMap:M.courtBrick.normalMap,color:new Color(.84,.94,1.22)});   // greyer, dusty brick (r0469)
   // The same plasters for the runtime relief, which carries its own shading in vertex colours.
   for(const k of ['limeNorth','limeSouth','limeWest','lime']) M[k+'Relief']=mat({map:M[k].map,color:M[k].color,vertexColors:true});
   const finish=(k,m)=>{
@@ -221,7 +223,7 @@ export function surfaces(night) {
         ${/^(lime|chalk)/.test(k)&&k!=='limestone'?'surf=1.+.3*(surf-1.);':''}
         float floorAO=smoothstep(.0,1.27,h+edge);
         surf=mix(1.+.14*(valueNoise(vSite.xz*.25)-.5),surf,smoothstep(.03,.28,h));
-        float tunnel=step(abs(vSite.x),2.2)*step(47.,vSite.z)*step(vSite.z,60.5)*step(h,6.);
+        float tunnel=(1.-smoothstep(1.2,3.4,abs(vSite.x)))*smoothstep(46.9,48.6,vSite.z)*(1.-smoothstep(59.,60.6,vSite.z))*(1.-smoothstep(4.5,6.,h));
         diffuseColor.rgb*=surf*mix(.54,1.,floorAO)*(1.-.58*tunnel);
         ${k==='brick'?`
           // Pale local repairs and washes visible on the south curtain wall.
