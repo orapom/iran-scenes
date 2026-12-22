@@ -41,8 +41,9 @@ since 13:49, when it loaded cleanly). Try it by hand: walk, stop, look down.
 - Explore fault found and fixed: a scene's `update()` gets the camera at the set view, and explore mode moves it afterwards; the soil,
   flowers, shadows and pickers now follow the eye in `scene.onBeforeRender`. The coarse land is not drawn under the fine soil.
 - Triangles 3.9 M to 2.3 M (a fourth, 12-triangle flower beyond 11 m).
-- Next, in order: Codex review; frame time on a quiet machine; stigmas thinner; soil crumblier with fewer big cracks and no
-  visible repeat; softer edge at 42 m; squatting pose from the shared library and local clothes; white sacks; fuller clumps
+- The Codex review is in `reviews/2026-12-22-codex.md`: its findings 1 to 6 lead the next pass (softer varied petals with pale
+  tubes, granular soil, denser irregular clumps, squatting pickers, earth banks and tracks further off).
+- Then: frame time on a quiet machine; soil without visible repeat; softer edge at 42 m; squatting pose from the shared library and local clothes; white sacks; fuller clumps
   and wider open flowers (refs 04, 09); neighbouring plots, tracks and pond.
 
 DONE

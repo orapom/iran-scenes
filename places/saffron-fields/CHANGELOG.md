@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: soil and stigmas
+- **Changed:** the soil crumblier with fewer, finer cracks; the stigmas thinner; the violet of the far field broken into rows. After the review: blunter petal
+  tips, tighter clumps in less regular rows, larger anthers, softer shadows at night.
+- **Reviewed by:** Codex (gpt-6.3-astra), `reviews/2026-12-22-codex.md`, of the version published just before: realism 4,
+  accuracy 6; then by eye.
+- **Left:** see `briefs/PROGRESS.md`.
+
 ## 2026-12-22: first pass, the field
 - **Changed:** the placeholder replaced by the scene: saffron crocuses at true size (four levels of detail, six stages),
   rows on cracked clay with banks and clods, the plain and hills from SRTM, five pickers with buckets by day, sun, moon

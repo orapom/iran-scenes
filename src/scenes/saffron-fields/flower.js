@@ -26,7 +26,7 @@ export function flowerGeometry(open, seed, lod) {
     const twist = (r(50 + k) - 0.5) * 0.3, wave = r(60 + k) * 6;
     g.grid(nu, nv, (uu, vv) => {
       const v = lod === 3 ? vv * 0.8 : vv, u = uu * 2 - 1, f = v * N, i = Math.min(N - 1, Math.floor(f)), t = f - i, A = path[i], B = path[i + 1];
-      const w = W * (0.2 + 0.8 * smooth(0, 0.58, v)) * (v > 0.58 ? Math.sqrt(Math.max(0, 1 - ((v - 0.58) / 0.42) ** 2.3)) : 1);
+      const w = W * (0.2 + 0.8 * smooth(0, 0.58, v)) * (v > 0.58 ? Math.sqrt(Math.max(0, 1 - ((v - 0.58) / 0.42) ** 3.4)) : 1);
       const x = u * w, cup = (1.5 - 0.95 * o) * x * x / 0.013 * (1 - 0.4 * v);           // edges curl towards the middle
       const rad = Math.max(0.0006, A[0] + (B[0] - A[0]) * t - cup + (inner ? -0.0007 : 0.0006)), y = A[1] + (B[1] - A[1]) * t + twist * x * v + Math.sin(v * 9 + wave + u * 2) * 0.0006 * u * u * v + cup * 0.5 * o;
       return { p: [ca * rad - sa * x, H + y, sa * rad + ca * x], c: v < 0.4 ? mix(THROAT, MID, v / 0.4) : mix(MID, TIP, (v - 0.4) / 0.6), a: [u, v, 1] };
@@ -42,11 +42,11 @@ export function flowerGeometry(open, seed, lod) {
   for (let k = 0; k < 3; k++) {
     // stigma: from the throat up, then out and over between two tepals, widening to a trumpet
     const az = (k / 3) * TAU + 0.52 + (r(70 + k) - 0.5) * 0.5, L = 0.029 + 0.007 * r(75 + k), lean = (0.15 + 1.45 * open) * (0.75 + 0.5 * r(80 + k)), pts = [];
-    let d = 0.0008, y = H + 0.012; for (let i = 0; i <= seg; i++) { const v = i / seg, a = 0.08 + lean * v ** 1.25; pts.push([Math.cos(az) * d, y, Math.sin(az) * d, 0.0007 + 0.0014 * v ** 2.2]); d += Math.sin(a) * L / seg; y += Math.cos(a) * L / seg; }
+    let d = 0.0008, y = H + 0.012; for (let i = 0; i <= seg; i++) { const v = i / seg, a = 0.08 + lean * v ** 1.25; pts.push([Math.cos(az) * d, y, Math.sin(az) * d, 0.0005 + 0.0011 * v ** 2.6]); d += Math.sin(a) * L / seg; y += Math.cos(a) * L / seg; }
     g.tube(pts, sides, (v) => mix(RED, REDTIP, v ** 3));
     // stamen
     const b = az + TAU / 6, x = Math.cos(b), z = Math.sin(b), s = 0.003 + 0.004 * open;
-    g.tube([[x * 0.0015, H, z * 0.0015, 0.0004], [x * s, H + 0.011, z * s, 0.0005], [x * s * 1.1, H + 0.0125, z * s * 1.1, 0.0012], [x * s * 1.5, H + 0.021, z * s * 1.5, 0.0011], [x * s * 1.6, H + 0.0235, z * s * 1.6, 0.0002]], sides, (v) => (v < 0.3 ? mix(TUBE, YEL, 0.4) : YEL));
+    g.tube([[x * 0.0015, H, z * 0.0015, 0.0004], [x * s, H + 0.011, z * s, 0.0005], [x * s * 1.1, H + 0.0125, z * s * 1.1, 0.0016], [x * s * 1.5, H + 0.021, z * s * 1.5, 0.0015], [x * s * 1.6, H + 0.0235, z * s * 1.6, 0.0002]], sides, (v) => (v < 0.3 ? mix(TUBE, YEL, 0.4) : YEL));
   }
   const nl = Math.floor(2 + r(90) * 4.4);   // leaves: 2-6, short at flowering
   for (let k = 0; k < nl; k++) {

@@ -56,7 +56,7 @@ function build(ctx) {
       if (was.distanceToSquared(dir) > 2e-4) { was.copy(dir); dirty = true; }
       sun.color.copy(C.sun).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7, 1.9, night);
       U.uNight.value = night; people.visible = night < 0.6; U.uSun.value.copy(dir); U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
-      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.1, 0.5, night);
+      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.1, 0.85, night);
       back.intensity = MathUtils.lerp(0.25, 0.12, night); key.intensity = 0;
       people.userData.crowd.applyColors(col, night);
       const f = MathUtils.lerp(0.22, 0.05, night); people.userData.crowd.setFill(f, f * 0.92, f * 0.85);

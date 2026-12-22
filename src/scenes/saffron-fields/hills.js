@@ -42,7 +42,7 @@ export function build() {
         else {
           float w = fwidth(xs) / 0.25, row = mix(smoothstep(0.1, 0.8, 0.5 + 0.5 * cos(xs * 25.1327)), 0.5, clamp(w * 1.5, 0.0, 1.0));
           float cover = row * smoothstep(0.15, 0.6, vn(vW.xz * 0.5) * 0.6 + vn(vW.xz * 0.12) * 0.4);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.11, 0.50), min(0.92, 0.3 + cover * 1.5) * smoothstep(20.0, 42.0, dist));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.11, 0.50), min(0.9, 0.1 + cover * 1.35) * smoothstep(20.0, 42.0, dist));
         }
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 1.1) * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.75 * uNight);`);
   };

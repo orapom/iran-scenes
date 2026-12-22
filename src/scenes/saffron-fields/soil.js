@@ -25,8 +25,8 @@ function clay(size = 768, cells = 15) {
     const fx = x / size, fy = y / size, n1 = wrapN(fx * 24, fy * 24, 24, 7), n2 = wrapN(fx * 90, fy * 90, 90, 8), n3 = wrapN(fx * 260, fy * 260, 260, 9), n0 = wrapN(fx * 6, fy * 6, 6, 6);
     const gx = fx * cells + (n1 - 0.5) * 0.7, gy = fy * cells + (n2 - 0.5) * 0.35, ci = Math.floor(gx), cj = Math.floor(gy); let a = 9, b = 9;
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = w(cj + j) * cells + w(ci + i), dx = ci + i + px[q] - gx, dy = cj + j + pz[q] - gy, d = Math.sqrt(dx * dx + dy * dy); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
-    const crack = (1 - smooth(0.02, 0.11, b - a)) * smooth(0.3, 0.6, n0 + n1 * 0.2), h = 0.55 + 0.2 * (n1 - 0.5) + 0.3 * (n2 - 0.5) + 0.25 * (n3 - 0.5) - 0.5 * crack, o = (y * size + x) * 4;
-    const l = (0.86 + 0.16 * (n1 - 0.5) + 0.24 * (n2 - 0.5) + 0.2 * (n3 - 0.5)) * (1 - 0.5 * crack);
+    const crack = (1 - smooth(0.015, 0.075, b - a)) * smooth(0.48, 0.82, n0 + n1 * 0.25), h = 0.55 + 0.2 * (n1 - 0.5) + 0.4 * (n2 - 0.5) + 0.4 * (n3 - 0.5) - 0.45 * crack, o = (y * size + x) * 4;
+    const l = (0.86 + 0.16 * (n1 - 0.5) + 0.3 * (n2 - 0.5) + 0.34 * (n3 - 0.5)) * (1 - 0.42 * crack);
     col[o] = Math.min(255, 206 * l); col[o + 1] = Math.min(255, 160 * l); col[o + 2] = Math.min(255, 120 * l); col[o + 3] = 255;
     bump[o] = bump[o + 1] = bump[o + 2] = Math.max(0, Math.min(255, h * 255)); bump[o + 3] = 255;
   }

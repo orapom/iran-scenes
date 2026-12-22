@@ -39,9 +39,10 @@ export function build({ land = () => 0 } = {}) {
       const patch = smooth(0.18, 0.62, vnoise(bx * 0.55, bz * 0.4, 8) * 0.65 + vnoise(bx * 0.13, bz * 0.1, 9) * 0.35);
       if (h0 > 0.42 + 0.55 * patch) continue;
       const thin = dd < 12 ? 1 : 1 - 0.84 * smooth(6, FAR, dd), num = 1 + Math.floor(hash(r, k, 2) ** 1.3 * (4 + 8 * patch));
+      const wob = (hash(r, k, 4) - 0.5) * 0.05 + (vnoise(r * 7.3, bz * 0.7, 12) - 0.5) * 0.07;   // rows are never ruled
       for (let q = 0; q < num; q++) {
         if (hash(r, k, 100 + q) > thin) continue;
-        const a = hash(r, k, 110 + q), b = hash(r, k, 120 + q), e = hash(r, k, 130 + q), x = bx + (a - 0.5) * 0.11, z = bz + (hash(r, k, 140 + q) - 0.5) * 0.15;
+        const a = hash(r, k, 110 + q), b = hash(r, k, 120 + q), e = hash(r, k, 130 + q), x = bx + wob + (a - 0.5) * 0.095, z = bz + (hash(r, k, 3) - 0.5) * 0.1 + (hash(r, k, 140 + q) - 0.5) * 0.11;
         const l = dd < NEAR ? 0 : dd < MIDDLE ? 1 : dd < LIGHT ? 2 : 3, v = e < 0.1 ? 0 : e < 0.24 ? 1 : e < 0.45 ? 2 : e < 0.68 ? 3 : e < 0.87 ? 4 : 5, m = sets[l][v], i = n[l][v]; if (i >= caps[l]) continue;
         o.position.set(x, land(x, z) + soilHeight(x, z) + 0.016, z); o.rotation.set((a - 0.5) * 0.55, b * 6.283, (e * 7 % 1 - 0.5) * 0.55); o.scale.setScalar((0.82 + 0.34 * hash(r, k, 150 + q)) * (l > 1 ? 1 + 0.6 * (1 - thin) : 1)); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
         const t = hash(r, k, 160 + q), w = 0.8 + 0.34 * b; m.setColorAt(i, c.setRGB(w * (0.86 + 0.34 * t), w * (0.9 + 0.16 * t), w * 1.02)); n[l][v]++;
