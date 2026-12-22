@@ -1,78 +1,60 @@
-// The Green Dome (1818, green since 1837) over the chamber, as the close photos show it (dome01, dome03, day02):
-// a white octagonal base with wedge buttresses rising above the roof, an overhanging green ledge, a green octagonal
-// tier with a blind arch in each panel, a round drum with two rows of small round-headed windows, a cornice of small
-// arches, and the slightly pointed dome of painted lead sheets (vertical seams, plate joints) under a gilded finial of
-// stacked balls with a crescent. Base 16.7 m across (OSM outline), dome 14.5 m; green from 19 m to 30.2 m, the
-// finial's top at 33 m (measured from day02 and night06 against the facade; NOTES.md).
-import { CylinderGeometry, LatheGeometry, BoxGeometry, SphereGeometry, TorusGeometry, ExtrudeGeometry, Shape, Vector2, Mesh, Matrix4, Group } from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+// The Green Dome (1818, green since 1837) over the chamber, from the close photos (dome01, dome02, tasnim16, air03):
+// a white cube on the roof under a smooth sloping octagonal skirt and, on each side, six green openings in a pyramid (1-2-3); an
+// overhanging green octagonal eave; an octagonal tier with two blind arches in each face; a slightly sloping round drum
+// with sixteen pairs of small windows and above them a frieze of little blind arches; a flared foot, and the dome:
+// full at the shoulder, then almost straight to a point, in painted lead sheets with raised seams, with its small hatch,
+// under a ribbed gilded skirt and a finial of balls. Plan 16.7 m across (OSM); heights from day09 with the camera solved.
+import { TorusGeometry, Mesh } from 'three';
 import { K, tag } from './surface.js';
 import { GREEN as D } from './plan.js';
+import { at, box, drum, lathe, panel, frame, ring, fluted, finial, merge } from './kit.js';
 
 export const meta = {
   id: 'prophets-mosque/green-dome', name: { fa: 'گنبد خضرا', en: 'The Green Dome' }, kind: 'building-part', place: 'prophets-mosque',
-  made: 'code', size: { w: 16.7, d: 16.7, h: 19.9 }, sources: ['places/prophets-mosque/NOTES.md#green-dome'], budget: { tris: 40000 },
+  made: 'code', size: { w: 16.7, d: 16.7, h: 21 }, sources: ['places/prophets-mosque/NOTES.md#green-dome'], budget: { tris: 40000 },
 };
 
-const tr = (g, x, y, z, ry = 0) => { const m = new Matrix4().makeRotationY(ry); m.setPosition(x, y, z); return g.applyMatrix4(m); };
-function archWin(w, h, d) {
-  const s = new Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h - w / 2); s.absarc(0, h - w / 2, w / 2, 0, Math.PI, false); s.lineTo(-w / 2, 0);
-  const g = new ExtrudeGeometry(s, { depth: d, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -d / 2); return g;
-}
-
-// the finial: stacked gilded balls and a crescent
-export function finial(h, k = K.GOLD) {
-  const G = [], s = h / 2.8;
-  const prof = [[0.55, 0], [0.5, 0.1], [0.18, 0.25], [0.32, 0.5], [0.16, 0.75], [0.12, 0.9], [0.26, 1.15], [0.11, 1.4], [0.08, 1.6], [0.17, 1.8], [0.05, 2.0], [0.0, 2.05]]
-    .map(([r, y]) => new Vector2(r * s, y * s));
-  G.push(tag(new LatheGeometry(prof, 12), k));
-  const cr = new TorusGeometry(0.33 * s, 0.05 * s, 5, 16, Math.PI * 1.6); cr.rotateZ(-Math.PI * 0.3 + Math.PI / 2 - 0.5); cr.translate(0, 2.4 * s, 0);
-  G.push(tag(cr, k));
-  return mergeGeometries(G);
-}
+// the profile measured on dome01 (radius and height as shares of the foot radius 5.95 m and the rise 7.0 m)
+export const PROFILE = [[1.0, 0.0], [0.978, 0.03], [0.965, 0.08], [0.95, 0.125], [0.915, 0.2], [0.872, 0.277], [0.805, 0.39], [0.73, 0.49], [0.65, 0.57], [0.56, 0.65], [0.40, 0.77], [0.27, 0.86], [0.16, 0.94], [0.09, 1.0]];
 
 export function greenDome(mat) {
-  const G = [];
-  // white octagonal base on the roof, with eight wedge buttresses (dome01)
-  G.push(tag(tr(new CylinderGeometry(D.r0 * 0.93, D.r0, D.drumTop - D.base, 8, 1), 0, (D.base + D.drumTop) / 2, 0, Math.PI / 8), K.WHITE));
-  // eight sloping wedge buttresses at the corners of the octagon (dome01: white triangular prisms leaning on the base)
-  for (let i = 0; i < 8; i++) {
-    const a = i * Math.PI / 4, hb = D.drumTop - D.base - 0.3, ws = new Shape();
-    ws.moveTo(0, 0); ws.lineTo(1.5, 0); ws.lineTo(0, hb); ws.lineTo(0, 0);
-    const b = new ExtrudeGeometry(ws, { depth: 1.1, bevelEnabled: false }); b.translate(0, 0, -0.55); b.rotateY(-Math.PI / 2);
-    b.translate(0, D.base, D.r0 * 0.92); b.rotateY(a); G.push(tag(b, K.WHITE));
+  const G = [], c8 = Math.cos(Math.PI / 8), oct = (r0, r1, y0, y1, k) => drum(r0 / c8, r1 / c8, y0, y1, 8, k, Math.PI / 8);
+  const y0 = D.drumTop, s = 7.75;   // the eave's foot; half the cube's side
+  // the white cube and the octagon under the eave
+  G.push(box(s * 2, y0 - 1.5 - 12.6, s * 2, 0, (y0 - 1.5 + 12.6) / 2, 0, K.WHITE), oct(7.7, 7.75, 12.6, y0 + 0.02, K.WHITE));
+  G.push(oct(8.75, 7.72, y0 - 1.52, y0 - 0.04, K.WHITE), oct(8.75, 8.75, y0 - 1.7, y0 - 1.5, K.WHITE));   // a smooth sloping skirt over the corners (tasnim16)
+  for (let i = 0; i < 4; i++) {
+    // the six green openings on each side (air03): three arched, two round, one round
+    const f = i * Math.PI / 2, X = (u, v, g) => at(g, Math.sin(f) * (s + 0.02) + Math.cos(f) * u, v, Math.cos(f) * (s + 0.02) - Math.sin(f) * u, f);
+    for (const u of [-1.15, 0, 1.15]) G.push(X(u, 13.7, panel(0.85, 0.75, 0.05, K.GREEN)));
+    for (const [u, v] of [[-0.58, 15.35], [0.58, 15.35], [0, 16.25]]) G.push(X(u, v, at(panel(0.72, 0.01, 0.05, K.GREEN), 0, 0, 0)), X(u, v, at(panel(0.72, 0.01, 0.05, K.GREEN).rotateZ(Math.PI), 0, 0, 0.0)));
   }
-  // the green ledge, the octagonal tier and its blind arches
-  const y0 = D.drumTop;
-  G.push(tag(tr(new CylinderGeometry(D.r0 + 0.35, D.r0 + 0.6, 0.28, 8, 1), 0, y0 + 0.14, 0, Math.PI / 8), K.GREEN));
-  G.push(tag(tr(new CylinderGeometry(D.r0 - 0.35, D.r0 - 0.3, 1.72, 8, 1), 0, y0 + 0.28 + 0.86, 0, Math.PI / 8), K.GREEN));
-  for (let i = 0; i < 8; i++) for (const off of [-0.27, 0, 0.27]) {
-    const a = i * Math.PI / 4 + off * 0.9, rr = (D.r0 - 0.32) * Math.cos(Math.PI / 8) / Math.cos(off * 0.9);
-    const w = archWin(0.95, 1.25, 0.1); w.translate(0, 0, 0); tr(w, Math.sin(a) * rr, y0 + 0.45, Math.cos(a) * rr, a); G.push(tag(w, K.GREEN));
+  // the overhanging eave, its drip edge, and the octagonal tier with two blind arches a face
+  G.push(oct(7.6, 8.35, y0 - 0.05, y0 + 0.12, K.WHITE), oct(8.4, 8.35, y0 + 0.12, y0 + 0.3, K.GREEN), oct(8.35, 7.15, y0 + 0.3, y0 + 0.62, K.GREEN));
+  const y1 = y0 + 0.62, y2 = y1 + 1.62;
+  G.push(oct(7.12, 6.98, y1, y2, K.GREEN), oct(7.02, 7.08, y2 - 0.1, y2 + 0.05, K.GREEN), oct(7.05, 6.35, y2 + 0.05, y2 + 0.16, K.GREEN));
+  for (const [x, z, a] of ring(16, 7.05, 8)) G.push(at(panel(0.86, 0.6, 0.03, K.GREEN), x, y1 + 0.18, z, a), at(frame(0.86, 0.6, 0.12, 0.09, K.GREEN), x, y1 + 0.18, z, a));
+  // the round drum: sixteen pairs of windows, a string course, a frieze of blind arches, the flared cornice
+  const y3 = y2 + 0.1, y4 = y3 + 2.85;
+  G.push(lathe([[6.4, y3], [6.36, y3 + 1.45], [6.44, y3 + 1.47], [6.44, y3 + 1.56], [6.32, y3 + 1.6], [6.3, y3 + 2.6], [6.4, y3 + 2.66], [6.38, y3 + 2.76], [6.1, y4]], 96, K.GREEN));
+  for (let i = 0; i < 16; i++) for (const o of [-0.066, 0.066]) {
+    const a = (i + 0.5) / 16 * Math.PI * 2 + o, r = 6.33;
+    G.push(at(panel(0.4, 0.52, 0.08, K.HOLE, 0, 5), Math.sin(a) * r, y3 + 0.24, Math.cos(a) * r, a), at(frame(0.4, 0.52, 0.09, 0.14, K.GREEN, 0, 5), Math.sin(a) * r, y3 + 0.24, Math.cos(a) * r, a));
   }
-  G.push(tag(tr(new CylinderGeometry(D.r0 - 0.15, D.r0 - 0.2, 0.22, 8, 1), 0, y0 + 2.07, 0, Math.PI / 8), K.GREEN));
-  // the round drum with two rows of small windows and a cornice of little arches
-  const y1 = y0 + 2.18, dr = D.r + 0.15;
-  G.push(tag(tr(new CylinderGeometry(dr, dr + 0.05, 2.75, 48, 1, true), 0, y1 + 1.375, 0), K.GREEN));
-  for (let row = 0; row < 2; row++) for (let i = 0; i < 28; i++) {
-    const a = (i + row * 0.5) / 28 * Math.PI * 2, g = archWin(0.42, 0.85, 0.12);
-    tr(g, Math.sin(a) * (dr + 0.02), y1 + 0.3 + row * 1.25, Math.cos(a) * (dr + 0.02), a); G.push(tag(g, K.GLASS));
+  for (let i = 0; i < 56; i++) {
+    const a = i / 56 * Math.PI * 2, t = new TorusGeometry(0.29, 0.05, 4, 7, Math.PI);
+    G.push(tag(at(t, Math.sin(a) * 6.31, y3 + 2.2, Math.cos(a) * 6.31, a), K.GREEN), box(0.075, 0.6, 0.07, Math.sin(a + 0.056) * 6.31, y3 + 1.9, Math.cos(a + 0.056) * 6.31, K.GREEN, a + 0.056));
   }
-  G.push(tag(tr(new CylinderGeometry(dr + 0.22, dr + 0.05, 0.3, 48, 1), 0, y1 + 2.8, 0), K.GREEN));
-  // the dome: a slightly pointed profile, widest a little above its foot (dome01)
-  const y2 = y1 + 2.95, H = D.top - y2, P = [];
-  for (let i = 0; i <= 28; i++) {
-    const t = i / 28, ang = t * Math.PI / 2;
-    let r = D.r * Math.cos(ang) * (1 + 0.04 * Math.sin(t * Math.PI));
-    let y = H * Math.sin(ang);
-    r *= 1 - 0.1 * Math.pow(t, 3); y += H * 0.0;
-    P.push(new Vector2(Math.max(r, 0.001), y2 + y * (t > 0.85 ? 1 + (t - 0.85) * 0.25 : 1)));
-  }
-  const dome = new LatheGeometry(P, 64); G.push(tag(dome, K.GREEN));
-  // the gilded finial on its little drum
-  G.push(tag(tr(new CylinderGeometry(0.45, 0.6, 0.4, 12), 0, D.top + 0.05, 0), K.GOLD));
-  G.push(tr(finial(D.finial - D.top - 0.2), 0, D.top + 0.2, 0));
-  const m = new Mesh(mergeGeometries(G), mat);
+  // the dome, its climbing rail from foot to hatch, the hatch
+  const H = D.top - y4, R = 5.95, P = PROFILE.map(([r, y]) => [r * R, y4 + y * H]), fine = [];
+  for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < 4; j++) { const t = j / 4, p0 = P[Math.max(i - 1, 0)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(i + 2, P.length - 1)]; fine.push([0, 1].map((q) => 0.5 * (2 * p1[q] + (p2[q] - p0[q]) * t + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * t * t + (3 * p1[q] - p0[q] - 3 * p2[q] + p3[q]) * t * t * t))); }
+  fine.push(P[P.length - 1]); G.push(lathe(fine, 104, K.LEAD));
+  const hatch = box(0.62, 0.5, 0.35, 0, 0, 0, K.GREEN); hatch.rotateX(-0.85); G.push(at(hatch, Math.sin(-0.2) * 2.05, y4 + H * 0.87, Math.cos(-0.2) * 2.05, -0.2));
+  for (let i = 2; i < fine.length - 8; i++) { const [r, y] = fine[i], [r2, yb] = fine[i + 1], a = -0.42 + i * 0.004, L = Math.hypot(r - r2, yb - y), g = box(0.09, L, 0.1, 0, 0, 0, K.GREEN); g.rotateX(-Math.atan2(r - r2, yb - y)); G.push(at(g, Math.sin(a) * (r + r2) / 2, (y + yb) / 2, Math.cos(a) * (r + r2) / 2, a)); }
+  // the gilded skirt and finial
+  G.push(fluted([[0.74, D.top - 0.12], [0.62, D.top + 0.06], [0.4, D.top + 0.42], [0.2, D.top + 0.72], [0.12, D.top + 0.8]], 14, 0.16, K.GOLD, 4));
+  G.push(at(finial(D.finial - D.top - 0.75, K.GOLD, 4), 0, D.top + 0.75, 0));
+  const m = new Mesh(merge(G), mat);
   m.position.set(D.x, 0, D.z); m.castShadow = true; m.receiveShadow = true;
   return m;
 }

@@ -6,21 +6,29 @@
 // (open by day, folded at dusk and night). By night the floodlit front glows warm, the minarets shine with green
 // rings, the lanterns burn and the marble mirrors it all. Built as the whole precinct at true scale from the OSM
 // plan, so it can be walked. Visitors are small and far; no person is shown up close. Modules: ./prophets-mosque/.
-import { Vector3, Color, FogExp2, DirectionalLight, MathUtils, PCFShadowMap, PMREMGenerator, Scene, Mesh, SphereGeometry, ShaderMaterial, BackSide, MeshDepthMaterial, RGBADepthPacking } from 'three';
+import { Vector3, Color, FogExp2, DirectionalLight, MathUtils, PCFShadowMap, PMREMGenerator, Scene, Mesh, SphereGeometry, ShaderMaterial, BackSide } from 'three';
 import { noiseTexture } from './prophets-mosque/noise.js';
 import { surface } from './prophets-mosque/surface.js';
 import { facade } from './prophets-mosque/facade.js';
 import { greenDome } from './prophets-mosque/green-dome.js';
 import { whiteDome } from './prophets-mosque/white-dome.js';
 import { minarets } from './prophets-mosque/minarets.js';
-import { wings } from './prophets-mosque/wings.js';
+import { saudiWalls } from './prophets-mosque/saudi-walls.js';
+import { saudiRoof } from './prophets-mosque/saudi-roof.js';
+import { inside } from './prophets-mosque/inside.js';
+import { COURT_UMB } from './prophets-mosque/plan-halls.js';
 import { city } from './prophets-mosque/city.js';
 import { floor } from './prophets-mosque/floor.js';
+import { roof } from './prophets-mosque/roof.js';
 import { lamps } from './prophets-mosque/lamps.js';
+import { lampGlow } from './prophets-mosque/lamp-glow.js';
 import { umbrellas } from './prophets-mosque/umbrellas.js';
+import { courtMast } from './prophets-mosque/court-mast.js';
+import { courtFront } from './prophets-mosque/court-front.js';
+import { carpets } from './prophets-mosque/carpets.js';
 import { barriers } from './prophets-mosque/barriers.js';
 import { life } from './prophets-mosque/life.js';
-import { CAM as C0, HEADING, YARD } from './prophets-mosque/plan.js';
+import { CAM as C0, HEADING, YARD, OTT } from './prophets-mosque/plan.js';
 
 const CAM = { pos: new Vector3(...C0.pos), look: new Vector3(...C0.look), fov: C0.fov };
 
@@ -57,17 +65,9 @@ function build(ctx) {
   const env = environments(renderer);
   scene.environment = env.day;
 
-  U.lit = surface(U, { key: 'lit', lit: true });
-  const F = facade(U.mat), GD = greenDome(U.mat), WD = whiteDome(U.mat), MN = minarets(U.lit), WG = wings(U.mat);
-  const CT = city(U.mat), LP = lamps(U.mat), UM = umbrellas(U), BR = barriers(U.mat);
-  scene.add(F, GD, WD, WG, LP, BR, ...MN, ...CT, ...UM);
-  // the folded or open canopies cast their own shadows: a depth material that bends the sheet the same way
-  const can = UM[1], dm = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
-  dm.onBeforeCompile = (sh) => {
-    sh.uniforms.uOpen = U.uOpen;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uOpen;\n' + UMB_GLSL).replace('#include <begin_vertex>', 'vec3 transformed = umb(uv, uOpen);');
-  };
-  can.customDepthMaterial = dm;
+  const F = facade(U.mat), GD = greenDome(U.mat), WD = whiteDome(U.mat), RF = roof(U.mat), MN = minarets(U.mat), WG = saudiWalls(U.mat), SR = saudiRoof(U.mat), IN = inside(U);
+  const CT = city(U.mat), LP = lamps(U.mat), UM = umbrellas(U), UC = umbrellas(U, COURT_UMB.map(([x, z]) => [x, z, 0.66, 0.72]), courtMast()), BR = barriers(U.mat), CF = courtFront(U.mat), RG = carpets(U.mat);
+  scene.add(lampGlow(U), F, GD, WD, RF, WG, SR, IN, LP, BR, UM, UC, CF, RG, ...MN, ...CT);
   const FL = floor(renderer, U, (sc) => { const L = []; sc.traverse((o) => { if (o.isSprite || o.isBatchedMesh || o.userData.noReflect) L.push(o); }); return L; });
   scene.add(FL.mesh);
   const LF = life(scene, CAM.pos, ctx.STILL);
@@ -89,7 +89,15 @@ function build(ctx) {
   const buildMs = Math.round(performance.now() - t0);
   if (/[?&]debug=1/.test(location.search)) console.log('prophets-mosque build ms', buildMs);
 
-  const solids = () => [F, GD, WD, WG, BR, LP, UM[0], ...MN, ...CT];
+  // from the ground south of the hall its walls hide the roofs, the inner courts and the far walls: they leave layer 0 (not
+  // `visible`: explore mode still reads them for its floors)
+  const behind = [SR, UC, CF, ...RF.children.filter((m) => m.isInstancedMesh), ...WG.children.filter((m) => /^[new]\d/.test(m.name))]; let south = null;
+  const cull = (p) => { const h = p.y < 5 && p.z > OTT.zS + 4 && p.x > -190 && p.x < 200; if (h === south) return; south = h; for (const o of behind) o.traverse((m) => { if (h) m.layers.disable(0); else m.layers.enable(0); }); renderer.shadowMap.needsUpdate = true; };
+  // explore mode moves the camera after update(): what is drawn inside follows the eye that is really used
+  const prevB = scene.onBeforeRender;
+  scene.onBeforeRender = (r, sc, cam, ...a) => { if (prevB) prevB.call(scene, r, sc, cam, ...a); if (cam === ctx.camera) { IN.userData.update(cam); cull(cam.position); } };
+  const solids = () => [F, WG, IN.userData.walls, BR, LP, UM.userData.masts, UC.userData.masts, ...MN, ...CT];
+  const roofSolids = () => [GD, WD, RF, SR, ...MN];
   return {
     camera: CAM,
     sky: { heading: HEADING, lim: 3.2 },
@@ -99,14 +107,14 @@ function build(ctx) {
       if (camera.aspect < 0.8) {
         // a portrait phone: the classic upright photo (tasnim15, tasnim17): a little east and further back, aimed
         // between the White Dome and the main minaret so both domes and the minaret stand in the narrow frame
-        camera.position.x += 16; camera.position.z += 18; camera.rotateY(-0.085); camera.rotateX(0.075);
+        camera.position.x += 25; camera.position.z += 18; camera.rotateY(-0.012); camera.rotateX(0.075);
         if (camera.fov !== 54) { camera.fov = 54; camera.updateProjectionMatrix(); }
       }
       // the umbrellas open and fold slowly (a few minutes in reality; ~20 s here)
       open += Math.sign(openTo - open) * Math.min(Math.abs(openTo - open), dt * 0.05);
       U.uOpen.value = open * open * (3 - 2 * open);
       if (Math.abs(openTo - open) > 1e-4) renderer.shadowMap.needsUpdate = true;
-      FL.update(); LF.update(t, dt, camera);
+      UM.userData.update(); UC.userData.update(); FL.update(); LF.update(t, dt, camera);
     },
     applyColors(col, night, sky) {
       const lamp = sky && sky.sunAlt !== undefined ? MathUtils.smoothstep(-sky.sunAlt, -4, 4) : MathUtils.smoothstep(night, 0.3, 1.0);
@@ -122,34 +130,23 @@ function build(ctx) {
       if (lastDir.angleTo(sunDir) > 0.006) { lastDir.copy(sunDir); aimSun(); renderer.shadowMap.needsUpdate = true; }
       const isN = night > 0.5 ? 1 : 0;
       if (isN !== envN) { envN = isN; scene.environment = isN ? env.night : env.day; }
-      scene.environmentIntensity = MathUtils.lerp(0.85, 0.5, night);
-      if (scene.fog && scene.fog.isFogExp2) scene.fog.density = MathUtils.lerp(0.0011, 0.0009, night);
-      sun.color.copy(Cc.day).lerp(Cc.moon, night); sun.intensity = MathUtils.lerp(2.7, 0.25, night);
+      scene.environmentIntensity = MathUtils.lerp(0.5, 0.3, night);
+      if (scene.fog && scene.fog.isFogExp2) scene.fog.density = MathUtils.lerp(0.0007, 0.0007, night);
+      sun.color.copy(Cc.day).lerp(Cc.moon, night); sun.intensity = MathUtils.lerp(3.3, 0.22, night);
       const { hemi, back, key } = lights;
       hemi.color.copy(Cc.sky).lerp(Cc.skyN, night); hemi.groundColor.copy(Cc.gnd).lerp(Cc.gndN, night);
-      hemi.intensity = MathUtils.lerp(0.7, 0.3, night);
+      hemi.intensity = MathUtils.lerp(0.42, 0.22, night);
       back.intensity = 0; key.intensity = 0;
       LF.applyColors(col, night);
     },
     explore: {
       bounds: [[YARD.x0 + 2, YARD.z0 + 2], [YARD.x1 - 2, YARD.z0 + 2], [YARD.x1 - 2, YARD.z1 - 2], [YARD.x0 + 2, YARD.z1 - 2]],
       ground: [FL.mesh],
-      solids,
+      solids, posts: IN.userData.posts, cell: 0.2,
+      levels: [{ id: 'roof', ground: [SR.userData.deck], solids: roofSolids, cell: 0.25, bounds: [[-205, -308], [218, -308], [218, -62], [-205, -62]] }],
       fly: { maxY: 140, up: 30 },
     },
   };
 }
 
-// the canopy's shape (the same function as in umbrellas.js' material), for the shadow pass
-const UMB_GLSL = `
-  vec3 umb(vec2 uv, float o){
-    float a = uv.x * 6.28318, s = max(uv.y, 0.04);
-    float sq = 12.75 / max(abs(cos(a)), abs(sin(a)));
-    float sc = 1.0 - 0.07 * pow(abs(sin(a * 4.0)), 0.6);
-    float rO = s * sq * sc, yO = 8.0 + 6.4 * pow(s, 1.25) - 0.9 * s * (1.0 - s) * 4.0 * pow(abs(sin(a * 4.0)), 2.0);
-    float pleat = 0.55 + 0.45 * abs(cos(a * 4.0));
-    float rC = (0.35 + 1.15 * sin(3.14159 * min(s * 1.05, 1.0)) * (1.0 - 0.55 * s)) * pleat, yC = 8.0 + 13.7 * s;
-    return vec3(cos(a) * mix(rC, rO, o), mix(yC, yO, o), sin(a) * mix(rC, rO, o));
-  }`;
-
-export default { id: 'prophets-mosque', label: { city: 'مدینه', place: 'مسجدالنبی (ص)' }, build };
+export default { id: 'prophets-mosque', label: { city: 'مدینه', place: 'مسجدالنبی (ص)' }, build, sitemap: () => import('./prophets-mosque/sitemap.js') };

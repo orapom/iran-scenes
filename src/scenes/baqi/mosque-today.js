@@ -16,8 +16,8 @@ function plain(m, key) {
   m.customProgramCacheKey = () => 'baqi-mosque-' + key; return m;
 }
 export function build() {
-  const U = { uNight: { value: 0 }, uLamp: { value: 0 }, uTime: { value: 0 }, uOpen: { value: 1 }, noise: noiseTexture(256) }; U.mat = plain(surface(U), 'm'); U.lit = plain(surface(U, { key: 'lit', lit: true }), 'l');
+  const U = { uNight: { value: 0 }, uLamp: { value: 0 }, uTime: { value: 0 }, uOpen: { value: 1 }, noise: noiseTexture(256) }; U.mat = plain(surface(U), 'm');
   const G = new Group(), mass = (pts, h, k) => { const g = new ExtrudeGeometry(new Shape(pts.map(([x, z]) => ({ x, y: -z }))), { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); G.add(new Mesh(tag(g, k), U.mat)); };
   mass(SAUDI, SAUDI_H, K.SAUDI ?? K.CREAM); mass([[OTT.x0, OTT.zS], [OTT.x1, OTT.zS], [OTT.x1, OTT.zNE], [OTT.x0, OTT.zN]], UPPER.h, K.TAN);
-  G.add(greenDome(U.mat), ...minarets(U.lit)); G.userData.U = U; return G;
+  G.add(greenDome(U.mat), ...minarets(U.mat)); G.userData.U = U; return G;
 }

@@ -2,6 +2,72 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the better version put back
+- **Changed:** a publish at 08:49 (`9c184e3`) had replaced the scene by its first version by mistake; the version of 08:45
+  (`7ced4e4`: both halls inside, the Saudi walls and roof, the courts, the site map) is live again. Al-Baqi's view of the
+  minarets uses the newer drawings too.
+- **Reviewed by:** the orchestrating session, both versions side by side, day and night, desktop and phone.
+- **Left:** the merge with Al-Baqi into one scene (`places/baqi/briefs/PROGRESS.md`).
+
+## 2026-12-22: the second review worked in
+- **Changed:** the Green Dome's white corner cones replaced by a smooth sloping skirt, its seams finer, its green fresher; the
+  mosque's night light brighter and ivory; clear lantern glass in thinner frames; deeper cornice and window recess on the
+  south wall; darker galleries and less haze on the far minarets; calmer reflections; visitors across the plaza, none
+  nearer than 35 m to the opening view; a lighter floor shader.
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex-2.md`: realism 6, accuracy 7, before these changes). Its "missing second
+  exhaust cylinder" is built, but stands behind a lamp column from the opening view.
+- **Left:** finer carving on the nearest lamp's capital, more varied marble slabs, the 6 ms frame budget; README, known gaps.
+
+## 2026-12-22: the red court front and the carpets
+- **Changed:** the old hall's red front to the southern inner court (arcade on red columns, bosses, cornice, finials, crest,
+  two white bays), with the court brought up to it; the inner courts' own slim white umbrella columns; red carpets in the
+  inner courts, brown-olive ones in rows under the umbrellas either side of the old hall. All on the site map.
+- **Reviewed by:** worker's comparison with p2-sah01 to p2-sah06.
+- **Left:** see README, known gaps; the panels over the white bays carry texts in truth and are plain here.
+
+## 2026-12-22: the night closer to the photos
+- **Changed:** the folded umbrellas cream with fine gilt lines, lit from their lanterns (they were dark); the south wall paler
+  and brighter; the minarets' upper tiers brighter and whiter.
+- **Reviewed by:** worker's comparison with nine night photos.
+- **Left:** see README, known gaps.
+
+## 2026-12-22: closer to the photos inside, lighter outside
+- **Changed:** the old hall's marble column casings with their pointed gilt panels, red insets and dark ovals, gilt fluting
+  on the shafts, calmer pink stone, deeper tile and carpet colours, piers over the two mihrabs under the vaults; the city
+  with ground, streets and buildings each in its own tone, lit at night; the gap at the old hall's east corner closed;
+  the sliding domes' walls no longer flicker; the map lands on the roof before the Green Dome. What the south front hides
+  is no longer drawn from the south court: 985,000 to 607,000 triangles.
+- **Reviewed by:** worker's comparison with the photos; Codex: unavailable (usage limit).
+- **Left:** see README, known gaps.
+
+## 2026-12-22: the site map
+- **Changed:** `sitemap.js`: 121 areas on three floors (basement, ground, roof), with every gate, hall, court, dome, minaret
+  and pavilion; what is not built is marked so. Clicks land on foot in each built part.
+- **Reviewed by:** the library's own check (no faults); looked at by day and night, desktop and phone.
+- **Left:** see README, known gaps.
+
+## 2026-12-22: the whole mosque, inside and out
+- **Changed:** the Saudi enlargements built: outer walls in ablaq-windowed bays, 13 open gates, the prayer deck with 27
+  sliding domes, two inner courts with 12 umbrellas; inside, some 2300 columns with striped arches, coffered ceilings, the
+  carved dome undersides, carpets and marble aisles. The old hall inside from its measured plan: columns, painted domes,
+  qibla wall, three mihrabs, minbar, the chamber's screen (from outside only), muezzins' platforms, Bab as-Salam passage and
+  the old gates. All walkable; the roof is a second floor.
+- **Reviewed by:** worker's own comparison with the photos; Codex: unavailable (usage limit).
+- **Left:** see README, known gaps; the site map.
+
+## 2026-12-22: the classic view rebuilt from measured photos
+- **Changed:** every exterior part of the opening view drawn again and split one thing per file: the Green Dome (its
+  measured pointed profile, seamed lead, paired windows, 56-arch frieze, white cube with wedges), the White Dome on its
+  octagon with ochre windows, the main minaret (recessed panel, small balcony, muqarnas, pierced parapets, chevrons,
+  green ring), the Bab as-Salam minaret (green band under the dark spire), the Saudi minarets, the portico with
+  archivolts, lattice, leaves, door and windows, the two-plane upper wall, the old hall's roof with its small domes, the
+  octagonal lamps with four lanterns, the pleated umbrellas, the lattice and plastic barriers, the paving in its panels;
+  golden uplighting by tier at night, lantern glow, softer marble reflections; the phone view moved so no lamp crosses a
+  dome. 60 more reference pictures, among them a measured plan of the old hall.
+- **Reviewed by:** Codex on the version before (`reviews/2026-12-22-codex-1.md`; its eight findings are worked in);
+  Codex: unavailable for a new review at the start of this pass (usage limit).
+- **Left:** the Saudi fronts and roof, interiors, a site map, inscriptions (none verified, so none drawn).
+
 ## 2026-12-22: first build
 - **Changed:** the scene built from nothing: 70 reference photos (none from Commons) and the OSM plan; the classic
   south-courtyard view; the Ottoman south front with its 25-bay portico, the Green Dome, the White Dome and the small
