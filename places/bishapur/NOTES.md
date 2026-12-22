@@ -105,7 +105,12 @@ Grades: A published, B from the plan or satellite picture, C from photos, D esti
 | Passage round the hall | ~2 m wide | 1.8-2.4 m | f266, f183, B |
 | NE arm's end wall today | ~7 m, falling to ~4 m at the E corner | 7.1 m, 4.0 m | f110, f029, C |
 | Wall behind the NE door today | nearly to the arch | up to ~5.2 m | f110, f029, C |
-| Other hall walls today | 2.7-4 m | 2.65-4.15 m | b014, b052, f219, C |
+| Hall walls today, NE and E flanks | niches cut at mid height, ~2.4-2.7 m | 2.4-2.5 m | b014, b043, b022, f232, C |
+| Hall walls today, N flank and NW arm's NE side | three niches whole on each, ~4 m | 4.2 m | b014, b043, f238, C |
+| SE arm's end wall today | two whole niches NE of the door under a peak of ~5 m; SW of it one whole, one broken | 5.2 m; 4.4 m; 3.2 m | f230, f219, f237, C |
+| Other hall walls today | 2.9-3.9 m | same | b052, f219, C |
+| Mosaic iwan's SW wall today | ~4.5 m, two doors with square heads ~2.5 m high, three pale strips up the wall | 4.75 m, 2.45-2.5 m | b105, C |
+| Bank on the great wall's NW side | grass up to the wall's top, ~7 m wide | 2.45 m high, 7.5 m wide | b105, C-D |
 | Mosaic court's shed | 20.5 × 7.5 m | 21.0 × 7.7 m | satellite z18, B; f190 |
 | Complete hall height | ~23 m | dome crown 23 m (inside) | Wikipedia, A |
 | Valerian's wall | blocks 0.7 × 0.45 m, ~32 m long, in a trench | same | b046, C; satellite, B |

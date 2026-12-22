@@ -104,12 +104,14 @@ export const NROOMS = () => {
 
 // ---- the mosaic iwan (f266, D): four piers in front of a passage along the great NW wall, doors in both sides
 export const IWAN = () => {
-  const d = (u) => ({ arch: arch(u, 2.5, 0.7), dark: 0.6 });
+  const d = (u) => ({ arch: arch(u, 2.5, 0.7), dark: 0.6 }), lintel = { arch: { ...arch('z', 2.45, 0.05, true), flat: true }, dark: 0.6 };   // b105: square heads, the wall standing over them
   return [
     W(31, -15.5, 69, -11.6), W(33, -11.7, 54, -10.5), V(32.2, -12.2, 34.6, -10.5, { sill: 0.45 }), V(45.3, -11.8, 46.4, -10.4, { sill: 0.45 }),
     W(30.7, -8.9, 33.3, -6.95), W(34.6, -8.9, 36.2, -6.95), W(37.45, -8.9, 39.1, -6.95), W(40.3, -8.9, 41.8, -6.95), W(43, -8.9, 44.8, -6.95), W(46, -8.9, 49.6, -6.6),
-    W(30.8, -7, 32.55, 7.2), V(30.8, -1.45, 32.55, 0, d('z')), V(30.8, 2.7, 32.55, 4.1, d('z')), W(30.4, 7.1, 34.7, 8.7),
-    W(47, -7.2, 48.95, 2.8), V(47, 0, 48.95, 2, d('z')), W(47, 2.8, 47.9, 7.3), W(46.9, 7.2, 49.2, 8.5), W(44.75, 8.3, 49.8, 8.95),
+    W(30.8, -7, 32.55, 7.2), V(30.8, -1.45, 32.55, 0, lintel), V(30.8, 2.7, 32.55, 4.1, lintel),
+    // the pale strips up the wall beside the doors (b105)
+    ...[[-2.15, -1.6], [1.1, 1.75], [4.3, 4.85]].map(([a, b]) => ({ ...W(32.55, a, 32.75, b), pale: true })), W(30.4, 7.1, 34.7, 8.7),
+    { ...W(47, -7.2, 48.95, 2.8), neat: true }, V(47, 0, 48.95, 2, d('z')), { ...W(47, 2.8, 47.9, 7.3), neat: true }, W(46.9, 7.2, 49.2, 8.5), W(44.75, 8.3, 49.8, 8.95),
     W(49.6, -7.9, 53.9, -7.2), W(53.8, -11.7, 56, -5.5),
     // complete only (nothing of it stands): arches from pier to pier, the passage behind them vaulted
     ...[[33.3, 34.6], [36.2, 37.45], [39.1, 40.3], [41.8, 43], [44.8, 46]].map(([a, b]) => V(a, -8.9, b, -6.95, { arch: arch('x', 3.5, (b - a) / 2), dark: 0.6 })),
@@ -152,18 +154,22 @@ const lerpAt = (pts, u) => { if (u <= pts[0][0]) return pts[0][1]; for (let i = 
 const rag = (x, z, k, amp) => n2(x, z, k) * amp * 2 + (fbm(x * 1.9 + k, z * 1.9, 2) - 0.5) * 0.8;
 // the NE arm's end wall (f110, f029: 7 m over the door, stepping down to the E corner; the rubble N of it 6 m)
 const NEND = [[-4.6, 5.3], [-3.2, 6.1], [-1.4, 6.5], [-0.4, 7.1], [0.9, 6.9], [1.7, 6.2], [3, 5.2], [4.6, 4.0]];
+// the SE arm's end wall: peaked over the two whole niches NE of the door, one whole and one broken SW of it (f230, f219)
+const SEND = [[-4.8, 3.6], [-3.9, 3.2], [-3.1, 3.7], [-2.2, 4.4], [-1.1, 4.2], [0.9, 4.3], [2.1, 4.9], [3.4, 5.2], [4.8, 4.5]];
 function hallToday(x, z) {
   // the distance back from the cross's faces: the facing walls stand low, the core behind them higher (b014, b052)
   const X = Math.abs(x), Z = Math.abs(z);
   const dFace = Math.max(0, Math.min(Math.max(X - SQ.x, Z - SQ.z), Math.max(X - ARM.x, Z - ARM.w), Math.max(X - ARM.wz, Z - ARM.z)));
   let h;
   if (x > ARM.x - 0.05 && Math.abs(z) < ARM.w + 0.6) h = lerpAt(NEND, z);
-  else if (x > 0 && z < 0) h = 2.95 + ss(0.3, 3.4, dFace) * 3.0 * ss(2, 9, x) * (0.75 + 0.5 * fbm(x * 0.2, z * 0.2, 2)) + (z < -ARM.z && x > 6 ? 0.8 : 0);   // N quadrant: the highest rubble
-  else if (x > 0) h = 2.65 + ss(0.4, 3, dFace) * 0.9 + ss(14, 18.4, x) * ss(9, 4.6, z) * 1.3;   // E quadrant
+  else if (x > 0 && z < 0) {   // N quadrant: whole niches on its NW flank and up the NW arm, only sills on the NE one, the highest rubble behind (b014, b043, f238)
+    const f = 2.45 + 1.75 * ss(-SQ.z + 1.6, -SQ.z - 0.2, z) * ss(SQ.x + 1.5, SQ.x - 0.6, x);
+    h = f + ss(0.3, 3.4, dFace) * (5.6 - f) * ss(2, 9, x) * (0.8 + 0.4 * fbm(x * 0.2, z * 0.2, 2)) + (z < -ARM.z && x > 6 ? 0.8 : 0) + ss(15.5, 18.4, x) * ss(-6.5, -4.6, z) * 2.2;
+  } else if (x > 0) h = 2.4 + 1.65 * ss(SQ.z - 0.8, SQ.z + 0.2, z) * ss(10.8, 5.6, x) + ss(0.4, 3, dFace) * 0.9 + ss(14, 18.4, x) * ss(9, 4.6, z) * 1.3;   // E quadrant: low, rising to the SE arm (b022, f232)
   else if (z < 0) h = 3.0 + ss(0.4, 3, dFace) * 1.0;                                           // W quadrant
-  else h = 2.8 + ss(0.4, 3, dFace) * 0.7;                                                      // S quadrant
-  if (z > ARM.z && Math.abs(x) < ARM.wz + 0.5) h = 4.15 - Math.abs(Math.abs(x) - 2) * 0.3;       // the SE end: two niches whole each side (f219, f230)
-  if (z < -ARM.z && Math.abs(x) < ARM.wz + 0.5) h = 4.0 - Math.abs(x) * 0.12;
+  else h = 2.9 + 1.0 * ss(-8.6, -5.2, x) + ss(0.4, 3, dFace) * 0.6;                                                      // S quadrant
+  if (z > ARM.z && Math.abs(x) < ARM.wz + 0.5) h = lerpAt(SEND, x);       // the SE end (f219, f230, f237)
+  if (z < -ARM.z && Math.abs(x) < ARM.wz + 0.5) h = 4.35 - Math.abs(x) * 0.08;
   if (x < -ARM.x && Math.abs(z) < ARM.w + 0.5) h = 3.3;
   // the low outer corner piers at the S and E (b061 leaves them out: hardly standing)
   if (z > 17 && Math.abs(x) > 16.9) h = 1.1;
@@ -173,7 +179,7 @@ const T = {
   hall: hallToday,
   ring: (x, z) => Math.max(0.3, (x < -21 ? 2.0 + ss(5, 20, z) * 0.5 : z > 20 ? 1.9 : x > 21 ? 2.7 + 3.9 * ss(-5, -2.5, z) * ss(9, 6, z) : z < -29 ? 0.7 : 2.3) + rag(x, z, 2, 0.55)),   // f183, b008
   nrooms: (x, z) => Math.max(0.5, (x > 28.8 && z > -21 ? 3.6 : z < -26 ? 3.9 : 3.5) + rag(x, z, 3, 0.95)),       // b105, b008
-  iwan: (x, z) => Math.max(0.4, (x < 33 && z > -7 ? 4.0 : z < -10.4 ? (x < 34 ? 3.6 : x < 56 ? 2.9 : 1.5) : x > 46 ? 2.5 : 2.6) + rag(x, z, 4, 0.6)),   // b105
+  iwan: (x, z) => Math.max(0.4, (x < 33 && z > -7 ? 4.75 - 1.1 * ss(4.8, 7.4, z) : z < -10.4 ? (x < 34 ? 3.6 : x < 56 ? 2.9 : 1.5) : x > 46 ? (z < 1 ? 3.3 : 2.6) : 2.6 + (Math.sin(x * 2.1) * 0.35)) + rag(x, z, 4, 0.6)),   // b105
   court: (x, z) => Math.max(0.4, (z > 17 && z < 21 ? 3.3 : z < -31 ? 2.2 : x < -44 ? 1.9 : 2.1) + rag(x, z, 5, 0.5)),            // f190, f183
   piers: (x, z) => Math.max(0.5, (z > 13 ? 3.3 : 2.2) + rag(x, z, 6, 0.3)),                                           // f190: the tall plastered piers under the shed
   wrooms: (x, z) => Math.max(0.25, (x < -51.9 && z > -4 ? 1.7 : 1.1) + rag(x, z, 7, 0.6)),
@@ -186,5 +192,5 @@ export const topOf = (part, era) => (era === 'complete' ? () => C[part] : T[part
 export const FLOORS = [
   [-SQ.x, -SQ.z, SQ.x, SQ.z, 'plaster'], [SQ.x, -ARM.w, MASS.x, ARM.w, 'plaster'], [-MASS.x, -ARM.w, -SQ.x, ARM.w, 'plaster'], [-ARM.wz, SQ.z, ARM.wz, MASS.z, 'plaster'], [-ARM.wz, -MASS.z, ARM.wz, -SQ.z, 'plaster'],
   [-22.9, -27, -MASS.x + 3.3, 24, 'earth'], [17.4, -23.6, 22.9, 24, 'earth'], [-17.6, -25.7, 17.4, -18.3, 'earth'], [-17.6, 18.5, 17.4, 26.2, 'earth'],
-  [-51.9, -31.1, -24.9, 17.9, 'court'], [-46.6, 17.9, -22.9, 25, 'earth'], [-62, -1.6, -53.5, 16.2, 'court'], [25.7, -11, 53.8, 8.9, 'court'], [18.95, -29.4, 33, -11, 'earth'], [-16.8, 26.2, -12, 47.2, 'earth'],
+  [-51.9, -31.1, -24.9, 17.9, 'court'], [-46.6, 17.9, -22.9, 25, 'earth'], [-62, -1.6, -53.5, 16.2, 'court'], [25.7, -11, 49.4, 8.3, 'grass'], [18.95, -29.4, 30.9, -20, 'earth'], [18.95, -20, 33, -11, 'earth'], [-16.8, 26.2, -12, 47.2, 'earth'],
 ];

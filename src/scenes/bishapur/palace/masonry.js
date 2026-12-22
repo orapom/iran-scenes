@@ -7,6 +7,7 @@ import { Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
 import { RUBBLE_TILE } from '../city-tex.js';
 import { fbm, groundY } from '../site.js';
 import { FLOORS, PF, toWorld } from './plan.js';
+import { skyAt, roomAt } from './shade.js';
 
 export function buffer() {
   const P = [], N = [], U = [], C = [];
@@ -70,7 +71,7 @@ export function lay(ops, top, o) {
       buf.quad([ax, lo0 + (hi0 - lo0) * a, az], [bx, lo1 + (hi1 - lo1) * a, bz], [bx, lo1 + (hi1 - lo1) * b, bz], [ax, lo0 + (hi0 - lo0) * b, az], n, c);
     }
   };
-  const rec = (n, c, u0, u1, lo0, lo1, hi0, hi1, kind) => { if (faces && Math.max(hi0 - lo0, hi1 - lo1) > 0.12) faces.push({ n, c, u0, u1, lo0, lo1, hi0, hi1, kind }); };
+  const rec = (n, c, u0, u1, lo0, lo1, hi0, hi1, kind, neat) => { if (faces && Math.max(hi0 - lo0, hi1 - lo1) > 0.12) faces.push({ n, c, u0, u1, lo0, lo1, hi0, hi1, kind, neat }); };
   // where a face's stones begin: at the floor, or lower where the ground outside falls away from the wall
   const foot = (n, a, b, lo) => { if (lo > 0 || o.complete || !faces) return Math.max(0, lo); const x = (a[0] + b[0]) / 2 + n[0] * 0.5, z = (a[1] + b[1]) / 2 + n[1] * 0.5; return FLOORS.some((f) => x > f[0] && x < f[2] && z > f[1] && z < f[3]) || groundY(...toWorld(x, z)) > PF - 0.15 ? 0 : base; };
   const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -89,8 +90,9 @@ export function lay(ops, top, o) {
         const back = q && q.niche && (q.arch.u === 'z' ? dx !== 0 : dz !== 0);
         // (the standing door's reveals keep their coat: f029, f003)
         const reveal = !o.complete && q && !q.niche && q.arch && q.arch.keep && (q.arch.u === 'z' ? dz !== 0 : dx !== 0);
-        face(back || reveal ? PL : B, a[0], a[1], b[0], b[1], lo, lo, Math.max(lo, a[2]), Math.max(lo, b[2]), [dx, 0, dz], dark(q), back ? 'back' : reveal ? 'coat' : q && q.niche ? 'jamb' : 'wall');
-        if (!reveal) rec([dx, dz], dx ? a[0] : a[1], dx ? a[1] : a[0], dx ? b[1] : b[0], foot([dx, dz], a, b, lo), foot([dx, dz], a, b, lo), Math.min(hs, a[2]), Math.min(hs, b[2]), back ? 'back' : q && q.niche ? 'jamb' : 'wall');
+        const jamb = !o.complete && q && q.niche && !back, coat = back || reveal || jamb || (p.pale && !o.complete);   // (the niches' sides are plastered too: f029, f003)
+        face(coat ? PL : B, a[0], a[1], b[0], b[1], lo, lo, Math.max(lo, a[2]), Math.max(lo, b[2]), [dx, 0, dz], dark(q), back ? 'back' : reveal ? 'coat' : p.pale && !o.complete ? 'pale' : q && q.niche ? 'jamb' : 'wall');
+        if (!coat || back) rec([dx, dz], dx ? a[0] : a[1], dx ? a[1] : a[0], dx ? b[1] : b[0], foot([dx, dz], a, b, lo), foot([dx, dz], a, b, lo), Math.min(hs, a[2]), Math.min(hs, b[2]), back ? 'back' : 'wall', p.neat);
       }
       continue;
     }
@@ -148,18 +150,20 @@ export function lay(ops, top, o) {
 export const coatEdge = (x, z) => 2.6 + (fbm(x * 1.3 + 4, z * 1.3, 2) - 0.5) * 2.6;
 export function ruinColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.5 + p[2] * 0.37, p[1] * 0.6 + p[2] * 0.21, 3), g = fbm(p[0] * 2.3 + 9, p[2] * 2.3 + p[1] * 1.7, 2);
-  let c = 0.86 + f * 0.3 + (g - 0.5) * 0.2; const foot = Math.max(0, 1 - p[1] / 0.7) * 0.16;
+  let c = 0.86 + f * 0.3 + (g - 0.5) * 0.2; if (Math.abs(n[1]) < 0.5) c *= skyAt(p[0], p[1], p[2], n[0], n[2]); const foot = Math.max(0, 1 - p[1] / 0.7) * 0.16;
   if (kind === 'top') { const e = Math.max(0, Math.min(1, (f - 0.42) * 4)); return [c * (0.86 - e * 0.2), c * (0.82 - e * 0.17), c * (0.75 - e * 0.22)]; }
   // old gypsum coat: pale, stained in runs from the head; where it has fallen off, the rubble's darker mortar (f029, f003, f190)
+  if (kind === 'pale') { const k = c * (0.74 + 0.3 * g); return [k, k * 0.955, k * 0.875]; }
+  if (kind === 'jamb') { const k = c * (0.6 + g * 0.3); return [k, k * 0.94, k * 0.87]; }
   if (kind === 'back' || kind === 'coat') {
-    const run = Math.max(0, Math.min(1, (fbm((p[0] + p[2]) * 4.1, p[1] * 0.9, 3) - 0.45) * 1.6 + 0.5)), ah = kind === 'back' ? 1 - 0.38 * Math.max(0, Math.min(1, (p[1] - 2.2) / 1.1)) : 1, k = (0.58 + run * 0.2) * (0.78 + g * 0.44) * (1 - foot * 0.9) * ah * (kind === 'back' ? 0.62 : 1), edge = kind === 'back' ? coatEdge(p[0], p[2]) : 9;
+    const run = Math.max(0, Math.min(1, (fbm((p[0] + p[2]) * 4.1, p[1] * 0.9, 3) - 0.45) * 1.6 + 0.5)), ah = kind === 'back' ? 1 - 0.38 * Math.max(0, Math.min(1, (p[1] - 2.2) / 1.1)) : 1, k = (0.58 + run * 0.2) * (0.78 + g * 0.44) * (1 - foot * 0.9) * ah * (kind === 'back' ? 0.8 : 1) * Math.min(1, c * 1.05), edge = kind === 'back' ? coatEdge(p[0], p[2]) : 9;
     const off = Math.max(0, Math.min(1, Math.max((p[1] - edge) * 3.5, kind === 'coat' ? (0.25 + (fbm((p[0] + p[2]) * 1.1, 2.2, 2) - 0.4) * 2.4 - p[1]) * 4 : -1) + 0.5)), m = k * (1 - 0.3 * off); return [m, m * (0.935 - 0.02 * off), m * (0.86 - 0.03 * off)];
   }
-  if (kind === 'soffit') c *= 0.5; if (kind === 'jamb') c *= 0.68;
+  if (kind === 'soffit') c *= 0.5;
   c *= 1 - foot; return [c, c * 0.955, c * 0.885];
 }
 export function wholeColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.31 + p[2] * 0.23, p[1] * 0.4 + p[2] * 0.17, 3), ao = 1 - Math.max(0, 1 - p[1] / 0.9) * 0.14;
-  const c = (0.93 + (f - 0.5) * 0.12) * dark * ao * (kind === 'back' ? 0.85 : 1);
-  return kind === 'top' ? [c * 0.9, c * 0.86, c * 0.78] : [c, c * 0.97, c * 0.915];
+  const c = (0.93 + (f - 0.5) * 0.12) * dark * ao * (kind === 'back' ? 0.85 : 1) * (dark < 1 && Math.abs(n[1]) < 0.5 ? 0.62 + 0.72 * roomAt(p[0], p[2], n[0], n[2]) : 1);
+  return kind === 'top' ? [c * 0.9, c * 0.86, c * 0.78] : dark < 1 ? [c * 1.16, c * 1.08, c * 0.95] : [c, c * 0.97, c * 0.915];
 }

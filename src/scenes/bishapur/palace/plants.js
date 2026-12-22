@@ -6,6 +6,7 @@ import { WIND } from '../landscape.js';
 import { fbm, groundY } from '../site.js';
 import { mulberry, FLOORS, TEMPLE, PF, toWorld } from './plan.js';
 import { scatter } from './scatter.js';
+import { bankRise } from './banks.js';
 
 export const meta = {
   id: 'bishapur/palace-plants', name: { fa: 'علف‌های کف و دیوارهای کاخ', en: 'Palace: grass on floors and wall tops' },
@@ -28,7 +29,7 @@ function tuft(r, blades, { low = false, leaf = false } = {}) {
 
 export function build(ctx = {}) {
   const G = new Group(); G.name = 'palace-plants'; if (ctx.era === 'complete') return G;
-  const r = mulberry(2917), mats = [], tall = [], weeds = [], green = [0.27, 0.4, 0.1], fresh = [0.36, 0.5, 0.13], dry = [0.56, 0.5, 0.3], turfG = [0.3, 0.38, 0.11];
+  const r = mulberry(2917), mats = [], tall = [], weeds = [], green = [0.27, 0.4, 0.1], fresh = [0.36, 0.5, 0.13], dry = [0.56, 0.5, 0.3], turfG = [0.32, 0.44, 0.1];
   const hall = (x, z) => Math.abs(x) < 11.3 && Math.abs(z) < 11.4 || Math.abs(x) < 18.2 && Math.abs(z) < 4.4 || Math.abs(z) < 19 && Math.abs(x) < 4.1;
   for (const f of ctx.faces || []) {
     const l = f.u1 - f.u0, s = f.n[0] + f.n[1], w = (o, u) => (f.n[0] ? [f.c + s * o, u] : [u, f.c + s * o]); if (f.kind === 'back') continue;
@@ -38,7 +39,7 @@ export function build(ctx = {}) {
       for (let k = Math.floor(l * n * 3.5 + r()); k > 0; k--) { const [x, z] = w(0.02 + Math.pow(r(), 2) * 0.35, f.u0 + r() * l); tall.push([x, -0.02, z, 0.7 + r() * 0.9, r() < 0.65 ? green : dry]); }
     }
     // weeds rooted in the joints (b017, f219: tens of them on the SE side, few on the sunny NE wall)
-    const hi = Math.min(f.hi0, f.hi1); if (f.kind !== 'jamb' && hi > 1) for (let k = Math.floor(l * hi * (f.c > 9 && f.n[1] ? 0.42 : 0.2) + r()); k > 0; k--) { const [x, z] = w(0.02, f.u0 + r() * l); weeds.push([x, Math.max(f.lo0, 0) + 0.2 + r() * (hi - Math.max(f.lo0, 0) - 0.3), z, 0.6 + r() * 1.2, r() < 0.8 ? fresh : green, f.n]); }
+    const hi = Math.min(f.hi0, f.hi1); if (f.kind !== 'jamb' && hi > 1) for (let k = Math.floor(l * hi * (f.c > 9 && f.n[1] ? 0.42 : 0.2) + r()); k > 0; k--) { const [x, z] = w(0.02, f.u0 + r() * l); weeds.push([x, Math.max(f.lo0, 0) + 0.2 + r() * (hi - Math.max(f.lo0, 0) - 0.3), z, 0.35 + Math.pow(r(), 2) * 0.8, r() < 0.7 ? [0.4, 0.5, 0.2] : [0.5, 0.5, 0.27], f.n]); }
   }
   for (const [x0, z0, x1, z1, h0, h1, h2, h3] of ctx.tops || []) {   // the tops, thick on the SE side
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, n = (x1 - x0) * (z1 - z0) * Math.max(0, fbm(cx * 0.35 + 5, cz * 0.35, 2) + (cz > 8 ? 0.1 : 0) - 0.47) * 2, y = (h0 + h1 + h2 + h3) / 4;
@@ -54,11 +55,13 @@ export function build(ctx = {}) {
   // the turf outside: blades over the mounds round the palace (turf.js colours the ground under them), none on the floors,
   // in the walls or in the temple's pit
   const field = [], built = [...FLOORS, [-26, -31, 32, 27], [28, -16, 70, 9], [-47, -34, -23, 25], [-64, -28, -46, 17.5], [-30, 26, -8, 49]];
-  for (let i = 0; i < 90000 && field.length < 22000; i++) {
+  for (let i = 0; i < 130000 && field.length < 34000; i++) {
     const x = -78 + r() * 160, z = -48 + r() * 108; if (built.some((b) => x > b[0] - 0.3 && x < b[2] + 0.3 && z > b[1] - 0.3 && z < b[3] + 0.3)) continue;
     if (Math.abs(x - TEMPLE.x) < 13 && Math.abs(z - TEMPLE.z) < 16) continue; const [wx, wz] = toWorld(x, z); if (wx < 448 || wx > 634 || wz < -228 || wz > -112) continue;
-    if (fbm(wx * 0.21, wz * 0.21, 3) < 0.4 + r() * 0.14) continue; field.push([x, groundY(wx, wz) - PF - 0.03, z, 0.55 + r() * 1.0, r() < 0.72 ? turfG : dry]);
+    if (fbm(wx * 0.21, wz * 0.21, 3) < 0.4 + r() * 0.14) continue; field.push([x, groundY(wx, wz) - PF - 0.03 + bankRise(x, z), z, 0.55 + r() * 1.0, r() < 0.72 ? turfG : dry]);
   }
+  // the iwan's floor is meadow now (b105)
+  for (let i = 0; i < 5200; i++) { const x = 25.9 + r() * 21, z = -6.7 + r() * 14.6; if (x > 30.2 && x < 33 || fbm(x * 0.22 + 3, z * 0.22, 3) < 0.4 + r() * 0.1) continue; (r() < 0.6 ? mats : tall).push([x, -0.02, z, 0.6 + r() * 0.8, r() < 0.8 ? turfG : dry]); }
   const mat = new MeshStandardMaterial({ roughness: 0.9, side: 2 });
   mat.onBeforeCompile = (sh) => { sh.uniforms.uWind = WIND; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; attribute float aT; varying float vT;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvT = aT; vec3 rW = (modelMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz; float sw = (sin(uWind * 2.1 + rW.x * .6 + rW.z * .4) * .6 + sin(uWind * 3.7 + rW.z) * .4) * .035 * aT; transformed.x += sw; transformed.z += sw * .5;`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vT;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.5 + 0.6 * vT;'); };
   mat.customProgramCacheKey = () => 'bsp-palace-grass';

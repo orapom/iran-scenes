@@ -4,6 +4,26 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the palace quarter, pass 3
+- **The hall's wall heights read again face by face** (b014, b043, b022, f219, f230, f237): whole arched niches on the N flank, up
+  the NW arm and both sides of the SE door (its wall peaked at ~5.2 m), only their sills on the low NE and E flanks.
+- **Shade** (`shade.js`): walls and stones are darkened by how little sky they see, so the great doorway, the passages and the niches
+  lie dark as in the photos. In the complete state the rooms shade towards their corners the same way.
+- **Stones** angular (4-7 corners, long slabs beside small ones), packed closer, each with a dark joint round it; mortar
+  darker; the niches' sides plastered, not clad in stones; a third, lighter level of detail beyond 32 m.
+- **Mosaic iwan** after b105: its SW wall ~4.7 m with two square lintelled doors between pale plaster strips, a coursed NE wall, a meadow floor.
+- **Ground**: `banks.js`, a grassed bank up to the great wall's top and four mounds, walkable; `turf.js` brighter, with hummocks, drier stretches
+  and bare paths, now over the plain to ~400 m round the palace; `scrub.js`, low bushes. All fade out when the eye is far, so the
+  opening view is unchanged. By moonlight turf and floors lose their green.
+- Hard-edged floor slabs on the grass at the NE and N corners cut back; the weeds in the joints smaller and paler.
+- Tested: every room, passage and stair walked in both states, all built map areas jumped to, console clean. The site map's flags are unchanged (nothing newly opened).
+- **Reviewed by:** own review against 30 photos (`reviews/2026-12-22-self-palace-3.md`). Codex: unavailable (usage limit).
+- **Assumed:** the mounds' exact places and sizes (read off one oblique photo), the scrub's species, the shape of the iwan's lintels.
+- **Still missing:** the stucco remains under the small shelter (no photo found); the N rooms' stepped, broken masses, the rubble heaps and
+  the sharp trodden paths of b105; the great door's rubble bank as loose and deep as in f110; people of 270 AD; the complete outer walls and dome plain for
+  want of evidence; the rest of Valerian's palace (unexcavated).
+- Frame time: still over budget, see README.
+
 ## 2026-12-22: the palace quarter, pass 2
 - **Walls laid anew** after f003, f029, f237, f219: rough flat-faced stones of 0.1-0.45 m set apart in gritty grey gypsum
   below; squared blocks in tight courses up the corners, round the great door and along the lower walls' tops; twelve hard-edged

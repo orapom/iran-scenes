@@ -65,7 +65,8 @@ function build(ctx) {
   const prevBR = scene.onBeforeRender;
   scene.onBeforeRender = (r, s, cam, rt) => { if (!rt) TIN.visible = cam.position.distanceTo(TPOS) < 90; prevBR.call(scene, r, s, cam, rt); };
   mark('temple');
-  const P = palace({ detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); scene.add(P); const TURF = turf(FG, groundT); scene.add(TURF); mark('palace');
+  const TURF = turf(FG, groundT, [L.meshes[0], L.meshes[L.meshes.length - 2]]); scene.add(TURF);
+  const P = palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); scene.add(P); mark('palace');
 
   // village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
   const lampG = new SphereGeometry(0.5, 6, 4), lampM = new MeshStandardMaterial({ color: 0x000000, emissive: new Color(1.0, 0.72, 0.42), emissiveIntensity: 0, fog: true });
@@ -135,7 +136,7 @@ function build(ctx) {
       hemi.color.copy(K.skyDay).lerp(K.skyNight, night); hemi.groundColor.copy(K.gDay).lerp(K.gNight, night);
       hemi.intensity = MathUtils.lerp(1.25, 0.8, night);
       back.intensity = 0; key.intensity = 0;
-      lampM.emissiveIntensity = night * 2.2; P.userData.applyColors(col, night);
+      TURF.userData.mat.userData.night.value = night; if (floorM.userData.night) floorM.userData.night.value = night; lampM.emissiveIntensity = night * 2.2; P.userData.applyColors(col, night);
       // the columns' shade side is lit by the bright ground round them (b010, b041: warm buff even out of the sun)
       // (the palace's paler ground throws back a greyer light; by night its stones keep their shapes)
       for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(1 - night).lerp(K.palNight, night);

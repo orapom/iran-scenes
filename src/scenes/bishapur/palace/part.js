@@ -12,7 +12,7 @@ export function walls(ctx, ops, key, name, o = {}) {
   lay(ops, topOf(key, ctx.era), { walls: w, plaster: p, complete, colour: complete ? wholeColour : ruinColour, faces: complete ? null : ctx.faces, tops: complete ? null : ctx.tops, ...o });
   G.add(w.mesh(ctx.walls || stand(), name + '-walls')); if (p.tris) G.add(p.mesh(ctx.plaster || stand(), name + '-plaster'));
   if (!complete && ctx.arches) for (const q of ops) {
-    if (q.s || !q.arch || !q.arch.keep) continue;
+    if (q.s || !q.arch || !q.arch.keep || q.arch.flat) continue;
     const X = q.arch.u === 'x', [x0, z0, x1, z1] = q.r, u = X ? (x0 + x1) / 2 : (z0 + z1) / 2, wd = X ? x1 - x0 : z1 - z0, T = topOf(key, ctx.era), crown = q.arch.sp + q.arch.rise + 0.3;
     for (const sg of [-1, 1]) {
       const c = X ? (sg > 0 ? z1 : z0) : (sg > 0 ? x1 : x0), y = X ? T(u, c) : T(c, u); if (y < crown) continue;

@@ -24,22 +24,24 @@ function facets(P, S, T, soft) {
   T.forEach((t, j) => { for (const i of t) { pos.push(...P[i]); const n = F[j].map((q, k) => q * (1 - soft) + N[i][k] * soft), l = Math.hypot(...n) || 1; nor.push(n[0] / l, n[1] / l, n[2] / l); col.push(S[i], S[i], S[i]); } });
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nor, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); return g;
 }
-function outline(r, squared) {
+function outline(r, squared, corners) {
   if (squared) return [[-0.5, -0.4], [-0.43, -0.5], [0.42, -0.5], [0.5, -0.41], [0.5, 0.41], [0.43, 0.5], [-0.42, 0.5], [-0.5, 0.42]].map(([x, y]) => [x + (r() - 0.5) * 0.05, y + (r() - 0.5) * 0.06]);
-  const n = 6 + Math.floor(r() * 3), o = []; let a = r() * 6.28; for (let i = 0; i < n; i++) { a += 6.283 / n * (0.72 + r() * 0.56); o.push(a); }
-  const k = 6.283 / (o[n - 1] - o[0] + 6.283 / n), pw = 3 + r() * 3;
-  return o.map((v) => { const t = o[0] + (v - o[0]) * k, c = Math.cos(t), s = Math.sin(t), q = 0.5 / Math.pow(Math.abs(c) ** pw + Math.abs(s) ** pw, 1 / pw) * (0.82 + r() * 0.24); return [c * q, s * q]; });
+  const n = corners, o = []; let a = n < 6 ? 0.785 - 6.283 / n + (r() - 0.5) * 0.35 : r() * 6.28; for (let i = 0; i < n; i++) { a += 6.283 / n * (0.78 + r() * 0.44); o.push(a); }
+  const k = 6.283 / (o[n - 1] - o[0] + 6.283 / n), pw = 2.6 + r() * 1.8;
+  return o.map((v) => { const t = o[0] + (v - o[0]) * k, c = Math.cos(t), s = Math.sin(t), q = 0.5 / Math.pow(Math.abs(c) ** pw + Math.abs(s) ** pw, 1 / pw) * (0.86 + r() * 0.3); return [c * q, s * q]; });
 }
 // a stone face on; far: only its outline and one broken face
-function faceStone(seed, squared, far) {
-  const r = mulberry(seed), O = outline(r, squared), n = O.length, tx = (r() - 0.5) * 0.7, ty = (r() - 0.5) * 0.7, z = (x, y, h) => h * (1 + x * tx + y * ty), P = [], S = [], T = [];
+function faceStone(seed, squared, lod, corners) {   // lod 0 near, 1 middle, 2 far
+  const r = mulberry(seed), far = lod > 0, O0 = outline(r, squared, corners), O = squared || far ? O0 : O0.flatMap((p, i) => { const q = O0[(i + 1) % O0.length], s = 0.07 + r() * 0.09, t = 0.93 - r() * 0.09, k = 1.01; return [[(p[0] + (q[0] - p[0]) * s) * k, (p[1] + (q[1] - p[1]) * s) * k], [(p[0] + (q[0] - p[0]) * t) * k, (p[1] + (q[1] - p[1]) * t) * k]]; }), n = O.length, tx = (r() - 0.5) * 0.7, ty = (r() - 0.5) * 0.7, z = (x, y, h) => h * (1 + x * tx + y * ty), P = [], S = [], T = [];
   const ring = (k, h, s, j) => { for (const [x, y] of O) { P.push([x * k, y * k, h < 0 ? h : z(x * k, y * k, h) + (r() - 0.5) * j]); S.push(s * (0.96 + r() * 0.08)); } };
-  if (far) { ring(1, 0, 0.6, 0); P.push([(r() - 0.5) * 0.3, (r() - 0.5) * 0.3, 0.95]); S.push(1.02); for (let i = 0; i < n; i++) T.push([i, (i + 1) % n, n]); return facets(P, S, T, 0.4); }
+  // the dark joint round the stone, lying on the mortar (f110, b017)
+  const skirt = () => { const b = P.length; ring(0.97, 0.06, 0.42, 0); ring(squared ? 1.035 : 1.06, 0.02, 0.56, 0); for (let i = 0; i < n; i++) { const j = (i + 1) % n; T.push([b + i, b + n + i, b + n + j], [b + i, b + n + j, b + j]); } };
+  if (far) { ring(1, 0, 0.6, 0); P.push([(r() - 0.5) * 0.3, (r() - 0.5) * 0.3, 0.95]); S.push(1.02); for (let i = 0; i < n; i++) T.push([i, (i + 1) % n, n]); if (lod < 2) skirt(); return facets(P, S, T, 0.4); }
   ring(1, -0.6, 0.5, 0); ring(squared ? 0.95 : 0.92, squared ? 0.6 : 0.55, 0.92, squared ? 0.15 : 0.4); ring(squared ? 0.7 : 0.6, 0.95, 1.02, squared ? 0.22 : 0.4);
   P.push([(r() - 0.5) * 0.25, (r() - 0.5) * 0.25, z(0, 0, squared ? 1.06 : 1.0)]); S.push(1.04);
   for (let a = 0; a < 2; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n; if ((i + a) % 2) T.push([p, q, q + n], [p, q + n, p + n]); else T.push([p, q, p + n], [q, q + n, p + n]); }
   for (let i = 0; i < n; i++) T.push([2 * n + i, 2 * n + (i + 1) % n, 3 * n]);
-  return facets(P, S, T, 0.35);
+  skirt(); return facets(P, S, T, 0.3);
 }
 // a loose piece: a lump cut by planes, longer than high
 function looseStone(seed, far) {
@@ -50,9 +52,9 @@ function looseStone(seed, far) {
 }
 // kinds: 0-5 rough, 6-8 squared, 9-11 loose
 export const ROUGH = 6, SQUARED = 3, LOOSE = 9;
-const make = (far) => [...[11, 12, 13, 14, 15, 16].map((s) => faceStone(s, false, far)), ...[21, 22, 23].map((s) => faceStone(s, true, far)), ...[31, 32, 33].map((s) => looseStone(s, far))];
-let NEAR = null, FAR = null;
-export const nearShapes = () => NEAR || (NEAR = make(false)), farShapes = () => FAR || (FAR = make(true));
+const make = (lod) => [...[[11, 5], [12, 6], [13, 4], [14, 7], [15, 5], [16, 6]].map(([s, n]) => faceStone(s, false, lod, n)), ...[21, 22, 23].map((s) => faceStone(s, true, lod)), ...[31, 32, 33].map((s) => looseStone(s, lod > 0))];
+let NEAR = null, MIDDLE = null, FAR = null;
+export const nearShapes = () => NEAR || (NEAR = make(0)), midShapes = () => MIDDLE || (MIDDLE = make(1)), farShapes = () => FAR || (FAR = make(2));
 
 export function build(ctx = {}) {   // alone: the twelve in a row
   const G = nearShapes(), M = new Matrix4(), root = new InstancedMesh(G[0], ctx.mat, 1); root.setMatrixAt(0, M.makeTranslation(-5.5, 0.5, 0));
