@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9c, the bronze boots
+- **Changed:** the boots modelled anew, same place and height. Trouser cloth in slanting folds on the statue's right leg, upright ones and a seam line on the left, cut off unevenly and hollow; a flat cuff line;
+  nearly straight leather shafts creased at the ankle; shoes with welt, thin sole, arch and heel, the toes rubbed golden; runs and pits of the casting in a normal map. The two legs meet at the cut, as in the photos.
+  They stand on a bare patch with the asphalt broken off round it. At night the lamps shade them by their slope; before they were a flat dark shape.
+- **How:** in code (`boots-form.js`, `boots-ground.js`), no file to load; under the old budget of 40,000 triangles.
+- **Reviewed by:** Codex: reviewed (`reviews/2026-12-22-codex.md`, before this pass; its finding 6 is taken up here). Own check beside boots-statue-018, 027, 002, 029 (by eye, cameras not solved), the opening view day and night, phone, console, the map's jump, walking up to them.
+- **Left:** the bolts, the letters cast on one shaft and the small cover in the ground; real bronze reflects the sky more than ours; the folds behind are partly a guess (only a video still shows the back).
+
 ## 2026-12-22: pass 9b, the Green Palace's khatam room
 - **Added:** the khatam room, 5.1 x 7.5 m, through the mirror hall's south-west front door, which now stands open: a dado of star fields in khatam, eight tall panels worked like carpets
   (two gold ones with a blue medallion, a narrow chain at each side of the corner, ochre with blue medallions, olive with a long lozenge, two on the mirror hall's wall), one more over the white fireplace

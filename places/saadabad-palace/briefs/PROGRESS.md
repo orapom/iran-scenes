@@ -271,3 +271,12 @@ PASS 9a DONE
 - Khatam room: finer chandelier figures and frieze groups; the carpet is darker and bolder than in 051; the panels' single flowers; the easel's frame and the picture by the desk; settle the 2 m between its side wall and the loggia's back wall (NOTES.md).
 - Cameras: .work/saadabad-palace/p9b/kh.py (results kh.json), go.sh, cam.py, pair.py; walking test w9b.mjs, opening and boots op9b.mjs; a worktree at .work/saadabad-palace/wt and the server on 8245 are needed.
 - Then: the two marble lions; the dining room (green-palace-192 shows it, and one more photo); the review's points 1, 5, 7.
+- 16:46 PUBLISHED 59582a8 (stair, curtains, boots, records). 16:49 the live page opened day and night: the khatam room loads, no errors. Own server (8245) stopped, own worktree removed. These last lines go out with the next publish.
+PASS 9b DONE
+
+# Pass 9c (boots)
+- 16:57 started. All eight photos looked at, own worktree on origin/main, files copied to p9c/before/. Way chosen: laid surfaces (cloth, shaft, shoe, sole) with creases placed by hand and normals from the exact surface, in code (boots-form.js); no Blender, no file to load
+- 17:00 first render beside 018, 027, 002, 029
+- 17:01-17:09 rounds 2 to 5: folds broader and shallower, toes golden, bronze greyer, ground calmer and more four-sided, slope shading at night, triangles from 47k to 38.5k. Opening, 018, 027, 002, 029, night, phone, map jump, walking up to the boots: right, console clean
+- 17:10 frame times at 2560x1600 beside live, two rounds: opening new 9.5/9.9, live 8.8/8.4; by the boots new 9.1/9.6, live 8.9/8.0 ms (always measured new first). Making them takes ~0.4 s once at load. Publishing.
+- Where to go on: tools .work p9c (op9c.mjs in .work/saadabad-palace, p9c/check.mjs, p9c/sheet.sh; frames n5-*); left: bolts, cast letters, the small cover in the ground, sky reflection in the bronze.

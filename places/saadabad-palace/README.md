@@ -50,7 +50,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | the four rooms round the hall | `rooms/great.js`, `recep.js`, `office.js`, `wait.js`, `pieces-rooms.js` | great waiting hall, small reception hall, office, small waiting hall: solved from the museum's panoramas (NOTES.md), each drawn only while the eye can see into it |
 | what the rooms share | `rooms/room-shell.js`, `surfaces.js`, `props/{curtains,carpets,pictures,armchairs,commodes,lustres,dining-set,hearth}.js` | walls, dados, doors, cornices; silk, chintz, parquet, gilt plaster; furniture. Carpets, pictures and tapestries are drawn anew in code |
 | furniture and lamps | `rooms/furnish.js`, `pieces.js`, `rooms/props/*` | chandeliers, sconces, mirrors, seats, tables, piano, cabinets, bronzes, carpet, each a file |
-| bronze boots | `boots-statue.js` | a solid field meshed at build |
+| bronze boots | `boots-statue.js`, `boots-form.js`, `boots-ground.js` | surfaces laid round each leg, creases placed by hand; the patch of broken ground |
 | trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `pine.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `night-lamps.js` (where the lamps stand and their light), `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
 | Green Palace, inside | `green-palace/interior.js`, `green-palace/rooms/*` (`entrance-hall.js`, `stair.js`, `hall-columns.js`, `mirror-hall.js`, `mirror-drapery.js`, `mirror-furniture.js`, `lights.js`, `materials.js`) | fetched near the door; entrance hall and stair, mirror hall, reception room (`reception.js`, `reception-drapery.js`), khatam room (`khatam-*.js`) |
 | site map | `sitemap.js` | OpenStreetMap and the solved plan, four floors |
@@ -87,7 +87,7 @@ damage are kept because they show how walls and ceilings are made.
 - Its west side is known from one slanting photo: two windows a floor at each end are set, the recess between is plain.
   The walled court west of it is known only from above and is not built.
 - No measured drawing of any palace was found; sizes come from solved photos (about ±2 % between photos, scale from OpenStreetMap).
-- The iron scrolls, the boots' folds and the lamps' feet follow the photos' main forms only. The archer's island is empty.
+- The iron scrolls and the lamps' feet follow the photos' main forms only. The archer's island is empty.
 - The trees are right in kind and density, not tree by tree; the ground under them, away from the White Palace, is
   probably 3-10 m too high.
 - Very few photos of the Ahmad Shahi palace, the Leila palace, the library, the octagonal palace, the Negarestan palace.

@@ -194,6 +194,10 @@ Solved in pass 5 (`rooms/plan.js`: `UP`, `FAM`, `CER`, `DOORS_UP`), heights from
 |---|---|---|---|
 | Boots: place | on the asphalt before the south cheek wall: building frame (29.3, 11.0), site (24, 20) ± 2 m | C | from the man beside them (100 px at 1,241 px focal length) in white-palace-167, along its solved ray |
 | Boots: height | ~2.65 m (cut above the knee) | C | boots-statue-002: 1.51 × the visitor beside them; white-palace-167 |
+| Boots: proportions | cuff at 0.56 of the height (~1.47 m), ankle creases at ~0.45-0.6 m, shaft ~0.48 m wide at the cuff and ~0.36 m at the ankle, each trouser leg ~0.73-0.8 m wide at the cut, the two touching there; shoe ~1.03 m long, ~0.4 m wide; toes about 42° apart, the statue's right foot turned further out | C | read off boots-statue-027 (frontal), 002 (side), 018 |
+| Boots: folds | right leg: slanting folds from the crotch down to the outer side; left leg: nearly smooth, one upright seam line in front, shallow upright folds, short creases over the cuff; behind both knees cross creases | A (seen) for the front; C behind | 018, 027, 002; 029 for the back |
+| Boots: ground | a bare, stained patch, roughly four-sided, the asphalt broken off round it a few centimetres high, tufts at the edge; ~2.1 x 2.2 m | C | 018, 027, 029; size against the shoes |
+| Boots: night | no night photo; lit softly by the front's lamps, an assumption | D | - |
 | Archer: place | (47.5, 11.6): OSM's statue node; on the palace's axis, in a flower bed across the road | B | OSM node 3785041587; arash-statue-006, 024 |
 
 ### Views

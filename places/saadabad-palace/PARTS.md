@@ -70,7 +70,7 @@ Every room: walls, ceiling, floor, openings, chimneypiece, lights, furniture, ca
 
 | Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
 |---|---|---|---|---|---|---|
-| `boots-statue.js` | چکمه‌های برنزی / bronze boots | ~2.5 m | 10 | none | Blender: sculpted folds, baked normals | built in code (solid field, meshed); finer folds and the foot plates are left |
+| `boots-statue.js`, `boots-form.js`, `boots-ground.js` | چکمه‌های برنزی / bronze boots | ~2.5 m | 10 | none | code: laid surfaces, creases placed by hand, exact normals, a drawn normal map | cloth folds, cuffs, shafts, shoes with sole and heel, patch of broken ground (pass 9c); the bolts, the cast letters on one shaft and the small cover in the ground are left |
 | `grounds/arash-statue.js` | آرش کمانگیر / bronze archer on a rock | – | 22 | none | Blender: figure and rock | – |
 | `grounds/great-pool.js` | استخر بزرگ / great pool | ~40 × 26 m | 11 | OSM | code: shared water | – |
 
