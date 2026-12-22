@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: fifth pass, part 2: an even kiswa, a brighter night, the hotel's clock
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex-3.md`: realism 6, accuracy 7) and the orchestrator.
+- **Fixed (point 7):** no more grid on the black cloth: the woven figure and the seams fade as they get too small to see, the folds
+  between seams are flatter, and long soft pulls run down the silk; close by, the woven words are as before.
+- **Fixed (point 4, in part):** at night the expansion's marble and the galleries behind it are whiter and brighter (arcades-06).
+- **Fixed (point 8, in part):** the white hotels' middle block has its curved crown and clock (fronts-01; `city/hotel-crown.js`).
+- **Checked:** set view, door face, galleries, hotel, day and night, desktop and phone; no page errors.
+- **Left:** points 1 and 2 (more varied figures, denser rings near the Kaaba), 5 (minaret stone and balconies), 6 (roof edge);
+  point 3 (another viewpoint) is the owner's choice.
+
 ## 2026-12-22: fifth pass, part 1: the lower balcony on foot
 - **Added:** the mataf expansion's lower balcony (6.5 m) is a floor of its own in explore mode and on the site map: a marble walk
   all round behind the glass rail, a second rail toward the halls, and from it the halls' real vaults; the people on it are drawn

@@ -9,6 +9,7 @@ import { hookNight } from '../gates/materials.js';
 import { CityKit, orient, offset } from './kit.js';
 import { cityMaterial } from './material.js';
 import { tower } from './towers.js';
+import { crown } from './hotel-crown.js';
 
 export const meta = {
   id: 'masjid-al-haram/near-hotels', name: { fa: 'هتل‌های کنار میدان‌ها', en: 'The hotels round the plazas' }, kind: 'building', place: 'masjid-al-haram', made: 'code',
@@ -56,7 +57,7 @@ export function build(ctx) {
     // white marble: an arcaded podium of two tall storeys, the shaft, a top storey of small arches under a pierced parapet
     const q = orient(p); k.seed(seed).set('arches', 'flood', 0.8).walls(offset(q, 1.2), 0, 10, '#f1ece4', 4.2); k.set('marble', 'flood', 0.3).walls(offset(q, 1.2), 10, 23.4, '#f6e6d6', 3.8); k.set('plain', 'flood', 0).band(offset(q, 1.2), [[0, 9.7], [0.7, 10], [0.7, 10.8], [0, 11.2]], '#e9e3d8').band(offset(q, 1.2), [[0, 23], [0.8, 23.6], [0.8, 24.4], [-1.2, 24.8]], '#e9e3d8');
     k.set('marble', 'flood', 0.2 + seed * 0.3).walls(q, 23, y1 - 9, '#ffffff', 3.8); k.set('lunettes', 'flood', 0.45).walls(q, y1 - 9, y1 + 1.2, '#ffffff', 3.8); k.set('plain', 'flood', 0).band(q, [[0, y1 - 9.3], [0.35, y1 - 9.1], [0.35, y1 - 8.8], [0, y1 - 8.6]], '#e6e0d4').band(q, [[0, y1 + 0.9], [0.25, y1 + 1], [0.25, y1 + 1.4], [-0.5, y1 + 1.4], [-0.5, y1]], '#e2dcd0').roof(q, y1 + 0.1, '#cbc5b9');
-    dress(k, q, 23.4, y1, seed);
+    dress(k, q, 23.4, y1, seed); if (id === 539477577) crown(k, y1);
     const c = q.reduce((a, r) => [a[0] + r[0] / q.length, a[1] + r[1] / q.length], [0, 0]); k.set('plain', 'dark', 0).block(c[0], c[1], 9, 7, y1, 6, '#ddd6c9', 0.5); k.block(c[0] + 6, c[1] - 5, 4, 3, y1, 3, '#b9b3a7', 0.5);
   }
   const m = new Mesh(k.geometry('fronts'), cityMaterial(ctx)); m.castShadow = true; m.name = 'near-hotels:fronts'; g.add(m); return hookNight(g, ctx);

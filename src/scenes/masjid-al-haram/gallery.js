@@ -30,7 +30,7 @@ const FRAG = `varying vec3 vP; varying vec3 vN; varying float vS; varying vec3 v
   vec4 toneAt(float x, float st){ float u = x / uBay - 0.5, k = floor(u); return mix(bayTone(k + st * 57.0), bayTone(k + 1.0 + st * 57.0), smoothstep(0.3, 0.7, u - k)); }
   vec3 lightAt(float x, float d, float st){
     vec4 t = toneAt(x, st); vec3 day = vec3(1.0, 0.97, 0.92) * (0.8 * exp(-d / (st > 1.5 ? 6.5 : 4.2)) * (st > 1.5 ? 1.0 : 0.72) + 0.03) + vec3(1.0, 0.84, 0.62) * 0.075;
-    return mix(day, t.rgb * t.a * (0.66 + 0.3 * exp(-d / 5.0)) * mix(1.0, 0.6, clamp(d / 34.0, 0.0, 1.0)), uLamp); }
+    return mix(day, t.rgb * t.a * (0.88 + 0.34 * exp(-d / 5.0)) * mix(1.0, 0.6, clamp(d / 34.0, 0.0, 1.0)), uLamp); }
   void main(){
     float y0 = vP.y, f, c, st;
     if (y0 > ${F1}) { f = ${F1}; c = 22.4; st = 2.0; } else if (y0 > ${F0} - 0.2) { f = ${F0}; c = 12.3; st = 1.0; } else { f = 0.0; c = 5.8; st = 0.0; }

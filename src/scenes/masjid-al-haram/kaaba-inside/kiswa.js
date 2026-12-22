@@ -36,7 +36,7 @@ function fold(face) {
   return (x, y) => {
     const e = Math.min(1, Math.min(x + hw + OUT, hw + OUT - x) / 0.5), up = Math.min(1, Math.max(0, (13 - y) / 3));
     const seam = Math.abs(((x + 50) / WEAVE_M) % 1 - 0.5) * 2;
-    return OUT + e * up * ((1 - seam * seam) * 0.011 + Math.sin(x * 2.3 + y * 0.21) * 0.008 + Math.sin(x * 6.1 - y * 0.35) * 0.003 * Math.max(0, 1 - y / 6)) + e * Math.max(0, 1.1 - y) * 0.05;
+    return OUT + e * up * ((1 - seam * seam) * 0.004 + Math.sin(x * 2.3 + y * 0.21) * 0.008 + Math.sin(x * 6.1 - y * 0.35) * 0.003 * Math.max(0, 1 - y / 6)) + e * Math.max(0, 1.1 - y) * 0.05;
   };
 }
 
@@ -48,12 +48,14 @@ export function clothMaterial(M, w) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM = uv;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vM; uniform sampler2D tW; uniform float uLamp;')
       .replace('#include <map_fragment>', `vec3 kW = texture2D(tW, vM / vec2(${REPEAT[0]}, ${REPEAT[1]})).rgb; float kS = abs(fract(vM.x / ${WEAVE_M}) - 0.5) * ${WEAVE_M};
-        float kSeam = 1.0 - smoothstep(0.476, 0.488, kS) * 0.5;
-        diffuseColor.rgb = mix(vec3(0.0240, 0.0238, 0.0262), vec3(0.0540, 0.0536, 0.0580), kW.r) * (0.75 + 0.5 * kW.g) * kSeam;`)
+        // from across the court the cloth is one even black (kiswa-04, f07-162692): figure and seams fade as they get too small to see
+        float kPx = fwidth(vM.x) + fwidth(vM.y), kNear = 1.0 - smoothstep(0.012, 0.045, kPx); kW = mix(vec3(0.3, 0.5, 0.0), kW, kNear);
+        float kSeam = 1.0 - smoothstep(0.476, 0.488, kS) * 0.3 * kNear, kPull = 1.0 + 0.07 * sin(vM.x * 1.7 + 0.6 * sin(vM.x * 0.9 + vM.y * 0.13)) + 0.04 * sin(vM.x * 4.3 - vM.y * 0.11);
+        diffuseColor.rgb = mix(vec3(0.0240, 0.0238, 0.0262), vec3(0.0540, 0.0536, 0.0580), kW.r) * (0.75 + 0.5 * kW.g) * kSeam * kPull;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.97, 0.74, kW.r);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += uLamp * diffuseColor.rgb * 0.12;');
   };
-  m.customProgramCacheKey = () => 'mah-kiswa3'; return m;
+  m.customProgramCacheKey = () => 'mah-kiswa4'; return m;
 }
 const SMALL = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;   // phones: lighter sheets
 
