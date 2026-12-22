@@ -38,7 +38,18 @@ export function qadrSheet(k = 1) {
   for (const y of [0.36, 0.83]) line(g, r, 4, W - 4, h * y, h * 0.4, ink, 1.0, 22); g.fillStyle = ink; for (const y of [0, 0.48, 0.975]) g.fillRect(0, h * y, W, h * 0.022); return tex(c, true);
 }
 // the greeting that stands in red letters on the roof, cut out: «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم»
-export function greeting(k = 1, halo = false) { const [c, g] = canvas(Math.round((halo ? 1024 : 2048) * k), Math.round((halo ? 128 : 256) * k)); const r = TEXTS.salam[0]; if (halo) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${Math.round(7 * k)}px)`; line(g, r, 24, c.width - 24, c.height * 0.66, (c.width - 48) / r.w * 1000, '#fff', 1.15, 130); return tex(c, false); } line(g, r, 6, c.width - 6, c.height * 0.66, c.width / r.w * 1000, '#fff', 1.15, 16); return tex(c, false); }
+// each word in the place it has on photo c2015-minaret (units of that photo's own pixels, x from 40, y from 940), the font's letters
+// except for the two long drawn strokes, «سـ» in «سیّد» and «حسـ» in «حسین», which are drawn here after the photo
+const WORDS = [[0, 1487, 1626, 0.09], [1, 1290, 1480, 0.1], [2, 1247, 1296, 0.115], [3, 1003, 1066, 0.115], [4, 748, 1000, 0.105], [5, 492, 602, 0.115], [6, 377, 482, 0.105], [7, 241, 366, 0.105], [8, 52, 230, 0.105]], BASE = 1094;
+export const GREET = { w: 1600, h: 270 };
+const SWEEPS = [[[1270, 988], [1262, 1012], [1236, 1050], [1186, 1074], [1130, 1084], [1064, 1086], [1062, 1073], [1120, 1066], [1170, 1052], [1212, 1028], [1240, 1004]],
+  [[762, 966], [782, 972], [808, 962], [806, 976], [786, 992], [758, 1022], [716, 1050], [660, 1064], [598, 1064], [600, 1050], [650, 1046], [692, 1032], [728, 1006], [752, 986], [776, 978], [764, 976]]];
+export function greeting(k = 1, halo = false) {
+  const W = Math.round((halo ? 1024 : 2048) * k), z = W / GREET.w, [c, g] = canvas(W, Math.round(GREET.h * z)), bold = halo ? 90 : 12; if (halo) { g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.filter = `blur(${Math.round(7 * k)}px)`; }
+  for (const [i, a, b, em] of WORDS) line(g, TEXTS.salamw[i], (a - 40) * z, (b - 40) * z, (BASE - 940) * z, em * 1000 * z, '#fff', 1, bold);
+  g.fillStyle = g.strokeStyle = '#fff'; g.lineJoin = 'round'; g.lineWidth = halo ? 8 * z : 1.5 * z; for (const L of SWEEPS) { const q = L.map(([x, y]) => [(x - 40) * z, (y - 940) * z]), n = q.length; g.beginPath(); g.moveTo((q[n - 1][0] + q[0][0]) / 2, (q[n - 1][1] + q[0][1]) / 2); q.forEach((v, i) => { const u = q[(i + 1) % n]; g.quadraticCurveTo(v[0], v[1], (v[0] + u[0]) / 2, (v[1] + u[1]) / 2); }); g.fill(); g.stroke(); }
+  return tex(c, false);
+}
 
 // one repeat of the minaret shaft (photo c2015-minaret): a yellow lobed lozenge, a navy one half a step off, on turquoise
 export const SHAFT = { w: 0.575, h: 0.545 };

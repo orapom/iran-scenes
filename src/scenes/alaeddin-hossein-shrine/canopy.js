@@ -1,8 +1,10 @@
-// The canopy over the way in between the two cabins (photos bl07, nd22, nd15): a low gable of dark sheet on a frame of
+// The canopy over the way in between the two cabins (photos bl07, nd22, nd15): a low gable of dark sheet, a lettered board across it (bl02, bl08), on a frame of
 // square tube, its ridge running with the visitor's way, lamps under it, and the rails that part the queue below.
 import { BoxGeometry, SphereGeometry } from 'three';
-import { Bag, box, quads } from './kit.js';
+import { Bag, box, face, quads } from './kit.js';
 import { shared } from './context.js';
+import { canvas, line, tex } from './sheets.js';
+import { TEXTS } from './letters/paths.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/canopy', name: { fa: 'سایبان ورودی', en: 'The entrance canopy' },
@@ -11,6 +13,15 @@ export const meta = {
   sources: ['places/alaeddin-hossein-shrine/NOTES.md#court', 'reference photos bl07, nd22, nd15 (SOURCES.md)'],
   budget: { tris: 3000 },
 };
+// the board across the gable (bl02, bl08): its foot level, its top along the roof; white letters on deep blue, 17:80, a round mark and a
+// leaf at each end, a small plate under the ridge whose words are too small to read (left plain)
+export const BOARD = { y0: 2.72, y1: 3.86, w: 8.4 };
+export function fasciaSheet(k = 1) {
+  const W = Math.round(2048 * k), H = Math.round(W * (BOARD.y1 - BOARD.y0) / BOARD.w), z = W / BOARD.w, [c, g] = canvas(W, H); g.fillStyle = '#1d4656'; g.fillRect(0, 0, W, H); const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, 'rgba(8,24,34,0.5)'); q.addColorStop(1, 'rgba(60,130,150,0.18)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
+  const y = H - 0.13 * z; line(g, TEXTS.canopy[0], 0.95 * z, W - 0.95 * z, y, 0.27 * z, '#f0f2ee', 1.12, 14); g.strokeStyle = g.fillStyle = '#dfe6e2'; g.lineWidth = 0.012 * z; g.strokeRect(-9, H - 0.035 * z, W + 18, 99);
+  for (const s of [-1, 1]) { const x = W / 2 + s * (W / 2 - 0.42 * z), m = H - 0.2 * z; for (const r of [0.115, 0.085, 0.05]) { g.beginPath(); g.arc(x, m, r * z, 0, 7); g.stroke(); } for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; g.beginPath(); g.moveTo(x + Math.cos(a) * 0.05 * z, m + Math.sin(a) * 0.05 * z); g.lineTo(x + Math.cos(a) * 0.115 * z, m + Math.sin(a) * 0.115 * z); g.stroke(); } g.beginPath(); g.moveTo(x - s * 0.2 * z, m); g.quadraticCurveTo(x - s * 0.32 * z, m - 0.1 * z, x - s * 0.44 * z, m); g.quadraticCurveTo(x - s * 0.32 * z, m + 0.1 * z, x - s * 0.2 * z, m); g.stroke(); }
+  g.fillStyle = '#d8dcd6'; g.fillRect(W / 2 - 0.27 * z, H - 0.86 * z, 0.54 * z, 0.22 * z); return tex(c, false);
+}
 export const CANOPY = { x0: -12.6, x1: -4.2, z0: 33, z1: 37.6, eave: 3.02, ridge: 3.72 };
 export function canopy(B, M) {
   const Q = CANOPY, m = (Q.x0 + Q.x1) / 2, hw = m - Q.x0, sl = (Q.ridge - Q.eave) / hw, an = Math.atan(sl), y = (x) => Q.ridge - Math.abs(x - m) * sl, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], T = 0.09;
@@ -18,6 +29,7 @@ export function canopy(B, M) {
     B.add(M.tin, quads([[[a, y(a) + T, Q.z1], [b, y(b) + T, Q.z1], [b, y(b) + T, Q.z0], [a, y(a) + T, Q.z0], [s * sl, 1, 0], uv]])); B.add(M.under, quads([[[a, y(a), Q.z1], [b, y(b), Q.z1], [b, y(b), Q.z0], [a, y(a), Q.z0], [-s * sl, -1, 0], uv]]));
     for (const [z, n] of [[Q.z1, 1], [Q.z0, -1]]) B.add(M.soffit, quads([[[a, y(a) - 0.03, z], [b, y(b) - 0.03, z], [b, y(b) + T + 0.02, z], [a, y(a) + T + 0.02, z], [0, 0, n], uv]]));
     const x = s < 0 ? a : b; B.add(M.soffit, box(x - 0.02, x + 0.02, Q.eave - 0.05, Q.eave + T + 0.02, Q.z0, Q.z1)); }
+  { const z = Q.z1 + 0.03, u = { u0: Q.x0, su: BOARD.w, v0: BOARD.y0, sv: BOARD.y1 - BOARD.y0 }, L = [[Q.x0, BOARD.y0], [Q.x1, BOARD.y0], [Q.x1, y(Q.x1) + T], [m, Q.ridge + T], [Q.x0, y(Q.x0) + T]]; B.add(M.fascia, face(L, [], u).translate(0, 0, z)); B.add(M.soffit, face(L).rotateY(Math.PI).translate(2 * m, 0, z - 0.02)); B.add(M.led, box(Q.x0 + 0.1, Q.x1 - 0.1, BOARD.y0 - 0.05, BOARD.y0 - 0.02, z - 0.06, z - 0.02)); for (const [a, b, s] of [[Q.x0, m, 1], [m, Q.x1, -1]]) B.add(M.cabin, new BoxGeometry((b - a) / Math.cos(an), 0.035, 0.05).rotateZ(s * an).translate((a + b) / 2, (Q.eave + Q.ridge) / 2 + T + 0.02, z)); }
   const tube = (x0, x1, y0, y1, z0, z1) => B.add(M.iron, box(x0, x1, y0, y1, z0, z1)), P = [Q.x0 + 1.05, m - 1.95, m + 1.95, Q.x1 - 0.85];
   // three trusses: tie beam, two rafters, king post and struts, on posts with foot plates
   for (const z of [Q.z0 + 0.35, (Q.z0 + Q.z1) / 2, Q.z1 - 0.3]) { tube(Q.x0 + 0.1, Q.x1 - 0.1, Q.eave - 0.1, Q.eave - 0.02, z - 0.03, z + 0.03); tube(m - 0.03, m + 0.03, Q.eave - 0.02, Q.ridge - 0.02, z - 0.03, z + 0.03); for (const s of [-1, 1]) { const l = hw / Math.cos(an); B.add(M.iron, new BoxGeometry(l, 0.06, 0.06).rotateZ(-s * an).translate(m + s * hw / 2, (Q.eave + Q.ridge) / 2 - 0.04, z)); B.add(M.iron, new BoxGeometry(1.35, 0.035, 0.035).rotateZ(s * 0.31).translate(m + s * 0.68, Q.eave + 0.2, z)); }

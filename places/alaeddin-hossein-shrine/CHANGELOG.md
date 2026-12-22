@@ -2,6 +2,23 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 5, first step: speed, tone, night, the square and its street gate
+- **Reviewed by:** a review by Claude (`reviews/2026-12-23-before-pass5-claude.md`) and the builder beside the photos named here. **Codex: unavailable.**
+- **Speed:** light that adds nothing (lamps dark by day or too far, the sun in shadow) is left out of the shader's sum (`light-skip.js`); what no eye in a room, the court or the square can see is not drawn
+  (`cull.js`, `unseen.js`, made by `make-unseen.mjs` with the chip's occlusion queries; checked at some 400 random eyes against the full picture). Old and new in turn: see README.
+- **2 Minarets:** the muqarnas built again as free-standing cells, hanging tongues and 24 niches, twelve times round (c2015-minaret).
+- **3 Night front** dim and grey-blue, the lower arches white (c2018, nd15); the glazes of front, sides and minarets greyer and darker by day too (c2017-1, nd22, bl18).
+- **4 Clock tower** glows green behind its screens, its dials lit (bl01).
+- **5 Paving:** pecked near face, stains, walked paths, paler bands (nd22, bl08). Dry, as in bl08, not wet as in bl07.
+- **6 Greeting:** each word in its place on c2015-minaret, the long strokes of «سیّد» and «حسین» drawn after it.
+- **7 Canopy:** its board with 17:80 (bl02, bl08). **8 Planting:** the orange tree 5.3 m tall, shrubs round the palms, the bare-trunked pine by the mast, four tubs of thuja.
+- **9, 10 The square:** motorcycles, crowd barriers, flags, cameras, cables, a leaning notice post; a ring of men, people sitting (`square.js`, `motorcycle.js`, `barriers.js`, `flags.js`).
+- **New: the street side** (`gate.js`): two stone portals with spiral columns and their green words of light, the fountain with two hands, the white railing, street setts (bl10, bl01).
+- **Fountain of nd17: not built.** The banner on nd17 dates it to 20 Dey 1386 (10 January 2008); bl07, nd22 and the satellite picture show bare paving there: it is gone.
+- **Not followed, 1 (sun behind the shrine):** the drawn sun is eased into every scene's frame by the shared sky, by the project's rule; the light on the front already comes from the south-west side.
+- **Site map:** street side, both portals, the fountain. **Checked:** day, night, phone; flood fill 26 of 26 places on three floors; console clean.
+- **Left in this pass:** the side iwans' and galleries' own tiles, the tomb's panels one by one, the halls' south faces with sura 76, praying groups.
+
 ## 2026-12-23: pass 4, last step: the orchestrator's points on the inside
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass4-inside-orchestrator.md`), all six points done, and the builder beside int2015-1, int2015-2, bl17, ap-observatory, ap-museum.
 - **Mirror work:** glints many and mostly faint, a few bright, lying on the pale slivers of the pattern; darker glass between them. The green fades over the cornice instead of ending in a line.

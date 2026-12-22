@@ -10,10 +10,15 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.varLib.instancer import instantiateVariableFont
 
+FONTS = {}
+def opened(ttf, wght):   # each font once (and its bold instance)
+    if (ttf, wght) not in FONTS:
+        f = TTFont(ttf); path = ttf
+        if wght and 'fvar' in f: f = instantiateVariableFont(f, {'wght': wght}); path = '_instance.ttf'; f.save(path)
+        FONTS[ttf, wght] = f, hb.Font(hb.Face(open(path, 'rb').read()))
+    return FONTS[ttf, wght]
 def shaped(ttf, text, wght=None):
-    f = TTFont(ttf)
-    if wght and 'fvar' in f: f = instantiateVariableFont(f, {'wght': wght}); f.save('_instance.ttf'); ttf = '_instance.ttf'
-    face = hb.Face(open(ttf, 'rb').read()); font = hb.Font(face); b = hb.Buffer(); b.add_str(text); b.guess_segment_properties(); hb.shape(font, b)
+    f, font = opened(ttf, wght); b = hb.Buffer(); b.add_str(text); b.guess_segment_properties(); hb.shape(font, b)
     gs = f.getGlyphSet(); names = f.getGlyphOrder(); k = 1000 / f['head'].unitsPerEm; x = 0; run = []
     for i, p in zip(b.glyph_infos, b.glyph_positions):
         n = names[i.codepoint]; key = ('n' if wght else 'a') + str(i.codepoint)
@@ -34,6 +39,10 @@ nur = 'قال الله تبارك وتعالى ' + q['24:35'][0].translate({ord(
 T = {'fil': ' '.join(q['105']), 'fajr': bism + ' '.join(q['89'][26:30]), 'nur': ' '.join(nur.split()), 'zalzala': ' '.join(q['99'])}
 out = {k: [shaped(am, r) for r in rows(v)] for k, v in T.items()}
 out['salam'] = [shaped(na, 'السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم', 700)]
+# the same greeting word by word: the red letters are written with two long drawn strokes (c2015-minaret), which sheets.js draws itself
+out['salamw'] = [shaped(na, w, 700) for w in ('السّلام', 'علیک', 'یا', 'یّد', 'علاءالدّین', 'ین', 'ابن', 'موسی', 'الکاظم', 'حـ')]
+# the verse on the canopy's gable board, 17:80 (bl02, bl08)
+out['canopy'] = [shaped(am, 'رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَلْ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيرًا')]
 # the lower band of the minarets: sura al-Qadr in two rows, the whole sura in each (photo bl18)
 out['qadr'] = [shaped(am, ' '.join(q['97']))]
 D = os.path.dirname(os.path.abspath(__file__))
@@ -54,7 +63,9 @@ inside['fath'] = [shaped(am, r) for r in ('فتحا مبينا', 'لك', 'انا
 write('paths-in.js', 'the outlines of the confirmed inscriptions inside', inside)
 # the two entrance signs of the cabins (bl08, nd22, samanu-20): the large words only
 # and the plates on the front's piers (mh-04, bl09)
-write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')], 'women2': [shaped(am, 'تشرف'), shaped(am, 'خواهران')], 'men2': [shaped(am, 'تشرف'), shaped(am, 'برادران')]})
+write('signs.js', 'the words on the entrance signs', {'women': [shaped(am, 'ورودی خواهران')], 'men': [shaped(am, 'ورودی برادران')], 'women2': [shaped(am, 'تشرف'), shaped(am, 'خواهران')], 'men2': [shaped(am, 'تشرف'), shaped(am, 'برادران')],
+    # the green words of light on the street portals (bl01)
+    'gateL': [shaped(am, 'السلام علیک یا'), shaped(am, 'سید علاء الدین حسین (ع)')], 'gateR': [shaped(am, 'السلام علیک یا'), shaped(am, 'حجة ابن الحسن (ع)')]})
 # names and words in the medallions of the front's pier strips and one long panel (c2017-1 at 4160 px, two by bl09: only those that
 # can be read; NOTES.md#inscriptions), each in one or two rows, the lower row first, as they are stacked on the tile; and the
 # words on the board by the clock tower (c2017-3)

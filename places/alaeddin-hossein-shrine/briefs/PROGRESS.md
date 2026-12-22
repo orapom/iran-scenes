@@ -104,3 +104,9 @@ P3 complete
 00:10 SHARED: a tip for docs/SOURCES.md: stock sites show 360-degree pictures as an equirectangular preview; every pixel is a direction, so a room's plan can be measured from one picture and one known height (pano2014 here corrected the tomb chamber)
 00:10 P4 PUBLISHED 7c0cdb4 Shrine of Sayyid Ala al-Din Husayn, Shiraz: pass 4 closed: met
 00:13 orchestrator: live 7c0cdb4 seen: front day and night, east face, court, tomb and hall by night, seminary court. No errors, all earlier points good. The mirror confetti is strong by night too. Frame, 200 frames at load 34-38: day 10.7 and 14.6 ms; chip least day 4.8, night 5.0, tomb 5.2, hall 5.0, seminary garden 6.5. Next: 'Pass 5' in briefs/TASK.md.
+00:16 P4 the orchestrator's six points on the inside done; day, night, phone; map jumps all land; PUBLISHED 0d51cc9 Shrine of Sayyid Ala al-Din Husayn, Shiraz: mirror work with q
+00:19 orchestrator: live 0d51cc9 seen, tomb and hall by day and night, zarih, museum, observatory by day: good, no errors. Close the pass with its line and go on to 'Pass 5'.
+00:19 P4 live 0d51cc9 seen by day and night, tomb and south hall, no errors; server on 8233 ended, shots deleted. Next, pass 5: whole frame under 6 ms, the seminary's garden first (chip 6.2-6.5); open rows in PARTS.md
+P4 complete
+00:22 P5 start: brief, guide, log and the review before pass 5 read; Codex: unavailable
+00:43 P5 speed: dark or shadowed light left out of the shader sum (chip -0.7 ms by day), what no eye in a room or square can see is not drawn (cells made with occlusion queries, checked at 600 random eyes): old and new in turn, load 24-85: day chip 5.0 to 4.3, court 4.2 to 3.6, tomb 5.2 to 4.6, seminary 6.4 to 5.6 ms; the load never fell under 12

@@ -27,6 +27,8 @@ import * as rooms from './rooms.js';
 import * as seminary from './seminary.js';
 import * as library from './library.js';
 import * as observatory from './observatory.js';
+import * as square from './square.js';
+import * as gate from './gate.js';
 import * as roofPlant from './roof-plant.js';
 
 const PLAN = 'src/scenes/alaeddin-hossein-shrine/PLAN.md';
@@ -45,6 +47,8 @@ export const PARTS = [
   part(palms, 'palms', { fa: 'نخل‌های گلدانی، سرو و کاج و گلدان‌ها.', en: 'Palms in tubs, cypresses, pines and urns.' }, { centre: [0, 5, 20], size: [120, 11, 180] }, ['court'], ['the-square'], 0.4),
   part(visitors, 'visitors', { fa: 'زائران صحن و میدان.', en: 'Visitors in the court and the square.' }, { centre: [2, 0.9, 6], size: [62, 1.8, 134] }, ['court'], ['the-square'], 0.6),
   part(pigeons, 'pigeons', { fa: 'کبوترهای بام و صحن.', en: 'Pigeons on the eaves and in the court.' }, { centre: [0, 18, 6], size: [60, 36, 60] }, [], ['over-the-roof'], 0.1),
+  part(square, 'square', { fa: 'موتورها، نرده‌های راهنما، پرچم‌ها، دوربین‌ها و سیم‌های میدان.', en: 'Motorcycles, barriers, flags, cameras and cables on the square.' }, { centre: [-1, 4.6, 40], size: [26, 9.4, 18] }, ['court'], ['the-square'], 0.2),
+  part(gate, 'gate', { fa: 'دو سردر سنگی، سقاخانه و نردهٔ سفید رو به خیابان.', en: 'The two stone portals, the fountain arch and the white railing to the street.' }, { centre: [6, 3.5, 80], size: [68, 7, 6] }, ['court'], ['the-square'], 0.2),
   part(city, 'city', { fa: 'خانه‌های محله و کوه‌های دور شیراز.', en: "The quarter's houses and the far mountains." }, { centre: [0, 5, 0], size: [430, 11, 430] }, [], ['surroundings'], 0.4),
   // the inside, built a moment after the first frames (LATER)
   part(kilim, 'kilim', { fa: 'پردهٔ گلیم درگاه حرم.', en: 'The kilim curtain in the doorway of the tomb.' }, { centre: [0, 1.6, 5.4], size: [2.6, 3.1, 0.3] }, ['front'], ['inside'], 0.1),
@@ -63,4 +67,4 @@ export const PARTS = [
   part(observatory, 'observatory', { fa: 'رصدخانه با گنبد فلزی بر بام شبستان شمالی.', en: "The observatory with its steel dome on the north hall's roof." }, { centre: [-14.2, 15.7, -57.8], size: [20.5, 6.4, 6.6] }, ['hall'], ['over-the-roof'], 0.1),
   part(roofPlant, 'roof-plant', { fa: 'سایبان‌ها، برج‌های خنک‌کن و کانال‌های بام.', en: 'Canopies, cooling towers and ducts on the roofs.' }, { centre: [-1, 13.9, -49], size: [44.6, 3, 59] }, ['hall'], ['over-the-roof'], 0.1),
 ];
-export const LATER = ['kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];
+export const LATER = ['gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

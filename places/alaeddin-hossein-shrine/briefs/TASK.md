@@ -72,6 +72,21 @@ alaeddin-hossein-shrine` passes; everything checked is published. Log in briefs/
 (`date +%H:%M`, prefix "P<n>"). Last line exactly "P<n> complete". Add the line "COMPLETE: alaeddin-hossein-shrine" only if
 PARTS.md has no open row that evidence allows to be built. If you must stop early, log where to resume.
 
+## Clean up after every pass, unasked (owner, 23 Dec 2026; CLAUDE.md "Clean up after yourself, always")
+Before `P<n> complete`: stop the servers and browsers you started, and delete what you made in this pass and no longer need (`dist-*` folders, test pictures, downloads you can
+fetch again). Look first; only your own. Keep `.work/score-shots.mjs`, `rooms*.mjs`, `calm.sh`, `refs/`, model sources, logs, reviews, scores and anything not published.
+If a deletion is refused, leave it and say so in PROGRESS.md.
+
+## Scores, part by part (from 23 Dec 2026; the owner's rule, CLAUDE.md "Scores, part by part")
+- The runner has an independent Opus 5.6 worker score every part before and after each pass, from the fixed spots and photos in `reviews/score-spots.json`, and
+  writes `SCORES.csv`. Never write or change a score or a spot yourself, never build for a spot only; publish `SCORES.csv` and `reviews/` with your next step.
+- Codex is no longer needed: leave the "Codex:" line out of new CHANGELOG entries and name the scores' review instead.
+- Work on one to three weak parts per pass, each as far as it will go, rather than a little on everything: that is what moved scores.
+- How you work is yours to decide (parts, order, tools, rebuild or refine); the steps here are a proven default. If a way of your own works clearly better or
+  worse, log a line `METHOD: <what, on which part>` in PROGRESS.md. Fixed: true sources, no photos or names in the repo, others' files, checking before publishing.
+- Before you write `P<n> complete`, write `briefs/work-p<n>.csv`: one line `part,method,tool,minutes` for each part you worked on, part names as in
+  score-spots.json; method new, rebuild, refine or light; tool code, blender, sculta or materialcraft (joined by +); minutes a whole number from your log.
+
 ## Orchestrator reviews
 Before a pass is complete, act on every `reviews/*-orchestrator.md` file and say in the CHANGELOG which points are done.
 
@@ -83,8 +98,8 @@ starting "SHARED:" in briefs/PROGRESS.md (what, where, how to see it, how bad, s
 ## Pass 5 (from 23 Dec 2026, 00:15; no time limit; pass 4 is closed)
 Publish each step as it passes. Order:
 1. **Measure first if the load is under 12** (`.work/calm.sh`, `--frames 60` or more): every view, figures in README.
-2. **The six points of `reviews/2026-12-23-pass4-inside-orchestrator.md`** (written after pass 4's third step, not yet done): mirror work without white
-   confetti, the green's soft edge, paler zarih gold, darker hall, the observatory wall's bricks, the museum's floor.
+2. (Done in 0d51cc9: the six points on the inside. Seen live by day and night, good. One rest: in the hall by day and night a few capitals at the near
+   right are bright white against the dark vault; bring them into line with int2015-2.)
 3. **Speed:** the whole frame under 6 ms in the opening view (9.8 by day, calm), court, tomb and seminary's garden, without losing anything visible: find
    what costs the processor (draw calls, updates every frame, shadows drawn again, birds and people), merge or skip it. Compare frames before and after.
 4. The new review named in your prompt, worst first.

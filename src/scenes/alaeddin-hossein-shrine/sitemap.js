@@ -3,6 +3,7 @@
 // in their names («تنها پوسته» / "envelope only"); what is not built is on the map with `built: false`. Update the flags every pass, in the same commit.
 import { ALLEY, ROOMS, SOUTH, TOMB, ZARIH } from './inner-plan.js';
 import { BASE, MASJED, NORTH_HALL, RANGE, STAIR } from './rooms-plan.js';
+import { GATE } from './gate-plan.js';
 import { CLOCK, EAST, FRONT, HALL, MINARET, MOSQUE, NORTH, ORIGIN, PORTICO, SIDE, WEST } from './plan.js';
 
 const box = (x0, x1, z0, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], round = (x, z, r, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.2832) * r, z + Math.sin(i / n * 6.2832) * r]);
@@ -18,7 +19,10 @@ export const sitemap = {
   areas: [
     a('court', 'صحن', 'The court', 'court', 'g', true, box(-34, 10.4, FRONT.z, 34.5), { part: P + 'court', label: [-22, 20], goto: go(-6, 29, -0.2, 0.22) }),
     a('east-court', 'صحن شرقی', 'The east court', 'court', 'g', true, [[s, 21], [58, 21], [58, -103], [H.xe, -103], [H.xe, H.z0], [s, H.z0]], { part: P + 'court', label: [42, -30], goto: go(38, 14, 0.75, 0.15) }),
-    a('square', 'میدان آستانه', 'The Astaneh square', 'court', 'g', true, [[-32, 37.2], [44, 37.2], [44, 94], [-17, 94], [-26, 71]], { part: P + 'court', goto: go(-2, 72, 0, 0.12) }),
+    a('square', 'میدان آستانه', 'The Astaneh square', 'court', 'g', true, [[-32, 37.2], [44, 37.2], [44, 77.9], [-27.8, 77.9], [-26, 71]], { part: P + 'court', goto: go(-2, 72, 0, 0.12) }),
+    a('street-front', 'پیاده‌رو و سنگ‌فرش خیابان', 'The street side: pavement and setts', 'court', 'g', true, [[-27.8, 77.9], [44, 77.9], [44, 97], [-14, 97], [-24, 83]], { part: P + 'court', nolabel: true, goto: go(-12, 90, 0, 0.15) }),
+    ...GATE.frames.map(([x0, x1], i) => a(i ? 'portal-e' : 'portal-w', i ? 'سردر سنگی شرقی' : 'سردر سنگی غربی', i ? 'The east stone portal' : 'The west stone portal', 'gate', 'g', true, box(x0, x1, GATE.z - 0.45, GATE.z + 0.45), { h: 6.9, part: P + 'gate', nolabel: true, goto: go((x0 + x1) / 2, 87, 0, 0.3) })),
+    a('fountain', 'سقاخانهٔ دو دست', 'The drinking fountain with two hands', 'water', 'g', true, box(-11.8, -8.2, GATE.z - 0.4, GATE.z + 0.4), { h: 3.1, part: P + 'gate', nolabel: true, goto: go(-10, 83.4, 0, 0) }),
     a('shrine', 'بنای حرم', 'The shrine', 'building', 'g', true, box(-s, s, H.z0, F.z), { h: 12.1, part: P + 'front', nolabel: true, goto: go(0, 27, 0, 0.25), solids: [{ kind: 'dome', at: [0, 0], r: 6.1, h: 19 }, { kind: 'minaret', at: [-MINARET.x, MINARET.z], r: 1.3, h: 30 }, { kind: 'minaret', at: [MINARET.x, MINARET.z], r: 1.3, h: 30 }] }),
     a('iwan', 'ایوان بزرگ', 'The great iwan', 'iwan', 'g', true, box(-F.iwan.hw, F.iwan.hw, F.iwan.back, F.z), { part: P + 'front', goto: go(0, 16, 0, 0.2) }),
     a('porch-w', 'رواق جلو (چپ)', 'The front porch, left', 'hall', 'g', true, box(-PORTICO.x1, -F.iwan.hw, PORTICO.z0, F.z - F.wall), { part: P + 'front', goto: go(-8.7, 9.8, E, 0.05) }),

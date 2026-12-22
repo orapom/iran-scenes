@@ -1,0 +1,27 @@
+{
+  "about": "The fixed camera spots and photos for the scores (docs/GUIDE.md chapter 12): the same every time. spot = x, y, z of the eye, x, y, z looked at, angle of view. night: true = also shot by night. Never change a spot; add new ones at the end.",
+  "parts": {
+    "whole": { "refs": ["bl07", "c2018", "nd17"], "night": true, "spots": ["view"] },
+    "front": { "refs": ["c2017-1", "bl09", "mh-04"], "night": true, "spots": ["0,3,34,0,6.5,12,60", "-6.8,1.7,17,-6.8,4,12,60"] },
+    "great-iwan": { "refs": ["bl09", "mh-04", "bl11"], "spots": ["0,1.7,18,0,4.8,9,65", "1.2,1.7,13,0,2.8,7,65"] },
+    "porch-galleries": { "refs": ["bl14", "mh-04", "c2018"], "spots": ["8.7,1.7,9.8,3,2,9.8,70", "4.8,7.8,10.3,9,7.8,10.3,65"] },
+    "minarets": { "refs": ["c2015-minaret", "c2018"], "night": true, "spots": ["-7,1.7,27,-14,14,12,60", "9,13.7,6,14,20,12,60"] },
+    "dome": { "refs": ["c2015-dome", "c2015-minaret", "c2018"], "night": true, "spots": ["0,1.7,45,0,22,0,45", "9,13.7,10,0,19,0,65"] },
+    "east-face": { "refs": ["c2017-4", "bl18"], "spots": ["27,5,2,14,6,0,55", "19,1.7,3,13.9,3.4,-1,65"] },
+    "west-face": { "refs": ["ts01", "bl20"], "spots": ["-27,5,2,-14,6,0,55"] },
+    "court": { "refs": ["mh-01", "mh-16", "nd22"], "night": true, "spots": ["8,1.7,33,-12,4,22,65", "-20,1.7,22,6,3,24,65"] },
+    "square": { "refs": ["bl07", "bl08", "nd22"], "spots": ["4,1.7,64,-6,3,40,60", "-8.4,1.7,43,-6,2.4,35,65"] },
+    "clock-tower": { "refs": ["bl07", "ap-tower", "c2017-3"], "spots": ["-14,1.7,50,-26,10,30,60", "-14,1.7,22,-26,9,30,60"] },
+    "tomb-chamber": { "refs": ["pano2014", "int2015-1", "bl12"], "night": true, "spots": ["-0.8,1.7,3.2,0,2.6,-5,60", "7.2,1.7,0,-5,3,0,65", "0,1.7,2.5,0,9,-1,75"] },
+    "zarih": { "refs": ["bl17", "bl00"], "spots": ["0.9,1.6,-1.9,0,1.7,-6,60", "2.6,1.6,-1.6,0,1.9,-5,60"] },
+    "south-hall": { "refs": ["int2015-2", "ls28"], "night": true, "spots": ["19,1.7,-11.5,5,2.6,-22,60", "-14,1.7,-20,0,5,-14,65"] },
+    "side-porticos": { "refs": ["bl14", "ls27"], "spots": ["11.6,1.7,6.8,11.6,2.2,-4,65"] },
+    "mosque-outside": { "refs": ["ap-mosque-1", "ap-mosque-2"], "spots": ["2,1.7,29,11,3.2,29,65", "3,1.7,17,12,3,26,60"] },
+    "mosque-inside": { "refs": [], "spots": ["12.6,2.5,29,24,2.8,29,65"] },
+    "north-hall": { "refs": [], "spots": ["0,1.7,-38,2,3,-60,65"] },
+    "seminary": { "refs": ["ap-seminary-1", "ap-seminary-2"], "night": true, "spots": ["-49.6,2.1,5,-45,2.8,-6,60", "-47.2,2.1,6.2,-41.8,3.2,6.7,65"] },
+    "library": { "refs": ["ap-library", "ap-manuscripts"], "spots": ["-35.6,3.5,6.6,-38.2,3.2,-1,60"] },
+    "museum": { "refs": ["ap-museum"], "spots": ["-36.4,3.5,-5.2,-37,3.3,-9,65"] },
+    "observatory-roofs": { "refs": ["ap-observatory", "nd20"], "spots": ["-15,14.2,-46,-20,15,-57,60", "10,13.7,3,-2,15,2,65"] }
+  }
+}

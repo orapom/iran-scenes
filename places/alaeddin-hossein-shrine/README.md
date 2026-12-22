@@ -50,6 +50,9 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | observatory, what stands on the roofs | `observatory.js`, `roof-plant.js` | ap-observatory; satellite, ap-air-052, ap-air-262 |
 | court, square, entrance | `court.js` | strips, fence, benches, masts |
 | letters, strings of lamps | `roofline.js`, `letters/` | outlines shaped by `letters/bake.py` |
+| what stands on the square | `square.js`, `motorcycle.js`, `barriers.js`, `flags.js` | bl08, nd15, nd22; photos of different years together |
+| street gate, setts, worn paving | `gate.js`, `gate-plan.js`, `setts-sheet.js` | bl10, bl01; places by the satellite picture |
+| what is not worked out or drawn | `light-skip.js`, `cull.js`, `unseen.js`, `make-unseen.mjs` | run `make-unseen.mjs` again after any change of shapes |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
 | visitors, pigeons | `visitors.js`, `pigeons.js` | shared libraries |
 | quarter, mountains | `city.js`, `quarter-data.js` | mapped outlines, estimated heights |
@@ -75,7 +78,8 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
   the west band, the halls' bands, the friezes inside, the plates and four of the enamels of the zarih, the square Kufic of the seminary's corner.
 - Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
-- The portal frames, fountain and fences of the outer square are missing.
+- The square mixes the years 2017-2025 (NOTES.md, 67). The street gate's line is by the satellite picture, a metre or two unsure; on a tall phone screen it is left out of the opening view, which is taken from
+  outside it, and appears when one walks. The fountain of older photos (January 2008) is gone and not built.
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
@@ -88,6 +92,9 @@ Those figures are from pass 3. Pass 4, 23 Dec 2026, 0:00-0:10, load 7-16, chip's
 Measured in turn with the version before pass 4 on the same machine (load 38-65): day 5.0 against 4.9, night 4.9 against 4.8. The whole frame could not be measured calmly
 (12.0-17.6 ms in the opening view at load 8-16), so whether it still stands at 9.8 and 8.4 is not known. Page start 1.2-1.5 s. The opening view draws 570,000 triangles (539,000 before).
 The seminary's garden is over 6 ms on the chip alone.
+
+Pass 5, first step, 23 Dec 2026, 0:30, before the square was filled; old and new in turn at load 24-85, chip's least time: day 5.0 to 4.3, court 4.2 to 3.6, tomb 5.2 to 4.6, seminary 6.4 to 5.6; draw calls in the
+opening view 273 to 217. The machine was never calm enough (load under 12) to measure the whole frame.
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

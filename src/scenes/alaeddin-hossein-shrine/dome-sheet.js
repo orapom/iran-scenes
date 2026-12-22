@@ -66,6 +66,6 @@ export function glaze(m) {
     float bn = 1.0 - smoothstep(0.35, 1.1, max(bf.x, bf.y)); roughnessFactor *= mix(1.0, 0.45 + 1.0 * bh.z, bn);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
     normal = normalize(normal + (bh - 0.5) * vec3(0.16, 0.16, 0.0) * bn);`)
-    .replace('#include <emissivemap_fragment>', `{ float eg = dot(texture2D(emissiveMap, vEmissiveMapUv).rgb, vec3(0.33)); totalEmissiveRadiance *= texture2D(emissiveMap, vEmissiveMapUv).rgb * 0.8 + vec3(0.13, 0.11, 0.09) + eg * vec3(0.2, 0.17, 0.12); }`); };
+    .replace('#include <emissivemap_fragment>', `{ float eg = dot(texture2D(emissiveMap, vEmissiveMapUv).rgb, vec3(0.33)); totalEmissiveRadiance *= texture2D(emissiveMap, vEmissiveMapUv).rgb * 0.8 + vec3(0.05, 0.04, 0.03) + eg * vec3(0.24, 0.2, 0.14); }`); };
   m.customProgramCacheKey = () => key + '-glaze'; return m;
 }

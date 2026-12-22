@@ -35,7 +35,7 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | 13 | Distance between the axes | 28.1 m | B | satellite, outline |
 | 14 | Height | 30.0 m to the finial, balcony at 23.1 m | C | court2007, c2015-masjed |
 | 15 | Shaft | 2.64 m across at the foot, 2.48 at the top; 14 yellow lozenges round | C | c2015-minaret |
-| 15a | Muqarnas under the balcony | three rings of round-headed niches, about 14, 14 and 24 round (from the angle between neighbours), gold and white flowers on navy by turns, turquoise ribs | C | c2015-minaret, c2018 |
+| 15a | Muqarnas under the balcony | twelve times round (28.5 degrees between the foot panels): a ring of flat panels, white flowers on navy; deep dark cells with hanging tongues between them; 24 niches by turns proud with a golden shield and set back with white scrolls (corrected in pass 5; before: 14, 14 and 24) | C | c2015-minaret, c2018 |
 | 16 | Balcony | twelve columns, eave 5.1 m across | C | c2015-minaret |
 
 ## Dome
@@ -145,6 +145,18 @@ Strings of lamps over the court, in 2025: about twelve lines from the front's ea
 Observatory: drum of small bricks, blue ring, steel dome with a shutter, a low building with sunk dark slits beside it (ap-observatory, founded 1390 solar). Place: the glint of a steel dome at the west end of
 a long low building on the satellite picture, x -22, z -57 (B, after allowing for the lean of the picture, 1 m); ap-air-262 shows the same pair there. Dome about 4 m across and heights D. Its inside is on no picture.
 Hut under a blue and white sheet, x -3..3.6, z -24..-20; four white ridged canopies, x 13..17, z -31..-22; two cooling towers near x -2.6, z -38 and -53 (satellite, ap-air-052, ap-air-262; heights D).
+
+## The square
+| # | Fact | Value | Grade | Source |
+|---|---|---|---|---|
+| 60 | Date of nd17 | about 10 January 2008: a banner on it announces «پنج شنبه ۲۰ دی ۸۶». Its fountain and channel are on no later photo and not on the satellite picture | C | nd17, bl07, nd22 |
+| 61 | Stone portals | two, about 8 m wide, x -20.2..-12.2 and -7.8..0.2, near z = 79; the gap between them 4.4 m. The satellite picture puts their tops at z 75-78, and bl07 was taken from z = 77 with nothing before it: 79.4 taken | C, D | satellite, bl10, bl01 |
+| 62 | Portal's parts | spiral-fluted columns about 4.3 m with stepped capitals; beam about 2.4 m high, brown carved stone toward the middle, plain slab on the outer side, meeting in steps | C | bl10 |
+| 63 | Words of light on the portals | left «السلام علیک یا سید علاء الدین حسین (ع)», right «السلام علیک یا حجة ابن الحسن (ع)»; smaller red line not legible | C | bl01 |
+| 64 | Middle arch | about 3.1 m high, 3.5 m wide, brown inner frame, two blue open hands over a blue bowl | C | bl10 |
+| 65 | Railing | white bars about 2.5 m, tips bent outward; its line z = 78 is D | C, D | bl10 |
+| 66 | Canopy's board | white on deep blue: 17:80 «رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ ... سُلْطَانًا نَصِيرًا», a round mark and a leaf at each end, a small plate under the ridge (not legible) | C | bl02 (nearly whole), bl08 (first half) |
+| 67 | Mixed years | cabins and board of bl07/bl08, tower board of 2017 (c2017-3), lamp strings of 2025, barriers of bl08, motorcycles of nd15 stand together: the square of the last ten years, not of one day | - | - |
 
 ## Planting
 Young date palms in grey tubs (about 1 m high and 1.4 m across the rim, garlands hanging round them in relief: bl07, bl08; palm crowns about as high as the tub, upright and thin), bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
