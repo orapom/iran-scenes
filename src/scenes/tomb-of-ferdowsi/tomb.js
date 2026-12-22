@@ -1,18 +1,19 @@
-// The mausoleum: a white-cream marble monument in the Achaemenid manner on a wide terrace. Measured from the classic
-// photo along the pool (the cube 12.7 m wide sets the scale) and from the published sizes:
-//   terrace  38 m across its front, 3.2 m high, with a 15 m flight of 16 steps in the middle between cheek walls
-//   ledge    20 m, 0.55 m        lower tier 18.3 m, 1.8 m        skirt (chamfered) up to the plinth
-//   plinth   16.4 m, 2.35 m, a carved band of verse along its top, a thin slab under the cube
-//   cube     12.7 m square, 10 m high: four 3/4 columns at the corners and two half columns on each face (12 in all),
-//            fluted over the upper three quarters, bell and volute capitals carrying back-to-back bull protomes, a
-//            square sunk panel over each capital, the tall sunk inscription panel between the middle columns with the
-//            winged emblem above it, a row of dentils, a plain frieze and a projecting cornice
-//   attic    two stepped blocks: 9 m x 1.8 m, then 5.5 m x 1.25 m
+// The mausoleum above its terrace: a white-cream marble monument in the Achaemenid manner. Modelled in its own units (y = 0
+// at the terrace's floor, the cube 11.8 wide and 10 high) and set at its true size by a scaled group (./plan.js, TOMB):
+// 10.0 m wide over the walls, 10.8 m over the cornice, its top 18.5 m above the garden.
+//   lower tier 17.1 wide, 3.0 high, with the door in its west side    skirt: three slopes and two steps up to the plinth
+//   plinth   15.3 wide, 2.35 high (plain slabs; on the pool side a framed band), a cornice and a thin slab under the cube
+//   cube     four 3/4 columns at the corners and two half columns on each face (12 in all), fluted over the upper three
+//            quarters, bell and volute capitals carrying back-to-back bull protomes; over each middle capital a pilaster
+//            with a sunk square panel that runs up through the dentils and breaks the cornice forward; the tall sunk
+//            inscription panel between them, the winged emblem above it, dentils, a plain frieze, a projecting cornice
+//   attic    two stepped blocks
 // The four inscription panels carry their real verses (./texts.js), each written in nastaliq in two columns of carved
 // cartouches; the winged emblem is on the pool face only, a pierced quatrefoil on the other three; the band on the
 // plinth's pool face is a framed band left plain (its real text is a prose record that names people).
+// Hollow: the hall under the terrace and the gallery inside are in ./hall.js.
 //
-// Frame: x across (right +), y up, z toward the camera; the cube's middle is at x = z = 0.
+// Frame: x across (right +), y up, z toward the pool; the cube's middle is at x = z = 0.
 import {
   BoxGeometry, CylinderGeometry, LatheGeometry, SphereGeometry, BufferGeometry, Float32BufferAttribute,
   Mesh, Group, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, Vector2, LinearMipmapLinearFilter, PlaneGeometry,
@@ -22,25 +23,34 @@ import { rng } from '../../tex.js';
 import { normalCanvas, blockTone, MARBLE_M } from './tex.js';
 import { PANELS } from './texts.js';
 import { FONT } from './font.js';
+import { tombPatch } from './stone.js';
+import { ringBox } from './shapes.js';
+import { shared, nightHook } from './context.js';
+import { TER, TOMB } from './plan.js';
+
+export const meta = {
+  id: 'tomb-of-ferdowsi/tomb', name: { fa: 'بنای آرامگاه', en: 'The mausoleum' },
+  kind: 'building', place: 'tomb-of-ferdowsi', made: 'code', size: { w: 14.7, d: 14.7, h: 16.9 },
+  sources: ['places/tomb-of-ferdowsi/NOTES.md#tomb-tombjs-constant-t'], budget: { tris: 90000 },
+};
 
 // Re-measured round 7 on r048 and d3 (frontal, long lens) against the cube's width over its cornice: cube height 0.77-0.80
 // of it (was 0.72), middle-to-corner column bay 0.55-0.57 of the middle bay (was 0.67), lower attic 0.71-0.72 wide, upper
 // attic 0.42-0.44 wide and 0.098 high (was 0.076), plinth 1.27, widest tier 1.42: the cube 12.7 -> 11.8 m, the tiers
 // below it narrowed with it, the upper attic 1.55 -> 1.85 m (its foot is hidden behind the lower attic's coping)
 export const T = {
-  terW: 38, terH: 2.6, terF: 15, terB: -15,
-  ledgeW: 18.7, ledgeH: 0.55, ledgeF: 10.6,
-  lowW: 17.1, lowH: 1.8,
+  lowW: 17.1, lowH: 3.0,
   skirtH: 1.05, plinW: 15.3, plinH: 2.35, slab: 0.25,
   cubeW: 11.8, cubeH: 10,
-  att1W: 9, att1H: 2.3, att2W: 5.5, att2H: 1.85,
-  stairW: 15, steps: 13, rise: 0.2, tread: 0.34,
+  att1W: 9, att1H: 2.1, att2W: 5.5, att2H: 1.6,
 };
 // heights
 export const Y = {};
-Y.ter = T.terH; Y.ledge = Y.ter + T.ledgeH; Y.low = Y.ledge + T.lowH; Y.skirt = Y.low + T.skirtH; Y.plin = Y.skirt + T.plinH; Y.cube0 = Y.plin + T.slab;
+Y.ter = 0; Y.low = Y.ter + T.lowH; Y.skirt = Y.low + T.skirtH; Y.plin = Y.skirt + T.plinH; Y.cube0 = Y.plin + T.slab;
 Y.cube1 = Y.cube0 + T.cubeH; Y.att1 = Y.cube1 + T.att1H; Y.att2 = Y.att1 + T.att2H;
-export const STAIR_Z = T.terF + T.steps * T.tread;   // the foot of the flight
+export const worldY = (y) => TER.h + y * TOMB.ky;
+// the door in the middle of the west side, from the platform (its floor is 0.36 up in these units) to 2.1 m over it
+export const DOOR = { hw: 0.85, y0: 0.36, y1: 2.86 };
 
 const CH = T.cubeW / 2;
 const COL_IN = 2.65, COL_CORNER = CH - 0.15, COL_H = 7.0, COL_R = 0.36;
@@ -279,48 +289,8 @@ function paintPlinth(front = true) {
   return { map, normalMap };
 }
 
-// ---------------------------------------------------------------------------------------------- shader patch
-// weathering (broad tone, grime toward the foot, dark streaks under every ledge), and at night the floodlights: warm
-// uplights at the foot of each tier and at every column of the cube, brightest low and fading upward, as in the photos
-// (the stone turns gold-amber, the cornice and attic a little dimmer)
-const COLX = [COL_IN, COL_CORNER].map((v) => v.toFixed(2));
-export function tombPatch(m, U, key, k = 1) {
-  m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uLamp: U.uLamp, uLampCol: U.uLampCol, tNoise: { value: U.noise } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq; varying vec3 vNq;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvWq = (modelMatrix * vec4(transformed, 1.0)).xyz; vNq = normalize(mat3(modelMatrix) * objectNormal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; uniform vec3 uLampCol; uniform sampler2D tNoise; varying vec3 vWq; varying vec3 vNq;')
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        {
-          float tq = abs(vNq.z) > abs(vNq.x) ? vWq.x : vWq.z;
-          vec4 nz = texture2D(tNoise, vec2(tq, vWq.y) * 0.04);
-          vec4 st = texture2D(tNoise, vec2(tq * 0.9, vWq.y * 0.035));
-          diffuseColor.rgb *= 0.9 + 0.16 * nz.r;
-          // streaks: thin vertical runs of grime
-          float streak = smoothstep(0.55, 0.8, st.b) * 0.12;
-          diffuseColor.rgb *= 1.0 - streak * vec3(0.9, 1.0, 1.15);
-          // dust and splash toward the ground
-          diffuseColor.rgb *= mix(0.86, 1.0, smoothstep(0.0, 1.4, vWq.y));
-        }`)
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        {
-          float yb = vWq.y < ${Y.ter.toFixed(2)} ? 0.0 : vWq.y < ${Y.cube0.toFixed(2)} ? ${Y.ter.toFixed(2)} : ${Y.cube0.toFixed(2)};
-          float h = max(vWq.y - yb, 0.0);
-          float tq = abs(abs(vNq.z) > abs(vNq.x) ? vWq.x : vWq.z);
-          float fan = 0.0;
-          if (vWq.y > ${Y.cube0.toFixed(2)}) { float d1 = tq - ${COLX[0]}, d2 = tq - ${COLX[1]}; fan = exp(-d1 * d1 * 1.2) + exp(-d2 * d2 * 1.2); fan *= exp(-h / 5.0); }
-          if (vWq.y < ${Y.ter.toFixed(2)}) { float a1 = abs(vWq.x) - 11.0, a2 = abs(vWq.x) - 17.0; fan = (exp(-a1 * a1 * 0.12) + exp(-a2 * a2 * 0.12)) * exp(-h / 2.5); }
-          float flood = 0.62 + 0.4 * exp(-h / 5.0) + 0.22 * fan;   // an even wash up to the roof, a little brighter low and at the columns
-          float up = vNq.y > 0.6 ? 0.35 : 1.0;   // ledges' tops catch less of the uplight
-          float down = vNq.y < -0.6 ? 1.3 : 1.0;  // soffits of the cornice glow
-          // the lamps stand in front and below: faces turned to them (and the relief of the normal map) catch more
-          vec3 Lv = normalize(mat3(viewMatrix) * vec3(0.0, -0.3, 1.0));
-          float lam = 0.5 + 0.6 * max(dot(normal, Lv), 0.0);
-          totalEmissiveRadiance += diffuseColor.rgb * uLampCol * uLamp * ${(0.9 * k).toFixed(3)} * flood * up * down * lam;
-        }`);
-  };
-  m.customProgramCacheKey = () => 'tf-tomb-' + key;
-}
+const COLX = [COL_IN, COL_CORNER];
+const PATCH = (k = 1) => ({ k, local: true, bases: [Y.ter, Y.cube0], cols: COLX });
 
 // ---------------------------------------------------------------------------------------------- the column
 // a Persepolitan column 7 m high: square plinth, torus, plain lower shaft, fluted upper shaft, bell, volute block, and
@@ -369,97 +339,56 @@ function columnGeometry(extra = 0) {
   return g;
 }
 
-// a stepped moulding ring round a square block: list of [inset/outset from w/2, y0, y1]
-function ring(w, steps, z0 = 0) {
-  return steps.map(([o, y0, y1]) => box(-(w / 2 + o), w / 2 + o, y0, y1, z0 - (w / 2 + o), z0 + (w / 2 + o)));
+// a stepped moulding ring round a square block, hollow: list of [inset/outset from w/2, y0, y1]
+function ring(w, steps, t = 1.0) {
+  return steps.flatMap(([o, y0, y1]) => ringBox(w / 2 + o, y0, y1, t));
 }
 
 export function tomb(U, marble) {
   const group = new Group();
   const stoneMat = new MeshStandardMaterial({ map: marble.map, normalMap: marble.normalMap, roughness: 0.62, metalness: 0, normalScale: new Vector2(0.8, 0.8) });
-  tombPatch(stoneMat, U, 'stone');
+  tombPatch(stoneMat, U, 'stone', PATCH());
   // the pool face and the other three: the emblem and the plinth's band on the pool face only
-  const mat = (t, key, rough = 0.6) => { const m = new MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: rough, metalness: 0, normalScale: new Vector2(1, 1) }); tombPatch(m, U, key); return m; };
+  const mat = (t, key, rough = 0.6) => { const m = new MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: rough, metalness: 0, normalScale: new Vector2(1, 1) }); tombPatch(m, U, key, PATCH()); return m; };
   const faceMat = mat(paintFace(true), 'face'), faceSide = mat(paintFace(false), 'face-s');
   const plinMat = mat(paintPlinth(true), 'plin', 0.62), plinSide = mat(paintPlinth(false), 'plin-s', 0.62);
-  const byFace = (front, side) => [side, side, side, side, front, side];   // box groups: +x, -x, +y, -y, +z (the pool), -z
 
-  // ------------------------------------------------------------------ terrace, stairs, ledge, tiers
+  // ------------------------------------------------------------------ the lower tier (with the door's opening) and the skirt
   const S = [];
-  const hw = T.terW / 2, sw = T.stairW / 2;
-  // terrace: a front part 38 m wide, the square body behind; a coping slab along the front of the wings
-  S.push(box(-hw, hw, 0, T.terH, T.terB, T.terF));
-  S.push(box(-hw - 0.08, -sw - 0.7, T.terH, T.terH + 0.22, T.terF - 0.7, T.terF + 0.08), box(sw + 0.7, hw + 0.08, T.terH, T.terH + 0.22, T.terF - 0.7, T.terF + 0.08));
-  // a low plinth course along the foot of the wings
-  S.push(box(-hw - 0.1, -sw - 0.7, 0, 0.32, T.terF - 0.2, T.terF + 0.1), box(sw + 0.7, hw + 0.1, 0, 0.32, T.terF - 0.2, T.terF + 0.1));
-  // stairs: each step a slab with a small nosing; shaded by vertex colour (risers darker toward their foot, as the
-  // nosing above shades them) so the flight reads as steps from the low viewpoint
-  const ST = [];
-  for (let i = 0; i < T.steps; i++) {
-    const y1 = (i + 1) * T.rise, z0 = T.terF + (T.steps - 1 - i) * T.tread;
-    const shade = (g, lo, hi) => { const p = g.attributes.position, n = g.attributes.normal, c = new Float32Array(p.count * 3), ya = y1 - T.rise - 0.02, yb = y1;
-      for (let i = 0; i < p.count; i++) { const f = (p.getY(i) - ya) / (yb - ya); const k = n.getZ(i) > 0.5 ? lo + (hi - lo) * f : n.getY(i) < -0.5 ? 0.45 : 1.0; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = k; }
-      g.setAttribute('color', new Float32BufferAttribute(c, 3)); return g; };
-    ST.push(shade(box(-sw, sw, y1 - T.rise - 0.02, y1 - 0.05, z0, z0 + T.tread), 0.42, 0.8), shade(box(-sw, sw, y1 - 0.05, y1, z0, z0 + T.tread + 0.035), 1.05, 1.05));
-  }
-  // the cheek walls: a sloping parapet each side of the flight ending in a square post at the top and the foot
-  for (const s of [-1, 1]) {
-    // outline in (z, y), clockwise seen from +x
-    const pts = [[STAIR_Z + 0.4, 0], [STAIR_Z + 0.4, 0.75], [T.terF, T.terH + 0.75], [T.terF - 1.2, T.terH + 0.75], [T.terF - 1.2, 0]];
-    const x0 = s * sw, x1 = s * (sw + 0.7);
-    const pos = [];
-    const quad = (a, b, c, d) => pos.push(...a, ...b, ...c, ...a, ...c, ...d);
-    const P3 = (x, [z, y]) => [x, y, z];
-    const xa = Math.min(x0, x1), xb = Math.max(x0, x1);
-    for (let i = 0; i < pts.length; i++) {
-      const A = pts[i], B = pts[(i + 1) % pts.length];
-      quad(P3(xa, A), P3(xb, A), P3(xb, B), P3(xa, B));
-    }
-    // the two side faces (fan triangulation of the convex outline)
-    for (let i = 1; i < pts.length - 1; i++) { pos.push(...P3(xa, pts[0]), ...P3(xa, pts[i]), ...P3(xa, pts[i + 1])); pos.push(...P3(xb, pts[0]), ...P3(xb, pts[i + 1]), ...P3(xb, pts[i])); }
-    const cg = new BufferGeometry(); cg.setAttribute('position', new Float32BufferAttribute(pos, 3)); cg.computeVertexNormals();
-    S.push(cg);
-    S.push(box(Math.min(x0, x1) - 0.06, Math.max(x0, x1) + 0.06, T.terH, T.terH + 1.05, T.terF - 1.0, T.terF + 0.05));   // top post
-    S.push(box(Math.min(x0, x1) - 0.06, Math.max(x0, x1) + 0.06, 0, 1.0, STAIR_Z - 0.3, STAIR_Z + 0.45));             // foot post
-  }
-  // ledge, lower tier, skirt
-  S.push(box(-T.ledgeW / 2, T.ledgeW / 2, Y.ter, Y.ledge, -T.ledgeF, T.ledgeF));
-  S.push(...ring(T.lowW, [[0, Y.ledge, Y.low - 0.18], [0.12, Y.low - 0.18, Y.low]]));
   {
-    // the skirt: a truncated pyramid from the lower tier's width up to the plinth
-    const a = T.lowW / 2 - 0.05, b = T.plinW / 2 + 0.1, y0 = Y.low, y1 = Y.skirt, pos = [];
+    const h = T.lowW / 2, t = 0.55, y1 = Y.low;
+    S.push(box(-h, h, 0, y1, h - t, h), box(-h, h, 0, y1, -h, -h + t), box(h - t, h, 0, y1, -h + t, h - t));
+    S.push(box(-h, -h + t, 0, y1, -h + t, -DOOR.hw), box(-h, -h + t, 0, y1, DOOR.hw, h - t), box(-h, -h + t, DOOR.y1, y1, -DOOR.hw, DOOR.hw), box(-h, -h + t, 0, DOOR.y0, -DOOR.hw, DOOR.hw));
+    // the skirt (r074): from the tier up, a slope, a step, a slope, a step, a last slope to the plinth's foot
+    const b = T.plinW / 2 + 0.1, w = h - b, pr = [[h + 0.05, y1 - 0.1], [h + 0.05, y1], [h - w * 0.3, y1 + 0.3], [h - w * 0.3, y1 + 0.42], [h - w * 0.65, y1 + 0.66], [h - w * 0.65, y1 + 0.78], [b + 0.02, y1 + 0.98], [b + 0.02, Y.skirt], [b - 0.2, Y.skirt]], pos = [];
     const c = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-    for (let i = 0; i < 4; i++) {
-      const [x0, z0] = c[i], [x1, z1] = c[(i + 1) % 4];
-      const A = [x0 * a, y0, z0 * a], B = [x1 * a, y0, z1 * a], C = [x1 * b, y1, z1 * b], D = [x0 * b, y1, z0 * b];
+    for (let k = 0; k < pr.length - 1; k++) { const [a0, y0] = pr[k], [a1, yb] = pr[k + 1]; for (let i = 0; i < 4; i++) {
+      const [x0, z0] = c[i], [x1, z1] = c[(i + 1) % 4], A = [x0 * a0, y0, z0 * a0], B = [x1 * a0, y0, z1 * a0], C = [x1 * a1, yb, z1 * a1], D = [x0 * a1, yb, z0 * a1];
       pos.push(...A, ...C, ...B, ...A, ...D, ...C);
-    }
+    } }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); S.push(g);
   }
   // plinth top slab and the cornice band of the plinth
-  S.push(...ring(T.plinW, [[0.3, Y.plin - 0.26, Y.plin], [0.1, Y.plin, Y.cube0]]));
+  S.push(...ring(T.plinW, [[0.3, Y.plin - 0.26, Y.plin], [0.1, Y.plin, Y.cube0]], 2.2));
   // the cube's base course, the dentils' backing, frieze, cornice, the attic steps
   const c0 = Y.cube0;
   S.push(...ring(T.cubeW, [[0.06, c0, c0 + 0.35]]));
   S.push(...ring(T.cubeW, [[0.1, c0 + 8.8, c0 + 9.3], [0.26, c0 + 9.3, c0 + 9.45], [0.44, c0 + 9.45, c0 + 9.78], [0.34, c0 + 9.78, c0 + T.cubeH]]));
+  S.push(box(-CH - 0.2, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, T.att1W / 2 - 0.4, CH + 0.2), box(-CH - 0.2, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH - 0.2, -T.att1W / 2 + 0.4), box(T.att1W / 2 - 0.4, CH + 0.2, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH, CH), box(-CH - 0.2, -T.att1W / 2 + 0.4, Y.cube1 - 0.12, Y.cube1 - 0.02, -CH, CH));
   S.push(...ring(T.att1W, [[0, Y.cube1, Y.att1 - 0.22], [0.12, Y.att1 - 0.22, Y.att1]]));
-  S.push(...ring(T.att2W, [[0, Y.att1, Y.att2 - 0.16], [0.1, Y.att2 - 0.16, Y.att2]]));
+  S.push(...ring(T.att2W, [[0, Y.att1, Y.att2 - 0.16]], 0.5), box(-T.att2W / 2 - 0.1, T.att2W / 2 + 0.1, Y.att2 - 0.16, Y.att2, -T.att2W / 2 - 0.1, T.att2W / 2 + 0.1));
+  for (const s of [-1, 1]) S.push(box(-T.att1W / 2, T.att1W / 2, Y.att1 - 0.1, Y.att1 - 0.01, s > 0 ? T.att2W / 2 - 0.3 : -T.att1W / 2, s > 0 ? T.att1W / 2 : -T.att2W / 2 + 0.3), box(s > 0 ? T.att2W / 2 - 0.3 : -T.att1W / 2, s > 0 ? T.att1W / 2 : -T.att2W / 2 + 0.3, Y.att1 - 0.1, Y.att1 - 0.01, -T.att2W / 2, T.att2W / 2));
   // dentils along all four sides
   for (let x = -CH + 0.15; x < CH - 0.1; x += 0.26) for (const [sx, sz, rot] of [[1, 1, 0], [1, -1, 0], [1, 1, 1], [-1, 1, 1]]) {
     const t = x, o = CH + 0.06;
     if (rot) S.push(box(sx * o - 0.06, sx * o + 0.06, c0 + 8.52, c0 + 8.78, t - 0.07, t + 0.07)); else S.push(box(t - 0.07, t + 0.07, c0 + 8.52, c0 + 8.78, sz * o - 0.06, sz * o + 0.06));
-  }
-  {
-    const g = mergeGeometries(ST.map((q) => planarUV(q, 1 / 160)));
-    const sm = stoneMat.clone(); sm.vertexColors = true; tombPatch(sm, U, 'stairs');
-    const m = new Mesh(g, sm); m.castShadow = m.receiveShadow = true; group.add(m);
   }
   const sg = mergeGeometries(S.map((g) => { for (const k of Object.keys(g.attributes)) if (!['position', 'normal'].includes(k)) g.deleteAttribute(k); return planarUV(g); }));
   const stone = new Mesh(sg, stoneMat); stone.castShadow = stone.receiveShadow = true; group.add(stone);
 
   // ------------------------------------------------------------------ the cube's walls (the painted faces) and the plinth faces
   {
-    const g = box(-CH, CH, c0 + 0.35, c0 + 8.8, -CH, CH);
+    const g = new BoxGeometry(2 * CH, 8.45, 2 * CH); g.translate(0, c0 + 0.35 + 8.45 / 2, 0);
     const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
     for (let i = 0; i < p.count; i++) {
       const az = Math.abs(n.getZ(i)) > 0.5, ax = Math.abs(n.getX(i)) > 0.5;
@@ -467,7 +396,8 @@ export function tomb(U, marble) {
       uv[i * 2] = (t + CH) / T.cubeW; uv[i * 2 + 1] = (p.getY(i) - c0) / T.cubeH;
     }
     g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    const m = new Mesh(g, byFace(faceMat, faceSide)); m.castShadow = m.receiveShadow = true; group.add(m);
+    g.clearGroups(); { const ix = g.index.array, keepI = [...ix.slice(0, 12), ...ix.slice(24, 36)]; g.setIndex(keepI); g.addGroup(0, 12, 1); g.addGroup(12, 6, 0); g.addGroup(18, 6, 1); }   // the four walls only
+    const m = new Mesh(g, [faceMat, faceSide]); m.castShadow = m.receiveShadow = true; group.add(m);
   }
   // the four verse panels, each laid in its sunk field a few millimetres proud of it: south (the pool face, +z), east
   // (+x), north, west
@@ -481,14 +411,14 @@ export function tomb(U, marble) {
     for (const [k, rot, seed] of F) {
       const m = new MeshStandardMaterial({ roughness: 0.55, metalness: 0, normalScale: new Vector2(1.2, 1.2), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       m.visible = false; setTimeout(() => paint(m, k, seed), 60 + 90 * wait++);
-      tombPatch(m, U, 'panel');
+      tombPatch(m, U, 'panel', PATCH());
       const g = new PlaneGeometry(FIELD.w, FIELD.h); g.rotateY(rot);
       const mesh = new Mesh(g, m); mesh.receiveShadow = true;
       mesh.position.set(Math.sin(rot) * off, c0 + (PANEL.y0 + PANEL.y1) / 2, Math.cos(rot) * off); group.add(mesh);
     }
   }
   {
-    const g = box(-T.plinW / 2, T.plinW / 2, Y.skirt, Y.plin - 0.22, -T.plinW / 2, T.plinW / 2);
+    const g = new BoxGeometry(T.plinW, T.plinH - 0.22, T.plinW); g.translate(0, Y.skirt + (T.plinH - 0.22) / 2, 0);
     const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
     for (let i = 0; i < p.count; i++) {
       const az = Math.abs(n.getZ(i)) > 0.5, ax = Math.abs(n.getX(i)) > 0.5;
@@ -496,7 +426,8 @@ export function tomb(U, marble) {
       uv[i * 2] = (t + T.plinW / 2) / T.plinW; uv[i * 2 + 1] = (p.getY(i) - Y.skirt) / T.plinH;
     }
     g.setAttribute('uv', new Float32BufferAttribute(uv, 2));
-    const m = new Mesh(g, byFace(plinMat, plinSide)); m.castShadow = m.receiveShadow = true; group.add(m);
+    g.clearGroups(); { const ix = g.index.array, keepI = [...ix.slice(0, 12), ...ix.slice(24, 36)]; g.setIndex(keepI); g.addGroup(0, 12, 1); g.addGroup(12, 6, 0); g.addGroup(18, 6, 1); }
+    const m = new Mesh(g, [plinMat, plinSide]); m.castShadow = m.receiveShadow = true; group.add(m);
   }
 
   // ------------------------------------------------------------------ the twelve columns
@@ -510,7 +441,7 @@ export function tomb(U, marble) {
     for (const [sx, sz] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) list.push([sx * COL_CORNER, sz * COL_CORNER, Math.atan2(sx, sz) + Math.PI / 4 * 0, true]);
     const parts = list.map(([x, z, rot, corner]) => { const g = (corner ? cgC : cg).clone(); g.rotateY(rot); g.translate(x, c0 + 0.35 - 0.25, z); return g; });
     const g = mergeGeometries(parts); planarUV(g, 1 / MARBLE_M, 0.2, 0.1);
-    const colMat = stoneMat.clone(); tombPatch(colMat, U, 'cols', 1.25);
+    const colMat = stoneMat.clone(); tombPatch(colMat, U, 'cols', PATCH(1.25));
     const m = new Mesh(g, colMat); m.castShadow = m.receiveShadow = true; group.add(m);
   }
 
@@ -520,7 +451,10 @@ export function tomb(U, marble) {
     const P = [], y0 = c0 + 0.1 + 7.0, y1 = c0 + 8.52, fr = 0.07;
     const pil = (x, z, rot) => {
       const g = [box(-0.48, 0.48, y0, y1, -0.02, 0.16), box(-0.4, 0.4, y0 + 0.12, y0 + 0.12 + fr, 0.16, 0.2), box(-0.4, 0.4, y1 - 0.12 - fr, y1 - 0.12, 0.16, 0.2),
-        box(-0.4, -0.4 + fr, y0 + 0.12, y1 - 0.12, 0.16, 0.2), box(0.4 - fr, 0.4, y0 + 0.12, y1 - 0.12, 0.16, 0.2)];
+        box(-0.4, -0.4 + fr, y0 + 0.12, y1 - 0.12, 0.16, 0.2), box(0.4 - fr, 0.4, y0 + 0.12, y1 - 0.12, 0.16, 0.2),
+        // the entablature breaks forward over it: its own dentils, frieze and cornice, a hand higher than the main one (r074, r139, r213)
+        box(-0.54, 0.54, y1, y1 + 0.28, 0, 0.24), box(-0.52, 0.52, y1 + 0.28, y1 + 0.78, 0, 0.3), box(-0.6, 0.6, y1 + 0.78, y1 + 0.94, 0, 0.42), box(-0.74, 0.74, y1 + 0.94, y1 + 1.3, 0, 0.62), box(-0.66, 0.66, y1 + 1.3, y1 + 1.62, 0, 0.5),
+        ...[-0.42, -0.21, 0, 0.21, 0.42].map((u) => box(u - 0.055, u + 0.055, y1 + 0.02, y1 + 0.25, 0.24, 0.33))];
       for (const q of g) { q.rotateY(rot); q.translate(x, 0, z); P.push(q); }
     };
     const zF = CH;
@@ -542,11 +476,18 @@ export function tomb(U, marble) {
         const q = box(hx - e, hx + e, hy - e, hy + e, -0.12, 0.006); q.rotateY(rot); q.translate(ox, 0, oz); X.push(q);
       }
     }
-    // and the low rectangular vents along the foot of the terrace's front wings, toward their outer ends (r033)
-    for (const sg of [-1, 1]) for (let i = 0; i < 6; i++) { const x = sg * (11.2 + i * 1.15); const q = box(x - 0.24, x + 0.24, 0.42, 0.74, T.terF - 0.12, T.terF + 0.006); X.push(q); }
     const g = mergeGeometries(X.map((q) => { for (const k of Object.keys(q.attributes)) if (!['position', 'normal'].includes(k)) q.deleteAttribute(k); return q; }));
     const m = new Mesh(g, new MeshStandardMaterial({ color: 0x2e2a26, roughness: 1, metalness: 0 })); group.add(m);
   }
 
+  // the door: two bronze leaves with raised lozenges, standing open inward (s224)
+  {
+    const L = [], hx = -T.lowW / 2 + 0.3;
+    for (const s of [-1, 1]) { const w = DOOR.hw, gs = [box(0, w, DOOR.y0, DOOR.y1, -0.03, 0.03)]; for (const [u, v] of [[0.3, 0.8], [0.62, 0.8], [0.46, 1.25], [0.3, 1.7], [0.62, 1.7], [0.46, 2.15]]) { const q = box(-0.09, 0.09, -0.09, 0.09, -0.055, 0.055); q.rotateZ(Math.PI / 4); q.translate(u * w / 0.92, DOOR.y0 + v, 0); gs.push(q); }
+      for (const q of gs) { q.rotateY(-s * 0.12); q.translate(hx, 0, s * w); L.push(q); } }
+    const m = new Mesh(mergeGeometries(L.map((q) => { q.deleteAttribute('uv'); return q; })), new MeshStandardMaterial({ color: 0x3a332a, roughness: 0.42, metalness: 0.75 })); m.castShadow = true; m.userData.noCollide = true; group.add(m);
+  }
+  group.position.y = TER.h; group.scale.set(TOMB.kx, TOMB.ky, TOMB.kx);
   return { group, stoneMat, faceMat };
 }
+export function build(ctx) { const S = shared(ctx), { group } = tomb(S.U, S.marble); group.userData.applyColors = nightHook(S); return group; }

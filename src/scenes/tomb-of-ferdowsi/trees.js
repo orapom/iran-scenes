@@ -1,7 +1,7 @@
 // Trees in 3D, adapted from the Golestan Palace scene (itself from Masuleh): a tapered trunk and limbs, and a crown of
 // many leaf clumps (three crossed cards of drawn leaves each), lit as part of the crown and swaying in the wind. For
 // the Ferdowsi garden: ash and elm-like broadleaves along the walks, tall Eldar pines, dark cypress spires, and the
-// clipped ball trees on short stems by the terrace. Two instanced draws for all of them (wood, leaves).
+// clipped ball trees on short stems by the terrace. Instanced draws (wood, leaves, needles) by squares of the garden.
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
   InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
@@ -10,8 +10,9 @@ import { rng } from '../../tex.js';
 
 // crown shape per kind: radius across (x h), height of the crown (x h), where its middle sits (x h), clumps, clump size
 const SHAPE = {
-  chenar: { rx: 0.44, ry: 0.36, cy: 0.66, n: 80, cs: 0.14, limbs: 6, bark: [0.58, 0.56, 0.48] },
-  elm: { rx: 0.36, ry: 0.34, cy: 0.6, n: 36, cs: 0.2, limbs: 4, bark: [0.4, 0.37, 0.33] },
+  chenar: { rx: 0.34, ry: 0.42, cy: 0.6, n: 84, cs: 0.115, limbs: 6, bark: [0.62, 0.58, 0.48] },
+  hedgerow: { rx: 0.5, ry: 0.5, cy: 0.46, n: 60, cs: 0.17, limbs: 0, bark: [0.4, 0.37, 0.33] },
+  elm: { rx: 0.35, ry: 0.38, cy: 0.58, n: 62, cs: 0.13, limbs: 5, bark: [0.4, 0.37, 0.33] },
   pine: { rx: 0.2, ry: 0.42, cy: 0.55, n: 30, cs: 0.17, limbs: 0, bark: [0.35, 0.3, 0.26] },
   walnut: { rx: 0.42, ry: 0.3, cy: 0.62, n: 46, cs: 0.2, limbs: 5, bark: [0.55, 0.53, 0.49] },
   oak: { rx: 0.36, ry: 0.32, cy: 0.62, n: 42, cs: 0.19, limbs: 5, bark: [0.36, 0.33, 0.29] },
@@ -21,7 +22,7 @@ const SHAPE = {
   alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.3, 0.29, 0.28] },
   poplar: { rx: 0.11, ry: 0.44, cy: 0.54, n: 34, cs: 0.1, limbs: 0, bark: [0.55, 0.55, 0.5] },
   bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.3, 0.27, 0.22] },
-  ash: { rx: 0.4, ry: 0.36, cy: 0.62, n: 60, cs: 0.15, limbs: 5, bark: [0.45, 0.43, 0.38] },
+  ash: { rx: 0.36, ry: 0.4, cy: 0.6, n: 70, cs: 0.125, limbs: 5, bark: [0.45, 0.43, 0.38] },
   eldar: { rx: 0.22, ry: 0.4, cy: 0.58, n: 46, cs: 0.13, limbs: 0, bark: [0.38, 0.32, 0.27] },
   cypress: { rx: 0.1, ry: 0.46, cy: 0.52, n: 30, cs: 0.09, limbs: 0, bark: [0.3, 0.26, 0.22] },
   ball: { rx: 0.42, ry: 0.36, cy: 0.66, n: 26, cs: 0.2, limbs: 0, bark: [0.35, 0.3, 0.25] },
@@ -108,13 +109,15 @@ function clumpGeometry() {
   g.setAttribute('normal', new Float32BufferAttribute(n, 3)); g.setIndex(idx); return g;
 }
 
-export function trees3d(patchMist = () => {}) {
-  const uniforms = { uTime: { value: 0 } };
+export function trees3d(patchMist = () => {}, uLamp = { value: 0 }) {
+  const uniforms = { uTime: { value: 0 }, uLamp };
+  // by night the garden's lamps and floodlights reach the lower crowns and trunks near the plaza and the ponds (s18, s45, r335)
+  const night = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; varying vec3 vTw;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.86, 0.55) * uLamp * (0.75 * exp(-max(vTw.y - 2.0, 0.0) / 6.0) * exp(-max(max(abs(vTw.x) - 26.0, abs(vTw.z - 35.0) - 60.0), 0.0) / 9.0) + 0.02);'); };
   const mkLeaf = (map, key) => {
   const leafMat = new MeshStandardMaterial({ map, alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide, roughness: 0.85, metalness: 0 });
   leafMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aCenter; attribute vec4 aWind;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aCenter; attribute vec4 aWind; varying vec3 vTw;')
       // the crown's own normal: out from its middle, a little up
       .replace('#include <defaultnormal_vertex>', `
         vec3 cwp = (instanceMatrix * vec4(position, 1.0)).xyz;
@@ -127,9 +130,10 @@ export function trees3d(patchMist = () => {}) {
         vec2 lean = vec2(sin(uTime * 0.9 + aWind.z) * 0.6 + sin(uTime * 2.3 + aWind.z * 3.1) * 0.15, sin(uTime * 0.7 + aWind.z * 1.7) * 0.25);
         mvPosition.xz += lean * hk * hk * aWind.y * 0.012 * gust;
         mvPosition.xyz += vec3(sin(uTime * 3.7 + aWind.w * 40.0), sin(uTime * 4.3 + aWind.w * 23.0) * 0.6, cos(uTime * 3.1 + aWind.w * 31.0)) * 0.05 * hk * gust;
+        vTw = mvPosition.xyz;
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); night(sh);
   };
   leafMat.customProgramCacheKey = () => 'tf-' + key;
   patchMist(leafMat, { key });
@@ -139,16 +143,18 @@ export function trees3d(patchMist = () => {}) {
   const woodMat = new MeshStandardMaterial({ map: barkTexture(), roughness: 0.95, metalness: 0 });
   woodMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aWind;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec4 aWind; varying vec3 vTw;')
       .replace('#include <project_vertex>', `
         vec4 mvPosition = instanceMatrix * vec4(transformed, 1.0);
         float hk = clamp((mvPosition.y - aWind.x) / aWind.y, 0.0, 1.2);
         float gust = 0.6 + 0.4 * sin(uTime * 0.31 + aWind.z * 0.7);
         vec2 lean = vec2(sin(uTime * 0.9 + aWind.z) * 0.6 + sin(uTime * 2.3 + aWind.z * 3.1) * 0.15, sin(uTime * 0.7 + aWind.z * 1.7) * 0.25);
         mvPosition.xz += lean * hk * hk * aWind.y * 0.012 * gust;
+        vTw = mvPosition.xyz;
         mvPosition = modelViewMatrix * mvPosition;
-        gl_Position = projectionMatrix * mvPosition;`);
+        gl_Position = projectionMatrix * mvPosition;`); night(sh);
   };
+  woodMat.customProgramCacheKey = () => 'tf-wood3d';
   patchMist(woodMat, { key: 'wood3d' });
 
   // plant([{kind, x, y, z, h, tint [r,g,b]}], lightDir): lightDir is the sun's direction (to the sun), for the crowns' shading
@@ -169,7 +175,7 @@ export function trees3d(patchMist = () => {}) {
       // trunk: up to the crown's middle, leaning a little
       if (t.kind !== 'bush') {
         const thin = t.kind === 'poplar' || t.kind === 'cypress' || t.kind === 'ball';
-        const tr = Math.max(t.kind === 'ball' ? 0.05 : 0.12, h * (thin ? 0.018 : 0.026)), top = new Vector3(t.x + R(-0.4, 0.4), C.y, t.z + R(-0.4, 0.4));
+        const tr = Math.max(t.kind === 'ball' ? 0.05 : 0.12, h * (thin ? 0.018 : 0.0165)), top = new Vector3(t.x + R(-0.4, 0.4), C.y, t.z + R(-0.4, 0.4));
         wood.push({ a: new Vector3(t.x, t.y - 0.5, t.z), b: top, r0: tr, r1: tr * 0.45, wind, col: S.bark });
         // the big limbs run out to the lobes of the crown, then a few smaller ones
         if (S.limbs) for (const lb of lobes) {
@@ -184,7 +190,8 @@ export function trees3d(patchMist = () => {}) {
       // clumps: gathered in a few sub-crowns (the big limbs' own masses) so the crown has lobes and sky holes; mostly
       // near each lobe's surface, a few inside; poplar a tall column
       const tv = t.kind === 'bush' || t.kind === 'ball' ? R(0.92, 1.05) : R(0.82, 1.15), hue = R(-0.04, 0.04);
-      for (let k = 0, N = Math.round(S.n * 1.7); k < N; k++) {
+      const dens = t.d || 1, big = 1 / Math.sqrt(dens);   // d < 1: a far tree with fewer, larger clumps
+      for (let k = 0, N = Math.round(S.n * 1.7 * dens); k < N; k++) {
         const lb = lobes[k % nl];
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
         const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.55, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
@@ -196,17 +203,17 @@ export function trees3d(patchMist = () => {}) {
         const rad = Math.hypot(x, y, z);
         const lit = Math.max(0, d.dot(lightDir)), ao = 0.35 + 0.65 * Math.min(1, rad), low = 0.6 + 0.4 * (y * 0.5 + 0.5);
         const k2 = (t.kind === 'eldar' || t.kind === 'cypress' ? 0.92 : 0.76) * ao * low * (0.6 + 0.42 * lit) * R(0.78, 1.15) * tv;
-        const s = h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === 'poplar' || t.kind === 'cypress' ? 1.6 : 1) * (nl > 1 ? 0.85 : 1);
+        const s = big * h * S.cs * 1.35 * R(0.7, 1.2) * (t.kind === 'poplar' || t.kind === 'cypress' ? 1.6 : 1) * (nl > 1 ? 0.85 : 1);
         q.setFromAxisAngle(up, r() * 6.28);
         const fl = t.flowers && r() < 0.4, pink = t.flowers === 'pink';
         const yl = R(-0.03, 0.05) + hue;
         leaves.push({ nd: t.kind === 'eldar' || t.kind === 'cypress' || t.kind === 'pine', p, s: fl ? s * 0.6 : s, q: q.clone(), c: fl ? (pink ? [0.95 * k2, 0.45 * k2, 0.6 * k2] : [0.85 * k2, 0.1 * k2, 0.08 * k2]) : [(t.tint[0] + yl) * k2 * 1.1, t.tint[1] * k2 * 1.1, (t.tint[2] - yl * 0.5) * k2 * 1.05], center: C, wind: [...wind, r()] });
       }
     }
-    // leaves
-    const o = new Object3D(), col = new Color();
-    for (const [mat, list] of [[leafMat, leaves.filter((L) => !L.nd)], [needleMat, leaves.filter((L) => L.nd)]]) {
-      if (!list.length) continue;
+    // drawn in squares of 45 m, so what is behind the camera (or outside a mirror's view) costs nothing
+    const o = new Object3D(), col = new Color(), CELL = 45;
+    const squares = (list, at) => { const m = new Map(); for (const q of list) { const [x, z] = at(q), k = `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; if (!m.has(k)) m.set(k, []); m.get(k).push(q); } return [...m.values()]; };
+    for (const [mat, all] of [[leafMat, leaves.filter((L) => !L.nd)], [needleMat, leaves.filter((L) => L.nd)]]) for (const list of squares(all, (L) => [L.center.x, L.center.z])) {
       const lg = clumpGeometry(), lm = new InstancedMesh(lg, mat, list.length);
       const cen = new Float32Array(list.length * 3), wnd = new Float32Array(list.length * 4);
       list.forEach((L, i) => {
@@ -214,21 +221,22 @@ export function trees3d(patchMist = () => {}) {
         cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
       });
       lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
-      lm.frustumCulled = false; scene.add(lm);
+      lm.computeBoundingSphere(); lm.boundingSphere.radius += 1; scene.add(lm);
     }
     // wood
-    const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
-    // taper: the top ring is narrower, set per instance by scaling → use a cone ratio in the geometry and the instance's r0
-    const pa = wg.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0.5) { pa.setX(i, pa.getX(i) * 0.45); pa.setZ(i, pa.getZ(i) * 0.45); }
-    wg.computeVertexNormals();
-    const wm = new InstancedMesh(wg, woodMat, wood.length), ww = new Float32Array(wood.length * 4);
-    wood.forEach((w, i) => {
-      d.subVectors(w.b, w.a); const len = d.length(); d.normalize();
-      o.position.copy(w.a); o.quaternion.setFromUnitVectors(up, d); o.scale.set(w.r0, len, w.r0); o.updateMatrix(); wm.setMatrixAt(i, o.matrix);
-      wm.setColorAt(i, col.setRGB(...w.col)); ww.set([...w.wind, 0], i * 4);
-    });
-    wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4));
-    wm.frustumCulled = false; scene.add(wm);
+    for (const list of squares(wood, (w) => [w.a.x, w.a.z])) {
+      const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
+      // taper: the top ring is narrower, set per instance by scaling
+      const pa = wg.attributes.position; for (let i = 0; i < pa.count; i++) if (pa.getY(i) > 0.5) { pa.setX(i, pa.getX(i) * 0.45); pa.setZ(i, pa.getZ(i) * 0.45); }
+      wg.computeVertexNormals();
+      const wm = new InstancedMesh(wg, woodMat, list.length), ww = new Float32Array(list.length * 4);
+      list.forEach((w, i) => {
+        d.subVectors(w.b, w.a); const len = d.length(); d.normalize();
+        o.position.copy(w.a); o.quaternion.setFromUnitVectors(up, d); o.scale.set(w.r0, len, w.r0); o.updateMatrix(); wm.setMatrixAt(i, o.matrix);
+        wm.setColorAt(i, col.setRGB(...w.col)); ww.set([...w.wind, 0], i * 4);
+      });
+      wg.setAttribute('aWind', new InstancedBufferAttribute(ww, 4)); wm.computeBoundingSphere(); wm.boundingSphere.radius += 1; scene.add(wm);
+    }
     return { leaves: leaves.length, wood: wood.length };
   }
   return { uniforms, leafMat, needleMat, woodMat, plant };

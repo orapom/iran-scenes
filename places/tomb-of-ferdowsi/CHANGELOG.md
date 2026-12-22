@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the true plan, walkable, and the hall under the terrace
+- **Changed:** the whole site rebuilt to its real plan (OpenStreetMap and a satellite view, checked on three aerials): the
+  long pool 13.7 m wide instead of 28, the terrace 29 m square with stairs on all four sides instead of 38 m with one,
+  the tomb 10.8 m over its cornice and 18.5 m high instead of 12.7 and 22.8, both lily ponds, the statue in the eastern
+  one facing the long pool, the ring of scalloped flower beds, the patterned paving, three clusters of fountain heads,
+  small basins, green pools, 522 trees where their crowns really stand.
+- **Added:** explore mode (walk, climb, fly) with two floors; the hall under the terrace with its twenty columns, the
+  grave, screens, reliefs, chandelier; the gallery and the tiled shaft, entered by the west door; the two sunken
+  stairs; the site map; visitors from the shared library; the tomb's breaking entablature, stepped skirt and door.
+- **View:** the same picture (statue and tomb, r050), now from its real spot; the phone shows both whole.
+- **Reviewed by:** Codex: unavailable (usage limit); own comparison with r050, r034, r074, r080, r139, r213, r066, r070, r008.
+- **Left:** see README, Known gaps: museum and other buildings, the statue's likeness, a clean frame-time measurement.
+
 ## 2026-12-22: place folder
 - **Changed:** places/tomb-of-ferdowsi/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none

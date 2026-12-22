@@ -4,7 +4,7 @@
 - **Province / country:** «خراسان رضوی» / Razavi Khorasan, Iran (map pin 36.4861 N, 59.5175 E)
 - **Scene:** `src/scenes/tomb-of-ferdowsi.js`, parts in `src/scenes/tomb-of-ferdowsi/`
 - **Live:** https://orapom.github.io/iran-scenes/tomb-of-ferdowsi/
-- **State:** built (`built: true` in `src/places.js`); last round of work 20 Dec 2026 (commit `1dd75db`)
+- **State:** built, walkable outside and in; last round of work 22 Dec 2026
 
 ## What it is
 The mausoleum of Ferdowsi, the poet of the Shahnameh (the Persian national epic), at Tus near Mashhad. The present
@@ -20,32 +20,35 @@ beside the pool. It was first built 1928–1934 for the poet's millenary and reb
 از نو ساخته شد.
 
 ## The viewpoint and why
-The camera stands on the paving at the south coping of the statue's lily pond, eye height 1.6 m, and looks past the
-seated statue to the tomb behind it on the left. This is the common visitor photo of the statue with the tomb (refs
-r050, r082). Desktop / landscape: position (42.5, 1.6, 39.5), looking at (38.0, 3.2, 20.0), vertical fov 60°: the
-statue with its plinth about a quarter of the frame height, seen about 35° from his front (face three-quarter, both
-hands, the book), the tomb whole at the far left. Phone / portrait (aspect < 0.8): position (48.5, 1.6, 42), looking
-at (39.1, 4.6, 24.3), fov 66° (×1.3 in portrait): the statue three-quarter at the right, the tomb's pool face and east
-side at the left edge. Axes: x across (right +), y up, z toward the original pool camera; the tomb's cube is centred at
-x = z = 0.
+The camera stands at the south end of the statue's lily pond, eye height 1.6 m: the seated poet across the water on the
+right, the whole tomb on its terrace on the left, as in photo r050 and many visitors' pictures. Desktop: (32.4, 1.6,
+65.3) looking at (32.0, 5.0, 45.0), fov 58°. Phone (aspect < 0.8): (35.4, 1.6, 72.5) looking at (30.2, 6.4, 45.0), fov
+60° (×1.3), a little further back, so both the statue and the whole tomb stand in the narrow frame. Axes: x right when
+facing the tomb, y up, z toward the long pool; the -z axis looks 44.9° east of north.
 
-Why: the first rounds used the classic view along the long pool to the tomb (r086, r333). The owner then asked for the
-statue to be in the scene; the statue really stands about 44° right of the pool axis, out of that frame, so on
-20 Dec 2026 the camera moved to the pond (review 4 in `reviews/`). A portrait frame cannot hold the whole tomb and a
-frontal statue from any spot (their bearings differ by 38–70°), so the phone shows only the tomb's edge.
+The owner asked for the statue and the tomb together (20 Dec 2026). Until 22 Dec 2026 the pond had been placed too near
+the tomb; at its true place the same view now matches r050.
 
 ## How it is built
-| Part | File(s) | How |
+The site's plan is in `plan.js`; everything is placed from it.
+
+| Part | File in `src/scenes/tomb-of-ferdowsi/` | How |
 |---|---|---|
-| assembly, cameras, light | `src/scenes/tomb-of-ferdowsi.js` | Desktop and phone cameras switched by aspect, sun and a 4096² shadow map drawn once, fog and haze, day/night colours, the two water mirrors, the statue's time-sliced carving in `update()`. `?debug=1` exposes `window.__ferdowsi` (build ms, triangles); `window.__ferdCam` overrides the camera. |
-| mausoleum | `src/scenes/tomb-of-ferdowsi/tomb.js` | Terrace with a 13-step flight between cheek walls and 6 vents per wing, ledge, lower tier, chamfered skirt, plinth (framed band on the pool face), cube with 12 fluted bull-capital columns, square sunk panels over the capitals, the winged figure on the pool face and a pierced quatrefoil on the other three, dentils, frieze, cornice, two attic blocks with 11 small X-shaped openings per face. Painted canvas sheets (colour + height → normal map); `paintPanel()` writes the verses after the first frames. |
-| verses | `src/scenes/tomb-of-ferdowsi/texts.js`, `font.js` | The 48 couplets of the four panels (12 each), read from close photos and checked against the Shahnameh text; a nastaliq font (Open Font License 1.1) cut down to the 33 letters used, embedded as base64 WOFF2 with its licence. |
-| stone, paving, lawn | `src/scenes/tomb-of-ferdowsi/tex.js` | Canvas textures, nothing loaded from files: pale grey-white veined marble ashlar, grey-buff paving slabs in running bond, noise, lawn. |
-| garden and long pool | `src/scenes/tomb-of-ferdowsi/garden.js` | The long pool and coping, the quincunx of fountain posts with small jets and ripple rings, walks, knot beds of clipped box with roses, clipped ball trees, hedges, lawns, lamp standards, ground uplights, the paved forecourt, visitors (five kinds), the tree list. |
-| water | `src/scenes/tomb-of-ferdowsi/water.js` | Planar mirror (three's `Reflector`, adapted from the Golestan Palace scene) over a pale green floor with darker bands at the walls and fresnel sky; reused for the lily pond in dark olive at 0.32 resolution. |
-| lily pond | `src/scenes/tomb-of-ferdowsi/pond.js` | 12 × 16 m basin, pale coping, ~260 notched lily leaves with painted veins and white/pink flowers, a short bubbler, a 1.0 m clipped hedge in two runs, a stone bench, two dark lantern standards, paving with lamp pools at night. |
-| statue | `src/scenes/tomb-of-ferdowsi/statue.js`, `carve.js` | Dark speckled granite plinth, rough-pitched marble slab, the seated poet at 1.6 × life carved as one signed-distance surface and meshed (surface nets with cavity shading) in Web Workers in 11 parts; a coarse carving appears first and stays as the stand-in in the mirrors. Marble shader with grey in the hollows; a small floodlight for night. |
-| trees | `src/scenes/tomb-of-ferdowsi/trees.js` | Trunks, limbs and crossed leaf-card crowns (adapted from the Golestan Palace and Masuleh scenes): ash and elm, tall Eldar pines, cypresses, clipped ball trees; two instanced draws with wind sway. |
+| assembly, cameras, light, walking | `../tomb-of-ferdowsi.js` | builds the parts, the two mirrors, the shadow, explore mode with two floors (`g`, `hall`), and hides what cannot be seen from where one is |
+| site plan, trees' places | `plan.js`, `treeplan.js` | numbers from OSM and the satellite view |
+| terrace | `terrace.js` | four stairs, parapets, inner platform, hexagonal floor, windows, the two green pools, the two sunken stairs |
+| mausoleum | `tomb.js`, `stone.js` | lower tier with its west door, skirt, plinth, cube with 12 bull-capital columns, breaking entablature, attic; hollow |
+| verses | `texts.js`, `font.js` | the four panels' 48 couplets in nastaliq |
+| hall, gallery and shaft | `hall.js`, `interior-tex.js`, `glow.js` | rooms with baked lamp light, a polished floor (a mirrored copy under it) |
+| reliefs | `relief.js` | height fields of rounded forms: the court, the hero and the dragon, the labours; plaques on the stairs |
+| chandelier | `chandelier.js` | two tiers of arms, chain |
+| garden, beds, long pool, basins, wall | `garden.js`, `paving.js`, `hedge.js` | patterned plaza, scalloped beds, walks, lawns, fence |
+| fountain heads, lamps | `fountain.js`, `lamps.js` | instanced |
+| lily ponds, water | `pond.js`, `water.js` | chamfered basins, lilies; planar mirrors that take turns |
+| statue | `statue.js`, `carve.js` | the seated poet as one signed-distance carving meshed in workers |
+| trees | `trees.js` | leaf-card crowns, drawn by 45 m squares |
+| visitors | `visitors.js` | from `src/lib/people.js` |
+| site map | `sitemap.js` | the whole garden and the hall, 45 areas |
 
 ## Day and night
 Day: a clear Khorasan day, the sun high on the left over the trees beside the tomb (screen position −0.12, 0.76),
@@ -53,30 +56,28 @@ light from direction (−0.72, 0.62, 0.3). Night: the tomb floodlit gold from be
 from the dusk photo r333), lantern standards lit, warm pools of light on the paving, fountain caps glowing softly, the
 statue lit by a small floodlight in the water in front of it (as in night photos c6 and s240), reflections in both waters.
 
+Inside, the lamps, the chandelier and the lit reliefs burn day and night; only the windows change.
+
 ## Eras
 `today` only. The 1934 building and the 1964–1968 rebuild have the same form; the earlier tombs are not shown.
 
 ## Known gaps
-- The statue's face reads harsher and blockier than the marble (eyes and brows at ~2.5 mm cells); turban wraps more
-  regular than the real folds; the robe's lower folds and the book's pages simpler than the carving; the surface
-  smoother than the weathered, sugar-grained marble.
-- The verses are a painted texture with a carved look (normal map), not carved geometry.
-- Night photos show the statue lit by several floods with hard shadows; the scene has one lamp plus soft spill.
-- No flower borders by the pond. Paving lacks the real geometric pattern. Trees are card clumps, lighter and more
-  regular than the real ashes and Eldar pines.
-- The phone frame shows only the tomb's edge (by design, see above). The classic axial view along the pool is no longer
-  the scene's view; the long pool and fountain posts are out of frame.
-- The plinth band (a prose record naming people) is left as a plain band; the statue's name plate is left plain.
-- Frame cost is over the ~6 ms budget (see below); start-up went over 1.5 s under load in round 6.
-- Stale code comments: the header of `tomb-of-ferdowsi.js` still describes the classic pool view; the header of
-  `tomb.js` still gives the first round's sizes while its constants hold the round-7 values.
+- Not built yet (on the site map, grey): the museum, library, treasury, eastern pavilion, shop and service buildings, the
+  entrance gate, the graves of the two modern poets and singers in the garden.
+- The hall's column grid and the depth of the outer ring are read from three photos (grade C); no plan was found.
+- The reliefs follow the photos' subjects, not the real carvings line for line; which scene is on which side wall is
+  not known. The verse tablet and the gravestone's inscription are left plain (not legible in the photos).
+- The statue's likeness: a new model is being made in a separate trial; face, turban and folds are still simpler.
+- The plinth band (a prose record naming people) is left as a plain band; the statue's name plate too.
+- The marble is one pale stone; the real one shows more warm and grey blocks close by (r074, r139).
+- The sky is hung as for a view to the south-south-west (see the comment in the scene) so that the sun and the moon stay
+  clear of the trees; the camera really looks north-east.
+- Trees are leaf cards; lamps' exact places are estimated.
 
 ## Frame time
-Last measured in round 7 (build log 2026-12-20, `briefs/2026-12-20-progress.md`), on the build machine under load
-(load average 6–9, noisy): 2560×1600 best day 7.5 ms, night 8.4 ms (other runs 11–20 ms while the load peaked);
-1280×800 DPR 1 5.1 ms; 1920×1080 night 10.8 ms under load; 360–390k triangles. Start-up: view ready 1.0–1.1 s, the
-coarse statue about 0.7 s later, then the fine one. Round 6 in quieter conditions: 2560×1600 day 5.6–8.4 ms, night
-8.2–9.7 ms. Over the repo's ~6 ms budget.
+22 Dec 2026, opening view at 2560×1600, measured in turn with the earlier live version on a very busy machine (load
+80–130): day best 10.0 ms against 10.0–11.1 ms, night best 13.6 ms against 10.3–13.3 ms; 376k triangles against 363k. On
+quieter days that earlier version measured 7.5–8.4 ms. A clean measurement is still to be made. Hall 2–5 ms at 1280×800.
 
 ## History of the place
 Ferdowsi died at Tus around 1020 and was buried in the garden of his own house; for centuries the grave had at most a

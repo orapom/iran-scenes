@@ -16,9 +16,61 @@ r048 and d3 are frontal long-lens views of the tomb, r086 the classic axial view
 | Site and building (published) | complex about 6 ha; building footprint 1,043 m² | https://fa.wikipedia.org/wiki/آرامگاه_فردوسی (not checked against the scene) |
 | Material | mainly white marble | https://en.wikipedia.org/wiki/Tomb_of_Ferdowsi |
 
+## Site plan
+Frame: the scene's metres, x right when facing the tomb from the pool, z toward the pool, origin under the cube's middle
+(36.486104 N, 59.517541 E); the -z axis looks 44.9° east of north. Code: `src/scenes/tomb-of-ferdowsi/plan.js`.
+Grades: A published, B from a scaled plan or satellite view, C from photos, D estimate. "Sat" is a free world satellite
+basemap (zoom 19) turned into this frame; it sits 1 m left and 2 m toward the pool of the OSM outlines, corrected.
+
+| Fact | Value | Grade, source |
+|---|---|---|
+| Garden inside its fence | 277 × 225 m | B, OSM way 187756493 |
+| Long pool | 13.7 × 41.4 m (x ±6.85, z 34.4–75.8). Two travel pages say 10 × 30 m | B, OSM way 187758074, sat |
+| Terrace | 29 × 29 m; with its four stairs 35.6 m | B, OSM ways 187758045, 966196557 |
+| Stairs | south 11.4 m wide, east, west and north ~6.2 m; 11 steps each | B, OSM ways 966196562–604; 11 steps counted on r074 |
+| Lily ponds | 8.8 × 11.2 m, corners cut; x ±29.6–38.4, z 51.2–62.4 | B, OSM ways 353167658, 353167659, aerial r034 |
+| Statue | near the outer edge of the eastern pond, middle of its long side, facing the long pool: (36.6, 56.8), yaw −90° | C, aerials r034, r149; r050 |
+| Ring of flower beds | x 12.6–16.3, z 25–85.4, 3.6 m wide, three pieces a side, open on the axis | B, sat; pattern from r034 |
+| Plaza | x ±24, z −26.5 to 91 | B, sat |
+| Small basins | 4.4 m square on the north, west and east axes, 35–38 m from the middle | B, sat, r034 |
+| Trees | 522 crowns placed from the sat view (`treeplan.js`); trunks along the plaza set back under their crowns | B |
+| Buildings not built yet | museum 20 × 24 m at x −89…−65, z −14.5…5.6; library; treasury; eastern pavilion; shop; service buildings | B, OSM (site map) |
+
+## Terrace
+| Fact | Value | Grade, source |
+|---|---|---|
+| Height | 1.65 m: 11 steps of 15 cm. OSM gives 1.4 m (11 × 12.7 cm) | C, r074 counted, step height D |
+| Parapet | 0.85 m over the floor, coped; sloping walls beside the stairs | C, r074, r080, r139 |
+| Inner platform | 20 m square, two steps up, its own parapet 0.72 m, open 3.9 m in the middle of each side | B sat, C r080, s8 |
+| Floor | hexagonal slabs ~0.62 m across | C, s8 |
+| Windows | five low barred openings per wing on the east and west walls (one narrow, four wide) | C, r139, r213 |
+| North pools | turquoise, either side of the north stair, x 3.7–14.5, wall 0.95 m | B sat, C r034, r139 |
+| Sunken stairs | along the west wall, x −17.2…−14.5, open at the far ends; 25 steps down | B sat, C r213; depth from the hall's |
+
+## The hall under the terrace
+| Fact | Value | Grade, source |
+|---|---|---|
+| Hall | 30 × 30 m, 5 m deep; ~900 m² | A, travel pages in SOURCES.md; https://iranicaonline.org/articles/ferdowsi-iii |
+| Entrance | on the west | A, the same |
+| Columns | 20 below, 8 above, regular twenty-sided, 0.70 m thick, 4.60 m high, marble (one page says 24 below) | A, the same |
+| Column grid | 8 round the well at (±3, ±4) and (±4, ±3); 12 in the outer ring at ±3 and ±10 | C, read off r070, r066, r008: check |
+| Well over the grave | ~7.4 m square, with a lattice balustrade | C, r070 |
+| Gravestone | marble, 0.90 × 1.54 × 0.5 m, on two low granite steps | A size; C steps, r066 |
+| Wall and floor marble | walls 20 × 50 cm; floor 90 × 90 and 40 × 90 cm | A, travel page |
+| Ceiling of the shaft | stepped, mosaic tile, 23 m over the hall floor; here 22.4 m | A; pattern C, s34, r070 |
+| Reliefs | east wall: two, either side of the verse tablet and the gilt medallion; long ones on the side walls; six plaques on the stair walls | C, r070, r011, r072, s186–s217; which side wall holds which scene is not known |
+| Gallery | level with the platform; three tiled panels a side between palm-stem borders, marble above | C, r070 |
+
 ## Tomb (`tomb.js`, constant `T`)
 First measured on r086 with the cube's width as scale (build log 2026-12-15), re-measured on r048 and d3 in round 7
 (build log 2026-12-20). Ratios are of the cube's width over the cornice.
+
+**True size (22 Dec 2026):** the sizes below are the module's own units. They were scaled from a cube taken as 11.8 m;
+the satellite view shows the roof 10.7 m wide, OSM draws the cube 9.8 m (10.9 m over the columns), and the published
+height is 18 m. So the tomb is set at 0.85 across and 0.83 up: walls 10.0 m, cornice 10.8 m, top 18.5 m over the
+garden. The lower tier was remeasured on r080 (tier : plinth : skirt : cube = 40 : 37 : 15 : 135) and is now 3.0 units
+high (2.5 m); the skirt is three slopes and two steps (r074); the entablature breaks forward over the middle columns
+(r074, r139, r213). The rows Terrace, Stair, Terrace vents and Ledge below are superseded by "Terrace" above.
 
 | Fact | Value | Source |
 |---|---|---|
@@ -44,8 +96,14 @@ First measured on r086 with the cube's width as scale (build log 2026-12-15), re
 | Plinth band | pool face only: two lines of prose recording the building's making (names people; left plain in the scene) | build log 2026-12-20 (pass 6): photo cm20 |
 
 ## Garden and pond
+Superseded by "Site plan" above where they differ (the earlier rounds had no scaled plan): the long pool, the fountain
+posts' grid, walks and beds, the statue's pond, the placement of the statue.
+
 | Fact | Value | Source |
 |---|---|---|
+| Fountain heads | three clusters along the pool, eight round one, ring ~3.3 m, first ~9 m from the tomb end | C, aerials r034, r224 |
+| Paving | pale marble slabs crossed by zigzag bands of river cobbles, cobble medallions ~1.3 m with twelve spokes | C, s143, s134, r139, r034 |
+| Lamp standards | dark pole ~4 m, tapered glass lantern wide at the top | C, r034, r050, r082 |
 | Long pool | 28 m wide (first read 28 × 48 m), now z 33.5–76.5, a ~14 m paved forecourt to the stair foot | build log 2026-12-15 (r086); 2026-12-19 (aerial r224) |
 | Fountain posts | quincunx, rows every 5.2 m, x = ±2.75, ±8.25 / 0, ±5.5; slim drums ~0.35 m across (later girth × 0.76), 0.47 m out of the water, collar and six-lobed bud cap | build log 2026-12-15 and 2026-12-19: r086, r314 |
 | Walks and beds | pool walk to the knot beds at x 18.5, beds 3 m, outer walk to x 27 | build log 2026-12-19: aerial r224 |
