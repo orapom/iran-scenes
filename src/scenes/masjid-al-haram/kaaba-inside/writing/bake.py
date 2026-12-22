@@ -1,234 +1,153 @@
 #!/usr/bin/env python3
-"""Shapes the words of texts.mjs into fixed outlines: letters.js (each letter form once) and lines.js (where every
-letter of every field stands). Run by hand:  python3 bake.py <Amiri-Bold.ttf>   (needs node, hb-shape, fonttools, numpy,
-pillow). Font: Amiri Bold (SIL Open Font License 1.1; the licence text is in src/scenes/imam-reza-shrine/fonts.js).
-- hb-shape joins the letters. Then, as in the thuluth jali of the kiswa, everything above the letters' bodies is drawn
-  taller (`warp`: alif, lam, kaf, ta), dots keep their shape, and the vowel signs are drawn lighter.
-- The words run in one line that fills the field's height; a word may ride up over the tail of the one before it, as in
-  the real pieces, but only when most of that one has passed (LAP), so the reading order is never in doubt. No word
-  touches another (GAP) or its frame."""
-import json, os, re, subprocess, sys
+"""Sets the words of texts.mjs in the kiswa's hand and writes them as fixed outlines: letters.js (each letter form once) and
+lines.js (where every letter of every field stands). Run by hand (needs node, cc, hb-shape, fonttools, numpy, scipy, pillow):
+  nice python3 bake.py <LaylaThuluth.ttf> [cache folder] [jobs]
+Font: Layla Thuluth 2.0, SIL Open Font License 1.1 (openfontlicense.org; the licence's text: src/scenes/imam-reza-shrine/fonts.js).
+hand.py shapes a word, stack.py stacks the words of a field; here are the fields, the small signs in the gaps, the files."""
+import hashlib, json, os, pickle, subprocess, sys
+from multiprocessing import Pool
 import numpy as np
-from PIL import Image, ImageDraw
-from fontTools.ttLib import TTFont
-from fontTools.pens.recordingPen import DecomposingRecordingPen
+from scipy.ndimage import distance_transform_edt as edt
 
-HERE = os.path.dirname(os.path.abspath(__file__)); FONT = sys.argv[1]
-F = TTFont(FONT); GS = F.getGlyphSet(); ORDER = F.getGlyphOrder(); CLS = F['GDEF'].table.GlyphClassDef.classDefs
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from hand import C, R, UP, word, raster, mv, area, flat, outline, stretched, ismark, box
+import stack as S
+CACHE = sys.argv[2] if len(sys.argv) > 2 else None; JOBS = int(sys.argv[3]) if len(sys.argv) > 3 else 2
 T = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"import * as T from '{HERE}/texts.mjs'; console.log(JSON.stringify(T))"]))
-KNEE, TALL, MARK = 330, 2.8, 0.92           # the height the stretch starts at, how much, the vowel signs' size
-CELL = 22                                    # font units a pixel when words are packed
-warp = lambda y: y if y <= KNEE else KNEE + (y - KNEE) * TALL
 
-def contours(gid):
-    pen = DecomposingRecordingPen(GS); GS[ORDER[gid]].draw(pen); out, cur = [], []
-    for op, a in pen.value:
-        if op == 'moveTo': cur = [('M', [a[0]])]
-        elif op == 'lineTo': cur.append(('L', [a[0]]))
-        elif op == 'qCurveTo':
-            pts = list(a)
-            if pts[-1] is None:                # a contour with no on-curve point
-                pts = pts[:-1]; st = ((pts[-1][0] + pts[0][0]) / 2, (pts[-1][1] + pts[0][1]) / 2); cur = [('M', [st])]; pts.append(st)
-            for i in range(len(pts) - 2): m = ((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2); cur.append(('Q', [pts[i], m]))
-            cur.append(('Q', [pts[-2], pts[-1]]))
-        elif op == 'curveTo': raise SystemExit('cubic outline')
-        else: out.append(cur); cur = []
-    return out
-def box(cs): p = [q for c in cs for _, a in c for q in a]; x = [q[0] for q in p]; y = [q[1] for q in p]; return min(x), min(y), max(x), max(y)
-area = lambda p: sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1])) / 2
-CACHE, DOTS = {}, {}
-def base(gid, dy):                           # a letter form standing dy above the line, stretched; small loose contours (dots, hamza) move whole
-    k = (gid, dy)
-    if k not in CACHE:
-        cs = [[(o, [(x, y + dy) for x, y in a]) for o, a in c] for c in contours(gid)]; r = []; loose = []
-        A = [area(flat(c)) for c in cs]; big = max(A, key=abs, default=0)
-        for c, ar in zip(cs, A):           # loose = its own small piece of ink, off the line (a hole turns the other way)
-            x0, y0, x1, y1 = box([c]); small = ar * big > 0 and (y0 - dy > 180 or y1 - dy < 0) and y1 - y0 < 330 and x1 - x0 < 520
-            loose.append(small and len(cs) > 1)
-            if loose[-1]: d = warp((y0 + y1) / 2) - (y0 + y1) / 2; d *= 0.62; r.append([(o, [(x, y + d) for x, y in a]) for o, a in c])
-            else: r.append([(o, [(x, warp(y)) for x, y in a]) for o, a in c])
-        own = lambda js, x0, x1: max((q[1] for j in js for q in flat(j) if x0 - 15 < q[0] < x1 + 15), default=-1e9)
-        for i, l in enumerate(loose):          # what stood above its letter goes on standing clear above it
-            if not l: continue
-            x0, y0, x1, y1 = box([cs[i]]); body = [j for j in range(len(cs)) if not loose[j]]
-            if y0 > own([cs[j] for j in body], x0, x1) - 45:
-                up = own([r[j] for j in body], x0, x1) + 42 - box([r[i]])[1]
-                if up > 0: r[i] = [(o, [(x, y + up) for x, y in a]) for o, a in r[i]]
-        CACHE[k] = (cs, r); DOTS[k] = loose
-    return CACHE[k]
-def flat(c):                                 # a contour as points
-    out = []
-    for o, a in c:
-        if o in 'ML': out.append(a[0])
-        else: p = out[-1]; out += [((1 - t) ** 2 * p[0] + 2 * t * (1 - t) * a[0][0] + t * t * a[1][0], (1 - t) ** 2 * p[1] + 2 * t * (1 - t) * a[0][1] + t * t * a[1][1]) for t in (.25, .5, .75, 1)]
+# the small signs that fill the gaps on the cloth: the open "v" over undotted letters, a short leaf, a drop. None is a letter, a dot or a vowel sign.
+SIGNS = {
+  'v': [[('M', [(0, 170)]), ('Q', [(70, 130), (104, 0)]), ('L', [(122, 0)]), ('Q', [(150, 130), (236, 196)]), ('Q', [(146, 168), (112, 84)]), ('Q', [(84, 150), (0, 170)])]],
+  'spray': [[('M', [(-20, -210)]), ('Q', [(40, -60), (0, 60)]), ('Q', [(-20, 160), (40, 250)]), ('Q', [(80, 130), (40, 40)]), ('Q', [(60, -110), (-20, -210)])], [('M', [(14, -60)]), ('Q', [(60, 60), (230, 90)]), ('Q', [(170, -40), (14, -60)])], [('M', [(10, -80)]), ('Q', [(-60, 40), (-210, 50)]), ('Q', [(-140, -70), (10, -80)])]],
+  'leaf': [[('M', [(0, 0)]), ('Q', [(30, 150), (190, 230)]), ('Q', [(150, 70), (0, 0)])], [('M', [(20, -6)]), ('Q', [(130, 30), (250, 20)]), ('Q', [(150, -50), (20, -6)])]],
+}
+def fill(ink, free, least=9.5):
+    """a small sign in every gap that is wide enough, the widest first; clear of all writing"""
+    H, W = free.shape; a = np.pad(ink | ~free, 1, constant_values=True); d = edt(~a)[1:-1, 1:-1]; out = []; n = 0
+    while n < 60:
+        y, x = np.unravel_index(np.argmax(d), d.shape); r = d[y, x]
+        if r < least: break
+        k = 'spray' if r > 25 else 'v' if n % 3 != 1 else 'leaf'; b = box(SIGNS[k]); out.append([k, x * C - (b[0] + b[2]) / 2, (H - y) * C - (b[1] + b[3]) / 2]); n += 1
+        yy, xx = np.ogrid[:H, :W]; d = np.minimum(d, np.maximum(0, np.hypot(yy - y, xx - x) - (15 if k == 'spray' else 7)))
     return out
 
-GLYPHS, INDEX = [], {}
-def glyph(key, cs):                          # the strokes, then after a bar what is never broadened: dots, hamzas and vowel signs
-    if key not in INDEX:
-        INDEX[key] = len(GLYPHS); part = ['', '']; loose = [True] * len(cs) if key[1] == 'mark' else DOTS[key]
-        for c, l in zip(cs, loose): part[l] += ''.join(o + ' '.join(f'{round(x)} {round(y)}' for x, y in a) for o, a in c) + 'Z'
-        GLYPHS.append('|'.join(part).rstrip('|').replace(' -', '-'))
-    return INDEX[key]
-
-class Word:
-    def __init__(self, text):
-        self.text = text; js = json.loads(subprocess.check_output(['hb-shape', '--output-format=json', '--no-glyph-names', FONT, text]))
-        x = 0; items = []; assert all(g['g'] != 0 and g['g'] != '.notdef' for g in js), text
-        for g in js:
-            gid = g['g'] if isinstance(g['g'], int) else int(str(g['g']).replace('gid', '')); items.append([gid, x + g['dx'], g['dy'], CLS.get(ORDER[gid]) == 3]); x += g['ax']
-        self.keys = [(i[0], i[2]) for i in items if not i[3]]; self.g = []; bases = [(i, *base(i[0], i[2])) for i in items if not i[3]]
-        for (gid, gx, dy, _), raw, st in bases: self.g.append((glyph((gid, dy), st), gx, 0, st, 0))
-        for gid, gx, dy, mk in items:
-            if not mk: continue
-            cs = contours(gid)
-            if not cs: continue
-            x0, y0, x1, y1 = box(cs); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; X0, X1, Y0, Y1 = x0 + gx - 20, x1 + gx + 20, y0 + dy, y1 + dy
-            near = lambda j: [q for (i, raw, st) in bases for c in (raw, st)[j] for q in [(p[0] + i[1], p[1]) for p in flat(c)] if X0 < q[0] < X1]
-            a, b = near(0), near(1); top0 = max((q[1] for q in a), default=0); top1 = max((q[1] for q in b), default=0); low = min((q[1] for q in a), default=0)
-            if cy > top0 - 60: d = top1 - top0
-            elif cy < 60: d = min(0, low - 25 - Y1)
-            elif cy < KNEE: d = 0
-            else: d = warp(cy) - cy
-            st = [[(o, [((px - cx) * MARK + cx, (py - cy) * MARK + cy) for px, py in p]) for o, p in c] for c in cs]
-            self.g.append((glyph((gid, 'mark'), st), gx, dy + d, st, 1))
-        self.normal(); self.clear(); self.normal()
-    def clear(self):                         # a dot lost in a broadened stroke would be a wrong letter: move it clear, or report it
-        C = 6; W, H = int(self.w / C) + 32, int((self.y1 - self.y0) / C) + 32; pt = lambda c, gx, gy: [((x + gx - self.x0) / C + 14, (self.y1 - y - gy) / C + 14) for x, y in flat(c)]
-        body = np.zeros((H, W), bool); dots = []
-        for i, (k, gx, gy, st, m) in enumerate(self.g):
-            for c, l in zip(st, [True] * len(st) if m else DOTS[self.keys[i]]):
-                im = Image.new('1', (W, H), 0); ImageDraw.Draw(im).polygon(pt(c, gx, gy), fill=1); a = np.array(im)
-                if l: (dots.append((a, m, i, c)) if area(flat(c)) * area(flat(max(st, key=lambda q: abs(area(flat(q)))))) > 0 else None)
-                else: body ^= a
-        body = grow(body, 7)[7:-7, 7:-7]
-        lap = lambda a: float((a & body).sum() / max(1, a.sum()))
-        for a, m, i, c in dots:
-            f = lap(a); n = 0; k, gx, gy, st, _ = self.g[i]; y0 = box([c])[1]; sg = 1 if y0 > 100 else -1
-            while f > 0.02 and n < 40: n += 1; f = lap(np.roll(a, -sg * n, 0))
-            if n and n < 40:                    # moved clear: this word gets its own form of the letter
-                st = [[(o, [(x, y + sg * n * C) for x, y in p]) for o, p in q] if q is c else q for q in st]
-                if m: self.g[i] = (glyph((k, 'mark', self.text), st), gx, gy, st, m)
-                else: key = (k, 'clear', self.text, i); DOTS[key] = DOTS[self.keys[i]]; self.keys[i] = key; self.g[i] = (glyph(key, st), gx, gy, st, m)
-            elif n: BADDOTS.append((self.text, 'sign' if m else 'DOT', round(lap(a), 2)))
-    def normal(self):
-        pts = [box([[(o, [(x + gx, y + gy) for x, y in a]) for o, a in c] for c in st]) for _, gx, gy, st, m in self.g]
-        self.x0, self.y0, self.x1, self.y1 = min(p[0] for p in pts), min(p[1] for p in pts), max(p[2] for p in pts), max(p[3] for p in pts)
-        body = [p for p, g in zip(pts, self.g) if not g[4]]; self.b0, self.b1 = min(p[1] for p in body), max(p[3] for p in body); self.w = self.x1 - self.x0
-        W, H = int(self.w / CELL) + 3, int((self.y1 - self.y0) / CELL) + 3; S = 3; im = Image.new('L', (W * S, H * S), 0)
-        for _, gx, gy, st, m in self.g:          # even-odd per glyph: holes stay open
-            g = Image.new('1', im.size, 0)
-            for c in st: k = Image.new('1', im.size, 0); ImageDraw.Draw(k).polygon([(((x + gx - self.x0) / CELL + 1) * S, ((self.y1 - y - gy) / CELL + 1) * S) for x, y in flat(c)], fill=1); g = Image.fromarray(np.array(g) ^ np.array(k))
-            im.paste(255, mask=g)
-        self.m = np.array(im.resize((W, H), Image.BOX)) > 40
-WORDS, BADDOTS = {}, []
-def words(parts): return [WORDS.setdefault(w, Word(w)) if w in WORDS else WORDS.setdefault(w, Word(w)) for p in parts for w in p[2].split(' ')]
-def grow(m, r):                              # shifts, so it needs its empty rim
-    p = np.pad(m, r); o = p.copy()
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            if dx * dx + dy * dy <= r * r + 1: o |= np.roll(np.roll(p, dy, 0), dx, 1)
-    return o
-
-def field(shape, w, h, s, sx=1.0):              # the free room of a shape (metres) as a mask in packing cells; s = metres a font unit
-    W, H = int(w / (s * sx) / CELL), int(h / s / CELL); im = Image.new('1', (W, H), 0); d = ImageDraw.Draw(im)
-    if shape == 'round': r = H / 2; d.rounded_rectangle((0, 0, W - 1, H - 1), min(r, W / 2), fill=1)
-    elif shape == 'soft': d.rounded_rectangle((0, 0, W - 1, H - 1), H * 0.3, fill=1)
-    elif shape == 'rect': d.rectangle((0, 0, W, H), fill=1)
-    else: d.polygon([(x * W, y * H) for x, y in shape], fill=1)
-    return np.array(im)
-
-GAP, LAP = 5, 0.42          # clear cells round a word; how much of a word the next one may stand over or under
-def pack(ws, free, levels):
-    """greedy, right to left; None if it does not fit. A word may ride up over the tail of the one before it, but it
-    starts only when most of that one has passed: read from the right, the words come one after the other"""
-    H, W = free.shape; pad = 60; occ = np.ones((H + pad * 2, W + pad * 2), bool); occ[pad:pad + H, pad:pad + W] = ~free; res = []; prev = None
-    for n, w in enumerate(ws):
-        m = w.m; mh, mw = m.shape; g = grow(m, GAP); best = None
-        if mh > H - 2 * GAP: return None
-        lim = W if prev is None else prev[0] + int(LAP * min(prev[1], mw)) + 2
-        for li, l in enumerate(levels):
-            y = int(round(H - (l + w.y1) / CELL)) - 1; y = max(GAP, min(y, H - mh - GAP))      # deep or tall words keep inside the field
-            for x in range(min(lim, W) - mw, -1, -1):
-                v = x + mw - li * 1.5
-                if best and v <= best[0]: break
-                a = occ[y + pad - GAP:y + pad + mh + GAP, x + pad - GAP:x + pad + mw + GAP]
-                if a.shape == g.shape and not (a & g).any(): best = (v, x, y); break
-        if not best: return None
-        _, x, y = best; occ[y + pad:y + pad + mh, x + pad:x + pad + mw] |= m; prev = (x, mw); res.append((w, x, y))
-    return res, min(x for _, x, _ in res)
-
-OUT, SHOW = {}, {}
-def emit(name, parts, res, s, sx, w, h, free, shift=0):
-    """positions in tenths of a millimetre from the field's left foot; k = metres a font unit"""
-    its = []
-    for i, (wd, x, y) in enumerate(res):
-        ox = (x + 1 - shift) * CELL - wd.x0; oy = (free.shape[0] - y - 1) * CELL - wd.y1
-        for gi, gx, gy, _, _m in wd.g: its.append((gi, round(gx + ox), round(gy + oy)))
-    OUT[name] = dict(t=' '.join(p[2] for p in parts), k=[round(s * sx * 1e6), round(s * 1e6)], w=round(w, 4), h=round(h, 4), g=[v for i in its for v in i])
-def two(name, parts, w, h, shape='round', stretch=(1.0,), lift=None):
-    """the biggest writing that fits the field, words riding up where there is room"""
-    ws = words(parts); best = None
-    for sx in stretch:
-        lo, hi = h / 12000, h / 1500
-        for it in range(11):
-            s = (lo + hi) / 2; H = h / s; free = field(shape, w, h, s, sx); ok = None
-            dn = -min(np.percentile([q.y0 for q in ws], 30), -200) + 30; up = max(H - dn - np.percentile([q.y1 for q in ws], 60), 0)
-            ok = pack(ws, free, [dn] if up < 90 else [dn + up * f for f in (0, .2, .4, .6, .8, 1)])
-            if ok: lo = s; keep = (s * s * sx ** 0.6, s, sx, ok, free)
-            else: hi = s
-        if best is None or keep[0] > best[0]: best = keep
-    _, s, sx, (res, left), free = best; n = len(res); emit(name, parts, res, s, sx, w, h, free, left * 0.45); print(f'{name:16s} {n:3d} words, {s * 1e3:.3f} mm a unit, left over {left * CELL * s * sx:.2f} m of {w:.2f}')
-def one(name, parts, w, h, sxmax=1.25, just=True, space=150):
-    """one line that fills the field, the signs above and below it included"""
-    ws = words(parts); y0 = min(q.y0 for q in ws); y1 = max(q.y1 for q in ws); L = sum(q.w for q in ws) + space * (len(ws) - 1); s = min(h / (y1 - y0), w / L); sx = min(sxmax, w / (L * s))
-    lay(name, parts, ws, s, sx, w, h, y0, y1, L, space)
-def lay(name, parts, ws, s, sx, w, h, y0, y1, L, space):
-    its = []; x = (w / (s * sx) + L) / 2; oy = (h / s - (y1 - y0)) / 2 - y0
+said = lambda parts: ' '.join(p[2] for p in parts)
+def two(parts, w, h, shape='round', stretch=(.7, .8, .9, 1.0), signs=True, least=9.5, **q):
+    s, sx, pl, free, P, left = S.stack(said(parts).split(' '), shape, w, h, stretch, **q); g, ink = S.grown(pl, free, P, left); W = free.shape[1]
+    o = fill(ink, free, least) if signs else []; k = W / (W - 0.85 * left); f = lambda x: x - W * C * (1 - 1 / k)   # what is left over goes into the breadth, from the right
+    return dict(k=[s * sx * k, s], g=[[n, f(x), y, d] for n, x, y, sg, d in g], o=[[n, f(x), y] for n, x, y in o], stand=[[q.text.split('+')[0], x + q.il, y + q.up, x + q.ir] for q, x, y, lv in pl])
+def one(parts, w, h, sxmax=1.15, space=5, sxmin=.6):
+    """one line that fills the field; words stand as close as their ink allows, a little over each other's tails"""
+    ws = [word(t) for t in said(parts).split(' ')]; up = max(q.up for q in ws); dn = max(q.ink.shape[0] - q.up for q in ws); Wd = sum(q.ink.shape[1] for q in ws) + 60; occ = np.zeros((up + dn, Wd), bool); x = None; its = []
+    from hand import grow
     for q in ws:
-        x -= q.w
-        for gi, gx, gy, _, _m in q.g: its.append((gi, round(gx + x - q.x0), round(gy + oy)))
-        x -= space
-    OUT[name] = dict(t=' '.join(p[2] for p in parts), k=[round(s * sx * 1e6), round(s * 1e6)], w=round(w, 4), h=round(h, 4), g=[v for i in its for v in i])
-def rows(name, parts, w, h, bands):
-    """words in rows from the top, each row [y0, y1, width] of the field (fractions, from the top)"""
-    g = []; kk = []
-    for p, (a, b, f) in zip(parts, bands):
-        one('_', [p], w * f, h * (b - a), 1.5, space=90); o = OUT.pop('_'); kk.append((o, w * (1 - f) / 2, h * (1 - b)))
-    s = min(o['k'][1] for o, _, _ in kk); OUT[name] = dict(t=' '.join(p[2] for p in parts), w=round(w, 4), h=round(h, 4), rows=[[o['k'][0], o['k'][1], round(x, 4), round(y, 4), o['g']] for o, x, y in kk])
+        t = grow(q.ink | q.sig, space) | q.far; m = q.ink | q.sig; y = up - q.up; mh, mw = m.shape
+        if x is None: X = Wd - mw - 1
+        else:
+            X = min(x + pv.il + int(.3 * (pv.ir - pv.il)) - q.ir, Wd - mw - 1)
+            while (occ[y:y + mh, X:X + mw] & t).any(): X -= 1
+        occ[y:y + mh, X:X + mw] |= m | q.halo; x, pv = X, q; its.append((q, X, y))
+    ys, xs = np.where(occ); t0, b0, l0, r0 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; iw, ih = (r0 - l0) * C, (b0 - t0) * C
+    s = min(h / ih, w / (iw * sxmin)); sx = min(sxmax, w / (iw * s)); ox = (w / (s * sx) - iw) / 2 - l0 * C; oy = (h / s - ih) / 2 + b0 * C
+    return dict(k=[s * sx, s], g=[[n, gx + X * C + ox, gy + oy - y * C - q.y1, 0] for q, X, y in its for n, gx, gy, sg, _ in q.g])
+def rows(parts, w, h, bands):
+    r = []
+    for p, (a, b, f) in zip(parts, bands): o = one([p], w * f, h * (b - a), 1.3); r.append([*o['k'], w * (1 - f) / 2, h * (1 - b), o['g']])
+    return dict(rows=r)
+OVAL = [(.5 + .5 * np.sign(np.cos(a)) * abs(np.cos(a)) ** .8, .5 + .5 * np.sign(np.sin(a)) * abs(np.sin(a)) ** .8) for a in np.linspace(0, 2 * np.pi, 33)[:-1]]
 
-def lines(name, parts, w, h, cut, bands, stretch):
-    """long writing in lines one under the other: cut = how many words each line has; bands as in rows()"""
-    ws = [x for p in parts for x in p[2].split(' ')]; out = []
-    for n, (a, b, f) in zip(cut, bands): two('_', [[0, 0, ' '.join(ws[:n])]], w * f, h * (b - a), 'soft', stretch); ws = ws[n:]; o = OUT.pop('_'); out.append([o['k'][0], o['k'][1], round(w * (1 - f) / 2, 4), round(h * (1 - b), 4), o['g']])
-    assert not ws; OUT[name] = dict(t=' '.join(p[2] for p in parts), w=round(w, 4), h=round(h, 4), rows=out)
+JOB = []
+def field(name, fn, parts, w, h, *a, text=None, **q): JOB.append((name, fn.__name__, parts, w, h, a, q, said(text or parts)))
+LOBED = (lambda q: [(x, y) for x, y in q] + [(1 - x, y) for x, y in q[::-1]])([(.1, 0), (.09, .17), (.035, .2), (.03, .36), (0, .4), (0, .6), (.03, .64), (.035, .8), (.09, .83), (.1, 1)])   # the silver field
+def fields():
+    for f, l in T['BELT'].items():
+        for i, p in enumerate(l): field(f'belt-{f}-{i + 1}', two, p['t'], p['w'] - 0.08, 0.565)
+    for f, l in T['PANELS'].items():
+        for i, p in enumerate(l): field(f'panel-{f}-{i + 1}', two, p, 2.06, 0.45)
+    for k, p in T['PENDANTS'].items():
+        if k == 'akbar': field('pendant-akbar', rows, p, 0.36, 0.42, [(0.0, 0.5, 0.62), (0.5, 1, 0.95)])
+        else: field(f'pendant-{k}', rows, p, 0.36, 0.40, [(0.02, 0.5, 0.74), (0.5, 0.98, 1.0 if k != 'hamd' else 0.88)])
+    field('square-ring', two, T['SQUARE']['ring'], 2 * np.pi * 0.25, 0.175, 'rect', signs=False); B = T['SQUARE']['heart']; field('square-heart', two, B, 0.24, 0.2, OVAL, (.7, .85, 1.0), signs=False)
+    Q = T['CURTAIN']; c = lambda k, fn, *a, **q: field(f'c-{k}', fn, Q[k], *a, **({'least': 16} if fn is two and k not in ('sariu', 'ruya') else {}), **q)
+    for k in ('rabbi', 'hasbi'): c(k, rows, 0.2, 0.22, [(0.02, 0.5, 0.9), (0.5, 1, 0.85)])
+    for k in ('qad', 'fala'): c(k, two, 0.74, 0.29)
+    c('sariu', two, 2.06, 0.42, 'soft'); c('nur', rows, 0.40, 0.50, [(0, .25, .42), (.27, .5, .66), (.51, .76, .98), (.775, .965, .6)])
+    for k in ('k1', 'k2', 'k3', 'k4'): c(k, one, 0.72, 0.135)
+    for k in ('k5', 'k6', 'k7'): c(k, one, 0.82, 0.135)
+    c('ruya', two, 2.10, 0.78, LOBED, (.5, .56, .62, .7, .8), bands=((0, .3), (.46, .66))); c('ring2', two, 2 * np.pi * 0.25, 0.175, 'rect', signs=False)
+    c('malik', two, 0.76, 0.225, 'soft'); c('amin', two, 0.80, 0.225, 'soft')
+    for k, w in (('q1', .70), ('q2', .71), ('q3', .69), ('q4', .67)): c(k, two, w, 0.215, 'soft')
+    for k, w in (('f1', .98), ('f2', .60), ('f3', .64), ('f4', .58), ('f7', .58), ('f8', .62), ('f9', .56), ('f10', .98)): c(k, two, w, 0.235, 'round', (.7, .8, .9, 1.0))
+    c('f5', two, 0.50, 0.25, 'round', (.8, .95, 1.1)); c('f6', two, 0.50, 0.25, 'round', (.8, .95, 1.1))
+    z = lambda k, w, h: field(f'w-{k}', one, T['WEAVE'][k], w, h, 1.35)
+    z('la', .30, .125); z('muh', .30, .125); z('sub', .30, .085); z('azim', .30, .085); z('ya', .25, .15); z('hannan', .13, .075); z('mannan', .13, .075)
 
-halves = lambda t: (lambda w: [[1, 1, ' '.join(w[:2])], [1, 1, ' '.join(w[2:])]])(t.split(' '))
+SRC = ''.join(open(f'{HERE}/{f}').read() for f in ('hand.py', 'stack.py')) + open(__file__).read().split('\nJOB = []')[0]
+def run(j):
+    name, fn, parts, w, h, a, q, t = j; key = f'{CACHE}/{hashlib.md5((SRC + repr(j)).encode()).hexdigest()}.pk' if CACHE else None
+    if key and os.path.exists(key): return name, pickle.load(open(key, 'rb'))
+    print(name, flush=True); o = globals()[fn](parts, w, h, *a, **q); o.update(t=t, w=w, h=h)
+    if key: os.makedirs(CACHE, exist_ok=True); pickle.dump(o, open(key, 'wb'))
+    return name, o
+
+LET, NO = [], {}
+def path(cs): return ''.join(o + ' '.join(f'{round(x)} {round(y)}' for x, y in a) for c in cs for o, a in [*c, ('Z', [])]).replace(' -', '-')
+def letter(n, d):                            # strokes | dots, hamzas and signs, never broadened | the holes of the strokes, kept open
+    if (n, d) not in NO:
+        NO[n, d] = len(LET)
+        if n in SIGNS: LET.append('|' + path(SIGNS[n]))
+        else: b, dots = stretched(n, d); A = [area(flat(c)) for c in b]; big = max(A, key=abs) if A else 0; LET.append('|'.join([path([c for c, a in zip(b, A) if a * big > 0]), path(dots), path([c for c, a in zip(b, A) if a * big <= 0])]).rstrip('|'))
+    return NO[n, d]
+def pack(o):
+    g = lambda l: [v for n, x, y, d in l for v in (letter(n, d), round(x), round(y))]; r = dict(t=o['t']); um = lambda v: round(v * 1e6, 1)
+    if 'g' in o: r['k'] = [um(v) for v in o['k']]
+    r['w'], r['h'] = round(o['w'], 4), round(o['h'], 4)
+    if 'g' in o: r['g'] = g(o['g'])
+    if o.get('o'): r['o'] = g([[n, x, y, 0] for n, x, y in o['o']])
+    if 'rows' in o: r['rows'] = [[um(a), um(b), round(x, 4), round(y, 4), g(l)] for a, b, x, y, l in o['rows']]
+    return r
+
+def prove(name, o):
+    """draws every word apart, as broad as on the cloth, and looks: no word touches another, no dot or hamza is lost in a
+    stroke, every dot stands nearest to its own word; in the stacked fields each word begins left of the one before it, or above it"""
+    Z, bad, ws = 10, [], o['t'].split(' '); lays = [o['g']] if 'g' in o else [r[4] for r in o['rows']]
+    for g in lays:
+        ims, i = [], 0; bx = [box(sum(stretched(n, d), [])) for n, x, y, d in g]; x0 = min(b[0] + q[1] for b, q in zip(bx, g)) - 200; x1 = max(b[2] + q[1] for b, q in zip(bx, g)) + 200; y0 = min(b[1] + q[2] for b, q in zip(bx, g)) - 200; y1 = max(b[3] + q[2] for b, q in zip(bx, g)) + 200
+        W, H = int((x1 - x0) / Z), int((y1 - y0) / Z); ras = lambda cs, x, y: raster(mv(cs, x, y), x0, y1, W, H, 1, Z)
+        while i < len(g) and ws:
+            w = word(ws.pop(0)); my = g[i:i + len(w.g)]; i += len(w.g); assert [q[0] for q in my] == [q[0] for q in w.g], name
+            st = np.zeros((H, W), bool); dt = st.copy(); dots = []
+            for n, x, y, d in my:
+                b, c = stretched(n, d); st |= ras(b, x, y) if b else False; m = ras(c, x, y) if c else None
+                if c and ismark(n): dt |= m
+                for q in c if not ismark(n) else []: m = ras([q], x, y); dt |= m; dots.append(m)
+            ims.append((w.text, edt(~st) <= 4.4, edt(~dt) <= .9, dots, st))
+        for a, (t, s, d, dots, raw) in enumerate(ims):
+            own = edt(~raw)
+            for m in dots:
+                if (m & s).mean() > .02 * m.mean(): bad.append(f'{t}: a dot in its stroke')
+            for b, (t2, s2, d2, _, raw2) in enumerate(ims):
+                if b > a and ((s | d) & (s2 | d2)).any(): bad.append(f'{t} touches {t2}')
+                if a != b and dots:
+                    e = edt(~raw2)
+                    for m in dots:
+                        if e[m].min() < own[m].min(): bad.append(f'a dot of {t} nearer to {t2}')
+    p = o.get('stand', [])
+    for a, b in zip(p, p[1:]):
+        if b[3] > a[3] + 4: bad.append(f'{b[0]} begins right of {a[0]}')
+    return bad
 
 if __name__ == '__main__':
-    BW = 0.95
-    for f, l in T['BELT'].items():
-        for i, p in enumerate(l): two(f'belt-{f}-{i + 1}', p['t'], p['w'] - 0.10, 0.555, 'round', (.6, .68, .76, .85, .95, 1.05))
-    for f, l in T['PANELS'].items():
-        for i, p in enumerate(l): two(f'panel-{f}-{i + 1}', p, 2.02, 0.43, 'round', (.6, .68, .76, .85, .95, 1.05))
-    for k, p in T['PENDANTS'].items(): rows(f'pendant-{k}', p, 0.36, 0.42, [(0.04, 0.5, 0.66 if k != 'akbar' else 0.62), (0.54, 0.96, 0.86 if k != 'hamd' else 0.77)])
-    one('square-ring', T['SQUARE']['ring'], 2 * np.pi * 0.235, 0.15, 1.3, space=60); rows('square-heart', halves(T['SQUARE']['heart'][0][2]), 0.19, 0.17, [(.06, .49, .74), (.53, .98, 1)])
-    C = T['CURTAIN']; c = lambda k, fn, *a, **q: fn(f'c-{k}', C[k], *a, **q)
-    for k in ('rabbi', 'hasbi'): c(k, rows, 0.2, 0.22, [(0.02, 0.5, 0.9), (0.5, 1, 0.85)])
-    for k in ('qad', 'fala'): c(k, two, 0.74, 0.29, 'round', (.75, .85, .95, 1.05, 1.18))
-    c('sariu', lines, 2.06, 0.42, (9, 6), ((0, .53, .95), (.47, 1, .95)), (.9, 1.0, 1.1, 1.2, 1.35, 1.5)); c('nur', rows, 0.40, 0.50, [(0, .255, .42), (.285, .5, .6), (.52, .75, .98), (.775, .97, .6)])
-    for k in ('k1', 'k2', 'k3', 'k4'): c(k, one, 0.70, 0.135, 1.3, space=60)
-    for k in ('k5', 'k6', 'k7'): c(k, one, 0.80, 0.135, 1.3, space=60)
-    c('ruya', lines, 2.10, 0.76, (9, 8), ((0, .5, .82), (.49, .97, .86)), (.6, .68, .76, .85, .95, 1.05)); c('ring2', one, 2 * np.pi * 0.245, 0.15, 1.3, space=50)
-    c('malik', two, 0.76, 0.225, 'soft', (.75, .85, .95, 1.05, 1.18)); c('amin', two, 0.80, 0.225, 'soft', (.75, .85, .95, 1.05, 1.18))
-    c('q1', two, 0.70, 0.215, 'soft', (.75, .85, .95, 1.05, 1.18)); c('q2', two, 0.71, 0.215, 'soft', (.75, .85, .95, 1.05, 1.18)); c('q3', two, 0.69, 0.215, 'soft', (.75, .85, .95, 1.05, 1.18)); c('q4', two, 0.67, 0.215, 'soft', (.75, .85, .95, 1.05, 1.18))
-    for k, w in (('f1', .98), ('f2', .60), ('f3', .64), ('f4', .58), ('f7', .58), ('f8', .62), ('f9', .56), ('f10', .98)): c(k, two if k in ('f2', 'f7', 'f10') else one, w, 0.235, *(['round', (.75, .85, .95, 1.05, 1.18)] if k in ('f2', 'f7', 'f10') else [1.3]))
-    c('f5', one, 0.50, 0.25, 1.2); c('f6', one, 0.50, 0.25, 1.2)
-    W = T['WEAVE']; z = lambda k, w, h: one(f'w-{k}', W[k], w, h, 1.35, space=60)
-    z('la', .30, .125); z('muh', .30, .125); z('sub', .30, .085); z('azim', .30, .085); z('ya', .25, .15); z('hannan', .13, .075); z('mannan', .13, .075)
+    fields(); JOB.sort(key=lambda j: -len(j[7]) if j[1] == 'two' else 0)
+    with Pool(JOBS) as p: OUT = dict(p.imap_unordered(run, JOB))
+    names = []; JOB.clear(); fields(); names = [j[0] for j in JOB]; L = {n: pack(OUT[n]) for n in names}
     head = '// Made by bake.py from texts.mjs: do not edit. '
-    open(f'{HERE}/letters.js', 'w').write(head + 'The letter forms, each once, in font units (y up). Shaped from Amiri Bold,\n// SIL Open Font License 1.1 (text in src/scenes/imam-reza-shrine/fonts.js), its tall strokes drawn out for the kiswa.\nexport const LETTERS = ' + json.dumps(GLYPHS, separators=(',', ':')).replace('","', "',\n'").replace('["', "['").replace('"]', "']") + ';\n')
-    open(f'{HERE}/lines.js', 'w').write(head + "The writing of each field: t the words (Quran text:\n// Tanzil Project, tanzil.net, CC BY 3.0), w h its size in metres, k micrometres a font unit across and up, g the\n// letters (number in letters.js, x, y in font units from the field's left foot); rows: [kx, ky, x m, y m, letters].\nexport const LINES = {\n" + ',\n'.join(f"  '{k}': " + json.dumps(v, ensure_ascii=False, separators=(',', ':')) for k, v in OUT.items()) + '\n};\n')
+    open(f'{HERE}/letters.js', 'w').write(head + 'The letter forms, each once, in font units (y up): strokes | dots and signs |\n// holes. Shaped from Layla Thuluth 2.0, SIL Open Font License 1.1 (openfontlicense.org), its tall strokes drawn up for the kiswa.\nexport const LETTERS = ' + json.dumps(LET, separators=(',', ':')).replace('","', "',\n'").replace('["', "['").replace('"]', "']") + ';\n')
+    open(f'{HERE}/lines.js', 'w').write(head + "The writing of each field: t the words (Quran text:\n// Tanzil Project, tanzil.net, CC BY 3.0), w h its size in metres, k micrometres a font unit across and up, g the\n// letters (number in letters.js, x, y in font units from the field's left foot), o the small signs in the gaps (no\n// writing); rows: [kx, ky, x m, y m, letters].\nexport const LINES = {\n" + ',\n'.join(f"  '{k}': " + json.dumps(v, ensure_ascii=False, separators=(',', ':')) for k, v in L.items()) + '\n};\n')
     open(f'{HERE}/sizes.js', 'w').write(head + 'Widths of the belt pieces in metres, right to left.\nexport const BELT = ' + json.dumps({f: [p['w'] for p in l] for f, l in T['BELT'].items()}) + ';\n')
-    for b in BADDOTS: print('touching:', *b)
-    print(len(GLYPHS), 'letter forms,', os.path.getsize(f'{HERE}/letters.js') // 1024, '+', os.path.getsize(f'{HERE}/lines.js') // 1024, 'KB')
+    n = 0
+    for k in names:
+        if k[:2] != 'w-':
+            for b in prove(k, OUT[k]): n += 1; print('  LOOK', k, b)
+    print('proved:', n, 'to look at')
+    print(len(LET), 'letter forms,', os.path.getsize(f'{HERE}/letters.js') // 1024, '+', os.path.getsize(f'{HERE}/lines.js') // 1024, 'KB')

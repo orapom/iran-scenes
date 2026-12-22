@@ -44,13 +44,13 @@ export function carvedTextures(S = 512) {
   scroll(q, q, 1, 0); scroll(3 * q, q, -1, Math.PI); scroll(q, 3 * q, -1, 0); scroll(3 * q, 3 * q, 1, Math.PI);
   const d = g.getImageData(0, 0, S, S).data; let h = new Float32Array(S * S); for (let i = 0; i < S * S; i++) h[i] = d[i * 4] / 255;
   for (let k = 0; k < 2; k++) { const o = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { let s = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) s += h[((y + j + S) % S) * S + (x + i + S) % S]; o[y * S + x] = s / 9; } h = o; }
-  const px = new Uint8Array(S * S * 4), nA = noise2(74, 32); for (let i = 0; i < S * S; i++) { const v = 0.9 + 0.07 * Math.min(1, h[i] * 1.3) + (fbm(nA, (i % S) / S * 32, Math.floor(i / S) / S * 32, 2) - 0.5) * 0.06; px.set([v * 255, v * 252, v * 246, 255], i * 4); }
+  const px = new Uint8Array(S * S * 4), nA = noise2(74, 32); for (let i = 0; i < S * S; i++) { const v = 0.86 + 0.12 * Math.min(1, h[i] * 1.3) + (fbm(nA, (i % S) / S * 32, Math.floor(i / S) / S * 32, 2) - 0.5) * 0.06; px.set([v * 255, v * 252, v * 246, 255], i * 4); }
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 1.6), S) };
 }
 
 // the pierced strip along the roof's edge: a fret of dark slots; 1.6 m a tile
 export function fretTexture(W = 256, H = 64) {
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = '#8f8b84'; g.lineWidth = 5;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.strokeStyle = '#6f6a62'; g.lineWidth = 6;
   for (const x of [0, W / 2]) { g.beginPath(); g.moveTo(x + 8, 52); g.lineTo(x + 8, 12); g.lineTo(x + 84, 12); g.lineTo(x + 84, 40); g.lineTo(x + 40, 40); g.lineTo(x + 40, 26); g.lineTo(x + 58, 26); g.stroke(); g.beginPath(); g.moveTo(x + 24, 52); g.lineTo(x + 112, 52); g.lineTo(x + 112, 12); g.stroke(); }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.anisotropy = 8; return t;
 }

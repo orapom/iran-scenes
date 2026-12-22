@@ -28,13 +28,13 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 |---|---|---|
 | plan | `plan.js`, `path.js` | measured sizes; the court outline grown outward for each ring, frames along it |
 | materials | `mats.js`, `tex.js` | marble, kiswa weave, gold, brass, glass; procedural textures; night lamp uniform |
-| Kaaba | `kaaba.js` | kiswa with belt, panels, roundels, door curtain, with their real words ([notes](notes/kiswa.md)), Black Stone frame, shadharwan, roof, mizab |
+| Kaaba | `kaaba.js` | kiswa with belt, panels, roundels, door curtain, with their real words set in stacked thuluth ([words](notes/kiswa.md), [hand](notes/kiswa2.md)), Black Stone frame, shadharwan, roof, mizab |
 | Hijr Ismail | `hijr.js`, `hijr-lantern.js` | the low marble wall with its panels and coping, three brass lanterns |
 | Maqam Ibrahim | `maqam.js` | gilt case on its marble pedestal |
 | mataf | `mataf.js` | white slabs laid in rings round the Kaaba, pools of light at night |
 | Ottoman arcade | `ottoman.js`, `ottoman-parts.js` | warm brick and stone, marble columns, pointed arches, roundels, merlons, pointed white domes |
-| mataf expansion | `ring.js`, `gallery.js`, `floodlights.js`, `rail-people.js`, shared `arcade-*.js` | about 40 broad arches with two galleries behind each, carved walls, glazed rails, roof edge with its lamps ([notes](notes/arcades.md)) |
-| the halls | `halls/` | older halls, King Fahd and third expansions on the surveyed outlines: columns, arches, ceilings, domes, carpets, lamps, escalators, first floor and roof ([notes](notes/halls.md)) |
+| mataf expansion | `ring.js`, `gallery.js`, `floodlights.js`, `rail-people.js`, `mezz-people.js`, `expansion-parts.js`, `expansion-edge.js`, shared `arcade-*.js` | about 40 broad arches with two galleries behind each, carved walls, glazed rails, roof edge with its lamps ([notes](notes/arcades.md), [fronts](notes/fronts.md)) |
+| the halls | `halls/` | older halls, King Fahd and third expansions on the surveyed outlines: columns, arches, ceilings, domes, carpets, lamps, escalators, first floor and roof ([notes](notes/halls.md), [materials, relief, light](notes/halls2.md)) |
 | gates and plazas | `gates/` | outer walls, five monumental gates, stair towers, bridges, west and north plazas, near buildings ([notes](notes/gates.md)) |
 | the Mas'a | `masa/` | Safa, Marwa and the halls between them on three floors, the green stretch, escalators, roof and domes ([notes](notes/masa.md)) |
 | Kaaba, close and inside | `kaaba-inside/` | granite, Black Stone frame, kiswa, door curtain, gold door, roof; the room with its three columns, lamps, stair ([notes](notes/kaaba-inside.md)) |
@@ -43,7 +43,7 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 | section contract | `sections.js` | what each section returns; its floors joined into explore mode's `levels` |
 | minarets | `minarets.js` | the gate minarets with balconies lit green at night |
 | city | `city.js`, `city/` | the clock-tower complex from 162 mapped parts with working clocks, near hotels, 1,600 mapped houses (some 7,700 more invented along mapped streets), hills from SRTM elevation data ([notes](notes/city.md)) |
-| pilgrims | `pilgrims.js`, `tawaf-near.js`, `crowd/` | one crowd at every distance, moved by one path in the shader: people of `src/lib/people.js` near the eye, lighter figures of the same persons beyond, so nobody changes at the hand-over ([notes](notes/crowd.md)) |
+| pilgrims | `pilgrims.js`, `tawaf-near.js`, `crowd/` | one crowd at every distance, moved by one path in the shader: people of `src/lib/people.js` near the eye, lighter figures of the same persons beyond, so nobody changes at the hand-over ([notes](notes/crowd.md), [second pass](notes/crowd2.md)) |
 
 Explore (`explore` in the scene): the whole site on foot (about 37 ha on the ground floor, all of it connected: mataf, halls,
 Mas'a, all five gates and both plazas), the first floor (13.2 m), the Mas'a's floors and the roof (23.4 m) by the
@@ -58,10 +58,9 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 
 ## Known gaps
 - One floor level: in reality the halls' ground floor and the plazas lie 6-7 m above the mataf; here all are at 0.
-- The roundels carry the name of God (read on a photo); the kiswa carries its real words, each with a source and a photo ([notes/kiswa.md](notes/kiswa.md); Quran text: Tanzil Project, https://tanzil.net, CC BY 3.0). Still ornament: its dedication fields (they name a ruler), one line of the curtain, the gold door; the Quran bands and gate plaques of the building. The hand is a plain bold naskh, not the cloth's stacked thuluth.
-- The pilgrims' faces and hair look modelled at arm's length; no umbrellas, wheelchairs or children; the figures at the
-  galleries' rails are plain up close.
-- The lower balcony (6.5 m) is seen, not walkable; the roof edge stands out less than the real 3-5 m; the real Mas'a side
+- The roundels carry the name of God (read on a photo); the kiswa carries its real words, each with a source and a photo ([notes/kiswa.md](notes/kiswa.md); Quran text: Tanzil Project, https://tanzil.net, CC BY 3.0; letter shapes drawn from the font Layla Thuluth 2.0, OFL 1.1). Still ornament: its dedication fields (they name a ruler), one line of the curtain, the gold door; the Quran bands and gate plaques of the building. The hand is a plain bold naskh, not the cloth's stacked thuluth.
+- The pilgrims' faces and hair look modelled at arm's length; no umbrellas, bags, wheelchairs or children.
+- The lower balcony (6.5 m) is seen, not walkable; the roof edge (3.5 m) is an estimate; one walker on the first floor strays outside the glass rail; the real Mas'a side
   has no Ottoman arcade.
 - The third expansion's upper block, mezzanines and the plaza east of the Mas'a are not built.
 - Each section's own gaps are listed in `notes/`.
@@ -72,7 +71,9 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 the best run of the day: set view 7.8 ms, King Fahd hall 5.0, Mas'a 7.3, mataf among the pilgrims 9.7, west plaza facing the gates
 11.2 (7.3 looking out). Busier moments gave up to twice as much. Budget 6 ms: only the hall is inside it. The set view draws
 1.91 M triangles in 292 calls; 5.6 ms of it stays even at 320x200, so it goes to triangles, not pixels, the pilgrims first (about
-3 ms). Working out each pilgrim's place once instead of at every corner of the figure was tried and gained nothing.
+3 ms). 
+After the fourth pass (13:07, load about 26, 24 frames a view, so rough): set view 8.7 day, 9.8 night at 1280x800; the set view then
+draws fewer triangles (gallery fronts 1.88 M to 1.65 M in a like-for-like build). No proven gain in time; to be measured on a quiet machine.
 
 ## History of the place
 The first enlargements of the open space around the Kaaba were made under the caliph Umar in 637 and the caliph Uthman, who added the first covered porticoes; larger ones followed under Abd Allah ibn al-Zubayr (682), the Umayyads after 692 and the Abbasid caliphs al-Mansur (754–757) and al-Mahdi (from 779) ([Wikipedia: Masjid al-Haram](https://en.wikipedia.org/wiki/Masjid_al-Haram)). In 1570 Sultan Selim II had the mosque renovated by the architect Sinan: domes replaced the flat roof, and the columns of that work are the oldest features of the present mosque (same source; `src/places.js` gives 1571–1577). Floods in 1621 and 1629 badly damaged the Kaaba and the mosque, and both were rebuilt under Murad IV, the Kaaba with granite from Mecca (same source; [Wikipedia: Kaaba](https://en.wikipedia.org/wiki/Kaaba), which gives the rebuilding as 1627 after a flood in 1626). That Ottoman mosque stood largely unchanged for nearly three centuries. The first Saudi enlargement (1955–1976) removed many Ottoman features; a second under King Fahd, and a third announced in 2008, enlarged it greatly (Wikipedia: Masjid al-Haram). The mataf has been enlarged in several levels for the growing numbers of pilgrims (same source).

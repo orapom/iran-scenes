@@ -1,6 +1,6 @@
 // The ornament of the kiswa, the curtain and the door, drawn on a canvas: scrolling vines with leaves and lotus
-// blossoms, cartouches, roundels, rosettes. The real work is mostly Quranic writing: its exact layout is not verified
-// (notes/kaaba-inside.md), so every written field here carries plain vine ornament of the same density, never letters.
+// blossoms, cartouches, roundels, rosettes. The kiswa's and the curtain's writing is in writing/ (notes/kiswa.md); the
+// door's written fields carry plain vine ornament, never letters.
 import { rng } from '../../../tex.js';
 
 const T = Math.PI * 2;

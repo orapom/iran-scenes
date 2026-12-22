@@ -29,7 +29,7 @@ export function build({ M, ctx }) {
   group.add(SH, ST);
   // ---- what explore mode reads: plain boxes for columns, walls and rails (never drawn)
   const F = fields(), col = [[], []];
-  for (const f of Object.values(F)) for (const [x, z, r, s, pier] of f.N) for (const k of [0, 1]) { const w = (pier ? 1.42 : 1.2) * s; col[k].push([x, k ? F1 : 0, z, w, 2.6, w, r]); }
+  for (const f of Object.values(F)) for (const [x, z, r, s, pier] of f.N) for (const k of [0, 1]) { const w = (f.style === 'north' ? (pier ? 1.9 : 0.95) : pier ? 1.55 : 1.2) * s; col[k].push([x, k ? F1 : 0, z, w, 2.6, w, r]); }
   for (const f of frames(G0, RING.bay)) for (const k of [0, 1]) col[k].push([f.x - f.tx * RING.bay / 2 + f.nx * 0.55, k ? F1 : 0, f.z - f.tz * RING.bay / 2 + f.nz * 0.55, 1.9, 2.6, 1.2, f.ry]);
   for (const x of [-162.6, -179.4]) for (const z of [-14, 6]) col[0].push([x, 0, z, 2.1, 2.6, 2.1]);
   const colG = colliders(col[0], 'columns-g'), col1 = colliders(col[1], 'columns-1');
@@ -48,7 +48,7 @@ export function build({ M, ctx }) {
   const floorN = mesh(flat(inset(NORTH, 1.2), [], 0.02), M.marble, 'floor-north'); group.add(floorN);
 
   // ---- the inside, on first need
-  let IN = null, PE = null, on = false;
+  let IN = null, PE = null, on = false, ready = false;
   function open() {
     IN = interiorOf({ M }); group.add(IN.group);
     for (const [x, z] of FAHD_DOMES) IN.group.add(domeInside(IN.I, x, z, 6.65, ROOF, 4.2, 4.7));
@@ -59,8 +59,10 @@ export function build({ M, ctx }) {
     IN.group.add(mesh(merge(FAHD_DOMES.flatMap(([x, z]) => along(circle([x, z, 6.65]), 22.4, 1.1, 0.1))), IN.I.plaster, 'dome-throats'));
     IN.group.add(mesh(merge([...along(FAHD_WELL, F1, 1.05, 0.26), ...[...SKYLIGHTS.map((s) => skyRect(s)), ...NORTH_DOMES.map((d) => circle(d))].flatMap((w) => along(w, F1, 1.05, 0.26))]), IN.I.balustrade, 'balustrades'));
     // between the domes a great arch springs across the well from tall piers (halls-19, halls-43)
-    { const P = [], ph = 9.4, sy = (22.4 - ph) / 5.9, g = arcadeParts().archNear; const A = new InstancedMesh(g, IN.archM.fahd, 2); [-14, 6].forEach((z, i) => { setAt(A, i, -171, ph - 6.4 * sy, z, 0, 16.6 / 7.2, sy, 1.7); for (const x of [-162.6, -179.4]) P.push(box(1.5, 22.4, 1.7, x, 11.2, z), box(2.1, 0.5, 2.1, x, 0.25, z), box(1.9, 0.6, 2.0, x, ph - 0.2, z)); }); A.name = 'great-arches'; A.frustumCulled = false; IN.group.add(A, mesh(merge(P), IN.I.lining, 'great-piers')); }
+    { const P = [], ph = 9.4, sy = (22.4 - ph) / 5.9, g = arcadeParts().archN_fahd; const A = new InstancedMesh(g, IN.archM.fahd, 2); [-14, 6].forEach((z, i) => { setAt(A, i, -171, ph - 6.4 * sy, z, 0, 16.6 / 7.2, sy, 1.7); for (const x of [-162.6, -179.4]) P.push(box(1.5, 22.4, 1.7, x, 11.2, z), box(2.1, 0.5, 2.1, x, 0.25, z), box(1.9, 0.6, 2.0, x, ph - 0.2, z)); }); A.name = 'great-arches'; A.frustumCulled = false; IN.group.add(A, mesh(merge(P), IN.I.lining, 'great-piers')); }
     PE = peopleOf(ctx, IN.near); group.add(PE.group);
+    // its shaders are made in the background; until they are, the ring's closed back walls stay
+    IN.group.visible = false; const go = () => { ready = true; }; if (ctx.renderer.compileAsync) ctx.renderer.compileAsync(IN.group, ctx.camera, ctx.scene).then(go, go); else go();
   }
   const courtEdge = polygon(-2);   // from under the Ottoman arcade the halls already show through its passages
   function where(e) {   // which storey's inside the eye should see, or -1
@@ -70,7 +72,7 @@ export function build({ M, ctx }) {
     if (inside(NORTH, e.x, e.z)) return s;
     return e.y < 14 && Math.min(edgeDist(MAIN, e.x, e.z), edgeDist(NORTH, e.x, e.z)) < REACH ? s : -1;
   }
-  let lamp = 0;
+  let lamp = 0, start = null;
   return {
     group,
     ground: [floorN, ...fl.south.map((f) => f.ground), ...fl.fan.map((f) => f.ground)],
@@ -80,8 +82,9 @@ export function build({ M, ctx }) {
       { id: 'roof', y: ROOF, name: { fa: 'بام', en: 'Roof' }, ground: [sh.roof, sh.roofN, ...fl.north.map((f) => f.ground)], solids: [railR, pN, domesR, rimR, masts, sh.walls, sh.railsR] },
     ],
     update(t, dt, eye) {
-      const s = where(eye), show = s >= 0;
-      if (show && !IN) open();
+      const s = where(eye), inThere = s >= 0, show = inThere && ready;
+      if (!start) start = eye.clone();
+      if (!IN && (inThere || (eye.y < 22 && eye.distanceTo(start) > 8))) open();   // as soon as someone leaves the set view for the floors below
       if (show !== on) { on = show; if (IN) IN.group.visible = show; if (!show) PE?.hide(); for (const o of ringParts.backs) o.visible = !show; }
       if (!show) return;
       IN.update(eye, s); PE.update(t, dt, eye, s, s ? F1 + 0.02 : 0.02);

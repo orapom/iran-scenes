@@ -76,7 +76,7 @@ wall, the mataf floor and the Maqam as rebuilt on 22 Dec 2026: [notes/arcades.md
 |---|---|---|
 | Direction | anticlockwise round the Kaaba | universal practice; every long exposure in SOURCES.md |
 | Dress | men in ihram (two white cloths) or white robes; women in black abayas or white | f04-418111, f07-162692 |
-| Numbers, mix and flow in the scene | [notes/crowd.md](notes/crowd.md) | photos named there |
+| Numbers, mix and flow in the scene | [notes/crowd.md](notes/crowd.md), then [notes/crowd2.md](notes/crowd2.md) (the Hijr, the walk, levels) | photos named there |
 
 ## Sections
 The measurements of the halls, gates and plazas, Mas'a and the Kaaba's body and interior, each with its source:

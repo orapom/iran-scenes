@@ -3,9 +3,10 @@
 // At night every cluster has its glare: a small white core, a soft halo and faint rays, one point cloud for all.
 import { AdditiveBlending, BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Mesh, Points, ShaderMaterial, Vector2 } from 'three';
 import { RING, CAM_LOCAL } from './plan.js';
-import { bake, bays } from './arcade-path.js';
+import { bake, bays, perimeter } from './arcade-path.js';
 import { block, merge } from './arcade-geo.js';
 import { build as arcadeMats } from './arcade-mats.js';
+import { reach } from './expansion-edge.js';
 
 export const meta = {
   id: 'masjid-al-haram/floodlights', name: { fa: 'نورافکن‌های بام مطاف', en: 'Floodlights of the mataf roof' }, kind: 'prop', place: 'masjid-al-haram', made: 'code',
@@ -28,17 +29,21 @@ function glare(M, at) {
 
 export function build(M) {
   const G = new Group(); G.name = 'floodlights'; const A = arcadeMats(M), glow = [];
-  // the masts, 6.5 m tall, one to a bay of the front; none right beside the set view's eye
-  const B = bays(G0, 13.85), at = []; for (let k = 0; k < B.n; k++) { const p = B.post(k, 1.4); if (Math.hypot(p.x - CAM_LOCAL.pos[0], p.z - CAM_LOCAL.pos[2]) > 24) at.push({ ...p, y: ROOF, sy: k % 4 === 2 ? 1.35 : 1 }); }
+  // the masts, 6.5 m tall, on the plinths over the piers; none right beside the set view's eye
+  const h = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }, on = (p) => { const [x, z] = reach(p.x, p.z); return { ...p, x, z }; };
+  const B = bays(G0, perimeter(G0) / 40), at = []; for (let k = 0; k < B.n; k++) { const p = on(B.post(k, -1.0)); if (Math.hypot(p.x - CAM_LOCAL.pos[0], p.z - CAM_LOCAL.pos[2]) > 24) at.push({ ...p, y: ROOF + 0.8, sy: k % 4 === 2 ? 1.3 : 1 }); }
   const pole = merge([new CylinderGeometry(0.07, 0.13, 6.5, 7).translate(0, 3.25, 0), new CylinderGeometry(0.22, 0.24, 0.3, 7).translate(0, 0.15, 0), block(-1.05, 1.05, 6.4, 6.5, -0.05, 0.05)]);
   const head = (x, y, z) => block(-0.21, 0.21, -0.14, 0.14, -0.13, 0.13).rotateX(0.5).translate(x, y, z);
   G.userData.poles = bake(pole, at);   // ring.js joins them to its railings (the same steel)
   const lamps = bake(merge([-0.9, -0.3, 0.3, 0.9].map((x) => head(x, 6.66, -0.14))), at);
-  for (const p of at) glow.push([p.x - Math.sin(p.ry) * 0.3, ROOF + 6.55 * p.sy, p.z - Math.cos(p.ry) * 0.3, 7]);
-  // under the roof's edge
-  const F = bays(G0, RING.bay), eave = Array.from({ length: F.n }, (_, k) => ({ ...F.post(k, -1.25), y: 22.42 }));
-  lamps.push(...bake(merge([-0.55, 0, 0.55].map((x) => head(x, 0, 0)).concat(block(-0.75, 0.75, 0.14, 0.2, -0.03, 0.03), block(-0.03, 0.03, 0.2, 0.45, -0.03, 0.03))), eave));
+  for (const p of at) glow.push([p.x - Math.sin(p.ry) * 0.3, p.y + 6.6 * p.sy, p.z - Math.cos(p.ry) * 0.3, 4.6 + 3.4 * h(p.k)]);
+  // under the roof's edge, by every pier: a bar of three to five lamps, no two quite alike (f01-327266, arcades-22)
+  for (let k = 0; k < B.n; k++) {
+    const p = { ...on(B.post(k, -1.32)), y: 22.36 }, n = 3 + Math.floor(h(k + 7) * 2.7), w = 0.62, off = (h(k + 31) - 0.5) * 1.2, xs = Array.from({ length: n }, (_, i) => off + (i - (n - 1) / 2) * w), e = (n - 1) / 2 * w + 0.25;
+    lamps.push(...bake(merge([...xs.map((x) => head(x, 0, 0)), block(off - e, off + e, 0.14, 0.2, -0.03, 0.03)]), [p]));
+    // each lamp glares for itself; the odd one is out
+    for (const x of xs) if (h(k * 5 + x * 3) > 0.1) glow.push([p.x + Math.cos(p.ry) * x - Math.sin(p.ry) * 0.2, 22.25, p.z - Math.sin(p.ry) * x - Math.cos(p.ry) * 0.2, 1.9 + 1.5 * h(k + x)]);
+  }
   { const m = new Mesh(merge(lamps), A.floodHead); m.name = 'lamp-heads'; G.add(m); }
-  for (const p of eave) glow.push([p.x - Math.sin(p.ry) * 0.2, 22.25, p.z - Math.cos(p.ry) * 0.2, 5]);
   const g = glare(M, glow); G.add(g); G.userData.glow = g; return G;
 }

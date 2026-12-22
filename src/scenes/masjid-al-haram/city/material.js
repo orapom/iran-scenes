@@ -12,12 +12,12 @@ export const meta = {
   id: 'masjid-al-haram/city-fronts', name: { fa: 'نمای ساختمان‌های شهر', en: 'The city’s fronts' }, kind: 'material', place: 'masjid-al-haram', made: 'code',
   size: { w: 16.8, d: 1, h: 14 }, sources: ['places/masjid-al-haram/notes/city.md#fronts'], budget: { tris: 1, textures: 1 },
 };
-export const LIGHT = { street: 0, flood: 1, gilt: 2, green: 3, dial: 4, white: 5, dark: 6 };
+export const LIGHT = { street: 0, flood: 1, gilt: 2, green: 3, dial: 4, white: 5, dark: 6, glow: 7 };
 const ID = L;
 // dust in the air: on top of the scene's fog, a haze that already greys what stands a kilometre off; at night the lamps' glow in it
 export const HAZE = `
   #ifdef USE_FOG
-    float hzF = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth - vFogDepth * mix(0.00009, 0.00006, uLamp));
+    float hzF = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth - vFogDepth * mix(0.0003, 0.00006, uLamp));
     vec3 hzC = fogColor * mix(vec3(0.95, 0.915, 0.865), vec3(1.0), uLamp) + uLamp * vec3(0.045, 0.024, 0.008) * exp(-max(0.0, vPw.y) / 160.0);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, hzC, hzF);
   #endif`;
@@ -65,10 +65,17 @@ export function cityMaterial(ctx) {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.16, glass); if (vS.w > 1.5 && vS.w < 2.5) roughnessFactor = 0.36;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = glass * 0.45; if (vS.w > 1.5 && vS.w < 2.5) metalnessFactor = 0.6 * smoothstep(0.5, 0.9, fr.a);')
       .replace('#include <normal_fragment_maps>', `
+        float reliefSh = 0.0;
         if (abs(vNw.y) < 0.75) { vec3 nw = normalize(vNw), tg = normalize(vec3(nw.z, 0.0, -nw.x)); const float e = 1.5 / 512.0;
           float hx = texture(uFronts, vec3(st + vec2(e, 0.0), float(lay))).a - texture(uFronts, vec3(st - vec2(e, 0.0), float(lay))).a;
           float hy = texture(uFronts, vec3(st + vec2(0.0, e), float(lay))).a - texture(uFronts, vec3(st - vec2(0.0, e), float(lay))).a;
           float k = 1.5 * (gl_FrontFacing ? 1.0 : -1.0);
+          #if NUM_DIR_LIGHTS > 0
+          { // the reveals' shade: does the wall stand between this spot and the sun, half a metre further out?
+            vec3 sl = (vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz; float up = dot(sl, nw); if (gl_FrontFacing && up > 0.03) { vec2 so = vec2(dot(sl, tg), sl.y) / max(up, 0.22) * 0.5; so *= min(1.0, 1.5 / length(so)); so /= tl.xy;
+              float a0 = fr.a, s1 = texture(uFronts, vec3(st + vec2(so.x, so.y), float(lay))).a - a0, s2 = texture(uFronts, vec3(st + so * 0.45, float(lay))).a - a0 * 1.0;
+              reliefSh = max(smoothstep(0.12, 0.4, s1), smoothstep(0.08, 0.3, s2)) * (1.0 - 0.45 * far); } }
+          #endif
           normal = normalize(normal + (viewMatrix * vec4(-(tg * hx + vec3(0.0, hy, 0.0)) * k, 0.0)).xyz); }`)
       .replace('#include <emissivemap_fragment>', `
         if (uLamp > 0.001) {
@@ -79,14 +86,20 @@ export function cityMaterial(ctx) {
           vec2 f = fract(cl); float cur = mix(0.55 + 0.45 * smoothstep(0.15, 0.7, f.y), 0.8, far);
           totalEmissiveRadiance += uLamp * glass * on * wc * cur * (0.35 + 0.75 * h21(id + sd * 2.0 + 3.0)) * 0.95;
           vec3 b = diffuseColor.rgb; float kd = floor(vS.w + 0.5), foot = exp(-max(vGh, 0.0) / 13.0);
-          vec3 w = b * vec3(1.0, 0.5, 0.18) * 0.6 * foot + b * vec3(0.035, 0.03, 0.03);
-          if (kd == 1.0) w = b * (vec3(0.21, 0.175, 0.115) * (0.4 + 0.6 * exp(-max(vGh, 0.0) / 80.0)) + vec3(0.42, 0.36, 0.27) * foot);
+          // no two buildings lit alike: some flooded gold from their ledges up, some left nearly dark (f01-327266)
+          float hs = h21(vec2(sd * 3.7, 8.0)), ledge = exp(-mod(max(vGh - 10.0, 0.0), 27.2) / 9.0) * (0.55 + 0.45 * cos(vF.x * 0.83)), own = mix(0.12, 1.75, hs * hs * 0.6 + hs * 0.4);
+          vec3 w = b * vec3(1.0, 0.5, 0.18) * 0.6 * foot + b * vec3(0.035, 0.03, 0.03) + b * vec3(0.42, 0.27, 0.1) * ledge * step(0.55, hs) * step(50.0, vGh + 40.0 * hs);
+          if (kd == 1.0) w = b * (own * (vec3(0.13, 0.095, 0.045) * (0.4 + 0.6 * exp(-max(vGh, 0.0) / 80.0)) + vec3(0.62, 0.41, 0.15) * ledge) + vec3(0.42, 0.34, 0.22) * foot);
           if (kd == 2.0) w = b * vec3(1.0, 0.82, 0.5) * 0.85;
           if (kd == 3.0) w = vec3(0.0, 0.36, 0.055) * (0.6 + 0.9 * (fr.r - 0.5));
           if (kd == 4.0) w = mix(vec3(0.0, 0.36, 0.06), vec3(1.0, 1.05, 0.95), smoothstep(0.75, 0.9, fr.a));
           if (kd == 5.0) w = b * vec3(0.8, 0.82, 0.72) * 0.8;
+          if (kd < 1.5) w *= 1.0 - 0.35 * smoothstep(0.1, 0.25, b.r - b.b);   // wood drinks the light
           if (kd == 6.0) w = b * 0.04;
+          if (kd == 7.0) w = b * vec3(1.25, 0.8, 0.22);   // the gold lamps on top of the hanging bays (fronts-03)
           totalEmissiveRadiance += uLamp * w * (1.0 - glass * step(kd, 1.5) * 0.7); }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directDiffuse *= 1.0 - 0.85 * reliefSh; reflectedLight.directSpecular *= 1.0 - reliefSh; reflectedLight.indirectDiffuse *= 1.0 - 0.3 * reliefSh;`)
       .replace('#include <fog_fragment>', HAZE);
   };
   m.customProgramCacheKey = () => 'mah-city-fronts'; M.envMats.push(m); M.cityMat = m; return m;

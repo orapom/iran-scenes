@@ -37,7 +37,7 @@ export function build(M) {
     P.needsUpdate = U.needsUpdate = true; g.computeVertexNormals();
   }
   setOpen(0);
-  const m = new Mesh(g, thread(M, sitara(SMALL ? 800 : 1280), { side: DoubleSide })); m.frustumCulled = true; g.computeBoundingSphere(); m.receiveShadow = true;
+  const m = new Mesh(g, thread(M, sitara(SMALL ? 860 : 1440), { side: DoubleSide })); m.frustumCulled = true; g.computeBoundingSphere(); m.receiveShadow = true;
   m.position.set(BODY.hx, 0, DOOR.z); m.rotation.y = Math.PI / 2; G.add(m);
   G.userData.setOpen = setOpen; return G;
 }

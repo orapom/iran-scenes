@@ -1,7 +1,7 @@
 // Where the pilgrims are, and what they do there. The tawaf: loose bands of lanes, each turning as one so that people
 // in it keep their distances, thickest near the Kaaba (about 3 to 4 people on a square metre) and loosening outward,
 // with thin patches and knots; some drift in and out across the lanes. The press at the Black Stone's corner, under
-// the door and along the walls. The Hijr: rows toward the wall. Beyond the tawaf, clusters standing, sitting and
+// the door and along the walls. The Hijr: almost empty, a few at prayer; the walkers pass outside its wall. Beyond the tawaf, clusters standing, sitting and
 // praying toward the Kaaba, and people walking in from the gates and back. Counted on f01-327266, f07-889481,
 // f07-362522 and f07-489253 (notes/crowd.md).
 import { HULL, RM, PRESS, hullR, press, pathAt } from './paths.js';
@@ -26,8 +26,6 @@ function taken(cell = 0.6) {
 }
 function noise(r) { const g = Array.from({ length: 64 * 64 }, () => r()); const at = (i, j) => g[(((j % 64) + 64) % 64) * 64 + (((i % 64) + 64) % 64)]; return (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v; }; }
 
-const amp = (v) => 0.4 * Math.min(1, 0.5 + 0.55 * v);
-
 export function tawaf(r, share = 1) {
   const out = [], N = noise(r); let b = 0;
   for (let R0 = 0.3; R0 < EDGE; b++) {
@@ -38,7 +36,7 @@ export function tawaf(r, share = 1) {
       const L = ((ph / TAU) % 1 + 1) % 1 * len; if (!T.free(L, R, d) || R < R0 + 0.2 || R > R1 - 0.2) return false;
       T.add(L, R); if (L < 1) T.add(L + len, R); if (L > len - 1) T.add(L - len, R); got++;
       const p = person(r, { tawaf: true, sex: o.sex }), sp = v * (RM + R) / (RM + Rm); ph = (L / len) * TAU;
-      out.push({ ...p, pose: 'walk', speed: sp, amp: amp(sp), phase: r() * TAU, path: [R, ph, w, 0], sway: [0.05 + 0.1 * r(), 0.25 + 0.4 * r(), r() * TAU, 0], ao: Math.min(1, density(R) / 3), group: `b${b}|${Math.floor((L / len) * sect)}` });
+      out.push({ ...p, pose: 'walk', speed: sp, phase: r() * TAU, path: [R, ph, w, 0], sway: [0.05 + 0.1 * r(), 0.25 + 0.4 * r(), r() * TAU, 0], ao: Math.min(1, density(R) / 3), group: `b${b}|${Math.floor((L / len) * sect)}` });
       return true;
     };
     for (let k = 0; got < want && k < want * 14; k++) {
@@ -49,12 +47,12 @@ export function tawaf(r, share = 1) {
     R0 = R1;
   }
   // people crossing the lanes, inward or outward, as they go round
-  for (let i = 0; i < 420 * share; i++) { const a = 2.5 + r() * 5, R = a + 0.8 + r() * 24, v = 0.75 + r() * 0.2; out.push({ ...person(r, { tawaf: true }), pose: 'walk', speed: v, amp: amp(v), phase: r() * TAU, path: [R, r() * TAU, v / (RM + R), 0], sway: [Math.min(a, 0.99 * a), 0.5 / a * (0.4 + 0.4 * r()), r() * TAU, 0], ao: 0.5, group: 'x' + i }); }
+  for (let i = 0; i < 420 * share; i++) { const a = 2.5 + r() * 5, R = a + 0.8 + r() * 24, v = 0.75 + r() * 0.2; out.push({ ...person(r, { tawaf: true }), pose: 'walk', speed: v, phase: r() * TAU, path: [R, r() * TAU, v / (RM + R), 0], sway: [Math.min(a, 0.99 * a), 0.5 / a * (0.4 + 0.4 * r()), r() * TAU, 0], ao: 0.5, group: 'x' + i }); }
   // walking in from the gates and out again
   for (let i = 0; i < 620 * share; i++) {
     const g = PASSAGES[Math.floor(r() * PASSAGES.length)], a = Math.atan2(-(g[1] - HULL.cz), g[0]), half = 8 + r() * 6, out1 = hullR(g[0], g[1]) + 6, R = out1 - half, v = 0.85 + 0.25 * r();
     let ph = a; for (let k = 0; k < 6; k++) ph = a - (1.35 / (RM + R)) * Math.sin(2 * ph);
-    out.push({ ...person(r, { tawaf: r() < 0.5 }), pose: 'walk', speed: v * 0.8, amp: amp(v), phase: r() * TAU, path: [R, ph + (r() + r() - 1) * 7.5 / (RM + R), 0, 0], sway: [half, v / half, r() * TAU, 0], ao: 0.1, group: 'g' + i });
+    out.push({ ...person(r, { tawaf: r() < 0.5 }), pose: 'walk', speed: v, phase: r() * TAU, path: [R, ph + (r() + r() - 1) * 7.5 / (RM + R), 0, 0], sway: [half, v / half, r() * TAU, 0], ao: 0.1, group: 'g' + i });
   }
   return out;
 }
@@ -79,17 +77,18 @@ export function walls(r) {
   return out;
 }
 
+// The Hijr: nobody walks through it; a few dozen people at most, praying in twos and threes toward the wall, some sitting
+// against the inside of the curved wall, one or two at the kiswa with raised hands, most of the marble bare (f01-213078, f07-489253)
 export function hijr(r) {
-  const out = [], put = (x, z, pose, yaw) => { if (!inHijr(x, z, 0.4)) return; const p = still(r, x, z, yaw + (r() - 0.5) * 0.22, pose, { ao: 0.7, group: 'hijr' + (z > -10.6 ? 'a' : 'b') + (x > 0) }); if (/^haram/.test(p.pose) && /chador/.test(p.outfit)) p.pose = 'prayStand'; out.push(p); };
-  for (let x = -4.9; x < 5; x += 0.52 + r() * 0.16) put(x, -ZW - 0.24 - r() * 0.1, r() < 0.72 ? 'haramReach' : 'haramDua', 0);
-  for (let x = -5; x < 5; x += 0.55 + r() * 0.3) if (r() < 0.85) put(x, -ZW - 0.85 - r() * 0.16, r() < 0.4 ? 'haramDua' : 'prayStand', 0);
-  for (let row = 0; row < 7; row++) {
-    const z = -ZW - 1.55 - row * 0.92;
-    for (let x = -5.1 + r() * 0.3; x < 5.2; x += 0.52 + r() * 0.16) {
-      const q = r(); if (q < 0.06) continue;
-      put(x, z + (r() - 0.5) * 0.24, q < 0.46 ? 'prayStand' : q < 0.56 ? 'haramDua' : q < 0.61 ? 'ruku' : q < 0.7 ? 'sujud' : 'sitCross', 0);
-    }
-  }
+  const out = [], T = taken(), put = (x, z, pose, yaw, o = {}) => {
+    if (!inHijr(x, z, 1.05) || !T.free(x, z, 0.62)) return; T.add(x, z);
+    const p = still(r, x, z, yaw + (r() - 0.5) * 0.16, pose, { ao: 0.05, group: 'hijr', ...o }); if (/^haram/.test(p.pose) && /chador/.test(p.outfit)) p.pose = 'prayStand'; out.push(p);
+  };
+  for (const [x, pose] of [[-2.6, 'haramReach'], [-1.9, 'haramDua'], [1.7, 'haramReach'], [3.4, 'haramDua']]) put(x + (r() - 0.5) * 0.4, -ZW - 0.26, pose, 0);
+  for (const [x, z, n, pose] of [[-2.7, -8.3, 3, 'prayStand'], [1.5, -8.9, 2, 'sujud'], [3.2, -8.1, 1, 'prayStand'], [-0.7, -10.2, 2, 'ruku'], [2.3, -11.0, 2, 'prayStand']])
+    for (let i = 0; i < n; i++) put(x + i * 0.72 + (r() - 0.5) * 0.08, z + (r() - 0.5) * 0.12, r() < 0.8 ? pose : 'sitCross', 0);
+  const A = KAABA.dx / 2 - 1.15, z0 = -KAABA.dz / 2 - HIJR.gap, B = HIJR.reach - HIJR.gap - 1.15;
+  for (const a of [0.32, 0.4, 1.25, 1.36, 2.2, 2.75]) { const x = Math.cos(a) * A, z = z0 - Math.sin(a) * B; put(x, z, 'sitCross', Math.atan2(-x, -7 - z)); }
   return out;
 }
 
@@ -111,8 +110,8 @@ export function court(r, count = 2300) {
   return out;
 }
 
-// people given as [x, z, heading] (the arcades, the upper floors, the plazas): standing, some at prayer or sitting
+// people given as [x, z, heading, pose or 0] (the arcades, the upper floors, the plazas): standing, some at prayer or sitting
 export function given(r, pts, rest = 0.2) {
-  return pts.map(([x, z, h]) => { const q = r(); return still(r, x, z, h, q < rest * 0.6 ? 'sitCross' : q < rest ? 'prayStand' : 'stand'); });
+  return pts.map(([x, z, h, pose]) => { const q = r(); return still(r, x, z, h, pose ? pose : q < rest * 0.6 ? 'sitCross' : q < rest ? 'prayStand' : 'stand'); });
 }
 export { pathAt };

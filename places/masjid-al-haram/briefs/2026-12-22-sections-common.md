@@ -1,8 +1,8 @@
 # Masjid al-Haram: common brief for the section workers (22 Dec 2026, pass 2)
 
 You build ONE section of the walkable Masjid al-Haram scene (Mecca), in this git worktree of the repo,
-/Users/moparo/p/iran-scenes/.work/masjid-al-haram/wt (your working folder; every path below is relative to it; never edit
-the main checkout /Users/moparo/p/iran-scenes, other sessions work there).
+<repo>/.work/masjid-al-haram/wt (your working folder; every path below is relative to it; never edit
+the main checkout <repo>, other sessions work there).
 Read first: CLAUDE.md, docs/GUIDE.md (chapters 3-5, 9, 11-13), tools/work/brief-common.md (but see "Building" and
 "Publishing" below, which replace its build and publish steps), places/masjid-al-haram/README.md, NOTES.md,
 SOURCES.md, and the scene: src/scenes/masjid-al-haram.js, src/scenes/masjid-al-haram/plan.js, path.js, mats.js,

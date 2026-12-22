@@ -62,9 +62,8 @@ Every row was read on a photo AND found in a published source: all "proved". Pie
 - Small closing words ("sadaqa llahu l-ʿazim") after 22:29 and sura 106, the makers' marks and years: left out.
 - Beside the slit the present curtain has vine (-02); older ones had 39:53 there (-13).
 - The gold door's leaves are still vine: its texts are published (https://www.elbalad.news/2402334) but were not part of this task.
-- The hand: the cloth is written in stacked thuluth jali by a calligrapher. Ours is Amiri Bold (OFL) with its tall strokes
-  drawn out, in one line whose words ride up a little; no open thuluth font was good enough (Layla Thuluth drops "Allah"
-  without signs and breaks words). The letters are right, the density and the overlaps are less than on the cloth.
+- The hand: since refinement 4 a thuluth stacked on two levels, from the outlines of Layla Thuluth (OFL): notes/kiswa2.md. On the
+  cloth a calligrapher's strokes also cross; ours never do, so the field is a little lighter than there.
 
 ## Measures
 | Fact | Value | Source |
@@ -81,5 +80,5 @@ Every row was read on a photo AND found in a published source: all "proved". Pie
 ## Checks
 - `node src/scenes/masjid-al-haram/kaaba-inside/writing/check.mjs <quran-simple.txt>`: 73 Quran strings, each whole words of the
   verse it names, and the baked lines made from exactly these: 0 wrong (22 Dec 2026).
-- `bake.py` refuses letters missing from the font, and moves every dot and sign clear of the strokes.
+- `bake.py` refuses letters missing from the font and proves the drawing (notes/kiswa2.md, "Proof").
 - Every field was read back from a large picture against its text; belt pieces and curtain again in the scene.

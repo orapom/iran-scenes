@@ -11,7 +11,7 @@ export function weave(S = 1024) {
   const c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, S, S);
   const A = 0.245, SL = 0.9, an = Math.atan(SL); g.scale(S / REPEAT[0], S / REPEAT[1]); g.strokeStyle = g.fillStyle = '#fff'; g.lineJoin = 'miter';
   const zig = (y, lw) => { g.lineWidth = lw; g.beginPath(); for (let i = -1; i <= 5; i++) { const x = (i + 0) * A, v = y + (i % 2 ? 0 : A * SL); i < 0 ? g.moveTo(x, v) : g.lineTo(x, v); } g.stroke(); };   // points up at A, 3A
-  const on = (n, x, y, w, h, a) => { g.save(); g.translate(x, y); g.rotate(a); write(g, 'w-' + n, -w / 2, -h / 2, w, h, '#fff', 40); g.restore(); };
+  const on = (n, x, y, w, h, a) => { g.save(); g.translate(x, y); g.rotate(a); write(g, 'w-' + n, -w / 2, -h / 2, w, h, '#fff', { bold: 60, ground: '#000' }); g.restore(); };
   for (const r of [-0.7, 0, 0.7]) {
     zig(r, 0.011); zig(r + 0.022, 0.006); zig(r + 0.3, 0.011); zig(r + 0.5, 0.008);
     for (const cx of [A, 3 * A]) {

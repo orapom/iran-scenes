@@ -21,8 +21,8 @@ export function nameTexture(rings, ink, size = 0.6, S = 512) {
   g.translate(m, m); g.scale(k, k); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); g.fillStyle = ink; g.fill(new Path2D(NAME));
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
-// as on the expansion (gold on white marble) and on the Ottoman arcade (white on red stone in a black ring)
-export const GILDED = [[['#d9b52e', 1], ['#e9e6de', 0.86]], '#d9b52e', 0.64];
+// as on the expansion (gold on white marble in a green ring: arcades-22, -23; the ring was gold when it was new, arcades-05) and on the Ottoman arcade (white on red stone in a black ring)
+export const GILDED = [[['#1f8a72', 1], ['#e9e6de', 0.87]], '#cf9a35', 0.66];
 export const STONE = [[['#1d1a19', 1], ['#dcd3c6', 0.86], ['#b0664a', 0.8]], '#efe6da', 0.6];
 
 export function build() { return new Mesh(new CircleGeometry(1.05, 48), new MeshStandardMaterial({ map: nameTexture(...GILDED), roughness: 0.5 })); }

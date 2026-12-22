@@ -4,9 +4,14 @@
 // `sweep(profile)` runs a cross-section [[z, y], ...] all the way round: slabs, beams, cornices, rails.
 import { BufferGeometry, Float32BufferAttribute, Matrix4, Quaternion, Vector3, InstancedMesh } from 'three';
 import { outline } from './path.js';
+import { COURT } from './plan.js';
 
 const lens = (pts) => pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
 export const perimeter = (grow) => lens(outline(grow)).reduce((a, b) => a + b, 0);
+
+// how far a point stands outside the court's outline (negative inside it), and the way out from there
+export const growAt = (x, z) => { const r = COURT.r, a = Math.abs(x) - (COURT.hx - r), b = Math.abs(z - COURT.cz) - (COURT.hz - r); return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; };
+export const wayOut = (x, z) => { const e = 0.05, a = growAt(x + e, z) - growAt(x - e, z), b = growAt(x, z + e) - growAt(x, z - e), l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
 
 export function bays(grow, step) {
   const base = outline(grow), L = lens(base), P = L.reduce((a, b) => a + b, 0), n = Math.floor(P / step + 0.02), cuts = [];

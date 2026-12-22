@@ -18,11 +18,11 @@ export const meta = {
 };
 const TINTS = ['#fff6e6', '#ffffff', '#f3e2c8', '#e8d3b4', '#ddd6ca', '#f7ead6', '#d9bfa0', '#e6cdb6', '#cfc6b8', '#fdf3e2'].map((c) => new Color(c));
 // a unit house: x, z -0.5..0.5, y 0..1; aK 0 wall, 1 roof, 2 plain
-function unit(full) {
+function unit(full, bare) {
   const p = [], n = [], u = [], k = [], c = [], q = (a, b, d, e, N, kind, col = 1) => { for (const [v, t] of [[a, [0, 0]], [b, [1, 0]], [d, [1, 1]], [a, [0, 0]], [d, [1, 1]], [e, [0, 1]]]) { p.push(...v); n.push(...N); u.push(...t); k.push(kind); c.push(col, col, col); } };
   const box = (x0, x1, y0, y1, z0, z1, kind, col, top = kind) => { q([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], kind, col); q([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], kind, col); q([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], kind, col); q([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], kind, col); if (top !== null) q([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], top, 1); };
   const e = 0.5;
-  if (!full) { box(-e, e, 0, 1, -e, e, 0, 1, 1); box(-0.4, -0.08, 1, 1.13, -0.42, -0.1, 2, 0.85, 1); }
+  if (!full) { box(-e, e, 0, 1, -e, e, 0, 1, 1); if (!bare) box(-0.4, -0.08, 1, 1.13, -0.42, -0.1, 2, 0.85, 1); }
   else {
     box(-e, e, 0, 1, -e, e, 0, 1, null); const i = 0.475, y = 0.945;
     q([-i, y, i], [i, y, i], [i, y, -i], [-i, y, -i], [0, 1, 0], 1);
@@ -37,8 +37,8 @@ const block = (list, x, z, T, make) => { const n = Math.ceil(3000 / T), i = (Mat
 function front(r, h) { return h > 38 ? ['west', 'fins', 'strip', 'beige'][r() * 4 | 0] : h > 13 ? ['balconies', 'small', 'strip', 'balconies', 'small', 'beige'][r() * 6 | 0] : ['house', 'house', 'small', 'balconies'][r() * 4 | 0]; }
 
 export function build(ctx) {
-  const mat = cityMaterial(ctx), g = new Group(), r = rng(515), B = ints(BOXES), S = [], N = [], o = new Object3D(); g.name = 'houses';
-  const put = (x, z, w, d, h, a, y, sink, st) => { const R = Math.hypot(x, z); (R < 950 ? block(N, x, z, 1000, () => []) : block(S, x, z, 1500, () => [])).push({ x, z, w, d, h, a, y, sink, st, seed: r(), lit: r() < 0.12 ? 0.02 : 0.1 + r() * 0.28, c: TINTS[r() * TINTS.length | 0], v: 0.78 + r() * 0.3 }); };
+  const mat = cityMaterial(ctx), g = new Group(), r = rng(515), B = ints(BOXES), S = [], N = [], FAR = [], o = new Object3D(); g.name = 'houses';
+  const put = (x, z, w, d, h, a, y, sink, st) => { const R = Math.hypot(x, z); (R < 560 ? block(N, x, z, 1000, () => []) : block(R < 1500 ? S : FAR, x, z, 1500, () => [])).push({ x, z, w, d, h, a, y, sink, st, seed: r(), lit: r() < 0.12 ? 0.02 : 0.1 + r() * 0.28, c: TINTS[r() * TINTS.length | 0], v: 0.78 + r() * 0.3 }); };
   for (let i = 0; i < B.length; i += 6) {
     const x = B[i] / 5, z = B[i + 1] / 5, w = B[i + 2] / 10, d = B[i + 3] / 10, h = B[i + 4] / 10, a = B[i + 5] / 1e4, c = Math.cos(a), s = Math.sin(a); let lo = 1e9; const mid = heightAt(x, z);
     for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) lo = Math.min(lo, heightAt(x + (c * p * w - s * q * d) / 2, z + (s * p * w + c * q * d) / 2)); lo -= 2.5;
@@ -46,7 +46,7 @@ export function build(ctx) {
     if (h > 9 && r() < 0.34 && w > 11) { const f = 0.5 + r() * 0.25, e = (1 - f) * w / 2 * (r() < 0.5 ? 1 : -1); put(x + c * e, z + s * e, w * f, d * 0.8, 3.4 + (r() < 0.3 ? 3.3 : 0), a, lo + h + sink - 0.6, 0, st); }
   }
   const fine = unit(true), plain = unit(false);
-  for (const [lists, geo, nm] of [[N, fine, 'near'], [S, plain, 'far']]) lists.forEach((list, q) => {
+  for (const [lists, geo, nm] of [[N, fine, 'near'], [S, plain, 'far'], [FAR, unit(false, true), 'farthest']]) lists.forEach((list, q) => {
     if (!list.length) return; const G = geo.clone(), m = new InstancedMesh(G, mat, list.length), iS = new Float32Array(list.length * 4), col = new Color();
     list.forEach((b, i) => { o.position.set(b.x, b.y, b.z); o.rotation.set(0, -b.a, 0); o.scale.set(b.w, b.h, b.d); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, col.copy(b.c).multiplyScalar(b.v)); iS.set([L[b.st], b.seed, b.lit, b.sink], i * 4); });
     G.setAttribute('iS', new InstancedBufferAttribute(iS, 4)); m.computeBoundingSphere(); m.name = `houses:${nm}:${q}`; g.add(m);

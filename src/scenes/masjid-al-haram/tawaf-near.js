@@ -1,6 +1,6 @@
 // The pilgrims round a visitor who walks on the mataf: the very same people the far crowd is made of (pilgrims.js), each
-// at the same spot, in the same dress and stride, drawn with the shared library's full figures within arm's reach and
-// its lighter ones to 12.5 m, where the far crowd takes over: nobody appears, vanishes or changes at the hand-over.
+// at the same spot, in the same dress and stride, drawn with the shared library's full figures within arm's reach,
+// its middle ones to 7.5 m and its lighter ones to 12.5 m, where the far crowd takes over: nobody appears, vanishes or changes at the hand-over.
 // Here they also mind one another: whoever would touch a neighbour or come within 0.6 m of the visitor's eye steps
 // aside and falls back into their lane. Only people in the picture are drawn. Off when the eye is high or away.
 import { Group, Mesh, Vector3 } from 'three';
@@ -14,21 +14,21 @@ export const meta = {
   id: 'masjid-al-haram/tawaf-near', name: { fa: 'طواف‌کنندگانِ نزدیک', en: 'Pilgrims near the visitor' }, kind: 'person', place: 'masjid-al-haram', made: 'code',
   size: { w: 26, d: 26, h: 1.8 }, sources: ['places/masjid-al-haram/notes/crowd.md'], budget: { tris: 900000 },
 };
-const FULL = 3.1, MAX = 1600, GAP = 0.46, EYE = 0.92;   // metres: full figures within, people at most, between two, from the eye (a body is ~0.3 deep)
+const FULL = 2.7, HALF = 7.5, MAX = 1600, GAP = 0.46, EYE = 0.92;   // metres: full figures within, people at most, between two, from the eye (a body is ~0.3 deep)
 
 export function build(ctx = {}, { radius = 13 } = {}) {
   const G = new Group(); G.name = 'tawaf-near'; G.visible = false;
   const S = live.set || crowd(ctx.M || ctx, { count: 20000 }).set, HID = radius - 0.5;
-  const U = { ...S.U, uHid: { value: HID } }, mats = [personMaterial(U, true, true), personMaterial(U, true, false)];
+  const U = { ...S.U, uHid: { value: HID } }, mats = { near: personMaterial(U, true, 2), mid: personMaterial(U, true, 1), far: personMaterial(U, true, 0) }, CAP = { near: 60, mid: 300, far: 700 };
   const off = new Float32Array(S.count * 2), full = new Uint8Array(S.count), used = new Int32Array(S.count).fill(-9);
   const id = new Int32Array(MAX), px = new Float32Array(MAX), pz = new Float32Array(MAX), qx = new Float32Array(MAX), qz = new Float32Array(MAX), free = new Uint8Array(MAX), link = new Int32Array(MAX);
   const CN = 48, grid = new Int32Array(CN * CN), v = [0, 0], meshes = new Map();
-  const names = S.people.map((p) => { const k = `${p.body}|${p.outfit}|${p.pose === 'stand' ? 'walk' : p.pose}`; return ['near|' + k, 'far|' + k]; });
+  const names = S.people.map((p) => { const k = `${p.body}|${p.outfit}|${p.pose === 'stand' ? 'walk' : p.pose}`; return ['near|' + k, 'mid|' + k, 'far|' + k]; });
   let made = 0;
   const meshOf = (key) => {   // a full figure takes some milliseconds to make: at most one a frame, the lighter one stands in
     let m = meshes.get(key); if (m) return m; const [lod, b, o, p] = key.split('|');
-    if (lod === 'near' && made > 0) return null; made++;
-    m = new Mesh(instanced(geometryFor(b, o, p, lod), lod === 'near' ? 90 : 700), mats[lod === 'near' ? 0 : 1]); m.name = key; m.frustumCulled = false; m.receiveShadow = true; m.userData = { n: 0, cap: lod === 'near' ? 90 : 700 }; G.add(m); meshes.set(key, m); return m;
+    if (lod !== 'far' && made > 0) return null; made++;
+    m = new Mesh(instanced(geometryFor(b, o, p, lod), CAP[lod]), mats[lod]); m.name = key; m.frustumCulled = false; m.receiveShadow = true; m.userData = { n: 0, cap: CAP[lod] }; G.add(m); meshes.set(key, m); return m;
   };
   const shade = new Mesh(instanced(shadeGeometry(), MAX), shadowMaterial(U, true)); shade.frustumCulled = false; shade.receiveShadow = true; shade.renderOrder = 1; shade.name = 'shade'; G.add(shade);
   const eye = new Vector3(); let on = false, frame = 0, last = 0;
@@ -67,8 +67,8 @@ export function build(ctx = {}, { radius = 13 } = {}) {
       const i = id[k], ox = off[i * 2], oz = off[i * 2 + 1], x = px[k] + ox, z = pz[k] + oz, d = Math.hypot(x - eye.x, z - eye.z, eye.y - 1);
       if (!free[k] && eye.y < 2.6 && Math.hypot(x - eye.x, z - eye.z) < 0.62) continue;   // the visitor stands where a still person stood
       if (!S.inView(x, z, 0.3)) continue;
-      full[i] = d < FULL + (full[i] ? 0.5 : 0) ? 1 : 0;
-      let m = full[i] ? meshOf(names[i][0]) : null; if (!m || m.userData.n >= m.userData.cap) m = meshOf(names[i][1]);
+      full[i] = d < FULL + (full[i] > 1 ? 0.4 : 0) ? 2 : d < HALF + (full[i] ? 0.6 : 0) ? 1 : 0;
+      let m = null; for (let q = 2 - full[i]; q < 3; q++) { m = meshOf(names[i][q]); if (m && m.userData.n < m.userData.cap) break; }
       if (m.userData.n < m.userData.cap) { const a = m.geometry.attributes.aI.array, o = m.userData.n++ * 3; a[o] = i; a[o + 1] = ox; a[o + 2] = oz; }
       const o = sn++ * 3; sa[o] = i; sa[o + 1] = ox; sa[o + 2] = oz;
     }

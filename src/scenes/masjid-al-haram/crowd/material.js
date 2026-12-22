@@ -8,25 +8,21 @@
 //   shadowMaterial(U): the shade under each: a soft contact spot, and the shadow the sun throws where the sun reaches
 import { MeshLambertMaterial, ShadowMaterial, DoubleSide } from 'three';
 import { peopleMaterial } from '../../../lib/people/material.js';
-import { PATH_GLSL } from './paths.js';
+import { GAIT_GLSL } from '../../../lib/people/gait.js';
 
 export const FLOATS = 28, PER_ROW = 146;   // 7 texels a person, 146 people a row
 const HEAD = /* glsl */`
 attribute vec3 aI;   // the person's number, a step aside (x, z; 0 where only the number is given)
-uniform highp sampler2D uPD; uniform float uT, uHid, uNearSet, uLampC; uniform vec2 uEyeC;
+uniform highp sampler2D uPD, uPlace; uniform float uT, uHid, uNearSet, uLampC; uniform vec2 uEyeC;
 varying vec3 vLit; varying float vAO;
-vec2 cPos; float cYaw; bool cGone;
-${PATH_GLSL}
+vec2 cPos; float cYaw, cStep; bool cGone; vec4 gC;   // gC: (scale, crowding, gesture, build)
 ivec2 cAt; vec4 cTex(int k) { return texelFetch(uPD, cAt + ivec2(k, 0), 0); }
-void cPlace() {
-  int j = int(aI.x + 0.5); cAt = ivec2((j % ${PER_ROW}) * 7, j / ${PER_ROW});
-  gA = cTex(4); gB = cTex(5); gC = cTex(6);
-  vec2 p = cPath(uT); float near = distance(p, uEyeC);
-  cGone = uNearSet > 0.5 ? near >= uHid : near < uHid;
-  if (gB.w > 0.5) cYaw = gA.z;
-  else { vec2 v = cPath(uT + 0.4) - p; cYaw = atan(v.x, v.y); gC.z = length(v) / 0.4; }
-  cPos = p + aI.yz;
+void cPlace() {   // standing.js has worked out where they are
+  int j = int(aI.x + 0.5), row = j / ${PER_ROW}, i = j - row * ${PER_ROW}; cAt = ivec2(i * 7, row);
+  vec4 q = texelFetch(uPlace, ivec2(i, row), 0); float near = distance(q.xy, uEyeC);
+  cGone = uNearSet > 0.5 ? near >= uHid : near < uHid; cYaw = q.z; cStep = q.w; cPos = q.xy + aI.yz; gC = cTex(6);
 }
+vec4 cWalk(vec4 w) { float f = floor(cStep / 10.0); return vec4(cStep - 10.0 * f, 0.0, w.z * f / 63.0, w.w); }   // phase, -, amplitude, hip
 vec3 cTurn(vec3 v) { float c = cos(cYaw), s = sin(cYaw); return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z); }
 void cLight(vec3 n, float y) {
   vec2 o = cPos / (length(cPos) + 0.01);
@@ -42,59 +38,75 @@ cLight(normalize(objectNormal), transformed.y);   // the normal is turned alread
 transformed = cTurn(transformed) + vec3(cPos.x, 0.0, cPos.y);
 if (cGone) transformed = vec3(0.0, -60.0, 0.0);
 `;
-const stride = /* glsl */`if (gB.x > 1.0 && gB.w < 0.5) iP0.z *= clamp(gC.z / 0.6, 0.0, 1.0);`;
-const bind = (sh, U, near) => { sh.uniforms.uPD = U.uPD; sh.uniforms.uT = U.uTime; sh.uniforms.uHid = U.uHid; sh.uniforms.uEyeC = U.uCam; sh.uniforms.uLampC = U.uLamp; sh.uniforms.uNearSet = { value: near ? 1 : 0 }; };
+// what people do with their arms, and where they look: whoever swings no arm, by the person's number of a gesture
+// (wardrobe.js): 1 the left hand holds the cloth at the chest, 2 both open in supplication, 3 the right one raised,
+// 4 folded on the chest in prayer. Heads turn: a third look left to the Kaaba as they go round it, others ahead or down.
+const GESTURE = /* glsl */`
+{ float kind = aSwing.y, s = aSwing.x, g = gC.z;
+  if (kind > 2.5 && kind < 4.5 && g > 0.5) {
+    vec3 q = vec3(-9.0); if (g < 1.5) { if (s > 0.0) q = vec3(0.12, 2.0, 0.75); } else if (g < 2.5) q = vec3(0.3, 1.75, 0.32); else if (g < 3.5) { if (s < 0.0) q = vec3(1.25, 0.95, -0.35); } else q = vec3(0.1, 1.42, 0.98);
+    if (q.x > -8.0) { pA1 = q.x + 0.12 * pA1; pKnee = -0.03; if (kind > 3.5) { pA2 = q.y; cIn = q.z; } }
+  }
+  if (kind > 9.5) { float w = kind - 10.0, a = fract(iP1.w * 17.31), b = fract(iP1.w * 91.7), c = fract(iP1.w * 7.77);
+    float yaw = cStep < 1.0 ? (b - 0.5) * 0.4 : (a < 0.34 ? 0.45 + 0.5 * b : (b - 0.5) * 0.7) + 0.16 * sin(uT * (0.15 + 0.25 * a) + b * 6.0);
+    cHead = vec3(yaw, 0.1 - 0.4 * c * c, 1.0) * vec3(w, w, 1.0); }
+}
+`;
+const NOD = /* glsl */`
+float cIn = 0.0; vec3 cHead = vec3(0.0);
+vec3 cNod(vec3 v) { v = pRot(v, 0.0, 0.0, cHead.y); float c = cos(cHead.x), s = sin(cHead.x); return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z); }
+`;
+const bind = (sh, U, near) => { sh.uniforms.uPD = U.uPD; sh.uniforms.uPlace = U.uPlace; sh.uniforms.uT = U.uTime; sh.uniforms.uHid = U.uHid; sh.uniforms.uEyeC = U.uCam; sh.uniforms.uLampC = U.uLamp; sh.uniforms.uNearSet = { value: near ? 1 : 0 }; };
 const fragLit = (s) => s.replace('#include <common>', '#include <common>\nvarying vec3 vLit; varying float vAO;')
   .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\ndiffuseColor.rgb *= vAO;')
   .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vLit;');
 
-export function personMaterial(U, near, fine) {
-  const m = peopleMaterial(!fine), base = m.onBeforeCompile;
+// level: 2 within arm's reach, 1 a few metres off, 0 beyond
+export function personMaterial(U, near, level) {
+  const m = peopleMaterial(level < 2, null, { folds: level > 0 }), base = m.onBeforeCompile;
   m.userData.uniforms.uTime = U.uTime;
   m.onBeforeCompile = (sh, r) => {
     base(sh, r); sh.uniforms.uTime = U.uTime; bind(sh, U, near);
     const own = 'attribute vec4 iC0; attribute vec4 iC1; attribute vec4 iP0; attribute vec4 iP1;';
-    if (!sh.vertexShader.includes(own)) console.warn('pilgrims: the people library changed how it takes a person\'s data');
-    sh.vertexShader = sh.vertexShader.replace(own, 'vec4 iC0, iC1, iP0, iP1;').replace('#include <common>', '#include <common>\n' + HEAD)
-      .replace('float ph = iP0.x', `cPlace(); iC0 = cTex(0); iC1 = cTex(1); iP0 = cTex(2); iP1 = cTex(3); ${stride}\n  float ph = iP0.x`)
+    if (!sh.vertexShader.includes(own) || !sh.vertexShader.includes('//#gesture') || !sh.vertexShader.includes('//#before')) console.warn('pilgrims: the people library changed how it takes a person\'s data');
+    sh.vertexShader = sh.vertexShader.replace(own, 'vec4 iC0, iC1, iP0, iP1;').replace('#include <common>', '#include <common>\n' + HEAD + NOD)
+      .replace('float pPh = iP0.x', 'cPlace(); iC0 = cTex(0); iC1 = cTex(1); iP0 = cWalk(cTex(2)); iP1 = cTex(3);\nfloat pPh = iP0.x')
+      .replace('//#gesture', GESTURE)
+      .replace('//#before', `if (cIn != 0.0) transformed.x -= aSwing.x * cIn * max(0.0, aSwing.w - transformed.y);
+if (cHead.z > 0.5) { vec3 pv = vec3(0.0, aSwing.z, aSwing.w); transformed = cNod(transformed - pv) + pv; }`)
       .replace('vObj = position; vFeat = aFeat;', `${PUT}\nvObj = position; vFeat = aFeat;`)
-      .replace('#include <defaultnormal_vertex>', 'objectNormal = cTurn(objectNormal);\n#include <defaultnormal_vertex>');
-    if (!fine) sh.vertexShader = sh.vertexShader.replace('transformed *= vec3(gC.x * gC.w', 'if (aSlot.x > 5.5 && aSlot.x < 6.5) transformed += normal * 0.026 + vec3(0.0, 0.006, 0.0);   // the coarse cap clear of the coarse head\ntransformed *= vec3(gC.x * gC.w');
+      .replace('#include <defaultnormal_vertex>', 'if (cHead.z > 0.5) objectNormal = cNod(objectNormal);\nobjectNormal = cTurn(objectNormal);\n#include <defaultnormal_vertex>');
     sh.fragmentShader = fragLit(sh.fragmentShader);
+    if (level > 0) sh.fragmentShader = sh.fragmentShader.replace('diffuseColor.rgb * vLit;', 'diffuseColor.rgb * vLit * (gFold < 0.0 ? 1.0 : mix(0.6, 1.1, smoothstep(0.0, 0.8, gFold)));');   // the masts' light falls into the folds too
   };
-  m.customProgramCacheKey = () => 'mah-person-' + (fine ? 'n' : 'f');
+  m.customProgramCacheKey = () => 'mah-person2-' + level;
   return m;
 }
 
-export function lowMaterial(U) {
+// plain: the walk of the furthest figures, a simple swing
+export function lowMaterial(U, plain = false) {
   const m = new MeshLambertMaterial({ color: 0xffffff });
   m.onBeforeCompile = (sh) => {
     bind(sh, U, false);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
 ${HEAD}
-attribute vec2 aSlot; attribute vec4 aSwing; varying vec3 vPC; float pA1, pA2; vec4 iP0;
-vec3 cRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); return pow(vec3(r, g, f - g * 256.0) / 255.0, vec3(2.2)); }
-vec3 cFwd(vec3 p, float py, float a) { float c = cos(a), s = sin(a), dy = p.y - py; return vec3(p.x, py + c * dy + s * p.z, -s * dy + c * p.z); }`)
+${GAIT_GLSL}
+attribute vec2 aSlot; attribute vec4 aSwing; varying vec3 vPC; vec4 iP0;
+vec3 cRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); return pow(vec3(r, g, f - g * 256.0) / 255.0, vec3(2.2)); }`)
       .replace('#include <beginnormal_vertex>', `
-        cPlace(); iP0 = cTex(2); ${stride}
-        { float ph = iP0.x + uT * iP0.y, A = iP0.z, sw = sin(ph), cw = cos(ph), side = aSwing.x, kind = aSwing.y; pA1 = 0.0; pA2 = 0.0;   // as the people library swings them
-          if (A > 0.0) {
-            if (kind > 0.5 && kind < 2.5) { pA1 = side * A * sw; if (kind > 1.5) pA2 = -A * 1.3 * max(0.0, side * cw); }
-            else if (kind > 2.5 && kind < 4.5) { pA1 = -side * A * 0.75 * sw; if (kind > 3.5) pA2 = 0.4 * A * max(0.0, -side * sw); }
-            else if (kind > 4.5) pA1 = side * A * 0.4 * sw * aSwing.w; } }
+        cPlace(); iP0 = cWalk(cTex(2)); pA1 = pA2 = pA3 = 0.0; pKnee = 0.0;
+        ${plain ? `if (aSwing.y > 0.5) { float c = iP0.z * cos(iP0.x), f = clamp(position.z * 7.0, -1.0, 1.0); pA1 = aSwing.y > 4.5 ? mix(c * aSwing.x, f * abs(c), 0.65 * abs(f)) * aSwing.w : aSwing.y > 2.5 ? -0.6 * c * aSwing.x : c * aSwing.x; }` : 'pSwing(aSwing, position.z, iP0.x, iP0.z, iP0.w);'}
         vec3 objectNormal = cTurn(vec3(normal));`)
-      .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
-        if (pA2 != 0.0) transformed = cFwd(transformed, aSwing.w, pA2);
-        if (pA1 != 0.0) transformed = cFwd(transformed, aSwing.z, pA1);
-        if (iP0.z > 0.0) transformed.y -= iP0.w * (1.0 - cos(iP0.z * sin(iP0.x + uT * iP0.y)));
-        { float s = aSlot.x; vec4 a = cTex(0), b = cTex(1);
-          vPC = cRGB(s < 0.5 ? a.x : s < 1.5 ? a.y : s < 2.5 ? a.z : s < 3.5 ? a.w : s < 4.5 ? b.x : s < 5.5 ? b.y : b.z);
-          if (s > 0.5 && s < 1.5) vPC = mix(cRGB(a.x) * 0.85, vPC, smoothstep(0.05, 0.5, cTex(3).y)); }
+      .replace('#include <begin_vertex>', `vec3 transformed = pMove(vec3(position), aSwing, iP0.w);
+        if (iP0.z > 0.0) transformed.y += pBobAt(iP0.x, iP0.z, iP0.w);
+        { float s = aSlot.x; vec4 a = cTex(s < 3.5 ? 0 : 1);
+          vPC = cRGB(s < 0.5 ? a.x : s < 1.5 ? a.y : s < 2.5 ? a.z : s < 3.5 ? a.w : s < 4.5 ? a.x : s < 5.5 ? a.y : a.z);
+          if (s > 0.5 && s < 1.5) vPC = mix(cRGB(a.x) * 0.85, vPC, smoothstep(0.05, 0.5, cTex(3).y)); vPC *= aSlot.y; }
         ${PUT}`);
     sh.fragmentShader = fragLit(sh.fragmentShader).replace('#include <common>', '#include <common>\nvarying vec3 vPC;')
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vPC * 0.97;');
   };
-  m.customProgramCacheKey = () => 'mah-low';
+  m.customProgramCacheKey = () => 'mah-low2' + (plain ? 'p' : '');
   return m;
 }
 

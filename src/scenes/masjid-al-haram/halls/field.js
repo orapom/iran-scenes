@@ -2,8 +2,8 @@
 //   ring    the mataf expansion: four rows round the mataf, on the ring front's own radial bays
 //   first   the first Saudi expansion's halls round it: 5.6 m between centres ("five metres between columns")
 //   fahd    the King Fahd halls: 6.67 m, so that their three domes fall on every third bay
-//   north   the third expansion: curved rows about FAN, 10.2 m apart
-// Bay sizes and their sources: notes/halls.md. A node is [x, z, turn, scale, square pier]; an edge [x, z, turn, length].
+//   north   the third expansion: naves that run out from FAN between arcades (a column every 5.1 m), lintels across them
+// Bay sizes and their sources: notes/halls.md. A node is [x, z, turn, scale, square pier]; an edge [x, z, turn, length, 'beam' if flat].
 import { frames, polygon } from '../path.js';
 import { OTTO, RING } from '../plan.js';
 import { MAIN, NORTH, FAN, SKYLIGHTS, NORTH_DOMES, FAHD_X, FAHD_WELL, STAIRS_S, STAIRS_N, STAIRS_NORTH, PORCHES, inside, edgeDist } from './outlines.js';
@@ -64,9 +64,12 @@ export function fields() {
     for (let k = 0; k < 19; k++) for (let i = -19; i <= 19; i++) {
       const a = (i + 0.5) * da, r = r0 + k * dr, x = FAN.x + Math.sin(a) * r, z = FAN.z - Math.cos(a) * r;
       if (!inside(NORTH, x, z) || edgeDist(NORTH, x, z) < 2.6 || porch(x, z) || inSky(x, z, 1) || inDome(x, z, 1.2) || onFlight(x, z, 1)) continue;
-      const n = [x, z, -a, 1.25, (i + 60) % 6 === 0 && k % 3 === 0]; N.push(n); M.set(k + ',' + i, n);
+      const n = [x, z, -a, 1.1, (i + 60) % 6 === 0 && k % 3 === 0]; N.push(n); M.set(k + ',' + i, n);
     }
-    for (const [q, a] of M) { const [k, i] = q.split(',').map(Number); for (const b of [M.get(`${k},${i + 1}`), M.get(`${k + 1},${i}`)]) if (b) { const dx = b[0] - a[0], dz = b[1] - a[1]; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (!inSky(mx, mz, 0) && !inDome(mx, mz, 0) && !onFlight(mx, mz, 0)) E.push([mx, mz, Math.atan2(-dz, dx), Math.hypot(dx, dz)]); } }
+    for (const [q, a] of M) { const [k, i] = q.split(',').map(Number); for (const [b, nave] of [[M.get(`${k},${i + 1}`), true], [M.get(`${k + 1},${i}`), false]]) if (b) { const dx = b[0] - a[0], dz = b[1] - a[1]; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (!inSky(mx, mz, 0) && !inDome(mx, mz, 0) && !onFlight(mx, mz, 0)) {
+        const ry = Math.atan2(-dz, dx), l = Math.hypot(dx, dz); if (nave) { E.push([mx, mz, ry, l, 'beam']); continue; }   // a flat lintel across the nave
+        N.push([mx, mz, a[2], 1.1, false]); for (const q of [0.25, 0.75]) E.push([a[0] + dx * q, a[1] + dz * q, ry, l / 2]);   // two arches with a column between them along it
+      } } }
     out.north = { N, E, style: 'north' };
   }
   return out;

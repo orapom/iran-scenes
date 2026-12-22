@@ -2,6 +2,30 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: fourth pass, parts 3 to 5: gallery fronts and hotels, halls, the hand of the kiswa
+- **Gallery fronts and hotels (review points 3, 7, 8):** the expansion's arches stand in front of deep galleries, pointed, with
+  carved panels, frieze, coffers and chandeliers; rows of people at both rails, real figures near the eye; a deep roof edge; each bay
+  its own light at night, the masts uneven; near hotels with hanging wooden bays, stone strips and parapets, haze and uneven windows.
+- **Halls (point 6):** polished shafts and floors that mirror the lamps and columns, real relief in capitals, arches and ceilings,
+  pools of lamplight, three halls each with its own stone; clocks, fans, wall lanterns, Quran cases, carpets; plates without words.
+- **Kiswa (point 5):** the same words, order and division, now in thuluth stacked on two levels with round twisted thread.
+- **Checked:** the whole scene together: set view day, night, phone; the court, galleries, halls, roof, door face and belt, day and
+  night; all 111 map jumps, every section reachable on foot; 73 Quran strings against the Tanzil text, 0 wrong; no page errors.
+- **Reviewed by:** orchestrator. Codex: not run after these parts; the next pass starts with it.
+- **Left:** frame time over 6 ms; the lower balcony not walkable; strokes on the kiswa never cross as on the cloth; one walker
+  outside the first floor's rail; hotel bays and window lights are patterns, not surveyed.
+
+## 2026-12-22: fourth pass, part 2: the pilgrims, close and far
+- **Changed (review points 1 and 4):** planted steps whose length follows the slow pace of the tawaf, true feet in sandals or
+  bare, sloping shoulders, folded and overlapping ihram cloths, caps and wound head cloths, gestures and turned heads (from the
+  shared people library, published on its own); a middle level, so nobody within 7.5 m of a visitor looks angular; the Hijr
+  almost empty, with some twenty people at prayer and the walkers outside its wall; people at the gallery rails lean on them.
+- **Checked:** set view day, night and phone; walking on the mataf and in the Hijr; no page errors; the scenes that use the
+  people library, day and night, before and after.
+- **Reviewed by:** orchestrator, against f07-162692, f07-489253 and f01-213078.
+- **Left:** faces and hair at arm's length; bags, children, wheelchairs; one walker outside the first floor's rail
+  (halls); a frame time on a quiet machine.
+
 ## 2026-12-22: fourth pass, part 1: sunlight in the court
 - **Reviewed by:** Codex (`reviews/2026-12-22-codex-2.md`: realism 5.5, accuracy 7.5) and the orchestrator.
 - **Fixed (point 2):** the court lay in one flat shade. The sky draws the sun low, 13 degrees up at noon, to keep it in the
