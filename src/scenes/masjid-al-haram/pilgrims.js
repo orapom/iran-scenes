@@ -42,13 +42,23 @@ const LOOKS = [
 ];
 const SKIN = ['#c69a78', '#a87652', '#7d5338', '#5a3a28', '#d8b090'];
 
-function material(U, moving) {
+// the same figure for the far crowd (beyond uLodD from the eye): four-sided cloth, a small head; about a quarter of
+// the triangles, the same parts and colours
+function figureFar() {
+  const tag = (g, k) => { const n = g.attributes.position.count; g.setAttribute('part', new BufferAttribute(new Float32Array(n).fill(k), 1)); g.deleteAttribute('uv'); return g; };
+  const lower = new LatheGeometry([[0, 0], [0.22, 0], [0.21, 0.95]].map(([a, b]) => new Vector2(a, b)), 4, Math.PI / 4).scale(1.08, 1, 0.75);
+  const upper = new LatheGeometry([[0.21, 0.95], [0.24, 1.33], [0, 1.44]].map(([a, b]) => new Vector2(a, b)), 4, Math.PI / 4).scale(1.08, 1, 0.72);
+  const head = new SphereGeometry(0.1, 4, 3).scale(0.9, 1.1, 1).translate(0, 1.56, 0.01);
+  return mergeGeometries([tag(lower, 0), tag(upper, 1), tag(head, 2)]);
+}
+
+function material(U, moving, far) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uTime = U.uTime; sh.uniforms.uLamp = U.uLamp; sh.uniforms.uHide = U.uHide; sh.uniforms.uCam = U.uCam;
+    sh.uniforms.uTime = U.uTime; sh.uniforms.uLamp = U.uLamp; sh.uniforms.uHide = U.uHide; sh.uniforms.uCam = U.uCam; sh.uniforms.uLodD = U.uLodD;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute float part; attribute vec4 aP; attribute vec4 aC0; attribute vec4 aC1;
-        uniform float uTime, uHide; uniform vec2 uCam; varying vec3 vPC;
+        uniform float uTime, uHide, uLodD; uniform vec2 uCam; varying vec3 vPC;
         vec3 unpack(float f){ return vec3(floor(f / 65536.0), mod(floor(f / 256.0), 256.0), mod(f, 256.0)) / 255.0; }`)
       .replace('#include <begin_vertex>', `vec3 transformed = vec3(position);
         float cpart = part;
@@ -76,6 +86,7 @@ function material(U, moving) {
         transformed.x += step * 0.015 * transformed.y;
         float cy = cos(yaw), sy = sin(yaw);
         transformed = vec3(cy * transformed.x + sy * transformed.z, transformed.y + abs(step) * 0.02, -sy * transformed.x + cy * transformed.z);
+        if (${far ? 'length(pos - uCam) <= uLodD' : 'length(pos - uCam) > uLodD'}) transformed = vec3(0.0);   // near or far figure
         ${moving ? 'if (length(pos - uCam) < uHide) transformed = vec3(0.0);   // the near bubble (tawaf-near.js) takes over round the visitor' : ''}
         transformed.xz += pos;`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = vec3(normal);');
@@ -83,7 +94,7 @@ function material(U, moving) {
       .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= vPC;')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += uLamp * vPC * vec3(0.30, 0.29, 0.27);');
   };
-  m.customProgramCacheKey = () => 'mah-pilgrim-' + (moving ? 'm' : 's');
+  m.customProgramCacheKey = () => 'mah-pilgrim-' + (moving ? 'm' : 's') + (far ? 'f' : 'n');
   return m;
 }
 
@@ -92,8 +103,9 @@ function pick(r) { let x = r(); for (const L of LOOKS) { x -= L[3]; if (x <= 0) 
 
 export function build(M, { count = 12000, still = [] } = {}) {
   const G = new Group(); G.name = 'pilgrims';
-  const U = { uTime: { value: 0 }, uLamp: M.U.uLamp, uHide: { value: 0 }, uCam: { value: new Vector2() } };
-  const geo = figure(), r = rng(1404);
+  const U = { uTime: { value: 0 }, uLamp: M.U.uLamp, uHide: { value: 0 }, uCam: { value: new Vector2() }, uLodD: { value: 40 } };
+  const geo = figure(), geoFar = figureFar(), r = rng(1404);
+  const gathers = []; let last = -1e9; const at0 = new Vector2(1e9, 0);
   const mk = (n, moving, gen) => {
     const g = geo.clone(), aP = new Float32Array(n * 4), aC0 = new Float32Array(n * 4), aC1 = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
@@ -105,10 +117,28 @@ export function build(M, { count = 12000, still = [] } = {}) {
       aC1.set([(woman ? 0.95 : 1.02) * (0.94 + r() * 0.12), (woman ? 1.08 : 1) * (0.94 + r() * 0.12), 0, 0], i * 4);
       aP.set(gen(i), i * 4);
     }
-    g.setAttribute('aP', new InstancedBufferAttribute(aP, 4)); g.setAttribute('aC0', new InstancedBufferAttribute(aC0, 4)); g.setAttribute('aC1', new InstancedBufferAttribute(aC1, 4));
-    const im = new InstancedMesh(g, material(U, moving), n);
-    im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true;
-    G.add(im); return im;
+    const gf = geoFar.clone(), all = [aP, aC0, aC1], names = ['aP', 'aC0', 'aC1'];
+    // the far figures: everyone, always; the near ones: only those round the eye, gathered again now and then (gather)
+    names.forEach((k, j) => { gf.setAttribute(k, new InstancedBufferAttribute(all[j], 4)); g.setAttribute(k, new InstancedBufferAttribute(new Float32Array(n * 4), 4)); });
+    const im = new InstancedMesh(g, material(U, moving, false), n), imf = new InstancedMesh(gf, material(U, moving, true), n);
+    for (const m of [im, imf]) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; G.add(m); }
+    im.count = 0;
+    gathers.push((t) => {
+      const cx = U.uCam.value.x, cz = U.uCam.value.y, D2 = (U.uLodD.value + 3) ** 2; let c = 0;
+      for (let i = 0; i < n; i++) {
+        let x = aP[i * 4], z = aP[i * 4 + 1];
+        if (moving) {   // where the shader puts a walker (its lane's angle and hull)
+          const R = x, ang = z + aP[i * 4 + 2] * t / (R + 9), dx = Math.cos(ang), dz = -Math.sin(ang), u = (dx / HULL.ax) ** 2, w = (dz / HULL.az) ** 2;
+          const r1 = 1 / Math.sqrt(Math.sqrt(u * u + w * w)) + R; x = dx * r1; z = HULL.cz + dz * r1;
+        }
+        if ((x - cx) ** 2 + (z - cz) ** 2 > D2) continue;
+        for (let j = 0; j < 3; j++) { const to = g.attributes[names[j]].array, from = all[j]; for (let k = 0; k < 4; k++) to[c * 4 + k] = from[i * 4 + k]; }
+        c++;
+      }
+      im.count = c;
+      for (const k of names) { const at = g.attributes[k]; at.clearUpdateRanges(); at.addUpdateRange(0, c * 4); at.needsUpdate = true; }
+    });
+    return im;
   };
   // the tawaf: lanes from the Kaaba's plinth out toward the arcades, packed closest in; inner lanes slower
   const maxR = COURT.hx - HULL.ax - 4;
@@ -118,5 +148,8 @@ export function build(M, { count = 12000, still = [] } = {}) {
     return [R, r() * Math.PI * 2, v, r()];
   });
   if (still.length) mk(still.length, false, (i) => still[i]);
-  return { group: G, U, update(t) { U.uTime.value = t; } };
+  return { group: G, U, update(t) {
+    U.uTime.value = t;
+    if (Math.abs(t - last) > 1 || at0.distanceToSquared(U.uCam.value) > 4) { last = t; at0.copy(U.uCam.value); for (const f of gathers) f(t); }
+  } };
 }

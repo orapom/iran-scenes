@@ -20,6 +20,7 @@ import { build as minarets } from './masjid-al-haram/minarets.js';
 import { build as city } from './masjid-al-haram/city.js';
 import { build as pilgrims } from './masjid-al-haram/pilgrims.js';
 import { build as tawafNear } from './masjid-al-haram/tawaf-near.js';
+import { buildSections, mergeLevels } from './masjid-al-haram/sections.js';
 import { polygon, frames } from './masjid-al-haram/path.js';
 import { RING, KAABA, HIJR } from './masjid-al-haram/plan.js';
 
@@ -37,6 +38,8 @@ function build(ctx) {
   const root = new Group(); root.rotation.y = ROT; scene.add(root);
   const K = kaaba(M), H = hijr(M), Q = maqam(M), F = mataf(M), O = ottoman(M), R = ring(M), MN = minarets(M), C = city(M);
   root.add(K, H, Q, F.group, O, R, MN, C);
+  // the sections beyond the mataf ring (halls, gates and plazas, the Mas'a, inside the Kaaba): sections.js
+  const SEC = buildSections(M, ctx); for (const s of SEC) if (s.group) root.add(s.group);
   // people standing and sitting still: under the Ottoman arcade, on the expansion's first floor and roof
   const still = [], rr = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(9);
   for (const f of frames(1.5, 1.1)) if (rr() < 0.55) still.push([f.x + f.nx * rr() * 7, f.z + f.nz * rr() * 7, f.ry + Math.PI + (rr() - 0.5), 0]);
@@ -53,7 +56,7 @@ function build(ctx) {
   const NEAR = tawafNear(ctx); root.add(NEAR);
   const camLocal = new Vector3(), UPY = new Vector3(0, 1, 0), eye = new Vector3(67, 25, 7);
   // update() is given the set view's camera; explore mode moves it afterwards, so read the eye at draw time (a frame late)
-  P.group.children[0].onBeforeRender = (r, s, c) => { eye.copy(c.position); };
+  P.group.children[1].onBeforeRender = (r, s, c) => { eye.copy(c.position); };
   // first-floor and roof people need their own heights: a second still set lifted onto those floors
   const upper = [];
   for (const f of frames(G0 + 2, 1.4)) if (rr() < 0.45) upper.push([f.x + f.nx * rr() * 6, f.z + f.nz * rr() * 6, f.ry + Math.PI + (rr() - 0.5), 0]);
@@ -80,11 +83,11 @@ function build(ctx) {
     sky: { heading: HEADING, light: sun, lim: 3 },
     flock: { yMin: 40, yMax: 90, zMin: -160, zMax: -60 },
     update(t, dt, camera) {
-      P.update(t);
       // the pilgrims round a visitor walking on the mataf: the library's people take over from the cheap far crowd
       camLocal.copy(eye).applyAxisAngle(UPY, -ROT);
       const near = NEAR.userData.update(t, dt, camLocal);
-      P.U.uHide.value = near ? NEAR.userData.radius - 0.5 : 0; P.U.uCam.value.set(camLocal.x, camLocal.z);
+      for (const sct of SEC) sct.update?.(t, dt, camLocal);
+      P.U.uHide.value = near ? NEAR.userData.radius - 0.5 : 0; for (const q of [P, P1, P2]) { q.U.uCam.value.set(camLocal.x, camLocal.z); q.update(t); }
       // ?mahcam=x,y,z,lx,ly,lz (local frame): a debug view for close checks of single parts
       const dc = /[?&]mahcam=([-\d.,]+)/.exec(location.search);
       if (dc) { const v = dc[1].split(',').map(Number); camera.position.copy(toWorld(v.slice(0, 3))); camera.lookAt(toWorld(v.slice(3, 6))); return; }
@@ -102,6 +105,7 @@ function build(ctx) {
     applyColors(col, night, sky) {
       const lamp = sky ? lampsOn(sky) : MathUtils.smoothstep(night, 0.3, 1.0);
       M.setNight(lamp, night);
+      for (const sct of SEC) sct.applyColors?.(col, night, lamp);
       NEAR.userData.crowd.applyColors(col, night); NEAR.userData.crowd.setFill?.(0.55 * lamp, 0.53 * lamp, 0.5 * lamp);
       MN.userData.green.emissiveIntensity = 1.4 * lamp;
       C.userData.face.emissiveIntensity = 0.9 * lamp;
@@ -116,8 +120,9 @@ function build(ctx) {
     },
     explore: {
       bounds: polygon(G0 + RING.depth - 1.5).map(([x, z]) => { const v = toWorld([x, 0, z]); return [v.x, v.z]; }),
-      ground: [F.floor],
-      solids: () => [K, H, Q, O],
+      ground: [F.floor, ...SEC.flatMap((x) => x.ground)],
+      solids: () => [K, H, Q, O, ...SEC.flatMap((x) => x.solids)],
+      levels: mergeLevels(SEC.flatMap((x) => x.levels)), startLevel: 'g',
       fly: { maxY: 140, up: 25 },
     },
   };

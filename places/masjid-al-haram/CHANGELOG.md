@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass, part 1: a lighter crowd, room for the rest of the mosque
+- **Changed:** the 20,000 pilgrims drawn at two levels of detail (full figures only within 40 m of the eye, gathered
+  again as it moves; simple ones beyond): 4.98 M → 1.53 M triangles in the set view. `sections.js`: the contract by which
+  the expansion halls, gates and plazas, Mas'a and the Kaaba's interior join the scene (all four still empty here), with
+  their upper floors for explore mode's new `levels`.
+- **Checked:** set view day and night, phone by day, no page errors. Frame time ~7 ms at 2560×1600 (shared machine).
+- **Reviewed by:** Codex: unavailable (usage limit until 03:34; to be tried again this pass).
+- **Left:** the four sections, the site map, the frame budget (6 ms).
+
 ## 2026-12-22: first pass: the mataf and its ring, walkable, with pilgrims (first live version)
 - **Changed:** the scene built (first by a worker from the 2026-12-15 brief, 01:50–02:39; taken over and finished in
   the scene's own session): the Kaaba with its kiswa (ornament, no text), Hijr Ismail, Maqam Ibrahim, the polished
