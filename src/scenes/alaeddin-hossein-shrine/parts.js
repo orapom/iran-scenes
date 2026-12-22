@@ -27,6 +27,7 @@ import * as rooms from './rooms.js';
 import * as seminary from './seminary.js';
 import * as library from './library.js';
 import * as observatory from './observatory.js';
+import * as sideIwan from './side-iwan.js';
 import * as square from './square.js';
 import * as gate from './gate.js';
 import * as roofPlant from './roof-plant.js';
@@ -52,6 +53,7 @@ export const PARTS = [
   part(city, 'city', { fa: 'خانه‌های محله و کوه‌های دور شیراز.', en: "The quarter's houses and the far mountains." }, { centre: [0, 5, 0], size: [430, 11, 430] }, [], ['surroundings'], 0.4),
   // the inside, built a moment after the first frames (LATER)
   part(kilim, 'kilim', { fa: 'پردهٔ گلیم درگاه حرم.', en: 'The kilim curtain in the doorway of the tomb.' }, { centre: [0, 1.6, 5.4], size: [2.6, 3.1, 0.3] }, ['front'], ['inside'], 0.1),
+  part(sideIwan, 'side-iwans', { fa: 'درون ایوان‌های شرقی و غربی و غرفه‌های بالای دو سو.', en: 'Inside the east and west iwans and the galleries beside them.' }, { centre: [0, 5.1, -0.4], size: [27.8, 10.2, 15.2] }, ['sides'], ['the-side-faces'], 0.2),
   part(porticos, 'porticos', { fa: 'رواق‌های کاشی دو سوی حرم با طاق خورشیدی و کفش‌داری.', en: 'The tiled porticos on both sides, with their sun vaults and the shoe desk.' }, { centre: [0, 2.8, -0.6], size: [26, 5.7, 17] }, ['front', 'sides'], ['inside'], 0.3),
   part(tomb, 'tomb', { fa: 'حرم آینه‌کاری با چهار شاه‌نشین و دو رواق کنار ضریح.', en: 'The mirrored tomb chamber with its four arms and the two rooms beside the zarih.' }, { centre: [0, 6, -0.6], size: [17.9, 12.3, 15.8] }, ['front'], ['inside'], 1.0),
   part(innerDome, 'inner-dome', { fa: 'گریو و گنبد درونی با پنجره‌های شبکه‌ای.', en: 'The inner drum and dome with their lattice windows.' }, { centre: [0, 14.9, 0], size: [7.9, 5.2, 7.9] }, ['tomb'], ['inside'], 0.2),
@@ -67,4 +69,4 @@ export const PARTS = [
   part(observatory, 'observatory', { fa: 'رصدخانه با گنبد فلزی بر بام شبستان شمالی.', en: "The observatory with its steel dome on the north hall's roof." }, { centre: [-14.2, 15.7, -57.8], size: [20.5, 6.4, 6.6] }, ['hall'], ['over-the-roof'], 0.1),
   part(roofPlant, 'roof-plant', { fa: 'سایبان‌ها، برج‌های خنک‌کن و کانال‌های بام.', en: 'Canopies, cooling towers and ducts on the roofs.' }, { centre: [-1, 13.9, -49], size: [44.6, 3, 59] }, ['hall'], ['over-the-roof'], 0.1),
 ];
-export const LATER = ['gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];
+export const LATER = ['side-iwans', 'gate', 'kilim', 'porticos', 'tomb', 'inner-dome', 'zarih', 'crystal', 'furnish', 'south-hall', 'pilgrims', 'stairs', 'rooms', 'seminary', 'library', 'observatory', 'roof-plant'];

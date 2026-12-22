@@ -110,3 +110,5 @@ P3 complete
 P4 complete
 00:22 P5 start: brief, guide, log and the review before pass 5 read; Codex: unavailable
 00:43 P5 speed: dark or shadowed light left out of the shader sum (chip -0.7 ms by day), what no eye in a room or square can see is not drawn (cells made with occlusion queries, checked at 600 random eyes): old and new in turn, load 24-85: day chip 5.0 to 4.3, court 4.2 to 3.6, tomb 5.2 to 4.6, seminary 6.4 to 5.6 ms; the load never fell under 12
+01:17 P5 first step (review points 2-10, square, street gate, speed) PUBLISHED 1093ae1; day, night, phone looked at; flood 26 of 26, jumps 49 of 49. Next: side iwans' and galleries' tiles, halls' south faces with sura 76, tomb panels, praying groups
+01:20 orchestrator: live 1093ae1 seen by day and night, no errors, a clear step forward; five small points in reviews/2026-12-23-pass5-first-step-orchestrator.md, take them with the next step of pass 5.

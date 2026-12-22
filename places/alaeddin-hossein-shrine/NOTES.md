@@ -29,6 +29,10 @@ Grades: A published, B from a map or satellite picture, C solved from photos, D 
 | 12b | Lower bays | closed by metal doors to 3.6 m under a glazed lunette: cream and ribbed by the minaret, pale green with a small blue sign by the halls; four air coolers on stands at the corner | C | c2017-4 at 8320 px; the west face taken as the same (D) |
 | 12a | Tile of the side faces | pier strips of blue lozenges, every second one in a gilt frame, eleven in a strip; blind panels: a pointed oval of flowers 1.5 x 2 m among ten white spirals a side on violet; corners of ivory spirals with a navy shield; the iwan's corners a net of small rosettes | C | c2017-4 at 8320 px |
 
+| 30b | Side iwan, inside | jamb a navy band with white letters (not legible, ornament) between green guards with small lobed medallions; back wall: flowers strewn on plum round a pierced window, two golden vases, a panel «السّلام علیک ... السّلام» (middle hidden by the chandelier), green corners with two rosettes over the door; side walls green over a dull yellow field, a dark roundel high up | C | c2017-4 at 8320 px, bl18 |
+| 30c | Side galleries, inside | dark panels of golden scrolls round a turquoise medallion on both sides of a glazed wooden door, a green field with a golden drop over it, rows of white dots along every edge | C | c2017-4, bl18 |
+| 30d | Halls' south face | from the corner outward: tile panels over two windows, a chain of lozenges (three dark blue, three turquoise by turns), tile panels over three windows, chain, blind niche with raised lozenge brickwork, chain; ground of herringbone brick | C | c2017-4, bl18 |
+
 ## Minarets
 | # | Fact | Value | Grade | Source |
 |---|---|---|---|---|
@@ -75,6 +79,8 @@ carpets with a long dark medallion, dark strips between them (bl04, int2015-2).
 16.2 m apart (modelled 16.2, before this 17.8); from the zarih's step to the south door 9.8 m (9.9); zarih 3.44 m wide (3.5); the square's corners 7.9 m apart (7.7); arms 4.5 m wide (4.0);
 side doors 2.2 x 2.9 m of carved wood under a low arch, over each a latticed window 1.4 m wide from 4.6 m up to about 7.5 (7.05, by the vault). Walls closed with blind panels on
 seven of the eight sides of the piers and in the east, west and south arms; broad low arches only on both sides of the zarih. Everything over the cornice stands in green light, below it the glass is clear.
+Panels: on the piers a pointed panel of fine clear glass, a guard of blue and white teeth, under it a lozenge of blue stars, beside it bands with amber hearts; in the arms drawn vines with amber buds and lilac lobed leaves; over the side doors a low
+arch; the windows leaded in red and blue, over the south door a white net; the curtains drawn aside with cords (C).
 A bookcase with a framed prayer against the square's east side, a cupboard in the south arm, a six-sided framed sheet in the west arm (its words not legible).
 
 ## Zarih
@@ -180,7 +186,7 @@ Read letter by letter on the photos, then taken from a public text of the Quran 
 | Letters on the roof | «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» | c2015-minaret |
 | Names in the pier strips, the 33 read (top to bottom, seven a strip; "-": not legible, plain ornament) | right violet: -, «الله», «یا اصدق الصادقین», «علی», «یا احسن الخالقین», «حسن», -; left violet: -, «محمد», «یا اطهر الطاهرین», «فاطمه», -, «حسین», -; right turquoise: «یا علام الغیوب», «محمد بن علی», «یا کاشف الکروب», «موسی بن جعفر», «یا منور القلوب», «محمد بن علی», «الحجة القائم المهدی»; left turquoise: «یا ستار العیوب», «علی بن الحسین», «یا غفار الذنوب», «جعفر بن محمد», «یا مقلب القلوب», «علی بن موسی», «الحسن بن علی، علی بن محمد»; right outer: «یا دائم البقاء», -, «یا واسع العطاء», -, «یا بدیع السماء», «یا حسن البلاء», «یا جمیل الثناء»; left outer: «یا قدیم السناء», «یا ستار», «یا کثیر الوفاء», -, «یا شریف الجزاء», «یا فتاح», - | c2017-1 at 4160 px laid flat; «حسین» on bl09, «حسن» from it by the pair and mh-04. Weaker ones (C, a few strokes hidden): «علام», «شریف», «حسن». The invocations are sections 12, 27, 64 and 65 of the prayer Jawshan Kabir (text: mizanonline.ir/fa/news/315423), which settled doubtful strokes but was not used to fill an unread field |
 | Left outer long panel of the front | «یا خیر الرازقین» (section 3 of the same prayer) | c2017-1 at 4160 px |
-| East face, long band | sura al-Insan (76) from «الله شر ذلك اليوم» in verse 11, at the corner of the halls, to verse 31, then «صدق الله العلی العظیم»; legible almost all along. The verses before it must stand on the halls' wall (not modelled there) | c2017-4 at 8320 px laid flat |
+| East face, long band | sura al-Insan (76) from «الله شر ذلك اليوم» in verse 11, at the corner of the halls, to verse 31, then «صدق الله العلی العظیم»; legible almost all along. The verses before it, 76:1 to «فوقاهم», must stand on the halls' south face: the band there is one with this one, and its length against the rest of the text agrees (11.3 m to 18.4 m, 0.61; letters 0.65); its own words lie in glare. Written there as a deduction (D) | c2017-4 at 8320 px laid flat |
 | East face, three long panels, from the right | «بسمه تعالی» and 37:180, 37:181, 37:182, one each | c2017-4 at 8320 px |
 | Board by the clock tower | «اللّهم صلّ علی محمّد و آل محمّد و عجّل فرجهم» (the small line under it is not modelled) | c2017-3; the board changes: other words in bl07, nd22 |
 Not read, so plain ornament: nine names of the front's strips, three of its four long panels and the discs of its outer columns; the shields in the corners of the side faces; the west face's band (no photo near enough); the halls' bands; inside, the frieze

@@ -25,6 +25,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | plan, frame, sizes | `plan.js`, `PLAN.md` | OpenStreetMap outline, nine solved photos |
 | front, iwan, porch | `front.js`, `facade.js`, `sheet-front.js`, `tile-fields.js`, `medallions.js` | one half built and mirrored; painted tile, raised brick lines |
 | side faces | `sides.js`, `sheet-side.js`, `tile-fields-side.js`, `side-band.js` (east only) | the east face, mirrored for the west |
+| inside the side iwans and galleries | `side-iwan.js`, `tile-fields-inside.js` | c2017-4 at 8320 px, bl18; built after the first frames |
 | minarets | `minaret.js`, `minarets.js`, `muqarnas.js` | lathe, rings of hollow cells, pierced balcony |
 | upper galleries, stairs | `galleries.js`, `stairs.js` | c2018, c2017-1; the stairs are grade D |
 | names on the front, signs on its piers | `medallions.js`, `pier-signs.js`, `letters/names.js`, `letters/signs.js` | read on c2017-1; mh-04, bl09 |
@@ -32,7 +33,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | halls behind, roofs | `hall.js`, `sheet-brick.js` | bays, buttresses, windows cut in |
 | **inside:** plan, materials | `inner-plan.js`, `inside.js`, `inner-kit.js` | sizes solved from the photos; light by place, worked out in the shader |
 | mirror work, painted sheets | `mirror-sheets.js`, `inside-sheets.js`, `portico-sheets.js` | star nets, scrolls, lozenges drawn as cut glass over the library's mirror |
-| tomb chamber, the two rooms beside the zarih | `tomb.js` | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
+| tomb chamber, the two rooms beside the zarih | `tomb.js`, `tomb-panels.js` | one side and one arm built and turned; plan checked on the all-round picture pano2014 |
 | dome from inside | `inner-dome.js` | sixteen panels, crossing ribs |
 | zarih | `zarih.js`, `zarih-sheets.js`, `letters/paths-in.js` | beaten gold and silver from painted heights (light and colour), grilles, enamelled doors, sura al-Insan |
 | chandeliers | `crystal.js` | bead sheets on turned shapes, candle arms |
@@ -74,9 +75,10 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - Not built: the seminary's cells (doors shut), the inside of the observatory, and the stone-carving workshop, which stands somewhere behind the shrine (caption of ap-workshop).
 - The inside has no published plan: sizes are from photos (grade C); the outlines of the two rooms beside the zarih, the way the zarih faces and
   the side of the south hall that has the doors are deductions (grade D). See PLAN.md, "Inside".
+- The band on the halls' south face beside the east side carries 76:1-11 by deduction (NOTES.md): on the photo its words lie in glare.
 - Grade D outside: the halls' north and west walls, the mosque's east wall, three outer walls of the seminary, the building east of the mosque.
 - Ornament, not letters, because no photo shows them legibly: nine of the 42 names in the front's strips, three of its long panels, the shields of the side faces,
-  the west band, the halls' bands, the friezes inside, the plates and four of the enamels of the zarih, the square Kufic of the seminary's corner.
+  the west band, the halls' long bands and small panels, the jambs of the side iwans, the friezes inside, the plates and four of the enamels of the zarih, the square Kufic of the seminary's corner.
 - Library and museum: the shrine's film puts the museum "on the upper floor beside the library"; here both lie on a floor 1.9 m up, as the stair of mh-16 leads. Unsettled.
 - The square mixes the years 2017-2025 (NOTES.md, 67). The street gate's line is by the satellite picture, a metre or two unsure; on a tall phone screen it is left out of the opening view, which is taken from
   outside it, and appears when one walks. The fountain of older photos (January 2008) is gone and not built.

@@ -8,7 +8,7 @@ import { marblePaving, marbleMaterial } from '../../lib/shrine/marble.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
 import { frontSheet } from './sheet-front.js';
 import { sideSheet } from './sheet-side.js';
-import { sideBandSheet } from './side-band.js';
+import { sideBandSheet, wingBandSheet } from './side-band.js';
 import { pierSignSheet } from './pier-signs.js';
 import { wingSheet, baySheet } from './sheet-brick.js';
 import { beads, mural, redRug, rope, scrollTile, starTile, sunVault } from './portico-sheets.js';
@@ -25,6 +25,7 @@ import { bandBrick, fanGlass, fretTile, knotTile, netPlaster } from './seminary-
 import { fanPanel, leafPanel, mosqueTile } from './mosque-sheets.js';
 import { cornerSheet } from './seminary-corner.js';
 import { obsSheet } from './observatory.js';
+import { galleryBack, galleryVault, iwanBack, iwanLattice, iwanVault, iwanWords, jambSheet } from './tile-fields-inside.js';
 import { fasciaSheet } from './canopy.js';
 import { flagSheet } from './flags.js';
 import { carvedSheet, wordsSheet } from './gate.js';
@@ -60,7 +61,7 @@ export function shared(ctx) {
   const mute = (t, [q, d = 0]) => { const c = t.image, g = c?.getContext?.('2d'); if (!g) return t; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = q; g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, c.width, c.height); if (d) { g.globalAlpha = d; g.globalCompositeOperation = 'multiply'; g.fillStyle = '#5a5f66'; g.fillRect(0, 0, c.width, c.height); } g.restore(); t.needsUpdate = true; return t; };
   const tile = (name, make, glow, o = {}) => lazy(name, () => { const t = o.mute ? mute(make(), o.mute) : make(); if (o.per) t.repeat.set(1 / o.per, 1 / o.per); const m = lit(tileMaterial(S, t, null, { rough: o.rough ?? 0.34, env: o.env ?? 0.3, envNight: 0.25 }), glow, o.col); if (o.two) m.side = DoubleSide; let p = o.bay ? bayLight(m) : o.pool ? pool(m, ...o.pool) : m; if (o.depth) p = depth(p, o.depth, o.bounce); return o.glaze ? glaze(p) : p; });
   tile('front', () => frontSheet(k).P.texture(), 0.24, { col: '#dbe4ff', pool: [2, 12, 0.6], mute: [0.5, 0.2] }); tile('side', () => sideSheet(k).P.texture(), 0.16, { col: '#e8ecff', pool: [1, 12, 0.4], mute: [0.3, 0.14] }); tile('band', () => bandSheet(k), 0.24, { col: '#e4eaff', mute: [0.5, 0.14] });
-  tile('sideBand', () => sideBandSheet(k), 0.18, { col: '#e8ecff', pool: [1, 12, 0.4], mute: [0.3, 0.1] }); tile('qadr', () => qadrSheet(k), 0.26, { col: '#f2f4ff', mute: [0.35, 0.1] }); tile('wing', () => wingSheet(k).P.texture(), 0.2, { rough: 0.7, env: 0.12, pool: [1, 12, 0.3] }); tile('bay', () => baySheet(k).P.texture(true), 0.1, { rough: 0.7, env: 0.12 });
+  tile('sideBand', () => sideBandSheet(k), 0.18, { col: '#e8ecff', pool: [1, 12, 0.4], mute: [0.3, 0.1] }); tile('wingBand', () => wingBandSheet(k), 0.16, { col: '#e8ecff', pool: [1, 12, 0.4], mute: [0.3, 0.1] }); tile('qadr', () => qadrSheet(k), 0.26, { col: '#f2f4ff', mute: [0.35, 0.1] }); tile('wing', () => wingSheet(k).P.texture(), 0.14, { rough: 0.7, env: 0.12, pool: [1, 12, 0.3], mute: [0.12, 0.1] }); tile('bay', () => baySheet(k).P.texture(true), 0.1, { rough: 0.7, env: 0.12 });
   tile('dome', () => domeSheet(k), 1.6, { rough: 0.42, env: 0.3, col: '#ffac48', pool: [16, 31, 0.62], glaze: true }); tile('shaft', () => shaftSheet(phone ? 160 : 256), 0.62, { rough: 0.26, env: 0.25, col: '#ffcfa0', pool: [12.2, 23.5, 0.4, 0.5], mute: [0.28, 0.12] });
   tile('porch', () => insideSheet('porch', 384), 0.95, { per: 1.2, col: '#f4fff2', two: true, env: 0.06 }); tile('iwan', () => insideSheet('silver', 512), 1.35, { per: 1.2, two: true, env: 0.12, col: '#eaf6ff', pool: [7, 0, 0.55], depth: [11.6, 6.5, 0.6], bounce: 0.26, mute: [0.25, 0.16] }); tile('hood', () => scrollTile('#357a76', '#c9b878', ['#d8a640', '#e6e0c4', '#26406e']), 1.7, { per: 0.9, two: true, env: 0.08, col: '#e8f0ff', pool: [6.8, 10.4, 0.8], depth: [11.6, 7, 0.55], bounce: 0.2, mute: [0.42] }); tile('green', () => insideSheet('porch', 384), 2.6, { per: 1.2, col: '#48ff6a', two: true, env: 0.06, bay: true, depth: [11.9, 9.4, 0.46] });
   tile('deep', () => insideSheet('deep', 384), 0.35, { per: 1.2, two: true, env: 0.1 }); tile('vault', () => insideSheet('vault', 512), 0.9, { per: 3.6, two: true }); tile('girih', () => insideSheet('girih', 384), 0.6, { per: 1.2, col: '#ffb45a' });
@@ -112,6 +113,9 @@ export function shared(ctx) {
   stone('gateStone', { size: 512, panel: 4, slab: [1.0, 0.8], strip: 0.006, base: [0.86, 0.8, 0.7], dark: [0.66, 0.6, 0.52], seed: 71 }, 0.12);
   lazy('gateWords', () => { const m = new MeshBasicMaterial({ map: wordsSheet(), color: '#000000', transparent: true, blending: AdditiveBlending, depthWrite: false, toneMapped: false }); m.userData.basic = [new Color('#000000'), new Color('#38f29a')]; return m; });
   tile('setts', () => settsSheet(), 0.03, { per: 2.4, rough: 0.9, env: 0.04 }); pools(M.setts, S);
+  // inside the side iwans and their galleries
+  { const o = { env: 0.14, col: '#f4f6ff', mute: [0.38] }; tile('iwanBack', () => iwanBack(k), 0.8, o); tile('iwanWords', () => iwanWords(k), 0.8, o); M.iwanWords.alphaTest = 0.4; tile('jamb', () => { const t = jambSheet(k); t.repeat.set(1 / 0.9, 1 / 1.8); return t; }, 0.6, { ...o, two: true }); tile('iwanVault', () => iwanVault(k), 0.8, { ...o, per: 2.4, two: true }); tile('iwanLattice', () => iwanLattice(k), 0.6, { ...o, two: true }); M.iwanLattice.alphaTest = 0.5; tile('iwanYellow', () => scrollTile('#a88c4c', '#d8c890', ['#4a6a78', '#7a4a38', '#e0dcc8']), 0.7, { ...o, per: 1.0 }); flat('stripe', '#4c7680', 0.4);
+    tile('galBack', () => galleryBack(k), 0.7, o); tile('galVault', () => galleryVault(k), 0.7, { ...o, per: 1.2, two: true }); }
   tile('fascia', () => fasciaSheet(k), 0.55, { rough: 0.5, env: 0.1 });
   flat('poolBlue', '#2f86bc', 0.5);
   // the canopy's clear plastic curtains, lit through by the warm lamp behind them (nd15), and that lamp

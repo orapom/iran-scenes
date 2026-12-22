@@ -83,5 +83,8 @@ w = ' '.join(q['76'][10:]).translate({ord(c): None for c in '\u06de\u06da\u06d6\
 n = sum(map(len, w)); R = [[] for _ in range(6)]; c = 0
 for t in w: R[min(5, int(c * 6 / n))].append(t); c += len(t)
 R = [' '.join(r) for r in R]
-E = {'insan-r': R[:3], 'insan-l': R[3:], 'izza': ['بسمه تعالى سبحان', 'ربك رب العزة عما يصفون'], 'salam37': ['بسمه تعالى وسلام', 'على المرسلين'], 'hamd': ['بسمه تعالى والحمد', 'لله رب العالمين']}
+# the verses before it, 76:1 to «فوقاهم» in verse 11, stand on the halls' south face, where the band comes from (deduced from the text's place)
+h = ' '.join(q['76'][:10]).translate({ord(c): None for c in '\u06de\u06da\u06d6\u06d7'}).split() + ['فوقاهم']; n = sum(map(len, h)); H = [[] for _ in range(3)]; c = 0
+for t in h: H[min(2, int(c * 3 / n))].append(t); c += len(t)
+E = {'insan-h': [' '.join(r) for r in H], 'alayk': ['السّلام عليك'], 'assalam': ['السّلام'], 'insan-r': R[:3], 'insan-l': R[3:], 'izza': ['بسمه تعالى سبحان', 'ربك رب العزة عما يصفون'], 'salam37': ['بسمه تعالى وسلام', 'على المرسلين'], 'hamd': ['بسمه تعالى والحمد', 'لله رب العالمين']}
 write('side.js', 'the inscriptions of the east face', {k: [shaped(am, r) for r in v] for k, v in E.items()})

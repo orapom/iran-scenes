@@ -32,6 +32,13 @@ export function gallery(bag, M, o, inside, T) {
   bag.add(M.globe, new SphereGeometry(0.13, 12, 8).translate(o.x, o.apex - 0.62, -T * 0.55)); bag.add(M.dark, new CylinderGeometry(0.008, 0.008, 0.5, 4).translate(o.x, o.apex - 0.3, -T * 0.55));
   rail(bag, M, o.x, o.w, o.y0 + 0.02, o.rail, -0.12);
 }
+// an upper gallery of the side faces (c2017-4, bl18): the back wall one painted sheet, a glazed wooden door in its middle, a dark dotted vault
+export function sideGallery(bag, M, o, T) {
+  const d = 2.6, h = o.apex - o.y0, y = o.y0; bag.add(M.galVault, nicheGeometry({ w: o.w, spring: o.spring, apex: o.apex, y0: y, d, n: 10, back: false }).translate(o.x, 0, -T)); bag.add(M.plinth, box(o.x - o.w / 2, o.x + o.w / 2, y - 0.02, y, -T - d, 0));
+  bag.add(M.galBack, face(arch(o, 12), [], { u0: o.x - o.w / 2, su: o.w, v0: y, sv: h }).translate(0, 0, -T - d + 0.004)); const z = -T - d + 0.03, dr = { x: o.x, w: 1.24, y0: y, spring: y + 1.62, apex: y + 2.12 };
+  bag.add(M.glass, face(arch(dr)).translate(0, 0, z)); bag.add(M.mold, moulding(arch(dr), 0.07, 0.07).translate(0, 0, z - 0.02)); for (const [a, b, p, q] of [[-0.62, -0.54, 0, 1.68], [0.54, 0.62, 0, 1.68], [-0.05, 0.05, 0, 1.6], [-0.62, 0.62, 1.6, 1.7], [-0.62, 0.62, 0, 0.62], [-0.3, -0.26, 0.6, 1.6], [0.26, 0.3, 0.6, 1.6]]) bag.add(M.wood, box(o.x + a, o.x + b, y + p, y + q, z, z + 0.045));
+  bag.add(M.globe, new SphereGeometry(0.15, 14, 10).translate(o.x, o.apex - 0.66, -T * 0.55)); bag.add(M.iron, new CylinderGeometry(0.012, 0.012, 0.5, 5).translate(o.x, o.apex - 0.3, -T * 0.55)); rail(bag, M, o.x, o.w, y + 0.02, o.rail, -0.12);
+}
 // white iron gates of scrolls across an opening (photos c2017-1, c2017-4), one leaf from a to b
 export function gate(bag, M, a, b, h, z, n = 1) {
   const L = (b - a) / n, tube = (pts, r = 0.012) => { const q = []; for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], l = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / l * r, ny = (x1 - x0) / l * r; q.push([[x0 - nx, y0 - ny, z], [x1 - nx, y1 - ny, z], [x1 + nx, y1 + ny, z], [x0 + nx, y0 + ny, z], [0, 0, 1], [[0, 0], [0, 1], [1, 1], [1, 0]]]); } bag.add(M.iron, quads(q)); };

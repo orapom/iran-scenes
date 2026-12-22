@@ -14,15 +14,15 @@ const pat = (g, t, W, H, w) => { const p = g.createPattern(t, 'repeat'); p.setTr
 
 // the woven carpets of the shrine, 4.0 x 2.75 m, edge to edge: a rose-brown ground, a wide border, one long dark medallion (bl03, bl04, int2015-2)
 export const CARPET = [4.0, 2.75];
-export function carpet(k = 1) {
+export function carpet(k = 1, tomb = false) {   // tomb: the chamber's own set, rosier, a red heart in the dark medallion and a red border (pano2014)
   const W = Math.round(1536 * k), H = Math.round(W * CARPET[1] / CARPET[0]), P = tilePainter({ W, H, w: CARPET[0], h: CARPET[1], seed: 61 }), { g } = P, R = P.rect, [w, h] = CARPET;
-  arab(P, R(0, 0, w, h), { ground: '#85736a', line: '#988679', line2: '#75635b', cols: ['#a39283', '#746560', '#94806f'], rep: 0.42, weight: 0.7, grid: false });
+  arab(P, R(0, 0, w, h), { ...(tomb ? { ground: '#a08678', line: '#b9a493', line2: '#87685e', cols: ['#bfa892', '#8a5a52', '#b08a76'] } : { ground: '#85736a', line: '#988679', line2: '#75635b', cols: ['#a39283', '#746560', '#94806f'] }), rep: 0.42, weight: 0.7, grid: false });
   P.fill(R(0, 0, w, 0.05), '#2a2a33'); P.fill(R(0, 0, 0.05, h), '#2a2a33');
   const frame = (a, b, col, o) => { for (const r of [R(a, a, w - a + 0.05, b), R(a, h - b + 0.05, w - a + 0.05, h - a + 0.05), R(a, a, b, h - a), R(w - b + 0.05, a, w - a + 0.05, h - a)]) o ? arab(P, r, o) : P.fill(r, col); };
-  frame(0.09, 0.42, null, { ground: '#74645d', line: '#9c8a7b', cols: ['#94806f', '#a89887', '#625551'], rep: 0.33, weight: 0.8, grid: false }); frame(0.09, 0.115, '#a39283'); frame(0.40, 0.425, '#a39283'); frame(0.47, 0.485, '#5a4742');
+  frame(0.09, 0.42, null, { ...(tomb ? { ground: '#94594f', line: '#c0a48e', cols: ['#b89478', '#c8b49c', '#5a5a70'] } : { ground: '#74645d', line: '#9c8a7b', cols: ['#94806f', '#a89887', '#625551'] }), rep: 0.33, weight: 0.8, grid: false }); frame(0.09, 0.115, '#a39283'); frame(0.40, 0.425, '#a39283'); frame(0.47, 0.485, '#5a4742');
   const oval = (rx, ry, gr, ln, rep, e) => { const pts = Array.from({ length: 144 }, (_, i) => { const a = i / 144 * Math.PI * 2, q = 1 + 0.018 * Math.abs(Math.sin(a * 16)) + 0.1 * Math.pow(Math.abs(Math.cos(a)), 24); return [w / 2 + 0.025 + Math.cos(a) * rx * q, h / 2 + 0.025 + Math.sin(a) * ry * q]; }); arab(P, R(0, 0, w, h), { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], rep, weight: 0.7, pts, grid: false }); P.outline(pts, e, 0.02); };
   const med = (rx, ry, gr, ln, rep, e) => shamsa(P, w / 2 + 0.025, h / 2 + 0.025, rx, ry, { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], edge: e, n: 16, rep, w: 0.02 });
-  oval(1.36, 0.84, '#94837a', '#a89887', 0.3, '#75655c'); oval(1.2, 0.7, '#544d4d', '#7d7069', 0.09, '#a39283'); med(0.42, 0.2, '#85736a', '#a89887', 0.2, '#a39283'); med(0.16, 0.08, '#544d4d', '#a39283', 0.1, '#a39283');
+  oval(1.36, 0.84, tomb ? '#b09a8a' : '#94837a', tomb ? '#c4b09c' : '#a89887', 0.3, tomb ? '#8a5a50' : '#75655c'); oval(1.2, 0.7, '#544d4d', '#7d7069', 0.09, '#a39283'); tomb ? (med(0.5, 0.25, '#a8675a', '#d0b8a4', 0.2, '#d0bca8'), med(0.32, 0.15, '#b49c8a', '#8a4a44', 0.16, '#d0bca8')) : med(0.42, 0.2, '#85736a', '#a89887', 0.2, '#a39283'); med(0.16, 0.08, '#544d4d', '#a39283', 0.1, '#a39283');
   for (const s of [-1, 1]) shamsa(P, w / 2 + 0.025 + s * 1.5, h / 2 + 0.025, 0.13, 0.17, { ground: '#85736a', edge: '#a39283', n: 4, rep: 0.1, w: 0.014 });
   weave(g, W, H); return tex(P.cv);
 }

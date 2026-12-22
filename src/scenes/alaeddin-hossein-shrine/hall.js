@@ -2,10 +2,10 @@
 // yellow brick with glazed lozenge chains, two rows of small arched windows, the short south faces beside the shrine,
 // the long walls with three broad buttresses whose tall tiled niches rise over the eave, the flat roofs, the tall slab at
 // the north-east corner. The north face is not on any photo found: plain bays (grade D). Inside: south-hall.js.
-import { Group } from 'three';
+import { CylinderGeometry, Group } from 'three';
 import { HALL, ROOF, SIDE, STACK, FRONT } from './plan.js';
 import { shared } from './context.js';
-import { Bag, arch, box, face, mirrorX, quads, reveal } from './kit.js';
+import { Bag, arch, box, face, mirrorX, moulding, quads, reveal } from './kit.js';
 import { edge, eave, hline, line } from './facade.js';
 import { BAY, WING } from './sheet-brick.js';
 import { STAIR } from './rooms-plan.js';
@@ -55,6 +55,9 @@ function long(M, z0, z1) {   // a long wall, local x = z0 - z
 export function build(ctx) {
   const { M } = shared(ctx), H = HALL, B = new Bag('hall'), W = wing(M), k = (H.xe - SIDE.x) / WING.W, kw = (-H.xw - SIDE.x) / WING.W;
   for (const [m, L] of W.m) for (const g of L) { B.add(m, mirrorX(g).scale(kw, 1, 1).translate(-SIDE.x, 0, H.z0)); B.add(m, g.scale(k, 1, 1).translate(SIDE.x, 0, H.z0)); }
+  // the words of its band, on the east only (side-band.js); a rounded edge of brick ribs at the outer corner, a moulding round the two blind niches
+  B.add(M.wingBand, face([[SIDE.x + 0.12, 10.98], [H.xe - 0.1, 10.98], [H.xe - 0.1, 11.64], [SIDE.x + 0.12, 11.64]], [], { u0: SIDE.x + 0.12, su: H.xe - SIDE.x - 0.22, v0: 10.98, sv: 0.66 }).translate(0, 0, H.z0 + 0.014));
+  for (const [s, x] of [[1, H.xe], [-1, H.xw]]) { for (const e of [0.02, 0.17]) B.add(M.brick, new CylinderGeometry(0.085, 0.085, 9.1, 10).translate(x - s * e, 6.15, H.z0 + (e > 0.1 ? 0.0 : -0.06))); for (const [y0, sp, ap] of [[6.55, 9.64, 10.12], [1.8, 4.94, 5.42]]) { const c = SIDE.x * s + s * 9.65 * (s > 0 ? k : kw); B.add(M.mold, moulding(arch({ x: c, w: 0.94, y0, spring: sp, apex: ap, pow: 2.2 }), 0.075, 0.07).translate(0, 0, H.z0)); } }
   const Lw = long(M, H.z0, H.z1); for (const [m, L] of Lw.m) for (const g of L) { B.add(m, mirrorX(g).rotateY(-Math.PI / 2).translate(H.xw, 0, H.z0)); B.add(m, g.rotateY(Math.PI / 2).translate(H.xe, 0, H.z0)); }
   // the north face
   { const w = H.xe - H.xw, n = 10, bw = w / n; for (let i = 0; i < n; i++) B.add(M.bay, face([[0, 0], [bw, 0], [bw, BAY.H], [0, BAY.H]], [], { su: bw, sv: BAY.H }).rotateY(Math.PI).translate(H.xe - i * bw, 0, H.z1)); }

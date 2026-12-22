@@ -1,0 +1,51 @@
+// The panels of the tomb chamber's walls, each kind with its own drawing (all-round picture pano2014, looked at piece by piece): on the piers
+// of the square a pointed panel of very fine clear pieces in a guard of blue and white teeth, a lozenge of blue stars under it, a band of
+// small stars with amber hearts on both sides; in the arms one broad panel of drawn vines with amber buds and lilac lobed leaves; beside
+// the doors narrow panels of blue star net; over each door a low arch. The pictures are in the glass, so the light plays over them.
+import { rng } from '../../tex.js';
+import { inside } from './inside.js';
+import { guard, rect, strip } from './inner-kit.js';
+import { Bag, arch, box, face } from './kit.js';
+import { canvas, tex } from './sheets.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/tomb-panels', name: { fa: 'قاب‌های آینه‌کاری حرم', en: 'The mirror panels of the tomb chamber' },
+  kind: 'building-part', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 1.85, d: 0.08, h: 2.4 },
+  sources: ['reference photo pano2014 (SOURCES.md)', 'places/alaeddin-hossein-shrine/NOTES.md#inside-the-tomb-chamber'],
+  budget: { tris: 700, textures: 4 },
+};
+const grey = (v, t = [1, 1, 1]) => `rgb(${Math.min(255, v * t[0]) | 0},${Math.min(255, v * t[1]) | 0},${Math.min(255, v * t[2]) | 0})`, TINT = [[1, 1, 1], [0.94, 1, 1.05], [1, 1, 0.97], [0.95, 1.02, 0.98]];
+// the fine ground: small triangles cut by hand, no two alike, hair joints; one repeat 0.8 m
+function ground(g, S, n, R, lo = 178) { const P = Array.from({ length: n * n }, () => [(R() - 0.5) * 0.5, (R() - 0.5) * 0.5]), q = S / n, at = (i, j) => { const p = P[((j + n) % n) * n + ((i + n) % n)]; return [(i + p[0]) * q, (j + p[1]) * q]; }; for (let j = -1; j < n; j++) for (let i = -1; i < n; i++) { const A = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const T of (i + j) & 1 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) { g.beginPath(); T.forEach((k, e) => g[e ? 'lineTo' : 'moveTo'](...A[k])); g.closePath(); g.fillStyle = grey(lo + R() * (255 - lo), TINT[Math.floor(R() * 4)]); g.fill(); g.strokeStyle = 'rgba(52,64,66,0.5)'; g.lineWidth = Math.max(0.5, S / 1100); g.stroke(); } } }
+export function fineSheet(k = 1) { const S = Math.round(768 * k), [c, g] = canvas(S, S); ground(g, S, 34, rng(41)); return tex(c); }
+export function toothSheet(k = 1) { const W = Math.round(64 * k), H = W * 2, [c, g] = canvas(W, H); g.fillStyle = '#e8ecea'; g.fillRect(0, 0, W, H); for (let i = 0; i < 2; i++) { const y = (i + 0.5) * W; g.fillStyle = i ? '#1f2c5c' : '#26463e'; g.beginPath(); g.moveTo(W / 2, y - W * 0.46); g.lineTo(W * 0.92, y); g.lineTo(W / 2, y + W * 0.46); g.lineTo(W * 0.08, y); g.fill(); g.fillStyle = '#f4f6f2'; g.beginPath(); g.moveTo(W / 2, y - W * 0.16); g.lineTo(W * 0.66, y); g.lineTo(W / 2, y + W * 0.16); g.lineTo(W * 0.34, y); g.fill(); } for (const x of [0, W * 0.94]) { g.fillStyle = '#8f7a48'; g.fillRect(x, 0, W * 0.06, H); } return tex(c); }
+// the plinth under a pier's panel, 1.1 x 0.3 m: a net of small lozenges, in its middle a lozenge of blue stars
+export function lozengeSheet(k = 1) {
+  const W = Math.round(704 * k), H = Math.round(192 * k), [c, g] = canvas(W, H), R = rng(43); g.fillStyle = '#c4ccc8'; g.fillRect(0, 0, W, H); const q = H / 9; for (let j = -1; j < 20; j++) for (let i = -1; i < W / q + 1; i++) { const x = (i + (j % 2) / 2) * q, y = j * q / 2; g.fillStyle = grey(170 + R() * 80); g.strokeStyle = 'rgba(60,70,68,0.7)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x - q / 2, y); g.lineTo(x, y - q / 2); g.lineTo(x + q / 2, y); g.lineTo(x, y + q / 2); g.closePath(); g.fill(); g.stroke(); }
+  const cx = W / 2, cy = H / 2, a = H * 0.92, b = H * 0.46; g.save(); g.beginPath(); g.moveTo(cx - a, cy); g.lineTo(cx, cy - b); g.lineTo(cx + a, cy); g.lineTo(cx, cy + b); g.closePath(); g.fillStyle = '#e8ece8'; g.fill(); g.clip(); const s = H / 6.5; for (let j = -5; j < 6; j++) for (let i = -8; i < 9; i++) { const x = cx + (i + (j & 1) / 2) * s, y = cy + j * s * 0.86; g.fillStyle = (i + j) % 3 ? '#2f3f86' : '#4f8f74'; g.beginPath(); for (let e = 0; e < 12; e++) { const t = e * Math.PI / 6, r = s * (e % 2 ? 0.24 : 0.46); g.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); } g.fill(); } g.restore(); g.strokeStyle = '#8f7a48'; g.lineWidth = 3 * k; g.beginPath(); g.moveTo(cx - a, cy); g.lineTo(cx, cy - b); g.lineTo(cx + a, cy); g.lineTo(cx, cy + b); g.closePath(); g.stroke(); return tex(c, false);
+}
+// the vines, 3.2 x 2.1 m: two thin stems rise from a lobed leaf at the foot and wind over the whole field
+export function vineSheet(k = 1) {
+  const W = Math.round(1280 * k), H = Math.round(840 * k), [c, g] = canvas(W, H), R = rng(47), u = W / 3.2, X = (x) => x * u, Y = (y) => H - y * u; { const [t, q] = canvas(Math.round(420 * k), Math.round(420 * k)); ground(q, t.width, 22, rng(48), 206); g.fillStyle = g.createPattern(t, 'repeat'); g.fillRect(0, 0, W, H); }
+  const stem = (L, w) => { for (const [e, col] of [[1.9, '#39444c'], [1, '#e4ebea']]) { g.strokeStyle = col; g.lineWidth = Math.max(1, w * e * u); g.lineCap = 'round'; g.beginPath(); L.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](X(x), Y(y))); g.stroke(); } }, leaf = (x, y, r, a, col) => { g.save(); g.translate(X(x), Y(y)); g.rotate(-a); g.fillStyle = col; g.strokeStyle = '#39444c'; g.lineWidth = 0.007 * u; g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(r * 0.4 * u, -r * 0.5 * u, r * 0.9 * u, -r * 0.3 * u, r * u, 0); g.bezierCurveTo(r * 0.8 * u, r * 0.35 * u, r * 0.3 * u, r * 0.4 * u, 0, 0); g.fill(); g.stroke(); g.restore(); };
+  const bud = (x, y, r) => { g.strokeStyle = '#5a4420'; g.lineWidth = 0.006 * u; g.fillStyle = '#c99a3a'; g.beginPath(); for (let i = 0; i < 10; i++) { const t = i / 10 * 6.283, q = r * (i % 2 ? 0.62 : 1); g.lineTo(X(x + Math.cos(t) * q), Y(y + Math.sin(t) * q)); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#f2ead0'; g.beginPath(); g.arc(X(x), Y(y), r * 0.3 * u, 0, 7); g.fill(); };
+  const lobed = (x, y, r, col) => { for (let i = 0; i < 6; i++) { const t = i / 6 * 6.283 + 0.4; g.fillStyle = col[i % col.length]; g.strokeStyle = '#2f3850'; g.lineWidth = 0.009 * u; g.beginPath(); g.ellipse(X(x + Math.cos(t) * r * 0.55), Y(y + Math.sin(t) * r * 0.55), r * 0.5 * u, r * 0.36 * u, -t, 0, 7); g.fill(); g.stroke(); } bud(x, y, r * 0.32); };
+  for (const s of [-1, 1]) { const S = []; for (let i = 0; i <= 90; i++) { const t = i / 90; S.push([1.6 + s * (0.08 + 1.36 * Math.sin(t * 2.9) * (1 - t * 0.35) + 0.12 * Math.sin(t * 19)), 0.12 + t * 1.86]); } stem(S, 0.026);
+    for (let i = 6; i < 88; i += 7) { const [x, y] = S[i], d = i % 2 ? 1 : -1, r = 0.1 + R() * 0.1, L = []; for (let e = 0; e <= 26; e++) { const t = e / 26, a = d * t * 7.4 + (s > 0 ? 0 : Math.PI) + i, q = r * (1 - 0.8 * t); L.push([x + d * s * r + Math.cos(a) * q, y + Math.sin(a) * q]); } stem(L, 0.018); bud(x + d * s * r, y, 0.048 + R() * 0.014); for (let e = 0; e < 3; e++) leaf(x + (R() - 0.5) * 0.3, y + (R() - 0.5) * 0.24, 0.1 + R() * 0.07, R() * 6.28, ['#e8efee', '#8f9fc4', '#7fa894', '#e8efee'][Math.floor(R() * 4)]); } }
+  lobed(1.6, 0.34, 0.26, ['#8d86b4', '#5f78b4', '#a9a0c0']); lobed(1.6, 1.16, 0.2, ['#5f78b4', '#8d86b4']); lobed(0.62, 0.42, 0.17, ['#7fa894', '#8d86b4']); lobed(2.58, 0.42, 0.17, ['#7fa894', '#8d86b4']); lobed(0.5, 1.62, 0.14, ['#8d86b4', '#5f78b4']); lobed(2.7, 1.62, 0.14, ['#8d86b4', '#5f78b4']); return tex(c, false);
+}
+// a leaded window (pano2014): stars of red, blue and clear glass in thin dark wood; one repeat 0.7 m
+export function stainedSheet(k = 1) { const S = Math.round(384 * k), [c, g] = canvas(S, S), n = 3, q = S / n, C = ['#b03a44', '#2f4f9c', '#e8eef0', '#c98a3a']; g.fillStyle = '#dfe8ee'; g.fillRect(0, 0, S, S); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const star = (x, y, r, col) => { g.fillStyle = col; g.strokeStyle = '#2a1810'; g.lineWidth = 5 * k; g.beginPath(); for (let e = 0; e < 16; e++) { const t = e * Math.PI / 8, p = r * (e % 2 ? 0.7 : 1); g.lineTo(x + Math.cos(t) * p, y + Math.sin(t) * p); } g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#f2f4f0'; g.beginPath(); g.arc(x, y, r * 0.3, 0, 7); g.fill(); g.stroke(); }; star((i % n + (i === n ? n : 0)) * q, (j % n + (j === n ? n : 0)) * q, q * 0.42, C[(i % n + (j % n) * 2) % 2]); if (i < n && j < n) star((i + 0.5) * q, (j + 0.5) * q, q * 0.27, C[(i + j) % 2 ? 1 : 3]); } return tex(c); }
+
+// one pier of the square, `x` its middle, 1.85 m wide: panel, plinth, the two bands
+export function pier(S, M, x, y0 = 1.2, y1 = 3.5) {
+  const o = { x, w: 0.92, y0: y0 + 0.44, spring: 2.92, apex: 3.24 }; S.add(M.fine, face(arch(o)).translate(0, 0, 0.012)); guard(S, M.edge, arch(o), 0.045, 0.03); guard(S, M.tooth, rect(x - 0.52, x + 0.52, y0 + 0.4, y1 - 0.08), 0.075, 0.035, true); S.add(M.fine, face(rect(x - 0.52, x + 0.52, y0 + 0.4, y1 - 0.08), [arch({ ...o, w: 1.0, apex: 3.3 })]).translate(0, 0, 0.006));
+  S.add(M.lozenge, face(rect(x - 0.55, x + 0.55, y0 + 0.04, y0 + 0.33), [], { u0: x - 0.55, su: 1.1, v0: y0 + 0.04, sv: 0.29 }).translate(0, 0, 0.012)); S.add(M.edge, strip(x - 0.6, x + 0.6, y0 + 0.335, y0 + 0.385, 0.03));
+  for (const s of [-1, 1]) { const a = x + s * 0.76; for (const e of [-1, 1]) S.add(M.edge, box(a + e * 0.115 - 0.02, a + e * 0.115 + 0.02, y0, y1, 0, 0.035)); }
+}
+// the broad panel of vines in an arm, its middle at x
+export function vines(S, M, x, w, y0 = 1.32, y1 = 3.4) { const r = rect(x - w / 2, x + w / 2, y0, y1); S.add(M.vine, face(r, [], { u0: x - 1.6, su: 3.2, v0: y0, sv: 2.1 }).translate(0, 0, 0.012)); guard(S, M.tooth, r, 0.07, 0.035, true); }
+// the wall with a door: low arch over it, star panels beside it
+export function doorWall(S, M, a, dw, dh) { const o = { x: 0, w: 2 * dw + 0.7, y0: 1.2, spring: dh + 0.02, apex: dh + 0.52, pow: 2 }; guard(S, M.edge, arch(o), 0.1, 0.05); S.add(M.fine, face(arch({ ...o, y0: dh + 0.1 })).translate(0, 0, 0.008)); for (const s of [-1, 1]) { const x = s * (dw + 0.35 + (a - dw - 0.35) / 2), w = Math.max(0.2, a - dw - 0.56); guard(S, M.edge, rect(x - w / 2, x + w / 2, 1.4, 2.9), 0.05, 0.03, true); } }
+export function build(ctx) { const { M } = inside(ctx), S = new Bag('tomb-panels'); pier(S, M, 0); vines(S, M, 3, 3.2); return S.group(false); }

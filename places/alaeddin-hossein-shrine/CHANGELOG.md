@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: pass 5, second step: inside the side iwans, the halls' south faces, the tomb's panels, people at prayer
+- **Reviewed by:** the builder beside c2017-4 (8320 px), bl18, pano2014 (turned into flat views from its own standpoint), int2015-2. **Codex: unavailable.**
+- **Side iwans and their galleries** (`side-iwan.js`, `tile-fields-inside.js`): banded jamb, ribbed dark vault, back wall of flowers on plum with golden vases, the pierced window, green corners over the door, dark roundels;
+  the galleries' scroll panels, turquoise medallions and glazed door. The panel says «السّلام علیک» and «السّلام»; what hangs behind the chandelier on the photo is left out. The west side the same without words (D).
+- **Halls' south faces** (`sheet-brick.js`, `side-band.js`): herringbone brick, lozenge chains in single glazed bricks, blind niches of raised brick, tile panels each of its kind; the band beside the east face with sura 76 from
+  its beginning to «فوقاهم». Those words lie in glare on c2017-4; they are deduced, because the east band goes on from there in the middle of verse 11 (NOTES.md). The west stays ornament.
+- **Tomb chamber** (`tomb-panels.js`): piers with a panel of fine clear glass in blue and white teeth, a lozenge of blue stars, bands with amber hearts; vines with amber buds in the arms; low arches over the doors; leaded
+  windows of red and blue; a white net over the south door; the kilim curtains drawn aside with cords; rosier carpets with a red border; clearer light under the cornice.
+- **South hall:** the capitals by the windows no longer white (orchestrator's last point); two rows of men and one of women at prayer.
+- **Checked:** changed rooms by day and night, the tomb on the phone; flood fill 26 of 26, map jumps 49 of 49; console clean.
+- **Left:** names in the front's strips and shields not legible; the whole frame not measured on a calm machine.
+
 ## 2026-12-23: pass 5, first step: speed, tone, night, the square and its street gate
 - **Reviewed by:** a review by Claude (`reviews/2026-12-23-before-pass5-claude.md`) and the builder beside the photos named here. **Codex: unavailable.**
 - **Speed:** light that adds nothing (lamps dark by day or too far, the sun in shadow) is left out of the shader's sum (`light-skip.js`); what no eye in a room, the court or the square can see is not drawn
@@ -17,7 +29,6 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Fountain of nd17: not built.** The banner on nd17 dates it to 20 Dey 1386 (10 January 2008); bl07, nd22 and the satellite picture show bare paving there: it is gone.
 - **Not followed, 1 (sun behind the shrine):** the drawn sun is eased into every scene's frame by the shared sky, by the project's rule; the light on the front already comes from the south-west side.
 - **Site map:** street side, both portals, the fountain. **Checked:** day, night, phone; flood fill 26 of 26 places on three floors; console clean.
-- **Left in this pass:** the side iwans' and galleries' own tiles, the tomb's panels one by one, the halls' south faces with sura 76, praying groups.
 
 ## 2026-12-23: pass 4, last step: the orchestrator's points on the inside
 - **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass4-inside-orchestrator.md`), all six points done, and the builder beside int2015-1, int2015-2, bl17, ap-observatory, ap-museum.
