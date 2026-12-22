@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: fourth pass, Shohada Square set right, three neighbours
+- **Corrected:** the Shohada mosque stood about 30 m too far north and turned wrongly; it, the round island, the garden north of it, the edge of the square and the
+  two streets to the west now follow the satellite image.
+- **Added:** the Sang-farsh fruit and vegetable market (walk in), the shrine of Sayyed Mir Abdollah (outside), the seminary (court; elevations inferred), the lanes to them;
+  all three on the site map.
+- **Reviewed by:** an independent Opus 5.6 review (`reviews/2026-12-22-opus-pass4.md`), 5.5/10 before the fixes below. Codex: unavailable.
+- **Fixed after it:** the seminary's dome stands on its wing, no slit in the gateway, doors, shrubs and lit windows; fruit lit at night and about a fifth of the triangles; the red board fills the
+  gable; the shop behind it with a shutter per bay; the third gable and longer canopies; light blue ribbed roofs; the drum whitewashed; calmer brick; trees in the square's garden;
+  the market's true outline on the map.
+- **Left:** benches and paths in the garden; the Abafath and Shah Hamzeh shrines (no evidence of their form); the insides of the new shrine and the seminary; real wear on the goods; the lettering of the mosque.
+
 ## 2026-12-22: third pass, the lanes and the shops
 - **Changed:** metal-roofed lanes darker, with rusted trusses, rafters and purlins, chinks of light, stumps of the old vaults, stained and patched
   walls, coolers and worn slabs; the whitewashed vaults with deep ribs, domed webs and round light holes; shops filled: patterned clothes and cloth, goods

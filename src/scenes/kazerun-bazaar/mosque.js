@@ -13,7 +13,7 @@ export const meta = {
   size: { w: 24.6, d: 26, h: 17 }, sources: ['places/kazerun-bazaar/NOTES.md#shohada-mosque'], budget: { tris: 60000 },
 };
 // middle of the front on the ground and where it looks (+z of its own frame), from the plan
-export const MOSQUE = { x: -181.6, z: -100.2, yaw: Math.atan2(0.97, -0.243), w: 24.6, d: 26 };
+export const MOSQUE = { x: -185, z: -68.2, yaw: Math.atan2(0.835, -0.55), w: 24.6, d: 26 };
 export const inMosque = (x, z, pad = 0) => { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw), dx = x - MOSQUE.x, dz = z - MOSQUE.z, a = dx * c - dz * s, b = dx * s + dz * c; return Math.abs(a) < MOSQUE.w / 2 + pad && b < 9 + pad && b > -MOSQUE.d - pad; };
 
 const CREAM = [0.8, 0.73, 0.42], TURQ = [0.02, 0.3, 0.36], STEEL = [0.09, 0.045, 0.035], MARB = [0.86, 0.85, 0.83], WZ = -0.35, BACK = -5.6, FAR = -19, half = Q.pw / 2, end = half + Q.tall + Q.low;

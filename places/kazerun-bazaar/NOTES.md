@@ -74,7 +74,8 @@ night photos inside the lanes.
 
 ## Shohada mosque
 
-On the west side of Shohada Square. Front line and depth traced on the satellite image (B); all heights and widths below are estimates from
+On the south-west side of Shohada Square, its front from about (-193, 80) to (-178, 57), looking north-east by east. **Corrected in the fourth pass:** until then it stood some
+30 m too far north, on what the image shows as roadway, and the round island 14 m too far north. Front line and depth traced on the satellite image (B); all heights and widths below are estimates from
 `com-shohada-bazaar-mosque-of-kazerun-1`, against the passer-by (taken as 1.7 m) and the traced front of 24.7 m.
 
 | What | Value | From |
@@ -88,3 +89,30 @@ On the west side of Shohada Square. Front line and depth traced on the satellite
 | Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays; taken as 14.2 m and 16.6 m high | photo 1, estimate |
 | Behind | gallery of bare yellow brick under steel joists; an arched opening to a court; across it a tiled front with a navy band and arches | photos 1, 2, through the lattices |
 | Lettering | not read with certainty: not reproduced | - |
+
+## Sang-farsh market
+- Plan (B): a wide gabled roof about 16 x 50 m running south-west from the square, front at about (-140, 20); a narrower gable beside it to the
+  north-west; behind the canopies a third gable, about 16 x 14 m (the wide one at the left of `com-view-of-kazerun-18`); blue and white canopies along the
+  square as far as (-173, 49), a few metres from the mosque. The real front of the main roof runs askew; here it is square. The green sheet roof beside the mosque
+  in the 2024 photo of it shows blue on the image. Local slope of the frame: the front looks north-east.
+- Look (`com-sang-farsh-fruit-and-vegetable-market`): blue steel posts and trusses, a red board with the market's name in white, a shuttered kiosk with red
+  stripes. Light blue sheet roofs with open sides (`com-view-of-kazerun-18`).
+- Inferred (D): heights (eaves 4.6 m, ridge 6.1 m), the rows of stalls, the fruit on them, the walls round it.
+
+## Shrine of Sayyed Mir Abdollah
+- Place: the photo's own position (-244, 45) and the ring of the drum on the satellite image, about (-194, 14), agree; the block's edge runs (-207, 15) to
+  (-192, 27) and looks north-west.
+- From `com-view-of-kazerun-18`: front of yellow brick about 12.5 m wide and 4.4 m high (scaled on the door, taken as 1.35 m wide); green steel door, two
+  round-headed green windows, one square one; two brick lozenges, a pierced brick panel between two small hourglass figures; a stretch of rougher brick under the coping;
+  the drum about 4 m across and 2 m high (C, scaled the same way), open and notched, on an eight-sided base with small arches. No dome in October 2024.
+- The words on the tile over the door are read from the photo: «بقعه متبرکه امامزاده آقا سید میرعبدالله». The next gate carries a private name: left blank.
+- Not seen: the inside, the sides, the foot of the wall.
+
+## Seminary
+- From the satellite image only (B): a block about 50 x 42 m with corners near (191, 322), (225, 350), (257, 318) and (222, 284); a court about 27 x 21 m with a round pool
+  about 10 m across between green beds; a shiny grey dome 11 to 13 m across at about (207, 307), built 10.8 m so that it stands wholly on its wing. Name and place: OpenStreetMap.
+- Inferred: two storeys, 7.6 m, the arcades, windows, colours, the way in through the south-east wing.
+
+## Shrines not built
+- Abafath: a place on a map service and in OpenStreetMap, (78, -14); the satellite image shows flat roofs there and no dome. Nothing else was found.
+- Shah Hamzeh: said to be in the bazaar; an 1850s traveller saw domes like pineapples in stucco. The image shows no dome at the inferred place.

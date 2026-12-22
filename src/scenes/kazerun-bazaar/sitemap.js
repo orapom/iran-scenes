@@ -1,6 +1,9 @@
 // The site map (src/lib/sitemap/README.md): the lanes, squares and streets of layout.js, north up, with the neighbours of the
 // bazaar that are not built yet. Outlines traced on the satellite image; the shrine and mosques after OpenStreetMap.
 import { MOSQUE } from './mosque.js';
+import { MARKET } from './market.js';
+import { SHRINE } from './mir-abdollah.js';
+import { SEMINARY } from './seminary.js';
 import { LANES, ALLEYS, STREETS, PLACES, SQ, sq, ROUND } from './layout.js';
 
 const NAME = {
@@ -11,6 +14,7 @@ const NAME = {
 const strip = (l) => { const q = l.path, h = l.w / 2, S = [0, ...q.corners.flatMap((c) => [c - 1.5, c, c + 1.5]), q.len].filter((s) => s >= 0 && s <= q.len); return [...S.map((s) => q.at(s, -h)), ...S.reverse().map((s) => q.at(s, h))].map((p) => p.map((v) => +v.toFixed(2))); };
 const goIn = (l) => { const s = Math.min(3, l.path.len / 4), p = l.path.at(s, 0), d = l.path.dir(s); return { pos: [p[0], 0, p[1]], yaw: Math.atan2(-d[0], -d[1]), pitch: 0.04 }; };
 const P = (L) => L.map(([e, n]) => [e, -n]), yawAt = (a, b) => Math.atan2(a[0] - b[0], a[1] - b[1]);
+const at = (s, L) => L.map(([a, b]) => { const c = Math.cos(s.yaw), i = Math.sin(s.yaw); return [+(s.x + a * c + b * i).toFixed(1), +(s.z - a * i + b * c).toFixed(1)]; }), rect = (s, x0, x1, z0, z1) => at(s, [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]), before = (s, d, u = 0, turn = 0) => ({ pos: [s.x + d * Math.sin(s.yaw) + u * Math.cos(s.yaw), 0, s.z + d * Math.cos(s.yaw) - u * Math.sin(s.yaw)], yaw: s.yaw + turn, pitch: 0.08 });
 const c0 = sq(6, 6), c1 = sq(SQ.mouth, -9);
 
 export const sitemap = {
@@ -24,9 +28,11 @@ export const sitemap = {
     { id: 'shohada', name: PLACES[2].name, kind: 'court', floor: 'g', poly: PLACES[2].poly, built: true, part: 'kazerun-bazaar/streets', goto: { pos: [-103, 0, -86], yaw: yawAt([-103, -86], ROUND.c), pitch: 0.12 } },
     { id: 'haj-taj', name: { fa: 'مسجد کوچک حاج‌تاج (نمای حدسی)', en: 'Small Haj Taj mosque (front inferred)' }, kind: 'building', floor: 'g', poly: [sq(-14, -0.4), sq(-14, -9), sq(-24, -9), sq(-24, -0.4)], built: true, h: 5.6, roof: 'dome', goto: { pos: [sq(-7, -1)[0], 0, sq(-7, -1)[1]], yaw: yawAt(sq(-7, -1), sq(-14, -4.7)), pitch: 0.1 } },
     { id: 'abafath-shrine', name: { fa: 'امامزاده اباالفتح', en: 'Abafath shrine' }, kind: 'building', floor: 'g', poly: P([[70, 0], [96, 0], [96, -24], [72, -30]]), built: false, h: 7 },
-    { id: 'shohada-mosque', name: { fa: 'مسجد شهدای بازار', en: 'Shohada mosque of the bazaar' }, kind: 'building', floor: 'g', poly: P([[-214, 102], [-184, 112], [-178, 88], [-208, 76]]), built: true, h: 10.2, part: 'kazerun-bazaar/shohada-mosque', goto: { pos: [MOSQUE.x + 13 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z + 13 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.24 } },
+    { id: 'shohada-mosque', name: { fa: 'مسجد شهدای بازار', en: 'Shohada mosque of the bazaar' }, kind: 'building', floor: 'g', poly: rect(MOSQUE, -12.3, 12.3, 0, -26), built: true, h: 10.2, part: 'kazerun-bazaar/shohada-mosque', goto: { pos: [MOSQUE.x + 13 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z + 13 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.24 } },
     { id: 'shah-hamzeh', name: { fa: 'امامزاده شاه‌حمزه (جای آن حدسی است)', en: 'Shah Hamzeh shrine (its place is inferred)' }, kind: 'building', floor: 'g', poly: P([[172, -4], [196, 14], [210, -8], [186, -24]]), built: false, h: 9 },
-    { id: 'seminary', name: { fa: 'مدرسهٔ علمیه و گنبد آن', en: 'Seminary and its dome' }, kind: 'building', floor: 'g', poly: P([[194, 312], [214, 322], [224, 300], [204, 291]]), built: false, h: 7, roof: 'dome' },
+    { id: 'seminary', name: { fa: 'مدرسهٔ علمیه و گنبد آن (نماها حدسی است)', en: 'Seminary and its dome (elevations inferred)' }, kind: 'building', floor: 'g', poly: rect(SEMINARY, -25, 25, -21, 21), built: true, h: 7.6, roof: 'dome', part: 'kazerun-bazaar/seminary', goto: before(SEMINARY, 24, 1.8) },
+    { id: 'market', name: { fa: 'بازار میوه و تره‌بار سنگ‌فرش', en: 'Sang-farsh fruit and vegetable market' }, kind: 'building', floor: 'g', poly: at(MARKET, [[-8, 0], [43, 0], [43, -14.5], [41.5, -30.5], [24.5, -30.5], [24.5, -14.5], [19, -14.5], [19, -50], [-8, -50]]), built: true, h: 6.1, roof: 'gable', part: 'kazerun-bazaar/market', goto: before(MARKET, 9) },
+    { id: 'mir-abdollah', name: { fa: 'امامزاده سید میرعبدالله', en: 'Shrine of Sayyed Mir Abdollah' }, kind: 'building', floor: 'g', poly: rect(SHRINE, -10.4, 6.25, 0, -14), built: true, h: 4.4, roof: 'dome', part: 'kazerun-bazaar/mir-abdollah', goto: before(SHRINE, 3.3, -7, -0.85) },
   ],
   paths: [...STREETS.map((s) => ({ id: s.id, name: s.name, kind: 'street', floor: 'g', line: s.pts, width: s.w })), ...ALLEYS.map((a) => ({ id: a.id, name: { fa: 'کوچه', en: 'Alley' }, kind: 'path', floor: 'g', line: a.pts, width: a.w }))],
   sources: ['Satellite image (traced)', 'OpenStreetMap contributors, ODbL 1.0', 'places/kazerun-bazaar/NOTES.md'],

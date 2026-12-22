@@ -4,7 +4,7 @@
 - **Province / country:** Fars, Iran
 - **Scene:** `src/scenes/kazerun-bazaar.js`, parts in `src/scenes/kazerun-bazaar/`
 - **Live:** https://orapom.github.io/iran-scenes/kazerun-bazaar/
-- **State:** built, third pass
+- **State:** built, fourth pass
 
 ## What it is
 Several roofed lanes in the middle of Kazerun, lined with small shops: groceries, spices, clothes, shoes, cloth, gold, pots and burners.
@@ -34,6 +34,9 @@ a little further back so that the wall's top and the sky show. The same camera s
 | cartons and packets | `packs.js` | drawn, no lettering |
 | streets, Shohada Square, cars | `streets.js`, `car.js` | today only |
 | Shohada mosque of the bazaar, its tiles | `mosque.js`, `mosque-tiles.js` | today only, after `com-shohada-bazaar-mosque-of-kazerun-1..3`; court and rear partly inferred |
+| Sang-farsh fruit and vegetable market | `market.js` | today only, after `com-sang-farsh-fruit-and-vegetable-market`, `com-view-of-kazerun-18`; stalls inferred |
+| shrine of Sayyed Mir Abdollah | `mir-abdollah.js` | today only, outside only, after `com-view-of-kazerun-18` |
+| seminary | `seminary.js` | today only; plan, court, pool and dome from the satellite image, elevations inferred |
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
@@ -57,7 +60,10 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - Level streets (the real town falls about 2 % to the south-west). No measured plan was found.
 - The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square and the Shah Hamzeh lane: places inferred.
 - In the 1920s state nearly all shops can only be seen from the lane: the goods on their ledges block the way in. Today about 360 can be entered.
-- Not built yet: the Abafath shrine, the Shah Hamzeh shrine, the seminary (greyed on the map).
+- Not built yet: the Abafath shrine and the Shah Hamzeh shrine (greyed on the map): no photo or description of either was found, and the place of the second is unproven.
+- The seminary: no photo of its walls was found, so arcades, windows and heights are inferred; its rooms and domed hall are not built inside.
+- The garden of Shohada Square: outline from the satellite image; the places of its trees are inferred, benches and paths are missing.
+- The shrine of Sayyed Mir Abdollah: its inside, and the foot of its front, were not seen; only the outside is built.
 - The Shohada mosque: its sizes are estimated from three photos; the lettering of its bands is not confirmed, so scrolls stand there; the court is
   known only from what shows through its lattices, its prayer hall is closed off, and one door leaf stands open for the visitor. When the photos
   were taken it was unfinished; whether the minarets have been finished since is not known. Its muqarnas is simpler than the real one.

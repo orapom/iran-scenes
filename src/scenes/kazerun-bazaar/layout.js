@@ -31,7 +31,7 @@ export const LANES = [
 ].map((l) => ({ ...l, pts: P(l.pts) }));
 // before Abu Ishaq Street was cut the bazaar ran on without a break (local news 2016): the stretch now under the street
 const LINK = { id: 'now-link', pts: P([[128, 265.5], [143, 284.5]]), w: 5, roof: 'shed', trades: ['cloth', 'grocer', 'shoes'], old: true };
-export function setEra(old) { const i = LANES.indexOf(LINK); if (old && i < 0) LANES.push(LINK); if (!old && i >= 0) LANES.splice(i, 1); }
+export function setEra(old) { const i = LANES.indexOf(LINK); if (old && i < 0) LANES.push(LINK); if (!old && i >= 0) LANES.splice(i, 1); const j = ALLEYS.indexOf(MIR); if (old && j >= 0) ALLEYS.splice(j, 1); if (!old && j < 0) ALLEYS.push(MIR); }
 
 // unroofed lanes between the houses
 export const ALLEYS = [
@@ -42,7 +42,8 @@ export const ALLEYS = [
   { id: 'alley-abafath-north', pts: [[68, -2], [66, 12], [60, 17]], w: 4.4 },
   { id: 'alley-east', pts: [[158, -30], [168, -18]], w: 4 },
   { id: 'alley-dyers', pts: [[112, -76], [140, -103], [207, -186]], w: 5 },
-  { id: 'alley-seminary', pts: [[182, 320], [192, 306], [206, 292], [226, 290], [252, 314]], w: 7 },
+  { id: 'alley-seminary', pts: [[182, 320], [187.4, 315.5], [218.7, 282.4], [258.4, 320]], w: 7 },
+  { id: 'alley-mir-abdollah', pts: [[-236, 70], [-204.5, 37], [-195.3, 29], [-210.5, 15.4]], w: 4.5 },
   { id: 'alley-north', pts: [[54, 18], [58, 50], [66, 100], [92, 142]], w: 6 },
   { id: 'alley-park', pts: [[54, 18], [84, 24], [100, 14], [122, -5], [150, -8], [205, -38], [252, -110]], w: 7 },
 ].map((l) => ({ ...l, pts: P(l.pts) }));
@@ -53,18 +54,18 @@ export const STREETS = [
   { id: 'abuzar', name: { fa: 'خیابان ابوذر', en: 'Abuzar Street' }, pts: [[-132, 48], [-120, 26], [-5, -122], [130, -290]], w: 19 },
   { id: 'shohada-north', name: { fa: 'خیابان شهدای شمالی', en: 'North Shohada Street' }, pts: [[-96, 118], [-40, 172], [55, 266], [95, 325], [160, 400]], w: 20 },
   { id: 'hazrati', name: { fa: 'خیابان حضرتی', en: 'Hazrati Street' }, pts: [[398, 26], [330, -60], [215, -190], [150, -232], [60, -300]], w: 20 },
-  { id: 'west-street', name: { fa: 'خیابان سلمان فارسی', en: 'Salman Farsi Street' }, pts: [[-175, 134], [-300, 262]], w: 20 },
-  { id: 'south-west', name: { fa: 'خیابان شهدای جنوبی', en: 'South Shohada Street' }, pts: [[-178, 82], [-330, -20]], w: 20 },
+  { id: 'west-street', name: { fa: 'خیابان سلمان فارسی', en: 'Salman Farsi Street' }, pts: [[-160, 142], [-300, 264]], w: 20 },
+  { id: 'south-west', name: { fa: 'خیابان شهدای جنوبی', en: 'South Shohada Street' }, pts: [[-196, 107], [-240, 77], [-330, 18]], w: 20 },
 ].map((s) => ({ ...s, pts: P(s.pts) }));
 
 // open places. `today`/`old`: in which state it is there
 export const PLACES = [
   { id: 'coppersmiths', name: { fa: 'میدان مسگرها', en: "Coppersmiths' Square" }, poly: [sq(-14, -9), sq(14, -9), sq(14, 9), sq(-14, 9)], both: true },
   { id: 'dyers', name: { fa: 'میدان رنگرزی (جای آن حدسی است)', en: "Dyers' Square (its place is inferred)" }, poly: P([[102, -80], [114, -80], [117, -63], [103, -65]]), both: true },
-  { id: 'shohada', name: { fa: 'میدان شهدا (سر خیرات)', en: 'Shohada (Kheyrat) Square' }, poly: P([[-178, 134], [-120, 146], [-74, 140], [-66, 110], [-60, 98], [-84, 73], [-116, 38], [-135, 40], [-180, 84]]), both: true },
+  { id: 'shohada', name: { fa: 'میدان شهدا (سر خیرات)', en: 'Shohada (Kheyrat) Square' }, poly: P([[-200, 122], [-186, 138], [-120, 146], [-74, 140], [-66, 110], [-60, 98], [-84, 73], [-116, 38], [-124, 23], [-133, 14.8], [-170.5, 50.8], [-177, 56], [-202, 95]]), both: true },
   { id: 'parking', name: { fa: 'پارکینگ', en: 'Car park' }, poly: P([[142, 238], [164.5, 218.5], [185, 243], [192, 237], [170.5, 212.5], [146, 184], [118, 208]]), both: false },
 ];
-export const ROUND = { c: [-142, -92], r: 27 };   // the planted island of the square (scene x, z)
+export const ROUND = { c: [-142, -78], r: 27 };   // the planted island of the square (scene x, z)
 
 export const DEPTH = 4.4;          // how deep the shops go behind the lane
 export const OLD_SQUARE = { x: -118, z: -92 };
@@ -107,6 +108,7 @@ export function path(pts) {
   };
   return { len, at, dir, project, corners: L.slice(1, -1) };
 }
+const MIR = ALLEYS.find((a) => a.id === 'alley-mir-abdollah');   // only today: it leaves a street of today
 for (const l of [...LANES, LINK, ...ALLEYS, ...STREETS]) l.path = path(l.pts);
 
 // is a spot free of every way and square? `pad`: metres kept clear round them; `skip`: a lane that does not count
