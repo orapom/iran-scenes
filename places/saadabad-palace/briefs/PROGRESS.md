@@ -227,3 +227,20 @@ PASS 7 DONE
 - 12:57 PUBLISHED af6a814 (mirror hall; inside 5.4-7.6 ms at 2560x1600). The bust reads as a jug close up: fix with the next part. Next: the reception room (101, 104, 106, 137, 138, 146, 159, 197-199, 205, 209, 210, white-palace-030, 057).
 - 13:03 RECEPTION ROOM solved (.work p8/recep.py: 104, 106, 159, 197, 199, white-palace-030; 2.4-5.6 px rms; x 2.95-15.06, z 2.16-9.16, cornice +5.1, ceiling +6.15; its windows match the outside within 0.1 m) and written: rooms/reception.js, reception-drapery.js; not checked yet
 - 13:11 RECEPTION ROOM built and checked beside 104, 159, 199, white-palace-030 (solved cameras), night, phone; keys: landing -> room and back, furniture and walls stop the walker, map jump; no errors; 4.9-6.5 ms inside at 2560x1600. Publishing.
+- 13:26 PUBLISHED b5e2a45 (reception room). Live page checked by day and night: the three rooms load, no errors.
+- 13:30 the orchestrating session asks to stop scene work by 13:40: no new part started; nothing half done is left in the scene.
+
+## What still differs from the photos after pass 8
+1. Entrance hall: guards and door scrolls simplified; the landing's mirrors reflect a flat tone; the landing is less golden; the gilt frame round the lattice (158), the dark panels of the entrance leaves, urns and console tables are not made; the cove's ovals are more regular and greener.
+2. Mirror hall: patterns drawn field by field but simplified, paler and greyer than the warm glitter of 145 and 150; the vault's pattern is freer than in 133 and 189; the carpet's woven text left out; the bust is generic; settee and chairs carry a larger flower than the real tapestry.
+3. Reception room: reliefs over the windows thin and the same everywhere; cornice coffers empty; upholstery flowers too large; the silk is greener than in 030 (the photos differ among themselves); the red table's top is straight, not shaped; the portrait's canvas is dark; no glass barrier; runner's outline simplified; the mirror reflects a flat tone; bay window's recess depth (2.5 m) is from the outside only.
+4. Not seen in any photo, so guesses: the landing's ceiling, the depth of the mirror hall's niche, the width of the reception room's inner doors.
+
+## For the orchestrator
+- Codex: unavailable by the brief. Next pass should start with one, on the three Green Palace rooms.
+- Frames were measured at load 10-195, so only new against live in one run counts: about equal (last run at the opening, 10:30: new 11.2-15.2 ms, live 12.6; at load 10-40: new 8.0-9.8, live 7.9-13.0). The last build (with the reception room) was not timed by night beside the live one: a run broke off when the site was republished. Measure on a quiet machine; the opening view is over the 6 ms aim, mostly trees.
+- Nothing in the shared libraries was changed or is needed.
+
+## Next pass: where to go on
+- The Green Palace's rooms left: khatam room (probably behind the reception room's door at x 5.5 and the mirror hall's south-west front door), dining room, bedroom and bath, small dark-papered room, basement; then the garden on its axis.
+- To solve cameras: .work/saadabad-palace/p8/hall4.py and recep.py (results in hall4.json, recep.json), p8/cam.py, p8/go.sh, p8/pair.py; they need a worktree at .work/saadabad-palace/wt and the server on 8245.

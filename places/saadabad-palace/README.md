@@ -59,7 +59,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the Green Palace's rooms and the garden on its axis (its outside is built: `green-palace/`) (the White Palace's music room, king's bedroom and basement plan have never been photographed: closed), the other palaces, and the
+Next, in this order: the Green Palace's other rooms (khatam room, dining room, bedroom and bath, small dark-papered room, basement) and the garden on its axis (the White Palace's music room, king's bedroom and basement plan have never been photographed: closed), the other palaces, and the
 grounds last.
 
 ## Day and night
