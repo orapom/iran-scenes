@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: sixth pass, the goods seen close
+- **Changed:** rice in bulging bags, each kind in its own pile; spices, pulses and dried herbs as real grains in drums, sacks and trays; counters with open trays and a
+  scale; clothes with shoulders, necks, sleeves and folds; slippers with footbed and straps on the white boards; handled paint and plastic lightly scuffed.
+- **Changed, inferred:** the goldsmiths have lit windows with necklaces on busts, bangles on rolls and trays of rings (no photo of these shops was found).
+- **Reviewed by:** builder only, against `ava-1`. Codex: unavailable.
+- **Frame time:** GPU at best 5.4 ms in the shoe shops' lane, the heaviest spot (median 8.7-10.9 ms, machine loaded).
+- **Left:** goods of the coppersmiths and the felt makers seen close; the market's stalls.
+
 ## 2026-12-23: fifth pass, the garden of Shohada Square and the mosque's court and hall
 - **Added:** the garden (`garden.js`): stone wall set back behind the painted kerb, lawn, stone walks, plots, benches, strings of lamps from the monument, the green
   island with lantern and chained bollards; bus shelters, power poles with transformers, a town bus (`square-street.js`); a broad evergreen tree (`broad-tree.js`).

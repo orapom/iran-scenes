@@ -72,7 +72,7 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
   known only from the satellite image and what shows through its lattices, the inside of its prayer hall is inferred, and the door stands open for the visitor. When the photos
   were taken it was unfinished; whether the minarets have been finished since is not known. Its muqarnas is simpler than the real one.
 - The Haj Taj mosque's front is inferred and its inside is not built; nor is the inside of the 1920s bath.
-- Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.
+- The goldsmiths' windows are inferred. Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.
 - Shop signs, roof boards and the monument's ribbon are blank: the real ones carry names of people and firms.
 
 ## Frame time
