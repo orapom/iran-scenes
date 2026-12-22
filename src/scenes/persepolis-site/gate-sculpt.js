@@ -6,6 +6,11 @@
 // in a Web Worker so the page shows at once and the figures arrive a moment later. Every vertex carries the region
 // of the solid it lies on (plain, curls, feathers, beard, crown ...), which the gate's stone shader carves.
 //
+// Fix pass 1: 'loft', a solid through measured cross-sections (limbs, trunk, neck, skull), and 'lat', a lattice of
+// carved locks or feathers: it adds no stone, but every vertex near it carries its place on the lattice (aLat), so the
+// shader (gate-stone.js) carves the 7 cm locks and the feathers at the pixel's own resolution, at any distance; as mesh
+// bumps on a 5 cm grid they were lumps.
+//
 // The worker body is one self-contained function (no imports, no closures): it is sent to the worker as source.
 import { BufferGeometry, BufferAttribute } from 'three';
 import { edgeTable, triTable } from 'three/addons/objects/MarchingCubes.js';
@@ -21,9 +26,47 @@ function workerMain() {
     const l0 = a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v, l1 = e + (f - e) * u + (g - e) * v + (e - f - g + h) * u * v;
     return l0 + (l1 - l0) * w - 0.5;
   };
+  // a broken face: limestone parts along flat planes; each cell of the stone has its own plane, meeting in sharp steps
+  const facet = (x, y, z) => {
+    const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z); let b = 9, v = 0;
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) {
+      const a = xi + i, c = yi + j, e = zi + k, h1 = hash3(a, c, e), h2 = hash3(a + 57, c, e), h3 = hash3(a, c + 91, e);
+      const dx = a + h1 - x, dy = c + h2 - y, dz = e + h3 - z, q = dx * dx + dy * dy + dz * dz;
+      if (q < b) { b = q; v = (hash3(a, c, e + 33) - 0.5) * 1.3 + dx * (h2 - 0.5) + dy * (h3 - 0.5) * 1.4 + dz * (h1 - 0.5); }
+    }
+    return v;
+  };
   const smin = (a, b, k) => { if (k <= 0) return Math.min(a, b); const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
   const smax = (a, b, k) => -smin(-a, -b, k);
 
+  // a loft: rounded-rectangle sections along x (ax 0) or y (ax 1), given as stations st = [s, c, z, h, hz]: place on the
+  // axis, the section's centre (y or x, and z), its half sizes; rf = the corners' rounding (1: the shorter half size);
+  // re: the ends' rounding. The stations are joined by a smooth curve, resampled every 2 cm.
+  function loftPrep(P) {
+    const S = P.st, n = S.length, s0 = S[0][0], s1 = S[n - 1][0], m = Math.max(2, Math.ceil((s1 - s0) / 0.02)), T = new Float32Array((m + 1) * 4);
+    const lo = [1e9, 1e9], hi = [-1e9, -1e9];
+    for (let q = 0, i = 0; q <= m; q++) {
+      const s = s0 + (s1 - s0) * q / m; while (i < n - 2 && s > S[i + 1][0]) i++;
+      const a = S[Math.max(0, i - 1)], b = S[i], c = S[i + 1], d = S[Math.min(n - 1, i + 2)], h = c[0] - b[0], t = (s - b[0]) / h;
+      for (let k = 0; k < 4; k++) {
+        const l = b === a ? 0 : (b[k + 1] - a[k + 1]) / (b[0] - a[0]), g = (c[k + 1] - b[k + 1]) / h, r = d === c ? 0 : (d[k + 1] - c[k + 1]) / (d[0] - c[0]);
+        const lim = (u, v) => (u * v <= 0 ? 0 : Math.sign(u) * Math.min(Math.abs(u + v) / 2, 3 * Math.abs(u), 3 * Math.abs(v)));   // no overshoot
+        const m0 = b === a ? g : lim(l, g), m1 = d === c ? g : lim(g, r), t2 = t * t, t3 = t2 * t;
+        T[q * 4 + k] = (2 * t3 - 3 * t2 + 1) * b[k + 1] + (t3 - 2 * t2 + t) * h * m0 + (3 * t2 - 2 * t3) * c[k + 1] + (t3 - t2) * h * m1;
+      }
+      for (let k = 0; k < 2; k++) { lo[k] = Math.min(lo[k], T[q * 4 + k] - T[q * 4 + k + 2]); hi[k] = Math.max(hi[k], T[q * 4 + k] + T[q * 4 + k + 2]); }
+    }
+    P.T = T; P.m = null; P.nT = m; P.s0 = s0; P.s1 = s1;
+    const L = P.ax ? [lo[0], s0, lo[1]] : [s0, lo[0], lo[1]], H = P.ax ? [hi[0], s1, hi[1]] : [s1, hi[0], hi[1]];
+    P.bc = [0, 1, 2].map((i) => (L[i] + H[i]) / 2); P.bh = [0, 1, 2].map((i) => (H[i] - L[i]) / 2); P.br = Math.hypot(...P.bh);
+  }
+  function loftDist(P, x, y, z) {
+    const s = P.ax ? y : x, o = P.ax ? x : y, u = Math.min(P.nT - 1e-4, Math.max(0, (s - P.s0) / (P.s1 - P.s0) * P.nT)), i = u | 0, f = u - i, a = i * 4, T = P.T;
+    const co = T[a] + (T[a + 4] - T[a]) * f, cz = T[a + 1] + (T[a + 5] - T[a + 1]) * f, ho = T[a + 2] + (T[a + 6] - T[a + 2]) * f, hz = T[a + 3] + (T[a + 7] - T[a + 3]) * f;
+    const r = (P.rf ?? 0.8) * Math.min(ho, hz), qo = Math.abs(o - co) - ho + r, qz = Math.abs(z - cz) - hz + r, re = P.re || 0;
+    const d2 = (Math.hypot(Math.max(qo, 0), Math.max(qz, 0)) + Math.min(Math.max(qo, qz), 0) - r) * 0.9 + re, de = Math.max(P.s0 - s, s - P.s1) + re;
+    return Math.min(Math.max(d2, de), 0) + Math.hypot(Math.max(d2, 0), Math.max(de, 0)) - re;
+  }
   // ---- the solids: distance from p = [x, y, z]
   function prep(P) {
     // bounds (centre, radius) for culling, and precomputed bits
@@ -33,6 +76,7 @@ function workerMain() {
     else if (P.t === 'tor') { P.bc = P.c; P.br = P.R + P.r; const l = Math.hypot(...P.n); P.n = P.n.map((v) => v / l); }
     else if (P.t === 'cyl') { P.bc = P.c; P.br = Math.hypot(P.r, P.h); }
     else if (P.t === 'poly') { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of P.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } P.bc = [(x0 + x1) / 2, (y0 + y1) / 2, (P.z0 + P.z1) / 2]; P.br = Math.hypot(x1 - x0, y1 - y0, P.z1 - P.z0) / 2; }
+    else if (P.t === 'loft') loftPrep(P);
     // a box round the solid itself (rough included), for a cheap lower bound on its distance (lb below)
     { const c = P.bc; let h;
       if (P.t === 'cap') h = [0, 1, 2].map((i) => Math.abs(P.ba[i]) / 2 + Math.max(P.ra, P.rb));
@@ -40,6 +84,7 @@ function workerMain() {
       else if (P.t === 'box') h = P.m ? [0, 1, 2].map((i) => Math.abs(P.m[i]) * P.h[0] + Math.abs(P.m[i + 3]) * P.h[1] + Math.abs(P.m[i + 6]) * P.h[2]) : P.h;
       else if (P.t === 'tor') h = P.n.map((v) => P.r + P.R * Math.sqrt(Math.max(0, 1 - v * v)));
       else if (P.t === 'cyl') h = [P.r, P.h, P.r];
+      else if (P.t === 'loft') h = P.bh;
       else if (P.t === 'poly') { const v = P.poly; h = [Math.max(...v.map((q) => Math.abs(q[0] - c[0]))), Math.max(...v.map((q) => Math.abs(q[1] - c[1]))), (P.z1 - P.z0) / 2]; }
       else h = [P.br, P.br, P.br];
       const e = (P.rough || 0) * 1.05 + 1e-4; P.lo = [c[0] - h[0] - e, c[1] - h[1] - e, c[2] - h[2] - e]; P.hi = [c[0] + h[0] + e, c[1] + h[1] + e, c[2] + h[2] + e]; }
@@ -78,9 +123,11 @@ function workerMain() {
         const r = P.rr || 0, d2 = s * Math.sqrt(dd) + r, dz = Math.abs(z - (P.z0 + P.z1) / 2) - (P.z1 - P.z0) / 2 + r;
         d = Math.min(Math.max(d2, dz), 0) + Math.hypot(Math.max(d2, 0), Math.max(dz, 0)) - r; break;
       }
+      case 'loft': d = loftDist(P, x, y, z); break;
       default: d = 1e9;
     }
-    if (P.rough) d += P.rough * (vnoise(x * P.rf, y * P.rf, z * P.rf) * 1.4 + vnoise(x * P.rf * 2.7 + 7, y * P.rf * 2.7, z * P.rf * 2.7) * 0.6);
+    if (P.fac) d += P.rough * facet(x * P.rf * 0.8, y * P.rf * 1.15, z * P.rf * 0.8) + 0.012 * vnoise(x * 14, y * 14, z * 14);
+    else if (P.rough) d += P.rough * (vnoise(x * P.rf, y * P.rf, z * P.rf) * 1.4 + vnoise(x * P.rf * 2.7 + 7, y * P.rf * 2.7, z * P.rf * 2.7) * 0.6);
     return d;
   }
   const boxD = (B, x, y, z) => { const qx = Math.max(B[0] - x, x - B[3]), qy = Math.max(B[1] - y, y - B[4]), qz = Math.max(B[2] - z, z - B[5]); return Math.hypot(Math.max(qx, 0), Math.max(qy, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qy, qz), 0); };
@@ -104,13 +151,15 @@ function workerMain() {
     if (job.joints) for (let i = 0; i < job.joints.length; i++) {
       const yj = job.joints[i], dy = Math.abs(y - yj); if (dy > 0.2) continue;
       // crisp (as built): a tight joint, no arrises lost
-      const w = job.crisp ? 0.003 : 0.006 + 0.045 * Math.max(0, vnoise(x * 1.6 + i * 7, yj, z * 1.6) * 2.2 - 0.35) + 0.015 * Math.max(0, vnoise(x * 6, y * 2, z * 6));
+      const w = job.crisp ? -1 : 0.09 * Math.max(0, vnoise(x * 1.6 + i * 7, yj, z * 1.6) * 2.2 - 0.62) * (0.6 + vnoise(x * 6, y * 2, z * 6)) - 0.004; if (w <= 0) continue;   // the bed itself is the shader's line; only its lost edges are cut
+     
       d = Math.max(d, Math.min(w - dy, d + 0.06));
     }
     if (job.vj) for (let i = 0; i < job.vj.length; i++) {
       const [ya, yb, xj] = job.vj[i]; if (y < ya - 0.05 || y > yb + 0.05) continue;
       const dx = Math.abs(x - xj); if (dx > 0.2) continue;
-      const w = job.crisp ? 0.003 : 0.008 + 0.06 * Math.max(0, vnoise(y * 1.8 + i * 3, z * 1.8, xj) * 2.2 - 0.3);
+      const w = job.crisp ? -1 : 0.09 * Math.max(0, vnoise(y * 1.8 + i * 3, z * 1.8, xj) * 2.2 - 0.6) - 0.004; if (w <= 0) continue;
+     
       d = Math.max(d, Math.min(w - dx, d + 0.1));
     }
     let cut = 0;
@@ -119,13 +168,37 @@ function workerMain() {
     return d;
   }
 
+  // the lattices: each { t: 'lat', kind (1 locks, 2 feathers, 3 ribs), n: [ni, nj], p: [x, y, z, ...] (nj rows of ni),
+  // reach }: a vertex takes the nearest point's (i, j) and the part of a step beyond it along the lattice's own
+  // directions there; e = steps inside the lattice's edge (half a step past the last points), below 0 outside
+  function latticeOf(L) {
+    const C = 0.16, H = new Map(), key = (a, b, c) => ((a + 512) * 1024 + b + 512) * 1024 + c + 512;
+    L.forEach((l, q) => { const m = l.n[0] * l.n[1]; for (let i = 0; i < m; i++) { const k = key(Math.floor(l.p[i * 3] / C), Math.floor(l.p[i * 3 + 1] / C), Math.floor(l.p[i * 3 + 2] / C)); let a = H.get(k); if (!a) H.set(k, a = []); a.push(q, i); } });
+    return (x, y, z, reg, out) => {
+      if (reg === 9) { out.push(0, 0, -1, 0); return; }
+      const a = Math.floor(x / C), b = Math.floor(y / C), c = Math.floor(z / C); let bd = 0.0324, bq = -1, bi = 0;
+      for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (let w = -1; w < 2; w++) { const l = H.get(key(a + u, b + v, c + w)); if (!l) continue;
+        for (let e = 0; e < l.length; e += 2) { const p = L[l[e]].p, i = l[e + 1] * 3, d = (p[i] - x) ** 2 + (p[i + 1] - y) ** 2 + (p[i + 2] - z) ** 2; if (d < bd) { bd = d; bq = l[e]; bi = l[e + 1]; } } }
+      if (bq < 0) { out.push(0, 0, -1, 0); return; }
+      const l = L[bq], [ni, nj] = l.n, p = l.p, i = bi % ni, j = (bi / ni) | 0, dx = x - p[bi * 3], dy = y - p[bi * 3 + 1], dz = z - p[bi * 3 + 2];
+      const dir = (A, B, s) => { const ux = (p[B * 3] - p[A * 3]) / s, uy = (p[B * 3 + 1] - p[A * 3 + 1]) / s, uz = (p[B * 3 + 2] - p[A * 3 + 2]) / s; return [ux, uy, uz]; };
+      const i0 = Math.max(0, i - 1), i1 = Math.min(ni - 1, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(nj - 1, j + 1);
+      const U = i1 > i0 ? dir(j * ni + i0, j * ni + i1, i1 - i0) : null, V = j1 > j0 ? dir(j0 * ni + i, j1 * ni + i, j1 - j0) : null;
+      let du = 0, dv = 0; const uu = U ? U[0] ** 2 + U[1] ** 2 + U[2] ** 2 : 0, vv = V ? V[0] ** 2 + V[1] ** 2 + V[2] ** 2 : 0, uv = U && V ? U[0] * V[0] + U[1] * V[1] + U[2] * V[2] : 0;
+      const pu = U ? dx * U[0] + dy * U[1] + dz * U[2] : 0, pv = V ? dx * V[0] + dy * V[1] + dz * V[2] : 0, D = uu * vv - uv * uv;
+      if (U && V && D > 1e-12) { du = (pu * vv - pv * uv) / D; dv = (pv * uu - pu * uv) / D; } else if (U) du = pu / uu; else if (V) dv = pv / vv;
+      const s = i + du, t = j + dv; out.push(s, t, Math.min(s + 0.5, ni - 0.5 - s, t + 0.5, nj - 0.5 - t), l.kind);
+    };
+  }
+
   function build(job) {
     // { t: 'fine', c, h, cell } in the list: a box meshed again on a finer grid (the man-bulls' wing: feathers 3-5 cm
     // deep need ~3.6 cm cells), for the near mesh only (5 cm); the 5 cm mesh leaves out the box but for a band 7.5 cm
     // wide along its edges, which the two meshes share so no gap opens between them
     const fineP = job.prims.filter((p) => p.t === 'fine');
-    const all = job.prims.filter((p) => p.t !== 'fine').map(prep), Uall = all.filter((p) => p.op !== 's'), Sall = all.filter((p) => p.op === 's');
-    const PL = [-7, -1.6, -0.735, 0.2, 0, 0.735], OH = [0.1, 0.22, 0.4], OW = [0.45, 0.35, 0.2], occ = job.clip ? [] : null;
+    const lats = job.prims.filter((p) => p.t === 'lat'), latOf = lats.length ? latticeOf(lats) : null, lat = latOf ? [] : null;
+    const all = job.prims.filter((p) => p.t !== 'fine' && p.t !== 'lat' && !(p.f && job.cell > 0.025)).map(prep)   /* f: carving too small for the 5 cm mesh, only in the heads' fine one */, Uall = all.filter((p) => p.op !== 's'), Sall = all.filter((p) => p.op === 's');
+    const PL = [-7, -1.6, -0.735, 0.2, 0, 0.735], OH = [0.1, 0.22, 0.4], OW = [0.45, 0.35, 0.2], occ = job.clip || job.occ ? [] : null;
     const pos = [], nor = [], reg = [], cut = [], idx = [], tmp = [0, 0];
     const bd = job.bounds, fines = [];
     if (job.cell === 0.05) for (const f of fineP) {
@@ -139,7 +212,7 @@ function workerMain() {
     const inFine = fines.length ? (x, y, z) => fines.some((f) => x > f.sl[0] && x < f.sh[0] && y > f.sl[1] && y < f.sh[1] && z > f.sl[2] && z < f.sh[2]) : null;
     march(job.bounds, job.cell, inFine, null);
     for (const f of fines) march(f.b, f.cell, null, f.b);
-    return { pos: new Float32Array(pos), nor: new Float32Array(nor), reg: new Float32Array(reg), idx: new Uint32Array(idx), occ: occ ? new Float32Array(occ) : null };
+    return { pos: new Float32Array(pos), nor: new Float32Array(nor), reg: new Float32Array(reg), idx: new Uint32Array(idx), occ: occ ? new Float32Array(occ) : null, lat: lat ? new Float32Array(lat) : null };
 
   // marching cubes over bounds at cell h, appending to the arrays above; skip(x, y, z): leave out the cells whose
   // centre it holds; lim: leave out the cells whose centre lies outside it
@@ -204,9 +277,10 @@ function workerMain() {
             const gl = Math.hypot(gx, gy, gz) || 1;
             field(job, U, S, x, y, z, tmp);
             v = pos.length / 3; pos.push(x, y, z); nor.push(gx / gl, gy / gl, gz / gl); reg.push(tmp[0]); cut.push(tmp[1]);
+            if (lat) latOf(x, y, z, tmp[0], lat);
             if (occ) { let o = 0; const ux = gx / gl, uy = gy / gl, uz = gz / gl;
               for (let q = 0; q < 3; q++) { const hq = OH[q], qx = x + ux * hq, qy = y + uy * hq, qz = z + uz * hq;
-                const dq = Math.min(field(job, U, S, qx, qy, qz, null, true), boxD(job.clip, qx, qy, qz), boxD(PL, qx, qy, qz));
+                const df = field(job, U, S, qx, qy, qz, null, true), dq = job.clip ? Math.min(df, boxD(job.clip, qx, qy, qz), boxD(PL, qx, qy, qz)) : df;
                 o += OW[q] * Math.min(1, Math.max(0, 1 - dq / hq)); }
               occ.push(Math.min(1, o * 1.15)); }
             vid.set(key, v);
@@ -232,7 +306,7 @@ function workerMain() {
     const m = e.data;
     if (m.tables) { ET = m.tables.edge; TT = m.tables.tri; return; }
     const t0 = Date.now(), r = build(m.job);
-    self.postMessage({ id: m.id, ...r, ms: Date.now() - t0 }, [r.pos.buffer, r.nor.buffer, r.reg.buffer, r.idx.buffer, ...(r.occ ? [r.occ.buffer] : [])]);
+    self.postMessage({ id: m.id, ...r, ms: Date.now() - t0 }, [r.pos.buffer, r.nor.buffer, r.reg.buffer, r.idx.buffer, ...(r.occ ? [r.occ.buffer] : []), ...(r.lat ? [r.lat.buffer] : [])]);
   };
 }
 
@@ -257,7 +331,7 @@ export function sculpt(job) {
     const id = ++ID; WAIT.set(id, (d) => {
       const g = new BufferGeometry();
       g.setAttribute('position', new BufferAttribute(d.pos, 3)); g.setAttribute('normal', new BufferAttribute(d.nor, 3));
-      g.setAttribute('aReg', new BufferAttribute(d.reg, 1)); if (d.occ) g.setAttribute('aOcc', new BufferAttribute(d.occ, 1)); g.setIndex(new BufferAttribute(d.idx, 1));
+      g.setAttribute('aReg', new BufferAttribute(d.reg, 1)); if (d.occ) g.setAttribute('aOcc', new BufferAttribute(d.occ, 1)); if (d.lat) g.setAttribute('aLat', new BufferAttribute(d.lat, 4)); g.setIndex(new BufferAttribute(d.idx, 1));
       g.computeBoundingSphere(); g.computeBoundingBox(); g.userData.ms = d.ms;
       res(g);
     });

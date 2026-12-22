@@ -40,6 +40,12 @@ export function ruinJamb(bb, o) {
   // the core behind the opened joints: dark when seen through a gap
   const topMin = Math.min(o.top(o.x0, 0), o.top(o.x1, 0), o.top((o.x0 + o.x1) / 2, 0)) - 1.2;
   { const za = zAt(0.16), zb = zAt(W - 0.16); bb.box(o.x0 + 0.16, o.x1 - 0.16, 0, Math.max(1, topMin), Math.min(za, zb), Math.max(za, zb), 0); }
+  // and up through the higher parts, piece by piece to 0.45 m under the broken top (no sky through the bitten corners)
+  for (const inner of [1, 0]) for (let k = 0; k < 6; k++) {
+    const a = o.x0 + (o.x1 - o.x0) * k / 6 + (k ? 0 : 0.16), b = o.x0 + (o.x1 - o.x0) * (k + 1) / 6 - (k < 5 ? 0 : 0.16);
+    const t = Math.min(o.top(a, inner), o.top(b, inner), o.top((a + b) / 2, inner)) - 0.45, za = zAt(inner ? 0.16 : W / 2), zb = zAt(inner ? W / 2 : W - 0.16);
+    if (t > topMin + 0.05) bb.box(a, b, Math.max(1, topMin) - 0.02, t, Math.min(za, zb), Math.max(za, zb), 0);
+  }
   // lay out every course's blocks first (their neighbours' heights decide which of their faces are open)
   const L = [];
   for (let i = 0; i < C.length - 1; i++) {

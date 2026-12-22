@@ -35,6 +35,16 @@ export const floorY = (u) => 2.6 + MathUtils.smoothstep(APA.cx + u, 60, 280) * 1
 export const APA_FLOOR = 2.6;
 export const courtY = (u, v) => topH(APA.cx + u, APA.cz + v) - 0.03;
 
+// ------------------------------------------------------------------ the hall's openings as built (the complete state)
+// the doorways: [side, centre along the wall, clear width, top over the floor] (widths A, heights A low)
+export const DOOR_SPEC = [['n', -8.65, 4.6, 10.6], ['n', 8.65, 4.6, 10.6], ['e', 0, 5.3, 10.6], ['w', 0, 5.3, 10.6], ['s', -8.65, 2.6, 6.0], ['s', 8.65, 2.6, 6.0]];
+// the windows, five in the north wall, six in the east and six in the west, and five niches in the south one: the
+// report holds this count justifiable by the site's other halls and found what may be a fallen window frame by the
+// east wall (T/A, medium); between the column lines; their size A, low, by the Throne Hall's stone windows
+const bays = [-25.95, -17.3, -8.65, 0, 8.65, 17.3, 25.95], WW = 2.1, WT = 5.0, WS = 1.1;
+export const WIN_SPEC = [...bays.filter((c) => Math.abs(c) !== 8.65).flatMap((c) => [['n', c, WW, WT, WS], ['s', c, WW, WT, WS]]),
+  ...bays.filter((c) => c).flatMap((c) => [['e', c, WW, WT, WS], ['w', c, WW, WT, WS]])];
+
 // ------------------------------------------------------------------ the columns: every base, and what stands today
 // kind: 'hall' (square two-stepped plinth and torus, composite capital), 'north' (bell base, composite capital),
 // 'east' (rich bell base, plain shaft, lion-griffin impost), 'west' (bell base, plain shaft, double-bull impost).

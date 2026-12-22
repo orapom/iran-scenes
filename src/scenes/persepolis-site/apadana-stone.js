@@ -12,8 +12,10 @@
 // the stair under its shelter lit evenly from the roof.
 import { MeshStandardMaterial, Color, Vector3, Vector4 } from 'three';
 import { noiseTex, lampU } from './stone.js';
+import { LAT_GLSL } from './gate-stone.js';
 import { completeLight, torchU } from './complete-light.js';
 import { APA_FLOOR } from './apadana-plan.js';
+import { hallLight, HALL_LIGHT_GLSL } from './apadana-light.js';
 
 export const NLAMP = 16;
 // [x, y, z, power] world; [dx, dy, dz, cone] world (cone: cos of the half-angle where the beam fades out)
@@ -63,6 +65,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
     Object.assign(sh.uniforms, u, apaLampU, { lampK: lampU.lampK });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn; attribute float aK; varying float vK;
+      #ifdef LAT
+        attribute vec4 aLat; varying vec4 vLat; attribute float aOcc; varying float vOcc;
+      #endif
       #ifdef RELIEF
         attribute vec2 aUv; attribute vec3 aT; attribute float aSc; varying vec2 vUv; varying vec3 vT; varying float vSc;
       #endif
@@ -77,6 +82,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #endif
         vWp = (modelMatrix * w4).xyz; vWn = normalize(R * objectNormal); }
       vK = aK;
+      #ifdef LAT
+        vLat = aLat; vOcc = aOcc;
+      #endif
       #ifdef RELIEF
         vUv = aUv; vT = normalize(mat3(modelMatrix) * aT); vSc = aSc;
       #endif
@@ -89,6 +97,10 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       uniform float aWorn; uniform float aStreak; uniform vec3 aTone; uniform sampler2D aAtlas; uniform vec2 aTexel; varying float vK;
       #ifdef RELIEF
         varying vec2 vUv; varying vec3 vT; varying float vSc;
+      #endif
+      #ifdef LAT
+        varying vec4 vLat; varying float vOcc;
+        ${LAT_GLSL}
       #endif
       #ifdef HOLE
         uniform vec3 hC; uniform vec3 hT; uniform vec3 hN; uniform float hL;
@@ -115,13 +127,16 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         // a sculpted figure: the stone's grain in the slab's plane, not bent round each fold (else it swirls like wood)
         { vec3 F = normalize(vFn); T0 = normalize(vec3(-F.z, 0.0, F.x)); B0 = vec3(0.0, 1.0, 0.0); gp = vec2(dot(vWp, T0), dot(vWp, B0)); }
       #endif
-      #ifdef CYL
+      #if defined(CYL) || defined(LAT)
         // turned work (the columns): a plane that does not follow each flute's facet, else the noise jumps from
         // flute to flute and the shaft reads as bark
         if (abs(Ng.y) <= 0.75) gp = vec2(dot(vWp.xz, vec2(0.7071, 0.7071)), vWp.y);
       #endif
       gFw = fw;
       float bid = h2(floor(vWp.xz * 0.37 + vWp.y * 0.11) + aSeed);
+      #if defined(FRESH) && (defined(CYL) || defined(LAT))
+        bid = 0.5;   // whole shafts and beasts: one stone (the grid of tones cut them in slanting patches)
+      #endif
       vec2 bo = vec2(bid * 7.31, fract(bid * 13.7) * 5.17);
       const mat2 RA = mat2(0.866, 0.5, -0.5, 0.866), RB = mat2(0.6, -0.8, 0.8, 0.6);
       vec4 n1 = NZ(RA * gp * 0.021 + aSeed * 0.13, 0.021), n2 = NZ(RB * gp * 0.12 + 0.31 + bo * 0.05, 0.12), n3 = NZ(RA * gp * 0.55 + 0.77 + bo, 0.55);
@@ -226,6 +241,18 @@ export function apaMaterial(mode = 'carved', opts = {}) {
       #if !defined(RELIEF) && !defined(FRESH)
         c *= 1.0 - 0.4 * step(0.86, h2(pc)) * smoothstep(0.16, 0.03, pd) * (1.0 - smoothstep(0.003, 0.01, fw));
       #endif
+      vec3 latN = vec3(0.0);
+      #ifdef LAT
+        // the beasts' locks, collar and mane on the lattice the mesh carries (as the gate's colossi, gate-stone.js)
+        if (vLat.z > 0.0 && vLat.w > 0.5) {
+          float kind = floor(vLat.w + 0.5), d0, d1, vis = 1.0 - smoothstep(0.015, 0.042, fw), edge = smoothstep(0.0, 0.08, vLat.z);
+          vec2 q = vLat.xy; float H = latH(q, kind, d0);
+          vec3 sx = dFdx(vWp), sy = dFdy(vWp), r1 = cross(sy, Ng), r2 = cross(Ng, sx); float det = dot(sx, r1);
+          vec3 gr = sign(det) * ((latH(q + dFdx(q), kind, d1) - H) * r1 + (latH(q + dFdy(q), kind, d1) - H) * r2) * 0.022 / max(abs(det), 1e-9);
+          latN = gr * min(1.0, 2.2 / max(length(gr), 1e-4)) * vis * edge;
+          c *= mix(1.0, mix(0.82, mix(0.42, 1.08, smoothstep(0.0, 0.75, H)), vis), edge);
+        }
+      #endif
       diffuseColor.rgb *= c * aTone * 1.85;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rough;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -236,7 +263,7 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         float qu = NZ(RA * (gp + vec2(e2, 0.0)) * 0.55 + 0.77 + bo, 0.55).r + NZ(RB * (gp + vec2(e2, 0.0)) * 0.12 + 0.31 + bo * 0.05, 0.12).g * 0.6;
         float qv = NZ(RA * (gp + vec2(0.0, e2)) * 0.55 + 0.77 + bo, 0.55).r + NZ(RB * (gp + vec2(0.0, e2)) * 0.12 + 0.31 + bo * 0.05, 0.12).g * 0.6;
         g += vec2(qu - q0, qv - q0) / e2 * (0.06 + 0.1 * clamp(vK, 0.0, 1.0)) * (1.0 - smoothstep(0.03, 0.12, fw));
-        vec3 Nw = normalize(Ng - T0 * g.x - B0 * g.y);
+        vec3 Nw = normalize(Ng - T0 * g.x - B0 * g.y - latN);
         #ifdef RELIEF
           // the atlas slope is per unit of uv: one uv unit is ATLAS_M metres along and ATLAS_M up
           vec3 Fn = Ng;
@@ -282,6 +309,9 @@ export function apaMaterial(mode = 'carved', opts = {}) {
         normal = normalize((viewMatrix * vec4(Nw, 0.0)).xyz);
       }`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        #ifdef LAT
+          { float ko = 1.0 - clamp(vOcc, 0.0, 1.0); reflectedLight.indirectDiffuse *= ko; reflectedLight.indirectSpecular *= ko; reflectedLight.directDiffuse *= mix(0.6, 1.0, ko); }
+        #endif
         reflectedLight.directDiffuse *= mix(1.0, ssh, 0.92); reflectedLight.directSpecular *= ssh;
         if (lampK > 0.001) {
           vec3 Nw2 = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
@@ -290,10 +320,11 @@ export function apaMaterial(mode = 'carved', opts = {}) {
   };
   m.defines = mode === 'relief' ? { RELIEF: 1 } : {};
   if (opts.cyl) m.defines.CYL = 1;
+  if (opts.lat) m.defines.LAT = 1;
   if (opts.hole) m.defines.HOLE = 1;
   if (opts.fresh) m.defines.FRESH = 1;
   if (opts.sculpt) { m.defines.SCULPT = 1; m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2; }
-  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '') + (opts.fresh ? 'f' : '');
+  m.customProgramCacheKey = () => 'apa-' + mode + (opts.footY ?? 0) + (opts.depth ?? 0.05) + (opts.cyl ? 'c' : '') + (opts.hole ? 'h' : '') + (opts.sculpt ? 's' : '') + (opts.fresh ? 'f' : '') + (opts.lat ? 'l' : '');
   m.userData.u = u;
   // the complete state: the hall's roof shade, the braziers, the moon and the fill (apaComplete below)
   return opts.fresh ? apaComplete(m, { fill: 0.11 }) : m;
@@ -308,9 +339,33 @@ export function apaMaterial(mode = 'carved', opts = {}) {
 // (the joists' underside) at 19.15 m; doorways N (u ±8.65, 4.6 m), E and W (v 0, 5.3 m) to 10.6 m, the south ones
 // into the storerooms. vec2(sun, sky) visibility.
 export const APA_ROOF_GLSL = /* glsl */`
+  const float HALL_GAIN = 2.6;
   const float AR_C = 0.9335804, AR_S = 0.3583679, AR_HI = 30.25, AR_HO = 35.57, AR_RE = 55.0, AR_CEIL = 19.15, AR_ROOF = 20.65, AR_DOOR = 10.6;
   vec3 arLoc(vec3 P) { return vec3(P.x * AR_C - P.z * AR_S - 47.4, P.y - ${'$'}{FLOOR}, P.x * AR_S + P.z * AR_C - 123.0); }
   vec3 arDir(vec3 d) { return vec3(d.x * AR_C - d.z * AR_S, d.y, d.x * AR_S + d.z * AR_C); }
+  // the columns in the sun's way: from p along d (up to a horizontal reach t1) past a grid of nu x nv shafts, 1 clear
+  float arCols(vec2 p, vec2 dn, float t1, vec2 c) {
+    vec2 w = c - p; float t = dot(w, dn); if (t < 0.85 || t > t1) return 1.0;
+    float q = abs(w.x * dn.y - w.y * dn.x); return smoothstep(0.74 - 0.006 * t, 0.78 + 0.006 * t, q);
+  }
+  float arHallCols(vec3 p, vec3 d, float t1) {
+    float hl = length(d.xz), s = 1.0; vec2 dn = d.xz / max(hl, 1e-4);
+    for (int i = 0; i < 6; i++) for (int j = 0; j < 6; j++) s *= arCols(p.xz, dn, t1 * hl, (vec2(float(i), float(j)) - 2.5) * 8.65);
+    return s;
+  }
+  float arPortCols(vec3 p, vec3 d) {
+    float hl = length(d.xz), s = 1.0; vec2 dn = d.xz / max(hl, 1e-4); bool ax = abs(p.z) > abs(p.x); float sg = sign(ax ? p.z : p.x);
+    for (int i = 0; i < 6; i++) for (int k = 0; k < 2; k++) { float a = (float(i) - 2.5) * 8.65, o = sg * (k == 0 ? 44.1 : 52.75); s *= arCols(p.xz, dn, 40.0, ax ? vec2(a, o) : vec2(o, a)); }
+    return s;
+  }
+  // is the wall open at (al along it, y up): the doorways and the windows (DOOR_SPEC, WIN_SPEC in apadana-plan.js)
+  bool arOpen(bool sU, float s, float al, float y) {
+    if (!sU && s > 0.0) return false;
+    float k = floor(abs(al) / 8.65 + 0.5), o = abs(abs(al) - k * 8.65);
+    if (k == (sU ? 0.0 : 1.0)) return y < AR_DOOR && o < (sU ? 2.65 : 2.3);
+    return k < 3.5 && o < 1.05 && y > 1.1 && y < 5.0;
+  }
+  ${'$'}{HALL_LIGHT}
   // through the portico from a point q on its inner face (or in it) along d, s the outward sign on axis ax (0 u, 1 v)
   float arPortico(vec3 q, vec3 d, float tR) {
     // the outward axis: the larger of |u|, |v| beyond the hall's wall
@@ -335,20 +390,21 @@ export const APA_ROOF_GLSL = /* glsl */`
     float sky;
     if (hall) {
       float dd = min(min(length(vec2(abs(p.x) - 8.65, p.z + AR_HI)), length(vec2(p.z, abs(p.x) - AR_HI))), 99.0);
-      sky = 0.5 + 0.4 * exp(-dd / 9.0);   // the floor's and the doorways' bounce: dim, never black
+      sky = au > AR_HI + 0.02 || av > AR_HI + 0.02 ? 0.85 : 0.42 + 0.3 * exp(-dd / 9.0);   // the bounce of all the room; the light of each opening is hallCube's
       float tu = abs(d.x) > 1e-4 ? (sign(d.x) * AR_HI - p.x) / d.x : 1e6, tv = abs(d.z) > 1e-4 ? (sign(d.z) * AR_HI - p.z) / d.z : 1e6;
-      if (au > AR_HI - 0.01 || av > AR_HI - 0.01) { // in the wall's thickness (a doorway's reveal): straight out
+      if (au > AR_HI + 0.02 || av > AR_HI + 0.02) { // in the wall's thickness (a doorway's reveal): straight out
         tu = abs(d.x) > 1e-4 ? (sign(d.x) * AR_HO - p.x) / d.x : 1e6; tv = abs(d.z) > 1e-4 ? (sign(d.z) * AR_HO - p.z) / d.z : 1e6; }
       float tS = max(min(tu, tv), 0.0);
       if (d.y > 0.0 && tR > tS) {
         vec3 q = p + d * tS; bool sU = tu < tv; float s = sU ? sign(d.x) : sign(d.z), al = sU ? q.z : q.x;
-        bool door = q.y < AR_DOOR && (sU ? abs(al) < 2.65 : (s < 0.0 && abs(abs(al) - 8.65) < 2.3));
+        bool door = arOpen(sU, s, al, q.y);
         if (door) { float tW = sU ? (s * AR_HO - q.x) / d.x : (s * AR_HO - q.z) / d.z; vec3 q2 = q + d * max(tW, 0.0);
-          sun = q2.y < AR_DOOR ? arPortico(q2, d, tR - tS - max(tW, 0.0)) : 0.0; }
+          sun = arOpen(sU, s, sU ? q2.z : q2.x, q2.y) ? arPortico(q2, d, tR - tS - max(tW, 0.0)) : 0.0;
+          if (sun > 0.0) sun *= arHallCols(p, d, tS) * arPortCols(q2, d); }
       }
     } else {
-      float o = au > av ? au : av; sky = mix(0.48, 0.85, smoothstep(AR_HO, AR_RE, o));
-      if (d.y > 0.0) sun = arPortico(p, d, tR);
+      float o = au > av ? au : av; sky = mix(0.62, 0.95, smoothstep(AR_HO, AR_RE, o));
+      if (d.y > 0.0) { sun = arPortico(p, d, tR); if (sun > 0.0) sun *= arPortCols(p, d); }
     }
     return vec2(sun, sky);
   }`;
@@ -356,15 +412,15 @@ export const APA_ROOF_GLSL = /* glsl */`
 // wraps a complete-state material: the roof shade (APA_ROOF_GLSL) on the sun, sky and fill, the braziers (apaLampU,
 // set by apadana-ground.js in the complete state) and, unless it has them, the complete state's moon and fill
 // (complete-light.js). Works on any MeshStandardMaterial whose fragment shader has vWp and vWn (world).
-export function apaComplete(m, { fill = 0.05, light = true, inner = false } = {}) {
+export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = {}) {
   const prev = m.onBeforeCompile, key = m.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => {
     if (prev) prev(sh, r);
     if (light && !sh.fragmentShader.includes('vec3 torchLight(')) { Object.assign(sh.uniforms, torchU); sh.fragmentShader = completeLight(sh.fragmentShader, { fill }); }
     const lamps = !sh.fragmentShader.includes('vec3 apaLamps(');
-    Object.assign(sh.uniforms, apaLampU, { aFireK: lampU.lampK });   // (its own name: a fresh stone keeps lampK 0, no floodlit wash)
+    Object.assign(sh.uniforms, apaLampU, { aFireK: lampU.lampK }, hallLight());   // (its own name: a fresh stone keeps lampK 0, no floodlit wash)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      ${APA_ROOF_GLSL.replace('${FLOOR}', APA_FLOOR.toFixed(3))}
+      ${APA_ROOF_GLSL.replace('${FLOOR}', APA_FLOOR.toFixed(3)).replace('${HALL_LIGHT}', HALL_LIGHT_GLSL)}
       float gArSky = 1.0; uniform float aFireK;
       ${lamps ? `uniform vec4 aLampP[${NLAMP}]; uniform vec4 aLampD[${NLAMP}]; uniform vec3 aLampCol;
       vec3 apaLamps(vec3 P, vec3 Nw) { vec3 acc = vec3(0.0);
@@ -374,17 +430,31 @@ export function apaComplete(m, { fill = 0.05, light = true, inner = false } = {}
         return acc; }` : ''}`)
       // the fill and the moon under the roof only through its openings (completeLight's terms)
       .replace('* cFill * (1.0 - nk)', '* cFill * gArSky * (1.0 - nk)').replace('* nk * (0.75 + 0.25', '* nk * gArSky * gArSky * gArSky * (0.75 + 0.25')   // the moon reaches in less than the day's sky
-      // inner: the gate's plaster, red ochre on the hall's own inside faces (its 'inner' test is the gate room's)
-      .replace(/float inner = [^;]*;/, inner ? 'vec3 arP = arLoc(vWp); float inner = step(max(abs(arP.x), abs(arP.z)), AR_HI + 0.03) * step(arP.y, AR_CEIL + 0.05);' : '$&')
+      // the stair's torches and the gate's lamps reach 24 m: not worked out where the Apadana lies beyond them
+      .replace('if (nk > 0.01) reflectedLight.directDiffuse', 'if (nk > 0.01 && arLoc(vWp).x < -28.0) reflectedLight.directDiffuse')
+      .replace('if (lampK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * lampCol * gateLamps', 'if (lampK > 0.001 && arLoc(vWp).z < -76.0) reflectedLight.directDiffuse += material.diffuseColor * lampCol * gateLamps')
+      // plaster: this building's own finish coat, a greenish grey (the report: walls and floors alike), a shade paler
+      // where the sun and rain have been at it outside
+      .replace(/float inner = [^;]*;/, plaster ? 'vec3 arP = arLoc(vWp); float inner = step(max(abs(arP.x), abs(arP.z)), AR_HI + 0.03) * step(arP.y, AR_ROOF);' : '$&')
+      .replace('vec3(0.80, 0.765, 0.70)', plaster ? 'vec3(0.66, 0.635, 0.545)' : 'vec3(0.80, 0.765, 0.70)').replace('vec3(0.55, 0.25, 0.17)', plaster ? 'vec3(0.60, 0.575, 0.485)' : 'vec3(0.55, 0.25, 0.17)')
+      .replace('vec3(0.74, 0.67, 0.56), thin * 0.28', plaster ? 'vec3(0.62, 0.56, 0.45), thin * 0.4' : 'vec3(0.74, 0.67, 0.56), thin * 0.28')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec2 ar = vec2(1.0);
           #if NUM_DIR_LIGHTS > 0
             ar = apaRoof(vWp + normalize(vWn) * 0.06, normalize((vec4(directionalLights[0].direction, 0.0) * viewMatrix).xyz));   // off the face a little: a point on a wall's face is on the side it looks to
           #endif
           gArSky = ar.y; reflectedLight.directDiffuse *= ar.x; reflectedLight.directSpecular *= ar.x;
-          reflectedLight.indirectDiffuse *= ar.y; reflectedLight.indirectSpecular *= ar.y; }
+          reflectedLight.indirectDiffuse *= ar.y; reflectedLight.indirectSpecular *= ar.y;
+          // the daylight of the doorways and windows (hallCube), as an eye used to the room's dimness sees it
+          vec3 pH = arLoc(vWp);
+          // under the porticoes: the sunlit court's and floor's light thrown up and in, from the open side
+          { float aM = max(abs(pH.x), abs(pH.z)), pk = step(AR_HI + 0.1, aM) * step(aM, AR_RE) * step(pH.y, AR_ROOF) * step(min(abs(pH.x), abs(pH.z)), AR_HO + 0.1) * step(pH.z, AR_HO);
+            if (pk > 0.0) { vec3 nP = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz)); float op = abs(pH.z) > abs(pH.x) ? nP.z * sign(pH.z) : nP.x * sign(pH.x);
+              reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.92, 0.8) * (0.1 + 0.13 * max(op, 0.0) + 0.05 * max(-nP.y, 0.0)) * (1.0 - clamp(aFireK / 0.95, 0.0, 1.0)); } }
+          if (max(abs(pH.x), abs(pH.z)) < AR_HI + 0.1 && pH.y < AR_ROOF) { vec3 nH = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz));
+            reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.95, 0.87) * hallCube(pH + nH * 0.5, nH) * HALL_GAIN * (1.0 - 0.94 * clamp(aFireK / 0.95, 0.0, 1.0)); } }
         ${lamps ? 'if (aFireK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaLamps(vWp, normalize(vWn)) * aFireK;' : ''}`);
   };
-  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-apaC' + (inner ? 'i' : '');
+  m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-apaC' + (plaster ? 'p' : '');
   return m;
 }

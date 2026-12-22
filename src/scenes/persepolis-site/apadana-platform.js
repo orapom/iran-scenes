@@ -23,8 +23,8 @@ import { gateGroundMaterial as ggm } from './gate-ground.js';
 const E = APA.edge;
 
 // era 'complete' (as built): the same walls with every top block in place and crisp; the top paved in fresh stone
-// slabs, the hall's floor red-painted lime plaster (A, low: floor plaster from the site painted with hematite; its
-// find-spot not recorded), no beds (the walls stand: apadana-hall.js)
+// slabs, the floor under the roof in mud plaster with a greenish-grey finish
+// coat (T, high: the report found it in every unit of the building), no beds (the walls stand: apadana-hall.js)
 export function apadanaPlatform(era = 'today') {
   const site = terraceGroup('apadana-platform');
   const r = rnd(3.7), C = era === 'complete', fresh = C ? freshMats() : null;
@@ -95,9 +95,11 @@ export function apadanaPlatform(era = 'today') {
       const p = (uu, vv) => { const [x, z] = at(uu, vv); return [x, floorY(uu) - 0.05, z]; };
       g.quad(p(ua, vb), p(ub, vb), p(ub, va), p(ua, va), [0, 1, 0]);
     }
-    const H = APA.half; { const p = (uu, vv) => { const [x, z] = at(uu, vv); return [x, floorY(uu) - 0.045, z]; }; gh.quad(p(-H, H), p(H, H), p(H, -H), p(-H, -H), [0, 1, 0]); }
+    const H = APA.half; { const p = (uu, vv) => { const [x, z] = at(uu, vv); return [x, floorY(uu) - 0.045, z]; }; // the report: in all the building's units the floor is mud plaster with the walls' greenish-grey finish coat; laid
+      // over the hall, the doorways and the three porticoes to their outer columns (fix pass 1; it was red, and only in the hall)
+      const O = APA.outer, Q = 54.6; for (const [a, b, c, d] of [[-H, H, -H, H], [-O, O, -Q, -H], [H, Q, -H, O], [-Q, -H, -H, O]]) gh.quad(p(a, d), p(b, d), p(b, c), p(a, c), [0, 1, 0]); }
     const top = new Mesh(g.build(), mTop); top.receiveShadow = true; top.name = 'apadana-paving'; site.add(top);
-    const hall = new Mesh(gh.build(), apaComplete(ggm('plaster', { foot: 0 }), { inner: true })); hall.receiveShadow = true; hall.name = 'apadana-hall-floor'; site.add(hall);
+    const hall = new Mesh(gh.build(), apaComplete(ggm('plaster', { foot: 0 }), { plaster: true, fill: 0.1 })); hall.receiveShadow = true; hall.name = 'apadana-hall-floor'; site.add(hall);
     site.userData.mats = { mWall, mTop };
     return site;
   }

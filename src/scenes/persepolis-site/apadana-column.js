@@ -332,7 +332,7 @@ function completeColumns() {
   // their instance counts change, so that name goes to a child holding only the fixed solids below
   const site = terraceGroup('apadana-columns-complete');
   const mat = apaMaterial('carved', { seed: 2.7, footY: 2.6, tone: 0xd8d2c8, cyl: true, fresh: true });
-  const matU = apaMaterial('carved', { seed: 3.3, footY: 2.6, tone: 0xd8d2c8, fresh: true });
+  const matU = apaMaterial('carved', { seed: 3.3, footY: 2.6, tone: 0xd8d2c8, fresh: true, lat: true });
   const shadowy = (o) => { o.castShadow = true; o.receiveShadow = true; return o; };
   const byKind = { hall: [], north: [], east: [], west: [] };
   for (const pl of columnPlaces()) { const [tx, tz] = at(pl.u, pl.v); byKind[pl.kind].push({ ...pl, tx, tz, y: floorY(pl.u) - 0.1, rot: pl.kind === 'east' || pl.kind === 'west' ? Math.PI / 2 : 0 }); }
@@ -346,14 +346,16 @@ function completeColumns() {
     });
     groups.push({ kind, list, meshes, dist: LV.map(([, d]) => d) });
   }
-  // the beasts' units, sculpted in the workers (far first, then near); until they land the columns stand without them
-  const units = [];
+  // the beasts' units, sculpted in the workers (far first, then the 5 cm one seen from the floor, 15 m below, then the
+  // 3 cm one for a flight past them); until they land the columns stand without them
+  const units = [], twin = {};   // twin: the three kinds with bulls share one set of meshes
   for (const [kind, list] of Object.entries(byKind)) {
-    const prims = kind === 'east' ? griffinUnit() : bullUnit(), g = { kind, list, meshes: [], dist: [32, 1e9], unit: UNIT_Y(kind) };
+    const prims = kind === 'east' ? griffinUnit() : bullUnit(), g = { kind, list, meshes: [], dist: [10, 45, 1e9], unit: UNIT_Y(kind) };
     units.push(g);
-    const add = (i, geo) => { const im = shadowy(new InstancedMesh(geo, matU, list.length)); im.name = `apadana-capitals-${kind}-${i ? 'far' : 'near'}`; im.count = 0; im.frustumCulled = false; g.meshes[i] = im; site.add(im); };
-    g.ready = sculpt({ prims, cell: 0.12, bounds: UNIT_BOUNDS, noise: 0 }).then((geo) => { add(1, geo); dirty = true; })
-      .then(() => sculpt({ prims, cell: 0.04, bounds: UNIT_BOUNDS, noise: 0.002 })).then((geo) => { add(0, geo); dirty = true; });
+    const add = (i, geo) => { const im = shadowy(new InstancedMesh(geo, matU, list.length)); im.name = `apadana-capitals-${kind}-${['near', 'mid', 'far'][i]}`; im.count = 0; im.frustumCulled = false; g.meshes[i] = im; site.add(im); };
+    const J = (cell) => sculpt({ prims, cell, bounds: UNIT_BOUNDS, noise: cell < 0.1 ? 0.001 : 0, occ: true });
+    const T = twin[kind === 'east' ? 'g' : 'b'] ||= (() => { const far = J(0.12), mid = far.then(() => J(0.05)), near = mid.then(() => J(0.03)); return [near, mid, far]; })();
+    g.ready = Promise.all(T.map((q, i) => q.then((geo) => { add(i, geo); dirty = true; })));
   }
   // the level of each column, once a frame from the camera's place (cheap: 72 distances)
   const cam = new Vector3(), last = new Vector3(1e9, 0, 0);
@@ -361,7 +363,7 @@ function completeColumns() {
   const assign = (g, yOff = 0) => {
     const n = g.meshes.map(() => 0);
     for (const c of g.list) {
-      const d = Math.hypot(c.tx - cam.x, c.y + 9 - cam.y, c.tz - cam.z);
+      const d = Math.hypot(c.tx - cam.x, c.y + (yOff ? yOff + 1 : 9) - cam.y, c.tz - cam.z);
       let k = 0; while (k < g.dist.length - 1 && d > g.dist[k]) k++;
       while (k < g.meshes.length - 1 && !g.meshes[k]) k++;
       const im = g.meshes[k]; if (!im) continue;

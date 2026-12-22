@@ -22,8 +22,8 @@ const cost = (ms) => ({ ms, how: 'alone (solo), framed to fit, shown minus hidde
 export const APADANA_PARTS = [
   {
     meta: { id: 'apadana-platform', fa: 'صفهٔ آپادانا', en: 'The Apadana platform',
-      about: { fa: 'سکوی آپادانا ۲٫۶ متر بالاتر از حیاط‌های شمال و شرق: دیوارهای سنگی، روی شنی، و جای دیوارهای خشتی تالار و برج‌ها با لبه‌های سنگی امروز؛ در حالت کامل رج بالایی سالم و تیز، کف سنگ‌فرش و اندود سرخ در تالار.',
-        en: 'The platform 2.6 m over the courtyards north and east: its stone walls, the gravelled top, and today\'s kerbed beds where the hall\'s and the towers\' mud-brick walls stood; complete: the top course whole and crisp, the floor paved in stone, red plaster in the hall.' },
+      about: { fa: 'سکوی آپادانا ۲٫۶ متر بالاتر از حیاط‌های شمال و شرق: دیوارهای سنگی، روی شنی، و جای دیوارهای خشتی تالار و برج‌ها با لبه‌های سنگی امروز؛ در حالت کامل رج بالایی سالم و تیز، کف سنگ‌فرش، و زیر بام اندود خاکستری مایل به سبز.',
+        en: 'The platform 2.6 m over the courtyards north and east: its stone walls, the gravelled top, and today\'s kerbed beds where the hall\'s and the towers\' mud-brick walls stood; complete: the top course whole and crisp, the floor paved in stone, greenish-grey plaster under the roof.' },
       place: { centre: [81.3, 1.6, 100.8], size: [157.8, 4.1, 149.4] }, needs: [],
       sources: [PLAN, 'src/scenes/persepolis-site/apadana-platform.js (header)'],
       cost: cost(0.5) },
@@ -49,8 +49,8 @@ export const APADANA_PARTS = [
   },
   {
     meta: { id: 'apadana-columns', fa: 'ستون‌های آپادانا', en: 'The Apadana\'s columns',
-      about: { fa: 'همهٔ پایه‌ستون‌های تالار و سه ایوان، سیزده ستون ایستاده و یک ستون کوتاه چنان که امروز هستند، و تکه‌های افتاده؛ در حالت کامل هر ۷۲ ستون سالم با سرستون‌هایشان: گاو دوسر، و در ایوان شرقی شیردال شاخدار.',
-        en: 'Every column base of the hall and its three porticoes, the thirteen standing columns and the short shaft as they are today, and the fallen pieces; complete: all 72 columns whole with their capitals, double bulls (horned lion-griffins on the east portico).' },
+      about: { fa: 'همهٔ پایه‌ستون‌های تالار و سه ایوان، سیزده ستون ایستاده و یک ستون کوتاه چنان که امروز هستند، و تکه‌های افتاده؛ در حالت کامل هر ۷۲ ستون سالم با سرستون‌هایشان: گاو دوسر، و در ایوان شرقی شیر شاخدار.',
+        en: 'Every column base of the hall and its three porticoes, the thirteen standing columns and the short shaft as they are today, and the fallen pieces; complete: all 72 columns whole with their capitals, double bulls (horned lion monsters on the east portico).' },
       place: { centre: [88, 11.7, 86.6], size: [120.9, 19.4, 103.8] }, needs: ['apadana-platform'],
       sources: [PLAN, 'src/scenes/persepolis-site/apadana-column.js (header)'],
       cost: cost(0.9) },
@@ -67,8 +67,8 @@ export const APADANA_PARTS = [
   },
   {
     meta: { id: 'apadana-hall', fa: 'تالار آپادانا (کامل)', en: 'The Apadana hall as built',
-      about: { fa: 'تنها در حالت کامل: دیوارهای خشتی ۵٫۳ متری اندوده (سفید بیرون، سرخ اخرایی درون)، چهار برج گوشه، درگاه‌ها با چارچوب سنگی و درهای چوبی، تیرهای سدر و بام گلی، جان‌پناه کنگره‌دار و کاشی لعابی. امروز از آن جز جای دیوارها چیزی نمانده.',
-        en: 'Complete state only: the plastered mud-brick walls 5.3 m thick (lime-white outside, red ochre inside), the four corner towers, the doorways with stone frames and timber doors, the cedar beams and the earth roof, the stepped parapet and the glazed frieze. Today nothing of it stands but the walls\' lines.' },
+      about: { fa: 'تنها در حالت کامل: دیوارهای خشتی ۵٫۳ متری با اندود خاکستری مایل به سبز، هفده پنجره و پنج طاقچه با قاب سنگی، چهار برج گوشه با نیم‌ستون‌های خشتی، درگاه‌ها با چارچوب سنگی و درهای چوبی، تیرهای سدر و بام گلی، جان‌پناه کنگره‌دار و کاشی لعابی. امروز از آن جز جای دیوارها چیزی نمانده.',
+        en: 'Complete state only: the mud-brick walls 5.3 m thick in their greenish-grey plaster, seventeen windows and five niches in stone frames, the four corner towers with their half-round shafts, the doorways with stone frames and timber doors, the cedar beams and the earth roof, the stepped parapet and the glazed frieze. Today nothing of it stands but the walls\' lines.' },
       place: { centre: [81.3, 13.9, 100.8], size: [157.8, 27.7, 149.4] }, needs: ['apadana-platform', 'apadana-columns'],
       sources: [PLAN, 'src/scenes/persepolis-site/PLAN.md#complete-apadana', 'src/scenes/persepolis-site/apadana-hall.js (header)'],
       cost: { ms: 0, how: 'not yet measured alone; see PLAN.md "Complete Apadana"', date: '2026-12-22' } },

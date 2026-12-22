@@ -28,7 +28,7 @@ import { gateGroundMaterial, glassMaterial } from './gate-ground.js';
 import { columnParts } from './gate-column.js';
 import { sculpt } from './gate-sculpt.js';
 import { ruinJamb } from './gate-ruin.js';
-import { bullPrims, bullHead, manBullPrims, doubleBullPrims, damage, mirrorZ } from './gate-figures.js';
+import { bullPrims, bullHead, manBullPrims, doubleBullPrims, DB, damage, mirrorZ } from './gate-figures.js';
 import { crispJamb, cornice, completeGate, CG } from './complete-gate.js';
 
 // ------------------------------------------------------------------ the plan (terrace frame; PLAN.md part 2)
@@ -386,15 +386,15 @@ export function gate(M, complete = false) {
   };
   const cz = G.figZ - G.jIn;   // the jamb's passage face in the figure's frame
   const clipFor = (mir) => (mir ? [-6.58, -1.98, -cz, -1.62, 19.98, 1.42] : [-6.58, -1.98, -1.42, -1.62, 19.98, cz]);
-  const bB = [-5.25, -0.05, -1.3, 1.35, 5.62, 1.3], mB = [-5.45, -0.05, -1.3, 1.35, 6.75, 1.3];
+  const bB = [-6.25, -0.05, -1.3, 0.35, 5.55, 1.3], mB = [-6.25, -0.05, -1.3, 0.95, 6.75, 1.3];
   // west: the figures look west (+x of the figure = -tx); the south one's passage side (+z) faces the axis as it is,
   // the north one is mirrored
   // complete: whole, the bulls with their faces, horns and ears (bullHead), nothing broken; the stone smoother
   const bull = (w) => (complete ? [...bullPrims(), ...bullHead()] : [...bullPrims(), ...damage('bull', w)]);
   const man = (w) => (complete ? manBullPrims(true) : [...manBullPrims(), ...damage('man', w)]);
-  const nz = complete ? 0.007 : 0.016;
+  const nz = complete ? 0.003 : 0.008;
   // complete: room for the horns and the muzzle, and the heads' finer mesh close up (the split on the 0.2 m block grid)
-  const bBc = complete ? [-5.25, -0.05, -1.3, 1.55, 5.75, 1.3] : bB;
+  const bBc = complete ? [-6.25, -0.05, -1.3, 1.15, 5.75, 1.3] : bB;
   const hB = complete ? { xs: -1.45, ys: 3.35, cell: 0.02, dist: 12 } : null, hM = complete ? { xs: -0.85, ys: 2.75, cell: 0.02, dist: 12 } : null;
   addFig(bull(0), [G.xWfig, G.plinth, G.figZ], Math.PI, clipFor(false), bBc, nz, 0.05, hB);
   addFig(mirrorZ(bull(1)), [G.xWfig, G.plinth, -G.figZ], Math.PI, clipFor(true), bBc, nz, 0.05, hB);
@@ -403,18 +403,18 @@ export function gate(M, complete = false) {
   addFig(mirrorZ(man(1)), [G.xEfig, G.plinth, G.figZ], 0, clipFor(true), mB, nz, 0.05, hM);
   // complete: the double bulls on all four columns, square to the room (their saddles carry the main beams)
   if (complete) for (const c of G.cols) {
-    const lod = new LOD(); lod.position.set(c.x, 14.86, c.z); site.add(lod);
-    const db = doubleBullPrims(), bnd = [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7];
-    figs.push({ lod, far: { prims: db, cell: 0.12, bounds: bnd, noise: 0 }, near: { prims: db, cell: 0.045, bounds: bnd, noise: 0.004 } });
+    const lod = new LOD(); lod.position.set(c.x, 14.86, c.z); lod.scale.setScalar(DB.scale); site.add(lod);
+    const db = doubleBullPrims();
+    figs.push({ lod, far: { prims: db, cell: 0.12, bounds: DB.bounds, noise: 0 }, near: { prims: db, cell: 0.05, bounds: DB.bounds, noise: 0.001, occ: true } });
   }
   // the double bulls on the SE column, and the battered capital lying on the east lintel's south end
   if (!complete) { const se = G.cols.find((c) => c.id === 'SE');
-    const lod = new LOD(); lod.position.set(se.x, 14.86, se.z); lod.rotation.y = 0.12; site.add(lod);
-    const db = [...doubleBullPrims(), { t: 'ell', c: [-1.15, 1.45, 0.1], r: [0.25, 0.3, 0.3], op: 's', k: 0.03, rough: 0.04, rf: 6, reg: 9 }];
-    figs.push({ lod, far: { prims: db, cell: 0.12, bounds: [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7], noise: 0 }, near: { prims: db, cell: 0.045, bounds: [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7], noise: 0.006 } });
-    const lod2 = new LOD(); lod2.position.set(G.xEo - 1.1, G.lintel + G.lintelT, 2.9); lod2.rotation.set(0.05, 1.45, -0.08); lod2.scale.setScalar(0.92); site.add(lod2);
-    const db2 = [...doubleBullPrims(), { t: 'ell', c: [1.1, 1.3, 0], r: [0.45, 0.5, 0.45], op: 's', k: 0.03, rough: 0.06, rf: 5, reg: 9 }, { t: 'ell', c: [-0.6, 1.0, 0.3], r: [0.5, 0.6, 0.45], op: 's', k: 0.03, rough: 0.06, rf: 5, reg: 9 }];
-    figs.push({ lod: lod2, far: { prims: db2, cell: 0.12, bounds: [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7], noise: 0 }, near: { prims: db2, cell: 0.05, bounds: [-1.45, -0.02, -0.7, 1.45, 1.8, 0.7], noise: 0.008 } }); }
+    const lod = new LOD(); lod.position.set(se.x, 14.86, se.z); lod.rotation.y = 0.12; lod.scale.setScalar(DB.scale); site.add(lod);
+    const db = [...doubleBullPrims(), { t: 'ell', c: [-1.62, 1.35, 0.1], r: [0.2, 0.26, 0.3], op: 's', k: 0.02, rough: 0.05, rf: 5, reg: 9, fac: 1 }];
+    figs.push({ lod, far: { prims: db, cell: 0.12, bounds: DB.bounds, noise: 0 }, near: { prims: db, cell: 0.05, bounds: DB.bounds, noise: 0.005, occ: true } });
+    const lod2 = new LOD(); lod2.position.set(G.xEo - 1.1, G.lintel + G.lintelT, 2.9); lod2.rotation.set(0.05, 1.45, -0.08); lod2.scale.setScalar(0.92 * DB.scale); site.add(lod2);
+    const db2 = [...doubleBullPrims(), { t: 'ell', c: [1.45, 1.6, 0], r: [0.5, 0.55, 0.5], op: 's', k: 0.02, rough: 0.09, rf: 4, reg: 9, fac: 1 }, { t: 'ell', c: [-0.7, 1.25, 0.45], r: [0.5, 0.5, 0.35], op: 's', k: 0.02, rough: 0.09, rf: 4, reg: 9, fac: 1 }];
+    figs.push({ lod: lod2, far: { prims: db2, cell: 0.12, bounds: DB.bounds, noise: 0 }, near: { prims: db2, cell: 0.05, bounds: DB.bounds, noise: 0.006, occ: true } }); }
   // the far versions first (all four come back in ~50 ms), then the near ones
   let shadowDirty = false;
   const flagShadow = (renderer) => { if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; } };

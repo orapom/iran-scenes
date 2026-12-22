@@ -219,3 +219,106 @@ looked at only; no geometry or image taken from them.
 | Light inside | the roof's shade worked out from the plan in the shader (sun only through the doorways and the open porticoes; sky 0.5-0.9 near the doorways) | — (the site's shadow map does not cover the Apadana) |
 | Night | 14 bronze braziers on tripods (3 on each stair's landing, 4 before the portico doors, 4 inside the hall), light falling off as 1/r² to ≈ 24 m; moon fill inside by the sky that reaches in | **A, low**: no fittings survive |
 | People | none in the complete state yet | — |
+
+## Fix pass 1
+
+22 Dec 2026, after two outside reviews of the live colossi and complete Apadana. Where this section and "Complete
+Apadana" differ, this one holds. Grades: **M** measured, **T** trace found by the excavation, **A** analogy.
+
+**The colossi**, metres over the plinth and behind the chest's front (x). Fronts from the excavation report's 1:100
+elevation of the west doorway (118 px/m on the scan), sides from a photograph from the plain whose camera was solved
+from the jamb and the NW column, the man-bulls from level views of the east doorway.
+
+| What | Was | Now | Grade, source |
+|---|---|---|---|
+| Brisket's foot; knee | 1.62; 1.17 | 1.85; 1.30 | M, elevation and photograph |
+| Leg (hoof to brisket) / body (brisket to back) | 0.93 | 1.09 | M |
+| Cannon's width; legs' centres from the axis | 0.32-0.39; 0.45 | 0.30; 0.37 | M, elevation |
+| Tail; hind hooves | -5.07; to -4.8 | -5.98; -2.5 to -3.4 and -4.8 to -5.6 | M (photograph, ±0.2) |
+| Lost face of the bulls | leaning back 30° | nearly upright at x 0, the crest to 5.2 | M (photograph) |
+| A third foreleg behind the chest | yes | none | no photograph shows one |
+| Locks | 10-11 cm apart, in the mesh | 7-7.8 cm, breast panel ten across (43% of the chest) | M (counts), drawn in the shader |
+| Man-bulls: beard's foot; crown's rim | 2.85; 5.9 | 3.1; 6.28 | M (level view, scaled by the chest), ±0.1 |
+| Wing | bumps, tips to 5.5 | rows of coverts lengthening to flight feathers, tips to 6.1 | M (outline), rows drawn from close views |
+| Bulls' heads (complete) | rounded | the elevation's: poll 5.36, eyes 4.42, muzzle's foot 3.4, horns 2.3 across | M (outline), **A** (carving) |
+
+Stone today: warm buff under a thin grey skin flaked off in sheets with pale chipped edges; honey on the jambs' ends;
+the beds hairlines, the upright joints nearly lost. Complete: the same stone fresh, warm grey, polished.
+
+**The complete Apadana**
+
+| Choice | Value | Grade, what it rests on |
+|---|---|---|
+| Plaster | walls and floors mud plaster with a greenish-grey finish coat (was white outside, red inside, red floor) | **T, high**: the report found this coat on this building's walls and floors alike |
+| Windows | five in the north wall, six in the east, six in the west, between the column lines | **T/A, medium**: the report calls this count justifiable and saw what may be a fallen window frame; not proved |
+| Niches | five in the south wall, 1.1 m deep | **A, medium**: the same passage |
+| Their size and frames | 2.1 x 3.9 m, sill 1.1 m, grey limestone frames in two steps under a cavetto | **A, low**: the site's stone windows |
+| Towers' outer faces | three groups of three half-round shafts, 0.84 m across, plastered | **T** (found on the south-east tower's east face; the report gives them to all exposed faces), **A, low** for size and spacing |
+| Towers' doorways from the porticoes | 2.72 m wide, two leaves, shown closed | **T** (width), A (height 4.6 m, leaves) |
+| Towers' stairs | not built: found 1.40 m wide, risers 16 cm, turning up to the roof | T; a gap |
+| Impost beasts | foreparts through drawn sections, locks, collars, manes; lion's mask with horns on the east portico | M (height 2.10, saddle about 1 m lower), T (fallen capitals), A for the lion's face |
+| Daylight inside | each doorway's and window's light with the columns' shade, on a 1.4 m grid (apadana-light.js); the sun's beams and the columns' shadows per pixel; brightness as an eye used to the room sees it | computed from the plan |
+| Timber plate under the joists | round every wall | **A, low** |
+
+## Part 4: the Tachara
+
+Status 22 Dec 2026, pass 1: built in both states (`tachara*.js`, listed in `tachara.js`, registered in `parts.js`).
+Tachara frame: u east, v south, origin the hall's centre. M measured in the report's drawings (figs 90-94, page scans
+of the 1953 publication), T a trace on the ground or in photos, A analogy. Reference images: records-tachara.md in the
+work folder. Every coordinate of the walls, frames and columns is in `tachara-plan.js`.
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Place | hall centre at tx 15.2, tz 201.3 | T: satellite and survey agree to ~1.5 m; ±1 m |
+| Outline | 29.0 x 41.7 m, u ±14.46, v -21.85 to 19.88 | M, figs 90, 92; high |
+| Levels | floor 2.41 m over the south court; the lower smooth course 1.42 m, the upper one set back ~1 m | M, fig. 91; high |
+| Hall | 15.4 x 15.1 m inside, walls 1.5 m, 12 columns (4 x 3) | M, fig. 92; high |
+| Portico | 15.4 m wide, 8 columns (4 x 2) | M, fig. 92; high |
+| Northern rooms | two, 4 columns each, with narrow rooms round them | M/T, fig. 92; medium |
+| Column base | two square steps 0.78 and 0.61 m, 0.145 + 0.13 m high; shaft 0.435 m, wood | M, fig. 94; the wooden shaft T |
+| Doorways, large | opening 1.385 x 4.185 m, 5.95 m high with the cornice, 26 flutes | M, fig. 93; high |
+| Doorways, guardrooms | 1.05 x 3.66 m, 5.37 m high | M, fig. 93; high |
+| Doorways, small | 1.04 x 3.137 m, 24 flutes | M, fig. 93; high |
+| Doorways, north | 1.465 x 4.18 m | M, fig. 93; high |
+| Windows and niches | opening 0.95 x 1.435 m, sill 0.38 m over the floor, 24 flutes; 4 windows, 10 niches | M, fig. 94; high |
+| Antae | 7.52 m high, 1.03 x 1.5 m, stepped from 5.93 m | M, fig. 94; high |
+| Beams and roof | beams' underside 5.93 m, roof about 8.1 m over the floor | T (the antae's cut); the roof A, medium |
+| South stair | two flights, 20 risers of 0.1205 m; facade panel 2.06 m, 2 x 9 guards, inscription panels, lion and bull | M, figs 90, 91 and photos; high |
+| West stair (later) | v -14 to 2.6 outside the west wall, two flights to a landing at v -5.6 | M, figs 90, 91; medium |
+| Wooden doors | hall south, hall north (two), west entrance only | T, the report; medium |
+
+Difference to settle: `frame.js` has the terrace's west edge here at tx -19.6; the survey and the satellite give about -15.
+
+**The files**: `tachara-plan.js` (the measured plan), `tachara-frame.js` (one doorway, window or niche from its drawing),
+`tachara-frames.js` (all 29 and their carved jambs), `tachara-antae.js`, `tachara-platform.js`, `tachara-flight.js` (one flight with
+its parapet), `tachara-stair.js`, `tachara-ground.js`, `tachara-hall.js` (as built only), `tachara-figures.js` and
+`tachara-atlas.js` (the reliefs, sculpted by the Apadana's workers into one 16 x 8 m height texture, only when a visitor comes
+within 130 m), `tachara-geo.js`, `tachara-stone.js` (the stone, and the palace's own sun shadow: the site's shadow box ends
+100 m north of it).
+
+**Today** takes from the whole stones what the plan of the remains and the photographs show lost (`now` in the plan; `KEEP` in
+`tachara-stair.js`; `losses()` in the atlas). The upper course's single blocks, the walls' base blocks and the fallen stones follow the
+drawings in kind and density, not one by one (A, medium).
+
+**As built**, how sure each choice is:
+
+| Choice | Grade and evidence |
+|---|---|
+| Walls, rooms, openings, four doors | M / T: the report's reconstructed plan and its door pivots |
+| Dark stone polished to a gloss | M: the report ("exceptionally glossy"), the surfaces that keep it |
+| Red floor in every room | T: found in the north-west rooms; the report extends it to the whole building |
+| Wooden shafts, no stone ones | A, medium: no shaft was ever found |
+| Double-bull brackets on the columns | A, low: the royal tombs' carved fronts |
+| Beams at 5.93 m, stepped eaves | T: the cuts in the antae |
+| Roof at 8.1 m, parapet, large merlons | A, low |
+| Walls pale inside and out | A, low |
+| Braziers, paved court | A, low |
+| The winged ring and sphinxes on the parapet | T: one sphinx survives, the rest by the report's description |
+
+**Left out**: every text (the frames' panels, the antae, the garments, the windows' borders): plain, until each text is confirmed
+sign by sign. The guard and the flower stem on the corner stones at the stairs' feet; the holes for the king's gold ornaments; roof drains.
+
+**Checked** (22 Dec 2026): both eras, day and night, 1280 x 853 and 375 x 812, console clean; the walk goes up both southern flights,
+through the portico, the hall, the northern and western doorways, and jambs stop it; the default view is the same picture and frame
+time as without the palace. Frame cost in views of the palace: +0 to 2.6 ms (preview machine, busy). The scene file has to add the
+parts and their walking ground (the work folder's `tachara-scene.patch`).

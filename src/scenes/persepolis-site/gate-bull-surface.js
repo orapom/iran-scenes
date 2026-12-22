@@ -1,8 +1,17 @@
 // The colossi's undecorated hide, sampled while the solids are laid out (gate-bull-body.js, gate-manbull-body.js):
 // the distances of gate-sculpt.js in plain JS, and skin(), which finds the surface along a ray from inside the stone.
 const len=(x,y,z)=>Math.sqrt(x*x+y*y+z*z);
+const clampTo=(x,a,b)=>Math.max(a,Math.min(b,x));
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function distance(p,x,y,z) {
+  if(p.t==='loft'){
+    const S=p.st, s=clampTo(p.ax?y:x,S[0][0],S.at(-1)[0]), o=p.ax?x:y;
+    let i=0; while(i<S.length-2&&s>S[i+1][0]) i++;
+    const a=S[i], b=S[i+1], t=(s-a[0])/(b[0]-a[0]), v=k=>a[k]+(b[k]-a[k])*t;
+    const ho=v(3),hz=v(4),r=(p.rf??.8)*Math.min(ho,hz), qo=Math.abs(o-v(1))-ho+r, qz=Math.abs(z-v(2))-hz+r;
+    const d=len(Math.max(qo,0),Math.max(qz,0),0)+Math.min(Math.max(qo,qz),0)-r, e=Math.abs((p.ax?y:x)-s);
+    return e>0?len(Math.max(d,0),e,0):d;
+  }
   if(p.t==='poly'){
     let dd=Infinity,sign=1;
     const v=p.poly;
@@ -63,6 +72,10 @@ export function prepare(p){
       const span=[0,1].map(i=>p.poly.map(pt=>pt[i])).concat([[p.z0,p.z1]]);
       c=span.map(v=>(Math.max(...v)+Math.min(...v))/2);
       h=span.map(v=>(Math.max(...v)-Math.min(...v))/2);
+    }else if(p.t==='loft'){
+      const S=p.st, mm=(k,h)=>[Math.min(...S.map(v=>v[k]-v[h])),Math.max(...S.map(v=>v[k]+v[h]))];
+      const o=mm(1,3), z=mm(2,4), s=[S[0][0],S.at(-1)[0]], b=p.ax?[o,s,z]:[s,o,z];
+      c=b.map(v=>(v[0]+v[1])/2); h=b.map(v=>(v[1]-v[0])/2);
     }else h=p.r;
     return {c,h};
 }
@@ -70,7 +83,9 @@ export function prepare(p){
 // Freeze the undecorated mass. Find its skin along a horizontal ray starting
 // in the stone, so the rows can roll under the brisket and over the hip.
 export function skin(prims){
-  const solids=prims.map(p=>({...p}));
+  // the great masses only: the lattices, the cuts and the small carving do not carry the hide
+  const big=p=>p.t==='loft'||p.t==='poly'||(p.t==='box'?Math.min(...p.h):p.t==='ell'?Math.min(...p.r):p.t==='cap'?Math.max(p.ra,p.rb):0)>.055;
+  const solids=prims.filter(p=>p.t!=='lat'&&p.op!=='s'&&big(p)).map(p=>({...p}));
   for(const p of solids){
     const {c,h}=prepare(p);
     if(p.t==='poly'){p.span=h[1]+p.k+.14; p.cy=c[1];}

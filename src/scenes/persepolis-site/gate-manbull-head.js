@@ -46,51 +46,41 @@ function crown(P) {
   }
 }
 
+// Fix pass 1: the beard and the hair as lattices of locks ~6.6 cm apart (the shader carves them; as solids they were
+// lumps in the 5 cm mesh): on the beard four registers, each three rows of locks over a band of straight strands.
+const grid=(n,m,f,kind=1)=>{const p=[];for(let j=0;j<m;j++)for(let i=0;i<n;i++)p.push(...f(i,j));return {t:'lat',kind,n:[n,m],p,k:0};};
 function beard(P) {
-  // A square fall with a shallow bow across the front. Each register of
-  // fluting rolls up at the foot, separated by a second course of volutes.
-  P.push(box([.275,3.474,0],[.315,.62,.38],.071,.048,4),
-         box([.412,4.035,0],[.193,.166,.347],.106,.047,4));
-  for(let j=0;j<4;j++) {
-    const y=3.957-.302*j;
-    for(let i=0;i<8;i++) {
-      const z=(i-3.5)*.092, x=.593+.006*j-.24*z*z;
-      P.push(cap([x-.009,y+.088,z],[x-.006,y-.046,z],.052,.05,.006,4));
-      curl(P,[x+.042,y-.064,z],[1,0,0],.047,4);
-      curl(P,[x+.034,y-.155,z],[1,0,0],.047,4);
-    }
-    for(const s of [-1,1]) for(let i=0;i<5;i++) {
-      const x=.502-i*.093;
-      P.push(cap([x,y+.092,s*.353],[x,y-.048,s*.355],.052,.05,.006,4));
-      curl(P,[x,y-.065,s*.404],[0,0,s],.047,4);
-      curl(P,[x,y-.155,s*.4],[0,0,s],.047,4);
+  // a square fall with a shallow bow across the front, undercut at its foot
+  P.push({t:'loft',ax:1,st:[[2.86,.27,0,.3,.36],[2.95,.285,0,.33,.385],[3.5,.29,0,.335,.39],[3.95,.3,0,.33,.385],[4.2,.33,0,.28,.35]],rf:.42,re:.03,k:.05,reg:0});
+  const FX=y=>.622-(y>3.95?(y-3.95)*.3:0);
+  for(let r=0;r<4;r++){
+    const y0=4.02-r*.315;
+    for(const s of [0,-1,1]){
+      const at=(u,y)=>s===0?[FX(y)-.18*u*u,y,u]:[.56-u,y,s*.39];
+      const n=s===0?10:7, X=i=>s===0?(i-4.5)*.068:(i+.5)*.068;
+      P.push(grid(n,3,(i,j)=>at(X(i),y0-j*.066)));
+      if(r<3||s===0) { const g=grid(3,n,(i,j)=>at(X(j),y0-.178-(i-1)*.045),3); P.push(g); }
     }
   }
   for(const s of [-1,1]) {
-    // Side whiskers climb the jaw. The upper row turns out below the ear.
+    // Side whiskers climb the jaw.
     ridge(P,[[.528,4.065,.278*s,.104],[.37,4.143,.359*s,.077],
-      [.267,4.26,.405*s,.065],[.214,4.448,.426*s,.051]],.03,4);
-    for(let i=0;i<5;i++) {
-      const t=i/4;
-      curl(P,[.484-.27*t,4.107+.302*t*t,s*(.392+.074*t)],[0,0,s],.058,4);
-    }
-    // Four tiers of nape hair, ending in a wide, turned-under roll.
-    P.push(box([-.192,4.071,s*.55],[.387,.529,.24],.207,.088,1));
-    for(let j=0;j<6;j++) for(let i=0;i<5;i++) {
-      const x=.084-i*.143-.12*j/5, y=4.444-.142*j-.19*x;
-      const z=.803-.31*(x+.26)**2-.023*(j-2.5)**2/6;
-      P.push(ell([x,y,s*(z-.057)],[.09,.092,.068],.021,1));
-      curl(P,[x,y,s*z],[0,0,s],.077);
-    }
-    for(let j=0;j<6;j++) for(let i=0;i<2;i++) {
-      const x=.236-.006*j-i*.037, y=4.399-.139*j, z=.532+i*.131;
-      P.push(ell([x-.061,y,s*z],[.078,.086,.076],.018,1));
-      curl(P,[x,y,s*z],[1,0,0],.072);
-    }
+      [.267,4.26,.405*s,.065],[.214,4.448,.426*s,.051]],.03);
+    P.push(grid(6,3,(i,j)=>{const t=i/5;return [.5-.29*t+.03*j,4.1+.33*t*t+.05*j-.05,s*(.41+.07*t-.02*j)];}));
+    // the hair at the nape: a broad roll turned under, locks on its side and front
+    P.push(box([-.192,4.071,s*.55],[.387,.529,.24],.207,.088));
+    P.push(grid(9,13,(i,j)=>{const x=.09-i*.066,y=4.5-.07*j; return [x,y,s*(.79-.25*(x+.2)**2-.05*Math.abs(j-6)**2/36)];}));
+    P.push(grid(5,13,(i,j)=>[.19-.03*Math.abs(j-6)/6,4.5-.07*j,s*(.42+i*.066)]));
   }
 }
 
 // Replace the old east beard through crown, keeping the neck, chest and wing.
+// The head was laid out for a crown ending at 5.9 m; the photographs (cm-allnations, scaled by the chest's width) put the
+// beard's foot at 3.1 and the crown's rim at 6.28 m: every height goes through this line.
+const LIFT=y=>y*1.043+.127;
+const lift=p=>{const q={...p}; for(const k of ['a','b','c']) if(q[k]) q[k]=[q[k][0],LIFT(q[k][1]),q[k][2]];
+  if(q.t==='loft') q.st=q.st.map(v=>[LIFT(v[0]),...v.slice(1)]); if(q.t==='lat') q.p=q.p.map((v,i)=>i%3===1?LIFT(v):v);
+  if(q.t==='cyl') q.h*=1.043; if(q.t==='box'&&!q.m) q.h=[q.h[0],q.h[1]*1.043,q.h[2]]; return q;};
 export function manBullHeadPrims() {
   const P=[
     box([.071,4.507,0],[.494,.422,.465],.22,.116),
@@ -130,5 +120,6 @@ export function manBullHeadPrims() {
   }
   beard(P);
   crown(P);
-  return P;
+  // the mesh-carved figures are plain stone (region 0); the smallest carving only in the fine mesh (f)
+  return P.map(p=>lift({...p,reg:0,...((p.t==='cap'||p.t==='tor'||p.t==='ell')&&Math.max(p.ra||0,p.rb||0,p.r&&p.r.length?Math.max(...p.r):0,p.t==='tor'?p.R*.6:0)<.03?{f:1}:{})}));
 }

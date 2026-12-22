@@ -1,113 +1,80 @@
-// The east doorway's winged man-bulls as solids for gate-sculpt.js, both eras: the bull's body of gate-bull-body.js,
-// the breast in small feathers, and on the passage side the wing: long overlapping primaries sweeping up and back
-// along the flank, shorter secondaries over them, courses of small coverts over the shoulder (photos from the
-// passage and the east). The head and crown are gate-manbull-head.js.
-import {ell,box,cap,tilt} from './gate-head-carving.js';
+// The east doorway's winged man-bulls as solids for gate-sculpt.js, both eras: the bull's trunk and legs of
+// gate-bull-body.js, and on the passage side the wing. Fix pass 1: the wing after cm-g05 and cm-lamassus: small
+// coverts in rows wrap the shoulder from the breast's panel, lengthen down the flank, and the flight feathers sweep
+// back, the upper ones rising in a fan that turns over at 6.1 m. The stone carries only the wing's body and its
+// scalloped edge; the feathers are a lattice (kind 2) the shader carves. The head and crown are gate-manbull-head.js.
+import {ell,box,tilt} from './gate-head-carving.js';
 import {animal,hair,loss,breaks} from './gate-bull-body.js';
 import {skin} from './gate-bull-surface.js';
 import {manBullHeadPrims} from './gate-manbull-head.js';
 
-const relief=(poly,z0,z1,rr,k=.009)=>({t:'poly',poly,z0,z1,rr,k,reg:0});
-
-// Stations across the open wing. Each defines a cubic from the shoulder
-// to a free tip. The upper vanes turn past vertical, folding back towards
-// the crown. Depth recedes as the stone rises above the animal's back.
+// stations across the open wing, each a cubic on the flank from the shoulder's turn to the feather's free tip:
+// [feather, x0,y0, x1,y1, x2,y2, x3,y3] (tips measured on cm-g05 against the jamb's 4.9 m)
 const flight=[
-  [0,-.77,2.68,-1.31,2.46,-1.75,2.15,-2.44,2.12,1.069],
-  [4,-.84,2.99,-1.67,2.74,-2.47,2.25,-3.18,2.48,1.086],
-  [9,-.99,3.32,-2.01,3.24,-3.03,2.5,-3.976,3.067,1.066],
-  [13,-1.115,3.57,-2.31,3.49,-3.601,2.947,-4.371,3.694,.994],
-  [16,-1.201,3.759,-2.445,3.649,-3.934,3.256,-4.419,4.273,.877],
-  [19,-1.296,3.916,-2.546,3.787,-4.015,3.691,-4.166,4.86,.8],
-  [22,-1.354,4.035,-2.61,3.938,-3.933,4.115,-3.68,5.292,.753],
-  [25,-1.416,4.158,-2.46,4.079,-3.693,4.631,-3.073,5.468,.709]
+  [0,-.77,2.17,-1.05,2.14,-1.4,2.1,-1.78,2.1],
+  [5,-.77,2.55,-1.2,2.5,-1.8,2.35,-2.42,2.36],
+  [10,-.77,2.92,-1.4,2.9,-2.4,2.65,-3.15,2.88],
+  [14,-.80,3.22,-1.6,3.25,-2.9,3.05,-3.88,3.48],
+  [17,-.85,3.42,-1.8,3.5,-3.2,3.45,-4.4,4.15],
+  [20,-.92,3.6,-1.9,3.75,-3.3,3.85,-4.55,4.95],
+  [23,-1.0,3.76,-2.0,3.98,-3.35,4.3,-4.22,5.66],
+  [26,-1.1,3.9,-2.1,4.2,-3.15,4.7,-3.6,6.06],
+  [28,-1.2,3.98,-2.15,4.35,-2.85,4.75,-3.0,5.7]
 ];
+const NF=29, NT=24;
 function path(i){
-  const k=flight.findIndex(v=>v[0]>=i), a=flight[Math.max(k-1,0)], b=flight[k];
-  const f=(i-a[0])/(b[0]-a[0]||1);
+  const k=Math.max(1,flight.findIndex(v=>v[0]>=i)), a=flight[k-1], b=flight[k], f=(i-a[0])/(b[0]-a[0]);
   const v=a.map((x,j)=>x+f*(b[j]-x));
-  const xy=t=>[1,2].map(j=>(1-t)**3*v[j]+3*t*(1-t)**2*v[j+2]+3*t*t*(1-t)*v[j+4]+t**3*v[j+6]);
-  return {xy,z:v[9]};
+  return t=>[1,2].map(j=>(1-t)**3*v[j]+3*t*(1-t)**2*v[j+2]+3*t*t*(1-t)*v[j+4]+t**3*v[j+6]);
 }
-
-function feather(P,i,stop,raise){
-  const {xy,z}=path(i), front=z+raise;
-  const left=[],right=[],shaft=[];
-  const n=stop===1?13:6;
-  for(let j=0;j<=n;j++){
-    const t=stop*(1-(1-j/n)**1.27),[x,y]=xy(t),[xx,yy]=xy(t+.001);
-    const r=(.077+.036*t)*(.84+.16*Math.sin(Math.PI*j/n));
-    const scale=r/Math.hypot(xx-x,yy-y), u=(xx-x)*scale, v=(yy-y)*scale;
-    left.push([x-v,y+u]);right.unshift([x+v,y-u]);
-    if(j===n) left.push([x+.66*u-.65*v,y+.66*v+.65*u],[x+1.05*u,y+1.05*v],[x+.66*u+.65*v,y+.66*v-.65*u]);
-    shaft.push([x,y,front-.009]);
+const relief=(poly,z0,z1,rr,k)=>({t:'poly',poly,z0,z1,rr,k,reg:0});
+// the wing's body from feather i0 to i1, its tips rounded one by one
+function blade(i0,i1,z0,z1,k){
+  const out=[], lo=path(i0), hi=path(i1);
+  for(let j=0;j<=6;j++) out.push(lo(j/6*.94));
+  for(let i=i0;i<=i1;i++){
+    const p=path(i),a=p(.93),b=p(1),l=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/l,(b[1]-a[1])/l];
+    const q=path(Math.min(28,i+.5))(1), o=path(Math.max(0,i-.5))(1), w=Math.hypot(q[0]-o[0],q[1]-o[1])*.5*(i===0||i===28?2:1), n=[u[1],-u[0]];
+    const side=((q[0]-o[0])*n[0]+(q[1]-o[1])*n[1])>0?1:-1;
+    for(const [s,d] of [[-.96,-.09],[-.6,-.015],[0,.02],[.6,-.015],[.96,-.09]]) out.push([b[0]+n[0]*w*s*side+u[0]*d,b[1]+n[1]*w*s*side+u[1]*d]);
   }
-  P.push(relief(left.concat(right),.345,front,.035));
-  for(let j=1;j<=n;j++) P.push(cap(shaft[j-1],shaft[j],.023,j===n?.011:.023,.005));
+  for(let j=6;j>=0;j--) out.push(hi(j/6*.94));
+  return relief(out,z0,z1,.03,k);
 }
-
-function wing(P){
-  // The stone retained at the root and between the feather blades.
-  P.push(relief([[-.69,2.46],[-2.48,2.17],[-3.46,2.751],[-4.265,3.57],[-4.31,4.215],
-    [-4.047,4.802],[-3.651,5.187],[-3.24,5.322],[-3.206,4.926],[-2.81,4.58],
-    [-2.055,4.336],[-1.129,4.209],[-.65,3.791]],.28,.675,.069,.042));
-  for(let i=0;i<=25;i++) feather(P,i,1,0);
-  // Shorter, overlapping secondaries, their ends staggered across the shafts.
-  for(let i=0;i<25;i++) feather(P,i+.51,.446+.123*Math.sin(i*.169),.048);
-
-  // Maintain a bed of stone as the vanes turn the corner onto the
-  // breast. The first scales start on the return and the last are cut
-  // directly into the shoulder ends of the secondaries.
-  P.push(ell([-1.249,3.078,.812],[.848,1.04,.337],.109),
-    ell([-1.187,3.78,.728],[.782,.512,.267],.144));
-  const side=skin(P.filter(p=>p.t!=='cap'||p.ra>.05));
-  for(let j=0;j<15;j++){
-    const y=2.155+j*.134;
-    // Arc length along the round corner, then along the flat flank.
-    function pt(t){
-      const a=Math.min(t,Math.PI/2);
-      const h=y+.063*Math.sin(2*a)-Math.max(0,t-1.42)*(.195+.091*Math.sin(j*.24));
-      if(t<1.57) return side(-.773,h,0,Math.cos(a),Math.sin(a));
-      return side(-.773-(t-Math.PI/2),h,0);
-    }
-    for(let k=0;k<17;k++){
-      const t=.516+.149*k-.069*(j%2);
-      const [x,h,z]=pt(t);
-      if(h<2.076||h>4.094||h>3.55&&t<1.13||x< -1.87-.325*Math.sin(j*.174)) continue;
-      // Round tips, broad roots buried in the preceding course.
-      const point=(dt,dy,d)=>{
-        const [x,y,z]=pt(t+dt),b=Math.min(t+dt,Math.PI/2);
-        return [x-d*Math.cos(b),y+dy,z-d*Math.sin(b)];
-      };
-      P.push(cap(point(-.117,.047,.063),point(.074,-.015,.033),.084,.072,.007));
-    }
+function wing(P,surface){
+  // around the shoulder's turn from the breast's panel (a .36 rad off the front), then along the flight's cubic
+  const p=new Array(NT*NF*3);
+  for(let i=0;i<NF;i++){
+    const xy=path(i), pts=[], y0=xy(0)[1];
+    for(let j=0;j<=8;j++){ const a=.36+(Math.PI/2-.36)*j/8; pts.push(surface(-.77,y0+.05*(1-j/8),0,Math.cos(a),Math.sin(a))); }
+    for(let j=1;j<=26;j++){ const [x,y]=xy(j/26); pts.push(surface(x,y,.45,0,1)); }
+    const D=[0]; for(let j=1;j<pts.length;j++) D.push(D[j-1]+Math.hypot(...pts[j].map((v,c)=>v-pts[j-1][c])));
+    for(let j=0,k=0;j<NT;j++){ const d=D.at(-1)*j/(NT-1); while(k<D.length-2&&d>D[k+1]) k++; const f=(d-D[k])/(D[k+1]-D[k]);
+      for(let c=0;c<3;c++) p[(i*NT+j)*3+c]=pts[k][c]+(pts[k+1][c]-pts[k][c])*f; }
   }
+  P.push({t:'lat',kind:2,n:[NT,NF],p,k:0});
 }
 let MAN = null;
 export function manBullIntact(){
   if(MAN) return MAN;
   const P=animal(true);
-  P.push(box([-.8,3.8,0],[.8,.7,.74],.3,.2),
-    ell([-1.03,3.4,.437],[.787,.78,.538],.237));
-  const surface=skin(P), n0=P.length;
-  hair(P,surface,true);
-  wing(P);
-  for(let i=n0;i<P.length;i++) P[i]={...P[i],q:1};   // fine carving: the sculpting worker keeps the weathering off it
-  // the wing's box, meshed again at 3.6 cm in the near mesh (its edges on the 5 cm grid's seams at x -0.85, y 2.75:
-  // 100 and 20 cells from its corner)
-  P.push({t:'fine',c:[-2.65,3.89,.75],h:[1.8,1.86,.5],cell:.036});
-  P.push(...manBullHeadPrims().map(p=>({...p,reg:0})));
+  P.push(ell([-1.0,3.35,.42],[.8,.8,.52],.2));
+  P.push(blade(0,16,.25,1.0,.05), blade(13,28,.25,.72,.07), {...ell([-2.2,3.62,.42],[1.5,.5,.45],.2)});
+  const surface=skin(P);
+  hair(P,surface,true); wing(P,surface);
+  P.push(...manBullHeadPrims());
   return MAN=P;
 }
-// Today: the faces broken away, the beard's front, the crown's rim, the wing's worn top, the flank and the forelegs.
+// Today: the faces broken away, the crown's rim chipped, pieces out of the wing, the flank below it broken through.
 export function manBullLosses(which=0){
   const P=[], s=which?-1:1;
-  P.push(loss(box([.865,4.451,.026*s],[.422,.352,.556],.116,.026,0,tilt(-.097*s)),.091,5),
-    loss(ell([.718,4.068,-.06*s],[.217,.18,.24],.023),.047),
-    loss(ell([.558,5.933,-s*.29],[.286,.176,.205],.028)),
-    loss(ell([-3.454,5.709,.724],[.727,.428,.42],.035),.118,4),
-    loss(ell([-2.947,3.639,1.109],[.411,.174,.293],.029),.086),
-    loss(ell([-4.239,3.535,1.01],[.28,.197,.284],.029)));
+  P.push(loss(box([.93,4.88,.026*s],[.4,.34,.5],.1,.026,0,tilt(-.1*s)),.1,4.5),
+    loss(ell([.72,4.36,-.06*s],[.15,.13,.22],.023),.04),
+    loss(ell([.55,6.38,-s*.3],[.26,.17,.22],.028),.05,5),
+    loss(ell([-1.75,3.45,1.08],[.3,.17,.2],.03),.09,5), loss(ell([-3.05,4.55,.86],[.1,.34,.17],.02),.05,6),
+    loss(ell([-4.3,3.72,.92],[.3,.14,.26],.03),.05,5));
+  if(which) P.push(loss(ell([-.75,3.95,.88],[.24,.3,.2],.03),.09,4), loss(box([-3.4,6.1,.7],[.6,.25,.4],.05,.02),.1,4));
+  else P.push(loss(box([.1,2.02,-.62],[.3,.24,.4],.05,.03),.1,4));
   breaks(P,true,which);
   return P;
 }

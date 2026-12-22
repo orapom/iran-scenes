@@ -5,6 +5,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: fix pass 1, the gate's colossi and the complete Apadana
+- **Changed:** the colossi rebuilt on measured sections (long slim legs with square knees, the body at its true length,
+  the upright broken faces, new complete heads, the wing's fan), locks and feathers drawn in the shader and crisp to ~70 m,
+  the gate's stone repainted to the photos' warm grey-buff. Complete Apadana: capitals sculpted like the colossi (double
+  bulls; horned lions in the east portico), windows and niches, grey-green plaster, the hall lit through its openings
+  with the columns' shade. Measures: PLAN.md, "Fix pass 1".
+- **Reviewed by:** Codex (gpt-6.3-astra) before the pass, on the versions 18955de and 2f0a109; the orchestrator after it,
+  against the photos.
+- **Left:** the ruined flanks of the bulls are plainer than the photos and the great wing's fan is still small; the complete
+  gate and Apadana are too dark at night, and the Apadana costs 2-3 times its day frame there; the towers' stairs; the stair's
+  centre still shows guards; frame times to measure on an idle machine.
+
 ## 2026-12-22: the site map
 - **Added:** `sitemap.js`: the whole site north up, on four floors (plain, terrace, palace platforms, mountain tombs), every
   building at its outline, built parts clickable. Sources and the fit to the earth: NOTES.md, "Site map".
@@ -47,7 +59,7 @@ build logs.
 - **Reviewed by:** none
 - **Left:** most reference photos have no recorded page URL (see SOURCES.md).
 
-## 2026-12-22: the colossi's bodies, wings and jamb bond (work in progress, not committed yet)
+## 2026-12-22: the colossi's bodies, wings and jamb bond (`18955de`, the build record)
 - **Changed:** brief `briefs/2026-12-21-task-complete-bulls2.md`, from a separate body study
   (`briefs/2026-12-21-astra-bulls2-task.md`, `-last.md`). Started 00:30: baseline complete 8.7 / 8.6 ms, today
   7.5 / 7.2 ms (desktop 1280 × 800 at device pixel ratio 2). By 00:47 the study was ported: new

@@ -47,6 +47,45 @@ export const GATE_LAMP_GLSL = `
   // orange): the site's lamp colour taken 25% toward a 3000 K white (more would part it from the wall seen from the plaza, lv-night-10250), at the same luminance
   vec3 gateLampCol() { vec3 c = mix(lampCol, vec3(1.0, 0.72, 0.45), 0.25); return c * dot(lampCol, vec3(0.2126, 0.7152, 0.0722)) / dot(c, vec3(0.2126, 0.7152, 0.0722)); }`;
 
+// the carving on the lattices (needs h2()); shared with the Apadana's capitals (apadana-stone.js)
+export const LAT_GLSL = `
+  // ---- fix pass 1: the colossi's locks and feathers on the lattice the mesh carries (gate-sculpt.js, aLat = place on
+  // the lattice, steps inside its edge, kind); heights 0..1
+  // a lock: a round boss with the hair wound in a spiral to its eye
+  float lockH(vec2 q) {
+    vec2 id = floor(q + 0.5), f = q - id; float rn = h2(id + 7.3); f += (vec2(h2(id + 1.7), h2(id + 4.9)) - 0.5) * 0.07;
+    float r = length(f) * 2.12, a = atan(f.y, f.x), dome = sqrt(max(0.0, 1.0 - r * r));
+    float sp = abs(fract(a / 6.2832 - r * 1.25 + 0.15 * rn) - 0.5);
+    return dome * (1.0 - 0.34 * smoothstep(0.17, 0.05, sp) * smoothstep(0.1, 0.3, r) * (1.0 - smoothstep(0.8, 1.0, r)));
+  }
+  // the wing: q.x along the feathers (0 at the shoulder .. 1 at the longest tips), q.y the feather's number; short
+  // coverts in many rows over the shoulder, longer ones over them out to the flight feathers; each row's rounded tips
+  // lie on the next; returns height, and in 'dip' the shade under the row above
+  float wingH(vec2 q, out float dip) {
+    float T[11]; T[0] = 0.05; T[1] = 0.10; T[2] = 0.155; T[3] = 0.21; T[4] = 0.27; T[5] = 0.335; T[6] = 0.41; T[7] = 0.50; T[8] = 0.61; T[9] = 0.74; T[10] = 1.02;
+    float prev = 0.0; dip = 0.0;
+    for (int k = 0; k < 11; k++) {
+      float y = q.y + (mod(float(k), 2.0) < 0.5 ? 0.0 : 0.5), id = floor(y + 0.5), f = y - id;
+      float tip = T[k] + 0.012 * (h2(vec2(id, float(k))) - 0.5) - mix(0.022, 0.05, T[k]) * 4.0 * f * f;
+      if (q.x < tip) {
+        float af = abs(f), h = 0.45 + 0.3 * smoothstep(prev, T[k], q.x);
+        h *= 1.0 - 0.75 * smoothstep(0.4, 0.5, af);                                                   // the vane's edge
+        h += 0.3 * (1.0 - smoothstep(0.03, 0.075, af)) - 0.18 * (1.0 - smoothstep(0.0, 0.035, abs(af - 0.11)));   // the shaft between two cut lines
+        return h * smoothstep(0.0, 0.006, tip - q.x);
+      }
+      dip = max(dip, 1.0 - smoothstep(0.0, 0.016, q.x - tip)); prev = T[k];
+    }
+    return 0.25;
+  }
+  // the collar: a flower every 15 cm between two fillets (three lattice rows 7.5 cm apart)
+  float rosH(vec2 q) {
+    float v = (q.y - 1.0) * 0.075, u = (q.x - floor(q.x + 0.5)) * 0.15, r = length(vec2(u, v)), a = atan(v, u);
+    float pet = 0.052 + 0.007 * cos(a * 12.0), f = (1.0 - smoothstep(pet - 0.006, pet, r)) * (0.55 + 0.45 * abs(cos(a * 6.0))) * smoothstep(0.012, 0.018, abs(r - 0.004) + 0.004);
+    f = max(f, 1.0 - smoothstep(0.011, 0.015, r));
+    return max(f, 0.9 * (1.0 - smoothstep(0.008, 0.013, abs(abs(v) - 0.082))));
+  }
+  float latH(vec2 q, float kind, out float dip) { dip = 0.0; return kind < 1.5 ? lockH(q) : kind < 2.5 ? wingH(vec2(q.x / 23.0, q.y), dip) : kind < 3.5 ? 0.5 + 0.5 * cos(q.y * 6.2832) : rosH(q); }
+`;
 const COMMON = `
   uniform sampler2D nTex; uniform float gSeed; uniform float courseY[12];
   varying vec3 vWp; varying vec3 vOp; varying vec3 vOn; varying vec3 vM0; varying vec3 vM1; varying vec3 vM2;
@@ -57,7 +96,7 @@ const COMMON = `
     varying float vK;
   #endif
   #ifdef HAS_REG
-    varying float vReg; varying float vOcc;
+    varying float vReg; varying float vOcc; varying vec4 vLat;
   #endif
   float h1(float p) { p = fract(p * 0.1031); p *= p + 33.33; p *= p + p; return fract(p); }
   float h2(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -93,6 +132,7 @@ const COMMON = `
     float barbs = 0.06 * sin((r * 38.0 + f * 9.0));                     // the barbs along each feather
     return clamp(body * (0.55 + 0.45 * tipEdge) + shaft + barbs, 0.0, 1.0);
   }
+  ${LAT_GLSL}
   float beardLocks(vec2 p) { return curls(p, 0.085); }
   float crown(vec2 p, vec3 o) {   // vertical ribs round the crown, bands at its foot and rim
     float a = atan(o.z, o.x - 0.1), rib = abs(fract(a * 24.0 / 6.2832) - 0.5) * 2.0;
@@ -129,6 +169,7 @@ export function gateMaterial(mode, opts = {}) {
       #endif
       #ifdef HAS_REG
         attribute float aReg; varying float vReg;
+        attribute vec4 aLat; varying vec4 vLat;
         attribute float aOcc; varying float vOcc;   // the colossi's occlusion (gate-sculpt.js); 0 where a mesh has none
       #endif`)
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -145,7 +186,7 @@ export function gateMaterial(mode, opts = {}) {
         vK = aK;
       #endif
       #ifdef HAS_REG
-        vReg = aReg; vOcc = aOcc;
+        vReg = aReg; vOcc = aOcc; vLat = aLat;
       #endif`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + GATE_LAMP_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -170,44 +211,60 @@ export function gateMaterial(mode, opts = {}) {
         wearK = smoothstep(0.03, 0.1, vK);
         brk = max(brk, smoothstep(0.08, 0.22, vK + (NZ(vWp.xy * 1.3 + vWp.zz * 0.7).r - 0.5) * 0.08));
       #endif
-      // grey limestone, honey where the crust has flaked off in sheets, a rust-orange stain in broad washes and
-      // streaks down the faces, dark grey crust where the rain does not wash it
-      float tone = 0.92 + 0.12 * (bid - 0.5) + (n2.r - 0.5) * 0.18 + (n3.g - 0.5) * 0.1;
-      vec3 c = vec3(0.60, 0.585, 0.56) * tone;
-      float flake = smoothstep(0.42, 0.58, n1.r * 0.6 + n2.g * 0.4 + (bid - 0.5) * 0.15);
-      c = mix(c, vec3(0.78, 0.6, 0.42) * (0.92 + 0.16 * n3.b), flake * 0.6);
-      float rust = smoothstep(0.5, 0.8, n4.r * 0.6 + n1.b * 0.5) * (0.6 + 0.4 * n2.a);
-      c = mix(c, vec3(0.78, 0.5, 0.27), rust * 0.55);
-      float crust = smoothstep(0.55, 0.85, n1.a * 0.6 + n3.r * 0.4) * (1.0 - flake * 0.6);
-      c = mix(c, vec3(0.36, 0.35, 0.34), crust * 0.5);
-      float hi = smoothstep(2.0, 9.0, vWp.y);
-      #ifdef FRESH
-        // as built (the complete state): the grey limestone fresh from the chisel, no crust, flaking, stains or runs
-        c = vec3(0.56, 0.55, 0.53) * tone;
-      #endif
-      #if (defined(MODE_BLOCK) || defined(MODE_CARVE)) && !defined(FRESH)
-        // whole sheets of the grey skin gone from some blocks, honey-orange beneath (the photos: the upper jambs
-        // and their arrises mostly honey, the lower faces and the sheltered parts grey)
-        float sheet = smoothstep(0.5, 0.62, bid * 0.55 + n2.g * 0.45 + hi * 0.12) * (0.55 + 0.45 * n1.g);
-        c = mix(c, vec3(0.76, 0.6, 0.43) * (0.92 + 0.16 * n3.b), sheet * 0.45);
-        // the breaks: fresh-looking honey and orange, rougher, a little darker in their hollows
-        c = mix(c, vec3(0.76, 0.6, 0.43) * (0.9 + 0.16 * n3.b), wearK * 0.45);   // worn arrises: the skin gone
-        c = mix(c, vec3(0.80, 0.56, 0.33) * (0.82 + 0.3 * n3.r) * (0.9 + 0.15 * n2.b), brk * 0.85);
-        // dark streaks of run-off from the broken tops down the faces, long and narrow, fading downward
+      // fix pass 1, from the photographs taken in plain sun (fk-06, fk-08, fk-14, cm-g02, cm-g05): a warm buff limestone
+      // under a thin grey skin; the skin has flaked off in flat sheets with crisp, pale, chipped edges that run across
+      // the faces like veins, mostly level; honey and rust stains in washes and runs below the beds; the lower parts greyer
+      float bk = bid - 0.5, tone = 0.95 + 0.05 * bk + (n2.r - 0.5) * 0.14 + (n3.g - 0.5) * 0.1;
+      vec3 c = vec3(0.585, 0.512, 0.415) * tone;
+      float hi = smoothstep(2.0, 9.0, vWp.y), flake = 0.0, vein = 0.0;
+      #ifndef FRESH
+      { vec4 s1 = NZ(gp * vec2(0.13, 0.3) + 0.17), s2 = NZ(gp * vec2(0.43, 0.9) + 0.63);
+        float sk = s1.r * 0.62 + s2.g * 0.38 + bk * 0.05 - 0.02 * hi, ew = 0.006 + 0.25 * fw;
+        float skin = smoothstep(0.49 - ew, 0.49 + ew, sk);                                     // the grey skin still on
+        flake = 1.0 - skin;
+        c = mix(c, vec3(0.455, 0.425, 0.38) * (0.92 + 0.16 * n3.b) * tone, skin * 0.8);
+        c = mix(c, vec3(0.34, 0.328, 0.31), smoothstep(0.6, 0.75, s1.b * 0.6 + n2.a * 0.4) * skin * 0.45);   // darker crust in patches
+        // the chipped edge of the skin, and finer cracks healed pale: thin lines, broken here and there
+        float ln = 1.0 - smoothstep(0.004, 0.022 + 0.3 * fw, abs(sk - 0.49)), ln2 = 1.0 - smoothstep(0.004, 0.013 + 0.3 * fw, abs(s1.a * 0.7 + s2.b * 0.3 - 0.5));
+        vein = max(ln * smoothstep(0.36, 0.5, n2.b), ln2 * smoothstep(0.5, 0.62, n1.a) * 0.8);
+        c = mix(c, vec3(0.74, 0.68, 0.585), vein * 0.7);
+        // honey and rust: broad washes on the flaked parts, runs down from the beds
+        float wash = smoothstep(0.48, 0.72, n4.r * 0.55 + n1.b * 0.45) * (0.35 + 0.65 * flake);
+        #ifdef MODE_BLOCK
+          // the jambs' ends and outer faces: whole blocks gone honey-orange (cm-allnations, fk-06), the passages grey
+          wash = max(wash, smoothstep(0.42, 0.62, bid * 0.6 + n1.g * 0.4) * (0.3 + 0.7 * flake) * step(0.5, abs(On.x)));
+        #endif
+        c = mix(c, vec3(0.68, 0.455, 0.25) * (0.92 + 0.16 * n3.b), wash * 0.6);
+      }
+      #if defined(MODE_BLOCK) || defined(MODE_CARVE)
+        // the jambs' broken outer parts honey-orange all over (fk-06, cm-g04); the breaks fresh and rough
+        c = mix(c, vec3(0.63, 0.455, 0.275) * (0.9 + 0.2 * n3.b), wearK * 0.45);
+        c = mix(c, vec3(0.62, 0.45, 0.28) * (0.8 + 0.34 * n3.r) * (0.9 + 0.15 * n2.b), brk * 0.7);
+        // dark streaks of run-off from the broken tops, long and narrow, fading downward
         { float sx = NZ(vec2(gp.x * 0.9, 0.37)).r, sl = NZ(vec2(gp.x * 0.23 + 0.5, 0.71)).g;
-          float run = smoothstep(0.58, 0.8, sx) * smoothstep(9.5 - sl * 7.0, 11.0, vWp.y + n2.r * 1.5);
-          c *= 1.0 - 0.32 * run * (1.0 - abs(On.y)) * (1.0 - brk * 0.5); }
+          float run = smoothstep(0.62, 0.8, sx) * smoothstep(9.5 - sl * 7.0, 11.0, vWp.y + n2.r * 1.5);
+          c *= 1.0 - 0.2 * run * (1.0 - abs(On.y)) * (1.0 - brk * 0.5); }
+      #endif
+      #else
+        // as built (the complete state): the same limestone fresh and polished: a warm grey, with the stone's own faint
+        // clouds, darker shell bands along the bed and a few hair veins; no crust, stains or runs
+        c = vec3(0.475, 0.438, 0.385) * (0.96 + 0.08 * bid) * (0.95 + 0.1 * n2.r);
+        c = mix(c, vec3(0.39, 0.372, 0.345), smoothstep(0.5, 0.75, NZ(gp * vec2(0.05, 0.33) + 0.4).g) * 0.35);
+        c = mix(c, vec3(0.6, 0.56, 0.5), (1.0 - smoothstep(0.002, 0.008 + 0.3 * fw, abs(n1.b * 0.6 + n3.g * 0.4 - 0.5))) * 0.22);
       #endif
       // streaks: run-off down the faces
       float streak = smoothstep(0.62, 0.9, NZ(vec2(gp.x * 0.35, vWp.y * 0.018) + 0.2).b);
       #ifndef FRESH
-      c *= 1.0 - 0.18 * streak * (1.0 - abs(On.y));
+      c *= 1.0 - 0.14 * streak * (1.0 - abs(On.y));
       #endif
       float rough = 0.88;
       vec3 bumpN = vec3(0.0);   // perturbation of the normal in the object frame
       // pits and fine grain close up
       vec2 pc = floor(gp * 11.0); float pd = length(fract(gp * 11.0) - 0.5 - (vec2(h2(pc + 1.3), h2(pc + 2.7)) - 0.5) * 0.5);
       float pit = step(0.86, h2(pc + gSeed)) * smoothstep(0.16, 0.03, pd) * nearK;
+      #ifdef FRESH
+      pit = 0.0;
+      #endif
       c *= 1.0 - 0.35 * pit;
       c *= 0.95 + 0.1 * n5.r * nearK;
       float jd = 9.0;   // distance to the nearest joint (m)
@@ -219,14 +276,14 @@ export function gateMaterial(mode, opts = {}) {
           c = mix(c, c * vec3(1.06, 1.02, 0.96), e * 0.35);
           float lineK = (1.0 - smoothstep(0.004, 0.004 + fw * 1.2, jd));
           // the beds (horizontal joints) read; the upright joints are tight and faint (photos from the NW and SW)
-          float jw = 0.5 + 0.5 * step(ev, eu);
-          c *= 1.0 - (0.4 * lineK + 0.09 * (1.0 - smoothstep(0.0, 0.03 + fw, jd))) * jw;
+          float jw = 0.12 + 0.88 * step(ev, eu);
+          c *= 1.0 - (0.42 * lineK + 0.05 * (1.0 - smoothstep(0.0, 0.03 + fw, jd))) * jw;
           // the arris rounded: tilt the normal toward the nearer edge
           vec2 dir = eu < ev ? vec2(vF.x < vF.z - vF.x ? -1.0 : 1.0, 0.0) : vec2(0.0, vF.y < vF.w - vF.y ? -1.0 : 1.0);
-          float s = (1.0 - smoothstep(0.0, chip * 1.8 + 0.01, jd)); bumpN.xy += dir * s * 0.6 * (1.0 - 0.7 * wearK);
+          float s = (1.0 - smoothstep(0.0, chip * 1.8 + 0.01, jd)); bumpN.xy += dir * s * 0.6 * (1.0 - 0.7 * wearK) * (0.15 + 0.85 * jw) * smoothstep(0.35, 0.75, n2.g * 0.5 + n3.r * 0.5);
           // the joints eroded: a wider dark band along the block's edges, wider up high where the weather is worse
           float er = 0.025 + 0.06 * smoothstep(0.45, 0.8, n2.b * 0.6 + n5.a * 0.4) * (0.5 + hi);
-          c *= 1.0 - 0.25 * (1.0 - smoothstep(0.0, er + fw, jd)) * (1.0 - brk);
+          c = mix(c, vec3(0.66, 0.59, 0.49), 0.3 * (1.0 - smoothstep(0.004, er + fw, jd)) * jw * smoothstep(0.45, 0.65, n3.a * 0.5 + n2.a * 0.5) * (1.0 - brk));   // the bed's edges chipped pale in places
           // a break's surface: conchoidal, rough
           if (brk > 0.5) { vec4 b1 = NZ(gp * 1.9 + 0.43), b2 = NZ(gp * 6.3 + 0.19);
             bumpN.xy += (b1.rg - 0.5) * 1.6 + (b2.ba - 0.5) * 0.9 * nearK;
@@ -245,7 +302,7 @@ export function gateMaterial(mode, opts = {}) {
           #ifdef FRESH
           c *= 1.0 - 0.3 * (1.0 - smoothstep(0.0015, 0.0015 + fw * 1.2, dy)); }   // as built: a tight hairline joint
           #else
-          c *= 1.0 - 0.5 * (1.0 - smoothstep(0.003, 0.003 + fw * 1.2, dy)) - 0.1 * (1.0 - smoothstep(0.0, chip + fw, dy)); }
+          c = mix(c, vec3(0.66, 0.595, 0.5), 0.35 * (1.0 - smoothstep(0.002, chip * 1.6 + fw, dy)) * smoothstep(0.45, 0.6, n2.a * 0.5 + n3.a * 0.5)); c *= 1.0 - 0.42 * (1.0 - smoothstep(0.002, 0.002 + fw * 1.1, dy)); }   // the bed's edges chipped pale
           #endif
       #endif
       // cracks: thin dark lines where two noise fields meet, mostly upright
@@ -274,8 +331,30 @@ export function gateMaterial(mode, opts = {}) {
             c *= mix(0.62, 1.04, hC) * vis + (1.0 - vis) * 0.92;      // deep between the curls, light on their tops
             rough = 0.9;
           }
-          if (reg > 6.5 && reg < 8.5) { c *= 0.86; rough = 0.7; }     // eyes and hooves: smoothed, darker
-          if (reg > 8.5) { c = mix(c, vec3(0.66, 0.58, 0.48) * (0.85 + 0.25 * n3.r), 0.35); }   // an old break, weathered warm
+          if (reg > 6.5 && reg < 8.5) { c *= 0.9; rough = 0.7; }     // eyes and hooves: smoothed, darker
+          if (reg > 8.5) { c = mix(c, vec3(0.6, 0.5, 0.375) * (0.8 + 0.36 * n3.r), 0.6); rough = 0.95; }   // an old break, weathered warm
+        }
+        // the locks and feathers on the lattice: the height from the pixel's own place, its slope by the pixel's own
+        // derivatives (Mikkelsen's bump), its hollows darker; fading to their average tone where a lock is under 2-3 pixels
+        if (vLat.z > 0.0 && vLat.w > 0.5) {
+          float kind = floor(vLat.w + 0.5), cell = kind < 1.5 ? 0.07 : 0.11, dep = kind < 1.5 ? 0.024 : 0.013, d0, d1;
+          float vis = 1.0 - smoothstep(cell * 0.22, cell * 0.6, fw), edge = smoothstep(0.0, 0.08, vLat.z);
+          vec2 q = vLat.xy, qx = dFdx(q), qy = dFdy(q);
+          float H = latH(q, kind, d0);
+          #ifndef FRESH
+            float wr = smoothstep(0.52, 0.7, n2.g * 0.5 + n3.b * 0.5) * 0.7; H = mix(H, 0.45, wr); d0 *= 1.0 - wr;   // worn off in patches
+          #endif
+          if (vis > 0.01) {
+            float Hx = latH(q + qx, kind, d1), Hy = latH(q + qy, kind, d1);
+            #ifndef FRESH
+              Hx = mix(Hx, 0.45, wr); Hy = mix(Hy, 0.45, wr);
+            #endif
+            vec3 sx = dFdx(vOp), sy = dFdy(vOp), r1 = cross(sy, On), r2 = cross(On, sx); float det = dot(sx, r1);
+            vec3 gr = sign(det) * ((Hx - H) * r1 + (Hy - H) * r2) * dep / max(abs(det), 1e-9);
+            bumpN -= gr * min(1.0, 2.2 / max(length(gr), 1e-4)) * vis * edge;
+          }
+          float sh = kind < 1.5 ? mix(0.42, 1.08, smoothstep(0.0, 0.75, H)) : (0.62 + 0.46 * smoothstep(0.05, 0.7, H)) * (1.0 - 0.42 * d0);
+          c *= mix(1.0, mix(kind < 1.5 ? 0.82 : 0.92, sh, vis), edge); rough = max(rough, 0.8);
         }
         // the figures' lower parts: soil-splash and grime; the legs and the shade under the belly grey, the upper
         // parts honey where the crust has gone (the photos: grey-blue legs, honey chest and back)
@@ -284,16 +363,16 @@ export function gateMaterial(mode, opts = {}) {
         #endif
         { float lowG = 1.0 - smoothstep(1.2, 2.6, vOp.y);
           #ifndef FRESH
-          c = mix(c, vec3(0.56, 0.55, 0.53) * (0.92 + 0.16 * n2.r), lowG * 0.35 * (1.0 - flake * 0.5));
+          c = mix(c, vec3(0.42, 0.395, 0.36) * (0.92 + 0.16 * n2.r), lowG * 0.4 * (1.0 - flake * 0.4));
           #endif
           // the rough, pitted skin: big mottling and a pocked normal close up
           float mott = smoothstep(0.35, 0.75, n2.a * 0.6 + n3.r * 0.4);
           #ifdef FRESH
           // as built: the figures dressed smooth and polished (the surviving faces in shelter still show the sheen),
           // an even grey with only a faint cloud in the stone, no pocks
-          c *= 0.97 + 0.06 * mott; rough = 0.55;
+          c *= 0.97 + 0.06 * mott; rough = 0.5;
           #else
-          c *= 0.9 + 0.18 * mott;
+          c *= 0.95 + 0.09 * mott;
           #endif
           float nk = 1.0 - smoothstep(0.006, 0.04, fw);
           #ifdef FRESH
@@ -303,7 +382,7 @@ export function gateMaterial(mode, opts = {}) {
           #endif
             vec4 q1 = NZ(gp * 2.3 + vOp.zz * 0.7 + 0.21), q2 = NZ(gp * 7.1 + 0.47);   // a pocked skin: not from afar
             float fk = 1.0 - smoothstep(0.02, 0.03, fw);
-            bumpN += ((q1.rgb - 0.5) * 0.55 + (q2.gba - 0.5) * 0.35 * nk) * (0.4 + 0.6 * nk) * fk;
+            bumpN += ((q1.rgb - 0.5) * 0.55 + (q2.gba - 0.5) * 0.35 * nk) * (0.4 + 0.6 * nk) * fk * (vReg > 8.5 ? 1.7 : 0.38);   // the hide smooth, the breaks rough
             c *= 1.0 - 0.07 * smoothstep(0.62, 0.8, q2.r) * nk; } }
       #endif
       #ifdef MODE_INSCR
@@ -354,6 +433,21 @@ export function gateMaterial(mode, opts = {}) {
         // sky and of the sun's bounce (the occlusion baked per vertex in the sculpting worker)
         { float ko = 1.0 - clamp(vOcc, 0.0, 1.0); reflectedLight.indirectDiffuse *= ko; reflectedLight.indirectSpecular *= ko; reflectedLight.directDiffuse *= mix(0.6, 1.0, ko); }
         #endif
+        // by day the pale ground, the facing walls and the whole sky light the faces turned from the sun (the photographs'
+        // shaded sides read about 40% as bright as the lit ones, warm below and cool above); the hemisphere light alone
+        // left them near black
+        { vec3 Nf = normalize((vec4(normal, 0.0) * viewMatrix).xyz); float df = 1.0 - clamp(lampK / 0.95, 0.0, 1.0);
+          float of = 1.0;
+          #ifdef HAS_REG
+            of = 1.0 - 0.85 * clamp(vOcc, 0.0, 1.0);
+          #endif
+          if (gRoofK > 0.5) of *= roofOcc(vWp);
+          reflectedLight.indirectDiffuse += material.diffuseColor * mix(vec3(1.0, 0.9, 0.76), vec3(0.8, 0.88, 1.0), 0.5 + 0.5 * Nf.y) * (0.15 + 0.03 * abs(Nf.x)) * df * of;
+          #ifdef FRESH
+            // by night the moonlit sky and the pale plaster beside it, as the walls take it (complete-light.js)
+            reflectedLight.indirectDiffuse += material.diffuseColor * vec3(0.56, 0.62, 0.8) * 0.17 * (1.0 - df) * of;
+          #endif
+        }
         if (lampK > 0.001) { vec3 Nw = normalize((vec4(normal, 0.0) * viewMatrix).xyz); reflectedLight.directDiffuse += material.diffuseColor * gateLampCol() * gateLamps(vWp, Nw) * lampK; }`);
   };
   m.defines = { ['MODE_' + mode.toUpperCase()]: 1 };
