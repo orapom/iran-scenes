@@ -119,3 +119,13 @@ PART A DONE
 Changed files beside the scene's own: none shared. One walk on the loaded machine showed a 4 s pause at page start; part A saw the same under load; not settled.
 Servers stopped; nothing committed or published. Codex findings done and left: both CHANGELOGs.
 PART B DONE
+- 16:54 orchestrator: part A live as c9b1e96, part B as 790b32a (the sun's true direction kept: the 36 degree turn was taken out). Next, when the owner says so: arcade relief, real hotel fronts and ridge, the mosque's south front relief, nearest lamp, varied visitors, phone framing of Al-Baqi, start-up on a quiet machine and dynamic import of the far half, full return walk again; then the state about 1910 with the Ottoman mosque and town
+
+# Step 4, part C
+- 16:56 brief read; live baseline = this tree (the noon light at its true direction, left so)
+- 17:01 arcade relief, phone framing and the whole walk done: (200, 40) -> gate -> Imams' graves (281, 26) -> gate -> (200, 39) with real keys, every stop reached
+- 17:01 final frames in .work/medina/shots/ (both views day, Al-Baqi night, Al-Baqi day and night on a phone, gate-in, gate-back, wall-near); console clean
+- 17:01 GPU least ms, in turn with live in one run: Al-Baqi day 4.92 (live 4.94), night 4.84 (4.93); mosque day 5.74 (5.76). The mosque's night was not measured again.
+Changed: baqi/wall-today.js, medina/baqi.js, medina/views.js, records of baqi. Servers stopped; nothing committed or published.
+PART C DONE
+- 17:02 orchestrator: part C checked and published. Next, when the owner says so: start-up on a quiet machine and dynamic import of the far half; real hotel fronts and ridge; the mosque's south front relief, nearest lamp, varied visitors; stone joints on Al-Baqi's wall; then the state about 1910 with the Ottoman mosque and town

@@ -23,6 +23,8 @@ view of `today-wikishia-cemetery`, with grave rows in front and the Green Dome a
 in PLAN.md 4, near the Imams' enclosure, is `?cam=path`: it read worse today, with the 104 m minaret cut and the enclosure
 small, but the old tombs would be 300 m away from the present one. Which camera serves both states is still open.
 
+On a phone the view stands 1.9 m further forward and is turned 4 degrees left and up, so that the visitors' path is in the picture.
+
 ## How it is built
 All in code, in `src/scenes/baqi/`: `plan.js` (coordinates, levels, cameras), `terrain.js`, `soil.js` (materials), `paths.js`,
 `wall-today.js`, `graves-today.js` (three levels of detail by 45 m chunks), `imams-enclosure.js` (also the other kerbed graves),
@@ -68,7 +70,7 @@ One walks from the court through the west gate to the Imams' graves and back; fl
 
 ## Known gaps
 - Today: the hotels are plain blocks, the ground levels and the gate's width (8.6 m) are estimates, Malik and Nafi's grave is not
-  built, the yard south-west of the wall is bare paving. The arcade's relief is shallow. Elsewhere than on
+  built, the yard south-west of the wall is bare paving. The arcade shows no stone joints. Elsewhere than on
   the way to the Imams' graves, visitors come close when you walk.
 - No measured plan or published dimension of the old tombs was found; the size of Uthman's tomb is open (11 to 18 m).
 - No photo of the inside of any tomb. Ground levels are estimates.
@@ -76,8 +78,8 @@ One walks from the court through the west gate to the Imams' graves and back; fl
 - Only one night photo. The graves of the Prophet's aunts and Umm al-Banin are not located.
 
 ## Frame time
-GPU's own least time at 2560x1600, in turn with the version before: day 5.0 ms (the one before 4.8-6.0, a noisy run), night 5.0 ms
-(before 4.9). 1.28 M triangles, 151 draw calls. Headless page start 1.6-3.0 s on a loaded machine, so start-up is not settled.
+GPU's own least time at 2560x1600, in turn with the version before: day 4.9 ms (before 4.9), night 4.8 ms (before 4.9). 1.27 M
+triangles, 153 draw calls. Headless page start 1.6-3.0 s on a loaded machine, so start-up is not settled.
 
 ## History of the place
 The cemetery's land was set aside for burials after the Prophet's arrival in Medina in 622; Ruqayyah, his daughter, was

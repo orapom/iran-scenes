@@ -3,7 +3,7 @@ import { Vector3, MathUtils } from 'three';
 import { CAM as C0, HEADING } from '../prophets-mosque/plan.js';
 import { CAMS } from '../baqi/plan.js';
 
-const view = (c) => { const h = MathUtils.degToRad(c.heading), p = MathUtils.degToRad(c.pitch), pos = new Vector3(...c.pos); return { pos, look: new Vector3(Math.sin(h) * Math.cos(p), Math.sin(p), -Math.cos(h) * Math.cos(p)).multiplyScalar(60).add(pos), fov: c.fov }; };
+const UP = new Vector3(0, 1, 0), view = (c) => { const h = MathUtils.degToRad(c.heading), p = MathUtils.degToRad(c.pitch), pos = new Vector3(...c.pos); return { pos, look: new Vector3(Math.sin(h) * Math.cos(p), Math.sin(p), -Math.cos(h) * Math.cos(p)).multiplyScalar(60).add(pos), fov: c.fov }; };
 
 export const VIEWS = {
   mosque: () => ({
@@ -18,6 +18,9 @@ export const VIEWS = {
   }),
   baqi: () => {
     const q = new URLSearchParams(location.search).get('cam'), c = CAMS[q in CAMS ? q : 'east'];
-    return { id: 'baqi', camera: view(c), sky: { heading: c.heading, lim: 3.5 }, flock: { yMin: 14, yMax: 40, zMin: -60, zMax: 60 } };
+    return { id: 'baqi', camera: view(c), sky: { heading: c.heading, lim: 3.5 }, flock: { yMin: 14, yMax: 40, zMin: -60, zMax: 60 },
+      phone(camera) {   // to the edge of the paving and a little left and up: the visitors' path in the picture, less paving before it
+        if (q && q !== 'east') return; camera.position.x -= 1.9; camera.position.z += 0.4; camera.rotateOnWorldAxis(UP, 0.07); camera.rotateX(0.075);
+      } };
   },
 };

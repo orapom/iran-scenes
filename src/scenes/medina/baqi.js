@@ -27,7 +27,7 @@ export function baqi(ctx, V) {
     },
     update(t, dt, camera, look) {
       if (todo.length && --wait <= 0) { const t0 = performance.now(); todo.shift()(); times.push(Math.round(performance.now() - t0)); wait = 2; shown = null; if (L && look && L.userData.applyColors) L.userData.applyColors(look[0], look[1]); }
-      changed = false; if (G) { G.userData.update(t, dt, camera); changed = G.userData.changed; } if (L) L.userData.update(t, dt, camera); return changed;
+      changed = W.userData.update(camera); if (G) { G.userData.update(t, dt, camera); changed = G.userData.changed || changed; } if (L) L.userData.update(t, dt, camera); return changed;
     },
     applyColors(col, night, lamp) { M.U.uLamp.value = lamp; W.userData.applyColors(col, night); if (L) L.userData.applyColors(col, night); },
   };

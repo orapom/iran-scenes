@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the arcade's relief, the phone's framing
+- **Changed:** the perimeter arcade after `today-commons-halimah`: one wide square grille to a bay (they were three narrow slits), set back between
+  deep piers with foot and cap, raised bands round grilles and arches, a stepped stone base, a double coping; the mouldings are drawn within 170 m
+  of the eye. On a phone the view stands 1.9 m further forward, turned 4 degrees left and up: the visitors' path is in the picture, the paving out of it.
+- **Reviewed by:** the worker's own look at frames beside the photos; Codex: not run again. This works in findings 5 and 8 of `reviews/2026-12-22-codex.md`.
+- **Left:** finding 7 (real hotel fronts and the ridge); the arcade's stone joints; README, known gaps.
+
 ## 2026-12-22: the Codex findings at Al-Baqi
 - **Changed:** night: the ground, paths and visitors read, with a warm light from the court fading eastward and a cool moonlit side; stones are
   angular dark basalt slabs, tilted and sunk in, in place of rounded ones; mounds lower and uneven; finer soil with fewer streaks;
