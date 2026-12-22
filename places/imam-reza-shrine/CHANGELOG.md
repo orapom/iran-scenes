@@ -4,6 +4,17 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 15
+- **Changed, from the reviews of pass 12:** the Imam Khomeini hall has its own great chandeliers, all of glass: a lit
+  basin of bead chains in three steps and three tiers of arms with candle dishes (`kit/crystal-chandelier.js`, cei2);
+  the tiled halls' vaults, ribs and panels carry real scrollwork on ochre and cobalt grounds instead of a grid of
+  rosettes, and so do the kites of their domes (`kit/mosaic.js`, cei4); the mirror vaults reflect a paler, greyer hall;
+  the Jomhouri fountain's flowers stand in fan-shaped stands of upright slats (jom0).
+- **Reviewed by:** the session, against the photos. Codex: unavailable (its usage limit is reached until 28 December);
+  the next pass tries again.
+- **Left:** the tiled vaults' facets are still painted, not folded; the Jomhouri rugs; relief on the zarih; the gold
+  vault's ribs.
+
 ## 2026-12-22: pass 14
 - **Changed, from the reviews of pass 12:** the iwans' spandrels carry arabesque scrolls, mirrored about the arch and
   different from iwan to iwan, instead of a grid of rosettes (`kit/scrolls.js`; photos emam-reza-2020, jom6, qud3); the

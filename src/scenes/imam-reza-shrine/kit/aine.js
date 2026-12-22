@@ -38,7 +38,7 @@ export function aine(S, kind) {
         float sz = 0.075 * exp2(max(0.0, ceil(log2(d / 13.0)))); vec2 g = vec2(p.x + p.y, p.x - p.y) * 0.7071 / sz, id = floor(g), f = fract(g) - 0.5, s = abs(f.x) > abs(f.y) ? vec2(sign(f.x), 0.0) : vec2(0.0, sign(f.y));
         vec3 rnd = h3(vec3(id, s.x + 3.0 * s.y + sz * 7.0)); vec2 lean = vec2(s.x + s.y, s.x - s.y) * 0.7071 * mix(0.5, 0.2, far) + (rnd.xy - 0.5) * mix(0.3, 0.36, far);
         vec3 n = normalize(N + T * lean.x + B * lean.y), r = reflect(-v, n);
-        vec3 c = mix(vec3(0.040, 0.021, 0.016), vec3(0.046, 0.052, 0.042), smoothstep(-0.5, 0.05, r.y)); c = mix(c, vec3(0.115, 0.12, 0.095), smoothstep(0.1, 0.95, r.y)); c *= 0.5 + 1.0 * rnd.z;
+        vec3 c = mix(vec3(0.050, 0.038, 0.030), vec3(0.046, 0.052, 0.042), smoothstep(-0.5, 0.05, r.y)); c = mix(c, vec3(0.135, 0.135, 0.115), smoothstep(0.1, 0.95, r.y)); c *= 0.5 + 1.0 * rnd.z;
         float lit = 0.0; for (int i = 0; i < ${NEAR.value.length}; i++) { vec3 L = uNear[i] - vWp; float q = dot(L, L); L *= inversesqrt(q); float e = max(dot(r, L), 0.0); lit += pow(e, 220.0) * 14.0 / (1.0 + 0.005 * q) + pow(e, 12.0) * 0.22 / (1.0 + 0.010 * q) + max(dot(N, L), 0.0) * 0.16 * rnd.z / (1.0 + 0.03 * q); }
         c += vec3(1.0, 0.94, 0.78) * lit;
         float e = max(abs(f.x), abs(f.y)); c *= 1.0 - 0.6 * smoothstep(0.46, 0.49, e) * (1.0 - far);

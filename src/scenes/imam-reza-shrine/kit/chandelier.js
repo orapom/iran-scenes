@@ -3,6 +3,7 @@
 import { AdditiveBlending, BufferGeometry, CanvasTexture, CatmullRomCurve3, ConeGeometry, CylinderGeometry, DoubleSide, Float32BufferAttribute, Group, InstancedMesh, LatheGeometry, LinearMipmapLinearFilter, Matrix4, MeshStandardMaterial, Points, PointsMaterial, RepeatWrapping, SRGBColorSpace, SphereGeometry, TorusGeometry, TubeGeometry, Vector2, Vector3 } from 'three';
 import { mats } from './mats.js';
 import { merge } from './geo.js';
+import { crystal } from './crystal-chandelier.js';
 export const meta = {
   id: 'imam-reza-shrine/chandelier', name: { fa: 'چلچراغ بلور', en: 'Crystal chandelier' }, kind: 'prop', place: 'imam-reza-shrine', made: 'code',
   size: { w: 2.5, d: 2.5, h: 3.4 }, sources: ['src/scenes/imam-reza-shrine/PLAN.md#materials'], budget: { tris: 7000 },
@@ -31,10 +32,10 @@ function geometry() {
   net([[0.05, -0.72], [0.4, -0.55], [0.64, -0.36]], 10); m.push(new SphereGeometry(0.07, 8, 6).translate(0, -0.78, 0));
   return (GEO = [merge(m), merge(l), merge(k)]);
 }
-export function chandeliers(ctx, at) { // at: [x, y, z, scale]
+export function chandeliers(ctx, at, great) { // at: [x, y, z, scale]; great: the all-glass ones of the Imam Khomeini hall
   const K = mats(ctx), G = new Group(), M = new Matrix4(); G.name = 'chandeliers';
   MAT ||= new MeshStandardMaterial({ map: strands(), alphaTest: 0.35, side: DoubleSide, roughness: 0.15, metalness: 0.1, emissive: '#fff0d2', emissiveIntensity: 1.35 }); MAT.emissiveMap = MAT.map;
-  geometry().forEach((g, j) => { const q = new InstancedMesh(g, [K.goldIn, K.lampIn, MAT][j], at.length); at.forEach(([x, y, z, s], i) => q.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y, z))); q.computeBoundingSphere(); G.add(q); });
+  (great ? crystal(K) : geometry().map((g, j) => [g, [K.goldIn, K.lampIn, MAT][j]])).forEach(([g, m]) => { const q = new InstancedMesh(g, m, at.length); at.forEach(([x, y, z, s], i) => q.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y, z))); q.computeBoundingSphere(); G.add(q); });
   const P = []; for (const [x, y, z, s] of at) { HUNG.push(new Vector3(x, y + 0.4 * s, z)); P.push(x, y + 0.35 * s, z); }   // the soft light round each one
   HALO ||= new PointsMaterial({ map: halo(), size: 5.2, transparent: true, opacity: 0.62, depthWrite: false, blending: AdditiveBlending, fog: false }); const p = new Points(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(P, 3)), HALO); p.userData.noCollide = true; G.add(p); return G;
 }

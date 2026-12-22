@@ -32,7 +32,7 @@ minarets, pools, carpets, approaches) and `outlines.js` (OpenStreetMap outlines)
 | Mirror vault of the Imam Khomeini hall | `kit/mirror-vault.js` |
 | Ribbed half-vault of the gold and new courts' iwans | `kit/star-hood.js` |
 | Water pavilions, their troughs and taps, fountain, lamp standards, strings of lamps | `kit/kiosk.js`, `kit/sabil.js`, `kit/kiosk-jomhouri.js`, `kit/fountain.js`, `kit/lamp-standard.js`, `kit/light-strings.js`, `kit/roof-lamps.js`, `kit/roof-works.js` |
-| Halls: arcaded walls, columns and arches, pendentives, domes, vaults | `kit/hall.js`, `kit/chandelier.js`, `kit/floor-light.js` |
+| Halls: arcaded walls, columns and arches, pendentives, domes, vaults | `kit/hall.js`, `kit/chandelier.js`, `kit/crystal-chandelier.js`, `kit/floor-light.js` |
 | Rear walls of the tiled iwans | `kit/recess.js` |
 | Zarih | `zarih.js` |
 | Outer domes | `kit/dome.js` |
