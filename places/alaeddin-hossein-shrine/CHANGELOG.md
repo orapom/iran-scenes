@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 2, a small repair
+- **Changed:** the ends of the mirrored cornice in the tomb chamber are closed: no black gaps at the corners (`inner-kit.js`).
+- **Reviewed by:** the orchestrator, day and night frames before and after. **Codex: unavailable.**
+- **Left:** a thin dark line beside the zarih's right-hand vase; otherwise as in the entry below.
+
 ## 2026-12-22: pass 2, the inside of the ground floor
 - **Added:** the tomb chamber with its four arms, four corner rooms and the dome from inside, in mirror work cut in star nets,
   scrolls and big stars, lit by the great chandelier and the green lamp; the zarih with sura al-Insan in its band; the

@@ -40,6 +40,8 @@ export function cornice(S, M, x0, x1, y0, y1, out = 0.3) {
   const L = x1 - x0, n = Math.max(1, Math.round(L / 0.3)), h = y1 - y0; S.add(M.star, face(rect(x0, x1, y0 - 0.02, y1 - 0.05), []).translate(0, 0, 0.03));
   S.add(M.plain, prisms(x0, x1, y0 + h * 0.18, y0 + h * 0.62, 0.03, out * 0.5, n)); S.add(M.plain, prisms(x0, x1, y0 + h * 0.42, y0 + h * 0.84, out * 0.42, out * 0.95, n, 0.5));
   S.add(M.edge, strip(x0 - out, x1 + out, y1 - h * 0.18, y1, out)); S.add(M.plainG, quads([[[x0 - out, y1, out], [x1 + out, y1, out], [x1, y1, 0], [x0, y1, 0], [0, 1, 0], [[x0, 0], [x1, 0], [x1, out], [x0, out]]], [[x0 - out, y1 - h * 0.16, out], [x1 + out, y1 - h * 0.16, out], [x1, y1 - h * 0.16, 0], [x0, y1 - h * 0.16, 0], [0, -1, 0], [[x0, 0], [x1, 0], [x1, out], [x0, out]]]]));
+  // the ends are closed, so that no gap shows where two runs meet at a corner of the plan
+  for (const [x, e] of [[x0, -1], [x1, 1]]) for (const f of [-1, 1]) S.add(M.plain, quads([[[x + e * 0.004 * f, y0, 0], [x + e * 0.004 * f, y0 + h * 0.3, out * 0.35], [x + e * 0.004 * f, y1, out], [x + e * 0.004 * f, y1, 0], [f, 0, 0], [[0, 0], [0.12, 0.14], [out, h], [0, h]]]]));
   const amber = []; for (let i = 0; i < n; i++) if (i % 2 === 0) amber.push(i); for (const i of amber) { const a = x0 + (i + 0.36) * L / n, b = x0 + (i + 0.64) * L / n; S.add(M.gold, prisms(a, b, y0 + h * 0.02, y0 + h * 0.4, 0.04, 0.12, 1)); }
 }
 // a hanging capital: a square crown 2a wide at the head with tiers of prisms drawing in to a pierced square at its foot
