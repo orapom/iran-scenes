@@ -13,3 +13,5 @@ Do not flip: pale clock dials with black numerals.
 
 After the two short passes (424a5b2 and the next publish): 2 (mostly), 3, 5, 6 (riwaq pattern, sun patches), 7 and the city of 8 are done; see CHANGELOG.
 New for pass 4: the parapet under the clock tower flickers between tile and stone (two faces in one plane) and three grey lumps float beside it (view 34,16,10,52,17,0,30); the front from the set view is flat yellow; riwaq shafts cost 236,000 triangles.
+
+After the third short pass: the parapet flicker, the floating floodlights, the tents and the riwaq shafts' cost are done. Open points: the "Left" line of that CHANGELOG entry.

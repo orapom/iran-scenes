@@ -59,3 +59,5 @@ P3 complete
 13:31 owner gave 20 minutes: a short pass by two builders (gold and minaret; mirrors and riwaq speed), logs in .work/imam-ali-shrine/short/
 13:46 short pass PUBLISHED 424a5b2 and seen on the live page. STOPPED again: no runner, server or schedule is on. Pass 4 starts from new before frames when the owner says so (command in the 13:21 line).
 13:47 20 more minutes until 14:06 (passed on by the orchestrator): second short pass, builders c (clock tower, city) and d (tomb chamber, chandeliers)
+14:02 second short pass PUBLISHED 1a9fb5f and seen on the live page. STOPPED: no runner, server or schedule is on. Pass 4 starts from new before frames when the owner says so (command in the 13:21 line).
+14:03 20 more minutes until 14:26 (passed on by the orchestrator): third short pass, builders e (parapet, gold front, tents) and f (riwaq shafts, lunettes)

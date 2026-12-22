@@ -9,7 +9,8 @@ import { Group, Mesh, MeshBasicMaterial, Color, Matrix4, Vector3, TubeGeometry, 
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GATES, ARC_D, WALL_H, sideFrame, gateRun } from './plan.js';
 import { shared } from './context.js';
-import { faceGeometry, boxGeometry, ribbon, doorPts, passageUv, lattice, twisted } from './arcade.js';
+import { faceGeometry, boxGeometry, ribbon, doorPts, passageUv, lattice, twisted, bayMatrix } from './arcade.js';
+import { allBays } from './arcades.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { tilePainter, TILE } from '../../lib/shrine/tiles.js';
 import { tileMaterial } from '../../lib/shrine/tiles.js';
@@ -73,7 +74,7 @@ export function gateGeometries(g) {
     G.rug.push(faceGeometry(rectPts(-dw / 2 + 0.35, dw / 2 - 0.35, 0.4, depth - 0.4), [], 0.03, (x, y) => [(x + dw / 2 - 0.35) / (dw - 0.7), y / 4]).rotateX(-Math.PI / 2)); { const p = G.rug[G.rug.length - 1].attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0.03); }   // the red runner through the passage
     for (const s of [-1, 1]) { const a = s * (dw / 2 + 0.13), b = s * o; G.beads.push(ribbon([[Math.min(a, b), 4.06], [Math.max(a, b), 4.06]], 0.05, -d + 0.05), ribbon([[0, 4.06], [d, 4.06]], 0.05, 0).rotateY(-s * Math.PI / 2).translate(s * (o - 0.06), 0, s > 0 ? -d : 0)); } }
   G.floor.push(boxGeometry(-o, o, -0.02, 0.02, -d, 0));
-  G.roof.push(boxGeometry(-hw, hw, WALL_H - 0.3, WALL_H, -depth, 0), boxGeometry(-hw, hw, g.h - 0.2, g.h, -0.9, 0.1), boxGeometry(-hw, -hw + 0.1, WALL_H, g.h, -0.9, 0), boxGeometry(hw - 0.1, hw, WALL_H, g.h, -0.9, 0), boxGeometry(-hw, hw, WALL_H, g.h, -0.92, -0.86));
+  G.roof.push(boxGeometry(-hw, hw, WALL_H - 0.3, WALL_H, -depth, -0.06), boxGeometry(-hw, hw, g.h - 0.2, g.h, -0.9, 0.1), boxGeometry(-hw, -hw + 0.1, WALL_H, g.h, -0.9, 0), boxGeometry(hw - 0.1, hw, WALL_H, g.h, -0.9, 0), boxGeometry(-hw, hw, WALL_H, g.h, -0.92, -0.86));
   if (!g.closed) G.outer.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H - 0.3), [D], -depth, (x, y) => [x / 5.25, y / WALL_H], true));
   G.led.push(ribbon(archPts(-o - 0.34, o + 0.34, 1.0, spring, g.apex + 0.36, 16).slice(1, -1), 0.08, 0.04));
   G.cable.push(twisted(archPts(-o - 0.1, o + 0.1, 0.1, spring, g.apex + 0.12, 16), 0.12));
@@ -107,6 +108,9 @@ export function build(ctx) {
     grp.userData.face = face;
     root.add(grp);
   }
+  // the steel shelves that carry the floodlights of lamps.js, three to a shelf, on two brackets let into the wall
+  { const L = []; for (const b of allBays()) { const m = bayMatrix(sideFrame(b.side), b.run - b.w / 2); for (const q of [boxGeometry(-0.54, 0.54, WALL_H - 0.04, WALL_H + 0.012, 0, 0.43), ...[-1, 1].map((s) => boxGeometry(s * 0.36 - 0.025, s * 0.36 + 0.025, WALL_H - 0.26, WALL_H - 0.04, 0, 0.36))]) L.push(q.applyMatrix4(m)); }
+    const q = new Mesh(mergeGeometries(L), new MeshStandardMaterial({ color: '#6b6a64', roughness: 0.6, metalness: 0.4 })); q.name = 'lamp-shelves'; q.userData.noCollide = true; root.add(q); }
   const green = new Color('#ffeccb'), day = new Color('#c8c4b6');
   root.userData.applyColors = () => {
     const lamp = U.uLamp.value;

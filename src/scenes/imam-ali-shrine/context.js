@@ -79,7 +79,7 @@ export function shared(ctx) {
         { vec3 tl = vec3(0.0, 9.5, 0.0) - vWp; float tw = (1.0 - tRec) * smoothstep(12.0, 5.5, length(tl)) * (0.45 + 0.55 * abs(dot(normalize(vWn), normalize(tl))));
           diffuseColor.rgb *= mix(vec3(1.22, 1.22, 1.24), vec3(1.55, 1.08, 0.56), smoothstep(0.35, 0.75, tw * 0.9 + (mFac.y - 0.5) * 0.7)) * (1.0 + 0.5 * tw) * mix(1.0, 0.6, tRec * (1.0 - tLun)); }
         #include <normal_fragment_maps>`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.80, 0.91, 1.08) * tLun * (0.14 + 0.95 * mFac.z * mFac.z) * (1.0 - mLine) * envMapIntensity * 0.4;'); };
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(0.74, 0.89, 1.12) * tLun * (0.1 + 1.5 * mFac.z * mFac.z) * (1.0 - 0.85 * mLine) * envMapIntensity * 0.85;'); };
     m.customProgramCacheKey = () => key + '-tomb'; return m;
   }
   lazy('mirrorTombMuq', () => { const m = tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', glass: 0.05, env: 2.4, glint: 1.2 })); m.vertexColors = true; m.side = DoubleSide; return m; });

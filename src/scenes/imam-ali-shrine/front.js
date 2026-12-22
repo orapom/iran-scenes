@@ -108,7 +108,7 @@ export function build(ctx) {
   const stx = soffitTex(), Q = goldRelief(S), E = enamels();
   const soffitM = new MeshStandardMaterial({ map: stx, roughness: 0.4, metalness: 0.3, emissive: '#ffcf8a', emissiveMap: stx, emissiveIntensity: 0.15 });
   // the front's sheets (a13): thin, regular, nearly flat, satin, so the wall lies calm and pale with hair-thin joints
-  const wall = goldMaterial(S, null, { world: 1, sheets: { w: 0.42, h: 0.28, tilt: 0.004, pillow: 0.004, tone: 0.035, joint: 0.003, seam: 0.45 }, color: 0xffcf7e, rough: 0.3, env: 1.05, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }); wall.shadowSide = DoubleSide;
+  const wall = goldMaterial(S, null, { world: 1, sheets: { w: 0.42, h: 0.28, tilt: 0.004, pillow: 0.004, tone: 0.035, joint: 0.003, seam: 0.45 }, color: 0xffcf7e, rough: 0.3, env: 1.05, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }); wall.shadowSide = DoubleSide; farGold(wall);
   const face = add(gold, wall, 'gold', true); add(trim, M.goldTrim, 'trim'); add(enamel, E.scroll, 'enamel'); add(band, E.band, 'band'); add(soffit, soffitM, 'soffit', true);
   add(diaper, Q.diaper, 'diaper'); add(pot, Q.pot, 'vase'); add(leafS, Q.leaf, 'eave-strip'); add(dark, E.lattice, 'windows'); add(wood, Q.leaf, 'side-doors');
   { const d = add(doors, Q.leaf, 'doors'), uv = d.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.6, uv.getY(i) / 0.6); }
@@ -128,6 +128,28 @@ export function build(ctx) {
   root.userData.applyColors = (...a) => { const k = U.uLamp.value; lampM.color.copy(c0).lerp(c1, k).multiplyScalar(1 + k); stripM.color.copy(lampM.color); for (const e of Object.values(E)) e.emissiveIntensity = 0.3 * k; soffitM.emissiveIntensity = 0.12 + 0.4 * k; for (const q of mins) q.userData.applyColors(...a); };
   void face;
   return root;
+}
+
+// The wall seen from across the court (a13, a02): the thin sheets, too fine to tell apart from there, still catch the sky each
+// in its own way. So with distance each sheet leans a little more, most of them up to the pale sky, its joints darken, long soft
+// waves run over the plates, and the gold goes deep amber in the folds: beside the pilasters, under the eaves and the band, and
+// inside the iwan. Near by almost nothing of it is left.
+function farGold(mat) {
+  const f = (v) => v.toFixed(2), was = mat.onBeforeCompile, key = mat.customProgramCacheKey;
+  mat.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'float gSky = 0.0;\nvoid main() {').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gSky * vec3(0.26, 0.30, 0.30);').replace('#include <color_fragment>', `#include <color_fragment>
+    { float fd = mix(0.15, 1.0, smoothstep(24.0, 42.0, length(vViewPosition))) * (1.0 - 0.5 * uLamp), az = abs(vWp.z);
+      vec2 q = gUv / vec2(0.42, 0.28), c = floor(q), e = min(fract(q), 1.0 - fract(q)) * vec2(0.42, 0.28), px = fwidth(gUv);
+      vec3 rn = fract(sin(vec3(dot(c, vec2(12.99, 78.23)), dot(c, vec2(39.35, 11.13)), dot(c, vec2(73.1, 27.9)))) * 43758.55);
+      float jl = max(1.0 - smoothstep(0.004, 0.004 + px.x, e.x), 1.0 - smoothstep(0.004, 0.004 + px.y, e.y));
+      float wave = 0.5 + 0.25 * sin(gUv.x * 1.3 + 1.7 * sin(gUv.y * 0.55)) + 0.25 * sin(gUv.y * 1.9 + 1.3 * sin(gUv.x * 0.8));
+      float inside = 1.0 - smoothstep(${f(FRONT.x - 0.6)}, ${f(FRONT.x - 0.1)}, vWp.x), top = az < ${f(FRONT.mid)} ? ${f(FRONT.midH - 0.55)} : ${f(FRONT.h - 0.5)};
+      float fold = max(max(exp(-abs(az - 4.62) * 3.0), exp(-abs(az - 6.37) * 3.0)), exp(-abs(az - 9.68) * 3.0));
+      fold = max(fold, max(exp(-max(top - vWp.y, 0.0) * 0.9), vWp.y < 6.4 ? exp(-(6.4 - vWp.y) * 1.6) : 0.0));
+      fold = max(fold * (1.0 - inside), inside * 0.75);
+      float pale = clamp((1.0 - fold) * (0.4 + 0.6 * wave) * mix(0.4, 1.0, smoothstep(2.0, 11.0, vWp.y)) + 0.16 * (rn.x - 0.5), 0.0, 1.0);
+      diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.52, 0.33, 0.12), vec3(0.95, 1.2, 1.9), pale) * (0.95 + 0.1 * rn.y) * (1.0 - 0.17 * jl), fd); gSky = fd * pale * pale * (1.0 - uLamp);
+      gTilt.y += fd * (0.10 * pale + 0.05 * (rn.z - 0.5)); gTilt.z += fd * 0.05 * (rn.x - 0.5); }`); };
+  mat.customProgramCacheKey = () => key.call(mat) + '-far4';
 }
 
 // one leaf of the eaves' crest (a13): a small pierced pointed leaf on a stem, its foot at the origin

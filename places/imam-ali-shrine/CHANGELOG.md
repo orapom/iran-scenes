@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, third short pass after pass 3 (20 minutes)
+- Gates and roofs: the flicker of tile and stone under the clock tower is gone (the roof slab ended in the plane of the
+  tiles); the courtyard floodlights sit on steel shelves; the tents have gores, seams, edge cables, masts and caps.
+- Gold front: paler sheets towards the sky, deep amber in the iwan and beside the pilasters, visible joints (partly a
+  painted light by day, held back near the wall).
+- Inside: riwaq shafts and cornices drawn only where they can be seen, lighter far away and in the floor: tomb view 878,000
+  to 735,000 triangles, riwaq 1.23 to 1.00 million. Whiter lunettes; riwaq mirrors silver with warm gold near the lamps.
+- Reviewed by the orchestrator against a13: ten views, day and night, desktop and phone; all 30 waypoints reached on foot.
+  Codex: unavailable.
+- Left: GPU time on a quiet machine; the switch of the shafts at 5.5 m seen in motion; the gold's joints read a little like
+  tiles and its pale is cream, not grey-white; minarets yellower than the front; the floodlight shelves belong in lamps.js;
+  riwaq vaults still brown-gold; plus what the entries below leave open.
+
 ## 2026-12-22, second short pass after pass 3 (20 minutes)
 - Clock tower: cobalt corners with vines and blossoms round the dials, both cornices as unbroken tiers of small tiled niches
   with a fringe. City: twelve kinds of front, varied heights and tints, parapets, water tanks, balconies.

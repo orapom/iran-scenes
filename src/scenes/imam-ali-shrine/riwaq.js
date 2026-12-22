@@ -3,13 +3,14 @@
 // mirror mosaic on walls, arches and star vaults, white marble piers under the transverse arches, crystal chandeliers.
 // Ways in: from the gold iwan down five steps, three from each of the north and south courts, and the tomb chamber's
 // doors on its east, north and south (its west door is closed by a silver grille). The floor is the courtyard's level.
-import { LatheGeometry, Vector2, InstancedMesh, Object3D, Group, Mesh, Matrix4, Vector3, BufferGeometry, Float32BufferAttribute } from 'three';
+import { LatheGeometry, Vector2, InstancedMesh, CylinderGeometry, MeshBasicMaterial, Frustum, Sphere, Group, Mesh, Matrix4, Vector3, DoubleSide, BufferGeometry, Float32BufferAttribute } from 'three';
 import { RIWAQ, RAWDA, FRONT, PLATFORM } from './plan.js';
 import { shared } from './context.js';
 import { faceGeometry, boxGeometry, doorPts, meshesOf, ribbon } from './arcade.js';
 import { rectPts, archPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { ENTRIES } from './entries.js';
 import { chandelier } from './chandelier.js';
+import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 import { scallops, corniceLines } from '../../lib/shrine/scallops.js';
 
 export const meta = {
@@ -43,9 +44,57 @@ function lampLit(base) {
   return m;
 }
 
+// The onyx shafts, drawn only where they can be seen: in the picture, and not behind the tomb chamber's walls (its doorways are
+// open). Close up the full lathe with its carved leaves, from 5.5 m a 12-sided one with the same smooth outline; the floor
+// mirrors an 8-sided one. The lists are made anew as the eye moves and shown one frame later, when their matrices have reached the GPU.
+// The same look at the eye hides the cornices of the walls that face away or stand above a doorway's view.
+const PROFILE = [[0.185, 0.32], [0.185, 0.37], [0.165, 0.385], [0.175, 0.41], [0.175, 0.45], [0.15, 0.48], [0.135, 0.5], [0.145, 0.525], [0.145, 0.55], [0.122, 0.575], [0.12, 0.62], [0.115, 2.72], [0.15, 2.74], [0.155, 2.79], [0.125, 2.83], [0.15, 3.0], [0.165, 3.05], [0.14, 3.08], [0.18, 3.26], [0.2, 3.31], [0.17, 3.34], [0.2, 3.38], [0.2, 3.42]];
+const FAR = [0, 3, 5, 8, 10, 11, 13, 14, 16, 17, 19, 22];
+function shaftSet(at, mat, walls, muqs) {
+  const lathe = (P, n) => new LatheGeometry(P.map(([r, y]) => new Vector2(r, y)), n), n = at.length, Q = RAWDA.outer, IN = RAWDA.half + RAWDA.recess;
+  const near = flute(lathe(PROFILE, 28)), far = lathe(FAR.map((i) => PROFILE[i]), 12), group = new Group(); group.name = 'riwaq-shafts';
+  const inst = (g) => { const c = new InstancedMesh(g, mat, n); c.frustumCulled = false; at.forEach((p, i) => c.setMatrixAt(i, new Matrix4().setPosition(p))); return c; };
+  const a = inst(near), b = inst(far), mirrored = inst(lathe([1, 5, 10, 11, 14, 17, 19, 22].map((i) => PROFILE[i]), 8)), next = [0, 0, 0]; a.name = 'riwaq-shafts-near'; b.name = 'riwaq-shafts-far'; a.userData.noCollide = b.userData.noCollide = mirrored.userData.noCollide = true; b.count = 0; group.add(a, b);
+  // what a walker bumps into: all the shafts, always, as plain posts that are never drawn (the drawn lists change with the eye)
+  const posts = new InstancedMesh(new CylinderGeometry(0.17, 0.17, 3.1, 8).translate(0, 1.87, 0), new MeshBasicMaterial({ visible: false }), n); posts.name = 'riwaq-shafts-solid'; posts.instanceMatrix = b.instanceMatrix.clone(); group.add(posts);
+  // is the way from the eye e to p free of the tomb chamber's walls? it may cross them only in a doorway
+  const free = (e, p) => {
+    for (const h of [Q, IN]) for (const k of ['x', 'z']) for (const s of [-1, 1]) {
+      const d = p[k] - e[k], t = (s * h - e[k]) / d; if (!(t > 0 && t < 1)) continue;
+      const o = k === 'x' ? 'z' : 'x', c = Math.abs(e[o] + (p[o] - e[o]) * t); if (c < h - 0.05 && c > 1.7) return false;
+    } return true;
+  };
+  const eye = new Vector3(), was = new Matrix4(), pv = new Matrix4(), fr = new Frustum(), ball = new Sphere(new Vector3(), 2.2), M4 = new Matrix4(); let shown = null;
+  a.onBeforeRender = (r, s, cam) => {
+    if (!cam.isPerspectiveCamera || r.getRenderTarget()?.isWebGLCubeRenderTarget) return;
+    if (shown) { [a.count, b.count, mirrored.count] = next; }
+    pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); if (shown && pv.equals(was)) return; was.copy(pv); shown = true;
+    fr.setFromProjectionMatrix(pv); eye.setFromMatrixPosition(cam.matrixWorld); let i = 0, j = 0, k = 0;
+    for (const p of at) { if (!free(eye, p)) continue; M4.setPosition(p); ball.center.set(p.x, -1.9, p.z); if (fr.intersectsSphere(ball)) mirrored.setMatrixAt(k++, M4); ball.center.y = 1.9; if (!fr.intersectsSphere(ball)) continue; if (Math.hypot(p.x - eye.x, p.z - eye.z) < 5.5) a.setMatrixAt(i++, M4); else b.setMatrixAt(j++, M4); }
+    next[0] = i; next[1] = j; next[2] = k; a.instanceMatrix.needsUpdate = b.instanceMatrix.needsUpdate = mirrored.instanceMatrix.needsUpdate = true;
+    const inTomb = Math.max(Math.abs(eye.x), Math.abs(eye.z)) < Q;
+    walls.forEach((m, w) => { const E = m.elements, side = (eye.x - E[12]) * E[8] + (eye.z - E[14]) * E[10];
+      const gap = Math.min(...[eye.x - Q, -Q - eye.x, eye.z - Q, -Q - eye.z].map(Math.abs)); muqs[w].visible = side > -0.4 && !(inTomb && (eye.y > 3.6 || (3.6 - eye.y) / Math.max(0.1, gap) < (SPRING - 0.55 - eye.y) / side)); });
+  };
+  return { group, mirrored };
+}
+
+// the riwaqs' own mirror glass (d02): silver low on the walls and between the lamps, turning piece by piece to warm gold near each
+// chandelier, with many bright points. It follows `base`, the shared mirror, as the eye grows used to the light.
+function lampMirror(S, base, o, gain) {
+  const m = mirrorMaterial(S, { tint: '#eeebe4', tilt: 0.75, low: 0.5, glow: 0.05, depth: 0.62, glint: 1.5, flash: 1.9, ...o }), lib = m.onBeforeCompile, key = m.customProgramCacheKey();
+  Object.defineProperty(m, 'envMapIntensity', { get: () => base.envMapIntensity * gain, set() {} });
+  m.onBeforeCompile = (sh, r) => { lib(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `{ vec2 rw = abs(vWp.xz);
+        float rl = min(min(min(length(rw - vec2(12.0, 0.0)), length(rw - vec2(0.0, 12.6))), min(length(rw - vec2(12.0, 6.5)), length(rw - vec2(6.5, 12.6)))), length(rw - vec2(12.0, 12.6)));
+        float rk = smoothstep(5.6, 1.8, length(vec2(rl, vWp.y - 6.8)));
+        diffuseColor.rgb *= mix(vec3(1.0, 1.02, 1.06), vec3(1.5, 1.12, 0.68), smoothstep(0.3, 0.8, rk + (mFac.y - 0.5) * 0.7)) * (0.9 + 0.7 * rk); }
+      #include <normal_fragment_maps>`); };
+  m.customProgramCacheKey = () => key + '-riwaq'; return m;
+}
+
 export function build(ctx) {
-  const { M, I } = shared(ctx), root = new Group(); root.name = 'riwaq';
-  const R = RIWAQ, q = RAWDA.outer, acc = { mirror: [], vault: [], white: [], band: [], floor: [], pier: [], wood: [], silver: [], muq: [], steps: [], door: [], frieze: [] }, shafts = [];
+  const { M, I, S } = shared(ctx), glass = lampMirror(S, M.mirror, { hexTone: 0.85, glass: 0.03, strap: 0.4, frameW: 0.008, frameCol: '#1a2038' }, 1.25), cut = lampMirror(S, M.mirrorMuq, { glass: 0.05 }, 1.0), low = [], root = new Group(); root.name = 'riwaq'; cut.vertexColors = true; cut.side = DoubleSide;
+  const R = RIWAQ, q = RAWDA.outer, acc = { mirror: [], vault: [], white: [], band: [], floor: [], pier: [], wood: [], silver: [], steps: [], door: [], frieze: [] }, shafts = [], walls = [];
   const uvB = (x, y) => [x / 1.6, (y - DADO) / (BAND - DADO)];
   // a wall from a to b along its own x, doorways [centre, width, height] cut through every layer
   const wall = (a, b, doors, m) => {
@@ -53,7 +102,7 @@ export function build(ctx) {
       const pts = [[a, y1], [a, y0]]; for (const [c, w, h] of doors) { const D = doorPts(w, h).map(([x, y]) => [x + c, y]).filter(([, y]) => y > y0 && y < y1), hwAt = (y) => { const s = h - w * 0.42; if (y >= h) return -1; return y <= s ? w / 2 : w / 2 * Math.sqrt(Math.max(0, 1 - Math.pow((y - s) / (h - s), 1.6))); }; const h0 = hwAt(y0); if (h0 < 0) continue; const h1 = hwAt(y1); pts.push([c - h0, y0], ...(h1 > 0 ? D.filter(([x]) => x < c) : D)); if (h1 > 0) { pts.push([c - h1, y1]); acc[key].push(faceGeometry(pts.splice(0, pts.length), [], 0, uv).applyMatrix4(m)); pts.push([c + h1, y1], ...[]); const right = D.filter(([x]) => x > c); pts.push(...right, [c + h0, y0]); } else pts.push([c + h0, y0]); }
       pts.push([b, y0], [b, y1]); acc[key].push(faceGeometry(pts, [], 0, uv).applyMatrix4(m));
     };
-    { const n = Math.round((b - a) / 0.5); acc.muq.push(scallops({ ...corniceLines(a, b, SPRING - 0.55, SPRING + 0.35, 0.34, 3), counts: [n, n + 1, n], seg: 4, rim: 0.02, dark: 0.3, shade: 1.1 }).applyMatrix4(m)); }   // a cornice of mirror muqarnas under the vaults (e01)
+    { const n = Math.round((b - a) / 0.5); acc[`muq${walls.length}`] = [scallops({ ...corniceLines(a, b, SPRING - 0.55, SPRING + 0.35, 0.34, 3), counts: [n, n + 1, n], seg: 4, rim: 0.02, dark: 0.3, shade: 1.1 }).applyMatrix4(m)]; walls.push(m); }   // a cornice of mirror muqarnas under the vaults (e01)
     layer(0, DADO, 'white'); layer(DADO, SPRING + 2.9, 'mirror');
     // a moulded ledge on the marble, and the cartouches in it wherever 3 m of wall stand free (e08)
     { const E = [a, ...doors.flatMap(([c, w]) => [c - w / 2 - 0.2, c + w / 2 + 0.2]).sort((p, q) => p - q), b]; for (let i = 0; i < E.length; i += 2) { const [p, q] = [E[i], E[i + 1]]; if (q - p < 0.1) continue; acc.pier.push(boxGeometry(p, q, DADO - 0.05, DADO + 0.05, 0, 0.07).applyMatrix4(m), boxGeometry(p, q, 1.18, 1.24, 0, 0.035).applyMatrix4(m)); const n = Math.floor((q - p) / 3.2); for (let k = 0; k < n; k++) { const c = p + (k + 0.5) * (q - p) / n; acc.band.push(faceGeometry([[c - 1.2, 1.7], [c - 1.08, 1.88], [c - 0.92, 1.95], [c + 0.92, 1.95], [c + 1.08, 1.88], [c + 1.2, 1.7], [c + 1.08, 1.52], [c + 0.92, 1.45], [c - 0.92, 1.45], [c - 1.08, 1.52]].reverse(), [], 0.02, (x, y) => [(x - c) / 2.4 + 0.5, (y - 1.45) / 0.5]).applyMatrix4(m)); } } }
@@ -78,7 +127,7 @@ export function build(ctx) {
   const X = [R.x0, -q, -3.35, 3.35, q, R.x1], Z = [R.z0, -q, -3.35, 3.35, q, R.z1], lamps = [];
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
     if (i > 0 && i < 4 && j > 0 && j < 4) continue;
-    acc.vault.push(starVault(X[i], X[i + 1], Z[j], Z[j + 1], SPRING + 0.75, 2.0)); lamps.push([(X[i] + X[i + 1]) / 2, (Z[j] + Z[j + 1]) / 2]);
+    acc.vault.push(starVault(X[i], X[i + 1], Z[j], Z[j + 1], SPRING + 0.75, 2.0)); low.push(starVault(X[i], X[i + 1], Z[j], Z[j + 1], SPRING + 0.75, 2.0, 8)); lamps.push([(X[i] + X[i + 1]) / 2, (Z[j] + Z[j + 1]) / 2]);
   }
   const across = (x0, z0, x1, z1) => {
     const L = Math.hypot(x1 - x0, z1 - z0), t = [(x1 - x0) / L, (z1 - z0) / L], m = basis(t, [-t[1], t[0]], [x0, z0]), A = archPts(0.34, L - 0.34, 3.9, 4.6, SPRING + 0.55, 10), top = SPRING + 0.95;
@@ -92,14 +141,15 @@ export function build(ctx) {
   for (const x of [-9.6, -3.35, 3.35, 9.6]) { across(x, R.z0, x, -q); across(x, q, x, R.z1); }
   // five steps down from the gold iwan's level, inside the thickness of the front
   const x1 = FRONT.back - 0.02; for (let i = 0; i < 5; i++) acc.steps.push(boxGeometry(R.x1 + i * 0.45 - (i ? 0 : 0.45), R.x1 + (i + 1) * 0.45 + (i === 4 ? x1 - R.x1 - 2.25 : 0), 0, (i + 1) * 0.2, -1.4, 1.4));
-  const out = meshesOf(acc, { mirror: M.mirror, vault: M.mirrorGold, muq: M.mirrorMuq, white: lampLit(I.white), band: I.plaque, floor: I.floor, pier: I.white, wood: I.wood, door: I.door, frieze: I.frieze, silver: M.silver, steps: I.white }, { shadow: [], noCollide: ['vault', 'muq'], name: 'riwaq' });
+  const out = meshesOf(acc, { mirror: glass, vault: M.mirrorGold, ...Object.fromEntries(walls.map((_, i) => [`muq${i}`, cut])), white: lampLit(I.white), band: I.plaque, floor: I.floor, pier: I.white, wood: I.wood, door: I.door, frieze: I.frieze, silver: M.silver, steps: I.white }, { shadow: [], noCollide: ['vault', ...walls.map((_, i) => `muq${i}`)], name: 'riwaq' });
   root.add(...Object.values(out)); { const uv = out.frieze.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.92 + 0.5, (uv.getY(i) - 3.52) / 0.4); }
-  { const g = flute(new LatheGeometry([[0.185, 0.32], [0.185, 0.37], [0.165, 0.385], [0.175, 0.41], [0.175, 0.45], [0.15, 0.48], [0.135, 0.5], [0.145, 0.525], [0.145, 0.55], [0.122, 0.575], [0.12, 0.62], [0.115, 2.72], [0.15, 2.74], [0.155, 2.79], [0.125, 2.83], [0.15, 3.0], [0.165, 3.05], [0.14, 3.08], [0.18, 3.26], [0.2, 3.31], [0.17, 3.34], [0.2, 3.38], [0.2, 3.42]].map(([r, y]) => new Vector2(r, y)), 28)), c = new InstancedMesh(g, I.shaft, shafts.length), d = new Object3D(); shafts.forEach((p, i) => { d.position.copy(p); d.updateMatrix(); c.setMatrixAt(i, d.matrix); }); c.name = 'riwaq-shafts'; root.add(c); }
+  const muqs = walls.map((_, i) => out[`muq${i}`]), muqG = new Group(); muqG.name = 'riwaq-muq'; muqG.add(...muqs); root.add(muqG);
+  const S3 = shaftSet(shafts, I.shaft, walls, muqs); root.add(S3.group);
   for (const [x, z] of lamps) { const c = chandelier(M, 'small', 1.35); c.name = 'chandelier'; c.position.set(x, SPRING + 2.5, z); root.add(c); }
   // the polished floor mirrors the hall (d05): the hall again, upside down under it, seen faintly through the stone
-  { const R2 = new Group(); R2.name = 'riwaq-reflection'; R2.scale.y = -1; for (const k of ['mirror', 'vault', 'white', 'band', 'pier', 'frieze', 'door']) if (out[k]) { const m = new Mesh(out[k].geometry, k === 'mirror' || k === 'vault' ? M.mirrorFloor : out[k].material); m.userData.noCollide = true; R2.add(m); } const q = root.children.find((x) => x.name === 'riwaq-shafts'), c = new InstancedMesh(q.geometry, q.material, q.count); c.instanceMatrix = q.instanceMatrix; c.userData.noCollide = true; R2.add(c); for (const [x, z] of lamps) { const l = chandelier(M, 'small', 1.35); l.position.set(x, SPRING + 2.5, z); const small = []; l.traverse((o) => { if (o.isInstancedMesh) small.push(o); }); for (const o of small) o.removeFromParent(); R2.add(l); } R2.traverse((x) => { x.userData.noCollide = true; }); root.add(R2); const F = out.floor.material; F.transparent = true;   // more mirror the flatter one looks
+  { const R2 = new Group(); R2.name = 'riwaq-reflection'; R2.scale.y = -1; R2.add(meshesOf({ vault: low }, { vault: M.mirrorFloor }, { name: 'riwaq-mirrored' }).vault); for (const k of ['mirror', 'white', 'band', 'pier', 'frieze', 'door']) if (out[k]) { const m = new Mesh(out[k].geometry, k === 'mirror' ? M.mirrorFloor : out[k].material); m.userData.noCollide = true; R2.add(m); } R2.add(S3.mirrored); for (const [x, z] of lamps) { const l = chandelier(M, 'small', 1.35); l.position.set(x, SPRING + 2.5, z); const small = []; l.traverse((o) => { if (o.isInstancedMesh) small.push(o); }); for (const o of small) o.removeFromParent(); R2.add(l); } R2.traverse((x) => { x.userData.noCollide = true; }); root.add(R2); const F = out.floor.material; F.transparent = true;   // more mirror the flatter one looks
     F.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', 'diffuseColor.a = mix(0.95, 0.62, pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.5));\n#include <opaque_fragment>'); }; F.customProgramCacheKey = () => 'riwaq-floor'; }
-  root.userData.fine = root.children.filter((o) => o === out.muq || o.name === 'riwaq-shafts' || o.name?.includes('chandelier'));
+  root.userData.fine = root.children.filter((o) => o === muqG || o.name === 'riwaq-shafts' || o.name?.includes('chandelier'));
   out.steps.userData.noCollide = out.floor.userData.noCollide = true;   // walked on, not walked into
   root.userData.floors = [out.floor, out.steps]; void Mesh;
   return root;
