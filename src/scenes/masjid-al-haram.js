@@ -21,7 +21,8 @@ import { build as city } from './masjid-al-haram/city.js';
 import { build as pilgrims } from './masjid-al-haram/pilgrims.js';
 import { build as tawafNear } from './masjid-al-haram/tawaf-near.js';
 import { buildSections, mergeLevels } from './masjid-al-haram/sections.js';
-import { polygon, frames } from './masjid-al-haram/path.js';
+import { BOUNDS } from './masjid-al-haram/gates/bounds.js';
+import { frames } from './masjid-al-haram/path.js';
 import { RING, KAABA, HIJR } from './masjid-al-haram/plan.js';
 
 const toWorld = ([x, y, z]) => new Vector3(x, y, z).applyAxisAngle(new Vector3(0, 1, 0), ROT);
@@ -54,7 +55,7 @@ function build(ctx) {
   const P = pilgrims(M, { count: 20000, still });
   root.add(P.group);
   const NEAR = tawafNear(ctx); root.add(NEAR);
-  const camLocal = new Vector3(), UPY = new Vector3(0, 1, 0), eye = new Vector3(67, 25, 7);
+  const camLocal = new Vector3(), UPY = new Vector3(0, 1, 0), eye = new Vector3(...CAM_LOCAL.pos);
   // update() is given the set view's camera; explore mode moves it afterwards, so read the eye at draw time (a frame late)
   P.group.children[1].onBeforeRender = (r, s, c) => { eye.copy(c.position); };
   // first-floor and roof people need their own heights: a second still set lifted onto those floors
@@ -91,6 +92,11 @@ function build(ctx) {
       // ?mahcam=x,y,z,lx,ly,lz (local frame): a debug view for close checks of single parts
       const dc = /[?&]mahcam=([-\d.,]+)/.exec(location.search);
       if (dc) { const v = dc[1].split(',').map(Number); camera.position.copy(toWorld(v.slice(0, 3))); camera.lookAt(toWorld(v.slice(3, 6))); return; }
+      // the shadow box covers 170 m round the Kaaba, and follows a visitor who walks further out
+      { const ex = Math.hypot(eye.x, eye.z) > 170 && eye.y < 60, sx = ex ? Math.round(eye.x / 40) * 40 : 0, sz = ex ? Math.round(eye.z / 40) * 40 : 0;
+        if (sun.target.position.x !== sx || sun.target.position.z !== sz) {
+          sun.position.x += sx - sun.target.position.x; sun.position.z += sz - sun.target.position.z;
+          sun.target.position.set(sx, 0, sz); sun.target.updateMatrixWorld(); } }
       // re-render the shadow map only when the sun has moved
       if (!sun.position.equals(lastSun)) { lastSun.copy(sun.position); shadowFrames = 2; }
       renderer.shadowMap.autoUpdate = shadowFrames-- > 0;
@@ -119,7 +125,8 @@ function build(ctx) {
       back.intensity *= 0.4; key.intensity = 0;
     },
     explore: {
-      bounds: polygon(G0 + RING.depth - 1.5).map(([x, z]) => { const v = toWorld([x, 0, z]); return [v.x, v.z]; }),
+      cell: matchMedia('(pointer: coarse)').matches ? 0.4 : 0.25,
+      bounds: BOUNDS.map(([x, z]) => { const v = toWorld([x, 0, z]); return [v.x, v.z]; }),
       ground: [F.floor, ...SEC.flatMap((x) => x.ground)],
       solids: () => [K, H, Q, O, ...SEC.flatMap((x) => x.solids)],
       levels: mergeLevels(SEC.flatMap((x) => x.levels)), startLevel: 'g',

@@ -1,0 +1,21 @@
+# gates: progress
+03:34 started; read briefs, guide, scene, plan
+03:42 read the OSM plan (13 minarets: 9 of 89 m-class, 4 of 137 m-class, every stage's height mapped); 37 reference photos in refs-haram/gates-*, rows in SOURCES.md
+03:42 COORDINATION: gates builds the outer wall skin (stone, bays, parapet) on OSM's outer line of relation 1472531, except the Mas'a (relation 12790673, masa worker). Halls: stop 1.2 m inside that line; the main gates' porches reach 12 m in from it (King Fahd, King Abdulaziz, Umrah, al-Fath, King Abdullah).
+03:45 survey.js written from the OSM plan (walls, gates, towers, plazas, WC blocks, ablution rings, masts, edge buildings); building kit, materials, facades
+03:51 written: kit.js, materials.js, facade-old.js, gate-block.js, facade-new.js, minarets.js (13, closed bodies); now plazas, props, edge buildings, people, index
+03:54 port 8302 is in use by another session's server (left alone): serving on 8372. Building from a scratch copy .work/gates/tree with the patches listed under NEEDS
+03:58 first full build looked at from 6 places by day: facades, 5 gates, 13 minarets, plazas, props, people stand where the plan has them
+03:58 COORDINATION (halls): inside my gate porches nothing of the halls should show: keep clear, from the front line in, 12 m deep and as high as the arches, at the four old gates (local half width 12 m, 13 m high; middles in gates/index.js GATES_OLD) and at the King Abdullah gate (x -15..19, z -383..-366, up to y 28; its towers and front reach y 58). Now floor slabs (about y 13 and 24) and wall pieces cross the arches there.
+04:11 second round: minaret feet, marble veins, night lighting, bays hidden from the ring; notes/gates.md written with the patches needed elsewhere. Machine load ~300: measuring is noisy
+04:21 summary
+- Built (src/scenes/masjid-al-haram/gates/, notes in places/masjid-al-haram/notes/gates.md, 37 photos with rows in SOURCES.md): outer walls of the old mosque, King Fahd hall and third expansion on the surveyed line; five monumental gates with open porches; stair/escalator towers; eight bridges; west and north plazas with carpets, barriers, mist fans, light masts, ablution rings, washroom blocks; the crescent building, the clock-tower base and near hotels; people. minarets.js: 13 minarets (9 of 89 m, 4 of 137.5 m) at surveyed places, each a closed body.
+- Checked: walked with the keys from the west plaza through the King Fahd gate into the halls; the other four gates tested free to pass by the explore grid (the al-Fath line meets something of the halls 19 m in). Day and night on the west and north plazas and at the King Abdulaziz gate; the set view day and night, and phone at night only. Shots at the al-Fath and Umrah gates, the Safa minaret and the east side were not taken.
+- All of that was done in a scratch copy with the changes below; the real tree without them has city blocks and hills on the plazas and keeps visitors in the ring.
+- Triangles: gates about 0.9 M in all, minarets 47k.
+- Frame cost at 2560x1600: NOT settled, the machine was overloaded (load 74-300) and readings scatter by 1-2 ms. Last comparison: set view about 0 (target 0.8), west plaza about +2, north plaza about +4 (target 1.5). The plazas are probably over budget; no single part stands out. Measure again on a quiet machine.
+- NEEDS (scene, city.js): the exact edits are in notes/gates.md, "Needed in files this section may not touch": explore.bounds = BOUNDS, cityMask in the terrain and blocks, the shadow box following the visitor outside, the clock tower's old podium and towers removed.
+- NEEDS (halls): floor slabs and window pieces of the halls stick out through the King Abdullah gate's front and towers, and a slab crosses the arches of the King Fahd and King Abdulaziz gates (see COORDINATION above).
+- NEEDS (docs): README/NOTES "Minarets" and "Known gaps", the CHANGELOG and sitemap flags still describe the old state. .work/ and refs-haram show as untracked here: do not add them (photos).
+- Left: no giant umbrellas (no photo shows any standing in Mecca; reasons in the notes); gate names and plaques plain; the order of bays along the walls repeats by rule, not door by door; the crescent, bridges, taps, fans and 11 of 27 masts are placed or shaped by estimate; no plaza on the east by the Mas'a.
+DONE

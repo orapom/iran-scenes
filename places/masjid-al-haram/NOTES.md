@@ -23,9 +23,9 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 |---|---|---|
 | Plan | 12.86 m (NE and SW faces) × 11.03 m (NW and SE faces) | [Wikipedia: Kaaba](https://en.wikipedia.org/wiki/Kaaba) |
 | Height | 13.1 m | Wikipedia: Kaaba |
-| Door | on the NE face near the east corner, sill 2.13 m above the floor; about 1.9 × 3.1 m | Wikipedia: Kaaba; proportions from f04-417630, r15 |
-| Kiswa belt (hizam) | two-thirds up, 0.95 m wide | [Wikipedia: Kiswah](https://en.wikipedia.org/wiki/Kiswah) |
-| Door curtain (sitara) | 3.5 m wide, 7.75 m high | Wikipedia: Kiswah |
+| Door | on the NE face near the east corner, sill 2.13 m above the floor; about 1.7 × 3.2 m, its middle 3.2 m from the face's middle | Wikipedia: Kaaba; proportions from f04-417630, r15 |
+| Kiswa belt (hizam) | 0.95 m wide, its middle 9.25 m up | [Wikipedia: Kiswah](https://en.wikipedia.org/wiki/Kiswah) |
+| Door curtain (sitara) | 3.3 m wide, 6.3 m high as hung | Wikipedia: Kiswah |
 | Black Stone | the east corner, 1.5 m up | Wikipedia: Kaaba |
 | Kiswa text | not drawn: the belt and panels carry ornament only (no invented or unverified text) | rule for holy sites |
 
@@ -45,7 +45,7 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 ## Mataf
 | Fact | Value | Source |
 |---|---|---|
-| Open court | rounded rectangle 112 × 164 m (half sizes 56 × 82, corner radius 22), long side NW–SE | measured on g01-776144, h01-581197 against the Kaaba |
+| Open court | rounded, 140 x 142 m (half sizes 70 x 71, corner radius 48, centre z = -1) | OpenStreetMap relation 12792656, checked on the aerial photos ([notes/halls.md](notes/halls.md)) |
 | Floor | polished white marble in running courses | f07-489253, r34 |
 
 ## Ottoman arcade
@@ -61,7 +61,7 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 ## Minarets
 | Fact | Value | Source |
 |---|---|---|
-| Form and height | square shaft, octagonal and round stages, balconies, lantern, dome and finial; about 92 m in the model; the real heights differ by gate and are not yet checked one by one | r08, f03-178096, g04-544613; to check |
+| Count, places, heights | 13: nine of 84.3 m at the older gates and Safa, four of 137.5 m at the third expansion | OpenStreetMap; [notes/gates.md](notes/gates.md) |
 
 ## City
 | Fact | Value | Source |
@@ -74,3 +74,7 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 | Direction | anticlockwise round the Kaaba | universal practice; every long exposure in SOURCES.md |
 | Dress | men in ihram (two white cloths) or white robes; women in black abayas or white | f04-418111, f07-162692 |
 | Numbers in the scene | 20,000 cheap figures in lanes + 260 in the Hijr + people on the floors; within 13 m of a walking visitor, 520 library people | scene |
+
+## Sections
+The measurements of the halls, gates and plazas, Mas'a and the Kaaba's body and interior, each with its source:
+[halls](notes/halls.md), [gates](notes/gates.md), [masa](notes/masa.md), [kaaba-inside](notes/kaaba-inside.md).

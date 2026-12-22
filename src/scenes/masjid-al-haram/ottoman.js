@@ -3,7 +3,7 @@
 // stone a warm cream with darker voussoirs; inside, the deep shade by day and lanterns and warm light at night
 // (g02-466514, f04-417630, h01-555897, g01-776144). Built as instanced modules along the court's outline (path.js).
 import { Group, InstancedMesh, Object3D, Shape, ExtrudeGeometry, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, Vector2, PlaneGeometry } from 'three';
-import { OTTO } from './plan.js';
+import { OTTO, PASSAGES } from './plan.js';
 import { frames } from './path.js';
 
 export const meta = {
@@ -64,6 +64,9 @@ export function build(M) {
   const ceil = new PlaneGeometry(bay, D); ceil.rotateX(Math.PI / 2); ceil.translate(0, H - 0.91, D / 2);
   ms.push(inst(ceil, M.plaster, false));
   placeAll(ms, F);
+  // the back wall is open where the gates' ways come in
+  const shut = F.filter((f) => !PASSAGES.some(([x, z]) => Math.hypot(f.x - x, f.z - z) < 7));
+  for (const m of [ms[2], ms[3]]) m.count = shut.length; placeAll([ms[2], ms[3]], shut);
   G.userData.frames = F;
   return G;
 }

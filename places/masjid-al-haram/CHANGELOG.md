@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass, part 3: the whole mosque, inside and out
+- **Changed:** four sections built and joined: the halls (older halls, King Fahd and third expansions, first floor, roof,
+  domes, escalators), the gates and plazas (outer walls, five gates, 13 minarets at their surveyed places, bridges, west
+  and north plazas), the Mas'a (three floors, Safa and Marwa, the green stretch), the Kaaba (granite, kiswa, curtain,
+  gold door, and the room inside). The mataf's outline corrected to the survey (140 x 142 m), the set camera moved to
+  the new roof edge. Explore mode covers the whole site on several floors; the arcade's back wall opens at the
+  passages; the city and hills keep off the site; the sun's shadows follow a visitor out to the plazas.
+- **Checked:** set view day and night, phone by day; 14 inside and outside views; walked mataf to plaza, Safa, the roof
+  and the escalators; a flood fill of the ground floor reaches all 12 places tried; no page errors.
+- **Reviewed by:** Codex (reviews/2026-12-22-codex.md, 3/10 realism, 5/10 accuracy) on the build before this one: its points on
+  the door curtain, belt and minarets are answered here. Orchestrator.
+- **Left:** the rest of the Codex list (crowd, arcades by day and night, Hijr lanterns, Ottoman stone, skyline), the site
+  map, the frame budget, and README "Known gaps".
+
 ## 2026-12-22: second pass, part 2: the true bearing
 - **Changed:** the site turned to its surveyed bearing: the Kaaba's door face looks to 56° (was 50°, estimated from
   photos), from OpenStreetMap way 103914569; the mosque's outer walls line up with the same axes. The ihram worn as in

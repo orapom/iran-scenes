@@ -1,30 +1,24 @@
 // The mataf expansion (2013-2020) round the Ottoman arcade: a ring of pale marble-clad storeys, tall arches on the
 // ground floor and a second tier above with a balustrade, the roof terrace with its light masts (white floodlight
-// clusters that light the mataf at night), and behind it the older halls of the Saudi enlargements as flat roofs
-// stepping out to the gates (g02-466514, f04-807942, g01-776144, h01-581197). Instanced modules along path.js.
-import { Group, InstancedMesh, BoxGeometry, CylinderGeometry, PlaneGeometry, Mesh, Shape, ExtrudeGeometry, LatheGeometry, Vector2, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute, AdditiveBlending } from 'three';
+// clusters that light the mataf at night) (g02-466514, f04-807942, g01-776144, h01-581197). Instanced modules along
+// path.js. The halls behind it, their floors and the roof terrace itself are halls/'s: its rooms open behind these arches
+// when someone comes near, and the lit panels that stand for them from across the mataf are then put away (ringParts).
+import { Group, InstancedMesh, BoxGeometry, CylinderGeometry, PlaneGeometry, Points, PointsMaterial, BufferGeometry, Float32BufferAttribute, AdditiveBlending, DoubleSide, Mesh } from 'three';
 import { glowTexture } from '../../tex.js';
-import { OTTO, RING } from './plan.js';
+import { OTTO, RING, CAM_LOCAL } from './plan.js';
 import { frames, polygon } from './path.js';
 import { archPanel, placeAll } from './ottoman.js';
 
 export const meta = {
-  id: 'masjid-al-haram/expansion', name: { fa: 'توسعهٔ مطاف و شبستان‌ها', en: 'The mataf expansion and the halls' }, kind: 'building', place: 'masjid-al-haram', made: 'code',
-  size: { w: 360, d: 410, h: 33 }, sources: ['places/masjid-al-haram/NOTES.md#expansion'], budget: { tris: 150000 },
+  id: 'masjid-al-haram/expansion', name: { fa: 'توسعهٔ مطاف', en: 'The mataf expansion' }, kind: 'building', place: 'masjid-al-haram', made: 'code',
+  size: { w: 164, d: 166, h: 35 }, sources: ['places/masjid-al-haram/NOTES.md#expansion'], budget: { tris: 150000 },
 };
 
 export const G0 = OTTO.depth + RING.gap;            // the expansion's court face, metres out from the court outline
 export const ROOF = RING.floors[2];                 // the roof terrace (the camera stands on it)
 
-function ringSlab(g0, g1, y0, y1) {
-  const outer = polygon(g1), inner = polygon(g0);
-  const s = new Shape(); outer.forEach(([x, z], i) => (i ? s.lineTo(x, -z) : s.moveTo(x, -z)));
-  const hole = new Shape(); inner.slice().reverse().forEach(([x, z], i) => (i ? hole.lineTo(x, -z) : hole.moveTo(x, -z)));
-  s.holes.push(hole);
-  const g = new ExtrudeGeometry(s, { depth: y1 - y0, bevelEnabled: false, curveSegments: 4 });
-  g.rotateX(-Math.PI / 2); g.translate(0, y0, 0);
-  return g;
-}
+// what halls/ needs of the ring: the first-floor gallery's slab, and the panels it replaces when seen from inside
+export const ringParts = { slab1: null, backs: [] };
 
 export function build(M) {
   const G = new Group(); G.name = 'expansion';
@@ -57,11 +51,12 @@ export function build(M) {
     inst(capG, M.gold, false), inst(lamp0, M.lampGlow, false), inst(lamp1, M.lampGlow, false),
   ];
   placeAll(ms, F);
-  // the roof terrace and the floors as solid rings
-  const roofSlab = new Mesh(ringSlab(G0 + 0.3, G0 + RING.depth, roof - 0.9, roof), M.stoneW); roofSlab.receiveShadow = true; roofSlab.castShadow = true; G.add(roofSlab);
-  const outerWall = new Mesh(ringSlab(G0 + RING.depth - 1, G0 + RING.depth, 0, roof), M.stoneW); G.add(outerWall);
+  ringParts.slab1 = ms[4];   // the panels leave slits where the ring curves: one dim band all round behind them
+  const band0 = [], P = polygon(G0 + 9.3); P.forEach(([x, z], i) => { const [u, v] = P[(i + 1) % P.length]; band0.push(x, 0, z, u, 0, v, u, roof - 0.9, v, x, 0, z, u, roof - 0.9, v, x, roof - 0.9, z); });
+  const bg = new BufferGeometry(); bg.setAttribute('position', new Float32BufferAttribute(band0, 3)); bg.computeVertexNormals();
+  const dim = new Mesh(bg, M.openingW); dim.material.side = DoubleSide; G.add(dim); ringParts.backs = [ms[2], ms[3], dim];
   // the light masts on the roof: every third bay, 2.5 m in from the edge, 10 m tall, a cluster of floodlights on top
-  const MF = F.filter((f, i) => i % 3 === 0 && Math.hypot(f.x - 67, f.z - 7.5) > 30), nm = MF.length;   // none right beside the camera
+  const MF = F.filter((f, i) => i % 3 === 0 && Math.hypot(f.x - CAM_LOCAL.pos[0], f.z - CAM_LOCAL.pos[2]) > 30), nm = MF.length;   // none right beside the camera
   const mastG = new CylinderGeometry(0.16, 0.26, 10, 8); mastG.translate(0, roof + 5, 3.2);
   const headG = new BoxGeometry(1.4, 0.7, 0.9); headG.translate(0, roof + 10.2, 3.2);
   const mast = new InstancedMesh(mastG, M.silver, nm), head = new InstancedMesh(headG, M.lampGlow, nm);
@@ -72,15 +67,6 @@ export function build(M) {
   const gg = new BufferGeometry(); gg.setAttribute('position', new Float32BufferAttribute(gp, 3));
   const glow = new Points(gg, new PointsMaterial({ map: glowTexture(), size: 7, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, color: 0xfff6e8, fog: false }));
   glow.renderOrder = 5; G.add(glow); G.userData.glow = glow;
-  // the halls of the Saudi enlargements beyond: flat roofs (pale stone and white tiles) stepping out to the gates,
-  // the roof parapets lined with arches, and a few low domes on the roofs
-  const halls = new Mesh(ringSlab(G0 + RING.depth, G0 + RING.depth + 70, 0, 21), M.stone); halls.receiveShadow = true; G.add(halls);
-  const hallsTop = new Mesh(ringSlab(G0 + RING.depth + 4, G0 + RING.depth + 66, 21, 21.6), M.stoneW); G.add(hallsTop);
-  const HF = frames(G0 + RING.depth, 6.2), nh = HF.length;
-  const hallArch = archPanel(6.2, 21, 13.5, 16.6, 0.8, 0.8); hallArch.rotateY(Math.PI); hallArch.translate(0, 0, 0.4);
-  const ha = new InstancedMesh(hallArch, M.stone, nh); ha.castShadow = true; G.add(ha); placeAll([ha], HF);
-  // three big roof domes (r08, g01-776144) on the halls' roof, and the outer rim of halls
-  const domeP = [[7.5, 0], [7.5, 1.8], [7.2, 2.6], [6.2, 4.7], [4.5, 6.4], [2.2, 7.4], [0, 7.7]].map(([r, y]) => new Vector2(r, y));
   G.userData.frames = F;
   return G;
 }

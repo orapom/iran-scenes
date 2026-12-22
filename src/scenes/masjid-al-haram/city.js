@@ -7,6 +7,7 @@ import { Group, Mesh, InstancedMesh, BoxGeometry, CylinderGeometry, Object3D, Me
 import { rng, noise2, fbm } from '../../tex.js';
 import { BEARING_X } from './plan.js';
 import { toLocal } from './minarets.js';
+import { cityMask } from './gates/bounds.js';
 
 export const meta = {
   id: 'masjid-al-haram/city', name: { fa: 'شهر مکه و کوه‌ها', en: 'Mecca and its mountains' }, kind: 'terrain', place: 'masjid-al-haram', made: 'code',
@@ -58,7 +59,7 @@ export function build(M) {
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), d = Math.hypot(x, z);
     const ridge = Math.pow(fbm(nH, x / 700 + 20, z / 700 + 20, 5), 1.6) * 2.2;
-    const rise = Math.min(1, Math.max(0, (d - 420) / 900));
+    const rise = (d < 1500 ? cityMask(x, z, 60, 260) : 1) * Math.min(1, Math.max(0, (d - 420) / 900));
     const hgt = rise * (30 + ridge * 210) * (0.6 + 0.9 * Math.min(1, d / 4000)) - 0.5;
     p.setY(i, hgt);
     const t = 0.26 + 0.1 * fbm(nH, x / 90, z / 90, 3);
@@ -73,7 +74,7 @@ export function build(M) {
     const a = r() * Math.PI * 2, d = 290 + Math.pow(r(), 0.7) * 1500;
     const x = Math.cos(a) * d, z = Math.sin(a) * d;
     const ground = Math.max(0, Math.min(1, (d - 420) / 900)) * (30 + Math.pow(fbm(nH, x / 700 + 20, z / 700 + 20, 5), 1.6) * 2.2 * 210) * (0.6 + 0.9 * Math.min(1, d / 4000));
-    if (ground > 70) continue;   // the steep rock stays bare
+    if (ground > 70 || (d < 900 && cityMask(x, z, 26, 1) < 1)) continue;   // the steep rock stays bare
     const h = (d < 600 ? 12 + r() * 32 : 8 + r() * 26) * (ground > 60 ? 0.6 : 1);
     blocks.push([x, ground, z, 14 + r() * 22, h, 14 + r() * 22, r() * Math.PI]);
   }
@@ -92,12 +93,10 @@ export function build(M) {
   tw.forEach(([x, z, w, h], i) => { o.position.set(x, 0, z); o.rotation.set(0, (BEARING_X - 40) * Math.PI / 180 + r() * 0.3, 0); o.scale.set(w, h, w * (0.6 + r() * 0.4)); o.updateMatrix(); tm.setMatrixAt(i, o.matrix); });
   tm.castShadow = true; G.add(tm);
   // --- the clock-tower complex, south (bearing 190 from the Kaaba, 400 m) ------------------------------------------
-  const ct = new Group(); const [cx, cz] = toLocal(190, 400); ct.position.set(cx, 0, cz);
+  const ct = new Group(); const [cx, cz] = toLocal(190.5, 435); ct.position.set(cx, 0, cz);
   ct.rotation.y = -Math.atan2(cz, cx) + Math.PI / 2;
   const cm = windowMaterial(M.U, 0xd6c8ae, 'clock', { lit: 0.45 });
   const box = (w, h, d, x, y, z, mat = cm) => { const m = new Mesh(new BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = true; G.add(m); ct.add(m); return m; };
-  box(240, 60, 150, 0, 0, 30);                                     // the podium
-  for (const [x, z, h] of [[-95, 40, 240], [95, 40, 240], [-80, -10, 230], [80, -10, 230], [-50, 85, 250], [50, 85, 250]]) box(34, h, 30, x, 50, z);   // six towers round it
   box(60, 340, 60, 0, 50, 20);                                       // the central shaft
   box(52, 22, 52, 0, 390, 20);
   const face = new MeshStandardMaterial({ color: 0xf2efe6, roughness: 0.6, emissive: new Color(0.9, 1.0, 0.92), emissiveIntensity: 0 });
