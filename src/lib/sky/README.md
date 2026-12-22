@@ -139,7 +139,7 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - `../sky.js`: the clock (`forPlace`) and the per-mount driver the engine calls.
 - `astro.js`: time zones, sun, moon, planets, sidereal time.  `catalog.js`: the bright stars.
 - `stars.js`: stars, planets and the Milky Way.  `atmosphere.js`: sky colours by sun height and the sky dome shader.
-- `clouds.js`: the layer dome and the shaped clouds.  `presets.js`: weathers and regional presets.
+- `clouds.js`: the layer dome and the shaped clouds.  `puffs.js`: the small heads on a cumulus, a texture made once.  `presets.js`: weathers and regional presets.
 - `grade.js`: the light on the land.  `headings.js`: which way each scene looks.
 - `darkness.js`: each place's Bortle class and what it means for the stars, the Milky Way, the moon, city glow and haze.
 - `behind.js` (22 Dec 2026): everything in the sky is drawn at the back of the depth range, so trees, walls, domes and
@@ -149,3 +149,8 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
 - 22 Dec 2026: the clock also holds the weather (`weather`, `wx`) and each mount's driver runs `../weather.js` from its
   hooks (see `../weather/README.md`); five heavy skies in `presets.js`: `nimbostratus`, `nimbostratus-dark`, `storm`,
   `snow-sky`, `dust-storm`. In fair weather nothing changes.
+- 22 Dec 2026: the shaped clouds (cumulus, towering cumulus, cumulonimbus, lenticular) redrawn after photos of fair-weather
+  cumulus: they were grey, see-through and covered in fine swirls. Now big domes joined by a soft maximum, small round heads
+  on them from `puffs.js` (its mip levels smooth a far cloud), light that wraps round as it does inside a cloud and always falls a little from the open sky above: white
+  tops, a flat light-grey base, an opaque middle, wispy edges, a bright rim before the sun. The API is the same, and the
+  frame time is within the run-to-run noise. Checked on Chogha Zanbil, Persepolis and Damavand: day, sunset and night, desktop and phone.
