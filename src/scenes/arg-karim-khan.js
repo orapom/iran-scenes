@@ -13,6 +13,7 @@ import { build as doorBays } from './arg-karim-khan/parts/door-bay.js';
 import { build as stepRails } from './arg-karim-khan/parts/step-rail.js';
 import { build as carvedDado } from './arg-karim-khan/parts/carved-dado.js';
 import { build as talarWalls } from './arg-karim-khan/parts/talar-walls.js';
+import { build as orosiInside } from './arg-karim-khan/parts/orosi-inside.js';
 import { partHooks } from '../lib/part.js';
 
 const views={
@@ -38,7 +39,7 @@ export default {
     const root=new Group(); root.name='Arg-e Karim Khan'; scene.add(root);
     const night={value:0}, M=surfaces(night);
     const solids=assembly(root,M);
-    root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS));
+    root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS),orosiInside(ctx,WINGS));
     for(const part of [wideWindows,doorBays,carvedDado,talarWalls]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
     // Keep the plaza clear above the sunken bath and the exposed tower footing.
     const square=new Shape().moveTo(-100,-116).lineTo(-100,116).lineTo(100,116).lineTo(100,-116).closePath();

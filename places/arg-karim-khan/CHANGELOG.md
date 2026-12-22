@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 08
+- Changed: coloured-glass windows inside the rooms, with their light on the floors
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-08.md
+
 ## 2026-12-22: build step 07
 - Changed: talar plasterwork: niche panels, muqarnas cornices, pine ceilings and tiered alcoves
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
