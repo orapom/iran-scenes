@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: ready for switching eras without a stop
+- **Changed:** the build runs in steps (`steps()` in `kazerun-bazaar.js`, `matsBySteps()` in `mats.js`); each era has its own lamp state, so both can be alive at once; the drawn
+  sheets are shared by the eras. Nothing looks different.
+- **Reviewed by:** builder only: pictures day and night, both eras; `tools/check-era-switch.mjs`.
+- **Left:** hand the steps to the engine (`build` as the generator itself) once the engine that takes them is live.
+
 ## 2026-12-22: fourth pass, Shohada Square set right, three neighbours
 - **Corrected:** the Shohada mosque stood about 30 m too far north and turned wrongly; it, the round island, the garden north of it, the edge of the square and the
   two streets to the west now follow the satellite image.

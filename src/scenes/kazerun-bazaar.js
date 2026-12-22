@@ -4,7 +4,7 @@
 // ./kazerun-bazaar/layout.js, one thing per file beside it; this file only assembles and lights them.
 import { Vector3, Color, DirectionalLight, FogExp2, Group, MathUtils, PCFShadowMap } from 'three';
 import { Bufs } from './kazerun-bazaar/geo.js';
-import { mats, LIGHT } from './kazerun-bazaar/mats.js';
+import { matsBySteps, LIGHT as light } from './kazerun-bazaar/mats.js';
 import { LANES, setEra, fronts, SQ, ROUND } from './kazerun-bazaar/layout.js';
 import { vaultLane, portal } from './kazerun-bazaar/vault.js';
 import { shedLane, boardLane, matLane } from './kazerun-bazaar/shed.js';
@@ -28,8 +28,8 @@ const at = (x, y, z) => { const p = mouth(x, z); return new Vector3(p[0], y, p[1
 const VIEW = { pos: at(1.5, 1.68, 10.6), look: at(0.75, 1.95, 0), fov: 47 };
 const HEAD = (Math.atan2(VIEW.look.x - VIEW.pos.x, -(VIEW.look.z - VIEW.pos.z)) * 180 / Math.PI + 360) % 360;
 
-function build(ctx) {
-  const t0 = performance.now(), { scene, renderer, lights } = ctx, old = ctx.era === 'complete', root = new Group(), tick = {}, lap = (n) => { tick[n] = Math.round(performance.now() - t0); }, M = mats(ctx); lap('mats');
+function* steps(ctx) {   // stops at each yield, so that another era can be built while the visitor walks on
+  const t0 = performance.now(), { scene, renderer, lights } = ctx, old = ctx.era === 'complete', root = new Group(), tick = {}, lap = (n) => { tick[n] = Math.round(performance.now() - t0); }, M = yield* matsBySteps(ctx), LIGHT = light; lap('mats'); yield;
   setEra(old);
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0001); ctx.camera.near = 0.12; ctx.camera.far = 40000;
   // the lanes, each its own group so that what is out of sight is not drawn
@@ -42,19 +42,19 @@ function build(ctx) {
       vaultLane(B, l, roof, { r, wires: !old });
       for (const [s, e] of [[0, -1], [q.len, 1]]) { const p = q.at(s, 0); if (['main-4', 'abafath-2'].includes(l.id) && e > 0 || l.id === 'east-1' && e < 0) continue; const h = l.w / 2 + 0.7, d = q.dir(s), a = [p[0] - d[1] * h * -e + d[0] * e * 0.02, p[1] + d[0] * h * -e + d[1] * e * 0.02], b = [p[0] + d[1] * h * -e + d[0] * e * 0.02, p[1] - d[0] * h * -e + d[1] * e * 0.02]; portal(B, b, a, roof, l.w, old ? 4.5 : 5.2, { sky: 0.55, th: 0.3 }); }
     } else if (roof === 'mats') matLane(B, l, { r }); else if (roof === 'boards') boardLane(B, l); else shedLane(B, l, { r });
-    B.meshes(M, g); g.name = l.id; lanes.add(g);
+    B.meshes(M, g); g.name = l.id; lanes.add(g); yield;
   }
-  lap('lanes'); const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
+  lap('lanes'); yield; const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
   const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG);
-  lap('streets'); const H = houses(M, old); lap('houses'); const L = land(M, old); lap('land'); const W = wares(M, old), O = old ? oldTown(M) : null, Mq = old ? null : mosqueAt(M, renderer), New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M)];
+  lap('streets'); yield; const H = houses(M, old); lap('houses'); yield; const L = land(M, old); lap('land'); yield; const W = wares(M, old), O = old ? oldTown(M) : null, Mq = old ? null : mosqueAt(M, renderer); yield; const New = old ? [] : [marketAt(M), shrineAt(M), seminaryAt(M)];
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots]; if (!old) for (let i = 0; i < 7; i++) { const a = i * 0.898, k = ROUND.r * 0.4; spots.push([ROUND.c[0] + Math.cos(a) * k, ROUND.c[1] + Math.sin(a) * k, 'orange', 1.9]); }
   if (!old) for (const [e, n, k] of [[-172, 107, 1.7], [-164, 95, 2], [-160, 114, 1.6], [-152, 116, 1.9], [-152, 100, 1.7], [-135, 100, 2], [-131, 115, 1.7], [-126, 92, 1.8], [-122, 82, 1.6], [-109, 97, 1.8], [-107, 106, 1.5]]) spots.push([e, -n, 'orange', k]);   // the garden north of the round: trees stand there, their places are inferred
   if (!old) for (const u of [-10.5, -6.6, 8.6]) { const c = Math.cos(MOSQUE.yaw), s = Math.sin(MOSQUE.yaw); spots.push([MOSQUE.x + u * c + 7.4 * s, MOSQUE.z - u * s + 7.4 * c, 'orange', 1.15]); }   // before the mosque
-  const T = trees(M, spots); lap('trees'); const GD = goods(M, open, old); lap('goods'); const box = goodsBoxes(open), people = folk(ctx, open, old, VIEW.pos);
+  const T = trees(M, spots); lap('trees'); yield; const GD = goods(M, open, old); lap('goods'); yield; const box = goodsBoxes(open), people = folk(ctx, open, old, VIEW.pos);
   root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O); if (Mq) root.add(Mq); if (New.length) root.add(...New); scene.add(root, ...people.groups);
 
-  lap('people');
+  lap('people'); yield;
   // the sun, its shadows drawn round the visitor and only when they have moved
   const RAD = 46, SM = ctx.quality === 'low' || matchMedia('(pointer: coarse)').matches ? 2048 : 4096, sun = new DirectionalLight(0xffffff, 3), dir = new Vector3(0.4, 0.8, 0.45).normalize(), mid = new Vector3(1e9, 0, 0), tmp = new Vector3(), aimed = new Vector3();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
@@ -92,4 +92,5 @@ function build(ctx) {
 // what is walked on in a group: its floor meshes
 const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt'].includes(m.name)) L.push(m); }); return L; };
 
+function build(ctx) { const g = steps(ctx); for (;;) { const r = g.next(); if (r.done) return r.value; } }   // for an engine without slices
 export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build };
