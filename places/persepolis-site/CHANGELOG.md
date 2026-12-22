@@ -5,6 +5,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the Tripylon (Council Hall), today and complete
+- **Added:** the three carved doorways with the enthroned king and the king walking under his parasol, the four-column hall,
+  the two porticoes, the northern stairway with its nobles, guards and beasts, the southern stair, inner court, vestibule and
+  western rooms, the ways to the Apadana's side, the Hadish's side and the street, the modern shelters and walkway. As built
+  also walls, ceilings, doors and red floor. Walkable, and on the site map (9 places). Measures: PLAN.md, "Part 7".
+- **Reviewed by:** the orchestrator against the photos and on the merged build (day and night, no console errors).
+  Codex: unavailable (usage limit), to be done at the next pass. The reviews owed for fix pass 1, the Tachara, the Hundred
+  Columns and the Hadish were done after they went live; their findings are the brief of fix pass 2 (breakage as real
+  geometry, the Unfinished Gate, the bulls' flanks, rounder reliefs, stone colour, the complete state at night).
+- **Left:** the beasts and faces are flat and linear beside the photographs; the nobles all in profile; the hall's
+  human-headed capitals shown as bulls; as-built heights are a judgement; reliefs appear late on a busy machine (over 28 s seen); frame times to measure on an idle machine.
+
 ## 2026-12-22: the Hadish and the palaces G, D and H, today and complete
 - **Added:** the Hadish on its platform of living rock: the portico, the hall of 6 x 6 columns, both apartments, 40 stone
   frames with their reliefs, the western stair with the winged symbol, the four-flight eastern stair, the upper court and its

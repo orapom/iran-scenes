@@ -455,3 +455,55 @@ add 0.6-6.7 ms in their own views (dpr 1, machine under heavy load): the 6 ms bu
 
 **Left out, for the next pass**: the two outer niches the report suspects south of the small rooms; every text (panels, antae, doorways, garments, column tori): plain, until each is confirmed sign by sign; the guards on the stairs' newels; the guardian animals at the gates; the
 two guards cut in the rock beside the south-western stair; the servants' attributes in their real order; the pavilion below palace H; the benches today; visitors.
+
+## Part 7: the Tripylon
+
+The Central Palace, the report's Council Hall. Status 22 Dec 2026, pass 1: built in both states (`tripylon*.js`, listed in `tripylon.js`, registered in `parts.js`). Tripylon frame: u east, v south, origin the
+measuring stone in the middle of the hall. **M** measured in the excavation report's drawings (figs 51-57, page scans of the 1953 publication) or its text, **T** a trace on the ground, the satellite or a photo,
+**A** analogy or estimate. Reference images: records-tripylon.md in the work folder. Every wall, frame, floor and column in coordinates: `tripylon-plan.js`.
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Place | hall centre at tx 120.4, tz 195.4 | T: satellite and the Apadana's platform; ±1.5 m |
+| Levels | northern court y 0.02, stair's foot 0.11, floor 2.74, western rooms and southern vestibule 3.64, street by the harem -2.4 | M (the report's levels less 11.71); high |
+| Hall | 15.46 m square inside, four columns 5.2 x 5.26 m apart | M, figs 51, 52; high |
+| Porticoes | north 15.8 m wide between towers, two columns at v -15.5, its edge at v -20.95; south two columns at v 15.8 | M, fig. 52; high |
+| Doorways (3) | opening 2.8 x 6.72 m, 2.6 m deep, 9.1 m to the cornice's top | M, fig. 56; high |
+| Column | bell base on a round plinth 0.135 m high, full torus, 36 flutes, capital under double bulls | M for the base, girth and order of the parts, fig. 54 (1:40); the flutes' number and the height, 10 m to the beams, A, low |
+| Benches | 0.53 m deep, 0.495 m high | M, fig. 56; high |
+| Northern stairway | on each side 20 + 2 + 8 risers of 8.8 cm, 27.7 m long, 7 m deep; the middle 7.3 m wide; parapet 0.70 m over the steps | M, fig. 53; high |
+| Southern stairway | six risers of 15 cm, 2.45 m wide, parapets 0.265 m | M, fig. 57; high |
+| Inner court and western rooms | court 28 x 10.5 m with two porches; the rooms west of the corridor on wooden columns | M / the report's reconstruction, fig. 52; medium. The eastern half had washed away: mirrored from the west |
+| Eastern edge today | dry-stone wall 21.8 m long, 1 to 2.2 m high, great rough blocks under the doorway | T, one photograph from the mountain; line and height ±0.5 m |
+| Shelters today | one over the stairway, one over the eastern doorway | T, satellite and photographs; ±1 m, heights ±0.5 m |
+
+**What the carvings show** (the report's description, plates 62-87): north and south doorways, the king with staff and flower under the parasol, two attendants behind, the winged symbol above; east, the king enthroned and
+the prince behind him, on a dais carried by twenty-eight bearers in three rows. Stairway: four guards each side of a blank panel, sphinxes and palmettes over them; the lion on the bull standing on the outer front and lying along the slope of the
+inner one; guards at the landings and ends; Persian nobles in fluted tiaras and Medes in round caps climbing, holding flowers or each other's hands. Southern stairway: nine guards outside each parapet, servants with food inside.
+
+**Today**: the northern doorway under a lintel put back in new stone, the south's western jamb, the east's two (plates, photographs); the western walls restored in low clay, a stone kerb north and east; bases, drums and rubble laid along the hall's
+western side and the southern portico: in kind and place, not one by one (A).
+
+**As built**, how sure each choice is:
+
+| Choice | Grade and evidence |
+|---|---|
+| Walls, rooms, openings | M: the report's reconstructed plan |
+| Heights: hall roof 12 m over the floor, corridors 10.4, low rooms 6.4, towers 1.2 m over the hall | A, low |
+| Bulls on all capitals | A: the hall's bore bearded human heads (a gap, below); the court's porches horned beasts |
+| Two-leaved doors | A, low |
+| Red floor, pale plaster, braziers, stepped merlons on the roofs | A, low (the Tachara's; the stair's own merlons are M) |
+| The way down from the north-eastern guardroom to the street by the harem | T for the way, A for its 30 steps, low |
+
+**The terrace round it**: `sinkTripylon()` (in `tripylon-ground.js`, called in the scene file) takes the terrace's rough top down under the northern court, the eastern way and the western rooms, and meets the floor of the Hall of a Hundred Columns' street.
+Today the eastern doorway ends at the dry-stone wall: the walk goes round by the northern court.
+
+**Files**: `tripylon-plan.js`, `tripylon-stone.js` (the Hadish's stone under this place's own light, shadow and roofs, and the doorways' amber, cracked variant), `tripylon-ground.js`, `tripylon-platform.js`, `tripylon-stair.js`, `tripylon-south.js`,
+`tripylon-frames.js`, `tripylon-columns.js`, `tripylon-hall.js`, `tripylon-shelter.js`, `tripylon-figures.js`, `tripylon-beasts.js`, `tripylon-atlas.js` (16 x 10.25 m of relief).
+
+**Checked** (22 Dec 2026): both eras, day and night, 1280 x 800 and 375 x 812, console clean; the walk goes up both wings of the northern stairway, through the portico, hall and southern doorway, over the inner court, up the southern stair to
+the vestibule, into the western rooms; jambs, walls and columns stop it; every place on the site map can be reached. The default view is the same picture as without the part (only the moving birds differ). Frame time: each piece adds under
+1 ms in its own view, but the machine was under very heavy load and whole frames there took 5-24 ms: the 6 ms budget is not proved.
+
+**Left out, for the next pass**: the human heads of the hall's capitals and the horned beasts of the court's; nobles turned to face us, their neck rings and bow cases one by one; softer, rounder modelling of the beasts and faces; the bearers'
+dress nation by nation (types only); the trees at the ends of the nobles' rows; the glass screens at the eastern doorway; the masons' marks; visitors.
