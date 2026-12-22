@@ -281,6 +281,28 @@ Check: the mirror hall's far side doors come out at z -7.4 to -9.2, and the logg
 | the bathroom behind it | only the door (x -4.4, one step up), two more steps, yellow marble, a basin and a column are seen | C | 200, 220 |
 | its furniture | bedroom as in 031, small room as in the walk-through (1:46-2:02), ± 0.3 m; the glass case with coats is seen through the door in 031 | C | 031; 200 |
 
+## Green Palace lower floor
+
+No drawing is published. Pass 10 found where the rooms lie from the walk-through film (stills green-palace-227 to 234, 221-224), read in its order:
+down from the south-west low door towards the garden, left into the lobby, right into the columned hall, straight on into the red hall, up the red stair and out through a second low door
+opposite the first. Three independent checks: the columned hall's only window falls on the garden bay's basement window (162); the red hall's two front windows on the outside's at x -9.1
+and -12.68; its end window on the bay of the north-east side. Frame: as above, but y = 0 at the lower floor, 3.43 m below the main floor.
+
+| What | Value | How sure | Source |
+|---|---|---|---|
+| When | storeroom and servants' rooms at first; made into a reception hall, dining hall and two guest bedrooms with baths in 1350-52 (1971-73) | A | the museum's panels in the film (32:28, 33:02) |
+| Columned hall, published | 58 m²; satin damask walls and curtains, moquette with a blue border, gilt bronze chandelier (French), carpet 9 m² (Isfahan) and rug 3 m² (Nain) | A | the same panel |
+| Red hall, published | "?0 m²": the first digit cannot be read (6 by the solution); satin damask, cream moquette with a red border, chairs of the 18th-century English kind | A / gap | panel at 33:02 |
+| Red hall | x -14.76 to -3.3, z 3.07 to 8.21 (5.14 m wide); cornice 3.00, ceiling 3.13; windows' frames 1.94 wide, 2.83 high, sill 0.85; end niche 1.48, projection z 4.53-6.80 | C | solved: 152 (1.1 px rms), 215 (0.9), two stills (1.1, 0.7); scale: the outside's windows 3.58 m apart; the length from 60 m² |
+| Floor's level | 3.43 m below the main floor, 1.35 below the paving | C | the commodes' feet in 152, 215 and the still at 33:08 ask for the same shift (0.28 m) of the solution; the windows' heads then lie 0.05 m from the outside's |
+| Stairs | 1.68 m down from the entrance hall: 10 risers of 0.168, treads 0.28 (D) | C / D | the levels; only four risers are seen together |
+| Second low door | in the hall's north-east wall, opposite the first, taken as its mirror | C | stills 33:38-33:42 |
+| Columned hall | 5.7 m wide, end wall z -10.1, column pairs at z -2.1 and +0.1, ±1.62 from the axis; columns 2.34 high on a kerb of 0.12, 0.23 thick | C (±0.3) | by hand from horizon, vanishing point and heights in 211 and the stills at 32:19, 32:36; scaled by the red hall's height; to the near columns 58 m² |
+| Lobby | 5.2 × 3.3 m between its ledges, doorways 1.24 m wide, 2.84 high; leaves 2.36 | C / D | still at 32:01; the ledges' plan by eye |
+| Heights | hall's ceiling 3.10; lobby's vault 3.36 (D); landing's ceiling 3.52: drawn 0.1-0.2 m higher than the floor above allows, so that a standing visitor passes under it | C / D | – |
+| Furniture | placed ±0.3 m: red hall as in 152, columned hall as in the film (32:32-32:42) | C | the same |
+| Not known | the two guest bedrooms and their baths (doors shut); the red hall's near end wall; the ceilings over the red stair and the lobby | gap | – |
+
 ## Other buildings
 
 | Building | Fact | Grade | Source |

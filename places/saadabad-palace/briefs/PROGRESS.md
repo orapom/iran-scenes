@@ -295,3 +295,35 @@ PASS 9c DONE
 - 20:33 lions sculpted anew (distance field -> Blender decimate -> packed mesh), beside 109, 116, 140, day and night
 - 20:34 PUBLISHED 97d0ac9 Saadabad Palace: the Green Palace's two marble lions sculpted 
 - 20:35 DINING ROOM PLACED: 192's far wall is 905 px wide, its dado, cornice and panels in the khatam room's proportions, its right wall's panels fall where the mirror hall's wall has them in the twin room: it is the khatam room's twin north-east of the mirror hall (x -9.44 to -4.32, z -5.65 to 1.82), camera at z 0.75, eye 1.65; 134 is its end wall with the two cabinets (3.71 mm a pixel). Building
+- 20:43 PUBLISHED aa32987 Saadabad Palace: the Green Palace's dining room
+- 20:46 the live page opened day and night: all seven rooms of the Green Palace load, no errors. Own server (8245) stopped, own worktree removed, renders deleted; 8 frames in .work/saadabad-palace/shots/
+
+## What still differs from the photos after pass 9
+1. Mirror bedroom: straps, medallions and stars are freer and more regular than the real ones, the tone paler than the gold of 053; the mirrors do not mirror the furniture; the crest over the mantel (166, 201) is another year's arrangement.
+2. Bay on the north-east side: proved from inside, its look outside assumed. Bathroom: only what its door shows.
+3. Dining room: one old, altered photo and one of 2026; panels' single flowers, the consoles' horses, the carpet and the second side window are not from evidence.
+4. Lions: plainer faces, the mane shorter on the chest.
+5. Opening view: the wood behind the spruce is still simpler and greener than in 167; the lamp post plainer; curtains darker.
+
+## Next pass: where to go on
+- The Green Palace's basement: corridor with flame-stitch cloth from the low door by the stair (113, 153, 221), reception hall with white columns (211, 222), red dining hall (152, 212, 215, 223); first find where they lie under the house (basement windows' rows, the videos He843 and p059tlo). Then the garden's axis (086, 122, 127, 181, 191).
+- Tools: .work/saadabad-palace/ gp9.mjs (free cameras, WP=1 for the White Palace), open.mjs, ab.mjs (beside the live site), w9b.mjs (keys), p9d/ (stall.mjs, long.mjs, hash.mjs, pano.py, ortho.py, bed.py, cam.py, pair.py), lion/go.sh, pub.sh; they need a worktree at .work/saadabad-palace/wt (b.sh fills it) and the server on 8245.
+
+## For the orchestrator
+- Codex: reviewed before this pass; run one on the Green Palace's rooms before the next. Findings for all scenes in SHARED-FINDINGS.md.
+- Frames measured at load 38-342 only; beside the live site no difference beyond the noise.
+PASS 9 DONE
+
+# Pass 10
+- 20:47 started. Read the rules, plan, log, orchestrator's notes. The entry stall was fixed in pass 9. Order: Green Palace's basement (find where it lies, then its rooms), then the garden's axis.
+- 20:48 Codex: tried, at its usage limit: unavailable. The walk-through video's minutes 31:20-33:50 and the news film's 1:00-5:50 cut again into dense stills (.work p10/a, p10/b): way down and both halls seen.
+- 20:49 BASEMENT PLACED from the walk-through (31:47-33:42): the south-west low door leads to a stair running towards the garden (113, 153), at its foot a left-hand door into a lobby under the landing; right of the lobby the white-columned hall under the mirror hall (one window, the garden bay's), ahead the red dining hall under the bedroom and small room (front windows on its left); from its near corner a red stair climbs to a second low door in the entrance hall, opposite the first (33:38-33:42)
+- 20:52 sizes from 152, 211 (horizon, vanishing point, commode and eye height, the panel's figures): dining hall 6.0 x 11.8 m, 3.55 high, floor 3.9 below the main floor; its left window comes out 2.0 m from the end wall, the outside's gives 2.07. Hall with columns: 6.1 m wide, panel says 58 m2, carpet 9 m2, rug 3 m2; satin damask walls, moquette with a blue border
+- 20:56 dining hall SOLVED (.work p10/dine.py: 152, 215 and two video frames, 0.7-1.1 px rms; scale from the two front windows' spacing): 5.59 m wide, cornice 3.22 above its floor, windows 3.04 high (their heads come out 0.06 m from the outside's), end wall x -14.79, its end window on the bay's axis; panel's 60 m2 gives the length 10.7. Columned hall read by hand from 060, 077, 211: 6.1 wide, end wall as upstairs, column pairs 7.7 and 9.6 m from it (x 6.1 = the panel's 58 m2). Basement floor 3.66 below the main floor.
+- 20:58 levels set by the commodes' feet in 152, 215 and 109 (all three ask for the same 0.28 m): hall 5.14 wide x 11.45, cornice 3.00, window heads 2.83, basement floor 3.43 below the main floor; stairs of 10 risers. Columned hall 5.7 wide, column pairs at z -2.1 and -0.2. Next: build rooms/lower/ (plan, flame stair, lobby, columned hall, red hall, red stair)
+- 21:07 rooms/lower/ written: plan, stuffs, stairs (flame-stitch and red), columned-hall, red-hall and their things; next: doors in the entrance hall, interior.js, explore level, sitemap, first frames
+- 21:12 first frames beside 152, 030, 113 and six stills: walls, windows, beams, columns, doors and furniture sit where the photos have them; now colours, light, straps, door heads, chairs, shell (.work p10/v.py cameras, p10/p.py pairs)
+- 21:17 the placement holds from outside too: green-palace-162 shows one large basement window on the garden bay's axis, where the columned hall's only window must be
+- 21:20 FROM THE ORCHESTRATOR: the owner asked for a pause. Reach a safe point now (files saved, builds without errors), publish only what is finished and checked, start no new part, log where to go on, then end WITHOUT writing PASS 10 DONE. You will be stopped at about 21:31.
+- 21:27 walked with the keys: hall, flame-stitch stair, lobby, columned hall, red hall, red stair, hall again; furniture stops the walker; map jumps right; console clean. The elevation data's ground ran through the lower floor (one could step over to it by the settee): closed. Next: night, phone, times, stall, records, publish
+- 21:28 entering the Green Palace: longest frame 61 ms before the door, under 45 ms inside (load 24), so still no stop. Night and phone seen: right

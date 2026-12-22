@@ -82,7 +82,7 @@ gives the reasons; the orchestrator confirms before pass 2).
    sculta; the setting on Alikhan hill with its stairs; then each room, the mirror hall first: mirror work in code
    + sculta, chandeliers in Blender)
    Pass 9b: khatam room. Pass 9: small dark-papered room and mirror bedroom (`rooms/small-room.js`, `bedroom*.js`), rooms made in slices (`../slices.js`: a room is a generator `steps`, add it to `rooms/index.js`, its box to `interior.js`).
-   And the dining room (`rooms/dining-room.js`). Left inside: the basement (152, 153, 211, 212, 215, 222, 223); then the garden's axis.
+   And the dining room (`rooms/dining-room.js`). Pass 10: the lower floor (`rooms/lower/`, explore level `gpl`, built at y = 0 and lowered by LOW): both stairs, lobby and columned hall, red dining hall. Every photographed room is built. Next: the garden's axis (`green-palace/garden.js`).
 ### 5. The Ahmad Shahi palace — `ahmad-shahi/` (the two-storey verandahs, the red roof; then the rooms)
 ### 6. The other palaces and museums, by size and how much is known (PARTS.md has the full list and order):
    the octagonal palace (OSM «کاخ موزه سعدآباد»), Fine Arts, Military, Royal Dishes, Royal Costume, Negarestan,

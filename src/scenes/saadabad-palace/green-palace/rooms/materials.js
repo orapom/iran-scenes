@@ -13,7 +13,7 @@ export const meta = {
   id: 'saadabad-palace/green-palace-mirror-work', name: { fa: 'آینه‌کاری و گچ‌بری سبز و نقره‌ای', en: 'Green Palace: mirror work and silver-green plaster' },
   kind: 'material', place: 'saadabad-palace', made: 'code', sources: ['places/saadabad-palace/refs/green-palace (113, 115, 117, 119, 130, 133, 135, 136, 145, 190)'],
 };
-export const eye = { value: new Vector3() }, day = { value: 1 };                      // the eye in the building's frame, above the main floor
+export const eye = { value: new Vector3() }, eyeLow = { value: new Vector3() }, day = { value: 1 };                      // the eye in the building's frame, above the main floor; eyeLow: above the lower floor (lower/)
 export const env = (o) => Object.assign(roomEnv(o), { uEye: eye, uDay: day });
 const grey = (h) => { const v = Math.round(255 * Math.max(0, Math.min(1, h))); return v; };
 // drawing tools on a height map: red the height, green 1 where a broad bevelled strip of mirror lies

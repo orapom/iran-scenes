@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 10, the Green Palace's lower floor
+- **Added:** the lower floor, down two stairs from two low doors that now stand open on both sides of the entrance hall. South-west: the stair hung with flame-stitch cloth, its arch, runner and corridor. Below: the lobby with its ledges of short
+  columns, watered silk and coves of dark panes in a gilt lattice; the reception hall with the white fluted columns, grey damask, chimneypiece and gilt mirror, bookcase, cases, urns, crystal lights and seats round two carpets; the red dining
+  hall, 11.5 m long: crimson damask, windows in white and crimson frames, red lacquered ceiling with gilt-edged ogee straps, the table laid for twenty-four, marquetry secretary, chandelier. North-east: the red stair with the silver shell before its window.
+  Where the rooms lie was worked out from the walk-through film and checked from outside (NOTES.md). Site map: a floor of its own; explore mode: a level of its own.
+- **Changed:** in explore mode the ground of the elevation data no longer runs on inside the palace's walls (one could step over to it from the lower floor). The near plane comes in while one walks under the low doors.
+- **Reviewed by:** Codex: unavailable (tried, at its usage limit). Own check beside green-palace-113, 152, 153, 215 and stills of the film from their own cameras, day and night, desktop and phone; walked with the keys down one stair and up the other, furniture stops the walker, map jumps, console clean. Frame times beside the live site equal within the noise.
+- **Left:** the two guest bedrooms and their baths were never photographed: shut. Mirrors reflect a flat tone; damask, tapestries, marquetry and bronzes are simpler than the real ones; the dark glazed case and floor lamps of the film are left out. Next: the garden on the palace's axis.
+
 ## 2026-12-22: pass 9, the Green Palace's dining room
 - **Added:** through the mirror hall's north-east front door, now open: the dining room, 5.1 x 7.5 m, the khatam room's twin: the two built-in white and gilt cabinets with their turned columns and lattice doors, painted panels planned like
   carpets in six designs, white and blue-grey dado, pale blue frieze, sea-green silk, the round-ended table with six chairs and green glass vases, half-round consoles, crystal chandelier. Site map and walking shapes.

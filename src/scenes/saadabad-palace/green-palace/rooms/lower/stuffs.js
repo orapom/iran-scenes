@@ -1,0 +1,56 @@
+// What the Green Palace's lower rooms are clad in: flame-stitch cloth (green-palace-113, 153, 221), crimson satin damask (152, 215), warm grey damask in a net of small medallions (211 and the
+// walk-through, 32:36), moquette with a key border (red round the dining hall, blue-green round the columned hall), red lacquer, and the lobby's vault of dark green panes in a gilt lattice. All drawn or
+// computed here from looking at the photographs. Also the small wall-building helpers these rooms share.
+import { CanvasTexture, LinearMipmapLinearFilter, RepeatWrapping } from 'three';
+import { whole } from '../../../slices.js';
+import { mk } from '../../../white-palace/rooms/light.js';
+import { silkPattern } from '../../../white-palace/rooms/surfaces.js';
+import { env, goods, eyeLow } from '../materials.js';
+
+export const meta = {
+  id: 'saadabad-palace/green-palace-lower-stuffs', name: { fa: 'پارچه‌ها و موکت زیرزمین کاخ سبز', en: 'Green Palace: cloths and carpets of the lower floor' },
+  kind: 'material', place: 'saadabad-palace', made: 'code', sources: ['places/saadabad-palace/NOTES.md#green-palace-lower-floor', 'places/saadabad-palace/refs/green-palace (113, 152, 153, 211, 215, 221, 222, 223)'],
+};
+export const lowEnv = (o) => Object.assign(env(o), { uEye: eyeLow });
+let NET = null, KEY = null;
+const tex = (cv) => { const t = new CanvasTexture(cv); t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 8; return t; };
+// the grey damask: a net of curved leaves with a small bunch of petals in every mesh; one tile holds two rows
+export function* netSteps() { yield; if (NET) return NET; const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, S, S); x.fillStyle = x.strokeStyle = '#fff'; x.lineCap = 'round';
+  const leaf = (a, b, L, W, t) => { x.save(); x.translate(a, b); x.rotate(t); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(L * 0.5, -W, L, 0); x.quadraticCurveTo(L * 0.5, W, 0, 0); x.fill(); x.restore(); };
+  for (const [a, b] of [[128, 128], [384, 128], [0, 384], [256, 384], [512, 384], [0, -128], [256, -128], [512, -128], [128, 640], [384, 640]]) { yield; for (const s of [-1, 1]) for (const k of [-1, 1]) { x.lineWidth = 13; x.beginPath(); x.moveTo(a, b + k * 128); x.bezierCurveTo(a + s * 24, b + k * 86, a + s * 104, b + k * 74, a + s * 128, b); x.stroke(); for (let i = 1; i < 5; i++) { const t = i / 5; leaf(a + s * 128 * t ** 0.8, b + k * 128 * (1 - t ** 1.25), 34, 11, (k > 0 ? -1 : 1) * (s > 0 ? 0.2 : 2.9) + i * 0.1); } }
+    for (let i = 0; i < 8; i++) leaf(a, b, i % 2 ? 40 : 62, i % 2 ? 11 : 16, i * 0.7854 + 1.5708); x.beginPath(); x.ellipse(a, b, 13, 13, 0, 0, 7); x.fill(); for (const s of [-1, 1]) { x.beginPath(); x.ellipse(a, b + s * 82, 8, 13, 0, 0, 7); x.fill(); } }
+  yield; return NET = tex(cv); }
+// a running key between two lines: u along (one key), v across
+export function* keySteps() { yield; if (KEY) return KEY; const W = 256, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#fff'; for (const [y, h] of [[8, 12], [32, 7], [217, 7], [236, 12]]) x.fillRect(0, y, W, h);
+  const L = 16, P = [[0, 200], [40, 200], [40, 56], [216, 56], [216, 164], [112, 164], [112, 110], [160, 110]]; x.strokeStyle = '#fff'; x.lineWidth = L; x.lineJoin = 'miter'; x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...p)); x.stroke(); x.fillRect(0, 192, W, L); yield; return KEY = tex(cv); }
+export function* stuffSteps() { yield* netSteps(); yield* keySteps(); }
+const FLAME = `float qx = floor(p.x / 0.004) * 0.004, cw = p.x / 0.142, ci = floor(cw), h0 = h11(vec2(ci, 3.0)); float t1 = abs(fract(cw) * 2.0 - 1.0), t2 = abs(fract(cw * 2.0 + 0.25) * 2.0 - 1.0); float lift = 0.10 * t1 + 0.045 * t2 + 0.012 * sin(qx * 9.0) + 0.006 * h11(vec2(floor(p.x / 0.004), floor(p.y / 0.05)));
+  float w = (p.y + lift) / 0.17, kk = floor(fract(w) * 8.0); vec3 A = kk < 1.0 ? vec3(0.62, 0.50, 0.34) : kk < 2.0 ? vec3(0.53, 0.37, 0.22) : kk < 3.0 ? vec3(0.46, 0.21, 0.125) : kk < 4.0 ? vec3(0.55, 0.34, 0.23) : kk < 5.0 ? vec3(0.62, 0.48, 0.33) : kk < 6.0 ? vec3(0.42, 0.33, 0.20) : kk < 7.0 ? vec3(0.48, 0.25, 0.155) : vec3(0.58, 0.41, 0.26);
+  float pw = fwidth(w) * 4.0; A = mix(A, vec3(0.53, 0.345, 0.215), clamp(pw - 0.6, 0.0, 1.0)); c *= A * vec3(0.60, 0.59, 0.58) * (0.88 + 0.20 * h11(vec2(floor(p.x / 0.004), floor(p.y / 0.03))) * (1.0 - clamp(fwidth(p.x) * 200.0, 0.0, 1.0)) + 0.10 * n2); wrap = 0.3;`;
+export function low(e, o = {}) { const M = goods(e, o);
+  M.flame2 = mk(e, FLAME);
+  M.crimson = mk(e, 'float h = smoothstep(0.3, 0.7, texture2D(uT, p / vec2(0.34, 0.46)).r); c *= mix(vec3(1.05, 1.08, 1.07), vec3(0.84, 0.76, 0.76), h) * (0.95 + 0.08 * n3); wrap = 0.35; ks = 0.10 * (1.0 - h) + 0.03; gl = 9.0;', { spec: true, tex: silkPattern() });
+  M.greynet = mk(e, 'float h = smoothstep(0.3, 0.7, texture2D(uT, p / vec2(0.40, 0.52)).r); c *= mix(vec3(0.96), vec3(1.09, 1.07, 1.03), h) * (0.95 + 0.08 * n3); wrap = 0.35; ks = 0.09 * h + 0.02; gl = 9.0;', { spec: true, tex: whole(netSteps()) });
+  M.shade2 = mk(e, 'c *= 0.9 + 0.12 * n2; wrap = 0.3;');
+  M.moire = mk(e, 'float w = texture2D(uN, vec2(p.x * 1.7, p.y * 0.035)).g, v = texture2D(uN, vec2(p.x * 6.0, p.y * 0.10)).b; c *= 0.80 + 0.30 * w + 0.16 * v; wrap = 0.35; ks = 0.10; gl = 10.0;', { spec: true });      // the lobby's watered silk
+  M.cut = mk(e, 'float t = pow(1.0 - abs(dot(N, normalize(uEye - vP))), 1.4), f = step(0.5, fract(atan(vNl.z, vNl.x) * 2.55)); a = 0.24 + 0.62 * t + 0.10 * f; c = mix(vec3(0.34, 0.33, 0.32), vec3(0.95, 0.93, 0.90), t) * (0.85 + 0.25 * f); ks = 1.5; gl = 70.0; mir = 0.9; glow = uLamp * 0.10 * t;', { spec: true, mat: { transparent: true, depthWrite: false } });   // cut glass on the table: clear in the middle, bright at the edge
+  M.redlac = mk(e, 'c *= 0.92 + 0.14 * n1; ks = 0.22; gl = 60.0; mir = 0.35;', { spec: true });
+  M.moquette = mk(e, 'float v = texture2D(uN, p * 0.42).r, w = texture2D(uN, p * 5.0).b; c *= 0.86 + 0.14 * v + 0.14 * w; wrap = 0.35;');
+  for (const [k, line] of [['keyRed', '0.56, 0.42, 0.36'], ['keyTeal', '0.40, 0.42, 0.36']]) M[k] = mk(e, `float h = texture2D(uT, p).r; c = mix(c, vec3(${line}), smoothstep(0.25, 0.75, h) * 0.8) * (0.90 + 0.16 * texture2D(uN, p * 3.0).b); wrap = 0.35;`, { tex: whole(keySteps()) });
+  M.lattice = mk(e, 'vec2 q = p / 0.21, f = abs(fract(q) - 0.5); float pw = max(fwidth(q.x), fwidth(q.y)), fade = min(1.0, 0.09 / max(pw, 1e-4)), bar = (1.0 - smoothstep(0.035, 0.035 + pw, 0.5 - max(f.x, f.y))) * fade, dg = (1.0 - smoothstep(0.018, 0.018 + pw, abs(f.x + f.y - 0.26))) * fade, st = max(bar, dg * step(max(f.x, f.y), 0.27)); vec3 pane = vec3(0.020, 0.050, 0.046) * (0.7 + 0.6 * h11(floor(q))); c = mix(pane, vec3(0.30, 0.215, 0.075), st); metal = 0.55 * st; ks = 0.35 + 0.35 * st; gl = 28.0; mir = 0.7 * (1.0 - st);', { spec: true });
+  return M; }
+// a wall face from u0 to u1, v0 to v1, with rectangular holes { u0, u1, v0, v1 }
+export function pierced(S, at, u0, u1, v0, v1, holes = [], d = 0) { const us = [...new Set([u0, u1, ...holes.flatMap((h) => [h.u0, h.u1])])].filter((u) => u >= u0 && u <= u1).sort((a, b) => a - b); for (let i = 0; i < us.length - 1; i++) { const a = us[i], b = us[i + 1], m = (a + b) / 2; let y = v0; for (const h of [...holes.filter((q) => m > q.u0 && m < q.u1).sort((p, q) => p.v0 - q.v0), { v0: v1, v1 }]) { if (h.v0 > y + 1e-6) S.pane(at, a, b, y, h.v0, d); y = h.v1; } } }
+// the four sides of an opening going `deep` into the wall
+export function jambs(S, at, u0, u1, v0, v1, deep, sill = true) { const o = S.ao; S.ao = o * 0.8; S.quad(at(u0, v0, -deep), at(u0, v0, 0), at(u0, v1, 0), at(u0, v1, -deep), [[0, v0], [deep, v0], [deep, v1], [0, v1]]); S.quad(at(u1, v0, 0), at(u1, v0, -deep), at(u1, v1, -deep), at(u1, v1, 0), [[0, v0], [deep, v0], [deep, v1], [0, v1]]); S.quad(at(u0, v1, 0), at(u1, v1, 0), at(u1, v1, -deep), at(u0, v1, -deep)); if (sill) S.quad(at(u0, v0, -deep), at(u1, v0, -deep), at(u1, v0, 0), at(u0, v0, 0)); S.ao = o; }
+export const WALLS = (R) => ({ garden: { at: (u, v, d) => [u, v, R.z0 + d], a: R.x0, b: R.x1, ry: 0, u: (x) => x }, front: { at: (u, v, d) => [-u, v, R.z1 - d], a: -R.x1, b: -R.x0, ry: Math.PI, u: (x) => -x }, east: { at: (u, v, d) => [R.x0 + d, v, -u], a: -R.z1, b: -R.z0, ry: Math.PI / 2, u: (z) => -z }, west: { at: (u, v, d) => [R.x1 - d, v, u], a: R.z0, b: R.z1, ry: -Math.PI / 2, u: (z) => z } });
+// a floor strip with the key border along it: from (x0, z0) to (x1, z1), its run along x or z
+export function keyStrip(S, x0, x1, z0, z1, y, unit = 0.34) { const L = Math.max(x1 - x0, z1 - z0) / unit; S.quad([x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], x1 - x0 > z1 - z0 ? [[0, 0], [L, 0], [L, 1], [0, 1]] : [[0, 0], [0, 1], [L, 1], [L, 0]], [0, 1, 0]); }
+// the narrow leaves of the lower doors: white and gilt bars in long loops over blue-grey panes, a brass lever (the walk-through, 31:56, 32:14); hinge at the origin, running along +x
+export function barLeaf(B, w, h, pane = 0x5c6a76) { const S = B.paint, G = B.gilt; S.paint(0xd2ccba); S.box(0, 0.01, -0.022, w, 0.12, 0.022); S.box(0, h - 0.1, -0.022, w, h, 0.022); S.box(0, 0.12, -0.022, 0.085, h - 0.1, 0.022); S.box(w - 0.085, 0.12, -0.022, w, h - 0.1, 0.022); B.lacquer.paint(pane).box(0.085, 0.12, -0.007, w - 0.085, h - 0.1, 0.007);
+  const c = w / 2, a = w / 2 - 0.1, m = h * 0.44, T = (P, hex, r, d) => { const Q = hex === 'g' ? G.paint(0xa8843c) : S.paint(0xd2ccba); for (const s of [-1, 1]) Q.tube(P.map(([u, v]) => [c + u, v, s * d]), r, 5); };
+  for (const k of [-1, 1]) for (const [hex, r, d, o] of [['w', 0.021, 0.008, 0], ['g', 0.008, 0.02, 0.018]]) { T([[k * (a - o), 0.13], [k * (a - o), m - 0.24], [k * (a * 0.72 - o), m - 0.16], [k * 0.02, m], [k * (a * 0.72 - o), m + 0.16], [k * (a - o), m + 0.24], [k * (a - o), h - 0.12]], hex, r, d); T([[k * (0.03 + o * 0.6), 0.13], [k * (0.03 + o * 0.6), m - 0.17], [k * 0.13, m], [k * (0.03 + o * 0.6), m + 0.17], [k * (0.03 + o * 0.6), h - 0.12]], hex, r * 0.8, d); }
+  for (const s of [-1, 1]) { const q = (u, v, d) => [u, v, s * (0.022 + d)]; G.paint(0xa8842c).slab(s > 0 ? q : (u, v, d) => q(2 * (w - 0.045) - u, v, d), w - 0.068, w - 0.022, m - 0.12, m + 0.12, 0, 0.008); G.tube([q(w - 0.045, m + 0.02, 0.005), q(w - 0.045, m + 0.02, 0.05), q(w - 0.16, m + 0.015, 0.055)], 0.008, 6); } }
+// a fluted shaft standing free or against a wall
+export function fluted(S, x, z, r, y0, y1, n = 18, taper = 0.12) { const P = (i, y, k) => { const t = (i / (n * 4)) * 6.28318, e = [1, 0.93, 0.9, 0.93][i % 4], R = r * (1 - taper * k) * e; return [x + Math.cos(t) * R, y, z + Math.sin(t) * R]; }, N = (i) => { const t = (i / (n * 4)) * 6.28318, b = [0, 0.75, 0, -0.75][i % 4]; return [Math.cos(t + b), 0, Math.sin(t + b)]; }; for (let i = 0; i < n * 4; i++) { const j = i + 1, o = S.ao; S.ao = o * (i % 4 === 0 || i % 4 === 3 ? 1 : 0.8); S.quad(P(j, y0, 0), P(i, y0, 0), P(i, y1, 1), P(j, y1, 1), [[j * 0.01, y0], [i * 0.01, y0], [i * 0.01, y1], [j * 0.01, y1]], [N(j), N(i), N(i), N(j)]); S.ao = o; } }
+export function build() { return low(lowEnv({ box: [-3, 0, -3, 3, 5, 3], lamps: [[0, 3, 2, 6]] })).flame2; }

@@ -1,12 +1,13 @@
 // The Green Palace's entrance hall (green-palace-117, 119, 130, 158, 182): a tall narrow well, 4.2 m wide and 7.4 m high, from the door to the stair head with its marble columns, and the landing
 // behind them; lilac-white walls in fields bordered with silver scrolls on sea green, their feet running down with the stair; a deep cove of shells round a plain ceiling.
-// Not known, and so plain: the wall under the field opposite the low door, the landing's ceiling. The low door and the landing's two end doors are shut: the rooms behind them are not built.
+// Not known, and so plain: the landing's ceiling. Two low doors face each other at the stair's foot (113 shows the south-west one, the walk-through at 33:38-33:42 both): the ways down to lower/.
 import { whole } from '../../slices.js';
 import { Group } from 'three';
 import { bench, meshes, meshSteps, put, smooth } from '../../white-palace/rooms/props/kit.js';
 import { env, goods, goodPaints, rowV } from './materials.js';
 import { HALL as H, ST, COL, LAND, DOOR, LOW_DOOR, LAND_DOOR, HALL_LAMP, MIRROR_OPEN, RECEPTION_OPEN, BEDROOM_OPEN, SM, REC } from './plan.js';
 import { ring, rect, field, WALL, WHITE, CREAM, SILVER } from './kit.js';
+import { LOWER_OPEN } from './lower/plan.js';
 import { columns } from './hall-columns.js';
 import { stair, rails } from './stair.js';
 import { leaf, casing } from './white-door.js';
@@ -33,16 +34,16 @@ export function* steps() {
   const M = goods(hallEnv()), B = bench(), S = B.paint, A = B.aqua, X = H.x;
   // ---- the side walls, and on them the fields
   for (const s of [-1, 1]) { yield; const at = (u, v, d) => [s * (X - d), v, s * u], Z = (z0, z1) => (s > 0 ? [z0, z1] : [-z1, -z0]), pane = (z0, z1, v0, v1, d = 0) => S.pane(at, ...Z(z0, z1), v0, v1, d), poly = (P) => (s > 0 ? P : P.map(([z, v]) => [-z, v]).reverse()), D = LAND_DOOR, l = LOW_DOOR, lh = H.y + l.h;
-    S.paint(WALL); yield; pane(LAND.z0, D.c - D.w / 2, 0, LAND.ceil); yield; pane(D.c + D.w / 2, ZF, 0, LAND.ceil); yield; pane(D.c - D.w / 2, D.c + D.w / 2, D.h, LAND.ceil); yield; if (s > 0) { pane(ZF, l.c - l.w / 2, H.y, H.ceil); pane(l.c - l.w / 2, l.c + l.w / 2, lh, H.ceil); pane(l.c + l.w / 2, H.z1, H.y, H.ceil); } else pane(ZF, H.z1, H.y, H.ceil);
+    S.paint(WALL); yield; pane(LAND.z0, D.c - D.w / 2, 0, LAND.ceil); yield; pane(D.c + D.w / 2, ZF, 0, LAND.ceil); yield; pane(D.c - D.w / 2, D.c + D.w / 2, D.h, LAND.ceil); yield; pane(ZF, l.c - l.w / 2, H.y, H.ceil); pane(l.c - l.w / 2, l.c + l.w / 2, lh, H.ceil); pane(l.c + l.w / 2, H.z1, H.y, H.ceil);
     yield; field(B, at, poly([[5.38, slope(5.38)], [6.78, slope(6.78)], [6.78, TOP], [5.38, TOP]])); yield; field(B, at, poly([[7.18, slope(7.18)], [8.42, slope(8.42)], [8.42, TOP], [7.18, TOP]])); yield; field(B, at, poly(rect(8.8, 11.08, 0.4, TOP)));
     // the strip behind the sconces: a narrow silver band down the middle
     for (const z of SC) { yield; yield; ring(A.paint(SILVER), at, poly(rect(z - 0.075, z + 0.075, slope(z) + 0.1, TOP)), 0, 0.045, 0.012, { row: 3, unit: 0.5 }); }
     S.paint(WHITE); for (let i = 0; i < 9; i++) { yield; const z = ST.nose + i * 0.33; const q = [[z, slope(z) - 0.12], [z + 0.33, slope(z + 0.33) - 0.12]]; const g = poly([[q[0][0], q[0][1] - 0.05], [q[1][0], q[1][1] - 0.05], q[1], q[0]]); yield; S.quad(...g.map((p) => at(...p, 0.02))); }
     S.paint(0x767d88); { const a = [ST.nose, slope(ST.nose) - 0.17], b = [8.3, slope(8.3) - 0.17]; yield; S.quad(...poly([[a[0], a[1] - 0.9], [b[0], H.y], b, a]).map((p) => at(...p, 0.004))); }
     // the skirting beyond the stair
-    S.paint(CREAM); for (const [a, b] of s > 0 ? [[8.4, l.c - l.w / 2 - 0.13], [l.c + l.w / 2 + 0.13, H.z1]] : [[8.4, H.z1]]) { yield; S.slab(at, ...Z(a, b), H.y, H.y + 0.16, 0, 0.025); }
+    S.paint(CREAM); for (const [a, b] of [[8.4, l.c - l.w / 2 - 0.13], [l.c + l.w / 2 + 0.13, H.z1]]) { yield; S.slab(at, ...Z(a, b), H.y, H.y + 0.16, 0, 0.025); }
     // the doors: casing, two shut leaves
-    const shut = (c, w, h, y, open = false) => { const o = (u, v, d) => at(u + s * c, v + y, d); casing(B, o, w, h, { T: open ? (s > 0 ? REC.x0 : -SM.x1) - X : 0.12, hex: 0xb9a884 }); if (open) { for (const k of [-1, 1]) put(B, s * (X + 0.12), y, c + k * (w / 2 - 0.035), s > 0 ? 0 : Math.PI, (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); return; } for (const k of [-1, 1]) { const p = o(k * (w / 2), 0, -0.09); put(B, p[0], p[1], p[2], (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); } }; yield; shut(D.c, D.w, D.h, 0, s > 0 ? RECEPTION_OPEN : BEDROOM_OPEN); yield; if (s > 0) shut(l.c, l.w, l.h, H.y);
+    const shut = (c, w, h, y, open = false) => { const o = (u, v, d) => at(u + s * c, v + y, d); casing(B, o, w, h, { T: open ? (s > 0 ? REC.x0 : -SM.x1) - X : 0.12, hex: 0xb9a884 }); if (open) { for (const k of [-1, 1]) put(B, s * (X + 0.12), y, c + k * (w / 2 - 0.035), s > 0 ? 0 : Math.PI, (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); return; } for (const k of [-1, 1]) { const p = o(k * (w / 2), 0, -0.09); put(B, p[0], p[1], p[2], (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); } }; yield; shut(D.c, D.w, D.h, 0, s > 0 ? RECEPTION_OPEN : BEDROOM_OPEN); yield; if (!LOWER_OPEN) shut(l.c, l.w, l.h, H.y); else casing(B, (u, v, d) => at(u + s * l.c, v + H.y, d), l.w, l.h, { hex: 0xb9a884 });   // the leaves stand inside, with the stairs down (lower/stairs.js)
     for (const z of SC) { yield; put(B, s * X, SY, z, -s * Math.PI / 2, tallSconce); } }
   // ---- the wall on the columns
   const face = (z, k) => { const at = (u, v, d) => [k * u, v, z + k * d]; S.paint(WALL); for (const s of [-1, 1]) { for (let i = 0; i < WAVE.length - 1; i++) { let p = WAVE[i], q = WAVE[i + 1]; const u0 = s > 0 ? p[0] : -q[0], u1 = s > 0 ? q[0] : -p[0], v0 = s > 0 ? p[1] : q[1], v1 = s > 0 ? q[1] : p[1], T = k > 0 ? H.ceil : LAND.ceil, uv = [[u0, v0], [u1, v1], [u1, T], [u0, T]]; S.paint(WALL).quad(at(u0, v0, 0), at(u1, v1, 0), at(u1, T, 0), at(u0, T, 0), uv);

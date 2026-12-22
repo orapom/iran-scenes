@@ -1,5 +1,23 @@
 # Orchestrator review notes (newest first)
 
+## 2026-12-22 20:47: after pass 9 (mirror bedroom, lions, dining room), seen beside green-palace-053, -116, -192
+Layout and furniture stand where the photos have them; all three publishes are on origin/main. Seen: bedroom day and night, lion day,
+dining room day and night; the opening view was looked at without its photo. Worst first:
+1. Lions (116): the mane is a net of round worms with dark holes between them. The photo has long, flat, wavy locks lying on each other,
+   falling over the chest to the forelegs, no holes. Fill a solid mane volume first, then carve the locks as shallow S-shaped grooves; deepen
+   brow, eye and muzzle; lay the tail over the haunch as in 116; whiter marble with faint grey veins (now flat grey clay).
+2. Mirror bedroom, colour (053): the walls are grey-silver by day, the photo is warm gold all over, lit by the chandelier. Let the cut mirror
+   reflect a warm room (candle light, cream, gold), with fewer white specks and more small bright facets.
+3. Mirror bedroom, relief (053): straps read as loose pale sticks, worst in the window reveals and between the windows at night. In the photo
+   they are continuous thin mouldings of mirror in the wall's own tone. Join them into closed frames, thinner, less contrast.
+4. Chandeliers in both rooms (053, 192): grey candle cups and unlit candles; the photos have gilt cups and arms and glowing flames. Gild
+   the cups, make the flames emissive with a small glow, day and night.
+5. Dining room (192): the end wall's panels have a pointed cream medallion on dark green; the photo has a pale upright rectangular field with
+   small flowers in a light green and rose border. The table is matt grey-mauve by day; it should be dark red polished wood mirroring the
+   window and the lamps.
+6. Bedroom textiles and door (053): the bed's damask is large, flat, white motifs; the photo has a fine, dense gold-cream damask on blue-green.
+   The door is grey with a few scrolls; it should be cream with rich gilt rococo mouldings.
+
 ## 2026-12-22 19:03: on the second Codex review (reviews/2026-12-22-codex-before-pass-9.md)
 1: the pendant lanterns exist, hidden by the piers from this view (front view shows them); check only the doors (207) and the light seen
 through them. 3, 7: partly answers to today's own changes; soften the treads' edges and add stone joints, don't undo them. 8: not taken.

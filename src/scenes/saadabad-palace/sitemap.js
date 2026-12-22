@@ -12,6 +12,7 @@ import { POOL } from './white-palace/garden-pool.js';
 import { BOOTS } from './boots-statue.js';
 import * as GP from './green-palace/plan.js';
 import * as GR from './green-palace/rooms/plan.js';
+import * as GL from './green-palace/rooms/lower/plan.js';
 import { H as HALL, HX, ALC, V as VEST, ST, LAND_X, LAND_Y, GAL_X, GAL_Y, GREAT, RECEP, OFFICE, WAIT, GMS, COR, LOB, AX, UP, FAM, CER, DIN, RST, QBR } from './white-palace/rooms/plan.js';
 
 const r2 = (p) => p.map((v) => +v.toFixed(2)), L = (pts) => pts.map(([x, z]) => r2(toSite(x, z)));   // from the palace's frame
@@ -92,6 +93,12 @@ const green = [
   { id: 'gp-bathroom', name: N('حمام کاخ سبز', 'Green Palace: bathroom'), kind: 'room', floor: 'g', built: false, nolabel: true, poly: grect(-7.3, -2.9, 7.0, 12.2) },
   { id: 'gp-bedroom', name: N('خوابگاه آینهٔ کاخ سبز', 'Green Palace: mirror bedroom'), kind: 'room', floor: 'g', built: GR.BEDROOM_OPEN, part: 'saadabad-palace/green-palace-bedroom', poly: grect(GR.BD.x0, GR.BD.x1, GR.BD.z0, GR.BD.z1), goto: gin(-8.0, GR.F, 5.74, -14, 5.7, 0.06) },
   { id: 'gp-dining', name: N('ناهارخوری کاخ سبز', 'Green Palace: dining room'), kind: 'room', floor: 'g', built: GR.DINING_OPEN, part: 'saadabad-palace/green-palace-dining-room', poly: grect(GR.DN.x0, GR.DN.x1, GR.DN.z0, GR.DN.z1), goto: gin(-5.0, GR.F, 1.0, -7.4, -4.5, 0.06) },
+  // the lower floor (green-palace/rooms/lower/)
+  ...[['gp-low-columns', 'تالار ستون‌دار، زیرزمین کاخ سبز', 'Green Palace: columned reception hall', 'hall', gpoly([[-GL.CH.x, GL.CH.z0], [GL.CH.x, GL.CH.z0], [GL.CH.x, GL.CH.z1], [1.42, GL.CH.z1], [1.42, 2.19], [GL.LB.x, 2.19], [GL.LB.x, 5.51], [-GL.LB.x, 5.51], [-GL.LB.x, 2.19], [-1.42, 2.19], [-1.42, GL.CH.z1], [-GL.CH.x, GL.CH.z1]]), 'columned-hall', [0, 3.3, 0, -9]],
+    ['gp-low-red', 'ناهارخوری قرمز، زیرزمین کاخ سبز', 'Green Palace: red dining hall', 'hall', grect(GL.RD.x0, GL.RD.x1, GL.RD.z0, GL.RD.z1), 'red-hall', [-4.4, 4.1, -12, 5.6]],
+    ['gp-low-flame', 'پلکان پارچه‌کوب', 'Flame-stitch stair', 'stair', gpoly([[2.08, 8.78], [GL.FL.x0, 8.78], [GL.FL.x0, GL.FL.foot], [GL.FL.c0, GL.FL.foot], [GL.FL.c0, GL.FL.z0], [GL.FL.c1, GL.FL.z0], [GL.FL.c1, GL.FL.foot], [GL.FL.x1, GL.FL.foot], [GL.FL.x1, GL.FL.z1], [2.08, 10.18]]), 'flame-stair', [3.68, 5.4, 3.68, 2.8]],
+    ['gp-low-redstair', 'پلکان قرمز', 'Red stair', 'stair', grect(GL.RS.x0, -2.08, 8.78, GL.RS.zb), 'red-stair', [-5.9, 9.3, -4.8, 11.6]]].map(([id, fa, en, kind, poly, part, [x, z, tx, tz]]) => ({ id, name: N(fa, en), kind, floor: 'gpb', built: GL.LOWER_OPEN, nolabel: kind === 'stair', part: 'saadabad-palace/green-palace-' + part, poly, goto: { ...gin(x, GR.F + GL.LOW, z, tx, tz, 0.04), level: 'gpl' } })),
+  ...[[1, 'gp-low-guest-sw'], [-1, 'gp-low-guest-ne']].map(([m, id]) => ({ id, name: N('خوابگاه مهمان، زیرزمین', 'Guest bedroom, lower floor (closed)'), kind: 'room', floor: 'gpb', built: false, nolabel: true, poly: grect(Math.min(m * 3.4, m * 9.6), Math.max(m * 3.4, m * 9.6), -10, 1.6) })),
   { id: 'gp-pool', name: N('حوض گرد', 'Round pool'), kind: 'water', floor: 'g', built: true, nolabel: true, part: PART, poly: Array.from({ length: 20 }, (_, i) => GP.toSite(GP.POOL.x + Math.cos(i * 0.31416) * GP.POOL.r, GP.POOL.z + Math.sin(i * 0.31416) * GP.POOL.r)), goto: { pos: gat(-7, 1.65, 30), yaw: gface(-7, 30, 0, 14), pitch: 0 } },
 ];
 const others = BUILDINGS.filter((b) => b.key !== 'white-palace' && b.key !== 'green-palace').map((b) => { const n = NAMES[b.key]; return { id: b.key || `osm-${b.osm}`, name: n ? N(n[0], n[1]) : N('ساختمان بی‌نام در نقشه', 'Building without a name on the map'), kind: 'building', floor: 'g', built: false, nolabel: !n, poly: b.poly }; });
@@ -103,7 +110,7 @@ export const sitemap = {
   meta: { id: 'saadabad-palace/sitemap', name: { fa: 'نقشهٔ مجموعهٔ سعدآباد', en: 'Site map of the Saadabad complex' }, kind: 'sitemap', place: 'saadabad-palace', made: 'code',
     sources: ['src/scenes/saadabad-palace/layout.js (OpenStreetMap, ODbL)', 'places/saadabad-palace/NOTES.md#white-palace', 'places/saadabad-palace/refs/site-map'] },
   origin: { lat: ORIGIN.lat, lon: ORIGIN.lon, alt: DATUM }, north: 0, miniSpan: 150, startFloor: 'g',
-  floors: [{ id: 'b', name: N('زیرزمین کاخ سفید', 'White Palace basement'), z: -2.8 }, { id: 'g', name: N('باغ و همکف', 'Grounds and ground floor'), z: FLOOR_Y }, { id: 'f1', name: N('طبقهٔ اول کاخ سفید', 'White Palace first floor'), z: FLOOR_Y + GAL_Y }, { id: 'roof', name: N('بام', 'Roof'), z: FLOOR_Y + 15 }],
+  floors: [{ id: 'b', name: N('زیرزمین کاخ سفید', 'White Palace basement'), z: -2.8 }, { id: 'gpb', name: N('زیرزمین کاخ سبز', 'Green Palace lower floor'), z: GP.FLOOR_Y + GR.F + GL.LOW }, { id: 'g', name: N('باغ و همکف', 'Grounds and ground floor'), z: FLOOR_Y }, { id: 'f1', name: N('طبقهٔ اول کاخ سفید', 'White Palace first floor'), z: FLOOR_Y + GAL_Y }, { id: 'roof', name: N('بام', 'Roof'), z: FLOOR_Y + 15 }],
   areas: [
     { id: 'park', name: N('باغ سعدآباد', 'Saadabad park'), kind: 'park', floor: 'g', built: true, part: 'saadabad-palace/wood', nolabel: true, poly: BOUNDARY, goto: go(47, 12, 300, 0.12) },
     ...pools, ...others, ...gates, ...palace, ...green,
