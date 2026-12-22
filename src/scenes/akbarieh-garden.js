@@ -9,6 +9,7 @@ import { nightWash } from './akbarieh-garden/materials.js';
 import { build as buildStairs } from './akbarieh-garden/stairs.js';
 import { build as buildMirrorHall } from './akbarieh-garden/mirror-hall.js';
 import { build as buildDomeRoom } from './akbarieh-garden/dome-room.js';
+import { build as buildBasinRoom } from './akbarieh-garden/basin-room.js';
 import { gardenBeyond } from './akbarieh-garden/garden.js';
 import { level, REAR, WALL, WEST } from './akbarieh-garden/layout.js';
 import { planting } from './akbarieh-garden/planting.js';
@@ -48,8 +49,8 @@ function build(ctx) {
   const beyond = gardenBeyond(ctx, material, clock);
   const water = basin();
   // The rooms behind the upper gallery are shown only to a visitor who is near them.
-  const stairs = buildStairs(ctx), mirrorHall = buildMirrorHall(ctx), domeRoom = buildDomeRoom(ctx);
-  scene.add(beyond.group, facade, courtyard.group, plants.group, water.mesh, stairs, mirrorHall, domeRoom);
+  const stairs = buildStairs(ctx), mirrorHall = buildMirrorHall(ctx), domeRoom = buildDomeRoom(ctx), basinRoom = buildBasinRoom(ctx);
+  scene.add(beyond.group, facade, courtyard.group, plants.group, water.mesh, stairs, mirrorHall, domeRoom, basinRoom);
 
   // Visitors in the court and on the entrance steps, in everyday city dress
   // (lastsecond-07 shows a few people standing and walking in front of the pool).
@@ -176,6 +177,7 @@ function build(ctx) {
       const inside = p.y > 1.2 && Math.abs(p.x) < 8 && p.z < FRONT + 1.5 && p.z > FRONT - 15;
       stairs.visible = Math.abs(p.x) < 14 && p.z < FRONT + 32;
       mirrorHall.visible = domeRoom.visible = inside;
+        basinRoom.visible = p.y < 4 && Math.abs(p.x) < 9 && p.z < FRONT - 2.2 && p.z > -48;
     },
     applyColors(col, night, sky) {
       const { hemi, key, back } = lights;
@@ -209,7 +211,7 @@ function build(ctx) {
       material.galleryVault.emissiveIntensity = lampLevel * 0.54;
       material.wingVault.emissiveIntensity = lampLevel * 0.76;
       courtyard.globeMat.emissiveIntensity = lampLevel * 0.91;
-      for (const part of [stairs, mirrorHall, domeRoom]) part.userData.applyColors(col, night, sky);
+      for (const part of [stairs, mirrorHall, domeRoom, basinRoom]) part.userData.applyColors(col, night, sky);
       water.colors(night);
       beyond.colors(lampLevel, night);
       visitors.applyColors(col, night);

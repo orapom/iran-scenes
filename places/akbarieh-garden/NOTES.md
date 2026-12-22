@@ -77,7 +77,17 @@ interior plan has been found. Grades: B from the plan, C from photos, D estimate
 | Mirror Hall | stated area 22 m2; ceiling lattice about 21 x 12 squares (1.75 : 1). Scene: ceiling 6.5 x 3.6 m, floor 7.5 x 4.6 m, height 4.86 m | C/D, nomination p. 299, `gardesh-04.jpg` |
 | Domed room | square, on the axis behind the hall; octagonal opening, lantern with small amber windows. Scene 4.8 m | C/D, `gardesh-02.jpg`, `tripyar-05.jpg` |
 | Lantern | about 21.5 m south of the basin's centre (scene about 17.9 m, open) | B, fig. 2-281 |
-| Ground-floor middle room | about 20 m2, a star-shaped basin in a brick floor, lattice window to the landing (not built) | nomination p. 300, `lastsecond-14.jpg`, `lastsecond-20.jpg` |
+| Ground-floor middle room | about 20 m2: see "The basin room" | nomination p. 300 |
+
+### The basin room
+| Fact | Value | Grade, source |
+|---|---|---|
+| Area, place | about 20 m2, the middle of the ground floor. Scene 4.5 x 4.5 m | stated, nomination p. 300 |
+| Floor | square bricks round a sunk square; in it a star-shaped basin (a square with an ogee point on each side) with a rounded plaster rim and a square well | C, `lastsecond-14.jpg`, `lastsecond-20.jpg` |
+| Walls | grey plaster dado; hooded niches under carved gypsum cartouches either side of the window-door | C, `lastsecond-20.jpg` |
+| Window-door | three panels of small panes over three leaves, bordered with blue and yellow lozenges; one leaf open | C, `lastsecond-20.jpg` |
+| Room behind it | white, with two dark windows over two arched niches in its far wall | C, `lastsecond-14.jpg` |
+| Not known | which way the window-door faces (taken as south), the way in (taken as a door from the rear court), the vault, the north wall; the photos are taken from higher up, so the room may be taller than the 3.4 m that fits under the Mirror Hall | D |
 
 ## Site map
 The scene against the earth: +x west, -z south. The axis of OSM way 240605761 gives `north` = 186.05 degrees; the middle of

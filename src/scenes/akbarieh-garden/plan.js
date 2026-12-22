@@ -32,3 +32,7 @@ export const VESTIBULE = { x0: 4.35, x1: 7.35, z0: FRONT - 4.89, z1: FRONT - 7.8
 export const HALL = { x: 3.75, z0: FRONT - 3.2, z1: FRONT - 7.8, height: 4.86, door: { x: 3.12, w: 0.9 } };   // the Mirror Hall
 export const DOME = { x: 2.4, z0: FRONT - 8.75, z1: FRONT - 13.55, spring: 2.5, oculus: 5.0 };                   // the room under the lantern
 export const LANTERN_Z = (DOME.z0 + DOME.z1) / 2;
+// the basin room behind the entrance vault and the white room behind it, half width h, floor at y, the sunk square's half
+// width, the half width of the way out to the rear court
+export const BASIN = { h: 2.88, z0: FRONT - 2.86, z1: FRONT - 8.6, a0: FRONT - 9.15, a1: FRONT - 14.3, back: FRONT - 14.85, y: 0.45, sunk: 1.76, gap: 0.78, top: 4.86,
+  easels: [[-2.3, FRONT - 7.7, 0.6], [2.3, FRONT - 7.7, -0.6], [2.35, FRONT - 4.2, -1.9]] };

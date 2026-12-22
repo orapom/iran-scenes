@@ -4,7 +4,7 @@
 // what the scene has built is in the scene's metres. The frame against the earth: NOTES.md "Site map".
 // Update the `built` flags every pass, in the same commit as the scene.
 import { AXIS, CROSS, GATE, level, MID, NORTH, ORIGIN, PLOTS, px, REAR, rect, SQUARE, WALL, WEST } from './layout.js';
-import { BLOCK, DOME, FLOOR, fromHouse, FRONT as F, HALL, K, STAIR as S, TURN, VESTIBULE as V, WING } from './plan.js';
+import { BASIN, BLOCK, DOME, FLOOR, fromHouse, FRONT as F, HALL, K, STAIR as S, TURN, VESTIBULE as V, WING } from './plan.js';
 import { basinOutline, BASIN_Z, BEDS } from './court.js';
 const P = (...list) => list.map(([X, Y]) => px(X, Y));
 const area = (id, fa, en, kind, floor, built, poly, more) => ({ id, name: { fa, en }, kind, floor, built, poly, ...more });
@@ -48,7 +48,8 @@ export const sitemap = {
     area('gallery', 'ایوان سراسری بالا', 'Upper gallery', 'iwan', 'upper', true, house(-7.65, 7.65, F - 2.65, F), { label: near2(fromHouse(0, F - 1.4)), ...inHouseAt(0, F - 1.5, 3.14, -0.05, 'upper') }),
     area('mirror-hall', 'تالار آینه', 'Mirror Hall', 'hall', 'upper', true, house(-HALL.x, HALL.x, HALL.z1, HALL.z0), inHouseAt(0, HALL.z0 - 1.2, 0, 0.15, 'upper')),
     area('dome-room', 'اتاق زیر نورگیر', 'Room under the lantern', 'room', 'upper', true, house(-DOME.x, DOME.x, DOME.z1, DOME.z0), inHouseAt(0, DOME.z0 - 0.7, 0, 0.7, 'upper')),
-    area('basin-room', 'حوض‌خانه', 'Basin room', 'room', 'g', false, house(-2.9, 2.9, S.back - 6.3, S.back - 0.6)),
+    area('basin-room', 'حوض‌خانه', 'Basin room', 'room', 'g', true, house(-BASIN.h, BASIN.h, BASIN.z1, BASIN.z0), inHouseAt(-1.2, BASIN.z1 + 0.5, 3.5, -0.2)),
+    area('white-room', 'اتاق سفید پشت حوض‌خانه', 'White room behind it', 'room', 'g', true, house(-BASIN.h, BASIN.h, BASIN.a1, BASIN.a0), { nolabel: true, ...inHouseAt(0, BASIN.a1 + 1, 3.14, -0.05) }),
     // ---- the garden beyond the court
     area('avenue', 'خیابان کاج', 'Pine avenue', 'path', 'g', true, rect(-AXIS.hw, AXIS.hw, -4.55, MID.z0), { label: [0, 30], ...at(0, 34, 0, 0.12) }),
     area('avenue-north', 'خیابان کاج، نیمهٔ پایین', 'Pine avenue, lower half', 'path', 'g', GARDEN, rect(-AXIS.hw, AXIS.hw, MID.z1, GATE.z0), { label: [0, 140], ...at(0, 150, 0, 0.12) }),

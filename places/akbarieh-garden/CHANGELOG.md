@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the basin room
+- **Added:** the basin room (hoz-khaneh) on the ground floor, walkable from the rear court through the white room behind
+  it: the star-shaped basin in its sunk square, the grey dado, niches under gypsum cartouches, the wide window-door of
+  small panes with blue and yellow lozenges, floor lamps and easels (`basin-room.js`). Both rooms are on the site map.
+- **Changed:** `mansion.js` split into `facade-kit.js` and `wings.js`; the opening view is the same.
+- **Reviewed by:** own check against `lastsecond-14.jpg` and `lastsecond-20.jpg`; walked in from the court.
+- **Left:** the vault, the north wall and the way in are estimated (no photo or plan); the rooms in the wings; the museum
+  rooms; the old east quarter and the stables; the lantern's place against the plan.
+
 ## 2026-12-22: the mansion at its true size and plan; the low east range
 - **Changed:** the mansion was about 1.29 times too large and its wings nearly flat. It now has the plan's size (front
   12.9 m, 8.3 m high), deep turning bays, wings that come forward at about 40 degrees and square end blocks, inside and

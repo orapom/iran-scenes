@@ -1,7 +1,7 @@
 // What explore mode walks on and is stopped by: plain boxes on a layer no camera draws (the front's own triangles
 // would block its arches), the ground floor with the stairs, and the upper floor of the ceremonial building.
 import { BoxGeometry, Group, Matrix4, Mesh, MeshBasicMaterial } from 'three';
-import { BLOCK, DOME, FLOOR, fromHouse, FRONT as F, HALL, houseGroup, K, PLATFORM, STAIR as S, TURN, VESTIBULE as V, WING } from './plan.js';
+import { BASIN, BLOCK, DOME, FLOOR, fromHouse, FRONT as F, HALL, houseGroup, K, PLATFORM, STAIR as S, TURN, VESTIBULE as V, WING } from './plan.js';
 
 const hidden = new MeshBasicMaterial();
 export function box(parent, x0, x1, y0, y1, z0, z1, matrix = null) {
@@ -56,14 +56,22 @@ export function mansionColliders() {
   }
   box(walls, -5.5, 5.5, 0, 5, S.back, S.back - 0.3);
   // the back and the sides of the mansion, met from the rear court
-  box(walls, -8.3, 8.3, 0, 4, F - 15, F - 14.6);
+  for (const s of [-1, 1]) box(walls, s * BASIN.gap, s * 8.3, 0, 4, BASIN.back - 0.15, BASIN.a1);
+  // the basin room and the white room behind it
+  const B = BASIN, zc = (B.z0 + B.z1) / 2;
+  box(walk, -1.05, 1.05, 0, B.y / 2, B.back + 0.05, B.back - 0.4);
+  box(walk, -B.h, B.h, 0, B.y, zc - B.sunk, B.back); box(walk, -B.h, B.h, 0, B.y, B.z0, zc + B.sunk);
+  for (const s of [-1, 1]) { box(walk, s * B.sunk, s * B.h, 0, B.y, zc + B.sunk, zc - B.sunk); box(walls, s * B.h, s * (B.h + 0.3), 0, 4, B.z0, B.back); }
+  box(walk, -B.sunk, B.sunk, 0, B.y - 0.2, zc + B.sunk, zc - B.sunk); box(walk, -1.2, 1.2, 0, B.y, zc + 1.2, zc - 1.2);
+  box(walls, -B.h, B.h, 0, 4, B.z0 + 0.3, B.z0); box(walls, -B.h, -1.64, 0, 4, B.z1, B.a0); box(walls, -0.32, B.h, 0, 4, B.z1, B.a0);
+  for (const [x, z] of B.easels) box(walls, x - 0.25, x + 0.25, 0, 2, z - 0.2, z + 0.2);
   box(walkUp, -7.65, 7.65, FLOOR - 0.1, FLOOR, F - 0.05, F - 2.65);
   box(walkUp, -HALL.x, HALL.x, FLOOR - 0.1, FLOOR, F - 2.6, DOME.z0);
   box(walkUp, -DOME.x, DOME.x, FLOOR - 0.1, FLOOR, DOME.z0 + 0.05, DOME.z1);
   box(wallsUp, -7.65, 7.65, FLOOR, FLOOR + 1.4, F, F - 0.16);
   box(wallsUp, -DOME.x, DOME.x, FLOOR, FLOOR + 3, DOME.z1, DOME.z1 - 0.2);
-  const zc = (DOME.z0 + DOME.z1) / 2;
-  box(wallsUp, -1.03, 1.03, FLOOR, FLOOR + 1.1, zc - 0.48, zc + 0.48); box(wallsUp, -0.48, 0.48, FLOOR, FLOOR + 1.1, zc - 0.9, zc + 0.9);
+  const zd = (DOME.z0 + DOME.z1) / 2;
+  box(wallsUp, -1.03, 1.03, FLOOR, FLOOR + 1.1, zd - 0.48, zd + 0.48); box(wallsUp, -0.48, 0.48, FLOOR, FLOOR + 1.1, zd - 0.9, zd + 0.9);
   const t = (HALL.z0 + HALL.z1) / 2 - 0.9;
   box(wallsUp, -3.2, -1.8, FLOOR, FLOOR + 0.9, t - 0.4, t + 1.0);
   const posts = [-2.22, 2.22].map((x) => [...fromHouse(x, F - 0.28), 0.25 * K]);
