@@ -175,6 +175,11 @@ day and at night, close-ups of every material, interiors, aerial views.
   `node tools/fetch-refs.mjs <id|all> [--force] [--dry]` (downloads every "Image URL" that is not `unknown`).
 - In your log, count how many refs came from each kind of source.
 
+- **Searching by script**: one session got unrelated pictures from one image search engine and usable page and image
+  URLs from another: look at the first results before downloading many.
+- **Captions are often wrong**, on Commons too: photos of one palace are filed under another. Check a room or building
+  against a second source, and compare duplicates across the `places/*/refs/` folders, before modelling from it.
+
 ### 3.3 Measuring from photos
 - Prefer published measured values (grade A), then values measured from a scaled plan or satellite image (B), then
   from photos (C), then estimates (D) that a later pass must check. `src/scenes/persepolis-site/PLAN.md` uses exactly
@@ -184,6 +189,10 @@ day and at night, close-ups of every material, interiors, aerial views.
   never guess them. For a view, solve the camera from the photo's features (as persepolis-site's opening view was).
 - Counts matter as much as sizes: arches, columns, windows, steps, courses, tiles in a band, trees in a row.
 
+- **Rooms and facades without drawings**: solve the cameras of several photos together against known edges (the building's
+  map outline, window rows, doors). One session reports 1.4-9 px of error and rooms to about 0.1-0.4 m. A single photo
+  with a free focal length drifts out of the room: hold the camera inside it. Frames of a walk-through video settle how
+  rooms connect.
 ### 3.4 NOTES.md
 One row per fact: `fact | value | source URL(s) or "measured from photo <file>"`. For a big site keep a plan file
 beside the code (`src/scenes/<id>/PLAN.md`) with the frame, the measurements and their grades, and point NOTES.md at
@@ -600,6 +609,9 @@ Several sessions and workers edit the same clone at once, each on its own scene.
   `publish-part.sh` line).
 - **Never move or reformat code another session is working on**; leave older scenes' restructuring to their next pass.
 - **Ports, build folders and tmux names are per session** (chapter 2.5); stop your server when done.
+- **Scripts that run `claude -p`**: `export CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`, or its background helpers are killed 10
+  minutes after the last turn and it exits 0 with the work half done. Treat a network error (`ENOTFOUND`) or an empty
+  usage reading as "unknown, try again later", not as "limit reached".
 - **Workers** run on the worker account, one per tmux session, each logging to a file; the orchestrator briefs,
   reviews and commits, and keeps its own usage light. Briefs and logs live in `places/<id>/briefs/`; the common brief is
   [tools/work/brief-common.md](../tools/work/brief-common.md) and the runners are described in

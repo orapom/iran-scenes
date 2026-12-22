@@ -2,10 +2,10 @@
 # codex-review.sh <id...>: an outside review by Codex, read-only (it cannot change anything). Builds the scenes, takes
 # fresh frames (each era in $ERAS, default "today"; day/night; desktop/phone) into .work/codex/, asks for a scored list
 # of findings against the reference photos in places/<id>/refs/, and saves the answer as
-# places/<id>/reviews/<date>-codex.md. Settings: CODEX_BIN (default codex on PATH), CODEX_MODEL (default: Codex's own),
+# places/<id>/reviews/<date>-codex.md. Settings: CODEX_BIN (default: codex on PATH, else the newest standalone install), CODEX_MODEL (default: Codex's own),
 # PORT (8121).
 R=${0:A:h:h:h}; W=${ISC_SCRATCH:-$R/.work}/codex; P=${PORT:-8121}; mkdir -p $W
-X=${CODEX_BIN:-$(command -v codex)}; [ -x "$X" ] || { echo "codex not found: set CODEX_BIN"; exit 1; }
+X=${CODEX_BIN:-$(command -v codex)}; [ -x "$X" ] || X=$(ls -d $HOME/.codex/packages/standalone/releases/*/bin/codex(N) 2>/dev/null | sort -V | tail -1); [ -x "$X" ] || { echo "codex not found: set CODEX_BIN"; exit 1; }
 cd $R; EX=$(node -e "import('./src/places.js').then(m=>console.log(process.argv.slice(1).filter(i=>!m.byId(i)?.built).join(',')))" "$@" 2>/dev/null)
 OUT=dist-codexrev BUILD_EXTRA=${EX:-none} node tools/build.mjs | tail -1
 node tools/serve.mjs $P dist-codexrev > /dev/null & SP=$!; trap "kill $SP" EXIT; sleep 1
