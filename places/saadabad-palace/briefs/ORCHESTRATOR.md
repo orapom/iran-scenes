@@ -1,5 +1,31 @@
 # Orchestrator review notes (newest first)
 
+## 2026-12-22 08:50: after passes 2 to 5 (White Palace outside, ground floor, upper hall, family and ceremonies halls)
+Looked at pass 5's frames (.work/saadabad-palace/p5/: open-day, open-night, day/170, day/125, day/172, night/099) beside the photos;
+pass 4's rooms were not looked at. All four passes' publishes (c78456b, ea0c08f, 52777f4, 7f6e04e, bc1a420) are on origin/main. Rooms, doors and
+cornices sit where the photos have them, and pilasters and wall joints from the last notes are fixed. Pass 6 may have changed some
+of this: check first. Worst first:
+
+1. **Right of the opening view (day; white-palace-167).** Photo: dark blue-green conifers behind the corner, and a near one with short,
+   dense, drooping twigs. Frame: bright broadleaf trees with white trunks behind, and a near conifer of flat yellow-green fans on long
+   bare hoops, covering the corner's foot. Fix: dark conifers behind; near tree darker, twigs denser and hanging, boughs hidden, and
+   kept to the photo's outline so that the corner and the stair's right cheek show.
+2. **Forecourt (day; white-palace-167).** Photo: pale, warm grey paving, nearly as light as the steps. Frame: dark blue-grey asphalt.
+   Fix: take its colour from the photo, by its ratio to the sunlit steps; keep the tree shadows soft.
+3. **Opening view at night (judged on the frame alone, no night photo compared).** The wall is lit evenly up to the eave though no lamp
+   does that; the windows and the near conifer are pure black; the post lamp lights neither ground nor branches; pale shapes at the
+   lower right glow. Fix: light falling off from the porch lanterns and the lamp, a faint sky fill on the tree, some
+   curtain-warm windows, a pool of light under the lamp, and the pale shapes dimmed to the ground around them.
+4. **Boots (day; white-palace-167).** Still golden at the feet: note 5 of 05:50 is open. Photo: near-black from top to toe.
+   Fix: one dark patina.
+5. **Ceremonies hall (day; white-palace-125).** Photo: dense damask of close, tone-on-tone medallions with leaves between; gilt relief
+   covering the cornice and spreading over the ceiling; plain russet velvet with hardly any figure. Frame: sparse, separate cog
+   wheels on the wall, a thin flat cornice, big pale leaves on the sofa. Fix: a tighter repeat with filled gaps and
+   lower contrast; fuller, deeper relief with gilt highlights; velvet almost plain.
+6. **Upper hall's canvases (day and night; white-palace-170, white-palace-099).** Photo: figures fill most of the canvas height, with shaded
+   bodies, and two or more dark horses flee before the white one. Frame: smaller, flat figures and a single brown horse. Fix: scale
+   and place the figures from the solved photo, add the missing horses, model light and shade. They are the hall's main sight.
+
 ## 2026-12-22 05:50: after pass 1, with an early look at pass 2's White Palace
 Pass 1 published nothing, as planned (bare ground); origin/main has only the place's folder. No building existed in pass 1,
 so these notes are on work-in-progress frames of pass 2 (.work/saadabad-palace/p2/s/: g-day 05:46, f-night 05:43,

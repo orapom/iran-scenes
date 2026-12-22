@@ -2,7 +2,7 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-## 2026-12-22: pass 6, the White Palace's state dining hall and resting room
+## 2026-12-22: pass 6, the White Palace's state dining hall, resting room and queen's bedroom
 - **Added:** the fourth room of the first floor, 24.3 x 12.1 m along the north side, furnished and lit, day and night, entered from the upper hall
   through its north door, which now stands open: sage panelling with gilt lines, twelve windows in peach drapery, three chandeliers of 108
   candles, three painted landscapes, a deep white relief cornice and ceiling ornaments, the 145 m² carpet, round tables laid with china and cut
@@ -10,9 +10,12 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Added:** the fifth room, the resting room, 6.2 x 9.6 m west of the family hall, with the short passage that leads to it from the upper hall's south-west corner
   door (now open): gold damask, cream and gilt doors and dado, deep cornice, two windows on the loggia under embroidered pelmets, the day bed under its canopy,
   the black cabinet with its bronze horseman, glass table, tiger skin, crystal lights, a carpet of 55 m².
-- Three more windows in the north side's upper row, over the reception hall's outer end. The site map shows both rooms and leads into them.
-- **Reviewed by:** Codex: unavailable. Own check beside white-palace-114, 124, 162, 177 and the stills 278-284 (dining hall); 087, 097, 156, 164, 173 (resting room).
-- **Left:** music room, queen's bedroom (its place is now known), baths; the games room, corridor, corner room and basement; the hall's area (294 m² solved, 220 m²
+- **Added:** the sixth room, the queen's bedroom, 8.2 x 10.4 m over the office, with its passage from the upper hall's north-west corner door (now open): pale woven
+  walls over a white embossed band, three windows in fringed curtains, the embroidered bed under its corona, two blue-green commodes with gilt looking glasses,
+  the skirted dressing table, blue-green seats, the red-topped desk, a carpet of 65 m².
+- Three more windows in the north side's upper row, over the reception hall's outer end. The site map shows the three rooms and leads into them.
+- **Reviewed by:** Codex: unavailable. Own check beside white-palace-114, 124, 162, 177 and the stills 278-284 (dining hall); 087, 097, 156, 164, 173 (resting room); 073, 074, 151, 174 (queen's bedroom).
+- **Left:** music room (its place is not known), king's bedroom, baths; the games room, corridor, corner room and basement; the hall's area (294 m² solved, 220 m²
   published); the east landscape's subject; the window tails' folded ends; the relief is a bump, not cut in depth.
 
 ## 2026-12-22: pass 5, the White Palace's upper hall, family hall and ceremonies hall

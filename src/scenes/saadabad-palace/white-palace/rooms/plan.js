@@ -64,7 +64,12 @@ export const DIN = { x0: -6.94, x1: 17.35, z0: -26.95, z1: -14.85, top: 6.13, ce
 // fall on the loggia's upper doors, its east door on the family hall's west one, its north door before the upper hall's corner door. Between them the passage (its depth is what is left).
 export const RST = { x0: -13.28, x1: -7.08, z0: 5.86, z1: 15.5, top: 5.3, ceil: 6.15, wins: [AX - 3 * 3.044, AX - 2 * 3.044], east: { c: 10.95, w: 1.76, h: 3.5 }, near: { c: 7.6, w: 1.4, h: 3.5 }, far: { c: 13.85, w: 1.3, h: 3.5 }, bed: 10.6 };
 export const PAS = { x0: -10.4, x1: -7.1, z0: 2.5, z1: 5.5, top: 3.9, ceil: 4.2 };
+// the queen's bedroom: the panorama 151 (270 x 180 degrees); its three windows are the office's below, so is its footprint
+export const QBR = { x0: OFFICE.x0, x1: OFFICE.x1, z0: OFFICE.z0, z1: OFFICE.z1, top: 5.25, ceil: 6.1, wins: [-14.25, -11.3, -8.35], small: { c: -25.9, w: 0.85, h: 2.5 }, deep: { c: -25.65, w: 1.2, h: 3.35 }, bed: -21.1 };
+export const PASN = { x0: -10.4, x1: -7.2, z0: -16.3, z1: -14.5, top: 3.9, ceil: 4.2 };
 export const DOORS_UP = {
+  passageN: { c: AX - 6.48, w: 1.16, h: 2.44, axis: 'z', a: PASN.z1, b: UP.z0 },
+  queen: { c: AX - 6.48, w: 1.4, h: 3.35, axis: 'z', a: QBR.z1, b: PASN.z0 },
   passage: { c: AX - 6.48, w: 1.16, h: 2.44, axis: 'z', a: UP.z1, b: PAS.z0 },
   resting: { c: -8.71, w: 1.4, h: 3.5, axis: 'z', a: PAS.z1, b: RST.z0 },
   stair: { c: ZC + 2.85, w: 1.7, h: 3.4, axis: 'x', a: H.x0, b: UP.x0 },                         // from the gallery (its southern door; the northern one is closed)

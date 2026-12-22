@@ -1,6 +1,6 @@
 // Where the furniture of the first floor's rooms stands: [what, x, z, turn, half size along x, along z]; read by the rooms, which draw it, and by ../../interior.js, which keeps
 // the walker off it. The upper hall from 170 and 126 through the solved cameras (+-0.3 m by the walls, +-0.5 m on the carpet).
-import { UP as R, AX, FAM as F, CER as C, DIN as D, RST as Q } from '../plan.js';
+import { UP as R, AX, FAM as F, CER as C, DIN as D, RST as Q, QBR as N } from '../plan.js';
 import { ZC } from '../../plan.js';
 const Pi = Math.PI, E = Pi / 2, W = -Pi / 2, both = (f) => [-1, 1].flatMap((k) => f(k));       // k = +1: the south side
 export const HALL_PIECES = [
@@ -41,4 +41,11 @@ export const RESTING_PIECES = [
   ['desk', -10.05, 13.75, 0, 0.66, 0.36], ['redchair', -10.05, 14.4, Pi, 0.3, 0.3], ['glass', -10.2, 8.05, 0, 0.62, 0.42], ['gilt', -9.1, 7.75, W + 0.5, 0.36, 0.36], ['gilt', -11.35, 7.75, E - 0.35, 0.36, 0.36],
   ['wing', -12.35, 7.95, 1.0, 0.42, 0.42], ['wing', -11.75, 13.55, 2.2, 0.42, 0.42], ['cup', -11.0, 13.0, 0, 0.27, 0.27], ['rider', Q.wins[0], Q.z1 - 0.62, Pi, 0.48, 0.26], ['writing', Q.x1, 13.75, W, 0.36, 0.5],
   ['light', Q.x0 + 0.38, Q.z1 - 0.42, 0, 0.24, 0.24], ['light', Q.x1 - 0.38, Q.z1 - 0.42, 0, 0.24, 0.24], ['shelves', -11.75, Q.z0, 0, 0.48, 0.42], ['horse', -12.8, Q.z0, 0, 0.42, 0.36], ['gilt', -10.55, Q.z0 + 0.5, 0, 0.36, 0.36],
+];
+// the queen's bedroom, from 151 and 174 (the sitting group and the skirted table as in 174; 072-074 show them moved about)
+export const QUEEN_PIECES = [
+  ['bed', N.x0, N.bed, E, 2.16, 1.0], ['night', N.x0, -19.85, E, 0.4, 0.3], ['night', N.x0, -22.4, E, 0.4, 0.3], ['teal', N.x0, -18.5, E, 0.52, 0.76], ['teal', N.x0, -24.2, E, 0.52, 0.76],
+  ['sec', -12.78, N.z0, 0, 0.55, 0.42], ['bar', -9.83, N.z0, 0, 0.55, 0.42], ['skirt', -11.3, N.z0 + 0.95, Pi, 0.68, 0.42], ['pale', -11.3, N.z0 + 1.85, Pi, 0.32, 0.32], ['tall', N.x1, -24.45, W, 0.48, 0.5],
+  ['case', N.x1, -22.9, W, 0.42, 0.62], ['recline', -9.0, -24.2, -0.9, 0.44, 0.44], ['sofa', N.x1 - 0.75, -20.5, W, 0.5, 1.05], ['low', -9.35, -20.6, E, 0.35, 0.6], ['arm', -9.3, -21.95, 0.2, 0.36, 0.36], ['arm', -9.3, -19.2, Pi - 0.35, 0.36, 0.36],
+  ['desk', -13.0, -18.0, 0.0, 1.0, 0.5], ['cane', -13.0, -17.2, Pi, 0.34, 0.34], ['shelf', N.x1, -18.1, W, 0.36, 0.5],
 ];

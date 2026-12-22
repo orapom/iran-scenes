@@ -44,6 +44,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | first floor: upper hall | `rooms/upper/hall.js`, `hall-shell.js`, `hall-ceiling.js`, `teal-door.js`, `canvases.js`, `ring-chandelier.js`, `carved-black.js`, `cabinets.js`, `elephant.js`, `plain-mirror.js` | fetched on the way up the stair; the square hall under the lantern with its four painted canvases |
 | first floor: state dining hall | `rooms/upper/dining.js`, `dining-shell.js`, `dining-paintings.js`, `dining-side.js`, `dining-stuffs.js`, `great-lustre.js`, `klismos.js`, `round-tables.js` | entered through the upper hall's north opening |
 | first floor: resting room and its passage | `rooms/upper/resting.js`, `resting-props.js`, `day-bed.js`, `tiger-skin.js`, `gilt-door.js`, `passage.js` | entered through the upper hall's south-west corner door |
+| first floor: queen's bedroom and its passage | `rooms/upper/queen.js`, `queen-props.js`, `embroidered-bed.js`, `passage-north.js` | entered through the upper hall's north-west corner door |
 | first floor: family hall, ceremonies hall | `rooms/upper/family.js`, `family-props.js`, `chintz-seats.js`; `ceremonies.js`, `ceremonies-shell.js`; both use `stuffs.js`, `pieces.js` | entered through the upper hall's south and east openings |
 | plaster relief | `rooms/relief.js` | coffers, roundels, bands drawn in canvas as one height map |
 | the four rooms round the hall | `rooms/great.js`, `recep.js`, `office.js`, `wait.js`, `pieces-rooms.js` | great waiting hall, small reception hall, office, small waiting hall: solved from the museum's panoramas (NOTES.md), each drawn only while the eye can see into it |
@@ -57,7 +58,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the rest of the White Palace's first floor (queen's bedroom, music room), its games room, corridor and basement, floor by floor, the Green Palace, the other palaces, and the
+Next, in this order: the rest of the White Palace's first floor (music room), its games room, corridor and basement, floor by floor, the Green Palace, the other palaces, and the
 grounds last.
 
 ## Day and night
@@ -72,7 +73,7 @@ damage are kept because they show how walls and ceilings are made.
 
 ## Known gaps
 - Of the White Palace's inside, the vestibule, the entrance hall, the main stair, the great waiting hall, the small reception hall, the
-  office, the small waiting hall and, upstairs, the upper hall, the family sitting hall, the ceremonies hall, the state dining hall and the resting room are built; the games room, the
+  office, the small waiting hall and, upstairs, the upper hall, the family sitting hall, the ceremonies hall, the state dining hall, the resting room and the queen's bedroom are built; the games room, the
   service corridor, the south-east corner room, the basement and the first floor's other rooms are not, and their doors are closed. Walls and windows are solved to ~0.1-0.4 m; loose furniture stands within ~0.6 m, and
   was moved between one photo and the next. The vestibule's size and the stair window's are estimates.
 - In the four rooms the pictures, tapestries and carpets have the real ones' size, place, plan and colours but their own drawing; portrait
