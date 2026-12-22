@@ -72,7 +72,7 @@ function build(ctx) {
   let look = q.get('cam')?.split(',').map(Number);      // ?cam=x,y,z,tx,ty,tz[,fov]: a debug view of any spot
   const dist = (R, e) => Math.hypot(Math.max(R.x0 - e.x, 0, e.x - R.x1), Math.max(R.z0 - e.z, 0, e.z - R.z1));
   const base = new Mesh(new PlaneGeometry(560, 660).rotateX(-Math.PI / 2).translate(-4, -7, -87), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
-  const ROOFS = new Set([K.roofing, K.roofMetal, K.roof, K.brick, K.plaster, K.sheet, K.stone]);
+  const ROOFS = new Set([K.khomeiniTent, K.khomeiniPit, K.roofing, K.roofMetal, K.roof, K.brick, K.plaster, K.sheet, K.stone]);
   const showAll = () => { hero.visible = P.zarih.visible = true; for (const o of [...courts, ...halls]) { o.visible = true; for (const c of o.children) c.visible = true; } return true; };
   const cull = farCull([hero, ...courts, ...halls, ...towers, P.fabric, P.roofRooms, P.lantern, P.minaret]);
   const C = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdc2ac'), skyNight: new Color('#5d6478'), gNight: new Color('#5a4630'), hazeDay: new Color('#d3dde8'), hazeNight: new Color('#121a2a'), haze: new Color() };

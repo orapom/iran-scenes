@@ -29,7 +29,7 @@ export function scrolls(p, x0, x1, y0, y1, o) {
 export const SCROLL = {
   gold: { stem: '#b9a9cf', leaves: ['#efeadd', '#c99a4a', '#8f7fb4', '#efeadd', '#7fa6b8'], flower: ['#d8b24e', '#6b3b4c', '#efeadd'], S: 0.62 },
   tile: { stem: '#c9d3e2', leaves: ['#efeadd', '#5aa9bb', '#efeadd', '#d0a64e'], flower: ['#e3bd55', '#8a3f4a', '#efeadd'], S: 0.72 },
-  abbasi: { stem: '#7c8fae', leaves: ['#4a6394', '#efeadd', '#b98f3e', '#4a6394'], flower: ['#4a6394', '#efeadd', '#cf9f45'], S: 0.7 },
+  abbasi: { stem: '#cda233', leaves: ['#2f55a4', '#cda233', '#2f55a4', '#5f86c0'], flower: ['#2f55a4', '#e8c65a', '#cda233'], S: 0.62 },
   mosaic: { stem: '#e6d9ae', leaves: ['#efe6c6', '#3fa9b4', '#d3a544', '#efe6c6'], flower: ['#d3a544', '#1d3a78', '#efe6c6'], S: 0.8 },
   pale: { stem: '#e8e6dc', leaves: ['#f0ece0', '#4f93a2', '#33447c', '#f0ece0'], flower: ['#d9b65a', '#33447c', '#f0ece0'], S: 0.75 },
   brick: { stem: '#d9d5cc', leaves: ['#efece4', '#5f9aa2', '#c49a5a', '#efece4'], flower: ['#c49a5a', '#2f3a5c', '#efece4'], S: 0.75 },

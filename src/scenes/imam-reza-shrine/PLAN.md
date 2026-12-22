@@ -16,7 +16,7 @@ turned by that angle (B). Gold dome centre at (−14, −30.5), 36.28799 N 59.61
 | Azadi (New) | 87.5 × 52 | B; published 4,335 m² | gold iwan on the tomb side |
 | Goharshad | 53 × 56 | B | published 56.1 × 58.2 m and 2,873 m² disagree; the map outline is used |
 | Jomhouri Eslami | 77 × 49 | B | one tall storey, iwans with two-storey wings, a single gold and tile minaret behind the two long-axis iwans (photos) |
-| Quds | 66 × 40 | B | gold-domed water pavilion, great turquoise dome over the south iwan (photos) |
+| Quds | 66 × 40 | B | gold-domed water pavilion, a small turquoise dome (about 5.8 m radius, satellite) behind the south iwan |
 | Payambar-e Azam (Jame Razavi) | 336 × 156 | B | two sunken courts, round bed, star paving from the imagery |
 | Kowsar, Ghadir, Imam Hassan Mojtaba | 85 × 130, 83 × 108, 133 × 98 | B outline, D fronts | |
 
@@ -53,6 +53,8 @@ Photos in places/imam-reza-shrine/SOURCES.md: Enghelab tile (c2, c7, c14), Quds 
   pointed turquoise dome 2.7 m high straight on a stepped stone eave; rugs of about 3.6 x 2.5 m with a pale medallion (jom3).
 - Quds pavilion: eight sides of three round arches on square grey-pink marble piers, green lozenge spandrels, a
   white-on-lapis band, stepped diamonds on the drum, a hemisphere of smooth gilded sheets (qud0, qud3).
+- The large dome with a zigzag foot in qud3 is Goharshad's, seen over the Quds court's north iwan; the small one toward
+  the Razavi court is another dome (both are on the satellite image).
 - Jomhouri basin: knee-high pale stone rim with a half-round bay on each side, bell jets in the bays, a tall middle jet,
   flower baskets (jom0).
 - Goharshad's minarets: a net of pale lozenges on blue-grey tile (air5); turquoise domes with an ochre zigzag foot (qud3).

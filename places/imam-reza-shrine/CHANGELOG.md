@@ -4,6 +4,21 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 16
+- **Changed, from the Opus review of pass 14:** the stalactite half-domes of the Abbasi, Goharshad, Azadi and Razavi
+  iwans are rings of tiled niches that lean in and close on a ribbed fan, instead of straight shelves under a flat slab
+  (`kit/stalactite-hood.js`; photo holy-shrine-of-imam-reza-mashad); the Abbasi spandrels are cobalt and ochre on a pale
+  ground (same photo); the Imam Khomeini hall's roof has its low eight-sided cream tents with small dark lights between
+  them (satellite); the newer courts' paving no longer turns white against the sun from the air.
+- **Checked, not changed:** the review took the small turquoise dome between the Quds and Razavi courts for a second
+  copy of the Goharshad dome. The satellite image shows both; the dome in photo qud3 is Goharshad's, seen over the Quds
+  court's north iwan (`PLAN.md#photo-details`).
+- **Reviewed by:** Opus (`reviews/2026-12-22-whole-pass14-opus.md`), before these changes. Codex: unavailable (its usage
+  limit is reached until 28 December); the next pass tries again.
+- **Left, from that review:** tile fields need larger panels and calmer distance; night fronts want light from the
+  parapets; the Azadi gold needs sheet-by-sheet variation; roofs outside the tomb's need more materials and plant; the
+  golden minaret's height against photo c7; the chador cloth of near figures; mirror walls need framed panels.
+
 ## 2026-12-22: pass 15
 - **Changed, from the reviews of pass 12:** the Imam Khomeini hall has its own great chandeliers, all of glass: a lit
   basin of bead chains in three steps and three tiers of arms with candle dishes (`kit/crystal-chandelier.js`, cei2);

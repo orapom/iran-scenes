@@ -11,7 +11,7 @@ export const meta = {
 export const PAL = {
   tile: { out: '#6f7da0', c: ['#e6e2d6', '#2c3a72', '#4b8fa6'], band: '#1f2d68', rim: '#e4e0d4', strip: '#8792ad', frieze: '#c9b477', span: '#2a3a7c', panel: ['#34557f', '#6f7da0', '#2c3c7c'], rope: '#3b9aa8', dado: '#cbb9ac' },
   gold: { out: '#8a97ae', c: ['#efeadd', '#2f3d78', '#5aa0b0'], band: '#5d6fa0', rim: '#efeadd', strip: '#7f8cab', frieze: '#31407c', span: '#4a4478', panel: ['#2c3568', '#8792ad', '#2c3568'], rope: '#d7a548', dado: '#d3c3b8', slim: true },
-  abbasi: { out: '#a9adae', c: ['#ece6cf', '#4a6394', '#cfb35e'], band: '#b5ad86', rim: '#f0ead6', strip: '#6a83ab', frieze: '#5f7ba6', span: '#c3bd9c', panel: ['#44609a', '#bda75e', '#6f8fa8'], rope: '#d9c072', dado: '#c9b4a4' },
+  abbasi: { out: '#a9adae', c: ['#ece6cf', '#4a6394', '#cfb35e'], band: '#b5ad86', rim: '#f0ead6', strip: '#6a83ab', frieze: '#5f7ba6', span: '#e2decb', panel: ['#44609a', '#bda75e', '#6f8fa8'], rope: '#d9c072', dado: '#c9b4a4' },
   mosaic: { out: '#3f7b8e', c: ['#eadfbf', '#1d3a78', '#d0a94c'], band: '#1a2f6c', rim: '#eadfbf', strip: '#b98f58', frieze: '#1f3f86', span: '#1f5f92', panel: ['#23507f', '#2b6680', '#23457c'], rope: '#2c94a4', dado: '#c9c2ae' },
   pale: { out: '#a3abb0', c: ['#f0ece0', '#33447c', '#4f93a2'], band: '#304384', rim: '#efebdf', strip: '#6f86a4', frieze: '#2f4580', span: '#5b6ea0', panel: ['#4a8494', '#9aa0a0', '#3f558c'], rope: '#4aa0a8', dado: '#d5d2ca' },
   brick: { out: '#6f7690', c: ['#efece4', '#2f3a5c', '#5f9aa2'], band: '#66758f', rim: '#f0ede4', strip: '#6b7391', frieze: '#46568c', span: '#5d5f8a', panel: ['#5d6a8c', '#5a7f96', '#5d6a8c'], rope: '#8fb0b4', dado: '#1f5148' },

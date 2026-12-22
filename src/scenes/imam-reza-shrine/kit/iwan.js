@@ -2,7 +2,6 @@
 // hood, two storeys of niches on its walls, and (when it is a way through) the passage behind. Optional clock turret,
 // drum-house loggia or a pair of flanking minarets. Local frame: the courtyard wall at z = 0, the court toward +z.
 import { ConeGeometry, CylinderGeometry, Group, MeshStandardMaterial, SphereGeometry } from 'three';
-import { muqarnasHood } from '../../../lib/shrine/muqarnas.js';
 import { mats } from './mats.js';
 import { bins, box, deep, planarUV, plate, reveal } from './geo.js';
 import { starHood, sunMaterial } from './star-hood.js';
@@ -12,6 +11,7 @@ import { minaretInto } from './tower.js';
 import { sheet } from './pishtaq.js';
 import { goldSheet, vaultTex } from './gold-recess.js';
 import { recessSheet } from './recess.js';
+import { hoodTile, stalactiteHood } from './stalactite-hood.js';
 import { archPts, persianArch, rectPts } from '../paint.js';
 export const meta = {
   id: 'imam-reza-shrine/iwan-kit', name: { fa: 'ایوان صحن‌ها', en: 'Courtyard iwan' }, kind: 'building-part', place: 'imam-reza-shrine', made: 'code',
@@ -33,10 +33,8 @@ export function iwan(ctx, I) {
   else B.add(recessSheet(K, look, aw, st + 0.3, [pw, ph * 0.72]), deep(planarUV(plate(rectPts(-aw / 2, aw / 2, 0, st + 0.3), door ? [door] : [], 0), -aw / 2, aw, st + 0.3), 0.55).translate(0, 0, -rd)), B.add(bay, wall(-F, rd, null).rotateY(Math.PI / 2).translate(-aw / 2, 0, 0), wall(-rd, F, null).rotateY(-Math.PI / 2).translate(aw / 2, 0, 0));
   // the gold iwan and the new courts' have a ribbed half-vault (photos), the others stalactites
   const star = look === 'gold' || look === 'pale' ? starHood({ W: aw, D: rd + F - 0.1, st, sp, rise: rise + 0.02 }) : null; if (star) { const put = (g) => g.translate(0, 0, F - 0.05), gold = look === 'gold'; B.add(ribMaterial(K, gold), put(star.ribs)); B.add(sunMaterial(K, gold), put(star.sun), put(star.stars)); if (gold) B.add(sunMaterial(K, gold), put(star.toranj)); }
-  const hood = star ? star.skin : muqarnasHood({ W: aw, D: rd + F - 0.1, zs: sp, zt: apex + 0.02, start: st, tiers: Math.max(5, Math.round((apex - st) / 0.85)), cell: Math.max(0.8, aw / 11) }); hood.translate(0, 0, F - 0.05);
-  const hm = K['hood-' + look] ||= look === 'gold' ? Object.assign(K.goldIn.clone(), { map: vaultTex(K), vertexColors: true, side: 2 }) : K.lit(new MeshStandardMaterial({ map: K.hoodTile(look), roughness: 0.45, vertexColors: true, side: 2 }), 0.4);
-  if (!star) { const C = hood.attributes.color; for (let i = 0; i < C.array.length; i++) C.array[i] = C.array[i] ** 2.2;   // deeper shade between the tiers
-    const P = hood.attributes.position, U = hood.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + P.getZ(i) * 0.7) / 1.6, (P.getY(i) + P.getZ(i) * 0.4) / 1.6); }
+  const hood = star ? star.skin : stalactiteHood({ W: aw, D: rd + F - 0.1, start: st, sp, rise: rise + 0.02, tiers: Math.max(6, Math.round((apex - st) / 0.7)), cell: Math.max(0.85, aw / 9) }); hood.translate(0, 0, F - 0.05);
+  const hm = K['hood-' + look] ||= look === 'gold' ? Object.assign(K.goldIn.clone(), { map: vaultTex(K), vertexColors: true, side: 2 }) : K.lit(new MeshStandardMaterial({ map: star ? K.hoodTile(look) : hoodTile(K, look), roughness: 0.45, vertexColors: true, side: 2 }), 0.4);
   G.userData.hood = [hood, hm];
   // the way through: jambs, ceiling, floor lamps' light on plain plaster, and a framed arch on the far side
   if (open) {
