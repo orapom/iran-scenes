@@ -65,6 +65,12 @@ export function vaultLane(B, lane, roof, { r = rng(5), wires = true } = {}) {
       let a = P(i * p, t, y); const sg = sag * (0.6 + r());
       for (let k = 1; k <= 4; k++) { const v = k / 4, b = P((i + v) * p, t, y - sg * 4 * v * (1 - v)); w.bar(a, b, 0.011, { col: black, sky: 0.3 }); a = b; }
     }
+    if (roof === 'vault') for (let i = 1; i < n; i++) {   // rusty brackets, loose ends and a cross iron left from lamps and awnings (com-kazerun-bazaar-5)
+      const k = r(), e = i % 2 ? 1 : -1, y = st.spring + 0.12, RU = { col: [0.13, 0.06, 0.035], sky: 0.4, lamp: 0.4 }, at = (t, h, s = 0) => P(i * p + s, t, h);
+      if (k < 0.55) { const q = 0.7 + r() * 0.6; w.bar(at(e * (hw - 0.28), y + 0.05), at(e * (hw - 0.28 - q), y + 0.1), 0.035, RU); w.bar(at(e * (hw - 0.28), y - 0.4), at(e * (hw - 0.3 - q * 0.75), y + 0.09), 0.025, RU); w.bar(at(e * (hw - 0.28 - q), y + 0.1), at(e * (hw - 0.3 - q), y - 0.12), 0.012, RU); }
+      else if (k < 0.72) { w.bar(at(-hw + 0.28, y + 0.25), at(hw - 0.28, y + 0.22), 0.03, RU); for (const t of [-0.4, 0.5]) w.bar(at(t, y + 0.24), at(t + 0.03, y + 0.02), 0.012, RU); }
+      else if (k < 0.86) { let a = at(e * (hw - 0.3), y); for (let j = 1; j < 6; j++) { const b = at(e * (hw - 0.3 - 0.07 * Math.sin(j)), y - j * 0.13, 0.05 * Math.sin(j * 2)); w.bar(a, b, 0.012, { col: black, sky: 0.3 }); a = b; } }
+    }
     for (let i = 0; i < n; i += 2) { const c = P((i + 0.5) * p, 0.1, 0), y = st.spring + st.rise - 0.75; w.bar([c[0], y + 0.05, c[2]], [c[0], y + 0.62, c[2]], 0.012, { col: black, sky: 0.3 }); g.lathe(c[0], y - 0.08, c[2], [[0.005, 0], [0.032, 0.03], [0.036, 0.06], [0.018, 0.11], [0.016, 0.14]], 8, { col: [1, 1, 1] }); }
   }
 }

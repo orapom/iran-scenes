@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: twelfth pass
+- **Changed:** the seminary in yellow brick with framed windows, curtains, panelled doors, plinth, coping, pipes and rose beds (still inferred); the 1920s mosque with four arches under its dome, shelf niches, a moulded niche towards the
+  qibla, a stepped pulpit and rugs (inferred); rusty irons and paler paving in the white vault, after `com-kazerun-bazaar-5`; the Shohada mosque's night light thins out upwards.
+- **Reviewed by:** the builder; an independent scoring follows. Codex: unavailable.
+- **Frame time:** GPU best / median: white vault 4.1 / 5.6 ms, seminary court 3.0 / 3.3, 1920s mosque 3.4 / 8.1.
+- **Left:** people (shared library), rounder cars, seminary rooms, lettering that cannot be read, the town's 2 % slope.
+
 ## 2026-12-23: eleventh pass, the front on the square
 - **Changed:** the monument rebuilt after its photo (three unequal slabs with half-round openings, a broad ribbon ending in a flame); the mosque's muqarnas as hanging clusters of ribbed facets; the bazaar's front in one cream render
   with peaked blue mouldings, rust-red awnings, wordless pictures on the roof boards, steel frames over the gates; stalls with parasols, sellers and buyers before the gates; a queue of taxis; drums of herbs, sacks, suitcases, cartons and

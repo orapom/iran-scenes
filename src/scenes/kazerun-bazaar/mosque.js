@@ -102,7 +102,8 @@ export function mosque(B) {
 }
 // in the scene: the mesh group on its place, and its painter
 export function mosqueAt(M, renderer) {
-  const next = mosqueMats(M, renderer), B = new Bufs(), g = new Group(); mosque(B); B.meshes(M, g); g.name = 'mosque'; g.position.set(MOSQUE.x, 0, MOSQUE.z); g.rotation.y = MOSQUE.yaw; g.updateMatrixWorld(true);
+  const next = mosqueMats(M, renderer), B = new Bufs(), g = new Group(); mosque(B); for (const k of ['mq-front', 'mq-wing', 'mq-iwan', 'mq-cell', 'mq-brick', 'mq-net']) { const b = B.of(k); for (let i = 0; i * 3 < b.p.length; i++) b.l[i * 2 + 1] *= Math.max(0.3, 1.45 - b.p[i * 3 + 1] * 0.105); }   // floodlights stand at the foot: the light thins out upwards
+  B.meshes(M, g); g.name = 'mosque'; g.position.set(MOSQUE.x, 0, MOSQUE.z); g.rotation.y = MOSQUE.yaw; g.updateMatrixWorld(true);
   let left = 1; g.userData.place = (p) => { if (left && Math.hypot(p.x - MOSQUE.x, p.z - MOSQUE.z) < 150) left = next(); }; g.userData.paint = () => { while (left) left = next(); }; return g;
 }
 export function build(ctx) { const M = mats(ctx), g = mosqueAt(M, ctx.renderer); g.userData.paint(); g.position.set(0, 0, 0); g.rotation.y = 0; return g; }

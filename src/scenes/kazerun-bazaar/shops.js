@@ -78,7 +78,7 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
 const FLOOR = { vault: 'terrazzo', vaultOld: 'scallop', shed: 'paver', boards: 'petal' };
 export function laneFloor(B, lane, roof, old, light) {
   const q = lane.path, L = q.len, hw = lane.w / 2 + 0.05, n = Math.ceil(L / 1.5), k = B.of(old ? 'earth' : lane.id === 'main-1' || lane.id === 'south' ? 'petal' : FLOOR[roof]);
-  for (let i = 0; i < n; i++) { const a = i * L / n, b = (i + 1) * L / n, A = q.at(a, -hw), C = q.at(a, hw), D = q.at(b, hw), E = q.at(b, -hw), la = light(a), lb = light(b); k.quad([A[0], 0, A[1]], [C[0], 0, C[1]], [D[0], 0, D[1]], [E[0], 0, E[1]], { uv: [[0, a], [hw * 2, a], [hw * 2, b], [0, b]], sky: [la, la, lb, lb], lamp: 0.55 }); }
+  for (let i = 0; i < n; i++) { const a = i * L / n, b = (i + 1) * L / n, A = q.at(a, -hw), C = q.at(a, hw), D = q.at(b, hw), E = q.at(b, -hw), la = light(a), lb = light(b); k.quad([A[0], 0, A[1]], [C[0], 0, C[1]], [D[0], 0, D[1]], [E[0], 0, E[1]], { uv: [[0, a], [hw * 2, a], [hw * 2, b], [0, b]], sky: [la, la, lb, lb], lamp: 0.55, col: !old && roof === 'vault' ? [1.32, 1.24, 1.06] : [1, 1, 1] }); }
   if (!old) for (let s = 4; s < L - 1; s += 9) { const c = q.at(s, 0.1), d = q.dir(s); B.of('paint').box(c[0], 0.001, c[1], 0.62, 0.008, 0.62, { yaw: Math.atan2(d[0], d[1]), col: [0.12, 0.13, 0.13], sky: light(s), lamp: 0.4 }); }
 }
 // where one lane runs on into the next at an angle: the wall and the floor between their ends
