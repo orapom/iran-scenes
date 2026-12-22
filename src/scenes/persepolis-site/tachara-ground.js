@@ -1,15 +1,16 @@
 // The ground round the Tachara (part 4). Today: the pale gravel of the southern court, earth and spring grass on the other sides, the low rope before the
 // carved front, the two glass-topped cases of the information boards, floodlights. As built: a paved court, and at
 // night bronze braziers in the court, the portico and the hall (analogy with the gate's; no fitting survives).
-import { Mesh, MeshStandardMaterial, MeshBasicMaterial, CylinderGeometry, ConeGeometry, BoxGeometry, Color, AdditiveBlending, DoubleSide } from 'three';
+import { Mesh, MeshStandardMaterial, CylinderGeometry, BoxGeometry, Color } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TA, tacharaGroup, yC, yF } from './tachara-plan.js';
 import { SB, vn } from './tachara-geo.js';
-import { noiseTex, lampU } from './stone.js';
+import { noiseTex } from './stone.js';
 import { toSite } from './frame.js';
 import { taLight, taU, casts, shadowHook, NL } from './tachara-stone.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { fireGlow } from './complete-light.js';
+import { fires as flames } from './fire.js';
 
 // mode: 'floor' (on the platform) | 'court' (its edges fade into the terrace's own ground) | 'paved'
 export function taGround(mode) {
@@ -81,13 +82,13 @@ function fires(g, site) {
   at.forEach(([u, y, v], i) => {
     for (let k = 0; k < 3; k++) { const a = k * 2.094; met.push(new CylinderGeometry(0.02, 0.03, S, 5).translate(0, S / 2, 0).rotateZ(0.14).rotateY(a).translate(u + Math.cos(a) * 0.12, y, v - Math.sin(a) * 0.12)); }
     met.push(new CylinderGeometry(0.3, 0.13, 0.2, 16, 1, true).translate(u, y + S + 0.06, v), new CylinderGeometry(0.31, 0.31, 0.025, 16).translate(u, y + S + 0.15, v));
-    fl.push(new ConeGeometry(0.2, 0.6, 9, 1, true).translate(u, y + S + 0.45, v), new ConeGeometry(0.12, 0.42, 7, 1, true).translate(u + 0.07, y + S + 0.38, v - 0.05));
+    fl.push({ x: u, y: y + S + 0.13, z: v });
     const p = P(u, y + S + 0.45, v); w.push(p); taU.taLp.value[i].set(p.x, p.y, p.z, 7); taU.taLd.value[i].set(0, 1, 0, -2);
   });
   taU.taLc.value.set(1.0, 0.52, 0.22);
   const m = new Mesh(mergeGeometries(met.map(ni)), taLight(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); casts(m); m.name = 'tachara-braziers'; g.add(m);
-  const fm = new MeshBasicMaterial({ color: 0xffa646, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, blending: AdditiveBlending }), f = new Mesh(mergeGeometries(fl.map(ni)), fm); f.renderOrder = 3; f.userData.noCollide = true;
-  f.onBeforeRender = () => { const k = lampU.lampK.value, t = performance.now() / 1000; fm.opacity = Math.min(1, k * 1.2) * 0.85; w.forEach((p, i) => { taU.taLp.value[i].w = (i > 3 ? 7 : 7) * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }); };
+  const f = flames(fl, { w: 0.68, h: 0.95 });
+  f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); w.forEach((p, i) => { taU.taLp.value[i].w = (i > 3 ? 7 : 7) * (1 + 0.1 * Math.sin(t * 8.1 + i * 2.3) + 0.06 * Math.sin(t * 19.3 + i * 4.1)); }); };
   g.add(f); const gw = fireGlow(w, 3.4); site.add(gw); void Color;
 }
 export const meta = {

@@ -2,7 +2,7 @@
 // over the datum), the court a little higher, the street under the building's southern edge 2.4 m lower: levelTerrace() sinks the terrace's own rough top under it.
 // Today: gravel and spring grass, paths of pale gravel, the timber walk into the portico, ropes on posts, floodlights, boards. As built: the court's
 // trodden mud floor, bronze braziers (analogy with the gate's).
-import { Mesh, MeshBasicMaterial, CylinderGeometry, BoxGeometry, ConeGeometry, AdditiveBlending, DoubleSide, MeshStandardMaterial } from 'three';
+import { Mesh, CylinderGeometry, BoxGeometry, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { MathUtils } from 'three';
 import { HC, hallGroup, yF, UG } from './hundred-plan.js';
@@ -11,8 +11,8 @@ import { SB, vn } from './tachara-geo.js';
 import { taGround, taPlain } from './tachara-ground.js';
 import { gateGroundMaterial } from './gate-ground.js';
 import { HALL, ROAD, NLH } from './hundred-stone.js';
-import { lampU } from './stone.js';
 import { fireGlow } from './complete-light.js';
+import { fires as flames } from './fire.js';
 
 const ss = MathUtils.smoothstep;
 // how far this ground replaces the terrace's (0..1), and its height, at terrace (tx, tz)
@@ -73,16 +73,16 @@ function fittings(g, T) {
   const f = T(merge(bx), ROAD.lit(taPlain(0x5f5147, 0.75)), ROAD, 'hundred-fittings'), k = T(merge(cs), ROAD.lit(taPlain(0xaaa69a, 0.8)), ROAD, 'hundred-boards'); ROAD.casts(f); ROAD.casts(k);
 }
 function fires(g, site) {
-  const at = [[-7.8, yF, -56.5, 0], [7.8, yF, -56.5, 0], [-9.3, yF, -40.6, 0], [9.3, yF, -40.6, 0], [-3.1, yF, -21.8, 0], [15.6, yF, -9.3, 0], [-15.6, yF, 3.1, 0], [3.1, yF, 15.6, 0], [-21.8, yF, 24.9, 0], [21.8, yF, 27, 0], [-7, HC.court, -106, 1], [6.8, HC.court, -105, 1], [-29, HC.court, -84, 1], [29, HC.court, -103, 1]], S = 0.9, met = [], fl = [], w = [], n = [0, 0];
+  const at = [[-7.8, yF, -56.5, 0], [7.8, yF, -56.5, 0], [-9.3, yF, -40.6, 0], [9.3, yF, -40.6, 0], [-6.2, yF, -18.7, 0], [18.7, yF, -6.2, 0], [-18.7, yF, 6.2, 0], [6.2, yF, 18.7, 0], [-18.7, yF, 24.9, 0], [18.7, yF, 24.9, 0], [-7, HC.court, -106, 1], [6.8, HC.court, -105, 1], [-29, HC.court, -84, 1], [29, HC.court, -103, 1]], S = 0.9, met = [], fl = [], w = [], n = [0, 0];
   for (const [u, y, v, k] of at) {
     for (let q = 0; q < 3; q++) { const a = q * 2.094; met.push(new CylinderGeometry(0.022, 0.034, S, 5).translate(0, S / 2, 0).rotateZ(0.14).rotateY(a).translate(u + Math.cos(a) * 0.14, y, v - Math.sin(a) * 0.14)); }
-    met.push(new CylinderGeometry(0.36, 0.15, 0.24, 16, 1, true).translate(u, y + S + 0.08, v), new CylinderGeometry(0.37, 0.37, 0.03, 16).translate(u, y + S + 0.18, v)); fl.push(new ConeGeometry(0.24, 0.75, 9, 1, true).translate(u, y + S + 0.56, v), new ConeGeometry(0.14, 0.5, 7, 1, true).translate(u + 0.08, y + S + 0.46, v - 0.05));
+    met.push(new CylinderGeometry(0.36, 0.15, 0.24, 16, 1, true).translate(u, y + S + 0.08, v), new CylinderGeometry(0.37, 0.37, 0.03, 16).translate(u, y + S + 0.18, v)); fl.push({ x: u, y: y + S + 0.13, z: v });
     const p = Pt(u, y + S + 0.55, v), L = k ? ROAD : HALL; L.u.taLp.value[n[k]].set(p.x, p.y, p.z, 20); L.u.taLd.value[n[k]].set(0, 1, 0, -2); w.push([p, L, n[k]++]);
   }
   for (const L of [HALL, ROAD]) L.u.taLc.value.set(1.0, 0.52, 0.22);
   const m = new Mesh(merge(met), HALL.lit(gateGroundMaterial('bronze', { metalness: 0.7 }), { roof: true })); HALL.casts(m); m.name = 'hundred-braziers'; g.add(m);
-  const fm = new MeshBasicMaterial({ color: 0xffa646, transparent: true, opacity: 0, depthWrite: false, side: DoubleSide, blending: AdditiveBlending }), f = new Mesh(merge(fl), fm); f.renderOrder = 3; f.userData.noCollide = true;
-  f.onBeforeRender = () => { const k = lampU.lampK.value, t = performance.now() / 1000; fm.opacity = Math.min(1, k * 1.2) * 0.85; w.forEach(([, L, i], j) => { L.u.taLp.value[i].w = 20 * (1 + 0.1 * Math.sin(t * 8.1 + j * 2.3) + 0.06 * Math.sin(t * 19.3 + j * 4.1)); }); };
+  const f = flames(fl, { w: 0.8, h: 1.15 });
+  f.onBeforeRender = () => { const t = performance.now() / 1000; f.tick(); w.forEach(([, L, i], j) => { L.u.taLp.value[i].w = 20 * (1 + 0.1 * Math.sin(t * 8.1 + j * 2.3) + 0.06 * Math.sin(t * 19.3 + j * 4.1)); }); };
   g.add(f); site.add(fireGlow(w.map((q) => q[0]), 4));
 }
 export const meta = {

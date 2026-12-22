@@ -42,7 +42,7 @@ export function fires(at, { w = 0.95, h = 1.35 } = {}) {
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
-  const o = new Mesh(g, m); o.renderOrder = 3; o.frustumCulled = false; o.name = 'fires';
+  const o = new Mesh(g, m); o.renderOrder = 3; o.frustumCulled = false; o.name = 'fires'; o.userData.noCollide = true;
   o.tick = () => { u.uT.value = performance.now() / 1000 % 1000; u.uK.value = Math.min(1, lampU.lampK.value * 1.2) * 0.95; };
   o.onBeforeRender = o.tick;
   return o;
