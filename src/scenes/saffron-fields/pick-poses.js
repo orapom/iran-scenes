@@ -25,7 +25,7 @@ function squat(rim) {
     limbs: (b, sk) => {
       const legs = {}, k = K(b);
       // both feet flat, one a little ahead; the ankles stay clear of the seat: the library's leg creases when a knee closes further
-      for (const s of [1, -1]) legs[s] = { ankle: V(s * 0.155 * k, b.ankleH, (s > 0 ? 0.11 : 0.15) * k), pole: N(s * 0.62, 0.55, 1), dir: N(s * 0.4, 0, 1), up: V(0, 1, 0) };
+      for (const s of [1, -1]) legs[s] = { ankle: V(s * 0.135 * k, b.ankleH, (s > 0 ? 0.11 : 0.15) * k), pole: N(s * 0.42, 0.55, 1), dir: N(s * 0.3, 0, 1), up: V(0, 1, 0) };
       return { legs, arms: (q) => ({
         [-1]: reach(b, -1, -0.06, q.sh[-1].z + 0.27 * k),
         1: rim ? { wrist: V(0.4 * k, 0.335, q.sh[1].z + 0.12), pole: V(1, 0.75, -0.8), dir: N(0.25, -0.35, 0.8), n: N(0, -1, -0.2), curl: 0.6, still: true } : hold(b, q, 1),

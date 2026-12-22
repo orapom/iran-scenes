@@ -140,3 +140,24 @@ What the people library lacks (nothing there was changed; the scene adds four po
 Go on with: part B when told; a Codex review of this version.
 
 DONE-A
+
+## Pass 5, part B1-B5, 19:54 to 20:36
+Done: B1 to B5. Not committed, not published. New: `tilth.js` (clods), `clothes.js` (cloth of the near pickers). Changed: `soil.js`, `rows.js`, `leaves.js`, `flower.js`, `litter.js`, `sack.js`,
+`pickers.js`, `pick-poses.js`, `tunic-tail.js`, and `src/scenes/saffron-fields.js` (the clods, and the order of drawing).
+Seen: set view and phone by day; set view by night; walking by day and night, flying, back to the set view; each near picker, the sack, the clods and the clothes from close.
+No console errors. The last change (petals a little lighter by night) was seen only in the small night picture of `check.sh`; the phone by night was not looked at.
+Numbers: GPU least 7.25 and 7.31 ms against 7.33 and 7.50 live, median 11.15 and 12.15 against 10.82 and 11.89 (400 frames each, bursts in turn, load 60-100): equal by the least value, 0.3 higher at the
+median. `check.sh`, load 50-65: 8.84 and 10.69 new, 8.71 and 10.07 live. Laying out the plants: median 4.5-5.8 ms against 6.6-11.5 live; the full refill every 2.4 m still takes 23-50 ms.
+How: the clods are patches one furrow wide, laid out by matrix only, so they cost the processor little. Soil, clods and land are drawn after the flowers (`renderOrder` in
+`saffron-fields.js`); keep that order, it pays for the clods. They cast no shadow: the shadow map is too coarse and speckles them.
+Weak spots: smooth patches of ground remain in places within a metre of the eye; the clods are still a little like stones in full sun; a flower print stretches over a bent knee;
+bare hands stay open. The field is murkier by night than it should be, and the leaf strip a dark band: B7.
+For the people library, besides the list under part A:
+1. `foldH` runs round the upright axis of someone standing; on a bent back its folds meet in a star. It should run round each limb and the trunk, as `clothes.js` does it by giving every
+   cloth vertex its place round and along its limb (in `aFeat`, unused outside the head).
+2. Patterns (checks, stripes, prints, quilting) and earth on cloth could move there from `clothes.js`; it changes the library's shader text, so a change of `diffuseColor.rgb = alb * ...` there turns the patterns off.
+3. `makePeople` should take `folds` and a material per person; now the scene swaps the material on the near mesh after it appears.
+4. Shoes have a hard shine in low sun (roughness 0.42).
+Go on with: B6 to B8 when told.
+
+DONE-B5

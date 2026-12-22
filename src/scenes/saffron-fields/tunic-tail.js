@@ -10,7 +10,8 @@ export const meta = {
   id: 'saffron-fields/tunic-tail', name: { fa: 'پشت پیراهن', en: 'Back of the tunic' }, kind: 'prop', place: 'saffron-fields',
   made: 'code', size: { w: 0.44, d: 0.25, h: 0.25 }, sources: ['NOTES.md'], budget: { tris: 700 },
 };
-export function build({ body = 'woman', pose = 'stand', color = '#7a4a50', len = 0.12, seed = 1 } = {}) {
+// its points and triangles, for clothes.js, which makes it one with the tunic of someone near
+export function tail({ body = 'woman', pose = 'stand', len = 0.12, seed = 1 } = {}) {
   const b = BODIES[body], sk = skeleton(b, pose), I = 26, J = 12, P = [], ix = [], p = new Vector3(), down = new Vector3();
   for (let j = 0; j <= J; j++) for (let i = 0; i <= I; i++) {
     const v = j / J, u = i / I * 2 - 1, th = Math.PI + u * 1.75, t = 0.2 - 0.34 * v, f = sk.spine(Math.max(t, -0.02)), r = Math.max(torsoSec(b, Math.max(t, 0))(th), torsoSec(b, 0)(th) * smooth(0.2, 0, t));
@@ -20,6 +21,9 @@ export function build({ body = 'woman', pose = 'stand', color = '#7a4a50', len =
     p.addScaledVector(down, over * len * (1 - 0.35 * u * u)); if (p.y < 0.025) p.y = 0.025; P.push(p.x, p.y, p.z);
   }
   for (let j = 0; j < J; j++) for (let i = 0; i < I; i++) { const a = j * (I + 1) + i; ix.push(a, a + I + 1, a + 1, a + 1, a + I + 1, a + I + 2); }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals();
+  return { P, ix };
+}
+export function build({ color = '#7a4a50', ...spec } = {}) {
+  const { P, ix } = tail(spec), g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(ix); g.computeVertexNormals();
   const m = new Mesh(g, new MeshStandardMaterial({ color, roughness: 0.8, side: DoubleSide, emissive: new Color(color).multiply(new Color(0.22, 0.2, 0.185)) })); m.name = 'tunic-tail'; m.castShadow = m.receiveShadow = true; return m;
 }

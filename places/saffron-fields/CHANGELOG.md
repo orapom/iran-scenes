@@ -2,6 +2,17 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 5, part B1-B5, broken tilth, closed rows with leaves, deeper violet, one bag, real work clothes
+- **Changed:** soil: real clods of 2 to 10 cm, angular, half sunk, packed between the rows with crumbs in the gaps (`tilth.js`), on a rougher ground
+  whose dune-like swells are flattened; crust with cracks only here and there; more straw. Rows: nearly closed ribbons of clumps with a few breaks, little sideways scatter;
+  upright dark green leaves, 20 to 60 blades, in and round about half of the clumps. Flowers: deeper blue-violet, each clump its own hue, dark inside the clump, about a third buds and
+  half open. The sack made again as one slumped bag with a sagging, rolled mouth, crumpled cloth and its empty bottom behind. Pickers' clothes (`clothes.js`): looser cloth
+  with folds, a checked shirt with flowered trousers, a striped jumper, a flowered tunic, a quilted coat, earth on knees, cuffs, seat and shoes; knees closer together. By night
+  the petals are greyer. The scene is drawn front to back, so hidden soil costs nothing.
+- **Reviewed by:** by eye against refs 04, 08-10, 12-14, 19; it follows points 1 to 6 of `reviews/2026-12-22-opus.md` (5 only for the middle ground). No outside review of this version yet.
+- **Frame:** GPU 7.25 and 7.31 ms least; the live version, in short bursts in turn with it, 7.33 and 7.50; at the median new is 0.3 ms higher (11.2 and 12.2 against 10.8 and 11.9, very busy machine). 2.2 M triangles (was 2.0).
+- **Left:** B6 to B8: middle distance and tracks on foot, night (the leaf strip is still a dark band, the field murky), 6 ms.
+
 ## 2026-12-22: pass 5, part A, real picking poses, a working group near the eye, living clumps and softer petals
 - **Changed:** pickers: six instead of five, squatting deep, squatting with a hand on the bucket's rim, kneeling or bent over soft knees
   (`pick-poses.js`), each with one hand in a clump of flowers at the edge of what is picked, facing along the row; a printed headscarf and the back of

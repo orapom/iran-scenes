@@ -5,6 +5,7 @@ import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFSoftShadowMap 
 import { U } from './saffron-fields/shade.js';
 import { build as soilMesh, soilHeight } from './saffron-fields/soil.js';
 import { onTrack } from './saffron-fields/plan.js';
+import { build as tilth } from './saffron-fields/tilth.js';
 import { build as rows } from './saffron-fields/rows.js';
 import { build as hills, land } from './saffron-fields/hills.js';
 import { build as banks } from './saffron-fields/banks.js';
@@ -19,9 +20,11 @@ function build(ctx) {
   ctx.camera.near = 0.05; ctx.camera.far = Math.max(ctx.camera.far, 14000); ctx.camera.updateProjectionMatrix();
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
 
-  const ground = hills(), soil = soilMesh({ land, tint: (x, z) => { const q = 1 + 0.22 * onTrack(x, z); return [q, q, q]; } }), field = rows({ land }), edges = banks({ land }), straw = litter({ land }), people = pickers({ land, camera: CAM.pos, still: STILL });
+  const ground = hills(), soil = soilMesh({ land, tint: (x, z) => { const q = 1 + 0.22 * onTrack(x, z); return [q, q, q]; } }), field = rows({ land }), clods = tilth({ land }), edges = banks({ land }), straw = litter({ land }), people = pickers({ land, camera: CAM.pos, still: STILL });
   soil.userData.moveTo(CAM.pos.x, CAM.pos.z); straw.userData.moveTo(CAM.pos.x, CAM.pos.z); let sx = CAM.pos.x, sz = CAM.pos.z;
-  scene.add(ground, soil, field, edges, straw, people);
+  // what stands in front is drawn first, so that the ground's costly earth is worked out only where it is seen
+  for (const [o, n] of [[field, 1], [straw, 2], [clods, 2], [soil, 3], [edges, 4], [ground, 5]]) o.traverse((m) => { m.renderOrder = n; });
+  scene.add(ground, soil, clods, field, edges, straw, people);
 
   const sun = new DirectionalLight(0xffffff, 3), sc = sun.shadow.camera; sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); sc.left = sc.bottom = -7; sc.right = sc.top = 7; sc.near = 1; sc.far = 60; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.004;
@@ -38,7 +41,7 @@ function build(ctx) {
     const p = camera.position, low = p.y - land(p.x, p.z) < 14;
     if ((p.x - sx) ** 2 + (p.z - sz) ** 2 > 0.8) { sx = p.x; sz = p.z; soil.userData.moveTo(sx, sz); straw.userData.moveTo(sx, sz); dirty = true; }
     soil.visible = low; U.uSoil.value.set(sx, sz, low ? 29.4 : 0);   // from high up the painted land is enough
-    if (field.userData.update(camera) || dirty) aim(camera);
+    clods.visible = low; const moved = clods.userData.update(camera); if (field.userData.update(camera) || moved || dirty) aim(camera);
   }
   if (/[?&]debug=1/.test(location.search)) window.__saffron = { scene, field, sun, dir };
 

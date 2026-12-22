@@ -9,7 +9,7 @@ export const meta = {
 };
 const lin = (h) => { const c = new Color(h); return [c.r, c.g, c.b]; };
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-const THROAT = lin('#471a78'), MID = lin('#7040bd'), TIP = lin('#9c78d8'), DRY = lin('#5d4468'), TUBE = lin('#e2d2e6'), TUBE2 = lin('#6e3f7c'), RED = lin('#c01208'), REDTIP = lin('#e63a12'), YEL = lin('#ffb70f');
+const THROAT = lin('#3c1572'), MID = lin('#5b38b4'), TIP = lin('#8a6cd6'), DRY = lin('#5d4468'), TUBE = lin('#e2d2e6'), TUBE2 = lin('#6e3f7c'), RED = lin('#c01208'), REDTIP = lin('#e63a12'), YEL = lin('#ffb70f');
 const LEAF = lin('#5d8a34'), LEAF0 = lin('#c9cfae');
 const TAU = Math.PI * 2;
 
@@ -17,7 +17,7 @@ const TAU = Math.PI * 2;
 export function flowerGeometry(open, seed, lod) {
   const old = open < 0 ? 1 : 0; if (old) open = 0.22;
   const g = new Geo(), r = (k) => hash(seed, k, 91), H = 0.022 + 0.022 * r(1);   // the throat's height over the soil
-  const nu = [8, 4, 2, 1][lod], nv = [8, 4, 2, 1][lod], out = Math.floor(r(2) * 6);   // `out`: the tepal that leans right out
+  const nu = [7, 4, 2, 1][lod], nv = [7, 4, 2, 1][lod], out = Math.floor(r(2) * 6);   // `out`: the tepal that leans right out
   for (let k = 0; k < 6; k++) {
     const inner = k % 2, az = (k / 6) * TAU + (r(10 + k) - 0.5) * 0.34;
     const L = (inner ? 0.042 : 0.047) * (0.86 + 0.26 * r(20 + k)) * (1 - 0.18 * old), W = (inner ? 0.0126 : 0.0146) * (0.86 + 0.28 * r(30 + k)) * (1 - 0.35 * old);
@@ -95,9 +95,13 @@ export function flowerMaterial(far = false) {
         petal = mix(petal, petal * vec3(0.50, 0.30, 0.60), vein * 0.8);
         petal *= mix(vec3(1.0), vec3(1.10, 1.14, 1.05), streak * vp) * mix(vec3(0.93, 0.88, 0.95), vec3(1.0), smoothstep(0.0, 0.35, abs(up)));   // light streaks between the veins
         float hem = smoothstep(0.55, 1.0, max(abs(up) + 0.06 * sin(vp * 19.0 + up * 3.0), vp + 0.05 * sin(up * 11.0))); petal = mix(petal, petal * 1.12 + vec3(0.06, 0.05, 0.075), hem * 0.75);   // thin pale edge, uneven
+        petal *= mix(0.58, 1.0, smoothstep(0.02, 0.6, vp));   // deep between the flowers of a clump it is dark
+        #ifdef FAR
+        petal *= vec3(0.84, 0.82, 0.96);
+        #endif
         diffuseColor.rgb = mix(diffuseColor.rgb, petal, pet);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.75, 0.80, 0.62), leaf * mix(1.0 - smoothstep(0.12, 0.3, abs(up)), 0.12, smoothstep(0.25, 0.8, fwidth(up))) * 0.7);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.40, 0.42) * (0.30 + 1.7 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), 0.88 * uNight);   // little colour by moonlight`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.40, 0.42) * (0.34 + 2.1 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), 0.88 * uNight);   // little colour by moonlight`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         #ifndef FAR
         {   // the skin between the veins stands up a little, so light runs along the tepal in soft threads
@@ -108,7 +112,7 @@ export function flowerMaterial(far = false) {
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 sv = normalize((viewMatrix * vec4(uSun, 0.0)).xyz);
         float thru = max(dot(-normal, sv) * 0.85 + 0.15, 0.0) * max(pet, 0.4), thin = pet > 0.5 ? 0.45 + 0.55 * vp : 1.0;
-        reflectedLight.directDiffuse += uSunCol * mix(diffuseColor.rgb, vec3(0.56, 0.33, 0.90), 0.42 * pet) * thru * thin * mix(mix(vec3(0.27, 0.29, 0.36), vec3(0.30, 0.31, 0.38), pet), vec3(0.2), uNight);
+        reflectedLight.directDiffuse += uSunCol * mix(diffuseColor.rgb, vec3(0.42, 0.30, 0.95), 0.40 * pet * (1.0 - uNight)) * thru * thin * mix(mix(vec3(0.27, 0.29, 0.36), vec3(0.30, 0.31, 0.38), pet), vec3(0.2), uNight);
         float edge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * pet;
         reflectedLight.directDiffuse += uSunCol * uNight * vec3(0.05, 0.052, 0.06) * (edge + 0.5 * smoothstep(0.8, 1.0, max(abs(up), vp)) * pet)   // moonlit rim
           + uSunCol * (1.0 - uNight) * vec3(0.07, 0.06, 0.09) * pet * (0.25 + thru) * hem;   // and by day the rim, where the tepal is thinnest, lit through`);
