@@ -5,6 +5,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the Hadish and the palaces G, D and H, today and complete
+- **Added:** the Hadish on its platform of living rock: the portico, the hall of 6 x 6 columns, both apartments, 40 stone
+  frames with their reliefs, the western stair with the winged symbol, the four-flight eastern stair, the upper court and its
+  gate, the southern balcony with its stone and rock-cut stairs; palace H's pieced front, palace G's mound, palace D's
+  footings. As built also walls, columns, cedar ceilings, doors and red floors. The ground south of the palaces now lies at
+  its true lower level. Walkable, and on the site map (14 places). Measures: PLAN.md, "Part 6".
+- **Reviewed by:** the orchestrator against the photos and on the merged build (day and night, no console errors).
+  Codex: unavailable (usage limit), to be done at the next pass.
+- **Left:** texts left plain; reliefs simple close up (the winged symbol, the lion and bull, the ibex); the frames' broken
+  edges more even than in the photos and the hall's rock joints made, not traced; palace D as built is nearly all guess and
+  palace H doubtful, heights of low confidence; reliefs appear late on a busy machine (over 20 s seen); no visitors; frame times to measure on an idle machine.
+
 ## 2026-12-22: the Hall of a Hundred Columns, the Army Road and the Unfinished Gate, today and complete
 - **Added:** the hall at its measured plan (68.5 m square, 10 x 10 columns 6.23 m apart), its portico of 16 with the two
   guardian bulls, eight carved doorways, windows, niches, corridors and guardrooms; the northern court; the Army Road's rooms

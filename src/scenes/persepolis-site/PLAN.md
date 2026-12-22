@@ -390,3 +390,68 @@ The reliefs appear 6-8 s after a visitor comes near (longer under load).
 
 **Left out, for the next pass**: the human-headed bulls of the portico's capitals; the eagle-headed double capital by the road; the 32-columned hall and the garrison east of the court; the
 stair up to the Council Hall; the guards' and bearers' dress nation by nation (types only); the wooden columns and roof of the court's eastern recess; visitors.
+
+## Part 6: the Hadish and the palaces D, G, H
+
+Status 22 Dec 2026, pass 1: built in both states (`hadish*.js`, listed in `hadish.js`, registered in `parts.js`). Hadish frame: u east, v south, origin the centre of the
+Hadish's hall; the three smaller palaces are laid out in it too, for the report draws them together. **M** measured in the excavation report's drawings (figs 95-99, 113, 116, 117,
+120-122, page scans of the 1953 publication) or its text, **T** a trace on the ground, the satellite or a photo, **A** analogy or estimate. Reference images:
+records-hadish.md in the work folder. Every wall, frame and column in coordinates: `hadish-plan.js`.
+
+| What | Value | Grade, source, confidence |
+|---|---|---|
+| Place | hall centre at tx 57.2, tz 279.3 | T: satellite, its offset taken from the Tachara next to it; ±1 m |
+| Levels | western court 15.42, floor 17.90, stair heads 17.97, southern landings 15.12, harem floor 8.62 | M; high. Here all hang on the Tachara's court as built (y 2.57), which stands about 1.1 m lower than its own level (15.42 - 11.71 = 3.7): a difference in `frame.js`'s `topH`, to settle for the whole south-west |
+| Outline | 56.2 m wide, v -27.5 to 15.6, the balcony's edge at 17.64 | M, fig. 97; high |
+| Hall | 26.5 m square, 6 x 6 columns 3.787 m apart | M; high |
+| Portico | 6 x 2 columns, open to the north | M; high |
+| Apartments | one each side: a room of four columns, one with alcoves, three small rooms; two guardrooms; a stair to the roof in the east | M / the report's reconstruction from guide lines on the rock; medium |
+| Column base | plinth 0.51 m in radius, bell 0.5175 m, torus 0.1575 m | M, fig. 98 D; high |
+| Shaft and capital | stone, fluted, under double bulls | T: pieces found in the harem below; 32 flutes and the bull's scale (0.6) A, low |
+| Doorways of the hall (5) | opening 1.74 x 4.71 m, 32 flutes, 6.9 m high | M, fig. 99 A; high |
+| Doorways, guardrooms (2) | 1.22 x 4.005 m, 30 flutes | M, fig. 99 B; high |
+| Doorways, inner rooms (4) | 1.025 x 3.48 m, 28 flutes | M, fig. 99 C; high |
+| Windows (25) and niches (4) | opening 1.02 x 1.475 m, 26 flutes, sill 1.2 m over the floor | M, fig. 99 D; high. The portico's two side windows T (sill slabs) |
+| Antae | 7.14 m on two steps of 0.26 m | M, fig. 98 E; high |
+| Beams, roof | beams' underside 7.66 m (the antae's top), roof 9.9 m | T for the beams, A for the roof, low |
+| Western stair | 2 x 30 risers of 8.5 cm, 24.1 m long, front 8.4 m, landing 3.64 m | M, figs 96 B, 97; high |
+| Eastern stair | four flights of 15 (report: 14 and two on each landing), middle 4.13 m, 17.4 m long | M, figs 95, 96 A; high |
+| Balcony and southern stairs | 1.15 m walk behind a parapet 0.35 m thick; 31 steps to each landing, 2.85 m down; then a flight cut in the rock to the harem | M, fig. 98 B, C for the upper; the lower flights' 36 steps A, medium |
+| Eastern gate | four columns, niched walls | M, fig. 97; medium |
+| Palace H | front line at v -22.4, hall 4 x 4, portico 6 x 2, room 2 x 2 | M, figs 120, 121 (the report calls its plan tentative); its floor 1.9 m over the court A |
+| Palace G | platform 51.7 x 38 m; its southern front 30.38 m, over the marks found on the rock | M, figs 116, 117; the floor 2.0 m over the court M (the front's height) |
+| Palace D | sill, mud wall's line, two column bases, the L-shaped pedestal | M, fig. 113; high. Restored footings of the substructure T (satellite), their height A |
+
+**What the carvings show** (the report's description, plates 159-205): doorways of the hall, the king under the parasol with two attendants, leaving to the north and entering from
+the side rooms; guardrooms, two guards; inner rooms, bottle and towel, censer and pail; the hall's windows three servants; the southern windows a man leading an ibex. Western stair: guards at three
+framed panels, over them the winged symbol with its bearded figure between two sphinxes; servants, palms, the lion on the bull. Eastern stair: two pairs of guards at the middle panel, the lion and bull twisted
+into the corners, eight guards on each end. Palace H's front: sixteen guards a side from palace G, tribute-bearers from an older palace.
+
+**Today** follows the plan of the remains for what stands (`now` in the plan): ten of the eleven doorways, whole or by one jamb, seven windows, two antae under modern caps, the bases in rooms 9 and 10 and one in the portico.
+The fallen stones, the lost blocks and the broken edges are in kind and density, not one by one (A). The hall's floor is real bedrock: its joints here are made, not traced (A).
+
+**As built**, how sure each choice is:
+
+| Choice | Grade and evidence |
+|---|---|
+| Walls, rooms, openings, doors | M / T: the report's reconstructed plan and its door marks |
+| Stone columns in the hall and portico; the same in the apartments | T, medium: the pieces fell into the harem; which rooms they stood in is not known |
+| Red floor | A, low: the Tachara's |
+| Court walls niched, 5.2 m; gate 7.7 m | T for the niches (cuttings on the stairs' stones), A for the heights, low |
+| Palace H as a finished building | A, low: the report doubts it was ever finished, and thinks it later than the Achaemenids; wooden shafts, roof 7 m |
+| Palace G: only the platform and its front | nothing of the building was found: left out on purpose |
+| Palace D: portico, hall, side rooms round the few fixed lines | **A, very low**: the report only suggests a plan like the Tachara's |
+| Braziers, parapets, pale plaster | A, low |
+
+**The terrace round it**: south of the palaces the real ground lies 9.35 m under the Hadish's floor. `sinkTerrace()` (in `hadish-south.js`, called in the scene file) takes the terrace's rough top and its outer wall
+down there (tz over 294, dying out at tx 126-142), and clears the rough top from D's court. The harem's rooms and the pavilion below palace H are not built: the Treasury and Harem part should lay them on this level (y -4.23).
+
+**Files**: `hadish-plan.js`, `hadish-stone.js` (the shared stone under this place's own light, shadow and roofs), `hadish-frame.js`, `hadish-frames.js`, `hadish-atlas.js` (16 x 8 m of relief; servants, rosettes, palmettes and
+the stairs' lion and bull come from the Tachara's), `hadish-platform.js`, `hadish-stair.js`, `hadish-eaststair.js`, `hadish-south.js`, `hadish-columns.js`, `hadish-hall.js`, `hadish-ground.js`, `hadish-g.js`, `hadish-h.js`, `hadish-d.js`.
+
+**Checked** (22 Dec 2026): both eras, day and night, 1280 x 800 and 375 x 812, console clean; the walk goes up the western and eastern stairs, through the gate, portico, hall and side rooms, out to the balcony, down both rock-cut
+stairs to the low ground, and on to palace H; jambs, walls and columns stop it; every place on the site map can be reached. The default view is the same picture as without the part (only the moving birds differ). Frame time: all the pieces together
+add 0.6-6.7 ms in their own views (dpr 1, machine under heavy load): the 6 ms budget is not proved on a quiet machine. The reliefs appear some seconds after a visitor comes near.
+
+**Left out, for the next pass**: the two outer niches the report suspects south of the small rooms; every text (panels, antae, doorways, garments, column tori): plain, until each is confirmed sign by sign; the guards on the stairs' newels; the guardian animals at the gates; the
+two guards cut in the rock beside the south-western stair; the servants' attributes in their real order; the pavilion below palace H; the benches today; visitors.

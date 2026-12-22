@@ -27,6 +27,7 @@ import { gate } from './gate.js';
 import { APADANA_PARTS } from './apadana.js';
 import { TACHARA_PARTS } from './tachara.js';
 import { HUNDRED_PARTS } from './hundred.js';
+import { HADISH_PARTS } from './hadish.js';
 
 const PLAN = 'src/scenes/persepolis-site/PLAN.md';
 const MEASURED = '2026-12-20';
@@ -141,6 +142,8 @@ PARTS.push(...APADANA_PARTS);
 PARTS.push(...TACHARA_PARTS);
 // part 5: the Hall of a Hundred Columns, the Army Road and the Unfinished Gate (hundred.js)
 PARTS.push(...HUNDRED_PARTS);
+// part 6: the Hadish and the palaces D, G and H (hadish.js)
+PARTS.push(...HADISH_PARTS);
 
 // the whole scene (no ?part), for the list's footer: frame ms at the default view, day, measured as the parts' costs
 export const WHOLE = { ms: 6.4, how: 'the default view, day, 1280x800 dpr 2, preview machine', date: MEASURED };
