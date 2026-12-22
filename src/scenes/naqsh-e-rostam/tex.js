@@ -24,40 +24,36 @@ export function normalPx(h, W, H, k, wrap) {
 }
 export function pxTex(px, W, H, srgb, wrap) { const c = canvas(W, H); c.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0); return tex(c, srgb, wrap); }
 
-// ------------------------------------------------------------------ limestone detail (tiles; ~4 m per repeat)
-// Naqsh-e Rostam's rock: a pale buff limestone, rough and pitted, broken in flakes, cut by thin joints and dark
-// pocks, with patches of grey weathering crust.
+// ------------------------------------------------------------------ limestone detail (tiles)
+// Naqsh-e Rostam's rock: a buff limestone broken into angular pieces by short cracks, pitted, crusted in places. The
+// height is made of tilted fracture planes at two sizes (a wrapping cell pattern), so close to, the light catches facets
+// and not a grain. `h` and the albedo share the cracks.
 export function rockDetail(S = 512) {
   const n1 = noise2(7401, 16), n2 = noise2(7402, 64), n3 = noise2(7403, 128), n4 = noise2(7405, 32), r = rng(7404);
   const h = new Float32Array(S * S), a = new Float32Array(S * S), g = new Float32Array(S * S);
+  const cells = (N, M, seed) => { const q = rng(seed), P = []; for (let i = 0; i < N * M; i++) P.push([q(), q(), q() - 0.5, q() - 0.5, q()]); return (u, v, o) => {
+    const x = u * N, y = v * M, xi = Math.floor(x), yi = Math.floor(y); let d1 = 9, d2 = 9;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const p = P[((yi + j + M) % M) * N + ((xi + i + N) % N)], dx = x - xi - i - p[0], dy = y - yi - j - p[1], d = dx * dx + dy * dy; if (d < d1) { d2 = d1; d1 = d; o.h = p[4] + dx * p[2] * 1.6 + dy * p[3] * 1.6; } else if (d < d2) d2 = d; }
+    o.e = Math.sqrt(d2) - Math.sqrt(d1); return o; }; };
+  const c1 = cells(5, 4, 7406), c2 = cells(15, 12, 7407), o1 = {}, o2 = {};
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const u = x / S, v = y / S, i = y * S + x;
-    const big = fbm(n1, u * 16, v * 16, 4), mid = fbm(n2, u * 64, v * 64, 3), fine = n3(u * 128, v * 128);
-    const fl = Math.floor(big * 6) / 6;   // flakes: the height quantised in steps, as the stone spalls
-    h[i] = fl * 0.55 + big * 0.25 + mid * 0.14 + fine * 0.06;
-    a[i] = 1 + (big - 0.5) * 0.2 + (mid - 0.5) * 0.16 + (fine - 0.5) * 0.12;
+    const u = x / S, v = y / S, i = y * S + x, big = fbm(n1, u * 16, v * 16, 4), mid = fbm(n2, u * 64, v * 64, 3), fine = n3(u * 128, v * 128);
+    const wu = (u + (big - 0.5) * 0.09 + 1) % 1, wv = (v + (mid - 0.5) * 0.05 + (big - 0.5) * 0.05 + 1) % 1; c1(wu, wv, o1); c2(wu, wv, o2);
+    const k1 = Math.max(0, 1 - o1.e / 0.07), k2 = Math.max(0, 1 - o2.e / 0.12) * (big > 0.47 ? 1 : 0.25);
+    h[i] = o1.h * 0.75 + o2.h * 0.24 + big * 0.35 + mid * 0.2 + fine * 0.05 - k1 * 0.16 - k2 * 0.07;
+    a[i] = (1 + (o1.h - 0.5) * 0.1 + (o2.h - 0.5) * 0.12 + (big - 0.5) * 0.24 + (mid - 0.5) * 0.24 + (fine - 0.5) * 0.12) * (1 - k1 * 0.3) * (1 - k2 * 0.2);
     g[i] = fbm(n4, u * 32, v * 32, 3);   // grey crust patches
   }
-  for (let k = 0; k < 60; k++) {   // joints: thin dark lines, mostly steep
-    let x = r() * S, y = r() * S; const ang = (r() < 0.65 ? 1.45 : 0.25) + (r() - 0.5) * 0.6, len = 20 + r() * 140;
-    const dx = Math.cos(ang), dy = Math.sin(ang);
-    for (let s = 0; s < len; s++) {
-      x += dx + (r() - 0.5) * 0.7; y += dy + (r() - 0.5) * 0.7;
-      const i = ((Math.round(y) % S + S) % S) * S + ((Math.round(x) % S + S) % S);
-      h[i] -= 0.07; a[i] *= 0.7;
-    }
-  }
-  for (let k = 0; k < 2200; k++) {   // pits and pocks
-    const x = Math.floor(r() * S), y = Math.floor(r() * S), rad = 1 + Math.floor(r() * 2.2), d = r() < 0.7 ? 0.82 : 0.62;
-    for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) if (i * i + j * j <= rad * rad) { const q = ((y + j + S) % S) * S + ((x + i + S) % S); a[q] *= d; h[q] -= 0.012; }
+  for (let k = 0; k < 1500; k++) {   // pits and pocks
+    const x = Math.floor(r() * S), y = Math.floor(r() * S), rad = 1 + Math.floor(Math.pow(r(), 3) * 5), d = r() < 0.7 ? 0.82 : 0.6;
+    for (let j = -rad; j <= rad; j++) for (let i = -rad; i <= rad; i++) if (i * i + j * j <= rad * rad) { const q = ((y + j + S) % S) * S + ((x + i + S) % S); a[q] *= d; h[q] -= 0.03; }
   }
   const ap = new Uint8ClampedArray(S * S * 4);
   for (let i = 0; i < S * S; i++) {
     const v = Math.min(1, Math.max(0, a[i] * 0.8)), gr = Math.max(0, Math.min(1, (g[i] - 0.5) * 4));
-    // warm buff, greyer where the crust is
     ap[i * 4] = 255 * v * (1 - gr * 0.08); ap[i * 4 + 1] = 255 * v * (0.975 - gr * 0.03); ap[i * 4 + 2] = 255 * v * (0.93 + gr * 0.02); ap[i * 4 + 3] = 255;
   }
-  return { map: pxTex(ap, S, S, true, true), normalMap: pxTex(normalPx(h, S, S, 9, true), S, S, false, true) };
+  return { map: pxTex(ap, S, S, true, true), normalMap: pxTex(normalPx(h, S, S, 7, true), S, S, false, true) };
 }
 
 // dressed stone (the cut faces of the tombs and the tower's blocks): finer, tool-marked, flatter
@@ -81,28 +77,22 @@ export function dressedDetail(S = 512) {
   return { map: pxTex(ap, S, S, true, true), normalMap: pxTex(normalPx(h, S, S, 5, true), S, S, false, true) };
 }
 
-// the plaza: packed pale gravel and dust, pebbles, faint wheel and foot tracks (tiles; ~6 m per repeat)
+// packed gravel and dust: angular chips of many tones, pale to dark, thick in patches (tiles)
 export function gravelDetail(S = 1024) {
-  const n1 = noise2(7601, 32), n2 = noise2(7602, 128), r = rng(7603);
-  const h = new Float32Array(S * S), a = new Float32Array(S * S), w = new Float32Array(S * S);
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const u = x / S, v = y / S, i = y * S + x;
-    const big = fbm(n1, u * 32, v * 32, 4), fine = n2(u * 128, v * 128);
-    h[i] = big * 0.08 + fine * 0.12;   // low relief: the packed ground is flat, only the stones stand up
-    a[i] = 1 + (big - 0.5) * 0.14 + (fine - 0.5) * 0.08; w[i] = 0;
-  }
-  for (let k = 0; k < 26000 * (S / 1024) * (S / 1024); k++) {   // pebbles, from grit to thumb size, a few darker or warmer
-    const x = r() * S, y = r() * S, rad = 0.6 + Math.pow(r(), 3) * 4.5, tone = r() < 0.15 ? 0.7 : r() < 0.3 ? 1.12 : 0.95 + r() * 0.1, warm = r() < 0.2;
-    const x0 = Math.floor(x - rad - 1), x1 = Math.ceil(x + rad + 1), y0 = Math.floor(y - rad - 1), y1 = Math.ceil(y + rad + 1);
-    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
-      const d = Math.hypot(i - x, j - y) / rad; if (d > 1.15) continue;
-      const q = ((j + S) % S) * S + ((i + S) % S);
-      if (d < 1) { h[q] = Math.max(h[q], 0.35 + Math.sqrt(1 - d * d) * rad * 0.06); a[q] = tone; if (warm) w[q] = 1; } else a[q] *= 0.86;   // a thin shadow ring
+  const n1 = noise2(7601, 16), n2 = noise2(7602, 128), r = rng(7603), a = new Float32Array(S * S), h = new Float32Array(S * S);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S, v = y / S, i = y * S + x, f = n2(u * 128, v * 128), m = fbm(n1, u * 16, v * 16, 4); h[i] = f * 0.1 + m * 0.2; a[i] = 0.76 + (m - 0.5) * 0.3 + (f - 0.5) * 0.12; }
+  for (let k = 0; k < 15000 * (S / 1024) ** 2; k++) {
+    const x = r() * S, y = r() * S; if (fbm(n1, x / S * 16 + 3, y / S * 16, 2) < 0.34 + r() * 0.3) continue;
+    const rad = 0.8 + Math.pow(r(), 5) * 4.5, tone = 0.62 + r() * 0.42, sq = 0.6 + r() * 0.4, an = r() * 3, ca = Math.cos(an), sa = Math.sin(an), R = Math.ceil(rad + 1.5);
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+      const p = (i * ca + j * sa) / rad, q = (j * ca - i * sa) / (rad * sq), d = Math.max(Math.abs(p), Math.abs(q), (Math.abs(p) + Math.abs(q)) * 0.72); if (d > 1.25) continue;
+      const o = ((Math.floor(y) + j + S) % S) * S + ((Math.floor(x) + i + S) % S);
+      if (d < 1) { a[o] = tone * (1 + (p - q) * 0.08); h[o] = Math.max(h[o], 0.16 + rad * 0.05 * (1 - d * d)); } else a[o] *= 0.95;
     }
   }
   const ap = new Uint8ClampedArray(S * S * 4);
-  for (let i = 0; i < S * S; i++) { const v = Math.min(1, Math.max(0, a[i] * 0.93)) * 255; ap[i * 4] = v * (1 + w[i] * 0.04); ap[i * 4 + 1] = v * 0.985; ap[i * 4 + 2] = v * (0.95 - w[i] * 0.06); ap[i * 4 + 3] = 255; }
-  return { map: pxTex(ap, S, S, true, true), normalMap: pxTex(normalPx(h, S, S, 7, true), S, S, false, true) };
+  for (let i = 0; i < S * S; i++) { const v = Math.min(1, Math.max(0, a[i])) * 255; ap[i * 4] = v; ap[i * 4 + 1] = v * 0.985; ap[i * 4 + 2] = v * 0.955; ap[i * 4 + 3] = 255; }
+  return { map: pxTex(ap, S, S, true, true), normalMap: pxTex(normalPx(h, S, S, 6, true), S, S, false, true) };
 }
 
 // noise in four channels (four octaves), tiling

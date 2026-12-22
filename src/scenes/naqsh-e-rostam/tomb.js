@@ -1,4 +1,4 @@
-// The four royal tombs. They are alike, so one carved height field serves all four (Schmidt, Fig. 32): a cross cut
+// The four royal tombs. They are alike, so one carved height field serves all four (the report, Fig. 32): a cross cut
 // into the cliff with a dressed border; the blank bottom register; the middle register as a palace front (antae at
 // the ends, a porch with four engaged columns on stepped bases with addorsed-bull capitals, the entablature of plain
 // bands and dentils, the doorway with its banded frame, fluted cornice, the sham-door slab above and the black
@@ -8,9 +8,10 @@
 // The field is turned into a displaced grid (true relief silhouettes under raking light) plus a normal map of its
 // fine detail; each tomb gets its own weathering in vertex colours.
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, MeshStandardMaterial, Mesh, Group } from 'three';
-import { kit, cavity, normalPx, pxTex } from './tex.js';
+import { kit, cavity, normalPx, pxTex, dressedDetail } from './tex.js';
 import { REG, TOMBS } from './site.js';
-import { crossDist, axis, hex, mix3, sm, rimZ } from './cliff.js';
+import { hex, mix3, sm } from './util.js';
+import { crossDist } from './rock.js';
 import { rng, noise2, fbm } from '../../tex.js';
 
 const U0 = REG.wMid / 2 + 1.4, V0 = -1.4, V1 = REG.low + REG.mid + REG.top + 1.4, PPM = 44;
@@ -151,7 +152,7 @@ function buildField(era) {
     const v = V1 - (j + 0.5) / PPM;
     for (let i = 0; i < W; i++) {
       const u = -U0 + (i + 0.5) / PPM, au = Math.abs(u);
-      let zz = REG.margin;   // the dressed border round the cross
+      let zz = v >= B1 && v < B2 ? 0.1 : 0.05;   // outside the cross nothing shows (the cliff's collar takes over)
       if (v >= 0 && v < B1 && au < HW) zz = 0.05;                       // bottom register: blank
       else if (v >= B1 && v < B2 && au < HM) {                           // the palace front
         if (au > ANT) zz = 0.1;                                          // antae
@@ -196,6 +197,11 @@ function buildField(era) {
 }
 
 // ------------------------------------------------------------------ geometry and materials
+export const meta = {
+  id: 'naqsh-e-rostam/tomb-facade', name: { fa: 'نمای صلیبی آرامگاه', en: 'Cross-shaped tomb facade' }, kind: 'building-part', place: 'naqsh-e-rostam', made: 'code',
+  size: { w: 18.72, d: 1.4, h: 23 }, sources: ['NOTES.md#tombs'], budget: { tris: 60000 },
+};
+export const build = (ctx = {}) => { const g = tombs(ctx.era || 'today', dressedDetail(256), null, (m) => m).group, m = g.children[2]; m.position.set(0, 0, 0); m.rotation.y = 0; const o = new Group(); o.add(m); return o; };
 let FIELD = null;
 export function tombs(era, dressed, U, patch) {
   const t0 = performance.now();
@@ -212,7 +218,8 @@ export function tombs(era, dressed, U, patch) {
     return (arr[i] * (1 - fx) + arr[i + 1] * fx) * (1 - fy) + (arr[i + W] * (1 - fx) + arr[i + W + 1] * fx) * fy;
   };
   // the grid: fine over the middle and top registers, coarser on the blank bottom register
-  const us = axis(-U0, U0, -U0, U0, 0.1, 0.1), vs = axis(V0, V1, B1 - 0.4, B3 + 0.3, 0.088, 0.18);
+  const run = (stops, df) => { const o = []; for (let q = 0; q < stops.length - 1; q++) { const a = stops[q], b = stops[q + 1], n = Math.max(1, Math.round((b - a) / df)); for (let i = 0; i < n; i++) o.push(a + (b - a) * i / n); } o.push(stops[stops.length - 1]); return o; };
+  const us = run([-HM, -ANT, -HW, HW, ANT, HM], 0.1), vs = [...run([0, B1 - 0.02], 0.22), ...run([B1, B2 - 1.42, B2, B3], 0.088)];
   const nu = us.length, nv = vs.length, N = nu * nv;
   const pos = new Float32Array(N * 3), uv = new Float32Array(N * 2), uv1 = new Float32Array(N * 2), base = new Float32Array(N * 4);
   for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
@@ -225,21 +232,19 @@ export function tombs(era, dressed, U, patch) {
   const idx = [];
   for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) {
     const a = j * nu + i, b = a + 1, c = a + nu, d = c + 1;
-    if (base[a * 4 + 1] > 1.05 && base[b * 4 + 1] > 1.05 && base[c * 4 + 1] > 1.05 && base[d * 4 + 1] > 1.05) continue;
+    if (crossDist((us[i] + us[i + 1]) / 2, (vs[j] + vs[j + 1]) / 2) > 0) continue;
     idx.push(a, b, d, a, d, c);
   }
   const index = new Uint32BufferAttribute(new Uint32Array(idx), 1);
   const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, map: dressed.map, normalMap: nmap });
   mat.map = dressed.map.clone(); mat.map.channel = 1; mat.map.needsUpdate = true;
-  mat.color.setRGB(1.16, 1.0, 0.84);   // the dressed facades read as pale as the sunlit rock round them (cm_pan4)
+  mat.color.setRGB(1.5, 1.45, 1.34);
   patch(mat, 'tomb');
   const C = { stone: hex(0xe2c7a4), warm: hex(0xdbb68e), grey: hex(0xc6b39c), streak: hex(0x6e5a48), black: hex(0x0d0b0a), blue: hex(0x5a7f9c), red: hex(0xa0563f), green: hex(0x7c8c63), bronze: hex(0x5a4a34), dust: hex(0xd6bb98), rock: hex(0xc9ab8c), rockG: hex(0xb3a493) };
   const group = new Group();
   for (const T of TOMBS) {
     const r = rng(T.id.length * 977 + Math.round(T.x)), nS = noise2(Math.round(T.x * 7 + 900), 64), nG = noise2(Math.round(T.x * 7 + 901), 64);
     const col = new Float32Array(N * 3), P = pos.slice();
-    // the rim: outside the cross the raw rock of this tomb's own cut, broken at the edge
-    for (let k = 0; k < N; k++) { const d = base[k * 4 + 1]; if (d > 0.02) P[k * 3 + 2] = rimZ(T, base[k * 4 + 2], base[k * 4 + 3], d); }
     for (let k = 0; k < N; k++) {
       const cv = base[k * 4], u = base[k * 4 + 2], v = base[k * 4 + 3], zz = P[k * 3 + 2], dd = base[k * 4 + 1];
       let c = mix3(C.stone, C.warm, sm(0.4, 0.7, fbm(nG, u * 0.15, v * 0.12, 3)) * 0.6);
@@ -247,21 +252,21 @@ export function tombs(era, dressed, U, patch) {
       if (era === 'today') {
         // water: dark streaks down from the top register's upper edge and from the ledges, and a dirty lower edge
         const st = sm(0.56, 0.78, fbm(nS, u * 0.7, v * 0.02, 3)) * (sm(B3 + 0.5, B3 - 1, v) * 0.6 + 0.4) * T.wear;
-        c = mix3(c, C.streak, Math.min(0.7, st * 0.9));
+        c = mix3(c, C.streak, Math.min(0.5, st * 0.6));
         c = mix3(c, C.dust, sm(0.0, -0.4, zz - (v < B2 ? ZB : -0.3)) * 0);
         c = mix3(c, C.streak, sm(1.5, 0, v) * 0.35);
       }
       // occlusion in the hollows
       const ao = Math.min(1, Math.max(0.22, 1 + cv * 3.0));
       let lum = ao;
-      // the portico: the back wall behind the four columns lies in deep shade under the entablature (cm_pan4, web_48098749143)
-      if (v > B1 && v < B1 + 6.3 && Math.abs(u) < ANT && zz < ZB + 0.14) lum *= 0.14 + 0.12 * sm(B1 + 5.5, B1 + 0.5, v);   // darkest under the beam, a little light bounced up from the sill
+      // the portico's back wall: the shade itself comes from the sun's shadow; a little dirt and less sky under the beam
+      if (v > B1 && v < B1 + 6.3 && Math.abs(u) < ANT && zz < ZB + 0.14) lum *= 0.62 + 0.3 * sm(B1 + 6, B1 + 2.5, v);
       if (v > B1 && v < B2 && zz < ZB - 0.02 && Math.abs(u) < 1) { // the opening (today) / the door (complete)
         if (era === 'today' && zz < -1.6) { c = C.black; lum = 1; }
         else if (era === 'complete' && v - B1 < DOOR.open) c = C.bronze;
       }
       if (era === 'complete') {
-        // traces of paint: blue on the capitals (Schmidt found blue pigment on them), red and blue on the robes and the
+        // traces of paint: blue on the capitals (blue pigment was found on them), red and blue on the robes and the
         // throne, faded; the winged figure's ring and the altar's flame warmer
         const capZone = v > B1 + 6.22 - 1.05 && v < B1 + 6.22 && zz > ZB + 0.05 && Math.abs(u) < ANT;
         if (capZone) c = mix3(c, C.blue, 0.45);
@@ -271,17 +276,13 @@ export function tombs(era, dressed, U, patch) {
         }
         if (v > B2 - 1.4 && v < B2 && Math.abs(u) < ANT && zz > -0.7) c = mix3(c, C.red, 0.18);
       }
-      if (dd > 0.02) { // raw rock of the rim: the cliff's buff and grey, darker in the cut's own side walls
-        c = mix3(C.rock, C.rockG, sm(0.4, 0.65, fbm(nG, u * 0.25 + 3, v * 0.2, 3)));
-        c = mix3(c, C.streak, Math.min(0.6, sm(0.55, 0.8, fbm(nS, u * 0.5 + 9, v * 0.015, 3)) * 0.8));
-        lum = 0.95 + (fbm(nG, u * 1.3, v * 1.3, 2) - 0.5) * 0.25;
-      } else if (dd > -0.12) lum *= 0.9;
+      if (dd > -0.12) lum *= 0.9;
       col[k * 3] = c[0] * lum; col[k * 3 + 1] = c[1] * lum; col[k * 3 + 2] = c[2] * lum;
     }
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(uv, 2)); g.setAttribute('uv1', new Float32BufferAttribute(uv1, 2));
     g.setAttribute('color', new Float32BufferAttribute(col, 3)); g.setIndex(index); g.computeVertexNormals();
-    const m = new Mesh(g, mat); m.position.set(T.x, T.y, T.z); m.rotation.y = T.rot; m.scale.set(1.05, 1.05, 1);   // within the survey's tolerance; the photos read the crosses at 0.45 of the cliff m.castShadow = m.receiveShadow = true;
+    const m = new Mesh(g, mat); m.position.set(T.x, T.y, T.z); m.rotation.y = T.rot; m.castShadow = m.receiveShadow = true; m.name = T.id;
     group.add(m);
   }
     return { group, ms: Math.round(performance.now() - t0) };

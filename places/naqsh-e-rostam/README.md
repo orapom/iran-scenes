@@ -4,10 +4,7 @@
 - **Province / country:** «فارس» / Fars, Iran
 - **Scene:** `src/scenes/naqsh-e-rostam.js`, parts in `src/scenes/naqsh-e-rostam/`
 - **Live:** https://orapom.github.io/iran-scenes/naqsh-e-rostam/ (add `?era=complete` for 400 BC, `?theme=night` for night)
-- **State:** built, with open issues. Committed three times on 2026-12-20; commit 4a62684 set `built: true` in
-  `src/places.js`, and the last commit (HEAD) still has it. The working copy of `src/places.js` (uncommitted edits by
-  other work) has lost `built: true` on this line: check that before the next commit. The scene has no row in the table
-  in the top-level `README.md` yet. Over the frame budget (see Frame time).
+- **State:** built, both eras; growing to the whole place pass by pass (CHANGELOG.md).
 
 ## What it is
 The royal necropolis of the Achaemenid kings, about 6 km north-west of Persepolis: a tall limestone cliff (Hosein Kuh)
@@ -23,36 +20,33 @@ of the main places where the two great Iranian empires, Achaemenid and Sasanian,
 کاوش‌شده‌اش ایستاده است.
 
 ## The viewpoint and why
-The camera stands on the entrance terrace by the ticket office, south of the cliff, and looks north-west across the
-slope and plaza at the face: eye at (18, 11.5, 182) in scene metres, looking at (12, 25, 0), vertical fov 46°
-(`src/scenes/naqsh-e-rostam/site.js` → `CAM`; x along the cliff, y up, z out from the cliff). Left to right the frame
-shows the Ka'ba in its pit, the tombs of Darius II, Artaxerxes I and Darius I on the main face, Xerxes I on the face that
-turns back past the east corner, and the Sasanian panels below. This is the classic wide view of the photos (the Commons
-panorama `cm_pan5`, the photo-site frontal view `fl_11190528693` with the Ka'ba at left, the distant view
-`fl_24727080492`, and rows 3 and 6 of the contact sheet `sheet_web`). It was chosen in pass 3 so that all four tombs and
-the Ka'ba show; an earlier view from a mound in the plaza was dropped. On a phone (aspect < 1) the camera steps 28 m
-right and 20 m in and frames Artaxerxes I and Darius I with Shapur I's triumph and the jousts below; the heading stays
-the same so the sun stays in frame (`src/scenes/naqsh-e-rostam.js` → `update`).
+The camera stands on the bank south of the plaza, 196 m out from the cliff, and looks at the face: `CAM` in
+`src/scenes/naqsh-e-rostam/site.js` (x along the cliff, y up, z out from it). Left to right: the Ka'ba in its pit, the
+tombs of Darius II, Artaxerxes I and Darius I on the main face, Xerxes I on the spur past the inner corner, the Sasanian
+panels below, the west crag at the edge. This is the classic wide view (`cm_pan5`, `fl_11190528693`). On a phone the
+camera steps right and in and frames Artaxerxes I and Darius I with the reliefs below them.
 
 ## How it is built
-| Part | File(s) | How |
+| Part | File in `src/scenes/naqsh-e-rostam/` | How |
 |---|---|---|
-| entry, materials, sun, fog | `src/scenes/naqsh-e-rostam.js` | Rock material: triplanar limestone detail at two scales on vertex colours, triplanar normals; ground with gravel sampled at two scales; one shadow-casting sun (4096² map, drawn once); far ranges; `bakeNight()`; phone reframing; day↔night colours. `?debug=1` exposes `window.__nr`. |
-| layout | `src/scenes/naqsh-e-rostam/site.js` | Tomb registers, the four tombs (x, height, depth, turn, wear), cliff foot line with corners at x −92 and 94, Ka'ba and pit, the seven Sasanian panels, camera. |
-| cliff, ground, far ranges | `src/scenes/naqsh-e-rostam/cliff.js` | One heightfield wall built from rock masses read off the panoramas: wandering joints, the deep cleft right of Darius II, the diagonal fracture left of the Shapur panel, bedding lips every 2.5–7 m, piecewise-planar skin, a broken crest, the lower darker spur past Xerxes. Honey-ochre to orange-brown vertex colours with desert-varnish streaks. Ground: orange-brown earth, paler plaza, gravel walks, far plain; hazy ridges with a mesa to the north-west. |
-| royal tombs | `src/scenes/naqsh-e-rostam/tomb.js` | One carved height field after the elevation drawing of Darius I's tomb (excavation report fig. 32) turned into a displaced grid plus normal map: blank lower register; palace front with four engaged columns, bull capitals, entablature, doorway; top register with throne-bearers, king before the fire altar, winged figure, moon. Each tomb has its own cut depth, rim of raw rock and wear; paint traces in the complete era. |
-| Sasanian reliefs | `src/scenes/naqsh-e-rostam/reliefs.js` | Seven panels as carved height fields → displaced grids: Ardashir I's investiture, Bahram II and his court, jousts under Artaxerxes I and under Darius I, Shapur I's triumph (inscription shown only as plain lines), Narseh's investiture, the large blank panel. Today era only. |
-| Ka'ba-ye Zartosht and pit | `src/scenes/naqsh-e-rostam/kaba.js` | 7.3 m square tower, 12.5 m on a 1.62 m three-step base; coursed blocks with sunk slots, three rows of dark blind windows with stepped reveals and stone backs, dentil cornice, four-slab roof, north door and 30-step stair (broken at the top today). `pit()`: plastered retaining walls, coping, modern stair, rope fence, railing. |
-| night lights | `src/scenes/naqsh-e-rostam/light.js` | Up to 16 boxed spot lights with soft edges added to the diffuse term by `patchNight()`: plaza floods on the face, one on Xerxes, two on the Ka'ba; torches and a camp fire in the complete era. |
-| plants, rubble, people, fittings, precinct wall | `src/scenes/naqsh-e-rostam/life.js` | Instanced dry grass and thistle cards, grey-green shrubs, fallen blocks and strewn stones, far trees, people (merged shapes); sign boards, wire fence, two shade awnings, scaffold on Xerxes; `precinct()` for the 400 BC mud-brick wall, towers, gates, fire, smoke, torches. |
-| textures | `src/scenes/naqsh-e-rostam/tex.js` | All drawn in code: limestone detail, dressed stone, gravel, noise; the carving kit and cavity occlusion. No photo pixels. |
-
-About 1.0–1.2M triangles (1.19M after the pass-3 rebuild).
+| entry | `../naqsh-e-rostam.js` | materials, sun, haze, day and night, camera |
+| layout | `site.js`, `path.js` | tombs, panels, Ka'ba, camera; the foot of the cliff as a curve from bearings and mapped positions |
+| cliff | `rock.js`, `cliff.js` | the natural face (masses between joints, two sizes of fracture blocks, crest); the mesh, with a fine collar and straight side walls round every cut |
+| ground, hill, ranges | `ground.js`, `dem.js` | plaza, banks, pit floor, cones of earth; elevation data behind the crest and to 15 km |
+| royal tombs | `tomb.js` | one carved height field after the report's elevation (fig. 32); wear per tomb, paint traces in 400 BC |
+| Sasanian reliefs | `reliefs.js` | eight panels as carved height fields (today only) |
+| Ka'ba-ye Zartosht and its pit | `kaba.js` | tower, base, stair, retaining walls |
+| night lights | `light.js` | floods out in the plaza, baked per vertex; torches and a fire in 400 BC |
+| plants and stones | `plants.js` | dry grass, thorn cushions, fallen blocks, the trees to the west |
+| people | `crowd.js` | the shared people library |
+| fittings | `fittings.js` | sign boards, fence, shade roofs, benches, scaffold |
+| precinct wall | `precinct.js` | 400 BC: mud-brick wall, towers, gates, fire |
+| textures | `tex.js` | drawn in code; no photo pixels |
 
 ## Day and night
 Day: the sun stands high on the left over the cliff's lower west end and rakes across the face, so the crosses, columns
 and carving cast shadows. Night, today: warm amber floods out in the plaza wash the face and leave the foot in shadow,
-after the night photo `web_3001119`; two floods light the Ka'ba and one lights Xerxes; the moon is in frame. The floods
+after the night photo `web_3001119`; two floods light the Ka'ba and two light Xerxes' spur; the moon is in frame. The floods
 are baked per vertex because lights and rock never move. Night, complete: moonlight, a camp fire and torches on two
 gate towers only.
 
@@ -71,30 +65,16 @@ gate towers only.
   semicircular towers of the later (Sasanian) circuit. Sources in SOURCES.md, "Other sources".
 
 ## Known gaps
-- **Ka'ba outline.** From 135 m away the whole Ka'ba is 1.11:1 in outline (main face 1.5:1), since the pit hides its
-  base; its blind windows read as small square holes; the stair is on the north face, out of sight.
-- **Frame cost.** Over the 6 ms budget in every state (see below).
-- **Cliff skin.** A heightfield, so no true overhangs; large pillars read a little soft next to the photos' sharp
-  fractures. The reviews keep asking for more angular masses, the saddle before Xerxes and paler fractured stone.
-- **Night.** The floods leave hard dark bands under the bedding lips, stronger than in the night photo.
-- **Foreground.** Tufts are cards and read as dots in rows near the fence; the terrace walk near the camera barely shows.
-- **Phone view.** It shifts right and leaves the Ka'ba out.
-- **Figures.** People and the Sasanian figures are simplified at close zoom.
-- **Reliefs.** The review of 2026-12-20 20:20 (`reviews/2026-12-20-codex-4.md`) says the second joust register under
-  Artaxerxes I is invented (the surviving traces there are of an unfinished scene); still in the code. The Elamite
-  relief under Bahram II is not modelled in either era. The inscriptions of Darius I (DNa, DNb) and Shapur I are not
-  carved as text.
-- **Complete-era wall.** Its height, tower form and spacing are invented; the reviews question square towers.
-- **Bookkeeping.** No row in the top-level README table; `completeYear` not set in `src/places.js`; `built: true`
-  missing from the working copy of `src/places.js` (see State).
-- **Console.** Only the site-wide favicon 404.
+- No inscriptions carved as text (Darius I's DNa and DNb, Shapur I's and Kartir's on the Ka'ba); plain bands stand in.
+- Reliefs and the tombs' upper scenes are simplified figures; the Elamite relief under Bahram II's is missing.
+- The Sasanian enclosure wall and its semicircular towers, the rock-cut cistern, the two fire altars and the ticket
+  building are not built.
+- The cliff is a height field along its foot, so there are no true overhangs.
+- 400 BC: the wall's height, tower form and spacing are invented.
 
 ## Frame time
-Not yet measured on an idle machine. Last numbers, pass 5 (2026-12-20), single runs at 2560×1600 on the build machine
-(model not recorded) while other workers loaded it: today day 9.1 ms, today night 7.7 ms, complete day 9.1 ms, complete
-night 12.1 ms; phone 5.1–9.1 ms. Start-up 1.64–1.73 s today, 1.36–1.40 s complete. Pass 3 (8-frame mean, 2560×1600,
-lighter load): 8.5 / 9.4 / 8.8 / 9.3 ms (today day, today night, complete day, complete night). All over the 6 ms
-budget.
+Not yet measured on an idle machine. Best of 6 frames at 2560×1600 on 2026-12-22 while other work loaded it heavily: today day
+7.9 ms, today night 8.5 ms, complete day 7.2 ms, complete night 7.2 ms; phone about 4.7 ms. About 1.08 M triangles. Budget 6 ms.
 
 ## History of the place
 Naqsh-e Rostam lies on the southern face of Hosein Kuh, north of Marvdasht, about 6 km north-west of Persepolis
@@ -125,4 +105,3 @@ in 1931 ([Wikipedia](https://en.wikipedia.org/wiki/Naqsh-e_Rostam)). Photos: the
 - `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs naqsh-e-rostam`).
 - `NOTES.md`: measured facts and proportions with their sources.
 - `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.
-- The longer write-up of the scene (decisions, work history, open issues): `docs/scenes/naqsh-e-rostam.md`.

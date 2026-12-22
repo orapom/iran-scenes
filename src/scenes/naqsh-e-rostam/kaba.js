@@ -7,14 +7,14 @@
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute, MeshStandardMaterial, BoxGeometry, CylinderGeometry } from 'three';
 import { canvas, tex } from './tex.js';
 import { KABA } from './site.js';
-import { axis } from './cliff.js';
+import { axis } from './util.js';
 import { rng, noise2, fbm } from '../../tex.js';
 
 const S = KABA.side, HS = S / 2, H = KABA.h, PPM = 40;
 const WIN = [   // blind windows: [u, v centre, w, h]
-  [-1.25, 11.45, 0.42, 0.4], [1.25, 11.45, 0.42, 0.4],
-  [-1.25, 8.8, 0.74, 0.86], [1.25, 8.8, 0.74, 0.86],
-  [-1.25, 5.4, 0.68, 1.12], [1.25, 5.4, 0.68, 1.12],
+  [-1.25, 11.35, 0.62, 0.5], [1.25, 11.35, 0.62, 0.5],
+  [-1.25, 8.8, 1.0, 1.16], [1.25, 8.8, 1.0, 1.16],
+  [-1.25, 5.4, 0.98, 1.5], [1.25, 5.4, 0.98, 1.5],
 ];
 const DOORW = 0.87, DOORH = 1.75, DOORV = 4.38;   // the door on the north face: its sill 6.0 m over the stair's foot (4.38 m over the base)
 
@@ -98,15 +98,16 @@ function face(kind, era, seed) {
       let nearJ = 9; for (const x of joints) { const dd = Math.abs(u - x); if (dd < nearJ) nearJ = dd; } const cj = Math.min(Math.abs(v - (courses[ci] ? courses[ci][0] : v)), Math.abs(v - (courses[ci] ? courses[ci][1] : v)));
       if (v < H - 0.62 && (nearJ < 0.012 || cj < 0.012)) { R *= 0.6; G *= 0.58; B *= 0.56; }
       if (today) {
-        const st = Math.max(0, fbm(n1, u * 2.2, v * 0.08, 3) - 0.46) * 2.6 * (0.4 + 0.6 * (v / H));
-        R -= st * 0.04; G -= st * 0.15; B -= st * 0.26;                     // rust-orange streaks from the top
+        const st = Math.max(0, fbm(n1, u * 2.6, v * 0.08, 3) - 0.5) * 2.2 * (0.4 + 0.6 * (v / H));
+        R -= st * 0.08; G -= st * 0.15; B -= st * 0.2;                     // rust-orange streaks from the top
         const dk = Math.max(0, fbm(n2, u * 0.7 + 3, v * 0.5, 3) - 0.55) * 1.4; R -= dk * 0.2; G -= dk * 0.2; B -= dk * 0.18;
         if (v < 1.8) { R -= 0.08; G -= 0.09; B -= 0.08; }
       }
       const z = zf(u, v);
       for (const [wu, wv, ww, wh] of winF) {
         const du = Math.abs(u - wu), dv = Math.abs(v - wv);
-        if (du < ww / 2 + 0.1 && dv < wh / 2 + 0.1) { const inner = du < ww / 2 && dv < wh / 2; const q = inner ? 0.13 + n * 0.06 - (du > ww / 2 - 0.02 || dv > wh / 2 - 0.02 ? 0.04 : 0) : 0.2 + n * 0.06; R = q; G = q * 0.97; B = q * 0.95; }   // the black limestone of the frames and backs
+        if (du < ww / 2 + 0.1 && dv < wh / 2 + 0.1) { const inner = du < ww / 2 && dv < wh / 2; const in2 = du < ww / 2 - 0.15 && dv < wh / 2 - 0.15, core = du < ww / 2 - 0.2 && dv < wh / 2 - 0.2;   // grey stone frames and steps, the sunk back a warmer grey round one dark slab
+          const q = inner ? (core ? 0.24 : in2 ? 0.5 : 0.36) + n * 0.16 : 0.44 + n * 0.2; R = q * 1.02; G = q * 0.98; B = q * (in2 && !core ? 0.84 : 0.94); }
       }
       if (z < -0.02 && z > -0.06) { R *= 0.74; G *= 0.71; B *= 0.68; }
       if (z < -1) { R = G = B = 0.05; }

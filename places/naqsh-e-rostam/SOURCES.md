@@ -173,3 +173,5 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | Wikipedia: DNa inscription | https://en.wikipedia.org/wiki/DNa_inscription | Translation of Darius I's tomb inscription (NOTES.md) |
 | Livius: Naqš-e Rustam | https://www.livius.org/articles/place/naqs-e-rustam/ | Tomb identification, looting after Alexander, origin of the name |
 | Encyclopaedia Iranica: Naqš-e Rostam | https://www.iranicaonline.org/?p=1625 | Location on Hosein Kuh, about 6 km north-west of Persepolis |
+| OpenStreetMap | https://www.openstreetmap.org/#map=18/29.98880/52.87460 | Positions of the tombs, reliefs, the Ka'ba, paths and buildings (map data ODbL, looked up 2026-12-22) |
+| SRTM 1 arc-second elevation data, through Open Topo Data | https://www.opentopodata.org/datasets/srtm/ | Heights of Husain Kuh and the ranges round the plain (public domain, sampled 2026-12-22; `src/scenes/naqsh-e-rostam/dem.js`) |

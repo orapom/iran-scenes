@@ -3,7 +3,8 @@
 // (position, aim, cone, reach) that only lights its own box of the world, so a flood on one stretch of the cliff
 // never lights the rock beyond it. Added per pixel to the standard material's diffuse light, scaled by uNight.
 import { Vector3, Color } from 'three';
-import { faceZ, KABA } from './site.js';
+import { KABA } from './site.js';
+import { at } from './path.js';
 
 export const N_LIGHTS = 16;
 
@@ -14,12 +15,9 @@ export function makeLights(era = 'today') {
     // floods set well out in the plaza and aimed up and back at the face: wide overlapping cones that give one
     // continuous amber wash with the stone's tone showing (web_3001119), a little warmer and stronger mid-height
     const AMBER = [1.0, 0.44, 0.13], GOLD = [1.0, 0.52, 0.19];
-    for (const [x, I] of [[-82, 2.2], [-52, 3.0], [-24, 2.3], [6, 3.1], [36, 2.7], [62, 3.1], [92, 2.1]]) {
-      const fz = faceZ(x) + 24;
-      add([x, 0.4, fz], [0, 0.8, -1], x % 20 ? AMBER : GOLD, I, 115, 0.8, 0.15, [x - 34, -5, -40], [x + 34, 70, fz - 19], 13);
+    for (const [sp, I] of [[-64, 2.6], [-44, 3.1], [-20, 2.6], [2, 3.1], [26, 2.8], [48, 3.2], [72, 2.8], [98, 2.4], [150, 3.0], [172, 2.4]]) {
+      const p = at(sp, 27), f = at(sp, 0), w = 34; add([p.x, 0.5, p.z], [-Math.sin(p.r), 0.85, -Math.cos(p.r)], Math.abs(sp) % 4 ? AMBER : GOLD, I * 0.36, 130, 0.8, 0.1, [f.x - w, -5, f.z - 45], [f.x + w, 75, f.z + 24], 14);
     }
-    // Xerxes round the corner
-    add([128, 0.6, 22], [-0.35, 0.45, -1], GOLD, 3.6, 90, 0.8, 0.15, [96, -5, -60], [170, 60, 2], 12);
     // the Ka'ba: two floods from the pit's corners
     add([KABA.x + 9, -2.8, KABA.z + 9], [-0.5, 0.9, -0.5], [1.0, 0.6, 0.3], 3.6, 24, 0.85, 0.4, [KABA.x - 14, -4, KABA.z - 14], [KABA.x + 14, 16, KABA.z + 14], 3);
     add([KABA.x - 9, -2.8, KABA.z + 9], [0.5, 0.9, -0.5], [1.0, 0.6, 0.3], 3.0, 24, 0.85, 0.4, [KABA.x - 14, -4, KABA.z - 14], [KABA.x + 14, 16, KABA.z + 14], 3);
@@ -101,7 +99,7 @@ export function patchNight(mat, U, extra = {}) {
           reflectedLight.directDiffuse += diffuseColor.rgb * nightLight(vWPos, nW) * uNight * ${(extra.gain ?? 1).toFixed(2)}${extra.foot ? ' * mix(0.3, 1.0, smoothstep(0.5, 7.0, vWPos.y))' : ''};
         }`);
   };
-  const key = 'night' + (extra.baked ? 'B' : '') + (extra.key || mat.uuid); if (extra.baked) mat.userData.bakeNight = true;
+  const key = 'night' + (extra.baked ? 'B' : '') + (extra.key || mat.uuid); if (extra.baked) { mat.userData.bakeNight = true; mat.userData.foot = extra.key === 'relief' || extra.key === 'tomb'; }
   mat.customProgramCacheKey = () => key;
   return mat;
 }

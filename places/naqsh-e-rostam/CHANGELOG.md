@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 6, the true plan of the cliff
+- **Changed:** the cliff rebuilt along its real plan (`path.js`: foot curve from the report's bearings, the map and the
+  photos): Xerxes' tomb now on the spur that projects at the inner corner, the west crag with Ardashir I's and Bahram
+  II's reliefs, the grassy cone between them, the hill behind the crest and the ranges from elevation data (SRTM). The
+  rock is broken into angular blocks and pillars with cracks instead of melted folds; every tomb and panel is cut with a
+  sharp edge straight through it. The joust under Darius II's tomb added; the invented second register under Artaxerxes I
+  removed; panels at the report's sizes and places. The plaza pale gravel with the grass strip at the rock's foot, the
+  paved terrace with its shade roofs, dry grass on the banks. Visitors from the shared people library. Ka'ba windows as
+  grey stone frames with a sunk back. Night floods re-aimed and halved, the foot in shadow. Files split, each with `meta`.
+- **Reviewed by:** Codex: unavailable (usage limit); the next pass must try again. Own comparison with `cm_pan2`,
+  `cm_pan5`, `web_48098749143`, `web_3001119`.
+- **Left:** see "Known gaps" in README.md.
+
 ## 2026-12-22: place folder
 - **Changed:** places/naqsh-e-rostam/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).
 - **Reviewed by:** none
