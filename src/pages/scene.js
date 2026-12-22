@@ -97,7 +97,7 @@ else {
 
 // The views alive now: the one shown, for a moment the one fading out under it, and the era just left, asleep.
 const live = new Set();
-let view = null, seq = 0, xpButtons = null, kept = null, keptT = 0;
+let view = null, seq = 0, mapOf = null, xpButtons = null, kept = null, keptT = 0;
 async function mountEra(e) {
   const v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug });   // ?sky=0: the old two-look sky (to compare)
   if (v) { live.add(v); shown(v); }
@@ -126,7 +126,7 @@ async function change() {
   // the visitor stays where they are: walking or flying at the same spot, looking the same way
   const at = mine(), hold = x?.hold;
   if (at && v.explore) { v.explore.stay(at, true); v.explore.hold = hold; } else if (!at) v.takeZoom(old.zoomNow());
-  clearTimeout(keptT); kept = null; shown(v); xpButtons?.rebind(); x?.quit(); v.sleep(false); sw.classList.remove('era-busy');
+  clearTimeout(keptT); kept = null; shown(v); xpButtons?.rebind(); x?.quit(); v.sleep(false); sw.classList.remove('era-busy'); mapOf?.(e);
   old.sleep(true, true);   // (its last picture stays under the new one while that fades in)
   setTimeout(() => {
     if (view === old) return;
@@ -149,8 +149,21 @@ if (v0 && !embed) xpButtons = exploreButtons(ui.querySelector('.tr'), () => view
 // the site map (src/lib/sitemap/README.md): a button and a corner map for a scene that has `sitemap` beside `build`;
 // ?map=mini|full opens it; M toggles the full map. Loaded only for those scenes; nothing changes for the others.
 const sm = (await LOADERS[id]()).default.sitemap;
-if (v0 && !embed && sm) Promise.all([sm(), import('../lib/sitemap.js')]).then(([{ sitemap }, { sitemapPanel }]) => {
-  const panel = sitemapPanel(ui, sitemap, { getView: () => view, button: ui.querySelector('.tr'), start: ['mini', 'full'].includes(q.get('map')) ? q.get('map') : null });
-  if (debug) window.__sitemap = panel;
-}).catch((e) => console.warn('site map:', e));
+if (v0 && !embed && sm) {
+  // a scene with two eras may have a map for each: `sitemap: (era) => import(...)`, or areas, paths and labels with an `era` of their own
+  // (./sitemap/README.md); then the panel is made anew when the era changes, open as it was
+  const parts = import('../lib/sitemap.js'); let panel = null, shownMap = null, turn = 0;
+  const only = (m, e) => { const K = ['areas', 'paths', 'labels'].filter((k) => m[k]?.some?.((a) => a.era)); return K.length ? { ...m, ...Object.fromEntries(K.map((k) => [k, m[k].filter((a) => !a.era || a.era === e)])) } : m; };
+  mapOf = async (e) => {
+    const my = ++turn;
+    try {
+      const [{ sitemap }, { sitemapPanel }] = await Promise.all([sm(e), parts]); const m = only(sitemap, e);
+      if (my !== turn || m === shownMap) return;
+      const start = panel ? (panel.state === 'closed' ? null : panel.state) : ['mini', 'full'].includes(q.get('map')) ? q.get('map') : null;
+      panel?.destroy(); shownMap = m; panel = sitemapPanel(ui, m, { getView: () => view, button: ui.querySelector('.tr'), start });
+      if (debug) window.__sitemap = panel;
+    } catch (err) { console.warn('site map:', err); }
+  };
+  mapOf(era);
+}
 if (debug) { window.__setEra = setEra; window.__clock = clock; }

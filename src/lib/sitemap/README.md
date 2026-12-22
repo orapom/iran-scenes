@@ -44,6 +44,9 @@ defaults), `model.js` (the meshes), `region.js` (plans cut and joined), `solids.
    prints what is wrong (nothing when it is fine); `check(m).warnings` lists the heights and roofs the 3D map had to guess.
 3. Hook it to the scene, beside `build` in its default export (loaded only when the page opens):
    `sitemap: () => import('./<id>/sitemap.js'),`
+   A scene with two eras can give a map for each, `sitemap: (era) => (era === 'complete' ? import('./<id>/sitemap-complete.js') :
+   import('./<id>/sitemap.js')),` or keep one map and mark single areas, paths and labels with `era: 'today' | 'complete'`: they
+   show in that era only. The page changes the map with the era switch and leaves it open as it was.
    The scene needs explore mode (`explore` from build) for clicks and the live marker.
 4. Record the map's sources in `places/<id>/SOURCES.md` (OpenStreetMap: "OpenStreetMap contributors, ODbL 1.0" and the
    object ids; plans; satellite tracing) and the fit of the scene to the earth in NOTES.md ("Site map").
@@ -132,6 +135,8 @@ scene's explore levels and a click also lands on the right level (`goto.level`, 
 switch to their floor when clicked.
 
 ## Changes
+
+- 23 Dec 2026: a map per era (`sitemap: (era) => ...`) and `era` on areas, paths and labels.
 - 22 Dec 2026: the 3D map: a schematic model instead of the flat drawing (which stays as the 2D view and the fallback),
   the corner map in motion, floors pulled apart, goals with a route and a pin, relief; new optional fields `h`, `base`,
   `roof`, `solids`, `detail`, `ground`, `view`, `relief`, path `width` and `h`. Every older `sitemap.js` works unchanged.
