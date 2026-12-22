@@ -53,7 +53,7 @@ export function makeGround(P) {
       q = q * (1 - f) + (soil - under) * f; h = h * (1 - w) + q * w; rock = rock * (1 - w) + w * (1 - 0.75 * smooth(0.12, 0.5, fbm2(n3, x * 0.03, z * 0.008 + 4, 3) + n2(x * 0.11, z * 0.05) * 0.1) * (1 - f)); salt *= 1 - w * 0.8; led *= 1 - w * 0.7;
     }
     // the road's bank
-    if (edge > 0) { const q = road.at(x, z); if (q.d < 26) { const w = 1 - smooth(5.5, 20, q.d); h = h * (1 - w) + (road.level(q.s) ?? h) * w; rock *= 1 - w; salt *= 1 - w; led *= 1 - w; } }
+    { const q = road.at(x, z); if (q.d < 26) { const w = 1 - smooth(5.5, 20, q.d); h = h * (1 - w) + (road.level(q.s) ?? h) * w; rock *= 1 - w; salt *= 1 - w; led *= 1 - w; } }
     o.rock = rock; o.salt = salt; o.ledge = led; o.d = d; o.rough = A;
     return h;
   };

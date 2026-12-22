@@ -14,6 +14,9 @@ import { landMaterial, U } from './lut-kaluts/material.js';
 import { makeRanges } from './lut-kaluts/ranges.js';
 import { makeCaravanserai } from './lut-kaluts/caravanserai/index.js';
 import { blocked, moundAt, roomFloor, inRoom, ROOM_BOUNDS, LEVEL } from './lut-kaluts/caravanserai/plan.js';
+import { makeRoad } from './lut-kaluts/road.js';
+import { cars, carAt } from './lut-kaluts/car.js';
+import { makeStones } from './lut-kaluts/stones.js';
 import { visitors } from './lut-kaluts/visitors.js';
 
 const SUN_NDC = [-0.8, 0.76];
@@ -28,7 +31,7 @@ function build(ctx) {
 
   const phone = Math.min(innerWidth, innerHeight) < 600, aspect = innerWidth / Math.max(1, innerHeight), narrow = aspect < 0.8;
   const P = T('plan', makePlan), ground = makeGround(P);
-  road.setLevels((x, z) => P.base(x, z));
+  road.setLevels((x, z) => { const [x0, z0, x1, z1] = P.BOX, e = MathUtils.smoothstep(Math.min(x - x0, x1 - x, z - z0, z1 - z), 60, 260); return e * P.base(x, z) + (1 - e) * (P.farLow(x, z) - 0.6); });
   const mat = landMaterial(), land = makeTerrain(ground, mat, { split: phone ? 1.5 : 1.9 }), castles = makeCastles(P, ground, mat, { phone }), ranges = makeRanges(), fort = makeCaravanserai(mat, { phone });
   // narrow (phone) screens turn a little toward the big left castle, so it fills the frame rather than the empty floor
   const pan = (narrow ? -13 : 1.5) * Math.PI / 180, eyeY = ground(0, 0) + 1.7;
@@ -37,6 +40,8 @@ function build(ctx) {
   T('castles', () => castles.start(camPos, (k) => k.cz < 40 && Math.abs(Math.atan2(k.cx, -k.cz)) < 1.0));
   T('land', () => { const c = new PerspectiveCamera((narrow ? 1.3 : 1) * 42, aspect, 0.25, 16000); c.position.copy(camPos); c.lookAt(camLook); land.update(c, 0, true); });
   const people = T('people', () => visitors({ land: ground }, ctx)); scene.add(people.group);
+
+  const stones = T('stones', () => makeStones(P, ground, { phone })), parked = T('cars', () => cars(ground)); scene.add(stones.group, parked, makeRoad());
 
   // the key light: the real sky aims it from the drawn sun or moon; its shadows cover the ground round the eye
   const sun = new DirectionalLight(0xffffff, 3), HALF = 330;
@@ -77,7 +82,7 @@ function build(ctx) {
     // explore mode (src/explore.js): walk the floors and ramps at true scale over the whole traced ground, fly over it
     explore: {
       bounds: [[1040, -1540], [1040, 2640], [-1640, 2640], [-1640, -1540]],
-      terrain: { height: (x, z) => { const m = moundAt(x, z); return m > 0 ? Math.max(ground(x, z), LEVEL + m) : Math.max(ground(x, z), castles.top(x, z)); }, blocked },
+      terrain: { height: (x, z) => { const m = moundAt(x, z); return m > 0 ? Math.max(ground(x, z), LEVEL + m) : Math.max(ground(x, z), castles.top(x, z)); }, blocked: (x, z) => blocked(x, z) || carAt(x, z) || stones.at(x, z) },
       levelId: 'g', levels: [{ id: 'vault', bounds: ROOM_BOUNDS, terrain: { height: (x, z) => (inRoom(x, z) ? roomFloor(x, z) : NaN), blocked: () => false } }],
       eye: 1.6, step: 0.55, fly: { maxY: 420, up: 22, speed: 22 }, debug: dbg,
     },

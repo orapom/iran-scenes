@@ -94,12 +94,12 @@ export function landMaterial() {
           wc *= 1.0 - 0.42 * vMat.w;
           float d1 = texture2D(uD, vec2(hl * 0.004, y * 0.29 + 0.012)).r - l1, d2 = texture2D(uD, vec2(hl * 0.012, y * 0.93 + 0.02)).r - l2;
           vec3 wn = texture2D(uDN, vec2(hc * 0.23, vW.y * 0.21)).xyz * 2.0 - 1.0;
-          gWall = vec2(wn.x * 0.42 * mid, d1 * 2.0 * fb + d2 * 1.6 * fa + wn.y * 0.3 * mid);
+          gWall = vec2(wn.x * 0.34 * mid, d1 * 1.0 * fb + d2 * 0.7 * fa + wn.y * 0.26 * mid);
         }
         rc = mix(crust, wc, wall); gWallK = wall * rock;
-        if (mid > 0.0 && wall < 0.99) { gRc = (texture2D(uDN, p * 0.17).xy * 2.0 - 1.0) * 0.30 * mid;
+        if (mid > 0.0 && wall < 0.99) { gRc = (texture2D(uDN, p * 0.17).xy * 2.0 - 1.0) * 0.22 * mid;
           if (near > 0.0) gRc += (texture2D(uDN, mat2(0.8, 0.6, -0.6, 0.8) * p * 0.61).xy * 2.0 - 1.0) * 0.22 * near;
-          if (fine > 0.0) gRc += (texture2D(uDN, p * 1.9 + 0.3).xy * 2.0 - 1.0) * 0.34 * fine; gRc *= 1.0 - wall; }
+          if (fine > 0.0) gRc += (texture2D(uDN, p * 1.9 + 0.3).xy * 2.0 - 1.0) * 0.26 * fine; gRc *= 1.0 - wall; }
         }
         gG = mix(gFl, gRc, rock);
         vec3 col = mix(fl, rc, rock);
@@ -120,7 +120,7 @@ export function landMaterial() {
         gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, 1.0 - exp(-uHazeK * vFogDepth));
       #endif`);
   };
-  m.customProgramCacheKey = () => 'lut-land-3';
+  m.customProgramCacheKey = () => 'lut-land-4';
   return m;
 }
 export function build() { return landMaterial(); }
