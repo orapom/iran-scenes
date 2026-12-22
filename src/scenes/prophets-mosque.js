@@ -142,4 +142,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'prophets-mosque', label: { city: 'مدینه', place: 'مسجدالنبی (ص)' }, build };
+export default { id: 'prophets-mosque', label: { city: 'مدینه', place: 'مسجدالنبی (ص)' }, build, sitemap: () => import('./prophets-mosque/sitemap.js') };

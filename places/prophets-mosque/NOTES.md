@@ -100,3 +100,8 @@ barriers green (#2a9a72). Night: warm white floodlight on walls and minarets, gr
 | Muezzins' platforms | (7.5, -44.2) and (7.5, -69.6), 3.5 m square | p2-pln01 |
 | Saudi halls | column feet 1.7 m square, capitals 5.4-6.6 m, arch spring 7.9 m, ceiling 12.3 m | read against people, p2-exp05, p2-exp08 (10%) |
 | Inscriptions | none drawn: the red band of the qibla wall, the green boards and tiles carry plain scrolls | rule: only verified text |
+
+## Site map {#site-map}
+Scene metres are true metres east and south of the pin 24.4672 N, 39.6111 E (alt. ~600 m); north is up (0 deg). Outline, domes,
+minarets, pavilions: OSM ways as in "Plan". Old hall: p2-pln01. Sliding domes, inner courts, gates: air04, to 2-3 m. The basement,
+the car park and the cemetery are drawn as rough extents, marked not built.

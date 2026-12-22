@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the site map
+- **Changed:** `sitemap.js`: 121 areas on three floors (basement, ground, roof), with every gate, hall, court, dome, minaret
+  and pavilion; what is not built is marked so. Clicks land on foot in each built part.
+- **Reviewed by:** the library's own check (no faults); looked at by day and night, desktop and phone.
+- **Left:** see README, known gaps.
+
 ## 2026-12-22: the whole mosque, inside and out
 - **Changed:** the Saudi enlargements built: outer walls in ablaq-windowed bays, 13 open gates, the prayer deck with 27
   sliding domes, two inner courts with 12 umbrellas; inside, some 2300 columns with striped arches, coffered ceilings, the
