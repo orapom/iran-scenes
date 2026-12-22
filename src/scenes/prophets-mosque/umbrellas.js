@@ -46,13 +46,13 @@ export function umbrellas(U, list = UMBRELLAS) {
   const dm = new MeshDepthMaterial({ depthPacking: RGBADepthPacking });
   dm.onBeforeCompile = (sh) => { sh.uniforms.uOpen = U.uOpen; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + UMB_GLSL).replace('#include <begin_vertex>', 'vec3 transformed = umb(uv, uOpen);'); };
   can.customDepthMaterial = dm;
-  list.forEach(([x, z, s = 1], i) => { o.position.set(x, 0, z); o.scale.set(s, 1, s); o.updateMatrix(); mm.setMatrixAt(i, o.matrix); can.setMatrixAt(i, o.matrix); });
+  list.forEach(([x, z, s = 1, sy = 1], i) => { o.position.set(x, 0, z); o.scale.set(s, sy, s); o.updateMatrix(); mm.setMatrixAt(i, o.matrix); can.setMatrixAt(i, o.matrix); });
   for (const m of [mm, can, hb]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; G.add(m); }
   can.userData.noReflect = true;
   let last = -1;
   G.userData.update = () => {   // the hub follows the crown up as the arms fold
     if (Math.abs(U.uOpen.value - last) < 1e-4) return; last = U.uOpen.value;
-    list.forEach(([x, z], i) => { o.position.set(x, 20.6 + (12.9 - 20.6) * last, z); o.scale.setScalar(1); o.updateMatrix(); hb.setMatrixAt(i, o.matrix); }); hb.instanceMatrix.needsUpdate = true;
+    list.forEach(([x, z, s = 1, sy = 1], i) => { o.position.set(x, (20.6 + (12.9 - 20.6) * last) * sy, z); o.scale.setScalar(s); o.updateMatrix(); hb.setMatrixAt(i, o.matrix); }); hb.instanceMatrix.needsUpdate = true;
   };
   G.userData.update(); G.userData.masts = mm;
   return G;

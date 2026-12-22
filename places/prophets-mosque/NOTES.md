@@ -77,3 +77,26 @@ barriers green (#2a9a72). Night: warm white floodlight on walls and minarets, gr
 (night04, night06), lanterns white-warm.
 
 `marb03` and `air05` look generated and `min01` shows another mosque's minaret: none is used as evidence.
+
+## Saudi halls: plan and roof {#halls}
+| Fact | Value | Source |
+|---|---|---|
+| Outline | the OSM way, 13.6 m to the parapet | OSM way 461699097 |
+| Column grid | 6 m squares; its shift (x 1.2, z 2.5) chosen so that dome squares fall on it | p2-exp04, p2-exp08; estimate |
+| Sliding domes | 27, each over an 18 m square: 4 rows of 3 either side, 3 to the north | air04, air01, p2-aer05; placed to 2-3 m |
+| Courts | two in the first enlargement, 48 x 36 m, six umbrellas each | air04, air01, p2-exp03 |
+| First / second enlargement | a parapet line at x -58.8, 61.2 and z -213.5 | air04 |
+| Outer wall bay | ~6 m; lattice window under black and white voussoirs, a pair above | p2-sah04, p2-sah05 |
+| Gates | 13 built; their exact number and places are not surveyed | OSM outline's projections, gate01, gate02, p2-sal02 |
+
+## Interiors {#interiors}
+| Fact | Value | Source |
+|---|---|---|
+| Old hall's columns | placed one by one from the plan (11.44 px to the metre; its minarets and dome fall on the OSM ones within 1 m) | p2-pln01 |
+| Old hall's heights | capitals ~5.5 m, dome crowns ~10.3 m | read against people, p2-raw06, p2-ott02 (10-15%) |
+| Mihrab in the Rawdah; Suleymani; in the qibla wall | (14.5, -33.3); (-3.6, -34.2); (14.3, -22.7) | p2-pln01 |
+| Minbar | (6.6, -35.9), ~4 m long, climbing to the south | p2-pln01, p2-raw02, p2-raw07 |
+| Chamber's screen | x 27.4-42.0, z -33.0 to -47.5, with its northern part to -54.9 | p2-pln01, p2-plr02 |
+| Muezzins' platforms | (7.5, -44.2) and (7.5, -69.6), 3.5 m square | p2-pln01 |
+| Saudi halls | column feet 1.7 m square, capitals 5.4-6.6 m, arch spring 7.9 m, ceiling 12.3 m | read against people, p2-exp05, p2-exp08 (10%) |
+| Inscriptions | none drawn: the red band of the qibla wall, the green boards and tiles carry plain scrolls | rule: only verified text |

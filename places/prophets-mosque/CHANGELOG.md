@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the whole mosque, inside and out
+- **Changed:** the Saudi enlargements built: outer walls in ablaq-windowed bays, 13 open gates, the prayer deck with 27
+  sliding domes, two inner courts with 12 umbrellas; inside, some 2300 columns with striped arches, coffered ceilings, the
+  carved dome undersides, carpets and marble aisles. The old hall inside from its measured plan: columns, painted domes,
+  qibla wall, three mihrabs, minbar, the chamber's screen (from outside only), muezzins' platforms, Bab as-Salam passage and
+  the old gates. All walkable; the roof is a second floor.
+- **Reviewed by:** worker's own comparison with the photos; Codex: unavailable (usage limit).
+- **Left:** see README, known gaps; the site map.
+
 ## 2026-12-22: the classic view rebuilt from measured photos
 - **Changed:** every exterior part of the opening view drawn again and split one thing per file: the Green Dome (its
   measured pointed profile, seamed lead, paired windows, 56-arch frieze, white cube with wedges), the White Dome on its

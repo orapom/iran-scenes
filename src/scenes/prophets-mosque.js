@@ -13,7 +13,10 @@ import { facade } from './prophets-mosque/facade.js';
 import { greenDome } from './prophets-mosque/green-dome.js';
 import { whiteDome } from './prophets-mosque/white-dome.js';
 import { minarets } from './prophets-mosque/minarets.js';
-import { wings } from './prophets-mosque/wings.js';
+import { saudiWalls } from './prophets-mosque/saudi-walls.js';
+import { saudiRoof } from './prophets-mosque/saudi-roof.js';
+import { inside } from './prophets-mosque/inside.js';
+import { COURT_UMB } from './prophets-mosque/plan-halls.js';
 import { city } from './prophets-mosque/city.js';
 import { floor } from './prophets-mosque/floor.js';
 import { roof } from './prophets-mosque/roof.js';
@@ -59,9 +62,9 @@ function build(ctx) {
   const env = environments(renderer);
   scene.environment = env.day;
 
-  const F = facade(U.mat), GD = greenDome(U.mat), WD = whiteDome(U.mat), RF = roof(U.mat), MN = minarets(U.mat), WG = wings(U.mat);
-  const CT = city(U.mat), LP = lamps(U.mat), UM = umbrellas(U), BR = barriers(U.mat);
-  scene.add(lampGlow(U), F, GD, WD, RF, WG, LP, BR, UM, ...MN, ...CT);
+  const F = facade(U.mat), GD = greenDome(U.mat), WD = whiteDome(U.mat), RF = roof(U.mat), MN = minarets(U.mat), WG = saudiWalls(U.mat), SR = saudiRoof(U.mat), IN = inside(U);
+  const CT = city(U.mat), LP = lamps(U.mat), UM = umbrellas(U), UC = umbrellas(U, COURT_UMB.map(([x, z]) => [x, z, 0.66, 0.72])), BR = barriers(U.mat);
+  scene.add(lampGlow(U), F, GD, WD, RF, WG, SR, IN, LP, BR, UM, UC, ...MN, ...CT);
   const FL = floor(renderer, U, (sc) => { const L = []; sc.traverse((o) => { if (o.isSprite || o.isBatchedMesh || o.userData.noReflect) L.push(o); }); return L; });
   scene.add(FL.mesh);
   const LF = life(scene, CAM.pos, ctx.STILL);
@@ -83,7 +86,11 @@ function build(ctx) {
   const buildMs = Math.round(performance.now() - t0);
   if (/[?&]debug=1/.test(location.search)) console.log('prophets-mosque build ms', buildMs);
 
-  const solids = () => [F, GD, WD, WG, BR, LP, UM.userData.masts, ...MN, ...CT];
+  // explore mode moves the camera after update(): what is drawn inside follows the eye that is really used
+  const prevB = scene.onBeforeRender;
+  scene.onBeforeRender = (r, sc, cam, ...a) => { if (prevB) prevB.call(scene, r, sc, cam, ...a); if (cam === ctx.camera) IN.userData.update(cam); };
+  const solids = () => [F, WG, IN.userData.walls, BR, LP, UM.userData.masts, UC.userData.masts, ...MN, ...CT];
+  const roofSolids = () => [GD, WD, RF, SR, ...MN];
   return {
     camera: CAM,
     sky: { heading: HEADING, lim: 3.2 },
@@ -100,7 +107,7 @@ function build(ctx) {
       open += Math.sign(openTo - open) * Math.min(Math.abs(openTo - open), dt * 0.05);
       U.uOpen.value = open * open * (3 - 2 * open);
       if (Math.abs(openTo - open) > 1e-4) renderer.shadowMap.needsUpdate = true;
-      UM.userData.update(); FL.update(); LF.update(t, dt, camera);
+      UM.userData.update(); UC.userData.update(); FL.update(); LF.update(t, dt, camera);
     },
     applyColors(col, night, sky) {
       const lamp = sky && sky.sunAlt !== undefined ? MathUtils.smoothstep(-sky.sunAlt, -4, 4) : MathUtils.smoothstep(night, 0.3, 1.0);
@@ -128,7 +135,8 @@ function build(ctx) {
     explore: {
       bounds: [[YARD.x0 + 2, YARD.z0 + 2], [YARD.x1 - 2, YARD.z0 + 2], [YARD.x1 - 2, YARD.z1 - 2], [YARD.x0 + 2, YARD.z1 - 2]],
       ground: [FL.mesh],
-      solids,
+      solids, posts: IN.userData.posts, cell: 0.2,
+      levels: [{ id: 'roof', ground: [SR.userData.deck], solids: roofSolids, cell: 0.25, bounds: [[-205, -308], [218, -308], [218, -62], [-205, -62]] }],
       fly: { maxY: 140, up: 30 },
     },
   };
