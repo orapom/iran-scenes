@@ -9,9 +9,12 @@ the files each commit adds. The scene had no uncommitted changes when this folde
   (`kit/floor-light.js`); the Quds pavilion's piers, stilted arches and spandrels in the proportions of photo qud0, its
   dome less orange by night; the courts' paving darker and more polished (mashhad 2020); smaller rugs in the Jomhouri
   court (jom6).
-- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass8-fable.md`), before these changes.
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass8-fable.md`), before these changes. Codex
+  (`reviews/2026-12-22-whole-pass9-codex.md`), after them: nothing from it is done yet.
 - **Left:** mirror work still reads as noise from afar; tile panels repeat too much from bay to bay; night light is too
   even in the newer courts; more strings of lamps in the Jomhouri court; what pass 8 left.
+- **Next, from Codex:** a rear wall of its own for each great iwan; mirror work in larger coherent planes; a more pointed
+  gold dome; the Azadi iwan's door is rectangular, not arched; open bays in the golden minaret's balcony.
 
 ## 2026-12-22: pass 8 (short)
 - **Changed:** the roofs from the air (photo air5): a coped edge round every building, sheds of sheet metal, brick stair
