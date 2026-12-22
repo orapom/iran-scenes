@@ -6,29 +6,31 @@
 # other scenes or shared files you did not name. One publish at a time (lock). Exit 0 = live in ~1 minute.
 # Library only: publish-part.sh - "<msg>" src/lib/<x>.js src/lib/<x> (no scene). SRC=<your worktree> takes the files from there
 # instead of the main clone; a named shared file that is OLDER than the live one is refused, and an edit made on
-# an older one is merged onto the live file, or refused on a conflict (FORCE=1 to insist).
+# an older one is merged onto the live file, or refused on a conflict (FORCE=1 to insist). DRY=1: everything but the push, and what it would publish.
 # Asking for help, a missing message or an option in place of the id or message prints this text and publishes nothing.
 [[ $# -ge 2 && ( $1 == - || $1 == [a-z0-9]* ) && $1 != *[^a-z0-9-]* && $2 == *[^[:space:]]* && $2 != -* ]] || { sed -n '2,/^\[\[/p' $0 | grep '^#' | cut -c3-; exit 2; }
 id=$1; msg=$2; shift 2; R=$HOME/p/iran-scenes; L=$R/.git/publish-part.lock
 for n in {1..120}; do mkdir $L 2>/dev/null && break; sleep 5; done; trap 'rmdir $L 2>/dev/null' EXIT
 T=$(mktemp -d)/pp; cd $R; git fetch -q origin; git worktree add -q --detach $T origin/main || exit 1
 trap 'cd $R; git worktree remove --force $T 2>/dev/null; rmdir $L 2>/dev/null' EXIT
+hashof() { LC_ALL=C sed "s#$HOME#~#g" "$1" | git hash-object --stdin; }   # as it is published: the home path written as ~ (below)
 S=${SRC:-$R}; own=(); [[ $id != - ]] && own=(src/scenes/$id.js src/scenes/$id places/$id)
 if [[ -z $FORCE ]]; then for f in "$@"; do for g in $(git -C $T ls-tree -r --name-only HEAD -- $f); do
   [[ -f $S/$g ]] || { echo "REFUSED: $g is live but missing in $S"; exit 1; }
-  h=$(git hash-object $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
+  h=$(hashof $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
   for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { echo "REFUSED: $g in $S is an older published version ($c); update it first"; exit 1; }; done
 done; done; fi
 # the scene's own files: never put an older published version back over newer work (it happened twice from the main clone's stale copy)
 if [[ -z $FORCE && $id != - ]]; then old=(); for g in $(git -C $T ls-tree -r --name-only HEAD -- $own | grep -v "/refs/"); do
   [[ -f $S/$g ]] || continue
-  h=$(git hash-object $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
+  h=$(hashof $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
   for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { old+=("$g ($c)"); break; }; done
 done; (( $#old )) && { echo "REFUSED: $#old of $id's files in $S are older published versions; take origin/main's in first (FORCE=1 only to undo on purpose):"; print -l ${old[1,8]}; exit 1; }; fi
 for f in $own "$@"; do [ -e $S/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $S/$f $T/$(dirname $f)/; done
 if [[ -z $FORCE && $# -gt 0 ]]; then python3 $T/tools/work/merge-shared.py $T $S "$@" || exit 1; fi   # never undo what others published since
 [[ $id != - && -d $T/places/$id/refs ]] && find $T/places/$id/refs -mindepth 1 ! -name README.md -delete   # photos never go in; the README stays
-[[ $id != - ]] && grep -rl "$HOME" $T/places/$id $T/src/scenes/$id* 2>/dev/null | while read f; do sed -i "" "s#$HOME#~#g" "$f"; done   # no machine paths in the public repo
+p=(); for f in $own "$@"; do [ -e $T/$f ] && p+=($T/$f); done
+(( $#p )) && grep -rlI "$HOME" $p 2>/dev/null | while read f; do sed -i "" "s#$HOME#~#g" "$f"; done   # no machine paths in the public repo
 [[ $id == - ]] || python3 - $T $S $id <<'PY' || exit 1
 import sys,re; T,R,i=sys.argv[1:]
 p=T+'/src/places.js'; s=open(p).read()
@@ -45,5 +47,6 @@ ln -s $R/node_modules $T/node_modules; cd $T
 OUT=dist-x node tools/build.mjs > $T.log 2>&1 || { grep -B2 -A6 -i "error" $T.log | head -20; echo "BUILD FAILED, nothing published"; exit 1; }
 rm -rf dist-x node_modules; git add -A src places; for f in "$@"; do git add -A -- "$f" 2>/dev/null; done; git diff --cached --quiet && { echo "nothing new to publish"; exit 0; }
 git -c user.name="$(git -C $R config user.name)" -c user.email="$(git -C $R config user.email)" commit -q -m "$msg"
+[[ -n $DRY ]] && { echo "DRY: would publish"; git show --stat --format=%s HEAD | tail -12; exit 0; }
 for n in 1 2 3 4 5; do git push -q origin HEAD:main 2>/dev/null && { echo "PUBLISHED $(git log --oneline -1 | cut -c1-70)"; exit 0; }; git fetch -q origin; git rebase -q origin/main || { git rebase --abort; echo "REBASE CONFLICT, not published"; exit 1; }; sleep 3; done
 echo "PUSH FAILED"; exit 1
