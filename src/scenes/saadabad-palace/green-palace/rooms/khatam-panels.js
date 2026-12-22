@@ -12,9 +12,9 @@ export const meta = {
   id: 'saadabad-palace/green-palace-khatam-panels', name: { fa: 'تابلوهای قالی‌نقش اتاق خاتم', en: 'Green Palace: carpet-patterned panels of the khatam room' },
   kind: 'material', place: 'saadabad-palace', made: 'code', sources: ['places/saadabad-palace/refs/green-palace (051, 096, 100, 105, 160)'],
 };
-const CW = 512, CH = 1200, KEYS = ['gold', 'chain', 'ochre', 'olive', 'column', 'wide', 'vases'];
+const CW = 512, CH = 1200, KH_KEYS = ['gold', 'chain', 'ochre', 'olive', 'column', 'wide', 'vases'];
 // w, h: metres; g: ground; v: vine; f: flowers; b: border ground; bf: its flowers; bw: its width; ln: guard lines; m: medallions [x, y, rx, ry, lobes, colours from outside in]; c: corner piece [size x, y, colour]
-const SPEC = {
+const KH_SPEC = {
   gold: { w: 1.38, h: 3.3, g: '#c08a1c', v: '#6a4410', f: ['#6a3040', '#3f4a5e', '#8a4a34', '#5b6a48'], b: '#2f4a48', bf: ['#a8432c', '#b58a3a', '#4f7a5c', '#8a9a70'], bw: 0.17, ln: ['#8c2f22', '#c9a44e'], c: [0.2, 0.42, '#23423f', ['#4f7a5c', '#b58a3a', '#3c5a78']], m: [[0, 0, 0.235, 0.44, 11, ['#d8b75e', '#263a55', '#2b4660', '#4c7358', '#b3472c']], [0, 1.2, 0.12, 0.17, 5, ['#5c6b46', '#2b4a50', '#a8432c']], [0.13, 0.78, 0.09, 0.1, 4, ['#c9a44e', '#3a4c50', '#8a4a34']], [0, 0.78, 0.07, 0.05, 4, ['#4a5a4a', '#b58a3a']]] },
   chain: { w: 0.69, h: 3.3, g: '#4d2c22', v: '#7a5a3c', f: ['#b59a6a', '#7f8a5c', '#8c4a3a'], b: '#77693a', bf: ['#b59a6a', '#4f6a4c', '#8a3f30'], bw: 0.09, ln: ['#3a221a', '#a88c4c'], m: [[0, 0, 0.17, 0.3, 6, ['#b9a772', '#667449', '#93955f', '#5d3428']], [0, 0.56, 0.17, 0.27, 6, ['#b9a772', '#5f6d4a', '#a29560', '#5d3428']], [0, 1.1, 0.17, 0.28, 6, ['#b9a772', '#667449', '#93955f', '#5d3428']]] },
   ochre: { w: 1.07, h: 3.3, g: '#c08a3e', v: '#8f5f2c', f: ['#8c3d2c', '#5d7a92', '#cdb98a', '#5f7a4a'], b: '#7a7434', bf: ['#b26a3a', '#c2b68c', '#8a4a52', '#5a7a86'], bw: 0.19, ln: ['#c9a04c', '#5f6d42'], c: [0.13, 0.3, '#6e2f24', ['#c9a04c', '#6f8a9a', '#a8643a']], m: [[0, 0.52, 0.27, 0.44, 8, ['#e0d3a8', '#46688a', '#5b7f9c', '#46688a']], [0, 0.52, 0.17, 0.25, 6, ['#ded19c', '#7c8a44', '#93975a']], [0, 0.52, 0.06, 0.09, 4, ['#d8c890', '#a8643a']], [0, 1.24, 0.16, 0.22, 4, ['#d8c890', '#56703f', '#647c48']], [0, 1.24, 0.022, 0.12, 2, ['#8c3d2c']], [0.33, 0, 0.12, 0.3, 5, ['#d8c890', '#6e2f24', '#7d3a2a']]] },
@@ -23,10 +23,12 @@ const SPEC = {
   wide: { w: 1.9, h: 3.3, g: '#5f6c60', v: '#94855a', f: ['#b59a5a', '#8a4a40', '#4a6482', '#c0b48c'], b: '#4f5f58', bf: ['#b08a48', '#8a4438', '#8a9a7a', '#5a7694'], bw: 0.24, ln: ['#7a3a2c', '#b89c5c'], c: [0.34, 0.5, '#7a5a34', ['#b89c5c', '#5a7694', '#8a4438']], m: [[0, 0, 0.44, 0.72, 12, ['#c9b98a', '#4a6482', '#5f7a92', '#8a7a4a', '#8a4438']], [0, 0.98, 0.14, 0.2, 5, ['#c9b98a', '#7a3a2c', '#b08a48']]] },
   vases: { w: 1.43, h: 2.78, g: '#b89a55', v: '#8a6c38', f: ['#8c4a30', '#c0a868', '#6a7a48'], b: '#5a2a24', bf: ['#b08a48', '#8a9ab0', '#5f7048'], bw: 0.17, ln: ['#c6b27a', '#7a8048'], c: [0.24, 0.34, '#4f6038', ['#b84f2c', '#c0a868']], m: [[0, 0.46, 0.28, 0.42, 7, ['#d5c48c', '#642c24', '#7a3a2e', '#b0764a']], [0, 0.46, 0.1, 0.13, 5, ['#d5c48c', '#8fa0b8', '#642c24']], [0.33, 0.62, 0.09, 0.26, 4, ['#d5c48c', '#8094b4', '#9fb0c6']], [0.42, 0.08, 0.13, 0.15, 6, ['#d5c48c', '#b84f2c', '#c97a3c']], [0, 0, 0.16, 0.06, 4, ['#d5c48c', '#8fa0b8']]] },
 };
-let TX = null;
-export function* panelTextureSteps() {
+// a set of up to eight panels from their plans: its drawing (a generator, slices.js), its material, and `panel` to lay one on a wall
+export function panelSet(KEYS, SPEC, seed = 71) {
+  let TX = null;
+  function* texture() {
   yield; if (TX) return TX; const cv = document.createElement('canvas'); yield; cv.width = CW * 4; yield; cv.height = CH * 2; const x = cv.getContext('2d'); yield; x.lineCap = x.lineJoin = 'round';
-  for (const [n, key] of KEYS.entries()) { yield; const K = SPEC[key], r = rng(71 + n * 13), X = K.w / 2, Y = K.h / 2, pick = (A) => A[Math.floor(r() * A.length)], ox = (n % 4) * CW, oy = Math.floor(n / 4) * CH; yield; x.save(); yield; x.beginPath(); yield; x.rect(ox, oy, CW, CH); yield; x.clip(); yield; x.transform(CW / X, 0, 0, -CH / Y, ox, oy + CH);   // metres, the panel's middle at (0, 0), y up
+  for (const [n, key] of KEYS.entries()) { yield; const K = SPEC[key], r = rng(seed + n * 13), X = K.w / 2, Y = K.h / 2, pick = (A) => A[Math.floor(r() * A.length)], ox = (n % 4) * CW, oy = Math.floor(n / 4) * CH; yield; x.save(); yield; x.beginPath(); yield; x.rect(ox, oy, CW, CH); yield; x.clip(); yield; x.transform(CW / X, 0, 0, -CH / Y, ox, oy + CH);   // metres, the panel's middle at (0, 0), y up
     const flower = (a, b, R, c0, c1, c2) => { const m = 5 + Math.floor(r() * 3), o = r() * 6; x.fillStyle = c0; for (let i = 0; i < m; i++) { const t = o + (i / m) * 6.283; x.beginPath(); x.ellipse(a + Math.cos(t) * R * 0.6, b + Math.sin(t) * R * 0.6, R * 0.44, R * 0.28, t, 0, 7); x.fill(); } x.fillStyle = c1; x.beginPath(); x.arc(a, b, R * 0.42, 0, 7); x.fill(); x.fillStyle = c2; x.beginPath(); x.arc(a, b, R * 0.18, 0, 7); x.fill(); };
     const leaf = (a, b, L, t, h) => { x.fillStyle = h; x.save(); x.translate(a, b); x.rotate(t); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(L * 0.5, -L * 0.36, L, 0); x.quadraticCurveTo(L * 0.5, L * 0.18, 0, 0); x.fill(); x.restore(); };
     const curl = (a, b, R, t, d, h, w = 0.0075) => { x.strokeStyle = h; x.lineWidth = w; x.beginPath(); for (let i = 0; i <= 20; i++) { const q = i / 20, e = R * (1 - q * 0.75), f = t + d * q * 4.8; x[i ? 'lineTo' : 'moveTo'](a + Math.cos(f) * e, b + Math.sin(f) * e); } x.stroke(); };
@@ -42,10 +44,13 @@ export function* panelTextureSteps() {
     for (const [o, w, h] of [[0, 0.011, '#4a3220'], [0.011, 0.015, '#67798a'], [0.026, 0.012, K.ln[1]], [o0 + bw - 0.004, 0.008, K.ln[1]], [o0 + bw + 0.004, 0.012, K.ln[0]], [o0 + bw + 0.016, 0.006, K.ln[1]], [o0 + 0.0, 0.006, K.ln[0]]]) { yield; L(o, w, h); } yield; x.restore(); }
   yield; TX = new CanvasTexture(cv); yield; TX.colorSpace = SRGBColorSpace; yield; TX.minFilter = LinearMipmapLinearFilter; yield; TX.anisotropy = 8; return TX;
 }
-export const panelTexture = () => whole(panelTextureSteps());
-export const panelMat = (e) => mk(e, 'vec3 t = texture2D(uT, p).rgb; float au = smoothstep(0.02, 0.14, t.r - t.b) * smoothstep(0.12, 0.35, t.r); t = mix(vec3(dot(t, vec3(0.3, 0.6, 0.1))), t, 0.88); c *= t * vec3(0.78, 0.74, 0.62) * (0.9 + 0.2 * n3) * (1.0 + 0.55 * au); metal = 0.42 * au; ks = 0.10 + 0.32 * au; gl = 14.0; mir = 0.05; wrap = 0.3;', { spec: true, tex: panelTexture() });
+
+  const mat = (e) => mk(e, 'vec3 t = texture2D(uT, p).rgb; float au = smoothstep(0.02, 0.14, t.r - t.b) * smoothstep(0.12, 0.35, t.r); t = mix(vec3(dot(t, vec3(0.3, 0.6, 0.1))), t, 0.88); c *= t * vec3(0.78, 0.74, 0.62) * (0.9 + 0.2 * n3) * (1.0 + 0.55 * au); metal = 0.42 * au; ks = 0.10 + 0.32 * au; gl = 14.0; mir = 0.05; wrap = 0.3;', { spec: true, tex: whole(texture()) });
 // lay panel `key` on a wall between u0-u1, v0-v1: four mirrored quarters, a thin wooden frame round them
-export function panel(B, at, key, u0, u1, v0, v1, hex = 0xffffff) { const n = KEYS.indexOf(key), S = B.panels.paint(hex), a = ((n % 4) * CW + 1.5) / (CW * 4), b = (((n % 4) + 1) * CW - 1.5) / (CW * 4), ro = Math.floor(n / 4), c = 1 - ((ro + 1) * CH - 1.5) / (CH * 2), e = 1 - (ro * CH + 1.5) / (CH * 2), cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, d = 0.014;
+  function panel(B, at, key, u0, u1, v0, v1, hex = 0xffffff) { const n = KEYS.indexOf(key), S = B.panels.paint(hex), a = ((n % 4) * CW + 1.5) / (CW * 4), b = (((n % 4) + 1) * CW - 1.5) / (CW * 4), ro = Math.floor(n / 4), c = 1 - ((ro + 1) * CH - 1.5) / (CH * 2), e = 1 - (ro * CH + 1.5) / (CH * 2), cu = (u0 + u1) / 2, cv = (v0 + v1) / 2, d = 0.014;
   for (const s of [-1, 1]) for (const t of [-1, 1]) { const U = s > 0 ? [cu, u1] : [u0, cu], V = t > 0 ? [cv, v1] : [v0, cv], tu = s > 0 ? [a, b] : [b, a], tv = t > 0 ? [c, e] : [e, c]; S.quad(at(U[0], V[0], d), at(U[1], V[0], d), at(U[1], V[1], d), at(U[0], V[1], d), [[tu[0], tv[0]], [tu[1], tv[0]], [tu[1], tv[1]], [tu[0], tv[1]]]); }
   const W = B.wood.paint(0x5a4024); for (const [p, q, y, z] of [[u0 - 0.014, u0, v0 - 0.014, v1 + 0.014], [u1, u1 + 0.014, v0 - 0.014, v1 + 0.014], [u0, u1, v0 - 0.014, v0], [u0, u1, v1, v1 + 0.014]]) W.slab(at, p, q, y, z, 0, 0.026); }
+  return { texture, mat, panel };
+}
+export const { texture: panelTextureSteps, mat: panelMat, panel } = panelSet(KH_KEYS, KH_SPEC);
 export function build() { return panelMat(env({ box: [-3, 0, -3, 3, 5, 3], lamps: [[0, 3, 2, 6]] })); }

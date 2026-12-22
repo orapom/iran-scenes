@@ -2,14 +2,14 @@
 // scrolls and children, festoons between them; a second cornice; round the flat white ceiling a band of lace with a scalloped edge, a blue and white rose, four little grilles.
 import { cove } from './entrance-hall.js';
 import { cellUV } from '../../white-palace/rooms/relief.js';
-import { KH as R } from './plan.js';
+import { KH } from './plan.js';
 
 export const meta = {
   id: 'saadabad-palace/green-palace-khatam-ceiling', name: { fa: 'گچ‌بری سقف اتاق خاتم', en: 'Green Palace: the khatam room\'s plaster ceiling' },
   kind: 'building-part', place: 'saadabad-palace', made: 'code', size: { w: 5.1, d: 7.5, h: 1.4 }, sources: ['places/saadabad-palace/refs/green-palace (051, 098, 100, 147)'], budget: { tris: 40000 },
 };
 const BLUE = 0xa3b0ae, WHITE = 0xd6d6cf;
-export function ceiling(B) { const S = B.paint, W = B.whiteplaster, bx = [R.x0, R.x1, R.z0, R.z1], c0 = R.corn, f0 = c0 + 0.26, f1 = R.ceil - 0.2, d0 = 0.14, d1 = 0.4, at0 = R.in;
+export function ceiling(B, R = KH) { const S = B.paint, W = B.whiteplaster, bx = [R.x0, R.x1, R.z0, R.z1], c0 = R.corn, f0 = c0 + 0.26, f1 = R.ceil - 0.2, d0 = 0.14, d1 = 0.4, at0 = R.in;
   cove(S.paint(WHITE), ...bx, [[0, c0], [0.03, c0 + 0.01], [0.03, c0 + 0.05], [0.07, c0 + 0.08], [0.07, c0 + 0.12], [0.13, c0 + 0.17], [0.17, c0 + 0.19], [0.17, c0 + 0.23], [d0, f0]], 3, 0.5); cove(S.paint(BLUE), ...bx, [[d0, f0], [d0 + 0.05, (f0 + f1) / 2], [d1, f1]], 3, 0.5); cove(S.paint(WHITE), ...bx, [[d1, f1], [d1 + 0.06, f1 + 0.01], [d1 + 0.06, f1 + 0.05], [d1 + 0.12, f1 + 0.08], [d1 + 0.12, f1 + 0.13], [at0, f1 + 0.16], [at0, R.ceil]], 3, 0.5);
   const walls = [[(u, v, d) => [u, v, R.z0 + d], R.x0, R.x1], [(u, v, d) => [-u, v, R.z1 - d], -R.x1, -R.x0], [(u, v, d) => [R.x1 - d, v, u], R.z0, R.z1], [(u, v, d) => [R.x0 + d, v, -u], -R.z1, -R.z0]];
   for (const [at, a, b] of walls) { const L = b - a, H = f1 - f0, D = (t) => (t < 0.5 ? d0 + 0.1 * t : d0 + 0.05 + (d1 - d0 - 0.05) * (t - 0.5) * 2) + 0.012, rel = (k, u0, u1, t0, t1, hex = WHITE, flip = false) => { let q = cellUV(k); if (flip) q = [q[3], q[2], q[1], q[0]]; W.paint(hex).quad(at(u0, f0 + H * t0, D(t0)), at(u1, f0 + H * t0, D(t0)), at(u1, f0 + H * t1, D(t1)), at(u0, f0 + H * t1, D(t1)), q); };

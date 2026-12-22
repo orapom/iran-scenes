@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9, the Green Palace's dining room
+- **Added:** through the mirror hall's north-east front door, now open: the dining room, 5.1 x 7.5 m, the khatam room's twin: the two built-in white and gilt cabinets with their turned columns and lattice doors, painted panels planned like
+  carpets in six designs, white and blue-grey dado, pale blue frieze, sea-green silk, the round-ended table with six chairs and green glass vases, half-round consoles, crystal chandelier. Site map and walking shapes.
+- **Changed:** the two rooms beside the mirror hall are drawn only when the eye turns towards their doors.
+- **Reviewed by:** own check beside green-palace-134 and 192 from their own cameras, day and night, desktop and phone; walked with the keys, map jumps, console clean; frames beside the live site within the noise (load 64).
+- **Left:** see PARTS.md. With this every photographed room of the main floor is built but the bathroom; the basement's two halls (152, 211, 212, 215, 222, 223) and the corridor to them (113, 153, 221) come next.
+
 ## 2026-12-22: pass 9, the two marble lions
 - **Changed:** the lions beside the portal sculpted anew: turned heads with brow, eyes, muzzle and nose, 220 single locks in the mane, paws with toes, the tail over the haunch, a thin marble slab under each. Made by script (`green-palace/blender/`), shipped
   as a packed mesh of 18,000 triangles (245 KB, fetched only near the palace); before, they were worked out in the browser, which also stopped the picture for about 0.3 s.

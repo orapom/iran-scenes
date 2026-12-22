@@ -274,6 +274,9 @@ Check: the mirror hall's far side doors come out at z -7.4 to -9.2, and the logg
 | its niche | in the north-east side, z 4.16 to 7.18: three lights, the middle one 1.57 m wide with its glass 1.6 ± 0.25 m beyond the room's wall | C | the same |
 | the bay outside | follows from the niche; that side was never photographed, so faces, stone, frames and its height to the eave are assumptions; it replaces the two mirrored windows drawn there before | D | – |
 | its doors | way in z 5.06-6.41, 2.66 m high, from the small room; a shut white door x -13.4 to -11.7 and the fireplace at x -10.55 in the south-east wall | C | 031, 166 |
+| Dining room | the khatam room's twin, x -9.44 to -4.32, z -5.65 to 1.82: in 192 the far wall is 905 px wide (177 px a metre at 5.12 m), which gives dado 0.96, cornice 4.25, panels 1.38 wide as in the twin; the right-hand wall's panels stand where the mirror hall's wall has them; the camera then stands at z 0.75, 1.65 m high | C | 192 (horizon and vanishing point read off, one photo) |
+| its end wall | two cabinets 1.62 × 2.73 m, 2.8 m apart; panel between 1.18 m, square panels over them 1.28 m; dado 1.02 | C | 134, scaled by the room's width (3.71 mm a pixel) |
+| its colours | from 134 (2026); 192 is an older, altered picture and gives only the arrangement | C | 134, 192 |
 | Small dark-papered room | x -7.30 to -2.95, z 2.16 (taken as the reception room's) to 6.79; paper to 4.87, dado 0.93; ceiling 5.6 (D) | C / D | 200 (a map panorama: its heading, 10.7°, and angle of view are in its address), 219, 031 |
 | the bathroom behind it | only the door (x -4.4, one step up), two more steps, yellow marble, a basin and a column are seen | C | 200, 220 |
 | its furniture | bedroom as in 031, small room as in the walk-through (1:46-2:02), ± 0.3 m; the glass case with coats is seen through the door in 031 | C | 031; 200 |

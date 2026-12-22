@@ -293,3 +293,5 @@ PASS 9c DONE
 - 20:03 small dark-papered room and mirror bedroom built (rooms/small-room, bedroom, bedroom-mirror, -drapery, -stuffs, -furniture; plan BD, SM), the landing's left door open; outside a bay in the north-east side (its look an assumption); beside 047, 053, 065, 166, 167, 200, 031: stand right. Checking: keys, map, night, phone, times
 - 20:17 PUBLISHED e0e8b48 Saadabad Palace: the Green Palace's mirror bedroom and the sma
 - 20:33 lions sculpted anew (distance field -> Blender decimate -> packed mesh), beside 109, 116, 140, day and night
+- 20:34 PUBLISHED 97d0ac9 Saadabad Palace: the Green Palace's two marble lions sculpted 
+- 20:35 DINING ROOM PLACED: 192's far wall is 905 px wide, its dado, cornice and panels in the khatam room's proportions, its right wall's panels fall where the mirror hall's wall has them in the twin room: it is the khatam room's twin north-east of the mirror hall (x -9.44 to -4.32, z -5.65 to 1.82), camera at z 0.75, eye 1.65; 134 is its end wall with the two cabinets (3.71 mm a pixel). Building

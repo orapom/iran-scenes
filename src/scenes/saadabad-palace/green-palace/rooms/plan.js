@@ -52,6 +52,12 @@ export const BD_NICHE = { z0: 4.16, z1: 7.18, spring: 4.72, top: 5.34, mid: 1.57
 export const BD_DOOR = { c: 5.74, w: 1.35, h: 2.66 }, BD_SHUT = { c: -12.54, w: 1.62, h: 3.16 }, BD_HEARTH = -10.55;                                       // the way in; the big white door beside the fireplace, shut; the fireplace
 export const SM = { x0: -7.3, x1: -2.95, z0: 2.16, z1: 6.79, dado: 0.93, paper: 4.87, corn: 5.0, ceil: 5.6, lamp: [-5.1, 3.55, 4.4] }, BATH = { c: -4.43, w: 0.92, h: 2.5, step: 0.18 };
 export const BEDROOM_OPEN = true;
+// The dining room, the khatam room's twin on the other side of the mirror hall: green-palace-192 looks down it to the garden window (its walls, dado, cornice and panels fall on the khatam room's measures), 134 shows
+// the opposite end with its two built-in cabinets (scaled by the room's width). Its door is the mirror hall's north-east front one.
+export const DN = { x0: -9.44, x1: -4.32, z0: -5.65, z1: 1.82, dado: 1.02, corn: 4.3, ceil: 5.4, in: 0.62, pel: 0.95, head: 4.02, p0: 1.05, p1: 3.95, lamp: [-6.88, 2.95, -2.3] };
+export const DN_WIN = { garden: -6.89, side: [-4.05, -1.05], half: 0.68, top: 3.5 }, DN_CAB = 1.4;
+export const DN_PIECES = [['table', -6.88, -1.62, 0, 0.6, 1.07], ...[-1, 1].flatMap((s) => [-2.05, -1.2].map((z) => ['chair', -6.88 + s * 0.86, z, -s * Math.PI / 2, 0.25, 0.28])), ['chair', -6.88, -3.1, 0, 0.25, 0.28], ['chair', -6.88, -0.12, Math.PI, 0.25, 0.28], ['console', -8.6, -5.4, 0, 0.58, 0.28], ['console', -5.18, -5.4, 0, 0.58, 0.28], ['bust', -4.62, -3.5, -Math.PI / 2, 0.42, 0.24]];
+export const DINING_OPEN = true;
 const Q = Math.PI / 2;
 export const BD_PIECES = [
   ['bed', -13.72, 5.67, Q, 0.84, 1.12], ['night', -14.72, 6.86, Q, 0.23, 0.2], ['night', -14.72, 4.48, Q, 0.23, 0.2], ['commode', -14.72, 8.12, Q, 0.88, 0.32], ['gueridon', -14.62, 3.05, 0, 0.26, 0.26],
