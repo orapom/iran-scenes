@@ -240,7 +240,7 @@ export function completeGate(site, G, blocks, bid) {
   fire.onBeforeRender = () => {
     const k = lampU.lampK.value, t = performance.now() / 1000;
     fireM.opacity = Math.min(1, k * 1.2) * 0.9;
-    P.forEach((p, i) => { const f = 1 + 0.12 * Math.sin(t * 9.1 + i * 1.7) + 0.08 * Math.sin(t * 23.3 + i * 4.1); gateLampU.gLampP.value[i].set(p.x, p.y, p.z, 2.3 * f); });   // pass 4: brighter, to read as fire
+    P.forEach((p, i) => { const f = 1 + 0.12 * Math.sin(t * 9.1 + i * 1.7) + 0.08 * Math.sin(t * 23.3 + i * 4.1); gateLampU.gLampP.value[i].set(p.x, p.y, p.z, 8 * f); });   // the walls' foot and the guardians' legs in clear firelight
     gateLampU.gToT.value.copy(inv.copy(site.matrixWorld).invert());
   };
   fire.frustumCulled = false;   // keeps the light and the roof's shade updated even when the fire is off screen

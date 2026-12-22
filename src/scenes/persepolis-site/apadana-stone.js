@@ -39,7 +39,7 @@ const COMMON = /* glsl */`
       vec4 L = aLampP[i]; if (L.w <= 0.0) continue;
       vec3 d = L.xyz - P; float r2 = max(dot(d, d), 0.5); vec3 l = d * inversesqrt(r2);
       // a fire (the complete state's braziers, cone < -1.5): all round, falling off as a torch's, out by 24 m
-      if (aLampD[i].w < -1.5) { acc += L.w * max(dot(Nw, l), 0.0) / (r2 + 0.8) * (1.0 - smoothstep(144.0, 576.0, r2)); continue; }
+      if (aLampD[i].w < -1.5) { acc += L.w * max(dot(Nw, l), 0.0) / (r2 + 6.0) * (1.0 - smoothstep(144.0, 576.0, r2)); continue; }
       float cs = dot(-l, normalize(aLampD[i].xyz));
       float cone = smoothstep(aLampD[i].w, aLampD[i].w + 0.22, cs);
       // floodlights' narrow-beam throw: a softer fall-off than a bare bulb's (1/r), so a beam from 9 m out reaches the
@@ -425,7 +425,7 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
       ${lamps ? `uniform vec4 aLampP[${NLAMP}]; uniform vec4 aLampD[${NLAMP}]; uniform vec3 aLampCol;
       vec3 apaLamps(vec3 P, vec3 Nw) { vec3 acc = vec3(0.0);
         for (int i = 0; i < ${NLAMP}; i++) { vec4 L = aLampP[i]; if (L.w <= 0.0) continue; vec3 d = L.xyz - P; float r2 = max(dot(d, d), 0.5); vec3 l = d * inversesqrt(r2);
-          if (aLampD[i].w < -1.5) { acc += L.w * max(dot(Nw, l), 0.0) / (r2 + 0.8) * (1.0 - smoothstep(144.0, 576.0, r2)); continue; }
+          if (aLampD[i].w < -1.5) { acc += L.w * max(dot(Nw, l), 0.0) / (r2 + 6.0) * (1.0 - smoothstep(144.0, 576.0, r2)); continue; }
           float cone = smoothstep(aLampD[i].w, aLampD[i].w + 0.22, dot(-l, normalize(aLampD[i].xyz))); acc += L.w * cone * max(dot(Nw, l), 0.0) * inversesqrt(r2); }
         return acc; }` : ''}`)
       // the fill and the moon under the roof only through its openings (completeLight's terms)
@@ -452,8 +452,13 @@ export function apaComplete(m, { fill = 0.05, light = true, plaster = false } = 
             if (pk > 0.0) { vec3 nP = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz)); float op = abs(pH.z) > abs(pH.x) ? nP.z * sign(pH.z) : nP.x * sign(pH.x);
               reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.92, 0.8) * (0.1 + 0.13 * max(op, 0.0) + 0.05 * max(-nP.y, 0.0)) * (1.0 - clamp(aFireK / 0.95, 0.0, 1.0)); } }
           if (max(abs(pH.x), abs(pH.z)) < AR_HI + 0.1 && pH.y < AR_ROOF) { vec3 nH = arDir(normalize((vec4(normal, 0.0) * viewMatrix).xyz));
-            reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.95, 0.87) * hallCube(pH + nH * 0.5, nH) * HALL_GAIN * (1.0 - 0.94 * clamp(aFireK / 0.95, 0.0, 1.0)); } }
-        ${lamps ? 'if (aFireK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaLamps(vWp, normalize(vWn)) * aFireK;' : ''}`);
+            reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.95, 0.87) * hallCube(pH + nH * 0.5, nH) * HALL_GAIN * (1.0 - 0.94 * clamp(aFireK / 0.95, 0.0, 1.0)); } }`)
+      // the fires come after the night's cooling of colour (completeLight), so their light stays warm
+      .replace('#include <aomap_fragment>', `
+        // the fires' light thrown back by floor, columns and ceiling: under the roof only, so nothing there is pure black at night
+        reflectedLight.indirectDiffuse += material.diffuseColor * vec3(1.0, 0.66, 0.42) * 0.16 * (1.0 - gArSky) * aFireK;
+        ${lamps ? 'if (aFireK > 0.001) reflectedLight.directDiffuse += material.diffuseColor * aLampCol * apaLamps(vWp, normalize(vWn)) * aFireK;' : ''}
+        #include <aomap_fragment>`);
   };
   m.customProgramCacheKey = () => (key ? key.call(m) : '') + '-apaC' + (plaster ? 'p' : '');
   return m;

@@ -127,7 +127,7 @@ function braziers() {
   const mb = new Mesh(mergeGeometries([...legs, ...bowls].map(ni)), bronze); mb.castShadow = true; mb.receiveShadow = true; mb.name = 'apadana-braziers'; site.add(mb);
   const fireM = new MeshBasicMaterial({ color: 0xffa646, transparent: true, opacity: 0, depthWrite: false, fog: true, side: 2, blending: 2 });
   const fire = new Mesh(mergeGeometries(flames.map(ni)), fireM); fire.renderOrder = 3; fire.frustumCulled = false; site.add(fire);
-  const POW = 3.2;   // as the stair's torches (complete-light.js): ~0.2 of full light 4 m off
+  const POW = 11;   // ~0.5 of full light 4 m off, 0.15 at 8 m: a fire's pool that reaches the next columns, no hot spot at its foot
   for (let i = 0; i < NLAMP; i++) { const p = W[i]; if (p) apaLampU.aLampP.value[i].set(p.x, p.y, p.z, POW); else apaLampU.aLampP.value[i].set(0, -999, 0, 0); apaLampU.aLampD.value[i].set(0, -1, 0, -2); }
   fire.onBeforeRender = () => {
     const k = lampU.lampK.value, t = performance.now() / 1000; fireM.opacity = Math.min(1, k * 1.2) * 0.9;

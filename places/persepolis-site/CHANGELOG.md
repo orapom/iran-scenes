@@ -5,6 +5,15 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the complete Gate and Apadana at night
+- **Changed:** the braziers light a wide warm pool instead of a small bright spot, their light keeps its colour, and floor, columns
+  and ceiling throw some of it back, so the hall's capitals and the Gate's guardians can be read at night. Day and today's
+  state are as they were.
+- **Reviewed by:** the orchestrator, the same four night views before and after, and the hall by day and today's night
+  (no console errors). It answers one finding of the Codex review of fix pass 1. Codex: not run on this change.
+- **Left:** the rest of fix pass 2 (broken stone, the Unfinished Gate, the bulls' flanks, rounder reliefs, stone colour) and the
+  rock tombs; the Apadana stair's reliefs still come late; frame times to measure on an idle machine.
+
 ## 2026-12-22: the Treasury and the Harem, today and complete
 - **Added:** both buildings from one plan traced off the excavation report's drawings. Today: the capped wall footings, about
   300 column bases, the eastern audience relief in its housing, the harem's rebuilt main wing (the museum) outside and in,
