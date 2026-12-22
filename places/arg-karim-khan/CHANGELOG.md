@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 13
+- Changed: courtyard and room lamps at night, gathered awnings, tiled spandrels and the display room
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-13.md
+
 ## 2026-12-22: build step 12b
 - Changed: stair to the roof, walkable roofs and wall-walk
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

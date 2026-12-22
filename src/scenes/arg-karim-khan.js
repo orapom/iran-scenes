@@ -24,6 +24,11 @@ import { build as gatePlaque } from './arg-karim-khan/parts/gate-plaque.js';
 import { RANGES, basis } from './arg-karim-khan/parts/ranges.js';
 import { build as bathColumns, BATH_COLUMNS } from './arg-karim-khan/parts/bath-column.js';
 import { build as bathRelief } from './arg-karim-khan/parts/bath-relief.js';
+import { build as awnings } from './arg-karim-khan/parts/rolled-awning.js';
+import { build as spandrelTiles } from './arg-karim-khan/parts/spandrel-tiles.js';
+import { build as lamps } from './arg-karim-khan/parts/court-lamps.js';
+import { build as tableau } from './arg-karim-khan/parts/court-tableau.js';
+import { FLOOR } from './arg-karim-khan/wing-layout.js';
 import { partHooks } from '../lib/part.js';
 
 const views={
@@ -51,6 +56,9 @@ export default {
     const solids=assembly(root,M);
     root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()),columns(ctx,talarColumns()),stepRails(ctx,WINGS),orosiInside(ctx,WINGS),
       hashtiRibs(ctx,[0,6.05,53.1]),gatePlaque(ctx,basis(RANGES.east,0,3.52,-.3)));
+    // today's display, at the back of the first room south of the west talar
+    const scene0=basis(RANGES.west,-WINGS.west.bays.find(b=>b.s===1&&b.j===1).u,FLOOR,-8.51);
+    root.add(awnings(ctx,WINGS),spandrelTiles(ctx,WINGS),lamps(ctx,true),tableau(ctx,scene0));
     root.add(bathColumns(ctx,BATH_COLUMNS,M),bathRelief(ctx,true,M));
     const leaves=gateLeaves(ctx,true); root.add(leaves); solids.push(leaves);
     for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
@@ -68,6 +76,7 @@ export default {
     // The low rims are within a single step. Keep feet out of the basins
     // while allowing the rest of the paving to be explored.
     posts.push([-30.7,53.2,1.28]);
+    for(let i=0;i<=15;i++) posts.push([scene0.elements[12]-2.25+.3*i,scene0.elements[14]+2.95,.16]);   // its rope
     for(const [x,z] of BATH_COLUMNS) posts.push([x,z,.3]);
     for(const {m} of talarColumns()) posts.push([m.elements[12],m.elements[14],.42]);
     for(let i=-2;i<=2;i++) posts.push([11+i*.85,53.1,1.15]);   // the basin in the room north of the hashti
@@ -102,6 +111,7 @@ export default {
         fly:{maxY:175,up:38},cell:.11, debug:params.has('debug')
       },
       update(t,dt,cam){
+        hooks.update(t,dt,cam);
         if(pos===views.street[0]&&cam.aspect<.86) cam.lookAt(-45.9,7.6,60.8);
         if(M.water.normalMap) M.water.normalMap.offset.set(t*.011,t*.007);
       },

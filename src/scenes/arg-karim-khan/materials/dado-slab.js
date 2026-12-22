@@ -64,6 +64,6 @@ export function dadoSlab() {
     nm.data[p] = 128 + dx * l; nm.data[p + 1] = 128 + dy * l; nm.data[p + 2] = 128 + l; nm.data[p + 3] = 255;
   }
   a.putImageData(im, 0, 0); b.putImageData(nm, 0, 0);
-  return nightGlow(new MeshStandardMaterial({ map: texture(a), normalMap: texture(b, false), roughness: .85, vertexColors: true }), { wash: .12, up: .25, y0: 0, fade: 1.2 });
+  return nightGlow(new MeshStandardMaterial({ map: texture(a), normalMap: texture(b, false), roughness: .85, vertexColors: true }), { wash: .12, lamps: true });
 }
 export function build() { const m = dadoSlab(); m.vertexColors = false; return m; }

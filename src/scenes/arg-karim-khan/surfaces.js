@@ -9,6 +9,7 @@ import { limePlaster } from './materials/lime-plaster.js';
 import { dadoStone } from './materials/dado-stone.js';
 import { courtBrick, courtInfill } from './materials/court-brick.js';
 import { bathCeiling } from './materials/bath-ceiling.js';
+import { COURT_LAMPS } from './materials/night-glow.js';
 import { brickGrid } from './materials/brick-grid.js';
 import { eavesTimber } from './materials/eaves-wood.js';
 
@@ -73,7 +74,7 @@ function water(night) {
     sh.fragmentShader='varying vec3 vSite; uniform vec3 waterSky; uniform float argNight;\n'+sh.fragmentShader
       .replace('#include <map_fragment>',`#include <map_fragment>
         // Distance in from the stone rim of the channel (3.58 m of water).
-        float rim=abs(vSite.x)<2.?1.79-abs(vSite.x):.6;
+        float rim=abs(vSite.x)<2.&&vSite.z>-36.9?1.79-abs(vSite.x):.6;
         float shallow=1.-smoothstep(.0,.55,rim);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.44,.38),shallow*.55);`)
       .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
@@ -167,7 +168,7 @@ export function surfaces(night) {
           vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
           return mix(mix(n2(i),n2(i+vec2(1,0)),f.x),mix(n2(i+vec2(0,1)),n2(i+1.),f.x),f.y);
         }
-      `+s.fragmentShader.replace('#include <map_fragment>',`
+      `+COURT_LAMPS+"\n"+s.fragmentShader.replace('#include <map_fragment>',`
         #include <map_fragment>
         vec2 q=abs(vSite.xz)-vec2(46.8,62.4);
         float wall=abs(max(q.x,q.y));
@@ -212,9 +213,11 @@ export function surfaces(night) {
         float radius=1.1+.35*h;
         float glow=(.20+1.24*exp(-off*off/(radius*radius)))*exp(-h*.143)*exp(-edge*.43);
         glow=mix((.4+.42*exp(-off*off*.2))*exp(-edge*.88),glow,smoothstep(.05,.4,h));
+        vec3 site0=vSite;
         float inner=step(max(q.x,q.y),-4.)*smoothstep(.05,1.5,h);
         vec3 sodium=vec3(1.,.527,.235);
         reflectedLight.directDiffuse+=argNight*diffuseColor.rgb*sodium*(1.75*glow+.16*inner);
+        reflectedLight.directDiffuse+=argNight*diffuseColor.rgb*vec3(1.,.7,.2)*2.6*courtLamps(site0);
         // Soft light from the wells and reflected courtyard light. Restrict
         // these terms to the interiors to keep the elevation lighting intact.
         vec3 site=vSite;
@@ -252,7 +255,18 @@ export function surfaces(night) {
           // the talars are open to the court: whiter, stronger sky light than in the rooms behind the windows
           float open=step(abs(a),5.4);
           reflectedLight.indirectDiffuse*=mix(.48+spill*.41+.06*rugEdge,1.12-.04*deep,open);
-          reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(1.,.78,.56),vec3(1.,.9,.76),open)*(.096+spill*mix(.61,.42,open));
+          float court=mix(1.,.3,argNight);                          // daylight through the openings fades at night
+          reflectedLight.directDiffuse+=diffuseColor.rgb*mix(vec3(1.,.78,.56),vec3(1.,.9,.76),open)*(.096+spill*mix(.61,.42,open))*court;
+          float north=step(36.4,abs(site.x));
+          // lamps on the shelf at every rib of the wide rooms: on by day and by night (r0255, r0261)
+          float rib=(deep-1.32)/mix(1.7425,1.84,north);
+          float above=site.y-3.75;
+          float lamp=pow(.5+.5*cos(6.2832*rib),5.)*exp(-max(above,0.)*.62)*smoothstep(-.25,.2,above)+.28*exp(-abs(above)*.35);
+          reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.,.8,.5)*(1.-open)*lamp*mix(.12,.62,argNight);
+          // at night, lamps behind the string course throw yellow light up the talars' side niches (r0168)
+          float half0=mix(5.1,4.65,north), wallside=1.-smoothstep(.12,.3,abs(abs(a)-half0));
+          float niche=exp(-pow(abs(fract((deep-.3)/1.598)-.5)*1.598/.34,2.));
+          reflectedLight.directDiffuse+=argNight*diffuseColor.rgb*vec3(1.,.7,.2)*open*wallside*niche*1.5*exp(-max(site.y-3.7,0.)*1.05)*smoothstep(3.6,3.75,site.y);
         }
       `);
     };
