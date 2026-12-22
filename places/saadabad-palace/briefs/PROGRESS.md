@@ -167,3 +167,20 @@ PASS 5 DONE
 - 11:09 review notes 1-4 done and checked beside 167, 082, 084 (day, night, phone, air, north side, console clean): grounds/{spruce,pine,night-lamps}.js, asphalt, boots, floodlight, warm windows; view tilted to 12 degrees. Frames DPR 2 at load 40-72, new / live in the same run: open 7.8 / 8.5 and 13.6 / 11.3 by day, 11.4 / 12.4 and 11.4 / 15.1 by night; air 7.5-10.2 / 10.8-13.4. Not under 6 ms on this busy machine.
 - 11:09 PUBLISHED 2ba305e (opening view's fixes). Next: review notes 5 (ceremonies hall) and 6 (canvases).
 - 11:22 review notes 5 and 6 done: damask, gilt relief, lozenge, velvet (125, 127); canvases repainted at the scale read off 099, 100, 236 and 241. Day, night, phone, console clean (a shader name clash in the damask was found there and fixed). Frames DPR 2, load 80-124, new / live: ceremonies 7.9, 7.0, 6.1 / 6.6, 6.3, 6.3; upper hall 9.9, 7.7, 12.3 / 7.2, 7.1, 6.6 (perhaps a little slower; too noisy to tell).
+- 11:23 PUBLISHED 2f91546 (ceremonies hall, canvases). Music room: 057 is the same photograph as green-palace-104 and 030 shows that room too, so both are the Green Palace's; the White Palace's music room has no photo and stays closed. Records corrected. Lead for the games room written in PARTS.md.
+- 11:25 final check: map jumps land, keys walk hall -> passage -> queen's bedroom, no page errors.
+
+## What still differs from the photos after pass 6
+1. Opening view: the wall is a little creamier and its joints more visible than in 167; the spruce is slimmer, with fewer of the long bare-tipped boughs; the pines' places are not surveyed.
+2. Night: no night photo of the entrance front was found; the floodlight's strength and the lit windows are a guess after the garden front's (051).
+3. Ceremonies hall: the ceiling's border is separate sprays, not one unbroken mass; the middle ornament is a plain lozenge, not a stepped one; the tapestry chairs' backs are not oval; the bookcases have no glazing bars; the chandeliers are thinner.
+4. Canvases: right in scene, scale and light; faces, armour and hands are plain.
+5. State dining hall, resting room, queen's bedroom: carpets and landscapes in their own drawing; clothes, papers, bottles, portraits left out. The dining hall is 294 m2 solved against 220 published.
+
+## For the orchestrator
+- Review notes of 08:50: all six done. On note 3: white-palace-051 shows the garden front floodlit nearly evenly to the eave, so the floodlight was kept and made to fall off, not removed.
+- Codex: unavailable. Run a review before pass 7.
+- The White Palace's "music room" photos (030, 057) were the Green Palace's reception room; corrected. Use them for the Green Palace.
+- Next: the games room (lead in PARTS.md: under the resting room; test it on 202, 219, 242), the corridor, the basement; then the Green Palace.
+- Frames are over 6 ms on this busy machine (load 12-124); the upper hall read 7.7-12.3 against 6.6-7.2 live. Measure on a quiet one.
+- A flat footprint mark of a building not built yet lies on the forecourt north-east of the stair, at about (42, -22) of the palace's frame: check on the satellite that it is real.

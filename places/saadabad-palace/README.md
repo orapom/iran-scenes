@@ -51,19 +51,19 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | what the rooms share | `rooms/room-shell.js`, `surfaces.js`, `props/{curtains,carpets,pictures,armchairs,commodes,lustres,dining-set,hearth}.js` | walls, dados, doors, cornices; silk, chintz, parquet, gilt plaster; furniture. Carpets, pictures and tapestries are drawn anew in code |
 | furniture and lamps | `rooms/furnish.js`, `pieces.js`, `rooms/props/*` | chandeliers, sconces, mirrors, seats, tables, piano, cabinets, bronzes, carpet, each a file |
 | bronze boots | `boots-statue.js` | a solid field meshed at build |
-| trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
+| trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `pine.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `night-lamps.js` (where the lamps stand and their light), `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
 | site map | `sitemap.js` | OpenStreetMap and the solved plan, four floors |
 | roads and paths | `paths.js` | ribbons on the ground, widths by class |
 | footprints | `footprints.js` | the 59 buildings not built yet, flat on their pads |
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the rest of the White Palace's first floor (music room), its games room, corridor and basement, floor by floor, the Green Palace, the other palaces, and the
+Next, in this order: the White Palace's games room, corridor and basement (its music room and king's bedroom have never been photographed: closed), floor by floor, the Green Palace, the other palaces, and the
 grounds last.
 
 ## Day and night
-At dusk the lanterns, the cast-iron lamps and a warm floodlight from below come on, the loggia and porch brightest, the
-windows dark, as in an old dusk photo (white-palace-051) and three stills of night concerts (night-003 to 005, their
+At dusk the lanterns, the cast-iron lamps and a warm floodlight from below come on, the loggia and porch brightest, fading
+towards the eave; the lamps light the ground, walls and branches near them, and a few windows glow behind their curtains (which ones is a guess), after an old dusk photo (white-palace-051) and three stills of night concerts (night-003 to 005, their
 coloured stage light left out). Visitors are there by day only. Inside, the lamps burn day and night, as the photos show
 them; by day the entrance and the stair's window add their light.
 
@@ -96,6 +96,9 @@ damage are kept because they show how walls and ceilings are made.
 Pass 3, same kind of load (95-125): opening view 7.2 ms at best, 8.6 median by day; 9.2 and 11.8 by night; inside the hall 5.3-8.9 by day and
 6.1-15.7 by night; stair 4.1-8.4; loading the rooms takes ~0.3-0.4 s once, on approach. Start-up 0.7-1.5 s, the scene's own build 0.33 s calm, 0.55 busy. The palace costs ~1 ms, the trees ~2.5. Over the 6 ms aim: measure
 on a quiet machine first; if it stays, thin the far trees.
+
+Pass 6 (load 12-124): opening view 7.8-13.6 ms by day, 11.4 by night (the version live before it, in the same runs, 8.5-11.3 and 12.4-15.1); ceremonies hall
+6.1-7.9, upper hall 6.2-12.3, state dining hall 7.8-8.1, resting room 5.7-7.4, queen's bedroom 5.0-9.7; from the air 7.5-14.5. Still over the 6 ms aim.
 
 Pass 4 (load 15-45): opening view 6.7-8.1 ms by day; inside the four rooms 4.4-5.7 by day, 4.3-8.1 by night; in the north alcove, with three
 rooms in sight, 7.9-8.2. The four rooms are made one after another on approach, 0.06-0.25 s each. Start-up 1.0-1.4 s.

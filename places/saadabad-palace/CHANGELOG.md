@@ -22,7 +22,8 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   figures most of the canvas's height, modelled in light and shade, three onagers before the white horse, the rider sinking against his black one.
 - Three more windows in the north side's upper row, over the reception hall's outer end. The site map shows the three rooms and leads into them.
 - **Reviewed by:** Codex: unavailable. Own check beside white-palace-114, 124, 162, 177 and the stills 278-284 (dining hall); 087, 097, 156, 164, 173 (resting room); 073, 074, 151, 174 (queen's bedroom); 082, 084, 167 (opening view); 125, 127 (ceremonies hall); 099, 100, 236, 241 (canvases).
-- **Left:** music room (its place is not known), king's bedroom, baths; the games room, corridor, corner room and basement; the hall's area (294 m² solved, 220 m²
+- **Corrected:** two photos filed as the White Palace's music room show the Green Palace's reception room; the music room has no photo and stays closed.
+- **Left:** music room, king's bedroom, baths (none photographed); the games room, corridor, corner room and basement; the hall's area (294 m² solved, 220 m²
   published); the east landscape's subject; the window tails' folded ends; the relief is a bump, not cut in depth.
 
 ## 2026-12-22: pass 5, the White Palace's upper hall, family hall and ceremonies hall

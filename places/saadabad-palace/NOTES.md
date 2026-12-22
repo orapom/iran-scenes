@@ -149,7 +149,7 @@ px, horizon in the middle): each gives its camera and the room's corners, window
 | first | سرسرای دوم / upper hall | ~12 m high with the lantern; carpet 64 m²; lantern paintings 7 × 2.80 m | 4 marble columns, canvases from the Shahnameh on the four sides, 3 clerestory arches a long side, bronze ring chandelier, blue doors, carved black furniture |
 | first | سفره‌خانه / state dining hall | 220 m² (sadmu/183); carpet 145 m² | round tables, chandeliers of 108 arms, landscapes painted on canvas, red marble chimneypiece, mirrored door |
 | first | تالار تشریفات / ceremonies hall | carpet 143 m² | the three arched windows, green damask, gilt pilasters and overdoors, 3 crystal chandeliers |
-| first | تالار موسیقی و دفتر / music room and office | | cream-gilt panels, teal curtains, grand piano |
+| first | تالار موسیقی و دفتر / music room and office | | not known: named on the panel only; the cream-gilt room with teal curtains (white-palace-030, 057) is the Green Palace's reception room |
 | first | تالار نشیمن خانواده / family sitting hall | carpet 48 m² | grey-blue silk, floral curtains, chimneypiece with an oval mirror |
 | first | استراحت نیمروزی / resting room | carpet 55 m² | yellow damask, day bed under drapery, ship model |
 | first | خوابگاه / queen's bedroom | carpet 65 m² | embroidered canopy bed, dressing table, teal commodes (the visitors' route shows it between the two floors) |
