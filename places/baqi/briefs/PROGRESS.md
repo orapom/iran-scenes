@@ -149,3 +149,31 @@ Not done: dynamic import of the far half (not safe in the time). The walk with k
 Final day frames, desktop and phone, in .work/medina/shots/; console clean. Servers stopped; nothing committed or published.
 PART D DONE
 - 17:13 orchestrator: part D checked again (walk with keys whole, both ways; GPU least 4.83/4.85 Al-Baqi, 5.63/5.82 mosque) and published. Next: as in the line after part C
+
+# Step 4, part E1
+- 19:03 brief read
+- 19:08 profile of live: first frames wait ~600 ms for ~30 shaders one after another. Now asked for together before the first draw (medina/shaders.js); 4 rounds in turn, least/median ms, load ~90: first frames mosque 674/934 -> 330/394, Al-Baqi 569/943 -> 299/411
+- 19:17 also: plan.js questions indexed (341,164 points, 0 differences, 862 -> 136 ms for 60,000), rooms inside made after the first picture, shadow and mirror shaders asked for too, shader sets equal to live's. Fresh browser each time, 5 rounds in turn, medians: mosque 1309 -> 1045 ms, Al-Baqi 1419 -> 1135 ms
+- 19:32 E1 finished. ms from the start of the navigation until the first picture is drawn (local server, 1280x800 at 2x), in turn with live, least / median:
+
+| | live | new |
+|---|---|---|
+| first visit (fresh browser, 5 rounds, load ~110): mosque day | 1120 / 1309 | 956 / 1045 |
+| same: Al-Baqi day | 1252 / 1419 | 1092 / 1135 |
+| again (warm caches, load ~50): mosque day (5) / night (3) | 1069/1805, 943/947 | 1012/1473, 967/1121 |
+| same: Al-Baqi day / night | 1456/1548, 1113/1197 | 1065/1343, 844/983 |
+
+The mosque by night with warm caches is no faster (967 against 943): there the shaders are not what it waits for. The load never went under 20, so these are ratios, not a quiet
+machine's times; live measured 1.1-1.4 s here, not the brief's 2.0-2.4 (measured another way).
+Where the time goes now (medians, first visit): download 0.14-0.16 s; page and scene build 0.64-0.74 s, of it our scene 0.25 (mosque) and 0.33 (Al-Baqi); first frames 0.16-0.22 s.
+Same shaders as live, none extra: 37 in the first picture of the mosque, 33 at Al-Baqi (keys compared). None could be merged: the mirror needs its own because three.js leaves
+the tone mapping out there.
+Checked: still frames pixel by pixel against live: Al-Baqi day and night, desktop and phone 0.00 % differ, mosque day desktop 0.02 %; the mosque's other three only in motion
+(0.15-0.31 %). Clicked right after opening: Imams' graves and old hall, exact, on foot. Walk with keys court -> Imams' graves -> court, whole. Console clean.
+Late slices: mosque 13, longest 17 ms; Al-Baqi 5, longest 23 ms (one, a little over the 20). GPU least ms new / live: Al-Baqi 5.01/5.01, 4.97/5.01; mosque 5.82/5.78, 5.82/5.84.
+Dynamic import not done: see medina/PLAN.md, load order 4.
+**For the orchestrator (shared code, not touched):** (1) `src/engine.js`: the same trick would help every scene: just before the first draw, `renderer.compile()` over what is
+visible (ours: medina/shaders.js; mind the shadow pass without fog, render targets, and the sky hiding its bodies only in its own update). (2) The sky's textures take ~150 ms of every
+opening: moonTextures ~100 ms, also by day, cloudTexture ~45 (profile of an unminified build). The moon could wait until after the first picture by day.
+Servers stopped, second build folder removed; nothing committed or published. New files: medina/shaders.js.
+PART E1 DONE

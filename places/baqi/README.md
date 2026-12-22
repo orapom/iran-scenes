@@ -64,6 +64,7 @@ and sources. Plan and load order: `src/scenes/medina/PLAN.md`.
 | `light.js` | one sun, environment, fog; the shadow box that follows the eye |
 | `city-plan.js` | one list of buildings, OpenStreetMap first; none overlap, none stand in Al-Baqi |
 | `court-plan.js` | the marble's edge, the walking bounds, the umbrellas, the yard south-west of Al-Baqi |
+| `shaders.js` | the first picture's shaders, asked for together |
 | `slices.js` | what the opening view does not show, made in small pieces after the first frame |
 | `hills.js`, `sitemap.js` | the western hills; the joined map |
 
@@ -80,7 +81,8 @@ One walks from the court through the west gate to the Imams' graves and back; fl
 
 ## Frame time
 GPU's own least time at 2560x1600, in turn with the version before: day 4.9 ms (before 4.9), night 4.8 ms (before 4.9). 1.27 M
-triangles, 153 draw calls. Headless page start 1.6-3.0 s on a loaded machine, so start-up is not settled.
+triangles, 153 draw calls. First picture on a first visit (fresh browser, local
+server, machine load about 110): 1.09 s at least, 1.14 s median.
 
 ## History of the place
 The cemetery's land was set aside for burials after the Prophet's arrival in Medina in 622; Ruqayyah, his daughter, was

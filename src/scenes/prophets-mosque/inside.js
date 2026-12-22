@@ -6,6 +6,7 @@ import { K } from './surface.js';
 import { box, merge } from './kit.js';
 import { COLUMNS, GATES, HALL, OTT } from './plan.js';
 import { HALLS, SGATES } from './plan-halls.js';
+import { whole } from '../medina/slices.js';
 import { halls } from './halls.js';
 import { oldHall } from './old-hall.js';
 import { qiblaWall } from './qibla-wall.js';
@@ -20,15 +21,21 @@ export const meta = {
 };
 export const RAWDAH_MIHRAB = [14.5, -33.3], SULEYMANI = [-3.6, -34.2], MINBAR = [6.6, -35.9];
 
-export function inside(U) {
-  const root = new Group(), H = halls(U), old = new Group();
-  old.add(oldHall(U), qiblaWall(U), chamber(U), new Mesh(merge([mihrab(...RAWDAH_MIHRAB), mihrab(...SULEYMANI), minbar(...MINBAR), ...PLATFORMS.map((p) => platform(...p))]), surfaceIn(U)));
-  old.traverse((o) => { o.userData.noReflect = true; }); old.visible = false;
+// `late` (medina/slices.js): the rooms are made after the first picture, as nothing of them shows from outside; the doors, and what
+// explore mode reads, are there from the start
+export function inside(U, late = null) {
+  const root = new Group(), hall = new Group(), old = new Group(); let H = null; old.visible = false;
+  const rooms = function* () {
+    hall.add(H = halls(U)); yield; const put = (o) => { old.add(o); o.traverse((c) => { c.userData.noReflect = true; }); };
+    put(oldHall(U)); yield; put(qiblaWall(U)); put(chamber(U)); yield;
+    put(new Mesh(merge([mihrab(...RAWDAH_MIHRAB), mihrab(...SULEYMANI), minbar(...MINBAR), ...PLATFORMS.map((p) => platform(...p))]), surfaceIn(U)));
+  };
+  old.userData.noReflect = true; if (late) late.push([rooms]); else whole(rooms());
   // from afar the openings are closed by dark doors
   const D = [];
   for (const g of SGATES) D.push(box(5.4, 9, 0.1, g.at[0] - g.n[0] * 3.9, 4.5, g.at[1] - g.n[1] * 3.9, K.SHADE, Math.atan2(g.n[0], g.n[1])));
   const doors = new Mesh(merge(D), U.mat), D2 = GATES.map((g) => box(0.1, g.h, g.w, g.side === 'w' ? OTT.x0 + 0.5 : OTT.x1 - 0.5, g.h / 2, g.z, K.WOOD)), doors2 = new Mesh(merge(D2), U.mat);
-  root.add(H, old, doors, doors2);
+  root.add(hall, old, doors, doors2);
   // walls for walking: boxes [w, d, x, z]
   const B = [], hidden = new MeshBasicMaterial({ visible: false }), add = (x0, x1, z0, z1, h = 1.5) => B.push(box(Math.abs(x1 - x0), h, Math.abs(z1 - z0), (x0 + x1) / 2, h / 2, (z0 + z1) / 2, 0));
   const { x0, x1, z0, z1 } = HALL; add(x0, x1, z0 + 0.3, z0 - 0.3);
@@ -39,9 +46,9 @@ export function inside(U) {
   const walls = new Mesh(merge(B), hidden); root.add(walls);
   const posts = [...HALLS.C.map(([x, z]) => [x, z, 0.85]), ...COLUMNS.map((c) => [...c.p, 0.5]), ...PLATFORMS.flatMap(([x, z]) => [-1.6, 0, 1.6].flatMap((a) => [-1.6, 0, 1.6].map((b) => [x + a, z + b, 0.2])))];
   root.userData = { walls, posts, floors: [], update(cam) {
-    H.userData.update(cam); doors.visible = !H.visible;
+    if (H) H.userData.update(cam); const on = !!H && H.visible; doors.visible = !on;
     const p = cam.position; old.visible = p.y < 15 && p.x > x0 - 40 && p.x < x1 + 34 && p.z < -10 && p.z > -130 && !(p.z > OTT.zS - 5 && p.x > x0 - 8 && p.x < x1 + 2); doors2.visible = !old.visible;
-    return H.visible || old.visible;
+    return on || old.visible;
   } };
   return root;
 }

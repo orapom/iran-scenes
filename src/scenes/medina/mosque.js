@@ -29,7 +29,7 @@ const low = (p) => p.y < 14 && inBaqi(p.x, p.z);
 
 export function mosque(ctx, V, marble, umbs, late) {
   const { scene, renderer } = ctx, U = { uNight: { value: 0 }, uLamp: { value: 0 }, uTime: { value: 0 }, uOpen: { value: 1 }, noise: noiseTexture(256) }; U.mat = surface(U);
-  const m = U.mat, F = facade(m), GD = greenDome(m), WD = whiteDome(m), RF = roof(m), MN = minarets(m), WG = saudiWalls(m), SR = saudiRoof(m), IN = interior(U), CT = city(m), LP = lamps(m);
+  const m = U.mat, F = facade(m), GD = greenDome(m), WD = whiteDome(m), RF = roof(m), MN = minarets(m), WG = saudiWalls(m), SR = saudiRoof(m), IN = interior(U, late), CT = city(m), LP = lamps(m);
   const UM = umbrellas(U, umbs), UC = umbrellas(U, COURT_UMB.map(([x, z]) => [x, z, 0.66, 0.72]), courtMast()), BR = barriers(m), CF = courtFront(m), RG = carpets(m);
   scene.add(lampGlow(U), F, GD, WD, RF, WG, SR, IN, LP, BR, UM, UC, CF, RG, ...MN, ...CT);
   const UL = umbrellas(U, umbs, mastFar(), [32, 4]), far = [UL, SR.userData.far]; for (const o of far) { o.traverse((c) => { c.layers.disable(0); c.userData.noCollide = c.userData.noReflect = true; c.castShadow = false; }); scene.add(o); }
@@ -44,7 +44,7 @@ export function mosque(ctx, V, marble, umbs, late) {
   // from Al-Baqi the court's visitors stand behind its wall: made after the first frame, shown all together
   if (LF) crowd(LF.groups); else { const g = new Group(); late.push([() => lifeSteps(g, new Vector3(...CAM.pos), ctx.STILL), (l) => { LF = l; crowd([g]); scene.add(g); }]); }
   return {
-    U, floor: FL.mesh, posts: IN.userData.posts,
+    U, floor: FL.mesh, get mirror() { return zone !== 'baqi' && zone !== 'graves'; }, posts: IN.userData.posts,
     solids: () => [F, WG, IN.userData.walls, BR, LP, UM.userData.masts, UC.userData.masts, ...MN, ...CT],
     roofLevel: { id: 'roof', ground: [SR.userData.deck], solids: () => [GD, WD, RF, SR, ...MN], cell: 0.25, bounds: [[-205, -308], [218, -308], [218, -62], [-205, -62]] },
     cull(cam) {

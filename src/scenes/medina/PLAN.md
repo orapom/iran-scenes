@@ -10,6 +10,7 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
 | `city-plan.js` | the buildings: OSM first, the older estimates only where OSM has nothing; no overlaps, none in Al-Baqi |
 | `court-plan.js` | the marble's outline, the walking bounds and the umbrellas, all clipped at Al-Baqi's outline |
 | `mosque.js`, `baqi.js`, `hills.js` | the two halves and the hills |
+| `shaders.js` | the first picture's shaders, asked for together |
 | `slices.js` | work spread over the frames after the first |
 | `sitemap.js` | both maps as one |
 
@@ -20,7 +21,10 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
    the court.
 2. After the first frame, in slices of at most about 20 ms (`slices.js`): view `mosque`: Al-Baqi's ground, paths, enclosures, graves and visitors; view
    `baqi`: the court's visitors. Explore mode asks for its ground through `made()`, which finishes the rest at once.
-3. Not done: the far half as its own file, by dynamic import.
+   In both: the mosque's rooms.
+3. Shaders (`shaders.js`): asked for all together in the first `update()`, and once more in the second for what the sky shows; the engine's warm-up
+   (`src/warm.js`) makes the rest later and does not repeat these.
+4. No dynamic import: the whole scene is about 120 KB compressed, the rooms about a tenth of it, and from Al-Baqi the far half is the view itself.
 
 ## Drawn from where
 - Eye on the ground in Al-Baqi: no inner courts, court front, carpets, barriers, or walls facing west and north; no mirror. Beyond x 330 also light

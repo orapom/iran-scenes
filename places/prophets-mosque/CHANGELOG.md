@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: opens sooner
+- **Changed:** the first picture's shaders, its shadows' and mirror's too, are asked for together before anything is drawn, so the graphics driver makes them
+  side by side (they were waited for one by one); the mosque's rooms are made after the first picture. On a first visit,
+  medians of 5 in turn with the live version: 1.31 to 1.05 s. The picture is the same.
+- **Reviewed by:** the worker's comparison with the live version, pixel by pixel on still frames. The Codex reviews of 19:01 are not worked in yet (parts E2 and E3).
+- **Left:** see `places/baqi/briefs/PROGRESS.md`, part E1: what remains is mostly shared code.
+
 ## 2026-12-22: a lighter opening
 - **Changed:** opening at the mosque, Al-Baqi's ground and paths, which the view does not show, are made after the first frame in slices of at most
   20 ms (`src/scenes/medina/slices.js`). Building the scene took 293-307 ms in place of 442-577 (255-277 before the merge), on a loaded machine.

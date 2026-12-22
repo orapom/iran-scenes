@@ -38,10 +38,16 @@ const inset = (d) => OUTLINE.map((p, i) => {
 PATHS.push({ w: 4.5, p: inset(4).slice(10).concat([inset(4)[0]]) });   // the way along the inside of the north, east and south wall
 export const SEGS = PATHS.flatMap(({ w, p }) => p.slice(1).map((b, i) => [p[i][0], p[i][1], b[0], b[1], w / 2]));
 const segD = (x, z, a, b, c, d) => { const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v))); return Math.hypot(x - a - u * t, z - b - v * t); };
-// metres to the nearest paved edge (negative: on the paving)
-export const pathDist = (x, z) => { let m = 1e9; for (const s of SEGS) { const d = segD(x, z, s[0], s[1], s[2], s[3]) - s[4]; if (d < m) m = d; } return m; };
-export const inside = (x, z) => { let c = false; for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i++) { const [a, b] = OUTLINE[i], [e, f] = OUTLINE[j]; if ((b > z) !== (f > z) && x < (e - a) * (z - b) / (f - b) + a) c = !c; } return c; };
-export const nearestEdge = (x, z) => { let m = 1e9, r = [x, z]; OUTLINE.forEach((p, i) => { const q = OUTLINE[(i + 1) % OUTLINE.length], u = q[0] - p[0], v = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v))), a = p[0] + u * t, b = p[1] + v * t, d = Math.hypot(x - a, z - b); if (d < m) { m = d; r = [a, b]; } }); return { d: m, p: r }; };
+// The three questions below are asked for every grave, kerb and ground point, so the plan's lines are sorted into strips and
+// squares once and only the near ones are looked at.
+const Q = 12, near = new Map(), nk = (i, j) => (i + 64) * 256 + j + 64;
+SEGS.forEach((s) => { const r = s[4] + 2; for (let i = Math.floor((Math.min(s[0], s[2]) - r) / Q); i <= Math.floor((Math.max(s[0], s[2]) + r) / Q); i++) for (let j = Math.floor((Math.min(s[1], s[3]) - r) / Q); j <= Math.floor((Math.max(s[1], s[3]) + r) / Q); j++) {
+  if (segD((i + 0.5) * Q, (j + 0.5) * Q, s[0], s[1], s[2], s[3]) > r + Q * 0.7072) continue; const k = nk(i, j); if (!near.has(k)) near.set(k, []); near.get(k).push(s); } });
+// metres to the nearest paved edge (negative: on the paving); exact up to 2 m, beyond that only "far" (1e9)
+export const pathDist = (x, z) => { const l = near.get(nk(Math.floor(x / Q), Math.floor(z / Q))); let m = 1e9; if (l) for (let i = 0; i < l.length; i++) { const s = l[i], d = segD(x, z, s[0], s[1], s[2], s[3]) - s[4]; if (d < m) m = d; } return m > 2 ? 1e9 : m; };
+const EDGES = OUTLINE.map((p, i) => { const q = OUTLINE.at(i - 1); return [p[0], p[1], q[0], q[1]]; }), Z0 = -160, ROWS = Array.from({ length: 110 }, (_, k) => EDGES.filter((e) => Math.min(e[1], e[3]) <= Z0 + k * 4 + 4 && Math.max(e[1], e[3]) >= Z0 + k * 4));
+export const inside = (x, z) => { const l = ROWS[Math.floor((z - Z0) / 4)]; let c = false; if (l) for (let i = 0; i < l.length; i++) { const e = l[i], b = e[1], f = e[3]; if ((b > z) !== (f > z) && x < (e[2] - e[0]) * (z - b) / (f - b) + e[0]) c = !c; } return c; };
+export const nearestEdge = (x, z) => { let m = 1e9, r = 0, s = 0; for (let i = 0; i < OUTLINE.length; i++) { const p = OUTLINE[i], q = OUTLINE[(i + 1) % OUTLINE.length], u = q[0] - p[0], v = q[1] - p[1], t = Math.max(0, Math.min(1, ((x - p[0]) * u + (z - p[1]) * v) / (u * u + v * v))), a = p[0] + u * t, b = p[1] + v * t, d = (x - a) * (x - a) + (z - b) * (z - b); if (d < m) { m = d; r = a; s = b; } } return { d: Math.sqrt(m), p: [r, s] }; };
 const LV = [[245, 0], [282, 0.5], [300, 1.5], [330, 2.2], [550, 4], [750, 5], [820, 5]];
 export function height(x, z) {
   let y = x <= 245 ? 0 : 5;
