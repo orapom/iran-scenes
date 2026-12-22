@@ -6,7 +6,12 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Dome (point 1):** the brickwork laid again from photo c2015-dome, unrolled and counted: 96 columns round, nine rows up, sixteen repeats; mustard
   and turquoise tiers, ivory clusters, deep blue edges, each brick with its own tone, tilt and polish; a brighter amber by night (`dome-sheet.js`).
 - **Paving (point 4):** large slabs, no two alike, in buff with muted grey and pink, thin soft joints (`paving-sheet.js`).
-- **Reviewed by:** the builder, beside c2015-dome, nd22 and bl07, day and night, desktop and phone.
+- **Cabins and canopy (point 2):** the grilled door and the open doorway, windows behind diagonal bars, the signs «ورودی خواهران» and «ورودی برادران»,
+  printed panels (unread wording as plain bands), shallow ribbed roofs; the canopy as a low gable on trusses and posts, with its rails and
+  lamps (`cabins.js`, `cabin-sheets.js`, `canopy.js`, `letters/signs.js`).
+- **Clock tower (point 7):** the arches are open, with pierced green screens set back in the wall; star and hexagon tile by turns; black
+  clocks with white dials; the top room of sloping boards between posts (`clock-tower.js`).
+- **Reviewed by:** the builder, beside c2015-dome, nd22, bl07, bl08, c2017-3 and nd17, day and night, desktop and phone.
 
 ## 2026-12-22: pass 3, the speed step corrected
 - **Changed:** the inside is built a moment after the opening view again, as before the speed step. Built only on entry it stopped the page on

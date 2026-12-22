@@ -42,3 +42,6 @@ P1 complete
 16:15 P3 A: dome laid again brick by brick from the unrolled photo (96 columns, 9 rows, 16 repeats); day, night, phone looked at
 16:15 P3 B: large irregular slabs; day, night, phone looked at
 16:16 orchestrator: A and B seen beside the photos: much nearer, publish. For E: the pale strips in the paving shine too strongly at night against the near-black slabs; bring slabs up and strips down, and let the dome's ivory and mustard still differ at night as in c2018.
+16:21 P3 A+B: published 1c5bcb9 (16:16)
+16:21 P3 C: cabins with signs, grilles, panels, roofs; the canopy framed. D: clock tower with pierced screens and louvred room. Day, night, phone looked at; publishing
+16:22 orchestrator: C and D seen beside bl08, samanu-20, c2017-3, nd17: good. Two quick repairs before F: (1) the tower's patterned tile frames stand on every other storey only; c2017-3 and nd17 show them round the windows of EVERY storey, dark and crisp on nearly white render: check, and make them so; (2) the dome in even daylight (bl08, c2017-3, nd17) reads whiter and more turquoise than ours: mustard a little less saturated and less wide, ivory brighter (c2015-dome is lit by a low warm sun, do not match its warmth in the bricks themselves).

@@ -96,7 +96,8 @@ two mirrored entrance ways: 1338 solar (1959), same article.
 | 24 | Mosque | 18.5 x 14.5 m, eave about 6.4 m | B, C | way 974580102, c2015-masjed |
 
 ## Court
-The court: pale honey travertine in slabs, polished (bl05). The square: slabs about 0.8-2.4 m long and 0.8-1.2 m deep (D: judged against the people in nd22), no two alike, in buff with muted grey and pink ones, close joints, paler diagonal strips (bl07, nd22, bl08). Two white entrance cabins with a canopy between them (bl07).
+The court: pale honey travertine in slabs, polished (bl05). The square: slabs about 0.8-2.4 m long and 0.8-1.2 m deep (D: judged against the people in nd22), no two alike, in buff with muted grey and pink ones, close joints, paler diagonal strips (bl07, nd22, bl08). Two white entrance cabins with a canopy between them (bl07): a low gable, ridge along the way in; the women's door left with a slanting grille and the sign over it, the men's open doorway right; windows behind diagonal bars; printed panels on stands, their wording not legible except in part and changed from photo to photo, so plain bands stand for it (bl07, bl08, nd22). Heights and depths of the roofs are estimates (D).
+Clock tower: the arches are closed by green screens pierced with round openings, about four and a half across an arch (c2017-3); frames of twelve-pointed star tile and of white hexagon tile by turns, edged in yellow brick (c2017-3); the brown room on top has level boards between corner and middle posts and leans outward (nd17, bl07).
 
 ## Planting
 Young date palms in grey tubs, bigger ones in a bed east of the gate, cypresses and pines round the square (bl07, nd17,
@@ -113,6 +114,7 @@ Read letter by letter on the photos, then taken from a public text of the Quran 
 | Lower band of the minarets | sura al-Qadr (97) in two rows: «لیلة القدر», «لیلة القدر خیر من» are legible; that each row holds the whole sura is a guess (D) | bl18 at full size, left edge |
 | Zarih, blue band | sura al-Insan (76). South side from the right: basmala, verse 1 on, «... السبیل اما شاکرا واما کفورا انا اعتدنا للکافرین سلاسلا واغلالا وسعیرا ان الابرار یشربون»; north side from «نخاف من ربنا یوما» on. Where the north and east sides end is not on a photo (D) | bl17, int2015-1, rf00 (south), bl12 (north) at full size |
 | Zarih, green cloth | «سیّد علاء الدّین حسین بن موسی الکاظم», «یا حسین» on the pennants | int2015-1, nd18 |
+| Signs over the cabins' doors | «ورودی خواهران» (women, left), «ورودی برادران» (men, right); the small second line is not read: a plain band | bl08, samanu-20, nd22 at full size |
 | Letters on the roof | «السّلام علیک یا سیّد علاءالدّین حسین ابن موسی الکاظم» | c2015-minaret |
 Not read, so plain ornament: the side faces' band, the halls' bands, the names in the pier strips and panels; inside, the frieze
 under the dome, the band in the south hall, the names in the zarih's gilt flowers, medallions and poem plates (two plates

@@ -11,6 +11,8 @@ import { sideSheet } from './sheet-side.js';
 import { wingSheet, baySheet } from './sheet-brick.js';
 import { beads, mural, redRug, rope, scrollTile, starTile, sunVault } from './portico-sheets.js';
 import { bandSheet, brickSheet, cellSheet, greeting, insideSheet, doorSheet, moldSheet, qadrSheet, shaftSheet, smallSheet, woodSheet } from './sheets.js';
+import { printSheet, signSheet } from './cabin-sheets.js';
+import { towerSheet } from './clock-tower.js';
 import { domeSheet, glaze } from './dome-sheet.js';
 import { pavingSheet, PAVE_PX } from './paving-sheet.js';
 
@@ -57,10 +59,13 @@ export function shared(ctx) {
   tile('doorLeaf', () => doorSheet('leaf'), 0.7, { rough: 0.3, env: 0.6 }); tile('doorTile', () => doorSheet('top'), 0.7); tile('lattice', () => doorSheet('lattice'), 0.8, { col: '#c8f0dc' });
   tile('cells', () => cellSheet(), 0.5, { two: true, col: '#d8e4ff' }); tile('check', () => smallSheet('check'), 0.5); tile('drum', () => smallSheet('drum'), 0.8, { col: '#ffb45a' });
   lazy('brass', () => new MeshStandardMaterial({ color: '#b08d4c', metalness: 0.9, roughness: 0.35, envMap: S.env.day, envMapIntensity: 1 }));
-  tile('screen', () => woodSheet('screen'), 0.12, { rough: 0.6, env: 0.05 }); tile('fence', () => woodSheet('fence'), 0.05, { rough: 0.5, two: true }); M.fence.alphaTest = 0.5; tile('side2', () => insideSheet('drumlet', 384), 0.3, { per: 1.2 }); tile('clockFace', () => woodSheet('clock'), 0.9);
+  tile('screen', () => woodSheet('screen'), 0.12, { rough: 0.6, env: 0.05 }); tile('fence', () => woodSheet('fence'), 0.05, { rough: 0.5, two: true }); M.fence.alphaTest = 0.5; tile('side2', () => insideSheet('drumlet', 384), 0.3, { per: 1.2 });
   flat('rose', '#b98a78', 0.8); flat('signBox', '#1d3f78', 0.45); lazy('redTube', () => { const m = new MeshBasicMaterial({ color: '#8a7a6c' }); m.userData.basic = [new Color('#8a7a6c'), new Color('#ff5a30')]; return m; });
   // the clock tower: smooth cream render, its window pairs framed in dark patterned tile (bl07)
-  stone('cream', { size: 256, panel: 4, slab: [3.9, 3.9], strip: 0.004, base: [0.93, 0.87, 0.74], dark: [0.86, 0.79, 0.66], seed: 65 }, 0.14); tile('clockTile', () => scrollTile('#4a4a38', '#c9b984', ['#8f9c78', '#e0d3a6', '#2f6a62']), 0.2, { per: 0.7 });
+  stone('cream', { size: 256, panel: 4, slab: [3.9, 3.9], strip: 0.004, base: [0.93, 0.87, 0.74], dark: [0.86, 0.79, 0.66], seed: 65 }, 0.14); tile('starTile2', () => towerSheet('stars'), 0.24, { per: 0.4 }); tile('hexTile', () => towerSheet('hex'), 0.24, { per: 0.4 }); tile('clockBand', () => scrollTile('#4d9aa6', '#e9efe6', ['#d8a640', '#efe9da', '#2b469c']), 0.24, { per: 0.62 }); tile('dial', () => towerSheet('dial'), 0.9, { rough: 0.9, env: 0.02 });
+  tile('pierced', () => towerSheet('pierced'), 0.1, { rough: 0.55, env: 0.08, two: true }); M.pierced.alphaTest = 0.5; flat('shade', '#0c0f0f', 0.95); flat('louvre', '#84543f', 0.7);
+  // the entrance: signs and printed panels, the canopy's underside, warm under its lamps by night
+  tile('sign', () => signSheet(), 0.6, { rough: 0.4, env: 0.12 }); tile('print', () => printSheet(), 0.4, { rough: 0.5, env: 0.08, two: true }); lazy('under', () => { const m = new MeshStandardMaterial({ color: '#6a5a4c', roughness: 0.8, side: DoubleSide, emissive: new Color('#ffc27a'), emissiveIntensity: 0 }); m.userData.glow = 0.5; return m; });
   // the red letters' glow in the air round them, only by night
   lazy('halo', () => new MeshBasicMaterial({ map: greeting(k, true), color: '#ff2a18', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide })); lazy('tipGlow', () => new SpriteMaterial({ map: S.glow, color: '#3cff86', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
   const bulb = (name, day, night) => lazy(name, () => { const m = new MeshBasicMaterial({ color: day, toneMapped: false }); m.userData.basic = [new Color(day), new Color(night)]; return m; });

@@ -78,12 +78,12 @@ export function smallSheet(kind) {
   for (let i = 0; i < 6; i++) { const x = (i + 0.5) * W / 6, pts = [[x - 0.3, 0.12], [x - 0.3, 0.9], [x - 0.2, 1.12], [x, 1.32], [x + 0.2, 1.12], [x + 0.3, 0.9], [x + 0.3, 0.12]]; arab(P, P.rect(x - 0.4, 0, x + 0.4, 1.4), { ground: '#a8c4cc', line: '#efe9da', line2: '#4a7a9a', cols: ['#c06a7a', '#efe9da', '#d8a640'], rep: 0.3, pts, grid: false }); P.outline(pts, '#efe9da', 0.035); }
   P.fill(P.rect(0, 1.42, W, 1.47), '#8a5f2a'); P.fill(P.rect(0, 2.05, W, 2.1), '#8a5f2a'); return P.texture(true);
 }
-// the mosque's orange wooden screens of rosettes, the crosses of the metal fence (cut out), the clock's face
+// the mosque's orange wooden screens of rosettes, the crosses of the metal fence (cut out)
 export function woodSheet(kind) {
   const [c, g] = canvas(256, 256);
   if (kind === 'screen') { g.fillStyle = '#4a2408'; g.fillRect(0, 0, 256, 256); g.strokeStyle = '#d0822c'; g.lineWidth = 6; for (const [x, y] of [[64, 64], [192, 64], [64, 192], [192, 192]]) { for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * 34, y + Math.sin(a) * 34, 22, 9, a, 0, 7); g.stroke(); } g.beginPath(); g.arc(x, y, 10, 0, 7); g.fillStyle = '#d0822c'; g.fill(); g.strokeRect(x - 62, y - 62, 124, 124); } return tex(c); }
   if (kind === 'fence') { g.fillStyle = '#b8b194'; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'destination-out'; const s = 256 / 4, q = s / 3; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const x = (i + 0.5) * s + (j % 2 ? s / 2 : 0), y = (j + 0.5) * s; for (const X of [x, x - 256]) { g.fillRect(X - q / 2, y - q * 1.32, q, q * 2.64); g.fillRect(X - q * 1.32, y - q / 2, q * 2.64, q); } } const t = tex(c); t.repeat.set(1.25, 1.25); return t; }
-  g.fillStyle = '#e9e6da'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.fillStyle = g.strokeStyle = '#1c1c1e'; for (let i = 0; i < 60; i++) { g.save(); g.rotate(i / 60 * Math.PI * 2); const m = i % 5 === 0; g.fillRect(m ? -5 : -1, -112, m ? 10 : 2, m ? 26 : 9); g.restore(); } for (const [a, l, w] of [[0.9, 62, 11], [3.6, 96, 7]]) { g.save(); g.rotate(a); g.fillRect(-w / 2, -l, w, l + 14); g.restore(); } g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill(); return tex(c, false);
+  return tex(c);
 }
 // the muqarnas niches: navy and yellow panels by turns with a palmette, turquoise lips (the sheet's lower left corner)
 export function cellSheet() {

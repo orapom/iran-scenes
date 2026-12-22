@@ -37,8 +37,11 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | side porticos | `porticos.js`, `porticos-kit.js` | sun vaults, medallions, rope arches |
 | south hall | `south-hall.js` | one bay, rib, capital and fan, repeated |
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
-| mosque, clock tower, seminary | `buildings.js` | arched bays; clock tower from three photos |
-| court, square, entrance | `court.js` | paving, cabins, canopy, fence, masts |
+| mosque, seminary | `buildings.js` | arched bays |
+| clock tower | `clock-tower.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
+| entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js` | grilles, signs, panels, trusses |
+| dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
+| court, square, entrance | `court.js` | strips, fence, benches, masts |
 | letters, strings of lamps | `roofline.js`, `letters/` | outlines shaped by `letters/bake.py` |
 | planting | `palms.js` | own palms; trees from the grower in `src/scenes/pishkuh/trees.js` (it belongs in `src/lib/`) |
 | visitors, pigeons | `visitors.js`, `pigeons.js` | shared libraries |

@@ -27,11 +27,12 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Basement or crypt | - | nothing found | no | - | - | not added |
 | Mosque, outside | outside | c2015-masjed, court2007 (C); other walls D | yes | whole | tiled arches on the south wall (bl07) | north and east walls (no photo); south wall beyond the palms |
 | Mosque, inside | ground | nothing found | no | - | - | search again |
-| Clock tower | outside | bl07, nd17, nd20, c2017-3 (C) | yes | whole | cream render, dark tile frames, sign box | its inside unknown; dial's exact time marks |
+| Clock tower | outside | bl07, nd17, nd20, c2017-3 (C) | yes | whole | cream render, dark tile frames, sign box; pass 3: open arches with pierced green screens, two tiles by turns, black clocks, louvred room | its inside unknown; dial's exact time marks |
 | Seminary | outside | satellite, bl18, bl20 (B, D) | envelope | whole | - | tilework reported, no photo; rooms |
 | East building | outside | satellite (B, D) | envelope | walls | - | everything but its outline |
 | Roofs | roof | satellite, nd20 (B, D) | yes | flats, ducts | - | stairs up: not known |
-| Court, entrance, fence | ground | nd22, bl07, c2015-masjed (C) | yes | whole | slabs of mixed size and colour; pass 3: large irregular slabs | wet sheen and worn edges (bl07); sign texts are left out |
+| Entrance cabins, canopy | ground | bl07, bl08, nd22, samanu-20 (C, D) | yes | two plain boxes | - | pass 3: grilled door, open doorway, windows, signs, panels, gable roofs, framed canopy; wording of the panels, the plastic curtains (nd15, nd22), cameras |
+| Court, entrance, fence | ground | nd22, bl07, c2015-masjed (C) | yes | whole | slabs of mixed size and colour; pass 3: large irregular slabs | wet sheen and worn edges (bl07) |
 | Square: tubs, bed, trees | ground | bl07, satellite (C, D) | yes | near part | finer palm leaves | portal frames, fountain, iron fences (nd17, bl10) |
 | Visitors, pigeons | - | nd22, nd10, fk3 | yes | first set | pilgrims and people at prayer inside | praying, sitting groups |
 | Streets, houses | outside | OSM (B, D) | blocks | first set | - | real house fronts |

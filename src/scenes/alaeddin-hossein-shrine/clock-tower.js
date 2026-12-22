@@ -1,0 +1,53 @@
+// The clock tower in the court's south-west (photos c2017-3, bl07, nd17, nd20): a white base, a cream shaft of four storeys
+// whose paired arches are closed by pierced green screens set back in the wall, in frames of star tile and yellow brick;
+// a turquoise tile strip, a black clock with a white dial on every side, and the louvred brown room under a wide roof.
+import { Bag, arch, box, face, quads, reveal } from './kit.js';
+import { edge, hline, line } from './facade.js';
+import { CLOCK } from './plan.js';
+import { shared } from './context.js';
+import { canvas, tex } from './sheets.js';
+
+export const meta = {
+  id: 'alaeddin-hossein-shrine/clock-tower', name: { fa: 'برج ساعت', en: 'The clock tower' },
+  kind: 'building', place: 'alaeddin-hossein-shrine', made: 'code',
+  size: { w: 11.5, d: 7.6, h: 23.1 },
+  sources: ['src/scenes/alaeddin-hossein-shrine/PLAN.md#round-the-court', 'reference photos c2017-3, bl07, nd17 (SOURCES.md)'],
+  budget: { tris: 16000 },
+};
+const place = (B, S, ry, x, z) => { for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(ry).translate(x, 0, z)); };
+// the green screen: round openings in a three-way net, small ones between them (cut out); one repeat 0.19 x 0.33 m
+export const SCREEN = [0.19, 0.329];
+export function towerSheet(kind) {
+  if (kind === 'pierced') { const W = 128, H = 222, [c, g] = canvas(W, H); g.fillStyle = '#4fa585'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; const hole = (x, y, r) => { for (const X of [x - W, x, x + W]) for (const Y of [y - H, y, y + H]) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2; g.lineTo(X + Math.cos(a) * r, Y + Math.sin(a) * r); } g.fill(); } }; for (const [x, y] of [[0, 0], [W / 2, H / 2]]) { hole(x, y, 40); hole(x, y + H / 3, 15); hole(x, y - H / 3, 15); } return tex(c); }
+  if (kind === 'dial') { const [c, g] = canvas(256, 256); g.fillStyle = '#17181a'; g.fillRect(0, 0, 256, 256); g.translate(128, 128); g.fillStyle = '#efede4'; g.beginPath(); g.arc(0, 0, 112, 0, 7); g.fill(); g.fillStyle = '#1c1c1e'; for (let i = 0; i < 60; i++) { g.save(); g.rotate(i / 60 * Math.PI * 2); const m = i % 5 === 0; g.fillRect(m ? -6 : -1.5, -102, m ? 12 : 3, m ? 27 : 8); g.restore(); } for (const [a, l, w] of [[1.0, 56, 13], [2.7, 88, 8]]) { g.save(); g.rotate(a); g.fillRect(-w / 2, -l, w, l + 16); g.restore(); } g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill(); return tex(c, false); }
+  const S = 256, [c, g] = canvas(S, S);   // one repeat 0.4 m
+  if (kind === 'stars') { g.fillStyle = '#3a2524'; g.fillRect(0, 0, S, S); for (const [x, y] of [[0, 0], [S, 0], [0, S], [S, S], [S / 2, S / 2]]) { for (let i = 0; i < 12; i++) { g.save(); g.translate(x, y); g.rotate(i / 12 * Math.PI * 2); g.strokeStyle = '#d9d2bd'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -30); g.lineTo(13, -62); g.lineTo(0, -88); g.lineTo(-13, -62); g.closePath(); g.stroke(); g.fillStyle = '#dca23a'; g.beginPath(); g.moveTo(-9, -34); g.lineTo(0, -66); g.lineTo(9, -34); g.fill(); g.restore(); } g.fillStyle = '#57a78c'; g.beginPath(); g.arc(x, y, 31, 0, 7); g.fill(); } return tex(c); }
+  g.fillStyle = '#ece6da'; g.fillRect(0, 0, S, S); const n = 8, q = S / n; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = (i + (j % 2) / 2 + 0.25) * q, y = (j + 0.5) * q, k = (i * 3 + j * 5) % 16; g.fillStyle = k === 0 ? '#5fae96' : k === 7 ? '#a04e30' : '#2b2224'; g.beginPath(); for (let a = 0; a < 6; a++) g.lineTo(x + Math.cos(a / 6 * 6.283) * q * (k === 0 ? 0.42 : 0.33), y + Math.sin(a / 6 * 6.283) * q * (k === 0 ? 0.42 : 0.33)); g.fill(); } return tex(c);
+}
+export function clockTower(B, M) {
+  const Q = CLOCK, w = (Q.x1 - Q.x0) / 2, cx = (Q.x0 + Q.x1) / 2, cz = (Q.z0 + Q.z1) / 2, b = Q.base, h = Q.h;
+  // the base: rendered in white, a red and white dentil band, black stone below, small arched windows
+  B.add(M.render, box(b.x0, b.x1, 0, b.h, b.z0, b.z1)); B.add(M.basalt, box(b.x0 - 0.05, b.x1 + 0.05, 0, 1.75, b.z0 - 0.05, b.z1 + 0.05)); B.add(M.render, box(b.x0 - 0.09, b.x1 + 0.09, 1.75, 1.85, b.z0 - 0.09, b.z1 + 0.09)); B.add(M.render, box(b.x0 - 0.06, b.x1 + 0.06, b.h - 0.12, b.h + 0.05, b.z0 - 0.06, b.z1 + 0.06));
+  for (let x = b.x0 + 0.2; x < b.x1; x += 0.52) B.add(M.rose, box(x, x + 0.26, b.h - 0.85, b.h - 0.45, b.z1, b.z1 + 0.03)); for (let z = b.z0 + 0.2; z < b.z1; z += 0.52) B.add(M.rose, box(b.x1, b.x1 + 0.03, b.h - 0.85, b.h - 0.45, z, z + 0.26));
+  for (const [x, ry, z] of [[-22.2, 0, b.z1], [b.x1, Math.PI / 2, 29]]) { const S = new Bag(), o = { x: 0, w: 1.15, y0: 2.1, spring: 2.95, apex: 3.6 }; S.add(M.glass, face(arch(o)).translate(0, 0, 0.02)); S.add(M.concrete, box(-0.7, 0.7, 1.95, 2.08, 0, 0.12)); for (const k of [-0.29, 0, 0.29]) S.add(M.cabin, box(k - 0.015, k + 0.015, 2.1, 3.4, 0.02, 0.05)); S.add(M.cabin, box(-0.57, 0.57, 2.7, 2.74, 0.02, 0.05)); place(B, S, ry, x, z); }
+  // the shaft, its walls really open behind the screens; inside it is dark
+  B.add(M.shade, box(cx - w + 0.5, cx + w - 0.5, b.h, h, cz - w + 0.5, cz + w - 0.5)); B.add(M.cream, box(Q.x0 - 0.3, Q.x1 + 0.3, h, h + 0.12, Q.z0 - 0.3, Q.z1 + 0.3)); B.add(M.cream, box(Q.x0 - 0.16, Q.x1 + 0.16, h - 0.1, h, Q.z0 - 0.16, Q.z1 + 0.16));
+  for (let s = 0; s < 4; s++) { const S = new Bag(), side = s % 2, A = [], fw = side ? 1.2 : 1.62, F = 0.09;
+    for (let i = 0; i < 4; i++) { const y = 5.75 + i * 2.85, two = [-1, 1].map((k) => ({ x: k * (side ? 0.5 : 0.7), w: side ? 0.58 : 0.86, y0: y + 0.12, spring: y + 1.3, apex: y + 1.92 })); A.push(...two); const tile = i % 2 ? M.starTile2 : M.hexTile;
+      S.add(tile, face([[-fw, y - 0.05], [fw, y - 0.05], [fw, y + 2.35], [-fw, y + 2.35]], two.map((o) => arch(o))).translate(0, 0, 0.03)); hline(S, M, -fw - F, fw + F, y - 0.05 - F, y - 0.05, 0.08); hline(S, M, -fw - F, fw + F, y + 2.35, y + 2.35 + F, 0.08); line(S, M, -fw - F, -fw, y - 0.05, y + 2.35); line(S, M, fw, fw + F, y - 0.05, y + 2.35);
+      for (const o of two) { edge(S, M, o); S.add(M.cream, reveal(arch(o), 0.03, -0.3)); for (const z of [-0.13, -0.17]) S.add(M.pierced, face(arch(o), [], { u0: o.x, su: SCREEN[0], sv: SCREEN[1] }).translate(0, 0, z)); } }
+    S.add(M.cream, face([[-w, b.h], [w, b.h], [w, h], [-w, h]], A.map((o) => arch(o))));
+    if (side) for (let x = -1.35; x < 1.3; x += 0.36) S.add(M.rose, box(x, x + 0.17, 17.2, 17.62, 0, 0.03)); else { S.add(M.clockBand, box(-1.62, 1.62, 17.08, 17.7, 0, 0.03)); for (const [p, q, t, v] of [[-1.67, 1.67, 17.03, 17.08], [-1.67, 1.67, 17.7, 17.75], [-1.67, -1.62, 17.03, 17.75], [1.62, 1.67, 17.03, 17.75]]) S.add(M.cream, box(p, q, t, v, 0, 0.05)); }
+    S.add(M.dark, box(-0.68, 0.68, 17.95, 19.31, 0, 0.05)); S.add(M.dial, face([[-0.64, 17.99], [0.64, 17.99], [0.64, 19.27], [-0.64, 19.27]], [], { u0: -0.64, v0: 17.99, su: 1.28, sv: 1.28 }).translate(0, 0, 0.06)); for (const [p, q, t, v] of [[-0.74, 0.74, 17.89, 17.95], [-0.74, 0.74, 19.31, 19.37], [-0.74, -0.68, 17.89, 19.37], [0.68, 0.74, 17.89, 19.37]]) S.add(M.cream, box(p, q, t, v, 0, 0.09));
+    place(B, S, s * Math.PI / 2, cx + Math.sin(s * Math.PI / 2) * w, cz + Math.cos(s * Math.PI / 2) * w); }
+  // the big blue sign box on the base (bl07, nd22); its text is not modelled
+  { const x0 = -25.2, x1 = -19.9, y0 = 3.55, y1 = 5.95, z = b.z1 + 0.35; B.add(M.signBox, box(x0, x1, y0, y1, b.z1 - 0.2, z)); for (const [p, q, r, t] of [[x0, x1, y0, y0 + 0.1], [x0, x1, y1 - 0.1, y1], [x0, x0 + 0.1, y0, y1], [x1 - 0.1, x1, y0, y1]]) B.add(M.iron, box(p, q, r, t, z, z + 0.04)); }
+  // the room on top: walls leaning out, of sloping boards between corner and middle posts, dark behind them
+  const T = Q.top, y0 = h + 0.12, y1 = T - 0.22, r0 = w * 0.7, r1 = w * 0.86, R = (y) => r0 + (r1 - r0) * (y - y0) / (y1 - y0), n = 13, uv = [[0, 0], [1, 0], [1, 1], [0, 1]], turn = (m, L) => { for (let s = 0; s < 4; s++) B.add(m, quads(L).rotateY(s * Math.PI / 2).translate(cx, 0, cz)); };
+  turn(M.shade, [[[-r0 + 0.14, y0, r0 - 0.14], [r0 - 0.14, y0, r0 - 0.14], [r1 - 0.14, y1, r1 - 0.14], [-r1 + 0.14, y1, r1 - 0.14], [0, -0.1, 1], uv]]);
+  for (let i = 0; i < n; i++) { const d = (y1 - y0) / n, a = y0 + i * d, o = R(a) + 0.03, q = R(a + d) - 0.1, t = a + d * 1.02; turn(M.louvre, [[[-o, a, o], [o, a, o], [q, t, q], [-q, t, q], [0, 0.8, 0.6], uv], [[-o, a - 0.035, o], [o, a - 0.035, o], [o, a, o], [-o, a, o], [0, 0, 1], uv], [[-o, a - 0.035, o], [o, a - 0.035, o], [q, t - 0.035, q], [-q, t - 0.035, q], [0, -0.8, -0.6], uv]]); }
+  for (const f of [-1, 0, 1]) { const p = (y, e) => f * (R(y) - 0.02) + e, z = (y) => R(y) + 0.07; turn(M.louvre, [[[p(y0, -0.07), y0, z(y0)], [p(y0, 0.07), y0, z(y0)], [p(y1, 0.07), y1, z(y1)], [p(y1, -0.07), y1, z(y1)], [0, -0.1, 1], uv], ...[-0.07, 0.07].map((e) => [[p(y0, e), y0, z(y0)], [p(y0, e), y0, z(y0) - 0.15], [p(y1, e), y1, z(y1) - 0.15], [p(y1, e), y1, z(y1)], [Math.sign(e), 0, 0], uv])]); }
+  // its roof: a wide boarded soffit rising to the edge, a dark fascia, a low hipped top
+  const c = w * 1.36, e = T + 0.12; turn(M.soffit, [[[-r1, y1, r1], [r1, y1, r1], [c, T, c], [-c, T, c], [0, -1, 0.3], uv]]); turn(M.tin, [[[-c, T - 0.02, c], [c, T - 0.02, c], [c, e, c], [-c, e, c], [0, 0, 1], uv], [[-c, e, c], [c, e, c], [0.01, T + 0.62, 0], [-0.01, T + 0.62, 0], [0, 1, 0.3], uv]]);
+}
+export function build(ctx) { const { M } = shared(ctx), B = new Bag('clock-tower'); clockTower(B, M); return B.group(); }
