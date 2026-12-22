@@ -72,7 +72,7 @@ passage, bay, tower and stair, and the squares, parks and buildings around (not 
 - The banks are straight; the parks, squares and buildings around are generic trees and blocks, not the real ones on the map.
 - Which deck bays have doors is only known roughly (about every sixth).
 - The drinking-water niche is missing (place unknown).
-- The sun's glitter on the water keeps its fixed place while the sun's disc follows the clock.
+- The sunlight on the brick keeps its fixed low angle from the left while the sun's disc follows the clock.
 - Water colour follows the owner's order (clean blue), not a photo.
 
 ## Frame time

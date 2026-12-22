@@ -94,6 +94,7 @@ function build(ctx) {
   const sky = cloudLayer(tex.noise, sunDir); scene.add(sky.mesh);
   let sunShrunk = false;
   // where the eye really is: the engine sets the opening view before update(), explore mode moves the camera after it
+  let drawn = null, dark = 0;   // the shared sky's state: where the sun and the moon are drawn
   const eye = { position: CAM.pos.clone() }, prev = scene.onBeforeRender;
   scene.onBeforeRender = function (r, s, cam, ...a) { prev.call(this, r, s, cam, ...a); if (cam === ctx.camera) eye.position.setFromMatrixPosition(cam.matrixWorld); };
 
@@ -127,7 +128,8 @@ function build(ctx) {
     sky: { ndc: SUN_NDC, heading: 29 },   // the wide view looks north-north-east
     explore,
     flock: { yMin: 18, yMax: 40, zMin: -150, zMax: -70 },
-    update(t, dt, camera) {
+    update(t, dt) {
+      if (drawn?.sunDir) { U.sunDir.copy(dark > 0.5 ? drawn.moonDir : drawn.sunDir); sky.mesh.material.uniforms.uSun.value.copy(U.sunDir); }   // their glitter and the bright clouds follow them
       river.update(t); T3.uniforms.uTime.value = t; folk.update(t, dt, eye); sky.update(t, eye); fall.userData.update(t); hills.userData.follow(eye.position);
       if (!sunShrunk) { // the engine's sun disc reads too large against this soft sky: draw it at about the sun's real size
         sunShrunk = true;
@@ -135,7 +137,8 @@ function build(ctx) {
           if (o.isSprite && o.material.color.getHex() === 0xfff0cf) o.material.color.setHex(0x8a7a60); }); // and its glare softer
       }
     },
-    applyColors(col, night) {
+    applyColors(col, night, real) {
+      drawn = real; dark = night;
       S.night(night);
       C.haze.copy(col.sky3).lerp(new Color('#e7d9bf'), 0.25 * (1 - night)).lerp(C.hazeNight, night);
       scene.fog.color.copy(C.haze); scene.fog.density = MathUtils.lerp(0.0021, 0.0014, night);

@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: glitter under the sun
+- **Corrected:** the glitter on the river and the bright clouds now follow the drawn sun and moon.
+- **Reviewed by:** own check, day and night. Codex: unavailable (usage limit).
+- **Left:** as below.
+
 ## 2026-12-22: the whole bridge, walkable
 - **Added:** the pavilion at mid-bridge; square panels, full rounded stone bases and tall brick cones on the upstream piers; the
   corridor under the deck through all 32 piers with its stepping stones; two stairs; galleries and deck at the depths of the

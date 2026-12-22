@@ -62,7 +62,7 @@ const shader = {
       vec3 col = mix(body, refl, clamp(0.22 + fres * 0.7 - 0.1 * shallow, 0.0, 1.0));
       // sun glitter on the ripple faces
       vec3 r = reflect(-v, n);
-      float sg = pow(max(0.0, dot(r, uSunDir)), 420.0) * 9.0 + pow(max(0.0, dot(r, uSunDir)), 40.0) * 0.25;
+      float sg = pow(max(0.0, dot(r, uSunDir)), 420.0) * 4.5 + pow(max(0.0, dot(r, uSunDir)), 40.0) * 0.13;
       col += sg * uSunCol * (1.0 - uNight * 0.75) * far;
       float hz = 1.0 - exp(-pow(uHazeK * dist, 2.0));
       col = mix(col, uHaze, clamp(hz, 0.0, 0.85));
