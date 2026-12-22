@@ -29,7 +29,7 @@ channel), `footing` (the exposed foundation pit at the foot of the leaning tower
 (a west residential suite), `bath` (the octagonal changing room) and `warm` (the four-column hot room). The scene also
 supports walking and flying (`explore`): every room, hall and court, by six stairs beside the talars the roofs and the wall-walk, and three of the four towers up to their lookouts. The photo sources behind these views are listed in
 `src/scenes/arg-karim-khan/README.md` (Commons Category:Karim_Khan_Citadel, a street photo of the settled tower,
-drone and aerial views, plans). No reference photos have been saved in `refs/` yet (see `SOURCES.md`).
+drone and aerial views, plans).
 
 ## How it is built
 Axes: metres, +x north along the entrance face, +z east (scene file); Sculta uses +x north, +y west, Z up.
@@ -45,6 +45,8 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 | court paving | `parts/court-flags.js`, `materials/worn-flag.js` | Every flag is its own worn stone of 0.6-1.6 m, in courses along each wing and walk, with earth and grass in the joints. |
 | tower footing pit | `footing-layout.js`, `parts/footing-pit.js` | One trench round the leaning tower: narrow at the outer corner, a rounded pit 3.5 m across on either side; wall of set pebbles, gravel floor, square stone lamp boxes. Traced from photos. |
 | the square | `parts/plaza-paving.js`, `materials/plaza-slab.js`, `materials/pebbles.js` | Slabs of 1.2 and 0.6 m between narrow bands, laid out per pixel so that nothing repeats; smaller diagonal slabs off the leaning tower; the approach to the gate with a slab walk between pebble fields; a pebble strip under the east and south walls. |
+| furniture of the square | `square-layout.js`, `parts/lantern-post.js`, `parts/square-furniture.js` | 36 twin lanterns at the lawn edges (glowing at night, no real lights), 16 pairs of stone seats, bins, low lamp posts with wires along the approach. |
+| people | `parts/square-people.js` | 24 passers-by and six people sitting on the seats, from `src/lib/people.js`; none in the line from the street view to the tower. |
 | tile panel over the gate | `src/scenes/arg-karim-khan/mural.js` | Procedural canvas drawing of the panel (Rostam and the White Div). |
 | the plan of the wings | `wing-layout.js` | Bays, rooms, corner halls and the east range, read from the conservation study's Figure 4; the generator, the runtime parts and the site map all use it. |
 | towers inside | `tower-layout.js`, `parts/tower-inside.js` | A round room of 5 m on each of three storeys, a winding stair, the short ways in from the corner halls (north-west, south-west, south-east); six levels of explore mode. |
@@ -82,7 +84,7 @@ From the review (`reviews/2026-12-21-astra-review.md`), the 22 Dec changelog ent
   and use inside are undocumented: plain plaster. Their three storeys rest on one uncited sentence of an encyclopaedia. The corner halls and east rooms have the plan's shape but plain plaster: no photo of them was found.
 - The plaque over the inner gate has no text until a legible photo is found.
 - `/favicon.ico` 404 on every scene (the site template declares no icon; fix belongs in `tools/build.mjs`).
-- No reference photos saved in `refs/` / `SOURCES.md` yet.
+- The reference photos of the building's inner parts (inventory) are not listed in `SOURCES.md` yet; those of the square are.
 
 ## Frame time
 GPU time at 2560×1600, minimum / median of 40 frames, day and night within 0.1 ms, 22 Dec 2026 (build step 14): street 4.1 / 4.2 ms, garden

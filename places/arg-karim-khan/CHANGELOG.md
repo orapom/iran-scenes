@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 20
+- Changed: twin lanterns, stone seats, bins, low posts and people on the square
+- Reviewed by: the orchestrator, against the reference photos. Codex: its 22 Dec review of the earlier version asked for the larger paving, the full pit and the planting.
+- Details and what is left: briefs/step-20.md
+
 ## 2026-12-22: build step 19
 - Changed: the square in large grey-beige slabs with bands, pebble fields beside the gate's approach, and the full pit round the leaning tower
 - Reviewed by: the orchestrator, against the reference photos. Codex: its 22 Dec review of the earlier version asked for the larger paving, the full pit and the planting.

@@ -69,3 +69,6 @@ Measured on Commons photos against the 4 m step of the openings (Arg-e_karim_kha
 | Diagonal field off the leaning tower | smaller square slabs, about 0.7 m | the same cropped view, foreground |
 | Approach to the gate | slab walk 3.4 m wide (the portal's width) between stone borders, pebble fields to about 5.5 m on each side; the model stops at the beds, 4.3 m | "1399010915315834720008004" on Commons, against the 3.36 m portal |
 | Pebble strip along the east and south walls | about 1 m wide | File:Arg_of_Karim_Khan_01.jpg; south side from the view from the outer corner |
+| Lanterns | about 3.7 m high, two lanterns 0.76 m apart, every 12 m or so | commons-051 (twice the height of the people near it), commons-003 |
+| Stone seats | blocks about 0.5 x 0.5 x 0.45 m, in pairs, beside the kerbs | commons-049, commons-017 (beside the bin) |
+| People in view | 5 to 15 on the east side of the square by day | commons-051, commons-071, commons-020, commons-021 |

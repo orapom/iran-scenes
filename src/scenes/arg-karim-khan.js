@@ -31,6 +31,10 @@ import { build as tableau } from './arg-karim-khan/parts/court-tableau.js';
 import { build as towerInside } from './arg-karim-khan/parts/tower-inside.js';
 import { build as plazaPaving } from './arg-karim-khan/parts/plaza-paving.js';
 import { build as footingPit } from './arg-karim-khan/parts/footing-pit.js';
+import { build as lanternPosts } from './arg-karim-khan/parts/lantern-post.js';
+import { build as furniture } from './arg-karim-khan/parts/square-furniture.js';
+import { build as squarePeople } from './arg-karim-khan/parts/square-people.js';
+import { LANTERNS, SEATS, BINS, BOLLARDS } from './arg-karim-khan/square-layout.js';
 import { build as courtFlags } from './arg-karim-khan/parts/court-flags.js';
 import { TOWERS, CENTRE } from './arg-karim-khan/tower-layout.js';
 import { FLOOR } from './arg-karim-khan/wing-layout.js';
@@ -72,6 +76,8 @@ export default {
     const storey=(k,i)=>towers.userData.floors[k][i];
     const flags=courtFlags(ctx,true,M), plaza=plazaPaving(ctx,true,M), pit=footingPit(ctx,true,M); root.add(flags,plaza,pit); solids.push(pit.getObjectByName('Pit wall'),pit.getObjectByName('Lamp boxes'));
     const posts=garden(root,M);
+    const lanterns=lanternPosts(ctx,LANTERNS), things=furniture(ctx,{seats:SEATS,bins:BINS,bollards:BOLLARDS},M); root.add(lanterns,things,squarePeople(ctx,true));
+    posts.push(...lanterns.userData.posts,...things.userData.posts);
     // The low rims are within a single step. Keep feet out of the basins
     // while allowing the rest of the paving to be explored.
     posts.push([-30.7,53.2,1.28]);
