@@ -13,3 +13,43 @@ Pass 1 (evidence and plan; ground only). Times are the real clock (`date +%H:%M`
 - 03:40 scene files: frame.js, height.js, ground-material.js, terrain.js, paths.js, footprints.js, water.js, parts.js, saadabad-palace.js (explore over the whole outline). Built (OUT=dist-saadabad-palace BUILD_EXTRA=saadabad-palace), served on 8245.
 - 02:59 shots: day 5.0 ms, night 6.0 ms, phone 3.4 ms (preview machine, 2560x1600 / phone dpr 2), start-up 1.44-1.6 s; console clean but the usual favicon 404. Part viewer ?part=footprints,paths,water reads as a plan of the complex.
 - 03:23 resumed (single worker, no helpers). 553 refs in 27 folders, every one with a recorded source; 428 more unlogged candidates left by the helpers, each with its page + image URL in a manifest, pooled, looked at and sorted now (duplicates by perceptual hash dropped). From here on every time is the real clock.
+- 03:39 resumed again (single worker). State: 796 refs in 37 folders, each with a row in SOURCES.md; 134 more candidates in new.tsv (each with page + image URL) not looked at yet; PLAN.md and the ground exist; PARTS.md, NOTES.md, README.md, CHANGELOG.md still to write.
+- 03:40 53 of the 134 new candidates kept and described (the rest are other places: Golestan, Niavaran, the Marble Palace, Isfahan). Note: Commons' «کوشک احمدشاهی» photos are the pavilion at Niavaran, not ours.
+- 03:54 all 854 refs looked at and described (OSM's statue node by the White Palace is the bronze archer, not the boots; the boots stand by the south cheek wall of the entrance stair). DuckDuckGo unreachable; harvesting page galleries and stills from walk-through videos (yt-dlp) for the thin parts.
+- 03:54 YouTube refuses downloads without a signed-in account ("confirm you're not a bot"): not used (no account or cookies taken); only the public thumbnails. Trying Aparat and more page galleries.
+- 04:16 Aparat videos: 137 stills with time codes (White Palace walk-through with the museum's own room panels: hall heights 6 m and ~12 m, lantern paintings 7 x 2.80 m, carpet areas per room; Green Palace; night concerts; the open-air stage).
+- 04:25 1,110 refs now (75 more stills from five more videos). White Palace measured (NOTES.md); classic view solved from white-palace-167 (camera ~(47, 43), bearing 331, 30 deg lens, 8 px rms). Scene opens there; explore checked at six start points, no page errors.
+- 04:29 NOTES.md (119 rows of facts), PARTS.md (92 rows), README.md, CHANGELOG.md written; PLAN.md corrected (view, boots, archer, room list); check-places: 0 failures, 0 warnings. Server stopped.
+
+## Totals of pass 1
+- **References: 1,110**, all looked at, described and with a recorded page. By source: travel sites, blogs and other pages 350, news agencies and news sites 349, video stills 201, Commons 85, the complex's own site 84, Flickr 25, video thumbnails 16. The 201 stills carry a page and time code but no image address.
+- **Per part:** White Palace 236, Green Palace 187, roads 71, costume 55, trees 50, military 49, Omidvar 33, fine arts 32, kitchen 29, lamps 28, other buildings 28, pools 27, dishes 26, gates 26, cars 23, river 22, Vali mansion 22, archer 22, Mir Emad 21, Farshchian 19, water 18, Attar iwan 13, weapons 10, behzad 8, boots 8, plans 8, walls 7, albums 6, night 6, site map 6, enduring faces 4, Ahmad Shahi 3, Abkar 2, nations' art 2, library 1, Negarestan 1, aerial 1.
+- **Below the brief's 15 per small part:** Attar iwan, weapons, Behzad, boots, walls, albums, night, enduring faces, Ahmad Shahi, Abkar, nations' art, library, Negarestan, aerial. Above 40 for both main palaces.
+- **Measured facts:** 119 rows in NOTES.md, each with a grade and a source.
+
+## The 10 biggest gaps, and how a later pass could fill them
+1. No measured plan, section or elevation of any palace: the complex's technical office, the national registration files, theses (irandoc did not answer from here).
+2. White Palace, north and west sides and the west terrace: map-user photos, a visitor's walk round the building.
+3. Room plans and sizes of the White Palace: solve them from the 360-degree panoramas and the published carpet areas.
+4. The ground round the White Palace is wrong in the elevation data (~9 m of slope where photos show 3.6 m): re-level it from the stair counts, first thing in pass 2.
+5. No real aerial or drone view found (the airspace is restricted); only the satellite mosaic: older aerial photos, film archives.
+6. Night: six images, four of them concerts; none of the Green Palace or the museums at night: event photo reports.
+7. Ahmad Shahi palace (3 photos, closed), Negarestan (1), Leila/Abkar (2), library (1): news of openings, map-user photos.
+8. The octagonal palace and the presidency's buildings: roofs only. Not public; may have to stay roofs seen from outside.
+9. Which building is which: Abkar (OSM and the official site disagree), the modernist villa of 1932-33, 35 unnamed footprints, the kitchen's true outline.
+10. Museum of nations' art and the bathrooms, cinema and other closed rooms of the White Palace: 2 photos and none; official virtual tours.
+
+## For the orchestrator
+- YouTube refuses downloads without a signed-in account; that was not worked around. Long walk-throughs there (4K) would help gaps 2 and 6 if the owner downloads them.
+- Night frame 6.9-8.5 ms with the machine under load, 6.0 ms before: measure again on a quiet machine.
+- 1.9 GB of downloaded videos are in .work/saadabad-palace/vid (git-ignored), useful for pass 2; delete when no longer needed.
+- A shared tree library is needed for the plane trees. Decide which state to show: the plan takes the one before 17 March 2026.
+- Times: the entries stamped 03:05-03:40 that stand before "02:59" were not real clock times (written by the first run); left as they were.
+DONE
+
+# Pass 2
+- 05:15 started (no pass 2 work found on disk; no ORCHESTRATOR.md; Codex: unavailable). Reading notes.
+- 05:21 White Palace measured anew: five photos (082, 117, 161, 166, 167) solved together with the footprint (bundle fit, .work/saadabad-palace/p2/ba3.py; 1.6-5.5 px rms). The palace's axis is 109.5° (pass 1 had 114°); OSM traces the walls, not the roofs; one eave level all round (pass 1 had two); 28 risers at the entrance stair (pass 1: 24), ~24 at the garden stair; forecourt 4.5 m and garden 3.8 m below the floor. Window, pier and arch positions agree between photos within ~0.1 m.
+- 05:23 DuckDuckGo answers again: 12 new images, 5 kept (white-palace-261..265). 264 shows the NORTH side for the first time (window row on both floors, ground almost at floor level, annex under a steel canopy). My fetch overwrote ten video stills (237-248) because the tool numbered by count; re-cut the same frames from the videos in .work, tool fixed.
+- 05:38 White Palace exterior built from the solved plan: src/scenes/saadabad-palace/white-palace/ (walls, basement, windows, arched windows, rails, eave, roof with lantern, porch, loggia with 12 columns, doors, both stairs, lanterns, north annex, forecourt, garden pool, night wash), ground re-levelled round it (levels.js), a first planting of the park (grounds/wood.js, two LODs). First frames beside 167, 166, 161: outlines agree. Decision: the sky's `exact` places (the view looks NNW; a sun turned into the frame would light the entrance from behind all day).
+- 05:49 checked: day, dusk, night, desktop, phone, DPR 1; console clean; walked with the keys from the drive up all 28 risers into the porch, up the garden stair into the loggia, up the north flight; map opens (89 areas, check() finds nothing). Frame 7.2-7.6 ms at load average 70-100 (whole palace ~1 ms, trees ~2.5). Boots, lamps, visitors, first planting added because the solved opening view shows them. MaterialCraft tools not in this session: stone made in code.

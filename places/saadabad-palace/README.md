@@ -1,40 +1,96 @@
-# «نام فارسی» — English name
+# «مجموعهٔ کاخ سعدآباد»: Saadabad Palace Complex
 
-<!-- Copy this folder to places/<id>/ and fill every section. Names of people and companies never appear here. -->
-
-- **Persian / English:** «…» / …  (as in `src/places.js`)
-- **Province / country:** …
-- **Scene:** `src/scenes/<id>.js`, parts in `src/scenes/<id>/`
-- **Live:** https://orapom.github.io/iran-scenes/<id>/
-- **State:** built / in progress / not started
+- **Persian / English:** «مجموعهٔ کاخ سعدآباد» / Saadabad Palace Complex (as in `src/places.js`)
+- **Province / country:** Tehran, Iran (Tajrish, north Tehran)
+- **Scene:** `src/scenes/saadabad-palace.js`, parts in `src/scenes/saadabad-palace/`
+- **Live:** https://orapom.github.io/iran-scenes/saadabad-palace/
+- **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; its rooms and
+  every other building are still to come (marked flat on the ground, and hatched on the site map)
 
 ## What it is
-One paragraph in English and one in Persian: what the place is and why it matters.
+A royal summer estate of about 110 hectares on the foothills of the Alborz, with the Darband river running through a
+wood of old plane trees and some eighteen palaces and houses among them, most of them museums today. The largest is the
+White Palace; the most richly made is the small Green Palace, faced in veined green stone, on the hill in the north-west.
+In front of the White Palace stand two bronze boots, all that is left of a giant statue.
+
+مجموعهٔ سعدآباد باغی سلطنتی به وسعت حدود ۱۱۰ هکتار در دامنهٔ البرز است. رودخانهٔ دربند از میان چنارهای کهن آن می‌گذرد و
+نزدیک به هجده کاخ و عمارت در آن پراکنده‌اند که بیشترشان امروز موزه‌اند. بزرگ‌ترین آن‌ها کاخ سفید (کاخ ملت) است و پرکارترینشان
+کاخ سبز (کاخ شهوند)، با نمای سنگ سبز رگه‌دار، بر تپهٔ شمال غربی. جلوی کاخ سفید دو چکمهٔ برنزی مانده است: تنها بازماندهٔ
+یک تندیس بزرگ.
 
 ## The viewpoint and why
-Where the camera stands, what it looks at, which reference photos show the same view, and why this view.
+On the drive south-east of the White Palace, eye height, looking north-north-west (329°): the entrance front with its
+three arched windows, the great stair, and the bronze boots by the stair's south wall. The entrance front is the view
+most photos take, and this oblique one shows the boots as well. The camera is solved from a photo
+(`refs/white-palace/white-palace-167.jpg`; NOTES.md, "Views"). The sun and moon stand in their true places (`exact`), so
+neither is ever in this north-north-west view: turned into the frame they would light the front from behind all day.
 
 ## How it is built
 | Part | File(s) | How |
 |---|---|---|
-| terrain / ground | `src/scenes/<id>/…` | … |
+| plan of the work | `PLAN.md` | frame, order, loading by distance, views |
+| height data, layout | `dem.js`, `layout.js` (made by `gen/ground-data.py`) | Copernicus GLO-30 and OpenStreetMap |
+| ground | `terrain.js`, `height.js`, `ground-material.js` | 5 m mesh over the complex, 150 m to the Alborz crest and the city |
+| White Palace: plan and levels | `white-palace/plan.js`, `levels.js` | every number the parts share; the ground solved from the stairs |
+| its walls and basement | `walls.js`, `basement.js` | faces with real openings and reveals; strips, grooves, ledge |
+| its openings | `window.js`, `arched-window.js`, `door.js`, `rail.js` | timber frames, curtains, bars, folding grilles, iron scrolls |
+| its eave and roof | `cornice.js`, `roof.js` | boarded soffit, sheet hips with seams, lantern, chimney |
+| porch, loggia, columns, stairs | `porch.js`, `loggia.js`, `column.js`, `stair.js` | true depth; 28 and 24 risers |
+| lanterns, north annex | `lanterns.js`, `annex.js` | instanced ironwork; the annex from two photos |
+| forecourt, garden, pool | `forecourt.js`, `garden-pool.js` | asphalt, paving, lawn, corner steps, north flight |
+| its materials | `stone.js` | one shader in metres with joints, stains and the night wash; no image files |
+| bronze boots | `boots-statue.js` | a solid field meshed at build |
+| trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `foliage.js`), `lamp-post.js`, `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
+| site map | `sitemap.js` | OpenStreetMap and the solved plan, four floors |
+| roads and paths | `paths.js` | ribbons on the ground, widths by class |
+| footprints | `footprints.js` | the 59 buildings not built yet, flat on their pads |
+| water | `water.js` | the river in its bed, the pools |
+| everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
+
+Next, in this order: the White Palace inside, floor by floor and room by room, the Green Palace, the other palaces, and the
+grounds last.
 
 ## Day and night
-What changes at night (real lighting from night photos).
+At dusk the lanterns, the cast-iron lamps and a warm floodlight from below come on, the loggia and porch brightest, the
+windows dark, as in an old dusk photo (white-palace-051) and three stills of night concerts (night-003 to 005, their
+coloured stage light left out). Visitors are there by day only.
 
 ## Eras
-`today` only, or `today` / `complete`; for a reconstruction, the evidence for each era (listed in SOURCES.md).
+`today` only. The state shown is the one before the blast of 17 March 2026, which most photos show; the photos of the
+damage are kept because they show how walls and ceilings are made.
 
 ## Known gaps
-What still differs from the photos.
+- The White Palace cannot be entered yet; behind the glass there are only drawn curtains.
+- Its west side is known from one slanting photo: two windows a floor at each end are set, the recess between is plain.
+  The walled court west of it is known only from above and is not built.
+- No measured drawing of any palace was found; sizes come from solved photos (about ±2 % between photos, scale from OpenStreetMap).
+- The iron scrolls, the boots' folds and the lamps' feet follow the photos' main forms only. The archer's island is empty.
+- The trees are right in kind and density, not tree by tree; the ground under them, away from the White Palace, is
+  probably 3-10 m too high.
+- Very few photos of the Ahmad Shahi palace, the Leila palace, the library, the octagonal palace, the Negarestan palace.
 
 ## Frame time
-Measured ms (machine, resolution, `?debug=1`), start-up ms.
+2560 × 1600, median of 24 frames, 22 Dec 2026, on a machine very busy with other work (load average 70-100): opening view
+7.2-7.6 ms by day, ~7.6 by night; garden front 7.2-9, porch 5.9-7.3, from the air 5.7-6.8, in the wood 5.7-7.3; phone 4-5.
+Start-up 0.7-1.1 s, the scene's own build 0.33 s calm, 0.55 busy. The palace costs ~1 ms, the trees ~2.5. Over the 6 ms aim: measure
+on a quiet machine first; if it stays, thin the far trees.
 
 ## History of the place
-A short history with sources (links).
+- Qajar times: summer houses of courtiers in the village of Saadabad on the Darband river. The oldest palace left, the
+  Ahmad Shahi, was begun in 1918 ([encyclopaedia](https://fa.wikifeqh.ir/کاخ_احمدشاهی_(تهران))).
+- 1920s: the gardens were bought one by one and joined into a royal estate; the Green Palace was built in 1922-28
+  ([official page](https://sadmu.ir/detail/182), [history](https://sadmu.ir/detail/523)).
+- 1930s: the White Palace (1931-36 by the official page; the museum's own panel gives later dates) and palaces for the
+  family ([official page](https://sadmu.ir/detail/183)). The Saadabad Pact was signed here on 8 July 1937.
+- 1966-70: the White Palace was refitted inside; the Green Palace became a guest house for heads of state.
+- After 1979: the palaces became museums, the first two in 1981; part of the estate is used by the presidency.
+- 2025: the White Palace was restored and reopened
+  ([report](https://www.kojaro.com/news/307466-saadabad-white-palace-opened/)).
+- 17 March 2026: a blast nearby damaged about fifteen of the buildings, worst the Green Palace, the Vali mansion and the
+  Omidvar museum ([report](https://www.kojaro.com/news/308653-saadabad-damage-war/)).
 
 ## Files here
-- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs <id>`).
-- `NOTES.md`: measured facts and proportions with their sources.
+- `PARTS.md`: every part to build. `NOTES.md`: measured facts with sources and grades.
+- `SOURCES.md`: every reference image. `refs/`: the local copies (git-ignored; `node tools/fetch-refs.mjs saadabad-palace`;
+  video stills have no image address and must be taken again from the page and time code).
 - `CHANGELOG.md`: one entry per round of work. `reviews/`, `briefs/`: dated reviews, briefs and build logs.

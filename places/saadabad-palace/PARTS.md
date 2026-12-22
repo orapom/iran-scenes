@@ -1,0 +1,150 @@
+# Parts of the Saadabad Palace Complex
+
+Every building and element to be built, one row each. File names are under `src/scenes/saadabad-palace/`; the order and
+the loading scheme are in its `PLAN.md`; sizes and their grades are in `NOTES.md`.
+
+- **Photos** counts the images in `refs/` that show the part, by the words of their descriptions in `SOURCES.md`; one
+  image can count for several parts. 1110 images in all.
+- **Drawings**: no measured plan or elevation of the palaces was found; "OSM outline" is only a roof outline.
+- **Tool** is provisional; the orchestrator confirms it before pass 2. MaterialCraft rows need the orchestrator.
+- **State**: – not started; else what stands, and what is still open. White Palace outside and the boots: pass 2.
+- First plantings in `grounds/`: `wood.js` (planes and conifers, density only), `lamp-post.js` (6 posts by the palace), `visitors.js`.
+- Rooms no photo shows stay behind closed doors; nothing is invented.
+
+## 1. White Palace, outside (کاخ سفید، کاخ ملت)
+
+241 photos in `refs/white-palace/`. No measured drawing; plan from OSM, heights and openings from six solved photos.
+
+| Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
+|---|---|---|---|---|---|---|
+| `white-palace/plan.js` | نقشه / frame, plan, levels | 47.0 × 43.9 m | 56 | OSM outline | code: numbers only | built |
+| `white-palace/walls.js` | دیوارها / walls, pilaster strips, plinth, storey bands | eave 13.7-15.4 m above the porch | 56 | none | code: flat faces with openings | built; west side mostly plain (one photo) |
+| `white-palace/basement.js` | زیرزمین / ashlar basement, barred windows, doors | ~3.3 m | 8 | none | code: coursed blocks | built; no windows north and west (in the ground) |
+| `white-palace/stair.js` | پلکان‌های ورودی و باغ / entrance and garden stairs, cheek walls, end walls | 28 and 24 risers | 54 | none | code: one design, two sizes | built |
+| `white-palace/porch.js` | ایوان ورودی / porch: 4 square piers, box above, ribbed band, lanterns | 18.4 × 5.6 m | 16 | none | code; ribbed band sculta | built |
+| `white-palace/loggia.js` | ایوان دوطبقهٔ باغ / two-storey loggia, 12 columns | 16.2 m, columns 6.1 m | 19 | none | code | built |
+| `white-palace/column.js` | ستون / round column, base and capital | ~0.7 × 6.1 m | 36 | none | sculta: turned mouldings, one mesh repeated | built in code |
+| `white-palace/arched-window.js` | پنجرهٔ قوس‌دار / arched window with fan tracery | 4.2 and 3.2 × 4.8 m | 17 | none | sculta: tracery bars | built |
+| `white-palace/window.js` | پنجره / wing windows, bars | 1.9 × 2.8-3.2 m | 8 | none | code, instanced | built |
+| `white-palace/door.js` | در / entrance and loggia doors with iron grilles | – | 20 | none | code; grille alpha-free bars by instancing | built (outer doors) |
+| `white-palace/rail.js` | نردهٔ آهنی / iron balcony rails | – | 7 | none | sculta: scrolls | built; scrolls after the main curves only |
+| `white-palace/cornice.js` | قرنیز / eave slab and mouldings | 2 m band | 20 | none | sculta: profiles | built |
+| `white-palace/roof.js` | بام و نورگیر / green sheet roof, lantern, chimneys | lantern ~10 m a side | 24 | none | code: seams in the shader | built; pitch estimated |
+| `white-palace/stone.js` | سنگ سفید / white stone, grey ashlar, stair stone | – | 63 | none | MaterialCraft: weathered white and grey stone, 2K | built in code; MaterialCraft was not available |
+| `white-palace/lanterns.js`, `stone.js` | نور شب / floodlight, lanterns | – | 8 | none | code: wash baked per vertex, read by the stone shader | built |
+| `white-palace/annex.js` | ساختمان کوتاه شمالی / north annex with its canopy | ~10.9 × 5.4 m | 2 | none | code | built; plan ±1 m |
+| `white-palace/forecourt.js`, `levels.js` | محوطه / forecourt, paving, corner steps, north flight, lawn | 90 × 84 m | 20 | satellite | code | built |
+| `white-palace/garden-pool.js` | حوض گرد / round garden pool | ~6.5 m | 4 | satellite | code | built |
+| – | حیاط و دیوار غربی / west court and its wall | ~13 m deep | 0 | satellite | not built: seen only from above | – |
+
+## 2. White Palace, inside
+
+Every room: walls, ceiling, floor, openings, chimneypiece, lights, furniture, carpet, pictures. Paintings and carpets are made anew in their pattern and colours, never from a photo.
+
+| Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
+|---|---|---|---|---|---|---|
+| `white-palace/rooms/hall-ground.js` | سرسرای اول / entrance hall | h 6 m, carpet 51 m² | 23 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/vestibule.js` | پیش‌ورودی / vestibule | – | 4 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/stair-hall.js` | پلکان اصلی / main stair | – | 13 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/waiting-great.js` | تالار انتظار بزرگ / great waiting hall | carpet 98 m² | 13 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/reception-small.js` | تالار پذیرایی کوچک / small reception hall | carpet 86 m² | 18 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/office.js` | دفتر کار / the Shah's office | carpet 74 m² | 19 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/waiting-small.js` | اتاق انتظار کوچک / small waiting hall | carpet 56 m² | 8 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/games.js` | اتاق بازی / games room | – | 3 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/hall-upper.js` | سرسرای دوم / upper hall and lantern | h ~12 m, carpet 64 m² | 33 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/dining.js` | سفره‌خانه / state dining hall | 220 m² | 14 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/ceremonies.js` | تالار تشریفات / ceremonies hall | carpet 143 m² | 16 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/music.js` | تالار موسیقی / music room | – | 2 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/family.js` | نشیمن خانواده / family sitting hall | carpet 48 m² | 7 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/resting.js` | استراحت نیمروزی / resting room | carpet 55 m² | 7 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/queen-bedroom.js` | خوابگاه / queen's bedroom | carpet 65 m² | 11 | none | code (walls, openings); sculta (cornice, ceiling relief); Blender (chandelier, seats); MaterialCraft (fabric, carpet, parquet, marble) | – |
+| `white-palace/rooms/baths.js` | حمام و رختکن / bathrooms, dressing rooms | – | 0 | none | none until seen: closed doors | – |
+| `white-palace/rooms/corridors.js` | راهروها / corridors, lift, winding stair | – | 7 | none | code | – |
+| `white-palace/rooms/nations-art.js` | موزهٔ هنر ملل / museum in the basement | – | 3 | none | code; exhibits Blender | – |
+| `white-palace/chandelier-*.js` | لوسترها / chandeliers: crystal (108 arms), bronze ring, painted metal | – | 50 | none | Blender: organic arms and drops, 3 LODs | – |
+| `white-palace/column-marble.js` | ستون مرمر / marble columns of both halls | ~5-6 m | 22 | none | sculta; MaterialCraft marble | – |
+| `white-palace/paintings.js` | نقاشی‌های شاهنامه / four lantern canvases | 7 × 2.80 m | 12 | none | code: painted in canvas 2D from looking | – |
+
+## 3. Forecourt
+
+| Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
+|---|---|---|---|---|---|---|
+| `boots-statue.js` | چکمه‌های برنزی / bronze boots | ~2.5 m | 10 | none | Blender: sculpted folds, baked normals | built in code (solid field, meshed); finer folds and the foot plates are left |
+| `grounds/arash-statue.js` | آرش کمانگیر / bronze archer on a rock | – | 22 | none | Blender: figure and rock | – |
+| `grounds/great-pool.js` | استخر بزرگ / great pool | ~40 × 26 m | 11 | OSM | code: shared water | – |
+
+## 4. Green Palace (کاخ سبز، کاخ شهوند)
+
+187 photos. No measured drawing; footprint from OSM.
+
+| Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
+|---|---|---|---|---|---|---|
+| `green-palace/walls.js` | دیوار سنگی / veined stone walls, green dado | ~9 m to the eave | 72 | none | code | – |
+| `green-palace/stone.js` | سنگ سبز خمسه / Khamseh stone, green marble | – | 14 | none | MaterialCraft: veined ashlar, block by block | – |
+| `green-palace/portal.js` | سردر / portal, cusped arch, star mosaic, lattice | – | 18 | none | sculta: cusps and lattice | – |
+| `green-palace/reliefs.js` | نقش‌برجسته‌ها / two marble reliefs | ~1.2 m (D) | 26 | none | Blender: sculpted figures, baked | – |
+| `green-palace/lions.js` | شیرهای مرمر / two marble lions | – | 10 | none | Blender | – |
+| `green-palace/window.js` | پنجره / carved window surrounds, grilles | – | 41 | none | sculta: scrolls and consoles | – |
+| `green-palace/loggia.js` | ایوان‌های گوشه / corner loggias | 3 arches a face | 27 | none | sculta: cusped arches, clustered columns | – |
+| `green-palace/eave-roof.js` | بام سبز / timber eave, stepped green roof | – | 22 | none | code | – |
+| `green-palace/entrance-hall.js` | پلکان ورودی / entrance hall, carved balustrade | 9 risers | 20 | none | sculta + Blender (carved soldiers) | – |
+| `green-palace/mirror-hall.js` | تالار آینه / mirror hall | carpet 70 m² | 21 | none | code: mirror facets; sculta: vault | – |
+| `green-palace/khatam-room.js` | اتاق خاتم / khatam room | ~20 m² inlay | 8 | none | MaterialCraft + code: inlay panels | – |
+| `green-palace/reception.js` | اتاق پذیرایی / reception room | – | 12 | none | sculta relief; Blender furniture | – |
+| `green-palace/dining.js` | ناهارخوری / dining room | – | 1 | none | as above | – |
+| `green-palace/bedroom.js` | اتاق خواب / mirror bedroom, bathroom | – | 14 | none | code: mirror facets | – |
+| `green-palace/small-room.js` | اتاق کوچک / dark-papered room, corridor | – | 5 | none | code | – |
+| `green-palace/basement.js` | زیرزمین / reception and red dining halls | – | 7 | none | code; Blender furniture | – |
+| `green-palace/garden.js` | باغ محور / axis garden, round pool, terrace | pool ~5.5 m | 29 | none | code | – |
+| `vali-mansion/` | عمارت والی / Vali mansion: brick iwan, veranda, painted rooms | – | 22 | none | code: brickwork; sculta: niches | – |
+
+## 5-6. The other palaces and museums
+
+Each becomes a folder: walls, roof, openings, stairs, then every room its photos show.
+
+| Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
+|---|---|---|---|---|---|---|
+| `ahmad-shahi/` | کاخ احمدشاهی / Ahmad Shahi palace | 30.5 × 20 m | 3 | OSM outline | code; sculta capitals | – |
+| `costume/` | موزهٔ پوشاک سلطنتی (کاخ شمس) / Costume Museum | 32.1 × 27.4 m | 55 | OSM outline | code; sculta: belvedere, loggia, portal | – |
+| `attar-iwan/` | ایوان عطار / open-air stage, portico, seats | 27.4 × 8.7 m | 13 | OSM outline | sculta: columns, gable; code: seats | – |
+| `royal-dishes/` | موزهٔ ظروف سلطنتی (کاخ اشرف) / Dishes Museum | 23.1 × 23 m | 26 | OSM outline | code: modern forms | – |
+| `military/` | موزهٔ نظامی / Military Museum and open-air display | 39.5 × 46.6 m | 49 | OSM outline | code; Blender: guns, tanks, barge | – |
+| `fine-arts/` | موزهٔ هنرهای زیبا (کاخ سیاه) / Fine Arts Museum | 60.8 × 37.4 m | 32 | OSM outline | code; MaterialCraft marble | – |
+| `negarestan/` | کاخ نگارستان / Negarestan palace | 31.1 × 22.7 m | 1 | OSM outline | not to be built before it is seen | – |
+| `omidvar/` | موزهٔ برادران امیدوار / Omidvar Museum, car case | 24.5 × 25.2 m | 33 | OSM outline | code; sculta capitals; Blender car | – |
+| `behzad/` | موزهٔ بهزاد / Behzad Museum | 21.7 × 20.4 m | 8 | OSM outline | code | – |
+| `farshchian/` | موزهٔ فرشچیان / Farshchian Museum | 21.7 × 9.6 m (OSM) | 19 | plans-005, 006 | code; sculta capitals | – |
+| `mir-emad/` | موزهٔ میرعماد / Mir Emad Museum | 15.5 × 17.3 m | 21 | OSM outline | code; sculta iron stair rail | – |
+| `water-museum/` | موزهٔ آب / Water Museum, garden models | 21 × 15 m | 18 | OSM outline | code | – |
+| `weapons/` | موزهٔ سلاح‌های دربار / Weapons Museum | 21.4 × 10.6 m | 10 | OSM outline | code | – |
+| `royal-cars/` | موزهٔ خودروهای سلطنتی / Royal Cars Museum | 38.2 × 14.4 m | 23 | OSM outline | code; Blender cars (no badges) | – |
+| `kitchen/` | آشپزخانهٔ سلطنتی / Royal Kitchen | 800 m² on two floors | 29 | OSM outline | code | – |
+| `albums-documents/` | موزهٔ آلبوم‌ها و اسناد / Albums and Documents Museum | 16.2 × 10.8 m | 6 | OSM outline | code | – |
+| `lasting-faces/` | چهره‌های ماندگار / Enduring Faces (closed) | 24.5 × 6.1 m | 4 | plans-005, 006 | code; Blender busts | – |
+| `abkar/` | کاخ لیلا، موزهٔ آبکار / Leila palace, Abkar Museum | place in conflict | 2 | OSM outline | code | – |
+| `library/` | کتابخانه / library | 20.1 × 19.7 m | 1 | OSM outline | code | – |
+| `service/` | ویلای ورودی شمالی و بناهای دیگر / north-gate villa, cafés, kiosks, service houses, billiard hall, technical bureau | – | 28 | OSM outline | code | – |
+| `octagon/` | کاخ هشت‌ضلعی / octagonal palace (not open) | 43.2 × 44.9 m | 0 | OSM, satellite | roof only until seen | – |
+| `modern-villa/` | ویلای مدرن ۱۳۱۱ / modernist villa of 1932-33 | place unknown | 2 | plans-003 (plan, 3 elevations) | code | – |
+
+## 7. Grounds
+
+| Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
+|---|---|---|---|---|---|---|
+| `grounds/gates.js` | دروازه‌ها / main gate, wings, inner and side gates | ~11 m block (D) | 26 | none | code: brick; sculta: tile lattice, fan | – |
+| `grounds/walls.js` | دیوارها / street, retaining and river walls | – | 7 | none | code; MaterialCraft rubble | – |
+| `grounds/roads.js` | راه‌ها و پله‌ها / roads, slab paths, garden stairs | 70 ways in OSM | 71 | OSM | code | – |
+| `grounds/pools.js` | حوض‌ها و فواره‌ها / pools, fountains, runnels | 7 in OSM | 27 | OSM | code: shared water | – |
+| `grounds/river.js` | رودخانهٔ دربند و پل‌ها / river, walls, weirs, bridges | ~1.3 km | 22 | OSM | code; Blender boulders | – |
+| `grounds/lamps.js` | چراغ، نیمکت، تابلو / lamps, benches, signs | – | 28 | none | sculta: cast-iron posts, instanced | – |
+| `grounds/trees.js` | درختان / planes, chestnuts, maples, cedars, spruces, pines, shrubs, ivy, lawns | ~70 ha of wood | 50 | none | shared tree library (to be made) | – |
+| `people` | مردم / visitors | – | – | none | `src/lib/people.js`, city wardrobe | – |
+
+## 0. The base (built in pass 1)
+
+| Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
+|---|---|---|---|---|---|---|
+| `terrain.js` | زمین / ground of the complex and the land round it | 1.65 × 1.92 km near, 15 × 16.5 km far | – | Copernicus GLO-30 | code | built (base) |
+| `paths.js` | راه‌ها / roads and paths as flat ribbons | – | – | OSM | code | built (base) |
+| `footprints.js` | جای بناها / 60 footprints flat on their pads | – | – | OSM | code | built (base) |
+| `water.js` | آب / river and pools | – | – | OSM | code | built (base) |

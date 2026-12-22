@@ -1,6 +1,203 @@
 # Notes: measured facts and proportions
 
-Each fact with its source. Inscriptions: the exact text and where it was confirmed (never invented).
+Each fact with its source. Inscriptions: the exact text and where it was confirmed (never invented); none is
+confirmed letter by letter yet, so every text stays a plain band or plate for now.
 
-| Fact | Value | Source |
-|---|---|---|
+**Grades.** A: published by the complex or in a paper, or read from the museum's own panels. B: measured here from
+OpenStreetMap, the satellite mosaic or the elevation data (±1-3 m). C: measured here from a photo against a known size
+(±10-20 %). D: an estimate a later pass must check.
+
+**Sources used often.** `sadmu/N` = https://sadmu.ir/detail/N (the complex's own site). `panel` = the museum's own
+room panels, read from stills of the walk-through https://www.aparat.com/v/ppz7t22 (refs white-palace-1xx "museum
+panel ...") and https://www.aparat.com/v/p059tlo. `encyclopaedia` = the Encyclopaedia of Greater Tehran, mirrored at
+https://fa.wikifeqh.ir/کاخ_—_موزه‌های_سعدآباد_(تهران) and its articles on each palace. `fa-wiki` =
+https://fa.wikipedia.org/wiki/کاخ‌موزه_سعدآباد. `photo X` = the file X in refs/ (page and image address in SOURCES.md).
+
+**No measured drawing of the White Palace or the Green Palace was found.** Every height below comes from photos.
+
+## The complex
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Area | 110 ha (another figure, 80 ha, on the English Wikipedia) | A | sadmu/183, sadmu/1677 |
+| Outline | OSM way 175818336: z −900 … +380 (north-south ~1.4 km), x −430 … +500 | B | OpenStreetMap |
+| Heights | 1,640-1,810 m above sea level | A | encyclopaedia |
+| Heights in our data | south gate ~1,660 m, White Palace ~1,676 m, Green Palace ~1,741 m, Ahmad Shahi palace ~1,761 m, north gate ~1,720 m | B | Copernicus GLO-30 |
+| Check of the height data | Copernicus GLO-30 and SRTM 1" agree within 0-11 m over the complex (mean of 9 points ~3 m); two OSM spot heights at Sarband (1,820, 1,860) are 25-28 m above both and have no source of their own | B | .work, 22 Dec 2026 |
+| Cover | > 70 % garden and wood, palaces ~10 % | A | sadmu/1677 |
+| River | Darband (Jafarabad) river, north to south through the middle, out under the south wall | A | encyclopaedia |
+| Water | 12 qanat lines; one small one at the top feeds the Green and Ahmad Shahi palaces' gardens | A | encyclopaedia |
+| Gates | 8 in all; open to visitors: Zafaraniyeh (no. 1, south, at (−131, 112)) and Darband (no. 2, north, at (116, −701)) | A / B | encyclopaedia; sadmu/4463; OSM |
+| Walking distance from the Darband gate | Weapons 120 m, Costume 250, Dishes 400, Kitchen 560, Farshchian 560, White Palace 710, Cars 880, Fine Arts 900, Mir Emad 900, Behzad 950, Military 1000, Water 1120, Omidvar 1510, Green Palace 1550 | A | photo plans-001 (sadmu/8502) |
+| Walking distance from the Zafaraniyeh gate | Fine Arts 110 m, Albums 150, Cars 250, Mir Emad 270, White Palace 290, Military 400, Kitchen 450, Farshchian 450, Behzad 450 | A | the map board at the gate, photo site-map (video still 53:50) |
+
+## Footprints and positions
+
+Site frame: metres, +x east, +z south, origin the White Palace's centroid; y = height − 1670 m. Size = the smallest
+rectangle round the OSM footprint (OSM traces roofs, so walls are ~1 m less on each side); axis = bearing of its first
+side. All B. Pads (y) are the elevation data's, to be solved again when each building is built.
+
+| Building | Size (m) | Area (m²) | Centre (x, z) | Axis | y |
+|---|---|---|---|---|---|
+| White Palace | 47.0 × 43.9 | 1855 | 0, 0 | 20° | 6 |
+| Green Palace | 30.5 × 24.6 | 662 (official: 570) | −168, −485 | 50° | 71 |
+| Ahmad Shahi palace | 30.5 × 20.0 | 591 | −279, −629 | 129° | 91 |
+| Octagonal palace (OSM's «کاخ موزه سعدآباد») | 43.2 × 44.9 | 1623 | −54, −403 | 171° | 41 |
+| Fine Arts | 60.8 × 37.4 | 1566 | −109, 230 | 142° | −11 |
+| Military | 39.5 × 46.6 | 1355 | −4, −303 | 9° | 23 |
+| Costume | 32.1 × 27.4 | 787 | 42, −533 | 95° | 43 |
+| Negarestan | 31.1 × 22.7 | 706 | 206, −612 | 107° | 43 |
+| Royal cars | 38.2 × 14.4 | 540 | −207, −54 | 111° | 20 |
+| Royal dishes | 23.1 × 23.0 | 468 (official plot 2,600, built 1,800) | 114, −389 | 1° | 29 |
+| Billiard hall | 41.1 × 11.0 | 452 | −169, −121 | 27° | 28 |
+| Omidvar | 24.5 × 25.2 | 447 | −289, −588 | 128° | 88 |
+| Behzad | 21.7 × 20.4 | 443 | 18, −204 | 96° | 14 |
+| Library | 20.1 × 19.7 | 395 | 137, −716 | 109° | 50 |
+| Water | 21.0 × 15.0 | 314 (official: 200 + 70) | −209, −285 | 32° | 53 |
+| Mir Emad | 15.5 × 17.3 | 266 (official: 196) | −56, −137 | 21° | 19 |
+| Abkar | 10.0 × 24.3 | 241 | −52, −155 | 24° | 20 |
+| Attar iwan | 27.4 × 8.7 | 236 | 17, −495 | 120° | 40 |
+| Weapons | 21.4 × 10.6 | 227 | 90, −642 | 5° | 54 |
+| Farshchian | 21.7 × 9.6 | 207 (official: ~600) | 147, −163 | 65° | 13 |
+| Albums and documents | 16.2 × 10.8 | 175 | −43, 155 | 30° | −4 |
+| Enduring faces | 24.5 × 6.1 | 149 | 121, −217 | 56° | 18 |
+| Technical bureau | 11.9 × 11.7 | 139 | 249, −251 | 155° | 25 |
+| Kitchen | 11.5 × 9.9 | 114 (official: 800 on two floors, so OSM shows a part) | 133, −61 | 87° | 6 |
+
+35 more footprints have no name in OSM (`src/scenes/saadabad-palace/layout.js`). The Military Museum's outline is ~8 m off
+the satellite. The Fine Arts Museum stands outside the outline OSM draws, across the drive from the south gate.
+
+## White Palace
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Built | begun 1310, finished 1315 (1931-36); the palace's own panel says begun about 1318 and in use from the 1320s | A | sadmu/183; panel |
+| Floor area | ~5,000 m² (sadmu/183) or ~6,500 m² (panel) or 7,000 m² (English Wikipedia) | A | as named |
+| Units | 54 incl. 10 large halls (sadmu/183); more than 61 (panel) | A | as named |
+| Storeys | basement, ground floor, first floor, attic | A | panel |
+| Fronts | the entrance front faces ESE (**109.5°**), the garden front SSW (199.5°). Pass 1 had 114°: wrong, every side of the OSM outline and the satellite's roof edges lie at 18-20° from the grid | B | OSM way 375114161; satellite |
+| How the rest was measured | six photos solved together with the OSM outline: 24 heights and widths and each photo's camera (position, turn, lens, vertical shift) by least squares, residuals 1.6-5.5 px rms (`SOLVED` below); the same opening read from two or three photos agrees within ~0.1 m | C | white-palace-082, 117, 161, 166, 167, 168 |
+| Outline | OSM traces the walls, not the roof: garden centre bay / whole front is 0.60 in OSM and 0.60 in white-palace-166 after perspective | B | as named |
+| Entrance front | 42.9 m: centre bay 18.4 m standing 3.45 m forward, two wings of 12.25 m | C | SOLVED (OSM alone: 42.3) |
+| Bays | wings 4 windows a floor at 3.07 m centres, 1.72 m wide above (sill 7.65, head 11.1), 1.86 m below (0.78 to 4.33); pilaster strips 1.05 m between, up to 12.95 | C | SOLVED: 082, 117, 167 |
+| Eave | **one level all round**: soffit 14.6 m above the ground floor, edge 0.5 m deep, overhang ~1.05 m. Pass 1 had two levels: a perspective error (161 and 117 show the edge running round unbroken) | C | SOLVED; 161 |
+| Ledge over the basement | 0.6-0.85 m below the floor | C | SOLVED |
+| Entrance stair | **28 risers** of 0.16 m (16 between the cheek walls, 12 spreading before them), 4.5 m in all; ~13.3 m long; upper flight 16.8 m wide. Pass 1 had 24: the count came from a small picture | C | peaks of brightness down white-palace-082, checked in 167 |
+| Garden stair | 24 risers of 0.155 m (14 + 10), 3.7 m | C | 168 (14 upper risers counted), 166 |
+| Porch | 4 piers ~1.1 m wide at ±2.7 and ±7.0 m from the axis, opening 5.5 m high; the back wall ~8.4 m behind their faces, doors 4.4 m high (centre 4.35 m wide, sides ~2.4 m) | C | SOLVED: 117 and 167 meet only at this depth |
+| Arched windows | openings 4.2 and 3.16 m wide, sill 7.2, springing ~10.55, at ±4.86 m | C | SOLVED: 117, 167 |
+| Basement | dressed ashlar, ~3.7 m high at the front; per wing three windows 1.85 × 1.35 m and one door; a door in the stair's cheek wall | C | 161, 167, 256, 084 |
+| Garden front | centre bay 24.3 m, east wing 8.55 m, west wing 7.1 m; one window a floor in each wing | B / C | OSM; 166 |
+| Loggia | 16.35 m wide, 3.85 m deep; 6 columns a floor at 3.04 m centres, ~0.70 m thick at the foot; openings 6.26 m and 6.08 m high, the slab between 0.82 m; 5 doors a floor, one more in each end below | C | SOLVED: 166; depth from 168 |
+| Sunk panels | 1.13 × 9.9 m, one each side of the loggia | C | 166 |
+| North side | a row of windows on both floors, the ground almost at the floor's level at the north-west corner; an annex ~10.9 × 5.4 m, one floor, with a steel canopy over its roof terrace | C / D | white-palace-264, 131; plan from the satellite |
+| West side | a recess 14.3 m long and 2.2 m deep; only its north end seen, aslant | B / D | OSM; 264 |
+| Roof | green sheet metal, low hips (~10.5°, D); lantern ~10.3 m wide over the upper hall, on the loggia's axis, eave ~20.4 m, top ~22.5 m, 3 small arched windows a side | C | 166, 118, 262; satellite |
+| Chimney | white shaft with a green cowl, 9.4 m east of the axis, top ~19.3 m | C | 166 |
+| White stone of the fronts | the panel says "white marbles which covered the external sides"; quarry not stated anywhere | A / gap | panel (English) |
+| Hall marble | Torbat-e Heydariyeh (panel), also Yazd (sadmu/183); bathrooms probably Spanish marble | A | panel; sadmu/183 |
+| Garden pool | round, blue, ~7 m, at about (−14, 37) | B | satellite; white-palace-001 |
+| Great pool | OSM swimming pool ~40 × 26 m, centre (95, 28), across the road from the statue | B | OSM; arash-statue-024 |
+
+### White Palace rooms
+
+Heights and carpets are from the museum's panels (A). No room size is published; a carpet's area is the least the
+room can be. Room plans will be solved from the 360° panoramas (white-palace-018, 033, 036, 127, 147, 148, 151, 154-157) in step 2.
+
+| Floor | Room (fa / en) | Known sizes | What is in it |
+|---|---|---|---|
+| ground | سرسرای اول / first (entrance) hall | ceiling 6 m; carpet 51 m² | 4 round marble columns, coffered plaster ceiling with roundels, crystal chandelier, stair with green or black runner, bevelled marble wall slabs, carved piano, showcases |
+| ground | ورودی / vestibule | | blue-and-cream panels, glazed inner doors, marble consoles |
+| ground | تالار انتظار بزرگ / great waiting hall | carpet 98 m²; tapestry 4.90 × 4.43 m | coffered plaster ceiling, fabric walls, floral pelmets, star-pattern parquet, chimneypiece, piano |
+| ground | تالار پذیرایی کوچک / small reception hall | carpet 86 m²; for fewer than 20 guests | the long table, tusk-and-gong centrepiece, yellow fabric, relief cornice |
+| ground | دفتر کار / the Shah's office | carpet 74 m² | green damask, gilt plaster ceiling and rosette, three windows, ormolu desk |
+| ground | اتاق انتظار کوچک / small waiting hall | carpet 56 m² | grey-green walls, painted pedimented doors on both sides, door to the south terrace, tapestry |
+| ground | اتاق بازی / games room | snooker table | dark panelling, glazed bookcases |
+| stair | پلکان | | centre flight, landing with a window and bust, double return; marble steps, wood balusters |
+| first | سرسرای دوم / upper hall | ~12 m high with the lantern; carpet 64 m²; lantern paintings 7 × 2.80 m | 4 marble columns, canvases from the Shahnameh on the four sides, 3 clerestory arches a long side, bronze ring chandelier, blue doors, carved black furniture |
+| first | سفره‌خانه / state dining hall | 220 m² (sadmu/183); carpet 145 m² | round tables, chandeliers of 108 arms, landscapes painted on canvas, red marble chimneypiece, mirrored door |
+| first | تالار تشریفات / ceremonies hall | carpet 143 m² | the three arched windows, green damask, gilt pilasters and overdoors, 3 crystal chandeliers |
+| first | تالار موسیقی و دفتر / music room and office | | cream-gilt panels, teal curtains, grand piano |
+| first | تالار نشیمن خانواده / family sitting hall | carpet 48 m² | grey-blue silk, floral curtains, chimneypiece with an oval mirror |
+| first | استراحت نیمروزی / resting room | carpet 55 m² | yellow damask, day bed under drapery, ship model |
+| first | خوابگاه / queen's bedroom | carpet 65 m² | embroidered canopy bed, dressing table, teal commodes (the visitors' route shows it between the two floors) |
+| basement | موزهٔ هنر ملل / museum of nations' art | | white low rooms, arched openings, polished stone floor |
+
+### The boots and the archer
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Boots: place | on the asphalt before the south cheek wall: building frame (29.3, 11.0), site (24, 20) ± 2 m | C | from the man beside them (100 px at 1,241 px focal length) in white-palace-167, along its solved ray |
+| Boots: height | ~2.65 m (cut above the knee) | C | boots-statue-002: 1.51 × the visitor beside them; white-palace-167 |
+| Archer: place | (47.5, 11.6): OSM's statue node; on the palace's axis, in a flower bed across the road | B | OSM node 3785041587; arash-statue-006, 024 |
+
+### Views
+
+Of the 241 White Palace images, 28 show the entrance front, 16 the garden front, the rest are inside. The opening
+view is the oblique one with stair and boots (white-palace-167). Its camera, solved from eight corners of the building:
+solved again in pass 2 on the right axis: building frame (52, 18) = site (43, 34), bearing 329°, a lens with a strong
+vertical shift (the uprights stand straight), 5.5 px rms on 1,400 px. The scene stands at (54, 19), 1.6 m over the drive.
+
+## Green Palace
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Built | 1301-1307 (1922-28) on Alikhan hill | A | sadmu/182 |
+| Footprint | 570 m² (another source: 372 m²) | A | sadmu/182; encyclopaedia |
+| Floor area | 1,365 m² with basement and annex | A | sadmu/182 |
+| Entrance | faces NW (OSM entrance node (−177, −494)); the garden front SE | B | OSM; sadmu/182 |
+| Entrance front | portal + 3 windows each side, the inner pair with marble reliefs; 7 openings in the green dado | A (count) | photo green-palace-112 |
+| Garden front | great arched window in a projecting bay, a corner loggia each side with 3 cusped arches a face | A (count) | green-palace-020, 021, 162 |
+| Ground to eave | ~9 m; green dado ~2.1 m | C | height/width ratios of the two fronts (0.33 and 0.41) with the footprint; visitors in green-palace-015 |
+| Window reveals | walls ~1 m thick | C | green-palace-137, video still 24:08 |
+| Entrance stair | 9 risers inside the hall | C | green-palace-110, 156 |
+| Stone | from Khamseh (Zanjan): pink and light brown spots, green veins; dado of plain green marble | A | sadmu/182 |
+| Reliefs and columns | two high reliefs and the 4 stair-head columns in white Carrara marble | A | sadmu/182 |
+| Structure | brick walls on stone foundations, timber roof under sheet metal of ~10 t | A | sadmu/182 |
+| Mirror hall carpet | 70 m² | A | encyclopaedia |
+| Khatam room | ~20 m² of inlay | A | encyclopaedia |
+| Pool | round, OSM ~5.5 m across, at (−182, −501) | B | OSM |
+| Rooms, ground floor | entrance hall and stair, reception (waiting) room, khatam room, mirror hall, dining room, bedroom, bathroom, small dark-papered room | A | sadmu/182; photos |
+| Rooms, basement | reception hall with white columns, red dining hall, two bedrooms with baths | A | sadmu/182; video stills |
+| State | badly damaged by a blast on 17 March 2026: windows, mirror work, cornices, lath ceilings | A | kojaro.com/news/308653-saadabad-damage-war |
+
+## Other buildings
+
+| Building | Fact | Grade | Source |
+|---|---|---|---|
+| Ahmad Shahi palace | begun 1297 (1918), two storeys, two iwans; closed to visitors; photographed only from below | A | encyclopaedia |
+| Vali mansion | Qajar; brick iwan front with curved pediment above ~12 risers between rubble walls; veranda of ~10 posts on the other side | C (counts) | vali-mansion-006, 014, 019; roads-paths-013 |
+| Costume Museum | built 1314-18, ~2,600 m², 2 floors + basement; road front 5 bays, ~11 m to the wing eave, ~12 m to the centre eave; round corner belvedere; garden front with a five-arch two-storey loggia; garden stair of 8 risers | A / C | sadmu/186; pools-fountains-012; costume-006, 084 |
+| Attar iwan | the open-air stage south of the Costume Museum: a white portico with a curved gable, 4 columns in front (~3.7 m with pedestal) and others behind, ~900 seats | A / C | fa-wiki; attar-iwan photos (players for scale) |
+| Dishes Museum | 1315-18, rebuilt from 1350; 2 floors, white stone; portico on 2 posts, 9 risers, twin curved stair inside | A / C | sadmu/2861; royal-dishes-034, 043 |
+| Military Museum | 1314 or 1317, ~3,000 m², 2½ floors | A | sadmu/193; fa-wiki |
+| Fine Arts Museum | begun 1319; 3 floors, 3,600 m²; 4 windows + 3-window recess + 4 windows; storeys ~4.5 m, ~13 m to the eave | A / D | sadmu/185; fine-arts-002 |
+| Behzad Museum | late Qajar, 5 halls + basement; single storey, hipped roof, corner porch | A | sadmu/188; behzad-015 |
+| Farshchian Museum | Qajar, ~600 m², verandas on 3 sides, sheet roof | A | sadmu/190 |
+| Mir Emad Museum | 2 floors, 196 m² + upper floor (310 m² in all), on a 1.5 m platform; ~9.2 m to the eave, ~11.8 m to the porch ridge | A / C | sadmu/2309; mir-emad-003 |
+| Weapons Museum | the northernmost palace; basement of 4 halls | A | sadmu/904 |
+| Water Museum | main building 200 m², side building 70 m², ~2,400 m² open | A | sadmu/191 |
+| Omidvar Museum | Qajar carriage house, 4 rooms; porch of 4 columns ~4.5 m high on 9 risers | A / C | sadmu/194; omidvar-060 |
+| Albums and Documents | between the White Palace and the Fine Arts Museum; veranda of paired round posts | A / C | albums-documents photos; map board |
+| Leila palace | the newest (1354-57); called Abkar Museum in some sources, the children's centre on the official site; OSM puts «آبکار» beside Mir Emad | conflict | sadmu/197; fa-wiki; OSM |
+| Library | 10,000 books, opened 1381; former palace | A | fa-wiki |
+| North-gate villa | former palace, now the management: two verandas, polygonal bay, long stair, bridge | A | fa-wiki; other-buildings-046, 058 |
+| Modernist villa of 1932-33 | flat roofs, round-ended terrace, round windows; plan and three elevations published (plans-003); its place on the site is unknown | A / gap | https://ensani.ir/fa/article/download/418705 p.121 |
+| Main gate | brick arch ~4 m wide and ~6.5 m high in a block ~11 m wide and ~9 m to the eave | D | gates-003, 006 (visitors for scale) |
+
+## Grounds
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Roads | main road two lanes with a white double line, asphalt, clipped hedges, plane rows both sides | A (seen) | roads-paths-016, 039; trees-021 |
+| River | natural boulders between rubble-stone walls ~3 m high in the south, open earth banks in the north | C | stream-bridges-002; video stills p059tlo 8:30, f050q88 2:02 |
+| Lamps | ornate cast-iron posts by the palaces and main road; tall plain green or turquoise poles on the paths | A (seen) | lamps-furniture-005, 015 |
+| Trees named from close photos | oriental plane (*Platanus orientalis*, the mass), horse chestnut (*Aesculus*), maple (*Acer*), cedar (*Cedrus*), spruce (*Picea*), pine (*Pinus*), cypress, magnolia, firethorn (*Pyracantha*) | A (genus) | trees-003, 004, 021, 023, 030, 036, 039 |
+
+## Ground (what pass 1 built)
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Elevation data | Copernicus GLO-30 (a surface model, 30 m), sampled at 15 m near, 150 m far; single trees and roofs taken off by a 90 m opening | B | gen/ground-data.py |
+| Known error | 3-10 m too high under dense planes (D). Round the White Palace the ground is now solved from the stairs instead: forecourt 1,667.0 m, garden 1,667.8 m, ground floor 1,671.5 m on the data's datum (the datum itself is ± 3 m), eased into the data over 24 m; the canopy's hump south, east and north-east of it is capped (white-palace/levels.js) | C / D | white-palace-082, 166, 118, 131, 264 |
+| River bed | 4 m wide, 2 m deep: a guess | D | – |
