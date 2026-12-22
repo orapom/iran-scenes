@@ -40,7 +40,8 @@ for the part viewer:
 | old hall inside | `old-hall.js`, `qibla-wall.js`, `mihrab.js`, `minbar.js`, `chamber.js`, `muezzin-platform.js` | columns, painted domes, passages, qibla wall, Rawdah; the chamber's screen from outside only |
 | Saudi halls inside | `hall-bay.js`, `halls.js`, `inside.js` | ~2300 columns, ablaq arches, coffers, dome wells, chandeliers; near bays fine, far ones simple, only those in view |
 | court | `floor.js`, `lamps.js`, `lamp-glow.js`, `umbrellas.js`, `umbrella-shape.js`, `barriers.js` | reflecting marble in panels, lamps, umbrellas that fold at dusk, barriers |
-| city | `city.js`, `osm.js`, `../medina/city-plan.js` | OSM hotel footprints and a ring of blocks, none overlapping; courtyard pavilions |
+| city | `city.js`, `osm.js`, `../medina/city-plan.js` | courtyard pavilions, a ring of made-up blocks for the skyline |
+| hotels | `../medina/hotels.js` | five types from photos at the OSM footprints: arcades, bays, recesses, portals, set-back floors, roof plant |
 | visitors and pigeons | `life.js` | shared libraries; small, far, no faces |
 
 Walkable: the whole precinct, on through the gate into Al-Baqi, through every gate into both halls, the courts and the old hall; the roof is a floor of
@@ -63,7 +64,7 @@ the evening.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.
 - The upper rooms, stairs, minaret interiors, basement and service rooms are not built.
 - The eastern aisle of the old hall has a flat coffered ceiling where the real one has domes.
-- The far city is plain blocks with window patterns, not the real hotels.
+- Beyond about 500 m the city is plain blocks; nearer, the hotels follow types seen in photos, not each its own front.
 - The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time

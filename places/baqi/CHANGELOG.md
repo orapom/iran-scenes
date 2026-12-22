@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the hotels and the mountains
+- **Changed:** the hotels round the courts and Al-Baqi have real fronts in five types after `today-commons-2008`, at 65 OpenStreetMap footprints: arcades, wooden bays, a deep
+  glass grid, tall arches, portals, cornices, set-back top floors, tanks and plant on the roofs; no signs. The mountains round Medina come from elevation data in place of
+  drawn hills; the two humps stand over the town in the west as in the photos.
+- **Reviewed by:** the worker's own look at frames beside the photos. Codex findings of 19:01 on the skyline: done (finding 3).
+- **Left:** see `places/baqi/briefs/PROGRESS.md`, part E2; part E3 is not begun.
+
 ## 2026-12-22: opens sooner
 - **Changed:** the first picture's shaders, its shadows' and mirror's too, are asked for together before anything is drawn, so the graphics driver makes them
   side by side (they were waited for one by one); the plan's distance and inside questions are

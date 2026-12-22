@@ -177,3 +177,20 @@ visible (ours: medina/shaders.js; mind the shadow pass without fog, render targe
 opening: moonTextures ~100 ms, also by day, cloudTexture ~45 (profile of an unminified build). The moon could wait until after the first picture by day.
 Servers stopped, second build folder removed; nothing committed or published. New files: medina/shaders.js.
 PART E1 DONE
+
+# Step 4, part E2
+- 19:36 brief read
+- 19:45 hotels in five types at 65 footprints (medina/hotels.js, 14,300 triangles), mountains from elevation data (medina/ridge.js); day seen from the opening view and four others; next night, mosque, GPU
+- 19:55 my timeouts had left six headless browsers running (some since 15:36): stopped, after checking by working folder that they were this session's; the scripts now close theirs. Orphans of other sessions are still there (not touched)
+- 20:07 E2 finished
+- Hotels: 65 footprints, 14,300 triangles, one mesh, about 15-30 ms to build; 268 buildings in all, 0 overlaps, 0 in Al-Baqi. Seen by day and night from both opening views, on the ground
+  and from the air. Ridge: 480 x 42 points, 27 KB, 39,000 triangles; both humps where the photo has them.
+- GPU least ms, in turn with live, load 60-130: Al-Baqi day 5.09 (live 5.15), night 5.01 (4.94); mosque day 5.99 (6.62, a disturbed run), night 5.88 (5.98).
+- Opening, ms until the first picture, warm caches, load 60-70, least / median: Al-Baqi 1206/2469 (live 1519/1859, 7 rounds); mosque 1145/1305 (live 1155/1553, 3 rounds). The spread
+  is too wide to call either faster; the least values show no loss. The first-visit comparison ran out of time and was not repeated.
+- Phones: only the mosque's view was looked at; Al-Baqi's phone view was not. The walk with keys was not repeated (nothing it walks on was changed).
+- Not built: the lattice mast in the west (distance unknown), the hotels' own fronts one by one, the domed low market roofs of air02. The hotel roofs behind the mosque's parapet
+  are built at their height but hidden from z 82; to show them the opening view would have to stand about 40 m further back, as day02 does: the owner's choice.
+- For publishing: new files medina/hotels.js, ridge.js, ridge-data.js, dem/make.py; medina/hills.js is deleted.
+Servers stopped, second build folder and tiles removed; nothing committed or published.
+PART E2 DONE

@@ -7,7 +7,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { K, tag } from './surface.js';
 import { box } from './kit.js';
 import { OSM } from './osm.js';
-import { BLOCKS } from '../medina/city-plan.js';
+import { RING } from '../medina/city-plan.js';
+import { hotels } from '../medina/hotels.js';
 
 export const meta = {
   id: 'prophets-mosque/city', name: { fa: 'شهر پیرامون و ورودی‌های زیرزمینی', en: 'The city round it and the courtyard pavilions' },
@@ -16,11 +17,11 @@ export const meta = {
 };
 
 export function city(mat) {
-  const out = [], o = new Object3D(), blocks = BLOCKS;
+  const out = [], o = new Object3D(), blocks = RING;
   const unit = tag(new BoxGeometry(1, 1, 1), K.HOTEL);
   const im = new InstancedMesh(unit, mat, blocks.length);
   blocks.forEach((b, i) => { o.position.set(b[0], b[4] / 2, b[1]); o.scale.set(b[2], b[4], b[3]); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-  im.receiveShadow = true; im.userData.noReflect = true; out.push(im);
+  im.receiveShadow = true; im.userData.noReflect = true; out.push(im, hotels(mat));
   // the white pavilions: a marble box with a cornice and a dark doorway on each long side
   const G = [];
   for (const b of OSM.filter((q) => q[5] === 'kiosk')) {

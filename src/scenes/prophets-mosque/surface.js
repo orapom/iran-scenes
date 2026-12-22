@@ -56,6 +56,7 @@ export const K = {
   CITY: 36,     // the streets and yards of the city, seen from the air
   REDWASH: 37,  // the red lime-wash of the old hall's court front
   CARPET: 38,   // the courts' carpets, one to a plane (uv): red in the inner courts, brown-olive outside
+  HPAIR: 40, HONE: 41, HGLASS: 42, HTALL: 43, HSTRIP: 44, HWOOD: 45, HARC: 46, HGATE: 47, HSTONE: 48,   // the hotels' fronts (medina/hotels.js): paired or single windows, glass grid, tall arches, strips, wooden bays, arcade, portal, plain
 };
 
 export function surface(U, opts = {}) {
@@ -219,6 +220,24 @@ export function surface(U, opts = {}) {
             c = st * (1.0 - 0.18 * step(0.92, f.y) * k1) * (1.0 - 0.12 * pier); c = mix(c, c * 1.12, top); c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.5 + fwidth(y), abs(y - H + 3.4)));
             c = mix(c, vec3(0.085, 0.10, 0.115) * (0.7 + 0.7 * h21(floor(q) + id * 90.0)), win * 0.9); gRough = 0.8;
             gEmit = uLamp * (win * vec3(1.0, 0.80, 0.55) * (step(0.62, h21(floor(q) + id * 50.0)) * 0.42 + ar * 0.5) + c * vec3(1.0, 0.82, 0.62) * 0.16 * exp(-y / 22.0));
+          }
+          else if (k >= 40) {
+            // one uv cell is a window bay by a storey (tall arches and arcades: v runs 0..1 over their whole height)
+            float id = floor(vUv0.x / 64.0 + 0.0005), tn = mod(id, 6.0), u = vUv0.x - id * 64.0, v = vUv0.y; vec2 q = vec2(u, v), f = fract(q), aw = fwidth(q) + 1e-4;
+            vec3 st = tn < 0.5 ? vec3(0.50, 0.485, 0.455) : tn < 1.5 ? vec3(0.60, 0.44, 0.255) : tn < 2.5 ? vec3(0.65, 0.555, 0.42) : tn < 3.5 ? vec3(0.50, 0.37, 0.29) : tn < 4.5 ? vec3(0.34, 0.335, 0.33) : vec3(0.58, 0.485, 0.365);
+            st *= (0.88 + 0.16 * broad + 0.08 * grain); c = st; float near = clamp(1.5 - max(aw.x, aw.y) * 1.8, 0.0, 1.0), win = 0.0, mean = 0.0, rnd = h21(floor(q) + id * 7.0), arc = 0.0; vec3 gl = vec3(0.055, 0.07, 0.085) * (0.7 + 0.7 * rnd);
+            #define SPAN(a, b, x, w) (smoothstep((a) - (w), (a) + (w), x) * (1.0 - smoothstep((b) - (w), (b) + (w), x)))
+            float x = abs(f.x - 0.5);
+            if (k == 40) { win = (SPAN(0.17, 0.40, f.x, aw.x) + SPAN(0.60, 0.83, f.x, aw.x)) * SPAN(0.20, 0.82, f.y, aw.y); mean = 0.27; c *= 1.0 - 0.42 * SPAN(0.0, 0.05, fract(v * 0.5), aw.y * 0.5) * clamp(1.4 - aw.y * 4.0, 0.0, 1.0); }
+            else if (k == 41) { win = SPAN(0.27, 0.73, f.x, aw.x) * SPAN(0.20, 0.76, f.y, aw.y); mean = 0.25; float fr = SPAN(0.20, 0.80, f.x, aw.x) * SPAN(0.13, 0.83, f.y, aw.y); c *= 1.0 + 0.10 * fr * near; }
+            else if (k == 42) { win = SPAN(0.07, 0.93, f.x, aw.x) * SPAN(0.10, 0.95, f.y, aw.y); mean = 0.73; gl = vec3(0.075, 0.125, 0.175) * (0.55 + 0.9 * rnd); gRough = 0.3; }
+            else if (k == 43) { float t = 0.93 - 0.55 * x * x - 0.10 * x; win = (1.0 - smoothstep(0.33 - aw.x, 0.33 + aw.x, x)) * (1.0 - smoothstep(t - aw.y, t + aw.y, v)) * smoothstep(0.03, 0.05, v); win *= 1.0 - 0.55 * SPAN(0.0, 0.10, fract(v * 6.0), aw.y * 6.0) * near; mean = 0.55; near = clamp(1.5 - aw.x * 1.8, 0.0, 1.0); gl = vec3(0.06, 0.085, 0.11) * (0.7 + 0.6 * h21(vec2(floor(u), floor(v * 6.0)) + id)); c *= 1.0 + 0.08 * (1.0 - smoothstep(0.40, 0.42, x)); rnd = h21(vec2(floor(u), floor(v * 6.0)) + id * 3.0); }
+            else if (k == 44) { win = SPAN(0.26, 0.74, f.x, aw.x) * SPAN(0.08, 0.90, f.y, aw.y); mean = 0.40; }
+            else if (k == 45) { c = vec3(0.155, 0.085, 0.052) * (0.8 + 0.4 * grain); win = SPAN(0.16, 0.84, f.x, aw.x) * SPAN(0.30, 0.84, f.y, aw.y) * 0.8; mean = 0.3; }
+            else if (k == 46 || k == 47) { float hw = k == 46 ? 0.36 : 0.30, sp = k == 46 ? 0.58 : 0.62, rise = k == 46 ? 0.27 : 0.20, e = x / hw, t = sp + rise * sqrt(max(1.0 - e * e, 0.0)); win = (1.0 - smoothstep(hw - aw.x, hw + aw.x, x)) * (1.0 - smoothstep(t - aw.y, t + aw.y, v)); mean = 0.5; near = clamp(1.5 - aw.x * 1.8, 0.0, 1.0); arc = 1.0; gl = vec3(0.045, 0.042, 0.04);
+              if (k == 47) { float ring = step(length(vec2(x / 0.44, max(v - sp, 0.0) / 0.32)), 1.0) * (1.0 - win); c *= 1.0 - 0.40 * ring * step(0.5, fract(v > sp ? atan(v - sp, x) * 5.0 : v * 9.0)) * near; } }
+            win = mix(mean, win, near); c = mix(c, gl, win * 0.94); if (k != 42) gRough = 0.8;
+            gEmit = uLamp * (win * mix(vec3(1.0, 0.68, 0.38), vec3(1.0, 0.86, 0.66), fract(rnd * 17.0)) * (arc > 0.5 ? 0.24 : mix(0.13, step(0.72, rnd) * (0.20 + 0.65 * fract(rnd * 31.0)), near) * 0.30) + c * vec3(1.0, 0.83, 0.64) * 0.17 * exp(-vW.y / 24.0));
           }
           else if (k == 21) {
             // a pierced slab: an eight-pointed star of holes in each square

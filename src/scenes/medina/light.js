@@ -50,7 +50,7 @@ export function light(ctx, eye, look) {
   const C = { day: new Color('#fff4e6'), moon: new Color('#9fb2d8'), sky: new Color('#c6d4e6'), gnd: new Color('#d8d0c2'), skyN: new Color('#1c2640'), gndN: new Color('#3a3024') };
   let envN = -1; const v = new Vector3();
   return {
-    sun, update(camera) { camera.getWorldDirection(v); follow(camera.position, v); },
+    sun, dir, update(camera) { camera.getWorldDirection(v); follow(camera.position, v); },
     applyColors(night, sky) {
       if (sky && sky.realSunDir && sky.sunAlt > -2) dir.copy(sky.realSunDir); else if (sky && sky.moonDir && sky.moonAlt > 0) dir.copy(sky.moonDir);
       dir.y = Math.max(dir.y, 0.08); dir.normalize(); if (last.angleTo(dir) > 0.006) { last.copy(dir); aim(); }

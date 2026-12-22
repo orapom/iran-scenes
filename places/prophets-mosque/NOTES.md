@@ -70,6 +70,13 @@ bays are raised is read from oblique pictures and is approximate.
 | Umbrellas {#umbrellas} | 250, 25.5 × 25.5 m each, 14.4 m tall open, 21.7 m closed, over ~143,000 m²; open by day, folded at dusk and night | Wikipedia: Prophet's Mosque; umbd01-05, night01, night06 |
 | Barriers {#barriers} | white expanding lattice ~1.25 m high on castors before green moulded plastic barriers ~2 m long | day02, day09, night01, night06 |
 
+## The hotels to the north {#north-hotels}
+| Fact | Value | Source |
+|---|---|---|
+| Camera of `day02` | x about 30, z about 120 (not 82, where our view stands) | solved from the two domes and five minarets, 12 px rms of 2940 |
+| Flat roofs seen over the parapet | 53, 54, 57 and 52 m at z -440, x -186..-133, -110..-63, 73..81, 101..129 | the same; they fall on OpenStreetMap blocks at x -159, -72, 76 and 104 |
+| Seen from our opening view | **no**: from z 82 the parapet stands 6.9 degrees up, the roofs 5.7 | computed; at z 122 they show, as in the photo |
+
 ## Colours {#colours}
 Linear albedos chosen so the frame matches the photos in the same light: portico cream (sRGB ~#e6d8bf in sun),
 upper wall tan (#c9a782), Green Dome deep green (#3f6f3c), White Dome silver-grey (#dfe3e6), floor white marble,

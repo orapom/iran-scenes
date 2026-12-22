@@ -4,7 +4,7 @@
 import { MathUtils } from 'three';
 import { VIEWS } from './views.js';
 import { light } from './light.js';
-import { build as hills } from './hills.js';
+import { build as ridge } from './ridge.js';
 import { MARBLE, COURT_BOUNDS, BAQI_BOUNDS, COURT_UMBRELLAS } from './court-plan.js';
 import { mosque } from './mosque.js';
 import { baqi } from './baqi.js';
@@ -14,7 +14,7 @@ import { firstShaders } from './shaders.js';
 export function world(ctx, which) {
   const t0 = performance.now(), V = VIEWS[which](), { scene, renderer, STILL } = ctx, debug = /[?&]debug=1/.test(location.search);
   ctx.camera.far = 3000; const before = new Set(scene.children);
-  const late = slices([]), Q = mosque(ctx, V, MARBLE, COURT_UMBRELLAS, late), B = baqi(ctx, V, late), H = hills(), S = light(ctx, V.camera.pos, V.camera.look);
+  const late = slices([]), Q = mosque(ctx, V, MARBLE, COURT_UMBRELLAS, late), B = baqi(ctx, V, late), H = ridge(), S = light(ctx, V.camera.pos, V.camera.look);
   scene.add(H);
   const { U } = Q;
   let open = 1, openTo = 1, first = true, frames = 0, asked = 0;
@@ -41,7 +41,7 @@ export function world(ctx, which) {
       U.uNight.value = night; U.uLamp.value = lamp;
       openTo = (alt ?? (night > 0.5 ? -20 : 40)) > 8 ? 1 : 0;   // open once the sun is ~8 deg up, folded in the evening and at night
       if (STILL || first) { open = openTo; first = false; }
-      S.applyColors(night, sky); Q.applyColors(col, night); B.applyColors(col, night, lamp); H.userData.applyColors(col, night);
+      S.applyColors(night, sky); Q.applyColors(col, night); B.applyColors(col, night, lamp); H.userData.applyColors(col, night, S.dir);
     },
     explore: {
       bounds: COURT_BOUNDS, ground: made(() => [Q.floor, B.pave]), solids: Q.solids, posts: Q.posts, cell: 0.2,

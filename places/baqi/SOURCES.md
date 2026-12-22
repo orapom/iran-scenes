@@ -58,6 +58,7 @@ logged by script at the moment of saving; the descriptions were written the same
 | OpenStreetMap (ODbL), one Overpass request | https://www.openstreetmap.org/way/65541621 | outline of the cemetery, gate node, surroundings |
 | World satellite basemap, zoom 19 | https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer | paths, the octagonal trace, enclosures, arcade spacing (looked at only) |
 | Elevation: Terrarium tiles, zoom 14 (SRTM and other sources) | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/ | ground heights; too noisy here to use raw |
+| Elevation: the same tiles, zoom 11 (SRTM 1 arc-second, public domain, here) | https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/ | the mountains from 1.5 to 34 km (`src/scenes/medina/dem/make.py`) |
 | Persian WikiShia: the cemetery | https://fa.wikishia.net/view/قبرستان_بقیع | pilgrim accounts of 1875, 1880 and 1885 in summary: wall 3 zar', four gates, eight-sided tomb, contents |
 | Persian WikiShia: the tombs | https://fa.wikishia.net/view/بقعه‌های_بقیع | relative positions and distances of the tombs, repairs |
 | Arabic WikiShia: tombs of the Imams | https://ar.wikishia.net/view/أضرحة_أئمة_البقيع | the eight-sided tomb, Isma'il's tomb about 15 m away |

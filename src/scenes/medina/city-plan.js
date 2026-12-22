@@ -29,16 +29,23 @@ function add(L, b, cut = true) {
   if (L.some((o) => { const [u, v] = over(b, o); return u > 0.01 && v > 0.01; })) return;
   return b;
 }
+// roofs over the mosque's parapet in day02, whose camera was solved from the domes and minarets (NOTES.md of the mosque, "The hotels to
+// the north"): 52-57 m; the other untagged hotels stay at 45 m
+const FROM_PHOTO = [[-158.9, -458.4, 53], [-72.4, -462.9, 54], [76.4, -442.1, 57], [104, -484, 52]];
+let count = 0;
 export const BLOCKS = (() => {
   const L = [], put = (list, cut) => { for (const o of list) { const b = add(L, o, cut); if (b && b[2] > o[2] * 0.6 && b[3] > o[3] * 0.6 && !inBaqi(b)) L.push(b.slice(0, 5)); } };
   // OSM also tags the domes and the pulpit as buildings: nothing inside the mosque's own outline is a city block. Small ones
   // first, so that a wide podium gives way to the hotels that stand on it.
-  const city = OSM.filter((b) => b[5] === 'city' && !(b[0] > -205 && b[0] < 220 && b[1] > -310 && b[1] < -10));
-  put([...city].sort((a, b) => b[4] - a[4] || a[2] * a[3] - b[2] * b[3]), true); put(ESTIMATES, false);
+  const city = OSM.filter((b) => b[5] === 'city' && !(b[0] > -205 && b[0] < 220 && b[1] > -310 && b[1] < -10)).map((b) => { const p = FROM_PHOTO.find(([x, z]) => x === b[0] && z === b[1]); return p ? [...b.slice(0, 4), p[2]] : b; });
+  put([...city].sort((a, b) => b[4] - a[4] || a[2] * a[3] - b[2] * b[3]), true); put(ESTIMATES, false); count = L.length;
   const r = rng(431), ring = [];   // blocks beyond 480 m (none nearer than the OSM ones)
-  for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 520 + r() * 420; ring.push([Math.sin(a) * d, -Math.cos(a) * d, 30 + r() * 40, 25 + r() * 35, 20 + r() * 40 * (d < 700 ? 1.2 : 0.8)]); }
+  for (let i = 0; i < 260; i++) { const a = r() * Math.PI * 2, d = 520 + r() * 420; const x = Math.sin(a) * d, z = -Math.cos(a) * d, w = 30 + r() * 40, b = 25 + r() * 35; let h = 20 + r() * 40 * (d < 700 ? 1.2 : 0.8);
+    // west of Al-Baqi the photographed town stays under 2.4 degrees from Uthman's grave, and the ridge shows over it
+    const e = Math.hypot(x - 590, z + 46), az = Math.atan2(x - 590, -(z + 46)) * 180 / Math.PI + 360; if (az > 240 && az < 292) h = Math.min(h, 5.6 + e * 0.036); ring.push([x, z, w, b, h]); }
   put(ring, true); return L;
 })();
+export const NEAR = BLOCKS.slice(0, count), RING = BLOCKS.slice(count);   // built in full (hotels.js); plain blocks for the skyline
 
 import { InstancedMesh, BoxGeometry, MeshStandardMaterial, Matrix4 } from 'three';
 export function build() { const im = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ color: 0xcabfae }), BLOCKS.length), m = new Matrix4(); BLOCKS.forEach(([x, z, w, d, h], i) => im.setMatrixAt(i, m.makeScale(w, h, d).setPosition(x, h / 2, z))); return im; }

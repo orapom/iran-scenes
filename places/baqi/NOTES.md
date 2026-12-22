@@ -35,6 +35,22 @@ Each fact with its source. The full plan, coordinates, grades and the split docu
 | Arcade today | bay 4.3 m; height about 5 m; 3 grilles then 1 arch | satellite; today-wikishia-cemetery; today-commons-2019 |
 | Camera of a current photo | (590, -41), looking 7.5 deg north of west (compass 277.5), 50.4 deg wide, five points within 4 px | today-wikishia-cemetery with the mosque's plan |
 
+## The ridge
+| Fact | Value | Source |
+|---|---|---|
+| The two humps over the town in the west, bearings from Uthman's grave | 259.6 and 263.7 degrees; tops about 3.2 degrees over the horizon | measured from `today-wikishia-cemetery` with its solved camera (PLAN.md 4) |
+| The same in the elevation data | 258-260 and 262 degrees; 2.8 and 3.0 degrees; about 6 km off | SRTM, `src/scenes/medina/dem/make.py` |
+| Roofs of the western town in that photo | about 2.5 degrees up | the same photo; the made-up blocks there are kept under 2.4, so that the ridge shows as it does |
+| Lattice mast left of the humps | bearing about 255.5 degrees, distance unknown | `today-wikishia-cemetery`, `today-commons-2021`; **not built** |
+
+## The hotels
+Fronts from `today-commons-2008` (the row south of Al-Baqi, seen from the north), with `today-commons-2021`, `day02`, `air01`, `air02` of the mosque.
+East to west in the photo of 2008: a grey tower with vertical window strips, its top floors standing out; a rose block; two fronts with a deep glass
+grid in a stone frame, arched windows above; one with very tall arched windows and a brown wooden cornice; a plain block; a pale stone block with
+dark courses, windows in pairs, three groups of tall arches with a wooden bay, and a tall striped portal. All stand on arcades.
+Which OpenStreetMap footprint is which is **read by eye** (grade D); so are floor counts. Elsewhere the types are spread by chance.
+Untagged hotels stand at 45 m (estimate). The signs in the photos are left out on purpose.
+
 ## Captions that are wrong or disputed
 - `old-madain-345` and `today-wikishia-shelters` are mirrored (compare `old-wikishia-before1` and the numbered panorama).
 - The print of the Imams' tomb is dated 1890-91 on one site and early 20th century by its collection.

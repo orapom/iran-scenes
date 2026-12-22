@@ -66,12 +66,14 @@ and sources. Plan and load order: `src/scenes/medina/PLAN.md`.
 | `court-plan.js` | the marble's edge, the walking bounds, the umbrellas, the yard south-west of Al-Baqi |
 | `shaders.js` | the first picture's shaders, asked for together |
 | `slices.js` | what the opening view does not show, made in small pieces after the first frame |
-| `hills.js`, `sitemap.js` | the western hills; the joined map |
+| `hotels.js` | the hotels in five types from photos, at 65 footprints |
+| `ridge.js`, `ridge-data.js`, `dem/make.py` | the mountains round Medina from elevation data |
+| `sitemap.js` | the joined map |
 
 One walks from the court through the west gate to the Imams' graves and back; flying crosses along the whole west wall.
 
 ## Known gaps
-- Today: the hotels are plain blocks, the ground levels and the gate's width (8.6 m) are estimates, Malik and Nafi's grave is not
+- Today: which hotel front stands on which footprint is read by eye, the blocks beyond about 500 m are made up, the ground levels and the gate's width (8.6 m) are estimates, Malik and Nafi's grave is not
   built, the yard south-west of the wall is bare paving. The arcade shows no stone joints. Elsewhere than on
   the way to the Imams' graves, visitors come close when you walk.
 - No measured plan or published dimension of the old tombs was found; the size of Uthman's tomb is open (11 to 18 m).
