@@ -4,6 +4,8 @@ import { assembly } from './arg-karim-khan/assembly.js';
 import { surfaces } from './arg-karim-khan/surfaces.js';
 import { garden } from './arg-karim-khan/garden.js';
 import { cutout } from './arg-karim-khan/footing-layout.js';
+import { build as eaves, courtRuns } from './arg-karim-khan/parts/eaves.js';
+import { partHooks } from '../lib/part.js';
 
 const views={
   // Eye height 1.7 m, looking ~28° off the tower's lean (toward -x) so its
@@ -28,6 +30,7 @@ export default {
     const root=new Group(); root.name='Arg-e Karim Khan'; scene.add(root);
     const night={value:0}, M=surfaces(night);
     const solids=assembly(root,M);
+    root.add(eaves(ctx,courtRuns()));
     // Keep the plaza clear above the sunken bath and the exposed tower footing.
     const square=new Shape().moveTo(-100,-116).lineTo(-100,116).lineTo(100,116).lineTo(100,-116).closePath();
     square.holes.push(new Path().moveTo(-36.4,-59.4).lineTo(-7.6,-59.4).lineTo(-7.6,-46.8).lineTo(-36.4,-46.8).closePath());
@@ -61,6 +64,7 @@ export default {
     key.shadow.mapSize.set(4096,4096);
     Object.assign(key.shadow.camera,{left:-92,right:92,bottom:-83,top:83,near:5,far:294});
     key.shadow.camera.updateProjectionMatrix(); key.shadow.bias=-.00012; key.shadow.normalBias=.046;
+    const hooks=partHooks(root);
     return {
       camera:{pos:new Vector3(...pos),look:new Vector3(...look),fov},
       sky:{ndc:[-.84,.74]},
@@ -74,7 +78,7 @@ export default {
         if(M.water.normalMap) M.water.normalMap.offset.set(t*.011,t*.007);
       },
       applyColors(col,n){
-        night.value=n;
+        night.value=n; hooks.applyColors(col,n);
         key.color.set(0xfff6e9).lerp(cold,n);
         key.intensity=3.49-3.2*n; back.intensity=.24-.14*n;
         hemi.intensity=1.5-1.16*n;

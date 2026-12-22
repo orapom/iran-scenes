@@ -83,7 +83,7 @@ export function interiors(kit) {
     b('floor',0,-1.43,0,10,.44,.19);
     b('roof',0,D/2-.18,10.07,15.44,D+.36,.25);
     b('wood',0,-.065,8.31,12.8,.75,.48);
-    b('trim',0,-.15,9.64,15.23,.5,.22);
+    // The wooden eaves over the talar and the wings are a runtime part (parts/eaves.js).
     b('sand',0,D/2,8.49,15.2,D,1.58);
     frieze(F,0,-.18,9.23,15.2,.91);
     b('cedar',0,2.58,8.38,13.16,5.28,.12);
@@ -110,7 +110,6 @@ export function interiors(kit) {
       b('roof',c,D/2,8.65,L-m,D,.2);
       b('sand',c,.18,8.8,L-m,.35,.46);
       frieze(F,c,-.09,7.94,L-m,.74);
-      b('trim',c,-.18,8.35,L-m,.53,.24);
       b('lime',c,back-.16,.57,L-m,.32,8.08);
       b('lime',s*(L-.18),back/2,.57,.36,back,8.08);
       b('stone',c,rear,.57,L-m,.07,1.02);
@@ -211,7 +210,6 @@ export function interiors(kit) {
       p('bay',x,0,0,0,30.1/28.8); p('spandrel',x,0,0,0,30.1/28.8);
       b('brick',x,.89,0,5.02,.4,8.58);
     }
-    b('trim',s*21.35,-.18,8.35,30.1,.53,.24);
     b('sand',s*21.35,.18,8.8,30.1,.35,.46);
     b('brick',s*4.1,.33,0,4.43,.65,8.64);
     b('brick',s*4.1,12.22,0,4.43,.76,8.64);
@@ -230,7 +228,6 @@ export function interiors(kit) {
   b('limestone',0,-.22,3.12,3.78,.39,.26);
   b('wood',0,-.25,3.03,3.26,.21,.11);
   b('sand',0,.13,8.65,12.6,.32,.65);
-  b('trim',0,-.18,8.35,12.6,.53,.24);
   frieze(east,0,-.3,7.94,72.8,.74);
   b('brick',0,12.25,3.14,3.8,.7,5.5);
   // A tree rises through a small open court in the northeast range.

@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 02
+- Changed: carved wooden eaves on all four courtyard ranges
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-02.md
+
 ## 2026-12-22: build step 01
 - Changed: courtyard walls in buff brick with zigzag spandrels, white lime plaster and cream stone
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
