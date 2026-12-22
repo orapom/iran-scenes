@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the west side: terrace, long range, entrance court, west gate
+- **Added:** the terrace over its arcade of white niches with the stair that turns on a landing (you can walk up and along
+  it), the two brick blocks on it, the long two-storey range (outside only), the gateway with its cone-topped piers, the
+  entrance court with its flagged walk, wallflower beds, arborvitae and urns, the west gate with its plaster net vault,
+  the rooms beside it. Files: `west-range.js`, `entrance-court.js`, `portal.js` (also the north gate now).
+- **Opening view:** the two side arches under the lattices are open passages, not glazed doors; the wings' lower niches
+  are nearly flat-headed, one with a plain door and one bare; a pale line traces the basin in the paving.
+- **Reviewed by:** Codex (5.5 realism, 7 accuracy), but its frames were an older build served by another session on the
+  same port, so only the points the photos confirm were used; own check against the photos.
+- **Left:** the museum rooms; the back of the range; the rooms by the gate have no photo (plan only); from the review:
+  sculpted plaster and more depth in the upper gallery, quieter cobbles, cooler light in the gallery at night.
+
 ## 2026-12-22: the site map; the garden beyond the court
 - **Changed:** the site map (`sitemap.js`, `layout.js`): the walled garden with its plots, the mansion on two floors, the
   buildings beside and behind it, the rear court with its horseshoe pool, the stables and the entrance court, from the
@@ -14,8 +26,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Opening view:** brick from pink to honey-buff with softer relief, smooth lime-washed vaults, fuller and brighter
   beds, finer needles on the pines over the roof, whole hedges; on the phone the avenue frames the front.
 - **Reviewed by:** Codex: unavailable (usage limit); own check against the photos.
-- **Left:** every hatched area of the site map (the rear court with its horseshoe pool, the entrance court and the west and
-  east ranges, the basin room, the wings' rooms, the stables); the gate and the corner tower have no photo (plan and
+- **Left:** every hatched area of the site map (the rear court with its horseshoe pool, the east range, the basin room, the wings' rooms, the stables); the gate and the corner tower have no photo (plan and
   text only); the plots' crops follow the plan but the trees' spacing is a guess; pine bark is too blocky up close; a
   clean frame-time measurement (the machine was busy).
 

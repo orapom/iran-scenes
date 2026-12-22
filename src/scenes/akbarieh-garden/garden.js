@@ -7,6 +7,8 @@ import { garden as ground, soilY } from './garden-ground.js';
 import { Masonry } from './geometry.js';
 import { hedges } from './hedge.js';
 import { gate } from './north-gate.js';
+import { westRange } from './west-range.js';
+import { entranceCourt } from './entrance-court.js';
 import { NEAR_TREES } from './planting.js';
 import { grove } from './trees.js';
 
@@ -78,11 +80,16 @@ export function gardenBeyond(ctx, m, clock) {
       list.push([px, soilY(px, pz), pz, s]); posts.push([px, pz, bush ? 0.6 : 0.28]);
     }
   }
+  // the west side: the range with its terrace, and the entrance court
+  const glass = m.solid('Avenue lamp glass', 0xd8d8d0, { emissive: 0xffe6bb, emissiveIntensity: 0 });
+  const range = westRange(m), entrance = entranceCourt(m, { rng, clock, lampGlass: glass });
+  group.add(range.group, entrance.group); posts.push(...entrance.posts);
+  for (const [k, l] of Object.entries(entrance.trees)) (places[k] ||= []).push(...l);
   const trees = grove(places, { m, rng, clock });
   group.add(hedge, trees);
 
   // globe lamps on low posts inside the hedges (itto-14, tripyar-09)
-  const lamps = [], glass = m.solid('Avenue lamp glass', 0xd8d8d0, { emissive: 0xffe6bb, emissiveIntensity: 0 }), b = new Masonry(group);
+  const lamps = [...entrance.lamps], b = new Masonry(group);
   for (let z = 30, i = 0; z < GATE.z0 - 4; z += 13, i++) {
     if (Math.abs(z - MID.z) < 8) continue;
     const s = i % 2 ? 1 : -1, x = s * (X + 0.62), y = level(z);
@@ -93,7 +100,7 @@ export function gardenBeyond(ctx, m, clock) {
   b.finish(false);
 
   return {
-    group, posts, lamps, walk: land.walk, solids: [land.walls, portal.walls].map((g) => { group.add(g); return g; }),
+    group, posts, lamps, walks: [land.walk, entrance.walk, range.walk].map((g) => { group.add(g); return g; }), solids: [land.walls, portal.walls, range.walls, entrance.walls].map((g) => { group.add(g); return g; }),
     update(t, eye) {
       trees.userData.lod(eye);
       pond.material.uniforms.uTime.value = t;

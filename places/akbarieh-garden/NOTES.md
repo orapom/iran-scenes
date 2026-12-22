@@ -79,3 +79,15 @@ metre, the court's basin centre at pixel (1147, 812). Plots and their crops: `st
 | North gate | on the axis, white plaster, twice the height of the walls | nomination p. 295 (no photo found) |
 | Avenue hedges | clipped, about chest high (scene 1.3 m) beside a 4.1 m walk | C, `itto-14.jpg`, `tripyar-09.jpg` |
 | Pines | two close rows a side, bare boles to about half their height | C, `tripyar-09.jpg`, `itto-14.jpg`, `img-02.jpg` |
+
+## The west side
+| Fact | Value | Grade, source |
+|---|---|---|
+| Arcade and terrace | low vaulted niches in white plaster between brick piers, three wider ones west of the stair; terrace about 3.0 m up (scene) | C, `itto-09.jpg`, `lastsecond-16.jpg`; count of the far run D |
+| Stair | four or five steps along the wall to a landing, then a flight straight in between brick cheeks | `itto-09.jpg`, `lastsecond-16.jpg` |
+| Blocks on the terrace | set back about 3.2 m; tops about 7 m and 8 m above the court | C, `itto-09.jpg`; plan |
+| Long range | two storeys, doors below, arched windows with white reveals above, a pilaster and pipe every second bay; x 42 to 86.5 | `lastsecond-06.jpg`; plan |
+| Gateway | about 4.4 m between two square brick piers with stepped heads and cones; low risers down to the entrance court | `lastsecond-06.jpg`, `itto-09.jpg`; plan |
+| West gate | plaster half vault in net work over a round-headed way, white steel lattice leaves, brick piers | `lastsecond-11.jpg` (its placing: plan) |
+| Offset | the west side stands 1.7 m south of the plan, because the scene's mansion front is wider than the plan's | scene |
+

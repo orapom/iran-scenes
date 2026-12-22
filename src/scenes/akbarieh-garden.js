@@ -10,7 +10,7 @@ import { build as buildStairs } from './akbarieh-garden/stairs.js';
 import { build as buildMirrorHall } from './akbarieh-garden/mirror-hall.js';
 import { build as buildDomeRoom } from './akbarieh-garden/dome-room.js';
 import { gardenBeyond } from './akbarieh-garden/garden.js';
-import { level, WALL } from './akbarieh-garden/layout.js';
+import { level, WALL, WEST } from './akbarieh-garden/layout.js';
 import { planting } from './akbarieh-garden/planting.js';
 import { basin } from './akbarieh-garden/water.js';
 import { basinOutline } from './akbarieh-garden/court.js';
@@ -113,7 +113,7 @@ function build(ctx) {
       sun.target.position.set(x, y, z); sun.position.set(x - 26, y + 45.6, z + 20);
       if (sun.castShadow) renderer.shadowMap.needsUpdate = true;
     }
-    const near = p.z > 20 ? beyond.lamps.slice().sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p)) : home;
+    const near = p.z > 20 || p.x > 28 ? beyond.lamps.slice().sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p)) : home;
     lamps.slice(2).forEach(({ lamp }, i) => lamp.position.copy(near[i]));
   };
 
@@ -151,8 +151,8 @@ function build(ctx) {
   return {
     camera: view,
     explore: {
-      bounds: [[-30, -31], [30, -31], [30, -2.6], [WALL.west - 0.3, -2.6], [WALL.west - 0.3, WALL.north], [WALL.east + 0.3, WALL.north], [WALL.east + 0.3, -2.6], [-30, -2.6]],
-      ground: [courtyard.group, floors.walk, beyond.walk],
+      bounds: [[-30, -31], [91, -31], [91, WEST.court.north], [WEST.gate.x, WEST.court.north], [WEST.gate.x, -2.6], [WALL.west - 0.3, -2.6], [WALL.west - 0.3, WALL.north], [WALL.east + 0.3, WALL.north], [WALL.east + 0.3, -2.6], [-30, -2.6]],
+      ground: [courtyard.group, floors.walk, ...beyond.walks],
       solids: () => [floors.walls, ...beyond.solids],
       posts: [...plants.trunks, ...beyond.posts, ...basinPosts, ...bedPosts],
       eye: 1.6, step: 0.3, head: 2.0, cell: 0.125,

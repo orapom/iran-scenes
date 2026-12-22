@@ -160,7 +160,10 @@ export function court(m, rng) {
   stoneRing(b, m.stone, plinth, outer, 0.036, BASIN_Z, 0, 0xe6dbcb);
   stoneRing(b, m.stone, outer, inner, WATER_LEVEL + 0.065, BASIN_Z, 0.026, 0xffe8c8);
   const collar = basinOutline(0.063).getPoints(10).map(p => [p.x, -p.y]);
-  stoneRing(b, m.path, outer, collar, WATER_LEVEL + 0.073, BASIN_Z, WATER_LEVEL + 0.013, 0xfff5dd);
+  stoneRing(b, m.path, outer, collar, WATER_LEVEL + 0.073, BASIN_Z, WATER_LEVEL + 0.013, 0xffffff);
+  // the pale line that traces the basin in the paving (gardesh-03)
+  const ringOut = basinOutline(-0.44).getPoints(10).map(p => [p.x, -p.y]), ringIn = basinOutline(-0.35).getPoints(10).map(p => [p.x, -p.y]);
+  stoneRing(b, m.plaster, ringOut, ringIn, 0.014, BASIN_Z, 0, 0xffffff);
   const liner = basinOutline(0.164).getPoints(10).map(p => [p.x, -p.y]);
   stoneRing(b, m.liner, inner, liner, WATER_LEVEL + 0.035, BASIN_Z, 0.113, 0xededee);
   // A dark, limy tide mark just above the water on the inner face of the rim.

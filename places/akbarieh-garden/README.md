@@ -50,6 +50,9 @@ up to 11.5 m along its view direction so trunks and hedges frame the front, afte
 | its ground and walls | `akbarieh-garden/garden-ground.js` | Sloping soil, paving, steps, square, channels, mud-brick walls, corner tower, colliders. |
 | trees | `akbarieh-garden/trees.js` | Pines and five kinds of fruit tree, a near and a far mesh each, instanced. |
 | hedges, north gate | `akbarieh-garden/hedge.js`, `north-gate.js` | Clipped hedges; the white portal with lattice leaves. |
+| west range | `akbarieh-garden/west-range.js` | Terrace on an arcade, turning stair, two set-back blocks, the long museum range (outside). |
+| entrance court | `akbarieh-garden/entrance-court.js` | Gateway piers, flagged walk, wallflower beds, mud walls, rooms, west gate. |
+| gate portal | `akbarieh-garden/portal.js` | Brick piers, plaster net half vault, white lattice leaves; both gates. |
 | basin water | `src/scenes/akbarieh-garden/water.js` | A three.js `Reflector` (640 × 400) with a custom shader: ripples and a ring from the nozzle, Fresnel, refraction of a canvas depth map with the circle in the basin floor, caustics; reflection 0.30 by day, 0.86 at night; the mirror re-renders only on camera, theme or aspect change, or every 2.4 s. |
 
 No image files: every texture is procedural. No terrain heightmap (sloping planes, strip ridge), no sculpted meshes; the garden's trees have two levels of detail.
@@ -63,7 +66,7 @@ cobbles (a shader term, not real lights), the basin turned into a dark mirror, a
 shadow.
 
 ## Eras
-`today` only. The pass-1 brief: "One era only: it stands complete." Explore mode: the garden from the north gate, the court, the stairs and the upper floor.
+`today` only. The pass-1 brief: "One era only: it stands complete." Explore mode: the garden from the north gate, the entrance court from the west gate, the terrace, the court, the stairs and the upper floor.
 
 ## Known gaps
 From the end of pass 3 (build log `briefs/2026-12-15-progress-before-refine.md`):

@@ -29,7 +29,7 @@ const paint = (g, color, k = 1) => {
   g.setAttribute('color', new Float32BufferAttribute(a, 3)); return g;
 };
 // leaf cards: crossed quads at p, lit as part of the round crown they stand on, darker inside it
-function cards(list, planes) {
+export function cards(list, planes) {
   const pos = [], nor = [], uv = [], col = [], idx = [], c = new Color(), n = new Vector3(), q = new Vector3(), a = new Vector3(), b = new Vector3();
   for (const [p, size, spin, tone, out, shade, flat = 0.8] of list) {
     c.set(tone).multiplyScalar(shade);
@@ -81,6 +81,20 @@ function pineForm(r, seed, narrow = 1) {
   return { wood: mergeGeometries(wood), near: cards(near, 3), far: cards(far, 2) };
 }
 
+// a dense evergreen column, foliage to the ground (the arborvitae of the entrance court, lastsecond-06)
+function columnForm(r) {
+  const wood = [], near = [], far = [], h = 8.2, turn = r() * 6;
+  limb(wood, [new Vector3(0, -0.2, 0), new Vector3(0.05, h * 0.5, 0), new Vector3(0, h * 0.93, 0)], 0.16, 0.03, 6, 0x9b8674);
+  for (let i = 0; i < 300; i++) {
+    const t = (i + r()) / 300, a = i * 2.4 + turn, R = 1.55 * Math.sin(Math.min(1, 0.16 + t * 0.62) * Math.PI) ** 0.7 * (1 - t * 0.35) * (0.86 + 0.16 * Math.sin(a * 3 + t * 20)), k = 0.72 + r() * 0.3;
+    const p = new Vector3(Math.cos(a) * R * k, 0.25 + t * (h - 0.4), Math.sin(a) * R * k), out = new Vector3(Math.cos(a), 0.45, Math.sin(a)).normalize();
+    const tone = [0x6f8248, 0x7d8f4e, 0x5f7440, 0x8a8f4c][Math.floor(r() * 4)], shade = 0.5 + 0.5 * k;
+    near.push([p, 0.85 + r() * 0.35, a, tone, out, shade * 1.7, 1.2]);
+    if (i % 3 === 0) far.push([p, 1.5, a, tone, out, shade * 1.7, 1.2]);
+  }
+  return { wood: mergeGeometries(wood), near: cards(near, 2), far: cards(far, 2) };
+}
+
 function fruitForm(r, K) {
   const wood = [], near = [], far = [], turn = r() * 6, fork = new Vector3((r() - 0.5) * 0.3, K.bole, (r() - 0.5) * 0.3), rad = K.h * 0.026;
   if (K.bole > 0.3) limb(wood, [new Vector3(0, -0.15, 0), new Vector3(0.03, K.bole * 0.5, 0.02), fork], rad * 1.25, rad * 0.9, 7, K.bark);
@@ -118,7 +132,7 @@ export function grove(places, { m, rng, clock, chunk = 24, reach = 42 }) {
   group.name = 'Pines and fruit trees';
   for (const [kind, list] of Object.entries(places)) {
     const r = rng(kind.length * 977 + kind.charCodeAt(0)), K = KINDS[kind];
-    const forms = Array.from({ length: K ? 3 : 5 }, (_, i) => (K ? fruitForm(r, K) : pineForm(r, i, kind === 'slimPine' ? 0.6 : 1)));
+    const forms = Array.from({ length: K ? 3 : 5 }, (_, i) => (kind === 'arborvitae' ? columnForm(r) : K ? fruitForm(r, K) : pineForm(r, i, kind === 'slimPine' ? 0.6 : 1)));
     const bins = new Map();
     for (const p of list) {
       const f = Math.floor(r() * forms.length), key = Math.floor(p[2] / chunk) + '|' + (p[0] < 0 ? 0 : 1) + '|' + f;

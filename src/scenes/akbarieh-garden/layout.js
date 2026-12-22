@@ -12,6 +12,15 @@ export const AXIS = { hw: 2.05, hedge: 2.62, pines: [3.55, 4.75], stream: 5.75 }
 export const CROSS = [{ z: 87.4, hw: 1.8 }, { z: 44.5, hw: 1.5 }];
 export const MID = { z: 87.4, z0: 80.2, z1: 94.6, hx: 6.6, cut: 2.6, pool: { hx: 2.6, hz: 2.8, cut: 0.55 } };   // the middle basin and its small square
 export const GATE = { z: 198.4, z0: 187.4, x0: -4.5, x1: 5.6, w: 5.2, h: 6.0, door: 2.5 };
+// The west side (itto-09, lastsecond-06 / 16; the plan, moved 1.7 m south to meet the scene's wider mansion): the terrace
+// over its arcade, the gateway to the entrance court, the museum range and the west gate.
+export const WEST = {
+  x0: 25.4, front: -19.0, back: -22.2, top: 3.0,             // the terrace
+  stair: { x0: 38.3, x1: 40.1, land: 0.75, out: 2.1, west: 41.5, count: 12, run: 0.2 },
+  far: { x0: 26, x1: 38, h: 7.0 }, near: { x0: 42.3, x1: 86.5, h: 8.0 }, depth: 7.5,
+  gate: { x: 46.5, z0: -18.3, z1: -13.9 },                   // the gateway between the two piers
+  court: { x0: 46.5, x1: 86.5, north: 6.4, y: -0.42 }, portal: { x: 87.2, z: -1.8 },
+};
 export const EDGE = 2.0;                                    // the walk inside the walls
 
 // The ground falls from the court to the north gate: level by the court, a 2.4 % slope to three steps at the middle

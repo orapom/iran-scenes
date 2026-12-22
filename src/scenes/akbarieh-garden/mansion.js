@@ -73,7 +73,7 @@ function balconyRail(b, m, lattice, center, width, y, z, height) {
   }
 }
 
-function sash(b, m, x, y, w, h, z, colored = false, curved = true, lit = false) {
+export function sash(b, m, x, y, w, h, z, colored = false, curved = true, lit = false) {
   const frame = 0.073 + 0.013 * w;
   const head = curved ? w * 0.27 : 0;
   const spring = y + h - head;
@@ -125,7 +125,7 @@ function sash(b, m, x, y, w, h, z, colored = false, curved = true, lit = false) 
   }
 }
 
-function door(b, m, x, y, w, h, z, colored = false, lit = false) {
+export function door(b, m, x, y, w, h, z, colored = false, lit = false) {
   sash(b, m, x, y + h * 0.32, w, h * 0.68, z, colored, true, lit);
   b.box(m.wood, x, y + h * 0.16, z + 0.02, w, h * 0.32, 0.1);
   for (const sign of [-1, 1]) {
@@ -151,7 +151,7 @@ function chandelier(b, m, x, y, z, width, bulbs) {
   }
 }
 
-function cornice(b, m, width, y, z) {
+export function cornice(b, m, width, y, z) {
   b.box(m.stone, 0, y - 0.055, z + 0.066, width + 0.17, 0.083, 0.33, 0xd6caba);
   b.box(m.clay, 0, y - 0.137, z + 0.036, width + 0.11, 0.088, 0.22, 0x9f8c7b);
   b.box(m.brick, 0, y - 0.223, z + 0.041, width + 0.09, 0.087, 0.24, 0xdac1a1);
@@ -234,7 +234,10 @@ function centralFront(b, m, lattice, leaves) {
       b.box(m.wood, 0, 2.42, z - a.depth + 0.03, 0.48, 0.78, 0.04);
       b.box(m.plaster, 0, 2.42, z - a.depth + 0.052, 0.4, 0.7, 0.01, 0xd8d2c6);
     } else if (hasDoor) {
-      door(b, m, a.x, 0.08, 1.58, 2.56, z - a.depth + 0.028, false, true);
+      // a deep open passage: a dark way through in its white end wall (img-09, persiantrips-04, gardesh-05)
+      const s = Math.sign(a.x), on = arch(a.x - s * 0.32, 0.06, 1.02, 1.86, 0.42);
+      b.face(m.dark, on, [], z - a.depth + 0.02);
+      for (let j = 1; j < on.length - 1; j++) b.add(tubeBetween(new CylinderGeometry(0.035, 0.035, 1, 5), [...on[j], z - a.depth + 0.03], [...on[j + 1], z - a.depth + 0.03]), m.plaster);
     } else {
       b.face(lattice, shape, [], z - a.depth + 0.017);
     }
@@ -343,7 +346,7 @@ function wing(b, m, side, width) {
   // on the outer half of each wing (gardesh-00, itto-13).
   const doors = [here(0.7), here(3.95)];
   const tall = doors.flatMap(x => [
-    arch(x, 0.12, 1.86, 2.78, 0.5, false),
+    arch(x, 0.12, 1.86, 3.12, 0.2, false),
     arch(x, 5.17, 1.89, 7.5, 1.45, true),
   ]);
   const small = [-4.73, -1.95].map(x => here(x)).flatMap(x => [rectangle(x, 1.43, 0.84, 1.08), rectangle(x, 6.06, 0.78, 1.15)]);
@@ -353,10 +356,15 @@ function wing(b, m, side, width) {
     const x = doors[Math.floor(i / 2)], y = i % 2 === 0 ? 0.12 : 5.17;
     const vault = i % 2 === 0 ? m.wingVault : m.coolVault;
     recess(b, hole, vault, 0, 0.77, vault, 0xe5dfd2);
-    voussoirs(b, m, hole, x, i % 2 === 0 ? 2.78 : 7.5, 0.027, 0.11);
+    voussoirs(b, m, hole, x, i % 2 === 0 ? 3.12 : 7.5, 0.027, 0.11);
     // Below: a door. Above: a small casement low in the tall white niche, with
     // bare plaster rising above it to the point (img-04, itto-04).
-    if (i % 2 === 0) door(b, m, x, y + 0.10, 1.11, 2.21, -0.73, false, true);
+    if (i === 0) {   // the inner niche: a plain panelled door, a pale light over it (other-00, itto-04)
+      b.box(m.wood, x, y + 1.12, -0.72, 1.06, 2.2, 0.08);
+      for (const e of [-1, 1]) for (const [h, t] of [[0.55, 0.8], [1.55, 1.0]]) b.box(m.wood, x + e * 0.25, y + h, -0.67, 0.38, t, 0.03, 0xb6a48f);
+    } else if (i === 2) {   // the outer one: a bare white wall, its door in the side cheek (persiantrips-04)
+      b.box(m.wood, x - side * 0.915, y + 1.08, -0.42, 0.05, 2.1, 0.6);
+    }
     else {
       b.box(m.stone, x, y + 0.31, -0.70, 1.0, 0.07, 0.16, 0xd8cdbd);
       sash(b, m, x, y + 0.34, 0.86, 1.62, -0.735, false, true, false);
@@ -480,7 +488,7 @@ export function mansion(m) {
   // The core of the two wings; the centre block's own rooms stand between them.
   const coreZ = FRONT - 8.4, coreD = 8.6;
   for (const s of [-1, 1]) b.box(m.clay, s * (8.2 + 19.75) / 2, 4.52, coreZ, 19.75 - 8.2, 9.04, coreD);
-  for (const [x, z, high] of [[-28.8, FRONT + 3.3, 5.84], [28.3, FRONT + 1.9, 5.44]]) {
+  for (const [x, z, high] of [[-28.8, FRONT + 3.3, 5.84]]) {
     b.transform.makeTranslation(x, 0, z);
     const openings = [-2.55, 0, 2.55].map(x => arch(x, 0.10, 1.54, 2.28, 0.54, true));
     b.face(m.clay, rectangle(0, 0, 8.3, high), openings, 0);

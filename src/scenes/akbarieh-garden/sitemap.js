@@ -3,7 +3,7 @@
 // Outlines: the nomination file's garden plan (figs. 2-281 / 2-285), given as pixels of its crop through layout.js px();
 // what the scene has built is in the scene's metres. The frame against the earth: NOTES.md "Site map".
 // Update the `built` flags every pass, in the same commit as the scene.
-import { AXIS, CROSS, GATE, level, MID, NORTH, ORIGIN, PLOTS, px, rect, SQUARE, WALL } from './layout.js';
+import { AXIS, CROSS, GATE, level, MID, NORTH, ORIGIN, PLOTS, px, rect, SQUARE, WALL, WEST } from './layout.js';
 import { DOME, FLOOR, FRONT as F, HALL, PLATFORM, STAIR as S, VESTIBULE as V } from './plan.js';
 import { basinOutline, BASIN_Z, BEDS } from './court.js';
 const P = (...list) => list.map(([X, Y]) => px(X, Y));
@@ -25,7 +25,7 @@ export const sitemap = {
     { id: 'g', name: { fa: 'همکف و باغ', en: 'Ground and garden' }, z: 0 },
     { id: 'upper', name: { fa: 'طبقهٔ بالا', en: 'Upper floor' }, z: FLOOR },
   ],
-  relief: { box: [-62, -104, 90, 204], fn: (x, z) => (z > -4.5 ? level(z) : 0) },
+  relief: { box: [-62, -104, 96, 204], fn: (x, z) => (z > -4.5 ? level(z) : 0) },
   areas: [
     // ---- the court and the mansion's garden front
     area('court', 'حیاط جلوی عمارت', 'Forecourt', 'court', 'g', true, rect(-30, 30, F + 3.5, -4.55), { label: [15, -6.5], ...at(-9, -7, -0.6, 0.12) }),
@@ -58,11 +58,14 @@ export const sitemap = {
     area('stable-yard', 'حیاط اصطبل', 'Stable yard', 'court', 'g', false, P([1276, 506], [1395, 526], [1448, 540], [1445, 625], [1264, 600])),
     area('rear-block-east', 'اتاق‌های پشت عمارت، شرق', 'Rooms behind, east', 'building', 'g', false, P([1206, 735], [1248, 735], [1298, 765], [1298, 790], [1268, 790], [1215, 762]), { h: 5 }),
     area('rear-block-west', 'اتاق‌های پشت عمارت، غرب', 'Rooms behind, west', 'building', 'g', false, P([1225, 838], [1298, 838], [1298, 865], [1215, 880], [1190, 880], [1200, 862]), { h: 5 }),
-    area('museum-range', 'ساختمان‌های غربی، موزه‌ها', 'West range (the museums)', 'building', 'g', false, P([1163, 905], [1265, 905], [1265, 980], [1312, 980], [1312, 1003], [1258, 1008], [1258, 1145], [1240, 1150], [1235, 1225], [1180, 1240], [1180, 1045], [1163, 1040]), { h: 5.5 }),
-    area('entrance-court', 'میان‌سرای ورودی', 'Entrance court', 'court', 'g', false, P([1047, 1044], [1180, 1044], [1180, 1240], [1047, 1236]), { label: px(1148, 1100) }),
-    area('entrance-garden', 'باغچهٔ ورودی', 'Entrance garden', 'garden', 'g', false, P([1060, 1062], [1070, 1055], [1125, 1055], [1125, 1145], [1060, 1205]), { nolabel: true }),
-    area('west-gate', 'سردر غربی، ورودی امروز', 'West gate (today\'s entrance)', 'gate', 'g', false, P([1070, 1226], [1100, 1226], [1100, 1242], [1070, 1242]), { h: 6 }),
-    area('entrance-rooms', 'اتاق‌های کنار ورودی', 'Rooms by the entrance', 'building', 'g', false, P([1050, 1245], [1182, 1242], [1186, 1268], [1056, 1282]), { h: 4 }),
+    area('terrace', 'ایوان روی طاق‌نماها', 'Terrace over the arcade', 'path', 'g', true, rect(WEST.x0, WEST.gate.x, WEST.back, WEST.front), { h: 3, ...at(37, -12, -0.35, 0.12) }),
+    area('west-far', 'ساختمان غربی کنار عمارت', 'West block beside the mansion', 'building', 'g', true, rect(WEST.far.x0, WEST.far.x1, WEST.back - WEST.depth, WEST.back), { h: WEST.far.h, ...at(33, -11, 0, 0.25) }),
+    area('museum-range', 'ساختمان دراز غربی، موزه‌ها', 'Long west range (the museums)', 'building', 'g', true, rect(WEST.near.x0, WEST.near.x1, WEST.back - WEST.depth, WEST.back), { h: WEST.near.h, ...at(66, -14, 0, 0.2) }),
+    area('museum-rooms', 'درون موزه‌ها', 'Museum rooms', 'room', 'g', false, rect(WEST.near.x0 + 1, WEST.near.x1 - 1, WEST.back - WEST.depth + 0.8, WEST.back - 0.8), { nolabel: true }),
+    area('entrance-court', 'میان‌سرای ورودی', 'Entrance court', 'court', 'g', true, rect(WEST.gate.x, WEST.portal.x, WEST.back, WEST.court.north), { label: [60, -14.5], ...at(64, -14.2, 1.45, 0.08) }),
+    area('entrance-garden', 'باغچهٔ ورودی', 'Entrance garden', 'garden', 'g', true, [[49.2, 4.6], [48.6, -11.4], [67.3, -11.4], [79.4, 2.2], [79.4, 4.6]], { nolabel: true, detail: { trees: 8, treeH: 7 }, ...at(58, -13.5, 3.14, 0.1) }),
+    area('west-gate', 'سردر غربی، ورودی امروز', 'West gate (today\'s entrance)', 'gate', 'g', true, rect(WEST.portal.x - 0.1, WEST.portal.x + 2.5, WEST.portal.z - 2.6, WEST.portal.z + 2.6), { h: 6, ...at(79, -4, -1.8, 0.15) }),
+    ...[[WEST.back, WEST.portal.z - 2.6], [WEST.portal.z + 2.6, WEST.court.north]].map(([a, b], i) => area('entrance-rooms-' + i, 'اتاق‌های کنار ورودی', 'Rooms by the entrance', 'building', 'g', true, rect(WEST.portal.x, WEST.portal.x + 7, a, b), { h: 3.7, nolabel: i > 0, ...at(80, (a + b) / 2, -1.57, 0.1) })),
     area('rear-court', 'میان‌سرای پشت عمارت', 'Rear court', 'court', 'g', false, P([1262, 700], [1282, 668], [1320, 655], [1440, 655], [1478, 710], [1478, 905], [1470, 975], [1270, 975], [1270, 890], [1300, 865], [1300, 765]), { label: px(1378, 725) }),
     area('horseshoe', 'حوض نعل‌اسبی', 'Horseshoe pool', 'water', 'g', false, P([1323, 745], [1435, 745], [1435, 800], [1410, 800], [1410, 775], [1347, 775], [1347, 853], [1410, 853], [1410, 823], [1435, 823], [1435, 878], [1323, 878])),
     area('mulberries', 'سکوی توت‌ها', 'Mulberry island', 'garden', 'g', false, P([1347, 775], [1410, 775], [1410, 853], [1347, 853]), { detail: { trees: 9, treeH: 6 } }),
@@ -72,7 +75,8 @@ export const sitemap = {
   ],
   paths: [
     { id: 'garden-wall-n', name: { fa: 'دیوار باغ', en: 'Garden wall' }, kind: 'wall', floor: 'g', h: WALL.h, width: WALL.t, line: [px(1125, 595), [WALL.east, WALL.north], [WALL.west, WALL.north], px(1045, 1037)] },
-    { id: 'entrance-wall', name: { fa: 'دیوار میان‌سرای ورودی', en: 'Entrance court wall' }, kind: 'wall', floor: 'g', h: WALL.h, width: WALL.t, line: [px(1180, 1042), px(1045, 1042), px(1045, 1236)] },
+    { id: 'entrance-wall', name: { fa: 'دیوار میان‌سرای ورودی', en: 'Entrance court wall' }, kind: 'wall', floor: 'g', h: WALL.h, width: WALL.t, line: [[WEST.gate.x, WEST.gate.z1], [WEST.gate.x, WALL.south], [WALL.west, WALL.south]] },
+    { id: 'entrance-wall-n', name: { fa: 'دیوار میان‌سرای ورودی', en: 'Entrance court wall' }, kind: 'wall', floor: 'g', h: WALL.h, width: WALL.t, line: [[WALL.west, WEST.court.north], [WEST.portal.x, WEST.court.north]] },
     ...[-1, 1].map((s) => ({ id: 'stream-' + (s < 0 ? 'east' : 'west'), name: { fa: 'جوی آب', en: 'Water channel' }, kind: 'water', floor: 'g', width: 0.5, line: [[s * AXIS.stream, 0], [s * AXIS.stream, GATE.z0]] })),
   ],
   sources: ['OpenStreetMap contributors, ODbL 1.0'],
