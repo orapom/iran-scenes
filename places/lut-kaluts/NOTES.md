@@ -49,5 +49,14 @@ heights from photos (grade C: scale 37 px/m in n22, from the plan's 18.8 m betwe
 | Iwan | arch ~3.2 m wide inside, ~3.5 m high, taking the doorway as 0.88 x 1.5 m (estimated) | n19 |
 | Room | plaster to ~1.1 m, brick barrel vault in two bays, a hole broken in the crown at the bay arch, a smaller one near the end, a small dark niche in the end wall; ~2 m wide, 2.4 m high (estimated) | n20 |
 
+## The road and the cars
+The road's line is from the satellite picture; its 7.4 m width, worn paint and the sand on its edges are estimated (grade C).
+Cars stand by the visitors as in w5; their makes are not copied, sizes are ordinary ones (estimated). Block sizes: estimated.
+
+## Site map
+Origin 30.80661 N 57.77786 E, 325.5 m; the scene's -z axis bears 157 deg; one scene metre = one metre. Castles and salt are the
+traced outlines of `plan-data.js`; castle numbers are ours, not names in use. Relief: `ground.js` sampled every ~29 m, without
+the castles, which stand on it. The road leads SSW to Shahdad and N to Nehbandan. Not built: the four tower chambers.
+
 ## Colours
 By eye from n03, n05, n28, n30, c21, w5: sand floor grey-brown, firm silt paler, walls tan with thin pale seams.

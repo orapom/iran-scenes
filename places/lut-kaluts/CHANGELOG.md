@@ -11,7 +11,9 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Added:** the ruined caravanserai 2.4 km up the road, inside and out: four ornamented towers, the walls and gate brick by brick,
   the half-fallen iwan and the vaulted room behind it, which can be walked into (its own explore level); the flat
   silt plain with low ledges round it (`src/scenes/lut-kaluts/caravanserai/`).
-- **Left:** site map, road surface, cars and stones come next in this pass; the caravanserai's plan is from the satellite
+- **Added:** the road's asphalt with worn lines and drifted sand, parked cars, fallen silt blocks and pebbles; the site map:
+  112 castles with their heights, 12 salt crusts, the road, the caravanserai wall by wall and its vaulted room, on the land's relief.
+- **Left:** tamarisks and animals; dark specks on ledge faces under a low sun; frame time over 6 ms at night; the caravanserai's plan is from the satellite
   picture and photos only (no survey found), its tower chambers cannot be climbed to.
 
 ## 2026-12-22: the true plan

@@ -102,4 +102,4 @@ function build(ctx) {
   };
 }
 
-export default { id: 'lut-kaluts', label: { province: 'کرمان', city: 'شهداد', place: 'کلوت‌های لوت' }, build };
+export default { id: 'lut-kaluts', label: { province: 'کرمان', city: 'شهداد', place: 'کلوت‌های لوت' }, build, sitemap: () => import('./lut-kaluts/sitemap.js') };

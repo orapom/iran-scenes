@@ -29,7 +29,10 @@ All files in `src/scenes/lut-kaluts/`.
 | land | `ground.js`, `terrain.js` | heights; tiles by distance out to 9 km |
 | castles | `castle.js`, `castles.js` | 112 walls that can overhang, finer as you come near |
 | ruined caravanserai | `caravanserai/` (`plan.js`, `bricks.js`, `tower.js`, `wall.js`, `vault.js`, `mound.js`, `index.js`) | brick by brick near, mud core far; the vaulted room is explore level `vault` |
-| road line | `road-line.js` | the Shahdad - Nehbandan road's true line (bank only, no asphalt yet) |
+| road | `road-line.js`, `road.js` | the Shahdad - Nehbandan road's true line; asphalt with worn paint and sand over its edges |
+| parked cars | `car.js` | saloon, four-wheel drive, pickup, without badges or plates |
+| fallen silt blocks | `stones.js` | at the castles' feet within 420 m of the viewpoint, pebbles near it, rubble at the caravanserai |
+| site map | `sitemap.js`, `relief.js` (made by `tools/sitemap-relief.mjs`) | every castle, the larger salt crusts, the road, the caravanserai room by room |
 | material | `material.js`, `textures.js`, `noise.js` | silt beds, sand ripples, salt |
 | ranges | `ranges.js` | the real skyline out to 140 km |
 | visitors | `visitors.js` | shared people library |
@@ -49,12 +52,13 @@ Night lighting was not matched to night photos (the local photo set reaches twil
 `today` only.
 
 ## Known gaps
-No site map yet; the road's asphalt, cars and loose stones are not built; ledge faces on the land show
-regular lines up close; the backs of the castles found from shadows are estimated; the frame is over the 6 ms budget.
+The four tower chambers of the caravanserai cannot be climbed to (hatched on the map); its plan has no survey behind it; ledge
+faces on the land show dark specks under a grazing sun; the backs of the castles found from shadows are estimated; no
+tamarisks or animals yet; car models, road paint and block sizes are by eye; no Codex review yet.
 
 ## Frame time
-22 Dec 2026, headless, 2560x1600, other workers running: day ~11 ms, night ~17 ms (heavier load), phone 5-6 ms; flying
-over the field 32 ms or more (measured under load, to be cut). Scene start-up 0.6-0.9 s.
+22 Dec 2026, headless, other workers running (least / average over a run): opening view day 6.3 / 9.2 ms, night 8.8 / 13.7 ms,
+phone 2.9 / 6.0 and 3.5 / 6.6 ms; flying 10-16 ms. Start-up 0.5-0.65 s. Not yet measured on an idle machine.
 
 ## History of the place
 The Lut (Dasht-e Lut, "plain of emptiness") is a basin of about 51,800 km² in south-east Iran, one of the hottest
