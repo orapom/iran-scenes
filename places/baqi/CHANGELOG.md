@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: ground, stones, paths and lamps
+- **Changed:** mounds a little higher with soft shoulders, stones more varied, smaller and sunk in, dark where they stand; shadows by day also take part of the sky's fill, so stones, kerbs
+  and visitors stand on the ground; interlocking pavers and bevelled, worn kerb blocks; five tall lamp poles outside the north wall at places solved from
+  `night-commons-2007`, their white light on ground and paths; minaret feet lit; more varied visitors. The poles are on the map.
+- **Reviewed by:** the worker's own look at frames beside the photos. Codex findings of 19:01 (`reviews/2026-12-22-codex-2.md`): done 1, 2, 3, 4, 6, 8; 7 in part;
+  5 (the phone: tilt down) **not** done: the view was set the other way in the pass before, to bring the visitors' path in.
+- **Left:** README, known gaps; the state of about 1910.
+
 ## 2026-12-22: the hotels and the mountains
 - **Changed:** the hotels round the courts and Al-Baqi have real fronts in five types after `today-commons-2008`, at 65 OpenStreetMap footprints: arcades, wooden bays, a deep
   glass grid, tall arches, portals, cornices, set-back top floors, tanks and plant on the roofs; no signs. The mountains round Medina come from elevation data in place of

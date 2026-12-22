@@ -230,7 +230,7 @@ photo); complete, moonlight and a few oil lamps at doors (guess, no source).
 | `wall-old.js`, `gate-old.js` | rubble wall, doorway | 15k + 5k | complete |
 | `paths.js`, `path-old.js` | paving and kerbs; trodden way | 25k + 1k | today / complete |
 | `palms.js` | gardens beyond the wall, instanced | 60k drawn | complete |
-| `../medina/city-plan.js`, `court-plan.js`, `hills.js` | hotels, umbrellas and the court west, hills: shared with the mosque | 40k | today |
+| `../medina/city-plan.js`, `court-plan.js`, `hotels.js`, `ridge.js` | hotels, umbrellas and the court west, hills: shared with the mosque | 40k | today |
 | `town-old.js` | town wall and houses, x 60..240 | 30k | complete |
 | `../medina/mosque.js` | the whole mosque, its far parts light or left out | 420k drawn | today |
 | `mosque-old.js` | Ottoman mosque only: Green Dome, its minarets, low roofs | 30k | complete |

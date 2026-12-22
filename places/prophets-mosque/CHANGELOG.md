@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the south front, the lamps, the paving, the dome
+- **Changed:** arches in three stepped orders with deeper screens, framed recessed leaves, the double window set deep; lamps with louvred glass in a pierced gilded border, a shield
+  with its boss and stars in relief; the paving's panels corrected from the air (no red in the hexagons, the dark ring turned and twice as large); marble by night
+  with long soft highlights instead of broken ones; the Green Dome fuller at the shoulder, in lead sheets of varied tone; minarets by night with lit fluting,
+  a separate green ring, dark under the balconies; visitors in a second mix of clothes, poses and families; shadows for those who stand.
+- **Reviewed by:** the worker's own look at frames beside the photos. Codex findings of 19:01 (`reviews/2026-12-22-codex-3.md`): done 1, 2, 4, 5, 6, 7;
+  3 in part (the figures themselves are the shared library's); 8 answered in the entry on the hotels.
+- **Left:** no inscriptions (none verified); the pavilions in the court are plain white boxes; README, known gaps.
+
 ## 2026-12-22: the hotels and the mountains
 - **Changed:** the hotels round the courts and Al-Baqi have real fronts in five types after `today-commons-2008`, at 65 OpenStreetMap footprints: arcades, wooden bays, a deep
   glass grid, tall arches, portals, cornices, set-back top floors, tanks and plant on the roofs; no signs. The mountains round Medina come from elevation data in place of

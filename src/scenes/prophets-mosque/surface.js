@@ -56,6 +56,7 @@ export const K = {
   CITY: 36,     // the streets and yards of the city, seen from the air
   REDWASH: 37,  // the red lime-wash of the old hall's court front
   CARPET: 38,   // the courts' carpets, one to a plane (uv): red in the inner courts, brown-olive outside
+  GREYSTAR: 39,   // the lamps' grey stone, plain
   HPAIR: 40, HONE: 41, HGLASS: 42, HTALL: 43, HSTRIP: 44, HWOOD: 45, HARC: 46, HGATE: 47, HSTONE: 48,   // the hotels' fronts (medina/hotels.js): paired or single windows, glass grid, tall arches, strips, wooden bays, arcade, portal, plain
 };
 
@@ -130,11 +131,11 @@ export function surface(U, opts = {}) {
             c = vec3(0.054, 0.136, 0.050) * (0.72 + 0.35 * grain + 0.3 * st);
             gRough = 0.62 + 0.15 * grain; gBump = grain * 0.35;
             if (k == 27) {
-              float u = vUv0.x * 60.0, v = vUv0.y * 7.0, uw = fwidth(u);
+              float u = vUv0.x * 60.0, v = vUv0.y * 13.0, uw = fwidth(u);   // lead sheets in courses, each its own tone (dome01, tasnim16)
               float seam = 1.0 - smoothstep(0.03, 0.07 + uw, abs(fract(u) - 0.5));
-              float hj = 1.0 - smoothstep(0.02, 0.05 + fwidth(v), abs(fract(v + h21(vec2(floor(u + 0.5), 3.0)) * 0.12) - 0.5));
-              c *= 0.92 + 0.14 * h21(vec2(floor(u + 0.5), floor(v + 0.5)));
-              c = mix(c, c * 0.6, seam * 0.5); c = mix(c, c * 0.8, hj * 0.45); gBump += seam * 0.45 + hj * 0.2;
+              float hj = 1.0 - smoothstep(0.03, 0.07 + fwidth(v), abs(fract(v + step(0.5, fract(floor(u + 0.5) * 0.5)) * 0.35 + h21(vec2(floor(u + 0.5), 3.0)) * 0.10) - 0.5));
+              c *= 0.86 + 0.22 * h21(vec2(floor(u + 0.5), floor(v + 0.5))) + 0.16 * broad; c = mix(c, c * vec3(1.35, 1.12, 1.0), 0.45 * smoothstep(0.45, 0.8, st));
+              c = mix(c, c * 0.6, seam * 0.5); c = mix(c, c * 0.72, hj * 0.36); gBump += seam * 0.45 + hj * 0.2;
             }
           } else if (k == 4) {
             c = vec3(0.74, 0.73, 0.70) * (0.95 + 0.07 * grain) * (0.95 + 0.07 * broad); gRough = 0.6;
@@ -161,7 +162,9 @@ export function surface(U, opts = {}) {
             c = vec3(0.37, 0.265, 0.205) * (0.85 + 0.25 * grain) * (1.0 - sp * 0.6) + vec3(0.07, 0.06, 0.055) * sp; gRough = 0.4;
           } else if (k == 10) {
             c = vec3(0.71, 0.61, 0.47) * (0.93 + 0.1 * grain); gRough = 0.6;
-            gEmit = uLamp * vec3(0.012, 0.62, 0.17) * (0.25 + 1.9 * Lf); Lf = 0.0;
+            // lit fluting between a bright foot and a separate bright ring under the cap (night01), not one flat band
+            float fl = 0.5 + 0.5 * cos(atan(vObj.z, vObj.x) * 26.0), gv = vUv0.y; fl = mix(0.5, fl, clamp(1.6 - fwidth(atan(vObj.z, vObj.x) * 26.0) * 0.5, 0.0, 1.0));
+            gEmit = uLamp * vec3(0.012, 0.62, 0.17) * (0.25 + 1.9 * Lf) * (0.45 + 0.75 * fl) * (0.42 + 0.95 * exp(-gv * 4.0) + 1.1 * smoothstep(0.84, 0.88, gv) * (1.0 - smoothstep(0.95, 0.98, gv))) * (1.0 - 0.75 * smoothstep(0.76, 0.79, gv) * (1.0 - smoothstep(0.82, 0.85, gv))); Lf = 0.0;
           } else if (k == 11) {
             c = vec3(0.07, 0.08, 0.09); gRough = 0.12; gMetal = 0.3;
             gEmit = uLamp * vec3(1.0, 0.84, 0.6) * 0.5 * step(0.4, h21(floor(vW.xz * 0.3)));
@@ -169,7 +172,11 @@ export function surface(U, opts = {}) {
             // clear grey-green glass, paler behind where the reflector hangs and with the sky's sheen down one side (tasnim13); at night a cold white light
             float cy = fract(vUv0.y), cx = abs(fract(vUv0.x * 4.0) - 0.5) * 2.0;
             c = mix(vec3(0.13, 0.155, 0.145), vec3(0.40, 0.43, 0.39), smoothstep(0.25, 0.8, cy) * (1.0 - 0.6 * smoothstep(0.3, 0.8, cx))) + 0.10 * smoothstep(0.75, 0.95, cx); gRough = 0.08; gMetal = 0.25;
-            gEmit = uLamp * vec3(0.86, 0.95, 1.0) * (3.2 + 3.0 * smoothstep(0.0, 0.5, cy));
+            // the reflector's louvres behind the glass; round it a pierced gilded border, broad over the top, the glass round-cornered below (p2-lmp01, night01)
+            float lv = clamp(1.4 - fwidth(cy) * 22.0, 0.0, 1.0); c *= 1.0 - 0.30 * lv * smoothstep(0.3, 0.7, abs(fract(cy * 13.0) - 0.5) * 2.0) * smoothstep(0.2, 0.3, cy) * (1.0 - smoothstep(0.62, 0.7, cx));
+            float cn = length(max(vec2(cx - 0.52, 0.20 - cy) / vec2(0.26, 0.16), 0.0)), bo = max(max(step(0.78, cx), step(0.80, cy)), step(1.0, cn) * step(cy, 0.20)); vec2 fq = vec2(cx * 7.0, cy * 17.0); float fi = smoothstep(0.1, 0.5, sin(fq.x * 3.1416 + sin(fq.y * 2.0)) * sin(fq.y * 1.9 + 1.4 * sin(fq.x * 3.0)) + 0.25);
+            gEmit = uLamp * vec3(0.86, 0.95, 1.0) * (3.2 + 3.0 * smoothstep(0.0, 0.5, cy)) * (1.0 - bo * (1.0 - 0.10 * (1.0 - fi)));
+            if (bo > 0.5) { c = vec3(0.86, 0.53, 0.17) * mix(0.75, mix(0.28, 1.05, fi), lv); gMetal = 0.9; gRough = 0.32; gBump = fi; gEmit += uLamp * vec3(1.0, 0.72, 0.36) * 0.10 * fi; }
           } else if (k == 14) {
             float us = vUv0.x * 16.0; float sm = 1.0 - smoothstep(0.03, 0.08 + fwidth(us), abs(fract(us) - 0.5));
             c = vec3(0.022, 0.16, 0.07) * (0.85 + 0.25 * grain) * (1.0 - 0.35 * sm); gRough = 0.5; gBump = sm;
@@ -251,16 +258,18 @@ export function surface(U, opts = {}) {
             // the grey carved block: a framed field with three rosettes
             vec2 q = vUv0; float fx = min(q.x, 1.0 - q.x), fy = min(q.y, 1.0 - q.y);
             float fr = (1.0 - smoothstep(0.012, 0.03, abs(fx - 0.09))) + (1.0 - smoothstep(0.02, 0.05, abs(fy - 0.17)));
-            vec2 c3 = vec2((fract((q.x - 0.14) / 0.24) - 0.5) * 0.24 * 2.4, q.y - 0.5); float ro = length(c3), pe = 0.5 + 0.5 * cos(atan(c3.y, c3.x) * 6.0);
-            float ros = step(ro, 0.13 + 0.09 * pe) * step(0.14, q.x) * step(q.x, 0.86);
-            c = vec3(0.235, 0.265, 0.28) * (0.9 + 0.2 * grain); c *= 1.0 - 0.35 * clamp(fr, 0.0, 1.0); c = mix(c, c * 1.45, ros); gBump = ros + fr; gRough = 0.6;
+            vec2 c3 = vec2((fract((q.x - 0.14) / 0.24) - 0.5) * 0.24 * 2.4, q.y - 0.5); float ro = length(c3), pe = abs(fract(atan(c3.y, c3.x) / 6.2832 * 8.0) - 0.5) * 2.0;
+            float ros = step(ro, 0.12 + 0.13 * pe) * step(0.14, q.x) * step(q.x, 0.86);
+            c = vec3(0.235, 0.265, 0.28) * (0.9 + 0.2 * grain); c *= 1.0 - 0.35 * clamp(fr, 0.0, 1.0); c = mix(c, c * (1.2 + 0.5 * pe * (1.0 - ro * 2.0)), ros); gBump = ros * (1.0 - ro) + fr; gRough = 0.6;
           } else if (k == 24) {
-            // arabesque: mirrored scrolls round a boss, in low relief on speckled granite
-            vec2 q = vec2(abs(vUv0.x - 0.5) * 2.0, vUv0.y); float s1 = length((q - vec2(0.45, 0.62)) * vec2(1.0, 1.25)), s2 = length((q - vec2(0.36, 0.25)) * vec2(1.0, 1.2));
-            float sc = sin(s1 * 30.0 + atan(q.y - 0.62, q.x - 0.45)) * step(s1, 0.36) + sin(s2 * 34.0 - atan(q.y - 0.25, q.x - 0.36)) * step(s2, 0.24);
-            float rel = smoothstep(-0.1, 0.35, sc), boss = 1.0 - smoothstep(0.1, 0.13, length((q - vec2(0.0, 0.7)) * vec2(1.0, 1.0)));
-            float edge = step(0.92, q.x) + step(q.y, 0.05) + step(0.95, q.y); rel = max(max(rel, boss), min(edge, 1.0));
-            c = vec3(0.345, 0.26, 0.21) * (0.9 + 0.2 * grain) * (0.55 + 0.55 * rel); gBump = rel; gRough = 0.6;
+            // a shield hung from the top edge, its rim, the boss in it, fine scrollwork inside and in the corners (night01, day02), in relief
+            vec2 q = vec2((vUv0.x - 0.5) * 2.0, vUv0.y); float ax = abs(q.x), y = q.y, sw = 0.60 * sqrt(clamp((y - 0.10) / 0.42, 0.0, 1.0)) * (1.0 + 0.10 * sin(y * 9.0)), ds = sw - ax, ins = step(0.0, ds) * step(y, 0.93);
+            float fz = clamp(1.5 - fwidth(vUv0.y) * 40.0, 0.0, 1.0), rim = (1.0 - smoothstep(0.03, 0.055, abs(ds))) * step(0.1, y) * step(y, 0.95) + (1.0 - smoothstep(0.012, 0.025, abs(y - 0.93))) * step(ax, 0.62);
+            vec2 w = vec2(ax * 21.0, y * 24.0); float sc = sin(w.x + 1.7 * sin(w.y * 0.8)) * sin(w.y + 1.5 * sin(w.x * 0.9 + 0.6)), sc2 = sin(w.x * 1.6 + 1.3 * sin(w.y * 1.3)) * sin(w.y * 1.5);
+            float rel = mix(0.45, smoothstep(-0.05, 0.4, ins > 0.5 ? sc : sc2), fz), br = length(vec2(q.x, (y - 0.62) * 1.25)), boss = 1.0 - smoothstep(0.15, 0.17, br);
+            rel = max(max(rel * 0.8, rim), step(0.95, ax) + step(y, 0.04) + step(0.965, y)); rel = mix(rel, 1.0 - 0.35 * smoothstep(0.0, 0.16, br), boss); rel *= 1.0 - 0.7 * (smoothstep(0.17, 0.18, br) - smoothstep(0.20, 0.22, br));
+            c = vec3(0.345, 0.26, 0.21) * (0.9 + 0.2 * grain) * (0.42 + 0.68 * clamp(rel, 0.0, 1.0)); gBump = rel; gRough = 0.6;
+          } else if (k == 39) { c = vec3(0.27, 0.30, 0.31) * (0.9 + 0.2 * grain); gRough = 0.6;
           } else if (k == 25) { c = vec3(0.045, 0.036, 0.03); gRough = 0.9;
           } else if (k == 26) { c = vec3(0.52, 0.43, 0.32) * (0.9 + 0.15 * grain); gRough = 0.85;
           } else if (k == 28) { c = vec3(0.50, 0.30, 0.10) * (0.9 + 0.2 * grain); gRough = 0.6;
@@ -303,7 +312,7 @@ export function surface(U, opts = {}) {
           float wash = 0.0; vec3 wc = vec3(1.0, 0.96, 0.89);
           if (k == 0 || k == 7 || k == 8 || k == 12 || k == 15 || k == 21 || k == 26 || k == 31 || k == 32) wash = 0.46 + 0.66 * exp(-max(vW.y - 2.0, 0.0) / 6.0);
           if (k == 1) { wash = 0.52 + 0.42 * exp(-max(vW.y - 7.0, 0.0) / 6.0); wc = vec3(0.94, 1.0, 1.0); }
-          if (k == 9 || k == 23 || k == 24) wash = 0.16;
+          if (k == 9 || k == 23 || k == 24 || k == 39) wash = 0.16;
           if (k == 4) wash = 0.36; if (k == 33) wash = 0.22;
           if (k == 34 || k == 35) wash = 0.6;
           if (k == 37) wash = 0.5; if (k == 38) wash = 0.42;

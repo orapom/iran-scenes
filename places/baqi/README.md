@@ -28,7 +28,7 @@ On a phone the view stands 1.9 m further forward and is turned 4 degrees left an
 ## How it is built
 All in code, in `src/scenes/baqi/`: `plan.js` (coordinates, levels, cameras), `terrain.js`, `soil.js` (materials), `paths.js`,
 `wall-today.js`, `graves-today.js` (three levels of detail by 45 m chunks), `imams-enclosure.js` (also the other kerbed graves),
-`life.js` (visitors, pigeons), `sitemap.js`. Round it: the real mosque, courts and city, see the next section.
+`life.js` (visitors, pigeons), `lamp-poles.js` (the tall lamps outside the north wall), `sitemap.js`. Round it: the real mosque, courts and city, see the next section.
 Later parts: PLAN.md, section 5.
 
 Rules for the build: exact and respectful; visitors only as small, modest figures far off, from `src/lib/people.js`, with no
@@ -65,6 +65,7 @@ and sources. Plan and load order: `src/scenes/medina/PLAN.md`.
 | `city-plan.js` | one list of buildings, OpenStreetMap first; none overlap, none stand in Al-Baqi |
 | `court-plan.js` | the marble's edge, the walking bounds, the umbrellas, the yard south-west of Al-Baqi |
 | `shaders.js` | the first picture's shaders, asked for together |
+| `cast.js` | shadows of the visitors who stand still |
 | `slices.js` | what the opening view does not show, made in small pieces after the first frame |
 | `hotels.js` | the hotels in five types from photos, at 65 footprints |
 | `ridge.js`, `ridge-data.js`, `dem/make.py` | the mountains round Medina from elevation data |
@@ -74,7 +75,8 @@ One walks from the court through the west gate to the Imams' graves and back; fl
 
 ## Known gaps
 - Today: which hotel front stands on which footprint is read by eye, the blocks beyond about 500 m are made up, the ground levels and the gate's width (8.6 m) are estimates, Malik and Nafi's grave is not
-  built, the yard south-west of the wall is bare paving. The arcade shows no stone joints. Elsewhere than on
+  built, the yard south-west of the wall is bare paving. The arcade shows no stone joints. Only five of
+  the tall lamp poles are known. Elsewhere than on
   the way to the Imams' graves, visitors come close when you walk.
 - No measured plan or published dimension of the old tombs was found; the size of Uthman's tomb is open (11 to 18 m).
 - No photo of the inside of any tomb. Ground levels are estimates.

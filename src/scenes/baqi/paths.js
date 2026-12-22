@@ -32,7 +32,8 @@ export function* steps(ctx) {
   for (let i = 0; i < I.length; i += 3) { const [a, b, c] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3]; if ((V[b + 2] - V[a + 2]) * (V[c] - V[a]) - (V[b] - V[a]) * (V[c + 2] - V[a + 2]) < 0) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; }
   g.setIndex(I); g.computeVertexNormals();
   const pave = new Mesh(g, M.paving); pave.receiveShadow = true;
-  const k = new InstancedMesh(new BoxGeometry(0.79, 0.5, 0.2), M.kerb, K.length), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0), one = new Vector3(1, 1, 1);
+  const block = new BoxGeometry(0.79, 0.5, 0.22), bp = block.attributes.position; for (let i = 0; i < bp.count; i++) if (bp.getY(i) > 0) bp.setZ(i, bp.getZ(i) * 0.6); block.computeVertexNormals();   // bevelled
+  const k = new InstancedMesh(block, M.kerb, K.length), m = new Matrix4(), q = new Quaternion(), up = new Vector3(0, 1, 0), one = new Vector3(1, 1, 1);
   K.forEach(([x, z, a], i) => k.setMatrixAt(i, m.compose(new Vector3(x, height(x, z) + 0.05, z), q.setFromAxisAngle(up, a), one)));
   k.receiveShadow = k.castShadow = true;
   const G = new Group(); G.add(pave, k, sill); G.userData.pave = pave; return G;

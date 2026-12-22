@@ -14,8 +14,9 @@ export const meta = {
   made: 'code', size: { w: 16.7, d: 16.7, h: 21 }, sources: ['places/prophets-mosque/NOTES.md#green-dome'], budget: { tris: 40000 },
 };
 
-// the profile measured on dome01 (radius and height as shares of the foot radius 5.95 m and the rise 7.0 m)
-export const PROFILE = [[1.0, 0.0], [0.978, 0.03], [0.965, 0.08], [0.95, 0.125], [0.915, 0.2], [0.872, 0.277], [0.805, 0.39], [0.73, 0.49], [0.65, 0.57], [0.56, 0.65], [0.40, 0.77], [0.27, 0.86], [0.16, 0.94], [0.09, 1.0]];
+// the profile, traced along dome01's left edge against the sky (radius and height as shares of the foot radius 5.95 m and the rise
+// 7.3 m); dome03 agrees: 0.81-0.82 of the foot radius at half height
+export const PROFILE = [[1.0, 0.0], [0.993, 0.07], [0.976, 0.14], [0.959, 0.21], [0.932, 0.28], [0.896, 0.349], [0.857, 0.419], [0.808, 0.489], [0.75, 0.559], [0.66, 0.629], [0.565, 0.68], [0.485, 0.734], [0.374, 0.804], [0.257, 0.873], [0.15, 0.943], [0.09, 1.0]];
 
 export function greenDome(mat) {
   const G = [], c8 = Math.cos(Math.PI / 8), oct = (r0, r1, y0, y1, k) => drum(r0 / c8, r1 / c8, y0, y1, 8, k, Math.PI / 8);

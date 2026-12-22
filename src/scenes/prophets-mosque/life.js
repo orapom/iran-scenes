@@ -6,6 +6,7 @@
 import { makePeople } from '../../lib/people.js';
 import { makeBirdPreset } from '../../lib/birds.js';
 import { OTT, ARC, UPPER } from './plan.js';
+import { standing } from '../medina/cast.js';
 import { whole } from '../medina/slices.js';
 
 export const meta = {
@@ -31,6 +32,14 @@ export const MEDINA = {
   },
 };
 
+// a second mix, so that no two groups are alike: more families, shirts, long coats, browns, greys and dark blues among the white and black
+export const MEDINA2 = { ...MEDINA,
+  mix: { robe: 0.30, thobe: 0.10, chador: 0.24, shirt: 0.11, manteau: 0.09, coat: 0.04, boy: 0.06, girlScarf: 0.06 },
+  poses: { walk: 0.46, stand: 0.34, phone: 0.09, prayStand: 0.05, sitCross: 0.06 }, groups: { family: 0.2, pair: 0.28 },
+  colors: { ...MEDINA.colors, robe: { ...MEDINA.colors.robe, top: ['#f4f2ec', '#e8e4da', '#cfc6b6', '#b9ad9a', '#8f8576', '#dfe2e4'], acc: ['#6b5138', '#3b3128', '#8a7355', '#1b1a19', '#5a5f66'] },
+    thobe: { top: ['#f3f1ea', '#dcd8cd', '#c7cdd2', '#a99f8e'], acc: ['#f2f0ea', '#e2ddd2'], acc2: ['#f4f2ec'], shoe: SHOES }, coat: { top: ['#4b4640', '#5b6067', '#6d5f4d'], bottom: ['#2c2d30', '#45423c'], shoe: SHOES },
+    chador: { top: [...BLACKS, '#23242b', '#2b2622'], shoe: SHOES }, manteau: { top: ['#3a3530', '#4d4a55', '#5e5347', '#2f3d4a'], bottom: ['#141416', '#2a2a2e'], acc: ['#17171a', '#cfc7b8', '#6d6a72', '#7a5f4b'], shoe: SHOES } } };
+
 export function life(scene, cam, still) { return whole(steps(scene, cam, still)); }
 export function* steps(scene, cam, still) {
   const zF = OTT.zS + 8.5;
@@ -38,10 +47,10 @@ export function* steps(scene, cam, still) {
   for (const o of [
     // along the barriers and before the portico, small and far
     { count: 55, palette: MEDINA, seed: 11, area: { x: [OTT.x0 + 2, OTT.x1 - 2], z: [OTT.zS + 1.5, zF - 0.6] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-    { count: 45, palette: MEDINA, seed: 12, area: { x: [OTT.x0 - 30, OTT.x1 + 40], z: [zF + 1, zF + 30] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-    { count: 26, palette: MEDINA, seed: 21, area: { x: [-32, 46], z: [zF + 30, 45] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },   // crossing the plaza, never nearer than 35 m
+    { count: 45, palette: MEDINA2, seed: 12, area: { x: [OTT.x0 - 30, OTT.x1 + 40], z: [zF + 1, zF + 30] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    { count: 32, palette: MEDINA2, seed: 21, area: { x: [-32, 46], z: [zF + 30, 45] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },   // crossing the plaza, never nearer than 35 m
     { count: 30, palette: MEDINA, seed: 13, area: { x: [-140, -60], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
-    { count: 30, palette: MEDINA, seed: 14, area: { x: [66, 160], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
+    { count: 30, palette: MEDINA2, seed: 14, area: { x: [66, 160], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } },
   ]) { const c = makePeople(o); c.group.userData.noReflect = true; scene.add(c.group); crowds.push(c); yield; }
   yield;
   const birds = makeBirdPreset('shrine', {
@@ -52,6 +61,7 @@ export function* steps(scene, cam, still) {
     around: [[35, 30, -40], [45, 50, -25]], density: 1, seed: 5, camera: cam, still,
   });
   birds.group.userData.noReflect = true; scene.add(birds.group);
+  scene.add(standing(crowds));
   const all = [...crowds, birds];
   return {
     groups: all.map((a) => a.group),

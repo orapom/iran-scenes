@@ -8,6 +8,7 @@ import { steps as terrain } from '../baqi/terrain.js';
 import { steps as paths } from '../baqi/paths.js';
 import { slices } from './slices.js';
 import { build as wall } from '../baqi/wall-today.js';
+import { build as lampPoles } from '../baqi/lamp-poles.js';
 import { build as graves } from '../baqi/graves-today.js';
 import { build as enclosure } from '../baqi/imams-enclosure.js';
 import { build as life } from '../baqi/life.js';
@@ -15,7 +16,7 @@ import { build as life } from '../baqi/life.js';
 export function baqi(ctx, V, late) {
   const root = new Group(), inner = new Group(), M = shared(ctx), W = wall(ctx), here = V.id === 'baqi'; let T = null, P = null, G = null, E = null, L = null, changed = false, shown = null;
   root.userData.noReflect = true; const street = new Mesh(new ShapeGeometry(new Shape(STREET.map(([x, z]) => ({ x, y: -z })))).rotateX(-Math.PI / 2).translate(0, -0.03, 0), M.paving); street.receiveShadow = true;
-  root.add(W, inner, street); ctx.scene.add(root);
+  const LP = lampPoles(); root.add(W, inner, street, LP); ctx.scene.add(root);
   const cam = here ? V.camera.pos : new Vector3(1e4, 0, 0), put = (o) => { inner.add(o); shown = null; }, field = function* () { const parts = []; put(G = graves(ctx, parts)); while (parts.length) { yield; parts.shift()(); shown = null; } };
   const all = [[() => terrain(ctx), (o) => root.add(T = o)], [() => paths(ctx), (o) => root.add(P = o)], [function* () { put(E = enclosure(ctx)); }], [field], [function* () { put(L = life(ctx, cam)); }]];
   if (here) slices(all).finish(); else late.push(...all);
@@ -28,6 +29,6 @@ export function baqi(ctx, V, late) {
     update(t, dt, camera) {
       changed = W.userData.update(camera); if (G) { G.userData.update(t, dt, camera); changed = G.userData.changed || changed; } if (L) L.userData.update(t, dt, camera); return changed;
     },
-    applyColors(col, night, lamp) { M.U.uLamp.value = lamp; W.userData.applyColors(col, night); if (L) L.userData.applyColors(col, night); },
+    applyColors(col, night, lamp) { M.U.uLamp.value = lamp; W.userData.applyColors(col, night); LP.userData.applyColors(col, night, lamp); if (L) L.userData.applyColors(col, night); },
   };
 }

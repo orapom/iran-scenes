@@ -12,6 +12,7 @@ Frame: `prophets-mosque/plan.js` and `baqi/plan.js` already share it (metres, x 
 | `mosque.js`, `baqi.js` | the two halves |
 | `hotels.js` | the hotels round about, five types; one mesh, window patterns in the mosque's shader (kinds 40-48) |
 | `ridge.js`, `ridge-data.js`, `dem/make.py` | the mountains: true distances, drawn in the last bit of the depth range |
+| `cast.js` | shadows of standing visitors, for the stored shadow map only |
 | `shaders.js` | the first picture's shaders, asked for together |
 | `slices.js` | work spread over the frames after the first |
 | `sitemap.js` | both maps as one |

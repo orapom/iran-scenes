@@ -51,6 +51,14 @@ dark courses, windows in pairs, three groups of tall arches with a wooden bay, a
 Which OpenStreetMap footprint is which is **read by eye** (grade D); so are floor counts. Elsewhere the types are spread by chance.
 Untagged hotels stand at 45 m (estimate). The signs in the photos are left out on purpose.
 
+## The lamp poles
+| Fact | Value | Source |
+|---|---|---|
+| Camera of `night-commons-2007` | (579, -88), looking 274.7 degrees, focal 1508 px of 1200 | solved from eight minarets, 2.3 px rms |
+| Five poles over the north wall | (247, -78) (346, -110) (383, -122) (429, -135) (476, -139) | their bearings, met with a line 6 m outside the wall (**the 6 m is assumed**, grade D) |
+| Height | about 22 m (21.6, 17.6, 22.1, 22.0, 23.2) | the same picture; all built 22 m |
+| Others, beyond the picture | not known | not built |
+
 ## Captions that are wrong or disputed
 - `old-madain-345` and `today-wikishia-shelters` are mirrored (compare `old-wikishia-before1` and the numbered panorama).
 - The print of the Imams' tomb is dated 1890-91 on one site and early 20th century by its collection.

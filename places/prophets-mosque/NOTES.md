@@ -45,6 +45,10 @@ Profile traced on `dome01`; heights from `day09` with its camera solved (focal l
 | Tiers above the eave | octagon with 2 blind arches a face, drum with 16 window pairs and a frieze of 56 small arches, pointed dome with raised seams | dome01, dome03, tasnim16 |
 | Base | white cube with corner wedges, green-framed openings on each side | air03, dome01 |
 
+**Profile, traced again (22 Dec 2026):** the left edge of `dome01` against the sky gives the radius, as a share of the foot's, at shares of the rise: 0.98 at
+0.14, 0.93 at 0.28, 0.86 at 0.42, 0.81 at 0.49, 0.66 at 0.63, 0.37 at 0.80; `dome03` gives 0.82 at half height. The earlier curve was up to 0.10 too slim at
+the shoulder.
+
 ## White Dome {#white-dome}
 | Fact | Value | Source |
 |---|---|---|
@@ -76,6 +80,10 @@ bays are raised is read from oblique pictures and is approximate.
 | Camera of `day02` | x about 30, z about 120 (not 82, where our view stands) | solved from the two domes and five minarets, 12 px rms of 2940 |
 | Flat roofs seen over the parapet | 53, 54, 57 and 52 m at z -440, x -186..-133, -110..-63, 73..81, 101..129 | the same; they fall on OpenStreetMap blocks at x -159, -72, 76 and 104 |
 | Seen from our opening view | **no**: from z 82 the parapet stands 6.9 degrees up, the roofs 5.7 | computed; at z 122 they show, as in the photo |
+
+**The panels, corrected from `p2-aer02` and `air03`:** the dark ring in the middle is turned with the red diamond, not with the panel, and is half its
+size; on the wide panels a small red square stands at either end; on the small ones the diamond's sides run on past its corners; the great
+hexagon panels hold pale round stones with a beige heart and **no red**; the plain panels have one thin line down the middle.
 
 ## Colours {#colours}
 Linear albedos chosen so the frame matches the photos in the same light: portico cream (sRGB ~#e6d8bf in sun),

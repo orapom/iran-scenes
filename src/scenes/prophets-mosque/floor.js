@@ -44,7 +44,7 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
         // slabs 1.2 m, each its own shade, with fine joints
         vec2 s = p / 1.2; vec2 sf = abs(fract(s) - 0.5); float joint = ln(0.5 - max(sf.x, sf.y), 0.006);
         float vein = smoothstep(0.035, 0.0, abs(sin((p.x * 0.8 + p.y * 0.35) + n1 * 9.0 + n2 * 3.0)) * 0.3) * 0.05;
-        vec3 c = vec3(0.35, 0.355, 0.35) * (0.83 + 0.27 * h21(floor(s)) + 0.13 * n2 + 0.10 * n3) - vein;
+        vec3 c = vec3(0.35, 0.355, 0.35) * (0.88 + 0.18 * h21(floor(s)) + 0.13 * n2 + 0.10 * n3) - vein;
         // which panel: rows in z, columns in x (90 m repeat: small, wide, wide)
         float z = p.y, zc = 0.0, hz = 0.0; int kind = 0;
         float zm = z < 21.25 ? z : 21.25 + mod(z - 21.25, 82.0);
@@ -62,26 +62,29 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
         float dark = (ln(d - 0.18, 0.20) + ln(d - 0.92, 0.13)) * inn; vec3 red = vec3(0.235, 0.050, 0.038), ink = vec3(0.105, 0.11, 0.118);
         float rd = 0.0;
         if (kind == 1 && inn > 0.5) {
-          bool wide = hx > 12.0; vec2 u = vec2(q.x + q.y, q.x - q.y) * 0.70711; float o = wide ? 8.05 : 6.0, H = wide ? 4.0 : 2.7, h2 = 1.45;
-          rd = sqb(u, H, 0.33, H * 2.0 / (wide ? 7.0 : 5.0));
-          vec2 v = vec2(abs(q.x) - o, q.y); rd = max(rd, sqb(vec2(v.x + v.y, v.x - v.y) * 0.70711, h2, 0.30, 0.97));
-          if (!wide) { vec2 w = vec2(q.x, abs(q.y) - 6.0); rd = max(rd, sqb(vec2(w.x + w.y, w.x - w.y) * 0.70711, h2, 0.30, 0.97) * step(abs(q.y), 7.2)); }
-          dark = max(dark, sqb(q, 1.35, 0.33, 0.9));
+          bool wide = hx > 12.0; vec2 u = vec2(q.x + q.y, q.x - q.y) * 0.70711; float o = wide ? 8.05 : 6.0, H = wide ? 4.0 : 3.1, h2 = 1.70;
+          rd = sqb(u, H, 0.33, H * 2.0 / (wide ? 7.0 : 6.0));
+          // wide panels: a small square at either end of the diamond; small ones: the diamond's own sides run on past its corners
+          if (wide) { vec2 v = vec2(abs(q.x) - o, q.y); rd = max(rd, sqb(vec2(v.x + v.y, v.x - v.y) * 0.70711, h2, 0.30, 0.85)); }
+          else { vec2 a = abs(u); float e2 = fwidth(u.x) + 0.01; for (int i = 0; i < 2; i++) { vec2 b = i == 0 ? a : a.yx; rd = max(rd, (1.0 - smoothstep(0.33, 0.33 + e2, abs(b.x - H))) * step(b.y, H + 2.6) * (1.0 - smoothstep(0.37, 0.37 + e2, abs(fract(b.y / 1.033 + 0.5) - 0.5) * 1.033))); } }
+          dark = max(dark, sqb(u, 1.95, 0.42, 1.30));   // turned with the diamond, half its size (air03, p2-aer02)
           // the ground of the panel is cut on the diagonal, stone by stone
           vec2 us = u / 1.28; joint = max(joint * 0.3, ln(0.5 - max(abs(fract(us.x) - 0.5), abs(fract(us.y) - 0.5)), 0.006));
           c *= 0.95 + 0.10 * h21(floor(us) + 7.0);
         }
         if (kind == 3 && inn > 0.5 && d > 1.4) {
           vec3 hx3 = hexc(q, 2.5); float eg = ln(hx3.x, 0.05); joint = max(joint * 0.2, eg * 1.3);
-          c = mix(c, vec3(0.44, 0.415, 0.385), (1.0 - smoothstep(0.30, 0.36 + px, hx3.y)) * 0.8); c *= 0.94 + 0.12 * hx3.z;
-          rd = max(rd, (1.0 - smoothstep(0.10, 0.13 + px, abs(hx3.y - 0.42))) * 0.85 * clamp(1.0 - px * 0.8, 0.0, 1.0));
+          // pale round stones with a beige heart, darker stones filling between (p2-aer02); no red here
+          float rs = 1.0 - smoothstep(1.08, 1.13 + px, hx3.y); c *= mix(0.78, 1.04, rs); joint = max(joint, ln(hx3.y - 1.10, 0.04)); c = mix(c, vec3(0.42, 0.355, 0.275), (1.0 - smoothstep(0.42, 0.47 + px, hx3.y)) * 0.85); c *= 0.95 + 0.10 * hx3.z;
         }
+        if (kind == 2) dark = max(dark, ln(q.y, 0.07) * inn * step(1.2, d));   // one thin line down the middle of the plain panels
+        if (d < 0.0 || kind == 0) { vec2 g = abs(fract(p / 0.6) - 0.5); joint = max(joint, ln(0.5 - max(g.x, g.y), 0.010)); c *= vec3(0.98, 0.955, 0.90); }   // the ways between: small beige stones
         c *= 1.0 - joint * 0.30;
         c = mix(c, ink * (0.85 + 0.4 * n2), clamp(dark, 0.0, 1.0) * 0.92); c = mix(c, red * (0.8 + 0.45 * n2), clamp(rd, 0.0, 1.0) * 0.92);
         // foot traffic: broad dull and polished patches
         c *= 0.93 + 0.14 * n1;
         diffuseColor.rgb = c;
-        gR = 0.16 + 0.12 * h21(floor(s) + 3.0) + 0.16 * n2 + 0.10 * n1 + joint * 0.3;
+        gR = 0.20 + 0.05 * h21(floor(s) + 3.0) + 0.14 * n2 + 0.10 * n1 + joint * 0.3;
       }`.replaceAll('OTTX0', OTT.x0.toFixed(1)).replaceAll('OTTX1', OTT.x1.toFixed(1)).replaceAll('OTTZS', OTT.zS.toFixed(1)))
       .replace('#include <opaque_fragment>', `      { // by day a shadow also takes part of the sky's fill and the reflections: how much of the sun arrives, against all of it
         float full = 0.0;
@@ -96,13 +99,12 @@ export function floor(renderer, U, skip = () => [], outline = null) {   // outli
       {
         vec3 V = normalize(cameraPosition - vWq);
         float fres = 0.04 + 0.96 * pow(1.0 - clamp(V.y, 0.0, 1.0), 9.0);
-        // the polish draws reflections out along the line of sight: five taps, wider the rougher the stone
-        vec4 ruv = vRUv; { vec2 sl = floor(vWq.xz / 1.2); ruv.xy += (vec2(h21(sl + 11.0), h21(sl + 23.0)) - 0.5) * vec2(0.012, 0.03) * ruv.w; }   // no two slabs lie quite level
-         float sp = (0.006 + gR * 0.05) * ruv.w; vec3 rc = vec3(0.0); float ws = 0.0;
-        float dz = (h21(gl_FragCoord.xy) - 0.5) * 0.55;
-        for (int i = -2; i <= 2; i++) { float f = (float(i) + dz) / 2.0, w = exp(-f * f * 2.2); rc += w * min(texture2DProj(tRefl, ruv + vec4(0.0, f * sp, 0.0, 0.0)).rgb, vec3(4.0)); ws += w; }
+        // the polish draws reflections out along the line of sight into long soft streaks on solid stone (night09, marb02): five taps
+        vec4 ruv = vRUv; float sp = (0.012 + gR * 0.085) * ruv.w; vec3 rc = vec3(0.0); float ws = 0.0;
+        float dz = (h21(gl_FragCoord.xy) - 0.5) * 0.8;
+        for (int i = -2; i <= 2; i++) { float f = (float(i) + dz) / 2.0, w = exp(-f * f * 2.0); rc += w * min(texture2DProj(tRefl, ruv + vec4(0.07 * sp * f * float(1 - 2 * (i & 1)), f * sp, 0.0, 0.0)).rgb, vec3(3.0)); ws += w; }
         rc /= ws;
-        float k = mix(0.6, 1.0, uNight) * (1.0 - smoothstep(0.30, 0.62, gR) * 0.6);
+        float k = mix(0.6, 0.78, uNight) * (1.0 - smoothstep(0.30, 0.62, gR) * 0.6);
         float amt = uMir * clamp(k * (0.05 + fres * 0.95), 0.0, 0.8);
         diffuseColor.rgb *= 1.0 - amt;
         totalEmissiveRadiance += rc * amt * mix(0.85, 1.0, uNight);

@@ -58,7 +58,7 @@ the evening.
 `today` only.
 
 ## Known gaps
-- Visitors cast no real shadows, only a soft patch at their feet. The CHANGELOG lists the Codex findings still open.
+- Visitors who walk cast no real shadow, only a soft patch at their feet; those who stand do. The CHANGELOG lists the Codex findings still open.
 - No inscriptions (none verified): bands that carry texts in truth are plain scrolls.
 - The first (1951-55) enlargement is drawn with the second one's columns and arches; its own differ.
 - Gate number and places, hall grid and heights inside are read from photos, not surveyed.

@@ -194,3 +194,16 @@ PART E1 DONE
 - For publishing: new files medina/hotels.js, ridge.js, ridge-data.js, dem/make.py; medina/hills.js is deleted.
 Servers stopped, second build folder and tiles removed; nothing committed or published.
 PART E2 DONE
+
+# Step 4, part E3
+- 20:11 brief read; order: front and lamp, marble and inlay, dome, minaret light, Al-Baqi's ground, visitors
+- 20:37 E3 finished with the additions of 19:01; what was done against which finding: both CHANGELOGs
+- Photos corrected us: the red rings on the hexagon panels (strengthened in part B) are not there in p2-aer02; the dome's shoulder was up to 0.10 of its radius too slim; the dark ring in the panels was turned
+  45 degrees wrong and half too small. Lamp poles: camera of night-commons-2007 solved to 2.3 px; that they stand 6 m outside the wall is assumed.
+- GPU least ms, new / live in one run, load 60-90, live = the public site: mosque day 5.87/5.68 and 6.05/5.82, night 5.97/6.09 and 6.28/5.95; Al-Baqi day 5.11/4.99 (before the last trims), night
+  5.13/4.97. Some runs of the evening were disturbed (readings of 7-9 ms on both) and are not counted.
+- Map: 133 built areas, 120 on foot all free, 13 in the air; ten clicked, exact, the new one (lamp poles) too. Clicked right after opening: exact. Walk with keys, whole, both ways. Console clean in all eight frames.
+- Not measured: the time to open (no second build folder this time); the scene's script grew by about 10 KB.
+- For the people library (not changed): figures at 1-3 m still look plain (flat hands and faces, cloaks like shells); a cheap cast shadow for walkers would help every scene.
+Final frames, both views, day and night, desktop and phone: .work/medina/shots/new-*.jpg. New files: baqi/lamp-poles.js, medina/cast.js. Servers stopped; nothing committed or published.
+PART E3 DONE

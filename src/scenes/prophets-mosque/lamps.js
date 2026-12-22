@@ -3,7 +3,7 @@
 // blue-grey carved block with stars and a scalloped lip, and a granite head from which four gilded lanterns lean out,
 // one to a side, under a hipped brass roof with a ball and spike. 11.3 m in all, the head 2.6 m across. By night the
 // lanterns burn cold white (night01).
-import { CylinderGeometry, InstancedMesh, Object3D, Mesh, BufferGeometry, BufferAttribute } from 'three';
+import { SphereGeometry, ConeGeometry, CylinderGeometry, InstancedMesh, Object3D, Mesh, BufferGeometry, BufferAttribute } from 'three';
 import { K, tag } from './surface.js';
 import { at, box, drum, lathe, merge } from './kit.js';
 import { LAMPS } from './plan.js';
@@ -29,6 +29,11 @@ export function head(y0, s = 1, roof = true) {
   G.push(drum(0.52 * s / c, 0.52 * s / c, y0 - 0.06, y0 + 0.08, 8, K.GRANITE, Math.PI / 8), loft(0.47 * s, 0.82 * s, 0.16 * s, y0 + 0.08, y0 + 1.25 * s, K.ARAB));
   const y1 = y0 + 1.25 * s, y2 = y1 + 0.72 * s;
   G.push(loft(0.84 * s, 0.84 * s, 0.16 * s, y1, y2, K.SLATE, true), loft(0.88 * s, 0.88 * s, 0.17 * s, y1 - 0.02, y1 + 0.06, K.SLATE, true), loft(0.86 * s, 0.93 * s, 0.18 * s, y2 - 0.05 * s, y2 + 0.08 * s, K.SLATE, true), loft(0.93 * s, 0.6 * s, 0.18 * s, y2 + 0.08 * s, y2 + 0.081 * s, K.SLATE, true));
+  if (roof) for (let i = 0; i < 4; i++) {   // in relief: the boss on each shield, three stars on each block, a row of teeth over it
+    const a = i * Math.PI / 2, g = new SphereGeometry(0.105 * s, 8, 5); g.scale(1, 1, 0.6); g.rotateX(-0.27); G.push(tag(at(g, Math.sin(a) * 0.675 * s, y0 + 0.08 + 0.72 * s, Math.cos(a) * 0.675 * s, a), K.GRANITE));
+    for (const u of [-0.36, 0, 0.36]) { const c2 = new ConeGeometry(0.125 * s, 0.07 * s, 6, 1, true); c2.rotateX(Math.PI / 2); G.push(tag(at(c2, Math.sin(a) * 0.86 * s + Math.cos(a) * u * s, y1 + 0.36 * s, Math.cos(a) * 0.86 * s - Math.sin(a) * u * s, a), K.GREYSTAR)); }
+    for (let j = -3; j <= 3; j++) { const u = j * 0.21 * s; G.push(box(0.13 * s, 0.10 * s, 0.07 * s, Math.sin(a) * 0.93 * s + Math.cos(a) * u, y2 - 0.02 * s, Math.cos(a) * 0.93 * s - Math.sin(a) * u, K.GREYSTAR, a)); }
+  }
   G.push(loft(0.88 * s, 0.64 * s, 0.14 * s, y2 + 0.08 * s, y2 + 0.42 * s, K.GRANITE, true), box(1.16 * s, 1.5 * s, 1.16 * s, 0, y2 + 1.1 * s, 0, K.GRANITE));
   for (let i = 0; i < 4; i++) {
     const a = i * Math.PI / 2, L = [], h = 1.36 * s, y = y2 + 0.34 * s;
