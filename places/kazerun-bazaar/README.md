@@ -31,6 +31,7 @@ a little further back so that the wall's top and the sky show. The same camera s
 | wear, cables and fittings of its walls | `square-walls.js` | after `koj-3`, `ava-6` |
 | cartons and packets | `packs.js` | drawn, no lettering |
 | streets, Shohada Square, cars | `streets.js`, `car.js` | today only |
+| Shohada mosque of the bazaar, its tiles | `mosque.js`, `mosque-tiles.js` | today only, after `com-shohada-bazaar-mosque-of-kazerun-1..3`; court and rear partly inferred |
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
@@ -54,7 +55,10 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
 - Level streets (the real town falls about 2 % to the south-west). No measured plan was found.
 - The main lane between (2, 6) and (5, -22), the felt makers' lane, the dyers' square and the Shah Hamzeh lane: places inferred.
 - In the 1920s state nearly all shops can only be seen from the lane: the goods on their ledges block the way in. Today about 360 can be entered.
-- Not built yet: the Abafath shrine, the tiled Shohada mosque, the Shah Hamzeh shrine, the seminary (greyed on the map).
+- Not built yet: the Abafath shrine, the Shah Hamzeh shrine, the seminary (greyed on the map).
+- The Shohada mosque: its sizes are estimated from three photos; the lettering of its bands is not confirmed, so scrolls stand there; the court is
+  known only from what shows through its lattices, its prayer hall is closed off, and one door leaf stands open for the visitor. When the photos
+  were taken it was unfinished; whether the minarets have been finished since is not known. Its muqarnas is simpler than the real one.
 - The Haj Taj mosque's front is inferred and its inside is not built; nor is the inside of the 1920s bath.
 - Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.
 - Shop signs, roof boards and the monument's ribbon are blank: the real ones carry names of people and firms.

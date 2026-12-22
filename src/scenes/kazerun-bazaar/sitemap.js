@@ -1,5 +1,6 @@
 // The site map (src/lib/sitemap/README.md): the lanes, squares and streets of layout.js, north up, with the neighbours of the
 // bazaar that are not built yet. Outlines traced on the satellite image; the shrine and mosques after OpenStreetMap.
+import { MOSQUE } from './mosque.js';
 import { LANES, ALLEYS, STREETS, PLACES, SQ, sq, ROUND } from './layout.js';
 
 const NAME = {
@@ -23,7 +24,7 @@ export const sitemap = {
     { id: 'shohada', name: PLACES[2].name, kind: 'court', floor: 'g', poly: PLACES[2].poly, built: true, part: 'kazerun-bazaar/streets', goto: { pos: [-103, 0, -86], yaw: yawAt([-103, -86], ROUND.c), pitch: 0.12 } },
     { id: 'haj-taj', name: { fa: 'مسجد کوچک حاج‌تاج (نمای حدسی)', en: 'Small Haj Taj mosque (front inferred)' }, kind: 'building', floor: 'g', poly: [sq(-14, -0.4), sq(-14, -9), sq(-24, -9), sq(-24, -0.4)], built: true, h: 5.6, roof: 'dome', goto: { pos: [sq(-7, -1)[0], 0, sq(-7, -1)[1]], yaw: yawAt(sq(-7, -1), sq(-14, -4.7)), pitch: 0.1 } },
     { id: 'abafath-shrine', name: { fa: 'امامزاده اباالفتح', en: 'Abafath shrine' }, kind: 'building', floor: 'g', poly: P([[70, 0], [96, 0], [96, -24], [72, -30]]), built: false, h: 7 },
-    { id: 'shohada-mosque', name: { fa: 'مسجد شهدای بازار', en: 'Shohada mosque of the bazaar' }, kind: 'building', floor: 'g', poly: P([[-214, 102], [-184, 112], [-178, 88], [-208, 76]]), built: false, h: 9 },
+    { id: 'shohada-mosque', name: { fa: 'مسجد شهدای بازار', en: 'Shohada mosque of the bazaar' }, kind: 'building', floor: 'g', poly: P([[-214, 102], [-184, 112], [-178, 88], [-208, 76]]), built: true, h: 9, part: 'kazerun-bazaar/shohada-mosque', goto: { pos: [MOSQUE.x + 13 * Math.sin(MOSQUE.yaw), 0, MOSQUE.z + 13 * Math.cos(MOSQUE.yaw)], yaw: MOSQUE.yaw, pitch: 0.24 } },
     { id: 'shah-hamzeh', name: { fa: 'امامزاده شاه‌حمزه (جای آن حدسی است)', en: 'Shah Hamzeh shrine (its place is inferred)' }, kind: 'building', floor: 'g', poly: P([[172, -4], [196, 14], [210, -8], [186, -24]]), built: false, h: 9 },
     { id: 'seminary', name: { fa: 'مدرسهٔ علمیه و گنبد آن', en: 'Seminary and its dome' }, kind: 'building', floor: 'g', poly: P([[194, 312], [214, 322], [224, 300], [204, 291]]), built: false, h: 7, roof: 'dome' },
   ],

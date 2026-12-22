@@ -69,3 +69,20 @@ None. The shop signs are left blank: the texts in the photos are names of people
 ## Not found yet
 A measured plan; a photo older than the 1920s inside the bazaar; the year Abu Ishaq street was cut; names and places of the caravanserais and baths;
 night photos inside the lanes.
+
+## Shohada mosque
+
+On the west side of Shohada Square. Front line and depth traced on the satellite image (B); all heights and widths below are estimates from
+`com-shohada-bazaar-mosque-of-kazerun-1`, against the passer-by (taken as 1.7 m) and the traced front of 24.7 m.
+
+| What | Value | From |
+|---|---|---|
+| Portal | 7.4 m wide, 10.2 m high; arch 4.6 m wide, point at 8.0 m; about 2.6 m deep | photo 1, estimate |
+| Wings | tall bay 4.0 x 8.1 m with one lattice window, low bay 4.6 x 6.1 m with two | photo 1, estimate |
+| Foot | white marble under the portal (1.25 m), dark stone with pale engraved panels under the wings (1.1 m) | photo 1 |
+| Tiles | navy lettered band round the portal, turquoise spandrels, cream glazed-brick edges, a twisted turquoise rope round the arches, white vases at the foot of the bands; wings in a pale ten-pointed star net with turquoise and orange | photos 1-3 |
+| Muqarnas | navy and white cells in turquoise ribs, a star at the crown | photos 2, 3 |
+| Doors | turquoise steel, two leaves, star lattice above, a panel below; a smaller door in each side wall | photos 2, 3 |
+| Minarets | two unfinished shafts of yellow brick between brown steel, behind the tall bays | photo 1 |
+| Behind | gallery of bare yellow brick under steel joists; an arched opening to a court; across it a tiled front with a navy band and arches | photos 1, 2, through the lattices |
+| Lettering | not read with certainty: not reproduced | - |

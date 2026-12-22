@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass, the Shohada mosque
+- **Changed:** the mosque on the west side of Shohada Square built from its three photos: tiled portal with its muqarnas hood, wings with lattice
+  windows, turquoise doors, brick gallery, court, the unfinished minarets; open to walk into as far as the court; on the site map. The sheets of
+  tile are painted when the visitor first comes near.
+- **Left:** lettering (unconfirmed), prayer hall, a truer muqarnas.
+
 ## 2026-12-22: second pass, the opening view
 - **Changed:** checked against `koj-3` and `ava-6`: one great pan on a hook in place of the discs hung on the walls; walls with cracks, cement
   repairs, a dirt line, an uneven top, cables, a downpipe and a meter box; the crusted pier right of the shutter; the square's shops half dark

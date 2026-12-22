@@ -89,10 +89,11 @@ const EXTRA = {
   foot: `{ vec3 w1 = texture2D(tWear, vMapUv * 0.9).rgb; diffuseColor.rgb *= mix(vec3(1.0), vec3(0.6, 0.53, 0.44), smoothstep(1.7, 0.1, vWy + (w1.b - 0.5) * 2.0) * 0.7) * (1.0 - 0.25 * smoothstep(0.5, 0.7, w1.b)); }`,
   floor: `{ vec2 cl = floor(vMapUv * 4.0); float h = fract(sin(dot(cl, vec2(12.9898, 78.233))) * 43758.5453); vec3 w1 = texture2D(tWear, vMapUv * 0.11).rgb, w2 = texture2D(tWear, vMapUv * 0.63 + 0.3).rgb; vec3 dust = vec3(0.37, 0.33, 0.28);
     diffuseColor.rgb *= 0.84 + 0.24 * h; if (h > 0.982) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.245, 0.225) * (0.7 + 0.6 * w2.g), 0.9);   // a tile gone, filled with cement
-    float edge = (1.0 - smoothstep(0.7, 0.96, vLit.x + (w2.g - 0.5) * 0.3)) * step(0.62, vLit.x);   // (in the roofed lanes the light says nothing of the walls) diffuseColor.rgb = mix(diffuseColor.rgb, dust * (0.75 + 0.5 * w2.g), clamp(0.55 * smoothstep(0.46, 0.66, w1.g) + 0.75 * edge, 0.0, 0.85));
+    float edge = (1.0 - smoothstep(0.7, 0.96, vLit.x + (w2.g - 0.5) * 0.3)) * step(0.62, vLit.x);   // in the roofed lanes the light says nothing of the walls
+    diffuseColor.rgb = mix(diffuseColor.rgb, dust * (0.75 + 0.5 * w2.g), clamp(0.55 * smoothstep(0.46, 0.66, w1.g) + 0.75 * edge, 0.0, 0.85));
     diffuseColor.rgb *= 1.0 - 0.3 * smoothstep(0.6, 0.68, w2.g) - 0.3 * w2.r * step(0.5, h); }`,
 };
-function patch(m, hole, fine, worn, extra) {   // fine: the map's mean brightness, for grain seen close to
+export function patch(m, hole, fine, worn, extra) {   // fine: the map's mean brightness, for grain seen close to
   if (fine) m.userData.fine = fine;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, LIGHT); if (extra) s.uniforms.tWear = WEAR;

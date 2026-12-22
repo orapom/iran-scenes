@@ -1,6 +1,7 @@
 // The 1920s only (era `complete`): the caravanserai by the market square, its coffee-shop roof on stone columns; the bath
 // with rows of little domes on its flat roof; a mosque with its minarets (a traveller's account of the 1920s, NOTES.md). It gives neither plan
 // nor place: the types are simple ones after his words, their places inferred (NOTES.md#the-old-bazaar).
+import { inMosque } from './mosque.js';
 import { Group } from 'three';
 import { Bufs } from './geo.js';
 import { mats } from './mats.js';
@@ -13,7 +14,7 @@ export const meta = {
 // x, z: middle; yaw: its front (+z of its own frame) looks along (sin yaw, cos yaw)
 export const SITES = { serai: { x: -160, z: -161, yaw: -0.205, w: 36, d: 34 }, bath: { x: -13.2, z: -70.4, yaw: 0.877, w: 22, d: 16 }, mosque: { x: 48.9, z: -77, yaw: 1.41, w: 22, d: 20 } };
 const local = (s, x, z) => { const c = Math.cos(s.yaw), i = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z; return [dx * c - dz * i, dx * i + dz * c]; };
-export const reserved = (x, z, old) => old && Object.values(SITES).some((s) => { const p = local(s, x, z); return Math.abs(p[0]) < s.w / 2 + 0.4 && Math.abs(p[1]) < s.d / 2 + 0.4; });
+export const reserved = (x, z, old) => (old ? Object.values(SITES).some((s) => { const p = local(s, x, z); return Math.abs(p[0]) < s.w / 2 + 0.4 && Math.abs(p[1]) < s.d / 2 + 0.4; }) : inMosque(x, z, 0.6));
 
 // a wall from a to b (left to right as seen from its front) with pointed openings [middle, half width, springing, rise]
 function arcade(B, a, b, H, th, holes, o = {}) {

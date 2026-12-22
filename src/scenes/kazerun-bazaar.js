@@ -16,6 +16,7 @@ import { oldTown } from './kazerun-bazaar/old-town.js';
 import { land } from './kazerun-bazaar/land.js';
 import { trees } from './kazerun-bazaar/trees.js';
 import { goods } from './kazerun-bazaar/goods/index.js';
+import { mosqueAt } from './kazerun-bazaar/mosque.js';
 import { folk } from './kazerun-bazaar/folk.js';
 import { goodsBoxes } from './kazerun-bazaar/colliders.js';
 import { lampsOn } from '../lib/sky.js';
@@ -42,11 +43,11 @@ function build(ctx) {
   }
   lap('lanes'); const SB = new Bufs(), SG = new Group(); SG.name = 'square'; joints(SB, (l) => (!old ? l.roof : l.roof.startsWith('vault') ? 'vaultOld' : 'mats'), old); open.push(...square(SB, old)); SB.meshes(M, SG);
   const TB = new Bufs(), TG = new Group(); TG.name = 'streets'; open.push(...streets(TB, old)); TB.meshes(M, TG);
-  lap('streets'); const H = houses(M, old); lap('houses'); const L = land(M, old); lap('land'); const W = wares(M, old), O = old ? oldTown(M) : null;
+  lap('streets'); const H = houses(M, old); lap('houses'); const L = land(M, old); lap('land'); const W = wares(M, old), O = old ? oldTown(M) : null, Mq = old ? null : mosqueAt(M, renderer);
   if (old) { const b = open.filter((s) => s.f.lane === 'south').slice(0, 7); for (const s of b) s.trade = 'butcher'; }
   const spots = [...treeSpots]; if (!old) for (let i = 0; i < 7; i++) { const a = i * 0.898, k = ROUND.r * 0.4; spots.push([ROUND.c[0] + Math.cos(a) * k, ROUND.c[1] + Math.sin(a) * k, 'orange', 1.9]); }
   const T = trees(M, spots); lap('trees'); const GD = goods(M, open, old); lap('goods'); const box = goodsBoxes(open), people = folk(ctx, open, old, VIEW.pos);
-  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O); scene.add(root, ...people.groups);
+  root.add(lanes, SG, TG, H, L, W, T, GD.group, box); if (O) root.add(O); if (Mq) root.add(Mq); scene.add(root, ...people.groups);
 
   lap('people');
   // the sun, its shadows drawn round the visitor and only when they have moved
@@ -62,11 +63,11 @@ function build(ctx) {
   return {
     camera: VIEW, sky: { heading: HEAD, exact: true }, flock: { yMin: 16, yMax: 34, zMin: -90, zMax: -30 },
     explore: {
-      bounds: [[-196, -186], [60, -335], [200, -335], [205, 140], [60, 175], [-40, 130], [-196, 40]], ground: [L.children[0], ...[lanes, SG, TG, H].flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
-      solids: () => [lanes, SG, TG, H, W, box, O].filter(Boolean), posts: [...(old ? [] : posts), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
+      bounds: [[-226, -186], [60, -335], [200, -335], [205, 140], [60, 175], [-40, 130], [-226, 40]], ground: [L.children[0], ...[lanes, SG, TG, H, Mq].filter(Boolean).flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
+      solids: () => [lanes, SG, TG, H, W, box, O, Mq].filter(Boolean), posts: [...(old ? [] : posts), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
     },
     update(t, dt, camera) {
-      const p = camera.position; people.update(t, dt, camera); GD.place(p);
+      const p = camera.position; people.update(t, dt, camera); GD.place(p); if (Mq) Mq.userData.place(p);
       if (seen.distanceToSquared(p) > 64) { seen.copy(p); T.userData.place(p); }
       if (Math.hypot(p.x - mid.x, p.z - mid.z) > 9 || dir.angleTo(aimed) > 0.012) follow(p);
     },
