@@ -1,11 +1,11 @@
-// Copied from the Masuleh scene's trees3d.js and adapted: the plane trees (chenar), elms and pines along the banks
-// of the Zayandeh. The trees in 3D: a tapered trunk and a few limbs, and a crown built from many leaf clumps (each
-// clump three crossed cards of drawn leaves) set over the crown's volume. Every clump is lit as part of the crown (its
-// normal points out from the crown's middle, a little up), darker deep inside and underneath, and sways with the wind:
-// the whole crown leans slowly, each clump flutters on its own. Two instanced draws for all of them (wood, leaves).
+// The scene's trees and bushes in 3D (drawn the same way as the Masuleh scene's): a tapered trunk and a few limbs, and a
+// crown built from many leaf clumps (each three crossed cards of drawn leaves) set over the crown's volume. Every clump
+// is lit as part of the crown (its normal points out from the crown's middle, a little up), darker deep inside and
+// underneath, and sways with the wind: the whole crown leans slowly, each clump flutters on its own. Two instanced draws
+// for all of them (wood, leaves).
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
+  InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter,
 } from 'three';
 import { rng } from '../../tex.js';
 
@@ -21,7 +21,7 @@ const SHAPE = {
   hornbeam: { rx: 0.3, ry: 0.38, cy: 0.58, n: 40, cs: 0.18, limbs: 3, bark: [0.45, 0.45, 0.43] },
   alder: { rx: 0.22, ry: 0.4, cy: 0.56, n: 36, cs: 0.16, limbs: 3, bark: [0.3, 0.29, 0.28] },
   poplar: { rx: 0.11, ry: 0.44, cy: 0.54, n: 34, cs: 0.1, limbs: 0, bark: [0.55, 0.55, 0.5] },
-  bush: { rx: 0.5, ry: 0.32, cy: 0.36, n: 18, cs: 0.32, limbs: 0, bark: [0.3, 0.27, 0.22] },
+  bush: { rx: 0.5, ry: 0.34, cy: 0.4, n: 46, cs: 0.155, limbs: 0, bark: [0.3, 0.27, 0.22] },
 };
 
 function leafTexture() {
@@ -67,7 +67,7 @@ function clumpGeometry() {
 
 export function trees3d(patchMist = () => {}) {
   const uniforms = { uTime: { value: 0 } };
-  const leafMat = new MeshStandardMaterial({ map: leafTexture(), alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide, roughness: 0.85, metalness: 0 });
+  const leafMat = new MeshLambertMaterial({ map: leafTexture(), alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide });
   leafMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aCenter; attribute vec4 aWind;')
@@ -124,7 +124,7 @@ export function trees3d(patchMist = () => {}) {
       // clumps: mostly near the crown's surface (a shell), a few inside; poplar a tall column
       for (let k = 0, N = Math.round(S.n * 1.7); k < N; k++) {
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
-        const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.55, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
+        const l = Math.hypot(x, y, z) || 1, sh = t.kind === 'bush' ? R(0.35, 1.25) : Math.pow(R(0.55, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
         if (y < -0.55) y = -0.55 + (y + 0.55) * 0.3;   // the crown's underside is flatter
         const p = new Vector3(C.x + x * rx, C.y + y * ry, C.z + z * rx);
         // shade: deep and low is dark, the lit side bright
