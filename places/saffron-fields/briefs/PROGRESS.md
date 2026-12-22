@@ -84,3 +84,18 @@ Known: the far flowers and far leaves cost about 1 ms GPU each, the first place 
 Which plots are picked is imagined (`PICKED`, `DONE` in `plan.js`).
 
 DONE-A
+
+## Pass 3, part B, 16:28 to 16:51
+Done: items 4, 5 and the lighter refilling of 7; soil lifted, clods varied. Not committed, not published.
+Partly: item 6: land colour and banks at the mapped places; no area set `built`, since on foot the far track and plots are bare soil without ruts or stubble.
+The far track (`NE` in `plan.js`) is moved up to 6 m from the map's line, where the two traced outlines cross.
+Not reached: 6 ms GPU (equal to live). Biggest costs: far flowers, then near soil and land.
+Seen after the last change: set view by day measured; walking, flying and night run without errors. The last change itself (rounder middle-distance petals, greyer petals at night) was not looked at closely.
+Next: ruts and stubble on foot, the jacket, a Codex review.
+
+DONE-B
+
+## Orchestrator, 16:55: part B checked and published; stopped until the owner says go on
+Checked on desktop: day, night, walking; phone by day; no console errors. GPU least 7.4 and 8.4 ms against 8.0 and 7.1 for the version before
+(machine busy: equal within the noise; 6 ms not reached). No outside review of pass 3 yet: start the next pass with one.
+The jacket on the ground reads as a black patch from the opening view: lighter cloth or nearer.

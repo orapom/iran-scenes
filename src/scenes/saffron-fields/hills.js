@@ -3,6 +3,7 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial } from 'three';
 import { demAt } from './dem.js';
 import { FIELD, SKEW, TRACK, XS, ZS, PICKED, HOME, DONE } from './plan.js';
+import { AREA, aroundTexture } from './around.js';
 import { U, smooth, vnoise } from './shade.js';
 
 export const meta = {
@@ -31,11 +32,12 @@ export function build() {
   for (let j = 0; j < side - 1; j++) for (let i = 0; i < side - 1; i++) { const a = j * side + i; ix.push(a, a + side, a + 1, a + 1, a + side, a + side + 1); }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setIndex(ix); g.computeVertexNormals();
   const m = new MeshStandardMaterial({ vertexColors: true, roughness: 1 }); m.name = 'plain-and-hills';
+  const around = { value: aroundTexture() };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uNight = U.uNight; s.uniforms.uSoil = U.uSoil;
+    s.uniforms.uNight = U.uNight; s.uniforms.uSoil = U.uSoil; s.uniforms.uAround = around;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vW; uniform float uNight; uniform vec3 uSoil;
+      varying vec3 vW; uniform sampler2D uAround; uniform float uNight; uniform vec3 uSoil;
       float h2(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
       float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h2(i), h2(i+vec2(1,0)), f.x), mix(h2(i+vec2(0,1)), h2(i+vec2(1,1)), f.x), f.y); }
       ${PICKED_GLSL}`)
@@ -45,15 +47,17 @@ export function build() {
         diffuseColor.rgb *= 0.86 + 0.18 * vn(vW.xz * 1.7) + 0.12 * vn(vW.xz * 0.13);
         vec2 strip = vec2(floor((xs + 13.0 * h2(vec2(floor(vW.z / 260.0), 3.0))) / 78.0), floor(vW.z / 260.0)); float kind = h2(strip);
         vec3 plotCol = kind < 0.4 ? vec3(0.42, 0.33, 0.20) : kind < 0.75 ? vec3(0.27, 0.185, 0.115) : vec3(0.17, 0.19, 0.075);
+        vec2 au = (vW.xz - vec2(${AREA.x.toFixed(1)}, ${AREA.z.toFixed(1)})) / ${AREA.size.toFixed(1)} + 0.5; vec3 ac = texture2D(uAround, au).rgb; float aIn = smoothstep(0.5, 0.47, max(abs(au.x - 0.5), abs(au.y - 0.5)));   // the mapped neighbours
+        plotCol = mix(plotCol, ac * ac, aIn);
         bool inF = xs > ${FIELD.x[0]}.0 && xs < ${FIELD.x[1]}.0 && vW.z > ${FIELD.z[0]}.0 && vW.z < ${FIELD.z[1]}.0;
-        if (!inF) diffuseColor.rgb = mix(diffuseColor.rgb, plotCol * (0.8 + 0.4 * vn(vW.xz * vec2(0.9, 0.12))), 0.75 * flatK);
+        if (!inF) diffuseColor.rgb = mix(diffuseColor.rgb, plotCol * (0.8 + 0.4 * vn(vW.xz * vec2(0.9, 0.12))), mix(0.75, 0.95, aIn) * flatK);
         else {
           // rows of clumps too far to draw: broken along the row as well as across it, softened to a tone where too small to see
           float w = fwidth(xs) / 0.25, wz = fwidth(vW.z) / 0.7, row = mix(smoothstep(0.1, 0.8, 0.5 + 0.5 * cos(xs * 25.1327)), 0.5, clamp(w * 1.5, 0.0, 1.0));
           float tuft = mix(smoothstep(0.3, 0.6, vn(vec2(floor(xs * 4.0) * 7.3, vW.z * 1.4))), 0.6, clamp(wz * 1.2, 0.0, 1.0));
           float cover = row * tuft * smoothstep(0.1, 0.6, vn(vW.xz * 0.5) * 0.6 + vn(vW.xz * 0.12) * 0.4) * mix(1.6, 2.3, smoothstep(40.0, 160.0, dist));
           float pk = pickedAt(xs, vW.z);
-          vec3 crop = mix(vec3(0.265, 0.125, 0.52), vec3(0.135, 0.165, 0.062), pk); cover *= 1.0 - 0.3 * pk;
+          vec3 crop = mix(vec3(0.27, 0.125, 0.51), vec3(0.135, 0.165, 0.062), pk); cover *= 1.0 - 0.3 * pk;
           diffuseColor.rgb = mix(diffuseColor.rgb * 1.15, crop * (0.8 + 0.4 * vn(vW.xz * vec2(2.0, 0.6))), min(0.85, 0.06 + cover) * smoothstep(24.0, 52.0, dist));
         }
         // the dirt track along the field's edge: pale packed earth, two ruts, dry weeds between and beside them

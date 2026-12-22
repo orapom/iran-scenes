@@ -46,7 +46,7 @@ function build(ctx) {
     camera: CAM,
     sky: { ndc: [0.42, 0.62], heading: 72 },
     flock: { yMin: 14, yMax: 34, zMin: -170, zMax: -80 },
-    update(t, dt, camera = ctx.camera) { camera.updateMatrixWorld(); follow(camera); people.userData.crowd.update(t, dt, camera); },
+    update(t, dt, camera = ctx.camera) { camera.updateMatrixWorld(); follow(camera); people.userData.update(t, dt, camera); },
     applyColors(col, night, sky) {
       const { hemi, back, key } = lights;
       // the light comes from the real sun while it is up; else from where the moon stands in the set view

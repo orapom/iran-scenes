@@ -10,14 +10,22 @@ export const SKEW = { k: 0.15, z0: 30 };
 export const FIELD = { x: [-55, 23], z: [-240, 45] };
 export const across = (x, z) => x + SKEW.k * (SKEW.z0 - z);
 // 1 on the track's packed earth, 0 off it
-export const onTrack = (x, z) => Math.min(1, Math.max(0, (2.1 - Math.abs(across(x, z) - TRACK.x)) / 0.5));
+export const onTrack = (x, z) => Math.min(1, Math.max(0, (2.1 - Math.min(Math.abs(across(x, z) - TRACK.x), z < -205 ? offNE(x, z) : 9)) / 0.5));
+// the dirt track past the field's far end: the map's line, moved up to 6 m out where the two outlines, both traced by eye, cross
+export const NE = [[-708, -84], [-541, -122], [-282, -192], [-179, -226], [-104, -243], [-36, -251], [153, -243]];
+function offNE(x, z) {
+  let d = 9; for (let i = 1; i < NE.length; i++) { const [a, b] = NE[i - 1], u = NE[i][0] - a, v = NE[i][1] - b, t = Math.min(1, Math.max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v))); d = Math.min(d, Math.hypot(x - a - u * t, z - b - v * t)); }
+  return d;
+}
 export const TRACK = { x: 26 };   // the middle of the dirt track beside the field, across the rows
 export const XS = [-55, -31, -9, 23], ZS = [-240, -190, -141, -92, -44, 7, 45];
 const GAP = 0.6;
 const edge = (v, a) => { let d = 1e9; for (const q of a) d = Math.min(d, Math.abs(v - q)); return d; };
+// where the sack and the jacket lie, x, z, radius: nothing stands up through them
+export const LAID = [[1.25, -10.4, 0.42], [2.0, -10.2, 0.45]];
 // is something planted here?
 export function planted(x, z) {
-  const xs = across(x, z); return xs > FIELD.x[0] && xs < FIELD.x[1] && z > FIELD.z[0] && z < FIELD.z[1] && edge(xs, XS) > GAP && edge(z, ZS) > GAP;
+  const xs = across(x, z); return xs > FIELD.x[0] && xs < FIELD.x[1] && z > FIELD.z[0] && z < FIELD.z[1] && edge(xs, XS) > GAP && edge(z, ZS) > GAP && !LAID.some(([a, b, r]) => (x - a) ** 2 + (z - b) ** 2 < r * r);
 }
 // height of the earth banks between plots
 export function bank(x, z) {
@@ -27,7 +35,7 @@ export function bank(x, z) {
 // Which plots are already picked: a row per ZS span, a column per XS span; 1 picked, 0 in flower. HOME, the plot of the
 // set view, is half done: along each row the pickers have come from the far end as far as DONE says ([across, z]).
 export const PICKED = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [0, 0, 1], [0, 0, 0], [0, 1, 0]], HOME = [4, 2];
-export const DONE = [[-3.4, -44], [-0.6, -26], [1.0, -15], [5.0, -18], [7.2, -17], [7.9, -7.0], [10.2, -6.2], [11.6, -9.6], [23, -8]];
+export const DONE = [[-3.4, -44], [-0.6, -26], [1.0, -15], [5.0, -18], [6.4, -17], [6.9, -9], [7.9, -7.0], [10.2, -6.2], [11.6, -9.6], [23, -8]];
 export function doneTo(xs) {
   if (xs <= DONE[0][0]) return -1e3; let i = 1; while (i < DONE.length - 1 && xs > DONE[i][0]) i++;
   const [a, p] = DONE[i - 1], [b, q] = DONE[i]; return p + (q - p) * Math.min(1, (xs - a) / (b - a));

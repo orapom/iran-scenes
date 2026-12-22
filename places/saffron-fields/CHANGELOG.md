@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, part B, living petals, a sack, the neighbours' land
+- **Changed:** petals: obovate, widest past the middle, round-ended, curved with the cup instead of folded down the middle, uneven veins, pinker violet against the
+  sun. Soil near the eye lighter and warmer; clods fewer, uneven in size and number, two shapes. A white sack half full of flowers and a dark jacket by
+  the pickers (`sack.js`, `jacket.js`, `heap.js`). The site map's plots, tracks, railway and pond painted on the land at their places (`around.js`) in place of the invented
+  strips, low banks round the nearest. While walking, only the plants round the visitor are laid out again at each step, the far ones every 2.4 m.
+- **Reviewed by:** by eye against refs 14, 16, 04, 08, 09. Codex has not seen this version.
+- **Frame:** GPU 7.3-7.6 ms least; the live version in turn with it 7.2-7.6 (very busy machine). 2.1 M triangles (was 2.2). Laying out the plants: 6 ms median, was 17-19.
+- **Left:** GPU 6 ms not reached; neighbours not right on foot, still "not built" on the map; the jacket up close; squatting pickers (waiting for the shared pose).
+
 ## 2026-12-22: pass 3, part A, a half-picked field and real clods
 - **Changed:** part of the field is already picked: along each row the pickers have come from the far end, behind them stand only leaf tufts
   (`leaves.js`) with a few missed flowers; some other plots are picked too, near and in the far paint (`plan.js`, `rows.js`, `hills.js`). Rows in flower are dense

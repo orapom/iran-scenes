@@ -62,9 +62,9 @@ export function soilMaterial(far = false) {
         slope = (s1 * mix(0.9, 0.45, big) + s2 * mix(0.35, 1.15, big)) * (1.0 - 0.5 * dry);
         float hgt = mix(e1.b, e2.b, 0.25 + 0.6 * big), tone = gn(g * 0.6 + 11.0);
         vec3 soil = mix(vec3(0.60, 0.375, 0.25), vec3(0.68, 0.475, 0.325), smoothstep(0.3, 0.85, tone * 0.8 + 0.2 * dry));
-        soil *= (0.08 + 1.75 * hgt) * (0.8 + 0.4 * mix(gn(g * 420.0), 0.5, clamp(fwidth(g.x + g.y) * 300.0, 0.0, 1.0)));
+        soil *= (0.08 + 1.75 * min(hgt, 0.56 + 0.12 * hgt)) * (0.8 + 0.4 * mix(gn(g * 420.0), 0.5, clamp(fwidth(g.x + g.y) * 300.0, 0.0, 1.0)));
         soil = mix(soil, vec3(0.50, 0.35, 0.225), 0.75 * smoothstep(9.0, 28.0, distance(vG, cameraPosition)));   // into the land's own tone
-        diffuseColor.rgb = soil * vColor.rgb;
+        diffuseColor.rgb = soil * vColor.rgb * mix(vec3(1.40, 1.30, 1.21), vec3(1.0), smoothstep(5.0, 20.0, distance(vG, cameraPosition)));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.9, 0.95, 1.1) * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.6 * uNight);`)
       .replace('#include <normal_fragment_maps>', `vec3 upV = (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz;
         // seen flat along the ground, small slopes would draw out into ripples: there they fade; and porous earth shades softly
@@ -81,14 +81,14 @@ export function clodMaterial() {   // the same earth on loose clods, rough with 
       varying vec3 vO; varying float vUp; uniform float uNight; float h3(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
       float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); vec2 e = vec2(0.0, 1.0);
         return mix(mix(mix(h3(i), h3(i+e.yxx), f.x), mix(h3(i+e.xyx), h3(i+e.yyx), f.x), f.y), mix(mix(h3(i+e.xxy), h3(i+e.yxy), f.x), mix(h3(i+e.xyy), h3(i+e.yyy), f.x), f.y), f.z); }`)
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat na = n3(vO), nb = n3(vO * 3.7 + 5.0); diffuseColor.rgb = vec3(0.49, 0.31, 0.205) * (0.66 + 0.3 * na + 0.32 * nb) * mix(0.55, 1.05, smoothstep(-0.25, 0.45, vUp)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.35, 1.15, 1.0) * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.8 * uNight);')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat na = n3(vO), nb = n3(vO * 3.7 + 5.0); diffuseColor.rgb = vec3(0.59, 0.375, 0.245) * (0.66 + 0.3 * na + 0.32 * nb) * mix(0.55, 1.05, smoothstep(-0.25, 0.45, vUp)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.35, 1.15, 1.0) * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)), 0.8 * uNight);')
       .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + (viewMatrix * vec4(0.0, 0.35, 0.0, 0.0)).xyz + (vec3(na, nb, n3(vO * 2.0 + 9.0)) - 0.5) * 0.95);');
   }; return m;
 }
-export function clodGeometry(detail = 1) {
+export function clodGeometry(detail = 1, seed = 0) {
   const g = mergeVertices(new IcosahedronGeometry(1, detail).deleteAttribute('normal').deleteAttribute('uv')), p = g.attributes.position;
   // a ball cut by a few planes, its edges worn round, its face lumpy
-  const cuts = []; for (let i = 0; i < 11; i++) { const y = 1 - 2 * (i + 0.5) / 11, a = i * 2.4 + hash(i, 1, 79), q = Math.sqrt(1 - y * y); cuts.push([Math.cos(a) * q, y, Math.sin(a) * q, 0.52 + 0.48 * hash(i, 2, 79)]); }
+  const cuts = []; for (let i = 0; i < 11; i++) { const y = 1 - 2 * (i + 0.5) / 11, a = i * 2.4 + hash(i, 1, 79 + seed), q = Math.sqrt(1 - y * y); cuts.push([Math.cos(a) * q, y, Math.sin(a) * q, 0.52 + 0.48 * hash(i, 2, 79 + seed)]); }
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i); let w = 1; for (const [a, b, c, d] of cuts) { const f = (x * a + y * b + z * c) / d; if (f > 0) w += f ** 26; }
     const k = 1.12 * w ** (-1 / 26) * (0.82 + 0.36 * vnoise(x * 2.6 + y * 1.7 + 9, z * 2.6 - y * 2.1 + 5, 77)) + (detail > 1 ? 0.2 * (vnoise(x * 6 + y * 5, z * 6 - y * 4, 78) - 0.5) : 0); p.setXYZ(i, x * k, y * k, z * k);

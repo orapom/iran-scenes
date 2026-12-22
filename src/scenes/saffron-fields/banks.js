@@ -2,12 +2,13 @@
 // eye) they are drawn here, lumpy strips along the plan's lines, of the same earth.
 import { BufferGeometry, Float32BufferAttribute, Mesh } from 'three';
 import { SKEW, FIELD, XS, ZS } from './plan.js';
+import { outline } from './around.js';
 import { soilMaterial } from './soil.js';
 import { vnoise } from './shade.js';
 
 export const meta = {
   id: 'saffron-fields/banks', name: { fa: 'مرزهای خاکی کرت‌ها', en: 'Earth banks between plots' }, kind: 'terrain', place: 'saffron-fields',
-  made: 'code', size: { w: 78, d: 285, h: 0.2 }, sources: ['NOTES.md'], budget: { tris: 16000 },
+  made: 'code', size: { w: 78, d: 285, h: 0.2 }, sources: ['NOTES.md'], budget: { tris: 32000 },
 };
 const PROFILE = [[-0.62, -0.03], [-0.3, 0.11], [0, 0.19], [0.3, 0.11], [0.62, -0.03]];
 export function build({ land = () => 0 } = {}) {
@@ -22,6 +23,8 @@ export function build({ land = () => 0 } = {}) {
   };
   for (const xs of XS) line((t, a) => { const z = FIELD.z[0] + (FIELD.z[1] - FIELD.z[0]) * t; return [xOf(xs + a, z), z]; }, 330, true);
   for (const z of ZS) line((t, a) => [xOf(FIELD.x[0] + (FIELD.x[1] - FIELD.x[0]) * t, z + a), z + a], 100, false);
+  // low banks round the nearest mapped plots
+  for (const id of ['strip-n1', 'orchard', 'strip-s1']) { const p = outline(id); p.forEach(([ax, az], i) => { const [bx, bz] = p[(i + 1) % p.length], L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L, nz = (bx - ax) / L; line((t, a) => [ax + (bx - ax) * t + nx * a, az + (bz - az) * t + nz * a], Math.min(260, Math.ceil(L / 1.2)), Math.abs(nx) > 0.5); }); }
   // both directions face up whatever way a line was wound
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
   for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3]; if ((P[b + 2] - P[a + 2]) * (P[c] - P[a]) - (P[b] - P[a]) * (P[c + 2] - P[a + 2]) < 0) { const q = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = q; } }

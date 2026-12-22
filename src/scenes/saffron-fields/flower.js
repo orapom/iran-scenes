@@ -9,28 +9,29 @@ export const meta = {
 };
 const lin = (h) => { const c = new Color(h); return [c.r, c.g, c.b]; };
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-const THROAT = lin('#5a2f9e'), MID = lin('#8a5fd0'), TIP = lin('#b897ea'), TUBE = lin('#eadcf0'), RED = lin('#c01208'), REDTIP = lin('#e63a12'), YEL = lin('#ffb70f');
+const THROAT = lin('#5b2790'), MID = lin('#7d45c8'), TIP = lin('#ab7ee6'), TUBE = lin('#e2d2e6'), TUBE2 = lin('#6e3f7c'), RED = lin('#c01208'), REDTIP = lin('#e63a12'), YEL = lin('#ffb70f');
 const LEAF = lin('#5d8a34'), LEAF0 = lin('#c9cfae');
 const TAU = Math.PI * 2;
 
 // one flower; open 0 (bud) .. 1 (wide), lod 0 near, 1 middle, 2 far, 3 farthest (12 triangles)
 export function flowerGeometry(open, seed, lod) {
   const g = new Geo(), r = (k) => hash(seed, k, 91), H = 0.022 + 0.022 * r(1);   // the throat's height over the soil
-  const nu = [6, 3, 2, 1][lod], nv = [7, 4, 2, 1][lod], out = Math.floor(r(2) * 6);   // `out`: the tepal that leans right out
+  const nu = [8, 4, 2, 1][lod], nv = [7, 4, 2, 1][lod], out = Math.floor(r(2) * 6);   // `out`: the tepal that leans right out
   for (let k = 0; k < 6; k++) {
     const inner = k % 2, az = (k / 6) * TAU + (r(10 + k) - 0.5) * 0.34;
-    const L = (inner ? 0.043 : 0.047) * (0.9 + 0.2 * r(20 + k)), W = (inner ? 0.0122 : 0.0132) * (0.9 + 0.2 * r(30 + k));
+    const L = (inner ? 0.042 : 0.047) * (0.9 + 0.2 * r(20 + k)), W = (inner ? 0.0118 : 0.0136) * (0.9 + 0.2 * r(30 + k));
     const o = Math.max(0, open + (r(40 + k) - 0.5) * 0.42 * open + (k === out && open > 0.5 ? 0.42 : 0)), a0 = 0.2 + 0.85 * o, a1 = -0.2 + 0.7 * o + (inner ? -0.1 : 0.08);
     const ca = Math.cos(az), sa = Math.sin(az), path = [[0.0022, 0]], N = 26;   // the midrib: radius, height
     for (let i = 1; i <= N; i++) { const v = i / N, a = a0 + (a1 - a0) * v ** 0.8 + (v > 0.7 ? (v - 0.7) ** 2 * 7 * o * (0.4 + r(65 + k)) : 0), q = path[i - 1]; path.push([q[0] + Math.sin(a) * L / N, q[1] + Math.cos(a) * L / N]); }
     const twist = (r(50 + k) - 0.5) * 0.5, wave = r(60 + k) * 6, side = r(55 + k) - 0.5;
     g.grid(nu, nv, (uu, vv) => {
       // the grid's last row is itself the rounded end with its slight point, so few triangles still make a round tepal
-      const u = uu * 2 - 1, au = Math.abs(u), v = vv * (1 - (lod === 3 ? 0.12 : 0.3) * au ** 2.6 - 0.035 * au), f = v * N, i = Math.min(N - 1, Math.floor(f)), t = f - i, A = path[i], B = path[i + 1];
-      const w = W * (0.16 + 0.84 * smooth(-0.05, 0.62, vv)) * (1 - 0.3 * smooth(0.6, 1, vv));
-      const x = u * w, cup = (1.35 - 0.75 * Math.min(1, o)) * x * x / 0.013 * (1 - 0.55 * v), roll = au ** 3 * smooth(0.35, 0.9, v) * 0.0022 * Math.min(1, o + 0.2);   // edges curl in low down and roll out near the end
+      const u = uu * 2 - 1, au = Math.abs(u), v = vv * (1 - (lod === 3 ? 0.14 : 0.27) * au ** 2.3 - 0.015 * au), f = v * N, i = Math.min(N - 1, Math.floor(f)), t = f - i, A = path[i], B = path[i + 1];
+      const w = W * (0.2 + 0.8 * smooth(-0.1, 0.68, vv)) * (1 - 0.2 * smooth(0.72, 1, vv));   // obovate: widest past the middle
+      const x = u * w, ra = A[0] + (B[0] - A[0]) * t, cup = x * x / (2 * (ra + 0.0045)) * (1.25 - 0.5 * v) * (1 - 0.35 * Math.min(1, o) * v),   // across, it follows the round of the cup: no fold down the middle
+         roll = au ** 3 * smooth(0.35, 0.9, v) * 0.0022 * Math.min(1, o + 0.2);   // edges curl in low down and roll out near the end
       const wv = Math.sin(v * 8 + wave + u * 2.6) * 0.0013 * u * u * v + Math.sin(v * 15 + wave * 2) * 0.0005 * au * v;
-      const rad = Math.max(0.0006, A[0] + (B[0] - A[0]) * t - cup + roll + wv + (inner ? -0.0009 : 0.0007)), y = A[1] + (B[1] - A[1]) * t + twist * x * v + cup * 0.5 * o - roll * 0.6 * o + wv * 0.6, xx = x + side * 0.008 * v * v;
+      const rad = Math.max(0.0006, ra - cup + roll + wv + (inner ? -0.0004 - 0.0022 * v : 0.0007)), y = A[1] + (B[1] - A[1]) * t + twist * x * v + cup * 0.5 * o - roll * 0.6 * o + wv * 0.6, xx = x + side * 0.008 * v * v;
       return { p: [ca * rad - sa * xx, H + y, sa * rad + ca * xx], c: v < 0.35 ? mix(THROAT, MID, v / 0.35) : mix(MID, TIP, (v - 0.35) / 0.65), a: [u, v, 1] };
     });
   }
@@ -41,12 +42,12 @@ export function flowerGeometry(open, seed, lod) {
     return g.done();
   }
   const sides = lod ? 3 : 5, seg = lod ? 3 : 6;
-  g.tube([[0, -0.012, 0, 0.0021], [0, H * 0.55, 0, 0.0021], [0, H + 0.003, 0, 0.0034]], lod ? 4 : 8, (v) => mix(TUBE, MID, v ** 3 * 0.5));
+  g.tube([[0, -0.012, 0, 0.0021], [0, H * 0.55, 0, 0.0021], [0, H + 0.003, 0, 0.0034]], lod ? 4 : 8, (v) => mix(mix(TUBE, TUBE2, r(97) * 0.8), MID, v ** 3 * 0.5));
   for (let k = 0; k < 3; k++) {
     // stigma: thin from the throat, then out between two tepals, curling and widening only at the end to a trumpet
     let az = (k / 3) * TAU + 0.52 + (r(70 + k) - 0.5) * 0.7, d = 0.0008, y = H + 0.01; const L = 0.03 + 0.01 * r(75 + k), lean = (0.12 + 1.5 * Math.min(1, open)) * (0.6 + 0.7 * r(80 + k)), curl = (r(85 + k) - 0.5) * 1.5, pts = [];
     let px = Math.cos(az) * d, pz = Math.sin(az) * d;
-    for (let i = 0; i <= seg; i++) { const v = i / seg, a = 0.08 + lean * v ** 1.1 + curl * 0.5 * v * v; pts.push([px, y, pz, v > 0.99 ? 0.0014 : 0.00036 + 0.0006 * v ** 2]); az += curl / seg; px += Math.cos(az) * Math.sin(a) * L / seg; pz += Math.sin(az) * Math.sin(a) * L / seg; y += Math.cos(a) * L / seg; }
+    for (let i = 0; i <= seg; i++) { const v = i / seg, a = 0.08 + lean * v ** 1.1 + curl * 0.5 * v * v; pts.push([px, y, pz, v > 0.99 ? 0.0014 : 0.0005 + 0.0007 * v ** 2]); az += curl / seg; px += Math.cos(az) * Math.sin(a) * L / seg; pz += Math.sin(az) * Math.sin(a) * L / seg; y += Math.cos(a) * L / seg; }
     g.tube(pts, sides, (v) => mix(RED, REDTIP, v ** 3));
     // stamen: a short thread and a long, fat yellow anther
     const b = (k / 3) * TAU + 0.52 + TAU / 6, x = Math.cos(b), z = Math.sin(b), s = 0.003 + 0.0045 * Math.min(1, open);
@@ -64,7 +65,7 @@ export function flowerGeometry(open, seed, lod) {
 }
 
 // [openness, seed]: the variants the field is planted with
-export const VARIANTS = [[0.02, 3], [0.38, 11], [0.6, 23], [0.78, 37], [0.95, 41], [1.12, 59]];
+export const VARIANTS = [[0.04, 3], [0.42, 11], [0.68, 23], [0.86, 37], [1.02, 41], [1.2, 59]];
 
 export function flowerMaterial() {
   const m = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.62, metalness: 0 });
@@ -77,21 +78,23 @@ export function flowerMaterial() {
         float pet = max(vPart.z, 0.0), leaf = max(-vPart.z, 0.0), up = vPart.x, vp = vPart.y;
         // fine veins that leave the base together and fork on the way out
         float bend = sin(vp * 9.0 + up * 6.0) * 0.12 + sin(vp * 23.0 + up * 17.0) * 0.05;
-        float q1 = up * 7.0 + bend, q2 = up * 14.0 + bend * 2.0 + 0.5;
+        float fan = up * (1.0 - 0.25 * vp), q1 = fan * 8.0 + bend, q2 = fan * 19.0 + bend * 2.0 + 0.5;
         float v1 = smoothstep(0.80, 1.0, abs(cos(q1 * 1.5708))) * (1.0 - smoothstep(0.3, 1.0, fwidth(q1)));
         float v2 = smoothstep(0.80, 1.0, abs(cos(q2 * 1.5708))) * (1.0 - smoothstep(0.3, 1.0, fwidth(q2))) * smoothstep(0.3, 0.6, vp);
-        float vein = max(v1 * (1.0 - 0.75 * vp), v2 * 0.45 * (1.0 - 0.5 * vp));
+        float vein = max(v1 * (1.0 - 0.5 * vp) * (0.35 + 0.65 * fract(sin(floor(q1 * 0.5 + 0.5) * 12.99) * 43.7)), v2 * (1.0 - 0.4 * vp) * fract(sin(floor(q2 * 0.5 + 0.5) * 78.23) * 43.7));   // no two alike
+        float streak = (0.5 + 0.5 * sin(fan * 11.0 + vp * 1.5 + 2.0 * sin(fan * 4.0 + 1.0))) * (0.5 + 0.5 * sin(fan * 27.0 - vp * 2.0)) * (1.0 - smoothstep(0.05, 0.25, fwidth(up)));
         float inside = gl_FrontFacing ? 1.0 : 0.0;
         vec3 petal = diffuseColor.rgb * mix(vec3(1.14, 1.12, 1.06), mix(vec3(0.72, 0.60, 0.84), vec3(1.0), smoothstep(0.1, 0.8, vp)), inside);
-        petal = mix(petal, petal * vec3(0.50, 0.32, 0.62), vein * 0.75);
-        petal = mix(petal, petal * 1.18 + 0.03, smoothstep(0.7, 1.0, max(abs(up), vp)) * 0.6);   // thin pale edge
+        petal = mix(petal, petal * vec3(0.52, 0.32, 0.62), vein * 0.7);
+        petal *= mix(vec3(1.0), vec3(1.16, 1.22, 1.08), streak * vp) * mix(vec3(0.93, 0.88, 0.95), vec3(1.0), smoothstep(0.0, 0.35, abs(up)));   // light streaks between the veins
+        petal = mix(petal, petal * 1.18 + 0.03, smoothstep(0.62, 1.0, max(abs(up), vp)) * 0.7);   // thin pale edge
         diffuseColor.rgb = mix(diffuseColor.rgb, petal, pet);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.75, 0.80, 0.62), leaf * mix(1.0 - smoothstep(0.12, 0.3, abs(up)), 0.12, smoothstep(0.25, 0.8, fwidth(up))) * 0.7);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.40, 0.42) * (0.30 + 1.7 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), 0.8 * uNight);   // little colour by moonlight`)
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.40, 0.42) * (0.30 + 1.7 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), 0.88 * uNight);   // little colour by moonlight`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 sv = normalize((viewMatrix * vec4(uSun, 0.0)).xyz);
         float thru = max(dot(-normal, sv) * 0.85 + 0.15, 0.0) * max(pet, 0.4), thin = pet > 0.5 ? 0.45 + 0.55 * vp : 1.0;
-        reflectedLight.directDiffuse += uSunCol * mix(diffuseColor.rgb, vec3(0.42, 0.30, 0.88), 0.4 * pet) * thru * thin * mix(vec3(0.27, 0.29, 0.36), vec3(0.2), uNight);
+        reflectedLight.directDiffuse += uSunCol * mix(diffuseColor.rgb, vec3(0.50, 0.22, 0.90), 0.45 * pet) * thru * thin * mix(mix(vec3(0.27, 0.29, 0.36), vec3(0.30, 0.31, 0.38), pet), vec3(0.2), uNight);
         float edge = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 3.0) * pet;
         reflectedLight.directDiffuse += uSunCol * uNight * vec3(0.05, 0.052, 0.06) * (edge + 0.5 * smoothstep(0.8, 1.0, max(abs(up), vp)) * pet);   // moonlit rim`);
   };
