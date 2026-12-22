@@ -4,6 +4,25 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the palace quarter, pass 4
+- **Stones and joints** after f110: faces split in one to three planes instead of a fan of facets, a wider range of tones, dark brown mortar and joints.
+  Brightness of the shaded door wall: mean 107,92,70 with a spread of 23.5 (was 121,108,90 and 16; the photo 102,85,68 and 42).
+- **Hall floor** pale and warm (b014, f110): 189,177,160 where it was 152,142,129 (the photo 207,199,187).
+- **Rubble mass** left and right of the great door raised to the door wall's own height, in bigger loose stones with dark gaps (f110). The niches darker inside.
+- **N rooms** NW of z -21 now ~1 m stumps, the great wall's end broken down, its outer half lower than the inner, the iwan's piers
+  stepping down to the NE (b105, c034, b008).
+- **New parts:** `heaps.js` (fallen rubble along the N rooms and NE of the iwan, brown spoil heaps SE; walkable), `paths.js` (four trodden paths,
+  read off b105 with its camera fitted to the plan; today only), `moonlight.js` (the stones lose their colour by moonlight).
+- High dry tussocks at the wall feet, scaffold rust brown, the iwan's pale strips worn; the complete hall's floor no longer cold grey.
+- Fixed: grass floating NE of the iwan on a mound whose mesh was never drawn (the mound is left out).
+- Tested: every room, passage and stair walked in both states, heaps, paths and banks stood on, all built map areas jumped to, console clean. The site
+  map's flags are unchanged (nothing newly opened).
+- **Reviewed by:** own review against 30 photos (`reviews/2026-12-22-self-palace-4.md`). Codex: unavailable (usage limit).
+- **Assumed:** heights of the heaps; positions read off one oblique photo are good to a few metres, the heaps and the path by the N rooms shifted ~8 m NE to clear the plan's walls.
+- **Still missing:** the stucco remains under the small shelter (no photo found); people of 270 AD; the complete outer walls and
+  dome plain for want of evidence; the rest of Valerian's palace (unexcavated).
+- Frame time: still over budget, see README.
+
 ## 2026-12-22: the palace quarter, pass 3
 - **The hall's wall heights read again face by face** (b014, b043, b022, f219, f230, f237): whole arched niches on the N flank, up
   the NW arm and both sides of the SE door (its wall peaked at ~5.2 m), only their sills on the low NE and E flanks.

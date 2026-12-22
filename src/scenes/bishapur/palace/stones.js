@@ -27,8 +27,8 @@ const rough = (r) => Math.floor(r() * ROUGH), square = (r) => ROUGH + Math.floor
 
 // limestone: cream, grey, rosy, some ochre, a few pale fresh breaks, side by side (f029, f003, f219)
 function toneOf(r, y) {
-  const q = r(), b = (0.74 + r() * 0.36) * (y < 0.5 ? 0.86 + y * 0.28 : 1);
-  const c = q < 0.36 ? [0.92, 0.86, 0.755] : q < 0.6 ? [0.82, 0.81, 0.79] : q < 0.74 ? [0.68, 0.675, 0.665] : q < 0.85 ? [0.88, 0.775, 0.69] : q < 0.92 ? [0.9, 0.79, 0.61] : [1.0, 0.975, 0.93];
+  const q = r(), b = (0.56 + Math.pow(r(), 0.8) * 0.62) * (y < 0.5 ? 0.8 + y * 0.4 : 1);
+  const c = q < 0.36 ? [0.96, 0.86, 0.71] : q < 0.6 ? [0.84, 0.785, 0.69] : q < 0.74 ? [0.6, 0.55, 0.48] : q < 0.85 ? [0.9, 0.765, 0.64] : q < 0.92 ? [0.92, 0.77, 0.54] : [1.1, 1.05, 0.95];
   return [c[0] * b, c[1] * b, c[2] * b];
 }
 
@@ -115,9 +115,9 @@ export function palaceStones(faces, tops, arches, mat) {
     for (const [x0, z0, x1, z1, h0, h1, h2, h3] of P.tops) {
       const sl = Math.hypot(1, (h1 + h2 - h0 - h3) / 2 / (x1 - x0), (h3 + h2 - h0 - h1) / 2 / (z1 - z0)); let k = (x1 - x0) * (z1 - z0) * 27 * Math.min(7, 1 + (sl - 1) * 4); k = Math.floor(k) + (r() < k % 1 ? 1 : 0);
       for (; k > 0; k--) {
-        const s = r(), t = r(), x = x0 + (x1 - x0) * s, z = z0 + (z1 - z0) * t, y = (h0 * (1 - s) + h1 * s) * (1 - t) + (h3 * (1 - s) + h2 * s) * t, z2 = 0.09 + Math.pow(r(), 2.2) * 0.23;
+        const s = r(), t = r(), x = x0 + (x1 - x0) * s, z = z0 + (z1 - z0) * t, y = (h0 * (1 - s) + h1 * s) * (1 - t) + (h3 * (1 - s) + h2 * s) * t, z2 = sl > 1.22 ? 0.13 + Math.pow(r(), 1.7) * 0.25 : 0.09 + Math.pow(r(), 2.2) * 0.23;   // (the deep heaps' stones are bigger: f110)
         const a = r() * 6.283, b = (r() - 0.5) * 1.3, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), lx = z2 * (1 + r() * 0.75), ly = z2 * (0.75 + r() * 0.45), g = LOOSE + Math.floor(r() * 3);
-        S[g].push([ca * lx, 0, -sa * lx, 0, sa * sb * ly, cb * ly, ca * sb * ly, 0, sa * cb * z2, -sb * z2, ca * cb * z2, 0, x, y + ly * 0.28, z, 1]); const c = toneOf(r, 1); T[g].push([c[0] * 0.8, c[1] * 0.81, c[2] * 0.82]);
+        S[g].push([ca * lx, 0, -sa * lx, 0, sa * sb * ly, cb * ly, ca * sb * ly, 0, sa * cb * z2, -sb * z2, ca * cb * z2, 0, x, y + ly * 0.28, z, 1]); const c = toneOf(r, 1); T[g].push([c[0] * 0.95, c[1] * 0.94, c[2] * 0.93]);
       }
     }
     P.g = new Group(); P.near = new Group(); P.mid = new Group(); P.far = new Group(); P.g.add(P.near, P.mid, P.far);
@@ -127,7 +127,7 @@ export function palaceStones(faces, tops, arches, mat) {
       if (k < ROUGH || k >= LOOSE) { const len = (e) => Math.hypot(e[0], e[1], e[2]), o = S[k].map((_, i) => i).sort((a, b) => len(S[k][b]) - len(S[k][a])); S[k] = o.map((i) => S[k][i]); T[k] = o.map((i) => T[k][i]); }
       const m = new InstancedMesh(g, mat, S[k].length); S[k].forEach((e, i) => { M.fromArray(e); m.setMatrixAt(i, M); m.setColorAt(i, col.setRGB(...T[k][i])); });
       m.castShadow = k >= LOOSE; m.receiveShadow = true; m.userData.noCollide = true; m.computeBoundingSphere(); P.near.add(m);
-      for (const [grp, geo, a, b] of [[P.mid, midShapes()[k], 0.8, 0.6], [P.far, farShapes()[k], 0.5, 0.35]]) { const f = new InstancedMesh(geo, mat, S[k].length); f.instanceMatrix = m.instanceMatrix; f.instanceColor = m.instanceColor; f.boundingSphere = m.boundingSphere; if (k < ROUGH || k >= LOOSE) f.count = Math.ceil(S[k].length * (k < ROUGH ? a : b)); f.receiveShadow = true; f.userData.noCollide = true; grp.add(f); }
+      for (const [grp, geo, a, b] of [[P.mid, midShapes()[k], 0.8, 0.85], [P.far, farShapes()[k], 0.5, 0.75]]) { const f = new InstancedMesh(geo, mat, S[k].length); f.instanceMatrix = m.instanceMatrix; f.instanceColor = m.instanceColor; f.boundingSphere = m.boundingSphere; if (k < ROUGH || k >= LOOSE) f.count = Math.ceil(S[k].length * (k < ROUGH ? a : b)); f.receiveShadow = true; f.userData.noCollide = true; grp.add(f); }
     });
     G.add(P.g);
   }

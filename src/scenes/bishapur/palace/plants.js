@@ -7,6 +7,7 @@ import { fbm, groundY } from '../site.js';
 import { mulberry, FLOORS, TEMPLE, PF, toWorld } from './plan.js';
 import { scatter } from './scatter.js';
 import { bankRise } from './banks.js';
+import { pathDist } from './paths.js';
 
 export const meta = {
   id: 'bishapur/palace-plants', name: { fa: 'علف‌های کف و دیوارهای کاخ', en: 'Palace: grass on floors and wall tops' },
@@ -25,6 +26,18 @@ function tuft(r, blades, { low = false, leaf = false } = {}) {
     P.push(x - ca, 0, z - sa, x + ca, 0, z + sa, mx + ca, my, mz + sa, x - ca, 0, z - sa, mx + ca, my, mz + sa, mx - ca, my, mz - sa, mx - ca, my, mz - sa, mx + ca, my, mz + sa, tx, ty, tz); T.push(0, 0, 0.6, 0, 0.6, 0.6, 0.6, 0.6, 1);
   }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('aT', new Float32BufferAttribute(T, 1)); const n = new Float32Array(P.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; g.setAttribute('normal', new Float32BufferAttribute(n, 3)); return g;
+}
+
+// a high tussock: thin blades and stalks standing up and arching out
+function tussock(r, n) {
+  const P = [], T = [], N = [];
+  for (let b = 0; b < n; b++) {
+    const e = r() * 6.283, d = Math.sqrt(r()) * 0.09, x = Math.cos(e) * d, z = Math.sin(e) * d, h = 0.24 + r() * 0.36, l = 0.06 + r() * 0.3, w = 0.003 + r() * 0.003, q = e + (r() - 0.5), c = -Math.sin(q) * w, s = Math.cos(q) * w;
+    const [A, B, C] = [[0, 0, 1], [0.55, l * 0.3, 0.8], [1, l, 0]].map(([t, o, k]) => [x + Math.cos(q) * o, h * (t - (t === 1 ? l * 0.35 : 0)), z + Math.sin(q) * o, k]);
+    const p = (v, sg) => P.push(v[0] + c * sg * v[3], v[1], v[2] + s * sg * v[3]);
+    p(A, -1); p(A, 1); p(B, 1); p(A, -1); p(B, 1); p(B, -1); p(B, -1); p(B, 1); p(C, 0); T.push(0, 0, 0.55, 0, 0.55, 0.55, 0.55, 0.55, 1); for (let i = 0; i < 9; i++) N.push(0, 1, 0);
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('aT', new Float32BufferAttribute(T, 1)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); return g;
 }
 
 export function build(ctx = {}) {
@@ -46,6 +59,8 @@ export function build(ctx = {}) {
     for (let k = Math.floor(n * 16 + r()); k > 0; k--) tall.push([x0 + (x1 - x0) * r(), y - 0.03, z0 + (z1 - z0) * r(), 0.8 + r() * 1.1, r() < 0.4 ? green : dry]);
     for (let k = Math.floor(n * 16 + r()); k > 0; k--) mats.push([x0 + (x1 - x0) * r(), y + 0.01, z0 + (z1 - z0) * r(), 1 + r() * 0.8, r() < 0.5 ? green : dry]);
   }
+  // high dry tussocks and fresh ones among them, in clumps at the walls' feet (f110: 0.4-0.8 m, left of the great door)
+  const straw = []; for (const [x, z, n, R] of [[12.6, -4.0, 26, 1.3], [14.4, -3.9, 16, 0.9], [17.6, 3.7, 14, 0.9], [16, 4.1, 9, 0.8], [10.7, -7.5, 9, 0.8], [-10.8, 9, 10, 1], [3.6, 17.8, 10, 0.8], [-3.7, 14, 8, 0.8], [-17.6, -3.8, 9, 0.8], [10.6, 10.4, 12, 1], [-26.4, -20, 14, 1.2], [-43.6, -8, 12, 1.2]]) for (let k = 0; k < n; k++) { const a = r() * 6.283, d = Math.pow(r(), 0.7) * R; straw.push([x + Math.cos(a) * d * 1.5, -0.02, z + Math.sin(a) * d * 0.5, 0.7 + r() * 0.75, r() < 0.78 ? [1.25, 1.02, 0.6] : [0.6, 0.72, 0.24]]); }
   // the floors' mats: patches of all sizes with ragged edges, more of them away from the hall's middle (b052, f219)
   for (let i = 0; i < 330; i++) {
     const court = i > 210, x = court ? -44 + r() * 18.6 : (r() - 0.5) * 37, z = court ? -30 + r() * 44 : (r() - 0.5) * 38; if (!court && !hall(x, z)) continue;
@@ -57,7 +72,7 @@ export function build(ctx = {}) {
   const field = [], built = [...FLOORS, [-26, -31, 32, 27], [28, -16, 70, 9], [-47, -34, -23, 25], [-64, -28, -46, 17.5], [-30, 26, -8, 49]];
   for (let i = 0; i < 130000 && field.length < 34000; i++) {
     const x = -78 + r() * 160, z = -48 + r() * 108; if (built.some((b) => x > b[0] - 0.3 && x < b[2] + 0.3 && z > b[1] - 0.3 && z < b[3] + 0.3)) continue;
-    if (Math.abs(x - TEMPLE.x) < 13 && Math.abs(z - TEMPLE.z) < 16) continue; const [wx, wz] = toWorld(x, z); if (wx < 448 || wx > 634 || wz < -228 || wz > -112) continue;
+    if (Math.abs(x - TEMPLE.x) < 13 && Math.abs(z - TEMPLE.z) < 16) continue; if (pathDist(x, z) < 0.25 || Math.hypot(x + 35, z - 45) < 13) continue; const [wx, wz] = toWorld(x, z); if (wx < 448 || wx > 634 || wz < -228 || wz > -112) continue;
     if (fbm(wx * 0.21, wz * 0.21, 3) < 0.4 + r() * 0.14) continue; field.push([x, groundY(wx, wz) - PF - 0.03 + bankRise(x, z), z, 0.55 + r() * 1.0, r() < 0.72 ? turfG : dry]);
   }
   // the iwan's floor is meadow now (b105)
@@ -70,7 +85,7 @@ export function build(ctx = {}) {
     o.position.set(x, y, z); o.quaternion.setFromAxisAngle(up, r() * 6.3); if (n) o.quaternion.premultiply(q4.setFromUnitVectors(up, v.set(n[0], 0.7, n[1]).normalize()));
     o.scale.set(s, s * (0.75 + r() * 0.5), s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); const b = 0.75 + r() * 0.5; m.setColorAt(i, c.setRGB(k[0] * b, k[1] * b, k[2] * b));
   };
-  G.add(scatter(mats, tuft(r, 16, { low: true }), mat, set, { cell: 8, range: 30, name: 'palace-grass' }), scatter(tall, tuft(r, 11), mat, set, { cell: 10, range: 44, name: 'palace-grass' }), scatter(weeds, tuft(r, 26, { leaf: true }), mat, set, { cell: 10, range: 34, name: 'palace-weeds' }), scatter(field, tuft(r, 14), mat, set, { cell: 12, range: 34, name: 'palace-field' }));
+  G.add(scatter(mats, tuft(r, 16, { low: true }), mat, set, { cell: 8, range: 30, name: 'palace-grass' }), scatter(tall, tuft(r, 11), mat, set, { cell: 10, range: 44, name: 'palace-grass' }), scatter(weeds, tuft(r, 26, { leaf: true }), mat, set, { cell: 10, range: 34, name: 'palace-weeds' }), scatter(straw, tussock(r, 60), mat, set, { cell: 10, range: 50, name: 'palace-tussocks' }), scatter(field, tuft(r, 14), mat, set, { cell: 12, range: 34, name: 'palace-field' }));
   G.userData.near = (cam) => { for (const g of G.children) g.userData.near(cam); };
   return G;
 }

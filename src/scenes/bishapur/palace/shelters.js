@@ -32,7 +32,7 @@ export function build(ctx = {}) {
   for (const z of [-0.62, 0.62]) for (const y of [2.1, 3.5, 4.7]) rod(18.9, y, z, 20.6, y, z, 0.022);
   for (const [z, y] of [[-2.2, 7.4], [-3.9, 7.1], [0.9, 7.8]]) rod(19.8, 5, z, 19.8, y + 0.4, z + 0.05, 0.02);   // the iron bars standing out of the wall's top
   const SC = R.findIndex((q) => q[0] === 19.1), im = new InstancedMesh(new CylinderGeometry(1, 1, 1, 6), tan, R.length), c = new Color(), o = new Object3D(), up = o.up.clone();
-  R.forEach(([ax, ay, az, bx, by, bz, r], i) => { const l = Math.hypot(bx - ax, by - ay, bz - az); o.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); const d = o.position.clone().set((bx - ax) / l, (by - ay) / l, (bz - az) / l); o.quaternion.setFromUnitVectors(up.set(0, 1, 0), d); o.scale.set(r, l, r); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, i >= SC ? c.set(0x4a4641) : c.set(0x9a8560)); });   // the scaffold bare rusty steel (f029)
+  R.forEach(([ax, ay, az, bx, by, bz, r], i) => { const l = Math.hypot(bx - ax, by - ay, bz - az); o.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); const d = o.position.clone().set((bx - ax) / l, (by - ay) / l, (bz - az) / l); o.quaternion.setFromUnitVectors(up.set(0, 1, 0), d); o.scale.set(r, l, r); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, i >= SC ? c.set(0x8a5a3a) : c.set(0x9a8560)); });   // the scaffold bare rusty steel (f029)
   im.castShadow = true; im.receiveShadow = true; G.add(im);
   return G;
 }

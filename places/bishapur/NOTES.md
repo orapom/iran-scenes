@@ -115,6 +115,10 @@ Grades: A published, B from the plan or satellite picture, C from photos, D esti
 | Complete hall height | ~23 m | dome crown 23 m (inside) | Wikipedia, A |
 | Valerian's wall | blocks 0.7 × 0.45 m, ~32 m long, in a trench | same | b046, C; satellite, B |
 
+- **b105's camera** (fitted to nine points of the plan, mostly within ~6 px, two off by up to 20 px of 800): 120 m NE, 3 m SE of the hall's centre, 35 m up. Read
+  off with it, D: the two paths that meet SE of the hall at x 15, z 24-29, 1.7-2.1 m wide; the heaps along the N rooms ~1 m high; stubs at x 55.7, z 1 and -2;
+  a low line of stones at x 59-61; the great wall's fallen end at x 54-59; spoil heaps round x -20 to -48, z 36 to 62.
+- **Brightness** (sRGB, pass 4): shaded door wall f110 102,85,68, spread 42; hall floor b014 207,199,187, f110 213,210,203.
 - **The dome:** the excavators assumed one ~20 m across; Livius doubts the walls could carry it, Iranica calls the roofing debated
   and gives a span of 22.75 m; a study of 2020 finds the piers' ~6 m thickness in keeping with domed four-arch buildings of
   the time. The complete state shows it, plain, on four squinches (the squinches are an assumption, D).

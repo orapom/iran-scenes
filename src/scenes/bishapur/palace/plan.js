@@ -164,8 +164,9 @@ function hallToday(x, z) {
   if (x > ARM.x - 0.05 && Math.abs(z) < ARM.w + 0.6) h = lerpAt(NEND, z);
   else if (x > 0 && z < 0) {   // N quadrant: whole niches on its NW flank and up the NW arm, only sills on the NE one, the highest rubble behind (b014, b043, f238)
     const f = 2.45 + 1.75 * ss(-SQ.z + 1.6, -SQ.z - 0.2, z) * ss(SQ.x + 1.5, SQ.x - 0.6, x);
-    h = f + ss(0.3, 3.4, dFace) * (5.6 - f) * ss(2, 9, x) * (0.8 + 0.4 * fbm(x * 0.2, z * 0.2, 2)) + (z < -ARM.z && x > 6 ? 0.8 : 0) + ss(15.5, 18.4, x) * ss(-6.5, -4.6, z) * 2.2;
-  } else if (x > 0) h = 2.4 + 1.65 * ss(SQ.z - 0.8, SQ.z + 0.2, z) * ss(10.8, 5.6, x) + ss(0.4, 3, dFace) * 0.9 + ss(14, 18.4, x) * ss(9, 4.6, z) * 1.3;   // E quadrant: low, rising to the SE arm (b022, f232)
+    h = f + ss(0.6, 2.3, dFace) * (6.3 - f) * ss(2, 9, x) * (0.8 + 0.4 * fbm(x * 0.2, z * 0.2, 2)) + (z < -ARM.z && x > 6 ? 0.8 : 0) + ss(15.5, 18.4, x) * ss(-6.5, -4.6, z) * 1.6;   // (f110: loose rubble right up to the door wall's own height)
+    h = Math.max(h, 5.9 * ss(14.4, 17.4, x) * ss(-9.6, -7.4, z));   // (no gap at the corner between them)
+  } else if (x > 0) h = Math.max(3.9 * ss(16.8, 18.3, x) * ss(8.6, 6.4, z), 2.4 + 1.65 * ss(SQ.z - 0.8, SQ.z + 0.2, z) * ss(10.8, 5.6, x) + ss(0.4, 3, dFace) * 0.9 + ss(12.5, 18.4, x) * ss(10, 4.6, z) * ss(0.6, 2.0, dFace) * 1.9);   // E quadrant: low, rising to the SE arm (b022, f232)
   else if (z < 0) h = 3.0 + ss(0.4, 3, dFace) * 1.0;                                           // W quadrant
   else h = 2.9 + 1.0 * ss(-8.6, -5.2, x) + ss(0.4, 3, dFace) * 0.6;                                                      // S quadrant
   if (z > ARM.z && Math.abs(x) < ARM.wz + 0.5) h = lerpAt(SEND, x);       // the SE end (f219, f230, f237)
@@ -178,8 +179,8 @@ function hallToday(x, z) {
 const T = {
   hall: hallToday,
   ring: (x, z) => Math.max(0.3, (x < -21 ? 2.0 + ss(5, 20, z) * 0.5 : z > 20 ? 1.9 : x > 21 ? 2.7 + 3.9 * ss(-5, -2.5, z) * ss(9, 6, z) : z < -29 ? 0.7 : 2.3) + rag(x, z, 2, 0.55)),   // f183, b008
-  nrooms: (x, z) => Math.max(0.5, (x > 28.8 && z > -21 ? 3.6 : z < -26 ? 3.9 : 3.5) + rag(x, z, 3, 0.95)),       // b105, b008
-  iwan: (x, z) => Math.max(0.4, (x < 33 && z > -7 ? 4.75 - 1.1 * ss(4.8, 7.4, z) : z < -10.4 ? (x < 34 ? 3.6 : x < 56 ? 2.9 : 1.5) : x > 46 ? (z < 1 ? 3.3 : 2.6) : 2.6 + (Math.sin(x * 2.1) * 0.35)) + rag(x, z, 4, 0.6)),   // b105
+  nrooms: (x, z) => Math.max(0.5, (x > 28.8 && z > -21 ? 3.6 : z < -20.6 ? 1.15 + 1.5 * ss(0.56, 0.72, fbm(x * 0.35 + 2, z * 0.35, 2)) : 3.4) + rag(x, z, 3, 0.95)),       // b105, b008
+  iwan: (x, z) => Math.max(0.4, (x < 33 && z > -7 ? 4.75 - 1.1 * ss(4.8, 7.4, z) : z < -10.4 ? (x < 34 ? 3.6 : 2.9 - 0.4 * Math.floor(Math.max(0, x - 40) / 4.5) * ss(-13.9, -12.9, z) - 0.9 * ss(-12.9, -14.6, z) - 1.6 * ss(54, 57, x)) : x > 46 ? (z < 1 ? 3.3 : 2.6) : 3.3 - 0.32 * Math.floor((x - 33) / 3)) + rag(x, z, 4, 0.6)),   // b105
   court: (x, z) => Math.max(0.4, (z > 17 && z < 21 ? 3.3 : z < -31 ? 2.2 : x < -44 ? 1.9 : 2.1) + rag(x, z, 5, 0.5)),            // f190, f183
   piers: (x, z) => Math.max(0.5, (z > 13 ? 3.3 : 2.2) + rag(x, z, 6, 0.3)),                                           // f190: the tall plastered piers under the shed
   wrooms: (x, z) => Math.max(0.25, (x < -51.9 && z > -4 ? 1.7 : 1.1) + rag(x, z, 7, 0.6)),

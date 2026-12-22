@@ -32,16 +32,20 @@ function outline(r, squared, corners) {
 }
 // a stone face on; far: only its outline and one broken face
 function faceStone(seed, squared, lod, corners) {   // lod 0 near, 1 middle, 2 far
-  const r = mulberry(seed), far = lod > 0, O0 = outline(r, squared, corners), O = squared || far ? O0 : O0.flatMap((p, i) => { const q = O0[(i + 1) % O0.length], s = 0.07 + r() * 0.09, t = 0.93 - r() * 0.09, k = 1.01; return [[(p[0] + (q[0] - p[0]) * s) * k, (p[1] + (q[1] - p[1]) * s) * k], [(p[0] + (q[0] - p[0]) * t) * k, (p[1] + (q[1] - p[1]) * t) * k]]; }), n = O.length, tx = (r() - 0.5) * 0.7, ty = (r() - 0.5) * 0.7, z = (x, y, h) => h * (1 + x * tx + y * ty), P = [], S = [], T = [];
+  const r = mulberry(seed), far = lod > 0, O0 = outline(r, squared, corners), O = squared || far ? O0 : O0.flatMap((p, i) => { const q = O0[(i + 1) % O0.length], s = 0.07 + r() * 0.09, t = 0.93 - r() * 0.09, k = 1.01; return [[(p[0] + (q[0] - p[0]) * s) * k, (p[1] + (q[1] - p[1]) * s) * k], [(p[0] + (q[0] - p[0]) * t) * k, (p[1] + (q[1] - p[1]) * t) * k]]; }), n = O.length, tx = (r() - 0.5) * 0.5, ty = (r() - 0.5) * 0.5, P = [], S = [], T = [];
+  // the face as it split: one plane, a little tilted, met by one or two steeper ones (f110, f029)
+  const cuts = [0, 1].slice(0, squared ? 1 : 1 + (r() < 0.6 ? 1 : 0)).map(() => { const a = r() * 6.283, s = squared ? 0.5 + r() * 0.5 : 0.9 + r() * 1.3; return [Math.cos(a) * s, Math.sin(a) * s, (squared ? 0.2 : 0.02 + r() * 0.2) * s]; });
+  const z = (x, y, h) => { let v = 1 + x * tx + y * ty; for (const [p, q, o] of cuts) v = Math.min(v, 1 - (p * x + q * y - o)); return h * Math.max(0.42, v); };
   const ring = (k, h, s, j) => { for (const [x, y] of O) { P.push([x * k, y * k, h < 0 ? h : z(x * k, y * k, h) + (r() - 0.5) * j]); S.push(s * (0.96 + r() * 0.08)); } };
   // the dark joint round the stone, lying on the mortar (f110, b017)
-  const skirt = () => { const b = P.length; ring(0.97, 0.06, 0.42, 0); ring(squared ? 1.035 : 1.06, 0.02, 0.56, 0); for (let i = 0; i < n; i++) { const j = (i + 1) % n; T.push([b + i, b + n + i, b + n + j], [b + i, b + n + j, b + j]); } };
-  if (far) { ring(1, 0, 0.6, 0); P.push([(r() - 0.5) * 0.3, (r() - 0.5) * 0.3, 0.95]); S.push(1.02); for (let i = 0; i < n; i++) T.push([i, (i + 1) % n, n]); if (lod < 2) skirt(); return facets(P, S, T, 0.4); }
-  ring(1, -0.6, 0.5, 0); ring(squared ? 0.95 : 0.92, squared ? 0.6 : 0.55, 0.92, squared ? 0.15 : 0.4); ring(squared ? 0.7 : 0.6, 0.95, 1.02, squared ? 0.22 : 0.4);
-  P.push([(r() - 0.5) * 0.25, (r() - 0.5) * 0.25, z(0, 0, squared ? 1.06 : 1.0)]); S.push(1.04);
+  const skirt = () => { const b = P.length; ring(0.97, 0.06, 0.2, 0); ring(squared ? 1.035 : 1.07, 0.02, 0.4, 0); for (let i = 0; i < n; i++) { const j = (i + 1) % n; T.push([b + i, b + n + i, b + n + j], [b + i, b + n + j, b + j]); } };
+  if (lod === 1) { ring(1, 0, 0.42, 0); ring(0.84, 0.8, 1, 0); P.push([0, 0, z(0, 0, 0.95)]); S.push(1.03); for (let i = 0; i < n; i++) { const j = (i + 1) % n; T.push([i, j, n + j], [i, n + j, n + i], [n + i, n + j, 2 * n]); } return facets(P, S, T, 0.15); }
+  if (far) { ring(1, 0, 0.5, 0); P.push([(r() - 0.5) * 0.3, (r() - 0.5) * 0.3, 0.95]); S.push(1.05); for (let i = 0; i < n; i++) T.push([i, (i + 1) % n, n]); return facets(P, S, T, 0.45); }
+  ring(1, -0.6, 0.42, 0); ring(squared ? 0.95 : 0.91, squared ? 0.75 : 0.78, 0.94, 0.08); ring(0.55, 1, 1.02, 0.07);
+  P.push([(r() - 0.5) * 0.25, (r() - 0.5) * 0.25, z(0, 0, 1)]); S.push(1.03);
   for (let a = 0; a < 2; a++) for (let i = 0; i < n; i++) { const p = a * n + i, q = a * n + (i + 1) % n; if ((i + a) % 2) T.push([p, q, q + n], [p, q + n, p + n]); else T.push([p, q, p + n], [q, q + n, p + n]); }
   for (let i = 0; i < n; i++) T.push([2 * n + i, 2 * n + (i + 1) % n, 3 * n]);
-  skirt(); return facets(P, S, T, 0.3);
+  skirt(); return facets(P, S, T, 0.12);
 }
 // a loose piece: a lump cut by planes, longer than high
 function looseStone(seed, far) {

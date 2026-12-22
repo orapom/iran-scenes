@@ -15,7 +15,7 @@ export const meta = {
 
 const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 // x, z, half length, half width, height, turn
-const MOUNDS = [[41, 20.5, 9, 5, 1.7, 0.15], [30, 33, 8, 6, 1.4, 0.7], [59, 17, 6, 4.5, 1.1, -0.3], [62, -2, 5, 3.5, 0.8, 0.5]];
+const MOUNDS = [[41, 20.5, 9, 5, 1.7, 0.15], [30, 33, 8, 6, 1.4, 0.7], [59, 17, 6, 4.5, 1.1, -0.3]];
 // the bank's height over the ground (0: none), palace frame
 export function bankRise(x, z) {
   let h = 0; const n = (fbm(x * 0.4 + 3, z * 0.4, 3) - 0.5);

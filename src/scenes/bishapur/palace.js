@@ -19,6 +19,8 @@ import * as props from './palace/props.js';
 import * as gravel from './palace/gravel.js';
 import * as banks from './palace/banks.js';
 import * as scrub from './palace/scrub.js';
+import * as heaps from './palace/heaps.js';
+import { moonlit, NIGHT } from './palace/moonlight.js';
 import * as plants from './palace/plants.js';
 import * as upperStair from './palace/upper-stair.js';
 import * as valerian from './palace/valerian.js';
@@ -41,6 +43,7 @@ export function palace(mats, era = 'today') {
   const root = new Group(), Q = new Group(), complete = era === 'complete'; root.name = 'palace-quarter';
   Q.name = 'palace'; Q.position.set(PALACE.x, PALACE.y, PALACE.z); Q.rotation.y = GRID; root.add(Q);
   const rubble = complete ? mats.plaster : mats.detail ? rubbleMat(mats.detail) : undefined;
+  for (const m of new Set([rubble, mats.plaster, mats.coat, mats.stone, mats.paint])) moonlit(m);
   // the lit faces cast, not the shaded backs: no line of sun leaks in at the shaded walls' feet
   for (const m of [rubble, mats.plaster, mats.coat, mats.stone]) if (m) m.shadowSide = FrontSide;
   const ctx = { era, walls: rubble, plaster: (!complete && mats.coat) || mats.plaster, stone: mats.stone, floor: mats.floor || mats.plaster, ashlar: mats.ashlar, faces: [], tops: [], arches: [] };
@@ -49,6 +52,7 @@ export function palace(mats, era = 'today') {
   const F = floors.build(ctx), S = upperStair.build(ctx), V = valerian.build(ctx), Mu = museum.build(ctx); Q.add(F); root.add(S, V, Mu);
   // today's banks and mounds wear the turf, which fades them out from afar; never hidden, or explore's ground would miss them (none when complete: they are the ruin's own earth)
   const K = !complete && mats.turf ? banks.build({ turf: mats.turf }) : null; if (K) Q.add(K);
+  const HP = complete ? null : heaps.build(ctx); if (HP) Q.add(HP);   // the heaps, walked on like the banks
   const small = new Group(); small.name = 'palace-near'; Q.add(small);   // what is seen only from near by
   if (complete) { const D = dome.build(ctx), N = stucco.build({ ...ctx, paint: mats.paint }); Q.add(D); small.add(N); root.userData.lamps = N.userData.applyColors; }
   else solid.add(shelters.build(ctx), props.build(ctx));
@@ -56,12 +60,12 @@ export function palace(mats, era = 'today') {
   const late = complete ? [] : [plants, gravel, scrub], lay = () => { const g = late.shift().build(ctx); if (g.userData.near) { small.add(g); near.push(g); } else { wide = g; root.add(g); } }, near = []; let wide = null;
   const st = complete ? null : palaceStones(ctx.faces, ctx.tops, ctx.arches, mats.stone); if (st) Q.add(st);
   const at = new Vector3(PALACE.x - 5, PALACE.y, PALACE.z), people = visitors(Q, era);
-  root.userData.ground = () => [F.getObjectByName('palace-ground'), S.getObjectByName('palace-stair-ground'), ...(K ? [K, K.children[0]] : [])];
+  root.userData.ground = () => [F.getObjectByName('palace-ground'), S.getObjectByName('palace-stair-ground'), ...(K ? [K, K.children[0]] : []), ...(HP ? [HP.getObjectByName('palace-heap-cores')] : [])];
   root.userData.solids = () => [solid, S.getObjectByName('palace-stair-walls'), V, Mu];
   root.userData.stones = st; root.userData.rubble = complete ? null : rubble;
-  root.userData.near = (cam) => { const d = cam.position.distanceTo(at); small.visible = d < 170; if (wide) wide.visible = d < 230; if (small.visible) { if (late.length) lay(); for (const g of near) g.userData.near(cam); } if (st && d < 170) st.userData.near(cam); };
+  root.userData.near = (cam) => { const d = cam.position.distanceTo(at); small.visible = d < 170; if (wide) wide.visible = d < 230; if (small.visible) { if (late.length) lay(); for (const g of near) g.userData.near(cam); } HP?.userData.near(cam); if (st && d < 170) st.userData.near(cam); };
   root.userData.update = (t, dt, cam) => people.update(t, dt, cam, cam.position.distanceTo(at) < 150);
-  root.userData.applyColors = (col, night) => { root.userData.lamps?.(col, night); Mu.userData.applyColors?.(col, night); people.applyColors(col, night); };
+  root.userData.applyColors = (col, night) => { NIGHT.value = night; root.userData.lamps?.(col, night); Mu.userData.applyColors?.(col, night); people.applyColors(col, night); };
   return root;
 }
 export function build(ctx = {}) { return palace({ stone: ctx.mat, plaster: ctx.mat, ashlar: ctx.mat, paint: ctx.mat }, ctx.era); }

@@ -153,13 +153,13 @@ export function ruinColour(p, n, dark, kind) {
   let c = 0.86 + f * 0.3 + (g - 0.5) * 0.2; if (Math.abs(n[1]) < 0.5) c *= skyAt(p[0], p[1], p[2], n[0], n[2]); const foot = Math.max(0, 1 - p[1] / 0.7) * 0.16;
   if (kind === 'top') { const e = Math.max(0, Math.min(1, (f - 0.42) * 4)); return [c * (0.86 - e * 0.2), c * (0.82 - e * 0.17), c * (0.75 - e * 0.22)]; }
   // old gypsum coat: pale, stained in runs from the head; where it has fallen off, the rubble's darker mortar (f029, f003, f190)
-  if (kind === 'pale') { const k = c * (0.74 + 0.3 * g); return [k, k * 0.955, k * 0.875]; }
-  if (kind === 'jamb') { const k = c * (0.6 + g * 0.3); return [k, k * 0.94, k * 0.87]; }
+  if (kind === 'pale') { const w = Math.max(0, Math.min(1, (fbm(p[0] * 1.7 + p[2] * 1.7, p[1] * 1.1, 3) - 0.42) * 3)), k = c * (0.6 + 0.34 * g) * (1 - 0.3 * w); return [k, k * (0.945 - 0.03 * w), k * (0.86 - 0.05 * w)]; }
+  if (kind === 'jamb') { const k = c * (0.46 + g * 0.28); return [k, k * 0.9, k * 0.79]; }
   if (kind === 'back' || kind === 'coat') {
-    const run = Math.max(0, Math.min(1, (fbm((p[0] + p[2]) * 4.1, p[1] * 0.9, 3) - 0.45) * 1.6 + 0.5)), ah = kind === 'back' ? 1 - 0.38 * Math.max(0, Math.min(1, (p[1] - 2.2) / 1.1)) : 1, k = (0.58 + run * 0.2) * (0.78 + g * 0.44) * (1 - foot * 0.9) * ah * (kind === 'back' ? 0.8 : 1) * Math.min(1, c * 1.05), edge = kind === 'back' ? coatEdge(p[0], p[2]) : 9;
-    const off = Math.max(0, Math.min(1, Math.max((p[1] - edge) * 3.5, kind === 'coat' ? (0.25 + (fbm((p[0] + p[2]) * 1.1, 2.2, 2) - 0.4) * 2.4 - p[1]) * 4 : -1) + 0.5)), m = k * (1 - 0.3 * off); return [m, m * (0.935 - 0.02 * off), m * (0.86 - 0.03 * off)];
+    const run = Math.max(0, Math.min(1, (fbm((p[0] + p[2]) * 4.1, p[1] * 0.9, 3) - 0.45) * 1.6 + 0.5)), ah = kind === 'back' ? 1 - 0.38 * Math.max(0, Math.min(1, (p[1] - 2.2) / 1.1)) : 1, k = (0.58 + run * 0.2) * (0.78 + g * 0.44) * (1 - foot * 0.9) * ah * (kind === 'back' ? 0.56 : 1) * Math.min(1, c * 1.05), edge = kind === 'back' ? coatEdge(p[0], p[2]) : 9;
+    const off = Math.max(0, Math.min(1, Math.max((p[1] - edge) * 3.5, kind === 'coat' ? (0.25 + (fbm((p[0] + p[2]) * 1.1, 2.2, 2) - 0.4) * 2.4 - p[1]) * 4 : -1) + 0.5)), m = k * (1 - 0.3 * off); return [m, m * (0.9 - 0.02 * off), m * (0.785 - 0.03 * off)];
   }
-  if (kind === 'soffit') c *= 0.5;
+  if (kind === 'soffit') c *= 0.5; if (kind === 'sill') c *= 1.8;   // (no stones lie on the sills: not the dark of the heaps' gaps)
   c *= 1 - foot; return [c, c * 0.955, c * 0.885];
 }
 export function wholeColour(p, n, dark, kind) {
