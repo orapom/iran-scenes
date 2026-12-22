@@ -1,0 +1,48 @@
+// The flower beds round the pool (commons-03, -30, -32): kerbs of rough concrete painted in white, green and blue blocks, and over
+// them, chest high, lantana in orange, pink and yellow with zinnias; nearer the avenue dark shrubs under the orange trees; clipped round
+// bushes along the building path (fawiki-garden). Every bush is its own leaves and flower heads.
+import { Color, Group, Vector3 } from 'three';
+import { rng } from '../../tex.js';
+import { Forest } from './forest.js';
+import { shared, matt } from './context.js';
+import { Mould, arc } from './geom.js';
+import { Crown, puffs, around } from './leaf.js';
+import { BEDS } from './layout.js';
+
+export const meta = {
+  id: 'bagh-e-nazar/beds', name: { fa: 'باغچه‌های گل دور حوض', en: 'Flower beds round the pool' }, kind: 'plant', place: 'bagh-e-nazar', made: 'code',
+  size: { w: 29, d: 29, h: 1.3 }, sources: ['places/bagh-e-nazar/NOTES.md#plants'], budget: { tris: 420000 },
+};
+// one bush: w wide, h high; flowers: colours of its heads
+function bush(seed, { w, h, count, len, wid, hue, flowers = [], heads = 0, round = false }, far) {
+  if (far) { count /= 4.5; len *= 1.9; wid *= 2.3; heads = Math.round(heads * 0.6); }
+  const r = rng(seed), C = new Crown('diamond'), list = round ? [{ c: new Vector3(0, h * 0.48, 0), r: new Vector3(w, h * 0.52, w) }] : Array.from({ length: 9 }, () => { const a = r() * 6.28, d = Math.sqrt(r()) * w * 0.8, s = 0.24 + r() * 0.16; return { c: new Vector3(Math.cos(a) * d, h * (0.35 + r() * 0.45), Math.sin(a) * d), r: new Vector3(s, s * 1.2, s) }; });
+  if (round) C.core(list[0].c, list[0].r.clone().multiplyScalar(0.9), [0.04, 0.08, 0.02], r, 9);
+  puffs(C, list, new Vector3(0, h * 0.25, 0), { count, len, wid, hang: -0.1, bend: round ? 0.75 : 0.6, open: round ? 0 : 0.35, col: (q, k) => { const l = (0.3 + 0.7 * k) * (0.75 + 0.5 * q()); return [hue[0] * l, hue[1] * l, hue[2] * l]; } }, r);
+  if (!round) for (let i = 0; i < count / 6; i++) { const a = r() * 6.28, d = r() * w; C.leaf(new Vector3(Math.cos(a) * d, r() * h * 0.6, Math.sin(a) * d), new Vector3(r() - 0.5, r() - 0.2, r() - 0.5), new Vector3(Math.cos(a), 0.4, Math.sin(a)), len, wid, [hue[0] * 0.35, hue[1] * 0.35, hue[2] * 0.35], 0.6); }
+  for (let i = 0; i < heads; i++) { const f = list[Math.floor(r() * list.length)], t = around(Math.floor(r() * 24), 24, r); t.y = Math.abs(t.y) + 0.25; t.normalize(); const c = t.clone().multiply(f.r).multiplyScalar(1.12).add(f.c), k = new Color(flowers[Math.floor(r() * flowers.length)]), big = r() < 0.25 ? 1.7 : 1; for (let j = 0; j < (far ? 3 : 8); j++) { const a = j * 2.4, e = 0.4 + (j % 3) * 0.35, d = new Vector3(Math.cos(a) * e + t.x * 0.6, 0.45 + t.y * 0.4, Math.sin(a) * e + t.z * 0.6); C.leaf(c, d, t, (far ? 0.055 : 0.034) * big, (far ? 0.055 : 0.026) * big, [k.r * (0.8 + r() * 0.3), k.g * (0.7 + r() * 0.5), k.b], 0.7); } }
+  return C.geometry();
+}
+export function build(ctx) {
+  const S = shared(ctx), G = new Group(), r = rng(303), K = new Mould(), earth = new Mould(), paint = ['#c4c4b6', '#bdbfb4', '#97a860', '#c6c5b8', '#86a3ae'];
+  for (const b of BEDS) {
+    const n = Math.round((b.a1 - b.a0) / 4.5), ring = [...arc(b.r0, b.a0, b.a1, n), ...arc(b.r1, b.a1, b.a0, n)]; earth.poly(ring, 0.13, '#5a4631');
+    // the kerb, block by block, a little out of line
+    for (const [R, s] of [[b.r0, 1], [b.r1, -1]]) for (let i = 0; i < n; i++) { const a = (b.a0 + (b.a1 - b.a0) * (i + 0.5) / n) / 57.2958, L = R * (b.a1 - b.a0) / 57.2958 / n; K.turned(Math.sin(a) * (R + (r() - 0.5) * 0.02), Math.cos(a) * (R + (r() - 0.5) * 0.02), -a, L * 0.985, 0.2, -0.1, (b.plant === 'shrub' ? 0.27 : 0.22) + r() * 0.02, paint[(i * 2 + (s > 0 ? 0 : 1)) % 5]); }
+    for (const a0 of [b.a0, b.a1]) for (let R = b.r0 + 0.35; R < b.r1; R += 0.7) { const a = a0 / 57.2958; K.turned(Math.sin(a) * R, Math.cos(a) * R, -a + Math.PI / 2, 0.68, 0.2, -0.1, b.plant === 'shrub' ? 0.27 : 0.22, paint[Math.round(R * 3) % 5]); }
+  }
+  G.add(K.mesh(matt(S, 'bedkerb', { grain: 0.5, size: 0.6, stain: 0.2 }), { name: 'bed-kerbs' }), earth.mesh(matt(S, 'bedearth', { grain: 0.5, size: 0.7 }), { cast: false, name: 'bed-earth' }));
+  if (!ctx.slow) { const f = new Forest(S), k = kinds(); f.add({ kinds: k, looks }, places().map((p) => ({ ...p, y: 0.1 })), 9); for (const t of f.sets) for (const L of t.lods) for (const im of L) if (L === t.lods[0]) { im.count = t.mine.length; t.mine.forEach((q, n) => { q.m.toArray(im.instanceMatrix.array, n * 16); im.instanceColor.array.set(q.c, n * 3); }); } G.add(f.group); }
+  G.userData.solids = G.children.slice(0, 2); return G;
+}
+const lant = ['#d9481c', '#e2622a', '#d83a5e', '#e79bb0', '#efb52a', '#c92f2a', '#e7704f'], K0 = { w: 0.55, h: 1.25, count: 620, len: 0.085, wid: 0.045, hue: [0.105, 0.2, 0.04], flowers: lant, heads: 22 };
+const SORTS = [[11, K0], [23, { ...K0, h: 1.4, heads: 16, hue: [0.125, 0.215, 0.05] }], [37, { ...K0, w: 0.5, h: 1.15, heads: 24, len: 0.1, wid: 0.035, flowers: ['#e2401c', '#d21f4a', '#ef8f1f', '#d94f8a', '#f0c02c'] }], [41, { w: 0.62, h: 1.2, count: 1100, len: 0.075, wid: 0.036, hue: [0.06, 0.125, 0.035] }], [53, { w: 1.05, h: 1.75, count: 5200, len: 0.05, wid: 0.028, hue: [0.12, 0.22, 0.04], round: true }]];
+export const kinds = () => SORTS.map(([n, o]) => { const near = bush(n, o), far = bush(n, o, true); return { lods: [{ leaf: near }, { leaf: far }], r: o.w * 1.3, y: o.h / 2, foot: o.w * 0.62 }; });
+export const looks = { leaf: { gloss: 0.04, through: 0.5, under: 0.15 }, bark: 'orange', sway: 0.9, flutter: 0.004, dist: [11] };
+// where the bushes stand: thick in the beds, the clipped ones along the building path
+export function places() {
+  const r = rng(304), P = [];
+  for (const b of BEDS) { const area = (b.a1 - b.a0) / 114.6 * (b.r1 ** 2 - b.r0 ** 2), n = Math.round(area * (b.plant === 'shrub' ? 1.1 : 2.4)); for (let i = 0; i < n; i++) { const a = (b.a0 + 3 + (b.a1 - b.a0 - 6) * ((i * 0.618034) % 1)) / 57.2958, R = Math.sqrt((b.r0 + 0.5) ** 2 + r() * ((b.r1 - 0.5) ** 2 - (b.r0 + 0.5) ** 2)); P.push({ x: Math.sin(a) * R, y: 0.1, z: Math.cos(a) * R, s: 0.72 + r() * 0.42, kind: b.plant === 'shrub' ? 3 : Math.floor(r() * 3) }); } }
+  for (let x = -40; x < 66; x += 9.5) if (x < 6 || x > 60 || r() < 0.4) P.push({ x: x + r() * 2, y: -0.12, z: -65.7 + r() * 0.3, s: 0.7 + r() * 0.35, kind: 4 });
+  return P;
+}

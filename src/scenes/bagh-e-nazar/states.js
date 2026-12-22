@@ -1,0 +1,19 @@
+// The two states of the garden: which parts each is made of, what is walked on, what stops the walker.
+import { build as paving } from './paving.js';
+import { build as pool } from './pool.js';
+import { build as beds } from './beds.js';
+import { build as lamps } from './lamps.js';
+import { build as furniture } from './furniture.js';
+import { build as building } from './building.js';
+import { build as playground } from './playground.js';
+import { build as statuePool } from './statue-pool.js';
+import { build as mural } from './mural.js';
+import { build as walls } from './walls.js';
+import { build as town } from './town.js';
+import { build as mansion } from './mansion.js';
+import { build as oldGarden } from './old-garden.js';
+import { build as oldLand } from './old-land.js';
+
+const gather = (parts) => ({ parts, floors: parts.flatMap((p) => p.userData.floors || []), solids: parts.flatMap((p) => p.userData.solids || []), posts: parts.flatMap((p) => p.userData.posts || []) });
+export const today = (ctx) => { const t = gather([paving, pool, beds, lamps, furniture, building, playground, statuePool, mural, walls, town].map((b) => b(ctx))); t.benches = t.parts[4].userData.benches; return t; };
+export const complete = (ctx) => gather([oldGarden, mansion, oldLand].map((b) => b(ctx)));
