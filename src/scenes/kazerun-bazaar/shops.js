@@ -21,7 +21,7 @@ export const isOpen = (f) => f.depth > 0 && ((f.seed * 7919) % 100) / 100 < (f.l
 // sizes of one front by the roof over its lane
 export function dims(roof) {
   if (roof === 'vault') return { H: 3.95, top: 2.6, sill: 0.22, out: 0.3, pw: 0.24, wall: 'white' };
-  if (roof === 'vaultOld') return { H: 3.75, top: 2.06, sill: 0.16, out: 0.28, pw: 0.27, wall: 'old' };
+  if (roof === 'vaultOld') return { H: 3.75, top: 2.2, sill: 0.16, out: 0.28, pw: 0.27, wall: 'old' };
   if (roof === 'square') return { H: 4.9, top: 2.75, sill: 0.14, out: 0.12, pw: 0.34, wall: 'old' };
   if (roof === 'mats') return { H: WALL.mats, top: 2.35, sill: 0.34, out: 0.35, pw: 0.24, wall: 'old' };
   return { H: WALL[roof], top: 2.7, sill: 0.14, out: 0.16, pw: 0.16, wall: 'limed' };
@@ -37,7 +37,7 @@ export function shop(B, f, roof, { old = false, sky = 0.5, C } = {}) {
   face(-hw, 0, -w, d.H); face(w, 0, hw, d.H); face(-w, T, w, d.H);
   // sill, jambs, lintel
   const stone = B.of(old || d.wall === 'old' ? 'stone' : roof === 'vault' ? 'white' : 'terrazzo'), so = { col: d.wall === 'old' || old ? [0.95, 0.93, 0.9] : roof === 'vault' ? [0.86, 0.78, 0.6] : [1.12, 1.06, 0.95], sky: S * 0.6, lamp: 0.45 };
-  stone.quad(P(-w, 0, -d.out), P(w, 0, -d.out), P(w, s, -d.out), P(-w, s, -d.out), so); stone.quad(P(-w, s, -d.out), P(w, s, -d.out), P(w, s, 0.32), P(-w, s, 0.32), so);
+  stone.quad(P(-w, 0, -d.out), P(w, 0, -d.out), P(w, s, -d.out), P(-w, s, -d.out), so); (old || d.wall === 'old' ? B.of('sill') : stone).quad(P(-w, s, -d.out), P(w, s, -d.out), P(w, s, 0.32), P(-w, s, 0.32), so);
   for (const e of [-1, 1]) { const k = [P(e * w, 0, -d.out), P(e * w, 0, 0), P(e * w, s, 0), P(e * w, s, -d.out)]; if (e > 0) k.reverse(); k.reverse(); stone.quad(...k, so); }
   const jo = { col, sky: S * 0.45, lamp: 0.5 };
   W.quad(P(-w, s, 0), P(-w, s, 0.32), P(-w, T, 0.32), P(-w, T, 0), jo); W.quad(P(w, s, 0.32), P(w, s, 0), P(w, T, 0), P(w, T, 0.32), jo); W.quad(P(-w, T, 0.32), P(w, T, 0.32), P(w, T, 0), P(-w, T, 0), jo);

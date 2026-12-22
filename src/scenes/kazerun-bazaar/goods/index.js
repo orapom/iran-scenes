@@ -1,4 +1,5 @@
-// The stock of all the shops: each trade drawn a few times over (near: all of it; far: blocks of its colours) and laid in the
+// The stock of all the shops: each trade drawn a few times over (near: all of it; middle: the same with
+// half the facets; far: blocks of its colours) and laid in the
 // open shops by instances, only round the visitor.
 import { InstancedMesh, Matrix4, Quaternion, Vector3, Group } from 'three';
 import { Bufs } from '../geo.js';
@@ -9,7 +10,9 @@ import * as gold from './gold.js'; import * as saddle from './saddle.js'; import
 
 const TODAY = { pots, potshop, cloth, clothes, shoes, grocer, spices, felt, gold }, OLD = { pots, cloth, clothes: giveh, shoes: giveh, grocer, spices, felt, gold: saddle, butcher };
 const FARCOL = { pots: [0.6, 0.6, 0.58], cloth: [0.3, 0.12, 0.16], clothes: [0.16, 0.13, 0.17], shoes: [0.35, 0.33, 0.32], grocer: [0.5, 0.4, 0.25], spices: [0.36, 0.2, 0.08], felt: [0.4, 0.32, 0.23], gold: [0.6, 0.38, 0.12] };
-const UP = new Vector3(0, 1, 0);
+const UP = new Vector3(0, 1, 0), CLOSE = 9;
+// the same stock with half as many facets in everything round or folded
+function lite() { const B = new Bufs(), of = B.of.bind(B); B.of = (k) => { const b = of(k); if (!b.lite) { b.lite = true; const sheet = b.sheet, lathe = b.lathe; b.sheet = (u, v, ...a) => sheet.call(b, Math.max(1, Math.ceil(u / 2)), Math.max(1, Math.ceil(v / 2)), ...a); b.lathe = (x, y, z, p, n, ...a) => lathe.call(b, x, y, z, p, Math.max(5, Math.ceil(n / 2)), ...a); } return b; }; return B; }
 
 // shops: what shop() returns for the open ones
 export function goods(M, shops, old, { near = 26, far = 120, variants = 2 } = {}) {
@@ -18,20 +21,20 @@ export function goods(M, shops, old, { near = 26, far = 120, variants = 2 } = {}
   const parts = [], capNear = 22;
   for (const [key, list] of Object.entries(sets)) {
     const [t, v] = key.split('/'), B = new Bufs(), F = new Bufs(), g = new Group(), h = new Group();
-    T[t].stock(B, rng(11 + v * 17), old); if (t === 'potshop') for (const b of Object.values(B.b)) for (let i = 1; i < b.l.length; i += 2) b.l[i] = Math.min(0.92, b.l[i]);   // no lamps by day in these
-    B.meshes(M, g);
+    const E = lite(), e3 = new Group(); for (const X of [B, E]) { T[t].stock(X, rng(11 + v * 17), old); if (t === 'potshop') for (const b of Object.values(X.b)) for (let i = 1; i < b.l.length; i += 2) b.l[i] = Math.min(0.92, b.l[i]); }   // no lamps by day in the pot shops
+    B.meshes(M, g); E.meshes(M, e3);
     const c = (!old && FARCOL[t]) || { pots: [0.4, 0.2, 0.12], cloth: [0.28, 0.14, 0.1], clothes: [0.5, 0.47, 0.4], shoes: [0.5, 0.47, 0.4] }[t] || [0.33, 0.26, 0.18]; for (let i = 0; i < 14; i++) { const e = i % 2 ? 1 : -1, z = i < 4 ? 0.35 : -0.6 - (i % 5) * 0.75, w = 0.6 + r() * 0.7; F.of('paint').box(e * (0.85 + r() * 0.1), i < 4 ? 0 : (i % 3) * 0.75 + 0.2, z, 0.5, w, 0.6, { col: c.map((x) => x * (0.6 + r() * 0.9)), sky: i < 4 ? 0.5 : 0.24, lamp: i < 4 ? 0.6 : 1.1 }); }
     F.meshes(M, h);
     const inst = (src, cap) => src.children.map((m) => { const im = new InstancedMesh(m.geometry, m.material, cap); im.count = 0; im.frustumCulled = false; im.castShadow = cap === capNear && m.castShadow; im.receiveShadow = true; im.name = `${key}/${m.name}`; im.userData.noCollide = true; group.add(im); return im; });
-    parts.push({ list, near: inst(g, capNear), far: inst(h, list.length) });
+    parts.push({ list, near: inst(g, capNear), mid: inst(e3, capNear), far: inst(h, list.length) });
   }
   const last = new Vector3(1e9, 0, 0);
   function place(cam) {
     if (last.distanceToSquared(cam) < 4) return false; last.copy(cam);
     for (const p of parts) {
-      const d = p.list.map((s) => [Math.hypot(s.f.x - cam.x, s.f.z - cam.z, cam.y > 6 ? cam.y : 0), s]).filter((x) => x[0] < far).sort((a, b) => a[0] - b[0]); let n = 0, k = 0;
-      for (const [q, s] of d) { if (q < (s.f.lane === 'main-3' ? 46 : near) && n < capNear) { for (const m of p.near) m.setMatrixAt(n, s.m); n++; } else { for (const m of p.far) m.setMatrixAt(k, s.m); k++; } }
-      for (const m of p.near) { m.count = n; m.instanceMatrix.needsUpdate = true; } for (const m of p.far) { m.count = k; m.instanceMatrix.needsUpdate = true; }
+      const d = p.list.map((s) => [Math.hypot(s.f.x - cam.x, s.f.z - cam.z, cam.y > 6 ? cam.y : 0), s]).filter((x) => x[0] < far).sort((a, b) => a[0] - b[0]); let n = 0, m2 = 0, k = 0;
+      for (const [q, s] of d) { if (q < CLOSE && n < capNear) { for (const m of p.near) m.setMatrixAt(n, s.m); n++; } else if (q < (s.f.lane === 'main-3' ? 46 : near) && m2 < capNear) { for (const m of p.mid) m.setMatrixAt(m2, s.m); m2++; } else { for (const m of p.far) m.setMatrixAt(k, s.m); k++; } }
+      for (const m of p.near) { m.count = n; m.instanceMatrix.needsUpdate = true; } for (const m of p.mid) { m.count = m2; m.instanceMatrix.needsUpdate = true; } for (const m of p.far) { m.count = k; m.instanceMatrix.needsUpdate = true; }
     }
     return true;
   }

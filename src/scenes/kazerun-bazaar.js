@@ -62,14 +62,14 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   sun.castShadow = true; sun.shadow.mapSize.set(SM, SM); Object.assign(sun.shadow.camera, { left: -RAD, right: RAD, top: RAD, bottom: -RAD, near: 20, far: 260 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.035; scene.add(sun, sun.target);
   const follow = (p) => { mid.set(p.x, 0, p.z); sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 140); aimed.copy(dir); renderer.shadowMap.needsUpdate = true; };
   GD.place(VIEW.pos); T.userData.place(VIEW.pos); follow(VIEW.pos);
-  const seen = new Vector3().copy(VIEW.pos), C = { skyDay: new Color('#cfdcf0'), gDay: new Color('#b5a68e'), skyN: new Color('#2a3b60'), gN: new Color('#2a2620'), haze: new Color('#b9c3cc'), sunDay: new Color('#fff1da'), sunLow: new Color('#ffb066'), moon: new Color('#a9bce0'), glow0: new Color('#77736a'), glow1: new Color('#fff0cf'), oil: new Color('#ffcb93'), tube: new Color('#ffeeda'), bounce: new Color(0.62, 0.59, 0.53) };
+  const seen = new Vector3().copy(VIEW.pos), C = { skyDay: new Color('#cfdcf0'), gDay: new Color('#b5a68e'), skyN: new Color('#2a3b60'), gN: new Color('#2a2620'), haze: new Color('#b9c3cc'), sunDay: new Color('#fff1da'), sunLow: new Color('#ffb066'), moon: new Color('#a9bce0'), glow0: new Color('#77736a'), glow1: new Color('#fff0cf'), oil: new Color('#ffcb93'), tube: new Color('#ffeeda'), eye: new Color('#eef3f2'), bounce: new Color(0.62, 0.59, 0.53) };
   LIGHT.uLampCol.value.copy(old ? C.oil : C.tube);
   if (/[?&]debug=1/.test(location.search)) window.__kz = { t: tick, ms: Math.round(performance.now() - t0), open: open.length, shops: F.length, sun, root, people, M, LIGHT, info: renderer.info };
 
   return {
     camera: VIEW, sky: { heading: HEAD, exact: true }, flock: { yMin: 16, yMax: 34, zMin: -90, zMax: -30 },
     explore: {
-      bounds: [[-240, -186], [60, -345], [262, -345], [262, -270], [205, -200], [205, 140], [60, 175], [-40, 130], [-240, 30]], ground: [L.children[0], ...[lanes, SG, TG, H, Mq, ...New].filter(Boolean).flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
+      bounds: [[-240, -186], [60, -345], [262, -345], [262, -270], [205, -200], [205, 140], [60, 175], [-40, 130], [-240, 30]], ground: [L.children[0], ...[lanes, SG, TG, H, O, Mq, ...New].filter(Boolean).flatMap((g) => floors(g))], cell: 0.2, step: 0.5,
       solids: () => [lanes, SG, TG, H, W, box, O, Mq, ...New].filter(Boolean), posts: [...(old ? [] : posts), ...spots.map((t) => [t[0], t[1], 0.25])], fly: { maxY: 220, up: 20, speed: 16 },
     },
     update(t, dt, camera) {
@@ -83,7 +83,7 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
       const day = MathUtils.smoothstep(alt, -5, 12), low = 1 - MathUtils.smoothstep(alt, 2, 24);
       sun.color.copy(C.sunDay).lerp(C.sunLow, low * 0.8).lerp(C.moon, 1 - MathUtils.smoothstep(alt, -6, -2)); sun.intensity = MathUtils.lerp(0.22, 3.7 - 1.3 * low, day);
       const { hemi, back, key } = lights; hemi.color.copy(C.skyN).lerp(C.skyDay, day); hemi.groundColor.copy(C.gN).lerp(C.gDay, day); hemi.intensity = MathUtils.lerp(0.75, 2.5, day); back.intensity = 0; key.intensity = 0;
-      LIGHT.uLamp.value = lamps * (old ? 0.6 : 1.2); LIGHT.uBounce.value.copy(C.bounce).multiplyScalar(0.02 + 0.98 * day); M.metal.envMapIntensity = 0.12 + 0.88 * day; for (const k of ['terrazzo', 'petal']) M[k].envMapIntensity = 0.04 + 0.26 * day;
+      LIGHT.uLamp.value = lamps * (old ? 0.6 : 1.2); M.eye.color.set('#1a2230').lerp(C.eye, day); LIGHT.uBounce.value.copy(C.bounce).multiplyScalar(0.02 + 0.98 * day); M.metal.envMapIntensity = 0.12 + 0.88 * day; for (const k of ['terrazzo', 'petal']) M[k].envMapIntensity = 0.04 + 0.26 * day;
       LIGHT.uShop.value = (old ? 0.12 : 0.62) * (1 - lamps); M.glow.color.copy(C.glow0).lerp(old ? C.oil : C.glow1, lamps); M.spill.color.copy(old ? C.oil : C.tube).multiplyScalar(lamps * (old ? 0.1 : 0.2));
       scene.fog.color.copy(col.sky3).lerp(C.haze, 0.35 * day); scene.fog.density = MathUtils.lerp(0.00009, 0.00005, day);
       people.applyColors(col, night, lamps); void SQ;
@@ -91,6 +91,6 @@ function* steps(ctx) {   // stops at each yield, so that another era can be buil
   };
 }
 // what is walked on in a group: its floor meshes
-const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt'].includes(m.name)) L.push(m); }); return L; };
+const floors = (g) => { const L = []; g.traverse((m) => { if (m.isMesh && ['terrazzo', 'petal', 'scallop', 'earth', 'asphalt', 'sill'].includes(m.name)) L.push(m); }); return L; };
 
 export default { id: 'kazerun-bazaar', eras: ['today', 'complete'], shared: [], eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }, sitemap: () => import('./kazerun-bazaar/sitemap.js'), label: { province: 'فارس', city: 'کازرون', place: 'بازار قدیم' }, build: steps };

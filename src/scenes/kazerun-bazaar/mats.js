@@ -142,6 +142,7 @@ export function* matsBySteps(ctx) {
     leaf: lam(null, { side: DoubleSide }),
     glow: new MeshBasicMaterial({ color: '#6b675f' }), tube: new MeshBasicMaterial({ color: '#fff6e2' }),   // lane lamps (applyColors lights them), shop tubes
   };
+  M.sill = M.stone; M.eye = new MeshBasicMaterial({ color: '#e9f0f2', side: DoubleSide });   // sill: stone that is walked on; eye: the glass in a dome
   for (const k of ['webWhite', 'webOld']) M[k].userData = { hole: true, depth };
   for (const k of ['glow', 'tube', 'terrazzo', 'petal', 'scallop', 'paver', 'earth', 'asphalt', 'grass', 'shade', 'spill']) M[k].userData.noShadow = true;
   const env = envOf(ctx.renderer); if (env) { M.metal.envMap = env; M.metal.metalness = 0.9; M.metal.roughness = 0.33; for (const k of ['terrazzo', 'petal', 'paver']) { M[k].envMap = env; M[k].envMapIntensity = 0.35; } }

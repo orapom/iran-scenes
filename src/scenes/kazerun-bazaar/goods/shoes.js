@@ -9,7 +9,7 @@ const C = cols('#121214', '#1b1a1a', '#5a3622', '#8a5a34', '#e6e4de', '#7d1f26',
 // a slipper hung up by its heel, sole to the wall: a shaped footbed, straps bowed over it (0 one broad, 1 two narrow, 2 crossed)
 function slipper(B, x, y, z, e, col, kind) {
   const b = B.of('paint'), o = at(0), W = [0.012, 0.03, 0.033, 0.03, 0.034, 0.042, 0.042, 0.035, 0.016], H = (v) => { const t = v * 8, i = Math.min(7, Math.floor(t)); return W[i] + (W[i + 1] - W[i]) * (t - i); }, off = (v) => e * -0.006 * Math.sin(v * 3.1);
-  for (const [d, k, c] of [[0, 1.08, [0.05, 0.045, 0.04]], [0.016, 1, col.map((q) => 0.25 * q + 0.05)]]) b.sheet(1, 8, (u, v) => ({ p: [x + off(v) + (u * 2 - 1) * H(v) * k, y + 0.25 * (1 - v), z + d], uv: [u * 0.08, v * 0.25], ...o }), { col: c, flip: true });
+  for (const [d, k, c] of [[0, 1.08, [0.05, 0.045, 0.04]], [0.016, 1, col.map((q) => 0.25 * q + 0.05)]]) b.sheet(1, 16, (u, v) => ({ p: [x + off(v) + (u * 2 - 1) * H(v) * k, y + 0.25 * (1 - v), z + d], uv: [u * 0.08, v * 0.25], ...o }), { col: c, flip: true });
   for (const [v0, v1, q0, q1, up] of [[[0.5, 0.78, 0, 0]], [[0.48, 0.57, 0, 0], [0.68, 0.79, 0, 0]], [[0.45, 0.58, 0, 0.2], [0.45, 0.58, 0.2, 0]]][kind].map((q, n) => [n, q]).map(([n, q]) => [...q, n * 0.007])) b.sheet(5, 1, (u, v) => { const a = u * 2 - 1, t = v0 + (v1 - v0) * v + q0 * (1 - u) + q1 * u, w = H(Math.min(1, t)) * 1.08; return { p: [x + off(t) + a * w, y + 0.25 * (1 - t), z + 0.02 + up + 0.034 * Math.sqrt(1 - a * a * 0.98)], uv: [u * 0.1, v * 0.07], ...o }; }, { col, flip: true });
 }
 export function stock(B, r) {

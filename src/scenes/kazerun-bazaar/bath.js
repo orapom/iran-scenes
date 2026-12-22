@@ -1,0 +1,65 @@
+// The bath of the 1920s: a low closed block with rows of little domes on its flat roof (a traveller's account, NOTES.md#the-old-bazaar).
+// He says nothing of the inside; it is INFERRED from how such baths are laid out: a vestibule, a cold hall to undress in with benches round a
+// pool, a bent passage that keeps the heat, a hot hall with a warm slab and a tank behind an arch. Light comes through glass eyes in the domes.
+import { Group } from 'three';
+import { Bufs, hex } from './geo.js';
+import { mats } from './mats.js';
+import { arcade, flat } from './arcade.js';
+import { shoe } from './goods/kit.js';
+export const meta = {
+  id: 'kazerun-bazaar/bath', name: { fa: 'گرمابه (درون و جای آن حدسی است)', en: 'Bath (its inside and place inferred)' }, kind: 'building', place: 'kazerun-bazaar', made: 'code',
+  size: { w: 22, d: 16, h: 5.8 }, sources: ['places/kazerun-bazaar/NOTES.md#the-old-bazaar'], budget: { tris: 45000 },
+};
+// x, z: middle; yaw: its front (+z of its own frame) looks along (sin yaw, cos yaw)
+export const BATH = { x: -13.2, z: -70.4, yaw: 0.877, w: 22, d: 16 };
+const FL = 0.05, SPRING = 2.2, RISE = 1.1, HX = 1.82, HZ = 2, R2 = HX * HX + HZ * HZ, sail = (r) => SPRING + RISE * Math.sqrt(Math.max(0, 1 - r * r / R2));
+const COLD = { sky: 0.34, lamp: 1.12 }, HOT = { sky: 0.24, lamp: 1.02 }, LIME = [1, 0.97, 0.9];
+
+// one bay of the roof from below: a shallow dome on four corners, a glass eye at its crown; big: a high dome on a ring, seven eyes
+function bay(B, x, z, big, o) {
+  const r0 = big ? 1.5 : 0.17, side = (u) => { const t = (u * 4) % 4, k = Math.floor(t), q = (t - k) * 2 - 1; return [[1, q], [-q, 1], [-1, -q], [q, -1]][k]; };
+  B.of('old').sheet(32, 6, (u, v) => { const [a, b] = side(u), ex = a * HX, ez = b * HZ, l = Math.hypot(ex, ez), r = l + (r0 - l) * v, px = ex / l * r, pz = ez / l * r; return { p: [x + px, sail(r), z + pz], uv: [px, pz], ...o }; }, { col: LIME });
+  const y = sail(r0), eye = (cx, cy, cz, q) => B.of('eye').sheet(10, 1, (u, v) => { const a = u * 6.2832; return { p: [cx + Math.cos(a) * q * (1 - v), cy, cz + Math.sin(a) * q * (1 - v)], uv: [0, 0], sky: 1, lamp: 0 }; }, { col: [1, 1, 1] });
+  if (!big) { eye(x, y + 0.01, z, 0.18); return; }
+  const prof = [[1.5, 0], [1.56, 0.06], [1.5, 0.12], [1.46, 0.5], [1.3, 0.95], [1.0, 1.4], [0.6, 1.72], [0.2, 1.88]], n = prof.length - 1;
+  B.of('old').sheet(32, n, (u, v) => { const [r, h] = prof[Math.round(v * n)], a = u * 6.2832; return { p: [x + Math.cos(a) * r, y + h, z + Math.sin(a) * r], uv: [u * 9, h], ...o }; }, { col: LIME });
+  eye(x, y + 1.885, z, 0.2); for (let i = 0; i < 6; i++) { const a = i * 1.0472; eye(x + Math.cos(a) * 0.72, y + 1.6, z + Math.sin(a) * 0.72, 0.09); }
+}
+function column(B, x, z, O) { const o = { ...O, col: [0.8, 0.74, 0.64] }; B.of('white').box(x, FL, z, 0.52, 0.22, 0.52, o); B.of('white').lathe(x, FL + 0.22, z, [[0.2, 0], [0.19, 0.8], [0.175, 1.6], [0.25, 1.78], [0.27, 1.84]], 14, o); B.of('white').box(x, SPRING - 0.11, z, 0.58, 0.13, 0.58, o); }
+const water = (B, x, z, w, d, y, o) => flat(B, 'metal', x - w / 2, z - d / 2, x + w / 2, z + d / 2, y, { col: [0.1, 0.19, 0.18], ...o });
+function lamp(B, x, y, z, top) { B.of('wood').bar([x, y + 0.12, z], [x, top, z], 0.012, { col: [0.1, 0.09, 0.08], sky: 0.3, lamp: 1 }); B.of('glow').lathe(x, y, z, [[0.004, 0], [0.05, 0.03], [0.06, 0.1], [0.03, 0.16]], 10, { col: [1, 1, 1] }); }
+
+export function bath(B) {
+  const W = { inSky: COLD.sky, inLamp: COLD.lamp }, IN = { ...COLD, inSky: COLD.sky, inLamp: COLD.lamp }, WARM = { ...HOT, inSky: COLD.sky, inLamp: COLD.lamp }, H = 3.3, door = (u) => [u, 0.8, 2.05, 0.5];
+  // outside: four closed walls and one door
+  arcade(B, [-11, 8], [11, 8], 3.6, 0.8, [[5.54, 0.84, 2.05, 0.75]], W); arcade(B, [11, 8], [11, -8], 3.6, 0.8, [], W); arcade(B, [11, -8], [-11, -8], 3.6, 0.8, [], W); arcade(B, [-11, -8], [-11, 8], 3.6, 0.8, [], W);
+  // inside: the wall along the front rooms, the wall between the halls, the ends of the passage
+  arcade(B, [-10.2, 4.3], [10.2, 4.3], H, 0.6, [door(1.15), door(8.38), door(12.02), [17.48, 0.8, 1.5, 0.6]], IN); arcade(B, [0.3, 3.7], [0.3, -7.2], H, 0.6, [], WARM);
+  arcade(B, [-3.34, 7.2], [-3.34, 4.3], H, 0.6, [], IN); arcade(B, [3.94, 7.2], [3.94, 4.3], H, 0.6, [], WARM);
+  flat(B, 'house', -11, -8, 11, 8, 3.3, { col: [0.9, 0.86, 0.76] }); flat(B, 'sill', -11, -8, 0, 8, FL, { ...COLD, col: [0.9, 0.87, 0.8] }); flat(B, 'sill', 0, -8, 11, 8, FL, { ...HOT, col: [0.8, 0.77, 0.7] });
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
+    const big = j === 1 && (i === 1 || i === 4), s = big ? 1.75 : 1, x = -9.1 + i * 3.64, z = -6 + j * 4;
+    B.of('house').lathe(x, 3.25, z, [[1.25, 0], [1.2, 0.35], [0.98, 0.8], [0.6, 1.12], [0.18, 1.24], [0.16, 1.34], [0.004, 1.36]].map(([a, b]) => [a * (big ? 1.3 : 1), b * s]), 18, { col: [0.98, 0.95, 0.88] }); bay(B, x, z, big, i < 3 ? COLD : HOT); if (!big) flat(B, 'house', x - HX, z - HZ, x + HX, z + HZ, 3.31, {}, true);   // the roof keeps the sun out
+  }
+  // the door, open inwards
+  B.of('wood').box(-4.66, FL, 6.5, 0.06, 2.6, 1.3, { col: [0.5, 0.4, 0.3], ...COLD });
+  for (const x of [-7.28, -3.64]) for (const z of [-4, 0]) column(B, x, z, COLD); for (const x of [3.64, 7.28]) for (const z of [-4, 0]) column(B, x, z, HOT);
+  // the cold hall: benches with mats, bundles of clothes, shoes below, loincloths on a line, a pool under the big dome
+  const bench = (x0, z0, x1, z1, h, o, mat) => { B.of('stone').box((x0 + x1) / 2, FL, (z0 + z1) / 2, x1 - x0, h, z1 - z0, { col: LIME, ...o }); if (mat) flat(B, 'mat', x0 + 0.08, z0 + 0.08, x1 - 0.08, z1 - 0.08, FL + h + 0.012, o); };
+  bench(-10.2, -7.2, -8.9, 2.2, 0.42, COLD, true); bench(-8.9, -7.2, -1.6, -5.9, 0.42, COLD, true); bench(-1.6, -7.2, -0.3, 2.2, 0.42, COLD, true);
+  const DYE = ['#7a2420', '#27406b', '#8d6a3a', '#3c4a2c', '#5b3a52', '#b9ab8d'].map(hex), set = [[-9.75, -5.2], [-9.75, -3.1], [-9.75, -0.4], [-9.75, 1.3], [-7.2, -6.8], [-4.4, -6.8], [-0.75, -4.3], [-0.75, -1.2], [-0.75, 0.9]];
+  set.forEach(([x, z], i) => { const side = Math.abs(x + 5.2) > 4, y = FL + 0.44; for (let k = 0; k < 3; k++) B.of('cloth').box(x, y + k * 0.075, z, side ? 0.36 : 0.44 - k * 0.03, 0.07, side ? 0.44 - k * 0.03 : 0.36, { col: DYE[(i * 2 + k) % 6], ...COLD, yaw: 0.12 * ((i + k) % 3 - 1) });
+    const f = x < -9 ? [-8.72, z, Math.PI / 2] : x > -1 ? [-1.78, z, -Math.PI / 2] : [x, -5.72, 0]; for (const e of [-0.06, 0.06]) shoe(B, f[0] + (f[2] ? 0 : e), FL, f[1] + (f[2] ? e : 0), f[2], DYE[(i + 2) % 3 === 0 ? 0 : 2]); });
+  for (const z of [-4, 0]) { B.of('wood').bar([-7.28, 1.95, z], [-3.64, 1.95, z], 0.014, { col: [0.5, 0.42, 0.3], ...COLD }); for (let i = 0; i < 5; i++) { const x = -6.75 + i * 0.66, c = DYE[(i + (z ? 0 : 3)) % 2 ? 1 : 0]; B.of('cloth').sheet(8, 6, (u, v) => ({ p: [x + (u - 0.5) * 0.52, 1.96 - v * (0.62 + 0.05 * (i % 3)), z + 0.02 * Math.sin(u * 14 + i) * v], uv: [u * 0.5, v * 0.7], ...COLD }), { col: c, flip: true }); } }
+  B.of('stone').lathe(-5.46, FL, -2, [[1.25, 0], [1.25, 0.54], [0.98, 0.54], [0.98, 0.2]], 8, { col: LIME, ...COLD }); B.of('metal').lathe(-5.46, FL + 0.42, -2, [[1, 0], [0.004, 0]], 8, { col: [0.1, 0.19, 0.18], ...COLD });
+  lamp(B, -5.46, 2.75, -2, 4.95); lamp(B, -1.0, 2.3, 5.8, 3.05); lamp(B, 5.46, 2.75, -2, 4.95);
+  // the hot hall: low benches, the warm slab, basins with copper bowls, steps up to the tank
+  bench(0.3, -7.2, 1.2, 2.2, 0.34, HOT); bench(1.2, -7.2, 10.2, -6.3, 0.34, HOT); bench(9.3, -6.3, 10.2, 3.7, 0.34, HOT);
+  B.of('stone').lathe(5.46, FL, -2, [[1.35, 0], [1.35, 0.36], [1.28, 0.4]], 8, { col: [0.85, 0.82, 0.76], ...HOT });
+  for (let i = 0; i < 8; i++) { const p = (k) => [5.46 + Math.cos(k * 0.7854) * 1.28, FL + 0.4, -2 + Math.sin(k * 0.7854) * 1.28], a = p(i + 1), b = p(i), c = [5.46, FL + 0.4, -2]; B.of('white').quad(a, b, c, c, { uv: [a, b, c, c].map((q) => [q[0], q[2]]), col: [0.78, 0.73, 0.64], ...HOT }); }
+  for (const [x, z] of [[1.55, -4.8], [1.55, -0.6], [8.95, -4.2], [8.95, 0.4]]) { B.of('stone').lathe(x, FL, z, [[0.27, 0], [0.3, 0.42], [0.24, 0.42], [0.2, 0.26], [0.004, 0.26]], 14, { col: LIME, ...HOT }); B.of('metal').lathe(x + (x < 5 ? 0.42 : -0.42), FL, z + 0.2, [[0.07, 0], [0.12, 0.05], [0.13, 0.09], [0.11, 0.05], [0.004, 0.02]], 14, { col: [0.62, 0.3, 0.16], ...HOT }); }
+  B.of('stone').box(7.28, FL, 4, 1.6, 0.95, 0.6, { col: LIME, ...HOT }); bench(6.5, 3.3, 8.06, 3.7, 0.5, HOT); bench(6.5, 2.9, 8.06, 3.3, 0.25, HOT); water(B, 7.07, 5.75, 6.26, 2.9, 0.86, HOT);
+}
+// the keeper on the bench by the way in, two men in the cold hall
+export const bathers = () => { const c = Math.cos(BATH.yaw), s = Math.sin(BATH.yaw); return [[-1.62, -3.2, 0.47, -1.57, 'sitLedge', 'robe'], [-8.0, 0.9, FL, 1.9, 'stand', 'coat'], [-3.0, 1.6, FL, -2.3, 'stand', 'robe']].map(([x, z, y, turn, pose, outfit]) => ({ x: BATH.x + x * c + z * s, y, z: BATH.z - x * s + z * c, rot: BATH.yaw + turn, pose, outfit })); };
+export function build(ctx) { const B = new Bufs(); bath(B); return B.meshes(mats(ctx), new Group()); }

@@ -44,7 +44,9 @@ a little further back so that the wall's top and the sky show. The same camera s
 | monument of Shohada Square | `tower.js` | after `com-shohada-square-of-kazerun-10` |
 | bazaar's front on the square, gates before the lanes | `bazaar-front.js` | after `com-shohada-square-of-kazerun-1`, `-2` |
 | houses and alleys round the bazaar | `blocks.js` | real blocks, houses in them filled in (not surveyed) |
-| caravanserai, bath, mosque | `old-town.js` | 1920s only, inferred |
+| caravanserai, mosque | `old-town.js` | 1920s only, inferred |
+| bath, inside and out | `bath.js` | 1920s only; the rows of domes from a written account, the rest inferred |
+| plastered wall with pointed openings | `arcade.js` | used by the three |
 | plain, mountains, outer town | `land.js`, `dem.js` | SRTM heights |
 | palms and bitter oranges | `trees.js` | code |
 | people | `folk.js` | `src/lib/people.js`, steered along the lanes |
@@ -72,6 +74,7 @@ the trusses, street lamps outside; oil-lamp light in the 1920s. No night photo o
   known only from the satellite image and what shows through its lattices, the inside of its prayer hall is inferred, and the door stands open for the visitor. When the photos
   were taken it was unfinished; whether the minarets have been finished since is not known. Its muqarnas is simpler than the real one.
 - The Haj Taj mosque's front is inferred and its inside is not built; nor is the inside of the 1920s bath.
+- The inside and the place of the 1920s bath are inferred (`bath.js`), and it is not on the site map, which shows today.
 - The goldsmiths' windows are inferred. Goods stand sparser than in `ava-1`, and the metal-roofed lanes repeat one kind of bay; `negah-4` shows a rough timber roof, not built.
 - Shop signs, roof boards and the monument's ribbon are blank: the real ones carry names of people and firms.
 

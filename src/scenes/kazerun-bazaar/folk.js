@@ -1,5 +1,6 @@
 // The people of the bazaar: shopkeepers in their shops, shoppers walking the lanes (steered along them here), a few standing
 // about the square: the potseller on his stool and the woman at his wares (koj-3). In the 1920s robes, caps and chadors.
+import { bathers } from './bath.js';
 import { makePeople } from '../../lib/people.js';
 import { LANES } from './layout.js';
 import { mouth } from './square.js';
@@ -20,12 +21,13 @@ export function folk(ctx, shops, old, camera) {
   }
   for (const s of shops) {   // the shopkeeper; now and then someone looking at the goods
     const f = s.f, P = (a, b) => [f.x + f.R[0] * a - f.out[0] * b, f.z + f.R[1] * a - f.out[1] * b], k = r();
-    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : 1.75 + r() * 0.7); still.push({ x: p[0], y: s.sill, z: p[1], rot: s.yaw + (r() - 0.5), pose: r() < 0.15 ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
+    if (k < 0.8 && s.D > 3) { const p = P((r() - 0.5) * 0.5, !old && f.lane === 'square' ? 0.12 : 1.75 + r() * 0.7); still.push({ x: p[0], y: s.sill, z: p[1], rot: s.yaw + (r() - 0.5), pose: r() < 0.15 && !old ? 'phone' : 'stand', outfit: old ? (r() < 0.65 ? 'robe' : 'coat') : r() < 0.55 ? 'shirt' : 'tshirt' }); }
     if (r() < 0.22) { const p = P((r() - 0.5) * 0.7, -1.25); if (s.f.lane !== 'square') still.push({ x: p[0], y: 0, z: p[1], rot: s.yaw + Math.PI + (r() - 0.5) * 0.6, pose: 'stand', outfit: pickMix(r, mix) }); }
   }
   const M = (x, z) => mouth(x, z), out = yawTo(M(0, 0), M(0, 1)), put = (x, z, turn, o) => { const p = M(x, z); still.push({ x: p[0], y: 0, z: p[1], rot: out + turn, ...o }); };
   put(-1.55, 1.0, 2.7, { pose: 'stand', outfit: 'chador' }); put(1.62, 0.95, 0.5, { pose: 'sitLedge', y: 0.46, outfit: old ? 'robe' : 'shirt', body: 'oldman', colors: old ? undefined : { top: '#a9bdd6', bottom: '#25272b' } });
   put(6.4, 6.5, 2.2, { pose: 'stand', outfit: old ? 'robe' : 'shirt' }); put(7.1, 6.1, -0.9, { pose: 'stand', outfit: old ? 'robe' : 'jacket' }); put(-5.6, 7.2, 1.2, { pose: 'walk', outfit: old ? 'robe' : 'manteau' });
+  if (old) still.push(...bathers());
   const o = { palette: old ? 'village' : 'city', camera, still: ctx.STILL, groups: {}, variants: 1, lod: { near: ctx.quality === 'low' ? 5 : 8, far: 26 } };
   const A = makePeople({ ...o, points: walk, seed: 5 }), B = makePeople({ ...o, points: still, seed: 6, move: false });
   return {

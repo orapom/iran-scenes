@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-23: seventh pass, the 1920s from inside
+- **Added:** the bath can be entered: vestibule, cold hall with benches, mats, clothes and a pool, bent passage, hot hall with a warm slab, basins and a tank, all
+  under small domes with glass eyes. The writer of the 1920s gives only the rows of domes on the roof; **everything inside is inferred**.
+- **Changed:** the open shops of the 1920s can be walked into (381 of 590 fronts; before, 1). No shopkeeper of the 1920s holds a telephone any more.
+- **Changed:** goods from 9 m on are drawn with half the facets; the first switch between the eras stops for 0.14 to 0.30 s in the standard check (0.8 s before).
+- **Reviewed by:** builder only. Codex: unavailable.
+- **Frame time:** GPU at best 4.3 ms in the opening view, 5.9 ms in the shoe shops' lane, 6.9 ms in the bath, 6.4 ms in the 1920s square (machine loaded).
+- **Left:** the bath is over the 6 ms budget; caravanserai rooms are empty; the site map does not tell the eras apart, so the bath is not on it.
+
 ## 2026-12-23: sixth pass, the goods seen close
 - **Changed:** rice in bulging bags, each kind in its own pile; spices, pulses and dried herbs as real grains in drums, sacks and trays; counters with open trays and a
   scale; clothes with shoulders, necks, sleeves and folds; slippers with footbed and straps on the white boards; handled paint and plastic lightly scuffed.
