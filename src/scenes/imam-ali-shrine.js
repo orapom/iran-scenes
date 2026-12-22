@@ -1,0 +1,88 @@
+// The shrine of Imam Ali, Najaf (Sahn al-Haydari): the whole courtyard and the shrine in it, inside and out, at true
+// scale. It opens on the classic raised view from the clock tower's side, dead on to the gold iwan between its two gold
+// minarets with the gold dome behind (photo a08); from there one can walk or fly through the courtyard, up to the
+// platform, through the iwan, round the riwaqs and into the tomb chamber. Visitors are small and modest; no holy person
+// is shown, and no inscription is written that is not confirmed (plain scrolls stand in the bands).
+// This file only assembles the parts of ./imam-ali-shrine/parts.js; the plan and its sources are in PLAN.md there.
+import { Color, DirectionalLight, FogExp2, Group, MathUtils, Mesh, BufferGeometry, Float32BufferAttribute, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, Vector3 } from 'three';
+import { partsQuery, resolveParts, buildParts, checkParts, stage, partsPanel } from '../parts.js';
+import { partHooks } from '../lib/part.js';
+import { PARTS } from './imam-ali-shrine/parts.js';
+import { shared, SUN_DIR } from './imam-ali-shrine/context.js';
+import { COURT, BLOCK, TURN, VIEW, ARC_D } from './imam-ali-shrine/plan.js';
+
+function build(ctx) {
+  const t0 = performance.now(), { scene, renderer, camera, lights } = ctx, q = new URLSearchParams(location.search), DEBUG = q.get('debug') === '1';
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0016);
+  camera.near = 0.1; camera.far = 4000;
+  const PQ = partsQuery(q), sel = PQ.ids ? resolveParts(PARTS, PQ.ids, PQ.solo) : null, ALONE = !!(sel && sel.main.length);
+  if (DEBUG) { const bad = checkParts(PARTS); if (bad.length) console.warn('imam-ali-shrine parts:', bad); }
+  const C = shared(ctx), root = new Group(); root.name = 'imam-ali-shrine'; scene.add(root);
+  const B = buildParts(PARTS, { ctx }, ALONE ? sel.want : null), P = B.out; for (const o of Object.values(P)) root.add(o);
+  const hooks = partHooks(root), H = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdbf9f'), skyNight: new Color('#8a806c'), gNight: new Color('#5a4630'), hazeDay: new Color('#dcd6c8'), hazeNight: new Color('#141722') };
+  const night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); };
+
+  if (ALONE) {
+    const metas = sel.main.map((id) => PARTS.find((p) => p.meta.id === id).meta), st = stage(ctx, { metas, groundY: -0.05, view: [1.2, 0.3], night: (col, n) => night(col, n) });
+    partsPanel(PARTS, { shown: sel.main, solo: PQ.solo, canvas: renderer.domElement });
+    if (DEBUG) window.__parts = { times: B.times, built: P, stage: st, scene, renderer };
+    return { camera: st.camera, flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 }, update(t, dt, cam) { hooks.update(t, dt, cam); st.update(t, dt, cam); }, applyColors: st.applyColors };
+  }
+
+  // the sun (or moon) with shadows over the courtyard, drawn again only when the sky moves it
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(8, 6, 0), last = new Vector3();
+  sun.position.copy(mid).addScaledVector(SUN_DIR, 200); sun.target.position.copy(mid); sun.castShadow = true;
+  const phone = Math.min(innerWidth, innerHeight) < 600; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096);
+  const sc = sun.shadow.camera; sc.left = -72; sc.right = 72; sc.top = 72; sc.bottom = -72; sc.near = 40; sc.far = 900; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+  scene.add(sun, sun.target);
+
+  // the inside is drawn only when the eye is near enough to see it: read the real eye (explore mode moves the camera
+  // after update) from a speck that is drawn every frame, one frame late
+  const inside = [P.riwaq, P.rawda, P.zarih, ...(P.visitors?.userData.inside || [])], eye = new Vector3(...VIEW.pos);
+  const speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+  speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
+  const near = () => { const e = eye, B = BLOCK; return e.x > B.x0 - 1 && e.x < 56 && Math.abs(e.z) < 34 && e.y < 24; };
+  const look = q.get('alicam')?.split(',').map(Number);     // ?alicam=x,y,z,lx,ly,lz[,fov]: a debug view of any spot
+
+  if (DEBUG) { window.__ali = { scene, P, times: B.times, buildMs: Math.round(performance.now() - t0), sun, eye, C, info: renderer.info }; console.log('imam-ali-shrine build', window.__ali.buildMs, 'ms', JSON.stringify(B.times)); }
+  // for the walking grid only: ground under everything (also under walls and piers), so roofs are never taken for floors
+  const base = new Mesh(new PlaneGeometry(140, 140).rotateX(-Math.PI / 2).translate(10, -0.04, 0), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
+  const floors = [base, ...Object.values(P).flatMap((o) => o.userData.floors || []).filter(Boolean)], haze = new Color();
+  return {
+    camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
+    sky: { heading: 270 - TURN * 180 / Math.PI, light: sun, lim: 3 },
+    flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },     // the shared flock out of sight: the shrine's own pigeons fly here
+    update(t, dt, cam) {
+      if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }
+      else if (cam.aspect < 0.8) {   // a phone's tall frame: the raised view from the north-east corner instead (photos a07, n13), so both minarets and the dome stand in it
+        const dx = cam.position.x - VIEW.pos[0], dy = cam.position.y - VIEW.pos[1], dz = cam.position.z - VIEW.pos[2];
+        cam.position.set(49.5 + dx * 0.5, 20 + dy, -33 + dz); cam.lookAt(13.5, 14.5, -1);
+      }
+      const on = near(); for (const o of inside) o.visible = on;
+      if (P.zarih) P.zarih.visible = on && Math.hypot(eye.x, eye.z) < 34;
+      hooks.update(t, dt, cam);
+      if (!sun.position.equals(last)) { last.copy(sun.position); renderer.shadowMap.needsUpdate = true; }
+    },
+    applyColors(col, n, sky) {
+      night(col, n, sky);
+      const k = C.U.uLamp.value;
+      haze.copy(col.sky3).lerp(H.hazeDay, 0.4 * (1 - n)).lerp(H.hazeNight, 0.6 * n); scene.fog.color.copy(haze);
+      sun.color.copy(H.sunDay).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.3, 0.22, n);
+      lights.hemi.color.copy(H.skyDay).lerp(H.skyNight, k); lights.hemi.groundColor.copy(H.gDay).lerp(H.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.15, 2.8, k);
+      lights.back.intensity = 0; lights.key.intensity = 0;
+    },
+    explore: {
+      bounds: [[COURT.x0 + 0.1 - ARC_D + 0.6, COURT.z0 - ARC_D + 0.6], [COURT.x1 + ARC_D - 0.6, COURT.z0 - ARC_D + 0.6], [COURT.x1 + ARC_D - 0.6, COURT.z1 + ARC_D - 0.6], [COURT.x0 - ARC_D + 0.7, COURT.z1 + ARC_D - 0.6]],
+      ground: floors,
+      solids: () => [P.arcades, P.gates, P.block, P['side-halls'], P.front, P.riwaq, P.rawda, P.zarih, P.mosque].filter(Boolean),
+      posts: [...(P.umbrellas?.userData.posts || [])],
+      eye: 1.6, step: 0.5, head: 2.0, fly: { maxY: 60, up: 14 }, debug: DEBUG,
+    },
+  };
+}
+
+export default {
+  id: 'imam-ali-shrine', label: { city: 'نجف', place: 'حرم امام علی (ع)' }, build,
+  sitemap: () => import('./imam-ali-shrine/sitemap.js'),
+};

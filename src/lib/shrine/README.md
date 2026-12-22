@@ -1,0 +1,28 @@
+# Shrine library
+
+What the shrines of Iraq and Iran share: gilded copper plate, haft-rang tile, polished marble, mirror mosaic, pointed
+arches and niches, muqarnas hoods, and the light they stand in. Everything is made in code (or from a sculta model);
+no image files, no photos. First used by `imam-ali-shrine`; written so other shrines can use it with their own colours.
+
+| File | What | Use |
+|---|---|---|
+| `context.js` | `shrineShared(ctx, o)`: uniforms for night and lamps, environments, `setNight`, `dress` | first call per scene sets sun direction, wall height, colours |
+| `env.js` | three small prefiltered environments: `day`, `night` (a courtyard), `room` (a lamp-lit mirrored room) | what gold, tile, silver and mirror reflect |
+| `gold.js` | `goldPlates(key, { rows, cols, seam, vary, net })`, `goldMaterial(S, tex, { rep or world, flood, sheen, pools })` | plates in courses or a net of lozenges; its own floodlight at night |
+| `tiles.js` | `tilePainter({ W, H, w, h })` in metres: `field`, `border`, `star`, `fill`, `outline`, `brick`; `tileMaterial` | painted tile sheets |
+| `marble.js` | `marblePaving`, `marbleMaterial` | world-mapped polished slabs with dark strips |
+| `mirror.js` | `mirrorMaterial(S, { facet, cell, line, gold })` | mirror mosaic in the shader, from world position |
+| `arch.js` | `archAt`, `archPts`, `rectPts`, `nicheGeometry` | arch outlines (two- or four-centred) and recesses |
+| `muqarnas.js` | `muqarnasHood({ W, D, zs, zt, start, tiers, cell })` | a light hood in code, for middle distances |
+| `sculta-mesh.js`, `sculta/convert.mjs` | sculta `.glb` → a compact module with baked occlusion → geometry | hoods seen close (imam-ali-shrine/sculta) |
+| `textures.js` | data textures, normal maps from heights, noise, a cache per renderer | helpers |
+
+Inscriptions: the painter has no text on purpose. Draw a text only when it is confirmed (its source in the place's
+NOTES.md); until then a band carries scrolls.
+
+## Parts of imam-reza-shrine that could switch to it later
+`gold-plate.js` and `gold.js` (→ `gold.js`), `tex.js` marble (→ `marble.js`), the environments in `context.js` (→
+`env.js`), `sculta/load.js` and `convert.mjs` (→ `sculta-mesh.js`, `sculta/convert.mjs`). None was changed.
+
+## Changes
+- 22 Dec 2026: first version, with `imam-ali-shrine`.

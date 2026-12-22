@@ -1,0 +1,70 @@
+// The gold dome over the tomb chamber, outside (HAYD p.1, ALMERJA-D, IMAMALI p.27, b10, a14, e16): a pointed bulb
+// 16.6 m across, 18.15 m from the foot of its blue band to the top of the finial, its top 32.6 m over the courtyard
+// (p01, a08; the 42 m often quoted does not fit any drawing or photo); plated in gilded copper tiles laid in courses;
+// round its foot a band of blue enamel 1.46 m high (Surat al-Fath in gold: the verses are not confirmed word for word,
+// so the band carries scrolls and no letters); under it the drum with 12 arched, latticed windows, gilded; the finial:
+// a gilded rod with orbs and a rayed disc of 14 rays. Built about the tomb chamber's axis (x = z = 0).
+import { Group, Mesh, LatheGeometry, CylinderGeometry, Vector2, MeshStandardMaterial, Color, MeshBasicMaterial, DoubleSide, TorusGeometry, CanvasTexture, SRGBColorSpace, Object3D } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { DOME } from './plan.js';
+import { shared } from './context.js';
+import { faceGeometry, ribbon } from './arcade.js';
+import { archPts } from '../../lib/shrine/arch.js';
+
+export const meta = {
+  id: 'imam-ali-shrine/dome', name: { fa: 'گنبد طلا', en: 'The gold dome' },
+  kind: 'building-part', place: 'imam-ali-shrine', made: 'code',
+  size: { w: 17, d: 17, h: 21 },
+  sources: ['src/scenes/imam-ali-shrine/PLAN.md#the-dome', 'reference photos b10, a14, a08, e16, n07 (SOURCES.md)'],
+  budget: { tris: 30000 },
+};
+
+// the bulb's profile (height over the band's top, radius), traced from the photo b10 with a long lens (26.9 px/m)
+const TRACE = [[0, 7.98], [0.6, 8.14], [1.2, 8.26], [1.75, 8.3], [2.3, 8.27], [2.9, 8.16], [3.5, 7.95], [4.1, 7.64], [4.7, 7.27], [5.35, 6.84], [5.87, 6.5], [6.39, 6.15], [6.91, 5.79], [7.43, 5.41], [7.96, 5.0], [8.48, 4.56], [9.0, 4.08], [9.52, 3.55], [10.04, 2.97], [10.56, 2.36], [11.08, 1.74], [11.6, 1.12], [12.1, 0.55], [12.45, 0.2], [12.6, 0.02]];
+export const bulbProfile = () => TRACE.map(([y, r]) => [r, DOME.base + y]);
+
+export function build(ctx) {
+  const { M, U } = shared(ctx);
+  const g = new Group(); g.name = 'dome';
+  const prof = bulbProfile();
+  const bulb = new LatheGeometry(prof.map(([r, y]) => new Vector2(Math.max(0.001, r), y)), 96);
+  // plates: about 0.42 m square on the bulb at its widest (photo b05: ~120 courses round), uv in sheets of 14
+  const uv = bulb.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2 * Math.PI * DOME.rMax / 5.9, uv.getY(i) * 17.6 / 5.9);
+  const bm = new Mesh(bulb, M.goldDome); bm.castShadow = true; bm.name = 'bulb'; g.add(bm);
+  // the enamel band
+  const [b0, b1] = DOME.band, c = document.createElement('canvas'); c.width = 2048; c.height = 96; const q = c.getContext('2d');
+  q.fillStyle = '#23246c'; q.fillRect(0, 0, 2048, 96); q.strokeStyle = '#cfa54e'; q.lineWidth = 3.4;
+  for (let i = 0; i < 64; i++) for (const [ox, oy, s, f] of [[8, 34, 1, 0], [24, 62, -1, 2]]) { q.beginPath(); for (let a = 0; a < 7; a += 0.3) q.lineTo(i * 32 + ox + Math.cos(a * s + f) * (17 - a * 2), oy + Math.sin(a * s + f) * (17 - a * 2)); q.stroke(); }
+  for (const y of [0, 14, 78, 91]) { q.fillStyle = '#cfa54e'; q.fillRect(0, y, 2048, y % 13 ? 3 : 5); }
+  const bt = new CanvasTexture(c); bt.colorSpace = SRGBColorSpace; bt.wrapS = 1000; bt.anisotropy = 8; bt.repeat.set(2, 1);
+  const blue = new MeshStandardMaterial({ map: bt, roughness: 0.32, metalness: 0.4, emissive: '#ffcf8a', emissiveMap: bt, emissiveIntensity: 0 });
+  const band = new Mesh(new CylinderGeometry(DOME.drumR + 0.02, DOME.drumR + 0.02, b1 - b0, 96, 1, true), blue); band.position.y = (b0 + b1) / 2; g.add(band);
+  for (const y of [b0, b1]) { const t = new Mesh(new TorusGeometry(DOME.drumR + 0.03, 0.05, 6, 96), M.goldTrim); t.rotation.x = Math.PI / 2; t.position.y = y; g.add(t); }
+  // the drum: gilded, with 12 arched windows (a dark lattice, lit from inside by night) in deep reveals
+  const [d0, d1] = DOME.drum, dr = DOME.drumR, W = DOME.win;
+  const drum = new CylinderGeometry(dr, dr, d1 - d0, 96, 1, true);
+  const du = drum.attributes.uv; for (let i = 0; i < du.count; i++) du.setXY(i, du.getX(i) * 2 * Math.PI * dr / 5.9, du.getY(i) * (d1 - d0) / 5.9);
+  const dm = new Mesh(drum, M.goldDome); dm.position.y = (d0 + d1) / 2; dm.castShadow = true; g.add(dm);
+  const glass = new MeshBasicMaterial({ color: new Color('#1d2421'), side: DoubleSide });
+  const hw = W.w / 2, A = archPts(-hw, hw, 0, W.h * 0.56, W.h, 8), win = faceGeometry(A, [], 0), bars = [ribbon([...A, A[0]], 0.16, 0.05)];
+  for (let i = 1; i < 5; i++) { const x = -hw + i * W.w / 5; bars.push(ribbon([[x, 0], [x, W.h - Math.abs(x) * 0.95]], 0.06, 0.04)); }
+  for (let j = 1; j < 5; j++) { const y = j * W.h / 5; bars.push(ribbon([[-hw * (y > W.h * 0.6 ? 0.72 : 1), y], [hw * (y > W.h * 0.6 ? 0.72 : 1), y]], 0.06, 0.04)); }
+  const barG = mergeGeometries(bars), wins = [], frames = [];
+  for (let i = 0; i < DOME.windows; i++) {
+    const a = i / DOME.windows * Math.PI * 2, m = new Object3D(); m.position.set(Math.cos(a) * (dr + 0.0), W.sill, Math.sin(a) * (dr + 0.0)); m.rotation.y = Math.PI / 2 - a; m.updateMatrix();
+    wins.push(win.clone().translate(0, 0, 0.03).applyMatrix4(m.matrix)); frames.push(barG.clone().applyMatrix4(m.matrix));
+  }
+  g.add(new Mesh(mergeGeometries(wins), glass), new Mesh(mergeGeometries(frames), M.goldTrim));
+  // the finial: rod, three orbs, and the rayed disc (ALMERJA-D: 14 rays)
+  const fin = new Group(); fin.position.y = DOME.tip - 0.1; fin.scale.setScalar((DOME.top - DOME.tip + 0.1) / 3.2);
+  const rod = new Mesh(new CylinderGeometry(0.05, 0.09, 3.0, 10), M.goldTrim); rod.position.y = 1.5; fin.add(rod);
+  for (const [y, r] of [[0.3, 0.32], [0.9, 0.24], [1.45, 0.18]]) { const o = new Mesh(new LatheGeometry([new Vector2(0.001, -r), new Vector2(r * 0.8, -r * 0.6), new Vector2(r, 0), new Vector2(r * 0.8, r * 0.6), new Vector2(0.001, r)], 16), M.goldTrim); o.position.y = y; fin.add(o); }
+  const disc = new Group(); disc.position.y = 2.55;
+  const dd = new Mesh(new CylinderGeometry(0.42, 0.42, 0.05, 24), M.goldTrim); dd.rotation.x = Math.PI / 2; disc.add(dd);
+  for (let i = 0; i < 14; i++) { const ray = new Mesh(new CylinderGeometry(0.012, 0.04, 0.45, 5), M.goldTrim); const a = i / 14 * Math.PI * 2; ray.position.set(Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0); ray.rotation.z = a - Math.PI / 2; disc.add(ray); }
+  fin.add(disc); g.add(fin);
+  // night: the drum's windows green from the lamps inside (a08, n13), the band lit with the gold
+  const lit = new Color('#4fae62'), dark = new Color('#1d2421');
+  g.userData.applyColors = () => { const k = U.uLamp.value; glass.color.copy(dark).lerp(lit, k * 0.9); blue.emissiveIntensity = 0.45 * k; };
+  return g;
+}

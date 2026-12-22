@@ -1,14 +1,52 @@
 # Notes: measured facts and proportions
 
-Each fact with its source. Inscriptions: the exact text and where it was confirmed (never invented). Nothing has been measured from photos, plans or elevation data yet; the facts below come from `src/places.js`, the map data and published sources. No inscription text has been confirmed yet.
+The full plan with 33 graded measurements, the frame and how the heights were settled:
+`src/scenes/imam-ali-shrine/PLAN.md`. Here: the published figures with their sources, what was not used and why,
+materials, and inscriptions. Photo codes (a08, p01...) are rows of `SOURCES.md`.
 
-| Fact | Value | Source |
-|---|---|---|
-| Map pin | 31.9959 N, 44.3145 E | `src/places.js` |
-| First structure | about 786 | `src/places.js`; [English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine) |
-| Safavid rebuilding | 1623–1632 (infobox: 1621–1630) | [English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine) |
-| Gilding of dome and minarets | 1742 / 1743 (both given) | [English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine); `src/places.js` |
-| Gilded muqarnas iwan | 1745, nine tiers | [English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine) |
-| Dome height | 42 m | [English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine) |
-| Minarets | 2, gold, 38 m | [English Wikipedia](https://en.wikipedia.org/wiki/Imam_Ali_Shrine); the brief |
-| Courtyard size | unknown (not found yet) | — |
+Short names: **HAYD** the shrine library's description, https://download.almohsinlibrary.com/SerM/SeEAli/SerEAli1497.pdf ·
+**TM** UNESCO, *Najaf, the Gate of Wisdom* (2014), pp. 79–95, https://webarchive.unesco.org/web/20151217083851/http://unesdoc.unesco.org/images/0022/002283/228324e.pdf ·
+**IMAMALI** the official tour in English, https://www.duas.org/downloads/A%20PICTORIAL%20TOUR%20OF%20IMAM%20ALI%20SHRINE.pdf (digits after
+the point are reversed in it: "15.18" is 18.15) · **ALMERJA-D** https://www.almerja.com/more.php?idm=130668 · **ALMERJA-C** https://www.almerja.com/more.php?idm=129376
+
+## Published figures
+| Fact | Value | Source | Used? |
+|---|---|---|---|
+| Place | 31.995911 N, 44.314583 E (the dome) | measured on satellite imagery | yes |
+| Courtyard inside | 77.75 × 83 m; 72 × 77 m; 82 × 77 m | TM p.88; HAYD p.3; Arabic WikiShia | 75.7 × 83 (p01) |
+| Wall height | 17 m | HAYD pp.1, 3 | no: 12.3 m (p01, a08) |
+| Ground-storey iwans | 54 (HAYD); 13, 13, 14, 8 by side (TM) | HAYD p.3; TM p.91 | TM and p01 |
+| Gold iwan | 13.7 × 8.20 m, 110.7 m² gilded | https://almutalee.com/news/pdf/138136 (Dec 2026) | yes |
+| Hood | four tiers from each corner, meeting at the fifth, three more, a small half-dome | TM p.91 | yes, nine in all |
+| Platform | 33 × 20 m, about 1 m high | HAYD p.3 | length and height; the depth is 12.7 m on p01 |
+| Minarets | 35 m; 38 m; 29 m; 2.5 m across; band at 25 m | HAYD p.3; TM p.91; IMAMALI p.26 | 29.7 m, band at 17 m (p01, a08, b10) |
+| Dome | 42 m high; 16.6 m across; 18.15 m from its base to the finial | HAYD p.1; ALMERJA-D; IMAMALI p.27 | 32.65 m high; the other two yes |
+| Drum | 12 windows | HAYD p.1 | yes |
+| Inner dome | 23.5 m high, 13 m across (TM); 35 m, 12 m (HAYD) | TM p.95 | TM and p02 |
+| Riwaqs | 30 × 31 m; marble to 2.20 m, then mirror work | HAYD p.2; IMAMALI p.11 | yes |
+| Tomb chamber | 13 m a side; 19.88 × 19.72 m outside | HAYD p.1; p02 | yes |
+| Zarih | 6.35 × 5.10 × 4 m, 17 windows and a door, 1942 | TM p.95 | yes |
+| Clock tower | about 14 m over the second storey; 8 gilded columns, 4 faces | ALMERJA-C | yes |
+| Qibla | bearing 201.8° | computed | people praying |
+
+## Materials {#materials}
+- Dome: gilded plates ~0.55 × 0.33 m in courses (b10, a14). Minarets: plates set as a net of lozenges (a08, e20).
+- Courtyard: tan and ochre haft-rang, white-ground spandrels, grey-blue strips between bays, a cobalt band on top;
+  lower iwans white plaster with dark medallions; upper ones ochre tile (a02, n13, x-crops of a07).
+- Shrine faces: ochre panels in mauve borders, tall turquoise strips (a07, a11).
+- Tomb chamber: green onyx floor and dado, cobalt band, mirror mosaic, blue and gold mosaic dome (d08–d13).
+- Riwaqs: white veined marble, mirror work (d05, e08).
+- Zarih: chased silver, turned silver knobs, green light behind, gold crown (d11, d13, e23, e24).
+
+## Gold iwan {#gold-iwan}
+Hood: see PLAN.md and `sculta/gen-hood.mjs`; photo a13 shows the staggered lips and scoops.
+
+## Site map {#site-map}
+Scene −z points to 358.4° (OpenStreetMap ways 1058116519 and 1058164337, ODbL 1.0; satellite). Outlines not built yet
+are read from p01 and the satellite image to about 2 m.
+
+## Inscriptions {#inscriptions}
+None is drawn. Known but not confirmed word for word: Surat al-Fath on the dome's band (IMAMALI p.28), Surat al-Jumu'a
+on the minarets (HAYD p.3), suras on the courtyard's upper band (HAYD p.3), a Persian poem in the gold iwan (HAYD p.3),
+verses in the drum (TM p.95). Confirmed, but too small to show: «يَدُ اللَّهِ فَوْقَ أَيْدِيهِمْ» (Quran 48:10) on the
+dome's finial (ALMERJA-D). Every band therefore carries scrolls without letters.
