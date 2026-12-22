@@ -42,7 +42,7 @@ Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed unde
 | Memoirs, oral history, local newspapers and local-history sites (Persian) | how a place looked and was used in living memory: shops, trades, lost buildings |
 | Endowment deeds (vaqfnameh), registration files, excavation and caving reports | boundaries, rooms, dimensions |
 
-Where: archive.org, Persian and English Wikisource, Google Books, Ganjoor (prose too), Noormags and SID for papers, digital libraries of Iran.
+Where: archive.org, Persian and English Wikisource, Google Books, Ganjoor (prose too), Noormags and SID for papers, digital libraries of Iran. Full texts on archive.org can be searched for a place's old spellings (Buckingham 1816, Binning 1850-51 and Curzon 1889-90 all pass through Fars).
 How: note in NOTES.md the author, title, date of the visit, edition and page or URL, in your own words (a short quotation at most), and mark each fact
 *seen by the writer*, *hearsay* or *our inference*. Convert old measures (gaz, zar', farsakh, foot) and say how. A text shows its own time: use it for the
 era it describes, never for "today"; where text and photo or plan disagree, the photo or plan of the same date wins. Never cite a passage you have not read.
@@ -52,8 +52,8 @@ era it describes, never for "today"; where text and photo or plan disagree, the 
 |---|---|
 | SRTM 1 arc-second (public domain), served as Terrarium tiles | terrain for every landscape scene; name the dataset in SOURCES.md |
 | ETOPO 2022 (CC0), Copernicus DEM | sea floor, coasts, a check on SRTM |
-| OpenStreetMap (ODbL), Nominatim and the Overpass API | footprints of buildings, courts, streets, gardens, water: the base of every site map (`src/lib/sitemap/`, `tools/sitemap-from-osm.mjs`); generic User-Agent, cache results |
-| A free world satellite basemap (high-resolution tiles) | tracing what OSM lacks; checking a viewpoint and distances |
+| OpenStreetMap (ODbL), Nominatim and the Overpass API | footprints of buildings, courts, streets, gardens, water: the base of every site map (`src/lib/sitemap/`, `tools/sitemap-from-osm.mjs`); generic User-Agent, cache results; when Overpass answers 502, `https://api.openstreetmap.org/api/0.6/map?bbox=west,south,east,north` gives the same data for a small area |
+| A free world satellite basemap (high-resolution tiles) | tracing what OSM lacks; checking a viewpoint and distances; a tile saying "Map data not yet available" comes with status 200: look at the tiles, and go one zoom level lower there |
 
 ## Nature, people, sky
 | Source | Used for |
