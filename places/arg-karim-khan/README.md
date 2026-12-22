@@ -46,12 +46,13 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 | the plan of the wings | `wing-layout.js` | Bays, rooms, corner halls and the east range, read from the conservation study's Figure 4; the generator, the runtime parts and the site map all use it. |
 | towers inside | `tower-layout.js`, `parts/tower-inside.js` | A round room of 5 m on each of three storeys, a winding stair, the short ways in from the corner halls (north-west, south-west, south-east); six levels of explore mode. |
 | roof stairs | `sculta/interiors.mjs` (`roofStairs`, `wallStair`) | One on each side of every shahneshin: in the thickness behind the west talar, inside the outer wall behind the north and south ones. |
+| outer parapet and towers | `sculta/build.mjs` | Stepped merlons, a pointed opening every 4 m with a brick support under it and three square holes to the next, two spouts on each tower. |
 | eaves, parapet | `parts/eaves.js`, `parts/brick-parapet.js` | Carved wooden eaves and the lozenge brick parapet, level round all four ranges. |
 | talars | `parts/talar-column.js`, `muqarnas-capital.js`, `talar-walls.js`, `muqarnas-cornice.js`, `shahneshin.js` | Stone columns (N, S), spiral wooden columns (W), plasterwork, plank ceilings, tiered half domes; each talar in its own state. |
 | windows, doors, dado | `parts/wide-window.js`, `door-bay.js`, `orosi-inside.js`, `carved-dado.js`, `step-rail.js`, `rolled-awning.js`, `spandrel-tiles.js` | Lattice and clear windows, entrance bays with steps, coloured glass seen from inside, carved slabs, awnings, tiled spandrels. |
 | rooms | `parts/room-vault.js`, `room-walls.js`, `room-door.js`, `passage-ceiling.js`, `court-tableau.js` | Ribbed muqarnas vaults, niches, pine doors, pecked ceilings with medallions, today's wax-figure display. |
 | gate range | `parts/gate-door.js`, `hashti-dome.js`, `gate-plaque.js` | Studded leaves, the rib net under the closed dome, the star-shaped plaque (text not confirmed: plain field). |
-| bath | `parts/bath-column.js`, `bath-relief.js`, `materials/bath-ceiling.js` | Twisted columns with muqarnas capitals, deer relief, niche hoods, arabesque domes. |
+| bath | `parts/bath-column.js`, `bath-relief.js`, `bath-bands.js`, `materials/bath-ceiling.js`, `bath-paint.js`, `bath-marble.js` | Twisted columns with muqarnas capitals, the deer and tree reliefs in the bench niches, the net of diamond bands with flower lozenges, palmettes and ewers in the warm room, arabesque domes, veined marble. |
 | lamps | `parts/court-lamps.js`, `materials/night-glow.js` | Floodlights at the pier feet and lamps in the rooms, worked out per pixel. |
 | site map | `sitemap.js`, `sitemap-around.js` | Every tower, room, hall, court, pool and roof, on five floors; the town from OpenStreetMap. |
 | interior ornament | `src/scenes/arg-karim-khan/ornament.js` | Canvas textures: orosi sashes, painted plaster, cartouches, flower bouquets, ceilings, rugs, garlands. |

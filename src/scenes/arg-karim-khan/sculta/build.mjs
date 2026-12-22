@@ -45,7 +45,10 @@ const tooth = [[-.30,0],[-.30,.075],[-.22,.075],[-.22,.15],[-.14,.15],[-.14,.225
 part('tooth','brick',profile(tooth,-.19,.19)+' | cut('+box(.092,.55,.068,0,0,.111)+')');
 const bay=4;
 part('parapet','brick',cut(box(bay,.45,1.33),profile(arch(.415,.45,.74,.305,0,4),-.35,.35),
-  ...[-1.92,-.76,1.02].map(x=>box(.095,.6,.135,x,0,.69))));
+  // three square holes at even steps between one opening and the next; the middle one falls on the joint of two bays
+  ...[-2,-1,1,2].map(x=>box(.14,.6,.15,x,0,.7))));
+// The support under each opening: a thin slab on brick courses that step back to the wall.
+part('support','brick','union(['+[[.48,.3,.055,0],[.42,.25,.075,.055],[.34,.18,.075,.13],[.24,.1,.07,.205]].map(([w,d,h,z])=>box(w,d+.05,h,0,.025-d/2,-z-h/2)).join(',')+'])');
 // `steps`: where the steps from the roof reach the walk. The wall is cut into blocks there so that explore mode, which
 // judges a face by its middle, sees the low riser at the steps and not the height of the whole face.
 // `hollow`: stretches along it that hold a roof stair: only the outer leaf stands there. The bodies end inside the towers' masonry,
@@ -72,6 +75,7 @@ function wall(d,L,angle,steps,entry=false,hollow=[]){
     const x=-L+(i+.5)*pitch;
     put('parapet',...at(x,-d+.225),10.37,angle,[pitch/bay,1,1]);
     run('trim',x,.19,10.765,.5,.66,.076);
+    put('support',...at(x,-d),10.53,angle);
     for(let k=-2;k<=2;k++) put('tooth',...at(x+k*pitch/5,-d+.22),11.70,angle);
   }
 }
@@ -128,6 +132,10 @@ for(const x of [-45.2,45.2]) for(const y of [-60.8,60.8]){
   const k=Object.keys(TOWERS).find(q=>TOWERS[q].x*x>0&&TOWERS[q].y*y>0)||'';
   for(const m of ['base'+k,'drum'+k,'crown']) put(m,x,y,0,[0,lean,0]);
   put('diadem',x+14.7*Math.sin(a),y,14.7*Math.cos(a),[0,lean,0]);
+  // two long spouts, one beside each adjoining wall, two metres under the openings
+  const g='gutter'+(k||'ne'), one=cut(profile([[5.2,10.99],[6.32,10.89],[6.32,11.05],[5.2,11.17]],-.1,.1),profile([[5.1,11.075],[6.4,10.945],[6.4,11.3],[5.1,11.3]],-.055,.055));
+  part(g,'trim','union(['+[[-y,x],[y,-x]].map(([p,q])=>turn(one,Math.atan2(Math.sign(p),Math.sign(q))*180/Math.PI)).join(',')+'])');
+  put(g,x,y,0,[0,lean,0]);
 }
 
 

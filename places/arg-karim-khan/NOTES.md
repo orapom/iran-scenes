@@ -45,3 +45,12 @@ Read from the conservation study's Figure 4 (3.17 px/m) and checked on the 1:500
 | Storey heights | 4.0 m (floors at 1.1, 5.1, 9.1, top at 13.1 m) | inferred: the tower's height shared out |
 | Roof stairs | one on each side of every shahneshin, two flights, 4.9 x 2.1 m, from 3.15 to 8.05 m off the axis | Figure 4 |
 | Risers | 28 of 27.7 cm (roof stairs), 15-19 of 26-27 cm (towers) | inferred from the heights |
+
+## Outer parapet and tower spouts
+Measured on Commons photos against the 4 m step of the openings (Arg-e_karim_khan.jpg: 261 px) and the merlons' step on the towers (0.69 m).
+
+| Fact | Value | Source |
+|---|---|---|
+| Square holes between two pointed openings | three, 1.0 m apart, about 0.13 m | commons File:Arg-e_karim_khan.jpg, File:161-Shiraz_(16286834492).jpg, File:Arg-e_Karimkhan_04.JPG |
+| Support under each opening | 0.43 m wide, 0.22 m high, tapering, top 0.25 m under the sill | the same three |
+| Spouts on each tower | two, one beside each adjoining wall, 2.0 m under the openings' sills (about 11.1 m up), about 0.9 m long | Commons photos of the south-east tower from the south-east (both seen), File:Arg-e_Karim_Khan_(Shiraz,_Iran)_(28615252815).jpg (height). The other towers show one in each photo; two are assumed |

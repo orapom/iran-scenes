@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 17
+- Changed: parapet holes and brick supports, water spouts on the towers
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-17.md
+
 ## 2026-12-22: build step 16
 - Changed: bath painted with its band net, tree reliefs, palmettes and ewers, veined marble floor and dado
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
