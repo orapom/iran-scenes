@@ -73,7 +73,7 @@ else {
     clearTimeout(urlT); urlT = setTimeout(() => keepUrl(clock.get()), 250);
   } });
   addEventListener('keydown', (e) => {
-    if (e.target.closest?.('.era') || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.target.closest?.('.era, input, textarea, select') || e.altKey || e.metaKey || e.ctrlKey) return;
     if (e.key === 'ArrowLeft') location.href = `../${prev.id}/`; if (e.key === 'ArrowRight') location.href = `../${next.id}/`;
   });
   if (eras) {
@@ -97,7 +97,7 @@ else {
 
 // The views alive now: the one shown, and for a moment the one fading out under it.
 const live = new Set();
-let view = null, seq = 0;
+let view = null, seq = 0, xpButtons = null;
 async function mountEra(e, first) {
   const my = ++seq;
   const v = await show(stage, id, { theme, era: e, sky: ownSky ? null : clock, debug });   // ?sky=0: the old two-look sky (to compare)
@@ -106,6 +106,11 @@ async function mountEra(e, first) {
   const old = [...live]; live.add(v); view = v;
   if (debug) { window.__view = v; if (v.explore) window.__explore = v.explore; }
   if (!first) {
+    // the visitor stays where they are: walking or flying at the same spot, looking the same way
+    const was = old.at(-1)?.explore;
+    if (was?.state === 'on' && v.explore) { v.explore.stay(was.at()); v.explore.hold = was.hold; was.hold = true; }
+    else if (old.length && !was?.active) v.takeZoom(old.at(-1).zoomNow());
+    xpButtons?.rebind();
     // the new canvas fades in on top; then the old one goes, and its WebGL context with it
     for (const o of old) { o.canvas.style.transition = 'opacity .9s ease'; }
     setTimeout(() => { for (const o of old) if (live.delete(o)) o.destroy(); }, 950);
@@ -126,7 +131,7 @@ function setEra(e) {
 const v0 = await track(() => mountEra(era, true));   // the loading overlay (./loading.js) times the build and first frame
 if (!v0) stage.innerHTML = '<p class="nogl">This scene needs WebGL, which this browser does not offer.</p>';
 // explore mode: a button beside the day/night switch for a scene that opts in; ?explore=1 opens in it
-if (v0 && !embed) exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');
+if (v0 && !embed) xpButtons = exploreButtons(ui.querySelector('.tr'), () => view, q.get('explore') === '1');
 // the site map (src/lib/sitemap/README.md): a button and a corner map for a scene that has `sitemap` beside `build`;
 // ?map=mini|full opens it; M toggles the full map. Loaded only for those scenes; nothing changes for the others.
 const sm = (await LOADERS[id]()).default.sitemap;

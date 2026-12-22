@@ -30,6 +30,8 @@ export default {
   state; keep the camera, sky and landscape the same in both, and share terrain and materials (put each state's
   buildings in its own file).
 - The page shows a switch «امروز / Today» · «کامل / Complete» beside the theme button only for scenes with `eras`.
+  Switching keeps the visitor where they are (walking or flying, same spot and look; `view.explore.stay()`), so build both
+  eras in the same coordinates; `node tools/check-era-switch.mjs <base url> <id>` checks it.
   Other names (22 Dec 2026): `eraNames: { complete: { fa: 'حدود ۱۹۲۷', en: 'c. 1927' } }` beside `eras`; keep them as short.
   Switching remounts the scene with the other state (a new WebGL context, cross-faded; the old one is destroyed), keeps
   the theme, and sets `?era=complete` in the address without reloading. Test a state directly with

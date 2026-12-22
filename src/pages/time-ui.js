@@ -116,7 +116,7 @@ ${some ? `      <p class="wxh"><span lang="fa" dir="rtl">هوا</span><span clas
   });
   const markMoms = (s) => { for (const [b, m] of momBtns) b.setAttribute('aria-pressed', (!m.date || m.date === s.date) && (!m.time || m.time === fmtTime(s.minutes))); };
   if (momBtns.length) { const box = $('.moms'); box.append(...momBtns.map(([b]) => b)); box.hidden = false; clock.on(markMoms); markMoms(clock.get()); }
-  const open = (on) => { cal.hidden = !on; when.setAttribute('aria-expanded', on); el.classList.toggle('open', on); };
+  const open = (on) => { if (!on && cal.contains(document.activeElement)) document.activeElement.blur(); cal.hidden = !on; when.setAttribute('aria-expanded', on); el.classList.toggle('open', on); };
   when.onclick = () => { openWx(false); open(cal.hidden); };
   const openWx = (on) => { wxp.hidden = !on; wxb.setAttribute('aria-expanded', on); el.classList.toggle('open', on || !cal.hidden); };
   wxb.onclick = () => { open(false); openWx(wxp.hidden); };
@@ -128,6 +128,9 @@ ${some ? `      <p class="wxh"><span lang="fa" dir="rtl">هوا</span><span clas
     i.addEventListener('change', () => { lvDrag = false; });
   }
   addEventListener('pointerup', () => { lvDrag = false; });
+  // a slider used by mouse or finger gives the keyboard back to the scene (walking, arrows); one reached with Tab keeps it
+  const freeKeys = () => setTimeout(() => { const a = document.activeElement; if (a?.type === 'range' && el.contains(a)) a.blur(); });
+  addEventListener('pointerup', freeKeys); addEventListener('pointercancel', freeKeys);
   if (some) $('.wxreset').onclick = () => clock.set({ wx: null });
   addEventListener('pointerdown', (e) => { if (!el.contains(e.target)) { if (!cal.hidden) open(false); if (!wxp.hidden) openWx(false); } });
   addEventListener('keydown', (e) => {

@@ -14,6 +14,7 @@ export function makeGrade(uniform) {
       prev.call(this, sh, r);
       if (!sh.fragmentShader.includes('#include <tonemapping_fragment>')) return;
       sh.uniforms.uSkyGrade = uniform;
+      if (sh.fragmentShader.includes('uSkyGrade')) return;   // a material kept from another view (the other era), or cloned: patched already
       sh.fragmentShader = 'uniform vec3 uSkyGrade;\n' + sh.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb *= uSkyGrade;\n#include <tonemapping_fragment>');
     };
     m.customProgramCacheKey = () => key + '|skygrade';

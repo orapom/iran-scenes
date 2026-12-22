@@ -7,6 +7,7 @@
 //   view.explore.goto([x, y, z], yaw, pitch)      go there (entering first if need be): a short flight to the nearest
 //                                                   place to stand at (x, z); y well above the ground there means fly;
 //                                                   an optional 4th argument, a floor's id or { fly, level }
+//   view.explore.stay(other.at())                  stand where another view's visitor stands: the same place in another era
 //   view.explore.hold = true                        its keys wait (the full site map is open and takes them)
 //   view.explore.level                              the id of the floor underfoot (cfg.levels; 'g' without them)
 //   view.explore.camera                             the camera (where the eye is and where it looks, any time)
@@ -308,13 +309,27 @@ export function explorer(ctx, cfg) {
     around: () => line,   // what the near plane in the air goes by (explore-near.js)
     look(y, p) { tYaw = yaw = y; tPitch = pitch = p; },
     goto,
+    at: () => ({ p: pos.clone(), yaw, pitch, fly: glide ? glide.fly : fly, level: cur.id, fov: fovNow }),
+    // (what stands there now may differ: a floor at another height, or a wall where the visitor stood, then the nearest free place)
+    stay(a) {
+      enter(true); if (state !== 'on') return false;
+      let { x, y, z } = a.p; fly = a.fly;
+      if (MANY) use((!fly && LV.find((l) => l.id === a.level)) || levelBelow(x, z, y - 0.8));
+      let h = hAt(x, z);
+      if (!fly && (Number.isNaN(h) || !free(x, z, h))) { const f = nearestFree(x, z); if (f) { [x, z] = f; h = hAt(x, z); } else fly = true; }
+      pos.set(x, fly ? (Number.isNaN(h) ? y : Math.max(y, h + EYE)) : h + EYE, z);
+      floor = Number.isNaN(h) ? pos.y - EYE : floorAt(x, z); landing = false; lift = 0;
+      yaw = tYaw = a.yaw; pitch = tPitch = a.pitch; if (a.fov) fovNow = a.fov;
+      if (fly) seeAround();
+      changed(); return true;
+    },
     place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
     heightAt: (x, z) => (G ? hAt(x, z) : NaN), cellAt: (x, z) => { const c = G && !G.terrain ? cellOf(x, z) : -1; return c < 0 ? null : { h: G.H[c], h0: G.H0[c], blk: G.blk[c] }; }, freeAt: (x, z) => (G ? free(x, z, hAt(x, z)) : false),
     dispose,
   };
   const changed = () => { pad.classList.toggle('xp-fly', fly); if (api.onchange) api.onchange(api); };
 
-  function enter() {
+  function enter(quiet) {   // quiet: no hint (the visitor was exploring already)
     if (state === 'on') return;
     if (state === 'off') { cur = LV[0]; G = cur.G; }
     if (!G) buildGrid(); else if (signature() !== G.sig) readSolids();
@@ -333,7 +348,7 @@ export function explorer(ctx, cfg) {
     ownNear = camera.near; setNear = -1;
     state = 'on'; enterT = 0; stillLoop();
     if (api.zoomReset) api.zoomReset();
-    pad.hidden = false; restStick(); showHint();   // (the stick's place needs the overlay's size, 0 while hidden)
+    pad.hidden = false; restStick(); if (quiet !== true) showHint();   // (the stick's place needs the overlay's size, 0 while hidden)
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true); addEventListener('blur', onBlur);
     changed();
   }

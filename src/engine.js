@@ -367,6 +367,8 @@ export function mount(host, sceneDef, opts = {}) {
     setTheme: (th) => setTheme(th, false),
     setPace(ms) { pace = ms || 0; kick(); },   // draw at most every `ms` milliseconds (0: every frame), e.g. behind the full site map
     setZoom(z, sx = W / 2, sy = H / 2) { zm.tz = 1; zm.tx = zm.ty = 0; zoomAt(z, sx, sy); zm.z = zm.tz; zm.x = zm.tx; zm.y = zm.ty; },
+    zoomNow: () => ({ ...zm }),   // to hand to another view of the same size: view.takeZoom(other.zoomNow())
+    takeZoom(o) { Object.assign(zm, o); kick(); },
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {
       dead = true; warm?.stop(); if (raf) cancelAnimationFrame(raf); ro.disconnect(); ext?.dispose();
