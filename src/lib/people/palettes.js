@@ -115,3 +115,11 @@ export const FALLBACK = {
   top: ['#d8d8d4', '#8c9aa6', '#3a3c40'], bottom: ['#25272b', '#3c4a63'], acc: ['#2b2c30', '#4a4036'], acc2: ['#efede6'], shoe: SHOES,
   pattern: ['#efece6'], motif: ['#8aa2c4', '#c98d9d'],
 };
+
+// the same mosque away from tawaf (the halls, the Mas'a, the plazas): the ihram over both shoulders, more of them in robes
+PALETTES.haramHalls = {
+  ...PALETTES.haram,
+  mix: { ihramCovered: 0.38, thobe: 0.2, chador: 0.24, chadorWhite: 0.12, robe: 0.06 },
+  poses: { walk: 0.6, stand: 0.15, prayStand: 0.08, sitCross: 0.09, ruku: 0.04, sujud: 0.04 },
+  colors: { ...PALETTES.haram.colors, ihramCovered: PALETTES.haram.colors.ihram },
+};

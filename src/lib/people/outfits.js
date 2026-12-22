@@ -12,6 +12,7 @@ export const OUTFITS = {
   coat: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['coat', 'trousers'] },
   robe: { bodies: { oldman: 1 }, parts: ['robe', 'aba', 'cap'] },                                     // long robe, open cloak, skullcap
   ihram: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida'] },                              // the pilgrim's two white cloths: wrap and shoulder cloth
+  ihramCovered: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida', 'ridaBoth'] },            // the same with both shoulders covered: everywhere but in tawaf
   thobe: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['robe', 'cap'] },                             // ankle-length robe and skullcap
   boy: { bodies: { boy: 1 }, parts: ['tshirt', 'trousers'] },
   boyLong: { bodies: { boy: 1 }, parts: ['longsleeve', 'trousers'] },

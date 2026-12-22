@@ -246,14 +246,34 @@ export function personGeometry(spec) {
     skirt({ slot: SLOT.TOP, to: 0.93, ease: 0.03, loose: 0.6 });
   }
   if (parts.has('izar')) skirt({ slot: SLOT.TOP, to: 0.78, ease: 0.032, loose: 0.5 });   // ihram: the wrap, waist to mid-shin
-  if (parts.has('rida')) {   // ihram: the shoulder cloth over the torso, the arms bare (as in tawaf)
-    const pts = bodyPts({ arms: false, legs: false, head: false, hands: false, t0: 0.3, ease: 0.02 });
-    const top = sk.neckBase.y + 0.005, bot = hipY + 0.04, c = sk.neckBase.clone().lerp(sk.Pc, 0.55);
-    const ys = []; for (let i = 0; i <= Q.drapeBody; i++) ys.push(lerp(top, bot, i / Q.drapeBody));
-    drape(g, pts.filter((p) => p.y <= top + 0.03 && p.y >= bot - 0.05), {
-      N: Q.drapeN >> 1, ys, cx: c.x, cz: c.z, openTop: true, margin: () => 0.018, loose: (y) => 0.5 * sm(top, top - 0.2, y), band: 0.03,
-      pleat: { depth: (y) => 0.03 * sm(top - 0.05, bot, y), seed: seed + 11 }, slot: () => SLOT.TOP, sw: clothSw(0.3),
-    });
+  if (parts.has('izar') && !sk.seated) for (const s of [1, -1]) LF(g, legRings(s, () => 0, (b.thigh + b.shin) * 0.62, 99), Q.limbN, { slot: SLOT.SKIN, sw: legSw(s) });   // the shins below it
+  if (parts.has('rida')) {   // ihram: the shoulder cloth. In tawaf (idtiba) it goes under the right arm and over the left
+    // shoulder; at all other times ('ridaBoth', and every pose but walking and standing) it covers both shoulders.
+    const idt = !parts.has('ridaBoth') && (sk.pose === 'walk' || sk.pose === 'stand'), bent = sk.pose === 'ruku' || sk.pose === 'sujud';
+    const from = b.upper * 0.5;   // the bare arms, below the cloth (s = -1 is the figure's right)
+    for (const s of [1, -1]) if (!(idt && s === -1)) LF(g, armRings(s, () => 0, from, 99), Q.limbN, { slot: SLOT.SKIN, sw: armSw(s) });
+    if (bent) shirtLike({ t0: -0.02, ease: 0.024, slot: SLOT.TOP, sleeves: 'short', sleeveEase: 0.03, collarH: 0.01, fold: 1.6 });
+    else {
+      if (idt) {   // the skin it leaves bare: the chest, the shoulder (rounded into the arm) and the right arm
+        LF(g, torRings(0.3, 1, Q.torS, (t) => torsoSec(b, t)), Q.torN, { slot: SLOT.SKIN });
+        LF(g, armRings(-1, (sv) => 0.012 * bump(sv, 0.03, 0.07), 0, 99), Q.limbN, { slot: SLOT.SKIN, sw: armSw(-1), capStart: 0.045 });
+      }
+      const pts = bodyPts({ arms: false, legs: false, head: false, hands: false, t0: 0.3, ease: 0.02 });
+      for (const s of idt ? [1] : [1, -1]) for (const r of armRings(s, () => 0.014, 0, b.upper * 0.7)) for (let j = 0; j < 8; j++) {   // over the upper arm
+        const th = (j / 8) * Math.PI * 2, u = V().crossVectors(r.t, r.v).normalize(), v = V().crossVectors(u, r.t), rad = r.r(th);
+        pts.push(r.c.clone().addScaledVector(u, Math.sin(th) * rad).addScaledVector(v, Math.cos(th) * rad));
+      }
+      const top = sk.neckBase.y + 0.005, bot = hipY + 0.04, c = sk.neckBase.clone().lerp(sk.Pc, 0.55);
+      const ys = []; for (let i = 0; i <= Q.drapeBody; i++) ys.push(lerp(top, bot, i / Q.drapeBody));
+      // idtiba's upper edge: from below the right armpit up to the left side of the neck
+      const xN = sk.neckBase.x + b.neckR[0] * 0.6, xR = sk.neckBase.x - 0.2, yR = shY - 0.2;
+      const edge = (x) => lerp(yR, top, Math.min(1, Math.max(0, (x - xR) / (xN - xR))));
+      drape(g, pts.filter((p) => p.y <= top + 0.03 && p.y >= bot - 0.05), {
+        N: Q.drapeN >> 1, ys, cx: c.x, cz: c.z, openTop: true, margin: () => 0.016, loose: (y) => 0.5 * sm(top, top - 0.2, y), band: 0.03,
+        pleat: { depth: (y) => 0.03 * sm(top - 0.05, bot, y), seed: seed + 11 }, slot: () => SLOT.TOP, sw: clothSw(0.3),
+        after: idt ? (p) => { const e = edge(p.x); if (p.y > e) { const d = p.y - e, k = Math.min(0.75, d * 5); p.y = e - d * 0.1; p.x = lerp(p.x, c.x, k); p.z = lerp(p.z, c.z, k); } return p; } : undefined,
+      });
+    }
   }
   if (parts.has('trousers')) trousers({ slot: SLOT.BOTTOM, ease: 0.016, to: 'ankle' });
   if (parts.has('shorts')) trousers({ slot: SLOT.BOTTOM, ease: 0.02, to: 'knee' });

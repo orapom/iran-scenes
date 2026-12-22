@@ -92,8 +92,6 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 
 ## Known limits (next steps)
 
-- `ihram`: the shoulder cloth covers both shoulders; in tawaf the right shoulder should be bare (idtiba).
-
 - The manteau's skirt starts a little proud of the waist (a small step at the hips); the headscarf's lower edge is
   ragged where it meets the coat.
 - Short hair is a shell with a drawn hairline; no strands or volume beyond that. No women's hair styles except the
@@ -103,3 +101,6 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 
 ## Changes
 - 2026-12-22: outfits `ihram` and `thobe`, palette `haram` (Masjid al-Haram), option `orbit` (walkers circle a centre). Additive; no existing caller changes.
+- 2026-12-22: `ihram` as worn in tawaf (idtiba: the right shoulder bare) when walking or standing, over both shoulders in
+  the other poses; arms and shins now drawn (they were missing). New outfit `ihramCovered` (both shoulders covered: the
+  Mas'a, halls, plazas) and palette `haramHalls`. Only Masjid al-Haram uses these; nothing else changes.
