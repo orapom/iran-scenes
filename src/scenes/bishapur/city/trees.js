@@ -1,5 +1,5 @@
 // The complete city's garden trees: a rounded fruit tree (pomegranate, orange) and a cypress, each in one mesh with its
-// trunk, for near (leafy, 1500-4300 triangles) and far (~110-140). Leaf shading and wind as the landscape's trees.
+// trunk, for near (leafy, 4000-8000 triangles) and far (~110-140). Leaf shading and wind as the landscape's trees.
 import { BufferGeometry, CylinderGeometry, Float32BufferAttribute, Group, Mesh, InstancedMesh, Object3D, Color, MeshStandardMaterial } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { crownGeo } from '../landscape.js';
@@ -7,7 +7,7 @@ import { rng } from './plan.js';
 export const meta = {
   id: 'bishapur/garden-trees', name: { fa: 'درختان باغ‌های شهر', en: 'Garden trees' },
   kind: 'tree', place: 'bishapur', made: 'code',
-  size: { w: 5.5, d: 2.6, h: 4.6 }, sources: ['places/bishapur/NOTES.md#the-complete-city'], budget: { tris: 7000 },
+  size: { w: 5.5, d: 2.6, h: 4.6 }, sources: ['places/bishapur/NOTES.md#the-complete-city'], budget: { tris: 16000 },
 };
 const tint = (g, r, k, b) => { const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) { c[i * 3] = r; c[i * 3 + 1] = k; c[i * 3 + 2] = b; } g.setAttribute('color', new Float32BufferAttribute(c, 3)); return g; };
 let SET = null;
@@ -16,8 +16,8 @@ export function treeSet() {
   if (SET) return SET;
   const trunk = (r, h) => { let g = new CylinderGeometry(r * 0.7, r, h, 5, 1); g.translate(0, h / 2, 0); g.deleteAttribute('uv'); g = g.toNonIndexed(); return tint(g, 1.9, 1.15, 1.7); };
   // loose leaves standing out of the crown, so its edge is not a smooth ball's (both faces: the leaf material shows one)
-  const leaves = (n) => { const R = rng(5), P = [], N = [], C = []; for (let i = 0; i < n; i++) { const a = R() * 6.283, h = R() * 2 - 1, q = Math.sqrt(1 - h * h), n0 = [q * Math.cos(a), h, q * Math.sin(a)], r = 0.9 + R() * 0.24, c = [n0[0] * r, 0.66 + h * 0.33 * r, n0[2] * r], s = 0.07 + R() * 0.07, t = [R() - 0.5, (R() - 0.5) * 0.5, R() - 0.5], w = [R() - 0.5, (R() - 0.5) * 0.5, R() - 0.5], at = (x, y) => c.map((v, k) => v + (t[k] * x + w[k] * y) * s * 1.7), p = [at(-1, 0), at(0, -0.45), at(1, 0), at(0, 0.45)], k = 0.75 + R() * 0.6; for (const f of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) { P.push(...p[f]); N.push(...n0); C.push(k, k, k); } } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); return g; };
-  const fruit = (n, det) => { const g = crownGeo(rng(77), n, 0.62, 0.5, 0.85, det); g.scale(0.82, 0.36, 0.82); g.translate(0, 0.64, 0); return mergeGeometries([g, trunk(0.055, 0.6), ...(det > 1 ? [leaves(520)] : [])]); };
+  const leaves = (n) => { const R = rng(5), P = [], N = [], C = []; for (let i = 0; i < n; i++) { const a = R() * 6.283, h = R() * 2 - 1, q = Math.sqrt(1 - h * h), n0 = [q * Math.cos(a), h, q * Math.sin(a)], r = 0.86 + Math.pow(R(), 1.6) * 0.32, c = [n0[0] * r, 0.66 + h * 0.33 * r, n0[2] * r], s = 0.034 + R() * 0.036, t = [R() - 0.5, (R() - 0.5) * 0.5, R() - 0.5], w = [R() - 0.5, (R() - 0.5) * 0.5, R() - 0.5], at = (x, y) => c.map((v, k) => v + (t[k] * x + w[k] * y) * s * 1.7), p = [at(-1, 0), at(0, -0.45), at(1, 0), at(0, 0.45)], k = 0.75 + R() * 0.6; for (const f of [0, 1, 2, 0, 2, 3, 0, 2, 1, 0, 3, 2]) { P.push(...p[f]); N.push(...n0); C.push(k, k, k); } } const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); return g; };
+  const fruit = (n, det) => { const g = crownGeo(rng(77), n, 0.62, 0.5, 0.85, det); g.scale(0.82, 0.36, 0.82); g.translate(0, 0.64, 0); return mergeGeometries([g, trunk(0.055, 0.6), ...(det > 1 ? [leaves(1900)] : [])]); };
   // a cypress: a slim spire, a little bent, its edge torn by the sprays of foliage; lighter sprays, dark gaps between
   const cyp = (seg, rings, tufts) => {
     const R = rng(31 + seg), P = [], C = [], I = [], bend = (y) => [0.3 * y * y - 0.08 * Math.sin(y * 7), 0.09 * Math.sin(y * 4.2)];
@@ -31,7 +31,7 @@ export function treeSet() {
     if (tufts) { const l = leaves(tufts), p = l.attributes.position; for (let i = 0; i < p.count; i++) { const y = Math.max(0.05, Math.min(0.99, (p.getY(i) - 0.28) / 0.76)), f = Math.pow(Math.sin(Math.PI * Math.min(1, 0.13 + 0.87 * Math.pow(y, 0.62))), 0.8) * 0.5 / Math.max(0.25, Math.sqrt(Math.max(0, 1 - (2 * y - 1) ** 2))), [bx, bz] = bend(y); p.setXYZ(i, p.getX(i) * f + bx, 0.05 + y * 0.95, p.getZ(i) * f + bz); } parts.push(l); }
     return mergeGeometries(parts);
   };
-  return (SET = [fruit(7, 2), fruit(3, 0), cyp(12, 20, 260), cyp(7, 11, 0)]);
+  return (SET = [fruit(7, 2), fruit(3, 0), cyp(12, 20, 900), cyp(7, 11, 0)]);
 }
 const COL = [new Color(0.23, 0.29, 0.11), new Color(0.25, 0.31, 0.15)], O = new Object3D(), CL = new Color();
 // list: [u, y, v, height, radius, kind] in the city's frame

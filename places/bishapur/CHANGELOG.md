@@ -4,6 +4,25 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state of the columns and the city, pass 3
+- **People** (complete; new `city/townsfolk.js`): 18 round the square, talking, selling, at the well, looking up at the statue, and 80 on the two main streets, most of them walking. From the shared people
+  library, in the clothes nearest to the time that it has; no belts and no bushy hair yet. By night only a few men stay in the square.
+- **Pack donkeys and camels** (new `city/donkey.js`, `camel.js`, `animal.js`, `sculta/gen-animals.mjs`): five donkeys and three camels, some loaded; sculpted in code, no Blender. They stand still.
+- **Well and trough** in the square (new `city/well.js`), also on the site map. Assumed, like the people and the animals.
+- **House fronts** (`city/house.js`): rounded corners, a bench or plinth, shallow piers or a frame round the door, on every side that faces open ground; dates and grain drying on the roofs. All assumed.
+- **Cloth** (`city/vaulted-row.js`): two awnings of dyed cloth, three woven cloths airing over the parapets.
+- **City wall, complete** (`city/wall.js`): merlons of the wall's own masonry instead of flat brown ones; its stone pattern no longer repeats to the eye.
+- **Garden trees near by** (`city/trees.js`): small leaves, three to four times as many, instead of big shards.
+- **The king's statue** (`sculta/gen-statue.mjs`): a wider, flaring crown after the cave statue, deeper eyes, a finer-grained stone; his face can be read now. Still conjectural.
+- **Plaster** (`city/plaster-material.js`): shallower relief: sunlit walls had dark slanting smudges.
+- **Walking**: houses out of sight are now handed to explore mode as obstacles too; before, a hidden block could be left out.
+- **Today's state:** none of this shows in it; same triangles, and one frame differs from the one before no more than two shots of one build do.
+- Tested: 31 of 31 vaulted rooms and 19 of 20 houses reached on foot, 41 of 41 map jumps in both states; console clean; both states by day and night on desktop and phone (the plaster was softened after
+  the phone frames; looked at again on desktop, day and night, complete).
+- **Reviewed by:** Codex: unavailable (usage limit until 28 Dec). The builder's own strict look: `reviews/2026-12-22-self-complete-city-3.md`.
+- **Left:** Sasanian dress; animals that move; plain far houses; thin bright lines where shallow piers catch light that should not reach them; the ruins' rubble still reads as squared brickwork (city part); mountains (landscape part).
+- **Frame time:** over the budget. People and animals cost ~2 ms of GPU time (least 14.5 -> 16.7 ms) on a very busy machine; triangles in the complete view 3.03 -> 3.34 million.
+
 ## 2026-12-22: the complete state of the columns and the city, pass 2
 - **The king's statue** (complete; new `statue.js`, `sculta/gen-statue.mjs`, `sculta/statue-mesh.js`): Shapur I on the central pedestal, 3.0 m with the globe of his crown. **Conjectural:** the
   inscription says a statue of the king stood there, nothing of it was found; its look follows the one surviving round statue of him, in his cave. Its size, stone and the way it faces

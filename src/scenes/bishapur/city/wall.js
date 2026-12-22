@@ -34,6 +34,17 @@ function outline(line, K, skip) {
 export function cityWall(era) {
   const complete = era === 'complete', G = new Group(); G.name = 'city-wall';
   const rt = rubbleTex(512), mat = new MeshStandardMaterial({ color: new Color(complete ? '#fff1da' : '#fff4e0').multiplyScalar(complete ? 1.42 : 1.25), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
+  if (complete) {   // the one square of masonry must not repeat to the eye: a second lay of it at another scale and place takes over in drifting patches, broad tones over both
+    mat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWq;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec4 q = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n q = instanceMatrix * q;\n#endif\n vWq = q.xyz; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec3 vWq; float wH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float wN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(wH(i), wH(i + vec2(1.0, 0.0)), f.x), mix(wH(i + vec2(0.0, 1.0)), wH(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+        .replace('#include <map_fragment>', `{ vec2 q = vec2(vWq.x * 0.8 - vWq.z * 0.6, vWq.y * 1.7); float a = smoothstep(0.42, 0.58, wN(q * 0.31) * 0.7 + wN(q * 1.3) * 0.3);
+          vec3 m = mix(texture2D(map, vMapUv).rgb, texture2D(map, vMapUv * 0.73 + vec2(0.37, 0.61)).rgb, a); float g = dot(m, vec3(0.3, 0.6, 0.1));
+          diffuseColor.rgb *= mix(m, g * vec3(1.05, 0.99, 0.87), 0.45) * (0.8 + 0.22 * wN(q * 0.09) + 0.2 * wN(q * 0.45 + 7.0)); }`);
+    }; mat.customProgramCacheKey = () => 'bsp-wall-whole';
+  }
   const nearGate = (u, v) => GATES.some((g) => Math.hypot(u - g.at[0], v - g.at[1]) < (complete ? 8.6 : g.id === 'ne' ? 3 : 0)), merl = [];
   for (const [line, K, id] of complete ? [[RAMPART, KIND.rampart, 'rampart'], [WALL, KIND.wall, 'wall']] : [[RAMPART, KIND.rampart, 'rampart']]) {
     const O = outline(line, K, nearGate), P = [], U = [], C = [];
@@ -59,9 +70,9 @@ export function cityWall(era) {
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.computeVertexNormals();
     const m = new Mesh(g, mat); m.name = 'city-' + id; m.castShadow = m.receiveShadow = true; G.add(m);
   }
-  if (merl.length) { const im = new InstancedMesh(merlon(), new MeshStandardMaterial({ color: '#cdbb9c', roughness: 0.95 }), merl.length), o = new Object3D(); merl.forEach(([x, y, z, r], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.name = 'city-merlons'; im.castShadow = true; im.computeBoundingSphere(); G.add(im); }
+  if (merl.length) { const im = new InstancedMesh(merlon(), mat, merl.length), o = new Object3D(); merl.forEach(([x, y, z, r], i) => { o.position.set(x, y, z); o.rotation.set(0, r, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.name = 'city-merlons'; im.castShadow = true; im.computeBoundingSphere(); G.add(im); }
   return G;
 }
 // a parapet stone with its stepped merlon, 1.9 m of wall
-export function merlon() { const b = (w, h, y) => { const g = new BoxGeometry(w, h, 0.5); g.translate(0, y + h / 2, -0.26); g.deleteAttribute('uv'); return g; }; return mergeGeometries([b(1.96, 0.55, -0.1), b(1.3, 0.3, 0.45), b(0.86, 0.3, 0.75), b(0.44, 0.3, 1.05)]); }
+export function merlon() { const b = (w, h, y) => { const g = new BoxGeometry(w, h, 0.5); g.translate(0, y + h / 2, -0.26); const p = g.attributes.position, n = g.attributes.normal, U = g.attributes.uv, c = new Float32Array(p.count * 3).fill(1); for (let i = 0; i < p.count; i++) U.setXY(i, (Math.abs(n.getX(i)) > 0.5 ? p.getZ(i) : p.getX(i)) / RUBBLE_TILE, (Math.abs(n.getY(i)) > 0.5 ? p.getZ(i) : p.getY(i)) / RUBBLE_TILE); g.setAttribute('color', new Float32BufferAttribute(c, 3)); return g; }; return mergeGeometries([b(1.96, 0.55, -0.1), b(1.3, 0.3, 0.45), b(0.86, 0.3, 0.75), b(0.44, 0.3, 1.05)]); }
 export function build(ctx = {}) { const g = cityWall(ctx.era || 'today'); const o = new Group(); g.position.set(-540, -6, 290); o.add(g); return o; }

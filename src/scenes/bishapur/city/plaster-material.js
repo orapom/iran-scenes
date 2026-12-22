@@ -29,8 +29,8 @@ export function townPlaster(detail, noise) {
         // one family of tints: the trowelled coats differ in lightness by broad soft patches, hardly in hue
         diffuseColor.rgb *= (0.84 + 0.2 * n1.r + 0.14 * n2.g) * mix(vec3(1.0), vec3(0.78, 0.71, 0.62), foot * 0.75) * (1.0 - 0.07 * run);
         diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.95, 0.87) * (0.5 + 0.62 * rub), bare); }`)
-      // the coat's relief: hand-laid, uneven by a few centimetres over half a metre to two metres
-      .replace('normal = normalize((viewMatrix * vec4(normalize(nWd', `{ float h0 = coatH(wq); vec2 dh = vec2(coatH(wq + vec2(0.12, 0.0)) - h0, coatH(wq + vec2(0.0, 0.12)) - h0) / 0.12 * wWl / (1.0 + max(0.0, vViewPosition.z - 14.0) * 0.08); nWd = normalize(nWd - (tgt * dh.x + vec3(0.0, 1.0, 0.0) * dh.y) * 1.0); }
+      // the coat's relief (kept shallow: a low sun along the wall turned a stronger one into dark smudges): hand-laid, uneven by a few centimetres over half a metre to two metres
+      .replace('normal = normalize((viewMatrix * vec4(normalize(nWd', `{ float h0 = coatH(wq); vec2 dh = vec2(coatH(wq + vec2(0.12, 0.0)) - h0, coatH(wq + vec2(0.0, 0.12)) - h0) / 0.12 * wWl / (1.0 + max(0.0, vViewPosition.z - 14.0) * 0.08); nWd = normalize(nWd - (tgt * dh.x + vec3(0.0, 1.0, 0.0) * dh.y) * 0.38); }
         normal = normalize((viewMatrix * vec4(normalize(nWd`)
       // the light of the shade takes one hue whichever way a wall faces (the ground's bounce, set by day and night)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -38,7 +38,7 @@ export function townPlaster(detail, noise) {
           l = dot(reflectedLight.directDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, l * al * hue, 0.97); reflectedLight.directSpecular *= 0.2; reflectedLight.indirectSpecular *= 0.2; }
         if (uLampOn > 0.01) reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.5, 0.19) * (0.27 * uLampOn * lampLight(vTP, normalize(mix(normalize(vTN), nWd, 0.25))));   // the oil lamps (lamplight.js)`);
   };
-  m.customProgramCacheKey = () => 'bsp-town-plaster-10';
+  m.customProgramCacheKey = () => 'bsp-town-plaster-11';
   return m;
 }
 export function build() { return townPlaster(stoneDetail(512), noiseTex(512)); }

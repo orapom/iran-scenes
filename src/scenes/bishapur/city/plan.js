@@ -61,5 +61,12 @@ export function chunks() {
   }
   return (CHUNKS = out);
 }
+// the open stretch of side i of a plot, [from, to] along it: what faces a street, a lane or the square and not another wall; null if none
+const inPlot = (p, u, v) => { if (rowDist(u, v) < 0.4) return true; for (const k of chunks()) { const b = k.box; if (u < b[0] || u > b[2] || v < b[1] || v > b[3]) continue; for (const q of k.plots) if (q !== p && u > q.r[0] && u < q.r[2] && v > q.r[1] && v < q.r[3]) return true; } return false; };
+export function openRun(p, i) {
+  const [a, b, c, d] = p.r, L = i % 2 ? c - a : d - b, n = Math.ceil(L / 0.8); if (p.st[i]) return [0, L]; let s = -1, best = null;
+  for (let k = 0; k <= n; k++) { const t = L * k / n, u = i === 0 ? a - 0.9 : i === 2 ? c + 0.9 : a + t, v = i === 1 ? b - 0.9 : i === 3 ? d + 0.9 : b + t, on = !inPlot(p, u, v); if (on && s < 0) s = t; if (s >= 0 && (!on || k === n)) { const e = on ? t : t - 0.8; if (e - s > 3 && (!best || e - s > best[1] - best[0])) best = [s, e]; s = -1; } }
+  return best;
+}
 // free ground for a few weeds and pebbles near the columns; m: 1 only at the wall feet
 export function free(x, z, m) { const [u, v] = uv(x, z); const d = rowDist(u, v); if (d < 0.25 || Math.abs((x - z) * 0.7071) < 3.7 && Math.abs((x + z) * 0.7071) < 3.4) return false; if (m && d > 1.1) return false; for (const c of chunks()) { const b = c.box; if (u > b[0] - 1 && u < b[2] + 1 && v > b[1] - 1 && v < b[3] + 1) for (const p of c.plots) if (u > p.r[0] - 0.2 && u < p.r[2] + 0.2 && v > p.r[1] - 0.2 && v < p.r[3] + 0.2) return false; } return true; }

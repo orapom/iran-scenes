@@ -16,11 +16,13 @@ export const meta = {
 };
 // how the rows differ, in the order of plan.js's ROWS (all of it assumed: only the rooms' plan was dug). up: rooms [from, to) that carry
 // an upper chamber; piers: shallow engaged piers between the doors, as on the façades of the time; course: a projecting band
-// under the parapet; mats: doors shaded by a reed mat on poles; flat: every n-th door under a timber lintel instead of an arch
+// under the parapet; cloth: mats of dyed cloth instead of reed { which mat: its colour }; hang: a woven cloth hung over the parapet to air [where along, colour]; mats: doors shaded by a reed mat on poles; flat: every n-th door under a timber lintel instead of an arch
 export const LOOKS = [
-  { h: 0.25, up: [5.5, 7], course: 1, mats: [1, 4], flat: 3 }, { h: 0.55, piers: 1, course: 1, flat: 0 }, { h: -0.2, mats: [1, 3], flat: 2 },
+  { h: 0.25, up: [5.5, 7], course: 1, mats: [1, 4], cloth: { 4: 0 }, hang: [[8.1, 1], [13.6, 2]], flat: 3 }, { h: 0.55, piers: 1, course: 1, flat: 0 }, { h: -0.2, mats: [1, 3], cloth: { 3: 1 }, hang: [[8.3, 0]], flat: 2 },
   { h: 0.3, piers: 1, up: [0, 2], flat: 0 }, { h: 0, flat: 2, mats: [0] }, { h: 0.15, flat: 3 }, { h: -0.1, course: 1, flat: 0 },
 ];
+// madder, indigo, weld with undyed wool: the dyes of the time (which cloth hung where is made up)
+export const DYES = [[[0.36, 0.15, 0.11], [0.52, 0.42, 0.29]], [[0.17, 0.205, 0.27], [0.5, 0.43, 0.32]], [[0.47, 0.36, 0.17], [0.33, 0.14, 0.1]]];
 export function vaultedRow(G, r, y, out, seed, look = {}) {
   // (k0: one tone for the whole wall; drawn per channel it gave each its own hue. Three draws, so that what follows stays as it was)
   const R = rng(seed), k0 = [R(), R(), R()][0], col = [1, 0.975, 0.92].map((c) => c * (0.95 + k0 * 0.08)), H = 3.3 + (look.h ?? 0), Q = rng(seed * 97 + 5), sp = 1.75, F = -0.9, D = r.n * 3, L = r.len, A = r.open === 'A', dim = 0.52;
@@ -41,12 +43,16 @@ export function vaultedRow(G, r, y, out, seed, look = {}) {
   // the street front: s from the wall's face outwards
   const dir = A ? -1 : 1, F0 = A ? -0.5 : L + 0.5, out1 = (q0, q1) => (A ? [F0 - q1, F0 - q0] : [F0 + q0, F0 + q1]), B = (q0, y0, b0, q1, y1, b1, k, o) => { const [a0, a1] = out1(q0, q1); G.box(a0, y0, b0, a1, y1, b1, k, o); }, WOOD = [0.25, 0.195, 0.145], REED = [0.58, 0.49, 0.34];
   for (const q of doors) if (q.fl) { B(-0.06, q.head, q.at - q.w / 2 - 0.28, 0.035, q.head + 0.17, q.at + q.w / 2 + 0.28, WOOD, 'b'); }
-  if (look.piers) for (let k = 0; k <= r.n; k++) { const b = Math.min(D + 0.2, Math.max(-0.2, k * 3)); B(-0.02, F, b - 0.24, 0.16, H + 0.12, b + 0.24, col); }
+  if (look.piers) for (let k = 0; k <= r.n; k++) { const b = Math.min(D + 0.2, Math.max(-0.2, k * 3)); B(-0.02, F, b - 0.24, 0.09, H + 0.12, b + 0.24, col); }
   if (look.course) { B(-0.02, H - 0.06, -0.47, 0.09, H + 0.06, D + 0.47, col.map((v) => v * 1.03), 'b'); B(-0.02, H + 0.06, -0.47, 0.17, H + 0.16, D + 0.47, col.map((v) => v * 1.05), 'b'); }
   for (const k of look.mats || []) {   // the mat: woven reed sagging between two poles, tied to the wall
     const b0 = k * 3 + 0.25, b1 = b0 + 2.5, y0 = 2.92, y1 = 2.42, w = 1.7, n = 5, pt = (i, b) => { const t = i / n; return [F0 + dir * w * t, y0 + (y1 - y0) * t - 0.13 * Math.sin(Math.PI * t), b]; };
-    for (let j = 0; j < 26; j++) for (let i = 0, f = (j % 2 ? 0.74 : 0.98) + Q() * 0.16; i < n; i++) { const p = b0 + (b1 - b0) * j / 26, q = b0 + (b1 - b0) * (j + 1) / 26, cc = REED.map((v) => v * f); G.quad(pt(i, p), pt(i, q), pt(i + 1, q), pt(i + 1, p), [0, 1, 0], cc); G.quad(pt(i, p), pt(i, q), pt(i + 1, q), pt(i + 1, p), [0, -1, 0], cc.map((v) => v * 0.5)); }
+    for (let j = 0; j < 26; j++) for (let i = 0, f = (j % 2 ? 0.74 : 0.98) + Q() * 0.16; i < n; i++) { const p = b0 + (b1 - b0) * j / 26, q = b0 + (b1 - b0) * (j + 1) / 26, dye = DYES[look.cloth?.[k]], cc = (dye ? dye[j % 13 === 3 || j % 13 === 5 ? 1 : 0] : REED).map((v) => v * (dye ? 0.9 + f * 0.1 : f)); G.quad(pt(i, p), pt(i, q), pt(i + 1, q), pt(i + 1, p), [0, 1, 0], cc); G.quad(pt(i, p), pt(i, q), pt(i + 1, q), pt(i + 1, p), [0, -1, 0], cc.map((v) => v * 0.5)); }
     for (const b of [b0 + 0.08, b1 - 0.08]) B(w - 0.06, -0.3, b - 0.035, w + 0.01, y1 + 0.03, b + 0.035, WOOD); B(w - 0.06, y1 - 0.05, b0 - 0.1, w + 0.02, y1 + 0.02, b1 + 0.1, WOOD, 'b');
+  }
+  for (const [b, dy] of look.hang || []) {   // over the coping and 1.3 m down the front, striped across
+    const w = 0.55, L = 11, y = (i) => (i === 0 ? H + 0.545 : H + 0.52 - 1.3 * (i - 1) / (L - 1)), q = (i, e) => (i === 0 ? -0.42 : 0.045 + 0.02 * Math.sin(i * 0.9 + e * 3)), D2 = DYES[dy];
+    for (let i = 0; i < L; i++) for (let j = 0; j < 4; j++) { const e = (g) => b - w + 2 * w * g / 4, P = (a, g) => [F0 + dir * q(a, g), y(a), e(g)], cc = D2[[2, 4, 8, 9].includes(i) ? 1 : 0].map((v) => v * (0.92 + 0.08 * Math.sin(j * 2.1))); G.quad(P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), i ? [dir, 0, 0] : [0, 1, 0], cc); }
   }
   // an upper chamber over some of the rooms, set back a little from the front, with small windows
   if (look.up) {

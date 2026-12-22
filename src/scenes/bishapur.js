@@ -63,13 +63,15 @@ function build(ctx) {
   const coat = era === 'complete' ? null : coatMat(stone);
   const paint = stoneMat(stone, '#f6f2ea', { scale: 1.3, roughness: 0.92, amp: 0.3, bump: 0.1, vertexColors: true, bounce: true });
   if (whole) { litByLamps(colStone); litByLamps(colBase); }
-  const COL = columns(colStone, colBase, era); scene.add(COL); mark('columns');
+  const COL = columns(colStone, colBase, era); scene.add(COL);
+  // the king's statue: a finer, closer-grained piece of the same limestone, without the shafts' pits (they broke up his face)
+  const kingStone = whole ? litByLamps(stoneMat(stone, '#f3e6d0', { scale: 3.2, roughness: 0.85, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true })) : null; if (whole) COL.getObjectByName('king-statue').children[0].material = kingStone; mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
   const townM = whole ? townPlaster(stone, noise) : null;
   const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -280], [470, -420], [330, -420], [140, -230]];
-  const CITY = whole ? completeCity(townM, leaf, BOUNDS) : city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
+  const CITY = whole ? completeCity(townM, leaf, BOUNDS, ctx.STILL) : city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
   const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
   // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
   // after the scene's update)
@@ -102,11 +104,12 @@ function build(ctx) {
   const aimSun = (k) => { if (k === sunAt) return; sunAt = k; sun.position.copy(MIDS[k]).addScaledVector(SUN_DIR, 300); sun.target.position.copy(MIDS[k]); sun.updateMatrixWorld(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; };
   // in the whole city the shadows go with the visitor: drawn anew each time the eye has moved to another 40 m square
   const follow = (p) => { const m = MIDS[2] || (MIDS[2] = new Vector3()), x = Math.round(p.x / 40) * 40, z = Math.round(p.z / 40) * 40; if (sunAt === 2 && m.x === x && m.z === z) return; m.set(x, groundY(x, z), z); sunAt = -1; aimSun(2); };
-  if (whole) COL.userData.onready = () => { renderer.shadowMap.needsUpdate = true; };
+  let lastCol = null; if (whole) { COL.userData.onready = CITY.userData.onready = () => { renderer.shadowMap.needsUpdate = true; }; CITY.userData.onpeople = (p) => { if (lastCol) p.applyColors(...lastCol); }; }
   T.traverse((m) => { m.receiveShadow = false; }); aimSun(0);
   sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
   const sc = sun.shadow.camera; sc.left = -70; sc.right = 70; sc.top = 70; sc.bottom = -70; sc.near = 150; sc.far = 480;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
+  sun.shadow.bias = whole ? -0.0001 : -0.0004;   // (a smaller step in the whole city: light leaked past the shallow piers)
+  sun.shadow.normalBias = whole ? 0.025 : 0.05;
   scene.add(sun, sun.target);
   mark('rest');
 
@@ -135,6 +138,7 @@ function build(ctx) {
       turn: GRID, eye: 1.6, step: 0.5, head: 2.0, radius: 0.2,   // (the grid's cell is ~0.2 m over the whole site: a slimmer body so the 1.14 m doors and the 1.1 m corridor pass)
       ground: [...L.meshes, ...FG, T.getObjectByName('temple-ground'), ...P.userData.ground()].filter(Boolean),
       solids: () => { TIN.visible = true; return [COL, ...(whole ? CITY.userData.solids() : [CITY]), ...P.userData.solids(), T.getObjectByName('temple-walls'), TIN, T.getObjectByName('temple-carved')].filter(Boolean); },
+      posts: whole ? CITY.userData.posts : [],
       fly: { maxY: 90, up: 18 },
       debug: /[?&]debug=1/.test(location.search),
     },
@@ -142,11 +146,12 @@ function build(ctx) {
     update(t, dt, camera) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
-      if (whole) { CITY.userData.near(camera); pickLamps(camera); }
+      if (whole) { CITY.userData.near(camera); CITY.userData.people?.update(t, dt, camera); pickLamps(camera); }
       if (dp < 150) aimSun(1); else if (whole && camera.position.distanceTo(MIDS[0]) > 62) follow(camera.position); else aimSun(0);
       if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },
     applyColors(col, night) {
+      lastCol = [col, night]; if (whole) CITY.userData.people?.applyColors(col, night);
       K.haze.copy(col.sky3).lerp(K.hazeDay, 0.4 * (1 - night)).lerp(K.hazeNight, night);
       scene.fog.color.copy(K.haze); scene.fog.density = MathUtils.lerp(0.00017, 0.00014, night);
       K.sunCol.copy(K.sunDay).lerp(K.moon, night);
@@ -163,7 +168,7 @@ function build(ctx) {
       for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(m === floorM ? (era === 'today' ? 2.3 : 1.6) : era === 'today' ? 0.72 : 1).lerp(K.palNight, night).multiplyScalar(era === 'complete' ? 1 - 0.55 * night : 1);   // (the whole white palace must not glow under the moon)
       if (townM) townM.userData.bounce.value.copy(K.palDay).multiplyScalar(0.8).lerp(K.palNight, night).multiplyScalar(1 - 0.3 * night);
       if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(K.shadeNight, night);
-      for (const m of [colStone, colBase, ashlar]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
+      for (const m of [colStone, colBase, ashlar, kingStone]) if (m) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.07 * night);
     },
   };

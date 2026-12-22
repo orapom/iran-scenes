@@ -156,6 +156,22 @@ State of ~270 AD. Grades as for the palace: A published, B plan or satellite pic
 - **No statue base on the capitals.** One encyclopaedia summary puts the statue on a column; the gazetteer's reading of the inscription (columns flanking the statue) and the third pedestal agree with each other, so they are followed.
 - **Wall line on the river side** follows the scene's own river, which runs up to ~90 m S of the real bend; to be mended with the landscape.
 
+## People and animals
+Complete state only (pass 3). What stands where is made up (D).
+
+| Fact | Value | Source, grade |
+|---|---|---|
+| Men's dress | loose trousers, boots, a knee-length tunic bound with a belt | https://en.wikipedia.org/wiki/Sasanian_dress (search summary), A |
+| Belt | ribbons tied in a bow in front | https://www.iranicaonline.org/articles/belts/belts-ii-in-the-parthian-and-sasanian-periods/ (search summary), A |
+| Women's dress | tunic and veil, a mantle; few pictures of women survive, mostly noblewomen and court musicians | Encyclopaedia Iranica, Clothing (search summary), A |
+| Camel | one-humped camels appear in Persia from the Sasanian period | https://www.iranicaonline.org/articles/camel-sotor (search summary), A |
+| Sizes in the scene | donkey 1.05 m at the withers; camel 1.85 m at the shoulder, 2.1 m at the hump | ordinary sizes of the animals, D |
+
+- **How far the scene follows this:** the shared people library has no Sasanian dress. Used: its long loose shirt over trousers with a round cap, its long robe and cloak, and for women a plain
+  mantle drawn over the head and body, all in undyed wool, madder, ochre and brown. Wrong or missing: no belts, no bushy hair, the mantle covers more than the veil of the pictures, the cloak hangs like a later one.
+- **Well and trough, cloth over the parapets, dyed awnings, mats on the roofs, pack animals:** D; nothing of the kind has been published from the square.
+- **House fronts** (rounded corners, benches or plinths, shallow piers, a frame round the door): D.
+
 ## The king's statue
 Complete state only. **Conjectural:** that a statue of the king stood between the columns is known from the inscription (Iran Gazetteer, A); nothing of it was found, and no source read here
 describes it. It is modelled after the colossal statue of Shapur I in his cave ~6 km off, dated to the 260s.

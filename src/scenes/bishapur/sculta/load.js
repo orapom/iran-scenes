@@ -17,6 +17,9 @@ export const hasWhole = () => !!PARTS?.capW;
 export async function loadStatue() { const m = await import('./statue-mesh.js'); await loadSculta(); if (!PARTS.statue) Object.assign(PARTS, m.PARTS); return PARTS; }
 export const hasStatue = () => !!PARTS?.statue;
 
+// the pack animals of the complete city (animals-mesh.js, from gen-animals.mjs)
+export async function loadAnimals() { const m = await import('./animals-mesh.js'); await loadSculta(); if (!PARTS.donkey) Object.assign(PARTS, m.PARTS); return PARTS; }
+
 function unvarint(s, n) {
   const b = atob(s), out = new Int32Array(n); let k = 0, v = 0, sh = 1;
   for (let i = 0; i < b.length && k < n; i++) {
