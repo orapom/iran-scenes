@@ -3,7 +3,7 @@
 // its crown 1 in radius, scaled for each; a lighter lumpy crown stands in for it from afar.
 import { BufferGeometry, Float32BufferAttribute, MeshStandardMaterial, Group, InstancedMesh, Object3D, Color, Vector3, CylinderGeometry } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { WIND, LEAFLIT, crownGeo } from '../landscape.js';
+import { WIND, LEAFLIT, crownGeo, sprayGeo } from '../landscape.js';
 import { mulberry } from '../palace/plan.js';
 
 export const meta = {
@@ -39,10 +39,10 @@ export function willowMat() {
   m.customProgramCacheKey = () => 'bsp-willow'; return m;
 }
 // list: [x, y, z, radius, height, tint r g b]; far: the material of the stand-in crowns; near by within `range` metres, cell by cell
-export function grove(list, far, { cell = 26, range = 36, seed = 1, twigs, per, leaf, make, name = 'gorge-willow' } = {}) {
-  const G = new Group(), near = [0, 7].map((k) => (make ? make(seed + k) : willowGeo(seed + k, twigs, per, leaf))), r = mulberry(seed + 3), blob = [crownGeo(r, 7, 0.6, 0.55, 0.8, 1), crownGeo(r, 6, 0.55, 0.7, 0.9, 1)], mat = willowMat(), o = new Object3D(), c = new Color(), cells = new Map(), p = new Vector3(); G.name = name;
+export function grove(list, far, { cell = 26, range = 36, seed = 1, twigs, per, leaf, make, lite = false, name = 'gorge-willow' } = {}) {   // lite: a plainer stand-in, for the kinds that stand in hundreds
+  const G = new Group(), near = [0, 7].map((k) => (make ? make(seed + k) : willowGeo(seed + k, twigs, per, leaf))), r = mulberry(seed + 3), blob = [[9, 0.85, 0.75], [8, 0.8, 0.9]].map(([n, a, b]) => { const g = crownGeo(r, lite ? 5 : n, a, b, 0.75, lite ? 0 : 1); return mergeGeometries([g, lite ? sprayGeo(g, r, 34, 0.8) : sprayGeo(g, r, 200, 0.5)]); }), mat = willowMat(), o = new Object3D(), c = new Color(), cells = new Map(), p = new Vector3(); G.name = name;
   blob.forEach((g, i) => {   // (with a trunk: its tint undoes the leaves' green)
-    g.scale(0.62, 0.33, 0.62); g.translate(0, 0.62, 0); let t = new CylinderGeometry(0.045, 0.075, 0.6, 5, 1); t.translate(0, 0.27, 0); t.deleteAttribute('uv'); t = t.toNonIndexed(); const n = t.attributes.position.count, k = new Float32Array(n * 3); for (let q = 0; q < n; q++) k.set([1.1, 0.75, 1.2], q * 3); t.setAttribute('color', new Float32BufferAttribute(k, 3)); blob[i] = mergeGeometries([g, t]);
+    g.scale(0.54, lite ? 0.46 : 0.36, 0.54); g.translate(0, lite ? 0.52 : 0.6, 0); let t = new CylinderGeometry(0.045, 0.075, 0.6, 5, 1); t.translate(0, 0.27, 0); t.deleteAttribute('uv'); t = t.toNonIndexed(); const n = t.attributes.position.count, k = new Float32Array(n * 3); for (let q = 0; q < n; q++) k.set([1.1, 0.75, 1.2], q * 3); t.setAttribute('color', new Float32BufferAttribute(k, 3)); blob[i] = mergeGeometries([g, t]);
   });
   list.forEach((q, i) => { const k = Math.floor(q[0] / cell) + ',' + Math.floor(q[2] / cell) + ',' + i % 2; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(q); });
   for (const [k, L] of cells) { const v = +k.slice(-1), pair = [[near[v], mat], [blob[v], far]].map(([g, m], b) => { const im = new InstancedMesh(g, m, L.length); L.forEach(([x, y, z, w, h, cr, cg, cb], i) => { const j = Math.abs(Math.sin(x * 12.9 + z * 78.2) * 43758.5) % 1; o.position.set(x, y, z); o.rotation.set(0, j * 6.28, 0); o.scale.set(w * 1.25, h, w * 1.25); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setRGB(cr, cg, cb).multiplyScalar((0.8 + j * 0.4) * (b ? 1.75 : 1))); }); im.castShadow = im.receiveShadow = true; im.userData.noCollide = true; im.computeBoundingSphere(); G.add(im); return im; }); G.userData.pairs = [...(G.userData.pairs || []), pair]; }

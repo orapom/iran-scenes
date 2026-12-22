@@ -62,17 +62,24 @@ export const rockN = (x, z) => near(FOOT_N, x, z), rockS = (x, z) => { const q =
 // edge's height and the height of the wall's foot, where the scree begins (elevation data, the wall's share of the slope from f138)
 export const SCARP = [[1040, -150, 78, 66], [1085, -139, 92, 60], [1140, -125, 112, 57], [1200, -92, 130, 57], [1250, -56, 152, 58], [1290, -33, 172, 62], [1340, -20, 194, 66], [1390, -33, 214, 68], [1430, -21, 234, 74],
   [1520, -15, 262, 86], [1600, 0, 285, 100], [1660, 25, 306, 114], [1720, 58, 328, 132], [1800, 78, 352, 140], [1880, 112, 378, 150], [1960, 150, 404, 160]];
+for (const p of SCARP) p[3] += Math.max(0, Math.min(40, (p[0] - 1230) * 0.13));   // f138: the scree reaches some two fifths of the way up at the far end, less at the near one
+const screeLength = (base, x) => Math.min(270, Math.max(60, (base - 13 - Math.max(0, x - 1300) * 0.045) / 0.44));
 export const scarpWeight = (x) => sm(1045, 1120, x) * (1 - sm(1880, 1955, x));
 // the mountain's height with that step in it: behind the edge the dip slope as the data has it, before it scree at some 25-30 degrees
 export function scarpY(x, z, h, fbm, dem) {
   if (x < 1040 || x > 1960 || z < -320 || z > 330) return h;
   const q = near(SCARP, x, z), D = -q.d, w = scarpWeight(x), top = val(SCARP, q, 2), base = val(SCARP, q, 3); let y;
-  if (D > 0) y = mix(base, mix(top, h, sm(10, 120, D)), sm(7, 12.5, D)); else y = mix(base + D * 0.46 + (fbm(x * 0.045, z * 0.03, 3) - 0.5) * 4 * sm(0, -25, D), mix(dem + (fbm(x * 0.03, z * 0.03, 3) - 0.5) * 5, h, sm(-120, -190, D)), sm(-10, -120, D));
-  if (D <= 0) y = Math.min(y, base + 2 + D * 0.24);   // (the radar smears the wall's height out over the scree: f138 has the wall two thirds of the whole)
+  if (D > 0) y = mix(base, mix(top, h, sm(10, 120, D)), sm(13, 19, D));
+  else {   // an even slope of rubble from the wall's foot down to the valley's floor (f138, f156; the radar smears the wall's height out over it), with low ribs down the fall line
+    const len = screeLength(base, x), end = 13 + Math.max(0, x - 1300) * 0.045, u = (q.k + q.t) * 1.9, rib = 1 - Math.abs(2 * fbm(u * 1.4, 3.3 + D * 0.004, 2) - 1), k = sat(-D / len);
+    y = mix(mix(base, end, k) + 3 * k * (k - 1) * 2 + ((rib - 0.6) * 4 + (fbm(x * 0.12, z * 0.12, 3) - 0.5) * 2.6) * sm(-3, -28, D) * sm(1, 0.7, k), h, sm(0.86, 1.2, -D / len));
+  }
   return mix(h, y, w);
 }
 // 1 on the scree below the wall
-export function scree(x, z) { if (x < 1040 || x > 1960 || z < -260 || z > 160) return 0; const D = -near(SCARP, x, z).d; return D > 6 ? 0 : sm(-150, -95, D) * scarpWeight(x); }
+export function scree(x, z) { if (x < 1040 || x > 1960 || z < -300 || z > 160) return 0; const q = near(SCARP, x, z), D = -q.d; return D > 6 ? 0 : sm(1.05, 0.8, -D / screeLength(val(SCARP, q, 3), x)) * scarpWeight(x); }
+// where on the scree: along the wall (about 1 for 50 m) and metres below its edge line
+export const screeAt = (x, z) => { const q = near(SCARP, x, z); return [q.k + q.t, Math.abs(q.d)]; };
 // how far a point lies from the edge, for the crags' detail (none on the step itself)
 export const offScarp = (x, z) => (x < 1040 || x > 1960 || z < -320 || z > 330 ? 1 : mix(1, sm(14, 70, Math.abs(near(SCARP, x, z).d)), scarpWeight(x)));
 // the N mountain's face over the wall: steep beds to a brow some 85 m behind the foot, the brow rising to the E (b097, f148: ~105 m over VI

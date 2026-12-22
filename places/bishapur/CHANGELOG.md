@@ -4,6 +4,26 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-23: Tang-e Chogan, pass 3
+The rock and the scree of the gorge, and a switch between the two states that no longer stops the view. **No figure is carved yet.**
+- **A fault found:** most of the S mountain's wall was hidden. The coarse land kept below the finer one was raw elevation data there, and stood up through the wall as smooth humps. It lies lower now (`landscape.js`),
+  so the wall shows from top to foot (f138, f156).
+- **Scree under that wall** (`gorge/plan.js`, `landscape.js`, new `gorge/scree-cover.js`): one even slope to the valley's floor, low ribs, runs of fresh rubble, blocks and bushes. Before: a hump with flat dark dots.
+- **N mountain's face** (`gorge/dome.js` rewritten, `rock-form.js`): built as lines climbing the face, no longer on a grid of the map, so beds, undercuts and deeper clefts keep their shape (b097, f148).
+- **Rock close by** (new `gorge/rock-tex.js`; `cliff-material.js`): broken facets, cracks, solution holes and grit, drawn in code (f151, f162, b101).
+- **Boulders** (new `gorge/boulders.js`): broken blocks in the cliffs' stone, no longer smooth; more of them along the orchard's bank and under the weir.
+- **Gravel** (`landscape.js`, `plants.js`): seen stone by stone from close by; the embossed rings on the gorge's ground are gone.
+- **Trees** (`broadleaf.js`, `willow.js`, `plants.js`): leaves about half as large; the orange trees have leaves and limbs close by.
+- **Both states:** the scene is built in slices, and each state keeps its own module-wide values. Switched six times in the city and three times in the gorge: the visitor stays in place. The longest stop was 18-65 ms,
+  except the first switch after opening, 1.3-1.6 s.
+- Tested: all 52 map jumps in both states; path, road, causeway, weir and steps free along their whole line in both (today the N path ends at the fence past VI);
+  console clean; the new parts stand alone in the part viewer.
+- **Reviewed by:** Codex: unavailable (not installed where this ran). The builder's own look: `reviews/2026-12-23-self-tang-e-chogan-3.md`.
+- **Left:** all the carving; the rock evenly light where b101 has broad dark stains; clefts still shallower than b097's; few green drifts on the gravel (f138); from afar the trees are round balls; the weir and the
+  orchard's wall plain; the valley beyond x 1420.
+- **Frame time:** over the budget, and the gorge costs more than before. 2560x1600, least of 40 frames, old and new in turn, three runs, load average 58-68: set view today 14.3-15.4 before, 14.4-21.3 ms after; complete
+  15.9-19.9 before, 15.9-18.3 after; before relief IV today 13.0-14.6 before, 15.9-19.0 after; by the weir 14.0-15.1 before, 16.2-22.5 after. Start-up 2.4-3.3 s on the desktop view.
+
 ## 2026-12-23: Tang-e Chogan, pass 2
 The mountains on both sides of the gorge get their real shape. **No figure is carved yet.**
 - **S mountain** (new `gorge/scarp.js`; `gorge/plan.js` SCARP, `site.js`): the upright, dark, fluted wall over its scree, along the edge the satellite picture shows (f138, f156, b087, b101). Before: a combed

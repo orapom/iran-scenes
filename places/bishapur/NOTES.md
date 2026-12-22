@@ -200,7 +200,9 @@ Grades: A published, B satellite picture or map, C measured on photos, D estimat
 - **Complete state:** only I-III, of Shapur I, can stand in the year 270; IV-VI are bare rock. Nothing is published about paths or a crossing here; boulders where the weir is now, trodden earth for the road (D).
 - **S mountain's wall:** its upper edge runs from (1000, -155) over (1200, -92), (1340, -20) and (1520, -15) to (1700, 50) (B, satellite z17). Edge heights 78 m at the W end, 194 m at x 1340, 285 m at x 1600
   (elevation data, about 20 m added for its smoothing: D). The wall is about two thirds of the whole height at its left end in f138 (C); the foot's heights are D.
-- **N mountain over the reliefs:** ~105 m to the brow over VI, against a panel's width in f148 (C); the elevation data gives 60-100 m there. Beds rise to the east at ~16 degrees (C, f308); beds ~6 m thick (D);
+- **Scree under the S wall:** an even slope from the wall's foot to the valley's floor (C, f138, f156), 0.44 or steeper in the scene, at most 270 m long; the foot of the wall raised by up to 40 m towards the E, so that
+  the wall's share of the height is nearer f138's (D). Blocks and bushes: how many and where, D.
+- **N mountain over the reliefs:** ~105 m to the brow over VI, against a panel's width in f148 (C); the elevation data gives 60-100 m there. Beds rise to the east at ~18 degrees in the scene (C, between f308 and b097); beds ~6 m thick (D);
   eight clefts between x + z = 583 and 806, their places after b097 (D).
 - **Farther east:** orchard, river and road to x 1420 from the satellite picture (B).
 - **From the shapur-cave session, not checked here:** cave mouth 29.80784 N, 51.61180 E, scene x 3960, z -3280, ~1320 m above sea level.

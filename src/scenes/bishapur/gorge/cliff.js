@@ -59,8 +59,8 @@ export function* steps(ctx = {}) {
             near = w; target = p.plane + p.r.back * mix(0.12, 1, Math.pow(e, 0.7)) + APRON[p.r.id] * below + 0.35 * sm(0, 1.2, over) - 0.07 * over;
           }
           let out = -3.3 * Math.pow(t, 1.35) + plinth * sm(3.8, 1.2, v) - cleft * sm(0, 4, v) * (1 - near) - chim * sm(1.4, 5, v) * (1 - near * 0.4);
-          const bed = y - 0.28 * px * side, lay = bed / 3.1 + (f3(px * 0.06, y * 0.06, pz * 0.06, 2) - 0.5) * 0.9, fl = lay - Math.floor(lay);
-          const F = side > 0 ? form(px, y, pz) : null, rough = (f3(px * 0.15, y * 0.15, pz * 0.15, 2) - 0.5) * 2.4 + chunk(px, y, pz, 3.4) * 1.15 + chunk(px + 7, y, pz, 1.25) * 0.42 + (F ? F.o * 0.62 * sm(0.5, 4, v) : (fl * fl * 0.95 - 0.3) * (0.4 + 0.9 * h3(Math.floor(lay), 3, 1)));
+          const bed = y - 0.32 * px * side, lay = bed / 3.1 + (f3(px * 0.06, y * 0.06, pz * 0.06, 2) - 0.5) * 0.9, fl = lay - Math.floor(lay);
+          const F = side > 0 ? form(px, y, pz) : null, rough = (f3(px * 0.15, y * 0.15, pz * 0.15, 2) - 0.5) * 2.4 + chunk(px, y, pz, 3.4) * 1.15 + chunk(px + 7, y, pz, 1.25) * 0.42 + (F ? Math.max(-3.4, F.o * 0.62) * sm(0.5, 4, v) : (fl * fl * 0.95 - 0.3) * (0.4 + 0.9 * h3(Math.floor(lay), 3, 1)));
           const small = (f3(px * 0.7, y * 0.7, pz * 0.7, 2) - 0.5) * (0.35 + 0.9 * sm(0.4, 2.2, Math.max(0, (target ? 1 : 0) * (panels.reduce((m, p) => Math.min(m, Math.hypot(Math.max(p.a - s, s - p.b, 0), Math.max(p.y0 - y, y - p.y1, 0))), 99)))));
           out = mix(out + rough * sm(-0.6, 1.4, v), target + small * sm(0, 1, 1.1 - near + 0.35), near);
           if (chan && s > chan[0] && s < chan[1]) {   // the old channel's bed: a flat shelf cut in, the rock over it hollowed, broken off in places

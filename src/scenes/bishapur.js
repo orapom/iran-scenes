@@ -17,7 +17,7 @@ import { city } from './bishapur/city.js';
 import { completeCity } from './bishapur/city/complete.js';
 import { free } from './bishapur/city/plan.js';
 import { townPlaster } from './bishapur/city/plaster-material.js';
-import { flames, lampPicker, uLampOn, litByLamps } from './bishapur/city/lamplight.js';
+import { flames, lampPicker, uLamp, uLampOn, litByLamps } from './bishapur/city/lamplight.js';
 import { oilLamps } from './bishapur/city/oil-lamp.js';
 import { uMove } from './bishapur/city/animal.js';
 import { STATE } from './bishapur/outline.js';
@@ -26,6 +26,7 @@ import { palace } from './bishapur/palace.js';
 import { gypsumFloor } from './bishapur/palace/floor-material.js';
 import { turf } from './bishapur/palace/turf.js';
 import { coatMat } from './bishapur/palace/coat-material.js';
+import { NIGHT } from './bishapur/palace/moonlight.js';
 import { faceStoneMat } from './bishapur/palace/face-stone-material.js';
 import { gorge } from './bishapur/gorge/gate.js';
 import { build as southScarp } from './bishapur/gorge/scarp.js';
@@ -34,7 +35,8 @@ import { build as southScarp } from './bishapur/gorge/scarp.js';
 const SUN_NDC = [0.62, 0.70];
 const SUN_DIR = new Vector3(0.933, 0.301, 0.198).normalize();
 
-function build(ctx) {
+// in steps: while one state is shown the other is made beside it, a few ms at a time (src/engine.js mountSoon)
+function* build(ctx) {
   const t0 = performance.now();
   const { scene, renderer, lights, rng } = ctx;
   const rnd = rng(2661);
@@ -45,13 +47,13 @@ function build(ctx) {
   const era = ctx.era === 'complete' ? 'complete' : 'today', whole = era === 'complete'; STATE.complete = whole;
   const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
 
-  const stone = stoneDetail(512), groundT = groundDetail(1024), noise = noiseTex(512), leaf = leafTex(256); mark('tex');
-  const L = land(groundT, noise); for (const m of L.meshes) scene.add(m); const FG = [fineGround(TPATCH, 0.8, L.mat, FINE), ...PPATCH.map((B, i) => fineGround(B, 2, L.mat, i < 2 ? FINE : B))]; scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); scene.add(SCARP); mark('land');
+  const stone = stoneDetail(512); yield; const groundT = groundDetail(1024); yield; const noise = noiseTex(512); yield; const leaf = leafTex(256); mark('tex'); yield;
+  const L = yield* land(groundT, noise); for (const m of L.meshes) scene.add(m); const FG = [yield* fineGround(TPATCH, 0.8, L.mat, FINE)]; for (const [i, B] of PPATCH.entries()) FG.push(yield* fineGround(B, 2, L.mat, i < 2 ? FINE : B)); scene.add(...FG); scene.add(river()); const SCARP = southScarp({ detail: stone, noise }); scene.add(SCARP); mark('land'); yield;
   // the landscape draws from its own random stream; the main stream skips what pass 1's landscape took from it, so
   // the ruins placed after it (city.js) stay where they are
   const rndL = rng(2662);
-  for (const m of trees(rndL, leaf)) scene.add(m); mark('trees');
-  for (const m of cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)) scene.add(m); mark('cover');
+  for (const m of trees(rndL, leaf)) scene.add(m); mark('trees'); yield;
+  for (const m of cover(rndL, stoneMat(stone, '#cbbfa6', { scale: 1.6, roughness: 0.9 }), whole ? free : null)) scene.add(m); mark('cover'); yield;
   for (let i = 0; i < 201772; i++) rnd();
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
@@ -70,21 +72,21 @@ function build(ctx) {
   if (whole) { litByLamps(colStone); litByLamps(colBase); }
   const COL = columns(colStone, colBase, era); scene.add(COL);
   // the king's statue: a finer, closer-grained piece of the same limestone, without the shafts' pits (they broke up his face)
-  const kingStone = whole ? litByLamps(stoneMat(stone, '#f3e6d0', { scale: 3.2, roughness: 0.85, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true })) : null; if (whole) COL.getObjectByName('king-statue').children[0].material = kingStone; mark('columns');
+  const kingStone = whole ? litByLamps(stoneMat(stone, '#f3e6d0', { scale: 3.2, roughness: 0.85, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true })) : null; if (whole) COL.getObjectByName('king-statue').children[0].material = kingStone; mark('columns'); yield;
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
   const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   // the houses' plaster (complete): gypsum and earth over rubble, buff to cream, each house its own tone
   const townM = whole ? townPlaster(stoneDetail(256, 0), noise) : null;
   const BOUNDS = [[-70, -70], [-70, 60], [250, 60], [700, -110], [700, -325], [640, -345], [470, -420], [330, -420], [140, -230]];
-  const CITY = whole ? completeCity(townM, leaf, BOUNDS, ctx.STILL) : city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
+  const CITY = whole ? yield* completeCity(townM, leaf, BOUNDS, ctx.STILL) : yield* city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city'); yield;
   const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
   // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
   // after the scene's update)
   const prevBR = scene.onBeforeRender;
   scene.onBeforeRender = (r, s, cam, rt) => { if (!rt) TIN.visible = cam.position.distanceTo(TPOS) < 90; prevBR.call(scene, r, s, cam, rt); };
-  mark('temple');
+  mark('temple'); yield;
   const TURF = turf(FG, groundT, [L.meshes[0], L.meshes[L.meshes.length - 2]], era === 'today'); scene.add(TURF);
-  const P = palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); scene.add(P); mark('palace');
+  const P = yield* palace({ turf: TURF.userData.mat, detail: stone, stone: palStone, floor: floorM, plaster, coat, ashlar, paint }, era); scene.add(P); mark('palace'); yield;
 
   // today's village lights by night: houses along the road E and SE and at Bishapur village by the river (W of the city)
   const lampG = new SphereGeometry(0.5, 6, 4), lampM = new MeshStandardMaterial({ color: whole ? 0x8a5a3c : 0x000000, emissive: new Color(1.0, 0.72, 0.42), emissiveIntensity: 0, fog: true });
@@ -117,7 +119,7 @@ function build(ctx) {
   sun.shadow.bias = whole ? -0.0001 : -0.0004;   // (a smaller step in the whole city: light leaked past the shallow piers)
   sun.shadow.normalBias = whole ? 0.025 : 0.05;
   scene.add(sun, sun.target);
-  mark('rest');
+  mark('rest'); yield;
 
   // Tang-e Chogan with its six reliefs: fetched and built when the visitor comes near (bishapur/gorge/)
   const GORGE = gorge({ era, detail: stone, noise, leaf, land: L.mat, rings: L.meshes, stone: rubbleStone, still: ctx.STILL, camera: ctx.camera }, { scene, renderer, city: BOUNDS, onshow: () => { sunAt = -1; } });
@@ -187,4 +189,6 @@ function build(ctx) {
   };
 }
 
-export default { id: 'bishapur', eras: ['today', 'complete'], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build, sitemap: () => import('./bishapur/sitemap.js') };
+export default { id: 'bishapur', eras: ['today', 'complete'], label: { province: 'فارس', city: 'کازرون', place: 'بیشاپور' }, build,
+  shared: [STATE, { uLamp, uLampOn, uMove, NIGHT, WIND, LEAFLIT }],   // kept module-wide, each state's own values put in place before it builds or draws (src/shared-state.js)
+  sitemap: () => import('./bishapur/sitemap.js') };

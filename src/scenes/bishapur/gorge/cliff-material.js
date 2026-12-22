@@ -4,6 +4,7 @@
 // Geometry carries: color (a tint), aS (metres along the cliff), aB (metres across the beds), aK (0 raw rock .. 1 a dressed panel), aO (shade).
 import { MeshStandardMaterial, Color } from 'three';
 import { stoneDetail, noiseTex } from '../tex.js';
+import { rockTex } from './rock-tex.js';
 
 export const meta = {
   id: 'bishapur/gorge-rock', name: { fa: 'سنگ آهک تنگ چوگان', en: 'Limestone of Tang-e Chogan' },
@@ -11,18 +12,21 @@ export const meta = {
   sources: ['b101', 'b130', 'f151', 'f153', 'f158', 'f162'], budget: { tris: 20000 },
 };
 
-export function cliffMat(detail, noise, fresh = false) {
+export function cliffMat(detail, noise, fresh = false, broken = null) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.94, metalness: 0, vertexColors: true, map: detail.map });
   m.userData.bounce = { value: new Color(0, 0, 0) };
   m.onBeforeCompile = (sh) => {
+    if (broken) sh.uniforms.uBk = { value: broken };
     sh.uniforms.uNz = { value: noise }; sh.uniforms.uBounce = m.userData.bounce;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aS, aB, aK, aO; varying vec4 vA; varying vec3 vP, vNW;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vA = vec4(aS, aB, aK, aO); vP = (modelMatrix * vec4(position, 1.0)).xyz; vNW = normalize(mat3(modelMatrix) * normal);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      ${broken ? 'uniform sampler2D uBk; vec3 bk(vec3 p, vec3 w) { vec3 u = dFdx(p), v = dFdy(p), o = vec3(0.0); if (w.x > 0.04) o += textureGrad(uBk, p.zy, u.zy, v.zy).rgb * w.x; if (w.y > 0.04) o += textureGrad(uBk, p.xz, u.xz, v.xz).rgb * w.y; if (w.z > 0.04) o += textureGrad(uBk, p.xy, u.xy, v.xy).rgb * w.z; return o; }   // (only the sides that count)' : ''}
       uniform sampler2D uNz; uniform vec3 uBounce; varying vec4 vA; varying vec3 vP, vNW; float gH;
       vec4 tri(vec3 p, vec3 w) { return texture2D(uNz, p.zy) * w.x + texture2D(uNz, p.xz) * w.y + texture2D(uNz, p.xy) * w.z; }`)
       .replace('#include <map_fragment>', `
-      vec3 N0 = normalize(vNW), bw = pow(abs(N0), vec3(4.0)); bw /= bw.x + bw.y + bw.z; float K = vA.z, dist = length(vViewPosition);
+      vec3 N0 = normalize(vNW), Ng = normalize(cross(dFdx(vP), dFdy(vP))), bw = pow(abs(mix(N0, dot(Ng, N0) < 0.0 ? -Ng : Ng, 0.8)), vec3(4.0));   // (by the face itself: in the folds the smoothed normal drew the picture out in streaks)
+      bw /= bw.x + bw.y + bw.z; float K = vA.z, dist = length(vViewPosition);
       vec4 a = tri(vP * 0.017 + 0.3, bw), b = tri(vP * 0.071, bw), c = tri(vP * 0.31 + 0.17, bw), e = tri(vP * 1.3, bw);
       vec3 dp = vP * 0.55; vec3 grain = texture2D(map, dp.zy).rgb * bw.x + texture2D(map, dp.xz).rgb * bw.y + texture2D(map, dp.xy).rgb * bw.z;
       float up = smoothstep(0.45, 0.85, N0.y);
@@ -43,11 +47,16 @@ export function cliffMat(detail, noise, fresh = false) {
       float pit = smoothstep(0.70, 0.78, e.g * 0.6 + c.b * 0.4) * smoothstep(60.0, 12.0, dist) * (1.0 - 0.7 * K); rock *= 1.0 - 0.5 * pit;
       // soil and dry grass on ledges and tops
       vec3 flat1 = mix(vec3(0.44, 0.36, 0.25), vec3(0.33, 0.32, 0.16), smoothstep(0.42, 0.6, c.g * 0.6 + a.b * 0.4)); rock = mix(rock, flat1, up * smoothstep(0.3, 0.55, b.g + 0.12) * 0.75 * (1.0 - K));
+      ${broken ? `// close by: facets, cracks, holes (rock-tex.js), at 5.3 m and 1.7 m a tile; the cracks stay in sight farther off than the grit
+      vec3 k1 = bk(vP / 5.3 + 0.13, bw), k2 = bk(vP.yzx / 1.7 + 0.4, dist < 75.0 ? bw.yzx : vec3(0.0)), k0 = bk(vP / 17.0 + 0.7, bw); float nr = smoothstep(75.0, 14.0, dist), mdl = smoothstep(260.0, 90.0, dist), raw = 1.0 - 0.94 * K;
+      float cav = (k1.r - 0.42) * 1.1 * mdl + (k2.r - 0.42) * 0.6 * nr + (k0.r - 0.42) * 1.0; rock *= clamp(1.0 + cav * 0.85, 0.35, 1.5);
+      rock *= 1.0 - 0.55 * k0.g * mdl; rock *= 1.0 - 0.6 * k1.g * mdl; rock *= 1.0 - 0.4 * k2.g * nr; rock *= 1.0 - 0.6 * k1.b * mdl; rock *= 1.0 - 0.45 * k2.b * nr;
+      rock = mix(rock, rock * vec3(1.16, 0.97, 0.78), smoothstep(0.5, 0.75, k1.r) * 0.55);   // the fresh faces are the orange ones (f151)` : ''}
       // a dressed panel: its own tint, with the same runs, thinner
       vec3 face = vec3(0.70, 0.565, 0.42) * (0.82 + 0.36 * b.r); ${fresh ? '' : 'face = mix(face, vec3(0.27, 0.265, 0.26), run * 0.42); face = mix(face, vec3(0.84, 0.77, 0.67), runW * 0.4); face *= 0.86 + 0.28 * c.g;'}
       vec3 col = mix(rock, face, K) * vColor.rgb * mix(vec3(1.0), grain * 1.3, ${fresh ? '0.35' : '0.75'});
       float ao = vA.w > 0.0 ? vA.w : 1.0; diffuseColor.rgb = col * ao;
-      gH = (b.g * 0.55 + c.g * 0.22 * (1.0 - 0.6 * K) + e.g * 0.05 + grain.r * 0.03) * (1.0 - ${fresh ? '0.93' : '0.8'} * K) - 0.12 * seam - 0.05 * pit;`)
+      gH = (b.g * 0.55 + c.g * 0.22 * (1.0 - 0.6 * K) + e.g * 0.05 + grain.r * 0.03) * (1.0 - ${fresh ? '0.93' : '0.8'} * K) - 0.12 * seam - 0.05 * pit;${broken ? '\n      gH += raw * (k0.r * 1.5 + k1.r * 0.42 * mdl + k2.r * 0.09 * nr - 0.10 * k1.g - 0.03 * k2.g - 0.16 * k1.b - 0.04 * k2.b);' : ''}`)
       .replace('#include <color_fragment>', '')
       .replace('#include <normal_fragment_maps>', `
       { vec3 q0 = dFdx(vP), q1 = dFdy(vP); float h0 = dFdx(gH), h1 = dFdy(gH); vec3 r0 = cross(q1, N0), r3 = cross(N0, q0); float det = dot(q0, r0);
@@ -56,7 +65,7 @@ export function cliffMat(detail, noise, fresh = false) {
         reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.3;   // (dry limestone: no glints off its grain)
         reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * (0.62 - 0.38 * N0.y);`);
   };
-  m.customProgramCacheKey = () => 'bsp-gorge-rock' + (fresh ? 'f' : '');
+  m.customProgramCacheKey = () => 'bsp-gorge-rock' + (fresh ? 'f' : '') + (broken ? 'b' : '');
   return m;
 }
-export function build() { return cliffMat(stoneDetail(512), noiseTex(512)); }
+export function build() { return cliffMat(stoneDetail(512), noiseTex(512), false, rockTex(1024)); }

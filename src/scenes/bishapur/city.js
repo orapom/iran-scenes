@@ -451,7 +451,8 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
   return at;
 }
 
-export function city(stoneMat, rnd) {
+// in steps, a rest between them
+export function* city(stoneMat, rnd) {
   const G = new Group(), B = new Builder(rnd);
   const t0 = performance.now(), rt = rubbleTex(512), tTex = performance.now() - t0;
   const coreMat = new MeshStandardMaterial({ color: new Color('#fff4e0').multiplyScalar(1.25), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
@@ -489,7 +490,7 @@ export function city(stoneMat, rnd) {
     [26, -21, 3, 6.5, 1.2], [30, -52, 5, 8, 1.0], [62, -62, 4, 7, 0.9], [90, -22, 4, 8, 0.8], [96, -54, 3, 7, 0.8], [112, -4, 5, 8, 0.8], [86, 8, 3, 6, 0.8]]) {
     rooms(B, x, z, 70, 160, n, l, h, { skip: ['L' + Math.floor(rnd() * n), 'B' + Math.floor(rnd() * n)] });
   }
-  const tNear = performance.now();
+  yield; const tNear = performance.now();
   // ---- the ruin field: low broken lines along the turned grid, half buried in their own talus
   const c = Math.cos(GRID), s = Math.sin(GRID);
   for (let i = 0; i < 170; i++) {
@@ -508,7 +509,7 @@ export function city(stoneMat, rnd) {
   // ---- the north rampart with its half-round towers: ./city/wall.js, one outline for both states
   G.add(cityWall('today'));
 
-  const tField = performance.now();
+  yield; const tField = performance.now();
   // ---- meshes: the cores in one mesh, the stones in 12 instanced meshes (6 shapes x 3 distances), the tufts
   const cores = mergeGeometries(B.core.map((g) => { const n = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(n.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) n.deleteAttribute(k); return n; }));
   const cm = new Mesh(cores, coreMat); cm.castShadow = cm.receiveShadow = true; G.add(cm);
@@ -516,7 +517,7 @@ export function city(stoneMat, rnd) {
   const geos = [2, 1, 0].flatMap((det) => [0, 1, 2, 3, 4, 5].map((k) => stoneGeo(k + 1, det)));
   // past 26 m a stone is a few pixels: a plain matt stone (no triplanar detail) costs far less
   const farStone = new MeshStandardMaterial({ color: new Color('#e0d8c8'), roughness: 0.93 });
-  const col = new Color();
+  const col = new Color(); yield;
   B.stones.forEach((list, k) => {
     if (!list.length) return;
     const im = new InstancedMesh(geos[k], k < 12 ? stoneMat : farStone, list.length);

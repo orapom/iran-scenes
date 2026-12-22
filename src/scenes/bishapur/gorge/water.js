@@ -22,7 +22,7 @@ export function waterMat(noise) {
         vec3 vd = normalize(cameraPosition - vP); float fr = 0.03 + 0.97 * pow(1.0 - clamp(dot(vd, gN), 0.0, 1.0), 5.0);
         vec3 rf = reflect(-vd, gN); vec3 mir = mix(uSky * vec3(0.2, 0.21, 0.13), uSky, smoothstep(0.22, 0.75, rf.y)); fr *= 1.0 - 0.25 * far;
         float foam = smoothstep(0.55, 0.8, w2.g + 0.6 * vF.z) * vF.z;`)
-      .replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight * 0.5, mir, fr * 0.9) + foam * diffuseColor.rgb * 3.2 * (uSky + 0.15); diffuseColor.a = clamp(0.5 + fr * 0.5 + foam * 0.5, 0.0, 1.0) * smoothstep(1.0, 0.8, abs(vF.y) / 8.0);
+      .replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight * 0.5, mir, fr * 0.9) + foam * vec3(0.98, 1.0, 1.0) * (uSky + 0.02); diffuseColor.a = clamp(0.5 + fr * 0.5 + foam * 0.5, 0.0, 1.0) * smoothstep(1.0, 0.8, abs(vF.y) / 8.0);
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'bsp-gorge-water'; return m;
