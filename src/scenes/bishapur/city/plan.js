@@ -55,7 +55,7 @@ export function chunks() {
       const far = Math.hypot(cu, cv), g = R(), brg = Math.atan2(cv - CU[1], cu - CU[0]) / D2R;
       // houses lie scattered among gardens (the medieval account): more gardens towards the walls. view: in the line from the
       // columns to the palace and the gorge the houses keep to one storey
-      plots.push({ r: p.r, st: p.st, kind: g < Math.min(0.42, 0.1 + far / 1500) ? 'garden' : 'house', seed: Math.floor(R() * 1e9), view: brg > -8 && brg < 62 && far < 230 });
+      plots.push({ r: p.r, st: p.st, kind: g < Math.min(0.42, 0.1 + far / 1500) ? 'garden' : 'house', seed: Math.floor(R() * 1e9), view: brg > -8 && brg < 62 && far < 230, eye: Math.hypot(cu - CU[0], cv - CU[1]) });
     }
     if (plots.length) out.push({ id, box, plots });
   }

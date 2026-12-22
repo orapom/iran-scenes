@@ -4,6 +4,17 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state's opening view, short slot 2
+- **Whole capitals and bases** (`columns.js`, `sculta/load.js`): the ruin's worn pieces no longer stand in for them. Their file is fetched along with the rest when the
+  page opens in the complete state; should it come late, the shafts stand on the steps without capitals and bases until it is there.
+- **One tint for the rows round the square** (`city/vaulted-row.js`, `city/garden.js`): each row's random tone was drawn per colour channel, which made the middle row
+  yellower; now one tone per wall, so rows differ in lightness only.
+- **Far houses' wall tops** (`city/geo.js`, `city/house.js`): within 260 m of the viewpoint they dip and swell about 7-15 cm instead of being ruler straight.
+- **Door arches of the vaulted rows** (`city/geo.js`): 18 segments instead of 8. About 13,000 more triangles (0.5%) in the opening view, all four changes together.
+- **Reviewed by:** own comparison with the frames before. Codex: unavailable (usage limit).
+- **Left:** the short tops of the upper rooms still look nearly straight; houses beyond 260 m and garden walls keep straight tops; arches of houses, windows and niches keep 8 segments;
+  the frame is still over the budget and start-up over 1.5 s (no reliable timing: the machine was heavily loaded); streets have no people; garden fruit trees still round and dark.
+
 ## 2026-12-22: the complete state's opening view, short slot
 - **Walls round the square** (`city/plaster-material.js`, `city/geo.js`): the drawn-out vertical streaks and the cut-out stone patches by the doors are gone; the plaster has
   soft uneven relief and broad light and dark patches, a damp worn foot, and rubble showing faintly where the coat is thin. All rows take the shade's light in one hue.

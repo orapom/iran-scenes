@@ -10,7 +10,8 @@ export const meta = {
   size: { w: 26, d: 26, h: 2.4 }, sources: ['places/bishapur/NOTES.md#the-complete-city'], budget: { tris: 700 },
 };
 export function garden(G, p, y, near, out) {
-  const R = rng(p.seed), [u0, v0, u1, v1] = p.r, w = u1 - u0, d = v1 - v0, col = [0.86, 0.75, 0.6].map((c) => c * (0.92 + R() * 0.14)), h = 2.4 + R() * 0.3, t = 0.5, far = !near, door = [0, 1, 2, 3].find((i) => p.st[i]) ?? 0;
+  // (k0: one tone for the whole wall; drawn per channel it gave each its own hue. Three draws, so that what follows stays as it was)
+  const R = rng(p.seed), [u0, v0, u1, v1] = p.r, w = u1 - u0, d = v1 - v0, k0 = [R(), R(), R()][0], col = [0.86, 0.75, 0.6].map((c) => c * (0.92 + k0 * 0.14)), h = 2.4 + R() * 0.3, t = 0.5, far = !near, door = [0, 1, 2, 3].find((i) => p.st[i]) ?? 0;
   G.frame(u0, v0, 0, y);
   const D = (i, L) => (i === door ? [{ at: L * 0.4, w: 1.2, head: 2.1, wood: 1 }] : []);
   G.wall('a', 0, w, 0, t, -1.1, h, { ops: D(1, w), col, ends: 1, far }); G.wall('a', 0, w, d - t, d, -1.1, h, { ops: D(3, w), col, ends: 1, far }); G.wall('b', t, d - t, 0, t, -1.1, h, { ops: D(0, d), col, far }); G.wall('b', t, d - t, w - t, w, -1.1, h, { ops: D(2, d), col, far });

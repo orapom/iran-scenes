@@ -11,9 +11,11 @@
 // chipped edges, pits, eroded pockets and slightly shifted drums (the kink in b041, b106).
 import { Group, Mesh, MeshStandardMaterial, BoxGeometry, LatheGeometry, Vector2, BufferAttribute, BufferGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loadSculta, scultaGeometry } from './sculta/load.js';
+import { loadSculta, loadWhole, hasWhole, scultaGeometry } from './sculta/load.js';
 import { groundY } from './site.js';
 
+// opened in the complete state: its capitals are fetched along with the rest, so they are usually there for the first frame
+if (typeof location !== 'undefined' && /[?&]era=complete/.test(location.search)) loadWhole().catch(() => {});
 await loadSculta();
 
 export const meta = {
@@ -220,21 +222,23 @@ export function columns(mat, matBlocks, era = 'today') {
   const caps = [], y1 = H.plat + H.step1 + H.step2;
   for (const k of [-1, 1]) {   // -1: SW, 1: NE
     const C1 = new Group(); C1.position.set(k * PAIR.half * C, y1, -k * PAIR.half * S); C1.rotation.y = PAIR.axis + (k > 0 ? 0.08 : -0.1);
-    const base = new Mesh(scultaGeometry(k > 0 || complete ? 'baseN' : 'baseS', { aoMin: 0.3, tint: [0.86, 0.84, 0.8] }), mat);
+    const base = new Mesh(complete ? new BufferGeometry() : scultaGeometry(k > 0 ? 'baseN' : 'baseS', { aoMin: 0.3, tint: [0.86, 0.84, 0.8] }), mat);
     const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, complete ? [] : k > 0 ? [1, 2] : [1, 3, 4], !complete && k > 0 ? [2.4, 4.6] : null,
       complete ? [] : k > 0 ? [[-0.9, 3.7, 0.4, 0.2, 0.07], [-2.5, 5.35, 0.2, 0.12, 0.09], [2.5, 1.5, 0.35, 0.18, 0.05]]
         : [[2.45, 4.15, 0.42, 0.24, 0.12], [-2.7, 3.35, 0.4, 0.17, 0.1], [2.2, 2.3, 0.4, 0.2, 0.06], [-2.3, 5.75, 0.17, 0.11, 0.1], [2.6, 5.4, 0.3, 0.15, 0.06]],
       complete ? [] : k > 0 ? [[2.5, 0.05]] : [[3.02, 0.06], [4.7, 0.03]]), mat);
     sh.position.y = H.base;
-    const cap = new Mesh(complete || k > 0 ? scultaGeometry('capN', { aoMin: 0.1, aoPow: 1.7, tint: [0.95, 0.92, 0.86] }) : broken(scultaGeometry('capS', { aoMin: 0.2, aoPow: 1.4, tint: [0.95, 0.92, 0.86] }), 2.2 + PAIR.axis - 0.1), mat);
+    const cap = new Mesh(complete ? new BufferGeometry() : k > 0 ? scultaGeometry('capN', { aoMin: 0.1, aoPow: 1.7, tint: [0.95, 0.92, 0.86] }) : broken(scultaGeometry('capS', { aoMin: 0.2, aoPow: 1.4, tint: [0.95, 0.92, 0.86] }), 2.2 + PAIR.axis - 0.1), mat);
     cap.position.set(sh.geometry.userData.top[0], H.base + H.shaft - 0.01, sh.geometry.userData.top[1]); cap.rotation.y = k > 0 ? 0.12 : 2.2;
-    if (complete) { cap.rotation.y = 0; caps.push([base, cap]); }
+    if (complete) { cap.rotation.y = 0; base.visible = cap.visible = false; caps.push([base, cap, sh]); sh.position.y = 0; sh.scale.y = 1 + H.base / H.shaft; }
     C1.add(base, sh, cap); G.add(C1);
   }
 
   G.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-  if (complete) {   // the whole capitals and bases come in their own file, fetched only for this state (the N column's stand in until then)
-    G.userData.ready = import('./sculta/load.js').then((m) => m.loadWhole()).then(() => { const b = scultaGeometry('baseW', { aoMin: 0.45 }), c = scultaGeometry('capW', { aoMin: 0.22, aoPow: 1.3 }); for (const [x, y] of caps) { x.geometry = b; y.geometry = c; } G.userData.onready?.(); });
+  if (complete) {   // the whole capitals and bases come in their own file, fetched only for this state; until it is there the shafts stand
+    // without them, drawn down to the step: a piece of the ruin is never shown here
+    const fit = () => { const b = scultaGeometry('baseW', { aoMin: 0.45 }), c = scultaGeometry('capW', { aoMin: 0.22, aoPow: 1.3 }); for (const [x, y, z] of caps) { z.position.y = H.base; z.scale.y = 1; x.geometry = b; y.geometry = c; x.visible = y.visible = true; } G.userData.onready?.(); };
+    if (hasWhole()) fit(); else G.userData.ready = loadWhole().then(fit);
     return G;
   }
 

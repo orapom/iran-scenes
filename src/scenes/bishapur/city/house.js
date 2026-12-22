@@ -22,12 +22,13 @@ export function house(G, p, y, near, out) {
   const R = rng(p.seed), [u0, v0, u1, v1] = p.r, w = u1 - u0, d = v1 - v0, far = !near, k = 0.9 + R() * 0.12, col = TONES[Math.floor(R() * TONES.length)].map((c) => c * k);
   G.frame(u0, v0, 0, y);
   const t = 0.7, ti = 0.5, m = Math.min(w, d), iwanOn = m > 16 && R() < 0.45, H = (iwanOn ? 4.0 : 3.35) + R() * 0.3 - (p.view ? 0.1 : 0), PA = 0.45, F = -1.1;
+  const wave = far && p.eye < 260 ? 0.07 + p.eye * 0.0003 : 0;   // seen from the columns, the far houses' wall tops dip and swell too (beyond, it would be less than a pixel)
   const sides = [0, 1, 2, 3].filter((i) => p.st[i]), door = sides[Math.floor(R() * sides.length)] ?? 0, roofC = col.map((c, i) => c * [0.88, 0.85, 0.8][i]), dim = 0.5, floorC = [0.78, 0.7, 0.58];
   const wins = (len, seed) => { const o = []; for (let s = 2.6 + seed; s < len - 2; s += 3.4 + R() * 1.6) if (R() < 0.42) o.push({ at: s, w: 0.45, sill: 2.15, head: 2.75 }); return o; };
   // sides: 0 at u0, 1 at v0, 2 at u1, 3 at v1. The street door, off centre
   const len = (i) => (i % 2 ? w : d);
   const court = m >= 14.4, e = court ? Math.min(4.3, Math.max(2.7, m / 2 - 3.2 - t - ti)) : 0;
-  const outer = (i, ops) => { const wl = i % 2 ? 'a' : 'b', L = len(i), c = i === 0 || i === 1 ? [0, t] : [len(i ? (i % 2 ? 0 : 1) : 1) - t, len(i % 2 ? 0 : 1)], out0 = i < 2; G.wall(wl, i % 2 ? 0 : t, i % 2 ? L : L - t, c[0], c[1], F, H + PA, { ops, col, ends: i % 2, in0: out0 ? 1 : dim, in1: out0 ? dim : 1, far, faces: far ? (out0 ? '0' : '1') : '01' }); };
+  const outer = (i, ops) => { const wl = i % 2 ? 'a' : 'b', L = len(i), c = i === 0 || i === 1 ? [0, t] : [len(i ? (i % 2 ? 0 : 1) : 1) - t, len(i % 2 ? 0 : 1)], out0 = i < 2; G.wall(wl, i % 2 ? 0 : t, i % 2 ? L : L - t, c[0], c[1], F, H + PA, { ops, col, ends: i % 2, in0: out0 ? 1 : dim, in1: out0 ? dim : 1, far, wave, faces: far ? (out0 ? '0' : '1') : '01' }); };
   const jar = (a, b, n) => { if (near) jars(G, a, b, n, R); };
   if (!court) {   // a small house: two rooms, no court
     const U = w > d, L = U ? w : d, D = U ? d : w, mid = L * (0.42 + R() * 0.16), dc = (door % 2 === 1) === U;
@@ -64,7 +65,7 @@ export function house(G, p, y, near, out) {
   // an upper room over one side
   if (!p.view && R() < 0.38) {
     const i = R() < 0.5, L = 4.5 + R() * 5, a0 = R() < 0.5 ? 0 : Math.max(0, w - L), a1 = Math.min(w, a0 + L), b0 = i ? 0 : d - t - e - ti, b1 = b0 + t + e + ti, h2 = H + 2.75, s = 0.5, c2 = col.map((c) => c * 1.03);
-    const W = (ax, q0, q1, r0, r1, ops, f) => G.wall(ax, q0, q1, r0, r1, H, h2 + 0.35, { col: c2, ops, far, ends: ax === 'a', faces: far ? f : '01', in0: f === '0' ? 1 : dim, in1: f === '1' ? 1 : dim });
+    const W = (ax, q0, q1, r0, r1, ops, f) => G.wall(ax, q0, q1, r0, r1, H, h2 + 0.35, { col: c2, ops, far, wave, ends: ax === 'a', faces: far ? f : '01', in0: f === '0' ? 1 : dim, in1: f === '1' ? 1 : dim });
     const win = (x) => [{ at: x, w: 0.6, sill: H + 1.1, head: H + 1.9, arch: 1 }];
     W('a', a0, a1, b0, b0 + s, i ? win((a0 + a1) / 2) : [{ at: a0 + 1.6, w: 0.95, head: H + 2, sill: H + 0.01 }], '0'); W('a', a0, a1, b1 - s, b1, i ? [{ at: a0 + 1.6, w: 0.95, head: H + 2, sill: H + 0.01 }] : win((a0 + a1) / 2), '1');
     W('b', b0 + s, b1 - s, a0, a0 + s, win((b0 + b1) / 2), '0'); W('b', b0 + s, b1 - s, a1 - s, a1, win((b0 + b1) / 2), '1'); G.flat(a0 + s, b0 + s, a1 - s, b1 - s, h2, roofC); if (near) G.flat(a0 + s, b0 + s, a1 - s, b1 - s, h2 - 0.2, WOOD, false);

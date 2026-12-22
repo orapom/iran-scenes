@@ -15,9 +15,10 @@ export const meta = {
   budget: { tris: 9000 },
 };
 export function vaultedRow(G, r, y, out, seed) {
-  const R = rng(seed), col = [1, 0.975, 0.92].map((c) => c * (0.95 + R() * 0.08)), H = 3.3, sp = 1.75, F = -0.9, D = r.n * 3, L = r.len, A = r.open === 'A', dim = 0.52;
+  // (k0: one tone for the whole wall; drawn per channel it gave each its own hue. Three draws, so that what follows stays as it was)
+  const R = rng(seed), k0 = [R(), R(), R()][0], col = [1, 0.975, 0.92].map((c) => c * (0.95 + k0 * 0.08)), H = 3.3, sp = 1.75, F = -0.9, D = r.n * 3, L = r.len, A = r.open === 'A', dim = 0.52;
   G.frame(r.u, r.v, r.phi, y);
-  const doors = [], slits = []; for (let k = 0; k < r.n; k++) { doors.push({ at: k * 3 + 1.5, w: 1.35, head: 2.5, rise: 0.5, arch: 1 }); slits.push({ at: k * 3 + 1.5, w: 0.4, sill: 1.75, head: 2.35, arch: 1 }); }
+  const doors = [], slits = []; for (let k = 0; k < r.n; k++) { doors.push({ at: k * 3 + 1.5, w: 1.35, head: 2.5, rise: 0.5, arch: 1, K: 18 }); slits.push({ at: k * 3 + 1.5, w: 0.4, sill: 1.75, head: 2.35, arch: 1 }); }
   for (const [c, ops, lo] of [[0, A ? doors : slits, 1], [L, A ? slits : doors, 0]]) G.wall('b', -0.45, D + 0.45, c - 0.5, c + 0.5, F, H + 0.4, { ops, col, ends: 1, in0: lo ? 1 : dim, in1: lo ? dim : 1 });
   for (let k = 0; k <= r.n; k++) {
     const b = k * 3, edge = k === 0 || k === r.n, ni = []; for (let s = 1.9; s < L - 1.2; s += 1.9) { if (k > 0) ni.push({ at: s, w: 0.62, sill: 0.95, head: 1.7, arch: 1, niche: 0.24, side: 0 }); }

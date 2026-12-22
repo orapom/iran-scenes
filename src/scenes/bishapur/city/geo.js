@@ -24,17 +24,21 @@ export class Geo {
     this.quad([a0, y0, b0], [a0, y0, b1], [a0, y1, b1], [a0, y1, b0], [-1, 0, 0], col); this.quad([a1, y0, b0], [a1, y0, b1], [a1, y1, b1], [a1, y1, b0], [1, 0, 0], col);
   }
   // a wall along `ax` ('a' or 'b') from s0 to s1, its faces at c0 and c1, from y0 to y1. o: { ops: openings { at, w, sill, head,
-  // arch, niche: depth (one face only: side 0 or 1), slit }, col, in0, in1: how light each face is, faces: '01', far, ends, notop }
+  // arch (K: its segments), niche: depth (one face only: side 0 or 1), slit }, col, in0, in1: how light each face is, faces: '01', far, ends, notop,
+  // wave: far only, how many metres its top dips and swells }
   wall(ax, s0, s1, c0, c1, y0, y1, o = {}) {
     const A = ax === 'a', pt = (s, y, c) => (A ? [s, y, c] : [c, y, s]), col = o.col ?? [1, 1, 1], ops = (o.ops || []).filter((q) => q.at - q.w / 2 > s0 + 0.05 && q.at + q.w / 2 < s1 - 0.05).sort((p, q) => p.at - q.at);
     const T = (k, y) => { const f = k * (1 - 0.2 * Math.max(0, 1 - y / 0.9)); return [col[0] * f, col[1] * f, col[2] * f]; };
+    // the far wall's top, uneven like the near ones' coping (level at its ends, where the next wall meets it)
+    const wn = Math.max(3, Math.round((s1 - s0) / 1.7)), wq = this.u * 1.7 + this.v * 2.3 + c0 * 3.1, wx = (i) => s0 + (s1 - s0) * i / wn, wh = (s) => o.wave * Math.min(1, (s - s0) / 1.5, (s1 - s) / 1.5) * (0.6 * Math.sin(s * 0.47 + wq) + 0.4 * Math.sin(s * 1.25 + wq * 1.9));
     [[0, c0, -1, o.in0 ?? 1], [1, c1, 1, o.in1 ?? 1]].forEach(([fi, c, sg, lit]) => {
       if (o.faces && !o.faces.includes(fi)) return;
       const n = A ? [0, 0, sg] : [sg, 0, 0];
       const panel = (a, b, ya, yb) => { if (b - a < 0.01 || yb - ya < 0.01) return; const m = ya < 0.8 && yb > 1 ? [ya, Math.max(0.9, ya + 0.1), yb] : [ya, yb]; for (let i = 0; i < m.length - 1; i++) this.quad(pt(a, m[i], c), pt(b, m[i], c), pt(b, m[i + 1], c), pt(a, m[i + 1], c), n, [T(lit, m[i]), T(lit, m[i]), T(lit, m[i + 1]), T(lit, m[i + 1])]); };
       const mine = ops.filter((q) => q.side === undefined || q.side === fi);
       if (o.far) {
-        panel(s0, s1, y0, y1);
+        panel(s0, s1, y0, o.wave ? y1 - 0.2 : y1);
+        if (o.wave) for (let i = 0; i < wn; i++) { const a = wx(i), b = wx(i + 1); this.quad(pt(a, y1 - 0.2, c), pt(b, y1 - 0.2, c), pt(b, y1 + wh(b), c), pt(a, y1 + wh(a), c), n, T(lit, 2)); }
         for (const q of mine) if (!q.niche) { const e = c + sg * 0.03, k = q.wood ? [0.2, 0.13, 0.08] : [0.09, 0.075, 0.06], h = q.arch ? q.head - q.w * 0.3 : q.head; this.quad(pt(q.at - q.w / 2, q.sill ?? 0, e), pt(q.at + q.w / 2, q.sill ?? 0, e), pt(q.at + q.w / 2, h, e), pt(q.at - q.w / 2, h, e), n, k); if (q.arch) this.quad(pt(q.at - q.w / 2, h, e), pt(q.at + q.w / 2, h, e), pt(q.at + q.w * 0.22, q.head, e), pt(q.at - q.w * 0.22, q.head, e), n, k); }
         return;
       }
@@ -42,7 +46,7 @@ export class Geo {
       for (const q of mine) {
         const a = q.at - q.w / 2, b = q.at + q.w / 2, si = q.sill ?? Math.max(y0, 0), R = q.w / 2, rise = q.arch ? Math.min(R, q.rise ?? R) : 0, sp = q.head - rise, dp = q.niche ? sg * -q.niche : fi === 0 ? c1 - c0 : 0;
         panel(s, a, y0, y1); panel(a, b, y0, si); s = b;
-        const K = q.arch ? 8 : 1, X = (k) => q.at - R * Math.cos(Math.PI * k / K), Y = (k) => (q.arch ? sp + rise * Math.sin(Math.PI * k / K) : q.head), x = (k) => (q.arch ? X(k) : k ? b : a);
+        const K = q.arch ? q.K ?? 8 : 1, X = (k) => q.at - R * Math.cos(Math.PI * k / K), Y = (k) => (q.arch ? sp + rise * Math.sin(Math.PI * k / K) : q.head), x = (k) => (q.arch ? X(k) : k ? b : a);
         for (let k = 0; k < K; k++) this.quad(pt(x(k), Y(k), c), pt(x(k + 1), Y(k + 1), c), pt(x(k + 1), y1, c), pt(x(k), y1, c), n, T(lit, 2));
         if (!q.niche && fi === 1 && (o.faces ?? '01').length > 1) continue;   // (a way through is lined once)
         const e = c + dp, dk = T(lit * (q.niche ? 0.72 : 0.6), 2);
@@ -54,7 +58,8 @@ export class Geo {
       panel(s, s1, y0, y1);
     });
     const top = [col[0] * 0.95, col[1] * 0.92, col[2] * 0.86];
-    if (!o.notop) A ? this.flat(s0, c0, s1, c1, y1, top) : this.flat(c0, s0, c1, s1, y1, top);
+    if (o.far && o.wave && !o.notop) for (let i = 0; i < wn; i++) { const a = wx(i), b = wx(i + 1); this.quad(pt(a, y1 + wh(a), c0), pt(b, y1 + wh(b), c0), pt(b, y1 + wh(b), c1), pt(a, y1 + wh(a), c1), [0, 1, 0], top); }
+    else if (!o.notop) A ? this.flat(s0, c0, s1, c1, y1, top) : this.flat(c0, s0, c1, s1, y1, top);
     if (o.ends) for (const [e, sg] of [[s0, -1], [s1, 1]]) this.quad(pt(e, y0, c0), pt(e, y0, c1), pt(e, y1, c1), pt(e, y1, c0), A ? [sg, 0, 0] : [0, 0, sg], T(1, 2));
   }
   // a hand-made coping over a wall's top at y: rounded, dipping and swelling a few cm along its length, never ruler straight
