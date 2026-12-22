@@ -38,7 +38,7 @@ export function build(ctx = {}) {
   for (const H of HEAPS) {
     const [a, b, l, w, , , per, spoil] = H, R = Math.max(l, w) * 1.15, st = spoil ? 0.55 : 0.32, n = Math.ceil(2 * R / st);
     const y = (x, z) => { const k = riseOf(H, x, z); return ground(x, z) + (k > 0.02 ? k : -0.25); };
-    const col = (p) => { const f = 0.62 + fbm(p[0] * 1.6, p[2] * 1.6, 2) * 0.5; return spoil ? [f * 2.3, f * 1.98, f * 1.6] : [f * 1.7, f * 1.55, f * 1.3]; };
+    const col = (p) => { const f = 0.62 + fbm(p[0] * 1.6, p[2] * 1.6, 2) * 0.5; return spoil ? [f * 1.75, f * 1.5, f * 1.18] : [f * 1.7, f * 1.55, f * 1.3]; };
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
       const x0 = a - R + i * st, z0 = b - R + j * st, x1 = x0 + st, z1 = z0 + st; if (![[x0, z0], [x1, z0], [x1, z1], [x0, z1]].some(([x, z]) => riseOf(H, x, z) > 0.02)) continue;
       B.quad([x0, y(x0, z0), z0], [x1, y(x1, z0), z0], [x1, y(x1, z1), z1], [x0, y(x0, z1), z1], [0, 1, 0], col);

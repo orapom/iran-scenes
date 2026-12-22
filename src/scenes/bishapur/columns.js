@@ -9,6 +9,7 @@
 import { Group, Mesh, BoxGeometry, LatheGeometry, Vector2, BufferAttribute, BufferGeometry, Float32BufferAttribute } from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadSculta, scultaGeometry } from './sculta/load.js';
+import { groundY } from './site.js';
 
 await loadSculta();
 
@@ -32,7 +33,7 @@ function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 16807) % 2
 function block(w, h, d, seed, o = {}) {
   const sx = Math.max(2, Math.round(w / 0.12)), sy = Math.max(2, Math.round(h / 0.12)), sz = Math.max(2, Math.round(d / 0.12));
   const g = new BoxGeometry(w, h, d, sx, sy, sz), p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
-  const r = rng(seed * 7 + 3), tone = (o.tone ?? 1) * (0.68 + r() * 0.36), warm = r() * 0.08, hx = w / 2, hy = h / 2, hz = d / 2, off = seed * 3.7;
+  const r = rng(seed * 7 + 3), tone = (o.tone ?? 1) * (0.98 + r() * 0.24), warm = r() * 0.05, hx = w / 2, hy = h / 2, hz = d / 2, off = seed * 3.7;
   const chip = o.chip ?? 0.035;
   for (let i = 0; i < n; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
@@ -44,10 +45,10 @@ function block(w, h, d, seed, o = {}) {
     p.setXYZ(i, nx, ny, nz);
     const low = Math.min(1, (y + hy) / 0.25), top = Math.max(0, dy), cav = Math.min(1, ero / 0.02);
     const edge = ((Math.abs(x) > hx - R) + (Math.abs(y) > hy - R) + (Math.abs(z) > hz - R)) >= 2 ? 1 : 0;   // on an edge: the joint's shadow
-    let k = tone * (0.8 + 0.24 * low) * (1 - 0.38 * cav) * (1 - 0.12 * edge);   // the foot of each block darker (splash, damp), the hollows and joints dark
+    let k = tone * (0.84 + 0.18 * low) * (1 - 0.2 * cav) * (1 - 0.12 * edge);   // the foot of each block darker (splash, damp), the hollows and joints dark
     const grey = (0.45 + top * 0.35) * Math.max(0, fbm3(x * 3 + off, y * 3, z * 3, 3) - 0.3) * 2.2, lich = Math.max(0, vnoise(x * 9 - off, y * 9, z * 9) - 0.7) * 3.3;
     const pore = Math.pow(vnoise(x * 30 + off, y * 30, z * 30), 7) * 1.8;   // dark pores
-    k *= (1 - lich * 0.55) * (1 - 0.3 * grey) * (1 - Math.min(0.5, pore));
+    k *= (1 - lich * 0.35) * (1 - 0.16 * grey) * (1 - Math.min(0.5, pore));
     col[i * 3] = k * (1 + warm) * (1 - grey * 0.24); col[i * 3 + 1] = k * (1 - grey * 0.15); col[i * 3 + 2] = k * (1 - warm * 0.6 - grey * 0.02);
   }
   g.setAttribute('color', new BufferAttribute(col, 3));
@@ -79,7 +80,9 @@ function course(list, w, d, h, y0, cx, cz, seed, o = {}) {
 
 // a shaft of drums: radius from 0.35 at the foot (a short flare, the apophyge) to 0.30 under the astragal; each drum
 // shifted a little sideways; the stone pitted, with eroded pockets, vertical runnels and chipped drum edges
-function shaft(drums, seed, kink, open, hc) {
+// losses: the stone broken out of this column, [angle, height, half width (rad), half height, depth]; bands: the pale
+// mortar of the modern repairs, [height, half height] (b023, b041, f047, f050; heights read against the shaft)
+function shaft(drums, seed, kink, open, hc, losses = [], bands = []) {
   const r = rng(seed), geos = []; let y0 = 0, shx = 0, shz = 0;
   const Rat = (y) => { const t = y / H.shaft; return 0.35 - 0.05 * t + 0.006 * Math.sin(Math.PI * t) + 0.03 * Math.exp(-y / 0.05); };
   drums.forEach((L, di) => {
@@ -112,7 +115,9 @@ function shaft(drums, seed, kink, open, hc) {
       const hole = hc ? Math.max(0, 1 - Math.hypot(Math.atan2(uz, ux) - hc[0], (Y - hc[1]) * 3.2) / 0.32) : 0;
       const crk = Math.max(0, 1 - Math.abs(vnoise(ux * 3 + off, Y * 0.7 + ux * 0.8, uz * 3) - 0.5) / 0.018) * (vnoise(ux * 2 - off, Y * 0.3, uz * 2) > 0.5 ? 1 : 0);
       const d = Math.min(0.09, pocket * 0.8 + pit * 0.8 + runnel + chip + scar + 0.08 * hole * hole + 0.006 * crk);
-      const nr = Math.max(0.05, R - d);
+      let lost = 0; for (const [a, h, wa, wh, dp] of losses) { let da = Math.atan2(uz, ux) - a; da -= Math.round(da / 6.283) * 6.283; const q = Math.hypot(da / wa, (Y - h) / wh) + (fbm3(ux * 4 + off, Y * 4, uz * 4, 3) - 0.5) * 0.9; if (q < 1) lost = Math.max(lost, dp * Math.min(1, (1 - q) * 7) * (0.75 + 0.5 * vnoise(ux * 7, Y * 9, uz * 7))); }
+      let mend = 0; for (const [h, wh] of bands) mend = Math.max(mend, 1 - Math.min(1, Math.max(0, Math.abs(Y - h + (vnoise(ux * 3 + h, 2, uz * 3) - 0.5) * 0.08) - wh) / 0.015));
+      const nr = Math.max(0.05, R - d * (1 - mend) - lost);
       p.setXYZ(i, ux * nr + sx, y + y0, uz * nr + sz);
       // colour: cream-buff, darker and browner low down, grey crust and paler fresh breaks in patches, rust stains
       const crust = Math.max(0, fbm3(ux * 2.5 - off, Y * 0.8, uz * 2.5, 3) - 0.5) * 2;
@@ -120,13 +125,14 @@ function shaft(drums, seed, kink, open, hc) {
       const low = Math.max(0, 1 - Y / 1.2);
       const pale = Math.max(0, fbm3(ux * 1.6 + off, Y * 0.45, uz * 1.6 - off, 3) - 0.52) * 3;   // fresh pale breaks in big patches
       const streak = Math.max(0, vnoise(ux * 7 - off, Y * 0.12, uz * 7) - 0.62) * 2.6;           // dark vertical streaks (rain runs)
-      let k = (1.12 + 0.12 * pale) * (1 - 0.3 * streak) * (1 - 0.45 * crk) - 0.42 * Math.min(1, d / 0.035) - 0.2 * low - (e < 0.008 ? 0.14 : 0);
+      let k = (1.12 + 0.12 * pale) * (1 - 0.18 * streak) * (1 - 0.45 * crk) - 0.42 * Math.min(1, d / 0.035) - 0.2 * low - (e < 0.008 ? 0.14 : 0);
       const pore = Math.pow(vnoise(ux * 48 + off, Y * 40, uz * 48), 8) * 1.3 + Math.pow(vnoise(ux * 17 - off, Y * 15, uz * 17), 12) * 0.9;   // dark pores and holes
       k *= 1 - Math.min(0.4, pore);
       // big zones: ochre-orange (iron-stained, the sunlit faces of b041, b070) and cool grey (lichen crust) along the shaft
       const ochre = Math.max(0, fbm3(ux * 1.1 + off, Y * 0.32, uz * 1.1 + off, 3) - 0.45) * 2.4, greyZ = Math.max(0, fbm3(ux * 1.3 - off, Y * 0.4 + 7, uz * 1.3, 3) - 0.55) * 2.6;
-      const R0 = k * (1 - crust * 0.2 + stain * 0.08 + ochre * 0.08 - greyZ * 0.16), G0 = k * (1 - crust * 0.13 - stain * 0.04 - ochre * 0.03 - greyZ * 0.1), B0 = k * (1 + crust * 0.04 + pale * 0.05 - stain * 0.2 - low * 0.08 - 0.02 - ochre * 0.2 - greyZ * 0.01);
-      col[i * 3] = R0; col[i * 3 + 1] = G0; col[i * 3 + 2] = B0;
+      const R0 = k * (1 - crust * 0.2 + stain * 0.08 + ochre * 0.08 - greyZ * 0.16), G0 = k * (1 - crust * 0.13 - stain * 0.04 - ochre * 0.03 - greyZ * 0.1), B0 = k * (1 + crust * 0.04 + pale * 0.05 - stain * 0.2 - low * 0.08 - 0.02 - ochre * 0.1 - greyZ * 0.01);
+      const f = lost > 0.012 ? 0.86 - 0.3 * Math.min(1, lost / 0.12) : 1, g3 = 1.0 + 0.1 * vnoise(ux * 9, Y * 9, uz * 9);
+      col[i * 3] = (R0 * (1 - mend) + g3 * 0.98 * mend) * f; col[i * 3 + 1] = (G0 * (1 - mend) + g3 * mend) * f; col[i * 3 + 2] = (B0 * (1 - mend) + g3 * 1.06 * mend) * f;
     }
     g.setAttribute('color', new BufferAttribute(col, 3));
     g.deleteAttribute('normal'); g.deleteAttribute('uv');
@@ -161,6 +167,16 @@ function tuft(x, y, z, size, seed) {
   geo.computeVertexNormals(); return geo;
 }
 
+// the S capital as it broke: a wedge, whole on its N side, split away in a steep uneven slope to the S (b023, b041, f069)
+function broken(g, turn) {   // turn: how far the capital is turned from the world's axes
+  const p = g.attributes.position, c = g.attributes.color, sx = -Math.sin(turn), sz = -Math.cos(turn);   // N in the capital's own frame
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = x * sx + z * sz, e = -x * sz + z * sx, top = 0.46 + n * 1.25 - Math.max(0, n - 0.22) * 1.6 + e * 0.12 + (fbm3(x * 6 + 3, 1, z * 6, 3) - 0.5) * 0.3;
+    if (y > top) { p.setY(i, top + (y - top) * 0.12); const k = 1.05 + 0.2 * fbm3(x * 14, 2, z * 14, 2); c.setXYZ(i, Math.max(c.getX(i), 0.62) * k, Math.max(c.getY(i), 0.6) * k, Math.max(c.getZ(i), 0.55) * k); }
+  }
+  g.computeVertexNormals(); return g;
+}
+
 export function columns(mat, matBlocks) {
   const G = new Group(), C = Math.cos(PAIR.axis), S = Math.sin(PAIR.axis);
   // local frame: u along the pair (+u to the NE), v across; world x = u*C + v*S, z = -u*S + v*C (rotation.y = axis)
@@ -186,9 +202,12 @@ export function columns(mat, matBlocks) {
   for (const k of [-1, 1]) {   // -1: SW, 1: NE
     const C1 = new Group(); C1.position.set(k * PAIR.half * C, y1, -k * PAIR.half * S); C1.rotation.y = PAIR.axis + (k > 0 ? 0.08 : -0.1);
     const base = new Mesh(scultaGeometry(k > 0 ? 'baseN' : 'baseS', { aoMin: 0.3, tint: [0.86, 0.84, 0.8] }), mat);
-    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, k > 0 ? [1, 2] : [1, 3, 4], k > 0 ? [2.4, 4.6] : null), mat);
+    const sh = new Mesh(shaft(k > 0 ? [1.32, 1.18, 1.05, 1.0, 0.95, 0.7] : [1.25, 1.1, 1.2, 0.9, 1.05, 0.7], k > 0 ? 5 : 9, k > 0 ? 3 : 2, k > 0 ? [1, 2] : [1, 3, 4], k > 0 ? [2.4, 4.6] : null,
+      k > 0 ? [[-0.9, 3.7, 0.4, 0.2, 0.07], [-2.5, 5.35, 0.2, 0.12, 0.09], [2.5, 1.5, 0.35, 0.18, 0.05]]
+        : [[2.45, 4.15, 0.42, 0.24, 0.12], [-2.7, 3.35, 0.4, 0.17, 0.1], [2.2, 2.3, 0.4, 0.2, 0.06], [-2.3, 5.75, 0.17, 0.11, 0.1], [2.6, 5.4, 0.3, 0.15, 0.06]],
+      k > 0 ? [[2.5, 0.05]] : [[3.02, 0.06], [4.7, 0.03]]), mat);
     sh.position.y = H.base;
-    const cap = new Mesh(scultaGeometry(k > 0 ? 'capN' : 'capS', { aoMin: 0.1, aoPow: 1.7, tint: [0.8, 0.78, 0.74] }), mat);
+    const cap = new Mesh(k > 0 ? scultaGeometry('capN', { aoMin: 0.1, aoPow: 1.7, tint: [0.95, 0.92, 0.86] }) : broken(scultaGeometry('capS', { aoMin: 0.2, aoPow: 1.4, tint: [0.95, 0.92, 0.86] }), 2.2 + PAIR.axis - 0.1), mat);
     cap.position.set(sh.geometry.userData.top[0], H.base + H.shaft - 0.01, sh.geometry.userData.top[1]); cap.rotation.y = k > 0 ? 0.12 : 2.2;
     C1.add(base, sh, cap); G.add(C1);
   }
@@ -196,7 +215,7 @@ export function columns(mat, matBlocks) {
   // broken pieces round the monument (b041, b010): fragments of blocks and drums in the dust
   const r = rng(808), ch = [];
   const spots = [[4.3, 0.6], [3.9, -2.1], [-4.4, 1.5], [-3.8, -1.9], [0.5, 2.6], [-1.2, -2.7], [2.2, 2.8], [5.1, -0.8]];
-  for (const [u, v] of spots) { const s = 0.16 + r() * 0.2; ch.push(placed(chunk(s, Math.floor(r() * 1000)), u, s * 0.25, v, r() * 6, (r() - 0.5) * 0.4, (r() - 0.5) * 0.4)); }
+  for (const [u, v] of spots) { const s = 0.16 + r() * 0.2; ch.push(placed(chunk(s, Math.floor(r() * 1000)), u, groundY(u * C + v * S, -u * S + v * C) + s * 0.12, v, r() * 6, (r() - 0.5) * 0.4, (r() - 0.5) * 0.4)); }
   // (the earth drifts of passes 2-3 read as flat brown discs; the platform's sunk edge and the tufts below do the contact)
   const cm = new Mesh(mergeGeometries(ch), matBlocks); cm.rotation.y = PAIR.axis; G.add(cm);
   // grass tufts along the platform's foot, at the foot of the lower steps and in a few joints

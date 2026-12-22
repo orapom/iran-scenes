@@ -4,6 +4,27 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the palace quarter, pass 5, and the outside review's findings on every part
+- **Stones of the palace** laid anew after f003, f110, b017: weathered lumps nearly touching, small ones wedged between, uneven shade in the joints
+  instead of a dark outline; `face-stone-material.js` gives them a pitted, lumpy surface. ~237,000 stones (was 168,000), now laid out to ~100 m,
+  so the walls no longer turn into an even pattern at 64 m. Spread of brightness of the shaded door wall 28.4 (was 23.5; the photo 41.9).
+- **Niches:** the old coat bellies and breaks away, stones bite into the edges, the heads dark. **Loose rubble** in rounder pieces with dark undersides.
+- **Over the great door** the lump of old masonry; N of it the boards and iron bars (f003, b017); the scaffold in thin uneven tubes.
+- **Floor** with hard-edged worn patches instead of soft clouds and green stains; straw-pale grass on tops and at wall feet; from the air dark hollows,
+  bright crests and bushes nearer the walls (b105); spoil heaps browner.
+- **From the outside review, other parts:** the mountains lighter and warmer, their beds broken instead of running through as black lines; the shafts' lost
+  pieces, holes and pale repair bands (f047, f050, b023); the S column's capital a sloping broken wedge; pale steps, loose blocks settled on the ground;
+  bushes lighter and rounder, grass in straw and fresh green; the city's stones warm instead of grey; stronger moonlight; on a phone the sun stands
+  on the side the shadows fall away from. By night the complete palace no longer glows.
+- Tested: every room, passage and stair walked in both states, heaps, paths and banks stood on, all built map areas jumped to, console clean. The site
+  map's flags are unchanged (nothing newly opened).
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex-palace-5.md`: realism 5, accuracy 6, before the fixes to the other parts; no finding about the palace),
+  and own comparison with the photos.
+- **Assumed:** heights and sizes of the shafts' losses are read off photos by eye, not measured; so are the boards by the door.
+- **Still missing:** the palace's joints still lighter than f110; the wall faces too plane; the stucco under the small shelter; people of 270 AD; the complete outer
+  walls and dome plain for want of evidence; the complete state of the columns and the city; the NE cliff still too soft; city walls too evenly coursed; the steps' stones still blurred.
+- Frame time: still over budget, see README.
+
 ## 2026-12-22: the palace quarter, pass 4
 - **Stones and joints** after f110: faces split in one to three planes instead of a fan of facets, a wider range of tones, dark brown mortar and joints.
   Brightness of the shaded door wall: mean 107,92,70 with a spread of 23.5 (was 121,108,90 and 16; the photo 102,85,68 and 42).

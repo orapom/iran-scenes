@@ -119,6 +119,9 @@ Grades: A published, B from the plan or satellite picture, C from photos, D esti
   off with it, D: the two paths that meet SE of the hall at x 15, z 24-29, 1.7-2.1 m wide; the heaps along the N rooms ~1 m high; stubs at x 55.7, z 1 and -2;
   a low line of stones at x 59-61; the great wall's fallen end at x 54-59; spoil heaps round x -20 to -48, z 36 to 62.
 - **Brightness** (sRGB, pass 4): shaded door wall f110 102,85,68, spread 42; hall floor b014 207,199,187, f110 213,210,203.
+  Pass 5, the wall right of the door only: f110 94,78,63, spread 41.9; the scene 104,89,67, spread 28.4.
+- **Over the great door** (f003, b017, by eye, D): a lump of old masonry ~0.8 m higher than the wall beside it, ~2 m wide; N of it boards ~3 m long and iron bars.
+- **Losses on the votive shafts** (b023, b041, f047, f050, by eye, D): S shaft: broken pockets at ~4.15 and ~3.35 m, a hole near the top, pale repair bands at ~3.0 and ~4.7 m; N shaft: a loss at ~3.7 m, a hole at ~5.35 m, a band at ~2.5 m.
 - **The dome:** the excavators assumed one ~20 m across; Livius doubts the walls could carry it, Iranica calls the roofing debated
   and gives a span of 22.75 m; a study of 2020 finds the piers' ~6 m thickness in keeping with domed four-arch buildings of
   the time. The complete state shows it, plain, on four squinches (the squinches are an assumption, D).

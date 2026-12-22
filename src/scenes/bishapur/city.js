@@ -453,7 +453,7 @@ function rooms(B, ox, oz, ub, vb, n, len, h, o = {}) {
 export function city(stoneMat, rnd) {
   const G = new Group(), B = new Builder(rnd);
   const t0 = performance.now(), rt = rubbleTex(512), tTex = performance.now() - t0;
-  const coreMat = new MeshStandardMaterial({ color: new Color('#e9e2d3'), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
+  const coreMat = new MeshStandardMaterial({ color: new Color('#fff4e0').multiplyScalar(1.25), map: rt.map, normalMap: rt.normalMap, roughness: 0.96, vertexColors: true });
 
   // ---- the blocks round the columns (satellite, b041, b070)
   // E block: 7 rooms, their W end wall across the view ~10 m behind the columns

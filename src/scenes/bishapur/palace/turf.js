@@ -32,6 +32,8 @@ export function turfMat(ground, box = [440, 640, -236, -106], fade = 26, trodden
         vec3 t1 = texture2D(map, w * 0.23).rgb;
         vec3 grass = mix(vec3(0.16, 0.26, 0.045), vec3(0.34, 0.39, 0.1), b) * (0.62 + 0.42 * c + 1.1 * (e - 0.5)) * (0.8 + 0.5 * t1.g), soil = vec3(0.54, 0.43, 0.3) * (0.62 + 0.55 * t1.g);
         grass = mix(grass, vec3(0.36, 0.33, 0.15) * (0.6 + 0.8 * e), smoothstep(0.5, 0.72, tf(w * 0.13 + 31.0)) * 0.55);   // drier stretches
+        // rank dark growth in the hollows, short bright grass on the crests (b105, c034)
+        float hol = tf(w * 0.085 + 17.0) * 0.7 + tf(w * 0.36 + 2.0) * 0.3; grass *= mix(vec3(0.42, 0.47, 0.5), vec3(1.12, 1.1, 1.0), smoothstep(0.38, 0.54, hol));
         // the trodden paths (paths.js), the bare patches between, the ground round the spoil heaps SE of the palace
         float path = ${trodden ? '1.0' : '0.0'} - smoothstep(-0.15, 0.4, pathD(w) + (b - 0.5) * 1.5 + (c - 0.5) * 0.9), bare = smoothstep(0.51, 0.66, a * 0.45 + b * 0.4 + c * 0.15) * 0.85;
         float sp = length((w - vec2(${toWorld(-35, 45).map((v) => v.toFixed(1)).join()})) * vec2(1.0, 1.15)) + (b - 0.5) * 14.0; bare = max(bare, (1.0 - smoothstep(9.0, 17.0, sp)) * ${trodden ? '0.8' : '0.0'}); path = max(path, 0.0);

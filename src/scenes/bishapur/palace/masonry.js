@@ -59,13 +59,19 @@ export function lay(ops, top, o) {
   const dark = (p) => (o.complete && p && !p.s && p.dark ? p.dark : 1);
   const col = (d, kind) => (p, n) => o.colour(p, n, d, kind);
   // a face between two plan points from lo to hi (functions of the end 0 or 1), subdivided up its height
-  const face = (buf, ax, az, bx, bz, lo0, lo1, hi0, hi1, n, d, kind) => {
+  const face = (buf, ax, az, bx, bz, lo0, lo1, hi0, hi1, n, d, kind, lumpy) => {
     if (kind === 'back' && !o.complete) {   // the niches' coat: finer, for its stains
-      for (let k = 0; k < 4; k++) { const a = k / 4, b = (k + 1) / 4, L = (p, q, t) => p + (q - p) * t; face(buf, L(ax, bx, a), L(az, bz, a), L(ax, bx, b), L(az, bz, b), L(lo0, lo1, a), L(lo0, lo1, b), L(hi0, hi1, a), L(hi0, hi1, b), n, d, 'coat'); }
+      for (let k = 0; k < 4; k++) { const a = k / 4, b = (k + 1) / 4, L = (p, q, t) => p + (q - p) * t; face(buf, L(ax, bx, a), L(az, bz, a), L(ax, bx, b), L(az, bz, b), L(lo0, lo1, a), L(lo0, lo1, b), L(hi0, hi1, a), L(hi0, hi1, b), n, d, 'coat', true); }
       return;
     }
     if (hi0 - lo0 < 0.02 && hi1 - lo1 < 0.02) return;
     const m = Math.max(1, Math.round(Math.max(hi0 - lo0, hi1 - lo1) / (kind === 'coat' ? 0.22 : o.row ?? 0.7))), c = col(d, kind);
+    if (lumpy) {   // the back's old coat bellies out and is broken away in hollows (f003, f110): only ever forward, so no gap opens at its edges
+      const c2 = col(d, 'back'), Y = (t, s) => { const l = lo0 + (lo1 - lo0) * t, h = hi0 + (hi1 - hi0) * t; return l + (h - l) * s; }, pt = (t, s) => { const x = ax + (bx - ax) * t, z = az + (bz - az) * t, y = Y(t, s), q = lump(x + z, y); return [x + n[0] * q, y, z + n[2] * q]; };
+      const nn = (p) => { const u = n[0] ? p[2] + ax : p[0] + az, e = 0.05, gu = (lump(u + e, p[1]) - lump(u - e, p[1])) / (2 * e), gy = (lump(u, p[1] + e) - lump(u, p[1] - e)) / (2 * e), l = Math.hypot(1, gu, gy); return n[0] ? [n[0] / l, -gy / l, -gu / l] : [-gu / l, -gy / l, n[2] / l]; };
+      for (let k = 0; k < m; k++) { const q = [pt(0, k / m), pt(1, k / m), pt(1, (k + 1) / m), pt(0, (k + 1) / m)]; buf.quad(...q, n, c2, q.map(nn)); }
+      return;
+    }
     for (let k = 0; k < m; k++) {
       const a = k / m, b = (k + 1) / m;
       buf.quad([ax, lo0 + (hi0 - lo0) * a, az], [bx, lo1 + (hi1 - lo1) * a, bz], [bx, lo1 + (hi1 - lo1) * b, bz], [ax, lo0 + (hi0 - lo0) * b, az], n, c);
@@ -147,7 +153,8 @@ export function lay(ops, top, o) {
 // the wall core's colours today: warm buff rubble (f110, b014), greyer where rain runs from the top, browner at the
 // foot, dusty earth on the tops; when complete an even cream gypsum plaster
 // (coatEdge: the height over the floor where a niche's coat ends and bare rubble begins)
-export const coatEdge = (x, z) => 2.6 + (fbm(x * 1.3 + 4, z * 1.3, 2) - 0.5) * 2.6;
+export const coatEdge = (x, z) => 2.3 + (fbm(x * 1.3 + 4, z * 1.3, 2) - 0.5) * 3;
+const lump = (u, y) => 0.015 + 0.17 * Math.max(0, fbm(u * 1.9 + 3, y * 1.5, 3) - 0.34);
 export function ruinColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.5 + p[2] * 0.37, p[1] * 0.6 + p[2] * 0.21, 3), g = fbm(p[0] * 2.3 + 9, p[2] * 2.3 + p[1] * 1.7, 2);
   let c = 0.86 + f * 0.3 + (g - 0.5) * 0.2; if (Math.abs(n[1]) < 0.5) c *= skyAt(p[0], p[1], p[2], n[0], n[2]); const foot = Math.max(0, 1 - p[1] / 0.7) * 0.16;

@@ -186,7 +186,7 @@ function terrainMaterial(groundTex, noise) {
           // bed; along the strike each band swells and pinches out (f001, f178)
           float w0 = 0.70 + 0.18 * hb, pinch = smoothstep(0.2, 0.5, texture2D(uNoise, vW.xz * 0.0032 + vec2(ib * 0.137, ib * 0.071)).g);
           float scarp = (smoothstep(w0 + rag, w0 + 0.12 + rag, fb) * (1.0 - smoothstep(0.988, 1.0, fb)) + (1.0 - smoothstep(0.0, 0.06 + 0.05 * hb, fb)) * 0.7)
-            * (0.45 + 0.55 * step(0.25, hb)) * (0.3 + 0.7 * pinch);
+            * (0.25 + 0.75 * step(0.35, hb)) * (0.08 + 0.92 * pinch * smoothstep(0.38, 0.6, texture2D(uNoise, vW.xz * 0.0061 + vec2(ib * 0.31, 0.2)).r));   // (long stretches where the bed is buried in its own scree: b023, b045)
           // the scarps are broken into blocks with gaps between (f178): a blocky noise along the strike
           float blk = texture2D(uNoise, vec2(dot(vW.xz, vec2(0.988, -0.156)) * 0.045, ib * 0.173)).g;
           scarp *= mix(1.0, 0.35 + 0.9 * step(0.42, blk), 1.0 - aa);
@@ -202,7 +202,7 @@ function terrainMaterial(groundTex, noise) {
           float lat = dot(vW.xz, vec2(0.156, 0.988));
           vec4 gs = texture2D(uNoise, vec2(lat * 0.028, vW.y * 0.0035 + nM.g * 0.08));
           float gully = smoothstep(0.58, 0.8, gs.r) * (1.0 - aa * 0.6);
-          rc *= mix(1.0 - scarp * (0.72 + 0.16 * hb), 0.78, aa);
+          rc *= mix(1.0 - scarp * (0.34 + 0.2 * hb), 0.88, aa);
           rc *= mix(1.0 - thin * 0.35 * step(0.55, fract(tx.b * 5.0 + floor(b2) * 0.37)), 0.95, aa2);
           // rubbly dip slopes (f178): small block shadows over the pale rock, averaged out with distance
           vec2 rbc = vW.xz / 3.2; float rpx = fwidth(rbc.x) + 0.0001;
@@ -227,7 +227,7 @@ function terrainMaterial(groundTex, noise) {
           neC *= 1.0 - smoothstep(0.6, 0.8, sk) * 0.25;
           // treads pale, the risers of the cliff bands in their own shadow (b097: crisp dark lines under each ledge)
           float riser = smoothstep(0.5, 0.85, 1.0 - nW0.y);
-          neC *= mix(1.12, 0.62, riser);
+          neC *= mix(1.1, 0.78, riser);
           // on the steep walls the height grid cannot make ledges: draw them (thin dark lines under each ledge, a
           // pale lip above, broken along the face, dipping a little N; b097)
           float lq = (vW.y + vW.z * 0.16) / 12.0 + (nF.a - 0.5) * 2.2 + (nM.r - 0.5) * 0.25, flq = fract(lq), ilq = floor(lq);
@@ -251,9 +251,10 @@ function terrainMaterial(groundTex, noise) {
           float dot1 = hs < dens ? 1.0 - smoothstep(rad - pxs, rad + pxs, length(fract(cc) - off)) : 0.0;
           float shrub = mix(dot1, dens * 3.1416 * rad * rad * 1.2, smoothstep(0.12, 0.4, pxs));
           rc = mix(rc, ${v3([0.05, 0.055, 0.03])}, shrub);
-          tH += rock * ((1.0 - aa) * (fb < 0.8 ? fb / 0.8 : (1.0 - fb) / 0.2) * 0.35 + (1.0 - aa2) * thin * 0.25 + tx.g * 0.6 + shrub * 0.4);
+          tH += rock * ((1.0 - aa) * (fb < 0.8 ? fb / 0.8 : (1.0 - fb) / 0.2) * 0.2 * pinch + (1.0 - aa2) * thin * 0.25 + tx.g * 0.6 + shrub * 0.4);
         }
         vec3 cF = mix(ground, rc, rock);
+        cF *= mix(vec3(1.3), vec3(1.52, 1.4, 1.25), rock);   // (in the photos both the field and the shaded rock are far lighter than bare hemisphere light makes them: b010, b023)
         // the far hills in the gorge and beyond: darker blue-grey with distance (shade sides, aerial haze), not paler
         cF = mix(cF, ${v3([0.10, 0.115, 0.14])}, smoothstep(1500.0, 4200.0, vDist) * 0.85 * rock);
         diffuseColor.rgb = cF * vRock.y;`)
@@ -267,7 +268,7 @@ function terrainMaterial(groundTex, noise) {
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-11';
+  mat.customProgramCacheKey = () => 'bsp-terrain-12';
   return mat;
 }
 
@@ -417,7 +418,7 @@ export function cover(rnd, stoneMaterial) {
       const s = (0.8 + rnd() * 0.6) * (1 + Math.max(0, r - 15) * 0.0075);
       o.position.set(x, groundY(x, z) - 0.02, z); o.rotation.set(0, rnd() * 6.3, 0); o.scale.set(s * 1.2, s * (0.55 + rnd() * 0.5), s * 1.2); o.updateMatrix(); im.setMatrixAt(i, o.matrix);
       const g2 = fbm(x * 0.05 + 9, z * 0.05, 2), dry = rnd();
-      cl.setRGB(0.56, 0.46, 0.27).lerp(new Color(0.22, 0.27, 0.10), dry < 0.3 + (g2 - 0.5) * 0.7 ? 0.7 : 0.1).multiplyScalar(0.8 + rnd() * 0.35);
+      cl.setRGB(0.86, 0.72, 0.42).lerp(new Color(0.34, 0.44, 0.15), dry < 0.45 + (g2 - 0.5) * 0.9 ? 0.75 : 0.12).multiplyScalar(0.8 + rnd() * 0.35);
       im.setColorAt(i, cl);
     });
     im.receiveShadow = true; out.push(im);
@@ -428,7 +429,7 @@ export function cover(rnd, stoneMaterial) {
   weeds.forEach(([x, z, r], i) => {
     const s = (0.8 + rnd() * 0.8) * (1 + r * 0.01);
     o.position.set(x, groundY(x, z) - 0.01, z); o.rotation.set(0, rnd() * 6.3, 0); o.scale.set(s, s, s); o.updateMatrix(); wm.setMatrixAt(i, o.matrix);
-    cl.setRGB(0.17, 0.22, 0.08).lerp(new Color(0.34, 0.32, 0.17), rnd() * 0.7); wm.setColorAt(i, cl);
+    cl.setRGB(0.3, 0.4, 0.14).lerp(new Color(0.52, 0.5, 0.25), rnd() * 0.7); wm.setColorAt(i, cl);
   });
   wm.receiveShadow = true; out.push(wm);
   const flowers = scatter(rnd, 1400, 3.2, 70, (x, z) => trodden(x, z) && fbm(x * 0.13 + 4, z * 0.13, 2) > 0.5);
@@ -566,13 +567,13 @@ export function trees(rnd, leaf) {
     add(x, z, 4 + rnd() * 3, 2.2 + rnd() * 1.2, 3);
   }
   const KIND = [
-    { blobs: 7, sx: 0.9, sy: 0.5, flat: 0.75, stems: 3, col: new Color(0.09, 0.115, 0.05) },   // Christ's thorn: dense, dark, rounded
-    { blobs: 6, sx: 1.0, sy: 0.4, flat: 0.6, stems: 2, col: new Color(0.11, 0.14, 0.055) },    // almond: lighter, more open
-    { blobs: 6, sx: 0.8, sy: 1.0, flat: 1.0, stems: 1, col: new Color(0.08, 0.12, 0.04) },    // river trees: tall
+    { blobs: 7, sx: 0.9, sy: 0.5, flat: 0.75, stems: 3, col: new Color(0.15, 0.19, 0.085) },   // Christ's thorn: dense, dark, rounded
+    { blobs: 6, sx: 1.0, sy: 0.4, flat: 0.6, stems: 2, col: new Color(0.19, 0.235, 0.1) },    // almond: lighter, more open
+    { blobs: 6, sx: 0.8, sy: 1.0, flat: 1.0, stems: 1, col: new Color(0.13, 0.19, 0.07) },    // river trees: tall
     { blobs: 3, sx: 0.7, sy: 0.4, flat: 0.8, stems: 1, col: new Color(0.07, 0.10, 0.035) },     // orchards
-    { blobs: 5, sx: 0.9, sy: 0.3, flat: 0.55, stems: 1, col: new Color(0.19, 0.19, 0.12) },     // low shrubs on the field
-    { blobs: 4, sx: 0.9, sy: 0.45, flat: 0.75, stems: 2, col: new Color(0.085, 0.105, 0.05) },    // scrub at the mountains' foot (far)
-    { blobs: 3, sx: 0.8, sy: 0.3, flat: 0.6, stems: 1, col: new Color(0.15, 0.16, 0.095) },      // far field shrubs
+    { blobs: 5, sx: 0.9, sy: 0.3, flat: 0.55, stems: 1, col: new Color(0.3, 0.31, 0.17) },     // low shrubs on the field
+    { blobs: 4, sx: 0.9, sy: 0.45, flat: 0.75, stems: 2, col: new Color(0.17, 0.2, 0.1) },    // scrub at the mountains' foot (far)
+    { blobs: 3, sx: 0.8, sy: 0.3, flat: 0.6, stems: 1, col: new Color(0.29, 0.31, 0.16) },      // far field shrubs
   ];
   const lm = leafMat(leaf), tm = new MeshStandardMaterial({ color: 0x3b3128, roughness: 1 });
   const out = [], o = new Object3D(), cl = new Color();
@@ -584,7 +585,7 @@ export function trees(rnd, leaf) {
       const yaw = rnd() * 6.3, trunkH = t.h - t.r * (ki === 2 ? 1.6 : 0.9);
       o.position.set(t.x, t.y - 0.1, t.z); o.rotation.set(0, yaw, 0); o.scale.set(1 + t.r * 0.25, ki >= 4 ? 0.05 : Math.max(0.6, trunkH), 1 + t.r * 0.25); o.updateMatrix(); trunks.setMatrixAt(i, o.matrix);
       // field and foot trees: broad, flat, irregular crowns low on short trunks (b010: konar), not balls on sticks
-      const wide = ki === 0 || ki === 1 || ki === 5 ? 1.3 + rnd() * 0.3 : 1, flat = ki === 0 || ki === 1 || ki === 5 ? 0.7 : 1;
+      const wide = ki === 0 || ki === 1 || ki === 5 ? 1.3 + rnd() * 0.3 : 1, flat = ki === 0 || ki === 1 || ki === 5 ? 0.8 + rnd() * 0.35 : ki === 4 || ki === 6 ? 0.9 + rnd() * 0.9 : 1;
       o.position.set(t.x, ki === 4 || ki === 6 ? t.y + t.r * 0.12 : t.y + t.h - t.r * (ki === 2 ? 1.0 : 0.65 * flat), t.z); o.scale.set(t.r * wide, t.r * flat, t.r * wide * (0.75 + rnd() * 0.4)); o.updateMatrix(); crowns.setMatrixAt(i, o.matrix);
       cl.copy(K.col).multiplyScalar(0.8 + rnd() * 0.4); crowns.setColorAt(i, cl);
     });

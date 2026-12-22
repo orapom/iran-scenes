@@ -18,6 +18,7 @@ import { palace } from './bishapur/palace.js';
 import { gypsumFloor } from './bishapur/palace/floor-material.js';
 import { turf } from './bishapur/palace/turf.js';
 import { coatMat } from './bishapur/palace/coat-material.js';
+import { faceStoneMat } from './bishapur/palace/face-stone-material.js';
 
 // the sun (by night the moon) over the SE mountain, right of the columns: bearing ~102°, ~17.5° up (a spring morning)
 const SUN_NDC = [0.62, 0.70];
@@ -45,19 +46,19 @@ function build(ctx) {
 
   // stone: the columns' pale cream limestone (b023, b127), the rubble's greyer buff with gypsum mortar (b049, b057),
   // the temple's ashlar warm pale (b042, f272), the hall's white gypsum floor (b014)
-  const colStone = stoneMat(stone, '#ecdcbf', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true, bounce: true });
-  const colBase = stoneMat(stone, '#ddd3bf', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true, bounce: true });
+  const colStone = stoneMat(stone, '#f3e6d0', { scale: 1.1, roughness: 0.9, amp: 0.65, vertexColors: true, bounce: true });
+  const colBase = stoneMat(stone, '#e9e0d0', { scale: 1.3, roughness: 0.93, amp: 0.55, vertexColors: true, bounce: true });
   // (the temple's blocks carry their own tones in vertex colours)
   const ashlar = stoneMat(stone, '#f2f0eb', { scale: 0.9, roughness: 0.9, amp: 0.6, vertexColors: true, bounce: true });
   // the palace: its face stones, its gypsum (floors, coats, the complete state's walls), the painted stucco
-  const palStone = stoneMat(stone, '#fbf1ea', { scale: 1.5, roughness: 0.93, amp: 0.7, vertexColors: true, bounce: true });
+  const palStone = faceStoneMat(stone);
   const floorM = gypsumFloor(stone, ctx.era !== 'complete');
   const plaster = stoneMat(stone, '#f7f3ec', { scale: 0.7, roughness: 0.95, amp: 0.4, bump: 0.3, vertexColors: true, bounce: true });
   const coat = era === 'complete' ? null : coatMat(stone);
   const paint = stoneMat(stone, '#f6f2ea', { scale: 1.3, roughness: 0.92, amp: 0.3, bump: 0.1, vertexColors: true, bounce: true });
   const COL = columns(colStone, colBase); scene.add(COL); mark('columns');
   // the city's rubble stones: pale limestone, each stone's tone from its instance colour
-  const rubbleStone = stoneMat(stone, '#ebe5d8', { scale: 1.5, roughness: 0.93, amp: 0.55 });
+  const rubbleStone = stoneMat(stone, '#efe3ce', { scale: 1.5, roughness: 0.93, amp: 0.55, bounce: true });
   const CITY = city(rubbleStone, ctx.rng(2663)); scene.add(CITY); mark('city');
   const T = temple(ashlar, era); scene.add(T); const TIN = T.getObjectByName('temple-inner'), TPOS = T.position.clone();
   // the temple's corridor and stair only from close by (checked as each frame is drawn: explore mode moves the camera
@@ -97,12 +98,16 @@ function build(ctx) {
   const K = {
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
     haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
-    bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.035, 0.045, 0.07), palDay: new Color(0.56, 0.52, 0.475), palNight: new Color(0.11, 0.135, 0.19),
+    bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.1, 0.125, 0.18), palDay: new Color(0.56, 0.52, 0.475), palNight: new Color(0.11, 0.135, 0.19),
   };
-  const phoneLook = new Vector3();
+  // a phone: the tall frame turns 11° right onto the columns and the prow of the SE mountain. The view itself is turned, not
+  // the camera afterwards, so that the engine and the shared sky place the sun by it, on the side the shadows fall away from
+  let tall = false; const wide = CAM.look.clone(), H92 = MathUtils.degToRad(92);
+  const turn = (t) => { tall = t; if (t) CAM.look.set(CAM.pos.x + Math.sin(H92) * 100, CAM.pos.y + 3.5, CAM.pos.z - Math.cos(H92) * 100); else CAM.look.copy(wide); };
+  turn(innerWidth < innerHeight);
   return {
     camera: CAM,
-    sky: { ndc: SUN_NDC },
+    sky: { ndc: { get 0() { return tall ? 0.72 : SUN_NDC[0]; }, get 1() { return tall ? 0.6 : SUN_NDC[1]; } } },   // (bearing 102° in both)
     // explore mode (src/explore.js): the site from the columns to the palace and the museum by the river, the grid
     // laid on the palace grid (so its cells line up with the temple's doors and corridor); the ground the land, the temple's fine patch and its floors, corridor and
     // stair; the ruins, the columns and the temple's walls solids (the corridor's vault is over the head, so it stays
@@ -120,19 +125,14 @@ function build(ctx) {
       WIND.value = t;
       const dp = camera.position.distanceTo(MIDS[1]); P.userData.near(camera); TURF.userData.near(camera); P.userData.update(t, dt, camera);
       aimSun(dp < 150 ? 1 : 0);
-      // a phone: the tall frame turns 11° right onto the columns and the prow of the SE mountain
-      if (camera.aspect < 1) {
-        const h = MathUtils.degToRad(92);
-        phoneLook.set(camera.position.x + Math.sin(h) * 100, camera.position.y + 3.5, camera.position.z - Math.cos(h) * 100);
-        camera.lookAt(phoneLook);
-      }
+      if ((camera.aspect < 1) !== tall) { turn(camera.aspect < 1); dispatchEvent(new Event('resize')); }   // the phone was turned over
     },
     applyColors(col, night) {
       K.haze.copy(col.sky3).lerp(K.hazeDay, 0.4 * (1 - night)).lerp(K.hazeNight, night);
       scene.fog.color.copy(K.haze); scene.fog.density = MathUtils.lerp(0.00017, 0.00014, night);
       K.sunCol.copy(K.sunDay).lerp(K.moon, night);
       const { hemi, back, key } = lights;
-      sun.color.copy(K.sunCol); sun.intensity = MathUtils.lerp(3.4, 0.7, night);
+      sun.color.copy(K.sunCol); sun.intensity = MathUtils.lerp(3.4, 1.5, night);
       hemi.color.copy(K.skyDay).lerp(K.skyNight, night); hemi.groundColor.copy(K.gDay).lerp(K.gNight, night);
       hemi.intensity = MathUtils.lerp(1.25, 0.8, night);
       back.intensity = 0; key.intensity = 0;
@@ -140,8 +140,9 @@ function build(ctx) {
       // the columns' shade side is lit by the bright ground round them (b010, b041: warm buff even out of the sun)
       // (the palace's paler ground throws back a greyer light; by night its stones keep their shapes)
       // (the hall's floor lies open to the whole sky, the brightest thing there: b014, f110; the ruin's stones keep their shadows)
-      for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(m === floorM ? (era === 'today' ? 2.3 : 1.6) : era === 'today' ? 0.72 : 1).lerp(K.palNight, night);
+      for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(m === floorM ? (era === 'today' ? 2.3 : 1.6) : era === 'today' ? 0.72 : 1).lerp(K.palNight, night).multiplyScalar(era === 'complete' ? 1 - 0.55 * night : 1);   // (the whole white palace must not glow under the moon)
       for (const m of [colStone, colBase, ashlar]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
+      rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.02 * night);
     },
   };
 }

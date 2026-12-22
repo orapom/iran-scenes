@@ -152,8 +152,8 @@ export const SEWING = () => [
 const n2 = (x, z, k) => fbm(x * 0.33 + k * 7.1, z * 0.33 - k * 3.3, 3) - 0.5, ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const lerpAt = (pts, u) => { if (u <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (u <= pts[i][0]) { const [a, p] = pts[i - 1], [b, q] = pts[i]; return p + (q - p) * (u - a) / (b - a); } return pts[pts.length - 1][1]; };
 const rag = (x, z, k, amp) => n2(x, z, k) * amp * 2 + (fbm(x * 1.9 + k, z * 1.9, 2) - 0.5) * 0.8;
-// the NE arm's end wall (f110, f029: 7 m over the door, stepping down to the E corner; the rubble N of it 6 m)
-const NEND = [[-4.6, 5.3], [-3.2, 6.1], [-1.4, 6.5], [-0.4, 7.1], [0.9, 6.9], [1.7, 6.2], [3, 5.2], [4.6, 4.0]];
+// the NE arm's end wall (f110, f029: 7 m over the door, a lump of old masonry ~0.8 m high left on top (f003, b017), stepping down to the E corner; the rubble N of it 6 m)
+const NEND = [[-4.6, 5.3], [-3.2, 6.1], [-1.4, 6.4], [-0.7, 6.6], [-0.35, 7.15], [1.5, 7.2], [1.95, 6.3], [2.3, 5.9], [3, 5.2], [4.6, 4.0]];
 // the SE arm's end wall: peaked over the two whole niches NE of the door, one whole and one broken SW of it (f230, f219)
 const SEND = [[-4.8, 3.6], [-3.9, 3.2], [-3.1, 3.7], [-2.2, 4.4], [-1.1, 4.2], [0.9, 4.3], [2.1, 4.9], [3.4, 5.2], [4.8, 4.5]];
 function hallToday(x, z) {

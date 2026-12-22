@@ -23,10 +23,10 @@ function bush(seed, n) {
 }
 export function build() {
   const G = new Group(), r = mulberry(8812), at = [], o = new Object3D(), c = new Color(), cx = (PALACE.x + ANAHITA.x) / 2, cz = (PALACE.z + ANAHITA.z) / 2; G.name = 'palace-scrub';
-  for (let i = 0; i < 5000 && at.length < 330; i++) {
-    const a = r() * 6.283, d = 48 + Math.pow(r(), 0.6) * 230, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
-    if (x < 370 || Math.abs((x - PALACE.x) * 0.82 - (z - PALACE.z) * 0.57) < 76 && Math.abs((x - PALACE.x) * 0.57 + (z - PALACE.z) * 0.82) < 52) continue;
-    if (fbm(x * 0.03, z * 0.03, 3) < 0.42 + r() * 0.16) continue; at.push([x, z]);
+  for (let i = 0; i < 9000 && at.length < 520; i++) {
+    const a = r() * 6.283, d = 42 + Math.pow(r(), 0.75) * 235, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    if (x < 370 || Math.abs((x - PALACE.x) * 0.82 - (z - PALACE.z) * 0.57) < 74 && Math.abs((x - PALACE.x) * 0.57 + (z - PALACE.z) * 0.82) < 36) continue;
+    if (fbm(x * 0.03, z * 0.03, 3) < 0.4 + r() * 0.16) continue; at.push([x, z]);
   }
   const mat = new MeshStandardMaterial({ roughness: 0.9, side: 2, vertexColors: true });
   for (let k = 0; k < 2; k++) {

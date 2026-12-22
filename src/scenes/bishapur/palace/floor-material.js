@@ -24,8 +24,8 @@ export function gypsumFloor(detail, worn = true) {
         diffuseColor.rgb *= 1.0 - 0.3 * max(c1, c2) * (1.0 - smoothstep(6.0, 26.0, gd));
         float fl = texture2D(map, vTP.xz * 1.7).r; diffuseColor.rgb *= mix(1.0, 0.86 + 0.3 * smoothstep(0.55, 0.95, fl), 1.0 - smoothstep(10.0, 40.0, gd));
         // white scuffs where the surface is rubbed bare, and dark worn hollows (b052, f003)
-        float s1 = textureLod(map, vTP.xz * 0.083 + 0.21, 2.0).g * 0.6 + textureLod(map, vTP.zx * 0.37, 1.0).g * 0.4, s2 = textureLod(map, vTP.xz * 0.051 + 0.63, 3.0).g;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.845, 0.82), 0.5 * smoothstep(0.71, 0.79, s1)); diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(0.69, 0.62, s2);
+        float s1 = texture2D(map, vTP.xz * 0.083 + 0.21).g * 0.55 + texture2D(map, vTP.zx * 0.37).g * 0.45, s2 = texture2D(map, vTP.xz * 0.051 + 0.63).g * 0.6 + texture2D(map, vTP.zx * 0.47).g * 0.4;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.845, 0.82), 0.45 * smoothstep(0.74, 0.785, s1)); diffuseColor.rgb *= 1.0 - 0.2 * smoothstep(0.675, 0.635, s2);
         // no green by moonlight
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))), uNight * 0.85); }`);
   };

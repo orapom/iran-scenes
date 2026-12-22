@@ -39,7 +39,7 @@ export function build(ctx = {}) {
     if (complete) { const k = (0.9 + (f - 0.5) * 0.14) * dark * (kind === 'plaster' ? 0.55 + 0.7 * (roomAt(x, z, 1, 0) + roomAt(x, z, -1, 0) + roomAt(x, z, 0, 1) + roomAt(x, z, 0, -1)) / 4 : 1); return kind === 'plaster' ? [k * 1.12, k * 0.98, k * 0.79] : kind === 'earth' ? [k * 1.02, k * 0.89, k * 0.72] : [k * 0.92, k * 0.87, k * 0.78]; }
     if (kind === 'plaster') {
       let c = [0.93, 0.895, 0.87].map((v) => v * (0.84 + g * 0.32)); const edge = Math.max(0, Math.hypot(x, z) - 9) * 0.012, bare = sm(0.5, 0.66, f + edge), gr = sm(0.58, 0.7, fbm(x * 0.4 + 40, z * 0.4, 3) + edge * 1.4);
-      c = mix(c, [0.58, 0.52, 0.45], bare * 0.55); return mix(c, [0.27, 0.33, 0.11], gr * 0.8);
+      c = mix(c, [0.58, 0.52, 0.45], bare * 0.3); return mix(c, [0.27, 0.33, 0.11], gr * 0.25);
     }
     let c = [0.68, 0.62, 0.54].map((v) => v * (0.8 + g * 0.4)); if (kind === 'grass') return mix(c, [0.25, 0.33, 0.08], sm(0.34, 0.5, f) * 0.92); if (kind === 'court') c = mix(c, [0.28, 0.33, 0.13], sm(0.47, 0.62, f) * 0.65); return c;
   };
