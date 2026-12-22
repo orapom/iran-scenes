@@ -7,7 +7,7 @@ import { swayMaterial } from './grass.js';
 
 const DEG = Math.PI / 180;
 
-function poppyGeometry() {
+export function poppyGeometry() {
   const pos = [], nor = [], aT = [], aR = [], idx = [];
   const H = 0.5; // stem height (m); petals sit at the top
   const add = (x, y, z, nx, ny, nz, t, part) => { pos.push(x, y, z); const l = Math.hypot(nx, ny, nz) || 1; nor.push(nx / l, ny / l, nz / l); aT.push(t); aR.push(part); return pos.length / 3 - 1; };
@@ -47,7 +47,7 @@ function poppyGeometry() {
 }
 
 // a little clump of buttercups: a few thin stalks, each with one small glossy yellow flower turned to the sky
-function buttercupGeometry() {
+export function buttercupGeometry() {
   const r = rng(77), pos = [], nor = [], aT = [], aR = [], idx = [];
   const add = (x, y, z, t, part) => { pos.push(x, y, z); nor.push(0, 1, 0); aT.push(t); aR.push(part); return pos.length / 3 - 1; };
   for (let f = 0; f < 4; f++) {
@@ -92,7 +92,7 @@ function buttercups(L, m, count = 20000, r0 = 1.8, r1 = 80) {
   return mesh;
 }
 
-export function flowerField(L, { count = 3200, r0 = 2.2, r1 = 90, a0 = -56 * DEG, a1 = 56 * DEG } = {}) {
+export function flowerMaterial() {
   const m = swayMaterial(`
     vec3 stem = vec3(0.09, 0.17, 0.035) * mix(0.5, 1.0, vT);
     vec3 c = vR < 0.5 ? stem : (vR < 1.5 ? vColor.rgb : vec3(0.015, 0.012, 0.02));
@@ -107,6 +107,11 @@ export function flowerField(L, { count = 3200, r0 = 2.2, r1 = 90, a0 = -56 * DEG
     sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       if (vR > 0.5 && vR < 1.5) totalEmissiveRadiance += diffuseColor.rgb * mix(0.32, 0.0, uNight);`);
   };
+  return m;
+}
+
+export function flowerField(L, { count = 3200, r0 = 2.2, r1 = 90, a0 = -56 * DEG, a1 = 56 * DEG } = {}) {
+  const m = flowerMaterial();
   const geo = poppyGeometry();
   const mesh = new InstancedMesh(geo, m, count), o = new Object3D(), c = new Color(), r = rng(123);
   const reds = ['#d8261b', '#c81f16', '#e0331f', '#b8170f'].map((h) => new Color(h));

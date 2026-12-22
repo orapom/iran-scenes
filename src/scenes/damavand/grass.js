@@ -7,7 +7,7 @@ import { U, WIND, addUniforms, hazeFrag } from './shade.js';
 
 const DEG = Math.PI / 180;
 
-function tuftGeometry(seed, blades = 8, segs = 3) {
+export function tuftGeometry(seed, blades = 8, segs = 3) {
   const r = rng(seed), pos = [], nor = [], aT = [], aR = [], idx = [];
   for (let b = 0; b < blades; b++) {
     const ox = (r() - 0.5) * 0.12, oz = (r() - 0.5) * 0.12, yaw = r() * Math.PI * 2;
@@ -65,8 +65,7 @@ export function swayMaterial(extraFrag) {
   return m;
 }
 
-export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG, a1 = 58 * DEG } = {}) {
-  const geo = tuftGeometry(7);
+export function grassMaterial() {
   const m = swayMaterial(`
     diffuseColor.rgb *= vColor.rgb;
     float g = mix(0.3, 1.08, smoothstep(0.0, 0.9, vT));                  // dark at the root, bright at the tips
@@ -82,6 +81,11 @@ export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG
     sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.75, 0.2) * smoothstep(0.3, 1.0, vT) * mix(0.1, 0.0, uNight);`);
   };
+  return m;
+}
+
+export function grassField(L, { count = 36000, r0 = 1.6, r1 = 95, a0 = -58 * DEG, a1 = 58 * DEG } = {}) {
+  const geo = tuftGeometry(7), m = grassMaterial();
   const mesh = new InstancedMesh(geo, m, count), o = new Object3D(), c = new Color(), r = rng(91);
   // Lar meadow turf is not one green: fresh green in the damp hollows, yellow-green on the swells, dry straw-coloured
   // patches where the soil is thin, all in broad soft-edged drifts (two noise fields), plus tuft-to-tuft variety

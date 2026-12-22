@@ -11,6 +11,7 @@ import { makeHeights } from './damavand/heights.js';
 import { makeShadows } from './damavand/shadow.js';
 import { landMesh } from './damavand/land.js';
 import { landMaterial, yellowAt } from './damavand/material.js';
+import { makeTurf } from './damavand/turf.js';
 import { simplex2, fbm2 } from './damavand/noise.js';
 import { grassField } from './damavand/grass.js';
 import { flowerField } from './damavand/flowers.js';
@@ -65,6 +66,7 @@ function build(ctx) {
   grass.renderOrder = -1; for (const f of flowers.children) f.renderOrder = -1; // drawn first, so the ground under them is skipped by the depth test
   const herd = sheep(L), stones = rocks(L, tex);
   scene.add(grass, flowers, stones, cushions(L, new Group()), herd.mesh);
+  const turf = makeTurf(H, tex, small); scene.add(turf.group);
   if (/[?&]debug=1/.test(location.search)) { window.__dmv = { ctx, scene, grass, flowers, L, H, land, tiles: 0 }; console.log('damavand land', Math.round(H.ms()), 'ms'); }
   // the land's squares are chosen for the camera that draws them (explore mode moves it after update)
   if (window.__dmv) Object.assign(window.__dmv, { U, shadows, mat });
@@ -72,6 +74,7 @@ function build(ctx) {
     if (!cam.isPerspectiveCamera) return;
     if (H.follow(cam.position.x, cam.position.z)) land.moved();
     shadows.turn(U.uSunDir.value);   // (here, not in applyColors: the first frame's drawing is held back)
+    turf.follow(cam.position, cam.position.y - H.height(cam.position.x, cam.position.z));
     const n = land.select(cam); if (window.__dmv) window.__dmv.tiles = n;
   };
 

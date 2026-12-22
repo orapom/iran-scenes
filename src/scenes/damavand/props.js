@@ -28,9 +28,9 @@ function lumpy(detail, seed, amt, squash = 1) {
 
 // a volcanic block: a convex lump sliced flat by many fracture planes (broken faces meeting at sharp edges, as andesite
 // and basalt split), a little chipped, with the base buried. Normals are creased, so faces stay flat and edges crisp.
-function boulderGeometry(seed) {
+export function boulderGeometry(seed, detail = 4) {
   const r = rng(seed), n = simplex2(seed + 1);
-  const g = mergeVertices(new IcosahedronGeometry(1, 4).deleteAttribute('normal').deleteAttribute('uv'));
+  const g = mergeVertices(new IcosahedronGeometry(1, detail).deleteAttribute('normal').deleteAttribute('uv'));
   const p = g.attributes.position;
   const sx = 0.8 + r() * 0.6, sy = 0.75 + r() * 0.4, sz = 0.7 + r() * 0.45;
   const planes = [];
@@ -59,7 +59,7 @@ function boulderGeometry(seed) {
   return toCreasedNormals(g.toNonIndexed(), 44 * DEG); // weathered: only the sharpest breaks keep an edge
 }
 
-export function rocks(L, tex) {
+export function rockMaterial(tex) {
   const m = hazed(new MeshStandardMaterial({ roughness: 0.9, metalness: 0 }));
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (sh) => {
@@ -105,6 +105,11 @@ export function rocks(L, tex) {
           normal = normalize(abs(det) * normal - sign(det) * (dB.x * R1 + dB.y * R2) * 0.03);
         }`);
   };
+  return m;
+}
+
+export function rocks(L, tex) {
+  const m = rockMaterial(tex);
   const group = new Group(), r = rng(808), o = new Object3D(), c = new Color();
   const geos = [boulderGeometry(11), boulderGeometry(23), boulderGeometry(37), boulderGeometry(41), boulderGeometry(59)];
   const nCl = simplex2(64), N = 150, meshes = geos.map((g) => { const im = new InstancedMesh(g, m, N); im.count = 0; group.add(im); return im; });

@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: plants and stones underfoot
+- **Changed:** grass, flowers, cushion plants and loose stones now travel with the visitor over the whole mountain and
+  plain, growing by height, slope, water, roads and snow; gravel and earth in the ground's paint close by.
+- **Reviewed by:** Codex: unavailable; checked by the builder against `refs/refs3/fl_fl1_13.jpg`.
+- **Left:** as below, less the plants.
+
 ## 2026-12-22: the real mountain, at true scale
 - **Changed:** the miniature, invented land is replaced by the real one from elevation data: Damavand 12.3 km away with
   its own ridges and gullies, the real hills between, the Delichai and its bluffs, the Lar reservoir, the Alborz to the

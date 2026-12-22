@@ -38,6 +38,7 @@ above the sea − 2,500 m. The land is real elevation data; what the data is too
 | what it is made of | `damavand/material.js` | per pixel by height, slope, hollows and place: meadow, pasture, rock bands, the Delichai bluffs, western limestone, volcanic scree, snow in the gullies, sulphur, roads, water |
 | shadows | `damavand/shadow.js` | marched over the heights toward the sun or moon, again when it has turned 1.5° |
 | grass, flowers | `damavand/grass.js`, `flowers.js` | instanced tufts, poppies and others in drifts, buttercups |
+| what grows and lies underfoot elsewhere | `damavand/turf.js` | a tile of plants and stones that repeats round the eye, placed on the graphics card by the ground's height, slope, water, roads and snow |
 | cushion plants | `damavand/cushions.js` | gavan and thyme: domes of separate leaf sprays |
 | boulders, sheep | `damavand/props.js` | fractured blocks; 34 grazing sheep |
 | textures, noise, haze, wind | `damavand/textures.js`, `noise.js`, `shade.js` | made at start-up (no photos) |
@@ -50,7 +51,6 @@ toward blue-grey, the meadow most, the snow least. No artificial lights in this 
 `today` only (a natural place).
 
 ## Known gaps
-- Grass, flowers and stones stand only round the opening viewpoint; elsewhere the ground is painted.
 - Huts, camps, the dam and the crater's fumaroles are not built yet.
 - The elevation data smooths cliffs and narrow gorges; the crags of the western ranges are rounder than in the photos.
 - The snow is a rule (height, hollows, aspect) for June, not a copy of one year's snow.

@@ -6,6 +6,11 @@ image URL column. Elevation data, plans and published reconstructions are listed
 
 | File | Page URL | Image URL | Author / licence | What it shows | Date found |
 |---|---|---|---|---|---|
+| hut-new-1.jpg | https://www.damawand.de/Faq/bargah-sevom-hut-damavand.html | https://www.damawand.de/Photo/Camp3-Bargah-Sevom-New-Hut-Resort1.jpg | unknown, all rights reserved | the new hut of the third camp | 2026-12-22 |
+| hut-new-2.jpg | https://www.damawand.de/Faq/bargah-sevom-hut-damavand.html | https://www.damawand.de/Photo/Damavand_26.JPG | unknown, all rights reserved | tents round the new hut | 2026-12-22 |
+| hut-new-3.jpg | https://damavandmt.blogspot.com/2010/01/new-hut.html | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhcRqJ8_L8ipkreS1M5SSRv_-EqpHsP4fdxgO4jBxwAAhLvY723G0xRyCfTkB4b_wP6EjSJqrSJX74GWcdRfY_gaKmzeeoN9j9j8Ko9CxLb3hVoCEk9l5td8mF8IeAQy-CP0nAu/s400/Accommodation_5.jpg | unknown, all rights reserved | hut, 2009 | 2026-12-22 |
+| hut-new-4.jpg | https://damavandmt.blogspot.com/2010/01/new-hut.html | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEibVot8fzJstk1eQMswALBi2mtHNxlT1yb6MzFGqngWGO7zjlG0FTxAH9YyiX_z8QuN5jSKHV18ilOX-qiN66vRiFaus5E2WjhKQkm_wIiMO5jKSx6cvNIXJhby9uMfOlyHgxHu/s400/Accommodation_8.JPG | unknown, all rights reserved | hut, 2009 | 2026-12-22 |
+| hut-new-5.jpg | https://damavandmt.blogspot.com/2010/01/new-hut.html | https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjcV_QhGKhLZ-Yb4Bq_YDUS2ksQoT-cgVWKzuPciAUHUqvWSdlfARjSqCAkpbdwAtJfQ42Q7f0QRB7yAFPvvm4DcJv3InbH3fBko-lSaeFhO3m3qxi26vy2IgMV3ooHleP3ZgdsYg/s400/damavand-camp3-new-hut.JPG | unknown, all rights reserved | the new hut, 2009 | 2026-12-22 |
 | r1.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
 | r2.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |
 | r3.jpg | unknown | unknown | unknown | unknown | 2026-12-15 |

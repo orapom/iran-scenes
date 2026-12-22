@@ -68,6 +68,9 @@ export function landMaterial(H, shadows, tex, N) {
         float bluff = (1.0 - smoothstep(2585.0, 2650.0, alt + (d3.r - 0.5) * 90.0)) * smoothstep(0.17, 0.34, slope + (d5.r - 0.5) * 0.22) * (1.0 - limestone) * step(-6000.0, P.y);
         float swathe = smoothstep(0.4, 0.62, d5.a * 0.6 + d3.a * 0.45 + nr.w * 0.12 + (slope - 0.4) * 0.5);
         col = mix(col, mix(lin(142.0, 118.0, 100.0), lin(182.0, 156.0, 134.0), bed2 * 0.6 + d2.r * 0.4) * (0.72 + 0.5 * d2.r), bluff * swathe * (0.55 + 0.45 * smoothstep(0.35, 0.6, d2.a)));
+        // underfoot: crumbs of earth, gravel and small stones
+        if (dist < 40.0) { float cl = 1.0 - smoothstep(10.0, 40.0, dist), open_ = max(1.0 - cover, bare * 0.7); vec4 e0 = texture2D(uDetail, P / 1.3), e1 = texture2D(uDetail, P.yx / 0.47 + 0.3);
+          float peb = smoothstep(0.25, 0.6, e0.b) + 0.7 * smoothstep(0.3, 0.6, e1.b); col *= mix(1.0, 0.62 + 0.5 * e0.r + 0.3 * e1.r, cl); col = mix(col, col * 1.0 + rock * 0.55, min(1.0, peb) * cl * (0.25 + 0.75 * open_)); }
         // hollows gather earth and shade, ribs are pale
         col *= 1.0 - 0.28 * clamp(wide.z, -0.7, 1.0) * (1.0 - nearK); col *= 1.0 - 0.18 * clamp(nr.z, -1.0, 1.0);
         // ---- the crater and the fumaroles under it: yellow and white with sulphur

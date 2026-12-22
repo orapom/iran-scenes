@@ -10,7 +10,7 @@ export const meta = {
 };
 const DEG = Math.PI / 180;
 
-function geometry(seed, bloom) {
+export function cushionGeometry(seed, bloom) {
   const r = rng(seed), pos = [], nor = [], col = [];
   const tri = (a, b, c, n, k) => { for (const v of [a, b, c]) { pos.push(...v); nor.push(...n); col.push(...k); } };
   const lump = (t) => 1 + 0.16 * Math.sin(t * 3 + seed) + 0.09 * Math.sin(t * 7 + seed * 2), H = 0.62;
@@ -29,13 +29,13 @@ function geometry(seed, bloom) {
   }
   const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new Float32BufferAttribute(nor, 3)); g.setAttribute('color', new Float32BufferAttribute(col, 3)); return g;
 }
-const material = () => hazed(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
+export const cushionMaterial = () => hazed(new MeshLambertMaterial({ vertexColors: true, side: DoubleSide }));
 const LEAF = ['#9aa57a', '#a9ad86', '#8a9668', '#b5ae82'];
 
 // a few in the open turf, most crowding on the stony swells where the flowers thin out
 export function cushions(L, group) {
-  const m = material(), N = 230, r = rng(909), o = new Object3D(), c = new Color(), info = {};
-  const kinds = [[3, 0], [8, 0.22], [5, 0.5]].map(([s, b]) => { const im = new InstancedMesh(geometry(s, b), m, N); im.count = 0; im.frustumCulled = false; group.add(im); return im; });
+  const m = cushionMaterial(), N = 230, r = rng(909), o = new Object3D(), c = new Color(), info = {};
+  const kinds = [[3, 0], [8, 0.22], [5, 0.5]].map(([s, b]) => { const im = new InstancedMesh(cushionGeometry(s, b), m, N); im.count = 0; im.frustumCulled = false; group.add(im); return im; });
   for (let t = 0; t < 5200; t++) {
     const rr = 5 + Math.pow(r(), 1.2) * 190, az = (-58 + r() * 116) * DEG, x = Math.sin(az) * rr, z = -Math.cos(az) * rr;
     const stony = 1 - L.flowers(x, z); if (r() > 0.04 + 0.5 * stony ** 4) continue;
@@ -46,4 +46,4 @@ export function cushions(L, group) {
   }
   return group;
 }
-export function build() { const im = new InstancedMesh(geometry(8, 0.22), material(), 1), o = new Object3D(); o.scale.setScalar(0.4); o.updateMatrix(); im.setMatrixAt(0, o.matrix); im.setColorAt(0, new Color(LEAF[0])); return im; }
+export function build() { const im = new InstancedMesh(cushionGeometry(8, 0.22), cushionMaterial(), 1), o = new Object3D(); o.scale.setScalar(0.4); o.updateMatrix(); im.setMatrixAt(0, o.matrix); im.setColorAt(0, new Color(LEAF[0])); return im; }
