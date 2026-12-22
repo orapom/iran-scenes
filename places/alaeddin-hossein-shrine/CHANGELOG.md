@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, the speed step corrected
+- **Changed:** the inside is built a moment after the opening view again, as before the speed step. Built only on entry it stopped the page on
+  the first step inside: longest frame 3.8 and 10.1 s, against 0.2 s before (two runs each, load 35-48). The phone's view and the two unlit lights stay.
+- **Reviewed by:** the orchestrator, by measurement. **Left:** as in the entry below.
+
 ## 2026-12-22: pass 3, first step: speed
 - **Changed:** the inside is built only when one goes to explore or looks in, not at every page load; the engine's two lights that are
   dark in this scene are out of the shaders (7.7 to 7.4 ms in the one calm comparison); the phone's view stands 6 m further back, so both

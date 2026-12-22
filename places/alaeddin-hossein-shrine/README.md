@@ -68,8 +68,8 @@ empty frame alone takes about 2.3); tomb chamber 9.3, south hall 8.1; phone 6.5.
 tomb, 4.9 south hall. After it the load was 90-170, so its whole frame times say nothing; the chip's least times were 4.5 by day,
 5.9 in the tomb, 4.7 in the south hall: no gain shown. The one calm comparison (load about 11) gave 7.7 ms with the engine's two dark lights
 and 7.4 without. The aim of 6 ms is not met: measure again when it is calm.
-Building the opening view takes about 0.85 s, the page 1.5-2.8 s when calm (aim 1.5). The inside is built when one first goes to
-explore, not at page load; that first step then waits for it (2.2 s under a load of 170, not yet measured calm).
+Building the opening view takes about 0.85 s, the page 1.5-2.8 s when calm (aim 1.5). The inside is built a moment
+after the opening view (built only on entry, it stopped the first step inside for 4-10 s).
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

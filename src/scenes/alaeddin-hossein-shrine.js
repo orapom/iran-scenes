@@ -17,7 +17,8 @@ function build(ctx) {
   const PQ = partsQuery(q), sel = PQ.ids ? resolveParts(PARTS, PQ.ids, PQ.solo) : null, ALONE = !!(sel && sel.main.length);
   if (DEBUG) { const bad = checkParts(PARTS); if (bad.length) console.warn('alaeddin-hossein-shrine parts:', bad); }
   const C = shared(ctx), root = new Group(); root.name = 'alaeddin-hossein-shrine'; scene.add(root);
-  // the inside is built only when one goes to explore or looks in: nothing of it shows from the square, so the opening view does not pay for it
+  // the inside is built a moment after the first frames (or at once when one looks or walks in), so the opening view is quick
+  // and the first step inside does not stall (built only on entry, it stopped the page for 4-10 s)
   const first = PARTS.map((p) => p.meta.id).filter((id) => !LATER.includes(id)), B = buildParts(PARTS, { ctx }, ALONE ? sel.want : first), P = B.out; for (const o of Object.values(P)) root.add(o);
   let hooks = partHooks(root), done = false; const night = (col, n, sky) => { C.S.setNight(n, sky); hooks.applyColors(col, n, sky); C.S.dress(root, n); C.setLamps(C.U.uLamp.value); if (done || ALONE) inside(ctx).light(C.U.uLamp.value); };
   if (ALONE) {
@@ -39,7 +40,7 @@ function build(ctx) {
   // the inside is drawn only for an eye near enough to see it; the real eye is read from a speck drawn every frame (explore mode moves the camera after update)
   const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
-  const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } P.pilgrims.userData.eye = eye; hooks = partHooks(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
+  let frames = 0; const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } P.pilgrims.userData.eye = eye; hooks = partHooks(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
   let last_ = null, indoor = 0, room = 0; const reveal = () => { ensure(); for (const o of Object.values(P)) o.visible = true; };   // the walking grid reads only what is visible; show() hides again on the next frame
   const show = () => { const e = eye, y = e.y < 12.6, tomb = y && Math.abs(e.x) < 9.1 && e.z < 7.6 && e.z > -9, hall = y && Math.abs(e.x) < 25.4 && e.z < -8.4 && e.z > -33.5, alley = y && Math.abs(e.x) < 13.2 && e.z < 11.4 && e.z > -9, near = Math.abs(e.x) < 40 && e.z < 40 && e.z > -40 && e.y < 22;
     indoor = tomb || hall ? 1 : alley ? 0.6 : 0; const deep = tomb || hall || alley || (y && Math.abs(e.x) < 9 && e.z < 30 && e.z > 0); if (!done) return;
@@ -53,7 +54,7 @@ function build(ctx) {
     update(t, dt, cam) {
       if (cam0) { cam.position.set(cam0[0], cam0[1], cam0[2]); cam.lookAt(cam0[3], cam0[4], cam0[5]); if (cam0[6] && cam.fov !== cam0[6]) { cam.fov = cam0[6]; cam.updateProjectionMatrix(); } }
       else if (cam.aspect < 0.8) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 90 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
-      if (!done && cam0) ensure(); if (cam0) eye.copy(cam.position); show(); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5);
+      if (!done && (cam0 || ++frames > 8)) ensure(); if (cam0) eye.copy(cam.position); show(); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5);
       hooks.update(t, dt, cam);
     },
     applyColors(col, n, sky) {
