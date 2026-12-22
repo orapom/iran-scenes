@@ -156,6 +156,7 @@ day and at night, close-ups of every material, interiors, aerial views.
 |---|---|---|
 | Image search | the English **and** Persian names, plus "view", "panorama", "night", "aerial", "drone", "interior", "plan" | the most photos, all angles |
 | Photo sites | photo-sharing sites, stock-photo previews | high resolution, dates, close-ups |
+| Written descriptions | travellers' accounts (safarnameh), local histories, memoirs, endowment deeds: see [SOURCES.md](SOURCES.md) | lost states and eras, names, uses, colours, crowds; cite page and date in NOTES.md |
 | Travel and news | travel blogs, Iranian tourism sites, news photo reports | recent states, night lighting, crowds, events |
 | Maps | map user photos, Street View and 360° panoramas | the exact viewpoint, ground level, distances |
 | Video | drone and walk-through videos (describe frames, never save them into the repo) | layout, depth, movement, what lies behind |

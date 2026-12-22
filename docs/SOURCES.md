@@ -34,6 +34,19 @@ Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed unde
 | Iranian cultural-heritage organisation pages and conservation reports (Persian) | restoration history, measured drawings |
 | Internet Archive (archive.org) | old books and travellers' plates, out-of-print surveys |
 
+## Written descriptions (owner, 22 Dec 2026: use them for every place, beside photos and encyclopedias)
+| Source | Used for |
+|---|---|
+| Travellers' accounts (safarnameh), Persian, Arabic and European, 10th to early 20th century: e.g. Ibn Battuta, Naser Khosrow, Chardin, Morier, Flandin and Coste, Dieulafoy; Qajar travel diaries | what stood there and when, materials, colours, trade, crowds, gardens, water; plates and plans |
+| Local histories and geographies: e.g. Istakhri, Ibn al-Balkhi's Farsnameh, Farsnameh-ye Naseri, town histories, *Asar-e Ajam* | names of quarters, gates, bazaars and gardens; founders and dates; measures |
+| Memoirs, oral history, local newspapers and local-history sites (Persian) | how a place looked and was used in living memory: shops, trades, lost buildings |
+| Endowment deeds (vaqfnameh), registration files, excavation and caving reports | boundaries, rooms, dimensions |
+
+Where: archive.org, Persian and English Wikisource, Google Books, Ganjoor (prose too), Noormags and SID for papers, digital libraries of Iran.
+How: note in NOTES.md the author, title, date of the visit, edition and page or URL, in your own words (a short quotation at most), and mark each fact
+*seen by the writer*, *hearsay* or *our inference*. Convert old measures (gaz, zar', farsakh, foot) and say how. A text shows its own time: use it for the
+era it describes, never for "today"; where text and photo or plan disagree, the photo or plan of the same date wins. Never cite a passage you have not read.
+
 ## Geography and terrain
 | Source | Used for |
 |---|---|
