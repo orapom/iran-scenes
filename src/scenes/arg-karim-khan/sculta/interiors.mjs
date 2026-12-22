@@ -30,7 +30,7 @@ export function interiors(kit) {
     const arc=(width,rise)=>arch(width,-.1,0,rise).slice(1,-1);
     part(name,finish,profile([...arc(w,h),...arc(w+2*th,h+th).reverse()],-.028,.028));
   }
-  edging('border','garland',4.2,1.72,.145);
+  edging('border','bathScroll',4.2,1.72,.145);
   edging('ivory','chalk',4.2,1.72,.07);
   edging('doorTrim','chalk',2,.88,.11);
   part('painting','bouquet',profile(arch(3,0,1.8,1.2),-.01,.01));

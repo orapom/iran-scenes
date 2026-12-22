@@ -23,6 +23,7 @@ import { build as gateLeaves } from './arg-karim-khan/parts/gate-door.js';
 import { build as gatePlaque } from './arg-karim-khan/parts/gate-plaque.js';
 import { RANGES, basis } from './arg-karim-khan/parts/ranges.js';
 import { build as bathColumns, BATH_COLUMNS } from './arg-karim-khan/parts/bath-column.js';
+import { build as bathBands } from './arg-karim-khan/parts/bath-bands.js';
 import { build as bathRelief } from './arg-karim-khan/parts/bath-relief.js';
 import { build as awnings } from './arg-karim-khan/parts/rolled-awning.js';
 import { build as spandrelTiles } from './arg-karim-khan/parts/spandrel-tiles.js';
@@ -62,7 +63,7 @@ export default {
     // today's display, at the back of the first room south of the west talar
     const scene0=basis(RANGES.west,-WINGS.west.bays.find(b=>b.s===1&&b.j===1).u,FLOOR,-8.51);
     root.add(awnings(ctx,WINGS),spandrelTiles(ctx,WINGS),lamps(ctx,true),tableau(ctx,scene0));
-    root.add(bathColumns(ctx,BATH_COLUMNS,M),bathRelief(ctx,true,M));
+    root.add(bathColumns(ctx,BATH_COLUMNS,M),bathRelief(ctx,true,M),bathBands(ctx,true,M));
     const leaves=gateLeaves(ctx,true); root.add(leaves); solids.push(leaves);
     for(const part of [wideWindows,doorBays,carvedDado,talarWalls,roomVaults,roomWalls,roomDoors,passageCeilings]) { const o=part(ctx,WINGS,M); root.add(o); solids.push(o); }
     const towers=towerInside(ctx,true); root.add(towers); const shut=Object.values(towers.userData.solids); solids.push(...shut.map(s=>s[0]));
@@ -110,7 +111,7 @@ export default {
       sky:{ndc:[-.84,.74]},
       flock:{yMin:26,yMax:38,zMin:7,zMax:35},
       explore:{
-        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('stair'),root.getObjectByName('bathfloor'),root.getObjectByName('footbed'),...Object.keys(TOWERS).map(k=>storey(k,0))].filter(Boolean),solids:()=>solids,posts,
+        bounds:[[-77,-89],[76,-89],[76,106],[-77,106]],ground:[plaza,root.getObjectByName('floor'),root.getObjectByName('stair'),root.getObjectByName('bathfloor'),root.getObjectByName('warmfloor'),root.getObjectByName('footbed'),...Object.keys(TOWERS).map(k=>storey(k,0))].filter(Boolean),solids:()=>solids,posts,
         // the roofs and the walk behind the breastwork, joined to the ground floor by the stairs beside the three talars and those in the towers
         levelId:'g',levels:[{id:'roof',ground:[...['roof','brick','stair','wallstair','tower'].map(k=>root.getObjectByName(k)),...Object.keys(TOWERS).map(k=>storey(k,2))],solids:()=>[...solids,...shut.map(s=>s[3]),root.getObjectByName('Brick parapet')],posts:[]},
           // the two upper storeys of each tower that can be entered

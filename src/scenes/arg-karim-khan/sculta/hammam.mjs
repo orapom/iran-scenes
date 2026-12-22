@@ -3,7 +3,9 @@
 export function hammam({part,lathe,box,lintel},east) {
   const {b,p,sub}=east;
   const F=-.9;
-  b('bathfloor',22,6.3,F-.28,29.2,12.6,.28);
+  // the changing hall's marble, the warm room's flagstones, and marble again round the warm room's basins (r0044, r0005)
+  b('bathfloor',29.3,6.3,F-.28,14.6,12.6,.28); b('warmfloor',14.7,6.3,F-.28,14.6,12.6,.28);
+  for(const u of [9.95,18.65]) b('bathfloor',u,6.225,F-.02,3.4,3.7,.026);
   b('roof',21.35,6.3,8.65,30.1,12.6,.2);
   b('brick',21.35,6.3,7.82,30.1,12.6,.83);
   part('cupola','roof',lathe([[0,0],[1,0],[1,.18],[.9,.47],[.7,.67],[.47,.85],[.21,.94],[.14,.95],[.14,1.06],[0,1.06]],24),28);
@@ -21,8 +23,8 @@ export function hammam({part,lathe,box,lintel},east) {
   for(let i=0;i<5;i++) b('bathfloor',35.1,.21+i*.417,F,1.68,.42,.9-i*.18);
   b('lime',35.1,1.11,2.4,1.8,2.22,.22);
   function wall(f,w,h=4.54,depth=.18){
-    f.b('stone',0,0,F,w,depth+.025,1.03);
-    f.b('garland',0,0,F+1.03,w,depth+.03,.15);
+    f.b('bathStone',0,0,F,w,depth+.025,1.03);
+    f.b('bathBand',0,0,F+1.03,w,depth+.03,.15);
     f.b('lime',0,0,F+1.18,w,depth,h-1.18);
   }
   function path(points){
@@ -41,16 +43,16 @@ export function hammam({part,lathe,box,lintel},east) {
   // Sarbineh. A moulded octagonal curb, spout, four changing platforms
   // with shoe recesses, and four shorter diagonal wall segments.
   const C=sub(30.7,6.4),R=3.25,W=2*R*Math.tan(Math.PI/8);
-  part('curb','stone',lathe([[1.21,0],[1.21,.37],[1.25,.42],[1.4,.42],[1.44,.36],[1.44,0],[1.21,0]],8));
-  part('pool','pool',lathe([[0,0],[1.23,0],[1.23,.02],[0,.02]],8));
-  part('spout','stone',lathe([[0,0],[.1,0],[.075,.43],[.086,.45],[.086,.5],[.036,.5],[.036,.42],[0,.42]],16));
+  part('curb','bathStone',lathe([[1.21,0],[1.21,.37],[1.25,.42],[1.4,.42],[1.44,.36],[1.44,0],[1.21,0]],8));
+  part('pool','bathPool',lathe([[0,0],[1.23,0],[1.23,.02],[0,.02]],8));
+  part('spout','bathStone',lathe([[0,0],[.1,0],[.075,.43],[.086,.45],[.086,.5],[.036,.5],[.036,.42],[0,.42]],16));
   C.p('curb',0,0,F,22.5);
   C.p('pool',0,0,F+.13,22.5);
   // Thin octagonal pavement inlay around the pool.
-  part('inlay','stone',lathe([[1.47,0],[1.47,.014],[1.58,.014],[1.58,0],[1.47,0]],8));
+  part('inlay','bathStone',lathe([[1.47,0],[1.47,.014],[1.58,.014],[1.58,0],[1.47,0]],8));
   C.p('inlay',0,0,F,22.5);
   C.p('spout',0,0,F+.145);
-  lintel('benchFoot','stone',.8,.15);
+  lintel('benchFoot','bathStone',.8,.15);
   // Painted dome shells rise to a light well. The roof lanterns outside
   // have a separate profile from these internal vaults.
   const shell=lathe([[1,-.22],[.99,.04],[.93,.3],[.82,.53],[.68,.72],[.48,.88],[.31,.955],
@@ -76,26 +78,19 @@ export function hammam({part,lathe,box,lintel},east) {
     if(i%2===0){
       const d=(i===0||i===4)?1.32:1.91;
       wall(side.sub(0,R+d),W+.09,4.36);
-      if(i===0||i===4) side.p('panel',0,R+d-.109,F+1.17,0,.835,1,.85);
-      else {
-        side.p('border',0,R+d-.11,F+2.49,0,.54,1,.63);
-        side.p('panel',0,R+d-.122,F+2.08,0,.4,1,.48);
-      }
       for(const s of [-1,1]) wall(side.sub(s*W/2,R+d/2,90),d+.07,4.26);
       bow(side,0,R+.1,F+2.71,W-.07,.31,1.25);
       side.p('vault',0,R+d/2,F+2.79,0,W/4.2,d,.73);
-      side.b('stone',0,R+d/2,F+.41,W,d-.06,.135);
+      side.b('bathStone',0,R+d/2,F+.41,W,d-.06,.135);
       for(let k=-1;k<=1;k++) side.p('benchFoot',k*.78,R+.13,F+.24,0,.975,.22);
-      for(let k=-1.5;k<=1.5;k++) side.b('stone',k*.78,R+.19,F,.17,.46,.42);
+      for(let k=-1.5;k<=1.5;k++) side.b('bathStone',k*.78,R+.19,F,.17,.46,.42);
     } else if(i===3||i===5){
       for(const s of [-1,1]) wall(side.sub(s*(W+1.66)/4,R+.04),(W-1.66)/2+.03);
       side.b('lime',0,R+.06,F+2.26,1.67,.22,2.2);
-      side.p('panel',0,R-.08,F+2.28,0,.53,1,.49);
-      side.b('garland',0,R-.09,F+2.21,1.78,.08,.12);
+      side.b('bathBand',0,R-.09,F+2.21,1.78,.08,.12);
     } else {
       wall(side.sub(0,R+.065),W+.03);
     }
-    if(i%2) side.p('border',0,R-.05,F+2.71,0,W/4.2,1,.73);
   }
 
   // Garmkhaneh. Stone pillars carry a grid of nine vaulted bays, a
@@ -108,18 +103,17 @@ export function hammam({part,lathe,box,lintel},east) {
     const door=1.16;
     for(const s of [-1,1]){
       wall(f.sub(s*(w+door)/4,0),(w-door)/2+.015,4.68,.42);
-      f.b('garland',s*.62,-.22,F+1.1,.095,.04,1.14);
+      f.b('bathBand',s*.62,-.22,F+1.1,.095,.04,1.14);
     }
     f.p('doorHead',0,0,F+2.22,0,door/2,.43,.64);
     f.p('border',0,-.22,F+2.22,0,door/4.2,1,.33);
     f.b('lime',0,0,F+2.791,door,.42,1.89);
-    f.p('panel',0,-.225,F+2.83,0,.32,1,.28);
     for(let k=0;k<3;k++){
-      f.b('stone',0,-.25+k*.27,F,door,.28,.32*(k+1));
+      f.b('bathStone',0,-.25+k*.27,F,door,.28,.32*(k+1));
       f.b('brass',0,-.388+k*.27,F+.3+k*.32,door,.03,.021);
     }
-    f.b('stone',0,.54,F,w,.28,1.05);
-    f.b('pool',0,1.03,F+.92,w,.84,.04);
+    f.b('bathStone',0,.54,F,w,.28,1.05);
+    f.b('bathPool',0,1.03,F+.92,w,.84,.04);
     f.b('lime',0,1.49,F,w+.01,.18,3.59);
     f.b('sky',0,.83,F+3.05,w,1.36,.09);
   }
@@ -137,13 +131,6 @@ export function hammam({part,lathe,box,lintel},east) {
             f.b('lime',.29,0,F+2.22,1.69,.21,2.41);
           }else{
             wall(f,w+.015,4.81);
-            const sign=Math.sign(1-j)*(r?-1:1);
-            if(i===1){
-              f.p('panel',0,sign*.121,F+1.18,0,(w-.11)/3,1,(h+.98)/3);
-            }else{
-              f.p('border',0,sign*.121,F+1.57,0,(w-.65)/4.2,1,.96);
-              for(const s of [-1,1]) f.b('garland',s*(w-.59)/2,sign*.121,F+1.17,.095,.039,.45);
-            }
           }
         }
         f.b('lime',0,0,F+2.19+h,w,.39,1.19);
@@ -155,11 +142,11 @@ export function hammam({part,lathe,box,lintel},east) {
     }
   }
   for(const u of [10.12,18.48]){
-    b('pool',u,6.225,F+.07,1.77,2.5,.027);
-    b('stone',u,6.225,F+.04,2.07,2.75,.035);
+    b('bathPool',u,6.225,F+.07,1.77,2.5,.027);
+    b('bathStone',u,6.225,F+.04,2.07,2.75,.035);
     for(const s of [-1,1]){
-      b('stone',u+s*.94,6.225,F,.16,2.77,.19);
-      b('stone',u,6.225+s*1.31,F,1.74,.15,.19);
+      b('bathStone',u+s*.94,6.225,F,.16,2.77,.19);
+      b('bathStone',u,6.225+s*1.31,F,1.74,.15,.19);
     }
     p('spout',u,6.225,F,0,1,1,.52);
   }

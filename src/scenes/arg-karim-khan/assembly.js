@@ -40,9 +40,9 @@ export function assembly(root,M) {
           const u=x/sx,v=y/sy,t=Math.atan2(u/2.1,v/1.72);
           // These vertices are on either the inner or outer arc.
           const k=(1.45-Math.sqrt(Math.max(.002,1.45*1.45-1.8*v/1.72)))/.9;
-          uv.push(1.27*t,Math.abs(u)>2.1*(1-.95*k*k-.05*k)+.05?1:0);
+          uv.push(.92*t*sx,Math.abs(u)>2.1*(1-.95*k*k-.05*k)+.05?1:0);
         }
-        else if(surface==='garland') uv.push(x/2,y/sy);
+        else if(surface==='garland'||surface==='bathBand') uv.push(x/2,y/sy);
         else if(surface==='gilt') uv.push((Math.abs(normal.x)>.65?a.z+pz:a.x+px)/1.42,(Math.abs(normal.y)>.65?a.z+pz:a.y+py)/1.42);
         else if(Math.abs(normal.y)>.76) uv.push((a.x+px)/4,(a.z+pz)/4);
         else if(name==='retainingWall') uv.push(1.95*Math.atan2(a.z+pz-FOOTING_CENTER[1],FOOTING_CENTER[0]-a.x-px),(a.y+py)/4);
@@ -75,7 +75,7 @@ export function assembly(root,M) {
     geo.setIndex(idx);
     const m=new Mesh(geo,M[finish]); m.name=finish;
     m.castShadow=m.receiveShadow=true; root.add(m);
-    if(!['water','turf','roof','floor','stair','wallstair','bathfloor','rug','pool','footbed'].includes(finish)) solids.push(m);
+    if(!['water','turf','roof','floor','stair','wallstair','bathfloor','warmfloor','rug','pool','bathPool','footbed'].includes(finish)) solids.push(m);
   }
   return solids;
 }

@@ -9,6 +9,8 @@ import { limePlaster } from './materials/lime-plaster.js';
 import { dadoStone } from './materials/dado-stone.js';
 import { courtBrick, courtInfill } from './materials/court-brick.js';
 import { bathCeiling } from './materials/bath-ceiling.js';
+import { bathMarble } from './materials/bath-marble.js';
+import { diamondBand, scrollBand } from './materials/bath-paint.js';
 import { COURT_LAMPS } from './materials/night-glow.js';
 import { brickGrid } from './materials/brick-grid.js';
 import { eavesTimber } from './materials/eaves-wood.js';
@@ -131,7 +133,7 @@ export function surfaces(night) {
   const paving=masonry('paving'), brick=masonry('brick');
   const art=ornaments(), lime=texture(limewash());
   const M={
-    floor:mat({...paving,color:0xe5d2b4}), stair:mat({...paving,color:0xe5d2b4}), wallstair:mat({...paving,color:0xdbc39f}), bathfloor:mat(masonry('flagstone')), lime:limePlaster(), limeDado:limePlaster(texture(limewash([190,182,160],1.1))), limeSouth:limePlaster(texture(limewash([252,249,241],.25))), limeNorth:limePlaster(texture(limewash([246,234,210],.45))), limeWest:limePlaster(texture(limewash([242,234,217],.6))), chalk:mat({map:lime}),
+    floor:mat({...paving,color:0xe5d2b4}), stair:mat({...paving,color:0xe5d2b4}), wallstair:mat({...paving,color:0xdbc39f}), bathfloor:bathMarble('floor'), warmfloor:bathMarble('flag'), bathStone:bathMarble('stone'), bathBand:diamondBand(), bathScroll:scrollBand(), bathPool:mat({map:landscape(true),color:0x565845,roughness:.16}), lime:limePlaster(), limeDado:limePlaster(texture(limewash([190,182,160],1.1))), limeSouth:limePlaster(texture(limewash([252,249,241],.25))), limeNorth:limePlaster(texture(limewash([246,234,210],.45))), limeWest:limePlaster(texture(limewash([242,234,217],.6))), chalk:mat({map:lime}),
     bouquet:mat({map:art.bouquet}), cartouche:mat({map:art.cartouche,color:0xe7e1d7}), garland:mat({map:art.garland}), rug:mat({map:art.rug}),
     sash:mat({map:art.sash,emissive:0xffffff,emissiveMap:art.sash}),
     gilt:mat({map:art.gilt}), cedar:mat({map:planks()}), arabesque:bathCeiling(),
