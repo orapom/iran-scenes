@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 13r
+- Changed: display figures redone with hands, beards, wound caps and cut robes
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-13r.md
+
 ## 2026-12-22: build step 14
 - Changed: site map of the citadel on three floors, with the town around it
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
