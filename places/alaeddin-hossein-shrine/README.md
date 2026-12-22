@@ -63,12 +63,13 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 - No plan of the building was found; no source tells of a basement.
 
 ## Frame time
-Measured 22 Dec 2026 on a shared machine, load average 8-35, 1280x800 at DPR 2, so too high still: set view 6.7-7.9 ms by day,
-7.4-7.9 at night (an empty frame alone takes 2.1-3.1); tomb chamber 8.7-9.6, south hall 8.1-9.3, portico 8.4-10.3; phone 4.7 in
-the set view. The aim of 6 ms is not met in any of these, nor proven
-out of reach. These were taken before the last changes (light, galleries' inner arches, ribs); afterwards the load was 100-200 and no
-figure is worth keeping: measure again when it is calm. Building the opening view takes about 0.8 s, the
-first frame comes after 1.6-1.9 s of page load (aim 1.5); the inside is built after the first frames, in about 0.5 s.
+22 Dec 2026, 2560x1600 (1280x800 at DPR 2), before the speed step, load average 11-13: set view 7.4 ms by day, 8.4 at night (an
+empty frame alone takes about 2.3); tomb chamber 9.3, south hall 8.1; phone 6.5. The graphics chip's own least time: 4.5 day, 5.6 night, 5.5
+tomb, 4.9 south hall. After it the load was 90-170, so its whole frame times say nothing; the chip's least times were 4.5 by day,
+5.9 in the tomb, 4.7 in the south hall: no gain shown. The one calm comparison (load about 11) gave 7.7 ms with the engine's two dark lights
+and 7.4 without. The aim of 6 ms is not met: measure again when it is calm.
+Building the opening view takes about 0.85 s, the page 1.5-2.8 s when calm (aim 1.5). The inside is built when one first goes to
+explore, not at page load; that first step then waits for it (2.2 s under a load of 170, not yet measured calm).
 
 ## History of the place
 By the verse over its door the building dates from 923 AH (1517), under a Safavid governor of Fars; an inscription inside gives 943 AH for

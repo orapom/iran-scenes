@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, first step: speed
+- **Changed:** the inside is built only when one goes to explore or looks in, not at every page load; the engine's two lights that are
+  dark in this scene are out of the shaders (7.7 to 7.4 ms in the one calm comparison); the phone's view stands 6 m further back, so both
+  minarets are whole.
+- **Tried and undone:** taking the four night lamps out of the shaders by day (another 0.7 ms or so): the first change from day to night
+  then stopped for seconds under load while the shaders were made.
+- **Reviewed by:** the builder, frames before and after side by side: day, night, tomb chamber, south hall, and the phone by day. Codex reviewed
+  the version before this step (`reviews/2026-12-22-before-pass3-codex.md`): its point 8 (phone) done, 1-7 open.
+- **Left:** the 6 ms aim (README, "Frame time"); a calm measurement of the result; the wait on first going to explore; the dark line by the vase.
+
 ## 2026-12-22: pass 2, a small repair
 - **Changed:** the ends of the mirrored cornice in the tomb chamber are closed: no black gaps at the corners (`inner-kit.js`).
 - **Reviewed by:** the orchestrator, day and night frames before and after. **Codex: unavailable.**
