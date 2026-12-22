@@ -7,7 +7,7 @@ export const meta = {
   place: 'saffron-fields', made: 'code', size: null, sources: [], budget: { tris: 0 },
 };
 
-export const U = { uSun: { value: new Vector3(-0.4, 0.35, -0.8).normalize() }, uNight: { value: 0 }, uSoil: { value: new Vector3() }, uSunCol: { value: new Color(1, 1, 1) } };
+export const U = { uSun: { value: new Vector3(-0.4, 0.35, -0.8).normalize() }, uNight: { value: 0 }, uSoil: { value: new Vector3() }, uSunCol: { value: new Color(1, 1, 1) }, uContact: { value: null }, uContactAt: { value: new Vector3(0, 0, 1) } };
 
 // a number in 0..1 from two integers and a salt; the same for the same place, so refilling never changes a plant
 export function hash(i, j, k = 0) {

@@ -3,6 +3,7 @@
 import { Group } from 'three';
 import { makePeople } from '../../lib/people.js';
 import { soilHeight } from './soil.js';
+import { lay } from './contact.js';
 import { build as bucket } from './bucket.js';
 import { build as sack } from './sack.js';
 import { build as jacket } from './jacket.js';
@@ -22,7 +23,8 @@ export function build({ land = () => 0, camera, still } = {}) {
   const group = new Group(), things = [], y = (x, z) => land(x, z) + soilHeight(x, z) + 0.02;
   const crowd = makePeople({ points: P.map((p) => ({ ...p, y: y(p.x, p.z) })), palette: 'village', seed: 12, ground: y, camera, still, move: false });
   group.add(crowd.group);
-  P.forEach((p, i) => { const b = bucket({ seed: i + 1, color: ['#d8452f', '#e6e4dc', '#c9527e', '#2f74b8', '#e6e4dc'][i] }), x = p.x + Math.sin(p.rot) * 0.55 + 0.32, z = p.z + Math.cos(p.rot) * 0.55; b.position.set(x, y(x, z), z); group.add(b); things.push(b); });
+  P.forEach((p, i) => { const b = bucket({ seed: i + 1, color: ['#d8452f', '#e6e4dc', '#c9527e', '#2f74b8', '#e6e4dc'][i] }), x = p.x + Math.sin(p.rot) * 0.55 + 0.32, z = p.z + Math.cos(p.rot) * 0.55; b.position.set(x, y(x, z), z); group.add(b); things.push(b); lay(x, z, 0.14, 0.28, 1); lay(p.x, p.z, p.pose === 'ruku' ? 0.2 : 0.36, p.pose === 'ruku' ? 1.1 : 0.8, 0.95); });
+  lay(1.25, -10.4, 0.34, 0.35, 0.95); lay(2.0, -10.2, 0.32, 0.1, 0.9);
   for (const [o, x, z, rot] of [[sack(), 1.25, -10.4, -0.35], [jacket(), 2.0, -10.2, 0.3]]) { o.position.set(x, y(x, z) - 0.015, z); o.rotation.y = rot; group.add(o); if (o.userData.update) things.push(o); }
   group.userData.crowd = crowd; group.userData.update = (t, dt, cam) => { crowd.update(t, dt, cam); for (const o of things) o.userData.update(t, dt, cam); }; return group;
 }

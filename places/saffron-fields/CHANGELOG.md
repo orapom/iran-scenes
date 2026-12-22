@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 4, crumbly earth, shade at the foot of things, a real jacket
+- **Changed:** soil: fewer loose stones, angular, more than half buried, in the soil's own colour; grains and crumbs in the ground itself; fine cracks only where a
+  crust has dried. A soft contact shade under clumps, pickers, buckets, sack and jacket, drawn out away from the sun or moon (`contact.js`), out to 24 m. The
+  jacket made again: faded blue quilted cloth with sleeves, collar and folds, in place of the dark heap.
+- **Reviewed by:** by eye against refs 04, 14, 19; it follows findings 2, 5 and 7 of `reviews/2026-12-22-codex-3.md`. Codex has not seen this version.
+- **Frame:** GPU 7.4-7.5 ms least; the live version in turn with it 7.4 (very busy machine). 2.0 M triangles (was 2.1).
+- **Left:** the other findings of that review: petals, picking poses, planting pattern, middle distance, a working group nearer on the phone, depth at night.
+
 ## 2026-12-22: pass 3, part B, living petals, a sack, the neighbours' land
 - **Changed:** petals: obovate, widest past the middle, round-ended, curved with the cup instead of folded down the middle, uneven veins, pinker violet against the
   sun. Soil near the eye lighter and warmer; clods fewer, uneven in size and number, two shapes. A white sack half full of flowers and a dark jacket by

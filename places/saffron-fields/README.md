@@ -24,11 +24,12 @@ rows are how most photographs of the harvest show it.
 | Leaves | `leaves.js` | tufts of 8-15 cm arching blades with a white midline, three levels of detail |
 | Earth banks | `banks.js` | lumpy strips between the plots, of the soil's own material |
 | Straw, fallen tepals | `litter.js` | instanced, within 7 m of the eye |
-| Soil | `soil.js` | tan to red-brown earth from stamped clods and grit at two scales, soft dust between; loose clods to about 7 cm, half buried, thickest between the rows; a fine grid that goes with the visitor |
+| Soil | `soil.js` | tan to red-brown earth from stamped clods and grit at two scales, crumbs and grains near the eye, fine cracks where a crust has dried; loose angular clods to about 7 cm, more than half buried, thickest between the rows; a fine grid that goes with the visitor |
 | Land and hills | `hills.js`, `dem.js` | SRTM 1 arc-second every 125 m, nothing raised by hand |
 | Neighbouring land | `around.js` | the site map's plots, tracks, railway and pond as plain colour on the land; low banks round the nearest (`banks.js`) |
 | Pickers and buckets | `pickers.js`, `bucket.js`, `heap.js` | the shared people library; plastic buckets as in the photos |
-| Sack and jacket | `sack.js`, `jacket.js` | a plain white woven sack half full of flowers and a dark jacket on the picked ground |
+| Sack and jacket | `sack.js`, `jacket.js` | a plain white woven sack half full of flowers and a faded blue quilted jacket on the picked ground |
+| Contact shade | `contact.js` | soft shade at the foot of clumps, people and things, drawn out away from the light, in one small picture the soil reads |
 | Site map | `sitemap.js` | plots, tracks, railway and pond traced by eye from satellite imagery |
 
 ## Day and night
@@ -40,10 +41,10 @@ are there only by day.
 
 ## Known gaps
 The track beside the field is placed by eye. The neighbouring plots, the other tracks, orchard, railway and pond are only colour on the land, not yet right on foot, so the map
-keeps them as not built. The pickers sit or bend, not a true squat. The jacket is a rough shape close up. No woven baskets, no dew, no village lights yet.
+keeps them as not built. The pickers sit or bend, not a true squat. No woven baskets, no dew, no village lights yet.
 
 ## Frame time
-7.3-7.6 ms GPU (least of 40 frames, three runs) at 2560x1600, day, 2.1 M triangles, on a very busy machine; the version before, in turn with it, 7.2-7.6. The aim is 6.
+7.4-7.5 ms GPU (least of 40 frames, two runs) at 2560x1600, day, 2.0 M triangles, on a very busy machine; the version before, in turn with it, 7.4. The aim is 6.
 
 ## History of the place
 Saffron's origin is debated; Iran, Mesopotamia, India and Greece have all been suggested ([Wikipedia: Saffron](https://en.wikipedia.org/wiki/Saffron)). The English word comes through Old French and Medieval Latin from the Persian *zafarān* (same source). The crocus is sterile and grown from corms planted mostly in June, 7–15 cm deep; its flowers open only in October, after most other plants have set seed (same source). About 150,000 flowers, or 440,000 hand-picked stigmas, make one kilogram, which is why saffron is so costly (same source). Iranian saffron is graded as sargol (red tips only), pushal, bunch and konge (same source). In Persian it is called «زعفران» and counted the most precious Iranian spice ([Persian Wikipedia: زعفران](https://fa.wikipedia.org/wiki/%D8%B2%D8%B9%D9%81%D8%B1%D8%A7%D9%86)). Torbat-e Heydarieh, the city near the field, takes its name from the tomb of the Sufi Qutb al-Din Haydar ([Wikipedia: Torbat-e Heydarieh](https://en.wikipedia.org/wiki/Torbat-e_Heydarieh)).

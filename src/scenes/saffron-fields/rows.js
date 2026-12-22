@@ -6,6 +6,7 @@ import { hash, vnoise, smooth } from './shade.js';
 import { ROW, soilHeight, clodGeometry, clodMaterial } from './soil.js';
 import { SKEW, planted, picked, onTrack } from './plan.js';
 import { VARIANTS, flowerGeometry, flowerMaterial } from './flower.js';
+import { begin, add, end } from './contact.js';
 import { TUFTS, leafGeometry } from './leaves.js';
 
 export const meta = {
@@ -30,7 +31,7 @@ export function build({ land = () => 0 } = {}) {
   // Plants within CORE of the hub are laid out again at every step (the last mesh of each kind holds their simplest form);
   // those beyond only when the hub moves on or the view turns.
   function fill(cam, all) {
-    cam.getWorldDirection(dir); at.copy(cam.position); last.copy(dir); if (all) hub.copy(at); const R = all ? FAR : CORE + 3;
+    cam.getWorldDirection(dir); at.copy(cam.position); last.copy(dir); if (all) { hub.copy(at); begin(at.x, at.z); } const R = all ? FAR : CORE + 3;
     const cx = at.x, cz = at.z, high = Math.max(0, at.y - land(cx, cz) - 1), hl = Math.hypot(dir.x, dir.z) || 1, dx = dir.x / hl, dz = dir.z / hl;
     const down = Math.abs(dir.y) > 0.6, half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * cam.aspect) + 0.22, cosA = Math.cos(Math.min(1.5, half));
     const n = sets.map((s) => s.map(() => 0)); const nt = tufts.map((s) => s.map(() => 0)); let nc = 0, nb = 0; const nl = [0, 0];
@@ -39,15 +40,15 @@ export function build({ land = () => 0 } = {}) {
       const bz = k * STEP, bx = r * ROW - SKEW.k * (SKEW.z0 - bz), ex = bx - cx, ez = bz - cz, d2 = ex * ex + ez * ez; if (d2 > R * R) continue;
       const d = Math.sqrt(d2); if (d > 1 && !down && (ex * dx + ez * dz) / d < cosA) continue;
       const dd = Math.hypot(d, high), h0 = hash(r, k, 1); if (dd < 6 && onTrack(bx, bz) > 0.3) continue;
-      if (dd < 7) for (let q = 0, many = 1 + 8 * smooth(0.25, 0.8, vnoise(bx * 2.3, bz * 2.3, 16)), most = 0.014 + 0.028 * vnoise(bx * 1.3, bz * 1.3, 15) ** 1.5; q < many && nc < CLODS; q++) {   // clods: grit to 8 cm, half buried, thick between the rows and thin on them
+      if (dd < 7) for (let q = 0, many = 0.4 + 5 * smooth(0.25, 0.8, vnoise(bx * 2.3, bz * 2.3, 16)), most = 0.014 + 0.028 * vnoise(bx * 1.3, bz * 1.3, 15) ** 1.5; q < many && nc < CLODS; q++) {   // clods: grit to 8 cm, half buried, thick between the rows and thin on them
         const a = hash(r, k, 30 + q), b = hash(r, k, 40 + q), e = hash(r, k, 50 + q), s = 0.0035 + most * e ** 5 + (e > 0.985 ? 0.014 : 0); if (s < 0.007 && dd > 2.4) continue;
         const x = bx + (a + hash(r, k, 60 + q)) * 0.5 * ROW, z = bz + (b - 0.5) * STEP, big = s > 0.013 && dd < 2.4 && nl[a < 0.5 ? 0 : 1] < 500;
-        o.position.set(x, land(x, z) + soilHeight(x, z) + 0.02 + s * (0.25 * a - 0.05), z); o.rotation.set(a * 6, b * 6, e * 60); o.scale.set(s * (0.8 + 0.5 * h0), s * (0.5 + 0.5 * b), s * (0.65 + 0.6 * a)); o.updateMatrix(); if (big) { const w = a < 0.5 ? 0 : 1; lumps[w].setMatrixAt(nl[w]++, o.matrix); } else clods.setMatrixAt(nc++, o.matrix);
+        o.position.set(x, land(x, z) + soilHeight(x, z) + 0.02 + s * (0.2 * a - 0.32), z); o.rotation.set(a * 6, b * 6, e * 60); o.scale.set(s * (0.8 + 0.5 * h0), s * (0.5 + 0.5 * b), s * (0.65 + 0.6 * a)); o.updateMatrix(); if (big) { const w = a < 0.5 ? 0 : 1; lumps[w].setMatrixAt(nl[w]++, o.matrix); } else clods.setMatrixAt(nc++, o.matrix);
       }
       if (dd < 5) {   // crumbs, in drifts and heaps, more of them the nearer they are
-        const heap = smooth(0.25, 0.75, vnoise(bx * 3.1, bz * 3.1, 14)), num = Math.floor((22 + 60 * heap) * (1 - smooth(1.4, 4.2, dd) * 0.9));
+        const heap = smooth(0.25, 0.75, vnoise(bx * 3.1, bz * 3.1, 14)), num = Math.floor((10 + 70 * heap * heap) * (1 - smooth(1.4, 4.2, dd) * 0.9));
         for (let q = 0; q < num && nb < 20000; q++) {
-          const a = hash(r, k, 300 + q), b = hash(r, k, 400 + q), e = hash(r, k, 500 + q), s = (0.0022 + 0.0125 * e ** 4) * (dd > 3 ? 1.3 : 1), x = bx + (0.5 * a + 0.5 * hash(r, k, 600 + q)) * ROW, z = bz + (b - 0.5) * STEP;
+          const a = hash(r, k, 300 + q), b = hash(r, k, 400 + q), e = hash(r, k, 500 + q), s = (0.002 + 0.011 * e ** 5) * (dd > 3 ? 1.3 : 1), x = bx + (0.5 * a + 0.5 * hash(r, k, 600 + q)) * ROW, z = bz + (b - 0.5) * STEP;
           o.position.set(x, land(x, z) + soilHeight(x, z) + 0.02 + s * 0.25, z); o.rotation.set(e * 40, a * 60, b * 50); o.scale.set(s, s * (0.7 + 0.5 * a), s * (0.8 + 0.5 * b)); o.updateMatrix(); crumbs.setMatrixAt(nb++, o.matrix);
         }
       }
@@ -58,6 +59,7 @@ export function build({ land = () => 0 } = {}) {
       if (dd > 26 + 28 * hash(r, k, 5)) continue;   // the drawn plants thin out into the painted rows, no line between
       const thin = dd < 9 ? 1 : 1 - 0.92 * smooth(3.5, 29, dd), n0 = hash(r, k, 2), num = done ? (n0 < 0.05 ? 1 + Math.floor(n0 * 40) : 0) : n0 < 0.1 ? 1 + Math.floor(n0 * 30) : 5 + Math.floor(n0 * n0 * (3 + 7 * patch));
       const wob = (hash(r, k, 4) - 0.5) * 0.085 + (vnoise(r * 7.3, bz * 0.7, 12) - 0.5) * 0.09, foot = 0.012 + 0.0125 * Math.sqrt(num), mz = bz + (hash(r, k, 3) - 0.5) * 0.12;   // rows are never ruled
+      if (all && dd < 24) add(bx + wob, mz, done ? 0.035 : 0.03 + foot * 0.8, 0.09, done ? 0.5 : num > 3 ? 0.85 : 0.55);
       const green = done ? 1 : 0.15 + 0.75 * smooth(0.35, 0.7, vnoise(bx * 0.9, bz * 0.9, 24)) * (1 - smooth(9, 18, dd)), keep = dd < 8 ? 1 : 1 - 0.72 * smooth(7, 32, dd);
       for (let q = 0; q < (done && dd < 12 ? 3 : 1); q++) if (hash(r, k, 170 + q) < green * keep) {   // leaves
         const l = !core ? 2 : dd < 1.9 ? 0 : dd < 6 ? 1 : 3, a = hash(r, k, 180 + q), b = hash(r, k, 190 + q), v = a < 0.5 ? 0 : 1, m = tufts[l][v], i = nt[l][v]; if (i >= leafCaps[l]) continue;
@@ -74,6 +76,7 @@ export function build({ land = () => 0 } = {}) {
         const t = hash(r, k, 160 + q), w = 0.8 + 0.34 * b; m.setColorAt(i, c.setRGB(w * (0.74 + 0.34 * t), w * (0.88 + 0.2 * t), w * (1.06 - 0.08 * t))); n[l][v]++;
       }
     }
+    if (all) end();
     sets.forEach((s, l) => (all || l !== 3) && s.forEach((m, v) => { m.count = n[l][v]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }));
     tufts.forEach((s, l) => (all || l !== 2) && s.forEach((m, v) => { m.count = nt[l][v]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }));
     lumps.forEach((m, w) => { m.count = nl[w]; m.instanceMatrix.needsUpdate = true; });
@@ -81,6 +84,7 @@ export function build({ land = () => 0 } = {}) {
     clods.count = nc; clods.instanceMatrix.needsUpdate = true;
     const sum = (q) => q.map((s) => s.reduce((a, m) => a + m.count, 0)); group.userData.stats = { flowers: sum(sets), leaves: sum(tufts), lumps: nl[0] + nl[1], clods: nc, crumbs: nb };
   }
+  group.userData.again = () => { hub.x = 1e9; };   // the light moved
   group.userData.update = (cam) => { cam.getWorldDirection(dir); const all = hub.distanceToSquared(cam.position) > HOP * HOP || dir.dot(last) < 0.988; if (all || at.distanceToSquared(cam.position) > 0.36) { fill(cam, all); return true; } return false; };
   return group;
 }

@@ -52,7 +52,7 @@ function build(ctx) {
       // the light comes from the real sun while it is up; else from where the moon stands in the set view
       if (sky?.sunDir && sky.sunAlt > 2 && night < 0.5) dir.copy(sky.sunDir).normalize(); else dir.set(0.5, 0.34, -0.8).normalize();
       if (dir.y < 0.12) { dir.y = 0.12; dir.normalize(); }
-      if (was.distanceToSquared(dir) > 2e-4) { was.copy(dir); dirty = true; }
+      if (was.distanceToSquared(dir) > 2e-4) { was.copy(dir); dirty = true; field.userData.again(); }
       sun.color.copy(C.sun).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.7, 1.9, night);
       U.uNight.value = night; people.visible = night < 0.6; U.uSun.value.copy(dir); U.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
       hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.35, 1.35, night);

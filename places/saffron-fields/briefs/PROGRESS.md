@@ -106,3 +106,17 @@ Review of this version: `reviews/2026-12-22-codex-3.md` (realism 5, accuracy 6).
 3. Clumps of 5 to 15 flowers from one base, interlocking, no repeated fans (refs 04, 09); petals less alike, paler edges against the light.
 4. Contact shadows under flowers, people and buckets; a softer step from the field to the picked strip and the far plots.
 5. Night: rows readable in the middle distance. Then ruts and stubble on foot, and 6 ms GPU.
+
+## Pass 4, 17:01 to 17:12
+Done: the three items of `2026-12-22-pass-4.md`: soil and clods, contact shade (`contact.js`, read by `soil.js`), the jacket. Not committed, not published.
+Seen in the final build: set view by day and night, phone by day, walking by the sack and at (-20,-90). No console errors.
+Numbers: GPU 7.42 and 7.45 ms least against 7.43 for the live version, one live run lost to the load (machine load 350-430). An earlier build of this pass gave 7.38 and
+9.18 against 7.44 and 7.39. Laying out the plants was not timed again; the shade adds to the far refills.
+Not done: phone at night and flying not looked at; the tree is behind origin/main (shared code), not pulled.
+Go on with: the ground is still rather smooth between the crumbs at low angles (refs 14, 19); a paler sack weave; then findings 1, 3, 4, 6, 7, 8 of
+`reviews/2026-12-22-codex-3.md`, the poses first if the people library now has a squat.
+
+DONE
+
+## Orchestrator, 17:14: pass 4 checked and published; stopped until the owner says go on
+Day, night, walking, phone by day: no console errors; GPU least 7.3-7.4 ms, the version before 7.4. Codex has not seen this version.
