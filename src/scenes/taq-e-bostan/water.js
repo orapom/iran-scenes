@@ -38,7 +38,7 @@ const shader = {
       float weed = texture2D(tNoise, p * 0.05).g;
       vec3 bed = uFloor * (0.6 + 0.6 * weed) * (1.0 - 0.35 * a.r);
       vec3 body = mix(bed, uDeep, smoothstep(0.2, 0.85, 1.0 - cosv));
-      vec3 col = mix(body, refl * vec3(0.86, 0.93, 0.93), clamp(0.24 + fres * 0.72, 0.0, 0.93));
+      vec3 col = mix(body, refl * mix(vec3(0.70, 0.79, 0.76), vec3(0.86, 0.93, 0.93), uNight), clamp(0.24 + fres * 0.72, 0.0, 0.93));
       vec3 r = reflect(-v, n);
       col += min(pow(max(0.0, dot(r, uSunDir)), 600.0), 0.25) * uSunCol * (1.0 - uNight);
       float hz = 1.0 - exp(-pow(uHazeK * dist, 2.0));
@@ -50,7 +50,7 @@ const shader = {
 };
 
 export function pond(renderer, noiseTex, sunDir, { x0, x1, z0, z1, y }, skip = () => [], swap = [[], []]) {
-  const size = renderer.getDrawingBufferSize(new Vector2()), res = 0.28;
+  const size = renderer.getDrawingBufferSize(new Vector2()), res = 0.32;
   const w = x1 - x0, l = z1 - z0;
   const mesh = new Reflector(new PlaneGeometry(w, l), { shader, textureWidth: Math.max(256, Math.round(size.x * res)), textureHeight: Math.max(256, Math.round(size.y * res)), clipBias: 0.002, multisample: 0 });
   mesh.rotation.x = -Math.PI / 2; mesh.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);

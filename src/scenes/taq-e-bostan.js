@@ -1,155 +1,92 @@
-// Taq-e Bostan (طاق بستان), Kermanshah: the classic view across the spring-fed pond to the two Sasanian iwans cut into
-// the foot of the steep grey limestone cliff. The big iwan with its stepped merlons, tree-of-life pilasters, winged
-// victories and the armoured horseman under the investiture inside; the small iwan to its right with the two kings;
-// the open relief panel further right; the walk before them with its visitors, the two great plane trees on the left,
-// the hill with pines on the right, the massif behind; the cliff, the arches and the trees doubled in the still water
-// with its geese and a blue boat. By night warm floods light the iwans gold and orange, a cool wash greys the rock
-// above, the relief panel is lit white and the lamps along the walk lie in the water as long streaks.
-// Modules live in ./taq-e-bostan/.
-import {
-  Vector3, Color, Mesh, MeshStandardMaterial, Float32BufferAttribute, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, PerspectiveCamera,
-} from 'three';
-import { land, SITE } from './taq-e-bostan/cliff.js';
-import { rockDetail, noiseTexture } from './taq-e-bostan/tex.js';
-import { iwans } from './taq-e-bostan/iwans.js';
+// Taq-e Bostan (طاق بستان), Kermanshah: the classic view across the spring-fed pond to the two Sasanian iwans cut into the
+// foot of the limestone cliff. This file only assembles the parts in ./taq-e-bostan/ (one thing per file): the cliff and
+// the mountain behind it, the big and the small iwan with their sculpted reliefs, the open relief panel, the rock bench with
+// the stepped pier over the spring's channel, the culvert, the ground and the pond, the trees and stones, the visitors, the
+// birds and the boat, the lamps and floods. The place can be walked and flown through (explore), into both iwans.
+import { Vector3, Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap } from 'three';
+import { SITE, HEADING } from './taq-e-bostan/site.js';
+import { shared } from './taq-e-bostan/context.js';
+import { partHooks } from '../lib/part.js';
 import { pond } from './taq-e-bostan/water.js';
-import { makeLights, addLamps, lightUniforms, patchNight } from './taq-e-bostan/light.js';
-import { plants, stones, lamps, people, waterLife, hillTop } from './taq-e-bostan/park.js';
-import { trees3d } from './taq-e-bostan/trees.js';
+import * as cliffP from './taq-e-bostan/cliff.js';
+import * as massifP from './taq-e-bostan/massif.js';
+import * as groundP from './taq-e-bostan/ground.js';
+import * as benchP from './taq-e-bostan/bench.js';
+import * as bigP from './taq-e-bostan/big-iwan.js';
+import * as smallP from './taq-e-bostan/small-iwan.js';
+import * as panelP from './taq-e-bostan/relief-panel.js';
+import * as culvertP from './taq-e-bostan/culvert.js';
+import * as parkP from './taq-e-bostan/park.js';
+import * as grassP from './taq-e-bostan/grasses.js';
+import * as hillP from './taq-e-bostan/hill-top.js';
+import * as lampsP from './taq-e-bostan/lamps.js';
+import * as floodsP from './taq-e-bostan/floods.js';
+import * as visitorsP from './taq-e-bostan/visitors.js';
+import * as lifeP from './taq-e-bostan/water-life.js';
 
-// standing on the near shore of the pond, a little right of the big iwan's axis
-const CAM = { pos: new Vector3(5, 3.1, 84), look: new Vector3(5, 9.8, 0), fov: 44 };
-// the sun (by night the moon) high on the right, over the hill where the cliff falls away
+// standing on the near bank of the pond, a little right of the big iwan's axis
+const CAM = { pos: new Vector3(6, 3.1, 84), look: new Vector3(6, 9.8, 0), fov: 44 };
+// the sun (by night the moon) high on the right, in the open sky over the mountain's falling crest
 const SUN_NDC = [0.6, 0.87];
 
-// the rock's fine detail, sampled in world space from three sides (triplanar), on top of its vertex colours
-function rockMaterial(rock, U) {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.93, metalness: 0, map: rock.map, normalMap: rock.normalMap });
-  m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTP; varying vec3 vTN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTP = (modelMatrix * vec4(position, 1.0)).xyz; vTN = normalize(mat3(modelMatrix) * normal);');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTP; varying vec3 vTN;')
-      .replace('#include <map_fragment>', `
-        vec3 bw = pow(abs(vTN), vec3(4.0)); bw /= (bw.x + bw.y + bw.z);
-        vec3 tp = vTP * 0.25, tq = vTP * 0.043;
-        vec3 dA = texture2D(map, tp.zy).rgb * bw.x + texture2D(map, tp.xz).rgb * bw.y + texture2D(map, tp.xy).rgb * bw.z;
-        vec3 dB = texture2D(map, tq.zy + 0.37).rgb * bw.x + texture2D(map, tq.xz + 0.37).rgb * bw.y + texture2D(map, tq.xy + 0.37).rgb * bw.z;
-        diffuseColor.rgb *= dA * 1.25 * (0.55 + 0.75 * dB);`)
-      .replace('#include <normal_fragment_maps>', `
-        vec3 nA = (texture2D(normalMap, tp.zy).xyz * bw.x + texture2D(normalMap, tp.xz).xyz * bw.y + texture2D(normalMap, tp.xy).xyz * bw.z) * 2.0 - 1.0;
-        vec3 nB = (texture2D(normalMap, tq.zy + 0.37).xyz * bw.x + texture2D(normalMap, tq.xz + 0.37).xyz * bw.y + texture2D(normalMap, tq.xy + 0.37).xyz * bw.z) * 2.0 - 1.0;
-        vec3 nWd = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
-        vec3 tgt = normalize(cross(abs(nWd.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), nWd)), btg = cross(nWd, tgt);
-        vec3 pert = normalize(nWd + (tgt * (nA.x * 0.7 + nB.x * 1.1) + btg * (nA.y * 0.7 + nB.y * 1.1)) * 0.55);
-        normal = normalize((viewMatrix * vec4(pert, 0.0)).xyz);`);
-  };
-  return patchNight(m, U, { key: 'rock' });
-}
-
 function build(ctx) {
-  const t0 = performance.now();
-  const { scene, renderer, lights } = ctx;
+  const t0 = performance.now(), TM = {}; let tl = t0; const { scene, renderer, lights } = ctx, T = shared(ctx);
   scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0011);
   ctx.camera.near = 0.3; ctx.camera.far = 3000; ctx.camera.updateProjectionMatrix();
+  const add = (k, P, ...a) => { const o = P.build(ctx, ...a); scene.add(o); const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; return o; };
 
-  const sunDir = (() => {
-    const c = new PerspectiveCamera(CAM.fov, 1.6, 0.1, 100); c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld();
-    return new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(c).sub(c.position).normalize();
-  })();
-  // the light: from the right and high, a little in front of the cliff, raking its facets and the carved fronts
-  const lightDir = new Vector3(0.62, 0.6, 0.5).normalize();
+  const lightDir = new Vector3(0.45, 0.62, 0.64).normalize();
+  const cliff = add('cliff', cliffP), massif = add('massif', massifP), ground = add('ground', groundP), bench = add('bench', benchP), big = add('big', bigP), small = add('small', smallP), panel = add('panel', panelP), culvert = add('culvert', culvertP);
+  const park = add('park', parkP, cliff.userData.face, lightDir), grass = add('grass', grassP), hill = add('hill', hillP), lamps = add('lamps', lampsP), floods = add('floods', floodsP), visitors = add('visitors', visitorsP), life = add('life', lifeP);
+  const hooks = [park, grass, lamps, floods, visitors, life].map(partHooks);
 
-  const L = makeLights();
-  const LAMPS = { list: null };
-  const rock = rockDetail(512), noise = noiseTexture(256);
-  const TM = {}; let tl = performance.now(); const mark = (k) => { const n = performance.now(); TM[k] = Math.round(n - tl); tl = n; };
-  mark('tex');
-
-  const LD = land(); mark('land');
-  const lampSet = lamps(LD.groundY);
-  addLamps(L, lampSet.list); LAMPS.list = lampSet.list;
-  const U = lightUniforms(L);
-  const patch = (m, key) => patchNight(m, U, { key: key || m.uuid });
-
-  const rockM = rockMaterial(rock, U);
-  const cliff = new Mesh(LD.cliff, rockM); cliff.castShadow = cliff.receiveShadow = true; scene.add(cliff);
-  const cliffLo = new Mesh(LD.cliffLo, rockM); cliffLo.receiveShadow = true; cliffLo.visible = false; scene.add(cliffLo);
-  const groundMat = patch(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, map: rock.map, normalMap: rock.normalMap }), 'ground');
-  // the ground's uv: metres / 3 in plan
-  { const p = LD.ground.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / 3; uv[i * 2 + 1] = p.getZ(i) / 3; } LD.ground.setAttribute('uv', new Float32BufferAttribute(uv, 2)); }
-  const ground = new Mesh(LD.ground, groundMat); ground.receiveShadow = true; scene.add(ground);
-  const massifMat = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, fog: false, map: rock.map });
-  { const p = LD.massif.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / 60; uv[i * 2 + 1] = p.getY(i) / 45; } LD.massif.setAttribute('uv', new Float32BufferAttribute(uv, 2)); }
-  const massif = new Mesh(LD.massif, massifMat); massif.renderOrder = -1; scene.add(massif);
-  mark('meshes');
-
-  const IW = iwans(rock, patch); scene.add(IW.group); mark('iwans');
-
-  const T3 = trees3d();
-  patchNight(T3.leafMat, U, { key: 'leaf', gain: 0.8 }); patchNight(T3.woodMat, U, { key: 'wood' });
-  T3.plant(scene, plants(L, LD.groundY, LD.surf), lightDir);
-  mark('trees');
-
-  scene.add(stones(LD.pondD, LD.groundY, patch));
-  scene.add(lampSet.group);
-  scene.add(people(patch));
-  scene.add(hillTop(LD.groundY, patch));
-  const WL = waterLife(patch, SITE.pond.water); scene.add(WL.group);
-  const bankU = { uTime: { value: 0 } };
-  mark('park');
-
-  // the mirror: keep the stars and the sun's glare sprites out of it
-  const skip = [];
-  scene.traverse((o) => { if (o.isPoints && o.geometry.attributes.position.count > 5000) skip.push(o); });
-  const water = pond(renderer, noise, sunDir, { ...SITE.pond, y: SITE.pond.water }, (sc) => {
-    if (!skip.sprites) skip.sprites = sc.children.filter((o) => o.isSprite);
-    return skip.concat(skip.sprites);
-  }, [[cliff], [cliffLo]]);
+  // the mirror over the pond and the channel; the stars, the sun's glare and what is too small to see stay out of it
+  const skip = [grass, floods, bench.userData.pier]; scene.traverse((o) => { if (o.isPoints && o.geometry.attributes.position.count > 5000) skip.push(o); });
+  const { x0, x1, z1, water: y } = SITE.pond;
+  const water = pond(renderer, T.noise, lightDir, { x0, x1, z0: SITE.channel.z0 - 0.6, z1: z1 + 2, y }, (sc) => { skip.sprites ||= sc.children.filter((o) => o.isSprite); return skip.concat(skip.sprites); }, [[cliff.userData.cliff], [cliff.userData.lo]]);
   scene.add(water.mesh);
 
-  // sunlight with shadows, drawn once, fitted round the cliff and the park
+  // sunlight from where the sun really stands (from noon on it lies behind the visitor); its shadows are drawn again only
+  // when it has moved
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-  const sun = new DirectionalLight(0xffffff, 3);
-  const mid = new Vector3(0, 40, -10);
-  sun.position.copy(mid).addScaledVector(lightDir, 300); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  const sc = sun.shadow.camera; sc.left = -150; sc.right = 150; sc.top = 120; sc.bottom = -110; sc.near = 50; sc.far = 650;
-  sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.08;
+  const sun = new DirectionalLight(0xffffff, 3), mid = new Vector3(0, 26, -4), aimed = new Vector3(), dir = new Vector3();
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(T.half ? 2048 : 4096);
+  const sc = sun.shadow.camera; sc.left = -105; sc.right = 105; sc.top = 75; sc.bottom = -75; sc.near = 50; sc.far = 600; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
   scene.add(sun, sun.target);
-  mark('rest');
+  const aim = (d) => { dir.copy(d); dir.y = Math.max(dir.y, 0.1); dir.normalize(); if (dir.angleTo(aimed) < 0.012) return; aimed.copy(dir); sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 300); water.mesh.material.uniforms.uSunDir.value.copy(dir); renderer.shadowMap.needsUpdate = true; };
+  aim(lightDir);
+  if (/[?&]debug=1/.test(location.search)) window.__taq = { water, TM, buildMs: Math.round(performance.now() - t0), sun, U: T.U, scene, parts: { cliff, massif, ground, bench, big, small, panel, park, grass, visitors, life }, tris: () => renderer.info.render.triangles };
 
-  if (/[?&]debug=1/.test(location.search)) window.__taq = { water, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, LD, IW, U, tris: () => renderer.info.render.triangles };
-
-  const C = {
-    sunDay: new Color('#fff1de'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cfe6'), gDay: new Color('#8f8676'), skyNight: new Color('#22304c'), gNight: new Color('#0b0c10'),
-    haze: new Color(), hazeDay: new Color('#cdd6de'), hazeNight: new Color('#18202e'), sunCol: new Color(),
-  };
+  const C = { sunDay: new Color('#fff4e8'), moon: new Color('#8ea6d6'), skyDay: new Color('#b4cbe6'), gDay: new Color('#b0a08c'), skyNight: new Color('#33406a'), gNight: new Color('#14141c'), haze: new Color(), hazeDay: new Color('#cdd6de'), hazeNight: new Color('#18202e') };
+  const air = massif.userData.air;
   return {
     camera: CAM,
-    sky: { ndc: SUN_NDC },
-    flock: { yMin: 40, yMax: 80, zMin: -60, zMax: 10 },
-    update(t, dt, camera) {
-      water.update(t); T3.uniforms.uTime.value = t; bankU.uTime.value = t; WL.update(t);
-      // a phone: step 24 m nearer along the shore so the arches are not lost in the tall frame
-      if (camera.aspect < 1) { camera.position.z -= 12; camera.position.x += 2; camera.rotateX(-0.02); }
+    sky: { ndc: SUN_NDC, heading: HEADING, cloudFloor: 21 },
+    flock: { yMin: 44, yMax: 70, zMin: -60, zMax: 0 },
+    explore: {
+      bounds: [[-66, 6], [-48, -1], [-20, 1], [-9, -9], [46, -9], [72, -8], [92, 6], [94, 88], [60, 94], [-40, 94], [-66, 84]],
+      ground: [ground.userData.walk, bench.userData.floor, big.userData.floor, small.userData.floor, culvert],
+      solids: () => [cliff.userData.cliff, bench.userData.pier, ...big.userData.solids, ...small.userData.solids, panel, park.userData.stones, visitors.userData.benches],
+      posts: [...lamps.userData.posts, [-18.8, 5.6, 0.9], [-27.6, 5.2, 1.0]], cell: 0.14, step: 0.55, debug: /[?&]debug=1/.test(location.search), fly: { maxY: 58, up: 16 },
     },
-    applyColors(col, night) {
-      U.uNight.value = night;
+    update(t, dt, camera) {
+      water.update(t); for (const h of hooks) h.update(t, dt, camera);
+      if (camera.aspect < 1) camera.position.x += 5.2;   // a phone: a little to the right, so both iwans and the relief panel fit
+    },
+    applyColors(col, night, sky) {
+      T.night(night);
+      if (sky?.realSunDir) aim(sky.sunAlt > -3 ? sky.realSunDir : sky.moonAlt > 3 ? sky.realMoonDir || sky.moonDir : lightDir);
       C.haze.copy(col.sky3).lerp(C.hazeDay, 0.4 * (1 - night)).lerp(C.hazeNight, night);
-      const fogK = MathUtils.lerp(0.0011, 0.0009, night);
-      scene.fog.color.copy(C.haze); scene.fog.density = fogK;
-      C.sunCol.copy(C.sunDay).lerp(C.moon, night);
-      water.colors(night, C.haze, fogK, C.sunCol);
-      lampSet.setNight(MathUtils.smoothstep(night, 0.3, 1));
-      massifMat.color.setRGB(0.78, 0.74, 0.7).lerp(new Color(0.22, 0.25, 0.36), night);
-      massifMat.emissive.copy(C.haze).multiplyScalar(0.16 * (1 - night));
+      const fogK = MathUtils.lerp(0.0011, 0.0009, night); scene.fog.color.copy(C.haze); scene.fog.density = fogK;
+      sun.color.copy(C.sunDay).lerp(C.moon, night); sun.intensity = MathUtils.lerp(3.9, 0.22 + 0.5 * (sky?.moonlight ?? 0.5), night);
+      water.colors(night, C.haze, fogK, sun.color);
+      air.uAir.value.copy(C.haze); air.uAirK.value = MathUtils.lerp(0.2, 0.05, night);
       const { hemi, back, key } = lights;
-      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(4.0, 0.9, night);
-      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.3, 0.75, night);
-      back.intensity = 0; key.intensity = 0;
+      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night); hemi.intensity = MathUtils.lerp(1.25, 0.8, night); back.intensity = 0; key.intensity = 0;
+      for (const h of hooks) h.applyColors(col, night, sky);
     },
   };
 }
 
-export default { id: 'taq-e-bostan', label: { province: 'کرمانشاه', city: 'کرمانشاه', place: 'طاق بستان' }, build };
+export default { id: 'taq-e-bostan', sitemap: () => import('./taq-e-bostan/sitemap.js'),   // the site map (src/lib/sitemap/README.md)
+  label: { province: 'کرمانشاه', city: 'کرمانشاه', place: 'طاق بستان' }, build };

@@ -9,21 +9,21 @@ export const N_LIGHTS = 16;
 export function makeLights() {
   const L = [];
   const add = (p, aim, col, I, range, cin, cout, bmin, bmax, soft = 0.6) => L.push({ p: new Vector3(...p), d: new Vector3(...aim).normalize(), c: new Color(...col).multiplyScalar(I), range, cin, cout, bmin: new Vector3(...bmin), bmax: new Vector3(...bmax), soft });
-  const AMBER = [1.0, 0.33, 0.05], GOLD = [1.0, 0.6, 0.24], YEL = [1.0, 0.74, 0.34];
-  // the big iwan: floods on its floor at the front, aimed up and back over the reliefs and into the vault
-  for (const x of [-2.6, 0, 2.6]) add([x, 0.25, -0.8], [-x * 0.05, 0.65, -0.6], AMBER, 8, 15, 0.5, 0.0, [-4.1, -1, -8], [4.1, 10.5, 0.4]);
-  // its front, from the walk: gold, fading up toward the merlons; a little spill on the rock beside it
-  add([-3.5, 0.2, 3.2], [0.12, 1, -0.32], GOLD, 8, 15, 0.9, 0.72, [-12, -1, -2.5], [6.2, 19, 4], 2.5);
-  add([3.5, 0.2, 3.2], [-0.12, 1, -0.32], GOLD, 8, 15, 0.9, 0.72, [-6.2, -1, -2.5], [12, 19, 4], 2.5);
-  // the small iwan: two yellow floods inside
-  for (const x of [8.4, 11.4]) add([x, 0.2, 0.3], [0, 0.7, -0.6], YEL, 8, 9, 0.4, -0.2, [6.8, -1, -3.2], [13.0, 6.2, 1.3]);
-  // the pier and the rock between and around the fronts: a softer warm wash
-  add([7, 0.2, 4.5], [0, 1, -0.35], GOLD, 1.6, 12, 0.85, 0.55, [1, -1, -2], [20, 20, 5], 4);
-  // the open relief panel: a cool white flood
-  add([26, 0.2, 4.6], [0, 0.75, -0.66], [0.82, 0.95, 1.0], 5.5, 9, 0.8, 0.5, [20, -1, -1], [32, 9, 3], 2.5);
-  // a faint cool wash up the cliff around the carved block (the rock reads grey-violet under it)
-  add([-12, 0.3, 12], [0.15, 1, -0.5], [0.62, 0.7, 1.0], 3.6, 60, 0.85, 0.2, [-70, -2, -70], [25, 70, 3], 14);
-  add([26, 0.3, 12], [-0.1, 1, -0.5], [0.62, 0.7, 1.0], 2.8, 55, 0.85, 0.2, [-5, -2, -70], [70, 60, 3], 14);
+  const AMBER = [1.0, 0.46, 0.07], YEL = [1.0, 0.53, 0.12], PALE = [1.0, 0.66, 0.36], COOL = [0.54, 0.6, 1.0];
+  // the big iwan: two floods on the bench's lip, thrown in over the reliefs and up into the vault
+  for (const x of [-3.1, 2.2]) add([x, 1.7, -2.6], [-x * 0.08, 0.7, -1], AMBER, x < 0 ? 5.2 : 2.6, 12, 0.5, -0.5, [-3.98, 1, -8], [3.98, 10.9, 0.0], 0.15);
+  // its front: a paler wash from below, fading toward the merlons, a little of it on the rock beside
+  add([-6.2, 1.9, 3.4], [0.24, 1, -0.6], PALE, 5.2, 19, 0.86, 0.35, [-12.5, -1, -1.3], [6.9, 19, 4], 3);
+  add([4.6, 1.9, 3.4], [-0.1, 1, -0.6], PALE, 4.2, 19, 0.86, 0.35, [-7, -1, -1.3], [9, 18, 4], 3);
+  // the small iwan, yellower; and what spills on the rock round its mouth
+  add([8.2, 1.75, 0.9], [0.2, 0.55, -1], YEL, 5.4, 9, 0.5, -0.2, [6.9, 1, -3.4], [12.9, 7.1, 0.84], 0.12);
+  add([10.6, 1.8, 4.6], [0, 0.9, -0.8], PALE, 1.5, 13, 0.8, 0.2, [5.5, -1, 0.5], [18, 13, 5], 4);
+  // the open relief panel: a softer, cooler light with a wide feathered edge
+  add([24.4, 0.6, 5.0], [0.2, 0.75, -1], [0.78, 1.0, 0.86], 2.5, 15, 0.93, 0.45, [17, -1, -2], [36, 12, 5], 5);
+  // the cool floods in the park that lift the whole cliff grey-violet
+  add([-34, 1, 34], [0.05, 0.62, -1], COOL, 1.25, 150, 0.8, 0.1, [-130, -4, -90], [40, 90, 8], 22);
+  add([4, 1, 36], [0, 0.62, -1], COOL, 1.1, 140, 0.85, 0.1, [-70, -4, -90], [80, 90, 8], 22);
+  add([40, 1, 30], [-0.1, 0.5, -1], COOL, 1.0, 120, 0.85, 0.1, [-10, -4, -90], [110, 70, 8], 22);
   return L;
 }
 
