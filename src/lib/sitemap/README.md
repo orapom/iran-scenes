@@ -1,16 +1,34 @@
 # Site maps
 
-Every scene has a map of the whole place, inside and out, floor by floor, north up and geographically true: every
-building, room, court, garden, stair, street and water, whether the scene has built it yet or not. On the scene's page
-a «نقشه» button opens a small corner map that follows you; it grows to the full screen (button or `M`; `Esc` shrinks
-it). Click a built area to fly or walk there in explore mode; an area not built yet is hatched grey, says «هنوز ساخته
-نشده · not built yet» and does not take you anywhere. While the map is open a marker shows where the eye is, which way
-it looks and how wide it sees (a cone), on its floor (the map switches floors as you climb); outside explore mode it
-shows the set view's camera (dashed). With the map closed nothing runs; open, it costs ~0.01 ms a frame.
+Every scene has a map of the whole place, inside and out, floor by floor and geographically true: every building, room,
+court, garden, stair, street and water, whether the scene has built it yet or not. On the scene's page a «نقشه» button
+opens a small corner map; it grows to the full map (button, a click on it, or `M`; `Esc` shrinks it). It is drawn as a
+**3D schematic model** from the scene's `sitemap.js`; a **2D** button shows the flat plan from above (SVG), which is
+also what shows when WebGL is not to be had.
+
+- **Corner map**: tilted, turning with you (the ▲/«ش» button keeps north up instead), wider when you fly fast or high;
+  you are the arrow, at your true height, with the cone of what you see; «ش» (north), your goal and the main places
+  ride on the rim and point the way; the line below says where you stand, on which floor and how far the goal is.
+- **Full map**: drag moves, right-drag / Shift-drag / two fingers turn and tilt, wheel or pinch zooms; keys: arrows or
+  WASD, `+` `-`, `Q` `E` turn, `R` `F` tilt, `PageUp` `PageDown` floors, `0` the whole place again. The part under the
+  pointer lifts and lights with its name, kind, floor and state; a click takes you there in explore mode (a finger's
+  first tap selects, with «برو» and «مقصد کن» buttons). A part not built yet is a hatched ghost, says «هنوز ساخته نشده ·
+  not built yet» and takes you nowhere. A long press or the other button sets a **goal**: a route on the map (along
+  `paths` where they lead there, else straight) and a soft pin with the distance in the scene, until you arrive.
+- **Floors**: «همه · Whole» shows everything standing; a building's roof turns to glass as you come near it and shows its
+  rooms. A chosen floor is solid, the floors over it ghosts, those under it faint; the layers button pulls them apart.
+- For screen readers and the keyboard every place is in a hidden list (Tab; Enter goes, Shift+Enter sets a goal).
+
+Cost: with the map closed and no goal set nothing runs, and closing frees the map's renderer and all it made. The corner
+map draws at most 30 times a second and only when you moved: 0.5-1.0 ms a drawing with the GPU at device pixel ratio 2,
+0.25-0.5 ms a frame. Behind the full map the scene is slowed (`view.setPace`).
 
 Files: `../sitemap.js` (the entry), `panel.js` (the panel), `data.js` (`prepare`, `check`), `geo.js` (scene metres ⇄
-lat/lon ⇄ east/north). The jump is `view.explore.goto(pos, yaw, pitch)` in `src/explore.js`. Drafts from
-OpenStreetMap: `tools/sitemap-from-osm.mjs`.
+lat/lon ⇄ east/north), `plan.js` (the flat map), `route.js`, `beacon.js` (the goal's pin in the scene), `style.js`,
+`words.js`; the 3D map, loaded when it first opens: `view3d.js` (renderer, camera, floors), `shape.js` (heights and
+defaults), `model.js` (the meshes), `region.js` (plans cut and joined), `solids.js`, `mesh.js`, `materials.js`,
+`colours.js`, `relief.js` + `land.js` (terrain), `guide3d.js` (you, the route), `labels.js`, `input.js`. The jump is
+`view.explore.goto(pos, yaw, pitch)` in `src/explore.js`. Drafts from OpenStreetMap: `tools/sitemap-from-osm.mjs`.
 
 ## Adding a map to a scene
 
@@ -23,14 +41,14 @@ OpenStreetMap: `tools/sitemap-from-osm.mjs`.
 2. Write `src/scenes/<id>/sitemap.js` (below): keep the real outlines, give every area its fa/en name, kind, floor and
    `built` flag, add what OSM lacks (rooms, upper floors, stairs) from measured plans and the scene's own layout, and a
    `goto` for each built area. `node -e "import('./src/scenes/<id>/sitemap.js').then(async m => console.log((await import('./src/lib/sitemap/data.js')).check(m.sitemap)))"`
-   prints what is wrong (nothing when it is fine).
+   prints what is wrong (nothing when it is fine); `check(m).warnings` lists the heights and roofs the 3D map had to guess.
 3. Hook it to the scene, beside `build` in its default export (loaded only when the page opens):
    `sitemap: () => import('./<id>/sitemap.js'),`
    The scene needs explore mode (`explore` from build) for clicks and the live marker.
 4. Record the map's sources in `places/<id>/SOURCES.md` (OpenStreetMap: "OpenStreetMap contributors, ODbL 1.0" and the
    object ids; plans; satellite tracing) and the fit of the scene to the earth in NOTES.md ("Site map").
 5. Check on the page (`?map=full` opens it, `?debug=1` gives `window.__sitemap`): day and night, desktop and phone,
-   every built area's click lands somewhere sensible, the marker follows you and the floors switch as you climb.
+   3D and 2D, every built area's click lands somewhere sensible, the marker follows you and the floors switch as you climb.
 
 ## Keeping it current
 
@@ -69,12 +87,54 @@ export const sitemap = {
 };
 ```
 
+### The third dimension (all optional)
+
+Without these a map still stands up, from defaults by kind and floor (`shape.js`); with them it is true. Metres.
+
+```js
+  view: { az: 180, tilt: 60 },   // of the whole map: the bearing the full map opens looking along (default 0: north up)
+  relief,                        // the land, for hills and mountains (below)
+  ground: [{ poly, base: 15 }],  // plain nameless ground at another height under the site
+  areas: [{ ...,
+    h: 26.8,                     // height of the walls (a flat thing's thickness; the dome's own height for kind 'roof')
+    base: 1.36,                  // its foot above its floor's z; rooms in a building with a base stand on that base
+    roof: 'dome',                // flat | dome | gable | vault | hip | cone | none
+    fill: '#4fb3b0',             // its own colour, e.g. a turquoise dome
+    solids: [                    // simple true-sized solids on or in it; y: metres over its foot (a dome: the roof)
+      { kind: 'dome', at: [x, z], r: 4, h: 5 },        // dome | minaret | tower | iwan | column | tree
+      { kind: 'iwan', at: [x, z], r: 5, h: 14, yaw: 0, d: 3 },   // r: half its width; yaw: the way it opens (as goto)
+    ],
+    detail: {
+      parts: [{ poly, base, h, roof }],   // pieces of other heights: a garden that climbs, a block with lower wings
+      trees: 90, treeH: 15, slim: true,   // how many schematic trees (gardens have some; false: none), how tall, slender
+      rise: 1.7,                          // how high the roof rises over the walls
+      up: 1.57,                           // a stair's way up, as a yaw
+    },
+  }],
+  paths: [{ ..., width: 4, h: 3 }],       // a street's width; a wall's height
+```
+
+A building with rooms, halls, iwans, stairs or courts on the map (their middle inside it, same floor) is cut open round
+them: draw its true outline and its rooms' true outlines, and the walls between come out as thick as they are.
+
+**Relief**: `relief: { box: [x0, z0, x1, z1], fn: (x, z) => y }` from the scene's own height function, or, when that is
+heavy, a grid sampled from it once into `src/scenes/<id>/relief.js` (about 30 KB):
+```sh
+node tools/sitemap-relief.mjs --module src/scenes/sabalan/terrain.js --call "makeLand().land(x, z)" --box -480,-1180,480,70 --n 150 --out src/scenes/sabalan/relief.js
+node tools/sitemap-relief.mjs --url http://localhost:8102/falak-ol-aflak/ --box -150,-110,150,140 --cap 32.8 --out src/scenes/falak-ol-aflak/relief.js
+```
+Flat areas and paths are painted on it, buildings stand on it, contour lines follow it. Examples: `shazdeh-garden`
+(parts, bases), `soltaniyeh` (floors, dome), `falak-ol-aflak` (hill), `sabalan` (mountain).
+
 The marker's floor is explore's own level (`view.explore.level`, a scene with `explore.levels`) when the map has a floor
 with that id, else the highest floor whose `z` is at or below the eye's feet (+1 m). Name the map's floors as the
 scene's explore levels and a click also lands on the right level (`goto.level`, else the area's first floor). Faint areas (other floors)
 switch to their floor when clicked.
 
 ## Changes
+- 22 Dec 2026: the 3D map: a schematic model instead of the flat drawing (which stays as the 2D view and the fallback),
+  the corner map in motion, floors pulled apart, goals with a route and a pin, relief; new optional fields `h`, `base`,
+  `roof`, `solids`, `detail`, `ground`, `view`, `relief`, path `width` and `h`. Every older `sitemap.js` works unchanged.
 - 22 Dec 2026: review fixes: opens on the viewer's floor, floor buttons in one scrolling row, no name under the dot.
 - 22 Dec 2026: follows explore's levels (floors joined by stairs) when the floor ids match.
 - 22 Dec 2026: the corner map follows the eye; the full map opens on the whole place; small areas show their names when zoomed in.

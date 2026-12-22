@@ -1,6 +1,7 @@
 // A site map's data made ready to draw: every area and path in east/north metres (north up), the floors in order,
 // each area's centre and where a click takes you. The format is in ./README.md; check(map) lists what is wrong.
 import { ptsToScene, sceneToEN } from './geo.js';
+import { guesses } from './shape.js';
 
 export const KINDS = ['building', 'room', 'hall', 'iwan', 'court', 'garden', 'terrace', 'stair', 'street', 'path', 'water',
   'roof', 'tower', 'wall', 'gate', 'hill', 'park', 'area'];
@@ -37,7 +38,7 @@ export function prepare(map) {
   if (!(e1 > e0)) { e0 = n0 = -50; e1 = n1 = 50; }
   // the floor for an eye at height y (scene metres): the highest floor at or below the feet (a metre's grace)
   const floorOf = (y) => { let f = floors[0]; for (const g of floors) if (g.z <= y - 1.6 + 1) f = g; return f; };
-  return { map, floors, areas, paths, labels, box: [e0, n0, e1, n1], toEN, floorOf };
+  return { map, floors, areas, paths, labels, box: [e0, n0, e1, n1], toEN, floorOf, at: (item, p) => en(item, [p])[0], toScene: (c) => enToSceneXZ(map, c) };
 }
 // back from the centre (east/north, real metres) to scene [x, z], for the default goto
 function enToSceneXZ(map, [e, n]) {
@@ -45,7 +46,10 @@ function enToSceneXZ(map, [e, n]) {
   return [s * (e * c - n * sn), s * -(e * sn + n * c)];
 }
 
-// what is wrong with a map, as a list of strings (empty when it is fine)
+const ROOFS = ['flat', 'dome', 'gable', 'vault', 'hip', 'cone', 'none'], SOLIDS = ['dome', 'minaret', 'tower', 'iwan', 'column', 'tree'];
+
+// what is wrong with a map, as a list of strings (empty when it is fine); its `warnings` property lists what the 3D map
+// had to guess (heights and roofs not given), which is no error
 export function check(map) {
   const P = [], ids = new Set(), fl = new Set((map.floors || []).map((f) => f.id));
   if (!map.meta?.id || map.meta.kind !== 'sitemap') P.push('meta needs { id: "<place>/sitemap", kind: "sitemap", ... }');
@@ -62,6 +66,12 @@ export function check(map) {
     if (!(a.poly?.length >= 3)) P.push(`${a.id}: poly needs 3 points or more`);
     if (typeof a.built !== 'boolean') P.push(`${a.id}: built must be true or false`);
     if (a.built && !a.goto) P.push(`${a.id}: a built area wants goto { pos, yaw, pitch }`);
+    for (const k of ['h', 'base']) if (a[k] != null && !Number.isFinite(a[k])) P.push(`${a.id}: ${k} must be a number of metres`);
+    if (a.h != null && !(a.h > 0)) P.push(`${a.id}: h must be more than 0`);
+    if (a.roof && !ROOFS.includes(a.roof)) P.push(`${a.id}: roof "${a.roof}" is not one of ${ROOFS.join(', ')}`);
+    for (const s of a.solids || []) if (!SOLIDS.includes(s.kind) || !(s.at?.length === 2) || !(s.r > 0) || !(s.h > 0)) P.push(`${a.id}: a solid needs { kind: ${SOLIDS.join(' | ')}, at: [x, z], r, h }`);
   }
+  if (map.relief && !(map.relief.box?.length === 4 && (typeof map.relief.fn === 'function' || (map.relief.grid && map.relief.nx > 1 && map.relief.nz > 1)))) P.push('relief needs { box: [x0, z0, x1, z1] } and fn(x, z) or { nx, nz, grid }');
+  Object.defineProperty(P, 'warnings', { value: guesses(map), enumerable: false });
   return P;
 }

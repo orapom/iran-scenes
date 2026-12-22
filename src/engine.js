@@ -46,7 +46,7 @@ export function mount(host, sceneDef, opts = {}) {
   const col = Object.fromEntries(KEYS.map((k) => [k, new Color()]));
   const target = Object.fromEntries(KEYS.map((k) => [k, new Color()]));
   let night = 0, nightTarget = 0, easing = 0, ready = false, ext = null;
-  let last = 0, acc = 0, t = 0, raf = 0, dead = false; const t0 = performance.now();
+  let last = 0, acc = 0, t = 0, raf = 0, dead = false, pace = 0; const t0 = performance.now();
   function setTheme(theme, snap) {
     const pal = PALETTES[theme === 'night' ? 'night' : 'day'];
     for (const k of KEYS) { target[k].set(pal[k]); if (snap) col[k].copy(target[k]); }
@@ -332,6 +332,7 @@ export function mount(host, sceneDef, opts = {}) {
   function loop(now) {
     raf = 0;
     if (dead || document.hidden) { last = 0; return; }
+    if (pace && last && now - last < pace) { raf = requestAnimationFrame(loop); return; }   // slowed (setPace): something covers the scene
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60; last = now;
     acc += dt; t += dt;
     while (acc >= 1 / 60) { stepFlock(1 / 60); acc -= 1 / 60; }
@@ -358,6 +359,7 @@ export function mount(host, sceneDef, opts = {}) {
   const api = {
     canvas: cv, renderer, sky, eras, era, clock: ext?.clock || null, skyState: ext?.state || null,
     setTheme: (th) => setTheme(th, false),
+    setPace(ms) { pace = ms || 0; kick(); },   // draw at most every `ms` milliseconds (0: every frame), e.g. behind the full site map
     setZoom(z, sx = W / 2, sy = H / 2) { zm.tz = 1; zm.tx = zm.ty = 0; zoomAt(z, sx, sy); zm.z = zm.tz; zm.x = zm.tx; zm.y = zm.ty; },
     frame() { const a = performance.now(); stepFlock(1 / 60); render(t, 1 / 60); renderer.getContext().readPixels(0, 0, 1, 1, renderer.getContext().RGBA, renderer.getContext().UNSIGNED_BYTE, new Uint8Array(4)); return performance.now() - a; },
     destroy() {

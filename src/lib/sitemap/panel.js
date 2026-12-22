@@ -1,295 +1,202 @@
-// The site map panel on a scene's page: the whole place, north up, floor by floor, drawn as SVG from the scene's
-// sitemap data (./README.md). A button opens a small corner map; it grows to the full screen (or press M). Built areas
-// take you there in explore mode; areas not built yet are hatched grey and say so. While the map is open a marker
-// shows where the eye is, which way it looks and how wide it sees, on its floor; with the map closed nothing runs.
+// The site map panel on a scene's page: the whole place, floor by floor, drawn from the scene's sitemap data
+// (./README.md) as a 3D schematic model (./view3d.js, loaded when it first opens) or flat from above (./plan.js: the 2D
+// button, and the fallback without WebGL). A button opens a small corner map that turns with you; it grows to the full
+// map (or press M). Built areas take you there in explore mode; areas not built yet are hatched ghosts and say so. A
+// long press or the other mouse button sets a goal: a route on the map and a pin in the scene. With the map closed and
+// no goal set nothing runs, and everything the 3D map made is freed.
 //
 //   import { sitemapPanel } from '../lib/sitemap.js';
 //   const p = sitemapPanel(container, map, { getView: () => view, button: trElement });
-//   p.open('mini' | 'full'), p.close(), p.state, p.destroy()
+//   p.open('mini' | 'full'), p.close(), p.state, p.setFloor(id | null), p.setGoal(id | null), p.setMode('2d' | '3d'), p.destroy()
 import { prepare } from './data.js';
 import { yawToBearing } from './geo.js';
+import { addStyle } from './style.js';
+import { plan } from './plan.js';
+import { router } from './route.js';
+import { beacon } from './beacon.js';
+import { T, KIND, ICON, esc, metres } from './words.js';
 
-const NS = 'http://www.w3.org/2000/svg';
-const ICON_MAP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>';
-const T = {
-  map: 'نقشه', mapEn: 'Site map', grow: 'بزرگ کردن نقشه · Larger map', shrink: 'کوچک کردن · Smaller', close: 'بستن نقشه · Close',
-  notBuilt: 'هنوز ساخته نشده', notBuiltEn: 'not built yet', go: 'برو به', goEn: 'Go to', here: 'شما اینجایید', set: 'نمای صحنه',
-  north: 'ش', floors: 'طبقه‌ها · Floors', noExplore: 'این صحنه هنوز گردش ندارد', noExploreEn: 'this scene cannot be explored yet',
-};
-const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const FILL = {
-  building: '#c9a27a', tower: '#b98d62', wall: '#a88a6a', gate: '#d0a070', room: '#d9b994', hall: '#d9b994', iwan: '#e0c29c',
-  court: '#e8dcc4', terrace: '#d8cfae', garden: '#9fbf86', park: '#a9c68f', hill: '#bcae92', water: '#7fb2d6', stair: '#cdbfa6',
-  street: '#d6d0c4', path: '#d6d0c4', roof: '#b0906c', area: '#d2cbb8',
-};
-
+const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 export function sitemapPanel(container, mapData, { getView = () => null, button = null, start = null } = {}) {
-  const M = prepare(mapData);
-  addStyle();
-  // ---------------------------------------------------------------- the elements
-  const btn = document.createElement('button');
-  btn.type = 'button'; btn.className = 'btn sm-btn'; btn.innerHTML = `${ICON_MAP}<span lang="fa">${T.map}</span>`;
-  btn.title = 'نقشهٔ محوطه (M) · Site map'; btn.setAttribute('aria-expanded', 'false');
+  const M = prepare(mapData), k = 1 / (mapData.scale || 1), still = matchMedia('(prefers-reduced-motion: reduce)').matches; addStyle();
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn sm-btn'; btn.innerHTML = `${ICON.map}<span lang="fa">${T.map}</span>`; btn.title = 'نقشهٔ محوطه (M) · Site map'; btn.setAttribute('aria-label', 'نقشهٔ محوطه · Site map'); btn.setAttribute('aria-expanded', 'false');
   if (button) button.insertBefore(btn, button.firstChild); else container.append(btn);
-
+  const title = mapData.meta?.name || { fa: T.map, en: T.mapEn }, bt = (c, t, inner, more = '') => `<button type="button" class="sm-b ${c}" aria-label="${t}" title="${t}" ${more}>${inner}</button>`;
   const el = document.createElement('div'); el.className = 'sm'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'نقشهٔ محوطه · Site map');
-  el.innerHTML = `
-    <div class="sm-bar" dir="rtl">
-      <b lang="fa">${T.map}</b><span class="sm-en">${T.mapEn}</span>
-      <div class="sm-floors" role="radiogroup" aria-label="${T.floors}"></div>
-      <span class="sm-sp"></span>
-      <button type="button" class="sm-x sm-size" aria-label="${T.grow}" title="${T.grow}"></button>
-      <button type="button" class="sm-x sm-close" aria-label="${T.close}" title="${T.close}">×</button>
-    </div>
-    <div class="sm-view"><svg class="sm-svg" xmlns="${NS}"></svg>
-      <div class="sm-north" aria-hidden="true"><i></i><span>${T.north}</span><span class="sm-en">N</span></div>
-      <div class="sm-scale" aria-hidden="true"><i></i><span></span></div>
-      <div class="sm-tip" role="status" aria-live="polite" hidden></div>
-    </div>
-    <div class="sm-key" dir="rtl"><span><i class="sm-k-b"></i>ساخته شده · built</span><span><i class="sm-k-n"></i>${T.notBuilt} · ${T.notBuiltEn}</span><span><i class="sm-k-me"></i>${T.here}</span></div>`;
+  el.innerHTML = `<div class="sm-view"></div>
+    <div class="sm-top" dir="rtl"><div class="sm-title"><b lang="fa">${esc(title.fa)}</b><span class="sm-en">${esc(title.en)}</span></div><span class="sm-sp"></span>
+      ${bt('sm-drop', T.dropGoal, ICON.goal + '×', 'hidden')}${M.floors.length > 1 ? bt('sm-apart', T.apart, ICON.apart, 'aria-pressed="false"') : ''}${bt('sm-mode', T.flat, '')}${bt('sm-size', T.grow, '')}${bt('sm-close', T.close, ICON.close)}</div>
+    <div class="sm-floors" dir="rtl" role="radiogroup" aria-label="${T.floors}"></div>
+    ${bt('sm-dial', T.turnN, '<i><b lang="fa">ش</b></i>')}<div class="sm-zoom">${bt('sm-in', 'نزدیک‌تر · Closer', '+')}${bt('sm-out', 'دورتر · Farther', '−')}</div>
+    <div class="sm-scale" aria-hidden="true"><i></i><span></span></div>
+    <div class="sm-key" dir="rtl"><span><i class="sm-k-b"></i>${T.built} <span class="sm-en">${T.builtEn}</span></span><span><i class="sm-k-n"></i>${T.notBuilt} <span class="sm-en">${T.notBuiltEn}</span></span><span><i class="sm-k-me"></i>${T.here} <span class="sm-en">${T.hereEn}</span></span></div>
+    <div class="sm-line"><span class="sm-where" lang="fa"></span><button type="button" class="sm-b sm-dist" lang="fa" aria-label="${T.dropGoal}" title="${T.dropGoal}" hidden></button>${bt('sm-fl', T.floors, '')}${bt('sm-hn', T.turnN, '')}</div>
+    <div class="sm-card" hidden></div><div class="sm-tip" role="status" aria-live="polite" hidden></div><ul class="sm-list" aria-label="${T.parts}"></ul>`;
   container.append(el);
-  const svg = el.querySelector('svg'), viewEl = el.querySelector('.sm-view'), floorsEl = el.querySelector('.sm-floors');
-  const sizeBtn = el.querySelector('.sm-size'), tip = el.querySelector('.sm-tip'), scaleEl = el.querySelector('.sm-scale');
+  const $ = (q) => el.querySelector(q), viewEl = $('.sm-view'), floorsEl = $('.sm-floors'), tip = $('.sm-tip'), card = $('.sm-card'), scaleEl = $('.sm-scale'), dial = $('.sm-dial i'), whereEl = $('.sm-where'), distEl = $('.sm-dist'), flBtn = $('.sm-fl'), hnBtn = $('.sm-hn'), listEl = $('.sm-list'), modeBtn = $('.sm-mode'), sizeBtn = $('.sm-size'), dropBtn = $('.sm-drop'), apartBtn = $('.sm-apart');
 
-  // ---------------------------------------------------------------- the drawing (true metres: x east, y = -north)
-  const pts = (P) => P.map(([e, n]) => `${e.toFixed(2)},${(-n).toFixed(2)}`).join(' ');
-  const pad = Math.max(8, 0.06 * Math.max(M.box[2] - M.box[0], M.box[3] - M.box[1]));
-  const full = { x: M.box[0] - pad, y: -M.box[3] - pad, w: M.box[2] - M.box[0] + 2 * pad, h: M.box[3] - M.box[1] + 2 * pad };
-  let vb = { ...full };
-  svg.innerHTML = `<defs><pattern id="sm-hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#9a9a9a" fill-opacity=".22"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8a8a8a" stroke-width="2.2" stroke-opacity=".55"/></pattern></defs>
-    <g class="sm-areas"></g><g class="sm-paths"></g><g class="sm-labels"></g>
-    <g class="sm-me" hidden><path class="sm-cone"/><circle class="sm-dot" r="1"/></g>`;
-  const gA = svg.querySelector('.sm-areas'), gP = svg.querySelector('.sm-paths'), gL = svg.querySelector('.sm-labels');
-  const me = svg.querySelector('.sm-me'), cone = me.querySelector('.sm-cone'), dot = me.querySelector('.sm-dot');
-  // biggest first, so rooms and courts lie on top of their buildings
-  const area2 = (P) => { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return Math.abs(a / 2); };
-  const order = M.areas.map((a, i) => [area2(a.P), i]).sort((p, q) => q[0] - p[0]).map((p) => M.areas[p[1]]);
-  for (const a of order) {
-    const g = document.createElementNS(NS, 'polygon');
-    g.setAttribute('points', pts(a.P)); g.dataset.id = a.id;
-    g.setAttribute('class', `sm-a sm-${a.kind} ${a.built ? 'sm-built' : 'sm-not'}`);
-    g.style.setProperty('--f', a.fill || FILL[a.kind] || FILL.area);
-    const t = document.createElementNS(NS, 'title'); t.textContent = `${a.name.fa} · ${a.name.en}${a.built ? '' : ` (${T.notBuilt} · ${T.notBuiltEn})`}`; g.append(t);
-    if (a.built) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', `${T.go} ${a.name.fa} · ${T.goEn} ${a.name.en}`); }
-    a.el = g; a.span = Math.sqrt(area2(a.P)); gA.append(g);
+  // ---------------------------------------------------------------- the two drawings: `flat` (SVG) and `deep` (3D)
+  let state = 'closed', mode = keep('sm-mode') === '2d' ? '2d' : '3d', no3d = false, flat = null, deep = null, loading = null, seq = 0;
+  let floor = null, pinned = false, auto = null, headUp = keep('sm-north') !== '1', chosen = -1, goal = null, me = null;
+  const drawing = () => (mode === '2d' || no3d ? '2d' : '3d'), theme = () => (document.documentElement.dataset.theme === 'night' ? 'night' : 'day');
+  function draw() {   // have the drawing the state asks for, and only that
+    if (drawing() === '2d') {
+      drop3d(); if (!flat) { flat = plan(M, viewEl, { state: () => state, onPick: (a, why, how, off) => { if (!a) return open('full'); if (off) { pickFloor(a.floors[0]); return; } pick(M.areas.indexOf(a), why, how); }, onZoom: (m, w) => scaleBar(m, w) }); flat.setFloor(floor || auto || M.floors[0]); if (goal?.way) flat.goal(goal.way); }
+    } else {
+      flat?.destroy(); flat = null; if (deep || loading) return; const my = ++seq;
+      loading = Promise.all([import('./view3d.js'), import('./guide3d.js'), import('./labels.js'), import('./input.js')]).then(([a, b, c, d]) => {
+        loading = null; if (my !== seq || state === 'closed' || drawing() !== '3d') return;
+        const v = a.view3d(M, viewEl, { theme: theme(), still }); v.guide = b.guide(v); v.labels = c.labels(v, viewEl); v.onlost = () => { no3d = true; draw(); shape(); };
+        v.input = d.input(v, v.canvas, { full: () => state === 'full', onGrow: () => open('full'), onHover: hover, onPick: (i, x, y, why, how) => { if (i >= 0) pick(i, why, how, x, y); else unpick(); } });
+        deep = v; paintTheme(); if (goal?.way) v.guide.route(goal.way, goal.f); shape(true); wake();
+      }).catch((e) => { loading = null; if (my !== seq) return; console.info('site map: flat map instead of 3D:', e.message || e); no3d = true; if (state !== 'closed') { draw(); shape(); } });
+    }
   }
-  for (const p of M.paths) {
-    const g = document.createElementNS(NS, 'polyline'); g.setAttribute('points', pts(p.L)); g.setAttribute('class', `sm-p sm-p-${p.kind || 'path'}`);
-    if (p.name?.fa) { const t = document.createElementNS(NS, 'title'); t.textContent = `${p.name.fa}${p.name.en ? ' · ' + p.name.en : ''}`; g.append(t); }
-    p.el = g; gP.append(g);
+  function drop3d() { seq++; loading = null; if (!deep) return; deep.input.destroy(); deep.labels.destroy(); deep.dispose(); deep = null; }
+  function paintTheme() { if (!deep) return; deep.setTheme(theme()); deep.guide.colours(getComputedStyle(el).getPropertyValue('--pin').trim() || '#a2462c', theme() === 'night'); }
+  const themes = new MutationObserver(() => { if (deep && deep.theme !== theme()) { paintTheme(); wake(); } }); themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  const home = { az: 0, tilt: 48, ...mapData.view };   // north up, unless the map says from where it is best seen
+  // the camera for a new state: the whole place, or close behind you
+  function shape(first) {
+    if (flat) { if (state === 'full') flat.reset(); else flat.fit(); if (me) flat.marker(me); return; } if (!deep) return; deep.resize(); deep.explode(state === 'full' && apartBtn?.getAttribute('aria-pressed') === 'true');
+    if (state === 'full') { deep.labels.hideRim(); deep.off.x = 0; const [W] = deep.size; deep.off.y = W < 700 ? -0.07 : 0; deep.pose(deep.fit(home.tilt, home.az, W < 700 ? 0.86 : 0.84), first ? 0 : 0.9); deep.setInside(null, null); deep.setFloor(floorIx()); }
+    else { deep.off.x = 0; deep.off.y = 0.2; deep.setFloor(null); if (me) follow(0.6, true); }
+    last.x = NaN; wake();
   }
-  // labels: every named area (its centre or `label`) plus the map's own labels
-  const labelOf = (fa, en, c, cls, item) => {
-    const g = document.createElementNS(NS, 'text'); g.setAttribute('class', `sm-t ${cls}`); g.setAttribute('x', c[0].toFixed(2)); g.setAttribute('y', (-c[1]).toFixed(2));
-    g.innerHTML = `<tspan class="sm-fa">${esc(fa)}</tspan>${en ? `<tspan class="sm-tl-en" x="${c[0].toFixed(2)}" dy="1.25em">${esc(en)}</tspan>` : ''}`;
-    item.tel = g; gL.append(g);
-  };
-  for (const a of M.areas) if (a.name?.fa && !a.nolabel) labelOf(a.name.fa, a.name.en, a.c, a.built ? 'sm-tb' : 'sm-tn', a);
-  for (const l of M.labels) labelOf(l.name?.fa || l.fa, l.name?.en || l.en, l.c, 'sm-tx', l);
-  const labelItems = [...M.areas, ...M.labels].filter((a) => a.tel);
+  const floorIx = () => (floor ? M.floors.indexOf(floor) : null);
 
   // ---------------------------------------------------------------- floors
-  let floor = M.floors.find((f) => f.id === mapData.startFloor) || M.floors[0], pinned = 0, lastAuto = null;
-  floorsEl.innerHTML = M.floors.length > 1 ? M.floors.map((f) => `<button type="button" role="radio" data-f="${esc(f.id)}"><b lang="fa">${esc(f.name.fa)}</b><span class="sm-en">${esc(f.name.en)}</span></button>`).join('') : '';
-  floorsEl.hidden = M.floors.length < 2;
-  const setFloor = (f, byHand) => {
-    if (!f) return; floor = f; if (byHand) pinned = performance.now();
-    for (const b of floorsEl.querySelectorAll('button')) b.setAttribute('aria-checked', b.dataset.f === f.id);
-    for (const a of M.areas) { const on = a.floors.includes(f.id); a.el.classList.toggle('sm-off', !on); if (a.tel) a.tel.classList.toggle('sm-off', !on); if (a.built) a.el.setAttribute('tabindex', on ? '0' : '-1'); }
-    // this floor's areas on top (biggest first among them), the faint ones of other floors under them
-    for (const a of order) if (!a.floors.includes(f.id)) gA.append(a.el);
-    for (const a of order) if (a.floors.includes(f.id)) gA.append(a.el);
-    for (const p of M.paths) p.el.classList.toggle('sm-off', !p.floors.includes(f.id));
-    for (const l of M.labels) l.tel.classList.toggle('sm-off', !l.floors.includes(f.id));
-  };
-  floorsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setFloor(M.floors.find((f) => f.id === b.dataset.f), true); });
-  setFloor(floor);
-
-  // ---------------------------------------------------------------- view box, zoom and pan, the scale bar
-  let rect = { width: 1, height: 1, left: 0, top: 0 };   // the svg's box, read on open and resize only
-  const measure = () => { rect = svg.getBoundingClientRect(); };
-  const applyVB = (remeasure) => {
-    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-    if (remeasure !== false) measure(); const r = rect; if (!r.width) return;
-    const mpp = Math.max(vb.w / r.width, vb.h / r.height);   // metres per css px (preserveAspectRatio meet)
-    svg.style.setProperty('--mpp', mpp);
-    const want = mpp * Math.min(110, r.width * 0.3), steps = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
-    const len = steps.reduce((b, s) => (s <= want ? s : b), steps[0]);
-    scaleEl.firstElementChild.style.width = `${len / mpp}px`; scaleEl.lastElementChild.textContent = len >= 1000 ? `${len / 1000} km` : `${len} m`;
-    dot.setAttribute('r', (5 * mpp).toFixed(2)); if (remeasure !== false) markerDirty = true;
-    // a name only where its area is big enough on screen to hold it (zoom in for the small ones)
-    if (remeasure !== false) for (const a of M.areas) if (a.tel) a.tel.classList.toggle('sm-small', a.span / mpp < 46);
-  };
-  const zoomAt = (k, cx, cy) => {   // k > 1 zooms in, about the css point (cx, cy) in the svg
-    const r = svg.getBoundingClientRect(), mpp = Math.max(vb.w / r.width, vb.h / r.height);
-    const ox = vb.x + (vb.w - r.width * mpp) / 2, oy = vb.y + (vb.h - r.height * mpp) / 2;
-    const px = ox + cx * mpp, py = oy + cy * mpp;
-    const w = Math.min(full.w * 1.5, Math.max(12, vb.w / k)), kk = vb.w / w, h = vb.h / kk;
-    vb = { x: px - (px - vb.x) / kk, y: py - (py - vb.y) / kk, w, h }; applyVB();
-  };
-  svg.addEventListener('wheel', (e) => { if (state !== 'full') return; e.preventDefault(); const r = svg.getBoundingClientRect(); zoomAt(Math.exp(-Math.max(-100, Math.min(100, e.deltaY)) * 0.0025), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-  const ptr = new Map(); let pinch = 0, moved = 0;
-  svg.addEventListener('pointerdown', (e) => { ptr.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; if (ptr.size === 2) { const [a, b] = [...ptr.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
-  svg.addEventListener('pointermove', (e) => {
-    if (!ptr.has(e.pointerId) || state !== 'full') return;
-    const [x0, y0] = ptr.get(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]);
-    const r = svg.getBoundingClientRect(), mpp = Math.max(vb.w / r.width, vb.h / r.height);
-    if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoomAt(d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); pinch = d; moved += 10; return; }
-    moved += Math.abs(e.clientX - x0) + Math.abs(e.clientY - y0);
-    if (moved > 4) { svg.setPointerCapture?.(e.pointerId); vb.x -= (e.clientX - x0) * mpp; vb.y -= (e.clientY - y0) * mpp; applyVB(); }
-  });
-  const up = (e) => { ptr.delete(e.pointerId); if (ptr.size < 2) pinch = 0; };
-  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-
-  // ---------------------------------------------------------------- clicks: go there, or say it is not built yet
-  let tipT = 0;
-  const say = (html) => { tip.innerHTML = html; tip.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { tip.hidden = true; }, 2600); };
-  const activate = (a) => {
-    if (!a.built) { say(`<b lang="fa">${esc(a.name.fa)}</b>: ${T.notBuilt}<span class="sm-en"> · ${esc(a.name.en)}: ${T.notBuiltEn}</span>`); return; }
-    const x = getView()?.explore;
-    if (!x) { say(`${T.noExplore}<span class="sm-en"> · ${T.noExploreEn}</span>`); return; }
-    const g = a.go, p = g.pos;
-    const f = M.floors.find((q) => q.id === a.floors[0]); if (f) setFloor(f, true);
-    x.goto(p, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly, level: g.level ?? (x.level !== undefined && M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined) });
-    if (state === 'full') open('mini');
-    say(`${T.go} <b lang="fa">${esc(a.name.fa)}</b><span class="sm-en"> · ${esc(a.name.en)}</span>`);
-  };
-  svg.addEventListener('click', (e) => {
-    if (moved > 6) return;
-    if (state === 'mini') { open('full'); return; }
-    const g = e.target.closest?.('.sm-a'); if (!g) return;
-    const a = M.areas.find((q) => q.id === g.dataset.id); if (!a) return;
-    // a faint area (another floor): show its floor first
-    if (g.classList.contains('sm-off')) { setFloor(M.floors.find((f) => f.id === a.floors[0]), true); say(`<b lang="fa">${esc(a.name.fa)}</b><span class="sm-en"> · ${esc(a.name.en)}</span>`); return; }
-    activate(a);
-  });
-  svg.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const g = e.target.closest?.('.sm-a'); if (!g) return; e.preventDefault();
-    const a = M.areas.find((q) => q.id === g.dataset.id); if (a) activate(a);
-  });
-
-  // ---------------------------------------------------------------- the marker: only while the map is open
-  const MINI_SPAN = mapData.miniSpan || 160;
-  let raf = 0, markerDirty = true; const last = { x: NaN, y: 0, z: 0, b: 0, f: 0, act: null };
-  const D = 180 / Math.PI;
-  function tick() {
-    raf = state === 'closed' ? 0 : requestAnimationFrame(tick);
-    const v = getView(), x = v?.explore, cam = x?.camera;
-    if (!cam) { me.hidden = true; return; }
-    const p = cam.position, e = cam.matrixWorld.elements;   // the camera looks along its -z column
-    const dx = -e[8], dz = -e[10], yaw = Math.atan2(-dx, -dz);
-    const hf = 2 * Math.atan(Math.tan(cam.fov / D / 2) * cam.aspect) * D;
-    if (!markerDirty && p.x === last.x && p.y === last.y && p.z === last.z && yaw === last.b && hf === last.f && x.active === last.act && x.level === last.lv) return;
-    last.lv = x.level;
-    last.x = p.x; last.y = p.y; last.z = p.z; last.b = yaw; last.f = hf; last.act = x.active; markerDirty = false;
-    const [E, N] = M.toEN(p.x, p.z), brg = yawToBearing(mapData.north || 0, yaw);
-    // the floor: explore's own level when the map has a floor of that id (scenes with `levels`), else by height
-    const fl = (x.active && M.floors.find((q) => q.id === x.level)) || M.floorOf(p.y);
-    if (fl !== lastAuto) { lastAuto = fl; if (performance.now() - pinned > 4000 || !pinned) setFloor(fl); }
-    // the cone: as long as a fifth of the view, at least 40 css px
-    // the corner map follows the eye: a square ~160 m across (the whole place if smaller), centred on it
-    if (state === 'mini') { const w = Math.min(Math.max(full.w, full.h), MINI_SPAN); vb = { x: E - w / 2, y: -N - w / 2, w, h: w }; applyVB(false); }
-    const r = rect, mpp = Math.max(vb.w / (r.width || 1), vb.h / (r.height || 1));
-    const L = Math.max(40 * mpp, Math.min(vb.w, vb.h) * (x.active ? 0.14 : 0.2)), a0 = (brg - hf / 2) / D, a1 = (brg + hf / 2) / D;
-    cone.setAttribute('d', `M0 0L${(Math.sin(a0) * L).toFixed(2)} ${(-Math.cos(a0) * L).toFixed(2)}A${L.toFixed(2)} ${L.toFixed(2)} 0 0 1 ${(Math.sin(a1) * L).toFixed(2)} ${(-Math.cos(a1) * L).toFixed(2)}Z`);
-    me.setAttribute('transform', `translate(${E.toFixed(2)} ${(-N).toFixed(2)})`);
-    me.classList.toggle('sm-set', !x.active); me.classList.toggle('sm-dim', fl.id !== floor.id);
-    me.querySelector('title')?.remove(); const t = document.createElementNS(NS, 'title'); t.textContent = x.active ? T.here : T.set; me.append(t);
-    me.hidden = false;
-    // no name under the dot: a label within ~34 px of it is hidden while the dot is there
-    const near = 34 * mpp, nx = E, ny = -N;
-    for (const t of nearLabels) t.classList.remove('sm-near'); nearLabels.length = 0;
-    for (const it of labelItems) { const c = it.c; if (Math.abs(c[0] - nx) < near * 2.2 && Math.abs(-c[1] - ny) < near) { it.tel.classList.add('sm-near'); nearLabels.push(it.tel); } }
+  const many = M.floors.length > 1; floorsEl.hidden = !many; flBtn.hidden = !many;
+  if (many) floorsEl.innerHTML = [...M.floors].reverse().map((f) => `<button type="button" role="radio" data-f="${esc(f.id)}"><b lang="fa">${esc(f.name.fa)}</b><span class="sm-en">${esc(f.name.en)}</span></button>`).join('') + `<button type="button" role="radio" data-f=""><b lang="fa">${T.whole}</b><span class="sm-en">${T.wholeEn}</span></button>`;
+  function setFloor(f, byHand) {   // f: a floor, or null for the whole place standing
+    floor = f; if (byHand) pinned = true;
+    for (const b of floorsEl.children) { const on = b.dataset.f === (f?.id || ''); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }
+    flat?.setFloor(f || auto || M.floors[0]); if (deep) { deep.setFloor(state === 'mini' && !pinned ? miniFloor() : floorIx()); } miniLine(); fillList(); wake();
   }
-  const nearLabels = [];
+  const pickFloor = (id) => setFloor(M.floors.find((f) => f.id === id) || null, true), miniFloor = () => (auto && M.floors.indexOf(auto) > 0 ? M.floors.indexOf(auto) : null);
+  floorsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { unpick(); pickFloor(b.dataset.f); } });
+  floorsEl.addEventListener('keydown', (e) => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d) return; e.preventDefault(); const L = [...floorsEl.children], n = L[(L.findIndex((b) => b.getAttribute('aria-checked') === 'true') + d + L.length) % L.length]; n.click(); n.focus(); });
+  flBtn.onclick = () => { const i = M.floors.indexOf((pinned && floor) || auto || M.floors[0]); setFloor(M.floors[(i + 1) % M.floors.length], true); };
+  function miniLine() { const f = (pinned && floor) || auto || M.floors[0]; flBtn.innerHTML = `<b lang="fa">${esc(f.name.fa)}</b>`; hnBtn.innerHTML = headUp ? ICON.up : '<b lang="fa">ش</b>'; hnBtn.title = hnBtn.ariaLabel = headUp ? T.turnN : T.turnMe; }
+  hnBtn.onclick = () => { headUp = !headUp; keep('sm-north', headUp ? '0' : '1'); miniLine(); last.x = NaN; follow(0.4, true); wake(); };
+  if (apartBtn) apartBtn.onclick = () => { const on = apartBtn.getAttribute('aria-pressed') !== 'true'; apartBtn.setAttribute('aria-pressed', on); if (mode === '2d') { mode = '3d'; draw(); shape(); } unpick(); if (deep) { deep.explode(on); deep.pose(on ? deep.fit(62, deep.want.az, 0.74, true) : deep.fit(home.tilt, home.az, 0.84), 0.8); wake(); } };
+
+  // ---------------------------------------------------------------- what is under the pointer, clicks, goals
+  let tipT = 0; const say = (h) => { tip.innerHTML = h; tip.hidden = false; clearTimeout(tipT); tipT = setTimeout(() => { tip.hidden = true; }, 2800); };
+  const cardOf = (a) => { const K = KIND[a.kind] || KIND.area, f = M.floors.filter((q) => a.floors.includes(q.id)); return `<b lang="fa">${esc(a.name.fa)}</b><div class="sm-ce">${esc(a.name.en)}</div><small>${K[0]}${many && f.length < M.floors.length ? ` · ${esc(f.map((q) => q.name.fa).join('، '))}` : ''} · ${a.built ? T.built : `<span class="sm-no">${T.notBuilt}</span>`}</small><small class="sm-ce">${K[1]}${many && f.length < M.floors.length ? ` · ${esc(f.map((q) => q.name.en).join(', '))}` : ''} · ${a.built ? T.builtEn : `<span class="sm-no">${T.notBuiltEn}</span>`}</small><div class="sm-acts">${a.built ? `<button type="button" class="sm-b sm-go">${T.goBtn}<span class="sm-en">${T.goBtnEn}</span></button>` : ''}<button type="button" class="sm-b sm-set2">${ICON.goal}${T.setGoal}<span class="sm-en">${T.setGoalEn}</span></button></div>`; };
+  function hover(i, x, y) {
+    if (chosen >= 0) return; deep?.heat(i ?? -1); deep?.canvas.classList.toggle('sm-over', i >= 0); wake(); if (!(i >= 0) || x === undefined) { card.hidden = true; return; }
+    if (card.dataset.i !== String(i)) { card.innerHTML = cardOf(M.areas[i]); card.dataset.i = i; } card.classList.remove('sm-dock'); card.hidden = false; const w = card.offsetWidth, h = card.offsetHeight, W = el.clientWidth, H = el.clientHeight; card.style.transform = `translate(${Math.min(W - w - 8, x + 16 + w > W - 8 ? Math.max(8, x - w - 14) : x + 16)}px,${Math.min(H - h - 8, y + 16)}px)`;
+  }
+  function choose(i) { chosen = i; deep?.heat(i); flat?.light(i, true); card.innerHTML = cardOf(M.areas[i]); card.dataset.i = i; card.classList.add('sm-dock'); card.hidden = false; el.classList.add('sm-picked'); const g = card.querySelector('.sm-go'); if (g) g.onclick = () => go(i); card.querySelector('.sm-set2').onclick = () => { unpick(); setGoal(i); }; wake(); }
+  function unpick() { if (chosen >= 0) flat?.light(chosen, false); chosen = -1; card.hidden = true; el.classList.remove('sm-picked'); card.dataset.i = ''; deep?.heat(-1); wake(); }
+  function pick(i, why, how) {
+    const a = M.areas[i]; if (why === 'goal') { unpick(); setGoal(i); return; }
+    if (how !== 'mouse' && how !== 'key' && chosen !== i) { unpick(); choose(i); return; } go(i);   // a finger first sees what it is
+  }
+  function go(i) {
+    const a = M.areas[i]; if (!a.built) { say(`<b lang="fa">${esc(a.name.fa)}</b>: ${T.notBuilt}<span class="sm-en">${esc(a.name.en)}: ${T.notBuiltEn}</span>`); return; }
+    const x = getView()?.explore; if (!x) { say(`${T.noExplore}<span class="sm-en">${T.noExploreEn}</span>`); return; }
+    const g = a.go; unpick(); x.hold = false; x.goto(g.pos, g.yaw ?? 0, g.pitch ?? 0, { fly: g.fly, level: g.level ?? (x.level !== undefined && M.floors.some((q) => q.id === a.floors[0]) ? a.floors[0] : undefined) });
+    if (goal?.i === i) setGoal(-1); if (state === 'full') open('mini'); say(`${T.go} <b lang="fa">${esc(a.name.fa)}</b><span class="sm-en">${esc(a.name.en)}</span>`);
+  }
+  const way = router(M); let pin = null;
+  function setGoal(i) {
+    goal = null; pin?.hide(); if (i == null || i < 0) { dropBtn.hidden = true; distEl.hidden = true; flat?.goal(null); deep?.guide.route(null); wake(); return; }
+    const a = M.areas[i], f = Math.max(0, M.floors.findIndex((q) => q.id === a.floors[0])), p = a.go && !a.go.fly && !a.go.guess ? M.toEN(a.go.pos[0], a.go.pos[2]) : a.c, x = getView()?.explore;
+    const s = a.go && !a.go.fly && !a.go.guess ? [a.go.pos[0], a.go.pos[2]] : M.toScene(a.c), y = a.go?.pos[1] != null && !a.go.fly ? a.go.pos[1] : (a.base ?? 0) + M.floors[f].z + 1.6;
+    goal = { i, a, f, p, s, y, at: null }; pin ||= beacon(container); pin.name(a.name); dropBtn.hidden = false; if (x) me = seen() || me; steer(true); say(`${T.goal}: <b lang="fa">${esc(a.name.fa)}</b><span class="sm-en">${T.goalEn}: ${esc(a.name.en)}</span>`); wake();
+  }
+  function steer(now) {   // the route again when you have moved; the pin every frame
+    if (!goal || !me) return; const { p, at } = goal;
+    if (now || !at || Math.hypot(at[0] - me.E, at[1] - me.N) > 2.5) { goal.at = [me.E, me.N]; goal.way = way(goal.at, p); const it = deep?.model.items[goal.i]; if (deep) { goal.way.y = Math.max(deep.model.topAt(...p, 0), it.ground ? 0 : it.y) + 0.4; deep.guide.route(goal.way, goal.f); } flat?.goal(goal.way); }
+    const x = getView()?.explore, gy = x?.active && x.heightAt ? x.heightAt(...goal.s) : NaN; if (Number.isFinite(gy) && Math.abs(gy + 1.6 - goal.y) < 12) goal.y = gy + 1.6;
+    const m = goal.way.m + Math.abs(me.y - goal.y * k), cam = x?.camera; const far = metres(m)[0]; if (distEl.dataset.m !== far) { distEl.dataset.m = far; distEl.innerHTML = `${far} <span aria-hidden="true">×</span>`; } distEl.hidden = false;
+    if (cam && state !== 'full') pin.show(cam, [goal.s[0], goal.y + 0.6, goal.s[1]], m); else pin.hide();
+    if (x?.active && !still && Math.hypot(me.E - p[0], me.N - p[1]) < 3.5 && Math.abs(me.y - goal.y * k) < 3) { const { a } = goal; setGoal(-1); say(`${T.arrived}: <b lang="fa">${esc(a.name.fa)}</b><span class="sm-en">${T.arrivedEn}</span>`); }
+  }
+
+  // ---------------------------------------------------------------- you: read from the scene's camera while the map is open
+  const last = { x: NaN }, D = 180 / Math.PI; let raf = 0, was = 0, drawn = 0, speed = 0;
+  function seen() {
+    const x = getView()?.explore, cam = x?.camera; if (!cam) return null; const p = cam.position, e = cam.matrixWorld.elements, dx = -e[8], dz = -e[10], yaw = Math.hypot(dx, dz) > 1e-3 ? Math.atan2(-dx, -dz) : last.b || 0, hf = 2 * Math.atan(Math.tan(cam.fov / D / 2) * cam.aspect) * D;
+    const [E, N] = M.toEN(p.x, p.z), fl = (x.active && M.floors.find((q) => q.id === x.level)) || M.floorOf(p.y); return { E, N, y: p.y * k, brg: yawToBearing(mapData.north || 0, yaw), yaw, hf, active: x.active, floor: fl, px: p.x, py: p.y, pz: p.z };
+  }
+  function follow(secs, snap) {   // the corner map's camera: behind you and above, wider when you are fast or high
+    if (!deep || !me || state !== 'mini') return; const [x, z] = deep.model.toXZ([me.E, me.N]), g = deep.model.topAt(me.E, me.N, 0), feet = Math.max(g, me.y - 1.6), base = Math.min(deep.bigSpan * 0.8, (mapData.miniSpan || 160) * 0.62), high = feet - g;
+    const span = Math.max(base * (1 + 0.9 * Math.min(1, Math.max(0, (speed - 3.5) / 22))), Math.min(deep.bigSpan, high * 1.5 + base * 0.6)); if (snap) wide = span; wide += (span - wide) * 0.06; if (Math.abs(span - wide) > 0.02 * span) deep.touch();
+    const p = { x, z, y: feet * 0.75 + g * 0.25, span: wide, az: headUp ? me.brg : 0, tilt: headUp ? 57 : 44 }; if (deep.moving && !snap) Object.assign(deep.want, { ...p, az: deep.want.az + ((p.az - deep.want.az + 540) % 360 + 360) % 360 - 180 }); else deep.pose(p, secs);
+    const en = [me.E, me.N], ix = M.floors.indexOf(me.floor); deep.setInside(en, ix, true); if (!pinned) deep.setFloor(miniFloor());
+  }
+  let wide = 100;
+  function tick(now = performance.now(), force) {
+    raf = 0; const alive = state !== 'closed' || goal; if (!alive) return; raf = requestAnimationFrame(tick); const dt = was ? Math.min(0.1, (now - was) / 1000) : 1 / 60; if (!force && state === 'mini' && now - was < 30) return; was = now;   // the corner map at 30 frames a second
+    const m = seen(); let moved = false;
+    if (m) {
+      moved = !(Math.abs(m.px - last.x) < 1e-3 && Math.abs(m.py - last.y) < 1e-3 && Math.abs(m.pz - last.z) < 1e-3 && Math.abs(m.yaw - last.b) < 2e-4 && Math.abs(m.hf - last.f) < 0.05 && m.active === last.act && m.floor === last.fl);
+      if (state !== 'closed' && !m.active && !Number.isNaN(last.x) && !force) moved = Math.hypot(m.px - last.x, m.py - last.y, m.pz - last.z) > 0.25 || Math.abs(m.yaw - last.b) > 0.01 || m.active !== last.act;   // the set view's own slow sway is not a move
+      const v = Number.isNaN(last.x) || !moved ? 0 : Math.hypot(m.px - last.x, m.pz - last.z) * k / dt; speed += ((v > 300 ? 0 : v) - speed) * Math.min(1, dt * 2.5);
+      if (moved || force) { Object.assign(last, { x: m.px, y: m.py, z: m.pz, b: m.yaw, f: m.hf, act: m.active, fl: m.floor }); me = m; if (m.floor !== auto) { auto = m.floor; if (state !== 'full') { pinned = false; if (!deep) setFloor(auto); else if (state === 'mini') deep.setFloor(miniFloor()); } for (const b of floorsEl.children) b.classList.toggle('sm-mefl', b.dataset.f === auto.id); miniLine(); } }
+    }
+    if (goal) steer();
+    if (state === 'closed') return;
+    if (flat) { if (moved || force) flat.marker(me); if (moved || force) where(); return; }
+    if (!deep) return;
+    if (moved || force) { const [x, z] = deep.model.toXZ([me.E, me.N]); deep.guide.marker({ x, z, y: me.y - 1.6, brg: me.brg, hf: me.hf, active: me.active, floor: M.floors.indexOf(me.floor) }); where(); }
+    if (state === 'mini' && (moved || force || speed > 0.05 || deep.dirty)) follow(0);
+    if (deep.frame(dt, force)) { drawn++; if (state === 'full') { deep.labels.full(chosen >= 0 ? chosen : +(card.hidden ? -9 : card.dataset.i || -9)); dial.style.transform = `rotate(${(-deep.cam.az).toFixed(1)}deg)`; dial.firstChild.style.transform = `rotate(${deep.cam.az.toFixed(1)}deg)`; bar3d(); } else deep.labels.mini(goal && deep.guide.goalAt); }
+  }
+  function wake() { if (!raf && (state !== 'closed' || goal)) { was = 0; raf = requestAnimationFrame(tick); } }
+  function where() { if (state !== 'mini' || !me) return; let b = null; for (const a of M.areas) if (a.built && a.floors.includes(me.floor.id) && (!b || a.A < b.A) && within(a.P, me.E, me.N)) b = a; const t = b ? b.name.fa : me.active ? '' : T.set; if (whereEl.textContent !== t) whereEl.textContent = t; }
+  const within = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+  for (const a of M.areas) { let s = 0; a.P.forEach((p, i) => { const q = a.P[(i + 1) % a.P.length]; s += p[0] * q[1] - q[0] * p[1]; }); a.A = Math.abs(s / 2); }
+  let barW = 0; function scaleBar(mpp, w) { const wantM = mpp * Math.min(110, w * 0.3), len = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].reduce((b, s) => (s <= wantM ? s : b), 1), px = Math.round(len / mpp); if (px === barW) return; barW = px; scaleEl.firstElementChild.style.width = `${px}px`; scaleEl.lastElementChild.textContent = len >= 1000 ? `${len / 1000} km` : `${len} m`; }
+  const bar3d = () => scaleBar(deep.cam.span / Math.min(...deep.size), deep.size[0]);   // true at the middle of the view
+
+  // ---------------------------------------------------------------- by keyboard and for screen readers: a list of the places
+  function fillList() {
+    if (state !== 'full' || drawing() === '2d') { listEl.innerHTML = ''; return; } const L = M.areas.map((a, i) => [a, i]).filter(([a]) => !floor || a.floors.includes(floor.id));
+    listEl.innerHTML = L.map(([a, i]) => `<li><button type="button" data-i="${i}" ${a.built ? '' : 'aria-disabled="true"'}>${esc(a.name.fa)} · ${esc(a.name.en)}${a.built ? '' : ` (${T.notBuilt} · ${T.notBuiltEn})`}</button></li>`).join('');
+  }
+  listEl.addEventListener('focusin', (e) => { const i = +e.target.dataset.i; if (!(i >= 0) || !deep) return; choose(i); const it = deep.model.items[i], [x, z] = deep.model.toXZ(it.a.c); deep.pose({ x, z, span: Math.min(deep.want.span, Math.max(40, it.box.L * 7)) }, 0.5); });
+  listEl.addEventListener('focusout', unpick);
+  listEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); e.stopPropagation(); setGoal(+e.target.dataset.i); } }); listEl.addEventListener('click', (e) => { const i = e.target.dataset.i; if (i !== undefined) go(+i); });
 
   // ---------------------------------------------------------------- open and close
-  let state = 'closed';
   function open(s = 'mini') {
-    if (s === 'full' && state !== 'full') vb = { ...full };   // the full map opens on the whole place
-    if (state === 'closed') { pinned = 0; lastAuto = null; }  // and on the floor the viewer is on
-    state = s; el.hidden = false; el.classList.toggle('sm-full', s === 'full'); el.classList.toggle('sm-mini', s === 'mini');
-    btn.setAttribute('aria-expanded', 'true'); btn.classList.add('sm-on');
-    sizeBtn.innerHTML = s === 'full' ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4v5H4M15 20v-5h5M4 4l5 5M20 20l-5-5"/></svg>' : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg>';
-    sizeBtn.title = sizeBtn.ariaLabel = s === 'full' ? T.shrink : T.grow;
-    if (s === 'mini') vb = { ...full };
-    requestAnimationFrame(applyVB); markerDirty = true;
-    if (!raf) raf = requestAnimationFrame(tick);
+    const from = state, r0 = from === 'mini' ? el.getBoundingClientRect() : null, v = getView(); state = s; el.hidden = false; el.classList.toggle('sm-full', s === 'full'); el.classList.toggle('sm-mini', s === 'mini'); document.body.classList.toggle('sm-open', s === 'full');
+    if (from === 'closed') { auto = null; last.x = NaN; speed = 0; } if (from !== s) { unpick(); pinned = false; tip.hidden = true; }
+    btn.setAttribute('aria-expanded', 'true'); btn.classList.add('sm-on'); el.setAttribute('aria-modal', s === 'full'); sizeBtn.innerHTML = s === 'full' ? ICON.shrink : ICON.grow; sizeBtn.title = sizeBtn.ariaLabel = s === 'full' ? T.shrink : T.grow;
+    v?.setPace?.(s === 'full' ? 140 : 0); if (v?.explore) v.explore.hold = s === 'full';   // the scene behind the full map runs slowly, and its keys wait
+    me = seen() || me; draw();
+    if (s === 'full' && from !== 'full') { const inn = me?.active && M.areas.some((a) => a.built && ['room', 'hall', 'iwan', 'stair'].includes(a.kind) && a.floors.includes(me.floor.id) && within(a.P, me.E, me.N)); setFloor(drawing() === '2d' ? me?.floor || M.floors[0] : inn || (me?.active && M.floors.indexOf(me.floor) > 0) ? me.floor : null); } else if (s === 'mini') setFloor(flat ? me?.floor || M.floors[0] : null);
+    modePaint(); shape(from === 'closed'); fillList();
+    if (r0 && s === 'full' && !still && el.animate) { const r = el.getBoundingClientRect(); el.animate([{ clipPath: `inset(${r0.top - r.top}px ${r.right - r0.right}px ${r.bottom - r0.bottom}px ${Math.max(0, r0.left - r.left)}px round 20px)` }, { clipPath: 'inset(0 round 20px)' }], { duration: 460, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
+    wake();
   }
-  function close() { state = 'closed'; el.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('sm-on'); if (raf) cancelAnimationFrame(raf); raf = 0; }
-  btn.onclick = (e) => { if (state === 'closed') open('mini'); else close(); if (e.detail) btn.blur(); };
-  sizeBtn.onclick = () => open(state === 'full' ? 'mini' : 'full');
-  el.querySelector('.sm-close').onclick = close;
+  function close() {
+    const v = getView(); v?.setPace?.(0); if (v?.explore) v.explore.hold = false; state = 'closed'; el.hidden = true; document.body.classList.remove('sm-open'); btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('sm-on'); unpick(); clearTimeout(tipT); drop3d(); flat?.destroy(); flat = null; if (raf) cancelAnimationFrame(raf); raf = 0; if (goal) wake();
+  }
+  function modePaint() { const d2 = drawing() === '2d'; modeBtn.innerHTML = d2 ? `${ICON.deep}<span class="sm-en">3D</span>` : `${ICON.flat}<span class="sm-en">2D</span>`; modeBtn.title = modeBtn.ariaLabel = d2 ? T.deep : T.flat; modeBtn.hidden = no3d; el.classList.toggle('sm-2d', d2); $('.sm-dial').hidden = d2; hnBtn.hidden = d2; const w = floorsEl.lastElementChild; if (w && many) w.hidden = d2; miniLine(); }
+  function setMode(m) { mode = m; keep('sm-mode', m); unpick(); draw(); if (m === '2d' && !floor) setFloor(auto || M.floors[0]); else if (m === '3d' && state === 'full') setFloor(null); modePaint(); fillList(); shape(true); last.x = NaN; wake(); }
+  modeBtn.onclick = () => setMode(drawing() === '2d' ? '3d' : '2d'); btn.onclick = (e) => { if (state === 'closed') open('mini'); else close(); if (e.detail) btn.blur(); }; sizeBtn.onclick = () => open(state === 'full' ? 'mini' : 'full'); $('.sm-close').onclick = close; dropBtn.onclick = distEl.onclick = () => setGoal(-1);
+  $('.sm-dial').onclick = () => { deep?.pose({ az: 0, tilt: home.tilt }, 0.6); wake(); }; const zoom = (q) => { if (deep) deep.input.zoom(q); else flat?.zoom(q); wake(); }; $('.sm-in').onclick = () => zoom(1.5); $('.sm-out').onclick = () => zoom(1 / 1.5);
   const onKey = (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) return;
-    if (e.code === 'KeyM') { e.preventDefault(); if (state === 'full') close(); else open('full'); }
-    else if (e.code === 'Escape' && state === 'full') { e.stopImmediatePropagation(); open('mini'); }
+    if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '')) return; const eat = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (e.code === 'KeyM') { e.preventDefault(); if (state === 'full') close(); else open('full'); return; } if (state !== 'full') return;
+    if (e.code === 'Escape') { eat(); if (chosen >= 0) unpick(); else open('mini'); return; } if (e.target?.closest?.('.sm-floors, .sm-list') && e.code.startsWith('Arrow')) { if (!e.code.endsWith('Up') && !e.code.endsWith('Down')) eat(); return; }
+    const A = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12], KeyA: [-0.12, 0], KeyD: [0.12, 0], KeyW: [0, -0.12], KeyS: [0, 0.12] }[e.code];
+    if (A) { eat(); if (deep) deep.input.move(...A); else flat?.move(A[0] * 600, A[1] * 600); } else if (e.key === '+' || e.key === '=') { eat(); zoom(1.3); } else if (e.key === '-') { eat(); zoom(1 / 1.3); } else if (e.code === 'KeyQ' || e.code === 'KeyE') { eat(); deep?.input.turn(e.code === 'KeyQ' ? -15 : 15); }
+    else if (e.code === 'KeyR' || e.code === 'KeyF') { eat(); deep?.input.turn(0, e.code === 'KeyR' ? -8 : 8); } else if (e.code === 'PageUp' || e.code === 'PageDown') { eat(); const L = drawing() === '2d' ? M.floors : [null, ...M.floors], i = L.indexOf(floor); setFloor(L[Math.min(L.length - 1, Math.max(0, i + (e.code === 'PageUp' ? 1 : -1)))], true); } else if (e.key === '0') { eat(); shape(); } wake();
   };
-  addEventListener('keydown', onKey, true);
-  const onResize = () => { if (state !== 'closed') applyVB(); };
-  addEventListener('resize', onResize);
-  if (start) open(start);
+  addEventListener('keydown', onKey, true); const ro = new ResizeObserver(() => { if (state === 'closed') return; const w = el.clientWidth; deep?.resize(); if (flat) flat.fit(); if (w !== ro.w && ro.w) shape(true); ro.w = w; wake(); }); ro.observe(el);
+  el.addEventListener('pointerdown', wake); el.addEventListener('pointermove', wake); el.addEventListener('wheel', wake, { passive: true });
+  miniLine(); if (start) open(start);
   return {
-    get state() { return state; }, open, close,
-    // for tests: one marker update, forced (its cost is the map's whole per-frame cost while open)
-    tickOnce() { markerDirty = true; const r0 = raf; tick(); if (!r0 && raf) { cancelAnimationFrame(raf); raf = 0; } else if (r0 && raf !== r0) { cancelAnimationFrame(raf); raf = r0; } }, setFloor: (id) => setFloor(M.floors.find((f) => f.id === id), true), data: M,
-    destroy() { close(); removeEventListener('keydown', onKey, true); removeEventListener('resize', onResize); el.remove(); btn.remove(); },
+    get state() { return state; }, get mode() { return drawing(); }, get deep() { return deep; }, get goal() { return goal; }, get drawn() { return drawn; }, open, close, setMode, data: M,
+    setFloor: (id) => setFloor(M.floors.find((f) => f.id === id) || null, true), setGoal: (id) => setGoal(typeof id === 'string' ? M.areas.findIndex((a) => a.id === id) : -1), go: (id) => go(M.areas.findIndex((a) => a.id === id)),
+    tickOnce() { const r = raf; tick(performance.now(), true); if (raf && raf !== r) { cancelAnimationFrame(raf); raf = r; } },   // for tests: one update, forced
+    destroy() { setGoal(-1); close(); pin?.destroy(); themes.disconnect(); ro.disconnect(); removeEventListener('keydown', onKey, true); el.remove(); btn.remove(); },
   };
-}
-
-// the panel's own look (it brings it with it, from the page's colours when it has them)
-function addStyle() {
-  if (document.getElementById('sm-style')) return;
-  const st = document.createElement('style'); st.id = 'sm-style';
-  st.textContent = `
-.sm{position:fixed;z-index:4;left:18px;top:66px;width:min(240px,42vw);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
-  background:color-mix(in srgb,var(--bg,#f6f1e8) 94%,transparent);color:var(--ink,#1f2420);border:1px solid color-mix(in srgb,var(--ink,#000) 14%,transparent);
-  box-shadow:0 6px 26px rgba(0,0,0,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font:13px/1.4 Vazirmatn,Vazir,Tahoma,"Geeza Pro",system-ui,sans-serif}
-.sm[hidden]{display:none}
-.sm.sm-full{left:max(12px,3vw);top:max(12px,3vh);right:max(12px,3vw);bottom:max(12px,3vh);width:auto}
-.sm-bar{display:flex;align-items:center;gap:6px;padding:6px 8px 6px 6px;flex-wrap:wrap}
-.sm-bar b{font-size:14px}.sm .sm-en{opacity:.7;font-size:11px;direction:ltr}
-.sm-sp{flex:1}
-.sm-x{all:unset;cursor:pointer;width:28px;height:28px;display:inline-grid;place-items:center;border-radius:50%;font-size:20px;line-height:1}
-.sm-x:hover,.sm-x:focus-visible{background:color-mix(in srgb,var(--ink,#000) 12%,transparent)}
-.sm-floors{display:flex;gap:3px;flex-wrap:nowrap;overflow-x:auto;min-width:0;flex:0 1 auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sm-floors::-webkit-scrollbar{display:none}
-.sm-floors button{flex:none;white-space:nowrap}.sm-floors button *{white-space:nowrap}
-.sm.sm-mini .sm-bar{flex-wrap:nowrap}.sm.sm-mini .sm-sp{display:none}.sm.sm-mini .sm-floors{flex:1 1 auto}
-.sm-floors button{all:unset;cursor:pointer;padding:2px 8px;border-radius:999px;display:inline-flex;gap:4px;align-items:baseline;border:1px solid color-mix(in srgb,var(--ink,#000) 15%,transparent)}
-.sm-floors button[aria-checked=true]{background:var(--ink,#1f2420);color:var(--bg,#fff)}
-.sm-floors button:focus-visible{outline:2px solid var(--pin,#a2462c)}
-.sm.sm-mini .sm-floors button{padding:1px 7px;font-size:11.5px}.sm.sm-mini .sm-bar{padding:4px 6px;gap:4px}.sm.sm-mini .sm-bar>b{display:none}.sm.sm-mini .sm-tip{font-size:11px;padding:4px 8px;top:6px}
-.sm.sm-mini .sm-floors .sm-en,.sm.sm-mini .sm-bar>.sm-en,.sm.sm-mini .sm-key{display:none}
-.sm-view{position:relative;flex:1;min-height:0}
-.sm.sm-mini .sm-view{height:min(220px,40vw)}
-.sm-svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.sm.sm-mini .sm-svg{cursor:zoom-in}
-.sm-a{fill:var(--f);stroke:color-mix(in srgb,var(--f) 55%,#000);stroke-width:calc(var(--mpp,.3) * 1px);vector-effect:non-scaling-stroke;stroke-width:1px}
-.sm-a.sm-built{cursor:pointer}
-.sm.sm-full .sm-a.sm-built:hover,.sm-a.sm-built:focus-visible{fill:color-mix(in srgb,var(--f) 70%,#fff);stroke:var(--pin,#a2462c);stroke-width:2px;outline:none}
-.sm-a.sm-not{fill:url(#sm-hatch);stroke:#8c8c8c;stroke-dasharray:3 2;cursor:not-allowed}
-.sm-a.sm-court.sm-built,.sm-a.sm-garden.sm-built,.sm-a.sm-park.sm-built,.sm-a.sm-hill.sm-built,.sm-a.sm-terrace.sm-built{fill-opacity:.85}
-.sm-off{opacity:.2;pointer-events:none}.sm-a.sm-off{pointer-events:auto;cursor:pointer}.sm-t.sm-off,.sm-t.sm-small,.sm-t.sm-near{display:none}
-.sm-p{fill:none;stroke:color-mix(in srgb,var(--ink,#000) 35%,transparent);stroke-width:1.5px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.sm-p-water{stroke:#5d9ccc;stroke-width:2.5px}.sm-p-wall{stroke:#7d6248;stroke-width:2.5px}.sm-p-stair{stroke-dasharray:2 2}
-.sm-t{font-size:calc(var(--mpp,.3) * 12px);text-anchor:middle;dominant-baseline:middle;fill:var(--ink,#1f2420);paint-order:stroke;stroke:var(--bg,#fff);stroke-width:calc(var(--mpp,.3) * 3px);stroke-linejoin:round;pointer-events:none;font-weight:600}
-.sm-t .sm-tl-en{font-size:.78em;font-weight:400;opacity:.8}
-.sm-tn{fill:color-mix(in srgb,var(--ink,#000) 60%,transparent);font-weight:400}
-.sm.sm-mini .sm-t{display:none}
-.sm-cone{fill:var(--pin,#a2462c);fill-opacity:.3;stroke:var(--pin,#a2462c);stroke-width:1.5px;vector-effect:non-scaling-stroke}
-.sm-dot{fill:var(--pin,#a2462c);stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
-.sm-me.sm-set .sm-cone{fill-opacity:.14;stroke-dasharray:4 3}.sm-me.sm-dim{opacity:.45}
-.sm-north{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;line-height:1.1;pointer-events:none;text-shadow:0 0 3px var(--bg,#fff)}
-.sm-north i{width:0;height:0;border:6px solid transparent;border-bottom:12px solid var(--pin,#a2462c);border-top:0}
-.sm-scale{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:6px;font-size:11px;pointer-events:none;text-shadow:0 0 3px var(--bg,#fff);direction:ltr}
-.sm-scale i{display:block;height:6px;border:2px solid var(--ink,#1f2420);border-top:0}
-.sm-tip{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:90%;padding:6px 12px;border-radius:12px;background:rgba(12,16,22,.78);color:#f3f1ea;text-align:center;direction:rtl;pointer-events:none}
-.sm-key{display:flex;gap:14px;flex-wrap:wrap;padding:6px 12px 8px;font-size:12px;opacity:.85}
-.sm-key i{display:inline-block;width:14px;height:10px;margin-inline-end:5px;vertical-align:-1px;border-radius:2px}
-.sm-k-b{background:#c9a27a}.sm-k-n{background:repeating-linear-gradient(45deg,#aaa 0 2px,transparent 2px 5px);border:1px dashed #8c8c8c}.sm-k-me{background:var(--pin,#a2462c);border-radius:50%!important;width:10px!important}
-.btn.sm-btn.sm-on{background:color-mix(in srgb,var(--glass,#fff) 60%,var(--ink,#000) 16%)}
-@media (max-width:600px){.sm{left:12px;top:60px}.sm.sm-mini .sm-view{height:150px}.sm .sm-bar b{font-size:13px}.btn.sm-btn span{display:none}}
-@media (prefers-reduced-motion:reduce){.sm *{transition:none}}`;
-  document.head.append(st);
 }

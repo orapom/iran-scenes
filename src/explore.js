@@ -7,6 +7,7 @@
 //   view.explore.goto([x, y, z], yaw, pitch)      go there (entering first if need be): a short flight to the nearest
 //                                                   place to stand at (x, z); y well above the ground there means fly;
 //                                                   an optional 4th argument, a floor's id or { fly, level }
+//   view.explore.hold = true                        its keys wait (the full site map is open and takes them)
 //   view.explore.level                              the id of the floor underfoot (cfg.levels; 'g' without them)
 //   view.explore.camera                             the camera (where the eye is and where it looks, any time)
 // Walking keeps the eye `eye` metres above what is underfoot, climbs steps, and is stopped by walls, columns, edges
@@ -394,7 +395,7 @@ export function explorer(ctx, cfg) {
   const hideHintSoon = () => { clearTimeout(hintTimer); hint.classList.remove('xp-show'); };
   const MINE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyE', 'KeyC', 'Space', 'KeyF', 'Escape', 'Equal', 'Minus', 'NumpadAdd', 'NumpadSubtract', 'Digit0', 'PageUp', 'PageDown']);
   function onKey(e) {
-    if (state !== 'on' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (state !== 'on' || api.hold || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (!MINE.has(e.code) && !['+', '-', '='].includes(e.key)) return;
     // the page's own keys (arrows go to the next place, + and - zoom) wait while exploring
