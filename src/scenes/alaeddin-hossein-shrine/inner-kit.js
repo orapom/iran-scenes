@@ -5,7 +5,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { nicheGeometry } from '../../lib/shrine/arch.js';
 import { Bag, arch, box, face, moulding, quads, reveal } from './kit.js';
 
-export const place = (B, S, ry, x, z, y = 0) => { for (const [m, L] of S.m) for (const g of L) B.add(m, g.rotateY(ry).translate(x, y, z)); return B; };
+export const place = (B, S, ry, x, z, y = 0) => { for (const [m, L] of S.m) for (const g of L) B.add(m, g.clone().rotateY(ry).translate(x, y, z)); return B; };   // copies, so one bag can be set in several places
 export const rect = (x0, x1, y0, y1) => [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
 // a raised guard of mirror teeth along a line of points
 export const guard = (S, M, pts, w = 0.09, d = 0.045, closed = false) => S.add(M, moulding(pts, w, d, closed));
@@ -19,12 +19,14 @@ export const vault = (o) => nicheGeometry({ w: o.w, spring: o.spring, apex: o.ap
 // the lunette over a wall under a vault, looking to +z
 export const lunette = (o, holes = []) => face(arch({ x: o.x ?? 0, w: o.w, y0: o.y0 ?? o.spring - 0.05, spring: o.spring, apex: o.apex }, 12), holes);
 
+// the same arch, w wider all round
+export const grow = (o, w) => arch({ ...o, w: o.w + 2 * w, apex: o.apex + w * 1.25 }, 14);
 // a flat strip of the toothed guard along x, its teeth across
 export const strip = (x0, x1, y0, y1, z = 0) => quads([[[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z], [0, 0, 1], [[0, x0], [0, x1], [y1 - y0, x1], [y1 - y0, x0]]]]);
 // the lower part of a wall: a field of glass over a marble dado, cut by arches that reach the floor, a guard round each
 export function lower(S, M, x0, x1, h, dado, holes = [], field = 'star', stone = 'onyx') {
-  S.add(M[field], face(rect(x0, x1, 0, h), holes.map((o) => arch({ y0: 0, ...o }, 14)))); for (const o of holes) guard(S, M.edge, arch({ y0: dado, ...o }, 14), 0.1, 0.03);
-  let a = x0; const E = [...holes].sort((p, q) => p.x - q.x).map((o) => [o.x - o.w / 2, o.x + o.w / 2]); E.push([x1, x1]); for (const [p, q] of E) { if (p - a > 0.03) { S.add(M[stone], box(a, p, 0, dado, -0.02, 0.035)); S.add(M.marble, box(a, p, dado, dado + 0.045, -0.02, 0.055)); S.add(M.marble, box(a, p, 0, 0.1, 0, 0.055)); } a = q; }
+  S.add(M[field], face(rect(x0, x1, 0, h), holes.map((o) => arch({ y0: 0, ...o }, 14)))); for (const o of holes) { guard(S, M.edge, arch({ ...o, y0: dado }, 14), 0.07, 0.03); guard(S, M.net, grow({ ...o, y0: dado }, 0.07), 0.17, 0.014); guard(S, M.edge, grow({ ...o, y0: dado }, 0.24), 0.05, 0.03); }   // a smooth band of lozenges between two guards follows every arch
+  let a = x0; const E = [...holes].sort((p, q) => p.x - q.x).map((o) => [o.x - o.w / 2, o.x + o.w / 2]); E.push([x1, x1]); for (const [p, q] of E) { if (p - a > 0.03) { S.add(M[stone], box(a, p, 0, dado, -0.02, 0.01)); S.add(M.marble, box(a, p, dado, dado + 0.035, -0.02, 0.018)); S.add(M.marble, box(a, p, 0, 0.09, 0, 0.02)); } a = q; }
 }
 // one row of hanging prisms from x0 to x1: each a kite of glass whose tip hangs at y0 and whose head reaches y1, leaning out
 // from o0 to o1; flat facets, six to a prism
@@ -44,5 +46,6 @@ export function cornice(S, M, x0, x1, y0, y1, out = 0.3) {
 export function capital(S, M, a, foot, y0, y1, tiers = 3) {
   const h = (y1 - y0 - 0.12) / tiers; for (let s = 0; s < 4; s++) { const T = new Bag(); for (let t = 0; t < tiers; t++) { const r0 = foot + (a - foot) * t / tiers, r1 = foot + (a - foot) * (t + 1) / tiers, n = 4 + t; T.add(M.hPlain, prisms(-r1, r1, y0 + t * h - h * 0.12, y0 + (t + 1) * h, r0, r1, n)); T.add(M.hPlain, face(rect(-r0, r0, y0 + t * h, y0 + (t + 1) * h)).translate(0, 0, r0 * 0.98)); }
     T.add(M.hEdge, strip(-a - 0.02, a + 0.02, y1 - 0.14, y1, a + 0.02)); T.add(M.hEdge, strip(-foot, foot, y0 - 0.07, y0 + 0.03, foot + 0.01)); place(S, T, s * Math.PI / 2, 0, 0); }
-  S.add(M.hStar, box(-foot, foot, y0 - 0.05, y0 - 0.04, -foot, foot)); S.add(M.hPlain, box(-a, a, y1 - 0.015, y1, -a, a));
+  S.add(M.black, box(-foot, foot, y0 + 0.1, y0 + 0.11, -foot, foot)); S.add(M.pierce, quads([[[-foot, y0 - 0.05, -foot], [foot, y0 - 0.05, -foot], [foot, y0 - 0.05, foot], [-foot, y0 - 0.05, foot], [0, -1, 0], [[0, 0], [2, 0], [2, 2], [0, 2]]]]));
+  for (let s = 0; s < 4; s++) { const T = new Bag(); T.add(M.hPlain, prisms(-foot, foot, y0 - 0.22, y0 + 0.06, foot - 0.02, foot + 0.05, 5)); place(S, T, s * Math.PI / 2, 0, 0); } S.add(M.hPlain, box(-a, a, y1 - 0.015, y1, -a, a));
 }

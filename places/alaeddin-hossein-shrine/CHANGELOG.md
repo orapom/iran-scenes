@@ -11,11 +11,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   dome's pattern laid out in the tiers of c2015-dome; night after c2018 (dim walls, bright green galleries, white iwan, red
   lanterns); the porch and the iwan's vault rebuilt; larger, thicker letters on the front; clock tower in cream with dark
   tile frames and its sign box; paving in mixed slabs; finer palm leaves; deep recesses in the halls' long walls; tiled
-  arches on the mosque's south wall. `src/lib/shrine/mirror.js` has a new option `salt`.
+  arches on the mosque's south wall. `src/lib/shrine/mirror.js` has a new option `salt`
+  (published from an old copy, which took the strapwork option of `imam-ali-shrine` off the live site for a few minutes; another
+  session put it back, both are there now: `briefs/PROGRESS.md`).
 - **Reviewed by:** Claude (`reviews/2026-12-22-before-pass2-claude.md`): points 1-6 and 8 done, 7, 9 and 10 in part.
   Orchestrator (`reviews/2026-12-22-after-pass1-orchestrator.md`): 1, 3, 4, 5, 6 done; 2: the live view already shows the whole
-  tower with its clock, the cabins stay; 7: measured again, see README. **Codex: unavailable.**
-- **Left:** the north hall, the mosque, the seminary and the clock tower inside, upper galleries, stairs (pass 3); names in the pier
+  tower with its clock, the cabins stay; 7: measured again, see README. The orchestrator on the first inside frames
+  (`reviews/2026-12-22-pass2-first-inside-frames-orchestrator.md`): 1 ordered star nets, lozenge bands along every arch, large stars only in
+  the vaults; 2 light by place, no sun indoors; 3 openings closed; 4 ribs, capitals with drops and a pierced foot; 5 dado flush,
+  greyer; 6 carpets grey-brown; 7 duller gold, red light behind the north grilles, texts sourced in NOTES; 8 walkers moved in part;
+  second look: dome paler, galleries with an inner arch and falling light, the lanterns' red graded, north hall explained in
+  PARTS. **Codex: unavailable.**
+- **Left:** the frame time (over the aim, see README); the north hall, the mosque, the seminary and the clock tower inside, upper galleries, stairs (pass 3); names in the pier
   strips and the friezes' texts; the tubs' garlands; portal frames and fountain of the square; no plan of the inside was found.
 
 ## 2026-12-22: pass 1, the evidence, the plan and the whole outside

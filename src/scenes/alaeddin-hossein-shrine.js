@@ -39,7 +39,7 @@ function build(ctx) {
   const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
   speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c.isPerspectiveCamera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck); if (P.visitors) P.visitors.userData.eye = eye;
   let frames = 0; const ensure = () => { if (done) return; done = true; const L = buildParts(PARTS, { ctx }, LATER); Object.assign(P, L.out); Object.assign(B.times, L.times); for (const o of Object.values(L.out)) { root.add(o); floors.push(...(o.userData.floors || [])); } P.pilgrims.userData.eye = eye; hooks = partHooks(root); delete root.userData.shrineMats; renderer.shadowMap.needsUpdate = true; if (last_) night(...last_); };
-  let last_ = null, indoor = 0; const reveal = () => { ensure(); for (const o of Object.values(P)) o.visible = true; };   // the walking grid reads only what is visible; show() hides again on the next frame
+  let last_ = null, indoor = 0, room = 0; const reveal = () => { ensure(); for (const o of Object.values(P)) o.visible = true; };   // the walking grid reads only what is visible; show() hides again on the next frame
   const show = () => { const e = eye, y = e.y < 12.6, tomb = y && Math.abs(e.x) < 9.1 && e.z < 7.6 && e.z > -9, hall = y && Math.abs(e.x) < 25.4 && e.z < -8.4 && e.z > -33.5, alley = y && Math.abs(e.x) < 13.2 && e.z < 11.4 && e.z > -9, near = Math.abs(e.x) < 40 && e.z < 40 && e.z > -40 && e.y < 22;
     indoor = tomb || hall ? 1 : alley ? 0.6 : 0; const deep = tomb || hall || alley || (y && Math.abs(e.x) < 9 && e.z < 30 && e.z > 0); if (!done) return;
     P.porticos.visible = near && !(hall && Math.abs(e.x) > 16); for (const k of ['tomb', 'zarih', 'furnish']) P[k].visible = deep; for (const k of ['inner-dome', 'crystal']) P[k].visible = deep; P['south-hall'].visible = tomb || hall || alley; P.pilgrims.visible = deep;
@@ -52,7 +52,7 @@ function build(ctx) {
     update(t, dt, cam) {
       if (cam0) { cam.position.set(cam0[0], cam0[1], cam0[2]); cam.lookAt(cam0[3], cam0[4], cam0[5]); if (cam0[6] && cam.fov !== cam0[6]) { cam.fov = cam0[6]; cam.updateProjectionMatrix(); } }
       else if (cam.aspect < 0.8) { const d = [cam.position.x - VIEW.pos[0], cam.position.y - VIEW.pos[1], cam.position.z - VIEW.pos[2]]; cam.position.set(-2 + d[0], 3.2 + d[1], 84 + d[2]); cam.lookAt(-0.3, 13.4, 0); }   // a phone's tall frame: from the far side of the square, so that both minarets stand in it
-      if (!done && (cam0 || ++frames > 8)) ensure(); if (cam0) eye.copy(cam.position); show();
+      if (!done && (cam0 || ++frames > 8)) ensure(); if (cam0) eye.copy(cam.position); show(); room = cam0 ? indoor : room + (indoor - room) * Math.min(1, dt * 2.5);
       hooks.update(t, dt, cam);
     },
     applyColors(col, n, sky) {
@@ -60,7 +60,7 @@ function build(ctx) {
       if (sky?.sunDir) {   // the front looks away from the drawn sun (which the sky eases into the frame): the light keeps that sun's side and height, but falls on the front, as the true sun does here from morning to evening
         const d = n < 0.5 ? sky.sunDir : sky.moonDir; aim.set(MathUtils.clamp(d.x * 1.3, -0.75, 0.75), Math.max(0.3, d.y), 0.62).normalize(); if (aim.distanceTo(last) > 0.004) { last.copy(aim); sun.position.copy(mid).addScaledVector(aim, 220); renderer.shadowMap.needsUpdate = true; } }
       night(col, n, sky); const k = C.U.uLamp.value; haze.copy(col.sky3).lerp(H.haze, 0.35 * (1 - n)); scene.fog.color.copy(haze);
-      sun.color.copy(H.sun).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.28, n); lights.hemi.color.copy(H.sky).lerp(H.skyN, k); lights.hemi.groundColor.copy(H.ground).lerp(H.groundN, k); lights.hemi.intensity = MathUtils.lerp(1.05, 0.42, k); lights.back.intensity = 0; lights.key.intensity = 0;
+      sun.color.copy(H.sun).lerp(H.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.28, n); lights.hemi.color.copy(H.sky).lerp(H.skyN, k); lights.hemi.groundColor.copy(H.ground).lerp(H.groundN, k); lights.hemi.intensity = MathUtils.lerp(1.05, 0.42, k) * (1 - 0.62 * room); lights.back.intensity = 0; lights.key.intensity = 0;
       for (const l of lamps) l.intensity = l.userData.k * k * (1 - 0.9 * indoor);
     },
     explore: {

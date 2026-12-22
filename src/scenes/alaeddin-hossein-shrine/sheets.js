@@ -57,14 +57,14 @@ export function greeting(k = 1, halo = false) { const [c, g] = canvas(Math.round
 // row of lozenges, white kites under the tip. One map pixel is one brick; v runs with the curve from neck to point.
 export const DOME_LEN = 15.05;
 export function domeSheet(k = 1) {
-  const W = 840, per = 0.05, H = Math.round(DOME_LEN / per), T = { t: [92, 162, 158], o: [218, 166, 82], w: [240, 236, 222], n: [48, 44, 74], b: [168, 122, 74], c: [205, 190, 160] };
+  const W = 840, per = 0.05, H = Math.round(DOME_LEN / per), T = { t: [88, 164, 162], o: [214, 172, 104], w: [240, 236, 222], n: [48, 44, 74], b: [168, 122, 74], c: [205, 190, 160] };
   const [c, g] = canvas(W, H), im = g.createImageData(W, H), R = rng(9);
   // a lozenge net `n` round, half-rows 5 courses high; medallions on axis 0 at row 0, half a step on at row 12, and so on
   const net = (x, y, n, y0, first) => {
     const bw = W / n, u = x / bw, r = (y - y0) / 5, a = u + r / 2, b = r / 2 - u, ia = Math.floor(a + 0.5), ib = Math.floor(b + 0.5), fa = a - ia, fb = b - ib, m = Math.max(Math.abs(fa), Math.abs(fb)), row = ia + ib, col = (ia - ib) / 2; let band = null, med = null;
-    for (let q = 0; q < 6 && !med; q++) { const ax = ((col - q * 3) % 6 + 9) % 6 - 3, d = Math.abs(ax), v = row - q * 12; if (Math.abs(v) + 2 * d <= 2) med = [v, ax]; else if (v + 2 * d >= 3) { const e = Math.floor((v + 2 * d - 3) / 4); band = e % 2 ? T.t : T.o; } }
+    for (let q = 0; q < 6 && !med; q++) { const ax = ((col - q * 3) % 6 + 9) % 6 - 3, d = Math.abs(ax), v = row - q * 12; if (Math.abs(v) + 2 * d <= 2) med = [v, ax]; else if (v + 2 * d >= 3) { const e = (v + 2 * d - 3) % 8; band = e < 3 ? T.o : T.t; } }
     if (med) { if (m > 0.45) return T.n; const heart = (Math.abs(med[0]) + 2 * Math.abs(med[1])) % 2 === 1 || (med[0] === 0 && med[1] === 0); return heart ? (m < 0.12 ? T.w : m < 0.32 ? T.t : T.w) : (m < 0.12 ? T.n : m < 0.34 ? T.w : T.t); }
-    if (!band) band = first; if (m > 0.45) return T.n; const cross = Math.min(Math.abs(fa + fb), Math.abs(fa - fb)) < 0.15 && m < 0.3; return m < 0.06 ? T.n : cross || m < 0.2 ? T.w : band; };
+    if (!band) band = first; if (m > 0.45) return T.n; const cross = Math.min(Math.abs(fa + fb), Math.abs(fa - fb)) < 0.15 && m < 0.3; return m < 0.06 ? T.n : cross || m < 0.25 ? T.w : band; };
   const at = (x, y) => {
     if (y < 2) return T.t; if (y < 4) return Math.floor(x / 3) % 2 ? T.w : T.n;
     if (y < 17) { const q = ((x % 60) + 60) % 60, d = Math.abs(q - 30), v = Math.abs(y - 10.5), z = v * 2.2 + d; if (d > 24 || z > 30) { const e = v * 2.2 + (30 - d); return e < 5 ? T.t : e < 9 ? T.o : e < 11.5 ? T.n : Math.floor((v * 2.2 + d) / 3) % 2 ? T.w : T.b; } return z < 5 ? T.o : z < 9 ? T.t : z < 20 ? (v < 2.2 && z < 17 ? T.o : z < 12 ? T.n : T.o) : z < 23 ? T.n : z < 26 ? T.w : T.b; }

@@ -16,14 +16,14 @@ const pat = (g, t, W, H, w) => { const p = g.createPattern(t, 'repeat'); p.setTr
 export const CARPET = [4.0, 2.75];
 export function carpet(k = 1) {
   const W = Math.round(1536 * k), H = Math.round(W * CARPET[1] / CARPET[0]), P = tilePainter({ W, H, w: CARPET[0], h: CARPET[1], seed: 61 }), { g } = P, R = P.rect, [w, h] = CARPET;
-  arab(P, R(0, 0, w, h), { ground: '#8d6d5e', line: '#a98d79', line2: '#6f5148', cols: ['#b79c84', '#6d5a58', '#a27a66'], rep: 0.42, weight: 0.7, grid: false });
-  P.fill(R(0, 0, w, 0.05), '#22222c'); P.fill(R(0, 0, 0.05, h), '#22222c');
+  arab(P, R(0, 0, w, h), { ground: '#85736a', line: '#988679', line2: '#75635b', cols: ['#a39283', '#746560', '#94806f'], rep: 0.42, weight: 0.7, grid: false });
+  P.fill(R(0, 0, w, 0.05), '#2a2a33'); P.fill(R(0, 0, 0.05, h), '#2a2a33');
   const frame = (a, b, col, o) => { for (const r of [R(a, a, w - a + 0.05, b), R(a, h - b + 0.05, w - a + 0.05, h - a + 0.05), R(a, a, b, h - a), R(w - b + 0.05, a, w - a + 0.05, h - a)]) o ? arab(P, r, o) : P.fill(r, col); };
-  frame(0.09, 0.42, null, { ground: '#6b5650', line: '#b49c86', cols: ['#a27a66', '#c2ae96', '#4c3f44'], rep: 0.33, weight: 0.8, grid: false }); frame(0.09, 0.115, '#c2ae96'); frame(0.40, 0.425, '#c2ae96'); frame(0.47, 0.485, '#5a4742');
+  frame(0.09, 0.42, null, { ground: '#74645d', line: '#9c8a7b', cols: ['#94806f', '#a89887', '#625551'], rep: 0.33, weight: 0.8, grid: false }); frame(0.09, 0.115, '#a39283'); frame(0.40, 0.425, '#a39283'); frame(0.47, 0.485, '#5a4742');
   const oval = (rx, ry, gr, ln, rep, e) => { const pts = Array.from({ length: 144 }, (_, i) => { const a = i / 144 * Math.PI * 2, q = 1 + 0.018 * Math.abs(Math.sin(a * 16)) + 0.1 * Math.pow(Math.abs(Math.cos(a)), 24); return [w / 2 + 0.025 + Math.cos(a) * rx * q, h / 2 + 0.025 + Math.sin(a) * ry * q]; }); arab(P, R(0, 0, w, h), { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], rep, weight: 0.7, pts, grid: false }); P.outline(pts, e, 0.02); };
   const med = (rx, ry, gr, ln, rep, e) => shamsa(P, w / 2 + 0.025, h / 2 + 0.025, rx, ry, { ground: gr, line: ln, cols: [ln, '#8d6d5e', ln], edge: e, n: 16, rep, w: 0.02 });
-  oval(1.36, 0.84, '#a48a78', '#c4b09a', 0.3, '#5a4742'); oval(1.2, 0.7, '#37343a', '#77685f', 0.09, '#c2ae96'); med(0.42, 0.2, '#8d6d5e', '#c4b09a', 0.2, '#c2ae96'); med(0.16, 0.08, '#37343a', '#b49c86', 0.1, '#c2ae96');
-  for (const s of [-1, 1]) shamsa(P, w / 2 + 0.025 + s * 1.5, h / 2 + 0.025, 0.13, 0.17, { ground: '#8d6d5e', edge: '#c2ae96', n: 4, rep: 0.1, w: 0.014 });
+  oval(1.36, 0.84, '#94837a', '#a89887', 0.3, '#75655c'); oval(1.2, 0.7, '#544d4d', '#7d7069', 0.09, '#a39283'); med(0.42, 0.2, '#85736a', '#a89887', 0.2, '#a39283'); med(0.16, 0.08, '#544d4d', '#a39283', 0.1, '#a39283');
+  for (const s of [-1, 1]) shamsa(P, w / 2 + 0.025 + s * 1.5, h / 2 + 0.025, 0.13, 0.17, { ground: '#85736a', edge: '#a39283', n: 4, rep: 0.1, w: 0.014 });
   weave(g, W, H); return tex(P.cv);
 }
 // one leaf of the kilim curtain: slanting rows of small lozenges in red, green, blue, orange and white in a white border (ls29, ls30)
@@ -44,12 +44,12 @@ export function grille(k = 1) {
 }
 // the gilt sheet over a grille with its stepped, lobed opening cut out (1 x 1 over the panel's upper part)
 export function zarihSpandrel(k = 1) {
-  const W = Math.round(512 * k), H = W, [c, g] = canvas(W, H); g.drawImage(repousse(k, '#d5a03c', '#7c5014', '#f7dc93').image, 0, 0, W, H); g.globalCompositeOperation = 'destination-out'; g.beginPath(); const n = 6; g.moveTo(0.06 * W, H); for (let i = 0; i < n; i++) { const x0 = 0.06 + 0.44 * i / n, x1 = 0.06 + 0.44 * (i + 1) / n, y0 = 0.98 - 0.86 * Math.pow(i / n, 0.9), y1 = 0.98 - 0.86 * Math.pow((i + 1) / n, 0.9); g.quadraticCurveTo(x0 * W, (y0 + y1) / 2 * H - H * 0.05, x1 * W, y1 * H); } for (let i = n; i > 0; i--) { const x0 = 0.94 - 0.44 * i / n, x1 = 0.94 - 0.44 * (i - 1) / n, y1 = 0.98 - 0.86 * Math.pow((i - 1) / n, 0.9), ym = (0.98 - 0.86 * Math.pow(i / n, 0.9) + y1) / 2; g.quadraticCurveTo(x1 * W, ym * H - H * 0.05, x1 * W, y1 * H); void x0; } g.lineTo(0.94 * W, H); g.closePath(); g.fill();
+  const W = Math.round(512 * k), H = W, [c, g] = canvas(W, H); g.drawImage(repousse(k, '#b98a40', '#5f3f16', '#e6c98a').image, 0, 0, W, H); g.globalCompositeOperation = 'destination-out'; g.beginPath(); const n = 6; g.moveTo(0.06 * W, H); for (let i = 0; i < n; i++) { const x0 = 0.06 + 0.44 * i / n, x1 = 0.06 + 0.44 * (i + 1) / n, y0 = 0.98 - 0.86 * Math.pow(i / n, 0.9), y1 = 0.98 - 0.86 * Math.pow((i + 1) / n, 0.9); g.quadraticCurveTo(x0 * W, (y0 + y1) / 2 * H - H * 0.05, x1 * W, y1 * H); } for (let i = n; i > 0; i--) { const x0 = 0.94 - 0.44 * i / n, x1 = 0.94 - 0.44 * (i - 1) / n, y1 = 0.98 - 0.86 * Math.pow((i - 1) / n, 0.9), ym = (0.98 - 0.86 * Math.pow(i / n, 0.9) + y1) / 2; g.quadraticCurveTo(x1 * W, ym * H - H * 0.05, x1 * W, y1 * H); void x0; } g.lineTo(0.94 * W, H); g.closePath(); g.fill();
   g.globalCompositeOperation = 'source-atop'; g.strokeStyle = '#f3dc9c'; g.lineWidth = 9 * k; g.stroke(); g.globalCompositeOperation = 'source-over'; return tex(c, false);
 }
 // the doors of the south side: two gilt leaves, each with three blue medallions, two small ones and two plates (bl17)
 export function zarihDoor(k = 1) {
-  const W = Math.round(640 * k), H = Math.round(1024 * k), P = tilePainter({ W, H, w: 1.0, h: 1.6, seed: 63 }), { g, X, Y } = P; g.drawImage(repousse(k, '#cf9a38', '#8a5a16', '#f3d88e').image, 0, 0, W, W); g.drawImage(repousse(k, '#cf9a38', '#8a5a16', '#f3d88e').image, 0, W, W, W);
+  const W = Math.round(640 * k), H = Math.round(1024 * k), P = tilePainter({ W, H, w: 1.0, h: 1.6, seed: 63 }), { g, X, Y } = P; g.drawImage(repousse(k, '#b88b42', '#6a4518', '#e2c688').image, 0, 0, W, W); g.drawImage(repousse(k, '#b88b42', '#6a4518', '#e2c688').image, 0, W, W, W);
   for (const x of [0.02, 0.51]) { P.outline([[x, 0.02], [x + 0.47, 0.02], [x + 0.47, 1.58], [x, 1.58]], '#f6e2a4', 0.018); P.outline([[x + 0.05, 0.05], [x + 0.42, 0.05], [x + 0.42, 1.55], [x + 0.05, 1.55]], '#7c5014', 0.01); const c = x + 0.235;
     for (const [y, r] of [[1.33, 0.115], [0.8, 0.12], [0.25, 0.115]]) shamsa(P, c, y, r, r * 1.05, { ground: '#2c3f7c', line: '#dfe4ee', cols: ['#dfe4ee'], edge: '#f6e2a4', n: 8, rep: 0.12, w: 0.012 }); for (const y of [1.06, 0.53]) shamsa(P, c, y, 0.045, 0.055, { ground: '#2c3f7c', edge: '#f6e2a4', n: 4, rep: 0.1, w: 0.008 });
     for (const y of [1.16, 0.41]) { P.fill(P.rect(c - 0.15, y - 0.028, c + 0.15, y + 0.028), '#e0b252'); P.outline([[c - 0.15, y - 0.028], [c + 0.15, y - 0.028], [c + 0.15, y + 0.028], [c - 0.15, y + 0.028]], '#7c5014', 0.007); } }
@@ -81,6 +81,8 @@ export function bumps(t) {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, dx = L[y * W + (x + 1) % W] - L[y * W + (x + W - 1) % W], dy = L[((y + 1) % H) * W + x] - L[((y + H - 1) % H) * W + x], l = 1 / Math.hypot(dx * 2.4, dy * 2.4, 1); d[i * 4] = (0.5 - dx * 1.2 * l) * 255; d[i * 4 + 1] = (0.5 + dy * 1.2 * l) * 255; d[i * 4 + 2] = (0.5 + 0.5 * l) * 255; d[i * 4 + 3] = 255; }
   g.filter = 'none'; g.putImageData(a, 0, 0); const n = tex(c); n.colorSpace = ''; n.repeat.copy(t.repeat); n.wrapS = t.wrapS; n.wrapT = t.wrapT; return n;
 }
+// the underside of a hanging capital: a star lattice open to the dark above it (int2015-2)
+export function pierced(k = 1) { void k; const P = tilePainter({ W: 256, H: 256, w: 0.42, h: 0.42, seed: 72 }); girih(P, P.rect(0, 0, 0.42, 0.42), { ground: '#101214', line: '#c9c2ae', star: '#1a1d20', rep: 0.21, w: 0.022 }); return P.texture(true); }
 export function wood(col) { const S = 256, [c, g] = canvas(S, S), R = rng(81); g.fillStyle = col; g.fillRect(0, 0, S, S); for (let i = 0; i < 130; i++) { const x = R() * S, w = 0.6 + R() * 2.4; g.strokeStyle = R() < 0.5 ? 'rgba(50,24,8,0.14)' : 'rgba(255,222,170,0.10)'; g.lineWidth = w; for (const o of [-S, 0, S]) { g.beginPath(); g.moveTo(x + o, 0); g.bezierCurveTo(x + o + 5 * R(), S * 0.3, x + o - 5 * R(), S * 0.7, x + o, S); g.stroke(); } } return tex(c); }
 // a standing screen: a pointed panel of navy girih with pale flowers in a pale wooden frame (nd18, int2015-2); 0.62 x 1.75 m
 export function screen(k = 1) {

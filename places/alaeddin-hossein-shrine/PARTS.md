@@ -8,7 +8,7 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Front inscription panels | outside | c2017-1 (texts read) | yes | three texts | letters larger and thicker | letter style: real thuluth interlaces its two lines (c2017-1) |
 | Great iwan, gold doors | ground | bl09, nd25, ts03, bl11 (C) | yes, doors open | whole | two-stage ribbed vault, star-tile strips, kilim behind the open doors | side strips' exact girih (ts03); the hood's own ribs (nd25) |
 | Front porch | ground | bl14, ls27, bl09 (C, D) | yes | walls, vault | rebuilt: two bays, sun vaults, cross arch, medallion wall, carpets | its own medallions one by one (bl14) |
-| Upper galleries | upper | c2017-1, ts01 (C) | as recesses | four | - | doors behind, how they join (no photo) |
+| Upper galleries | upper | c2017-1, ts01, c2018 (C) | as recesses | four | an inner arch in each, green light falling off | doors behind, how they join (no photo) |
 | East face | outside | c2017-4, bl18 (C) | yes | whole | its iwan opens into the portico | band text; iwan's hood net (c2017-4) |
 | West face | outside | ts01, bl20 (C, D) | yes, mirrored | whole | its iwan opens into the portico | lower half not on a photo |
 | Minarets | outside | c2015-minaret (C) | yes | both | lower band: sura al-Qadr; red-lit lantern | muqarnas cells' own shapes; stair inside unknown |
@@ -16,7 +16,7 @@ Evidence grades as in PLAN.md. Pass columns say what changed.
 | Greeting letters, lamps | roof | c2015-minaret, bl15 (C) | yes | whole | - | hand-drawn letters against a font's |
 | Halls, outside | outside | bl18, c2017-4, nd17 (C, D) | yes | whole | deep arched recesses in the long walls | number of recesses, inscribed panels (bl18); north and west walls (no photo) |
 | South hall, inside | ground | int2015-2, ls28 (C, D) | yes | - | whole: 55 hanging vaults, doors, windows, screens, carpets, fans | band text; ls28's crystal chandeliers and small upper windows; which wall has the doors |
-| North hall, inside | ground | nothing found | no | - | doors shut | search again |
+| North hall, inside | ground | nothing found | no | - | not built: no photo or plan; its doors are shut | search again; then at least its bare envelope |
 | Tomb chamber and four arms | ground | int2015-1, bl12, bl03, fk2 (C) | yes | - | whole | each panel's own drawing; frieze text |
 | Inner dome | ground | bl12 (C, D) | yes | - | whole | its upper part is on no photo |
 | Zarih | ground | bl17, rf00, bl03, bl00, ts04 (C) | yes | - | whole, with sura 76 | carving in real relief; names in the medallions |

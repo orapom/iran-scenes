@@ -65,7 +65,9 @@ white); they belong to the building, so they stay. Inside, the lamps burn day an
 ## Frame time
 Measured 22 Dec 2026 on a shared machine, load average 8-35, 1280x800 at DPR 2, so too high still: set view 6.7-7.9 ms by day,
 7.4-7.9 at night (an empty frame alone takes 2.1-3.1); tomb chamber 8.7-9.6, south hall 8.1-9.3, portico 8.4-10.3; phone 4.7 in
-the set view. The aim of 6 ms is not proven: measure again when it is calm. Building the opening view takes about 0.8 s, the
+the set view. The aim of 6 ms is not met in any of these, nor proven
+out of reach. These were taken before the last changes (light, galleries' inner arches, ribs); afterwards the load was 100-200 and no
+figure is worth keeping: measure again when it is calm. Building the opening view takes about 0.8 s, the
 first frame comes after 1.6-1.9 s of page load (aim 1.5); the inside is built after the first frames, in about 0.5 s.
 
 ## History of the place

@@ -6,7 +6,7 @@ import { Group } from 'three';
 import { inside } from './inside.js';
 import { TOMB, ROOMS, FLOOR } from './inner-plan.js';
 import { Bag, arch, box, face, mirrorX, quads, reveal } from './kit.js';
-import { blind, cornice, guard, lower, lunette, passage, place, rect, strip, tablet, vault } from './inner-kit.js';
+import { blind, cornice, grow, guard, lower, lunette, passage, place, rect, strip, tablet, vault } from './inner-kit.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/tomb', name: { fa: 'حرم مطهر و رواق‌های گوشه', en: 'The tomb chamber and its corner rooms' },
@@ -26,7 +26,7 @@ function side(M) {
   const S = new Bag(), h = Q.h, a = Q.arm, l = Q.low, big = { x: 0, w: a * 2, y0: c1, spring: Q.spring, apex: Q.apex };
   for (const s of [-1, 1]) { const o = { ...l, x: s * l.x }; lower(S, M, s > 0 ? a : -h, s > 0 ? h : -a, c0, Q.dado, [o]); const P = new Bag(); passage(P, M.net, { ...o, y0: 0 }, Q.t); place(S, P, 0, 0, 0); cornice(S, M, s > 0 ? a + 0.0 : -h, s > 0 ? h : -a, c0, c1, 0.26);
     const x = s * 2.93; tablet(S, M.star, M.edge, x - 0.5, x + 0.5, 4.22, 4.86); blind(S, M.scrollG, M.edge, { x, w: 0.98, y0: 5.26, spring: 6.45, apex: 7.05 }); tablet(S, M.scroll, M.edge, x - 0.5, x + 0.5, 7.4, 8.3); for (const e of [-0.72, 0.72]) S.add(M.edge, box(x + e - 0.03, x + e + 0.03, c1, Q.frame, 0, 0.05)); }
-  S.add(M.starG, face(rect(-h, h, c1, Q.frieze[0]), [arch(big, 16)])); guard(S, M.edge, arch(big, 16), 0.16, 0.06); corners(S, M.scroll, a + 0.17, Q.spring + 1.2, Q.apex + 0.17, Q.frame - 0.08, a + 0.17, 0.012);
+  S.add(M.starG, face(rect(-h, h, c1, Q.frieze[0]), [arch(big, 16)])); guard(S, M.edge, arch(big, 16), 0.08, 0.06); guard(S, M.net, grow(big, 0.08), 0.22, 0.02); guard(S, M.edge, grow(big, 0.3), 0.06, 0.05); corners(S, M.scroll, a + 0.36, Q.spring + 1.2, Q.apex + 0.42, Q.frame - 0.05, a + 0.37, 0.012);
   S.add(M.edge, strip(-h, h, Q.frame, Q.frame + 0.14, 0.05)); S.add(M.net, strip(-h, h, Q.frame + 0.14, Q.frame + 0.22, 0.03));
   for (const x of [-2.75, 0, 2.75]) blind(S, M.scrollG, M.edge, { x, w: x ? 1.7 : 2.6, y0: 9.0, spring: 9.75, apex: 10.55 });
   // the double frieze under the drum: glass scrolls between guards (its lettering is not read, so none is written)
@@ -44,7 +44,7 @@ function arm(M, len, end) {
   if (end === 'hall') { const o = { x: 0, w: 3.6, y0: 0, spring: 4.7, apex: 7.1 }; E.add(M.starG, face([...arch({ x: 0, ...big, y0: 0 }, 14)], [arch({ ...o, y0: 0.001 }, 14)])); guard(E, M.edge, arch({ ...o, y0: Q.dado }, 14), 0.12, 0.05); E.add(M.net, reveal(arch(o, 14), 0, -0.8, false)); }
   else { const dw = end === 'door' ? 1.12 : 1.05, dh = end === 'door' ? 3.1 : 2.9, win = { x: 0, w: 1.5, y0: 4.55, spring: 5.6, apex: 6.5 };
     E.add(M.star, face([[-a, 0], [-a, c0], [a, c0], [a, 0], [dw, 0], [dw, dh], [-dw, dh], [-dw, 0]])); E.add(M.starG, lunette({ ...big, y0: c1 }, [arch(win)])); E.add(M.lattice, face(arch(win), [], { su: 1.2, sv: 1.2 }).translate(0, 0, -0.18)); E.add(M.net, reveal(arch(win), 0, -0.18)); guard(E, M.edge, arch(win), 0.1, 0.05); cornice(E, M, -a, a, c0, c1, 0.26); guard(E, M.edge, [[-dw, 0], [-dw, dh], [dw, dh], [dw, 0]], 0.1, 0.05);
-    for (const s of [-1, 1]) { E.add(M.onyx, box(s > 0 ? dw + 0.1 : -a, s > 0 ? a : -dw - 0.1, 0, Q.dado, 0, 0.035)); E.add(M.marble, box(s > 0 ? dw + 0.1 : -a, s > 0 ? a : -dw - 0.1, Q.dado, Q.dado + 0.045, 0, 0.055)); }
+    for (const s of [-1, 1]) { E.add(M.onyx, box(s > 0 ? dw + 0.1 : -a, s > 0 ? a : -dw - 0.1, 0, Q.dado, 0, 0.01)); E.add(M.marble, box(s > 0 ? dw + 0.1 : -a, s > 0 ? a : -dw - 0.1, Q.dado, Q.dado + 0.035, 0, 0.018)); }
     if (end === 'door') { for (const s of [-1, 1]) E.add(M.white, quads([[[s * dw, 0, 0], [s * dw, 0, -0.32], [s * dw, dh, -0.32], [s * dw, dh, 0], [-s, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]]])); E.add(M.white, box(-dw, dw, dh, dh + 0.02, -0.32, 0)); }
     else { for (const s of [-1, 1]) { E.add(M.dark, box(s > 0 ? 0.01 : -dw, s > 0 ? dw : -0.01, 0, dh, -0.12, -0.05)); for (const [y0, y1] of [[0.2, 0.95], [1.1, 1.85], [2.0, 2.7]]) E.add(M.wood, box(s * dw / 2 - 0.36, s * dw / 2 + 0.36, y0, y1, -0.06, -0.035)); } E.add(M.brass, box(-0.03, 0.03, 0.9, 1.4, -0.05, 0.0)); } }
   place(S, E, 0, 0, z1); return S;

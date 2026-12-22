@@ -79,3 +79,6 @@ Before a pass is complete, act on every `reviews/*-orchestrator.md` file and say
 One session makes the shared changes for all scenes. When you find a fault or a wish in shared code (src/lib, engine, explore,
 site map, sky, weather, tools, pages), a tool tip or a source useful to other scenes, do not change the shared file: log one line
 starting "SHARED:" in briefs/PROGRESS.md (what, where, how to see it, how bad, suggested patch) and carry on with another part.
+
+## Stop (22 Dec 2026)
+13:21 orchestrator: STOP BY 13:42 (owner). Start nothing new. Publish only what is checked and at least as good as live; leave the rest unpublished here. Then write in this log where to go on (what is done, half done, next), update CHANGELOG, stop your server on 8233, and end. Write 'P2 complete' only if pass 2 is really complete.
