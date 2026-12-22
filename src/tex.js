@@ -47,10 +47,10 @@ function canvasTex(px, W, H, srgb) {
 
 // The moon: an equirectangular map with soft maria, a few hundred craters (bowl, raised rim, faint rays on the big
 // ones) and fine regolith grain. Albedo is near-white so the material colour shows through.
-export function moonTextures(W = 1024, H = 512) {
-  const r = rng(7), n1 = noise2(11, 64), n2 = noise2(23, 256);
+function* moonSurface(W, H) {   // the height and the albedo; hands back now and then, so it can be made in small pieces
+  const r = rng(7), n1 = noise2(11, 64), n2 = noise2(23, 256); yield;
   const h = new Float32Array(W * H), alb = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = 0; y < H; y++, y % 4 || (yield)) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / H, i = y * W + x;
     const mare = fbm(n1, u * 8, v * 4, 4);
     const grain = fbm(n2, u * 96, v * 48, 3);
@@ -73,7 +73,7 @@ export function moonTextures(W = 1024, H = 512) {
       else if (d < 1.25) alb[i] += 0.03;                                    // bright rim
     }
   };
-  for (let k = 0; k < 170; k++) { const s = Math.pow(r(), 2.4); crater(r(), 0.12 + r() * 0.76, 0.004 + s * 0.04, 0.03 + s * 0.08); }
+  for (let k = 0; k < 170; k++) { const s = Math.pow(r(), 2.4); crater(r(), 0.12 + r() * 0.76, 0.004 + s * 0.04, 0.03 + s * 0.08); if (k % 4 === 3) yield; }
   for (let k = 0; k < 6; k++) { // a few bright young craters with rays
     const cu = r(), cv = 0.3 + r() * 0.4, rad = 0.012 + r() * 0.01;
     crater(cu, cv, rad, 0.16);
@@ -87,9 +87,31 @@ export function moonTextures(W = 1024, H = 512) {
     }
   }
   const ap = new Uint8ClampedArray(W * H * 4);
-  for (let i = 0; i < W * H; i++) { const a = Math.min(1, Math.max(0.55, alb[i])) * 255; ap[i * 4] = ap[i * 4 + 1] = ap[i * 4 + 2] = a; ap[i * 4 + 3] = 255; }
-  return { map: canvasTex(ap, W, H, true), normalMap: canvasTex(normalsFrom(h, W, H, 26, false), W, H, false) };
+  for (let i = 0; i < W * H; i++) { if ((i & 32767) === 32767) yield; const a = Math.min(1, Math.max(0.55, alb[i])) * 255; ap[i * 4] = ap[i * 4 + 1] = ap[i * 4 + 2] = a; ap[i * 4 + 3] = 255; }
+  return { px: ap, h };
 }
+const atOnce = (steps) => { for (;;) { const r = steps.next(); if (r.done) return r.value; } };
+export function moonTextures(W = 1024, H = 512) {
+  const { px, h } = atOnce(moonSurface(W, H));
+  return { map: canvasTex(px, W, H, true), normalMap: canvasTex(normalsFrom(h, W, H, 26, false), W, H, false) };
+}
+
+// A picture made later (the moon by day: it is not in the sky yet): its canvas is there from the start, empty, and is
+// painted in small pieces with step(ms), or at once with finish() just before it is first drawn. Kept for the next view of
+// the page; each view makes its own texture of it.
+function later(W, H, steps) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; let it = steps();
+  const paint = (px) => { c.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0); it = null; };
+  return {
+    canvas: c, get ready() { return !it; }, finish() { if (it) paint(atOnce(it)); },
+    step(ms) { const t = performance.now(); while (it && performance.now() - t < ms) { const r = it.next(); if (r.done) paint(r.value); } },
+  };
+}
+let MOON = null; const CLOUDS = new Map();
+export function moonLater() { return MOON ||= later(1024, 512, function* () { return (yield* moonSurface(1024, 512)).px; }); }
+export function moonMap(art) { const t = new CanvasTexture(art.canvas); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; t.minFilter = LinearMipmapLinearFilter; return t; }
+export function cloudLater(seed) { if (!CLOUDS.has(seed)) CLOUDS.set(seed, later(512, 256, () => cloudPixels(seed, 512, 256))); return CLOUDS.get(seed); }
+export function cloudMap(art) { const t = new CanvasTexture(art.canvas); t.colorSpace = SRGBColorSpace; return t; }
 
 // Grass and earth seen from a distance: mottled tufts, short blade strokes, a little bare soil. Tiles in both axes.
 export function grassTextures(S = 512) {
@@ -117,9 +139,9 @@ export function grassTextures(S = 512) {
 }
 
 // Soft cloud puffs: an alpha mask from noise, brighter in the middle, faded to nothing at the edges.
-export function cloudTexture(seed, W = 512, H = 256) {
+function* cloudPixels(seed, W, H) {
   const n = noise2(seed, 64), px = new Uint8ClampedArray(W * H * 4);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = 0; y < H; y++, y % 8 || (yield)) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / H, dx = (u - 0.5) * 2, dy = (v - 0.55) * 2.4;
     const fall = Math.max(0, 1 - (dx * dx + dy * dy));
     const d = fbm(n, u * 6, v * 3, 5);
@@ -127,8 +149,11 @@ export function cloudTexture(seed, W = 512, H = 256) {
     const i = (y * W + x) * 4, shade = 235 + (1 - v) * 20;
     px[i] = px[i + 1] = px[i + 2] = shade; px[i + 3] = a * 255;
   }
+  return px;
+}
+export function cloudTexture(seed, W = 512, H = 256) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
-  c.getContext('2d').putImageData(new ImageData(px, W, H), 0, 0);
+  c.getContext('2d').putImageData(new ImageData(atOnce(cloudPixels(seed, W, H)), W, H), 0, 0);
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
 

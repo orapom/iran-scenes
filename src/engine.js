@@ -15,7 +15,7 @@ import {
   MathUtils, AdditiveBlending,
 } from 'three';
 import { sharedState } from './shared-state.js';
-import { rng, noise2, fbm, moonTextures, cloudTexture, glowTexture } from './tex.js';
+import { rng, noise2, fbm, moonLater, moonMap, cloudLater, cloudMap, glowTexture } from './tex.js';
 import { birdMesh } from './bird.js';
 import { nightSky } from './sky.js';
 import { behind, sceneSkyRadius } from './lib/sky/behind.js';
@@ -97,13 +97,13 @@ function* mountSteps(host, sceneDef, opts = {}) {
   const skyDist = { value: 0 };
   const sky = nightSky(scene, rng);   // stars, the Milky Way and the odd shooting star (src/sky.js)
 
-  const clouds = [];
+  const clouds = [], arts = [];   // arts: pictures painted when first seen, or bit by bit after the first frames (tex.js, `later`)
   { const r = rng(5);
     for (let i = 0; i < 4; i++) {   // a few clouds, not a sky full of them
-      const m = new SpriteMaterial({ map: cloudTexture(100 + i), transparent: true, depthWrite: false, fog: false, opacity: 0.7 }); behind(m, skyDist);
+      const art = cloudLater(100 + i), m = new SpriteMaterial({ map: cloudMap(art), transparent: true, depthWrite: false, fog: false, opacity: 0.7 }); behind(m, skyDist);
       const sp = new Sprite(m), w = 70 + r() * 90;
       sp.scale.set(w, w * 0.36, 1); sp.position.set(-260 + r() * 520, 55 + r() * 70, -330 - r() * 120);
-      sp.userData.v = 0.6 + r() * 0.9; clouds.push(sp); scene.add(sp);
+      sp.userData.v = 0.6 + r() * 0.9; clouds.push(sp); arts.push([sp, art, m.map]); scene.add(sp);
     }
   }
 
@@ -259,8 +259,8 @@ function* mountSteps(host, sceneDef, opts = {}) {
   const D = 700, bodyDir = new Vector3(0, 0.3, -1).normalize();
   const sunCol = new Color(0xfff1d6), glowC = new Color();
   skyMat.uniforms.glow.value = glowC; skyMat.uniforms.glowDir.value = bodyDir;
-  const moonTex = moonTextures();
-  const moonMat = new MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: moonTex.map, roughness: 1, metalness: 0, transparent: true, fog: false, depthWrite: false });
+  const moonArt = moonLater();
+  const moonMat = new MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: moonMap(moonArt), roughness: 1, metalness: 0, transparent: true, fog: false, depthWrite: false });
   const rimU = { value: new Color() };
   moonMat.onBeforeCompile = (sh) => { // a soft bright rim, as a full moon has in a clear sky
     sh.uniforms.rimColor = rimU;
@@ -268,7 +268,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nfloat fr = pow(1.0 - clamp(dot(normalize(vNormal), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 2.5);\ntotalEmissiveRadiance += rimColor * fr;');
   };
   const moon = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(1.0)), 64, 48), moonMat);
-  moon.rotation.set(0.25, -0.6, 0.1); moon.renderOrder = -9;
+  moon.rotation.set(0.25, -0.6, 0.1); moon.renderOrder = -9; arts.unshift([moon, moonArt, moonMat.emissiveMap]);
   const glowTex = glowTexture();
   const moonHalo = new Sprite(new SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, fog: false, blending: AdditiveBlending }));
   const sunDisc = new Mesh(new SphereGeometry(D * Math.tan(MathUtils.degToRad(0.6)), 32, 16), new MeshBasicMaterial({ color: 0xfffbf2, transparent: true, fog: false, toneMapped: false, depthWrite: false }));
@@ -343,11 +343,19 @@ function* mountSteps(host, sceneDef, opts = {}) {
     place.update(t, dt, camera); if (ext) ext.update(t, dt, camera); else sky.update(t, dt, night, camera);
     if (!ext) for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 330) c.position.x = -330; }
     placeFlock(); placeBodies(t);
+    for (let i = arts.length; i--;) { const [o, art] = arts[i]; if (o.visible) art.finish(); painted(i); }
     renderer.setViewport(0, 0, W, H); renderer.clear();
     easeZoom(dt); const zoomed = zm.z > 1.0005;
     if (zoomed) camera.setViewOffset(W, H, zm.x, zm.y, W / zm.z, H / zm.z);
     renderer.render(scene, camera);
     if (zoomed) camera.clearViewOffset();
+  }
+
+  function painted(i) { if (!arts[i][1].ready) return; arts[i][2].needsUpdate = true; arts.splice(i, 1); }   // (a mirror may have drawn it empty)
+  function paintAhead() {   // the moon and the soft clouds, while nobody waits for them
+    if (dead || !arts.length) return;
+    if (!asleep && !document.hidden) { arts[0][1].step(3); painted(0); }
+    setTimeout(paintAhead, 20);
   }
 
   function loop(now) {
@@ -379,7 +387,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
     warm = warmUp({ renderer, scene, camera, prepare: (o) => ext?.prepare?.(o) });   // shaders of what is not drawn yet, ahead of need (warm.js)
     firstShaders({ renderer, scene });   // those of the first picture, all together (first-shaders.js)
   }
-  ready = true;
+  ready = true; setTimeout(paintAhead, 700);
   resize();
   if (!asleep) requestAnimationFrame(() => { cv.style.opacity = '1'; });
   kick();

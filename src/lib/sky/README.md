@@ -156,3 +156,5 @@ Golestan 5.2-5.7 → 5.6-5.7; Lut 6.3-7.0 → 6.4-6.5 (clear, cirrus, two-layer 
   on them from `puffs.js` (its mip levels smooth a far cloud), light that wraps round as it does inside a cloud and always falls a little from the open sky above: white
   tops, a flat light-grey base, an opaque middle, wispy edges, a bright rim before the sun. The API is the same, and the
   frame time is within the run-to-run noise. Checked on Chogha Zanbil, Persepolis and Damavand: day, sunset and night, desktop and phone.
+- 23 Dec 2026: the moon's face and the engine's four soft clouds are painted when they are first seen, or bit by bit after the
+  opening, and kept for the next era (`later` in `src/tex.js`): 0.15 s less at every opening by day.
