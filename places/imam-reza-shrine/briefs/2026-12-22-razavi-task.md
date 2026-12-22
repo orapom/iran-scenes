@@ -1,0 +1,3 @@
+# Section: razavi. Read 2026-12-22-whole-common.md first, then PLAN.md.
+Build the great Razavi courtyard (Jame-e Razavi): the largest one, its paving pattern, monumental gates and iwans, minarets, arcades, fountains, lamp masts, carpets at prayer time, sunshades if photos show them, and the Dar al-Hojjah hall underneath with its stairs, columns, mirror work, tiles, chandeliers and carpets, joined to the ground by real stairs (explore levels).
+Order: photos and measurements, exteriors and floors, interiors, details, night. Replace your massing in <section>/index.js step by step, never leaving the scene broken. End with `PASS 0 DONE` once all of it can be walked through by day and night.

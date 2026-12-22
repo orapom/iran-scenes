@@ -1,0 +1,3 @@
+# Section: enghelab. Read 2026-12-22-whole-common.md first, then PLAN.md.
+Build Enghelab (Atiq) courtyard whole: the paving, the four iwans (the gold one on the south, Abbasi on the north, the clock iwan on the west, Naqqareh-khaneh on the east: check sides in sources), both gold minarets, the two-storey arcades bay by bay with the rooms behind them, the Saqqakhaneh, the steel window, the drum house above its iwan, lamps, carpets. The opening view of the scene looks at your south side: it must be the best thing in the scene.
+Order: photos and measurements, exteriors and floors, interiors, details, night. Replace your massing in <section>/index.js step by step, never leaving the scene broken. End with `PASS 0 DONE` once all of it can be walked through by day and night.

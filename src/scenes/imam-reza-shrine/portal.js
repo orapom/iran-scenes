@@ -38,7 +38,7 @@ export function build(ctx) {
   // the block behind: sides and top (seen from the courtyard only at the top edge)
   const blk = [box(-IW, -OW - 0.001, 0, H, -0.4, ZP - 0.001), box(OW + 0.001, IW, 0, H, -0.4, ZP - 0.001), box(-IW, IW, apex + 0.3, H, -0.4, ZP - 0.001)];
   let front = face.toNonIndexed();
-  if (SCULTA) { front = scultaGeometry('frame', ZP, 'plane', { x0: -IW, w: 2 * IW, h: H }).toNonIndexed(); front.deleteAttribute('color'); }
+  if (SCULTA) { front = scultaGeometry('frame', ZP, 'plane', { x0: -IW, w: 2 * IW, h: H }); if (front.index) front = front.toNonIndexed(); front.deleteAttribute('color'); }
   const fg = mergeGeometries([front, ...blk]);
   { const p = fg.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + IW) / (2 * IW); uv[i * 2 + 1] = p.getY(i) / H; } fg.setAttribute('uv', new Float32BufferAttribute(uv, 2)); }
   const fmat = facadeMaterial(map, nrm, dataT, U, 'pishtaq');

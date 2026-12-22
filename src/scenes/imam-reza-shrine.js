@@ -1,107 +1,102 @@
-// The shrine of Imam Reza, Mashhad: the classic view across the Enghelab (Atiq) courtyard from its north side,
-// looking south to the gold iwan with the gold minaret rising behind it, the gold dome over the tomb to the
-// left, the two-storey tiled arcades either side and the golden Saqqakhaneh on the right, in front of the bay with the
-// steel-lattice window. Measured from photos taken from this spot (camera 47 m from the iwan, eye height 1.5 m, looking up, so the iwan and minaret tower).
-// By day: a clear Mashhad sky, the sun high in the south-east over the dome (the courtyard's north-facing front is in
-// soft shade, the gold catches the sky). By night: the gold floodlit and glowing, the niches lit from inside, lamp
-// strings on the minaret and the polished marble shining like water. Visitors are small and far off; no person is
-// shown up close.
-//
-// This file only assembles the place: each thing is its own part in ./imam-reza-shrine/ (meta + build, see
-// src/lib/README.md), shown alone in the part viewer (/parts/?part=imam-reza-shrine/<thing>). What the parts share
-// (uniforms, environment maps, gold and marble textures) is context.js.
-import { Color, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, PerspectiveCamera, Vector3 } from 'three';
-import { CAM, SUN_NDC, shared } from './imam-reza-shrine/context.js';
-import * as sky from './imam-reza-shrine/sky.js';
+// The shrine of Imam Reza, Mashhad: the whole complex at true scale, inside and out. It opens on the classic view across
+// the Enghelab (Atiq) courtyard to the gold iwan, with the gold minaret behind it, the gold dome over the tomb to the
+// left and the golden Saqqakhaneh; from there one can walk or fly through nine courtyards, the Goharshad Mosque, the
+// porticos and the tomb chamber. Visitors are small and modest; no holy person is shown, and no inscription is written
+// that is not confirmed (scrollwork stands in the bands).
+// This file only assembles: the measured plan is ./imam-reza-shrine/plan.js (grades and sources in PLAN.md there), the
+// hero parts of the Enghelab front are one file each, the rest is built from the plan by the kits in ./kit/.
+import { BufferGeometry, Color, DirectionalLight, Float32BufferAttribute, FogExp2, Group, MathUtils, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, Vector3 } from 'three';
+import { partHooks } from '../lib/part.js';
+import { BOUNDS, COURTS, HALLS, MINARETS, NORTH, VIEW } from './imam-reza-shrine/plan.js';
+import { mats } from './imam-reza-shrine/kit/mats.js';
+import { courtyard } from './imam-reza-shrine/kit/court.js';
+import { hall } from './imam-reza-shrine/kit/hall.js';
+import { minaretInto } from './imam-reza-shrine/kit/tower.js';
+import * as domes from './imam-reza-shrine/kit/dome.js';
+import * as lightStrings from './imam-reza-shrine/kit/light-strings.js';
+import * as fabric from './imam-reza-shrine/fabric.js';
+import * as zarih from './imam-reza-shrine/zarih.js';
 import * as arcades from './imam-reza-shrine/arcades.js';
 import * as sillPlants from './imam-reza-shrine/sill-plants.js';
 import * as tombWindow from './imam-reza-shrine/tomb-window.js';
 import * as portal from './imam-reza-shrine/portal.js';
 import * as iwan from './imam-reza-shrine/iwan.js';
 import * as lamps from './imam-reza-shrine/lamps.js';
-import * as dome from './imam-reza-shrine/dome.js';
+import * as goldDome from './imam-reza-shrine/dome.js';
 import * as lantern from './imam-reza-shrine/lantern.js';
-import * as minaret from './imam-reza-shrine/minaret.js';
-import * as farDomes from './imam-reza-shrine/far-domes.js';
 import * as roofRooms from './imam-reza-shrine/roof-rooms.js';
+import * as minaret from './imam-reza-shrine/minaret.js';
 import * as floodlights from './imam-reza-shrine/floodlights.js';
 import * as saqqakhaneh from './imam-reza-shrine/saqqa.js';
 import * as carpets from './imam-reza-shrine/carpets.js';
 import * as visitors from './imam-reza-shrine/visitors.js';
+import * as pilgrims from './imam-reza-shrine/pilgrims.js';
 import * as pigeons from './imam-reza-shrine/pigeons.js';
 import * as floor from './imam-reza-shrine/floor.js';
 
-// the parts, in the order they are built and drawn
-export const PARTS = [arcades, sillPlants, tombWindow, portal, iwan, lamps, dome, lantern, minaret, farDomes, roofRooms, floodlights, saqqakhaneh, carpets, visitors, pigeons, floor];
+const HERO = { arcades, sillPlants, tombWindow, portal, iwan, lamps, goldDome, lantern, roofRooms, minaret, floodlights, saqqakhaneh, carpets, visitors, pigeons, floor };
+// a copy that shares geometry and materials (userData holds live objects, so it is set aside while three clones)
+function twin(o) { const keep = []; o.traverse((c) => { keep.push([c, c.userData]); c.userData = {}; }); const t = o.clone(); for (const [c, u] of keep) c.userData = u; return t; }
+
+const HULL = { x0: -52, x1: 87, z0: -60, z1: -9 };      // the halls round the tomb, seen through one another's doors
 
 function build(ctx) {
-  const t0 = performance.now();
-  const { scene, renderer, lights } = ctx;
-  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0022);
-  ctx.camera.far = 2000;
+  const t0 = performance.now(), { scene, renderer, camera, lights } = ctx, q = new URLSearchParams(location.search), DEBUG = q.get('debug') === '1', T = [];
+  scene.fog = new FogExp2(ctx.col.sky3.clone(), 0.0011); camera.near = 0.12; camera.far = 5000;
+  const K = mats(ctx), root = new Group(), P = {}, add = (k, f) => { const t = performance.now(), o = f(); root.add(o); T.push([k, Math.round(performance.now() - t)]); return o; }; root.name = 'imam-reza-shrine'; scene.add(root);
+  const hero = new Group(); hero.name = 'hero'; root.add(hero);
+  for (const [k, m] of Object.entries(HERO)) { P[k] = add(k, () => m.build(ctx)); hero.add(P[k]); }
+  root.add(P.goldDome, P.minaret, P.lantern, P.roofRooms);
+  const courts = COURTS.map((C) => add(C.id, () => courtyard(ctx, C, { noPaving: C.id === 'enghelab' })));
+  const halls = HALLS.map((H) => add(H.id, () => hall(ctx, H)));
+  P.zarih = add('zarih', () => zarih.build(ctx)); P.domes = add('domes', () => domes.build(ctx)); P.fabric = add('fabric', () => fabric.build(ctx)); P.pilgrims = add('pilgrims', () => pilgrims.build(ctx));
+  for (const m of MINARETS) { if (m.look === 'gold') { const t = twin(P.minaret); t.position.set(m.x, 0, m.z + 15); root.add(t); } else { const t = minaretInto(K, m); t.position.set(m.x, 0, m.z); root.add(t); } }
 
-  const S = shared(ctx);
-  const T = [], mark = (k) => T.push([k, Math.round(performance.now() - t0)]);
-  const SKY = sky.build(ctx); scene.add(SKY);
-  void S.env; mark('env'); void S.goldTex; void S.marble; mark('tex');
-  const objs = [];
-  for (const P of PARTS) { const o = P.build(ctx); scene.add(o); objs.push(o); mark(P.meta.id.split('/')[1]); }
-  const updates = [SKY, ...objs].map((o) => o.userData.update).filter(Boolean);
-  const colours = objs.map((o) => o.userData.applyColors).filter(Boolean);
-
-  // the sun with shadows, drawn once, fitted round the courtyard and what stands south of it
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
-  const sun = new DirectionalLight(0xffffff, 3);
-  const mid = new Vector3(-5, 10, 10);
-  sun.position.copy(mid).addScaledVector(S.sunDir, 160); sun.target.position.copy(mid);
-  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
-  const sc = sun.shadow.camera; sc.left = -80; sc.right = 80; sc.top = 70; sc.bottom = -70; sc.near = 60; sc.far = 300;
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06;
-  scene.add(sun, sun.target);
-
-  if (/[?&]debug=1/.test(location.search)) window.__irs = { scene, T, buildMs: Math.round(performance.now() - t0), sun, U: S.U, env: S.env, tris: () => renderer.info.render.triangles, calls: () => renderer.info.render.calls };
-
-  const C = {
-    sunDay: new Color('#fff3e2'), moon: new Color('#8ea6d6'), skyDay: new Color('#c3cfdf'), gDay: new Color('#c9c2b2'), skyNight: new Color('#1a2440'), gNight: new Color('#2a2016'),
-    haze: new Color(), hazeDay: new Color('#d3dde8'), hazeNight: new Color('#121a2a'), sunCol: new Color(),
-  };
-  let lastAspect = 0, sunTamed = false;
+  ctx.unmirrored = [...halls, P.fabric, P.pilgrims, P.zarih, P.visitors];   // left out of the wet paving's reflection
+  const hooks = partHooks(root);
+  // the sun (or moon): its shadow map covers 190 m round the eye, and is drawn again only when either has moved
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  const sun = new DirectionalLight(0xffffff, 3), last = new Vector3(), mid = new Vector3(0, 8, 10), dir = new Vector3(-0.45, 0.72, 0.4).normalize(), phone = Math.min(innerWidth, innerHeight) < 600;
+  sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); const sc = sun.shadow.camera; sc.left = sc.bottom = -95; sc.right = sc.top = 95; sc.near = 20; sc.far = 700; sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.position.copy(mid).addScaledVector(dir, 300); sun.target.position.copy(mid); scene.add(sun, sun.target);
+  // the real eye, a frame late (explore mode moves the camera after update)
+  const eye = new Vector3(...VIEW.pos), speck = new Mesh(new BufferGeometry().setAttribute('position', new Float32BufferAttribute(new Float32Array(9), 3)), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); speck.frustumCulled = false; speck.userData.noCollide = true; speck.onBeforeRender = (r, s, c) => { if (c === camera) eye.setFromMatrixPosition(c.matrixWorld); }; scene.add(speck);
+  let look = q.get('cam')?.split(',').map(Number);      // ?cam=x,y,z,tx,ty,tz[,fov]: a debug view of any spot
+  const dist = (R, e) => Math.hypot(Math.max(R.x0 - e.x, 0, e.x - R.x1), Math.max(R.z0 - e.z, 0, e.z - R.z1));
+  const base = new Mesh(new PlaneGeometry(560, 660).rotateX(-Math.PI / 2).translate(-4, -7, -87), new MeshBasicMaterial({ colorWrite: false, depthWrite: false })); base.name = 'grid-base'; scene.add(base);
+  const showAll = () => { hero.visible = P.zarih.visible = true; for (const o of [...courts, ...halls]) { o.visible = true; for (const c of o.children) c.visible = true; } return true; };
+  const C = { sunDay: new Color('#fff1dc'), moon: new Color('#8ea6d6'), skyDay: new Color('#c6d2e2'), gDay: new Color('#cdc2ac'), skyNight: new Color('#5d6478'), gNight: new Color('#5a4630'), hazeDay: new Color('#d3dde8'), hazeNight: new Color('#121a2a'), haze: new Color() };
+  if (DEBUG) { window.__irs = { look: (a) => { look = a; }, scene, P, T, sun, eye, K, courts, halls, info: renderer.info, buildMs: Math.round(performance.now() - t0) }; console.log('imam-reza-shrine build', window.__irs.buildMs, 'ms', JSON.stringify(T)); }
   return {
-    camera: CAM,
-    sky: { ndc: SUN_NDC },
-    // the shared flock is sent under the paving, out of sight: the shrine's own pigeons (pigeons.js) fly here instead
-    flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },
-    update(t, dt, camera) {
-      // the sky's own sun glow must sit where the engine puts the sun: it aims the sun through SUN_NDC from the base
-      // view with its own lens (1.3x wider on narrow screens), so do the same whenever the shape of the screen changes
-      if (camera.aspect !== lastAspect) {
-        lastAspect = camera.aspect;
-        const c = new PerspectiveCamera(CAM.fov * (camera.aspect < 0.8 ? 1.3 : 1), camera.aspect, 0.1, 100); c.position.copy(CAM.pos); c.lookAt(CAM.look); c.updateMatrixWorld();
-        SKY.userData.setSun(new Vector3(SUN_NDC[0], SUN_NDC[1], 0.5).unproject(c).sub(c.position).normalize());
-      }
-      if (camera.aspect < 1) {
-        // (REVIEW 6 / Codex 8): further back and a little west with a wider lens, aimed between the dome and the
-        // Saqqakhaneh, so the dome, the iwan with its minaret and the pavilion all stand in the narrow frame as in c5
-        camera.position.x -= 5.4; camera.position.z += 15; camera.rotateY(-0.13); camera.rotateX(0.05);
-        if (camera.fov !== 86) { camera.fov = 86; camera.updateProjectionMatrix(); }
-      }
-      // the engine's sun glare is wide for this sky (REVIEW 5: a small bright disc): dim its two glare sprites once
-      if (!sunTamed) { sunTamed = true; for (const o of scene.children) if (o.isSprite && o.renderOrder === -9 && o.material.blending === 2 && o.material.toneMapped === false) { const c = o.material.color; if (c.getHex() === 0xfff0cf) c.multiplyScalar(0.35); else if (c.getHex() === 0xffe2b0) c.multiplyScalar(0.3); } }
-      for (const f of updates) f(t, dt, camera);
+    camera: { pos: new Vector3(...VIEW.pos), look: new Vector3(...VIEW.look), fov: VIEW.fov },
+    sky: { heading: NORTH, light: sun, lim: 3 },
+    flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },   // the shared flock out of sight: the shrine's own pigeons fly here
+    update(t, dt, cam) {
+      if (look) { cam.position.set(look[0], look[1], look[2]); cam.lookAt(look[3], look[4], look[5]); if (look[6] && cam.fov !== look[6]) { cam.fov = look[6]; cam.updateProjectionMatrix(); } eye.copy(cam.position); }
+      else if (cam.aspect < 1) { cam.position.x += 6; cam.position.z += 9; cam.lookAt(-4.5, 17, 0); if (cam.fov !== 80) { cam.fov = 80; cam.updateProjectionMatrix(); } }
+      // what is drawn: from the ground, the court the eye is in and its neighbours; from the air, all outsides, no insides
+      const up = eye.y > 13, high = eye.y > 40, inEn = dist(COURTS[0].rect, eye) < 1; hero.visible = up || dist(COURTS[0].rect, eye) < 45; for (const k of ['visitors', 'pigeons', 'sillPlants', 'carpets', 'tombWindow']) P[k].visible = !high; P.floor.userData.mirror = inEn && eye.y < 12;
+      courts.forEach((o, i) => { o.visible = up || dist(COURTS[i].rect, eye) < (inEn ? 1 : 42); });
+      halls.forEach((o, i) => { const d = dist(HALLS[i].rect, eye), near = d < 14 && eye.y < 14, shell = d < 42 && eye.y < 14 && dist(HULL, eye) < 14; for (const c of o.children) c.visible = near || (shell && c.isGroup) || (up && c === o.userData.top); });
+      const nr = MathUtils.clamp(eye.y * 0.03, 0.12, 4); if (Math.abs(camera.near - nr) > 0.02) { camera.near = nr; camera.updateProjectionMatrix(); }
+      P.zarih.visible = dist(HALLS[0].rect, eye) < 30 && eye.y < 14;
+      hooks.update(t, dt, cam);
+      const gx = Math.round(eye.x / 30) * 30, gz = Math.round((eye.z - 20) / 30) * 30;
+      dir.copy(sun.position).sub(sun.target.position).normalize(); if (gx !== mid.x || gz !== mid.z || (eye.y > 40) !== (sc.right > 200) || dir.distanceToSquared(last) > 1e-6) { last.copy(dir); mid.set(gx, 8, gz); const half = eye.y > 40 ? 340 : 95; if (sc.right !== half) { sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); } sun.target.position.copy(mid); sun.position.copy(mid).addScaledVector(dir, 300); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; }
     },
-    applyColors(col, night) {
-      S.night(night);
-      C.haze.copy(col.sky3).lerp(C.hazeDay, 0.4 * (1 - night)).lerp(C.hazeNight, night);
-      scene.fog.color.copy(C.haze); scene.fog.density = MathUtils.lerp(0.0022, 0.0016, night);
-      C.sunCol.copy(C.sunDay).lerp(C.moon, night);
-      for (const f of colours) f(col, night);
-      const { hemi, back, key } = lights;
-      sun.color.copy(C.sunCol); sun.intensity = MathUtils.lerp(3.6, 0.35, night);
-      hemi.color.copy(C.skyDay).lerp(C.skyNight, night); hemi.groundColor.copy(C.gDay).lerp(C.gNight, night);
-      hemi.intensity = MathUtils.lerp(1.0, 0.35, night);
-      back.intensity = 0; key.intensity = 0;
+    applyColors(col, n, sky) {
+      const lamp = K.S.setNight(n, sky) ?? K.U.uLamp.value, k = K.U.uLamp.value; void lamp; hooks.applyColors(col, n, sky); K.S.dress(root, n); K.night(k); lightStrings.setNight(k);
+      C.haze.copy(col.sky3).lerp(C.hazeDay, 0.4 * (1 - n)).lerp(C.hazeNight, 0.7 * n); scene.fog.color.copy(C.haze);
+      sun.color.copy(C.sunDay).lerp(C.moon, n); sun.intensity = MathUtils.lerp(3.2, 0.3, n);
+      lights.hemi.color.copy(C.skyDay).lerp(C.skyNight, k); lights.hemi.groundColor.copy(C.gDay).lerp(C.gNight, k); lights.hemi.intensity = MathUtils.lerp(1.55, 0.85, k); lights.back.intensity = 0; lights.key.intensity = 0;
+    },
+    explore: {
+      cell: matchMedia('(pointer: coarse)').matches ? 0.4 : 0.25, bounds: BOUNDS,
+      // the grid reads only what is shown: show every court and hall while it does (update() hides them again next frame)
+      ground: () => showAll() && [base, P.floor, ...courts.map((o) => o.userData.ground), ...halls.map((o) => o.userData.ground), P.fabric.userData.ground],
+      solids: () => showAll() && [P.arcades, P.portal, P.iwan, P.saqqakhaneh, P.zarih, ...courts.flatMap((o) => o.userData.solids), ...halls.flatMap((o) => o.userData.solids), ...P.fabric.userData.solids].filter(Boolean),
+      posts: [...courts.flatMap((o) => o.userData.posts), ...halls.flatMap((o) => o.userData.posts || []), ...P.fabric.userData.posts],
+      eye: 1.6, step: 0.5, head: 2.0, fly: { maxY: 180, up: 25 }, debug: DEBUG,
     },
   };
 }
-
-export default { id: 'imam-reza-shrine', label: { province: 'خراسان رضوی', city: 'مشهد', place: 'حرم امام رضا (ع)' }, build };
+export default { id: 'imam-reza-shrine', label: { province: 'خراسان رضوی', city: 'مشهد', place: 'حرم امام رضا (ع)' }, build, sitemap: () => import('./imam-reza-shrine/sitemap.js') };

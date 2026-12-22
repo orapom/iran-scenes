@@ -28,7 +28,7 @@ export function build(ctx) {
   // the roofline is not a straight strip (itto, c2): low plastered roof rooms and stair heads set well back, only
   // their tops showing over the parapet, pale by day with dark window bands, a few lit by night
   const rooms = [[20, 31, 16.2, -17, -13], [34, 47, 15.6, -19, -15], [49, 58, 16.8, -24, -19], [-44, -36, 15.4, -16, -13], [-31, -27, 16.0, -18, -15]];
-  const rg = rooms.map(([xa, xb, top, za, zb]) => box(xa, xb, 11.5, top, za, zb));
+  const rg = rooms.map(([xa, xb, top, za, zb]) => box(xa, xb, 6.8, top, za, zb));
   const roomM = new MeshStandardMaterial({ color: 0xd7d0c2, roughness: 0.85, emissive: new Color(0x000000) });
   const rmesh = new Mesh(mergeGeometries(rg), roomM); rmesh.receiveShadow = true; G.add(rmesh);
   const winG = rooms.map(([xa, xb, top, za, zb]) => { const g = new PlaneGeometry(xb - xa - 0.8, 0.45); g.translate((xa + xb) / 2, top - 0.85, zb + 0.01); return g; });

@@ -1,0 +1,23 @@
+// The other domes over the roofs: the turquoise onion dome of the Goharshad Mosque on its tiled drum, the smaller
+// turquoise gate dome, and the low copper and grey domes over the halls round the tomb.
+import { CylinderGeometry, Group, LatheGeometry, Mesh, SphereGeometry, Vector2 } from 'three';
+import { mats } from './mats.js';
+import { merge } from './geo.js';
+import { DOMES, HALLS } from '../plan.js';
+export const meta = {
+  id: 'imam-reza-shrine/roof-domes', name: { fa: 'گنبد گوهرشاد و گنبدهای دیگر', en: 'Goharshad dome and the other domes' }, kind: 'building-part', place: 'imam-reza-shrine', made: 'code',
+  size: { w: 62, d: 214, h: 41 }, sources: ['src/scenes/imam-reza-shrine/PLAN.md#domes'], budget: { tris: 40000 },
+};
+const lathe = (pts, seg = 72) => new LatheGeometry(pts.map(([a, b]) => new Vector2(a, b)), seg);
+export function dome(K, D) {
+  const G = new Group(), { r, drum, top } = D, body = K[D.col], y0 = D.base ?? (HALLS.find((h) => h.id === D.id)?.h ?? 9) + 0.1, dr = r * (D.shape === 'low' ? 1 : 0.95);
+  const dg = lathe([[dr, y0], [dr, drum - 0.5], [dr + 0.25, drum - 0.4], [dr + 0.25, drum]]), u = dg.attributes.uv, p = dg.attributes.position, n = Math.max(6, Math.round(2 * Math.PI * dr / 4.5));
+  for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * n, 0.47 + (p.getY(i) - y0) / (drum - y0) * 0.42);
+  const pts = [], H = top - drum, N = 40; // bulb: widest a quarter up, then drawn to a point; low: a pointed cap
+  for (let i = 0; i <= N; i++) { const t = i / N; if (D.shape === 'round') { const a = -0.22 + t * (Math.PI / 2 + 0.22); pts.push([Math.max(0.02, r * Math.cos(a)), drum + H * (Math.sin(a) + 0.218) / 1.218]); } else if (D.shape === 'bulb') { const a = t * Math.PI * 0.5; const rr = t < 0.25 ? r * (0.94 + 0.06 * Math.sin(t / 0.25 * Math.PI / 2)) : r * Math.pow(Math.cos((t - 0.25) / 0.75 * Math.PI / 2), 0.72) * (1 - 0.1 * Math.sin((t - 0.25) / 0.75 * Math.PI)); pts.push([Math.max(0.02, rr), drum + H * (t * 0.86 + 0.14 * Math.sin(a) ** 3)]); } else { const a = t * Math.PI / 2; pts.push([Math.max(0.02, r * Math.cos(a)), drum + H * (Math.sin(a) * 0.93 + 0.07 * t)]); } }
+  const g = lathe(pts, 96), gu = g.attributes.uv, m = Math.round(2 * Math.PI * r / 2.4); for (let i = 0; i < gu.count; i++) gu.setXY(i, gu.getX(i) * m, gu.getY(i) * Math.round(H * 1.5 / 2.4));
+  G.add(new Mesh(dg, D.shape !== 'low' ? K.shaft('mosaic') : K.brick), new Mesh(g, body));
+  const f = [new CylinderGeometry(0.06, 0.12, 2.4, 8).translate(0, top + 1.1, 0), new SphereGeometry(0.38, 12, 10).translate(0, top + 0.4, 0), new SphereGeometry(0.26, 12, 10).translate(0, top + 1.1, 0), new SphereGeometry(0.16, 10, 8).translate(0, top + 1.7, 0)];
+  G.add(new Mesh(merge(f), K.gold)); for (const o of G.children) o.castShadow = o.receiveShadow = true; G.position.set(D.x, 0, D.z); G.name = 'dome-' + D.id; return G;
+}
+export function build(ctx) { const K = mats(ctx), G = new Group(); G.name = meta.id; for (const D of DOMES) G.add(dome(K, D)); return G; }

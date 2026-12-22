@@ -1,0 +1,32 @@
+// A crystal chandelier: three gilt rings on a stem with candle lamps, curtains of cut-glass strands swagged between the
+// rings and a drop below. Three geometries (metal, lamps, crystal), instanced by the halls; about 2.4 m wide at scale 1.
+import { CanvasTexture, CylinderGeometry, DoubleSide, Group, InstancedMesh, LatheGeometry, LinearMipmapLinearFilter, Matrix4, MeshStandardMaterial, RepeatWrapping, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2 } from 'three';
+import { mats } from './mats.js';
+import { merge } from './geo.js';
+export const meta = {
+  id: 'imam-reza-shrine/chandelier', name: { fa: 'چلچراغ بلور', en: 'Crystal chandelier' }, kind: 'prop', place: 'imam-reza-shrine', made: 'code',
+  size: { w: 2.5, d: 2.5, h: 3.4 }, sources: ['src/scenes/imam-reza-shrine/PLAN.md#materials'], budget: { tris: 5200 },
+};
+let GEO = null, MAT = null;
+function strands() { // hanging strings of faceted beads, open between them
+  const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { const x = 16 + i * 32, y = 16 + j * 32, s = j === 7 ? 15 : 12; for (const [dx, col] of [[-1, '#ffffff'], [1, '#9fb0c0']]) { g.fillStyle = (i + j) % 3 ? col : dx < 0 ? '#e9dcc0' : '#ffffff'; g.beginPath(); g.moveTo(x, y - s - 3); g.lineTo(x + dx * s * 0.8, y); g.lineTo(x, y + s + 3); g.fill(); } }
+  const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.wrapS = t.wrapT = RepeatWrapping; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 4; return t;
+}
+function geometry() {
+  if (GEO) return GEO; const m = [new CylinderGeometry(0.03, 0.03, 2.2, 6).translate(0, 1.3, 0), new SphereGeometry(0.13, 10, 8).translate(0, 1.5, 0), new SphereGeometry(0.1, 10, 8).translate(0, 0.62, 0)], l = [], k = [];
+  const net = (pts, n) => { const g = new LatheGeometry(pts.map(([a, b]) => new Vector2(a, b)), 28), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * n); k.push(g); };
+  for (const [r, y, n] of [[1.2, 0, 16], [0.82, 0.55, 12], [0.44, 1.05, 8]]) {
+    m.push(new TorusGeometry(r, 0.028, 5, 32).rotateX(Math.PI / 2).translate(0, y, 0));
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, x = Math.cos(a) * (r + 0.07), z = Math.sin(a) * (r + 0.07); m.push(new CylinderGeometry(0.05, 0.02, 0.05, 6).translate(x, y + 0.03, z)); l.push(new CylinderGeometry(0.004, 0.026, 0.17, 5).translate(x, y + 0.14, z)); }
+    net([[r * 0.55, y - 0.34], [r * 0.82, y - 0.25], [r * 0.97, y - 0.03]], n * 2); net([[r * 0.98, y], [r * 0.7, y + 0.22], [r * 0.42, y + 0.5]], n);
+  }
+  net([[0.05, -0.72], [0.4, -0.55], [0.64, -0.36]], 10); m.push(new SphereGeometry(0.07, 8, 6).translate(0, -0.78, 0));
+  return (GEO = [merge(m), merge(l), merge(k)]);
+}
+export function chandeliers(ctx, at) { // at: [x, y, z, scale]
+  const K = mats(ctx), G = new Group(), M = new Matrix4(); G.name = 'chandeliers';
+  MAT ||= new MeshStandardMaterial({ map: strands(), alphaTest: 0.35, side: DoubleSide, roughness: 0.15, metalness: 0.1, emissive: '#fff0d2', emissiveIntensity: 0.55 }); MAT.emissiveMap = MAT.map;
+  geometry().forEach((g, j) => { const q = new InstancedMesh(g, [K.goldIn, K.lampIn, MAT][j], at.length); at.forEach(([x, y, z, s], i) => q.setMatrixAt(i, M.makeScale(s, s, s).setPosition(x, y, z))); q.computeBoundingSphere(); G.add(q); }); return G;
+}
+export function build(ctx) { const G = chandeliers(ctx, [[0, 1, 0, 1]]); G.name = meta.id; return G; }

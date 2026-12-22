@@ -13,7 +13,7 @@ import { shared } from './context.js';
 export const meta = {
   id: 'imam-reza-shrine/floor', name: { fa: 'سنگ‌فرش مرمر صحن', en: 'Marble courtyard paving' },
   kind: 'terrain', place: 'imam-reza-shrine', made: 'code',
-  size: { w: 104.5, d: 73, h: 0 },
+  size: { w: 104.5, d: 65, h: 0 },
   sources: ['places/imam-reza-shrine/NOTES.md#floor-people-birds', 'reference photos c2, c5 (SOURCES.md)'],
   budget: { tris: 2 },
 };
@@ -77,7 +77,9 @@ export function floor(renderer, U, marble, { x0, x1, z0, z1 }, skip = () => []) 
   refl.rotation.x = -Math.PI / 2; refl.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
   refl.receiveShadow = true;
   const before = refl.onBeforeRender;
+  let blank = false;
   refl.onBeforeRender = function (r, scene, camera) {
+    if (refl.userData.mirror === false) { if (!blank) { blank = true; const t = r.getRenderTarget(); r.setRenderTarget(rt); r.clear(); r.setRenderTarget(t); } return; } blank = false;   // seen from elsewhere: no second drawing of the scene
     const hidden = skip(scene).filter((o) => o.visible); for (const o of hidden) o.visible = false;
     before.call(this, r, scene, camera);
     for (const o of hidden) o.visible = true;
@@ -96,7 +98,7 @@ export function floor(renderer, U, marble, { x0, x1, z0, z1 }, skip = () => []) 
 // engine's sun glare (its sprites drawn first, renderOrder -9)
 export function build(ctx) {
   const { U, marble } = shared(ctx);
-  const F = floor(ctx.renderer, U, marble, { x0: -HALF, x1: HALF, z0: -1, z1: 72 }, (sc) => sc.children.filter((o) => o.isSprite && o.renderOrder === -9));
+  const F = floor(ctx.renderer, U, marble, { x0: -HALF, x1: HALF, z0: -1, z1: 64 }, (sc) => [...sc.children.filter((o) => o.isSprite && o.renderOrder === -9), ...(ctx.unmirrored || [])]);
   F.mesh.name = meta.id;
   F.mesh.userData.update = () => F.update();
   return F.mesh;

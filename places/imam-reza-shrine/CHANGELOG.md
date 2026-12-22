@@ -4,6 +4,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: the whole complex, walkable (pass 1 of the whole)
+- **Changed:** the one-view scene is replaced by the whole precinct at true scale, inside and out, on a measured plan
+  (`plan.js`, `PLAN.md`): nine courtyards, the Goharshad Mosque with its dome chamber and prayer halls, fifteen halls
+  round the tomb, the tomb chamber and the zarih, the approaches, the roofs, the outside of the museum, library and
+  university, the city. Explore mode (walk, fly, go inside) and the site map. The hero front keeps its parts; the old
+  sky and far domes are retired. After the review: halls rebuilt with arched walls, pointed arches between columns,
+  pendentives, mirror work that glints, mosaic tile and crystal chandeliers; the zarih with chased gold and silver and a
+  ball lattice; layered pishtaq tilework; the Razavi strapwork paving and gilt lamp standards; the Jomhouri fountain;
+  octagonal water pavilions; roof materials; brighter night courts.
+- **Reviewed by:** Fable (`reviews/2026-12-22-whole-pass1-fable.md`). Codex: unavailable (usage limit).
+- **Left:** see Known gaps in README.md; the next passes.
+
 ## 2026-12-22: one thing per file, the part viewer
 - **Changed:** the scene split into 19 parts, each a file with `meta` and `build(ctx)` (sky, arcades, sill plants,
   tomb window, portal, iwan, lamps, dome, lantern, minaret, far domes, roof rooms, floodlights, Saqqakhaneh, carpets,

@@ -1,0 +1,3 @@
+# Section: courts. Read 2026-12-22-whole-common.md first, then PLAN.md.
+Build the later courtyards whole: Jomhouri Eslami, Quds, Kowsar, Ghadir, Hedayat, Rezvan (check present names and which exist), with arcades, iwans, minarets, gates, fountains and paving, and the Imam Khomeini portico (the large covered hall) inside and out. The first build covers all of them in one consistent quality, then the passes deepen each.
+Order: photos and measurements, exteriors and floors, interiors, details, night. Replace your massing in <section>/index.js step by step, never leaving the scene broken. End with `PASS 0 DONE` once all of it can be walked through by day and night.

@@ -1,0 +1,3 @@
+# Section: azadi. Read 2026-12-22-whole-common.md first, then PLAN.md.
+Build Azadi (New) courtyard whole: paving, pool, the gold iwan on the west side toward the tomb, the other three iwans with their clock or galleries (check in sources), the two-storey arcades bay by bay with rooms behind, the qajar tilework, lamps, carpets, and the rooms and passages that lead from it to its neighbours.
+Order: photos and measurements, exteriors and floors, interiors, details, night. Replace your massing in <section>/index.js step by step, never leaving the scene broken. End with `PASS 0 DONE` once all of it can be walked through by day and night.

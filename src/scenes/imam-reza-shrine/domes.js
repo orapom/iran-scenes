@@ -21,8 +21,8 @@ import { painter, rectPts, archPts, PAL } from './paint.js';
 import { FONTS } from './fonts.js';
 import { DOME_OPENING } from './texts.js';
 
-export const DOME = { x: -24.5, z: -33, r: 8.3, top: 34.15 };
-export const MINARET = { x: -2.95, z: -6.5, top: 44.9 };
+export const DOME = { x: -14, z: -30.5, r: 8.3, top: 34.15 };   // over the tomb (satellite); the scene file scales it to the published 31.2 m
+export const MINARET = { x: 0, z: -15, top: 44.9 };              // on the iwan's axis, behind it (satellite)
 
 // lathe with UVs in metres (u round the circumference, v along the profile), so a plate texture keeps its size
 export function lathe(pts, seg = 96, metresU = GOLD_M, metresV = GOLD_M) {

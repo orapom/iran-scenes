@@ -26,7 +26,7 @@ export const meta = {
   budget: { tris: 40000 },
 };
 
-export const SAQQA = { x: 10.9, z: 19, R: 3.9 };
+export const SAQQA = { x: 0.5, z: 32.5, R: 3.9 };   // the middle of the courtyard (OpenStreetMap, satellite)
 
 // one face's tile panel between two gilded piers: blue tile spandrels with ochre-and-white arabesque round a pointed
 // opening, a pale border, and a green plaque above the arch with its white sign (c2)
@@ -91,7 +91,7 @@ export function saqqakhaneh(U, env, goldTex) {
     const g = new ExtrudeGeometry(sh, { depth: 0.3, bevelEnabled: false, curveSegments: 1 });
     { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (1 - (p.getX(i) + lp / 2) / lp) * 0.5 + (k === 2 ? 0.5 : 0), p.getY(i) / ph); }
     g.translate(0, 0, -0.15); g.rotateY(-ang); g.translate((x0 + x1) / 2, PL, (z0 + z1) / 2);
-    panels.push(g.toNonIndexed());
+    panels.push(g.index ? g.toNonIndexed() : g);
     const ring = op.slice(1, -1).map(([ax, ay]) => new Vector3(ax, ay, 0.17));
     const tube = new TubeGeometry(new CatmullRomCurve3(ring), 40, 0.06, 6, false); tube.rotateY(-ang); tube.translate((x0 + x1) / 2, PL, (z0 + z1) / 2); mould.push(tube.toNonIndexed());
   }
