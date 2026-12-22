@@ -26,12 +26,12 @@ export const meta = {
   sources: ['places/saadabad-palace/NOTES.md#white-palace-first-floor', 'places/saadabad-palace/refs/white-palace (018, 125, 127, 159, 171)'], budget: { tris: 380000 },
 };
 const LY = 3.6, SY = 2.0, Pi = Math.PI, SC = [-1, 1].flatMap((k) => [[R.x0, ZC + k * 3.55, 1, 0], [R.x0, ZC + k * 6.05, 1, 0]]);
-let E_ = null; export const env = () => E_ ||= roomEnv({ up: true, box: [R.x0, 0, R.z0, R.x1, R.ceil, R.z1], amb: 0xf0dfb6, ambK: 0.24, dayAmb: 0.06, wall: 0x6b7a4c, lamps: [...LAMPS_C.map(([x, z]) => [x, LY + 0.1, z, 10]), ...SC.map(([x, z]) => [x + 0.34, SY + 0.2, z, 1.4])], days: R.wins.map((z) => [R.x1 - 0.5, 2.6, z, 10]) });
+let E_ = null; export const env = () => E_ ||= roomEnv({ up: true, box: [R.x0, 0, R.z0, R.x1, R.ceil, R.z1], amb: 0xf0dfb6, ambK: 0.24, dayAmb: 0.06, wall: 0x6e6a46, lamps: [...LAMPS_C.map(([x, z]) => [x, LY + 0.1, z, 10]), ...SC.map(([x, z]) => [x + 0.34, SY + 0.2, z, 1.4])], days: R.wins.map((z) => [R.x1 - 0.5, 2.6, z, 10]) });
 export const halos = () => [...LAMPS_C.map(([x, z]) => [x, LY + 0.12, z, 2.5]), ...SC.map(([x, z]) => [x + 0.2, SY + 0.14, z, 1.6])];
-const RUST = 0x6b3a20, PALE = 0x8c967c, GW = 0xa9853f;
+const RUST = 0x68301a, PALE = 0x8c967c, GW = 0xa9853f;
 const jug = (B) => { B.crystal.paint(0xffffff).lathe(0, 0, [[0.08, 0], [0.05, 0.04], [0.11, 0.14], [0.12, 0.24], [0.05, 0.36], [0.045, 0.46], [0.08, 0.54]], 16); B.gilt.paint(GW).lathe(0, 0, [[0.09, 0], [0.09, 0.02], [0.05, 0.035]], 14); };
 const DRAW = {
-  centre: (B) => { lowTable(B, 1.5, 0.8, 0.76, { leg: 0x4a2a16, top: 0x5a3a22 }); put(B, 0, 0.76, 0, 0, jug, 0.75); }, rsofa: (B) => bergere(B, 3, { cloth: RUST, wood: GW, mat: 'damask' }), rchair: (B) => bergere(B, 1, { cloth: RUST, wood: GW, mat: 'damask' }), rtable: (B) => lowTable(B, 1.0, 0.55, 0.52, { gold: true, top: 0xa89a7c }),
+  centre: (B) => { lowTable(B, 1.5, 0.8, 0.76, { leg: 0x4a2a16, top: 0x5a3a22 }); put(B, 0, 0.76, 0, 0, jug, 0.75); }, rsofa: (B) => bergere(B, 3, { cloth: RUST, wood: GW, mat: 'velvet' }), rchair: (B) => bergere(B, 1, { cloth: RUST, wood: GW, mat: 'velvet' }), rtable: (B) => lowTable(B, 1.0, 0.55, 0.52, { gold: true, top: 0xa89a7c }),
   chest: (B) => { commode(B, { w: 1.45, d: 0.5, h: 0.92, n: 3, hex: 0x4a2412 }); put(B, -0.35, 0.92, 0.25, 0, (Q) => urn(Q, 0x24503c, { h: 0.5 })); }, corner: (B) => { commode(B, { w: 1.2, d: 0.46, h: 0.95, n: 2, hex: 0x4a2412 }); for (const k of [-1, 1]) put(B, k * 0.35, 0.95, 0.22, 0, (Q) => urn(Q, 0x6a5030, { h: 0.36 })); }, lamptable: (B) => { sideTable(B); put(B, 0, 0.5, 0, 0, (Q) => lamp(Q, { body: 'paint', base: 0x2f5a48, h: 0.42, r: 0.24, sh: 0xd6c49a })); },
   case: (B) => bookcase(B, 1.32, 2.65, 0.42, true), vit: (B) => vitrine(B, { w: 0.72, h: 1.6, base: 0.12, hex: 0x5a2a14 }), osofa: (B) => fauteuil(B, 2, { cloth: 0xa39678, wood: 0xa58a52 }), ochair: (B) => fauteuil(B, 1, { cloth: 0xa39678, wood: 0xa58a52 }), otable: (B) => lowTable(B, 0.62, 1.15, 0.5, { gold: true, top: 0xc9c0aa }), pale: (B) => fauteuil(B, 1, { cloth: PALE, wood: 0xa89a78 }),
 };

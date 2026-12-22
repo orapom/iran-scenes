@@ -17,8 +17,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   tall bare-trunked pines on the bank behind the north corner; the forecourt's asphalt pale and warm; the boots one dark patina; the view tilted
   up 2.5 degrees, as in the photo, and the phone's view brought onto the paving. At night the floodlight falls off towards the eave, the post lamps and porch
   lanterns light the ground, walls and branches near them, some windows glow behind their curtains, the flower bed's kerb no longer shines.
+- **Fixed (the same notes), inside:** the ceremonies hall's damask is a close net of tone-on-tone medallions, its cornice is gilt relief that runs on over the
+  ceiling's edge, the middle ornament stands in its lozenge, the velvet is plain russet. The upper hall's four canvases are painted again at the photos' scale:
+  figures most of the canvas's height, modelled in light and shade, three onagers before the white horse, the rider sinking against his black one.
 - Three more windows in the north side's upper row, over the reception hall's outer end. The site map shows the three rooms and leads into them.
-- **Reviewed by:** Codex: unavailable. Own check beside white-palace-114, 124, 162, 177 and the stills 278-284 (dining hall); 087, 097, 156, 164, 173 (resting room); 073, 074, 151, 174 (queen's bedroom).
+- **Reviewed by:** Codex: unavailable. Own check beside white-palace-114, 124, 162, 177 and the stills 278-284 (dining hall); 087, 097, 156, 164, 173 (resting room); 073, 074, 151, 174 (queen's bedroom); 082, 084, 167 (opening view); 125, 127 (ceremonies hall); 099, 100, 236, 241 (canvases).
 - **Left:** music room (its place is not known), king's bedroom, baths; the games room, corridor, corner room and basement; the hall's area (294 m² solved, 220 m²
   published); the east landscape's subject; the window tails' folded ends; the relief is a bump, not cut in depth.
 
