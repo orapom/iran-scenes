@@ -3,7 +3,7 @@
 import { MeshStandardMaterial, Color } from 'three';
 
 export function stoneMat(detail, colour, opts = {}) {
-  const scale = opts.scale ?? 0.45, rough = opts.roughness ?? 0.92, amp = opts.amp ?? 1.0;
+  const scale = opts.scale ?? 0.45, rough = opts.roughness ?? 0.92, amp = opts.amp ?? 1.0, bump = opts.bump ?? 0.55;
   const m = new MeshStandardMaterial({ color: new Color(colour), roughness: rough, metalness: 0, map: detail.map, normalMap: detail.normalMap, vertexColors: !!opts.vertexColors });
   // opts.bounce: a warm light thrown back onto the stone by the sunlit dusty ground round it (a uniform, set per
   // day/night by the scene); weighted to faces that look sideways and down, where the ground sees them
@@ -34,8 +34,8 @@ export function stoneMat(detail, colour, opts = {}) {
         vec3 nA = (texture2D(normalMap, tp.zy).xyz * bw.x + texture2D(normalMap, tp.xz).xyz * bw.y + texture2D(normalMap, tp.xy).xyz * bw.z) * 2.0 - 1.0;
         vec3 nWd = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
         vec3 tgt = normalize(cross(abs(nWd.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), nWd)), btg = cross(nWd, tgt);
-        normal = normalize((viewMatrix * vec4(normalize(nWd + (tgt * nA.x + btg * nA.y) * 0.55), 0.0)).xyz);`);
+        normal = normalize((viewMatrix * vec4(normalize(nWd + (tgt * nA.x + btg * nA.y) * ${bump.toFixed(2)}), 0.0)).xyz);`);
   };
-  m.customProgramCacheKey = () => 'bsp-stone-' + scale + '-' + amp + (opts.vertexColors ? 'v' : '') + (bounce ? 'b' : '');
+  m.customProgramCacheKey = () => 'bsp-stone-' + scale + '-' + amp + '-' + bump + (opts.vertexColors ? 'v' : '') + (bounce ? 'b' : '');
   return m;
 }

@@ -4,6 +4,13 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: Temple of Anahita, pass 5
+- Door frames now the walls' pale stone (a mirrored placement had flipped their faces); door openings dark as in the photos; no black slots in the court's corners.
+- Stair corridor head: broad stone tops and landing round the slot, no terrain ditch.
+- Rubble neck in grey lumps; stone tones less saturated and more varied; warmer floor; weeds at the wall foot in clumps.
+- Reviewed by: own review (Codex: unavailable, usage limit).
+- Still missing: deep trench walls of the stair (f038), the rubble pillar's shape (b009), even warm shade and darker joints.
+
 ## 2026-12-22: Temple of Anahita, pass 4 (both states, walkable)
 - **Changed:** `temple.js` split into one file per thing under `src/scenes/bishapur/temple/` (plan, geom, court-walls,
   corridor, outer-walls, wall-tops, floor, stair, carved, outside, plants), each with `meta` and a `build(ctx)` that

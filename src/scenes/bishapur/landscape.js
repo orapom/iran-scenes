@@ -15,7 +15,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { inStreet } from './dig.js';
-import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH } from './site.js';
+import { groundY, fbm, RIVER, CAM, demAt, mountainMask, bedCoord, BEDS, CRAG, cragDetail, TPATCH, PPATCH, FINE } from './site.js';
 import { DEM } from './dem.js';
 
 export const WIND = { value: 0 };   // seconds; the scene's update() sets it
@@ -154,10 +154,12 @@ function terrainMaterial(groundTex, noise) {
           // beyond the grass tufts: the field's mottle of straw, green and bare earth
           vec4 gn = texture2D(uNoise, vW.xz * 0.045);
           ground *= mix(0.78 + 0.4 * gn.b * gn.g * 1.6, 1.0, fade);
-          tH += (1.0 - rock) * fade * (gA.r * 0.06);
+          vec2 pq = abs(vW.xz - vec2(510.0, -172.0)) - vec2(78.0, 66.0); float offPal = smoothstep(-6.0, 10.0, max(pq.x, pq.y));   // 0 on the palace quarter's ground, walked on and flown over
+          tH += (1.0 - rock) * fade * (gA.r * 0.06) * mix(0.12, 1.0, offPal);
           // beyond the tufts and stones near the camera: the field seen from afar is flecked with dark shrubs and
           // pale rubble (b010); one dot per 2.6 m cell at most, averaged out once a dot is smaller than a pixel
           float sp = smoothstep(22.0, 55.0, vDist) * (1.0 - smoothstep(900.0, 1600.0, vDist));
+          sp *= offPal;
           if (sp > 0.0) {
             vec2 gi = floor(gc); float gh = hash2(gi + 17.0);
             vec2 go = vec2(hash1(gh * 11.3), hash1(gh * 37.9)) * 0.6 + 0.2;
@@ -265,7 +267,7 @@ function terrainMaterial(groundTex, noise) {
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-9';
+  mat.customProgramCacheKey = () => 'bsp-terrain-11';
   return mat;
 }
 
@@ -279,7 +281,7 @@ export function land(groundTex, noise) {
   const inCrag = (x, z) => inside(x, z, ...CRAG.ne, 22) || inside(x, z, ...CRAG.se, 22);
   // each coarser ring sinks well under the finer one where they overlap, so it never pokes through on slopes
   // (under the temple's fine patch, temple.js, the nodes inside sink; its edge nodes stay where the patch meets them)
-  const inPatch = (x, z) => x > TPATCH[0] + 1 && x < TPATCH[1] - 1 && z > TPATCH[2] + 1 && z < TPATCH[3] - 1;
+  const inPatch = (x, z) => [FINE, PPATCH[PPATCH.length - 1]].some((B) => x > B[0] + 1 && x < B[1] - 1 && z > B[2] + 1 && z < B[3] - 1);
   const mid = new Mesh(grid(MR[0], MR[1], MR[2], MR[3], 10, 0.3, (x, z) => inside(x, z, NR[0], NR[1], NR[2], NR[3], 12) ? groundY(x, z) - 4 : inCrag(x, z) ? demAt(x, z) - 40 : inPatch(x, z) ? groundY(x, z) - 6 : groundY(x, z)), mat);
   const far = new Mesh(grid(DEM.x0, DEM.x0 + DEM.dx * (DEM.nx - 1), DEM.z0, DEM.z0 + DEM.dz * (DEM.nz - 1), 40, 2.5,
     // (hidden under the mid ring: the raw data well below is enough there)
@@ -292,15 +294,23 @@ export function land(groundTex, noise) {
 // a fine patch of ground (the temple's pit, its walk and stair trench) on the middle ring's 10 m nodes: inside it the
 // ring sinks; towards the patch's edge its height blends into the ring's own (bilinear on the 10 m nodes, 0.3 m
 // lower like the ring) so the seam closes
-export function fineGround(B, step, mat) {
+// OUT: the outline whose edge meets the ring, when several patches lie side by side in one (the seams between them are
+// drawn on 2 m steps from both sides, so they close)
+export function fineGround(B, step0, mat, OUT = B) {
+  const n0 = Math.round((B[1] - B[0]) / step0), step = (B[1] - B[0]) / n0, near = (a, b) => Math.abs(a - b) < 0.02;
+  const gy = (x, z) => {
+    if (OUT !== B) for (const e of [B[0], B[1]]) if (near(x, e) && !near(e, OUT[0]) && !near(e, OUT[1])) { const a = Math.floor(z / 2 + 1e-4) * 2, k = z / 2 - a / 2; return groundY(e, a) * (1 - k) + groundY(e, a + 2) * k; }
+    if (OUT !== B) for (const e of [B[2], B[3]]) if (near(z, e) && !near(e, OUT[2]) && !near(e, OUT[3])) { const a = Math.floor(x / 2 + 1e-4) * 2, k = x / 2 - a / 2; return groundY(a, e) * (1 - k) + groundY(a + 2, e) * k; }
+    return groundY(x, z);
+  };
   const ring = (x, z) => {
     const i0 = Math.floor((x - B[0]) / 10), j0 = Math.floor((z - B[2]) / 10), u = (x - B[0]) / 10 - i0, v = (z - B[2]) / 10 - j0;
     const X = B[0] + i0 * 10, Z = B[2] + j0 * 10, h = (a, b) => groundY(X + a * 10, Z + b * 10) - 0.3;
     return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v;
   };
   const m = new Mesh(grid(B[0], B[1], B[2], B[3], step, 0, (x, z) => {
-    const d = Math.min(x - B[0], B[1] - x, z - B[2], B[3] - z), w = Math.min(1, Math.max(0, (d - 0.5) / 7));
-    return ring(x, z) * (1 - w) + groundY(x, z) * w;
+    const d = Math.min(x - OUT[0], OUT[1] - x, z - OUT[2], OUT[3] - z), w = Math.min(1, Math.max(0, (d - 0.5) / 7));
+    return w >= 1 ? gy(x, z) : ring(x, z) * (1 - w) + gy(x, z) * w;
   }), mat);
   m.receiveShadow = true;
   return m;

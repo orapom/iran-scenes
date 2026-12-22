@@ -1,0 +1,152 @@
+// The palace's masonry: turns a part's plan (rectangles of wall and of opening, plan.js) into walls of one geometry for
+// both states: a grid of cells at every wall line, each cell wall, opening or outside; walls rise to top(x, z), openings
+// (doors, niches, vaulted rooms) keep a sill and an arched head with the masonry over it where it still stands. Gives
+// the wall mesh (rubble with UVs in metres, or plaster when complete) and the list of its faces, which stones.js
+// clothes stone by stone when a visitor comes near.
+import { Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
+import { RUBBLE_TILE } from '../city-tex.js';
+import { fbm } from '../site.js';
+
+export function buffer() {
+  const P = [], N = [], U = [], C = [];
+  const v = (p, n, u, c) => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); U.push(u[0], u[1]); C.push(c[0], c[1], c[2]); };
+  // a quad a b c d, turned to face n; uv from the axis the face runs along
+  function quad(a, b, c, d, n, col, ns) {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2];
+    let cx = uy * wz - uz * wy, cy = uz * wx - ux * wz, cz = ux * wy - uy * wx;
+    if (Math.abs(cx) + Math.abs(cy) + Math.abs(cz) < 1e-7) { const ex = c[0] - b[0], ey = c[1] - b[1], ez = c[2] - b[2]; cx = uy * ez - uz * ey; cy = uz * ex - ux * ez; cz = ux * ey - uy * ex; }
+    if (n[1] > 0.9 && !ns) { const l = Math.hypot(cx, cy, cz) || 1, s = cy < 0 ? -1 : 1; if (Math.abs(cy) / l < 0.985) { n = [cx * s / l, cy * s / l, cz * s / l]; } }   // a sloping top
+    const flip = cx * n[0] + cy * n[1] + cz * n[2] < 0, ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
+    const uv = (p) => (ay > 0.72 ? [p[0] / RUBBLE_TILE, p[2] / RUBBLE_TILE] : ax > az ? [p[2] / RUBBLE_TILE, p[1] / RUBBLE_TILE] : [p[0] / RUBBLE_TILE, p[1] / RUBBLE_TILE]);
+    const q = flip ? [a, d, c, a, c, b] : [a, b, c, a, c, d], k = flip ? [0, 3, 2, 0, 2, 1] : [0, 1, 2, 0, 2, 3];
+    q.forEach((p, i) => v(p, ns ? ns[k[i]] : n, uv(p), typeof col === 'function' ? col(p, n) : col));
+  }
+  const box = (x0, y0, z0, x1, y1, z1, col, skip = '') => {
+    if (!skip.includes('t')) quad([x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1], [0, 1, 0], col);
+    if (!skip.includes('b')) quad([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], col);
+    quad([x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [0, 0, -1], col); quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], col);
+    quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], col); quad([x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0], [1, 0, 0], col);
+  };
+  function mesh(mat, name) {
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('normal', new Float32BufferAttribute(N, 3));
+    g.setAttribute('uv', new Float32BufferAttribute(U, 2)); g.setAttribute('color', new Float32BufferAttribute(C, 3));
+    const m = new Mesh(g, mat); m.name = name || ''; m.castShadow = m.receiveShadow = true; return m;
+  }
+  return { quad, box, mesh, get tris() { return P.length / 9; } };
+}
+
+// the arch's underside at distance t (-1..1) from its axis
+export const archY = (a, t) => a.sp + a.rise * Math.sqrt(Math.max(0, 1 - t * t));
+
+const uniq = (list) => { const s = [...list].sort((a, b) => a - b), o = []; for (const v of s) if (!o.length || v - o[o.length - 1] > 0.02) o.push(v); return o; };
+const stops = (list, step) => { const u = uniq(list), o = []; for (let i = 0; i < u.length - 1; i++) { const n = Math.max(1, Math.ceil((u[i + 1] - u[i]) / step - 0.15)); for (let k = 0; k < n; k++) o.push(u[i] + (u[i + 1] - u[i]) * k / n); } o.push(u[u.length - 1]); return o; };
+
+// ops: the part's plan; top(x, z); o: { step, base, complete, colour(p, n, dark), walls, plaster (buffers), faces }
+export function lay(ops, top, o) {
+  const step = o.step ?? 0.65, base = o.base ?? -0.6, B = o.walls, PL = o.plaster || B, faces = o.faces;
+  const xs = stops(ops.flatMap((p) => [p.r[0], p.r[2]]), step), zs = stops(ops.flatMap((p) => [p.r[1], p.r[3]]), step), nx = xs.length - 1, nz = zs.length - 1;
+  const cell = new Int16Array(nx * nz).fill(-1);
+  ops.forEach((p, k) => { const [x0, z0, x1, z1] = p.r; for (let j = 0; j < nz; j++) { const z = (zs[j] + zs[j + 1]) / 2; if (z < z0 || z > z1) continue; for (let i = 0; i < nx; i++) { const x = (xs[i] + xs[i + 1]) / 2; if (x > x0 && x < x1) cell[j * nx + i] = k; } } });
+  const H = new Float32Array((nx + 1) * (nz + 1)); for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) H[j * (nx + 1) + i] = top(xs[i], zs[j]);
+  const h = (i, j) => H[j * (nx + 1) + i], op = (i, j) => (i < 0 || j < 0 || i >= nx || j >= nz || cell[j * nx + i] < 0 ? null : ops[cell[j * nx + i]]);
+  const under = (p, x, z) => { const a = p.arch, [x0, z0, x1, z1] = p.r, c = a.u === 'x' ? (x0 + x1) / 2 : (z0 + z1) / 2, w = a.u === 'x' ? (x1 - x0) / 2 : (z1 - z0) / 2; return archY(a, Math.max(-1, Math.min(1, ((a.u === 'x' ? x : z) - c) / w))); };
+  // does this opening's head stand over the cell? (kept in the ruin only where the wall over it still rises above it)
+  const head = (p, i, j) => p && !p.s && p.arch && (o.complete || (p.arch.keep && Math.min(h(i, j), h(i + 1, j), h(i, j + 1), h(i + 1, j + 1)) > p.arch.sp + p.arch.rise + 0.18));
+  const dark = (p) => (o.complete && p && !p.s && p.dark ? p.dark : 1);
+  const col = (d, kind) => (p, n) => o.colour(p, n, d, kind);
+  // a face between two plan points from lo to hi (functions of the end 0 or 1), subdivided up its height
+  const face = (buf, ax, az, bx, bz, lo0, lo1, hi0, hi1, n, d, kind) => {
+    if (kind === 'back' && !o.complete) {   // the niches' coat: finer, for its stains
+      for (let k = 0; k < 4; k++) { const a = k / 4, b = (k + 1) / 4, L = (p, q, t) => p + (q - p) * t; face(buf, L(ax, bx, a), L(az, bz, a), L(ax, bx, b), L(az, bz, b), L(lo0, lo1, a), L(lo0, lo1, b), L(hi0, hi1, a), L(hi0, hi1, b), n, d, 'coat'); }
+      return;
+    }
+    if (hi0 - lo0 < 0.02 && hi1 - lo1 < 0.02) return;
+    const m = Math.max(1, Math.round(Math.max(hi0 - lo0, hi1 - lo1) / (kind === 'coat' ? 0.22 : o.row ?? 0.7))), c = col(d, kind);
+    for (let k = 0; k < m; k++) {
+      const a = k / m, b = (k + 1) / m;
+      buf.quad([ax, lo0 + (hi0 - lo0) * a, az], [bx, lo1 + (hi1 - lo1) * a, bz], [bx, lo1 + (hi1 - lo1) * b, bz], [ax, lo0 + (hi0 - lo0) * b, az], n, c);
+    }
+  };
+  const rec = (n, c, u0, u1, lo0, lo1, hi0, hi1, kind) => { if (faces && Math.max(hi0 - lo0, hi1 - lo1) > 0.12) faces.push({ n, c, u0, u1, lo0, lo1, hi0, hi1, kind }); };
+  const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+    const p = op(i, j); if (!p) continue;
+    const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1];
+    if (p.s) {
+      B.quad([x0, h(i, j), z0], [x1, h(i + 1, j), z0], [x1, h(i + 1, j + 1), z1], [x0, h(i, j + 1), z1], [0, 1, 0], col(1, 'top'));
+      for (const [dx, dz] of SIDES) {
+        const q = op(i + dx, j + dz); if (q && q.s) continue;
+        const a = dx > 0 ? [x1, z0, h(i + 1, j)] : dx < 0 ? [x0, z0, h(i, j)] : dz > 0 ? [x0, z1, h(i, j + 1)] : [x0, z0, h(i, j)];
+        const b = dx > 0 ? [x1, z1, h(i + 1, j + 1)] : dx < 0 ? [x0, z1, h(i, j + 1)] : dz > 0 ? [x1, z1, h(i + 1, j + 1)] : [x1, z0, h(i + 1, j)];
+        const lo = q && q.sill !== undefined ? q.sill : base, hd = head(q, i + dx, j + dz);
+        // (over a standing head the wall's face runs on behind it, unseen; its stones stop at the springing)
+        const hs = hd ? q.arch.sp : 99;
+        const back = q && q.niche && (q.arch.u === 'z' ? dx !== 0 : dz !== 0);
+        face(back ? PL : B, a[0], a[1], b[0], b[1], lo, lo, Math.max(lo, a[2]), Math.max(lo, b[2]), [dx, 0, dz], dark(q), back ? 'back' : 'wall');
+        if (!back) rec([dx, dz], dx ? a[0] : a[1], dx ? a[1] : a[0], dx ? b[1] : b[0], Math.max(0, lo), Math.max(0, lo), Math.min(hs, a[2]), Math.min(hs, b[2]), q && q.niche ? 'jamb' : 'wall');
+      }
+      continue;
+    }
+    if (p.sill !== undefined) {   // the sill and the wall under it
+      B.quad([x0, p.sill, z0], [x1, p.sill, z0], [x1, p.sill, z1], [x0, p.sill, z1], [0, 1, 0], col(dark(p), 'sill'));
+      for (const [dx, dz] of SIDES) {
+        const q = op(i + dx, j + dz); if (q && (q.s || q.sill !== undefined)) continue;
+        const a = dx > 0 ? [x1, z0] : dx < 0 ? [x0, z0] : dz > 0 ? [x0, z1] : [x0, z0], b = dx > 0 ? [x1, z1] : dx < 0 ? [x0, z1] : dz > 0 ? [x1, z1] : [x1, z0];
+        face(B, a[0], a[1], b[0], b[1], base, base, p.sill, p.sill, [dx, 0, dz], dark(q), 'wall');
+        rec([dx, dz], dx ? a[0] : a[1], dx ? a[1] : a[0], dx ? b[1] : b[0], 0, 0, p.sill, p.sill, 'wall');
+      }
+    }
+    if (!head(p, i, j)) continue;
+    // the masonry over the opening: its lid, the arch's underside, and its faces where it ends
+    const wide = p.arch.u === 'x' ? x1 - x0 : z1 - z0, K = Math.max(1, Math.min(6, Math.ceil(wide / (p.niche ? 0.14 : p.r[2] - p.r[0] > 6 || p.r[3] - p.r[1] > 6 ? 0.4 : 0.22)))), dk = dark(p);
+    B.quad([x0, h(i, j), z0], [x1, h(i + 1, j), z0], [x1, h(i + 1, j + 1), z1], [x0, h(i, j + 1), z1], [0, 1, 0], col(1, 'top'));
+    // (a cell as wide as its opening is cut on equal angles, so a small head reads round)
+    const full = wide > (p.arch.u === 'x' ? p.r[2] - p.r[0] : p.r[3] - p.r[1]) - 0.02, KK = full ? Math.max(K, 10) : K, cut = (k) => (full ? (1 - Math.cos(Math.PI * k / KK)) / 2 : k / KK);
+    for (let k = 0; k < KK; k++) {
+      const s = cut(k), t = cut(k + 1);
+      const X = p.arch.u === 'x', ua = X ? x0 + (x1 - x0) * s : z0 + (z1 - z0) * s, ub = X ? x0 + (x1 - x0) * t : z0 + (z1 - z0) * t;
+      const ya = X ? under(p, ua, 0) : under(p, 0, ua), yb = X ? under(p, ub, 0) : under(p, 0, ub);
+      const nn = [X ? yb - ya : 0, -(ub - ua), X ? 0 : yb - ya], l = Math.hypot(...nn); nn[0] /= l; nn[1] /= l; nn[2] /= l;
+      const uc = X ? (p.r[0] + p.r[2]) / 2 : (p.r[1] + p.r[3]) / 2, wn = X ? (p.r[2] - p.r[0]) / 2 : (p.r[3] - p.r[1]) / 2;
+      const smooth = (u) => { const q = Math.max(-0.995, Math.min(0.995, (u - uc) / wn)), gx = -q / Math.sqrt(1 - q * q) * p.arch.rise / wn, m = Math.hypot(gx, 1); return X ? [gx / m, -1 / m, 0] : [0, -1 / m, gx / m]; };
+      const na = smooth(ua), nb = smooth(ub);
+      if (X) B.quad([ua, ya, z0], [ub, yb, z0], [ub, yb, z1], [ua, ya, z1], nn, col(dk * 0.9, 'soffit'), [na, nb, nb, na]);
+      else B.quad([x0, ya, ua], [x0, yb, ub], [x1, yb, ub], [x1, ya, ua], nn, col(dk * 0.9, 'soffit'), [na, nb, nb, na]);
+      for (const sg of [-1, 1]) {
+        const [di, dj] = X ? [0, sg] : [sg, 0], q = op(i + di, j + dj);
+        if (q && (q.s || (q === p && head(q, i + di, j + dj)))) continue;
+        const e = X ? (sg > 0 ? z1 : z0) : (sg > 0 ? x1 : x0), ho = (u) => { const f = X ? (u - x0) / (x1 - x0) : (u - z0) / (z1 - z0); const a = X ? h(i, sg > 0 ? j + 1 : j) : h(sg > 0 ? i + 1 : i, j), b = X ? h(i + 1, sg > 0 ? j + 1 : j) : h(sg > 0 ? i + 1 : i, j + 1); return a + (b - a) * f; };
+        const d2 = dark(q);
+        if (X) face(B, ua, e, ub, e, ya, yb, ho(ua), ho(ub), [0, 0, sg], d2, 'wall'); else face(B, e, ua, e, ub, ya, yb, ho(ua), ho(ub), [sg, 0, 0], d2, 'wall');
+        rec(X ? [0, sg] : [sg, 0], e, ua, ub, ya, yb, ho(ua), ho(ub), 'head');
+      }
+    }
+    // the ends across the opening's axis where the head breaks off or stops in the open
+    for (const sg of [-1, 1]) {
+      const X = p.arch.u === 'x', q = op(X ? i + sg : i, X ? j : j + sg), qi = X ? i + sg : i, qj = X ? j : j + sg;
+      if (q && (q.s || head(q, qi, qj))) continue;
+      if (X) { const e = sg > 0 ? x1 : x0, y = under(p, e, 0); face(B, e, z0, e, z1, y, y, h(sg > 0 ? i + 1 : i, j), h(sg > 0 ? i + 1 : i, j + 1), [sg, 0, 0], dark(q), 'wall'); }
+      else { const e = sg > 0 ? z1 : z0, y = under(p, 0, e); face(B, x0, e, x1, e, y, y, h(i, sg > 0 ? j + 1 : j), h(i + 1, sg > 0 ? j + 1 : j), [0, 0, sg], dark(q), 'wall'); }
+    }
+  }
+  // the wall tops for stones.js: a list of cells with their corner heights
+  if (o.tops) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const p = op(i, j); if (p && (p.s || head(p, i, j))) o.tops.push([xs[i], zs[j], xs[i + 1], zs[j + 1], h(i, j), h(i + 1, j), h(i + 1, j + 1), h(i, j + 1)]); }
+}
+
+// the wall core's colours today: warm buff rubble (f110, b014), greyer where rain runs from the top, browner at the
+// foot, dusty earth on the tops; when complete an even cream gypsum plaster
+export function ruinColour(p, n, dark, kind) {
+  const f = fbm(p[0] * 0.5 + p[2] * 0.37, p[1] * 0.6 + p[2] * 0.21, 3), g = fbm(p[0] * 2.3 + 9, p[2] * 2.3 + p[1] * 1.7, 2);
+  let c = 0.86 + f * 0.3 + (g - 0.5) * 0.2; const foot = Math.max(0, 1 - p[1] / 0.7) * 0.16;
+  if (kind === 'top') { const e = Math.max(0, Math.min(1, (f - 0.42) * 4)); return [c * (0.9 - e * 0.14), c * (0.84 - e * 0.13), c * (0.73 - e * 0.2)]; }
+  // old gypsum plaster: brown-grey, stained in runs, pale where it has flaked (f029, f190)
+  if (kind === 'back' || kind === 'coat') { const run = fbm((p[0] + p[2]) * 1.4, p[1] * 0.35, 3), k = (0.3 + run * 0.7) * (0.75 + g * 0.5) * (1 - foot * 1.6), w = Math.max(0, Math.min(1, (f - 0.5) * 5)); return [k * (0.84 + 0.1 * w), k * (0.71 + 0.16 * w), k * (0.55 + 0.2 * w)]; }
+  if (kind === 'soffit') c *= 0.62;
+  c *= 1 - foot; return [c * 0.98, c * 0.92, c * 0.82];
+}
+export function wholeColour(p, n, dark, kind) {
+  const f = fbm(p[0] * 0.31 + p[2] * 0.23, p[1] * 0.4 + p[2] * 0.17, 3), ao = 1 - Math.max(0, 1 - p[1] / 0.9) * 0.14;
+  const c = (0.93 + (f - 0.5) * 0.12) * dark * ao * (kind === 'back' ? 0.85 : 1);
+  return kind === 'top' ? [c * 0.9, c * 0.84, c * 0.73] : [c, c * 0.95, c * 0.86];
+}

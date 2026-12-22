@@ -21,12 +21,19 @@ export const GRID = 35 * Math.PI / 180;
 export const ANAHITA = { x: 476, z: -196, y: 5.1, floor: -0.9 };
 // the pit round the temple (its own frame, half sizes): the walk's level over the court floor, where its sides start, how far they rise
 export const TPIT = { walk: 3.4, edge: 22, rise: 6 };
-// the temple's fine ground patch (world, on the 10 m nodes of the landscape's middle ring)
+// the temple's fine ground patch (world, on the 10 m nodes of the landscape's middle ring), and coarser ones under the
+// palace quarter beside it
 export const TPATCH = [430, 520, -240, -150];
-export const HALL = { x: 519, z: -176, y: 5.5 };
-export const IWAN = { x: 549, z: -196, y: 7.5 };
-export const VALERIAN = { x: 620, z: -193, y: 9.8 };
-export const MUSEUM = { x: 394, z: -336, y: 3.8 };
+export const PPATCH = [[520, 590, -240, -100], [430, 520, -150, -100], [590, 650, -230, -150]];
+export const FINE = [430, 590, -240, -100];   // the first three together, one rectangle on the ring
+// the palace: the cruciform hall's centre, from the published plan (f266) laid on the temple (the two OpenStreetMap
+// nodes are ~6 m out against each other); y its floor. PZONE: the levelled ground under it (the palace's own frame:
+// x NE, z SE, half open rectangles), blended to the field over 5 m
+export const PALACE = { x: 519.9, z: -168.8, y: 5.6 };
+const PZONE = [[-65, -28, -22, 27], [-26, -31, 26, 27.5], [18, -31.5, 57, 11], [-31, 24, -7, 50]];
+// Valerian's palace (satellite picture): the long sunken ashlar wall's two ends, its trench 2.6 m deep (b046)
+export const VALERIAN = { a: [602, -195], b: [626, -216.5], floor: 4.6, y: 7.3 };
+export const MUSEUM = { x: 396, z: -333, y: 3.8 };
 
 // ------------------------------------------------------------------ the land
 const raw = (() => {
@@ -194,14 +201,30 @@ export function groundY(x, z) {
   // near the field's level); the stair corridor's trench off the SE wall (f266, f038). The temple's fine ground patch draws this.
   const c = Math.cos(GRID), s = Math.sin(GRID), lx = (x - ANAHITA.x) * c - (z - ANAHITA.z) * s, lz = (x - ANAHITA.x) * s + (z - ANAHITA.z) * c;
   const m = Math.max(Math.abs(lx), Math.abs(lz));
+  // the palace's levelled floor
+  if (x > 425 && x < 600 && z > -245 && z < -90) {
+    const px = (x - PALACE.x) * c - (z - PALACE.z) * s, pz = (x - PALACE.x) * s + (z - PALACE.z) * c; let d = 99;
+    for (const [x0, z0, x1, z1] of PZONE) d = Math.min(d, Math.max(x0 - px, px - x1, z0 - pz, pz - z1));
+    if (d < 5) { const k = d <= 0 ? 0 : d / 5; h = (PALACE.y - 0.16) * (1 - k * k * (3 - 2 * k)) + h * k * k * (3 - 2 * k); }
+  }
+  // the trench along Valerian's wall: steep on the NW side, a slope of earth on the other
+  if (x > 595 && x < 640 && z > -225 && z < -185) {
+    const [ax, az] = VALERIAN.a, [bx, bz] = VALERIAN.b, L = Math.hypot(bx - ax, bz - az), ex = (bx - ax) / L, ez = (bz - az) / L;
+    const u = (x - ax) * ex + (z - az) * ez, w = -(x - ax) * ez + (z - az) * ex;   // w > 0: the SE side, where the dressed face looks
+    if (u > -1 && u < L + 1 && w > -1.2 && w < 7) { const k = w < 3.4 ? 0 : (w - 3.4) / 3.6, e = Math.max(0, Math.min(1, Math.min(u + 1, L + 1 - u) / 1.6)), t = VALERIAN.floor * (1 - k) + h * k; h = h + (t - h) * e; }
+  }
   if (m < TPIT.edge + TPIT.rise) {
     const TF = ANAHITA.floor, ter = TF + TPIT.walk + (fbm(x * 0.4, z * 0.4, 2) - 0.5) * 0.12;
     let p;
     if (m < 9.95) p = TF - 0.5;   // under the court, the corridor and the outer skin (its face runs down to the floor)
-    else { const k = Math.min(1, Math.max(0, (m - TPIT.edge) / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k); }
+    else {
+      // (palace pass 1: on the SE the pit's side stands close to the wall, the palace is only 10 m off: f266, b105)
+      const e = Math.max(Math.abs(lx) - TPIT.edge, -lz - TPIT.edge, (lz - 11.6) * TPIT.rise / 5), k = Math.min(1, Math.max(0, e / TPIT.rise)); p = ter + (h - ter) * k * k * (3 - 2 * k); }
     // the stair corridor's open trench at right angles to the SE wall (temple/plan.js STAIR: x 2.6, 1.15 m wide; cut
     // from the outer face to the top step at ~14.4 m; over the vault the stone cover in temple/stair.js stands in for it)
     if (lz > 9.9 && lz < 14.6 && lx > 1.35 && lx < 3.85) p = TF - 0.3;
+    // its upper flight on to the palace's floor (palace/upper-stair.js)
+    else if (lz >= 14.6 && lz < 19.2 && lx > 1.35 && lx < 3.85) p = Math.min(p, TF + TPIT.walk - 0.3);
     h = p;
   }
   return h;

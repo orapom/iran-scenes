@@ -16,14 +16,17 @@ function tex(rgb, S, srgb) {
 
 // The textures come back at once as plain mortar-coloured and flat, and are drawn just after start-up (the first
 // frames show only the far walls' cores, a few pixels wide, without their stones): start-up stays short.
+// (one set for the page: the city's walls and the palace's share it)
+let SHARED = null;
 export function rubbleTex(S = 512) {
+  if (SHARED) return SHARED;
   const map = tex('176,170,158', S, true), normalMap = tex('128,128,255', S, false);
   setTimeout(() => {
     const { px, nrm } = draw(S);
     map.image.getContext('2d').putImageData(new ImageData(px, S, S), 0, 0); normalMap.image.getContext('2d').putImageData(new ImageData(nrm, S, S), 0, 0);
     map.needsUpdate = normalMap.needsUpdate = true;
   }, 30);
-  return { map, normalMap };
+  return (SHARED = { map, normalMap });
 }
 
 function draw(S) {
