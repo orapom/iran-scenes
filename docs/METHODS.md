@@ -26,4 +26,6 @@ Five passes missed whole courts because the list of parts came from articles and
   crooked outline was known from its first version and slipped through all three.)
 - A separate read-only auditor, told not to trust the scene's own lists and given the satellite picture, OSM, the published plans and the code, found
   more at Bishapur in about 10 minutes than five passes of comparing photos (among it a river drawn up to 335 m off).
+- Trees stuck at 5 to 6 after three rounds of tuning were rebuilt at Nazar Garden from twig cards drawn at start-up from leaf models made in code (no filling
+  mesh, branches with sky between): about 110 minutes for eight species, frame time no worse. Its blind scores are still to come.
 - Give a missing part its own row in SCORES.csv with 0 / 0, so that the scores show the gap instead of hiding it.

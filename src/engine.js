@@ -49,7 +49,7 @@ function* mountSteps(host, sceneDef, opts = {}) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
   const STILL = opts.still ?? matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = renderer.domElement; cv.className = 'scene3d'; cv.setAttribute('aria-hidden', 'true');
-  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease';
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;opacity:0;transition:opacity .9s ease';   // (black behind: soft leaf edges let the page through)
   if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
   host.append(cv);
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
