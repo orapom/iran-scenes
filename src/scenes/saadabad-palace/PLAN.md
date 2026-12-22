@@ -76,7 +76,9 @@ gives the reasons; the orchestrator confirms before pass 2).
 ### 3. The bronze boots and the forecourt (first versions BUILT in pass 2, in code) — `boots-statue.js` (Blender), `white-palace/forecourt.js` (code)
    The boots stand on the asphalt before the stair's south cheek wall, at about (24, 20) ± 2 m, ~2.65 m high. The OSM
    statue node (47.5, 11.6) is the bronze archer on its rock, on the palace's axis across the road (step 7).
-### 4. The Green Palace — `green-palace/` (exterior: the green-marble facing in MaterialCraft, cornice and frames in
+### 4. The Green Palace — `green-palace/` — the outside BUILT in pass 7, all in code
+   `green-palace/plan.js` holds its frame (axis 321.5°), plan, levels and ground; `index.js` loads `building.js` (walls, roof, loggias, portal, windows, reliefs, lions) from 420 m. Next: solve its rooms
+   (entrance hall and stair first: 110, 156, 099, 158, 182; mirror hall: its great window and the two side doors to the loggias are fixed by the outside), then the garden's axis. The plan was: (exterior: the green-marble facing in MaterialCraft, cornice and frames in
    sculta; the setting on Alikhan hill with its stairs; then each room, the mirror hall first: mirror work in code
    + sculta, chandeliers in Blender)
 ### 5. The Ahmad Shahi palace — `ahmad-shahi/` (the two-storey verandahs, the red roof; then the rooms)

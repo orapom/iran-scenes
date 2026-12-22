@@ -15,7 +15,7 @@ export const meta = {
 };
 
 // buildings that stand already
-const BUILT = ['white-palace'];
+const BUILT = ['white-palace', 'green-palace'];
 const LIFT = 0.04, BAND = 0.6;
 export function build(ctx = {}) {
   const g = new Group(); g.name = 'footprints';

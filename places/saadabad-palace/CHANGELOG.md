@@ -2,13 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-## 2026-12-22: pass 7, the White Palace's games room and service corridor
+## 2026-12-22: pass 7, the White Palace's games room and service corridor; the Green Palace outside
 - **Added:** the games room, 6.2 x 9.6 m, entered from the south alcove: mahogany panelling in gilt lines, the billiard table with balls and cues, the glazed
   bookcase, two black inlaid cabinets with their porcelain elephants, the cue stand, scoreboard, chess table, globe, green lamps, basket parquet.
 - **Added:** the service corridor west of the north alcove with the glass door into the office, and the lift lobby at its end: rose and pale marble in diamonds, brass
   wall lights, the mahogany console under the window, the lift, the foot of the back stair behind its chain.
+- **Added:** the Green Palace, outside, on every side: walls of green-veined Khamseh stone laid block by block over a green marble dado, the portal with its cusped arch of set
+  stones, star mosaic and hexagram lattice, two white marble reliefs and two lions, four kinds of window behind wrought-iron grilles, the great arched garden window, the corner
+  loggias with their clustered columns and coffered black ceilings, the black eave with its scalloped tiles, the stepped green roof; the paved terrace, the turquoise pool and four
+  lamps. Loaded only as one comes near. The ground there and along the garden's axis is level now, not the elevation data's tree tops. Six places on the site map.
 - **Fixed:** the south alcove's side walls have two doors each, as filmed (there was one, in the wrong place); two windows of the west front stand where the rooms inside show them.
-- **Reviewed by:** Codex: unavailable. Own check beside white-palace-202, 219, 242, 288-295, day and night, desktop and phone; walked with the keys.
+- **Reviewed by:** Codex: unavailable. Own check beside white-palace-202, 219, 242, 288-295, day and night, desktop and phone; walked with the keys; the Green Palace beside green-palace-012, 020, 021, 086, 118, 120, 162, 165 through their solved cameras.
+- **Left at the Green Palace:** every room (the door is dark), the garden's axis (parterre, spruces, pedestal, flags); its text cartouche stays plain; the north-east side is a mirror image.
 - **Left in the White Palace:** the rooms nobody has photographed (music room, king's bedroom, baths, south-east corner), the back stairs, and the basement museum
   (three photos that do not show where in the basement it lies).
 

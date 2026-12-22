@@ -34,7 +34,7 @@ export function build() {
   }
   const rg = new BufferGeometry(); rg.setAttribute('position', new Float32BufferAttribute(pos, 3)); rg.computeVertexNormals();
   const river = new Mesh(rg, mat); river.name = 'river'; g.add(river);
-  for (const p of POOLS) {
+  for (const p of POOLS) { if (p.osm === 375114119) continue;   // the Green Palace's pool: green-palace/terrace.js
     const cx = p.poly.reduce((a, q) => a + q[0], 0) / p.poly.length, cz = p.poly.reduce((a, q) => a + q[1], 0) / p.poly.length;
     const y = Math.min(...p.poly.map(([x, z]) => groundY(x, z))) + 0.05;
     const geo = new ShapeGeometry(new Shape(p.poly.map(([x, z]) => ({ x, y: -z })))); geo.rotateX(-Math.PI / 2); geo.translate(0, y, 0);

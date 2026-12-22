@@ -8,7 +8,7 @@
 // Built so far: the ground of the whole complex and the land round it from the elevation data (the Alborz to the north,
 // the city to the south), the roads, paths and steps, the river and the pools; the White Palace outside, complete
 // (saadabad-palace/white-palace/), and inside its ground floor's hall, main stair and four great rooms and, on the first floor, its upper hall under the lantern, family, ceremonies and state dining halls, resting room and queen's bedroom; its forecourt, garden pool and
-// the bronze boots; a first planting of the park. The
+// the bronze boots; a first planting of the park; the Green Palace outside, with its terrace and pool (saadabad-palace/green-palace/). The
 // other buildings are still marked flat on their pads (PLAN.md gives the order).
 // The view opens where the classic photo of the White Palace is taken (PLAN.md#the-opening-view); explore mode walks
 // and flies over the whole complex. ?part=terrain (etc.) shows one part alone, ?parts=1 lists them (src/parts.js).

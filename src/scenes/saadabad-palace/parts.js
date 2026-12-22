@@ -30,6 +30,8 @@ import * as wpInterior from './white-palace/interior.js';
 import * as wpForecourt from './white-palace/forecourt.js';
 import * as wpGardenPool from './white-palace/garden-pool.js';
 
+import * as greenPalace from './green-palace/index.js';
+
 const PLAN = 'src/scenes/saadabad-palace/PLAN.md';
 const NOTES = 'places/saadabad-palace/NOTES.md';
 // measured in the whole scene at the opening view: shown minus hidden (busy machine, +-0.4 ms)
@@ -75,6 +77,7 @@ export const PARTS = [
     about: { fa: 'رود دربند در بسترش و حوض‌ها و فواره‌ها، گذر نخست.',
       en: 'The Darband river in its bed, and the pools and fountains, first pass.' } }),
   ...WHITE_PALACE,
+  row(greenPalace, { centre: [-169, 77, -483], size: [62, 16, 62] }, ['terrain'], { about: { fa: 'بیرون کاخ سبز: دیوارهای سنگ خمسه با رگه‌های سبز، ازارهٔ مرمر سبز، سردر با قوس دالبری و دو نقش‌برجستهٔ مرمر، ایوان‌های گوشه، لبهٔ سیاه و بام سبز، محوطه و حوض گرد؛ نزدیک که شوید بار می‌شود.', en: 'The Green Palace outside: walls of green-veined Khamseh stone on a green marble dado, the portal with its cusped arch, two marble reliefs and lions, the corner loggias, the black eave and green roof, the terrace and round pool; it loads as you come near.' } }),
   row(boots, { centre: [24, -2, 20], size: [2, 3, 2] }, ['wp-forecourt'], { about: { fa: 'چکمه‌های برنزی کنار پلکان ورودی، بازماندهٔ تندیسی بزرگ.', en: 'The bronze boots by the entrance stair, all that is left of a great statue.' } }),
   row(lamps, { centre: [11, -1, 18], size: [81, 5, 85] }, ['wp-forecourt'], { about: { fa: 'چراغ‌های چدنی کنار کاخ سفید.', en: 'The cast-iron lamps by the White Palace.' } }),
   row(visitors, { centre: [13, 0, 18], size: [71, 6, 44] }, ['wp-forecourt'], { about: { fa: 'بازدیدکنندگان روز، از کتابخانهٔ مردم.', en: 'The day visitors, from the people library.' } }),

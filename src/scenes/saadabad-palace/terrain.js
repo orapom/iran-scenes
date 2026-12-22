@@ -6,6 +6,7 @@
 import { BufferGeometry, BufferAttribute, Float32BufferAttribute, Mesh, Group, Color } from 'three';
 import { groundY, demHeight, insidePoly, distToPoly, padAt, riverDist } from './height.js';
 import { BOUNDARY } from './layout.js';
+import { greenGround } from './green-palace/plan.js';
 import { palaceGround } from './white-palace/levels.js';
 import { toLocal } from './white-palace/plan.js';
 import { FAR, DATUM } from './dem.js';
@@ -48,8 +49,8 @@ function nearMesh(mat) {
   const { x0, x1, z0, z1, step } = NEAR_BOX, nx = Math.round((x1 - x0) / step) + 1, nz = Math.round((z1 - z0) / step) + 1;
   const pos = new Float32Array(nx * nz * 3), col = new Float32Array(nx * nz * 3), H = new Float32Array(nx * nz);
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-    const x = x0 + i * step, z = z0 + j * step, q = palaceGround(x, z);
-    H[j * nx + i] = groundY(x, z) - (q && q.d === 0 ? (q.inner > 7.2 ? 1.1 : 0.12) : 0);   // sunk under the fine ground round the White Palace (forecourt.js)
+    const x = x0 + i * step, z = z0 + j * step, q = palaceGround(x, z), v = greenGround(x, z);
+    H[j * nx + i] = groundY(x, z) - (q && q.d === 0 ? (q.inner > 7.2 ? 1.1 : 0.12) : v && v.d === 0 ? (v.inner > 7.2 ? 0.8 : 0.28) : 0);   // sunk under the fine ground round the White Palace (forecourt.js)
   }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const k = j * nx + i, x = x0 + i * step, z = z0 + j * step, y = H[k];

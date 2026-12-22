@@ -212,8 +212,16 @@ vertical shift (the uprights stand straight), 5.5 px rms on 1,400 px. The scene 
 | Floor area | 1,365 m² with basement and annex | A | sadmu/182 |
 | Entrance | faces NW (OSM entrance node (−177, −494)); the garden front SE | B | OSM; sadmu/182 |
 | Entrance front | portal + 3 windows each side, the inner pair with marble reliefs; 7 openings in the green dado | A (count) | photo green-palace-112 |
-| Garden front | great arched window in a projecting bay, a corner loggia each side with 3 cusped arches a face | A (count) | green-palace-020, 021, 162 |
-| Ground to eave | ~9 m; green dado ~2.1 m | C | height/width ratios of the two fronts (0.33 and 0.41) with the footprint; visitors in green-palace-015 |
+| Garden front | great arched window in a projecting bay, a corner loggia each side: 2 cusped arches on the garden, 3 on the side | A (count) | green-palace-020, 021, 162 |
+| How it was measured (pass 7) | eight photos solved together with OSM's outline: 23 sizes and each photo's camera; 1.4-8 px rms on ~1000 px | C | green-palace-012, 165, 185, 118, 019, 021, 162, 059 (059 is stretched ~1.28 upwards: only its widths used) |
+| Plan | entrance front 31.5 ± 0.4 m; its bay 14.2 ± 0.2 m wide, 2.2 ± 0.3 m forward; 20.9 ± 0.4 m deep; garden bay 9.1 ± 0.2 m, 0.9 m forward; the sides step back 0.35 m at 8.9 m from the entrance front | C | the same |
+| Heights | dado 2.08 ± 0.03 m, wall head 9.15 ± 0.10 m (bays ~9.4), window sills 2.89, crowns 5.90 ± 0.08; portal arch from 6.16 to 7.46; great window sill 2.30, crown 7.73 ± 0.13 m, 4.06 m wide | C | the same |
+| Openings | bay windows ±4.61 m, wing windows ±9.10 and ±12.68 m from the axis, 1.86 m wide; side windows 2.8 and 6.6 m from the entrance corner | C | the same |
+| Loggias | three arches 3.2 m apart on the side; two on the garden with a pair of columns between at 9.5 m from the axis; capitals 6.7, crowns ~7.7 m; L-shaped round an inner corner at (11.8, −6.2) ± 0.5 m; a wide door in the garden bay's flank | C / D | 019, 118, 162; 020, 021 |
+| Eave and roof | overhang ~1.05 m; the flaring band from ~10.4 to 11.8 m, over the bay 0.3 m higher; ridge ~16.4 m (± 0.8) | C / D | 012; 086 |
+| Ground | the garden side's paving ~0.5 m lower than the entrance's; the garden axis level with the terrace for ~80 m, where the elevation data climbs 9 m (tree crowns) | C / D | 162, 021; 086, 122, 181 |
+| Pool | two photos put its middle 24.8 m from the building's (r ~3.3 m); OSM 22 m (r 2.75) | C / B | 012, 185; OSM |
+| North-east side | never photographed close: built as the mirror of the south-west one | gap | – |
 | Window reveals | walls ~1 m thick | C | green-palace-137, video still 24:08 |
 | Entrance stair | 9 risers inside the hall | C | green-palace-110, 156 |
 | Stone | from Khamseh (Zanjan): pink and light brown spots, green veins; dado of plain green marble | A | sadmu/182 |

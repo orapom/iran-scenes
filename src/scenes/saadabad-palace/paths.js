@@ -7,6 +7,7 @@
 import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Group } from 'three';
 import { PATHS } from './layout.js';
 import { groundY } from './height.js';
+import { greenGround } from './green-palace/plan.js';
 import { palaceGround } from './white-palace/levels.js';
 
 export const meta = {
@@ -44,7 +45,7 @@ function ribbon(p, lift, B) {
   const P = resample(p.pts, 2), h = p.w / 2;
   for (let i = 0; i < P.length - 1; i++) {
     const [ax, az] = P[i], [bx, bz] = P[i + 1];
-    if (palaceGround((ax + bx) / 2, (az + bz) / 2)?.d === 0) continue;   // the White Palace's own forecourt lies there (white-palace/forecourt.js)
+    if (palaceGround((ax + bx) / 2, (az + bz) / 2)?.d === 0 || greenGround((ax + bx) / 2, (az + bz) / 2)?.d === 0) continue;   // the White Palace's own forecourt lies there (white-palace/forecourt.js)
     const pa = P[Math.max(0, i - 1)], pb = P[Math.min(P.length - 1, i + 2)];
     const na = norm(bx - pa[0], bz - pa[1]), nb = norm(pb[0] - ax, pb[1] - az);
     const q = [[ax - na[1] * h, az + na[0] * h], [ax + na[1] * h, az - na[0] * h], [bx + nb[1] * h, bz - nb[0] * h], [bx - nb[1] * h, bz + nb[0] * h]];

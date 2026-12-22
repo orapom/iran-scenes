@@ -6,6 +6,7 @@
 import { NEAR, FAR } from './dem.js';
 import { BUILDINGS, RIVER } from './layout.js';
 import { palaceGround, capGround } from './white-palace/levels.js';
+import { greenGround } from './green-palace/plan.js';
 
 const decode = (G) => {
   const b = Uint8Array.from(atob(G.b64), (c) => c.charCodeAt(0));
@@ -47,7 +48,7 @@ export function padOf(b) {
   const x = b.poly.reduce((a, p) => a + p[0], 0) / b.poly.length, z = b.poly.reduce((a, p) => a + p[1], 0) / b.poly.length, q = palaceGround(x, z), h = capGround(x, z, b.pad);
   return q ? h + (q.y - h) * q.w : h;
 }
-const PADS = BUILDINGS.filter((b) => b.key !== 'white-palace').map((b) => {
+const PADS = BUILDINGS.filter((b) => b.key !== 'white-palace' && b.key !== 'green-palace').map((b) => {
   const xs = b.poly.map((p) => p[0]), zs = b.poly.map((p) => p[1]);
   return { b, poly: b.poly, pad: padOf(b), x0: Math.min(...xs) - APRON, x1: Math.max(...xs) + APRON, z0: Math.min(...zs) - APRON, z1: Math.max(...zs) + APRON };
 });
@@ -104,5 +105,6 @@ export function groundY(x, z) {
   const p = padAt(x, z);
   if (p) h += (p.pad - h) * p.w;
   const q = palaceGround(x, z); if (q) h += (q.y - h) * q.w;   // round the White Palace: levels solved from its stairs
+  const v = greenGround(x, z); if (v) h += (v.y - h) * v.w;   // the Green Palace's terrace
   return h - riverCut(x, z);
 }

@@ -76,18 +76,18 @@ Every room: walls, ceiling, floor, openings, chimneypiece, lights, furniture, ca
 
 ## 4. Green Palace (کاخ سبز، کاخ شهوند)
 
-187 photos. No measured drawing; footprint from OSM.
+187 photos. No measured drawing; plan and heights solved from eight photos with OSM's outline (NOTES.md). The outside was built in pass 7 (also `plan.js`, `kit.js`, `building.js`, `index.js`); the inside not yet.
 
 | Part | What (fa / en) | Size | Photos | Drawings | Tool, and why | State |
 |---|---|---|---|---|---|---|
-| `green-palace/walls.js` | دیوار سنگی / veined stone walls, green dado | ~9 m to the eave | 72 | none | code | – |
-| `green-palace/stone.js` | سنگ سبز خمسه / Khamseh stone, green marble | – | 14 | none | MaterialCraft: veined ashlar, block by block | – |
-| `green-palace/portal.js` | سردر / portal, cusped arch, star mosaic, lattice | – | 18 | none | sculta: cusps and lattice | – |
-| `green-palace/reliefs.js` | نقش‌برجسته‌ها / two marble reliefs | ~1.2 m (D) | 26 | none | Blender: sculpted figures, baked | – |
-| `green-palace/lions.js` | شیرهای مرمر / two marble lions | – | 10 | none | Blender | – |
-| `green-palace/window.js` | پنجره / carved window surrounds, grilles | – | 41 | none | sculta: scrolls and consoles | – |
-| `green-palace/loggia.js` | ایوان‌های گوشه / corner loggias | 3 arches a face | 27 | none | sculta: cusped arches, clustered columns | – |
-| `green-palace/eave-roof.js` | بام سبز / timber eave, stepped green roof | – | 22 | none | code | – |
+| `green-palace/walls.js` | دیوار سنگی / veined stone walls, green dado | ~9 m to the eave | 72 | none | code | built (012, 118, 162, 165); south-west side, entrance and garden fronts from photos, the north-east side mirrored: never photographed |
+| `green-palace/stone.js` | سنگ سبز خمسه / Khamseh stone, green marble | – | 14 | none | MaterialCraft: veined ashlar, block by block | built in code (023, 126, 141); MaterialCraft was not available |
+| `green-palace/portal.js` | سردر / portal, cusped arch, star mosaic, lattice | – | 18 | none | sculta: cusps and lattice | built (005, 012, 120); the cartouche is plain: its text is not legible; the hall behind the door is dark: not built yet |
+| `green-palace/reliefs.js` | نقش‌برجسته‌ها / two marble reliefs | ~1.2 m (D) | 26 | none | Blender: sculpted figures, baked | built in code as height fields (013, 014): the same groups and poses, plain faces |
+| `green-palace/lions.js` | شیرهای مرمر / two marble lions | – | 10 | none | Blender | built in code (140, 116): the mane is simplified |
+| `green-palace/window.js` | پنجره / carved window surrounds, grilles | – | 41 | none | sculta: scrolls and consoles | built (004, 118, 141, 162, 169): four kinds; carving simplified to scrolls and mouldings |
+| `green-palace/loggia.js` | ایوان‌های گوشه / corner loggias | 3 arches a face | 27 | none | sculta: cusped arches, clustered columns | built (019, 020, 021, 123, 162): L-shaped round an inner corner; three arches on the side, two with paired columns on the garden |
+| `green-palace/eave-roof.js` | بام سبز / timber eave, stepped green roof | – | 22 | none | code | built (007, 012, 086, 122, 142); the ridge's height ±0.8 m |
 | `green-palace/entrance-hall.js` | پلکان ورودی / entrance hall, carved balustrade | 9 risers | 20 | none | sculta + Blender (carved soldiers) | – |
 | `green-palace/mirror-hall.js` | تالار آینه / mirror hall | carpet 70 m² | 21 | none | code: mirror facets; sculta: vault | – |
 | `green-palace/khatam-room.js` | اتاق خاتم / khatam room | ~20 m² inlay | 8 | none | MaterialCraft + code: inlay panels | – |
@@ -96,7 +96,7 @@ Every room: walls, ceiling, floor, openings, chimneypiece, lights, furniture, ca
 | `green-palace/bedroom.js` | اتاق خواب / mirror bedroom, bathroom | – | 14 | none | code: mirror facets | – |
 | `green-palace/small-room.js` | اتاق کوچک / dark-papered room, corridor | – | 5 | none | code | – |
 | `green-palace/basement.js` | زیرزمین / reception and red dining halls | – | 7 | none | code; Blender furniture | – |
-| `green-palace/garden.js` | باغ محور / axis garden, round pool, terrace | pool ~5.5 m | 29 | none | code | – |
+| `green-palace/terrace.js`, `garden.js` | محوطه، حوض و باغ محور / terrace, round pool, axis garden | terrace 59 x 61 m; pool ~6.6 m | 29 | satellite | code | terrace, pool rim and four lamps built (pass 7); the garden's axis (twin walks, box parterre, spruces, ball pedestal, flags, benches) not yet: `garden.js` |
 | `vali-mansion/` | عمارت والی / Vali mansion: brick iwan, veranda, painted rooms | – | 22 | none | code: brickwork; sculta: niches | – |
 
 ## 5-6. The other palaces and museums

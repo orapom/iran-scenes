@@ -38,7 +38,8 @@ vec2 blocks(vec2 p, vec2 s, float jw, float j) {
   float d = min(dx, dy), w = max(fwidth(p.x) + fwidth(p.y), 1e-4), o = jw + w;
   return vec2(h11(vec2(c + 13.0, r + 5.0)), (1.0 - smoothstep(jw * 0.5, jw * 0.5 + w, d)) * min(1.0, jw / w + 0.12));
 }`;
-const mk = (opt, body, extra = {}) => {
+// extra.local: false for a building standing elsewhere (the palace's own lamps do not reach it); extra.head: more shader functions
+export const stoneMk = (opt, body, extra = {}) => {
   const m = new MeshStandardMaterial({ metalness: 0, roughness: 0.85, ...opt });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U);
@@ -48,18 +49,18 @@ vM = uv; vLit = aLit; vLp = transformed;
 #ifdef USE_INSTANCING
 vLp = (instanceMatrix * vec4(transformed, 1.0)).xyz;
 #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + GLOW_LOCAL)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + HEAD + GLOW_LOCAL + (extra.head || ''))
       .replace('#include <color_fragment>', `#include <color_fragment>\n{ vec2 p = vM; vec3 c = diffuseColor.rgb; float n1 = texture2D(uN, p * 0.021).r, n2 = texture2D(uN, p * 0.11).g, n3 = texture2D(uN, p * 0.73).b;\n${body}\ndiffuseColor.rgb = c; }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (extra.rough || ''))
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1) * faceDirection;
   vec3 gr = sign(det) * (dFdx(bumpH) * r1 + dFdy(bumpH) * r2); normal = normalize(abs(det) * normal - gr * 0.8); }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-if (uNight > 0.001) totalEmissiveRadiance += diffuseColor.rgb * uNight * (uFlood * (vLit.y * washK) + vec3(1.0, 0.74, 0.42) * (0.75 * vLit.x * lampGlow(vLp)));
+if (uNight > 0.001) totalEmissiveRadiance += diffuseColor.rgb * uNight * (uFlood * (vLit.y * washK) + vec3(1.0, 0.74, 0.42) * (${extra.local === false ? '0.0' : '0.75 * vLit.x * lampGlow(vLp)'}));
 ${extra.emis || ''}`)
       .replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.indirectDiffuse *= vLit.x;');
   };
-  m.customProgramCacheKey = () => 'wp:' + body + (extra.emis || '') + (extra.rough || '');
+  m.customProgramCacheKey = () => 'wp:' + (extra.local === false ? 'g' : '') + body + (extra.emis || '') + (extra.rough || '');
   return m;
 };
 
@@ -76,6 +77,7 @@ const WHITE = (strength) => `
   c *= 1.0 - 0.10 * smoothstep(1.1, 0.0, 14.6 - vLp.y) * step(vLp.y, 14.61);
   bumpH = n3 * 0.0025 - b.y * 0.003; ${FLOOD}`;
 
+const mk = stoneMk;
 let M = null;
 export function materials() {
   if (M) return M; U.uN.value = noiseTex();
