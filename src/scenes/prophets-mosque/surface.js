@@ -29,7 +29,7 @@ export const K = {
   GRANITE: 9,   // lamp columns, plinths
   GREENLIT: 10, // the minarets' green light rings (cream by day)
   GLASS: 11,    // dark window glass
-  SAUDI: 12,    // the Saudi walls: pale rose-cream ashlar
+  SAUDI: 12,    // the Saudi fronts: cream marble with two storeys of arched windows
   LANTERN: 13,  // brass-framed lantern glass
   SPIRE: 14,    // the Bab as-Salam minaret's green spire
   WOOD: 15,     // doors
@@ -38,31 +38,13 @@ export const K = {
   FENCE: 18,    // the green barrier panels
   STRIPE: 19,   // a minaret shaft with a soft cream zigzag (the Saudi minarets)
   HOTEL: 20,    // the hotels round the precinct
-  PIERCE: 21,   // pierced stone slabs of the parapets (stars and holes)
-  IRON: 22,     // thin dark green iron rails
-  SLATE: 23,    // the lamps' blue-grey carved block with its row of stars
-  ARAB: 24,     // the lamps' granite capital with arabesque relief
-  HOLE: 25,     // small dark openings
-  SHADE: 26,    // recessed stone in shade
-  LEAD: 27,     // the Green Dome's painted lead sheets with raised seams (uv)
-  OCHRE: 28,    // the ochre-gold window frames of the White Dome
-  BRONZE: 29,   // weathered bronze finials
-  GREY: 30,     // the grey stone band of the Saudi minarets
-  ABLAQ: 31,    // arch voussoirs, grey and cream by turns (uv.x round the arch, one pair per unit)
-  LATT2: 32,    // the triangle-pierced lattice of the south front's tympana
-  ROOF: 33,     // pale roof paving
-  GREENTILE: 34, // glazed green tile with gold scrolls (no text)
-  CRIMSON: 35,  // the deep red band with gold scrolls (no text)
-  CITY: 36,     // the streets and yards of the city, seen from the air
-  REDWASH: 37,  // the red lime-wash of the old hall's court front
-  CARPET: 38,   // the courts' carpets, one to a plane (uv): red in the inner courts, brown-olive outside
 };
 
 export function surface(U, opts = {}) {
   const m = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, vertexColors: false });
   m.envMapIntensity = 1;
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uNight: U.uNight, uLamp: U.uLamp, tNoise: { value: U.noise }, uTime: U.uTime, uOpen0: U.uOpen });
+    Object.assign(sh.uniforms, { uNight: U.uNight, uLamp: U.uLamp, tNoise: { value: U.noise }, uTime: U.uTime });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute float aK; varying float vK; varying vec3 vW; varying vec3 vWN; varying vec2 vUv0; varying vec3 vObj;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -70,7 +52,6 @@ export function surface(U, opts = {}) {
         #ifdef USE_INSTANCING
           vec4 wq = modelMatrix * instanceMatrix * vec4(position, 1.0);
           vWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
-          if (aK > 19.5 && aK < 20.5) vUv0 = vec2(fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453), instanceMatrix[1][1]);   // a building's own number, its height
         #else
           vec4 wq = modelMatrix * vec4(position, 1.0);
           vWN = normalize(mat3(modelMatrix) * normal);
@@ -78,7 +59,7 @@ export function surface(U, opts = {}) {
         vW = wq.xyz;`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uNight, uLamp, uTime, uOpen0; uniform sampler2D tNoise;
+        uniform float uNight, uLamp, uTime; uniform sampler2D tNoise;
         varying float vK; varying vec3 vW; varying vec3 vWN; varying vec2 vUv0; varying vec3 vObj;
         float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float nz(vec2 p){ return texture2D(tNoise, p).r; }
@@ -94,10 +75,10 @@ export function surface(U, opts = {}) {
           if (a.y > 0.75) return w.xz;
           return a.x > a.z ? vec2(w.z, w.y) : vec2(w.x, w.y);
         }
-        float gRough; float gMetal; vec3 gEmit; float gBump;`)
+        float gK; float gRough; float gMetal; vec3 gEmit; float gBump;`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         {
-          int k = int(vK + 0.02); float Lf = max(0.0, vK - float(k)) ;
+          int k = int(vK + 0.5);
           vec3 n = normalize(vWN);
           vec2 p = planar(vW, n);
           float grain = nz(p * 0.9) * 0.6 + nz(p * 4.7) * 0.4;
@@ -107,43 +88,49 @@ export function surface(U, opts = {}) {
           float foot = 1.0 - 0.1 * exp(-max(vW.y, 0.0) / 0.9);
           if (k == 0 || k == 1 || k == 12) {
             vec4 a = ashlar(p, 0.62, 1.24, 0.028);
-            vec3 base = k == 1 ? vec3(0.56, 0.385, 0.27) : vec3(0.70, 0.60, 0.455);
-            if (k == 12) base = vec3(0.62, 0.49, 0.37);
-            c = base * (0.9 + 0.15 * a.x) * (0.92 + 0.16 * grain) * (0.92 + 0.14 * broad);
-            float jw = clamp(1.0 - fwidth(p.y) * 9.0, 0.0, 1.0); a.y = mix(0.94, a.y, jw);
+            vec3 base = k == 1 ? vec3(0.62, 0.47, 0.34) : vec3(0.80, 0.73, 0.61);
+            if (k == 12) base = vec3(0.80, 0.74, 0.64);
+            c = base * (0.93 + 0.1 * a.x) * (0.94 + 0.12 * grain) * (0.94 + 0.1 * broad);
             c *= mix(0.72, 1.0, a.y); gBump = 1.0 - a.y; gRough = 0.72 + 0.12 * grain;
+            if (k == 12) {
+              // two storeys of arched windows, 6.4 m bays, on the Saudi fronts (night04, left)
+              float bx = fract(p.x / 6.4) * 6.4 - 3.2; float y = vW.y;
+              for (int s = 0; s < 2; s++) {
+                float y0 = s == 0 ? 1.4 : 7.4, hh = 3.4, w = 1.25;
+                float inside = step(abs(bx), w) * step(y0, y) * step(y, y0 + hh);
+                float arch = step(length(vec2(bx, max(y - (y0 + hh), 0.0))), w) * step(y0 + hh, y);
+                float win = max(inside, arch);
+                float frame = max(step(abs(bx), w + 0.28) * step(y0 - 0.28, y) * step(y, y0 + hh + 0.0), step(length(vec2(bx, max(y - (y0 + hh), 0.0))), w + 0.28) * step(y0 + hh, y)) - win;
+                c = mix(c, vec3(0.95, 0.92, 0.86), frame * 0.8);
+                c = mix(c, vec3(0.16, 0.15, 0.14) + 0.06 * grain, win);
+                gEmit += win * uLamp * vec3(1.0, 0.82, 0.55) * 1.3;
+              }
+            }
           } else if (k == 2 || k == 19) {
             // zigzag bands round a shaft; the angle round the shaft comes from the object's own x, z
             float ang = atan(vObj.z, vObj.x) / 6.2832;
-            float zz = abs(fract(ang * (k == 2 ? 24.0 : 30.0)) - 0.5) * 2.0;
-            float per = k == 2 ? 0.86 : 0.7; float bq = (vObj.y + zz * per * 0.42) / per, aw = fwidth(bq);
-            float band = abs(fract(bq) - 0.5) * 2.0;
-            float chev = mix(0.5, smoothstep(0.5 - aw * 2.0, 0.5 + aw * 2.0, band), clamp(1.4 - aw * 2.0, 0.0, 1.0));
-            if (k == 2) { float py = vObj.y; if (py < 30.75) chev = step(0.35, fract(ang * 48.0)) * step(30.45, py); }
-            vec3 cr = vec3(0.71, 0.61, 0.47) * (0.95 + 0.1 * grain);
-            vec3 br = k == 2 ? vec3(0.20, 0.065, 0.055) : vec3(0.52, 0.43, 0.33);
+            float zz = abs(fract(ang * 16.0) - 0.5) * 2.0;
+            float band = fract((vW.y + zz * 0.55) / 1.1);
+            float chev = step(0.5, band);
+            vec3 cr = vec3(0.80, 0.74, 0.63) * (0.95 + 0.1 * grain);
+            vec3 br = k == 2 ? vec3(0.45, 0.24, 0.19) : vec3(0.74, 0.66, 0.55);
             c = mix(cr, br * (0.9 + 0.2 * grain), chev); gRough = 0.7;
-          } else if (k == 3 || k == 27) {
-            // painted lead: brushed green, darker in the hollows, a little faded and streaked toward the south and top
-            float st = nz(vec2(p.x * 1.7, p.y * 0.12)) * 0.6 + nz(vec2(p.x * 5.0, p.y * 0.3)) * 0.4;
-            c = vec3(0.054, 0.136, 0.050) * (0.72 + 0.35 * grain + 0.3 * st);
-            gRough = 0.62 + 0.15 * grain; gBump = grain * 0.35;
-            if (k == 27) {
-              float u = vUv0.x * 60.0, v = vUv0.y * 7.0, uw = fwidth(u);
-              float seam = 1.0 - smoothstep(0.03, 0.07 + uw, abs(fract(u) - 0.5));
-              float hj = 1.0 - smoothstep(0.02, 0.05 + fwidth(v), abs(fract(v + h21(vec2(floor(u + 0.5), 3.0)) * 0.12) - 0.5));
-              c *= 0.92 + 0.14 * h21(vec2(floor(u + 0.5), floor(v + 0.5)));
-              c = mix(c, c * 0.6, seam * 0.5); c = mix(c, c * 0.8, hj * 0.45); gBump += seam * 0.45 + hj * 0.2;
-            }
+          } else if (k == 3) {
+            // painted lead: the dome's vertical seams (vUv0.x round, 48 sheets), horizontal plate joints, brush marks
+            float u = vUv0.x * 48.0, v = vUv0.y * 26.0;
+            float seam = smoothstep(0.06, 0.0, abs(fract(u) - 0.5) - 0.44);
+            float pj = smoothstep(0.05, 0.0, abs(fract(v + floor(u) * 0.5) - 0.5) - 0.45);
+            c = vec3(0.065, 0.22, 0.10) * (0.9 + 0.16 * grain) * (0.94 + 0.12 * h21(floor(vec2(u, v))));
+            c *= 1.0 - 0.18 * seam - 0.08 * pj; gBump = seam + 0.5 * pj; gRough = 0.5 + 0.15 * grain;
           } else if (k == 4) {
-            c = vec3(0.74, 0.73, 0.70) * (0.95 + 0.07 * grain) * (0.95 + 0.07 * broad); gRough = 0.6;
+            c = vec3(0.85, 0.84, 0.81) * (0.95 + 0.07 * grain) * (0.95 + 0.07 * broad); gRough = 0.6;
           } else if (k == 5) {
-            float u = vUv0.x * 36.0;
-            float rib = 1.0 - smoothstep(0.03, 0.07 + fwidth(u), abs(fract(u) - 0.5));
-            c = vec3(0.60, 0.62, 0.655) * (0.88 + 0.2 * grain) * (0.94 + 0.1 * h21(vec2(floor(u + 0.5), 1.0))); c *= 1.0 - 0.3 * rib; gBump = rib * 0.6; gRough = 0.46; gMetal = 0.35;
+            float u = vUv0.x * 40.0;
+            float rib = smoothstep(0.1, 0.0, abs(fract(u) - 0.5) - 0.4);
+            c = vec3(0.80, 0.83, 0.86) * (0.93 + 0.1 * grain); c *= 1.0 - 0.12 * rib; gBump = rib; gRough = 0.38; gMetal = 0.55;
           } else if (k == 6) {
-            c = vec3(0.86, 0.53, 0.17) * (0.82 + 0.3 * grain); gRough = 0.27; gMetal = 1.0;
-            gEmit = uLamp * vec3(1.0, 0.66, 0.27) * 0.12;
+            c = vec3(1.0, 0.76, 0.36) * (0.9 + 0.12 * grain); gRough = 0.24; gMetal = 1.0;
+            gEmit = uLamp * vec3(1.0, 0.7, 0.3) * 0.5;
           } else if (k == 7) {
             // white lattice of small diamonds (the arch tympana and the panels under them)
             vec2 q = p * vec2(5.2, 5.2); q = vec2(q.x + q.y, q.x - q.y) * 0.5;
@@ -153,164 +140,74 @@ export function surface(U, opts = {}) {
             c = mix(hole, vec3(0.9, 0.88, 0.83) * (0.95 + 0.08 * grain), bar); gRough = 0.7;
             gEmit = (1.0 - bar) * uLamp * vec3(1.0, 0.8, 0.52) * 0.9;
           } else if (k == 8) {
-            c = vec3(0.72, 0.655, 0.55) * (0.93 + 0.1 * grain); gRough = 0.42;
+            c = vec3(0.84, 0.82, 0.77) * (0.96 + 0.06 * grain); gRough = 0.32;
           } else if (k == 9) {
             float sp = step(0.62, nz(p * 9.0)) * 0.25 + step(0.7, nz(p * 13.0 + 0.3)) * 0.2;
-            float fs = clamp(1.3 - fwidth(p.y) * 30.0, 0.0, 1.0); sp = mix(0.12, sp, fs);
-            c = vec3(0.37, 0.265, 0.205) * (0.85 + 0.25 * grain) * (1.0 - sp * 0.6) + vec3(0.07, 0.06, 0.055) * sp; gRough = 0.4;
+            c = vec3(0.46, 0.37, 0.30) * (0.85 + 0.2 * grain) * (1.0 - sp * 0.5) + vec3(0.1, 0.09, 0.08) * sp; gRough = 0.35;
           } else if (k == 10) {
-            c = vec3(0.71, 0.61, 0.47) * (0.93 + 0.1 * grain); gRough = 0.6;
-            gEmit = uLamp * vec3(0.012, 0.62, 0.17) * (0.25 + 1.9 * Lf); Lf = 0.0;
+            c = vec3(0.80, 0.75, 0.65) * (0.95 + 0.08 * grain); gRough = 0.6;
+            gEmit = uLamp * vec3(0.04, 0.9, 0.25) * 1.7;
           } else if (k == 11) {
             c = vec3(0.07, 0.08, 0.09); gRough = 0.12; gMetal = 0.3;
             gEmit = uLamp * vec3(1.0, 0.84, 0.6) * 0.5 * step(0.4, h21(floor(vW.xz * 0.3)));
           } else if (k == 13) {
-            // clear grey-green glass, paler behind where the reflector hangs and with the sky's sheen down one side (tasnim13); at night a cold white light
-            float cy = fract(vUv0.y), cx = abs(fract(vUv0.x * 4.0) - 0.5) * 2.0;
-            c = mix(vec3(0.13, 0.155, 0.145), vec3(0.40, 0.43, 0.39), smoothstep(0.25, 0.8, cy) * (1.0 - 0.6 * smoothstep(0.3, 0.8, cx))) + 0.10 * smoothstep(0.75, 0.95, cx); gRough = 0.08; gMetal = 0.25;
-            gEmit = uLamp * vec3(0.86, 0.95, 1.0) * (3.2 + 3.0 * smoothstep(0.0, 0.5, cy));
+            float fr = step(0.42, max(abs(fract(vUv0.x * 4.0) - 0.5), abs(fract(vUv0.y * 2.0) - 0.5)));
+            c = mix(vec3(0.26, 0.29, 0.27), vec3(0.62, 0.44, 0.2), fr); gRough = mix(0.06, 0.35, fr); gMetal = mix(0.4, 1.0, fr);
+            gEmit = uLamp * mix(vec3(1.0, 0.96, 0.88) * 5.5, vec3(0.9, 0.6, 0.25) * 0.6, fr);
           } else if (k == 14) {
-            float us = vUv0.x * 16.0; float sm = 1.0 - smoothstep(0.03, 0.08 + fwidth(us), abs(fract(us) - 0.5));
-            c = vec3(0.022, 0.16, 0.07) * (0.85 + 0.25 * grain) * (1.0 - 0.35 * sm); gRough = 0.5; gBump = sm;
+            c = vec3(0.06, 0.24, 0.11) * (0.9 + 0.1 * grain); gRough = 0.45; gMetal = 0.1;
+            gEmit = uLamp * vec3(0.03, 0.75, 0.22) * 0.9;
           } else if (k == 15) {
             c = vec3(0.42, 0.27, 0.14) * (0.85 + 0.25 * nz(vec2(p.x * 9.0, p.y * 0.6))); gRough = 0.5;
           } else if (k == 16) {
-            // the membrane (umbd02, p2-lmp01): 32 petals of fine blue lines crossing near the neck, two rings of blue
-            // diamonds where they part, then straight seams out to a double line along the scalloped rim
-            float v = vUv0.y, u = vUv0.x * 32.0;
-            float sw = v < 0.34 ? sin(v / 0.34 * 3.14159 * 1.0) * 0.5 + v / 0.34 * 0.5 : 0.5 + 0.5 * smoothstep(0.34, 0.62, v);
-            float lw = 0.035 + 0.02 * (1.0 - v), fu = fwidth(u);
-            float a1 = abs(fract(u + sw) - 0.5), a2 = abs(fract(u - sw) - 0.5);
-            float ln = max(1.0 - smoothstep(lw, lw + fu * 1.2, a1), 1.0 - smoothstep(lw, lw + fu * 1.2, a2)) * smoothstep(0.02, 0.06, v);
-            ln *= clamp(1.6 - fu * 1.6, 0.0, 1.0);
-            vec2 d1 = vec2(abs(fract(u) - 0.5), abs(v - 0.27)), d2 = vec2(abs(fract(u + 0.5) - 0.5), abs(v - 0.47));
-            float dia = 1.0 - smoothstep(0.92, 1.0 + fu, d1.x / 0.33 + d1.y / 0.062);
-            dia = max(dia, 1.0 - smoothstep(0.9, 1.0 + fu, d2.x / 0.2 + d2.y / 0.032));
-            float rim = 1.0 - smoothstep(0.004, 0.006 + fwidth(v), min(abs(v - 0.955), abs(v - 0.985)));
-            float arm = 1.0 - smoothstep(0.02, 0.03 + fwidth(vUv0.x * 16.0), abs(fract(vUv0.x * 16.0 + 0.5) - 0.5));
-            c = vec3(0.62, 0.54, 0.43) * (0.93 + 0.1 * grain);
-            vec3 blue = vec3(0.13, 0.17, 0.26);
-            c = mix(c, blue, clamp(ln * 0.55 + rim * 0.6, 0.0, 1.0)); c = mix(c, blue * 1.25, dia * 0.85);
-            c = mix(c, c * 0.72, arm * 0.35 * uOpen0); gRough = 0.9;
-            // folded: cream lobes with narrow grey-green channels, gilded edges and bands of zigzag (min02, umb02, umb04, night05)
-            float lob = abs(fract(vUv0.x * 8.0) - 0.5) * 2.0, y01 = v;
-            vec3 cf = mix(vec3(0.33, 0.345, 0.30), vec3(0.60, 0.545, 0.44), smoothstep(0.22, 0.34, lob));
-            float zz = abs(fract(vUv0.x * 16.0) - 0.5) * 0.03, gb = 0.0;
-            for (int q = 0; q < 2; q++) { float b0 = q == 0 ? 0.42 : 0.80; for (int m = 0; m < 3; m++) gb = max(gb, 1.0 - smoothstep(0.004, 0.007, abs(y01 + zz - b0 - float(m) * 0.018))); }
-            gb = max(gb, (1.0 - smoothstep(0.02, 0.05, abs(lob - 0.28))) * 0.6);
-            cf = mix(cf, vec3(0.62, 0.42, 0.16), gb); c = mix(cf, c, smoothstep(0.0, 0.6, uOpen0));
-            gEmit = uLamp * c * vec3(1.0, 0.95, 0.84) * (0.24 + 0.55 * exp(-v * 4.0));
-            // sunlight through the membrane, seen from under it
-            gEmit += (1.0 - uNight) * uOpen0 * c * vec3(1.0, 0.86, 0.68) * 0.22;
+            vec2 q = vUv0 * vec2(16.0, 6.0);
+            vec2 f = abs(fract(vec2(q.x + q.y, q.x - q.y) * 0.5) - 0.5);
+            float dia = step(max(f.x, f.y), 0.16) * step(0.35, vUv0.y);
+            float rib = smoothstep(0.03, 0.0, abs(fract(vUv0.x * 8.0) - 0.5) - 0.47);
+            c = vec3(0.88, 0.85, 0.78) * (0.95 + 0.06 * grain);
+            c = mix(c, vec3(0.42, 0.46, 0.48), dia * 0.45); c *= 1.0 - 0.25 * rib; gRough = 0.85;
+            gEmit = uLamp * c * vec3(1.0, 0.92, 0.8) * 0.25;
           } else if (k == 17) {
             c = vec3(0.78, 0.76, 0.72); gRough = 0.4; gMetal = 0.6;
           } else if (k == 18) {
             c = vec3(0.03, 0.30, 0.17) * (0.92 + 0.1 * grain); gRough = 0.55;
           } else if (k == 20) {
             // the hotels round the precinct: pale stone fronts, a window every 2.6 m, storeys 3.4 m; lit at night here and there
-            // (aer05, aer08: blocks of cream, sand and brown stone; tall window strips between piers, a two-storey foot of arches,
-            // a deep cornice), each building its own tone and rhythm
-            float id = vUv0.x, H = vUv0.y, bw = 3.0 + 1.4 * fract(id * 7.0), sh = 3.5, y = vW.y; vec2 q = vec2(p.x / bw, y / sh), f = fract(q), aw = fwidth(q);
-            vec3 st = id < 0.45 ? vec3(0.60, 0.50, 0.38) : id < 0.75 ? vec3(0.50, 0.385, 0.28) : id < 0.9 ? vec3(0.33, 0.225, 0.16) : vec3(0.64, 0.58, 0.50); st *= 0.88 + 0.2 * broad;
-            float pier = step(0.8, fract(p.x / (bw * 4.0))), k1 = clamp(1.5 - max(aw.x, aw.y) * 1.6, 0.0, 1.0);
-            float win = smoothstep(0.2 - aw.x, 0.2 + aw.x, f.x) * (1.0 - smoothstep(0.8 - aw.x, 0.8 + aw.x, f.x)) * smoothstep(0.24 - aw.y, 0.24 + aw.y, f.y) * (1.0 - smoothstep(0.84 - aw.y, 0.84 + aw.y, f.y)) * (1.0 - pier); win = mix(0.33 * (1.0 - pier), win, k1);
-            float top = step(H - 3.4, y), low = step(y, 8.5); vec2 g = vec2(fract(p.x / 6.4) - 0.5, y); float ar = step(length(vec2(g.x * 6.4, max(g.y - 5.2, 0.0))), 2.2) * low; win = win * (1.0 - top) * (1.0 - low) + ar * 0.8;
-            if (n.y > 0.5) { win = 0.0; st *= 0.9; }
-            c = st * (1.0 - 0.18 * step(0.92, f.y) * k1) * (1.0 - 0.12 * pier); c = mix(c, c * 1.12, top); c *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.5 + fwidth(y), abs(y - H + 3.4)));
-            c = mix(c, vec3(0.085, 0.10, 0.115) * (0.7 + 0.7 * h21(floor(q) + id * 90.0)), win * 0.9); gRough = 0.8;
-            gEmit = uLamp * (win * vec3(1.0, 0.80, 0.55) * (step(0.62, h21(floor(q) + id * 50.0)) * 0.42 + ar * 0.5) + c * vec3(1.0, 0.82, 0.62) * 0.16 * exp(-y / 22.0));
-          }
-          else if (k == 21) {
-            // a pierced slab: an eight-pointed star of holes in each square
-            vec2 q = vec2(vUv0.x - 0.5, (vUv0.y - 0.5) * 0.9) * 2.0; vec2 b = abs(vec2(q.x + q.y, q.x - q.y)) * 0.7071; vec2 aq = abs(q);
-            float r8 = max(max(aq.x, aq.y) * 1.02, max(b.x, b.y)); float ap = atan(q.y, q.x);
-            float hole = step(0.2, length(q)) * step(length(q), 0.62) * step(0.32, abs(fract(ap / 6.2832 * 8.0) - 0.5) + 0.12) + step(0.66, r8) * step(aq.x, 0.8) * step(aq.y, 0.8) * step(0.95, aq.x + aq.y);
-            hole *= clamp(1.5 - fwidth(vUv0.x) * 9.0, 0.35, 1.0); hole = min(hole, 1.0);
-            c = vec3(0.70, 0.60, 0.455) * (0.92 + 0.12 * grain); c = mix(c, vec3(0.13, 0.105, 0.08), hole * 0.85); gBump = hole;
-          } else if (k == 22) { c = vec3(0.045, 0.085, 0.075); gRough = 0.5; gMetal = 0.4;
-          } else if (k == 23) {
-            // the grey carved block: a framed field with three rosettes
-            vec2 q = vUv0; float fx = min(q.x, 1.0 - q.x), fy = min(q.y, 1.0 - q.y);
-            float fr = (1.0 - smoothstep(0.012, 0.03, abs(fx - 0.09))) + (1.0 - smoothstep(0.02, 0.05, abs(fy - 0.17)));
-            vec2 c3 = vec2((fract((q.x - 0.14) / 0.24) - 0.5) * 0.24 * 2.4, q.y - 0.5); float ro = length(c3), pe = 0.5 + 0.5 * cos(atan(c3.y, c3.x) * 6.0);
-            float ros = step(ro, 0.13 + 0.09 * pe) * step(0.14, q.x) * step(q.x, 0.86);
-            c = vec3(0.235, 0.265, 0.28) * (0.9 + 0.2 * grain); c *= 1.0 - 0.35 * clamp(fr, 0.0, 1.0); c = mix(c, c * 1.45, ros); gBump = ros + fr; gRough = 0.6;
-          } else if (k == 24) {
-            // arabesque: mirrored scrolls round a boss, in low relief on speckled granite
-            vec2 q = vec2(abs(vUv0.x - 0.5) * 2.0, vUv0.y); float s1 = length((q - vec2(0.45, 0.62)) * vec2(1.0, 1.25)), s2 = length((q - vec2(0.36, 0.25)) * vec2(1.0, 1.2));
-            float sc = sin(s1 * 30.0 + atan(q.y - 0.62, q.x - 0.45)) * step(s1, 0.36) + sin(s2 * 34.0 - atan(q.y - 0.25, q.x - 0.36)) * step(s2, 0.24);
-            float rel = smoothstep(-0.1, 0.35, sc), boss = 1.0 - smoothstep(0.1, 0.13, length((q - vec2(0.0, 0.7)) * vec2(1.0, 1.0)));
-            float edge = step(0.92, q.x) + step(q.y, 0.05) + step(0.95, q.y); rel = max(max(rel, boss), min(edge, 1.0));
-            c = vec3(0.345, 0.26, 0.21) * (0.9 + 0.2 * grain) * (0.55 + 0.55 * rel); gBump = rel; gRough = 0.6;
-          } else if (k == 25) { c = vec3(0.045, 0.036, 0.03); gRough = 0.9;
-          } else if (k == 26) { c = vec3(0.52, 0.43, 0.32) * (0.9 + 0.15 * grain); gRough = 0.85;
-          } else if (k == 28) { c = vec3(0.50, 0.30, 0.10) * (0.9 + 0.2 * grain); gRough = 0.6;
-          } else if (k == 29) { c = vec3(0.23, 0.115, 0.05) * (0.8 + 0.4 * grain); gRough = 0.4; gMetal = 0.8;
-          } else if (k == 30) { c = vec3(0.30, 0.285, 0.27) * (0.9 + 0.2 * grain); gRough = 0.75;
-          } else if (k == 31) {
-            float vs = fract(vUv0.x); float dk = step(vs, 0.5); float jt = smoothstep(0.0, 0.04, min(abs(fract(vUv0.x * 2.0) - 0.0), 1.0 - fract(vUv0.x * 2.0)));
-            c = mix(vec3(0.68, 0.60, 0.48), vec3(0.24, 0.235, 0.235), dk) * (0.88 + 0.2 * grain) * mix(0.75, 1.0, jt); gRough = 0.6;
-          } else if (k == 32) {
-            // triangles of holes pointing up, row over row (day02)
-            vec2 q = vec2(vUv0.x / 0.34, vUv0.y / 0.33); q.x += mod(floor(q.y), 2.0) * 0.5; vec2 f = vec2(abs(fract(q.x) - 0.5), fract(q.y));
-            float aw = fwidth(q.y); float hole = smoothstep(0.0, 0.04 + aw, 0.42 * (1.0 - f.y) - f.x + 0.02) * step(0.1, f.y) * step(f.y, 0.86);
-            hole = mix(0.3, hole, clamp(1.5 - aw * 1.8, 0.0, 1.0));
-            c = vec3(0.70, 0.60, 0.455) * (0.93 + 0.1 * grain); c = mix(c, vec3(0.085, 0.066, 0.05), hole); gRough = 0.8; gBump = hole * 0.6;
-            gEmit = hole * uLamp * vec3(1.0, 0.72, 0.42) * 0.10;
-          } else if (k == 33) {
-            vec4 a = ashlar(p, 1.2, 1.2, 0.03); c = vec3(0.60, 0.57, 0.52) * (0.92 + 0.1 * a.x) * (0.85 + 0.25 * broad) * mix(0.75, 1.0, a.y); gRough = 0.7;
-          } else if (k == 34 || k == 35) {
-            float sc = sin(p.x * 7.0 + sin(p.y * 9.0) * 1.8) * sin(p.y * 11.0 + sin(p.x * 5.0) * 1.5), aw = fwidth(p.x) * 7.0;
-            float g1 = (1.0 - smoothstep(0.10, 0.22 + aw, abs(sc))) * clamp(1.2 - aw * 0.6, 0.0, 1.0);
-            c = mix(k == 34 ? vec3(0.035, 0.17, 0.075) : vec3(0.19, 0.035, 0.028), vec3(0.62, 0.45, 0.16), g1 * 0.55); gRough = 0.28;
-          }
-          else if (k == 36) { c = vec3(0.40, 0.34, 0.27) * (0.8 + 0.35 * broad); vec2 st = abs(fract(vW.xz / vec2(90.0, 70.0) + 0.13 * broad) - 0.5); c = mix(c, vec3(0.20, 0.195, 0.19), step(0.42, max(st.x, st.y)) * 0.8); gRough = 0.95; gEmit = uLamp * c * vec3(1.0, 0.72, 0.42) * 0.28; }
-          else if (k == 37) { c = vec3(0.285, 0.092, 0.058) * (0.86 + 0.2 * broad) * (0.94 + 0.1 * grain); gRough = 0.85; }
-          else if (k == 38) {
-            // a field of small flowers with a medallion, a dark figured border between two light lines (p2-sah04)
-            vec2 q = (vUv0 - 0.5) * vec2(5.7, 3.7), e = vec2(2.85, 1.85) - abs(q); float b = min(e.x, e.y), aw = max(fwidth(b), length(fwidth(q)) * 0.6) + 0.004, red = step(-30.0, vW.x) * step(vW.x, 30.0) * step(vW.z, -60.0), far = clamp(1.5 - aw * 18.0, 0.0, 1.0);
-            vec3 f0 = mix(vec3(0.155, 0.12, 0.075), vec3(0.27, 0.022, 0.026), red), f1 = mix(vec3(0.33, 0.27, 0.18), vec3(0.40, 0.20, 0.12), red), nv = mix(vec3(0.030, 0.038, 0.062), vec3(0.075, 0.012, 0.024), red);
-            vec2 w = q * 13.0; float fl = sin(w.x + 1.6 * sin(w.y * 1.3)) * sin(w.y + 1.6 * sin(w.x * 1.1)), fig = 0.75 * smoothstep(0.5, 0.75, fl) - 0.45 * smoothstep(0.5, 0.8, -fl);
-            c = mix(f0, f1, max(fig, 0.0) * 0.8 * far + 0.10 * (1.0 - far)); c = mix(c, nv, max(-fig, 0.0) * 0.9 * far);
-            float md = length(q * vec2(0.72, 1.0)) + 0.07 * sin(atan(q.y, q.x) * 8.0); c = mix(c, nv * 1.5, (smoothstep(0.62, 0.6, md) - smoothstep(0.52, 0.5, md)) * 0.9); c = mix(c, mix(f1, nv, 0.25 + 0.5 * step(0.0, sin(md * 40.0))), smoothstep(0.42, 0.4, md) * 0.6 * far);
-            float bd = 1.0 - smoothstep(0.46, 0.46 + aw, b); vec2 t = q * 15.0; vec3 bc = mix(nv, f1, smoothstep(0.2, 0.5, sin(t.x + 1.4 * sin(t.y)) * sin(t.y + 1.4 * sin(t.x))) * 0.75 * far + 0.14 * (1.0 - far)); c = mix(c, bc, bd);
-            c = mix(c, f1 * 1.15, (1.0 - smoothstep(0.022, 0.022 + aw, abs(b - 0.46)) + 1.0 - smoothstep(0.018, 0.018 + aw, abs(b - 0.12))) * 0.8); c = mix(c, nv, 1.0 - smoothstep(0.05, 0.05 + aw, b));
-            c *= 0.9 + 0.2 * grain; gRough = 0.97;
+            vec2 q = vec2(p.x / 2.6, vW.y / 3.4); vec2 f = fract(q); vec2 id = floor(q);
+            float win = step(0.22, f.x) * step(f.x, 0.78) * step(0.25, f.y) * step(f.y, 0.85) * step(4.0, vW.y);
+            c = vec3(0.80, 0.74, 0.64) * (0.9 + 0.15 * h21(floor(vW.xz / 30.0)));
+            c = mix(c, vec3(0.22, 0.24, 0.26), win * 0.85); gRough = 0.8;
+            gEmit = win * uLamp * vec3(1.0, 0.83, 0.6) * step(0.45, h21(id + floor(vW.xz / 30.0))) * 0.9;
           }
           c *= foot;
           diffuseColor.rgb = c;
-          // night (night01, night04, night06, night08): the court's lamps wash the front softly from in front, brightest at
-          // man height and dimming up; the domes are faint; the minarets carry their own floodlights on each balcony (Lf)
-          float wash = 0.0; vec3 wc = vec3(1.0, 0.96, 0.89);
-          if (k == 0 || k == 7 || k == 8 || k == 12 || k == 15 || k == 21 || k == 26 || k == 31 || k == 32) wash = 0.46 + 0.66 * exp(-max(vW.y - 2.0, 0.0) / 6.0);
-          if (k == 1) { wash = 0.52 + 0.42 * exp(-max(vW.y - 7.0, 0.0) / 6.0); wc = vec3(0.94, 1.0, 1.0); }
-          if (k == 9 || k == 23 || k == 24) wash = 0.16;
-          if (k == 4) wash = 0.36; if (k == 33) wash = 0.22;
-          if (k == 34 || k == 35) wash = 0.6;
-          if (k == 37) wash = 0.5; if (k == 38) wash = 0.42;
-          if (k == 3 || k == 27) { wash = 0.42 * (0.6 + 0.4 * clamp(-n.x * 0.5 + n.z * 0.6 + 0.3, 0.0, 1.0)); wc = vec3(1.5, 1.0, 0.8); }
-          if (k == 5) wash = 0.34;
-          if (k == 14) wash = 0.18;
-          if (k == 17 || k == 18) wash = 0.4;
-          if (Lf > 0.015 && k != 14) {
-            float up = 0.72 + 0.28 * clamp(1.0 - n.y, 0.0, 1.0) - 0.35 * max(n.y, 0.0);
-            wash = Lf * Lf * 3.1 * up; wc = mix(vec3(1.0, 0.86, 0.68), vec3(1.0, 0.70, 0.38), smoothstep(0.25, 0.75, Lf));
-            if (k == 25) wash = 0.0;
-          }
-          // the lamps stand in front and a little above: faces turned away, soffits and ledges fall off, so relief reads
-          if (Lf < 0.015) { vec3 ld = normalize(vec3(clamp((5.0 - vW.x) * 0.012, -0.5, 0.5), 0.35, 1.0));
-            wash *= mix(0.62 + 0.4 * abs(n.z * 0.6 + n.x * 0.5) + 0.1 * n.y, 0.35 + 0.8 * max(dot(n, ld), 0.0), smoothstep(-40.0, -14.0, vW.z) * step(abs(n.x), 0.7)); }
+          gK = float(k);
+          // night: floodlights. Walls: a warm wash brightest low down, fading up; minarets and domes evenly lit
+          float wash = 0.0; vec3 wc = vec3(1.0, 0.86, 0.66);
+          if (k == 0 || k == 7 || k == 8 || k == 12 || k == 15) wash = 0.28 + 0.55 * exp(-max(vW.y - 0.5, 0.0) / 5.0);
+          if (k == 1) wash = 0.45 + 0.35 * exp(-max(vW.y - 7.5, 0.0) / 3.0);
+          if (k == 2 || k == 19 || k == 4 || k == 10) { wash = 0.75; wc = vec3(1.0, 0.93, 0.82); }
+          if (k == 9) wash = 0.25;
+          if (k == 3) { wash = 0.95; wc = vec3(0.75, 1.0, 0.75); }
+          if (k == 5) { wash = 0.6; wc = vec3(0.9, 0.95, 1.0); }
+          if (k == 14) wash = 0.4;
+          if (k == 16) wash = 0.4;
+          #ifdef FULL_LIT
+            // the minarets: floodlit bright and even to the top (night06)
+            if (k == 0 || k == 2 || k == 19 || k == 11 || k == 4) { wash = 1.35 + 0.25 * smoothstep(20.0, 60.0, vW.y); wc = vec3(1.0, 0.92, 0.8); }
+          #endif
           gEmit += uLamp * c * wc * wash;
         }`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = gMetal;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { // joints and seams cut in: tilt the normal a little by the bump's gradient
-          float b = gBump; vec2 g = clamp(vec2(dFdx(b), dFdy(b)), -0.6, 0.6);
-          normal = normalize(normal + vec3(g * 0.7, 0.0));
+          float b = gBump; vec2 g = vec2(dFdx(b), dFdy(b));
+          normal = normalize(normal + vec3(g * 0.8, 0.0));
         }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gEmit;');
   };
+  if (opts.lit) m.defines = { FULL_LIT: 1 };
   m.customProgramCacheKey = () => 'pm-surface' + (opts.key || '');
   return m;
 }

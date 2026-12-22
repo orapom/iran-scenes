@@ -1,9 +1,8 @@
-// The courtyards' paving (air03, p2-aer02, umbd01, night04): polished grey-white marble laid as a carpet of great framed
-// panels between plain strips. South of the hall, from the wall outward: a row of medallion panels (a double dark
-// border; a chain of terracotta squares drawing a large diamond with a small one at either end, a ring of dark squares
-// in its middle), a row of plain bordered panels, a second medallion row, a row of great panels of hexagons with rose
-// centres, and again. Placed from the aerial photos (NOTES.md#floor). The marble mirrors what stands on it: a planar
-// reflection, drawn out toward the viewer as polish does, faint by day, strong at night, with pools of lamplight.
+// The courtyards' paving: polished white marble (the heat-reflecting stone the precinct is laid with), in 1.2 m slabs
+// with fine grey joints, darker grey bands on a 7.2 m grid running to the walls (day02, marb01-marb03) and, in the
+// south plaza, large eight-pointed stars inlaid in maroon and grey (night04). The marble mirrors what stands on it:
+// a planar reflection blended into the lit material, soft and faint by day, strong and glassy by night when the
+// lamps and the floodlit front lie doubled in it (night01-night06). Pools of light under each lamp column at night.
 import { MeshStandardMaterial, PlaneGeometry, Vector2, Vector3 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { YARD, LAMPS, OTT } from './plan.js';
@@ -29,80 +28,51 @@ export function floor(renderer, U, skip = () => []) {
       uniform sampler2D tRefl, tNoise; uniform float uNight, uLamp; uniform vec3 uLamps[${lamps.length}];
       varying vec4 vRUv; varying vec3 vWq; float gR;
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float ln(float d, float w){ float a = fwidth(d) * 0.8; return (1.0 - smoothstep(w - a * 0.5, w + a, abs(d))) * min(1.0, (w * 2.5) / (w * 1.5 + a)); }
-      float sqb(vec2 q, float h, float w, float per){ // a square outline of half side h drawn in separate squares
-        vec2 a = abs(q); float m = max(a.x, a.y), t = a.x > a.y ? q.y : q.x; float f = abs(fract(t / per + 0.5) - 0.5) * per;
-        float e = fwidth(m) + 0.01; return (1.0 - smoothstep(w, w + e, abs(m - h))) * (1.0 - smoothstep(per * 0.36, per * 0.36 + e, f)); }
-      vec3 hexc(vec2 p, float s){ // distance to the hexagon's edge, and to its middle
-        const vec2 r = vec2(1.0, 1.7320508); p /= s; vec2 a = mod(p, r) - r * 0.5, b = mod(p - r * 0.5, r) - r * 0.5; vec2 g = dot(a, a) < dot(b, b) ? a : b;
-        vec2 q = abs(g); return vec3((0.5 - max(dot(q, vec2(0.5, 0.8660254)), q.x)) * s, length(g) * s, h21(floor((p - g) * 2.0 + 0.5))); }`)
+      float star8(vec2 p, float r){ // an eight-pointed star: two squares, one turned 45 degrees
+        vec2 a = abs(p); vec2 b = abs(vec2(p.x + p.y, p.x - p.y)) * 0.7071;
+        return step(max(a.x, a.y), r) + step(max(b.x, b.y), r) > 0.5 ? 1.0 : 0.0; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
       {
         vec2 p = vWq.xz;
-        float n1 = texture2D(tNoise, p * 0.06).r, n2 = texture2D(tNoise, p * 0.31 + 0.2).g, n3 = texture2D(tNoise, p * 0.013).b;
-        float px = fwidth(p.x) + fwidth(p.y);
-        // slabs 1.2 m, each its own shade, with fine joints
-        vec2 s = p / 1.2; vec2 sf = abs(fract(s) - 0.5); float joint = ln(0.5 - max(sf.x, sf.y), 0.006);
-        float vein = smoothstep(0.035, 0.0, abs(sin((p.x * 0.8 + p.y * 0.35) + n1 * 9.0 + n2 * 3.0)) * 0.3) * 0.05;
-        vec3 c = vec3(0.35, 0.355, 0.35) * (0.90 + 0.13 * h21(floor(s)) + 0.13 * n2 + 0.10 * n3) - vein;
-        // which panel: rows in z, columns in x (90 m repeat: small, wide, wide)
-        float z = p.y, zc = 0.0, hz = 0.0; int kind = 0;
-        float zm = z < 21.25 ? z : 21.25 + mod(z - 21.25, 82.0);
-        if (zm > -11.0 && zm < 7.75) { zc = -1.0; hz = 8.5; kind = 1; }
-        else if (zm < 21.25 && zm > 11.4) { zc = 16.2; hz = 4.0; kind = 2; }
-        else if (zm > 21.25 && zm < 41.5) { zc = 31.4; hz = 8.6; kind = 1; }
-        else if (zm > 41.5 && zm < 73.0) { zc = 57.3; hz = 14.2; kind = 3; }
-        else if (zm > 73.0 && zm < 93.0) { zc = 83.2; hz = 8.6; kind = 1; }
-        else if (zm > 93.0) { zc = 98.6; hz = 3.6; kind = 2; }
-        if (z < -11.0) { float q = mod(-z - 11.0, 21.0); zm = -q; zc = -10.5; hz = 8.6; kind = 1; }
-        float xm = mod(p.x + 32.0, 90.0), xc, hx;            // 0..33 wide, 33..66 wide, 66..90 small
-        if (xm < 33.0) { xc = 16.5; hx = 14.6; } else if (xm < 66.0) { xc = 49.5; hx = 14.6; } else { xc = 78.0; hx = 10.2; }
-        vec2 q = vec2(xm - xc, zm - zc); vec2 e = vec2(hx, hz) - abs(q); float d = min(e.x, e.y);
-        float inn = step(0.0, d) * step(0.5, float(kind)) * (1.0 - step(OTTX0, p.x) * step(p.x, OTTX1) * step(p.y, OTTZS + 3.6));
-        float dark = (ln(d - 0.18, 0.20) + ln(d - 0.92, 0.13)) * inn; vec3 red = vec3(0.235, 0.085, 0.055), ink = vec3(0.105, 0.11, 0.118);
-        float rd = 0.0;
-        if (kind == 1 && inn > 0.5) {
-          bool wide = hx > 12.0; vec2 u = vec2(q.x + q.y, q.x - q.y) * 0.70711; float o = wide ? 8.05 : 6.0, H = wide ? 4.0 : 2.7, h2 = 1.45;
-          rd = sqb(u, H, 0.33, H * 2.0 / (wide ? 7.0 : 5.0));
-          vec2 v = vec2(abs(q.x) - o, q.y); rd = max(rd, sqb(vec2(v.x + v.y, v.x - v.y) * 0.70711, h2, 0.30, 0.97));
-          if (!wide) { vec2 w = vec2(q.x, abs(q.y) - 6.0); rd = max(rd, sqb(vec2(w.x + w.y, w.x - w.y) * 0.70711, h2, 0.30, 0.97) * step(abs(q.y), 7.2)); }
-          dark = max(dark, sqb(q, 1.35, 0.33, 0.9));
-          // the ground of the panel is cut on the diagonal, stone by stone
-          vec2 us = u / 1.28; joint = max(joint * 0.3, ln(0.5 - max(abs(fract(us.x) - 0.5), abs(fract(us.y) - 0.5)), 0.006));
-          c *= 0.95 + 0.10 * h21(floor(us) + 7.0);
-        }
-        if (kind == 3 && inn > 0.5 && d > 1.4) {
-          vec3 hx3 = hexc(q, 2.5); float eg = ln(hx3.x, 0.05); joint = max(joint * 0.2, eg * 1.3);
-          c = mix(c, vec3(0.44, 0.415, 0.385), (1.0 - smoothstep(0.30, 0.36 + px, hx3.y)) * 0.8); c *= 0.94 + 0.12 * hx3.z;
-          rd = max(rd, (1.0 - smoothstep(0.10, 0.13 + px, abs(hx3.y - 0.42))) * 0.45 * clamp(1.0 - px * 0.8, 0.0, 1.0));
-        }
-        c *= 1.0 - joint * 0.30;
-        c = mix(c, ink * (0.85 + 0.4 * n2), clamp(dark, 0.0, 1.0) * 0.92); c = mix(c, red * (0.8 + 0.45 * n2), clamp(rd, 0.0, 1.0) * 0.92);
-        // foot traffic: broad dull and polished patches
-        c *= 0.93 + 0.14 * n1;
+        // slabs and their joints
+        vec2 s = p / 1.2; vec2 sf = abs(fract(s) - 0.5); float joint = smoothstep(0.497, 0.4995, max(sf.x, sf.y));
+        float tone = h21(floor(s)) * 0.06;
+        float n1 = texture2D(tNoise, p * 0.06).r, n2 = texture2D(tNoise, p * 0.31 + 0.2).g;
+        float vein = smoothstep(0.035, 0.0, abs(sin((p.x * 0.8 + p.y * 0.35) + n1 * 9.0 + n2 * 3.0)) * 0.3) * 0.08;
+        vec3 c = vec3(0.68, 0.675, 0.66) * (0.96 + tone) - vein;
+        c *= 1.0 - joint * 0.34;
+        // the grey bands every 7.2 m
+        vec2 g = abs(fract(p / 7.2 + 0.5) - 0.5) * 7.2; float band = step(min(g.x, g.y), 0.09);
+        c = mix(c, vec3(0.50, 0.50, 0.51) * (0.9 + 0.2 * n2), band);
+        // maroon stars in the south plaza (night04), one in every other 7.2 m square
+        vec2 cell = floor(p / 14.4); vec2 lp = p - (cell + 0.5) * 14.4;
+        float inPlaza = step(OTTX0, p.x) * step(p.x, OTTX1) * step(OTTZS + 6.0, p.y) * step(p.y, OTTZS + 38.0);
+        float st = star8(lp, 1.7) * inPlaza, st2 = star8(lp, 1.4) * inPlaza;
+        c = mix(c, vec3(0.45, 0.45, 0.46), st); c = mix(c, vec3(0.30, 0.12, 0.10), st2);
         diffuseColor.rgb = c;
-        gR = 0.20 + 0.16 * n2 + 0.10 * n1 + joint * 0.3;
-      }`.replaceAll('OTTX0', OTT.x0.toFixed(1)).replaceAll('OTTX1', OTT.x1.toFixed(1)).replaceAll('OTTZS', OTT.zS.toFixed(1)))
+        gR = 0.12 + 0.12 * n2 + joint * 0.4 + band * 0.08;
+      }`.replace('OTTX0', OTT.x0.toFixed(1)).replace('OTTX1', OTT.x1.toFixed(1)).replaceAll('OTTZS', OTT.zS.toFixed(1)))
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gR;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       {
         vec3 V = normalize(cameraPosition - vWq);
-        float fres = 0.04 + 0.96 * pow(1.0 - clamp(V.y, 0.0, 1.0), 9.0);
-        // the polish draws reflections out along the line of sight: five taps, wider the rougher the stone
-        vec4 ruv = vRUv; float sp = (0.006 + gR * 0.05) * ruv.w; vec3 rc = vec3(0.0); float ws = 0.0;
-        float dz = (h21(gl_FragCoord.xy) - 0.5) * 0.55;
-        for (int i = -2; i <= 2; i++) { float f = (float(i) + dz) / 2.0, w = exp(-f * f * 2.2); rc += w * min(texture2DProj(tRefl, ruv + vec4(0.0, f * sp, 0.0, 0.0)).rgb, vec3(4.0)); ws += w; }
-        rc /= ws;
-        float k = mix(0.6, 1.0, uNight) * (1.0 - smoothstep(0.30, 0.62, gR) * 0.6);
-        float amt = clamp(k * (0.05 + fres * 0.95), 0.0, 0.8);
-        diffuseColor.rgb *= 1.0 - amt;
-        totalEmissiveRadiance += rc * amt * mix(0.85, 1.0, uNight);
+        float fres = 0.04 + 0.96 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
+        vec4 nz = texture2D(tNoise, vWq.xz * 0.4);
+        vec4 ruv = vRUv; ruv.xy += (nz.rg - 0.5) * 0.004 * ruv.w;
+        vec3 rc = texture2DProj(tRefl, ruv).rgb;
+        vec4 r2 = ruv; r2.y += 0.006 * ruv.w; vec4 r3 = ruv; r3.y -= 0.004 * ruv.w;
+        rc = (rc * 2.0 + texture2DProj(tRefl, r2).rgb + texture2DProj(tRefl, r3).rgb) * 0.25;
+        float wet = smoothstep(0.5, 0.7, texture2D(tNoise, vWq.xz * 0.008 + 0.3).g * 0.7 + nz.b * 0.3);
+        float k = mix(0.3, 0.85, uNight) * mix(0.55, 1.0, wet) * (1.0 - smoothstep(0.25, 0.5, gR));
+        float amt = clamp(k * (0.3 + fres), 0.0, 0.92);
+        diffuseColor.rgb *= 1.0 - amt * 0.55;
+        totalEmissiveRadiance += rc * amt;
         // night: pools of warm light under the lamp columns and the floodlit front's spill
         float pool = 0.0;
-        if (uLamp > 0.01) for (int i = 0; i < ${lamps.length}; i++) { vec2 d = vWq.xz - uLamps[i].xy; pool += exp(-dot(d, d) / 130.0); }
+        for (int i = 0; i < ${lamps.length}; i++) { vec2 d = vWq.xz - uLamps[i].xy; pool += exp(-dot(d, d) / 90.0); }
         pool += 0.7 * exp(-max(vWq.z - ${OTT.zS.toFixed(1)}, 0.0) / 14.0) * step(${(OTT.x0 - 6).toFixed(1)}, vWq.x) * step(vWq.x, ${(OTT.x1 + 6).toFixed(1)});
-        pool = 0.16 + pool * 0.8;
-        totalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.60, 0.62, 0.62) * pool * (1.0 - amt * 0.4);
+        pool += 0.25;
+        totalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.62, 0.55, 0.46) * pool * (1.0 - amt * 0.4);
       }`);
   };
   mat.customProgramCacheKey = () => 'pm-floor';

@@ -36,7 +36,6 @@ export function life(scene, cam, still) {
     // along the barriers and before the portico, small and far
     makePeople({ count: 55, palette: MEDINA, seed: 11, area: { x: [OTT.x0 + 2, OTT.x1 - 2], z: [OTT.zS + 1.5, zF - 0.6] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
     makePeople({ count: 45, palette: MEDINA, seed: 12, area: { x: [OTT.x0 - 30, OTT.x1 + 40], z: [zF + 1, zF + 30] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
-    makePeople({ count: 26, palette: MEDINA, seed: 21, area: { x: [-32, 46], z: [zF + 30, 45] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),   // crossing the plaza, never nearer than 35 m
     makePeople({ count: 30, palette: MEDINA, seed: 13, area: { x: [-140, -60], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
     makePeople({ count: 30, palette: MEDINA, seed: 14, area: { x: [66, 160], z: [-50, 40] }, camera: cam, qibla: 0, still, lod: { near: 12, far: 45 } }),
   ];

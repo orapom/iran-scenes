@@ -1,60 +1,30 @@
-// The lamp columns of the south plaza, from tasnim13, tasnim17, day02 and night01: a moulded octagonal foot, an
-// octagonal shaft of speckled brown-grey granite in drums, a capital of arabesque panels widening to a square, a
-// blue-grey carved block with stars and a scalloped lip, and a granite head from which four gilded lanterns lean out,
-// one to a side, under a hipped brass roof with a ball and spike. 11.3 m in all, the head 2.6 m across. By night the
-// lanterns burn cold white (night01).
-import { CylinderGeometry, InstancedMesh, Object3D, Mesh, BufferGeometry, BufferAttribute } from 'three';
+// The lamp columns of the south plaza (day02, day10, night01): a square shaft of polished brown-grey granite on a
+// moulded plinth, a carved capital block, a six-sided brass lantern with tall glass panes, a domed brass cap and a
+// gilded pointed finial; about 11.8 m in all. By night the lanterns burn white-warm (night01, night04).
+import { BoxGeometry, CylinderGeometry, LatheGeometry, Vector2, InstancedMesh, Object3D } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { K, tag } from './surface.js';
-import { at, box, drum, lathe, merge } from './kit.js';
 import { LAMPS } from './plan.js';
 
 export const meta = {
   id: 'prophets-mosque/lamps', name: { fa: 'ستون‌های چراغ', en: 'The lamp columns' }, kind: 'prop', place: 'prophets-mosque', made: 'code',
-  size: { w: 2.7, d: 2.7, h: 11.3 }, sources: ['places/prophets-mosque/NOTES.md#lamps'], budget: { tris: 1800 },
+  size: { w: 1.5, d: 1.5, h: 11.8 }, sources: ['places/prophets-mosque/NOTES.md#lamps'], budget: { tris: 3000 },
 };
 
-// a frustum between a regular octagon (apothem ra) and a chamfered square (half side rb): the capital's shape
-function loft(ra, rb, cut, y0, y1, k, prism = false) {
-  const A = [], B = [], v = [], uv = [], t = prism ? (ra - cut) / ra : Math.tan(Math.PI / 8);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), s = Math.sin(a), rot = (x, z) => [x * c + z * s, -x * s + z * c]; A.push(rot(-ra * t, ra), rot(ra * t, ra)); B.push(rot(-(rb - cut), rb), rot(rb - cut, rb)); }
-  for (let i = 0; i < 8; i++) { const j = (i + 1) % 8, a = A[i], b = A[j], c = B[i], d = B[j]; const q = [[a, y0, 0, 0], [b, y0, 1, 0], [d, y1, 1, 1], [a, y0, 0, 0], [d, y1, 1, 1], [c, y1, 0, 1]]; for (const [p, y, u, w] of q) { v.push(p[0], y, p[1]); uv.push(u, w); } }
-  const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(v), 3)); g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2)); g.computeVertexNormals();
-  return tag(g, k);
+export function lampGeometry() {
+  const G = [], b = (w, h, d, y, k) => { const g = new BoxGeometry(w, h, d); g.translate(0, y + h / 2, 0); G.push(tag(g, k)); };
+  b(1.5, 0.35, 1.5, 0, K.GRANITE); b(1.25, 0.5, 1.25, 0.35, K.GRANITE); b(1.05, 0.2, 1.05, 0.85, K.GRANITE);
+  const sh = new CylinderGeometry(0.4, 0.46, 6.2, 4, 1); sh.rotateY(Math.PI / 4); sh.translate(0, 1.05 + 3.1, 0); G.push(tag(sh, K.GRANITE));
+  b(1.0, 0.25, 1.0, 7.25, K.GRANITE); b(0.95, 0.75, 0.95, 7.5, K.PANEL); b(1.15, 0.18, 1.15, 8.25, K.GRANITE);
+  // the lantern
+  const lp = [[0.42, 8.43], [0.62, 8.6], [0.66, 9.9], [0.5, 10.1]].map(([r, y]) => new Vector2(r, y));
+  G.push(tag(new LatheGeometry(lp, 6), K.LANTERN));
+  const cap = [[0.75, 10.1], [0.72, 10.25], [0.5, 10.45], [0.2, 10.75], [0.12, 10.85]].map(([r, y]) => new Vector2(r, y));
+  G.push(tag(new LatheGeometry(cap, 6), K.GOLD));
+  const fin = [[0.16, 10.85], [0.2, 11.0], [0.1, 11.2], [0.17, 11.35], [0.05, 11.8], [0.0, 11.82]].map(([r, y]) => new Vector2(r, y));
+  G.push(tag(new LatheGeometry(fin, 8), K.GOLD));
+  return mergeGeometries(G);
 }
-
-// the head both the lamp columns and the umbrellas carry: capital, carved block, granite core and four lanterns; y0: the
-// top of the shaft, s: scale
-export function head(y0, s = 1, roof = true) {
-  const G = [], c = Math.cos(Math.PI / 8);
-  G.push(drum(0.52 * s / c, 0.52 * s / c, y0 - 0.06, y0 + 0.08, 8, K.GRANITE, Math.PI / 8), loft(0.47 * s, 0.82 * s, 0.16 * s, y0 + 0.08, y0 + 1.25 * s, K.ARAB));
-  const y1 = y0 + 1.25 * s, y2 = y1 + 0.72 * s;
-  G.push(loft(0.84 * s, 0.84 * s, 0.16 * s, y1, y2, K.SLATE, true), loft(0.88 * s, 0.88 * s, 0.17 * s, y1 - 0.02, y1 + 0.06, K.SLATE, true), loft(0.86 * s, 0.93 * s, 0.18 * s, y2 - 0.05 * s, y2 + 0.08 * s, K.SLATE, true), loft(0.93 * s, 0.6 * s, 0.18 * s, y2 + 0.08 * s, y2 + 0.081 * s, K.SLATE, true));
-  G.push(loft(0.88 * s, 0.64 * s, 0.14 * s, y2 + 0.08 * s, y2 + 0.42 * s, K.GRANITE, true), box(1.16 * s, 1.5 * s, 1.16 * s, 0, y2 + 1.1 * s, 0, K.GRANITE));
-  for (let i = 0; i < 4; i++) {
-    const a = i * Math.PI / 2, L = [], h = 1.36 * s, y = y2 + 0.34 * s;
-    // a lantern: a leaning box of glass in a gilded frame, wider and further out at the top
-    const g = new CylinderGeometry(0.52 * s, 0.4 * s, h, 4, 1); g.rotateY(Math.PI / 4); g.scale(1.06, 1, 0.95); g.translate(0, y + h / 2, 0.76 * s); L.push(tag(g, K.LANTERN));
-    for (const [yy, w] of [[y, 0.64], [y + h, 0.84]]) L.push(box(w * s, 0.085 * s, w * 0.92 * s, 0, yy, 0.76 * s, K.GOLD));
-    L.push(box(0.74 * s, 0.13 * s, 0.03, 0, y + h - 0.16 * s, 1.24 * s, K.GOLD));
-    for (const [sx, sz] of [[1, 1], [-1, 1]]) { const p = box(0.05 * s, h, 0.05 * s, 0, 0, 0, K.GOLD); p.rotateX(0.064); p.rotateZ(-sx * 0.064); p.translate(sx * 0.345 * s, y + h / 2, 0.76 * s + sz * 0.305 * s); L.push(p); }
-    for (const l of L) { l.rotateY(a); G.push(l); }
-  }
-  const y3 = y2 + 1.76 * s;
-  if (roof) {
-    G.push(drum(1.3 * s / c, 1.42 * s / c, y3, y3 + 0.09 * s, 8, K.GOLD, Math.PI / 8), drum(1.42 * s / c, 0.42 * s, y3 + 0.09 * s, y3 + 0.42 * s, 8, K.GOLD, Math.PI / 8));
-    G.push(lathe([[0.42, 0.4], [0.44, 0.5], [0.24, 0.56], [0.15, 0.66], [0.13, 0.72], [0.24, 0.8], [0.29, 0.95], [0.24, 1.1], [0.11, 1.18], [0.1, 1.24], [0.16, 1.32], [0.17, 1.42], [0.09, 1.7], [0.0, 2.05]].map(([r, y]) => [r * s, y3 + y * s]), 12, K.GOLD));
-  }
-  return { G, top: y3 + (roof ? 2.05 * s : 0.05) };
-}
-
-export function shaft(h, r, foot = true) {
-  const c = Math.cos(Math.PI / 8), G = [];
-  if (foot) G.push(box(1.9, 0.12, 1.9, 0, 0.06, 0, K.GRANITE), drum(0.95 / c, 0.92 / c, 0.12, 0.55, 8, K.GRANITE, Math.PI / 8), drum(0.92 / c, 0.62 / c, 0.55, 0.78, 8, K.GRANITE, Math.PI / 8), drum(0.6 / c, 0.62 / c, 0.78, 0.92, 8, K.GRANITE, Math.PI / 8), drum(0.62 / c, r / c, 0.92, 1.05, 8, K.GRANITE, Math.PI / 8));
-  for (let y = foot ? 1.05 : 0; y < h - 0.01; y += 1.35) G.push(drum((r + 0.02) / c, r / c, y, Math.min(h, y + 1.335), 8, K.GRANITE, Math.PI / 8));
-  return G;
-}
-
-export function lampGeometry() { return merge([shaft(5.4, 0.46), head(5.4).G]); }
 
 export function lamps(mat) {
   const im = new InstancedMesh(lampGeometry(), mat, LAMPS.length), o = new Object3D();
@@ -63,6 +33,6 @@ export function lamps(mat) {
   return im;
 }
 
-// alone
+// alone, in the scene's own frame
 import { partU, partRoot } from './surface.js';
-export function build() { const U = partU(); return partRoot(U, new Mesh(lampGeometry(), U.mat)); }
+export function build() { const U = partU(); const o = lamps(U.mat); return partRoot(U, o); }

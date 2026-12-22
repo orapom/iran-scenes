@@ -15,14 +15,14 @@ export const ARC = { h: 6.9, top: 7.45, depth: 5.2 };   // the portico: cornice 
 export const UPPER = { z: OTT.zS - ARC.depth, h: 13.1 };   // the upper wall stands behind the portico, 13.1 m to the parapet
 
 // The two domes (OSM): the Green Dome over the chamber, the White (silver) Dome west of it
-export const GREEN = { x: 35.1, z: -40.5, r0: 8.35, base: 13.1, drumTop: 18.55, r: 5.95, top: 31.0, finial: 34.3 };
-export const WHITE = { x: 13.0, z: -29.5, r0: 6.2, base: 13.1, drumTop: 17.3, r: 4.95, top: 23.0 };
+export const GREEN = { x: 35.1, z: -40.5, r0: 8.3, base: 13.1, drumTop: 19.0, r: 7.0, top: 31.2, finial: 34.4 };
+export const WHITE = { x: 13.0, z: -29.5, r0: 5.6, base: 13.1, drumTop: 15.4, r: 4.8, top: 21.0 };
 
 // The ten minarets (OSM centres). The two old ones on the south wall (the main minaret by the Green Dome and the one by
 // Bab as-Salam), two of the first Saudi enlargement to the north (70 m) and six of the second (104 m).
 export const MINARETS = [
-  { kind: 'raisiyya', x: 45.5, z: -25.0, h: 54.6 },
-  { kind: 'salam', x: -34.5, z: -23.5, h: 53 },
+  { kind: 'raisiyya', x: 45.5, z: -25.0, h: 54 },
+  { kind: 'salam', x: -34.5, z: -23.5, h: 54 },
   { kind: 'saudi', x: -40.0, z: -190.0, h: 70 },
   { kind: 'saudi', x: 49.0, z: -190.0, h: 70 },
   { kind: 'saudi', x: -187.5, z: -86.5, h: 104 },
@@ -57,12 +57,10 @@ export const HEADING = 0;
 
 // The courtyard: white marble, the paving of the whole precinct (x, z bounds), and where things stand on it
 export const YARD = { x0: -340, x1: 360, z0: -420, z1: 230 };
-// Lamp columns of the south plaza (p2-aer02, day02, day09): one row along the front panels' south edge and two across
-// the great hexagon panels, 24.5 m apart (from day02 and day09 against the 3.8 m bays; which way the rows are shifted is
-// only good to a few metres, NOTES.md#lamps)
+// Lamp columns of the south plaza (granite shafts with brass lanterns), in rows parallel to the wall
 export const LAMPS = (() => {
   const L = [];
-  for (const z of [10, 50, 64]) for (let x = -53; x <= 46; x += 24.5) L.push([x, z]);
+  for (const z of [-4.5, 21, 46, 71]) for (let x = -38; x <= 50; x += 22) if (!(z === 71 && Math.abs(x - 6) < 12)) L.push([x + (z === 21 || z === 71 ? 11 : 0), z]);
   return L;
 })();
 // The umbrellas: 25.5 m squares on the courtyards before the Saudi fronts, west and east of the Ottoman projection,
@@ -86,28 +84,3 @@ export function build() {
   for (const mm of MINARETS) { const m = new Mesh(new CylinderGeometry(2.5, 2.5, 2, 8), new MeshStandardMaterial({ color: 0x886644 })); m.position.set(mm.x, 1, mm.z); g.add(m); }
   return g;
 }
-
-// The old hall inside, from the measured plan (p2-pln01, 11.44 px to the metre; its two minarets and the dome fall on the
-// OSM ones within a metre): px -> x east, z south
-export const PX = (px, py) => [45.5 - (px - 175) / 11.44, -25 - (py - 163) / 11.44];
-const ROWS = [303, 342, 377, 415, 462, 508, 550, 600, 655, 703], COLS = [437, 487, 541, 587, 636, 686, 737, 786, 836, 889, 941, 996, 1048];
-const DRIFT = [0, 0, 0, 0, 0, 0, 0, 0, 0, -0.6, -1.0, -1.4, -1.3];
-// the columns: ten rows by thirteen, the four western lines leaning with the old west wall; the row on the old qibla
-// line (z -33); the row of the qibla aisle; the first line by the chamber
-export const COLUMNS = (() => {
-  const L = [];
-  ROWS.forEach((y, r) => COLS.forEach((x, c) => L.push({ p: PX(x + DRIFT[c] * r, y), r, c })));
-  for (const x of [437, 487, 587, 636, 686, 787, 837, 893, 949, 1050]) L.push({ p: PX(x, 254), r: -1, c: COLS.findIndex((q) => Math.abs(q - x) < 9) });
-  for (const x of [224, 269, 325, 380, 437, 487, 593, 636, 686, 738, 787, 837, 894, 950, 1005]) L.push({ p: PX(x, 197), r: -2, c: COLS.findIndex((q) => Math.abs(q - x) < 11) });
-  for (const y of [600, 703]) L.push({ p: PX(391, y), r: y === 600 ? 7 : 9, c: -1 });
-  return L;
-})();
-export const HALL = { x0: -36.4, x1: 48.6, z0: -22.4, z1: -73.0 };
-// the gates in the old hall's side walls (the plan; p2-sal01, p2-sal02): Bab as-Salam and Bab ar-Rahma west, Bab al-Baqi,
-// Bab Jibril and Bab an-Nisa east
-export const GATES = [
-  { id: 'salam', side: 'w', z: -31.7, w: 3.6, h: 6.4, name: { fa: 'باب‌السلام', en: 'Bab as-Salam' } },
-  { id: 'rahma', side: 'w', z: -70.0, w: 3.2, h: 6.0, name: { fa: 'باب‌الرحمه', en: 'Bab ar-Rahma' } },
-  { id: 'baqi', side: 'e', z: -31.0, w: 3.0, h: 5.4, name: { fa: 'باب‌البقیع', en: 'Bab al-Baqi' } },
-  { id: 'jibril', side: 'e', z: -58.0, w: 3.0, h: 5.4, name: { fa: 'باب جبرئیل', en: 'Bab Jibril' } },
-];
