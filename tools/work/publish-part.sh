@@ -4,14 +4,22 @@
 # places/<id>/ (minus refs/) and the extra files named (e.g. a shared library file you changed), on top of origin/main; adds
 # the place's entry (from the working tree) and loader if the site lacks them; builds the whole site; pushes; never touches
 # other scenes or shared files you did not name. One publish at a time (lock). Exit 0 = live in ~1 minute.
+# Library only: publish-part.sh - "<msg>" src/lib/<x>.js src/lib/<x> (no scene). SRC=<your worktree> takes the files from there
+# instead of the main clone; a named shared file that is OLDER than the live one is refused (FORCE=1 to insist).
 id=$1; msg=$2; shift 2; R=$HOME/p/iran-scenes; L=$R/.git/publish-part.lock
 for n in {1..120}; do mkdir $L 2>/dev/null && break; sleep 5; done; trap 'rmdir $L 2>/dev/null' EXIT
 T=$(mktemp -d)/pp; cd $R; git fetch -q origin; git worktree add -q --detach $T origin/main || exit 1
 trap 'cd $R; git worktree remove --force $T 2>/dev/null; rmdir $L 2>/dev/null' EXIT
-for f in src/scenes/$id.js src/scenes/$id places/$id "$@"; do [ -e $R/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $R/$f $T/$(dirname $f)/; done
-rm -rf $T/places/$id/refs
-grep -rl "$HOME" $T/places/$id $T/src/scenes/$id* 2>/dev/null | while read f; do sed -i "" "s#$HOME#~#g" "$f"; done   # no machine paths in the public repo
-python3 - $T $R $id <<'PY' || exit 1
+S=${SRC:-$R}; own=(); [[ $id != - ]] && own=(src/scenes/$id.js src/scenes/$id places/$id)
+if [[ -z $FORCE ]]; then for f in "$@"; do for g in $(git -C $T ls-tree -r --name-only HEAD -- $f); do
+  [[ -f $S/$g ]] || { echo "REFUSED: $g is live but missing in $S"; exit 1; }
+  h=$(git hash-object $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
+  for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { echo "REFUSED: $g in $S is an older published version ($c); update it first"; exit 1; }; done
+done; done; fi
+for f in $own "$@"; do [ -e $S/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $S/$f $T/$(dirname $f)/; done
+[[ $id != - && -d $T/places/$id/refs ]] && find $T/places/$id/refs -mindepth 1 ! -name README.md -delete   # photos never go in; the README stays
+[[ $id != - ]] && grep -rl "$HOME" $T/places/$id $T/src/scenes/$id* 2>/dev/null | while read f; do sed -i "" "s#$HOME#~#g" "$f"; done   # no machine paths in the public repo
+[[ $id == - ]] || python3 - $T $S $id <<'PY' || exit 1
 import sys,re; T,R,i=sys.argv[1:]
 p=T+'/src/places.js'; s=open(p).read()
 if f"id: '{i}'," not in s:
