@@ -13,19 +13,20 @@ export const DESIGNS = 4;
 export const designOf = (bay) => (bay === 3 ? 3 : bay % 3);   // the design of the window in bay 0..6 (light.js GLASS_FN does the same)
 const TAU = Math.PI * 2;
 const C = { b: '#1b3ccf', r: '#d61f1c', t: '#10a58f', w: '#f5e9b8', g: '#17993a', y: '#f2b41c', p: '#5a2fb8', o: '#ee7a12' };
-// per side design: [rosette A, rosette B] for the leaves, transom colours, head colours
+// per side design: the leaves' two wheels, pentagons, darts (a); transom colours, head colours
 const SCHEME = [
-  { a: ['w', 'r', 'b', 't'], b: ['b', 'r', 'w', 't'], tr: ['b', 'r', 't'], hd: { c: ['b', 'w', 'b'], s: ['w', 't'], f: 'r', bg: 'b' } },
-  { a: ['r', 'b', 'w', 'r'], b: ['w', 'b', 't', 'r'], tr: ['r', 'b', 't'], hd: { c: ['b', 'w', 't'], s: ['w', 'r'], f: 'b', bg: 't' } },
-  { a: ['y', 'g', 'w', 'b'], b: ['b', 'g', 'y', 'b'], tr: ['t', 'r', 'b'], hd: { c: ['t', 'r', 'b'], s: ['w', 'b'], f: 'r', bg: 't' } },
+  { a: ['w', 'b', 't', 'r'], tr: ['b', 'r', 't'], hd: { c: ['b', 'w', 'b'], s: ['w', 't'], f: 'r', bg: 'b' } },
+  { a: ['b', 'r', 't', 'w'], tr: ['r', 'b', 't'], hd: { c: ['b', 'w', 't'], s: ['w', 'r'], f: 'b', bg: 't' } },
+  { a: ['y', 'r', 't', 'b'], tr: ['t', 'r', 'b'], hd: { c: ['t', 'r', 'b'], s: ['w', 'b'], f: 'r', bg: 't' } },
 ];
 
 export function windowTextures() {
   const PX = 180, W = Math.round(WIN.w * PX), H = Math.round(WIN.crown * PX);
-  const [cl, gl] = canvas(DESIGNS * W, H), [cs, gs] = canvas(DESIGNS * W, H);
+  const Z = 1.8, [cl, gl] = canvas(Math.round(DESIGNS * W * Z), Math.round(H * Z)), [cs, gs] = canvas(DESIGNS * W, H);
+  gl.scale(Z, Z);   // (the look is drawn finer than the light it throws)
   const HEAD = headPts(WIN.w, WIN.spring, WIN.crown, 32);
   for (const [g, look] of [[gl, true], [gs, false]]) for (let v = 0; v < DESIGNS; v++) {
-    const R = rng(21 + v), ox = v * W, WOOD = look ? '#4a2713' : '#000', CAME = look ? '#1a0e06' : '#000', cw = look ? 1.5 : 1.1;
+    const R = rng(21 + v), ox = v * W, WOOD = look ? '#4a2713' : '#000', CAME = look ? '#1a0e06' : '#000', cw = look ? 1.7 : 1.1;
     const X = (u) => ox + (u + WIN.w / 2) * PX, Y = (h) => H - h * PX, S = PX;
     const col = (k) => { const c = C[k]; if (!look) return c; const q = 0.88 + R() * 0.2, n = parseInt(c.slice(1), 16); return `rgb(${Math.min(255, (n >> 16) * q) | 0},${Math.min(255, (n >> 8 & 255) * q) | 0},${Math.min(255, (n & 255) * q) | 0})`; };
     const outline = () => { g.beginPath(); g.moveTo(X(-WIN.w / 2), H); for (const [u, h] of HEAD) g.lineTo(X(u), Y(h)); g.lineTo(X(WIN.w / 2), H); g.closePath(); };
@@ -37,14 +38,6 @@ export function windowTextures() {
     const P = (x, y, r, a) => [x + Math.cos(a) * r, y + Math.sin(a) * r];
     // a ring of n wedges from radius r0 to r1, colours in turn
     const wedges = (x, y, r0, r1, n, ks, rot = 0, round = 0) => { for (let i = 0; i < n; i++) { const a0 = rot + i / n * TAU, a1 = rot + (i + 1) / n * TAU, am = (a0 + a1) / 2; const p = [P(x, y, r0, a0), P(x, y, r1, a0)]; if (round) p.push(P(x, y, r1 * (1 + round), am - 0.3 * (a1 - a0) / 2), P(x, y, r1 * (1 + round), am + 0.3 * (a1 - a0) / 2)); else p.push(P(x, y, r1 * 1.004, am)); p.push(P(x, y, r1, a1), P(x, y, r0, a1)); poly(p, ks[i % ks.length]); } };
-    // a ten-fold rosette (r10): ten wedges, ten petals round them, ten small pentagons outside, pointed gaps between
-    const rosette = (x, y, r, [c0, c1, c2]) => {
-      const n = 10, d = Math.PI / n;
-      for (let i = 0; i < n; i++) { const a = i / n * TAU; poly([P(x, y, r * 0.8, a - d), P(x, y, r * 1.02, a - d * 0.42), P(x, y, r * 1.02, a + d * 0.42), P(x, y, r * 0.8, a + d), P(x, y, r * 0.66, a)], c1); }
-      for (let i = 0; i < n; i++) { const a = i / n * TAU; poly([P(x, y, r * 0.44, a - d), P(x, y, r * 0.6, a - d * 1.0), P(x, y, r * 0.8, a), P(x, y, r * 0.6, a + d), P(x, y, r * 0.44, a + d)], c2); }
-      wedges(x, y, 0, r * 0.46, n, [c0], d);
-    };
-
     // ---- the door leaves
     const m = 0.075, LW = (WIN.w - 2 * m) / 4, L0 = -WIN.w / 2 + m;
     for (let l = 0; l < 4; l++) {
@@ -57,11 +50,14 @@ export function windowTextures() {
       const gw = w * 0.66, x0 = a + (w - gw) / 2, x1 = x0 + gw, y0 = Y(1.9), y1 = Y(0.6), mx = (x0 + x1) / 2, hh = y1 - y0;
       box(x0, y0, x1, y1);
       if (v < 3) {
-        const sc = SCHEME[v], n = 3, st = hh / n, r = gw * 0.5;
-        const bg = sc.a[3]; g.fillStyle = col(bg); g.fillRect(x0, y0, gw, hh);
-        // the rosettes in a chain, half rosettes cut by the panel's edges between them
-        for (let j = 0; j <= n; j++) for (const s of [-1, 1]) wedges(mx + s * gw / 2, y0 + j * st, 0, r * 0.3, 10, [sc.b[1]], 0);
-        for (let j = 0; j < n; j++) rosette(mx, y0 + (j + 0.5) * st, r * 0.97, (j + l) % 2 ? sc.b : sc.a);
+        // the ten-fold star lattice (r10): wheels of ten petals up the middle, half wheels at the panel's sides between them, all on
+        // one net, a ring of ten pentagons round each (shared where two wheels meet), small darts between
+        const sc = SCHEME[v], st = hh / 2, e = Math.PI / 10, odd = l === 1 || l === 2 ? 0 : 1, rp = Math.hypot(gw / 2, st / 2) / 2, W10 = [];
+        for (let j = -1; j <= 4; j++) for (const s of j % 2 ? [-1, 1] : [0]) W10.push([mx + s * gw / 2, y0 + j * st / 2 + (odd ? 0 : st / 2), j % 2 ? sc.a[1 - odd] : sc.a[odd]]);
+        g.fillStyle = col(sc.a[3]); g.fillRect(x0, y0, gw, hh);
+        for (const [x, y] of W10) for (let i = 0; i < 10; i++) { const a = e + i * 2 * e; g.beginPath(); g.moveTo(...P(x, y, rp * 0.7, a + e)); g.lineTo(...P(x, y, rp * 1.36, a + e)); g.strokeStyle = CAME; g.lineWidth = cw; g.stroke(); }
+        for (const [x, y] of W10) for (let i = 0; i < 10; i++) { const a = e + i * 2 * e, [px, py] = P(x, y, rp, a); poly(Array.from({ length: 5 }, (_, q) => P(px, py, rp * 0.275, a + q / 5 * TAU)), sc.a[2]); }
+        for (const [x, y, k] of W10) for (let i = 0; i < 10; i++) { const a = e + i * 2 * e; poly([[x, y], P(x, y, rp * 0.56, a - e * 0.86), P(x, y, rp * 0.7, a), P(x, y, rp * 0.56, a + e * 0.86)], k); }
       } else {   // the middle bay (r14, r27): a border of small rectangles round a lattice of octagons, squares and crosses
         const out = l === 0 || l === 3, B = out ? 'g' : 'p', F = out ? 'w' : 'b', q = gw / 6;
         rect(x0, y0, x1, y1, F);

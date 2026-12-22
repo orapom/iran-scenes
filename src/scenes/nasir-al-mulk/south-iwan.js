@@ -47,7 +47,7 @@ export function build(ctx = {}) {
     panel.spandrel(Q, { ...small, u: c }, 0.87, 1.6, 3.1, 'gold'); panel.spandrel(Q, { ...up, u: c }, 0.87, 5.8, top - 0.12, 'gold');
     panel.square(Q, 1.35, 1.35, c, 3.28, 'gold');                              // the square panel between the storeys
     Q.add(mB, box(1.5, 0.06, 0.055, c, 3.2, -0.027), box(1.5, 0.06, 0.055, c, 4.66, -0.027));
-    for (const e of [s * (w2 - 0.23), s * (o2 + 0.33)]) { panel.strip(Q, e, 0.36, 0.68, top - 0.12, 0.045); for (const t of [-1, 1]) Q.add(mB, box(0.045, top - 0.8, 0.065, e + t * 0.205, 0.68, -0.032)); Q.add(mS, box(0.56, 0.68 - Y0, 0.1, e, Y0, -0.05)); }
+    for (const e of [s * (w2 - 0.23), s * (o2 + 0.33)]) { panel.strip(Q, e, 0.36, 0.68, top - 0.12, 0.045); for (const t of [-1, 1]) Q.add(mB, box(0.045, top - 0.8, 0.065, e + t * 0.205, 0.68, -0.032)); panel.dado(Q, 0.56, Y0, 0.68, e, 0.1); }
     // the upper niche: a small room's open front
     // (r23, r38: tile on its three sides, in the back a dark round-headed opening into the block, a muqarnas hood over it)
     const op = { u: c, w: 0.72, spring: 5.55, crown: 5.8 }, e = (1.4 - 0.8) / 2;
@@ -56,7 +56,7 @@ export function build(ctx = {}) {
     g.add(muqarnas.fitted(ctx, { w: 1.4, spring: 6.0, crown: 6.95, d: T - 0.05, u: c, M: F }));
     g.add(niche.build(ctx, { M: F, u: c, ...small, d: 0.8, door: true, open: s < 0 }));
   }
-  crownBand(Q, -w2, w2, top, S.h, 0.6);
+  crownBand(Q, -w2, w2, top, S.h, 0.6, [{ name: 'south', u0: -w2 + 0.06, u1: w2 - 0.06 }]);   // 9:18-20 (r38)
   // the recess: a polygon of five sides on the plan, each side one tall panel over a stone bench
   const pts = [[-o2, T], [-o2, D * 0.55], [-o2 * 0.55, D], [o2 * 0.55, D], [o2, D * 0.55], [o2, T]];
   for (let i = 0; i < 5; i++) {

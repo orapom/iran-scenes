@@ -108,10 +108,9 @@ The two lanterns on the south iwan: see "Fronts, niches, lanterns".
 ## Muqarnas
 From below (r34) rings of kites and small cut-tile stars draw in to a half medallion at the front; from the side (r35) upright
 facets, flat soffits, hanging points. Every facet is edged in black, yellow and white (r34; greener in r35) round a pale ground
-with small flowers; the star facets are black and white round turquoise. The cells are not flat: they slope from a deep valley to a
-hanging point, and the larger rosettes (black and white petals in two rings, a turquoise heart) lie level between them (r34). Scene: 8 tiers
-and 16–18 cells round the foot in the iwans, 6–7 and 10–12 in niches and portal, 5 and 8 in the mihrab, every other point dropped once
-on the way up (*est.*, not counted).
+with small flowers; the larger rosettes have black and white petals in two rings round a turquoise heart (r34). Scene (pass 8): tiers of
+small niches with hanging feet, 8 tiers in the iwans with 20–24 cells at the foot, 6–7 and 16 in niches and portal, 5 and 10 in the
+mihrab, halved once on the way up (*est.*, not counted; `HOODS` in `layout.js`).
 The star vault: five round medallions in a cross, two large kites to each corner, smaller ones between (r33).
 
 ## Tiles
@@ -147,12 +146,44 @@ Behind the portico's north end the plan shows a skewed room with a passage from 
 small yard with an arcade on two sides. Corners read from the enlarged plan (±0.2 m); the 3.6 m ceiling on poplar beams and the plaster are
 assumed, no photo found.
 
-## Inscriptions
-Still none modelled. The sources describe calligraphic bands on the iwans and the portal but none of the texts found
-was tied to a definite place on the building, except one: a Saadi couplet cut on a stone in the north corridor, quoted
-by Beytoote: «غرض نقشی است کز ما بازماند / که هستی را نمی‌بینم بقایی / مگر صاحبدلی روزی به رحمت / کند در حق
-استادان دعایی». The stone is not modelled yet (its place and size are not known); every band stays plain.
+## East recesses
+From the plan (p02, ±0.15 m): behind the east hall's outer columns the wall opens bay by bay, from the south: none, none, 2.1, 2.1, 4.4,
+3.25, 1.9 m deep, none, up to a skewed outer wall; windows in the first and the last four bays; the third holds the door to the
+well chamber's passage. Heights, arches, ceilings and grilles are assumed, no photo found.
 
-Pass 5: on the building the cobalt bands along the top of the four fronts and of the portal, panels in the iwans, the
-square lozenges in the banna'i and a panel over the door are inscriptions (r14, r19, r26, r30, r32). None of their texts has
-been established from a source, so the bands carry scrollwork, never letters or imitation letters, and the lozenges are plain.
+## South porch
+From the plan (p02): the wall ~1.8 m thick, a passage, a porch 2.9 m wide and 1.45 m deep between two projecting jambs. Arch, vault, benches
+and height assumed, plain brick, no tile; no photo found.
+
+## Well chamber
+From the plan (p02): a skewed room ~8.5 x 3.5 m with a square opening, niches and a domed bay, reached by a narrow passage. Taken to be the
+«گاوچاه», where an ox drew the pool's water. The wheel, beam, shaft depth, water, heights and brick are assumed, no photo found.
+
+## North yard
+From the plan (p02, ±0.2 m): a skewed court behind the east hall's north end, an arcade of three openings on one side and of four on
+another. Arches, roofs, paving and heights assumed, no photo found.
+
+## Small rooms' furnishings
+Cushions, a book stand, a chest, folded rugs, a ewer and a lamp in the upper and north-east rooms are assumed: usual things, no photo.
+
+## Carved dado
+On each pier a shallow pointed niche with a flowering plant, in pale stone (r14, r38). The scene's drawing is new, one design.
+
+## Night floodlights
+Twelve lights on the ground, their number and places *est.*; patches of blue, green and yellow at the south iwan and coloured lanterns
+after r28; the glass glowing outward (r27).
+
+## Inscriptions
+Read from the photos and checked against the known text of the verses. A text is set only where it could be read; its letters are an open
+font's, not the original hand, and its line breaks are not the building's.
+
+| Place | Text set | Read from | Not set |
+|---|---|---|---|
+| Entrance portal's band | Quran 1:1–7, then «صدق الله العلي العظيم وصدق رسوله النبي الكريم» | r30 | the words after it at the left end, not read with certainty: plain |
+| South iwan's band | «قال الله سبحانه و تعالى», then Quran 9:18–20 | r38 | – |
+| West front's band, part | a stretch of Quran 63:7–11, the basmala, 87:1 | r14 | the rest of the band: plain |
+
+Not read, so plain: the north front's and the east side's bands, the panels in the iwans, the square lozenges in the banna'i, the panel
+over the door (r19, r26, r32). A Saadi couplet cut on a stone in the north corridor is quoted by Beytoote: «غرض نقشی است کز ما بازماند /
+که هستی را نمی‌بینم بقایی / مگر صاحبدلی روزی به رحمت / کند در حق استادان دعایی». The stone is not modelled: its place and
+size are not known.

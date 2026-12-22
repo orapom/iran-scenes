@@ -13,7 +13,7 @@ import { DESIGNS, designOf } from './tex/window.js';
 export const meta = {
   id: 'nasir-al-mulk/light', name: { fa: 'نور: شیشه‌های رنگی، آفتاب و چراغ‌ها', en: 'Light: coloured glass, sun and lamps' },
   kind: 'material', place: 'nasir-al-mulk', made: 'code', size: null,
-  sources: ['NOTES.md#light', 'SOURCES.md r05 r06 r07 r11 r27 r28'], budget: { textures: '2 glass atlases 2204x774, bounce map 287x126' },
+  sources: ['NOTES.md#light', 'SOURCES.md r05 r06 r07 r11 r27 r28'], budget: { textures: '2 glass atlases, 180 and 324 px/m, bounce map 287x126' },
 };
 
 // toward the sun: a winter morning about an hour and a half after sunrise, 16° up at bearing ~128° (lower than 15° the east range, 6.2 m high across
@@ -24,6 +24,10 @@ export const SUN = new Vector3(-Math.sin(SUN_AZ) * Math.cos(SUN_EL), Math.sin(SU
 // the copper lamps: one per bay down each side aisle (r04, r11 the east aisle, r01 the west), the dish's centre
 export const LAMP_Y = 2.72;
 export const LAMPS = []; for (const x of bayX) for (const z of [-4.06, 4.06]) LAMPS.push(new Vector3(x, LAMP_Y, z));
+// the floodlights in the courtyard by night (r28): on the ground in front of each side, position and colour. Amber on the long fronts
+// and in the north iwan; before the south iwan yellow in the middle, blue and green at its sides, whose light runs over the wings
+export const FLOODS = [[10.6, -19.35, '#ffc070', 2.4], [12.2, -14.2, '#4d7cff', 3.0], [12.2, -24.5, '#38e0a8', 2.4], [-15.8, -19.35, '#ffb060', 1.5], [-16.6, -12.2, '#6f7cff', 1.0], [-16.6, -26.5, '#6f7cff', 1.0],
+  [-9.5, -9.6, '#ffc890', 1.0], [0, -9.6, '#ffc890', 1.0], [8.6, -9.6, '#ffb8a0', 1.0], [-9.5, -29.2, '#ffc890', 1.0], [2.8, -29.2, '#ffc890', 1.0], [-26.5, 6.6, '#ffc890', 1.2]];
 // the floor map of the pools: 10 cm cells over the hall and the window recesses
 export const BM = { x0: -HALL.END_X, x1: HALL.END_X, z0: -WIN.y, z1: HALL.WALL_Y, d: 0.1 };
 // the hall's inside (for the outdoor test): inner faces, a little slack
@@ -42,7 +46,7 @@ export const GLASS_FN = `vec3 glassTint(vec3 p, float lodAdd) {
         // broad soft pools farther in (r07, r11)
         float pen = 0.0042 * t + 0.004, lod = log2(max(pen * 180.0, 1.0)) + lodAdd; vec2 o = vec2(pen * 0.55 / (uWinW * ${DESIGNS.toFixed(1)}), pen * 0.55 / uWinCrown);
         vec3 g = (textureLod(tGlass, uv + o, lod).rgb + textureLod(tGlass, uv + vec2(-o.x, o.y), lod).rgb + textureLod(tGlass, uv - o, lod).rgb + textureLod(tGlass, uv + vec2(o.x, -o.y), lod).rgb) * 0.25;
-        float gy = dot(g, vec3(0.35, 0.5, 0.15)); return max(mix(vec3(gy), g, 1.22), 0.0) * uGlassK;   // the colours stay deep (r07, r11)
+        float gy = dot(g, vec3(0.35, 0.5, 0.15)); return max(mix(vec3(gy), g, 1.34), 0.0) * uGlassK;   // the colours stay deep (r07, r11)
       }`;
 
 // the uniforms every lit material shares; made once per scene (parts built alone make their own)
@@ -54,11 +58,11 @@ export function lightUniforms(fresh = false) {
     uSun: { value: SUN }, uWinZ: { value: -WIN.y }, uWinW: { value: WIN.w }, uWinCrown: { value: WIN.crown },
     uPitch: { value: HALL.PITCH }, uSunOn: { value: 1 }, uGlassK: { value: 1 }, tGlass: { value: W.light },
     tBounce: { value: bounceMap(W.light.image) }, uBM: { value: [BM.x0, BM.z0, BM.x1 - BM.x0, BM.z1 - BM.z0] },
-    uBounceK: { value: 11 }, uFillK: { value: 0.1 }, uFillCol: { value: new Color('#ffe6d2') },
+    uBounceK: { value: 11 }, uFillK: { value: 0.1 }, uFillCol: { value: new Color('#f8ebde') },
     uLampK: { value: 0 }, uLampCol: { value: new Color('#ffe0c0') }, uLamps: { value: LAMPS },
     // outside: the sun scaled to the hall's exposure, the sky's light, the floodlights by night
     uOutSun: { value: 0.11 }, uSkyCol: { value: new Color('#c8d4e4') }, uSkyK: { value: 1.1 },
-    uFloodCol: { value: new Color('#ffdcb8') }, uFloodK: { value: 0 },
+    uFloodCol: { value: new Color('#ffdcb8') }, uFloodK: { value: 0 }, uFloodP: { value: FLOODS.map(([x, z]) => new Vector3(x, 0.15, z)) }, uFloodC: { value: FLOODS.map(([, , c, k]) => new Color(c).multiplyScalar(k)) },
   };
   shared.windows = W;
   return shared;
@@ -66,7 +70,7 @@ export function lightUniforms(fresh = false) {
 
 // patch a MeshStandardMaterial: inside the hall the glass-lit sun, the pools' bounce, the window fill and the lamps;
 // outside the plain sun (scaled), the sky and the floodlights. opts: { key, uniforms, decl, map, sky (0..1, how open
-// to the sky the surfaces are), out: 'auto' | true | false, vdecl, vmain (vertex shader: declarations, body) }
+// to the sky the surfaces are), out: 'auto' | true | false, vdecl, vmain (vertex shader: declarations, body), rough, normal (statements after the roughness and the normal are read) }
 export function glassPatch(mat, U = lightUniforms(), extra = {}) {
   const sky = (extra.sky ?? 1).toFixed(3), out = extra.out ?? 'auto';
   const outsideExpr = out === true ? '1.0' : out === false ? '0.0'
@@ -83,10 +87,12 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
       varying vec3 vWp; varying vec3 vWn; uniform vec3 uSun; uniform float uWinZ, uWinW, uWinCrown, uPitch, uSunOn, uGlassK, uBounceK, uFillK, uLampK;
       uniform vec3 uFillCol, uLampCol; uniform vec3 uLamps[${LAMPS.length}]; uniform sampler2D tGlass, tBounce; uniform vec4 uBM;
-      uniform float uOutSun, uSkyK, uFloodK; uniform vec3 uSkyCol, uFloodCol;
+      uniform float uOutSun, uSkyK, uFloodK; uniform vec3 uSkyCol, uFloodCol, uFloodP[${FLOODS.length}], uFloodC[${FLOODS.length}];
       ${extra.decl || ''}
       ${GLASS_FN}`)
       .replace('#include <map_fragment>', extra.map || '#include <map_fragment>')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (extra.rough || ''))
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (extra.normal || ''))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         { vec3 nw = inverseTransformDirection(normal, viewMatrix);
           float outside = ${outsideExpr};
@@ -95,8 +101,11 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
             reflectedLight.directDiffuse *= uOutSun; reflectedLight.directSpecular *= uOutSun;
             add += uSkyCol * uSkyK * ${sky} * (0.55 + 0.45 * nw.y);
             add += vec3(0.98, 0.86, 0.70) * uSkyK * ${sky} * 0.42 * clamp(0.5 - 0.6 * nw.y, 0.0, 1.0);   // the paving's light, up onto soffits and vaults
-            // floodlights by night: warm, from low down in the courtyard, on the faces turned to it
-            add += uFloodCol * uFloodK * ${sky} * exp(-max(vWp.y, 0.0) / 7.0) * (0.35 + 0.65 * clamp(0.5 - 0.5 * nw.y, 0.0, 1.0));
+            // the floodlights by night, each from its place on the ground, falling off with distance
+            if (uFloodK > 0.0) { add += uFloodCol * uFloodK * ${sky} * 0.13 * exp(-max(vWp.y, 0.0) / 6.0) * smoothstep(48.0, 16.0, distance(vWp.xz, vec2(-2.0, -17.0))) * (vWp.y > 3.0 ? 1.0 - 0.8 * max(nw.y, 0.0) : 1.0);     // what the lit walls and the paving hand on to each other
+              for (int i = 0; i < ${FLOODS.length}; i++) { vec3 L = uFloodP[i] - vWp; float d2 = dot(L, L); if (d2 < 170.0) { L *= inversesqrt(d2 + 0.01); vec3 fc = uFloodC[i]; if (i < 3 && vWp.x > 12.8) {      // before the south iwan patterned lamps: patches of blue, yellow and green slide over the tiles (r28)
+                vec3 q = floor(vWp * 2.6 + sin(vWp.yzx * 3.1) * 0.7); float r1 = fract(sin(dot(q, vec3(12.99, 78.23, 37.72))) * 43758.5); fc = mix(fc, r1 < 0.34 ? vec3(0.12, 0.2, 1.3) : r1 < 0.62 ? vec3(1.2, 0.75, 0.15) : r1 < 0.8 ? vec3(0.1, 0.9, 0.5) : vec3(0.1), 0.62); }
+                add += fc * uFloodK * (0.06 + 0.94 * max(dot(nw, L), 0.0)) * 1.9 / (0.7 + d2 * 0.16) * (1.0 - d2 / 170.0); } } }
           } else {
             if (reflectedLight.directDiffuse.r + reflectedLight.directSpecular.r > 1e-4) { vec3 gt = mix(vec3(1.0), glassTint(vWp, 0.0), uSunOn); reflectedLight.directDiffuse *= gt; reflectedLight.directSpecular *= gt; }
             // the pools' bounce: the floor map under this point, blurrier and weaker with height, onto downward faces;
@@ -123,7 +132,7 @@ export function glassPatch(mat, U = lightUniforms(), extra = {}) {
           }
           reflectedLight.indirectDiffuse += add * BRDF_Lambert(diffuseColor.rgb); }`);
   };
-  mat.customProgramCacheKey = () => 'nasir-glass7-' + (extra.key || '') + '-' + out + sky;
+  mat.customProgramCacheKey = () => 'nasir-glass8-' + (extra.key || '') + '-' + out + sky;
   return mat;
 }
 

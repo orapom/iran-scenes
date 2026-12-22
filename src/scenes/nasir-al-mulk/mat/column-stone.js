@@ -9,4 +9,4 @@ export const meta = {
   made: 'code', size: null, sources: ['SOURCES.md r01 r03 r06 r08'], budget: { textures: '1 canvas 512' },
 };
 let one = null;
-export function build(ctx = {}) { return one ||= glassPatch(new MeshStandardMaterial({ map: stoneTexture(), vertexColors: true, roughness: 0.8, color: 0xf2f0ea }), ctx.U || lightUniforms(), { key: 'stone' }); }
+export function build(ctx = {}) { return one ||= glassPatch(new MeshStandardMaterial({ map: stoneTexture(), vertexColors: true, roughness: 0.62, color: 0xeceff0 }), ctx.U || lightUniforms(), { key: 'stone' }); }

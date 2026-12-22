@@ -1,4 +1,5 @@
-// The band along the top of the fronts (Nasir al-Mulk): white scrollwork on cobalt; no letters, as its text is not sourced (r14, r38)
+// The band along the top of the fronts (Nasir al-Mulk): small roses on cobalt between gold borders, without the
+// writing it has on the building: laid where the text has not been read (./../tex/facade.js; the read ones: ../panel.js inscription())
 import { triMat } from './tri.js';
 import { friezeTexture } from '../tex/facade.js';
 

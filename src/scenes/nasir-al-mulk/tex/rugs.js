@@ -5,32 +5,32 @@ const TAU = Math.PI * 2;
 
 // ---- the rugs: seven different ones (r08, r11). Each a quarter drawn and mirrored: a field dense with vines and small
 // flowers, lobed cream or navy corner pieces, a lobed medallion with pendants (or an all-over field, or a lozenge
-// medallion), a broad border of palmettes between narrow guards. 640 x 960 px for about 2.6 x 3.9 m.
+// medallion), a broad border of palmettes between narrow guards. 1088 x 1632 px for about 2.6 x 3.9 m.
 const NAVY = '#1b2140', CREAM = '#e2d3b0', RED = '#a3161f';
 const STYLES = [
-  { field: '#ad1720', corner: CREAM, med: CREAM, core: NAVY, border: '#7a1a20', guard: CREAM, kind: 'lobed', dens: 1 },      // the great red one of r08
-  { field: '#b41c22', corner: '#3a2a34', med: NAVY, core: CREAM, border: NAVY, guard: '#9c7f58', kind: 'lozenge', dens: 1.1 },   // r11's nearest
-  { field: '#9a1a24', corner: NAVY, med: '#b98f5a', core: RED, border: CREAM, guard: NAVY, kind: 'lobed', dens: 1.3 },
-  { field: '#b7a27a', corner: '#8e2027', med: '#8e2027', core: CREAM, border: '#6d1a22', guard: NAVY, kind: 'lobed', dens: 1.2 },  // a gold-ground one (r08, r11 behind)
-  { field: '#7f1520', corner: '#7f1520', med: null, core: CREAM, border: NAVY, guard: CREAM, kind: 'allover', dens: 1.9 },
-  { field: '#a92330', corner: '#c9a67a', med: '#33496e', core: CREAM, border: '#8f1c26', guard: '#c9a67a', kind: 'star', dens: 1.1 },
-  { field: '#262a48', corner: '#9c1c26', med: '#9c1c26', core: CREAM, border: '#8a1a22', guard: CREAM, kind: 'lozenge', dens: 1.2 },
+  { field: '#9c1626', corner: '#b08a78', med: NAVY, core: CREAM, border: '#1f1f3a', guard: '#a9826a', kind: 'lozenge', dens: 0.7 },   // r11's nearest: an open red field, a navy medallion with a cream heart
+  { field: '#8f1c2a', corner: '#33243a', med: '#33243a', core: '#c9a98c', border: '#5e1622', guard: '#9c7f58', kind: 'lobed', dens: 1.1 },
+  { field: '#8c1826', corner: NAVY, med: '#a27a5c', core: '#7f1520', border: '#23233f', guard: '#b3937a', kind: 'lobed', dens: 1.3 },
+  { field: '#8f7a55', corner: '#76202a', med: '#76202a', core: '#c9b48c', border: '#561722', guard: NAVY, kind: 'lobed', dens: 1.2 },  // a gold-ground one (r08, r11 behind)
+  { field: '#701622', corner: '#701622', med: null, core: CREAM, border: NAVY, guard: '#b3937a', kind: 'allover', dens: 1.5 },
+  { field: '#94202e', corner: '#a98468', med: '#2c3d5e', core: '#c9b48c', border: '#701a26', guard: '#a98468', kind: 'star', dens: 1.1 },
+  { field: '#23253f', corner: '#801c28', med: '#801c28', core: '#c9b48c', border: '#701a24', guard: '#b3937a', kind: 'lozenge', dens: 1.2 },
 ];
 export function rugTextures() {
   return STYLES.map((st, n) => {
-    const W = 640, H = 960, w = W / 2, h = H / 2, Z = 1.4, [c, g] = canvas(W * Z, H * Z), [qc, q] = canvas(w * Z, h * Z), R = rng(101 + n * 7); g.scale(Z, Z); q.scale(Z, Z);
-    const light = [CREAM, '#cf6f78', '#c79a4c', '#7f97a8', '#e9c7b8'], dark = ['#4a0a14', NAVY, '#3f5a44', '#6d1a22'];
+    const W = 640, H = 960, w = W / 2, h = H / 2, Z = 1.7, [c, g] = canvas(W * Z, H * Z), [qc, q] = canvas(w * Z, h * Z), R = rng(101 + n * 7); g.scale(Z, Z); q.scale(Z, Z);
+    const light = ['#cdb894', '#b8606c', '#a8824a', '#73879a', '#c9a698'], dark = ['#4a0a14', NAVY, '#3f5a44', '#6d1a22'];
     q.lineCap = 'round';
     const sprays = (N, x0, y0, x1, y1) => {   // short curling stems, each with leaves and a flower or two
-      for (let k = 0; k < N; k++) {
-        const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), a = R() * TAU, L = 9 + R() * 14, s = R() < 0.5 ? 1 : -1;
-        q.strokeStyle = dark[k % 4]; q.lineWidth = 1.1; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + Math.cos(a) * L * 0.6 + Math.cos(a + 1.57) * s * 9, y + Math.sin(a) * L * 0.6 + Math.sin(a + 1.57) * s * 9, x + Math.cos(a) * L, y + Math.sin(a) * L); q.stroke();
-        for (let i = 0; i < 3; i++) { q.fillStyle = [dark[2], '#7f97a8', '#c79a4c'][i]; q.beginPath(); q.ellipse(x + Math.cos(a) * L * (0.3 + i * 0.2) + 2.4 * s, y + Math.sin(a) * L * (0.3 + i * 0.2), 2.9, 1.2, a + s * 0.8, 0, TAU); q.fill(); }
-        flower(q, x + Math.cos(a) * L, y + Math.sin(a) * L, 2.2 + R() * 3, 5 + (k % 3), light[k % 5], k % 2 ? '#c79a4c' : dark[k % 4], R() * 6);
+      for (let k = 0; k < N * 2.2; k++) {
+        const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), a = R() * TAU, L = 6 + R() * 9, s = R() < 0.5 ? 1 : -1;
+        q.strokeStyle = dark[k % 4]; q.lineWidth = 0.8; q.beginPath(); q.moveTo(x, y); q.quadraticCurveTo(x + Math.cos(a) * L * 0.6 + Math.cos(a + 1.57) * s * 9, y + Math.sin(a) * L * 0.6 + Math.sin(a + 1.57) * s * 9, x + Math.cos(a) * L, y + Math.sin(a) * L); q.stroke();
+        for (let i = 0; i < 3; i++) { q.fillStyle = [dark[2], '#7f97a8', '#c79a4c'][i]; q.beginPath(); q.ellipse(x + Math.cos(a) * L * (0.3 + i * 0.2) + 2.4 * s, y + Math.sin(a) * L * (0.3 + i * 0.2), 2.1, 0.9, a + s * 0.8, 0, TAU); q.fill(); }
+        flower(q, x + Math.cos(a) * L, y + Math.sin(a) * L, 1.5 + R() * 2.1, 5 + (k % 3), light[k % 5], k % 2 ? '#c79a4c' : dark[k % 4], R() * 6);
       }
     };
     const B = 92;                                           // the border's width
-    q.fillStyle = st.field; q.fillRect(0, 0, w, h); sprays(820 * st.dens, B, B, w, h);
+    q.fillStyle = st.field; q.fillRect(0, 0, w, h); sprays(780 * st.dens, B, B, w, h);
     // a lobed edge between two points round a centre, in polar form about (cx, cy)
     const lobes = (cx, cy, rx, ry, k, amp, cl, line) => { q.beginPath(); for (let i = 0; i <= 200; i++) { const a = i / 200 * TAU, f = 1 - amp * Math.abs(Math.sin(k / 2 * a)) - amp * 0.4 * Math.abs(Math.sin(k * a)); q.lineTo(cx + Math.cos(a) * rx * f, cy + Math.sin(a) * ry * f); } q.closePath(); q.fillStyle = cl; q.fill(); q.strokeStyle = line; q.lineWidth = 3; q.stroke(); };
     if (st.kind !== 'allover') {
@@ -64,6 +64,9 @@ export function rugTextures() {
     // abrash (bands of a slightly different dye), wear, the knots' grain, fringes at the ends
     for (let k = 0; k < 9; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '255,220,190' : '30,0,10'},${0.03 + R() * 0.05})`; g.fillRect(0, R() * H, W, 20 + R() * 90); }
     for (let k = 0; k < 8000; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,235,220'},${R() * 0.1})`; g.fillRect(R() * W, R() * H, 2, 2); }
+    // the pile: worn paler along the middle where people walk, each row of knots catching the light a little differently
+    for (let y = 0; y < H; y += 1.5) { g.fillStyle = `rgba(${R() < 0.5 ? '20,4,8' : '235,205,190'},${R() * 0.09})`; g.fillRect(0, y, W, 0.8); }
+    for (let k = 0; k < 26; k++) { const x = R() * W, y = R() * H, r = 40 + R() * 110, gr = g.createRadialGradient(x, y, 0, x, y, r), t = k % 3 ? '205,170,155' : '30,6,12'; gr.addColorStop(0, `rgba(${t},0.10)`); gr.addColorStop(1, `rgba(${t},0)`); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
     g.fillStyle = '#d8cbb0'; g.fillRect(0, 0, W, 9); g.fillRect(0, H - 9, W, 9); g.fillStyle = 'rgba(90,70,50,0.5)'; for (let x = 0; x < W; x += 5) { g.fillRect(x + R() * 2, 0, 1.5, 9); g.fillRect(x + R() * 2, H - 9, 1.5, 9); }
     return tex(c, true, false);
   });
@@ -72,8 +75,8 @@ export function rugTextures() {
 // ---- the runners along the rows of columns (r01, r08): a bright red field with a small regular net of white-dotted
 // lozenges, a narrow dark border each side. 1.05 m wide; repeats every 1.05 m (u across, v along)
 export function runnerTexture() {
-  const S = 512, [c, g] = canvas(S, S), R = rng(77); g.fillStyle = '#b01a24'; g.fillRect(0, 0, S, S);
-  const n = 16, s = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (i + 0.5) * s, y = (j + 0.5) * s; if ((i + j) % 2) { g.fillStyle = '#7d1019'; g.beginPath(); g.moveTo(x, y - 13); g.lineTo(x + 10, y); g.lineTo(x, y + 13); g.lineTo(x - 10, y); g.fill(); g.fillStyle = '#e0b9a8'; g.fillRect(x - 2, y - 2, 4, 4); } else { g.fillStyle = '#d9707a'; g.fillRect(x - 1.5, y - 6, 3, 12); g.fillRect(x - 5, y - 1.5, 10, 3); } }
+  const S = 512, [c, g] = canvas(S, S), R = rng(77); g.fillStyle = '#971a28'; g.fillRect(0, 0, S, S);
+  const n = 24, s = S / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const x = (i + 0.5) * s, y = (j + 0.5) * s; if ((i + j) % 2) { g.fillStyle = '#7d1019'; g.beginPath(); g.moveTo(x, y - 9); g.lineTo(x + 7, y); g.lineTo(x, y + 9); g.lineTo(x - 7, y); g.fill(); g.fillStyle = '#c9a08e'; g.fillRect(x - 1.5, y - 1.5, 3, 3); } else { g.fillStyle = '#b85a66'; g.fillRect(x - 1, y - 4, 2, 8); g.fillRect(x - 4, y - 1, 8, 2); } }
   for (const m of [0, 1]) for (const [x, w, cl] of [[0, 9, '#3a1018'], [9, 26, '#6d1a22'], [35, 7, CREAM], [42, 14, NAVY], [56, 5, CREAM]]) { g.fillStyle = cl; g.fillRect(m ? S - x - w : x, 0, w, S); }
   for (const x of [22, S - 22]) for (let y = 16; y < S; y += 32) flower(g, x, y, 7, 6, '#c9a98a', '#a3303a', y);
   for (let k = 0; k < 5000; k++) { g.fillStyle = `rgba(0,0,0,${R() * 0.12})`; g.fillRect(R() * S, R() * S, 2, 2); }

@@ -8,5 +8,5 @@ export const meta = {
 };
 let one = null, floor = null;
 // the same stone underfoot (steps, floors): its own material, as the scene lets one walk on whatever wears it
-export function underfoot() { return floor ||= triMat(stoneTexture(), 1.5, { key: 'stone', roughness: 0.7, color: 0xe2ddd2, sky: 0.9 }); }
-export function build(ctx = {}) { return one ||= triMat(stoneTexture(), 1.5, { key: 'stone', roughness: 0.7, color: 0xe2ddd2, sky: ctx.sky ?? 1 }); }
+export function underfoot() { return floor ||= triMat(stoneTexture(), 1.5, { key: 'stone', roughness: 0.7, color: 0xf0e2cb, sky: 0.9 }); }
+export function build(ctx = {}) { return one ||= triMat(stoneTexture(), 1.5, { key: 'stone', roughness: 0.7, color: 0xf0e2cb, sky: ctx.sky ?? 1 }); }

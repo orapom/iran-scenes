@@ -13,7 +13,7 @@ import { K } from '../arch-profile.js';
 export const meta = {
   id: 'nasir-al-mulk/mat-vault', name: { fa: 'کاشی و معقلی طاق‌های شبستان', en: 'Prayer hall vault tiling' }, kind: 'material',
   place: 'nasir-al-mulk', made: 'code', size: null, sources: ['SOURCES.md r01 r04 r05 r08 r11 r13 r16 r25', 'NOTES.md#vaults'],
-  budget: { textures: '6 canvases, 512 to 1536 px' },
+  budget: { textures: '6 canvases, 512 to 2048 px' },
 };
 
 const F = (v) => v.toFixed(4);
@@ -25,9 +25,11 @@ export function build(ctx = {}) {
   const inner = HALL.ROWS - h, a = HALL.ROWS + h, sc = (a + HALL.WALL_Y) / 2, sw = HALL.WALL_Y - a;
   const rM = Math.hypot(2 * hw, 2 * inner) / 2 + 0.01, rS = Math.hypot(2 * hw, sw) / 2 + 0.01, z0 = HALL.SPR - 0.1;
   return glassPatch(new MeshStandardMaterial({ map: bandTexture(), vertexColors: true, roughness: 0.5 }), U, {
-    key: 'vault6', out: false,
+    key: 'vault8', out: false,
     uniforms: { tArch: { value: archFloralTexture() }, tDots: { value: dotsTexture() }, tDomeM: { value: domeFloralTexture() }, tDomeS: { value: domeBrickTexture() }, tNet: { value: netTexture() } },
-    decl: `uniform sampler2D tArch, tDots, tDomeM, tDomeS, tNet;
+    rough: 'if (gRough > 0.0) roughnessFactor = gRough;', normal: 'normal = normalize(normal + gTilt);',
+    decl: `float gRough = -1.0; vec3 gTilt = vec3(0.0); float h21(vec2 p) { p = fract(p * vec2(0.1031, 0.1137)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
+      uniform sampler2D tArch, tDots, tDomeM, tDomeS, tNet;
       float arcLen(float l, float y) {      // along the arch from its springing: l the distance from the arch's middle
         float t = atan(y, l - ${F(cx)});
         return t < ${F(tS)} && l > ${F(cx)} ? ${F(rs)} * max(t, 0.0) : ${F(s0)} + length(vec2(${F(tx)} - l, y - ${F(ty)})); }`,
@@ -50,14 +52,20 @@ export function build(ctx = {}) {
           float R0 = side ? ${F(rS)} : ${F(rM)}, k = ((side ? ${F(HALL.CROWN_S)} : ${F(HALL.CROWN_M)}) - ${F(z0)}) / R0;
           float ph = atan((vWp.y - ${F(z0)}) / k, length(q)), lon = atan(q.y, q.x);
           float merc = log(tan(clamp(ph, 0.0, 1.5) * 0.5 + 0.7853982));       // the ellipsoid's own latitude, evenly shaped
-          float n = 24.0 / 6.2831853, uu = lon * n, foot = 1.12, vv = (foot - merc) * n * 0.86;
+          float n = 32.0 / 6.2831853, uu = lon * n, foot = 1.12, vv = (foot - merc) * n * 0.86;
           float zig = side ? abs(fract(uu) - 0.5) : 0.0;                                    // the side domes' foot steps between the lozenges; the middle ones end in a clean circle (r13, r16)
           if (vv > zig) {
             vec2 cell = vec2(uu + vv, uu - vv), f = fract(cell); vec2 id = floor(cell);
-            float alt = mod(id.x + id.y, 2.0);
-            // (gradients of the continuous coordinates, so no seams at the cells' edges)
-            vec2 gx = dFdx(cell) * 0.5, gy = dFdy(cell) * 0.5;
-            c = textureGrad(tNet, vec2(f.x * 0.5 + alt * 0.5, side ? f.y * 0.5 : 0.5 + f.y * 0.5), gx, gy).rgb;
+                        // (gradients of the continuous coordinates, so no seams at the cells' edges)
+            vec2 sc4 = vec2(0.25, 0.5), gx = dFdx(cell) * sc4, gy = dFdy(cell) * sc4;
+            float kind = mod(id.x, 2.0) + 2.0 * mod(id.y, 2.0);                              // four panels in turn, no two alike side by side
+            c = textureGrad(tNet, vec2((f.x + kind) * 0.25, side ? f.y * 0.5 : 0.5 + f.y * 0.5), gx, gy).rgb;
+            // each panel its own firing: tone, warmth and the way it catches the light; the ribs stand proud of the panels and shade them
+            float hv = h21(id + bay * 17.0 + (side ? 91.0 : 0.0) * sign(vWp.z)), hw = h21(id.yx + 7.3 + bay * 5.0);
+            vec2 rb = min(f, 1.0 - f); float in_ = smoothstep(0.075, 0.095, min(rb.x, rb.y)), px = 1.0 - smoothstep(0.02, 0.2, max(fwidth(cell.x), fwidth(cell.y)));
+            c *= mix(vec3(1.06), mix(vec3(0.74, 0.78, 0.84), vec3(1.2, 1.12, 1.0), hv), in_);
+            c *= 1.0 - 0.5 * px * in_ * (1.0 - smoothstep(0.09, 0.17, min(f.x, 1.0 - f.y)));      // the shadow under the upper ribs
+            gTilt = (vec3(hv, hw, fract(hv * 7.0 + hw)) - 0.5) * 0.16 * in_; gRough = mix(0.85, 0.22 + 0.25 * hw, in_);
           } else {
             float pole = 1.5707963 - 2.0 * atan(tanh(foot * 0.5)), rr = (1.5707963 - ph) / pole * 0.5;
             vec2 uvd = vec2(cos(lon), sin(lon)) * min(rr, 0.72) * 0.94 + 0.5;

@@ -54,6 +54,8 @@ function build(ctx) {
   const hallG = hall.build(pctx), colG = columns.build(pctx), floorG = floor.build(pctx), rugG = rugs.build(pctx);
   const winG = windows.build(pctx), beamM = beams.build(pctx), lampG = lamps.build(pctx), furnG = furnishings.build(pctx);
   IN.add(furnG, hallG, colG, floorG, rugG, winG, beamM, lampG);
+  // drawn from the near to the costly: the columns hide much of the rest, the vaults' long shader runs last, only where it is seen
+  colG.traverse((m) => { m.renderOrder = -2; }); floorG.traverse((m) => { m.renderOrder = -1; }); hallG.getObjectByName('vault').renderOrder = 1;
   const { inMat, outMat, haloMat, halo } = winG.userData;
 
   // ---- the rest of the mosque and round it
@@ -99,7 +101,7 @@ function build(ctx) {
   // on the ground floor the shaft beyond the stair's foot is shut (unseen, not a part of `south`, so it does not stop the spiral's own floors)
   const shaft = new Mesh(new CylinderGeometry(1.2, 1.2, 1.2, 24, 1, false, -Math.PI / 2 + 0.55, Math.PI * 2 - 1.1).translate(lx, 0.4, lz), new MeshBasicMaterial({ visible: false })); shaft.name = 'lantern-shaft-keep-out'; OUT.add(shaft);
   const explore = {
-    bounds: [[-46, 16], [20, 16], [20, -50], [-46, -50]],
+    bounds: [[-46, 16], [22, 16], [22, -56], [-46, -56]],
     ground: floors.filter(Boolean),
     solids: () => [IN, OUT],
     levels: [{ id: 'u', ground: upperFloors, solids: () => [IN, OUT], bounds: [[-27, 7], [16, 7], [16, -16], [-27, -16]] },
@@ -133,7 +135,7 @@ function build(ctx) {
   };
   return {
     camera: CAM,
-    sky: { ndc: [0.9, 0.9] },
+    sky: { ndc: [0.9, 0.9], bortle: 4 },   // (over the lit courtyard the night sky reads deep blue-violet, r28, not the city's brown glow)
     flock: { yMin: -60, yMax: -50, zMin: -70, zMax: -20 },   // the shared flock is sent out of sight
     explore,
     update(t, dt, camera) {
@@ -155,8 +157,8 @@ function build(ctx) {
       haloMat.opacity = 0.14 * day; beamK = 0.0015 * day;
       // outside: the sun scaled to the same exposure, the sky by day; by night floodlights and a little moonlight,
       // the hall's glass glowing from the lamps behind it (r27, r28, r29), the turrets lit in colour (r28)
-      U.uOutSun.value = 0.1; U.uSkyK.value = MathUtils.lerp(1.6, 0.13, n); U.uSkyCol.value.set(n > 0.5 ? '#8090b8' : '#c8d4e4');
-      U.uFloodK.value = 0.95 * lamp;
+      U.uOutSun.value = 0.1; U.uSkyK.value = MathUtils.lerp(1.6, 0.1, n); U.uSkyCol.value.set(n > 0.5 ? '#7a86d0' : '#c8d4e4');
+      U.uFloodK.value = 1.0 * lamp;
       outMat.emissive.setRGB(1, 0.85, 0.7).multiplyScalar(0.9 * lamp); outMat.color.setScalar(1 - 0.75 * lamp);
       for (const l of turretLamps) l.visible = lamp > 0.3;
       poolG.userData.water.material.uniforms.uDeep.value.setRGB(0.16, 0.22, 0.17).multiplyScalar(1 - 0.85 * n);

@@ -4,6 +4,8 @@
 import { rng } from "../../../tex.js";
 import { canvas, tex, flower } from "./canvas.js";
 const TAU = Math.PI * 2;
+// (every glazed brick its own tone: the blacks run to brown and blue, the turquoises from green to near cobalt)
+const TON = (R, k) => { if (!k || k[0] !== '#') return k; const f = 0.78 + R() * 0.45, p = parseInt(k.slice(1), 16), h = (R() - 0.5) * 26, q = (v, d) => Math.max(0, Math.min(255, v * f + d)) | 0; return `rgb(${q(p >> 16, k === BLK ? h * 0.4 : 0)},${q(p >> 8 & 255, k === BLK ? 0 : h * 0.6)},${q(p & 255, h)})`; };
 const BLK = '#17171d', TUR = '#2b8ea6', COB = '#20357f', BUFF = (R, k = 1) => { const v = (0.92 + R() * 0.12) * k; return `rgb(${224 * v | 0},${204 * v | 0},${170 * v | 0})`; };
 
 // ---- the band along an arch, from the springing (v = 0) to the apex (v = 1, 2.4 m): bricks on edge, 15 across the
@@ -16,7 +18,7 @@ export function bandTexture() {
     const y = (j + (i % 2) * 0.5) * bh, a = Math.abs(i - 7), row = j + (i % 2) * 0.5, m = ((row % 24) + 24) % 24, b = Math.abs(m - 12), d = a + b;
     let k = null;
     if (d > 6.4 && d < 7.6) k = BLK; else if (d > 9.4 && d < 10.6) k = TUR; else if (d > 12.4 && d < 13.6) k = BLK; else if (d > 15.4 && d < 16.6) k = TUR; else if (d > 18 && d < 19) k = BLK;
-    g.fillStyle = k || BUFF(R); g.fillRect(i * bw + 1.5, H - y - bh + 1.5, bw - 3, bh - 3);
+    g.fillStyle = TON(R, k) || BUFF(R); g.fillRect(i * bw + 1.5, H - y - bh + 1.5, bw - 3, bh - 3);
     if (k) { g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(i * bw + 3, H - y - bh + 3, bw * 0.3, bh - 7); }
   }
   for (const yc of [H * 0.75, H * 0.25]) {
@@ -43,8 +45,8 @@ const arabesque = (g, R, x0, y0, w, h, n, stems, blooms, size = 1) => {
 // blue cartouches, a border of cobalt with a chain of small flowers and a turquoise line (r13, r16)
 export function archFloralTexture() {
   const W = 384, H = 1280, [c, g] = canvas(W, H), [hc, q] = canvas(W / 2, H), R = rng(19);
-  q.fillStyle = '#9c7c44'; q.fillRect(0, 0, W / 2, H);
-  arabesque(q, R, 30, 0, W / 2 - 30, H, 520, ['#2b5a6e', '#d9c79a', '#3f6a55', '#33507c'], ['#a84a68', '#d9c79a', '#c08a94', '#7a2f4c', '#cfae5c']);
+  q.fillStyle = '#b48c3c'; q.fillRect(0, 0, W / 2, H);
+  arabesque(q, R, 30, 0, W / 2 - 30, H, 1150, ['#2b5a6e', '#e2cd96', '#3f7a55', '#33508c'], ['#c0506e', '#efe0c0', '#d890a0', '#8f3052', '#2f4f8c'], 0.66);
   for (let p = 0; p < 4; p++) {   // the cartouches, half of each, on the band's middle line
     const y = H * (p + 0.5) / 4, X = W / 2;
     q.save(); q.beginPath(); q.moveTo(X, y - 112); q.bezierCurveTo(X - 24, y - 62, X - 92, y - 58, X - 82, y); q.bezierCurveTo(X - 92, y + 58, X - 24, y + 62, X, y + 112); q.closePath(); q.fillStyle = p % 2 ? '#8f3f5c' : '#2c4470'; q.fill(); q.strokeStyle = '#d9c79a'; q.lineWidth = 5; q.stroke(); q.clip();
@@ -60,7 +62,7 @@ const glaze = (g, W, H, R) => { for (let k = 0; k < W * H / 260; k++) { g.fillSt
 // 0.74 m across, repeats every 0.74 m along
 export function dotsTexture() {
   const S = 512, [c, g] = canvas(S, S), R = rng(5), n = 16, b = S / n; g.fillStyle = '#a8916c'; g.fillRect(0, 0, S, S);
-  for (let j = 0; j < n; j++) for (let i = -1; i < n; i++) { const o = j % 2 ? 0.5 : 0, d = ((i * 2 + j) % 8 + 8) % 8, e = ((i * 2 - j) % 8 + 8) % 8, k = d === 0 && e === 0 ? BLK : (d === 4 && e === 4) ? TUR : (d === 0 || e === 0) && (j % 4 === 2) ? BLK : null; g.fillStyle = k || BUFF(R); g.fillRect((i + o) * b + 1.5, j * b + 1.5, b - 3, b - 3); }
+  for (let j = 0; j < n; j++) for (let i = -1; i < n; i++) { const o = j % 2 ? 0.5 : 0, d = ((i * 2 + j) % 8 + 8) % 8, e = ((i * 2 - j) % 8 + 8) % 8, k = d === 0 && e === 0 ? BLK : (d === 4 && e === 4) ? TUR : (d === 0 || e === 0) && (j % 4 === 2) ? BLK : null; g.fillStyle = TON(R, k) || BUFF(R); g.fillRect((i + o) * b + 1.5, j * b + 1.5, b - 3, b - 3); }
   for (const x of [0, S - 14]) { g.fillStyle = BLK; g.fillRect(x, 0, 14, S); for (let y = 0; y < S; y += 16) { g.fillStyle = '#d9c48e'; g.fillRect(x + 3, y + 3, 8, 9); } }
   return tex(c);
 }
@@ -108,37 +110,46 @@ export function domeBrickTexture(S = 1024) {
     for (let k = 0; k < n; k++) {
       const a = (k + off) / n * TAU, q = (((k + off) / n * 16) % 1 + 1) % 1, u = Math.abs(q - 0.5) * 12, v = (j % 12) - 6, d = u + Math.abs(v);
       const K = j < 2 ? BLK : (d > 1.2 && d < 2.4) ? BLK : (d > 4 && d < 5.1) ? (j % 24 < 12 ? TUR : BLK) : (d > 7 && d < 8) ? BLK : (d < 0.8 || d > 10.2) ? TUR : null;
-      g.save(); g.translate(M + Math.cos(a) * r, M + Math.sin(a) * r); g.rotate(a); const w = TAU * r / n; g.fillStyle = K || BUFF(R); g.fillRect(-h / 2 + 1.3, -w / 2 + 1.3, h - 2.6, w - 2.6); g.restore();
+      g.save(); g.translate(M + Math.cos(a) * r, M + Math.sin(a) * r); g.rotate(a); const w = TAU * r / n; g.fillStyle = TON(R, K) || BUFF(R); g.fillRect(-h / 2 + 1.3, -w / 2 + 1.3, h - 2.6, w - 2.6); g.restore();
     }
   }
   return tex(c, true, false);
 }
 
-// ---- the net's panels, 2 x 2 in one picture, each a square that the vault material lays as a lozenge between buff
-// brick ribs (r01, r05, r11, r13): above, the middle aisle's two (rose arabesque on blue, blue on gold); below, the side
-// aisles' two (cut-tile stars, ten- and eight-pointed, turquoise, buff and white on black)
-export function netTexture(S = 1024) {
-  const [c, g] = canvas(S, S), R = rng(31), Q = S / 2, rib = Q * 0.085;
-  for (let v = 0; v < 4; v++) {
-    const x0 = (v % 2) * Q, y0 = v < 2 ? 0 : Q, m = Q / 2; g.save(); g.translate(x0, y0); g.beginPath(); g.rect(0, 0, Q, Q); g.clip();
-    g.fillStyle = '#d5bf94'; g.fillRect(0, 0, Q, Q); for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(120,96,62,0.35)'; g.fillRect(k * Q / 40, 0, 1.5, Q); g.fillRect(0, k * Q / 40, Q, 1.5); }
-    g.fillStyle = BLK; g.fillRect(rib, rib, Q - 2 * rib, Q - 2 * rib);
-    const i = rib + 7, w = Q - 2 * i;
-    if (v < 2) {
-      const [bg, a, b, l] = v ? ['#94773f', '#2f4a72', '#a2506a', '#d9c79a'] : ['#2b4068', '#a04862', '#c2a055', '#7fa6aa'];
-      g.fillStyle = bg; g.fillRect(i, i, w, w);
-      const [qc, q] = canvas(Q / 2, Q / 2); arabesque(q, R, i, i, m - i, m - i, 120, [l, '#3f6a55', a], [a, b, '#d9c79a', '#c08a94'], 0.95);   // a quarter, turned four ways
-      for (let k = 0; k < 4; k++) { g.save(); g.translate(m, m); g.rotate(k * Math.PI / 2); g.translate(-m, -m); g.drawImage(qc, 0, 0); g.restore(); }
-      g.strokeStyle = l; g.lineWidth = 6; g.strokeRect(i + 9, i + 9, w - 18, w - 18);
-      for (const [r, f] of [[122, a], [84, bg], [58, b]]) { g.beginPath(); for (let k = 0; k <= 96; k++) { const t = k / 96 * TAU, q2 = r * (1 - 0.2 * Math.abs(Math.sin(t * 4))); g.lineTo(m + Math.cos(t) * q2, m + Math.sin(t) * q2); } g.closePath(); g.fillStyle = f; g.fill(); g.lineWidth = 4; g.stroke(); }
-      flower(g, m, m, 34, 9, '#d9c79a', a);
+// ---- the net's panels, 4 x 2 in one picture, each a square that the vault material lays as a lozenge between ribs (r01, r05,
+// r10, r11, r13): above, the middle aisle's four (blue, gold, rose, night blue, each an eight-lobed medallion in a double border on
+// dense arabesque, the ribs black with a gold chain); below, the side aisles' four (cut-tile stars, ten- and eight-pointed, in
+// turquoise, buff, blue and white on black, the ribs buff brick)
+let net = null;   // (shared by the west hall's vaults and the side rooms')
+export const netTexture = () => (net ||= drawNet());
+function drawNet(Q = 512) {
+  const [c, g] = canvas(4 * Q, 2 * Q), R = rng(31), rib = Q * 0.085, m = Q / 2;
+  for (let v = 0; v < 8; v++) {
+    const mid = v < 4, i = rib + 6, w = Q - 2 * i; g.save(); g.translate((v % 4) * Q, mid ? 0 : Q); g.beginPath(); g.rect(0, 0, Q, Q); g.clip();
+    if (mid) {
+      const [bg, a, b, l, bd] = [['#29468a', '#b8506e', '#d0a548', '#8fc0c0', '#c59a3e'], ['#b98f36', '#2f4f8c', '#b34f6c', '#efe0b4', '#27407a'], ['#a34a66', '#2c4a84', '#dcb45a', '#f0dcc4', '#2b7f86'], ['#1f3468', '#c98a36', '#c76a82', '#d9c79a', '#8f3a56']][v];
+      g.fillStyle = '#191a22'; g.fillRect(0, 0, Q, Q);
+      for (let k = 0; k < 24; k++) for (const q of [rib * 0.42, Q - rib * 0.42]) for (const t of [0, 1]) { const p = (k + 0.5) / 24 * Q; g.fillStyle = k % 2 ? '#c9a24a' : '#e6d6ae'; g.beginPath(); g.ellipse(t ? q : p, t ? p : q, 6, 6, 0, 0, TAU); g.fill(); }
+      g.fillStyle = bd; g.fillRect(i, i, w, w); for (let k = 0; k < 22; k++) for (const q of [i + 14, Q - i - 14]) for (const t of [0, 1]) { const p = i + (k + 0.5) / 22 * w; flower(g, t ? q : p, t ? p : q, 7, 5, k % 2 ? '#efe2c2' : a, k % 2 ? a : '#efe2c2', k); }
+      const j = i + 29, u = Q - 2 * j; g.fillStyle = '#efe0ba'; g.fillRect(j - 4, j - 4, u + 8, u + 8); g.fillStyle = bg; g.fillRect(j, j, u, u);
+      const [qc, q] = canvas(m, m); arabesque(q, R, j, j, m - j, m - j, 260, [l, '#4f8a68', a, '#22305c'], [a, b, '#efe2c2', '#d58fa0', l], 0.62);   // a quarter, turned four ways
+      const turn = () => { for (let k = 0; k < 4; k++) { g.save(); g.translate(m, m); g.rotate(k * Math.PI / 2); g.translate(-m, -m); g.drawImage(qc, 0, 0); g.restore(); } };
+      turn();
+      const lobe = (r, f, st) => { g.beginPath(); for (let k = 0; k <= 96; k++) { const t = k / 96 * TAU, q2 = r * (1 - 0.2 * Math.abs(Math.sin(t * 4))); g.lineTo(m + Math.cos(t) * q2, m + Math.sin(t) * q2); } g.closePath(); g.fillStyle = f; g.fill(); g.strokeStyle = st; g.lineWidth = 4; g.stroke(); };
+      lobe(118, a, '#efe0ba'); g.save(); g.clip(); g.globalAlpha = 0.9; arabesque(g, R, m - 118, m - 118, 236, 236, 70, [l, b], ['#efe2c2', b, l], 0.6); g.restore(); lobe(62, bg, b); flower(g, m, m, 40, 9, '#efe2c2', a); flower(g, m, m, 19, 7, b, a, 0.3);
+      for (let k = 0; k < 4; k++) { const x = k & 1 ? Q - j - 34 : j + 34, y = k & 2 ? Q - j - 34 : j + 34; flower(g, x, y, 26, 8, b, a, k); flower(g, x, y, 14, 6, '#efe2c2', a, k); }
     } else {
-      const n = v === 2 ? 10 : 8, tile = (r, a, rr, cl) => { g.fillStyle = cl; g.beginPath(); for (let q = 0; q < 5; q++) g.lineTo(m + Math.cos(a) * r + Math.cos(a + q / 5 * TAU) * rr, m + Math.sin(a) * r + Math.sin(a + q / 5 * TAU) * rr); g.closePath(); g.fill(); };
-      const A = v === 2 ? TUR : '#d9c48e', B = v === 2 ? '#d9c48e' : TUR;
-      g.fillStyle = BLK; g.fillRect(i, i, w, w);
-      for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) for (let q = 0; q < 12; q++) { const a = q / 12 * TAU, X = i + cx * w, Y = i + cy * w; g.fillStyle = q % 2 ? B : '#ece4d0'; g.beginPath(); g.ellipse(X + Math.cos(a) * 62, Y + Math.sin(a) * 62, 24, 11, a, 0, TAU); g.fill(); }
-      for (let q = 0; q < n; q++) { const a = q / n * TAU; tile(150, a + Math.PI / n, 20, B); g.save(); g.translate(m, m); g.rotate(a); g.fillStyle = A; g.beginPath(); g.moveTo(60, 0); g.lineTo(95, -24); g.lineTo(140, 0); g.lineTo(95, 24); g.closePath(); g.fill(); g.restore(); tile(190, a, 15, '#ece4d0'); }
-      g.fillStyle = B; g.beginPath(); for (let q = 0; q < 2 * n; q++) { const a = q / (2 * n) * TAU, r = q % 2 ? 26 : 52; g.lineTo(m + Math.cos(a) * r, m + Math.sin(a) * r); } g.fill(); g.fillStyle = BLK; g.beginPath(); g.arc(m, m, 13, 0, TAU); g.fill();
+      g.fillStyle = '#cdb68c'; g.fillRect(0, 0, Q, Q); for (let k = 0; k < 20; k++) { const f = 0.9 + R() * 0.16; g.fillStyle = `rgb(${214 * f | 0},${192 * f | 0},${150 * f | 0})`; for (const q of [0, Q - rib]) { g.fillRect(q, k * Q / 20 + 1.5, rib, Q / 20 - 3); g.fillRect(k * Q / 20 + 1.5, q, Q / 20 - 3, rib); } }
+      g.fillStyle = BLK; g.fillRect(rib, rib, Q - 2 * rib, Q - 2 * rib);
+      const n = v % 2 ? 8 : 10, V = v - 4, A = [TUR, '#e2cd96', '#e2cd96', '#3a62a8'][V], B = ['#e2cd96', TUR, '#3a62a8', '#e8a93c'][V], D = ['#3a62a8', '#a8455c', TUR, '#2f8f8c'][V], IV = '#efe8d6';
+      const jit = (k) => { const f = 0.8 + R() * 0.34, p = parseInt(k.slice(1), 16); return `rgb(${Math.min(255, (p >> 16) * f) | 0},${Math.min(255, (p >> 8 & 255) * f) | 0},${Math.min(255, (p & 255) * f) | 0})`; };   // every cut piece its own tone
+      const po = (x, y, pts, k) => { g.fillStyle = jit(k); g.beginPath(); for (const [r, a] of pts) g.lineTo(x + Math.cos(a) * r + (R() - 0.5) * 2, y + Math.sin(a) * r + (R() - 0.5) * 2); g.closePath(); g.fill(); };
+      // a star of cut pieces: the pointed core, its kites, small pentagons, darts, an outer ring
+      const star = (x, y, r) => { const d = Math.PI / n; po(x, y, Array.from({ length: 2 * n }, (_, q) => [q % 2 ? r * 0.13 : r * 0.26, q * d]), D); for (let q = 0; q < n; q++) { const a = q / n * TAU;
+        po(x, y, [[r * 0.2, a + d], [r * 0.34, a + d * 0.45], [r * 0.52, a + d], [r * 0.34, a + d * 1.55]], A); po(x, y, [[r * 0.34, a], [r * 0.5, a - d * 0.5], [r * 0.66, a], [r * 0.5, a + d * 0.5]], IV);
+        po(x, y, [[r * 0.6, a + d * 0.62], [r * 0.6, a + d * 1.38], [r * 0.74, a + d * 1.5], [r * 0.84, a + d], [r * 0.74, a + d * 0.5]], B); po(x, y, [[r * 0.73, a], [r * 0.84, a - d * 0.42], [r * 1.0, a], [r * 0.84, a + d * 0.42]], D); po(x, y, [[r * 0.94, a + d * 0.55], [r * 1.06, a + d], [r * 0.94, a + d * 1.45]], IV); } };
+      g.beginPath(); g.rect(i, i, w, w); g.clip(); for (const [cx, cy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) star(i + cx * w, i + cy * w, 128); star(m, m, 176);
+      for (const [cx, cy] of [[0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]]) for (let q = 0; q < 8; q++) po(i + cx * w, i + cy * w, [[12, q / 8 * TAU], [30, q / 8 * TAU - 0.24], [44, q / 8 * TAU], [30, q / 8 * TAU + 0.24]], q % 2 ? A : IV);
     }
     glaze(g, Q, Q, R); g.restore();
   }

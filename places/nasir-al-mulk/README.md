@@ -4,7 +4,7 @@
 - **Province / country:** فارس / Fars, Iran; city of Shiraz (شیراز)
 - **Scene:** `src/scenes/nasir-al-mulk.js`, parts in `src/scenes/nasir-al-mulk/`
 - **Live:** https://orapom.github.io/iran-scenes/nasir-al-mulk/ 
-- **State:** in progress (run 0, passes 1–7; ground floor, upper floors, three stairs and the roofs walkable; the well chamber, the small north-east yard, sourced inscriptions and the quarter's houses missing)
+- **State:** in progress (run 0, passes 1–8; every room of the plan built and walkable, three inscriptions set from readable photos; the other inscriptions unread, several rooms assumed)
 
 ## What it is
 The Nasir al-Mulk Mosque is a Qajar mosque in the old Gowd-e Arabān quarter of Shiraz, built from 1876 to 1888. It is
@@ -37,75 +37,78 @@ them, sets the light and returns `explore`. The plan's numbers are in `layout.js
 | windows | `windows.js`, `tex/window.js` | the glass drawn pane by pane; four designs in one atlas, which also colours the sun |
 | light, beams | `light.js`, `beams.js` | sun through the glass, bounce map, lamps, outdoor light |
 | rugs, lamps, floor | `rugs.js` + `tex/rugs.js`, `lamps.js`, `floor.js` | seven rugs, a runner; copper dishes; blue tiles |
+| inscriptions | `tex/gen-script.py` → `tex/script-data.js`, drawn by `tex/facade.js`; placed by `panel.js`, `front.js` | the sourced texts set as outlines of an open font (Amiri Bold), two storeys, white on cobalt: the wording is the building's, the hand is not |
+| carved dado | `tex/dado.js` | the stone piers' niche and flower reliefs, as a bump drawing |
 | courtyard fronts | `front.js` (shared), `hall-facade.js`, `niche.js` | arches, pier strips, band, dado, coping |
 | tile panels | `panel.js`, `mat/panel.js`; drawings `tex/panels.js`, `tex/wall-panels.js` (six designs), `tex/facade.js`, `tex/qibla-wall.js` with the kit `tex/arabesque.js` | each spandrel, strip, niche wall and square drawn at its true size |
 | south iwan, lanterns | `south-iwan.js`, `turret.js` | pishtaq, five-sided recess, side niches |
 | north front and iwan | `north-iwan.js` | two storeys, the cross-shaped chamber |
 | star vault | `star-vault.js`, `facets.js`, `mat/facet-tile.js` | closed facets and five concave medallions |
-| muqarnas | `muqarnas-plan.js` → `muqarnas.js`, `facets.js`, `mat/facet-tile.js` | one star-and-kite plan for all hoods; every other tier slopes from a lifted valley to a hanging point, the tiers between carry cut-tile rosettes; every facet its own bordered tile |
+| muqarnas | `muqarnas-plan.js` → `muqarnas.js`, `facets.js`, `mat/facet-tile.js` | one plan for all hoods: tiers of small niches with hanging feet, rosettes between them, a half medallion at the crown; every facet its own bordered tile |
 | east wing, brick vaults | `east-wing.js`, `bay-vault.js` | portico, hall with 7 columns |
 | entrance | `entrance.js` | portal, vestibule, bay |
 | stairs, upper rooms | `stair.js`, `upper-rooms.js`, `upper-gallery.js`, `mat/lattice.js`, `mat/plaster.js` | both ends of the north side (explore levels `u` west, `e` east) |
 | north-east room, lobby, stair | `north-east.js` | walls from the plan, heights assumed |
 | stair to the lanterns | `lantern-stair.js` | a spiral of 45 steps, in runs of less than a turn (explore levels `s1`–`s6`) |
-| furnishings | `hall-furnishings.js`, `east-exhibits.js` | |
+| east hall's recesses, south door's porch | `east-recesses.js`, `south-porch.js` | plan sizes; heights assumed |
+| well chamber, small yard | `well-chamber.js`, `north-yard.js` | plan sizes; the rest assumed |
+| furnishings | `hall-furnishings.js`, `east-exhibits.js`, `room-things.js` | |
 | courtyard, pool, plants | `courtyard.js`, `pool.js`, `plants/*.js` | |
-| roofs, surroundings | `roof-cupolas.js`, `surroundings.js`, `quarter-data.js` | the quarter's true outlines (OpenStreetMap), heights assumed |
+| roofs, surroundings | `roof-cupolas.js`, `surroundings.js`, `houses.js`, `quarter-data.js`, `mat/alley.js` | the quarter's true outlines (OpenStreetMap); heights, doors and windows made up |
 | site map | `sitemap.js` | |
 
 ## Parts (REVIEW-3 part B checklist)
 | Part | File | Inside | Outside | Walkable | Status |
 |---|---|---|---|---|---|
-| Street front, entrance portal | `entrance.js`, `surroundings.js` | – | yes | yes, from the alley | built on the plan; no inscription; plain houses round it |
+| Street front, entrance portal | `entrance.js`, `surroundings.js` | – | yes | yes, from the alley | built on the plan; its inscription set but for the last words |
 | Vestibule (hashti), entrance bay | `entrance.js` | yes | roof | yes | built; plain brick detail, no furnishing |
 | Courtyard, pool, plants | `courtyard.js`, `pool.js`, `plants/` | – | yes | yes (not into the water) | built |
 | North iwan: arch, cross-shaped chamber, muqarnas, star vault, mihrab niche | `north-iwan.js`, `muqarnas.js`, `star-vault.js` | yes | yes | yes | built; the real cell counts are not measured |
 | North front, two open ground-floor rooms | `north-iwan.js` | yes (bare) | yes | yes | built |
 | North front, upper rooms and galleries at both ends | `upper-gallery.js` | yes (assumed) | yes | yes, by their stairs | built plainly |
-| Rooms on the roof: over the entrance, over the portico | `upper-rooms.js` | yes (assumed) | yes | yes | built plainly |
+| Rooms on the roof: over the entrance, over the portico | `upper-rooms.js`, `room-things.js` | yes (assumed) | yes | yes | built plainly, a few furnishings |
 | South iwan, its niches | `south-iwan.js`, `niche.js` | yes | yes | yes | built; three of its four small doors shut |
 | Lanterns (on the south iwan) | `turret.js` | open lantern | yes | the roof round them | built |
 | Stair to the lanterns, south iwan's roof | `lantern-stair.js`, `south-iwan.js` | yes | yes | yes, up and down | built (steps estimated) |
 | Winter (west) prayer hall | `hall.js` and its parts | yes | yes | yes (middle door) | built, with the mihrab's muqarnas, bookcases, chairs and book stands |
 | East portico | `east-wing.js` | yes | yes | yes | built |
-| East prayer hall | `east-wing.js` | yes | yes | yes (three doors) | built, with stands, plants, pendant lamps; side recesses missing |
-| South door and its vestibule | `east-wing.js` | yes | plain wall | yes, out to the lane | built; its porch on the lane missing |
-| North-east room and lobby | `north-east.js` | yes (assumed) | yes | yes | built plainly; the door to the yard shut |
+| East prayer hall | `east-wing.js` | yes | yes | yes (three doors) | built, with stands, plants, pendant lamps |
+| East hall's outer recesses and windows | `east-recesses.js` | yes | yes | yes | built on the plan; heights assumed |
+| South door, vestibule, porch | `east-wing.js`, `south-porch.js` | yes | yes | yes, out to the lane | built on the plan; the porch's look assumed |
+| North-east room and lobby | `north-east.js`, `room-things.js` | yes (assumed) | yes | yes, on to the yard | built plainly, a few furnishings |
 | Stair by the entrance | `stair.js` | yes | yes | yes, up and down | built (steps estimated) |
 | North-east stair | `north-east.js` | yes | yes | yes, up and down | built (steps estimated) |
-| Small north-east yard, well chamber | – | no | no | no | missing (on the site map) |
+| Small north-east yard, its two arcades | `north-yard.js` | yes | yes | yes, from the north-east room | built on the plan; heights and finish assumed |
+| Well chamber | `well-chamber.js` | yes | yes | yes, from the east hall | built on the plan; wheel, heights and finish assumed |
+| Houses of the quarter | `houses.js` | no (not the mosque) | yes | the alleys | true outlines, made-up fronts |
 | Roofs | `hall-facade.js`, `east-wing.js`, `south-iwan.js`, `roof-cupolas.js` | – | yes | west hall, east side, south iwan | the north front's and the entrance's roofs seen flying only |
 | Site map | `sitemap.js` | – | – | – | current |
 
 ## Day and night
 Day: a winter morning soon after sunrise (`?time=08:30`); the hall dim, the windows the brightest thing, the coloured
 sun the only strong light inside; outside, the courtyard in low sun, the pool mirroring the iwans. Night: inside the
-glass nearly black, the copper lamps lit, six small bulbs over each rim, brightest on the vaults over them, the columns and the middle aisle in a softer, nearly neutral light (no photo of the hall at night was found: the level is a judgement); outside the facades floodlit from below,
+glass nearly black, the copper lamps lit, six small bulbs over each rim, brightest on the vaults over them, the columns and the middle aisle in a softer, nearly neutral light (no photo of the hall at night was found: the level is a judgement); outside the facades floodlit from below in warm and coloured light, blue, green and yellow at the south iwan,
 the lanterns lit red below, green under the roof and warm between (r28), the water darker.
 
 ## Eras
 `today` only.
 
 ## Known gaps
-- Not built (greyed on the site map): the small yard and its arcade in the north-east, the well chamber; also the south door's porch on the
-  lane, and the shallow side recesses of the east hall.
-- Muqarnas: a true star-and-kite plan with sloping cells, but the counts of tiers and cells are estimates, and r34's five-pointed
-  stars round each rosette are simplified to one facet.
-- Tile panels: in the right places, layouts and colours, six designs in several grounds, but drawn anew, not copies of the real panels. The
-  lozenge nets and floral arches over the middle aisle are still generic. Only three colourings for the six side windows.
-- No inscriptions: the bands carry scrollwork, the banna'i lozenges are plain (NOTES.md#inscriptions). No people.
-- The three stairs' steps, the insides of the upper rooms and of the north-east room, the domes' crowns and the neighbours' heights are
-  estimates; these rooms are evenly lit and bare. The houses round the mosque are plain blocks. The plan was read from a small
-  published picture (±0.15 m).
-- In r11 coloured light reaches the arches; here it stops at the capitals, as the sun stands at 16°, and below ~15° the east range as
-  modelled shades the windows.
+- Inscriptions: only three are set (portal, south iwan, part of the west front; NOTES.md#inscriptions). The rest of the bands carry a
+  plain blossomed ground, the banna'i lozenges stay plain. The letters are a printed naskh, not the building's thuluth.
+- No photo was found of the well chamber, the small yard, the south porch, the east hall's recesses, the north-east room or the upper
+  rooms: only their plan is measured. Heights, finishes and furnishings are assumed.
+- Muqarnas: tiers and cells are estimated, not counted. Tile panels, vault nets and dado reliefs are drawn anew, not copies.
+- Only three colourings for the six side windows. No people. The upper rooms are dim and evenly lit.
+- The quarter's houses have true outlines but made-up heights and fronts. The plan was read from a small published picture (±0.15 m).
+- At night from the air the roofs are flat brown; the hall's domes hardly show.
+- The frame time is over budget (below).
 
 ## Frame time
-**Over the ~6 ms budget.** 22 Dec 2026, 2560x1600, a machine shared with other jobs (load 14–34), measured in turn with the pass-6 version: the best
-frame at the opening view 7.2–9.7 ms by day (pass 6: 6.8–9.1) and 7.8–9.4 ms at night (pass 6: 7.1–8.6) in the calmer runs, of which 2–3 ms is the empty
-frame; medians 11–14 ms. So no faster than before, perhaps a little slower, although the thinned far columns cut the triangles from 878 k to
-652 k (163 draw calls): the cost lies in the pixels (the coloured sunlight and the vault tiling), not the triangles. That is the next saving. Phone:
-not measured on a quiet machine in this pass.
+**Over the ~6 ms budget.** 22 Dec 2026, opening view, 2560x1600, headless, on a machine busy with other jobs. Best frame, in turn with the
+live pass-7 version: 7.0 ms by day and 7.3 ms at night (pass 7: 7.3 and 7.7), of which 2–3 ms is the empty frame. A second round, under
+heavier load, gave 9.3 and 10.3 (pass 7: 33 and 22), and medians ran from 10 to 29 ms, so the two versions cannot be told apart. 165 draw calls,
+674 k triangles. The cost lies in the pixels (coloured sunlight, vault tiling). Phone: not measured on a quiet machine.
 
 ## History of the place
 The mosque was built in Shiraz between 1876 and 1888, in the Qajar period, by order of a local notable of the city,

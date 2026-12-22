@@ -7,4 +7,4 @@ export const meta = {
   size: null, sources: ['SOURCES.md r14 r24 r25 r36'], budget: { textures: '1 canvas 1024' },
 };
 let one = null;
-export function build(ctx = {}) { return one ||= triMat(brickTexture(), 2.2, { key: 'brick', roughness: 0.9, sky: ctx.sky ?? 1 }); }
+export function build(ctx = {}) { return one ||= triMat(brickTexture(), 2.2, { key: 'brickw', wall: true, roughness: 0.9, sky: ctx.sky ?? 1 }); }

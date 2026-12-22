@@ -25,6 +25,13 @@ export function parapetGeos(u0, u1, v0, v1, y, h = 0.6, t = 0.3) {
   }
   return out;
 }
+// a low parapet with a coping along any outline [[u, v], ...] (closed unless open: true), inside its edge
+export function rimGeos(pts, y, { h = 0.35, t = 0.22, open = false } = {}) {
+  const out = [], n = pts.length; let area = 0; pts.forEach(([a, b], i) => { const [c, d] = pts[(i + 1) % n]; area += a * d - c * b; });
+  for (let i = 0; i < (open ? n - 1 : n); i++) { const p = pts[i], q = pts[(i + 1) % n], L = Math.hypot(q[0] - p[0], q[1] - p[1]), r = -Math.atan2(q[1] - p[1], q[0] - p[0]), s = area > 0 ? 1 : -1;
+    for (const [w, H, d, yy] of [[L, h, t, y], [L + 0.05, 0.07, t + 0.09, y + h]]) out.push(new BoxGeometry(w, H, d).translate(L / 2, yy + H / 2, s * t / 2).rotateY(r).translate(p[0], 0, p[1])); }
+  return out;
+}
 export function build() {
   const g = new Group(), m = new MeshStandardMaterial({ color: 0xb59a78, roughness: 1 });
   g.add(new Mesh(cupolaGeo(0, 0, 0, 1.3), m)); for (const p of parapetGeos(-1.8, 1.8, -1.8, 1.8, 0)) g.add(new Mesh(p, m));

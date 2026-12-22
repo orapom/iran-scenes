@@ -48,7 +48,7 @@ export function build(ctx = {}, palette = 'blue', sky = 1.0) {
         }
         if (kind == 4.0 || kind == 6.0) { vec2 d = q / max(R, 0.05) * 0.5 + 0.5; c = sqrt(texture2D(tDome, d).rgb) * 1.1; float rr = length(q) / max(R, 0.05), w = fwidth(rr); if (kind == 6.0) { c = mix(c, ${P.band}, smoothstep(0.945 - w, 0.945 + w, rr)); c = mix(c, vec3(0.08, 0.08, 0.13), smoothstep(0.985 - w, 0.985 + w, rr)); } }
         else if (star > 0.0) {   // the lines round the tile, thinner on small ones; far off they melt into the ground
-          float t = clamp(R / 0.11, 0.45, kind == 5.0 ? 2.2 : 1.0);
+          float t = clamp(R / 0.15, 0.3, kind == 5.0 ? 2.2 : 0.9);
           c = mix(vec3(0.94, 0.91, 0.82), c, smoothstep(0.030 * t - px, 0.030 * t + px, e)); c = mix(${P.band}, c, smoothstep(0.0245 * t - px, 0.0245 * t + px, e)); c = mix(vec3(0.07, 0.07, 0.13), c, smoothstep(0.0105 * t - px, 0.0105 * t + px, e));
         }
         diffuseColor.rgb = diffuse * c * c * 1.12; }`,

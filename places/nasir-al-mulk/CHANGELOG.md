@@ -2,6 +2,22 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 8 — readable inscriptions, new muqarnas, coloured night court; the last rooms of the plan (Codex: unavailable)
+- **Reviewed by:** a Claude review before the pass (`reviews/`, REVIEW-8: realism 6, accuracy 7, completeness 7). Codex: unavailable
+  (usage limit); still owed. Not reviewed since.
+- **Fixed (review 8):** 1 muqarnas as tiers of niches with hanging feet; 2 the invented scroll is gone: three real inscriptions, other
+  bands plain; 3 roofs and quarter: parapets, spouts, seams closed, brick courses at true size, houses with doors and windows, paved alleys;
+  4 night court: coloured floodlights, darker sky; 5 vault tiling with a tone, tilt and gloss of its own per brick; 6 window leaves with
+  ten-fold stars; 7 quieter, finer, worn rugs; 8 columns in veined cream-grey stone. Carved dado on the piers. KEEP list kept.
+- **Rejected:** nothing.
+- **Added:** the east hall's recesses and windows, the south door's porch, the well chamber and its passage, the small north-east yard with
+  two arcades, furnishings in the small rooms. Their plan is measured, the rest assumed (NOTES.md).
+- **Checked:** 25 routes walked with the real keys, none stopped; all built map areas reached; day and night, desktop and phone shots; no
+  console errors.
+- **Frame time:** still over budget, not measurably different from pass 7 (README).
+- **Left:** the unread inscriptions, evidence for the assumed rooms, muqarnas counts, people, more window colourings, light in the upper
+  rooms, frame time.
+
 ## 2026-12-22: pass 7 — deep muqarnas, six panel designs, new domes; the last stairs and upper rooms (Codex: unavailable)
 - **Reviewed by:** a Claude review before the pass (`reviews/`, REVIEW-7: realism 6, accuracy 6, completeness 6). Codex: unavailable
   (usage limit); still owed. Not reviewed since.

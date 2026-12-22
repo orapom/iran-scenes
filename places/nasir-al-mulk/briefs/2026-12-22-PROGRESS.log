@@ -146,3 +146,21 @@ LIB: src/explore.js readSolids(), as noted in pass 6, still wanted: judge each t
 2026-12-22 pass7 still weak: frame time; the new rooms are evenly lit, bare and assumed (no photo); stairs' steps estimated; r34's star points round the rosettes simplified; lozenge nets and floral arches of the middle aisle generic; portal's low niches too coarse; houses plain blocks. Not built: small north-east yard, well chamber, south door's porch, east hall's side recesses, sourced inscriptions, people
 2026-12-22 SUMMARY pass 7: deep sloping muqarnas with wide rosettes, six tile-panel designs, new middle domes, transoms, lapped rugs, neutral night; court paving, kerb and plants; the last two stairs, the north-east room, both upper galleries, the east upper room and the south iwan's roof built and walked. Codex: unavailable. Frame time still over budget. Not complete.
 2026-12-22 07:31:43 chain11: pass 7 finished
+2026-12-22 07:32:33 chain11: PUSHED at 07:32: fa57e8b Nasir al-Mulk Mosque (pass 7): deep sloping muqarnas with wide
+2026-12-22 07:32:33 chain11: published pass 7
+2026-12-22 07:33:23 chain11: Claude review before pass 8 (Codex unavailable, owed) on main
+2026-12-22 07:34:27 chain11: Claude review before pass 8 done (**SCORE:** realism 6/10, accuracy 7/10)
+2026-12-22 07:34:30 chain11: pass 8 on main
+2026-12-22 pass8 start: test tree = origin/main (fa57e8b) + this scene in the session's scratchpad
+2026-12-22 pass8 check: REVIEW-8's 8 findings checked against the photos: all hold, none rejected
+2026-12-22 pass8 fix 1: muqarnas as tiers of niches with hanging feet, rosettes, half-medallion crown. Laid in code: sculta's booleans refuse the sloping cells (as logged in pass 7); no new sculta relief this pass
+2026-12-22 pass8 fix 2: invented scroll gone; three texts read from photos and set: portal (Quran 1:1-7 + the closing formula, r30; last words unread, plain), south iwan (9:18-20, r38), part of the west band (63:7-11, basmala, 87:1, r14). Letters are an open naskh font, not the building's hand. All other bands plain
+2026-12-22 pass8 fix 3: parapets, spouts, seams, brick courses at true size, houses.js (doors, windows, stair heads), alley paving
+2026-12-22 pass8 fix 4: twelve floodlights, coloured patches at the south iwan (r28), darker sky (bortle 4)
+2026-12-22 pass8 fix 5 6 7 8: vault bricks with own tone/tilt/gloss; ten-fold star leaves (r10); quieter worn rugs; veined cream-grey columns. Carved dado (r14, r38)
+2026-12-22 pass8 added: east-recesses.js, south-porch.js, well-chamber.js, north-yard.js, room-things.js; site map flags, explore bounds to z -56
+2026-12-22 pass8 checks: scene on origin/main fa57e8b: walktest 25 routes, 0 stopped (repeated on the final build); maptest 28/28; shots/p8-final-{day,night}{,-phone}.jpg, 30 shots/p8-explore-*.jpg; no console errors; check-places 0 failures
+2026-12-22 pass8 frame time: OVER BUDGET: best 7.0 ms day / 7.3 night against 7.3 / 7.7 for pass 7 in turn; a second round under load 9.3 / 10.3. Not a measurable gain (busy machine)
+2026-12-22 pass8 still weak: most inscriptions unread; well chamber, yard, porch, recesses, north-east and upper rooms have only their plan measured, everything else assumed (no photo); muqarnas counts estimated; upper rooms dim; from the air at night roofs flat brown; houses' fronts made up; three window colourings; no people; frame time. Not COMPLETE
+2026-12-22 SUMMARY pass 8: niche-tier muqarnas, three real inscriptions instead of invented scroll, coloured night court, new vault tiles, windows, rugs and column stone, carved dado, houses round the mosque; the east hall's recesses, south porch, well chamber and small north-east yard built and walkable, so every room on the plan is built. Codex: unavailable. Frame time still over budget. Not complete: unread inscriptions, assumed rooms
+2026-12-22 08:37:33 chain11: pass 8 finished

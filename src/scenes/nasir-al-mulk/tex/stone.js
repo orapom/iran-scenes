@@ -7,7 +7,7 @@ export function brickTexture(S = 1024) {
   const [c, g] = canvas(S, S), R = rng(3), bw = S / 10, bh = S / 40;
   g.fillStyle = '#d5c6aa'; g.fillRect(0, 0, S, S);
   for (let j = 0; j < 40; j++) for (let i = -1; i < 10; i++) {
-    const x = i * bw + (j % 2) * bw / 2, y = j * bh, v = 0.92 + R() * 0.12, p = R() * 10;
+    const x = i * bw + (j % 2) * bw / 2, y = j * bh, v = 0.89 + R() * 0.14, p = R() * 13;
     g.fillStyle = `rgb(${Math.round(232 * v)},${Math.round((206 - p) * v)},${Math.round((168 - p) * v)})`;
     g.fillRect(x + 2, y + 2, bw - 4, bh - 3);
   }
@@ -17,12 +17,14 @@ export function brickTexture(S = 1024) {
 // ---- the columns' stone (refs r01, r03, r06, r08): a pale, fine-grained cream-grey limestone, speckled
 export function stoneTexture(S = 512) {
   const [c, g] = canvas(S, S), R = rng(5);
-  g.fillStyle = '#dedad1'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#d9d8d3'; g.fillRect(0, 0, S, S);
   for (let k = 0; k < 14000; k++) { const v = 200 + R() * 45; g.fillStyle = `rgba(${v},${v - 3 - R() * 5},${v - 10},0.35)`; g.fillRect(R() * S, R() * S, 1 + R() * 2.5, 1 + R() * 2.5); }
   for (let k = 0; k < 2500; k++) { g.fillStyle = `rgba(120,105,95,${0.08 + R() * 0.12})`; g.fillRect(R() * S, R() * S, 1, 1); }
-  for (let k = 0; k < 6; k++) {
-    g.strokeStyle = `rgba(185,165,155,${0.08 + R() * 0.1})`; g.lineWidth = 1 + R() * 1.5; g.beginPath();
-    let x = R() * S, y = 0; g.moveTo(x, y); while (y < S) { x += (R() - 0.5) * 30; y += 20; g.lineTo(x, y); } g.stroke();
+  // cloudy patches, cool grey and cream, and the thin wandering veins, rust and grey, each with finer ones off it
+  for (let k = 0; k < 70; k++) { const x = R() * S, y = R() * S, r = 20 + R() * 70, t = k % 2 ? '172,166,156' : '238,230,212'; wrap(S, x, y, (X, Y) => { const q = g.createRadialGradient(X, Y, 0, X, Y, r); q.addColorStop(0, `rgba(${t},0.16)`); q.addColorStop(1, `rgba(${t},0)`); g.fillStyle = q; g.fillRect(X - r, Y - r, 2 * r, 2 * r); }); }
+  for (let k = 0; k < 14; k++) {
+    g.strokeStyle = `rgba(${k % 3 ? '128,122,120' : '164,128,100'},${0.07 + R() * 0.12})`; g.lineWidth = 0.8 + R() * 1.6; g.beginPath();
+    let x = R() * S, y = R() * S, a = 0.7 + R() * 0.8; g.moveTo(x, y); for (let i = 0; i < 24; i++) { a += (R() - 0.5) * 0.45; x += Math.cos(a) * 11; y += Math.sin(a) * 11; g.lineTo(x, y); } g.stroke();
   }
   return tex(c);
 }
@@ -79,5 +81,15 @@ export function woodTexture(S = 512) {
   g.strokeStyle = 'rgba(25,14,8,0.8)'; g.lineWidth = 6;
   for (const [x, y, w, h] of [[40, 40, 432, 120], [40, 200, 200, 260], [272, 200, 200, 260]]) { g.strokeRect(x, y, w, h); g.strokeStyle = 'rgba(160,110,70,0.35)'; g.lineWidth = 3; g.strokeRect(x + 8, y + 8, w - 16, h - 16); g.strokeStyle = 'rgba(25,14,8,0.8)'; g.lineWidth = 6; }
   g.fillStyle = '#2a2420'; for (let k = 0; k < 40; k++) { g.beginPath(); g.arc(30 + (k % 8) * 64, 25 + Math.floor(k / 8) * 120, 5, 0, 6.3); g.fill(); }
+  return tex(c);
+}
+
+// ---- the alleys round the mosque: small grey-buff concrete blocks laid in courses, a darker one here and there, dust in the
+// joints (no close photo of the ground was found: a plain, usual surface of the old quarter, assumed). 2.4 m per repeat.
+export function alleyTexture(S = 1024) {
+  const [c, g] = canvas(S, S), R = rng(71), n = 24, h = S / n, w = h * 2; g.fillStyle = '#8f8674'; g.fillRect(0, 0, S, S);
+  for (let j = 0; j < n; j++) for (let i = -1; i < n / 2; i++) { const v = (0.86 + R() * 0.2) * (R() < 0.06 ? 0.82 : 1), t = R() * 10; g.fillStyle = `rgb(${176 * v | 0},${(168 - t * 0.4) * v | 0},${(152 - t) * v | 0})`; g.fillRect(i * w + (j % 2) * h + 1.6, j * h + 1.6, w - 3.2, h - 3.2); }
+  for (let k = 0; k < 40; k++) wrap(S, R() * S, R() * S, (x, y) => { g.fillStyle = `rgba(${R() < 0.6 ? '70,62,52' : '214,202,178'},0.05)`; g.beginPath(); g.ellipse(x, y, 20 + R() * 90, 20 + R() * 60, R() * 3, 0, 6.3); g.fill(); });
+  for (let k = 0; k < 9000; k++) { g.fillStyle = `rgba(${R() < 0.5 ? '60,54,46' : '230,220,200'},${R() * 0.12})`; g.fillRect(R() * S, R() * S, 1 + R() * 2, 1 + R() * 2); }
   return tex(c);
 }

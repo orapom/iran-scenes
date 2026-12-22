@@ -18,6 +18,7 @@ import * as spandrel from './mat/spandrel.js';
 import * as stone from './mat/stone.js';
 import * as paving from './mat/paving.js';
 import * as roof from './mat/roof.js';
+import { rimGeos } from './roof-cupolas.js';
 import * as lattice from './mat/lattice.js';
 import { woodDoorMat } from './door.js';
 import { HOODS, SITE } from './layout.js';
@@ -58,7 +59,7 @@ export function build(ctx = {}) {
   crownBand(P, 0, L, 9.9, N.h, 0.6);
   // ---- the chamber. Its square stands behind the screen, v from T to T + sq
   const v1 = T + N.sq, vm = T + N.sq / 2, A = HOODS.arm, bw = N.backW / 2, top = 9.75;
-  P.add(mH, vaultGeo(N.ow, N.spring, N.crown, T - 0.02, 0.06).translate(m, 0, 0.01));                                                       // the great arch's soffit
+  P.add(mH, vaultGeo(N.ow - 0.05, N.spring, N.crown - 0.04, T - 0.06, 0.12).translate(m, 0, 0.04));                                                       // the great arch's soffit
   for (const s of [-1, 1]) {   // the side arms: the arch into each, its tiled walls and hood
     const X = m + s * o2, arch = bayGeo(T, v1, 0, top, 0.35, { u: vm, w: A.w - 0.5, spring: A.spring, crown: A.crown - 0.05 }).rotateY(-Math.PI / 2).translate(X + (s > 0 ? 0.35 : 0), 0, 0);
     P.add(mP, arch); P.add(mB, archBandGeo({ u: vm, w: A.w - 0.5, spring: A.spring, crown: A.crown - 0.05 }, 0.12, 0.05, 0).rotateY(-Math.PI / 2).translate(X - s * 0.0 + (s > 0 ? 0 : 0.05), 0, 0));
@@ -81,6 +82,8 @@ export function build(ctx = {}) {
   P.add(mB, massGeo([[L, T], [L - 0.07, T], [L - 0.07, T + D], [L - 3.73, T + D], [L - 3.73, T], [m + o2 + N.arm + 0.1, T], [m + o2 + N.arm + 0.1, q], [m + bw + 0.05, q], [m + bw + 0.05, V], [L - 2.6, V], [L, 7.6]], Y0, N.up - 0.15));
   P.add(mB, massGeo([[L - 3.73, T], [m + o2 + N.arm + 0.1, T], [m + o2 + N.arm + 0.1, q], [m + bw + 0.05, q], [m + bw + 0.05, V], [L - 2.6, V], [L, 7.6], [L, T + D], [L - 3.73, T + D]], N.up - 0.15, N.h - 0.35));   // over the upper floor: open to the passage
   P.add(mB, box(0.5, 8.3, N.back + 1.0, m - bw - 0.3, Y0, v1 + 0.7 + N.back / 2), box(0.5, 8.3, N.back + 1.0, m + bw + 0.3, Y0, v1 + 0.7 + N.back / 2), box(N.backW + 1.1, 8.3, 0.4, m, Y0, v1 + N.back + 1.2));
+  P.add(mB, box(N.backW + 0.3, N.h - 0.35 - 7.6, 0.3, m, 7.6, V - 0.16), box(0.1, N.h - 0.35 - Y0, V - T - D + 0.05, -0.05, Y0, (V + T + D) / 2));   // the back closed over the back arm's roof; the east side's skin out to the corner
+  P.add(mB, ...rimGeos([[0, 0.5], [0, V], [L - 2.6, V], [L, 7.6], [L, 0.5]], N.h - 0.27, { open: true, h: 0.3 }), ...rimGeos([[m - bw - 0.55, v1 + 0.4], [m - bw - 0.55, v1 + N.back + 1.4], [m + bw + 0.55, v1 + N.back + 1.4], [m + bw + 0.55, v1 + 0.4]], 8.04, { open: true, h: 0.25 })); for (const u of [3, 9, 15, 20]) P.add(mD, box(0.13, 0.1, 0.8, u, N.h - 0.3, V + 0.25));
   P.add(mR, massGeo([[0, 0.4], [L, 0.4], [L, 7.6], [L - 2.6, V], [0, V]], N.h - 0.36, N.h - 0.26), box(N.backW + 1.1, 0.1, N.back + 1.4, m, 7.95, v1 + 0.7 + N.back / 2));
   g.add(place(P, 'north-body', M)); g.name = 'north-iwan'; return g;
 }

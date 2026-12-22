@@ -35,7 +35,7 @@ export function geo(facets, toward = [0, 0, 0], apex = null) {
   const A = { e: [], t: [], r: [] }, P = [], C = [];
   for (const f of facets) {
     const F = prepare(f, apex), eye = typeof toward === 'function' ? toward(f) : toward, sh = f.ao && new Map(f.p.map((q, i) => [q, f.ao[i]])), T = f.tris || Array.from({ length: f.p.length - 2 }, (_, i) => [f.p[0], f.p[i + 1], f.p[i + 2]]);
-    for (const t of T) { const flip = dot(cross(sub(t[1], t[0]), sub(t[2], t[0])), sub(eye, t[0])) < 0; for (const x of flip ? [t[0], t[2], t[1]] : t) { const v = sh?.get(x) ?? 1; P.push(...x); C.push(v, v, v); put(A, F, x); } }
+    for (const t of T) { const flip = dot(cross(sub(t[1], t[0]), sub(t[2], t[0])), sub(eye, t[0])) < 0; for (const x of flip ? [t[0], t[2], t[1]] : t) { const v = x.ao ?? sh?.get(x) ?? 1; P.push(...x); C.push(v, v, v); put(A, F, x); } }
   }
   const o = new BufferGeometry(); o.setAttribute('position', new Float32BufferAttribute(P, 3)); o.setAttribute('color', new Float32BufferAttribute(C, 3)); o.computeVertexNormals(); return finish(o, A);
 }

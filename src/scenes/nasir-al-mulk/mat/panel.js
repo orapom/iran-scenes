@@ -9,9 +9,9 @@ export const meta = {
   size: null, sources: ['SOURCES.md r14 r19 r23 r30 r35 r37 r38', 'NOTES.md#tiles'], budget: { textures: '1 canvas a panel, 0.05 to 0.6 Mpx' },
 };
 const cache = new Map();
-export function build(ctx = {}, key = 'sample', draw = () => squarePanel(1.2, 1.2), { mirror = false, sky = 0.95 } = {}) {
+export function build(ctx = {}, key = 'sample', draw = () => squarePanel(1.2, 1.2), { mirror = false, sky = 0.95, bump = false } = {}) {
   const k = key + '|' + sky; if (cache.has(k)) return cache.get(k);
-  const m = glassPatch(new MeshStandardMaterial({ map: draw(), roughness: 0.52 }), lightUniforms(), { key: 'panel' + (mirror ? 'M' : ''), sky, out: 'auto',
+  const d = draw(), m = glassPatch(new MeshStandardMaterial(bump ? { map: d.map, bumpMap: d.bump, bumpScale: 6, roughness: 0.8 } : { map: d, roughness: 0.52 }), lightUniforms(), { key: 'panel' + (mirror ? 'M' : '') + (bump ? 'B' : ''), sky, out: 'auto',
     map: mirror ? '{ vec2 q = vec2(abs(vMapUv.x), vMapUv.y); diffuseColor.rgb *= textureGrad(map, q, dFdx(vMapUv), dFdy(vMapUv)).rgb; }' : '#include <map_fragment>' });
   m.userData.panel = true; cache.set(k, m); return m;
 }

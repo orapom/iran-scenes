@@ -12,6 +12,8 @@ import * as stone from './mat/stone.js';
 import * as paving from './mat/paving.js';
 import * as roof from './mat/roof.js';
 import { woodDoorMat } from './door.js';
+import * as things from './room-things.js';
+import * as yard from './north-yard.js';
 import { SITE } from './layout.js';
 
 export const meta = {
@@ -34,12 +36,14 @@ export function build() {
     const side = (-(q[1] - p[1]) / L) * nx + ((q[0] - p[0]) / L) * nz > 0 ? 1 : -1, at = (x) => x.rotateY(r).translate(p[0], 0, p[1]);
     if (o.door) { const a = { u: o.door.s, w: o.door.w, spring: F + 2.0, crown: F + 2.4 }; P.add(mG, ...doorWall(-0.02, L + 0.02, F, H, t, a).map((x) => at(x.translate(0, 0, side > 0 ? 0 : -t)))); }
     else { P.add(mG, at(box(L + 0.04, H - F - 0.9, t, L / 2, F + 0.9, side * t / 2))); P.add(mI, at(box(L + 0.04, 0.9, t, L / 2, F, side * (t / 2 - 0.03)))); }
-    if (o.outer !== false) P.add(mB, at(box(L + 0.3, top + 0.25 - F, 0.1, L / 2, F, side * (t + 0.05)))); };
+    if (o.outer !== false && o.door) P.add(mB, ...doorWall(-0.15, L + 0.15, F, top + 0.25, 0.1, { u: o.door.s, w: o.door.w, spring: F + 2.0, crown: F + 2.4 }).map((x) => at(x.translate(0, 0, side * (t + 0.05) - 0.05))));
+    else if (o.outer !== false) P.add(mB, at(box(L + 0.3, top + 0.25 - F, 0.1, L / 2, F, side * (t + 0.05)))); };
   line(ROOM[0], ROOM[1], { door: { s: 0.6, w: 0.96 }, t: 0.12, outer: false }); line(ROOM[1], ROOM[2], { outer: false }); line(ROOM[2], ROOM[3], { outer: false });
-  line(ROOM[3], ROOM[4], { door: { s: 1.05, w: 1.1 }, outer: false }); line(ROOM[4], ROOM[5], { outer: false }); line(ROOM[5], ROOM[6]); line(ROOM[6], ROOM[7]); line(ROOM[7], ROOM[8]); line(ROOM[8], ROOM[0]);
-  { const [a, b] = [ROOM[7], ROOM[8]]; P.add(mD, box(0.72, 2.1, 0.08, 0, F, 0).rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0])).translate((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2 - 0.05)); }   // to the yard beyond, shut
+  line(ROOM[3], ROOM[4], { door: { s: 1.05, w: 1.1 }, outer: false }); line(ROOM[4], ROOM[5], { outer: false }); line(ROOM[5], ROOM[6]); line(ROOM[6], ROOM[7]); line(ROOM[7], ROOM[8]); line(ROOM[8], ROOM[0], { door: { s: 0.95, w: 0.9 } });   // (the last: to the yard, ./north-yard.js)
+  { const [a, b] = [ROOM[7], ROOM[8]]; P.add(mD, box(0.72, 2.1, 0.08, 0, F, 0).rotateY(-Math.atan2(b[1] - a[1], b[0] - a[0])).translate((a[0] + b[0]) / 2, 0, (a[1] + b[1]) / 2 - 0.05)); }   // to the shrine's court, shut
+  { const yd = yard.build(); g.add(yd); const th = things.build({}, { at: [['chest', C.x0 - 4.1, F, C.z0 - 2.72, Math.PI - 0.3], ['rugs', C.x0 - 6.0, F, C.z0 - 3.9, 2.0], ['lamp', C.x0 - 3.6, H, C.z0 - 5.0]] }); th.name = 'north-east-things'; g.add(th); }
   // floor, ceiling on round poplar beams, two shelf niches' worth of plain brick bench along the long wall
-  const fl = new Parts(); fl.add(paving.build(), slab(ROOM, F - 0.12, F), box(3.2, 0.12, 1.45, -1.55, F - 0.12, 2.03));
+  const fl = new Parts(); fl.add(paving.build(), slab(ROOM, F - 0.12, F), box(3.2, 0.12, 1.45, -1.55, F - 0.12, 2.03), box(1.3, 0.12, 1.4, -7.1, F - 0.125, 7.2));
   P.add(mG, slab(ROOM, H, H + 0.1), box(3.3, 0.1, 1.6, -1.6, H, 2.03)); for (let v = 1.4; v < 6.6; v += 0.55) { const a = -8.3 + v * 0.29 + 0.3, b = v < 2.75 ? -3.35 : v < 5.5 ? -3.1 + (v - 2.75) * 0.34 : -2.3 - (v - 5.55) * 2.7; if (b - a > 0.5) P.add(mD, new CylinderGeometry(0.07, 0.075, b - a, 8).rotateZ(Math.PI / 2).translate((a + b) / 2, H - 0.05, v)); }
   // ---- the lobby: u from -3.1 to 0, v from 1.35 to 2.75, a door to the courtyard's room at u = 0
   P.add(mG, box(3.0, H - F, 0.2, -1.55, F, 1.25), box(-3.1 + 3.35, H - F, 0.15, -3.0, F, 2.82), box(-S.u1 + 0.02, H - F, 0.15, S.u1 / 2, F, S.va + 0.075), box(S.u0 + 3.0, H - F, 0.15, (S.u0 - 3.0) / 2, F, S.va + 0.075));
@@ -56,6 +60,6 @@ export function build() {
   // ---- the flat roof over it all
   const grown = ROOM.map((p, i) => { const q = ROOM[(i + ROOM.length - 1) % ROOM.length], r = ROOM[(i + 1) % ROOM.length], e = 0.34, s = area > 0 ? 1 : -1, u = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [s * (b[1] - a[1]) / l, -s * (b[0] - a[0]) / l]; }, [m, n] = [u(q, p), u(p, r)], k = e / Math.max(0.35, 1 + m[0] * n[0] + m[1] * n[1]); return [p[0] + (m[0] + n[0]) * k, Math.max(0.05, p[1] + (m[1] + n[1]) * k)]; });
   P.add(roof.build(), slab(grown, top, top + 0.12), box(7.0, 0.12, 2.7, -3.5, top, 1.4), box(2.9, 0.12, 2.95, -1.45, top, 4.2));
-  const t = T.build('north-east-steps'), f = fl.build('north-east-floor'); g.add(P.build('north-east-walls'), t, f); g.children.forEach((q) => q.children.forEach((m) => m.geometry.applyMatrix4(M)));
+  const t = T.build('north-east-steps'), f = fl.build('north-east-floor'); g.add(P.build('north-east-walls'), t, f); g.children.filter((q) => !['north-yard', 'north-east-things'].includes(q.name)).forEach((q) => q.children.forEach((m) => m.geometry.applyMatrix4(M)));
   g.userData = { ground: [f, t], steps: t }; g.name = 'north-east'; return g;
 }

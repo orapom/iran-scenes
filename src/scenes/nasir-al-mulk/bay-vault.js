@@ -13,12 +13,12 @@ export const meta = {
 let mat = null;
 function material() {
   return mat ||= glassPatch(new MeshStandardMaterial({ map: domeBrickTexture(), roughness: 0.7 }), lightUniforms(), {
-    key: 'bayvault', out: true, sky: 0.5, uniforms: { tNet: { value: netTexture() } }, decl: 'uniform sampler2D tNet;',
+    key: 'bayvault2', out: true, sky: 0.5, uniforms: { tNet: { value: netTexture() } }, decl: 'uniform sampler2D tNet;',
     // the uv carries the place on the dome: its horizontal direction, as long as the angle down from the crown
     map: `vec2 dq = vMapUv; float lon = atan(dq.y, dq.x), ph = 1.5707963 - length(dq);
-      float merc = log(tan(clamp(ph, 0.0, 1.5) * 0.5 + 0.7853982)), n = 24.0 / 6.2831853, uu = lon * n, vv = (1.12 - merc) * n * 0.86, zig = abs(fract(uu) - 0.5);
+      float merc = log(tan(clamp(ph, 0.0, 1.5) * 0.5 + 0.7853982)), n = 32.0 / 6.2831853, uu = lon * n, vv = (1.12 - merc) * n * 0.86, zig = abs(fract(uu) - 0.5);
       vec3 bc;
-      if (vv > zig) { vec2 cell = vec2(uu + vv, uu - vv), f = fract(cell); float alt = mod(floor(cell.x) + floor(cell.y), 2.0); bc = textureGrad(tNet, vec2(f.x * 0.5 + alt * 0.5, f.y * 0.5), dFdx(cell) * 0.5, dFdy(cell) * 0.5).rgb; }
+      if (vv > zig) { vec2 cell = vec2(uu + vv, uu - vv), f = fract(cell); vec2 id = floor(cell), s4 = vec2(0.25, 0.5); float kind = mod(id.x, 2.0) + 2.0 * mod(id.y, 2.0); bc = textureGrad(tNet, vec2((f.x + kind) * 0.25, f.y * 0.5), dFdx(cell) * s4, dFdy(cell) * s4).rgb * (0.86 + 0.24 * fract(sin(dot(id, vec2(12.9, 78.2))) * 43758.5)); }
       else { float rr = (1.5707963 - ph) / 0.6236 * 0.47; bc = texture2D(map, vec2(cos(lon), sin(lon)) * min(rr, 0.7) + 0.5).rgb; if (zig - vv < 0.06) bc = vec3(0.07, 0.07, 0.09); }
       diffuseColor.rgb = diffuse * bc;` });
 }

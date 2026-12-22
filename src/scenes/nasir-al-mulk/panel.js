@@ -6,6 +6,8 @@ import { bayGeo, box } from './arch.js';
 import * as panelMat from './mat/panel.js';
 import { spandrelHalf, stripTex, squarePanel } from './tex/panels.js';
 import { wallPanel, DESIGNS } from './tex/wall-panels.js';
+import { bandText } from './tex/facade.js';
+import { dadoTex } from './tex/dado.js';
 
 export const meta = {
   id: 'nasir-al-mulk/panel', name: { fa: 'قاب‌های کاشی', en: 'Tile panels' }, kind: 'building-part', place: 'nasir-al-mulk', made: 'code',
@@ -34,6 +36,11 @@ export function wall(P, w, h, u, y, v, { ground = 'lav', t = 0.04, M = null, sky
   }
 }
 export function square(P, w, h, u, y, ground = 'gold', t = 0.04) { P.add(panelMat.build({}, ['sq', ground, r5(w), r5(h)].join(), () => squarePanel(w, h, ground)), fit(box(w, h, t, u, y, -t / 2), u - w / 2, w, y, h)); }
+
+// an inscription band from u0 to u1 at y, 0.66 m high (u runs to the left as one faces a front, so the picture is turned)
+export function inscription(P, name, u0, u1, y, t = 0.05) { const w = u1 - u0; P.add(panelMat.build({}, 'ins-' + name, () => bandText(name, w)), fit(box(w, 0.66, t, (u0 + u1) / 2, y, -t / 2), u1, -w, y, 0.66)); }
+// a pier's foot of pale stone carved in low relief: a cusped niche full of flowers and leaves (r14, r38)
+export function dado(P, w, y0, y1, u, t = 0.09) { P.add(panelMat.build({}, 'dado', dadoTex, { bump: true }), fit(box(w, y1 - y0, t, u, y0, -t / 2), u - w / 2, w, y0, y1 - y0)); }
 
 // standalone: the square panel
 export function build() { return new Mesh(fit(box(1.35, 1.35, 0.04, 0, 0, 0), -0.675, 1.35, 0, 1.35), panelMat.build({}, 'sq-sample', () => squarePanel(1.35, 1.35))); }

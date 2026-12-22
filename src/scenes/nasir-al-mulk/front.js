@@ -18,7 +18,7 @@ const DADO = 0.68;                                            // the dado's top 
 
 // one storey: bays [{ u0, u1, a: { w, spring, crown } | null }], from y0 to y1, T thick; the tiled zone from t0 to t1
 export function storey(P, bays, { y0 = Y0, y1, T, t0 = DADO, t1, dado = true, sill = null }) {
-  const mB = brick.build(), mS = stone.build();
+  const mB = brick.build(), mS = stone.build(), piers = [];
   for (const [i, { u0, u1, a: q }] of bays.entries()) {
     const uc = (u0 + u1) / 2, a = q && { u: q.u ?? uc, w: q.w, spring: q.spring, crown: q.crown };
     if (a) {
@@ -34,17 +34,21 @@ export function storey(P, bays, { y0 = Y0, y1, T, t0 = DADO, t1, dado = true, si
         const j = a.u - s * (a.w / 2 + 0.13), w = Math.abs(j - e) - 0.03; if (w < 0.05) continue;
         panel.strip(P, e + s * (w / 2 + 0.015), w, t0, t1 - 0.12);
         P.add(mB, box(0.045, t1 - t0, 0.055, e + s * (w + 0.035), t0, -0.0275));
-        if (dado) P.add(mS, box(Math.abs(j - e) + 0.02, t0 - y0, 0.09, (e + j) / 2, y0, -0.045));
+        if (dado) piers.push([Math.min(e, j) - 0.01, Math.max(e, j) + 0.01]);
       }
-    } else { P.add(mB, box(u1 - u0, y1 - y0, T, uc, y0, T / 2)); panel.strip(P, uc, u1 - u0 - 0.06, t0, t1 - 0.12); if (dado) P.add(mS, box(u1 - u0, t0 - y0, 0.09, uc, y0, -0.045)); }
+    } else { P.add(mB, box(u1 - u0, y1 - y0, T, uc, y0, T / 2)); panel.strip(P, uc, u1 - u0 - 0.06, t0, t1 - 0.12); if (dado) piers.push([u0, u1]); }
   }
+  // the carved feet of the piers: the two halves on either side of a bay's edge are one block
+  piers.sort((p, q) => p[0] - q[0]); const feet = []; for (const p of piers) { const l = feet[feet.length - 1]; if (l && p[0] - l[1] < 0.03) l[1] = p[1]; else feet.push([...p]); }
+  for (const [p, q] of feet) if (q - p > 0.3 && q - p < 1.6) panel.dado(P, q - p, y0, t0, (p + q) / 2); else P.add(mS, box(q - p, t0 - y0, 0.09, (p + q) / 2, y0, -0.045));
   const A = bays[0].u0, B = bays[bays.length - 1].u1;
   P.add(mB, box(B - A, 0.07, 0.06, (A + B) / 2, t1 - 0.1, -0.03));
 }
 // the band and the brick over it, up to the coping at yTop
-export function crownBand(P, u0, u1, y, yTop, T = 0.5) {
+// text: [{ name, u0, u1 }], the stretches whose inscription has been read (tex/facade.js); the rest of the band is plain
+export function crownBand(P, u0, u1, y, yTop, T = 0.5, text = []) {
   const c = (u0 + u1) / 2, L = u1 - u0, mB = brick.build();
-  P.add(frieze.build(), box(L, 0.66, 0.05, c, y, -0.025));
+  let a = u0; for (const q of [...text, { u0: u1, u1 }]) { if (q.u0 - a > 0.02) P.add(frieze.build(), box(q.u0 - a, 0.66, 0.05, (a + q.u0) / 2, y, -0.025)); if (q.name) panel.inscription(P, q.name, q.u0, q.u1, y); a = q.u1; }
   P.add(mB, box(L, yTop - y - 0.66, T, c, y + 0.66, T / 2), box(L, 0.07, 0.07, c, y + 0.66, -0.035), box(L + 0.06, 0.1, T + 0.24, c, yTop, T / 2 - 0.05));
 }
 // a run of box pilasters or walls placed in the front's frame, then moved to the world

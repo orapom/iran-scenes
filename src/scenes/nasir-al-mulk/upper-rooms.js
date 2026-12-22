@@ -11,6 +11,7 @@ import * as stone from './mat/stone.js';
 import * as roof from './mat/roof.js';
 import * as lattice from './mat/lattice.js';
 import * as gallery from './upper-gallery.js';
+import * as things from './room-things.js';
 import { woodDoorMat } from './door.js';
 import { SITE } from './layout.js';
 
@@ -34,6 +35,9 @@ export function build(ctx = {}) {
   // the east room's passage from its stair's head (as the west stair has one, stair.js): floor, outer walls, roof
   { const px = x0 - 2.9, z0 = C.z0 - 1.42, zq = C.z0 + 0.1, y1 = SITE.NI.up + 0.015, t = 8.45, fx = (x0 + 0.35 + px) / 2, fw = x0 + 0.35 - px;
     floors.east.add(mS, box(fw, 0.14, zq - z0, fx, y1 - 0.14, (zq + z0) / 2)); P.add(mG, box(fw, t - y1, 0.16, fx, y1, z0 - 0.08), box(0.16, t - y1, zq - z0, px - 0.08, y1, (zq + z0) / 2)); P.add(mB, box(fw + 0.3, t - 4.9, 0.1, fx, 4.9, z0 - 0.21), box(0.1, t - 4.9, zq - z0 + 0.3, px - 0.21, 4.9, (zq + z0) / 2)); P.add(mG, box(fw, 0.06, zq - z0, fx, t - 0.06, (zq + z0) / 2)); P.add(roof.build(), box(fw + 0.4, 0.14, zq - z0 + 0.4, fx, t, (zq + z0) / 2)); }
+  { const f = y + 0.06, up = SITE.NI.up + 0.015, W = Math.PI / 2;   // what stands in them (./room-things.js)
+    g.add(things.build(ctx, { at: [['cushions', xc + 0.1, f, C.z1 + d - 0.46, Math.PI], ['stand', xc - 0.5, f + 0.015, C.z1 + 3.9, 0.3], ['lamp', xc, y + h + 0.12, C.z1 + 2.4], ['ewer', xc - 1.45, f, C.z1 + 4.4], ['chest', xc + 0.1, f, C.z0 - d + 0.42, 0], ['rugs', xc - 1.3, f, C.z0 - d + 0.42, 0], ['lamp', xc, y + h + 0.12, C.z0 - 2.4],
+      ['cushions', x0 - 1.5 - SITE.NI.roomD - 0.02, up, C.z1 - 1.9, W], ['ewer', x0 - 5.6, up, C.z1 - 3.1], ['stand', x0 - 3.3, up + 0.015, C.z1 - 2.7, 0.4], ['lamp', x0 - 3.6, 9.5, C.z1 - 1.9], ['rugs', x0 - 6.4, up, C.z0 + 1.2, W], ['stand', x0 - 3.7, up, C.z0 + 1.0, 0.8], ['lamp', x0 - 3.0, 9.5, C.z0 + 1.9]] })); }
   const gw = gallery.build(ctx, { west: true }), ge = gallery.build(ctx), fw = floors.west.build('upper-floor-entrance'), fe = floors.east.build('upper-floor-east'); g.add(P.build('upper-rooms'), fw, fe, gw, ge);
   g.userData.ground = [fw, ...gw.userData.ground]; g.userData.groundEast = [fe, ...ge.userData.ground]; g.name = 'upper-rooms'; return g;
 }
