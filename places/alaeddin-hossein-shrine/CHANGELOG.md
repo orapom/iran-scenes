@@ -2,7 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
-## 2026-12-23: pass 4 closed: the orchestrator's points on its first two steps
+## 2026-12-23: pass 4, last step: the orchestrator's points on the inside
+- **Reviewed by:** the orchestrator (`reviews/2026-12-23-pass4-inside-orchestrator.md`), all six points done, and the builder beside int2015-1, int2015-2, bl17, ap-observatory, ap-museum.
+- **Mirror work:** glints many and mostly faint, a few bright, lying on the pale slivers of the pattern; darker glass between them. The green fades over the cornice instead of ending in a line.
+- **Zarih:** paler, browner gold; grey silver posts of low contrast. **South hall:** darker, lit from its windows.
+- **Observatory's long wall:** courses of 10 cm in stones 40 cm long set in upright columns, the dark ones in slanting groups. Not quite as asked (the round part's brick): ap-observatory shows
+  the wall's stones longer than the drum's.
+- **Museum floor:** large broken slabs in buff, green and rust. **Site map:** a jump to the seminary's cut corner.
+- **Checked:** the changed rooms by day and night, the hall on the phone; every map jump lands; console clean. **Codex: unavailable.**
+
+## 2026-12-23: pass 4, fourth step: the orchestrator's points on its first two steps
 - **Reviewed by:** the orchestrator (`reviews/2026-12-22-pass4-first-step-orchestrator.md`, `reviews/2026-12-22-pass4-tiles-orchestrator.md`), all points done, and the builder beside
   c2017-4, mh-04, bl09, c2018, bl02. The live page of the third step was looked at by day and night, in the tomb and on the roof. **Codex: unavailable** through the whole pass.
 - **Minarets by night:** warm lamplight, strongest at the roof's edge and dying away upward. **Court strings by day:** small dull bulbs on thin wires.

@@ -44,6 +44,7 @@ export const sitemap = {
     a('tower-in', 'درون پای برج (تنها پوسته)', "Inside the tower's base (envelope only)", 'room', 'g', true, box(BASE.x0, BASE.x1, BASE.z0, BASE.z1), { part: P + 'rooms', nolabel: true, goto: go(-23.2, 26.4, Math.PI, 0.1) }),
     a('seminary', 'مدرسهٔ محمودیه', 'The Mahmudiyya seminary', 'building', 'g', true, box(WEST.x0, WEST.x1, WEST.z0, WEST.z1), { h: 5.6, part: P + 'seminary', label: [-48, 17], goto: go(-28, 14, 1.35, 0.08) }),
     a('seminary-garden', 'باغچهٔ مدرسه', "The seminary's garden", 'garden', 'g', true, box(WEST.court[0], WEST.court[1], WEST.court[2], WEST.court[3]), { part: P + 'seminary', goto: go(-49.6, 5, 0.5, 0.05) }),
+    a('seminary-corner', 'گوشهٔ پخ حیاط با کاشی مربع', "The garden court's cut corner, with its square tile panel", 'area', 'g', true, [[WEST.court[1], WEST.court[3] - 1.7], [WEST.court[1], WEST.court[3]], [WEST.court[1] - 1.7, WEST.court[3]]], { part: P + 'seminary', nolabel: true, goto: go(-47.2, 6.2, -1.45, 0.3) }),
     a('seminary-way', 'راهروی مدرسه (سه پله)', 'The way into the seminary (three steps)', 'hall', 'g', true, box(-41, -34, RANGE.pass[0], RANGE.pass[1]), { part: P + 'seminary', nolabel: true, goto: go(-31.5, -11.5, W, 0.03) }),
     a('seminary-cells', 'حجره‌های مدرسه', "The seminary's cells", 'room', 'g', false, box(-63, -56.9, -20, 24)),
     a('library', 'کتابخانه و نسخه‌های خطی', 'The library and its manuscripts', 'room', 'g', true, box(RANGE.x0, RANGE.x1, RANGE.lib[0], RANGE.lib[1]), { h: 5.2, part: P + 'library', goto: go(-35.6, 6.6, 0.35, 0) }),

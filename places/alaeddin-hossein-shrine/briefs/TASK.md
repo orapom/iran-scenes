@@ -80,6 +80,18 @@ One session makes the shared changes for all scenes. When you find a fault or a 
 site map, sky, weather, tools, pages), a tool tip or a source useful to other scenes, do not change the shared file: log one line
 starting "SHARED:" in briefs/PROGRESS.md (what, where, how to see it, how bad, suggested patch) and carry on with another part.
 
+## Pass 5 (from 23 Dec 2026, 00:15; no time limit; pass 4 is closed)
+Publish each step as it passes. Order:
+1. **Measure first if the load is under 12** (`.work/calm.sh`, `--frames 60` or more): every view, figures in README.
+2. **The six points of `reviews/2026-12-23-pass4-inside-orchestrator.md`** (written after pass 4's third step, not yet done): mirror work without white
+   confetti, the green's soft edge, paler zarih gold, darker hall, the observatory wall's bricks, the museum's floor.
+3. **Speed:** the whole frame under 6 ms in the opening view (9.8 by day, calm), court, tomb and seminary's garden, without losing anything visible: find
+   what costs the processor (draw calls, updates every frame, shadows drawn again, birds and people), merge or skip it. Compare frames before and after.
+4. The new review named in your prompt, worst first.
+5. The side iwans' and galleries' own tiles (c2017-4), the tomb's panels one by one (pano2014), the halls' wall with the beginning of sura 76, the square's fountain,
+   portal frames and fences (settle the date of nd17 first), praying groups.
+Never sit in a waiting loop for more than 10 minutes.
+
 ## Pass 4 (from 22 Dec 2026, 22:45; no time limit; pass 3 is closed)
 Publish each step as it passes. Order:
 1. The new review named in your prompt: its worst points first, each beside its photo.

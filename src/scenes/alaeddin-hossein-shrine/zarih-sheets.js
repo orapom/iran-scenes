@@ -32,7 +32,7 @@ function metal(P, dark, mid, light, o = {}) {
   const [nc, ng] = canvas(W, H), [kc, kg] = canvas(W, H); ng.putImageData(N, 0, 0); kg.putImageData(K, 0, 0); o.paint?.(kg, ng); if (o.cut) { kg.globalCompositeOperation = 'destination-out'; o.cut(kg); kg.globalCompositeOperation = 'source-over'; }
   const map = tex(kc, !!o.wrap), normalMap = tex(nc, !!o.wrap); normalMap.colorSpace = ''; return { map, normalMap };
 }
-const GOLD = ['#5e4920', '#a88a4a', '#e6d29c'], SILVER = ['#454649', '#8f9194', '#e6e8e9'];
+const GOLD = ['#5f4f31', '#9c865c', '#dccda6'], SILVER = ['#5d5c5e', '#88888a', '#bcbec0'];
 
 // a post: one stem that waves up out of a vase, a peony in every bend, leaves between (bl17)
 export const POST = [0.13, 1.5];
