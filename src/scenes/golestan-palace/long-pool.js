@@ -20,7 +20,7 @@ export const spouts = () => { const L = []; for (let z = POOL.z0 - POOL.step / 2
 function copingRun(len, flip, seed) {
   const s = new Shape(), w = POOL.cope, t = POOL.top; s.moveTo(-0.02, -0.4); s.lineTo(w + 0.03, -0.05); s.lineTo(w, t - 0.07); s.quadraticCurveTo(w - 0.02, t, w * 0.55, t); s.quadraticCurveTo(0.02, t, 0, t - 0.06); s.closePath();
   const r = rng(seed), parts = []; let z = 0;
-  while (z < len - 0.01) { const l = Math.min(len - z, 1.1 + r() * 0.7), g = new ExtrudeGeometry(s, { depth: l - 0.012, bevelEnabled: false, curveSegments: 4 }); g.translate(0, (r() - 0.5) * 0.008, z); parts.push(g.toNonIndexed()); z += l; }
+  while (z < len - 0.01) { const l = Math.min(len - z, 1.1 + r() * 0.7), g = new ExtrudeGeometry(s, { depth: l - 0.012, bevelEnabled: false, curveSegments: 4 }); g.translate(0, (r() - 0.5) * 0.008, z); parts.push(g); z += l; }
   const g = mergeGeometries(parts); if (flip) g.rotateY(Math.PI).translate(0, 0, len); return g;
 }
 // speckled pinkish-grey granite, stained along the water
@@ -39,7 +39,7 @@ export function longPool(U) {
   for (let x = -hw - POOL.cope, k = 0; x < hw + POOL.cope - 0.01; k++) { const l = Math.min(hw + POOL.cope - x, [1.5, 1.72, 1.36, 1.6, 1.2][k % 5]); parts.push(new BoxGeometry(l - 0.014, 0.62, 0.34).translate(x + l / 2, 0.02, POOL.z0 + 0.17).toNonIndexed()); x += l; }
   // the spout stone at the middle of the south shelf: a low block with a scooped lip
   { const s = new Shape(); s.moveTo(-0.36, 0); s.lineTo(0.36, 0); s.lineTo(0.33, 0.16); s.lineTo(0.16, 0.16); s.quadraticCurveTo(0, 0.03, -0.16, 0.16); s.lineTo(-0.33, 0.16); s.closePath();
-    parts.push(new ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 6 }).translate(0, POOL.water - 0.03, POOL.z0 - 0.5).toNonIndexed()); }
+    parts.push(new ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 6 }).translate(0, POOL.water - 0.03, POOL.z0 - 0.5)); }
   for (const z of spouts()) {
     parts.push(new CylinderGeometry(0.155, 0.185, 0.5, 8).translate(0, 0.09, z).toNonIndexed(), new CylinderGeometry(0.115, 0.155, 0.05, 8).translate(0, 0.365, z).toNonIndexed());
     const hd = new SphereGeometry(0.085, 10, 6), p = hd.attributes.position; for (let i = 0; i < p.count; i++) { const n = 0.85 + 0.2 * Math.sin(p.getX(i) * 57 + p.getZ(i) * 43 + z) * Math.sin(p.getY(i) * 61 + z * 3); p.setXYZ(i, p.getX(i) * n, p.getY(i) * n * 0.7, p.getZ(i) * n); } hd.computeVertexNormals(); parts.push(hd.translate(0, 0.4, z).toNonIndexed());

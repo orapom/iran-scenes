@@ -34,11 +34,11 @@ const box = (xa, xb, ya, yb, za, zb) => new BoxGeometry(xb - xa, yb - ya, zb - z
 
 function extrudeYZ(pts, x, t) { // a flat panel drawn in (z, y), t thick in x, centred on x
   const s = new Shape(); s.moveTo(pts[0][0], pts[0][1]); for (const [a, b] of pts.slice(1)) s.lineTo(a, b); s.closePath();
-  const g = new ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 1 }); g.rotateY(-Math.PI / 2); g.translate(x + t / 2, 0, 0); return g.toNonIndexed();
+  const g = new ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 1 }); g.rotateY(-Math.PI / 2); g.translate(x + t / 2, 0, 0); return g;
 }
 function extrudeXY(pts, z, t) {
   const s = new Shape(); s.moveTo(pts[0][0], pts[0][1]); for (const [a, b] of pts.slice(1)) s.lineTo(a, b); s.closePath();
-  const g = new ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, z - t / 2); return g.toNonIndexed();
+  const g = new ExtrudeGeometry(s, { depth: t, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, z - t / 2); return g;
 }
 
 export function throne(marble, patch) {

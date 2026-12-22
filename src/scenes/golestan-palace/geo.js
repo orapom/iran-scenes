@@ -7,7 +7,7 @@ export const pathOf = (pts) => { const h = new Path(); h.moveTo(pts[0][0], pts[0
 export const rect = (xa, xb, ya, yb) => [[xa, ya], [xb, ya], [xb, yb], [xa, yb]];
 export function slab(outer, holes, zFront, depth) {
   const s = shapeOf(outer); for (const h of holes) s.holes.push(pathOf(h));
-  const g = new ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, zFront - depth); return g.toNonIndexed();
+  const g = new ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 1 }); g.translate(0, 0, zFront - depth); return g;
 }
 export function plate(outer, holes, z) { const s = shapeOf(outer); for (const h of holes) s.holes.push(pathOf(h)); const g = new ShapeGeometry(s); g.translate(0, 0, z); return g.toNonIndexed(); }
 export const box = (xa, xb, ya, yb, za, zb) => { const g = new BoxGeometry(xb - xa, yb - ya, zb - za); g.translate((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2); return g.toNonIndexed(); };

@@ -12,7 +12,7 @@ export const meta = {
   size: { w: 14, d: 13, h: 0.5 }, sources: ['places/golestan-palace/NOTES.md#site-map', 'refs/x/f37.jpg'], budget: { tris: 60000 },
 };
 const path = (P, C) => { const s = new C(); s.moveTo(P[0][0], -P[0][1]); for (const [x, z] of P.slice(1)) s.lineTo(x, -z); s.closePath(); return s; };
-const up = (g, y) => { g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g.toNonIndexed(); };
+const up = (g, y) => { g.rotateX(-Math.PI / 2); g.translate(0, y, 0); return g.index ? g.toNonIndexed() : g; };
 export const COURT = { x0: 37.7, x1: 50.4, z: -80.75, bx: 43.6 };   // the channel's ends and line, the basin's middle
 export function khalvatCourt(U, stone, water) {
   const M = siteMaterials(U, stone), G = new Group(), { x0, x1, z, bx } = COURT, r = rng(2207);

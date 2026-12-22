@@ -48,3 +48,10 @@ found): a known gap, kept so that the opening view stays the classic one. OpenSt
 | Karim Khani nook | east front 15.5 m and a corner pier, 7 m deep, three arches each filled by three small ones on columns | Map 2-4; refs3/flickr_f12, f37, refs3/web/w1_055 |
 | Arcade wall | 90.6 m between the north lodging and Shams-ol-Emareh | Map 2-29, OpenStreetMap |
 | Wind-catchers building 786 m2; Diamond Hall 200 m2; tent house 179 m2 | | Maps 2-9, 2-10 and text |
+
+## Inside the main palace
+What is built and how sure it is (`src/scenes/golestan-palace/site/`):
+- Upper floor level 5.9 m, Salam Hall 43 x 20.7 m with a nave 10.44 m wide: the values used in `plan.js` and `rooms.js`.
+- The turn of the upper stair flights and the wall between gallery and Mirror Hall are read from a small plan, not measured.
+- The vases, chairs, tables, pictures and the raised seat are stand-ins for the exhibits, not copies of real pieces.
+- Stucco, mirror and carpet patterns follow the kind seen in the photos, not the real panels one by one. No text is shown.

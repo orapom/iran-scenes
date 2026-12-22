@@ -105,8 +105,8 @@ The site map (`sitemap.js`) shows the whole place, floor by floor; what is not b
 6. Trees, lamps and visitors of the east garden stand where the photos suggest, not surveyed.
 
 ## Frame time
-Measured headless at 2560×1600 on 2026-12-22 with the machine under heavy load (70 and more): day 10.5 ms, night
-12.7 ms; run by turns against the version before, equal within the noise. The last quiet measurement is of 2026-12-15:
+Measured headless at 2560×1600 on 2026-12-22 with the machine under heavy load (23 to 73): day 10.5 to 13.4 ms,
+night 12.7 to 14.6 ms, so the ~6 ms budget is not confirmed for this version; run by turns against the version before, equal within the noise. The last quiet measurement is of 2026-12-15:
 day 6.1 to 6.9 ms, night 6.5 to 8.1 ms. Start-up 0.8 to 1.4 s. The first step into explore mode takes about 1.5 s
 more (the site is built then); explore views at 1280×800 took 3 to 25 ms under the same load.
 

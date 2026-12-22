@@ -7,7 +7,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
   Hall over the portico and the Salam Hall (43 x 20.7 m, four groined vaults in white and pale blue stucco, the mirror
   arch, curtained windows, tile floor, carpets, chandeliers), lit by their own lamps and windows, day and night; a second
   explore level, so one walks in at the door and up; visitors in the grounds and the hall; two lamps by the portico; the
-  map ticked. README rewritten.
+  map ticked. README rewritten. Then: no console warnings on entering explore mode; NOTES on what is measured inside.
 - **Reviewed by:** Codex: unavailable; own check against the photos, day and night, doors and walls tested.
 - **Left:** see "Known gaps" in README.md.
 

@@ -26,7 +26,7 @@ const planar = (g, k = 1) => { const p = g.attributes.position, uv = new Float32
 function kerb(P, w, h) {
   const area = P.reduce((s, [x, z], i) => { const [a, b] = P[(i + 1) % P.length]; return s + x * b - a * z; }, 0), sg = Math.sign(area);
   const Q = P.map(([x, z], i) => { const [px, pz] = P[(i + P.length - 1) % P.length], [nx, nz] = P[(i + 1) % P.length], n = (ax, az, bx, bz) => { const l = Math.hypot(bx - ax, bz - az) || 1; return [-(bz - az) / l * sg, (bx - ax) / l * sg]; }, a = n(px, pz, x, z), b = n(x, z, nx, nz), k = Math.max(0.5, 1 + a[0] * b[0] + a[1] * b[1]); return [x + (a[0] + b[0]) / k * w, z + (a[1] + b[1]) / k * w]; });
-  const s = outline(P); s.holes.push(outline(Q, Path)); const g = new ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return tiled(g.toNonIndexed(), STONE_M);
+  const s = outline(P); s.holes.push(outline(Q, Path)); const g = new ExtrudeGeometry(s, { depth: h, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return tiled(g, STONE_M);
 }
 const circle = (x, z, r, n = 40) => Array.from({ length: n }, (_, k) => [x + Math.cos(k / n * 6.2832) * r, z + Math.sin(k / n * 6.2832) * r]);
 
