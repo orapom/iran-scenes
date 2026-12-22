@@ -39,7 +39,7 @@ left. The eye is 3.2 m up so that the entrance cabins hide less of the lower arc
 | curtain, furniture, people | `kilim.js`, `furnish.js`, `pilgrims.js` | shared people library |
 | mosque, seminary | `buildings.js` | arched bays |
 | clock tower | `clock-tower.js` | open arches with pierced screens, tiles, clocks, louvred room; four photos |
-| entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js` | grilles, signs, panels, trusses |
+| entrance cabins, canopy | `cabins.js`, `cabin-sheets.js`, `canopy.js`, `canopy-curtains.js` | grilles, signs, panels, trusses, clear curtains |
 | chandelier of the iwans, tubs, night light on the ground | `chandelier.js`, `tubs.js`, `night-pools.js` | bl09; bl07, bl08; nd15, c2018 |
 | dome's brickwork, paving | `dome-sheet.js`, `paving-sheet.js` | drawn brick by brick after c2015-dome; irregular slabs |
 | court, square, entrance | `court.js` | strips, fence, benches, masts |

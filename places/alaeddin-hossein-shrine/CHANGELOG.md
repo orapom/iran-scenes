@@ -2,6 +2,11 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 3, the canopy's clear curtains
+- **Added:** the creased clear plastic curtains of the entrance canopy, the inner two drawn aside and tied to their posts, and the warm lamp under the
+  ridge that shines through them by night (nd15, nd22; `canopy-curtains.js`). They do not stand in the way of walking.
+- **Reviewed by:** the builder, beside nd15 and nd22, day and night, desktop and phone. **Codex:** reviews/2026-12-22-after-codex-points-codex.md (its other points are next).
+
 ## 2026-12-22: pass 3, lamp strings across the dome, the chandelier lit
 - **Strings of lamps (new Codex review, point 4):** the three lower lines no longer end in midair beside the dome: they run from minaret to
   minaret before it, lowest at its foot, as in c2015-dome and bl02; each lamp hangs in a socket, the lamps larger (`roofline.js`).

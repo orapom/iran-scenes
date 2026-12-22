@@ -1,1 +1,0 @@
-# 13:21 orchestrator: STOP BY 13:42 (owner). Start nothing new. Publish only what is checked and at least as good as live; leave the rest unpublished here. Then write in this log where to go on (what is done, half done, next), update CHANGELOG, stop your server on 8233, and end. Write 'P2 complete' only if pass 2 is really complete.

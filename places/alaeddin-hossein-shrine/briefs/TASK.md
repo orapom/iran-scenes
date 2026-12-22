@@ -80,5 +80,17 @@ One session makes the shared changes for all scenes. When you find a fault or a 
 site map, sky, weather, tools, pages), a tool tip or a source useful to other scenes, do not change the shared file: log one line
 starting "SHARED:" in briefs/PROGRESS.md (what, where, how to see it, how bad, suggested patch) and carry on with another part.
 
-## Stop (22 Dec 2026)
-13:21 orchestrator: STOP BY 13:42 (owner). Start nothing new. Publish only what is checked and at least as good as live; leave the rest unpublished here. Then write in this log where to go on (what is done, half done, next), update CHANGELOG, stop your server on 8233, and end. Write 'P2 complete' only if pass 2 is really complete.
+## Pass 3 in detail (from 22 Dec 2026, 19:00; no time limit)
+First read the last 25 lines of `briefs/PROGRESS.md` and `reviews/2026-12-22-after-codex-points-codex.md`. Then, publishing each step as it passes:
+1. The canopy's clear curtains (finished: `../curtains/` beside this worktree: canopy-curtains.js and two diffs to add by hand).
+2. The open points of that review: gallery light and depth, the balconies' muqarnas, calmer paving, palms, the billboard, the pier medallions
+   (letters only as a photo shows them; else plain). The chadors are the shared library's: leave them.
+3. The rooms: search again, in Persian and English, for photos, film and plans of the north hall, the mosque inside, the seminary, the
+   upper galleries, the stairs, the roof way and the clock tower inside (news sites, map reviews, video stills, the endowments' and the
+   shrine's own pages). Rows in SOURCES.md. Build what is evidenced in full. For a room with no evidence build only its envelope: true size,
+   floor, plain walls and ceiling of the same building, its real doors and windows, daylight; marked grade D in PARTS.md, README "Known
+   gaps" and the site map. No invented ornament, text or furniture.
+4. Every floor reached by its stairs on foot; site map per floor; walk test (flood fill) from the square through every room.
+5. The machine is calmer in the evening: measure every view when `uptime` is below about 12 and write the figures in README. Aim 6 ms, start 1.5 s.
+   `src/warm.js` / `ctx.warm()` (src/scenes/README.md) now prepares parts made later: use it, and check with `tools/check-freeze.mjs`.
+Thirteen sessions share this Mac and little disk is free: one browser at a time, delete your old shots and builds as you go.

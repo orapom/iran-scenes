@@ -6,6 +6,7 @@ import { shared } from './context.js';
 import { Bag, box, face, moulding } from './kit.js';
 import { cabins } from './cabins.js';
 import { canopy } from './canopy.js';
+import { build as curtains } from './canopy-curtains.js';
 
 export const meta = {
   id: 'alaeddin-hossein-shrine/court', name: { fa: 'صحن، میدان و ورودی‌ها', en: 'The court, the square and the entrances' },
@@ -31,5 +32,5 @@ export function build(ctx) {
   for (const [x, z] of [[-20, 45], [-20, 61], [18, 52.5], [-8, 72]]) { B.add(M.render, box(x - 0.9, x + 0.9, 0.36, 0.46, z - 0.25, z + 0.25)); for (const s of [-0.65, 0.65]) B.add(M.render, box(x + s - 0.12, x + s + 0.12, 0, 0.36, z - 0.2, z + 0.2)); }
   B.add(M.dark, box(14.35, 14.8, 0, 0.85, 7.7, 8.15)); B.add(M.dark, box(14.3, 14.85, 0.85, 1.05, 7.65, 8.2)); for (const x of [17, 18.2, 19.4, 20.6]) { const g = moulding([[-0.3, 0], [-0.3, 0.6], [0.3, 0.6], [0.3, 0]], 0.04, 0.04); B.add(M.iron, g.translate(x, 0, 14)); }
   for (const [x, z, h] of MASTS) { B.add(M.iron, new CylinderGeometry(0.06, 0.11, h, 10).translate(x, h / 2, z)); B.add(M.iron, box(x - 0.75, x + 0.75, h - 0.08, h, z - 0.04, z + 0.04)); for (const s of [-0.7, 0, 0.7]) { const g = box(-0.24, 0.24, -0.16, 0.16, -0.12, 0.08), l = box(-0.2, 0.2, -0.12, 0.12, 0.08, 0.1); for (const [m, q] of [[M.dark, g], [M.led, l]]) B.add(m, q.rotateX(0.5).rotateY(s * 0.9).translate(x + s, h + 0.2, z)); } }
-  const fl = F.group(false); fl.name = 'floor'; G.add(fl, B.group((m) => m !== M.led && m !== M.globe)); G.userData.floors = [fl]; return G;
+  const fl = F.group(false); fl.name = 'floor'; G.add(fl, B.group((m) => m !== M.led && m !== M.globe), curtains(ctx)); G.userData.floors = [fl]; return G;
 }

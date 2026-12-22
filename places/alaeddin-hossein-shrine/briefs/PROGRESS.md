@@ -66,3 +66,5 @@ P1 complete
 17:12 P3 not checked: frame times (load 70-390, none worth keeping); the chandeliers of the side iwans, brighter by night too (same material), not looked at from close by; the live page by day.
 17:12 P3 next: the rest of reviews/2026-12-22-after-codex-points-codex.md (muqarnas of the balconies, calmer paving, visitors, the rest of point 1); the curtains if wanted; calm times. This log's lines after 17:10 are in the worktree only. Server on 8233 ended.
 17:13 orchestrator: live 44ffe33 seen by day, night and on the phone, no errors. Stopped; nothing starts by itself. The finished canopy curtains are kept in the folder above this worktree (curtains/) and are the first thing to put in next time; then as in 'P3 next' of 17:12.
+18:59 orchestrator: the time limit is over (owner, 18:57): go on without a deadline. Earlier STOP lines no longer hold. Load is about 6 now: measure frame times FIRST, before any building, and write them down.
+19:01 P3 third step start: brief, log, review and code read. Measured first, but the load had risen again (58-64): day 9.8 ms (chip least 4.32), night 14.7 (4.66), phone 10.1 (2.13), page start 1.7-2.1 s; no errors

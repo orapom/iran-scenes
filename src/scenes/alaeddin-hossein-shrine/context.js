@@ -16,6 +16,7 @@ import { towerSheet } from './clock-tower.js';
 import { pools } from './night-pools.js';
 import { strandSheet } from './chandelier.js';
 import { domeSheet, glaze } from './dome-sheet.js';
+import { plasticSheet } from './canopy-curtains.js';
 import { pavingSheet, PAVE_PX } from './paving-sheet.js';
 
 export const SUN_DIR = new Vector3(-0.42, 0.62, 0.66).normalize();   // the front looks south-south-west: an afternoon sun
@@ -72,11 +73,14 @@ export function shared(ctx) {
   tile('pierced', () => towerSheet('pierced'), 0.1, { rough: 0.55, env: 0.08, two: true }); M.pierced.alphaTest = 0.5; flat('shade', '#0c0f0f', 0.95); flat('louvre', '#84543f', 0.7);
   // the entrance: signs and printed panels, the canopy's underside, warm under its lamps by night
   tile('sign', () => signSheet(), 0.6, { rough: 0.4, env: 0.12 }); tile('print', () => printSheet(), 0.4, { rough: 0.5, env: 0.08, two: true }); lazy('under', () => { const m = new MeshStandardMaterial({ color: '#6a5a4c', roughness: 0.8, side: DoubleSide, emissive: new Color('#ffc27a'), emissiveIntensity: 0 }); m.userData.glow = 0.5; return m; });
+  // the canopy's clear plastic curtains, lit through by the warm lamp behind them (nd15), and that lamp
+  lazy('plastic', () => pool(lit(new MeshStandardMaterial({ map: plasticSheet(), roughness: 0.3, transparent: true, depthWrite: false, side: DoubleSide }), 1.5, '#ffb964'), 2.9, 0.2, 0.5)); flat('hem', '#4b4741', 0.7, { side: DoubleSide });
+  lazy('lampGlow', () => new SpriteMaterial({ map: S.glow, color: '#ffb45c', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
   // the red letters' glow in the air round them, only by night
   lazy('halo', () => new MeshBasicMaterial({ map: greeting(k, true), color: '#ff2a18', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false, side: DoubleSide })); lazy('tipGlow', () => new SpriteMaterial({ map: S.glow, color: '#3cff86', transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false }));
   const bulb = (name, day, night) => lazy(name, () => { const m = new MeshBasicMaterial({ color: day, toneMapped: false }); m.userData.basic = [new Color(day), new Color(night)]; return m; });
-  bulb('globe', '#e9e6de', '#fff6e2'); bulb('bulb', '#d9d6c8', '#fff3d0');  bulb('led', '#c9c4b4', '#f4f8ff'); bulb('doorway', '#22272b', '#ffe3b4'); bulb('greenLamp', '#3a5a40', '#5cff9a');
+  bulb('warmLamp', '#d8d0bc', '#ffe2ae'); bulb('globe', '#e9e6de', '#fff6e2'); bulb('bulb', '#d9d6c8', '#fff3d0');  bulb('led', '#c9c4b4', '#f4f8ff'); bulb('doorway', '#22272b', '#ffe3b4'); bulb('greenLamp', '#3a5a40', '#5cff9a');
   C = { S, M, U: S.U, phone, k,
-    setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.16 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
+    setLamps(l) { for (const m of made) { if (m.userData.glow != null) m.emissiveIntensity = m.userData.glow * l; const b = m.userData.basic; if (b) m.color.copy(b[0]).lerp(b[1], l); if (m.name === 'halo') m.opacity = 0.16 * l; if (m.name === 'lampGlow') m.opacity = 0.42 * l; if (m.name === 'tipGlow') m.opacity = 0.5 * l; } } };
   CACHE.set(ctx, C); return C;
 }
