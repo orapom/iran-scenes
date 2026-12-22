@@ -11,7 +11,7 @@ import { LAMP_D, P1, LV } from './ziggurat.js';
 
 export function groundHeight(gn, gn2, court, x, z) {
   const d = Math.max(Math.abs(x), Math.abs(z));
-  let y = fbm2(gn2, x * 0.006, z * 0.006, 3) * 1.6 + fbm2(gn, x * 0.05, z * 0.05, 2) * 0.12 + fbm2(gn, x * 0.25, z * 0.25, 2) * 0.07;
+  let y = fbm2(gn2, x * 0.006, z * 0.006, 3) * (0.45 + 1.15 * smooth(240, 340, d)) + fbm2(gn, x * 0.05, z * 0.05, 2) * 0.12 + fbm2(gn, x * 0.25, z * 0.25, 2) * 0.07;
   y *= smooth(court, court + 40, d);
   if (d > 600) y += (d - 600) * 0.004;
   return y - 0.02;
@@ -40,7 +40,8 @@ export function groundMesh(tex, cracks, court, gn, gn2) {
         float near = 1.0 - smoothstep(25.0, 110.0, dist), close = 1.0 - smoothstep(4.0, 30.0, dist);
         gNear = near;
         // compacted clay: pale grey-buff, browner in patches, every scale of grain
-        vec3 soil = mix(vec3(0.33, 0.255, 0.19), vec3(0.50, 0.41, 0.31), smoothstep(0.25, 0.75, A.a));
+        vec3 soil = mix(vec3(0.30, 0.235, 0.175), vec3(0.47, 0.385, 0.29), smoothstep(0.2, 0.8, A.a));
+        soil *= 0.86 + 0.22 * smoothstep(0.3, 0.7, texture2D(uDetail, p * 0.035 + 0.5).a);   // broad mottling: damp and dry patches
         soil *= 1.0 - 0.14 * smoothstep(0.55, 0.8, B.g) * near;                    // darker, damper hollows
         soil *= 0.85 + 0.26 * B.r;
         soil *= mix(1.0, 0.86 + 0.28 * Cc.r, near);
@@ -173,8 +174,8 @@ export function plants(scene, { R, gn, gn2, court, encl, avoid, cams }) {
   const blocked = (x, z) => avoid.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) || cams.some(([cx, cz]) => (x - cx) ** 2 + (z - cz) ** 2 < 30);
   // clumps of dry grass, in natural patches: cluster centres where a broad noise allows, a few tufts round each
   const tm = windy(new MeshStandardMaterial({ color: 0xffffff, roughness: 1, side: DoubleSide, vertexColors: true }), 'cz-tuft2', 1.6);
-  const N = 22000, tufts = new InstancedMesh(tuftGeometry(R), tm, N); let n = 0;
-  for (let tries = 0; tries < 30000 && n < N; tries++) {
+  const N = 9000, tufts = new InstancedMesh(tuftGeometry(R), tm, N); let n = 0;
+  for (let tries = 0; tries < 16000 && n < N; tries++) {
     // centres: half near the cameras (the foreground), the rest over the inner enclosure
     let x, z;
     if (tries % 2) { const cm = cams[tries % cams.length], a = R() * 6.28, rr = 3 + Math.pow(R(), 0.7) * 70; x = cm[0] + Math.cos(a) * rr; z = cm[1] + Math.sin(a) * rr; }
@@ -182,26 +183,26 @@ export function plants(scene, { R, gn, gn2, court, encl, avoid, cams }) {
     const d = Math.max(Math.abs(x), Math.abs(z));
     if (d < court + 2 || d > encl + 40 || Math.abs(d - encl) < 2.2 || blocked(x, z)) continue;
     const dens = smooth(0.42, 0.72, fbm2(gn, x * 0.04 + 4, z * 0.04, 3) * 0.5 + 0.5);
-    if (R() > dens * 0.9 + 0.04) continue;
-    const k = 1 + Math.floor(R() * R() * 9), rad = 0.25 + R() * 1.2;
+    if (R() > dens * 0.75) continue;
+    const k = 1 + Math.floor(R() * R() * 12), rad = 0.3 + R() * 1.6;
     const dry = R();
     for (let j = 0; j < k && n < N; j++) {
       const a = R() * 6.28, rr = Math.sqrt(R()) * rad, tx = x + Math.cos(a) * rr, tz = z + Math.sin(a) * rr;
       if (blocked(tx, tz)) continue;
-      const s = 0.6 + R() * 0.9;
-      o.position.set(tx, gh(tx, tz), tz); o.rotation.set(0, R() * 6.28, 0); o.scale.set(s, s * (0.7 + R() * 0.6), s); o.updateMatrix();
+      const s = 0.35 + R() * R() * 0.8;
+      o.position.set(tx, gh(tx, tz), tz); o.rotation.set(0, R() * 6.28, 0); o.scale.set(s * 1.2, s * (0.4 + R() * 0.5), s * 1.2); o.updateMatrix();
       tufts.setMatrixAt(n, o.matrix);
-      c.setRGB(0.76, 0.67, 0.46).lerp(new Color(0.55, 0.56, 0.38), dry * 0.7).multiplyScalar(0.8 + R() * 0.3); tufts.setColorAt(n, c); n++;
+      c.setRGB(0.70, 0.62, 0.44).lerp(new Color(0.36, 0.48, 0.20), dry < 0.25 ? 0.9 : dry * 0.4).multiplyScalar(0.8 + R() * 0.3); tufts.setColorAt(n, c); n++;
     }
   }
-  for (let t = 0; t < 12000 && n < N; t++) {      // the near ground: clumps among the pebbles a few metres off
+  for (let t = 0; t < 7000 && n < N; t++) {      // the near ground: clumps among the pebbles a few metres off
     const cm = cams[t % cams.length], a = R() * 6.28, rr = 3.5 + Math.pow(R(), 1.3) * 30, x = cm[0] + Math.cos(a) * rr, z = cm[1] + Math.sin(a) * rr;
-    if (blocked(x, z) || R() > 0.25 + 0.75 * smooth(0.35, 0.65, fbm2(gn, x * 0.09, z * 0.09 + 3, 3) * 0.5 + 0.5)) continue;
-    const s = 0.5 + R() * 0.9;
-    o.position.set(x, gh(x, z), z); o.rotation.set(0, R() * 6.28, 0); o.scale.set(s, s * (0.6 + R() * 0.7), s); o.updateMatrix(); tufts.setMatrixAt(n, o.matrix);
+    if (blocked(x, z) || R() > 0.1 + 0.8 * smooth(0.4, 0.7, fbm2(gn, x * 0.09, z * 0.09 + 3, 3) * 0.5 + 0.5)) continue;
+    const s = 0.35 + R() * R() * 0.7;
+    o.position.set(x, gh(x, z), z); o.rotation.set(0, R() * 6.28, 0); o.scale.set(s * 1.2, s * (0.4 + R() * 0.5), s * 1.2); o.updateMatrix(); tufts.setMatrixAt(n, o.matrix);
     c.setRGB(0.74, 0.65, 0.45).lerp(new Color(0.52, 0.53, 0.37), R() * 0.7).multiplyScalar(0.75 + R() * 0.35); tufts.setColorAt(n, c); n++;
   }
-  for (let t = 0; t < 900 && n < N; t++) {       // just in front of the main view: a few big clumps, unevenly spread
+  for (let t = 0; t < 120 && n < N; t++) {       // just in front of the main view: a few big clumps, unevenly spread
     const cm = cams[0], a = Math.atan2(-cm[1], -cm[0]) + (R() - 0.5) * 1.1, rr = 6 + R() * 12, x = cm[0] + Math.cos(a) * rr, z = cm[1] + Math.sin(a) * rr;
     if (blocked(x, z) || fbm2(gn, x * 0.15, z * 0.15 + 5, 2) < -0.05) continue;
     const s = 0.6 + R() * 0.8;
@@ -281,17 +282,44 @@ export function plants(scene, { R, gn, gn2, court, encl, avoid, cams }) {
 // pebbles and brick fragments on the ground round the cameras and the ruins: [x, y, z, size] for rubbleMesh
 export function groundBits(R, { gn, gn2, court, cams, ruins }) {
   const out = [];
-  for (const cm of cams) for (let i = 0; i < 7000; i++) {
+  for (const cm of cams) for (let i = 0; i < 3500; i++) {
     const a = R() * 6.28, rr = 1.5 + Math.pow(R(), 1.8) * 40, x = cm[0] + Math.cos(a) * rr, z = cm[1] + Math.sin(a) * rr;
     if (Math.max(Math.abs(x), Math.abs(z)) < court) continue;
-    out.push([x, groundHeight(gn, gn2, court, x, z) - 0.02, z, 0.06 + Math.pow(R(), 4) * 0.35, R() < 0.55 ? 1 : 2]);
+    out.push([x, groundHeight(gn, gn2, court, x, z) - 0.02, z, 0.05 + Math.pow(R(), 3) * 0.28, R() < 0.55 ? 1 : 2]);
   }
-  for (const [x0, z0, x1, z1] of ruins) for (let i = 0; i < 70; i++) {     // fallen brick at the foot of a ruined wall
-    const alongX = x1 - x0 > z1 - z0, t = R(), off = (R() < 0.5 ? -1 : 1) * (0.7 + Math.pow(R(), 2) * 1.8);
+  for (const [x0, z0, x1, z1] of ruins) for (let i = 0; i < 45; i++) {     // fallen brick at the foot of a ruined wall
+    const alongX = x1 - x0 > z1 - z0, t = R(), off = (R() < 0.5 ? -1 : 1) * (0.6 + Math.pow(R(), 2.5) * 1.2);
     const x = alongX ? x0 + (x1 - x0) * t : (x0 + x1) / 2 + off, z = alongX ? (z0 + z1) / 2 + off : z0 + (z1 - z0) * t;
-    out.push([x, groundHeight(gn, gn2, court, x, z), z, 0.2 + R() * 0.4]);
+    out.push([x, groundHeight(gn, gn2, court, x, z) - 0.04, z, 0.12 + R() * 0.3]);
   }
   return out;
 }
 
 export { LAMP_D };
+
+// earth slumped against the low ruined walls (r18, r28, r36): each wall stands half-buried in a rounded bank of
+// washed-down mud brick and dust, highest against the wall and dying out a metre or two from it. One mesh, drawn
+// with the ground's own material so the bank and the plain are one soil.
+export function ruinBanks(mat, ruins, gh, gn) {
+  const P = [], I = [];
+  for (const [x0, z0, x1, z1, h] of ruins) {
+    const m = 1.2, step = 0.2, ax = x0 - m, az = z0 - m;
+    const nx = Math.ceil((x1 - x0 + 2 * m) / step), nz = Math.ceil((z1 - z0 + 2 * m) / step), base = P.length / 3;
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+      const x = ax + i * step, z = az + j * step;
+      const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), d = Math.hypot(dx, dz);
+      const w = 0.4 + 0.35 * (0.5 + 0.5 * fbm2(gn, x * 0.3, z * 0.3, 2));
+      const t = Math.max(0, 1 - d / w), bank = h * (0.22 + 0.15 * fbm2(gn, x * 0.5 + 9, z * 0.5, 2)) * t * t * (3 - 2 * t);
+      const edge = i === 0 || j === 0 || i === nx || j === nz;
+      P.push(x, gh(x, z) + bank - (edge ? 0.06 : 0.005), z);
+    }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const a = base + j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+      I.push(a, c, b, b, c, d);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals();
+  const mesh = new Mesh(g, mat); mesh.receiveShadow = true;
+  return mesh;
+}

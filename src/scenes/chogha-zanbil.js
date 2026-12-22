@@ -15,7 +15,8 @@ import { makeLayout, wallMesh, mudMesh, rubbleMesh, brickMaterial, Builder, LV, 
 import { detailTextures, crackTexture } from './chogha-zanbil/textures.js';
 import { simplex2, fbm2 } from './chogha-zanbil/noise.js';
 import { U } from './chogha-zanbil/shade.js';
-import { groundMesh, plants, groundBits, groundHeight } from './chogha-zanbil/ground.js';
+import { makePeople } from '../lib/people.js';
+import { groundMesh, plants, groundBits, groundHeight, ruinBanks } from './chogha-zanbil/ground.js';
 
 const COURT = 66;      // the paved court reaches this far from the centre (half-width of its square)
 const ENCL = 190;      // the ruined wall of the inner enclosure (half-width)
@@ -24,7 +25,7 @@ const ENCL = 190;      // the ruined wall of the inner enclosure (half-width)
 // the phone a little closer and wider, so the ziggurat fills the narrow frame and the ruins fill its foot
 const VIEW = {
   wide: { pos: new Vector3(155, 1.7, 177), look: new Vector3(-4, 13.5, -2), fov: 26 },
-  tall: { pos: new Vector3(118, 1.6, 135), look: new Vector3(-8, 14.0, -2), fov: 38 },
+  tall: { pos: new Vector3(150, 1.6, 178), look: new Vector3(-31, 7.5, 28), fov: 31 },
 };
 
 // the temple foundations in the foreground: low walls of fired brick robbed to a ragged course or two
@@ -55,9 +56,10 @@ function build(ctx) {
   const brick = brickMaterial(tex);
 
   // ------------------------------------------------------------------ the ziggurat
-  T('zig', () => { scene.add(wallMesh(L, tex)); scene.add(mudMesh(L, tex)); });
+  const zig = T('zig', () => { const w = wallMesh(L, tex), mud = mudMesh(L, tex); scene.add(w.walls, w.over, mud); return { ...w, mud }; });
 
   // ------------------------------------------------------------------ the walls round it, the ruins, the altar
+  const standing = [];   // low walls and the altar: walked on and round in explore mode
   T('ruins', () => {
     const b = new Builder();
     for (let k = 0; k < 4; k++) {
@@ -97,33 +99,48 @@ function build(ctx) {
       if (along) b.ragged(1, -z1, -z0, y0, (s) => gh(s, z0) + h * (0.8 + 0.6 * fbm2(gn, s * 0.15, z0, 2)), x0, x1, R, 0.55, 3, 0.4);
       else b.ragged(0, x0, x1, y0, (s) => gh(x0, s) + h * (0.8 + 0.6 * fbm2(gn, x0, s * 0.15, 2)), z0, z1, R, 0.55, 3, 0.4);
     }
-    scene.add(shadowy(new Mesh(b.geometry(), brick)));
+    const rm = shadowy(new Mesh(b.geometry(), brick)); scene.add(rm); standing.push(rm);
     // the round altar before the gate on the left-hand face: stepped rings of brick
     const rings = [[3.6, 0.55], [3.1, 1.15], [2.7, 2.6]];
     let y = 0;
     for (const [r, top] of rings) {
       const g = new CylinderGeometry(r, r + 0.03, top - y, 48, 1); g.translate(0, (top + y) / 2, 0);
       g.setAttribute('aMat', new Float32BufferAttribute(new Float32Array(g.attributes.position.count), 1));
-      g.translate(-16, 0, LV[0].half + 7); scene.add(shadowy(new Mesh(g, brick))); y = top;
+      g.translate(-16, 0, LV[0].half + 7); const am = shadowy(new Mesh(g, brick)); scene.add(am); standing.push(am); y = top;
     }
   });
 
   // ------------------------------------------------------------------ the ground, plants, broken brick and pebbles
   const cams = [[VIEW.wide.pos.x, VIEW.wide.pos.z], [VIEW.tall.pos.x, VIEW.tall.pos.z]];
   const avoid = RUINS.map(([x0, z0, x1, z1]) => [x0 - 0.4, z0 - 0.4, x1 + 0.4, z1 + 0.4]);
-  T('ground', () => { for (const m of groundMesh(tex, cracks, COURT, gn, gn2)) scene.add(m); });
+  const grounds = T('ground', () => { const ms = groundMesh(tex, cracks, COURT, gn, gn2); for (const m of ms) scene.add(m); return ms; });
+  const banks = T('banks', () => { const m = ruinBanks(grounds[0].material, RUINS, gh, gn); scene.add(m); return m; });
   T('plants', () => plants(scene, { R, gn, gn2, court: COURT, encl: ENCL, avoid, cams }));
   T('rubble', () => scene.add(rubbleMesh(L, groundBits(R, { gn, gn2, court: COURT, cams, ruins: RUINS }))));
 
+  // ------------------------------------------------------------------ visitors: a few, as in the photographs
+  // a family before the gate of the left-hand face, a pair on the footpath from the plain, one by the altar
+  const spots = [[-2.5, 61.5, 2.9], [-1.4, 62.2, 3.1], [-0.6, 61.2, 3.0], [3.5, 63.5, 0.4], [-15, 64.5, 2.2],
+    [118, 145, 3.8], [119, 145.8, 3.9], [70, 98, 0.7], [58.5, 20, 4.7], [60, 12, 1.6]]
+    .map(([x, z, rot]) => ({ x, y: gh(x, z), z, rot }));
+  const crowd = T('people', () => makePeople({ points: spots, palette: 'city', seed: 1250, camera: VIEW.wide.pos, move: false, still: ctx.STILL,
+    mix: { manteau: 0.35, chador: 0.2, shirt: 0.2, jacket: 0.15, boy: 0.05, girl: 0.05 } }));
+  scene.add(crowd.group);
+
   // ------------------------------------------------------------------ the lamps on the base course
-  const lampMat = new MeshStandardMaterial({ color: 0x2a2826, roughness: 0.6, metalness: 0.3, emissive: 0x000000 });
+  const lampMat = new MeshStandardMaterial({ color: 0x7a6650, roughness: 0.6, metalness: 0.3, emissive: 0x000000 });
   T('lamps', () => {
     const at = [];
     for (let k = 0; k < 4; k++) {
       for (let j = 0; j < 19; j++) { const s = -LV[1].half + (j + 0.5) * P1; if (Math.abs(s) > 8.5) at.push([k, LAMP_D, LV[0].top, s]); }
+      // the terraces: a lamp at the foot of each upper stage, where its facing still stands
+      for (let i = 2; i <= 4; i++) for (let s = -LV[i].half + P1 / 2; s < LV[i].half; s += P1) if (Math.abs(s) > 3.5 && L.eSide(i, k, s) < 0.5) {
+        const [lx, lz] = [LV[i].half + 1.2, s]; const a = k * Math.PI / 2, ca = Math.round(Math.cos(a)), sa = Math.round(Math.sin(a));
+        at.push([k, lx, L.H(lx * ca + lz * sa, -lx * sa + lz * ca) , s]);
+      }
       for (const s of [-4.9, 4.9]) at.push([k, LAMP_D + 3.6, 0, s]);
     }
-    const m = new InstancedMesh(new BoxGeometry(0.42, 0.26, 0.32), lampMat, at.length), o = new Object3D();
+    const m = new InstancedMesh(new BoxGeometry(0.3, 0.18, 0.24), lampMat, at.length), o = new Object3D();
     at.forEach(([k, xo, y, s], i) => {
       const a = k * Math.PI / 2, ca = Math.round(Math.cos(a)), sa = Math.round(Math.sin(a));
       o.position.set(xo * ca + s * sa, y + 0.13, -xo * sa + s * ca); o.rotation.set(0, a, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
@@ -151,8 +168,22 @@ function build(ctx) {
     camera: { pos: camPos, look: camLook, fov: VIEW.wide.fov },
     sky: { ndc: SUN_NDC },
     flock: { yMin: 34, yMax: 60, zMin: -60, zMax: 60 },
+    // explore mode (src/explore.js): the whole inner enclosure at true scale: round the ziggurat on its paved court,
+    // in through any of the four gates and up the vaulted stair to the first terrace, on up the open flight to the
+    // second, over the slumped mud of the upper stages, and out among the temple foundations; or fly over it all.
+    // Walked on: the plain, the court, the ziggurat's walls, steps and mud core, the low walls; the arches over the
+    // doors and the stair vaults hang over hollows, so they are solids and the doorways stay open.
+    explore: {
+      bounds: [[-ENCL + 3, -ENCL + 3], [ENCL - 3, -ENCL + 3], [ENCL - 3, ENCL - 3], [-ENCL + 3, ENCL - 3]],
+      ground: [...grounds, banks, zig.walls, zig.mud, ...standing],
+      solids: () => [zig.over],
+      eye: 1.6, step: 0.42, head: 2.0, radius: 0.3, cell: 0.2,
+      fly: { maxY: 120, up: 25 },
+      debug: /[?&]debug=1/.test(location.search),
+    },
     update(t, dt, camera) {
       U.uTime.value = t;
+      crowd.update(t, dt, camera);
       const a = camera.aspect, tall = a < 0.8, v = tall ? VIEW.tall : VIEW.wide;
       camPos.copy(v.pos); camLook.copy(v.look);
       if (camera.fov !== v.fov) { camera.fov = v.fov; camera.updateProjectionMatrix(); }
@@ -169,16 +200,18 @@ function build(ctx) {
     },
     applyColors(col, night) {
       U.uNight.value = night;
+      crowd.applyColors(col, night);
+      crowd.setFill(0.16 * night, 0.13 * night, 0.1 * night);
       lights.hemi.color.copy(col.sky1).lerp(new Color(0xfff4e6), MathUtils.lerp(0.55, 0.3, night));
       lights.hemi.groundColor.set(night > 0.5 ? 0x14100c : 0xc9a47c);
-      lights.hemi.intensity = MathUtils.lerp(1.3, 0.16, night);
+      lights.hemi.intensity = MathUtils.lerp(1.3, 0.22, night);
       lights.back.intensity = MathUtils.lerp(0.3, 0.06, night);
       lights.key.intensity = 0;
       sunNow.lerpVectors(sunDay, sunNight, night);
       sun.position.copy(sun.target.position).add(sunNow);
       sun.color.set(0xfff2df).lerp(new Color(0xb4c0d8), night);
       sun.intensity = MathUtils.lerp(4.0, 0.34, night);
-      lampMat.emissive.copy(black).lerp(warm, night * night).multiplyScalar(4);
+      lampMat.emissive.copy(black).lerp(warm, night * night).multiplyScalar(1.3);
       if (sunLast.distanceToSquared(sunNow) > 1e-4 || shadowFrames > 0) { sunLast.copy(sunNow); renderer.shadowMap.needsUpdate = true; shadowFrames--; }
       // the bright, dusty air of Khuzestan: a pale warm haze by day, deep blue by night
       U.uHaze.value.copy(col.sky3).lerp(hazeDay, 0.55 * (1 - night));

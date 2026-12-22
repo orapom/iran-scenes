@@ -17,10 +17,11 @@
 //   brickMaterial(tex) / mud material: colour, brick courses, weathering, and the floodlights by night.
 import {
   BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, Color, Uint32BufferAttribute,
-  InstancedMesh, BoxGeometry, Object3D,
+  InstancedMesh, IcosahedronGeometry, Object3D,
 } from 'three';
 import { simplex2, fbm2, ridged, smooth } from './noise.js';
 import { HEAD, addUniforms, hazeFrag } from './shade.js';
+import { addGateStair, stairY } from './gate-stair.js';
 
 // tops and half-widths (m) of the base course and the four stages that still show (measured from the photos taken
 // square on: the stage tops stand at about a quarter, a half and two thirds of the surviving height)
@@ -47,6 +48,9 @@ export function makeLayout(seed = 4411) {
     let e = ERODE[i] + 0.75 * fbm2(n1, s * 0.03 + side * 7.3 + i * 19.1, i * 2.7 + side, 3);
     if (i === 2 && Math.abs(s) < 10) e -= 0.35;             // above the gates the facing still stands
     if (i === 3 && Math.abs(s) < 6) e -= 0.2;
+    // r27: across the middle-left of the left-hand face the second stage's facing is gone, a broad shelf of slumped
+    // mud and broken brick lies between the first and third stages
+    if (i === 2 && side === 3) e += 0.6 * smooth(8, 13, s) * smooth(36, 30, s);
     if (i === 4 && ((side === 3 && s > 4) || (side === 2 && s < -2))) e -= 0.55;   // below the temple corner the facing stands
     return smooth(0.3, 0.72, e);
   }
@@ -95,7 +99,9 @@ export function makeLayout(seed = 4411) {
     // the mound's crest: broken into knobs and notches by rain cutting back from every side
     const crest = ridged(n1, x * 0.085 + 9, z * 0.085, 3);
     h += dome * smooth(0.0, 0.5, dome) * (crest - 0.45) * 1.1;
-    h += fbm2(n4, x * 0.3, z * 0.3, 3) * 0.14 + fbm2(n2, x * 1.1, z * 1.1, 2) * 0.05;
+    h += fbm2(n4, x * 0.18, z * 0.18, 3) * 0.12 + fbm2(n2, x * 0.9, z * 0.9, 2) * 0.025;
+    // the stairway in from each gate: the core is cut down below its steps (their side walls hide the cut)
+    { const sx = Math.abs(x) > Math.abs(z), sy = stairY(sx ? Math.abs(x) : Math.abs(z), sx ? z : x); if (sy !== null) h = Math.min(h, sy - 0.15); }
     if (o) { o.slope = Math.min(1, slope); o.gully = gully; o.dome = dome; }
     return h;
   }
@@ -122,6 +128,7 @@ export class Builder {
     if (faces.includes('t')) this.quad(P(x0, y1, s0), P(x0, y1, s1), P(x1, y1, s1), P(x1, y1, s0), [0, 1, 0], mat);
     if (faces.includes('a')) this.quad(P(x1, y0, s0), P(x0, y0, s0), P(x0, y1, s0), P(x1, y1, s0), N(0, 0, -1), mat);
     if (faces.includes('b')) this.quad(P(x0, y0, s1), P(x1, y0, s1), P(x1, y1, s1), P(x0, y1, s1), N(0, 0, 1), mat);
+    if (faces.includes('u')) this.quad(P(x0, y0, s1), P(x0, y0, s0), P(x1, y0, s0), P(x1, y0, s1), [0, -1, 0], mat);
   }
   // a wall whose top is broken: columns 0.35-1.6 m wide, each standing to a different course; where a column's
   // facing has fallen out it stands back. top may be a number or a function of s.
@@ -150,7 +157,7 @@ const GATE = 7.6;   // half-width of a gate (its two towers) on stage 1
 export const sideToWorld = (k, xo, s) => { const a = k * Math.PI / 2, ca = Math.round(Math.cos(a)), sa = Math.round(Math.sin(a)); return [xo * ca + s * sa, -xo * sa + s * ca]; };
 
 export function wallGeometry(L, seed = 77) {
-  const b = new Builder();
+  const b = new Builder(), over = new Builder();   // over: what hangs over a hollow (arches, vaults)
   const r = (() => { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
   for (let k = 0; k < 4; k++) {
     // base course: a low, pale skirt of large modern-restored bricks all round, broken by the gate steps
@@ -166,7 +173,8 @@ export function wallGeometry(L, seed = 77) {
       const wsum = ws.reduce((a, c) => a + c, 0);
       let sCur = -Hh, prevTop = top;
       for (let j = 0; j < count; j++) {
-        const P = (ws[j] / wsum) * 2 * Hh, proj = i === 1 ? 0.5 : 0.32 + r() * 0.25;
+        // buttresses stand out little (r27, r38): the faces read as long bands with shallow vertical breaks
+        const P = (ws[j] / wsum) * 2 * Hh, proj = i === 1 ? 0.42 : 0.16 + r() * 0.16;
         const s0 = sCur + (j ? rec : -proj), s1 = sCur + P - (j < count - 1 ? rec : -proj);
         sCur += P;
         const sc = (s0 + s1) / 2;
@@ -178,8 +186,10 @@ export function wallGeometry(L, seed = 77) {
             continue;
           }
         }
-        if (i === 2 && Math.abs(sc) < 3.2) {      // the stairway up the middle of the second stage: a gap in the facing
-          prevTop = y0 + 0.5; continue;
+        if (i === 2 && s0 < 1.75 && s1 > -1.75) {  // the stairway up the middle of the second stage (gate-stair.js): a gap in the facing
+          if (s0 < -1.75) b.ragged(k, Hh - thick, Hh + proj, y0, top - 0.3, s0, -1.6, r, 0.15);
+          if (s1 > 1.75) b.ragged(k, Hh - thick, Hh + proj, y0, top - 0.3, 1.6, s1, r, 0.15);
+          prevTop = top - 0.3; continue;
         }
         const [mx, mz] = sideToWorld(k, Hh - thick - 0.8, sc);
         const mudBehind = L.H(mx, mz);
@@ -190,29 +200,22 @@ export function wallGeometry(L, seed = 77) {
           if (r() < 0.6) b.ragged(k, Hh - thick, Hh + proj * 0.5, y0, y0 + 0.4 + r() * 1.3, s0, s1, r, 0.9);
           prevTop = y0; continue;
         }
-        const rough = i === 1 ? 0.06 : 0.1 + e * 0.9;
-        b.ragged(k, Hh - thick, Hh + proj, y0, pt, s0, s1, r, rough);
+        // tops: mostly level along a panel, broken by a few deep notches and a crumbled, rounded skyline
+        const rough = i === 1 ? 0.06 : 0.06 + e * 0.45;
+        const ws2 = i === 1 ? 1 : 1.8;
+        if (i > 1 && r() < 0.3 + e * 0.4 && s1 - s0 > 3) {   // a notch where the facing has broken away a metre or two
+          const nw = 0.8 + r() * 1.8, ns = s0 + 0.4 + r() * (s1 - s0 - nw - 0.8);
+          const nt = Math.max(y0 + 0.3, pt - 0.6 - r() * 1.8);
+          b.ragged(k, Hh - thick, Hh + proj, y0, pt, s0, ns, r, rough, 0, ws2);
+          b.ragged(k, Hh - thick, Hh + proj - 0.1, y0, (s) => nt + 0.5 * Math.abs((s - ns) / nw - 0.5), ns, ns + nw, r, 0.3, 0, 0.6);
+          b.ragged(k, Hh - thick, Hh + proj, y0, pt, ns + nw, s1, r, rough, 0, ws2);
+        } else b.ragged(k, Hh - thick, Hh + proj, y0, pt, s0, s1, r, rough, 0, ws2);
         // the recess after this panel: the wall stands back, a little lower than the panels on both sides
         if (j < count - 1) {
-          const nt = Math.min(pt, prevTop) - (i === 1 ? 0.12 : 0.3 + r() * 0.5);
-          b.ragged(k, Hh - thick, Hh, y0, Math.max(y0 + 0.3, nt), s1, s1 + 2 * rec, r, i === 1 ? 0.03 : 0.3 + e);
+          const nt = Math.min(pt, prevTop) - (i === 1 ? 0.12 : 0.1 + r() * 0.3);
+          b.ragged(k, Hh - thick, Hh, y0, Math.max(y0 + 0.3, nt), s1, s1 + 2 * rec, r, i === 1 ? 0.03 : 0.15 + e * 0.5);
         }
         prevTop = pt;
-      }
-    }
-    // the stairway up the second stage: from the first terrace to the top of the second, between two cheek walls
-    {
-      const H2 = LV[2].half, y0 = LV[1].top, y1 = LV[2].top, n = 18, run = 6.0 / n;
-      for (let qq = 0; qq < n; qq++) {
-        const yA = y0 + ((qq + 1) / n) * (y1 - y0 - 0.3);
-        b.box(k, H2 - 1.5, H2 + 6.0 - qq * run, y0 - 0.2, yA, -2.0, 2.0, 0, 'ot');
-      }
-      for (const sg of [-1, 1]) {
-        const sA = sg < 0 ? -3.1 : 2.0, sB = sg < 0 ? -2.0 : 3.1;
-        for (let qq = 0; qq < 6; qq++) {     // the cheeks: stepping down with the stair, broken at their tops
-          const xa = H2 + qq * 1.0, ytop = y1 + 0.5 - (qq / 6) * (y1 - y0) - r() * 0.5;
-          b.box(k, xa - 0.5, xa + 1.0, y0 - 0.2, Math.max(y0 + 0.4, q(ytop)), sA, sB, 0);
-        }
       }
     }
     // the gate of stage 1: two towers, between them a recessed front with a round-arched door, steps up from the court
@@ -230,11 +233,11 @@ export function wallGeometry(L, seed = 77) {
     for (let qq = 0; qq < steps; qq++) {
       const a0 = (qq / steps) * Math.PI / 2, a1 = ((qq + 1) / steps) * Math.PI / 2;
       const yA = spring + Math.sin(a0) * dw, yB = spring + Math.sin(a1) * dw, half = Math.cos(a1) * dw;
-      b.box(k, Hh - 0.4, fx, yA, yB, -dw, -half, 0, 'ob');
-      b.box(k, Hh - 0.4, fx, yA, yB, half, dw, 0, 'oa');
+      over.box(k, Hh - 0.4, fx, yA, yB, -dw, -half, 0, 'obu');
+      over.box(k, Hh - 0.4, fx, yA, yB, half, dw, 0, 'oau');
     }
-    b.box(k, Hh - 0.4, fx, spring + dw, LV[1].top + 0.2, -dw, dw, 0, 'ot');
-    b.box(k, Hh - 2.4, Hh - 0.4, 1.0, spring + dw, -dw, dw, 2, 'o');           // the dark passage beyond the door
+    over.box(k, Hh - 0.4, fx, spring + dw, LV[1].top + 0.2, -dw, dw, 0, 'otu');
+    addGateStair(b, over, k);                                                  // the vaulted stair in through the gate
     b.box(k, Hh - 0.4, fx, 0.95, 1.0, -dw, dw, 1, 't');                        // the threshold
     const n = 5, run = (out - 0.9) / n;
     for (let qq = 0; qq < n; qq++) b.box(k, fx, fx + (n - qq) * run, 0, (qq + 1) * (1.0 / n), -2.2, 2.2, 1, 'ot');
@@ -251,7 +254,8 @@ export function wallGeometry(L, seed = 77) {
     b.ragged(1, -cz - 0.4, -cz + 0.6, T.y0, T.top - 0.2, cx - 2.6, cx + 0.4, r, 0.2);
     b.ragged(1, -cz - 0.4, -cz + 0.6, T.y0, T.top - 1.6, cx - 8.6, cx - 6.2, r, 0.5);
   }
-  return b.geometry();
+  const g = b.geometry(); g.userData.over = over.geometry();
+  return g;
 }
 
 // ---------------------------------------------------------------- broken brick: heaps at the feet of broken walls
@@ -276,7 +280,8 @@ export function rubbleMesh(L, extra = [], seed = 911) {
     pts.push([x, L.H(x, z), z, 0.45 + r() * 0.6]);
   }
   for (const p of extra) pts.push(p);
-  const geo = new BoxGeometry(0.38, 0.1, 0.38);
+  // a worn lump: broken brick and pebbles alike are rounded by wind and half sunk in dust
+  const geo = new IcosahedronGeometry(0.25, 0); geo.scale(0.8, 0.5, 0.7);
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
   mat.onBeforeCompile = (sh) => {
     addUniforms(sh);
@@ -289,12 +294,12 @@ export function rubbleMesh(L, extra = [], seed = 911) {
     o.rotation.set((r() - 0.5) * 1.4, r() * 6.28, (r() - 0.5) * 1.4);
     if (kind) {                                          // a pebble: squat, rounded by its size alone
       o.scale.set(sz * (0.6 + r() * 0.5), sz * (1.2 + r()), sz * (0.5 + r() * 0.5));
-      c.setRGB(...(kind === 1 ? [0.40, 0.37, 0.34] : [0.46, 0.36, 0.27])).multiplyScalar(0.7 + r() * 0.4);
+      c.setRGB(...(kind === 1 ? [0.44, 0.40, 0.35] : [0.50, 0.40, 0.31])).multiplyScalar(0.75 + r() * 0.3);
     } else {
       const f = r() < 0.6 ? 0.35 + r() * 0.5 : 1;       // most are broken pieces
       o.scale.set(sz * f * (0.6 + r() * 0.6), sz * (0.8 + r() * 0.8), sz * (0.4 + r() * 0.7));
       const pale = r() < 0.2;
-      c.setRGB(0.52, 0.35, 0.24).lerp(new Color(0.62, 0.53, 0.42), pale ? 0.8 : r() * 0.3).multiplyScalar(0.75 + r() * 0.3);
+      c.setRGB(0.50, 0.36, 0.26).lerp(new Color(0.58, 0.50, 0.40), pale ? 0.8 : 0.25 + r() * 0.35).multiplyScalar(0.72 + r() * 0.28);
     }
     o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c);
   });
@@ -308,24 +313,33 @@ const BRICK = {
   dust: new Color('#cdb08b'), salt: new Color('#e2d8c6'), flood: new Color('#ffb066'),
 };
 
-// the floodlights: one lamp on the base course before each stage-1 panel, aimed up the wall. Gives the light
-// arriving at a point (local = world coordinates) whose outward normal is no.
+// the floodlights (r18, f71): a row of lamps at the foot of every standing stage, one per stage-1 panel pitch, on
+// the base course and on each terrace, aimed up the wall above it, so each stage shows a band of warm pools; the
+// gate has a lamp before each tower. Gives the light arriving at a point (local = world coordinates) whose outward
+// normal is no. The mud above, out of the lamps' reach, stays dark.
 export const LAMPS = `
   float lampAt(vec3 p, vec3 no) {
-    float ax = abs(p.x), az = abs(p.z);
+    float ax = abs(p.x), az = abs(p.z), d = max(ax, az);
     bool sx = ax > az;
     vec2 od = sx ? vec2(sign(p.x), 0.0) : vec2(0.0, sign(p.z));
     float sAlong = sx ? p.z : p.x;
-    float dOut = ${LAMP_D.toFixed(2)} - max(ax, az);
-    float sl = mod(sAlong + ${LV[1].half.toFixed(2)}, ${P1.toFixed(4)}) - ${(P1 / 2).toFixed(4)};
-    float ly = 1.35;
-    if (abs(sAlong) < 8.5) { sl = abs(sAlong) - 4.9; dOut += 3.6; ly = 0.2; }   // the gate: a lamp before each tower
+    // the wall this point belongs to: the innermost stage whose face is at or outside it
+    float half_ = ${LV[1].half.toFixed(2)}, ly = 1.35, gain = 9.0, wide = 0.45;
+    if (d < ${(LV[4].half + 0.7).toFixed(2)}) { half_ = ${LV[4].half.toFixed(2)}; ly = ${(LV[3].top + 0.1).toFixed(2)}; gain = 5.0; wide = 0.9; }
+    else if (d < ${(LV[3].half + 0.7).toFixed(2)}) { half_ = ${LV[3].half.toFixed(2)}; ly = ${(LV[2].top + 0.1).toFixed(2)}; gain = 6.0; wide = 0.8; }
+    else if (d < ${(LV[2].half + 0.7).toFixed(2)}) { half_ = ${LV[2].half.toFixed(2)}; ly = ${(LV[1].top + 0.1).toFixed(2)}; gain = 7.0; wide = 0.7; }
+    float dOut = half_ + 1.2 - d;
+    float pitch = ${P1.toFixed(4)};
+    float sl = mod(sAlong + half_, pitch) - pitch * 0.5;
+    if (half_ > 50.0 && abs(sAlong) < 8.5) { sl = abs(sAlong) - 4.9; dOut += 3.6; ly = 0.2; }   // the gate: a lamp before each tower
     float hgt = max(p.y - ly, 0.0);
     float r2 = sl * sl + hgt * hgt + dOut * dOut;
-    float cone = exp(-pow(sl / (0.45 + 0.42 * hgt + 0.3 * abs(dOut)), 2.0));
+    float cone = exp(-pow(sl / (wide + 0.42 * hgt + 0.3 * abs(dOut)), 2.0));
     float facing = clamp(dot(no.xz, od), 0.0, 1.0) * 0.92 + 0.08 * clamp(no.y, 0.0, 1.0);
     float up = smoothstep(-0.2, 0.6, p.y - ly);
-    return 9.0 / (r2 + 1.0) * cone * facing * up * step(0.0, dOut);
+    // a faint amber wash over the whole face from the row of lamps together (r18), fading up the wall
+    float wash = 0.05 * facing * step(0.0, dOut) * exp(-hgt / 6.0) * step(d, 56.0);
+    return gain / (r2 + 1.0) * cone * facing * up * step(0.0, dOut) + wash;
   }`;
 
 export function brickMaterial(tex) {
@@ -363,9 +377,9 @@ export function brickMaterial(tex) {
         vec2 f = vec2(fract(u), fract(cy));
         float fw = max(fwidth(cy), fwidth(u) * bw / ch);
         float vis = 1.0 - smoothstep(0.4, 1.0, fw);
-        float visT = 1.0 - smoothstep(0.7, 1.6, fw);     // a brick's own tone still reads a little farther
+        float visT = 1.0 - smoothstep(0.35, 0.9, fw);     // a brick's own tone still reads a little farther
         float jd = min(min(f.x, 1.0 - f.x) * bw, min(f.y, 1.0 - f.y) * (horiz > 0.5 ? bw : ch));
-        gJoint = (1.0 - smoothstep(0.008, 0.02 + fw * 0.02, jd)) * vis;
+        gJoint = (1.0 - smoothstep(0.011, 0.026 + fw * 0.02, jd)) * vis;
         float h = hash12(vec2(col, row) + vMat * 17.0);
         float h2 = hash12(vec2(row, col) * 1.37 + 5.0);
         // original Elamite brick and modern repair: large ragged areas whose edges follow the bricks; the old bricks
@@ -380,7 +394,7 @@ export function brickMaterial(tex) {
         vec3 bc = vec3(tone) * mix(vec3(1.0), vec3(1.06, 0.97, 0.88), step(0.8, h2) * orig);   // some burnt redder
         float ins = 1.0 - step(0.5, abs(mod(row, 11.0) - 5.0));
         bc *= mix(vec3(1.0), vec3(1.04, 1.03, 0.95), ins * (1.0 - horiz));
-        bc = mix(bc, vec3(0.70, 0.68, 0.64) * mix(1.0, 0.75, orig) * (1.0 - 0.35 * isRuin), gJoint);
+        bc = mix(bc, vec3(0.62, 0.58, 0.53) * mix(1.0, 0.7, orig) * (1.0 - 0.35 * isRuin), gJoint);
         c *= mix(vec3(mix(0.97, 0.94, orig)), bc, visT);
         // brick edges rounded by wind and rain: the normal tilts at the joints
         float ex = 1.0 - smoothstep(0.0, mix(0.08, 0.22, orig), min(f.x, 1.0 - f.x));
@@ -409,7 +423,8 @@ export function brickMaterial(tex) {
         c *= 1.0 - damp * 0.3;
         c = mix(c, c * vec3(0.92, 0.86, 0.8), damp * 0.5);
         float salt = (1.0 - smoothstep(0.4, 1.4 + 1.0 * dA.r, rel)) * (1.0 - horiz) * smoothstep(0.45, 0.75, dA.g + 0.25 * texture2D(uDetail, st * 0.4).r);
-        c = mix(c, cSalt, salt * 0.55 * (1.0 - damp * 0.6));
+        salt *= smoothstep(0.55, 0.8, texture2D(uDetail, vec2(st.x * 0.03, vL.y * 0.05) + 0.71).a);   // only in irregular patches
+        c = mix(c, cSalt, salt * 0.45 * (1.0 - damp * 0.6));
         // putlog holes: small dark square holes left by the builders' scaffolding, scattered on the faces
         vec2 pc = vec2(st.x / 2.9, vL.y / 2.1); vec2 pi = floor(pc), pf = fract(pc);
         vec2 pp = vec2(0.25 + 0.5 * hash12(pi + 7.7), 0.55);
@@ -446,7 +461,7 @@ export function brickMaterial(tex) {
 
 // ---------------------------------------------------------------- the mud-brick core
 const MUD = {
-  buff: new Color('#d6bb93'), pale: new Color('#e2cba6'), brown: new Color('#b89170'), dark: new Color('#9a7656'),
+  buff: new Color('#b8946a'), pale: new Color('#c4a47a'), brown: new Color('#9a7453'), dark: new Color('#7c5c40'),
   grass: new Color('#a49a62'), green: new Color('#8d965a'), rubble: new Color('#a87a58'),
 };
 
@@ -476,9 +491,9 @@ export function mudMesh(L, tex, { N = 340, half = 52.3 } = {}) {
     c.lerp(MUD.dark, sl * gu * gu * 0.5);                                   // shadowed, damp gully floors
     // broken fired brick strewn over the slopes below the walls: a redder, darker tone in drifts
     const d = Math.max(Math.abs(x), Math.abs(z));
-    let near = 0; for (let i = 2; i <= 4; i++) near = Math.max(near, smooth(4.5, 0.5, Math.abs(d - LV[i].half - 1)));
+    let near = 0; for (let i = 2; i <= 4; i++) near = Math.max(near, smooth(6.5, 0.5, Math.abs(d - LV[i].half - 1)));
     const rb = near * smooth(0.0, 0.5, fbm2(gn, x * 0.15 + 3, z * 0.15, 3) + 0.15) * (y < 20 ? 1 : 0.3);
-    c.lerp(MUD.rubble, rb * 0.55);
+    c.lerp(MUD.rubble, rb * 0.75);
     // dry grass and a little spring green on the flat terraces, in patches
     const gr = smooth(0.15, 0.55, fbm2(gn, x * 0.09, z * 0.09 + 7, 3)) * smooth(0.93, 0.99, ny) * smooth(16, 7, y);
     c.lerp(MUD.grass, gr * 0.5).lerp(MUD.green, gr * gr * 0.25);
@@ -529,7 +544,7 @@ function mudMaterial(tex) {
         {
           vec3 dn = texture2D(uDetailN, gUV * 0.25).xyz * 2.0 - 1.0;
           vec3 dn2 = texture2D(uDetailN, gUV * 1.1 + 0.5).xyz * 2.0 - 1.0;
-          normal = normalize(normal + vec3(dn.xy * 0.4 + dn2.xy * 0.25 * (1.0 - smoothstep(80.0, 220.0, vDist)), 0.0));
+          normal = normalize(normal + vec3(dn.xy * 0.22 + dn2.xy * 0.12 * (1.0 - smoothstep(80.0, 220.0, vDist)), 0.0));
         }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += uNight * cFlood * diffuseColor.rgb * lampAt(vL, normalize(vNo));`);
@@ -539,8 +554,10 @@ function mudMaterial(tex) {
   return m;
 }
 
+// the walls as two meshes: `walls` stand on the ground (walked on in explore mode), `over` hangs over hollows
 export function wallMesh(L, tex) {
-  const mesh = new Mesh(wallGeometry(L), brickMaterial(tex));
-  mesh.castShadow = mesh.receiveShadow = true;
-  return mesh;
+  const geo = wallGeometry(L), mat = brickMaterial(tex);
+  const walls = new Mesh(geo, mat), over = new Mesh(geo.userData.over, mat);
+  for (const m of [walls, over]) m.castShadow = m.receiveShadow = true;
+  return { walls, over };
 }
