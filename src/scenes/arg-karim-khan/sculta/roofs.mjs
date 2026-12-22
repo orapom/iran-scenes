@@ -1,14 +1,12 @@
 // The standing-seam covers follow the overhead photograph.
 // Pitches, supports and heights are estimates. x and y are plan axes.
 export function roofs({part,put,block,box}) {
-  const high=(x,y)=>(Math.abs(x)<7.72&&y>46)||(Math.abs(y)<7.72&&Math.abs(x)>36);
-  const base=(x,y)=>high(x,y)?10.32:Math.abs(x)>36.4&&Math.abs(y)>46.8?8.64:8.85;
+  const base=(x,y)=>Math.abs(x)>36.4&&Math.abs(y)>46.8?8.64:8.85;
   function cover(x,y,w,d,across=false) {
-    // u along eaves, v up the pitch. The change in level at the iwans
-    // means the legs on one frame can stand on two different roofs.
+    // u along eaves, v up the pitch.
     const xy=(u,v)=>across?[x-v,y+u]:[x+u,y+v];
     const pitch=.072, angle=Math.atan(pitch)*180/Math.PI, slope=Math.hypot(1,pitch);
-    const h=high(x,y)?10.95:10.46;
+    const h=10.46;
     const beam=(name,u,z,width,height)=>block(name,...xy(u,0),z,
       across?d*slope:width,across?width:d*slope,height,across?[0,angle,0]:[angle,0,0]);
     for(const t of [-1,1]) {

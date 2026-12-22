@@ -63,17 +63,6 @@ export function interiors(kit) {
     }
   }
 
-  // A linked brick diamond course continues across the heads of the
-  // courtyard bays, stepping up over the three reception iwans.
-  const diamond=r=>profile([[0,r],[-r,0],[0,-r],[r,0]],-r*.16,r*.16);
-  part('knot','brick',diamond(.51)+' | cut('+profile([[0,.419],[-.419,0],[0,-.419],[.419,0]],-.16,.16)+')');
-  function frieze({b,p},x,v,z,w,h){
-    const n=Math.round(w/(1.28*h)),pitch=w/n;
-    b('sand',x,v+.095,z-h*.53,w,.19,h*1.06);
-    for(let i=0;i<n;i++) p('knot',x+(i-(n-1)/2)*pitch,v,z,0,pitch,1,h);
-    for(const t of [-1,1]) b('trim',x,v-.04,z+t*h*.52-.04,w,.17,.08);
-  }
-
   function palace(F,L,D,west=false){
     const {b,p,sub}=F, m=7.6, n=west?6:8, pitch=(L-m)/n;
     const back=west?8.85:7.4, rear=back-.34;
@@ -81,11 +70,11 @@ export function interiors(kit) {
     b('floor',0,back/2-.39,.02,2*L,back+.78,.55);
     b('floor',0,-.99,0,10,.46,.38);
     b('floor',0,-1.43,0,10,.44,.19);
-    b('roof',0,D/2-.18,10.07,15.44,D+.36,.25);
+    b('roof',0,D/2,8.65,15.2,D,.2);
     b('wood',0,-.065,8.31,12.8,.75,.48);
-    // The wooden eaves over the talar and the wings are a runtime part (parts/eaves.js).
-    b('sand',0,D/2,8.49,15.2,D,1.58);
-    frieze(F,0,-.18,9.23,15.2,.91);
+    // The wooden eaves and the brick parapet above them run level over the talar and the wings; both are runtime
+    // parts (parts/eaves.js, parts/brick-parapet.js).
+    b('sand',0,D/2,8.49,15.2,D,.17);
     b('cedar',0,2.58,8.38,13.16,5.28,.12);
     for(const s of [-1,1]){
       p('column',s*2.8,.48);
@@ -108,8 +97,6 @@ export function interiors(kit) {
       const c=s*(L+m)/2;
       if(D>back) b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
       b('roof',c,D/2,8.65,L-m,D,.2);
-      b('sand',c,.18,8.8,L-m,.35,.46);
-      frieze(F,c,-.09,7.94,L-m,.74);
       b('lime',c,back-.16,.57,L-m,.32,8.08);
       b('lime',s*(L-.18),back/2,.57,.36,back,8.08);
       b('stone',c,rear,.57,L-m,.07,1.02);
@@ -210,7 +197,6 @@ export function interiors(kit) {
       p('bay',x,0,0,0,30.1/28.8); p('spandrel',x,0,0,0,30.1/28.8);
       b('courtInfill',x,.89,0,5.02,.4,8.58);
     }
-    b('sand',s*21.35,.18,8.8,30.1,.35,.46);
     b('courtInfill',s*4.1,.33,0,4.43,.65,8.64);
     b('brick',s*4.1,12.22,0,4.43,.76,8.64);
     b('courtInfill',s*2.07,.76,0,.4,.44,8.64);
@@ -218,7 +204,7 @@ export function interiors(kit) {
   b('courtInfill',0,.31,3.14,3.8,.69,5.5);
   // The inward-facing portal reads as three blind arches above a
   // much smaller open doorway seen at the head of the watercourse.
-  part('gateSpandrel','courtBrick',cut(box(12.6,.22,8.38),
+  part('gateSpandrel','courtBrick',cut(box(12.6,.22,8.36),
     ...[-1,0,1].map(i=>profile(arch(i?3.29:3.85,i?.5:-.1,5.33,1.99,4.02*i),-.19,.19))));
   p('gateSpandrel',0,-.143);
   for(const t of [-1,1]){
@@ -227,8 +213,6 @@ export function interiors(kit) {
   }
   b('limestone',0,-.22,3.12,3.78,.39,.26);
   b('wood',0,-.25,3.03,3.26,.21,.11);
-  b('sand',0,.13,8.65,12.6,.32,.65);
-  frieze(east,0,-.3,7.94,72.8,.74);
   b('brick',0,12.25,3.14,3.8,.7,5.5);
   // A tree rises through a small open court in the northeast range.
   for(const [u,v,w,d] of [[-16.2,6.3,19.8,12.6],[-35.25,6.3,2.3,12.6],

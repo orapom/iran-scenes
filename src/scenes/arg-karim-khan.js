@@ -5,6 +5,7 @@ import { surfaces } from './arg-karim-khan/surfaces.js';
 import { garden } from './arg-karim-khan/garden.js';
 import { cutout } from './arg-karim-khan/footing-layout.js';
 import { build as eaves, courtRuns } from './arg-karim-khan/parts/eaves.js';
+import { build as parapet, parapetRuns } from './arg-karim-khan/parts/brick-parapet.js';
 import { partHooks } from '../lib/part.js';
 
 const views={
@@ -30,7 +31,7 @@ export default {
     const root=new Group(); root.name='Arg-e Karim Khan'; scene.add(root);
     const night={value:0}, M=surfaces(night);
     const solids=assembly(root,M);
-    root.add(eaves(ctx,courtRuns()));
+    root.add(eaves(ctx,courtRuns()),parapet(ctx,parapetRuns()));
     // Keep the plaza clear above the sunken bath and the exposed tower footing.
     const square=new Shape().moveTo(-100,-116).lineTo(-100,116).lineTo(100,116).lineTo(100,-116).closePath();
     square.holes.push(new Path().moveTo(-36.4,-59.4).lineTo(-7.6,-59.4).lineTo(-7.6,-46.8).lineTo(-36.4,-46.8).closePath());

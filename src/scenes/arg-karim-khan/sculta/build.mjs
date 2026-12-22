@@ -126,6 +126,7 @@ waterworks({part,put,block,lathe,list});
 part('windcatcher','brick',cut(box(5.9,3.8,6.17),
   ...range(11,i=>profile(arch(.34,2.93,5.68,.31,(i-5)*.46,4),-2.05,2.05))));
 put('windcatcher',5.21,54.1,10.07);
+block('brick',5.21,54.1,8.65,5.9,3.8,1.42);
 block('sand',5.21,54.1,16.24,6.38,4.23,.215);
 block('sand',5.21,54.1,12.79,6.05,3.94,.135);
 block('trim',5.21,54.1,11.19,6.03,3.91,.12);

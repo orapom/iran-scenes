@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 03
+- Changed: brick parapet with raised lozenges above the eaves, level all round the court
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-03.md
+
 ## 2026-12-22: build step 01r
 - Changed: courtyard brick warmed to the honey-buff of the photos, one brick on all four ranges
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
