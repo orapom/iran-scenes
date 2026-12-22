@@ -19,7 +19,9 @@ export const ZE = 10.4, ZB = 12.62;                 // the entrance wings and ba
 export const ZG = -10.46, ZGB = -11.4;              // the garden front and its bay
 export const ZS = 1.46;                             // where the sides step back
 export const LOG = { x: 11.8, z: -6.2, bay: 5.5, t: 0.5 };   // the corner loggias: the inner corner of their back walls; the wall beside the garden bay; the arcade's thickness
-export const OUTLINE = [[HX, ZS], [HX, ZE], [XB, ZE], [XB, ZB], [-XB, ZB], [-XB, ZE], [-HX, ZE], [-HX, ZS], [-HL, ZS], [-HL, ZG], [-XG, ZG], [-XG, ZGB], [XG, ZGB], [XG, ZG], [HL, ZG], [HL, ZS]];
+// the north-east side's bay: known only from inside (green-palace-031, 047, 053, 065, 167: three lights behind the bed, their glass about 1.6 m beyond the room's wall, +-0.25); its look outside is not known
+export const BAY_NE = { z: 5.67, p: [[-HX, 7.7], [-16.78, 6.72], [-16.78, 4.62], [-HX, 3.64]], mid: 1.57, side: 0.72, top: 5.93, shoulder: 5.7 };
+export const OUTLINE = [[HX, ZS], [HX, ZE], [XB, ZE], [XB, ZB], [-XB, ZB], [-XB, ZE], [-HX, ZE], ...BAY_NE.p, [-HX, ZS], [-HL, ZS], [-HL, ZG], [-XG, ZG], [-XG, ZGB], [XG, ZGB], [XG, ZG], [HL, ZG], [HL, ZS]];
 // ---- levels
 export const FOOT = -1.0, DADO = 2.08, TOP = 9.2, FRIEZE = 8.62, GARDEN = -0.5;     // the dado's ledge, the walls' head, the carved band's foot; the garden side's paving
 export const EAVE = { out: 1.05, y: TOP, bay: TOP + 0.3 };

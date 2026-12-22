@@ -5,7 +5,7 @@ import { whole } from '../../slices.js';
 import { Group } from 'three';
 import { bench, meshes, meshSteps, put, smooth } from '../../white-palace/rooms/props/kit.js';
 import { env, goods, goodPaints, rowV } from './materials.js';
-import { HALL as H, ST, COL, LAND, DOOR, LOW_DOOR, LAND_DOOR, HALL_LAMP, MIRROR_OPEN, RECEPTION_OPEN, REC } from './plan.js';
+import { HALL as H, ST, COL, LAND, DOOR, LOW_DOOR, LAND_DOOR, HALL_LAMP, MIRROR_OPEN, RECEPTION_OPEN, BEDROOM_OPEN, SM, REC } from './plan.js';
 import { ring, rect, field, WALL, WHITE, CREAM, SILVER } from './kit.js';
 import { columns } from './hall-columns.js';
 import { stair, rails } from './stair.js';
@@ -42,7 +42,7 @@ export function* steps() {
     // the skirting beyond the stair
     S.paint(CREAM); for (const [a, b] of s > 0 ? [[8.4, l.c - l.w / 2 - 0.13], [l.c + l.w / 2 + 0.13, H.z1]] : [[8.4, H.z1]]) { yield; S.slab(at, ...Z(a, b), H.y, H.y + 0.16, 0, 0.025); }
     // the doors: casing, two shut leaves
-    const shut = (c, w, h, y, open = false) => { const o = (u, v, d) => at(u + s * c, v + y, d); casing(B, o, w, h, { T: open ? REC.x0 - X : 0.12, hex: 0xb9a884 }); if (open) { for (const k of [-1, 1]) put(B, X + 0.12, y, c + k * (w / 2 - 0.035), 0, (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); return; } for (const k of [-1, 1]) { const p = o(k * (w / 2), 0, -0.09); put(B, p[0], p[1], p[2], (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); } }; yield; shut(D.c, D.w, D.h, 0, s > 0 && RECEPTION_OPEN); yield; if (s > 0) shut(l.c, l.w, l.h, H.y);
+    const shut = (c, w, h, y, open = false) => { const o = (u, v, d) => at(u + s * c, v + y, d); casing(B, o, w, h, { T: open ? (s > 0 ? REC.x0 : -SM.x1) - X : 0.12, hex: 0xb9a884 }); if (open) { for (const k of [-1, 1]) put(B, s * (X + 0.12), y, c + k * (w / 2 - 0.035), s > 0 ? 0 : Math.PI, (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); return; } for (const k of [-1, 1]) { const p = o(k * (w / 2), 0, -0.09); put(B, p[0], p[1], p[2], (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); } }; yield; shut(D.c, D.w, D.h, 0, s > 0 ? RECEPTION_OPEN : BEDROOM_OPEN); yield; if (s > 0) shut(l.c, l.w, l.h, H.y);
     for (const z of SC) { yield; put(B, s * X, SY, z, -s * Math.PI / 2, tallSconce); } }
   // ---- the wall on the columns
   const face = (z, k) => { const at = (u, v, d) => [k * u, v, z + k * d]; S.paint(WALL); for (const s of [-1, 1]) { for (let i = 0; i < WAVE.length - 1; i++) { let p = WAVE[i], q = WAVE[i + 1]; const u0 = s > 0 ? p[0] : -q[0], u1 = s > 0 ? q[0] : -p[0], v0 = s > 0 ? p[1] : q[1], v1 = s > 0 ? q[1] : p[1], T = k > 0 ? H.ceil : LAND.ceil, uv = [[u0, v0], [u1, v1], [u1, T], [u0, T]]; S.paint(WALL).quad(at(u0, v0, 0), at(u1, v1, 0), at(u1, T, 0), at(u0, T, 0), uv);

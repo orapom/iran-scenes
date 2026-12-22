@@ -17,7 +17,7 @@ export const eye = { value: new Vector3() }, day = { value: 1 };                
 export const env = (o) => Object.assign(roomEnv(o), { uEye: eye, uDay: day });
 const grey = (h) => { const v = Math.round(255 * Math.max(0, Math.min(1, h))); return v; };
 // drawing tools on a height map: red the height, green 1 where a broad bevelled strip of mirror lies
-function tools(x, r) {
+export function tools(x, r) {
   const ink = (h, s = 0) => `rgb(${grey(h)},${grey(s)},0)`;
   const strip = (pts, w, closed = false) => { x.lineJoin = 'miter'; x.lineCap = 'butt'; for (const [k, h, s] of [[1.5, 0.12, 0], [1, 0.62, 1], [0.5, 0.95, 1]]) { x.strokeStyle = ink(h, s); x.lineWidth = w * k; x.beginPath(); pts.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](...p)); if (closed) x.closePath(); x.stroke(); } };
   const vine = (fn, w) => { x.lineCap = 'round'; for (const [k, h] of [[1.6, 0.2], [1, 0.7], [0.45, 0.9]]) { x.strokeStyle = ink(h); x.lineWidth = w * k; x.beginPath(); fn(x); x.stroke(); } };
@@ -34,7 +34,7 @@ function tools(x, r) {
 // the atlas: [x, y, w, h] in 2048ths from the top left
 export const MCELL = { star: [0, 0, 512, 1024], fret: [512, 0, 512, 1024], loz: [1024, 0, 512, 1024], medal: [1536, 0, 512, 1024], dado: [0, 1024, 512, 512], over: [512, 1024, 512, 512], bloom: [1024, 1024, 1024, 1024], stud: [0, 1536, 512, 128], net: [512, 1536, 512, 512], pil: [0, 1664, 512, 128], prism: [0, 1792, 512, 256] };
 export const muv = (k, u0 = 0, u1 = 1, v0 = 0, v1 = 1) => { const [X, Y, W, H] = MCELL[k], m = 3, a = (u) => (X + m + (W - 2 * m) * u) / 2048, b = (v) => 1 - (Y + H - m - (H - 2 * m) * v) / 2048; return [[a(u0), b(v0)], [a(u1), b(v0)], [a(u1), b(v1)], [a(u0), b(v1)]]; };
-const texOf = (cv, wrap) => { const t = new CanvasTexture(cv); t.colorSpace = NoColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 8; t.wrapS = t.wrapT = wrap; return t; };
+export const texOf = (cv, wrap) => { const t = new CanvasTexture(cv); t.colorSpace = NoColorSpace; t.minFilter = LinearMipmapLinearFilter; t.anisotropy = 8; t.wrapS = t.wrapT = wrap; return t; };
 let AT = null, VT = null, BT = null;
 export function* mirrorAtlasSteps() {
   yield; if (AT) return AT; const cv = document.createElement('canvas'); yield; cv.width = cv.height = 2048; const x = cv.getContext('2d'), r = rng(47), T = tools(x, r); yield; x.fillStyle = T.ink(0.34); yield; x.fillRect(0, 0, 2048, 2048);
@@ -91,7 +91,7 @@ export const borderTexture = () => whole(borderTextureSteps());
 // uv v of a row: 0 its foot, 1 its head
 export const rowV = (i, v) => 1 - (i * 256 + 4 + (1 - v) * 248) / 1024;
 // cut mirror: every lozenge of 26 mm leans its own way and throws back lamps, window and the room; a strip is one bevelled piece
-const AINA = (tone) => `vec4 t = texture2D(uT, p); vec3 an0 = abs(N); vec2 q = an0.x > an0.y && an0.x > an0.z ? vP.zy : (an0.z > an0.y ? vP.xy : vP.xz); float strip = smoothstep(0.35, 0.75, t.g), white = smoothstep(0.5, 0.9, t.b);
+export const AINA = (tone) => `vec4 t = texture2D(uT, p); vec3 an0 = abs(N); vec2 q = an0.x > an0.y && an0.x > an0.z ? vP.zy : (an0.z > an0.y ? vP.xy : vP.xz); float strip = smoothstep(0.35, 0.75, t.g), white = smoothstep(0.5, 0.9, t.b);
   float pix = fwidth(q.x) + fwidth(q.y), S = 0.026 * exp2(max(0.0, ceil(log2(max(pix * 1.1, 1e-4) / 0.026)))); vec2 d = vec2(q.x + q.y, q.x - q.y) / S, id = floor(d), f0 = fract(d); float a1 = h11(id), a2 = h11(id + 17.3), a3 = h11(id + 41.7); vec2 sid = floor(q / 0.11); float b1 = h11(sid + 5.0), b2 = h11(sid + 29.0);
   vec3 T1 = normalize(an0.y > 0.8 ? vec3(1.0, 0.0, 0.0) : cross(vec3(0.0, 1.0, 0.0), N)), T2 = cross(N, T1); vec2 lean = mix(vec2(a1, a2) - 0.5, (vec2(b1, b2) - 0.5) * 0.7, strip) * mix(0.34, 0.12, clamp((S - 0.026) * 7.0, 0.0, 1.0)); bumpH = t.r * 0.030 * (1.0 - clamp(pix * 45.0, 0.0, 0.85)); N = normalize(N + T1 * lean.x + T2 * lean.y);
   float gap = max(smoothstep(0.0, 0.10, f0.x) * smoothstep(0.0, 0.10, f0.y), strip); float tone = mix(0.74 + 0.40 * a3 * a3, 0.80 + 0.85 * b1, strip) * (0.26 + 1.02 * t.r) * mix(0.72, 1.0, gap);

@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9, the Green Palace's mirror bedroom and the small room before it
+- **Added:** through the landing's left-hand door, now open: the small dark-papered room (paisley paper in white panelling, crystal dome, crimson runners, marquetry cabinet, coats in a glass case, a look into the marble bathroom) and
+  behind it the mirror bedroom, 7.5 x 6.9 m: walls, reveals and ceiling in cut mirror with lobed and oval medallions, broken straps over the mirrored fireplace, six rows of hanging prisms round the ceiling, the bed's niche with its three
+  lights under a half dome of prisms, taupe silk, the bed and seats in blue-green damask, the ebony cabinet, commode, red marble table, crystal chandelier, the carpet with its great medallion on a cream field.
+- **Added outside:** a bay in the north-east side, which the bedroom's niche proves; no photo shows that side, so how it looks is assumed. Site map: both rooms, and the bathroom greyed.
+- **Reviewed by:** own check beside green-palace-031, 047, 053, 065, 166, 167, 200, 219 through solved cameras, day and night, desktop and phone; walked with the keys, collision, map jumps, console clean. Frames beside the live site: no difference beyond the noise (load 48-119).
+- **Left:** see PARTS.md; the pattern of the straps, medallions and stars is freer than the real one; the mirrors do not mirror the furniture.
+
 ## 2026-12-22: pass 9, no stops on the way in; the opening view after the review
 - **Changed:** walking into the Green Palace or the White Palace no longer stops the picture. Every room, the Green Palace's outside and their drawings are made in slices of 6-14 ms a frame (`slices.js`), the room one stands in first,
   and stay hidden until shapes, textures and shaders are on the graphics card. All 487 meshes are the same as before, point for point. Longest frames on a busy machine, before and after: before the door 577-2557 and 378-591 ms, in the

@@ -81,6 +81,8 @@ gives the reasons; the orchestrator confirms before pass 2).
    (entrance hall and stair first: 110, 156, 099, 158, 182; mirror hall: its great window and the two side doors to the loggias are fixed by the outside), then the garden's axis. The plan was: (exterior: the green-marble facing in MaterialCraft, cornice and frames in
    sculta; the setting on Alikhan hill with its stairs; then each room, the mirror hall first: mirror work in code
    + sculta, chandeliers in Blender)
+   Pass 9b: khatam room. Pass 9: small dark-papered room and mirror bedroom (`rooms/small-room.js`, `bedroom*.js`), rooms made in slices (`../slices.js`: a room is a generator `steps`, add it to `rooms/index.js`, its box to `interior.js`).
+   Left inside: the dining room (134, 192), the basement (152, 153, 211, 212, 215, 222, 223); then the garden's axis.
 ### 5. The Ahmad Shahi palace — `ahmad-shahi/` (the two-storey verandahs, the red roof; then the rooms)
 ### 6. The other palaces and museums, by size and how much is known (PARTS.md has the full list and order):
    the octagonal palace (OSM «کاخ موزه سعدآباد»), Fine Arts, Military, Royal Dishes, Royal Costume, Negarestan,

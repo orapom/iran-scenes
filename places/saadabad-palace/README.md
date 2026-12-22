@@ -5,7 +5,7 @@
 - **Scene:** `src/scenes/saadabad-palace.js`, parts in `src/scenes/saadabad-palace/`
 - **Live:** https://orapom.github.io/iran-scenes/saadabad-palace/
 - **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; inside, every room that has been photographed can be
-  walked, but for the basement museum. The Green Palace stands with its terrace and pool, and its entrance hall, mirror hall, reception room and khatam room can be walked; its other rooms come next. The other buildings are still marked flat on the ground
+  walked, but for the basement museum. The Green Palace stands with its terrace and pool, and its entrance hall, mirror hall, reception room, khatam room, small dark-papered room and mirror bedroom can be walked; its other rooms come next. The other buildings are still marked flat on the ground
 
 ## What it is
 A royal summer estate of about 110 hectares on the foothills of the Alborz, with the Darband river running through a
@@ -52,7 +52,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | furniture and lamps | `rooms/furnish.js`, `pieces.js`, `rooms/props/*` | chandeliers, sconces, mirrors, seats, tables, piano, cabinets, bronzes, carpet, each a file |
 | bronze boots | `boots-statue.js`, `boots-form.js`, `boots-ground.js` | surfaces laid round each leg, creases placed by hand; the patch of broken ground |
 | trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `pine.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `night-lamps.js` (where the lamps stand and their light), `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
-| Green Palace, inside | `green-palace/interior.js`, `green-palace/rooms/*` (`entrance-hall.js`, `stair.js`, `hall-columns.js`, `mirror-hall.js`, `mirror-drapery.js`, `mirror-furniture.js`, `lights.js`, `materials.js`) | fetched near the door; entrance hall and stair, mirror hall, reception room (`reception.js`, `reception-drapery.js`), khatam room (`khatam-*.js`) |
+| Green Palace, inside | `green-palace/interior.js`, `green-palace/rooms/*` (`entrance-hall.js`, `stair.js`, `hall-columns.js`, `mirror-hall.js`, `mirror-drapery.js`, `mirror-furniture.js`, `reception*.js`, `khatam-*.js`, `small-room.js`, `bedroom*.js`, `lights.js`, `materials.js`) | fetched near the door; entrance hall and stair, mirror hall, reception room (`reception.js`, `reception-drapery.js`), khatam room (`khatam-*.js`) |
 | site map | `sitemap.js` | OpenStreetMap and the solved plan, four floors |
 | roads and paths | `paths.js` | ribbons on the ground, widths by class |
 | footprints | `footprints.js` | the 59 buildings not built yet, flat on their pads |

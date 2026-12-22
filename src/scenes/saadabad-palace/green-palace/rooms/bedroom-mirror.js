@@ -1,0 +1,55 @@
+// The mirror bedroom's cut-mirror work, one drawing for all its fields (green-palace-031, 047, 053, 065, 166, 167, 172): the bed wall's lobed medallions under a crest, the oval medallions of
+// the door wall, the broken straps over the fireplace, the netted field with its scrolled frame beside it, zigzag stars in the window reveals, lozenge chains on the bay's piers, a ground
+// of small vines, and the ceiling. Drawn field by field after the photographs, the figures in the medallions as flowers and scrolls only.
+import { whole } from '../../slices.js';
+import { ClampToEdgeWrapping } from 'three';
+import { rng } from '../../../../tex.js';
+import { mk } from '../../white-palace/rooms/light.js';
+import { tools, texOf, AINA, env } from './materials.js';
+
+export const meta = {
+  id: 'saadabad-palace/green-palace-bedroom-mirror', name: { fa: 'آینه‌کاری خوابگاه کاخ سبز', en: 'Green Palace: the bedroom\'s mirror work' },
+  kind: 'material', place: 'saadabad-palace', made: 'code', sources: ['places/saadabad-palace/refs/green-palace (031, 047, 053, 065, 166, 167, 172)'],
+};
+const CELL = { quat: [0, 0, 512, 1024], oval: [512, 0, 512, 1024], strap: [1024, 0, 512, 1024], net: [1536, 0, 512, 1024], ceil: [0, 1024, 1024, 1024], slim: [1024, 1024, 256, 1024], zig: [1280, 1024, 256, 1024], jamb: [1536, 1024, 128, 1024], over: [1664, 1024, 384, 256], vine: [1664, 1280, 384, 384], facet: [1664, 1664, 384, 384] };
+export const buv = (k, u0 = 0, u1 = 1, v0 = 0, v1 = 1) => { const [X, Y, W, H] = CELL[k], m = 3, a = (u) => (X + m + (W - 2 * m) * u) / 2048, b = (v) => 1 - (Y + H - m - (H - 2 * m) * v) / 2048; return [[a(u0), b(v0)], [a(u1), b(v0)], [a(u1), b(v1)], [a(u0), b(v1)]]; };
+let AT = null;
+export function* bedroomAtlasSteps() {
+  if (AT) return AT; const cv = document.createElement('canvas'); cv.width = cv.height = 2048; const x = cv.getContext('2d'), r = rng(91), T = tools(x, r); x.fillStyle = T.ink(0.34); x.fillRect(0, 0, 2048, 2048); yield;
+  const cell = (k, fn) => { const [X, Y, W, H] = CELL[k]; x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.translate(X, Y); fn(W, H); x.restore(); };
+  const vines = (W, H, s, y0 = 0) => { for (let j = 0; j < (H - y0) / s; j++) for (let i = 0; i < W / s; i++) { const a = (i + 0.5 + (r() - 0.5) * 0.5) * s, b = y0 + (j + 0.5 + (r() - 0.5) * 0.5) * s; if (r() < 0.62) T.sprig(a, b, s * 0.27, r() * 6.28); else T.petal(a, b, s * 0.3, 6, r()); } };
+  const lattice = (W, y0, y1, s, w) => { x.save(); x.beginPath(); x.rect(0, y0, W, y1 - y0); x.clip(); for (let i = -12; i < W / s + 12; i++) { T.strip([[i * s, y0], [i * s + (y1 - y0), y1]], w); T.strip([[i * s + (y1 - y0), y0], [i * s, y1]], w); } for (let j = 0; j < (y1 - y0) / s + 1; j++) for (let i = 0; i < W / s + 1; i++) T.dot(i * s, y0 + j * s, w * 0.75, 1, 1); x.restore(); };
+  const frame = (W, H) => { T.rect(W, H, 14, 14); T.studs(W, H, 33, 16); T.rect(W, H, 52, 7); };
+  const lobes = (cx, cy, P, w) => { for (const [a, b, R, t0, t1] of P) { const L = Array.from({ length: 21 }, (_, i) => { const t = t0 + ((t1 - t0) * i) / 20; return [cx + a + Math.cos(t) * R, cy + b + Math.sin(t) * R]; }); T.strip(L, w); } };
+  const HP = Math.PI;
+  cell('quat', (W, H) => { vines(W, H, 66); frame(W, H); lattice(W - 110, 0, 0, 40, 6); x.save(); x.translate(55, 0); lattice(W - 110, 752, 962, 42, 7); x.restore(); });
+  yield; cell('quat', (W, H) => { const cx = 256, cy = 470; x.fillStyle = T.ink(0.26); for (const [a, b, R] of [[0, -120, 92], [-104, -10, 92], [104, -10, 92], [0, 60, 132], [0, 176, 84]]) { x.beginPath(); x.arc(cx + a, cy + b, R, 0, 7); x.fill(); }
+    lobes(cx, cy, [[0, -120, 94, HP * 1.1, HP * 1.9], [-104, -14, 94, HP * 0.62, HP * 1.62], [104, -14, 94, -HP * 0.62, HP * 0.38], [-62, 120, 72, HP * 0.35, HP * 0.95], [62, 120, 72, HP * 0.05, HP * 0.65], [0, 176, 84, HP * 0.12, HP * 0.88]], 17);
+    for (const s of [-1, 1]) { T.curl(cx + s * 150, cy + 98, 30, s, 1.5, 11); T.curl(cx + s * 98, cy + 214, 28, -s, 0, 10); T.curl(cx + s * 92, cy - 168, 26, -s, 3, 9); T.sprig(cx + s * 58, cy - 6, 44, s); T.sprig(cx + s * 42, cy + 86, 34, 2 * s); } T.petal(cx, cy - 110, 46, 8); T.petal(cx, cy + 10, 60, 9); T.petal(cx, cy + 120, 42, 7); T.petal(cx, cy + 200, 34, 7);
+    // the crest over it
+    for (const s of [-1, 1]) { T.strip([[256, 96], [256 + s * 66, 118], [256 + s * 92, 176], [256 + s * 150, 196], [256 + s * 150, 262]], 12); T.curl(256 + s * 62, 236, 40, s, 0.4, 10); T.petal(256 + s * 172, 118, 30, 6); } T.petal(256, 182, 50, 8); T.strip([[60, 740], [452, 740]], 11); });
+  yield; cell('oval', (W, H) => { vines(W, H, 62); frame(W, H); x.save(); x.translate(55, 0); lattice(W - 110, 800, 962, 40, 7); x.restore(); const el = (a, b, y) => Array.from({ length: 56 }, (_, i) => [256 + Math.cos((i / 56) * 6.283) * a, y + Math.sin((i / 56) * 6.283) * b]); x.fillStyle = T.ink(0.26); x.beginPath(); x.ellipse(256, 340, 148, 204, 0, 0, 7); x.fill(); T.strip(el(150, 206, 340), 18, true); T.strip(el(128, 182, 340), 6, true); });
+  yield; cell('oval', () => { T.petal(256, 340, 62, 9); for (let i = 0; i < 6; i++) { const t = i * 1.0472 + 0.5; T.sprig(256 + Math.cos(t) * 78, 340 + Math.sin(t) * 112, 38, t); } T.strip([[70, 600], [442, 600]], 10); for (const s of [-1, 1]) { T.curl(256 + s * 92, 704, 58, s, 0.2, 12); T.curl(256 + s * 176, 660, 34, -s, 2, 10); T.strip([[256 + s * 30, 640], [256 + s * 120, 640], [256 + s * 150, 612]], 9); } T.strip([[196, 760], [316, 760]], 9); T.petal(256, 690, 36, 7); T.strip([[60, 790], [452, 790]], 10); });
+  // straps broken into short bevelled pieces, wound round hexagons, one chain up the middle (031, 047)
+  yield; cell('strap', (W, H) => { vines(W, H, 58); frame(W, H); const seg = (P, w = 21) => { for (let i = 0; i < P.length - 1; i++) { const [a, b] = [P[i], P[i + 1]], q = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; T.strip([q(0.05), q(0.95)], w); } };
+    for (const [cy, k] of [[170, 1], [420, -1], [670, 1], [880, -1]]) { const h = Array.from({ length: 7 }, (_, i) => { const t = i * 1.0472 + 0.26 * k; return [256 + Math.cos(t) * 104, cy + Math.sin(t) * 104]; }); seg(h.slice(0, 6)); for (let i = 0; i < 6; i += 2) { const t = i * 1.0472 + 0.26 * k; seg([[256 + Math.cos(t) * 104, cy + Math.sin(t) * 104], [256 + Math.cos(t + 0.2) * 172, cy + Math.sin(t + 0.2) * 160], [256 + Math.cos(t + 0.62) * 176, cy + Math.sin(t + 0.62) * 166]], 18); } T.petal(256, cy, 40, 8); for (const s of [-1, 1]) T.dot(256 + s * 52, cy + 10 * s, 9, 1, 1); } });
+  // a net of small bevelled squares inside a lobed frame with thick curled ends (166, at its right)
+  yield; cell('net', (W, H) => { vines(W, H, 58); x.save(); x.beginPath(); x.moveTo(120, 960); x.lineTo(110, 640); x.quadraticCurveTo(200, 560, 120, 480); x.quadraticCurveTo(60, 380, 150, 300); x.quadraticCurveTo(170, 180, 256, 150); x.quadraticCurveTo(342, 180, 362, 300); x.quadraticCurveTo(452, 380, 392, 480); x.quadraticCurveTo(312, 560, 402, 640); x.lineTo(392, 960); x.closePath(); x.clip(); lattice(W, 100, 980, 37, 8); x.restore(); frame(W, H); });
+  yield; cell('net', () => { for (const s of [-1, 1]) { T.vine((c) => { c.moveTo(256 + s * 136, 960); c.lineTo(256 + s * 146, 640); c.quadraticCurveTo(256 + s * 56, 560, 256 + s * 136, 480); c.quadraticCurveTo(256 + s * 196, 380, 256 + s * 106, 300); c.quadraticCurveTo(256 + s * 86, 180, 256, 150); }, 13); T.curl(256 + s * 118, 372, 46, s, 1.2, 17); T.curl(256 + s * 80, 574, 34, -s, 0.4, 14); T.strip([[256 + s * 40, 520], [256 + s * 100, 520], [256 + s * 100, 470]], 14); } T.petal(256, 640, 54, 9); T.petal(256, 250, 40, 8); });
+  yield; cell('slim', (W, H) => { vines(W, H, 60); T.rect(W, H, 12, 11); T.studs(W, H, 28, 15); const el = (a, b, y) => Array.from({ length: 44 }, (_, i) => [128 + Math.cos((i / 44) * 6.283) * a, y + Math.sin((i / 44) * 6.283) * b]); T.strip(el(66, 170, 430), 13, true); T.petal(128, 430, 40, 8); T.petal(128, 330, 28, 6); T.petal(128, 530, 28, 6); T.strip(T.poly(128, 160, 60, 4), 11, true); T.curl(90, 760, 40, 1, 0, 9); T.curl(166, 860, 40, -1, 3, 9); });
+  // big stars whose points zigzag up the reveal, dotted with drilled work (065, at its left)
+  yield; cell('zig', (W, H) => { for (let j = 0; j < 34; j++) for (let i = 0; i < 9; i++) T.dot(14 + i * 29 + (j % 2) * 14, 14 + j * 30, 5, 0.8, 1); for (let k = 0; k < 4; k++) { const y = k * 256; for (const s of [-1, 1]) { T.strip([[128 + s * 118, y + 8], [128, y + 74], [128 + s * 118, y + 128]], 14); T.strip([[128 + s * 118, y + 128], [128 + s * 22, y + 190], [128 + s * 118, y + 250]], 12); } T.strip(T.poly(128, y + 132, 46, 4), 11, true); T.petal(128, y + 132, 24, 6); } T.strip([[7, 0], [7, H]], 12); T.strip([[W - 7, 0], [W - 7, H]], 12); });
+  cell('jamb', (W, H) => { for (const u of [7, 26, W - 26, W - 7]) T.strip([[u, 0], [u, H]], u === 7 || u === W - 7 ? 12 : 6); for (let i = 0; i < 12; i++) { const y = i * 85.33; T.strip([[64, y + 4], [94, y + 42], [64, y + 81], [34, y + 42]], 11, true); T.dot(64, y + 42, 9, 1, 1); for (const s of [-1, 1]) T.dot(64 + s * 30, y, 6, 0.9, 1); } });
+  yield; cell('over', (W, H) => { vines(W, H, 48); T.rect(W, H, 9, 10); for (const s of [-1, 1]) { T.strip([[192, 60], [192 + s * 80, 84], [192 + s * 150, 150]], 12); T.curl(192 + s * 70, 158, 40, s, 0, 11); T.curl(192 + s * 138, 196, 24, -s, 2, 8); } T.petal(192, 140, 44, 8); });
+  yield; cell('vine', (W, H) => { vines(W, H, 48); });
+  cell('facet', (W, H) => { for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { x.fillStyle = T.ink(0.25 + 0.7 * r(), 0.6 + 0.4 * r()); x.fillRect(i * 48, j * 48, 48, 48); T.strip([[i * 48, j * 48], [i * 48 + 48, j * 48 + 48]], 4); } });
+  // the ceiling: straps from star to star over a ground of leaves (031, 167, 172)
+  yield; cell('ceil', (W, H) => { vines(W, H, 82); T.rect(W, H, 14, 16); });
+  yield; cell('ceil', (W, H) => { const c = 512; for (const [a, b, R, q, n, w] of [[c, c, 168, 84, 8, 17], [c, c, 300, 214, 12, 14], [190, 190, 110, 52, 8, 13], [834, 190, 110, 52, 8, 13], [190, 834, 110, 52, 8, 13], [834, 834, 110, 52, 8, 13]]) T.strip(T.starP(a, b, R, q, n), w, true); for (const [a, b] of [[c, 150], [c, 874], [150, c], [874, c]]) { T.strip(T.starP(a, b, 90, 44, 6), 12, true); T.petal(a, b, 36, 7); } T.strip([[60, 60], [964, 60], [964, 964], [60, 964]], 12, true); for (const s of [[190, 190], [834, 190], [190, 834], [834, 834]]) T.petal(...s, 34, 8); T.petal(c, c, 70, 12); });
+  AT = texOf(cv, ClampToEdgeWrapping); return AT;
+}
+export const bedroomAtlas = () => AT || whole(bedroomAtlasSteps());
+// warmer and more broken than the mirror hall's: old silver under the lamps (053, 065, 167); `other`: the hall's own drawing (its dado, studs and bands) in the same tone
+const WARM = AINA('0.69, 0.615, 0.44').replace('0.80 + 0.85 * b1', '0.44 + 1.0 * b1 * b1').replace('0.74 + 0.40 * a3 * a3', '0.66 + 0.80 * a3 * a3 * a3');
+export const mirrorMat = (e, other = null) => mk(e, WARM, { spec: true, bump: true, tex: other || bedroomAtlas() });
+export function build() { return mirrorMat(env({ box: [-3, 0, -3, 3, 5, 3], lamps: [[0, 3, 2, 6]] })); }

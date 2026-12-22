@@ -4,7 +4,7 @@
 import { whole } from '../slices.js';
 import { materials } from './stone.js';
 import { placed, WIN, BAY_WIN, WING_WIN, SIDE_WIN, LOW, SIDE_LOW, GARDEN_LOW, GREAT, ZS } from './plan.js';
-import { FACE, shift, soups, meshes, meshSteps, arc, band, spiral, ball } from './kit.js';
+import { FACE, bayFaces, shift, soups, meshes, meshSteps, arc, band, spiral, ball } from './kit.js';
 
 export const meta = {
   id: 'saadabad-palace/green-palace-window', name: { fa: 'پنجره‌های کاخ سبز', en: 'Green Palace: windows' },
@@ -21,6 +21,7 @@ export const glazing = (B, at, w, v0, f, d, frame = 0.06) => { const n = 8; for 
 const pane = (B, at, W, v0, f, rows) => { glazing(B, at, W.w, v0, f, -0.32); grille(B.bars, at, W.w - 0.02, v0, f, -0.03, { rows }); };
 // carved mouldings round the opening, common to all three kinds
 function frame(B, at, w, f) { const S = B.trim, a = w / 2 + 0.06; band(S, at, [[-a, WIN.sill], [-a, f(w / 2)], ...Array.from({ length: 9 }, (_, i) => { const u = -w / 2 + (w * i) / 8; return [u, f(u) + 0.06]; }), [a, f(w / 2)], [a, WIN.sill]], 0.12, 0, 0.05); S.slab(at, -a - 0.32, a + 0.32, WIN.sill - 0.13, WIN.sill, 0, 0.15); S.slab(at, -a - 0.26, a + 0.26, WIN.sill - 0.2, WIN.sill - 0.13, 0, 0.09); }
+const plainFrame = (B, at, w, f) => { const S = B.trim, a = w / 2 + 0.05; band(S, at, [[-a, WIN.sill], [-a, f(w / 2)], ...Array.from({ length: 9 }, (_, i) => { const u = -w / 2 + (w * i) / 8; return [u, f(u) + 0.05]; }), [a, f(w / 2)], [a, WIN.sill]], 0.1, 0, 0.05); S.slab(at, -a - 0.05, a + 0.05, WIN.sill - 0.13, WIN.sill, 0, 0.12); };
 const scroll = (S, at, u, v, r, s, d) => band(S, at, [...spiral(u, v, r, s > 0 ? 3.1416 : 0, 1.35, s > 0 ? -1 : 1, 16, 0.12)], r * 0.36, 0, d);
 function tall(B, at, f) {   // beside the portal: brackets like slender piers, balls on them, the relief's frame over the window
   const S = B.warm, T = B.trim; for (const s of [-1, 1]) { const c = shift(at, s * 1.33);
@@ -49,8 +50,9 @@ export function* steps() {
   const M = materials(), g = placed('green-palace-windows'), B = soups(), f = arc(WIN.w, WIN.edge, WIN.top), fl = arc(LOW.w, LOW.edge, LOW.top), W = WIN;
   for (const c of [BAY_WIN, -BAY_WIN]) { yield; const at = shift(FACE.bay, c); yield; pane(B, at, W, W.sill, f, 4); yield; frame(B, at, W.w, f); yield; tall(B, at, f); }
   for (const c of WING_WIN.flatMap((x) => [x, -x])) { yield; const at = shift(FACE.wing, c); yield; pane(B, at, W, W.sill, f, 4); yield; frame(B, at, W.w, f); yield; gabled(B, at); }
-  for (const z of SIDE_WIN) for (const at of [shift(FACE.sideR, -z), shift(FACE.sideL, z)]) { yield; yield; pane(B, at, W, W.sill, f, 4); yield; frame(B, at, W.w, f); yield; crested(B, at); }
-  for (const [at, dy] of [...[BAY_WIN, -BAY_WIN].map((c) => [shift(FACE.bay, c), 0]), ...WING_WIN.flatMap((x) => [x, -x]).map((c) => [shift(FACE.wing, c), 0]), ...SIDE_LOW.flatMap((z) => (z > ZS ? [[shift(FACE.sideR, -z), 0], [shift(FACE.sideL, z), 0]] : [[shift(FACE.logR, -z), 0], [shift(FACE.logL, z), 0]])), ...GARDEN_LOW.flatMap((x) => [x, -x]).map((c) => [shift(FACE.garden, c), -0.35])]) { yield; yield; pane(B, at, LOW, LOW.v0 + dy, fl, 2); yield; band(B.dado, at, Array.from({ length: 9 }, (_, i) => { const u = -0.78 + (1.56 * i) / 8; return [u, fl(u * 0.93) + 0.1]; }), 0.1, 0, 0.035); }
+  for (const f of bayFaces()) { yield; const g = arc(f.w, f.top - 0.12, f.top); pane(B, f.at, { w: f.w }, W.sill, g, 4); yield; plainFrame(B, f.at, f.w, g); }
+  for (const z of SIDE_WIN) for (const at of [shift(FACE.sideR, -z)]) { yield; yield; pane(B, at, W, W.sill, f, 4); yield; frame(B, at, W.w, f); yield; crested(B, at); }
+  for (const [at, dy] of [...[BAY_WIN, -BAY_WIN].map((c) => [shift(FACE.bay, c), 0]), ...WING_WIN.flatMap((x) => [x, -x]).map((c) => [shift(FACE.wing, c), 0]), ...SIDE_LOW.flatMap((z) => (z > ZS ? [[shift(FACE.sideR, -z), 0]] : [[shift(FACE.logR, -z), 0], [shift(FACE.logL, z), 0]])), ...GARDEN_LOW.flatMap((x) => [x, -x]).map((c) => [shift(FACE.garden, c), -0.35])]) { yield; yield; pane(B, at, LOW, LOW.v0 + dy, fl, 2); yield; band(B.dado, at, Array.from({ length: 9 }, (_, i) => { const u = -0.78 + (1.56 * i) / 8; return [u, fl(u * 0.93) + 0.1]; }), 0.1, 0, 0.035); }
   yield; great(B, FACE.gbay); const fd = arc(2.4, 1.3, 1.5); yield; glazing(B, FACE.gbay, 2.4, -0.55, fd, -0.3); yield; grille(B.bars, FACE.gbay, 2.36, -0.5, fd, -0.03, { rows: 3, n: 12 });
   g.add(...(yield* meshSteps(B, M, 'gp-window'))); return g;
 }

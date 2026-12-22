@@ -43,6 +43,22 @@ export const REC_PIECES = [
 export const KH = { x0: 4.32, x1: 9.44, z0: -5.65, z1: 1.82, dado: 0.93, corn: 4.4, ceil: 5.72, in: 0.62, pel: 0.93, head: 3.87, tail: 2.51, p0: 0.98, p1: 4.28, lamp: [6.88, 3.2, -1.92] };
 export const KH_WIN = { garden: 6.89, side: [-3.64, -0.6], half: 0.68, top: 3.5 }, KH_NICHE = 8.27, KH_DOOR = { c: 5.17, w: 1.2, h: 2.95 }, KH_HEARTH = 6.62;
 export const KH_PANELS = { garden: [[4.54, 5.92], [7.91, 9.32]], side: [[-5.44, -4.75], [-2.69, -1.62], [0.41, 1.64]], hall: [[-2.47, -1.5], [-4.59, -2.69], [-5.52, -4.75]], hearth: [5.98, 7.36] };
+// The mirror bedroom, in the north-east front corner, and the small dark-papered room between it and the landing. Solved in pass 9 from the all-round panorama green-palace-031 (its four corners alone give
+// the plan; 1.7 px rms on 1960) with 047, 053, 065, 166, 167: its two front windows are the outside's at x -9.1 and -12.68; it is as deep as the reception room. The bed stands before a bay of three lights in
+// the north-east side, which no photo shows from outside (../plan.js BAY_NE). The small room: the door between them, and green-palace-200 (heading and angle of view known).
+export const BD = { x0: -15.07, x1: -7.6, z0: 2.22, z1: 9.12, dado: 1.09, corn: 5.53, ceil: 6.55, in: 0.62, axis: 5.67, lamp: [-11.33, 3.35, 5.67] };
+export const BD_WIN = { c: [-9.1, -12.68], w: 2.1, sill: 0.81, spring: 3.72, top: 4.12, deep: 0.92, gw: 1.86, gtop: 3.62, gspring: 3.45 };
+export const BD_NICHE = { z0: 4.16, z1: 7.18, spring: 4.72, top: 5.34, mid: 1.57, crown: 3.85, shoulder: 3.62, side: 0.72, x: [-15.07, -15.55, -16.42] };   // its jambs, arch; the middle window; where jambs end and where the middle light stands
+export const BD_DOOR = { c: 5.74, w: 1.35, h: 2.66 }, BD_SHUT = { c: -12.54, w: 1.62, h: 3.16 }, BD_HEARTH = -10.55;                                       // the way in; the big white door beside the fireplace, shut; the fireplace
+export const SM = { x0: -7.3, x1: -2.95, z0: 2.16, z1: 6.79, dado: 0.93, paper: 4.87, corn: 5.0, ceil: 5.6, lamp: [-5.1, 3.55, 4.4] }, BATH = { c: -4.43, w: 0.92, h: 2.5, step: 0.18 };
+export const BEDROOM_OPEN = true;
+const Q = Math.PI / 2;
+export const BD_PIECES = [
+  ['bed', -13.72, 5.67, Q, 0.84, 1.12], ['night', -14.72, 6.86, Q, 0.23, 0.2], ['night', -14.72, 4.48, Q, 0.23, 0.2], ['commode', -14.72, 8.12, Q, 0.88, 0.32], ['gueridon', -14.62, 3.05, 0, 0.26, 0.26],
+  ['cabinet', -10.93, 8.78, Math.PI, 0.68, 0.32], ['oval', -12.0, 8.5, Math.PI + 0.12, 0.31, 0.32], ['oval', -9.85, 8.5, Math.PI - 0.1, 0.31, 0.32], ['writing', -8.45, 8.62, Math.PI + 0.35, 0.52, 0.3],
+  ['oval', -10.05, 3.35, 0.3, 0.31, 0.32], ['twotier', -9.3, 3.0, 0, 0.25, 0.25], ['settee', -8.42, 3.3, -0.62, 0.86, 0.4], ['oval', -8.05, 4.5, -Q, 0.31, 0.32], ['red', -9.25, 4.75, 0.35, 0.62, 0.42],
+];
+export const SM_PIECES = [['breakfront', -5.45, 2.44, 0, 1.0, 0.26], ['vitrine', -3.22, 5.6, -Q, 0.64, 0.22], ['blackchair', -3.95, 2.52, -0.35, 0.33, 0.33]];
 export const KHATAM_OPEN = true;                                                                         // its door to the mirror hall stands open
 // [what, x, z, turn, half width, half depth]: arranged as in 051; the low table as in 100, the shaped table by the fireplace as in 100
 export const KH_PIECES = [

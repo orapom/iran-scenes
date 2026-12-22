@@ -269,6 +269,14 @@ Check: the mirror hall's far side doors come out at z -7.4 to -9.2, and the logg
 | its heights | dado 0.93, panels 0.98 to 4.28, pelmets' head 3.87, tails to 2.51 | C | the same |
 | its furniture | placed by the solved cameras ± 0.3 m as in 051 | C | 051; 100 for the low and the shaped table |
 | its inlay | the small pattern (six-pointed stars in hexagons, about 1.5 cm apart) is the usual one of the craft, not read off a photo: none is close enough | D | – |
+| Mirror bedroom, its place | the all-round panorama 031 (360°, equirectangular) gives a room of 7.55 × 6.96 m from its four corners and the front windows' spacing alone (3.58 m, known from outside); the reception room is 7.00 m deep and reaches 15.06 m from the axis, this one would reach 15.1: it is the north-east front corner, x -15.07 to -7.60, z 2.22 to 9.12 (± 0.07) | C | 031 (1.7 px rms on 1960), 047, 053, 065, 166, 167 (4-7.5 px) |
+| its heights | frieze's foot 5.53, ceiling 6.55 (D), dado 1.09, sill 0.80 (outside 0.81), big door's casing 3.38, middle light's crown 3.85-3.92, niche's arch 5.34, over the main floor | C / D | the same |
+| its niche | in the north-east side, z 4.16 to 7.18: three lights, the middle one 1.57 m wide with its glass 1.6 ± 0.25 m beyond the room's wall | C | the same |
+| the bay outside | follows from the niche; that side was never photographed, so faces, stone, frames and its height to the eave are assumptions; it replaces the two mirrored windows drawn there before | D | – |
+| its doors | way in z 5.06-6.41, 2.66 m high, from the small room; a shut white door x -13.4 to -11.7 and the fireplace at x -10.55 in the south-east wall | C | 031, 166 |
+| Small dark-papered room | x -7.30 to -2.95, z 2.16 (taken as the reception room's) to 6.79; paper to 4.87, dado 0.93; ceiling 5.6 (D) | C / D | 200 (a map panorama: its heading, 10.7°, and angle of view are in its address), 219, 031 |
+| the bathroom behind it | only the door (x -4.4, one step up), two more steps, yellow marble, a basin and a column are seen | C | 200, 220 |
+| its furniture | bedroom as in 031, small room as in the walk-through (1:46-2:02), ± 0.3 m; the glass case with coats is seen through the door in 031 | C | 031; 200 |
 
 ## Other buildings
 

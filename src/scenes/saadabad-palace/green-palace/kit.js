@@ -1,10 +1,12 @@
 // What the Green Palace's parts share: the wall frames of its fronts, flat-arched openings, walls cut by many-cusped arches, small carved pieces.
 import { Shape, Path, ShapeGeometry } from 'three';
 import { Soup, wallAt } from '../white-palace/geo.js';
-import { HX, HL, ZE, ZB, ZG, ZGB } from './plan.js';
+import { HX, HL, ZE, ZB, ZG, ZGB, BAY_NE } from './plan.js';
 
 // at(u, v, d): u to the right seen from outside, v up, d outward
 export const FACE = { wing: wallAt([0, ZE], [0, 1]), bay: wallAt([0, ZB], [0, 1]), garden: wallAt([0, ZG], [0, -1]), gbay: wallAt([0, ZGB], [0, -1]), sideR: wallAt([HX, 0], [1, 0]), sideL: wallAt([-HX, 0], [-1, 0]), logR: wallAt([HL, 0], [1, 0]), logL: wallAt([-HL, 0], [-1, 0]) };
+// the faces of the north-east bay, seen from outside: their ends (left to right), length, window and wall frame
+export const bayFaces = () => [2, 1, 0].map((i) => { const a = BAY_NE.p[i + 1], b = BAY_NE.p[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / L, dz = (b[1] - a[1]) / L, mid = i === 1; return { a, b, L, w: mid ? BAY_NE.mid : BAY_NE.side, top: mid ? BAY_NE.top : BAY_NE.shoulder, at: wallAt([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], [-dz, dx]) }; });
 export const shift = (at, c, d0 = 0) => (u, v, d) => at(c + u, v, d + d0);
 export const soups = () => new Proxy({ all: {} }, { get: (t, k) => (k === 'all' ? t.all : t.all[k] ||= new Soup()) });
 export const meshes = (B, M, name) => Object.entries(B.all).filter(([, s]) => s.p.length).map(([k, s]) => { const m = s.mesh(M[k], `${name}-${k}`); m.castShadow = !['bars', 'glass'].includes(k); return m; });
