@@ -28,14 +28,14 @@ const plates = (geo, u, v) => { const uv = geo.attributes.uv, p = geo.attributes
 // Between the cups stand ribs that curve out early and spread into the plate over them; the hollow goes back behind the plates
 // and comes forward only at its point. Everything ends on the zigzag of the next tier, half a cell on, so no gap is left.
 function muqTier(r0, r1, y0, y1, n, odd) {
-  const Z = 0.02, NU = 6, NT = 8, ym = y0 + (y1 - y0) * 0.44, deep = (r1 - r0) * 0.42, geos = [];
+  const Z = 0.004, NU = 6, NT = 8, ym = y0 + (y1 - y0) * 0.44, deep = (r1 - r0) * 0.42, geos = [];
   const grid = (nu, nt, f) => { const P = [], C = [], I = []; for (let t = 0; t <= nt; t++) for (let u = 0; u <= nu; u++) { const [a, r, y, k] = f(u / nu, t / nt); P.push(Math.cos(a) * r, y, Math.sin(a) * r); C.push(k, k, k); if (u < nu && t < nt) { const q = t * (nu + 1) + u, w = q + nu + 1; I.push(q, w, q + 1, q + 1, w, w + 1); } }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals(); geos.push(g); };
   const zig = (u) => Z * (2 * Math.abs(u) - 1);   // u: -1 and 1 at the ribs, 0 in the middle of the cup
   for (let c = 0; c < n; c++) {
     const at = (u) => (2 * c + odd + 1 + u) / n * Math.PI;
     // the upright plates, each with a thin dark joint at its edges (e20)
-    for (const s of [-1, 0]) for (const [a, b, k] of [[0, 0.022, 0.22], [0.022, 0.978, s ? 1 : 0.74], [0.978, 1, 0.22]]) grid(1, 1, (u, t) => { const q = s + a + (b - a) * u; return [at(q), r0 + zig(q), y0 + (ym - y0) * t, k]; });
+    for (const s of [-1, 0]) for (const [a, b, k] of [[0, 0.022, 0.22], [0.022, 0.978, s ? 1 : 0.88], [0.978, 1, 0.22]]) grid(1, 1, (u, t) => { const q = s + a + (b - a) * u; return [at(q), r0 + zig(q), y0 + (ym - y0) * t, k]; });
     const mouth = (u) => 1 - 0.78 * Math.pow(Math.abs(u), 1.15), top = (u) => r1 - zig(u);
     for (let e = 0; e < NU; e++) grid(1, NT, (q0, v) => { const q = (e + q0) / NU, u = q * 2 - 1, m = Math.abs(u), w = 1 - m * m, r = r0 + zig(u);   // the hollow, up to its mouth: folded sheets, so each strip has its own normals and the ribs stay sharp
       return [at(u), r + (top(u) - r) * Math.pow(v, 1.3 + 2.2 * w) - deep * Math.sin(Math.PI * Math.pow(v, 0.8)) * w, ym + (y1 - ym) * mouth(u) * v, 1 - w * 0.75 * (1 - v * v * v)]; });
@@ -58,10 +58,12 @@ function ringPlates(r, y0, y1, n) {
 // verse of the call to Friday prayer, Quran 62:9, read on e15 (NOTES.md#inscriptions; the shaping of the letters is ours: a
 // naskh for the real thuluth, and the verse once round). The sheet goes once round.
 export const VERSE = ['يَا أَيُّهَا الَّذِينَ آمَنُوا إِذَا نُودِيَ لِلصَّلَاةِ مِنْ يَوْمِ الْجُمُعَةِ', 'فَاسْعَوْا إِلَىٰ ذِكْرِ اللَّهِ وَذَرُوا الْبَيْعَ ذَٰلِكُمْ خَيْرٌ لَكُمْ إِنْ كُنْتُمْ تَعْلَمُونَ'];
-function bandTexture() {
+// and the verse after it, 62:10, whose words «فانتشروا في الأرض وابتغوا من فضل الله واذكروا الله» are read on e20; one verse to each minaret here
+export const VERSE2 = ['فَإِذَا قُضِيَتِ الصَّلَاةُ فَانْتَشِرُوا فِي الْأَرْضِ وَابْتَغُوا', 'مِنْ فَضْلِ اللَّهِ وَاذْكُرُوا اللَّهَ كَثِيرًا لَعَلَّكُمْ تُفْلِحُونَ'];
+function bandTexture(VERSE) {
   const phone = Math.min(innerWidth, innerHeight) < 600, L = 8.54, P = tilePainter({ W: phone ? 2048 : 4096, H: phone ? 324 : 648, w: L, h: 1.35 }), o = { ground: '#22489a', line: '#8d8560', line2: '#3d63b0', cols: ['#b89a58', '#c4aa70', '#b89a58'], heart: '#1c3d84', grid: false }, GOLD = '#ffdc80';
   arab(P, P.rect(0, 0, L, 1.35), { ...o, ground: '#1f3f8c', line: GOLD, cols: [GOLD, GOLD, GOLD], rep: 0.142, weight: 1.6 }); arab(P, P.rect(0, 0.18, L, 1.17), { ...o, rep: 0.42, weight: 0.4 });
-  P.g.save(); P.g.wordSpacing = '-15px'; VERSE.forEach((t, k) => script(P.g, t.replace(/[\u064B-\u0650\u0652\u0670]/g, ''), P.X(0.05), P.Y(1.165 - k * 0.49), P.X(L - 0.1), P.Y(0) - P.Y(0.465), { fill: GOLD, stroke: GOLD, width: 3, stretch: 3 })); P.g.restore();
+  P.g.save(); P.g.wordSpacing = '-15px'; VERSE.forEach((t, k) => script(P.g, t.replace(/[\u064B-\u0650\u0652\u0670]/g, ''), P.X(0.11), P.Y(1.165 - k * 0.49), P.X(L - 0.22), P.Y(0) - P.Y(0.465), { fill: GOLD, stroke: GOLD, width: 3, stretch: 3 })); P.g.restore();
   for (const y of [0, 0.15, 0.66, 1.17, 1.32]) P.fill(P.rect(0, y, L, y + 0.03), GOLD); const t = P.texture(); t.wrapS = 1000; t.anisotropy = 16; return t;
 }
 // the gallery's pierced panels (e20): one sheet of three: a square of girih round a star in a frame, dark blue behind gold
@@ -73,16 +75,16 @@ function parapetTexture() {
 }
 const SHARE = new WeakMap();
 
-export function build(ctx) {
+export function build(ctx, verse = 0) {
   const { M, U, S } = shared(ctx), Q = MINARET, [b0, b1] = Q.band;
   const g = new Group(); g.name = 'minaret';
   let H = SHARE.get(ctx);
-  if (!H) { const enam = (t) => new MeshStandardMaterial({ map: t, roughness: 0.3, metalness: 0.05, emissive: '#ffeed2', emissiveMap: t, emissiveIntensity: 0 }); H = { shaft: shaftGold(S), upper: shaftGold(S, 0.003), band: enam(bandTexture()), glow: new MeshBasicMaterial({ color: '#1c150c', side: BackSide }), panel: enam(parapetTexture()), horn: new MeshStandardMaterial({ color: '#8a7346', metalness: 0.7, roughness: 0.35, side: DoubleSide }), box: new MeshStandardMaterial({ color: '#33322f', roughness: 0.6 }), fit: new MeshBasicMaterial({ color: '#77736a', toneMapped: false }) }; SHARE.set(ctx, H); }
+  if (!H) { const enam = (t) => new MeshStandardMaterial({ map: t, roughness: 0.3, metalness: 0.05, emissive: '#ffeed2', emissiveMap: t, emissiveIntensity: 0 }); H = { shaft: shaftGold(S), upper: shaftGold(S, 0.002), band: enam(bandTexture(VERSE)), band2: enam(bandTexture(VERSE2)), glow: new MeshBasicMaterial({ color: '#1c150c', side: BackSide }), panel: enam(parapetTexture()), horn: new MeshStandardMaterial({ color: '#a07c38', metalness: 0.55, roughness: 0.4, emissive: '#4a3614', emissiveIntensity: 0.5, side: DoubleSide }), box: new MeshStandardMaterial({ color: '#33322f', roughness: 0.6 }), fit: new MeshBasicMaterial({ color: '#77736a', toneMapped: false }) }; SHARE.set(ctx, H); }
   const add = (geo, mat, cast) => { const m = new Mesh(geo, mat); m.castShadow = !!cast; m.receiveShadow = true; g.add(m); return m; };
   // the marble foot, eight-sided, and the shaft
   add(mergeGeometries([new CylinderGeometry(1.72, 1.8, Q.foot - 1.15, 8), new CylinderGeometry(1.85, 1.9, 0.18, 8).translate(0, -(Q.foot - 1.15) / 2, 0), new CylinderGeometry(1.55, 1.76, 0.18, 8).translate(0, (Q.foot - 1.15) / 2, 0)]).translate(0, 1 + (Q.foot - 1.0) / 2, 0), M.greenStone, true);
   add(plates(lathe([[Q.r + 0.08, Q.foot], [Q.r + 0.02, Q.foot + 0.3], [Q.r, Q.foot + 0.5], [Q.r - 0.06, b0]], 56), 2, 4.2), H.shaft, true);
-  const band = add(lathe([[Q.r, b0], [Q.r, b1]], 56), H.band); { const uv = band.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 1.0); }
+  const band = add(lathe([[Q.r, b0], [Q.r, b1]], 56), verse ? H.band2 : H.band); { const uv = band.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 1.0); }
   for (const y of [b0, b1]) add(lathe([[Q.r, y - 0.05], [Q.r + 0.07, y - 0.03], [Q.r + 0.07, y + 0.03], [Q.r, y + 0.05]], 56), M.goldTrim);
   // three tiers of muqarnas out to a plain gold ring, over it the parapet of twelve pierced panels between posts (e20)
   const h = (Q.corbel - b1 - 0.22) / 3, R = [Q.r + 0.02, Q.r + 0.17, Q.r + 0.37, Q.rGal - 0.05], yp = Q.corbel + 0.55, N = 12;
@@ -111,7 +113,7 @@ export function build(ctx) {
   add(lathe([[0.05, Q.cap - 0.05], [0.2, Q.cap + 0.05], [0.24, Q.cap + 0.17], [0.07, Q.cap + 0.32], [0.05, Q.cap + 0.5], [0.15, Q.cap + 0.62], [0.05, Q.cap + 0.76], [0.03, Q.top - 0.3], [0.001, Q.top]], 14), M.goldTrim);
   { const l = new Mesh(new CylinderGeometry(0.07, 0.07, 0.16, 8).translate(0, Q.top + 0.06, 0), H.fit); g.add(l); }   // the lamp at its tip (a08, n13)
   const warm = new Color('#ffe7b8'), night = new Color('#38ff78'), day = new Color('#1c150c');
-  g.userData.applyColors = () => { const k = U.uLamp.value; H.glow.color.copy(day).lerp(night, k); H.band.emissiveIntensity = 0.18 + 0.42 * k; H.panel.emissiveIntensity = 0.4 * k; H.fit.color.set('#77736a').lerp(warm, k).multiplyScalar(1 + 1.5 * k); };
+  g.userData.applyColors = () => { const k = U.uLamp.value; H.glow.color.copy(day).lerp(night, k); H.band.emissiveIntensity = H.band2.emissiveIntensity = 0.18 + 0.42 * k; H.panel.emissiveIntensity = 0.4 * k; H.fit.color.set('#77736a').lerp(warm, k).multiplyScalar(1 + 1.5 * k); };
   return g;
 }
 

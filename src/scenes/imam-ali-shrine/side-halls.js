@@ -41,7 +41,7 @@ export function build(ctx) {
   const { M, S, U, I } = shared(ctx);
   const root = new Group(); root.name = 'side-halls';
   const P = sheet(Math.min(innerWidth, innerHeight) < 600 ? 768 : 1536), tex = P.texture(true);
-  const tile = tileMaterial(S, tex, null, { rough: 0.35, env: 0.45 }); tile.emissive.set('#ffcf8a'); tile.emissiveMap = tex; tile.emissiveIntensity = 0;
+  const tile = tileMaterial(S, tex, null, { rough: 0.35, env: 0.45 }); tile.emissive.set('#e6eeff'); tile.emissiveMap = tex; tile.emissiveIntensity = 0;
   const nm = nicheMaterial(ctx);
   const { x0, x1, in: zi, out: zo, h } = SIDE, acc = { tile: [], plaster: [], roof: [], floor: [], steps: [], wood: [], rail: [], led: [], cornice: [], dado: [] };
   const uv = (x, y) => [x / 5, y / h], door = [6.2, 8.6];         // the doorways, metres from the hall's west end

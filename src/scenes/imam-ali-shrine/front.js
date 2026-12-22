@@ -48,7 +48,7 @@ export function build(ctx) {
   const root = new Group(); root.name = 'front';
   const g = new Group(); g.rotation.y = Math.PI / 2; g.position.set(FRONT.x, 0, 0); root.add(g);
   const D = FRONT.x - FRONT.back, DW = FRONT.x - 17.8, y0 = PLATFORM.h, hw = IWAN.w / 2, sp = IWAN.spring, ap = IWAN.apex, G = FRONT.gold, H = FRONT.h, m = FRONT.mid, mh = FRONT.midH;
-  const gold = [], trim = [], enamel = [], band = [], soffit = [], dark = [], wood = [], doors = [], diaper = [], pot = [], leafS = [], pw = IWAN.pow;
+  const gold = [], render = [], trim = [], enamel = [], band = [], soffit = [], dark = [], wood = [], doors = [], diaper = [], pot = [], leafS = [], pw = IWAN.pow;
   const metres = (k) => (x, y) => [x / k, y / k];
   const bandUv = (x, y) => [x / 3.2, (y - 6.4) / 0.95];
   // ---- the face, with the iwan and the side doors and windows cut through it
@@ -69,10 +69,10 @@ export function build(ctx) {
     medallion(enamel, trim, s * winAt, 10.72, 0.5, 0.05); medallion(enamel, trim, s * winAt, 3.6, 0.0, 0.05);
     band.push(faceGeometry(rectPts(s < 0 ? -G : hw + 0.3, s < 0 ? -hw - 0.3 : G, 6.4, 7.35), [], 0.05, bandUv));
     // the sides of the mass, back to the wall, and the raised middle's
-    gold.push(faceGeometry(rectPts(0, DW, 0, H), []).rotateY(s * Math.PI / 2).translate(s * G, 0, s > 0 ? 0 : -DW), faceGeometry(rectPts(0, DW, H, mh), []).rotateY(s * Math.PI / 2).translate(s * m, 0, s > 0 ? 0 : -DW));
+    gold.push(faceGeometry(rectPts(0, DW, 0, H), []).rotateY(s * Math.PI / 2).translate(s * G, 0, s > 0 ? 0 : -DW)); render.push(faceGeometry(rectPts(0, DW, H, mh), []).rotateY(s * Math.PI / 2).translate(s * m, 0, s > 0 ? 0 : -DW));
   }
   for (const [a, b] of [[7.35, 7.45], [6.3, 6.4]]) for (const s of [-1, 1]) trim.push(boxGeometry(s < 0 ? -G : hw + 0.3, s < 0 ? -hw - 0.3 : G, a, b, 0, 0.1));
-  gold.push(faceGeometry(rectPts(-m, m, H - 0.5, mh), [], -DW, null, true));
+  render.push(faceGeometry(rectPts(-m, m, H - 0.5, mh), [], -DW, null, true));
   // ---- the eaves: the wide one over the middle, two lower ones at the sides, pierced crests along their edges
   const eave = (a, b, y, out, h, side) => {
     soffit.push(boxGeometry(a, b, y, y + 0.02, 0, out)); const f = soffit[soffit.length - 1], uv = f.attributes.uv, p = f.attributes.position; for (let i = 0; i < uv.count; i++) side ? uv.setXY(i, p.getZ(i) / out, (p.getX(i) - a) / (b - a)) : uv.setXY(i, (p.getX(i) - a) / (b - a) * 12, p.getZ(i) / out);   // twelve boards over the middle, one long cartouche at each side (a13)
@@ -126,7 +126,8 @@ export function build(ctx) {
   const soffitM = new MeshStandardMaterial({ map: stx, roughness: 0.4, metalness: 0.3, emissive: '#ffdf9c', emissiveMap: stx, emissiveIntensity: 0.15 });
   // the front's sheets (a13): thin, regular, nearly flat, satin, so the wall lies calm and pale with hair-thin joints
   const wall = goldMaterial(S, null, { world: 1, sheets: { w: 0.42, h: 0.28, tilt: 0.004, pillow: 0.004, tone: 0.03, joint: 0.002, seam: 0.18 }, color: 0xffcf7e, rough: 0.3, env: 1.05, flood: 1.05, envNight: 0.9, sheen: 1.0, pools: 4.2, floodY: new Vector3(1, 15, 0.5), upMin: 0.28, fade: 0.8, key: 'wall' }); wall.shadowSide = DoubleSide; farGold(wall); burnish(wall, { k: 0.92, deep: 1.6, gain: 0.8, night: 0.35, pale: 'gPale' });
-  const face = add(gold, wall, 'gold', true); add(trim, M.goldTrim, 'trim'); add(enamel, E.scroll, 'enamel'); add(band, E.band, 'band'); add(soffit, soffitM, 'soffit', true);
+  const face = add(gold, wall, 'gold', true), renderM = new MeshStandardMaterial({ color: '#a8916b', roughness: 0.95, shadowSide: DoubleSide, emissive: '#7a6040', emissiveIntensity: 0 }); add(render, renderM, 'render', true);   // ochre render on the sides and back of the raised middle (a14)
+  add(trim, M.goldTrim, 'trim'); add(enamel, E.scroll, 'enamel'); add(band, E.band, 'band'); add(soffit, soffitM, 'soffit', true);
   add(diaper, Q.diaper, 'diaper'); add(pot, Q.pot, 'vase'); add(leafS, Q.leaf, 'eave-strip'); add(dark, E.lattice, 'windows'); add(wood, Q.leaf, 'side-doors');
   { const d = add(doors, Q.leaf, 'doors'), uv = d.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.6, uv.getY(i) / 0.6); }
   const roof = new Mesh(mergeGeometries([boxGeometry(-m, m, mh - 0.2, mh, -DW, 0), boxGeometry(-G, -m, H - 0.2, H, -DW, 0), boxGeometry(m, G, H - 0.2, H, -DW, 0)]), M.roof); roof.castShadow = true; g.add(roof);
@@ -140,10 +141,10 @@ export function build(ctx) {
   { const tube = []; for (const t of [-1, 1]) tube.push(boxGeometry(t * 8.45 - 1.1, t * 8.45 + 1.1, H - 0.6, H - 0.55, 1.0, 1.06)); const m = new Mesh(mergeGeometries(tube), stripM); m.userData.noCollide = true; g.add(m); }   // the light strips under the lower eaves (a13)
   const S0 = drops.length; for (let i = 1; i < 60; i++) { const t = i / 60 * 2 - 1; drops.push([t * MINARET.z, MINARET.flange - 1.6 * (1 - t * t), 0]); }
   const lampM = new MeshBasicMaterial({ color: '#e8e4d8', toneMapped: false }), L = new InstancedMesh(new SphereGeometry(0.07, 6, 4), lampM, drops.length); drops.forEach((p, i) => { d.position.set(...p); d.updateMatrix(); L.setMatrixAt(i, d.matrix); }); L.frustumCulled = false; L.userData.noCollide = true; g.add(L); void S0;
-  const mins = [-1, 1].map((s) => { const q = minaret.build(ctx); q.position.set(s * MINARET.z, 0, MINARET.x - FRONT.x); g.add(q); return q; });
+  const mins = [-1, 1].map((s) => { const q = minaret.build(ctx, s > 0 ? 1 : 0); q.position.set(s * MINARET.z, 0, MINARET.x - FRONT.x); g.add(q); return q; });
   root.userData.floors = [floor];
   const c0 = new Color('#d8d6cc'), c1 = new Color('#fff3d2');
-  root.userData.applyColors = (...a) => { const k = U.uLamp.value; lampM.color.copy(c0).lerp(c1, k).multiplyScalar(1 + k); stripM.color.copy(lampM.color); for (const e of Object.values(E)) e.emissiveIntensity = (e === E.band ? 0.2 : 0.08) + 0.3 * k; soffitM.emissiveIntensity = 0.24 + 0.12 * k; for (const q of mins) q.userData.applyColors(...a); };
+  root.userData.applyColors = (...a) => { const k = U.uLamp.value; lampM.color.copy(c0).lerp(c1, k).multiplyScalar(1 + k); stripM.color.copy(lampM.color); for (const e of Object.values(E)) e.emissiveIntensity = (e === E.band ? 0.2 : 0.08) + 0.3 * k; renderM.emissiveIntensity = 0.3 * k; soffitM.emissiveIntensity = 0.24 + 0.12 * k; for (const q of mins) q.userData.applyColors(...a); };
   void face;
   return root;
 }

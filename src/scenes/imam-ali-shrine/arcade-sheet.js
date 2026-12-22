@@ -5,7 +5,7 @@
 // top (suras, HAYD p.3: the text is not confirmed, so the band carries scrolls and no letters), a marble dado.
 // Inside the ground-storey iwans: white plaster with painted medallions (n13); in the galleries: ochre arabesque.
 import { tilePainter, TILE } from '../../lib/shrine/tiles.js';
-import { arab, band, shamsa, vase, brickEdge } from '../../lib/shrine/ornament.js';
+import { arab, band, shamsa, vase, brickEdge, spandrels } from '../../lib/shrine/ornament.js';
 import { archPts } from '../../lib/shrine/arch.js';
 import { ARC } from './plan.js';
 import { shared } from './context.js';
@@ -59,7 +59,8 @@ export function paintBay(px = 1024, block = false, grey = false, tint = 0) {
   dado(P, 0, W, 5);
   const storey = (o, y0, y1, ground, line, cols) => {
     const fw = W / 2 - pil - 0.03, a = (g) => archPts(cx - o.w / 2 - g, cx + o.w / 2 + g, y0, o.spring, o.apex + g * 1.1, 16);
-    arab(P, rect(cx - fw, y0, cx + fw, y1), { ground, line, cols, rep: 0.46, weight: 0.8 });
+    arab(P, rect(cx - fw, y0, cx + fw, y1), { ground, line, line2: undefined, cols: [line, cols[1], cols[2]], rep: 0.26, weight: 0.45 });
+    spandrels(P, cx, fw - 0.1, y1 - 0.1, { line, cols, edge: 'rgba(40,36,40,0.35)', heart: cols[1] });   // the great scrolls of c08, wound to fit the corners
     for (const r of [rect(cx - fw, y0, cx - fw + 0.12, y1), rect(cx + fw - 0.12, y0, cx + fw, y1), rect(cx - fw, y1 - 0.12, cx + fw, y1)]) band(P, r, { ground: INK, line: OCHRE, line2: '#6d7ea6', guard: 0.03, rep: 0.12, gcol: CREAM, grid: false });
     P.outline(a(0.22), OCHRE, 0.05); brickEdge(P, a(0.12), block ? 0.13 : 0.1, block ? ['#c9803a', '#35548c'] : ['#d8c6a0', '#8d7452']); P.outline(a(0.04), CREAM, 0.03);
     if (block) for (const s of [-1, 1]) shamsa(P, cx + s * (fw - 0.52), y1 - 0.5, 0.2, 0.24, { ground: s ? BAND : INK, line: OCHRE, edge: CREAM, rep: 0.2 });   // the roundel of each spandrel

@@ -58,7 +58,7 @@ function nicheTile() {
 }
 // the cornices' own tile (e15, c01): deep cobalt under a pointed arch, a fine cream line, dark turquoise between the arches
 function corniceTile() {
-  const P = tilePainter({ W: 128, H: 128, w: 1, h: 1 }), R = P.rect(0, 0, 1, 1), A = archPts(0.08, 0.92, 0, 0.42, 0.95, 10, 1.9); P.fill(R, '#1f5f69'); P.fill(R, '#1b2258', A); P.outline(A, '#cfc7ae', 0.045);
+  const P = tilePainter({ W: 128, H: 128, w: 1, h: 1 }), R = P.rect(0, 0, 1, 1), A = archPts(0.08, 0.92, 0, 0.42, 0.95, 10, 1.9); P.fill(R, '#3f8a94'); P.fill(R, '#2b3a86', A); P.outline(A, '#e6dfc8', 0.06);
   const M = shamsaPts(0.5, 0.36, 0.2, 0.25, 6, 0.2); P.fill(R, '#2b7c84', M); P.outline(M, '#d8d0b8', 0.03); P.fill(R, '#c9a044', shamsaPts(0.5, 0.36, 0.08, 0.1, 4, 0.2)); const t = P.texture(); t.anisotropy = 8; return t;
 }
 // small muqarnas round a square shaft, one unbroken skin: each cell stands upright at its foot and bends forward to the next
@@ -69,7 +69,7 @@ function squareMuqarnas(w0, w1, y0, y1, counts) {
     for (let i = 0; i < c; i++) for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const A = at(i, XS[a], HS[b]), B = at(i, XS[a + 1], HS[b]), D = at(i, XS[a + 1], HS[b + 1]), E = at(i, XS[a], HS[b + 1]); for (const p of [A, B, D, A, D, E]) { pos.push(p[0], p[1], p[2]); col.push(p[3], p[3], p[3]); uv.push(p[4], p[5]); } } });
   const one = new BufferGeometry(); one.setAttribute('position', new Float32BufferAttribute(pos, 3)); one.setAttribute('color', new Float32BufferAttribute(col, 3)); one.setAttribute('uv', new Float32BufferAttribute(uv, 2)); one.computeVertexNormals();
   // the points that hang where two cells of a tier meet (e04)
-  const pts = []; counts.forEach((c, k) => { if (!k) return; const z = w0 / 2 + out * k, h = dy * 0.5; for (let i = 0; i <= c; i++) { const g = new ConeGeometry(0.034, h, 4).rotateX(Math.PI).toNonIndexed().translate((i / c * 2 - 1) * z, y0 + dy * k - h * 0.4, z - 0.005), n = g.attributes.position.count; g.setAttribute('color', new Float32BufferAttribute(new Float32Array(n * 3).fill(0.75), 3)); const u = g.attributes.uv; for (let j = 0; j < n; j++) u.setXY(j, 0.5, 0.62); pts.push(g); } });
+  const pts = []; counts.forEach((c, k) => { if (!k) return; const z = w0 / 2 + out * k, h = dy * 0.5; for (let i = 0; i <= c; i++) { const g = new ConeGeometry(0.045, h * 0.8, 4).rotateX(Math.PI).toNonIndexed().translate((i / c * 2 - 1) * z, y0 + dy * k - h * 0.4, z - 0.005), n = g.attributes.position.count; g.setAttribute('color', new Float32BufferAttribute(new Float32Array(n * 3).fill(0.75), 3)); const u = g.attributes.uv; for (let j = 0; j < n; j++) u.setXY(j, 0.5, 0.62); pts.push(g); } });
   const all = mergeGeometries([one, ...pts]);
   return mergeGeometries([0, 1, 2, 3].map((s) => all.clone().rotateY(s * Math.PI / 2)));
 }
@@ -105,8 +105,8 @@ export function build(ctx) {
   // between the crossings, turquoise lozenges over them; then the line of writing in a cobalt cartouche on turquoise. The
   // clock stage over it: cobalt scrolls with turquoise corners round the dial's brick ring (e15), in frames of brick.
   const H = f1 - s0, C = { cream: '#ece6d6', gold: '#e0a93a', brick: '#d8c49c', navy: '#1f2463', turq: '#207f86', ink: '#17181f' }, TXT = ['أَشْهَدُ أَنَّ عَلِيًّا وَلِيُّ اللَّهِ', 'أَشْهَدُ أَنَّ عَلِيًّا حُجَّةُ اللَّهِ'], phone = Math.min(innerWidth, innerHeight) < 600;
-  const sheet = (text) => { const P = tilePainter({ W: phone ? 768 : 1536, H: Math.round((phone ? 768 : 1536) * H / w), w, h: H, seed: 333 }), R = P.rect, F = w / 4, T0 = CLOCK.balcony - 0.72 - s0, t0 = T0 - 0.6, ap = t0 - 0.12, sp = ap - 2.6, X0 = P.X, Y0 = P.Y;
-    P.fill(R(0, 0, w, H), C.cream); arab(P, R(0, 0, w, t0), { ground: C.cream, line: C.gold, line2: '#2f3a78', cols: [C.turq, C.navy, C.gold], rep: 0.36, cx: w / 2, weight: 0.8, grid: false });
+  const sheet = (text) => { const P = tilePainter({ W: phone ? 640 : 1152, H: Math.round((phone ? 640 : 1152) * H / w), w, h: H, seed: 333 }), R = P.rect, F = w / 4, T0 = CLOCK.balcony - 0.72 - s0, t0 = T0 - 0.6, ap = t0 - 0.12, sp = ap - 2.6, X0 = P.X, Y0 = P.Y;
+    P.fill(R(0, 0, w, H), C.cream); arab(P, R(0, 0, w, t0), { ground: '#8ea6b4', line: C.cream, line2: '#2f3a78', cols: [C.turq, C.navy, C.gold], rep: 0.36, cx: w / 2, weight: 0.8, grid: false });
     for (let i = -1; i < 5; i++) { const x = i * F, L = [[x + F / 2, ap - 0.02], [x + F * 0.9, ap - 0.33], [x + F / 2, ap - 0.68], [x + F * 0.1, ap - 0.33]].map(([a, b]) => [a + F / 2, b + 0.06]); P.fill(R(0, 0, w, t0), C.turq, L); arab(P, R(0, 0, w, t0), { ground: C.turq, line: C.cream, cols: [C.gold, C.navy, C.cream], rep: 0.3, weight: 0.8, pts: L, grid: false }); P.fill(R(0, 0, w, t0), C.cream, shamsaPts(x + F, ap - 0.29, 0.1, 0.16, 4, 0.2)); P.star(x + F, ap - 0.29, 0.06, 4, C.gold, '#8f3f38');
       const S = archPts(x, x + F, 0.12, sp + 1.0, ap - 0.8, 10); arab(P, R(x, 0, x + F, t0), { ground: C.navy, line: '#d9c58a', line2: C.turq, cols: [C.cream, C.turq, C.cream], heart: '#8f3f38', rep: 0.52, cx: x + F / 2, weight: 0.75, pts: S, grid: false }); P.fill(R(0, 0, w, t0), C.turq, shamsaPts(x + F, ap - 1.05, 0.15, 0.26, 6, 0.2)); P.star(x + F, ap - 1.03, 0.09, 7, C.cream, '#8f3f38'); }
     for (let i = -2; i < 5; i++) { const A = archPts(i * F, (i + 2) * F, 0.12, sp + 0.6, ap, 26, 2.3); P.outline(A, C.ink, 0.15); P.outline(A, C.cream, 0.125); brickEdge(P, A, 0.095, [C.brick, C.ink]); brickEdge(P, A, 0.085, [C.brick, '#c9b288']); }
@@ -124,7 +124,7 @@ export function build(ctx) {
   const slabM = new MeshStandardMaterial({ color: '#8a8475', roughness: 0.9 }), gal = new Mesh(new BoxGeometry(w + 1.3, 0.12, w + 1.3), slabM); gal.position.y = CLOCK.balcony; gal.castShadow = true; g.add(gal);
   const ct = corniceTile(), nm = tileMaterial(S, ct, null, { rough: 0.6 }), beadM = new MeshBasicMaterial({ color: '#cfccc2', toneMapped: false });   // rows of small bulbs hang from both eaves (e05, n03)
   nm.emissive.set('#d8e4ff'); nm.emissiveMap = ct; nm.emissiveIntensity = 0; nm.vertexColors = true; nm.side = DoubleSide;
-  g.add(new Mesh(squareMuqarnas(w, w + 1.25, CLOCK.balcony - 0.72, CLOCK.balcony - 0.06, [6, 11, 12, 13]), nm), new Mesh(squareMuqarnas(w, w + 1.4, f1 - 0.1, CLOCK.cornice - 0.06, [6, 11, 12, 13, 14]), nm), new Mesh(mergeGeometries([drops(w + 1.3, CLOCK.balcony - 0.1, 64), drops(w + 1.5, CLOCK.cornice - 0.12, 68)]), beadM));
+  g.add(new Mesh(squareMuqarnas(w, w + 1.25, CLOCK.balcony - 0.72, CLOCK.balcony - 0.06, [6, 7, 8]), nm), new Mesh(squareMuqarnas(w, w + 1.4, f1 - 0.1, CLOCK.cornice - 0.06, [6, 7, 8]), nm), new Mesh(mergeGeometries([drops(w + 1.3, CLOCK.balcony - 0.1, 64), drops(w + 1.5, CLOCK.cornice - 0.12, 68)]), beadM));
   { const cap = new Mesh(new BoxGeometry(w + 1.5, 0.14, w + 1.5), slabM); cap.position.y = CLOCK.cornice; cap.castShadow = true; g.add(cap); }
   // the rail (c01, e04): on each side two round posts with ball caps between the lantern posts, and two level bars
   { const h = (w + 1.2) / 2, y0 = CLOCK.balcony + 0.06, L = []; for (let q = 0; q < 4; q++) { const put = (geo, x, y) => L.push(geo.toNonIndexed().translate(x, y0 + y, h).rotateY(q * Math.PI / 2));

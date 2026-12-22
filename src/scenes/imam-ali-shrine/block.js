@@ -11,6 +11,8 @@ import { shared } from './context.js';
 import { bayGeometries, boxGeometry, faceGeometry, meshesOf, gather, ribbon, doorPts, twisted } from './arcade.js';
 import { archPts, rectPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { hoodGeometry } from './hood.js';
+import { chandelier } from './chandelier.js';
+import { mirrorMaterial } from '../../lib/shrine/mirror.js';
 import { IWAN_W, IWAN_AT, facade } from './entries.js';
 
 export const meta = {
@@ -21,11 +23,11 @@ export const meta = {
   budget: { tris: 60000 },
 };
 
-const CUT = 0.85, TINT = [0, 1, 2, 2, 0, 1, 0];   // how much the corners take off each face; the bays' colours from the corner westward (a11)
+const CUT = 0.85, TINT = [0, 1, 2, 0, 1, 0];   // how much the corners take off each face; the bays' colours from the corner westward (a11)
 
 // the doorway's arch in bands of glazed brick, ochre and dark blue by turns, between two turquoise edges (a11)
-function stripes(G, w) {
-  G.stripeA = []; G.stripeB = []; const a = archPts(-w / 2 - 0.06, w / 2 + 0.06, 0, 3.3, 5.0, 16), b = archPts(-w / 2 - 0.4, w / 2 + 0.4, 0, 3.3, 5.32, 16), L = [0]; for (let i = 1; i < a.length; i++) L.push(L[i - 1] + Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]));
+function stripes(G, w, t = 0.34) {
+  G.stripeA = []; G.stripeB = []; const a = archPts(-w / 2 - 0.06, w / 2 + 0.06, 0, 3.3, 5.0, 16), b = archPts(-w / 2 - 0.06 - t, w / 2 + 0.06 + t, 0, 3.3, 5.0 + Math.min(0.34, t * 0.95), 16), L = [0]; for (let i = 1; i < a.length; i++) L.push(L[i - 1] + Math.hypot(a[i][0] - a[i - 1][0], a[i][1] - a[i - 1][1]));
   const at = (P, d) => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const f = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f]; }, n = Math.round(L[L.length - 1] / 0.13), T = L[L.length - 1];
   for (let i = 0; i < n; i++) { const p = i / n * T, q = (i + 1) / n * T, m = (p + q) / 2, A = at(a, p), B = at(a, q), C = at(b, Math.min(T, q + 0.09)), D = at(b, Math.min(T, p + 0.09)); void m; G[i % 2 ? 'stripeA' : 'stripeB'].push(faceGeometry([A, B, C, D], [], 0.05)); }
   G.cable = [ribbon(a, 0.07, 0.06), ribbon(b, 0.07, 0.06)];
@@ -49,12 +51,14 @@ function greatIwan(depth) {
 }
 
 export function build(ctx) {
-  const { M, U } = shared(ctx);
+  const { M, U, S } = shared(ctx);
   const root = new Group(); root.name = 'block';
   const acc = {}, frame = (x, z, t, n) => new Matrix4().makeBasis(new Vector3(t[0], 0, t[1]), new Vector3(0, 1, 0), new Vector3(n[0], 0, n[1])).setPosition(x, 0, z);
   for (const [z, t, n, depth] of [[BLOCK.z0, [-1, 0], [0, -1], RIWAQ.z0 - BLOCK.z0], [BLOCK.z1, [1, 0], [0, 1], BLOCK.z1 - RIWAQ.z1]]) {
-    facade().forEach((b, i) => { const cut = i ? 0 : CUT, w = b.w - cut, G = bayGeometries(w, b.kind, depth, { tint: TINT[i] }), m = frame(b.x - cut / 2, z, t, n); if (TINT[i] === 2) { G.panelPale = [...G.panel, ...G.panelLow]; G.panel = []; G.panelLow = []; } else if (TINT[i] === 0) { G.panel.push(...G.panelLow); G.panelLow = []; }
-      if (b.kind === 'entry') stripes(G, Math.min(3.8, w - 0.9)); gather(acc, G, m); });
+    facade().forEach((b, i) => { const cut = i ? 0 : CUT, w = b.w - cut, lw = b.x > 0 ? w * 0.72 : 0, G = bayGeometries(w, b.kind, depth, { tint: TINT[i], lw, ...(b.great ? { door: [2.6, 3.7] } : {}) }), m = frame(b.x - cut / 2, z, t, n); if (TINT[i] === 2) { G.panelPale = [...G.panel, ...G.panelLow]; G.panel = []; G.panelLow = []; } else if (TINT[i] === 0) { G.panel.push(...G.panelLow); G.panelLow = []; }
+      // the great doorway at the corner is lined with mirror work over marble and has its own chandelier (a11)
+      if (b.great) { G.mirrorIn = G.niche.splice(0, 2); const c = chandelier(M, 'small', 0.5); c.position.set(0, 4.75, -1.1).applyMatrix4(m); c.scale.setScalar(0.62); root.add(c); }
+      if (b.kind === 'entry') stripes(G, lw || Math.min(3.8, w - 0.9), b.great ? 0.55 : 0.34); gather(acc, G, m); });
     gather(acc, greatIwan(depth), frame(IWAN_AT, z, t, n));
   }
   // the east wings beyond the minarets: narrow, wide, narrow (a07, a02)
@@ -70,8 +74,8 @@ export function build(ctx) {
   (acc.roof ||= []).push(faceGeometry([[BLOCK.x0 - 0.5, -BLOCK.z1 + 0.05], [BLOCK.x1 - CUT, -BLOCK.z1 + 0.05], [BLOCK.x1, -BLOCK.z1 + CUT], [BLOCK.x1, BLOCK.z1 - CUT], [BLOCK.x1 - CUT, BLOCK.z1 - 0.05], [BLOCK.x0 - 0.5, BLOCK.z1 - 0.05]], [hole], 12.0).rotateX(-Math.PI / 2));
   const stripeA = new MeshStandardMaterial({ color: '#c98a35', roughness: 0.35, side: 2 }), stripeB = new MeshStandardMaterial({ color: '#23294a', roughness: 0.35, side: 2 });
   const led = new MeshBasicMaterial({ color: new Color('#cfd8c8'), toneMapped: false });
-  const mats = { cable: new MeshStandardMaterial({ color: '#2f9aa8', roughness: 0.3 }), passage: M.passage, stoneIn: M.stone, front: M.faces, iwanFront: M.block, corner: M.corner, panelPale: M.panelPale, stripeA, stripeB, niche: M.niche, hood: M.nicheAO, panel: M.panel, low: M.low, panelLow: M.panelLow, upBack: M.upBack, lowBack: M.lowBack, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, dark: M.darkStone, led, rail: M.stone, deck: M.stone };
-  const meshes = meshesOf(acc, mats, { name: 'block', shadow: ['front', 'iwanFront', 'corner', 'roof'] });
+  const mats = { mirrorIn: mirrorMaterial(S, { outdoor: true, tint: '#e6dcc8', glass: 0.036, strap: 0.6, frameW: 0.011, frameCol: '#36426e', hexTone: 0.7, crisp: 0.6, depth: 0.3, low: 0.55, tilt: 0.7, env: 0.75, envNight: 1.6, glint: 0.6, flash: 0.6 }), cable: new MeshStandardMaterial({ color: '#2f9aa8', roughness: 0.3 }), passage: M.passage, stoneIn: M.stone, front: M.faces, iwanFront: M.block, corner: M.corner, panelPale: M.panelPale, stripeA, stripeB, niche: M.niche, hood: M.nicheAO, panel: M.panel, low: M.low, panelLow: M.panelLow, upBack: M.upBack, lowBack: M.lowBack, plaster: M.plaster, floor: M.marble, wood: M.wood, glass: M.glass, roof: M.roof, dark: M.darkStone, led, rail: M.stone, deck: M.stone };
+  const meshes = meshesOf(acc, mats, { name: 'block', shadow: ['front', 'iwanFront', 'corner', 'roof', 'niche', 'mirrorIn', 'plaster'] });
   root.add(...Object.values(meshes));
   // the kiosks: small octagonal lanterns with gilded tent roofs round the dome (b10)
   const kiosks = [[11.5, -11.5], [11.5, 11.5], [-11.5, -11.5], [-11.5, 11.5], [0, -13.5], [0, 13.5], [-13.5, -4], [-13.5, 4]];

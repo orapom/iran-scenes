@@ -51,14 +51,16 @@ By day the sun of Najaf with shadows over the court. By night warm floodlight on
 ## Known gaps
 Part by part, each against its photo: the last column of `PARTS.md`. The largest:
 - Inscriptions: written are Quran 62:9 on the minarets, two lines on the clock tower, and in the tomb chamber 76:1-31, 24:35-37 and 78:1-40 (NOTES.md), in a naskh where the real ones are thuluth. The dome's band, the courtyard's and the shrine's cornices, the chamber's south wall and the zarih carry scrolls: no photo shows their text clearly enough.
-- The tile sheets have the right scale and colours; the courtyard's bays come in three colourings and the shrine's in three designs, in reality more panels differ.
-- Mirror work: walls in strapwork, cornices and corner fans raised; the riwaqs' vaults are folded with thin ribs, flatter than the real ones (d05, e01).
+- The tile sheets have the right scale and colours and composed spandrels; the courtyard's bays come in three colourings and the shrine's in three designs, in reality more panels differ.
+- Mirror work: walls in strapwork, cornices, squinches and ribs raised; the riwaqs' vaults are folded with broad marble ribs, flatter than the real ones (d05, e01).
 - Al-Ra's mosque, the northern halls, the rooms and the shoe rooms are known inside from the plan only: their finish, heights and some doorways are guesses (grade D), kept plain.
 - Not built: the north-western offices, the north-eastern yards, Sahn Fatimah's rooms, cellars and western part, the real streets around, the umbrellas' open position. The upper rooms have no stair and are reached by flying.
 - The forward gold block with the wide arch in a07, a08 and n13 is not built on purpose: it is a printed cover of October 2023 on a scaffold.
 - On a phone the opening frame does not hold the sun or the moon.
 
 ## Frame time
+After pass 5 (22 Dec 2026, 2560 × 1600, day, load 30-50, least of 40 frames, two runs): set view 4.6 ms, before the iwan 4.4, tomb chamber 4.6, riwaq 5.1, south court 3.9; start-up 4.5-5.6 s, over budget.
+
 After pass 4 (22 Dec 2026, 2560 × 1600, day, load 60-85, least of 40 frames): set view 4.9 ms, before the iwan 4.6, court 4.9, tomb chamber 5.2, riwaq 5.6, Sahn Fatimah from the air 2.5; the version before it, measured in turn, 4.6 / 4.4 / - / 4.4 / 5.8 / -. Not yet measured on a quiet machine. Earlier numbers:
 
 After pass 3 (22 Dec 2026, 2560 × 1600, day; load average about 9-12, so still not a quiet machine). GPU time, least / median of 40 frames, with draw calls and triangles: set view 4.2 / 4.5 ms (306, 0.69 M); before the iwan 4.6 / 6.3 (308, 1.02 M); court 4.2 / 4.3 (330, 0.84 M); tomb chamber 5.8 / 6.1 (296, 1.26 M); riwaq 5.9 / 8.4 (405, 1.61 M: its floor's mirror image draws the hall twice). The whole frame as the shot tool times it is longer on this machine: 11 ms in the set view, 13-23 ms inside. So the riwaqs are over the 6 ms budget, and the start-up is too: about 3 s against 1.5 s. After pass 2, for comparison: set view 0.65 M triangles, riwaq 1.64 M, tomb chamber 1.39 M. The insides are built after the first frames; from the tomb chamber the city, roofs and outer faces are not drawn, from the riwaqs neither the city nor the roofs.

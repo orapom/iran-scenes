@@ -15,7 +15,7 @@
 //     multiplied in, so a painted sheet (star nets, scrolls, coloured pieces) can say how the glass is cut
 //   const m = mirrorMaterial(S, { glass: 0.06, strap: 0.62, frameCol: '#27408c' });   strapwork (Najaf's riwaqs, d02): hexagons, six-pointed
 //     stars and small triangles edged in thin painted lines, `strap` metres from star to star, the bands between them set with
-//     bright teeth of glass; stars are cut as raised points, hexagons filled with small dim facets; `frameW`: the lines' width
+//     bright teeth of glass; `crisp` (0): 0-1, evens the glass within each figure and rounds the bands, so that the pattern reads; stars are cut as raised points, hexagons filled with small dim facets; `frameW`: the lines' width
 import { MeshStandardMaterial, Color } from 'three';
 import { shrineShared } from './context.js';
 
@@ -42,7 +42,7 @@ export function mirrorMaterial(S, o = {}) {
           vec2 p = (aw.x > aw.y && aw.x > aw.z) ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
           // the plaster lines of the pattern: squares turned 45 degrees with an eight-point star at each crossing
           ${o.glass ? `{
-            float fw = length(fwidth(p)), lv = max(0.0, floor(log2(max(fw * 3.5 / ${o.glass.toFixed(4)}, 1.0)))), fs = ${o.glass.toFixed(4)} * exp2(lv);
+            vec3 kBase = diffuseColor.rgb; float fw = length(fwidth(p)), lv = max(0.0, floor(log2(max(fw * 3.5 / ${o.glass.toFixed(4)}, 1.0)))), fs = ${o.glass.toFixed(4)} * exp2(lv);
             vec2 fp = p / fs, fi = floor(fp), ff = fp - fi; float dg = mod(fi.x + fi.y, 2.0); float half_ = dg < 0.5 ? step(ff.x, ff.y) : step(1.0, ff.x + ff.y);
             vec3 id = vec3(fi + 0.5, half_ * 7.0 + lv * 13.0);
             ${o.strap ? `vec2 kp = p / ${o.strap.toFixed(3)}; const vec2 ks = vec2(1.0, 1.7320508); vec2 ka = mod(kp, ks) - ks * 0.5, kb = mod(kp + ks * 0.5, ks) - ks * 0.5; bool k1 = dot(ka, ka) < dot(kb, kb); vec2 kq = k1 ? ka : kb;
@@ -64,6 +64,8 @@ export function mirrorMaterial(S, o = {}) {
               float cut = smoothstep(0.03, 0.03 + max(0.05, gw), ed); diffuseColor.rgb *= mix(1.0, (0.12 + 1.1 * mFac.z * mFac.z) * mix(0.25, 1.0, cut), ${o.depth.toFixed(2)}); mGlint *= cut; }` : ''}
             ${o.strap ? `diffuseColor.rgb *= mix(1.0, kReg < 0.5 ? 1.22 : (kReg < 1.5 ? 1.1 : (kReg < 2.5 ? ${(o.hexTone ?? 0.62).toFixed(2)} : 0.4)), kk);
             mLine = (1.0 - smoothstep(${(o.frameW ?? 0.012).toFixed(3)}, ${(o.frameW ?? 0.012).toFixed(3)} + kgp * 1.2, kEdge)) * (1.0 - smoothstep(0.04, 0.2, kgp));` : ''}
+            ${o.strap && o.crisp ? `{ float kt = kReg < 0.5 ? mix(0.74, 1.18, smoothstep(0.0, 0.05, kEdge)) * (0.86 + 0.2 * mFac.z) : (kReg < 1.5 ? 0.45 + 0.75 * mFac.z : (kReg < 2.5 ? ${(o.hexTone ?? 0.62).toFixed(2)} * (0.35 + 1.0 * mFac.z * mFac.z) : 0.2));
+              diffuseColor.rgb = mix(diffuseColor.rgb, kBase * kt, ${o.crisp.toFixed(2)} * kk); mGlint *= mix(1.0, kReg < 0.5 ? 0.5 : 0.8, ${o.crisp.toFixed(2)} * kk); }` : ''}
             ${gold ? `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${gold.r.toFixed(3)}, ${gold.g.toFixed(3)}, ${gold.b.toFixed(3)}), step(0.8, mFac.y) * 0.75);` : ''}
             ${o.frame ? `vec2 hp = p / ${o.frame.toFixed(3)}; const vec2 hs = vec2(1.0, 1.7320508); vec2 ha = mod(hp, hs) - hs * 0.5, hb = mod(hp + hs * 0.5, hs) - hs * 0.5, hq = dot(ha, ha) < dot(hb, hb) ? ha : hb;
             float an = atan(hq.y, hq.x), rr = length(hq), af = abs(mod(an, 1.0471976) - 0.5235988); vec2 sp = rr * vec2(cos(af), sin(af)), tA = vec2(0.27, 0.0), tB = 0.46 * vec2(0.8660254, 0.5), te = normalize(tB - tA);
@@ -111,7 +113,7 @@ export function mirrorMaterial(S, o = {}) {
         outgoingLight = mix(outgoingLight, uPlaster * (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + 0.18 * vec3(0.9)) , mLine * 0.85);
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}-${o.strap ?? 0}-${o.hexTone ?? 0}${o.salt != null ? `-salt${o.salt}` : ''}${o.depth ? `-depth${o.depth}` : ''}` : ''}`;
+  m.customProgramCacheKey = () => `shrine-mirror-${F}-${C}-${!!gold}-${o.girih ?? 0}-${o.blue ?? ''}${o.glass ? `-glass${o.glass}-${o.frame ?? 0}-${o.frameW ?? 0}-${o.glint ?? 1}-${o.flash ?? 0}-${o.tilt ?? 0}-${o.low ?? 0}-${o.glow ?? 0}-${o.strap ?? 0}-${o.hexTone ?? 0}${o.salt != null ? `-salt${o.salt}` : ''}${o.depth ? `-depth${o.depth}` : ''}${o.crisp ? `-crisp${o.crisp}` : ''}` : ''}`;
   return m;
 }
 

@@ -75,10 +75,10 @@ export function panelGeometry(pts, z) {
 //   kind 'bay': iwan + room behind + gallery; 'door': a side gate, its iwan opens through to the street;
 //   'entry': a doorway through the wall behind (into the riwaq); 'screen': the iwan closed by a wood-and-glass screen
 //   (the offices of a03, n13); 'blind': shallow tiled panels in both storeys (the shrine's own faces, a07)
-//   depth: how far back the building runs; o.door [w, h]
+//   depth: how far back the building runs; o.door [w, h]; o.lw: the arches' width
 export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
   const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], panelLow: [], upBack: [], lowBack: [], plaster: [], room: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [], screen: [], passage: [], stoneIn: [] };
-  const lw = Math.min(L.w, w - 0.9), blind = kind === 'blind', entry = kind === 'entry', gate = kind === 'door', bare = kind === 'niche';
+  const lw = o.lw || Math.min(L.w, w - 0.9), blind = kind === 'blind', entry = kind === 'entry', gate = kind === 'door', bare = kind === 'niche';
   const low = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12), up = archPts(-lw / 2, lw / 2, y1, U.spring, U.apex, 12);
   G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [low, up], 0, (x, y) => [o.tint === undefined ? x / w + 0.5 : (x / w + 0.5 + o.tint) / 3, y / SHEET_H]));   // tint: which third of the courtyard's sheet
   // ---- the ground storey

@@ -25,7 +25,7 @@ export function build(ctx) {
   for (let i = 1; i < 14; i++) bar.push(new CylinderGeometry(0.008, 0.008, 0.83, 4).translate(-1 + i / 7, 0.635, 0));
   const B = [], run = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 2.08)), r = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; B.push([x0 + (x1 - x0) * t, 0, z0 + (z1 - z0) * t, r]); } };
   const px = PLATFORM.x1 + 1.05; run(px, -13, px, -3.4); run(px, 3.4, px, 13);
-  for (const s of [-1, 1]) { const z = s * (BLOCK.z1 + 2.7); run(-20, z, -6.5, z); run(9.5, z, 16, z); }
+  for (const s of [-1, 1]) { const z = s * (BLOCK.z1 + 2.7); run(-20, z, -6.5, z); run(8.6, z, 10.7, z); }
   inst(join(bar), steel, B);
   // the fans of c12: a turned post on a round foot, a caged fan at head height
   const F = []; for (const z of [COURT.z0 + 3.9, COURT.z1 - 3.9]) for (let x = -19; x < 47; x += 9) F.push([x, 0, z, z < 0 ? 0 : Math.PI]);

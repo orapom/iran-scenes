@@ -73,8 +73,8 @@ z 33.3 on the west side. A side gate stands on the axis of the arcade bay it run
 Over Bab al-Sa'a: tiled shaft (its arches 1 m apart, its line of writing just under the gallery: e05), gallery at 17.6, faces 17.8–20.7, cornice at 21.7, eight columns, dome to 26.2, finial to 28.5 (b10, scaled by the tower's own
 width seen cornerwise, 5.8 m: at least 5 m of shaft between the arcade's roof and the gallery; until pass 4 the gallery stood at 15.4).
 ## The shrine block
-North and south faces: a great iwan 6.6 m wide on the axis, three bays to its east and four to its west (to the
-west arcade), the bay on each side of it a doorway (p01: passages at x −5.9 and 6.5; a11 shows the large striped doorway one or two bays nearer the south-east corner: not settled).
+North and south faces: a great iwan 6.6 m wide on the axis, two bays to its east and four to its west (to the
+west arcade), the bay on each side of it a doorway (p01: passages at x −6.5 and 6.5), and at the corner a wide niche 3.8 m across at x 12.8 on p01, which a11 shows as the large striped doorway: built as a bay 8.85 m wide with a doorway into the riwaq (settled in pass 5).
 Both east corners are cut off at 45°, about 1.2 m wide (a07, a11, n13; width C). East wings: narrow, wide, narrow.
 ## The platform
 The low wall and silver railing on the east edge (B, IMAMALI: 0.90 and 0.75 m; the wall
@@ -116,7 +116,7 @@ See row 31.
 Warm floodlight on the gold, white light strips round the arches, lamps along the copings with a green one here and
 there, green galleries and clock faces (a08, n01, n03, n13). The red lighting of mourning days is not shown.
 ## Surroundings
-Tents over the streets north, east and south: outlines C (b07), height 11-14 m D (b10). Behind them a backdrop of generic
+Tents over the streets north and north-east, long metal roofs south and east (b08): outlines C (b07), height 11-14 m D (b10). Behind them a backdrop of generic
 old-town blocks with concrete and brick hotels of 8 to 12 storeys, tanks, masts and a crane (a08, b10).
 
 ## Areas (for the map)

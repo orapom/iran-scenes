@@ -37,3 +37,4 @@ NOTES.md); until then a band carries scrolls.
 - 2026-12-22 (imam-ali-shrine, short pass): new option `mirrorMaterial` `depth` (off by default): dark gaps between the bright pieces of glass.
 - 2026-12-22 (bayn-al-haramayn, inside): new option of `script()` in `naskh.js`: `font` ({ family, ok }), another cut of the font that a scene brings with its own texts. Nothing changes without it.
 - 2026-12-22 (imam-ali-shrine, pass 4): `naskh.js` cut again with the letters of Quran 24:35-37, 76:1-31, 78:1-40 and two Divine Names (55 KB, 3 KB more); the code and every earlier text are the same.
+- 2026-12-22 (imam-ali-shrine, pass 5): new option `mirrorMaterial` `crisp` (off by default; with `strap`): the glass within each star and hexagon evened and the bands rounded, so that strapwork reads as a pattern. New `spandrels()` in `ornament.js`: one great scroll drawing mirrored into the two corners over an arch.

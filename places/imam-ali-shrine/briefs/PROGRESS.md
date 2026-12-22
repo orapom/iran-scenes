@@ -83,3 +83,13 @@ P3 complete
 P4 complete
 20:38 P4 MERGED: src/lib/shrine/naskh.js was edited from 4d0be01; newer live changes kept. Your own copy is still the old one: take the live file before you go on.
 20:38 P4 finished
+20:41 P4 PUBLISHED 8693777 Imam Ali Shrine, Najaf (pass 4): evenly gilded dome and minare (first try was refused: README.md of src/lib/shrine had changed on main; merged by hand)
+20:43 P5 Codex: unavailable
+20:43 P5 reviews: codex  | opus **SCORE: realism 5/10, accuracy 6.5/10.** I opened all 16 frames and 2
+20:44 P5 started: brief, guide, Opus review (Codex unavailable), orchestrator's seven points and the check of pass 4 read
+20:58 P5 built and seen day and night: hood net, riwaq strapwork, tomb chamber stone/squinches/dome/chandelier/clocks, zarih bands (33:33, 2:124) and vine, two bays east of the side iwans (p01, a11), render on the iwan block, spandrels, frieze 67:28-30, minaret 62:10, sheds, clock cornices, night tile; next: walk, GPU, records
+21:08 SHARED: src/lib/people: near figures have smooth mannequin faces and chadors without folds (review 14; view 16,1.7,34 to 13,4,20); medium; folds as a normal map and shading of eyes and brow within 12 m
+21:08 SHARED: src/lib/people: pose 'ruku' in a robe seems to read from behind as a trunk without a head (day-south of pass 4; cause inferred from the picture, not traced); small; raise the neck a little, or show the cap
+21:08 P5 checks: 32 waypoints ok (two new corner doorways), no script errors, check-places 0 failures; GPU least now / live at load 30-50: set 4.6/4.6, iwan 4.4/4.5, tomb chamber 4.6/4.8, riwaq 5.1/4.8, south 3.9/3.9 ms; triangles down in all; start-up 4.5-5.6 s, still over budget
+21:08 P5 not committed; to publish: src/lib/shrine/ (mirror.js, ornament.js, README.md) before or with the scene; src/scenes/imam-ali-shrine.js, src/scenes/imam-ali-shrine/, places/imam-ali-shrine/
+P5 complete

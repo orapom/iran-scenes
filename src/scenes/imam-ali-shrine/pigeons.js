@@ -16,7 +16,7 @@ export const meta = {
 
 export function build(ctx) {
   void shared;
-  const common = { species: 'rockPigeon', still: ctx.STILL };
+  const common = { species: 'rockPigeon', lod: { near: 14 }, still: ctx.STILL };
   const C = COURT, Y = WALL_H + 0.02;
   const perches = [
     { a: [C.x0 + 2, Y, C.z0 - 0.05], b: [C.x1 - 2, Y, C.z0 - 0.05] }, { a: [C.x0 + 2, Y, C.z1 + 0.05], b: [C.x1 - 2, Y, C.z1 + 0.05] },

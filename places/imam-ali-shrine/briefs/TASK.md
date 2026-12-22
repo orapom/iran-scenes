@@ -69,3 +69,16 @@ Fix the reviews' findings first, worst first; say why if you reject one.
   those passes won (gold with grey-blue sky sheets, the zarih's green light, spandrels in three colourings, light by place in the
   tomb chamber): compare against `passes/4/before/`.
 - GPU budget 6 ms: the set view, before the iwan and the tomb chamber stood at 4.3-4.5 ms at machine load 10.
+
+## Pass 5: the orchestrator's points, after looking at pass 4 beside the photos (do these first)
+Pass 4 is live (8693777). `src/lib/shrine/README.md` and `naskh.js` here now hold the live version merged with yours: edit these, don't restore yours.
+1. **Riwaq mirror walls went back a step.** d02 shows clear strapwork: stars and polygons in raised mirror bands with dark lines between them.
+   Pass 4 put fine glitter without a pattern on the big wall fields. Bring the readable pattern back at the scale of d02, with less contrast than before pass 4.
+2. **Tomb chamber marble** (dado and the zarih's foot) is far too green and light. In d11 it is dark grey-olive with soft veins, close to stone grey.
+3. **Tomb chamber mirror work** is flat and grey in the upper corners; in d11 it is darker, warm, with small bright glints and clear edges to each field.
+4. **Zarih:** d11 shows two dark bands with gold lettering in the cornice. Give them their form; letters only where a photo lets you read them, else a plain dark band.
+5. **Day gold** leans yellow-green on the dome and minarets from the set view. Take it a little warmer, no more; keep the even sheets.
+6. Points from `.work/imam-ali-shrine/passes/4/check.md` marked "Worse": blue-grey strip on the horizon (check whether it is the Najaf sea and reads as such),
+   dark spiky pendants in the hood, white blow-out on the side of the iwan block by day, the brown figure at the barrier, the riwaq cartouche cut by a pier.
+7. Triangles rose in pass 4 (set view 0.75 to 0.89 million, riwaq 0.97 to 1.15) and start-up is over budget: add no more to the total; win some back.
+Keep: the Quran bands, clock tower, carpets, crowd, finial lights.

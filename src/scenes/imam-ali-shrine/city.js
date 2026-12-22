@@ -86,8 +86,9 @@ export function build(ctx) {
     g.add(new Mesh(mergeGeometries(steel), new MeshStandardMaterial({ color: '#8f8a80', roughness: 0.7 }))); }
   // west of the town the belt of palms along the low ground and the pale water of the Najaf sea to the horizon (b08, b03): far flat
   // bands in the colours the haze leaves them; how far off each begins is read on b08 only (grade D)
-  const far = [['#8d9384', '#0c1014', -2100, -1500, 7], ['#b9c3c8', '#12171f', -3700, -2100, 5]].map(([day, night, x0, x1, y]) => { const m = new Mesh(new PlaneGeometry(x1 - x0, 5200).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y, 300), new MeshBasicMaterial({ color: day, fog: false })); m.userData.tones = [new Color(day), new Color(night)]; g.add(m); return m; });
+  const SKY = { value: new Color('#dcd6c8') };   // from the ground and the roofs the haze hides them: a strip there read as a mistake
+  const far = [['#8d9384', '#0c1014', -2100, -1500, 7], ['#b9c3c8', '#12171f', -3700, -2100, 5]].map(([day, night, x0, x1, y]) => { const m = new Mesh(new PlaneGeometry(x1 - x0, 5200).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, y, 300), new MeshBasicMaterial({ color: day, fog: false })); m.material.onBeforeCompile = (s) => { s.uniforms.uFar = SKY; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uFar;').replace('#include <opaque_fragment>', 'outgoingLight = mix(uFar, outgoingLight, 0.9 * smoothstep(45.0, 110.0, cameraPosition.y));\n#include <opaque_fragment>'); }; m.userData.tones = [new Color(day), new Color(night)]; g.add(m); return m; });
   g.traverse((o) => { o.userData.noCollide = true; });
-  g.userData.applyColors = (col, n = 0) => { for (const m of mats) m.emissiveIntensity = 0.75 * U.uLamp.value; for (const m of far) { m.visible = n < 0.6; m.material.color.copy(m.userData.tones[0]).lerp(m.userData.tones[1], n); if (col?.sky3) m.material.color.lerp(col.sky3, 0.68 - 0.3 * n); } };
+  g.userData.applyColors = (col, n = 0) => { if (col?.sky3) SKY.value.copy(col.sky3); for (const m of mats) m.emissiveIntensity = 0.75 * U.uLamp.value; for (const m of far) { m.visible = n < 0.6; m.material.color.copy(m.userData.tones[0]).lerp(m.userData.tones[1], n); if (col?.sky3) m.material.color.lerp(col.sky3, 0.68 - 0.3 * n); } };
   return g;
 }

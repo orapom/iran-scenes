@@ -24,7 +24,7 @@ export const QIBLA = Math.PI - (201.8 - 180) * Math.PI / 180;
 const CLEAR = [[48, 28], [20, 36], [42, 0], [27, 3], [36, 2], [30, 30]];   // spots from which the place is looked at: nobody sits or prays within 7.5 m of them
 function rows(x0, x1, z0, z1, seed, fill) {
   const R = rng(seed), out = [], f = [Math.sin(QIBLA), Math.cos(QIBLA)], t = [f[1], -f[0]], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = Math.hypot(x1 - x0, z1 - z0) / 2;
-  for (let a = -L; a < L; a += 1.35) for (let b = -L; b < L; b += 0.85) { const x = cx + f[0] * a + t[0] * b + (R() - 0.5) * 0.18, z = cz + f[1] * a + t[1] * b + (R() - 0.5) * 0.18, k = R(); if (x < x0 || x > x1 || z < z0 || z > z1 || CLEAR.some(([a, b]) => Math.hypot(x - a, z - b) < 7.5) || k > fill * (0.35 + 0.65 * Math.max(0, Math.sin(b * 0.55 + a * 0.4 + seed)))) continue; const q = R(); out.push({ x, y: 0, z, rot: QIBLA + (R() - 0.5) * 0.25, pose: q < 0.62 ? 'sitCross' : q < 0.82 ? 'prayStand' : q < 0.9 ? 'ruku' : 'sujud' }); }
+  for (let a = -L; a < L; a += 1.35) for (let b = -L; b < L; b += 0.85) { const x = cx + f[0] * a + t[0] * b + (R() - 0.5) * 0.18, z = cz + f[1] * a + t[1] * b + (R() - 0.5) * 0.18, k = R(); if (x < x0 || x > x1 || z < z0 || z > z1 || CLEAR.some(([a, b]) => Math.hypot(x - a, z - b) < 7.5) || k > fill * (0.35 + 0.65 * Math.max(0, Math.sin(b * 0.55 + a * 0.4 + seed)))) continue; const q = R(); out.push({ x, y: 0, z, rot: QIBLA + (R() - 0.5) * 0.25, pose: q < 0.62 ? 'sitCross' : q < 0.86 ? 'prayStand' : 'sujud'   /* no ruku: from behind it is a trunk without a head */ }); }
   return out;
 }
 

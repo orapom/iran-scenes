@@ -23,11 +23,11 @@ export { umbrellaSpots };
 function leafTexture() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 2048; const g = c.getContext('2d'); g.scale(2, 2); g.fillStyle = '#f7f2e6'; g.fillRect(0, 0, 256, 1024); g.lineCap = 'round';
   const V = (y, d, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(10, y + d); g.lineTo(128, y); g.lineTo(246, y + d); g.stroke(); };
-  g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 520); g.lineTo(128, 400); g.lineTo(0, 520); g.clip(); for (let y = -900; y < 520; y += 104) { V(y, 900, '#8b8882', 2.2); V(y + 20, 900, '#c0ac8e', 1.2); } g.restore();
-  g.save(); g.beginPath(); g.moveTo(0, 528); g.lineTo(128, 408); g.lineTo(256, 528); g.lineTo(256, 1024); g.lineTo(0, 1024); g.clip(); for (let y = 408; y < 1024; y += 34) { V(y, 120, '#8b8882', 2.4); V(y + 9, 120, '#c0ac8e', 1.2); } g.restore();
+  g.save(); g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 520); g.lineTo(128, 400); g.lineTo(0, 520); g.clip(); for (let y = -900; y < 520; y += 104) { V(y, 900, '#7f7c75', 2.8); V(y + 20, 900, '#c0ac8e', 1.2); } g.restore();
+  g.save(); g.beginPath(); g.moveTo(0, 528); g.lineTo(128, 408); g.lineTo(256, 528); g.lineTo(256, 1024); g.lineTo(0, 1024); g.clip(); for (let y = 408; y < 1024; y += 34) { V(y, 120, '#85827b', 3.4); V(y + 9, 120, '#c0ac8e', 1.2); } g.restore();
   g.fillStyle = 'rgba(84,76,62,0.3)'; g.fillRect(0, 0, 7, 1024); g.fillRect(249, 0, 7, 1024); { const q = g.createLinearGradient(0, 0, 256, 0); q.addColorStop(0, 'rgba(70,64,54,0)'); q.addColorStop(0.5, 'rgba(70,64,54,0.12)'); q.addColorStop(1, 'rgba(70,64,54,0)'); g.fillStyle = q; g.fillRect(0, 0, 256, 1024); }
   const lobed = (x, y, r, k, col, line) => { g.beginPath(); for (let i = 0; i <= 96; i++) { const a = i / 96 * 6.2832, q = r * (0.84 + 0.12 * Math.cos(a * 8) + 0.16 * Math.pow(Math.abs(Math.sin(a)), 12)); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * k); } g.closePath(); g.fillStyle = col; g.fill(); if (line) { g.strokeStyle = line; g.lineWidth = 2; g.stroke(); } };
-  for (const [y, r] of [[660, 46], [566, 16], [754, 16]]) { lobed(128, y, r + 5, 1.35, '#e9e3d5'); lobed(128, y, r, 1.35, '#3b3a82', '#c98f3c'); lobed(128, y, r * 0.7, 1.35, '#c98f3c', '#e9d9b0'); lobed(128, y, r * 0.42, 1.35, '#3b3a82'); g.fillStyle = '#b5483a'; g.beginPath(); g.arc(128, y, r * 0.14, 0, 7); g.fill(); }
+  for (const [y, r] of [[660, 22], [604, 8], [716, 8]]) { lobed(128, y, r + 5, 1.35, '#e9e3d5'); lobed(128, y, r, 1.35, '#3b3a82', '#c98f3c'); lobed(128, y, r * 0.7, 1.35, '#c98f3c', '#e9d9b0'); lobed(128, y, r * 0.42, 1.35, '#3b3a82'); g.fillStyle = '#b5483a'; g.beginPath(); g.arc(128, y, r * 0.14, 0, 7); g.fill(); }
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; t.anisotropy = 8; return t;
 }
 // the lamp housings at the neck (a11): tall dark cases of slats

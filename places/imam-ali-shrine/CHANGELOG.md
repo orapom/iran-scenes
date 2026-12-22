@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 5 of 7
+- **Gold:** the hood of the iwan as one closed net of rims, blocks and ribs over amber hollows (a13), without stars and spikes; dome and minarets a little warmer; the sides of the raised middle in matt ochre render (a14), where they blew out to white.
+- **Tomb chamber:** stone dark grey-olive (d11); squinches as shells of large mirror pyramids between ribs, three sizes of glass, dim olive-gold in the upper corners (d11, d13); turquoise fields low in the dome; the chandelier a pear with a long neck; two clocks.
+- **Zarih:** two dark bands in the cornice with the lettering of d11, Quran 33:33 and 2:124; a grapevine in the hollow moulding (e23); heavier level rails, new capitals.
+- **Riwaqs:** strapwork that reads as stars and bands (d02), with less contrast between pieces; marble ribs on the vaults; no cartouche cut by a pier.
+- **Outside:** two bays and not three east of the side iwans, the great striped doorway at the corner, lined with mirror work and open to the riwaq (p01, a11); one composed scroll drawing over every arch (c08); Quran 67:28-30 on one stretch of the crowning band (c08); 62:10 on the southern minaret (e20); clock cornices of large niches; metal sheds south and east in place of tents, skylights on Sahn Fatimah (b08); paler platform stone; smaller umbrella medallions.
+- **Night:** the tiled halls and arcades stay blue and cream; only the gold is lit warm (n13).
+- **Library:** `mirror.js` `crisp`, `ornament.js` `spandrels()` (both new, nothing changes without them).
+- **Reviewed by:** Opus 5.6 (`reviews/2026-12-22-pass5-opus.md`). **Codex: unavailable.**
+- **The orchestrator's seven points:** all done.
+- **The review's findings:** 1, 2, 4, 6, 9, 10, 11, 13, 15 and 16 done. In part: 3 (marble ribs; no thick piers, for p01 shows none in this ring), 5 (warmer, as the orchestrator asked, not paler), 7 (vine and urns; the bands follow d11), 8 (rails, capitals, shafts), 12 (corbel and horns; the canopy as it was), 14 (the figures belong to the shared people library; no denser rows at night, for the triangles). Not followed: a flag on the pole, for the brief wants no banners; the opening of Quran 76 on the zarih's lowest band, which now carries d11's text; 39:73 on a gate, whose gate is not known; plain enamel in the iwan's cartouches: scrolls are how every unread band is shown here.
+- **Checks:** all 32 waypoints reached on foot, the two new doorways among them; every part looked at by day, the main views by night, the phone day and night; no script errors. GPU at 2560x1600, machine load 30-50, least value now / the live version, each measured twice in turn: set view 4.6 / 4.6 ms, before the iwan 4.4 / 4.5, tomb chamber 4.6 / 4.8, riwaq 5.1 / 4.8, south court 3.9 / 3.9. Triangles, in thousands: set view 843 (was 896), iwan 818 (847), tomb chamber 653 (690), riwaq 1098 (1158).
+- **Left:** start-up (4.5 to 5.6 s at this load, the live version the same; budget 1.5 s): the painted sheets of the arcades, the court and the riwaqs take most of it; figures close by; thuluth; Sahn Fatimah's walls too bright at night from the air; the iwan's side cells near its mouth; what `PARTS.md` lists.
+
 ## 2026-12-22: pass 4 of 7
 - **Inscriptions of the tomb chamber**, read on d08, d09, d11 and d13 and checked against the Quran's text: 76:1-31 over the east and north walls, 24:35-37 on the west wall, 78:1-40 round the ring under the drum; «السلام» and «العزيز» on one impost of the riwaq (d02); «الله» on the clock tower's finial (c01). What was read, what is ours, and which wall stays without letters because no photo shows it: `NOTES.md#inscriptions`.
 - **Gold:** sheets nearly even with hairline joints, on the dome, the minarets and the front; the eave runs on down both sides of the raised middle; plain rows like a pyramid under the hood; shafts no longer white from the court.

@@ -16,13 +16,13 @@ export const meta = {
 };
 
 const K = 3;   // words in a row of one stack: the lower row is read first, then the one over it (d08)
-const stacks = (g, text) => { const w = text.split(' '), out = []; for (let i = 0; i < w.length; i += 2 * K) { const rows = [w.slice(i, i + K).join(' '), w.slice(i + K, i + 2 * K).join(' ')].map((t) => [t, t ? g.measureText(t).width : 0]); out.push({ rows, w: Math.max(rows[0][1], rows[1][1]) + 12 }); } return out; };
+export const stacks = (g, text) => { const w = text.split(' '), out = []; for (let i = 0; i < w.length; i += 2 * K) { const rows = [w.slice(i, i + K).join(' '), w.slice(i + K, i + 2 * K).join(' ')].map((t) => [t, t ? g.measureText(t).width : 0]); out.push({ rows, w: Math.max(rows[0][1], rows[1][1]) + 12 }); } return out; };
 // the stacks set from the right edge to the left over [x, x + w]
-function letters(g, list, x, y, w, h) {
+export function letters(g, list, x, y, w, h) {
   const total = list.reduce((s, q) => s + q.w, 0), k = w / total, s = h * 0.0058; let right = x + w;
   for (const q of list) { const W = q.w * k; q.rows.forEach(([t, n], r) => { if (!t) return; const kx = Math.min((W - 3) / n, k * 1.45); g.save(); g.translate(right - (W - n * kx) / 2, y + h * (r ? 0.43 : 0.83)); g.scale(kx, s); g.fillText(t, 0, 0); g.restore(); }); right -= W; }
 }
-function pen(g, px) { g.font = `100px ${NASKH.family}`; g.direction = 'rtl'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.wordSpacing = '-9px'; void px; }
+export function pen(g, px) { g.font = `100px ${NASKH.family}`; g.direction = 'rtl'; g.textAlign = 'right'; g.textBaseline = 'alphabetic'; g.wordSpacing = '-9px'; void px; }
 const ground = (g, m, base) => { const t = islimi(Math.round(0.3 * m), { ground: base, line: '#3f68b4', line2: '#2a4a9c', cols: ['#c99a45', '#4f86c0', '#c99a45'], heart: '#e8dcb4', weight: 0.55 }), p = g.createPattern(t, 'repeat'); return p; };
 
 const CACHE = new WeakMap();

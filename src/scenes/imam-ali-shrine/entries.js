@@ -7,8 +7,10 @@ export const IWAN_W = 6.6, IWAN_AT = 0.1;            // the great side iwans: th
 export const ENTRIES = [];
 export const facade = () => {                              // bays along a side face from the east corner westward: { x, w, kind }
   const e = BLOCK.x1, a = IWAN_AT + IWAN_W / 2, b = IWAN_AT - IWAN_W / 2, out = [];
-  const wE = (e - a) / 3, wW = (b - COURT.x0) / 4;
-  for (let i = 0; i < 3; i++) out.push({ x: e - (i + 0.5) * wE, w: wE, kind: i === 2 ? 'entry' : 'blind' });
+  // two bays to the east (p01: a passage 6.5 m from the axis and a wide niche at 12.8 m; a11: the small door and the great striped
+  // doorway at the corner), four to the west
+  const wW = (b - COURT.x0) / 4, wide = 8.85;
+  out.push({ x: e - wide / 2, w: wide, kind: 'entry', great: true }, { x: (e - wide + a) / 2, w: e - wide - a, kind: 'entry' });
   for (let i = 0; i < 4; i++) out.push({ x: b - (i + 0.5) * wW, w: wW, kind: i === 0 ? 'entry' : 'blind' });
   return out;
 };

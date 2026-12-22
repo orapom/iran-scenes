@@ -22,7 +22,7 @@ export const meta = {
 // o: another iwan's size ({ w, depth, spring, apex, hood: where the lowest tier starts, tiers, cell, pow, top: height of the closing cap }); the
 // gates' tiled hoods are made with it too (gates.js)
 export function hoodGeometry(o = {}) {
-  const q0 = { ...IWAN, tiers: 9, cell: 1.05, top: 1.0, rim: 0.085, dark: 0.02, shade: 0.3, ...o }, hw = q0.w / 2, D = q0.depth, SP = q0.spring, AP = q0.apex, N = q0.tiers, Z0 = q0.hood, ZT = AP - q0.top, H = (ZT - Z0) / N, CELL = q0.cell, START = N * 0.4, SN = [40, 6, 3.6, 2.9, 2.5, 2.4, 2.25, 2.15, 2.1, 2];
+  const q0 = { ...IWAN, tiers: 9, cell: 1.05, top: 1.0, rim: 0.085, dark: 0.02, shade: 0.3, ...o }, hw = q0.w / 2, D = q0.depth, SP = q0.spring, AP = q0.apex, N = q0.tiers, Z0 = q0.hood, ZT = AP - q0.top, H = (ZT - Z0) / N, CELL = q0.cell, START = N * 0.4, SN = o.scoops || o.corner ? [40, 6, 3.6, 2.9, 2.5, 2.4, 2.25, 2.15, 2.1, 2] : [12, 4.2, 3, 2.5, 2.25, 2.12, 2.05, 2, 2, 2];   // the gold iwan's plan rounds off early, so that its side cells face the court too (a13)
   if (q0.corner) SN.splice(0, 10, 1.02, 1.1, 1.2, 1.35, 1.5, 1.65, 1.8, 1.9, 1.95, 2);   // a squinch: its plan starts as the corner itself
   const aAt = (k) => Math.max(0.42, archAt(hw, SP, AP, Z0 + k * H, q0.pow) - 0.02);
   // the plan line at the foot of tier k: a superellipse from one side of the mouth round the back to the other
@@ -65,14 +65,16 @@ function cap(last, y0, y1, P, C) {
 }
 
 // The gold iwan's own cells, as a13 shows them from below: each a hollow scooped back into the hood, a bright rounded lip
-// running round its foot (furthest back in the middle, forward at both ends, where it meets the lips beside it), a pair of
-// upright ribs standing on the middle of the lip and running up the dark hollow, a flat star of soffit under the lips' meeting.
+// running round its foot (furthest back in the middle, forward at both ends, where a square block ties it to the lips beside it), and a
+// pair of ribs from the middle of the lip up to the block over it, before the deep amber hollow.
 // The middle of a cell stands over the meeting of two cells below. Where two plan lines run together the wall is plain.
 function niches(lines, ys, counts) {
-  const P = [], C = [], SEG = 8, LIP = 0.19, OUT = 0.06, tri = (a, b, c) => { for (const q of [a, b, c]) { P.push(q[0], q[1], q[2]); C.push(q[3], q[3], q[3]); } }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
+  const P = [], C = [], SEG = 8, LIP = 0.15, OUT = 0.06, tri = (a, b, c) => { for (const q of [a, b, c]) { P.push(q[0], q[1], q[2]); C.push(q[3], q[3], q[3]); } }, quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
   // the back wall between the two wings of tiers (a13): flat courses that step up and narrow as the tiers close in, each with a ledge at
   // its foot and thin raised lines that meet in low points. Half widths by course, metres.
   const FLAT = [3.75, 3.05, 2.4, 1.75, 1.1, 0.45];
+  const block = (f, b, t, y0, y1) => { const d = 0.085 / f.len, p = f(Math.max(0, t - d)), q = f(Math.min(1, t + d)), c = f(t), o = b(t), g = Math.hypot(c[0] - o[0], c[1] - o[1]); if (g < 0.09) return; const nx = (c[0] - o[0]) / g * 0.07, nz = (c[1] - o[1]) / g * 0.07, v = (a, s, y, k) => [a[0] + nx * s, y, Math.min(-0.015, a[1] + nz * s), k];
+    quad(v(p, 1, y0, 0.9), v(q, 1, y0, 0.9), v(q, 1, y1, 1), v(p, 1, y1, 1)); quad(v(p, -1, y0, 0.5), v(q, -1, y0, 0.5), v(q, 1, y0, 0.7), v(p, 1, y0, 0.7)); quad(v(p, -1, y0, 0.4), v(p, 1, y0, 0.6), v(p, 1, y1, 0.6), v(p, -1, y1, 0.4)); quad(v(q, 1, y0, 0.6), v(q, -1, y0, 0.4), v(q, -1, y1, 0.4), v(q, 1, y1, 0.6)); };
   for (let k = 0; k < counts.length; k++) {
     const row = (i) => {
       const w = (t, o, y, c) => { const [x, z] = lines[k](t); return [x, y, z + o, c]; }, T = (x) => (i + x) / n, Y = (h) => y0 + (y1 - y0) * h, E = [0, 0.05, 0.12, 0.25, 0.5, 0.75, 0.88, 0.95, 1], A = [0.5, 0.56, 0.64, 0.76, 0.94, 0.76, 0.64, 0.56, 0.5], N2 = E.length - 1;
@@ -94,17 +96,19 @@ function niches(lines, ys, counts) {
       const hol = (x, h) => 1 - Math.sqrt(Math.max(0, 1 - x * x)) * Math.sqrt(1 - h * h), hs = [0, 0.4, 0.75, 1]; let prev = null;
       for (let j = 0; j <= SEG; j++) {
         const x = -Math.cos(Math.PI * j / SEG), e = Math.sqrt(Math.max(0, 1 - x * x)), q = 1 - e, o = OUT * e;
-        const s = [at(x, 0, 0, y0, 0.3), at(x, q, o, y0, 0.42), at(x, q, o, y0, 1), at(x, q, o * 1.02, y0 + LIP * 0.5, 1), at(x, q, o, yl, 1), at(x, q, 0, yl, 0.3), ...hs.map((h) => at(x, hol(x, h), 0, yl + (y1 - yl) * h, (1 - e) * 0.42 + e * (0.13 - 0.1 * h) + 0.02))];
-        if (prev) for (let m = 0; m < s.length - 1; m++) if (m !== 1 && m !== 5) { const v = m === 2 || m === 3 ? 0.62 + 0.38 * Math.abs(Math.sin(k * 7.3 + i * 3.7 + j * 2.1)) : 1; quad(...[prev[m], s[m], s[m + 1], prev[m + 1]].map((p) => [p[0], p[1], p[2], p[3] * v])); }   // the lip is made of short flat sheets, each mirroring something else
+        const s = [at(x, 0, 0, y0, 0.3), at(x, q, o, y0, 0.42), at(x, q, o, y0, 1), at(x, q, o * 1.02, y0 + LIP * 0.5, 1), at(x, q, o, yl, 1), at(x, q, 0, yl, 0.3), ...hs.map((h) => at(x, hol(x, h), 0, yl + (y1 - yl) * h, (1 - e) * 0.5 + e * (0.3 - 0.16 * h)))];
+        if (prev) for (let m = 0; m < s.length - 1; m++) if (m !== 1 && m !== 5) { const v = m === 2 || m === 3 ? 0.84 + 0.16 * Math.abs(Math.sin(k * 7.3 + i * 3.7 + j * 2.1)) : 1; quad(...[prev[m], s[m], s[m + 1], prev[m + 1]].map((p) => [p[0], p[1], p[2], p[3] * v])); }   // the lip is made of short flat sheets, each mirroring something else
         prev = s;
       }
-      if (at(0, 0, 0, y0, 1)[4] < 1) continue;   // no ribs on the plain wall
-      // where the lips of two cells meet, a small flat star of soffit ties them to the ribs of the cell above: so the rims read as one net (a13)
-      for (const e of i === n - 1 ? [-1, 1] : [-1]) { const o = at(e, 1, 0.02, y0 - 0.012, 1), p = (j) => { const a = j * Math.PI / 8, r = j % 2 ? 0.1 : 0.165; return [o[0] + Math.cos(a) * r, o[1], Math.min(-0.02, o[2] + Math.sin(a) * r), 0.5 + 0.3 * (j % 4 < 2)]; }; for (let j = 0; j < 16; j++) tri([o[0], o[1] + 0.03, o[2], 0.3], p(j), p(j + 1)); }
-      for (const r of [-1, 1]) {   // the pair of ribs: a square foot on the lip, then a thin blade up the hollow, leaning apart
-        const col = [[y0 - 0.02, 0.085, 0.13, 0], [yl + 0.03, 0.085, 0.13, 0], [yl + 0.03, 0.085, 0.07, 0.05], [yl + (y1 - yl) * 0.45, 0.11, 0.06, 0.45], [yl + (y1 - yl) * 0.85, 0.2, 0.05, 0.85]].map(([y, c, d, h], m) => { const w = m < 2 ? 0.065 : 0.03, u = hol(0, h), k2 = m < 2 ? 1 : 0.62 - 0.4 * h; return [at(r * c - w, u, -0.02, y, k2 * 0.4), at(r * c - w, u, d, y, k2), at(r * c + w, u, d, y, k2), at(r * c + w, u, -0.02, y, k2 * 0.4)]; });
-        for (let m = 0; m < 4; m++) for (let f = 0; f < 3; f++) quad(col[m][f], col[m][f + 1], col[m + 1][f + 1], col[m + 1][f]);
-        quad(...col[0]);
+      // where the rims of two cells meet stands a square block (a13); from it a pair of ribs runs down to the middle of the rim below, so
+      // every hollow is closed on all sides: rim, blocks and ribs read as one net
+      for (const e of i === n - 1 ? [0, 1] : [0]) { const j = i + e; if (!flat(j) && !flat(j - 1)) block(front, back, j / n, y0 - 0.03, yl + 0.02); }
+      if (at(0, 0, 0, y0, 1)[4] < 0.5) continue;   // no ribs on the plain wall
+      const t = (i + 0.5) / n, up = lines[k + 2] || front, n2 = counts[k + 1] || n, A = at(0, 0, OUT, yl - 0.02, 1), B = up(k + 2 < lines.length ? Math.round(t * n2) / n2 : t);
+      const e0 = back(Math.min(1, t + 0.01)), e1 = back(Math.max(0, t - 0.01)), el = Math.hypot(e0[0] - e1[0], e0[1] - e1[1]) || 1, tx = (e0[0] - e1[0]) / el, tz = (e0[1] - e1[1]) / el, side = Math.sign((B[0] - A[0]) * -tz + (B[1] - A[2]) * tx) || 1, nx = -tz * side, nz = tx * side;
+      for (const r of [-1, 1]) {
+        const col = [0, 0.35, 0.7, 1].map((h) => { const q = h ** 1.5, c = r * (0.15 - 0.09 * h), w = 0.032, x = A[0] + (B[0] - A[0]) * q, z = A[2] + (B[1] - A[2]) * q, y = A[1] + (y1 + 0.05 - A[1]) * h, p = (u, d, v) => [x + tx * u + nx * d, y, Math.min(-0.015, z + tz * u + nz * d), v]; return [p(c - w, -0.07, 0.3), p(c - w, 0.02, 0.95 - 0.15 * h), p(c + w, 0.02, 0.95 - 0.15 * h), p(c + w, -0.07, 0.3)]; });
+        for (let m = 0; m < 3; m++) for (let f = 0; f < 3; f++) quad(col[m][f], col[m][f + 1], col[m + 1][f + 1], col[m + 1][f]);
       }
     }
   }

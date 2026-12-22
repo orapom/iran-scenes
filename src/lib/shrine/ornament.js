@@ -53,6 +53,18 @@ export function arab(P, r, o = {}) {
   g.save(); g.fillStyle = q.p; g.beginPath(); if (o.pts) o.pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)))); else g.rect(X(r.x0), Y(r.y1), X(r.x1) - X(r.x0), Y(r.y0) - Y(r.y1)); g.fill(); g.restore();
   if (o.grid !== false) P.tileGrid(r, o.tile ?? 0.2, o.pts);
 }
+// the two corners over an arch, one drawing mirrored (c08): great scrolls that wind out of the outer corner, each smaller than the one
+// before, with split leaves and blossoms. cx: the arch's axis; hw: from it to the field's edge; y1: the field's top; o.at: [in from the
+// edge, down from the top, radius, first angle, way round]
+export function spandrels(P, cx, hw, y1, o = {}) {
+  const { g, X, Y } = P, u = X(1) - X(0), cols = o.cols ?? [TILE.white, TILE.yellow, TILE.turq], line = o.line ?? TILE.white, w = (o.w ?? 0.034) * u; g.save(); g.lineCap = 'round';
+  for (const s of [-1, 1]) { g.save(); g.translate(X(cx + s * hw), Y(y1)); g.scale(-s, 1);
+    const at = o.at ?? [[0.44, 0.44, 0.38, 3.9, 1], [1.14, 0.3, 0.25, 3.0, -1], [0.29, 1.16, 0.23, 4.6, -1], [1.66, 0.19, 0.15, 3.2, 1], [0.19, 1.66, 0.14, 4.7, 1]];
+    for (const pass of [0, 1]) for (const [a, b, r, t, d] of at) { g.strokeStyle = pass ? line : o.edge ?? 'rgba(20,24,40,0.55)'; g.lineWidth = w * (pass ? 1 : 1.9) * Math.min(1, 0.55 + r); spiral(g, a * u, b * u, r * u, 1.6, t, d); }
+    at.forEach(([a, b, r, t, d], k) => { const n = r > 0.2 ? 11 : 7; for (let i = 0; i < n; i++) { const f = (i + 0.3) / n * 0.75, an = t + d * f * 1.6 * Math.PI * 2, q = r * (1 - f * 0.84); leaf(g, (a + Math.cos(an) * q) * u, (b + Math.sin(an) * q) * u, an + d * Math.PI * (i % 2 ? 0.25 : 0.75), r * (0.52 - f * 0.25) * u, cols[(i + k) % cols.length]); } petals(g, a * u, b * u, r * 0.34 * u, r > 0.2 ? 8 : 6, cols[k % cols.length], o.heart ?? TILE.red); });
+    g.restore(); }
+  g.restore();
+}
 // a band between two guard borders: long lobed cartouches of two-line scrolls (no letters)
 export function band(P, r, o = {}) {
   const { X, Y, g } = P, G = o.guard ?? 0.1, horiz = r.x1 - r.x0 >= r.y1 - r.y0;
