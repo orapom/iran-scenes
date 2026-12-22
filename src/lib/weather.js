@@ -56,8 +56,8 @@ export function weatherToQuery(u, w) {
 function veilMaterial() {
   return new ShaderMaterial({
     side: BackSide, transparent: true, depthWrite: false, fog: false, toneMapped: false,
-    uniforms: { col: { value: new Color() }, k: { value: 0 }, top: { value: 0 }, flash: { value: new Color(0, 0, 0) }, flashDir: { value: new Vector3(0, 0.3, -1) }, lid: { value: 0 }, deep: { value: 0.35 }, tN: { value: noiseTex() }, drift: { value: new Vector2() } },
-    vertexShader: `varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w * 0.9999; gl_Position = p; }`,
+    uniforms: { back: { value: 0.9999 }, col: { value: new Color() }, k: { value: 0 }, top: { value: 0 }, flash: { value: new Color(0, 0, 0) }, flashDir: { value: new Vector3(0, 0.3, -1) }, lid: { value: 0 }, deep: { value: 0.35 }, tN: { value: noiseTex() }, drift: { value: new Vector2() } },
+    vertexShader: `uniform float back; varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); p.z = p.w * back; gl_Position = p; }`,
     fragmentShader: `uniform vec3 col, flash, flashDir; uniform float k, top, lid, deep; uniform sampler2D tN; uniform vec2 drift; varying vec3 vDir;
       void main(){
         vec3 d = normalize(vDir); float e = d.y;
@@ -146,10 +146,10 @@ export function makeWeather(P, clock, region) {
     },
     // the weather's air, per scene unit, set by how much of the view's subject it hides (scenes differ in scale and in
     // how far their subject stands: a village across a valley must still show through rain, faintly through fog):
-    // at the subject's distance, dense fog hides ~80% (less at night, so the lamps show), a blizzard ~75%, a dust storm ~75%, heavy rain ~40%, snow ~35%
+    // at the subject's distance, dense fog hides ~80% (~88% at night: lamps have their own rule, FRAG_GLOW in surfaces.js), a blizzard ~75%, a dust storm ~75%, heavy rain ~40%, snow ~35%
     extinction(night = 0) {
       const l = cur, D = reach;
-      const keep = (1 - (0.8 - 0.18 * night) * Math.pow(l.fog, 0.7)) * (1 - 0.4 * l.rain) * (1 - 0.25 * l.hail) * (1 - (0.3 + 0.45 * l.wind) * l.snow) * (1 - 0.75 * l.dust);
+      const keep = (1 - (0.8 + 0.08 * night * l.fog) * Math.pow(l.fog, 0.7)) * (1 - 0.4 * l.rain) * (1 - 0.25 * l.hail) * (1 - (0.3 + 0.45 * l.wind) * l.snow) * (1 - 0.75 * l.dust);
       return -Math.log(Math.max(0.02, keep)) / D;
     },
     // light under the weather: the grade (every lit material) darker under rain clouds, in a storm, in dust
@@ -208,7 +208,7 @@ export function makeWeather(P, clock, region) {
         P.lights.hemi.intensity *= 1 + 0.25 * over + flash * 2;
       }
       // the veil: how much of the far land and the sky the air hides
-      const vk = MathUtils.clamp(l.fog * 1.5 + l.dust * 0.85 + l.rain * 0.6 + l.storm * 0.3 + l.snow * (0.6 + 0.4 * l.wind) + l.mist * 0.2 + l.hail * 0.25, 0, 1);
+      const vk = MathUtils.clamp(l.fog * 1.5 + l.dust * 0.85 + l.rain * 0.6 + l.storm * 0.3 + l.snow * (1.25 - 0.25 * l.wind) + l.mist * 0.2 + l.hail * 0.25, 0, 1);
       const top = MathUtils.clamp(l.fog * 0.85 + l.dust * 0.5 + l.snow * 0.2 + l.rain * 0.12 + l.storm * 0.15, 0, 0.96);
       const vm = veil.material.uniforms;
       vm.col.value.copy(f ? f.color : fogC); vm.k.value = vk; vm.top.value = top;
@@ -218,7 +218,7 @@ export function makeWeather(P, clock, region) {
       api._over = over;
       veil.visible = vm.lid.value > 0.003 || vk > 0.003 || top > 0.003 || flash > 0.001;
     },
-    update(t, dt, cam, air, col) {
+    update(t, dt, cam, air, col, bright) {   // bright: toward the sun, or the moon at night
       veil.position.copy(cam.position); seal.visible = live;
       // the bolt: a ribbon facing the camera, standing on the horizon in the strike's direction
       const bv = flash > 0.08 && flashT > 0 && flashT < 0.6;
@@ -253,6 +253,10 @@ export function makeWeather(P, clock, region) {
       U.uWxMist.value.copy(mistC);
       veil.material.uniforms.drift.value.set(windTo.x, windTo.z).multiplyScalar(t * 0.0006 * (0.3 + l.wind));
       U.uWxSnowLit.value.copy(air.sky2).lerp(tmpC.setRGB(1, 1, 1), 0.7).multiplyScalar(0.95 * (1 - 0.88 * n)).multiply(air.grade);
+      // in falling snow the far mountains stay as pale shapes (a blizzard, fog and dust hide them)
+      const hold = 0.36 * MathUtils.smoothstep(l.snow, 0, 0.3) * (1 - l.wind) * (1 - MathUtils.smoothstep(l.fog, 0.1, 0.4)) * (1 - l.dust), sl = Math.hypot(bright?.x || 0, bright?.z || 0) || 1;
+      veil.material.uniforms.back.value = hold > 0.02 ? 1 : 0.9999;   // (the veil then lies on the sky alone: the land has its own air)
+      U.uWxFar.value.set(1 - hold, l.fog, (bright?.x || 0) / sl, (bright?.z || 0) / sl);
       U.uWxAir.value.set(api.extinction(n), n, api._over || 0, hints.waterline ?? -1e5);
       const light = MathUtils.clamp(1 - n * 0.93 + flash, 0, 1.5);
       const sz = renderer.getDrawingBufferSize(tmpV2);

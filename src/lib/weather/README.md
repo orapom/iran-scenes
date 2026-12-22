@@ -27,7 +27,7 @@ A change eases in over a few seconds (snow cover builds, the ground dries); the 
 | clear | صاف | nothing, cloudless | clear |
 | haze | غبارآلود رقیق | light mist | humid-haze |
 | mist | مه رقیق | low mist in banks, damp | altostratus |
-| fog / dense-fog | مه / مه غلیظ | fog (visibility ~250 m / ~70 m), mist, damp | fog |
+| fog / dense-fog | مه / مه غلیظ | fog (visibility ~250 m / ~70 m where the view's subject stands near; stretched to the subject's distance in wide views), mist, damp | fog |
 | drizzle | نم‌نم باران | fine rain, wet, misty | overcast |
 | light-rain / rain / heavy-rain | باران ملایم / باران / باران شدید | rain 0.3 / 0.6 / 1, wet to soaked, wind | nimbostratus (dark) |
 | thunderstorm | توفان تندری | rain, gusts, lightning | storm |
@@ -84,6 +84,11 @@ Nasir al-Mulk offers no weather: its view is inside the hall, where the scene's 
   dust), scaled by the measured distance of what the view shows, so a far village fades but is not lost, and lamps shine
   through at night; a veil over the far land and sky; the sun's direct light fades under cloud, rain, fog or dust (softer shadows),
   the grade darkens in storms; stars fade.
+- **Snow under cloud**: the lightest thing in the view by day and by night, measured against the air's colour instead of the
+  scene's lamps, with the soft light and shade of a sky brighter on the sun's (or the moon's) side; lamps on it stay warm. In
+  falling snow the far mountains stay as pale shapes; a blizzard, fog and dust hide them.
+- **Lamps in fog**: points and sprites (a scene's lamp dots and halos) get the air too: they dim with distance, and in fog the
+  far ones melt into wider, softer glows and go out; near lit walls and windows stay readable.
 - **Lightning**: strikes every few seconds in a storm (more often the stronger it is), each a few flickers over half a
   second: a jagged bolt with branches on the horizon, the sky, the clouds and the land lit by it.
 
@@ -119,6 +124,11 @@ Changes below.
 
 ## Changes
 
+- 22 Dec 2026: snow and night fog, after a review of the live site. Snow under cloud has light and shade, is the lightest thing in
+  the view, and Damavand's peak shows pale through the air, day and night (it was flat grey by day and a dark shape at
+  night). In dense fog at night far lamps soften to glows and go out (lamp points never got the weather's air before).
+  Fair weather: the same still frames as live on 4 scenes, day and night. Frame time: no difference from live on Masuleh and
+  Damavand in snow and Masuleh in dense fog, pages measured in turn on a busy machine.
 - 22 Dec 2026: published. Since the first version: people and animals kept clear of snow; grass, flowers, tree crowns and
   scenes' own water handled; no snow on walls; fog by the subject's distance, in the pass's own colour space, with lamps
   through it; a grey lid over scenes' own skies; glitter and wet sheen die under cloud; the picker offers only what the

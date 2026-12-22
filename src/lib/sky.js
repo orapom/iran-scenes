@@ -372,7 +372,7 @@ function makeDriver(clock, st, P) {
         const SU = cl.SU; SU.sunDir.value.copy(show.sun); SU.horizon.value.copy(air.sky3); SU.time.value = t; SU.vis.value = 1;
         cloudLight(sunH(1.8), SU.lit.value, SU.amb.value, 0.4); SU.base.value.copy(SU.amb.value).multiplyScalar(0.8);
       } else cl.setShapes([]);
-      W.update(t, dt, cam, air, col);
+      W.update(t, dt, cam, air, col, b.sun.alt > -4 ? show.sun : show.moon);
     },
     jump(theme) { clock.jump(theme); },
     dispose() {

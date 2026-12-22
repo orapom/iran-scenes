@@ -11,6 +11,7 @@
 //  - wind sway for plants (cut-out leaf cards, small two-sided instances, materials or objects named like leaf, tree,
 //    grass, plant, reed, palm..., or tagged `userData.sway = true`; `false` opts out): a bend with the wind, gusts, flutter;
 //  - small plants sink into the snow as it deepens; tree crowns catch it in patches; people and animals stay clear of it;
+//  - lamps drawn as points or sprites: dimmer with distance, far ones melting into soft glows in fog;
 //  - a scene's own water shader: the air by depth, a grey sky in its mirror.
 // The shelter test and the ground height come from the top-down height map (shelter.js).
 import { Vector4, Vector3, Matrix4, Color } from 'three';
@@ -27,6 +28,7 @@ export function makeSurfaces(shelterU) {
     uWxWind: { value: new Vector4(1, 0, 0, 0) },    // wind direction x, z (where it blows TO), unused, level
     uWxCam: { value: new Matrix4() },
     uWxAir: { value: new Vector4(0, 0, 0, -1e5) },   // the air's extinction per scene unit, night 0..1, overcast 0..1, the waterline's height (no weather under it)
+    uWxFar: { value: new Vector4(1, 0, 0, 0) },   // the most the air hides however far (1: all), fog 0..1, the way to the bright side of a clouded sky x, z
     uWxSkyT: { value: new Color() }, uWxSnowLit: { value: new Color() }, uWxSkyH: { value: new Color() }, uWxMist: { value: new Color() },
     uWxNoise: { value: noiseTex() },
     ...shelterU,
@@ -39,13 +41,13 @@ export function makeSurfaces(shelterU) {
   const own = (m) => m.isShaderMaterial && !m.isRawShaderMaterial && !m.fog && m.glslVersion == null && m.side !== 1 && m.colorWrite !== false && m.depthTest !== false && /void\s+main/.test(m.vertexShader) && /gl_FragColor/.test(m.fragmentShader);
 
   const PARS = `
-    uniform vec4 uWx, uWx2, uWx3, uWxWind, uWxAir; uniform mat4 uWxCam; uniform vec3 uWxSkyT, uWxSkyH, uWxMist, uWxSnowLit; uniform sampler2D uWxNoise;
+    uniform vec4 uWx, uWx2, uWx3, uWxWind, uWxAir, uWxFar; uniform mat4 uWxCam; uniform vec3 uWxSkyT, uWxSkyH, uWxMist, uWxSnowLit; uniform sampler2D uWxNoise;
     ${HMAP_GLSL}
     // the air's colour as this pass writes it (sRGB on the screen, linear in a mirror's or a bake's texture)
     vec3 wxMistO(){ return linearToOutputTexel(vec4(uWxMist, 1.0)).rgb; }
-    // the mist's share a of the air in front: lamps at night still shine through it
+    // the mist's share a of the air in front: lamps at night still shine through it (in fog only the near ones)
     vec3 wxFog(vec3 c, float a){
-      a *= 1.0 - 0.6 * uWxAir.y * smoothstep(0.4, 0.9, max(c.r, max(c.g, c.b)));
+      a *= 1.0 - 0.6 * (1.0 - uWxFar.y * smoothstep(0.52, 0.84, a)) * uWxAir.y * smoothstep(0.4, 0.9, max(c.r, max(c.g, c.b)));
       #ifdef WX_ADD
         return c * (1.0 - a);
       #elif defined(WX_PRE)
@@ -53,6 +55,15 @@ export function makeSurfaces(shelterU) {
       #else
         return mix(c, wxMistO(), a);
       #endif
+    }
+    // the air in front at distance d: it never quite hides the far mountains in falling snow
+    float wxAirA(float d){ return min(1.0 - exp(-d * uWxAir.x), uWxFar.x); }
+    // snow under a clouded sky, as the screen shows it: the lightest thing in the view, by day and by night, with the
+    // soft light and shade of a sky that is brighter on the sun's (or the moon's) side; n: the ground's normal
+    vec3 wxSnowSky(vec3 n){
+      vec3 m = wxMistO(), c = mix(mix(m, vec3(1.0), 0.72), m * vec3(2.4, 2.5, 2.65) + 0.05, uWxAir.y);
+      float sh = clamp(0.97 + 0.36 * dot(n.xz, uWxFar.zw) - 0.24 * (1.0 - n.y), 0.7, 1.05);
+      return c * mix(vec3(0.9, 0.96, 1.06), vec3(1.0), smoothstep(0.7, 0.95, sh)) * sh;
     }
     // under a grey sky nothing on water shines brighter than the sky (the colour kept); lamps' warm light at night does
     vec3 wxCap(vec3 c, float k){
@@ -88,7 +99,7 @@ export function makeSurfaces(shelterU) {
 
   const FRAG_SURF = `
     #include <normal_fragment_maps>
-    vec3 wxRefl = vec3(0.0); float wxGloss = 0.0, wxSnow = 0.0, wxWet = 0.0;
+    vec3 wxRefl = vec3(0.0); vec3 wxSnowN = wxNw; float wxGloss = 0.0, wxSnow = 0.0, wxWet = 0.0;
     #if defined(WX_BLADE) || defined(WX_LEAF)
     // blades and leaves in the rain: only darker and a little shinier (thousands of thin pieces, many layers: keep it short)
     if (uWx.y <= 0.001 && uWx.z <= 0.001) {
@@ -203,6 +214,7 @@ export function makeSurfaces(shelterU) {
           roughnessFactor = mix(roughnessFactor, 0.78, amt); metalnessFactor *= 1.0 - amt;
           roughnessFactor = mix(roughnessFactor, 0.35, rim);
         #endif
+        wxSnowN = normalize(mix((uWxCam * vec4(normal, 0.0)).xyz, wxNw, 0.65));
         normal = normalize(mix(normal, upV, amt * 0.3 * (1.0 - crown)));
         wxRefl = wxRefl * (1.0 - amt) + snowC * amt * 0.14 * uWxAir.z * (1.0 - uWxAir.y) + uWxMist * amt * uWxAir.y; wxSnow = amt;   // (a grey sky lights snow from all round)
       }
@@ -241,11 +253,14 @@ export function makeSurfaces(shelterU) {
       if (uWx.y > 0.001) gl_FragColor.rgb = mix(gl_FragColor.rgb, wxSnowC, smoothstep(0.03, 0.6, uWx.y) * smoothstep(0.35, 0.75, wxUpL) * openSky(wxP + vec3(0.0, 0.3, 0.0), wxUpL) * (0.78 + 0.22 * wxN(wxP.xz * 1.3)) * step(uWxAir.w, wxP.y));
       #endif
     #else
+      // snow under cloud: lit by the whole sky (lamps on it at night stay)
+      if (wxSnow > 0.01 && uWxAir.z > 0.01) { vec3 ss = wxSnowSky(wxSnowN);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(ss, max(ss, gl_FragColor.rgb), uWxAir.y), wxSnow * wxSnow * 0.9 * smoothstep(0.05, 0.6, uWxAir.z)); }
       // flat glossy water under a grey sky: no sun glitter brighter than the sky it mirrors
       if (uWxAir.z > 0.01 && wxGloss > 0.01) gl_FragColor.rgb = mix(gl_FragColor.rgb, wxCap(gl_FragColor.rgb, 0.9), smoothstep(0.03, 0.5, uWxAir.z) * wxGloss);
     #endif
     if (wxP.y < uWxAir.w) { } else {
-    if (uWxAir.x > 1e-5) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, 1.0 - exp(-length(vViewPosition) * uWxAir.x));
+    if (uWxAir.x > 1e-5) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, wxAirA(length(vViewPosition)));
     if (uWx.w > 0.001) {
       float wd = length(vViewPosition);
       float hf = exp(-max(wxP.y - uWx2.z, 0.0) / max(uWx2.w, 1.0));
@@ -264,7 +279,7 @@ export function makeSurfaces(shelterU) {
   const FRAG_MIST_FLAT = `
     #include <fog_fragment>
     #ifdef USE_FOG
-      if (uWxAir.x > 1e-5) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, 1.0 - exp(-vFogDepth * uWxAir.x));
+      if (uWxAir.x > 1e-5) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, wxAirA(vFogDepth));
       if (uWx.w > 0.001) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, clamp(uWx.w * (1.0 - exp(-vFogDepth * uWx3.w)) * 0.6, 0.0, 0.9));
     #endif`;
 
@@ -276,8 +291,27 @@ export function makeSurfaces(shelterU) {
       vec3 wg = mix(gl_FragColor.rgb, wl * vec3(0.9, 1.0, 1.1), 0.75 * (1.0 - lamp));
       gl_FragColor.rgb = mix(gl_FragColor.rgb, wxCap(wg, 0.8), smoothstep(0.03, 0.5, uWxAir.z) * wxDull); }
     #endif
-    if (uWxAir.x > 1e-5) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, 1.0 - exp(-vWxD * uWxAir.x));
+    if (uWxAir.x > 1e-5) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, wxAirA(vWxD));
     if (uWx.w > 0.001) gl_FragColor.rgb = wxFog(gl_FragColor.rgb, clamp(uWx.w * (1.0 - exp(-vWxD * uWx3.w)) * 0.6, 0.0, 0.9));
+  `;
+
+  // lamps and their halos drawn as points or sprites: the air dims them with distance (less than it hides the walls: the
+  // fog round a lamp lights up), and in fog a far lamp's sharp point melts into a wider, softer glow
+  const VERT_GLOW = `
+    vWxD = gl_Position.w;
+    #if defined(WX_ADD) && defined(WX_POINT)
+      gl_PointSize *= 1.0 + 1.2 * uWxFar.y * smoothstep(0.4, 2.0, vWxD * uWxAir.x);
+    #endif
+  `;
+  const FRAG_GLOW = `
+    { float wt = vWxD * uWxAir.x + uWx.w * 0.4 * (1.0 - exp(-vWxD * uWx3.w));
+    #ifdef WX_ADD
+      float ws = uWxFar.y * smoothstep(0.4, 2.0, wt), wl = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
+      gl_FragColor.rgb *= exp(-0.62 * wt) * (1.0 - 0.9 * uWxFar.y * smoothstep(1.5, 2.8, wt)) / (1.0 + 3.0 * ws * wl);
+    #else
+      gl_FragColor.rgb = wxFog(gl_FragColor.rgb, 1.0 - exp(-wt));
+    #endif
+    }
   `;
 
   // plants bend with the wind; small plants (and a little of the stones among them) sink into the snow as it deepens
@@ -329,11 +363,11 @@ export function makeSurfaces(shelterU) {
   const leafy = (o, m) => m.side === 2 && m.alphaTest > 0 && (inst(o) || SWAY_RE.test(m.name || '') || SWAY_RE.test(o.name || ''));
   function patch(o, m, skip) {
     if (seen.has(m)) return; seen.add(m);
-    const full = lit(m), flat = !full && fogOnly(m), sea = !full && !flat && own(m);
-    if (!full && !flat && !sea) return;
+    const glow = (o.isPoints || o.isSprite) && !m.isRawShaderMaterial && m.glslVersion == null, full = !glow && lit(m), flat = !glow && !full && fogOnly(m), sea = !glow && !full && !flat && own(m);
+    if (!full && !flat && !sea && !glow) return;
     const leaf = !skip && leafy(o, m), small = !skip && !leaf && smallOf(o), blade = small && m.side === 2;
     const sway = !skip && full && (o.userData?.sway ?? m.userData?.sway) !== false && (swayOf(o, m) || leaf || blade);
-    const defs = [skip && 'WX_SKIP', small && 'WX_SMALL', blade && 'WX_BLADE', leaf && 'WX_LEAF', o.isInstancedMesh && 'WX_INST', m.blending === 2 && 'WX_ADD', m.blending === 5 && m.blendSrc === 201 && 'WX_PRE'].filter(Boolean);
+    const defs = [o.isPoints && 'WX_POINT', skip && 'WX_SKIP', small && 'WX_SMALL', blade && 'WX_BLADE', leaf && 'WX_LEAF', o.isInstancedMesh && 'WX_INST', m.blending === 2 && 'WX_ADD', m.blending === 5 && m.blendSrc === 201 && 'WX_PRE'].filter(Boolean);
     const vdefs = [sway && 'WX_SWAY', blade && 'WX_BLADE', small && `WX_BURY ${blade ? '0.97' : '0.3'}`].filter(Boolean);
     const prev = m.onBeforeCompile, key = m.customProgramCacheKey();
     m.onBeforeCompile = function (sh, r) {
@@ -349,6 +383,10 @@ export function makeSurfaces(shelterU) {
         else f = '#define WX_LITE\n' + f;
         f = f.replace('#include <dithering_fragment>', FRAG_MIST);
         if (vdefs.length && v.includes('#include <begin_vertex>')) v = def(vdefs) + 'uniform vec4 uWx, uWx2, uWx3, uWxWind;\n' + v.replace('#include <begin_vertex>', VERT);
+      } else if (glow) {
+        const e1 = f.lastIndexOf('}'), e2 = v.lastIndexOf('}'); if (e1 < 0 || e2 < 0) return;
+        f = f.slice(0, e1) + FRAG_GLOW + f.slice(e1);
+        v = def(defs) + 'varying float vWxD; uniform vec4 uWxAir, uWxFar;\n' + v.slice(0, e2) + VERT_GLOW + v.slice(e2);
       } else if (sea) {
         const e1 = f.lastIndexOf('}'), e2 = v.lastIndexOf('}'); if (e1 < 0 || e2 < 0) return;
         f = f.slice(0, e1) + FRAG_OWN.replace('wxDull', m.transparent && !m.depthWrite ? '0.0' : '1.0') + f.slice(e1);
@@ -360,12 +398,12 @@ export function makeSurfaces(shelterU) {
         const end = f.lastIndexOf('}'); if (end < 0) return;
         f = f.slice(0, end) + FRAG_MIST_FLAT.replace('#include <fog_fragment>', '') + '\n' + f.slice(end);
       }
-      const pars = sea ? 'varying float vWxD;\n' + PARS : PARS;
+      const pars = sea || glow ? 'varying float vWxD;\n' + PARS : PARS;
       f = def(defs) + (f.includes('#include <common>') ? f.replace('#include <common>', '#include <common>\n' + pars) : pars + f);
       Object.assign(sh.uniforms, U);
       sh.fragmentShader = f; sh.vertexShader = v;
     };
-    m.customProgramCacheKey = () => `${key}|wx${full ? '' : sea ? '-o' : '-f'}|${defs}|${vdefs}`;
+    m.customProgramCacheKey = () => `${key}|wx${full ? '' : glow ? '-p' : sea ? '-o' : '-f'}|${defs}|${vdefs}`;
     m.needsUpdate = true; count++;
   }
   // people, animals, birds and fish never turn white: by the shared libraries' group names, or `userData.noSnow = true`
@@ -373,7 +411,7 @@ export function makeSurfaces(shelterU) {
   function walk(o, skip, noOwn) {
     if (o.userData?.noShelter) return;   // the weather's own things
     skip = skip || o.userData?.noSnow === true || ALIVE.test(o.name || '');
-    if (o.material && o.isMesh && o.renderOrder > -5) for (const m of [].concat(o.material)) if (m && !(noOwn && own(m))) patch(o, m, skip || m.userData?.noSnow === true || !!m.userData?.uniforms?.uFill);
+    if (o.material && (o.isMesh || ((o.isPoints || o.isSprite) && !noOwn)) && o.renderOrder > -5) for (const m of [].concat(o.material)) if (m && !(noOwn && own(m))) patch(o, m, skip || m.userData?.noSnow === true || !!m.userData?.uniforms?.uFill);
     for (const c of o.children) walk(c, skip, noOwn);
   }
   return {
