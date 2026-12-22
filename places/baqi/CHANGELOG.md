@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the Persian name
+- **Changed:** the place is «جنت‌البقیع» in Persian everywhere (scene, map page, site map, README), and its graves «قبور»: more
+  respectful wording, at the owner's request.
+- **Reviewed by:** the owner's request; no change to the scene itself.
+- **Left:** as below.
+
 ## 2026-12-22: step 3, fixes to today (14:09)
 - **Changed:** soil grey-brown with gravel, cracks and damp patches; mounds low, slumped and uneven, stones smaller and
   weathered, looser rows; the mosque's joint pattern left out at this distance (it broke into dashes); neutral night ground

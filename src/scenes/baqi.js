@@ -45,4 +45,4 @@ function build(ctx) {
     explore: { bounds: OUTLINE.map(([x, z]) => [x, z]), ground: [T.userData.land, P.userData.pave], solids: () => [W, E], cell: 0.25, fly: { maxY: 90, up: 20 } },
   };
 }
-export default { id: 'baqi', label: { city: 'مدینه', place: 'قبرستان بقیع' }, build, sitemap: () => import('./baqi/sitemap.js') };
+export default { id: 'baqi', label: { city: 'مدینه', place: 'جنت‌البقیع' }, build, sitemap: () => import('./baqi/sitemap.js') };

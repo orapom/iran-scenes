@@ -1,6 +1,6 @@
-# «قبرستان بقیع» — Al-Baqi Cemetery
+# «جنت‌البقیع» — Al-Baqi Cemetery
 
-- **Persian / English:** «قبرستان بقیع» / Al-Baqi Cemetery (as in `src/places.js`); city «مدینه» / Medina
+- **Persian / English:** «جنت‌البقیع» / Al-Baqi Cemetery (as in `src/places.js`); city «مدینه» / Medina
 - **Province / country:** outside Iran; Saudi Arabia (`SA` in `src/places.js`)
 - **Scene:** `src/scenes/baqi.js`, parts in `src/scenes/baqi/`, measured plan `src/scenes/baqi/PLAN.md`
 - **Live:** https://orapom.github.io/iran-scenes/baqi/
@@ -12,9 +12,9 @@ years after the Hijra (622). Many members of the Prophet's family and companions
 the Twelver Shia Imams. The domes that once stood over its graves were pulled down in 1806 and again in 1925–26; today
 the graves are plain and open within a walled ground.
 
-بقیع (جنة‌البقیع) کهن‌ترین گورستان اسلامی مدینه است، در شرق مسجدالنبی، و از نخستین سال‌های پس از هجرت (۶۲۲ میلادی)
+جنت‌البقیع کهن‌ترین آرامگاه مسلمانان در مدینه است، در شرق مسجدالنبی، و از نخستین سال‌های پس از هجرت (۶۲۲ میلادی)
 به کار رفته است. بسیاری از خاندان پیامبر و یاران او، از جمله چهار تن از امامان شیعه، در آن به خاک سپرده شده‌اند.
-گنبدهایی که روزگاری بر گورهای آن بود در ۱۸۰۶ و دوباره در ۱۹۲۵ تا ۱۹۲۶ ویران شدند و امروز گورها ساده و بی‌سایبان در
+گنبدهایی که روزگاری بر قبور آن بود در ۱۸۰۶ و دوباره در ۱۹۲۵ تا ۱۹۲۶ ویران شدند و امروز قبور ساده و بی‌سایبان در
 زمینی دیوارکشی‌شده‌اند.
 
 ## The viewpoint and why

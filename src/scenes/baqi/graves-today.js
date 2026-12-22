@@ -6,7 +6,7 @@ import { height, inside, pathDist, ENCLOSURES, IMAMS } from './plan.js';
 import { shared } from './soil.js';
 import { rng } from '../../tex.js';
 export const meta = {
-  id: 'baqi/graves-today', name: { fa: 'گورهای خاکی', en: 'The earth graves' }, kind: 'prop', place: 'baqi', made: 'code', size: { w: 570, d: 415, h: 6 },
+  id: 'baqi/graves-today', name: { fa: 'قبور خاکی', en: 'The earth graves' }, kind: 'prop', place: 'baqi', made: 'code', size: { w: 570, d: 415, h: 6 },
   sources: ['src/scenes/baqi/PLAN.md#25-ground-and-grave-fields'], budget: { tris: 900000 },
 };
 const rough = (g, k, seed) => { const p = g.attributes.position, v = new Vector3(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const s = Math.sin(v.x * 7.1 + seed) * Math.cos(v.z * 6.3 - seed) + Math.sin(v.y * 9.7 + seed * 2) * 0.6; v.multiplyScalar(1 + s * k); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; };

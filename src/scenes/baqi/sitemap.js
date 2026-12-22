@@ -8,7 +8,7 @@ export const sitemap = {
   origin: { lat: 24.4672, lon: 39.6111, alt: 600 }, north: 0, miniSpan: 160,
   floors: [{ id: 'g', name: { fa: 'همکف', en: 'Ground' }, z: 0 }],
   areas: [
-    { id: 'field', name: { fa: 'گورستان بقیع', en: 'Al-Baqi cemetery' }, kind: 'area', floor: 'g', poly: OUTLINE, built: true, part: 'baqi/terrain', goto: { pos: [345, null, 16], yaw: 1.3, pitch: 0 } },
+    { id: 'field', name: { fa: 'جنت‌البقیع', en: 'Al-Baqi cemetery' }, kind: 'area', floor: 'g', poly: OUTLINE, built: true, part: 'baqi/terrain', goto: { pos: [345, null, 16], yaw: 1.3, pitch: 0 } },
     { id: 'imams', name: { fa: 'قبور چهار امام', en: 'Graves of the four Imams' }, kind: 'area', floor: 'g', h: 1.9, built: true, part: 'baqi/imams-enclosure', goto: { pos: [281, null, 27], yaw: -1.57, pitch: -0.15 },
       poly: [...Array(8)].map((_, i) => { const a = Math.PI / 8 + i * Math.PI / 4, r = IMAMS.across / 2 / Math.cos(Math.PI / 8); return [IMAMS.x + r * Math.cos(a), IMAMS.z + r * Math.sin(a)]; }) },
     ...ENCLOSURES.map(([x, z, w, d], i) => ({ id: N[i][0], name: { fa: N[i][1], en: N[i][2] }, kind: 'area', floor: 'g', h: 0.4, poly: rect(x, z, w, d), built: true, goto: { pos: [x, null, z + d / 2 + 2.5], yaw: 0, pitch: -0.3 } })),

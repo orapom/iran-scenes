@@ -3,7 +3,7 @@ import { BufferGeometry, Float32BufferAttribute, Mesh, Group, PlaneGeometry, Mes
 import { height, inside, nearestEdge } from './plan.js';
 import { shared } from './soil.js';
 export const meta = {
-  id: 'baqi/terrain', name: { fa: 'زمین گورستان', en: 'The ground' }, kind: 'terrain', place: 'baqi', made: 'code', size: { w: 2600, d: 2600, h: 5.8 },
+  id: 'baqi/terrain', name: { fa: 'زمین بقیع', en: 'The ground' }, kind: 'terrain', place: 'baqi', made: 'code', size: { w: 2600, d: 2600, h: 5.8 },
   sources: ['src/scenes/baqi/PLAN.md#25-ground-and-grave-fields'], budget: { tris: 60000 },
 };
 export function build(ctx) {
