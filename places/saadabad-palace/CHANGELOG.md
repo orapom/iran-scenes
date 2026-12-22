@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 4, four rooms round the White Palace's hall
+- **Added:** the great waiting hall (chimneypiece, coffered ceiling, chintz curtains at nine windows, grand piano), the small reception hall (the
+  long table laid for eighteen, tusks and gong, sideboards), the office (green damask in gilt boiserie, gilt frieze, writing desk) and the small
+  waiting hall (painted doors with pediments, swags, tapestry chairs), furnished and lit, day and night, walkable from the hall's alcoves and
+  from one to the next through their open doors. Each plan is solved from the museum's panorama of the room and flat photos.
+- **Fixed:** the entrance hall, its alcoves and the stair stand 1.5 m further west, on the one axis they share with the loggia, the new rooms and the
+  roof lantern (pass 3 had put them off it); the stair's treads are 0.30 m; the vestibule is deeper. The "north annex" is the reception
+  hall's outer end: narrower, with windows on three sides. The north side's windows follow the rooms behind them. The west recess is 1.35 m deep.
+- The site map shows the four rooms and leads into them; the games room and the corridor are on it, greyed.
+- **Reviewed by:** Codex: unavailable (not installed here). Own check beside white-palace-083, 095, 096, 133, 138, 142, 145, 178, 213.
+- **Left:** games room, service corridor, the south-east corner room (never photographed), basement, the whole first floor; finer bronzes,
+  porcelain and gilt mounts; the carpets' true drawing.
+
 ## 2026-12-22: pass 3, into the White Palace: vestibule, entrance hall, main stair
 - **Added:** the middle of the ground floor, inside, walkable from the porch's open doors: the vestibule; the entrance hall with its four
   onyx columns, plaster ceiling (coffers, roundels, long panels, medallion beams), painted doors and pilasters, two column alcoves,

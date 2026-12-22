@@ -21,7 +21,7 @@ export function placed(name) { const g = new Group(); g.name = name; g.rotation.
 export const XW = 18.0, XC = 21.45;                 // entrance front: the wings, the centre bay
 export const ZN = -27.45, ZS = 15.45;               // the ends of the entrance front
 export const ZC0 = -15.2, ZC1 = 3.2, ZC = -6.0;     // the centre bay and its axis
-export const XB = -21.95, XR = -19.7;               // the west side and its recess
+export const XB = -21.95, XR = -20.6;               // the west side and its recess (OSM has 19.7 +-1; the stair inside needs 20.6: rooms/plan.js)
 export const ZR0 = -12.15, ZR1 = 2.2;               // the recess
 export const GZ = 19.95, GX0 = -14.85, GX1 = 9.45;  // garden front: the centre bay
 export const GZW = 16.3;                            // garden front: the west wing (0.85 m before the east wing)

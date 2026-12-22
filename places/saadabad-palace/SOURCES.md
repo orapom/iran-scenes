@@ -1130,6 +1130,9 @@ image URL column. Elevation data, plans and published reconstructions are listed
 | white-palace/white-palace-272.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | entrance hall: an alcove's mouth, pilaster, free column, corner with the piano, cabinet (video still at 10:26) | 2026-12-22 |
 | white-palace/white-palace-273.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | north alcove whole: two columns on plinths, green panels, door with drapery, sconce (video still at 10:28) | 2026-12-22 |
 | white-palace/white-palace-274.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | alcove corner seen past a free column (video still at 1:06) | 2026-12-22 |
+| white-palace/white-palace-275.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | north alcove, north-east corner: the open end door into the small reception hall (its door to the great waiting hall seen inside), a sconce, the great waiting hall's door in the east side (video still at 3:22) | 2026-12-22 |
+| white-palace/white-palace-276.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | north alcove, north-west corner: the door into the office in the west side beside the end wall (video still at 3:24) | 2026-12-22 |
+| white-palace/white-palace-277.jpg | https://www.aparat.com/v/ppz7t22 | unknown | unknown (video still, reference only) | service corridor west of the north alcove: cream walls with a panelled dado, chequered marble floor, the office's second door on the right (video still at 3:38) | 2026-12-22 |
 
 ## Other sources
 | Source | URL | What it gave |

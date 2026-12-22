@@ -61,10 +61,11 @@ gives the reasons; the orchestrator confirms before pass 2).
 6. `white-palace/roof.js` (code): the low hipped roofs (green-grey sheet on the satellite), skylight(s).
 7. `white-palace/stone.js` (MaterialCraft → KTX2): the white stone (its real kind from NOTES.md), plaster, ironwork.
 8. Night lighting of the facades (from the night photos).
-### 2. The White Palace, interior — `white-palace/rooms/` — vestibule, entrance hall, alcoves and main stair BUILT in pass 3
+### 2. The White Palace, interior — `white-palace/rooms/` — vestibule, entrance hall, alcoves and main stair BUILT in pass 3; great waiting hall, small reception hall, office, small waiting hall in pass 4
    `rooms/plan.js` holds their solved plan, `interior.js` loads them within 24 m and gives explore its two inner floors (`in`, `f1`),
-   `rooms/light.js` lights each room by itself (add a `roomEnv` a room). Next: the rooms round the hall on the ground floor, then the
-   upper hall. Their doors stand closed in the built walls.
+   `rooms/light.js` lights each room by itself (add a `roomEnv` a room). A new room: its box, windows and doors in `rooms/plan.js`, a file
+   like `rooms/office.js` from `room-shell.js`, `surfaces.js` and the props, its furniture in `pieces-rooms.js`, a line in `ROOMS` (index.js) and
+   `BOX` / `SEEN` / `walk()` (interior.js). Next: the first floor, the upper hall first (its lantern lies on the axis x = −2.59).
 9. One file per room (NOTES.md#white-palace-rooms: names, floor, carpet areas and heights from the museum's own panels):
    ground floor (hall, great waiting hall, small reception hall, the Shah's office, small waiting hall, games room), the
    stair hall, first floor (upper hall with its lantern, state dining hall, ceremonies hall, music room, family sitting

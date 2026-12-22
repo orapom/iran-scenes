@@ -17,9 +17,10 @@ export const meta = {
 export const REVEAL = 0.24;
 // the main stair's tall window in the west recess, seen only from inside (white-palace-014, 092, 149): its size is a guess (D)
 export const STAIR_WIN = { half: 2.2, sill: 4.5, head: 11.1 };
-// the north side's windows, metres from the north-west corner (white-palace-264)
-export const NORTH_X = [2.15, 5.0, 7.7, 10.2, 13.0, 27.3, 30.1, 32.9, 35.7, 38.3].map((d) => XB + d);
-export const ANNEX = { x0: -6.2, x1: 4.7, d: 5.4 };
+// the north side's windows: seen aslant in white-palace-264, placed by the rooms behind them, solved from inside (rooms/plan.js): two at the
+// north-west corner, the office's three, the great waiting hall's five
+export const NORTH_X = [-19.8, -17.0, -14.25, -11.3, -8.35, 3.8, 6.78, 9.75, 12.73, 15.7];
+export const ANNEX = { x0: -7.2, x1: 2.02, d: 3.95, win: 2.96 };     // the outer end of the small reception hall; win: its windows' spacing
 export const WEST_Z = [ZN + 2.4, ZN + 8.2, GZW - 2.4, GZW - 7.4];
 // every window of the building: { at: [x, z], n: [nx, nz], row: 'up' | 'low', w }
 export const WINDOWS = [];
@@ -49,7 +50,7 @@ export function build() {
   s.wall([GX0, GZ], [GX1, GZ], y0, y1, [...pan, { u0: LOG.x0 - GX0, u1: LOG.x1 - GX0, v0: y0, v1: LOG.open1 }, { u0: LOG.x0 - GX0, u1: LOG.x1 - GX0, v0: LOG.open1 + 0.82, v1: LOG.open2 }]);
   for (const h of pan) s.quad([GX0 + h.u0, h.v0, GZ - 0.13], [GX0 + h.u1, h.v0, GZ - 0.13], [GX0 + h.u1, h.v1, GZ - 0.13], [GX0 + h.u0, h.v1, GZ - 0.13]);
   // the north and west sides
-  face([XW, ZN], [XB, ZN], [0, -1]); face([XB, ZN], [XB, ZR0], [-1, 0]); s.wall([XB, ZR0], [XR, ZR0], y0, y1); s.wall([XR, ZR0], [XR, ZR1], y0, y1, [{ u0: ZC - STAIR_WIN.half - ZR0, u1: ZC + STAIR_WIN.half - ZR0, v0: STAIR_WIN.sill, v1: STAIR_WIN.head, reveal: 0.3 }]); s.wall([XR, ZR1], [XB, ZR1], y0, y1); face([XB, ZR1], [XB, GZW], [-1, 0]);
+  face([XW, ZN], [XB, ZN], [0, -1], y0, [{ u0: XW - ANNEX.x1 + 0.5, u1: XW - ANNEX.x0 - 0.5, v0: y0, v1: 6.4 }]);   /* open to the reception hall, inside the annex */ face([XB, ZN], [XB, ZR0], [-1, 0]); s.wall([XB, ZR0], [XR, ZR0], y0, y1); s.wall([XR, ZR0], [XR, ZR1], y0, y1, [{ u0: ZC - STAIR_WIN.half - ZR0, u1: ZC + STAIR_WIN.half - ZR0, v0: STAIR_WIN.sill, v1: STAIR_WIN.head, reveal: 0.3 }]); s.wall([XR, ZR1], [XB, ZR1], y0, y1); face([XB, ZR1], [XB, GZW], [-1, 0]);
   // the centre bay's box above the porch: its face with the three arched openings
   const sh = new Shape([[ZC1, BOX], [ZC0, BOX], [ZC0, y1], [ZC1, y1]].map(([z, y]) => ({ x: -z, y })));
   for (const a of ARCHES) { const h = new Path(), c = -a.c; h.moveTo(c - a.r, ARCH_SILL); h.lineTo(c - a.r, SPRING); h.absarc(c, SPRING, a.r, Math.PI, 0, true); h.lineTo(c + a.r, ARCH_SILL); h.closePath(); sh.holes.push(h); }

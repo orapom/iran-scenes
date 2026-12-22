@@ -102,7 +102,7 @@ the satellite. The Fine Arts Museum stands outside the outline OSM draws, across
 ### White Palace rooms
 
 Heights and carpets are from the museum's panels (A). No room size is published; a carpet's area is the least the
-room can be. The other rooms' plans are still to be solved from the 360° panoramas (white-palace-018, 033, 036, 127, 151, 154-157).
+room can be. The first floor's rooms are still to be solved from the 270° panoramas (white-palace-018, 036, 127, 151, 156).
 
 **The middle of the ground floor, solved in pass 3** (`src/scenes/saadabad-palace/white-palace/rooms/plan.js`):
 
@@ -115,11 +115,26 @@ room can be. The other rooms' plans are still to be solved from the 360° panora
 | West wall | the stair's opening 2.80 m wide, 5.6 m high; doors 1.8 x 3.28 m | C | 092, 058 |
 | Ceiling | beams on the columns; 4 x 4 coffers in the middle, fluted roundels in its corners; five long panels in each side bay, one ringed panel in each corner bay | A (count) | 209-211, 266-269 |
 | Carpet | 5.7 x 8.95 m (51 m² by the panel, the half width measured) | A / C | 182; 058 |
-| Main stair | 23 risers to the landing (counted), landing at 3.78 ± 0.09 m: 0.165 m a riser; treads 0.335 m; return flights of ~17 risers with one baluster a step (14-16 seen), treads 0.32 ± 0.01 m; gallery 6.6 m, its slab ~0.74 m | C | 092 (count), 058, 148 (a 270° panorama: the balusters fit an even spacing best at that width) |
+| Main stair | 23 risers to the landing (counted), landing at 3.78 ± 0.09 m: 0.165 m a riser; treads 0.30 m (corrected in pass 4); return flights of ~17 risers with one baluster a step (14-16 seen), treads 0.32 ± 0.01 m; gallery 6.6 m, its slab ~0.74 m | C | 092 (count), 058, 148 (a 270° panorama: the balusters fit an even spacing best at that width) |
 | Stair hall | 8.0 m wide, landing ~2.4 m deep, ceiling ~13.4 m | C / D | 148 |
 | Stair window | seen only from inside: ~4.4 m wide, from ~0.7 m over the landing to ~11 m | D | 092, 149 |
-| Vestibule | ~4.9 m deep, ~6.2 m wide, ~5.3 m high | D | what is left between hall and porch; 208, 205 |
-| Where it all lies | the stair hall ends at the west recess, the vestibule at the porch wall: the hall's west wall at x = −9.5 in the palace's frame (± 0.6 m). The lantern over the upper hall lies ~1.5 m west of the lower hall's middle: open question for the first floor | C | sum of the lengths above |
+| Vestibule | ~6.4 m deep (pass 3: 4.9), ~6.2 m wide, ~5.3 m high | D | what is left between hall and porch; 208, 205 |
+| Where it all lies | **changed in pass 4**: one axis, x = −2.59, carries the garden loggia, the small waiting hall, the entrance hall with its alcoves, the small reception hall and the roof lantern; the hall's west wall is at x = −10.99 (pass 3 had −9.5 ± 0.6 from a sum of lengths; the lantern's 1.5 m offset is thereby gone) | C | the four rooms below: the great waiting hall's west wall at x = 2.33 ± 0.39 leaves no room for an alcove standing 1.5 m further east |
+
+**The four rooms round the hall, solved in pass 4** (`rooms/plan.js`). The museum's panoramas are strips of 270° x 180° (1,500 px wide = 0.18° a
+px, horizon in the middle): each gives its camera and the room's corners, windows and doors by least squares, with flat photos of the same room.
+
+| Fact | Value | Grade | Source |
+|---|---|---|---|
+| Great waiting hall | north-east corner, 15.4 x 12.1 m (west wall ± 0.4, south wall ± 0.4), cornice at 5.70 ± 0.20 m; 4 windows east (the entrance front's, 3.07 m apart: the scale), 5 north at 2.98 ± 0.08 m, the last 1.65 m from the corner | C | 033 (2.1 px rms) |
+| its walls | chimneypiece in the middle of the south wall (x = 9.9) under the tapestry, which comes out at 4.9 m wide, as the panel says; doors in the west wall at z = −16.95 (north alcove) and −25.14 ± 0.13 (reception hall) | C / A | 033; 183 |
+| Small waiting hall | behind the loggia: its three windows are the loggia's three middle doors (3.044 m apart: the scale); 8.4 ± 0.06 m wide, its middle on the loggia's axis to 1 cm (± 3 cm); a painted door in each end wall at z = 10.65; 7.35 m deep (what is left to the alcove; carpet 56 m²) | C | 154 (3.3 px), 142 (1.9 px) |
+| Office | west of the north alcove, 8.2 x 10.35 m, three north windows ~2.93 m apart in the middle of the wall; doors in the east wall to the alcove and to the reception hall, one in the south wall to the corridor (scale from the 5.66 m cornice line, ± 5 %) | C | 157 (4.1 px), 096 (1.2), 178 (1.1) |
+| Small reception hall | north of the alcove, 8.1 x 10.7 m; three windows in the end wall, one in each side wall 1.4 m from the corner; doors east (great waiting hall) and west (office). 8.1 x 10.7 = 86.7 m²: the panel's carpet of 86 m² lies wall to wall, as the photos show | C / A | 095 (3.2 px), 145 (2.6 px); 186 |
+| The "north annex" | is this hall's outer end: windows on three sides, 9.2 m wide, 3.95 m out (the satellite gave 10.9 x 5.4 ± 1) | C | 095, 145, 155, 264 |
+| What adjoins what | north alcove: end door = reception hall; east side = great waiting hall; west side = office (beside the end wall) and service corridor (nearer the hall) | A (seen) | ppz7t22 2:06-3:38: 275, 276, 277 |
+| Stair, read again | treads 0.30 m in the lower flight (pass 3: 0.335), landing 2.5 m deep with the curtain; hall and stair then fit if the west recess is 1.35 m deep, not OSM's 2.25 (± 1 m) | C | 148 at 0.18° a px |
+| Rooms' ceilings | flat at ~6.1-6.25 m over a cove of ~0.8 m | C | 154, 145 |
 
 | Floor | Room (fa / en) | Known sizes | What is in it |
 |---|---|---|---|

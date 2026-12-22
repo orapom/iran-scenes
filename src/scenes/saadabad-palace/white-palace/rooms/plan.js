@@ -1,24 +1,47 @@
-// The White Palace's rooms: every measure of the ground floor's middle (vestibule, entrance hall, the two column alcoves,
-// the main stair), in the building's own frame (../plan.js: +x out of the entrance front, +z out of the garden front,
-// y = 0 the ground floor). How they were found (places/saadabad-palace/NOTES.md#white-palace-rooms): white-palace-092, 058, 212 and
-// 253 solved together (hall.py: 3-7 px rms; scale from the museum panel's 6 m ceiling), the stair from the 270-degree
-// panorama 148, what stands where from three walk-through videos. No plan of the palace is published.
+// The White Palace's rooms: every measure of the ground floor's built rooms (vestibule, entrance hall, the two column alcoves, the main
+// stair, and round them the great waiting hall, small reception hall, office and small waiting hall), in the building's own frame
+// (../plan.js: +x out of the entrance front, +z out of the garden front, y = 0 the ground floor). How they were found
+// (places/saadabad-palace/NOTES.md#white-palace-rooms): the hall from white-palace-092, 058, 212 and 253 solved together (3-7 px rms; scale from
+// the museum panel's 6 m ceiling); the four rooms from the museum's panoramas 033, 154, 155, 157 (strips of 270 degrees) with 142, 095, 145,
+// 096, 178, against the outer windows' known spacing (1-4 px rms); the stair from the panorama 148; what adjoins what from three walk-through
+// videos. All of them, the garden loggia and the roof lantern lie on one axis, x = AX. No plan of the palace is published.
 import { ZC, PORCH_BACK } from '../plan.js';
 
+export const AX = -2.59;                              // the axis of the garden loggia, the small rooms, the hall and the lantern
 export const H = {                                    // the entrance hall: a square of ~16.8 m
-  x0: -9.5, x1: 7.3, z0: ZC - 8.4, z1: ZC + 8.4, top: 5.66, ceil: 6.0,     // top: underside of the beams and cornice
-  colX: [-5.75, 3.55], colZ: [ZC - 4.55, ZC + 4.55], colR: 0.43,
+  x0: AX - 8.4, x1: AX + 8.4, z0: ZC - 8.4, z1: ZC + 8.4, top: 5.66, ceil: 6.0,     // top: underside of the beams and cornice
+  colX: [AX - 4.65, AX + 4.65], colZ: [ZC - 4.55, ZC + 4.55], colR: 0.43,
   pil: 0.68, pilU: 4.54,                              // pilaster strips on the walls: width, distance from each wall's axis
   stair: 1.4, stairH: 5.6,                            // half width and head of the stair's opening (west wall)
   doorU: [1.86, 3.66], doorH: 3.28,                   // the west wall's two doors (clear opening, inside a 14 cm casing)
   mouth: 3.22, mouthH: 4.98,                          // the alcoves' openings (north and south walls)
   eDoor: 1.86, eDoorH: 4.8,                           // the opening to the vestibule (east wall)
 };
-export const HX = (H.x0 + H.x1) / 2;
+export const HX = AX;
 export const ALC = { depth: 5.0, half: 3.93, top: 5.78, wall: 0.4, colU: 2.74, colD: 0.42, colR: 0.31, plinth: 0.52 };   // colD: behind the hall's wall face
 export const V = { x0: H.x1 + 0.4, x1: PORCH_BACK - 0.42, half: 3.1, top: 5.3 };                // the vestibule
 export const RISE = 0.165;
-export const ST = { n1: 23, t1: 0.335, n2: 17, t2: 0.30, half: 4.0, w: 1.4, wall: 0.3, x0: -19.3, ceil: 13.4, slab: 0.74 };
+export const ST = { n1: 23, t1: 0.30, n2: 17, t2: 0.285, half: 4.0, w: 1.4, wall: 0.3, x0: -20.12, ceil: 13.4, slab: 0.74 };
 export const LAND_Y = ST.n1 * RISE, LAND_X = H.x0 - (ST.n1 - 1) * ST.t1;                        // the landing and its edge
 export const GAL_Y = LAND_Y + ST.n2 * RISE, GAL_X = LAND_X + (ST.n2 - 1) * ST.t2;               // the gallery at the first floor and its edge
 export const WINDOW = { half: 2.2, sill: LAND_Y + 0.7, head: 11.1 };                            // the stair's window (west): a guess in height and width (D)
+
+// ---- the rooms round the hall: inner faces of their walls; top: where the cornice begins; ceil: the flat ceiling
+export const GREAT = { x0: 1.95, x1: 17.35, z0: -26.95, z1: -14.85, top: 5.66, ceil: 6.12 };     // north-east corner; 15.4 x 12.1
+export const RECEP = { x0: AX - 4.05, x1: AX + 4.05, z0: -30.85, z1: -20.15, top: 5.45, ceil: 6.25 };   // 8.1 x 10.7: the panel's carpet of 86 m2
+export const OFFICE = { x0: -15.4, x1: -7.2, z0: -26.95, z1: -16.6, top: 5.5, ceil: 6.25 };       // 8.2 x 10.35
+export const WAIT = { x0: AX - 4.18, x1: AX + 4.18, z0: 8.15, z1: 15.5, top: 5.6, ceil: 6.25 };   // 8.4 x 7.35, behind the loggia
+// ---- their windows, by the outer ones (../walls.js WINDOWS, ../door.js): centres along the wall
+export const WINS = { greatN: [3.8, 6.78, 9.75, 12.73, 15.7], greatE: [-25.65, -22.58, -19.5, -16.42], office: [-14.25, -11.3, -8.35], recepN: [AX - 2.96, AX, AX + 2.96], recepS: -29.4, wait: [AX - 3.044, AX, AX + 3.044] };
+// ---- the open doors, clear width and height; c: the middle along the wall (x for a wall that faces north or south, z else)
+export const NA = H.z0 - ALC.wall, NE = NA - ALC.depth, SE = H.z1 + ALC.wall + ALC.depth;        // the north alcove's near and far face, the south alcove's far face
+export const DOORS = {
+  recep: { c: AX, w: 1.76, h: 3.28, axis: 'z', a: NE, b: RECEP.z1 },                              // from the north alcove on into the reception hall
+  great: { c: -16.95, w: 1.72, h: 3.25, axis: 'x', a: AX + ALC.half, b: GREAT.x0 },               // from its east side into the great waiting hall
+  office: { c: -18.62, w: 1.5, h: 3.1, axis: 'x', a: AX - ALC.half, b: OFFICE.x1 },               // from its west side into the office
+  officeRecep: { c: -21.75, w: 1.6, h: 3.25, axis: 'x', a: RECEP.x0, b: OFFICE.x1 },
+  greatRecep: { c: -25.14, w: 1.8, h: 3.3, axis: 'x', a: RECEP.x1, b: GREAT.x0 },
+  wait: { c: AX, w: 3.68, h: 4.23, axis: 'z', a: SE, b: WAIT.z0 },                                // four glazed leaves, the middle two open
+};
+export const CORRIDOR = { c: -15.75, w: 1.3, h: 3.1 };                                            // the service corridor's door (closed: not built)
+export const GAMES = { c: 10.65, w: 1.5, h: 3.1 };                                                // the painted doors at both ends of the small waiting hall (closed)

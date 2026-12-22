@@ -1,10 +1,11 @@
 // The entrance hall («سرسرای اول») and its two column alcoves: walls in pale blue with pilaster strips, the stair's opening
 // between two doors (west), the wide opening to the vestibule (east), the alcoves' framed mouths (north and south), their green
 // panelled walls with a door to the next room, and the polished marble floor (white-palace-014, 058, 092, 212, 253; the walk-
-// throughs at ppz7t22 10:26, h39e16n 1:44). The rooms behind the closed doors are not built yet.
+// throughs at ppz7t22 10:26, h39e16n 1:44). The north alcove opens on three sides (ppz7t22 2:06-3:36): ahead the small reception hall, east the great
+// waiting hall, west the office; the service corridor's door beside it stays closed, as does the games room's.
 import { wallAt } from '../geo.js';
 import { Room } from './soup.js';
-import { H, HX, ALC, V } from './plan.js';
+import { H, HX, ALC, V, DOORS, CORRIDOR } from './plan.js';
 import { ZC } from '../plan.js';
 import { C, door, pilaster, skirting, panelling, frame } from './joinery.js';
 import { hallEnv, roomMaterials } from './index-light.js';
@@ -35,6 +36,8 @@ export function hallShell(M) {
   s.paint(C.green); for (const k of [-1, 1]) s.quad(E(k * e, 0, k > 0 ? 0 : -wt), E(k * e, 0, k > 0 ? -wt : 0), E(k * e, h, k > 0 ? -wt : 0), E(k * e, h, k > 0 ? 0 : -wt)); s.quad(E(-e, h, -wt), E(e, h, -wt), E(e, h, 0), E(-e, h, 0));
   for (const [d, k] of [[-0.12, 1], [-wt + 0.12, -1]]) { const at = k > 0 ? (u, v, q) => E(u, v, d + q) : (u, v, q) => E(-u, v, d - q); s.paint(C.blue); s.pane(at, -e, e, T, h, 0); s.slab(at, -e, e, T - 0.05, T + 0.05, -0.01, 0.03); for (let i = 0; i < 4; i++) { const u0 = -e + i * (e / 2) + 0.11, u1 = u0 + e / 2 - 0.22; frame(s, at, u0, u1, T + 0.16, h - 0.12, 0.03, 0, 0.02, C.yellow, true); s.paint(C.vgreen); s.pane(at, u0 + 0.03, u1 - 0.03, T + 0.19, h - 0.15, 0.006); } }
   s.paint(C.blue); s.quad(E(-e, T - 0.05, -wt + 0.12), E(e, T - 0.05, -wt + 0.12), E(e, T - 0.05, -0.12), E(-e, T - 0.05, -0.12));
+  // an open doorway seen from the alcove: the white casing alone; the room beyond draws its depth and its leaves
+  const gate = (at, w, h) => { const a = w / 2; frame(s, at, -a - 0.14, a + 0.14, 0, h + 0.14, 0.14, -0.01, 0.045, C.white); s.slab(at, -a - 0.17, a + 0.17, h + 0.12, h + 0.17, 0, 0.07); };
   // ---- the alcoves
   for (const [at0, k, name] of [[N, -1, 'n'], [S, 1, 's']]) {
     const z0 = k > 0 ? H.z1 : H.z0, m = H.mouth, mh = H.mouthH, w = ALC.wall, zi = z0 + k * w, ze = zi + k * ALC.depth, hf = ALC.half, top = ALC.top;
@@ -45,13 +48,14 @@ export function hallShell(M) {
     // the wall behind the mouth, seen from inside the alcove
     P(back, -hf, -m); P(back, m, hf); P(back, -m, m, mh);
     if (k > 0) {   // south: a four-leaf glazed door to the small waiting hall (212)
-      const a = 1.84, h4 = 4.23; P(end, -hf, -a); P(end, a, hf); P(end, -a, a, h4); door(s, end, a * 2, h4, { leaves: 4, over: 1.35, glazed: g, depth: 0.14 }); panelling(s, end, [-hf, -a - 0.14], vs); panelling(s, end, [a + 0.14, hf], vs); panelling(s, end, [-a - 0.14, a + 0.14], [h4 + 0.16, top - 0.42]); skirting(s, end, -hf, hf, [[-a - 0.14, a + 0.14]], 0.3);
+      const a = 1.84, h4 = 4.23; P(end, -hf, -a); P(end, a, hf); P(end, -a, a, h4); door(s, end, a * 2, h4, { leaves: 4, over: 1.35, glazed: g, depth: 0.14, open: [1, 2] }); panelling(s, end, [-hf, -a - 0.14], vs); panelling(s, end, [a + 0.14, hf], vs); panelling(s, end, [-a - 0.14, a + 0.14], [h4 + 0.16, top - 0.42]); skirting(s, end, -hf, hf, [[-a - 0.14, a + 0.14]], 0.3);
     } else {       // north: a two-leaf door between two broad fields with sconces (walk-through ppz7t22 10:28)
-      const a = 0.88; P(end, -hf, -a); P(end, a, hf); P(end, -a, a, 3.28); door(s, end, a * 2, 3.28); panelling(s, end, [-hf, -a - 0.14], vs); panelling(s, end, [a + 0.14, hf], vs); panelling(s, end, [-a - 0.14, a + 0.14], [3.44, 4.12, top - 0.42]); skirting(s, end, -hf, hf, [[-a - 0.14, a + 0.14]], 0.3);
+      const a = 0.88; P(end, -hf, -a); P(end, a, hf); P(end, -a, a, 3.28); gate(end, a * 2, 3.28); panelling(s, end, [-hf, -a - 0.14], vs); panelling(s, end, [a + 0.14, hf], vs); panelling(s, end, [-a - 0.14, a + 0.14], [3.44, 4.12, top - 0.42]); skirting(s, end, -hf, hf, [[-a - 0.14, a + 0.14]], 0.3);
     }
-    // the side walls: a door in the west one (to the games room from the south alcove), plain fields in the east one
-    const du = k > 0 ? 0.6 : 1.2, a = 0.72; P(l, -hd, du - a); P(l, du + a, hd); P(l, du - a, du + a, 3.1); door(s, (u, v, d) => l(u + du, v, d), a * 2, 3.1); panelling(s, l, [-hd, du - a - 0.14], vs); panelling(s, l, [du + a + 0.14, hd], vs); panelling(s, l, [du - a - 0.14, du + a + 0.14], [3.26, 4.12, top - 0.42]); skirting(s, l, -hd, hd, [[du - a - 0.14, du + a + 0.14]], 0.3);
-    P(r, -hd, hd); panelling(s, r, [-hd, 0, hd], vs); skirting(s, r, -hd, hd, [], 0.3);
+    // the side walls: the south alcove has the games room's door in the west one; the north alcove the corridor's and the office's west, the great waiting hall's east
+    const cz = zi + (k * ALC.depth) / 2, side = (at, u, ds) => { let p = -hd; const cut = []; for (const [c, w2, h2, open] of ds) { const q = w2 / 2; P(at, p, c - q); P(at, c - q, c + q, h2); if (c - q - 0.14 - p > 0.3) panelling(s, at, [p, c - q - 0.14], vs); if (h2 < 3.9) panelling(s, at, [c - q - 0.14, c + q + 0.14], [h2 + 0.16, 4.12, top - 0.42]); const f = (a, v, d) => at(c + a, v, d); open ? gate(f, w2, h2) : door(s, f, w2, h2); cut.push([c - q - 0.14, c + q + 0.14]); p = c + q; } P(at, p, hd); const e = p + (ds.length ? 0.14 : 0); panelling(s, at, ds.length ? [e, hd] : [-hd, 0, hd], vs); skirting(s, at, -hd, hd, cut, 0.3); };
+    if (k > 0) { side(l, 0, [[0.6, 1.44, 3.1, false]]); side(r, 0, []); }
+    else { side(l, 0, [[cz - CORRIDOR.c, CORRIDOR.w, CORRIDOR.h, false], [cz - DOORS.office.c, DOORS.office.w, DOORS.office.h, true]].sort((p, q) => p[0] - q[0])); side(r, 0, [[DOORS.great.c - cz, DOORS.great.w, DOORS.great.h, true]]); }
     // a plain ceiling on a cove, the floor
     s.paint(0xe9e6da); const X0 = HX - hf, X1 = HX + hf, za = Math.min(zi, ze), zb = Math.max(zi, ze), q = 0.24, cy = H.ceil + 0.06; s.quad([X0 + q, cy, za + q], [X1 - q, cy, za + q], [X1 - q, cy, zb - q], [X0 + q, cy, zb - q]);
     const cv = [[X0, za], [X1, za], [X1, zb], [X0, zb]], ci = [[X0 + q, za + q], [X1 - q, za + q], [X1 - q, zb - q], [X0 + q, zb - q]]; s.ao = 0.85; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; s.quad([cv[i][0], top, cv[i][1]], [cv[j][0], top, cv[j][1]], [ci[j][0], cy, ci[j][1]], [ci[i][0], cy, ci[i][1]]); } s.ao = 1;

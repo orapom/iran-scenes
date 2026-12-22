@@ -27,17 +27,18 @@ vec2 blocks(vec2 p, vec2 s, float jw, float j) {   // x tone, y the joint (as in
   vec2 q = p / s; float r = floor(q.y); q.x += h11(vec2(r, 7.0)) * j + mod(r, 2.0) * 0.5 * (1.0 - j); float c = floor(q.x), f = q.x - c, fy = q.y - r;
   float d = min(min(f, 1.0 - f) * s.x, min(fy, 1.0 - fy) * s.y), w = max(fwidth(p.x) + fwidth(p.y), 1e-4);
   return vec2(h11(vec2(c + 13.0, r + 5.0)), (1.0 - smoothstep(jw * 0.5, jw * 0.5 + w, d)) * min(1.0, jw / w + 0.12)); }`;
-function mk(env, body, opt = {}) {
+// opt.tex: a texture of the material's own (uT); opt.decl: more declarations
+export function mk(env, body, opt = {}) {
   const m = new MeshBasicMaterial({ vertexColors: true, fog: false, side: DoubleSide, ...(opt.mat || {}) });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, env);
+    Object.assign(s.uniforms, env); if (opt.tex) s.uniforms.uT = { value: opt.tex };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aLit; varying vec2 vM; varying vec2 vLit; varying vec3 vP; varying vec3 vNl;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
 vM = uv; vLit = aLit; vP = transformed; vNl = normal;
 #ifdef USE_INSTANCING
 vP = (instanceMatrix * vec4(transformed, 1.0)).xyz; vNl = mat3(instanceMatrix) * normal;
 #endif`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG + (opt.tex ? '\nuniform sampler2D uT;' : ''))
       .replace('#include <opaque_fragment>', `
 { vec2 p = vM; vec3 c = diffuseColor.rgb, glow = vec3(0.0), N = normalize(vNl); if (!gl_FrontFacing) N = -N;
   float bumpH = 0.0, ks = 0.0, gl = 40.0, mir = 0.0, metal = 0.0, wrap = 0.12, a = diffuseColor.a, n1 = texture2D(uN, p * 0.031).r, n2 = texture2D(uN, p * 0.17).g, n3 = texture2D(uN, p * 0.9).b;
@@ -59,7 +60,7 @@ vP = (instanceMatrix * vec4(transformed, 1.0)).xyz; vNl = mat3(instanceMatrix) *
   outgoingLight = lit + glow; diffuseColor.a = a; }
 #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'wpr:' + body + (opt.bump ? 'b' : '') + (opt.spec ? 's' : ''); return m;
+  m.customProgramCacheKey = () => 'wpr:' + body + (opt.bump ? 'b' : '') + (opt.spec ? 's' : '') + (opt.tex ? 't' : ''); return m;
 }
 // what every room can use, for one room's light
 export function roomMaterials(env) {

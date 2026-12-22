@@ -4,8 +4,8 @@
 - **Province / country:** Tehran, Iran (Tajrish, north Tehran)
 - **Scene:** `src/scenes/saadabad-palace.js`, parts in `src/scenes/saadabad-palace/`
 - **Live:** https://orapom.github.io/iran-scenes/saadabad-palace/
-- **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; its rooms and
-  every other building are still to come (marked flat on the ground, and hatched on the site map)
+- **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; inside, the ground
+  floor's hall, stair and four great rooms can be walked. Its other rooms and every other building are still to come (marked flat on the ground, and hatched on the site map)
 
 ## What it is
 A royal summer estate of about 110 hectares on the foothills of the Alborz, with the Darband river running through a
@@ -36,12 +36,14 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | its openings | `window.js`, `arched-window.js`, `door.js`, `rail.js` | timber frames, curtains, bars, folding grilles, iron scrolls |
 | its eave and roof | `cornice.js`, `roof.js` | boarded soffit, sheet hips with seams, lantern, chimney |
 | porch, loggia, columns, stairs | `porch.js`, `loggia.js`, `column.js`, `stair.js` | true depth; 28 and 24 risers |
-| lanterns, north annex | `lanterns.js`, `annex.js` | instanced ironwork; the annex from two photos |
+| lanterns, north annex | `lanterns.js`, `annex.js` | instanced ironwork; the annex is the reception hall's outer end |
 | forecourt, garden, pool | `forecourt.js`, `garden-pool.js` | asphalt, paving, lawn, corner steps, north flight |
 | its materials | `stone.js` | one shader in metres with joints, stains and the night wash; no image files |
 | inside: loading, plan, light | `interior.js`, `rooms/plan.js`, `rooms/light.js`, `rooms/index-light.js` | the rooms are fetched within 24 m of the entrance; each lights its own surfaces from its lamps and windows |
 | vestibule, entrance hall, main stair | `rooms/vestibule.js`, `hall-shell.js`, `hall-ceiling.js`, `marble-column.js`, `stair-hall.js`, `joinery.js` | solved from photos (NOTES.md); walkable up to the first floor's gallery |
 | plaster relief | `rooms/relief.js` | coffers, roundels, bands drawn in canvas as one height map |
+| the four rooms round the hall | `rooms/great.js`, `recep.js`, `office.js`, `wait.js`, `pieces-rooms.js` | great waiting hall, small reception hall, office, small waiting hall: solved from the museum's panoramas (NOTES.md), each drawn only while the eye can see into it |
+| what the rooms share | `rooms/room-shell.js`, `surfaces.js`, `props/{curtains,carpets,pictures,armchairs,commodes,lustres,dining-set,hearth}.js` | walls, dados, doors, cornices; silk, chintz, parquet, gilt plaster; furniture. Carpets, pictures and tapestries are drawn anew in code |
 | furniture and lamps | `rooms/furnish.js`, `pieces.js`, `rooms/props/*` | chandeliers, sconces, mirrors, seats, tables, piano, cabinets, bronzes, carpet, each a file |
 | bronze boots | `boots-statue.js` | a solid field meshed at build |
 | trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
@@ -51,7 +53,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | water | `water.js` | the river in its bed, the pools |
 | everything else | not built | listed in [PARTS.md](PARTS.md), row by row, with photos and tool |
 
-Next, in this order: the other rooms of the White Palace, floor by floor, the Green Palace, the other palaces, and the
+Next, in this order: the White Palace's first floor (upper hall first), its games room, corridor and basement, floor by floor, the Green Palace, the other palaces, and the
 grounds last.
 
 ## Day and night
@@ -65,8 +67,12 @@ them; by day the entrance and the stair's window add their light.
 damage are kept because they show how walls and ceilings are made.
 
 ## Known gaps
-- Of the White Palace's inside, the vestibule, the entrance hall and the main stair are built; the doors to every other room are
-  closed. Hall and stair are solved to ~0.1-0.3 m; the vestibule's width and height and the stair window's size are estimates.
+- Of the White Palace's inside, the vestibule, the entrance hall, the main stair, the great waiting hall, the small reception hall, the
+  office and the small waiting hall are built; the games room, the service corridor, the south-east corner room, the basement and the first
+  floor are not, and their doors are closed. Walls and windows are solved to ~0.1-0.4 m; loose furniture stands within ~0.6 m, and
+  was moved between one photo and the next. The vestibule's size and the stair window's are estimates.
+- In the four rooms the pictures, tapestries and carpets have the real ones' size, place, plan and colours but their own drawing; portrait
+  busts are left out; porcelain, bronzes and gilt mounts are simplified.
 - In the hall the group of three portrait busts is left out, the small bronzes are simplified, the museum's ropes and boards are
   not shown; the tapestry over the stair carries a carpet pattern instead of its own flowers.
 - Its west side is known from one slanting photo: two windows a floor at each end are set, the recess between is plain.
@@ -83,6 +89,9 @@ damage are kept because they show how walls and ceilings are made.
 Pass 3, same kind of load (95-125): opening view 7.2 ms at best, 8.6 median by day; 9.2 and 11.8 by night; inside the hall 5.3-8.9 by day and
 6.1-15.7 by night; stair 4.1-8.4; loading the rooms takes ~0.3-0.4 s once, on approach. Start-up 0.7-1.5 s, the scene's own build 0.33 s calm, 0.55 busy. The palace costs ~1 ms, the trees ~2.5. Over the 6 ms aim: measure
 on a quiet machine first; if it stays, thin the far trees.
+
+Pass 4 (load 15-45): opening view 6.7-8.1 ms by day; inside the four rooms 4.4-5.7 by day, 4.3-8.1 by night; in the north alcove, with three
+rooms in sight, 7.9-8.2. The four rooms are made one after another on approach, 0.06-0.25 s each. Start-up 1.0-1.4 s.
 
 ## History of the place
 - Qajar times: summer houses of courtiers in the village of Saadabad on the Darband river. The oldest palace left, the

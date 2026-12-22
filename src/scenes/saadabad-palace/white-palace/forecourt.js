@@ -5,6 +5,7 @@
 import { Soup } from './geo.js';
 import { materials } from './stone.js';
 import { placed, OUTLINE, ZC, LOG_AXIS, ZN, ZS, XB, XC, GZ, EAST_STAIR, GARDEN_STAIR, G_EAST, G_GARDEN } from './plan.js';
+import { ANNEX } from './walls.js';
 import { AREA, localLevel, inOutline, CORNER, NE_STEPS, NORTH } from './levels.js';
 
 export const meta = {
@@ -22,10 +23,10 @@ function zone(x, z) {
 export function build() {
   const M = materials(), g = placed('white-palace-forecourt'), S = { asphalt: new Soup(), paving: new Soup(), lawn: new Soup() }, A = AREA;
   const lines = (a, b, extra) => [...new Set([...Array.from({ length: Math.round(b - a) + 1 }, (_, i) => a + i), ...extra])].sort((p, q) => p - q);
-  const xs = lines(A.x0, A.x1, [...OUTLINE.map((p) => p[0]), eO + 2, 17.8, CORNER.x0 - 0.02, CORNER.x1 + 0.02, NE_STEPS.x0, NE_STEPS.x1]), zs = lines(A.z0, A.z1, [...OUTLINE.map((p) => p[1]), gO + 1.6, NE_STEPS.z0]);
+  const xs = lines(A.x0, A.x1, [...OUTLINE.map((p) => p[0]), eO + 2, 17.8, CORNER.x0 - 0.02, CORNER.x1 + 0.02, NE_STEPS.x0, NE_STEPS.x1, ANNEX.x0, ANNEX.x1]), zs = lines(A.z0, A.z1, [...OUTLINE.map((p) => p[1]), gO + 1.6, NE_STEPS.z0, ZN - ANNEX.d]);
   const e = 1e-3, Y = (x, z, cx, cz) => localLevel(x + Math.sign(cx - x) * e, z + Math.sign(cz - z) * e) + 0.02;
   for (let i = 0; i < xs.length - 1; i++) for (let j = 0; j < zs.length - 1; j++) {
-    const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (x1 - x0 < 1e-4 || z1 - z0 < 1e-4 || inOutline(cx, cz)) continue;
+    const x0 = xs[i], x1 = xs[i + 1], z0 = zs[j], z1 = zs[j + 1], cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (x1 - x0 < 1e-4 || z1 - z0 < 1e-4 || inOutline(cx, cz) || (cx > ANNEX.x0 && cx < ANNEX.x1 && cz < ZN && cz > ZN - ANNEX.d)) continue;
     if (cx > NE_STEPS.x0 && cx < NE_STEPS.x1 && cz > NE_STEPS.z0 && cz < ZN) continue;     // the flight itself, below
     if (cx > CORNER.x0 && cx < CORNER.x1 && cz > ZS && cz < ZS + 14) continue;
     const s = S[zone(cx, cz)]; s.ao = 1; s.wash = 1.5 * Math.exp(-Math.max(0, Math.hypot(Math.max(XB - cx, 0, cx - XC), Math.max(ZN - cz, 0, cz - GZ)) - 6) / 13); /* the floodlights' spill */ const P = (x, z) => [x, Y(x, z, cx, cz), z]; s.quad(P(x0, z1), P(x1, z1), P(x1, z0), P(x0, z0), [[x0, z1], [x1, z1], [x1, z0], [x0, z0]]);

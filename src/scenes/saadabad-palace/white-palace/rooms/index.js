@@ -1,5 +1,6 @@
 // The built rooms of the White Palace together: loaded by ../interior.js when the visitor comes near. Each room or prop is a
-// file of its own; this one only sets them in place and joins what shares a material.
+// file of its own; this one only sets them in place and joins what shares a material. ROOMS: the four rooms round the hall, each made
+// when its turn comes (one a frame, so that the walk does not stop), in the order they are met.
 import { Group } from 'three';
 import { roomMaterials, hallEnv, vestEnv, stairEnv } from './index-light.js';
 import { Room } from './soup.js';
@@ -10,7 +11,11 @@ import { hallCeiling } from './hall-ceiling.js';
 import { column } from './marble-column.js';
 import { vestibule } from './vestibule.js';
 import { stairHall } from './stair-hall.js';
-import { furnish } from './furnish.js';
+import { furnish, halos } from './furnish.js';
+import * as great from './great.js';
+import * as recep from './recep.js';
+import * as office from './office.js';
+import * as wait from './wait.js';
 
 export const light = { eye, day };
 export function rooms() {
@@ -20,3 +25,5 @@ export function rooms() {
   g.add(...hallShell(Mh), hallCeiling(Mh), c.mesh(Mh.onyx, 'hall-columns'), ...vestibule(Mv), ...stairHall(Ms), ...furnish(Mh, Mv, Ms));
   return g;
 }
+const one = (id, m) => ({ id, make() { const g = m.room(); g.add(halos(m.halos())); return g; } });
+export const ROOMS = [one('recep', recep), one('wait', wait), one('great', great), one('office', office)];

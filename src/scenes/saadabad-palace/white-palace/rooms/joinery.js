@@ -19,22 +19,22 @@ export function panel(s, at, u0, u1, v0, v1, d, { edge = C.yellow, fill = C.door
 // a frame of bars round a field
 export function frame(s, at, u0, u1, v0, v1, w, d0, d1, hex, foot = false) { s.paint(hex); s.slab(at, u0, u0 + w, v0, v1 - w, d0, d1); s.slab(at, u1 - w, u1, v0, v1 - w, d0, d1); s.slab(at, u0, u1, v1 - w, v1, d0, d1); if (foot) s.slab(at, u0 + w, u1 - w, v0, v0 + w, d0, d1); }
 // a door seen from the room: at = wallAt(centre on the wall's face, normal into the room); w x h the clear opening
-export function door(s, at, w, h, { leaves = 2, depth = 0.24, over = 0.5, glazed = null, oval = false } = {}) {
+export function door(s, at, w, h, { leaves = 2, depth = 0.24, over = 0.5, glazed = null, oval = false, open = [] } = {}) {   // open: the leaves standing open, left out here
   const a = w / 2, T = h - over; frame(s, at, -a - 0.14, a + 0.14, 0, h + 0.14, 0.14, -0.01, 0.045, C.white); s.slab(at, -a - 0.17, a + 0.17, h + 0.12, h + 0.17, 0, 0.07);
   s.paint(C.green); for (const k of [-1, 1]) s.quad(at(k * a, 0, k > 0 ? 0 : -depth), at(k * a, 0, k > 0 ? -depth : 0), at(k * a, h, k > 0 ? -depth : 0), at(k * a, h, k > 0 ? 0 : -depth)); s.ao = 0.8; s.quad(at(-a, h, -depth), at(a, h, -depth), at(a, h, 0), at(-a, h, 0)); s.ao = 1;
   s.paint(0xb5ab92); s.quad(at(-a, 0.004, 0), at(a, 0.004, 0), at(a, 0.004, -depth), at(-a, 0.004, -depth));   // the marble sill
-  const D = -depth; s.paint(C.blue); s.pane(at, -a, a, 0, h, D);
+  const D = -depth; s.paint(C.blue); if (open.length) s.pane(at, -a, a, T, h, D); else s.pane(at, -a, a, 0, h, D);
   // overdoor: two panels
   const n = Math.max(2, leaves === 4 ? 4 : 2), q = w / n; for (let i = 0; i < n; i++) panel(s, at, -a + i * q + 0.09, -a + (i + 1) * q - 0.09, T + 0.1, h - 0.07, D + 0.012, { w: 0.028 });
   s.paint(C.blue); s.slab(at, -a, a, T - 0.02, T + 0.035, D, D + 0.05);
-  const l = w / leaves; for (let i = 0; i < leaves; i++) { const x0 = -a + i * l, x1 = x0 + l, m = 0.105;
+  const l = w / leaves; for (let i = 0; i < leaves; i++) { if (open.includes(i)) continue; const x0 = -a + i * l, x1 = x0 + l, m = 0.105;
     s.paint(C.blue); s.slab(at, x0 + 0.006, x1 - 0.006, 0.02, T - 0.03, D, D + 0.022);
     panel(s, at, x0 + m, x1 - m, 0.16, 0.62, D + 0.028);
     if (glazed) { glazed.pane(at, x0 + m, x1 - m, 0.74, T - 0.13, D + 0.03); frame(s, at, x0 + m - 0.02, x1 - m + 0.02, 0.72, T - 0.11, 0.03, D + 0.02, D + 0.05, C.white, true); }
     else panel(s, at, x0 + m, x1 - m, 0.76, T - 0.13, D + 0.028);
     if (oval) { for (let k = 0; k < 24; k++) { const t0 = (k / 24) * 6.2832, t1 = ((k + 1) / 24) * 6.2832, cx = (x0 + x1) / 2, cy = 1.0, P = (t, r) => [cx + Math.cos(t) * (l / 2 - m - 0.01) * r, cy + Math.sin(t) * 0.27 * r]; s.paint(C.yellow); const [A, B, E, F] = [P(t0, 1), P(t1, 1), P(t1, 0.88), P(t0, 0.88)]; s.quad(at(...F, D + 0.05), at(...A, D + 0.05), at(...B, D + 0.05), at(...E, D + 0.05)); } }
   }
-  s.paint(0xb9a469); s.slab(at, 0.05, 0.075, 1.0, 1.14, D + 0.02, D + 0.075); s.slab(at, 0.05, 0.16, 1.055, 1.08, D + 0.06, D + 0.08);
+  if (open.length) return; s.paint(0xb9a469); s.slab(at, 0.05, 0.075, 1.0, 1.14, D + 0.02, D + 0.075); s.slab(at, 0.05, 0.16, 1.055, 1.08, D + 0.06, D + 0.08);
 }
 // a wall pilaster strip: a white edge, a yellow line, a green field
 export function pilaster(s, at, w, h, base = 0.36) { const a = w / 2; s.paint(C.wall); s.slab(at, -a, a, 0, h, 0, 0.07); s.paint(C.base); s.slab(at, -a - 0.015, a + 0.015, 0, base, 0, 0.095); s.slab(at, -a - 0.015, a + 0.015, base, base + 0.035, 0, 0.08); frame(s, at, -a + 0.05, a - 0.05, base + 0.09, h - 0.1, 0.035, 0.07, 0.09, C.white, true); panel(s, at, -a + 0.085, a - 0.085, base + 0.125, h - 0.135, 0.074, { fill: C.green, w: 0.04 }); }
