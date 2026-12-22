@@ -620,3 +620,12 @@ the vestibule, not entered.
 
 **Files**: `tomb-plan.js`, `tomb-dem.js`, `tomb-land.js`, `tomb-stone.js` (the Tachara's shader under each tomb's own light and shadow, the mountain's looks), `tomb-figures.js`, `tomb-atlas.js` (16 x 8.6 m of relief for each tomb), `tomb-face.js`, `tomb-door.js`, `tomb-crypt.js`,
 `tomb-court.js`, `tomb-platform.js`, `tomb-quarry.js`, `tomb-fittings.js`, `tombs.js`.
+
+**Checked** (22 Dec 2026): both eras, day and night, 1280 x 800 and (today) 375 x 812, console clean; beside photographs of both tombs and the platform. The walk goes from the street by the Hundred Columns up the steps and the path to the northern tomb, up its stairs, through the
+doorway into the chamber and out, into the building; along the slope to the southern tomb, its stair and chambers; over the plain into the quarry; walls, columns and lids stop it; every place on the site map is reached. The default view is the same picture as without the part
+(24 of 4 million pixels differ, the birds). Frame time (dpr 1, machine under very heavy load): the default view 0.2-0.4 ms more, before the facades 2.7 ms more, over the platform and from the air 5-9 ms more, most of it the slope's shader: the 6 ms budget is not proved on a quiet machine.
+The reliefs appear some seconds after a visitor comes within 120 m. Start-up: about 1.2 s more on the loaded machine, 0.8 s of it the slope.
+
+**Left out, for the next pass**: the labels of the nations on the southern tomb's rails; each bearer's dress as the survey's tables give it (types only) and heads in true profile; the king's hands and face, deeper and softer; the repair sockets and cramps along the cleft; visitors and spring grass in the courts;
+the fence on the ridge; the eastern fortification and its towers between the terrace and the platform; the rock-cut cistern; real rock forms on the slope from close photographs; the vaults as places to climb into; the unfinished tomb's scaffold of recent years; plaster forms, doors and
+furnishing of the two buildings; a lighter slope for phones, and the slope made after the first frame.

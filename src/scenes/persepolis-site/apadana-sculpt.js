@@ -283,6 +283,7 @@ function pool() {
 // at one building does not wait for another's figures. Scene metres (x, z), a few points where each set is seen.
 export const viewer = { cam: null };
 const SEEN = {
+  tombs: [[371, -3], [578, 302], [372, 745]],
   apadana: [[44, 28], [87, 47], [156, 59], [148, 100]],
   tachara: [[101, 221], [130, 200], [106, 213], [181, 187], [173, 112], [192, 160]],   // its ornament is on the Hadish's and the Tripylon's stairs too
   hadish: [[140, 214], [162, 247], [106, 213], [181, 187], [100, 227], [130, 200]],

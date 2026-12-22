@@ -20,7 +20,7 @@ const TIER = [0.0, REG.rail2[1], REG.rail1[1] - 0.06];              // the three
 // the thirty: [headgear, dress, blade], as the survey's tables and plates have them, in kind
 const FOLK = [['fluted', 'robe', 2], ['cap', 'tunic', 2], ['fillet', 'robe', 2], ['bare', 'tunic', 2], ['bare', 'tunic', 2], ['bare', 'tunic', 2], ['pointed', 'tunic', 2], ['hood', 'tunic', 2], ['bare', 'tunic', 0], ['bare', 'tunic', 0], ['bare', 'short', 1], ['bare', 'dhoti', 1], ['bare', 'dhoti', 1], ['pointed', 'tunic', 2],
   ['pointed', 'tunic', 2], ['cap', 'short', 0], ['fillet', 'short', 0], ['fillet', 'long', 1], ['bare', 'long', 0], ['hood', 'tunic', 2], ['hood', 'tunic', 2], ['bare', 'short', 0], ['fillet', 'short', 1], ['pointed', 'tunic', 2], ['phryg', 'tunic', 1], ['cap', 'short', 1], ['fillet', 'long', 0], ['curly', 'dhoti', 0], ['bare', 'short', 1], ['fillet', 'short', 1]];
-const PITCH = 0.545, BS = 1.36 / 0.92;                              // the bearers' spacing, their size over the figure's
+const PITCH = 0.545, BS = 1.395 / 0.92;                              // the bearers' spacing, their size over the figure's
 export const bearerX = (i) => (i - 6.5) * PITCH - 0.02;
 const CROWN = { N: 0.075, S: 0.155, U: 0.0 };
 function stamps(id) {
@@ -107,7 +107,7 @@ function* losses(F, Q, id) {
   const crack = (P9, w = 0.012) => { for (let i = 1; i < P9.length; i++) { const [ax, ay] = P9[i - 1], [bx, by] = P9[i], n = Math.ceil(Math.hypot(bx - ax, by - ay) * PPM); for (let k = 0; k <= n; k++) { const t = k / n, u = ax + (bx - ax) * t + 0.05 * (vn(k * 0.03, i, 1) - 0.5) + 0.02 * (vn(k * 0.15, i, 2) - 0.5), v = ay + (by - ay) * t + 0.05 * (vn(k * 0.03, i, 5) - 0.5), ww = w * (0.4 + 1.3 * vn(k * 0.02, i, 7)) * PPM, X = (X0 + u) * PPM, Y = (PANEL.top[1] - v) * PPM; for (let a = -Math.ceil(ww); a <= ww; a++) for (let b = -Math.ceil(ww); b <= ww; b++) if (a * a + b * b < ww * ww) { const x = X + a | 0, y = Y + b | 0; if (x >= 0 && y >= 0 && x < W && y < H) { F[y * W + x] = 0; Q[y * W + x] = 200; } } } } };
   if (id === 'N') {
     // the lower row's faces and hands chiselled off, the lower frame figures' too (the survey); the rail over the first three bearers; the altar's shaft
-    for (let i = 0; i < 14; i++) { P('top', bearerX(i) + 0.03, 1.17, 0.14, 0.11, 0.03, 0.6); P('top', bearerX(i) - 0.26, 1.33, 0.12, 0.12, 0.025, 0.7); } yield 0;
+    for (let i = 0; i < 14; i++) { P('top', bearerX(i) + 0.03, 1.2, 0.15, 0.12, 0.03, 0.6); P('top', bearerX(i) - 0.26, 1.33, 0.13, 0.12, 0.025, 0.7); } yield 0;
     P('top', -5.1, 1.35, 0.13, 0.14, 0.03); P('top', 5.1, 1.35, 0.14, 0.15, 0.03); P('top', -4.65, 1.28, 0.1, 0.1, 0.03); P('top', 4.65, 1.25, 0.11, 0.12, 0.03); for (const p of ['sgu', 'smu']) for (const x of [0.5, 1.28]) P(p, x, 1.42, 0.13, 0.15, 0.03, 0.6);
     P('top', -3.55, 1.76, 0.62, 0.2, 0.012, 0.9); P('top', -2.75, 1.68, 0.3, 0.12, 0.012, 0.9); P('top', 2.5, 4.6, 0.17, 0.36, 0.02, 0.9); P('top', 2.4, 4.1, 0.55, 0.13, 0.02, 0.9); P('top', -3.5, 3.72, 0.3, 0.12, 0.02, 0.9); P('top', 0.2, 4.12, 0.3, 0.16, 0.02, 0.8); P('top', 0.4, 7.3, 0.22, 0.4, 0.012, 0.8); P('top', 1.0, 8.2, 0.5, 0.2, 0.01, 0.8); yield 0;
     for (let i = 0; i < 26; i++) P('top', bearerX(4 + r() * 6), 2.0 + r() * 1.1, 0.05 + r() * 0.09, 0.05 + r() * 0.13, 0.03 + r() * 0.03, 0.9);

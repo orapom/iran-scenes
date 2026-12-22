@@ -5,6 +5,15 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commits are on `origin/main`; brief and log files are in `briefs/`, reviews in `reviews/`. Times are local, from the
 build logs.
 
+## 2026-12-22: the tombs on the mountain, second step
+- **Changed:** the cliffs beside the tombs have ledges, cracks and broken places, boulders lie on the slope, the platform's stones and
+  the throne bearers' arms are redone after the photographs; the gap of light beside the northern tomb's upper panel is closed; the
+  tombs' reliefs wait their turn by distance like the palaces'.
+- **Reviewed by:** the orchestrator, beside photographs, both states by day and at night, and by phone (no console errors). Codex: unavailable.
+- **Left:** the rock is much greyer than the photographs' orange-tan with black water streaks; the two side blocks of the front are too
+  plain; the quarry blocks' faces are blotchy; a slit of light in the northern chamber; the palaces are drawn in full from 600 m away,
+  which costs time in every view from the south; frame time measured only on a loaded machine (+2.7 ms before the facades).
+
 ## 2026-12-22: the tombs on the mountain, first step
 - **Added:** the whole royal burial ground above and beside the terrace, today and complete, at its measured plan, size and height:
   the two finished rock-cut tombs (cross-shaped front with columns, lion frieze, throne bearers, king, fire and winged figure; door,

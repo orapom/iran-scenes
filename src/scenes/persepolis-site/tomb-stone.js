@@ -62,16 +62,16 @@ function place(id, { half = 38, look = [0, 3, 14] } = {}) {
     m.customProgramCacheKey = () => ck.call(m) + '-tb' + id + tag; return m;
   };
   // the rock's own looks, over what the shared shader has worked out
-  const rock = (m, { fresh, relief, tag }) => {
+  const rock = (m, { fresh, relief, tag, runs = 1, joints = 0.5 }) => {
     const prev = m.onBeforeCompile, ck = m.customProgramCacheKey;
-    m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = swap(sh.fragmentShader, 'diffuseColor.rgb *= c;', (fresh ? FRESH : TODAY) + (relief && fresh ? PAINT : '') + '\n diffuseColor.rgb *= c;')
+    m.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = swap(sh.fragmentShader, 'diffuseColor.rgb *= c;', (fresh ? FRESH : TODAY.replaceAll('RUNS', runs.toFixed(2)).replaceAll('UNDRESSED', joints.toFixed(2))) + (relief && fresh ? PAINT : '') + '\n diffuseColor.rgb *= c;')
       // bare rock is no mirror
       .replace('float fr = 0.02 + 0.28 *', 'float fr = 0.008 + 0.06 *'); };
     m.customProgramCacheKey = () => ck.call(m) + '-rk' + tag; return m;
   };
   return {
     u, id,
-    stone: (o = {}) => { const m = here(HALL.adopt(taStone(o)), 's'); if (o.fresh) { m.color.setRGB(3.7, 3.25, 2.62); m.userData.fresh = 1; } else m.color.setRGB(...(o.tint || [1, 1, 1])); return rock(m, { fresh: !!o.fresh, relief: !!o.relief, tag: (o.fresh ? 'f' : 't') + (o.relief ? 'r' : '') }); },
+    stone: (o = {}) => { const m = here(HALL.adopt(taStone(o)), 's'); if (o.fresh) { m.color.setRGB(3.7, 3.25, 2.62); m.userData.fresh = 1; } else m.color.setRGB(...(o.tint || [1, 1, 1])); return rock(m, { fresh: !!o.fresh, relief: !!o.relief, tag: (o.fresh ? 'f' : 't') + (o.relief ? 'r' : '') + (o.runs ?? 1) + (o.joints ?? 0.5), runs: o.runs, joints: o.joints }); },
     ground: (mode, p) => here(HALL.adopt(taLight(gateGroundMaterial(mode, p), { roof: true })), 'g'),
     lit: (m, o) => here(HALL.adopt(taLight(m, { roof: true, ...o })), 'l'),
     casts: (o) => { o.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; casters.add(m); } }); return o; },
@@ -92,10 +92,12 @@ const TODAY = /* glsl */`
         c = lum * br * (car > 0.5 ? 1.0 : 0.8);
         // the runs: broad dark grey ones that start at the top edge and thin out, narrow ones within them, white lime beside them
         float run = smoothstep(0.47, 0.64, s1.g * 0.62 + s2.r * 0.38) * (0.55 + 0.45 * smoothstep(0.3, 0.7, s3.g)), thin = smoothstep(0.62, 0.8, s2.b * 0.6 + s3.r * 0.4), shel = smoothstep(7.4, 6.2, tq.y) * step(tq.z, 1.6) * step(-0.3, tq.y);
-        float k = up * (1.0 - 0.8 * shel) * mix(1.0, 0.62, car);
+        float k = up * (1.0 - 0.8 * shel) * mix(1.0, 0.62, car) * RUNS;
         c = mix(c, vec3(0.225, 0.2, 0.17) * (0.8 + 0.5 * d.r), k * 0.8 * run); c = mix(c, c * 0.62, k * 0.6 * thin * (1.0 - run)); c = mix(c, vec3(0.66, 0.62, 0.55), k * 0.34 * smoothstep(0.62, 0.8, s2.g * 0.7 + s3.b * 0.3) * (1.0 - run));
         // calcite: thin pale veins running on, slanting, over metres
-        { vec4 v2 = textureLod(nTex, rp * 0.031 + 0.31, 3.4); for (int i = 0; i < 2; i++) { vec2 dv = i == 0 ? vec2(0.94, 0.34) : vec2(0.5, -0.866); float sp = i == 0 ? 3.7 : 5.9, q = (dot(rp, dv) + (v2.r - 0.5) * 5.0 + (d.g - 0.5) * 0.1) / sp + uSeed, e = abs(fract(q) - 0.5) * sp, w1 = 0.022 + 0.03 * d.r; c = mix(c, vec3(0.72, 0.62, 0.47), (1.0 - car * 0.5) * 0.6 * min(1.0, w1 / max(gF, 1e-4)) * (1.0 - smoothstep(w1 * 0.5, w1 + gF, e)) * smoothstep(0.5, 0.58, textureLod(nTex, rp * 0.05 + float(i) * 0.37 + floor(q) * 0.21, 3.0).g)); } }
+        { vec4 v2 = textureLod(nTex, rp * 0.031 + 0.31, 3.4); for (int i = 0; i < 2; i++) { vec2 dv = i == 0 ? vec2(0.94, 0.34) : vec2(0.5, -0.866); float sp = i == 0 ? 3.7 : 5.9, q = (dot(rp, dv) + (v2.r - 0.5) * 5.0 + (d.g - 0.5) * 0.1) / sp + uSeed, e = abs(fract(q) - 0.5) * sp, w1 = 0.022 + 0.03 * d.r; c = mix(c, vec3(0.72, 0.62, 0.47), RUNS * (1.0 - car * 0.5) * 0.6 * min(1.0, w1 / max(gF, 1e-4)) * (1.0 - smoothstep(w1 * 0.5, w1 + gF, e)) * smoothstep(0.5, 0.58, textureLod(nTex, rp * 0.05 + float(i) * 0.37 + floor(q) * 0.21, 3.0).g)); } }
+        // joints in the rock: long, dark, running mostly level, stepping up and down; a few upright ones
+        if (car < 0.5) { float j1 = abs(textureLod(nTex, rp * vec2(0.017, 0.05) + 0.23, 3.2).r - 0.5), j2 = abs(textureLod(nTex, rp * vec2(0.06, 0.013) + 0.61, 3.2).g - 0.5), g1 = smoothstep(0.42, 0.55, m1.g), g2 = smoothstep(0.45, 0.6, m1.a); c *= 1.0 - up * UNDRESSED * (0.62 * (1.0 - smoothstep(0.004, 0.012 + gF * 0.02, j1)) * g1 + 0.5 * (1.0 - smoothstep(0.003, 0.01 + gF * 0.02, j2)) * g2); }
         // the band where the earth lay: blue-grey, clean, its upper edge uneven
         { float yb = 1.75 + 0.5 * (m2.r - 0.5) + 0.25 * (d.g - 0.5), on = step(-0.4, tq.y) * step(tq.z, 3.2) * step(-0.4, tq.z); c = mix(c, vec3(dot(c, vec3(0.333))) * vec3(0.9, 0.955, 0.98) * 0.94, on * 0.75 * (1.0 - smoothstep(yb - 0.4, yb + 0.25, tq.y))); }
         // what lies flat: swept, bleached, dust in the hollows; cracked

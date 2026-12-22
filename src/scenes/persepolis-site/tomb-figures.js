@@ -41,15 +41,15 @@ export function symbol() {
   S.push(ring([-0.056, 1.415], 0.016, 0.005, -0.007), seg([0.075, 1.478], [-0.086, 1.478], 0.009, -0.007)); for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) S.push(ring([-0.045 - i * 0.02, 1.345 - j * 0.022], 0.0095, 0.0036, -0.004)); for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) S.push(ring([0.115 - i * 0.03, 1.395 - j * 0.03], 0.013, 0.0045, -0.005));
   return { L, S, box: [-1.16, 0.12, 1.16, 1.72] };
 }
-// a bearer of the throne: the feet apart, the arms out sideways to his neighbours', the forearms up, the hands flat under the rail (0.92 to the hat, the palms at 1.03)
+// a bearer of the throne: the feet apart, the arms out sideways to his neighbours', the forearms up, the hands flat under the rail (0.92 to the hat, the palms at 0.975)
 export function bearer(hat, dress, v = 0, blade = 0) {
   const p = personSolids({ hat, dress, hold: 'none', v }), L = armless(p), S = [...p.S];
-  for (const d of [-1, 1]) L.push(cap([d * 0.03, 0.685], [d * 0.15, 0.715], 0.04, 0.03, 0.0245), cap([d * 0.15, 0.715], [d * 0.166, 0.9], 0.028, 0.0175, 0.026), poly([[d * 0.148, 0.9], [d * 0.184, 0.9], [d * 0.195, 0.965], [d * 0.186, 1.03], [d * 0.168, 1.03], [d * 0.146, 0.96]], 0.026, 0.01), cap([d * 0.15, 0.93], [d * 0.13, 0.97], 0.007, 0.006, 0.025));
-  for (const d of [-1, 1]) { S.push(seg([d * 0.142, 0.9], [d * 0.186, 0.9], 0.0035, 0.002)); for (let i = 0; i < 3; i++) S.push(seg([d * (0.158 + i * 0.009), 0.97], [d * (0.163 + i * 0.009), 1.025], 0.0016, -0.0024)); }
+  for (const d of [-1, 1]) L.push(cap([d * 0.03, 0.69], [d * 0.15, 0.735], 0.045, 0.034, 0.0245), cap([d * 0.15, 0.735], [d * 0.163, 0.87], 0.032, 0.021, 0.026), poly([[d * 0.143, 0.865], [d * 0.183, 0.865], [d * 0.198, 0.915], [d * 0.19, 0.975], [d * 0.168, 0.975], [d * 0.142, 0.92]], 0.026, 0.01), cap([d * 0.147, 0.89], [d * 0.128, 0.925], 0.008, 0.007, 0.025));
+  for (const d of [-1, 1]) { S.push(seg([d * 0.137, 0.865], [d * 0.186, 0.865], 0.0035, 0.002)); for (let i = 0; i < 3; i++) S.push(seg([d * (0.158 + i * 0.009), 0.92], [d * (0.163 + i * 0.009), 0.97], 0.0016, -0.0024)); }
   if (dress !== 'robe' && dress !== 'long') { L.push(cap([-0.085, 0.49], [0.085, 0.49], 0.014, 0.014, 0.0225, 0.002)); S.push(...path([[0.0, 0.47], [0.05, 0.36], [0.07, 0.3]], 0.004, -0.004), ...path([[-0.05, 0.44], [0.02, 0.35], [0.09, 0.33]], 0.003, -0.003)); }
   // a sword slung at the hip, its hilt behind him, or the short dagger on the thigh
   if (blade === 1) L.push(cap([-0.2, 0.4], [0.17, 0.55], 0.017, 0.013, 0.0235, 0.001), cap([0.17, 0.55], [0.21, 0.566], 0.02, 0.022, 0.0245, 0.001)); if (blade === 2) L.push(cap([-0.02, 0.5], [0.055, 0.3], 0.017, 0.01, 0.0245, 0.001), ell([0.06, 0.29], [0.017, 0.015], 0.025));
-  return { L, S, box: [-0.215, -0.01, 0.215, 1.04] };
+  return { L, S, box: [-0.225, -0.01, 0.225, 0.99] };
 }
 // a courtier in mourning: the right hand hanging before the thigh, the left sleeve raised to the mouth
 export function mourner() {
