@@ -2,6 +2,19 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the classic view rebuilt from measured photos
+- **Changed:** every exterior part of the opening view drawn again and split one thing per file: the Green Dome (its
+  measured pointed profile, seamed lead, paired windows, 56-arch frieze, white cube with wedges), the White Dome on its
+  octagon with ochre windows, the main minaret (recessed panel, small balcony, muqarnas, pierced parapets, chevrons,
+  green ring), the Bab as-Salam minaret (green band under the dark spire), the Saudi minarets, the portico with
+  archivolts, lattice, leaves, door and windows, the two-plane upper wall, the old hall's roof with its small domes, the
+  octagonal lamps with four lanterns, the pleated umbrellas, the lattice and plastic barriers, the paving in its panels;
+  golden uplighting by tier at night, lantern glow, softer marble reflections; the phone view moved so no lamp crosses a
+  dome. 60 more reference pictures, among them a measured plan of the old hall.
+- **Reviewed by:** Codex on the version before (`reviews/2026-12-22-codex-1.md`; its eight findings are worked in);
+  Codex: unavailable for a new review at the start of this pass (usage limit).
+- **Left:** the Saudi fronts and roof, interiors, a site map, inscriptions (none verified, so none drawn).
+
 ## 2026-12-22: first build
 - **Changed:** the scene built from nothing: 70 reference photos (none from Commons) and the OSM plan; the classic
   south-courtyard view; the Ottoman south front with its 25-bay portico, the Green Dome, the White Dome and the small

@@ -36,46 +36,44 @@ Measured on `day02` (2940 px, frontal, from the camera spot): 113 px a bay at th
 | Merlon pitch | ~0.78 m (dome01) | 0.78 m | 0 |
 
 ## Green Dome {#green-dome}
-From `dome01` (63 px/m at the ledge) and `day02`.
-| Fact | Photo | Scene | Off |
-|---|---|---|---|
-| Green ledge width | 1050 px = 16.7 m (OSM) | 17.2 m (r0 + 0.6) | 3% |
-| Octagonal tier height | 2.1 m | 2.18 m | 4% |
-| Drum (two window rows) | 3.0 m | 2.95 m | 2% |
-| Dome rise above drum | 7.1 m | 7.07 m | 0 |
-| Dome radius at the drum | 7.0 m | 7.0 m | 0 |
-| Green height / ledge width | 0.73 (dome01), 0.76 (day02) | 12.2 / 17.2 = 0.71 | 3-6% (finial excluded) |
-| Windows per row | ~28 round | 28 | — |
-| Finial (stacked balls + crescent) | 3.2 m | 3.2 m | 0 |
-| White base above the roof | 13.1 → 19 m | same | — |
+Profile traced on `dome01`; heights from `day09` with its camera solved (focal length 1600 px of a 1400 px wide image, pitch
+11.9 deg, 86 m from the front).
+| Fact | Value | Source |
+|---|---|---|
+| Eave | 16-16.7 m across at 18.7 m | OSM way 232440740, day09, dome01 |
+| Top of the lead | 31.1 m | day09 |
+| Tiers above the eave | octagon with 2 blind arches a face, drum with 16 window pairs and a frieze of 56 small arches, pointed dome with raised seams | dome01, dome03, tasnim16 |
+| Base | white cube with corner wedges, green-framed openings on each side | air03, dome01 |
 
 ## White Dome {#white-dome}
-| Fact | Photo | Scene |
+| Fact | Value | Source |
 |---|---|---|
-| Width | 250 px at facade scale = 8.4 m, ~9.6 m at its depth | 9.6 m (r 4.8) |
-| Top of sheathing | ~21 m | 21.0 m |
-| Small white dome before the Green Dome | ~5 m across, on the roof by the south wall (day02, dome01) | 5.0 m at (35.1, −24.2) |
+| Heights | octagon foot at the roof, dome 17.4-23.3 m | day09 |
+| Octagon | ~11.4 m across, an ochre-framed window triple on each face | day09, p2-aer02 |
 
 ## Minarets {#minarets}
-| Fact | Photo | Scene | Off |
-|---|---|---|---|
-| Main minaret shaft width | 145 px = 5 m (OSM footprint 5 × 4 m) | 5.0 m | 0 |
-| Main minaret height | 9.6 shaft widths in day09 → ~48 m + depth ≈ 54 m | 54 m | estimate |
-| Main minaret first balcony | at 0.48 of the height (day09) | 26 m (0.48) | 0 |
-| Chevron band | 0.12 of the height, octagonal | 6.6 m (0.12) | 0 |
-| Bab as-Salam | about the same height as the main one (night06) | 54 m | estimate |
-| Saudi minarets | 104 m and 70 m | 104, 70 | 0 |
+| Fact | Value | Source |
+|---|---|---|
+| Main minaret | shaft 4.94 m wide to 26.4 m, first parapet top 29.9, chevrons 30.4-34.6, second balcony 38.0, third 45.0, cap 47.8-50.8, tip ~54.6 m | day09 (camera solved) |
+| Bab as-Salam | about the main one's height; round drum under a dark green cone, lit green at night | night04, night06 |
+| Saudi minarets | 104 m and 70 m | OSM; Wikipedia gives 103.89 m |
+
+## Roof {#roof}
+Deck ~12 m; one small lead dome per bay of the old hall, some raised on drums with ochre windows (air03, p2-aer02, p2-aer04). Which
+bays are raised is read from oblique pictures and is approximate.
 
 ## Courtyard, lamps, umbrellas, barriers {#floor}
 | Fact | Value | Source |
 |---|---|---|
-| Paving | white marble, 1.2 m slabs, grey bands on a 7.2 m grid, maroon eight-point stars near the front | day02, marb01-03, night04 |
-| Lamp columns {#lamps} | ~11.8 m: granite shaft 6.2 m on a 1.05 m plinth, capital, six-sided brass lantern 1.7 m, cap and gilded finial | day02, day10 (against the 3.8 m bay) |
+| Paving | white marble slabs in long panels bounded by double grey bands: maroon star medallions, plain, and great grey hexagons by turns | p2-aer02, day02, marb01-02, night09 |
+| Lamp columns {#lamps} | ~11.3 m, ~24.5 m apart: octagonal granite shaft, arabesque capital, grey carved block, four leaning gilded lanterns under one octagonal roof; which way the rows are shifted is good to a few metres | day02, day09, p2-lmp01, p2-lmp03 |
 | Umbrellas {#umbrellas} | 250, 25.5 × 25.5 m each, 14.4 m tall open, 21.7 m closed, over ~143,000 m²; open by day, folded at dusk and night | Wikipedia: Prophet's Mosque; umbd01-05, night01, night06 |
-| Barriers {#barriers} | 2 m folding panels, ~1.1 m high, green mesh in white frames, ~8 m before the portico | day02, night06 |
+| Barriers {#barriers} | white expanding lattice ~1.25 m high on castors before green moulded plastic barriers ~2 m long | day02, day09, night01, night06 |
 
 ## Colours {#colours}
 Linear albedos chosen so the frame matches the photos in the same light: portico cream (sRGB ~#e6d8bf in sun),
 upper wall tan (#c9a782), Green Dome deep green (#3f6f3c), White Dome silver-grey (#dfe3e6), floor white marble,
 barriers green (#2a9a72). Night: warm white floodlight on walls and minarets, green light rings on the minarets
 (night04, night06), lanterns white-warm.
+
+`marb03` and `air05` look generated and `min01` shows another mosque's minaret: none is used as evidence.

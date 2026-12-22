@@ -3,8 +3,8 @@
 - **Persian / English:** «مسجدالنبی (ص)» / The Prophet's Mosque (as in `src/places.js`); city «مدینه» / Medina
 - **Province / country:** outside Iran; Saudi Arabia (`SA` in `src/places.js`)
 - **Scene:** `src/scenes/prophets-mosque.js` and its parts in `src/scenes/prophets-mosque/`
-- **Live:** not yet (will be https://orapom.github.io/iran-scenes/prophets-mosque/ once `built` is set)
-- **State:** first full build (22 Dec 2026), not yet reviewed; `built` is not set in `src/places.js`.
+- **Live:** https://orapom.github.io/iran-scenes/prophets-mosque/
+- **State:** live; the exterior rebuilt from measured photos on 22 Dec 2026.
 
 ## What it is
 The Prophet's Mosque in Medina was founded by the Prophet in 622, after the Hijra, and is the second holiest mosque of Islam after the Masjid al-Haram. The Green Dome in its south-east corner stands over the chamber where the Prophet is buried. Most of the mosque today comes from the Saudi enlargements; its courtyards are shaded by 250 great umbrellas that open and close.
@@ -16,7 +16,7 @@ The southern courtyard, ~97 m in front of the Ottoman qibla wall, eye height 1.6
 up: the view of most photos of the mosque (`day02`, `day09`, `day10`, `night04`, `night06` in SOURCES.md). The
 portico is square on, the White Dome, the Green Dome and the main minaret stand on the right half, the Bab as-Salam
 minaret on the left, the Saudi minarets beyond, the lamp columns and barriers in front and the umbrellas to either side.
-Camera (6, 1.6, 82) → (6, 17.5, −30), fov 46°. On a portrait phone the view moves 16 m east and 18 m back with a 54°
+Camera (6, 1.6, 82) → (6, 17.5, −30), fov 46°. On a portrait phone the view moves 25 m east and 18 m back with a 54°
 lens, aimed between the White Dome and the main minaret, as the upright photos (`tasnim15`, `tasnim17`) frame it.
 
 ## How it is built
@@ -71,4 +71,4 @@ The Prophet built the mosque in 622 after his arrival in Medina ([Wikipedia: Pro
 - `SOURCES.md`: every reference image (70), the OSM data and the sources used for the history. `refs/`: the local copies
   (git-ignored; `node tools/fetch-refs.mjs prophets-mosque`).
 - `NOTES.md`: measured facts and proportions with their sources.
-- `CHANGELOG.md`: one entry per round of work. `briefs/`: the task brief of 2026-12-15. `reviews/`: none yet.
+- `CHANGELOG.md`: one entry per round of work. `briefs/`: the task brief of 2026-12-15. `reviews/`: the Codex reviews.
