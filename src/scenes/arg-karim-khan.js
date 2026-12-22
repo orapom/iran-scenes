@@ -70,6 +70,7 @@ export default {
     posts.push([-30.7,53.2,1.28]);
     for(const [x,z] of BATH_COLUMNS) posts.push([x,z,.3]);
     for(const {m} of talarColumns()) posts.push([m.elements[12],m.elements[14],.42]);
+    for(let i=-2;i<=2;i++) posts.push([11+i*.85,53.1,1.15]);   // the basin in the room north of the hashti
     for(const x of [-10.12,-18.48]) for(const z of [52.47,53.025,53.58]) posts.push([x,z,.9]);
     // Draw the large occluders (walls, towers, paving) first and the leaf cards
     // last, so leaves and rooms hidden behind the walls fail the depth test

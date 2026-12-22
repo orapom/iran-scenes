@@ -25,6 +25,7 @@ function slabs(wing) {
   if (!gate) for (const s of [-1, 1]) { list.push([s * c - .42, s * c + .42, 'plain', .05]); const a = s * (c + .42), b = s * h; list.push([Math.min(a, b), Math.max(a, b), 'lozenge', 0]); piers.push([Math.min(s * h, s * first), Math.max(s * h, s * first)]); }
   if (!gate) list.push([-c + .42, 0, 'boteh', 0], [0, c - .42, 'boteh', 0]);
   for (const b of [...wing.bays, ...(wing.blind || [])]) {
+    if (b.open) { const w = (b.kind === 'wide' ? WIDE : DOOR).w * b.k / 2; list.push([b.u - w, b.u - .63, 'lozenge', 0], [b.u + .63, b.u + w, 'lozenge', 0]); piers.push([b.u - b.half, b.u - w], [b.u + w, b.u + b.half]); continue; }
     // the east range: slabs beside the inner gate, none in the bath's own bay
     if (gate && b.s > 0 && b.j === 7) continue;
     if (gate && b.j === 0) { const w = WIDE.w * b.k / 2; list.push([-w, -gate, 'lozenge', 0], [gate, w, 'lozenge', 0]); piers.push([-b.half, -w], [w, b.half]); continue; }

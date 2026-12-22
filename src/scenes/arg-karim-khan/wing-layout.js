@@ -32,6 +32,15 @@ export const WINGS = {
   west: range(5.1, 2.14, 2.8, 7.4, 4.45, 36.4, 5, 6, -1),
 };
 
+// The corners of the plan (Fig. 4). Beyond the last wide room each wing goes on as a plain hall behind the blind bays;
+// `door`: which blind bay opens to the court; `e`, `l`: the openings [width, height] in the wall toward the last room
+// and in the wall toward the corner (null: closed).
+export const HALLS = {
+  north: { '-1': { door: 2, e: null, l: [2.4, 3.4] }, 1: { door: 1, e: null, l: [1.24, 2.2] } },
+  south: { '-1': { door: 1, e: null, l: [1.24, 2.2] }, 1: { door: -1, e: [1.24, 2.2], l: [1.24, 2.2] } },
+  west: { 1: { door: -1, e: null, l: [2.4, 3.4] }, '-1': { door: -1, e: [1.24, 2.2], l: null } },
+};
+for (const [k, w] of Object.entries(WINGS)) for (const s of [1, -1]) { const b = w.blind.filter((q) => q.s === s)[HALLS[k][s].door]; if (b) b.open = true; }
 // The east range keeps the same rhythm of blind bays, starting from a wide one round the inner gate (r0101, r0328);
 // the last bay on the south (+u) side holds the bath door and is built with the bath.
 export const EAST = (() => {

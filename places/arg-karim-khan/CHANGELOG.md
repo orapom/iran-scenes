@@ -1,5 +1,10 @@
 # Arg-e Karim Khan: changelog
 
+## 2026-12-22: build step 12a
+- Changed: corner halls, east rooms and both small courts opened
+- Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).
+- Details and what is left: briefs/step-12a.md
+
 ## 2026-12-22: build step 11
 - Changed: bath house: arabesque domes, muqarnas capitals, the deer relief and niche hoods
 - Reviewed by: the orchestrator, against the reference photos. Codex: unavailable (usage limit).

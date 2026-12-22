@@ -1,7 +1,7 @@
 // Local range coordinates: u along the facade, v from the garden into the
 // building. On the east side u increases to the south (right on the plan).
 import { hammam } from './hammam.mjs';
-import { WINGS, EAST, WIDE, DOOR, FLOOR, LINTEL, TALAR } from '../wing-layout.js';
+import { WINGS, EAST, HALLS, WIDE, DOOR, FLOOR, LINTEL, TALAR } from '../wing-layout.js';
 
 export function interiors(kit) {
   const {part,put,block,box,cut,profile,lathe,range,arch,turn}=kit;
@@ -59,6 +59,29 @@ export function interiors(kit) {
     }
   }
 
+  // A wall `len` long and `t` thick, middle at (u,v), with one opening [width, height] at `at` along it; r turns it.
+  function pierced(f,finish,u,v,r,len,t,z,top,hole,at=0){
+    const g=f.sub(u,v,r);
+    if(!hole) return g.b(finish,0,0,z,len,t,top-z);
+    const [w,h]=hole, l=at-w/2+len/2, q=len/2-at-w/2;
+    if(l>.02) g.b(finish,-len/2+l/2,0,z,l,t,top-z);
+    if(q>.02) g.b(finish,len/2-q/2,0,z,q,t,top-z);
+    g.b(finish,at,0,z+h,w,t,top-z-h);
+    for(const s of [-1,1]) g.b('wood',at+s*(w/2-.03),0,z,.06,t+.04,h);
+    g.b('wood',at,0,z+h-.06,w,t+.04,.06);
+  }
+  // A plain plastered room between u0..u1, v0..v1: floor at z, linings with openings { side, at, size }, ceiling, roof.
+  function chamber(f,u0,u1,v0,v1,z,holes=[],roof=true){
+    const t=.24,top=8.52,U=(u0+u1)/2,V=(v0+v1)/2,w=u1-u0,d=v1-v0,on=k=>holes.find(h=>h.side===k)||{};
+    f.b('floor',U,V,.02,w,d,Math.max(.03,z-.02));
+    pierced(f,'lime',U,v0+t/2,0,w,t,z,top,on('v0').size,(on('v0').at??U)-U);
+    pierced(f,'lime',U,v1-t/2,0,w,t,z,top,on('v1').size,(on('v1').at??U)-U);
+    pierced(f,'lime',u0+t/2,V,90,d-2*t,t,z,top,on('u0').size,(on('u0').at??V)-V);
+    pierced(f,'lime',u1-t/2,V,90,d-2*t,t,z,top,on('u1').size,(on('u1').at??V)-V);
+    f.b('lime',U,V,top,w,d,.12);
+    f.b('chalk',U,v0+t+.03,z+2.5,w-2*t,.06,.07); f.b('chalk',U,v1-t-.03,z+2.5,w-2*t,.06,.07);
+    if(roof) f.b('roof',U,V,8.65,w,d,.2);
+  }
   // The wing fronts: brick piers round a slightly sunk panel, zigzag brick beside the arch head (r0142, r0479).
   for(const [name,A] of [['Door',DOOR],['Wide',WIDE]]){
     const q=A.w+.46, hole=profile(arch(A.w,-.1,A.spring,A.rise),-.6,1.7);
@@ -98,13 +121,24 @@ export function interiors(kit) {
       if(D>back) b('brick',c,(D+back)/2,0,L-m,D-back,8.65);
       b('roof',c,D/2,8.65,L-m,D,.2);
       b('lime',c,back-.16,Z,L-m,.32,7.55);
-      for(const x of [e+.18,L-.18]) b('lime',s*x,(back+1.1)/2,Z,.36,back-1.1,7.55);
+      const hall=HALLS[side][s];
+      for(const [x,hole] of [[e+.18,hall.e],[L-.18,hall.l]]) pierced(F,'lime',s*x,(back+1.1)/2,90,back-1.1,.36,Z,8.65,hole,4-(back+1.1)/2);
+      b('lime',s*(e+L)/2,(back+1.1)/2,8.5,L-e,back-1.1,.14);
+      b('chalk',s*(e+L)/2,rear-.03,Z+2.5,L-e-.7,.06,.07);
     }
     // Beyond the last room the front is blind to the corner.
-    for(const {u,kind,k,half} of blind){
-      const K=kind==='wide'?'Wide':'Door';
+    for(const {u,kind,k,half,open} of blind){
+      const K=kind==='wide'?'Wide':'Door', W=2*half;
       for(const t of ['pier','jamb','head','back']) p(t+K,u,0,0,0,k);
-      b('courtBrick',u,.62,0,2*half-.1,.7,8.6);
+      if(!open) { b('courtBrick',u,.62,0,W-.1,.7,8.6); b('lime',u,1.04,Z,W,.14,7.5); continue; }
+      // a small door with steps in its depth leads into the corner hall (Fig. 4)
+      const w=1.24,h=2.2;
+      for(const t of [-1,1]) b('courtBrick',u+t*(W+w)/4,.62,0,(W-w)/2-.05,.7,8.6);
+      b('courtBrick',u,.62,Z+h,w+.02,.7,8.6-Z-h);
+      pierced(F,'lime',u,1.04,0,W,.14,Z,8.6,[w,h]);
+      for(const t of [-1,1]) b('eavesWood',u+t*(w/2+.05),.31,Z-.02,.1,.12,h+.1);
+      b('eavesWood',u,.31,Z+h,w+.36,.14,.14);
+      for(let i=0;i<3;i++) b('floor',u,(.75-.24+.33*i)/2,0,w-.02,.99-.33*i,.275*(i+1));
     }
     // Wide rooms alternate with narrow entrance passages, with through doors
     // placed on a common axis parallel to the court.
@@ -184,13 +218,22 @@ export function interiors(kit) {
   for(const t of [-1,1]) b('wood',t*(gw-.05),.62,.02,.1,.72,gh-.02);
   b('wood',0,.6,gh-.12,2*gw+.5,.78,.2);
   b('brick',0,12.25,3.14,3.8,.7,5.5);
-  // A tree rises through a small open court in the northeast range.
-  for(const [u,v,w,d] of [[-16.2,6.3,19.8,12.6],[-35.25,6.3,2.3,12.6],
-    [-30.1,1.31,8,2.62],[-30.1,11.08,8,3.04]]){
+  // North of the hashti: two plain rooms, the inner one with a sunken basin (Fig. 4), then the small open court with a
+  // tree, entered from both sides.
+  b('brick',-6.4,6.85,0,.9,11.5,8.65);
+  chamber(east,-26.1,-16.5,1.1,12.6,.05,[{side:'u0',at:6.1,size:[1.4,2.3]},{side:'u1',at:6.1,size:[1.4,2.3]}]);
+  chamber(east,-16.5,-6.85,1.1,12.6,.05,[{side:'u0',at:6.1,size:[1.4,2.3]}]);
+  b('roof',-16.4,.55,8.65,19.4,1.1,.2);
+  for(const t of [-1,1]) { b('limestone',-11,6.3+t*1.15,.05,5.1,.2,.24); b('limestone',-11+t*2.45,6.3,.05,.2,2.1,.24); }
+  b('pool',-11,6.3,.05,4.7,2.1,.1);
+  for(const [u,v,w,d] of [[-30.1,1.31,8,2.62],[-30.1,11.08,8,3.04]]){
     const front=v-d/2<.1?1.1:0;
     b('brick',u,v+front/2,0,w,d-front,8.65);
     b('roof',u,v,8.65,w,d,.2);
   }
+  b('brick',-35.25,3.29,0,2.3,4.38,8.65); b('brick',-35.25,9.65,0,2.3,5.9,8.65); b('brick',-35.25,6.09,FLOOR+2.2,2.3,1.24,8.65-FLOOR-2.2);
+  for(let i=0;i<4;i++) b('floor',-34.02-(2.35-.36*i)/2-.36*i+0,6.09,0,2.35-.36*i,1.24,.275*(i+1));
+  b('roof',-35.25,6.3,8.65,2.3,12.6,.2);
   for(const t of [-1,1]){
     b('sand',-30.1+t*4.1,6.09,8.83,.22,7.34,.48);
     b('sand',-30.1,6.09+t*3.57,8.83,8,.22,.48);
@@ -198,15 +241,20 @@ export function interiors(kit) {
   b('stone',-30.1,6.09,.001,4.4,4.36,.18);
   b('turf',-30.1,6.09,.181,3.96,3.9,.024);
   b('brick',6.95,6.85,0,1.3,11.5,8.65);
-  for(const [x,y] of [[40.1,53.1],[40.1,-53.1],[-40.1,-53.1]]) {
-    block('brick',x,y,0,7.4,12.6,8.64);
-  }
-  // The southwest service court is visible between the roof and the outer wall in the overhead photograph.
-  // Keep the adjacent suites sealed and let daylight reach the basin inside the court.
-  for(const sign of [-1,1]) {
-    block('brick',-40.1+sign*3.44,53.1,0,.52,12.6,8.64);
-    block('brick',-40.1,53.1+sign*6.04,0,6.36,.52,8.64);
-  }
+  // Corner halls (Fig. 4), plain plaster: nothing is known of their finish. The north-west one joins both wings.
+  const plan=frame(0,0,0);
+  chamber(plan,36.4,43.8,46.8,59.4,FLOOR,[{side:'u0',at:50.8,size:[2.4,3.4]},{side:'v0',at:40.4,size:[2.4,3.4]}]);
+  chamber(plan,36.4,43.8,-59.4,-46.8,FLOOR,[{side:'v1',at:40.4,size:[1.24,2.2]},{side:'u0',at:-52.89,size:[1.24,2.2]}]);
+  chamber(plan,-43.8,-36.4,-59.4,-46.8,FLOOR,[{side:'v1',at:-40.4,size:[1.24,2.2]}]);
+  // the towers' drums bulge into these corners: a slanted wall in front of each, where the plan shows the way into the tower
+  for(const [x,y] of [[1,1],[1,-1],[-1,-1]]) block('lime',x*40.87,y*56.47,FLOOR,8.4,.2,7.45,x*y>0?135:45);
+  // The southwest service court is visible between the roof and the outer wall in the overhead photograph. A door with
+  // steps joins it to the south wing's last hall.
+  for(const sign of [-1,1]) block('brick',-40.1+sign*3.44,53.1,0,.52,12.6,8.64);
+  block('brick',-40.1,59.14,0,6.36,.52,8.64);
+  pierced(plan,'brick',-40.1,47.06,0,6.36,.52,FLOOR,8.64,[1.24,2.2],-.3); 
+  for(const t of [-1,1]) block('brick',-40.4+t*1.91+(t>0?.15:-.13),47.06,0,t>0?2.86:2.26,.52,FLOOR);
+  for(let i=0;i<4;i++) block('floor',-40.4,46.8+(1.6-.36*i)/2,0,1.24,1.6-.36*i,.275*(i+1));
   block('limestone',-40.1,53.1,0,6.36,11.56,.08);
   hammam({...kit,lintel},east);
 }
