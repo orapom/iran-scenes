@@ -67,3 +67,5 @@ P3 complete
 16:05 one hour until 17:04 (passed on by the orchestrator): round one, builders j (gold, night), k (iwan hood, cost), l (zarih, riwaq, cost), jobs and notes in .work/imam-ali-shrine/short/hour/
 16:26 round one PUBLISHED a587738, live, walked in explore mode (riwaq, tomb chamber) without errors; round two running: builders m (gold of the iwan), n (cost, night light), o (courtyard arcades), until 16:40
 16:45 round two PUBLISHED 11940be, seen on the live page; round three running until 16:51: builders p (minarets' gold), q (zarih rails, riwaq doorway)
+16:57 round three PUBLISHED 8407f7c (live inside 5773dad) and seen on the live page. STOPPED: no runner, server or schedule is on. Next: the 'Left' lists of the sixth and seventh short passes in CHANGELOG.md, Codex points of 2026-12-22-short6-codex.md, then pass 4 from new before frames when the owner says so (command in the 13:21 line; use a free port). Tools of this hour: .work/imam-ali-shrine/short/hour/run.sh <job> <minutes>, check.sh <round>.
+16:58 20 more minutes until 17:24 (passed on by the orchestrator): round four, builders r (courtyard bays), s (tomb chamber), t (clock tower, minarets)

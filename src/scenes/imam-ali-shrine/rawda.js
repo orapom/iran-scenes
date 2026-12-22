@@ -9,7 +9,7 @@
 import { Group, Mesh, BufferGeometry, Float32BufferAttribute, LatheGeometry, Vector2, CylinderGeometry, MeshBasicMaterial, MeshStandardMaterial, DoubleSide, Object3D, InstancedMesh, SphereGeometry, Color } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RAWDA, INNER, ZARIH } from './plan.js';
-import { shared } from './context.js';
+import { shared, chamberShade } from './context.js';
 import { faceGeometry, boxGeometry, doorPts, meshesOf, ribbon } from './arcade.js';
 import { archPts, nicheGeometry } from '../../lib/shrine/arch.js';
 import { basis, indoor } from './riwaq.js';
@@ -83,6 +83,7 @@ export function build(ctx) {
   // from the octagon to the circle: sixteen small pointed vaults of mirror facets
   const oct = (t) => { const w = Math.PI / 4, u = ((t + w / 2) % w + w) % w - w / 2; return h / Math.cos(u); }, r0 = INNER.r;
   acc.gold.push(grid(128, 8, (u, v) => { const t = u * Math.PI * 2, c = Math.abs(Math.sin(t * 8)), f = v * v * (3 - 2 * v), r = oct(t) + (r0 - oct(t)) * f + 0.42 * c * Math.sin(Math.PI * Math.min(1, v * 1.25)) * (1 - v) - 0.1 * (1 - c) * Math.sin(Math.PI * v); return [Math.cos(t) * r, top + v * (ring - top), Math.sin(t) * r]; }));
+  for (const [m, low] of [[I.onyxD, 0.42], [I.onyxL, 0.5], [M.tombBand, 0.5], [I.medallion, 0.5], [I.door, 0.55]]) chamberShade(m, low);   // darker below and in the corners (d11)
   const M1 = meshesOf(acc, { mirror: M.mirrorBlue, gold: M.mirrorBlue, onyx: I.onyxD, frame: I.onyxL, band: M.tombBand, trim: M.goldIn, cart: M.tombShield, spray: M.silverIn, sprayD: I.sprayD, medal: I.medallion, door: I.door, wood: I.wood, muq: M.mirrorTombMuq }, { shadow: [], name: 'rawda' });
   root.add(...Object.values(M1)); for (const m of Object.values(M1)) if (m.material.side !== DoubleSide && (m.name.endsWith('gold') || m.name.endsWith('mirror'))) m.material.side = DoubleSide;
   // ---- the ring, the drum and its windows, the inner dome

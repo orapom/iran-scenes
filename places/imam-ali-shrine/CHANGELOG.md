@@ -2,6 +2,20 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22, eighth short pass after pass 3 (9 minutes, three builders)
+- Courtyard: spandrels in three colourings after a02 (white, cobalt, ochre; the order is read on the north side and carried on
+  round the others), narrow panels in grey-blue knots on cream, a quieter band between the storeys, upright window bars (c12).
+- Tomb chamber: light by place, bright near the great chandelier and in the lunettes, dark low down and in the corners (d11);
+  mirror walls in fields of larger glass at their own angles in place of the repeated stars. Zarih: silver level rails through
+  the rows of knobs, the green light kept.
+- Clock tower after c01 and e04: two level bars in place of the uprights, eight round-headed belfry openings, a turned finial.
+  Minarets: shafts as bright as the dome from afar, corbel cups with sharp ribs (e20).
+- Reviewed by the orchestrator beside the frames of the passes before: eighteen views, day and night, desktop and phone; all 30
+  waypoints reached on foot.
+- Left: GPU times on a quiet machine; the soffits of the tomb chamber's recesses are flat (d11: deep star facets) and the glass
+  near the eye reads as grey triangles; the order of the spandrels on the south, east and west sides; narrower corbel cups;
+  a second bell in the clock tower (c01); inscriptions not yet confirmed.
+
 ## 2026-12-22, seventh short pass after pass 3 (8 minutes, two builders)
 - Minarets, corbels and dome in the front's deep gold, silver-grey where the plates mirror the sky (a13); night unchanged.
 - The passage from the gold iwan into the riwaq in the silver mirror of the walls instead of brown-gold.

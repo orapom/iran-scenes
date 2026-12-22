@@ -80,7 +80,7 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
   const L = ARC.low, U = ARC.up, hw = w / 2, y1 = ARC.band[1], G = { front: [], niche: [], low: [], panel: [], panelLow: [], upBack: [], lowBack: [], plaster: [], room: [], floor: [], wood: [], glass: [], roof: [], outer: [], led: [], dark: [], rail: [], deck: [], rug: [], screen: [], passage: [], stoneIn: [] };
   const lw = Math.min(L.w, w - 0.9), blind = kind === 'blind', entry = kind === 'entry', gate = kind === 'door', bare = kind === 'niche';
   const low = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12), up = archPts(-lw / 2, lw / 2, y1, U.spring, U.apex, 12);
-  G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [low, up], 0, (x, y) => [x / w + 0.5, y / SHEET_H]));
+  G.front.push(faceGeometry(rectPts(-hw, hw, 0, WALL_H), [low, up], 0, (x, y) => [o.tint === undefined ? x / w + 0.5 : (x / w + 0.5 + o.tint) / 3, y / SHEET_H]));   // tint: which third of the courtyard's sheet
   // ---- the ground storey
   const d = blind ? 0.55 : L.d, T = 0.4, backArch = archPts(-lw / 2, lw / 2, 0, L.spring, L.apex, 12);
   if (blind || gate || entry) G.niche.push(nicheGeometry({ w: lw, spring: L.spring, apex: L.apex, d, back: false })); else G.low.push(lowUv(foldedVault({ w: lw, spring: L.spring, apex: L.apex, d }), L.spring, d));
@@ -97,7 +97,7 @@ export function bayGeometries(w, kind = 'bay', depth = DEPTH, o = {}) {
     G.lowBack.push(faceGeometry(backArch, [door, win], -d, (x, y) => [x / 3.8 + 0.5, y / 4.95]));
     G.plaster.push(boxGeometry(-dw, dw, 0, dh, -d - T, -d, true, true));
     for (const s of [-1, 1]) G.wood.push(boxGeometry(s * (dw + 0.05) - 0.06, s * (dw + 0.05) + 0.06, 0, dh + 0.1, -d - 0.05, -d + 0.05)); G.wood.push(boxGeometry(-dw, dw, dh, dh + 0.1, -d - 0.05, -d + 0.05));
-    G.glass.push(faceGeometry(win, [], -d - 0.1)); G.wood.push(...lattice(win, -d - 0.04, 4, 3));
+    G.glass.push(faceGeometry(win, [], -d - 0.1)); G.wood.push(...barred(win, -d - 0.04, 3.25, 13));
     if (kind === 'screen') {
       // the arch closed by a wooden screen: a fan of boards over glazed panes, one door open
       G.screen.push(...screen(lw, L.spring - 0.55, L.spring, L.apex)); G.wood.push(...fanRibs(lw, L.spring - 0.55, L.spring, L.apex));
@@ -162,6 +162,15 @@ export function lattice(pts, z, nx, ny) {
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), out = [ribbon([...pts, pts[0]], 0.09, z + 0.02)];
   for (let i = 1; i < nx; i++) { const x = x0 + (x1 - x0) * i / nx; out.push(ribbon([[x, y0], [x, y1 - Math.abs(x - (x0 + x1) / 2) * 0.75 - 0.03]], 0.035, z)); }
   for (let j = 1; j < ny; j++) { const y = y0 + (y1 - y0) * j / ny; out.push(ribbon([[x0, y], [x1, y]], 0.035, z)); }
+  return out;
+}
+
+// the ground iwans' window (c12): a frame, one post in the middle, a rail where the arch begins, and thin upright bars behind
+export function barred(pts, z, spring, n) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), c = (x0 + x1) / 2;
+  const top = (x) => { for (let i = 0; i < pts.length - 1; i++) { const [a, b] = pts[i], [p, q] = pts[i + 1], l = Math.min(a, p), r = Math.max(a, p); if (r - l > 1e-4 && x >= l && x <= r && Math.max(b, q) > y0 + 0.1) return b + (q - b) * (x - a) / (p - a); } return spring; };
+  const out = [ribbon([...pts, pts[0]], 0.13, z + 0.02), ribbon([[c, y0], [c, y1]], 0.075, z + 0.01), ribbon([[x0, spring], [x1, spring]], 0.06, z + 0.01)];
+  for (let i = 1; i < n; i++) { const x = x0 + (x1 - x0) * i / n; out.push(ribbon([[x, y0], [x, top(x)]], 0.02, z)); }
   return out;
 }
 

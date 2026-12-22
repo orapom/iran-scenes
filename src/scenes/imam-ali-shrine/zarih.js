@@ -76,7 +76,7 @@ export function build(ctx) {
       const step = 0.0655, inside = (x, y) => { let hit = false; for (let a = 0, b = A.length - 1; a < A.length; b = a++) { const [xa, ya] = A[a], [xb, yb] = A[b]; if ((ya > y) !== (yb > y) && x < (xb - xa) * (y - ya) / (yb - ya) + xa) hit = !hit; } return hit; };
       const nx = Math.floor(ow / step);
       for (let a = 0; a <= nx; a++) { const x = cx - ow / 2 + (ow - nx * step) / 2 + a * step; let y1 = FOOT; for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; if (inside(x, y)) { o.position.set(x, y, -0.03); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); knobs.push(o.matrix.clone().premultiply(m)); y1 = y; } } acc.bar.push(boxGeometry(x - 0.005, x + 0.005, FOOT, y1 + 0.02, -0.036, -0.024).applyMatrix4(m)); }
-      for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; let l = 0; while (l < ow / 2 && inside(cx + l, y)) l += 0.02; if (l > 0.03) acc.hbar.push(boxGeometry(cx - l, cx + l, y - 0.0065, y + 0.0065, -0.04, -0.026).applyMatrix4(m)); }
+      for (let b = 0; b < 29; b++) { const y = FOOT + 0.08 + b * step * 0.94; let l = 0; while (l < ow / 2 && inside(cx + l, y)) l += 0.02; if (l > 0.03) acc.hbar.push(boxGeometry(cx - l, cx + l, y - 0.0045, y + 0.0045, -0.036, -0.02).applyMatrix4(m)); }
       if (isDoor) { acc.trim.push(boxGeometry(cx - 0.03, cx + 0.03, FOOT, 1.65, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.6, 1.67, -0.02, 0.03).applyMatrix4(m), boxGeometry(cx - ow / 2, cx + ow / 2, 1.0, 1.06, -0.02, 0.03).applyMatrix4(m)); }
       for (const s of [-1, 1]) { o.position.set(cx + s * (w / 2 - 0.2), 2.24, 0.012); o.updateMatrix(); bosses.push(o.matrix.clone().premultiply(m)); }
     }
@@ -108,12 +108,13 @@ export function build(ctx) {
   acc.gold.push(boxGeometry(-hx + 0.8, hx - 0.8, 3.8, 3.84, -hz + 0.8, hz - 0.8));
   const green = new MeshBasicMaterial({ color: '#17a35c', toneMapped: false });
   const barM = new MeshStandardMaterial({ color: '#77797a', metalness: 1, roughness: 0.3, envMap: S.env.room, envMapIntensity: 0.9 });   // the lattice behind the knobs, in their shade
+  const railM = new MeshStandardMaterial({ color: '#ecebe6', metalness: 1, roughness: 0.22, envMap: S.env.room, envMapIntensity: 1.6 });   // the level rails, silver like the knobs they join (d13)
   const knobM = new MeshStandardMaterial({ color: '#f3f2ee', metalness: 1, roughness: 0.2, envMap: S.env.room, envMapIntensity: 1.7, vertexColors: true });
   for (const g of acc.plate) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.14, uv.getY(i) / 0.23); }
-  const out = meshesOf(acc, { foot: I.onyxL, panel: chasedS, plate: chasedS, back: green, trim: M.silverIn, gold: bandG, plate2: bandG, cavetto: chasedG, fillet: M.goldIn, enamel, bar: barM, hbar: barM }, { shadow: [], noCollide: [], name: 'zarih' });
+  const out = meshesOf(acc, { foot: I.onyxL, panel: chasedS, plate: chasedS, back: green, trim: M.silverIn, gold: bandG, plate2: bandG, cavetto: chasedG, fillet: M.goldIn, enamel, bar: barM, hbar: railM }, { shadow: [], noCollide: [], name: 'zarih' });
   root.add(...Object.values(out));
   { // the light behind the grille: bright green in the upper half, dark below (d11, e24)
-    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#020b06'), b = new Color('#06b84e'), q = new Color();
+    const p = out.back.geometry.attributes.position, c = new Float32Array(p.count * 3), a = new Color('#020b06'), b = new Color('#06c454'), q = new Color();
     for (let i = 0; i < p.count; i++) { q.copy(a).lerp(b, Math.min(1, Math.max(0, (p.getY(i) - 0.9) / 0.65))); c.set([q.r, q.g, q.b], i * 3); } out.back.geometry.setAttribute('color', new Float32BufferAttribute(c, 3)); green.vertexColors = true; green.color.set('#ffffff');
   }
   const inst = (geo, mat, list) => { const m = new InstancedMesh(geo, mat, list.length); list.forEach((x, i) => m.setMatrixAt(i, x)); m.userData.noCollide = true; m.frustumCulled = false; root.add(m); return m; };

@@ -56,6 +56,20 @@ export function byChandelier(m) {
   m.customProgramCacheKey = () => id() + '-chand'; return m;
 }
 
+// The tomb chamber's light by place (d11, d08): the great chandelier hangs at 6-12 m, so the walls are brilliant above and die away
+// down to the dado and into the corners. Only within the chamber: the same stone elsewhere keeps its own light.
+export function chamberShade(m, low = 0.45) {
+  if (!m || m.userData.chamber) return m; m.userData.chamber = true;
+  const was = m.onBeforeCompile, id = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => { was.call(m, sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTw;').replace('#include <project_vertex>', '#include <project_vertex>\nvTw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTw;').replace('#include <opaque_fragment>', `{ float tr = length(vTw.xz), ta = max(abs(vTw.x), abs(vTw.z)), th = smoothstep(1.2, 7.6, vTw.y), tk = mix(${low.toFixed(2)}, 1.08, th);
+        tk *= 1.0 - (0.5 - 0.3 * th) * smoothstep(7.1, 9.0, tr) * step(ta, 6.7);
+        tk = mix(1.0, tk, smoothstep(4.6, 5.6, tr) * step(ta, 8.6)); outgoingLight *= tk; }
+      #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => id + '-chamber' + low; return m;
+}
+
 // the camera looks west at the gold iwan; the morning sun stands behind it over the courtyard's east side
 export const SUN_DIR = new Vector3(0.55, 0.62, 0.3).normalize();
 
@@ -63,7 +77,14 @@ export const SUN_DIR = new Vector3(0.55, 0.62, 0.3).normalize();
 // court as fine upright stripes
 // By day the front's deep gold (a13): silver-grey where the plates mirror the open sky, amber toward the foot and the front beside them.
 const SKYWARD = '(0.9 * smoothstep(0.12, 0.6, inverseTransformDirection(reflect(-normalize(vViewPosition), normal), viewMatrix).y) * smoothstep(5.0, 15.0, vWp.y) * smoothstep(-0.35, 0.45, vWn.x) * (1.0 - 0.75 * smoothstep(0.35, 0.95, -vWn.z * sign(vWp.z)) * smoothstep(19.0, 13.0, vWp.y)))';
-export const shaftGold = (S, tilt = 0.02) => burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt, pillow: 0.012, tone: 0.12, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.34, env: 1.05, flood: 0.34, envNight: 0.5, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.35, fade: 0.7, key: 'shaft' }), { n: 3, y: 3.4, reach: 5.5, k: 3.8, sharp: 6, lift: 0.3, y2: 22.8 }), { k: 0.92, deep: 1.55, gain: 0.7, night: 0, red: 0.25, pale: SKYWARD });
+// Seen from afar by day the plates run together, and the shaft takes the dome's paler gold (b05, a14); from near it stays as it is.
+const fromAfar = (m) => {
+  const was = m.onBeforeCompile, id = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { was(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ float fa = smoothstep(25.5, 30.0, length(vViewPosition)) * (1.0 - uLamp) * (1.0 - smoothstep(0.25, 0.7, dot(outgoingLight, vec3(0.3, 0.59, 0.11)))); outgoingLight = mix(outgoingLight, outgoingLight * mix(vec3(2.4, 2.75, 3.1), vec3(1.45, 1.65, 1.95), smoothstep(12.0, 23.0, vWp.y)) + vec3(0.0, 0.0, 0.01), fa); }
+    #include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => id() + '-afar'; return m;
+};
+export const shaftGold = (S, tilt = 0.02) => fromAfar(burnish(gilt(goldMaterial(S, null, { sheets: { w: 0.42, h: 0.42, per: 4.2, net: true, tilt, pillow: 0.012, tone: 0.12, joint: 0.004, seam: 0.34 }, color: 0xffd386, rough: 0.34, env: 1.05, flood: 0.34, envNight: 0.5, sheen: 1.0, floodY: new Vector3(2, 22, 0.3), upMin: 0.35, fade: 0.7, key: 'shaft' }), { n: 3, y: 3.4, reach: 5.5, k: 3.8, sharp: 6, lift: 0.3, y2: 22.8 }), { k: 0.92, deep: 1.55, gain: 0.7, night: 0, red: 0.25, pale: SKYWARD }));
 
 export function shared(ctx) {
   let C = CACHE.get(ctx); if (C) return C;
@@ -119,10 +140,22 @@ export function shared(ctx) {
   // (d02); finer and paler in the tomb chamber (d08, d11); `mirrorMuq` carries baked occlusion for cornices
   const silver = { tint: '#f0dcb8', tilt: 0.75, env: 2.0, low: 0.5, glow: 0.05, depth: 0.62 };
   lazy('mirror', () => mirrorMaterial(S, { ...silver, hexTone: 0.7, glass: 0.03, strap: 0.4, frameW: 0.011, frameCol: '#1a2a62', glint: 0.8, flash: 1.3 }));
-  lazy('mirrorBlue', () => tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', depth: 0.5, glass: 0.036, strap: 0.36, hexTone: 0.8, frameW: 0.008, frameCol: '#5d6068', env: 2.4, glint: 1.0, flash: 1.6 })));
+  lazy('mirrorBlue', () => chamberShade(tombLight(fields(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', depth: 0.7, glass: 0.075, tilt: 1.3, low: 0.35, env: 2.5, glint: 1.0, flash: 1.9 }))), 0.42));
   lazy('mirrorGold', () => mirrorMaterial(S, { ...silver, tint: '#f0d5a0', low: 0.4, glass: 0.034, strap: 0.46, frameW: 0.012, frameCol: '#80602c', glint: 0.9, flash: 1.3 }));
   lazy('mirrorFloor', () => mirrorMaterial(S, { ...silver, low: 0.4, glass: 0.06, depth: 0.6, glint: 0.8 }));   // the riwaqs' walls as the floor mirrors them: no strapwork
   lazy('mirrorMuq', () => { const m = mirrorMaterial(S, { ...silver, glass: 0.05, env: 2.4, glint: 1.2 }); m.vertexColors = true; m.side = DoubleSide; return m; });
+  // the glass of the walls in lozenge fields 0.5 m across, each laid its own way, in larger or smaller pieces, and each turned
+  // to another part of the room, so one field shines beside a dark one (d08, d11, d13)
+  function fields(m) {
+    const lib = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => { lib(sh, r); const f0 = sh.fragmentShader; sh.fragmentShader = f0
+      .replace('vec2 fp = p / fs, fi', `vec2 pd = vec2(p.x + p.y, p.x - p.y) * 1.4142, pi_ = floor(pd), pf = abs(pd - pi_ - 0.5); vec3 ph = fract(sin(vec3(dot(pi_, vec2(12.99, 78.23)), dot(pi_, vec2(39.35, 11.13)), dot(pi_, vec2(73.1, 27.9)))) * 43758.55);
+            float pa = floor(ph.x * 6.0) * 0.5236, pfar = 1.0 - smoothstep(0.1, 0.4, fw * 2.0); fTone = mix(1.0, (0.5 + 1.0 * ph.y * ph.y) * (1.0 - 0.6 * smoothstep(0.475, 0.49, max(pf.x, pf.y))), pfar);
+            vec2 fp = mat2(cos(pa), sin(pa), -sin(pa), cos(pa)) * p / fs * (ph.z < 0.4 ? 1.0 : (ph.z < 0.8 ? 1.5 : 2.2)), fi`)
+      .replace('float mLine = 0.0;', 'float mLine = 0.0; float fTone = 1.0;')
+      .replace('#include <opaque_fragment>', 'outgoingLight *= fTone;\n#include <opaque_fragment>'); };
+    m.customProgramCacheKey = () => key + '-fields'; return m;
+  }
   // the tomb chamber's own light on its glass (d08, d11): cool silver, piece by piece turning to warm gold toward the great
   // chandelier; the lunettes at the back of the recesses bright and white; the recesses' soffits darker
   function tombLight(m) {
@@ -131,10 +164,10 @@ export function shared(ctx) {
         { vec3 tl = vec3(0.0, 9.5, 0.0) - vWp; float tw = (1.0 - tRec) * smoothstep(12.0, 5.5, length(tl)) * (0.45 + 0.55 * abs(dot(normalize(vWn), normalize(tl))));
           diffuseColor.rgb *= mix(vec3(1.22, 1.22, 1.24), vec3(1.55, 1.08, 0.56), smoothstep(0.35, 0.75, tw * 0.9 + (mFac.y - 0.5) * 0.7)) * (1.0 + 0.5 * tw) * mix(1.0, 0.85, tRec * (1.0 - tLun)); }
         #include <normal_fragment_maps>`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += (vec3(0.72, 0.89, 1.16) * tLun * (0.22 + 1.0 * mFac.z * mFac.z + 3.2 * smoothstep(0.88, 0.98, mFac.x)) * (1.0 - 0.2 * mLine) + vec3(0.62, 0.66, 0.72) * tRec * (1.0 - tLun) * step(3.0, vWp.y) * (0.05 + 0.5 * mFac.z * mFac.z * mFac.z) * (1.0 - 0.8 * mLine)) * envMapIntensity * 0.85;'); };
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += (vec3(0.72, 0.89, 1.16) * tLun * (0.16 + 1.7 * mFac.z * mFac.z * mFac.z + 3.2 * smoothstep(0.88, 0.98, mFac.x)) * (1.0 - 0.2 * mLine) + vec3(0.62, 0.66, 0.72) * tRec * (1.0 - tLun) * step(3.0, vWp.y) * (0.05 + 0.5 * mFac.z * mFac.z * mFac.z) * (1.0 - 0.8 * mLine)) * envMapIntensity * 0.85;'); };
     m.customProgramCacheKey = () => key + '-tomb'; return m;
   }
-  lazy('mirrorTombMuq', () => { const m = tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', glass: 0.05, env: 2.4, glint: 1.2 })); m.vertexColors = true; m.side = DoubleSide; return m; });
+  lazy('mirrorTombMuq', () => { const m = tombLight(mirrorMaterial(S, { ...silver, tint: '#e6ecf8', glass: 0.07, tilt: 1.2, env: 2.4, glint: 1.2 })); m.vertexColors = true; m.side = DoubleSide; return chamberShade(m, 0.5); });
   // the broad bands round the recesses and over the dado (d08, d11): white on dark cobalt between thin white lines; their verses are not
   // confirmed word for word, so bold close scrolls without letters stand in their place; and the brighter blue of the lunettes' shields
   const lampTile = (w, h, px, draw, glow) => { const P = tilePainter({ W: px, H: Math.round(px * h / w), w, h, seed: 641 }); draw(P); const map = P.texture(true); return new MeshStandardMaterial({ map, emissiveMap: map, emissive: new Color('#fff3e0'), emissiveIntensity: glow, roughness: 0.25, envMap: S.env.room, envMapIntensity: 0.36 }); };

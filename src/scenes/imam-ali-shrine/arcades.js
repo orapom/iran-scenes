@@ -23,7 +23,7 @@ export function allBays() {
     sideBays(side).forEach((b, i) => {
       const gate = doors.find(([, g]) => Math.abs(b.c - gateRun(g)) < b.w / 2);
       const kind = gate ? 'door' : side === 'n' && Math.abs(b.c - gateRun(GATES.ulama)) < 9.3 ? 'niche' : (side === 'n' && (i === 9 || i === 10)) || (side === 's' && (i === 2 || i === 3)) ? 'screen' : 'bay';
-      out.push({ side, run: b.c, w: b.w, kind, gate: gate?.[0] });
+      out.push({ side, run: b.c, w: b.w, kind, gate: gate?.[0], tint: i % 3 });   // the spandrels' colours, bay by bay: the order of a02 on the north side (its two screens white and cobalt, ochre either side); the other sides run on the same way
     });
   }
   return out;
@@ -34,8 +34,8 @@ export function build(ctx) {
   const root = new Group(); root.name = 'arcades';
   const acc = {}, cache = new Map();
   for (const b of allBays()) {
-    const key = `${b.w.toFixed(3)}-${b.kind}-${b.gate || ''}`;
-    if (!cache.has(key)) cache.set(key, bayGeometries(b.w, b.kind, b.kind === 'niche' ? 2.9 : ARC_D, b.gate ? { door: GATES[b.gate].door } : {}));
+    const key = `${b.w.toFixed(3)}-${b.kind}-${b.gate || ''}-${b.tint}`;
+    if (!cache.has(key)) cache.set(key, bayGeometries(b.w, b.kind, b.kind === 'niche' ? 2.9 : ARC_D, { tint: b.tint, ...(b.gate ? { door: GATES[b.gate].door } : {}) }));
     gather(acc, cache.get(key), bayMatrix(sideFrame(b.side), b.run));
   }
   // the four corners of the building, between the last bays of two sides (rooms on p01, closed here)

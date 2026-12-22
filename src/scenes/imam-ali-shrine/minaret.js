@@ -28,15 +28,16 @@ const plates = (geo, u, v) => { const uv = geo.attributes.uv, p = geo.attributes
 // Between the cups stand ribs that curve out early and spread into the plate over them; the hollow goes back behind the plates
 // and comes forward only at its point. Everything ends on the zigzag of the next tier, half a cell on, so no gap is left.
 function muqTier(r0, r1, y0, y1, n, odd) {
-  const Z = 0.02, NU = 12, NT = 8, ym = y0 + (y1 - y0) * 0.44, deep = (r1 - r0) * 0.42, geos = [];
+  const Z = 0.02, NU = 6, NT = 8, ym = y0 + (y1 - y0) * 0.44, deep = (r1 - r0) * 0.42, geos = [];
   const grid = (nu, nt, f) => { const P = [], C = [], I = []; for (let t = 0; t <= nt; t++) for (let u = 0; u <= nu; u++) { const [a, r, y, k] = f(u / nu, t / nt); P.push(Math.cos(a) * r, y, Math.sin(a) * r); C.push(k, k, k); if (u < nu && t < nt) { const q = t * (nu + 1) + u, w = q + nu + 1; I.push(q, w, q + 1, q + 1, w, w + 1); } }
     const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('color', new Float32BufferAttribute(C, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals(); geos.push(g); };
   const zig = (u) => Z * (2 * Math.abs(u) - 1);   // u: -1 and 1 at the ribs, 0 in the middle of the cup
   for (let c = 0; c < n; c++) {
     const at = (u) => (2 * c + odd + 1 + u) / n * Math.PI;
-    for (const s of [-1, 0]) grid(1, 1, (u, t) => [at(s + u), r0 + zig(s + u), y0 + (ym - y0) * t, s ? 1 : 0.74]);
-    const mouth = (u) => 1 - 0.62 * Math.pow(Math.abs(u), 1.4), top = (u) => r1 - zig(u);
-    grid(NU, NT, (q, v) => { const u = q * 2 - 1, m = Math.abs(u), w = 1 - m * m, r = r0 + zig(u);   // the hollow, up to its mouth
+    // the upright plates, each with a thin dark joint at its edges (e20)
+    for (const s of [-1, 0]) for (const [a, b, k] of [[0, 0.022, 0.22], [0.022, 0.978, s ? 1 : 0.74], [0.978, 1, 0.22]]) grid(1, 1, (u, t) => { const q = s + a + (b - a) * u; return [at(q), r0 + zig(q), y0 + (ym - y0) * t, k]; });
+    const mouth = (u) => 1 - 0.78 * Math.pow(Math.abs(u), 1.15), top = (u) => r1 - zig(u);
+    for (let e = 0; e < NU; e++) grid(1, NT, (q0, v) => { const q = (e + q0) / NU, u = q * 2 - 1, m = Math.abs(u), w = 1 - m * m, r = r0 + zig(u);   // the hollow, up to its mouth: folded sheets, so each strip has its own normals and the ribs stay sharp
       return [at(u), r + (top(u) - r) * Math.pow(v, 1.3 + 2.2 * w) - deep * Math.sin(Math.PI * Math.pow(v, 0.8)) * w, ym + (y1 - ym) * mouth(u) * v, 1 - w * 0.75 * (1 - v * v * v)]; });
     grid(NU, 1, (q, t) => { const u = q * 2 - 1; return [at(u), top(u) + 0.006, ym + (y1 - ym) * (mouth(u) + (1 - mouth(u)) * t), 1]; });   // the plate between the mouths
   }

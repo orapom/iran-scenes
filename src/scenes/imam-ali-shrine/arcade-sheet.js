@@ -20,9 +20,21 @@ export const meta = {
 
 const TAN = '#ab946a', OCHRE = '#b5a074', CREAM = '#ddd3b8', GREY = '#7d8a8c', INK = '#26304e', STRIP = '#33828c', BAND = '#2c3568';
 
+// a02, the north side: the spandrels change from bay to bay, white with slate leaves, cobalt with orange scrolls, ochre with dark
+// ones; [ground, stem, leaves and flowers], below and above. (Over the cobalt bay a02 has a banner: ochre there is a guess.)
+const T_WHITE = ['#dcd4bd', '#4a5468', ['#46546c', OCHRE, '#5c7468']], T_COBALT = ['#4a506c', '#b98a58', ['#c08a54', '#a8694a', '#c9b994']], T_OCHRE = ['#ad9660', '#2f3448', [CREAM, '#4a6f74', '#3c4a70']];
+export const BAY_TINTS = [[T_WHITE, T_WHITE], [T_COBALT, T_OCHRE], [T_OCHRE, T_OCHRE]];
+// the three bays side by side on one sheet, so that the whole courtyard stays one mesh; bay k is its k-th third (arcade.js o.tint)
+export function paintBays(px = 1024) {
+  const n = BAY_TINTS.length, H = Math.round(px * SHEET_H / SHEET_W), P = tilePainter({ W: px * n, H, w: SHEET_W * n, h: SHEET_H, seed: 41 });
+  for (let k = 0; k < n; k++) { const B = paintBay(px, false, false, k); P.g.drawImage(B.cv, k * px, 0); P.gh.drawImage(B.gh.canvas, k * px, 0); }
+  return P;
+}
+
 // the painted front of a bay: x from 0 to SHEET_W (bay centre at SHEET_W / 2), y from 0 to SHEET_H. Read off a02, a11, a07:
 // scrolls repeat every 0.4-0.5 m; each arch has an edge of glazed brick in two colours; `block`: the shrine's own faces
-export function paintBay(px = 1024, block = false, grey = false) {
+// `tint`: 0, 1, 2, the colours of a courtyard bay's spandrels (BAY_TINTS)
+export function paintBay(px = 1024, block = false, grey = false, tint = 0) {
   const W = SHEET_W, H = SHEET_H, cx = W / 2, L = ARC.low, U = ARC.up, pil = 0.34;
   const P = tilePainter({ W: px, H: Math.round(px * H / W), w: W, h: H, seed: block ? 57 : 41 }), { rect, fill } = P;
   fill(rect(0, 0, W, H), TAN);
@@ -33,18 +45,19 @@ export function paintBay(px = 1024, block = false, grey = false) {
     arab(P, rect(cx - fw, y0, cx + fw, y1), { ground, line, cols, rep: 0.46, weight: 0.8 });
     for (const r of [rect(cx - fw, y0, cx - fw + 0.12, y1), rect(cx + fw - 0.12, y0, cx + fw, y1), rect(cx - fw, y1 - 0.12, cx + fw, y1)]) band(P, r, { ground: INK, line: OCHRE, line2: '#6d7ea6', guard: 0.03, rep: 0.12, gcol: CREAM, grid: false });
     P.outline(a(0.22), OCHRE, 0.05); brickEdge(P, a(0.12), block ? 0.13 : 0.1, block ? ['#c9803a', '#35548c'] : ['#d8c6a0', '#8d7452']); P.outline(a(0.04), CREAM, 0.03);
-    for (const s of [-1, 1]) shamsa(P, cx + s * (fw - 0.52), y1 - 0.5, 0.2, 0.24, { ground: s ? BAND : INK, line: OCHRE, edge: CREAM, rep: 0.2 });   // the roundel of each spandrel
+    if (block) for (const s of [-1, 1]) shamsa(P, cx + s * (fw - 0.52), y1 - 0.5, 0.2, 0.24, { ground: s ? BAND : INK, line: OCHRE, edge: CREAM, rep: 0.2 });   // the roundel of each spandrel
   };
-  storey(L, ARC.dado, ARC.band[0] - 0.06, grey ? '#7f8c9c' : block ? '#b5a06a' : '#d6ccb2', INK, [TILE.turq, OCHRE, TILE.green]);
-  storey(U, ARC.band[1], ARC.frieze[0] - 0.06, grey ? '#76859a' : block ? '#b89f60' : '#c2ab78', INK, [TILE.turq, CREAM, TILE.green]);
-  // the narrow panels between the bays (half at each edge, so neighbours make one): grey-blue knots, turquoise on the shrine
+  storey(L, ARC.dado, ARC.band[0] - 0.06, ...(block ? [grey ? '#7f8c9c' : '#b5a06a', INK, [TILE.turq, OCHRE, TILE.green]] : BAY_TINTS[tint][0]));
+  storey(U, ARC.band[1], ARC.frieze[0] - 0.06, ...(block ? [grey ? '#76859a' : '#b89f60', INK, [TILE.turq, CREAM, TILE.green]] : BAY_TINTS[tint][1]));
+  // the narrow panels between the bays (half at each edge, so neighbours make one): grey-blue knots on cream (a02, c12), turquoise on the shrine
   for (const x0 of [0, W - pil]) for (const [a, b] of [[ARC.dado + 0.05, ARC.band[0] - 0.12], [ARC.band[1] + 0.1, ARC.frieze[0] - 0.12]]) {
     fill(rect(x0, a - 0.05, x0 + pil, b + 0.05), OCHRE);
     const r = x0 ? rect(x0 + 0.05, a, W, b) : rect(0, a, pil - 0.05, b), n = 3, dy = (b - a) / n;
-    for (let i = 0; i < n; i++) arab(P, rect(r.x0, a + i * dy + 0.03, r.x1, a + (i + 1) * dy - 0.03), { ground: block ? STRIP : i === 1 ? '#8b8f86' : '#66757f', line: CREAM, cols: [TILE.turqL, OCHRE, TILE.white], rep: 0.2, cx: x0 ? W : 0, weight: 0.95 });
+    for (let i = 0; i < n; i++) arab(P, rect(r.x0, a + i * dy + 0.03, r.x1, a + (i + 1) * dy - 0.03), { ground: block ? STRIP : i === 1 ? '#c2b894' : '#b9b194', line: block ? CREAM : '#56647e', cols: block ? [TILE.turqL, OCHRE, TILE.white] : ['#6f8578', OCHRE, '#5f6f8c'], rep: 0.2, cx: x0 ? W : 0, weight: 0.95 });
   }
   // the strip between the storeys and the crowning band: cobalt with white two-line scrolls, no letters
-  band(P, rect(0, ARC.band[0], W, ARC.band[1]), { ground: '#2c3658', guard: 0.06, rep: 0.22 });
+  // (a02: the strip between the storeys is slate and ochre, much duller than the crowning band)
+  band(P, rect(0, ARC.band[0], W, ARC.band[1]), block ? { ground: '#2c3658', guard: 0.06, rep: 0.22 } : { ground: '#4d5661', line: '#b8ab88', line2: '#75827f', cols: ['#a08a58', '#66787a', '#b9ad8c'], gcol: '#a8935c', gdot: '#5a5644', guard: 0.09, rep: 0.3, weight: 1 });
   band(P, rect(0, ARC.frieze[0], W, ARC.frieze[1]), { ground: BAND, guard: 0.09, rep: 0.3, weight: 1.35 });
   arab(P, rect(0, ARC.frieze[1], W, H - 0.2), { ground: CREAM, line: TILE.cobalt, rep: 0.35, cy: ARC.frieze[1] });
   fill(rect(0, H - 0.2, W, H), '#a08a62');
@@ -185,7 +198,7 @@ const CACHE = new WeakMap();
 export function sharedFor(ctx) {
   let c = CACHE.get(ctx); if (c) return c;
   const phone = Math.min(innerWidth, innerHeight) < 600, memo = (f) => { let v; return () => (v ||= f()); };
-  c = { fatimah: memo(() => paintBay(phone ? 512 : 768, true, true)), bay: memo(() => paintBay(phone ? 768 : 1536)), block: memo(() => paintBay(phone ? 768 : 1536, true)), niche: memo(() => paintNiche(phone ? 256 : 512)), plaster: memo(() => paintPlaster(phone ? 1024 : 2048)), panel: memo(() => paintPanel(phone ? 512 : 1024)), panelLow: memo(() => paintPanel(phone ? 512 : 1024, true)), upBack: memo(() => paintUpBack(phone ? 512 : 1024)), outer: memo(() => paintOuter(phone ? 256 : 512)), portal: memo(() => paintPortal(phone ? 512 : 1024)), passage: memo(() => paintPassage(phone ? 512 : 1024)), lowBack: memo(() => paintLowBack(phone ? 512 : 1024)) };
+  c = { fatimah: memo(() => paintBay(phone ? 512 : 768, true, true)), bay: memo(() => paintBays(phone ? 512 : 1152)), block: memo(() => paintBay(phone ? 768 : 1536, true)), niche: memo(() => paintNiche(phone ? 256 : 512)), plaster: memo(() => paintPlaster(phone ? 1024 : 2048)), panel: memo(() => paintPanel(phone ? 512 : 1024)), panelLow: memo(() => paintPanel(phone ? 512 : 1024, true)), upBack: memo(() => paintUpBack(phone ? 512 : 1024)), outer: memo(() => paintOuter(phone ? 256 : 512)), portal: memo(() => paintPortal(phone ? 512 : 1024)), passage: memo(() => paintPassage(phone ? 512 : 1024)), lowBack: memo(() => paintLowBack(phone ? 512 : 1024)) };
   CACHE.set(ctx, c);
   return c;
 }

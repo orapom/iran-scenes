@@ -3,10 +3,9 @@
 // panels of interlaced brick arches (e05), over them on each side a line of the testimony in gold (e04, e05, c01), a gallery on tiled muqarnas with a gilt railing and lanterns at
 // the corners, the clock stage with a dial on each of its four sides (e15: black Roman numerals on pale segments, a pale heart, in a black
 // ring and a frame of cream brick), a
-// second muqarnas cornice, and on the square roof eight gilded columns carrying a gilded dome over the bells, with a finial.
+// second muqarnas cornice, and on the square roof eight gilded piers with round-headed openings carrying a gilded dome over the bells, with a finial.
 // Built about its own axis at the origin, y from the courtyard floor; placed over the gate on the east side.
-import { Group, Mesh, BoxGeometry, CylinderGeometry, LatheGeometry, Vector2, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace, CircleGeometry, InstancedMesh, Object3D, MeshBasicMaterial, ConeGeometry, DoubleSide, BufferGeometry, Float32BufferAttribute } from 'three';
-import { archHeads } from './minaret.js';
+import { Group, Mesh, BoxGeometry, CylinderGeometry, SphereGeometry, LatheGeometry, Vector2, MeshStandardMaterial, Color, CanvasTexture, SRGBColorSpace, CircleGeometry, MeshBasicMaterial, ConeGeometry, DoubleSide, BufferGeometry, Float32BufferAttribute } from 'three';
 import { ribbon } from './arcade.js';
 import { CLOCK, GATES, COURT } from './plan.js';
 import { shared } from './context.js';
@@ -79,6 +78,20 @@ function drops(w, y, n) { const L = []; for (let s = 0; s < 4; s++) for (let i =
 const NM = new WeakMap();
 export function nicheMaterial(ctx) { let m = NM.get(ctx); if (!m) { const { S } = shared(ctx), t = nicheTile(); m = tileMaterial(S, t, null, { rough: 0.35 }); m.emissive.set('#d8e4ff'); m.emissiveMap = t; m.emissiveIntensity = 0; m.side = DoubleSide; m.vertexColors = true; NM.set(ctx, m); } return m; }
 
+// the belfry's openings (c01): eight round-headed arches between slim flat piers, flush with the dome over them
+const BELL = { r: 1.58, depth: 0.13, hw: 0.53, spring: 1.58, rise: 0.5 };
+const roundHead = (hw, y0, ys, rise, n) => [[-hw, y0], ...Array.from({ length: n + 1 }, (_, i) => { const a = Math.PI * (1 - i / n); return [Math.cos(a) * hw, ys + Math.sin(a) * rise]; }), [hw, y0]];
+function belfry(y0, y1) {
+  const P = [], H = y1 - y0, half = Math.PI * BELL.r / 8, A = roundHead(BELL.hw, 0, BELL.spring, BELL.rise, 14), quad = (a, b, c, d) => P.push(...a, ...b, ...c, ...a, ...c, ...d);
+  for (let c = 0; c < 8; c++) { const a0 = c / 8 * Math.PI * 2, at = (x, y, d = 0) => { const a = a0 + x / BELL.r; return [Math.sin(a) * (BELL.r - d), y0 + y, Math.cos(a) * (BELL.r - d)]; };
+    for (const d of [0, BELL.depth]) { for (const s of [-1, 1]) { const x0 = s < 0 ? -half : BELL.hw, x1 = s < 0 ? -BELL.hw : half; quad(at(x0, 0, d), at(x1, 0, d), at(x1, H, d), at(x0, H, d)); }
+      for (let i = 1; i < A.length - 2; i++) quad(at(...A[i], d), at(...A[i + 1], d), at(A[i + 1][0], H, d), at(A[i][0], H, d)); }
+    for (let i = 0; i < A.length - 1; i++) quad(at(...A[i]), at(...A[i], BELL.depth), at(...A[i + 1], BELL.depth), at(...A[i + 1])); }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(P, 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.computeVertexNormals();
+  { const p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), l = Math.hypot(x, z), d = (n.getX(i) * x + n.getZ(i) * z) / l; if (Math.abs(d) > 0.95) n.setXYZ(i, Math.sign(d) * x / l, 0, Math.sign(d) * z / l); } }   // round, not faceted
+  return g;
+}
+
 export function build(ctx) {
   const { M, S, U } = shared(ctx);
   const root = new Group(); root.name = 'clock-tower';
@@ -113,12 +126,13 @@ export function build(ctx) {
   nm.emissive.set('#d8e4ff'); nm.emissiveMap = ct; nm.emissiveIntensity = 0; nm.vertexColors = true; nm.side = DoubleSide;
   g.add(new Mesh(squareMuqarnas(w, w + 1.25, CLOCK.balcony - 0.72, CLOCK.balcony - 0.06, [6, 11, 12, 13]), nm), new Mesh(squareMuqarnas(w, w + 1.4, f1 - 0.1, CLOCK.cornice - 0.06, [6, 11, 12, 13, 14]), nm), new Mesh(mergeGeometries([drops(w + 1.3, CLOCK.balcony - 0.1, 64), drops(w + 1.5, CLOCK.cornice - 0.12, 68)]), beadM));
   { const cap = new Mesh(new BoxGeometry(w + 1.5, 0.14, w + 1.5), slabM); cap.position.y = CLOCK.cornice; cap.castShadow = true; g.add(cap); }
-  const rail = new InstancedMesh(new CylinderGeometry(0.025, 0.025, 0.9, 5), M.goldTrim, 48), d = new Object3D(); let n = 0;
-  for (let s = 0; s < 4; s++) for (let i = 0; i < 12; i++) { const t = (i / 12 - 0.5) * (w + 1.3), h = (w + 1.3) / 2; const [x, z] = [[t, h], [h, -t], [-t, -h], [-h, t]][s]; d.position.set(x, CLOCK.balcony + 0.62, z); d.updateMatrix(); rail.setMatrixAt(n++, d.matrix); }
-  g.add(rail);
-  const l0y = CLOCK.cornice + 0.07, lantern = mergeGeometries([[0.03, 0.03, 0.95, 0.47], [0.13, 0.09, 0.06, 0.98], [0.13, 0.13, 0.34, 1.18], [0.02, 0.19, 0.18, 1.44], [0.012, 0.02, 0.16, 1.6]].map(([a, b, h, y]) => new CylinderGeometry(a, b, h, 6).toNonIndexed().translate(0, y, 0)));
+  // the rail (c01, e04): on each side two round posts with ball caps between the lantern posts, and two level bars
+  { const h = (w + 1.2) / 2, y0 = CLOCK.balcony + 0.06, L = []; for (let q = 0; q < 4; q++) { const put = (geo, x, y) => L.push(geo.toNonIndexed().translate(x, y0 + y, h).rotateY(q * Math.PI / 2));
+    for (const t of [-1 / 3, 1 / 3]) { put(new CylinderGeometry(0.045, 0.045, 0.68, 10), t * h, 0.34); put(new CylinderGeometry(0.06, 0.06, 0.03, 10), t * h, 0.68); put(new SphereGeometry(0.058, 10, 6), t * h, 0.735); }
+    for (const y of [0.27, 0.6]) put(new CylinderGeometry(0.02, 0.02, h * 2, 6).rotateZ(Math.PI / 2), 0, y); }
+    g.add(new Mesh(mergeGeometries(L), M.goldTrim)); }
+  const l0y = CLOCK.cornice + 0.07, lantern = mergeGeometries([[0.055, 0.055, 0.8, 0.4], [0.15, 0.06, 0.12, 0.86], [0.17, 0.15, 0.04, 0.94], [0.15, 0.13, 0.34, 1.13], [0.18, 0.18, 0.05, 1.32], [0.04, 0.15, 0.1, 1.39], [0.008, 0.03, 0.16, 1.52]].map(([a, b, h, y]) => new CylinderGeometry(a, b, h, 6).toNonIndexed().translate(0, y, 0)));
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const l = new Mesh(lantern, M.goldTrim); l.position.set(x * (w / 2 + 0.6), CLOCK.balcony + 0.06, z * (w / 2 + 0.6)); g.add(l); }
-  { const h = (w + 1.3) / 2, bars = [0.5, 1.06].flatMap((y) => [0, 1, 2, 3].map((q) => new CylinderGeometry(0.02, 0.02, w + 1.3, 5).rotateZ(Math.PI / 2).toNonIndexed().translate(0, CLOCK.balcony + y, h).rotateY(q * Math.PI / 2))); g.add(new Mesh(mergeGeometries(bars), M.goldTrim)); }
   // on the roof: horn loudspeakers at two corners, floodlights on short posts at each (c01)
   { const grey = new MeshStandardMaterial({ color: '#5d6468', roughness: 0.6, metalness: 0.3 }), L = []; for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = Math.atan2(x, z); L.push(new CylinderGeometry(0.03, 0.03, 0.9, 5).toNonIndexed().translate(x * 2.25, l0y + 0.45, z * 2.25), new BoxGeometry(0.42, 0.32, 0.14).toNonIndexed().rotateX(0.5).rotateY(a).translate(x * 2.3, l0y + 0.95, z * 2.3), new BoxGeometry(0.55, 0.7, 0.4).toNonIndexed().rotateY(a).translate(x * 2.0, l0y + 0.4, z * 2.0)); } g.add(new Mesh(mergeGeometries(L), grey)); }
   const tubeM = new MeshBasicMaterial({ color: '#b9a572', toneMapped: false, side: DoubleSide });
@@ -134,16 +148,18 @@ export function build(ctx) {
     for (const [len, ang] of [[0.55, 0.7], [0.82, 2.6]]) { const h = new Mesh(new BoxGeometry(0.055, len, 0.02), hands); h.geometry.translate(0, len / 2 - 0.05, 0); h.position.set(0, y, z + 0.03); h.rotation.z = -ang; side.add(h); }
   }
   // by night green tubes outline the arches between them (n03)
-  { const L = [], W = 2 * Math.sin(Math.PI / 8) * 1.4 - 0.2, A = archPts(-W / 2, W / 2, 0, 1.2, CLOCK.lantern[1] - CLOCK.lantern[0] - 0.15, 7); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; L.push(ribbon(A, 0.04, 1.31).rotateY(a).translate(0, CLOCK.lantern[0], 0)); } const m = new Mesh(mergeGeometries(L), tubeM); m.userData.noCollide = true; g.add(m); }
-  // eight gilded columns and the dome over the bells
+  { const L = [], A = roundHead(BELL.hw, 0, BELL.spring, BELL.rise, 14); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; const t = ribbon(A, 0.04, BELL.r + 0.012), p = t.attributes.position; for (let k = 0; k < p.count; k++) { const q = p.getX(k) / BELL.r, R = p.getZ(k); p.setX(k, Math.sin(q) * R); p.setZ(k, Math.cos(q) * R); } L.push(t.rotateY(a).translate(0, CLOCK.lantern[0], 0)); } const m = new Mesh(mergeGeometries(L), tubeM); m.userData.noCollide = true; g.add(m); }
+  // eight gilded piers and the dome over the bells
   const [l0, l1] = CLOCK.lantern;
-  for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2, c = new Mesh(new CylinderGeometry(0.09, 0.11, l1 - l0, 8), M.goldTrim); c.position.set(Math.cos(a) * 1.4, (l0 + l1) / 2, Math.sin(a) * 1.4); g.add(c); }
-  const ring = new Mesh(new CylinderGeometry(1.62, 1.62, 0.3, 24), M.goldTrim); ring.position.y = l1 + 0.1; g.add(ring);
-  { const h = new Mesh(archHeads(1.42, l1 - 1.0, l1 + 0.02, 8).rotateY(Math.PI / 8), M.goldTrim); h.material.side = DoubleSide; g.add(h); const par = new Mesh(new CylinderGeometry(1.45, 1.45, 0.45, 8, 1, true).rotateY(Math.PI / 8).translate(0, l0 + 0.22, 0), M.goldTrim); g.add(par); }
+  g.add(new Mesh(belfry(l0, l1 + 0.33), M.goldTrim)); M.goldTrim.side = DoubleSide;
+  { const par = new Mesh(new CylinderGeometry(1.42, 1.42, 0.3, 8, 1, true).rotateY(Math.PI / 8).translate(0, l0 + 0.15, 0), M.goldTrim); g.add(par); }
+  // the timbers that carry the bells, across the openings under their heads (c01)
+  g.add(new Mesh(mergeGeometries([0, 1, 2, 3].map((q) => new BoxGeometry(2.76, 0.11, 0.11).translate(0, l0 + 1.56, (q % 2 ? 1 : -1) * 0.42).rotateY(q < 2 ? 0 : Math.PI / 2))), new MeshStandardMaterial({ color: '#8a5f2c', roughness: 0.75 })));
   const prof = [[1.6, 0], [1.64, 0.3], [1.58, 0.7], [1.42, 1.1], [1.17, 1.46], [0.86, 1.77], [0.56, 2.0], [0.32, 2.18], [0.16, 2.36], [0.07, 2.6], [0.001, 2.75]].map(([r, y]) => new Vector2(r, y));
   const dome = new Mesh(new LatheGeometry(prof, 32), M.goldDome); dome.position.y = l1 + 0.3; dome.castShadow = true; g.add(dome);
   const bell = new Mesh(new CylinderGeometry(0.3, 0.45, 0.6, 12), new MeshStandardMaterial({ color: '#6b5a3a', metalness: 0.8, roughness: 0.4 })); bell.position.y = l0 + 1.2; g.add(bell);
-  const fin = new Mesh(new CylinderGeometry(0.03, 0.06, CLOCK.top - CLOCK.dome - 0.3, 8), M.goldTrim); fin.position.y = (CLOCK.dome + 0.3 + CLOCK.top) / 2; g.add(fin);
+// the finial (c01): a collar, a flattened ball, a long neck with a small knob and the spike
+  { const f0 = l1 + 3.0, k = CLOCK.top - f0, fin = new Mesh(new LatheGeometry([[0.14, 0], [0.07, 0.07], [0.1, 0.13], [0.06, 0.19], [0.17, 0.25], [0.21, 0.31], [0.17, 0.37], [0.06, 0.43], [0.05, 0.49], [0.1, 0.53], [0.05, 0.57], [0.035, 0.68], [0.06, 0.71], [0.025, 0.74], [0.001, 1]].map(([r, y]) => new Vector2(r, f0 + y * k)), 14), M.goldTrim); g.add(fin); }
   // lamps on the four corners of the roof and in the lantern (n01, n03)
   const lampM = new MeshBasicMaterial({ color: '#3a3226', toneMapped: false });
   for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { const l = new Mesh(new BoxGeometry(0.35, 0.3, 0.35), lampM); l.position.set(x * 1.85, l0 + 0.2, z * 1.85); g.add(l); }
