@@ -1,7 +1,7 @@
 // The mosaic iwan (f266, D): a square of ~14 m whose floor border was laid in mosaic, four piers on its NW side before a
 // passage along the great wall, two doors to the SW, one to the NE, its front open to the SE between two wide jambs.
 // Today 2.5-4 m (b105: the SW wall with its two doors, the passage running NE). Its cover is not known: complete, the
-// walls are whole and level, and it stays open to the sky.
+// walls are whole and level, the piers joined by plain arches, the passage vaulted, the square left open to the sky.
 import { IWAN } from './plan.js';
 import { walls } from './part.js';
 

@@ -97,6 +97,10 @@ Grades: A published, B from the plan or satellite picture, C from photos, D esti
 | Hall's floor area | 781 m² | 788 m² | Wikipedia, A |
 | Niches | 64: 4 in each arm's end, 3 in each arm's side, 3 in each flank of the square | 64 | f266, f110, B |
 | Niche | ~0.8 m wide, sill 1.05 m, crown 3.5 m, 2.07 and 3.64 m from the door's axis | 0.82 m, 1.05 m, 3.47 m, same | f110, C |
+| Wall make-up today | rough stones 0.1-0.45 m, ~60-70% of the face, in grey gypsum; squared blocks ~0.2-0.4 × 0.2 m at corners, ~1 m round the great door and in the top ~0.8 m of the low walls | same | f003, f029, f237, f219, C |
+| Niches' coat today | gypsum on the lower ~1.5 m of the back, fallen off above ~2.6 m from the floor, rubble bare there | same | f003, f029, C |
+| Wall seen through the great door | fills the arch to its crown from ~10 m off, so ≥ 6 m high | ~6.4 m | f029, f110, C |
+| Mosaic iwan, complete | nothing over the piers is known; arches of half the gap's width, a vaulted passage | crowns 4.0-5.0 m | assumed, D |
 | Arms' doors | 1.65-1.8 m wide, crown 5.3 m | 1.75 m, 5.33 m | f110, C |
 | Passage round the hall | ~2 m wide | 1.8-2.4 m | f266, f183, B |
 | NE arm's end wall today | ~7 m, falling to ~4 m at the E corner | 7.1 m, 4.0 m | f110, f029, C |

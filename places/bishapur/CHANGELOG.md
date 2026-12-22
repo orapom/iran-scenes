@@ -4,6 +4,27 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the palace quarter, pass 2
+- **Walls laid anew** after f003, f029, f237, f219: rough flat-faced stones of 0.1-0.45 m set apart in gritty grey gypsum
+  below; squared blocks in tight courses up the corners, round the great door and along the lower walls' tops; twelve hard-edged
+  stone shapes in cream, grey and rosy tones (`stone-shapes.js`, `stones.js`); angular rubble on the tops.
+- Old gypsum coat with cracks and flaked patches (`coat-material.js`) in the niches (fallen off at their heads), on the
+  standing door's reveals and arch, and on the mosaic court's piers. The passage wall now fills the great door's arch.
+- Floors: paler, white scuffs, worn hollows, loose grit (`gravel.js`). Plants: low mats, leafy weeds in the wall
+  joints, field grass outside (`plants.js`, `scatter.js`); laid only when the eye first comes near.
+- Green turf round the palace (`turf.js`, b105, b008): a second coat on the palace's own fine ground, faded out beyond
+  330 m, so the opening view and the landscape are unchanged.
+- Upper stair: broken, uneven side walls with rubble behind them, earth banks beside the way (f038, f111). Wall feet are clad down to
+  the ground where it falls away. The moulded block in the court has its profile.
+- Complete (~270): the mosaic iwan's piers joined by plain arches with a vaulted passage behind (assumed); the hall's
+  floor no longer blue; a bright slab over the hall's doors gone.
+- Tested: every room, passage and stair walked in both states, all built map areas jumped to, console clean.
+- **Reviewed by:** own review against 29 photos (`reviews/2026-12-22-self-palace-2.md`). Codex: unavailable (usage limit).
+- **Still missing:** the stucco remains under the small shelter (no photo found); the N rooms' tall free-standing jambs
+  (b105); mounds and trodden paths round the palace as sharp as in b105; people of 270 AD in the complete state; the
+  complete outer walls and dome plain for want of evidence; the rest of Valerian's palace (unexcavated).
+- Frame time: still over budget, see README (loaded machine).
+
 ## 2026-12-22: the palace quarter, pass 1 (both states, walkable)
 - **Added:** the blocking masses are replaced by the whole published plan (f266, b061), one file per part in
   `src/scenes/bishapur/palace/`: the cruciform hall with its 64 niches, the passage round it, the rooms at the N corner,

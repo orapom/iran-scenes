@@ -16,6 +16,7 @@ import * as seWing from './palace/se-wing.js';
 import * as floors from './palace/floors.js';
 import * as shelters from './palace/shelters.js';
 import * as props from './palace/props.js';
+import * as gravel from './palace/gravel.js';
 import * as plants from './palace/plants.js';
 import * as upperStair from './palace/upper-stair.js';
 import * as valerian from './palace/valerian.js';
@@ -33,26 +34,28 @@ export const meta = {
   budget: { tris: 260000 },
 };
 
-// mats: { detail (the stone textures), stone (face stones), plaster (vertex colours), ashlar, paint }
+// mats: { detail (the stone textures), stone (face stones), plaster (vertex colours), coat (today's old plaster), ashlar, paint }
 export function palace(mats, era = 'today') {
   const root = new Group(), Q = new Group(), complete = era === 'complete'; root.name = 'palace-quarter';
   Q.name = 'palace'; Q.position.set(PALACE.x, PALACE.y, PALACE.z); Q.rotation.y = GRID; root.add(Q);
   const rubble = complete ? mats.plaster : mats.detail ? rubbleMat(mats.detail) : undefined;
   // the lit faces cast, not the shaded backs: no line of sun leaks in at the shaded walls' feet
-  for (const m of [rubble, mats.plaster, mats.stone]) if (m) m.shadowSide = FrontSide;
-  const ctx = { era, walls: rubble, plaster: mats.plaster, floor: mats.floor || mats.plaster, ashlar: mats.ashlar, faces: [], tops: [], arches: [] };
+  for (const m of [rubble, mats.plaster, mats.coat, mats.stone]) if (m) m.shadowSide = FrontSide;
+  const ctx = { era, walls: rubble, plaster: (!complete && mats.coat) || mats.plaster, stone: mats.stone, floor: mats.floor || mats.plaster, ashlar: mats.ashlar, faces: [], tops: [], arches: [] };
   const solid = new Group(); solid.name = 'palace-walls'; Q.add(solid);
   for (const p of [hall, ambulatory, northRooms, mosaicIwan, mosaicCourt, westRooms, seWing]) solid.add(p.build(ctx));
   const F = floors.build(ctx), S = upperStair.build(ctx), V = valerian.build(ctx), Mu = museum.build(ctx); Q.add(F); root.add(S, V, Mu);
   const small = new Group(); small.name = 'palace-near'; Q.add(small);   // what is seen only from near by
   if (complete) { const D = dome.build(ctx), N = stucco.build({ ...ctx, paint: mats.paint }); Q.add(D); small.add(N); root.userData.lamps = N.userData.applyColors; }
-  else { solid.add(shelters.build(ctx), props.build(ctx)); root.userData.grass = plants.build(ctx); small.add(root.userData.grass); }
+  else solid.add(shelters.build(ctx), props.build(ctx));
+  // today's grass and grit are laid the first time the eye comes near, one a frame
+  const late = complete ? [] : [plants, gravel], lay = () => { const g = late.shift().build(ctx); small.add(g); near.push(g); }, near = [];
   const st = complete ? null : palaceStones(ctx.faces, ctx.tops, ctx.arches, mats.stone); if (st) Q.add(st);
   const at = new Vector3(PALACE.x - 5, PALACE.y, PALACE.z), people = visitors(Q, era);
   root.userData.ground = () => [F.getObjectByName('palace-ground'), S.getObjectByName('palace-stair-ground')];
   root.userData.solids = () => [solid, S.getObjectByName('palace-stair-walls'), V, Mu];
   root.userData.stones = st; root.userData.rubble = complete ? null : rubble;
-  root.userData.near = (cam) => { const d = cam.position.distanceTo(at); small.visible = d < 170; if (small.visible) root.userData.grass?.userData.near(cam); if (st && d < 170) st.userData.near(cam); };
+  root.userData.near = (cam) => { const d = cam.position.distanceTo(at); small.visible = d < 170; if (small.visible) { if (late.length) lay(); for (const g of near) g.userData.near(cam); } if (st && d < 170) st.userData.near(cam); };
   root.userData.update = (t, dt, cam) => people.update(t, dt, cam, cam.position.distanceTo(at) < 150);
   root.userData.applyColors = (col, night) => { root.userData.lamps?.(col, night); Mu.userData.applyColors?.(col, night); people.applyColors(col, night); };
   return root;

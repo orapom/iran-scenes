@@ -1,5 +1,6 @@
 // The palace floors' gypsum: pale grey with a rosy cast, rubbed and flecked, crossed today by fine wandering cracks
 // (b052, f222, b017); whole when complete. The cracks are thin contour lines of the stone's own noise.
+import { MeshStandardMaterial } from 'three';
 import { stoneMat } from '../mats.js';
 
 export const meta = {
@@ -11,7 +12,7 @@ export const meta = {
 };
 
 export function gypsumFloor(detail, worn = true) {
-  const m = stoneMat(detail, '#faf7f3', { scale: 0.33, roughness: 0.95, amp: worn ? 0.55 : 0.35, bump: worn ? 0.22 : 0.1, vertexColors: true, bounce: true });
+  const m = stoneMat(detail, '#faf7f3', { scale: 0.33, roughness: 0.95, amp: worn ? 0.4 : 0.35, bump: worn ? 0.1 : 0.1, vertexColors: true, bounce: true });
   if (!worn) return m;
   const base = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
@@ -20,9 +21,12 @@ export function gypsumFloor(detail, worn = true) {
       { float gd = length(vViewPosition), n1 = textureLod(map, vTP.xz * 0.029, 4.0).r + (textureLod(map, vTP.xz * 0.31, 3.0).r - 0.5) * 0.08, n2 = textureLod(map, vTP.zx * 0.025 + 0.4, 4.0).g + (textureLod(map, vTP.zx * 0.27, 3.0).g - 0.5) * 0.08;
         float w1 = fwidth(n1), w2 = fwidth(n2), c1 = 1.0 - smoothstep(0.0, 1.6, abs(n1 - 0.72) / max(w1, 0.0012)), c2 = 1.0 - smoothstep(0.0, 1.6, abs(n2 - 0.7) / max(w2, 0.0012));
         diffuseColor.rgb *= 1.0 - 0.3 * max(c1, c2) * (1.0 - smoothstep(6.0, 26.0, gd));
-        float fl = texture2D(map, vTP.xz * 1.7).r; diffuseColor.rgb *= mix(1.0, 0.86 + 0.3 * smoothstep(0.55, 0.95, fl), 1.0 - smoothstep(10.0, 40.0, gd)); }`);
+        float fl = texture2D(map, vTP.xz * 1.7).r; diffuseColor.rgb *= mix(1.0, 0.86 + 0.3 * smoothstep(0.55, 0.95, fl), 1.0 - smoothstep(10.0, 40.0, gd));
+        // white scuffs where the surface is rubbed bare, and dark worn hollows (b052, f003)
+        float s1 = textureLod(map, vTP.xz * 0.083 + 0.21, 2.0).g * 0.6 + textureLod(map, vTP.zx * 0.37, 1.0).g * 0.4, s2 = textureLod(map, vTP.xz * 0.051 + 0.63, 3.0).g;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.845, 0.82), 0.5 * smoothstep(0.71, 0.79, s1)); diffuseColor.rgb *= 1.0 - 0.28 * smoothstep(0.69, 0.62, s2); }`);
   };
   m.customProgramCacheKey = () => key + '-cracks';
   return m;
 }
-export function build(ctx = {}) { return gypsumFloor(ctx.detail); }
+export function build(ctx = {}) { return ctx.detail ? gypsumFloor(ctx.detail) : new MeshStandardMaterial({ color: 0xd8d0c8, roughness: 0.95 }); }

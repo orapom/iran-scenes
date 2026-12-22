@@ -1,5 +1,5 @@
 // The palace walls' core today: from afar the city's coursed-rubble texture; near by, where stones.js lays real
-// stones on it, the texture fades to the gypsum mortar between them: pale grey-buff, rough, pitted (f029, f110).
+// stones on it, the texture fades to the gypsum mortar between them: grey, gritty, lumpy (f003, f029).
 import { MeshStandardMaterial, Color } from 'three';
 import { rubbleTex } from '../city-tex.js';
 
@@ -22,8 +22,8 @@ export function rubbleMat(detail) {
       .replace('#include <map_fragment>', `
         palNear = 1.0 - smoothstep(50.0, 64.0, length(vViewPosition));
         vec3 far = texture2D(map, vMapUv).rgb, g1 = texture2D(uGrit, vMapUv * 1.9).rgb, g2 = texture2D(uGrit, vMapUv * 0.37 + 0.3).rgb;
-        diffuseColor.rgb *= mix(far, vec3(0.78, 0.735, 0.685) * (0.62 + 0.62 * g1 * g1) * (0.68 + 0.5 * g2), palNear);`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, palNear * 0.6));');
+        diffuseColor.rgb *= mix(far, vec3(0.8, 0.8, 0.795) * (0.42 + 0.85 * g1 * g1) * (0.66 + 0.55 * g2), palNear);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, palNear * 0.6));\n{ float mh = texture2D(uGrit, vMapUv * 1.9).g * 0.045 + texture2D(uGrit, vMapUv * 0.8 + 0.2).g * 0.07; vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float dt = dot(px, r1); vec3 gr = sign(dt) * (dFdx(mh) * r1 + dFdy(mh) * r2); normal = normalize(mix(normal, normalize(abs(dt) * normal - gr), palNear * (1.0 - smoothstep(8.0, 30.0, length(vViewPosition))))); }');
   };
   m.customProgramCacheKey = () => 'bsp-palace-rubble';
   return m;

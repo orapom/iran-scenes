@@ -5,7 +5,8 @@
 // clothes stone by stone when a visitor comes near.
 import { Mesh, BufferGeometry, Float32BufferAttribute } from 'three';
 import { RUBBLE_TILE } from '../city-tex.js';
-import { fbm } from '../site.js';
+import { fbm, groundY } from '../site.js';
+import { FLOORS, PF, toWorld } from './plan.js';
 
 export function buffer() {
   const P = [], N = [], U = [], C = [];
@@ -70,6 +71,8 @@ export function lay(ops, top, o) {
     }
   };
   const rec = (n, c, u0, u1, lo0, lo1, hi0, hi1, kind) => { if (faces && Math.max(hi0 - lo0, hi1 - lo1) > 0.12) faces.push({ n, c, u0, u1, lo0, lo1, hi0, hi1, kind }); };
+  // where a face's stones begin: at the floor, or lower where the ground outside falls away from the wall
+  const foot = (n, a, b, lo) => { if (lo > 0 || o.complete || !faces) return Math.max(0, lo); const x = (a[0] + b[0]) / 2 + n[0] * 0.5, z = (a[1] + b[1]) / 2 + n[1] * 0.5; return FLOORS.some((f) => x > f[0] && x < f[2] && z > f[1] && z < f[3]) || groundY(...toWorld(x, z)) > PF - 0.15 ? 0 : base; };
   const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
     const p = op(i, j); if (!p) continue;
@@ -84,8 +87,10 @@ export function lay(ops, top, o) {
         // (over a standing head the wall's face runs on behind it, unseen; its stones stop at the springing)
         const hs = hd ? q.arch.sp : 99;
         const back = q && q.niche && (q.arch.u === 'z' ? dx !== 0 : dz !== 0);
-        face(back ? PL : B, a[0], a[1], b[0], b[1], lo, lo, Math.max(lo, a[2]), Math.max(lo, b[2]), [dx, 0, dz], dark(q), back ? 'back' : 'wall');
-        if (!back) rec([dx, dz], dx ? a[0] : a[1], dx ? a[1] : a[0], dx ? b[1] : b[0], Math.max(0, lo), Math.max(0, lo), Math.min(hs, a[2]), Math.min(hs, b[2]), q && q.niche ? 'jamb' : 'wall');
+        // (the standing door's reveals keep their coat: f029, f003)
+        const reveal = !o.complete && q && !q.niche && q.arch && q.arch.keep && (q.arch.u === 'z' ? dz !== 0 : dx !== 0);
+        face(back || reveal ? PL : B, a[0], a[1], b[0], b[1], lo, lo, Math.max(lo, a[2]), Math.max(lo, b[2]), [dx, 0, dz], dark(q), back ? 'back' : reveal ? 'coat' : q && q.niche ? 'jamb' : 'wall');
+        if (!reveal) rec([dx, dz], dx ? a[0] : a[1], dx ? a[1] : a[0], dx ? b[1] : b[0], foot([dx, dz], a, b, lo), foot([dx, dz], a, b, lo), Math.min(hs, a[2]), Math.min(hs, b[2]), back ? 'back' : q && q.niche ? 'jamb' : 'wall');
       }
       continue;
     }
@@ -112,13 +117,14 @@ export function lay(ops, top, o) {
       const uc = X ? (p.r[0] + p.r[2]) / 2 : (p.r[1] + p.r[3]) / 2, wn = X ? (p.r[2] - p.r[0]) / 2 : (p.r[3] - p.r[1]) / 2;
       const smooth = (u) => { const q = Math.max(-0.995, Math.min(0.995, (u - uc) / wn)), gx = -q / Math.sqrt(1 - q * q) * p.arch.rise / wn, m = Math.hypot(gx, 1); return X ? [gx / m, -1 / m, 0] : [0, -1 / m, gx / m]; };
       const na = smooth(ua), nb = smooth(ub);
-      if (X) B.quad([ua, ya, z0], [ub, yb, z0], [ub, yb, z1], [ua, ya, z1], nn, col(dk * 0.9, 'soffit'), [na, nb, nb, na]);
-      else B.quad([x0, ya, ua], [x0, yb, ub], [x1, yb, ub], [x1, ya, ua], nn, col(dk * 0.9, 'soffit'), [na, nb, nb, na]);
+      const SB = !o.complete && p.arch.keep ? PL : B;
+      if (X) SB.quad([ua, ya, z0], [ub, yb, z0], [ub, yb, z1], [ua, ya, z1], nn, col(dk * 0.9, 'soffit'), [na, nb, nb, na]);
+      else SB.quad([x0, ya, ua], [x0, yb, ub], [x1, yb, ub], [x1, ya, ua], nn, col(dk * 0.9, 'soffit'), [na, nb, nb, na]);
       for (const sg of [-1, 1]) {
         const [di, dj] = X ? [0, sg] : [sg, 0], q = op(i + di, j + dj);
         if (q && (q.s || (q === p && head(q, i + di, j + dj)))) continue;
         const e = X ? (sg > 0 ? z1 : z0) : (sg > 0 ? x1 : x0), ho = (u) => { const f = X ? (u - x0) / (x1 - x0) : (u - z0) / (z1 - z0); const a = X ? h(i, sg > 0 ? j + 1 : j) : h(sg > 0 ? i + 1 : i, j), b = X ? h(i + 1, sg > 0 ? j + 1 : j) : h(sg > 0 ? i + 1 : i, j + 1); return a + (b - a) * f; };
-        const d2 = dark(q);
+        const d2 = !q && p.over && o.complete ? 0.45 : dark(q);   // (a passage's vault seen through the hall's higher door)
         if (X) face(B, ua, e, ub, e, ya, yb, ho(ua), ho(ub), [0, 0, sg], d2, 'wall'); else face(B, e, ua, e, ub, ya, yb, ho(ua), ho(ub), [sg, 0, 0], d2, 'wall');
         rec(X ? [0, sg] : [sg, 0], e, ua, ub, ya, yb, ho(ua), ho(ub), 'head');
       }
@@ -127,8 +133,9 @@ export function lay(ops, top, o) {
     for (const sg of [-1, 1]) {
       const X = p.arch.u === 'x', q = op(X ? i + sg : i, X ? j : j + sg), qi = X ? i + sg : i, qj = X ? j : j + sg;
       if (q && (q.s || head(q, qi, qj))) continue;
-      if (X) { const e = sg > 0 ? x1 : x0, y = under(p, e, 0); face(B, e, z0, e, z1, y, y, h(sg > 0 ? i + 1 : i, j), h(sg > 0 ? i + 1 : i, j + 1), [sg, 0, 0], dark(q), 'wall'); }
-      else { const e = sg > 0 ? z1 : z0, y = under(p, 0, e); face(B, x0, e, x1, e, y, y, h(i, sg > 0 ? j + 1 : j), h(i + 1, sg > 0 ? j + 1 : j), [0, 0, sg], dark(q), 'wall'); }
+      const dq = !q && p.over && o.complete ? 0.45 : dark(q);
+      if (X) { const e = sg > 0 ? x1 : x0, y = under(p, e, 0); face(B, e, z0, e, z1, y, y, h(sg > 0 ? i + 1 : i, j), h(sg > 0 ? i + 1 : i, j + 1), [sg, 0, 0], dq, 'wall'); }
+      else { const e = sg > 0 ? z1 : z0, y = under(p, 0, e); face(B, x0, e, x1, e, y, y, h(i, sg > 0 ? j + 1 : j), h(i + 1, sg > 0 ? j + 1 : j), [0, 0, sg], dq, 'wall'); }
     }
   }
   // the wall tops for stones.js: a list of cells with their corner heights
@@ -137,13 +144,18 @@ export function lay(ops, top, o) {
 
 // the wall core's colours today: warm buff rubble (f110, b014), greyer where rain runs from the top, browner at the
 // foot, dusty earth on the tops; when complete an even cream gypsum plaster
+// (coatEdge: the height over the floor where a niche's coat ends and bare rubble begins)
+export const coatEdge = (x, z) => 2.6 + (fbm(x * 1.3 + 4, z * 1.3, 2) - 0.5) * 2.6;
 export function ruinColour(p, n, dark, kind) {
   const f = fbm(p[0] * 0.5 + p[2] * 0.37, p[1] * 0.6 + p[2] * 0.21, 3), g = fbm(p[0] * 2.3 + 9, p[2] * 2.3 + p[1] * 1.7, 2);
   let c = 0.86 + f * 0.3 + (g - 0.5) * 0.2; const foot = Math.max(0, 1 - p[1] / 0.7) * 0.16;
-  if (kind === 'top') { const e = Math.max(0, Math.min(1, (f - 0.42) * 4)); return [c * (0.98 - e * 0.16), c * (0.93 - e * 0.15), c * (0.84 - e * 0.2)]; }
-  // old gypsum plaster: brown-grey, stained in runs, pale where it has flaked (f029, f190)
-  if (kind === 'back' || kind === 'coat') { const run = Math.max(0, Math.min(1, (fbm((p[0] + p[2]) * 4.1, p[1] * 0.9, 3) - 0.45) * 1.6 + 0.5)), k = (0.48 + run * 0.27) * (0.5 + g * 1.05) * (1 - foot * 1.6) * (1 - 0.35 * Math.max(0, 1 - Math.abs(p[1] - 3.3) / 0.5)), w = Math.max(0, Math.min(1, (f - 0.5) * 5)); return [k * (0.88 + 0.08 * w), k * (0.79 + 0.13 * w), k * (0.68 + 0.18 * w)]; }
-  if (kind === 'soffit') c *= 0.62;
+  if (kind === 'top') { const e = Math.max(0, Math.min(1, (f - 0.42) * 4)); return [c * (0.86 - e * 0.2), c * (0.82 - e * 0.17), c * (0.75 - e * 0.22)]; }
+  // old gypsum coat: pale, stained in runs from the head; where it has fallen off, the rubble's darker mortar (f029, f003, f190)
+  if (kind === 'back' || kind === 'coat') {
+    const run = Math.max(0, Math.min(1, (fbm((p[0] + p[2]) * 4.1, p[1] * 0.9, 3) - 0.45) * 1.6 + 0.5)), ah = kind === 'back' ? 1 - 0.38 * Math.max(0, Math.min(1, (p[1] - 2.2) / 1.1)) : 1, k = (0.58 + run * 0.2) * (0.78 + g * 0.44) * (1 - foot * 0.9) * ah * (kind === 'back' ? 0.62 : 1), edge = kind === 'back' ? coatEdge(p[0], p[2]) : 9;
+    const off = Math.max(0, Math.min(1, Math.max((p[1] - edge) * 3.5, kind === 'coat' ? (0.25 + (fbm((p[0] + p[2]) * 1.1, 2.2, 2) - 0.4) * 2.4 - p[1]) * 4 : -1) + 0.5)), m = k * (1 - 0.3 * off); return [m, m * (0.935 - 0.02 * off), m * (0.86 - 0.03 * off)];
+  }
+  if (kind === 'soffit') c *= 0.5; if (kind === 'jamb') c *= 0.68;
   c *= 1 - foot; return [c, c * 0.955, c * 0.885];
 }
 export function wholeColour(p, n, dark, kind) {
