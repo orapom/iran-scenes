@@ -11,9 +11,11 @@ export const OUTFITS = {
   jacket: { bodies: { man: 0.85, oldman: 0.15 }, parts: ['jacket', 'trousers'] },
   coat: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['coat', 'trousers'] },
   robe: { bodies: { oldman: 1 }, parts: ['robe', 'aba', 'cap'] },                                     // long robe, open cloak, skullcap
-  ihram: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida'] },                              // the pilgrim's two white cloths: wrap and shoulder cloth
-  ihramCovered: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida', 'ridaBoth'] },            // the same with both shoulders covered: everywhere but in tawaf
+  ihram: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida', 'sandals'] },                              // the pilgrim's two white cloths: wrap and shoulder cloth
+  ihramCovered: { bodies: { man: 0.8, oldman: 0.2 }, parts: ['izar', 'rida', 'ridaBoth', 'sandals'] },            // the same with both shoulders covered: everywhere but in tawaf
   thobe: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['robe', 'cap'] },                             // ankle-length robe and skullcap
+  thobeTurban: { bodies: { man: 0.6, oldman: 0.4 }, parts: ['robe', 'turban'] },                      // the same with a wound head cloth
+  kameez: { bodies: { man: 0.75, oldman: 0.25 }, parts: ['kameez', 'trousers', 'cap'] },              // knee-long loose shirt over loose trousers, skullcap
   boy: { bodies: { boy: 1 }, parts: ['tshirt', 'trousers'] },
   boyLong: { bodies: { boy: 1 }, parts: ['longsleeve', 'trousers'] },
   girl: { bodies: { girl: 1 }, parts: ['longsleeve', 'trousers'] },                                   // hair in a ponytail

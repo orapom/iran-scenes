@@ -4,6 +4,7 @@
 // own coordinates; walking swings legs, arms and cloth in the vertex shader.
 // Per instance: iC0 = (skin, hair, top, bottom), iC1 = (shoe, acc, acc2, top roughness): sRGB packed as r*65536+g*256+b;
 // iP0 = (walk phase, phase rate rad/s, stride amplitude rad, hip height m); iP1 = (beard 0..1, hair 0..1, female, eye tone).
+import { GAIT_GLSL } from './gait.js';
 import { MeshPhysicalMaterial, MeshStandardMaterial, DoubleSide, Color } from 'three';
 
 const VERT_HEAD = /* glsl */`
@@ -17,9 +18,8 @@ attribute vec4 iC0; attribute vec4 iC1; attribute vec4 iP0; attribute vec4 iP1;
 uniform float uTime;
 varying vec3 vCol; varying vec3 vCol2; varying vec4 vMisc; varying vec3 vFeat; varying vec3 vObj; varying vec4 vP1;
 vec3 unpackRGB(float f) { f = min(floor(f + 0.5), 16777215.0); float r = floor(f / 65536.0); f -= r * 65536.0; float g = floor(f / 256.0); float b = f - g * 256.0; return pow(vec3(r, g, b) / 255.0, vec3(2.2)); }
-vec3 fwdRot(vec3 p, float py, float a) { float c = cos(a), s = sin(a); float dy = p.y - py, dz = p.z; return vec3(p.x, py + c * dy + s * dz, -s * dy + c * dz); }
 vec3 fwdRotN(vec3 n, float a) { float c = cos(a), s = sin(a); return vec3(n.x, c * n.y + s * n.z, -s * n.y + c * n.z); }
-float pA1, pA2;
+${GAIT_GLSL}
 `;
 const VERT_NORMAL = /* glsl */`
 #ifdef USE_BATCHING
@@ -30,25 +30,19 @@ const VERT_NORMAL = /* glsl */`
   iP0 = texelFetch(uPData, at + ivec2(2, 0), 0); iP1 = texelFetch(uPData, at + ivec2(3, 0), 0);
 }
 #endif
-{
-  float ph = iP0.x + uTime * iP0.y, A = iP0.z, sw = sin(ph), cw = cos(ph), side = aSwing.x, kind = aSwing.y;
-  pA1 = 0.0; pA2 = 0.0;
-  if (A > 0.0) {
-    if (kind > 0.5 && kind < 2.5) { pA1 = side * A * sw; if (kind > 1.5) pA2 = -A * 1.3 * max(0.0, side * cw); }
-    else if (kind > 2.5 && kind < 4.5) { pA1 = -side * A * 0.75 * sw; if (kind > 3.5) pA2 = 0.4 * A * max(0.0, -side * sw); }
-    else if (kind > 4.5) pA1 = side * A * 0.4 * sw * aSwing.w;
-  }
-}
-vec3 objectNormal = fwdRotN(vec3(normal), pA1 + pA2);
+float pPh = iP0.x + uTime * iP0.y;
+pSwing(aSwing, position.z, pPh, iP0.z, iP0.w);
+//#gesture
+vec3 objectNormal = fwdRotN(vec3(normal), pA1 + pA2 + pA3);
 #ifdef USE_TANGENT
   vec3 objectTangent = vec3(tangent.xyz);
 #endif
 `;
 const VERT_BEGIN = /* glsl */`
 vec3 transformed = vec3(position);
-if (pA2 != 0.0) transformed = fwdRot(transformed, aSwing.w, pA2);
-if (pA1 != 0.0) transformed = fwdRot(transformed, aSwing.z, pA1);
-if (iP0.z > 0.0) transformed.y -= iP0.w * (1.0 - cos(iP0.z * sin(iP0.x + uTime * iP0.y)));
+//#before
+transformed = pMove(transformed, aSwing, iP0.w);
+if (iP0.z > 0.0) transformed.y += pBobAt(pPh, iP0.z, iP0.w);
 vObj = position; vFeat = aFeat; vP1 = iP1;
 {
   float slot = aSlot.x;
@@ -63,7 +57,7 @@ vObj = position; vFeat = aFeat; vP1 = iP1;
   else if (slot < 7.5) { pk = -1.0; rough = 0.85; }
   else if (slot < 8.5) { pk = iC1.y; pk2 = iC1.z; rough = 0.82; sheen = 0.45; }
   else if (slot < 10.5) { pk = -1.0; rough = slot < 9.5 ? 0.3 : 0.12; }
-  else { pk2 = iC0.y; }
+  else { pk2 = iC0.y; rough = 0.66; }
   col = pk < 0.0 ? (slot < 7.5 ? vec3(0.03, 0.028, 0.026) : slot < 9.5 ? vec3(0.02) : vec3(0.03, 0.035, 0.045)) : unpackRGB(pk);
   vec3 col2 = pk2 < 0.0 ? col : unpackRGB(pk2);
   vCol = col; vCol2 = col2; vMisc = vec4(slot, aSlot.y, rough, sheen);
@@ -71,7 +65,7 @@ vObj = position; vFeat = aFeat; vP1 = iP1;
 `;
 const FRAG_HEAD = /* glsl */`
 varying vec3 vCol; varying vec3 vCol2; varying vec4 vMisc; varying vec3 vFeat; varying vec3 vObj; varying vec4 vP1;
-float gEye = 0.0;
+float gEye = 0.0, gFold = -1.0, gSeed = 0.0;
 float aas(float e, float x) { float w = fwidth(x) * 0.75 + 1e-5; return smoothstep(e - w, e + w, x); }
 float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float hairline(float th, float fem) {
@@ -148,6 +142,25 @@ vec3 printColor(vec3 base, vec3 motif, vec3 o) {
   return c;
 }
 `;
+// folds of cloth finer than the mesh: long ones that hang from the shoulders and hips, slanting ones over the body
+// (only with the option `folds`): a height in metres
+const FRAG_FOLDS = /* glsl */`
+float fHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float fNoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(fHash(i), fHash(i + vec3(1, 0, 0)), f.x), mix(fHash(i + vec3(0, 1, 0)), fHash(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(fHash(i + vec3(0, 0, 1)), fHash(i + vec3(1, 0, 1)), f.x), mix(fHash(i + vec3(0, 1, 1)), fHash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+float foldH(vec3 o, float seed) {   // 0 in the valleys, 1 on the ridges
+  vec2 d = o.xz / (length(o.xz) + 0.03); float up = smoothstep(0.75, 1.0, o.y), a = fNoise(vec3(d * 1.6 + seed, o.y * 1.7));
+  float hang = fNoise(vec3(d * 4.0 + a * 1.6 + seed * 3.0, o.y * 0.9 + seed)), slant = fNoise(vec3(d * 2.3 + seed * 5.0, o.y * 9.0 + d.x * 5.5 + a * 3.0));
+  hang = 1.0 - abs(2.0 * hang - 1.0); slant = 1.0 - abs(2.0 * slant - 1.0);
+  return mix(hang * hang * (3.0 - 2.0 * hang), 0.45 * hang + 0.55 * slant, up);
+}
+`;
+const FRAG_FOLD_NORMAL = /* glsl */`
+#include <normal_fragment_maps>
+if (gFold >= 0.0) { vec3 dx = dFdx(vViewPosition), dy = dFdy(vViewPosition), r1 = cross(dy, normal), r2 = cross(normal, dx); float det = dot(dx, r1); det *= float(gl_FrontFacing) * 2.0 - 1.0;
+  vec3 e = vec3(0.004, 0.0, 0.0), gr = (vec3(foldH(vObj + e, gSeed), foldH(vObj + e.yxz, gSeed), foldH(vObj + e.yzx, gSeed)) - gFold) * (0.014 / e.x * (1.0 - 0.7 * smoothstep(1.3, 1.45, vObj.y)));
+  vec2 dh = vec2(dot(gr, dFdx(vObj)), dot(gr, dFdy(vObj))); vec3 g = sign(det) * (dh.x * r1 + dh.y * r2); normal = normalize(abs(det) * normal + clamp(g, -abs(det), abs(det))); }
+`;
 const FRAG_COLOR = /* glsl */`
 #include <color_fragment>
 {
@@ -155,24 +168,30 @@ const FRAG_COLOR = /* glsl */`
   if (slot > 10.5) alb = faceColor(vCol, vCol2, vFeat, vP1);
   else if (slot > 7.5 && slot < 8.5) alb = printColor(vCol, vCol2, vObj);
   else if (slot > 1.5 && slot < 6.5) alb *= 0.94 + 0.06 * hsh(floor(vObj.xy * 420.0 + vObj.z * 97.0));   // the weave
+  #ifdef PEOPLE_FOLDS
+  if ((slot > 1.5 && slot < 3.5) || (slot > 4.5 && slot < 5.5) || (slot > 7.5 && slot < 8.5)) { gSeed = floor(vP1.w * 64.0) * 0.11; gFold = foldH(vObj, gSeed); alb *= mix(0.74, 1.04, smoothstep(0.05, 0.62, gFold)); }
+  #endif
   diffuseColor.rgb = alb * mix(1.0, vMisc.y, 0.9);
 }
 `;
 
-export function peopleMaterial(far = false, shared = null) {
+// folds: also the fine folds of the clothes, drawn per pixel (for people seen from close; off by default)
+export function peopleMaterial(far = false, shared = null, { folds = false } = {}) {
   const uniforms = shared || { uTime: { value: 0 }, uFill: { value: new Color(0, 0, 0) } };
   const m = far ? new MeshStandardMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, side: DoubleSide })
     : new MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.8, metalness: 0, sheen: 1, sheenRoughness: 0.5, sheenColor: new Color(0.3, 0.3, 0.3), side: DoubleSide });
+  if (folds) m.defines = { ...m.defines, PEOPLE_FOLDS: 1 };
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = uniforms.uTime; sh.uniforms.uFill = uniforms.uFill; if (m.userData.pdata) sh.uniforms.uPData = m.userData.pdata;
     sh.vertexShader = VERT_HEAD + sh.vertexShader.replace('#include <beginnormal_vertex>', VERT_NORMAL).replace('#include <begin_vertex>', VERT_BEGIN);
-    sh.fragmentShader = FRAG_HEAD + 'uniform vec3 uFill;\n' + sh.fragmentShader
+    sh.fragmentShader = FRAG_HEAD + (folds ? FRAG_FOLDS : '') + 'uniform vec3 uFill;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', FRAG_COLOR)
+      .replace('#include <normal_fragment_maps>', folds ? FRAG_FOLD_NORMAL : '#include <normal_fragment_maps>')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(vMisc.z, 0.18, gEye);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (vMisc.x > 9.5 && vMisc.x < 10.5) totalEmissiveRadiance += vec3(0.42, 0.5, 0.62) * 0.55;\ntotalEmissiveRadiance += diffuseColor.rgb * uFill;')
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_SHEEN\nmaterial.sheenColor = vec3(vMisc.w * 0.32) * (0.6 + 0.4 * diffuseColor.rgb / max(0.04, max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b))));\n#endif');
   };
-  m.customProgramCacheKey = () => (far ? 'people-far-v1' : 'people-v1');
+  m.customProgramCacheKey = () => ((far ? 'people-far-v2' : 'people-v2') + (folds ? 'f' : ''));
   m.userData.uniforms = uniforms;
   return m;
 }

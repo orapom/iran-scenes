@@ -92,12 +92,11 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
 
 ## Known limits (next steps)
 
-- The manteau's skirt starts a little proud of the waist (a small step at the hips); the headscarf's lower edge is
-  ragged where it meets the coat.
 - Short hair is a shell with a drawn hairline; no strands or volume beyond that. No women's hair styles except the
   girl's ponytail.
 - Shirts have a high round collar, no open collar or buttons.
-- Walking is a cheap sway (stiff hip swing, knee flex); fine at a distance, mechanical up close.
+- Seen from 1-3 m faces, hair and hands still look like a doll's; a walking robe shows a speck of its sleeve through the cloak's back.
+- The open jacket's shirt front has a stepped edge up close. Walkers faster than ~1 m/s take quick steps (the stride is capped at 0.4 rad).
 
 ## Changes
 - 2026-12-22: outfits `ihram` and `thobe`, palette `haram` (Masjid al-Haram), option `orbit` (walkers circle a centre). Additive; no existing caller changes.
@@ -105,3 +104,11 @@ Geometries are built once per body+outfit+pose+level and cached across scenes.
   the other poses; arms and shins now drawn (they were missing). New outfit `ihramCovered` (both shoulders covered: the
   Mas'a, halls, plazas) and palette `haramHalls`. Only Masjid al-Haram uses these; nothing else changes.
 - 2026-12-22: pure white (`#ffffff`) was drawn as pure red (a rounding error in unpacking the colour); fixed.
+- 2026-12-22: people walk with planted feet (`gait.js`: each foot stays put on the ground while it bears weight, rolls off the
+  toes and lands on the heel; stride and pace follow the walking speed, so slow walkers take short steps). Shoes at the
+  foot's true length (they were ~5 cm too long), shoulders that slope into the neck, rounded sleeves, skirts and cloaks
+  cut closer and moving with the legs, head cloths that lie on the crown (no point), long coats without the step at the hips.
+  Applies to every scene; no call changes.
+- 2026-12-22: new, asked for by name only: outfits `kameez` and `thobeTurban`; `ihram` / `ihramCovered` with sandals, a
+  crossed opening and an overlapping wrap; level `'mid'` (~3,000 triangles) in `geometryFor`; `peopleMaterial(far, shared, { folds: true })`,
+  fine folds drawn per pixel for people seen from close. Points on the head carry the swing kind `SW.HEAD`, so a scene can turn heads.

@@ -5,7 +5,8 @@ import {
   Group, InstancedMesh, InstancedBufferAttribute, BatchedMesh, DataTexture, RGBAFormat, FloatType, Matrix4, Quaternion, Vector3, Euler, PlaneGeometry, MeshBasicMaterial, CanvasTexture,
 } from 'three';
 import { rng } from '../../tex.js';
-import { personGeometry, WALK_AMP } from './figure.js';
+import { personGeometry } from './figure.js';
+import { strideAmp, strideRate } from './gait.js';
 import { OUTFITS, CHILD_OUTFITS } from './outfits.js';
 import { PALETTES, FALLBACK } from './palettes.js';
 import { BODIES } from './body.js';
@@ -200,9 +201,10 @@ export function makePeople(opts = {}) {
   const legLenOf = (r) => geoOf(keyOf(r, tiers[0] || 'near')).userData.legLen;
   function personData(r) {
     const c = r.colors, L = r.legLen ?? (r.legLen = legLenOf(r));
-    r.rate = r.walking && o.move && !o.still ? (2 * Math.PI * r.speed) / (4 * L * Math.sin(WALK_AMP) * r.scale) : 0;
+    const A = r.walking ? strideAmp(r.speed || 1, L) : 0;
+    r.rate = r.walking && o.move && !o.still ? strideRate(r.speed, L, A, r.scale) : 0;
     return [pack(c.skin), pack(c.hair), pack(c.top), pack(c.bottom), pack(c.shoe), pack(c.acc), pack(c.acc2), c.rough,
-      r.phase, r.rate, r.walking ? WALK_AMP : 0, L, c.beard, c.hairAmt, BODIES[r.body].sex === 'f' ? 1 : 0, c.eye];
+      r.phase, r.rate, A, L, c.beard, c.hairAmt, BODIES[r.body].sex === 'f' ? 1 : 0, c.eye];
   }
   function writeNear(r) {
     const g = r.M.mesh.geometry, d = personData(r);

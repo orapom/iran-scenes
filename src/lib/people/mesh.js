@@ -9,7 +9,8 @@ import { Vector3, BufferGeometry, Float32BufferAttribute, CatmullRomCurve3 } fro
 // colour slots; the shader picks each vertex's colour from the person's own set
 export const SLOT = { SKIN: 0, HAIR: 1, TOP: 2, BOTTOM: 3, SHOE: 4, ACC: 5, ACC2: 6, SOLE: 7, PATTERN: 8, PHONE: 9, SCREEN: 10, HEAD: 11 };
 // walking: aSwing.y kinds
-export const SW = { NONE: 0, THIGH: 1, SHIN: 2, ARM: 3, FORE: 4, CLOTH: 5 };
+// (HEAD: 10 + how much the point goes with the head when it turns, 0..1; the library itself leaves heads still)
+export const SW = { NONE: 0, THIGH: 1, SHIN: 2, ARM: 3, FORE: 4, CLOTH: 5, FOOT: 7, HEAD: 10 };
 
 const ZF = [0, 0, 0], ZS = [0, 0, 0, 0], TAU = Math.PI * 2;
 export const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -179,14 +180,14 @@ export function drape(g, pts, o) {
     g.t(a, c, b); g.t(b, c, d);
   }
   if (!o.openTop) {
-    const r0 = rad[0].reduce((a, b) => a + b, 0) / N, p = g.v(new Vector3(cx, ys[0] + (o.topRise ?? r0 * 0.55), cz), o.slot ? o.slot(0, ys[0], new Vector3(cx, ys[0], cz)) : 0, 1, ZF, ZS);
+    const r0 = rad[0].reduce((a, b) => a + b, 0) / N, p = g.v(o.topAt ? o.topAt.clone() : new Vector3(cx, ys[0] + (o.topRise ?? r0 * 0.55), cz), o.slot ? o.slot(0, ys[0], new Vector3(cx, ys[0], cz)) : 0, 1, ZF, ZS);
     for (let j = 0; j < N; j++) g.t(p, base + j, base + ((j + 1) % N));
   }
   // the hem: turned in a little and closed underneath
   const e = base + (K - 1) * N, yb = ys[K - 1], inner = g.n;
   for (let j = 0; j < N; j++) {
     const th = (j / N) * TAU, x = g.P[(e + j) * 3], z = g.P[(e + j) * 3 + 2];
-    const p = new Vector3(cx + (x - cx) * 0.96, yb + 0.008, cz + (z - cz) * 0.96);
+    const p = new Vector3(cx + (x - cx) * 0.96, g.P[(e + j) * 3 + 1] + 0.008, cz + (z - cz) * 0.96);   // along the hem, however it runs
     g.v(p, o.slot ? o.slot(th, yb, p) : 0, 0.6, ZF, o.sw ? o.sw(p, yb) : ZS);
   }
   for (let j = 0; j < N; j++) { const a = e + j, b = e + ((j + 1) % N), c = inner + j, d = inner + ((j + 1) % N); g.t(a, c, b); g.t(b, c, d); }
