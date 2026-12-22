@@ -28,7 +28,7 @@ export function aine(S, kind) {
       q = instanceMatrix * q; r = r * mat3(instanceMatrix);
       #endif
       vWp = (modelMatrix * q).xyz; vWn = r * normal; }`);
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn; uniform vec3 uNear[6]; vec3 fac, lean; float paint, edge, glint;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp, vWn; uniform vec3 uNear[6]; vec3 fac, lean; float paint, edge, glint, sheen; float vFar() { return smoothstep(5.0, 22.0, distance(vWp, cameraPosition)); }')
       .replace('#include <map_fragment>', `
         { vec4 t = texture2D(map, vMapUv); paint = smoothstep(0.3, 0.6, t.a);
           vec3 aw = abs(normalize(vWn)); vec2 p = aw.x > aw.y && aw.x > aw.z ? vWp.zy : (aw.y > aw.z ? vWp.xz : vWp.xy);
@@ -41,14 +41,14 @@ export function aine(S, kind) {
           fac = fract(fac + bi * vec3(0.37, 0.61, 0.23)); vec3 v = normalize(cameraPosition - vWp); vec3 Nw = normalize(vWn); if (dot(Nw, v) < 0.0) Nw = -Nw;
           // the plaster under the glass is laid in broad facets, each a little out of true: whole planes catch a lamp or fall dark (cei1, cei2)
           vec2 G2 = vec2(p.x + p.y, p.x - p.y) / 1.5, I2 = floor(G2); vec3 big = fract(sin(vec3(dot(I2, vec2(12.99, 78.23)), dot(I2, vec2(39.35, 11.13)), dot(I2, vec2(73.1, 27.9)))) * 43758.55); Nw = normalize(Nw + (big - 0.5) * 0.3); float far = smoothstep(6.0, 28.0, d); vec3 rv = reflect(-v, Nw); float hot = 0.0;
-          for (int i = 0; i < 6; i++) { vec3 L = uNear[i] - vWp; float dl = length(L); L /= dl; hot += (0.75 * pow(max(dot(rv, L), 0.0), 6.0) + 0.5 * max(dot(Nw, L), 0.0) / (1.0 + 0.12 * dl * dl) * 6.0) / (1.0 + 0.012 * dl * dl); } hot = min(hot, 1.6);
+          for (int i = 0; i < 6; i++) { vec3 L = uNear[i] - vWp; float dl = length(L); L /= dl; hot += (0.75 * pow(max(dot(rv, L), 0.0), 6.0) + 0.5 * max(dot(Nw, L), 0.0) / (1.0 + 0.12 * dl * dl) * 6.0) / (1.0 + 0.012 * dl * dl); } hot = min(hot, 1.6); sheen = hot * hot;   // round the lamps the glass goes silvery (cei1)
           glint = smoothstep(0.965 - 0.2 * hot, 1.0, fract(fac.x * 11.0 + dot(v, (fac - 0.5) * 9.0))) * mix(1.0, 0.12 + 0.9 * smoothstep(0.4, 1.0, hot), far);
           diffuseColor.rgb *= vec3(0.98, 0.98, 0.93) * mix(0.07 + 0.34 * fac.z * fac.z, 0.23, far * 0.8) * (0.78 + 0.36 * big.y) * (0.5 + 1.35 * hot); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.34, 0.31), edge * 0.18); diffuseColor.rgb = mix(diffuseColor.rgb, t.rgb / max(t.a, 0.01), paint); }`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.55, max(paint, edge * 0.5));')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, 0.62, vFar()), 0.55, max(paint, edge * 0.5));')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1.0 - max(paint * 0.8, edge * 0.5));')
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 pv = mat3(viewMatrix) * (lean * 0.62 * (1.0 - paint)); normal = normalize(normal + pv - dot(pv, normal) * normal); }')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n{ vec3 pv = mat3(viewMatrix) * (lean * mix(0.62, 0.3, vFar()) * (1.0 - paint)); normal = normalize(normal + pv - dot(pv, normal) * normal); }')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += (1.0 - paint) * vec3(1.0, 0.9, 0.72) * glint * (1.3 + 3.2 * step(0.72, fac.y)) + diffuseColor.rgb * vec3(1.0, 0.9, 0.74) * (0.05 + 0.26 * paint);`);
+        totalEmissiveRadiance += (1.0 - paint) * vec3(1.0, 0.9, 0.72) * (glint * (1.3 + 3.2 * step(0.72, fac.y)) + 0.2 * min(sheen, 0.55) * (0.3 + fac.y)) + diffuseColor.rgb * vec3(1.0, 0.9, 0.74) * (0.05 + 0.26 * paint);`);
   };
   m.customProgramCacheKey = () => 'irs-aine'; return m;
 }

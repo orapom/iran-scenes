@@ -212,7 +212,7 @@ export function mats(ctx) {
     get leaf() { return lazy('leaf', () => K.lit(new MeshStandardMaterial({ color: '#4c6b35', roughness: 0.9 }), 0.25)); }, get asphalt() { return std('asphalt', { color: '#55565a', roughness: 0.95 }); },
     get lampIn() { return lazy('lampIn', () => new MeshBasicMaterial({ color: '#ffe9c4' })); },
     // far blocks of flats: rows of windows by world height, a share of them lit at night
-    get flats() { return lazy('flats', () => { const m = new MeshStandardMaterial({ color: '#c4ae88', roughness: 0.95 }); m.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp;
+    get flats() { return lazy('flats', () => { const m = new MeshStandardMaterial({ color: '#d2c3a6', roughness: 0.95 }); m.onBeforeCompile = (sh) => { sh.uniforms.uLamp = U.uLamp;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp; varying vec3 vNo; varying float vId;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp = (modelMatrix * instanceMatrix * vec4(position, 1.0)).xyz; vec2 c0 = instanceMatrix[3].xz; vId = fract(sin(dot(c0, vec2(12.99, 78.23))) * 43758.55); vNo = normal;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp; varying vec3 vWp; varying vec3 vNo; varying float vId; float gW, gR;').replace('#include <color_fragment>', `#include <color_fragment>
         { vec2 q = vec2((abs(vNo.x) > 0.5 ? vWp.z : vWp.x) / 3.4, vWp.y / 3.3); vec2 f = fract(q); gR = fract(sin(dot(floor(q), vec2(12.9, 78.2)) + floor(vWp.x / 44.0) * 3.1) * 43758.5); gW = abs(vNo.y) > 0.5 ? 0.0 : step(0.25, f.x) * step(f.x, 0.75) * step(0.3, f.y) * step(f.y, 0.78);

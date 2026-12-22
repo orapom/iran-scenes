@@ -4,6 +4,13 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Times are from the build logs in `briefs/`; which pass went into which commit is inferred from the commit times and
 the files each commit adds. The scene had no uncommitted changes when this folder was made.
 
+## 2026-12-22: pass 12 (short)
+- **Changed, from the Codex review of pass 10:** the city's nearer roofs carry set-back storeys, stair heads, tanks and
+  sheds, and its walls are paler (air5); the halls' mirror work is duller far off and silvery round the lamps (cei1).
+- **Reviewed by:** the session, against the photos; Codex reviews this version at the start of the next pass.
+- **Left:** what pass 11 left; the mirror work still shows fine bright lines close up; the air views are still over the
+  frame budget (about 11 to 13 ms at 1280x800 in the test browser).
+
 ## 2026-12-22: pass 11 (short)
 - **Changed, from the Codex reviews of passes 9 and 10:** the golden minaret's gallery is open between its posts, with a
   lattice core, a ribbed teal ceiling and a fringe of drops (c1, c7); the Azadi gold iwan has four graduated niches up
