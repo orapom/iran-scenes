@@ -50,9 +50,9 @@ const surface = {
       float fres = 0.04 + 0.96 * pow(1.0 - max(0.02, dot(n, v)), 5.0);
       // what shows through: the channel's dark green over stone, amber at its edges; turquoise; ochre; pale green
       vec3 deep = kind < 0.5 ? mix(vec3(0.075, 0.105, 0.045), vec3(0.30, 0.20, 0.06), smoothstep(1.2, 1.95, ax + (a.r - 0.5) * 0.8))
-        : kind < 1.5 ? vec3(0.13, 0.36, 0.31) : kind < 2.5 ? vec3(0.235, 0.15, 0.06) * (0.8 + 0.4 * b.r) : kind < 3.5 ? vec3(0.26, 0.34, 0.21) : vec3(0.17, 0.15, 0.075) * (0.7 + 0.6 * b.r);
+        : kind < 1.5 ? vec3(0.13, 0.36, 0.31) : kind < 2.5 ? vec3(0.42, 0.235, 0.07) * (0.8 + 0.4 * b.r) : kind < 3.5 ? vec3(0.26, 0.34, 0.21) : vec3(0.17, 0.15, 0.075) * (0.7 + 0.6 * b.r);
       deep *= (0.75 + 0.5 * a.r) * mix(1.0, 0.05, uNight);
-      vec3 col = mix(deep, refl, clamp(0.05 + fres * 0.95, 0.0, 1.0));
+      vec3 col = mix(deep, refl, clamp(0.05 + fres * 0.95, 0.0, 1.0) * (kind > 1.5 && kind < 2.5 ? 0.62 : 1.0));   // the shallow sheet shows its floor
       // white water where the cascade lands, breaking up downstream, and round the jets
       float fn = texture2D(tNoise, p * vec2(1.9, 0.7) + vec2(0.0, uTime * 0.45)).a * 0.5 + texture2D(tNoise, p * vec2(3.7, 1.3) + vec2(0.3, uTime * 0.6)).b * 0.35 + b.g * 0.28;
       float foam = smoothstep(0.62, 0.95, fn + 0.62 * exp(-max(dz, 0.0) * 2.4) * step(0.0, dz) + 0.12 * churn) + smoothstep(0.75, 1.0, fn + ring * 0.42) * 0.6;

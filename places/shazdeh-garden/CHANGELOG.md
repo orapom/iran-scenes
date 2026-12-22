@@ -2,6 +2,14 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: colours of the set view
+- **Changed:** beside r01, part by part: the field-stone walls lighter with softer joints, the steps' brick paler, the
+  shallow sheet round the big pool ochre again, fresher green in the planes, a darker dead tree.
+- **Reviewed by:** own nine-part comparison with r01 and r03. Codex: unavailable (usage limit) for the finished version;
+  the next pass must ask again.
+- **Left:** as below; the set view's trees show few of the pale trunks of r01; the fountains stand higher than in r01
+  (they follow r02); no clouds as in r01 unless the sky picker gives them.
+
 ## 2026-12-22: the gatehouse, the front buildings and the court before the gate
 - **Changed:** new, from the survey's plan (r46) and photos r62–r86: the gatehouse with its tiled fronts (tile patterns
   drawn in code), portal with the garden's name, twin columns, waving garden side, arcaded upper floor, wooden eaves;

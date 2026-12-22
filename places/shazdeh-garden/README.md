@@ -63,9 +63,10 @@ visitors as silhouettes, the pavilion lit.
 - `src/places.js` puts the garden ~2.5 km south of its true position (see NOTES.md); not changed here.
 
 ## Frame time
-2560×1600 on the preview machine, with many other builds running (load 50–120, so an upper bound): ~8.5 ms day and
-night for the set view (the first build measured 7.6–7.9 ms at load ~30); the trees are ~3 ms of it. Walking and flying
-at 1280×800: 3–8 ms. To be measured again on a quiet machine. Start-up ~1.2–1.5 s.
+2560×1600 on the preview machine while many other builds ran (load 25–50), best of 25 frames, the version before and
+this one measured in turn: 8.8–11.7 ms now, 6.9–14.4 ms before. So it is over the ~6 ms target as measured there, and
+probably 1–2 ms dearer than before; the trees are ~3 ms of it. To be measured again on a quiet machine, and the foliage
+thinned further if it stays over. Walking and flying at 1280×800: 3–8 ms. Start-up ~1.2–1.6 s.
 
 ## History of the place
 The garden was first built on the orders of Mohammad Hasan Khan Sardar Iravani, then governor of Kerman; its buildings

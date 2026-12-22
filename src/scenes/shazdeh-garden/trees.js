@@ -156,7 +156,7 @@ export function build(ctx, list = plantingList()) {
     if (t.kind === 'dead') { dead(t); continue; }
     if (t.kind === 'cypress') {
       limb(t, V(t.x, t.y - 0.4, t.z), V(t.x, t.y + h * 0.8, t.z), h * 0.014, 0.4, [0.42, 0.36, 0.3]);
-      crown(t, V(t.x, t.y + h * 0.5 + 0.5, t.z), h * 0.15 * w, h * 0.5 - 0.3, Math.round(h * 24 * w * q0), 1.75 * sz, { cone: true, needle: true, dark: 0.62 }); continue;
+      crown(t, V(t.x, t.y + h * 0.5 + 0.5, t.z), h * 0.15 * w, h * 0.5 - 0.3, Math.round(h * 18 * w * q0), 1.75 * sz, { cone: true, needle: true, dark: 0.62 }); continue;
     }
     if (t.kind === 'poplar') {
       limb(t, V(t.x, t.y - 0.4, t.z), V(t.x, t.y + h * 0.8, t.z), h * 0.011, 0.4, [0.8, 0.78, 0.7]);
@@ -172,12 +172,12 @@ export function build(ctx, list = plantingList()) {
     limb(t, V(t.x, t.y - 0.4, t.z), F, tr, 0.74, bark); limb(t, V(t.x, t.y - 0.4, t.z), V(t.x + lean.x * 0.12, t.y + 1.1, t.z + lean.z * 0.12), tr * 1.35, 0.72, bark);
     for (let k = 0; k < 4; k++) { const a = k * 1.7 + r(), m = V(F.x + Math.cos(a) * h * 0.07, t.y + h * R(0.48, 0.6), F.z + Math.sin(a) * h * 0.07); limb(t, F.clone(), m, tr * 0.62, 0.7, bark); limb(t, m, V(m.x + Math.cos(a) * h * 0.07, m.y + h * 0.2, m.z + Math.sin(a) * h * 0.07), tr * 0.42, 0.4, bark); }
     const ry = (h - foot) / 2, rx = (elm ? 0.19 : 0.225) * h * w;
-    crown(t, V(t.x, t.y + foot + ry, t.z), rx, ry, Math.round(h * 27 * q0 * w), 2.1 * sz, { lobes: 7, dark: 0.6 });
+    crown(t, V(t.x, t.y + foot + ry, t.z), rx, ry, Math.round(h * 21 * q0 * w), 2.1 * sz, { lobes: 7, dark: 0.6 });
   }
   // the dead tree: a tall bare trunk forking into pale limbs, four orders of branches (r35)
   function dead(t) {
     const grow = (a, dir, len, rad, depth) => {
-      const b = a.clone().addScaledVector(dir, len), m = a.clone().lerp(b, 0.5).add(V(R(-0.06, 0.06) * len, 0, R(-0.06, 0.06) * len)), col = [0.86, 0.8, 0.72];
+      const b = a.clone().addScaledVector(dir, len), m = a.clone().lerp(b, 0.5).add(V(R(-0.06, 0.06) * len, 0, R(-0.06, 0.06) * len)), col = [0.62, 0.55, 0.47];
       limb(t, a, m, rad, 0.86, col); limb(t, m, b, rad * 0.86, 0.8, col); if (!depth) return;
       const n = depth > 3 ? 3 : 2 + (r() < 0.6 ? 1 : 0), a0 = r() * 6.28;
       for (let k = 0; k < n; k++) { const a1 = a0 + k * 6.28 / n + R(-0.4, 0.4), sp = R(0.45, 0.95); grow(b.clone(), dir.clone().multiplyScalar(0.8).add(V(Math.cos(a1) * sp, R(-0.05, 0.25), Math.sin(a1) * sp)).normalize(), len * R(0.55, 0.8), rad * 0.6, depth - 1); }

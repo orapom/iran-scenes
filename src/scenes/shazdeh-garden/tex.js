@@ -174,11 +174,11 @@ export function rubbleTextures(S = 768, seed = 501) {
     }
     const e = d2 - d1, m = Math.min(1, Math.max(0, (e - 0.045) / 0.08)), edge = Math.min(1, Math.max(0, (e - 0.045) / 0.4));
     const fine = fbm(nB, u0 * 64, v0 * 64, 3), k = (y * S + x) * 4, face = (Math.cos(b.a) * bx + Math.sin(b.a) * by) * N * b.t;
-    const L = (0.8 + 0.42 * fine) * (0.8 + 0.22 * edge) * (1 + face * 0.4), ml = 0.62 + 0.3 * fine;
-    for (let c = 0; c < 3; c++) px[k + c] = Math.min(255, b.c[c] * L * 1.06 * m + [150, 126, 98][c] * ml * (1 - m));
+    const L = (0.9 + 0.5 * fine) * (0.9 + 0.12 * edge) * (1 + face * 0.4), ml = 0.62 + 0.3 * fine;
+    for (let c = 0; c < 3; c++) px[k + c] = Math.min(255, b.c[c] * L * 1.06 * m + [178, 152, 122][c] * ml * (1 - m));
     px[k + 3] = 255; h[y * S + x] = m * (0.55 + 0.45 * Math.sqrt(edge)) + face * m * 0.8 + (fine - 0.5) * 0.22;
   }
-  return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 3.2), S) };
+  return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 2.0), S) };
 }
 
 // Brick on edge (the steps' risers and treads, and, wet and dark, the walls behind the cascades): narrow buff bricks,
@@ -191,8 +191,8 @@ export function brickTreadTextures(S = 512, seed = 611) {
     const j = Math.floor(y / S * rows), fy = y / S * rows - j, uu = x / S * nx + (j % 2) * 0.5, i = Math.floor(uu) % nx, fx = uu - Math.floor(uu);
     const d = Math.min(Math.min(fx, 1 - fx) * 7, Math.min(fy, 1 - fy) * 20), m = Math.min(1, Math.max(0, d - 0.35) / 0.6), t = tone[j * nx + i];
     const n = fbm(nB, x / S * 64, y / S * 64, 3), L = t[0] * (0.78 + 0.4 * n), k = (y * S + x) * 4;
-    const c = t[1] < 0.2 ? [204, 160, 124] : [214, 184, 148];
-    for (let q = 0; q < 3; q++) px[k + q] = Math.min(255, c[q] * L * m + [150, 132, 110][q] * (0.8 + 0.3 * n) * (1 - m));
+    const c = t[1] < 0.2 ? [216, 178, 146] : [226, 200, 168];
+    for (let q = 0; q < 3; q++) px[k + q] = Math.min(255, c[q] * L * m + [178, 156, 130][q] * (0.8 + 0.3 * n) * (1 - m));
     px[k + 3] = 255; h[y * S + x] = m * 0.8 + (n - 0.5) * 0.3;
   }
   return { map: dataTex(px, S, S, true), normalMap: dataTex(normalTex(h, S, 2.0), S) };

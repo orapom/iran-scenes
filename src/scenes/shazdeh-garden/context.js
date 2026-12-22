@@ -65,7 +65,7 @@ export function stonework(S) {
     pave: M({ map: pv.map, roughnessMap: pv.roughnessMap, normalMap: pv.normalMap, color: 0xf6e6d6, normalScale: new Vector2(0.7, 0.7) }, 'pave', 0.9),
     rubble: M({ map: rb.map, normalMap: rb.normalMap, roughness: 0.92, normalScale: new Vector2(1, 1) }, 'rub', 1.25, 'wall'),
     cope: M({ map: st.map, normalMap: st.normalMap, color: 0xe2d3bf, roughness: 0.85 }, 'cope', 0.9, 'wall'),
-    wet: M({ map: br.map, normalMap: br.normalMap, color: 0x8f7452, roughness: 0.4 }, 'wet', 1.2, 'wall'),
+    wet: M({ map: br.map, normalMap: br.normalMap, color: 0x8c7658, roughness: 0.4 }, 'wet', 1.2, 'wall'),
     tread: M({ map: br.map, normalMap: br.normalMap, color: 0xffeeda, roughness: 0.92 }, 'tread', 1.1, 'wall'),
     soil: M({ map: soil, color: 0xcfc3ae }, 'soil', 0.35), bed: M({ map: soil, color: 0x83725a }, 'bed', 0.6),
     hedge: M({ map: hedgeTexture(), color: 0xffffff, roughness: 0.9 }, 'hedge', 0.5, 'leaf'),
