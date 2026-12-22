@@ -109,6 +109,7 @@ function build(ctx) {
   if (/[?&]debug=1/.test(location.search)) window.__bsp = { scene, P, CITY, CAM, TM, buildMs: Math.round(performance.now() - t0), sun, tris: () => renderer.info.render.triangles };
 
   const K = {
+    shadeNight: new Color(2.0, 2.7, 5.4),
     sunDay: new Color('#ffe9cc'), moon: new Color('#8ea6d6'), skyDay: new Color('#b9cde3'), gDay: new Color('#a89c80'), skyNight: new Color('#2a3a5c'), gNight: new Color('#121110'),
     haze: new Color(), hazeDay: new Color('#b6c2ce'), hazeNight: new Color('#141b2a'), sunCol: new Color(),
     bounceDay: new Color(0.5, 0.39, 0.27), bounceNight: new Color(0.1, 0.125, 0.18), palDay: new Color(0.56, 0.52, 0.475), palNight: new Color(0.11, 0.135, 0.19),
@@ -156,6 +157,7 @@ function build(ctx) {
       // (the hall's floor lies open to the whole sky, the brightest thing there: b014, f110; the ruin's stones keep their shadows)
       for (const m of [palStone, plaster, coat, floorM, paint, P.userData.rubble]) if (m?.userData.bounce) m.userData.bounce.value.copy(K.palDay).multiplyScalar(m === floorM ? (era === 'today' ? 2.3 : 1.6) : era === 'today' ? 0.72 : 1).lerp(K.palNight, night).multiplyScalar(era === 'complete' ? 1 - 0.55 * night : 1);   // (the whole white palace must not glow under the moon)
       if (townM) townM.userData.bounce.value.copy(K.palDay).multiplyScalar(0.8).lerp(K.palNight, night).multiplyScalar(1 - 0.3 * night);
+      if (L.mat.userData.shade) L.mat.userData.shade.value.set(1.12, 1.07, 1.04).lerp(K.shadeNight, night);
       for (const m of [colStone, colBase, ashlar]) m.userData.bounce.value.copy(K.bounceDay).multiplyScalar(1 - night).lerp(K.bounceNight, night);
       rubbleStone.userData.bounce.value.copy(K.bounceDay).multiplyScalar(0.2 * (1 - night)).lerp(K.moon, 0.02 * night);
     },

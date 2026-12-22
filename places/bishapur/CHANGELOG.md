@@ -4,6 +4,18 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 Commit hashes are on `origin/main` (git log of `src/scenes/bishapur.js` and `src/scenes/bishapur/`). Times are local
 (+03:30), from the build logs.
 
+## 2026-12-22: the complete state's opening view, short slot
+- **Walls round the square** (`city/plaster-material.js`, `city/geo.js`): the drawn-out vertical streaks and the cut-out stone patches by the doors are gone; the plaster has
+  soft uneven relief and broad light and dark patches, a damp worn foot, and rubble showing faintly where the coat is thin. All rows take the shade's light in one hue.
+  The straight coping boxes are now rounded copings that dip and swell a few centimetres (vaulted rows and the near houses).
+- **Cypresses** (`city/trees.js`): a slightly bent spire with a torn outline and lighter, varied foliage instead of a smooth dark cone; fewer triangles near by.
+- **Ground of the square** (`landscape.js`): trodden earth stays brown in the shade (the sky's fill had turned it grey-green), with soft patches and paler wear along the walking lines.
+- Today's state: none of these branches run in it; one frame compared with the one before, only pixel-edge noise of the same size as between two shots of one build.
+- **Reviewed by:** own comparison with the frame before. Codex: not run in this slot.
+- **Left:** the frame is still over the budget (no reliable timing: the machine was heavily loaded; ~1% more triangles in the opening view); the walking lines are
+  placed by eye, not from evidence; the walls stay plain, with few openings; copings of far houses are still straight; garden fruit trees are still round and dark;
+  streets have no people; phone frames were not looked at in this slot.
+
 ## 2026-12-22: the complete state of the columns and the city, pass 1
 - **The whole city, ~270 AD** (`?era=complete`), where the ruin field used to stand in both states: 143 blocks between the street lines read off the
   satellite picture, 1,883 plots (courtyard houses and walled gardens), the city wall with half-round towers and stepped merlons, four gates, the ditch.

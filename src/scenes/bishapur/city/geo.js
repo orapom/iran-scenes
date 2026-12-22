@@ -57,6 +57,14 @@ export class Geo {
     if (!o.notop) A ? this.flat(s0, c0, s1, c1, y1, top) : this.flat(c0, s0, c1, s1, y1, top);
     if (o.ends) for (const [e, sg] of [[s0, -1], [s1, 1]]) this.quad(pt(e, y0, c0), pt(e, y0, c1), pt(e, y1, c1), pt(e, y1, c0), A ? [sg, 0, 0] : [0, 0, sg], T(1, 2));
   }
+  // a hand-made coping over a wall's top at y: rounded, dipping and swelling a few cm along its length, never ruler straight
+  coping(ax, s0, s1, c0, c1, y, col, seg = 0.55) {
+    const n = Math.max(2, Math.round((s1 - s0) / seg)), pt = (s, h, c) => (ax === 'a' ? [s, h, c] : [c, h, s]), N = (sd, u) => (ax === 'a' ? [0, u, sd] : [sd, u, 0]), q = this.u * 1.7 + this.v * 2.3 + c0 * 3.1, w = (c1 - c0) * 0.24, top = [col[0] * 0.97, col[1] * 0.95, col[2] * 0.91];
+    const h = (s) => 0.075 + 0.04 * Math.sin(s * 0.83 + q) + 0.03 * Math.sin(s * 2.17 + q * 1.9) + 0.022 * Math.sin(s * 5.3 + q * 0.7), at = (i) => s0 + (s1 - s0) * i / n;
+    for (let i = 0; i < n; i++) { const a = at(i), b = at(i + 1), A = h(a), B = h(b);
+      for (const [f, g, sd] of [[c0, c0 + w, -1], [c1, c1 - w, 1]]) { this.quad(pt(a, y - 0.02, f), pt(b, y - 0.02, f), pt(b, y + B * 0.55, f), pt(a, y + A * 0.55, f), N(sd, 0), col); this.quad(pt(a, y + A * 0.55, f), pt(b, y + B * 0.55, f), pt(b, y + B, g), pt(a, y + A, g), N(sd, 1), top); }
+      this.quad(pt(a, y + A, c0 + w), pt(b, y + B, c0 + w), pt(b, y + B, c1 - w), pt(a, y + A, c1 - w), [0, 1, 0], top); }
+  }
   // a barrel vault's underside along `a`, over b0..b1, springing at sp
   vault(a0, a1, b0, b1, sp, col, K = 10) { const R = (b1 - b0) / 2, m = (b0 + b1) / 2, at = (k) => [m - R * Math.cos(Math.PI * k / K), sp + R * Math.sin(Math.PI * k / K)]; for (let k = 0; k < K; k++) { const [p, y] = at(k), [q, z] = at(k + 1), f = 0.8 + 0.2 * Math.abs(k + 0.5 - K / 2) / (K / 2); this.quad([a0, y, p], [a1, y, p], [a1, z, q], [a0, z, q], [0, -1, 0].map((v, i) => (i === 2 ? m - (p + q) / 2 : v)), col.map((v) => v * f)); } }
   // a turned thing (jar, basin): profile [[r, y], ...] from the foot up

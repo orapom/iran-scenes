@@ -125,10 +125,13 @@ function grid(x0, x1, z0, z1, step, drop, heightAt, detail) {
 }
 
 const v3 = (a) => `vec3(${a.map((v) => v.toFixed(4)).join(', ')})`;
+// the complete city's square: the ways people walk, from the W street past the columns' N side and across in front of them
+const WALKS = [[-26, 1, -9, -5], [-9, -5, 4, -8.5], [4, -8.5, 16, -8], [-9, -5, -6, 6], [-6, 6, 2, 15], [-9, -5, -11, -18]];
 function terrainMaterial(groundTex, noise) {
   const mat = new MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, metalness: 0 });
+  if (STATE.complete) mat.userData.shade = { value: new Color(1, 1, 1) };
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uNoise = { value: noise };
+    sh.uniforms.uGround = { value: groundTex.map }; sh.uniforms.uNoise = { value: noise }; if (STATE.complete) sh.uniforms.uShade = mat.userData.shade;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
         attribute vec3 aCol; attribute vec2 aRock; attribute float aBed;
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;`)
@@ -140,7 +143,7 @@ function terrainMaterial(groundTex, noise) {
         varying vec3 vCol; varying vec2 vRock; varying float vBed; varying vec3 vW; varying vec3 vNW; varying float vDist;
         float hash1(float n) { return fract(sin(n) * 43758.5453); }
         float hash2(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        float tH;`)
+        float tH;${STATE.complete ? '\nuniform vec3 uShade; float segD(vec2 p, vec4 s) { vec2 d = s.zw - s.xy; return length(p - s.xy - d * clamp(dot(p - s.xy, d) / dot(d, d), 0.0, 1.0)); }' : ''}`)
       .replace('#include <map_fragment>', `
         vec3 nW0 = normalize(vNW);
         float rock = vRock.x;
@@ -158,6 +161,13 @@ function terrainMaterial(groundTex, noise) {
           // beyond the grass tufts: the field's mottle of straw, green and bare earth
           vec4 gn = texture2D(uNoise, vW.xz * 0.045);
           ground *= mix(0.78 + 0.4 * gn.b * gn.g * 1.6, 1.0, fade);
+${STATE.complete ? `
+          { // trodden earth: broad soft patches, and paler, smoother ground worn along the walking lines of the square
+            float dc = length(vW.xz); vec4 w1 = texture2D(uNoise, vW.xz * 0.021 + 0.2);
+            ground *= mix(vec3(1.0), vec3(1.0, 0.95, 0.9) * (0.8 + 0.5 * w1.r), 1.0 - smoothstep(60.0, 110.0, dc));
+            if (dc < 34.0) { float wd = 1e3; ${WALKS.map((q) => `wd = min(wd, segD(vW.xz, vec4(${q.map((v) => v.toFixed(1)).join()})));`).join(' ')}
+              float wk = (1.0 - smoothstep(0.2, 2.2, wd + (w1.g - 0.5) * 2.2 + (gn.r - 0.5) * 1.6)) * (1.0 - smoothstep(24.0, 34.0, dc));
+              ground = mix(ground, vCol * vec3(1.2, 1.16, 1.12) * (0.88 + 0.25 * gA.r), wk * 0.75); } }` : ''}
           vec2 pq = abs(vW.xz - vec2(510.0, -172.0)) - vec2(78.0, 66.0); float offPal = smoothstep(-6.0, 10.0, max(pq.x, pq.y));   // 0 on the palace quarter's ground, walked on and flown over
           tH += (1.0 - rock) * fade * (gA.r * ${STATE.complete ? '0.018' : '0.06'}) * mix(0.12, 1.0, offPal);
           // beyond the tufts and stones near the camera: the field seen from afar is flecked with dark shrubs and
@@ -262,6 +272,9 @@ function terrainMaterial(groundTex, noise) {
         // the far hills in the gorge and beyond: darker blue-grey with distance (shade sides, aerial haze), not paler
         cF = mix(cF, ${v3([0.10, 0.115, 0.14])}, smoothstep(1500.0, 4200.0, vDist) * 0.85 * rock);
         diffuseColor.rgb = cF * vRock.y;`)
+      // (complete) the shade on the bare earth keeps the earth's own brown: the sky's blue on it turned it green
+      .replace('#include <lights_fragment_end>', STATE.complete ? `#include <lights_fragment_end>
+        { vec3 al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * uShade, 0.85 * (1.0 - rock)); }` : '#include <lights_fragment_end>')
       .replace('#include <normal_fragment_maps>', `
         {
           vec3 dpx = dFdx(vW), dpy = dFdy(vW);
@@ -272,7 +285,7 @@ function terrainMaterial(groundTex, noise) {
           normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c' : '');
+  mat.customProgramCacheKey = () => 'bsp-terrain-12' + (STATE.complete ? 'c3' : '');
   return mat;
 }
 

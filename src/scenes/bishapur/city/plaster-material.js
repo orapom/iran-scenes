@@ -14,19 +14,29 @@ export function townPlaster(detail, noise) {
   m.onBeforeCompile = (sh, r) => {
     base(sh, r); sh.uniforms.uRub = { value: rt.map }; sh.uniforms.uNse = { value: noise };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aH; varying float vH;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = aH;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRub, uNse; varying float vH; float bare;')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uRub, uNse; varying float vH; float bare, wWl; vec2 wq;\nfloat coatH(vec2 p) { return texture2D(uNse, p * 0.07).r * 0.6 + texture2D(uNse, p * 0.21 + 0.4).a * 0.16; }')
       .replace('#include <color_fragment>', `#include <color_fragment>
         { float along = vTP.x * 0.8192 - vTP.z * 0.5736, acr = vTP.x * 0.5736 + vTP.z * 0.8192; float s = abs(dot(vTN.xz, vec2(0.8192, -0.5736))) > 0.7 ? acr : along, wl = 1.0 - smoothstep(0.3, 0.6, abs(vTN.y));
-        vec4 n1 = texture2D(uNse, vec2(s, vH) * 0.11 + floor(along * 0.05) * 0.13), n2 = texture2D(uNse, vec2(s, vH) * 0.6), n3 = texture2D(uNse, vec2(s * 0.55, vH * 0.05));
-        float k = n1.r * 0.75 + n2.g * 0.3 + 0.16 * (1.0 - smoothstep(0.1, 1.1, vH));
-        bare = smoothstep(0.735, 0.755, k) * wl * step(-0.5, vH);
-        vec3 rub = texture2D(uRub, vec2(s, vH) / ${RUBBLE_TILE.toFixed(2)}).rgb; rub = mix(rub, vec3(dot(rub, vec3(0.34))), 0.55);
-        float foot = (1.0 - smoothstep(0.0, 0.75, vH - n2.r * 0.35)) * wl, run = smoothstep(0.5, 0.8, n3.b) * smoothstep(1.2, 3.4, vH) * wl;
-        diffuseColor.rgb *= (0.9 + 0.2 * n1.g) * (1.0 - 0.24 * foot) * (1.0 - 0.2 * run);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.0, 0.94, 0.85) * (0.45 + 0.75 * rub), bare);
-        diffuseColor.rgb *= 1.0 - 0.35 * smoothstep(0.70, 0.735, k) * (1.0 - bare) * wl * 0.6; }`);
+        { vec3 bh = diffuse * vColor.rgb; diffuseColor.rgb = mix(diffuseColor.rgb, bh * dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1)) / max(0.001, dot(bh, vec3(0.3, 0.6, 0.1))), 0.85); }   // the grain keeps its light and dark, not its own hues
+        wq = vec2(s + along * 0.31, vH); wWl = wl;
+        vec4 n1 = texture2D(uNse, wq * 0.11), n2 = texture2D(uNse, wq * 0.31 + 0.37), n3 = texture2D(uNse, vec2(wq.x * 0.05, vH * 0.012) + 0.61);
+        // where the coat has worn thin the rubble shows through it, softly, low on the wall; never a cut-out patch
+        float k = n1.r * 0.7 + n2.r * 0.35 + 0.13 * (1.0 - smoothstep(0.1, 1.3, vH));
+        bare = smoothstep(0.66, 0.86, k) * wl * step(-0.5, vH) * 0.7;
+        vec3 rub = texture2D(uRub, vec2(s, vH) / ${RUBBLE_TILE.toFixed(2)}).rgb; rub = vec3(dot(rub, vec3(0.34)));
+        float foot = (1.0 - smoothstep(0.0, 0.85, vH - (n2.r - 0.3) * 1.1)) * wl, run = smoothstep(0.5, 0.75, n3.g) * smoothstep(1.6, 3.6, vH) * wl;
+        // one family of tints: the trowelled coats differ in lightness by broad soft patches, hardly in hue
+        diffuseColor.rgb *= (0.84 + 0.2 * n1.r + 0.14 * n2.g) * mix(vec3(1.0), vec3(0.78, 0.71, 0.62), foot * 0.75) * (1.0 - 0.07 * run);
+        diffuseColor.rgb *= mix(vec3(1.0), vec3(1.0, 0.95, 0.87) * (0.5 + 0.62 * rub), bare); }`)
+      // the coat's relief: hand-laid, uneven by a few centimetres over half a metre to two metres
+      .replace('normal = normalize((viewMatrix * vec4(normalize(nWd', `{ float h0 = coatH(wq); vec2 dh = vec2(coatH(wq + vec2(0.12, 0.0)) - h0, coatH(wq + vec2(0.0, 0.12)) - h0) / 0.12 * wWl; nWd = normalize(nWd - (tgt * dh.x + vec3(0.0, 1.0, 0.0) * dh.y) * 1.0); }
+        normal = normalize((viewMatrix * vec4(normalize(nWd`)
+      // the light of the shade takes one hue whichever way a wall faces (the ground's bounce, set by day and night)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        { vec3 hue = uBounce / max(0.001, dot(uBounce, vec3(0.3, 0.6, 0.1))), al = diffuseColor.rgb / max(0.001, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))); float l = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, l * al * hue, 0.97);
+          l = dot(reflectedLight.directDiffuse, vec3(0.3, 0.6, 0.1)); reflectedLight.directDiffuse = mix(reflectedLight.directDiffuse, l * al * hue, 0.97); reflectedLight.directSpecular *= 0.2; reflectedLight.indirectSpecular *= 0.2; }`);
   };
-  m.customProgramCacheKey = () => 'bsp-town-plaster-3';
+  m.customProgramCacheKey = () => 'bsp-town-plaster-7';
   return m;
 }
 export function build() { return townPlaster(stoneDetail(512), noiseTex(512)); }

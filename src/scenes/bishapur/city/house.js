@@ -57,8 +57,8 @@ export function house(G, p, y, near, out) {
     G.flat(a, b, c, f, H - 0.28, WOOD.map((x) => x * 0.55), false);
     const U = c - a > f - b; for (let s = (U ? a : b) + 0.4; s < (U ? c : f) - 0.2; s += 0.8) U ? G.box(s, H - 0.42, b, s + 0.13, H - 0.28, f, WOOD, 'tb') : G.box(a, H - 0.42, s, c, H - 0.28, s + 0.13, WOOD, 'tb');
   }
-  // near: the parapet's coping stands out a little, wooden spouts throw the roof's rain clear of the wall
-  if (near) for (const i of sides) { const L = len(i), o2 = i < 2 ? -0.05 : (i % 2 ? d : w) - 0.02, U = i % 2; U ? G.box(0, H + PA - 0.1, o2, L, H + PA + 0.05, o2 + 0.07, col) : G.box(o2, H + PA - 0.1, 0, o2 + 0.07, H + PA + 0.05, L, col); for (let s = 2.2 + R(); s < L - 1; s += 4.4) { const q = i < 2 ? [-0.42, 0.05] : [(U ? d : w) - 0.05, (U ? d : w) + 0.42]; U ? G.box(s, H + 0.02, q[0], s + 0.13, H + 0.12, q[1], WOOD, 'b') : G.box(q[0], H + 0.02, s, q[1], H + 0.12, s + 0.13, WOOD, 'b'); } }
+  // near: the parapet's coping is rounded and uneven, wooden spouts throw the roof's rain clear of the wall
+  if (near) for (const i of sides) { const L = len(i), U = i % 2, c = i < 2 ? 0 : (U ? d : w) - t; G.coping(U ? 'a' : 'b', 0, L, c, c + t, H + PA, col); for (let s = 2.2 + R(); s < L - 1; s += 4.4) { const q = i < 2 ? [-0.42, 0.05] : [(U ? d : w) - 0.05, (U ? d : w) + 0.42]; U ? G.box(s, H + 0.02, q[0], s + 0.13, H + 0.12, q[1], WOOD, 'b') : G.box(q[0], H + 0.02, s, q[1], H + 0.12, s + 0.13, WOOD, 'b'); } }
   if (near) G.flat(t, t, w - t, d - t, 0, floorC.map((c) => c * 0.62)); G.flat(c0[0], c0[1], c1[0], c1[1], 0.03, floorC);
   if (near) { doorLeaf(door, doorAt); jar(c0[0] + 0.6, c0[1] + 0.6, 2 + Math.floor(R() * 4)); jar(t + 0.7, t + 0.7, 2); jar(w - t - 0.7, d - t - 0.7, 3); if (R() < 0.5) basin(G, c1[0] - 1.3, c0[1] + 1.4); }
   // an upper room over one side
