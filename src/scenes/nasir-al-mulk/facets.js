@@ -3,7 +3,7 @@
 // it carries its distance to the facet's edges (straight-line distances are linear, so they stay true on any triangulation),
 // its place on the facet (metres from the middle, v along the facet's axis), the kind and the facet's inner radius: enough for
 // ./mat/facet-tile.js to draw crisp borders and a centred pattern without a texture per tile.
-// tag(): a mesh cut elsewhere (sculta), triangle by triangle, by the facet it lies on; geo(): the facets themselves as a mesh.
+// geo(): the facets as a mesh.
 import { BufferGeometry, Float32BufferAttribute } from 'three';
 
 export const KIND = { wall: 0, kite: 1, star: 2, tip: 3, cap: 4, panel: 5, dome: 6, plain: 7 };
@@ -30,25 +30,12 @@ function put(A, F, x) {
 }
 const finish = (g, A) => { g.setAttribute('aEdge', new Float32BufferAttribute(A.e, 4)); g.setAttribute('aTile', new Float32BufferAttribute(A.t, 4)); g.setAttribute('aRho', new Float32BufferAttribute(A.r, 1)); return g; };
 
-// tag a non-indexed mesh; the triangles on no facet (its back) are left out
-export function tag(g, facets, apex = null) {
-  const F = facets.filter((f) => !f.own).map((f) => prepare(f, apex)), pos = g.attributes.position, col = g.attributes.color, nor = g.attributes.normal, A = { e: [], t: [], r: [] }, P = [], C = [], N = [];
-  for (let i = 0; i < pos.count; i += 3) {
-    const t = [0, 1, 2].map((k) => [pos.getX(i + k), pos.getY(i + k), pos.getZ(i + k)]), m = [0, 1, 2].map((k) => (t[0][k] + t[1][k] + t[2][k]) / 3), tn = unit(cross(sub(t[1], t[0]), sub(t[2], t[0])));
-    let best = null, bd = 0.02; for (const q of F) { if (Math.abs(dot(tn, q.N)) < 0.985) continue; const h = Math.abs(dot(sub(m, q.E[0].a), q.N)); if (h > 0.012) continue; const out = q.f.kind === 'cap' ? 0.001 : Math.max(0, -Math.min(...q.dist(m))) + h; if (out < bd) { bd = out; best = q; } }
-    if (!best) continue;
-    for (let k = 0; k < 3; k++) { P.push(...t[k]); N.push(nor.getX(i + k), nor.getY(i + k), nor.getZ(i + k)); if (col) C.push(col.getX(i + k), col.getY(i + k), col.getZ(i + k)); else C.push(1, 1, 1); put(A, best, t[k]); }
-  }
-  // the facets that lie edge to edge in one plane (a cutter's triangles would run across them) are laid as they are drawn, facing down
-  for (const f of facets) if (f.own) { const q = prepare(f), n = f.p.length, up = q.N[1] > 0; for (let i = 0; i < n - 2; i++) for (const x of up ? [f.p[0], f.p[i + 2], f.p[i + 1]] : [f.p[0], f.p[i + 1], f.p[i + 2]]) { P.push(...x); N.push(0, -1, 0); C.push(0.72, 0.72, 0.72); put(A, q, x); } }
-  const o = new BufferGeometry(); o.setAttribute('position', new Float32BufferAttribute(P, 3)); o.setAttribute('normal', new Float32BufferAttribute(N, 3)); o.setAttribute('color', new Float32BufferAttribute(C, 3)); return finish(o, A);
-}
-// the facets as fans; `toward`: the side they are seen from (a point)
-export function geo(facets, toward = [0, 0, 0]) {
+// the facets as fans; `toward`: the side they are seen from, a point or a function of the facet; f.ao: a shade per corner
+export function geo(facets, toward = [0, 0, 0], apex = null) {
   const A = { e: [], t: [], r: [] }, P = [], C = [];
   for (const f of facets) {
-    const F = prepare(f), T = f.tris || Array.from({ length: f.p.length - 2 }, (_, i) => [f.p[0], f.p[i + 1], f.p[i + 2]]);
-    for (const t of T) { const flip = dot(cross(sub(t[1], t[0]), sub(t[2], t[0])), sub(toward, t[0])) < 0; for (const x of flip ? [t[0], t[2], t[1]] : t) { P.push(...x); C.push(1, 1, 1); put(A, F, x); } }
+    const F = prepare(f, apex), eye = typeof toward === 'function' ? toward(f) : toward, sh = f.ao && new Map(f.p.map((q, i) => [q, f.ao[i]])), T = f.tris || Array.from({ length: f.p.length - 2 }, (_, i) => [f.p[0], f.p[i + 1], f.p[i + 2]]);
+    for (const t of T) { const flip = dot(cross(sub(t[1], t[0]), sub(t[2], t[0])), sub(eye, t[0])) < 0; for (const x of flip ? [t[0], t[2], t[1]] : t) { const v = sh?.get(x) ?? 1; P.push(...x); C.push(v, v, v); put(A, F, x); } }
   }
   const o = new BufferGeometry(); o.setAttribute('position', new Float32BufferAttribute(P, 3)); o.setAttribute('color', new Float32BufferAttribute(C, 3)); o.computeVertexNormals(); return finish(o, A);
 }

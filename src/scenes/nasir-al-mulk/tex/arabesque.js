@@ -6,13 +6,14 @@ export const TAU = Math.PI * 2;
 export const INK = { cobalt: '#2c4688', blue: '#5570ad', sky: '#8fa9cf', lav: '#a9a8c6', cream: '#ece0c4', white: '#f4eede', rose: '#c25a7c', pink: '#e09bab', deep: '#7d2f4f',
   gold: '#d8a83c', ochre: '#b98a3c', turq: '#2f98a0', aqua: '#7cc0bd', green: '#4f7d52', black: '#1c1c2c', brick: '#d9c79c', brown: '#6b4a34' };
 
-// a rose: cupped petals in three rings, darker to the heart
+// a rose as the painters of Shiraz drew it: rings of overlapping petals, each light at its lip and darker behind, a tight heart
 export function rose(g, x, y, r, c = [INK.rose, INK.pink, INK.deep], rot = 0) {
-  g.fillStyle = c[2]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
-  for (const [n, q, s, k] of [[8, 0.62, 0.42, 1], [6, 0.36, 0.34, 0], [4, 0.16, 0.2, 1]]) for (let i = 0; i < n; i++) {
-    const a = rot + (i + (n % 3) * 0.3) / n * TAU; g.fillStyle = c[(i + k) % 2]; g.beginPath(); g.ellipse(x + Math.cos(a) * r * q, y + Math.sin(a) * r * q, r * s * 0.7, r * s, a, 0, TAU); g.fill();
+  if (r < 0.012) { g.fillStyle = c[1]; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.fillStyle = c[0]; g.beginPath(); g.arc(x, y, r * 0.62, 0, TAU); g.fill(); g.fillStyle = c[2]; g.beginPath(); g.arc(x, y, r * 0.25, 0, TAU); g.fill(); return; }
+  for (const [n, q, s] of [[7, 0.60, 0.46], [6, 0.40, 0.38], [5, 0.22, 0.28], [3, 0.09, 0.18]]) for (let i = 0; i < n; i++) {
+    const a = rot + (i + n * 0.37) / n * TAU, X = x + Math.cos(a) * r * q, Y = y + Math.sin(a) * r * q;
+    for (const [k, f, d] of [[1, 2, 0], [0.9, 1, 0], [0.74, 0, 0.14]]) { g.fillStyle = c[f]; g.beginPath(); g.ellipse(X - Math.cos(a) * r * s * d, Y - Math.sin(a) * r * s * d, r * s * 0.78 * k, r * s * k, a, 0, TAU); g.fill(); }
   }
-  g.fillStyle = c[2]; g.beginPath(); g.arc(x, y, r * 0.09, 0, TAU); g.fill();
+  g.fillStyle = c[2]; g.beginPath(); g.arc(x, y, r * 0.08, 0, TAU); g.fill();
 }
 // a small open blossom of n round petals
 export function blossom(g, x, y, r, c1, c2, n = 5, rot = 0) {
@@ -55,7 +56,7 @@ export const PAL = {
 export function medallion(g, x, y, w, h, fill, line, inner) {
   g.beginPath(); const N = 96; for (let i = 0; i <= N; i++) { const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a), cusp = 0.86 + 0.09 * Math.abs(Math.cos(4 * a)), tip = 0.16 * Math.pow(Math.abs(s), 14); g.lineTo(x + w * c * cusp, y + h * s * (cusp + tip)); } g.closePath();
   g.fillStyle = fill; g.fill(); if (inner) { g.save(); g.clip(); inner(); g.restore(); g.beginPath(); for (let i = 0; i <= N; i++) { const a = i / N * TAU, c = Math.cos(a), s = Math.sin(a), cusp = 0.86 + 0.09 * Math.abs(Math.cos(4 * a)), tip = 0.16 * Math.pow(Math.abs(s), 14); g.lineTo(x + w * c * cusp, y + h * s * (cusp + tip)); } g.closePath(); }
-  g.strokeStyle = line; g.lineWidth = Math.min(w, h) * 0.065; g.stroke();
+  g.strokeStyle = line; g.lineWidth = Math.min(0.022, Math.min(w, h) * 0.065); g.stroke();
 }
 // a bouquet of roses, irises and small flowers in a footed vase; its foot at (x, y), h high
 export function vase(g, x, y, h, c = {}) {

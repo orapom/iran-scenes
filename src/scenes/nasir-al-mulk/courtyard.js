@@ -17,7 +17,7 @@ export function build(ctx = {}) {
   const C = SITE.CY, Pl = SITE.POOL, g = new Group(); g.name = 'courtyard';
   // the paving, with the pool's opening (the coping and basin are ../pool.js)
   const s = new Shape(); s.moveTo(C.x0, -C.z1); s.lineTo(C.x1, -C.z1); s.lineTo(C.x1, -C.z0); s.lineTo(C.x0, -C.z0); s.closePath();
-  const h = new Path(), px = Pl.len / 2 + Pl.rim, pz = Pl.w / 2 + Pl.rim, X = C.xc;
+  const h = new Path(), px = Pl.len / 2 + 0.12, pz = Pl.w / 2 + 0.12, X = C.xc;   // (its edge lies under the kerb, whose corners are round)
   h.moveTo(X - px, -C.zc - pz); h.lineTo(X - px, -C.zc + pz); h.lineTo(X + px, -C.zc + pz); h.lineTo(X + px, -C.zc - pz); h.closePath(); s.holes.push(h);
   const pg = new ShapeGeometry(s); pg.rotateX(-Math.PI / 2); pg.translate(0, C.y, 0);
   const pave = new Mesh(pg, paving.build()); pave.receiveShadow = true; pave.name = 'paving';

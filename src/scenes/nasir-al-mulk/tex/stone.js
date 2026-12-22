@@ -5,7 +5,7 @@ import { canvas, tex, wrap, flower } from "./canvas.js";
 // ---- pale buff-rose brick (the walls, the window recesses): 22 x 5.5 cm bricks in thin pale joints. 2.2 m per repeat.
 export function brickTexture(S = 1024) {
   const [c, g] = canvas(S, S), R = rng(3), bw = S / 10, bh = S / 40;
-  g.fillStyle = '#e8dcc6'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#d5c6aa'; g.fillRect(0, 0, S, S);
   for (let j = 0; j < 40; j++) for (let i = -1; i < 10; i++) {
     const x = i * bw + (j % 2) * bw / 2, y = j * bh, v = 0.92 + R() * 0.12, p = R() * 10;
     g.fillStyle = `rgb(${Math.round(232 * v)},${Math.round((206 - p) * v)},${Math.round((168 - p) * v)})`;
@@ -41,24 +41,24 @@ export function floorTexture(S = 512) {
   return tex(c);
 }
 
-// ---- the courtyard's paving (refs r17, r20, r24, r36): large pale limestone slabs, ~0.9 x 0.6 m, laid in courses,
-// worn and stained, with thin dark joints. 3.6 m per repeat.
-export function pavingTexture(S = 1024) {
-  const [c, g] = canvas(S, S), R = rng(13), rows = 6, rh = S / rows;
-  g.fillStyle = '#8f877a'; g.fillRect(0, 0, S, S);
+// ---- the courtyard's paving (refs r23, r28, r38): large pale cream slabs, ~1 x 0.6 m, laid in courses, close in tone, each
+// with its own faint bedding lines, tight sandy joints, here and there a chipped corner. 4.2 m per repeat.
+export function pavingTexture(S = 2048) {
+  const [c, g] = canvas(S, S), R = rng(13), rows = 7, rh = S / rows, k0 = S / 2048;
+  g.fillStyle = '#b7aa92'; g.fillRect(0, 0, S, S);
   for (let j = 0; j < rows; j++) {
-    let x = -R() * 200;
-    while (x < S) {
-      const w = S / 4 * (0.7 + R() * 0.6), v = 0.86 + R() * 0.16, t = R() * 10;
-      g.fillStyle = `rgb(${Math.round(214 * v)},${Math.round((205 - t) * v)},${Math.round((186 - t) * v)})`;
-      g.fillRect(x + 3, j * rh + 3, w - 5, rh - 5);
-      if (x + w > S) { g.fillRect(x + 3 - S, j * rh + 3, w - 5, rh - 5); }
-      x += w;
+    const n = 4, cut = Array.from({ length: n }, (_, i) => (i + (R() - 0.5) * 0.5 + (j % 2) / 2) / n * S), slab = cut.map((x, i) => [x, (i + 1 < n ? cut[i + 1] : cut[0] + S) - x]);
+    for (const [x, w] of slab) {
+      const v = 0.955 + R() * 0.07, t = R() * 8, seed = R() * 1e9; for (const ox of [0, -S, S]) {
+        const X = x + ox; if (X > S || X + w < 0) continue; const Q = rng(seed | 0); g.save(); g.beginPath(); g.rect(X + 2.5 * k0, j * rh + 2.5 * k0, w - 5 * k0, rh - 5 * k0); g.clip();
+        g.fillStyle = `rgb(${232 * v | 0},${(222 - t * 0.6) * v | 0},${(200 - t) * v | 0})`; g.fillRect(X, j * rh, w, rh);
+        for (let q = 0; q < 16; q++) { const y = j * rh + Q() * rh; g.strokeStyle = Q() < 0.5 ? 'rgba(255,250,235,0.16)' : 'rgba(150,132,104,0.12)'; g.lineWidth = (1 + Q() * 5) * k0; g.beginPath(); g.moveTo(X, y); g.bezierCurveTo(X + w * 0.3, y + (Q() - 0.5) * 30 * k0, X + w * 0.7, y + (Q() - 0.5) * 30 * k0, X + w, y + (Q() - 0.5) * 16 * k0); g.stroke(); }
+        if (Q() < 0.25) { g.fillStyle = '#b7aa92'; g.beginPath(); g.moveTo(X, j * rh); g.lineTo(X + (14 + Q() * 26) * k0, j * rh); g.lineTo(X, j * rh + (10 + Q() * 20) * k0); g.fill(); }
+        g.restore();
+      }
     }
   }
-  for (let k = 0; k < 16000; k++) { const v = 150 + R() * 90; g.fillStyle = `rgba(${v},${v - 6},${v - 16},${0.06 + R() * 0.1})`; g.fillRect(R() * S, R() * S, 1 + R() * 3, 1 + R() * 3); }
-  for (let k = 0; k < 40; k++) { const rg = g.createRadialGradient(0, 0, 0, 0, 0, 60 + R() * 90); rg.addColorStop(0, 'rgba(90,80,65,0.12)'); rg.addColorStop(1, 'rgba(90,80,65,0)');
-    g.save(); g.translate(R() * S, R() * S); g.fillStyle = rg; g.fillRect(-150, -150, 300, 300); g.restore(); }
+  for (let k = 0; k < 42000; k++) { const v = R() < 0.6 ? 246 : 150; g.fillStyle = `rgba(${v},${v - 8},${v - 24},${0.05 + R() * 0.12})`; g.fillRect(R() * S, R() * S, 1 + R() * 3 * k0, 1 + R() * 3 * k0); }
   return tex(c);
 }
 

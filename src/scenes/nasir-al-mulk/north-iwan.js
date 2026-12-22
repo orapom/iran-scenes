@@ -4,7 +4,8 @@
 // outer glazed with wooden lattices. Behind the arch a cross-shaped chamber: a square under a star-ribbed vault with five
 // round medallions, two side arms and a back arm under rose muqarnas half-vaults, a niche (mihrab) at the end.
 import { Group, Matrix4, Shape, ExtrudeGeometry } from 'three';
-import { bayGeo, archBandGeo, vaultGeo, box, Parts, frameMatrix } from './arch.js';
+import { NS } from './north-east.js';
+import { bayGeo, doorWall, archBandGeo, vaultGeo, box, Parts, frameMatrix } from './arch.js';
 import { storey, crownBand, place, Y0 } from './front.js';
 import * as niche from './niche.js';
 import * as bayVault from './bay-vault.js';
@@ -39,16 +40,16 @@ export function build(ctx = {}) {
   sides((U, R) => {
     const bay = (x, y, q) => { const [u0, u1] = R(x, y); return { u0, u1, a: q }; }, sort = (l) => l.sort((x, y) => x.u0 - y.u0);
     storey(P, sort([bay(0, e1, room), bay(e1, e0, nic)]), { y1: N.up, T, t1: 5.5 });
-    storey(P, sort([bay(0, e1, up), bay(e1, e0, up)]), { y0: N.up, y1: 9.92, T: U(0) ? 0.24 : T, t0: N.up + 0.1, t1: 9.86, dado: false });
+    storey(P, sort([bay(0, e1, up), bay(e1, e0, up)]), { y0: N.up, y1: 9.92, T: 0.24, t0: N.up + 0.1, t1: 9.86, dado: false });
     const [u0, u1] = R(0, e0); P.add(mS, box(u1 - u0, 0.14, 0.2, (u0 + u1) / 2, N.up - 0.1, -0.1), box(u1 - u0, 0.1, T, (u0 + u1) / 2, N.up - 0.1, T / 2));
-    P.add(lattice.build(), box(3.0, 3.6, 0.08, U(e1 / 2), N.up, U(0) ? 0.16 : 0.45));                         // the outer upper opening's window
+    P.add(lattice.build(), box(3.0, 3.6, 0.08, U(e1 / 2), N.up, 0.16));                         // the outer upper opening's window
     // the inner one: a small open gallery with a door
-    const c = U((e1 + e0) / 2); if (!U(0)) { P.add(mI, box(3.0, 3.8, 0.2, c, N.up, T + 0.1)); P.add(mD, box(0.9, 1.95, 0.06, c, N.up, T - 0.02)); }   // (the west one: upper-rooms.js)
+    const c = U((e1 + e0) / 2); P.add(mD, box(0.9, 1.95, 0.06, c, N.up, T - 0.04));
     g.add(niche.build(ctx, { M, u: c, w: 2.95, spring: 2.35, crown: 4.32, door: true, palette: 'pink' }));
     // the open room below: its walls, back door, floor, brick vault
-    const uc = U(1.9), D = N.roomD;
-    P.add(mI, box(0.3, N.up - F, D, uc - 1.68, F, T + D / 2), box(0.3, N.up - F, D, uc + 1.68, F, T + D / 2), bayGeo(uc - 1.83, uc + 1.83, F, N.up, 0.3, { u: uc, w: 1.1, spring: 1.7, crown: 2.35 }).translate(0, 0, T + D));
-    P.add(mD, box(1.1, 2.4, 0.06, uc, F, T + D + 0.2)); P.add(mS, box(0.04, 0.95, D, uc - 1.52, F, T + D / 2), box(0.04, 0.95, D, uc + 1.52, F, T + D / 2)); P.add(paving.build(), box(3.36, 0.2, D + T, uc, F - 0.2, (D + T) / 2));
+    const west = U(0) > 0, uc = U(1.9), D = west ? N.roomD : NS.v1 - 0.2 - T;   // (the east room is shallower: its stair runs behind it)
+    P.add(mI, ...(west ? [box(0.3, N.up - F, D, uc - 1.68, F, T + D / 2)] : doorWall(0, T + D, F, N.up, 0.37, { u: (NS.d1 + NS.d2) / 2, w: NS.d2 - NS.d1, spring: F + 2.0, crown: F + 2.4 }).map((q) => q.rotateY(-Math.PI / 2).translate(0.37, 0, 0))), box(0.3, N.up - F, D, uc + 1.68, F, T + D / 2), ...(west ? [bayGeo(uc - 1.83, uc + 1.83, F, N.up, 0.3, { u: uc, w: 1.1, spring: 1.7, crown: 2.35 }).translate(0, 0, T + D)] : [bayGeo(0.07, NS.u2, F, N.up - 0.14, 0.2, { u: uc, w: 1.1, spring: 1.7, crown: 2.35 }).translate(0, 0, T + D), box(3.73 - NS.u2, N.up - 0.14 - F, 0.2, (3.73 + NS.u2) / 2, F, T + D + 0.1)]));
+    P.add(mD, box(1.1, 2.4, 0.06, uc, F, T + D + (west ? 0.2 : 0.1))); P.add(mS, box(0.04, 0.95, D, U(3.42), F, T + D / 2), box(0.04, 0.95, west ? D : T + D - NS.d2, U(0.38), F, west ? T + D / 2 : (NS.d2 + T + D) / 2)); P.add(paving.build(), box(3.36, 0.2, D + T, uc, F - 0.2, (D + T) / 2));
     const at = [[C.x0 - T - D / 2, C.z0 + uc]]; g.add(bayVault.build(ctx, { at, su: D, sv: 3.06, spring: 2.8, crown: 4.95 }));
   });
   P.add(mB, bayGeo(e0, L - e0, Y0, 9.92, T, a), archBandGeo(a, 0.16, 0.07, Y0).translate(0, 0, -0.07));
@@ -61,14 +62,14 @@ export function build(ctx = {}) {
   for (const s of [-1, 1]) {   // the side arms: the arch into each, its tiled walls and hood
     const X = m + s * o2, arch = bayGeo(T, v1, 0, top, 0.35, { u: vm, w: A.w - 0.5, spring: A.spring, crown: A.crown - 0.05 }).rotateY(-Math.PI / 2).translate(X + (s > 0 ? 0.35 : 0), 0, 0);
     P.add(mP, arch); P.add(mB, archBandGeo({ u: vm, w: A.w - 0.5, spring: A.spring, crown: A.crown - 0.05 }, 0.12, 0.05, 0).rotateY(-Math.PI / 2).translate(X - s * 0.0 + (s > 0 ? 0 : 0.05), 0, 0));
-    const c = X + s * (0.35 + (N.arm - 0.35) / 2), w = N.arm - 0.3; P.add(mH, box(w, 4.9, 0.12, c, 0, T + 0.06), box(w, 4.9, 0.12, c, 0, v1 - 0.06), box(0.15, 5.2, N.sq, X + s * (N.arm + 0.05), 0, vm));
-    panel.wall(P, w, 3.72, 0, 0.9, -0.03, { M: facing(c, T + 0.13, 'v'), n: 3, ground: 'gold' }); panel.wall(P, w, 3.72, 0, 0.9, -0.03, { M: facing(c, v1 - 0.13, '-v'), n: 3, ground: 'gold' }); panel.wall(P, N.sq - 0.26, 3.72, 0, 0.9, -0.03, { M: facing(X + s * (N.arm - 0.03), vm, s > 0 ? '-u' : 'u'), n: 4, ground: 'lav' });
+    const c = X + s * (0.35 + (N.arm - 0.35) / 2), w = N.arm - 0.3; P.add(mH, box(w, 4.62, 0.12, c, 0, T + 0.06), box(w, 4.62, 0.12, c, 0, v1 - 0.06), box(0.15, 5.2, N.sq, X + s * (N.arm + 0.05), 0, vm));
+    panel.wall(P, w, 3.72, 0, 0.9, -0.03, { M: facing(c, T + 0.13, 'v'), n: 3, ground: 'gold', design: 3 }); panel.wall(P, w, 3.72, 0, 0.9, -0.03, { M: facing(c, v1 - 0.13, '-v'), n: 3, ground: 'gold', design: 3 }); panel.wall(P, N.sq - 0.26, 3.72, 0, 0.9, -0.03, { M: facing(X + s * (N.arm - 0.03), vm, s > 0 ? '-u' : 'u'), n: 4, ground: 'lav', design: 2 });
     P.add(mS, box(w, 0.9, 0.06, c, 0, T + 0.14), box(w, 0.9, 0.06, c, 0, v1 - 0.14), box(0.06, 0.9, N.sq, X + s * (N.arm - 0.05), 0, vm));
     g.add(muqarnas.placed(ctx, { hood: 'arm', palette: 'pink' }, frameMatrix(C.x0 - vm, C.z0 + X + s * 0.07, [0, s])));
   }
   P.add(mP, bayGeo(m - o2, m + o2, 0, top, 0.35, { u: m, w: N.backW - 0.3, spring: A.spring, crown: A.crown - 0.05 }).translate(0, 0, v1));
   P.add(mB, archBandGeo({ u: m, w: N.backW - 0.3, spring: A.spring, crown: A.crown - 0.05 }, 0.12, 0.05, 0).translate(0, 0, v1 - 0.05));
-  for (const s of [-1, 1]) { P.add(mH, box(0.12, 4.9, N.back, m + s * (bw - 0.06), 0, v1 + N.back / 2)); P.add(mS, box(0.06, 0.9, N.back, m + s * (bw - 0.13), 0, v1 + N.back / 2)); panel.wall(P, N.back - 0.1, 3.72, 0, 0.9, -0.03, { M: facing(m + s * (bw - 0.13), v1 + N.back / 2, s > 0 ? '-u' : 'u'), n: 3, ground: 'gold' }); panel.wall(P, bw - 0.95, 3.72, m + s * (bw + 0.95) / 2, 0.9, v1 + N.back - 0.03, { ground: 'lav' }); }
+  for (const s of [-1, 1]) { P.add(mH, box(0.12, 4.62, N.back, m + s * (bw - 0.06), 0, v1 + N.back / 2)); P.add(mS, box(0.06, 0.9, N.back, m + s * (bw - 0.13), 0, v1 + N.back / 2)); panel.wall(P, N.back - 0.1, 3.72, 0, 0.9, -0.03, { M: facing(m + s * (bw - 0.13), v1 + N.back / 2, s > 0 ? '-u' : 'u'), n: 3, ground: 'gold', design: 0 }); panel.wall(P, bw - 0.95, 3.72, m + s * (bw + 0.95) / 2, 0.9, v1 + N.back - 0.03, { ground: 'lav', design: 0 }); }
   P.add(mH, bayGeo(m - bw, m + bw, 0, 5.2, 0.2, { u: m, w: 1.5, spring: 1.9, crown: 2.8 }).translate(0, 0, v1 + N.back)); P.add(mS, box(1.9, 0.9, 0.06, m - bw + 0.95, 0, v1 + N.back - 0.02), box(1.9, 0.9, 0.06, m + bw - 0.95, 0, v1 + N.back - 0.02));
   const bM = frameMatrix(C.x0 - v1 - 0.07, C.z0 + m, [-1, 0]), back = muqarnas.build(ctx, { hood: 'arm', palette: 'pink' }); back.traverse((q) => { if (q.isMesh) q.geometry.scale(N.backW / A.w, 1, (N.back + 0.1) / A.d).applyMatrix4(bM); }); g.add(back);
   g.add(niche.build(ctx, { M: frameMatrix(C.x0 - v1 - N.back - 0.05, C.z0 + m, [-1, 0]), u: 0, w: 1.5, spring: 1.9, crown: 2.78, d: 0.7, y0: 0, palette: 'pink' }));
@@ -76,7 +77,7 @@ export function build(ctx = {}) {
   P.add(paving.build(), box(L - 2 * (e1 + 0.3), 0.4, N.sq, m, -0.4, vm)); P.add(stone.underfoot(), box(N.backW, 0.4, N.back + 0.8, m, -0.4, v1 + N.back / 2 + 0.4), box(N.ow, 0.4, T, m, -0.4, T / 2));     // the floor, one step above the court
   // ---- the body behind: thick masses round the rooms (black on the plan), the roofs
   const D = N.roomD + 0.3, V = 9.3, q = v1 + 0.35;
-  P.add(mB, massGeo([[0, T], [0.07, T], [0.07, T + D], [3.73, T + D], [3.73, T], [m - o2 - N.arm - 0.1, T], [m - o2 - N.arm - 0.1, q], [m - bw - 0.05, q], [m - bw - 0.05, V], [0, V]], Y0, N.h - 0.35));
+  P.add(mB, massGeo([[0, T + D], [3.73, T + D], [3.73, T], [m - o2 - N.arm - 0.1, T], [m - o2 - N.arm - 0.1, q], [m - bw - 0.05, q], [m - bw - 0.05, V], [0, V]], Y0, N.h - 0.35), box(0.07, N.h - 0.35 - 8.4, D, 0.035, 8.4, T + D / 2));   // (its side wall: north-east.js, upper-gallery.js)
   P.add(mB, massGeo([[L, T], [L - 0.07, T], [L - 0.07, T + D], [L - 3.73, T + D], [L - 3.73, T], [m + o2 + N.arm + 0.1, T], [m + o2 + N.arm + 0.1, q], [m + bw + 0.05, q], [m + bw + 0.05, V], [L - 2.6, V], [L, 7.6]], Y0, N.up - 0.15));
   P.add(mB, massGeo([[L - 3.73, T], [m + o2 + N.arm + 0.1, T], [m + o2 + N.arm + 0.1, q], [m + bw + 0.05, q], [m + bw + 0.05, V], [L - 2.6, V], [L, 7.6], [L, T + D], [L - 3.73, T + D]], N.up - 0.15, N.h - 0.35));   // over the upper floor: open to the passage
   P.add(mB, box(0.5, 8.3, N.back + 1.0, m - bw - 0.3, Y0, v1 + 0.7 + N.back / 2), box(0.5, 8.3, N.back + 1.0, m + bw + 0.3, Y0, v1 + 0.7 + N.back / 2), box(N.backW + 1.1, 8.3, 0.4, m, Y0, v1 + N.back + 1.2));

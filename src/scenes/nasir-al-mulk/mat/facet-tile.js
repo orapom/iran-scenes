@@ -1,7 +1,8 @@
 // The tiles of the muqarnas hoods and of the star vault (Nasir al-Mulk): every facet a tile cut to its shape, a black, a
 // yellow and a white line round it, a small painted medallion in scrollwork on a pale ground, and in the star facets a cut-tile
 // star of black and white round a turquoise heart (r33, r34 from below; r35, r37: greener edges, warmer grounds). The distances
-// to the edges and the place on the facet come from ../facets.js. Two colourings: 'blue' (south iwan, portal), 'pink' (north).
+// to the edges and the place on the facet come from ../facets.js. Two colourings: 'blue' (south iwan, portal), 'pink' (north). The
+// cells' depth comes from the shade in the corners (../muqarnas-plan.js).
 import { MeshStandardMaterial } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
 import { groundTex } from '../tex/panels.js';
@@ -12,8 +13,8 @@ export const meta = {
   size: null, sources: ['SOURCES.md r19 r30 r31 r33 r34 r35 r37', 'NOTES.md#muqarnas'], budget: { textures: '2 canvases (shared)' },
 };
 const PAL = {   // line outside, the coloured band, line inside; the grounds; the star's heart
-  blue: { band: 'vec3(0.83, 0.62, 0.13)', g: ['vec3(0.80, 0.80, 0.90)', 'vec3(0.93, 0.88, 0.80)', 'vec3(0.66, 0.72, 0.88)', 'vec3(0.90, 0.76, 0.80)'], heart: 'vec3(0.05, 0.50, 0.60)' },
-  pink: { band: 'vec3(0.34, 0.60, 0.50)', g: ['vec3(0.93, 0.80, 0.66)', 'vec3(0.90, 0.70, 0.68)', 'vec3(0.95, 0.88, 0.70)', 'vec3(0.74, 0.72, 0.80)'], heart: 'vec3(0.10, 0.50, 0.52)' },
+  blue: { band: 'vec3(0.83, 0.62, 0.13)', g: ['vec3(0.86, 0.88, 0.94)', 'vec3(0.95, 0.92, 0.86)', 'vec3(0.74, 0.82, 0.92)', 'vec3(0.93, 0.82, 0.85)'], heart: 'vec3(0.08, 0.60, 0.76)' },
+  pink: { band: 'vec3(0.86, 0.68, 0.16)', g: ['vec3(0.95, 0.88, 0.82)', 'vec3(0.93, 0.80, 0.80)', 'vec3(0.95, 0.91, 0.78)', 'vec3(0.80, 0.85, 0.91)'], heart: 'vec3(0.08, 0.60, 0.76)' },
 };
 const cache = {};
 export function build(ctx = {}, palette = 'blue', sky = 1.0) {
@@ -26,21 +27,29 @@ export function build(ctx = {}, palette = 'blue', sky = 1.0) {
       { float e = min(min(vEdge.x, vEdge.y), min(vEdge.z, vEdge.w)), px = fwidth(e) + 1e-5, R = vRho, kind = floor(vTile.z + 0.5), h = vTile.w; vec2 q = vTile.xy;
         vec3 ground = h < 0.36 ? ${P.g[0]} : h < 0.62 ? ${P.g[1]} : h < 0.84 ? ${P.g[2]} : ${P.g[3]}; ground = mix(ground, ${P.g[1]}, 0.3);
         vec3 fl = sqrt(texture2D(map, q / 0.46 + h * 7.0).rgb), c = ground * mix(vec3(1.0), fl / vec3(0.89, 0.83, 0.71), 0.85);   // (the colours here are display values, squared at the end)
-        // the medallion in the middle
-        float m = length(q / vec2(0.62, 0.86)) / max(R, 0.03), mw = fwidth(m) + 1e-4;
-        vec3 md = mix(h < 0.5 ? vec3(0.13, 0.20, 0.46) : vec3(0.56, 0.17, 0.30), sqrt(texture2D(map, q / 0.3 + 0.37).rgb), 0.6);
-        if (kind != 2.0 && kind != 4.0 && kind != 6.0) { c = mix(c, vec3(0.95, 0.90, 0.76), smoothstep(0.52 + mw, 0.52 - mw, m) * 0.8); c = mix(c, md, smoothstep(0.43 + mw, 0.43 - mw, m) * 0.75); }
-        if (kind == 2.0) {   // the cut-tile star
-          float a = atan(q.x, q.y), r = length(q) / max(R, 0.03), w = fwidth(r) + 1e-4, n = 10.0, s = abs(fract(a / 6.2831853 * n + 0.5) - 0.5) * 2.0;
-          float star = 0.96 - 0.34 * s, inner = 0.40 + 0.10 * (1.0 - s);
-          vec3 k = mix(vec3(0.94, 0.92, 0.86), vec3(0.05, 0.05, 0.09), smoothstep(0.62, 0.50, abs(r - 0.66) / 0.2) * smoothstep(0.86, 0.72, abs(s * 2.0 - 1.0)));
-          k = mix(k, ${P.heart}, smoothstep(inner + w, inner - w, r)); k = mix(k, vec3(0.94, 0.92, 0.86), smoothstep(0.05 + w, 0.05, abs(r - inner - 0.03)) * 0.9);
-          c = mix(c, k, smoothstep(star + w, star - w, r)); c = mix(c, ${P.band}, smoothstep(0.045 + w, 0.045 - w, abs(r - star)));
+        // the medallion in the middle: a lobed cartouche on a white line, a rose in it (r34, r35)
+        vec2 mq = q / vec2(0.60, 0.84) / max(R, 0.03); float ma = atan(mq.x, mq.y), m = length(mq) / (0.92 + 0.08 * cos(4.0 * ma)), mw = fwidth(m) + 1e-4;
+        if (kind != 2.0 && kind != 4.0 && kind != 6.0) {
+          vec3 md = h < 0.5 ? vec3(0.30, 0.45, 0.72) : vec3(0.86, 0.72, 0.36), ro = vec3(0.80, 0.34, 0.47); float pt = 0.5 + 0.5 * cos(5.0 * ma + h * 9.0), rr = m / (0.30 + 0.05 * pt);
+          vec3 rs = mix(ro, vec3(0.94, 0.72, 0.76), smoothstep(0.35, 1.0, rr) * pt); rs = mix(vec3(0.55, 0.12, 0.26), rs, smoothstep(0.18, 0.36, rr));
+          c = mix(c, vec3(0.96, 0.93, 0.85), smoothstep(0.55 + mw, 0.55 - mw, m)); c = mix(c, md, smoothstep(0.49 + mw, 0.49 - mw, m)); c = mix(c, rs, smoothstep(1.0 + mw * 3.0, 1.0 - mw * 3.0, rr));
+        }
+        float star = 9.0;
+        if (kind == 2.0) {   // the cut-tile rosette, as wide as the facet lets it: a turquoise heart, gold petals, black and white petals in two rings (r34)
+          float n = h < 0.5 ? 10.0 : 12.0, a = atan(q.x, q.y) / 6.2831853 * n, r = length(q) / max(R * 1.06, 0.03), w = fwidth(r) * 0.8 + 1e-4;
+          float s1 = abs(fract(a) - 0.5) * 2.0, s2 = abs(fract(a + 0.5) - 0.5) * 2.0;             // 0 on a petal's axis, 1 between two
+          float edge = 0.98 - 0.10 * s1; star = r - edge;
+          vec3 white = vec3(0.95, 0.93, 0.87), black = vec3(0.05, 0.05, 0.08), k = white;
+                    float p1 = length(vec2((r - 0.78) / 0.15, s1 * 1.75)), p2 = length(vec2((r - 0.55) / 0.14, s2 * 1.75)), p3 = length(vec2((r - 0.345) / 0.10, s1 * 1.5));
+          k = mix(k, black, smoothstep(1.0 + w * 6.0, 1.0 - w * 6.0, p1)); k = mix(k, black, smoothstep(1.0 + w * 6.0, 1.0 - w * 6.0, p2)); k = mix(k, ${P.band}, smoothstep(1.0 + w * 8.0, 1.0 - w * 8.0, p3));
+          k = mix(k, ${P.heart}, smoothstep(0.24 + w, 0.24 - w, r)); k = mix(k, ${P.heart}, smoothstep(0.93 - w, 0.93 + w, r + 0.08 * s1) * 0.9);
+          float far = smoothstep(0.05, 0.22, w); k = mix(k, vec3(0.50, 0.55, 0.55), far * 0.8);
+          c = mix(c, k, smoothstep(w, -w, star)); c = mix(c, black, smoothstep(0.022 + w, 0.022 - w, abs(star)) * 0.9);
         }
         if (kind == 4.0 || kind == 6.0) { vec2 d = q / max(R, 0.05) * 0.5 + 0.5; c = sqrt(texture2D(tDome, d).rgb) * 1.1; float rr = length(q) / max(R, 0.05), w = fwidth(rr); if (kind == 6.0) { c = mix(c, ${P.band}, smoothstep(0.945 - w, 0.945 + w, rr)); c = mix(c, vec3(0.08, 0.08, 0.13), smoothstep(0.985 - w, 0.985 + w, rr)); } }
-        else {   // the lines round the tile, thinner on small ones; far off they melt into the ground
+        else if (star > 0.0) {   // the lines round the tile, thinner on small ones; far off they melt into the ground
           float t = clamp(R / 0.11, 0.45, kind == 5.0 ? 2.2 : 1.0);
-          c = mix(vec3(0.94, 0.91, 0.82), c, smoothstep(0.0215 * t - px, 0.0215 * t + px, e)); c = mix(${P.band}, c, smoothstep(0.0175 * t - px, 0.0175 * t + px, e)); c = mix(vec3(0.07, 0.07, 0.13), c, smoothstep(0.0065 * t - px, 0.0065 * t + px, e));
+          c = mix(vec3(0.94, 0.91, 0.82), c, smoothstep(0.030 * t - px, 0.030 * t + px, e)); c = mix(${P.band}, c, smoothstep(0.0245 * t - px, 0.0245 * t + px, e)); c = mix(vec3(0.07, 0.07, 0.13), c, smoothstep(0.0105 * t - px, 0.0105 * t + px, e));
         }
         diffuseColor.rgb = diffuse * c * c * 1.12; }`,
   });

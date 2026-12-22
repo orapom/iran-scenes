@@ -7,8 +7,7 @@
 import { BufferGeometry, BufferAttribute } from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const PARTS = { ...(await import('./column-mesh.js')).PARTS, ...(await import('./hall-mesh.js')).PARTS,
-  ...(await import('./muq-arm-mesh.js')).PARTS, ...(await import('./muq-niche-mesh.js')).PARTS, ...(await import('./muq-south-mesh.js')).PARTS, ...(await import('./muq-portal-mesh.js')).PARTS, ...(await import('./muq-mihrab-mesh.js')).PARTS };
+const PARTS = { ...(await import('./column-mesh.js')).PARTS, ...(await import('./hall-mesh.js')).PARTS, ...(await import('./column-far-mesh.js')).PARTS };
 
 function unvarint(s, n) {
   const b = atob(s), out = new Int32Array(n); let k = 0, v = 0, sh = 1;

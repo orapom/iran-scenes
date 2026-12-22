@@ -34,23 +34,29 @@ export function build(ctx = {}, at = null) {
   const g = new Group(); g.name = 'columns';
   const mat = stone.build(ctx);
   const pos = at || colX.flatMap((x, i) => [[x, -HALL.ROWS, i % 2 === 1], [x, HALL.ROWS, i % 2 === 0]]);
-  const mk = (geo, list, name) => {
+  // every part twice: as cut, for the columns near the eye, and thinned (sculta/column-far.sculta), for those beyond NEAR; the impost
+  // always whole, its fine relief only near (under a pixel beyond). `sets`: [mesh, the columns it may stand for, near?]
+  const NEAR = 9, FINE = 13, sets = [], m4 = new Matrix4();
+  const mk = (geo, list, name, when = null) => {
     if (!list.length) return;
     const im = new InstancedMesh(geo, mat, list.length);
-    list.forEach(([x, z], i) => im.setMatrixAt(i, new Matrix4().makeTranslation(x, 0, z)));
-    im.castShadow = im.receiveShadow = true; im.name = 'column-' + name; g.add(im);
+    list.forEach(([x, z], i) => im.setMatrixAt(i, m4.makeTranslation(x, 0, z)));
+    im.castShadow = im.receiveShadow = true; im.frustumCulled = false; im.name = 'column-' + name; g.add(im); if (when) sets.push([im, list, when]);
   };
   // the spiral, the steps in which it dies away and the upright flutes: one mesh, and its mirror image for every other column
-  const cyl = (part) => { const q = scultaGeometry(part, 'cyl', { m: 0.8, k: 2, aoMin: part === 'shaft' ? 0.5 : 0.42, aoPow: 1.0 }); if (/shaft|upright|bend|foot/.test(part)) groove(q); return q; };
-  const fluted = mergeGeometries(['shaft', 'upright', ...Array.from({ length: 8 }, (_, i) => 'bend' + i)].map(cyl));
-  mk(fluted, pos.filter((p) => !p[2]), 'shaft'); mk(mirrored(fluted), pos.filter((p) => p[2]), 'shaft-mirrored');
-  mk(mergeGeometries(['foot', 'neck', 'bell', 'leaves'].map(cyl)), pos, 'capital');
-  for (const part of ['impost', 'relief']) mk(scultaGeometry(part, 'box', { m: 0.8, k: 2, aoMin: 0.42, aoPow: 1.0 }), pos, part);
-  // the finest carving (the impost's relief) is drawn only on the columns near the eye: it is under a pixel beyond
-  const fine = g.getObjectByName('column-relief'), near = 13; let last = '';
+  const cyl = (part) => { const q = scultaGeometry(part, 'cyl', { m: 0.8, k: 2, aoMin: /shaft/.test(part) ? 0.5 : 0.42, aoPow: 1.0 }); if (/shaft|upright|bend|foot/.test(part)) groove(q); return q; };
+  const near = (d) => d < NEAR, far = (d) => d >= NEAR;
+  for (const [pre, when, tag] of [['', near, ''], ['far_', far, '-far']]) {
+    const fluted = mergeGeometries(['shaft', 'upright', ...Array.from({ length: 8 }, (_, i) => 'bend' + i)].map((n) => cyl(pre + n)));
+    mk(fluted, pos.filter((p) => !p[2]), 'shaft' + tag, when); mk(mirrored(fluted), pos.filter((p) => p[2]), 'shaft-mirrored' + tag, when);
+    mk(mergeGeometries(['foot', 'neck', 'bell', 'leaves'].map((n) => cyl(pre + n))), pos, 'capital' + tag, when);
+  }
+  mk(scultaGeometry('impost', 'box', { m: 0.8, k: 2, aoMin: 0.42, aoPow: 1.0 }), pos, 'impost'); mk(scultaGeometry('relief', 'box', { m: 0.8, k: 2, aoMin: 0.42, aoPow: 1.0 }), pos, 'relief', (d) => d < FINE);
+  let last = '';
   g.userData.lod = (eye) => {
-    const l = pos.filter(([x, z]) => (x - eye.x) ** 2 + (z - eye.z) ** 2 < near * near), k = l.map((p) => p[0] + ',' + p[1]).join(' '); if (k === last) return; last = k;
-    l.forEach(([x, z], i) => fine.setMatrixAt(i, new Matrix4().makeTranslation(x, 0, z))); fine.count = l.length; fine.instanceMatrix.needsUpdate = true;
+    const dist = ([x, z]) => Math.hypot(x - eye.x, z - eye.z), k = pos.map((p) => (dist(p) < NEAR ? 2 : dist(p) < FINE ? 1 : 0)).join(''); if (k === last) return; last = k;
+    for (const [im, list, when] of sets) { const l = list.filter((p) => when(dist(p))); l.forEach(([x, z], i) => im.setMatrixAt(i, m4.makeTranslation(x, 0, z))); im.count = l.length; im.visible = l.length > 0; im.instanceMatrix.needsUpdate = true; }
   };
+  g.userData.lod({ x: pos[0][0], z: pos[0][1] });
   return g;
 }

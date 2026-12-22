@@ -32,23 +32,6 @@ export function stripTex() {
   for (const x of [0.021, W - 0.021]) chain(g, [[x, -0.02], [x, H + 0.02]], 0.042, INK.turq, INK.cream, INK.gold);
   glaze(g, W, H, R, 0.21); return tex(c);
 }
-// a tall panel for a niche's or a recess's wall, w x h m (r23, r35, r37): borders, a cusped arch head, in it a cream eight-sided
-// cartouche with a vase of roses between two medallions on a scrolled ground
-export function wallPanel(w, h, ground = 'lav', px = 230) {
-  const [c, g] = sheet(w, h, Math.min(px, 1100 / Math.max(w, h))), R = rng(53), P = PAL[ground], cx = w / 2, b = Math.min(0.085, w * 0.09), iw = w - 2 * b;
-  const out = PAL[ground === 'lav' ? 'gold' : ground === 'gold' ? 'cobalt' : 'lav']; g.fillStyle = out.ground; g.fillRect(0, 0, w, h); const half = (f) => { f(); g.save(); g.translate(w, 0); g.scale(-1, 1); f(); g.restore(); };
-  const clipHalf = (f) => half(() => { g.save(); g.beginPath(); g.rect(0, 0, cx + 0.001, h); g.clip(); f(); g.restore(); });
-  const s = Math.min(0.1, iw * 0.09); clipHalf(() => scrolls(g, b, h * 0.6, cx + s, h, s, out, 2));
-  const hw = iw / 2 - 0.03, sp = h - b - hw * 1.5, head = [[cx - hw, -0.1], [cx - hw, sp]], N = 5; for (let i = 1; i <= 60; i++) { const t = i / 60, a = Math.PI * t, cu = 1 - 0.07 * Math.abs(Math.sin(N * a)); head.push([cx - hw * Math.cos(a) * cu, sp + hw * (Math.sin(a) * 0.98 + 0.3 * Math.pow(Math.sin(a), 9)) * cu]); } head.push([cx + hw, sp], [cx + hw, -0.1]);
-  if (sp > h * 0.35) { g.save(); g.beginPath(); head.forEach(([x, y]) => g.lineTo(x, y)); g.closePath(); g.clip(); g.fillStyle = P.ground; g.fillRect(0, 0, w, h); clipHalf(() => scrolls(g, b, 0.04, cx + s, h, s, P, 5)); g.restore(); chain(g, head, 0.045, INK.cobalt, INK.pink, INK.cream, INK.white); }
-  const u = Math.min(iw * 0.3, h * 0.16), y0 = Math.max(b + 0.05, h * 0.36), yc = h * (sp > h * 0.35 ? 0.45 : 0.5), k = u * 0.32, vh = u * 1.35;
-  medallion(g, cx, yc + vh + u * 0.85, u * 0.55, u * 0.68, PAL.rose.ground, INK.white, () => { scroll(g, cx, yc + vh + u * 0.85, u * 0.4, 0, 1, PAL.rose, 0); });
-  medallion(g, cx, yc - vh - u * 0.8, u * 0.5, u * 0.6, PAL.cobalt.ground, INK.white, () => { scroll(g, cx, yc - vh - u * 0.8, u * 0.36, 0, 1, PAL.cobalt, 1); });
-  g.beginPath(); for (const [x, y] of [[-u + k, -vh], [u - k, -vh], [u, -vh + k], [u, vh - k], [u - k, vh], [-u + k, vh], [-u, vh - k], [-u, -vh + k]]) g.lineTo(cx + x, yc + y); g.closePath(); g.fillStyle = INK.white; g.fill(); g.lineWidth = u * 0.13; g.strokeStyle = INK.deep; g.stroke(); g.lineWidth = u * 0.07; g.strokeStyle = INK.gold; g.stroke();
-  g.save(); g.scale(1, -1); vase(g, cx, -(yc - vh * 0.86), vh * 1.72); g.restore(); void y0;
-  chain(g, [[b / 2, -0.1], [b / 2, h - b / 2], [w - b / 2, h - b / 2], [w - b / 2, -0.1]], b, INK.gold, INK.rose, INK.cobalt); chain(g, [[0, b / 2], [w, b / 2]], b, INK.gold, INK.rose, INK.cobalt);
-  g.strokeStyle = INK.turq; g.lineWidth = 0.012; g.strokeRect(b, b, w - 2 * b, h - 2 * b); glaze(g, w, h, R); return tex(c);
-}
 // a square panel: a great medallion on a scrolled ground (r23 between the storeys of the south iwan's sides; there it carries
 // writing, whose text is not sourced: a plain rose here)
 export function squarePanel(w, h, ground = 'gold', px = 260) {

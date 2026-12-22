@@ -1,7 +1,7 @@
 // The copper lamps of the prayer hall (Nasir al-Mulk; r01, r04, r11): a wide shallow dish, 0.74 m across and only 0.17 m
 // deep, a low upright rim pierced and embossed all round, a flat underside with rings of beads and a raised boss, dark
 // with age; hung by four thin rods that run up to one point under the vault. One per bay down each side aisle. By night
-// the bulbs lie in the dish: their light goes up onto the vault, and through the piercing in small points (./light.js).
+// six small bulbs stand in the dish, just over its rim: their light goes up onto the vault, and through the piercing in small points (./light.js).
 import { Group, Mesh, Vector2, Vector3, LatheGeometry, CylinderGeometry, TorusGeometry, CircleGeometry, SphereGeometry, MeshStandardMaterial, MeshBasicMaterial, InstancedMesh, Matrix4 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LAMPS, LAMP_Y } from './light.js';
@@ -28,6 +28,7 @@ export function build(ctx = {}, at = LAMPS) {
   parts.push(new CylinderGeometry(0.03, 0.045, 0.05, 10).translate(0, top, 0));
   // light: the bulbs' diffuser in the dish (seen only from above), the piercing in the rim as small points
   glass.push(new CircleGeometry(0.32, 24).rotateX(-Math.PI / 2).translate(0, -0.015, 0));
+  for (let k = 0; k < 6; k++) { const a = (k + 0.5) / 6 * Math.PI * 2, x = Math.cos(a) * 0.29, z = Math.sin(a) * 0.29; glass.push(new SphereGeometry(0.03, 10, 8).scale(1, 1.25, 1).translate(x, 0.105, z)); parts.push(new CylinderGeometry(0.013, 0.016, 0.1, 6).translate(x, 0.03, z)); }   // six small bulbs just over the rim (est.: the dishes in the photos are unlit)
   for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2; glass.push(new CircleGeometry(k % 3 ? 0.0055 : 0.011, 6).rotateY(Math.PI / 2 - a).translate(Math.cos(a) * 0.3645, 0.017, Math.sin(a) * 0.3645)); }
   const one = (list) => mergeGeometries(list.map((x) => { const y = x.index ? x.toNonIndexed() : x; y.deleteAttribute('uv'); return y; }));
   for (const [geo, mat, name] of [[one(parts), copper, 'lamp-copper'], [one(glass), glow, 'lamp-glass']]) {

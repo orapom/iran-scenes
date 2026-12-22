@@ -39,7 +39,8 @@ Arches along the rows: banna'i bands (black and turquoise bricks in nested lozen
 script, whose text is not read here: they are left as plain brick panels. Middle aisle's cross arches: a floral band in
 cobalt borders. Side aisles' cross arches: buff brick with scattered black and turquoise bricks. Between arches and domes a
 net of lozenges between brick ribs (rose, blue and gold arabesque in the middle, cut-tile stars at the sides), a zigzag at
-the dome's foot. Middle domes: ring after ring of small floral medallions; side domes: coursed brick (r01, r04, r05, r08,
+the dome's foot. Middle domes: a fine rose-pink radial field, ring on ring of small blossoms under a figure of pointed leaves,
+ending in a clean round rim, no zigzag (r13, r16); the side domes' foot steps in a zigzag (r11); side domes: coursed brick (r01, r04, r05, r08,
 r11, r13, r16, r25).
 
 ## Walls
@@ -88,7 +89,7 @@ mosque is not part of it: outline from o01, its dome's existence from p02's isom
 16.5 x 4.5 m (Beytoote), a broad low stone kerb ~0.3 m over the paving, water near the brim, a small bowl in the middle (r14, r23, r38).
 
 ## Planting
-Potted geraniums along the pool (r23, r27, r36), a low succulent strip on the hall's side (r14, r38), round clipped
+Potted geraniums along the pool (r23, r27, r36), the kerb is one rounded, worn coping of warm stone (r23, r38). A low succulent strip on the hall's side (r14, r38), round clipped
 evergreen shrubs in tall pots (r17, r27; species not identified; up to pass 5 wrongly modelled as cones).
 
 ## Arches
@@ -107,8 +108,10 @@ The two lanterns on the south iwan: see "Fronts, niches, lanterns".
 ## Muqarnas
 From below (r34) rings of kites and small cut-tile stars draw in to a half medallion at the front; from the side (r35) upright
 facets, flat soffits, hanging points. Every facet is edged in black, yellow and white (r34; greener in r35) round a pale ground
-with small flowers; the star facets are black and white round turquoise. Scene: 9 tiers and 20–24 cells round the foot in the
-iwans, 7 and 12 in niches and portal, 5 and 8 in the mihrab, every other point dropped once on the way up (*est.*, not counted).
+with small flowers; the star facets are black and white round turquoise. The cells are not flat: they slope from a deep valley to a
+hanging point, and the larger rosettes (black and white petals in two rings, a turquoise heart) lie level between them (r34). Scene: 8 tiers
+and 16–18 cells round the foot in the iwans, 6–7 and 10–12 in niches and portal, 5 and 8 in the mihrab, every other point dropped once
+on the way up (*est.*, not counted).
 The star vault: five round medallions in a cross, two large kites to each corner, smaller ones between (r33).
 
 ## Tiles
@@ -119,6 +122,10 @@ Orosi from outside by day: orange-brown wooden lattice, the glass nearly black b
 The qibla wall: a framed panel on each pier, blind arches in nested borders, the mihrab in a niche with muqarnas (r13).
 
 ## Stairs
+Three on the plan (p02): beside the entrance; in the north-east, from a lobby behind the courtyard's north-east room; and behind the south
+iwan's west side door, a short straight passage and a curl, up to the lanterns. The scene's north-east stair: 24 steps of 26 cm, seven, a corner
+landing, then along the back of the room; the lantern stair: a spiral of 45 steps of 19 cm, 1.3 m in radius, whose head opens on the iwan's roof
+(*est.*: the plan shows only the place and the first turn). In r23 and r38 the south iwan's upper niches have a dark opening in the back.
 Place of the stair by the entrance: p02's plan. Its form is an **estimate**: two flights, 24 steps of 26 cm, 1.2 m wide, set where
 it clears the askew portal. The upper rooms' fronts are from p02's elevation and photo; their insides (plain brick, shelf
 niches, a passage behind the front) are assumed, no photo of them was found.
@@ -134,6 +141,11 @@ planters, three-globe pendant lamps, a short wooden stair at the outer wall (p02
 
 ## Roofs
 Low cupolas over the bays of the halls (p02's isometric), mud-straw plaster assumed.
+
+## North-east
+Behind the portico's north end the plan shows a skewed room with a passage from the east hall's end, a lobby and the stair, and beyond them a
+small yard with an arcade on two sides. Corners read from the enlarged plan (±0.2 m); the 3.6 m ceiling on poplar beams and the plaster are
+assumed, no photo found.
 
 ## Inscriptions
 Still none modelled. The sources describe calligraphic bands on the iwans and the portal but none of the texts found

@@ -68,24 +68,34 @@ export function dotsTexture() {
 // ---- a middle dome from below (r13, r16): from a dark star in the crown, ring after ring of small lobed medallions,
 // rose, cream, turquoise and gold, growing outward, thirty-two-fold; the rim a band of pointed arches. u, v: the
 // crown at (0.5, 0.5), the rim at radius 0.5
-export function domeFloralTexture(S = 1024) {
+export function domeFloralTexture(S = 2048) {
   const [c, g] = canvas(S, S), R = rng(41), M = S / 2, P = (r, a) => [M + Math.cos(a) * r, M + Math.sin(a) * r];
-  g.fillStyle = '#94605e'; g.fillRect(0, 0, S, S);
-  const rings = 16, cols = [['#a5566c', '#dcc8a0'], ['#d2be96', '#96465e'], ['#4b7d86', '#dcc8a0'], ['#b98088', '#6d2c44'], ['#b48f48', '#8a3a54'], ['#cdb88e', '#3a5a80']];
-  for (let i = rings; i >= 1; i--) {
-    const n = i > 9 ? 48 : i > 5 ? 32 : i > 2 ? 16 : 8, r0 = M * Math.pow(i / rings, 1.05) * 0.97, w = Math.min(TAU * r0 / n * 0.5, M / rings * 0.95);
-    g.lineWidth = 3; g.strokeStyle = i % 2 ? '#2d5f82' : '#d3aa4c'; g.beginPath(); g.arc(M, M, r0 + w * 0.5, 0, TAU); g.stroke();
+  // the rose-pink field (r13, r16): ring on ring of small blossoms and leaves, each ring's flowers half a step from the last,
+  // the rings closer and the flowers smaller toward the middle; the ground turns from rose at the rim to a cooler pink within
+  const bg = g.createRadialGradient(M, M, 0, M, M, M); for (const [t, k] of [[0, '#6d6a86'], [0.25, '#a07a92'], [0.6, '#b9808f'], [1, '#b06f7c']]) bg.addColorStop(t, k); g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  const RIM = 0.90 * M, cols = [['#d98a9d', '#f3dfd0'], ['#eadcc0', '#b0506e'], ['#c9607e', '#f0cfc8'], ['#5f93a6', '#eadcc0'], ['#e0b45a', '#a4405e'], ['#e3a3ad', '#7a3350']];
+  let r = RIM, i = 0; while (r > M * 0.085) {
+    const n = r > M * 0.62 ? 96 : r > M * 0.36 ? 72 : r > M * 0.2 ? 48 : r > M * 0.12 ? 32 : 16, w = TAU * r / n * 0.5, step = w * 1.5; r -= step; if (r < M * 0.07) break;
+    g.strokeStyle = i % 3 ? 'rgba(236,222,190,0.75)' : 'rgba(48,96,134,0.9)'; g.lineWidth = Math.max(1.2, w * 0.1); g.beginPath();   // the stem that waves round the ring
+    for (let k = 0; k <= n * 4; k++) { const a = k / (n * 4) * TAU, q = P(r + step * 0.5 + Math.sin(a * n + (i % 2) * Math.PI) * w * 0.4, a); k ? g.lineTo(...q) : g.moveTo(...q); } g.stroke();
     for (let k = 0; k < n; k++) {
-      const a = (k + (i % 2) / 2) / n * TAU, [x, y] = P(r0 - w * 0.4, a), [f, e] = cols[(i + (k % 2) * 3) % 6];
-      g.save(); g.translate(x, y); g.rotate(a);
-      g.fillStyle = f; g.strokeStyle = '#3a4f70'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(w * 0.95, 0); g.bezierCurveTo(w * 0.5, w * 0.35, w * 0.4, w * 0.95, -w * 0.2, w * 0.75); g.quadraticCurveTo(-w * 0.75, w * 0.4, -w * 0.8, 0); g.quadraticCurveTo(-w * 0.75, -w * 0.4, -w * 0.2, -w * 0.75); g.bezierCurveTo(w * 0.4, -w * 0.95, w * 0.5, -w * 0.35, w * 0.95, 0); g.fill(); g.stroke();
-      flower(g, 0, 0, w * 0.42, 6, e, '#e9c65c', k); for (const s of [-1, 1]) { g.fillStyle = '#3f7a5a'; g.beginPath(); g.ellipse(w * 0.35, s * w * 0.35, w * 0.2, w * 0.07, s * 0.7, 0, TAU); g.fill(); }
-      g.restore();
-      const [x2, y2] = P(r0 + w * 0.3, a + Math.PI / n); flower(g, x2, y2, w * 0.3, 5, cols[(i + 2) % 6][1], '#f3e6c8', a);
+      const a = (k + (i % 2) / 2) / n * TAU, [x, y] = P(r, a), [f, e] = cols[(i + (k % 4 === 0 ? 3 : k % 2 ? 0 : 1)) % 6];
+      g.fillStyle = k % 2 ? '#3f7f74' : '#35618e'; for (const s of [-1, 1]) { const [lx, ly] = P(r + w * 0.35, a + s * 0.5 * Math.PI / n * 1.25); g.beginPath(); g.ellipse(lx, ly, w * 0.42, w * 0.15, a + s * 0.9, 0, TAU); g.fill(); }
+      flower(g, x, y, w * 0.66, 6, f, e, a);
     }
+    i++;
   }
-  for (const [r, n, a, b] of [[0.085, 16, '#1c2b4a', '#d3aa4c'], [0.05, 12, '#c65f80', '#f1dfc0'], [0.022, 8, '#14182a', '#2b8ea6']]) for (let k = 0; k < n; k++) { g.fillStyle = k % 2 ? a : b; g.beginPath(); g.moveTo(M, M); g.arc(M, M, r * S, k / n * TAU, (k + 1) / n * TAU); g.fill(); }
-  g.strokeStyle = '#e9dcbc'; g.lineWidth = 7; g.beginPath(); g.arc(M, M, M - 14, 0, TAU); g.stroke(); g.strokeStyle = '#23407a'; g.lineWidth = 12; g.beginPath(); g.arc(M, M, M - 5, 0, TAU); g.stroke();
+  // over it the great radial figure: three rings of pointed leaves drawn in double lines, narrower inward, a palmette at each point
+  for (const [n, r0, r1, col, dark] of [[24, 0.60, 0.88, '#f1e6cc', '#2f4f86'], [24, 0.36, 0.63, '#e8d29a', '#7a2c4a'], [16, 0.13, 0.39, '#f1e6cc', '#2f4f86']]) for (let k = 0; k < n; k++) {
+    const a = (k + (r0 === 0.36 ? 0.5 : 0)) / n * TAU, d = Math.PI / n;
+    for (const [lw, st] of [[7.5, dark], [3.4, col]]) { g.strokeStyle = st; g.lineWidth = lw * S / 2048; g.beginPath(); for (const s of [-1, 1]) { g.moveTo(...P(M * r0, a)); g.bezierCurveTo(...P(M * (r0 + (r1 - r0) * 0.12), a + s * d * 1.25), ...P(M * (r0 + (r1 - r0) * 0.72), a + s * d * 1.15), ...P(M * r1, a)); } g.stroke(); }
+    const [x, y] = P(M * (r0 + (r1 - r0) * 0.52), a), q = M * r0 * d * 0.42; flower(g, x, y, q * 1.25, 8, '#f3e4cc', '#b3486a', a); flower(g, x, y, q * 0.75, 6, '#c65f80', '#e9c65c', a);
+  }
+  for (const [q, n, a, b] of [[0.085, 24, '#1c2b4a', '#d9b45c'], [0.062, 16, '#c65f80', '#f1dfc0'], [0.035, 12, '#14182a', '#2b8ea6'], [0.014, 8, '#e9c65c', '#14182a']]) for (let k = 0; k < n; k++) { g.fillStyle = k % 2 ? a : b; g.beginPath(); g.moveTo(M, M); g.arc(M, M, q * M, k / n * TAU, (k + 1) / n * TAU); g.fill(); }
+  // the clean round rim: cobalt between cream lines, a chain of blossoms on it
+  for (const [q, w, col] of [[0.925, 0.056, '#efe3c6'], [0.925, 0.044, '#27468a']]) { g.strokeStyle = col; g.lineWidth = w * M; g.beginPath(); g.arc(M, M, q * M, 0, TAU); g.stroke(); }
+  for (let k = 0; k < 144; k++) flower(g, ...P(0.925 * M, k / 144 * TAU), M * 0.0145, 5, k % 2 ? '#e09bab' : '#efe3c6', '#d9b45c', k);
+  g.strokeStyle = '#2f98a0'; g.lineWidth = M * 0.05; g.beginPath(); g.arc(M, M, 0.976 * M, 0, TAU); g.stroke();
   glaze(g, S, S, R); return tex(c, true, false);
 }
 

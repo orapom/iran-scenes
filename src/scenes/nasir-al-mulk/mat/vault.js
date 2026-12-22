@@ -2,7 +2,7 @@
 // r05, r08, r11, r13, r16): the arches along the two rows carry the banna'i band, run along their curve; the middle
 // aisle's cross arches the floral band; the side aisles' cross arches scattered glazed bricks. Over each bay, from the
 // arches up to the dome's foot, a net of tiled lozenges between buff brick ribs, drawn on the vault's own ellipsoid (so
-// the lozenges shrink toward the dome as they do there), ending in a zigzag; then the dome: floral over the middle
+// the lozenges shrink toward the dome as they do there), ending in a zigzag at the sides, on a round rim in the middle; then the dome: floral over the middle
 // aisle, coursed brick over the side aisles.
 import { MeshStandardMaterial } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
@@ -25,7 +25,7 @@ export function build(ctx = {}) {
   const inner = HALL.ROWS - h, a = HALL.ROWS + h, sc = (a + HALL.WALL_Y) / 2, sw = HALL.WALL_Y - a;
   const rM = Math.hypot(2 * hw, 2 * inner) / 2 + 0.01, rS = Math.hypot(2 * hw, sw) / 2 + 0.01, z0 = HALL.SPR - 0.1;
   return glassPatch(new MeshStandardMaterial({ map: bandTexture(), vertexColors: true, roughness: 0.5 }), U, {
-    key: 'vault5', out: false,
+    key: 'vault6', out: false,
     uniforms: { tArch: { value: archFloralTexture() }, tDots: { value: dotsTexture() }, tDomeM: { value: domeFloralTexture() }, tDomeS: { value: domeBrickTexture() }, tNet: { value: netTexture() } },
     decl: `uniform sampler2D tArch, tDots, tDomeM, tDomeS, tNet;
       float arcLen(float l, float y) {      // along the arch from its springing: l the distance from the arch's middle
@@ -51,7 +51,7 @@ export function build(ctx = {}) {
           float ph = atan((vWp.y - ${F(z0)}) / k, length(q)), lon = atan(q.y, q.x);
           float merc = log(tan(clamp(ph, 0.0, 1.5) * 0.5 + 0.7853982));       // the ellipsoid's own latitude, evenly shaped
           float n = 24.0 / 6.2831853, uu = lon * n, foot = 1.12, vv = (foot - merc) * n * 0.86;
-          float zig = abs(fract(uu) - 0.5);                                    // the dome's foot steps between the lozenges
+          float zig = side ? abs(fract(uu) - 0.5) : 0.0;                                    // the side domes' foot steps between the lozenges; the middle ones end in a clean circle (r13, r16)
           if (vv > zig) {
             vec2 cell = vec2(uu + vv, uu - vv), f = fract(cell); vec2 id = floor(cell);
             float alt = mod(id.x + id.y, 2.0);
@@ -62,7 +62,7 @@ export function build(ctx = {}) {
             float pole = 1.5707963 - 2.0 * atan(tanh(foot * 0.5)), rr = (1.5707963 - ph) / pole * 0.5;
             vec2 uvd = vec2(cos(lon), sin(lon)) * min(rr, 0.72) * 0.94 + 0.5;
             c = side ? texture2D(tDomeS, uvd).rgb : texture2D(tDomeM, uvd).rgb;
-            float e = zig - vv; if (e < 0.075) c = e < 0.05 ? vec3(0.07, 0.07, 0.09) : (side ? vec3(0.17, 0.42, 0.5) : vec3(0.8, 0.7, 0.45));
+            float e = zig - vv; if (side && e < 0.075) c = e < 0.05 ? vec3(0.07, 0.07, 0.09) : vec3(0.17, 0.42, 0.5);
           }
         }
         diffuseColor.rgb = diffuse * c; }`,

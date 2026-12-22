@@ -5,7 +5,7 @@ import { MeshStandardMaterial } from 'three';
 import { glassPatch, lightUniforms } from '../light.js';
 import { brickTexture } from '../tex.js';
 import { qiblaWallTexture, Q } from '../tex/qibla-wall.js';
-import { wallPanel } from '../tex/panels.js';
+import { wallPanel } from '../tex/wall-panels.js';
 import { HALL, WIN } from '../layout.js';
 
 export const meta = {
@@ -15,7 +15,7 @@ export const meta = {
 export function build(ctx = {}) {
   const brick = brickTexture();
   return glassPatch(new MeshStandardMaterial({ map: brick, vertexColors: true, roughness: 0.8 }), ctx.U || lightUniforms(), {
-    key: 'wall3', uniforms: { tQ: { value: qiblaWallTexture() }, tN: { value: wallPanel(2.6, 2.9, 'lav', 190) }, tP: { value: wallPanel(0.42, 1.0, 'gold', 420) }, tW: { value: wallPanel(0.88, 2.2, 'cobalt', 260) } }, sky: 0.8,
+    key: 'wall3', uniforms: { tQ: { value: qiblaWallTexture() }, tN: { value: wallPanel(2.6, 2.9, 'lav', 4, 230) }, tP: { value: wallPanel(0.42, 1.0, 'gold', 1, 420) }, tW: { value: wallPanel(0.88, 2.2, 'cobalt', 2, 300) } }, sky: 0.8,
     decl: `uniform sampler2D tQ, tN, tP, tW;
       // a pointed head's height at u (half width w): 1 in the middle, 0 at the jambs
       float headAt(float u, float w) { float q = clamp(1.0 - abs(u) / w, 0.0, 1.0); return q < 0.18 ? sqrt(q / 0.18) * 0.5 : 0.5 + 0.5 * (q - 0.18) / 0.82; }

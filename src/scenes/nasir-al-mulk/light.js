@@ -55,10 +55,10 @@ export function lightUniforms(fresh = false) {
     uPitch: { value: HALL.PITCH }, uSunOn: { value: 1 }, uGlassK: { value: 1 }, tGlass: { value: W.light },
     tBounce: { value: bounceMap(W.light.image) }, uBM: { value: [BM.x0, BM.z0, BM.x1 - BM.x0, BM.z1 - BM.z0] },
     uBounceK: { value: 11 }, uFillK: { value: 0.1 }, uFillCol: { value: new Color('#ffe6d2') },
-    uLampK: { value: 0 }, uLampCol: { value: new Color('#ffd0a0') }, uLamps: { value: LAMPS },
+    uLampK: { value: 0 }, uLampCol: { value: new Color('#ffe0c0') }, uLamps: { value: LAMPS },
     // outside: the sun scaled to the hall's exposure, the sky's light, the floodlights by night
     uOutSun: { value: 0.11 }, uSkyCol: { value: new Color('#c8d4e4') }, uSkyK: { value: 1.1 },
-    uFloodCol: { value: new Color('#ffc48a') }, uFloodK: { value: 0 },
+    uFloodCol: { value: new Color('#ffdcb8') }, uFloodK: { value: 0 },
   };
   shared.windows = W;
   return shared;

@@ -125,3 +125,24 @@ LIB: src/explore.js readSolids(): (1) clip each triangle to the body's band befo
 2026-12-22 pass6 still weak: frame time over budget; far columns need a lighter version; muqarnas counts estimated and soffits flat; one vase panel repeats; middle-aisle vault tiles generic; upper rooms and stair form assumed; houses plain; night level a judgement (no photo). Not built: north-east stair and upper rooms, east upper room inside, lantern stair, well chamber, north-east rooms, lane at the south door, sourced inscriptions, people
 2026-12-22 SUMMARY pass 6: true star-and-kite muqarnas and star vault, a drawn tile panel for every place, readable night, new plants, sharper colour pools, mihrab wall; the first upper floor, stair and hall roof walkable; both halls furnished. Codex: unavailable. Frame time still over budget. Not complete.
 2026-12-22 05:48:09 chain11: pass 6 finished
+2026-12-22 05:49:32 chain11: PUSHED at 05:49: 04f1c59 Nasir al-Mulk Mosque (pass 6): true star-and-kite muqarnas and
+2026-12-22 05:49:32 chain11: published pass 6
+2026-12-22 05:51:00 chain11: Claude review before pass 7 (Codex unavailable, owed) on cw
+2026-12-22 05:51:51 chain11: Claude review before pass 7 done (**SCORE:** realism 6/10, accuracy 6/10)
+2026-12-22 05:51:51 chain11: pass 7 on cw
+2026-12-22 pass7 start: test tree = origin/main (c78456b) + this scene in the session's scratchpad
+2026-12-22 pass7 check: REVIEW-7's 8 findings and 3 facts checked against r07 r10 r11 r13 r16 r23 r27 r28 r30 r34 r35 r38: all hold; none rejected (the blank bands stay: no sourced text)
+2026-12-22 pass7 fix 2 muqarnas: cells slope from a lifted valley to a hanging point on every other tier, level tiers carry wide black-and-white rosettes; fewer, larger cells; shade per corner; paler grounds. sculta was tried first (lofts on the plan): its strict booleans refuse cutters that share faces (4 of 5 hoods), so the facets are laid directly in code; the muq-*.sculta files and gen-muqarnas.mjs are removed
+2026-12-22 pass7 fix 3 panels: tex/wall-panels.js, six compositions, finer scrolls, layered roses
+2026-12-22 pass7 fix 4 5 6: middle domes redrawn (2048 px) with a round rim, no zigzag; rugs lap; transoms of four-lobed panes
+2026-12-22 pass7 fix 1 night: whiter lamps, more hemisphere light, bulbs over the rims (est.); court floodlight whiter
+2026-12-22 pass7 fix 7 8: paving, rounded kerb, loose geraniums; finer inside brick, mat/plaster.js, floors lifted clear of the wall tops, spandrel edges off the arch soffits (the stray tile specks)
+2026-12-22 pass7 facts: south upper niches have openings under muqarnas; lanterns red, warm, green
+2026-12-22 pass7 added: north-east.js (room, lobby, stair), upper-gallery.js (both ends), upper-rooms.js (east room inside), lantern-stair.js (spiral, levels s1-s6) and the south iwan's roof, south door open to the lane, east roofs walkable, column-far (sculta decimate) beyond 9 m; site map flags
+2026-12-22 pass7 found while walking: goto() with a height picks the highest floor up to 0.6 m above the eye, so on a spiral a test must turn with look(), not goto(); a long flat underside over a stair counts as floor there (walls and slabs split at the stair)
+LIB: src/explore.js readSolids(), as noted in pass 6, still wanted: judge each triangle cell by cell against the ground in that cell, not by the ground under its middle; every wall, slab or skirting that runs past a stair had to be split by hand. No API change; not needed for this pass
+2026-12-22 pass7 checks: on origin/main (c78456b) + this scene: walktest 21 routes, 0 stopped; maptest 24/24; shots/p7-final-{day,night}{,-phone}.jpg, 28 shots/p7-explore-*.jpg; no console errors
+2026-12-22 pass7 frame time: OVER BUDGET, not improved: best frames 7.2-9.7 ms day, 7.8-9.4 night, against 6.8-9.1 / 7.1-8.6 for pass 6 in turn on the same machine (load 14-34). Triangles 878k -> 652k made no measurable difference: the cost is per pixel (glass light, vault tiling)
+2026-12-22 pass7 still weak: frame time; the new rooms are evenly lit, bare and assumed (no photo); stairs' steps estimated; r34's star points round the rosettes simplified; lozenge nets and floral arches of the middle aisle generic; portal's low niches too coarse; houses plain blocks. Not built: small north-east yard, well chamber, south door's porch, east hall's side recesses, sourced inscriptions, people
+2026-12-22 SUMMARY pass 7: deep sloping muqarnas with wide rosettes, six tile-panel designs, new middle domes, transoms, lapped rugs, neutral night; court paving, kerb and plants; the last two stairs, the north-east room, both upper galleries, the east upper room and the south iwan's roof built and walked. Codex: unavailable. Frame time still over budget. Not complete.
+2026-12-22 07:31:43 chain11: pass 7 finished

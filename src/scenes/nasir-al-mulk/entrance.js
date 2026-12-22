@@ -58,11 +58,11 @@ export function build(ctx = {}) {
     const u0 = s * (o2 + 0.62), u1 = s * w2, c = (u0 + u1) / 2, [l, r] = [u0, u1].sort((x, y) => x - y), low = { u: c, w: 0.95, spring: 1.75, crown: 2.35 };
     Q.add(mB, bayGeo(l, r, Y0, top + 0.02, T, low));
     Q.add(mK, box(1.1, 2.1, 0.06, c, 0.68, 0.3)); Q.add(mS, box(0.95, 0.68 - Y0 - 0.35, 0.35, c, Y0, 0.16));                                   // the low niche in woven brick, its seat
-    panel.square(Q, 1.0, 0.95, c, 2.55, 'gold'); panel.wall(Q, 1.0, 2.13, c, 3.62, -0.04, { ground: 'lav', sky: 0.95 });
+    panel.square(Q, 1.0, 0.95, c, 2.55, 'gold'); panel.wall(Q, 1.0, 2.13, c, 3.62, -0.04, { ground: 'rose', design: 3, sky: 0.95 });
     for (const y of [2.47, 3.54]) Q.add(mB, box(1.14, 0.055, 0.055, c, y, -0.027));
     for (const e of [s * (o2 + 0.38), s * (w2 - 0.2)]) { panel.strip(Q, e, 0.36, 0.7, top - 0.12, 0.045); for (const t of [-1, 1]) Q.add(mB, box(0.045, top - 0.8, 0.06, e + t * 0.2, 0.7, -0.03)); }
     Q.add(mS, box(0.62, 0.7 - Y0, 0.09, s * (o2 + 0.31), Y0, -0.045), box(0.4, 0.7 - Y0, 0.09, s * (w2 - 0.2), Y0, -0.045), box(0.42, 0.45, T - 0.1, s * (o2 - 0.21), Y0, T / 2 + 0.05));   // dado; the benches
-    Q.add(mH, box(0.1, A.spring + 0.1 - Y0, T, s * (o2 + 0.02), Y0, T / 2)); panel.wall(Q, T - 0.1, A.spring - 0.75, 0, 0.72, -0.04, { ground: 'rose', M: new Matrix4().makeRotationY(s * Math.PI / 2).setPosition(s * (o2 - 0.03), 0, T / 2) });
+    Q.add(mH, box(0.1, A.spring + 0.1 - Y0, T, s * (o2 + 0.02), Y0, T / 2)); panel.wall(Q, T - 0.1, A.spring - 0.75, 0, 0.72, -0.04, { ground: 'rose', design: 4, M: new Matrix4().makeRotationY(s * Math.PI / 2).setPosition(s * (o2 - 0.03), 0, T / 2) });
   }
   crownBand(Q, -w2, w2, top, E.h, 0.6);
   // the recess's back: the stone frame round the pointed doorway, tiles over it, the door's two leaves open inward

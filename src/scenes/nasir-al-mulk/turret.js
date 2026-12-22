@@ -2,7 +2,7 @@
 // star tiles; a round-headed opening in each side with a wooden rail across, slender three-quarter columns in a lozenge
 // weave of white, turquoise and yellow at the corners, a tiled muqarnas cornice under wide sloping eaves, a flat pyramid
 // roof with a large pear-shaped finial, a small ball and an open hand on it.
-import { Group, Mesh, CylinderGeometry, ConeGeometry, LatheGeometry, SphereGeometry, Vector2, MeshBasicMaterial, MeshStandardMaterial, Color } from 'three';
+import { Group, Mesh, CylinderGeometry, ConeGeometry, LatheGeometry, SphereGeometry, Vector2, MeshBasicMaterial, MeshStandardMaterial, Color, Float32BufferAttribute, BackSide } from 'three';
 import { bayGeo, box, Parts } from './arch.js';
 import { glassPatch, lightUniforms } from './light.js';
 import * as brick from './mat/brick.js';
@@ -28,7 +28,13 @@ export function build(ctx = {}, at = { x: 0, y: 0, z: 0 }) {
   g.add(new Mesh(new LatheGeometry([[0.0, 0], [0.13, 0], [0.12, 0.12], [0.24, 0.3], [0.31, 0.5], [0.27, 0.72], [0.14, 0.92], [0.04, 1.06], [0.0, 1.08]].map(([r, y]) => new Vector2(r, y)), 20).translate(0, 3.26, 0), metal));   // the gilt finial (r23)
   g.add(new Mesh(new SphereGeometry(0.075, 10, 8).translate(0, 4.52, 0), metal), new Mesh(new CylinderGeometry(0.014, 0.014, 0.4, 6).translate(0, 4.5, 0), metal), new Mesh(box(0.1, 0.11, 0.02, 0, 4.68, 0), metal));
   for (let k = 0; k < 5; k++) g.add(new Mesh(new CylinderGeometry(0.008, 0.01, 0.13, 5).rotateZ((k - 2) * -0.16).translate((k - 2) * 0.028, 4.84 - Math.abs(k - 2) * 0.012, 0), metal));
-  // the light in it by night (r28)
-  const lamp = new Mesh(new CylinderGeometry(0.3, 0.3, 1.3, 10).translate(0, 1.4, 0), new MeshBasicMaterial({ color: new Color(0.2, 0.9, 0.5) })); lamp.visible = false; lamp.name = 'turret-light'; lamp.userData.noCollide = true; g.add(lamp);
+  // the light in it by night (r28): red from below, green under the roof, a warm lamp between; it is seen on the inner faces of the
+  // walls through the openings (a six-sided lining with the light painted in its corners) and as one small bright globe
+  const lin = new CylinderGeometry(ap - 0.215, ap - 0.215, 2.0, 6, 8, true).toNonIndexed(), ps = lin.attributes.position, col = [], A = new Color('#ff3a1c'), W2 = new Color('#ffd9a0'), Gn = new Color('#35e07c'), q = new Color();
+  for (let i = 0; i < ps.count; i++) { const t = ps.getY(i) / 2 + 0.5; t < 0.5 ? q.copy(A).lerp(W2, t * 2) : q.copy(W2).lerp(Gn, (t - 0.5) * 2); q.multiplyScalar(0.34 + 0.4 * Math.exp(-Math.pow((t - 0.55) * 4, 2))); col.push(q.r, q.g, q.b); }
+  lin.setAttribute('color', new Float32BufferAttribute(col, 3)); lin.translate(0, 1.58, 0);
+  // (the lining is cut where the openings are: only the piers and the spandrels between them glow)
+  const lamp = new Group(), M = new MeshBasicMaterial({ vertexColors: true, side: BackSide }); M.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position;'); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <map_fragment>', `float an = atan(vL.x, vL.z) / 6.2831853 * 6.0; float u = (fract(an) - 0.5) * 1.05; if (abs(u) < 0.36 && vL.y > 0.56 && vL.y < 1.76 + 0.36 * (1.0 - pow(abs(u) / 0.36, 2.0))) discard;`); };
+  lamp.add(new Mesh(lin, M), new Mesh(new SphereGeometry(0.11, 12, 8).translate(0, 2.25, 0), new MeshBasicMaterial({ color: new Color(3.2, 2.7, 2.0) }))); lamp.children.forEach((m) => (m.userData.noCollide = true)); lamp.visible = false; lamp.name = 'turret-light'; g.add(lamp);
   g.position.set(at.x, at.y, at.z); g.userData.lamp = lamp; return g;
 }

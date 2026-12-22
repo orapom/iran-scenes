@@ -15,9 +15,9 @@ const TAU = Math.PI * 2;
 const C = { b: '#1b3ccf', r: '#d61f1c', t: '#10a58f', w: '#f5e9b8', g: '#17993a', y: '#f2b41c', p: '#5a2fb8', o: '#ee7a12' };
 // per side design: [rosette A, rosette B] for the leaves, transom colours, head colours
 const SCHEME = [
-  { a: ['w', 'r', 'b', 't'], b: ['b', 'r', 'w', 't'], tr: ['b', 'r', 'w', 't'], hd: { c: ['b', 'w', 'b'], s: ['w', 't'], f: 'r', bg: 'b' } },
-  { a: ['r', 'b', 'w', 'r'], b: ['w', 'b', 't', 'r'], tr: ['r', 'b', 'w', 'b'], hd: { c: ['b', 'w', 't'], s: ['w', 'r'], f: 'b', bg: 't' } },
-  { a: ['y', 'g', 'w', 'b'], b: ['b', 'g', 'y', 'b'], tr: ['t', 'r', 'w', 'g'], hd: { c: ['t', 'r', 'b'], s: ['w', 'b'], f: 'r', bg: 't' } },
+  { a: ['w', 'r', 'b', 't'], b: ['b', 'r', 'w', 't'], tr: ['b', 'r', 't'], hd: { c: ['b', 'w', 'b'], s: ['w', 't'], f: 'r', bg: 'b' } },
+  { a: ['r', 'b', 'w', 'r'], b: ['w', 'b', 't', 'r'], tr: ['r', 'b', 't'], hd: { c: ['b', 'w', 't'], s: ['w', 'r'], f: 'b', bg: 't' } },
+  { a: ['y', 'g', 'w', 'b'], b: ['b', 'g', 'y', 'b'], tr: ['t', 'r', 'b'], hd: { c: ['t', 'r', 'b'], s: ['w', 'b'], f: 'r', bg: 't' } },
 ];
 
 export function windowTextures() {
@@ -80,18 +80,18 @@ export function windowTextures() {
     }
     g.fillStyle = look ? '#3a1d0c' : '#000'; for (let l = 0; l <= 4; l++) g.fillRect(X(L0 + l * LW) - 3, Y(1.98), 6, Y(0) - Y(1.98));
 
-    // ---- the transom, 2.08 to 2.5 m, in three lights: curved lozenges in lozenge-shaped groups of one colour (r03)
+    // ---- the transom, 2.08 to 2.5 m, in three lights: curved lozenges in lozenge-shaped groups of one colour (r03, r10, r27)
     const mu = LW, lights = [[-WIN.w / 2 + m, -mu - 0.03], [-mu + 0.03, mu - 0.03], [mu + 0.03, WIN.w / 2 - m]];
-    const T = v < 3 ? SCHEME[v].tr : ['w', 'o', 'w', 'y'];
+    const T = v < 3 ? SCHEME[v].tr : ['y', 'o', 'g'];
     for (const [u0, u1] of lights) {
-      const x0 = X(u0), x1 = X(u1), y0 = Y(2.5), y1 = Y(2.08), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, s = (y1 - y0) / 4.4;
-      box(x0, y0, x1, y1); g.fillStyle = col(T[3]); g.fillRect(x0, y0, x1 - x0, y1 - y0);
-      for (let i = -22; i <= 22; i++) for (let j = -7; j <= 7; j++) {
-        if ((i + j) & 1) continue; const x = cx + i * s / 2 * 1.02, y = cy + j * s / 2; if (x < x0 - s || x > x1 + s) continue;
-        const M = 8, ii = ((i + 4) % M + M) % M - 4, d = Math.abs(ii) + Math.abs(j), k = d <= 3 ? (Math.floor((i + 4) / M) % 2 ? T[1] : T[0]) : T[2];
-        const h = s * 0.5; g.beginPath(); g.moveTo(x, y - h);
-        for (const [ax, ay, bx, by] of [[0.18, -0.62, 1, 0], [0.18, 0.62, 0, 1], [-0.18, 0.62, -1, 0], [-0.18, -0.62, 0, -1]]) g.bezierCurveTo(x + ax * h * 2.2, y + ay * h, x + (ax + bx) * h * 0.72, y + (ay + by) * h * 0.55, x + bx * h * 1.02, y + by * h);
-        g.closePath(); g.fillStyle = col(k); g.fill(); g.strokeStyle = CAME; g.lineWidth = cw; g.stroke();
+      const x0 = X(u0), x1 = X(u1), y0 = Y(2.5), y1 = Y(2.08), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+      // interlocking four-lobed panes (r10, r27): each a curved lozenge whose lobes fit the waists of its neighbours; the colours
+      // run in lozenge-shaped groups, deep red, blue and turquoise, a cream pane only at each group's heart
+      const e = (y1 - y0) / 5; box(x0, y0, x1, y1); g.fillStyle = col(T[2]); g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      for (let i = -24; i <= 24; i++) for (let j = -4; j <= 4; j++) {
+        const x = cx + i * e, y = cy + j * e; if ((i + j) & 1 || x < x0 - e || x > x1 + e) continue;
+        const M = 6, ii = ((i + 3) % M + M) % M - 3, d = Math.abs(ii) + Math.abs(j), n = Math.floor((i + 3) / M), k = d === 0 ? 'w' : d <= 2 ? T[((n % 2) + 2) % 2] : T[2], h = e * 0.98;
+        g.beginPath(); for (let q = 0; q <= 48; q++) { const a = q / 48 * TAU, rr = h * (0.74 + 0.27 * Math.cos(4 * a)); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fillStyle = col(k); g.fill(); g.strokeStyle = CAME; g.lineWidth = cw; g.stroke();
       }
       g.restore();
     }

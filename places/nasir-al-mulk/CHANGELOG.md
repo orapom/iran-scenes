@@ -2,6 +2,25 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 7 — deep muqarnas, six panel designs, new domes; the last stairs and upper rooms (Codex: unavailable)
+- **Reviewed by:** a Claude review before the pass (`reviews/`, REVIEW-7: realism 6, accuracy 6, completeness 6). Codex: unavailable
+  (usage limit); still owed. Not reviewed since.
+- **Fixed (review 7):** 1 night hall: whiter lamps, visible bulbs, more light on columns and middle domes; 2 muqarnas: fewer, larger cells
+  that slope and hang, shaded in their depths, wide black-and-white rosettes, paler grounds; 3 six panel designs instead of one vase,
+  finer scrollwork, layered roses; 4 middle domes redrawn as a fine rose-pink radial field with a clean rim; 5 rugs lap over each other and
+  the runners, uneven wear; 6 transoms of interlocking four-lobed panes in red, blue and turquoise; 7 pale even paving, a rounded kerb,
+  looser geraniums; 8 upper floors: clipping gone, finer brick, plaster. Facts: openings under muqarnas in the south iwan's upper niches; red,
+  green and warm light in the lanterns. KEEP list kept.
+- **Rejected:** nothing. The blank bands stay (no sourced text).
+- **Changed method:** the muqarnas are laid facet by facet in code; sculta refused the sloping cells (cutters that share faces).
+- **Added:** the north-east room, lobby and stair; the north-east upper room and gallery; the room over the portico inside; the spiral
+  stair to the lanterns and the south iwan's roof; the south door open to the lane; the east roofs underfoot; a thinned far column.
+- **Checked:** 21 routes walked with the real keys, up and down all three stairs, none stopped; all 24 built map areas reached; 32 shots, day and
+  night, desktop and phone; no console errors.
+- **Frame time:** still over budget, about as before (README).
+- **Left:** the small north-east yard, the well chamber, the south door's porch, the east hall's side recesses, sourced inscriptions, people, the
+  quarter's houses; light and furnishing in the upper rooms.
+
 ## 2026-12-22: pass 6 — true muqarnas, drawn tile panels, night, plants; the first upper floor (Codex: unavailable)
 - **Reviewed by:** a Claude review before the pass (`reviews/`, REVIEW-6: realism 5, accuracy 6, completeness 5). Codex: unavailable
   (usage limit); still owed. Not reviewed since.
