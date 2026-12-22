@@ -3,6 +3,7 @@
 // boarded eave, the pale green sheet roof, cream ironwork, stone pavers. On the White Palace's shader (white-palace/stone.js).
 import { DoubleSide } from 'three';
 import { stoneMk as mk, materials as white } from '../white-palace/stone.js';
+import { POSTS, TURN, ORIGIN, FLOOR_Y } from './plan.js';
 
 export const meta = {
   id: 'saadabad-palace/green-palace-stone', name: { fa: 'سنگ سبز خمسه و دیگر مواد کاخ سبز', en: 'Khamseh stone and the Green Palace\'s other materials' },
@@ -16,8 +17,14 @@ const STONE = `vec3 rock(vec2 p, vec2 id, float k) { float a = h11(id + 3.0), b 
   c = mix(c, vec3(0.16, 0.21, 0.17), ln * (0.22 + 0.42 * m) * k); c = mix(c, vec3(0.20, 0.25, 0.21), l2 * m * 0.60 * k); c = mix(c, vec3(0.55, 0.33, 0.24), smoothstep(0.62, 0.80, v2) * 0.35 * (1.0 - m)); return c * (0.80 + 0.20 * g) * (0.74 + 0.36 * h11(id + 31.0)); }
 vec2 bid(vec2 p, vec2 s, float j) { vec2 q = p / s; float r = floor(q.y); q.x += h11(vec2(r, 7.0)); float c = floor(q.x), f = q.x - c; if (f < (h11(vec2(c, r)) - 0.5) * j) c -= 1.0; else if (f > 1.0 + (h11(vec2(c + 1.0, r)) - 0.5) * j) c += 1.0; return vec2(c, r); }`;
 const AGE = 'float st = texture2D(uN, vec2(p.x * 0.45, p.y * 0.035)).b; ';
-// the lamps by the door and the pool, after dark
-const LAMP = `{ vec3 q; float k = 0.0; ${[[0, 4.6, 12.0, 0.9], [-10.3, 3.2, 19.6, 5], [10.3, 3.2, 19.6, 5], [11.6, 7.4, -8.3, 3], [-11.6, 7.4, -8.3, 3]].map(([x, y, z, s]) => `q = vLp - vec3(${x.toFixed(1)}, ${y.toFixed(1)}, ${z.toFixed(1)}); k += ${s.toFixed(1)} / (1.0 + dot(q, q));`).join(' ')} totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.74, 0.42) * (0.8 * uNight * vLit.x * min(k, 1.6)); }`;
+// After dark: the four posts' lanterns (terrace.js) and the loggias' lamps, each falling off with distance and with the stone's own slope (so joints, carving and
+// corners read), the lamp over the door, and a faint cool light of moon and sky from above. No night photo of this palace was found (NOTES.md): the lanterns' warmth is night-001's.
+const POST_L = POSTS.map(([x, z]) => [x, 3.2, z, 22]), LOG_L = [[11.6, 7.4, -8.3, 7], [-11.6, 7.4, -8.3, 7]], f1 = (v) => v.toFixed(4);
+const own = (v) => `vec3(${v}.x * ${f1(Math.cos(TURN))} - ${v}.z * ${f1(Math.sin(TURN))}, ${v}.y, ${v}.x * ${f1(Math.sin(TURN))} + ${v}.z * ${f1(Math.cos(TURN))})`;   // site -> the building's frame (the lions and reliefs are meshes of their own, so not vLp)
+const LAMP = `if (uNight > 0.001) { vec3 wn = inverseTransformDirection(normal, viewMatrix), wp = (vec4(-vViewPosition, 0.0) * viewMatrix).xyz + cameraPosition - vec3(${f1(ORIGIN[0])}, ${f1(FLOOR_Y)}, ${f1(ORIGIN[1])}), ln = ${own('wn')}, lp = ${own('wp')}, q; float k = 0.0, d2;
+  ${[...POST_L, ...LOG_L].map(([x, y, z, s]) => `q = vec3(${f1(x)}, ${f1(y)}, ${f1(z)}) - lp; d2 = dot(q, q); k += ${f1(s)} * max(0.0, dot(ln, q) * inversesqrt(d2) * 0.92 + 0.08) / (3.0 + d2);`).join('\n  ')}
+  k *= 1.0 - step(9.25, lp.y) * smoothstep(-0.1, 0.1, ln.y); q = lp - vec3(0.0, 4.6, 12.0); k += 0.9 / (1.0 + dot(q, q));   // the eave keeps the lanterns off the roof
+  totalEmissiveRadiance += diffuseColor.rgb * uNight * vLit.x * (vec3(1.0, 0.82, 0.60) * (k / (1.0 + 0.45 * k)) + vec3(0.90, 0.94, 1.0) * (0.075 + 0.05 * max(0.0, dot(ln, vec3(0.62, 0.55, -0.56))))); }`;
 let M = null;
 export function materials() {
   if (M) return M; const W = white(), o = { local: false, emis: LAMP };

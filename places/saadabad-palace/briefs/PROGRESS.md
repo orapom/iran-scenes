@@ -244,3 +244,11 @@ PASS 7 DONE
 ## Next pass: where to go on
 - The Green Palace's rooms left: khatam room (probably behind the reception room's door at x 5.5 and the mirror hall's south-west front door), dining room, bedroom and bath, small dark-papered room, basement; then the garden on its axis.
 - To solve cameras: .work/saadabad-palace/p8/hall4.py and recep.py (results in hall4.json, recep.json), p8/cam.py, p8/go.sh, p8/pair.py; they need a worktree at .work/saadabad-palace/wt and the server on 8245.
+- 13:33 PUBLISHED b645265 (records). Own server stopped, own worktree removed.
+PASS 8 DONE
+
+# Pass 9a (night light)
+- 15:28 started; files to change copied to .work/saadabad-palace/p9/before/
+- 15:29 no night photo of the Green Palace: refs/night shows the White Palace and the walks only, green-palace is all by day, two web searches found none. Plan: moonlight + terrace lamps in stone.js. 'Before' frames in p9/b, p9/bd
+- 15:31 stone.js: lanterns with slope and falloff + neutral moon/sky light, second round being looked at (p9/a)
+- 15:38 checked: six night views before/after, dusk, phone, opening view as live, no errors; by day only the trees' leaves differ (wind). Codex: not installed. Frame times beside live at 2560x1600 noisy (load 13-40) but level: quietest round new 8.5/9.0/8.2/8.7 ms (opening/front/oblique/close), live 8.8/9.5/8.8/8.9. Interleaved, 200 frames each at load ~100: median new 46.9/37.0/36.3, live 49.3/38.4/36.5 (front/oblique/close): no extra cost. Publishing.

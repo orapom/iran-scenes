@@ -221,6 +221,7 @@ vertical shift (the uprights stand straight), 5.5 px rms on 1,400 px. The scene 
 | Eave and roof | overhang ~1.05 m; the flaring band from ~10.4 to 11.8 m, over the bay 0.3 m higher; ridge ~16.4 m (± 0.8) | C / D | 012; 086 |
 | Ground | the garden side's paving ~0.5 m lower than the entrance's; the garden axis level with the terrace for ~80 m, where the elevation data climbs 9 m (tree crowns) | C / D | 162, 021; 086, 122, 181 |
 | Pool | two photos put its middle 24.8 m from the building's (r ~3.3 m); OSM 22 m (r 2.75) | C / B | 012, 185; OSM |
+| Night outside | **no night photo of the Green Palace was found** (22 Dec 2026: refs/night shows only the White Palace and the walks, every outside picture in refs/green-palace is by daylight, two web searches gave none). Its night is therefore an assumption: warm lanterns on the four terrace posts and the loggia lamps, falling off with distance and with the slope of the stone, and a faint, nearly neutral light of moon and sky; the warmth is that of the walk's lanterns in night-001 | D | night-001 (lantern colour only) |
 | North-east side | never photographed close: built as the mirror of the south-west one | gap | – |
 | Window reveals | walls ~1 m thick | C | green-palace-137, video still 24:08 |
 | Entrance stair | 10 risers inside the hall (corrected in pass 8: counted in 099; the lowest is hidden in 110, 156) | C | green-palace-099 |

@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: pass 9a, the Green Palace's stone readable at night
+- **Changed:** outside at night the walls were nearly black under a flat olive tint. The terrace's four lanterns and the loggias' lamps now light the stone by distance and by its slope, so blocks,
+  veins, carving and corners read; a faint, nearly neutral light of moon and sky does the sides no lamp reaches; the eave keeps the lanterns off the roof. The white marble lions and reliefs, which had
+  been left dark, are lit from where they really stand. Only `green-palace/stone.js`; the daylight is unchanged.
+- **Reviewed by:** Codex: unavailable (not installed here). Own check, before and after from the same six cameras (front, terrace, oblique, garden side, close, phone) by night and by day, dusk, and the opening view at night beside the live one.
+- **Left:** no night photo of this palace was found, so its night light is an assumption (NOTES.md); the windows are black at night, and so is the pool's water; the lanterns cast no shadows.
+
 ## 2026-12-22: pass 8, inside the Green Palace
 - **Added:** the entrance hall, walked into through the open door and the museum's glass lobby: a well 4.2 m wide and 7.4 m high; ten steps with two crimson runners between
   carved balustrades (guards of the ancient reliefs in linked ovals, rosettes, lotus); white marble columns with vine-carved shafts at the stair head; lilac walls in fields
