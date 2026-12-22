@@ -182,6 +182,9 @@ day and at night, close-ups of every material, interiors, aerial views.
 
 - **Look for a measured plan before modelling anything**, in Persian and English, open-access papers included. One
   mosque was modelled mirrored, with columns and vaults a third too tall, until its plan turned up at pass 5.
+- **Excavation reports with scanned plates** (e.g. the University of Chicago's volumes on Persepolis) give measured plans and
+  close photographs. Plans with filled walls can be traced by script into wall outlines; check the result against an
+  aerial photograph. For looking and measuring only: never ship a plate.
 - **Towns around a monument**: OpenStreetMap footprints and streets (`tools/sitemap-from-osm.mjs`; example
   `src/scenes/arg-karim-khan/sitemap-around.js`). Name OpenStreetMap and its licence in SOURCES.md.
 - **Quran inscriptions**: the Tanzil text (tanzil.net, "Simple", CC BY 3.0, name it). Check each string against its verse as
