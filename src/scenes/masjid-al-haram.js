@@ -5,7 +5,8 @@
 // city. By day a hard desert sun on white marble; at night the floodlights from the masts make the mataf glow white,
 // the arcades warm gold, the minarets' balconies green, the gold of the kiswa's belt and door curtain catches the
 // light. The site is laid out in its own frame (plan.js) and turned to the compass; parts live in ./masjid-al-haram/.
-// Holy place: shown as it is; visitors only as small modest figures with no faces; no readable writing anywhere.
+// Holy place: shown as it is; visitors only as small modest figures with no faces; writing only where it is
+// proved by a published source and a photo (the kiswa: places/masjid-al-haram/notes/kiswa.md).
 import { Group, Vector3, DirectionalLight, FogExp2, MathUtils, PCFShadowMap, Color, PerspectiveCamera, Quaternion } from 'three';
 import { lampsOn } from '../lib/sky.js';
 import { ROT, CAM_LOCAL, COURT, BEARING_X } from './masjid-al-haram/plan.js';

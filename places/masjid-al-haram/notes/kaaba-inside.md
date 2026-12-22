@@ -45,7 +45,7 @@ on the photos it is 6.2-6.4 m high beside a face 11.9 m wide). Slit from the foo
 | Belt's height | centre 9.25 m (3.85 m under the top) | C: -15, f07-489253. plan.js has 8.75 (not used now) |
 | Under it | a square round each corner (4); on the door face pendant, curtain, pendant, one long panel, pendant; on the others pendant, panel, pendant, panel, pendant; five pendants down the Black Stone corner only | C: -06, -13, -15, f07-362522, f07-489253, r23, r33 |
 | Weave | black jacquard, zig-zag double lines with bands between | C: -09; S8 |
-| Text | **not drawn.** S12 lists the verses of each side and S8 the woven phrases, but neither gives how they are divided over the pieces, so no layout could be verified: every field carries plain vine ornament. No font is used | rule for holy sites |
+| Text | drawn since the third pass, part 4: every piece, its words and their sources are in [kiswa.md](kiswa.md) |
 | State shown | cloth down, open at the Black Stone and Yemeni corners and from the corner to past the door | C: -06, -13; the openings' exact edges are D |
 
 ## Roof

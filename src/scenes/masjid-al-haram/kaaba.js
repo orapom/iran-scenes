@@ -22,7 +22,6 @@ export function build(M) {
   const near = [S.userData.near, R.userData.near];
   // for the section inside: the door's opening (0..1) and the small things only seen from close by
   M.kaaba = G.userData.kaaba = {
-    weave: K.userData.weave,
     setOpen(k) { C.userData.setOpen(Math.min(1, k * 1.6)); D.userData.setOpen(Math.max(0, k * 1.6 - 0.6)); },
     setNear(b) { for (const n of near) n.visible = b; },
   };

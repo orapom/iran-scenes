@@ -1,10 +1,11 @@
 // The Kaaba's textures, made in code: the kiswa's tone-on-tone chevron weave, the granite courses with their gilt
-// joints, the embroidered pieces (belt, panels, pendants, corner squares), the door curtain, the gold door leaf, and
-// the interior's marbles, wood and green cloth. Colour canvases double as the bump map (gold thread stands proud).
+// joints, the gold door leaf, and the interior's marbles, wood and
+// green cloth (whose weave() stays plain vine). The embroidery is in belt-tex.js and sitara-tex.js, the kiswa's own
+// weave with its phrases in weave-tex.js.
 import { CanvasTexture, SRGBColorSpace, NoColorSpace, RepeatWrapping, ClampToEdgeWrapping, LinearMipmapLinearFilter } from 'three';
 import { rng, noise2, fbm } from '../../../tex.js';
 import { dataTex, normalTex } from '../tex.js';
-import { vine, vineV, cartouchePath, pendantPath, rosette, ring, corners, field, lotus, leaf } from './ornament.js';
+import { vine, vineV, rosette, ring, leaf } from './ornament.js';
 
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const ctex = (c, srgb = true, rep = false) => { const t = new CanvasTexture(c); t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = rep ? RepeatWrapping : ClampToEdgeWrapping; t.minFilter = LinearMipmapLinearFilter; return t; };
@@ -43,66 +44,6 @@ export function granite(S = 1024) {
       h[y * S + x] = -jm * 0.25 + (f - 0.5) * 0.5 * jm + (m - 0.5) * 1.2 * jm + Math.min(1, d / 6) * 0.4;
     } }
   return { map: dataTex(px, S, T, true), normalMap: dataTex(normalTex(h, S, 1.6, T), S, T) };
-}
-
-// the embroidered pieces, on one sheet (transparent outside the shaped ones). Regions in pixels: ATLAS[name] = [x, y, w, h]
-export const ATLAS_W = 2048, ATLAS_H = 1376;
-export const ATLAS = { belt: [0, 0, 2048, 640], panel: [0, 656, 1200, 384], pendant: [1216, 656, 280, 400], square: [1512, 656, 400, 400], long: [0, 1064, 1960, 302] };
-export function embroidery() {
-  const [c, g] = canvas(ATLAS_W, ATLAS_H);
-  const frame = (x, y, w, h, m) => { g.fillStyle = BLACK; g.fillRect(x, y, w, h); g.strokeStyle = GOLD; g.lineWidth = m * 0.16; g.strokeRect(x + m * 0.12, y + m * 0.12, w - m * 0.24, h - m * 0.24); g.strokeRect(x + m, y + m, w - m * 2, h - m * 2);
-    g.fillStyle = g.strokeStyle = GOLD; vine(g, x + m, y + m * 0.2, w - m * 2, m * 0.65, { seed: 4, lw: 0.1 }); vine(g, x + m, y + h - m * 0.85, w - m * 2, m * 0.65, { seed: 5, lw: 0.1 }); };
-  { // a belt piece (2.97 x 0.95 m): one long lobed field between two borders, silver knots where two pieces meet
-    const [x, y, w, h] = ATLAS.belt, m = 84; g.fillStyle = BLACK; g.fillRect(x, y, w, h); g.fillStyle = g.strokeStyle = GOLD;
-    for (const yy of [y + 10, y + h - 10, y + m, y + h - m]) g.fillRect(x, yy - 5, w, 10);
-    vine(g, x, y + 20, w, m - 32, { seed: 2, lw: 0.1 }); vine(g, x, y + h - m + 12, w, m - 32, { seed: 3, lw: 0.1 });
-    field(g, x + 26, y + m + 16, w - 52, h - m * 2 - 32, { ink: GOLD, line: GOLD, bg: BLACK, seed: 11, rows: 2, lw: 9, pad: 0.05, thick: 0.085 });
-    g.fillStyle = g.strokeStyle = SILVER; for (const cx of [x, x + w]) { lotus(g, cx, y + h / 2, -1.57, 130); lotus(g, cx, y + h / 2, 1.57, 130); g.beginPath(); g.arc(cx, y + h / 2, 26, 0, 7); g.fill(); }
-  }
-  { const [x, y, w, h] = ATLAS.panel; frame(x, y, w, h, 34); field(g, x + 52, y + 52, w - 104, h - 104, { ink: GOLD, line: GOLD, bg: BLACK, seed: 21, rows: 2, lw: 7, pad: 0.05, thick: 0.085 }); g.fillStyle = GOLD; corners(g, x + 42, y + 42, w - 84, h - 84, 60); }
-  { const [x, y, w, h] = ATLAS.long; frame(x, y, w, h, 18); field(g, x + 30, y + 28, w - 60, h - 56, { ink: GOLD, line: GOLD, bg: BLACK, seed: 23, lw: 6, pad: 0.05, thick: 0.085, rows: 2 }); }
-  { const [x, y, w, h] = ATLAS.pendant, cx = x + w / 2, cy = y + h / 2; g.fillStyle = BLACK; pendantPath(g, cx, cy, w - 4, h - 4); g.fill(); g.strokeStyle = GOLD; g.lineWidth = 12; pendantPath(g, cx, cy, w - 30, h - 34); g.stroke();
-    g.lineWidth = 5; pendantPath(g, cx, cy, w - 66, h - 76); g.stroke(); g.fillStyle = GOLD; rosette(g, cx, cy + 6, w * 0.3, 8); lotus(g, cx, cy - h * 0.2, -1.57, 50); lotus(g, cx, cy + h * 0.24, 1.57, 46); }
-  { const [x, y, w, h] = ATLAS.square; frame(x, y, w, h, 34); g.strokeStyle = g.fillStyle = GOLD; ring(g, x + w / 2, y + h / 2, w * 0.38, 8); rosette(g, x + w / 2, y + h / 2, w * 0.35, 12); rosette(g, x + w / 2, y + h / 2, w * 0.14, 6); corners(g, x + 40, y + 40, w - 80, h - 80, 62); }
-  return ctex(c);
-}
-
-// the door curtain (sitara), 3.4 x 6.34 m, its fields laid out as on the photos (kaaba-inside-06, -07, -09, -10)
-export function sitara() {
-  const W = 1024, H = 1910, [c, g] = canvas(W, H), S = W / 1024; g.fillStyle = BLACK; g.fillRect(0, 0, W, H);
-  const F = (x, y, w, h, o) => field(g, x, y, w, h, { ink: GOLD, line: SILVER, bg: BLACK, lw: 3.5, ...o });
-  const line = (x, y, w, h, col = SILVER, lw = 4) => { g.strokeStyle = col; g.lineWidth = lw; g.strokeRect(x, y, w, h); };
-  // the outer vine border
-  line(14, 14, W - 28, H - 28, SILVER, 5); line(66, 66, W - 132, H - 132); g.fillStyle = g.strokeStyle = GOLD;
-  vine(g, 66, 18, W - 132, 44, { seed: 31, lw: 0.1 }); vine(g, 66, H - 62, W - 132, 44, { seed: 32, lw: 0.1 }); vineV(g, 18, 40, 44, H - 80, { seed: 33, lw: 0.1 }); vineV(g, W - 62, 40, 44, H - 80, { seed: 34, lw: 0.1 });
-  // the side columns: roundels and upright fields in turn
-  const side = [[76, 90, 0], [176, 210, 1], [396, 90, 0], [496, 200, 1], [706, 90, 0], [806, 250, 1], [1066, 200, 1], [1290, 96, 0]];
-  for (const sx of [74, W - 74 - 112]) { line(sx - 4, 70, 120, 1432, GOLD, 3); g.fillStyle = g.strokeStyle = GOLD; rosette(g, sx + 56, 1444, 50, 10); corners(g, sx, 1392, 112, 104, 26); for (const [y, h, up] of side) {
-    if (up) { g.save(); g.translate(sx + 106, y); g.rotate(Math.PI / 2); F(6, 0, h - 12, 100, { seed: y, thick: 0.08 }); g.restore(); } else { g.fillStyle = BLACK; g.strokeStyle = SILVER; ring(g, sx + 56, y + h / 2, 44, 3.5); g.fillStyle = g.strokeStyle = GOLD; rosette(g, sx + 56, y + h / 2, 38, 8); }
-    g.fillStyle = GOLD; for (const q of [0.2, 0.8]) { leaf(g, sx + 56, y - 5, q * 6.28, 34, 7); leaf(g, sx + 56, y - 5, q * 6.28 + 3.14, 34, 7); } } }
-  const X0 = 200, XW = W - 400;
-  // from the top: a field pair, a long field, four pendants, a pair, the great silver field
-  F(X0 + 4, 80, 250, 84, { seed: 41, rows: 2 }); F(X0 + XW - 254, 80, 250, 84, { seed: 42, rows: 2 }); g.strokeStyle = SILVER; ring(g, W / 2, 122, 42, 3.5); g.fillStyle = g.strokeStyle = GOLD; rosette(g, W / 2, 122, 36, 8);
-  F(X0 + 4, 180, XW - 8, 130, { seed: 43, rows: 1, line: GOLD, thick: 0.06 });
-  line(X0, 326, XW, 190, GOLD, 3); g.fillStyle = g.strokeStyle = GOLD; vine(g, X0 + 4, 330, XW - 8, 182, { seed: 44, rows: 2, lw: 0.07 });
-  for (let k = 0; k < 4; k++) { const cx = X0 + XW * (k + 0.5) / 4; g.fillStyle = BLACK; pendantPath(g, cx, 421, 132, 176); g.fill(); g.strokeStyle = SILVER; g.lineWidth = 4; g.stroke(); g.fillStyle = g.strokeStyle = SILVER; rosette(g, cx, 428, 46, 8); }
-  F(X0 + 4, 530, 262, 84, { seed: 45, rows: 2 }); F(X0 + XW - 266, 530, 262, 84, { seed: 46, rows: 2 }); g.strokeStyle = SILVER; ring(g, W / 2, 572, 42, 3.5); g.fillStyle = g.strokeStyle = GOLD; rosette(g, W / 2, 572, 36, 8);
-  g.fillStyle = GOLD; corners(g, X0 + 8, 632, XW - 16, 216, 86); line(X0, 626, XW, 228);
-  F(X0 + 12, 640, XW - 24, 200, { ink: SILVER, seed: 47, rows: 2, kind: 'ogee', lw: 6, pad: 0.06, thick: 0.085 });
-  // beside the slit: a pair, the two great roundels, three fields a side, a row of three, and the vine frames at the foot
-  for (const s of [0, 1]) {
-    const hw = XW / 2 - 6, x = s ? W / 2 + 6 : X0, sl = s ? W / 2 + 8 : W / 2 - 84;   // sl: the upright strip along the slit
-    F(x + 4, 866, hw - 8, 84, { seed: 50 + s, rows: 2 });
-    const rx = s ? x + 86 : x, rw = hw - 86; line(rx, 966, rw, 262); g.fillStyle = GOLD; corners(g, rx + 8, 974, rw - 16, 246, 74);
-    g.fillStyle = BLACK; g.beginPath(); g.arc(rx + rw / 2, 1097, 108, 0, 7); g.fill(); g.fillStyle = g.strokeStyle = SILVER; ring(g, rx + rw / 2, 1097, 106, 4); rosette(g, rx + rw / 2, 1097, 98, 16); g.fillStyle = g.strokeStyle = GOLD; rosette(g, rx + rw / 2, 1097, 40, 8);
-    line(sl, 960, 76, 268, SILVER, 3); g.fillStyle = g.strokeStyle = GOLD; vineV(g, sl + 6, 966, 64, 256, { seed: 52, lw: 0.08 });
-    for (let k = 0; k < 3; k++) F(x + 4, 1240 + k * 88, hw - 8, 80, { seed: 55 + k + s * 4, thick: 0.085 });
-    const bx = s ? W / 2 + 8 : 74, bw = W / 2 - 82;
-    for (const [q, w] of [[0.02, 0.24], [0.29, 0.42], [0.74, 0.24]]) F(bx + bw * q, 1512, bw * w, 92, { seed: 60 + q * 100, thick: 0.08 });
-    line(bx, 1616, bw, 224); g.fillStyle = g.strokeStyle = GOLD; vine(g, bx + 6, 1620, bw - 12, 62, { seed: 63 + s, lw: 0.08 }); vine(g, bx + 6, 1774, bw - 12, 62, { seed: 65 + s, lw: 0.08 }); vineV(g, bx + 4, 1680, 62, 96, { seed: 66 }); vineV(g, bx + bw - 66, 1680, 62, 96, { seed: 67 });
-    F(bx + 74, 1686, bw - 148, 84, { ink: SILVER, seed: 68 + s, rows: 2, thick: 0.08 });
-  }
-  return ctex(c);
 }
 
 // one gold leaf of the door (0.85 x 3.18 m) as height and colour; mirrored for the other. Laid out from kaaba-inside-27

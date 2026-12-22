@@ -2,6 +2,16 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: third pass, part 4: the words on the kiswa
+- **Added:** the real writing, in padded gold and silver thread: 16 belt pieces, six panels, pendants, corner squares, the
+  "Allahu akbar" lamps, the door curtain field by field, the phrases woven black on black (`kaaba-inside/writing/`).
+- **Rule:** nothing is written without both a published source and a photo; what failed that, and the dedications, stay
+  ornament (`notes/kiswa.md`).
+- **Checked:** 73 Quran strings against a fresh copy of the Tanzil text: 0 wrong; read again in the scene, day and night, and
+  laid beside a photo of the door face. No more triangles; no measurable frame cost.
+- **Reviewed by:** orchestrator. Codex: unavailable until 08:36.
+- **Left:** a stacked thuluth hand; the gold door's texts.
+
 ## 2026-12-22: third pass, part 3: lighter opening view
 - **Changed:** `unseen.js`: 55 meshes that the opening picture cannot show (the Mas'a behind the camera, far facades, the
   arcade's vaults) are left out until a visitor turns or steps: 2.35 -> 1.91 M triangles, 328 -> 292 draw calls.

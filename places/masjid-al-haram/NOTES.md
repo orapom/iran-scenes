@@ -27,7 +27,7 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 | Kiswa belt (hizam) | 0.95 m wide, its middle 9.25 m up | [Wikipedia: Kiswah](https://en.wikipedia.org/wiki/Kiswah) |
 | Door curtain (sitara) | 3.3 m wide, 6.3 m high as hung | Wikipedia: Kiswah |
 | Black Stone | the east corner, 1.5 m up | Wikipedia: Kaaba |
-| Kiswa text | not drawn: the belt and panels carry ornament only (no invented or unverified text) | rule for holy sites |
+| Kiswa text | the belt, panels, pendants, curtain and weave carry their real words, piece by piece; dedications left as ornament | [notes/kiswa.md](notes/kiswa.md) |
 
 ## Hijr
 | Fact | Value | Source |

@@ -28,7 +28,7 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 |---|---|---|
 | plan | `plan.js`, `path.js` | measured sizes; the court outline grown outward for each ring, frames along it |
 | materials | `mats.js`, `tex.js` | marble, kiswa weave, gold, brass, glass; procedural textures; night lamp uniform |
-| Kaaba | `kaaba.js` | kiswa with belt, panels, roundels, door curtain (ornament only, no text), Black Stone frame, shadharwan, roof, mizab |
+| Kaaba | `kaaba.js` | kiswa with belt, panels, roundels, door curtain, with their real words ([notes](notes/kiswa.md)), Black Stone frame, shadharwan, roof, mizab |
 | Hijr Ismail | `hijr.js`, `hijr-lantern.js` | the low marble wall with its panels and coping, three brass lanterns |
 | Maqam Ibrahim | `maqam.js` | gilt case on its marble pedestal |
 | mataf | `mataf.js` | white slabs laid in rings round the Kaaba, pools of light at night |
@@ -58,7 +58,7 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 
 ## Known gaps
 - One floor level: in reality the halls' ground floor and the plazas lie 6-7 m above the mataf; here all are at 0.
-- The roundels carry the name of God (read on a photo); the kiswa, Quran bands and gate plaques carry ornament or stay plain, not text (needs verified text).
+- The roundels carry the name of God (read on a photo); the kiswa carries its real words, each with a source and a photo ([notes/kiswa.md](notes/kiswa.md); Quran text: Tanzil Project, https://tanzil.net, CC BY 3.0). Still ornament: its dedication fields (they name a ruler), one line of the curtain, the gold door; the Quran bands and gate plaques of the building. The hand is a plain bold naskh, not the cloth's stacked thuluth.
 - The pilgrims' faces and hair look modelled at arm's length; no umbrellas, wheelchairs or children; the figures at the
   galleries' rails are plain up close.
 - The lower balcony (6.5 m) is seen, not walkable; the roof edge stands out less than the real 3-5 m; the real Mas'a side
@@ -68,11 +68,11 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 - Frame time over budget (see below).
 
 ## Frame time
-After pass 3 (new crowd, arcades and city) not yet measured on a quiet machine; the figures below are from before it.
-
-22 Dec 2026, 2560x1600, `__view.frame()`, least / lower quarter of 40 frames, shared machine (load 20): set view 7.7 / 8.1 ms
-(2.0 M triangles, 255 calls), west plaza 6.2 / 7.6, King Fahd hall 7.0 / 7.4, Mas'a 7.8 / 8.8, mataf among the pilgrims
-8.7 / 10.0 (4.2 M). Over the 6 ms budget.
+22 Dec 2026, 2560x1600, `__view.frame()`, on a machine shared with other work (load 12-25), least of 40-150 frames: set view about
+9 ms (7 ms at 1280x800; 1.91 M triangles, 292 calls), west plaza 7.3, mataf among the pilgrims 9.7 (1.7 M). The King Fahd hall
+(22) and the Mas'a (12.8) were measured while the load rose and are not reliable; before pass 3 they were 7.0 and 7.8. Over
+the 6 ms budget. Most of the set view's time (5.6 ms) stays even at 320x200: it goes to triangles, not pixels. Working out each
+pilgrim's place once instead of at every corner of the figure was tried and gained nothing (6.7 against 6.8 ms).
 
 ## History of the place
 The first enlargements of the open space around the Kaaba were made under the caliph Umar in 637 and the caliph Uthman, who added the first covered porticoes; larger ones followed under Abd Allah ibn al-Zubayr (682), the Umayyads after 692 and the Abbasid caliphs al-Mansur (754–757) and al-Mahdi (from 779) ([Wikipedia: Masjid al-Haram](https://en.wikipedia.org/wiki/Masjid_al-Haram)). In 1570 Sultan Selim II had the mosque renovated by the architect Sinan: domes replaced the flat roof, and the columns of that work are the oldest features of the present mosque (same source; `src/places.js` gives 1571–1577). Floods in 1621 and 1629 badly damaged the Kaaba and the mosque, and both were rebuilt under Murad IV, the Kaaba with granite from Mecca (same source; [Wikipedia: Kaaba](https://en.wikipedia.org/wiki/Kaaba), which gives the rebuilding as 1627 after a flood in 1626). That Ottoman mosque stood largely unchanged for nearly three centuries. The first Saudi enlargement (1955–1976) removed many Ottoman features; a second under King Fahd, and a third announced in 2008, enlarged it greatly (Wikipedia: Masjid al-Haram). The mataf has been enlarged in several levels for the growing numbers of pilgrims (same source).
