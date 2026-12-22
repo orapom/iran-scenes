@@ -4,7 +4,7 @@
 import { Group } from 'three';
 import { Kit } from './kit.js';
 import { shared } from './shared.js';
-import { PROMENADE, FOUNTAINS, RUNNEL, offset, along } from './site.js';
+import { PROMENADE, FOUNTAINS, RUNNEL, polyDist, along } from './site.js';
 import { promenadeY } from './relief.js';
 import { waterMaterial } from './water.js';
 import { lampTwin, bench, sunshade } from './props.js';
@@ -30,7 +30,7 @@ export function build(ctx) {
   // benches, lamps, sunshades: both sides, facing the runnel
   for (let k = 0; k < 9; k++) for (const s of [-1, 1]) {
     const e = 4 + k * 8.4, x = RUNNEL[0][0] + t[0] * e + n[0] * s * 5.4, z = RUNNEL[0][1] + t[1] * e + n[1] * s * 5.4; if (e > 72) continue;
-    bench(K, x, py(x, z) + 0.06, z, Math.atan2(-n[0] * s, -n[1] * s)); if (k % 2 === 0) { const lx = x + t[0] * 4.2, lz = z + t[1] * 4.2; lamps.push(...lampTwin(K, lx, py(lx, lz), lz, rot)); }
+    if (polyDist(x, z, PROMENADE) < -0.5) bench(K, x, py(x, z) + 0.06, z, Math.atan2(-n[0] * s, -n[1] * s)); if (k % 2 === 0) { const lx = x + t[0] * 4.2, lz = z + t[1] * 4.2; if (polyDist(lx, lz, PROMENADE) < -0.3) lamps.push(...lampTwin(K, lx, py(lx, lz), lz, rot)); }
   }
   for (const [x, z] of [[348, -236], [351.5, -241], [355, -247], [358.5, -252]]) sunshade(K, x + 3.5, py(x, z), z + 3); for (const [x, z] of [[342, -238], [345.5, -244], [349, -250]]) sunshade(K, x - 1, py(x, z), z);
   // the low wall under the hill's lawn

@@ -6,7 +6,7 @@ import { shared } from './shared.js';
 
 export const meta = {
   id: 'pishkuh/kiosk', name: { fa: 'یادمان گنبد طلایی', en: 'Gold-domed memorial kiosk' }, kind: 'building', place: 'pishkuh', made: 'code',
-  size: { w: 8.9, d: 8.9, h: 13.7 }, sources: ['places/pishkuh/NOTES.md#kiosk'], budget: { tris: 16000 },
+  size: { w: 9, d: 9, h: 13.7 }, sources: ['places/pishkuh/NOTES.md#kiosk'], budget: { tris: 16000 },
 };
 const HS = 3.75, HW = 2.62, SP = 4.2, AP = 7.75, DEP = 0.75, PT = 4.75, R1 = 2.72;      // half the square, half an arch's width, springing, apex, depth, the corner panels' top, the ring
 // half a pointed arch: from its foot at x = w up to the apex; k in 0..1
@@ -58,7 +58,7 @@ export function build(ctx) {
     const a = s * m + S1, b = (s + 1) * m, w = b - a;                                                                                // the panel's two edges
     line((t) => a + w * 1.55 * t, (t) => 0.02 + 0.98 * t); line((t) => b - w * 1.55 * t, (t) => 0.02 + 0.98 * t);
     line((t) => a - S1 * 0.30 * t * t, (t) => 0.05 + 0.95 * t); line((t) => b + S1 * 0.30 * t * t, (t) => 0.05 + 0.95 * t);
-    line((t) => a - S1 * 0.30 + (w * 0.5 + S1 * 0.30) * t, (t) => 0.62 + 0.38 * t, 8); line((t) => b + S1 * 0.30 - (w * 0.5 + S1 * 0.30) * t, (t) => 0.62 + 0.38 * t, 8);
+    line((t) => a - S1 * 0.30 + (w * 0.5 + S1 * 0.30) * t, (t) => 0.62 + 0.3 * t, 8); line((t) => b + S1 * 0.30 - (w * 0.5 + S1 * 0.30) * t, (t) => 0.62 + 0.3 * t, 8);
   }
   // the dome: sixteen flat gores, a darker band round its foot, seams
   const prof = (t) => { const y = 4.45 * t; return [t < 0.2 ? 2.72 + 0.06 * Math.sin(t / 0.2 * Math.PI / 2) : 2.78 * Math.pow(Math.max(0, 1 - Math.pow((t - 0.2) / 0.8, 1.75)), 0.78), 7.7 + F + y]; };

@@ -2,7 +2,7 @@
 // 8 m grid, the plain under the city (60 m, painted from the city's cell map) and the ranges to 60 km (a polar sector,
 // a quarter of a degree wide and 75-1000 m deep a cell). Colours by what the ground is there: brown soil, grey-green
 // schist, dark rock where it is steep, thin spring grass, pale gravel.
-import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Color, ClampToEdgeWrapping, Group } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Mesh, MeshStandardMaterial, CanvasTexture, SRGBColorSpace, LinearMipmapLinearFilter, Color, ClampToEdgeWrapping, Group, Sphere, Vector3 } from 'three';
 import { GRIDS, RIDGES, heightAt, curve, groundClass, runs } from './grid.js';
 import { CITY } from './data.js';
 import { SANDLOT, GRAVEL, CIRCLE, TERRACE, inPoly, polyDist } from './site.js';
@@ -90,11 +90,24 @@ function groundMaterial(soil, rock) {
   };
   return nm;
 }
+// one surface cut into squares of `size` metres that share its vertices, so what is out of the frame is not drawn
+function tiled(geo, mat, size, shadow = false) {
+  const P = geo.attributes.position.array, I = geo.index.array, bins = new Map(), g = new Group();
+  for (let i = 0; i < I.length; i += 3) { const k = Math.floor(P[I[i] * 3] / size) * 4096 + Math.floor(P[I[i] * 3 + 2] / size); let b = bins.get(k); if (!b) bins.set(k, b = []); b.push(I[i], I[i + 1], I[i + 2]); }
+  geo.computeBoundingBox();
+  for (const b of bins.values()) {
+    const q = new BufferGeometry(); for (const n of Object.keys(geo.attributes)) q.setAttribute(n, geo.attributes[n]); q.setIndex(b); q.boundingBox = geo.boundingBox;
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const v of b) for (let c = 0; c < 3; c++) { const x = P[v * 3 + c]; if (x < lo[c]) lo[c] = x; if (x > hi[c]) hi[c] = x; }
+    q.boundingSphere = new Sphere(new Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2), Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / 2);
+    const m = new Mesh(q, mat); m.receiveShadow = shadow; g.add(m);
+  }
+  return g;
+}
 export function build(ctx) {
   const { tex, U } = shared(ctx), g = new Group(), [N, MID, FAR] = GRIDS, nm = groundMaterial(tex.soil, tex.rock);
-  const park = new Mesh(parkGeometry(), nm); park.receiveShadow = true; park.name = 'park'; g.add(park);
-  const hills = new Mesh(gridGeometry(N.x0, N.z0, 8, N.nx, N.nz, heightAt, (x, z, y, s, c) => { const k = tint(x, z, s, c); if (Math.hypot(x - CIRCLE.c[0], z - CIRCLE.c[1]) < 44) c.lerp(C.gravel, 0.5); return k; }, (a, b, c, d) => a > PARK.x0 + 1 && c < PARK.x1 - 1 && b > PARK.z0 + 1 && d < PARK.z1 - 1,
-    (x, z) => (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1 ? 0.6 : 0)), nm); hills.receiveShadow = true; g.add(hills);
+  const park = tiled(parkGeometry(), nm, 90, true); park.name = 'park'; g.add(park);
+  const hills = tiled(gridGeometry(N.x0, N.z0, 8, N.nx, N.nz, heightAt, (x, z, y, s, c) => { const k = tint(x, z, s, c); if (Math.hypot(x - CIRCLE.c[0], z - CIRCLE.c[1]) < 44) c.lerp(C.gravel, 0.5); return k; }, (a, b, c, d) => a > PARK.x0 + 1 && c < PARK.x1 - 1 && b > PARK.z0 + 1 && d < PARK.z1 - 1,
+    (x, z) => (x > PARK.x0 && x < PARK.x1 && z > PARK.z0 && z < PARK.z1 ? 0.6 : 0)), nm, 400); g.add(hills);
   // ---- the plain
   const cells = cityCells(), ctex = cityTexture(cells), pA = new Color('#b3a287'), pB = new Color('#9d9075'), pG = new Color('#8f946c'), hA = new Color('#9a8674'), hB = new Color('#7f6f66');
   const field = (x, z) => Math.abs(Math.sin(Math.floor(x / 210 + z / 900) * 12.9898 + Math.floor(z / 260 - x / 1100) * 78.233) * 43758.5453) % 1;
@@ -109,12 +122,12 @@ export function build(ctx) {
         float inC = step(0.0, cu.x) * step(cu.x, 1.0) * step(0.0, cu.y) * step(cu.y, 1.0);
         vec4 ct = texture2D(map, clamp(cu, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, ct.rgb, inC * 0.9 * smoothstep(0.35, 0.95, ct.a));`);
   };
-  hazy(mm, 8000, 0.8); const mid = new Mesh(gridGeometry(MID.x0, MID.z0, MID.dx, MID.nx, MID.nz, heightAt, plain, (a, b, c, d) => inN(a, b, 30) && inN(c, d, 30), (x, z) => (inN(x, z, -30) ? 3 : 0)), mm); g.add(mid);
+  hazy(mm, 8000, 0.8); const mid = tiled(gridGeometry(MID.x0, MID.z0, MID.dx, MID.nx, MID.nz, heightAt, plain, (a, b, c, d) => inN(a, b, 30) && inN(c, d, 30), (x, z) => (inN(x, z, -30) ? 3 : 0)), mm, 3000); g.add(mid);
   // ---- the ranges: the fine sector ahead, the coarse grid elsewhere
   const rA = new Color('#a08a7a'), rB = new Color('#85756c'), rC = new Color('#b39c86');
   const range = (x, z, y, s, c) => { const n = fbm(nC, x * 0.0006, z * 0.0006, 4), h = sat((s - 0.04) * 8); c.copy(pA).lerp(pB, n * 0.8); if (field(x * 0.4, z * 0.4) > 0.6 && h < 0.4) c.lerp(pG, 0.35); c.lerp(n > 0.52 ? rA : rB, h); if (n < 0.4) c.lerp(rC, h * 0.5); return 0; };
   const fm = new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), inM = (x, z, m) => x > MID.x0 + m && x < MID.x1 - m && z > MID.z0 + m && z < MID.z1 - m, sector = (x, z) => { const d = Math.hypot(x, z), b = Math.atan2(x, -z) * 180 / Math.PI; return d > 7500 && d < 60000 && b > RIDGES.b0 + 1 && b < RIDGES.b0 + RIDGES.db * (RIDGES.nb - 1) - 1; };
-  hazy(fm, 8000, 0.8); const ridge = new Mesh(ridgeGeometry(range, (x, z) => inM(x, z, 500)), fm); g.add(ridge);
-  const far = new Mesh(gridGeometry(FAR.x0, FAR.z0, FAR.dx, FAR.nx, FAR.nz, heightAt, range, (a, b, c, d) => (inM(a, b, 100) && inM(c, d, 100)) || [[a, b], [c, b], [a, d], [c, d]].every((p) => sector(...p)), (x, z) => (inM(x, z, 0) ? 12 : 0)), fm); g.add(far);
+  hazy(fm, 8000, 0.8); const ridge = tiled(ridgeGeometry(range, (x, z) => inM(x, z, 500)), fm, 12000); g.add(ridge);
+  const far = tiled(gridGeometry(FAR.x0, FAR.z0, FAR.dx, FAR.nx, FAR.nz, heightAt, range, (a, b, c, d) => (inM(a, b, 100) && inM(c, d, 100)) || [[a, b], [c, b], [a, d], [c, d]].every((p) => sector(...p)), (x, z) => (inM(x, z, 0) ? 12 : 0)), fm, 20000); g.add(far);
   g.userData = { ground: [park], cells }; return g;
 }

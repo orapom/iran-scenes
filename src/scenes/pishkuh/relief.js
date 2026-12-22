@@ -57,7 +57,7 @@ function raster() {
     const x = PARK.x0 + i * PARK.c, z = PARK.z0 + j * PARK.c, q = j * NX + i;
     let y = heightAt(x, z), flat = 0; const bump = (fbm(nA, x * 0.07, z * 0.07, 3) - 0.5) * 1.5;
     if (x > 285 && x < 392 && z > -190 && z < -80) { const d = polyDist(x, z, TERRACE), k = Y.terrace - knoll(d); if (d < 0) { y = k; flat = 1; } else if (k > y) { y = k; flat = d < 12 ? 0.8 : 0; } }
-    for (const p of pads) if (x > p.b[0] && x < p.b[1] && z > p.b[2] && z < p.b[3]) { const d = polyDist(x, z, p.poly), w = 1 - ease((d - 1.6) / p.m); if (w > 0 && !(p.poly !== LOT && polyDist(x, z, TERRACE) < 12 && d > 0)) { y = mix(y, p.y(x, z), w); flat = Math.max(flat, w); } }
+    for (const p of pads) if (x > p.b[0] && x < p.b[1] && z > p.b[2] && z < p.b[3]) { const d = polyDist(x, z, p.poly); let w = 1 - ease((d - 1.6) / p.m); if (w > 0 && p.poly !== LOT && d > 0) w *= Math.max(1 - d / 1.2, ease((polyDist(x, z, TERRACE) - 10.6) / 3)); if (w > 0) { y = mix(y, p.y(x, z), w); flat = Math.max(flat, w); } }
     const [u, v] = toAxis(x, z), av = Math.abs(v);
     if (u > -60 && u < 156 && av < 26) {          // the water garden
       const wu = ease(Math.min(u - (WALK.u0 - 4.6), WALK.u1 + 8 - u) / 3), wv = 1 - ease((av - WALK.half - 1.5) / 4), w = Math.min(wu, wv); if (w > 0) { let g = gardenY(u); if (u > 12.8 && u < 56 && av < 6.0) g -= 2.6; y = mix(y, g, w); flat = Math.max(flat, w); }
@@ -73,7 +73,7 @@ function raster() {
     }
     const inGarden = u > WALK.u0 && u < WALK.u1 && av < WALK.half;
     if (W[q] > 0 && !inGarden && !(u > -39.5 && u < -21.4 && av < 9.4)) { y = mix(y, R[q], W[q]); flat = Math.max(flat, W[q]); }
-    if (x > 220 && x < 316 && z > -192 && z < -94) { const d = polyDist(x, z, SQUARE), w = 1 - ease((d - 1.6) / 11); if (w > 0 && polyDist(x, z, TERRACE) > 11.4) { y = mix(y, squareY(x), w); flat = Math.max(flat, w); } }
+    if (x > 220 && x < 316 && z > -192 && z < -94) { const d = polyDist(x, z, SQUARE), dT = polyDist(x, z, TERRACE), w = (1 - ease((d - 1.6) / 11)) * (d > 0 ? Math.max(1 - d / 1.2, ease((dT - 10.6) / 3)) : 1); if (w > 0) { y = mix(y, squareY(x), w); flat = Math.max(flat, w); } }
     if (u > -26 && u < -4 && v > -14 && v < 20) { const e = Math.max(-21 - u, u + 9.5, -9 - v, v - 13), w = 1 - ease(e / 6); if (w > 0 && !(u < -21.5 && av < 9.5)) { y = mix(y, Y.plaza + 0.05, w); flat = Math.max(flat, w); } }   // the crossing at the plaza's head
     if (D[q] < -2.2 || (u > -21 && u < -8 && v > -10.5 && v < 14.5) || (u > -8.4 && u < 141 && av < 9.4 && !(u > 11 && u < 57 && av < 6.4)) || (x > 230 && x < 372 && (polyDist(x, z, SQUARE) < -0.7 || polyDist(x, z, PROMENADE) < -0.7))) LOW[q] = 1;
     H[q] = y + bump * (1 - flat);

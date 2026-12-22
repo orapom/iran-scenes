@@ -5,7 +5,7 @@ import { shared } from './shared.js';
 
 export const meta = {
   id: 'pishkuh/pavilion', name: { fa: 'کلاه‌فرنگی هشت‌ضلعی', en: 'Eight-sided pavilion' }, kind: 'building', place: 'pishkuh', made: 'code',
-  size: { w: 12.6, d: 12.6, h: 5.6 }, sources: ['places/pishkuh/NOTES.md#pavilion'], budget: { tris: 1200 },
+  size: { w: 12.6, d: 12.6, h: 6.5 }, sources: ['places/pishkuh/NOTES.md#pavilion'], budget: { tris: 1200 },
 };
 export function build(ctx) {
   const { M } = shared(ctx), K = new Kit(), N = 8, R = 4.9, q = (r, k, y) => { const a = (k + 0.5) / N * 6.28319; return [Math.sin(a) * r, y, Math.cos(a) * r]; };

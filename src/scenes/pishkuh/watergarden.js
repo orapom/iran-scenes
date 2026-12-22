@@ -12,7 +12,7 @@ import { waterMaterial } from './water.js';
 
 export const meta = {
   id: 'pishkuh/water-garden', name: { fa: 'آبنمای پلکانی', en: 'Stepped water garden' }, kind: 'building', place: 'pishkuh', made: 'code',
-  size: { w: 140, d: 145, h: 23 }, sources: ['places/pishkuh/NOTES.md#water-garden'], budget: { tris: 22000 },
+  size: { w: 140, d: 145, h: 17.2 }, sources: ['places/pishkuh/NOTES.md#water-garden'], budget: { tris: 22000 },
 };
 export const ROT = Math.atan2(AX.r[1], AX.r[0]);
 // basins: from u0 to u1, half widths at each end, coping height, water level

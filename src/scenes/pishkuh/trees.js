@@ -5,7 +5,7 @@
 // crown, swaying with the wind. Two instanced draws per foliage kind (wood, leaves).
 import {
   CanvasTexture, SRGBColorSpace, DoubleSide, BufferGeometry, Float32BufferAttribute, CylinderGeometry, InstancedMesh,
-  InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter, MathUtils, Group,
+  InstancedBufferAttribute, MeshStandardMaterial, MeshLambertMaterial, IcosahedronGeometry, LatheGeometry, Vector2, RepeatWrapping, Object3D, Color, Vector3, Quaternion, LinearMipmapLinearFilter, MathUtils, Group,
 } from 'three';
 import { rng } from '../../tex.js';
 
@@ -64,10 +64,10 @@ function barkTexture() {
   const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t;
 }
 
-// three crossed unit cards through the middle
+// two crossed unit cards through the middle
 function clumpGeometry() {
   const p = [], uv = [], n = [], idx = [];
-  const cards = [[0, 0], [Math.PI / 3, 0.35], [-Math.PI / 3, -0.35]];
+  const cards = [[0, 0.3], [Math.PI / 2, -0.3]];
   cards.forEach(([a, tilt], k) => {
     const ca = Math.cos(a), sa = Math.sin(a), b = k * 4;
     for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) {
@@ -82,7 +82,7 @@ function clumpGeometry() {
 
 export const meta = {
   id: 'pishkuh/trees', name: { fa: 'کاج، سرو، زبان‌گنجشک و بوته‌ها', en: 'Pines, cypresses, ashes and shrubs' }, kind: 'tree', place: 'pishkuh', made: 'code',
-  size: { w: 24, d: 4, h: 8 }, sources: ['places/pishkuh/NOTES.md#planting'], budget: { tris: 12000 },
+  size: { w: 24.6, d: 7.2, h: 8.3 }, sources: ['places/pishkuh/NOTES.md#planting'], budget: { tris: 12000 },
 };
 // one of each kind in a row, for the part viewer
 export function build() {
@@ -94,7 +94,7 @@ export function build() {
 
 export function trees3d(patchMist = (m) => m, needles = false) {
   const uniforms = { uTime: { value: 0 } };
-  const leafMat = new MeshStandardMaterial({ map: needles ? needleTexture() : leafTexture(), alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide, roughness: 0.85, metalness: 0 });
+  const leafMat = new MeshLambertMaterial({ map: needles ? needleTexture() : leafTexture(), alphaTest: 0.45, alphaToCoverage: true, side: DoubleSide });
   leafMat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute vec3 aCenter; attribute vec4 aWind;')
@@ -113,7 +113,8 @@ export function trees3d(patchMist = (m) => m, needles = false) {
         mvPosition = modelViewMatrix * mvPosition;
         gl_Position = projectionMatrix * mvPosition;`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;')
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular *= 0.12; reflectedLight.indirectSpecular *= 0.15;');
+      .replace('#include <alphatest_fragment>', 'if (vViewPosition.z < 1.7) discard;   // walking through a crown: no leaves against the eye\n#include <alphatest_fragment>')
+      ;
   };
   patchMist(leafMat, { key: needles ? 'needle3d' : 'leaf3d' });
   const woodMat = new MeshStandardMaterial({ map: barkTexture(), roughness: 0.95, metalness: 0 });
@@ -131,10 +132,13 @@ export function trees3d(patchMist = (m) => m, needles = false) {
   };
   patchMist(woodMat, { key: 'wood3d' });
 
+  // the dark inside of a crown: one plain solid a tree, drawn before its leaves; it closes the gaps of the far
+  // trees, whose leaves are fewer; within 45 m it is left out
+  const coreTex = leafMat.map.clone(); coreTex.wrapS = coreTex.wrapT = RepeatWrapping; coreTex.repeat.set(4, 2); coreTex.needsUpdate = true; const coreMat = new MeshLambertMaterial({ map: coreTex }); coreMat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'if (vViewPosition.z < 45.0) discard; vec4 lt = texture2D(map, vMapUv); diffuseColor.rgb *= 0.42 + 0.7 * lt.rgb * lt.a;'); }; const coreG = { round: new IcosahedronGeometry(1, 0), cone: new LatheGeometry([[0, -0.5], [0.8, -0.34], [1, -0.18], [0.55, 0.15], [0, 0.5]].map(([a, b]) => new Vector2(a, b)), 7) };
   // plant([{kind, x, y, z, h, tint [r,g,b]}], lightDir): lightDir is the sun's direction (to the sun), for the crowns' shading
-  function plant(scene, list, lightDir, seed = 931) {
+  function plant(scene, list, lightDir, seed = 931, order = 0) {
     const r = rng(seed), R = (a, b) => a + r() * (b - a);
-    const leaves = [], wood = [];
+    const leaves = [], wood = [], cores = [];
     const up = new Vector3(0, 1, 0), q = new Quaternion(), d = new Vector3();
     for (const t of list) {
       const S = SHAPE[t.kind] || SHAPE.ash, h = t.h, ph = r() * 6.28;
@@ -144,7 +148,7 @@ export function trees3d(patchMist = (m) => m, needles = false) {
       if (t.kind !== 'bush' && t.kind !== 'cherryFar' && t.kind !== 'juniper' && t.kind !== 'ball') {
         const tr = Math.max(0.12, h * (t.kind === 'poplar' ? 0.018 : 0.026)), top = new Vector3(t.x + R(-0.4, 0.4), C.y, t.z + R(-0.4, 0.4));
         wood.push({ a: new Vector3(t.x, t.y - 0.5, t.z), b: top, r0: tr, r1: tr * 0.45, wind, col: S.bark });
-        for (let k = 0; k < S.limbs; k++) {
+        for (let k = 0; k < (t.nk < 0.3 ? 0 : S.limbs); k++) {
           const ang = (k / S.limbs) * 6.28 + R(-0.4, 0.4), y0 = t.y + h * R(0.3, S.cy), out = R(0.55, 0.85);
           wood.push({ a: new Vector3(t.x, y0, t.z), b: new Vector3(t.x + Math.cos(ang) * rx * out, C.y + ry * R(-0.1, 0.5), t.z + Math.sin(ang) * rx * out), r0: tr * 0.45, r1: tr * 0.12, wind, col: S.bark });
         }
@@ -175,12 +179,13 @@ export function trees3d(patchMist = (m) => m, needles = false) {
           const lr = (k === 0 ? R(0.5, 0.65) : R(0.38, 0.55)) * rx;
           lobes.push({ c: new Vector3(C.x + Math.cos(a) * rx * out, C.y + ry * (k === 0 ? R(0.1, 0.4) : R(-0.4, 0.35)), C.z + Math.sin(a) * rx * out), r: lr, ry: lr * (t.kind === 'willow' ? 1.05 : 0.85) });
         }
-        if (!S.cone && t.kind !== 'bush' && t.kind !== 'cherryFar') for (const L of lobes) {   // a limb to each lobe
+        if (!S.cone && t.kind !== 'bush' && t.kind !== 'cherryFar' && !(t.nk < 0.3)) for (const L of lobes) {   // a limb to each lobe
           const tr = Math.max(0.12, h * 0.026);
           wood.push({ a: new Vector3(t.x, t.y + h * R(0.3, 0.45), t.z), b: L.c.clone().add(new Vector3(0, -L.ry * 0.2, 0)), r0: tr * 0.5, r1: tr * 0.15, wind, col: S.bark });
         }
       }
-      const nPer = Math.max(2, Math.round(S.n * (t.nk || 1) * (t.kind === 'poplar' ? 2.2 : 4.8) / lobes.length));
+      if ((t.nk || 1) < 0.65) cores.push({ t, S, C, rx, ry });
+      const nPer = Math.max(2, Math.round(S.n * (t.nk || 1) * ((t.nk || 1) < 0.65 ? 2.3 : 4.2) / lobes.length));
       for (const L of lobes) for (let k = 0; k < nPer; k++) {
         let x, y, z; do { x = R(-1, 1); y = R(-1, 1); z = R(-1, 1); } while (x * x + y * y + z * z > 1);
         const l = Math.hypot(x, y, z) || 1, sh = Math.pow(R(0.45, 1), 0.5); x = x / l * sh; y = y / l * sh; z = z / l * sh;
@@ -190,11 +195,15 @@ export function trees3d(patchMist = (m) => m, needles = false) {
         d.subVectors(p, C).normalize(); d.y = d.y * 0.8 + 0.25; d.normalize();
         const lit = Math.max(0, d.dot(lightDir)), ao = 0.45 + 0.55 * sh, low = 0.7 + 0.3 * MathUtils.clamp((p.y - t.y) / (h * 0.9), 0, 1);
         const k2 = ao * low * (0.75 + 0.45 * lit) * R(0.82, 1.14);
-        const s = h * S.cs * (t.kind === 'poplar' ? 2.1 : 1.05) * R(0.7, 1.2) / Math.sqrt(t.nk || 1);
+        const s = h * S.cs * (t.kind === 'poplar' ? 2.1 : (t.nk || 1) < 0.65 ? 1.3 : 1.05) * R(0.7, 1.2) / Math.sqrt(t.nk || 1);
         q.setFromAxisAngle(up, r() * 6.28);
         leaves.push({ p, s, sy: t.kind === 'willow' ? R(1.4, 2.0) : t.kind === 'poplar' ? R(1.2, 1.6) : 1, q: q.clone(), c: [t.tint[0] * k2 * 1.1, t.tint[1] * k2 * 1.1, t.tint[2] * k2 * 1.05], center: C, wind: [...wind, r()] });
       }
     }
+    // cores
+    { const o = new Object3D(), col = new Color(); for (const cone of [true, false]) { const L = cores.filter((k) => !!k.S.cone === cone); if (!L.length) continue; const im = new InstancedMesh(cone ? coreG.cone : coreG.round, coreMat, L.length);
+      L.forEach(({ t, S, C, rx, ry }, i) => { if (cone) { const [y0, y1] = S.cone, h = t.h * (y1 - y0) * 0.86; o.position.set(t.x, t.y + t.h * y0 + h * 0.54, t.z); o.scale.set(rx * 0.52, h * 0.86, rx * 0.52); } else { o.position.copy(C); o.position.y += ry * 0.05; o.scale.set(rx * 0.4, ry * 0.42, rx * 0.4); } o.rotation.set(0, i * 1.7, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, col.setRGB(t.tint[0] * 0.7, t.tint[1] * 0.7, t.tint[2] * 0.7)); });
+      im.computeBoundingSphere(); im.receiveShadow = true; scene.add(im); } }
     // leaves
     const lg = clumpGeometry(), lm = new InstancedMesh(lg, leafMat, leaves.length), o = new Object3D(), col = new Color();
     const cen = new Float32Array(leaves.length * 3), wnd = new Float32Array(leaves.length * 4);
@@ -203,7 +212,7 @@ export function trees3d(patchMist = (m) => m, needles = false) {
       cen.set([L.center.x, L.center.y, L.center.z], i * 3); wnd.set(L.wind, i * 4);
     });
     lg.setAttribute('aCenter', new InstancedBufferAttribute(cen, 3)); lg.setAttribute('aWind', new InstancedBufferAttribute(wnd, 4));
-    lm.computeBoundingSphere(); lm.boundingSphere.radius += 2; scene.add(lm); if (!wood.length) return { leaves: leaves.length, wood: 0 };
+    lm.computeBoundingSphere(); lm.boundingSphere.radius += 2; lm.renderOrder = order; scene.add(lm); if (!wood.length) return { leaves: leaves.length, wood: 0 };
     // wood
     const wg = new CylinderGeometry(1, 1, 1, 7, 1, true); wg.translate(0, 0.5, 0);
     // taper: the top ring is narrower, set per instance by scaling → use a cone ratio in the geometry and the instance's r0

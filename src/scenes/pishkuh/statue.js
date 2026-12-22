@@ -7,7 +7,7 @@ import { shared } from './shared.js';
 
 export const meta = {
   id: 'pishkuh/climber', name: { fa: 'تندیس کوهنورد', en: 'The climber statue' }, kind: 'statue', place: 'pishkuh', made: 'code',
-  size: { w: 1.6, d: 1.4, h: 3.5 }, sources: ['places/pishkuh/NOTES.md#climber'], budget: { tris: 26000 },
+  size: { w: 2.4, d: 1.9, h: 4.15 }, sources: ['places/pishkuh/NOTES.md#climber'], budget: { tris: 16000 },
 };
 const len = Math.hypot, smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
 const cone = (p, a, b, r0, r1) => { const vx = b[0] - a[0], vy = b[1] - a[1], vz = b[2] - a[2], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy + (p[2] - a[2]) * vz) / (vx * vx + vy * vy + vz * vz))); return len(p[0] - a[0] - vx * t, p[1] - a[1] - vy * t, p[2] - a[2] - vz * t) - (r0 + (r1 - r0) * t); };
@@ -56,6 +56,6 @@ export function netMesh(f, lo, hi, s) {
   g.setAttribute('normal', new Float32BufferAttribute(N, 3)); g.setAttribute('color', new Float32BufferAttribute(P.map(() => 1), 3)); g.setAttribute('uv', new Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); return g;
 }
 export function build(ctx) {
-  const { M } = shared(ctx), g = new Group(), m = new Mesh(netMesh(field, [-0.46, -0.03, -0.36], [0.46, 1.84, 0.42], 0.02), M.bronze); m.scale.setScalar(1.92); m.castShadow = m.receiveShadow = true; g.add(m);
-  const K = new Kit(); K.box('rock', -0.4, -0.7, 0, 1.0, 0.7, 1.0, 0.2); K.box('rock', 0.27, -0.7, -0.25, 0.8, 1.02, 0.8, 0.5); const b = K.group(M); g.add(b); return g;      // the rock under each foot
+  const { M } = shared(ctx), g = new Group(), m = new Mesh(netMesh(field, [-0.46, -0.03, -0.36], [0.46, 1.84, 0.42], 0.026), M.bronze); m.scale.setScalar(1.92); m.castShadow = m.receiveShadow = true; g.add(m);
+  const K = new Kit(); K.cyl('stone', -0.4, -0.7, 0, 0.85, 0.52, 0.71, 7, { rot: 0.4, smooth: false }); K.cyl('stone', 0.27, -0.7, -0.27, 0.72, 0.42, 1.03, 6, { rot: 0.9, smooth: false }); const b = K.group(M); g.add(b); return g;      // the rock under each foot
 }

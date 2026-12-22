@@ -6,7 +6,7 @@ import { shared } from './shared.js';
 
 export const meta = {
   id: 'pishkuh/props', name: { fa: 'چراغ‌ها، نیمکت‌ها، آلاچیق و خودروها', en: 'Lamps, benches, booths and cars' }, kind: 'prop', place: 'pishkuh', made: 'code',
-  size: { w: 26, d: 6, h: 9.2 }, sources: ['places/pishkuh/NOTES.md#props'], budget: { tris: 6000 },
+  size: { w: 26, d: 4.4, h: 9.9 }, sources: ['places/pishkuh/NOTES.md#props'], budget: { tris: 6000 },
 };
 // each lamp returns its heads [x, y, z, warm] so the night can light them
 export function lampTall(K, x, y, z, dir, { h = 9, arms = 1, reach = 1.7 } = {}) {

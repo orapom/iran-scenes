@@ -5,7 +5,7 @@
 // tree-lined streets as low tree masses. By night: windows lit at random, orange lamps along the main streets, whiter
 // ones in the lanes, dimmer with distance.
 import {
-  BoxGeometry, InstancedMesh, InstancedBufferAttribute, MeshStandardMaterial, Object3D, Color, BufferGeometry,
+  BoxGeometry, InstancedMesh, InstancedBufferAttribute, MeshLambertMaterial, Object3D, Color, BufferGeometry,
   Float32BufferAttribute, Points, ShaderMaterial, AdditiveBlending, IcosahedronGeometry, Group,
 } from 'three';
 import { CITY } from './data.js';
@@ -49,9 +49,9 @@ export function build(ctx) {
     const h = fl * 3.15 + 0.7, ang = angAt(i, j) + (r() < 0.08 ? (r() - 0.5) * 0.5 : 0), ca = Math.cos(ang), sa = Math.sin(ang), w = 9 + r() * 5.5, dd = 8 + r() * 5;
     const x = cx + (r() - 0.5) * 5, z = cz + (r() - 0.5) * 5, y = heightAt(x, z), c = walls[Math.floor(r() * walls.length)].clone().multiplyScalar(0.88 + r() * 0.2), seed = r(), off = (u, t) => [x + u * ca + t * sa, z - u * sa + t * ca];
     B.push({ x, y, z, w, h, d: dd, ang, c, seed, shop: main ? 1 : 0 });
-    if (d < 4300) {                                     // the lower wing across the yard, and the stair head on the roof
+    if (d < 3200) {                                     // the lower wing across the yard, and the stair head on the roof
       if (r() < 0.75) { const s = r() < 0.5 ? -1 : 1, wh = fl > 1 && r() < 0.4 ? 6.6 : 3.4, [a, b] = off((r() - 0.5) * 4, s * (dd / 2 + 2.6)); B.push({ x: a, y, z: b, w: w * (0.6 + r() * 0.5), h: wh, d: 5 + r() * 2, ang, c: r() < 0.6 ? c : walls[Math.floor(r() * walls.length)], seed: r(), shop: 0 }); }
-      if (fl > 1 && d < 3000 && r() < 0.6) { const [a, b] = off((r() - 0.5) * w * 0.5, (r() - 0.5) * dd * 0.5); B.push({ x: a, y: y + h - 0.4, z: b, w: 3.2, h: 2.6, d: 3.6, ang, c, seed: 0.001, shop: 0 }); }
+      if (fl > 1 && d < 2300 && r() < 0.6) { const [a, b] = off((r() - 0.5) * w * 0.5, (r() - 0.5) * dd * 0.5); B.push({ x: a, y: y + h - 0.4, z: b, w: 3.2, h: 2.6, d: 3.6, ang, c, seed: 0.001, shop: 0 }); }
     }
     if (r() < (main ? 0.3 : 0.2)) L.push([x + (r() - 0.5) * 15, y + 3.5 + r() * 3, z + (r() - 0.5) * 15, r() < 0.5 ? 1 : r() < 0.6 ? 0 : 2, 0.35 + r() * 0.35]);   // yard and lane lights
     if (r() < 0.2) { const [a, b] = off(w * 0.7, dd * 0.6); T.push([a, y, b, 3.5 + r() * 5, r()]); }
@@ -59,7 +59,7 @@ export function build(ctx) {
 
   // ---- buildings: one instanced unit box, facades drawn in the shader
   const g = new BoxGeometry(1, 1, 1); g.translate(0, 0.5, 0); g.setIndex([...g.index.array].filter((_, i) => i < 18 || i >= 24)); g.clearGroups();   // no undersides
-  const m = new MeshStandardMaterial({ roughness: 0.92, metalness: 0 });
+  const m = new MeshLambertMaterial();
   const o = new Object3D(), root = new Group(), TX = Math.ceil(nx * cell / 1500), tile = (x, z) => Math.floor((z - z0) / 1500) * TX + Math.floor((x - x0) / 1500), tiles = [...new Set(B.concat(T.map((t) => ({ x: t[0], z: t[2] }))).map((b) => tile(b.x, b.z)))];
   // one draw for each 1.5 km square, so what is out of the frame is not drawn
   for (const q of tiles) {
@@ -116,7 +116,7 @@ export function build(ctx) {
   hazy(m);
 
   // ---- trees of the gardens and boulevards: low crowns (two blobs each)
-  const tm = hazy(new MeshStandardMaterial({ roughness: 1, metalness: 0 })), trees = new Group(), tc = new Color(), greens = ['#4a5636', '#59653d', '#6a7348', '#3f4b30', '#757c50'].map((h) => new Color(h));
+  const tm = hazy(new MeshLambertMaterial()), trees = new Group(), tc = new Color(), greens = ['#4a5636', '#59653d', '#6a7348', '#3f4b30', '#757c50'].map((h) => new Color(h));
   for (const [near, detail] of [[true, 1], [false, 0]]) for (const q of tiles) {
     const tg = new IcosahedronGeometry(1, detail), p = tg.attributes.position; for (let i = 0; i < p.count; i++) { const k = 0.85 + 0.3 * Math.abs(Math.sin(p.getX(i) * 12.9 + p.getY(i) * 7.3 + p.getZ(i) * 5.1)), n = [p.getX(i), p.getY(i), p.getZ(i)]; p.setXYZ(i, n[0] * k, n[1] * k * 0.9 + 0.9, n[2] * k); tg.attributes.normal.setXYZ(i, ...n); }
     const list = T.filter((t) => (Math.hypot(t[0], t[2]) < 2300) === near && tile(t[0], t[2]) === q); if (!list.length) continue; const im = new InstancedMesh(tg, tm, list.length);

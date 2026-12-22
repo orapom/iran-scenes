@@ -67,10 +67,10 @@ whiter lanes and scattered windows. Stars and moon from the shared sky.
 - Only two night photos were found.
 
 ## Frame time
-Not yet measured on a quiet machine. On 22 Dec 2026 the shared machine was busy with other work (load 100-190), so only a side-by-side
-comparison was possible: 2560×1600, 12 frames, pairs taken one after the other: 24 / 32 / 66 ms here against Damavand's 13 / 33 / 35 ms,
-that is 1.0-1.9 times Damavand (~8 ms on the preview machine). It may therefore be over the 10 ms limit: **measure it again**. The opening
-view draws ~3.8 million triangles in ~310 calls, shadow pass included when the sun has moved; trees and the city cost the most.
+Measured on 22 Dec 2026 at 2560×1600 while the machine was shared with other work (load 15-120), so only the fastest of 120 frames mean
+anything: **12-13 ms by day and 11-14 by night**, against 9.3-9.9 ms for Damavand in the same minutes (Damavand is ~8 ms on a quiet preview
+machine), so about 10 ms here: at the 10 ms limit and over the ~6 ms aim. ~2.7 million triangles in ~440 draws; the trees, the city and the
+land cost about 3 ms each. To do: measure on a quiet machine, then lighten the trees and the city further. Scene build ~1.1 s.
 
 ## History of the place
 The park was planted on the bare slopes of Se-Qolleh mountain west of the city as a forest park; today it covers

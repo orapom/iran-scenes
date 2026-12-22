@@ -41,7 +41,7 @@ function build(ctx) {
   // planted in squares of 150 m, a draw each, so what is out of the frame is not drawn
   const by = new Map(), green = new Group(); green.name = 'trees'; scene.add(green); let leaves = 0;
   for (const t of [...trees, ...shrubs]) { const k = (Math.floor((t.x + 1500) / 150) * 40 + Math.floor((t.z + 1500) / 150)) * 2 + (needle(t) ? 1 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(t); }
-  for (const [k, list] of by) leaves += (k & 1 ? T1 : T2).plant(green, list, sunDir, 41 + k).leaves; mark('trees');
+  for (const [k, list] of by) leaves += (k & 1 ? T1 : T2).plant(green, list, sunDir, 41 + k, 1 + Math.hypot(list[0].x - EYE[0], list[0].z - EYE[2]) / 1000).leaves; mark('trees');
   const V = visitors(ctx, EYE); scene.add(V.group); mark('people');
 
   // the sun (or the moon) with shadows over the upper park; the sky aims it from where it is drawn
