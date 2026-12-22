@@ -15,7 +15,7 @@ function relief(h, w, amount) {
   }
   g.putImageData(im, 0, 0); return texture(g, false);
 }
-export function wornFlag(base = [205, 187, 168]) {
+export function wornFlag(base = [205, 187, 168], { cracks = 1, mottle = 1 } = {}) {
   // every noise repeats exactly once per tile, so no seam shows inside a flag
   const w = 1024, g = canvas(w, w), r = rng(733), N = [6, 24, 64].map((k) => { const f = noise2(41 + k, k); return (u, v) => f(u * k, v * k); }), bed = noise2(97, 32), h = new Float32Array(w * w);
   // hairline cracks and tool scratches, wandering across the stone
@@ -28,9 +28,9 @@ export function wornFlag(base = [205, 187, 168]) {
   }
   const crack = c.getImageData(0, 0, w, w).data, im = g.createImageData(w, w), d = im.data;
   for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x, u = x / w, v = y / w, broad = N[0](u, v), mid = N[1](u, v), fine = N[2](u, v), grain = r() - .5, layer = bed(u * 32 + mid, v * 32 + 2 * broad), cut = crack[i * 4] / 255, hollow = Math.max(0, mid * fine - .45);
-    const l = 1 + .15 * (broad - .5) + .14 * (mid - .5) + .13 * (layer - .5) + .11 * grain - .24 * cut - .35 * hollow;
-    d[i * 4] = base[0] * l; d[i * 4 + 1] = base[1] * l; d[i * 4 + 2] = base[2] * l * (1 - .05 * (broad - .5)); d[i * 4 + 3] = 255;
+    const i = y * w + x, u = x / w, v = y / w, broad = N[0](u, v), mid = N[1](u, v), fine = N[2](u, v), grain = r() - .5, layer = bed(u * 32 + mid, v * 32 + 2 * broad), cut = cracks * crack[i * 4] / 255, hollow = Math.max(0, mid * fine - .45);
+    const l = 1 + mottle * (.15 * (broad - .5) + .14 * (mid - .5)) + .13 * (layer - .5) + .11 * grain - .24 * cut - .35 * hollow;
+    d[i * 4] = base[0] * l; d[i * 4 + 1] = base[1] * l; d[i * 4 + 2] = base[2] * l * (1 - .05 * mottle * (broad - .5)); d[i * 4 + 3] = 255;
     h[i] = .5 * mid + .35 * layer + .1 * grain - .4 * cut - .6 * hollow;
   }
   g.putImageData(im, 0, 0);

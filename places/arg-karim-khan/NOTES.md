@@ -20,7 +20,7 @@ Each fact with its source. Inscriptions: the exact text and where it was confirm
 | Southeast tower lean | 5.1° in the model; not measured from photos (pass 1 could not measure it) | `src/scenes/arg-karim-khan/sculta/build.mjs`; build log 2026-12-21 |
 | Courtyard water channel | 3.90 m wide, with 1.40 m walks on each side | [Courtyard landscape survey](https://nbsh.basu.ac.ir/article_3527.html) (p. 248), via `courtyard-layout.js` and the scene README |
 | Channel layout in the model | runs from x = −42.1 to 36.9 m; end basin 11.7 m × 7.1 m; side pools 31.5 m off the axis; citrus beds 25.2 m wide | courtyard survey figs. 1, 2, 12, as laid out in `src/scenes/arg-karim-khan/courtyard-layout.js` |
-| Footing pit depth | 0.83 m (model value; the review asked for it to be checked against photos) | `src/scenes/arg-karim-khan/footing-layout.js`; `reviews/2026-12-21-astra-review.md` |
+| Footing pit | 0.8 m deep (lamp boxes about 0.4 m high reach half way up its wall); 3.5 m wide beside each wall, about 0.6 m at the outer corner; it stops about 1.1 m short of the curtain walls | Commons photos File:Arg_e_karim_khan.jpg (from the outer corner, against the tower's 12 m) and File:Arg_of_Karim_Khan_01.jpg |
 | Plan of citadel and hammam | marked 1:500 | [Commons plan](https://commons.wikimedia.org/wiki/File:پلان_حمام_کریم_خان.jpg) |
 | Tile panel over the gate | Rostam fighting the White Div, Qajar period | [Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان) |
 | National registration | 14 Khordad 1351 SH (1972), no. 918 | [Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان) |
@@ -61,3 +61,11 @@ Measured on Commons photos against the 4 m step of the openings (Arg-e_karim_kha
 | Orange trees | crowns 3-4 m across, bottom about 1.6-2 m up (a standing man's head), 4-5 m high; two to four stems from a fork below 1 m | photos along the channel and before the west talar, against the people in them (inventory r0140, r0102, r0124) |
 | Flags of the forecourts | courses along the wing, 0.6-1.15 m deep, flags 0.75-1.6 m long, joints 1-4 cm with grass | photos of the wing fronts, against the 2.9 m door bay (inventory r0103, r0132) and from the gate (r0149) |
 | Walks beside the channel | two courses of long flags | r0140 |
+
+## The square
+| Fact | Value | Source |
+|---|---|---|
+| Slabs | 1.2 m, whole or halved to 0.6 m, dark and light by turns; stone bands about 0.2 m wide every two courses, along the wall | Commons photos File:Karim_Khan_Citadel_Shiraz_(2).jpg and the cropped view "ارگ کریم خان در شیراز 02"; slab length against a bin's 0.5 m plinth |
+| Diagonal field off the leaning tower | smaller square slabs, about 0.7 m | the same cropped view, foreground |
+| Approach to the gate | slab walk 3.4 m wide (the portal's width) between stone borders, pebble fields to about 5.5 m on each side; the model stops at the beds, 4.3 m | "1399010915315834720008004" on Commons, against the 3.36 m portal |
+| Pebble strip along the east and south walls | about 1 m wide | File:Arg_of_Karim_Khan_01.jpg; south side from the view from the outer corner |

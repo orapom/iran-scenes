@@ -1,6 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute, Vector3, Quaternion, Mesh } from 'three';
 import { geometry, parts } from './sculta/model.js';
-import { FOOTING_CENTER } from './footing-layout.js';
 
 function bytes(s,T) {
   const data=atob(s), out=new Uint8Array(data.length);
@@ -67,7 +66,6 @@ export function assembly(root,M) {
         else if(surface==='garland'||surface==='bathBand') uv.push(x/2,y/sy);
         else if(surface==='gilt') uv.push((Math.abs(normal.x)>.65?a.z+pz:a.x+px)/1.42,(Math.abs(normal.y)>.65?a.z+pz:a.y+py)/1.42);
         else if(Math.abs(normal.y)>.76) uv.push((a.x+px)/4,(a.z+pz)/4);
-        else if(name==='retainingWall') uv.push(1.95*Math.atan2(a.z+pz-FOOTING_CENTER[1],FOOTING_CENTER[0]-a.x-px),(a.y+py)/4);
         else if(radial) uv.push(repeat*(.5+Math.atan2(x,z)/(2*Math.PI)),y/(name.startsWith('drum')?13.13:4));
         else uv.push((Math.abs(normal.x)>.65?a.z+pz:a.x+px)/4,(a.y+py)/4);
       }
@@ -99,7 +97,7 @@ export function assembly(root,M) {
     geo.setIndex(idx);
     const m=new Mesh(geo,M[finish]); m.name=finish;
     m.castShadow=m.receiveShadow=true; root.add(m);
-    if(!['water','turf','roof','floor','stair','wallstair','bathfloor','warmfloor','rug','pool','bathPool','footbed'].includes(finish)) solids.push(m);
+    if(!['water','turf','roof','floor','stair','wallstair','bathfloor','warmfloor','rug','pool','bathPool'].includes(finish)) solids.push(m);
   }
   return solids;
 }

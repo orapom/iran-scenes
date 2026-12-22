@@ -31,7 +31,8 @@ const add = (id, fa, en, kind, floor, poly, goto, more = {}) => areas.push({ id,
 
 // ---- outside
 add('plaza', 'میدان جلوی ارگ', 'Square in front of the citadel', 'area', 'g', rect(-40, 58, 66, 100), go(4, 84, 0, 8), { part: 'arg-karim-khan' });
-add('footing', 'پی نمایان برج جنوب شرقی', 'Exposed footing of the leaning tower', 'terrace', 'g', cutout.map(([x, z]) => [r2(x), r2(z)]), go(-57.2, 72.6, -45, -4));
+add('approach', 'راه سنگ‌فرش دروازه', 'Paved approach to the gate', 'path', 'g', rect(-6.2, 6.2, 63.9, 105.9), go(0, 88, 0, 6), { part: 'arg-karim-khan/plaza-paving' });
+add('footing', 'پی نمایان برج جنوب شرقی', 'Exposed footing of the leaning tower', 'terrace', 'g', cutout.map(([x, z]) => [r2(x), r2(z)]), go(-57.2, 72.6, -45, -4), { part: 'arg-karim-khan/footing-pit' });
 for (const [id, fa, en, x, z, yaw, dx, dz] of [['ne', 'برج شمال شرقی', 'North-east tower', 45.2, 60.8, -8, -3, 19], ['nw', 'برج شمال غربی', 'North-west tower', 45.2, -60.8, 172, 8, -13],
   ['sw', 'برج جنوب غربی', 'South-west tower', -45.2, -60.8, -135, -13, -13], ['se', 'برج کج جنوب شرقی', 'Leaning south-east tower', -45.2, 60.8, 10, 4, 22]]) {
   add(`tower-${id}`, fa, en, 'tower', ['g', 'roof'], circle(x, z, 6), go(x + dx, z + dz, yaw, 16, { level: 'g' }), { part: 'arg-karim-khan' });

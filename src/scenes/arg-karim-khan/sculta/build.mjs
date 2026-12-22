@@ -144,9 +144,6 @@ interiors({part,put,block,box,cut,profile,lathe,range,arch,turn});
 
 import { roofs } from './roofs.mjs';
 roofs({part,put,block,box});
-import { footing } from './footing.mjs';
-footing({part,put,list});
-
 import { square } from './square.mjs';
 square({block});
 

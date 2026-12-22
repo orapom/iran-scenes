@@ -13,6 +13,7 @@ import { bathMarble } from './materials/bath-marble.js';
 import { diamondBand, scrollBand } from './materials/bath-paint.js';
 import { COURT_LAMPS } from './materials/night-glow.js';
 import { brickGrid } from './materials/brick-grid.js';
+import { wornFlag } from './materials/worn-flag.js';
 import { eavesTimber } from './materials/eaves-wood.js';
 
 // Citrus bark: dark grey-brown with fine vertical fissures and paler patches.
@@ -141,7 +142,6 @@ export function surfaces(night) {
     stone:dadoStone(), courtBrick:courtBrick(), courtChevron:courtBrick(true), brickGrid:brickGrid(), pool:mat({map:landscape(true),color:0x43544a,roughness:.24}),
     brick:mat(brick), tower:mat(masonry('tower')), ashlar:mat(masonry('ashlar')), paving:mat(paving),
     roof:mat({...paving,color:0xdbc39f}), trim:mat({...brick,color:0xe5d1b7}),
-    footstone:mat(masonry('rubble')), footbed:mat({...paving,color:0xc5b69d}),
     sheet:mat({color:0xb4cad5,roughness:.58,metalness:.13}),
     asphalt:mat({color:0x6d7075,roughness:.92,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),
     sand:mat({...paving,color:0xf9dbb7}), limestone:mat({...paving,color:0xffefd1}),
@@ -150,6 +150,8 @@ export function surfaces(night) {
     brass:mat({color:0xe2cf9f,metalness:.21,roughness:.28}), pot:mat({color:0xbd6e43}),
     turf:mat({map:landscape(false),color:0x728c3e})
   };
+  // cut stone of the square: borders, kerbs, the lamp boxes and seats
+  const cut=wornFlag([204,190,168],{cracks:0}); M.kerb=mat({map:cut.map,normalMap:cut.normalMap});
   M.courtInfill=courtInfill(M.courtBrick);
   M.hashtiBrick=mat({map:M.courtBrick.map,normalMap:M.courtBrick.normalMap,color:new Color(.84,.94,1.22)});   // greyer, dusty brick (r0469)
   // The same plasters for the runtime relief, which carries its own shading in vertex colours.
