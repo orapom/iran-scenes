@@ -9,7 +9,7 @@ const H = (h) => new Color(h);
 export const C = {
   red: H('#a8604f'), blood: H('#a55045'), slope: H('#9c7468'), maroon: H('#77534f'), purple: H('#8a6b68'), brown: H('#846c5d'), dark: H('#65564e'),
   ochre: H('#ab9069'), yellow: H('#bfa678'), cream: H('#cfc0a2'), white: H('#ddd6ca'), grey: H('#92897d'), green: H('#918d76'),
-  pink: H('#b98f84'), tan: H('#b39a75'), plain: H('#a88a69'), sand: H('#d8b29b'), sandPale: H('#e2c6af'), sandGrey: H('#857a74'), sandWet: H('#8a5a4a'), shelf: H('#544943'), core: H('#94695c'), road: H('#a5806f'), asphalt: H('#7d7671'), track: H('#b58372'),
+  pink: H('#b98f84'), tan: H('#b39a75'), plain: H('#a88a69'), sand: H('#d8b29b'), sandPale: H('#e2c6af'), sandGrey: H('#857a74'), sandWet: H('#8a5a4a'), shelf: H('#544943'), mud: H('#7d7560'), core: H('#94695c'), road: H('#a5806f'), asphalt: H('#7d7671'), track: H('#b58372'),
 };
 // e, n, radius along, across, turn, colour, strength, salt
 const Z = [
@@ -30,6 +30,8 @@ const Z = [
   [820, 4960, 150, 120, -0.5, 'white', 1, 1], [2790, 4450, 330, 90, -0.55, 'white', 0.95, 0.9], [540, 5700, 90, 100, 0, 'red', 0.8, 0], [-1150, 2670, 90, 60, 0, 'white', 0.9, 0.9],
   // the rainbow valley: every colour in bands
   [-2560, 1870, 260, 190, -0.5, 'red', 0.55, 0.2], [-2420, 1720, 90, 60, -0.5, 'yellow', 0.7, 0.2], [-2480, 1980, 80, 60, 0.3, 'purple', 0.8, 0.1],
+  [-1095, 7390, 95, 130, 0.15, 'pink', 1, 0], [-1085, 7430, 28, 34, 0.15, 'blood', 0.7, 0], [-1105, 7350, 40, 12, 0.4, 'red', 0.5, 0], [-1060, 7520, 40, 60, 0.2, 'red', 0.7, 0],   // the castle's court and the boatyard
+  [1728, 6087, 330, 260, 0, 'mud', 0.9, 0],   // the mangrove lagoon
   // the east: black hill, saffron valley
   [3630, 3225, 160, 130, 0, 'dark', 0.9, 0], [1860, 3800, 220, 160, 0.4, 'ochre', 0.7, 0.1],
 ];

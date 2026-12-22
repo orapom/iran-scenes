@@ -17,6 +17,7 @@ import { rocks } from './hormuz-island/rocks.js';
 import { build as pinnacle } from './hormuz-island/pinnacle.js';
 import { build as ships, SHIPS } from './hormuz-island/ships.js';
 import { visitors } from './hormuz-island/people.js';
+import { settlements } from './hormuz-island/settlements.js';
 
 // the sun's glare: bright right at the disc's rim (the disc covers the inner 22%), dropping steeply, then a faint bloom
 function glareTexture() {
@@ -40,7 +41,7 @@ function lamps() {
   // island's hills from the beach (seen when you fly up); Qeshm's town 21 km west, Larak's village 20 km south-south-west
   const at = (e, n, y, c, z) => { pos.push(-n, y, -e); col.push(...c); size.push(z); ph.push(r() * 6.28); };
   const LAMP = [[1.0, 0.66, 0.32], [0.92, 0.95, 1.0], [1.0, 0.85, 0.6]];
-  for (const [e0, n0, we, wn, n] of [[-18000, 16500, 5500, 1100, 420], [-9500, 18800, 3200, 500, 120], [-20500, -7800, 900, 2400, 110], [-9200, -17600, 700, 300, 18], [-1050, 6500, 420, 480, 90]])
+  for (const [e0, n0, we, wn, n] of [[-18000, 16500, 5500, 1100, 420], [-9500, 18800, 3200, 500, 120], [-20500, -7800, 900, 2400, 110], [-9200, -17600, 700, 300, 18], [-1050, 6500, 360, 480, 220]])
     for (let i = 0; i < n; i++) { const g = () => (r() + r() + r()) / 1.5 - 1, k = r(); at(e0 + g() * we, n0 + g() * wn, 3 + r() * 10 + (r() < 0.1 ? r() * 40 : 0), LAMP[k < 0.55 ? 0 : k < 0.85 ? 1 : 2], (0.8 + Math.pow(r(), 3) * 3.2)); }
   // ships riding at anchor in the strait (ships.js draws their hulls): masthead lamps and a row of deck lights
   for (const [e, n, L] of SHIPS) for (let i = 0; i < 7; i++) at(e + (i / 6 - 0.5) * L * 0.9, n, i === 0 ? 34 : i === 6 ? 24 : 13 + r() * 4, i === 0 || i === 6 ? [1, 0.97, 0.9] : LAMP[2], i === 0 ? 3.2 : 1.5 + r());
@@ -101,6 +102,8 @@ function build(ctx) {
   const fleet = ships(), pin = pinnacle(); { const e = 1128, n = -34; let y = 1e9; for (let i = 0; i < 8; i++) y = Math.min(y, K.land(-n + 4 * Math.cos(i * 0.785), -e + 4 * Math.sin(i * 0.785))); pin.position.set(-n, y - 0.8, -e); }
   scene.add(land.group, water.mesh, ...stones, lit, folk.group, pin, fleet);
 
+  const built = settlements(ctx, K, paint, U, tex); scene.add(built.group);
+
   // narrow (phone) screens turn a little so the strand, the surf, the hill and the pinnacle stay in the frame
   const narrow = innerWidth / Math.max(1, innerHeight) < 0.8, dYaw = narrow ? -1 : 0, dPitch = narrow ? 1 : 0;
   const camPos = new Vector3(V.x, 0, V.z); camPos.y = K.land(V.x, V.z) + V.h;
@@ -150,7 +153,7 @@ function build(ctx) {
   }
 
   const P = {
-    sunDay: new Color('#ffefdf'), moon: new Color('#b6c0d8'), skyDay: new Color('#bcd3ea'), gDay: new Color('#8d5f50'), skyNight: new Color('#34425c'), gNight: new Color('#141110'),
+    sunDay: new Color('#ffefdf'), moon: new Color('#b6c0d8'), skyDay: new Color('#bcd3ea'), gDay: new Color('#a2806f'), skyNight: new Color('#34425c'), gNight: new Color('#141110'),
     skyLoDay: new Color('#a9c3dc'), skyHiDay: new Color('#6f9cd0'),
   };
   // the engine's sun glare burns a white plate a fifth of the sky wide: tone its glow sprites down and hang a tighter
@@ -168,7 +171,7 @@ function build(ctx) {
   }
   const hz = new Color(), lo = new Color(), hi = new Color(), sunCol = new Color(), moonDir = new Vector3(0.3, 0.5, -0.8).normalize();
   let first = true;
-  if (dbg) window.__hormuz = { scene, K, land, water, sun, times, stones };
+  if (dbg) window.__hormuz = { scene, K, built, land, water, sun, times, stones };
 
   return {
     camera: { pos: camPos, look: camLook, fov: 46 },
@@ -177,13 +180,13 @@ function build(ctx) {
     explore: {
       bounds: [[760, 700], [560, 2600], [-300, 3700], [-2200, 4350], [-4200, 4300], [-6100, 2900], [-7500, 1500], [-7560, 700], [-6300, -900], [-6200, -2300], [-4300, -3900], [-2300, -4050], [-500, -3100], [420, -1500]],
       // wading ends at 0.7 m; deeper water is flown over, not walked
-      terrain: { height: (x, z) => { const y = K.land(x, z); return y < -0.7 ? DEEP : y; }, blocked: (x, z, h) => h === DEEP },
+      terrain: { height: (x, z) => { const y = built.height(x, z) ?? K.land(x, z); return y < -0.7 ? DEEP : y; }, blocked: (x, z, h) => h === DEEP || built.blocked(x, z, h) }, levels: built.levels,
       step: 0.55, fly: { maxY: 1400, up: 22, speed: 24 }, debug: dbg,
     },
     update(t, dt, camera) {
       U.uTime.value = t; water.update(t); nightView(camera);
       if (first) { first = false; T('land', () => follow(camera, true)); if (dbg) console.log('hormuz-island start-up', Math.round(performance.now() - t0), 'ms', JSON.stringify(times), JSON.stringify(land.stats())); }
-      const roam = follow(camera, false); aimLight(eye, roam); folk.update(t, dt, camera);
+      const roam = follow(camera, false); if (built.update(eye, roam, t, dt, camera)) stale = true; aimLight(eye, roam); folk.update(t, dt, camera);
       if (!glareDone) dimGlare();
       lit.material.uniforms.uTime.value = t; lit.material.uniforms.uPx.value = renderer.getPixelRatio();
     },
@@ -197,11 +200,11 @@ function build(ctx) {
       const moonK = sky && alt <= -4 ? 0.35 + 0.65 * (sky.moonlight ?? 1) : 1, { hemi, back, key } = lights;
       sun.color.copy(P.sunDay).lerp(P.moon, night); sun.intensity = MathUtils.lerp(3.1 * low, 1.9 * moonK, night);
       sunCol.copy(sun.color).multiplyScalar(MathUtils.lerp(low, 0.6 * moonK, night)); U.uSunCol.value.copy(sunCol);
-      hemi.color.copy(P.skyDay).lerp(P.skyNight, night); hemi.groundColor.copy(P.gDay).lerp(P.gNight, night); hemi.intensity = MathUtils.lerp(1.05, 0.5, night);
+      hemi.color.copy(P.skyDay).lerp(P.skyNight, night); hemi.groundColor.copy(P.gDay).lerp(P.gNight, night); hemi.intensity = MathUtils.lerp(1.15, 0.5, night);
       back.intensity = MathUtils.lerp(0.2, 0.1, night); key.intensity = 0;
       lo.copy(P.skyLoDay).lerp(col.sky3, 0.5).lerp(col.sky3, night); hi.copy(P.skyHiDay).lerp(col.sky1, 0.4).lerp(col.sky1, night);
       water.colors(night, hi, lo, hz, U.uHazeK.value, litDir, sunCol);
-      scene.fog.density = MathUtils.lerp(0.0003, 0.0005, night); fleet.userData.applyColors(hz, night); folk.applyColors(col, night); lit.material.uniforms.uNight.value = MathUtils.smoothstep(night, 0.4, 0.9);
+      scene.fog.density = MathUtils.lerp(0.0003, 0.0005, night); fleet.userData.applyColors(hz, night); folk.applyColors(col, night); built.applyColors(col, night); lit.material.uniforms.uNight.value = MathUtils.smoothstep(night, 0.4, 0.9);
     },
   };
 }

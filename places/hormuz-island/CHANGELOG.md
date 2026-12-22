@@ -2,6 +2,18 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: castle, town, harbour, Majara, plants
+- **Changed:** the Portuguese castle from its plan, walls with arched openings, gate, platform, tower, bastions, cannon, and
+  inside it the vaulted church under the court and the cistern, both walkable; Hormuz town's houses along its real streets,
+  lit windows by night, two minarets, palms; breakwaters, piers, lenjes and boats; the Majara domes; the red yard's shelter,
+  stalls and three-wheelers; acacias, salt bushes, mangroves and stones round you wherever you walk; softer shade on the
+  soil. The site map gained the castle's church and cistern as floors, and its flags are current.
+- **Reviewed by:** Codex: unavailable (usage limit); own comparison with the castle photos (castle/d07–d21), r39, r40, x79.
+- **Left:** interiors of houses, mosques and domes; the castle's south-east rooms and the arms rooms in the curtain are not
+  entered; the single rocks of the Valley of the Statues, the salt goddess, salt and rainbow caves; Khezr's shrine; the
+  mangrove's water and breathing roots; the house and dome positions are fitted, not surveyed; the red yard's ground is too
+  cracked close up; the slope soil is rounder than the photos' broken crags; the night was checked against no real night photo.
+
 ## 2026-12-22: the whole island on its true ground, walkable
 - **Changed:** the scene was mirrored and invented: the red beach lies on the south coast and the photos look east along
   it with the sea on the right (OpenStreetMap, Copernicus elevations; NOTES.md). Rebuilt: the whole island from the
@@ -13,8 +25,7 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Reviewed by:** Codex: unavailable (usage limit); own comparison with x62, n07, n27, n20. The last Codex review
   (`reviews/2026-12-20-codex-codex.md`) is taken up: craggy shoulders, rock tooth on the ridge, shelves and rocks in the
   shallows, torn night glow, angular rock, feathered plume, more sea on the phone.
-- **Left:** the castle, town, harbour, Majara domes, mangrove and caves are on the map but not built; plants on the plains;
-  the single rocks of the Valley of the Statues; boulders beyond the red beach; the stalls on the red yard.
+- **Left:** taken up in the entry above.
 
 ## 2026-12-22: place folder
 - **Changed:** places/hormuz-island/ made to the repo standard (README, SOURCES, NOTES, CHANGELOG, reviews, briefs).

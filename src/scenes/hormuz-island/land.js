@@ -54,12 +54,17 @@ export function landMaterial(tex) {
         float near = 1.0 - smoothstep(6.0, 45.0, vDist), mid = 1.0 - smoothstep(60.0, 420.0, vDist), far = 1.0 - smoothstep(300.0, 1600.0, vDist);
         gBio = vec3(0.0); gWet = 0.0; gFilm = 0.0; gGlint = 0.0; gBump = vec3(0.0);
         vec3 c = diffuseColor.rgb;
-        // the ground plane or, on a steep face, the face's own plane, so nothing is drawn out down the cliffs
-        float wy = smoothstep(0.5, 0.8, wn.y);
+        // the ground plane or, on a steep face, the face's own plane, so nothing is drawn out down the cliffs: one or the
+        // other at each point, along a wandering line, so every texture is read once
+        vec4 tL = texture2D(uDetail, wp * 0.017 + 0.13);
         vec2 sideUV = abs(wn.x) > abs(wn.z) ? vW.zy : vW.xy;
-        #define BI(sc, off) mix(texture2D(uDetail, sideUV * sc + off), texture2D(uDetail, wp * sc + off), wy)
-        #define BN(sc, off) (mix(texture2D(uDetailN, sideUV * sc + off).xyz, texture2D(uDetailN, wp * sc + off).xyz, wy) * 2.0 - 1.0)
-        vec4 tL = BI(0.017, 0.13), tA = BI(0.11, 0.0), tB = BI(0.42, 0.3), tC = BI(1.7, 0.7);
+        vec2 gx0 = dFdx(wp), gy0 = dFdy(wp), gx1 = dFdx(sideUV), gy1 = dFdy(sideUV);
+        float wy = step(0.64, wn.y + (tL.r - 0.5) * 0.35); vec2 P = mix(sideUV, wp, wy), gx = mix(gx1, gx0, wy), gy = mix(gy1, gy0, wy);
+        #define BI(sc, off) textureGrad(uDetail, P * sc + off, gx * sc, gy * sc)
+        #define BN(sc, off) (textureGrad(uDetailN, P * sc + off, gx * sc, gy * sc).xyz * 2.0 - 1.0)
+        vec4 tA = BI(0.11, 0.0), tB = BI(0.42, 0.3), tC = vec4(0.5), tP = vec4(0.0), tG = vec4(0.0), tH = vec4(0.0); vec3 b3 = vec3(0.0);
+        if (beach < 0.99 && vDist < 420.0) { tC = BI(1.7, 0.7); tG = BI(0.9, 0.61); }
+        if (beach < 0.99 && vDist < 45.0) { tP = BI(3.3, 0.19); tH = BI(1.9, 0.33); b3 = BN(4.1, 0.17); }
         float land = 1.0 - beach;
         if (land > 0.01) {
           vec3 r = c; r = mix(vec3(dot(r, vec3(0.3, 0.55, 0.15))), r, 0.86);
@@ -87,11 +92,9 @@ export function landMaterial(tex) {
           vec3 cr = mix(vec3(0.72, 0.68, 0.61), vec3(0.84, 0.82, 0.78), tA.r) * (0.82 + 0.16 * tB.g + 0.12 * (tC.r - 0.5));
           r = mix(r, cr, crust * 0.92);
           // grit and pebbles: dark iron grit in the pits, pale flecks (n18)
-          vec4 tP = texture2D(uDetail, (wy > 0.5 ? wp : sideUV) * 3.3 + 0.19);
           float pit = smoothstep(0.55, 0.72, tP.b) * near * (1.0 - crust);
-          r = mix(r, r * 0.38, pit * 0.8);
+          r = mix(r, r * 0.5, pit * 0.55);
           r = mix(r, vec3(0.66, 0.55, 0.5), smoothstep(0.72, 0.8, tP.g) * near * 0.4);
-          vec4 tG = texture2D(uDetail, (wy > 0.5 ? wp : sideUV) * 0.9 + 0.61), tH = texture2D(uDetail, (wy > 0.5 ? wp : sideUV) * 1.9 + 0.33);
           float st1 = smoothstep(0.4, 0.62, tG.b) * mid, st2 = smoothstep(0.45, 0.65, tH.b) * near;
           vec3 sc1 = mix(vec3(0.2, 0.13, 0.12), vec3(0.58, 0.42, 0.37), smoothstep(0.42, 0.58, tH.a)), sc2 = mix(vec3(0.17, 0.12, 0.11), vec3(0.62, 0.48, 0.43), smoothstep(0.45, 0.55, tG.a));
           r = mix(r, sc1, st1 * 0.6 * (1.0 - crust) * (1.0 - 0.8 * road)); r = mix(r, sc2, st2 * 0.55 * (1.0 - crust));
@@ -100,14 +103,14 @@ export function landMaterial(tex) {
           float tuft = smoothstep(0.55, 0.7, tB.b * 0.5 + tA.g * 0.5 + (scrub - 0.5) * 0.3);
           r = mix(r, vec3(0.2, 0.19, 0.11), tuft * scrub * 0.6 * (1.0 - crust));
           // relief of clods, blocks and runnels, and the shade held in the hollows
-          vec3 b1 = BN(0.23, 0.41), b2 = BN(0.9, 0.5), b3 = texture2D(uDetailN, (wy > 0.5 ? wp : sideUV) * 4.1 + 0.17).xyz * 2.0 - 1.0;
+          vec3 b1 = vec3(0.0), b2 = vec3(0.0); if (vDist < 420.0) { b1 = BN(0.23, 0.41); b2 = BN(0.9, 0.5); }
           float rough = (0.45 + 0.75 * rock) * (1.0 - 0.5 * crust) * (1.0 - 0.75 * road);
           gBump = vec3(b1.xy * 0.7 * mid + b2.xy * (0.55 * mid + 0.35 * near) + b3.xy * 0.34 * near, 0.0) * rough;
-          r *= 1.0 - rough * (0.3 * smoothstep(0.25, 0.8, length(b2.xy)) * mid + 0.25 * smoothstep(0.25, 0.8, length(b3.xy)) * near + 0.22 * smoothstep(0.3, 0.8, length(b1.xy)) * mid);
+          r *= 1.0 - rough * (0.2 * smoothstep(0.25, 0.8, length(b2.xy)) * mid + 0.13 * smoothstep(0.25, 0.8, length(b3.xy)) * near + 0.2 * smoothstep(0.3, 0.8, length(b1.xy)) * mid);
           c = r;
         }
         if (beach > 0.01) {
-          vec4 dC = texture2D(uDetail, wp * 1.1 + 0.11), dD = texture2D(uDetail, wp * 4.0 + 0.53);
+          vec4 dC = vec4(0.5), dD = vec4(0.5); if (vDist < 160.0) { dC = textureGrad(uDetail, wp * 1.1 + 0.11, gx0 * 1.1, gy0 * 1.1); dD = textureGrad(uDetail, wp * 4.0 + 0.53, gx0 * 4.0, gy0 * 4.0); }
           vec3 b = diffuseColor.rgb * (0.9 + 0.14 * tL.a + 0.08 * (tA.r - 0.5) * mid) * mix(1.0, 0.92 + 0.16 * dC.r, near);
           float sp = smoothstep(0.55, 0.85, dC.b) * near;
           b = mix(b, mix(vec3(0.62, 0.55, 0.5), vec3(0.17, 0.13, 0.12), step(0.5, dD.g)), sp * 0.45);
@@ -117,15 +120,18 @@ export function landMaterial(tex) {
           blk = max(blk, smoothstep(5.0, 0.0, abs(d - bw + 3.0 + (tA.r - 0.5) * 5.0)) * 0.8);     // the grey gravel at the slope's foot
           b = mix(b, vec3(0.2, 0.165, 0.155) * (0.8 + 0.5 * dC.r), blk * 0.62);
           gGlint = max(gGlint, blk * 0.8 + sp * 0.4);
-          float t = uTime, s = -vW.z, sw = swash(s, t), reach = 0.3 + 4.0 * (0.6 + 0.6 * texture2D(uDetail, vec2(s * 0.002, 0.71)).a);
+          float redK = smoothstep(260.0, 60.0, vW.z) * smoothstep(-1150.0, -620.0, vW.z) * smoothstep(-60.0, 0.0, vW.x);   // only here the soil stains the water
+          float s = -vW.z, sh = 0.0;
+          if (d < 15.0) {
+          float t = uTime, sw = swash(s, t), reach = 0.3 + 4.0 * (0.6 + 0.6 * texture2D(uDetail, vec2(s * 0.002, 0.71)).a);
           gWet = smoothstep(reach + 1.2, reach - 0.6, d + (tA.r - 0.5) * 0.8);
           gFilm = smoothstep(sw + 0.05, sw - 0.25, d + (tA.r - 0.5) * 0.4);
-          b = mix(b, b * vec3(0.55, 0.36, 0.33), gWet);
+          b = mix(b, b * mix(vec3(0.5, 0.47, 0.45), vec3(0.55, 0.36, 0.33), redK), gWet);
           // the shingle: dark cobbles and grit along the top of the swash, wide by the rocks, thinning ahead
-          float sh = smoothstep(0.6, 1.4, d) * (1.0 - smoothstep(8.0, 11.5, d + (tL.r - 0.5) * 5.0));
+          sh = smoothstep(0.6, 1.4, d) * (1.0 - smoothstep(8.0, 11.5, d + (tL.r - 0.5) * 5.0));
           b = mix(b, mix(vec3(0.15, 0.115, 0.1), vec3(0.3, 0.21, 0.17), dC.r * dD.r * 2.0), sh * 0.9 * (0.65 + 0.35 * tA.a));
           gGlint += sh * 0.6;
-          vec3 film = mix(vec3(0.42, 0.17, 0.11), vec3(0.32, 0.34, 0.36), smoothstep(0.0, -1.0, d) * 0.4);
+          vec3 film = mix(mix(vec3(0.26, 0.27, 0.24), vec3(0.42, 0.17, 0.11), redK), vec3(0.32, 0.34, 0.36), smoothstep(0.0, -1.0, d) * 0.4);
           b = mix(b, film * mix(1.0, 0.4, uNight), gFilm * (0.45 + 0.35 * smoothstep(sw, 0.0, d)));
           float edge = smoothstep(0.35, 0.0, abs(d - sw + 0.12)) * gFilm;
           float lace = smoothstep(0.55, 0.75, texture2D(uDetail, wp * 0.6 + vec2(t * 0.02, 0.0)).r) * smoothstep(sw - 1.5, sw, d) * gFilm;
@@ -148,6 +154,7 @@ export function landMaterial(tex) {
             float gl = ((lineL * 1.3 + laceL * 0.55 * (0.4 + up)) * pat * 1.9 + strand * 1.3) * (0.5 + 1.0 * exp(-max(0.0, tS - 0.6) / 1.2));
             gBio = mix(vec3(0.03, 0.3, 1.0), vec3(0.16, 0.62, 1.0), clamp(gl * 0.45 - 0.2, 0.0, 1.0)) * gl * 2.6 * uGlow;
             gBio += vec3(0.02, 0.09, 0.22) * uGlow * gWet * (0.25 + 0.75 * exp(-tS / 1.5)) * smoothstep(sw + 3.0, sw, d) * 0.6;
+          }
           }
           // footprints: trails of walkers along the strand; a ball and toes, a narrower arch, a round heel (x44)
           vec2 pg = vec2(0.0); float pr = 0.0;
@@ -199,12 +206,12 @@ export function landMaterial(tex) {
           gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, clamp(1.0 - exp(-uHazeK * vFogDepth), 0.0, 0.92));
         #endif`);
   };
-  m.customProgramCacheKey = () => 'hormuz-land3';
+  m.customProgramCacheKey = () => 'hormuz-land4';
   return m;
 }
 
 // ---- the tiles
-const Q = 40, W = Q + 1, ROOT = 10240, MIN = 10, FINE = 2.4;   // quads a side; the root's and the smallest tile's side, m; how eagerly to split
+const Q = 40, W = Q + 1, ROOT = 10240, MIN = 10, FINE = 2.0;   // quads a side; the root's and the smallest tile's side, m; how eagerly to split
 let INDEX = null;
 function index() {   // the grid and a skirt round it, shared by every tile
   if (INDEX) return INDEX; const a = [], S = W * W;
@@ -254,7 +261,7 @@ export function makeLand(K, paint, mat) {
     tick++; queue = []; const pick = [];
     const visit = (size, i, j) => {
       const x0 = X0 + i * size, z0 = Z0 + j * size, cx = x0 + size / 2, cz = z0 + size / 2, r = size * 0.71;
-      if (cx + r < -7300 || cx - r > 900 || cz - r > 4400 || cz + r < -4300) return true;             // beyond the island
+      if (cx + r < -7760 || cx - r > 900 || cz - r > 4400 || cz + r < -4300) return true;             // beyond the island
       const D = Math.hypot(Math.max(0, Math.abs(x - cx) - size / 2), Math.max(0, Math.abs(z - cz) - size / 2), Math.max(0, y - 30));
       if (view && D > 0) { const L = Math.hypot(cx - x, cz - z), a = Math.atan2(cx - x, z - cz) - view[0]; if (L > r && Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) > view[1] + Math.asin(r / L)) return true; }
       const t = get(size, i, j); t.used = tick;

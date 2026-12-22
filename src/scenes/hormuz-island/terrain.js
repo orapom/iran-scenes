@@ -4,6 +4,7 @@
 // Scene frame: metres; x = south, z = west (so -z, the way the opening view looks, is due east), y = above the sea.
 import { DEM, COAST, ROADS } from './island-data.js';
 import { simplex2, smooth } from './noise.js';
+import { landAt, offCastle } from './castle/site.js';
 
 // ---- the elevations: zigzag varints of 0.25 m steps
 const { nx, ny, e0, n0, de, dn } = DEM;
@@ -170,6 +171,7 @@ export function makeTerrain() {
       const rr = r + 0.16 * wob + 0.1 * wob2, t = s[5] * (1 - rr ** 2.2) + (res < 3 ? 1.1 * (blocks(e, n, 3.4) - 0.6) + (res < 1 ? 0.5 * (blocks(e + 9, n, 1.1) - 0.6) : 0) : 0) - 0.15;
       if (t > y) { y = t; shelf = 1; }
     }
+    if (n > 7250) { const c = landAt(e, n, res < 0.6); if (c === null && d > 1) { const q = offCastle(e, n); if (q < 9) y += (3.5 - y) * smooth(9, 0, q) ** 0.8; } if (c !== null) { y = c; d = Math.max(d, bw + 6); road = 0; rk = 0; gully = 0; } }   // the castle's court and the pits under its vaults
     o.e = e; o.n = n; o.d = d; o.bw = bw; o.rk = rk; o.road = road; o.rd = rd; o.gully = gully; o.shelf = shelf; o.rocky = rocky; o.rough = rough;
     return y;
   }

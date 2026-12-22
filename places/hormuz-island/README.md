@@ -41,6 +41,10 @@ All procedural: no image files. True metres; x = south, z = west (NOTES.md).
 | pinnacle | `pinnacle.js` | the headland's tooth |
 | ships | `ships.js` | hulls at anchor on the horizon |
 | visitors | `people.js` | from `src/lib/people.js` |
+| the castle | `castle/site.js` (plan), `castle/masonry.js`, `castle/castle.js`, `castle/church.js`, `castle/cistern.js` | ruined rubble walls raised from the plan; the church and the cistern can be entered |
+| the town | `town/houses.js`, `town/harbour.js`, `town/majara.js`, `town/yard.js`, `town/windows.js` | houses along the real streets, breakwaters, piers and boats, the Majara domes, the red yard's stalls and three-wheelers, lit windows |
+| plants and stones | `plants.js`, `roam.js` | acacia, salt bush, mangrove, palm; scattered round the eye by what the ground carries |
+| what is built, when | `settlements.js` | makes each place when a visitor comes near; what explore mode stands on and bumps into |
 | site map | `sitemap.js`, made by `gen/make-sitemap.mjs` | the whole island, north up |
 
 Debug: `?debug=1&cv=east,north,height,yaw,pitch` (yaw 0 = east, + right) moves the opening view; `window.__hormuz`.
@@ -54,6 +58,11 @@ lights breaking crests, the swash edge and the waterline stones in torn, brief p
 
 ## Known gaps
 See the top entry of CHANGELOG.md ("Left").
+
+## Frame time
+Opening view at 2560×1600 headless, best of three interleaved runs beside the version before this pass, on a machine under
+heavy load (load average ~20–30): day 8.0 ms (before: 8.0–10.1), night 7.7 ms (before: 7.1). That is above the ~6 ms budget;
+not re-measured on a quiet machine. Start-up 0.8–1.4 s.
 
 ## History of the place
 The island was known to the ancient Greeks as Organa and in the early Islamic period as Jarun; it took the name

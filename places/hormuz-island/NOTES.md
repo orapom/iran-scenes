@@ -49,6 +49,27 @@ angle in x62 (~1.2° at 1.07 km), C.
 ## Ships
 Tankers and carriers at anchor are seen on the horizon in x16 and n17; nine hulls of 180–330 m at 7–14 km, placed freely (D).
 
+## Castle
+| Fact | Value | Grade, source |
+|---|---|---|
+| Plan | outer walls, bastions, church outline | B, OpenStreetMap ways 485411136, 568597531, 753055936; the inner blocks traced from the satellite view (`castle/site.js`) |
+| Heights | court +3.5 m (DEM); curtain 6.6 m, platform 6.8 m, great tower 12.4 m + broken top (~13 m for the lookouts in a travel source) | C/D, castle/d07, d08, d17, d21 |
+| East curtain's openings | a lower row of small arches, an upper row of tall ones (d08), about 3.5 m and 7 m apart | C |
+| Church | 21.3 × 11.1 m outside; three aisles, round columns ~2.2 m to the slab, ribbed cross vaults; flat roof a step above the court | B plan, C heights (d16, d07) |
+| Cistern | two aisles on square piers, two small windows in the end wall, arched door on the platform (d10, d12); 15 × 7 m and its exact spot | D |
+
+## Town
+Streets, piers and breakwaters: OpenStreetMap. About as many one-storey flat-roofed houses as the streets have room for; each
+house is made up (r39, satellite view). Minarets: 18 m, placed at the two mosques OSM marks (D). Three-wheelers: castle/d09, d13.
+
+## Majara
+Outline: OSM way 1327880236. About 200 domes in reality; the scene fits as many as the outline takes, sizes 1.7–4.6 m in radius (D).
+
+## Plants
+Umbrella acacias and low salt bushes on the plains (satellite view, sheet of refs2), grey mangrove (*Avicennia marina*, the
+mangrove of this coast) in the lagoon OSM way 1174102834 (x79), date palms in the town (r39). Species of the acacia: taken as
+*Vachellia tortilis* from its form, not confirmed.
+
 ## Night
 No true night photo of the red beach was found. The mainland's lights are behind the island from here; what is lit in the
 view is the ships, small boats, the moon and the sea sparkle.
