@@ -88,10 +88,10 @@ export function floor(renderer, U, skip = () => []) {
       {
         vec3 V = normalize(cameraPosition - vWq);
         float fres = 0.04 + 0.96 * pow(1.0 - clamp(V.y, 0.0, 1.0), 9.0);
-        // the polish draws reflections out along the line of sight: seven taps, wider the rougher the stone
+        // the polish draws reflections out along the line of sight: five taps, wider the rougher the stone
         vec4 ruv = vRUv; float sp = (0.006 + gR * 0.05) * ruv.w; vec3 rc = vec3(0.0); float ws = 0.0;
-        float dz = h21(gl_FragCoord.xy) - 0.5;
-        for (int i = -3; i <= 3; i++) { float f = (float(i) + dz) / 3.0, w = exp(-f * f * 2.2); rc += w * min(texture2DProj(tRefl, ruv + vec4(0.0, f * sp, 0.0, 0.0)).rgb, vec3(4.0)); ws += w; }
+        float dz = (h21(gl_FragCoord.xy) - 0.5) * 0.55;
+        for (int i = -2; i <= 2; i++) { float f = (float(i) + dz) / 2.0, w = exp(-f * f * 2.2); rc += w * min(texture2DProj(tRefl, ruv + vec4(0.0, f * sp, 0.0, 0.0)).rgb, vec3(4.0)); ws += w; }
         rc /= ws;
         float k = mix(0.6, 1.0, uNight) * (1.0 - smoothstep(0.30, 0.62, gR) * 0.6);
         float amt = clamp(k * (0.05 + fres * 0.95), 0.0, 0.8);
@@ -99,7 +99,7 @@ export function floor(renderer, U, skip = () => []) {
         totalEmissiveRadiance += rc * amt * mix(0.85, 1.0, uNight);
         // night: pools of warm light under the lamp columns and the floodlit front's spill
         float pool = 0.0;
-        for (int i = 0; i < ${lamps.length}; i++) { vec2 d = vWq.xz - uLamps[i].xy; pool += exp(-dot(d, d) / 130.0); }
+        if (uLamp > 0.01) for (int i = 0; i < ${lamps.length}; i++) { vec2 d = vWq.xz - uLamps[i].xy; pool += exp(-dot(d, d) / 130.0); }
         pool += 0.7 * exp(-max(vWq.z - ${OTT.zS.toFixed(1)}, 0.0) / 14.0) * step(${(OTT.x0 - 6).toFixed(1)}, vWq.x) * step(vWq.x, ${(OTT.x1 + 6).toFixed(1)});
         pool = 0.16 + pool * 0.8;
         totalEmissiveRadiance += uLamp * diffuseColor.rgb * vec3(0.60, 0.62, 0.62) * pool * (1.0 - amt * 0.4);

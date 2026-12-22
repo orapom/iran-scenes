@@ -1,10 +1,10 @@
 // The Green Dome (1818, green since 1837) over the chamber, from the close photos (dome01, dome02, tasnim16, air03):
-// a white cube on the roof with sloping corner wedges and, on each side, six green openings in a pyramid (1-2-3); an
+// a white cube on the roof under a smooth sloping octagonal skirt and, on each side, six green openings in a pyramid (1-2-3); an
 // overhanging green octagonal eave; an octagonal tier with two blind arches in each face; a slightly sloping round drum
 // with sixteen pairs of small windows and above them a frieze of little blind arches; a flared foot, and the dome:
 // full at the shoulder, then almost straight to a point, in painted lead sheets with raised seams, with its small hatch,
 // under a ribbed gilded skirt and a finial of balls. Plan 16.7 m across (OSM); heights from day09 with the camera solved.
-import { TorusGeometry, Mesh, ConeGeometry } from 'three';
+import { TorusGeometry, Mesh } from 'three';
 import { K, tag } from './surface.js';
 import { GREEN as D } from './plan.js';
 import { at, box, drum, lathe, panel, frame, ring, fluted, finial, merge } from './kit.js';
@@ -20,12 +20,10 @@ export const PROFILE = [[1.0, 0.0], [0.978, 0.03], [0.965, 0.08], [0.95, 0.125],
 export function greenDome(mat) {
   const G = [], c8 = Math.cos(Math.PI / 8), oct = (r0, r1, y0, y1, k) => drum(r0 / c8, r1 / c8, y0, y1, 8, k, Math.PI / 8);
   const y0 = D.drumTop, s = 7.75;   // the eave's foot; half the cube's side
-  // the white cube, its corners cut by sloping wedges up to the octagon under the eave
+  // the white cube and the octagon under the eave
   G.push(box(s * 2, y0 - 1.5 - 12.6, s * 2, 0, (y0 - 1.5 + 12.6) / 2, 0, K.WHITE), oct(7.7, 7.75, 12.6, y0 + 0.02, K.WHITE));
+  G.push(oct(8.75, 7.72, y0 - 1.52, y0 - 0.04, K.WHITE), oct(8.75, 8.75, y0 - 1.7, y0 - 1.5, K.WHITE));   // a smooth sloping skirt over the corners (tasnim16)
   for (let i = 0; i < 4; i++) {
-    const a = Math.PI / 4 + i * Math.PI / 2, w = new ConeGeometry(3.5, 2.6, 4, 1); w.rotateY(Math.PI / 4);
-    G.push(tag(at(w, Math.sin(a) * 8.3, y0 - 1.5 + 0.9, Math.cos(a) * 8.3, a), K.WHITE));
-    for (const o of [-0.42, 0.42]) { const v = new ConeGeometry(1.7, 2.1, 4, 1); v.rotateY(Math.PI / 4); G.push(tag(at(v, Math.sin(a + o) * 7.6, y0 - 1.5 + 0.7, Math.cos(a + o) * 7.6, a + o), K.WHITE)); }
     // the six green openings on each side (air03): three arched, two round, one round
     const f = i * Math.PI / 2, X = (u, v, g) => at(g, Math.sin(f) * (s + 0.02) + Math.cos(f) * u, v, Math.cos(f) * (s + 0.02) - Math.sin(f) * u, f);
     for (const u of [-1.15, 0, 1.15]) G.push(X(u, 13.7, panel(0.85, 0.75, 0.05, K.GREEN)));

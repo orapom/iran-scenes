@@ -63,9 +63,9 @@ the evening.
 - The people come close when you walk; the opening view keeps them small and far off.
 
 ## Frame time
-Opening view: 607,000 triangles, 46 draws. Not yet shown to meet the 6 ms budget: at 2560x1600 on a shared M3 Pro with other
-work on the GPU the readings scatter from 9 to 47 ms, and a quiet-machine reading is still to be taken. Inside the halls
-0.6-1.0 M triangles. Start-up 0.65-0.9 s.
+Opening view, 2560x1600 on a shared M3 Pro, 605,000 triangles: at best 7.0 ms by day and 7.7 ms by night, medians 8-9 ms by day
+when the GPU was fairly free and far more when it was not. That is over the 6 ms budget; the reflecting floor is about
+1.5 ms of it. Inside the halls 0.6-1.0 M triangles. Start-up 0.65-1.0 s.
 
 ## History of the place
 The Prophet built the mosque in 622 after his arrival in Medina ([Wikipedia: Prophet's Mosque](https://en.wikipedia.org/wiki/Prophet%27s_Mosque)). The Umayyad caliph al-Walid I rebuilt and enlarged it in 706–707, taking in the Prophet's house, and four corner towers, the first minarets, were added then (same source). In 1279 the Mamluk sultan Qalawun put a wooden dome over the Prophet's tomb ([Wikipedia: Green Dome](https://en.wikipedia.org/wiki/Green_Dome)); Sultan Qaitbay renovated the mosque from 1474, replaced the wooden dome with a stone one in 1476 and, after a fire in 1481, rebuilt it again with the south-eastern main minaret (same sources). The present dome was built in 1818 under the Ottoman sultan Mahmud II and first painted green in 1837 (Wikipedia: Green Dome). Sultan Abdulmejid I rebuilt the mosque over thirteen years from 1849 (Wikipedia: Prophet's Mosque). The Saudi enlargements began in 1951; the largest, from 1985 to 1994, added six minarets about 104 m tall, bringing the total to ten, and in 2010 250 retractable umbrellas were set up over about 143,000 m² of the outer courtyards (same source).

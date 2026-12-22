@@ -2,6 +2,15 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the second review worked in
+- **Changed:** the Green Dome's white corner cones replaced by a smooth sloping skirt, its seams finer, its green fresher; the
+  mosque's night light brighter and ivory; clear lantern glass in thinner frames; deeper cornice and window recess on the
+  south wall; darker galleries and less haze on the far minarets; calmer reflections; visitors across the plaza, none
+  nearer than 35 m to the opening view; a lighter floor shader.
+- **Reviewed by:** Codex (`reviews/2026-12-22-codex-2.md`: realism 6, accuracy 7, before these changes). Its "missing second
+  exhaust cylinder" is built, but stands behind a lamp column from the opening view.
+- **Left:** finer carving on the nearest lamp's capital, more varied marble slabs, the 6 ms frame budget; README, known gaps.
+
 ## 2026-12-22: the red court front and the carpets
 - **Changed:** the old hall's red front to the southern inner court (arcade on red columns, bosses, cornice, finials, crest,
   two white bays), with the court brought up to it; the inner courts' own slim white umbrella columns; red carpets in the

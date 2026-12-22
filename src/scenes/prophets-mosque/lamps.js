@@ -34,9 +34,9 @@ export function head(y0, s = 1, roof = true) {
     const a = i * Math.PI / 2, L = [], h = 1.36 * s, y = y2 + 0.34 * s;
     // a lantern: a leaning box of glass in a gilded frame, wider and further out at the top
     const g = new CylinderGeometry(0.52 * s, 0.4 * s, h, 4, 1); g.rotateY(Math.PI / 4); g.scale(1.06, 1, 0.95); g.translate(0, y + h / 2, 0.76 * s); L.push(tag(g, K.LANTERN));
-    for (const [yy, w] of [[y, 0.64], [y + h, 0.84]]) L.push(box(w * s, 0.13 * s, w * 0.92 * s, 0, yy, 0.76 * s, K.GOLD));
-    L.push(box(0.74 * s, 0.2 * s, 0.03, 0, y + h - 0.16 * s, 1.24 * s, K.GOLD));
-    for (const [sx, sz] of [[1, 1], [-1, 1]]) { const p = box(0.07 * s, h, 0.07 * s, 0, 0, 0, K.GOLD); p.rotateX(0.064); p.rotateZ(-sx * 0.064); p.translate(sx * 0.345 * s, y + h / 2, 0.76 * s + sz * 0.305 * s); L.push(p); }
+    for (const [yy, w] of [[y, 0.64], [y + h, 0.84]]) L.push(box(w * s, 0.085 * s, w * 0.92 * s, 0, yy, 0.76 * s, K.GOLD));
+    L.push(box(0.74 * s, 0.13 * s, 0.03, 0, y + h - 0.16 * s, 1.24 * s, K.GOLD));
+    for (const [sx, sz] of [[1, 1], [-1, 1]]) { const p = box(0.05 * s, h, 0.05 * s, 0, 0, 0, K.GOLD); p.rotateX(0.064); p.rotateZ(-sx * 0.064); p.translate(sx * 0.345 * s, y + h / 2, 0.76 * s + sz * 0.305 * s); L.push(p); }
     for (const l of L) { l.rotateY(a); G.push(l); }
   }
   const y3 = y2 + 1.76 * s;

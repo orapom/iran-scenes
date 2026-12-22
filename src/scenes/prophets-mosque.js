@@ -131,7 +131,7 @@ function build(ctx) {
       const isN = night > 0.5 ? 1 : 0;
       if (isN !== envN) { envN = isN; scene.environment = isN ? env.night : env.day; }
       scene.environmentIntensity = MathUtils.lerp(0.5, 0.3, night);
-      if (scene.fog && scene.fog.isFogExp2) scene.fog.density = MathUtils.lerp(0.0011, 0.0009, night);
+      if (scene.fog && scene.fog.isFogExp2) scene.fog.density = MathUtils.lerp(0.0007, 0.0007, night);
       sun.color.copy(Cc.day).lerp(Cc.moon, night); sun.intensity = MathUtils.lerp(3.3, 0.22, night);
       const { hemi, back, key } = lights;
       hemi.color.copy(Cc.sky).lerp(Cc.skyN, night); hemi.groundColor.copy(Cc.gnd).lerp(Cc.gndN, night);

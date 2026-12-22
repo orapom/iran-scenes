@@ -23,10 +23,10 @@ export function saudi() {
   const o = Math.cos(Math.PI / 8);
   G.push(drum(3.0 / o, 2.95 / o, 36.1, 53.0, 8, C, Math.PI / 8), drum(3.12 / o, 3.12 / o, 46.0, 46.4, 8, C, Math.PI / 8), windows(8, 2.98, 38.6, 1.1, 4.4, K.GLASS, 0, 0.3, 0.2, 8), windows(8, 2.96, 48.2, 0.9, 1.3, K.GLASS, 0, 0.3, 0.16, 8));
   G.push(muqarnas(2.95, 4.2, 53.0, 56.0, 32, 8, C, 3), parapet(4.2, 56.0, 1.4, 24, 8, C));
-  G.push(drum(2.75, 2.7, 56.1, 58.2, 32, C), drum(2.7, 2.62, 58.2, 67.6, 32, K.STRIPE), drum(2.72, 2.72, 58.1, 58.3, 32, C), drum(2.62, 2.62, 67.6, 69.4, 32, K.GREY), drum(2.7, 2.7, 69.4, 69.7, 32, C));
+  G.push(drum(2.75, 2.7, 56.1, 58.2, 32, C), drum(2.7, 2.62, 58.2, 67.6, 32, K.STRIPE), drum(2.72, 2.72, 58.1, 58.3, 32, C), drum(2.64, 2.64, 67.6, 69.4, 32, K.GREY), drum(2.7, 2.7, 69.4, 69.7, 32, C));
   G.push(muqarnas(2.62, 3.5, 69.7, 72.6, 26, 0, C, 3), parapet(3.5, 72.6, 1.3, 20, 0, C));
   // the open lantern: a slim dark core behind eight pairs of columns carrying arches
-  G.push(drum(1.55, 1.55, 72.8, 81.6, 16, K.SHADE));
+  G.push(drum(1.3, 1.3, 72.8, 81.6, 16, K.HOLE));
   for (const [x, z, a] of ring(8, 2.2)) { for (const s of [-0.24, 0.24]) G.push(at(drum(0.19, 0.17, 72.8, 78.6, 8, C), x + Math.cos(a) * s, 0, z - Math.sin(a) * s), at(drum(0.18, 0.34, 78.2, 79.0, 8, C), x + Math.cos(a) * s, 0, z - Math.sin(a) * s)); }
   for (const [x, z, a] of ring(8, 2.18, 0, Math.PI / 8)) G.push(at(frame(1.0, 6.0, 0.34, 0.3, C, 0.35), x * 0.97, 72.8, z * 0.97, a));
   G.push(drum(2.32, 2.36, 80.2, 81.6, 24, C), muqarnas(2.36, 3.05, 81.6, 83.6, 24, 0, C, 2), parapet(3.05, 83.6, 1.2, 18, 0, C));

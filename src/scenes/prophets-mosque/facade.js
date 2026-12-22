@@ -81,10 +81,10 @@ function side(x, s, z0, z1, open) {
 export function facade(mat) {
   const L = OTT.x1 - OTT.x0, mx = (OTT.x0 + OTT.x1) / 2, uz = UPPER.z, G = [southPortico()];
   // the upper wall in two planes, its string course, coping and merlons
-  G.push(box(L, UPPER.h, 0.9, mx, UPPER.h / 2, uz - 0.95, K.TAN), box(L, 3.15, 0.5, mx, 8.55, uz - 0.25, K.TAN), box(L + 0.1, 0.14, 0.68, mx, 10.16, uz - 0.2, K.CREAM), box(L + 0.1, 0.07, 0.6, mx, 10.04, uz - 0.2, K.TAN));
+  G.push(box(L, UPPER.h, 0.9, mx, UPPER.h / 2, uz - 0.95, K.TAN), box(L, 3.15, 0.5, mx, 8.55, uz - 0.25, K.TAN), box(L + 0.1, 0.16, 1.0, mx, 10.17, uz - 0.12, K.CREAM), box(L + 0.1, 0.1, 0.8, mx, 10.04, uz - 0.16, K.TAN));
   G.push(box(L + 0.2, 0.16, 1.1, mx, UPPER.h - 0.08, uz - 0.9, K.TAN), merlonRow(OTT.x0, uz - 0.62, OTT.x1, uz - 0.62, UPPER.h, K.TAN, 0.55, 0.78, 0.7));
   // the raised bay before the White Dome with its two windows; low arched vents peep over the portico's roof beside it
-  G.push(box(9.6, 5.6, 0.3, 13.75, 9.9, uz - 0.38, K.TAN), box(9.8, 0.12, 0.42, 13.75, 12.62, uz - 0.34, K.CREAM));
+  G.push(box(9.6, 5.6, 0.3, 13.75, 9.9, uz - 0.38, K.TAN), box(9.9, 0.2, 0.75, 13.75, 12.62, uz - 0.2, K.TAN), box(0.34, 2.6, 0.3, 9.1, 11.3, uz - 0.1, K.TAN), box(0.34, 2.6, 0.3, 18.4, 11.3, uz - 0.1, K.TAN));
   for (const x of [12.8, 14.7]) G.push(at(panel(0.86, 1.65, 0.06, K.GLASS), x, 10.5, uz - 0.24), at(frame(0.86, 1.65, 0.15, 0.14, K.OCHRE), x, 10.5, uz - 0.24));
   for (const x of [10.6, 13.7, 16.8]) G.push(at(panel(1.0, 0.55, 0.06, K.GLASS), x, 7.0, uz), at(frame(1.0, 0.55, 0.14, 0.12, K.OCHRE), x, 7.0, uz));
   // the air-conditioning cases on the portico's roof (day02, p2-aer02)

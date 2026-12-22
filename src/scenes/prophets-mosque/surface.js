@@ -126,14 +126,14 @@ export function surface(U, opts = {}) {
           } else if (k == 3 || k == 27) {
             // painted lead: brushed green, darker in the hollows, a little faded and streaked toward the south and top
             float st = nz(vec2(p.x * 1.7, p.y * 0.12)) * 0.6 + nz(vec2(p.x * 5.0, p.y * 0.3)) * 0.4;
-            c = vec3(0.050, 0.118, 0.056) * (0.72 + 0.35 * grain + 0.3 * st);
+            c = vec3(0.054, 0.136, 0.050) * (0.72 + 0.35 * grain + 0.3 * st);
             gRough = 0.62 + 0.15 * grain; gBump = grain * 0.35;
             if (k == 27) {
               float u = vUv0.x * 60.0, v = vUv0.y * 7.0, uw = fwidth(u);
-              float seam = 1.0 - smoothstep(0.05, 0.11 + uw, abs(fract(u) - 0.5));
+              float seam = 1.0 - smoothstep(0.03, 0.07 + uw, abs(fract(u) - 0.5));
               float hj = 1.0 - smoothstep(0.02, 0.05 + fwidth(v), abs(fract(v + h21(vec2(floor(u + 0.5), 3.0)) * 0.12) - 0.5));
               c *= 0.92 + 0.14 * h21(vec2(floor(u + 0.5), floor(v + 0.5)));
-              c = mix(c, c * 0.5, seam * 0.7); c = mix(c, c * 0.72, hj * 0.6); gBump += seam * 0.9 + hj * 0.3;
+              c = mix(c, c * 0.6, seam * 0.5); c = mix(c, c * 0.8, hj * 0.45); gBump += seam * 0.45 + hj * 0.2;
             }
           } else if (k == 4) {
             c = vec3(0.74, 0.73, 0.70) * (0.95 + 0.07 * grain) * (0.95 + 0.07 * broad); gRough = 0.6;
@@ -165,9 +165,9 @@ export function surface(U, opts = {}) {
             c = vec3(0.07, 0.08, 0.09); gRough = 0.12; gMetal = 0.3;
             gEmit = uLamp * vec3(1.0, 0.84, 0.6) * 0.5 * step(0.4, h21(floor(vW.xz * 0.3)));
           } else if (k == 13) {
-            // pale bluish glass with the reflector's rings behind it; at night a cold white light
-            float rg = smoothstep(0.3, 0.7, fract(vW.y * 9.0)); float cy = fract(vUv0.y);
-            c = mix(vec3(0.17, 0.26, 0.29), vec3(0.42, 0.50, 0.52), rg * step(0.35, cy)) * (0.9 + 0.15 * grain); gRough = 0.08; gMetal = 0.25;
+            // clear grey-green glass, paler behind where the reflector hangs and with the sky's sheen down one side (tasnim13); at night a cold white light
+            float cy = fract(vUv0.y), cx = abs(fract(vUv0.x * 4.0) - 0.5) * 2.0;
+            c = mix(vec3(0.13, 0.155, 0.145), vec3(0.40, 0.43, 0.39), smoothstep(0.25, 0.8, cy) * (1.0 - 0.6 * smoothstep(0.3, 0.8, cx))) + 0.10 * smoothstep(0.75, 0.95, cx); gRough = 0.08; gMetal = 0.25;
             gEmit = uLamp * vec3(0.86, 0.95, 1.0) * (3.2 + 3.0 * smoothstep(0.0, 0.5, cy));
           } else if (k == 14) {
             float us = vUv0.x * 16.0; float sm = 1.0 - smoothstep(0.03, 0.08 + fwidth(us), abs(fract(us) - 0.5));
@@ -281,15 +281,15 @@ export function surface(U, opts = {}) {
           diffuseColor.rgb = c;
           // night (night01, night04, night06, night08): the court's lamps wash the front softly from in front, brightest at
           // man height and dimming up; the domes are faint; the minarets carry their own floodlights on each balcony (Lf)
-          float wash = 0.0; vec3 wc = vec3(1.0, 0.93, 0.83);
-          if (k == 0 || k == 7 || k == 8 || k == 12 || k == 15 || k == 21 || k == 26 || k == 31 || k == 32) wash = 0.30 + 0.52 * exp(-max(vW.y - 2.0, 0.0) / 6.0);
-          if (k == 1) { wash = 0.36 + 0.34 * exp(-max(vW.y - 7.0, 0.0) / 6.0); wc = vec3(0.94, 1.0, 1.0); }
+          float wash = 0.0; vec3 wc = vec3(1.0, 0.96, 0.89);
+          if (k == 0 || k == 7 || k == 8 || k == 12 || k == 15 || k == 21 || k == 26 || k == 31 || k == 32) wash = 0.46 + 0.66 * exp(-max(vW.y - 2.0, 0.0) / 6.0);
+          if (k == 1) { wash = 0.52 + 0.42 * exp(-max(vW.y - 7.0, 0.0) / 6.0); wc = vec3(0.94, 1.0, 1.0); }
           if (k == 9 || k == 23 || k == 24) wash = 0.16;
-          if (k == 4 || k == 33) wash = 0.22;
+          if (k == 4) wash = 0.36; if (k == 33) wash = 0.22;
           if (k == 34 || k == 35) wash = 0.6;
           if (k == 37) wash = 0.5; if (k == 38) wash = 0.42;
           if (k == 3 || k == 27) { wash = 0.42 * (0.6 + 0.4 * clamp(-n.x * 0.5 + n.z * 0.6 + 0.3, 0.0, 1.0)); wc = vec3(1.5, 1.0, 0.8); }
-          if (k == 5) wash = 0.24;
+          if (k == 5) wash = 0.34;
           if (k == 14) wash = 0.18;
           if (k == 17 || k == 18) wash = 0.4;
           if (Lf > 0.015 && k != 14) {

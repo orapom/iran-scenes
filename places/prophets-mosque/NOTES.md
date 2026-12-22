@@ -76,7 +76,7 @@ upper wall tan (#c9a782), Green Dome deep green (#3f6f3c), White Dome silver-gre
 barriers green (#2a9a72). Night: warm white floodlight on walls and minarets, green light rings on the minarets
 (night04, night06), lanterns white-warm.
 
-`marb03` and `air05` look generated and `min01` shows another mosque's minaret: none is used as evidence.
+`marb03`, `night03` and `air05` look generated and `min01` shows another mosque's minaret: none is used as evidence.
 
 ## Saudi halls: plan and roof {#halls}
 | Fact | Value | Source |

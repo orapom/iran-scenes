@@ -48,7 +48,7 @@ export function umbrellas(U, list = UMBRELLAS, post = null) {   // post: another
   can.customDepthMaterial = dm;
   list.forEach(([x, z, s = 1, sy = 1], i) => { o.position.set(x, 0, z); o.scale.set(s, sy, s); o.updateMatrix(); can.setMatrixAt(i, o.matrix); if (post) { o.scale.set(1, 1, 1); o.updateMatrix(); } mm.setMatrixAt(i, o.matrix); });
   for (const m of [mm, can, hb]) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; G.add(m); }
-  can.userData.noReflect = true;
+  can.userData.noReflect = hb.userData.noReflect = true;
   let last = -1;
   G.userData.update = () => {   // the hub follows the crown up as the arms fold
     if (Math.abs(U.uOpen.value - last) < 1e-4) return; last = U.uOpen.value;
