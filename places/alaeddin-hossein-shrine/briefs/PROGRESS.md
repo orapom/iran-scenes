@@ -5,3 +5,6 @@
 11:46 P1 plan: 9 photo cameras solved together against the OpenStreetMap width; front, side, minarets, dome and clock tower measured (grade B/C)
 12:04 P1 first build stands: court, front, sides, minarets, dome, halls, mosque, clock tower, seminary, letters, planting, visitors; day and night frames looked at
 12:13 P1 checked: day, night, phone, DPR 1, walk (flood fill: porch, courts, square reachable; closed rooms shut), site map, console clean; publishing
+12:14 P1 published 40bb724: the whole outside, with its site map; frame 8-10 ms day, 7-9 ms night under a load of 19-25 (measure again when calm), start-up 1.0-1.4 s
+12:14 P1 next pass starts at PARTS.md rows marked no: tomb chamber, inner dome, zarih, entrance and side halls, great halls inside; photos int2015-1/2, bl03, bl04, bl12, bl17, ls28-30, nd18, nd24, rf00
+P1 complete
