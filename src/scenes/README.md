@@ -147,6 +147,10 @@ return { camera, flock, update, applyColors,
   (`onBeforeRender`) keeps working; one that compares that eye with update()'s camera to tell whether anyone is walking
   asks for the set view with `updateFrom: 'set'` (`masjid-al-haram`, `hormuz-island` and `sabalan` get it without asking).
   Check: `node tools/check-explore-update.mjs <base url> <out dir> <ids> [--night] [--mobile]`: both ways side by side.
+- **The near plane in the air** (22 Dec 2026, `src/explore-near.js`): on foot it is your own; flying raises it by 3 cm per metre
+  above the ground (at most 4 m, never under your own), so thin layers do not flicker from high up, and holds it to half the
+  distance to whatever stands around, so a dome or roof flown past is not cut open. A scene may still set `camera.near`
+  itself, even every frame: the larger of the two counts. `near: false` in `explore` turns it off.
 - **Bounds**: cells outside the polygon count as blocked; flying stays inside them, above the ground, under `fly.maxY`.
 - The grid is built on the first enter (Persepolis: 1600 × 1744 cells, 0.15–0.4 s); nothing is added to start-up.
 - Controls (from `src/explore.js`): drag to look; W A S D or the arrows to walk, Shift faster; wheel, + and − forward

@@ -28,6 +28,7 @@
 // otherwise it slides along the wall. No head bob; gentle damping on walking and looking.
 import { Vector3, Quaternion, Euler, Matrix4, MathUtils, OrthographicCamera, WebGLRenderTarget, ShaderMaterial, DoubleSide, NearestFilter, Color, Box3, Raycaster } from 'three';
 import { solidsOnGrid, levelOf } from './explore-solids.js';
+import { skyline, nearAt } from './explore-near.js';
 
 // view.js: wrap a scene so that its build() result, if it has `explore`, gets a controller (hook.ctl)
 // Scenes that read the visitor's eye themselves as a frame is drawn, and compare it in update() with the set view the
@@ -253,6 +254,28 @@ export function explorer(ctx, cfg) {
     }
     for (const c of seen) shut.add(c); return true;
   }
+  // the near plane: the scene's own (which it may set anew each frame) on foot, raised in the air (explore-near.js)
+  let line = null, making = null, lineT = -Infinity, ownNear = 0, setNear = -1;
+  function seeAround() {   // what stands around, from above: when flying starts, and again if the scene has changed or grown
+    const L = LV[0], sig = L.G?.sig;
+    if (cfg.near === false || making || (line && line.sig === sig && performance.now() - lineT < 20000)) return;
+    const all = LV.flatMap((l) => l.bounds), xs = all.map((p) => p[0]), zs = all.map((p) => p[1]), B = [Math.min(...xs) - 24, Math.min(...zs) - 24, Math.max(...xs) + 24, Math.max(...zs) + 24];
+    const box = new Box3(); for (const o of groundOf(L)) box.expandByObject(o);
+    let lo = box.min.y, hi = box.max.y;
+    if (L.terrain) for (let a = 0; a <= 40; a++) for (let b = 0; b <= 40; b++) { const h = L.terrain.height(B[0] + (B[2] - B[0]) * a / 40, B[1] + (B[3] - B[1]) * b / 40); if (h < lo) lo = h; if (h > hi) hi = h; }
+    if (!(lo < Infinity)) return;
+    hi = FLY_MAX < Infinity ? FLY_MAX + 10 : hi + 100; making = skyline(ctx, B, Math.min(lo, hi - 10) - 20, hi, LAYER, [skyDome]); making.sig = sig;
+  }
+  function lookOn() { const r = making.next(); if (!r.done) return; if (r.value) { line = r.value; line.sig = making.sig; lineT = performance.now(); } making = null; }   // a bit of it each frame
+  function lens(cam, up) {   // up: metres above the ground, 0 on foot
+    if (cfg.near === false) return;
+    if (cam.near !== setNear) ownNear = cam.near;   // the scene's own, now
+    const n = up > 0 && line ? Math.max(ownNear, nearAt(line, cam.position.x, cam.position.y, cam.position.z, up)) : ownNear;
+    // down at once, up smoothly; small changes wait
+    const to = n > cam.near ? Math.min(n, Math.max(cam.near, setNear, 0.02) * 1.06) : n;
+    if (Math.abs(to - cam.near) > 0.01 * cam.near || (to !== cam.near && to === ownNear)) { cam.near = to; cam.updateProjectionMatrix(); }
+    setNear = cam.near;
+  }
   // from the air at pos down to the ground at h: is something solid in the way (a boulder, a dome)?
   const under = (h) => new Raycaster(pos.clone(), new Vector3(0, -1, 0), 0, Math.max(0, pos.y - h - 0.3)).intersectObjects(solidList(), true).length > 0;
 
@@ -269,7 +292,7 @@ export function explorer(ctx, cfg) {
     enter, exit, toggle() { if (state === 'on') exit(); else if (state === 'off' || state === 'leaving') enter(); },
     setFly(b) {
       if (state !== 'on' || fly === !!b) return; fly = !!b;
-      if (fly) { lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
+      if (fly) { seeAround(); lift = Math.max(0, Math.min(FLY_MAX - pos.y, floor + FLY_UP - pos.y)); }
       else {
         if (MANY) use(levelBelow(pos.x, pos.z, pos.y - 0.8));
         const h = hAt(pos.x, pos.z), shut = new Set();
@@ -281,7 +304,8 @@ export function explorer(ctx, cfg) {
       changed();
     },
     // for scripts and tests: where the eye is, and a direct look
-    info: () => ({ state, fly, level: cur.id, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris } }),
+    info: () => ({ state, fly, level: cur.id, pos: pos.toArray().map((x) => +x.toFixed(2)), floor: +floor.toFixed(2), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), grid: G && { nx: G.nx, nz: G.nz, cell: G.cell, ms: G.ms, tris: G.tris }, near: +camera.near.toFixed(3) }),
+    around: () => line,   // what the near plane in the air goes by (explore-near.js)
     look(y, p) { tYaw = yaw = y; tPitch = pitch = p; },
     goto,
     place(x, z, level) { if (!G) return false; const L = level != null && LV.find((l) => l.id === level); if (L) use(L); const h = hAt(x, z); if (Number.isNaN(h) || !free(x, z, h)) return false; pos.set(x, h + EYE, z); floor = floorAt(x, z); return true; },
@@ -306,6 +330,7 @@ export function explorer(ctx, cfg) {
     let h = hAt(pos.x, pos.z);
     if (Number.isNaN(h) || !free(pos.x, pos.z, h)) { const p = nearestFree(pos.x, pos.z); if (p) { pos.x = p[0]; pos.z = p[1]; h = hAt(p[0], p[1]); } }
     floor = Number.isNaN(h) ? pos.y - EYE : floorAt(pos.x, pos.z); landing = Math.abs(pos.y - floor - EYE) > 1;
+    ownNear = camera.near; setNear = -1;
     state = 'on'; enterT = 0; stillLoop();
     if (api.zoomReset) api.zoomReset();
     pad.hidden = false; restStick(); showHint();   // (the stick's place needs the overlay's size, 0 while hidden)
@@ -329,6 +354,7 @@ export function explorer(ctx, cfg) {
     const d = pos.distanceTo(to);
     glide = { t: 0, p0: pos.clone(), p1: to, y0: yaw, y1: yaw + dy, q0: pitch, q1: MathUtils.clamp(pt, -1.35, 1.35), fly: wantFly,
       dur: ctx.STILL ? 0.01 : 0.9 + Math.min(1.6, d / 90), arc: ctx.STILL ? 0 : Math.min(30, d * 0.25) };
+    if (wantFly) seeAround();
     keys.clear(); vel.set(0, 0, 0); push = 0; lift = 0;
     return true;
   }
@@ -339,7 +365,7 @@ export function explorer(ctx, cfg) {
     yaw = tYaw = g.y0 + (g.y1 - g.y0) * e; pitch = tPitch = g.q0 + (g.q1 - g.q0) * e;
     if (g.t >= 1) { glide = null; fly = g.fly; floor = fly ? floor : floorAt(pos.x, pos.z); landing = false; changed(); }
     fovNow += (targetFov() - fovNow) * (1 - Math.exp(-dt * 3));
-    pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow);
+    pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow, Math.max(0, pos.y - floor));
   }
   function exit() {
     if (state !== 'on') return;
@@ -461,9 +487,9 @@ export function explorer(ctx, cfg) {
     put(cam);   // the scene's update() may have moved it
     if (cam.fov !== setFov) baseFov = cam.fov;   // the engine or the scene set its own (a resize, a phone)
     if (state === 'leaving') return flyBack(dt, cam);
-    enterT += dt;
+    enterT += dt; if (making) lookOn();
     if (glide) return glideStep(dt, cam);
-    if ((checkT += dt) > 2) { checkT = 0; if (signature() !== G.sig) readSolids(); }
+    if ((checkT += dt) > 2) { checkT = 0; if (signature() !== G.sig) { readSolids(); if (fly) seeAround(); } }
     // looking: eased toward where the pointer put it
     const kl = 1 - Math.exp(-dt * 22); yaw += (tYaw - yaw) * kl; pitch += (tPitch - pitch) * kl;
     // where the input wants to go
@@ -502,14 +528,14 @@ export function explorer(ctx, cfg) {
     }
     // the lens: eased from the scene's to the wider walking one
     fovNow += (targetFov() - fovNow) * (1 - Math.exp(-dt * 3));
-    pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow);
+    pose(cam, pos, q.setFromEuler(eul.set(pitch, yaw, 0, 'YXZ')), fovNow, fly ? Math.max(0, pos.y - floor) : 0);
   }
   function flyBack(dt, cam) {
     // the scene's own view this frame (the engine and the scene have just set it): fly there in an arc
     const L = leave;
     if (!L.d) { L.d = L.p.distanceTo(cam.position); L.dur = ctx.STILL ? 0.5 : 1.3 + Math.min(1.4, L.d / 120); L.arc = ctx.STILL ? 0 : Math.min(28, L.d * 0.22); }
     L.t += dt / L.dur;
-    if (L.t >= 1) { state = 'off'; setFov = -1; cam.fov = baseFov; cam.updateProjectionMatrix(); changed(); return; }
+    if (L.t >= 1) { state = 'off'; setFov = -1; cam.fov = baseFov; lens(cam, 0); cam.updateProjectionMatrix(); changed(); return; }
     const e = L.t < 0.5 ? 4 * L.t ** 3 : 1 - (-2 * L.t + 2) ** 3 / 2;
     const p = new Vector3().lerpVectors(L.p, cam.position, e); p.y += Math.sin(Math.PI * e) * L.arc;
     const qq = L.q.clone().slerp(cam.quaternion, e);
@@ -517,8 +543,8 @@ export function explorer(ctx, cfg) {
     eul.setFromQuaternion(qq, 'YXZ'); pitch = tPitch = eul.x; yaw = tYaw = eul.y;
     pose(cam, p, qq, fovNow);
   }
-  function pose(cam, p, qq, fov) {
-    cam.position.copy(p); cam.quaternion.copy(qq);
+  function pose(cam, p, qq, fov, up = 0) {
+    cam.position.copy(p); cam.quaternion.copy(qq); lens(cam, up);
     if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); }
     setFov = cam.fov; cam.updateMatrixWorld();
     if (skyDome) skyDome.position.copy(p);
