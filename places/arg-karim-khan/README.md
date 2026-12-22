@@ -27,7 +27,7 @@ the camera turns to look at the tower.
 Other views, set with `?view=`: `gate` (the entrance façade and the tile panel), `garden` (the courtyard along the
 channel), `footing` (the exposed foundation pit at the foot of the leaning tower), `aerial`, and the interiors `rooms`
 (a west residential suite), `bath` (the octagonal changing room) and `warm` (the four-column hot room). The scene also
-supports walking and flying (`explore`). The photo sources behind these views are listed in
+supports walking and flying (`explore`): every room, hall and court, and by a stair behind the west talar the roofs and the wall-walk. The photo sources behind these views are listed in
 `src/scenes/arg-karim-khan/README.md` (Commons Category:Karim_Khan_Citadel, a street photo of the settled tower,
 drone and aerial views, plans). No reference photos have been saved in `refs/` yet (see `SOURCES.md`).
 
@@ -43,6 +43,15 @@ Axes: metres, +x north along the entrance face, +z east (scene file); Sculta use
 | courtyard garden | `src/scenes/arg-karim-khan/garden.js`, `courtyard-layout.js` | Channel (3.90 m), basin, side pools, citrus plots and pots, laid out from the courtyard survey; collision discs for walking. |
 | tower footing pit | `src/scenes/arg-karim-khan/footing-layout.js` | The crescent pit, retaining wall, coping and steps at the foot of the southeast tower, traced from overhead and street photos. |
 | tile panel over the gate | `src/scenes/arg-karim-khan/mural.js` | Procedural canvas drawing of the panel (Rostam and the White Div). |
+| the plan of the wings | `wing-layout.js` | Bays, rooms, corner halls and the east range, read from the conservation study's Figure 4; the generator, the runtime parts and the site map all use it. |
+| eaves, parapet | `parts/eaves.js`, `parts/brick-parapet.js` | Carved wooden eaves and the lozenge brick parapet, level round all four ranges. |
+| talars | `parts/talar-column.js`, `muqarnas-capital.js`, `talar-walls.js`, `muqarnas-cornice.js`, `shahneshin.js` | Stone columns (N, S), spiral wooden columns (W), plasterwork, plank ceilings, tiered half domes; each talar in its own state. |
+| windows, doors, dado | `parts/wide-window.js`, `door-bay.js`, `orosi-inside.js`, `carved-dado.js`, `step-rail.js`, `rolled-awning.js`, `spandrel-tiles.js` | Lattice and clear windows, entrance bays with steps, coloured glass seen from inside, carved slabs, awnings, tiled spandrels. |
+| rooms | `parts/room-vault.js`, `room-walls.js`, `room-door.js`, `passage-ceiling.js`, `court-tableau.js` | Ribbed muqarnas vaults, niches, pine doors, pecked ceilings with medallions, today's wax-figure display. |
+| gate range | `parts/gate-door.js`, `hashti-dome.js`, `gate-plaque.js` | Studded leaves, the rib net under the closed dome, the star-shaped plaque (text not confirmed: plain field). |
+| bath | `parts/bath-column.js`, `bath-relief.js`, `materials/bath-ceiling.js` | Twisted columns with muqarnas capitals, deer relief, niche hoods, arabesque domes. |
+| lamps | `parts/court-lamps.js`, `materials/night-glow.js` | Floodlights at the pier feet and lamps in the rooms, worked out per pixel. |
+| site map | `sitemap.js`, `sitemap-around.js` | Every tower, room, hall, court, pool and roof, on three floors; the town from OpenStreetMap. |
 | interior ornament | `src/scenes/arg-karim-khan/ornament.js` | Canvas textures: orosi sashes, painted plaster, cartouches, flower bouquets, ceilings, rugs, garlands. |
 | scene notes | `src/scenes/arg-karim-khan/README.md` | Dimensions, sources, view and explore parameters. |
 
@@ -60,19 +69,18 @@ From the review (`reviews/2026-12-21-astra-review.md`), the 22 Dec changelog ent
 - Tile panel over the gate still looks cartoon-like.
 - The southeast tower's lean is hard to read from the default camera (eye 3.15 m, not ~1.7 m).
 - No city around the fort: the aerial view shows a 1400 m paving plane, and fog washes out the fort from far away.
-- Night lighting is even and one orange colour.
-- Brickwork and stone are too regular; the tower ornament bands read as dark printed bricks rather than relief.
-- Courtyard trees are too large and regular.
-- The scene README gives the fort's east axis as about 142° true. Pass 1 fitted the mapped outline and found 129.6°.
-  That correction was in the discarded pass, so the scene README still says 142°.
+- Night lighting of the outer walls is even and one orange colour (the court's follows a dusk photo).
+- Brickwork and stone of the outer walls are too regular; the tower ornament bands read as dark printed bricks rather than relief.
+- Courtyard trees are too large and dense: they hide the wings from most of the garden walks. Forecourt flags are too regular.
+- Tower interiors, the bath's furnace, the small upper rooms over the entrances and five of the six roof stairs are not built (grey on
+  the site map). The corner halls and east rooms have the plan's shape but plain plaster: no photo of them was found.
+- The plaque over the inner gate has no text until a legible photo is found.
 - `/favicon.ico` 404 on every scene (the site template declares no icon; fix belongs in `tools/build.mjs`).
 - No reference photos saved in `refs/` / `SOURCES.md` yet.
 
 ## Frame time
-Not measured on an idle machine yet. Recorded so far:
-- Before pass 1 (21 Dec, pass-1 brief): about 9 ms at 2560×1600 on the street and garden views (budget ~6 ms).
-- 22 Dec changelog entry: about 7–9 ms, measured on a loaded machine.
-- Pass 1's readings (4.2–6.5 ms per view, loaded machine) were for the discarded version and do not apply.
+GPU time at 2560×1600, minimum / median of 40 frames, day and night within 0.1 ms, 22 Dec 2026 (build step 14): street 4.1 / 4.2 ms, garden
+4.6 / 4.7, rooms 4.6 / 4.8, aerial 4.9 / 5.0, display room 3.6 / 3.7, north forecourt 4.2 / 4.3. About 1.07 million triangles.
 
 ## History of the place
 Karim Khan Zand made Shiraz his capital. He had the Arg built in 1766–1767 as his residence and the

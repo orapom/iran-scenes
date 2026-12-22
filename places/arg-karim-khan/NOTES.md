@@ -13,7 +13,10 @@ Each fact with its source. Inscriptions: the exact text and where it was confirm
 | Tower diameter | about 12 m | scene README (Iranica / structural study) |
 | Tower height | 14–15 m (sources differ: Iranica ~15 m, Wikipedia 14 m); the model uses 15 m | scene README; [Wikipedia](https://en.wikipedia.org/wiki/Arg_of_Karim_Khan) |
 | Land area | 4,000 m² in the centre of a 12,800 m² compound | [Wikipedia](https://en.wikipedia.org/wiki/Arg_of_Karim_Khan) |
-| Fort axis (true azimuth of the local east axis) | about 142° per the scene README; 129.6° from a fit of the OpenStreetMap outline in pass 1 (not kept) | scene README; build log 2026-12-21 (`briefs/2026-12-21-pass-1-report.md`), [OpenStreetMap relation 1082541](https://www.openstreetmap.org/relation/1082541) |
+| Fort axis (true azimuth of the local east axis) | 129.7°: least-squares fit of the four tower centres to OpenStreetMap way 68810561 (1.8–3.5 m residual). Pass 1 found 129.6° the same way; the 142° once given in the scene README was wrong | [OpenStreetMap relation 1082541](https://www.openstreetmap.org/relation/1082541) |
+| Talar openings; column spacing | 9.3 m and 4.7 m (N, S); 10.4–10.7 m and 5.6–5.8 m (W) | conservation study, Figure 4, at 12.67 px/m |
+| Wing rhythm | from each talar a narrow door bay (2.9 m) and a wide window bay (4.2 m) alternate every 4.67 m (N, S) or 4.45 m (W) | Figure 4; widths from photos of the bays |
+| Talar and room floors above the court | about 1.1 m, three to four steps | photo of a door bay, straight on |
 | Southeast tower lean | 5.1° in the model; not measured from photos (pass 1 could not measure it) | `src/scenes/arg-karim-khan/sculta/build.mjs`; build log 2026-12-21 |
 | Courtyard water channel | 3.90 m wide, with 1.40 m walks on each side | [Courtyard landscape survey](https://nbsh.basu.ac.ir/article_3527.html) (p. 248), via `courtyard-layout.js` and the scene README |
 | Channel layout in the model | runs from x = −42.1 to 36.9 m; end basin 11.7 m × 7.1 m; side pools 31.5 m off the axis; citrus beds 25.2 m wide | courtyard survey figs. 1, 2, 12, as laid out in `src/scenes/arg-karim-khan/courtyard-layout.js` |
@@ -22,4 +25,10 @@ Each fact with its source. Inscriptions: the exact text and where it was confirm
 | Tile panel over the gate | Rostam fighting the White Div, Qajar period | [Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان) |
 | National registration | 14 Khordad 1351 SH (1972), no. 918 | [Persian Wikipedia](https://fa.wikipedia.org/wiki/ارگ_کریم‌خان) |
 
-Inscriptions: none recorded yet.
+Inscriptions: none recorded yet. The star-shaped plaque over the inner gate carries a text that no photo found so far shows clearly.
+
+## Site map
+`src/scenes/arg-karim-khan/sitemap.js`. Origin (scene 0, 0, 0) 29.617603 N, 52.544710 E; `north` 309.74 (the scene's -z axis, nominal west).
+Fitted to the centres of the four towers of OpenStreetMap way 68810561: residuals 1.8, 3.3, 3.5 and 2.0 m, because the real outline is a
+slight trapezoid (tower to tower 122.4–125.8 × 93.3–97.7 m) and the scene's a rectangle (121.6 × 90.4 m). Streets in the scene (north, west)
+fall within a few metres of the mapped ones. The altitude, 1490 m, is approximate.

@@ -46,6 +46,7 @@ const views={
 
 export default {
   id:'arg-karim-khan',
+  sitemap:()=>import('./arg-karim-khan/sitemap.js'),
   label:{province:'فارس',city:'شیراز',place:'ارگ کریم‌خان'},
   build(ctx) {
     const {scene,renderer,lights:{key,back,hemi}}=ctx;

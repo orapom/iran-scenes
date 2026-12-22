@@ -15,7 +15,7 @@ No reference images were saved for this place yet.
 |---|---|---|
 | Encyclopaedia Iranica, "Arg-e Karim Khan" | https://www.iranicaonline.org/articles/arg-e-karim-khan/ | Architectural description, plan and wall/tower dimensions |
 | International Journal of Civil Engineering, structural study | https://doi.org/10.1007/s40999-016-0086-2 | Wall thickness, structural measurements and plan |
-| OpenStreetMap, mapped outline | https://www.openstreetmap.org/relation/1082541 | Footprint and orientation of the fort; surrounding streets |
+| OpenStreetMap, mapped outline | https://www.openstreetmap.org/relation/1082541 | Footprint and orientation of the fort; surrounding streets; the town on the site map (OpenStreetMap contributors, ODbL 1.0; way 68810561 for the outline, object ids in `sitemap-around.js`) |
 | Survey of the courtyard landscape | https://nbsh.basu.ac.ir/article_3527.html | Courtyard plan: 3.90 m channel, 1.40 m walks, beds and pools (figs. 1, 2, 12; p. 248) |
 | Architectural plan of the citadel and hammam (Commons, 1:500) | https://commons.wikimedia.org/wiki/File:پلان_حمام_کریم_خان.jpg | Room layout and the southeast hammam |
 | Conservation study, Figure 4 ground plan | https://journal.richt.ir/kcr/files/site1/user_files_2cf6e2/zoromoto-A-10-149-2-081f61b.pdf#page=5 | Ground plan and wall-painting samples |

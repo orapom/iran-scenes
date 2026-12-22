@@ -5,7 +5,7 @@
 | Nominal plan | 124.8 m east–west × 93.6 m north–south. The courtyard is 93.6 m × 72.8 m. |
 | Walls | 12 m high. The structural study reports 3.0 m thick at the base and 2.8 m at the top. |
 | Towers | About 12 m in diameter. Published heights differ between 14 m and 15 m. The model uses the 15 m envelope. |
-| Geographic footprint | The mapped roof outline is slightly skewed and the local east axis is at about 142° true azimuth. The scene uses the fort's nominal axes. |
+| Geographic footprint | The mapped roof outline is slightly skewed and the local east axis is at about 130° true azimuth. The scene uses the fort's nominal axes. |
 | Courtyard | Three columned iwans, a 3.90 m axial water channel, a broad basin at its west end, paired side pools and citrus plots. The southeast wing contains the bathhouse. |
 | Appearance | Buff and ochre brick above pale ashlar, raised brick ornament on the towers, the southeast tower's lean, a pale stone entrance frame, and the rectangular seven-colour tile panel above it. |
 
@@ -31,7 +31,7 @@ The model uses the published dimensions for the main enclosure and photographic 
 
 The Iran Scenes route is `/arg-karim-khan/`. Use `?view=aerial`, `?view=gate`, `?view=garden` or `?view=footing` to select a reference viewpoint. The scene also uses the project's day and night modes and walking and flying controls.
 
-Use `?view=bath&explore=1` for the octagonal changing room, `?view=warm&explore=1` for the four-column warm room, or `?view=rooms&explore=1` for a west residential suite. From the courtyard the bath entrance is at the southeast end of the east wing. Climb the iwan steps to enter each residential wing through a side door, or use the open doors facing the courtyard. The modeled routes are continuous at walking height.
+Use `?view=bath&explore=1` for the octagonal changing room, `?view=warm&explore=1` for the four-column warm room, or `?view=rooms&explore=1` for a west residential suite. From the courtyard the bath entrance is at the southeast end of the east wing. Climb the steps inside any entrance bay to enter a wing; rooms, passages, talars and corner halls connect. A stair behind the west talar leads to the roofs and the wall-walk (explore level `roof`). The site map (`sitemap.js`) lists every place and what is not built yet.
 
 The two published plans fix the main room adjacencies and the southeast placement of the bath. The warm room has a shallow reservoir recess interpreted from photographs. Stair elevations, some door positions, the alignment of the entrance through the vestibule, and the restored ornament outside the photographed surviving areas are estimates. The palace reconstruction covers the ground-floor suites in the west, north and south wings.
 
