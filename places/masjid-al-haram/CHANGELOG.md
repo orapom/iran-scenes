@@ -2,6 +2,13 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: second pass, part 4: the site map
+- **Changed:** `sitemap.js`: ground floor, first floor and roof, gates, plazas, minarets, stairs, near buildings and streets,
+  north up, from the outlines the scene is built from (OpenStreetMap).
+- **Checked:** the map library's own check; all 111 jumps land within 2.5 m of their place and on the right floor; seen on
+  desktop and phone.
+- **Left:** some labels overlap when the whole site is in view.
+
 ## 2026-12-22: second pass, part 3: the whole mosque, inside and out
 - **Changed:** four sections built and joined: the halls (older halls, King Fahd and third expansions, first floor, roof,
   domes, escalators), the gates and plazas (outer walls, five gates, 13 minarets at their surveyed places, bridges, west

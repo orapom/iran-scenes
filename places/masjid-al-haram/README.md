@@ -38,6 +38,7 @@ All plain three.js code; one local frame (`plan.js`) turned 34° into the world 
 | gates and plazas | `gates/` | outer walls, five monumental gates, stair towers, bridges, west and north plazas, near buildings ([notes](notes/gates.md)) |
 | the Mas'a | `masa/` | Safa, Marwa and the halls between them on three floors, the green stretch, escalators, roof and domes ([notes](notes/masa.md)) |
 | Kaaba, close and inside | `kaaba-inside/` | granite, Black Stone frame, kiswa, door curtain, gold door, roof; the room with its three columns, lamps, stair ([notes](notes/kaaba-inside.md)) |
+| site map | `sitemap.js` | the whole mosque floor by floor, drawn from the same surveyed outlines as the scene; 111 places to jump to |
 | section contract | `sections.js` | what each section returns; its floors joined into explore mode's `levels` |
 | minarets | `minarets.js` | the gate minarets with balconies lit green at night |
 | city | `city.js` | the clock-tower complex, hotel towers, blocks, mountains; windows lit at night |
@@ -60,7 +61,7 @@ masts, the arcades warm, the minarets' balconies green, the city's windows lit, 
 - Kiswa, Quran bands and gate plaques carry ornament or stay plain, not text (needs verified text).
 - The set view's arches still look like dark openings by day and evenly lit panels at night (Codex, 22 Dec); the Hijr's
   wall lanterns are missing; the far crowd is crude; the city is boxy and the mountains faceted.
-- The third expansion's upper block, mezzanines and the plaza east of the Mas'a are not built. No site map yet.
+- The third expansion's upper block, mezzanines and the plaza east of the Mas'a are not built.
 - Each section's own gaps are listed in `notes/`.
 - Frame time over budget (see below).
 

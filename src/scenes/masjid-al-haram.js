@@ -135,4 +135,5 @@ function build(ctx) {
   };
 }
 
-export default { id: 'masjid-al-haram', label: { city: 'مکه', place: 'مسجدالحرام و کعبه' }, build };
+export default { id: 'masjid-al-haram', label: { city: 'مکه', place: 'مسجدالحرام و کعبه' }, build,
+  sitemap: () => import('./masjid-al-haram/sitemap.js') };

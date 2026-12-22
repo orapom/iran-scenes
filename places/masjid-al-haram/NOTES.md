@@ -61,7 +61,7 @@ about y into the world (x east, −z north), so local +x points to a bearing of 
 ## Minarets
 | Fact | Value | Source |
 |---|---|---|
-| Count, places, heights | 13: nine of 84.3 m at the older gates and Safa, four of 137.5 m at the third expansion | OpenStreetMap; [notes/gates.md](notes/gates.md) |
+| Count, places, heights | 13: nine of 89 m at the older gates and Safa, four of 137.5 m at the third expansion | OpenStreetMap; [notes/gates.md](notes/gates.md) |
 
 ## City
 | Fact | Value | Source |
