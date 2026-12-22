@@ -190,14 +190,14 @@ export function surface(U, opts = {}) {
             vec3 blue = vec3(0.13, 0.17, 0.26);
             c = mix(c, blue, clamp(ln * 0.55 + rim * 0.6, 0.0, 1.0)); c = mix(c, blue * 1.25, dia * 0.85);
             c = mix(c, c * 0.72, arm * 0.35 * uOpen0); gRough = 0.9;
-            // folded: grey-blue lobes with gilded edges and three gilded bands of zigzag (min02)
+            // folded: cream lobes with narrow grey-green channels, gilded edges and bands of zigzag (min02, umb02, umb04, night05)
             float lob = abs(fract(vUv0.x * 8.0) - 0.5) * 2.0, y01 = v;
-            vec3 cf = mix(vec3(0.44, 0.40, 0.33), vec3(0.20, 0.235, 0.245), smoothstep(0.3, 0.42, lob));
+            vec3 cf = mix(vec3(0.33, 0.345, 0.30), vec3(0.60, 0.545, 0.44), smoothstep(0.22, 0.34, lob));
             float zz = abs(fract(vUv0.x * 16.0) - 0.5) * 0.03, gb = 0.0;
             for (int q = 0; q < 2; q++) { float b0 = q == 0 ? 0.42 : 0.80; for (int m = 0; m < 3; m++) gb = max(gb, 1.0 - smoothstep(0.004, 0.007, abs(y01 + zz - b0 - float(m) * 0.018))); }
-            gb = max(gb, (1.0 - smoothstep(0.02, 0.05, abs(lob - 0.36))) * 0.7);
+            gb = max(gb, (1.0 - smoothstep(0.02, 0.05, abs(lob - 0.28))) * 0.6);
             cf = mix(cf, vec3(0.62, 0.42, 0.16), gb); c = mix(cf, c, smoothstep(0.0, 0.6, uOpen0));
-            gEmit = uLamp * c * vec3(0.95, 0.95, 0.9) * (0.10 + 0.55 * exp(-v * 5.0));
+            gEmit = uLamp * c * vec3(1.0, 0.95, 0.84) * (0.24 + 0.55 * exp(-v * 4.0));
             // sunlight through the membrane, seen from under it
             gEmit += (1.0 - uNight) * uOpen0 * c * vec3(1.0, 0.86, 0.68) * 0.22;
           } else if (k == 17) {
@@ -267,9 +267,9 @@ export function surface(U, opts = {}) {
           diffuseColor.rgb = c;
           // night (night01, night04, night06, night08): the court's lamps wash the front softly from in front, brightest at
           // man height and dimming up; the domes are faint; the minarets carry their own floodlights on each balcony (Lf)
-          float wash = 0.0; vec3 wc = vec3(1.0, 0.89, 0.74);
+          float wash = 0.0; vec3 wc = vec3(1.0, 0.93, 0.83);
           if (k == 0 || k == 7 || k == 8 || k == 12 || k == 15 || k == 21 || k == 26 || k == 31 || k == 32) wash = 0.30 + 0.52 * exp(-max(vW.y - 2.0, 0.0) / 6.0);
-          if (k == 1) wash = 0.30 + 0.34 * exp(-max(vW.y - 7.0, 0.0) / 6.0);
+          if (k == 1) { wash = 0.36 + 0.34 * exp(-max(vW.y - 7.0, 0.0) / 6.0); wc = vec3(0.94, 1.0, 1.0); }
           if (k == 9 || k == 23 || k == 24) wash = 0.16;
           if (k == 4 || k == 33) wash = 0.22;
           if (k == 34 || k == 35) wash = 0.6;
@@ -279,7 +279,7 @@ export function surface(U, opts = {}) {
           if (k == 17 || k == 18) wash = 0.4;
           if (Lf > 0.015 && k != 14) {
             float up = 0.72 + 0.28 * clamp(1.0 - n.y, 0.0, 1.0) - 0.35 * max(n.y, 0.0);
-            wash = Lf * Lf * 2.5 * up; wc = mix(vec3(1.0, 0.86, 0.68), vec3(1.0, 0.64, 0.28), smoothstep(0.25, 0.75, Lf));
+            wash = Lf * Lf * 3.1 * up; wc = mix(vec3(1.0, 0.86, 0.68), vec3(1.0, 0.70, 0.38), smoothstep(0.25, 0.75, Lf));
             if (k == 25) wash = 0.0;
           }
           // the lamps stand in front and a little above: faces turned away, soffits and ledges fall off, so relief reads

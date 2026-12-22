@@ -2,6 +2,12 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22: the night closer to the photos
+- **Changed:** the folded umbrellas cream with fine gilt lines, lit from their lanterns (they were dark); the south wall paler
+  and brighter; the minarets' upper tiers brighter and whiter.
+- **Reviewed by:** worker's comparison with nine night photos.
+- **Left:** see README, known gaps.
+
 ## 2026-12-22: closer to the photos inside, lighter outside
 - **Changed:** the old hall's marble column casings with their pointed gilt panels, red insets and dark ovals, gilt fluting
   on the shafts, calmer pink stone, deeper tile and carpet colours, piers over the two mihrabs under the vaults; the city
