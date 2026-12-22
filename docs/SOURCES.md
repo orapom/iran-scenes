@@ -42,7 +42,7 @@ Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed unde
 | Memoirs, oral history, local newspapers and local-history sites (Persian) | how a place looked and was used in living memory: shops, trades, lost buildings |
 | Endowment deeds (vaqfnameh), registration files, excavation and caving reports | boundaries, rooms, dimensions |
 
-Where: archive.org, Persian and English Wikisource, Google Books, Ganjoor (prose too), Noormags and SID for papers, digital libraries of Iran. Full texts on archive.org can be searched for a place's old spellings (Buckingham 1816, Binning 1850-51 and Curzon 1889-90 all pass through Fars).
+Where: archive.org, Persian and English Wikisource, Google Books, Ganjoor (prose too), Noormags and SID for papers, digital libraries of Iran. Full texts on archive.org can be searched for a place's old spellings (Buckingham 1816, Binning 1850-51 and Curzon 1889-90 all pass through Fars). Shiraz in 1816: Buckingham 1830, vol. 2 (`travelsinassyria02buckuoft`), by its index: mosques p. 5, Shah Cheragh p. 8, bazaars p. 9, Shah Mir Hamza p. 28.
 How: note in NOTES.md the author, title, date of the visit, edition and page or URL, in your own words (a short quotation at most), and mark each fact
 *seen by the writer*, *hearsay* or *our inference*. Convert old measures (gaz, zar', farsakh, foot) and say how. A text shows its own time: use it for the
 era it describes, never for "today"; where text and photo or plan disagree, the photo or plan of the same date wins. Never cite a passage you have not read.
