@@ -21,4 +21,7 @@ Five passes missed whole courts because the list of parts came from articles and
 - The first review of a scene reviews the list against the satellite picture, OSM and a wide search, not the frames; repeat it each pass.
 - Review views look every way, north, east, south, west and down from above: at the Najaf shrine half the precinct was missing on the one
   side no review view looked at.
+- "Simplified", "nominal" or "slightly" in the notes is a gap: it goes under Known gaps and into the report to the owner, never gets a tick. A number
+  without a source is marked "guess" until it is measured. A site map that misses its scene by metres is a finding, not a remainder. (The Arg's
+  crooked outline was known from its first version and slipped through all three.)
 - Give a missing part its own row in SCORES.csv with 0 / 0, so that the scores show the gap instead of hiding it.
