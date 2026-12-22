@@ -9,6 +9,9 @@ import { nightWash } from './akbarieh-garden/materials.js';
 import { build as buildStairs } from './akbarieh-garden/stairs.js';
 import { build as buildMirrorHall } from './akbarieh-garden/mirror-hall.js';
 import { build as buildDomeRoom } from './akbarieh-garden/dome-room.js';
+import { build as buildBasinRoom } from './akbarieh-garden/basin-room.js';
+import { gardenBeyond } from './akbarieh-garden/garden.js';
+import { level, REAR, WALL, WEST } from './akbarieh-garden/layout.js';
 import { planting } from './akbarieh-garden/planting.js';
 import { basin } from './akbarieh-garden/water.js';
 import { basinOutline } from './akbarieh-garden/court.js';
@@ -25,27 +28,29 @@ function build(ctx) {
   const courtyard = court(material, rng);
   // Keep the sun and moon clear: drop needle tufts lying on the line of sight to
   // the sky body from the landscape and portrait stops.
-  const view = { pos: new Vector3(0, 3.42, 2.8), look: new Vector3(0, 3.98, FRONT), fov: 59 };
+  const view = { pos: new Vector3(0, 3.42, 2.8), look: new Vector3(0, 3.45, FRONT), fov: 47 };
   const skyNdc = [-0.17, 0.78];
-  const rays = [[1.6, 0, view.fov], [375 / 812, 11.5, view.fov * 1.3]].map(([aspect, back, fov]) => {
+  // (the sun, then the moon, as the shared sky places them in each frame)
+  const rays = [[1.6, 0, view.fov, [[0.197, 0.776], [-0.505, 0.82]]], [375 / 812, 11.5, view.fov * 1.3, [[0.33, 0.805], [-0.335, 0.815]]]].flatMap(([aspect, back, fov, spots]) => {
     const probe = new PerspectiveCamera(fov, aspect, 0.2, 1000);
     probe.position.copy(view.pos);
     probe.lookAt(view.look);
     probe.translateZ(back);
     probe.updateMatrixWorld();
-    const dir = new Vector3(skyNdc[0], skyNdc[1], 0.5).unproject(probe).sub(probe.position).normalize();
-    return [probe.position.clone(), dir];
+    return spots.map(([x, y]) => [probe.position.clone(), new Vector3(x, y, 0.5).unproject(probe).sub(probe.position).normalize()]);
   });
   const skyClear = (p, pad = 1.0) => rays.some(([origin, dir]) => {
     const rel = p.clone().sub(origin);
     const along = rel.dot(dir);
-    return along > 0 && rel.addScaledVector(dir, -along).length() < pad + along * 0.06;
+    return along > 0 && rel.addScaledVector(dir, -along).length() < pad * 0.5 + along * 0.05;
   });
-  const plants = planting(material, rng, skyClear);
+  const clock = { value: 0 };
+  const plants = planting(material, rng, skyClear, clock);
+  const beyond = gardenBeyond(ctx, material, clock);
   const water = basin();
   // The rooms behind the upper gallery are shown only to a visitor who is near them.
-  const stairs = buildStairs(ctx), mirrorHall = buildMirrorHall(ctx), domeRoom = buildDomeRoom(ctx);
-  scene.add(facade, courtyard.group, plants.group, water.mesh, stairs, mirrorHall, domeRoom);
+  const stairs = buildStairs(ctx), mirrorHall = buildMirrorHall(ctx), domeRoom = buildDomeRoom(ctx), basinRoom = buildBasinRoom(ctx);
+  scene.add(beyond.group, facade, courtyard.group, plants.group, water.mesh, stairs, mirrorHall, domeRoom, basinRoom);
 
   // Visitors in the court and on the entrance steps, in everyday city dress
   // (lastsecond-07 shows a few people standing and walking in front of the pool).
@@ -54,9 +59,9 @@ function build(ctx) {
     lod: { near: 18, far: 45 },
     points: [
       { x: -3.6, y: 0, z: -20.4, rot: 0.4, pose: 'stand' }, { x: -3.0, y: 0, z: -20.1, rot: -2.4, pose: 'stand' },
-      { x: 4.4, y: 0, z: -21.2, rot: 2.9, pose: 'phone' }, { x: 1.9, y: 0.6, z: -23.9, rot: 0.1, pose: 'stand' },
-      { x: -9.6, y: 0, z: -14.6, rot: 1.2, pose: 'walk' }, { x: 10.8, y: 0, z: -12.2, rot: -2.0, pose: 'walk' },
-      { x: 9.9, y: 0, z: -20.6, rot: 3.0, pose: 'stand' }, { x: -12.4, y: 0.46, z: -19.4, rot: 0, pose: 'sitLedge' },
+      { x: 4.4, y: 0, z: -21.2, rot: 2.9, pose: 'phone' }, { x: 1.05, y: 0.583, z: -23.7, rot: 0.1, pose: 'stand' },
+      { x: -9.6, y: 0, z: -14.6, rot: 1.2, pose: 'walk' }, { x: 9.3, y: 0, z: -15.4, rot: -2.0, pose: 'walk' },
+      { x: 9.9, y: 0, z: -20.6, rot: 3.0, pose: 'stand' }, { x: -10.8, y: 0.46, z: -20.65, rot: 0, pose: 'sitLedge' },
     ],
   });
   scene.add(visitors.group);
@@ -89,8 +94,8 @@ function build(ctx) {
   // Gallery bulbs, the warm side reveals, and light falling beneath the two
   // globes at the courtyard threshold.
   const lamps = [
-    [0.07, 7.62, FRONT - 0.9, 0xffe3be, 40, 14],
-    [0, 2.99, FRONT - 0.67, 0xffe1b9, 25, 8],
+    [0.05, 5.92, FRONT - 0.7, 0xf4eee0, 10, 11],
+    [0, 2.32, FRONT - 0.52, 0xe8eef6, 5.5, 6.5],
     ...courtyard.lampPositions.slice(0, 2).map(([x, y, z]) => [x, y - 0.11, z, 0xffeacc, 12, 7]),
   ].map(([x, y, z, color, intensity, range]) => {
     const lamp = new PointLight(color, 0, range, 2);
@@ -98,6 +103,20 @@ function build(ctx) {
     scene.add(lamp);
     return { lamp, intensity };
   });
+
+  // The sun's shadows and the two real lamps go with a visitor who walks down the garden.
+  const home = lamps.slice(2).map(({ lamp }) => lamp.position.clone()), spot = { z: -15, x: 0 };
+  const follow = (p) => {
+    const away = p.z > 20 || Math.abs(p.x) > 28 || p.z < -36, x = away ? Math.round(p.x / 10) * 10 : 0, z = away ? Math.round((p.z + 4) / 10) * 10 : -15;
+    if (x !== spot.x || z !== spot.z) {
+      spot.x = x; spot.z = z;
+      const y = away ? level(z) : 0.4;
+      sun.target.position.set(x, y, z); sun.position.set(x - 26, y + 45.6, z + 20);
+      if (sun.castShadow) renderer.shadowMap.needsUpdate = true;
+    }
+    const near = p.z > 20 || p.x > 28 ? beyond.lamps.slice().sort((a, b) => a.distanceToSquared(p) - b.distanceToSquared(p)) : home;
+    lamps.slice(2).forEach(({ lamp }, i) => lamp.position.copy(near[i]));
+  };
 
   const at = new Vector3(), m4 = new Matrix4(), zero = new Matrix4().makeScale(0, 0, 0);
   plants.group.traverse(o => {
@@ -108,7 +127,7 @@ function build(ctx) {
       for (const [origin, dir] of rays) {
         const rel = at.clone().sub(origin);
         const along = rel.dot(dir);
-        if (along > 0 && rel.addScaledVector(dir, -along).length() < 1.0 + along * 0.06) o.setMatrixAt(i, zero);
+        if (along > 0 && rel.addScaledVector(dir, -along).length() < 0.45 + along * 0.05) o.setMatrixAt(i, zero);
       }
     }
     o.instanceMatrix.needsUpdate = true;
@@ -133,11 +152,11 @@ function build(ctx) {
   return {
     camera: view,
     explore: {
-      bounds: [[-2.05, 40], [2.05, 40], [2.05, -4.3], [30, -4.3], [30, -31], [-30, -31], [-30, -4.3], [-2.05, -4.3]],
-      ground: [courtyard.group, floors.walk],
-      solids: () => [floors.walls],
-      posts: [...plants.trunks, ...basinPosts, ...bedPosts],
-      eye: 1.6, step: 0.3, head: 2.0, cell: 0.1,
+      bounds: [[WALL.east + 0.3, REAR.way.z0], [REAR.x0, REAR.way.z0], [REAR.x0, REAR.south], [REAR.x1, REAR.south], [REAR.x1, -31], [91, -31], [91, WEST.court.north], [WEST.gate.x, WEST.court.north], [WEST.gate.x, -2.6], [WALL.west - 0.3, -2.6], [WALL.west - 0.3, WALL.north], [WALL.east + 0.3, WALL.north]],
+      ground: [courtyard.group, floors.walk, ...beyond.walks],
+      solids: () => [floors.walls, ...beyond.solids],
+      posts: [...plants.trunks, ...beyond.posts, ...basinPosts, ...bedPosts],
+      eye: 1.6, step: 0.3, head: 2.0, cell: 0.125,
       levels: [{ id: 'upper', ground: [floors.walkUp], solids: () => [floors.wallsUp], posts: floors.postsUp, bounds: floors.boundsUp }],
       fly: { maxY: 32, up: 9 },
       debug: /[?&]debug=1/.test(location.search),
@@ -152,10 +171,13 @@ function build(ctx) {
       plants.update(t);
       visitors.update(t, dt, frameCamera);
       const p = eye;   // where the last frame was drawn from: explore mode moves the camera after this hook
+      beyond.update(t, p);
+      follow(p);
       facade.userData.update(t, dt, p);
       const inside = p.y > 1.2 && Math.abs(p.x) < 8 && p.z < FRONT + 1.5 && p.z > FRONT - 15;
       stairs.visible = Math.abs(p.x) < 14 && p.z < FRONT + 32;
       mirrorHall.visible = domeRoom.visible = inside;
+        basinRoom.visible = p.y < 4 && Math.abs(p.x) < 9 && p.z < FRONT - 2.2 && p.z > -48;
     },
     applyColors(col, night, sky) {
       const { hemi, key, back } = lights;
@@ -180,16 +202,18 @@ function build(ctx) {
       key.intensity = MathUtils.lerp(0.62, 1.13, night);
       scene.fog.color.copy(col.sky3).lerp(palette.nightFog, 0.6 * night);
       scene.fog.density = MathUtils.lerp(0.00149, 0.00230, night);
-      for (const [i, glass] of material.glass.entries()) glass.emissiveIntensity = lampLevel * (i === 0 ? 0.22 : 0.19);
+      for (const [i, glass] of material.glass.entries()) glass.emissiveIntensity = lampLevel * (i === 0 ? 0.85 : i === 1 ? 0.6 : 0.25);
       material.warmGlass.emissiveIntensity = lampLevel * 0.36;
       material.fixture.emissiveIntensity = lampLevel * 1.45;
       material.eaveLight.emissiveIntensity = lampLevel * 1.9;
       material.coolVault.emissiveIntensity = lampLevel * 0.58;
       material.warmVault.emissiveIntensity = lampLevel * 0.53;
+      material.galleryVault.emissiveIntensity = lampLevel * 0.54;
       material.wingVault.emissiveIntensity = lampLevel * 0.76;
       courtyard.globeMat.emissiveIntensity = lampLevel * 0.91;
-      for (const part of [stairs, mirrorHall, domeRoom]) part.userData.applyColors(col, night, sky);
+      for (const part of [stairs, mirrorHall, domeRoom, basinRoom]) part.userData.applyColors(col, night, sky);
       water.colors(night);
+      beyond.colors(lampLevel, night);
       visitors.applyColors(col, night);
       visitors.setFill(0.5 * lampLevel, 0.42 * lampLevel, 0.32 * lampLevel);
       nightWash.value = lampLevel * 0.95;
@@ -206,4 +230,5 @@ export default {
   id: 'akbarieh-garden',
   label: { province: 'خراسان جنوبی', city: 'بیرجند', place: 'باغ اکبریه' },
   build,
+  sitemap: () => import('./akbarieh-garden/sitemap.js'),
 };

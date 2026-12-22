@@ -2,6 +2,72 @@
 
 One entry per round of work, newest first. Add the entry in the same commit as the code change.
 
+## 2026-12-22 (15:35): the newest version put back
+- At 11:47 an automatic publish from a stale copy (530c0e1) had put the 08:08 version back over the live one: the garden to the north
+  gate, the west side, the rear court, the true-size mansion, the basin and white rooms and the site map were gone from the site. All of
+  fc45746 is back, seen by day and night. `publish-part.sh` now refuses old copies of a scene's own files.
+
+## 2026-12-22: the basin room
+- **Added:** the basin room (hoz-khaneh) on the ground floor, walkable from the rear court through the white room behind
+  it: the star-shaped basin in its sunk square, the grey dado, niches under gypsum cartouches, the wide window-door of
+  small panes with blue and yellow lozenges, floor lamps and easels (`basin-room.js`). Both rooms are on the site map.
+- **Changed:** `mansion.js` split into `facade-kit.js` and `wings.js`; the opening view is the same.
+- **Reviewed by:** own check against `lastsecond-14.jpg` and `lastsecond-20.jpg`; walked in from the court.
+- **Left:** the vault, the north wall and the way in are estimated (no photo or plan); the rooms in the wings; the museum
+  rooms; the old east quarter and the stables; the lantern's place against the plan.
+
+## 2026-12-22: the mansion at its true size and plan; the low east range
+- **Changed:** the mansion was about 1.29 times too large and its wings nearly flat. It now has the plan's size (front
+  12.9 m, 8.3 m high), deep turning bays, wings that come forward at about 40 degrees and square end blocks, inside and
+  outside, with its stairs, rooms, colliders and the site map; the west side moved back onto the plan.
+- **Opening view:** the whole hollow front in frame; finer and yellower brick, a large zigzag in the panels, paler
+  cobbles, ribbed pointed niches at the gallery's outer doors, pines with needles at the right size.
+- **Added:** the low east range with its pierced parapet (`east-range.js`).
+- **Reviewed by:** Codex (gpt-6.3-astra) before the change, this was its first point; own check against the photos; both
+  stairs, the upper rooms, the walls and the ways round walked.
+- **Left:** the lantern stands about 3.7 m too far north against the plan; the basin room; the rooms in the wings; the
+  museum rooms; the old east quarter and the stables.
+
+## 2026-12-22: the rear court with its horseshoe pool; gallery plaster, railings and night light
+- **Added:** the court behind the mansion, walkable: the blue-rimmed horseshoe pool that mirrors its trees, the island of
+  old mulberries, the pollarded trunk at the corner, two pine beds, blind-arched white walls, the two low blocks behind
+  the mansion and the front of the south range, and the way round the east end that leads there. Files: `rear-court.js`,
+  `pond.js` (the water of both garden pools).
+- **Opening view:** upper gallery with a three-tier plaster band, cartouches and flowers; balcony railings of paired iron
+  scrolls; paler brick with softer relief; turquoise pool; a round shrub in each near side bed; at night white vaults, a
+  cool entrance and amber glass only in the middle, red and amber panes below.
+- **Reviewed by:** Codex (gpt-6.3-astra: realism 6, accuracy 7); own check against the photos.
+- **Left:** the review's first point (end bays too wide, wings too flat) is confirmed and is the next step; pine foliage;
+  the south range and the two low blocks have no photo (plan only).
+
+## 2026-12-22: the west side: terrace, long range, entrance court, west gate
+- **Added:** the terrace over its arcade of white niches with the stair that turns on a landing (you can walk up and along
+  it), the two brick blocks on it, the long two-storey range (outside only), the gateway with its cone-topped piers, the
+  entrance court with its flagged walk, wallflower beds, arborvitae and urns, the west gate with its plaster net vault,
+  the rooms beside it. Files: `west-range.js`, `entrance-court.js`, `portal.js` (also the north gate now).
+- **Opening view:** the two side arches under the lattices are open passages, not glazed doors; the wings' lower niches
+  are nearly flat-headed, one with a plain door and one bare; a pale line traces the basin in the paving.
+- **Reviewed by:** Codex (5.5 realism, 7 accuracy), but its frames were an older build served by another session on the
+  same port, so only the points the photos confirm were used; own check against the photos.
+- **Left:** the museum rooms; the back of the range; the rooms by the gate have no photo (plan only); from the review:
+  sculpted plaster and more depth in the upper gallery, quieter cobbles, cooler light in the gallery at night.
+
+## 2026-12-22: the site map; the garden beyond the court
+- **Changed:** the site map (`sitemap.js`, `layout.js`): the walled garden with its plots, the mansion on two floors, the
+  buildings beside and behind it, the rear court with its horseshoe pool, the stables and the entrance court, from the
+  nomination file's plan and the field-survey plan; unbuilt parts are hatched.
+- **Added:** the garden down to the north gate, walkable at true scale: the avenue with two close rows of old pines a
+  side, clipped hedges and globe lamps; the brick steps, the small square and the middle basin (it mirrors the pines);
+  the cross walks, two water channels, nine plots (pistachio, apricot, plum, jujube, barberry), the mud-brick walls, the
+  north-east corner tower and the white north gate; pines in the rear court. Files: `garden.js`, `garden-ground.js`,
+  `trees.js`, `hedge.js`, `north-gate.js`. Walls, trunks, hedges, basin and gate stop a visitor.
+- **Opening view:** brick from pink to honey-buff with softer relief, smooth lime-washed vaults, fuller and brighter
+  beds, finer needles on the pines over the roof, whole hedges; on the phone the avenue frames the front.
+- **Reviewed by:** Codex: unavailable (usage limit); own check against the photos.
+- **Left:** every hatched area of the site map (the rear court with its horseshoe pool, the east range, the basin room, the wings' rooms, the stables); the gate and the corner tower have no photo (plan and
+  text only); the plots' crops follow the plan but the trees' spacing is a guess; pine bark is too blocky up close; a
+  clean frame-time measurement (the machine was busy).
+
 ## 2026-12-22: the ceremonial building inside: stairs, gallery, Mirror Hall, domed room
 - **Changed:** the doorway and "ground-floor hall" of the pass before were invented and are gone. In their place, after
   the photos and the nomination file's description: two windows with a framed notice at the back of the entrance vault,

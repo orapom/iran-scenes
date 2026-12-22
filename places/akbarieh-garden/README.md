@@ -4,7 +4,7 @@
 - **Province / country:** «خراسان جنوبی» / South Khorasan, Iran
 - **Scene:** `src/scenes/akbarieh-garden.js`, parts in `src/scenes/akbarieh-garden/`
 - **Live:** https://orapom.github.io/iran-scenes/akbarieh-garden/
-- **State:** built (three passes, committed 15 and 16 Dec 2026); a refine round after the second outside review has not run yet
+- **State:** built; walkable from the north gate up the avenue to the court, the stairs and the upper floor (22 Dec 2026)
 
 ## What it is
 Akbarieh Garden is a walled Persian garden on a slope at Birjand, with a long axis shaded by tall pines and, at its
@@ -19,10 +19,10 @@ holds museums.
 
 ## The viewpoint and why
 The camera stands on the garden's long axis about 25.8 m north of the mansion's garden front, looking south: position
-(0, 3.42, 2.8), target (0, 3.98, −23), vertical field of view 59° (`src/scenes/akbarieh-garden.js`; the front is at
+(0, 3.42, 2.8), target (0, 3.45, −23), vertical field of view 47° (`src/scenes/akbarieh-garden.js`; the front is at
 z = −23, `FRONT` in `mansion.js`). The eye is 3.42 m above the forecourt. In frame: the paved approach between pine
 trunks and clipped hedges, three low brick risers, the forecourt with its beds and the lobed basin, and the whole
-straight front with its angled returns and both wings with their two niche pairs; pines of the back court and a hazy
+front with its turning bays, both wings and the edges of the end blocks; pines of the back court and a hazy
 ridge show over the roof.
 
 This is the classic photo stop, between the elevated axial view `tripyar-11.jpg` (pines, roof lantern, ridge) and the
@@ -36,18 +36,31 @@ up to 11.5 m along its view direction so trunks and hedges frame the front, afte
 |---|---|---|
 | camera, light, night | `src/scenes/akbarieh-garden.js` | Camera and portrait step-back; one shadow-casting sun (2048² PCF map, rendered once, refreshed only when the sun returns after night); 4 night point lamps (gallery chandelier, lower central reveal, two forecourt globes); day/night colours, fog, emissive levels; blue-hour sky tint; needle tufts on the line to the sun/moon removed at build time. |
 | geometry helpers | `src/scenes/akbarieh-garden/geometry.js` | `Masonry`: boxes, faces with holes and quads per material with metre-scaled UVs and vertex tints, merged into one mesh per material; `rectangle`, `arch` (round or pointed), `tubeBetween`. |
-| mansion | `src/scenes/akbarieh-garden/mansion.js` | Centre block 16.6 × 10.65 m: 5 upper and 3 lower arched openings, brick voussoirs, one continuous 2.65 m-deep upper gallery on round brick columns with a plaster frieze and pointed inner surrounds, mullioned sash windows with coloured glass, pierced blue-grey balcony ironwork, chandeliers; angled return bays; rounded brick corners (r 0.5 m); two 11.14 m wings with two pointed upper niches and two round-headed lower recesses each; projecting end bays; low side buildings; octagonal roof lantern. |
+| mansion | `src/scenes/akbarieh-garden/mansion.js` | At true size since 22 Dec 2026 (`plan.js`, 1 unit = 0.777 m): centre block 12.9 × 8.3 m: 5 upper and 3 lower arched openings, brick voussoirs, one continuous 2.65 m-deep upper gallery on round brick columns with a plaster frieze and pointed inner surrounds, mullioned sash windows with coloured glass, pierced blue-grey balcony ironwork, chandeliers; deep turning bays; rounded brick corners; two 8.7 m wings coming forward at 40° with two pointed upper niches and two round-headed lower recesses each; square end blocks; octagonal roof lantern. |
+| front's details, wings | `akbarieh-garden/facade-kit.js`, `wings.js` | Arches, sashes, doors, railings, cornice; the turning bay, the wing and the end block. |
+| low east range | `akbarieh-garden/east-range.js` | Clay-plastered blind arches, a door with steps, a pierced lozenge parapet; it stops a visitor. |
 | court and ridge | `src/scenes/akbarieh-garden/court.js` | Ground, 4.1 m paved approach with brick edges, three brick risers and a ramp, six elliptical beds with on-edge brick curbs, the lobed basin outline with coping and liner, nozzle, 8 black pots, 6 caged globe lamps, 2 benches; a vertex-coloured distant ridge strip 455–629 m away. |
 | materials | `src/scenes/akbarieh-garden/materials.js` | Procedural textures made in the browser (colour, normal, roughness from one height field): stretcher brick in 10 kiln colours with recessed pale mortar, herringbone panels, river cobbles in bowed rows, pine bark, soil, plaster; shader patches `wallWeather` (damp base, soot, drips, night up-wash) and `groundWash` (night light on the cobbles). |
-| planting | `src/scenes/akbarieh-garden/planting.js` | Pines with tapered trunks, tube branches and instanced needle cards (true 3-D needle shoots on the two framing pines); near trunks, an avenue every 5.3 m, back-court groups; hedges, understorey and orchard trees as leaf cards; mixed flower beds, geraniums in the pots, fallen needles; wind sway in the vertex shader. All plants on layer 1 so the basin mirror skips them. |
+| planting | `src/scenes/akbarieh-garden/planting.js` | Pines with tapered trunks, tube branches and instanced needle cards (true 3-D needle shoots on the two framing pines); the two framing pines; mixed flower beds, geraniums in the pots, fallen needles; wind sway in the vertex shader. All plants on layer 1 so the basin mirror skips them. |
 | inside: plan, light, colliders | `akbarieh-garden/plan.js`, `kit.js`, `colliders.js` | The rooms' measures; room light worked out in the shader; what explore mode walks on (floors `g`, `upper`). |
 | entrance stairs and vestibules | `akbarieh-garden/stairs.js` | Brick arches, two flights a side, white vaults, muqarnas domes. |
 | Mirror Hall | `akbarieh-garden/mirror-hall.js` | Mirror panels and pyramid strips, muqarnas band, engravings (drawn in code, invented sitters), mirror ceiling, chandelier. |
 | domed room | `akbarieh-garden/dome-room.js` | Niches, muqarnas rings, net dome, lantern, museum cases. |
+| basin room | `akbarieh-garden/basin-room.js` | Star basin sunk in a brick floor, gypsum cartouches, the window-door with coloured lozenges, the white room behind; entered from the rear court. |
 | joinery, muqarnas | `akbarieh-garden/doors.js`, `muqarnas.js` | Fan-light and panelled doors; niche rings, cornice strips, net dome. |
+| site plan and map | `akbarieh-garden/layout.js`, `sitemap.js` | The whole place's measures from the plans; the site map's 56 areas on two floors, unbuilt ones hatched. |
+| the garden beyond the court | `akbarieh-garden/garden.js` | Sets out the avenue, plots, lamps and middle basin; swaps near and far trees. |
+| its ground and walls | `akbarieh-garden/garden-ground.js` | Sloping soil, paving, steps, square, channels, mud-brick walls, corner tower, colliders. |
+| trees | `akbarieh-garden/trees.js` | Pines and five kinds of fruit tree, a near and a far mesh each, instanced. |
+| hedges, north gate | `akbarieh-garden/hedge.js`, `north-gate.js` | Clipped hedges; the white portal with lattice leaves. |
+| west range | `akbarieh-garden/west-range.js` | Terrace on an arcade, turning stair, two set-back blocks, the long museum range (outside). |
+| entrance court | `akbarieh-garden/entrance-court.js` | Gateway piers, flagged walk, wallflower beds, mud walls, rooms, west gate. |
+| rear court | `akbarieh-garden/rear-court.js` | Horseshoe pool, mulberry island, pine beds, walls, south range front, low blocks behind the mansion. |
+| garden pools' water | `akbarieh-garden/pond.js` | A mirror drawn only when a visitor is near. |
+| gate portal | `akbarieh-garden/portal.js` | Brick piers, plaster net half vault, white lattice leaves; both gates. |
 | basin water | `src/scenes/akbarieh-garden/water.js` | A three.js `Reflector` (640 × 400) with a custom shader: ripples and a ring from the nozzle, Fresnel, refraction of a canvas depth map with the circle in the basin floor, caustics; reflection 0.30 by day, 0.86 at night; the mirror re-renders only on camera, theme or aspect change, or every 2.4 s. |
 
-No image files: every texture is procedural. No terrain heightmap (flat court, strip ridge), no LOD, no sculpted meshes.
+No image files: every texture is procedural. No terrain heightmap (sloping planes, strip ridge), no sculpted meshes; the garden's trees have two levels of detail.
 
 ## Day and night
 Uses the shared day/night blend; sun and moon sit at the same screen point and are kept clear of foliage. At night the
@@ -58,7 +71,7 @@ cobbles (a shader term, not real lights), the basin turned into a dark mirror, a
 shadow.
 
 ## Eras
-`today` only. The pass-1 brief: "One era only: it stands complete." Explore mode: the court, the stairs and the upper floor.
+`today` only. The pass-1 brief: "One era only: it stands complete." Explore mode: the garden from the north gate, the entrance court from the west gate, the terrace, the court, the stairs and the upper floor.
 
 ## Known gaps
 From the end of pass 3 (build log `briefs/2026-12-15-progress-before-refine.md`):

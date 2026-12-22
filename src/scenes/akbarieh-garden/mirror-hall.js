@@ -7,7 +7,7 @@ import {
   Mesh, MeshStandardMaterial, Shape, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector3,
 } from 'three';
 import { arch, Masonry, rectangle, tubeBetween } from './geometry.js';
-import { DOME, FLOOR, HALL } from './plan.js';
+import { DOME, FLOOR, HALL, houseGroup, K } from './plan.js';
 import { indoor, kit, roomLight, roomMaterials, tiled } from './kit.js';
 import { strip } from './muqarnas.js';
 import { fanDoor, panelDoor } from './doors.js';
@@ -68,10 +68,10 @@ function cusped(x, y, w, h) {
 }
 
 export function build(ctx) {
-  const group = new Group(); group.name = 'Mirror Hall';
+  const group = houseGroup(new Group()); group.name = 'Mirror Hall';
   const zc = (HALL.z0 + HALL.z1) / 2, hx = HALL.x, hz = (HALL.z0 - HALL.z1) / 2, F = FLOOR, C = F + HALL.height;
   const room = roomLight({ lamp: [0, F + 3.3, zc], win: [0, F + 1.7, HALL.z0 + 0.4], glow: 0.34, day: 1.5 });
-  const R = roomMaterials(ctx, room), b = new Masonry(group);
+  const R = roomMaterials(ctx, room), b = new Masonry(group, K);
   kit(ctx);
   const pics = indoor(new MeshStandardMaterial({ name: 'Old engravings', map: engravings(ctx.rng), roughness: 0.5 }), room);
   const pyramids = [], tulips = [], picPos = [], picUv = [];
@@ -133,16 +133,16 @@ export function build(ctx) {
   };
 
   // the garden wall: the wide middle door and two side doors, shut, daylight in their glass
-  const N = wallS(HALL.z0), garden = arch(0, F, 2.5, F + 2.05, 0.85), side = [-1, 1].map((s) => arch(s * HALL.door.x, F, HALL.door.w, F + 1.95, 0.4));
+  const N = wallS(HALL.z0), garden = arch(0, F, 2.5, F + 2.32, 0.62), side = [-1, 1].map((s) => arch(s * HALL.door.x, F, HALL.door.w, F + 1.95, 0.4));
   const longBays = [[-3.15, 0.72], [-2.02, 0.72], [2.02, 0.72], [3.15, 0.72]];
   wall(N, hx * 2, longBays, [garden, ...side], 1.42, 0);
   for (const h of [garden, ...side]) { b.transform = N; reveal(b, R.plaster, h, 0.42, 0xe8e2d7); along(N, h.slice(2).map(([x, y]) => [x + (x - 0) * 0, y]), 0.015); }
-  row(N, -1.29, F, -1.29, F + 2.05); row(N, 1.29, F, 1.29, F + 2.05);
+  row(N, -1.29, F, -1.29, F + 2.32); row(N, 1.29, F, 1.29, F + 2.32);
   b.transform = N.clone().multiply(new Matrix4().makeTranslation(0, 0, -0.34));
-  fanDoor(b, R, { y: F, w: 2.5, spring: F + 2.05, rise: 0.85, leaves: false, pane: R.pane });
+  fanDoor(b, R, { y: F, w: 2.5, spring: F + 2.32, rise: 0.62, leaves: false, pane: R.pane });
   for (const s of [-1, 1]) {     // glazed side lights; the middle is the way through
-    b.box(R.wood, s * 0.55, F + 1.02, 0, 0.08, 2.05, 0.09); b.face(R.pane, rectangle(s * 0.88, F + 0.6, 0.6, 1.42), [], 0); b.box(R.wood, s * 0.88, F + 0.3, 0, 0.62, 0.6, 0.05);
-    for (const y of [0.62, 1.08, 1.55]) b.box(R.wood, s * 0.88, F + y, 0.01, 0.62, 0.05, 0.05);
+    b.box(R.wood, s * 0.55, F + 1.16, 0, 0.08, 2.32, 0.09); b.face(R.pane, rectangle(s * 0.88, F + 0.6, 0.6, 1.7), [], 0); b.box(R.wood, s * 0.88, F + 0.3, 0, 0.62, 0.6, 0.05);
+    for (const y of [0.62, 1.18, 1.75]) b.box(R.wood, s * 0.88, F + y, 0.01, 0.62, 0.05, 0.05);
   }
   for (const s of [-1, 1]) fanDoor(b, R, { x: s * HALL.door.x, y: F, w: HALL.door.w, spring: F + 1.95, rise: 0.4, pane: R.pane });
   for (const s of [-1, 1]) { const T = N; mirrorPanel(T, s * 2.0, F + 1.05, 0.82, 1.2); }
@@ -156,18 +156,18 @@ export function build(ctx) {
     b.quad(hood ? R.dim : R.plaster, [a, y, 0], [c, h, 0], [c, h, -depth + 0.04], [a, y, -depth + 0.04], hood ? 0xffffff : 0xece6da);
   }
   along(S, [[1.23, F], ...big.slice(2), [-1.23, F]], 0.015);
-  const pass = arch(0, F, 1.5, F + 2.15, 0.85);
+  const pass = arch(0, F, 1.5, F + 2.36, 0.72);
   b.face(R.plaster, big, [pass], -depth + 0.04, 0xf0eadf);
   b.transform = S.clone().multiply(new Matrix4().makeTranslation(0, 0, -depth));
-  fanDoor(b, R, { y: F, w: 1.5, spring: F + 2.15, rise: 0.85, open: 1 });
+  fanDoor(b, R, { y: F, w: 1.5, spring: F + 2.36, rise: 0.72, open: 1 });
   for (const s of [-1, 1]) { mirrorPanel(S, s * 1.78, F + 1.05, 0.62, 1.2); mirrorPanel(S, s * 2.86, F + 1.25, 1.02, 1.0); b.transform = S; b.box(R.plaster, s * 2.86, F + 1.12, 0.1, 1.3, 0.1, 0.22); }
 
   // the side walls: the dark door to the vestibule between two mirrors
-  const way = rectangle(0, F, 0.98, 2.14), short = [[-1.5, 0.78], [0, 1.24], [1.5, 0.78]];
+  const way = rectangle(0, F, 0.98, 2.34), short = [[-1.5, 0.78], [0, 1.24], [1.5, 0.78]];
   for (const [T, off, k] of [[wallW(-hx), -zc, 1], [wallE(hx), zc, 2]]) {
     const W = T.clone().multiply(new Matrix4().makeTranslation(off, 0, 0));
     wall(W, hz * 2, short, [way], 0, k);
-    b.transform = W.clone().multiply(new Matrix4().makeTranslation(0, 0, -0.05)); panelDoor(b, R, { y: F, w: 0.98, h: 2.14, open: 1 });
+    b.transform = W.clone().multiply(new Matrix4().makeTranslation(0, 0, -0.05)); panelDoor(b, R, { y: F, w: 0.98, h: 2.34, open: 1 });
     for (const s of [-1, 1]) { mirrorPanel(W, s * 1.42, F + 1.32, 1.0, 0.95); b.transform = W; b.face(R.fine, arch(s * 1.42, F + 1.02, 0.8, F + 1.45, 0.26), [], 0.03); row(W, s * 0.62, F + 1.02, s * 0.62, F + 2.3); }
   }
 

@@ -17,6 +17,12 @@ if [[ -z $FORCE ]]; then for f in "$@"; do for g in $(git -C $T ls-tree -r --nam
   h=$(git hash-object $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
   for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { echo "REFUSED: $g in $S is an older published version ($c); update it first"; exit 1; }; done
 done; done; fi
+# the scene's own files: never put an older published version back over newer work (it happened twice from the main clone's stale copy)
+if [[ -z $FORCE && $id != - ]]; then old=(); for g in $(git -C $T ls-tree -r --name-only HEAD -- $own | grep -v "/refs/"); do
+  [[ -f $S/$g ]] || continue
+  h=$(git hash-object $S/$g); [[ $h == $(git -C $T rev-parse HEAD:$g) ]] && continue
+  for c in $(git -C $T log --format=%h HEAD -- $g); do [[ $(git -C $T rev-parse -q --verify $c:$g) == $h ]] && { old+=("$g ($c)"); break; }; done
+done; (( $#old )) && { echo "REFUSED: $#old of $id's files in $S are older published versions; take origin/main's in first (FORCE=1 only to undo on purpose):"; print -l ${old[1,8]}; exit 1; }; fi
 for f in $own "$@"; do [ -e $S/$f ] || continue; rm -rf $T/$f; mkdir -p $T/$(dirname $f); cp -R $S/$f $T/$(dirname $f)/; done
 if [[ -z $FORCE && $# -gt 0 ]]; then python3 $T/tools/work/merge-shared.py $T $S "$@" || exit 1; fi   # never undo what others published since
 [[ $id != - && -d $T/places/$id/refs ]] && find $T/places/$id/refs -mindepth 1 ! -name README.md -delete   # photos never go in; the README stays

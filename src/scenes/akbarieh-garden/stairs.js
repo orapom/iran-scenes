@@ -4,7 +4,7 @@
 // muqarnas dome, whose inner door opens into the Mirror Hall.
 import { BufferGeometry, Float32BufferAttribute, Group, Matrix4 } from 'three';
 import { arch, Masonry, rectangle } from './geometry.js';
-import { FLOOR, FRONT, HALL, STAIR as S, VESTIBULE as V } from './plan.js';
+import { FLOOR, FRONT, HALL, houseGroup, K, STAIR as S, VESTIBULE as V } from './plan.js';
 import { roomLight, roomMaterials, tiled, indoor } from './kit.js';
 import { netDome, outline, ring } from './muqarnas.js';
 import { panelDoor } from './doors.js';
@@ -39,10 +39,10 @@ function slopingVault(p, q, across, rise) {
 }
 
 export function build(ctx) {
-  const group = new Group(); group.name = 'Entrance stairs and vestibules';
+  const group = houseGroup(new Group()); group.name = 'Entrance stairs and vestibules';
   const rooms = [];
   for (const s of [-1, 1]) {
-    const b = new Masonry(group);
+    const b = new Masonry(group, K);
     const well = roomLight({ lamp: [s * 4.2, 4.5, (S.z0 + S.z1) / 2], win: [s * 6.1, 4.0, FRONT - 0.5], glow: 0.2, day: 0.45 });
     const lobby = roomLight({ lamp: [s * 5.85, FLOOR + 2.6, (V.z0 + V.z1) / 2], win: [s * 5.9, FLOOR + 1.4, V.z0 + 0.6], glow: 0.36, day: 0.5 });
     rooms.push(well, lobby);
@@ -95,8 +95,8 @@ export function build(ctx) {
     [u, v] = pair(zo, S.halfZ, V.z0); strip(outw(S.x2a), u, v, S.half, 7.9, R.plaster, 0xffffff);
     // the white vaults
     b.transform = new Matrix4();
-    b.add(slopingVault([X(S.x0 + 0.3), 3.05, S.z0], [X(S.halfX0), 4.98, S.z0], [0, -wide], 0.16), R.fine);
-    b.add(slopingVault([X(S.halfX0), 4.98, S.z0], [X(S.halfX1), 4.98, S.z0], [0, S.halfZ - S.z0], 0.32), R.fine);
+    b.add(slopingVault([X(S.x0 + 0.3), 3.42, S.z0], [X(S.halfX0), 5.0, S.z0], [0, -wide], 0.16), R.fine);
+    b.add(slopingVault([X(S.halfX0), 5.0, S.z0], [X(S.halfX1), 5.0, S.z0], [0, S.halfZ - S.z0], 0.36), R.fine);
     b.add(slopingVault([X(S.x2a), 5.3, S.halfZ], [X(S.x2a), 7.2, V.z0], [X(S.x2b - S.x2a), 0], 0.3), R.fine);
 
     // ---- the vestibule
@@ -108,19 +108,19 @@ export function build(ctx) {
     b.face(L.plaster, rectangle(-cx, FLOOR, hx * 2, 2.55), [up], 0);
     b.transform = wallN(V.z1);
     const blind = [-0.86, 0.86].map((q) => arch(cx + q, FLOOR + 0.9, 0.62, FLOOR + 1.75, 0.45, true));
-    b.face(L.plaster, rectangle(cx, FLOOR, hx * 2, 2.55), [...blind, rectangle(cx, FLOOR, 0.96, 2.12)], 0);
+    b.face(L.plaster, rectangle(cx, FLOOR, hx * 2, 2.55), [...blind, rectangle(cx, FLOOR, 0.96, 2.4)], 0);
     for (const n of blind) { reveal(b, L.plaster, n, 0.2, 0xded7ca, false); b.face(L.plaster, n, [], -0.2, 0xd8d0c3); }
-    reveal(b, L.plaster, rectangle(cx, FLOOR, 0.96, 2.12), 0.12, 0xded7ca);
-    panelDoor(b, L, { x: cx, y: FLOOR, w: 0.96, h: 2.12, z: -0.08 });
+    reveal(b, L.plaster, rectangle(cx, FLOOR, 0.96, 2.4), 0.12, 0xded7ca);
+    panelDoor(b, L, { x: cx, y: FLOOR, w: 0.96, h: 2.4, z: -0.08 });
     // the outer wall: a shut door to the wing's corridor
     b.transform = inw(V.x1);
     const oz = zi(cz);
-    b.face(L.plaster, rectangle(oz, FLOOR, V.z0 - V.z1, 2.55), [rectangle(oz, FLOOR, 0.96, 2.12)], 0);
-    reveal(b, L.plaster, rectangle(oz, FLOOR, 0.96, 2.12), 0.12, 0xded7ca);
-    panelDoor(b, L, { x: oz, y: FLOOR, w: 0.96, h: 2.12, z: -0.08 });
+    b.face(L.plaster, rectangle(oz, FLOOR, V.z0 - V.z1, 2.55), [rectangle(oz, FLOOR, 0.96, 2.4)], 0);
+    reveal(b, L.plaster, rectangle(oz, FLOOR, 0.96, 2.4), 0.12, 0xded7ca);
+    panelDoor(b, L, { x: oz, y: FLOOR, w: 0.96, h: 2.4, z: -0.08 });
     // the inner wall, with the way into the Mirror Hall
     b.transform = outw(V.x0);
-    const iz = zo((HALL.z0 + HALL.z1) / 2), way = rectangle(iz, FLOOR, 0.98, 2.14);
+    const iz = zo((HALL.z0 + HALL.z1) / 2), way = rectangle(iz, FLOOR, 0.98, 2.34);
     b.face(L.plaster, rectangle(zo(cz), FLOOR, V.z0 - V.z1, 2.55), [way], 0);
     reveal(b, L.plaster, way, 0.6, 0xe6dfd3);
     b.transform = new Matrix4();
