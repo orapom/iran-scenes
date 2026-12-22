@@ -18,6 +18,8 @@ No company or personal names here (project rule): commercial sites are described
 | Map user photos, street-level imagery, 360° panoramas | the exact viewpoint, ground level, distances | street-level imagery services |
 | Video sites (drone and walk-through videos) | layout, depth, what is behind walls | describe frames in NOTES.md; never save frames into the repo |
 
+Watch out: photos of the western Radkan tower (Kordkuy, Golestan) are filed under the eastern one (Chenaran, Razavi Khorasan) on a travel site; check the building itself, not the caption.
+
 ## Plans, measurements, history
 | Source | Used for |
 |---|---|
@@ -48,6 +50,8 @@ No company or personal names here (project rule): commercial sites are described
 | Night-sky photo collections (e.g. The World at Night) and light-pollution maps | how dark each place's sky is (`src/lib/sky/darkness.js`) |
 | Ganjoor (ganjoor.net) | exact Persian verses for inscriptions (Ferdowsi, Hafez, Saadi…); confirm against a photo of the real inscription |
 | Photos of the place's own visitors and staff | dress for `src/lib/people.js` wardrobes |
+
+Sun and moon positions to check a scene against: `ssd.jpl.nasa.gov/api/horizons.api` with `CENTER='coord@399'` and the place's coordinates; the Radkan session found our `src/lib/sky/astro.js` within 0.02 degrees of it.
 
 ## Gaps worth filling (next passes)
 - Measured plans and sections for most mosques, shrines and palaces (only Persepolis has graded measurements): look in

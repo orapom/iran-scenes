@@ -25,6 +25,8 @@ time, see `utcOffset` in `astro.js`). Both default to now. The scene page (`src/
 page and keeps it in the address: `?time=17:40&date=2026-03-21`, plus `?clouds=<preset or weather>`, `?exact=1`, and
 `?sky=0` (the old two-look sky, to compare; `?sky=1` forces the real sky). A scene may choose its own moment by exporting `sky: { date, time, clouds,
 exact }` beside `build`; the address still wins.
+(22 Dec 2026) The same export may name moments: `sky: { moments: [{ id: 'winter', fa: 'طلوع اول زمستان', en: 'Winter solstice sunrise', date:
+'2026-12-22', time: '06:49' }, ...] }`: buttons above the date in the time bar's calendar, each setting the clock. Date or time may be left out.
 
 ## What a scene gets
 

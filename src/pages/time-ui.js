@@ -31,7 +31,8 @@ export const WX_MODES = [['fair', 'هوای خوش', 'Fair'], ['auto', 'هوای
 const SKYCOL = [[-18, [10, 14, 28]], [-12, [22, 30, 58]], [-6, [62, 64, 110]], [-2, [190, 110, 96]], [1, [236, 160, 100]], [6, [150, 182, 214]], [20, [112, 160, 220]], [90, [96, 146, 214]]];
 const skyAt = (a) => { if (a <= SKYCOL[0][0]) return SKYCOL[0][1]; for (let i = 1; i < SKYCOL.length; i++) if (a <= SKYCOL[i][0]) { const p = SKYCOL[i - 1], q = SKYCOL[i], k = (a - p[0]) / (q[0] - p[0]); return p[1].map((v, j) => Math.round(v + (q[1][j] - v) * k)); } return SKYCOL.at(-1)[1]; };
 
-export function timeControl(parent, clock, { onChange } = {}) {
+// moments: a scene's own named times (`sky: { moments: [{ id, fa, en, date, time }] }`), as buttons above the date
+export function timeControl(parent, clock, { onChange, moments = [] } = {}) {
   const el = document.createElement('div'); el.className = 'time'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Time of day and date / زمان و تاریخ');
   // only the weather that the place's climate can bring; the rare ones say so
   const can = offered(clock.place, presetOf(clock.place));
@@ -55,6 +56,7 @@ ${some ? `      <p class="wxh"><span lang="fa" dir="rtl">هوا</span><span clas
     </div>
     <button type="button" class="when" aria-haspopup="dialog" aria-expanded="false"><b class="clk"></b><span class="ph"></span><small class="dt"></small></button>
     <div class="cal" role="dialog" aria-label="Date / تاریخ" hidden>
+      <div class="moms" role="group" aria-label="Moments / لحظه‌ها" hidden></div>
       <div class="row"><button type="button" class="tb dm" aria-label="A day back / یک روز عقب">${BACK}</button><input type="date" aria-label="Date / تاریخ"><button type="button" class="tb dp" aria-label="A day on / یک روز جلو">${FWD}</button></div>
       <p class="pn2"><span class="ph2"></span><span class="pfa" lang="fa" dir="rtl"></span><span class="pen"></span></p>
       <div class="row"><button type="button" class="tb now"><span lang="fa">اکنون</span>&nbsp;·&nbsp;Now</button></div>
@@ -106,6 +108,14 @@ ${some ? `      <p class="wxh"><span lang="fa" dir="rtl">هوا</span><span clas
   $('.dm').onclick = () => clock.stepDays(-1); $('.dp').onclick = () => clock.stepDays(1);
   dIn.addEventListener('change', () => { if (dIn.value) clock.set({ date: dIn.value }); });
   $('.now').onclick = () => { const n = utcToLocal(Date.now(), clock.country); clock.set({ date: n.date, minutes: n.minutes }); };
+  const momBtns = moments.filter((m) => m && (m.date || m.time)).map((m) => {
+    const b = document.createElement('button'), f = document.createElement('span'), e = document.createElement('span');
+    b.type = 'button'; f.lang = 'fa'; f.dir = 'rtl'; f.textContent = m.fa; e.className = 'en'; e.textContent = m.en; b.append(f, e);
+    b.onclick = () => { clock.pause(); clock.set({ ...(m.date && { date: m.date }), ...(m.time && { time: m.time }) }); };
+    return [b, m];
+  });
+  const markMoms = (s) => { for (const [b, m] of momBtns) b.setAttribute('aria-pressed', (!m.date || m.date === s.date) && (!m.time || m.time === fmtTime(s.minutes))); };
+  if (momBtns.length) { const box = $('.moms'); box.append(...momBtns.map(([b]) => b)); box.hidden = false; clock.on(markMoms); markMoms(clock.get()); }
   const open = (on) => { cal.hidden = !on; when.setAttribute('aria-expanded', on); el.classList.toggle('open', on); };
   when.onclick = () => { openWx(false); open(cal.hidden); };
   const openWx = (on) => { wxp.hidden = !on; wxb.setAttribute('aria-expanded', on); el.classList.toggle('open', on || !cal.hidden); };

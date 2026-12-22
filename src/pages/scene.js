@@ -66,7 +66,7 @@ else {
   else tb.onclick = () => clock.jump(theme === 'night' ? 'day' : 'night', !matchMedia('(prefers-reduced-motion: reduce)').matches);
   let urlT = 0;
   const keepUrl = (s) => { const u = new URL(location.href); u.searchParams.set('time', s.time); u.searchParams.set('date', s.date); u.searchParams.delete('theme'); if (s.clouds && s.clouds !== 'fair') u.searchParams.set('clouds', s.clouds); else u.searchParams.delete('clouds'); weatherToQuery(u, s.weather); history.replaceState(history.state, '', u.href.replace(/%3A/g, ':')); };
-  if (!ownSky) timeControl(ui, clock, { onChange(s, why) {
+  if (!ownSky) timeControl(ui, clock, { moments: own.moments, onChange(s, why) {
     const th = themeOf(s); if (th !== theme) { theme = th; applyTheme(theme); paint(); }
     if (why === 'tick' || why === 'tween' || why === 'drag') return;
     clearTimeout(urlT); urlT = setTimeout(() => keepUrl(clock.get()), 250);
