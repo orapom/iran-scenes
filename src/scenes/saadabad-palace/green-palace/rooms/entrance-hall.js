@@ -4,7 +4,7 @@
 import { Group } from 'three';
 import { bench, meshes, put, smooth } from '../../white-palace/rooms/props/kit.js';
 import { env, goods, rowV } from './materials.js';
-import { HALL as H, ST, COL, LAND, DOOR, LOW_DOOR, LAND_DOOR, HALL_LAMP, MIRROR_OPEN } from './plan.js';
+import { HALL as H, ST, COL, LAND, DOOR, LOW_DOOR, LAND_DOOR, HALL_LAMP, MIRROR_OPEN, RECEPTION_OPEN, REC } from './plan.js';
 import { ring, rect, field, WALL, WHITE, CREAM, SILVER } from './kit.js';
 import { columns } from './hall-columns.js';
 import { stair, rails } from './stair.js';
@@ -24,7 +24,7 @@ let E_ = null; export const hallEnv = () => E_ ||= env({ box: [-H.x, H.y, LAND.z
 export const halos = () => [[HALL_LAMP[0], HALL_LAMP[1] + 0.1, HALL_LAMP[2], 2.0], ...[-1, 1].flatMap((s) => SC.map((z) => [s * (H.x - 0.24), SY + 0.16, z, 1.1])), ...[-1, 1].map((s) => [s * LS[0], LS[1] + 0.1, LAND.z0 + 0.24, 0.9])];
 // the waving edge over the space between two columns: height at x (0.24 ... 1.6)
 const WAVE = smooth([[0, 2.42], [0.05, 2.36], [0.12, 2.32], [0.2, 2.37], [0.27, 2.45], [0.36, 2.525], [0.5, 2.55], [0.64, 2.525], [0.73, 2.45], [0.8, 2.37], [0.88, 2.32], [0.95, 2.36], [1, 2.42]].map(([a, b]) => [a, b, 0]), Array(13).fill(0), 3)[0].map(([t, v]) => [0.24 + 1.34 * t, v]);
-const cove = (S, x0, x1, z0, z1, prof, row, unit) => { const q = [[x0, z0, 1, 1], [x1, z0, -1, 1], [x1, z1, -1, -1], [x0, z1, 1, -1]]; let L = 0; const len = prof.map((p, i) => (L += i ? Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1]) : 0));
+export const cove = (S, x0, x1, z0, z1, prof, row, unit) => { const q = [[x0, z0, 1, 1], [x1, z0, -1, 1], [x1, z1, -1, -1], [x0, z1, 1, -1]]; let L = 0; const len = prof.map((p, i) => (L += i ? Math.hypot(p[0] - prof[i - 1][0], p[1] - prof[i - 1][1]) : 0));
   for (let a = 0; a < 4; a++) { const A = q[a], B = q[(a + 1) % 4], W = Math.hypot(B[0] - A[0], B[1] - A[1]), n = Math.max(1, Math.round(W / unit)), P = (c, [o, y]) => [c[0] + c[2] * o, y, c[1] + c[3] * o], U = (o, e) => (e ? n - (o / W) * n : (o / W) * n); for (let i = 0; i < prof.length - 1; i++) { const v0 = rowV(row, len[i] / L), v1 = rowV(row, len[i + 1] / L), p = prof[i], r = prof[i + 1]; S.quad(P(A, p), P(B, p), P(B, r), P(A, r), [[U(p[0], 0), v0], [U(p[0], 1), v0], [U(r[0], 1), v1], [U(r[0], 0), v1]]); } } };
 
 export function hall() {
@@ -40,7 +40,7 @@ export function hall() {
     // the skirting beyond the stair
     S.paint(CREAM); for (const [a, b] of s > 0 ? [[8.4, l.c - l.w / 2 - 0.13], [l.c + l.w / 2 + 0.13, H.z1]] : [[8.4, H.z1]]) S.slab(at, ...Z(a, b), H.y, H.y + 0.16, 0, 0.025);
     // the doors: casing, two shut leaves
-    const shut = (c, w, h, y) => { const o = (u, v, d) => at(u + s * c, v + y, d); casing(B, o, w, h, { T: 0.12, hex: 0xb9a884 }); for (const k of [-1, 1]) { const p = o(k * (w / 2), 0, -0.09); put(B, p[0], p[1], p[2], (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); } }; shut(D.c, D.w, D.h, 0); if (s > 0) shut(l.c, l.w, l.h, H.y);
+    const shut = (c, w, h, y, open = false) => { const o = (u, v, d) => at(u + s * c, v + y, d); casing(B, o, w, h, { T: open ? REC.x0 - X : 0.12, hex: 0xb9a884 }); if (open) { for (const k of [-1, 1]) put(B, X + 0.12, y, c + k * (w / 2 - 0.035), 0, (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); return; } for (const k of [-1, 1]) { const p = o(k * (w / 2), 0, -0.09); put(B, p[0], p[1], p[2], (s > 0 ? -Math.PI / 2 : Math.PI / 2) + (k > 0 ? Math.PI : 0), (Q) => leaf(Q, w / 2 - 0.004, h - 0.01)); } }; shut(D.c, D.w, D.h, 0, s > 0 && RECEPTION_OPEN); if (s > 0) shut(l.c, l.w, l.h, H.y);
     for (const z of SC) put(B, s * X, SY, z, -s * Math.PI / 2, tallSconce); }
   // ---- the wall on the columns
   const face = (z, k) => { const at = (u, v, d) => [k * u, v, z + k * d]; S.paint(WALL); for (const s of [-1, 1]) { for (let i = 0; i < WAVE.length - 1; i++) { let p = WAVE[i], q = WAVE[i + 1]; const u0 = s > 0 ? p[0] : -q[0], u1 = s > 0 ? q[0] : -p[0], v0 = s > 0 ? p[1] : q[1], v1 = s > 0 ? q[1] : p[1], T = k > 0 ? H.ceil : LAND.ceil, uv = [[u0, v0], [u1, v1], [u1, T], [u0, T]]; S.paint(WALL).quad(at(u0, v0, 0), at(u1, v1, 0), at(u1, T, 0), at(u0, T, 0), uv);

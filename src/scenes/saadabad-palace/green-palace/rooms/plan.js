@@ -26,3 +26,15 @@ export const MIRROR_PIECES = [
   ['bust', -1.95, -9.05, 0.25, 0.35, 0.35], ['jar', 1.62, -9.0, 0, 0.25, 0.25],
 ];
 export const MIRROR_OPEN = true;                                                                          // the mirror hall's leaves stand open once it is built
+// The reception room, in the south-west front corner. Solved in pass 8 from six more photographs (green-palace-104, 106, 159, 197, 199, white-palace-030): 2.4-5.6 px rms on 800-1600 px. Its five windows
+// were left free and came out within 0.1 m of where the outside puts them (../plan.js WING_WIN, BAY_WIN, SIDE_WIN), the door to the landing where the entrance hall has it.
+export const REC = { x0: 2.95, x1: 15.06, z0: 2.16, z1: 9.16, corn: 5.1, cove: 5.52, ceil: 6.15, in: 0.98, dado: 0.98 };
+export const REC_WIN = { side: [3.84, 7.62], front: [4.61, 9.1, 12.68], half: 1.0, sill: 0.81, top: 3.75, pel: 1.2, head: 4.19, tail: 2.69 };
+export const REC_DOORS = { inner: [5.5, 12.82], w: 1.5, h: 2.95 };                                        // in the inner wall: shut, the rooms behind them are not built
+export const REC_LAMP = [9.0, 4.15, 5.66];
+export const RECEPTION_OPEN = true;
+export const REC_PIECES = [
+  ['redTable', 9.5, 5.62, 0, 0.64, 0.36], ['whiteTable', 11.0, 5.42, 0, 0.6, 0.34], ['sofa', 11.4, 3.65, 0, 0.95, 0.42], ['sofa', 10.75, 7.5, P, 0.95, 0.42], ['settee', 8.9, 3.5, 0, 0.78, 0.4],
+  ['arm', 9.15, 7.75, P, 0.34, 0.36], ['arm', 8.15, 7.7, P, 0.34, 0.36], ['blue', 12.95, 4.75, -P / 2, 0.36, 0.36], ['blue', 12.8, 6.45, -P / 2 - 0.12, 0.36, 0.36], ['drum', 10.2, 3.7, 0, 0.25, 0.25], ['drum', 9.72, 7.85, 0, 0.25, 0.25], ['drum', 12.72, 3.4, 0, 0.25, 0.25],
+  ['vitrine', 14.8, 5.73, -P / 2, 0.6, 0.24], ['desk', 14.45, 2.95, -P / 2, 0.68, 0.5], ['piano', 13.55, 7.75, -P / 2 - 0.35, 0.8, 1.0], ['blackVase', 10.2, 2.43, 0, 0.7, 0.3], ['blackClock', 10.9, 8.9, P, 0.7, 0.3], ['portrait', 6.9, 9.04, P, 0.97, 0.12],
+];

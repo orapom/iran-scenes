@@ -5,7 +5,7 @@
 - **Scene:** `src/scenes/saadabad-palace.js`, parts in `src/scenes/saadabad-palace/`
 - **Live:** https://orapom.github.io/iran-scenes/saadabad-palace/
 - **State:** in progress. The White Palace stands complete outside, with its forecourt, garden and the bronze boots; inside, every room that has been photographed can be
-  walked, but for the basement museum. The Green Palace stands with its terrace and pool, and its entrance hall and mirror hall can be walked; its other rooms come next. The other buildings are still marked flat on the ground
+  walked, but for the basement museum. The Green Palace stands with its terrace and pool, and its entrance hall, mirror hall and reception room can be walked; its other rooms come next. The other buildings are still marked flat on the ground
 
 ## What it is
 A royal summer estate of about 110 hectares on the foothills of the Alborz, with the Darband river running through a
@@ -52,7 +52,7 @@ neither is ever in this north-north-west view: turned into the frame they would 
 | furniture and lamps | `rooms/furnish.js`, `pieces.js`, `rooms/props/*` | chandeliers, sconces, mirrors, seats, tables, piano, cabinets, bronzes, carpet, each a file |
 | bronze boots | `boots-statue.js` | a solid field meshed at build |
 | trees, lamps, visitors | `grounds/wood.js` (`plane-tree.js`, `conifer.js`, `pine.js`, `foliage.js`), `spruce.js`, `lamp-post.js`, `night-lamps.js` (where the lamps stand and their light), `visitors.js` | two levels of detail by distance; people from `src/lib/people.js` |
-| Green Palace, inside | `green-palace/interior.js`, `green-palace/rooms/*` (`entrance-hall.js`, `stair.js`, `hall-columns.js`, `mirror-hall.js`, `mirror-drapery.js`, `mirror-furniture.js`, `lights.js`, `materials.js`) | fetched near the door; entrance hall and stair, mirror hall |
+| Green Palace, inside | `green-palace/interior.js`, `green-palace/rooms/*` (`entrance-hall.js`, `stair.js`, `hall-columns.js`, `mirror-hall.js`, `mirror-drapery.js`, `mirror-furniture.js`, `lights.js`, `materials.js`) | fetched near the door; entrance hall and stair, mirror hall, reception room (`reception.js`, `reception-drapery.js`) |
 | site map | `sitemap.js` | OpenStreetMap and the solved plan, four floors |
 | roads and paths | `paths.js` | ribbons on the ground, widths by class |
 | footprints | `footprints.js` | the 59 buildings not built yet, flat on their pads |
@@ -100,7 +100,7 @@ Pass 3, same kind of load (95-125): opening view 7.2 ms at best, 8.6 median by d
 on a quiet machine first; if it stays, thin the far trees.
 
 Pass 8 (load 10-42; in brackets the version live before it, in the same runs): opening view 8.0-9.8 ms (7.9-13.0), Green Palace's entrance front 8.3-9.9 (8.3-10.4), garden front 6.3-8.7 (6.2-9.1), from the air 7.1-9.4 (6.7-8.6);
-mirror hall towards the window 5.4 ms, towards the door 7.6 ms (the terrace is seen through it).
+mirror hall towards the window 5.4 ms, towards the door 7.6 ms (the terrace is seen through it); reception room 4.9-6.5 ms.
 
 Pass 7 (load 15-72; in brackets the version live before it, in the same runs): opening view 8.3-14.8 ms (8.4-13.9), games room 4.7-11.8, service corridor 5.2-10.7, Green Palace's entrance
 front 9.0-15.9 (7.7-11.2, an empty plot then), its corner 7.7-10.5, garden front 6.7-9.6, from the air 7.9-12.4. Over the 6 ms aim on this busy machine; most of it is the trees.

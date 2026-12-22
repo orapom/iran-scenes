@@ -67,7 +67,7 @@ export function hall() {
   { const P = B.paint.paint(0xa7a294), n = 16, d = R.z0 - NICHE.deep; for (const s of [-1, 1]) P.quad([s * NICHE.half, 0, R.z0], [s * NICHE.half, 0, d], [s * NICHE.half, NICHE.spring, d], [s * NICHE.half, NICHE.spring, R.z0]); for (let i = 0; i < n; i++) { const a = NICHE.half * Math.cos((i / n) * Math.PI), b = NICHE.half * Math.cos(((i + 1) / n) * Math.PI); P.quad([a, arch(a), R.z0], [a, arch(a), d], [b, arch(b), d], [b, arch(b), R.z0]); } }
   put(B, 0, 0, R.z0 + 0.14, 0, drapery); vault(B.ainaV);
   // ---- floor, carpet, light, furniture
-  const F = B.parquet.paint(0x9c6a3a); F.quad([R.x0, 0, DOOR.z0], [X, 0, DOOR.z0], [X, 0, R.z0 - 1], [R.x0, 0, R.z0 - 1], [[R.x0, R.z1], [X, R.z1], [X, R.z0 - 1], [R.x0, R.z0 - 1]]); lay(B, 'mirror', 0, -4.62);
+  const F = B.parquet.paint(0x9c6a3a); F.quad([R.x0 - 0.13, 0, DOOR.z0], [X + 0.13, 0, DOOR.z0], [X + 0.13, 0, R.z0 - 1], [R.x0 - 0.13, 0, R.z0 - 1], [[R.x0 - 0.13, R.z1], [X + 0.13, R.z1], [X + 0.13, R.z0 - 1], [R.x0 - 0.13, R.z0 - 1]]); lay(B, 'mirror', 0, -4.62);
   put(B, ...LAMP, 0.1, (Q) => basketLustre(Q, R.crown - LAMP[1])); for (const s of [-1, 1]) put(B, s * SC[0], SC[1], R.z0 + 0.04, 0, (Q) => bracket(Q, 5), 1.15);
   for (const [k, x, z, t] of MIRROR_PIECES) put(B, x, 0.014, z, t, DRAW[k]);
   const g = new Group(); g.name = 'green-palace-mirror-hall'; g.add(...meshes(B, M, 'gp-mirror')); return g;

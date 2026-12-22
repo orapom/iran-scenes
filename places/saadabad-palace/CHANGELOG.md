@@ -10,8 +10,11 @@ One entry per round of work, newest first. Add the entry in the same commit as t
 - **Added:** the mirror hall behind it, 7 x 11.75 m, through the landing's open door: walls and groined vault covered in cut-mirror work (dado of medallions and little columns,
   star, fret and lozenge panels, banded pilasters, a cornice hung with prisms, a star round the chandelier), two fireplaces with rose tiles, the garden window in taupe silk under its
   arched silver head, the crystal basket chandelier, gilt armchairs and settee in flowered tapestry, commodes with turquoise bowls, corner cabinets, bust, jar, the great carpet.
-- **Reviewed by:** Codex: unavailable. The mirror hall beside green-palace-121, 145, 150, 154, 194, the hall beside green-palace-099, 119, 130, 182 through their solved cameras, day and night, desktop and phone; walked with the keys.
-- **Left:** the rooms behind the landing's two side doors and the mirror hall's four; the carpet's woven text (not legible, not invented); the debris of 2026 in some of the photos is not shown (the hall is as in 2024-25).
+- **Added:** the reception room in the south-west front corner, 12.1 x 7 m, through the landing's right-hand door: walls in fields between silver and sea-green borders, crested
+  fields over the openings, a cornice on leafy brackets, the cove of shells, lace corners and a rose on the ceiling, five windows under carved heads in sea-green silk, the greenish marble
+  chimneypiece with its gilt mirror, settees and armchairs in tapestry, tulipwood piano, cylinder desk, glazed cabinet, two black commodes, crystal chandelier, crimson carpet.
+- **Reviewed by:** Codex: unavailable. The reception room beside green-palace-104, 159, 199 and white-palace-030, the mirror hall beside green-palace-121, 145, 150, 154, 194, the hall beside green-palace-099, 119, 130, 182 through their solved cameras, day and night, desktop and phone; walked with the keys.
+- **Left:** the rooms behind the landing's left door, the reception room's two inner doors and the mirror hall's four; the carpet's woven text (not legible, not invented); the debris of 2026 in some of the photos is not shown (the hall is as in 2024-25).
 
 ## 2026-12-22: pass 7, the White Palace's games room and service corridor; the Green Palace outside
 - **Added:** the games room, 6.2 x 9.6 m, entered from the south alcove: mahogany panelling in gilt lines, the billiard table with balls and cues, the glazed

@@ -252,6 +252,10 @@ Check: the mirror hall's far side doors come out at z -7.4 to -9.2, and the logg
 | Mirror hall, vault | a long barrel springing 4.9 m above the floor to 6.72, crossed by a wider one 7.2 m across, centred on the fireplaces (z -4.3) | C | 145, 154, 194 |
 | Mirror hall, openings | side doors 1.3 × 2.95 m at z -0.4 and -8.28; window niche 3.9 m wide, crown 5.15; how deep the niche is (1.0 m) is a guess (D) | C / D | 121, 145, 154 |
 | Mirror hall, furniture | mantel 1.35 m high; seats, tables and bowls at usual sizes, placed by the solved cameras ±0.2 m | C / D | 145, 154 |
+| Reception room | x 2.95 to 15.06, z 2.16 to 9.16 (± 0.13); cornice +5.10 above the main floor (± 0.1), ceiling +6.15 with a cove 0.98 m deep (± 0.15) | C | 104 (2.4 px), 106 (3.4), 159 (5.6), 197 (3.5), 199 (3.2), white-palace-030 (3.6) |
+| its windows | left free in the solution: z 3.92 and 7.52, x 4.54, 9.15 and 12.69; from outside 3.84, 7.62, 4.61, 9.1 and 12.68 (used). Head of the drapery 4.19, tails to 2.69, 2.4 m wide | C | the same; pass 7 |
+| its doors | from the landing (z 3.3, as solved for the hall); two in the inner wall at x 12.82 and about 5.5; 1.5 m wide is a guess from the 2.0 m of the casing | C / D | 159, 197, 199 |
+| its furniture | placed by the solved cameras ± 0.3 m, as it stood in May 2018 | C | 197, 199, 159 |
 
 ## Other buildings
 

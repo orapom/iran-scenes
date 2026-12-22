@@ -22,6 +22,7 @@ export const CARPETS = {   // w across, l along (the texture's v)
   resting: { w: 5.9, l: 9.3, seed: 71, ground: '#361c26', cols: ['#6b5048', '#33405a', '#5e2630', '#6c594e', '#445064'], stem: '#523a38', border: '#2a2030', bw: 0.6, line: '#75624f', edge: '#4a1822', big: 0.075, step: 0.27, small: 15 },
   queen: { w: 7.2, l: 9.03, seed: 83, ground: '#746a5e', cols: ['#4e2630', '#343e56', '#5e3c3c', '#414a48', '#62323c'], stem: '#3e3a3a', border: '#3c2830', bw: 0.6, line: '#94896f', edge: '#3a242c', big: 0.085, step: 0.23, small: 17, med: { r: 0.9, ry: 1.15, cs: ['#5c424a', '#565a68', '#62444c'] } },
   mirror: { w: 6.4, l: 10.9, seed: 97, ground: '#4c1a24', cols: ['#7a5a4e', '#33405c', '#7c3440', '#8a6e5e', '#4c5468'], stem: '#573430', border: '#1f1b2a', bw: 0.62, line: '#6e5b4c', edge: '#4c1620', big: 0.08, step: 0.24, small: 15 },   // the Green Palace's mirror hall (green-palace-145, 154): 70 m2
+  greenrec: { w: 6.3, l: 8.4, seed: 113, ground: '#4a1526', cols: ['#8a7464', '#3a4664', '#7a3044', '#9a8674', '#54607a'], stem: '#6a4a48', border: '#2a2638', bw: 0.66, line: '#86766a', edge: '#4a1826', big: 0.11, step: 0.3, small: 15 },   // the Green Palace's reception room (white-palace-030, green-palace-104, 197)
   wait: { w: 7.95, l: 7.05, seed: 21, ground: '#9d937e', cols: ['#6d4348', '#46536a', '#7a5c56', '#5b6454', '#76694e'], stem: '#5d5a52', border: '#404a56', bw: 0.5, line: '#a0957e', edge: '#404a56', big: 0.08, step: 0.26, small: 13, med: { r: 0.8, ry: 0.62, cs: ['#36455c', '#46536a', '#70464a'] } },
 };
 const made = {};
